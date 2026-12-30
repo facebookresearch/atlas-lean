@@ -39,78 +39,12 @@ local notation "P" => HomotopyCategory.quotient C (ComplexShape.up ℤ)
 set_option quotPrecheck false in
 local notation "QhC" => DerivedCategory.Qh (C := C)
 
-private def quotientHomologyIso (K : CochainComplex C ℤ) (i : ℤ) :
-    (DerivedCategory.homologyFunctor C i).obj ((QhC).obj ((P).obj K)) ≅ K.homology i :=
-  (DerivedCategory.homologyFunctor C i).mapIso
-      ((DerivedCategory.quotientCompQhIso C).app K) ≪≫
-    (DerivedCategory.homologyFunctorFactors C i).app K
-
-private lemma quotientHomologyIso_naturality
-    {K L : CochainComplex C ℤ} (f : K ⟶ L) (i : ℤ) :
-    (quotientHomologyIso K i).hom ≫ HomologicalComplex.homologyMap f i =
-      (DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f)) ≫
-        (quotientHomologyIso L i).hom := by
-  let H := DerivedCategory.homologyFunctor C i
-  have hc : H.map ((QhC).map ((P).map f)) ≫
-      H.map ((DerivedCategory.quotientCompQhIso C).hom.app L) =
-    H.map ((DerivedCategory.quotientCompQhIso C).hom.app K) ≫
-      H.map (DerivedCategory.Q.map f) := by
-    have h := congrArg (fun g => H.map g)
-      (DerivedCategory.quotientCompQhIso_hom_naturality f)
-    simpa only [Functor.map_comp] using h
-  have hf := DerivedCategory.homologyFunctorFactors_hom_naturality f i
-  have hs : H.map ((QhC).map ((P).map f)) ≫
-      (H.map ((DerivedCategory.quotientCompQhIso C).hom.app L) ≫
-        (DerivedCategory.homologyFunctorFactors C i).hom.app L) =
-    H.map ((DerivedCategory.quotientCompQhIso C).hom.app K) ≫
-      ((DerivedCategory.homologyFunctorFactors C i).hom.app K ≫
-        HomologicalComplex.homologyMap f i) := by
-    rw [← Category.assoc, hc, Category.assoc, hf]
-  change (H.map ((DerivedCategory.quotientCompQhIso C).hom.app K) ≫
-      (DerivedCategory.homologyFunctorFactors C i).hom.app K) ≫
-        HomologicalComplex.homologyMap f i =
-    H.map ((QhC).map ((P).map f)) ≫
-      (H.map ((DerivedCategory.quotientCompQhIso C).hom.app L) ≫
-        (DerivedCategory.homologyFunctorFactors C i).hom.app L)
-  simpa only [Category.assoc] using hs.symm
-
-private lemma quotientHomologyMap_eq_conjugate
-    {K L : CochainComplex C ℤ} (f : K ⟶ L) (i : ℤ) :
-    (DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f)) =
-      (quotientHomologyIso K i).hom ≫ HomologicalComplex.homologyMap f i ≫
-        (quotientHomologyIso L i).inv := by
-  have h := congrArg (fun g => g ≫ (quotientHomologyIso L i).inv)
-    (quotientHomologyIso_naturality f i)
-  simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h.symm
-
-private lemma homologyMap_eq_quotient_conjugate
-    {K L : CochainComplex C ℤ} (f : K ⟶ L) (i : ℤ) :
-    HomologicalComplex.homologyMap f i =
-      (quotientHomologyIso K i).inv ≫
-        (DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f)) ≫
-          (quotientHomologyIso L i).hom := by
-  have h := congrArg (fun g => (quotientHomologyIso K i).inv ≫ g)
-    (quotientHomologyIso_naturality f i)
-  simpa only [Category.assoc, Iso.inv_hom_id_assoc] using h
-
-private lemma isIso_quotient_map_of_quasiIso
-    {K L : CochainComplex C ℤ} (f : K ⟶ L) (hf : QuasiIso f) :
-    IsIso ((QhC).map ((P).map f)) := by
-  letI : QuasiIso f := hf
-  apply (DerivedCategory.isIso_iff C _).2
-  intro i
-  rw [quotientHomologyMap_eq_conjugate f i]
-  infer_instance
-
-private lemma quasiIso_of_isIso_quotient_map
-    {K L : CochainComplex C ℤ} (f : K ⟶ L)
-    (hf : IsIso ((QhC).map ((P).map f))) : QuasiIso f := by
-  letI : IsIso ((QhC).map ((P).map f)) := hf
-  constructor
-  intro i
-  apply (quasiIsoAt_iff_isIso_homologyMap f i).2
-  rw [homologyMap_eq_quotient_conjugate f i]
-  infer_instance
+variable (C) in
+private def quotientHomologyNatIso (i : ℤ) :
+    (P ⋙ QhC) ⋙ DerivedCategory.homologyFunctor C i ≅
+      HomologicalComplex.homologyFunctor C (.up ℤ) i :=
+  Functor.isoWhiskerRight (DerivedCategory.quotientCompQhIso C) _ ≪≫
+    DerivedCategory.homologyFunctorFactors C i
 
 /-- The original commutative cone square gives a quasi-isomorphism when its
 original side maps are quasi-isomorphisms. The proof uses actual Qh triangles. -/
@@ -127,16 +61,9 @@ lemma quasiIso_mappingCone_map
   have hT' : (QhC).mapTriangle.obj (mappingCone.triangleh g) ∈
       distTriang (DerivedCategory C) :=
     (QhC).map_distinguished _ (HomotopyCategory.mappingCone_triangleh_distinguished g)
-  have h₁ : IsIso t.hom₁ := by
-    change IsIso ((QhC).map ((P).map a))
-    exact isIso_quotient_map_of_quasiIso a ha
-  have h₂ : IsIso t.hom₂ := by
-    change IsIso ((QhC).map ((P).map b))
-    exact isIso_quotient_map_of_quasiIso b hb
-  have h₃ := isIso₃_of_isIso₁₂ t hT hT' h₁ h₂
-  apply quasiIso_of_isIso_quotient_map (mappingCone.map f g a b h)
-  change IsIso ((QhC).map ((P).map (mappingCone.map f g a b h))) at h₃
-  exact h₃
+  rw [← HomologicalComplex.mem_quasiIso_iff, ← HomotopyCategory.quotient_map_mem_quasiIso_iff,
+    ← DerivedCategory.isIso_Qh_map_iff] at ha hb ⊢
+  exact isIso₃_of_isIso₁₂ t hT hT' ha hb
 
 private def derivedConeTriangle
     {K L : CochainComplex C ℤ} (f : K ⟶ L) : Triangle (DerivedCategory C) :=
@@ -157,29 +84,17 @@ lemma isIso_homologyMap_of_adjacent_mappingCone_isZero
   let T := derivedConeTriangle f
   have hT : T ∈ distTriang (DerivedCategory C) := derivedConeTriangle_distinguished f
   have hprev' : IsZero ((DerivedCategory.homologyFunctor C (i - 1)).obj T.obj₃) :=
-    hprev.of_iso (quotientHomologyIso (mappingCone f) (i - 1))
+    hprev.of_iso ((quotientHomologyNatIso C (i - 1)).app (mappingCone f))
   have hcurr' : IsZero ((DerivedCategory.homologyFunctor C i).obj T.obj₃) :=
-    hcurr.of_iso (quotientHomologyIso (mappingCone f) i)
+    hcurr.of_iso ((quotientHomologyNatIso C i).app (mappingCone f))
   letI : Epi ((DerivedCategory.homologyFunctor C i).map T.mor₁) :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).2
       (hcurr'.eq_of_tgt _ _)
   letI : Mono ((DerivedCategory.homologyFunctor C i).map T.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff T hT (i - 1) i
       (by omega)).2 (hprev'.eq_of_src _ _)
-  have hi : IsIso ((DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f))) := by
-    change IsIso ((DerivedCategory.homologyFunctor C i).map T.mor₁)
-    exact isIso_of_mono_of_epi _
-  let H := DerivedCategory.homologyFunctor C i
-  letI : IsIso (H.map T.mor₁) := by
-    change IsIso ((DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f)))
-    exact hi
-  let eK : H.obj T.obj₁ ≅ K.homology i := quotientHomologyIso K i
-  let eL : H.obj T.obj₂ ≅ L.homology i := quotientHomologyIso L i
-  have hEq : HomologicalComplex.homologyMap f i =
-      eK.inv ≫ H.map T.mor₁ ≫ eL.hom :=
-    homologyMap_eq_quotient_conjugate f i
-  rw [hEq]
-  infer_instance
+  exact (NatIso.isIso_map_iff (quotientHomologyNatIso C i) f).mp
+    (isIso_of_mono_of_epi ((DerivedCategory.homologyFunctor C i).map T.mor₁))
 
 /-- The complementary native adjacent criterion controls the original cone
 homology from an epimorphism and the following monomorphism. -/
@@ -190,16 +105,16 @@ lemma isZero_mappingCone_homology_of_epi_mono
     IsZero ((mappingCone f).homology i) := by
   let T := derivedConeTriangle f
   have hT : T ∈ distTriang (DerivedCategory C) := derivedConeTriangle_distinguished f
-  letI : Epi (HomologicalComplex.homologyMap f i) := he
-  letI : Mono (HomologicalComplex.homologyMap f (i + 1)) := hm
   have he' : Epi ((DerivedCategory.homologyFunctor C i).map T.mor₁) := by
-    change Epi ((DerivedCategory.homologyFunctor C i).map ((QhC).map ((P).map f)))
-    rw [quotientHomologyMap_eq_conjugate f i]
-    infer_instance
+    change Epi (((P ⋙ QhC) ⋙ DerivedCategory.homologyFunctor C i).map f)
+    rw [← NatIso.naturality_2 (quotientHomologyNatIso C i) f, epi_comp_iff_of_epi,
+      epi_comp_iff_of_isIso]
+    exact he
   have hm' : Mono ((DerivedCategory.homologyFunctor C (i + 1)).map T.mor₁) := by
-    change Mono ((DerivedCategory.homologyFunctor C (i + 1)).map ((QhC).map ((P).map f)))
-    rw [quotientHomologyMap_eq_conjugate f (i + 1)]
-    infer_instance
+    change Mono (((P ⋙ QhC) ⋙ DerivedCategory.homologyFunctor C (i + 1)).map f)
+    rw [← NatIso.naturality_2 (quotientHomologyNatIso C (i + 1)) f, mono_comp_iff_of_isIso,
+      mono_comp_iff_of_mono]
+    exact hm
   have h₂ : (DerivedCategory.homologyFunctor C i).map T.mor₂ = 0 :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).1 he'
   have hδ : DerivedCategory.HomologySequence.δ T i (i + 1) (by omega) = 0 :=
@@ -213,7 +128,7 @@ lemma isZero_mappingCone_homology_of_epi_mono
     apply (cancel_epi ((DerivedCategory.homologyFunctor C i).map T.mor₂)).mp
     rw [h₂]
     simp only [zero_comp]
-  exact hz.of_iso (quotientHomologyIso (mappingCone f) i).symm
+  exact hz.of_iso ((quotientHomologyNatIso C i).app (mappingCone f)).symm
 
 /-- The lower truncation projection has original cone ceiling n-2. Its
 cohomological truncation bound is derived from native constructors. -/
@@ -243,21 +158,12 @@ theorem epi_homologyMap_of_isZero_mappingCone
   have hT : T ∈ distTriang (DerivedCategory C) := derivedConeTriangle_distinguished f
   let H := DerivedCategory.homologyFunctor C i
   have hz : IsZero (H.obj T.obj₃) :=
-    hcone.of_iso (quotientHomologyIso (CochainComplex.mappingCone f) i)
+    hcone.of_iso ((quotientHomologyNatIso C i).app (CochainComplex.mappingCone f))
   have hm : H.map T.mor₂ = 0 := hz.eq_of_tgt _ _
-  letI : Epi (H.map T.mor₁) :=
-    (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).mpr hm
-  let eK : H.obj T.obj₁ ≅ K.homology i := quotientHomologyIso K i
-  let eL : H.obj T.obj₂ ≅ L.homology i := quotientHomologyIso L i
-  have hEq : HomologicalComplex.homologyMap f i =
-      eK.inv ≫ H.map T.mor₁ ≫ eL.hom :=
-    homologyMap_eq_quotient_conjugate f i
-  constructor
-  intro Z g h hgh
-  apply (cancel_epi eL.hom).1
-  apply (cancel_epi (H.map T.mor₁)).1
-  have hc := congrArg (fun z => eK.hom ≫ z) hgh
-  simpa only [hEq, Category.assoc, Iso.hom_inv_id_assoc] using hc
+  change Epi ((HomologicalComplex.homologyFunctor C (.up ℤ) i).map f)
+  rw [← NatIso.naturality_1 (quotientHomologyNatIso C i) f, epi_comp_iff_of_epi,
+    epi_comp_iff_of_isIso]
+  exact (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).mpr hm
 
 /-- Zero previous cone homology earns monomorphy of the original homology map. -/
 theorem mono_homologyMap_of_isZero_previous_mappingCone
@@ -268,24 +174,14 @@ theorem mono_homologyMap_of_isZero_previous_mappingCone
   have hT : T ∈ distTriang (DerivedCategory C) := derivedConeTriangle_distinguished f
   let H := DerivedCategory.homologyFunctor C (i - 1)
   have hz : IsZero (H.obj T.obj₃) :=
-    hcone.of_iso (quotientHomologyIso (CochainComplex.mappingCone f) (i - 1))
+    hcone.of_iso ((quotientHomologyNatIso C (i - 1)).app (CochainComplex.mappingCone f))
   have hδ : DerivedCategory.HomologySequence.δ T (i - 1) i (by omega) = 0 :=
     hz.eq_of_src _ _
-  letI : Mono ((DerivedCategory.homologyFunctor C i).map T.mor₁) :=
-    (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
-      T hT (i - 1) i (by omega)).mpr hδ
-  let H₁ := DerivedCategory.homologyFunctor C i
-  let eK : H₁.obj T.obj₁ ≅ K.homology i := quotientHomologyIso K i
-  let eL : H₁.obj T.obj₂ ≅ L.homology i := quotientHomologyIso L i
-  have hEq : HomologicalComplex.homologyMap f i =
-      eK.inv ≫ H₁.map T.mor₁ ≫ eL.hom :=
-    homologyMap_eq_quotient_conjugate f i
-  constructor
-  intro Z g h hgh
-  apply (cancel_mono eK.inv).1
-  apply (cancel_mono (H₁.map T.mor₁)).1
-  have hc := congrArg (fun z => z ≫ eL.inv) hgh
-  simpa only [hEq, Category.assoc, Iso.hom_inv_id, Category.comp_id] using hc
+  change Mono ((HomologicalComplex.homologyFunctor C (.up ℤ) i).map f)
+  rw [← NatIso.naturality_1 (quotientHomologyNatIso C i) f, mono_comp_iff_of_isIso,
+    mono_comp_iff_of_mono]
+  exact (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
+    T hT (i - 1) i (by omega)).mpr hδ
 
 /-- Failure of epimorphy at the original edge detects nonzero current cone homology. -/
 theorem not_isZero_mappingCone_homology_of_not_epi
