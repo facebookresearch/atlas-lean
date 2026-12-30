@@ -61,17 +61,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-Membership in `Cslib.Complexity.NP` is proved in `KDirGraphRecognitionMemNP`. This module
-states the remaining polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in `KDirGraphRecognitionMemNP`, and the
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`) in
+`KDirGraphRecognitionHardness`. No target is left here; `PureKDirGraphRecognitionWanted` still
+imports this module.
 -/
-
-/-- **SAT reduces to k-DIR GRAPH RECOGNITION for every fixed `k ≥ 2`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl
-(1994) for `k = 2`; membership in NP: Kratochvíl and Matoušek (1994). -/
-public theorem_wanted satDec_polyManyOneRed_kDirGraphRecognition (k : ℕ) (hk : 2 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (kDirGraphRecognitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.KDirGraphRecognition
