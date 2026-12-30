@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsIteratedDerivReflectedAsymptotic
-public import MathlibExt.NumberTheory.SelbergClassFunction
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsUnitWindow
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsLogDerivAPointPartialFraction
 
@@ -65,37 +65,6 @@ theorem degree_nonneg (F : SelbergClassFunction) : 0 ≤ F.degree := by
   have := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) ↦ (F.lam_pos j).le
   linarith
 
-/-- **Holomorphy of Selberg class functions away from $s = 1$.** For a function $F$ in the
-Selberg class, $F$ is complex differentiable at every $s \in \mathbb{C}$ with $s \ne 1$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Section 2. -/
-theorem differentiableAt_toFun (F : SelbergClassFunction) {s : ℂ} (hs : s ≠ 1) :
-    DifferentiableAt ℂ F.toFun s := by
-  obtain ⟨m, g, hg, -, hgeq⟩ := F.analyticContinuation
-  have hne : (s - 1) ^ m ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr hs)
-  have hev : F.toFun =ᶠ[nhds s] fun w ↦ g w / (w - 1) ^ m := by
-    filter_upwards [isOpen_ne.mem_nhds hs] with w hw
-    rw [hgeq w hw, mul_div_cancel_left₀ _ (pow_ne_zero _ (sub_ne_zero.mpr hw))]
-  exact ((hg s).div ((differentiableAt_id.sub_const 1).pow m) hne).congr_of_eventuallyEq hev
-
-/-- **Counting function of a-points of derivatives.** Let $F$ be a function in the Selberg class,
-$k \in \mathbb{N}$, $a \in \mathbb{C}$ and $E_2, E_1, T \in \mathbb{R}$. Then $N_k(a; T, F)$ is the
-number of points $\rho$ with $F^{(k)}(\rho) = a$, where $F^{(k)}$ is the $k$-th derivative of $F$,
-in the rectangle $E_2 < \operatorname{Re} \rho < E_1$, $0 < \operatorname{Im} \rho < T$, each
-counted with its multiplicity as a zero of $F^{(k)} - a$.
-
-A point near which $F^{(k)} - a$ vanishes identically is given multiplicity $0$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Theorem 1 and Section 2. -/
-noncomputable def aPointCount (F : SelbergClassFunction) (k : ℕ) (a : ℂ) (E₂ E₁ T : ℝ) : ℕ :=
-  ∑ᶠ ρ ∈ {ρ : ℂ | E₂ < ρ.re ∧ ρ.re < E₁ ∧ 0 < ρ.im ∧ ρ.im < T ∧
-      iteratedDeriv k F.toFun ρ = a},
-    analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - a) ρ
-
 /-- **The a-point count vanishes at nonpositive height.** Let $F$ be a function in the Selberg
 class, $k \in \mathbb{N}$, $a \in \mathbb{C}$ and $E_2, E_1 \in \mathbb{R}$. If $T \le 0$, then
 $N_k(a; T, F) = 0$, where $N_k(a; T, F)$ is the number of a-points of the $k$-th derivative
@@ -133,24 +102,6 @@ public theorem_wanted SelbergClassFunction.exists_no_aPoint_left (F : SelbergCla
     (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (hF : a ≠ 0 ∨ ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0) :
     ∃ E₂ : ℝ, E₂ ≤ 0 ∧ ∃ τ : ℝ, ∀ s : ℂ, s.re ≤ E₂ → τ ≤ |s.im| →
       iteratedDeriv k F.toFun s ≠ a
-
-/-- **Lemma 4 (a-points of derivatives in windows of unit height).** Let $F$ be a function in the
-Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$, and let $a \in \mathbb{C}$ be such
-that $a \ne 0$ or $a(n) \ne 0$ for some $n \ge 2$. Let $E_2, E_1$ be real numbers and let
-$N_k(a; T, F)$ be the number of a-points of the $k$-th derivative $F^{(k)}$, counted with
-multiplicity, in $E_2 < \operatorname{Re} s < E_1$, $0 < \operatorname{Im} s < T$. Then
-$N_k(a; T + 1, F) - N_k(a; T, F) = O(\log T)$ as $T \to \infty$.
-
-The paper takes $E_1$ and $E_2$ from Lemmas 1 and 3; the bound is stated here for every strip.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 4 (`integers-2024-A11-lem-4`). -/
-public theorem_wanted SelbergClassFunction.aPointCount_unit_window (F : SelbergClassFunction)
-    (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (hF : a ≠ 0 ∨ ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0) (E₂ E₁ : ℝ) :
-    (fun T : ℝ ↦ (F.aPointCount k a E₂ E₁ (T + 1) : ℝ) - F.aPointCount k a E₂ E₁ T)
-      =O[atTop] Real.log
-
 
 /-- **Asymptotic count of a-points of derivatives in the Selberg class.** Let $F$ be a function in
 the Selberg class with conductor $Q$, Gamma-factor scalings $\lambda_1, \dots, \lambda_r$ and
