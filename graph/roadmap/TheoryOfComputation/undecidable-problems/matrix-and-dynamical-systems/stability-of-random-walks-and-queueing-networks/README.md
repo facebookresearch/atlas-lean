@@ -8,6 +8,7 @@ Stability, stationary distributions and large deviation rates of constrained ran
 - [Stability of constrained homogeneous random walks is undecidable](stability-of-constrained-random-walks-is-undecidable.md)
 - [Stability of multiclass queueing networks under static buffer priority policies is undecidable](multiclass-queueing-network-stability-under-static-buffer-priority-policies.md)
 - [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Hitting time of the origin under a linear Lyapunov function](hitting-time-bound-under-a-linear-lyapunov-function.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 - [Large deviation rates of a constrained random walk](large-deviation-rates-of-a-constrained-walk.md)
 - [Constrained random walk of a two-counter machine](constrained-walk-of-a-two-counter-machine.md)

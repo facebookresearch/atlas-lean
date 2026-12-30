@@ -3,6 +3,7 @@
 Drift conditions on a function of the state that prove recurrence and positive recurrence of a Markov chain on a countable state space, and criteria for convergence to stationarity.
 
 - [Positive recurrence and stationary probability on a countable state space](stationary-probability-and-positive-recurrence.md)
+- [Stationary law from the excursions from a state that is reached almost surely](stationary-law-from-the-excursions-from-one-state.md)
 - [Foster's recurrence criterion](foster-s-recurrence-criterion.md)
 - [Drift comparison up to a stopping time](drift-comparison-up-to-a-stopping-time.md)
 - [Foster's criterion for positive recurrence](foster-s-criterion-for-positive-recurrence.md)

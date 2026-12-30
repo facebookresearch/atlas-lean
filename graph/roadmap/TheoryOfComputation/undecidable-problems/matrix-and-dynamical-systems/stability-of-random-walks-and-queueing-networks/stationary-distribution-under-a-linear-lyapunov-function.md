@@ -23,12 +23,12 @@ $$
 
 ## Proof depends on
 
-- [Positive recurrence and stationary probability on a countable state space](../../../../Probability/markov-chains/foster-lyapunov-criteria/stationary-probability-and-positive-recurrence.md)
-- [Drift comparison up to a stopping time](../../../../Probability/markov-chains/foster-lyapunov-criteria/drift-comparison-up-to-a-stopping-time.md)
+- [Hitting time of the origin under a linear Lyapunov function](hitting-time-bound-under-a-linear-lyapunov-function.md), for items 1 and 2
+- [Stationary law from the excursions from a state that is reached almost surely](../../../../Probability/markov-chains/foster-lyapunov-criteria/stationary-law-from-the-excursions-from-one-state.md), for item 3
 
 ## Expansion
 
-A good expansion first compares the statement with Section 3 of Gamarnik's paper, which assumes separately that every state can reach the origin, then gives pages for the bound on the hitting time and for the representation of the stationary distribution by the excursions from one state.
+The bound on the hitting time and the representation of the stationary distribution by the excursions from one state have pages, listed above. It remains to compare the statement with Section 3 of Gamarnik's paper, which assumes separately that every state can reach the origin.
 
 ## Sources
 
