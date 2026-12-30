@@ -13,11 +13,10 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # ORIENTEERING is NP-complete
@@ -148,167 +147,16 @@ private theorem bounded_nodup {p : List ℕ} {n : ℕ}
   have hsub : p ⊆ List.range n := fun a ha => List.mem_range.mpr (hb a ha)
   simpa using (hn.subperm hsub).length_le
 
-private theorem route_size {x : List Bool} {i : OrienteeringInstance} {p : List ℕ}
-    (hx : bitDecode x = some i) (hf : WellFormed i) (hp : Route i p) :
-    (bitEncode p).length ≤ x.length * (2 * x.length + 1) := by
-  have hn := decoded_middle_list_length_le hx
-  rw [hf.1] at hn
-  exact bounded_nat_list_encode_length_le p x.length
-    ((bounded_nodup hp.2.2.1 hp.2.2.2.1).trans hn)
-    (fun a ha => (hp.2.2.2.1 a ha).trans_le hn)
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
 section Encoding
 
-open FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => decide (f x = g x)) :=
-  (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => decide (f x < g x)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => decide (f x ≤ g x)) :=
-  (hf.pair hg).comp BinaryNatArith.natLe_raw
-
-private theorem rawNot {f : α → Bool} (hf : PolyRaw f) :
-    PolyRaw (fun x => !(f x)) :=
-  PolyRaw.boolOp (fun b _ => !b) hf (PolyRaw.const false)
-
-private theorem rawAnd {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x && g x) :=
-  PolyRaw.boolOp (· && ·) hf hg
-
-private theorem rawOr {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x || g x) :=
-  PolyRaw.boolOp (· || ·) hf hg
-
-private theorem rawAt (d : β) :
-    PolyRaw (fun q : List β × ℕ => q.1.getD q.2 d) := by
-  refine ⟨fun x => if frameLt (afterFrame x) (firstFrame x)
-    then frameAt (afterFrame x) (firstFrame x) else bitEncode d,
-    polyIte (polyFrameLt polyAfterFrame polyFirstFrame)
-      (polyFrameAt polyAfterFrame polyFirstFrame) (polyConst _), ?_⟩
-  intro ⟨xs, j⟩
-  have hf := undelimitBlocks_flatten_delimit (xs.map bitEncode)
-  simp only [PolyRaw.encode_pair, firstFrame_delimit, afterFrame_delimit, frameLt, frameAt,
-    PolyRaw.encode_nat, Computability.decode_encodeNat, PolyRaw.encode_list, hf, List.length_map]
-  by_cases hj : j < xs.length
-  · simp [hj]
-  · simp [hj]
-
-private theorem rawTail : PolyRaw (fun l : List β => l.tail) := by
-  refine ⟨afterFrame, polyAfterFrame, fun l => ?_⟩
-  cases l with
-  | nil => rfl
-  | cons x l => simp [PolyRaw.encode_cons]
-
-private theorem rawAll {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun q : α × β => f q.1 q.2)) :
-    PolyRaw (fun x => (l x).all (f x)) := by
-  obtain ⟨L, hL, eL⟩ := hl
-  obtain ⟨F, hF, eF⟩ := hf
-  let check := fun c b => (F (delimit c ++ b)).headD false
-  have hc : IsPolyTime (fun s => check (firstFrame s) (afterFrame s)) :=
-    polyHead ((polyPack polyFirstFrame polyAfterFrame).comp hF)
-  refine ⟨fun x => [allF check x (L x)], polyBit (polyAllF hc polyId hL), fun x => ?_⟩
-  have he (y : β) : check (bitEncode x) (bitEncode y) = f x y := by
-    change (F (bitEncode (x, y))).headD false = _
-    rw [eF, PolyRaw.encode_bool]
-    rfl
-  simp only [eL, PolyRaw.encode_bool, allF, PolyRaw.encode_list, undelimitBlocks_flatten_delimit,
-    List.all_map, Function.comp_def, he]
-
-private theorem rawFilter {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun q : α × β => f q.1 q.2)) :
-    PolyRaw (fun x => (l x).filter (f x)) := by
-  refine (PolyRaw.listFlatMap (f := fun x y => if f x y then [y] else []) hl
-    (PolyRaw.ite hf (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr fun x => ?_
-  generalize l x = ys
-  induction ys with
-  | nil => rfl
-  | cons y ys ih => cases h : f x y <;> simp [h, ih]
-
-private def distinct {β : Type} [BEq β] (p : List β) : Bool :=
-  p.all fun a => decide (p.count a = 1)
-
-private theorem distinct_spec {β : Type} [BEq β] [LawfulBEq β] (p : List β) :
-    distinct p = true ↔ p.Nodup := by
-  simp [distinct, List.nodup_iff_count_eq_one]
-
-private theorem rawDistinct [BEq β] [LawfulBEq β]
-    (he : PolyRaw (fun p : β × β => p.1 == p.2)) :
-    PolyRaw (distinct : List β → Bool) := by
-  unfold distinct
-  apply rawAll PolyRaw.id
-  apply rawEq _ (PolyRaw.const 1)
-  simp only [List.count_eq_length_filter]
-  apply PolyRaw.comp _ PolyRaw.length
-  apply rawFilter PolyRaw.fst
-  exact (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp he
-
-private theorem rawSum : PolyRaw (List.sum : List ℕ → ℕ) := by
-  have hfold : ∀ (ys : List ℕ) (a : ℕ), ys.foldl (· + ·) a = a + ys.sum := by
-    intro ys
-    induction ys with
-    | nil => simp
-    | cons b ys ih => intro a; simp [ih, Nat.add_assoc]
-  have hsize (m n : ℕ) :
-      (bitEncode (m + n)).length ≤ (bitEncode m).length + (bitEncode n).length + 1 := by
-    have h := Cslib.Complexity.Karp.SSVerify.length_addB false
-      (Computability.encodeNat m) (Computability.encodeNat n)
-    simpa only [PolyRaw.encode_nat, Cslib.Complexity.Karp.SSVerify.addB_encodeNat,
-      Bool.toNat_false, Nat.add_zero] using h
-  have hbound (ys : List ℕ) : (bitEncode ys.sum).length ≤ (bitEncode ys).length := by
-    induction ys with
-    | nil => decide
-    | cons b ys ih =>
-      rw [List.sum_cons, PolyRaw.encode_cons, List.length_append, length_delimit]
-      have := hsize b ys.sum
-      omega
-  refine ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp
-    (PolyRaw.foldl BinaryNatArith.natAdd_raw Polynomial.X ?_)).congr fun ys => by simp [hfold]
-  intro a ys
-  rw [hfold, Polynomial.eval_X, PolyRaw.encode_pair, List.length_append, length_delimit]
-  have := hsize a ys.sum
-  have := hbound ys
-  omega
-
-private theorem rawSteps : PolyRaw (steps : List ℕ → List (ℕ × ℕ)) :=
-  (PolyRaw.id.pair rawTail).comp PolyRaw.zip
-
-private theorem rawTravel : PolyRaw (fun q : OrienteeringInstance × (ℕ × ℕ) =>
-    travelTime q.1 q.2.1 q.2.2) :=
-  (((PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst)).pair
-    (PolyRaw.snd.comp PolyRaw.fst)).comp (rawAt []) |>.pair
-    (PolyRaw.snd.comp PolyRaw.snd)).comp (rawAt 0)
-
-private theorem rawScore : PolyRaw (fun q : OrienteeringInstance × ℕ => score q.1 q.2) :=
-  ((PolyRaw.fst.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp
-    (PolyRaw.snd.comp PolyRaw.fst))))).pair PolyRaw.snd).comp (rawAt 0)
+open FrameLoop
 
 -- The matrix supplies the iteration bound even when the encoded vertex count is too large.
 private def symmetryCheck (i : OrienteeringInstance) : Bool :=
   (List.range i.2.1.length).all fun a => (List.range i.2.1.length).all fun b =>
     decide (travelTime i a b = travelTime i b a)
-
-private theorem rawSymmetry : PolyRaw symmetryCheck := by
-  let vertices : OrienteeringInstance → List ℕ := fun i => List.range i.2.1.length
-  have hv : PolyRaw vertices :=
-    (PolyRaw.snd.comp PolyRaw.fst).comp PolyRaw.rangeLength
-  unfold symmetryCheck
-  apply rawAll hv
-  apply rawAll (PolyRaw.fst.comp hv)
-  apply rawEq
-  · exact ((PolyRaw.fst.comp PolyRaw.fst).pair
-      ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd)).comp rawTravel
-  · exact ((PolyRaw.fst.comp PolyRaw.fst).pair
-      (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd))).comp rawTravel
 
 private def instanceCheck (i : OrienteeringInstance) : Bool :=
   decide (i.2.1.length = i.1) &&
@@ -328,30 +176,11 @@ private theorem instanceCheck_spec (i : OrienteeringInstance) :
   constructor <;> rintro ⟨h, hr, hm, hs, ht, hst, hw, hz, hz'⟩ <;>
     exact ⟨h, hr, by simpa only [h] using hm, hs, ht, hst, hw, hz, hz'⟩
 
-private theorem rawInstanceCheck : PolyRaw instanceCheck := by
-  have hn : PolyRaw (fun i : OrienteeringInstance => i.1) := PolyRaw.fst
-  have hm : PolyRaw (fun i : OrienteeringInstance => i.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have hs : PolyRaw (fun i : OrienteeringInstance => i.2.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst)
-  have ht : PolyRaw (fun i : OrienteeringInstance => i.2.2.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))
-  have hw : PolyRaw (fun i : OrienteeringInstance => i.2.2.2.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst)))
-  unfold instanceCheck
-  exact rawAnd (rawAnd (rawAnd (rawAnd (rawAnd (rawAnd (rawAnd
-    (rawAnd (rawEq (hm.comp PolyRaw.length) hn)
-      (rawAll hm (rawEq (PolyRaw.snd.comp PolyRaw.length) (PolyRaw.fst.comp hn))))
-    rawSymmetry) (rawLt hs hn)) (rawLt ht hn)) (rawNot (rawEq hs ht)))
-    (rawEq (hw.comp PolyRaw.length) hn))
-    (rawEq ((PolyRaw.id.pair hs).comp rawScore) (PolyRaw.const 0)))
-    (rawEq ((PolyRaw.id.pair ht).comp rawScore) (PolyRaw.const 0))
-
 private def routeCheck (i : OrienteeringInstance) (p : List ℕ) : Bool :=
   decide (0 < p.length) &&
   decide (p.getD 0 0 = i.2.2.1) &&
   decide (p.getD (p.length - 1) 0 = i.2.2.2.1) &&
-  distinct p &&
+  decide p.Nodup &&
   (p.all fun a => decide (a < i.1)) &&
   decide (((steps p).map fun e => travelTime i e.1 e.2).sum ≤ i.2.2.2.2.2.1) &&
   decide (i.2.2.2.2.2.2 ≤ (p.map (score i)).sum)
@@ -365,46 +194,23 @@ private theorem routeCheck_spec (i : OrienteeringInstance) (p : List ℕ) :
         (a :: p).getLast (by simp) := by
       rw [List.getD_eq_getElem _ _ (by simp), List.getLast_eq_getElem]
     simp only [routeCheck, Route, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
-      distinct_spec, List.getLast?_eq_some_getLast (by simp : a :: p ≠ []),
+      List.getLast?_eq_some_getLast (by simp : a :: p ≠ []),
       List.head?_cons, List.getD_cons_zero, Option.some.injEq, and_assoc, hlast]
     simp
 
+private theorem rawInstanceCheck : PolyRaw instanceCheck := by
+  unfold instanceCheck symmetryCheck travelTime score
+  fun_prop
+
 private theorem rawRouteCheck :
     PolyRaw (fun q : OrienteeringInstance × List ℕ => routeCheck q.1 q.2) := by
-  let Input := OrienteeringInstance × List ℕ
-  have hp : PolyRaw (fun x : Input => x.2) := PolyRaw.snd
-  have hi : PolyRaw (fun x : Input => x.1) := PolyRaw.fst
-  have hn : PolyRaw (fun x : Input => x.2.length) := hp.comp PolyRaw.length
-  have hj : PolyRaw (fun x : Input => x.2.length - 1) :=
-    (hn.pair (PolyRaw.const 1)).comp BinaryNatArith.natSub_raw
-  have hs : PolyRaw (fun x : Input => x.1.2.2.1) :=
-    hi.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))
-  have ht : PolyRaw (fun x : Input => x.1.2.2.2.1) :=
-    hi.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst)))
-  have hfields : PolyRaw (fun x : Input => x.1.2.2.2.2.2) :=
-    hi.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.snd))))
-  have htime : PolyRaw (fun x : Input => (steps x.2).map (fun e => travelTime x.1 e.1 e.2)) :=
-    PolyRaw.listMap (f := fun (x : Input) (e : ℕ × ℕ) => travelTime x.1 e.1 e.2)
-      (hp.comp rawSteps) (((PolyRaw.fst.comp hi).pair PolyRaw.snd).comp rawTravel)
-  have hscore : PolyRaw (fun x : Input => x.2.map (score x.1)) :=
-    PolyRaw.listMap (f := fun (x : Input) (a : ℕ) => score x.1 a)
-      hp (((PolyRaw.fst.comp hi).pair PolyRaw.snd).comp rawScore)
-  have hbound : PolyRaw (fun x : Input => x.2.all (fun a => decide (a < x.1.1))) :=
-    rawAll hp (rawLt PolyRaw.snd (PolyRaw.fst.comp (hi.comp PolyRaw.fst)))
-  have hdistinct : PolyRaw (fun x : Input => distinct x.2) :=
-    hp.comp (rawDistinct (PolyRaw.natEq.congr fun q => by simp [beq_eq_decide]))
-  unfold routeCheck
-  exact rawAnd (rawAnd (rawAnd (rawAnd (rawAnd (rawAnd
-    (rawLt (PolyRaw.const 0) hn) (rawEq ((hp.pair (PolyRaw.const 0)).comp (rawAt 0)) hs))
-    (rawEq ((hp.pair hj).comp (rawAt 0)) ht)) hdistinct) hbound)
-    (rawLe (htime.comp rawSum) (hfields.comp PolyRaw.fst)))
-    (rawLe (hfields.comp PolyRaw.snd) (hscore.comp rawSum))
+  have hs : PolyRaw (steps : List ℕ → List (ℕ × ℕ)) :=
+    (PolyRaw.id.pair PolyRaw.tail).comp PolyRaw.zip
+  unfold routeCheck travelTime score
+  simp only [← List.dedup_eq_self]
+  fun_prop
 
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := OrienteeringInstance) q.1).elim false fun i =>
-    (bitDecode (α := List ℕ) q.2).elim false fun p => instanceCheck i && routeCheck i p
-
-private theorem polyVerify : IsPolyTime verify := by
+private theorem memNP : orienteeringDec ∈ NP := by
   have hc := polyCanonical_prod polyCanonical_nat
     (polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_nat))
     (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
@@ -415,45 +221,24 @@ private theorem polyVerify : IsPolyTime verify := by
     (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
     (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
     (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))))
-  have ha := PolyRaw.decodeElim
-    (polyCanonical_prod hc (polyCanonical_list polyCanonical_nat))
-    (polyDecodable_prod hd (polyDecodable_list polyDecodable_nat))
-    (rawAnd (PolyRaw.fst.comp rawInstanceCheck) rawRouteCheck) false
-  have hb : IsPolyTime (fun q : List Bool × List Bool => delimit q.1 ++ q.2) := by
-    have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-    apply polyEncoded ((polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp
-      MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode)
-    intro q
-    simp [PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode]
-  convert hb.comp ha using 1
-  funext q
-  obtain ⟨x, w⟩ := q
-  dsimp only [Function.comp_apply]
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  cases hi : bitDecode (α := OrienteeringInstance) x <;>
-    cases hw : bitDecode (α := List ℕ) w <;> simp [verify, hi, hw]
-
-private theorem memNP : orienteeringDec ∈ NP := by
-  classical
-  refine ⟨Polynomial.X * (2 * Polynomial.X + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := OrienteeringInstance) x with
-  | none => simp [orienteeringDec, verify, hx]
-  | some i =>
-    simp only [orienteeringDec, hx, decide_eq_true_eq, feasible_iff_route]
-    constructor
-    · rintro ⟨hf, p, hp⟩
-      refine ⟨bitEncode p, ?_, ?_⟩
-      · simpa using route_size hx hf hp
-      · simp [verify, hx, bitDecode_bitEncode, (instanceCheck_spec i).mpr hf,
-          (routeCheck_spec i p).mpr hp]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List ℕ) w with
-      | none => simp [verify, hx, hw] at hv
-      | some p =>
-        simp only [verify, hx, hw, Option.elim_some, Bool.and_eq_true, instanceCheck_spec,
-          routeCheck_spec] at hv
-        exact ⟨hv.1, p, hv.2⟩
+  refine mem_NP_of_polyRaw hc hd (polyCanonical_list polyCanonical_nat)
+    (polyDecodable_list polyDecodable_nat) (P := fun i => WellFormed i ∧ OrienteeringFeasible i)
+    ?_ (PolyRaw.and_comp (PolyRaw.fst.comp rawInstanceCheck) rawRouteCheck) ?_
+    (Polynomial.X * (2 * Polynomial.X + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := OrienteeringInstance) x <;> simp [orienteeringDec, hx]
+  · intro i p h
+    simp only [Bool.and_eq_true, instanceCheck_spec, routeCheck_spec] at h
+    exact ⟨h.1, (feasible_iff_route i).mpr ⟨p, h.2⟩⟩
+  · rintro i ⟨hf, hfeas⟩
+    obtain ⟨p, hp⟩ := (feasible_iff_route i).mp hfeas
+    refine ⟨p, ?_, ?_⟩
+    · simp [instanceCheck_spec, routeCheck_spec, hf, hp]
+    · have hn := decoded_middle_list_length_le (bitDecode_bitEncode i)
+      rw [hf.1] at hn
+      simpa using bounded_nat_list_encode_length_le p (bitEncode i).length
+        ((bounded_nodup hp.2.2.1 hp.2.2.2.1).trans hn)
+        (fun a ha => (hp.2.2.2.1 a ha).trans_le hn)
 
 end Encoding
 
@@ -717,106 +502,39 @@ private theorem extended_equiv (g : Source) :
     · rw [extended_route_score hb]
       exact hlen.ge
 
-private theorem rawEdgeEq : PolyRaw (fun q : (ℕ × ℕ) × (ℕ × ℕ) => q.1 == q.2) :=
-  (rawAnd (rawEq (PolyRaw.fst.comp PolyRaw.fst) (PolyRaw.snd.comp PolyRaw.fst))
-    (rawEq (PolyRaw.fst.comp PolyRaw.snd) (PolyRaw.snd.comp PolyRaw.snd))).congr
-    fun q => by rw [Bool.eq_iff_iff]; simp [Prod.ext_iff]
-
-private theorem rawEdgeMember :
-    PolyRaw (fun q : List (ℕ × ℕ) × (ℕ × ℕ) => decide (q.2 ∈ q.1)) := by
-  refine (rawNot (rawAll (f := fun q e => !(q.2 == e)) PolyRaw.fst
-    (rawNot (((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp rawEdgeEq)))).congr
-    fun q => ?_
-  by_cases h : q.2 ∈ q.1
-  · have hall : (q.1.all fun e => !(q.2 == e)) = false := by
-      rw [Bool.eq_false_iff]
-      intro hall
-      have he := List.all_eq_true.mp hall q.2 h
-      simp at he
-    simp [h, hall]
-  · have hall : (q.1.all fun e => !(q.2 == e)) = true :=
-      List.all_eq_true.mpr fun e he => by
-        have hn : q.2 ≠ e := fun heq => h (heq.symm ▸ he)
-        simp [hn]
-    simp [h, hall]
-
 private def sourceCheck (g : Source) : Bool :=
-  decide (0 < g.1) && distinct g.2 &&
+  decide (0 < g.1) && decide g.2.Nodup &&
     g.2.all fun e => decide (e.1 < g.1) && decide (e.2 < g.1) &&
       !(decide (e.1 = e.2)) && !(decide ((e.2, e.1) ∈ g.2))
 
 private theorem sourceCheck_spec (g : Source) : sourceCheck g = true ↔ SourceWell g := by
-  simp [sourceCheck, HamiltonianPathUndirected.WellFormed, distinct_spec, and_assoc]
+  simp [sourceCheck, HamiltonianPathUndirected.WellFormed, and_assoc]
 
 private theorem rawSourceCheck : PolyRaw sourceCheck := by
-  have ha : PolyRaw (fun q : Source × (ℕ × ℕ) => q.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have hb : PolyRaw (fun q : Source × (ℕ × ℕ) => q.2.2) :=
-    PolyRaw.snd.comp PolyRaw.snd
-  have hn : PolyRaw (fun q : Source × (ℕ × ℕ) => q.1.1) :=
-    PolyRaw.fst.comp PolyRaw.fst
-  have he := ((PolyRaw.fst.comp (PolyRaw.snd (α := ℕ))).pair (hb.pair ha)).comp rawEdgeMember
-  exact rawAnd (rawAnd (rawLt (PolyRaw.const 0) PolyRaw.fst)
-    (PolyRaw.snd.comp (rawDistinct rawEdgeEq)))
-    (rawAll PolyRaw.snd
-      (rawAnd (rawAnd (rawAnd (rawLt ha hn) (rawLt hb hn)) (rawNot (rawEq ha hb))) (rawNot he)))
-
-private theorem rawVertexBound : PolyRaw vertexBound :=
-  let hl : PolyRaw (fun g : Source => g.2.length) := PolyRaw.snd.comp PolyRaw.length
-  ((hl.pair hl).comp BinaryNatArith.natAdd_raw).comp PolyRaw.succ
-
-private theorem rawEdgeTime :
-    PolyRaw (fun q : Source × (ℕ × ℕ) => edgeTime q.1 q.2.1 q.2.2) := by
-  have hl : PolyRaw (fun q : Source × (ℕ × ℕ) => q.1.2) :=
-    PolyRaw.fst.comp PolyRaw.snd
-  have hn : PolyRaw (fun q : Source × (ℕ × ℕ) => q.1.1) :=
-    PolyRaw.fst.comp PolyRaw.fst
-  have ha : PolyRaw (fun q : Source × (ℕ × ℕ) => q.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have hb : PolyRaw (fun q : Source × (ℕ × ℕ) => q.2.2) :=
-    PolyRaw.snd.comp PolyRaw.snd
-  have hnear := rawOr ((hl.pair (ha.pair hb)).comp rawEdgeMember)
-    ((hl.pair (hb.pair ha)).comp rawEdgeMember)
-  refine (PolyRaw.ite (rawOr (rawLe hn ha) (rawOr (rawLe hn hb) hnear))
-    (PolyRaw.const 1) (PolyRaw.const 2)).congr fun q => ?_
-  simp [edgeTime]
-
-private theorem rawVertexScore :
-    PolyRaw (fun q : Source × ℕ => vertexScore q.1 q.2) :=
-  (PolyRaw.ite (rawLt PolyRaw.snd (PolyRaw.fst.comp PolyRaw.fst))
-    (PolyRaw.const 1) (PolyRaw.const 0)).congr fun q => by simp [vertexScore]
+  unfold sourceCheck
+  simp only [← List.dedup_eq_self]
+  fun_prop
 
 private theorem rawConstruct :
     PolyRaw (fun q : Source × List ℕ => construct q.1 q.2) := by
-  have hn : PolyRaw (fun q : Source × List ℕ => q.1.1) :=
-    PolyRaw.fst.comp PolyRaw.fst
-  have ht := hn.comp PolyRaw.succ
-  have hn' := ht.comp PolyRaw.succ
-  have hm : PolyRaw (fun q : Source × List ℕ => q.2.map (fun a => q.2.map (edgeTime q.1 a))) := by
-    apply PolyRaw.listMap PolyRaw.snd
-    apply PolyRaw.listMap (PolyRaw.fst.comp PolyRaw.snd)
-    exact ((PolyRaw.fst.comp (PolyRaw.fst.comp PolyRaw.fst)).pair
-      ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd)).comp rawEdgeTime
-  have hs : PolyRaw (fun q : Source × List ℕ => q.2.map (vertexScore q.1)) :=
-    PolyRaw.listMap PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).pair PolyRaw.snd |>.comp
-      rawVertexScore)
-  exact hn'.pair (hm.pair (hn.pair (ht.pair (hs.pair (ht.pair hn)))))
+  unfold construct vertexScore
+  refine PolyRaw.pair (by fun_prop) (PolyRaw.pair ?_ (by fun_prop))
+  apply PolyRaw.listMap PolyRaw.snd
+  apply PolyRaw.listMap (PolyRaw.fst.comp PolyRaw.snd)
+  unfold edgeTime Near
+  refine PolyRaw.ite_comp ?_ (PolyRaw.const 1) (PolyRaw.const 2)
+  simp only [Bool.decide_or]
+  fun_prop
 
 -- In a Hamiltonian path, every vertex after the first is an endpoint of a listed edge.
 private def boundedVertices (g : Source) : List ℕ :=
   List.range (if g.1 ≤ vertexBound g then g.1 + 2 else 0)
 
 private theorem rawBoundedVertices : PolyRaw boundedVertices := by
-  have hn : PolyRaw (fun g : Source => g.1 + 2) :=
-    (PolyRaw.fst.comp PolyRaw.succ).comp PolyRaw.succ
-  have h : PolyRaw (fun g : Source => if g.1 ≤ vertexBound g then g.1 + 2 else 0) :=
-    (PolyRaw.ite (rawLe PolyRaw.fst rawVertexBound) hn (PolyRaw.const 0)).congr
-      (fun g => by simp)
-  refine PolyRaw.range h (2 * Polynomial.X + 3) fun g => ?_
-  have hl := PolyRaw.length_le_encode_list g.2
-  rw [PolyRaw.encode_prod, List.length_append]
-  simp only [BinaryNatEncoding.bitEncode_nat, length_delimit, BinaryNatEncoding.length_encodeNat,
-    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X, ge_iff_le]
+  unfold boundedVertices
+  refine PolyRaw.range (by unfold vertexBound; fun_prop) (2 * Polynomial.X + 3) fun g => ?_
+  have hl := decoded_snd_list_length_le (bitDecode_bitEncode g)
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
   split
   · unfold vertexBound at *
     omega
@@ -839,7 +557,7 @@ private theorem polyReduce : IsPolyTime reduce :=
     (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
       (FrameLoop.polyDecodable_list
         (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat FrameLoop.polyDecodable_nat)))
-    (PolyRaw.ite (rawAnd rawSourceCheck (rawLe PolyRaw.fst rawVertexBound))
+    (PolyRaw.ite (PolyRaw.and_comp rawSourceCheck (by unfold vertexBound; fun_prop))
       ((PolyRaw.id.pair rawBoundedVertices).comp rawConstruct) (PolyRaw.const reject)) reject).comp
     MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode
 
