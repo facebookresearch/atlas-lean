@@ -15,6 +15,7 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import MathlibExt.Algebra.Homology.HomotopyCofiberQuasiIso
+import MathlibExt.Algebra.Homology.ShortComplex.MiddleQuasiIso
 
 /-!
 # Gluing quasi-isomorphisms along cochain pushouts
@@ -122,66 +123,6 @@ theorem pushoutShortComplex_shortExact (hP : IsPushout i f inB inZ) [Mono i] :
   exact ShortComplex.ShortExact.mk' (S.exact_of_g_is_cokernel hc) hmono
     (epi_of_isColimit_cofork hc)
 
-private theorem quasiIso_biprod_map {K L K' L' : CochainComplex V ℤ}
-    (y : K ⟶ K') (z : L ⟶ L') (hy : QuasiIso y) (hz : QuasiIso z) :
-    QuasiIso (biprod.map y z) := by
-  let _ : QuasiIso y := hy
-  let _ : QuasiIso z := hz
-  rw [quasiIso_iff]
-  intro j
-  rw [quasiIsoAt_iff_isIso_homologyMap]
-  let H : CochainComplex V ℤ ⥤ V := HomologicalComplex.homologyFunctor V (.up ℤ) j
-  let _ : PreservesBinaryBiproducts H := preservesBinaryBiproducts_of_preservesBiproducts H
-  let e₁ : H.obj (K ⊞ L) ≅ H.obj K ⊞ H.obj L := H.mapBiprod K L
-  let e₂ : H.obj (K' ⊞ L') ≅ H.obj K' ⊞ H.obj L' := H.mapBiprod K' L'
-  let _ : IsIso (H.map y) := by change IsIso (HomologicalComplex.homologyMap y j); infer_instance
-  let _ : IsIso (H.map z) := by change IsIso (HomologicalComplex.homologyMap z j); infer_instance
-  let _ : IsIso (biprod.map (H.map y) (H.map z)) := by
-    change IsIso (biprod.mapIso (asIso (H.map y)) (asIso (H.map z))).hom
-    infer_instance
-  have h₁fst : e₁.hom ≫ biprod.fst = H.map (biprod.fst : K ⊞ L ⟶ K) := by
-    change biprod.lift (H.map biprod.fst) (H.map biprod.snd) ≫ biprod.fst = _
-    exact biprod.lift_fst _ _
-  have h₁snd : e₁.hom ≫ biprod.snd = H.map (biprod.snd : K ⊞ L ⟶ L) := by
-    change biprod.lift (H.map biprod.fst) (H.map biprod.snd) ≫ biprod.snd = _
-    exact biprod.lift_snd _ _
-  have h₂fst : e₂.hom ≫ biprod.fst = H.map (biprod.fst : K' ⊞ L' ⟶ K') := by
-    change biprod.lift (H.map biprod.fst) (H.map biprod.snd) ≫ biprod.fst = _
-    exact biprod.lift_fst _ _
-  have h₂snd : e₂.hom ≫ biprod.snd = H.map (biprod.snd : K' ⊞ L' ⟶ L') := by
-    change biprod.lift (H.map biprod.fst) (H.map biprod.snd) ≫ biprod.snd = _
-    exact biprod.lift_snd _ _
-  have hmap : H.map (biprod.map y z) ≫ e₂.hom = e₁.hom ≫ biprod.map (H.map y) (H.map z) := by
-    apply biprod.hom_ext
-    · calc
-        _ = H.map (biprod.map y z) ≫ H.map (biprod.fst : K' ⊞ L' ⟶ K') := by
-          rw [Category.assoc, h₂fst]
-        _ = H.map (biprod.map y z ≫ biprod.fst) := (H.map_comp _ _).symm
-        _ = H.map (biprod.fst ≫ y) := congrArg H.map (biprod.map_fst y z)
-        _ = H.map biprod.fst ≫ H.map y := H.map_comp _ _
-        _ = (e₁.hom ≫ biprod.fst) ≫ H.map y :=
-          congrArg (fun t => t ≫ H.map y) h₁fst.symm
-        _ = _ := by simp only [Category.assoc, biprod.map_fst]
-    · calc
-        _ = H.map (biprod.map y z) ≫ H.map (biprod.snd : K' ⊞ L' ⟶ L') := by
-          rw [Category.assoc, h₂snd]
-        _ = H.map (biprod.map y z ≫ biprod.snd) := (H.map_comp _ _).symm
-        _ = H.map (biprod.snd ≫ z) := congrArg H.map (biprod.map_snd y z)
-        _ = H.map biprod.snd ≫ H.map z := H.map_comp _ _
-        _ = (e₁.hom ≫ biprod.snd) ≫ H.map z :=
-          congrArg (fun t => t ≫ H.map z) h₁snd.symm
-        _ = _ := by simp only [Category.assoc, biprod.map_snd]
-  have heq : H.map (biprod.map y z) =
-      e₁.hom ≫ biprod.map (H.map y) (H.map z) ≫ e₂.inv := by
-    calc
-      _ = (H.map (biprod.map y z) ≫ e₂.hom) ≫ e₂.inv := by simp
-      _ = (e₁.hom ≫ biprod.map (H.map y) (H.map z)) ≫ e₂.inv :=
-        congrArg (fun t => t ≫ e₂.inv) hmap
-      _ = _ := Category.assoc _ _ _
-  change IsIso (H.map (biprod.map y z))
-  rw [heq]
-  infer_instance
-
 /-- **Map of signed pushout short complexes.** Let $\mathcal V$ be an abelian category, and consider
 pushout squares of integer-indexed cochain complexes with maps $(i,f,u,v)$ on $(A,B,Z,P)$ and
 $(i',f',u',v')$ on $(A',B',Z',P')$. Suppose $x:A\to A'$, $y:B\to B'$, $z:Z\to Z'$ and $p:P\to
@@ -232,9 +173,16 @@ theorem quasiIso_of_pushout (hP : IsPushout i f inB inZ) (hP' : IsPushout i' f' 
   have hS' : S'.ShortExact := pushoutShortComplex_shortExact hP'
   let δ := mappingCone.descShortComplex S
   let δ' := mappingCone.descShortComplex S'
+  let φ : ShortComplex.mk (biprod.inl : B ⟶ B ⊞ Z) biprod.snd (by simp) ⟶
+      ShortComplex.mk (biprod.inl : B' ⟶ B' ⊞ Z') biprod.snd (by simp) :=
+    ShortComplex.homMk y (biprod.map y z) z (by simp) (by simp)
+  have hyz : QuasiIso (biprod.map y z) :=
+    HomologicalComplex.HomologySequence.quasiIso_τ₂ φ
+      (ShortComplex.Splitting.ofHasBinaryBiproduct B Z).shortExact
+      (ShortComplex.Splitting.ofHasBinaryBiproduct B' Z').shortExact hy hz
   let u := mappingCone.map S.f S'.f x (biprod.map y z) t.comm₁₂.symm
   have hu : QuasiIso u := mappingCone.quasiIso_map S.f S'.f x (biprod.map y z)
-    t.comm₁₂.symm hx (quasiIso_biprod_map y z hy hz)
+    t.comm₁₂.symm hx hyz
   let _ : QuasiIso δ := mappingCone.quasiIso_descShortComplex hS
   let _ : QuasiIso δ' := mappingCone.quasiIso_descShortComplex hS'
   have hcomm : u ≫ δ' = δ ≫ p := mappingCone.map_descShortComplex S S' t
