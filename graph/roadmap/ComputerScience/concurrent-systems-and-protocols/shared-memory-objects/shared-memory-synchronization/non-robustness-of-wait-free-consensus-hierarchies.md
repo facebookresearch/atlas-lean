@@ -28,7 +28,7 @@ The deterministic case asks for matching bounds on the number of `weak-sticky` o
 - [Registers cannot solve two-process equality negation](registers-cannot-solve-equality-negation.md)
 - [One fresh negation object solves equality negation](negation-solves-equality-negation.md)
 - [Critical nodes in two-process computation trees](critical-nodes-in-two-process-computation-trees.md)
-- [The negation type has consensus number one](negation-has-consensus-number-one.md)
+- [The negation type has consensus number one](consensus-number-of-negation.md)
 - [Herlihy's wait-free universal construction with helping](herlihy-wait-free-universal-construction.md)
 
 ## Sources

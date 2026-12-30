@@ -2,16 +2,6 @@
 
 The consensus number of `negation` is $1$. Even with arbitrarily many `negation` objects and atomic read/write registers, no choice of their initial states permits two processes to solve wait-free binary consensus. The operations available to either process include every $\operatorname{negate}(i,v)$ with $i \in \{0,1\}$ and $v \in \{0,1,2\}$, even though the consensus inputs are bits.
 
-## Expansion
-
-- For a putative protocol with different input bits, prune the full computation tree by removing each $1$-valent child with a sibling of the same process that is not $1$-valent, together with that child's descendants, testing valence in the full tree.
-- Check that every retained node keeps at least one child per process and that the root is bivalent in the pruned tree.
-- Prove that every node that is $1$-valent in the pruned tree retains its entire full subtree.
-- For a process with two children in the full tree, show that if its retained children are all univalent and one is $1$-valent in the pruned tree, then both children survive and are $1$-valent there.
-- For nodes of opposite valence agreeing on all objects and one process's state, verify that a solo schedule taking that process to a decision from the $0$-valent node can be replayed from the $1$-valent node.
-- Rule out commutation and overwriting for steps leading to opposite valences, checking membership of the required schedules in the pruned tree.
-- Show that such steps by different processes at a critical node access the same object, then exclude registers and every legal `negation` state for that object, allowing either call to use any of the three challenge values.
-
 ## Depends on
 
 - [The negation object type](negation-object.md)
@@ -22,9 +12,19 @@ The consensus number of `negation` is $1$. Even with arbitrarily many `negation`
 
 ## Proof depends on
 
+- [Process choices after pruning 1-valent responses](pruning-one-valent-responses.md)
+- [Bivalence after pruning on unequal inputs](bivalence-after-pruning.md)
 - [Critical nodes in two-process computation trees](critical-nodes-in-two-process-computation-trees.md)
-- [Schedule replay in a full subtree](schedule-replay-in-a-full-subtree.md)
-- [Univalence in a 1-full computation tree](univalence-in-a-one-full-computation-tree.md)
+- [Full subtrees after pruning 1-valent responses](one-fullness-after-pruning.md)
+- [Valence of responses to one pending operation](valence-of-sibling-responses.md)
+- [Opposite process valences at a critical node](opposite-process-valences-after-pruning.md)
+- [Excluded step orders at a pruned critical node](excluded-orders-of-opposite-steps.md)
+- [Critical steps share an object other than a register](critical-steps-share-a-nonregister-object.md)
+- [Matching outcomes of two negation calls](matching-outcomes-of-two-negation-calls.md)
+
+## Expansion
+
+From unequal input bits, check the pruned critical node and choose a retained path with the process whose retained children are $0$-valent first. Apply the matching alternatives to the two pending calls on the common object, checking which process sees the same reply in each comparison. Include arbitrary legal initial states, the one-process protocol and the reduction from more than two processes.
 
 ## Sources
 
