@@ -1284,164 +1284,38 @@ lemma bmPathExpectation_setIntegral (hAd : BmAdapted B ℱ)
       = (∫⁻ ω in A, ENNReal.ofReal (Y (bmShifted B s ω)) ∂μ).toReal
         - (∫⁻ ω in A, ENNReal.ofReal (-Y (bmShifted B s ω)) ∂μ).toReal := by
   have hBs : Measurable (B s) := (hAd s).mono (Filtration.le ℱ s) le_rfl
-  have hAm : MeasurableSet A := (Filtration.le ℱ s) A hA
-  have hCnonneg : 0 ≤ C := le_trans (abs_nonneg _) (hYb (fun _ => 0))
-  have hfin : ∀ ω : Ω,
-      (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)) ≠ ⊤ := by
-    intro ω
-    have hle : (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)) ≤ ENNReal.ofReal C := by
-      calc (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s))
-          ≤ ∫⁻ _ : ℝ≥0 → ℝ, ENNReal.ofReal C ∂(bmCenteredLaw B μ s) :=
-            lintegral_mono (fun g => ENNReal.ofReal_le_ofReal
-              (le_trans (le_abs_self _) (hYb _)))
-        _ = ENNReal.ofReal C := by
-            rw [lintegral_const, measure_univ, mul_one]
-    exact ne_of_lt (lt_of_le_of_lt hle ENNReal.ofReal_lt_top)
-  have hfinNeg : ∀ ω : Ω,
-      (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)) ≠ ⊤ := by
-    intro ω
-    have hle : (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)) ≤ ENNReal.ofReal C := by
-      calc (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s))
-          ≤ ∫⁻ _ : ℝ≥0 → ℝ, ENNReal.ofReal C ∂(bmCenteredLaw B μ s) :=
-            lintegral_mono (fun g => ENNReal.ofReal_le_ofReal (by
-              exact le_trans (neg_le_abs _) (hYb _)))
-        _ = ENNReal.ofReal C := by
-            rw [lintegral_const, measure_univ, mul_one]
-    exact ne_of_lt (lt_of_le_of_lt hle ENNReal.ofReal_lt_top)
-  have hmeas1 : Measurable fun ω =>
-      (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal :=
-    (Measurable.ennreal_toReal
-      (measurable_lintegral_bmPhi (Measurable.ennreal_ofReal hY))).comp hBs
-  have hmeas2 : Measurable fun ω =>
-      (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal :=
-    (Measurable.ennreal_toReal
-      (measurable_lintegral_bmPhi
-        (Measurable.ennreal_ofReal (Measurable.neg hY)))).comp hBs
-  have hnonneg1 : ∀ ω : Ω, 0 ≤
-      (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal :=
-    fun ω => ENNReal.toReal_nonneg
-  have hnonneg2 : ∀ ω : Ω, 0 ≤
-      (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal :=
-    fun ω => ENNReal.toReal_nonneg
-  have hbound1 : ∀ ω : Ω,
-      (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal ≤ C := by
-    intro ω
-    have hle : (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)) ≤ ENNReal.ofReal C := by
-      calc (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s))
-          ≤ ∫⁻ _ : ℝ≥0 → ℝ, ENNReal.ofReal C ∂(bmCenteredLaw B μ s) :=
-            lintegral_mono (fun g => ENNReal.ofReal_le_ofReal
-              (le_trans (le_abs_self _) (hYb _)))
-        _ = ENNReal.ofReal C := by
-            rw [lintegral_const, measure_univ, mul_one]
-    calc (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal
-        ≤ (ENNReal.ofReal C).toReal :=
-          (ENNReal.toReal_le_toReal (hfin ω) ENNReal.ofReal_ne_top).mpr hle
-      _ = C := ENNReal.toReal_ofReal hCnonneg
-  have hbound2 : ∀ ω : Ω,
-      (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal ≤ C := by
-    intro ω
-    have hle : (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)) ≤ ENNReal.ofReal C := by
-      calc (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s))
-          ≤ ∫⁻ _ : ℝ≥0 → ℝ, ENNReal.ofReal C ∂(bmCenteredLaw B μ s) :=
-            lintegral_mono (fun g => ENNReal.ofReal_le_ofReal (by
-              exact le_trans (neg_le_abs _) (hYb _)))
-        _ = ENNReal.ofReal C := by
-            rw [lintegral_const, measure_univ, mul_one]
-    calc (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal
-        ≤ (ENNReal.ofReal C).toReal :=
-          (ENNReal.toReal_le_toReal (hfinNeg ω) ENNReal.ofReal_ne_top).mpr hle
-      _ = C := ENNReal.toReal_ofReal hCnonneg
-  have hint1 : Integrable (fun ω =>
-      (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal) μ := by
-    refine Integrable.of_bound ?_ C ?_
-    · exact hmeas1.aestronglyMeasurable
-    · exact Filter.Eventually.of_forall (fun ω => by
-        show ‖(∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal‖ ≤ C
-        rw [Real.norm_eq_abs, abs_of_nonneg (hnonneg1 ω)]
-        exact hbound1 ω)
-  have hint2 : Integrable (fun ω =>
-      (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal) μ := by
-    refine Integrable.of_bound ?_ C ?_
-    · exact hmeas2.aestronglyMeasurable
-    · exact Filter.Eventually.of_forall (fun ω => by
-        show ‖(∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal‖ ≤ C
-        rw [Real.norm_eq_abs, abs_of_nonneg (hnonneg2 ω)]
-        exact hbound2 ω)
-  have hEq : ∀ ω : Ω, bmPathExpectation B μ s Y (B s ω)
-      = (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal
-        - (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)).toReal := by
-    intro ω
-    have hint : Integrable (fun g => Y (fun t => B s ω + g t))
-        (bmCenteredLaw B μ s) := by
-      refine Integrable.of_bound ?_ C ?_
-      · have hmeas : Measurable fun g : ℝ≥0 → ℝ => Y (fun t => B s ω + g t) := by
-          apply hY.comp
-          apply Measurable.of_eval
-          intro t
-          exact measurable_const.add (measurable_pi_apply t)
-        exact hmeas.aestronglyMeasurable
-      · exact Filter.Eventually.of_forall (fun g => by
-          show ‖Y (fun t => B s ω + g t)‖ ≤ C
-          rw [Real.norm_eq_abs]
-          exact hYb _)
+  let part (Z : (ℝ≥0 → ℝ) → ℝ) (ω : Ω) :=
+    ∫⁻ g, ENNReal.ofReal (Z (fun t => B s ω + g t)) ∂(bmCenteredLaw B μ s)
+  have hpart (Z : (ℝ≥0 → ℝ) → ℝ) (hZ : Measurable Z) (hZb : ∀ p, Z p ≤ C) :
+      IntegrableOn (fun ω => (part Z ω).toReal) A μ ∧
+        (∫ ω in A, (part Z ω).toReal ∂μ) =
+          (∫⁻ ω in A, ENNReal.ofReal (Z (bmShifted B s ω)) ∂μ).toReal := by
+    have hm : Measurable (part Z) :=
+      (measurable_lintegral_bmPhi hZ.ennreal_ofReal).comp hBs
+    have hshift : (∫⁻ ω in A, part Z ω ∂μ) =
+        ∫⁻ ω in A, ENNReal.ofReal (Z (bmShifted B s ω)) ∂μ :=
+      (independent_increments_lintegral_shift hAd hInd s hZ.ennreal_ofReal A hA).symm
+    have hfin : (∫⁻ ω in A, part Z ω ∂μ) ≠ ⊤ := by
+      rw [hshift]
+      apply ne_of_lt
+      calc
+        _ ≤ ∫⁻ _ in A, ENNReal.ofReal C ∂μ :=
+          lintegral_mono fun ω => ENNReal.ofReal_le_ofReal (hZb (bmShifted B s ω))
+        _ < ⊤ := setLIntegral_const_lt_top A ENNReal.ofReal_ne_top
+    refine ⟨integrable_toReal_of_lintegral_ne_top hm.aemeasurable hfin, ?_⟩
+    rw [integral_toReal hm.aemeasurable (ae_lt_top hm hfin), hshift]
+  obtain ⟨hp, hpos⟩ := hpart Y hY fun p => (le_abs_self _).trans (hYb p)
+  obtain ⟨hn, hneg⟩ := hpart (fun p => -Y p) hY.neg fun p => (neg_le_abs _).trans (hYb p)
+  have hEq (ω : Ω) : bmPathExpectation B μ s Y (B s ω) =
+      (part Y ω).toReal - (part (fun p => -Y p) ω).toReal := by
+    have hm : Measurable fun g : ℝ≥0 → ℝ => Y (fun t => B s ω + g t) :=
+      hY.comp (measurable_bmPhi.comp (measurable_prodMk_left (x := B s ω)))
+    have hint : Integrable (fun g => Y (fun t => B s ω + g t)) (bmCenteredLaw B μ s) := by
+      refine Integrable.of_bound hm.aestronglyMeasurable C (Filter.Eventually.of_forall fun g => ?_)
+      rw [Real.norm_eq_abs]
+      exact hYb _
     exact integral_eq_lintegral_pos_part_sub_lintegral_neg_part hint
-  have hLHS : (∫ ω in A, bmPathExpectation B μ s Y (B s ω) ∂μ)
-      = (∫ ω in A, (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal ∂μ)
-        - (∫ ω in A, (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-          ∂(bmCenteredLaw B μ s)).toReal ∂μ) := by
-    rw [show (fun ω => bmPathExpectation B μ s Y (B s ω))
-        = fun ω => (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)).toReal
-          - (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)).toReal from funext hEq]
-    exact integral_sub hint1.integrableOn hint2.integrableOn
-  have hInt1 : (∫ ω in A, (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-        ∂(bmCenteredLaw B μ s)).toReal ∂μ)
-      = (∫⁻ ω in A, ENNReal.ofReal (Y (bmShifted B s ω)) ∂μ).toReal := by
-    rw [integral_eq_lintegral_of_nonneg_ae (μ := μ.restrict A)
-      (Filter.Eventually.of_forall (fun ω => hnonneg1 ω))
-      (hmeas1.aestronglyMeasurable.restrict)]
-    congr 1
-    rw [show (∫⁻ ω in A, ENNReal.ofReal
-          ((∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)).toReal) ∂μ)
-        = ∫⁻ ω in A, (∫⁻ g, ENNReal.ofReal (Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)) ∂μ from by
-      congr 1
-      funext ω
-      exact ENNReal.ofReal_toReal (hfin ω)]
-    exact (brownian_lintegral_shift hAd hInd s (Measurable.ennreal_ofReal hY) A hA).symm
-  have hInt2 : (∫ ω in A, (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-        ∂(bmCenteredLaw B μ s)).toReal ∂μ)
-      = (∫⁻ ω in A, ENNReal.ofReal (-Y (bmShifted B s ω)) ∂μ).toReal := by
-    rw [integral_eq_lintegral_of_nonneg_ae (μ := μ.restrict A)
-      (Filter.Eventually.of_forall (fun ω => hnonneg2 ω))
-      (hmeas2.aestronglyMeasurable.restrict)]
-    congr 1
-    rw [show (∫⁻ ω in A, ENNReal.ofReal
-          ((∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)).toReal) ∂μ)
-        = ∫⁻ ω in A, (∫⁻ g, ENNReal.ofReal (-Y (fun t => B s ω + g t))
-            ∂(bmCenteredLaw B μ s)) ∂μ from by
-      congr 1
-      funext ω
-      exact ENNReal.ofReal_toReal (hfinNeg ω)]
-    exact (brownian_lintegral_shift hAd hInd s
-      (Measurable.ennreal_ofReal (Measurable.neg hY)) A hA).symm
-  rw [hLHS, hInt1, hInt2]
+  rw [funext hEq, integral_sub hp hn, hpos, hneg]
 
 /-- **Bounded integrals of future path functionals over present events.** Let $\mu$ be a
 probability measure on $\Omega$, let $(\mathcal{F}_t)_{t \ge 0}$ be a filtration indexed by
