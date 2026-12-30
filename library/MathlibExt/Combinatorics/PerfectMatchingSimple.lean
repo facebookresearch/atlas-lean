@@ -348,58 +348,26 @@ private theorem sum_weight_mem_le {σ₀ : Pairing H} {F : Finset H} (hX : 3 < #
     have hKc : (#K : ℝ) ≤ Δ * S := by
       rw [hK, card_product, Nat.cast_mul]
       exact mul_le_mul (hΔ _) hS (Nat.cast_nonneg _) hΔ0
-    have h8 : #(I₂.filter fun e => g = e.1) ≤ #K := by
-      refine card_le_card_of_injOn (fun e => (e.2.2.1, (e.2.1, e.2.2.2))) ?_ ?_
-      · rintro ⟨a, a', b, b'⟩ he
-        simp only [hI₂, hK, samePairs, coe_filter, mem_filter, mem_product, Set.mem_ofPred_eq,
-          coe_product, Set.mem_prod] at he ⊢
-        obtain ⟨⟨⟨h1, h2, h3, h4⟩, h5, h6, h7, h8⟩, rfl⟩ := he
-        exact ⟨⟨h3, h7.symm⟩, ⟨h2, h4⟩, h8⟩
-      · rintro ⟨a, a', b, b'⟩ he ⟨c, c', d, d'⟩ he' hee
-        simp only [coe_filter, Set.mem_ofPred_eq] at he he'
-        simp only [Prod.mk.injEq] at hee ⊢
-        exact ⟨he.2.symm.trans he'.2, hee.2.1, hee.1, hee.2.2⟩
-    have h9 : #(I₂.filter fun e => g = e.2.1) ≤ #K := by
-      refine card_le_card_of_injOn (fun e => (e.2.2.2, (e.1, e.2.2.1))) ?_ ?_
-      · rintro ⟨a, a', b, b'⟩ he
-        simp only [hI₂, hK, samePairs, coe_filter, mem_filter, mem_product, Set.mem_ofPred_eq,
-          coe_product, Set.mem_prod] at he ⊢
-        obtain ⟨⟨⟨h1, h2, h3, h4⟩, h5, h6, h7, h8⟩, rfl⟩ := he
-        exact ⟨⟨h4, h8.symm⟩, ⟨h1, h3⟩, h7⟩
-      · rintro ⟨a, a', b, b'⟩ he ⟨c, c', d, d'⟩ he' hee
-        simp only [coe_filter, Set.mem_ofPred_eq] at he he'
-        simp only [Prod.mk.injEq] at hee ⊢
-        exact ⟨hee.2.1, he.2.symm.trans he'.2, hee.2.2, hee.1⟩
-    have h10 : #(I₂.filter fun e => g = e.2.2.1) ≤ #K := by
-      refine card_le_card_of_injOn (fun e => (e.1, (e.2.1, e.2.2.2))) ?_ ?_
-      · rintro ⟨a, a', b, b'⟩ he
-        simp only [hI₂, hK, samePairs, coe_filter, mem_filter, mem_product, Set.mem_ofPred_eq,
-          coe_product, Set.mem_prod] at he ⊢
-        obtain ⟨⟨⟨h1, h2, h3, h4⟩, h5, h6, h7, h8⟩, rfl⟩ := he
-        exact ⟨⟨h1, h7⟩, ⟨h2, h4⟩, h8⟩
-      · rintro ⟨a, a', b, b'⟩ he ⟨c, c', d, d'⟩ he' hee
-        simp only [coe_filter, Set.mem_ofPred_eq] at he he'
-        simp only [Prod.mk.injEq] at hee ⊢
-        exact ⟨hee.1, hee.2.1, he.2.symm.trans he'.2, hee.2.2⟩
-    have h11 : #(I₂.filter fun e => g = e.2.2.2) ≤ #K := by
-      refine card_le_card_of_injOn (fun e => (e.2.1, (e.1, e.2.2.1))) ?_ ?_
-      · rintro ⟨a, a', b, b'⟩ he
-        simp only [hI₂, hK, samePairs, coe_filter, mem_filter, mem_product, Set.mem_ofPred_eq,
-          coe_product, Set.mem_prod] at he ⊢
-        obtain ⟨⟨⟨h1, h2, h3, h4⟩, h5, h6, h7, h8⟩, rfl⟩ := he
-        exact ⟨⟨h2, h8⟩, ⟨h1, h3⟩, h7⟩
-      · rintro ⟨a, a', b, b'⟩ he ⟨c, c', d, d'⟩ he' hee
-        simp only [coe_filter, Set.mem_ofPred_eq] at he he'
-        simp only [Prod.mk.injEq] at hee ⊢
-        exact ⟨hee.2.1, hee.1, hee.2.2, he.2.symm.trans he'.2⟩
-    have h12 : #(I₂.filter fun e => g = e.1 ∨ g = e.2.1 ∨ g = e.2.2.1 ∨ g = e.2.2.2) ≤
-        #K + (#K + (#K + #K)) := by
-      rw [filter_or, filter_or, filter_or]
-      exact (card_union_le _ _).trans (Nat.add_le_add h8 ((card_union_le _ _).trans
-        (Nat.add_le_add h9 ((card_union_le _ _).trans (Nat.add_le_add h10 h11)))))
-    have h13 : (#(I₂.filter fun e => g = e.1 ∨ g = e.2.1 ∨ g = e.2.2.1 ∨ g = e.2.2.2) : ℝ) ≤
-        #K + (#K + (#K + #K)) := by exact_mod_cast h12
-    linarith
+    -- For each triple in `K`, place `g` in any of the four positions and `h` in the
+    -- corresponding position of the other pair, keeping `x` and `y` in order.
+    let placements : H × H × H → Finset (H × H × H × H) := fun (h, x, y) =>
+      {(g, x, h, y), (x, g, y, h), (h, x, g, y), (x, h, y, g)}
+    have cover : I₂.filter (fun e => g = e.1 ∨ g = e.2.1 ∨ g = e.2.2.1 ∨ g = e.2.2.2) ⊆
+        K.biUnion placements := by
+      rintro ⟨a, a', b, b'⟩ he
+      simp only [hI₂, mem_filter, mem_product] at he
+      obtain ⟨⟨⟨ha, ha', hb, hb'⟩, -, -, hab, hab'⟩, hg⟩ := he
+      simp only [hK, mem_biUnion, mem_product, samePairs, mem_filter]
+      rcases hg with rfl | rfl | rfl | rfl
+      · exact ⟨(b, a', b'), ⟨⟨hb, hab.symm⟩, ⟨ha', hb'⟩, hab'⟩, by simp [placements]⟩
+      · exact ⟨(b', a, b), ⟨⟨hb', hab'.symm⟩, ⟨ha, hb⟩, hab⟩, by simp [placements]⟩
+      · exact ⟨(a, a', b'), ⟨⟨ha, hab⟩, ⟨ha', hb'⟩, hab'⟩, by simp [placements]⟩
+      · exact ⟨(a', a, b), ⟨⟨ha', hab'⟩, ⟨ha, hb⟩, hab⟩, by simp [placements]⟩
+    calc
+      _ ≤ (#K : ℝ) * 4 := by
+        exact_mod_cast (card_le_card cover).trans
+          (card_biUnion_le_card_mul K placements 4 fun _ _ => card_le_four)
+      _ ≤ _ := by linarith only [hKc]
   rw [h1, mul_one_div, mul_one_div]
   refine add_le_add (div_le_div_of_nonneg_right h2 (by linarith))
     (div_le_div_of_nonneg_right h7 (by nlinarith))
