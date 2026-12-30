@@ -66,47 +66,6 @@ number. -/
 private noncomputable def emi_gap (z : ConfigSpace E × ConfigSpace E) : ℝ :=
   ∑ e : E, ((if z.2 e then (1 : ℝ) else 0) - (if z.1 e then (1 : ℝ) else 0))
 
-private lemma emi_bool_gap_nonneg {b c : Bool} (h : b ≤ c) :
-    (0 : ℝ) ≤ (if c then 1 else 0) - (if b then 1 else 0) := by
-  cases b <;> cases c <;> norm_num at h ⊢
-  exact (by decide : ¬(true ≤ false)) h
-
-private lemma emi_bool_gap_eq_one {b c : Bool} (h : b ≤ c) (hne : b ≠ c) :
-    (if c then (1 : ℝ) else 0) - (if b then (1 : ℝ) else 0) = 1 := by
-  cases b <;> cases c
-  · exact (hne rfl).elim
-  · norm_num
-  · exact ((by decide : ¬(true ≤ false)) h).elim
-  · exact (hne rfl).elim
-
-omit [DecidableEq E] in
-private lemma emi_gap_nonneg_of_le {z : ConfigSpace E × ConfigSpace E}
-    (hz : z.1 ≤ z.2) : 0 ≤ emi_gap z := by
-  unfold emi_gap
-  apply Finset.sum_nonneg
-  intro e _
-  exact emi_bool_gap_nonneg (hz e)
-
-omit [DecidableEq E] in
-private lemma emi_one_le_gap_of_le_ne {z : ConfigSpace E × ConfigSpace E}
-    (hz : z.1 ≤ z.2) (hne : z.1 ≠ z.2) : 1 ≤ emi_gap z := by
-  have hex : ∃ e : E, z.1 e ≠ z.2 e := by
-    by_contra h
-    apply hne
-    funext e
-    exact not_ne_iff.mp (not_exists.mp h e)
-  obtain ⟨e, he⟩ := hex
-  unfold emi_gap
-  calc
-    (1 : ℝ) =
-        (if z.2 e then (1 : ℝ) else 0) - (if z.1 e then (1 : ℝ) else 0) :=
-      (emi_bool_gap_eq_one (hz e) he).symm
-    _ ≤ ∑ i ∈ Finset.univ,
-        ((if z.2 i then (1 : ℝ) else 0) - (if z.1 i then (1 : ℝ) else 0)) :=
-      Finset.single_le_sum (fun i _ => emi_bool_gap_nonneg (hz i)) (Finset.mem_univ e)
-    _ = ∑ i : E,
-        ((if z.2 i then (1 : ℝ) else 0) - (if z.1 i then (1 : ℝ) else 0)) := rfl
-
 /-- Two mass functions on finite edge configurations with a monotone coupling and equal edge
 marginals are equal. -/
 lemma mass_eq_of_monotoneCoupling_of_edgeMarg_eq
@@ -142,14 +101,16 @@ lemma mass_eq_of_monotoneCoupling_of_edgeMarg_eq
     · have hterm_nonneg : ∀ w : ConfigSpace E × ConfigSpace E, 0 ≤ emi_gap w * P w := by
         intro w
         by_cases hw : w.1 ≤ w.2
-        · exact mul_nonneg (emi_gap_nonneg_of_le hw) (hP.nonneg w)
+        · refine mul_nonneg ?_ (hP.nonneg w)
+          simpa [emi_gap] using indicator_diff_le_edgeSum isUpperSet_univ hw
         · rw [hP.supportLE w hw, mul_zero]
       have hsingle : emi_gap z * P z ≤
           ∑ w : ConfigSpace E × ConfigSpace E, emi_gap w * P w :=
         Finset.single_le_sum (fun w _ => hterm_nonneg w) (Finset.mem_univ z)
       have hPle : P z ≤ emi_gap z * P z := by
-        have := mul_le_mul_of_nonneg_right (emi_one_le_gap_of_le_ne hle hne) (hP.nonneg z)
-        simpa using this
+        apply le_mul_of_one_le_left (hP.nonneg z)
+        simpa [emi_gap, Set.indicator, (hle.lt_of_ne hne).not_ge] using
+          indicator_diff_le_edgeSum (IsUpperSet.Ici z.2) hle
       rw [htotal] at hsingle
       exact le_antisymm (hPle.trans hsingle) (hP.nonneg z)
     · exact hP.supportLE z hle
