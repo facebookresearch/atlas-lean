@@ -29,11 +29,12 @@ Under $k\mapsto fk$ for any smooth nowhere-zero real function $f$, both right-ha
 ## Proof depends on
 
 - [Screen expansion and rescaling of the null field](null-screen-expansion.md)
+- [Contraction along a null pair](contraction-along-a-null-pair.md)
+- [Orthogonal parts of a screen form](orthogonal-parts-of-a-screen-form.md)
 
 ## Expansion
 
-- The inverse metric and tensor contractions in a frame consisting of a null pair and an orthonormal basis of its orthogonal complement.
-- The orthogonal decomposition of a Euclidean bilinear form into scalar, symmetric trace-free and alternating parts.
+Use metric compatibility to show $g(\nabla_v k,k)=0$. In the null-pair contraction the slot coefficients are $(\kappa/2,\kappa/2)$ for $S$ and $(\kappa/2,-\kappa/2)$ for $A$. Apply the screen decomposition before rescaling, so the derivative of $f$ never enters the screen norms.
 
 ## Sources
 

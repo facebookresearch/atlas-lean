@@ -43,6 +43,8 @@ uses different causal and curvature hypotheses without requiring a Cauchy hypers
 - [Is Induced Orthonormal Pair](is-induced-orthonormal-pair.md)
 - [Expansion on a pair of tangent vectors](expansion-on-pair.md)
 - [Screen expansion of a null geodesic congruence](null-screen-expansion.md)
+- [Contraction along a null pair](contraction-along-a-null-pair.md)
+- [Orthogonal parts of a screen form](orthogonal-parts-of-a-screen-form.md)
 - [Null shear and twist from spacetime contractions](null-shear-and-twist.md)
 - [Future trapped at a point](is-future-trapped-at.md)
 - [Closed trapped surfaces](is-closed-trapped-surface.md)
