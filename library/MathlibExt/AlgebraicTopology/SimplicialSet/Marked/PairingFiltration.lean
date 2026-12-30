@@ -76,6 +76,7 @@ def pairingFiltrationTransfiniteComposition :
 theorem pairingFiltration_step_markingSurjective
     (hA : ∀ e : X.toSSet _⦋1⦌, e ∈ X.marking → e ∈ A.obj (op ⦋1⦌)) (j : ℕ) :
     MarkingSurjective ((pairingFiltration X A P).map (homOfLE (Nat.le_succ j))) :=
-  subcomplexFunctor_map_markingSurjective X A hA _ (P.rankFunction.le_filtration j)
+  subcomplexFunctor_map_markingSurjective X _ fun e he =>
+    P.rankFunction.le_filtration j (op ⦋1⦌) (hA e he)
 
 end SSet.Marked
