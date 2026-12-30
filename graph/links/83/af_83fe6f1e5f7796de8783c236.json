@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/critical-and-redundant-nodes-of-minimum-dominating-sets/one-constrained-test-for-intermittent-nodes.md"}], "id": "af_83fe6f1e5f7796de8783c236", "object": [{"location": {"declaration": "SimpleGraph.IsMinimumDominating.isDominationIntermittent_iff"}}]}

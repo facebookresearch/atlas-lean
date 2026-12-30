@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/critical-and-redundant-nodes-of-minimum-dominating-sets/two-leaf-neighbours-make-a-node-critical.md"}], "id": "af_6c67447669489cbcb264bbe7", "object": [{"location": {"declaration": "SimpleGraph.isDominationCritical_of_two_leaves"}}]}
