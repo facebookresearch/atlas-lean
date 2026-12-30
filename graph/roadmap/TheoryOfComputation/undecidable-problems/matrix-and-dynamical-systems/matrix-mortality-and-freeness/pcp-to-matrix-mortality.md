@@ -16,11 +16,10 @@ Repetitions are allowed in both sequences.
 ## Proof depends on
 
 - [Multiplicativity and injectivity of a faithful word-pair representation](word-pair-matrices.md)
-
-## Expansion
-
-The missing results are computability of the generator set on encoded lists, existence of a zero
-product for every solvable instance and existence of a nonempty match for every mortal output.
+- [Correspondence with a prescribed first pair as mortality of 3 × 3 matrices](first-pair-correspondence-as-mortality.md)
+- [Mortality with rank-one generators sharing a column factor](mortality-with-a-common-column.md)
+- [Primitive recursive coding of a finite type](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primcodable-of-fintype.md)
+- [Recursive functions are Turing-computable](../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md)
 
 ## Sources
 
