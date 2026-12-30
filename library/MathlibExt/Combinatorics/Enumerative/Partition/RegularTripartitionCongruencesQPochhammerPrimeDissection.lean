@@ -503,28 +503,6 @@ private theorem dissection_split (p : ℕ) (hp5 : 5 ≤ p) (q : ℂ) (hq : ‖q�
   rw [hsum_eq] at htsum_eq
   exact htsum_eq.symm
 
-private theorem theta_exp_sum_int (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℤ) :
-    (3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2
-      + (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2 = 3 * (p : ℤ) ^ 2 := by
-  have hEA : 2 * ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2)
-      = 3 * (p : ℤ) ^ 2 + (6 * k + 1) * p := by
-    rw [mul_comm]
-    exact Int.ediv_mul_cancel (two_dvd_theta_add p hp hp5 k)
-  have hEB : 2 * ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2)
-      = 3 * (p : ℤ) ^ 2 - (6 * k + 1) * p := by
-    rw [mul_comm]
-    exact Int.ediv_mul_cancel (two_dvd_theta_sub p hp hp5 k)
-  have h2 : 2 * ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2
-      + (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2) = 2 * (3 * (p : ℤ) ^ 2) := by
-    calc 2 * ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2
-          + (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2)
-        = 2 * ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2)
-          + 2 * ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2) := by ring
-      _ = (3 * (p : ℤ) ^ 2 + (6 * k + 1) * p)
-          + (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) := by rw [hEA, hEB]
-      _ = 2 * (3 * (p : ℤ) ^ 2) := by ring
-  omega
-
 private theorem fiber_eq_theta (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℤ)
     (hk : k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2))
     (q : ℂ) :

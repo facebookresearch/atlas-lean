@@ -590,17 +590,6 @@ private lemma lilTailTerm_le (δ : ℝ) (j : ℕ) (x : ℝ) :
   exact mul_le_mul_of_nonneg_right (lil_abs_sub_truncation_le x _)
     (inv_nonneg.2 (lilScale_nonneg j))
 
-private lemma lil_summable_tailTerm {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
-    Summable (fun j ↦ lilTailTerm δ j x) := by
-  have hEventually := lil_eventually_sum_inv_scale_le
-  rw [Filter.eventually_atTop] at hEventually
-  obtain ⟨N, hN⟩ := hEventually
-  refine summable_of_sum_range_le
-    (c := |x| * (∑ j ∈ Finset.range N, (lilScale j)⁻¹) + 6 * x ^ 2 / δ)
-    (fun j ↦ lilTailTerm_nonneg δ j x) ?_
-  intro n
-  simpa only [lilTailTerm] using lil_sum_truncation_tail_le hδ hN x (n := n)
-
 private lemma lil_tailTerm_integrable
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {f : Ω → ℝ} (hfMeas : Measurable f) (hfInt : Integrable f μ)

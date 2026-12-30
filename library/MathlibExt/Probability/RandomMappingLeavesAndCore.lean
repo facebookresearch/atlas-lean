@@ -562,9 +562,6 @@ private def cnt {X : Type*} (P : X → Prop) := Nat.card {x // P x}
 private lemma card_cnt {X} [Fintype X] (P : X → Prop) [DecidablePred P] :
     cnt P = (univ.filter P).card := by
   rw [cnt, Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-private lemma cnt_congr {X} {P Q : X → Prop} (e : ∀ x, P x ↔ Q x) : cnt P = cnt Q :=
-    Nat.card_congr (Equiv.subtypeEquivRight e)
 -- Count simultaneous constraints by dropping the forbidden targets, then attaching each
 -- removed source to any remaining vertex. Multiplying through also covers an empty word.
 
