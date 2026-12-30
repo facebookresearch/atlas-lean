@@ -5,6 +5,7 @@ Stability, stationary distributions and large deviation rates of constrained ran
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
 - [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
 - [Deterministic constrained walks](deterministic-constrained-walks.md)
+- [A deterministic orthant walk simulating a two-register program](deterministic-orthant-walk-simulating-a-two-register-program.md)
 - [Stability of constrained homogeneous random walks is undecidable](stability-of-constrained-random-walks-is-undecidable.md)
 - [Stability of multiclass queueing networks under static buffer priority policies is undecidable](multiclass-queueing-network-stability-under-static-buffer-priority-policies.md)
 - [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)

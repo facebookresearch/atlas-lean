@@ -13,15 +13,17 @@ As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
 - [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
 - [Deterministic constrained walks](deterministic-constrained-walks.md)
+- [Path laws of a constrained homogeneous random walk](../orthant-random-walk-path-law-wanted.md), with initial state $a$
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-A good expansion links pages for the stability of counter machines and for the walks that simulate them. Gamarnik and Katz call a counter machine stable "if the value of counters is bounded as time goes to infinity" and recall that "determining whether a counter machine which started in a given configuration $(s_1, 0, 0)$ is stable is an undecidable problem, by a simple reduction to the halting problem" (Section 3.2 of their paper). The construction of a walk from a counter machine in Section 5 of the 2007 paper "is exactly the one used in [16] to analyze stability", [16] being the 2002 paper.
+- [Boundedness of deterministic two-counter machines](../../../equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md), starting at the specified label with both registers zero
+- [A deterministic orthant walk simulating a two-register program](deterministic-orthant-walk-simulating-a-two-register-program.md): the sum of the coordinates is one plus the sum of the registers.
+- [The Archimedean property](../../../../Algebra/ordered-algebraic-structures/archimedean-and-floor/the-archimedean-property/statement.md) and [the number of functions between finite sets](../../../../Combinatorics/elementary-enumeration/number-of-functions-between-finite-sets.md), to bound the size of $X_C$
+- [The pigeonhole principle](../../../../Combinatorics/elementary-enumeration/pigeonhole-principle/a-map-to-a-smaller-finite-set-has-a-collision.md), to obtain two visits to the same encoded configuration
+- [Applying an iterate at a sum of indices](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/applying-an-iterate-at-a-sum-of-indices.md): a repeated state forces a periodic tail.
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
