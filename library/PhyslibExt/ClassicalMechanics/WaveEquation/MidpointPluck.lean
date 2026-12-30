@@ -124,9 +124,9 @@ private lemma sine_integral_of_constant_derivative {f : ℝ → ℝ} {m : ℝ}
       rw [hi]
       ring
 
-/-- For every nonzero real frequency `k`, the sum of the oriented integrals against
-`sin(kx)` for the rising and falling halves of the length-two, height-`1/10` pluck is
-`(2 sin k - sin(2k))/(10 k²)`. This real-frequency formula is derived here. -/
+/-- For every nonzero real frequency `k`, the oriented integrals of `x/10 * sin(kx)`
+from `0` to `1` and of `(2 - x)/10 * sin(kx)` from `1` to `2` sum to
+`(2 sin k - sin(2k))/(10 k²)`. We derive this real-frequency formula here. -/
 public lemma integral_midpointPluck_mul_sin {k : ℝ} (hk : k ≠ 0) :
     (∫ x in (0 : ℝ)..1, x / 10 * sin (k * x)) +
       (∫ x in (1 : ℝ)..2, (2 - x) / 10 * sin (k * x)) =
@@ -141,13 +141,15 @@ public lemma integral_midpointPluck_mul_sin {k : ℝ} (hk : k ≠ 0) :
 
 /-! ## C. Integer modes and parity -/
 
-/-- For every positive integer `n`, the normalized displacement coefficient of a string
-of length `2` plucked to height `1/10` at its midpoint is the sum of the two linear-profile
-integrals and equals `4 sin(nπ/2)/(5 n² π²)`. For each `j ≥ 1`, mode `2j` vanishes
-and mode `2j - 1` has coefficient `4 (-1)^(j+1)/(5 (2j - 1)² π²)`.
+/-- For every positive integer `n`, the sine coefficient of `min(x, 2 - x)/10` on `[0, 2]`
+with normalization `2/2` is the sum of the integrals against `sin(nπx/2)` on `[0, 1]` and
+`[1, 2]`. It equals `4 sin(nπ/2)/(5 n² π²)`. For each positive integer `j`, the coefficient
+at `2j` is zero and the coefficient at `2j - 1` is `4 (-1)^(j+1)/(5 (2j - 1)² π²)`.
+Lebl gives the series in Example 4.7.1. We evaluate the integrals here.
 
 Source: [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, 6th ed., v6.12
-(§4.7, Theorem 4.7.1, Example 4.7.1 and Figure 4.21, pp. 245–247)][lebl2026diffyqs612]. -/
+(§4.4.2, Theorem 4.4.1, p. 220, and §4.7, Theorem 4.7.1, Example 4.7.1 and
+Figure 4.21, pp. 246–247)][lebl2026diffyqs612]. -/
 public lemma midpointPluck_sineCoefficients :
     (∀ n : ℕ, 0 < n →
       midpointPluckCoeff n =
