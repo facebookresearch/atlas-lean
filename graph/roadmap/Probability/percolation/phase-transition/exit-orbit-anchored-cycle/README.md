@@ -1,4 +1,4 @@
-# Peierls bound from anchored exit cycles, conditional form
+# Anchored cycles from the winding of the exit orbit
 
 - [Acc odd Ray mem support](acc-odd-ray-mem-support.md)
 - [Acc odd Ray mem support subgraph](acc-odd-ray-mem-support-subgraph.md)
@@ -9,8 +9,6 @@
 - [Acc anchored Cycle Exists of odd Origin](acc-anchored-cycle-exists-of-odd-origin.md)
 - [Acc Exit Dart Winds](acc-exit-dart-winds.md)
 - [Acc anchored Cycle Exists of exit Dart Winds](acc-anchored-cycle-exists-of-exit-dart-w.md)
-- [Acc pc Anchored Enclosure of exit Dart Winds](acc-pc-anchored-enclosure-of-exit-dart-w.md)
-- [Peierls bound for bond percolation on `ℤ²`](acc-pc-lt-one-of-exit-dart-winds.md)
 - [Acc odd Origin of cycle interior int Conn](acc-odd-origin-of-cycle-interior-int-con.md)
 - [Acc exit Dart Winds of cycle interior](acc-exit-dart-winds-of-cycle-interior.md)
 - [Acc period ge three of full Revolution](acc-period-ge-three-of-full-revolution.md)

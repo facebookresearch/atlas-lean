@@ -32,8 +32,6 @@ three.
 * `StatMech.Lattice.usc_totalTurnZ_eq_sum_localTurn`: the total turn is the sum of local turns.
 * `StatMech.Lattice.usc_orbit_isCycle`: a pinch-free orbit of period at least three gives a cycle of
   faces.
-* `StatMech.Lattice.usc_pc_lt_one_of_noPinch`: `p_c(ℤ²) < 1`, assuming that for every finite origin
-  cluster the exit orbit has period at least three and no pinch, and contains both exit darts.
 -/
 
 @[expose] public section
@@ -196,20 +194,6 @@ theorem usc_orbitFaceSimple_of_noPinch (hfin : (cluster 2 ω (origin 2)).Finite)
     (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :
     OrbitFaceSimple ω hfin :=
   ⟨hp, orbitFace_injOn_of_noPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) hnp⟩
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that for every configuration with a finite origin cluster
-the boundary orbit of the exit dart has period at least three, has no pinch, and contains the
-left exit dart. The hypothesis is not proved here. -/
-theorem usc_pc_lt_one_of_noPinch
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        3 ≤ dartOrbitPeriod (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) ∧
-        OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) ∧
-        ExitDartsSameOrbit ω hfin) :
-    (StatMech.Percolation.pc 2 : ℝ) < 1 := by
-  apply pc_lt_one_of_orbitFaceSimple
-  intro ω hfin
-  obtain ⟨hp, hnp, hsame⟩ := h ω hfin
-  exact ⟨usc_orbitFaceSimple_of_noPinch (ω := ω) hfin hp hnp, hsame⟩
 
 theorem usc_unitCell_noPinch : OrbitFaceNoPinch unitCell ucBase := by
   apply orbitFace_noPinch_of_injOn unitCell ucBase

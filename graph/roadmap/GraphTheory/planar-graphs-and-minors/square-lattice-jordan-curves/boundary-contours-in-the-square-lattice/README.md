@@ -88,4 +88,3 @@
 - [Each face visited once per period by a boundary orbit](usc-face-multiplicity-one.md)
 - [Local turn of a boundary orbit at a face](usc-local-turn.md)
 - [Faces visited by a boundary orbit in one period](usc-orbit-faces.md)
-- [$p_c(\mathbb{Z}^2) < 1$ under a no-pinch hypothesis](usc-pc-lt-one-of-no-pinch.md)

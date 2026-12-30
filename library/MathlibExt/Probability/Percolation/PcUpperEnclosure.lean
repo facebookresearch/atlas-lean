@@ -19,9 +19,9 @@ matched by an anchor among the `2ℓ` sites `(j, 0)`, `(j, -1)`, `j < ℓ` (`PcA
 `1 - θ_2(p) ≤ ∑_ℓ 2ℓ 4^ℓ (1 - p)^ℓ`, because every primal edge crossed by such a cycle is closed.
 The right side tends to `0` as `p → 1`, so `p_c(2) < 1`.
 
-`PcAnchoredEnclosure` is a hypothesis in this file; contour hypotheses that imply it are in
-`MathlibExt.Combinatorics.SimpleGraph.Lattice`. An unconditional proof of `p_c(2) < 1` is
-`StatMech.Percolation.pc_two_lt_one_via_fk` in `PhyslibExt`.
+`PcAnchoredEnclosure` is a hypothesis in this file; contour conditions that give such an enclosure
+for a single cluster are in `MathlibExt.Combinatorics.SimpleGraph.Lattice`. An unconditional proof
+of `p_c(2) < 1` is `StatMech.Percolation.pc_two_lt_one_via_fk` in `PhyslibExt`.
 
 ## Main definitions
 

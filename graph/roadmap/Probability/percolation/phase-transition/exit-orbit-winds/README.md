@@ -1,4 +1,4 @@
-# Peierls bound from winding exit orbits, conditional form
+# Exit orbits winding around the origin
 
 - [Wwc2 even of connected to far](wwc2-even-of-connected-to-far.md)
 - [Wwc2 left Region nonempty](wwc2-left-region-nonempty.md)
@@ -8,7 +8,6 @@
 - [Wwc2 exit Dart Winds of turning origin Inside](wwc2-exit-dart-winds-of-turning-origin-i.md)
 - [Wwc2 exit Dart Winds of cycle origin Inside](wwc2-exit-dart-winds-of-cycle-origin-ins.md)
 - [Wwc2 anchored Cycle Exists of turning origin Inside](wwc2-anchored-cycle-exists-of-turning-or.md)
-- [Peierls bound for bond percolation on `ℤ²`](wwc2-pc-lt-one-of-turning-origin-inside.md)
 - [Wwc2 unit Cell origin Inside](wwc2-unit-cell-origin-inside.md)
 - [Wwc2 unit Cell primal Loop is Cycle](wwc2-unit-cell-primal-loop-is-cycle.md)
 - [Wwc2 unit Cell encloses Cell](wwc2-unit-cell-encloses-cell.md)

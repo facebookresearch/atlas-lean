@@ -16,8 +16,6 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ExitOrbitAnchoredCycl
 * Unit-cell instance of the winding condition behind `acc_ExitDartWinds`: the face loop of the
   unit cell (the exit orbit of the all-closed configuration) is a cycle and the origin has odd ray
   count; the loop visits a face left of the origin.
-* Not covered: `acc_pc_lt_one_of_exitDartWinds` needs `acc_ExitDartWinds` for every configuration
-  with a finite origin cluster (unproved geometric input, see the Stage B report).
 -/
 
 @[expose] public section
