@@ -171,13 +171,8 @@ private theorem run_answerSome {P : Type*} {α : Type*} (h : P → Option Y) (W 
     ∀ c : OracleComp P Y α, (answerSome h c).run W = c.run fun p => (h p).getD (W p)
   | .pure _ => rfl
   | .liftBind p k => by
-    cases hp : h p with
-    | some y =>
-      simp only [answerSome, hp, OracleComp.run, Option.getD_some]
-      exact run_answerSome h W (k y)
-    | none =>
-      simp only [answerSome, hp, OracleComp.run, Option.getD_none]
-      exact run_answerSome h W (k (W p))
+    cases hp : h p <;> simp only [answerSome, hp, OracleComp.run] <;>
+      exact run_answerSome h W (k _)
 
 private theorem isQueryBounded_answerSome {P : Type*} {α : Type*} (h : P → Option Y) :
     ∀ {q : ℕ} {c : OracleComp P Y α}, FreeM.IsQueryBounded q c →
@@ -185,13 +180,9 @@ private theorem isQueryBounded_answerSome {P : Type*} {α : Type*} (h : P → Op
   | _, .pure _, _ => trivial
   | 0, .liftBind _ _, hc => hc.elim
   | q + 1, .liftBind p k, hc => by
-    cases hp : h p with
-    | some y =>
-      simp only [answerSome, hp]
-      exact (isQueryBounded_answerSome h (hc y)).mono (Nat.le_succ q)
-    | none =>
-      simp only [answerSome, hp]
-      exact fun y => isQueryBounded_answerSome h (hc y)
+    cases hp : h p <;> simp only [answerSome, hp]
+    · exact fun y => isQueryBounded_answerSome h (hc y)
+    · exact (isQueryBounded_answerSome h (hc _)).mono (Nat.le_succ q)
 
 /-! ### The planting simulation -/
 
@@ -222,30 +213,22 @@ private theorem run_multiKeyPlant [DecidableEq X] (F : K → X → Y) (i : ℕ) 
         OracleComp.runLazy tape false n T (answerSome (multiKeyPlantAnswer F i g ks) c)
   | .pure _, _, _ => rfl
   | .liftBind p k, n, T => by
+    have ih (y : Y) := run_multiKeyPlant F i ks tape g (k y)
     by_cases hlt : (p.1 : ℕ) < i
-    · have ha : multiKeyPlantAnswer F i g ks p = none := by simp [multiKeyPlantAnswer, hlt]
+    · simp only [multiKeyPlant, answerSome, multiKeyPlantAnswer, hlt, ↓reduceIte]
       cases hT : T p with
       | some y =>
-        simp only [multiKeyPlant, hlt, ↓reduceIte, hT, answerSome, ha]
         rw [OracleComp.runLazy_liftBind_of_some tape false n _ hT]
-        exact run_multiKeyPlant F i ks tape g (k y) (n + 1) T
+        exact ih y (n + 1) T
       | none =>
         by_cases hn : n < t
-        · simp only [multiKeyPlant, hlt, ↓reduceIte, hT, hn, ↓reduceDIte, answerSome, ha]
-          rw [OracleComp.runLazy_liftBind_of_none tape false hn _ hT]
-          exact run_multiKeyPlant F i ks tape g _ (n + 1) _
-        · simp only [multiKeyPlant, hlt, ↓reduceIte, hT, hn, ↓reduceDIte, answerSome, ha,
-            OracleComp.runLazy, OracleComp.run]
-    · by_cases heq : (p.1 : ℕ) = i
-      · have ha : multiKeyPlantAnswer F i g ks p = some (g p.2) := by
-          simp [multiKeyPlantAnswer, heq]
-        simp only [multiKeyPlant, heq, lt_self_iff_false, ↓reduceIte, answerSome, ha,
-          OracleComp.run]
-        exact run_multiKeyPlant F i ks tape g (k (g p.2)) n T
-      · have ha : multiKeyPlantAnswer F i g ks p = some (F (ks p.1) p.2) := by
-          simp [multiKeyPlantAnswer, hlt, heq]
-        simp only [multiKeyPlant, hlt, heq, ↓reduceIte, answerSome, ha]
-        exact run_multiKeyPlant F i ks tape g (k (F (ks p.1) p.2)) n T
+        · rw [OracleComp.runLazy_liftBind_of_none tape false hn _ hT]
+          simpa only [hn, ↓reduceDIte] using ih _ (n + 1) _
+        · simp only [hT, hn, ↓reduceDIte, OracleComp.runLazy, OracleComp.run]
+    · by_cases heq : (p.1 : ℕ) = i <;>
+        simp only [multiKeyPlant, answerSome, multiKeyPlantAnswer, hlt, heq, lt_self_iff_false,
+          ↓reduceIte] <;>
+        exact ih _ n T
 
 -- The simulation makes at most as many queries as the simulated algorithm.
 theorem isQueryBounded_multiKeyPlant [DecidableEq X] (F : K → X → Y) (i : ℕ) (ks : Fin Q → K)
@@ -255,22 +238,19 @@ theorem isQueryBounded_multiKeyPlant [DecidableEq X] (F : K → X → Y) (i : �
   | _, .pure _, _, _, _ => trivial
   | 0, .liftBind _ _, _, _, hc => hc.elim
   | q + 1, .liftBind p k, n, T, hc => by
-    by_cases hlt : (p.1 : ℕ) < i
-    · cases hT : T p with
-      | some y =>
-        simp only [multiKeyPlant, hlt, ↓reduceIte, hT]
-        exact (isQueryBounded_multiKeyPlant F i ks tape (n + 1) T (hc y)).mono (Nat.le_succ q)
-      | none =>
-        by_cases hn : n < t
-        · simp only [multiKeyPlant, hlt, ↓reduceIte, hT, hn, ↓reduceDIte]
-          exact (isQueryBounded_multiKeyPlant F i ks tape (n + 1) _ (hc _)).mono (Nat.le_succ q)
-        · simp only [multiKeyPlant, hlt, ↓reduceIte, hT, hn, ↓reduceDIte]
-          trivial
-    · by_cases heq : (p.1 : ℕ) = i
-      · simp only [multiKeyPlant, heq, lt_self_iff_false, ↓reduceIte]
-        exact fun y => isQueryBounded_multiKeyPlant F i ks tape n T (hc y)
-      · simp only [multiKeyPlant, hlt, heq, ↓reduceIte]
-        exact (isQueryBounded_multiKeyPlant F i ks tape n T (hc _)).mono (Nat.le_succ q)
+    have ih (y : Y) (n : ℕ) (T : Table (Fin Q × X) Y) :=
+      isQueryBounded_multiKeyPlant F i ks tape n T (hc y)
+    have hskip (y : Y) (n : ℕ) (T : Table (Fin Q × X) Y) := (ih y n T).mono (Nat.le_succ q)
+    rw [multiKeyPlant]
+    split
+    · split
+      · exact hskip ..
+      · split
+        · exact hskip ..
+        · trivial
+    · split
+      · exact fun y => ih y n T
+      · exact hskip ..
 
 /-! ### The oracles of the simulation and of the hybrids -/
 
@@ -411,28 +391,26 @@ theorem multiKeyHybrid_of_le (F : K → X → Y) (D : S → OracleComp (Fin Q ×
   rw [hrand]
   simp only [multiKeyHybrid, multiKeyHybridOracle_of_le F hi, PMF.bind_const]
 
+-- If every `D s` makes at most `t` queries, the reduction with its oracle at position `i`, run with
+-- uniform coins against a fixed oracle `g`, is `D` run with uniform coins against the simulated
+-- oracle with `Q` independent uniform keys and `Q` independent uniformly random functions.
+private theorem map_run_multiKeyReduction (F : K → X → Y) {t : ℕ}
+    {D : S → OracleComp (Fin Q × X) Y Bool} (hD : ∀ s, FreeM.IsQueryBounded t (D s)) (i : ℕ)
+    (g : X → Y) :
+    (U ((Fin Q → K) × S × (Fin t → Y))).map (fun τ => (multiKeyReduction F t D i τ).run g) =
+      (U (Fin Q → K)).bind fun ks => (U S).bind fun s => (U (Fin Q → X → Y)).map fun fs =>
+        (D s).run (multiKeyPlantOracle F i g ks (Function.uncurry fs)) := by
+  simp only [uniformOfFintype_map_prod, multiKeyReduction, map_tape_multiKeyPlant F i _ g (hD _)]
+
 -- The real world of the reduction with its oracle at position `i` is hybrid `i`.
 theorem prfReal_multiKeyReduction (F : K → X → Y) {t : ℕ}
     {D : S → OracleComp (Fin Q × X) Y Bool} (hD : ∀ s, FreeM.IsQueryBounded t (D s)) (i : ℕ) :
     prfReal F (multiKeyReduction F t D i) = multiKeyHybrid F D i := by
-  have hworld : prfReal F (multiKeyReduction F t D i) =
-      (U K).bind fun k => (U (Fin Q → K)).bind fun ks => (U S).bind fun s =>
-        (U (Fin Q → X → Y)).map fun fs =>
-          (D s).run (multiKeyPlantOracle F i (F k) ks (Function.uncurry fs)) := by
-    simp only [prfReal, uniformOfFintype_map_prod, multiKeyReduction]
-    congr 1
-    funext k
-    congr 1
-    funext ks
-    congr 1
-    funext s
-    exact map_tape_multiKeyPlant F i ks (F k) (hD s)
-  rw [hworld]
+  rw [prfReal, uniformOfFintype_map_prod]
+  simp only [map_run_multiKeyReduction F hD]
   by_cases hi : i < Q
-  · rw [uniform_bind_bind_apply ⟨i, hi⟩ (fun k ks => (U S).bind fun s =>
-        (U (Fin Q → X → Y)).map fun fs =>
-          (D s).run (multiKeyPlantOracle F i (F k) ks (Function.uncurry fs)))
-      fun k ks b => by simp only [multiKeyPlantOracle_update_key]]
+  · rw [uniform_bind_bind_apply ⟨i, hi⟩ _ fun k ks b => by
+      simp only [multiKeyPlantOracle_update_key]]
     simp only [multiKeyPlantOracle_key F hi, multiKeyHybrid]
   · simp only [multiKeyPlantOracle_of_le F (not_lt.mp hi), PMF.bind_const, multiKeyHybrid,
       multiKeyHybridOracle_of_le F (not_lt.mp hi)]
@@ -441,29 +419,17 @@ theorem prfReal_multiKeyReduction (F : K → X → Y) {t : ℕ}
 theorem prfRand_multiKeyReduction (F : K → X → Y) {t : ℕ}
     {D : S → OracleComp (Fin Q × X) Y Bool} (hD : ∀ s, FreeM.IsQueryBounded t (D s)) (i : ℕ) :
     prfRand (multiKeyReduction F t D i) = multiKeyHybrid F D (i + 1) := by
-  have hworld : prfRand (multiKeyReduction F t D i) =
-      (U (Fin Q → K)).bind fun ks => (U S).bind fun s => (U (X → Y)).bind fun g =>
-        (U (Fin Q → X → Y)).map fun fs =>
-          (D s).run (multiKeyPlantOracle F i g ks (Function.uncurry fs)) := by
-    simp only [prfRand, uniformOfFintype_map_prod, multiKeyReduction]
-    rw [PMF.bind_comm]
-    congr 1
-    funext ks
-    rw [PMF.bind_comm]
-    congr 1
-    funext s
-    congr 1
-    funext g
-    exact map_tape_multiKeyPlant F i ks g (hD s)
-  rw [hworld, multiKeyHybrid]
+  rw [prfRand, uniformOfFintype_map_prod]
+  simp only [map_run_multiKeyReduction F hD]
+  rw [PMF.bind_comm, multiKeyHybrid]
+  congr 1
+  funext ks
+  rw [PMF.bind_comm]
+  congr 1
+  funext s
   by_cases hi : i < Q
-  · congr 1
-    funext ks
-    congr 1
-    funext s
-    rw [← uniformOfFintype_map_apply_eq_bind ⟨i, hi⟩
-      (fun g fs => (D s).run (multiKeyPlantOracle F i g ks (Function.uncurry fs)))
-      fun g fs b => by rw [multiKeyPlantOracle_update_fun]]
+  · rw [← uniformOfFintype_map_apply_eq_bind ⟨i, hi⟩ _ fun g fs b => by
+      rw [multiKeyPlantOracle_update_fun]]
     simp only [multiKeyPlantOracle_fun F hi]
   · simp only [multiKeyPlantOracle_of_le F (not_lt.mp hi), PMF.bind_const,
       multiKeyHybridOracle_of_le F (Nat.le_succ_of_le (not_lt.mp hi))]
