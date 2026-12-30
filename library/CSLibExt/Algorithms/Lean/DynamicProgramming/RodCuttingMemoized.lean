@@ -103,27 +103,6 @@ public def memoizedCutRod {α : Type u} [AddCommMonoid α] [LinearOrder α]
   pure result.1
 
 
-private lemma aux_eq_def {α : Type u} [AddCommMonoid α] [LinearOrder α]
-    {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
-    (cache : Vector (Option α) (n + 1)) :
-    memoizedCutRodAux prices j hjn cache = (do
-  TimeM.tick 1
-  match cache[j]'(by omega) with
-  | some value => pure (value, cache)
-  | none =>
-      match hlength : j with
-      | 0 => do
-          TimeM.tick 1
-          pure (0, cache.set 0 (some 0) (by omega))
-      | k + 1 => do
-          let best ← scanCandidates prices (k + 1) (by omega)
-            (fun l hlt saved => memoizedCutRodAux prices l (by omega) saved)
-            k (by omega) cache
-          TimeM.tick 1
-          pure (best.1, best.2.set (k + 1) (some best.1) (by omega))) := by
-  rw [memoizedCutRodAux, memoizedAuxWorker.eq_def]
-  rfl
-
 /-- **A cache hit in memoized rod cutting returns at once.** Let $\alpha$ be an additive commutative
 monoid with a linear order, let $p \in \alpha^n$ be a vector of prices, let $c = (c_0, \dots, c_n)$
 be a cache whose entries are each unknown or a value in $\alpha$, and let $j \le n$. If $c_j$ is a
@@ -134,17 +113,8 @@ public theorem memoizedCutRodAux_hit {α : Type u} [AddCommMonoid α] [LinearOrd
     (cache : Vector (Option α) (n + 1)) (value : α)
     (hcache : cache[j]'(by omega) = some value) :
     memoizedCutRodAux prices j hjn cache = ⟨(value, cache), 1⟩ := by
-  rw [aux_eq_def]
+  rw [memoizedCutRodAux, memoizedAuxWorker.eq_def]
   apply TimeM.ext <;> simp [hcache, TimeM.tick]
-
-private lemma aux_zero_miss {α : Type u} [AddCommMonoid α] [LinearOrder α]
-    {n : Nat} (prices : Vector α n) (cache : Vector (Option α) (n + 1))
-    (hcache : cache[0]'(by omega) = none) :
-    memoizedCutRodAux prices 0 (Nat.zero_le n) cache =
-      ⟨(0, cache.set 0 (some 0) (by omega)), 2⟩ := by
-  rw [aux_eq_def]
-  apply TimeM.ext <;> simp [hcache, TimeM.tick]
-
 
 private lemma scan_first_transport {α : Type u} [Add α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
@@ -156,67 +126,38 @@ private lemma scan_first_transport {α : Type u} [Add α] [LinearOrder α]
     (count : Nat) (hcount : count < j) (cache : Vector (Option α) (n + 1))
     (hfirst : P (solve (j - 1) (by omega) cache).ret.2) :
     P (scanCandidates prices j hjn solve count hcount cache).ret.2 := by
-  induction count generalizing cache with
-  | zero =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hfirst
+  induction count with
+  | zero => simpa only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure] using hfirst
   | succ count ih =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hsolve (j - (count + 2)) (by omega)
-        (scanCandidates prices j hjn solve count (by omega) cache).ret.2
-        (ih (by omega) cache hfirst)
-
-private lemma scan_transport {α : Type u} [Add α] [LinearOrder α]
-    {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
-    (solve : (k : Nat) → k < j → Vector (Option α) (n + 1) →
-      TimeM Nat (α × Vector (Option α) (n + 1)))
-    (P : Vector (Option α) (n + 1) → Prop)
-    (hsolve : ∀ (k : Nat) (hk : k < j) (saved : Vector (Option α) (n + 1)),
-      P saved → P (solve k hk saved).ret.2)
-    (count : Nat) (hcount : count < j) (cache : Vector (Option α) (n + 1))
-    (hcache : P cache) : P (scanCandidates prices j hjn solve count hcount cache).ret.2 :=
-  scan_first_transport prices j hjn solve P hsolve count hcount cache
-    (hsolve (j - 1) (by omega) cache hcache)
-
+      simpa only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure] using
+        hsolve (j - (count + 2)) (by omega) _ (ih (by omega) hfirst)
 
 private lemma aux_protected {α : Type u} [AddCommMonoid α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
     (cache : Vector (Option α) (n + 1)) (k : Nat) (hkn : k ≤ n)
     (hprotect : (∃ value : α, cache[k]'(by omega) = some value) ∨ j < k) :
     (memoizedCutRodAux prices j hjn cache).ret.2[k]'(by omega) = cache[k] := by
-  revert hjn cache k hkn hprotect
-  induction j using Nat.strong_induction_on with
-  | ind j ih =>
-      intro hjn cache k hkn hprotect
-      cases htarget : cache[j]'(by omega) with
-      | some value =>
-          rw [memoizedCutRodAux_hit prices j hjn cache value htarget]
+  unfold memoizedCutRodAux
+  fun_induction memoizedAuxWorker prices j hjn cache with
+  | case1 j hjn cache ih =>
+      cases h : cache[j]'(by omega) with
+      | some value => simp
       | none =>
-          have hne : j ≠ k := by
-            intro heq
-            subst k
-            rcases hprotect with ⟨value, hvalue⟩ | hlt
-            · simp [htarget] at hvalue
-            · omega
+          have hne : j ≠ k := by rintro rfl; simp [h] at hprotect
           cases j with
           | zero =>
-              rw [aux_zero_miss prices cache htarget]
-              exact Vector.getElem_set_ne (i := 0) (j := k) (by omega) (by omega) hne
+              simp only [TimeM.ret_bind, TimeM.ret_pure]
+              exact Vector.getElem_set_ne _ _ hne
           | succ j =>
-              let solve := fun (l : Nat) (hl : l < j + 1)
-                (saved : Vector (Option α) (n + 1)) =>
-                  memoizedCutRodAux prices l (by omega) saved
-              have hscan := scan_transport prices (j + 1) hjn solve
-                (fun saved => saved[k]'(by omega) = cache[k])
-                (fun l hl saved hsaved => (ih l hl (by omega) saved k hkn (by
-                  rcases hprotect with ⟨value, hvalue⟩ | hlt
-                  · exact Or.inl ⟨value, hsaved.trans hvalue⟩
-                  · exact Or.inr (by omega))).trans hsaved)
-                j (by omega) cache rfl
-              rw [aux_eq_def]
-              simp only [htarget, TimeM.ret_bind, TimeM.ret_pure]
-              rw [Vector.getElem_set_ne (i := j + 1) (j := k) (by omega) (by omega) hne]
-              exact hscan
+              have hstep (l : Nat) (hl : l < j + 1) (saved : Vector (Option α) (n + 1))
+                  (hs : saved[k]'(by omega) = cache[k]) :=
+                (ih j rfl l hl saved
+                  (hprotect.imp (fun ⟨v, hv⟩ => ⟨v, hs.trans hv⟩) (by omega))).trans hs
+              simp only [TimeM.ret_bind, TimeM.ret_pure]
+              rw [Vector.getElem_set_ne _ _ hne]
+              exact scan_first_transport prices (j + 1) hjn _
+                (fun saved => saved[k]'(by omega) = cache[k]) hstep j (by omega) cache
+                (hstep _ (by omega) cache rfl)
 
 
 /-- **The memoized auxiliary preserves known and higher cache entries.** Let $\alpha$ be an additive
@@ -243,25 +184,16 @@ private lemma aux_saved {α : Type u} [AddCommMonoid α] [LinearOrder α]
     (cache : Vector (Option α) (n + 1)) :
     (memoizedCutRodAux prices j hjn cache).ret.2[j]'(by omega) =
       some (memoizedCutRodAux prices j hjn cache).ret.1 := by
-  cases htarget : cache[j]'(by omega) with
-  | some value => rw [memoizedCutRodAux_hit prices j hjn cache value htarget]; exact htarget
-  | none =>
-      cases j with
-      | zero =>
-          rw [aux_zero_miss prices cache htarget]
-          exact Vector.getElem_set_self (by omega)
-      | succ j =>
-          rw [aux_eq_def]
-          simp only [htarget, TimeM.ret_bind, TimeM.ret_pure, Vector.getElem_set_self]
+  rw [memoizedCutRodAux, memoizedAuxWorker.eq_def]
+  cases h : cache[j]'(by omega) <;> cases j <;> simp [h]
 
 /-- **Memoized rod cutting on the empty rod.** Let $\alpha$ be an additive commutative monoid with
 a linear order. For the empty price vector ($n = 0$), the memoized cut-rod procedure returns $0$
 and charges exactly $2$ events: one cache probe and one cache write. -/
 public theorem memoizedCutRod_zero {α : Type u} [AddCommMonoid α] [LinearOrder α]
     (prices : Vector α 0) : memoizedCutRod prices = ⟨0, 2⟩ := by
-  rw [memoizedCutRod]
-  rw [aux_zero_miss prices (Vector.replicate 1 none) (by simp)]
-  apply TimeM.ext <;> simp
+  rw [memoizedCutRod, memoizedCutRodAux, memoizedAuxWorker.eq_def]
+  apply TimeM.ext <;> simp [TimeM.tick]
 
 
 private lemma scan_optimal {α : Type u} [AddCommMonoid α] [LinearOrder α]
@@ -282,7 +214,7 @@ private lemma scan_optimal {α : Type u} [AddCommMonoid α] [LinearOrder α]
     ∀ (i : Fin j), i.val ≤ count → ∀ parts : Composition (j - (i.val + 1)),
       prices[i.val]'(by omega) + compositionRevenue prices parts (by omega) ≤
         (scanCandidates prices j hjn solve count hcount cache).ret.1 := by
-  induction count generalizing cache with
+  induction count with
   | zero =>
       obtain ⟨hvalid, hattain, hupper⟩ := hsolve (j - 1) (by omega) cache hcache
       simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
@@ -295,7 +227,7 @@ private lemma scan_optimal {α : Type u} [AddCommMonoid α] [LinearOrder α]
         subst i
         exact add_le_add le_rfl (hupper (Set.mem_range_self parts))
   | succ count ih =>
-      obtain ⟨hvalid, ⟨i, hi, parts, hparts⟩, hupper⟩ := ih (by omega) cache hcache
+      obtain ⟨hvalid, ⟨i, hi, parts, hparts⟩, hupper⟩ := ih (by omega)
       obtain ⟨hchild, ⟨newParts, hnew⟩, hnewUpper⟩ := hsolve (j - (count + 2))
         (by omega) (scanCandidates prices j hjn solve count (by omega) cache).ret.2 hvalid
       simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
@@ -359,13 +291,10 @@ private lemma cacheValid_set {α : Type u} [AddCommMonoid α] [LinearOrder α]
       (Set.range fun parts : Composition j => compositionRevenue prices parts hjn) value) :
     CacheValid prices (cache.set j (some value) (by omega)) := by
   intro k hk v hv
-  by_cases hkj : k = j
-  · subst k
-    rw [Vector.getElem_set_self] at hv
-    cases Option.some.inj hv
-    exact hvalue
-  · rw [Vector.getElem_set_ne (i := j) (j := k) (by omega) (by omega) (Ne.symm hkj)] at hv
-    exact hvalid k hk v hv
+  rcases eq_or_ne j k with rfl | hne
+  · rw [Vector.getElem_set_self] at hv
+    exact Option.some.inj hv ▸ hvalue
+  · exact hvalid k hk v ((Vector.getElem_set_ne _ _ hne).symm.trans hv)
 
 private lemma aux_valid {α : Type u} [AddCommMonoid α] [LinearOrder α]
     [IsOrderedAddMonoid α] {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
@@ -373,42 +302,28 @@ private lemma aux_valid {α : Type u} [AddCommMonoid α] [LinearOrder α]
     CacheValid prices (memoizedCutRodAux prices j hjn cache).ret.2 ∧
     IsGreatest (Set.range fun parts : Composition j => compositionRevenue prices parts hjn)
       (memoizedCutRodAux prices j hjn cache).ret.1 := by
-  revert hjn cache hvalid
-  induction j using Nat.strong_induction_on with
-  | ind j ih =>
-      intro hjn cache hvalid
-      cases htarget : cache[j]'(by omega) with
+  unfold memoizedCutRodAux
+  fun_induction memoizedAuxWorker prices j hjn cache with
+  | case1 j hjn cache ih =>
+      cases h : cache[j]'(by omega) with
       | some value =>
-          rw [memoizedCutRodAux_hit prices j hjn cache value htarget]
-          exact ⟨hvalid, hvalid j hjn value htarget⟩
+          simp only [TimeM.ret_bind, TimeM.ret_pure]
+          exact ⟨hvalid, hvalid j hjn value h⟩
       | none =>
           cases j with
           | zero =>
-              have hzero : IsGreatest
-                  (Set.range fun parts : Composition 0 =>
-                    compositionRevenue prices parts (Nat.zero_le n)) (0 : α) := by
-                constructor
-                · exact ⟨Composition.ones 0, compositionRevenue_zero prices _⟩
-                · rintro value ⟨parts, rfl⟩
-                  simp
-              rw [aux_zero_miss prices cache htarget]
+              have hzero : IsGreatest (Set.range fun parts : Composition 0 =>
+                  compositionRevenue prices parts hjn) (0 : α) :=
+                ⟨⟨Composition.ones 0, compositionRevenue_zero prices _⟩,
+                  by rintro value ⟨parts, rfl⟩; simp⟩
+              simp only [TimeM.ret_bind, TimeM.ret_pure]
               exact ⟨cacheValid_set prices cache 0 hjn 0 hvalid hzero, hzero⟩
           | succ j =>
-              let solve := fun (l : Nat) (hl : l < j + 1)
-                (saved : Vector (Option α) (n + 1)) =>
-                  memoizedCutRodAux prices l (by omega) saved
-              obtain ⟨hscanValid, ⟨i, _, parts, hparts⟩, hupper⟩ :=
-                scan_optimal prices (j + 1) hjn solve (CacheValid prices)
-                  (fun l hl saved hsaved => ih l hl (by omega) saved hsaved)
-                  j (by omega) cache hvalid
-              have hrow : IsGreatest
-                  (Set.range fun parts : Composition (j + 1) =>
-                    compositionRevenue prices parts hjn)
-                  (scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.1 :=
-                firstCuts_optimal prices (j + 1) hjn (by omega) _ ⟨i, parts, hparts⟩
-                  (fun cut tail => hupper cut (by omega) tail)
-              rw [aux_eq_def]
-              simp only [htarget, TimeM.ret_bind, TimeM.ret_pure]
+              obtain ⟨hscanValid, ⟨i, _, parts, hparts⟩, hupper⟩ := scan_optimal prices (j + 1)
+                hjn _ (CacheValid prices) (ih j rfl) j (by omega) cache hvalid
+              have hrow := firstCuts_optimal prices (j + 1) hjn (by omega) _ ⟨i, parts, hparts⟩
+                fun cut tail => hupper cut (by omega) tail
+              simp only [TimeM.ret_bind, TimeM.ret_pure]
               exact ⟨cacheValid_set prices _ (j + 1) hjn _ hscanValid hrow, hrow⟩
 
 
@@ -463,29 +378,13 @@ private lemma potential_set {α : Type u} {n : Nat}
     (hj : cache[j]'(by omega) = none) :
     pendingPotential (cache.set j (some value) (by omega)) + (2 * j + 1) =
       pendingPotential cache := by
-  let index : Fin (n + 1) := ⟨j, by omega⟩
-  let before := fun k : Fin (n + 1) => match cache[k.val] with
-    | none => 2 * k.val + 1
-    | some _ => 0
-  let after := fun k : Fin (n + 1) => match (cache.set j (some value) (by omega))[k.val] with
-    | none => 2 * k.val + 1
-    | some _ => 0
-  have hbefore : before index = 2 * j + 1 := by simp [before, index, hj]
-  have hafter : after index = 0 := by simp [after, index]
-  have herase : ∑ k ∈ Finset.univ.erase index, after k =
-      ∑ k ∈ Finset.univ.erase index, before k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hne : j ≠ k.val := by
-      intro h
-      exact (Finset.mem_erase.mp hk).1 (Fin.ext h.symm)
-    simp only [after, before, Vector.getElem_set_ne (by omega) k.isLt hne]
-  have hb := Finset.sum_erase_add Finset.univ before (Finset.mem_univ index)
-  have ha := Finset.sum_erase_add Finset.univ after (Finset.mem_univ index)
-  change (∑ k, after k) + (2 * j + 1) = ∑ k, before k
-  rw [hbefore] at hb
-  rw [hafter] at ha
-  omega
+  have hmem := Finset.mem_univ (⟨j, by omega⟩ : Fin (n + 1))
+  rw [pendingPotential, pendingPotential, ← Finset.sum_erase_add _ _ hmem,
+    ← Finset.sum_erase_add _ _ hmem]
+  simp only [Vector.getElem_set_self, hj, Nat.add_zero]
+  congr 1
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Vector.getElem_set_ne _ _ fun h => (Finset.mem_erase.1 hk).1 (Fin.ext h.symm)]
 
 private lemma scan_potential {α : Type u} [Add α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
@@ -498,19 +397,17 @@ private lemma scan_potential {α : Type u} [Add α] [LinearOrder α]
     (scanCandidates prices j hjn solve count hcount cache).time +
         pendingPotential (scanCandidates prices j hjn solve count hcount cache).ret.2 =
       2 * (count + 1) + pendingPotential cache := by
-  induction count generalizing cache with
-  | zero =>
-      have hchild := hsolve (j - 1) (by omega) cache
-      simp only [scanCandidates, TimeM.time_bind, TimeM.time_pure,
-        TimeM.ret_bind, TimeM.ret_pure, TimeM.tick] at ⊢
-      omega
-  | succ count ih =>
-      have hprevious := ih (by omega) cache
-      have hchild := hsolve (j - (count + 2)) (by omega)
-        (scanCandidates prices j hjn solve count (by omega) cache).ret.2
-      simp only [scanCandidates, TimeM.time_bind, TimeM.time_pure,
-        TimeM.ret_bind, TimeM.ret_pure, TimeM.tick] at ⊢
-      omega
+  induction count <;>
+    simp only [scanCandidates, TimeM.time_bind, TimeM.time_pure, TimeM.ret_bind, TimeM.ret_pure,
+      TimeM.time_tick]
+  case zero =>
+    have hchild := hsolve (j - 1) (by omega) cache
+    omega
+  case succ count ih =>
+    have hprevious := ih (by omega)
+    have hchild := hsolve (j - (count + 2)) (by omega)
+      (scanCandidates prices j hjn solve count (by omega) cache).ret.2
+    omega
 
 private lemma aux_potential {α : Type u} [AddCommMonoid α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
@@ -518,45 +415,33 @@ private lemma aux_potential {α : Type u} [AddCommMonoid α] [LinearOrder α]
     (memoizedCutRodAux prices j hjn cache).time +
         pendingPotential (memoizedCutRodAux prices j hjn cache).ret.2 =
       1 + pendingPotential cache := by
-  revert hjn cache
-  induction j using Nat.strong_induction_on with
-  | ind j ih =>
-      intro hjn cache
-      cases htarget : cache[j]'(by omega) with
-      | some value =>
-          rw [memoizedCutRodAux_hit prices j hjn cache value htarget]
+  unfold memoizedCutRodAux
+  fun_induction memoizedAuxWorker prices j hjn cache with
+  | case1 j hjn cache ih =>
+      cases h : cache[j]'(by omega) with
+      | some value => simp
       | none =>
           cases j with
           | zero =>
-              have hwrite := potential_set cache 0 hjn (0 : α) htarget
-              rw [aux_zero_miss prices cache htarget]
-              dsimp only
+              have := potential_set cache 0 hjn (0 : α) h
+              simp only [TimeM.time_bind, TimeM.time_pure, TimeM.time_tick, TimeM.ret_bind,
+                TimeM.ret_pure]
               omega
           | succ j =>
-              let solve := fun (l : Nat) (hl : l < j + 1)
-                (saved : Vector (Option α) (n + 1)) =>
-                  memoizedCutRodAux prices l (by omega) saved
-              have hscan := scan_potential prices (j + 1) hjn solve
-                (fun l hl saved => ih l hl (by omega) saved) j (by omega) cache
-              have hnone := scan_transport prices (j + 1) hjn solve
+              let solve := fun (l : Nat) (hl : l < j + 1) (saved : Vector (Option α) (n + 1)) =>
+                memoizedAuxWorker prices l (by omega) saved
+              have hscan := scan_potential prices (j + 1) hjn solve (ih j rfl) j (by omega) cache
+              have hkeep (l : Nat) (hl : l < j + 1) (saved : Vector (Option α) (n + 1)) :=
+                (memoizedCutRodAux_preserves prices l (by omega) saved).2 (j + 1) hjn hl
+              have hnone := scan_first_transport prices (j + 1) hjn solve
                 (fun saved => saved[j + 1]'(by omega) = none)
-                (fun l hl saved hsaved =>
-                  ((memoizedCutRodAux_preserves prices l (by omega) saved).2
-                    (j + 1) hjn hl).trans hsaved)
-                j (by omega) cache htarget
-              have hwrite := potential_set
-                (scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.2
-                (j + 1) hjn
+                (fun l hl saved hs => (hkeep l hl saved).trans hs) j (by omega) cache
+                ((hkeep _ (by omega) cache).trans h)
+              have hwrite := potential_set _ (j + 1) hjn
                 (scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.1 hnone
-              rw [aux_eq_def]
-              simp only [htarget, TimeM.time_bind, TimeM.time_pure,
-                TimeM.ret_bind, TimeM.ret_pure, TimeM.tick]
-              change 1 + ((scanCandidates prices (j + 1) hjn solve j (by omega) cache).time +
-                (1 + 0)) + pendingPotential
-                  ((scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.2.set
-                    (j + 1)
-                    (some (scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.1)
-                    (by omega)) = 1 + pendingPotential cache
+              dsimp only [solve] at hscan hwrite
+              simp only [TimeM.time_bind, TimeM.time_pure, TimeM.time_tick, TimeM.ret_bind,
+                TimeM.ret_pure]
               omega
 
 private lemma aux_prefix {α : Type u} [AddCommMonoid α] [LinearOrder α]
@@ -564,54 +449,34 @@ private lemma aux_prefix {α : Type u} [AddCommMonoid α] [LinearOrder α]
     ∀ (k : Nat) (hk : k ≤ j), ∃ value : α,
       (memoizedCutRodAux prices j hjn (Vector.replicate (n + 1) none)).ret.2[k]'(by omega) =
         some value := by
-  revert hjn
-  induction j using Nat.strong_induction_on with
-  | ind j ih =>
-      intro hjn k hk
-      by_cases hkj : k = j
-      · subst k
-        exact ⟨_, aux_saved prices j hjn (Vector.replicate (n + 1) none)⟩
-      · cases j with
-        | zero => omega
-        | succ j =>
-            let solve := fun (l : Nat) (hl : l < j + 1)
-              (saved : Vector (Option α) (n + 1)) =>
-                memoizedCutRodAux prices l (by omega) saved
-            have hfirst := ih j (by omega) (by omega) k (by omega)
-            have hscan := scan_first_transport prices (j + 1) hjn solve
-              (fun saved => ∃ value : α, saved[k]'(by omega) = some value)
-              (fun l hl saved hsaved => by
-                obtain ⟨value, hvalue⟩ := hsaved
-                exact ⟨value, (memoizedCutRodAux_preserves prices l (by omega) saved).1
-                  k (by omega) value hvalue⟩)
-              j (by omega) (Vector.replicate (n + 1) none) (by
-                simpa only [solve, Nat.add_sub_cancel] using hfirst)
-            rw [aux_eq_def]
-            simp only [Vector.getElem_replicate, TimeM.ret_bind, TimeM.ret_pure]
-            rw [Vector.getElem_set_ne (i := j + 1) (j := k) (by omega) (by omega)
-              (Ne.symm hkj)]
-            exact hscan
+  intro k hk
+  induction j, hk using Nat.le_induction with
+  | base => exact ⟨_, aux_saved prices k hjn (Vector.replicate (n + 1) none)⟩
+  | succ j hkj ih =>
+      rw [memoizedCutRodAux, memoizedAuxWorker.eq_def]
+      simp only [Vector.getElem_replicate, TimeM.ret_bind, TimeM.ret_pure]
+      rw [Vector.getElem_set_ne _ _ (Nat.lt_succ_of_le hkj).ne']
+      exact scan_first_transport prices (j + 1) hjn _
+        (fun saved => ∃ value : α, saved[k]'(by omega) = some value)
+        (fun l hl saved ⟨value, hvalue⟩ => ⟨value,
+          (memoizedCutRodAux_preserves prices l (by omega) saved).1 k (by omega) value hvalue⟩)
+        j (by omega) _ (ih (by omega))
 
 private lemma potential_empty {α : Type u} (n : Nat) :
     pendingPotential (Vector.replicate (n + 1) (none : Option α)) = (n + 1) ^ 2 := by
-  have hsum : ∀ m : Nat, (∑ k : Fin (m + 1), (2 * k.val + 1)) = (m + 1) ^ 2 := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-        rw [Fin.sum_univ_castSucc]
-        simp only [Fin.val_castSucc, Fin.val_last]
-        rw [ih]
-        simp only [Nat.pow_two, Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul]
-        omega
-  simpa only [pendingPotential, Vector.getElem_replicate] using hsum n
+  simp only [pendingPotential, Vector.getElem_replicate]
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [Fin.sum_univ_castSucc]
+      simp only [Fin.val_castSucc, Fin.val_last, ih]
+      grind
 
 private lemma potential_full {α : Type u} {n : Nat}
     (cache : Vector (Option α) (n + 1))
     (hfull : ∀ (k : Nat) (hk : k ≤ n), ∃ value : α, cache[k]'(by omega) = some value) :
     pendingPotential cache = 0 := by
-  apply Finset.sum_eq_zero
-  intro k _hk
+  refine Finset.sum_eq_zero fun k _ => ?_
   obtain ⟨value, hvalue⟩ := hfull k.val (by omega)
   simp only [hvalue]
 
