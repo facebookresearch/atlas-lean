@@ -20,11 +20,11 @@ and for all $\phi, \psi \in \mathcal{D}$, $\langle L_\pm \phi, \psi \rangle = \l
 
 ## Proof depends on
 
-None.
+- [Symmetry of each orbital component on polynomial Gaussians](symmetry-of-orbital-components-on-polynomial-gaussians.md), for the adjointness identity of $L_+$ and $L_-$ on $\mathcal D$.
 
 ## Expansion
 
-- Prove that each component $L_j$ is symmetric on $\mathcal{D}$ with respect to the $L^2(\mathbb{R}^3)$ inner product (used without proof in Teschl, 2014, Section 8.2, p. 211, (8.29)).
+Check the commutator and ladder conventions against the cited source.
 
 ## Sources
 
