@@ -6,18 +6,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [L(2,1)-LABELING belongs to NP](l21-labeling-mem-np.md), and [SAT reduces to L(2,1)-LABELING](sat-dec-poly-many-one-red-l21-labeling.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [L(2,1)-LABELING as a decision problem](l21-labeling-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [L(2,1)-LABELING belongs to NP](l21-labeling-mem-np.md)
-- [SAT reduces to L(2,1)-LABELING](sat-dec-poly-many-one-red-l21-labeling.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - J. R. Griggs and R. K. Yeh, "Labelling graphs with a condition at distance 2", SIAM Journal on Discrete Mathematics 5 (1992), 586-595, doi:10.1137/0405048.
