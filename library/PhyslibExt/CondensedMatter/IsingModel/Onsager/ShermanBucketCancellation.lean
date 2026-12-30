@@ -59,29 +59,6 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Rooted lists as closed walks -/
 
-omit [Fintype E] [DecidableEq E] in
-private lemma validRootedList_ofFn_append (e r : E) (her : e ≠ r)
-    {n : ℕ} (v : Fin (n + 1) → E) :
-    ons_validRootedList e r (List.ofFn v ++ [e]) ↔
-      v 0 = e ∧ ∀ j, v j ≠ r := by
-  unfold ons_validRootedList
-  constructor
-  · rintro ⟨hhead, _, havoid⟩
-    have hroot : v 0 = e := by simpa [List.ofFn_succ] using hhead
-    refine ⟨hroot, fun j => havoid (v j) ?_⟩
-    rw [List.mem_append, List.mem_ofFn]
-    exact Or.inl ⟨j, rfl⟩
-  · rintro ⟨hroot, havoid⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [List.ofFn_succ] using hroot
-    · rw [List.getLast?_append_of_ne_nil _ (by simp : [e] ≠ [])]
-      simp
-    · intro x hx
-      rw [List.mem_append, List.mem_ofFn, List.mem_singleton] at hx
-      rcases hx with ⟨j, rfl⟩ | rfl
-      · exact havoid j
-      · exact her
-
 private lemma rootedListTerm_ofFn_append (Lambda : Matrix E E ℂ) (e : E)
     {n : ℕ} (v : Fin (n + 1) → E) (hroot : v 0 = e) :
     ons_rootedListTerm Lambda e (List.ofFn v ++ [e]) =
@@ -90,34 +67,12 @@ private lemma rootedListTerm_ofFn_append (Lambda : Matrix E E ℂ) (e : E)
   rw [ons_firstReturnFactors_length e v hroot]
   rw [ons_loopWeight_eq_edgeWeight, hroot]
 
-omit [Fintype E] [DecidableEq E] in
-private lemma ofFn_snoc (a : E) {n : ℕ} (v : Fin (n + 1) → E) :
-    List.ofFn (Fin.snoc v a : Fin (n + 2) → E) = List.ofFn v ++ [a] := by
-  rw [List.ofFn_succ']
-  simp only [Fin.snoc_castSucc, Fin.snoc_last]
-  exact List.concat_eq_append
-
 /-- The rooted list term restricted to rooted closed walks at `e` avoiding `r`, and `0` elsewhere.
 -/
 private noncomputable def rootedIndicator (Lambda : Matrix E E ℂ) (e r : E)
     (w : List E) : ℂ :=
   Set.indicator {w | ons_validRootedList e r w}
     (ons_rootedListTerm Lambda e) w
-
-omit [Fintype E] in
-private lemma rootedIndicator_nil (Lambda : Matrix E E ℂ) (e r : E) :
-    rootedIndicator Lambda e r [] = 0 := by
-  classical
-  simp [rootedIndicator, Set.indicator, ons_validRootedList]
-
-omit [Fintype E] in
-private lemma rootedIndicator_singleton (Lambda : Matrix E E ℂ)
-    (e r a : E) : rootedIndicator Lambda e r [a] = 0 := by
-  classical
-  unfold rootedIndicator Set.indicator
-  split_ifs
-  · simp [ons_rootedListTerm, ons_firstReturnFactors, ons_firstReturnSplit]
-  · rfl
 
 private lemma rootedIndicator_ofFn_snoc (Lambda : Matrix E E ℂ)
     (e r : E) (her : e ≠ r) {n : ℕ} (v : Fin (n + 1) → E) :
@@ -127,29 +82,19 @@ private lemma rootedIndicator_ofFn_snoc (Lambda : Matrix E E ℂ)
         ons_loopWeight Lambda v / (ons_visitCount e v : ℂ)
       else 0 := by
   classical
-  rw [ofFn_snoc]
+  rw [List.ofFn_succ', List.concat_eq_append]
+  simp only [Fin.snoc_castSucc, Fin.snoc_last]
   unfold rootedIndicator Set.indicator
   change (if ons_validRootedList e r (List.ofFn v ++ [e]) then
       ons_rootedListTerm Lambda e (List.ofFn v ++ [e]) else 0) = _
-  rw [validRootedList_ofFn_append e r her v]
+  have hiff : ons_validRootedList e r (List.ofFn v ++ [e]) ↔ v 0 = e ∧ ∀ j, v j ≠ r := by
+    simp only [ons_validRootedList, List.getLast?_append_of_ne_nil _ (by simp : [e] ≠ []),
+      List.forall_mem_append, List.forall_mem_ofFn_iff]
+    simp [her]
+  rw [hiff]
   split_ifs with h
   · exact rootedListTerm_ofFn_append Lambda e v h.1
   · rfl
-
-omit [Fintype E] in
-private lemma rootedIndicator_ofFn_snoc_ne (Lambda : Matrix E E ℂ)
-    (e r a : E) (ha : a ≠ e) {n : ℕ} (v : Fin (n + 1) → E) :
-    rootedIndicator Lambda e r
-        (List.ofFn (Fin.snoc v a : Fin (n + 2) → E)) = 0 := by
-  classical
-  unfold rootedIndicator Set.indicator
-  rw [ite_eq_right]
-  intro hvalid
-  have hlast := hvalid.2.1
-  rw [ofFn_snoc,
-    List.getLast?_append_of_ne_nil _ (by simp : [a] ≠ [])] at hlast
-  simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-  exact ha hlast
 
 private lemma sum_rootedIndicator_length (Lambda : Matrix E E ℂ)
     (e r : E) (her : e ≠ r) (n : ℕ) :
@@ -176,7 +121,12 @@ private lemma sum_rootedIndicator_length (Lambda : Matrix E E ℂ)
           · intro a _ ha
             apply Finset.sum_eq_zero
             intro v _
-            exact rootedIndicator_ofFn_snoc_ne Lambda e r a ha v
+            refine Set.indicator_of_notMem (fun hbad => ha ?_) _
+            have hlast := hbad.2.1
+            rw [show snocEquiv (a, v) = Fin.snoc v a from rfl, List.ofFn_succ',
+              List.concat_eq_append, Fin.snoc_last,
+              List.getLast?_append_of_ne_nil _ (by simp : [a] ≠ [])] at hlast
+            exact Option.some.inj hlast
           · simp
     _ = _ := by
       simp_rw [rootedIndicator_ofFn_snoc Lambda e r her]
@@ -216,12 +166,13 @@ private lemma hasSum_rootedLengthSum (Lambda : Matrix E E ℂ)
     intro f _
     have hf : f = Fin.elim0 := Subsingleton.elim _ _
     subst f
-    simpa using rootedIndicator_nil Lambda e r
+    simp [F, rootedIndicator, Set.indicator, ons_validRootedList]
   have hG1 : G 1 = 0 := by
     apply Finset.sum_eq_zero
     intro f _
     rw [show List.ofFn f = [f 0] by simp [List.ofFn_succ]]
-    exact rootedIndicator_singleton Lambda e r (f 0)
+    simp [F, rootedIndicator, Set.indicator, ons_rootedListTerm, ons_firstReturnFactors,
+      ons_firstReturnSplit]
   have hprefix : ∑ i ∈ Finset.range 2, G i = 0 := by
     norm_num [Finset.sum_range_succ, hG0, hG1]
   rw [← hasSum_nat_add_iff' 2, hprefix, sub_zero] at houter
