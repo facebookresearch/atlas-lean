@@ -120,10 +120,8 @@ private noncomputable def carpetStep (r s x : ℝ) : ℝ :=
   1 / (r * (r + s)) + ∫ t in 0..x, carpetKernel r s t
 
 private lemma hasDerivAt_carpetStep (r s x : ℝ) :
-    HasDerivAt (carpetStep r s) (carpetKernel r s x) x := by
-  have h := continuous_carpetKernel r s
-  exact (intervalIntegral.integral_hasDerivAt_right (h.intervalIntegrable 0 x)
-    h.aestronglyMeasurable.stronglyMeasurableAtFilter h.continuousAt).const_add _
+    HasDerivAt (carpetStep r s) (carpetKernel r s x) x :=
+  ((continuous_carpetKernel r s).integral_hasStrictDerivAt 0 x).hasDerivAt.const_add _
 
 private lemma contDiff_carpetStep (r s : ℝ) : ContDiff ℝ 1 (carpetStep r s) := by
   rw [contDiff_one_iff_deriv, funext fun x => (hasDerivAt_carpetStep r s x).deriv]
@@ -224,14 +222,13 @@ private lemma carpetDensity_le {r s L M : ℝ} (hr : 0 < r) (hs : 0 < s)
       apply intervalIntegral.integral_mono_on hx (h.intervalIntegrable _ _)
         (continuous_const.intervalIntegrable _ _)
       intro t _
-      apply div_le_div_of_nonneg_right _ (add_pos hr hs).le
       rcases le_total t 0 with ht | ht
-      · rw [min_eq_left ((mul_nonpos_of_nonneg_of_nonpos hr.le ht).trans
-          (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hs.le) ht))]
-        exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos hr.le ht)
-      · rw [min_eq_right ((mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs.le) ht).trans
-          (mul_nonneg hr.le ht))]
-        exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs.le) ht)
+      · rw [carpetKernel_of_nonpos hr hs ht]
+        exact div_le_div_of_nonneg_right (Real.exp_le_one_iff.mpr
+          (mul_nonpos_of_nonneg_of_nonpos hr.le ht)) (add_pos hr hs).le
+      · rw [carpetKernel_of_nonneg hr hs ht]
+        exact div_le_div_of_nonneg_right (Real.exp_le_one_iff.mpr
+          (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs.le) ht)) (add_pos hr hs).le
     _ = _ := by simp [intervalIntegral.integral_const, div_eq_mul_inv]
 
 private lemma contDiffAt_carpetStep {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
@@ -265,14 +262,11 @@ private lemma second_carpetDensity {r s L M x : ℝ} (hr : 0 < r) (hs : 0 < s)
     -(s - r) * deriv (carpetDensity r s L M) x -
       deriv (deriv (carpetDensity r s L M)) x + (r * s) * carpetDensity r s L M x =
         (Set.Ioo 0 L).indicator (fun _ => M) x := by
-  have hshift (y : ℝ) : HasDerivAt (fun t : ℝ => t - L) 1 y := (hasDerivAt_id y).sub_const L
   have hfirst (y : ℝ) :
       HasDerivAt (carpetDensity r s L M)
         (M * (deriv (carpetStep r s) y - deriv (carpetStep r s) (y - L))) y := by
     have hp (t : ℝ) := (hasDerivAt_carpetStep r s t).differentiableAt.hasDerivAt
-    change HasDerivAt (fun t => M * (carpetStep r s t - carpetStep r s (t - L))) _ y
-    simpa only [Pi.sub_apply, mul_one, Function.comp_def] using
-      ((hp y).sub ((hp (y - L)).comp y (hshift y))).const_mul M
+    exact ((hp y).sub ((hp (y - L)).comp_sub_const y L)).const_mul M
   have hsmooth (t : ℝ) (ht : t ≠ 0) :
       HasDerivAt (deriv (carpetStep r s)) (deriv (deriv (carpetStep r s)) t) t :=
     ((contDiffAt_carpetStep hr hs ht).derivWithin
@@ -280,9 +274,8 @@ private lemma second_carpetDensity {r s L M x : ℝ} (hr : 0 < r) (hs : 0 < s)
   have hsecond : HasDerivAt (deriv (carpetDensity r s L M))
       (M * (deriv (deriv (carpetStep r s)) x - deriv (deriv (carpetStep r s)) (x - L))) x := by
     rw [funext fun y => (hfirst y).deriv]
-    simpa only [Pi.sub_apply, mul_one, Function.comp_def] using
-      ((hsmooth x h0).sub
-        ((hsmooth (x - L) (sub_ne_zero.mpr hL)).comp x (hshift x))).const_mul M
+    exact ((hsmooth x h0).sub
+      ((hsmooth (x - L) (sub_ne_zero.mpr hL)).comp_sub_const x L)).const_mul M
   rw [(hfirst x).deriv, hsecond.deriv, carpetDensity]
   calc
     _ = M * ((if 0 < x then (1 : ℝ) else 0) - (if 0 < x - L then 1 else 0)) := by
@@ -323,18 +316,17 @@ private lemma exists_global_max_of_pos_and_limits {u : ℝ → ℝ} (hu : Contin
     (hbot : ∀ b > 0, ∀ᶠ x in atBot, u x < b) (htop : ∀ b > 0, ∀ᶠ x in atTop, u x < b)
     {z : ℝ} (hz : 0 < u z) :
     ∃ x, 0 < u x ∧ IsMaxOn u Set.univ x := by
-  obtain ⟨a, ha⟩ := eventually_atBot.mp (hbot (u z) hz)
-  obtain ⟨b, hb⟩ := eventually_atTop.mp (htop (u z) hz)
-  have hzmem : z ∈ Set.Icc (min a z) (max b z) := ⟨min_le_right _ _, le_max_right _ _⟩
-  obtain ⟨x, _, hx⟩ := isCompact_Icc.exists_isMaxOn ⟨z, hzmem⟩ hu.continuousOn
-  refine ⟨x, hz.trans_le (hx hzmem), ?_⟩
-  intro y _
-  by_cases h : y ∈ Set.Icc (min a z) (max b z)
-  · exact hx h
-  · simp only [Set.mem_Icc, not_and_or, not_le] at h
-    rcases h with h | h
-    · exact (ha y (h.le.trans (min_le_left _ _))).le.trans (hx hzmem)
-    · exact (hb y ((le_max_left _ _).trans h.le)).le.trans (hx hzmem)
+  obtain ⟨x, hx⟩ := hu.exists_forall_ge' z (by
+    rw [cocompact_eq_atBot_atTop]
+    exact eventually_sup.2 ⟨(hbot _ hz).mono fun _ => le_of_lt,
+      (htop _ hz).mono fun _ => le_of_lt⟩)
+  exact ⟨x, hz.trans_le (hx z), fun y _ => hx y⟩
+
+private lemma exists_right_interval {x : ℝ} {P : ℝ → Prop}
+    (h : ∀ᶠ y in 𝓝 x, P y) : ∃ z > x, ∀ y ∈ Set.Icc x z, P y := by
+  obtain ⟨a, b, hab, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1 h
+  obtain ⟨z, hxz, hzb⟩ := exists_between hab.2
+  exact ⟨z, hxz, fun y hy => hsub ⟨hab.1.trans_le hy.1, hy.2.trans_lt hzb⟩⟩
 
 private lemma linear_nonpos {u : ℝ → ℝ} {c k : ℝ} (hk : 0 < k) (hu : ContDiff ℝ 1 u)
     (hbot : ∀ b > 0, ∀ᶠ x in atBot, u x < b) (htop : ∀ b > 0, ∀ᶠ x in atTop, u x < b)
@@ -350,15 +342,13 @@ private lemma linear_nonpos {u : ℝ → ℝ} {c k : ℝ} (hk : 0 < k) (hu : Con
   have hpos : 0 < k * u x - c * deriv u x := by simpa [hd] using mul_pos hk hx
   have hexc : ∀ᶠ t in 𝓝 x, t ∉ S \ {x} :=
     (hS.sdiff (t := {x})).isClosed.isOpen_compl.mem_nhds (by simp)
-  obtain ⟨a, y, hay, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
-    (hexc.and (eventually_const_lt hv hpos))
-  have hxy := hay.2
+  obtain ⟨y, hxy, hsub⟩ := exists_right_interval (hexc.and (eventually_const_lt hv hpos))
   have hstrict : StrictMonoOn (deriv u) (Set.Icc x y) := by
     apply strictMonoOn_of_deriv_pos (convex_Icc x y)
       (contDiff_one_iff_deriv.mp hu).2.continuousOn
     intro t ht
     rw [interior_Icc] at ht
-    obtain ⟨he, hp⟩ := hsub ⟨hay.1.trans ht.1, ht.2⟩
+    obtain ⟨he, hp⟩ := hsub t ⟨ht.1.le, ht.2.le⟩
     have hout : t ∉ S := fun h => he ⟨h, by simp [ht.1.ne']⟩
     change 0 < k * u t - c * deriv u t at hp
     linarith [hineq t hout]
@@ -368,6 +358,19 @@ private lemma linear_nonpos {u : ℝ → ℝ} {c k : ℝ} (hk : 0 < k) (hu : Con
     rw [interior_Icc] at ht
     simpa only [hd] using hstrict ⟨le_rfl, hxy.le⟩ ⟨ht.1.le, ht.2.le⟩ ht.1
   exact (hinc ⟨le_rfl, hxy.le⟩ ⟨hxy.le, le_rfl⟩ hxy).not_ge (hmax (Set.mem_univ y))
+
+/-- If `u` and `v` are differentiable, `u'` and `v'` are differentiable at `x`, and
+`-c u' - u'' + k u ≤ -c v' - v'' + k v` at `x`, then `(u - v)'' + c (u - v)' - k (u - v)` is
+nonnegative at `x`. -/
+private lemma linear_inequality_sub {u v : ℝ → ℝ} {c k x : ℝ} (hu : Differentiable ℝ u)
+    (hv : Differentiable ℝ v) (hu₂ : DifferentiableAt ℝ (deriv u) x)
+    (hv₂ : DifferentiableAt ℝ (deriv v) x)
+    (h : -c * deriv u x - deriv (deriv u) x + k * u x ≤
+      -c * deriv v x - deriv (deriv v) x + k * v x) :
+    0 ≤ deriv (deriv (u - v)) x + c * deriv (u - v) x - k * (u - v) x := by
+  have hd : deriv (u - v) = deriv u - deriv v := funext fun y => deriv_sub (hu y) (hv y)
+  rw [hd, deriv_sub hu₂ hv₂, Pi.sub_apply, Pi.sub_apply]
+  linarith
 
 private lemma carpetDensity_unique {c μs L : ℝ} {m n : ℝ → ℝ} (hk : 0 < μs)
     (hm : ContDiff ℝ 1 m) (hn : ContDiff ℝ 1 n)
@@ -386,32 +389,35 @@ private lemma carpetDensity_unique {c μs L : ℝ} {m n : ℝ → ℝ} (hk : 0 <
       (heq : ∀ x, x ≠ 0 → x ≠ L →
         -c * deriv u x - deriv (deriv u) x + μs * u x =
           -c * deriv v x - deriv (deriv v) x + μs * v x) : ∀ x, u x ≤ v x := by
-    have hdiff (x : ℝ) : deriv (u - v) x = deriv u x - deriv v x :=
-      deriv_sub (hu.differentiable one_ne_zero x) (hv.differentiable one_ne_zero x)
-    have hineq (x : ℝ) (hx₀ : x ≠ 0) (hxL : x ≠ L) :
+    have hineq (x : ℝ) (hx : x ∉ ({0, L} : Set ℝ)) :
         0 ≤ deriv (deriv (u - v)) x + c * deriv (u - v) x - μs * (u - v) x := by
-      have hopen : IsOpen ({0, L} : Set ℝ)ᶜ :=
-        (isClosed_singleton.union isClosed_singleton).isOpen_compl
-      have hmem : ({0, L} : Set ℝ)ᶜ ∈ 𝓝 x := hopen.mem_nhds (by simp [hx₀, hxL])
+      have hmem : ({0, L} : Set ℝ)ᶜ ∈ 𝓝 x :=
+        (isClosed_singleton.union isClosed_singleton).isOpen_compl.mem_nhds hx
       have hsecond {w : ℝ → ℝ} (hw : ContDiffOn ℝ 2 w ({0, L} : Set ℝ)ᶜ) :
           DifferentiableAt ℝ (deriv w) x :=
         ((hw.contDiffAt hmem).derivWithin (m := 1) (by decide)).differentiableAt one_ne_zero
-      rw [funext hdiff, deriv_fun_sub (hsecond hu₂) (hsecond hv₂)]
-      change 0 ≤ _ + _ - μs * (u x - v x)
-      linarith [heq x hx₀ hxL]
-    have hb : Tendsto (u - v) atBot (𝓝 0) := by
-      change Tendsto (fun t => u t - v t) atBot (𝓝 0)
-      simpa using hub.sub hvb
-    have ht : Tendsto (u - v) atTop (𝓝 0) := by
-      change Tendsto (fun t => u t - v t) atTop (𝓝 0)
-      simpa using hut.sub hvt
-    have hineq' (x : ℝ) (hx : x ∉ ({0, L} : Set ℝ)) :
-        0 ≤ deriv (deriv (u - v)) x + c * deriv (u - v) x - μs * (u - v) x :=
-      hineq x (fun h => hx (by simp [h])) (fun h => hx (by simp [h]))
+      exact linear_inequality_sub (hu.differentiable one_ne_zero) (hv.differentiable one_ne_zero)
+        (hsecond hu₂) (hsecond hv₂)
+        (heq x (fun h => hx (by simp [h])) (fun h => hx (by simp [h]))).le
+    have hb : Tendsto (u - v) atBot (𝓝 0) := by simpa [Pi.sub_def] using hub.sub hvb
+    have ht : Tendsto (u - v) atTop (𝓝 0) := by simpa [Pi.sub_def] using hut.sub hvt
     exact fun x => sub_nonpos.mp (linear_nonpos hk (hu.sub hv) (tendsto_order.1 hb).2
-      (tendsto_order.1 ht).2 (by simp) hineq' x)
+      (tendsto_order.1 ht).2 (by simp) hineq x)
   exact funext fun x => le_antisymm (comparison hm hn hm₂ hn₂ hmb hmt hnb hnt hEq x)
     (comparison hn hm hn₂ hm₂ hnb hnt hmb hmt (fun y h₀ hL => (hEq y h₀ hL).symm) x)
+
+/-- The sterile-male density of a wave is the explicit carpet density: if `r, s > 0`, `s - r = c`,
+`r * s = μs`, `L > 0` and `(f, m)` is a rolling-carpet wave, then `m = carpetDensity r s L M`. -/
+private lemma wave_density_eq {g : ℝ → ℝ → ℝ} {μs c L M r s : ℝ} {f m : ℝ → ℝ} (hr : 0 < r)
+    (hs : 0 < s) (hc : s - r = c) (hrs : r * s = μs) (hL : 0 < L)
+    (hw : IsRollingCarpetWave g μs c L M f m) : m = carpetDensity r s L M := by
+  subst hc hrs
+  obtain ⟨_, hm₁, hm₂, _, _, hode, _, _, hmb, hmt⟩ := hw
+  obtain ⟨hn₁, hn₂⟩ := carpetDensity_smooth (L := L) (M := M) hr hs
+  obtain ⟨hnb, hnt⟩ := carpetDensity_limits (L := L) (M := M) hr hs
+  refine carpetDensity_unique (c := s - r) (mul_pos hr hs) hm₁ hn₁ hm₂ hn₂ hmb hmt hnb hnt
+    fun x hx₀ hxL => ?_
+  rw [hode x hx₀ hxL, sub_add_cancel, second_carpetDensity hr hs hL hx₀ hxL]
 
 private lemma exists_carpet_roots (c : ℝ) {μs : ℝ} (hμs : 0 < μs) :
     ∃ r s : ℝ, 0 < r ∧ 0 < s ∧ s - r = c ∧ r * s = μs ∧ r + s = Real.sqrt (c ^ 2 + 4 * μs) := by
@@ -432,22 +438,61 @@ private lemma sterile_profile_bound {g : ℝ → ℝ → ℝ} {μs c L M : ℝ} 
     (hμs : 0 < μs) (hL : 0 < L) (hM : 0 ≤ M) (hw : IsRollingCarpetWave g μs c L M f m) :
     ∀ x, m x ≤ M * L / Real.sqrt (c ^ 2 + 4 * μs) := by
   obtain ⟨r, s, hr, hs, hc, hrs, hsum⟩ := exists_carpet_roots c hμs
-  obtain ⟨_, hm₁, hm₂, _, _, hode, _, _, hmb, hmt⟩ := hw
-  obtain ⟨hn₁, hn₂⟩ := carpetDensity_smooth (L := L) (M := M) hr hs
-  obtain ⟨hnb, hnt⟩ := carpetDensity_limits (L := L) (M := M) hr hs
-  have heq : m = carpetDensity r s L M := by
-    refine carpetDensity_unique (c := c) hμs hm₁ hn₁ hm₂ hn₂ hmb hmt hnb hnt fun x hx₀ hxL => ?_
-    calc
-      _ = (Set.Ioo 0 L).indicator (fun _ => M) x := by rw [hode x hx₀ hxL, sub_add_cancel]
-      _ = _ := by rw [← hc, ← hrs, second_carpetDensity (M := M) hr hs hL hx₀ hxL]
-  rw [heq, ← hsum]
+  rw [wave_density_eq hr hs hc hrs hL hw, ← hsum]
   exact carpetDensity_le hr hs hL.le hM
 
-private lemma exists_right_interval {x : ℝ} {P : ℝ → Prop}
-    (h : ∀ᶠ y in 𝓝 x, P y) : ∃ z > x, ∀ y ∈ Set.Icc x z, P y := by
-  obtain ⟨a, b, hab, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1 h
-  obtain ⟨z, hxz, hzb⟩ := exists_between hab.2
-  exact ⟨z, hxz, fun y hy => hsub ⟨hab.1.trans_le hy.1, hy.2.trans_lt hzb⟩⟩
+/-- A continuous function that is negative at `z` and nonnegative at some `y ≥ z` vanishes at a
+first point `t > z`, and is negative on `[z, t)`. -/
+private lemma exists_first_zero {h : ℝ → ℝ} (hc : Continuous h) {z y : ℝ} (hzy : z ≤ y)
+    (hz : h z < 0) (hy : 0 ≤ h y) : ∃ t > z, h t = 0 ∧ ∀ u ∈ Set.Ico z t, h u < 0 := by
+  obtain ⟨s, hs, hs₀⟩ := intermediate_value_Icc hzy hc.continuousOn ⟨hz.le, hy⟩
+  obtain ⟨t, ⟨ht, ht₀⟩, hmin⟩ := (isCompact_Icc.inter_right
+    (isClosed_singleton.preimage hc)).exists_isLeast ⟨s, hs, hs₀⟩
+  refine ⟨t, ht.1.lt_of_ne fun he => hz.ne (he ▸ ht₀), ht₀, fun u hu => ?_⟩
+  by_contra! hu₀
+  obtain ⟨w, hw, hw₀⟩ := intermediate_value_Icc hu.1 hc.continuousOn ⟨hz.le, hu₀⟩
+  exact (hmin ⟨⟨hw.1, hw.2.trans (hu.2.le.trans ht.2)⟩, hw₀⟩).not_gt (hw.2.trans_lt hu.2)
+
+/-- If the derivative of `v` at `x` is negative, then `v y < v x` for all `y > x` close to `x`. -/
+private lemma eventually_right_lt_of_deriv_neg {v : ℝ → ℝ} {x : ℝ} (h : deriv v x < 0) :
+    ∀ᶠ y in 𝓝 x, x < y → v y < v x := by
+  have hd := (differentiableAt_of_deriv_ne_zero h.ne).hasDerivAt.tendsto_slope
+  filter_upwards [eventually_nhdsWithin_iff.1 (hd.eventually_lt_const h)] with y hy hxy
+  have hs := hy hxy.ne'
+  rw [slope_def_field, div_lt_iff₀ (sub_pos.2 hxy), zero_mul] at hs
+  exact sub_neg.1 hs
+
+/-- If `f' = v` and `v' = w` everywhere, with `w` continuous, then `f` is of class `C²`. -/
+private lemma contDiff_two_of_hasDerivAt {f v w : ℝ → ℝ} (hf : ∀ t, HasDerivAt f (v t) t)
+    (hv : ∀ t, HasDerivAt v (w t) t) (hw : Continuous w) : ContDiff ℝ 2 f := by
+  change ContDiff ℝ (1 + 1) f
+  rw [contDiff_succ_iff_deriv, contDiff_one_iff_deriv, funext fun t => (hf t).deriv,
+    funext fun t => (hv t).deriv]
+  exact ⟨fun t => (hf t).differentiableAt, by simp, fun t => (hv t).differentiableAt, hw⟩
+
+/-- If `f` is of class `C²` and `Q' = q` everywhere, the energy `f'² / 2 + Q(f)` has derivative
+`f' (f'' + q(f))`. -/
+private lemma hasDerivAt_energy {f Q q : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
+    (hQ : ∀ z, HasDerivAt Q (q z) z) (t : ℝ) :
+    HasDerivAt (fun y => deriv f y ^ 2 / 2 + Q (f y))
+      (deriv f t * (deriv (deriv f) t + q (f t))) t := by
+  have h : HasDerivAt (fun y => deriv f y ^ 2 / 2 + Q (f y)) _ t :=
+    (((hf.differentiable_deriv_two t).hasDerivAt.pow 2).div_const 2).add
+      ((hQ (f t)).comp t (hf.differentiable two_ne_zero t).hasDerivAt)
+  exact h.congr_deriv (by ring)
+
+/-- If `f` is differentiable, `d > 0`, and `f' ≤ 0` and `d ≤ f'²` on `[a, ∞)`, then `f` is negative
+somewhere on `[a, ∞)`. -/
+private lemma exists_neg_of_speed_lower_bound {f : ℝ → ℝ} {a d : ℝ} (hf : Differentiable ℝ f)
+    (hd : 0 < d) (hv : ∀ t ≥ a, deriv f t ≤ 0 ∧ d ≤ deriv f t ^ 2) : ∃ t ≥ a, f t < 0 := by
+  have hδ : 0 < Real.sqrt d := Real.sqrt_pos.2 hd
+  have hw : a ≤ a + (|f a| + 1) / Real.sqrt d := le_add_of_nonneg_right (by positivity)
+  have h := (convex_Ici a).image_sub_le_mul_sub_of_deriv_le hf.continuous.continuousOn
+    hf.differentiableOn (C := -Real.sqrt d) (fun t ht => le_neg.2 (Real.sqrt_le_iff.2
+      ⟨neg_nonneg.2 (hv t (interior_subset ht)).1,
+        (hv t (interior_subset ht)).2.trans_eq (neg_sq _).symm⟩)) a Set.self_mem_Ici _ hw hw
+  rw [add_sub_cancel_left, neg_mul, mul_div_cancel₀ _ hδ.ne'] at h
+  exact ⟨_, hw, by linarith [le_abs_self (f a)]⟩
 
 private lemma exists_last_level {f : ℝ → ℝ} (hf : Continuous f)
     (hbot : Tendsto f atBot (𝓝 1)) (htop : Tendsto f atTop (𝓝 0))
@@ -455,22 +500,13 @@ private lemma exists_last_level {f : ℝ → ℝ} (hf : Continuous f)
     ∃ x, f x = b ∧ ∀ y > x, f y < b := by
   obtain ⟨a, ha⟩ := eventually_atBot.mp ((tendsto_order.1 hbot).1 b hb₁)
   obtain ⟨d, hd⟩ := eventually_atTop.mp ((tendsto_order.1 htop).2 b hb)
-  let S := f ⁻¹' ({b} : Set ℝ)
-  have hclosed : IsClosed S := isClosed_singleton.preimage hf
-  have hne : S.Nonempty := by
-    have had : a ≤ max a d := le_max_left _ _
-    obtain ⟨x, _, hx⟩ := intermediate_value_Icc' had hf.continuousOn
-      ⟨(hd _ (le_max_right _ _)).le, (ha a le_rfl).le⟩
-    exact ⟨x, hx⟩
-  have hbound : BddAbove S := ⟨d, fun y hy => le_of_not_ge fun hdy =>
-    (hd y hdy).ne (Set.mem_singleton_iff.mp hy)⟩
-  refine ⟨sSup S, hclosed.csSup_mem hne hbound, ?_⟩
-  intro y hy
-  by_contra! hfy
-  have hyd : y ≤ max y d := le_max_left _ _
-  obtain ⟨z, hz, hzf⟩ := intermediate_value_Icc' hyd hf.continuousOn
-    ⟨(hd _ (le_max_right _ _)).le, hfy⟩
-  exact (hy.trans_le hz.1).not_ge (le_csSup hbound hzf)
+  obtain ⟨t, _, ht, hlt⟩ := exists_first_zero (h := fun t => f (-t) - b) (by fun_prop)
+    (neg_le_neg (le_max_left a d)) (by simpa using hd _ (le_max_right _ _))
+    (by simpa using (ha a le_rfl).le)
+  refine ⟨-t, sub_eq_zero.1 ht, fun y hy => ?_⟩
+  rcases le_or_gt y (max a d) with h | h
+  · simpa using hlt (-y) ⟨neg_le_neg h, neg_lt.1 hy⟩
+  · exact hd y ((le_max_right _ _).trans h.le)
 
 private lemma no_wave_of_energy {f Q q : ℝ → ℝ} {b c : ℝ} (hc : c ≤ 0)
     (hb : 0 < b) (hb₁ : b < 1) (hqb : 0 < q b)
@@ -481,39 +517,24 @@ private lemma no_wave_of_energy {f Q q : ℝ → ℝ} {b c : ℝ} (hc : c ≤ 0)
     (hineq : ∀ x, deriv (deriv f) x + c * deriv f x + q (f x) ≤ 0) : False := by
   let v := deriv f
   have hv : ContDiff ℝ 1 v := hf.deriv'
-  have hfd (y : ℝ) : HasDerivAt f (v y) y := (hf.differentiable two_ne_zero y).hasDerivAt
-  have hvd (y : ℝ) : HasDerivAt v (deriv v y) y := (hv.differentiable one_ne_zero y).hasDerivAt
   obtain ⟨x, hfx, hbelow⟩ := exists_last_level hf.continuous hbot htop hb hb₁
   have hvx : v x ≤ 0 := by
     by_contra! hpos
-    obtain ⟨z, hxz, hp⟩ := exists_right_interval (eventually_const_lt hv.continuous hpos)
-    have hinc : StrictMonoOn f (Set.Icc x z) := by
-      apply strictMonoOn_of_deriv_pos (convex_Icc x z) hf.continuous.continuousOn
-      intro y hy
-      rw [interior_Icc] at hy
-      exact hp y ⟨hy.1.le, hy.2.le⟩
-    exact (hinc ⟨le_rfl, hxz.le⟩ ⟨hxz.le, le_rfl⟩ hxz).not_ge (hfx ▸ (hbelow z hxz).le)
+    obtain ⟨z, hxz, hp⟩ := exists_right_interval
+      (eventually_right_lt_of_deriv_neg (v := -f) (by simpa [deriv.neg] using hpos))
+    exact (neg_lt_neg_iff.1 (hp z ⟨hxz.le, le_rfl⟩ hxz)).not_gt (hfx ▸ hbelow z hxz)
   obtain ⟨z, hxz, hzneg⟩ : ∃ z > x, ∀ y ∈ Set.Ioc x z, v y < 0 := by
-    rcases hvx.lt_or_eq with hneg | hzero
-    · obtain ⟨z, hxz, hn⟩ := exists_right_interval (eventually_lt_const hv.continuous hneg)
-      exact ⟨z, hxz, fun y hy => hn y ⟨hy.1.le, hy.2⟩⟩
-    · have hix : deriv v x + c * v x + q (f x) ≤ 0 := hineq x
-      rw [hzero, hfx, mul_zero, add_zero] at hix
-      have hdx : deriv v x < 0 := by linarith
-      have hdcont : Continuous (deriv v) := (contDiff_one_iff_deriv.mp hv).2
-      obtain ⟨z, hxz, hn⟩ := exists_right_interval (eventually_lt_const hdcont hdx)
-      have hanti : StrictAntiOn v (Set.Icc x z) := by
-        apply strictAntiOn_of_deriv_neg (convex_Icc x z) hv.continuous.continuousOn
-        intro y hy
-        rw [interior_Icc] at hy
-        exact hn y ⟨hy.1.le, hy.2.le⟩
-      exact ⟨z, hxz, fun y hy => (hanti ⟨le_rfl, hxz.le⟩ ⟨hy.1.le, hy.2⟩ hy.1).trans_eq hzero⟩
+    have hev : ∀ᶠ y in 𝓝 x, x < y → v y < 0 := by
+      rcases hvx.lt_or_eq with hneg | hzero
+      · exact (eventually_lt_const hv.continuous hneg).mono fun _ h _ => h
+      · have hix : deriv v x + c * v x + q (f x) ≤ 0 := hineq x
+        rw [hzero, hfx, mul_zero, add_zero] at hix
+        simpa only [hzero] using
+          eventually_right_lt_of_deriv_neg (v := v) (show deriv v x < 0 by linarith)
+    obtain ⟨z, hxz, hz⟩ := exists_right_interval hev
+    exact ⟨z, hxz, fun y hy => hz y ⟨hy.1.le, hy.2⟩ hy.1⟩
   let E (y : ℝ) := (v y) ^ 2 / 2 + Q (f y)
-  have hEd (y : ℝ) : HasDerivAt E (v y * (deriv v y + q (f y))) y := by
-    have hE' : HasDerivAt E _ y :=
-      (((hvd y).pow 2).div_const 2).add ((hQ (f y)).comp y (hfd y))
-    convert hE' using 1
-    ring
+  have hEd (y : ℝ) : HasDerivAt E (v y * (deriv v y + q (f y))) y := hasDerivAt_energy hf hQ y
   have hE {y : ℝ} (hxy : x ≤ y) (hneg : ∀ t ∈ Set.Ioo x y, v t ≤ 0) : Q b ≤ E y := by
     have hmono : MonotoneOn E (Set.Icc x y) := by
       apply monotoneOn_of_deriv_nonneg (convex_Icc x y)
@@ -533,78 +554,42 @@ private lemma no_wave_of_energy {f Q q : ℝ → ℝ} {b c : ℝ} (hc : c ≤ 0)
     exact hinit.trans (hmono ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy)
   have hneg (y : ℝ) (hxy : x < y) : v y < 0 := by
     by_contra! hy
-    let S := {t | z ≤ t ∧ 0 ≤ v t}
-    have hzy : z < y := lt_of_not_ge fun hyz => (hzneg y ⟨hxy, hyz⟩).not_ge hy
-    have hne : S.Nonempty := ⟨y, hzy.le, hy⟩
-    have hbd : BddBelow S := ⟨z, fun t ht => ht.1⟩
-    have hcl : IsClosed S := isClosed_Ici.inter (isClosed_Ici.preimage hv.continuous)
-    let t := sInf S
-    have ht : t ∈ S := hcl.csInf_mem hne hbd
-    have hzt : z < t := lt_of_le_of_ne ht.1 fun he =>
-      (hzneg z ⟨hxz, le_rfl⟩).not_ge (he.symm ▸ ht.2)
+    have hzy : z ≤ y := le_of_not_gt fun hyz => (hzneg y ⟨hxy, hyz.le⟩).not_ge hy
+    obtain ⟨t, hzt, hvt, hlt⟩ :=
+      exists_first_zero hv.continuous hzy (hzneg z ⟨hxz, le_rfl⟩) hy
     have hxt := hxz.trans hzt
-    have hprior (u : ℝ) (hu : u ∈ Set.Ioo x t) : v u < 0 := by
-      rcases le_or_gt u z with huz | hzu
-      · exact hzneg u ⟨hu.1, huz⟩
-      · exact lt_of_not_ge fun huv => hu.2.not_ge (csInf_le hbd ⟨hzu.le, huv⟩)
-    have hvt : v t = 0 := by
-      apply le_antisymm _ ht.2
-      by_contra! hp
-      obtain ⟨a, d, had, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
-        (eventually_const_lt hv.continuous hp)
-      obtain ⟨u, hu₁, hu₂⟩ := exists_between (max_lt hxt had.1)
-      exact (hprior u ⟨(le_max_left _ _).trans_lt hu₁, hu₂⟩).not_ge
-        ((hsub ⟨(le_max_right _ _).trans_lt hu₁, hu₂.trans had.2⟩) : 0 < v u).le
-    have h := hE hxt.le fun u hu => (hprior u hu).le
+    have h := hE hxt.le fun u hu => ((le_or_gt u z).elim (fun h => hzneg u ⟨hu.1, h⟩)
+      fun h => hlt u ⟨h.le, hu.2⟩).le
     have hp := hpeak (f t) ⟨(hfr t).1, hbelow t hxt⟩
     change Q b ≤ v t ^ 2 / 2 + Q (f t) at h
     rw [hvt, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_div, zero_add] at h
     exact hp.not_ge h
-  let δ := Real.sqrt (Q b - Q 0)
   have hgap := hpeak 0 ⟨le_rfl, hb⟩
-  have hδ : 0 < δ := Real.sqrt_pos.2 (sub_pos.2 hgap)
-  have hδ₂ : δ ^ 2 = Q b - Q 0 := Real.sq_sqrt (sub_nonneg.2 hgap.le)
   have hQlim := ((hQ 0).continuousAt.tendsto.comp htop :
     Tendsto (fun t => Q (f t)) atTop (𝓝 (Q 0)))
   obtain ⟨u, hu⟩ := eventually_atTop.1
     ((tendsto_order.1 hQlim).2 ((Q 0 + Q b) / 2) (by linarith))
-  let a := max (x + 1) u
-  have hx_a : x < a := (lt_add_one x).trans_le (le_max_left _ _)
-  have hvbound (t : ℝ) (ht : a ≤ t) : v t ≤ -δ := by
-    have hxt := hx_a.trans_le ht
-    have hEt := hE hxt.le fun y hy => (hneg y hy.1).le
-    have hvneg := hneg t hxt
-    have hSt := hu t ((le_max_right _ _).trans ht)
-    change v t ^ 2 / 2 + Q (f t) ≥ Q b at hEt
-    change Q (f t) < (Q 0 + Q b) / 2 at hSt
-    by_contra! hpos
-    have hsquare : (-v t) ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (neg_nonneg.2 hvneg.le)
-      (by linarith) 2
-    rw [neg_sq] at hsquare
-    linarith only [hEt, hSt, hsquare, hδ₂]
-  let F (t : ℝ) := f t + δ * t
-  have hF : AntitoneOn F (Set.Ici a) := by
-    have hder (t : ℝ) : HasDerivAt F (v t + δ) t := (hfd t).add (hasDerivAt_const_mul δ)
-    have hd : Differentiable ℝ F := fun t => (hder t).differentiableAt
-    apply antitoneOn_of_deriv_nonpos (convex_Ici a) hd.continuous.continuousOn hd.differentiableOn
-    intro t ht
-    rw [interior_Ici] at ht
-    rw [(hder t).deriv]
-    linarith [hvbound t ht.le]
-  let w := a + 2 / δ
-  have haw : a ≤ w := le_add_of_nonneg_right (div_nonneg (by norm_num) hδ.le)
-  have hFwa := hF (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr haw) haw
-  have hstep : δ * w = δ * a + 2 := by
-    dsimp [w]
-    field_simp
-  dsimp [F] at hFwa
-  linarith [(hfr w).1, (hfr a).2]
+  obtain ⟨w, _, hw⟩ := exists_neg_of_speed_lower_bound (hf.differentiable two_ne_zero)
+    (a := max (x + 1) u) (sub_pos.2 hgap) fun t ht => by
+      have hxt : x < t := (lt_add_one x).trans_le ((le_max_left _ _).trans ht)
+      have hEt : Q b ≤ deriv f t ^ 2 / 2 + Q (f t) := hE hxt.le fun y hy => (hneg y hy.1).le
+      have hSt : Q (f t) < (Q 0 + Q b) / 2 := hu t ((le_max_right _ _).trans ht)
+      exact ⟨(hneg t hxt).le, by linarith⟩
+  exact hw.not_ge (hfr w).1
 
-private lemma reaction_continuousOn_zero {g : ℝ → ℝ → ℝ} {α μ μs : ℝ}
-    (hg : IsSterileMaleReaction g α μ μs) :
-    ContinuousOn (fun t => g t 0) (Set.Icc 0 1) :=
-  hg.smooth.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
-    (fun _ ht => ⟨ht, le_rfl⟩)
+/-- For fixed `m ≥ 0`, a sterile-male reaction `f ↦ g f m` is of class `C¹` on `[0, 1]`. -/
+private lemma reaction_contDiffOn {g : ℝ → ℝ → ℝ} {α μ μs m : ℝ}
+    (hg : IsSterileMaleReaction g α μ μs) (hm : 0 ≤ m) :
+    ContDiffOn ℝ 1 (fun f => g f m) (Set.Icc 0 1) :=
+  hg.smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn (fun _ hf => ⟨hf, hm⟩)
+
+/-- For fixed `m ≥ 0`, extending a sterile-male reaction `f ↦ g f m` from `[0, 1]` to the line by
+its endpoint values gives a continuous function. -/
+private lemma continuous_extended_reaction {g : ℝ → ℝ → ℝ} {α μ μs m : ℝ}
+    (hg : IsSterileMaleReaction g α μ μs) (hm : 0 ≤ m) :
+    Continuous (Set.IccExtend (zero_le_one : (0 : ℝ) ≤ 1) (fun f => g f m)) :=
+  continuous_IccExtend_iff.mpr (continuousOn_iff_continuous_domRestrict.mp
+    (reaction_contDiffOn hg hm).continuousOn)
 
 private lemma exists_reaction_primitive_peak {g : ℝ → ℝ → ℝ} {α μ μs : ℝ}
     (hg : IsSterileMaleReaction g α μ μs) {b₀ : ℝ} (hb₀ : b₀ < 1) :
@@ -613,15 +598,12 @@ private lemma exists_reaction_primitive_peak {g : ℝ → ℝ → ℝ} {α μ μ
         (∀ z ∈ Set.Icc 0 1, q z = g z 0 - ε) ∧ 0 < q b ∧
         (∀ z ∈ Set.Ico 0 b, Q z < Q b) := by
   let g₀ := Set.IccExtend (zero_le_one : (0 : ℝ) ≤ 1) (fun x => g x 0)
-  have hg₀ : Continuous g₀ :=
-    continuous_IccExtend_iff.mpr (continuousOn_iff_continuous_domRestrict.mp
-      (reaction_continuousOn_zero hg))
+  have hg₀ : Continuous g₀ := continuous_extended_reaction hg le_rfl
   have hg₀eq (t : ℝ) (ht : t ∈ Set.Icc 0 1) : g₀ t = g t 0 :=
     Set.IccExtend_of_mem _ _ ht
   let G (t : ℝ) := ∫ x in 0..t, g₀ x
   have hG (t : ℝ) : HasDerivAt G (g₀ t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hg₀.intervalIntegrable 0 t)
-      hg₀.aestronglyMeasurable.stronglyMeasurableAtFilter hg₀.continuousAt
+    (hg₀.integral_hasStrictDerivAt 0 t).hasDerivAt
   have hGc : Continuous G := continuous_iff_continuousAt.mpr fun t => (hG t).continuousAt
   have hG₁ : 0 < G 1 := by
     change 0 < ∫ x in (0 : ℝ)..1, g₀ x
@@ -630,12 +612,9 @@ private lemma exists_reaction_primitive_peak {g : ℝ → ℝ → ℝ} {α μ μ
     · intro t ht
       rw [Set.uIcc_of_le zero_le_one] at ht
       exact hg₀eq t ht
-  obtain ⟨l, u, hlu, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
-    (eventually_const_lt hGc hG₁)
-  obtain ⟨a, ha, ha₁⟩ := exists_between (max_lt hg.alpha_lt_one hlu.1)
-  have hαa : α < a := (le_max_left _ _).trans_lt ha
+  obtain ⟨a, ⟨hαa, ha₁⟩, hGa⟩ := (Filter.Eventually.and (Ioo_mem_nhdsLT hg.alpha_lt_one)
+    ((eventually_const_lt hGc hG₁).filter_mono nhdsWithin_le_nhds)).exists
   have ha₀ : 0 < a := hg.alpha_pos.trans hαa
-  have hGa : 0 < G a := hsub ⟨(le_max_right _ _).trans_lt ha, ha₁.trans hlu.2⟩
   obtain ⟨b, hmb, hb₁⟩ := exists_between (max_lt ha₁ hb₀)
   have hab := (le_max_left a b₀).trans_lt hmb
   have hbpos : 0 < b := ha₀.trans hab
@@ -669,20 +648,11 @@ private lemma exists_reaction_primitive_peak {g : ℝ → ℝ → ℝ} {α μ μ
   let q (t : ℝ) := g₀ t - ε
   let Q (t : ℝ) := G t - ε * t
   have hQ (t : ℝ) : HasDerivAt Q (q t) t := (hG t).sub (hasDerivAt_const_mul ε)
-  have hgdiff : ContDiffOn ℝ 1 (fun t => g t 0) (Set.Icc 0 1) :=
-    hg.smooth.comp ((contDiff_id.prodMk contDiff_const).contDiffOn) (fun _ ht => ⟨ht, le_rfl⟩)
-  obtain ⟨K, hK⟩ := hgdiff.exists_lipschitzOnWith one_ne_zero (convex_Icc 0 1) isCompact_Icc
-  have hlip : LipschitzWith K q := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    let p := Set.projIcc (0 : ℝ) 1 zero_le_one
-    change dist (g (p x) 0 - ε) (g (p y) 0 - ε) ≤ (K : ℝ) * dist x y
-    rw [dist_sub_right]
-    exact (hK.dist_le_mul (x := (p x : ℝ)) (y := (p y : ℝ)) (p x).2 (p y).2).trans
-      (mul_le_mul_of_nonneg_left (by
-        simpa only [p, Subtype.dist_eq, NNReal.coe_one, one_mul] using
-          (LipschitzWith.projIcc (zero_le_one : (0 : ℝ) ≤ 1)).dist_le_mul x y) (by positivity))
-  refine ⟨b, ε, (le_max_right a b₀).trans_lt hmb, hbpos, hb₁, hε, q, Q, ⟨K, hlip⟩, hQ,
+  obtain ⟨K, hK⟩ := (reaction_contDiffOn hg le_rfl).exists_lipschitzOnWith one_ne_zero
+    (convex_Icc 0 1) isCompact_Icc
+  have hlip := (hK.to_restrict.comp (LipschitzWith.projIcc (zero_le_one : (0 : ℝ) ≤ 1))).sub
+    (LipschitzWith.const ε)
+  refine ⟨b, ε, (le_max_right a b₀).trans_lt hmb, hbpos, hb₁, hε, q, Q, ⟨_, hlip⟩, hQ,
     fun t ht => ?_, ?_, ?_⟩
   · change g₀ t - ε = g t 0 - ε
     rw [hg₀eq t ht]
@@ -759,8 +729,7 @@ private lemma pastAverage_const {a : ℝ} (ha : 0 < a) (b : ℝ) :
     pastAverage a (fun _ => b) = fun _ => b := by
   funext x
   rw [pastAverage, integral_mul_const, integral_exp_mul_Iic ha]
-  have he : Real.exp (-a * x) * Real.exp (a * x) = 1 := by
-    rw [← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero]
+  have he : Real.exp (-a * x) * Real.exp (a * x) = 1 := by simp [← Real.exp_add]
   calc
     _ = (Real.exp (-a * x) * Real.exp (a * x)) * b := by field_simp
     _ = _ := by rw [he, one_mul]
@@ -806,14 +775,12 @@ private lemma hasDerivAt_pastAverage {a : ℝ} (ha : 0 < a) {h : ℝ → ℝ}
     (hh : Continuous h) (hu : ∀ t, h t ∈ Set.Icc 0 1) (x : ℝ) :
     HasDerivAt (pastAverage a h) (a * (h x - pastAverage a h x)) x := by
   have hc : Continuous (fun t : ℝ => Real.exp (a * t) * h t) := by fun_prop
-  have hprim := intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
-    hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+  have hprim := (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
   have hderiv := (((hasDerivAt_const_mul (x := x) (-a)).exp).const_mul a).mul
     (hprim.const_add (∫ t in Set.Iic (0 : ℝ), Real.exp (a * t) * h t))
   rw [funext (pastAverage_eq_primitive ha hh.measurable hu)]
   convert hderiv using 1
-  have he : Real.exp (-a * x) * Real.exp (a * x) = 1 := by
-    rw [← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero]
+  have he : Real.exp (-a * x) * Real.exp (a * x) = 1 := by simp [← Real.exp_add]
   linear_combination a * h x * he.symm
 
 private lemma tendsto_pastAverage {a : ℝ} (ha : 0 < a)
@@ -888,11 +855,7 @@ private lemma average_equation {r s : ℝ} (hr : 0 < r) (hs : 0 < s) {h : ℝ �
     rw [he]
     exact ((hu' t).sub (hv t)).const_mul r
   refine ⟨?_, fun t => ?_⟩
-  · change ContDiff ℝ (1 + 1) u
-    rw [contDiff_succ_iff_deriv, contDiff_one_iff_deriv]
-    refine ⟨fun t => (hu' t).differentiableAt, by simp, fun t => (hu'' t).differentiableAt, ?_⟩
-    rw [funext fun t => (hu'' t).deriv]
-    fun_prop
+  · exact contDiff_two_of_hasDerivAt hu' (he ▸ hu'') (by fun_prop)
   · change -(s - r) * deriv u t - deriv (deriv u) t + r * s * u t = r * s * h t
     rw [(hu' t).deriv, (hu'' t).deriv]
     ring
@@ -908,21 +871,18 @@ private lemma linear_nonpos_of_bounded {u : ℝ → ℝ} {r s B : ℝ}
   have hε : 0 < ε := by dsimp [ε]; positivity
   let W (x : ℝ) := ε * (Real.exp (r * (x - z)) + Real.exp (-s * (x - z)))
   have hW : ContDiff ℝ 2 W := by dsimp [W]; fun_prop
-  have hd₀ (x : ℝ) : HasDerivAt (fun t => Real.exp (r * (t - z)))
-      (r * Real.exp (r * (x - z))) x := by
-    simpa only [id_eq, mul_one, mul_comm] using (((hasDerivAt_id x).sub_const z).const_mul r).exp
-  have hd₁ (x : ℝ) : HasDerivAt (fun t => Real.exp (-s * (t - z)))
-      (-s * Real.exp (-s * (x - z))) x := by
-    simpa only [id_eq, mul_one, mul_comm] using (((hasDerivAt_id x).sub_const z).const_mul (-s)).exp
+  have hexp (k x : ℝ) : HasDerivAt (fun t => Real.exp (k * (t - z)))
+      (k * Real.exp (k * (x - z))) x := by
+    simpa only [id_eq, mul_one, mul_comm] using (((hasDerivAt_id x).sub_const z).const_mul k).exp
   have hd (x : ℝ) : HasDerivAt W
       (ε * (r * Real.exp (r * (x - z)) + -s * Real.exp (-s * (x - z)))) x :=
-    ((hd₀ x).add (hd₁ x)).const_mul ε
+    ((hexp r x).add (hexp (-s) x)).const_mul ε
   have he (x : ℝ) :
       deriv (deriv W) x + (s - r) * deriv W x - r * s * W x = 0 := by
     have hdd : HasDerivAt (fun t => ε * (r * Real.exp (r * (t - z)) +
           -s * Real.exp (-s * (t - z))))
         (ε * (r * (r * Real.exp (r * (x - z))) + -s * (-s * Real.exp (-s * (x - z))))) x :=
-      (((hd₀ x).const_mul r).add ((hd₁ x).const_mul (-s))).const_mul ε
+      (((hexp r x).const_mul r).add ((hexp (-s) x).const_mul (-s))).const_mul ε
     rw [funext fun t => (hd t).deriv, hdd.deriv]
     dsimp [W]
     ring
@@ -943,20 +903,31 @@ private lemma linear_nonpos_of_bounded {u : ℝ → ℝ} {r s B : ℝ}
     filter_upwards [(tendsto_atTop.1 h) B] with x hx
     change u x - W x < b
     linarith [hB x]
-  have hdiff (x : ℝ) : deriv (u - W) x = deriv u x - deriv W x :=
-    deriv_sub (hu.differentiable one_ne_zero x) (hW.differentiable two_ne_zero x)
   have hup (x : ℝ) (hx : x ∉ S) :
-      0 ≤ deriv (deriv (u - W)) x + (s - r) * deriv (u - W) x - r * s * (u - W) x := by
-    rw [funext hdiff, deriv_fun_sub]
-    · change 0 ≤ _ + _ - r * s * (u x - W x)
-      linarith [hineq x hx, he x]
-    · exact hu₂ x hx
-    · exact hW.differentiable_deriv_two x
+      0 ≤ deriv (deriv (u - W)) x + (s - r) * deriv (u - W) x - r * s * (u - W) x :=
+    linear_inequality_sub (hu.differentiable one_ne_zero) (hW.differentiable two_ne_zero)
+      (hu₂ x hx) (hW.differentiable_deriv_two x) (by linarith [hineq x hx, he x])
   have hzW := linear_nonpos (mul_pos hr hs) (hu.sub (hW.of_le (by decide)))
     (htail hWbot) (htail hWtop) hS hup z
   change u z - W z ≤ 0 at hzW
   simp [W, ε] at hzW
   linarith
+
+/-- Comparison principle: if `r, s > 0`, `u` and `v` are of class `C¹`, `u - v ≤ B`, and off a
+finite set `S` the derivatives `u'` and `v'` are differentiable and
+`-(s - r) u' - u'' + r s u ≤ -(s - r) v' - v'' + r s v`, then `u ≤ v`. -/
+private lemma bounded_comparison {u v : ℝ → ℝ} {r s B : ℝ} (hr : 0 < r) (hs : 0 < s)
+    (hu : ContDiff ℝ 1 u) (hv : ContDiff ℝ 1 v) (hB : ∀ t, u t - v t ≤ B)
+    {S : Set ℝ} (hS : S.Finite) (hu₂ : ∀ x ∉ S, DifferentiableAt ℝ (deriv u) x)
+    (hv₂ : ∀ x ∉ S, DifferentiableAt ℝ (deriv v) x)
+    (h : ∀ x ∉ S, -(s - r) * deriv u x - deriv (deriv u) x + r * s * u x ≤
+      -(s - r) * deriv v x - deriv (deriv v) x + r * s * v x) : u ≤ v := by
+  have hud := hu.differentiable one_ne_zero
+  have hvd := hv.differentiable one_ne_zero
+  have hd : deriv (u - v) = deriv u - deriv v := funext fun y => deriv_sub (hud y) (hvd y)
+  exact fun x => sub_nonpos.1 (linear_nonpos_of_bounded hr hs (hu.sub hv) hB hS
+    (fun x hx => hd ▸ (hu₂ x hx).sub (hv₂ x hx))
+    (fun x hx => linear_inequality_sub hud hvd (hu₂ x hx) (hv₂ x hx) (h x hx)) x)
 
 private lemma reaction_antitone {g : ℝ → ℝ → ℝ} {α μ μs : ℝ}
     (hg : IsSterileMaleReaction g α μ μs) {f : ℝ} (hf : f ∈ Set.Icc 0 1) :
@@ -1018,22 +989,10 @@ private lemma compare_average {r s : ℝ} (hr : 0 < r) (hs : 0 < s) {H u : ℝ �
     (∀ x ∉ S, -(s - r) * deriv u x - deriv (deriv u) x + r * s * u x ≤ r * s * H x) →
       u ≤ average r s H := by
   intro hsub
-  let v := average r s H
   obtain ⟨hv, heq⟩ := average_equation hr hs hH hHu
-  have hdiff (x : ℝ) : deriv (u - v) x = deriv u x - deriv v x :=
-    deriv_sub (hu.differentiable one_ne_zero x) (hv.differentiable two_ne_zero x)
-  have hdiff₂ (x : ℝ) (hx : x ∉ S) :
-      HasDerivAt (deriv (u - v)) (deriv (deriv u) x - deriv (deriv v) x) x := by
-    rw [funext hdiff]
-    exact (hu₂ x hx).hasDerivAt.sub (hv.differentiable_deriv_two x).hasDerivAt
-  have hb (x : ℝ) : (u - v) x ≤ 1 :=
-    sub_le_self _ (average_unit hr hs hH.measurable hHu x).1 |>.trans (huu x).2
-  refine fun x => sub_nonpos.1 (linear_nonpos_of_bounded hr hs
-    (hu.sub (hv.of_le (by decide))) hb hS (fun x hx => (hdiff₂ x hx).differentiableAt) ?_ x)
-  intro t ht
-  change 0 ≤ deriv (deriv (u - v)) t + (s - r) * deriv (u - v) t - r * s * (u t - v t)
-  rw [hdiff t, (hdiff₂ t ht).deriv]
-  linarith [hsub t ht, heq t]
+  exact bounded_comparison hr hs hu (hv.of_le (by decide)) (B := 1)
+    (fun x => (sub_le_self _ (average_unit hr hs hH.measurable hHu x).1).trans (huu x).2) hS hu₂
+    (fun x _ => hv.differentiable_deriv_two x) fun x hx => (hsub x hx).trans_eq (heq x).symm
 
 private lemma average_le_of_supersolution {r s : ℝ} (hr : 0 < r) (hs : 0 < s) {H u : ℝ → ℝ}
     (hH : Continuous H) (hHu : ∀ x, H x ∈ Set.Icc 0 1)
@@ -1041,22 +1000,10 @@ private lemma average_le_of_supersolution {r s : ℝ} (hr : 0 < r) (hs : 0 < s) 
     {S : Set ℝ} (hS : S.Finite) (hu₂ : ∀ x ∉ S, DifferentiableAt ℝ (deriv u) x)
     (hsup : ∀ x ∉ S, r * s * H x ≤ -(s - r) * deriv u x - deriv (deriv u) x + r * s * u x) :
     average r s H ≤ u := by
-  let v := average r s H
   obtain ⟨hv, heq⟩ := average_equation hr hs hH hHu
-  have hdiff (x : ℝ) : deriv (v - u) x = deriv v x - deriv u x :=
-    deriv_sub (hv.differentiable two_ne_zero x) (hu.differentiable one_ne_zero x)
-  have hdiff₂ (x : ℝ) (hx : x ∉ S) :
-      HasDerivAt (deriv (v - u)) (deriv (deriv v) x - deriv (deriv u) x) x := by
-    rw [funext hdiff]
-    exact (hv.differentiable_deriv_two x).hasDerivAt.sub (hu₂ x hx).hasDerivAt
-  have hb (x : ℝ) : (v - u) x ≤ 1 :=
-    sub_le_self _ (huu x).1 |>.trans (average_unit hr hs hH.measurable hHu x).2
-  refine fun x => sub_nonpos.1 (linear_nonpos_of_bounded hr hs
-    ((hv.of_le (by decide)).sub hu) hb hS (fun x hx => (hdiff₂ x hx).differentiableAt) ?_ x)
-  intro t ht
-  change 0 ≤ deriv (deriv (v - u)) t + (s - r) * deriv (v - u) t - r * s * (v t - u t)
-  rw [hdiff t, (hdiff₂ t ht).deriv]
-  linarith [hsup t ht, heq t]
+  exact bounded_comparison hr hs (hv.of_le (by decide)) hu (B := 1)
+    (fun x => (sub_le_self _ (huu x).1).trans (average_unit hr hs hH.measurable hHu x).2) hS
+    (fun x _ => hv.differentiable_deriv_two x) hu₂ fun x hx => (heq x).trans_le (hsup x hx)
 
 private lemma exists_profile_below {g : ℝ → ℝ → ℝ} {α μ μs c B : ℝ}
     (hg : IsSterileMaleReaction g α μ μs) {m u : ℝ → ℝ}
@@ -1217,17 +1164,11 @@ private lemma conservative_profile {q Q : ℝ → ℝ} {K : NNReal}
       (∀ t, deriv (deriv f) t = -q (f t)) ∧
       ∀ t, (deriv f t) ^ 2 / 2 + Q (f t) = Q b := by
   let A (x : ℝ × ℝ) := (x.2, -q x.1)
-  have hq : LipschitzWith (K * 1) (q ∘ (Prod.fst : ℝ × ℝ → ℝ)) :=
-    hlip.comp LipschitzWith.prod_fst
-  have hq' : LipschitzWith K (-(fun x : ℝ × ℝ => q x.1)) := by
-    simpa only [mul_one, Function.comp_def] using hq.neg
-  have hL : LipschitzWith (max 1 K) A := LipschitzWith.prodMk LipschitzWith.prod_snd hq'
-  have hA : Continuous (Function.uncurry (fun (_ : ℝ) => A)) := by
-    change Continuous (A ∘ (Prod.snd : ℝ × (ℝ × ℝ) → ℝ × ℝ))
-    exact hL.continuous.comp continuous_snd
+  have hL := LipschitzWith.prod_snd.prodMk
+    (hlip.comp (LipschitzWith.prod_fst (α := ℝ) (β := ℝ))).neg
   obtain ⟨u, ⟨hu₀, hu⟩, _⟩ :=
     MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
-      (fun _ => A) 0 (b, 0) (max 1 K) hA (fun _ => hL)
+      (fun _ => A) 0 (b, 0) _ (hL.continuous.comp continuous_snd) (fun _ => hL)
   let f (x : ℝ) := (u x).1
   let v (x : ℝ) := (u x).2
   have h₀ : f 0 = b := congrArg Prod.fst hu₀
@@ -1235,25 +1176,17 @@ private lemma conservative_profile {q Q : ℝ → ℝ} {K : NNReal}
   have hfd (t : ℝ) : HasDerivAt f (v t) t := (hu t).fst
   have hvd (t : ℝ) : HasDerivAt v (-q (f t)) t := (hu t).snd
   have hfc : Continuous f := continuous_iff_continuousAt.mpr fun x => (hfd x).continuousAt
-  have hf' : deriv f = v := funext fun x => (hfd x).deriv
-  have hv' : deriv v = fun t => -q (f t) := funext fun x => (hvd x).deriv
-  have hf₂ : ContDiff ℝ 2 f := by
-    change ContDiff ℝ (1 + 1) f
-    rw [contDiff_succ_iff_deriv, contDiff_one_iff_deriv, hf', hv']
-    exact ⟨fun x => (hfd x).differentiableAt, by simp, fun x => (hvd x).differentiableAt,
-      (hlip.continuous.comp hfc).neg⟩
-  let E (t : ℝ) := v t ^ 2 / 2 + Q (f t)
-  have hE (t : ℝ) : HasDerivAt E 0 t := by
-    have hE' : HasDerivAt E _ t :=
-      (((hvd t).pow 2).div_const 2).add ((hQ (f t)).comp t (hfd t))
-    convert hE' using 1
-    ring
-  have hval (t : ℝ) : E t = Q b := by
-    rw [is_const_of_deriv_eq_zero (fun x => (hE x).differentiableAt)
-      (fun x => (hE x).deriv) t 0]
-    simp [E, h₀, hv₀]
-  exact ⟨f, hf₂, h₀, hf' ▸ hv₀, fun x => by simp [hf', hv'], fun x => by
-    simpa only [E, hf'] using hval x⟩
+  have hf₂ : ContDiff ℝ 2 f :=
+    contDiff_two_of_hasDerivAt hfd hvd (hlip.continuous.comp hfc).neg
+  have hf'' (t : ℝ) : deriv (deriv f) t = -q (f t) := by
+    rw [funext fun x => (hfd x).deriv]
+    exact (hvd t).deriv
+  have hv₀' : deriv f 0 = 0 := (hfd 0).deriv.trans hv₀
+  have hE (t : ℝ) : HasDerivAt (fun y => deriv f y ^ 2 / 2 + Q (f y)) 0 t := by
+    simpa only [hf'', neg_add_cancel, mul_zero] using hasDerivAt_energy hf₂ hQ t
+  refine ⟨f, hf₂, h₀, hv₀', hf'', fun t => ?_⟩
+  simpa [h₀, hv₀'] using is_const_of_deriv_eq_zero (fun x => (hE x).differentiableAt)
+    (fun x => (hE x).deriv) t 0
 
 private lemma conservative_descent {q Q : ℝ → ℝ} {f : ℝ → ℝ} {b e : ℝ}
     (he : 0 < e) (heb : e < b) (hqb : 0 < q b) (hQ : Continuous Q)
@@ -1266,33 +1199,21 @@ private lemma conservative_descent {q Q : ℝ → ℝ} {f : ℝ → ℝ} {b e : 
       ∀ t ∈ Set.Ioc 0 T, deriv f t < 0 := by
   let v := deriv f
   have hvc : Continuous v := (hf.deriv' (n := 1)).continuous
-  have hdc : Continuous (deriv v) := (contDiff_one_iff_deriv.1 (hf.deriv' (n := 1))).2
   have hneg : deriv v 0 < 0 := by rw [hf'' 0, hf₀]; linarith
   obtain ⟨z, hz, hzineq⟩ := exists_right_interval
-    ((eventually_lt_const hdc hneg).and
+    ((eventually_right_lt_of_deriv_neg hneg).and
       (eventually_const_lt hf.continuous (x := 0) (hf₀.symm ▸ heb)))
-  have hzv (t : ℝ) (ht : t ∈ Set.Ioc 0 z) : v t < 0 := by
-    have hanti : StrictAntiOn v (Set.Icc 0 z) := by
-      apply strictAntiOn_of_deriv_neg (convex_Icc 0 z) hvc.continuousOn
-      intro u hu
-      rw [interior_Icc] at hu
-      exact (hzineq u ⟨hu.1.le, hu.2.le⟩).1
-    exact (hanti ⟨le_rfl, hz.le⟩ ⟨ht.1.le, ht.2⟩ ht.1).trans_eq hv₀
-  let S := {t | z ≤ t ∧ (f t ≤ e ∨ 0 ≤ v t)}
-  have hclosed : IsClosed S := isClosed_Ici.inter
-    ((isClosed_Iic.preimage hf.continuous).union (isClosed_Ici.preimage hvc))
-  have hbound : BddBelow S := ⟨z, fun _ hx => hx.1⟩
-  have hbefore {t : ℝ} (ht : t ∉ S) (hbnd : z ≤ t) : e < f t ∧ v t < 0 := by
-    change ¬ (z ≤ t ∧ (f t ≤ e ∨ 0 ≤ v t)) at ht
-    push Not at ht
-    exact ht hbnd
-  have hne : S.Nonempty := by
-    by_contra hempty
-    have hempty (x : ℝ) : x ∉ S := fun hx => hempty ⟨x, hx⟩
+  have hzv (t : ℝ) (ht : t ∈ Set.Ioc 0 z) : v t < 0 :=
+    ((hzineq t ⟨ht.1.le, ht.2⟩).1 ht.1).trans_eq hv₀
+  let h (t : ℝ) := max (e - f t) (v t)
+  have hexit : ∃ y ≥ z, 0 ≤ h y := by
+    by_contra! hempty
+    have hbefore (t : ℝ) (ht : z ≤ t) : e < f t ∧ v t < 0 :=
+      (max_lt_iff.1 (hempty t ht)).imp_left sub_neg.1
     have hprev (t : ℝ) (ht : 0 < t) : v t < 0 := by
       rcases le_or_gt t z with htz | hzt
       · exact hzv t ⟨ht, htz⟩
-      · exact (hbefore (hempty t) hzt.le).2
+      · exact (hbefore t hzt.le).2
     have ha : StrictAntiOn f (Set.Ici 0) := by
       apply strictAntiOn_of_deriv_neg (convex_Ici 0) hf.continuous.continuousOn
       rwa [interior_Ici]
@@ -1300,77 +1221,32 @@ private lemma conservative_descent {q Q : ℝ → ℝ} {f : ℝ → ℝ} {b e : 
     obtain ⟨j, hj, hmax⟩ := isCompact_Icc.exists_isMaxOn
       ⟨f z, (hzineq z ⟨hz.le, le_rfl⟩).2.le, le_rfl⟩ hQ.continuousOn
     have hgap := hpeak j ⟨he.le.trans hj.1, hj.2.trans_lt hfzb⟩
-    let δ := Real.sqrt (2 * (Q b - Q j))
-    have hδ : 0 < δ := Real.sqrt_pos.2 (by linarith)
-    have hδ₂ : δ ^ 2 = 2 * (Q b - Q j) := Real.sq_sqrt (by linarith)
-    have hvbound (t : ℝ) (ht : z ≤ t) : v t ≤ -δ := by
-      have hvn := (hbefore (hempty t) ht).2
-      have hi : f t ∈ Set.Icc e (f z) := ⟨(hbefore (hempty t) ht).1.le,
-        ha.antitoneOn hz.le (hz.le.trans ht) ht⟩
-      have hQle := hmax hi
-      by_contra! hpos
-      have hs : (-v t) ^ 2 < δ ^ 2 :=
-        pow_lt_pow_left₀ (by linarith) (neg_nonneg.mpr hvn.le) (by decide)
-      have hEt : v t ^ 2 / 2 + Q (f t) = Q b := hE t
-      change Q (f t) ≤ Q j at hQle
-      rw [neg_sq] at hs
-      linarith only [hEt, hQle, hs, hδ₂]
-    let F (t : ℝ) := f t + δ * (t - z)
-    have hF : AntitoneOn F (Set.Ici z) := by
-      have hder (t : ℝ) : HasDerivAt F (deriv f t + δ) t := by
-        change HasDerivAt (f + fun t => δ * (t - z)) _ t
-        simpa only [mul_one, id_eq] using
-          ((hf.differentiable two_ne_zero t).hasDerivAt.add
-            (((hasDerivAt_id t).sub_const z).const_mul δ))
-      have hd : Differentiable ℝ F := fun t => (hder t).differentiableAt
-      apply antitoneOn_of_deriv_nonpos (convex_Ici z) hd.continuous.continuousOn hd.differentiableOn
-      intro t ht
-      rw [interior_Ici] at ht
-      rw [(hder t).deriv]
-      have hb : deriv f t ≤ -δ := hvbound t ht.le
-      linarith
-    let w := z + (b + 1) / δ
-    have hw : z ≤ w := le_add_of_nonneg_right (div_nonneg (by linarith) hδ.le)
-    have h := hF (by simp) hw hw
-    have hcalc : δ * (w - z) = b + 1 := by dsimp [w]; field_simp; ring
-    dsimp [F] at h
-    rw [hcalc, sub_self, mul_zero, add_zero] at h
-    linarith [(hbefore (hempty w) hw).1]
-  let T := sInf S
-  have hT : T ∈ S := hclosed.csInf_mem hne hbound
-  have hzS : z ∉ S := by
-    intro h
-    exact h.2.elim (hzineq z ⟨hz.le, le_rfl⟩).2.not_ge (hzv z ⟨hz, le_rfl⟩).not_ge
-  have hzt : z < T := lt_of_le_of_ne hT.1 fun h => hzS (h.symm ▸ hT)
+    obtain ⟨w, hw, hfw⟩ := exists_neg_of_speed_lower_bound (hf.differentiable two_ne_zero)
+      (a := z) (d := 2 * (Q b - Q j)) (by linarith) fun t ht => by
+        have hQle : Q (f t) ≤ Q j := hmax ⟨(hbefore t ht).1.le,
+          ha.antitoneOn hz.le (hz.le.trans ht) ht⟩
+        exact ⟨(hbefore t ht).2.le, by linarith [hE t]⟩
+    linarith [(hbefore w hw).1]
+  obtain ⟨y, hzy, hy⟩ := hexit
+  obtain ⟨T, hzt, hT, hlt⟩ := exists_first_zero ((continuous_const.sub hf.continuous).max hvc) hzy
+    (max_lt (sub_neg.2 (hzineq z ⟨hz.le, le_rfl⟩).2) (hzv z ⟨hz, le_rfl⟩)) hy
   have hTpos := hz.trans hzt
   have hprior (t : ℝ) (ht : t ∈ Set.Ioo 0 T) : v t < 0 := by
     rcases le_or_gt t z with htz | hzt'
     · exact hzv t ⟨ht.1, htz⟩
-    · exact (hbefore (fun h => ht.2.not_ge (csInf_le hbound h)) hzt'.le).2
+    · exact (le_max_right _ _).trans_lt (hlt t ⟨hzt'.le, ht.2⟩)
   have hmono := strictAntiOn_of_deriv_neg (convex_Icc 0 T) hf.continuous.continuousOn
     (fun t ht => hprior t (by rwa [← interior_Icc]))
   have hfb := (hmono ⟨le_rfl, hTpos.le⟩ ⟨hTpos.le, le_rfl⟩ hTpos).trans_eq hf₀
-  have hpre {p : ℝ → Prop} (hp : ∀ᶠ y in 𝓝 T, p y) :
-      ∃ t, z < t ∧ t < T ∧ p t := by
-    obtain ⟨l, u, hlu, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1 hp
-    obtain ⟨t, ht₁, ht₂⟩ := exists_between (max_lt hzt hlu.1)
-    exact ⟨t, (le_max_left _ _).trans_lt ht₁, ht₂,
-      hsub ⟨(le_max_right _ _).trans_lt ht₁, ht₂.trans hlu.2⟩⟩
-  have hfe : e ≤ f T := by
-    by_contra! h
-    obtain ⟨t, htz, htT, hft⟩ := hpre (eventually_lt_const hf.continuous h)
-    exact htT.not_ge (csInf_le hbound ⟨htz.le, Or.inl hft.le⟩)
-  have hvt : v T ≤ 0 := by
-    by_contra! h
-    obtain ⟨t, htz, htT, hvt⟩ := hpre (eventually_const_lt hvc h)
-    exact htT.not_ge (csInf_le hbound ⟨htz.le, Or.inr hvt.le⟩)
-  have hvT : v T < 0 := lt_of_le_of_ne hvt fun hvz => by
+  have hfe : e ≤ f T := sub_nonpos.1 ((le_max_left _ _).trans_eq hT)
+  have hvT : v T < 0 := lt_of_le_of_ne ((le_max_right _ _).trans_eq hT) fun hvz => by
     have hh := hE T
     have hq := hpeak (f T) ⟨he.le.trans hfe, hfb⟩
     change v T ^ 2 / 2 + Q (f T) = Q b at hh
     rw [hvz, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_div, zero_add] at hh
     exact hq.ne hh
-  have hfeq : f T = e := (hT.2.resolve_right hvT.not_ge).antisymm hfe
+  have hfeq : f T = e := hfe.antisymm' <| le_of_not_gt fun hef =>
+    (max_lt (sub_neg.2 hef) hvT).ne hT
   refine ⟨T, hTpos, hfeq, fun t ht => ?_, fun t ht => ?_⟩
   · exact ⟨hfeq ▸ hmono.antitoneOn ht ⟨hTpos.le, le_rfl⟩ ht.2,
       hf₀ ▸ hmono.antitoneOn ⟨le_rfl, hTpos.le⟩ ht ht.1⟩
@@ -1499,12 +1375,10 @@ private lemma lower_barrier {q Q : ℝ → ℝ} {K : NNReal} {b c : ℝ} (hc : c
   refine ⟨w, hw, l, {0, T, w}, by simp, by simp, hc₁, hbound, hleft, hright, ?_, ?_⟩
   · intro t ht
     rcases hbranch t ht with ⟨_, heq⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩ | ⟨_, heq⟩
-    · exact (differentiableAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
-        (heq.deriv.trans (Filter.EventuallyEq.of_eq (by simp)))
+    · exact heq.deriv.differentiableAt_iff.2 (by simp)
     · exact (hf.differentiable_deriv_two t).congr_of_eventuallyEq heq.deriv
     · exact (hP'' t).differentiableAt.congr_of_eventuallyEq heq.deriv
-    · exact (differentiableAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
-        (heq.deriv.trans (Filter.EventuallyEq.of_eq (by simp)))
+    · exact heq.deriv.differentiableAt_iff.2 (by simp)
   · intro t ht htw
     rcases hbranch t ht with ⟨_, heq⟩ | ⟨h₀, hT', heq⟩ | ⟨hT', hw', heq⟩ | ⟨hw', _⟩
     · rw [heq.eq_of_nhds, heq.deriv_eq, heq.deriv.deriv_eq]
@@ -1562,18 +1436,9 @@ private lemma profile_exists_of_super {g : ℝ → ℝ → ℝ} {α μ μs c B :
     have hUd (x : ℝ) (hx : x ∉ U) : x - a ∉ T := by
       intro h
       exact hx ⟨x - a, h, sub_add_cancel x a⟩
-    have hshift (x : ℝ) : HasDerivAt (fun x => x - a) 1 x := (hasDerivAt_id x).sub_const a
-    have hv' : deriv v = fun x => deriv l (x - a) := by
-      funext x
-      change deriv (l ∘ (fun t => t - a)) x = _
-      simpa only [mul_one] using
-        (((hl.differentiable one_ne_zero _).hasDerivAt).comp x (hshift x)).deriv
-    have hv'' (x : ℝ) (hx : x ∉ U) :
-        HasDerivAt (deriv v) (deriv (deriv l) (x - a)) x := by
-      rw [hv']
-      change HasDerivAt (deriv l ∘ (fun t => t - a)) _ x
-      simpa only [mul_one] using
-        ((hl₂ _ (hUd x hx)).hasDerivAt.comp x (hshift x))
+    have hv' : deriv v = fun x => deriv l (x - a) := funext fun x => deriv_comp_sub_const l a x
+    have hv'' (x : ℝ) (hx : x ∉ U) : HasDerivAt (deriv v) (deriv (deriv l) (x - a)) x :=
+      hv' ▸ (hl₂ _ (hUd x hx)).hasDerivAt.comp_sub_const x a
     have hsub (x : ℝ) (hx : x ∉ U) : -c * deriv v x - deriv (deriv v) x ≤ g (v x) (m x) := by
       have hxw : x - a ≠ w := fun h => hUd x hx (by rwa [h])
       rcases lt_or_gt_of_ne hxw with h | h
@@ -1587,10 +1452,8 @@ private lemma profile_exists_of_super {g : ℝ → ℝ → ℝ} {α μ μs c B :
         rw [hq _ (hvu x)]
         linarith [(abs_lt.mp hclose).1]
       · have heq : v =ᶠ[𝓝 x] fun _ => 0 := by
-          have hc : Continuous (fun y : ℝ => y - a) := continuous_id.sub continuous_const
-          have hp := eventually_const_lt hc h
-          filter_upwards [hp] with y hy
-          exact hlz _ hy.le
+          filter_upwards [eventually_gt_nhds (lt_sub_iff_add_lt.1 h)] with y hy
+          exact hlz _ (lt_sub_iff_add_lt.2 hy).le
         rw [heq.eq_of_nhds, heq.deriv_eq, heq.deriv.deriv_eq, hg.zero_female_density _ (hmB x).1]
         simp
     have hvf := hmax v hv hvu hvu' U (hT.image _) (fun x hx => (hv'' x hx).differentiableAt) hsub
@@ -1609,9 +1472,8 @@ private lemma exists_suppression_bound {g : ℝ → ℝ → ℝ} {α μ μs : �
       ∀ f ∈ Set.Icc 0 1, ∀ m ∈ Set.Ici 0, (f ≤ e ∨ R ≤ m) → g f m ≤ -κ * f := by
   let k := -(derivWithin (fun f => g f 0) (Set.Icc 0 1) 0) / 2
   have hk : 0 < k := by dsimp [k]; linarith [hg.stable_zero]
-  have hgdiff : ContDiffOn ℝ 1 (fun t => g t 0) (Set.Icc 0 1) :=
-    hg.smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn (fun _ ht => ⟨ht, le_rfl⟩)
-  have hd := (hgdiff.differentiableOn one_ne_zero 0 ⟨le_rfl, zero_le_one⟩).hasDerivWithinAt
+  have hd := ((reaction_contDiffOn hg le_rfl).differentiableOn one_ne_zero 0
+    ⟨le_rfl, zero_le_one⟩).hasDerivWithinAt
   have hder : derivWithin (fun f => g f 0) (Set.Icc 0 1) 0 < -k := by
     dsimp [k]
     linarith [hg.stable_zero]
@@ -1631,10 +1493,7 @@ private lemma exists_suppression_bound {g : ℝ → ℝ → ℝ} {α μ μs : �
   let η := μ * e / 2
   have hη : 0 < η := half_pos (mul_pos hg.female_death_pos he)
   let G (n : ℕ) := Set.IccExtend (zero_le_one : (0 : ℝ) ≤ 1) (fun f => g f n)
-  have hGc (n : ℕ) : Continuous (G n) := continuous_IccExtend_iff.mpr
-    (continuousOn_iff_continuous_domRestrict.mp
-      (hg.smooth.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
-        (fun _ hf => ⟨hf, Set.mem_Ici.mpr (Nat.cast_nonneg n)⟩)))
+  have hGc (n : ℕ) : Continuous (G n) := continuous_extended_reaction hg n.cast_nonneg
   have hG (n : ℕ) (f : ℝ) (hf : f ∈ Set.Icc 0 1) : G n f = g f n :=
     Set.IccExtend_of_mem _ _ hf
   let U (n : ℕ) := {f | G n f < -η}
@@ -1751,8 +1610,7 @@ private lemma exists_upper_barrier {g : ℝ → ℝ → ℝ} {α μ μs c : ℝ}
   · intro x hx
     rcases lt_or_gt_of_ne hx with hx | hx
     · have heq : u =ᶠ[𝓝 x] fun _ => 1 := joinAt_eventually_left hx
-      exact (differentiableAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
-        (heq.deriv.trans (Filter.EventuallyEq.of_eq (by simp)))
+      exact heq.deriv.differentiableAt_iff.2 (by simp)
     · exact (hP'' x).differentiableAt.congr_of_eventuallyEq (joinAt_eventually_right hx).deriv
   · intro m hm hmR x hx
     rcases lt_or_gt_of_ne hx with hx | hx
@@ -1780,17 +1638,18 @@ private lemma exists_upper_barrier {g : ℝ → ℝ → ℝ} {α μ μs c : ℝ}
           mul_le_mul_of_nonneg_right hcoef (hPu x hx.le).1
         _ = _ := by ring
 
-private lemma carpetStep_mono {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
-    Monotone (carpetStep r s) := by
-  apply monotone_of_deriv_nonneg ((contDiff_carpetStep r s).differentiable one_ne_zero)
+/-- For `r, s > 0` the carpet step profile is strictly increasing. -/
+private lemma carpetStep_strictMono {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
+    StrictMono (carpetStep r s) := by
+  apply strictMono_of_deriv_pos
   intro x
   rw [(hasDerivAt_carpetStep r s x).deriv]
-  exact (div_pos (Real.exp_pos _) (add_pos hr hs)).le
+  exact div_pos (Real.exp_pos _) (add_pos hr hs)
 
 private lemma carpetDensity_bound {r s L M : ℝ} (hr : 0 < r) (hs : 0 < s) (hL : 0 ≤ L)
     (hM : 0 ≤ M) (x : ℝ) : carpetDensity r s L M x ∈ Set.Icc 0 (M / (r * s)) := by
   obtain ⟨hb, ht⟩ := carpetStep_limits hr hs
-  have hmono := carpetStep_mono hr hs
+  have hmono := (carpetStep_strictMono hr hs).monotone
   have hstep₀ (y : ℝ) : 0 ≤ carpetStep r s y :=
     le_of_tendsto hb ((eventually_le_atBot y).mono fun _ h => hmono h)
   have hstep₁ (y : ℝ) : carpetStep r s y ≤ 1 / (r * s) :=
@@ -1805,18 +1664,13 @@ private lemma carpetDensity_mono {r s L W M N : ℝ} (hr : 0 < r) (hs : 0 < s)
     (hL : 0 ≤ L) (hLW : L ≤ W) (hMN : M ≤ N) (hN : 0 ≤ N) :
     carpetDensity r s L M ≤ carpetDensity r s W N := by
   intro x
-  have hmono := carpetStep_mono hr hs
+  have hmono := (carpetStep_strictMono hr hs).monotone
   exact mul_le_mul_of_nonneg_right hMN (sub_nonneg.2 (hmono (sub_le_self x hL))) |>.trans
     (mul_le_mul_of_nonneg_left (sub_le_sub_left (hmono (sub_le_sub_left hLW x)) _) hN)
 
 private lemma carpetDensity_pos {r s L : ℝ} (hr : 0 < r) (hs : 0 < s) (hL : 0 < L)
     (x : ℝ) : 0 < carpetDensity r s L 1 x := by
-  have hstrict : StrictMono (carpetStep r s) := by
-    apply strictMono_of_deriv_pos
-    intro t
-    rw [(hasDerivAt_carpetStep r s t).deriv]
-    exact div_pos (Real.exp_pos _) (add_pos hr hs)
-  simpa [carpetDensity] using sub_pos.mpr (hstrict (sub_lt_self x hL))
+  simpa [carpetDensity] using sub_pos.mpr (carpetStep_strictMono hr hs (sub_lt_self x hL))
 
 private lemma wave_of_carpet_supersolution {g : ℝ → ℝ → ℝ} {α μ μs c L M r s : ℝ}
     (hg : IsSterileMaleReaction g α μ μs) (hc : c ≤ 0) (hL : 0 < L) (hM : 0 < M)
@@ -1867,16 +1721,10 @@ private lemma wave_transfer {g : ℝ → ℝ → ℝ} {α μ μs c L W M N : ℝ
     (hLW : L ≤ W) (hMN : M ≤ N) :
     (∃ f m, IsRollingCarpetWave g μs c L M f m) →
       ∃ f m, IsRollingCarpetWave g μs c W N f m := by
-  rintro ⟨f, m, hf, hm, hm₂, hfr, hfode, hmEq, hfb, hft, hmb, hmt⟩
+  rintro ⟨f, m, hw⟩
   obtain ⟨r, s, hr, hs, hc', hrs, _⟩ := exists_carpet_roots c hg.sterile_death_pos
-  obtain ⟨hn₁, hn₂⟩ := carpetDensity_smooth (L := L) (M := M) hr hs
-  obtain ⟨hnb, hnt⟩ := carpetDensity_limits (L := L) (M := M) hr hs
-  have heq : m = carpetDensity r s L M := by
-    refine carpetDensity_unique (c := c) hg.sterile_death_pos hm hn₁ hm₂ hn₂ hmb hmt hnb hnt
-      fun x hx₀ hxL => ?_
-    calc
-      _ = (Set.Ioo 0 L).indicator (fun _ => M) x := by rw [hmEq x hx₀ hxL, sub_add_cancel]
-      _ = _ := by rw [← hc', ← hrs, second_carpetDensity (M := M) hr hs hL hx₀ hxL]
+  have heq := wave_density_eq hr hs hc' hrs hL hw
+  obtain ⟨hf, _, _, hfr, hfode, _, hfb, hft, _, _⟩ := hw
   have hN := hM.trans_le hMN
   have hmo (x : ℝ) : m x ≤ carpetDensity r s W N x := by
     rw [heq]
