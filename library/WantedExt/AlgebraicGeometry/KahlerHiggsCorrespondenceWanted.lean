@@ -67,12 +67,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-/-- The actual sheaf Higgs object admits finite holomorphic frames and the same native smooth scalar realization. -/
-def_wanted native_holomorphic_higgs_realization [CompactSpace M] [T2Space M] [SecondCountableTopology M]
-    (S : HolomorphicSmoothInclusionSource (n := n) (M := M))
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (E : HiggsModule T W) : HiggsRealization S E
-
 variable [ExteriorTheory ℝ (Coordinates n) M] [WedgeTheory n M]
 
 /-- Determinant degree data on a compact, connected, Hausdorff, second-countable complex manifold
