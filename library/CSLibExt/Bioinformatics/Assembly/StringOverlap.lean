@@ -66,42 +66,27 @@ theorem overlapAux_le_min {α : Type*} [DecidableEq α] (a b : List α) (n : Nat
 theorem overlapAux_match {α : Type*} [DecidableEq α] (a b : List α) (n : Nat) :
     n ≤ min a.length b.length → OverlapMatch a b (overlapAux a b n) := by
   induction n with
-  | zero =>
-    intro hn
-    simp only [overlapAux]
-    refine ⟨Nat.zero_le _, Nat.zero_le _, ?_⟩
-    simp
+  | zero => exact fun _ => ⟨Nat.zero_le _, Nat.zero_le _, by simp [overlapAux]⟩
   | succ n ih =>
     intro hn
-    have hn' : n ≤ min a.length b.length := by omega
     unfold overlapAux
     split_ifs with h
-    · exact ⟨Nat.le_trans hn (Nat.min_le_left _ _),
-        Nat.le_trans hn (Nat.min_le_right _ _), h.2⟩
-    · exact ih hn'
+    · exact ⟨(Nat.le_min.mp hn).1, (Nat.le_min.mp hn).2, h.2⟩
+    · exact ih (by omega)
 
 theorem overlapAux_ge {α : Type*} [DecidableEq α] (a b : List α) (n : Nat) :
     ∀ (k : Nat), OverlapMatch a b k → k ≤ n → n ≤ min a.length b.length →
       k ≤ overlapAux a b n := by
   induction n with
-  | zero =>
-    intro k hk hkn hn
-    have hk0 : k = 0 := by omega
-    subst hk0
-    simp [overlapAux]
+  | zero => exact fun _ _ hkn _ => hkn
   | succ n ih =>
     intro k hk hkn hn
     unfold overlapAux
     split_ifs with h
-    · omega
-    · by_cases hkn1 : k = n + 1
-      · subst hkn1
-        have hmin : n + 1 ≤ min a.length b.length :=
-          Nat.le_min.mpr ⟨hk.1, hk.2.1⟩
-        exact absurd ⟨hmin, hk.2.2⟩ h
-      · have hkn' : k ≤ n := by omega
-        have hn' : n ≤ min a.length b.length := by omega
-        exact ih k hk hkn' hn'
+    · exact hkn
+    · obtain rfl | hlt := Nat.eq_or_lt_of_le hkn
+      · exact absurd ⟨hn, hk.2.2⟩ h
+      · exact ih k hk (by omega) (by omega)
 
 theorem overlap_match {α : Type*} [DecidableEq α] (a b : List α) :
     OverlapMatch a b (overlap a b) :=
@@ -123,16 +108,9 @@ theorem overlap_ge_of_match {α : Type*} [DecidableEq α] (a b : List α) (k : N
 /-- Characterization: `overlap` is the greatest matching length. -/
 theorem overlap_spec {α : Type*} [DecidableEq α] (a b : List α) (k : Nat) :
     k = overlap a b ↔
-      OverlapMatch a b k ∧ ∀ k' : Nat, OverlapMatch a b k' → k' ≤ k := by
-  constructor
-  · intro h
-    subst h
-    exact ⟨overlap_match a b, fun k' hk' => overlap_ge_of_match a b k' hk'⟩
-  · intro h
-    obtain ⟨hmatch, hmax⟩ := h
-    have hle1 : overlap a b ≤ k := hmax _ (overlap_match a b)
-    have hle2 : k ≤ overlap a b := overlap_ge_of_match a b k hmatch
-    omega
+      OverlapMatch a b k ∧ ∀ k' : Nat, OverlapMatch a b k' → k' ≤ k :=
+  ⟨fun h => h ▸ ⟨overlap_match a b, overlap_ge_of_match a b⟩, fun h =>
+    Nat.le_antisymm (overlap_ge_of_match a b k h.1) (h.2 _ (overlap_match a b))⟩
 
 /-- Splice `b` onto `a` along their overlap. -/
 def merge {α : Type*} [DecidableEq α] (a b : List α) : List α :=
@@ -146,23 +124,10 @@ theorem length_merge {α : Type*} [DecidableEq α] (a b : List α) :
 
 theorem isSuffix_merge {α : Type*} [DecidableEq α] (a b : List α) :
     b <:+ merge a b := by
-  obtain ⟨hale, hble, hmatch⟩ := overlap_match a b
-  refine ⟨a.take (a.length - overlap a b), ?_⟩
-  have ha : a.take (a.length - overlap a b) ++
-      a.drop (a.length - overlap a b) = a :=
-    List.take_append_drop _ _
-  have hb : b.take (overlap a b) ++ b.drop (overlap a b) = b :=
-    List.take_append_drop _ _
-  simp only [merge]
-  calc a.take (a.length - overlap a b) ++ b
-      = a.take (a.length - overlap a b) ++
-        (b.take (overlap a b) ++ b.drop (overlap a b)) := by rw [hb]
-    _ = (a.take (a.length - overlap a b) ++ b.take (overlap a b)) ++
-        b.drop (overlap a b) := by simp [List.append_assoc]
-    _ = (a.take (a.length - overlap a b) ++
-        a.drop (a.length - overlap a b)) ++ b.drop (overlap a b) := by
-        rw [hmatch]
-    _ = a ++ b.drop (overlap a b) := by rw [ha]
+  have h := List.drop_suffix (a.length - overlap a b) a
+  rw [(overlap_match a b).2.2, ← List.suffix_append_self_iff (l₃ := b.drop (overlap a b)),
+    List.take_append_drop] at h
+  exact h
 
 /-- Left fold of `merge` over a fixed ordering. -/
 def mergeAll {α : Type*} [DecidableEq α] (l : List (List α)) : List α :=
@@ -171,31 +136,18 @@ def mergeAll {α : Type*} [DecidableEq α] (l : List (List α)) : List α :=
 theorem foldl_merge_prefix {α : Type*} [DecidableEq α] (l : List (List α)) :
     ∀ (init : List α), init <+: l.foldl merge init := by
   induction l with
-  | nil =>
-    intro init
-    simp only [List.foldl_nil]
-    exact List.prefix_rfl
-  | cons hd tl ih =>
-    intro init
-    simp only [List.foldl_cons]
-    exact (List.prefix_append init (hd.drop (overlap init hd))).trans (ih _)
+  | nil => exact fun _ => List.prefix_rfl
+  | cons hd tl ih => exact fun init => (List.prefix_append init _).trans (ih _)
 
 theorem foldl_merge_contains {α : Type*} [DecidableEq α] (l : List (List α)) :
     ∀ (init s : List α), s ∈ l → s <:+: (l.foldl merge init) := by
   induction l with
-  | nil =>
-    intro init s hmem
-    simp at hmem
+  | nil => simp
   | cons hd tl ih =>
     intro init s hmem
-    simp only [List.foldl_cons]
-    rw [List.mem_cons] at hmem
-    cases hmem with
-    | inl heq =>
-      rw [heq]
-      exact (List.IsSuffix.isInfix (isSuffix_merge init hd)).trans
-        (List.IsPrefix.isInfix (foldl_merge_prefix tl (merge init hd)))
-    | inr hmem' => exact ih _ _ hmem'
+    obtain rfl | hmem := List.mem_cons.mp hmem
+    · exact (isSuffix_merge init s).isInfix.trans (foldl_merge_prefix tl _).isInfix
+    · exact ih _ _ hmem
 
 /-- Every string of the list `l` is a contiguous substring of `mergeAll l` (superstring
 soundness). -/
@@ -238,24 +190,15 @@ theorem foldl_mergeLenStep_snd {α : Type*} [DecidableEq α] (l : List (List α)
       (l.foldl mergeLenStep (init, init.length)).2 =
         (l.foldl merge init).length := by
   induction l with
-  | nil =>
-    intro init
-    rfl
+  | nil => exact fun _ => rfl
   | cons hd tl ih =>
     intro init
-    simp only [List.foldl_cons, mergeLenStep]
-    have h := length_merge init hd
-    rw [← h]
-    exact ih (merge init hd)
+    simpa only [List.foldl_cons, mergeLenStep, length_merge] using ih (merge init hd)
 
 /-- Length of `mergeAll` as a tracked fold from the empty accumulator. -/
 theorem length_mergeAll_fold {α : Type*} [DecidableEq α] (l : List (List α)) :
-    (mergeAll l).length = (l.foldl mergeLenStep ([], 0)).2 := by
-  have h := foldl_mergeLenStep_snd l []
-  have hlen : ([] : List α).length = 0 := rfl
-  rw [hlen] at h
-  simp only [mergeAll]
-  exact h.symm
+    (mergeAll l).length = (l.foldl mergeLenStep ([], 0)).2 :=
+  (foldl_mergeLenStep_snd l []).symm
 
 /-- Binary `merge` is not associative: the two bracketings below evaluate to
 `[1, 2]` and `[1, 2, 1, 2]` respectively. -/
@@ -266,48 +209,18 @@ theorem merge_not_associative :
 /-- Full overlap holds exactly for suffixes. -/
 theorem overlap_eq_right_length_iff_suffix {α : Type*} [DecidableEq α]
     (a b : List α) : overlap a b = b.length ↔ b <:+ a := by
-  constructor
-  · intro h
-    obtain ⟨hale, hble, hmatch⟩ := overlap_match a b
-    rw [h] at hmatch
-    rw [List.take_length] at hmatch
-    have hsplit : a.take (a.length - b.length) ++
-        a.drop (a.length - b.length) = a :=
-      List.take_append_drop _ _
-    rw [hmatch] at hsplit
-    exact ⟨a.take (a.length - b.length), hsplit⟩
-  · intro h
-    obtain ⟨pre, hpre⟩ := h
-    have hlen_eq : pre.length + b.length = a.length := by
-      have hcon := congrArg List.length hpre
-      simp [List.length_append] at hcon
-      exact hcon
-    have hblen : b.length ≤ a.length := by omega
-    have hmatch : OverlapMatch a b b.length := by
-      refine ⟨hblen, Nat.le_refl _, ?_⟩
-      rw [List.take_length]
-      have hlen : a.length - b.length = pre.length := by omega
-      rw [hlen, ← hpre, List.drop_left]
-    have hge : b.length ≤ overlap a b := overlap_ge_of_match a b _ hmatch
-    have hle : overlap a b ≤ b.length := overlap_le_right a b
-    omega
+  refine ⟨fun h => List.suffix_iff_eq_drop.mpr ?_, fun h => Nat.le_antisymm (overlap_le_right a b)
+    (overlap_ge_of_match a b _ ⟨h.length_le, Nat.le_refl _, ?_⟩)⟩
+  · simpa [h] using (overlap_match a b).2.2.symm
+  · simpa using (List.suffix_iff_eq_drop.mp h).symm
 
 /-- Substring-free inputs overlap strictly below full length, both ways. -/
 theorem overlap_lt_of_substring_free {α : Type*} [DecidableEq α]
     (a b : List α) (hb : ¬b <:+: a) (ha : ¬a <:+: b) :
-    overlap a b < b.length ∧ overlap b a < a.length := by
-  constructor
-  · have hle : overlap a b ≤ b.length := overlap_le_right a b
-    have hne : overlap a b ≠ b.length := by
-      intro hcon
-      exact hb (List.IsSuffix.isInfix
-        ((overlap_eq_right_length_iff_suffix a b).mp hcon))
-    omega
-  · have hle : overlap b a ≤ a.length := overlap_le_right b a
-    have hne : overlap b a ≠ a.length := by
-      intro hcon
-      exact ha (List.IsSuffix.isInfix
-        ((overlap_eq_right_length_iff_suffix b a).mp hcon))
-    omega
+    overlap a b < b.length ∧ overlap b a < a.length :=
+  ⟨Nat.lt_of_le_of_ne (overlap_le_right a b) fun h =>
+      hb ((overlap_eq_right_length_iff_suffix a b).mp h).isInfix,
+    Nat.lt_of_le_of_ne (overlap_le_right b a) fun h =>
+      ha ((overlap_eq_right_length_iff_suffix b a).mp h).isInfix⟩
 
 end Cslib.Bioinformatics.Assembly.StringOverlap
