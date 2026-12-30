@@ -18,11 +18,12 @@ $$
 
 ## Proof depends on
 
+- [Finite intersections of a rational section with zero, one and infinity](three-horizontal-sections.md)
 - [Lenstra's bound for the different](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/bounds-for-the-different/lenstra-s-bound-for-the-different.md)
 
 ## Expansion
 
-The exceptional-divisor bound on the resolution, the local different bound for vertical components and the finite intersection of the section of $a$ with the three horizontal branch sections.
+Check the finite contribution and its constants against the source. Separate the exceptional-divisor bound on the resolution and the local different bound for vertical components from the comparison with the three horizontal intersections on the projective line.
 
 ## Sources
 

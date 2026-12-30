@@ -18,6 +18,7 @@
 - [Factorization over the minimal regular model](factorization-over-the-minimal-regular-model.md)
 - [Section pairing under one blow-up of an arithmetic surface](section-pairing-under-one-blow-up.md)
 - [Point height on a regular model of the same curve](point-height-on-a-regular-model.md)
+- [Finite intersections of a rational section with zero, one and infinity](three-horizontal-sections.md)
 - [Finite contribution on the resolved Belyi model](finite-contribution-on-the-belyi-model.md)
 - [Archimedean estimate in the Belyi height argument](archimedean-estimate-in-the-belyi-height-argument.md)
 - [Height bound for points of a Belyi curve above small rational numbers](belyi-fibre-height-bound.md)
