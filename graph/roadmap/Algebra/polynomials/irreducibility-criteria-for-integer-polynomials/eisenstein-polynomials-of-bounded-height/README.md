@@ -21,6 +21,8 @@ How often does Eisenstein’s criterion apply in an integer coefficient box? A s
 ## Putting the primes together
 
 - [Möbius inclusion–exclusion counts each polynomial once](sieving-over-witnesses.md)
+- [Finite products of the Eisenstein sieve factors](finite-products-of-the-eisenstein-sieve-factors.md)
+- [A tail bound for the Eisenstein sieve weights](tail-bound-for-the-eisenstein-sieve-weights.md)
 - [Euler products for the two Eisenstein counting constants](euler-factors.md)
 - [The sieve error sum at and above degree two](summed-error.md)
 
