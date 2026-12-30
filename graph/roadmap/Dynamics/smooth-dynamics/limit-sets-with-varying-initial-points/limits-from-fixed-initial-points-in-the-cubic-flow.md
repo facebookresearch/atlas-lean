@@ -17,16 +17,14 @@ In particular, for every open ball $B_r(0)$ of positive radius centered at the o
 
 ## Proof depends on
 
-- [Monotone convergence from below](../stability-of-equilibria/tendsto-of-forall-mem-ico-pos.md)
-- [Monotone convergence from above](../stability-of-equilibria/tendsto-of-forall-mem-ioc-neg.md)
-- [Solutions trapped in an interval](../stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md)
-- [Forward uniqueness](../stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md)
-- [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [A continuously differentiable map on an open set is locally Lipschitz](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/locally-lipschitz-on-of-is-open.md): the scalar fields $F(x)=x(1-x^2)$ and $y\mapsto-y$ are polynomials on $\mathbb R$.
+- [A locally Lipschitz map on a compact set is Lipschitz there](../../../Chemistry/chemical-kinetics/reaction-diffusion-and-flame-fronts/reaction-diffusion-systems/lipschitz-on-compact-sets.md): this gives a Lipschitz bound for $F$ on each closed interval between $a$ and the proposed limit.
+- [Solutions trapped in an interval](../stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md): the field is nonnegative at the left endpoint and nonpositive at the right endpoint of each such interval.
+- [Forward uniqueness](../stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md): the trapped solution is the horizontal coordinate. For $a\in\{-1,0,1\}$ this coordinate stays at $a$.
+- [Monotone convergence from below](../stability-of-equilibria/tendsto-of-forall-mem-ico-pos.md): $F>0$ on $[a,-1)$ for $a<-1$ and on $[a,1)$ for $0<a<1$.
+- [Monotone convergence from above](../stability-of-equilibria/tendsto-of-forall-mem-ioc-neg.md): $F<0$ on $(-1,a]$ for $-1<a<0$ and on $(1,a]$ for $a>1$.
+- [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md): $y(t)=b e^{-t}$ solves the vertical equation with initial value $b$.
 - [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$.
-
-## Expansion
-
-Attach a scalar sign-and-trapping proof on the intervals separated by $-1,0,1$. This explains the fixed-point limits for (8.3); Teschl states the union in (8.5), pp. 229–230, and gives the endpoint basins on pp. 231 and 233, without this interval-by-interval proof.
 
 ## Sources
 
