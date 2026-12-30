@@ -25,7 +25,7 @@ This is a generating set, not a claim that all its elements are minimal. The den
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), to test membership by the $q$th power.
 - [The Newton polyhedron is the Newton polytope plus the nonnegative orthant](newton-polyhedron-from-the-minimal-generators.md), for the reverse containment.
-- [Minimal generators of the integral closure lie near the Newton polytope](generators-of-the-integral-closure-near-the-newton-polytope.md)
+- [An aggregate defect bound for the integral-closure generator](an-aggregate-defect-bound-for-the-integral-closure-generator.md), for the bound on the sum of the coordinate differences for $L=I^p$.
 - [Each minimal generator of a rational power is close to one of an integral closure](generators-of-a-rational-power-and-of-the-integral-closure.md)
 - [The convex hull of a finite set is compact](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md), for boundedness of the convex hull of finitely many generator exponents in Euclidean space.
 
