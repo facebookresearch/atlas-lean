@@ -14,14 +14,9 @@ form the rows of an $8\times10$ matrix of rank eight over $\mathbb R$.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Record a checkable rank certificate for the attainability claim: eight
-cyclic words, their ten counts in the stated class order, and a nonzero
-$8\times8$ minor. The historical family's explicit list and its count matrix
-are not established by the citation alone.
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The rank of a matrix is the largest order of a nonzero minor](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md)
+- [Rank bound and kernel of a cyclic stacking matrix](cyclic-stacking-matrix-rank-bound.md)
 
 ## Sources
 
