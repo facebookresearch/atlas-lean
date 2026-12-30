@@ -14,6 +14,7 @@ import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.GramPoisson
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.ThreeTailExpansionAux
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.ThreeTailExpansionAuxCancel
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.ThreeTailExpansionAuxSmooth
+import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.TwoTailAux
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.KeyPropAssemblyAuxHuxley
 import Mathlib.Analysis.PSeries
 
@@ -175,20 +176,12 @@ private theorem norm_sum_sum_sum_le' {W : Finset ℝ} {F : ℝ → ℝ → ℝ �
     (hB : ∀ t₁ ∈ W, ∀ t₂ ∈ W, ∀ t₃ ∈ W, ‖F t₁ t₂ t₃‖ ≤ B) :
     ‖∑ t₁ ∈ W, ∑ t₂ ∈ W, ∑ t₃ ∈ W, F t₁ t₂ t₃‖ ≤ (W.card : ℝ) ^ 3 * B := by
   calc ‖∑ t₁ ∈ W, ∑ t₂ ∈ W, ∑ t₃ ∈ W, F t₁ t₂ t₃‖
-      ≤ ∑ t₁ ∈ W, ∑ t₂ ∈ W, ∑ t₃ ∈ W, ‖F t₁ t₂ t₃‖ := by
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t₁ _ => ?_)
-        exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun t₂ _ => norm_sum_le _ _)
-    _ ≤ ∑ t₁ ∈ W, ∑ t₂ ∈ W, ∑ t₃ ∈ W, B :=
-        Finset.sum_le_sum fun t₁ h₁ => Finset.sum_le_sum fun t₂ h₂ =>
-          Finset.sum_le_sum fun t₃ h₃ => hB t₁ h₁ t₂ h₂ t₃ h₃
+      ≤ ∑ _ ∈ W, ∑ _ ∈ W, ∑ _ ∈ W, B :=
+        norm_sum_le_of_le W fun t₁ h₁ => norm_sum_le_of_le W fun t₂ h₂ =>
+          norm_sum_le_of_le W (hB t₁ h₁ t₂ h₂)
     _ = (W.card : ℝ) ^ 3 * B := by
         simp only [Finset.sum_const, nsmul_eq_mul]
         ring
-
-private theorem mul_mul_le {x y z X Y Z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
-    (h1 : x ≤ X) (h2 : y ≤ Y) (h3 : z ≤ Z) : x * y * z ≤ X * Y * Z :=
-  mul_le_mul (mul_le_mul h1 h2 hy (hx.trans h1)) h3 hz
-    (mul_nonneg (hx.trans h1) (hy.trans h2))
 
 -- Decay of `ĥ_s(mN)` for `|s| ≤ T`: always `≪ T² m⁻²`, and `≪ T^{-110} m⁻²` when `|m| N > T`.
 private theorem exists_factor_bounds : ∃ P₀ Q₀ : ℝ, 0 ≤ P₀ ∧ 0 ≤ Q₀ ∧
@@ -198,14 +191,15 @@ private theorem exists_factor_bounds : ∃ P₀ Q₀ : ℝ, 0 ≤ P₀ ∧ 0 ≤
   obtain ⟨K₂, hK₂⟩ := fourier_hFun_decay_freq 2
   obtain ⟨K', hK'⟩ := exists_bound_fourier_hFun_of_abs_le 112
   refine ⟨4 * max K₂ 0, max K' 0, by positivity, le_max_right _ _,
-    fun N T s m hN hT hs hm => ⟨?_, fun hlarge => ?_⟩⟩
-  · have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-    have hm2 : 0 < (m : ℝ) ^ 2 := by positivity
-    rw [le_div_iff₀ hm2]
+    fun N T s m hN hT hs hm => ?_⟩
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hm2 : 0 < (m : ℝ) ^ 2 := by positivity
+  have hfreq : (m : ℝ) ^ 2 ≤ |(m : ℝ) * N| ^ 2 := by
+    rw [abs_mul, Nat.abs_cast, mul_pow, sq_abs]
+    exact le_mul_of_one_le_right (sq_nonneg _) (one_le_pow₀ hN1)
+  refine ⟨?_, fun hlarge => ?_⟩
+  · rw [le_div_iff₀ hm2]
     have h1 := hK₂ s (m * N)
-    have h2 : (m : ℝ) ^ 2 ≤ |(m : ℝ) * N| ^ 2 := by
-      rw [abs_mul, Nat.abs_cast, mul_pow, sq_abs]
-      exact le_mul_of_one_le_right (sq_nonneg _) (one_le_pow₀ hN1)
     have h3 : (1 + |s|) ^ 2 ≤ 4 * T ^ 2 := by nlinarith [abs_nonneg s]
     calc ‖𝓕 (hFun s) (m * N)‖ * (m : ℝ) ^ 2
         ≤ ‖𝓕 (hFun s) (m * N)‖ * |(m : ℝ) * N| ^ 2 := by gcongr
@@ -213,20 +207,12 @@ private theorem exists_factor_bounds : ∃ P₀ Q₀ : ℝ, 0 ≤ P₀ ∧ 0 ≤
       _ ≤ max K₂ 0 * (4 * T ^ 2) := by gcongr; exact le_max_left _ _
       _ = 4 * max K₂ 0 * T ^ 2 := by ring
   · have hT0 : 0 < T := by linarith
-    have hm2 : 0 < (m : ℝ) ^ 2 := by positivity
     rw [div_div, le_div_iff₀ (by positivity)]
-    have hξ : |s| ≤ |(m : ℝ) * N| := by
-      rw [abs_mul, Nat.abs_cast]
-      linarith
-    have h1 := hK' s (m * N) hξ
+    have hx : T ≤ |(m : ℝ) * N| := by rw [abs_mul, Nat.abs_cast]; exact hlarge.le
+    have h1 := hK' s (m * N) (hs.trans hx)
     have h2 : T ^ 110 * (m : ℝ) ^ 2 ≤ |(m : ℝ) * N| ^ 112 := by
       rw [show 112 = 110 + 2 from rfl, pow_add]
-      have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-      have hx : T ≤ |(m : ℝ) * N| := by rw [abs_mul, Nat.abs_cast]; linarith
-      have hy : (m : ℝ) ^ 2 ≤ |(m : ℝ) * N| ^ 2 := by
-        rw [abs_mul, Nat.abs_cast, mul_pow, sq_abs]
-        exact le_mul_of_one_le_right (sq_nonneg _) (one_le_pow₀ hN1)
-      exact mul_le_mul (pow_le_pow_left₀ hT0.le hx 110) hy hm2.le (by positivity)
+      exact mul_le_mul (pow_le_pow_left₀ hT0.le hx 110) hfreq hm2.le (by positivity)
     calc ‖𝓕 (hFun s) (m * N)‖ * (T ^ 110 * (m : ℝ) ^ 2)
         ≤ ‖𝓕 (hFun s) (m * N)‖ * |(m : ℝ) * N| ^ 112 := by gcongr
       _ ≤ K' := h1
@@ -248,6 +234,16 @@ private theorem summable_tripleWeight : Summable tripleWeight := by
 private theorem tripleWeight_nonneg (m : NZ3) : 0 ≤ tripleWeight m := by
   unfold tripleWeight
   positivity
+
+/-- For three nonzero integer frequencies `m`, if `‖x‖`, `‖y‖`, `‖z‖` are bounded by
+`a`, `b`, `c` divided by the respective squared frequencies, then `‖x * y * z‖` is at
+most `a * b * c` times the triple weight. -/
+private theorem norm_mul_le_tripleWeight (m : NZ3) {x y z : ℂ} {a b c : ℝ}
+    (hx : ‖x‖ ≤ a / ((m.1 : ℤ) : ℝ) ^ 2) (hy : ‖y‖ ≤ b / ((m.2.1 : ℤ) : ℝ) ^ 2)
+    (hz : ‖z‖ ≤ c / ((m.2.2 : ℤ) : ℝ) ^ 2) : ‖x * y * z‖ ≤ a * b * c * tripleWeight m := by
+  refine (norm_mul_le_of_le (norm_mul_le_of_le hx hy) hz).trans_eq ?_
+  simp only [tripleWeight, div_eq_mul_inv, one_mul]
+  ac_rfl
 
 -- The expansion of `S_3`, up to the terms with a large frequency.
 private theorem exists_tail_bound : ∃ A : ℝ, ∀ (N : ℕ) (T T₀ : ℝ) (W : Finset ℝ),
@@ -297,48 +293,30 @@ private theorem exists_tail_bound : ∃ A : ℝ, ∀ (N : ℕ) (T T₀ : ℝ) (W
         ‖𝓕 (hFun s) ((n : ℤ) * N)‖ ≤ Q₀ / T ^ 110 / ((n : ℤ) : ℝ) ^ 2 := fun s hs n hn =>
       (hb N T s n hN hT1 hs n.2).2 (hlarge n hn)
     have hdiff : ∀ t ∈ W, ∀ t' ∈ W, |t - t'| ≤ T := fun t ht t' ht' => by
-      obtain ⟨h1, h2⟩ := hW t ht
-      obtain ⟨h3, h4⟩ := hW t' ht'
-      rw [abs_le]
-      constructor <;> linarith
+      simpa only [Real.dist_eq, add_sub_cancel_left] using
+        Real.dist_le_of_mem_Icc (hW t ht) (hW t' ht')
     have hbig : K < (m.1 : ℤ).natAbs ∨ K < (m.2.1 : ℤ).natAbs ∨ K < (m.2.2 : ℤ).natAbs := by
       by_contra hc
       push Not at hc
       exact hmF (by
         simp only [hF, he_def, Finset.mem_product, mem_nzBox]
         exact ⟨⟨m.1.2, hc.1⟩, ⟨m.2.1.2, hc.2.1⟩, ⟨m.2.2.2, hc.2.2⟩⟩)
-    set D := P₀ * T ^ 2 / ((m.1 : ℤ) : ℝ) ^ 2 * (P₀ * T ^ 2 / ((m.2.1 : ℤ) : ℝ) ^ 2) *
-      (P₀ * T ^ 2 / ((m.2.2 : ℤ) : ℝ) ^ 2) * (Q₀ / T ^ 110 / (P₀ * T ^ 2)) with hD
     have hterm : ∀ t₁ ∈ W, ∀ t₂ ∈ W, ∀ t₃ ∈ W,
         ‖𝓕 (hFun (t₁ - t₂)) ((m.1 : ℤ) * N) * 𝓕 (hFun (t₂ - t₃)) ((m.2.1 : ℤ) * N) *
           𝓕 (hFun (t₃ - t₁)) ((m.2.2 : ℤ) * N)‖ ≤
         Q₀ / T ^ 110 * (P₀ * T ^ 2) ^ 2 * tripleWeight m := by
       intro t₁ h₁ t₂ h₂ t₃ h₃
-      rw [norm_mul, norm_mul]
       have e12 := hdiff t₁ h₁ t₂ h₂
       have e23 := hdiff t₂ h₂ t₃ h₃
       have e31 := hdiff t₃ h₃ t₁ h₁
-      have hm1 : (0 : ℝ) < ((m.1 : ℤ) : ℝ) ^ 2 := by have := m.1.2; positivity
-      have hm2 : (0 : ℝ) < ((m.2.1 : ℤ) : ℝ) ^ 2 := by have := m.2.1.2; positivity
-      have hm3 : (0 : ℝ) < ((m.2.2 : ℤ) : ℝ) ^ 2 := by have := m.2.2.2; positivity
-      have hw : tripleWeight m = 1 / ((m.1 : ℤ) : ℝ) ^ 2 * (1 / ((m.2.1 : ℤ) : ℝ) ^ 2 *
-          (1 / ((m.2.2 : ℤ) : ℝ) ^ 2)) := rfl
+      rw [sq (P₀ * T ^ 2)]
       rcases hbig with h | h | h
-      · calc _ ≤ Q₀ / T ^ 110 / ((m.1 : ℤ) : ℝ) ^ 2 * (P₀ * T ^ 2 / ((m.2.1 : ℤ) : ℝ) ^ 2) *
-              (P₀ * T ^ 2 / ((m.2.2 : ℤ) : ℝ) ^ 2) :=
-              mul_mul_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
-                (hQ _ e12 m.1 h) (hP _ e23 m.2.1) (hP _ e31 m.2.2)
-          _ = _ := by rw [hw]; field_simp
-      · calc _ ≤ P₀ * T ^ 2 / ((m.1 : ℤ) : ℝ) ^ 2 * (Q₀ / T ^ 110 / ((m.2.1 : ℤ) : ℝ) ^ 2) *
-              (P₀ * T ^ 2 / ((m.2.2 : ℤ) : ℝ) ^ 2) :=
-              mul_mul_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
-                (hP _ e12 m.1) (hQ _ e23 m.2.1 h) (hP _ e31 m.2.2)
-          _ = _ := by rw [hw]; field_simp
-      · calc _ ≤ P₀ * T ^ 2 / ((m.1 : ℤ) : ℝ) ^ 2 * (P₀ * T ^ 2 / ((m.2.1 : ℤ) : ℝ) ^ 2) *
-              (Q₀ / T ^ 110 / ((m.2.2 : ℤ) : ℝ) ^ 2) :=
-              mul_mul_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
-                (hP _ e12 m.1) (hP _ e23 m.2.1) (hQ _ e31 m.2.2 h)
-          _ = _ := by rw [hw]; field_simp
+      · exact (norm_mul_le_tripleWeight m (hQ _ e12 m.1 h) (hP _ e23 m.2.1)
+          (hP _ e31 m.2.2)).trans_eq (by ac_rfl)
+      · exact (norm_mul_le_tripleWeight m (hP _ e12 m.1) (hQ _ e23 m.2.1 h)
+          (hP _ e31 m.2.2)).trans_eq (by ac_rfl)
+      · exact (norm_mul_le_tripleWeight m (hP _ e12 m.1) (hP _ e23 m.2.1)
+          (hQ _ e31 m.2.2 h)).trans_eq (by ac_rfl)
     have hsumt := norm_sum_sum_sum_le' hterm
     change ‖cubicFourierTerm N W (m.1 : ℤ) (m.2.1 : ℤ) (m.2.2 : ℤ)‖ ≤ _
     rw [cubicFourierTerm, norm_mul, norm_pow, Complex.norm_natCast]
@@ -403,6 +381,13 @@ private theorem lt_two_mul_scaleM (m : ℤ × ℤ × ℤ) :
   unfold scaleM
   linarith
 
+/-- For integers `a`, `b` with `8 * |a| < M ≤ max |a| |b|`, the absolute value of `b`
+exceeds eight times that of `a` by at least one. -/
+private theorem abs_gap_of_lt_scale {a b : ℤ} {M : ℕ} (h : M ≤ max a.natAbs b.natAbs)
+    (ha : 8 * a.natAbs < M) : 8 * |(a : ℝ)| + 1 ≤ |(b : ℝ)| := by
+  rw [← natAbs_cast, ← natAbs_cast]
+  exact_mod_cast (show 8 * a.natAbs + 1 ≤ b.natAbs by omega)
+
 -- Away from comparable frequencies the region `|m₁ v₁ + m₂ v₂ + m₃| ≤ δ`, `δ ≤ 1`, misses
 -- `[1/2, 2]²`.
 private theorem doubleIntegral_eq_zero (W : Finset ℝ) {m : ℤ × ℤ × ℤ} (h1 : m.1 ≠ 0)
@@ -412,10 +397,8 @@ private theorem doubleIntegral_eq_zero (W : Finset ℝ) {m : ℤ × ℤ × ℤ} 
         (if |(m.1 : ℝ) * v₁ + m.2.1 * v₂ + m.2.2| ≤ δ then
           ‖expSum W v₁‖ * ‖expSum W (v₂ / v₁)‖ * ‖expSum W v₂‖ else 0) = 0 := by
   have hle := scaleM_le m h2
-  have hlt := lt_two_mul_scaleM m
   obtain ⟨hm12, hm13⟩ := hmin
-  have ha1 := Int.natAbs_pos.mpr h1
-  have ha2 := Int.natAbs_pos.mpr h2
+  have ha2 := (Int.natAbs_pos.mpr h1).trans_le hm12
   have ha3 := Int.natAbs_pos.mpr h3
   have hfar : ∀ v₁ ∈ Set.Icc (1 / 2 : ℝ) 2, ∀ v₂ ∈ Set.Icc (1 / 2 : ℝ) 2,
       1 < |(m.1 : ℝ) * v₁ + m.2.1 * v₂ + m.2.2| := by
@@ -429,14 +412,12 @@ private theorem doubleIntegral_eq_zero (W : Finset ℝ) {m : ℤ × ℤ × ℤ} 
       rw [abs_mul, abs_of_pos (show (0 : ℝ) < v₁ by linarith)]
     have hy : |y| = |(m.2.1 : ℝ)| * v₂ := by
       rw [abs_mul, abs_of_pos (show (0 : ℝ) < v₂ by linarith)]
-    have hz : |z| ≤ |x + y + z| + |x| + |y| := by
-      have := abs_add_three (x + y + z) (-x) (-y)
-      rw [abs_neg, abs_neg, show x + y + z + -x + -y = z by ring] at this
-      exact this
-    have hy' : |y| ≤ |x + y + z| + |x| + |z| := by
-      have := abs_add_three (x + y + z) (-x) (-z)
-      rw [abs_neg, abs_neg, show x + y + z + -x + -z = y by ring] at this
-      exact this
+    have hcoord (u v : ℝ) : |v| ≤ |x + u + v| + |x| + |u| := by
+      simpa only [abs_neg, show x + u + v + -x + -u = v by ring] using
+        abs_add_three (x + u + v) (-x) (-u)
+    have hz := hcoord y z
+    have hy' := hcoord z y
+    rw [add_right_comm x z y] at hy'
     have c1 := natAbs_cast m.1
     have c2 := natAbs_cast m.2.1
     have c3 := natAbs_cast m.2.2
@@ -445,31 +426,11 @@ private theorem doubleIntegral_eq_zero (W : Finset ℝ) {m : ℤ × ℤ × ℤ} 
     have r2 : (1 : ℝ) ≤ |(m.2.1 : ℝ)| := by rw [← c2]; exact_mod_cast ha2
     have r3 : (1 : ℝ) ≤ |(m.2.2 : ℝ)| := by rw [← c3]; exact_mod_cast ha3
     simp only [Comparable, not_and_or, not_le] at hnc
+    have hzz : |z| = |(m.2.2 : ℝ)| := rfl
     rcases hnc with hc | hc
-    · -- `|m₂| < M/8`, so `|m₃| ≥ M > 8 |m₂|`.
-      have h3big : 8 * m.2.1.natAbs + 1 ≤ m.2.2.natAbs := by
-        rcases le_total m.2.1.natAbs m.2.2.natAbs with h | h
-        · rw [max_eq_right h] at hle
-          omega
-        · rw [max_eq_left h] at hle
-          omega
-      have r : 8 * |(m.2.1 : ℝ)| + 1 ≤ |(m.2.2 : ℝ)| := by
-        rw [← c2, ← c3]
-        exact_mod_cast h3big
-      have hzz : |z| = |(m.2.2 : ℝ)| := rfl
-      nlinarith
-    · -- `|m₃| < M/8`, so `|m₂| ≥ M > 8 |m₃|`.
-      have h2big : 8 * m.2.2.natAbs + 1 ≤ m.2.1.natAbs := by
-        rcases le_total m.2.1.natAbs m.2.2.natAbs with h | h
-        · rw [max_eq_right h] at hle
-          omega
-        · rw [max_eq_left h] at hle
-          omega
-      have r : 8 * |(m.2.2 : ℝ)| + 1 ≤ |(m.2.1 : ℝ)| := by
-        rw [← c2, ← c3]
-        exact_mod_cast h2big
-      have hzz : |z| = |(m.2.2 : ℝ)| := rfl
-      nlinarith
+    · nlinarith [abs_gap_of_lt_scale hle hc]
+    · rw [max_comm] at hle
+      nlinarith [abs_gap_of_lt_scale hle hc]
   have hzero : ∀ v₁ ∈ Set.uIcc (1 / 2 : ℝ) 2, ∫ v₂ in (1 / 2 : ℝ)..2,
       (if |(m.1 : ℝ) * v₁ + m.2.1 * v₂ + m.2.2| ≤ δ then
         ‖expSum W v₁‖ * ‖expSum W (v₂ / v₁)‖ * ‖expSum W v₂‖ else 0) = 0 := by
@@ -485,6 +446,21 @@ private theorem doubleIntegral_eq_zero (W : Finset ℝ) {m : ℤ × ℤ × ℤ} 
     · rfl
   rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) hzero, intervalIntegral.integral_zero]
 
+/-- A scale `M` at most eight times the absolute integer frequency gives the real
+lower bound `M / 8` on its absolute value. -/
+private theorem div_eight_le_abs {M : ℕ} {m : ℤ} (h : M ≤ 8 * m.natAbs) :
+    (M : ℝ) / 8 ≤ |(m : ℝ)| := by
+  rw [← natAbs_cast, div_le_iff₀ (by norm_num), mul_comm]
+  exact_mod_cast h
+
+/-- If `M ≤ 8 * |m|` and `|m| < 2 * M`, the integer `m` lies in the annulus
+with radii `M / 8` and `8 * M`. -/
+private theorem mem_scale_annulus {M : ℕ} {m : ℤ} (hlo : M ≤ 8 * m.natAbs)
+    (hhi : m.natAbs < 2 * M) : m ∈ intAnnulus ((M : ℝ) / 8) (8 * M) := by
+  refine mem_intAnnulus (div_eight_le_abs hlo) ?_
+  rw [← natAbs_cast]
+  exact_mod_cast (show m.natAbs ≤ 8 * M by omega)
+
 -- For comparable frequencies the double integral is bounded by `√2/(MN) Ĩ`.
 private theorem doubleIntegral_le_of_comparable (W : Finset ℝ) {m : ℤ × ℤ × ℤ} (h2 : m.2.1 ≠ 0)
     (hc : Comparable m) {N : ℕ} (hN : 1 ≤ N) {T η η' : ℝ} (hT : 1 ≤ T)
@@ -499,11 +475,7 @@ private theorem doubleIntegral_le_of_comparable (W : Finset ℝ) {m : ℤ × ℤ
   have hM : (1 : ℝ) ≤ scaleM m := by
     have : 1 ≤ scaleM m := Nat.one_le_two_pow
     exact_mod_cast this
-  have ha2 : (scaleM m : ℝ) / 8 ≤ |(m.2.1 : ℝ)| := by
-    rw [← natAbs_cast, div_le_iff₀ (by norm_num)]
-    have := hc.1
-    have : (scaleM m : ℝ) ≤ 8 * (m.2.1.natAbs : ℝ) := by exact_mod_cast this
-    linarith
+  have ha2 := div_eight_le_abs hc.1
   have habs : 0 < |(m.2.1 : ℝ)| := abs_pos.mpr (by exact_mod_cast h2)
   refine doubleIntegral_le_smoothedTripleIntegral W (by positivity) (by positivity) m.1 m.2.1
     m.2.2 h2 ?_
@@ -585,44 +557,20 @@ private theorem sum_compTerm_le (W : Finset ℝ) (N : ℕ) (H : ℝ) (K : ℕ) :
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨hms, hcomp⟩ := Finset.mem_filter.mp hm
     obtain ⟨hmF, hκq⟩ := Finset.mem_filter.mp hms
-    obtain ⟨⟨h1, -⟩, ⟨h2, -⟩, ⟨h3, -⟩, -⟩ := hmem m hmF
     have hq1 : q.1 = Nat.log 2 m.1.natAbs := by rw [← hκq]
-    have hsc := hscale m hms
-    have hle := scaleM_le m h2
-    have hlt := lt_two_mul_scaleM m
-    have hp1 := Nat.pow_log_le_self 2 (Int.natAbs_ne_zero.mpr h1)
+    have hp1 := Nat.pow_log_le_self 2 (Int.natAbs_ne_zero.mpr (hmem m hmF).1.1)
     have hp1' := Nat.lt_pow_succ_log_self (b := 2) (by norm_num) m.1.natAbs
     rw [← hq1] at hp1 hp1'
     rw [pow_succ] at hp1'
-    rw [hsc] at hle hlt
-    have hc1 := hcomp.1
-    have hc2 := hcomp.2
-    rw [hsc] at hc1 hc2
-    simp only [hφ, Finset.mem_product]
-    refine ⟨mem_intAnnulus ?_ ?_, mem_intAnnulus ?_ ?_, mem_intAnnulus ?_ ?_⟩
+    obtain ⟨hlt₂, hlt₃⟩ := max_lt_iff.mp (lt_two_mul_scaleM m)
+    simp only [hφ, Finset.mem_product, hA, ← hscale m hms]
+    refine ⟨mem_intAnnulus ?_ ?_, mem_scale_annulus ?_ ?_, mem_scale_annulus hcomp.2 hlt₃⟩
     · rw [← natAbs_cast]
       exact_mod_cast hp1
     · rw [← natAbs_cast]
-      have : m.1.natAbs ≤ 2 * 2 ^ q.1 := by omega
-      exact_mod_cast this
-    · rw [Int.cast_neg, abs_neg, ← natAbs_cast, div_le_iff₀ (by norm_num)]
-      have : 2 ^ q.2 ≤ 8 * m.2.1.natAbs := hc1
-      have : ((2 ^ q.2 : ℕ) : ℝ) ≤ 8 * (m.2.1.natAbs : ℝ) := by exact_mod_cast this
-      linarith
-    · rw [Int.cast_neg, abs_neg, ← natAbs_cast]
-      have : m.2.1.natAbs ≤ 8 * 2 ^ q.2 := by
-        have := le_max_left m.2.1.natAbs m.2.2.natAbs
-        omega
-      exact_mod_cast this
-    · rw [← natAbs_cast, div_le_iff₀ (by norm_num)]
-      have : 2 ^ q.2 ≤ 8 * m.2.2.natAbs := hc2
-      have : ((2 ^ q.2 : ℕ) : ℝ) ≤ 8 * (m.2.2.natAbs : ℝ) := by exact_mod_cast this
-      linarith
-    · rw [← natAbs_cast]
-      have : m.2.2.natAbs ≤ 8 * 2 ^ q.2 := by
-        have := le_max_right m.2.1.natAbs m.2.2.natAbs
-        omega
-      exact_mod_cast this
+      exact_mod_cast (show m.1.natAbs ≤ 2 * 2 ^ q.1 by omega)
+    · simpa only [Int.natAbs_neg] using hcomp.1
+    · simpa only [Int.natAbs_neg] using hlt₂
   have hĨ0 : ∀ x, 0 ≤ Ĩ x := fun x => smoothedTripleIntegral_nonneg _ _ _ _ _ _
   rw [h1, ← Finset.mul_sum, ← Finset.sum_image (g := φ) (f := Ĩ) hinj]
   calc c * ∑ x ∈ (s.filter Comparable).image φ, Ĩ x ≤ c * ∑ x ∈ A₁ ×ˢ A ×ˢ A, Ĩ x := by
@@ -653,38 +601,20 @@ private theorem exists_le_card_mul (W : Finset ℝ) (N : ℕ) (H : ℝ) (L : ℕ
     _ ≤ ((L : ℝ) + 1) ^ 2 * dyadicGroup W N H q :=
         mul_le_mul_of_nonneg_right hcard (dyadicGroup_nonneg _ _ _ _)
 
--- The number of dyadic scales is `≪_η T^{η/2}`.
+-- For `η > 0`, `1 ≤ T` and `K ≤ T`, the square of the number of dyadic scales is `≪_η T^η`.
 private theorem exists_log_bound {η : ℝ} (hη : 0 < η) : ∃ c : ℝ, 0 ≤ c ∧
     ∀ (T : ℝ) (K : ℕ), 1 ≤ T → (K : ℝ) ≤ T → ((Nat.log 2 K : ℝ) + 1) ^ 2 ≤ c * T ^ η := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨(2 / (η * Real.log 2) + 1) ^ 2, by positivity, fun T K hT hK => ?_⟩
-  have hT0 : 0 < T := by linarith
-  have hTe : 1 ≤ T ^ (η / 2) := Real.one_le_rpow hT (by positivity)
-  have hL : (Nat.log 2 K : ℝ) ≤ 2 / (η * Real.log 2) * T ^ (η / 2) := by
-    rcases Nat.eq_zero_or_pos K with rfl | hKpos
-    · simp only [Nat.log_zero_right, CharP.cast_eq_zero]
-      positivity
-    · have h2L : (2 : ℝ) ^ (Nat.log 2 K) ≤ T := by
-        have := Nat.pow_log_le_self 2 hKpos.ne'
-        calc (2 : ℝ) ^ (Nat.log 2 K) = ((2 ^ Nat.log 2 K : ℕ) : ℝ) := by push_cast; ring
-          _ ≤ K := by exact_mod_cast this
-          _ ≤ T := hK
-      have hlog : (Nat.log 2 K : ℝ) * Real.log 2 ≤ Real.log T := by
-        rw [← Real.log_pow]
-        exact Real.log_le_log (by positivity) h2L
-      have hlogT : Real.log T ≤ T ^ (η / 2) / (η / 2) :=
-        Real.log_le_rpow_div hT0.le (by positivity)
-      calc (Nat.log 2 K : ℝ) = Nat.log 2 K * Real.log 2 / Real.log 2 := by field_simp
-        _ ≤ Real.log T / Real.log 2 := by gcongr
-        _ ≤ T ^ (η / 2) / (η / 2) / Real.log 2 := by gcongr
-        _ = 2 / (η * Real.log 2) * T ^ (η / 2) := by field_simp
-  have h1 : (Nat.log 2 K : ℝ) + 1 ≤ (2 / (η * Real.log 2) + 1) * T ^ (η / 2) := by
-    nlinarith
-  calc ((Nat.log 2 K : ℝ) + 1) ^ 2 ≤ ((2 / (η * Real.log 2) + 1) * T ^ (η / 2)) ^ 2 := by
-        gcongr
-    _ = (2 / (η * Real.log 2) + 1) ^ 2 * T ^ η := by
-        rw [mul_pow, ← Real.rpow_natCast (T ^ (η / 2)), ← Real.rpow_mul hT0.le]
-        norm_num
+  obtain ⟨C, hC, hlog⟩ := natLog_two_add_one_le_rpow (half_pos hη)
+  refine ⟨C ^ 2, sq_nonneg _, fun T K hT hK => ?_⟩
+  have h := hlog (max K 1) (le_max_right _ _)
+  have hKT : ((max K 1 : ℕ) : ℝ) ≤ T := by simpa using max_le hK hT
+  have hL : Nat.log 2 K ≤ Nat.log 2 (max K 1) := Nat.log_mono_right (le_max_left _ _)
+  rw [Nat.cast_add, Nat.cast_one] at h
+  calc ((Nat.log 2 K : ℝ) + 1) ^ 2 ≤ ((Nat.log 2 (max K 1) : ℝ) + 1) ^ 2 := by gcongr
+    _ ≤ (C * (max K 1 : ℕ) ^ (η / 2)) ^ 2 := by gcongr
+    _ ≤ (C * T ^ (η / 2)) ^ 2 := by gcongr
+    _ = C ^ 2 * T ^ η := by
+      rw [mul_pow, sq (T ^ (η / 2)), ← Real.rpow_add (by positivity), add_halves]
 
 -- The trivial bound `|S_3| ≪ T^6`.
 private theorem exists_small_bound : ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∀ (N : ℕ) (W : Finset ℝ) (T : ℝ),
@@ -701,8 +631,7 @@ private theorem exists_small_bound : ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∀ (N : ℕ
       ‖gramTail N (t₁ - t₂) * gramTail N (t₂ - t₃) * gramTail N (t₃ - t₁)‖ ≤
         (N * max C 0) * (N * max C 0) * (N * max C 0) := by
     intro t₁ _ t₂ _ t₃ _
-    rw [norm_mul, norm_mul]
-    exact mul_mul_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (hg _) (hg _) (hg _)
+    exact norm_mul_le_of_le (norm_mul_le_of_le (hg _) (hg _)) (hg _)
   have h := norm_sum_sum_sum_le' hterm
   rw [cubicPiece3, tripleSum]
   have hA : 0 ≤ max C 0 := le_max_right _ _
@@ -767,24 +696,13 @@ public theorem threeTailExpansionBound : ThreeTailExpansionBound := by
         field_simp
       rw [this]
       gcongr
-    have hsum0 : 0 ≤ ∑ m₁ ∈ intAnnulus ((1 : ℕ) : ℝ) (2 * ((1 : ℕ) : ℝ)),
-        ∑ m₂ ∈ intAnnulus (((1 : ℕ) : ℝ) / 8) (8 * ((1 : ℕ) : ℝ)),
-          ∑ m₃ ∈ intAnnulus (((1 : ℕ) : ℝ) / 8) (8 * ((1 : ℕ) : ℝ)),
-            smoothedTripleIntegral W (T ^ η) (((1 : ℕ) : ℝ) * N) m₁ m₂ m₃ :=
-      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-        Finset.sum_nonneg fun _ _ => smoothedTripleIntegral_nonneg _ _ _ _ _ _
-    have hmain : 0 ≤ C * T ^ η * ((N : ℝ) ^ 2 / ((1 : ℕ) : ℝ)) *
-        ∑ m₁ ∈ intAnnulus ((1 : ℕ) : ℝ) (2 * ((1 : ℕ) : ℝ)),
-          ∑ m₂ ∈ intAnnulus (((1 : ℕ) : ℝ) / 8) (8 * ((1 : ℕ) : ℝ)),
-            ∑ m₃ ∈ intAnnulus (((1 : ℕ) : ℝ) / 8) (8 * ((1 : ℕ) : ℝ)),
-              smoothedTripleIntegral W (T ^ η) (((1 : ℕ) : ℝ) * N) m₁ m₂ m₃ := by
-      positivity
-    have hbound : ‖cubicPiece3 N W‖ ≤ C * T ^ (-100 : ℝ) :=
-      calc ‖cubicPiece3 N W‖ ≤ 8 * A₀ ^ 3 * T ^ 6 := hA₀ N W T hN hNT hcard
-        _ ≤ 8 * A₀ ^ 3 * (T₁ ^ 106 * T ^ (-100 : ℝ)) := by gcongr
-        _ = 8 * A₀ ^ 3 * T₁ ^ 106 * T ^ (-100 : ℝ) := by ring
-        _ ≤ C * T ^ (-100 : ℝ) := by gcongr; exact le_max_right _ _
-    linarith
+    rw [mul_assoc (C * T ^ η)]
+    refine le_add_of_nonneg_of_le (mul_nonneg (mul_nonneg hC0 hTη) ?_) ?_
+    · exact dyadicGroup_nonneg W N (T ^ η) (0, 0)
+    calc ‖cubicPiece3 N W‖ ≤ 8 * A₀ ^ 3 * T ^ 6 := hA₀ N W T hN hNT hcard
+      _ ≤ 8 * A₀ ^ 3 * (T₁ ^ 106 * T ^ (-100 : ℝ)) := by gcongr
+      _ = 8 * A₀ ^ 3 * T₁ ^ 106 * T ^ (-100 : ℝ) := by ring
+      _ ≤ C * T ^ (-100 : ℝ) := by gcongr; exact le_max_right _ _
   push Not at hsmall
   -- Large `T`.
   have h16 : 16 * T ^ η' ≤ T ^ η := by
@@ -874,15 +792,8 @@ public theorem threeTailExpansionBound : ThreeTailExpansionBound := by
       _ ≤ T := hKT
   · set G := dyadicGroup W N (T ^ η) q with hG
     have hG0 : 0 ≤ G := dyadicGroup_nonneg _ _ _ _
-    have hGeq : C * T ^ η * ((N : ℝ) ^ 2 / ((2 ^ q.2 : ℕ) : ℝ)) *
-        ∑ m₁ ∈ intAnnulus ((2 ^ q.1 : ℕ) : ℝ) (2 * ((2 ^ q.1 : ℕ) : ℝ)),
-          ∑ m₂ ∈ intAnnulus (((2 ^ q.2 : ℕ) : ℝ) / 8) (8 * ((2 ^ q.2 : ℕ) : ℝ)),
-            ∑ m₃ ∈ intAnnulus (((2 ^ q.2 : ℕ) : ℝ) / 8) (8 * ((2 ^ q.2 : ℕ) : ℝ)),
-              smoothedTripleIntegral W (T ^ η) (((2 ^ q.2 : ℕ) : ℝ) * N) m₁ m₂ m₃ =
-        C * T ^ η * G := by
-      rw [hG, dyadicGroup]
-      ring
-    rw [hGeq]
+    rw [mul_assoc (C * T ^ η)]
+    change ‖cubicPiece3 N W‖ ≤ C * T ^ η * G + C * T ^ (-100 : ℝ)
     have hcomp0 : 0 ≤ ∑ m ∈ F', compTerm W N (T ^ η) m :=
       Finset.sum_nonneg fun m _ => by
         unfold compTerm
