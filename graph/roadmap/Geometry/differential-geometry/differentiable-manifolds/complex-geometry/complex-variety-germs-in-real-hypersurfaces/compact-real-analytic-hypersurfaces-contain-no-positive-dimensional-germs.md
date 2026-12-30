@@ -15,13 +15,18 @@ For a compact real-analytic hypersurface $M\subseteq\mathbb C^n$, no point $q\in
 
 ## Proof depends on
 
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): a point of largest distance from the origin in the closure of the set of base points of such germs.
-- [A fixed neighborhood for complex variety germs in a real-analytic hypersurface](fixed-neighborhood-for-contained-varieties.md): subvarieties of one neighborhood of that point, contained in $M$, through base points close to it.
-- [A plurisubharmonic maximum on an irreducible analytic subvariety](../../../../../Analysis/potential-theory/maximum-principle-for-harmonic-functions/a-plurisubharmonic-maximum-on-an-irreducible-analytic-subvariety.md): applied to the real part of a complex linear function on an irreducible positive-dimensional piece of such a subvariety through a nearby base point.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): a point of largest distance from the origin in the closure of the set of base points of such germs, and a maximizing point of a continuous function on a compact part of that closure.
+- [A closed subset of a compact space is compact](../../../../../Topology/compactness/closed-subset-compact.md): the closure of the set of base points, and the closure of the set of points where that subvariety has positive local dimension, are compact as closed subsets of $M$.
+- [A fixed neighborhood for complex variety germs in a real-analytic hypersurface](fixed-neighborhood-for-contained-varieties.md): a subvariety of one neighborhood of the farthest point, contained in $M$, through a base point close to it.
+- [Finite irreducible decomposition of an analytic germ](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/irreducible-germs-and-plane-branches/finite-irreducible-decomposition.md): an irreducible component germ of positive dimension of that subvariety at the maximizing point.
+- [Local parametrization of an irreducible analytic germ](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/local-parametrization-of-an-irreducible-germ.md): item 1, for a representative of that component germ in a small neighborhood, with a connected dense set of regular points of positive dimension.
+- [Irreducibility of a subvariety and connectedness of its regular locus](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/irreducibility-and-connected-regular-locus.md): that representative is irreducible in the small neighborhood.
+- [A semipositive complex Hessian makes a C² function plurisubharmonic](../../../../../Analysis/complex-analysis/several-complex-variables/complex-hessian/line-tests-for-plurisubharmonicity/semipositive-hessian-implies-plurisubharmonic.md): the real part of a complex linear function plus a positive multiple of the squared distance to a point is plurisubharmonic, its complex Hessian being a positive multiple of the identity.
+- [A plurisubharmonic maximum on an irreducible analytic subvariety](../../../../../Analysis/potential-theory/maximum-principle-for-harmonic-functions/a-plurisubharmonic-maximum-on-an-irreducible-analytic-subvariety.md): applied on that representative to the real part of a complex linear function plus a small positive multiple of the squared distance to the farthest point.
 
 ## Expansion
 
-A good expansion adds a page, from a source that proves it, giving an irreducible positive-dimensional component of a complex analytic subvariety through a given point at which the subvariety has positive local dimension.
+A good expansion adds pages for three routine steps: a point at which a complex analytic subvariety has local dimension zero is an isolated point of it; a subvariety has connected regular locus when some connected set of its regular points is dense in it; and a function that is strictly plurisubharmonic, such as the one above, is not constant along any nonconstant holomorphic disc.
 
 ## Sources
 
