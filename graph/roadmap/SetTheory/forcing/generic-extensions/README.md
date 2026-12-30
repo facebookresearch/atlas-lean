@@ -17,6 +17,7 @@ these pages expand the
 - [Existence and uniqueness of valuation on a transitive set](valuation-on-a-transitive-set.md)
 - [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 - [Canonical names in the ground model](canonical-names-in-the-ground-model.md)
+- [Membership induction for ZF sets](membership-induction-for-zf-sets.md)
 - [Evaluation of canonical names](evaluation-of-canonical-names.md)
 - [Recursive forcing names](recursive-forcing-names.md)
 - [The forcing theorem](forcing-theorem.md)

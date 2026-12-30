@@ -15,14 +15,8 @@ $M \cup \{G\} \subseteq M[G]$.
 
 ## Proof depends on
 
-- [Foundation is equivalent to ∈-induction over ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
-- [Equality of Kuratowski pairs](../../axiomatic-set-theory/equality-of-kuratowski-pairs.md): the coordinate criterion for the pairs in the two names, stated for Mathlib's ZF sets.
-
-## Expansion
-
-- The first coordinates paired with conditions in $G$ in $\check x$ are exactly the names $\check y$ for $y\in x$.
-- The first coordinates paired with conditions in $G$ in $\dot G$ are exactly the names $\check p$ for $p\in G$.
-- The values of these two kinds of names give the two inclusions $M\subseteq M[G]$ and $\{G\}\subseteq M[G]$.
+- [Membership induction for ZF sets](membership-induction-for-zf-sets.md): for the check names, the induction takes place in the ambient universe with $G$ fixed. Transitivity of $M$ puts every $y\in x$ in $M$ when $x\in M$.
+- [Equality of Kuratowski pairs](../../axiomatic-set-theory/equality-of-kuratowski-pairs.md): in $\check x$ the first coordinates paired with a condition in $G$ are exactly $\check y$ for $y\in x$, since $1_P\in G$. In $\dot G$ they are exactly $\check p$ for $p\in G$: the second coordinate of $(\check p,p)$ selects the condition itself.
 
 ## Sources
 
