@@ -33,15 +33,6 @@ $$
 
 The tests in the three equations are independent. Traces are limits in $L^2(\Gamma)$ of boundary restrictions of compactly supported smooth functions on $\mathbb R^d$ converging to the given field in $H^1$. Surface measure is normalized Hausdorff measure of dimension $d-1$ (truncated to zero for $d=0$). For arbitrary inputs the derivative at a point of nondifferentiability and the integral of a nonintegrable function are taken to be zero.
 
-## Depends on
-
-- [Euclidean space](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Sobolev functions and their weak derivative witnesses](../../../cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-sobolev-witness.md)
-- [Bochner spaces of Sobolev functions](../../../cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-bochner-sobolev.md)
-- [Weak time derivatives in a dual space with initial values](../../../cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-weak-time-deriv-dual.md)
-- [Boundary surface measure](../../../cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/surface-measure.md)
-- [Sobolev boundary trace](../../../cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-trace-on.md)
-
 ## Sources
 
 - Harald Garcke and Kei Fong Lam, *Well-posedness of a Cahn–Hilliard system modelling tumour growth with chemotaxis and active transport*, [arXiv:1511.06143v2](https://arxiv.org/abs/1511.06143v2) (2016), system (1.1), Definition 2.1, (2.6a)–(2.6c), p. 7. The arXiv listing for v2, dated 25 May 2016, reports acceptance for publication (listing read 19 December 2026).
