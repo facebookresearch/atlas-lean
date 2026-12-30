@@ -13,7 +13,9 @@ import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 import Mathlib.Analysis.Complex.Cardinality
 import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.LinearAlgebra.Lagrange
+import MathlibExt.Algebra.Homology.CyclicModuleHomology
 import MathlibExt.AlgebraicGeometry.Modules.SectionsVanishingAtAllOrders
+import MathlibExt.AlgebraicGeometry.Modules.UnitStalk
 
 /-!
 # The obstruction theory induced on a component of the fixed scheme
@@ -903,157 +905,52 @@ end
 
 noncomputable section
 
-open CategoryTheory Limits Opposite Category
+open CategoryTheory HomologicalComplex
 
 universe u v
-variable {R : Type u} [Ring R]
-
-section short
-variable (S : ShortComplex (ModuleCat.{v} R))
-
-/-- The homology class of a cycle. -/
-private def cls (z : S.X₂) (hz : S.g z = 0) : S.homology :=
-  S.homologyπ (S.moduleCatCyclesIso.inv ⟨z, hz⟩)
-
-private theorem i_cyc (z : S.X₂) (hz : S.g z = 0) :
-    S.iCycles (S.moduleCatCyclesIso.inv ⟨z, hz⟩) = z :=
-  congr($(S.moduleCatCyclesIso_inv_iCycles) ⟨z, hz⟩)
-
-private theorem iCycles_injective : Function.Injective S.iCycles :=
-  (ModuleCat.mono_iff_injective _).1 inferInstance
-
-private theorem cls_surjective (h : S.homology) : ∃ z hz, cls S z hz = h := by
-  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective S.homologyπ).1 inferInstance h
-  have hc : S.g (S.iCycles c) = 0 := congr($(S.iCycles_g) c)
-  refine ⟨S.iCycles c, hc, ?_⟩
-  rw [cls]
-  congr 1
-  exact iCycles_injective S (i_cyc S _ hc)
-
-private theorem cls_eq_zero_iff (z : S.X₂) (hz : S.g z = 0) : cls S z hz = 0 ↔ ∃ y, S.f y = z := by
-  have ex : (ShortComplex.mk _ _ S.toCycles_comp_homologyπ).Exact :=
-    ShortComplex.exact_of_g_is_cokernel _ S.homologyIsCokernel
-  rw [ShortComplex.moduleCat_exact_iff] at ex
-  constructor
-  · intro h
-    obtain ⟨y, hy⟩ := ex _ h
-    refine ⟨y, ?_⟩
-    have := congrArg S.iCycles hy
-    rw [i_cyc] at this
-    rw [← this]
-    exact congr($(S.toCycles_i.symm) y)
-  · rintro ⟨y, rfl⟩
-    have h1 : S.moduleCatCyclesIso.inv ⟨S.f y, hz⟩ = S.toCycles y := by
-      apply iCycles_injective S
-      rw [i_cyc]
-      exact congr($(S.toCycles_i.symm) y)
-    rw [cls, h1]
-    exact congr($(S.toCycles_comp_homologyπ) y)
-
-private theorem cls_sub (z z' : S.X₂) (hz : S.g z = 0) (hz' : S.g z' = 0) :
-    cls S z hz - cls S z' hz' = cls S (z - z') (by rw [map_sub, hz, hz', sub_zero]) := by
-  rw [cls, cls, cls, ← map_sub]
-  congr 1
-  apply iCycles_injective S
-  rw [map_sub, i_cyc, i_cyc, i_cyc]
-
-variable {S}
-
-private theorem homologyMap_cls {S' : ShortComplex (ModuleCat.{v} R)} (φ : S ⟶ S') (z : S.X₂)
-    (hz : S.g z = 0) :
-    ShortComplex.homologyMap φ (cls S z hz) = cls S' (φ.τ₂ z) (by
-      have := congr($(φ.comm₂₃) z)
-      change S'.g (φ.τ₂ z) = 0
-      refine this.trans ?_
-      change φ.τ₃ (S.g z) = 0
-      rw [hz, map_zero]) := by
-  rw [cls, cls]
-  refine (congr($(ShortComplex.homologyπ_naturality φ) _)).trans ?_
-  change S'.homologyπ (ShortComplex.cyclesMap φ _) = _
-  congr 1
-  apply iCycles_injective S'
-  rw [i_cyc]
-  refine (congr($(ShortComplex.cyclesMap_i φ) _)).trans ?_
-  change φ.τ₂ (S.iCycles _) = _
-  rw [i_cyc]
-
-private theorem lift_boundary {S' : ShortComplex (ModuleCat.{v} R)} (φ : S ⟶ S')
-    [Mono (ShortComplex.homologyMap φ)] (z : S.X₂) (hz : S.g z = 0) (y : S'.X₁)
-    (h : S'.f y = φ.τ₂ z) : ∃ y', S.f y' = z := by
-  rw [← cls_eq_zero_iff S z hz]
-  apply (ModuleCat.mono_iff_injective (ShortComplex.homologyMap φ)).1 inferInstance
-  rw [homologyMap_cls]
-  refine Eq.trans ?_ (map_zero _).symm
-  rw [cls_eq_zero_iff]
-  exact ⟨y, h⟩
-
-private theorem lift_cycle {S' : ShortComplex (ModuleCat.{v} R)} (φ : S ⟶ S')
-    [Epi (ShortComplex.homologyMap φ)] (z : S'.X₂) (hz : S'.g z = 0) :
-    ∃ z', S.g z' = 0 ∧ ∃ y, S'.f y = z - φ.τ₂ z' := by
-  obtain ⟨c, hc⟩ := (ModuleCat.epi_iff_surjective (ShortComplex.homologyMap φ)).1 inferInstance
-    (cls S' z hz)
-  obtain ⟨z', hz', rfl⟩ := cls_surjective S c
-  refine ⟨z', hz', ?_⟩
-  rw [homologyMap_cls, eq_comm, ← sub_eq_zero, cls_sub, cls_eq_zero_iff] at hc
-  exact hc
-
-private theorem mono_homologyMap {S' : ShortComplex (ModuleCat.{v} R)} (φ : S ⟶ S')
-    (h : ∀ z, S.g z = 0 → ∀ y, S'.f y = φ.τ₂ z → ∃ y', S.f y' = z) :
-    Mono (ShortComplex.homologyMap φ) := by
-  rw [ModuleCat.mono_iff_injective, injective_iff_map_eq_zero]
-  intro c hc
-  obtain ⟨z, hz, rfl⟩ := cls_surjective S c
-  rw [homologyMap_cls, cls_eq_zero_iff] at hc
-  obtain ⟨y, hy⟩ := hc
-  exact (cls_eq_zero_iff S z hz).2 (h z hz y hy)
-
-private theorem epi_homologyMap {S' : ShortComplex (ModuleCat.{v} R)} (φ : S ⟶ S')
-    (h : ∀ z, S'.g z = 0 → ∃ z', S.g z' = 0 ∧ ∃ y, S'.f y = z - φ.τ₂ z') :
-    Epi (ShortComplex.homologyMap φ) := by
-  rw [ModuleCat.epi_iff_surjective]
-  intro c
-  obtain ⟨z, hz, rfl⟩ := cls_surjective S' c
-  obtain ⟨z', hz', y, hy⟩ := h z hz
-  refine ⟨cls S z' hz', ?_⟩
-  rw [homologyMap_cls, eq_comm, ← sub_eq_zero, cls_sub, cls_eq_zero_iff]
-  exact ⟨y, hy⟩
-
-end short
-
-section complex
-variable {ι : Type*} {c : ComplexShape ι} {K L : HomologicalComplex (ModuleCat.{v} R) c}
+variable {R : Type u} [Ring R] {ι : Type*} {c : ComplexShape ι}
+  {K L : HomologicalComplex (ModuleCat.{v} R) c}
   (f : K ⟶ L) {i j k : ι} (hi : c.prev j = i) (hk : c.next j = k)
 include hi hk
 
 private theorem cx_lift_boundary [Mono (HomologicalComplex.homologyMap f j)] (z : K.X j)
     (hz : K.d j k z = 0) (y : L.X i) (h : L.d i j y = f.f j z) : ∃ y', K.d i j y' = z := by
-  subst hi hk
-  have : Mono (ShortComplex.homologyMap
-    ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f)) :=
-    inferInstanceAs (Mono (HomologicalComplex.homologyMap f j))
-  exact lift_boundary ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f)
-    z hz y h
+  have h0 : K.moduleCatKerHomologyClass hk ⟨z, hz⟩ = 0 := by
+    apply (ModuleCat.mono_iff_injective (homologyMap f j)).1 inferInstance
+    rw [homologyMap_moduleCatKerHomologyClass, map_zero]
+    exact (L.exact_inclusion_moduleCatKerHomologyClass hk hi _).2 ⟨⟨_, y, rfl⟩, Subtype.ext h⟩
+  obtain ⟨⟨_, y', rfl⟩, hy'⟩ := (K.exact_inclusion_moduleCatKerHomologyClass hk hi _).1 h0
+  exact ⟨y', congrArg Subtype.val hy'⟩
 
 private theorem cx_lift_cycle [Epi (HomologicalComplex.homologyMap f j)] (z : L.X j)
     (hz : L.d j k z = 0) : ∃ z', K.d j k z' = 0 ∧ ∃ y, L.d i j y = z - f.f j z' := by
-  subst hi hk
-  have : Epi (ShortComplex.homologyMap
-    ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f)) :=
-    inferInstanceAs (Epi (HomologicalComplex.homologyMap f j))
-  exact lift_cycle ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f) z hz
+  obtain ⟨a, ha⟩ := (ModuleCat.epi_iff_surjective (homologyMap f j)).1 inferInstance
+    (L.moduleCatKerHomologyClass hk ⟨z, hz⟩)
+  obtain ⟨z', rfl⟩ := K.moduleCatKerHomologyClass_surjective hk a
+  rw [homologyMap_moduleCatKerHomologyClass, eq_comm, ← sub_eq_zero, ← map_sub] at ha
+  obtain ⟨⟨_, y, rfl⟩, hy⟩ := (L.exact_inclusion_moduleCatKerHomologyClass hk hi _).1 ha
+  exact ⟨z', z'.2, y, congrArg Subtype.val hy⟩
 
 private theorem cx_mono (h : ∀ z, K.d j k z = 0 → ∀ y, L.d i j y = f.f j z → ∃ y', K.d i j y' = z) :
     Mono (HomologicalComplex.homologyMap f j) := by
-  subst hi hk
-  exact mono_homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f) h
+  rw [ModuleCat.mono_iff_injective, injective_iff_map_eq_zero]
+  intro a ha
+  obtain ⟨z, rfl⟩ := K.moduleCatKerHomologyClass_surjective hk a
+  rw [homologyMap_moduleCatKerHomologyClass] at ha
+  obtain ⟨⟨_, y, rfl⟩, hy⟩ := (L.exact_inclusion_moduleCatKerHomologyClass hk hi _).1 ha
+  obtain ⟨y', hy'⟩ := h z z.2 y (congrArg Subtype.val hy)
+  exact (K.exact_inclusion_moduleCatKerHomologyClass hk hi z).2 ⟨⟨_, y', rfl⟩, Subtype.ext hy'⟩
 
 private theorem cx_epi
     (h : ∀ z, L.d j k z = 0 → ∃ z', K.d j k z' = 0 ∧ ∃ y, L.d i j y = z - f.f j z') :
     Epi (HomologicalComplex.homologyMap f j) := by
-  subst hi hk
-  exact epi_homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) c j).map f) h
-
-end complex
+  rw [ModuleCat.epi_iff_surjective]
+  intro a
+  obtain ⟨z, rfl⟩ := L.moduleCatKerHomologyClass_surjective hk a
+  obtain ⟨z', hz', y, hy⟩ := h z z.2
+  refine ⟨K.moduleCatKerHomologyClass hk ⟨z', hz'⟩, ?_⟩
+  rw [homologyMap_moduleCatKerHomologyClass, eq_comm, ← sub_eq_zero, ← map_sub]
+  exact (L.exact_inclusion_moduleCatKerHomologyClass hk hi _).2 ⟨⟨_, y, rfl⟩, Subtype.ext hy⟩
 
 end
 
@@ -1065,40 +962,8 @@ open CategoryTheory Limits Opposite TopologicalSpace _root_.AlgebraicGeometry
 
 variable {W : Scheme.{0}} (w : W)
 
-/-- A germ of ring and a germ of module are defined on a common neighbourhood. -/
-private theorem exists_common (M : W.Modules) (r : W.presheaf.stalk w)
-    (m : TopCat.Presheaf.stalk (C := Ab) M.presheaf w) :
-    ∃ (U : W.Opens) (hx : w ∈ U) (r' : Γ(W, U)) (m' : Γ(M, U)),
-      W.presheaf.germ U w hx r' = r ∧ TopCat.Presheaf.germ M.presheaf U w hx m' = m := by
-  obtain ⟨U, hU, r', rfl⟩ := W.presheaf.exists_germ_eq r
-  obtain ⟨V, hV, m', rfl⟩ := M.presheaf.exists_germ_eq m
-  refine ⟨U ⊓ V, ⟨hU, hV⟩, W.presheaf.map (homOfLE inf_le_left).op r',
-    M.presheaf.map (homOfLE inf_le_right).op m', ?_, ?_⟩
-  · exact W.presheaf.germ_res_apply _ _ _ _
-  · exact M.presheaf.germ_res_apply _ _ _ _
-
 /-- The stalk functor from modules on a scheme to modules over the local ring. -/
-private def stalkF : W.Modules ⥤ ModuleCat.{0} (W.presheaf.stalk w) where
-  obj M := ModuleCat.of _ (TopCat.Presheaf.stalk (C := Ab) M.presheaf w)
-  map {M N} φ := ModuleCat.ofHom
-    { toFun := (TopCat.Presheaf.stalkFunctor Ab w).map φ.mapPresheaf
-      map_add' := by intro a b; exact map_add _ _ _
-      map_smul' := by
-        intro r m
-        obtain ⟨U, hx, r', m', rfl, rfl⟩ := exists_common w M r m
-        rw [← Scheme.Modules.germ_smul]
-        erw [TopCat.Presheaf.stalkFunctor_map_germ_apply,
-          TopCat.Presheaf.stalkFunctor_map_germ_apply]
-        change _ = W.presheaf.germ U w hx r' • _
-        rw [← Scheme.Modules.germ_smul]
-        congr 1
-        exact φ.app_smul r' m' }
-  map_id M := by
-    ext x
-    exact congr($((TopCat.Presheaf.stalkFunctor Ab w).map_id M.presheaf) x)
-  map_comp {M N K} φ ψ := by
-    ext x
-    exact congr($((TopCat.Presheaf.stalkFunctor Ab w).map_comp φ.mapPresheaf ψ.mapPresheaf) x)
+private abbrev stalkF : W.Modules ⥤ ModuleCat.{0} (W.presheaf.stalk w) := Scheme.Modules.stalk w
 
 /-- The germ of a section. -/
 private def germ (M : W.Modules) (U : W.Opens) (hx : w ∈ U) : Γ(M, U) →+ (stalkF w).obj M :=
@@ -1106,227 +971,15 @@ private def germ (M : W.Modules) (U : W.Opens) (hx : w ∈ U) : Γ(M, U) →+ (s
 
 private theorem germ_map {M N : W.Modules} (φ : M ⟶ N) (U : W.Opens) (hx : w ∈ U) (m : Γ(M, U)) :
     (stalkF w).map φ (germ w M U hx m) = germ w N U hx (φ.app U m) :=
-  TopCat.Presheaf.stalkFunctor_map_germ_apply U w hx φ.mapPresheaf m
+  SheafOfModules.moduleStalk_map_germ W.sheaf w φ U hx m
 
-end
-
-/-! ### Skyscraper modules -/
-
-noncomputable section
-
-open CategoryTheory Limits Opposite TopologicalSpace _root_.AlgebraicGeometry
-
-variable {W : Scheme.{0}} (w : W)
-
-/-- The skyscraper presheaf of abelian groups. -/
-private def skyAb (N : ModuleCat.{0} (W.presheaf.stalk w)) : TopCat.Presheaf Ab W where
-  obj U := AddCommGrpCat.of (PLift (w ∈ U.unop) → N)
-  map f := AddCommGrpCat.ofHom
-    { toFun := fun n h => n ⟨f.unop.le h.down⟩
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
-private theorem skyAb_isSheaf (N : ModuleCat.{0} (W.presheaf.stalk w)) : (skyAb w N).IsSheaf := by
-  rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
-  intro ι U sf hsf
-  classical
-  have key : ∀ (i j : ι) (hi : w ∈ U i) (hj : w ∈ U j),
-      (sf i : PLift (w ∈ U i) → N) ⟨hi⟩ = (sf j : PLift (w ∈ U j) → N) ⟨hj⟩ := fun i j hi hj =>
-    congrFun (hsf i j) ⟨⟨hi, hj⟩⟩
-  refine ⟨fun h => (sf (Opens.mem_iSup.1 h.down).choose : PLift (w ∈ U _) → N)
-    ⟨(Opens.mem_iSup.1 h.down).choose_spec⟩, fun i => ?_, fun s hs => ?_⟩
-  · funext h
-    exact key _ _ _ _
-  · funext h
-    exact congrFun (hs (Opens.mem_iSup.1 h.down).choose) ⟨(Opens.mem_iSup.1 h.down).choose_spec⟩
-
-private instance instModuleSkyAb (N : ModuleCat.{0} (W.presheaf.stalk w)) (U : (Opens W)ᵒᵖ) :
-    Module (W.ringCatSheaf.obj.obj U) ((skyAb w N).obj U) :=
-  letI (h : PLift (w ∈ U.unop)) : Module (W.presheaf.obj U) N :=
-    Module.compHom N (W.presheaf.germ U.unop w h.down).hom
-  inferInstanceAs (Module (W.presheaf.obj U) (PLift (w ∈ U.unop) → N))
-
-/-- The skyscraper module. -/
-private def sky (N : ModuleCat.{0} (W.presheaf.stalk w)) : W.Modules where
-  val := PresheafOfModules.ofPresheaf (skyAb w N) (by
-    intro U V f r n
-    funext h
-    have e : (W.presheaf.germ V.unop w h.down).hom ((W.presheaf.map f).hom r) =
-        (W.presheaf.germ U.unop w (f.unop.le h.down)).hom r := by
-      have := W.presheaf.germ_res f.unop w h.down
-      exact congr($this r)
-    change (W.presheaf.germ U.unop w (f.unop.le h.down)).hom r •
-        (n : PLift (w ∈ U.unop) → N) ⟨f.unop.le h.down⟩ =
-      (W.presheaf.germ V.unop w h.down).hom ((W.presheaf.map f).hom r) •
-        (n : PLift (w ∈ U.unop) → N) ⟨f.unop.le h.down⟩
-    rw [e])
-  isSheaf := skyAb_isSheaf w N
-
-/-- Sections of the skyscraper module over an open containing the point. -/
-private def skyEval (N : ModuleCat.{0} (W.presheaf.stalk w)) (U : W.Opens) (hU : w ∈ U) :
-    Γ(sky w N, U) →+ N where
-  toFun n := (n : PLift (w ∈ U) → N) ⟨hU⟩
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-private theorem skyEval_smul (N : ModuleCat.{0} (W.presheaf.stalk w)) (U : W.Opens) (hU : w ∈ U)
-    (r : Γ(W, U)) (n : Γ(sky w N, U)) :
-    skyEval w N U hU (r • n) = W.presheaf.germ U w hU r • skyEval w N U hU n := rfl
-
-private theorem sky_ext (N : ModuleCat.{0} (W.presheaf.stalk w)) (U : W.Opens)
-    (n n' : Γ(sky w N, U))
-    (h : ∀ hU : w ∈ U, skyEval w N U hU n = skyEval w N U hU n') : n = n' :=
-  funext fun hU => h hU.down
-
-/-- Maps to a skyscraper module. -/
-private def toSky (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w))
-    (l : (stalkF w).obj M ⟶ N) :
-    M ⟶ sky w N where
-  val :=
-    { app U := ModuleCat.ofHom
-        (Y := (sky w N).val.obj U)
-        { toFun := fun (m : M.val.obj U) => (fun h => l (germ w M U.unop h.down m) :
-            PLift (w ∈ U.unop) → N)
-          map_add' := by
-            intro a b
-            funext h
-            change l (germ w M U.unop h.down (a + b)) =
-              l (germ w M U.unop h.down a) + l (germ w M U.unop h.down b)
-            rw [← map_add]
-            congr 1
-            exact map_add (germ w M U.unop h.down) a b
-          map_smul' := by
-            intro r m
-            funext h
-            change l (germ w M U.unop h.down (r • m)) = W.presheaf.germ U.unop w h.down r •
-              l (germ w M U.unop h.down m)
-            rw [← l.hom.map_smul]
-            congr 1
-            exact Scheme.Modules.germ_smul M w U.unop h.down r m }
-      naturality := by
-        intro U V f
-        ext m
-        funext h
-        change l (germ w M V.unop h.down (M.presheaf.map f m)) = l (germ w M U.unop _ m)
-        congr 1
-        exact TopCat.Presheaf.germ_res_apply M.presheaf f.unop w h.down m }
-
-private theorem skyEval_toSky (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w))
-    (l : (stalkF w).obj M ⟶ N) (U : W.Opens) (hU : w ∈ U) (m : Γ(M, U)) :
-    skyEval w N U hU ((toSky w M N l).app U m) = l (germ w M U hU m) := rfl
-
-/-- Two maps out of a stalk agree if they agree on germs. -/
-private theorem stalkF_hom_ext {M : W.Modules} {N : ModuleCat.{0} (W.presheaf.stalk w)}
-    (f g : (stalkF w).obj M ⟶ N)
-    (h : ∀ (U : W.Opens) (hU : w ∈ U) (m : Γ(M, U)), f (germ w M U hU m) = g (germ w M U hU m)) :
-    f = g := by
-  ext x
-  obtain ⟨U, hU, m, rfl⟩ := M.presheaf.exists_germ_eq x
-  exact h U hU m
-
-/-- The map from the stalk attached to a map to a skyscraper module. -/
-private def fromSkyAb (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w)) (f : M ⟶ sky w N) :
-    TopCat.Presheaf.stalk (C := Ab) M.presheaf w ⟶ AddCommGrpCat.of N :=
-  colimit.desc _
-    { pt := AddCommGrpCat.of N
-      ι :=
-        { app := fun U => AddCommGrpCat.ofHom ((skyEval w N _ U.unop.property).comp (f.app _).hom)
-          naturality := fun U V i => by
-            ext m
-            change skyEval w N _ _ (f.app _ (M.presheaf.map _ m)) = skyEval w N _ _ (f.app _ m)
-            have := congr($(f.mapPresheaf.naturality ((OpenNhds.inclusion w).map i.unop).op) m)
-            erw [this]
-            rfl } }
-
-private theorem fromSkyAb_germ (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w))
-    (f : M ⟶ sky w N)
-    (U : W.Opens) (hU : w ∈ U) (m : Γ(M, U)) :
-    fromSkyAb w M N f (germ w M U hU m) = skyEval w N U hU (f.app U m) := by
-  have := colimit.ι_desc (F := (OpenNhds.inclusion w).op ⋙ M.presheaf)
-    { pt := AddCommGrpCat.of N
-      ι :=
-        { app := fun U => AddCommGrpCat.ofHom ((skyEval w N _ U.unop.property).comp (f.app _).hom)
-          naturality := fun U V i => by
-            ext m
-            change skyEval w N _ _ (f.app _ (M.presheaf.map _ m)) = skyEval w N _ _ (f.app _ m)
-            have := congr($(f.mapPresheaf.naturality ((OpenNhds.inclusion w).map i.unop).op) m)
-            erw [this]
-            rfl } } (op ⟨U, hU⟩)
-  exact congr($this m)
-
-/-- The linear map from the stalk attached to a map to a skyscraper module. -/
-private def fromSky (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w)) (f : M ⟶ sky w N) :
-    (stalkF w).obj M ⟶ N :=
-  ModuleCat.ofHom
-    { toFun := fromSkyAb w M N f
-      map_add' := fun a b => map_add (fromSkyAb w M N f).hom a b
-      map_smul' := by
-        intro r m
-        obtain ⟨U, hx, r', m', rfl, rfl⟩ := exists_common w M r m
-        rw [← Scheme.Modules.germ_smul]
-        change fromSkyAb w M N f (germ w M U hx (r' • m')) =
-          W.presheaf.germ U w hx r' • fromSkyAb w M N f (germ w M U hx m')
-        rw [fromSkyAb_germ, fromSkyAb_germ, f.app_smul, skyEval_smul] }
-
-private theorem fromSky_germ (M : W.Modules) (N : ModuleCat.{0} (W.presheaf.stalk w))
-    (f : M ⟶ sky w N)
-    (U : W.Opens) (hU : w ∈ U) (m : Γ(M, U)) :
-    fromSky w M N f (germ w M U hU m) = skyEval w N U hU (f.app U m) :=
-  fromSkyAb_germ w M N f U hU m
-
-/-- Functoriality of skyscraper modules. -/
-private def skyMap {N N' : ModuleCat.{0} (W.presheaf.stalk w)} (l : N ⟶ N') : sky w N ⟶ sky w N' :=
-  toSky w _ _ (fromSky w _ _ (𝟙 (sky w N)) ≫ l)
-
-private theorem skyEval_skyMap {N N' : ModuleCat.{0} (W.presheaf.stalk w)} (l : N ⟶ N')
-    (U : W.Opens)
-    (hU : w ∈ U) (n : Γ(sky w N, U)) :
-    skyEval w N' U hU ((skyMap w l).app U n) = l (skyEval w N U hU n) :=
-  (skyEval_toSky w _ _ _ U hU n).trans
-    (congrArg l (fromSky_germ w _ _ (𝟙 (sky w N)) U hU n))
-
-/-- The skyscraper functor. -/
-private def skyF : ModuleCat.{0} (W.presheaf.stalk w) ⥤ W.Modules where
-  obj N := sky w N
-  map l := skyMap w l
-  map_id N := by
-    ext U n
-    exact sky_ext w _ _ _ _ fun hU => skyEval_skyMap w (𝟙 N) U hU n
-  map_comp {N N' N''} l l' := by
-    ext U n
-    refine sky_ext w _ _ _ _ fun hU => ?_
-    refine (skyEval_skyMap w (l ≫ l') U hU n).trans ?_
-    refine Eq.trans ?_ (skyEval_skyMap w l' U hU ((skyMap w l).app U n)).symm
-    rw [skyEval_skyMap]
-    rfl
-
-/-- The stalk functor is left adjoint to the skyscraper functor. -/
-private def stalkSkyAdj : stalkF w ⊣ skyF w :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := fun M N =>
-        { toFun := toSky w M N
-          invFun := fromSky w M N
-          left_inv := fun l => stalkF_hom_ext w _ _ fun U hU m => by
-            rw [fromSky_germ, skyEval_toSky]
-          right_inv := fun f => by
-            ext U m
-            exact sky_ext w _ _ _ _ fun hU =>
-              (skyEval_toSky w M N _ U hU m).trans (fromSky_germ w M N f U hU m) }
-      homEquiv_naturality_left_symm := fun {M' M N} f g => stalkF_hom_ext w _ _ fun U hU m => by
-        refine (fromSky_germ w M' N (f ≫ g) U hU m).trans ?_
-        refine Eq.trans ?_ (congrArg (fromSky w M N g) (germ_map w f U hU m)).symm
-        exact (fromSky_germ w M N g U hU (f.app U m)).symm
-      homEquiv_naturality_right := fun {M N N'} l l' => by
-        ext U m
-        refine sky_ext w _ _ _ _ fun hU => ?_
-        refine (skyEval_toSky w M N' (l ≫ l') U hU m).trans ?_
-        refine Eq.trans ?_ (skyEval_skyMap w l' U hU ((toSky w M N l).app U m)).symm
-        rw [skyEval_toSky]
-        rfl }
-
-private instance instStalkIsLeftAdjoint : (stalkF w).IsLeftAdjoint := (stalkSkyAdj w).isLeftAdjoint
+private theorem epi_of_stalk {M N : W.Modules} (φ : M ⟶ N) (h : ∀ w : W, Epi ((stalkF w).map φ)) :
+    Epi φ := by
+  rw [Preadditive.epi_iff_isZero_cokernel]
+  refine Scheme.Modules.isZero_of_stalk _ fun w => ?_
+  have := h w
+  exact ((Preadditive.epi_iff_isZero_cokernel ((stalkF w).map φ)).1 this).of_iso
+    (PreservesCokernel.iso (stalkF w) φ)
 
 end
 
@@ -1350,211 +1003,55 @@ private def unitSec (M : X.Modules) (U : X.Opens) :
     Γ(M, U) →+ Γ((Scheme.Modules.pullback f).obj M, f ⁻¹ᵁ U) :=
   (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).app U).hom
 
-/-- The identification of a pushed skyscraper module. -/
-private def skyPush (N : ModuleCat.{0} (W.presheaf.stalk w)) :
-    sky (f w) ((ModuleCat.restrictScalars (locMap f w)).obj N) ⟶
-      (Scheme.Modules.pushforward f).obj (sky w N) where
-  val :=
-    { app U := ModuleCat.ofHom
-        (X := (sky (f w) ((ModuleCat.restrictScalars (locMap f w)).obj N)).val.obj U)
-        (Y := ((Scheme.Modules.pushforward f).obj (sky w N)).val.obj U)
-        { toFun := fun n => n
-          map_add' := fun _ _ => rfl
-          map_smul' := by
-            intro r n
-            funext h
-            change locMap f w (X.presheaf.germ U.unop (f w) h.down r) •
-                ((n : PLift (f w ∈ U.unop) → N) h) =
-              W.presheaf.germ (f ⁻¹ᵁ U.unop) w h.down (f.app U.unop r) •
-                ((n : PLift (f w ∈ U.unop) → N) h)
-            rw [locMap_germ] }
-      naturality := by intro U V g; rfl }
+/-- The stalk of a pullback, as a natural isomorphism. -/
+private abbrev pullNat : Scheme.Modules.pullback f ⋙ stalkF w ≅
+    stalkF (f w) ⋙ ModuleCat.extendScalars (locMap f w) :=
+  Scheme.Modules.pullbackStalk w f
 
 /-- The natural semilinear map from the stalk to the stalk of the pullback. -/
 private def pullLin (M : X.Modules) : (stalkF (f w)).obj M ⟶
     (ModuleCat.restrictScalars (locMap f w)).obj
       ((stalkF w).obj ((Scheme.Modules.pullback f).obj M)) :=
-  fromSky (f w) M _ ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
-    (Scheme.Modules.pushforward f).map (toSky w _ _ (𝟙 _)) ≫
-      { val :=
-          { app U := ModuleCat.ofHom
-              (Y := (sky (f w) ((ModuleCat.restrictScalars (locMap f w)).obj
-                ((stalkF w).obj ((Scheme.Modules.pullback f).obj M)))).val.obj U)
-              (X := ((Scheme.Modules.pushforward f).obj (sky w
-                ((stalkF w).obj ((Scheme.Modules.pullback f).obj M)))).val.obj U)
-              { toFun := fun n => n
-                map_add' := fun _ _ => rfl
-                map_smul' := by
-                  intro r n
-                  exact (((skyPush f w ((stalkF w).obj
-                    ((Scheme.Modules.pullback f).obj M))).val.app U).hom.map_smul r n).symm }
-            naturality := by intro U V g; rfl } })
+  (ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _ ((pullNat f w).inv.app M)
 
 private theorem pullLin_germ (M : X.Modules) (U : X.Opens) (hU : f w ∈ U) (m : Γ(M, U)) :
-    pullLin f w M (germ (f w) M U hU m) = germ w _ (f ⁻¹ᵁ U) hU (unitSec f M U m) :=
-  fromSky_germ (f w) M _ _ U hU m
-
-private theorem unitSec_naturality {M N : X.Modules} (φ : M ⟶ N) (U : X.Opens) (m : Γ(M, U)) :
-    unitSec f N U (φ.app U m) =
-      ((Scheme.Modules.pullback f).map φ).app (f ⁻¹ᵁ U) (unitSec f M U m) :=
-  congr($(congrArg (fun g : M ⟶ (Scheme.Modules.pushforward f).obj
-      ((Scheme.Modules.pullback f).obj N) => g.app U)
-    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality φ)) m)
+    pullLin f w M (germ (f w) M U hU m) = germ w _ (f ⁻¹ᵁ U) hU (unitSec f M U m) := by
+  have h := SheafOfModules.unit_pullStalk f.base W.sheaf X.sheaf f.toRingCatSheafHom w (locMap f w)
+    (fun U => locMap_germ f w U) M
+  refine (congrArg ((pullNat f w).inv.app M) congr($h (germ (f w) M U hU m)).symm).trans ?_
+  refine congr($((pullNat f w).hom_inv_id_app M) _).trans ?_
+  exact (congrArg _ (germ_map (f w) _ U hU m)).trans
+    (SheafOfModules.pushStalkHom_germ f.base W.sheaf X.sheaf f.toRingCatSheafHom w (locMap f w)
+      (fun U => locMap_germ f w U) _ U hU _)
 
 private theorem pullLin_naturality {M N : X.Modules} (φ : M ⟶ N) :
     (stalkF (f w)).map φ ≫ pullLin f w N =
       pullLin f w M ≫ (ModuleCat.restrictScalars (locMap f w)).map
         ((stalkF w).map ((Scheme.Modules.pullback f).map φ)) := by
-  refine stalkF_hom_ext (f w) _ _ fun U hU m => ?_
-  refine (congrArg (pullLin f w N) (germ_map (f w) φ U hU m)).trans ?_
-  rw [pullLin_germ, unitSec_naturality]
-  refine Eq.symm ((congrArg ((stalkF w).map ((Scheme.Modules.pullback f).map φ))
-    (pullLin_germ f w M U hU m)).trans ?_)
-  exact germ_map w _ _ _ _
-
-/-- The base-change comparison for stalks of a pullback. -/
-private def pullCmp (M : X.Modules) :
-    (ModuleCat.extendScalars (locMap f w)).obj ((stalkF (f w)).obj M) ⟶
-    (stalkF w).obj ((Scheme.Modules.pullback f).obj M) :=
-  ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _).symm (pullLin f w M)
-
-private theorem homEquiv_pullCmp (M : X.Modules) {N : ModuleCat.{0} (W.presheaf.stalk w)}
-    (l : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) ⟶ N) :
-    (ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _ (pullCmp f w M ≫ l) =
-      pullLin f w M ≫ (ModuleCat.restrictScalars (locMap f w)).map l := by
-  rw [Adjunction.homEquiv_naturality_right, pullCmp, Equiv.apply_symm_apply]
-
-/-- The combined adjunction on sections. -/
-private theorem homEquiv_sec (M : X.Modules) {N : ModuleCat.{0} (W.presheaf.stalk w)}
-    (l : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) ⟶ N) (U : X.Opens) (hU : f w ∈ U)
-    (m : Γ(M, U)) :
-    skyEval w N (f ⁻¹ᵁ U) hU
-      (((((Scheme.Modules.pullbackPushforwardAdjunction f).comp (stalkSkyAdj w)).homEquiv M N) l :
-        M ⟶ (Scheme.Modules.pushforward f).obj (sky w N)).app U m) =
-      l (pullLin f w M (germ (f w) M U hU m)) := by
-  have h1 : (stalkSkyAdj w).homEquiv ((Scheme.Modules.pullback f).obj M) N l = toSky w _ _ l := by
-    simp [stalkSkyAdj]
-    rfl
-  have h2 : (((Scheme.Modules.pullbackPushforwardAdjunction f).comp (stalkSkyAdj w)).homEquiv
-      M N) l = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
-        (Scheme.Modules.pushforward f).map (toSky w _ _ l) := by
-    rw [Adjunction.comp_homEquiv, Equiv.trans_apply, h1]
-    exact (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv_unit
-      (X := M) (Y := sky w N) (f := toSky w _ _ l)
-  refine Eq.trans ?_ (congrArg l (pullLin_germ f w M U hU m)).symm
-  refine (congrArg (fun k : M ⟶ (Scheme.Modules.pushforward f).obj (sky w N) =>
-    skyEval w N (f ⁻¹ᵁ U) hU (k.app U m)) h2).trans ?_
-  exact skyEval_toSky w _ _ _ (f ⁻¹ᵁ U) hU _
+  rw [pullLin, pullLin, ← Adjunction.homEquiv_naturality_left,
+    ← Adjunction.homEquiv_naturality_right]
+  exact congrArg _ ((pullNat f w).inv.naturality φ)
 
 /-- A map out of the stalk of a pullback is determined by the semilinear map it induces. -/
 private theorem stalk_pullback_hom_ext (M : X.Modules) {N : ModuleCat.{0} (W.presheaf.stalk w)}
     (l l' : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) ⟶ N)
     (h : ∀ m, l (pullLin f w M m) = l' (pullLin f w M m)) : l = l' := by
-  apply ((((Scheme.Modules.pullbackPushforwardAdjunction f).comp (stalkSkyAdj w)).homEquiv
-    M N)).injective
-  ext U m
-  refine sky_ext w _ _ _ _ fun hU => ?_
-  exact (homEquiv_sec f w M l U hU m).trans ((h _).trans (homEquiv_sec f w M l' U hU m).symm)
+  rw [← cancel_epi ((pullNat f w).inv.app M)]
+  apply ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right]
+  ext m
+  exact h m
 
 private theorem exists_stalk_pullback_hom (M : X.Modules) {N : ModuleCat.{0} (W.presheaf.stalk w)}
     (g : (stalkF (f w)).obj M ⟶ (ModuleCat.restrictScalars (locMap f w)).obj N) :
     ∃ l : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) ⟶ N,
       ∀ m, l (pullLin f w M m) = g m := by
-  let e := ((Scheme.Modules.pullbackPushforwardAdjunction f).comp (stalkSkyAdj w)).homEquiv M N
-  refine ⟨e.symm (toSky (f w) M _ g ≫ skyPush f w N), fun m => ?_⟩
-  obtain ⟨U, hU, m, rfl⟩ := M.presheaf.exists_germ_eq m
-  refine (homEquiv_sec f w M _ U hU m).symm.trans ?_
-  have h := congrArg (fun k : M ⟶ (Scheme.Modules.pushforward f).obj (sky w N) =>
-    skyEval w N (f ⁻¹ᵁ U) hU (k.app U m))
-    (e.apply_symm_apply (toSky (f w) M _ g ≫ skyPush f w N))
-  exact h
-
-private instance instIsIsoPullCmp (M : X.Modules) : IsIso (pullCmp f w M) := by
-  rw [isIso_iff_coyoneda_map_bijective]
-  intro N
-  constructor
-  · intro l l' h
-    refine stalk_pullback_hom_ext f w M l l' fun m => ?_
-    have h' := congrArg ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _) h
-    simp only [homEquiv_pullCmp] at h'
-    exact congr($h' m)
-  · intro g
-    obtain ⟨l, hl⟩ := exists_stalk_pullback_hom f w M
-      ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _ g)
-    refine ⟨l, ?_⟩
-    apply ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _).injective
-    dsimp only
-    rw [homEquiv_pullCmp]
-    ext m
-    exact hl m
-
-end
-
-/-! ### Exactness of the stalk functor -/
-
-noncomputable section
-
-open CategoryTheory Limits Opposite TopologicalSpace _root_.AlgebraicGeometry
-
-variable {W : Scheme.{0}} (w : W)
-
-/-- The stalk functor on underlying abelian groups. -/
-private def stalkFForget : stalkF w ⋙ forget₂ (ModuleCat.{0} (W.presheaf.stalk w)) Ab ≅
-    SheafOfModules.toSheaf W.ringCatSheaf ⋙
-      (TopCat.Sheaf.forget Ab W.carrier ⋙ TopCat.Presheaf.stalkFunctor Ab w) :=
-  NatIso.ofComponents (fun M => Iso.refl _) (by intros; rfl)
-
-private instance instStalkFiniteLimits : PreservesFiniteLimits (stalkF w) := by
-  have h : PreservesFiniteLimits
-      (stalkF w ⋙ forget₂ (ModuleCat.{0} (W.presheaf.stalk w)) Ab) := by
-    have : PreservesFiniteLimits (TopCat.Sheaf.forget Ab W.carrier ⋙
-        TopCat.Presheaf.stalkFunctor Ab w) := inferInstance
-    have h2 : PreservesFiniteLimits (SheafOfModules.toSheaf W.ringCatSheaf) := inferInstance
-    have h3 := comp_preservesFiniteLimits (SheafOfModules.toSheaf W.ringCatSheaf)
-      (TopCat.Sheaf.forget Ab W.carrier ⋙ TopCat.Presheaf.stalkFunctor Ab w)
-    exact @preservesFiniteLimits_of_natIso _ _ _ _ _ _ (stalkFForget w).symm h3
-  exact preservesFiniteLimits_of_reflects_of_preserves _
-    (forget₂ (ModuleCat.{0} (W.presheaf.stalk w)) Ab)
-
-private instance instStalkFiniteColimits : PreservesFiniteColimits (stalkF w) := inferInstance
-private instance instStalkAdditive : (stalkF w).Additive where
-  map_add {M N φ ψ} := stalkF_hom_ext w _ _ fun U hU m => by
-    rw [germ_map]
-    refine Eq.trans ?_ (congrArg₂ (· + ·) (germ_map w φ U hU m) (germ_map w ψ U hU m)).symm
-    exact map_add (germ w N U hU) (φ.app U m) (ψ.app U m)
-private instance instStalkPreservesHomology : (stalkF w).PreservesHomology := inferInstance
-
-private theorem isZero_of_stalk (M : W.Modules) (h : ∀ w : W, IsZero ((stalkF w).obj M)) :
-    IsZero M := by
-  rw [IsZero.iff_id_eq_zero]
-  ext U s
-  change s = 0
-  refine TopCat.Presheaf.section_ext ⟨M.presheaf, M.isSheaf⟩ U s 0 fun x hx => ?_
-  have := (ModuleCat.isZero_iff_subsingleton.1 (h x))
-  exact this.elim (α := (stalkF x).obj M) _ _
-
-private theorem mono_of_stalk {M N : W.Modules} (φ : M ⟶ N) (h : ∀ w : W, Mono ((stalkF w).map φ)) :
-    Mono φ := by
-  rw [Preadditive.mono_iff_isZero_kernel]
-  refine isZero_of_stalk _ fun w => ?_
-  have := h w
-  exact ((Preadditive.mono_iff_isZero_kernel ((stalkF w).map φ)).1 this).of_iso
-    (PreservesKernel.iso (stalkF w) φ)
-
-private theorem epi_of_stalk {M N : W.Modules} (φ : M ⟶ N) (h : ∀ w : W, Epi ((stalkF w).map φ)) :
-    Epi φ := by
-  rw [Preadditive.epi_iff_isZero_cokernel]
-  refine isZero_of_stalk _ fun w => ?_
-  have := h w
-  exact ((Preadditive.epi_iff_isZero_cokernel ((stalkF w).map φ)).1 this).of_iso
-    (PreservesCokernel.iso (stalkF w) φ)
-
-private theorem isIso_of_stalk {M N : W.Modules} (φ : M ⟶ N)
-    (h : ∀ w : W, IsIso ((stalkF w).map φ)) :
-    IsIso φ := by
-  have := mono_of_stalk φ fun w => inferInstance
-  have := epi_of_stalk φ fun w => inferInstance
-  exact isIso_of_mono_of_epi φ
+  let adj := ModuleCat.extendRestrictScalarsAdj (locMap f w)
+  refine ⟨(pullNat f w).hom.app M ≫ (adj.homEquiv _ _).symm g, fun m => ?_⟩
+  have h := adj.homEquiv_naturality_right ((pullNat f w).inv.app M)
+    ((pullNat f w).hom.app M ≫ (adj.homEquiv _ _).symm g)
+  rw [Iso.inv_hom_id_app_assoc, Equiv.apply_symm_apply] at h
+  exact congr($h.symm m)
 
 end
 
@@ -1748,16 +1245,6 @@ variable {W X : Scheme.{0}} (f : W ⟶ X) (w : W)
 /-- Pullback of complexes, before deriving. -/
 private abbrev PC : Complex X ⥤ Complex W :=
   (Scheme.Modules.pullback f).mapHomologicalComplex (.up ℤ)
-
-/-- The stalk of a pullback, as a natural isomorphism. -/
-private def pullNat : Scheme.Modules.pullback f ⋙ stalkF w ≅
-    stalkF (f w) ⋙ ModuleCat.extendScalars (locMap f w) :=
-  (NatIso.ofComponents (fun M => asIso (pullCmp f w M)) (fun {M N} φ => by
-    apply ((ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _).injective
-    dsimp
-    rw [Adjunction.homEquiv_naturality_left, homEquiv_pullCmp]
-    rw [pullCmp, Equiv.apply_symm_apply]
-    exact pullLin_naturality f w φ)).symm
 
 private instance instExtendScalarsAdditive : (ModuleCat.extendScalars (locMap f w)).Additive :=
   (ModuleCat.extendRestrictScalarsAdj (locMap f w)).left_adjoint_additive
@@ -1984,8 +1471,8 @@ private theorem pl_hom_ext (M : X.Modules) {N : Type} [AddCommGroup N]
     (l l' : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) →ₗ[W.presheaf.stalk w] N)
     (hl : ∀ m, l (pl f w x h M m) = l' (pl f w x h M m)) : l = l' := by
   subst h
-  have := stalk_pullback_hom_ext f w M (N := ModuleCat.of _ N) (ModuleCat.ofHom l)
-    (ModuleCat.ofHom l') hl
+  have := stalk_pullback_hom_ext f w M (N := ModuleCat.of _ N)
+    (ModuleCat.ofHom (R := W.presheaf.stalk w) l) (ModuleCat.ofHom (R := W.presheaf.stalk w) l') hl
   exact congrArg ModuleCat.Hom.hom this
 
 private theorem pl_span (M : X.Modules) (y : (stalkF w).obj ((Scheme.Modules.pullback f).obj M)) :
@@ -5122,91 +4609,26 @@ open MathlibExt.AlgebraicGeometry.CurveVectorBundles
 
 variable {X : Scheme.{0}}
 
-/-- The structure module. -/
-private def unitM (X : Scheme.{0}) : X.Modules := SheafOfModules.unit X.ringCatSheaf
-
-/-- The stalk of the structure module. -/
-private def stalkUnitLin (x : X) : ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x) ⟶
-    (stalkF x).obj (unitM X) :=
-  ModuleCat.ofHom (LinearMap.toSpanSingleton (X.presheaf.stalk x) _
-    (germ x (unitM X) ⊤ trivial (1 : Γ(X, ⊤))))
-
-private theorem stalkUnitLin_germ (x : X) (U : X.Opens) (hU : x ∈ U) (r : Γ(X, U)) :
-    stalkUnitLin x (X.presheaf.germ U x hU r) =
-      germ x (unitM X) U hU r := by
-  let M : X.Modules := unitM X
-  change X.presheaf.germ U x hU r • germ x M ⊤ trivial (1 : Γ(X, ⊤)) = _
-  have h : germ x M ⊤ trivial (1 : Γ(X, ⊤)) = germ x M U hU (1 : Γ(X, U)) := by
-    have := TopCat.Presheaf.germ_res_apply M.presheaf (homOfLE le_top : U ⟶ ⊤) x hU (1 : Γ(X, ⊤))
-    refine this.symm.trans ?_
-    congr 1
-    exact map_one (X.presheaf.map (homOfLE le_top : U ⟶ ⊤).op).hom
-  rw [h]
-  refine (Scheme.Modules.germ_smul M x U hU r (1 : Γ(X, U))).symm.trans ?_
-  congr 1
-  exact mul_one r
-
-private theorem stalkUnitLin_bijective (x : X) : Function.Bijective (stalkUnitLin x) := by
-  let M : X.Modules := unitM X
-  constructor
-  · rw [injective_iff_map_eq_zero]
-    intro a ha
-    obtain ⟨U, hU, r, rfl⟩ := X.presheaf.exists_germ_eq a
-    rw [stalkUnitLin_germ] at ha
-    have ha' : TopCat.Presheaf.germ M.presheaf U x hU r =
-        TopCat.Presheaf.germ M.presheaf U x hU (0 : Γ(M, U)) := ha.trans (map_zero _).symm
-    obtain ⟨V, hV, i, j, h⟩ := M.presheaf.germ_eq x hU hU _ _ ha'
-    have h' : X.presheaf.map i.op r = 0 := h.trans (map_zero (M.presheaf.map j.op).hom)
-    have := X.presheaf.germ_res_apply i x hV r
-    rw [← this, h', map_zero]
-  · intro m
-    obtain ⟨U, hU, r, rfl⟩ := M.presheaf.exists_germ_eq m
-    exact ⟨X.presheaf.germ U x hU r, stalkUnitLin_germ x U hU r⟩
-
 private theorem stalk_trivialBundle (x : X) (r : ℕ) :
     Module.Free (X.presheaf.stalk x) ((stalkF x).obj (trivialBundle X r)) := by
-  have : IsIso (stalkUnitLin x) := (ConcreteCategory.isIso_iff_bijective _).2
-    (stalkUnitLin_bijective x)
   let e : (stalkF x).obj (trivialBundle X r) ≅
       ModuleCat.of (X.presheaf.stalk x) (Fin r → X.presheaf.stalk x) :=
-    PreservesCoproduct.iso (stalkF x) (fun _ : Fin r => (unitM X))
-      ≪≫ Sigma.mapIso (fun _ => (asIso (stalkUnitLin x)).symm) ≪≫
+    PreservesCoproduct.iso (stalkF x) (fun _ : Fin r => SheafOfModules.unit X.ringCatSheaf)
+      ≪≫ Sigma.mapIso (fun _ => (Scheme.Modules.unitStalkEquiv x).symm.toModuleIso) ≪≫
       (biproduct.isoCoproduct _).symm ≪≫ ModuleCat.biproductIsoPi _
   exact Module.Free.of_equiv e.toLinearEquiv.symm
 
 private theorem pullLin_bijective {W : Scheme.{0}} (f : W ⟶ X) (w : W)
     (h : Function.Bijective (locMap f w)) (M : X.Modules) :
     Function.Bijective (pullLin f w M) := by
-  let e : X.presheaf.stalk (f w) ≃+* W.presheaf.stalk w := RingEquiv.ofBijective _ h
-  have he : ∀ a, locMap f w (e.symm a) = a := fun a => e.apply_symm_apply a
-  let N : ModuleCat.{0} (W.presheaf.stalk w) :=
-    (ModuleCat.restrictScalars e.symm.toRingHom).obj ((stalkF (f w)).obj M)
-  let g : (stalkF (f w)).obj M ⟶ (ModuleCat.restrictScalars (locMap f w)).obj N :=
-    ModuleCat.ofHom (Y := (ModuleCat.restrictScalars (locMap f w)).obj N)
-      { toFun := fun m => m
-        map_add' := fun _ _ => rfl
-        map_smul' := fun a m => by
-          change a • m = e.symm (e a) • m
-          rw [e.symm_apply_apply] }
-  obtain ⟨l, hl⟩ := exists_stalk_pullback_hom f w M g
-  have hl' : ∀ m, (l (pullLin f w M m) : (stalkF (f w)).obj M) = m := hl
-  let k : (stalkF w).obj ((Scheme.Modules.pullback f).obj M) ⟶
-      (stalkF w).obj ((Scheme.Modules.pullback f).obj M) :=
-    ModuleCat.ofHom
-      { toFun := fun y => pullLin f w M (l y : (stalkF (f w)).obj M)
-        map_add' := fun a b => (congrArg (pullLin f w M) (map_add l.hom a b)).trans
-          (map_add (pullLin f w M).hom _ _)
-        map_smul' := fun a y => (congrArg (pullLin f w M) (map_smul l.hom a y)).trans
-          (((pullLin f w M).hom.map_smul (e.symm a) (l y : (stalkF (f w)).obj M)).trans (by
-            change locMap f w (e.symm a) • pullLin f w M (l y : (stalkF (f w)).obj M) = _
-            rw [he]
-            rfl)) }
-  have hk : k = 𝟙 _ := stalk_pullback_hom_ext f w M _ _ fun m => by
-    change pullLin f w M (l (pullLin f w M m) : (stalkF (f w)).obj M) = pullLin f w M m
-    rw [hl']
-  refine ⟨fun a b hab => ?_, fun y => ⟨(l y : (stalkF (f w)).obj M), ?_⟩⟩
-  · rw [← hl' a, ← hl' b, hab]
-  · exact congr($hk y)
+  let adj := ModuleCat.extendRestrictScalarsAdj (locMap f w)
+  have : (ModuleCat.restrictScalars (locMap f w)).IsEquivalence :=
+    ModuleCat.restrictScalars_isEquivalence_of_ringEquiv (RingEquiv.ofBijective _ h)
+  have := adj.isEquivalence_left_of_isEquivalence_right
+  have : IsIso (pullLin f w M) := by
+    rw [pullLin, Adjunction.homEquiv_unit]
+    infer_instance
+  exact ConcreteCategory.bijective_of_isIso (pullLin f w M)
 
 private theorem locMap_ι_bijective (U : X.Opens) (u : U.toScheme) :
     Function.Bijective (locMap U.ι u) :=
@@ -5282,23 +4704,16 @@ end elem
 
 variable {W X : Scheme.{0}} (f : W ⟶ X) (w : W)
 
-private theorem pullCmp_tmul (M : X.Modules) (m : (stalkF (f w)).obj M) :
-    (ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv _ _ (pullCmp f w M) m =
-      pullLin f w M m := by
-  rw [pullCmp, Equiv.apply_symm_apply]
-
 private theorem pullMap_pl {E L : Complex X} (ψ : (SC (f w)).obj E ⟶ (SC (f w)).obj L) (n : ℤ)
     (m : (stalkF (f w)).obj (E.X n)) :
     (pullMap f w ψ).f n (pullLin f w (E.X n) m) = pullLin f w (L.X n) (ψ.f n m) := by
-  let adj := ModuleCat.extendRestrictScalarsAdj (locMap f w)
-  have h1 : pullCmp f w (E.X n) ≫ (pullMap f w ψ).f n =
-      (ModuleCat.extendScalars (locMap f w)).map (ψ.f n) ≫ pullCmp f w (L.X n) := by
-    change pullCmp f w (E.X n) ≫ inv (pullCmp f w (E.X n)) ≫
-      (ModuleCat.extendScalars (locMap f w)).map (ψ.f n) ≫ pullCmp f w (L.X n) = _
-    rw [IsIso.hom_inv_id_assoc]
-  have h2 := congrArg (adj.homEquiv _ _) h1
-  rw [homEquiv_pullCmp, Adjunction.homEquiv_naturality_left] at h2
-  exact (congr($h2 m)).trans (pullCmp_tmul f w (L.X n) (ψ.f n m))
+  have h := (ModuleCat.extendRestrictScalarsAdj (locMap f w)).homEquiv_naturality_left (ψ.f n)
+    ((pullNat f w).inv.app (L.X n))
+  have h1 : (pullNat f w).inv.app (E.X n) ≫ (pullMap f w ψ).f n =
+      (ModuleCat.extendScalars (locMap f w)).map (ψ.f n) ≫ (pullNat f w).inv.app (L.X n) :=
+    Iso.inv_hom_id_app_assoc _ _ _
+  rw [← h1, Adjunction.homEquiv_naturality_right] at h
+  exact congr($h m)
 
 private theorem pullMap_pl' (x : X) (h : f w = x) {E L : Complex X}
     (ψ : ∀ x, (SC x).obj E ⟶ (SC x).obj L) (n : ℤ) (m : (stalkF x).obj (E.X n)) :
@@ -8110,7 +7525,7 @@ private theorem pot_properties : FixedPOTProperties E.terms (Z.toAmbient Gm X) h
   have hG : ∀ z : Z.data.scheme.left, stalkQ z P.map =
       DerivedCategory.Q.map (Gfix E Z hi W B P ψ z) := fun z => hP _ _ hi W B P z
   constructor
-  · refine isIso_of_stalk _ fun z => ?_
+  · refine Scheme.Modules.isIso_of_stalk _ fun z => ?_
     obtain ⟨h1, h2, -⟩ := stalk_properties E Z hi W B P ψ hψ hom z
     have h3 := (mono_stalk_iff z 0 _ _ (hG z)).2 h1
     have h4 := (epi_stalk_iff z 0 _ _ (hG z)).2 h2
