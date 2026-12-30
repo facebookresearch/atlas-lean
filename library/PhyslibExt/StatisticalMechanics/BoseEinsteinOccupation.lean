@@ -109,6 +109,10 @@ section Modes
 
 variable {K : Type*} [Fintype K]
 
+/-- **Factorization of the grand-canonical weight.** Let `K` be a finite set of modes with energies
+`ε : K → ℝ`, let `β` and `μ` be real numbers, and let `n : K → ℕ` be a configuration. Then
+`exp (-β * (∑ k, n k * ε k - μ * ∑ k, n k)) = ∏ k, exp (-β * (ε k - μ)) ^ n k`: the weight of a
+configuration is a product over the modes. Neither `β` nor `μ` is restricted. -/
 lemma exp_neg_mul_sub_eq_prod (ε : K → ℝ) (β μ : ℝ) (n : K → ℕ) :
     exp (-β * (∑ k, (n k : ℝ) * ε k - μ * ∑ k, (n k : ℝ))) =
       ∏ k, exp (-β * (ε k - μ)) ^ n k := by
@@ -125,6 +129,11 @@ private lemma exp_neg_mul_sub_lt_one {β ε μ : ℝ} (hβ : 0 < β) (h : μ < �
   rw [Real.exp_lt_one_iff]
   nlinarith
 
+/-- **The grand partition function below the ground-mode energy.** Let `K` be a finite set of modes
+with energies `ε : K → ℝ`, let `β > 0`, and let `μ < ε k` for every mode `k`. Then the weights
+`exp (-β * (∑ k, n k * ε k - μ * ∑ k, n k))` of all configurations `n : K → ℕ` are summable, with
+sum `∏ k, (1 - exp (-β * (ε k - μ)))⁻¹`. This is a step of the proof of
+`boseEinstein_occupation`. -/
 lemma hasSum_weight (ε : K → ℝ) {β μ : ℝ} (hβ : 0 < β) (hμ : ∀ k, μ < ε k) :
     HasSum (fun n : K → ℕ => exp (-β * (∑ k, (n k : ℝ) * ε k - μ * ∑ k, (n k : ℝ))))
       (∏ k, (1 - exp (-β * (ε k - μ)))⁻¹) := by
@@ -133,6 +142,11 @@ lemma hasSum_weight (ε : K → ℝ) {β μ : ℝ} (hβ : 0 < β) (hμ : ∀ k, 
     (fun k m => pow_nonneg (exp_pos _).le _)
     fun k => hasSum_geometric_of_lt_one (exp_pos _).le (exp_neg_mul_sub_lt_one hβ (hμ k))
 
+/-- **Divergence at or above the energy of a mode.** Let `K` be a finite set of modes with energies
+`ε : K → ℝ`, let `β > 0`, and let `ε k ≤ μ` for some mode `k`. Then the weights
+`exp (-β * (∑ k, n k * ε k - μ * ∑ k, n k))` of all configurations `n : K → ℕ` are not summable:
+already those of the configurations in which only mode `k` is occupied are not. This is a step of
+the proof of `boseEinstein_occupation`. -/
 lemma not_summable_weight (ε : K → ℝ) {β μ : ℝ} (hβ : 0 < β) {k : K} (hk : ε k ≤ μ) :
     ¬ Summable (fun n : K → ℕ => exp (-β * (∑ k, (n k : ℝ) * ε k - μ * ∑ k, (n k : ℝ)))) := by
   classical
@@ -152,6 +166,14 @@ lemma not_summable_weight (ε : K → ℝ) {β μ : ℝ} (hβ : 0 < β) {k : K} 
   obtain ⟨m, hm⟩ := (ht.eventually (gt_mem_nhds one_pos)).exists
   exact absurd hm (not_lt.2 (one_le_pow₀ hq))
 
+/-- **Mean of a function of one occupation number.** Let `K` be a finite set of modes with energies
+`ε : K → ℝ`, let `β > 0`, let `μ < ε j` for every mode `j`, and put `q j = exp (-β * (ε j - μ))`.
+Let `k` be a mode and `g : ℕ → ℝ` a nonnegative function such that the series
+`∑ m, (1 - q k) * q k ^ m * g m` converges with sum `c`. Then the series
+`∑ n, (∏ j, (1 - q j) * q j ^ n j) * g (n k)` over all configurations `n : K → ℕ` converges with the
+same sum `c`. So under the product of the geometric laws `m ↦ (1 - q j) * q j ^ m`, the mean of
+`g (n k)` depends only on the law of mode `k`. This is a step of the proof of
+`boseEinstein_occupation`. -/
 lemma hasSum_prod_geometric_mul (ε : K → ℝ) {β μ : ℝ} (hβ : 0 < β) (hμ : ∀ k, μ < ε k)
     (k : K) {g : ℕ → ℝ} (hg0 : ∀ m, 0 ≤ g m) {c : ℝ}
     (hg : HasSum (fun m => (1 - exp (-β * (ε k - μ))) * exp (-β * (ε k - μ)) ^ m * g m) c) :
@@ -319,9 +341,13 @@ section Physlib
 
 open MeasureTheory Temperature
 
--- For any Physlib canonical ensemble on the configurations with counting measure and energy
--- `E - μ * N`, its mathematical partition function at the temperature of inverse temperature
--- `β` is the grand partition function `Ξ μ` of `boseEinstein_occupation`.
+/-- **The grand partition function as a canonical partition function.** Let `K` be a finite set of
+modes with energies `ε : K → ℝ`, let `β > 0`, and let `μ < ε k` for every mode `k`. Let `𝓒` be a
+canonical ensemble of Physlib on the configurations `n : K → ℕ` whose measure is the counting
+measure and whose energy is `∑ k, n k * ε k - μ * ∑ k, n k`. Then the grand partition function
+`∑' n, exp (-β * (∑ k, n k * ε k - μ * ∑ k, n k))` equals the mathematical partition function of
+`𝓒` at the temperature with inverse temperature `β`, for every value `kB` of the Boltzmann
+constant. -/
 lemma tsum_weight_eq_mathematicalPartitionFunction {K : Type} [Fintype K] (ε : K → ℝ) {β : ℝ}
     (hβ : 0 < β) {μ : ℝ} (hμ : ∀ k, μ < ε k) (kB : BoltzmannConstant)
     (𝓒 : CanonicalEnsemble (K → ℕ))
