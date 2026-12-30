@@ -15,10 +15,12 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.NumberTheory.SumPrimeReciprocals
 import MathlibExt.NumberTheory.DuffinSchaeffer.Arithmetic
 import MathlibExt.NumberTheory.DuffinSchaeffer.CRTCount
+import MathlibExt.NumberTheory.DuffinSchaeffer.Overlap.Mertens
 
 /-!
 # Gaps between reduced residues of primorials (Erdős Problem 235)
@@ -272,31 +274,20 @@ private lemma le_prod_residueCount_insert {P : Finset ℕ} (hP : ∀ p ∈ P, p.
 /-- At most `2 h / d` of the `t ∈ [1, h]` other than `s` are congruent to `s` modulo `d`. -/
 private lemma card_modEq_le {d : ℕ} (hd : 0 < d) {s h : ℕ} (hs : s ≤ h) :
     (#{t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} : ℝ) ≤ 2 * h / d := by
-  have hsub : ({t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} : Finset ℕ) ⊆
-      (Icc 1 (h / d)).image (fun j => s + d * j) ∪ (Icc 1 (h / d)).image (fun j => s - d * j) := by
-    intro t ht
-    simp only [mem_filter, mem_erase, mem_Icc] at ht
-    obtain ⟨⟨hne, h1, h2⟩, hmod⟩ := ht
-    simp only [mem_union, mem_image, mem_Icc, Nat.le_div_iff_mul_le hd, mul_comm _ d]
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · obtain ⟨j, hj⟩ := (Nat.modEq_iff_dvd' hlt.le).1 hmod.symm
-      refine Or.inr ⟨j, ⟨Nat.pos_of_ne_zero ?_, by omega⟩, by omega⟩
-      rintro rfl
-      omega
-    · obtain ⟨j, hj⟩ := (Nat.modEq_iff_dvd' hgt.le).1 hmod
-      refine Or.inl ⟨j, ⟨Nat.pos_of_ne_zero ?_, by omega⟩, by omega⟩
-      rintro rfl
-      omega
-  have hcard : #{t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} ≤ 2 * (h / d) := by
-    refine (card_le_card hsub).trans ((card_union_le _ _).trans ?_)
-    have h1 := card_image_le (s := Icc 1 (h / d)) (f := fun j => s + d * j)
-    have h2 := card_image_le (s := Icc 1 (h / d)) (f := fun j => s - d * j)
-    rw [Nat.card_Icc] at h1 h2
-    omega
-  calc (#{t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} : ℝ) ≤ 2 * ((h / d : ℕ) : ℝ) := by
-        exact_mod_cast hcard
-    _ ≤ 2 * (h / d) := by gcongr; exact Nat.cast_div_le
-    _ = 2 * h / d := by ring
+  -- With `s` itself, these are among the integers below `h + 1` congruent to `s`.
+  have h1 : #{t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} + 1 ≤ (h + 1).count (· ≡ s [MOD d]) := by
+    rw [Nat.count_eq_card_filter_range, ← card_insert_of_notMem (a := s) (by simp)]
+    refine card_le_card fun t ht => ?_
+    simp only [mem_insert, mem_filter, mem_erase, mem_Icc, mem_range] at ht ⊢
+    rcases ht with rfl | ⟨⟨-, -, ht⟩, hmod⟩
+    · exact ⟨by omega, rfl⟩
+    · exact ⟨by omega, hmod.symm⟩
+  have h2 : #{t ∈ (Icc 1 h).erase s | s ≡ t [MOD d]} ≤ h / d := by
+    rw [Nat.count_modEq_card _ hd, Nat.succ_div] at h1
+    grind [Nat.mod_eq_zero_of_dvd]
+  calc _ ≤ ((h / d : ℕ) : ℝ) := Nat.cast_le.2 h2
+    _ ≤ h / d := Nat.cast_div_le
+    _ ≤ 2 * h / d := by gcongr; linarith [Nat.cast_nonneg (α := ℝ) h]
 
 /-- Products over the primes dividing `t - s`, summed over the `t ∈ [1, h]` other than `s`. -/
 private lemma sum_prod_sub_one_le {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) {u : ℕ → ℝ}
@@ -369,35 +360,6 @@ private lemma sum_prod_pairWeight_sub_one_le {P : Finset ℕ} (hP : ∀ p ∈ P,
 
 /-! ### Choosing the threshold between small and large primes -/
 
-/-- `∏_{p ≤ m} (1 - 1 / p) ≥ 1 / (2 √m)`, the product over the primes, for odd `m = 2 j + 1`. -/
-private lemma one_le_mul_density_primesBelow_sq (j : ℕ) :
-    1 ≤ 4 * (2 * j + 1) * density (Nat.primesBelow (2 * j + 2)) ^ 2 := by
-  induction j with
-  | zero =>
-    have : Nat.primesBelow (2 * 0 + 2) = ∅ := by decide
-    rw [this, density]
-    norm_num
-  | succ j ih =>
-    rcases j with _ | j
-    · have : Nat.primesBelow (2 * (0 + 1) + 2) = {2, 3} := by decide
-      rw [this, density]
-      norm_num
-    · have h1 : ¬ (2 * (j + 1) + 2).Prime := by
-        rw [show 2 * (j + 1) + 2 = 2 * (j + 2) by ring]
-        exact Nat.not_prime_mul (by norm_num) (by omega)
-      rw [show 2 * (j + 1 + 1) + 2 = 2 * (j + 1) + 2 + 1 + 1 by ring, Nat.primesBelow_succ,
-        Nat.primesBelow_succ, ite_eq_right h1]
-      push_cast at ih ⊢
-      split_ifs
-      · rw [density, prod_insert (by simp [Nat.mem_primesBelow]), ← density]
-        push_cast
-        refine ih.trans ?_
-        rw [mul_pow, ← mul_assoc]
-        refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-        field_simp
-        nlinarith
-      · nlinarith [sq_nonneg (density (Nat.primesBelow (2 * (j + 1) + 2)))]
-
 private lemma inv_one_sub_pow_sub_one_le {p : ℕ} (hp : p.Prime) (q : ℕ) :
     (1 - 1 / (p : ℝ))⁻¹ ^ q - 1 ≤ 2 ^ (q + 1) / p := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
@@ -463,38 +425,40 @@ of the primes below it. -/
 private lemma exists_threshold (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ z : ℕ, 2 * q ≤ z ∧ ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ P, z ≤ p) →
       meanError P q ≤ ε * density (Nat.primesBelow z) ∧ ∑ p ∈ P, 4 * q / (p : ℝ) ^ 2 ≤ ε := by
-  obtain ⟨j, hj⟩ := exists_nat_ge
-    (2 * q + 2 ^ (q + 2) + 8 * q / ε + 4 * (2 ^ (q + 3)) ^ 2 / ε ^ 2 : ℝ)
-  have hρ := one_le_mul_density_primesBelow_sq j
-  have hρ0 := density_pos fun p (hp : p ∈ Nat.primesBelow (2 * j + 2)) =>
-    Nat.prime_of_mem_primesBelow hp
-  obtain ⟨z, hz⟩ : ∃ z, z = 2 * j + 2 := ⟨_, rfl⟩
-  have hzR : (z : ℝ) = 2 * j + 2 := by rw [hz]; push_cast; ring
-  rw [← hz] at hρ hρ0
-  have hz0 : (0 : ℝ) < z := by rw [hzR]; positivity
-  have h1 : (0 : ℝ) ≤ 2 ^ (q + 2) := by positivity
-  have h2 : (0 : ℝ) ≤ 8 * q / ε := by positivity
-  have h3 : (0 : ℝ) ≤ 4 * (2 ^ (q + 3)) ^ 2 / ε ^ 2 := by positivity
-  have h4 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-  have h5 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-  refine ⟨z, ?_, fun P hP hPz => ⟨(meanError_le (by omega) hP hPz (by linarith)).trans ?_, ?_⟩⟩
-  · have : (2 * q : ℝ) ≤ z := by linarith
+  -- By a Mertens-type bound, the density is at least `1 / (C log n)`, and `log n = o(n)`.
+  obtain ⟨C, hC, hmertens⟩ := DuffinSchaeffer.prod_primesLE_div_sub_one_le_mul_log
+  have hlog := (Real.isLittleO_log_id_atTop.comp_tendsto tendsto_natCast_atTop_atTop).def
+    (show 0 < ε / (2 ^ (q + 3) * C) by positivity)
+  obtain ⟨n, hn, hn2, hnM⟩ := (hlog.and ((eventually_ge_atTop 2).and
+    (tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * q + 2 ^ (q + 2) + 8 * q / ε : ℝ)))).exists
+  have hq : (0 : ℝ) ≤ 8 * q / ε := by positivity
+  have hq' : (0 : ℝ) < 2 ^ (q + 2) := by positivity
+  have hz : ((n + 1 : ℕ) : ℝ) = n + 1 := Nat.cast_succ n
+  refine ⟨n + 1, ?_, fun P hP hPz =>
+    ⟨(meanError_le n.succ_pos hP hPz (by linarith)).trans ?_, ?_⟩⟩
+  · have : (2 * q : ℝ) ≤ (n + 1 : ℕ) := by linarith
     exact_mod_cast this
-  · generalize density (Nat.primesBelow z) = ρ at *
-    refine (sq_le_sq₀ (by positivity) (by positivity)).1 ?_
-    have h6 : 4 * (2 ^ (q + 3)) ^ 2 ≤ ε ^ 2 * z := by
-      have : 4 * (2 ^ (q + 3)) ^ 2 / ε ^ 2 ≤ (z : ℝ) := by linarith
-      rwa [div_le_iff₀ (by positivity), mul_comm (z : ℝ)] at this
-    have h7 : 1 ≤ 4 * z * ρ ^ 2 := by nlinarith [sq_nonneg ρ]
-    rw [div_pow, div_le_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left h7 (by positivity : 0 ≤ ε ^ 2 * z)]
+  · have hρ0 : 0 < density n.primesLE := density_pos fun p hp => Nat.prime_of_mem_primesLE hp
+    have hρ : 1 ≤ C * Real.log n * density n.primesLE := by
+      rw [← inv_le_iff_one_le_mul₀ hρ0, density, ← prod_inv_distrib]
+      refine (prod_congr rfl fun p hp => ?_).trans_le (hmertens n hn2)
+      have : (1 : ℝ) < p := by exact_mod_cast Nat.one_lt_of_mem_primesLE hp
+      field_simp
+    have hn' : 2 ^ (q + 3) * C * Real.log n ≤ ε * n := by
+      have := (le_abs_self _).trans hn
+      simp only [Function.comp, id, Real.norm_natCast] at this
+      rwa [div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm] at this
+    change _ ≤ ε * density n.primesLE
+    rw [div_le_iff₀ (by positivity), hz]
+    linarith [mul_le_mul_of_nonneg_left hρ (by positivity : (0 : ℝ) ≤ 2 ^ (q + 3)),
+      mul_le_mul_of_nonneg_right hn' hρ0.le, mul_pos hε hρ0]
   · calc ∑ p ∈ P, 4 * q / (p : ℝ) ^ 2 = 4 * q * ∑ p ∈ P, ((p : ℝ) ^ 2)⁻¹ := by
           rw [mul_sum]
           rfl
-      _ ≤ 4 * q * (2 / z) := by gcongr; exact sum_inv_sq_le (by omega) hPz
-      _ = 8 * q / z := by ring
+      _ ≤ 4 * q * (2 / (n + 1 : ℕ)) := by gcongr; exact sum_inv_sq_le n.succ_pos hPz
+      _ = 8 * q / (n + 1 : ℕ) := by ring
       _ ≤ ε := by
-          rw [div_le_iff₀ hz0, mul_comm ε, ← div_le_iff₀ hε]
+          rw [div_le_iff₀ (by positivity), mul_comm ε, ← div_le_iff₀ hε]
           linarith
 
 /-! ### A further shift, on average -/
