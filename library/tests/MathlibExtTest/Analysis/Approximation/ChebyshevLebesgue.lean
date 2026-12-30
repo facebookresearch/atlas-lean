@@ -16,18 +16,18 @@ import Mathlib.Tactic.FinCases
 open Polynomial Real
 open MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
-example {n : ℕ} (hn : 1 ≤ n) :
+example {n : ℕ} :
     ∑ j : Fin (n + 1),
         |(Lagrange.basis Finset.univ (fun i : Fin (n + 1) => Chebyshev.node n i) j).eval 1|
       ≤ 2 / π * log (n + 1) + 1 :=
-  sum_abs_lagrange_basis_chebyshev_le (n := n) (hn := hn) (x := 1)
+  sum_abs_lagrange_basis_chebyshev_le (n := n) (x := 1)
     (hx := ⟨by norm_num, le_rfl⟩)
 
-example {n : ℕ} (hn : 1 ≤ n) :
+example {n : ℕ} :
     ∑ j : Fin (n + 1),
         |(Lagrange.basis Finset.univ (fun i : Fin (n + 1) => Chebyshev.node n i) j).eval (-1)|
       ≤ 2 / π * log (n + 1) + 1 :=
-  sum_abs_lagrange_basis_chebyshev_le (n := n) (hn := hn) (x := -1)
+  sum_abs_lagrange_basis_chebyshev_le (n := n) (x := -1)
     (hx := ⟨le_rfl, by norm_num⟩)
 
 -- An interior node of the quadratic Lobatto grid.
@@ -37,7 +37,7 @@ example : ∑ j : Fin 3,
   have h : Chebyshev.node 2 1 = 0 := by norm_num [Chebyshev.node, cos_pi_div_two]
   rw [← h]
   simpa only [show (↑(2 : ℕ) + 1 : ℝ) = 3 by norm_num] using
-    sum_abs_lagrange_basis_chebyshev_le (n := 2) (hn := by decide)
+    sum_abs_lagrange_basis_chebyshev_le (n := 2)
       (x := Chebyshev.node 2 1) (hx := Chebyshev.node_mem_Icc)
 
 -- The test point lies strictly between the nodes at 0 and 1.
@@ -48,5 +48,5 @@ example : ∑ j : Fin 3,
     |(Lagrange.basis Finset.univ (fun i : Fin 3 => Chebyshev.node 2 i) j).eval (1 / 2)|
       ≤ 2 / π * log 3 + 1 := by
   simpa only [show (↑(2 : ℕ) + 1 : ℝ) = 3 by norm_num] using
-    sum_abs_lagrange_basis_chebyshev_le (n := 2) (hn := by decide) (x := 1 / 2)
+    sum_abs_lagrange_basis_chebyshev_le (n := 2) (x := 1 / 2)
       (hx := ⟨by norm_num, by norm_num⟩)

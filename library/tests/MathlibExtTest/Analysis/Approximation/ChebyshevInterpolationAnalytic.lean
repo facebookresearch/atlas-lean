@@ -74,7 +74,7 @@ example :
     simp only [p, hf, h, Chebyshev.T_zero]
   have hbound := norm_sub_chebInterp_le_of_analytic (ρ := 100) (M := 5003) (f := f)
     (by norm_num) (Chebyshev.T ℂ 2).differentiable.differentiableOn norm_T_two_le
-    (n := 1) le_rfl (x := 0) (by norm_num [Set.mem_Icc])
+    (n := 1) (x := 0) (by norm_num [Set.mem_Icc])
   have h0 : ‖f (0 : ℝ) - p.eval ((0 : ℝ) : ℂ)‖ = 2 := by
     simp [f, hp, Chebyshev.T_two]
     norm_num

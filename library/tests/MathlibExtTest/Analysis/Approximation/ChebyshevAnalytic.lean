@@ -32,7 +32,7 @@ example (c : ℂ) {k : ℕ} (hk : 1 ≤ k) : chebCoeff (fun _ => c) k = 0 := by
   refine norm_le_zero_iff.mp (ge_of_tendsto hlim ?_)
   filter_upwards [eventually_gt_atTop 1] with ρ hρ
   exact (norm_chebCoeff_le_of_analytic hρ (f := fun _ => c) (differentiableOn_const c)
-    fun _ _ => le_rfl).2 k hk
+    fun _ _ => le_rfl).2 k
 
 /-- Points of the Bernstein ellipse `E_ρ` have norm less than its semi-major axis. -/
 private theorem norm_lt_of_mem {ρ : ℝ} {z : ℂ} (hz : z ∈ bernsteinEllipse ρ) :
@@ -44,10 +44,10 @@ private theorem norm_lt_of_mem {ρ : ℝ} {z : ℂ} (hz : z ∈ bernsteinEllipse
 
 /-- The exponential is bounded by `exp ((ρ + ρ⁻¹) / 2)` on `E_ρ`, so its Chebyshev coefficients
 decay like `ρ^{-k}` for every `ρ > 1`. -/
-example {ρ : ℝ} (hρ : 1 < ρ) {k : ℕ} (hk : 1 ≤ k) :
+example {ρ : ℝ} (hρ : 1 < ρ) {k : ℕ} :
     ‖chebCoeff (fun x => Complex.exp x) k‖ ≤ 2 * Real.exp ((ρ + ρ⁻¹) / 2) * (ρ ^ k)⁻¹ := by
   refine (norm_chebCoeff_le_of_analytic hρ (f := Complex.exp)
-    Complex.differentiable_exp.differentiableOn fun z hz => ?_).2 k hk
+    Complex.differentiable_exp.differentiableOn fun z hz => ?_).2 k
   rw [Complex.norm_exp]
   exact Real.exp_le_exp.mpr ((Complex.re_le_norm z).trans (norm_lt_of_mem hz).le)
 

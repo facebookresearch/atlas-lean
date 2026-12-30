@@ -23,22 +23,25 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Chebyshev coefficients of analytic functions
 
 If `f` is analytic in the open Bernstein ellipse `E_ρ`, `ρ > 1`, with `|f| ≤ M` there, then its
-Chebyshev coefficients satisfy `|a_0| ≤ M` and `|a_k| ≤ 2 M ρ^{-k}` for `k ≥ 1`
-(`norm_chebCoeff_le_of_analytic`, Theorem 8.1 of L. N. Trefethen, *Approximation Theory and
-Approximation Practice*).
+Chebyshev coefficients satisfy `|a_0| ≤ M` and `|a_k| ≤ 2 M ρ^{-k}` for every `k`
+(`norm_chebCoeff_le_of_analytic`). Theorem 8.1 of L. N. Trefethen, *Approximation Theory and
+Approximation Practice*, states the second bound for `k ≥ 1`, a special case; at `k = 0` it
+follows from `|a_0| ≤ M`.
 
 The bound on `a_0` holds because `|f| ≤ M` on `[-1, 1]`. For `k ≥ 1` the proof follows
 Trefethen's. The Joukowski map `w ↦ (w + w⁻¹) / 2` sends `e^{iθ}` to `cos θ` and the circle
-`|w| = s` to the ellipse `|z - 1| + |z + 1| = s + s⁻¹`, so it maps the annulus `1 ≤ |w| < ρ`
-into `E_ρ`. This writes `a_k` as `(π i)⁻¹` times the integral of `f((w + w⁻¹) / 2) w^{-k-1}`
-over the unit circle. Cauchy's theorem for an annulus moves the contour to the circle `|w| = s`,
-`1 < s < ρ`, where the integral is at most `2 π M s^{-k}`, and letting `s → ρ` gives the bound.
+`|w| = s` to the ellipse `|z - 1| + |z + 1| = s + s⁻¹`, so it maps the annulus `ρ⁻¹ < |w| < ρ`,
+and in particular `1 ≤ |w| < ρ`, into `E_ρ`. This writes `a_k` as `(π i)⁻¹` times the integral
+of `f((w + w⁻¹) / 2) w^{-k-1}` over the unit circle. Cauchy's theorem for an annulus moves the
+contour to the circle `|w| = s`, `1 < s < ρ`, where the integral is at most `2 π M s^{-k}`, and
+letting `s → ρ` gives the bound.
 
 Under the same hypotheses, for every `n : ℕ` the error of the degree-`n` Chebyshev projection is
 at most `2 M ρ^{-n} / (ρ - 1)` on `[-1, 1]`. The bound is the sum of the geometric majorant for
-terms beyond degree `n`. For `n ≥ 1` the error of the degree-`n` Chebyshev interpolant is at most
-`4 M ρ^{-n} / (ρ - 1)` on `[-1, 1]`: by aliasing at the Chebyshev points it is at most twice the
-same tail (`norm_sub_chebInterp_le_of_lipschitz`).
+terms beyond degree `n`. For every `n : ℕ` the error of the degree-`n` Chebyshev interpolant is
+at most `4 M ρ^{-n} / (ρ - 1)` on `[-1, 1]`: by aliasing at the Chebyshev points it is at most
+twice the same tail (`norm_sub_chebInterp_le_of_lipschitz`). Trefethen's Theorem 8.2 states this
+for `n ≥ 1`, a special case.
 
 ## References
 
@@ -67,19 +70,23 @@ private theorem joukowski_norm_sum {w : ℂ} (hw : w ≠ 0) :
   field_simp
   linear_combination hpar
 
-/-- The Joukowski map sends `1 ≤ |w| < ρ` into the Bernstein ellipse `E_ρ`. -/
-private theorem joukowski_mem {ρ : ℝ} {w : ℂ} (h₁ : 1 ≤ ‖w‖) (h₂ : ‖w‖ < ρ) :
+/-- The Joukowski map sends the annulus `ρ⁻¹ < |w| < ρ` (in particular `1 ≤ |w| < ρ`) into the
+Bernstein ellipse `E_ρ`. -/
+private theorem joukowski_mem {ρ : ℝ} {w : ℂ} (h₁ : ρ⁻¹ < ‖w‖) (h₂ : ‖w‖ < ρ) :
     (w + w⁻¹) / 2 ∈ bernsteinEllipse ρ := by
-  have hw : w ≠ 0 := norm_pos_iff.mp (by linarith)
+  have hρ : 0 < ρ := (norm_nonneg w).trans_lt h₂
+  have ht : 0 < ‖w‖ := (inv_pos.mpr hρ).trans h₁
+  have hw : w ≠ 0 := norm_pos_iff.mp ht
   change ‖(w + w⁻¹) / 2 - 1‖ + ‖(w + w⁻¹) / 2 + 1‖ < ρ + ρ⁻¹
   rw [joukowski_norm_sum hw]
-  have ht : 0 < ‖w‖ := by linarith
-  have hρ : 0 < ρ := by linarith
   have hkey : ρ + ρ⁻¹ - (‖w‖ + ‖w‖⁻¹) = (ρ - ‖w‖) * (ρ * ‖w‖ - 1) / (ρ * ‖w‖) := by
     field_simp
     ring
+  have h1 : 1 < ρ * ‖w‖ := by
+    have := mul_lt_mul_of_pos_left h₁ hρ
+    rwa [mul_inv_cancel₀ hρ.ne'] at this
   have hpos : 0 < (ρ - ‖w‖) * (ρ * ‖w‖ - 1) / (ρ * ‖w‖) := by
-    apply div_pos (mul_pos (by linarith) (by nlinarith)) (mul_pos hρ ht)
+    apply div_pos (mul_pos (by linarith) (by linarith)) (mul_pos hρ ht)
   linarith
 
 /-- On the unit circle the Joukowski map is `e^{iθ} ↦ cos θ`. -/
@@ -92,10 +99,17 @@ private theorem joukowski_exp (θ : ℝ) :
 private theorem isOpen_bernsteinEllipse (ρ : ℝ) : IsOpen (bernsteinEllipse ρ) :=
   isOpen_lt (by fun_prop) continuous_const
 
-private theorem ofReal_cos_mem {ρ : ℝ} (hρ : 1 < ρ) (θ : ℝ) :
+/-- `[-1, 1]` lies in `E_ρ` exactly when `2 < ρ + ρ⁻¹`, since `|c - 1| + |c + 1| = 2` for
+`c ∈ [-1, 1]`; this holds in particular for `ρ > 1`. -/
+private theorem ofReal_cos_mem {ρ : ℝ} (hρ : 2 < ρ + ρ⁻¹) (θ : ℝ) :
     ((Real.cos θ : ℝ) : ℂ) ∈ bernsteinEllipse ρ := by
-  rw [← joukowski_exp]
-  exact joukowski_mem (by simp) (by simpa using hρ)
+  change ‖((Real.cos θ : ℝ) : ℂ) - 1‖ + ‖((Real.cos θ : ℝ) : ℂ) + 1‖ < ρ + ρ⁻¹
+  rw [show ((Real.cos θ : ℝ) : ℂ) - 1 = ((Real.cos θ - 1 : ℝ) : ℂ) by push_cast; ring,
+    show ((Real.cos θ : ℝ) : ℂ) + 1 = ((Real.cos θ + 1 : ℝ) : ℂ) by push_cast; ring,
+    Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonpos (by linarith [Real.cos_le_one θ]),
+    abs_of_nonneg (by linarith [Real.neg_one_le_cos θ])]
+  linarith
 
 /-- The integrand `f((w + w⁻¹) / 2) w^{-k-1}` is complex differentiable where `1 ≤ |w| < ρ`. -/
 private theorem differentiableAt_integrand {ρ : ℝ} {f : ℂ → ℂ}
@@ -106,7 +120,8 @@ private theorem differentiableAt_integrand {ρ : ℝ} {f : ℂ → ℂ}
   have hJ : DifferentiableAt ℂ (fun w : ℂ => (w + w⁻¹) / 2) w :=
     (differentiableAt_id.add (differentiableAt_inv hw)).div_const 2
   have hfJ : DifferentiableAt ℂ f ((w + w⁻¹) / 2) :=
-    hf.differentiableAt ((isOpen_bernsteinEllipse ρ).mem_nhds (joukowski_mem h₁ h₂))
+    hf.differentiableAt ((isOpen_bernsteinEllipse ρ).mem_nhds
+      (joukowski_mem ((inv_lt_one_of_one_lt₀ (h₁.trans_lt h₂)).trans_le h₁) h₂))
   exact (hfJ.comp w hJ).mul ((differentiableAt_pow (k + 1)).inv (pow_ne_zero _ hw))
 
 /-- Over the unit circle, the integral of `f((w + w⁻¹) / 2) w^{-k-1}` is
@@ -159,29 +174,38 @@ private theorem circleIntegral_integrand {f : ℂ → ℂ}
 
 /-- **Chebyshev coefficients of analytic functions** (ATAP Theorem 8.1): if `f` is analytic in the
 open Bernstein ellipse `E_ρ`, `ρ > 1`, with `|f| ≤ M` there, then `|a_0| ≤ M` and
-`|a_k| ≤ 2 M ρ^{-k}` for `k ≥ 1`. -/
+`|a_k| ≤ 2 M ρ^{-k}` for every `k`. Theorem 8.1 states the second bound for `k ≥ 1`, a special
+case; at `k = 0` it follows from `|a_0| ≤ M ≤ 2 M`. -/
 public theorem norm_chebCoeff_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
     (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) :
     ‖chebCoeff (fun x => f x) 0‖ ≤ M ∧
-      ∀ k : ℕ, 1 ≤ k → ‖chebCoeff (fun x => f x) k‖ ≤ 2 * M * (ρ ^ k)⁻¹ := by
+      ∀ k : ℕ, ‖chebCoeff (fun x => f x) k‖ ≤ 2 * M * (ρ ^ k)⁻¹ := by
+  have hρ0 : 0 < ρ := by linarith
+  have hρ2 : 2 < ρ + ρ⁻¹ := by
+    have : ρ + ρ⁻¹ - 2 = (ρ - 1) ^ 2 / ρ := by field_simp; ring
+    have : 0 < (ρ - 1) ^ 2 / ρ := div_pos (by nlinarith) hρ0
+    linarith
   have hfc : Continuous (fun θ : ℝ => f (Real.cos θ)) :=
-    hf.continuousOn.comp_continuous (by fun_prop) (ofReal_cos_mem hρ)
+    hf.continuousOn.comp_continuous (by fun_prop) (ofReal_cos_mem hρ2)
   have hπ : 0 < π := Real.pi_pos
-  constructor
-  · have hint : ‖∫ θ in (0 : ℝ)..π, f (Real.cos θ) * (Real.cos ((0 : ℕ) * θ) : ℂ)‖ ≤
+  have h0 : ‖chebCoeff (fun x => f x) 0‖ ≤ M := by
+    have hint : ‖∫ θ in (0 : ℝ)..π, f (Real.cos θ) * (Real.cos ((0 : ℕ) * θ) : ℂ)‖ ≤
         M * |π - 0| := by
       refine intervalIntegral.norm_integral_le_of_norm_le_const fun θ _ => ?_
-      simpa using hM _ (ofReal_cos_mem hρ θ)
+      simpa using hM _ (ofReal_cos_mem hρ2 θ)
     rw [sub_zero, abs_of_pos hπ] at hint
     rw [chebCoeff, ite_eq_left rfl, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (by positivity)]
     calc 1 / π * ‖∫ θ in (0 : ℝ)..π, f (Real.cos θ) * (Real.cos ((0 : ℕ) * θ) : ℂ)‖
       _ ≤ 1 / π * (M * π) := by gcongr
       _ = M := by field_simp
-  · intro k hk
-    have hk0 : k ≠ 0 := by omega
-    have hρ0 : 0 < ρ := by linarith
+  refine ⟨h0, fun k ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · have hM0 : 0 ≤ M := (norm_nonneg _).trans h0
+    simp only [pow_zero, inv_one, mul_one]
+    linarith
+  · have hk0 : k ≠ 0 := by omega
     have hcoef : ‖chebCoeff (fun x => f x) k‖ =
         ‖∮ w in C(0, 1), f ((w + w⁻¹) / 2) * (w ^ (k + 1))⁻¹‖ / π := by
       rw [circleIntegral_integrand hfc k, chebCoeff, ite_eq_right hk0, norm_mul, norm_mul,
@@ -208,7 +232,8 @@ public theorem norm_chebCoeff_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : �
         rw [mem_sphere_zero_iff_norm] at hw
         rw [norm_mul, norm_inv, norm_pow, hw]
         gcongr
-        exact hM _ (joukowski_mem (by linarith) (by linarith))
+        exact hM _ (joukowski_mem ((inv_lt_one_of_one_lt₀ hρ).trans (by linarith))
+          (by linarith))
       have hle := circleIntegral.norm_integral_le_of_norm_le_const (by linarith) hsphere
       rw [hcoef, ← hann]
       calc ‖∮ w in C(0, s), f ((w + w⁻¹) / 2) * (w ^ (k + 1))⁻¹‖ / π
@@ -230,10 +255,15 @@ since the complex derivative is continuous on the ellipse. -/
 private theorem exists_lipschitzOnWith_of_analytic {ρ : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ)) :
     ∃ L : ℝ≥0, LipschitzOnWith L (fun y : ℝ ↦ f y) (Icc (-1) 1) := by
+  have hρ2 : 2 < ρ + ρ⁻¹ := by
+    have h0 : 0 < ρ := by linarith
+    have : ρ + ρ⁻¹ - 2 = (ρ - 1) ^ 2 / ρ := by field_simp; ring
+    have : 0 < (ρ - 1) ^ 2 / ρ := div_pos (by nlinarith) h0
+    linarith
   have hmem : MapsTo (Complex.ofReal : ℝ → ℂ) (Icc (-1) 1) (bernsteinEllipse ρ) := by
     intro y hy
     rw [← Real.cos_arccos hy.1 hy.2]
-    exact ofReal_cos_mem hρ _
+    exact ofReal_cos_mem hρ2 _
   have hopen := isOpen_bernsteinEllipse ρ
   have hder : ContinuousOn (fun y : ℝ ↦ ‖deriv f (y : ℂ)‖₊) (Icc (-1) 1) :=
     ((hf.deriv hopen).continuousOn.comp Complex.continuous_ofReal.continuousOn hmem).nnNorm
@@ -260,7 +290,7 @@ private theorem tsum_norm_chebCoeff_tail_le {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ
     (summable_nat_add_iff (n + 1)).mpr (hasSum_chebCoeff_of_lipschitz hLip).1
   refine ⟨hsum, (hasSum_le (fun k ↦ ?_) hsum.hasSum hgeom).trans_eq ?_⟩
   · calc ‖chebCoeff (fun y : ℝ ↦ f y) (k + (n + 1))‖ ≤ 2 * M * (ρ ^ (k + (n + 1)))⁻¹ :=
-          hcoeff _ (by omega)
+          hcoeff _
       _ = _ := by rw [pow_add, mul_inv, inv_pow]; ring
   · have hfactor : ρ⁻¹ * (1 - ρ⁻¹)⁻¹ = (ρ - 1)⁻¹ := by
       rw [← mul_inv, mul_sub, mul_one, mul_inv_cancel₀ hρpos.ne']
@@ -285,16 +315,16 @@ public theorem norm_sub_chebProj_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f :
 
 /-- **Convergence of Chebyshev interpolants for analytic functions** (ATAP Theorem 8.2, second
 bound): under the hypotheses of Theorem 8.1, `|f(x) - p_n(x)| ≤ 4 M ρ^{-n} / (ρ - 1)` on
-`[-1, 1]`, for `n ≥ 1`. -/
+`[-1, 1]`, for every `n`. Theorem 8.2 states this for `n ≥ 1`, a special case. -/
 public theorem norm_sub_chebInterp_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
-    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) {n : ℕ} {x : ℝ}
     (hx : x ∈ Set.Icc (-1) 1) :
     ‖f x - (chebInterp (fun y => f y) n).eval (x : ℂ)‖ ≤ 4 * M * (ρ ^ n)⁻¹ / (ρ - 1) := by
   obtain ⟨L, hLip⟩ := exists_lipschitzOnWith_of_analytic hρ hf
   calc ‖f x - (chebInterp (fun y => f y) n).eval (x : ℂ)‖
       ≤ 2 * ∑' k, ‖chebCoeff (fun y : ℝ ↦ f y) (k + (n + 1))‖ :=
-        norm_sub_chebInterp_le_of_lipschitz hLip hn hx
+        norm_sub_chebInterp_le_of_lipschitz hLip hx
     _ ≤ 2 * (2 * M * (ρ ^ n)⁻¹ / (ρ - 1)) := by
         gcongr
         exact (tsum_norm_chebCoeff_tail_le hρ hf hM n).2

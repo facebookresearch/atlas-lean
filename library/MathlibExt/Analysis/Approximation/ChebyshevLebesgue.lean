@@ -26,12 +26,14 @@ The nodal polynomial gives a cotangent formula for the Lagrange basis away from 
 After reflecting the angles to the full circle, the terms group in pairs on either side of
 an evaluation angle. The closest pair is bounded separately, and a telescoping sum of
 logarithms of sines bounds the rest. This gives the upper bound of Trefethen's
-*Approximation Theory and Approximation Practice*, Theorem 15.2.
+*Approximation Theory and Approximation Practice*, Theorem 15.2, stated there for $n \ge 1$; the
+bound also holds for $n = 0$, where the single node gives the basis polynomial $1$.
 
-For $n \ge 1$ and a real function $f$, if a polynomial $q$ of degree at most $n$ obeys
+For every $n$ and a real function $f$, if a polynomial $q$ of degree at most $n$ obeys
 $|f-q| \le E$ on $[-1,1]$, then the degree-$n$ Chebyshev interpolant of $f$ has error at most
 $(2 + (2/\pi)\log(n+1))E$ there. This is the interpolation bound in Theorem 16.1, written for
-any such comparison polynomial, with no continuity assumption needed.
+any such comparison polynomial, with no continuity assumption needed; the theorem's case
+$n \ge 1$ is a special case.
 
 ## References
 
@@ -111,21 +113,31 @@ private theorem sin_parabola {d : ℝ} (hd : 0 ≤ d) (hd' : d ≤ 1) :
   dsimp [s] at hsq'
   nlinarith
 
-private theorem cot_nonneg_of_pos {t : ℝ} (ht : 0 < t) (ht' : t ≤ π / 2) : 0 ≤ cot t := by
+private theorem cot_nonneg_of_pos {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ π / 2) : 0 ≤ cot t := by
   rw [cot_eq_cos_div_sin]
   exact div_nonneg (cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [pi_pos]) ht')
-    (sin_nonneg_of_nonneg_of_le_pi ht.le (by linarith [pi_pos]))
+    (sin_nonneg_of_nonneg_of_le_pi ht (by linarith [pi_pos]))
 
-private theorem cot_le_inv {t : ℝ} (ht : 0 < t) (ht' : t ≤ π / 2) : cot t ≤ t⁻¹ := by
-  rcases ht'.eq_or_lt with he | hl
-  · rw [he, cot_eq_cos_div_sin, cos_pi_div_two, zero_div]
-    positivity
-  · rw [← tan_inv_eq_cot]
-    exact (inv_le_inv₀ (lt_of_lt_of_le ht (le_tan ht.le hl)) ht).2 (le_tan ht.le hl)
+-- At `t = 0` both sides are `0` in Lean, and on `[π/2, π]` the cotangent is nonpositive.
+private theorem cot_le_inv {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ π) : cot t ≤ t⁻¹ := by
+  rcases ht.eq_or_lt with rfl | ht0
+  · simp [cot_eq_cos_div_sin]
+  rcases le_or_gt t (π / 2) with hle | hgt
+  · rcases hle.eq_or_lt with he | hl
+    · rw [he, cot_eq_cos_div_sin, cos_pi_div_two, zero_div]
+      positivity
+    · rw [← tan_inv_eq_cot]
+      exact (inv_le_inv₀ (lt_of_lt_of_le ht0 (le_tan ht0.le hl)) ht0).2 (le_tan ht0.le hl)
+  · rw [cot_eq_cos_div_sin]
+    exact (div_nonpos_of_nonpos_of_nonneg
+      (cos_nonpos_of_pi_div_two_le_of_le hgt.le (by linarith [pi_pos]))
+      (sin_nonneg_of_nonneg_of_le_pi ht ht')).trans (inv_nonneg.mpr ht)
 
 -- A midpoint cotangent is bounded by a logarithmic difference on its entire cell.
-private theorem cot_midpoint_le_log {l h : ℝ} (hl : 0 < l) (hh : 0 < h) (hr : l + h ≤ π / 2) :
+private theorem cot_midpoint_le_log {l h : ℝ} (hl : 0 < l) (hh : 0 ≤ h) (hr : l + h ≤ π / 2) :
     h * cot (l + h / 2) ≤ log (sin (l + h)) - log (sin l) := by
+  rcases hh.eq_or_lt with rfl | hh
+  · simp
   have hsl := sin_pos_of_pos_of_lt_pi hl (by linarith [pi_pos])
   have hsr : 0 < sin (l + h) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [pi_pos])
   have hmid : 0 < sin (l + h / 2) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [pi_pos])
@@ -156,16 +168,24 @@ private theorem cot_midpoint_le_log {l h : ℝ} (hl : 0 < l) (hh : 0 < h) (hr : 
   exact mul_le_mul_of_nonneg_right (by linarith) (cot_nonneg_of_pos (by linarith) (by linarith))
 
 -- Outside the closest pair, the sine-weighted contributions are bounded by the midpoint pair.
-private theorem cot_pair_le_midpoint {a j d : ℝ} (ha : 0 < a) (hj : 1 ≤ j)
-    (hd : 0 < d) (hd' : d < 1) (hmax : (j + 1) * a ≤ π / 2) :
+private theorem cot_pair_le_midpoint {a j d : ℝ} (ha : 0 ≤ a) (hj : 1 / 2 ≤ j)
+    (hd : 0 ≤ d) (hd' : d ≤ 1) (hmax : (j + 1) * a ≤ π / 2) :
     sin (π * d) * (cot ((j + d) * a) + cot ((j + 1 - d) * a)) ≤
       2 * cot ((j + 1 / 2) * a) := by
+  rcases ha.eq_or_lt with rfl | ha
+  · simp [cot_eq_cos_div_sin]
+  have hm0 : 0 ≤ cot ((j + 1 / 2) * a) :=
+    cot_nonneg_of_pos (mul_pos (by linarith) ha).le (by nlinarith)
+  rcases hd.eq_or_lt with rfl | hd
+  · simp; linarith
+  rcases hd'.eq_or_lt with rfl | hd'
+  · simp; linarith
   let u := (j + d) * a
   let v := (j + 1 - d) * a
   let m := (j + 1 / 2) * a
   let t := (d - 1 / 2) * a
   change sin (π * d) * (cot u + cot v) ≤ 2 * cot m
-  have hu : 0 < u := by dsimp [u]; positivity
+  have hu : 0 < u := mul_pos (by linarith) ha
   have hv : 0 < v := mul_pos (by linarith) ha
   have hm : 0 < m := mul_pos (by linarith) ha
   have hm' : m ≤ π / 2 := by dsimp [m]; nlinarith
@@ -210,23 +230,40 @@ private theorem cot_pair_le_midpoint {a j d : ℝ} (ha : 0 < a) (hj : 1 ≤ j)
   apply (div_le_div_iff₀ (mul_pos hsu hsv) (sq_pos_of_pos hsm)).mpr
   nlinarith [mul_le_mul_of_nonneg_left hcomp hnum]
 
-private theorem cot_closest_pair {a d : ℝ} (ha : 0 < a) (ha' : a ≤ π / 2)
-    (hd : 0 < d) (hd' : d < 1) :
+private theorem cot_closest_pair {a d : ℝ} (ha : 0 ≤ a) (ha' : a ≤ π)
+    (hd : 0 ≤ d) (hd' : d ≤ 1) :
     a * (sin (π * d) * (cot (d * a) + cot ((1 - d) * a))) ≤ 4 := by
+  rcases ha.eq_or_lt with rfl | ha
+  · norm_num
+  rcases hd.eq_or_lt with rfl | hd
+  · simp
+  rcases hd'.eq_or_lt with rfl | hd'
+  · simp
   have he : 0 < 1 - d := sub_pos.mpr hd'
   have hsin : 0 ≤ sin (π * d) :=
     sin_nonneg_of_nonneg_of_le_pi (by positivity) (by nlinarith [pi_pos])
-  have hcot₁ := cot_le_inv (mul_pos hd ha) (by nlinarith : d * a ≤ π / 2)
-  have hcot₂ := cot_le_inv (mul_pos he ha) (by nlinarith : (1 - d) * a ≤ π / 2)
+  have hcot₁ := cot_le_inv (mul_pos hd ha).le (by nlinarith : d * a ≤ π)
+  have hcot₂ := cot_le_inv (mul_pos he ha).le (by nlinarith : (1 - d) * a ≤ π)
   calc
     _ ≤ a * (sin (π * d) * ((d * a)⁻¹ + ((1 - d) * a)⁻¹)) := by gcongr
     _ = sin (π * d) / (d * (1 - d)) := by field_simp [ha.ne', hd.ne', he.ne']; ring
     _ ≤ 4 := by rw [div_le_iff₀ (mul_pos hd he), ← mul_assoc]; exact sin_parabola hd.le hd'.le
 
-private theorem paired_cot_sum_le {n : ℕ} (hn : 1 ≤ n) {d : ℝ} (hd : 0 < d) (hd' : d < 1) :
+private theorem paired_cot_sum_le {n : ℕ} {d : ℝ} (hd : 0 ≤ d) (hd' : d ≤ 1) :
     sin (π * d) / (2 * n) * (∑ j ∈ range n,
       (cot (((j : ℝ) + d) * (π / (2 * n))) + cot (((j : ℝ) + 1 - d) * (π / (2 * n))))) ≤
       2 / π * log ((n : ℝ) + 1) + 1 := by
+  -- For `n = 0` the sum is empty, and for `d ∈ {0, 1}` the factor `sin (π d)` vanishes.
+  have hR : 0 ≤ 2 / π * log ((n : ℝ) + 1) + 1 := by
+    have : 0 ≤ log ((n : ℝ) + 1) := log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) n])
+    positivity
+  rcases Nat.eq_zero_or_pos n with rfl | hn0
+  · simp
+  have hn : 1 ≤ n := hn0
+  rcases hd.eq_or_lt with rfl | hd
+  · simpa using hR
+  rcases hd'.eq_or_lt with rfl | hd'
+  · simpa using hR
   let a : ℝ := π / (2 * n)
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have ha : 0 < a := by dsimp [a]; positivity
@@ -242,9 +279,9 @@ private theorem paired_cot_sum_le {n : ℕ} (hn : 1 ≤ n) {d : ℝ} (hd : 0 < d
     have hb : ((j : ℝ) + 2) * a ≤ π / 2 := by
       rw [← hna]
       gcongr
-    have hsum := cot_pair_le_midpoint (j := (j : ℝ) + 1) ha
-      (by linarith [Nat.cast_nonneg (α := ℝ) j]) hd hd' (by convert hb using 1; ring)
-    have hlog := cot_midpoint_le_log (l := ((j : ℝ) + 1) * a) (by positivity) ha
+    have hsum := cot_pair_le_midpoint (j := (j : ℝ) + 1) ha.le
+      (by linarith [Nat.cast_nonneg (α := ℝ) j]) hd.le hd'.le (by convert hb using 1; ring)
+    have hlog := cot_midpoint_le_log (l := ((j : ℝ) + 1) * a) (by positivity) ha.le
       (by linarith only [hb])
     have heq : ((j : ℝ) + 1) * a + a / 2 = ((j : ℝ) + 1 + 1 / 2) * a := by ring
     have heq' : ((j : ℝ) + 1) * a + a = ((j : ℝ) + 2) * a := by ring
@@ -252,7 +289,8 @@ private theorem paired_cot_sum_le {n : ℕ} (hn : 1 ≤ n) {d : ℝ} (hd : 0 < d
     dsimp [f]
     push_cast
     exact (mul_le_mul_of_nonneg_left hsum ha.le).trans (by linarith only [hlog])
-  have hclosest : a * f 0 ≤ 4 := by simpa [f] using cot_closest_pair ha ha' hd hd'
+  have hclosest : a * f 0 ≤ 4 := by
+    simpa [f] using cot_closest_pair ha.le (by linarith [pi_pos]) hd.le hd'.le
   have htail : (∑ j ∈ range (n - 1), a * f (j + 1)) ≤ -2 * log (sin a) := by
     let g (j : ℕ) := log (sin (((j : ℝ) + 1) * a))
     have hgn : g (n - 1) = 0 := by
@@ -429,14 +467,12 @@ private theorem window_sum_pairs (n : ℕ) (g : ℤ → ℝ) (k : ℤ) :
 
 -- The two half-weights fold the reflected Lobatto grid into one full circular grid.
 private theorem sum_reflected_eq {n : ℕ} (hn : 1 ≤ n) (g : ℤ → ℝ)
-    (hp : Function.Periodic g (2 * (n : ℤ))) :
+    (hp : g (-(n : ℤ)) = g n) :
     (∑ j : Fin (n + 1), (g j.val + g (-(j.val : ℤ))) /
       (if j.val = 0 ∨ j.val = n then (2 : ℝ) else 1)) =
         ∑ j ∈ range n, (g (-(j : ℤ)) + g ((j : ℤ) + 1)) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hpn : g (-(↑(m + 1) : ℤ)) = g (↑(m + 1) : ℤ) := by
-    simpa only [show -(↑(m + 1) : ℤ) + 2 * ↑(m + 1) = ↑(m + 1) by ring] using
-      (hp (-(↑(m + 1) : ℤ))).symm
+  have hpn : g (-(↑(m + 1) : ℤ)) = g (↑(m + 1) : ℤ) := hp
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc, sum_add_distrib,
     sum_range_succ' (f := fun j : ℕ ↦ g (-(j : ℤ))),
     sum_range_succ (f := fun j : ℕ ↦ g ((j : ℤ) + 1))]
@@ -449,20 +485,24 @@ private theorem sum_reflected_eq {n : ℕ} (hn : 1 ≤ n) (g : ℤ → ℝ)
     Fin.sum_univ_eq_sum_range (f := fun j : ℕ ↦ g (-((j : ℤ) + 1)))]
   ring
 
-private theorem abs_sin_shift {d : ℝ} (hd : 0 < d) (hd' : d < 1) (k : ℤ) :
+private theorem abs_sin_shift {d : ℝ} (hd : 0 ≤ d) (hd' : d ≤ 1) (k : ℤ) :
     |sin (π * (d + k))| = sin (π * d) := by
   rw [show π * (d + k) = π * d + (k : ℝ) * π by ring, sin_add_int_mul_pi, abs_mul,
     abs_zpow, abs_neg, abs_one, one_zpow, one_mul]
   exact abs_of_nonneg (sin_nonneg_of_nonneg_of_le_pi (by positivity) (by nlinarith [pi_pos]))
 
-/-- **Lebesgue constants of Chebyshev points** (ATAP Theorem 15.2): for `n ≥ 1` the Lagrange
+/-- **Lebesgue constants of Chebyshev points** (ATAP Theorem 15.2): for every `n` the Lagrange
 basis polynomials `ℓ_j` of the `n + 1` Chebyshev points satisfy
-`∑_j |ℓ_j(x)| ≤ (2/π) log(n + 1) + 1` for every `x ∈ [-1, 1]`. -/
-public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+`∑_j |ℓ_j(x)| ≤ (2/π) log(n + 1) + 1` for every `x ∈ [-1, 1]`. Theorem 15.2 states this for
+`n ≥ 1`, a special case; for `n = 0` the only basis polynomial is `1`. -/
+public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} {x : ℝ}
     (hx : x ∈ Set.Icc (-1) 1) :
     ∑ j : Fin (n + 1),
         |(Lagrange.basis (Finset.univ : Finset (Fin (n + 1))) (fun i => Chebyshev.node n i)
           j).eval x| ≤ 2 / π * Real.log (n + 1) + 1 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn0
+  · simp [Finset.univ_unique, Lagrange.basis_singleton]
+  have hn : 1 ≤ n := hn0
   by_cases hnode : ∃ j : Fin (n + 1), x = Chebyshev.node n j
   · obtain ⟨j, rfl⟩ := hnode
     let v (i : Fin (n + 1)) := Chebyshev.node n i
@@ -515,7 +555,11 @@ public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x :
   have hsum : (∑ j : Fin (n + 1), (g j.val + g (-(j.val : ℤ))) /
       (if j.val = 0 ∨ j.val = n then (2 : ℝ) else 1)) =
       ∑ j ∈ range n, (cot (((j : ℝ) + d) * a) + cot (((j : ℝ) + 1 - d) * a)) := by
-    rw [sum_reflected_eq hn g hg]
+    have hgn : g (-(n : ℤ)) = g n := by
+      have := hg (-(n : ℤ))
+      rw [show -(n : ℤ) + 2 * n = n by ring] at this
+      exact this.symm
+    rw [sum_reflected_eq hn g hgn]
     have hzero := window_sum_pairs n g 0
     simp only [zero_add, zero_sub, add_comm (1 : ℤ)] at hzero
     rw [← hzero, window_sum_eq g hg, ← window_sum_eq g hg (k + 1 - (n : ℤ)), window_sum_pairs]
@@ -536,7 +580,8 @@ public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x :
     simp only [g, Int.cast_sub, Int.cast_add, Int.cast_one, Int.cast_natCast]
     rw [show (t - ((k : ℝ) - j)) * a = ((j : ℝ) + d) * a by dsimp [d]; ring,
       show (t - ((k : ℝ) + 1 + j)) * a = -(((j : ℝ) + 1 - d) * a) by dsimp [d]; ring,
-      abs_cot_neg, abs_of_nonneg (cot_nonneg_of_pos h₁ h₃), abs_of_nonneg (cot_nonneg_of_pos h₂ h₄)]
+      abs_cot_neg, abs_of_nonneg (cot_nonneg_of_pos h₁.le h₃),
+      abs_of_nonneg (cot_nonneg_of_pos h₂.le h₄)]
   rw [← hxθ]
   calc
     _ ≤ ∑ j : Fin (n + 1), |sin ((n : ℝ) * θ)| / (2 * n) *
@@ -555,15 +600,16 @@ public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x :
         abs_basis_le_cot hn θ j (hxθ ▸ hnode j)
     _ = sin (π * d) / (2 * n) * (∑ j ∈ range n,
         (cot (((j : ℝ) + d) * a) + cot (((j : ℝ) + 1 - d) * a))) := by
-      rw [← mul_sum, hsum, ht, abs_sin_shift hd hd']
-    _ ≤ _ := paired_cot_sum_le hn hd hd'
+      rw [← mul_sum, hsum, ht, abs_sin_shift hd.le hd'.le]
+    _ ≤ _ := paired_cot_sum_le hd.le hd'.le
 
-/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for `n ≥ 1`, if a polynomial
+/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for every `n`, if a polynomial
 `q` of degree `≤ n` satisfies `|f - q| ≤ E` on `[-1, 1]`, then the Chebyshev interpolant
 `p_n` of the real function `f` satisfies `|f - p_n| ≤ (2 + (2/π) log(n + 1)) E` there.
+Theorem 16.1 states this for `n ≥ 1`, a special case.
 Taking `q` the best approximation gives the usual form `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1))
 ‖f - p_n^*‖`. -/
-public theorem abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
+public theorem abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ}
     {q : ℝ[X]} (hq : q.natDegree ≤ n) {E : ℝ}
     (hE : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |f y - q.eval y| ≤ E) {x : ℝ}
     (hx : x ∈ Set.Icc (-1) 1) :
@@ -593,7 +639,7 @@ public theorem abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (h
           mul_le_mul_of_nonneg_right (hE (v j) Chebyshev.node_mem_Icc) (abs_nonneg _)
       _ ≤ _ := by
         rw [← Finset.mul_sum, mul_comm E]
-        exact mul_le_mul_of_nonneg_right (sum_abs_lagrange_basis_chebyshev_le hn hx)
+        exact mul_le_mul_of_nonneg_right (sum_abs_lagrange_basis_chebyshev_le hx)
           ((abs_nonneg _).trans (hE x hx))
   change |f x - (interpolate a).eval x| ≤ _
   calc

@@ -35,8 +35,10 @@ At the Chebyshev points `cos (j π / n)`, `T_k` takes the values of `T_m` whenev
 `k ≡ ±m (mod 2n)`, so for `m ≤ n` the degree-`n` Chebyshev interpolant of `T_k` is `T_m`
 (`chebInterp_T_of_modEq`). Interpolating the Chebyshev series of a Lipschitz function term by
 term, each `T_k` with `k > n` is replaced by such a `T_m`, and the terms with `k ≤ n` are kept,
-so for `n ≥ 1` the interpolation error on `[-1, 1]` is at most twice the sum of `|a_k|` over
-`k > n` (`norm_sub_chebInterp_le_of_lipschitz`).
+so for every `n` the interpolation error on `[-1, 1]` is at most twice the sum of `|a_k|` over
+`k > n` (`norm_sub_chebInterp_le_of_lipschitz`). For `n = 0` the single Chebyshev point is `1`,
+every `T_k` interpolates to `T_0`, and the bound reads `|f(x) - f(1)| ≤ 2 ∑_{k ≥ 1} |a_k|`; the
+case `n ≥ 1` stated in ATAP is a special case.
 -/
 
 @[expose] public section
@@ -432,22 +434,34 @@ private theorem hasSum_eval_chebInterp_of_lipschitz {f : ℝ → ℂ} {L : NNRea
     ((hasSum_chebCoeff_of_lipschitz hf).2 _ Chebyshev.node_mem_Icc).mul_right
       ((Lagrange.basis Finset.univ (fun i : Fin (n + 1) ↦ ((Chebyshev.node n i : ℝ) : ℂ)) j).eval z)
 
-/-- **Chebyshev interpolation error and the coefficient tail.** If `f` is Lipschitz on `[-1, 1]`
-and `n ≥ 1`, then at every `x ∈ [-1, 1]` the error of the degree-`n` Chebyshev interpolant of `f`
-is at most twice the sum of the absolute values of its Chebyshev coefficients of index above
-`n`. -/
+/-- **Chebyshev interpolation error and the coefficient tail.** If `f` is Lipschitz on `[-1, 1]`,
+then for every `n` and every `x ∈ [-1, 1]` the error of the degree-`n` Chebyshev interpolant of
+`f` is at most twice the sum of the absolute values of its Chebyshev coefficients of index above
+`n`. The case `n ≥ 1` is the classical statement; for `n = 0` the interpolant is the constant
+`f 1`. -/
 theorem norm_sub_chebInterp_le_of_lipschitz {f : ℝ → ℂ} {L : NNReal}
-    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) {n : ℕ} {x : ℝ}
     (hx : x ∈ Set.Icc (-1) 1) :
     ‖f x - (chebInterp f n).eval (x : ℂ)‖ ≤ 2 * ∑' k, ‖chebCoeff f (k + (n + 1))‖ := by
-  choose m hmn hmk hkm using exists_modEq_alias hn
+  -- Each `T_k` interpolates to some `T_{m k}`, with `m k = k` for `k ≤ n`. For `n = 0` the only
+  -- node is `1`, where every `T_k` is `1`, so `m = 0`; otherwise use the aliases modulo `2n`.
+  obtain ⟨m, hmk, hinterp0⟩ : ∃ m : ℕ → ℕ, (∀ k ≤ n, m k = k) ∧
+      ∀ k : ℕ, chebInterp (fun y ↦ (((Chebyshev.T ℝ k).eval y : ℝ) : ℂ)) n =
+        Chebyshev.T ℂ ((m k : ℕ) : ℤ) := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · refine ⟨fun _ ↦ 0, fun k hk ↦ (Nat.le_zero.mp hk).symm, fun k ↦ ?_⟩
+      refine ((eq_chebInterp_iff _ 0 _).mpr ⟨?_, fun j ↦ ?_⟩).symm
+      · simp
+      · simp [Chebyshev.node]
+    · choose m hmn hmk hkm using exists_modEq_alias (n := n) hn
+      exact ⟨m, hmk, fun k ↦ chebInterp_T_of_modEq (hmn k) (hkm k)⟩
   have hT (j : ℕ) : ‖(((Chebyshev.T ℝ j).eval x : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
     exact Chebyshev.abs_eval_T_real_le_one _ (abs_le.mpr hx)
   have hinterp (k : ℕ) :
       (chebInterp (fun y ↦ (((Chebyshev.T ℝ k).eval y : ℝ) : ℂ)) n).eval (x : ℂ) =
         (((Chebyshev.T ℝ (m k)).eval x : ℝ) : ℂ) := by
-    rw [chebInterp_T_of_modEq (hmn k) (hkm k)]
+    rw [hinterp0 k]
     simp
   let d : ℕ → ℂ := fun k ↦ chebCoeff f k *
     ((((Chebyshev.T ℝ k).eval x : ℝ) : ℂ) - (((Chebyshev.T ℝ (m k)).eval x : ℝ) : ℂ))

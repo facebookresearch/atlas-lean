@@ -41,7 +41,7 @@ example : (1 : ℝ) ≤ (2 + 2 / π * log 2) * (1 / 2) := by
     simp only [eval_C]
     exact abs_le.mpr ⟨by nlinarith only [sq_nonneg y],
       by nlinarith only [mul_nonneg (sub_nonneg.mpr hy.2) (sub_nonneg.mpr hy.1)]⟩
-  have h := abs_sub_chebInterp_le_of_near_best (f := fun y => y ^ 2) (n := 1) (by decide)
+  have h := abs_sub_chebInterp_le_of_near_best (f := fun y => y ^ 2) (n := 1)
     (q := C (1 / 2)) (by simp) hE (x := 0) (by norm_num)
   rw [interpolate_sq_degree_one] at h
   norm_num at h ⊢
