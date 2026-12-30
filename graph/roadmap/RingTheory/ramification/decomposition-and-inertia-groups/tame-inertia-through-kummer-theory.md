@@ -22,7 +22,7 @@ $L_1 = L^{G_1}$, and let $N = (G_0 : G_1) = [L_1 : L_0]$. Then:
    $\operatorname{Gal}(k_L/k_K)$ on $\mu_N(k_L)$.
 
 Here $\theta_0 \colon G_0/G_1 \hookrightarrow k_L^\times$ is the embedding of
-[Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md),
+[Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md),
 $s \mapsto s(\pi)/\pi \bmod \mathfrak{m}$ for a uniformizer $\pi$ of the upper field, and $[\varepsilon]$, the root of
 unity of item 2, is the Teichmüller representative of $\varepsilon$. For a finite residue field, the existence of
 such a homomorphism with cyclic image is
@@ -65,7 +65,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 ## Depends on
 
 - [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md), for $\theta_0$
 
 ## Proof depends on
 
@@ -82,7 +82,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 - [Ramification groups of a subgroup](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-subgroup.md), for the inertia groups of $L/L_0$ and of $L/L_1$ in item 4
 - [Order of the inertia group](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_1) = (G_1 : 1)$ in item 4, and for the residue extension of $L/L_0$ in item 1
 - [Wild inertia is a p-group with a cyclic complement in the inertia group](../galois-ramification-quotients/exists-is-complement-ramification-group.md), for $(G_1 : 1)$ a power of $p$ in item 4
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
 - [Inertia characters in a tower](inertia-characters-in-a-tower.md), for $\kappa(g) = \theta_0(s)^{e(L/L_1)}$, applied to $L \supseteq L_1 \supseteq L_0$ with $e(L/L_0)/e(L_1/L_0) = e(L/L_1)$, in item 4
 - [Additive valuations scale by the ramification index](../ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), for $\alpha$ a uniformizer of $L_1$, as $N v_{L_1}(\alpha) = v_{L_1}(\varpi) = e(L_1/L_0) = N$, and for $e(L/L_0) = e(L/L_1)\,e(L_1/L_0)$, in item 4
 
