@@ -8,10 +8,6 @@ $$
 
 must be a ring isomorphism. The inverse limit uses the quotient maps $R/\mathfrak m^{n+1} \to R/\mathfrak m^n$ for integers $n \geq 1$.
 
-## Depends on
-
-- [Adically complete modules](adically-complete-module.md)
-
 ## Remarks
 
 - Injectivity of the canonical map includes the separatedness condition $\bigcap_{n \geq 1} \mathfrak m^n = (0)$. The definition does not require $R$ to be Noetherian.
