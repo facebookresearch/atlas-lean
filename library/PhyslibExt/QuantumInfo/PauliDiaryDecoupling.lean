@@ -182,10 +182,6 @@ This label is defined here. -/
 def identityLabel (k : Reg) : Label k :=
   default
 
-/-- Single-qubit Pauli matrix in label order $I,X,Y,Z$. -/
-private def singleP : Fin 4 → M (Fin 2) :=
-  ![1, Qubit.X.val, Qubit.Y.val, Qubit.Z.val]
-
 /-- **Hermitian Pauli string.** Replace local labels by the one-qubit matrices $I,X,Y,Z$
 and take their ordered tensor product, without an overall sign or phase. On the empty register
 the result is the one-dimensional identity.
@@ -204,14 +200,6 @@ def pauli : (k : Reg) → Label k → Matrix (Basis k) (Basis k) ℂ
 private lemma dimPos (k : Reg) : 0 < size k :=
   Fintype.card_pos
 
-private lemma count (k : Reg) : Fintype.card (Label k) = (size k) ^ 2 := by
-  induction k with
-  | empty => rfl
-  | bit => rfl
-  | pair a b ha hb =>
-    change Fintype.card (Label a × Label b) = (Fintype.card (Basis a × Basis b)) ^ 2
-    rw [Fintype.card_prod, Fintype.card_prod, ha, hb]; unfold size; ring
-
 private lemma wz (k : Reg) : pauli k (identityLabel k) = 1 := by
   induction k with
   | empty => rfl
@@ -229,14 +217,8 @@ private lemma hk {a b : Type} [Fintype a] [Fintype b] (X Y : M a) (U V : M b) :
   simp only [hs, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
     Matrix.trace_kronecker]
 
-private lemma he {d : Type} [Fintype d] (X Y : M d) :
-    hs X Y = ∑ i, ∑ j, star (X i j) * Y i j := by
-  unfold hs; rw [Matrix.trace]
-  simp only [Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_comm]
-
-private lemma hT {d : Type} [Fintype d] (X Y : M d) : hs Xᵀ Yᵀ = hs X Y := by
-  rw [he, he, Finset.sum_comm]; rfl
+private lemma hT {d : Type} [Fintype d] (X Y : M d) : hs Xᵀ Yᵀ = hs X Y :=
+  Matrix.trace_transpose_mul Xᴴ Y
 
 /-- **Number of qubits.** The empty register has zero qubits, a single qubit has one,
 and a tensor product has the sum of the two counts. -/
@@ -270,15 +252,21 @@ def xzMasks (k : Reg) (p : Label k) :
     (Fin (qubits k) → ZMod 2) × (Fin (qubits k) → ZMod 2) :=
   (fun i ↦ (localXZ (flatten _ k p i)).1, fun i ↦ (localXZ (flatten _ k p i)).2)
 
-private lemma injM (k : Reg) : Function.Injective (xzMasks k) := by
-  intro p q e; apply (flatten (Fin 4) k).injective; funext i
-  have hb : Function.Injective localXZ := by decide
-  apply hb
-  exact Prod.ext (congrFun (congrArg Prod.fst e) i) (congrFun (congrArg Prod.snd e) i)
+/-- The dimension of a register is $2^n$, where $n$ is its number of qubits. -/
+private lemma size_eq_two_pow (k : Reg) : size k = 2 ^ qubits k := by
+  rw [size, Fintype.card_congr (flatten (Fin 2) k)]; simp
 
-private lemma negpow (a b : ZMod 2) :
-    (-1 : ℂ) ^ (a + b).val = (-1 : ℂ) ^ a.val * (-1 : ℂ) ^ b.val := by
-  rw [ZMod.val_add, ← neg_one_pow_eq_pow_mod_two, pow_add]
+private lemma count (k : Reg) : Fintype.card (Label k) = (size k) ^ 2 := by
+  rw [size_eq_two_pow, Fintype.card_congr (flatten (Fin 4) k), ← pow_mul, mul_comm, pow_mul]; simp
+
+/-- On every register, reading a tensor Pauli label as its $X$-mask and $Z$-mask is a bijection
+onto all pairs of masks. -/
+private lemma xzMasks_bijective (k : Reg) : Function.Bijective (xzMasks k) := by
+  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨fun p q e ↦ ?_, ?_⟩
+  · apply (flatten (Fin 4) k).injective; funext i
+    exact (by decide : Function.Injective localXZ)
+      (Prod.ext (congrFun (congrArg Prod.fst e) i) (congrFun (congrArg Prod.snd e) i))
+  · rw [count, size_eq_two_pow, sq]; simp
 
 private lemma appendHP {n m : ℕ} (a b y x : Fin n → ZMod 2) (c d v u : Fin m → ZMod 2) :
     hermPauli (Fin.append a c) (Fin.append b d) (Fin.append y v) (Fin.append x u) =
@@ -290,39 +278,21 @@ private lemma appendHP {n m : ℕ} (a b y x : Fin n → ZMod 2) (c d v u : Fin m
     rw [Equiv.apply_eq_iff_eq]
     exact Prod.ext_iff
   simp only [hermPauli, Matrix.smul_apply, smul_eq_mul, pauliXZ_apply, dotProduct]
-  simp only [add, eqf, Fin.sum_univ_add, Fin.append_left, Fin.append_right, negpow,
-    pow_add]
+  simp only [add, eqf, Fin.sum_univ_add, Fin.append_left, Fin.append_right,
+    neg_one_pow_val_add, pow_add]
   split_ifs <;> simp_all; ring
 
-private lemma hpentry {n : ℕ} (a b y x : Fin n → ZMod 2) :
-    hermPauli a b y x =
-      I ^ (∑ i, (a i).val * (b i).val) *
-        (if y = x + a then (-1 : ℂ) ^ (∑ i, b i * x i).val else 0) :=
-  rfl
-
 private lemma hp0 (a b y x : Fin 0 → ZMod 2) : 1 = hermPauli a b y x := by
-  rw [hpentry]
-  simp only [Finset.univ_eq_empty, Finset.sum_empty, pow_zero, ZMod.val_zero, one_mul]
-  rw [ite_eq_left (Subsingleton.elim _ _)]
+  simp [hermPauli, Subsingleton.elim y (x + a)]
 
 private lemma hp1 (p : Fin 4) (i j : ZMod 2) :
     (![1, Qubit.X.val, Qubit.Y.val, Qubit.Z.val] p : Matrix (Fin 2) (Fin 2) ℂ) i j =
       hermPauli (k := 1) (fun _ ↦ (localXZ p).1) (fun _ ↦ (localXZ p).2) (fun _ ↦ i)
         (fun _ ↦ j) := by
-  rw [hpentry]
-  simp only [Fin.sum_univ_one, funext_iff, Pi.add_apply, Fin.forall_fin_one]
-  let i' : Fin 2 := i; let j' : Fin 2 := j
-  let f : Fin 4 → Fin 2 × Fin 2 := ![(0, 0), (1, 0), (1, 1), (0, 1)]
-  change
-    _ =
-      I ^ ((f p).1.val * (f p).2.val) *
-        (if i' = j' + (f p).1 then (-1 : ℂ) ^ ((f p).2 * j').val else 0)
-  change
-    (![1, Qubit.X.val, Qubit.Y.val, Qubit.Z.val] p : Matrix (Fin 2) (Fin 2) ℂ) i' j' = _
-  generalize i' = u, j' = v
-  fin_cases p <;> fin_cases u <;> fin_cases v <;>
-    norm_num [f, Qubit.X, Qubit.Y, Qubit.Z, Matrix.one_apply, Fin.ext_iff, Fin.val_add,
-      Fin.val_mul]
+  have bit (x : ZMod 2) : x = 0 ∨ x = 1 := by decide +revert
+  rcases bit i with rfl | rfl <;> rcases bit j with rfl | rfl <;> fin_cases p <;>
+      simp [localXZ, dotProduct, funext_iff, hermPauli, CharTwo.add_self_eq_zero, ZMod.val_one] <;>
+    rfl
 
 private lemma expandHP (k : Reg) (p : Label k) (i j : Basis k) :
     pauli k p i j =
@@ -363,12 +333,9 @@ private lemma orth (k : Reg) (p q : Label k) :
   let e : Basis k ≃ (Fin (qubits k) → ZMod 2) := flatten (Fin 2) k
   rw [pauli_eq_hermPauli k p, pauli_eq_hermPauli k q]
   erw [transport e _ _ (hermPauli_isHermitian ..), trace_hermPauli_mul_hermPauli]
-  have c : size k = 2 ^ qubits k := by
-    unfold size
-    rw [Fintype.card_congr e, Fintype.card_fun]; simp
   have id : (xzMasks k p).1 = (xzMasks k q).1 ∧ (xzMasks k p).2 = (xzMasks k q).2 ↔ p = q := by
-    rw [← Prod.ext_iff, (injM k).eq_iff]
-  simp only [id, c, Nat.cast_pow, Nat.cast_ofNat]
+    rw [← Prod.ext_iff, (xzMasks_bijective k).1.eq_iff]
+  simp only [id, size_eq_two_pow, Nat.cast_pow, Nat.cast_ofNat]
 
 private lemma trword (k : Reg) (p : Label k) :
     (pauli k p).trace = if p = identityLabel k then (size k : ℂ) else 0 := by
@@ -376,41 +343,14 @@ private lemma trword (k : Reg) (p : Label k) :
 
 private lemma completeness (k : Reg) (i j u v : Basis k) :
     (∑ p, pauli k p i j * pauli k p u v) = if i = v ∧ j = u then (size k : ℂ) else 0 := by
-  induction k with
-  | empty =>
-    cases i; cases j; cases u; cases v
-    have one : (size .empty : ℂ) = 1 := by change ((1 : ℕ) : ℂ) = 1; norm_num
-    rw [one, sum_eq_single (identityLabel .empty)]
-    · change (1 : ℂ) * 1 = if () = () ∧ () = () then 1 else 0
-      simp
-    · intro p _ h; cases p; exact (h rfl).elim
-    · simp
-  | bit =>
-    change Fin 2 at i j u v
-    change
-      (∑ p : Fin 4, singleP p i j * singleP p u v) =
-        if i = v ∧ j = u then (2 : ℂ) else 0
-    fin_cases i <;> fin_cases j <;> fin_cases u <;> fin_cases v <;>
-      norm_num [Fin.sum_univ_four, singleP, Qubit.X, Qubit.Y, Qubit.Z, Matrix.one_apply]
-  | pair a b ha hb =>
-    rcases i with ⟨i, i'⟩; rcases j with ⟨j, j'⟩; rcases u with ⟨u, u'⟩
-    rcases v with ⟨v, v'⟩
-    change
-      (∑ p : Label a × Label b,
-          (pauli a p.1 i j * pauli b p.2 i' j') * (pauli a p.1 u v * pauli b p.2 u' v')) =
-        _
-    rw [Fintype.sum_prod_type]
-    simp_rw [show
-        ∀ p q,
-          (pauli a p i j * pauli b q i' j') * (pauli a p u v * pauli b q u' v') =
-            (pauli a p i j * pauli a p u v) * (pauli b q i' j' * pauli b q u' v')
-        from fun _ _ ↦ by ring,
-      ← Finset.mul_sum, ← Finset.sum_mul, ha, hb]
-    change
-      _ =
-        if (i, i') = (v, v') ∧ (j, j') = (u, u') then ((Fintype.card (Basis a × Basis b)) : ℂ)
-        else 0
-    simp [size]; split_ifs <;> simp_all
+  let e : Basis k ≃ (Fin (qubits k) → ZMod 2) := flatten (Fin 2) k
+  have h := congrFun₂ (sum_pauliCoeff_smul_hermPauli (Matrix.single (e j) (e i) 1)) (e u) (e v)
+  simp only [Matrix.sum_apply, Matrix.smul_apply, pauliCoeff, Matrix.trace_mul_single, smul_eq_mul,
+    MulOpposite.op_one, one_smul, div_mul_eq_mul_div, ← sum_div, ← Fintype.sum_prod_type'] at h
+  rw [← (xzMasks_bijective k).sum_comp, div_eq_iff (by positivity)] at h
+  simp_rw [expandHP, size_eq_two_pow]
+  refine h.trans ?_
+  simp [Matrix.single_apply, and_comm]
 
 private lemma uniformM {d : Type} [Fintype d] [Nonempty d] [DecidableEq d] :
     (MState.uniform (d := d)).m = (Fintype.card d : ℂ)⁻¹ • 1 := by
@@ -560,11 +500,6 @@ private lemma trR {a b : Type} [Fintype b] (X : M a) (Y : M b) :
   ext i j
   change (∑ k : b, X i j * Y k k) = _; rw [← mul_sum, mul_comm]; rfl
 
-private lemma traceS {a b : Type} [Fintype b] (s : ℂ) (X : M (a × b)) :
-    (s • X).traceRight = s • X.traceRight := by
-  ext i j
-  change ∑ k : b, s * X (i, k) (j, k) = _; rw [← mul_sum]; rfl
-
 /-- Real sign encoded by a Boolean, regarded as a complex scalar. -/
 private def sgn (b : Bool) : ℂ :=
   if b then -1 else 1
@@ -632,7 +567,7 @@ private lemma expanded {k h c d : Reg} (e : Basis c × Basis d ≃ Basis k × Ba
     have a : U.val * emb e (p, identityLabel h) * U.valᴴ = sgn (neg (p, identityLabel h)) •
         (pauli c (im (p, identityLabel h)).1 ⊗ₖ pauli d (im (p, identityLabel h)).2) :=
       ac (p, identityLabel h)
-    dsimp only [f]; rw [a, traceS, trR, trword]
+    dsimp only [f]; rw [a, Matrix.traceRight_smul, trR, trword]
     by_cases hh : (im (p, identityLabel h)).2 = identityLabel d <;>
       simp [atom, surv, ne, hh, Matrix.kronecker_smul, smul_smul, mul_comm]
   have zz : atom im neg (identityLabel k) = 0 := by simp [atom, surv]
@@ -756,14 +691,9 @@ def UniformImages {k h c d : Reg} {s : Type} [Fintype s] (w : ProbDistribution s
 
 private lemma sumExc (k : Reg) (z : ℝ) :
     (∑ p : Label k, if p = identityLabel k then 0 else z) = ((size k : ℝ) ^ 2 - 1) * z := by
-  rw [← sum_erase_add _ _ (mem_univ (identityLabel k)), ite_eq_left rfl, add_zero]
-  calc
-    _ = ∑ _p ∈ univ.erase (identityLabel k), z :=
-      sum_congr rfl fun p hp ↦ ite_eq_right (mem_erase.mp hp).1
-    _ = _ := by
-      rw [sum_const, nsmul_eq_mul, card_erase_of_mem (mem_univ _), card_univ,
-        Nat.cast_sub (show 1 ≤ Fintype.card (Label k) from Fintype.card_pos), count]
-      push_cast; ring
+  have e (p : Label k) : (if p = identityLabel k then 0 else z) =
+      z - if p = identityLabel k then z else 0 := by split_ifs <;> simp
+  simp [e, sum_sub_distrib, count, sub_mul]
 
 private lemma countsurv {k h c d : Reg} {s : Type} [Fintype s] (w : ProbDistribution s)
     (im : s → Label k × Label h → Label c × Label d) (hm : UniformImages w im) :
@@ -773,29 +703,17 @@ private lemma countsurv {k h c d : Reg} {s : Type} [Fintype s] (w : ProbDistribu
   have pprob (p : Label k) (hp : p ≠ identityLabel k) :
     ∑ t, (w t : ℝ) * (if (im t (p, identityLabel h)).2 = identityLabel d then 1 else 0) =
       ((size c : ℝ) ^ 2 - 1) * prob := by
+    have hp' : (p, identityLabel h) ≠ (identityLabel k, identityLabel h) := by simp [hp]
     have e (t : s) :
-      (if (im t (p, identityLabel h)).2 = identityLabel d then (1 : ℝ) else 0) =
+      (w t : ℝ) * (if (im t (p, identityLabel h)).2 = identityLabel d then 1 else 0) =
         ∑ q : Label c,
-          if q ≠ identityLabel c then
-            (if im t (p, identityLabel h) = (q, identityLabel d) then 1 else 0) else 0 := by
-      generalize hh : im t (p, identityLabel h) = y; obtain ⟨a, b⟩ := y
-      have neq : (a, b) ≠ (identityLabel c, identityLabel d) :=
-        hh ▸ hm.1 t (p, identityLabel h) (by simp [hp])
-      by_cases hb : b = identityLabel d
-      · subst b; have ha : a ≠ identityLabel c := by simpa using neq
-        rw [sum_eq_single a]
-        · simp [ha]
-        · intro q _ hq; by_cases hq0 : q = identityLabel c <;> simp [hq0, Ne.symm hq]
-        · simp
-      · simp [hb]
-    simp_rw [e, Finset.mul_sum]; rw [sum_comm]
-    calc
-      _ = ∑ q : Label c, if q = identityLabel c then 0 else prob := by
-        apply sum_congr rfl; intro q _; by_cases hq : q = identityLabel c
-        · simp [hq]
-        · simpa [hq, prob] using
-            hm.2 (p, identityLabel h) (by simp [hp]) (q, identityLabel d) (by simp [hq])
-      _ = ((size c : ℝ) ^ 2 - 1) * prob := sumExc c prob
+          (w t : ℝ) * (if im t (p, identityLabel h) = (q, identityLabel d) then 1 else 0) := by
+      simp [Prod.ext_iff, ite_and]
+    simp_rw [e]; rw [sum_comm, ← sumExc]
+    refine sum_congr rfl fun q _ ↦ ?_
+    split_ifs with hq
+    · simp [hq, hm.1 _ _ hp']
+    · simpa [prob] using hm.2 _ hp' (q, identityLabel d) (by simp [hq])
   have sc (t : s) :
     (survivalCount (im t) : ℝ) = ∑ p : Label k, if surv (im t) p then 1 else 0 := by
     change (↑(univ.filter (surv (im t))).card : ℝ) = _
