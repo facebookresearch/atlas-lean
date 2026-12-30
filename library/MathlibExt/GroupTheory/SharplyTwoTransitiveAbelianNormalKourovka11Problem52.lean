@@ -683,19 +683,13 @@ private theorem exists_extension {G X : Type} [Group G] [MulAction G X] [Countab
     { carrier := {s | s = 1 ∨ w * w = 1 ∧ s = u e}
       one_mem' := Or.inl rfl
       mul_mem' := by
-        rintro _ _ (rfl | ⟨h, rfl⟩) (rfl | ⟨h', rfl⟩)
-        · exact Or.inl (one_mul 1)
-        · exact Or.inr ⟨h', one_mul _⟩
-        · exact Or.inr ⟨h, mul_one _⟩
-        · exact Or.inl (huu h e)
+        rintro _ _ (rfl | ⟨h, rfl⟩) (rfl | ⟨h', rfl⟩) <;> simp [*]
       inv_mem' := by
         rintro _ (rfl | ⟨h, rfl⟩)
         · exact Or.inl inv_one
         · exact Or.inr ⟨h, inv_eq_of_mul_eq_one_left (huu h e)⟩ }
   have hS1 : ∀ e s, s ∈ S e → s * s = 1 := by
-    rintro e _ (rfl | ⟨h, rfl⟩)
-    · exact one_mul 1
-    · exact huu h e
+    rintro e _ (rfl | ⟨h, rfl⟩) <;> simp (disch := assumption) [huu]
   choose k hk hk' using fun e ↦ exists_equivariant (X := Word G X) (S e) fun s hs y hy ↦ by
     cases y with
     | base x => exact hX.eq_one_of_mul_self s x (hS1 e s hs) ((base.injEq _ _).mp hy)
@@ -706,40 +700,17 @@ private theorem exists_extension {G X : Type} [Group G] [MulAction G X] [Countab
       φ := fun e s ↦ if s = 1 then 1 else u !e
       F := fun e x ↦ if x = o then o else u (!e) • o
       k := k
-      φ_mem := by
-        rintro e _ (rfl | ⟨h, rfl⟩)
-        · exact Or.inl (ite_eq_left rfl)
-        · exact Or.inr ⟨h, ite_eq_right (hu1 e)⟩
+      φ_mem := by rintro e _ (rfl | ⟨h, rfl⟩) <;> simp [S, *]
       φ_mul := by
-        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | ⟨h', rfl⟩)
-        · simp
-        · simp
-        · simp
-        · simp [hu1, huu h]
-      φ_inv := by
-        rintro e _ (rfl | ⟨h, rfl⟩)
-        · simp
-        · simp [hu1]
+        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | ⟨-, rfl⟩) <;>
+          simp (disch := assumption) [hu1, huu]
+      φ_inv := by rintro e _ (rfl | ⟨-, rfl⟩) <;> simp [hu1]
       D_smul := by
-        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | rfl)
-        · simp
-        · simp
-        · exact Or.inr rfl
-        · exact Or.inl (hsq h e o)
-      F_mem := by
-        rintro e _ (rfl | rfl)
-        · simp
-        · simp [huo]
-      F_inv := by
-        rintro e _ (rfl | rfl)
-        · simp
-        · simp [huo]
+        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | rfl) <;> simp (disch := assumption) [hsq]
+      F_mem := by rintro e _ (rfl | rfl) <;> simp [huo]
+      F_inv := by rintro e _ (rfl | rfl) <;> simp [huo]
       F_smul := by
-        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | rfl)
-        · simp
-        · simp
-        · simp [huo, hu1]
-        · simp [huo, hu1, hsq h]
+        rintro e _ (rfl | ⟨h, rfl⟩) _ (rfl | rfl) <;> simp (disch := assumption) [huo, hu1, hsq]
       k_mem := hk
       k_smul := hk' }
   -- an element that maps two points of `{o, u e • o}` into `{o, z}` maps one pair onto the other
@@ -747,14 +718,7 @@ private theorem exists_extension {G X : Type} [Group G] [MulAction G X] [Countab
       g • y = o ∨ g • y = z → g • o = o ∧ g • u e • o = z ∨ g • o = z ∧ g • u e • o = o := by
     intro e z g x hx y hy hxy hgx hgy
     have hne : g • x ≠ g • y := (MulAction.injective g).ne hxy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hgx with h1 | h1 <;>
-      rcases hgy with h2 | h2 <;> first
-        | exact absurd rfl hxy
-        | exact absurd (h1.trans h2.symm) hne
-        | exact Or.inl ⟨h1, h2⟩
-        | exact Or.inr ⟨h1, h2⟩
-        | exact Or.inl ⟨h2, h1⟩
-        | exact Or.inr ⟨h2, h1⟩
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> grind only
   have htwo : ∀ g : G, ¬ (g • o = o ∧ g • t • o = w • o ∨ g • o = w • o ∧ g • t • o = o) := by
     rintro g (⟨h1, h2⟩ | ⟨h1, h2⟩)
     · exact htw g h1 h2
@@ -767,9 +731,8 @@ private theorem exists_extension {G X : Type} [Group G] [MulAction G X] [Countab
       | true => exact htwo g h
       | false =>
         refine htwo g⁻¹ ?_
-        rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨inv_smul_eq_iff.mpr h1.symm, inv_smul_eq_iff.mpr h2.symm⟩
-        · exact Or.inr ⟨inv_smul_eq_iff.mpr h2.symm, inv_smul_eq_iff.mpr h1.symm⟩
+        simp only [inv_smul_eq_iff]
+        simpa [u, eq_comm, and_comm] using h
     · rcases hpair false _ g x hx y hy hxy hgx hgy with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Or.inl (hX.eq_one g _ _ (huo false).symm h1 h2)
       · have hww := hw.resolve_right fun h ↦ h g h1 h2
