@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.WeightedDirichletConvolutionBFreeDivisorSumAsymptotic
 import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.BigOperators.HomogeneousGeomSum
 public import MathlibExt.NumberTheory.ArithmeticFunction.CompletelyMultiplicative
@@ -60,39 +61,6 @@ public theorem bFreeIndicator_prime_pow {κ : ℕ → ℕ} {p : ℕ} (hp : p.Pri
   rw [bFreeIndicator_apply, ite_eq_right_iff]
   intro hc
   exact absurd hc this
-
-/-- **Asymptotic for the divisor function summed over $B_\kappa$-free integers.** Let $\kappa$ be
-a function from the natural numbers to the natural numbers and let $K \ge 2$ be the minimum of
-$\kappa(p)$ over the primes $p$: $\kappa(p) \ge K$ for every prime $p$, with equality for some
-prime. Let $q_{B_\kappa}$ be the indicator of $B_\kappa$-free integers, $\tau(n)$ the number of
-positive divisors of $n$, $\gamma$ the Euler–Mascheroni constant and
-$\Delta(x) = \sum_{1 \le n \le x} \tau(n) - x \log x - (2\gamma - 1) x$ the Dirichlet divisor
-error term, and put
-
-$$C_\kappa = \prod_p \Bigl(1 - \frac{\kappa(p) + 1}{p^{\kappa(p)}} +
-\frac{\kappa(p)}{p^{\kappa(p)+1}}\Bigr),$$
-
-the product running over all primes $p$. Then there is a real constant $\beta_\kappa$ such that
-$E(x) = \sum_{1 \le n \le x} q_{B_\kappa}(n) \tau(n) - C_\kappa x \log x - \beta_\kappa x$
-satisfies the following as $x \to \infty$. If $K \le 3$, then $E(x) = O(x^{1/K + \varepsilon})$
-for every $\varepsilon > 0$. If $K \ge 4$, then for every real $\eta \ge 1/4$ with
-$\Delta(x) = O(x^\eta)$, $E(x) = O(x^{\eta + \varepsilon})$ for every $\varepsilon > 0$.
-
-Source: André Pierro de Camargo, *Weighted Summation of Dirichlet Convolutions and Applications
-to Some Divisor Problems over k-Free and B-Free Integers*, INTEGERS 24 (2024), Article A75,
-Corollary 2 (`integers-2024-A75-cor-2`). -/
-public theorem_wanted bFree_divisor_sum_asymptotic {κ : ℕ → ℕ} {K : ℕ} (hK : 2 ≤ K)
-    (hmin : ∀ p : ℕ, p.Prime → K ≤ κ p) (hatt : ∃ p : ℕ, p.Prime ∧ κ p = K) :
-    ∃ β : ℝ,
-      let err : ℝ → ℝ := fun x =>
-        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (bFreeIndicator κ n : ℝ) * n.divisors.card) -
-          (∏' p : Nat.Primes, (1 - (κ p + 1) / (p : ℝ) ^ κ p + κ p / (p : ℝ) ^ (κ p + 1))) *
-            x * Real.log x - β * x
-      (K ≤ 3 → ∀ ε : ℝ, 0 < ε → err =O[atTop] fun x => x ^ ((1 : ℝ) / K + ε)) ∧
-        (4 ≤ K → ∀ η : ℝ, 1 / 4 ≤ η →
-          ((fun x : ℝ => (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ)) - x * Real.log x -
-              (2 * Real.eulerMascheroniConstant - 1) * x) =O[atTop] fun x => x ^ η) →
-            ∀ ε : ℝ, 0 < ε → err =O[atTop] fun x => x ^ (η + ε))
 
 end
 
