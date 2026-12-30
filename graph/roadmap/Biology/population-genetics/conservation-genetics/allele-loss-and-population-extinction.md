@@ -34,7 +34,7 @@ no comparison of finite expected loss times.
 
 ## Proof depends on
 
-- [Extinction of founder lines and loss of a set of types](extinction-of-founder-lines.md)
+- [Loss probability for a fixed set of clonal founder types](loss-probability-for-a-fixed-set-of-clonal-founder-types.md): apply the extinction event identity and its probability formula to $\{A\}$ and $\{A,a\}$.
 - [Removing a subset of finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/finite-measure-difference.md)
 - [Galton–Watson extinction criterion](../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
 - [Extinction probability as the least fixed point](../../../Probability/branching-processes/galton-watson-process/is-least-extinction-prob.md)

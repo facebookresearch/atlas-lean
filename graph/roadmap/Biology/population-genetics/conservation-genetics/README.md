@@ -15,7 +15,8 @@ Models coupling the genetics and demography of small or fragmented populations: 
 - [Heterosis from among-population allele-frequency variance](heterosis-between-populations-equals-s-1-2h-time.md)
 - [Extinction versus genetic loss](extinction-versus-genetic-loss.md)
 - [Type counts and loss times in a neutral clonal Galton–Watson population](neutral-clonal-type-counts.md)
-- [Extinction of founder lines and loss of a set of types](extinction-of-founder-lines.md)
+- [Independence of descendant trees grouped by founder](independence-of-descendant-trees-grouped-by-founder.md)
+- [Loss probability for a fixed set of clonal founder types](loss-probability-for-a-fixed-set-of-clonal-founder-types.md)
 - [Allele loss and extinction in a neutral clonal Galton–Watson population](allele-loss-and-population-extinction.md)
 
 ## Tools for comparing diversity summaries
