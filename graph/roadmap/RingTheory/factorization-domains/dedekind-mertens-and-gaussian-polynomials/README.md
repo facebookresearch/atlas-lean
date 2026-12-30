@@ -5,6 +5,7 @@ The coefficients of a polynomial generate an ideal, even when they have no great
 ## Products of coefficient ideals
 
 - [The content ideal of a polynomial](content-ideal.md)
+- [The content ideal of a polynomial under a ring homomorphism](content-ideal-under-a-ring-homomorphism.md)
 - [Product coefficients lie in the product of the content ideals](product-containment.md)
 - [The Dedekind–Mertens content formula](dedekind-mertens.md)
 - [Product content is a reduction of the product of content ideals](reduction-bound.md)
