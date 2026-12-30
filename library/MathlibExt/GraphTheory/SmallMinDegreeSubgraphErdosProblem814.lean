@@ -761,27 +761,6 @@ private theorem card_edgesIn_erase (G : SimpleGraph V) (T : Finset V) {v : V} (h
       exact ⟨⟨he, fun w hw => (h w hw).2⟩, fun hve => (h v hve).1 rfl⟩
   rw [← card_edgesIn_filter G T hv, ← hrest, add_comm, card_filter_add_card_filter_not]
 
--- A vertex set `T` spans at most `T.card.choose 2` edges.
-open Classical in
-private theorem card_edgesIn_le (G : SimpleGraph V) (T : Finset V) :
-    (edgesIn G T).card ≤ T.card.choose 2 := by
-  induction T using Finset.induction_on with
-  | empty =>
-    have : edgesIn G (∅ : Finset V) = ∅ := by
-      refine filter_eq_empty_iff.2 fun e _ h => ?_
-      induction e with | _ a b
-      exact absurd (h a (Sym2.mem_mk_left a b)) (notMem_empty a)
-    simp [this]
-  | insert v T hv ih =>
-    rw [card_edgesIn_erase G (insert v T) (mem_insert_self v T), erase_insert hv,
-      card_insert_of_notMem hv, show (T.card + 1).choose 2 = T.card + T.card.choose 2 by
-        rw [Nat.choose_succ_succ' T.card 1, Nat.choose_one_right]]
-    have : degIn G (insert v T) v ≤ T.card := by
-      refine card_le_card fun w hw => ?_
-      obtain ⟨hw, hvw⟩ := mem_filter.1 hw
-      exact (mem_insert.1 hw).resolve_left hvw.ne'
-    omega
-
 -- `S` is nonempty and induces minimum degree at least `k`.
 private def IsCore (G : SimpleGraph V) (k : ℕ) (S : Finset V) : Prop :=
   S.Nonempty ∧ ∀ v ∈ S, k ≤ degIn G S v
@@ -795,7 +774,11 @@ private theorem exists_core_subset (G : SimpleGraph V) (d j : ℕ) (T : Finset V
       d * (S.card - d) + d.choose 2 + j < (edgesIn G S).card := by
   induction hn : T.card - d generalizing T with
   | zero =>
-    have := card_edgesIn_le G T
+    have : (edgesIn G T).card ≤ T.card.choose 2 := by
+      convert (G.card_filter_edgeFinset_toFinset_subset T).trans_le
+        (G.induce (T : Set V)).card_edgeFinset_le_card_choose_two using 1
+      · exact congrArg Finset.card (Finset.ext fun e => by simp [edgesIn, subset_iff])
+      · simp
     have h' : T.card = d := by omega
     rw [h'] at this h
     omega
@@ -1079,28 +1062,6 @@ private theorem exists_core_of_sparse (G : SimpleGraph V) (d : ℕ) (U : Finset 
   · have h1 : 𝒮ᶜ.card + 𝒮.card = n := by rw [card_compl]; have := card_le_univ 𝒮; omega
     nlinarith
 
--- Edges inside `S` are the edges of the induced graph.
-open Classical in
-private theorem card_edgeFinset_induce (G : SimpleGraph V) (S : Finset V) :
-    (G.induce (S : Set V)).edgeFinset.card = (edgesIn G S).card := by
-  rw [← card_map (Function.Embedding.sym2Map (Function.Embedding.subtype _))]
-  congr 1
-  ext e
-  induction e with | _ a b
-  simp only [edgesIn, mem_map, SimpleGraph.mem_edgeFinset, mem_filter, SimpleGraph.mem_edgeSet]
-  constructor
-  · rintro ⟨e, he, hab⟩
-    induction e with | _ x y
-    simp only [SimpleGraph.mem_edgeSet, SimpleGraph.comap_adj, Function.Embedding.sym2Map_apply,
-      Sym2.map_mk] at he hab
-    rw [← SimpleGraph.mem_edgeSet, ← hab]
-    refine ⟨he, fun v hv => ?_⟩
-    rcases Sym2.mem_iff.1 hv with rfl | rfl
-    · exact x.2
-    · exact y.2
-  · rintro ⟨hab, h⟩
-    exact ⟨s(⟨a, h a (Sym2.mem_mk_left _ _)⟩, ⟨b, h b (Sym2.mem_mk_right _ _)⟩), hab, rfl⟩
-
 open Classical in
 omit [Fintype V] in
 private theorem degIn_induce (G : SimpleGraph V) (S : Finset V) (T : Finset (S : Set V))
@@ -1108,18 +1069,6 @@ private theorem degIn_induce (G : SimpleGraph V) (S : Finset V) (T : Finset (S :
     degIn (G.induce (S : Set V)) T v = degIn G (T.map (Function.Embedding.subtype _)) v := by
   rw [degIn, degIn, filter_map, card_map]
   rfl
-
--- Counting in a subtype.
-open Classical in
-private theorem card_univ_filter_coe {α : Type*} (s : Finset α) (p : α → Prop) [DecidablePred p]
-    [DecidablePred fun x : {x // x ∈ s} => p x.1] :
-    (univ.filter fun x : {x // x ∈ s} => p x.1).card = (s.filter p).card := by
-  rw [← card_map (Function.Embedding.subtype _)]
-  congr 1
-  ext x
-  simp only [mem_map, mem_filter, mem_univ, true_and, Function.Embedding.subtype_apply,
-    Subtype.exists, exists_and_left, exists_prop, exists_eq_right_right]
-  tauto
 
 -- **Large clusters.** If the clusters cover many vertices, are pairwise non-adjacent and every
 -- other vertex has at least `d + 2` elements, some closed set of at least `m` vertices can go.
@@ -1164,9 +1113,10 @@ private theorem exists_core_of_clusters (G : SimpleGraph V) (d m : ℕ) (hd : d 
     have h2 : (E b).card = _ := card_disjSum _ _
     refine h1.trans_eq (Eq.trans ?_ h2.symm)
     congr 1
-    · exact (card_univ_filter_coe 𝒟 fun D => ∃ v ∈ D, G.Adj b.1 v).symm
-    · exact (card_edgesIn_filter G Uᶜ b.2).symm.trans
-        (card_univ_filter_coe (edgesIn G Uᶜ) fun e => b.1 ∈ e).symm
+    · rw [← attach_eq_univ, filter_attach (fun D => ∃ v ∈ D, G.Adj b.1 v) 𝒟,
+        card_map, card_attach]
+    · rw [← card_edgesIn_filter G Uᶜ b.2, ← attach_eq_univ,
+        filter_attach (fun e => b.1 ∈ e) (edgesIn G Uᶜ), card_map, card_attach]
   have hK : d * Fintype.card {b // b ∈ Uᶜ} ≤
       Fintype.card ({D // D ∈ 𝒟} ⊕ {e // e ∈ edgesIn G Uᶜ}) + d * d := by
     rw [Fintype.card_sum, Fintype.card_coe, Fintype.card_coe, Fintype.card_coe, card_compl]
@@ -1524,8 +1474,9 @@ private theorem exists_core_linear (d : ℕ) (hd : 1 ≤ d) :
       exact hS.2 v v.2) (by
       rw [hc]
       refine hSe.trans_eq ?_
-      rw [← card_edgeFinset_induce]
-      congr!)
+      convert G.card_filter_edgeFinset_toFinset_subset S using 1
+      · exact congrArg Finset.card (Finset.ext fun e => by simp [edgesIn, subset_iff])
+      · congr!)
     rw [hc] at hc'
     refine done (S'.map (Function.Embedding.subtype _)) ⟨hS'.1.map, fun v hv => ?_⟩ ?_
     · obtain ⟨w, hw, rfl⟩ := mem_map.1 hv
@@ -1550,8 +1501,8 @@ private theorem exists_core_all (d : ℕ) (hd : 1 ≤ d) :
   · have hdn : d < n := by
       rcases hn.lt_or_eq with h' | rfl
       · exact h'
-      · have := card_edgesIn_le G univ
-        rw [edgesIn_univ, card_univ, Fintype.card_fin] at this
+      · have := G.card_edgeFinset_le_card_choose_two
+        rw [Fintype.card_fin] at this
         omega
     obtain ⟨S, hS, hlt⟩ := exists_core_ne_univ G d (by simpa using hdn) (by simpa using hG)
     refine ⟨S, hS, ?_⟩
