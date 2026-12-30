@@ -148,16 +148,6 @@ public theorem_wanted derived_direct_summand [HasDerivedCategory (ModuleCat A)]
       (rightDerivedFunctorPlusUnit' (SheafOfModules.evaluation X.ringCatSheaf ⟨⊤⟩ ⋙
         ModuleCat.restrictScalars φ) 0).app (SheafOfModules.unit X.ringCatSheaf)
 
-/-- **Direct summand theorem.** Let $A$ be a regular commutative ring and let $B$ be a commutative
-$A$-algebra that is finitely generated as an $A$-module and on which $A$ acts faithfully
-(equivalently, the structure map $A \to B$ is injective). Then there is an $A$-linear map
-$\pi \colon B \to A$ with $\pi(a \cdot 1) = a$ for every $a \in A$; that is, $A$ is a direct
-summand of $B$ as an $A$-module.
-
-Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted direct_summand (B : Type*) [CommRing B] [Algebra A B]
-    [Module.Finite A B] [FaithfulSMul A B] :
-    ∃ π : B →ₗ[A] A, π ∘ₗ Algebra.linearMap A B = .id
 
 end AlgebraicGeometry.DirectSummand
 
