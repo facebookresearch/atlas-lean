@@ -228,186 +228,43 @@ private theorem measurable_treeCostsAux_fuel {S : Type} [DecidableEq S]
     (hO : OraclesMeasurable O) (n : Nat) :
     Measurable (fun p : List (S × S) × List (S × (Int × Nat)) ×
       List (S × (Int × Nat)) => treeCostsAux O p.1 n p.2.1 p.2.2) := by
+  let Entry := S × (Int × Nat)
+  have hp : Measurable (fun p : List (S × S) × List Entry × List Entry => p) := measurable_id
   induction n with
-  | zero =>
-    have hProj : Measurable
-        (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          p.2.2) :=
-      measurable_snd.comp measurable_snd
-    have hEq : (fun p : List (S × S) × List (S × (Int × Nat)) ×
-        List (S × (Int × Nat)) => treeCostsAux O p.1 0 p.2.1 p.2.2) =
-        (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          p.2.2) := by
-      funext p
-      simp [treeCostsAux]
-    rw [hEq]
-    exact hProj
+  | zero => exact hp.snd.snd
   | succ n ih =>
-    have hNil : Measurable
-        (fun d : List (S × S) × List (S × (Int × Nat)) => d.2) :=
-      measurable_snd
-    have hCons : Measurable
-        (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-          List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          if q.2.1.1 ∈ (q.1.2).map Prod.fst then
-            treeCostsAux O q.1.1 n q.2.2.1 q.1.2
-          else treeCostsAux O q.1.1 n
-            (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-              (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
-            (q.2.1 :: q.1.2)) := by
-      have hU : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.2.1.1) :=
-        measurable_fst.comp (measurable_fst.comp measurable_snd)
-      have hAcc : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.1.2) :=
-        measurable_snd.comp measurable_fst
-      have hAccMap : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.1.2).map Prod.fst) :=
-        measurable_map_fst.comp hAcc
-      have hPairMem : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.2.1.1, (q.1.2).map Prod.fst)) :=
-        hU.prodMk hAccMap
-      have hDecMem : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            decide (q.2.1.1 ∈ (q.1.2).map Prod.fst)) :=
-        measurable_list_mem.comp hPairMem
-      have hSet : MeasurableSet
-          {q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) |
-            q.2.1.1 ∈ (q.1.2).map Prod.fst} := by
-        simpa only [decide_eq_true_eq] using
-          (measurableSet_eq_fun hDecMem (measurable_const (a := true)))
-      have hEdges : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.1.1) :=
-        measurable_fst.comp measurable_fst
-      have hTail : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.2.2.1) :=
-        measurable_fst.comp (measurable_snd.comp measurable_snd)
-      have hMapThen : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.1.1, q.2.2.1, q.1.2)) :=
-        hEdges.prodMk (hTail.prodMk hAcc)
-      have hThen : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            treeCostsAux O q.1.1 n q.2.2.1 q.1.2) :=
-        ih.comp hMapThen
-      have hHead : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.2.1) :=
-        measurable_fst.comp measurable_snd
-      have hPairAcc : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => (q.2.1, q.1.2)) :=
-        hHead.prodMk hAcc
-      have hAccUp : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) => (q.2.1 :: q.1.2)) :=
-        measurable_list_cons.comp hPairAcc
-      have hPairFilt : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            ((q.2.1.1, (q.2.1 :: q.1.2)), q.1.1)) :=
-        (hU.prodMk hAccUp).prodMk hEdges
-      have hFiltFunc : Measurable
-          (fun p : (S × List (S × (Int × Nat))) × List (S × S) =>
-            p.2.filter (fun e =>
-              decide (e.1 = p.1.1 ∧ e.2 ∉ (p.1.2).map Prod.fst))) :=
-        measurable_list_filter measurable_filter_pred
-      have hFilt : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))) :=
-        hFiltFunc.comp hPairFilt
-      have hMapFunc : Measurable
-          (fun p : (S × (Int × Nat)) × List (S × S) =>
-            p.2.map (fun e => (e.2, ccAdd p.1.2 (O.cost p.1.1 e.2)))) :=
-        measurable_list_map (measurable_children_map hO)
-      have hPairMap : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.2.1, q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst))))) :=
-        hHead.prodMk hFilt
-      have hChild : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            ((q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-              (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2))))) :=
-        hMapFunc.comp hPairMap
-      have hPairApp : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.2.2.1, ((q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-              (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))) :=
-        hTail.prodMk hChild
-      have hApp : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-              (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))) :=
-        measurable_list_append.comp hPairApp
-      have hMapElse : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            (q.1.1, q.2.2.1 ++ ((q.1.1.filter (fun e =>
-              decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-              (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))), q.2.1 :: q.1.2)) :=
-        hEdges.prodMk (hApp.prodMk hAccUp)
-      have hElse : Measurable
-          (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-            List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            treeCostsAux O q.1.1 n
-              (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-                decide (e.1 = q.2.1.1 ∧ e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-                (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
-              (q.2.1 :: q.1.2)) :=
-        ih.comp hMapElse
-      exact Measurable.ite hSet hThen hElse
-    have hMeasParams : Measurable
-        (fun p : (List (S × S) × List (S × (Int × Nat))) ×
-          List (S × (Int × Nat)) => treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) :=
+    let Step := (List (S × S) × List Entry) × Entry × List Entry × List Entry
+    have hCons : Measurable (fun q : Step =>
+        if q.2.1.1 ∈ q.1.2.map Prod.fst then
+          treeCostsAux O q.1.1 n q.2.2.1 q.1.2
+        else treeCostsAux O q.1.1 n
+          (q.2.2.1 ++ ((q.1.1.filter (fun e =>
+            decide (e.1 = q.2.1.1 ∧ e.2 ∉ (q.2.1 :: q.1.2).map Prod.fst))).map
+            (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
+          (q.2.1 :: q.1.2)) := by
+      have hq : Measurable (fun q : Step => q) := measurable_id
+      have hEdges := hq.fst.fst
+      have hAcc := hq.fst.snd
+      have hHead := hq.snd.fst
+      have hTail := hq.snd.snd.fst
+      have hMem := measurable_list_mem.comp (hHead.fst.prodMk (measurable_map_fst.comp hAcc))
+      have hAcc' := measurable_list_cons.comp (hHead.prodMk hAcc)
+      have hFilt := (measurable_list_filter measurable_filter_pred).comp
+        ((hHead.fst.prodMk hAcc').prodMk hEdges)
+      have hChildren := (measurable_list_map (measurable_children_map hO)).comp
+        (hHead.prodMk hFilt)
+      have hQueue := measurable_list_append.comp (hTail.prodMk hChildren)
+      refine Measurable.ite ?_ (ih.comp (hEdges.prodMk (hTail.prodMk hAcc)))
+        (ih.comp (hEdges.prodMk (hQueue.prodMk hAcc')))
+      simpa only [Function.comp_apply, decide_eq_true_eq] using
+        measurableSet_eq_fun hMem (measurable_const (a := true))
+    have hMeasParams : Measurable (fun p : (List (S × S) × List Entry) × List Entry =>
+        treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) :=
       measurable_of_list_rec_eq (fun d queue => treeCostsAux O d.1 (n + 1) queue d.2)
-        hNil hCons (fun d => by simp [treeCostsAux])
+        measurable_snd hCons (fun _ => rfl)
         (fun d a l => by
           simp [treeCostsAux, filterMap_eq_filter_map (O := O) d.1 a.1 a.2 (a :: d.2)])
-    have hSwap : Measurable
-        (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          ((p.1, p.2.2), p.2.1)) :=
-      (measurable_fst.prodMk
-        (measurable_snd.comp measurable_snd)).prodMk
-        (measurable_fst.comp measurable_snd)
-    have hComp : Measurable
-        ((fun p : (List (S × S) × List (S × (Int × Nat))) × List (S × (Int × Nat)) =>
-          treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) ∘
-          (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            ((p.1, p.2.2), p.2.1))) :=
-      hMeasParams.comp hSwap
-    have hEq : (fun p : List (S × S) × List (S × (Int × Nat)) ×
-        List (S × (Int × Nat)) => treeCostsAux O p.1 (n + 1) p.2.1 p.2.2) =
-        (fun p : (List (S × S) × List (S × (Int × Nat))) × List (S × (Int × Nat)) =>
-          treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) ∘
-          (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-            ((p.1, p.2.2), p.2.1)) := by
-      funext p
-      simp
-    rw [hEq]
-    exact hComp
+    exact hMeasParams.comp ((hp.fst.prodMk hp.snd.snd).prodMk hp.snd.fst)
 
 /-- The fuel-indexed cost table is jointly measurable with its fuel index. -/
 private theorem measurable_treeCostsAux_joint {S : Type} [DecidableEq S]
@@ -680,151 +537,32 @@ private theorem measurable_ccAddPair_pair :
     Measurable (fun r : (Int × Nat) × (Int × Nat) => ccAddPair r.1 r.2) :=
   measurable_of_countable _
 
-/-- The cost-shift element function is measurable for each fuel value. -/
-private theorem measurable_shift_elem {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] (n : ℕ) :
-    Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        if q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n then
-          (q.2.1, ccAddPair q.2.2 q.1.2.2.2)
-        else q.2) := by
-  have hEdges : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.1.1) :=
-    measurable_fst.comp measurable_fst
-  have hStart : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.1.2.1) :=
-    measurable_fst.comp (measurable_snd.comp measurable_fst)
-  have hQuery : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.2.1) :=
-    measurable_fst.comp measurable_snd
-  have hMapPar : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        (q.1.1, q.1.2.1, q.2.1)) :=
-    hEdges.prodMk (hStart.prodMk hQuery)
-  have hPar : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        parentChain q.1.1 q.1.2.1 q.2.1 n) :=
-    (measurable_parentChain n).comp hMapPar
-  have hW : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.1.2.2.1) :=
-    measurable_fst.comp (measurable_snd.comp (measurable_snd.comp measurable_fst))
-  have hPairMem : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        (q.1.2.2.1, parentChain q.1.1 q.1.2.1 q.2.1 n)) :=
-    hW.prodMk hPar
-  have hDecMem : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        decide (q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n)) :=
-    measurable_list_mem.comp hPairMem
-  have hSet : MeasurableSet
-      {q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) |
-        q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n} := by
-    simpa only [decide_eq_true_eq] using
-      (measurableSet_eq_fun hDecMem (measurable_const (a := true)))
-  have hE1 : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.2.1) :=
-    measurable_fst.comp measurable_snd
-  have hE2 : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.2.2) :=
-    measurable_snd.comp measurable_snd
-  have hD : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.1.2.2.2) :=
-    measurable_snd.comp (measurable_snd.comp (measurable_snd.comp measurable_fst))
-  have hPairCC : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        (q.2.2, q.1.2.2.2)) :=
-    hE2.prodMk hD
-  have hCC : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        ccAddPair q.2.2 q.1.2.2.2) :=
-    measurable_ccAddPair_pair.comp hPairCC
-  have hThen : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        (q.2.1, ccAddPair q.2.2 q.1.2.2.2)) :=
-    hE1.prodMk hCC
-  have hElse : Measurable
-      (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-        q.2) :=
-    measurable_snd
-  exact Measurable.ite hSet hThen hElse
-
 /-- The subtree cost shift is jointly measurable in its list, vertex and pair arguments,
 for each fuel value. -/
 theorem measurable_shiftCostsPair {S : Type} [DecidableEq S] [MeasurableSpace S]
     [MeasurableEq S] (n : ℕ) :
     Measurable (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
       shiftCostsPair p.1 p.2.1 p.2.2.1 n p.2.2.2.1 p.2.2.2.2) := by
-  have hMap : Measurable
-      (fun r : (List (S × S) × S × S × (Int × Nat)) × List (S × (Int × Nat)) =>
-        r.2.map (fun e =>
-          if r.1.2.2.1 ∈ parentChain r.1.1 r.1.2.1 e.1 n then
-            (e.1, ccAddPair e.2 r.1.2.2.2)
-          else e)) :=
-    measurable_list_map (measurable_shift_elem n)
-  have hP1 : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        p.1) :=
-    measurable_fst
-  have hP21 : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        p.2.1) :=
-    measurable_fst.comp measurable_snd
-  have hP221 : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        p.2.2.1) :=
-    measurable_fst.comp (measurable_snd.comp measurable_snd)
-  have hP2221 : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        p.2.2.2.1) :=
-    measurable_fst.comp (measurable_snd.comp (measurable_snd.comp measurable_snd))
-  have hP2222 : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        p.2.2.2.2) :=
-    measurable_snd.comp (measurable_snd.comp (measurable_snd.comp measurable_snd))
-  have hInnerWD : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        (p.2.2.1, p.2.2.2.1)) :=
-    hP221.prodMk hP2221
-  have hInnerSWD : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        (p.2.1, p.2.2.1, p.2.2.2.1)) :=
-    hP21.prodMk hInnerWD
-  have hDelta : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        (p.1, p.2.1, p.2.2.1, p.2.2.2.1)) :=
-    hP1.prodMk hInnerSWD
-  have hRearr : Measurable
-      (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-        ((p.1, p.2.1, p.2.2.1, p.2.2.2.1), p.2.2.2.2)) :=
-    hDelta.prodMk hP2222
-  have hComp : Measurable
-      ((fun r : (List (S × S) × S × S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          r.2.map (fun e =>
-            if r.1.2.2.1 ∈ parentChain r.1.1 r.1.2.1 e.1 n then
-              (e.1, ccAddPair e.2 r.1.2.2.2)
-            else e)) ∘
-        (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-          ((p.1, p.2.1, p.2.2.1, p.2.2.2.1), p.2.2.2.2))) :=
-    hMap.comp hRearr
-  have hEq : (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-      shiftCostsPair p.1 p.2.1 p.2.2.1 n p.2.2.2.1 p.2.2.2.2) =
-      (fun r : (List (S × S) × S × S × (Int × Nat)) × List (S × (Int × Nat)) =>
-          r.2.map (fun e =>
-            if r.1.2.2.1 ∈ parentChain r.1.1 r.1.2.1 e.1 n then
-              (e.1, ccAddPair e.2 r.1.2.2.2)
-            else e)) ∘
-        (fun p : List (S × S) × S × S × (Int × Nat) × List (S × (Int × Nat)) =>
-          ((p.1, p.2.1, p.2.2.1, p.2.2.2.1), p.2.2.2.2)) := by
-    funext p
-    simp [shiftCostsPair]
-  rw [hEq]
-  exact hComp
+  let Entry := S × (Int × Nat)
+  let Params := List (S × S) × S × S × (Int × Nat)
+  have hElem : Measurable (fun q : Params × Entry =>
+      if q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n then
+        (q.2.1, ccAddPair q.2.2 q.1.2.2.2)
+      else q.2) := by
+    have hq : Measurable (fun q : Params × Entry => q) := measurable_id
+    have hEntry := hq.snd
+    have hVertexDelta := hq.fst.snd.snd
+    have hChain := (measurable_parentChain n).comp
+      (hq.fst.fst.prodMk (hq.fst.snd.fst.prodMk hEntry.fst))
+    have hMem := measurable_list_mem.comp (hVertexDelta.fst.prodMk hChain)
+    have hCost := measurable_ccAddPair_pair.comp (hEntry.snd.prodMk hVertexDelta.snd)
+    refine Measurable.ite ?_ (hEntry.fst.prodMk hCost) hEntry
+    simpa only [Function.comp_apply, decide_eq_true_eq] using
+      measurableSet_eq_fun hMem (measurable_const (a := true))
+  have hp : Measurable (fun p : List (S × S) × S × S × (Int × Nat) × List Entry => p) :=
+    measurable_id
+  have hVertexDelta := hp.snd.snd.fst.prodMk hp.snd.snd.snd.fst
+  have hParams := hp.fst.prodMk (hp.snd.fst.prodMk hVertexDelta)
+  exact (measurable_list_map hElem).comp (hParams.prodMk hp.snd.snd.snd.snd)
 
 end Cslib.Planning.MotionPlanning.SamplingPlanners
