@@ -422,94 +422,47 @@ theorem sum_emitProb (z : State n) (col : (Σ j : Fin 2, Fin (n j)) → Bool) :
 
 /-! ### Transitions along the genome -/
 
+-- When the weights sum to one, a redraw independent of the previous state contributes just once.
+private theorem sum_mul_mixture {X : Type*} [inst : Fintype X] {f : X → ℝ}
+    (hf : ∑ x, f x = 1) (g : X → ℝ) (a p : ℝ) :
+    ∑ x, f x * (a * g x + (1 - a) * p) = a * (∑ x, f x * g x) + (1 - a) * p := by
+  simp only [mul_add, mul_left_comm _ a, Finset.sum_add_distrib, ← Finset.mul_sum,
+    ← Finset.sum_mul, hf, one_mul]
+
+private theorem exp_neg_mul_add (a r r' : ℝ≥0) :
+    Real.exp (-((a : ℝ) * ↑(r + r'))) = Real.exp (-((a : ℝ) * r)) * Real.exp (-((a : ℝ) * r')) := by
+  rw [NNReal.coe_add, mul_add, neg_add, Real.exp_add]
+
 theorem sum_copyProb_mul_copyTrans (r : ℝ≥0) (i : Fin 2) (c'' : Σ j : Fin 2, Fin (n j)) :
     ∑ c', copyProb P n i c' * copyTrans P n r i c' c'' = copyProb P n i c'' := by
-  have h1 : ∑ c', copyProb P n i c' *
-      (Real.exp (-((P.ρ i : ℝ) * r)) * (if c'' = c' then 1 else 0)) =
-      copyProb P n i c'' * Real.exp (-((P.ρ i : ℝ) * r)) := by
-    simp only [mul_ite, mul_one, mul_zero]
-    simp [Finset.sum_ite_eq]
-  have h2 : ∑ c', copyProb P n i c' *
-      ((1 - Real.exp (-((P.ρ i : ℝ) * r))) * copyProb P n i c'') =
-      (1 - Real.exp (-((P.ρ i : ℝ) * r))) * copyProb P n i c'' := by
-    rw [← Finset.sum_mul, sum_copyProb, one_mul]
-  simp only [copyTrans, mul_add, Finset.sum_add_distrib, h1, h2]
+  simp only [copyTrans_apply]
+  rw [sum_mul_mixture (sum_copyProb i), Finset.sum_mul_boole, ite_eq_left (Finset.mem_univ _)]
   ring
 
 theorem sum_copyTrans_mul_copyTrans (r r' : ℝ≥0) (i : Fin 2) (c c'' : Σ j : Fin 2, Fin (n j)) :
     ∑ c', copyTrans P n r i c c' * copyTrans P n r' i c' c'' =
       copyTrans P n (r + r') i c c'' := by
-  have hb : Real.exp (-((P.ρ i : ℝ) * ↑(r + r'))) =
-      Real.exp (-((P.ρ i : ℝ) * r)) * Real.exp (-((P.ρ i : ℝ) * r')) := by
-    rw [← Real.exp_add]
-    congr 1
-    push_cast
-    ring
-  have hq := sum_copyProb (P := P) (n := n) i
-  simp only [copyTrans, hb]
-  generalize Real.exp (-((P.ρ i : ℝ) * r)) = b
-  generalize Real.exp (-((P.ρ i : ℝ) * r')) = b'
-  have key : ∀ c', (b * (if c' = c then 1 else 0) + (1 - b) * copyProb P n i c') *
-      (b' * (if c'' = c' then 1 else 0) + (1 - b') * copyProb P n i c'') =
-      b * b' * (if c' = c then (if c'' = c' then 1 else 0) else 0) +
-      b * (1 - b') * copyProb P n i c'' * (if c' = c then 1 else 0) +
-      (1 - b) * b' * (if c'' = c' then copyProb P n i c' else 0) +
-      (1 - b) * (1 - b') * copyProb P n i c'' * copyProb P n i c' := by
-    intro c'
-    split_ifs <;> ring
-  rw [Finset.sum_congr rfl fun c' _ => key c']
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hq, Finset.sum_ite_eq', Finset.sum_ite_eq,
-    Finset.mem_univ, ↓reduceIte]
+  simp only [copyTrans_apply r']
+  rw [sum_mul_mixture (sum_copyTrans r i c), Finset.sum_mul_boole, ite_eq_left (Finset.mem_univ _),
+    copyTrans_apply, copyTrans_apply, exp_neg_mul_add]
   ring
 
 -- The transitions over consecutive distances compose (the Chapman–Kolmogorov equation).
 theorem sum_trans_mul_trans (r r' : ℝ≥0) (z z'' : State n) :
     ∑ z', trans P n r z z' * trans P n r' z' z'' = trans P n (r + r') z z'' := by
-  have ha : Real.exp (-((P.T : ℝ) * ↑(r + r'))) =
-      Real.exp (-((P.T : ℝ) * r)) * Real.exp (-((P.T : ℝ) * r')) := by
-    rw [← Real.exp_add]
-    congr 1
-    push_cast
-    ring
-  have s1 : ∑ z' : State n, (if z'.1 = z.1 then copyTrans P n r z.1 z.2 z'.2 else 0) *
+  have hcomp : ∑ z' : State n, (if z'.1 = z.1 then copyTrans P n r z.1 z.2 z'.2 else 0) *
       (if z''.1 = z'.1 then copyTrans P n r' z'.1 z'.2 z''.2 else 0) =
       if z''.1 = z.1 then copyTrans P n (r + r') z.1 z.2 z''.2 else 0 := by
-    rw [Fintype.sum_prod_type, Finset.sum_eq_single z.1]
-    · by_cases h : z''.1 = z.1
-      · simp only [h, ↓reduceIte]
-        exact sum_copyTrans_mul_copyTrans r r' z.1 z.2 z''.2
-      · simp [h]
-    · intro i _ hi
-      simp [hi]
-    · simp
-  have s3 : ∑ z' : State n, stationary P n z' *
+    rw [Fintype.sum_prod_type_right]
+    by_cases h : z''.1 = z.1 <;> simp [ite_mul, h, sum_copyTrans_mul_copyTrans]
+  have hstat : ∑ z' : State n, stationary P n z' *
       (if z''.1 = z'.1 then copyTrans P n r' z'.1 z'.2 z''.2 else 0) = stationary P n z'' := by
-    rw [Fintype.sum_prod_type, Finset.sum_eq_single z''.1]
-    · simp only [↓reduceIte, stationary, mul_assoc, ← Finset.mul_sum, sum_copyProb_mul_copyTrans]
-    · intro i _ hi
-      simp [Ne.symm hi]
-    · simp
-  have s2 := sum_ite_copyTrans (P := P) r z
-  have s4 := sum_stationary (P := P) (n := n)
-  simp only [trans, ha]
-  generalize Real.exp (-((P.T : ℝ) * r)) = a
-  generalize Real.exp (-((P.T : ℝ) * r')) = a'
-  have key : ∀ z' : State n,
-      (a * (if z'.1 = z.1 then copyTrans P n r z.1 z.2 z'.2 else 0) +
-        (1 - a) * stationary P n z') *
-      (a' * (if z''.1 = z'.1 then copyTrans P n r' z'.1 z'.2 z''.2 else 0) +
-        (1 - a') * stationary P n z'') =
-      a * a' * ((if z'.1 = z.1 then copyTrans P n r z.1 z.2 z'.2 else 0) *
-        (if z''.1 = z'.1 then copyTrans P n r' z'.1 z'.2 z''.2 else 0)) +
-      a * (1 - a') * stationary P n z'' *
-        (if z'.1 = z.1 then copyTrans P n r z.1 z.2 z'.2 else 0) +
-      (1 - a) * a' * (stationary P n z' *
-        (if z''.1 = z'.1 then copyTrans P n r' z'.1 z'.2 z''.2 else 0)) +
-      (1 - a) * (1 - a') * stationary P n z'' * stationary P n z' := by
-    intro z'
-    ring
-  rw [Finset.sum_congr rfl fun z' _ => key z']
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, s1, s2, s3, s4]
+    rw [Fintype.sum_prod_type_right]
+    simp [mul_ite, stationary, mul_assoc, ← Finset.mul_sum, sum_copyProb_mul_copyTrans]
+  simp only [trans_apply r']
+  rw [sum_mul_mixture (sum_trans r z)]
+  simp only [trans_apply, exp_neg_mul_add, add_mul, mul_assoc, Finset.sum_add_distrib,
+    ← Finset.mul_sum, hcomp, hstat]
   ring
 
 /-! ### The hidden Markov models and their posterior laws -/
