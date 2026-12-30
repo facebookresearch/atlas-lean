@@ -17,7 +17,7 @@ There exists an $\alpha\in E^\times$ that is both primitive and 1-normal over $\
 
 ## Proof depends on
 
-- [Orders on Frobenius-stable lines](orders-on-frobenius-lines.md), for the rank-one obstruction in the cubic case of the sieve.
+- [No primitive element lies on a Frobenius-stable line](cyclic-group-of-frobenius-stable-lines.md), for the rank-one obstruction in the cubic case of the sieve.
 - [Frobenius annihilators and conjugate spans](frobenius-annihilator.md), for the dimension test.
 - [A joint sieve for a prescribed Frobenius annihilator](primitive-hyperplane-sieve.md), for a generator with annihilator $(X^n-1)/(X-1)$ outside the table on that page.
 - [Quotient rings](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), [powers equal to the identity](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md) and [the tower law for dimensions](../../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for the order and rank tests in the remaining cases.

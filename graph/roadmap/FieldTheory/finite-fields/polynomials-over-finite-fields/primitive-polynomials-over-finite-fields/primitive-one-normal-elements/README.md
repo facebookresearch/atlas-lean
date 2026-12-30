@@ -4,8 +4,13 @@ A multiplicative generator need not give a normal basis. Here the Frobenius conj
 
 ## The two degree ranges
 
-- [Degree two: no primitive 1-normal element](orders-on-frobenius-lines.md), as part of the classification of orders on Frobenius-stable lines.
+- [Degree two: no primitive 1-normal element](no-primitive-one-normal-element-in-degree-two.md)
 - [Degree at least three: existence of a primitive 1-normal element](existence-in-degree-at-least-three.md) for every prime power $q$.
+
+## Frobenius-stable lines
+
+- [Orders of elements on Frobenius-stable lines](orders-of-elements-on-frobenius-stable-lines.md)
+- [The elements on Frobenius-stable lines form a cyclic group without primitive elements](cyclic-group-of-frobenius-stable-lines.md)
 
 ## Tools for the existence theorem
 
