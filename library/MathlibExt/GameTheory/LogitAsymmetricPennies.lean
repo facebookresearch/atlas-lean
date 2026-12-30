@@ -125,96 +125,6 @@ theorem existsUnique_logitEquilibrium {x β₁ β₂ : ℝ} (hx : -1 < x) (h1 : 
     subst hpp
     exact Prod.ext rfl e2
 
-/-- **In asymmetric matching pennies with temperatures $\beta_1, \beta_2 > 0$, a logit equilibrium
-has $p > 1/2$ and $1/(1 + x) < q < 1/2$ when $x > 1$, $p < 1/2$ and $1/2 < q < 1/(1 + x)$ when
-$-1 < x < 1$, and $p = q = 1/2$ when $x = 1$.** In asymmetric matching pennies the row player
-chooses Top or Bottom and the column player Left or Right; the row player earns $x$ at (Top, Left),
-$1$ at (Bottom, Right) and $0$ otherwise, and the column player earns $1$ at (Top, Right) and at
-(Bottom, Left) and $0$ otherwise. When the row player plays Top with probability $p$ and the column
-player Left with probability $q$, Top earns $x q$ and Bottom $1 - q$ on average, and Left earns
-$1 - p$ and Right $p$. For temperatures $\beta_1, \beta_2 > 0$, a logit equilibrium is a pair
-$(p, q)$ in which each player chooses each of its actions with probability proportional to the
-exponential of the action's average payoff divided by the player's temperature:
-$p = \sigma(((x + 1) q - 1) / \beta_1)$ and $q = \sigma((1 - 2 p) / \beta_2)$, with
-$\sigma(z) = 1 / (1 + e^{-z})$. Let $\beta_1, \beta_2 > 0$ and let $(p, q)$ satisfy the two
-equations. Then $1/2 < p$ and $1/(1 + x) < q < 1/2$ if $x > 1$; $p < 1/2$ and $1/2 < q < 1/(1 + x)$
-if $-1 < x < 1$; and $p = q = 1/2$ if $x = 1$.
-
-Source: in substance, these bounds for the regular quantal response equilibria of this game are in
-J. K. Goeree, C. A. Holt and T. R. Palfrey, *Regular quantal response equilibrium*, Experimental
-Economics 8 (2005). Derived here: the proof for logit equilibria at every pair of temperatures. -/
-theorem logitEquilibrium_bounds {x β₁ β₂ p q : ℝ} (h1 : 0 < β₁) (h2 : 0 < β₂)
-    (hp : p = sigmoid (((x + 1) * q - 1) / β₁)) (hq : q = sigmoid ((1 - 2 * p) / β₂)) :
-    (1 < x → 1 / 2 < p ∧ 1 / (1 + x) < q ∧ q < 1 / 2) ∧
-      (-1 < x → x < 1 → p < 1 / 2 ∧ 1 / 2 < q ∧ q < 1 / (1 + x)) ∧
-      (x = 1 → p = 1 / 2 ∧ q = 1 / 2) := by
-  have half : sigmoid 0 = 1 / 2 := by rw [sigmoid_zero]; norm_num
-  -- the signs of the arguments decide the side of one half
-  have pgt : ∀ z, 0 < z → 1 / 2 < sigmoid z := fun z hz => half ▸ sigmoid_lt hz
-  have plt : ∀ z, z < 0 → sigmoid z < 1 / 2 := fun z hz => half ▸ sigmoid_lt hz
-  have qpos : 0 < q := hq ▸ sigmoid_pos _
-  refine ⟨fun hx => ?_, fun hx hx1 => ?_, fun hx => ?_⟩
-  · have hp2 : 1 / 2 < p := by
-      by_contra hc
-      push Not at hc
-      have hq2 : 1 / 2 ≤ q := by
-        rw [hq]
-        rcases eq_or_lt_of_le hc with e | e
-        · rw [e]; norm_num [half]
-        · exact (pgt _ (div_pos (by linarith) h2)).le
-      have : 1 / 2 < p := hp ▸ pgt _ (div_pos (by nlinarith) h1)
-      linarith
-    have hq2 : q < 1 / 2 := hq ▸ plt _ (div_neg_of_neg_of_pos (by linarith) h2)
-    have hD : 0 < (x + 1) * q - 1 := by
-      by_contra hc
-      push Not at hc
-      have : p ≤ 1 / 2 := by
-        rw [hp]
-        rcases eq_or_lt_of_le hc with e | e
-        · rw [e]; norm_num [half]
-        · exact (plt _ (div_neg_of_neg_of_pos e h1)).le
-      linarith
-    refine ⟨hp2, ?_, hq2⟩
-    rw [div_lt_iff₀ (by linarith)]
-    linarith
-  · have hx' : 0 < x + 1 := by linarith
-    have hp2 : p < 1 / 2 := by
-      by_contra hc
-      push Not at hc
-      have hq2 : q ≤ 1 / 2 := by
-        rw [hq]
-        rcases eq_or_lt_of_le hc with e | e
-        · rw [← e]; norm_num [half]
-        · exact (plt _ (div_neg_of_neg_of_pos (by linarith) h2)).le
-      have : p < 1 / 2 := hp ▸ plt _ (div_neg_of_neg_of_pos (by nlinarith) h1)
-      linarith
-    have hq2 : 1 / 2 < q := hq ▸ pgt _ (div_pos (by linarith) h2)
-    have hD : (x + 1) * q - 1 < 0 := by
-      by_contra hc
-      push Not at hc
-      have : 1 / 2 ≤ p := by
-        rw [hp]
-        rcases eq_or_lt_of_le hc with e | e
-        · rw [← e]; norm_num [half]
-        · exact (pgt _ (div_pos e h1)).le
-      linarith
-    refine ⟨hp2, hq2, ?_⟩
-    rw [lt_div_iff₀ (by linarith)]
-    linarith
-  · subst hx
-    rcases lt_trichotomy p (1 / 2) with h | h | h
-    · exfalso
-      have hq2 : 1 / 2 < q := hq ▸ pgt _ (div_pos (by linarith) h2)
-      have : 1 / 2 < p := hp ▸ pgt _ (div_pos (by linarith) h1)
-      linarith
-    · refine ⟨h, ?_⟩
-      rw [hq, h]
-      norm_num [half]
-    · exfalso
-      have hq2 : q < 1 / 2 := hq ▸ plt _ (div_neg_of_neg_of_pos (by linarith) h2)
-      have : p < 1 / 2 := hp ▸ plt _ (div_neg_of_neg_of_pos (by linarith) h1)
-      linarith
-
 /-- **In asymmetric matching pennies with temperatures $\beta_1, \beta_2 > 0$, raising the row
 payoff at (Top, Left) from $x$ to $x' > x$, with $x' \ge -1$, strictly raises the row player's
 probability of Top and strictly lowers the column player's probability of Left in logit
@@ -253,6 +163,48 @@ theorem logitEquilibrium_strictMono {x x' β₁ β₂ p q p' q' : ℝ} (hx' : -1
       exact sigmoid_lt (div_lt_div_of_pos_right (by nlinarith) h1)
     linarith
   exact ⟨hpp, hq' ▸ hq ▸ col_lt h2 hpp⟩
+
+/-- **In asymmetric matching pennies with temperatures $\beta_1, \beta_2 > 0$, a logit equilibrium
+has $p > 1/2$ and $1/(1 + x) < q < 1/2$ when $x > 1$, $p < 1/2$ and $1/2 < q < 1/(1 + x)$ when
+$-1 < x < 1$, and $p = q = 1/2$ when $x = 1$.** In asymmetric matching pennies the row player
+chooses Top or Bottom and the column player Left or Right; the row player earns $x$ at (Top, Left),
+$1$ at (Bottom, Right) and $0$ otherwise, and the column player earns $1$ at (Top, Right) and at
+(Bottom, Left) and $0$ otherwise. When the row player plays Top with probability $p$ and the column
+player Left with probability $q$, Top earns $x q$ and Bottom $1 - q$ on average, and Left earns
+$1 - p$ and Right $p$. For temperatures $\beta_1, \beta_2 > 0$, a logit equilibrium is a pair
+$(p, q)$ in which each player chooses each of its actions with probability proportional to the
+exponential of the action's average payoff divided by the player's temperature:
+$p = \sigma(((x + 1) q - 1) / \beta_1)$ and $q = \sigma((1 - 2 p) / \beta_2)$, with
+$\sigma(z) = 1 / (1 + e^{-z})$. Let $\beta_1, \beta_2 > 0$ and let $(p, q)$ satisfy the two
+equations. Then $1/2 < p$ and $1/(1 + x) < q < 1/2$ if $x > 1$; $p < 1/2$ and $1/2 < q < 1/(1 + x)$
+if $-1 < x < 1$; and $p = q = 1/2$ if $x = 1$.
+
+Source: in substance, these bounds for the regular quantal response equilibria of this game are in
+J. K. Goeree, C. A. Holt and T. R. Palfrey, *Regular quantal response equilibrium*, Experimental
+Economics 8 (2005). Derived here: the proof for logit equilibria at every pair of temperatures. -/
+theorem logitEquilibrium_bounds {x β₁ β₂ p q : ℝ} (h1 : 0 < β₁) (h2 : 0 < β₂)
+    (hp : p = sigmoid (((x + 1) * q - 1) / β₁)) (hq : q = sigmoid ((1 - 2 * p) / β₂)) :
+    (1 < x → 1 / 2 < p ∧ 1 / (1 + x) < q ∧ q < 1 / 2) ∧
+      (-1 < x → x < 1 → p < 1 / 2 ∧ 1 / 2 < q ∧ q < 1 / (1 + x)) ∧
+      (x = 1 → p = 1 / 2 ∧ q = 1 / 2) := by
+  have hp₀ : 1 / 2 = sigmoid (((1 + 1) * (1 / 2) - 1) / β₁) := by norm_num [sigmoid_zero]
+  have hq₀ : 1 / 2 = sigmoid ((1 - 2 * (1 / 2)) / β₂) := by norm_num [sigmoid_zero]
+  have half : sigmoid 0 = 1 / 2 := by norm_num [sigmoid_zero]
+  -- compare with the equilibrium `(1 / 2, 1 / 2)` of the game with `x = 1`
+  refine ⟨fun hx => ?_, fun hx hx1 => ?_, fun hx => ?_⟩
+  · obtain ⟨hp2, hq2⟩ := logitEquilibrium_strictMono (by linarith) hx h1 h2 hp₀ hq₀ hp hq
+    refine ⟨hp2, ?_, hq2⟩
+    rw [hp, ← half, sigmoid_lt_iff, lt_div_iff₀ h1] at hp2
+    rw [div_lt_iff₀ (by linarith)]
+    linarith
+  · obtain ⟨hp2, hq2⟩ := logitEquilibrium_strictMono (by norm_num) hx1 h1 h2 hp hq hp₀ hq₀
+    refine ⟨hp2, hq2, ?_⟩
+    rw [hp, ← half, sigmoid_lt_iff, div_lt_iff₀ h1] at hp2
+    rw [lt_div_iff₀ (by linarith)]
+    linarith
+  · subst hx
+    exact Prod.mk.inj ((existsUnique_logitEquilibrium (by norm_num) h1 h2).unique
+      (y₁ := (p, q)) (y₂ := (1 / 2, 1 / 2)) ⟨hp, hq⟩ ⟨hp₀, hq₀⟩)
 
 end MathlibExt.GameTheory.LogitAsymmetricPennies
 
