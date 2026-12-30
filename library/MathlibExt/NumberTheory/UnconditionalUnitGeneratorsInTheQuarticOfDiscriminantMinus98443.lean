@@ -81,14 +81,14 @@ private lemma mod_three_irred : Irreducible (X ^ 4 - 2 * X ^ 2 + 3 * X - 7 : (ZM
     apply H a b;
     simpa only [F, map_sub, map_add, map_pow, map_mul, map_ofNat, aeval_X] using hh
 
+private lemma fi_monic : fi.Monic := by dsimp [fi]; monicity!
+
 private lemma irr : Irreducible f := by
-  let g : ℤ[X] := X ^ 4 - 2 * X ^ 2 + 3 * X - 7
-  have hm : g.Monic := by dsimp [g]; monicity!
-  have hi : Irreducible g := by
-    apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 3)) g hm
-    simpa [g] using mod_three_irred
-  simpa [g, f] using
-    (IsPrimitive.Int.irreducible_iff_irreducible_map_cast hm.isPrimitive).mp hi
+  have hi : Irreducible fi := by
+    apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 3)) fi fi_monic
+    simpa [fi] using mod_three_irred
+  simpa [fi, f] using
+    (IsPrimitive.Int.irreducible_iff_irreducible_map_cast fi_monic.isPrimitive).mp hi
 
 private def gram : Matrix (Fin 4) (Fin 4) ℤ :=
   !![4, 0, 4, -9; 0, 4, -9, 36; 4, -9, 36, -30; -9, 36, -30, 127]
@@ -96,10 +96,11 @@ private def gram : Matrix (Fin 4) (Fin 4) ℤ :=
 private def comp : Matrix (Fin 4) (Fin 4) ℚ :=
   !![0, 0, 0, 7; 1, 0, 0, -3; 0, 1, 0, 2; 0, 0, 1, 0]
 
-private lemma trace_table {K : Type*} [Field K] [Algebra ℚ K] (t : K)
+/-- If `e` is the basis `1, t, t ^ 2, t ^ 3` over `ℚ` of a field `K` and `t` is a root of
+`X ^ 4 - 2 * X ^ 2 + 3 * X - 7`, then `comp` is the matrix of multiplication by `t` in `e`. -/
+private lemma leftMulMatrix_root {K : Type*} [Field K] [Algebra ℚ K] (t : K)
     (e : Module.Basis (Fin 4) ℚ K) (he : ∀ i, e i = t ^ (i : ℕ))
-    (ht : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0) :
-    ∀ i j : Fin 4, Algebra.trace ℚ K (t ^ (i : ℕ) * t ^ (j : ℕ)) = (gram i j : ℚ) := by
+    (ht : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0) : Algebra.leftMulMatrix e t = comp := by
   have hc (j : Fin 4) :
     t * e j = (comp 0 j) • e 0 + (comp 1 j) • e 1 + (comp 2 j) • e 2 + (comp 3 j) • e 3 := by
     simp only [he, Algebra.smul_def]; fin_cases j <;> norm_num [comp]
@@ -107,34 +108,47 @@ private lemma trace_table {K : Type*} [Field K] [Algebra ℚ K] (t : K)
       first
       | linear_combination ht
       | ring
-  have hM : Algebra.leftMulMatrix e t = comp := by
-    ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul, hc]
-    fin_cases i <;> simp [Module.Basis.repr_self]
-  intro i j; rw [← pow_add, Algebra.trace_eq_matrix_trace e, map_pow, hM]
+  ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul, hc]
+  fin_cases i <;> simp [Module.Basis.repr_self]
+
+private lemma trace_table {K : Type*} [Field K] [Algebra ℚ K] (t : K)
+    (e : Module.Basis (Fin 4) ℚ K) (he : ∀ i, e i = t ^ (i : ℕ))
+    (ht : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0) :
+    ∀ i j : Fin 4, Algebra.trace ℚ K (t ^ (i : ℕ) * t ^ (j : ℕ)) = (gram i j : ℚ) := by
+  intro i j
+  rw [← pow_add, Algebra.trace_eq_matrix_trace e, map_pow, leftMulMatrix_root t e he ht]
   fin_cases i <;> fin_cases j <;> decide +kernel
 
+/-- The basis `1, t, t ^ 2, t ^ 3` of `K` over `ℚ`. -/
+private def powBasis : Module.Basis (Fin 4) ℚ K :=
+  (AdjoinRoot.powerBasis mon.ne_zero).basis.reindex (finCongr deg)
+
+private lemma powBasis_apply (i : Fin 4) : powBasis i = t ^ (i : ℕ) := by
+  rw [powBasis, Module.Basis.reindex_apply, PowerBasis.basis_eq_pow]; rfl
+
+private instance quarticIrr : Fact (Irreducible f) :=
+  ⟨irr⟩
+
+private noncomputable instance quarticFD : FiniteDimensional ℚ K :=
+  (AdjoinRoot.powerBasis mon.ne_zero).finite
+
+private noncomputable instance quarticNF : NumberField K :=
+  NumberField.of_module_finite ℚ K
+
+private lemma eqt : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0 := by
+  simpa [t, f] using AdjoinRoot.eval₂_root f
+
+private lemma aeval_fi : aeval t fi = 0 := by
+  simpa only [fi, map_sub, map_add, map_pow, map_mul, map_ofNat, aeval_X] using eqt
+
 private lemma maximal : Algebra.adjoin ℤ { t } = integralClosure ℤ K := by
-  classical
-  let K := AdjoinRoot f; let t := AdjoinRoot.root f
-  let : Fact (Irreducible f) := ⟨irr⟩
-  let pb := AdjoinRoot.powerBasis mon.ne_zero
-  let : FiniteDimensional ℚ K := pb.finite
-  let : NumberField K := NumberField.of_module_finite ℚ K
-  have hd : pb.dim = 4 := deg
-  let e := pb.basis.reindex (finCongr hd)
-  have he (i : Fin 4) : e i = t ^ (i : ℕ) := by
-    rw [Module.Basis.reindex_apply, pb.basis_eq_pow]; rfl
-  have ht : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0 := by simpa [t, f] using AdjoinRoot.eval₂_root f
-  have htab := trace_table t e he ht
+  have htab := trace_table t powBasis powBasis_apply eqt
   have htr :
     Algebra.traceMatrix ℚ (fun i : Fin 4 ↦ t ^ (i : ℕ)) = gram.map (Int.castRingHom ℚ) := by
     ext i j; exact htab i j
   have hD : Algebra.discr ℚ (fun i : Fin 4 ↦ t ^ (i : ℕ)) = -98443 := by
     rw [Algebra.discr_def, htr]; decide +kernel
-  have hint : IsIntegral ℤ t := by
-    refine ⟨(X ^ 4 - 2 * X ^ 2 + 3 * X - 7 : ℤ[X]), by monicity!, ?_⟩
-    change aeval t (X ^ 4 - 2 * X ^ 2 + 3 * X - 7 : ℤ[X]) = 0
-    simpa only [map_sub, map_add, map_pow, map_mul, map_ofNat, aeval_X, map_one] using ht
+  have hint : IsIntegral ℤ t := ⟨fi, fi_monic, aeval_fi⟩
   let u : 𝓞 K := ⟨t, hint⟩
   have htg : Algebra.traceMatrix ℤ (fun i : Fin 4 ↦ u ^ (i : ℕ)) = gram := by
     ext i j; apply Int.cast_injective (α := ℚ)
@@ -144,7 +158,7 @@ private lemma maximal : Algebra.adjoin ℤ { t } = integralClosure ℤ K := by
   have hDz : Algebra.discr ℤ (fun i : Fin 4 ↦ u ^ (i : ℕ)) = -98443 := by
     rw [Algebra.discr_def, htg]; decide +kernel
   have rank : Module.finrank ℤ (𝓞 K) = 4 :=
-    (RingOfIntegers.rank K).trans (pb.finrank.trans hd)
+    (RingOfIntegers.rank K).trans (Module.finrank_eq_card_basis powBasis)
   have htop :=
     Algebra.adjoin_eq_top_of_squarefree_discr (Module.finBasisOfFinrankEq ℤ (𝓞 K) rank) u 1 0
       98443 (Int.prime_ofNat_iff.mpr (by norm_num : Nat.Prime 98443)).squarefree
@@ -162,18 +176,6 @@ private lemma maximal : Algebra.adjoin ℤ { t } = integralClosure ℤ K := by
     RingHom.ext_int ((algebraMap (𝓞 K) K).comp (algebraMap ℤ (𝓞 K))) (algebraMap ℤ K)] at HH
   exact HH
 
-private instance quarticIrr : Fact (Irreducible f) :=
-  ⟨irr⟩
-
-private noncomputable instance quarticFD : FiniteDimensional ℚ K :=
-  (AdjoinRoot.powerBasis mon.ne_zero).finite
-
-private noncomputable instance quarticNF : NumberField K :=
-  NumberField.of_module_finite ℚ K
-
-private lemma eqt : t ^ 4 - 2 * t ^ 2 + 3 * t - 7 = 0 := by
-  simpa [t, f] using AdjoinRoot.eval₂_root f
-
 private abbrev O :=
   integralClosure ℤ K
 
@@ -183,15 +185,12 @@ private def eval4 {A : Type*} [CommRing A] (a b c d : ℤ) (z : A) : A :=
 private lemma coords (x : O) : ∃ a b c d : ℤ, x.val = eval4 a b c d t := by
   have H : x.val ∈ integralClosure ℤ K := x.prop;
   rw [← maximal, Algebra.adjoin_singleton_eq_range_aeval] at H; obtain ⟨p, h⟩ := H
-  have M : fi.Monic := by dsimp [fi]; monicity!
   have D : fi.natDegree = 4 := by dsimp [fi]; compute_degree!
-  have he : (aeval t) fi = 0 := by
-    simpa only [fi, map_sub, map_add, map_mul, map_ofNat, map_pow, aeval_X] using eqt
   change (aeval t) p = x.val at h
   let q := p %ₘ fi;
-  have Q : q.natDegree < 4 := D ▸ natDegree_modByMonic_lt p M (fun e ↦ by simp [e] at D)
+  have Q : q.natDegree < 4 := D ▸ natDegree_modByMonic_lt p fi_monic (fun e ↦ by simp [e] at D)
   have div := congrArg (aeval t) (modByMonic_add_div p fi);
-  rw [map_add, map_mul, he, zero_mul, add_zero, h] at div
+  rw [map_add, map_mul, aeval_fi, zero_mul, add_zero, h] at div
   use q.coeff 0, q.coeff 1, q.coeff 2, q.coeff 3; rw [← div]; change (aeval t) q = _;
   nth_rw 1 [q.as_sum_range_C_mul_X_pow' (n := 4) Q]; simp [Finset.sum_range_succ, eval4]
 
@@ -316,9 +315,8 @@ private lemma archData {r s : ℝ} (ra : rl ≤ r ∧ r ≤ rh) (sa : sl ≤ s �
   have S : near s ((16557431 / 10000000)) ((1 / 10000000)) := by
     rw [near, abs_le];
     dsimp only [sl, sh] at *; constructor <;> linarith [ra.1, ra.2, sa.1, sa.2]
-  have C : near (rc r s) ((2697543 / 10000000)) ((1 / 10000000)) := by
-    rw [near, abs_le];
-    dsimp only [rc, rl, rh, sl, sh] at *; constructor <;> linarith [ra.1, ra.2, sa.1, sa.2]
+  have C : near (rc r s) ((2697543 / 10000000)) ((1 / 10000000)) :=
+    nweak (rcnear ra sa) (by norm_num)
   have e1 : near (r * r) ((481913 / 100000)) ((233 / 500000000)) := by
     apply nweak (nmul R R);
     norm_num
@@ -404,22 +402,12 @@ private lemma archData {r s : ℝ} (ra : rl ≤ r ∧ r ≤ rh) (sa : sl ≤ s �
   · have H := abs_le.mp D; rw [abs_le]; constructor <;> linarith only [H.1, H.2]
   · have H := abs_le.mp e13; rw [abs_le]; constructor <;> linarith only [H.1, H.2]
   · have H := abs_le.mp e19; rw [abs_le]; constructor <;> linarith only [H.1, H.2]
-  · have h0 := abs_le.mp R; have h1 := abs_le.mp e1; have h2 := abs_le.mp e5;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp R; have h1 := abs_le.mp e1; have h2 := abs_le.mp e5;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp R; have h1 := abs_le.mp e1; have h2 := abs_le.mp e5;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp R; have h1 := abs_le.mp e1; have h2 := abs_le.mp e5;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp S; have h1 := abs_le.mp e2; have h2 := abs_le.mp e6;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp S; have h1 := abs_le.mp e2; have h2 := abs_le.mp e6;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp S; have h1 := abs_le.mp e2; have h2 := abs_le.mp e6;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
-  · have h0 := abs_le.mp S; have h1 := abs_le.mp e2; have h2 := abs_le.mp e6;
-    linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
+  iterate 4
+    · have h0 := abs_le.mp R; have h1 := abs_le.mp e1; have h2 := abs_le.mp e5;
+      linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
+  iterate 4
+    · have h0 := abs_le.mp S; have h1 := abs_le.mp e2; have h2 := abs_le.mp e6;
+      linarith only [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
 
 private def det3 (a b c d e f g h i : ℤ) :=
   a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
@@ -485,22 +473,16 @@ private def thetaO : O :=
     exact Algebra.self_mem_adjoin_singleton ℤ t⟩
 
 private def U : Oˣ :=
-  ⟨U0 thetaO, (12 + 2 * thetaO + 5 * thetaO ^ 2 + 3 * thetaO ^ 3), by
+  Units.mkOfMulEqOne (U0 thetaO) (12 + 2 * thetaO + 5 * thetaO ^ 2 + 3 * thetaO ^ 3) (by
     apply Subtype.ext;
     change U0 t * (12 + 2 * t + 5 * t ^ 2 + 3 * t ^ 3) = 1; dsimp [U0];
-    linear_combination (3 * t ^ 2 - t + 7) * eqt, by
-    rw [mul_comm]; apply Subtype.ext;
-    change U0 t * (12 + 2 * t + 5 * t ^ 2 + 3 * t ^ 3) = 1; dsimp [U0];
-    linear_combination (3 * t ^ 2 - t + 7) * eqt⟩
+    linear_combination (3 * t ^ 2 - t + 7) * eqt)
 
 private def V : Oˣ :=
-  ⟨V0 thetaO, -(3 + thetaO + thetaO ^ 2 + thetaO ^ 3), by
+  Units.mkOfMulEqOne (V0 thetaO) (-(3 + thetaO + thetaO ^ 2 + thetaO ^ 3)) (by
     apply Subtype.ext;
     change V0 t * (-(3 + t + t ^ 2 + t ^ 3)) = 1; dsimp [V0];
-    linear_combination (-t ^ 2 - t + 1) * eqt, by
-    rw [mul_comm]; apply Subtype.ext;
-    change V0 t * (-(3 + t + t ^ 2 + t ^ 3)) = 1; dsimp [V0];
-    linear_combination (-t ^ 2 - t + 1) * eqt⟩
+    linear_combination (-t ^ 2 - t + 1) * eqt)
 
 private def emb {A : Type*} [Field A] [Algebra ℚ A] (z : A) (H : poly z = 0) : K →ₐ[ℚ] A :=
   AdjoinRoot.liftAlgHom f (Algebra.ofId ℚ A) z (by simpa [poly, f] using H)
@@ -537,6 +519,14 @@ private lemma lp {A : Type*} [NormedField A] [Algebra ℚ A] (z : A) (H : poly z
 
 private lemma evcoords {A : Type*} [Field A] [Algebra ℚ A] (z : A) (H : poly z = 0)
     (a b c d : ℤ) : emb z H (eval4 a b c d t) = eval4 a b c d z := by simp [eval4, embt]
+
+/-- If the unit `w` is `a + b * t + c * t ^ 2 + d * t ^ 3` with `a, b, c, d` integers, then its
+image under the embedding sending `t` to a root `z` of the quartic, in a field containing `ℚ`,
+is the same expression in `z`. -/
+private lemma evalUnit_coords {A : Type*} [Field A] [Algebra ℚ A] (z : A) (H : poly z = 0)
+    {w : Oˣ} {a b c d : ℤ} (E : w.val.val = eval4 a b c d t) :
+    (evalUnit z H w).val = eval4 a b c d z := by
+  change emb z H w.val.val = _; rw [E, evcoords]
 
 private def mat4 {A : Type*} [CommRing A] (a b c d : A) : Matrix (Fin 4) (Fin 4) A :=
   !![a, 7 * d, 7 * c, 7 * (b + 2 * d);
@@ -633,11 +623,8 @@ private lemma normint {r s : ℝ} (R : poly r = 0) (S : poly s = 0) (ne : r ≠ 
           ‖(evalUnit (zc r s) (cnroot R S ne pos) w).val‖ ^ 2 :=
   by
   obtain ⟨a, b, c, d, H⟩ := coords w.val; use norm4 a b c d;
-  change
-    _ =
-      emb r R w.val.val * emb s S w.val.val *
-        ‖emb (zc r s) (cnroot R S ne pos) w.val.val‖ ^ 2;
-  rw [H, evcoords, evcoords, evcoords]; exact normFactor R S ne pos ..
+  rw [evalUnit_coords r R H, evalUnit_coords s S H, evalUnit_coords _ _ H];
+  exact normFactor R S ne pos ..
 
 private lemma nprod {r s : ℝ} (R : poly r = 0) (S : poly s = 0) (ne : r ≠ s)
     (pos : 0 < tc r s - (rc r s) ^ 2) (w : Oˣ) :
@@ -704,35 +691,51 @@ private lemma zbound {x y z l m L M T : ℝ} (P : x * y * z ^ 2 = 1) (U : l ≤ 
     nlinarith only [P, tl, mul_le_mul_of_nonneg_right B (sq_nonneg z),
       mul_lt_mul_of_pos_left Q (mul_pos l0 m0)]
 
+/-- Let `r` in `[rl, rh]` and `s` in `[sl, sh]` be real roots of the quartic. Then `U` has
+absolute value in `[30, 31]` at `r` and in `[1 / 43, 24 / 1000]` at `s`, and `V` has absolute
+value in `[1 / 5, 21 / 100]` at `r` and in `[1 / (121 / 10), 84 / 1000]` at `s`. -/
+private lemma norm_units_bounds {r s : ℝ} (R : poly r = 0) (S : poly s = 0)
+    (ra : rl ≤ r ∧ r ≤ rh) (sa : sl ≤ s ∧ s ≤ sh) :
+    (30 ≤ ‖(evalUnit r R U).val‖ ∧ ‖(evalUnit r R U).val‖ ≤ 31) ∧
+      (1 / 5 ≤ ‖(evalUnit r R V).val‖ ∧ ‖(evalUnit r R V).val‖ ≤ 21 / 100) ∧
+        (1 / 43 ≤ ‖(evalUnit s S U).val‖ ∧ ‖(evalUnit s S U).val‖ ≤ 24 / 1000) ∧
+          1 / (121 / 10) ≤ ‖(evalUnit s S V).val‖ ∧ ‖(evalUnit s S V).val‖ ≤ 84 / 1000 := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, ur1, ur2, vr1, vr2, us1, us2, vs1, vs2⟩ :=
+    archData ra sa
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [evalU, Real.norm_eq_abs, abs_of_nonpos (show U0 r ≤ 0 by dsimp [U0]; linarith)];
+    dsimp [U0]; constructor <;> linarith
+  · rw [evalV, Real.norm_eq_abs, abs_of_pos (show 0 < V0 r by dsimp [V0]; linarith)];
+    exact ⟨vr1, vr2⟩
+  · rw [evalU, Real.norm_eq_abs, abs_of_pos (show 0 < U0 s by dsimp [U0]; linarith)];
+    exact ⟨us1, us2⟩
+  · rw [evalV, Real.norm_eq_abs, abs_of_nonpos (show V0 s ≤ 0 by dsimp [V0]; linarith)];
+    dsimp [V0]; constructor <;> linarith
+
+/-- Let `r` in `[rl, rh]` and `s` in `[sl, sh]` be real roots of the quartic. Then the
+determinant of the logarithms of the absolute values of `U` and `V` at `r` and `s` is nonzero. -/
+private lemma logs_det_ne_zero {r s : ℝ} (R : poly r = 0) (S : poly s = 0)
+    (ra : rl ≤ r ∧ r ≤ rh) (sa : sl ≤ s ∧ s ≤ sh) :
+    logs r R U * logs s S V - logs r R V * logs s S U ≠ 0 := by
+  obtain ⟨au, av, bu, bv⟩ := norm_units_bounds R S ra sa
+  have A : 0 < logs r R U := Real.log_pos (by linarith [au.1]);
+  have B : logs r R V < 0 := Real.log_neg (realU ..) (by linarith [av.2]);
+  have C : logs s S U < 0 := Real.log_neg (realU ..) (by linarith [bu.2]);
+  have D : logs s S V < 0 := Real.log_neg (realU ..) (by linarith [bv.2]);
+  nlinarith [mul_neg_of_pos_of_neg A D, mul_pos_of_neg_of_neg B C]
+
 private lemma balanced {r s : ℝ} (R : poly r = 0) (S : poly s = 0) (ra : rl ≤ r ∧ r ≤ rh)
     (sa : sl ≤ s ∧ s ≤ sh) (w : Oˣ) :
     ∃ (i j : ℤ) (P : 0 < tc r s - (rc r s) ^ 2) (ne : r ≠ s),
       let y := w * U ^ (-i) * V ^ (-j);
       ‖(evalUnit r R y).val‖ ≤ 13 ∧
         ‖(evalUnit s S y).val‖ ≤ 23 ∧ ‖(evalUnit (zc r s) (cnroot R S ne P) y).val‖ ≤ 4 := by
-  obtain ⟨P, _, _, _, _, _, _, _, _, _, _, _, _, ur1, ur2, vr1, vr2, us1, us2, vs1, vs2⟩ :=
-    archData ra sa
+  have P := (archData ra sa).1
+  obtain ⟨au, av, bu, bv⟩ := norm_units_bounds R S ra sa
   have ne : r ≠ s := by dsimp [rl, rh, sl, sh] at *; linarith [ra.2, sa.1]
   let z := zc r s; let Z := cnroot R S ne P; let a := logs r R U; let b := logs r R V;
   let c := logs s S U; let d := logs s S V
-  have au : 30 ≤ ‖(evalUnit r R U).val‖ ∧ ‖(evalUnit r R U).val‖ ≤ 31 := by
-    rw [evalU, Real.norm_eq_abs, abs_of_nonpos (show U0 r ≤ 0 by dsimp [U0]; linarith)];
-    dsimp [U0]; constructor <;> linarith
-  have av : 1 / 5 ≤ ‖(evalUnit r R V).val‖ ∧ ‖(evalUnit r R V).val‖ ≤ 21 / 100 := by
-    rw [evalV, Real.norm_eq_abs, abs_of_pos (show 0 < V0 r by dsimp [V0]; linarith)];
-    exact ⟨vr1, vr2⟩
-  have bu : 1 / 43 ≤ ‖(evalUnit s S U).val‖ ∧ ‖(evalUnit s S U).val‖ ≤ 24 / 1000 := by
-    rw [evalU, Real.norm_eq_abs, abs_of_pos (show 0 < U0 s by dsimp [U0]; linarith)];
-    exact ⟨us1, us2⟩
-  have bv : 1 / (121 / 10) ≤ ‖(evalUnit s S V).val‖ ∧ ‖(evalUnit s S V).val‖ ≤ 84 / 1000 := by
-    rw [evalV, Real.norm_eq_abs, abs_of_nonpos (show V0 s ≤ 0 by dsimp [V0]; linarith)];
-    dsimp [V0]; constructor <;> linarith
-  have A : 0 < a := Real.log_pos (by linarith [au.1]);
-  have B : b < 0 := Real.log_neg (realU ..) (by linarith [av.2]);
-  have C : c < 0 := Real.log_neg (realU ..) (by linarith [bu.2]);
-  have D : d < 0 := Real.log_neg (realU ..) (by linarith [bv.2]);
-  have det : a * d - b * c ≠ 0 := by
-    nlinarith [mul_neg_of_pos_of_neg A D, mul_pos_of_neg_of_neg B C]
+  have det : a * d - b * c ≠ 0 := logs_det_ne_zero R S ra sa
   let p := (logs r R w * d - logs s S w * b) / (a * d - b * c);
   let q := (a * logs s S w - c * logs r R w) / (a * d - b * c)
   obtain ⟨F, G⟩ := solve2 (x := logs r R w) (y := logs s S w) det;
@@ -752,18 +755,12 @@ private lemma balanced {r s : ℝ} (R : poly r = 0) (S : poly s = 0) (ra : rl �
     linear_combination
       (logsum R S ne P y) / 2 - R1 / 2 - S1 / 2 - h / 2 * (logsum R S ne P U) -
         k / 2 * (logsum R S ne P V)
-  have zcap (v : Oˣ) (l m L M T : ℝ) (U : l ≤ ‖(evalUnit r R v).val‖)
-    (V : m ≤ ‖(evalUnit s S v).val‖) (U' : ‖(evalUnit r R v).val‖ ≤ L)
-    (V' : ‖(evalUnit s S v).val‖ ≤ M) (l0 : 0 < l) (m0 : 0 < m) (tl : 1 ≤ l * m * T ^ 2)
-    (tu : L * M ≤ 1) (t0 : 1 ≤ T) :
-    T⁻¹ ≤ ‖(evalUnit z Z v).val‖ ∧ ‖(evalUnit z Z v).val‖ ≤ T := by
-    exact zbound (nprod R S ne P v) U V U' V' l0 m0 tl tu t0 (norm_nonneg _)
   have UZ :=
-    zcap U 30 (1 / 43) 31 (24 / 1000) (6 / 5) au.1 bu.1 au.2 bu.2 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num)
+    zbound (T := 6 / 5) (nprod R S ne P U) au.1 bu.1 au.2 bu.2 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (norm_nonneg _)
   have VZ :=
-    zcap V (1 / 5) (1 / (121 / 10)) (21 / 100) (84 / 1000) 8 av.1 bv.1 av.2 bv.2 (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    zbound (T := 8) (nprod R S ne P V) av.1 bv.1 av.2 bv.2 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (norm_nonneg _)
   use i, j, P, ne;
   refine
     ⟨logcap (realU ..) (realU ..) (realU ..) (L := 31) (M := 5) (by norm_num) (by norm_num)
@@ -782,236 +779,79 @@ private lemma balanced {r s : ℝ} (R : poly r = 0) (S : poly s = 0) (ra : rl �
       logcap (realU ..) (realU ..) (realU ..) (by norm_num) (by norm_num) (by norm_num) UZ.1
         UZ.2 VZ.1 VZ.2 (by norm_num) (abs_sub_round p) (abs_sub_round q) Z1
 
+/-- If `1000 * x`, `1000 * y`, `1000 * z` are within `1` of `p`, `q`, `r` and
+`|a + b * x + c * y + d * z| ≤ T`, then `w = 1000 * a + p * b + q * c + r * d` satisfies
+`|w| ≤ 1000 * T + (|b| + |c| + |d|)`. -/
+private lemma abs_rounded_form_le {a b c d x y z p q r w T : ℝ}
+    (H : |a + b * x + c * y + d * z| ≤ T) (X : |1000 * x - p| ≤ 1) (Y : |1000 * y - q| ≤ 1)
+    (Z : |1000 * z - r| ≤ 1) (hw : w = 1000 * a + p * b + q * c + r * d) :
+    |w| ≤ 1000 * T + (|b| + |c| + |d|) := by
+  have B := mul_le_of_le_one_right (abs_nonneg b) X
+  have C := mul_le_of_le_one_right (abs_nonneg c) Y
+  have D := mul_le_of_le_one_right (abs_nonneg d) Z
+  rw [← abs_mul, abs_le] at B C D; rw [abs_le] at H ⊢; subst hw
+  constructor <;> linarith only [H.1, H.2, B.1, B.2, C.1, C.2, D.1, D.2]
+
+/-- If `0 ≤ N`, `N * x` is the combination of `w₀, w₁, w₂, w₃` with coefficients
+`k₀, k₁, k₂, k₃`, and `|wᵢ| ≤ mᵢ` for each `i`, then `N * |x|` is at most the sum of the
+`|kᵢ| * mᵢ`. -/
+private lemma mul_abs_le_of_eq_combination {N x k₀ k₁ k₂ k₃ w₀ w₁ w₂ w₃ m₀ m₁ m₂ m₃ : ℝ}
+    (hN : 0 ≤ N) (h₀ : |w₀| ≤ m₀) (h₁ : |w₁| ≤ m₁) (h₂ : |w₂| ≤ m₂) (h₃ : |w₃| ≤ m₃)
+    (H : N * x = k₀ * w₀ + k₁ * w₁ + k₂ * w₂ + k₃ * w₃) :
+    N * |x| ≤ |k₀| * m₀ + |k₁| * m₁ + |k₂| * m₂ + |k₃| * m₃ := by
+  rw [← abs_of_nonneg hN, ← abs_mul, H]
+  refine (abs_add_le ..).trans (add_le_add ((abs_add_three ..).trans ?_) ?_) <;>
+    simp only [abs_mul] <;> gcongr
+
 private lemma boxLift (a b c d : ℤ) (r s : ℝ) (ra : rl ≤ r ∧ r ≤ rh) (sa : sl ≤ s ∧ s ≤ sh)
     (R : |eval4 a b c d r| ≤ 13) (S : |eval4 a b c d s| ≤ 23)
     (Z : ‖eval4 a b c d (zc r s)‖ ≤ 4) :
     |a| ≤ 12 ∧ |b| ≤ 5 ∧ |c| ≤ 5 ∧ |d| ≤ 3 ∧ screen a b c d := by
   obtain ⟨_, r1, r2, r3, s1, s2, s3, x1, x2, x3, y1, y2, y3, _⟩ := archData ra sa
-  let h := |(a : ℝ)| + |(b : ℝ)| + |(c : ℝ)| + |(d : ℝ)|
+  let h := |(b : ℝ)| + |(c : ℝ)| + |(d : ℝ)|
   have re := (Complex.abs_re_le_norm (eval4 a b c d (zc r s))).trans Z;
   have im := (Complex.abs_im_le_norm (eval4 a b c d (zc r s))).trans Z
   dsimp only [eval4, zc] at re im;
   simp only [pow_succ, Complex.add_re, Complex.mul_re, Complex.add_im,
     Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul, zero_add, add_zero] at re im
-  let w0 : ℝ := (1000) * (a : ℝ) + (-2195) * (b : ℝ) + (4819) * (c : ℝ) + (-10579) * (d : ℝ)
-  have h0 : |w0| ≤ 13000 + h := by
-    have l : |(a : ℝ) * (1) + (b : ℝ) * (r) + (c : ℝ) * (r ^ 2) + (d : ℝ) * (r ^ 3)| ≤ 13 :=
-      by simpa [eval4] using R
-    have m :
-      |1000 * ((a : ℝ) * (1) + (b : ℝ) * (r) + (c : ℝ) * (r ^ 2) + (d : ℝ) * (r ^ 3))| ≤
-        13000 :=
-      by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1000)]; linarith
-    have B1 : |(b : ℝ) * (1000 * (r) - (-2195))| ≤ |(b : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) r1
-    have B2 : |(c : ℝ) * (1000 * (r ^ 2) - (4819))| ≤ |(c : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) r2
-    have B3 : |(d : ℝ) * (1000 * (r ^ 3) - (-10579))| ≤ |(d : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) r3
-    have le (x y z t : ℝ) : |x - y - z - t| ≤ |x| + |y| + |z| + |t| := by
-      calc
-        _ ≤ |x - y - z| + |t| := abs_sub ..
-        _ ≤ _ := by linarith [abs_sub x y, abs_sub (x - y) z]
-    have eq :
-      w0 =
-        1000 * ((a : ℝ) * (1) + (b : ℝ) * (r) + (c : ℝ) * (r ^ 2) + (d : ℝ) * (r ^ 3)) -
-              ((b : ℝ) * (1000 * (r) - (-2195))) -
-            ((c : ℝ) * (1000 * (r ^ 2) - (4819))) -
-          ((d : ℝ) * (1000 * (r ^ 3) - (-10579))) :=
-      by dsimp [w0]; ring
-    rw [eq]; dsimp only [h];
-    linarith [le
-        (1000 * ((a : ℝ) * (1) + (b : ℝ) * (r) + (c : ℝ) * (r ^ 2) + (d : ℝ) * (r ^ 3)))
-        ((b : ℝ) * (1000 * (r) - (-2195))) ((c : ℝ) * (1000 * (r ^ 2) - (4819)))
-        ((d : ℝ) * (1000 * (r ^ 3) - (-10579))),
-      abs_nonneg (a : ℝ)]
-  let w1 : ℝ := (1000) * (a : ℝ) + (1656) * (b : ℝ) + (2741) * (c : ℝ) + (4539) * (d : ℝ)
-  have h1 : |w1| ≤ 23000 + h := by
-    have l : |(a : ℝ) * (1) + (b : ℝ) * (s) + (c : ℝ) * (s ^ 2) + (d : ℝ) * (s ^ 3)| ≤ 23 :=
-      by simpa [eval4] using S
-    have m :
-      |1000 * ((a : ℝ) * (1) + (b : ℝ) * (s) + (c : ℝ) * (s ^ 2) + (d : ℝ) * (s ^ 3))| ≤
-        23000 :=
-      by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1000)]; linarith
-    have B1 : |(b : ℝ) * (1000 * (s) - (1656))| ≤ |(b : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) s1
-    have B2 : |(c : ℝ) * (1000 * (s ^ 2) - (2741))| ≤ |(c : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) s2
-    have B3 : |(d : ℝ) * (1000 * (s ^ 3) - (4539))| ≤ |(d : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) s3
-    have le (x y z t : ℝ) : |x - y - z - t| ≤ |x| + |y| + |z| + |t| := by
-      calc
-        _ ≤ |x - y - z| + |t| := abs_sub ..
-        _ ≤ _ := by linarith [abs_sub x y, abs_sub (x - y) z]
-    have eq :
-      w1 =
-        1000 * ((a : ℝ) * (1) + (b : ℝ) * (s) + (c : ℝ) * (s ^ 2) + (d : ℝ) * (s ^ 3)) -
-              ((b : ℝ) * (1000 * (s) - (1656))) -
-            ((c : ℝ) * (1000 * (s ^ 2) - (2741))) -
-          ((d : ℝ) * (1000 * (s ^ 3) - (4539))) :=
-      by dsimp [w1]; ring
-    rw [eq]; dsimp only [h];
-    linarith [le
-        (1000 * ((a : ℝ) * (1) + (b : ℝ) * (s) + (c : ℝ) * (s ^ 2) + (d : ℝ) * (s ^ 3)))
-        ((b : ℝ) * (1000 * (s) - (1656))) ((c : ℝ) * (1000 * (s ^ 2) - (2741)))
-        ((d : ℝ) * (1000 * (s ^ 3) - (4539))),
-      abs_nonneg (a : ℝ)]
-  let w2 : ℝ := (1000) * (a : ℝ) + (270) * (b : ℝ) + (-1780) * (c : ℝ) + (-1480) * (d : ℝ)
-  have h2 : |w2| ≤ 4000 + h := by
-    have l :
-      |(a : ℝ) * (1) + (b : ℝ) * (rc r s) + (c : ℝ) * ((rc r s) ^ 2 - (ic r s) ^ 2) +
-            (d : ℝ) * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2)| ≤
-        4 :=
-      by convert re using 2; norm_num; ring
-    have m :
-      |1000 *
-            ((a : ℝ) * (1) + (b : ℝ) * (rc r s) + (c : ℝ) * ((rc r s) ^ 2 - (ic r s) ^ 2) +
-              (d : ℝ) * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2))| ≤
-        4000 :=
-      by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1000)]; linarith
-    have B1 : |(b : ℝ) * (1000 * (rc r s) - (270))| ≤ |(b : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) x1
-    have B2 : |(c : ℝ) * (1000 * ((rc r s) ^ 2 - (ic r s) ^ 2) - (-1780))| ≤ |(c : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) x2
-    have B3 :
-      |(d : ℝ) * (1000 * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2) - (-1480))| ≤ |(d : ℝ)| :=
-      by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) x3
-    have le (x y z t : ℝ) : |x - y - z - t| ≤ |x| + |y| + |z| + |t| := by
-      calc
-        _ ≤ |x - y - z| + |t| := abs_sub ..
-        _ ≤ _ := by linarith [abs_sub x y, abs_sub (x - y) z]
-    have eq :
-      w2 =
-        1000 *
-                ((a : ℝ) * (1) + (b : ℝ) * (rc r s) +
-                    (c : ℝ) * ((rc r s) ^ 2 - (ic r s) ^ 2) +
-                  (d : ℝ) * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2)) -
-              ((b : ℝ) * (1000 * (rc r s) - (270))) -
-            ((c : ℝ) * (1000 * ((rc r s) ^ 2 - (ic r s) ^ 2) - (-1780))) -
-          ((d : ℝ) * (1000 * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2) - (-1480))) :=
-      by dsimp [w2]; ring
-    rw [eq]; dsimp only [h];
-    linarith [le
-        (1000 *
-          ((a : ℝ) * (1) + (b : ℝ) * (rc r s) + (c : ℝ) * ((rc r s) ^ 2 - (ic r s) ^ 2) +
-            (d : ℝ) * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2)))
-        ((b : ℝ) * (1000 * (rc r s) - (270)))
-        ((c : ℝ) * (1000 * ((rc r s) ^ 2 - (ic r s) ^ 2) - (-1780)))
-        ((d : ℝ) * (1000 * ((rc r s) ^ 3 - 3 * rc r s * (ic r s) ^ 2) - (-1480))),
-      abs_nonneg (a : ℝ)]
-  let w3 : ℝ := (0) * (a : ℝ) + (1361) * (b : ℝ) + (734) * (c : ℝ) + (-2225) * (d : ℝ)
-  have h3 : |w3| ≤ 4000 + h := by
-    have l :
-      |(a : ℝ) * (0) + (b : ℝ) * (ic r s) + (c : ℝ) * (2 * rc r s * ic r s) +
-            (d : ℝ) * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3)| ≤
-        4 :=
-      by convert im using 2; norm_num; ring
-    have m :
-      |1000 *
-            ((a : ℝ) * (0) + (b : ℝ) * (ic r s) + (c : ℝ) * (2 * rc r s * ic r s) +
-              (d : ℝ) * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3))| ≤
-        4000 :=
-      by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1000)]; linarith
-    have B1 : |(b : ℝ) * (1000 * (ic r s) - (1361))| ≤ |(b : ℝ)| := by
-      rw [abs_mul];
-      exact mul_le_of_le_one_right (abs_nonneg _) y1
-    have B2 : |(c : ℝ) * (1000 * (2 * rc r s * ic r s) - (734))| ≤ |(c : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) y2
-    have B3 :
-      |(d : ℝ) * (1000 * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3) - (-2225))| ≤ |(d : ℝ)| :=
-      by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) y3
-    have le (x y z t : ℝ) : |x - y - z - t| ≤ |x| + |y| + |z| + |t| := by
-      calc
-        _ ≤ |x - y - z| + |t| := abs_sub ..
-        _ ≤ _ := by linarith [abs_sub x y, abs_sub (x - y) z]
-    have eq :
-      w3 =
-        1000 *
-                ((a : ℝ) * (0) + (b : ℝ) * (ic r s) + (c : ℝ) * (2 * rc r s * ic r s) +
-                  (d : ℝ) * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3)) -
-              ((b : ℝ) * (1000 * (ic r s) - (1361))) -
-            ((c : ℝ) * (1000 * (2 * rc r s * ic r s) - (734))) -
-          ((d : ℝ) * (1000 * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3) - (-2225))) :=
-      by dsimp [w3]; ring
-    rw [eq]; dsimp only [h];
-    linarith [le
-        (1000 *
-          ((a : ℝ) * (0) + (b : ℝ) * (ic r s) + (c : ℝ) * (2 * rc r s * ic r s) +
-            (d : ℝ) * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3)))
-        ((b : ℝ) * (1000 * (ic r s) - (1361)))
-        ((c : ℝ) * (1000 * (2 * rc r s * ic r s) - (734)))
-        ((d : ℝ) * (1000 * (3 * (rc r s) ^ 2 * ic r s - (ic r s) ^ 3) - (-2225))),
-      abs_nonneg (a : ℝ)]
+  let w0 : ℝ := ((1000 * a - 2195 * b + 4819 * c - 10579 * d : ℤ) : ℝ)
+  let w1 : ℝ := ((1000 * a + 1656 * b + 2741 * c + 4539 * d : ℤ) : ℝ)
+  let w2 : ℝ := ((1000 * a + 270 * b - 1780 * c - 1480 * d : ℤ) : ℝ)
+  let w3 : ℝ := ((1361 * b + 734 * c - 2225 * d : ℤ) : ℝ)
+  have h0 : |w0| ≤ 1000 * 13 + h :=
+    abs_rounded_form_le (a := a) R r1 r2 r3 (by dsimp only [w0]; push_cast; ring)
+  have h1 : |w1| ≤ 1000 * 23 + h :=
+    abs_rounded_form_le (a := a) S s1 s2 s3 (by dsimp only [w1]; push_cast; ring)
+  have h2 : |w2| ≤ 1000 * 4 + h :=
+    abs_rounded_form_le (a := a) (by convert re using 2; norm_num [eval4]; ring) x1 x2 x3
+      (by dsimp only [w2]; push_cast; ring)
+  have h3 : |w3| ≤ 1000 * 4 + h :=
+    abs_rounded_form_le (a := 0) (by convert im using 2; norm_num [eval4]; ring) y1 y2 y3
+      (by dsimp only [w3]; push_cast; ring)
   have L0 : 156824883149000 * |(a : ℝ)| ≤ 1832982513216000 + 204724295889 * h := by
-    have eq :
-      156824883149000 * (a : ℝ) =
-        (16378677830) * w0 + (45614591010) * w1 + (94831614309) * w2 + (-47899412740) * w3 :=
-      by dsimp [w0, w1, w2, w3]; ring
-    have H := congrArg abs eq;
-    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 156824883149000)] at H; rw [H];
-    calc
-      _ ≤
-          |(16378677830 : ℝ) * w0| + |(45614591010 : ℝ) * w1| + |(94831614309 : ℝ) * w2| +
-            |(-47899412740 : ℝ) * w3| := by
-        linarith [abs_add_le ((16378677830) * w0 + (45614591010) * w1 + (94831614309) * w2)
-            ((-47899412740) * w3),
-          abs_add_le ((16378677830) * w0 + (45614591010) * w1) ((94831614309) * w2),
-          abs_add_le ((16378677830) * w0) ((45614591010) * w1)]
-      _ ≤ _ := by simp only [abs_mul]; norm_num; linarith
+    have H :=
+      mul_abs_le_of_eq_combination (N := 156824883149000) (x := a) (by norm_num) h0 h1 h2 h3
+        (show _ = 16378677830 * w0 + 45614591010 * w1 + 94831614309 * w2 + (-47899412740) * w3
+          by dsimp only [w0, w1, w2, w3]; push_cast; ring)
+    norm_num at H; linarith only [H]
   have L1 : 156824883149000 * |(b : ℝ)| ≤ 721613818000000 + 109810302000 * h := by
-    have eq :
-      156824883149000 * (b : ℝ) =
-        (-14477171000) * w0 + (8004109000) * w1 + (6473062000) * w2 + (80855960000) * w3 :=
-      by dsimp [w0, w1, w2, w3]; ring
-    have H := congrArg abs eq;
-    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 156824883149000)] at H; rw [H];
-    calc
-      _ ≤
-          |(-14477171000 : ℝ) * w0| + |(8004109000 : ℝ) * w1| + |(6473062000 : ℝ) * w2| +
-            |(80855960000 : ℝ) * w3| := by
-        linarith [abs_add_le ((-14477171000) * w0 + (8004109000) * w1 + (6473062000) * w2)
-            ((80855960000) * w3),
-          abs_add_le ((-14477171000) * w0 + (8004109000) * w1) ((6473062000) * w2),
-          abs_add_le ((-14477171000) * w0) ((8004109000) * w1)]
-      _ ≤ _ := by simp only [abs_mul]; norm_num; linarith
+    have H :=
+      mul_abs_le_of_eq_combination (N := 156824883149000) (x := b) (by norm_num) h0 h1 h2 h3
+        (show _ = -14477171000 * w0 + 8004109000 * w1 + 6473062000 * w2 + 80855960000 * w3
+          by dsimp only [w0, w1, w2, w3]; push_cast; ring)
+    norm_num at H; linarith only [H]
   have L2 : 156824883149000 * |(c : ℝ)| ≤ 683035365000000 + 60513767000 * h := by
-    have eq :
-      156824883149000 * (c : ℝ) =
-        (11275709000) * w0 + (17868364000) * w1 + (-29144073000) * w2 + (2225621000) * w3 :=
-      by dsimp [w0, w1, w2, w3]; ring
-    have H := congrArg abs eq;
-    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 156824883149000)] at H; rw [H];
-    calc
-      _ ≤
-          |(11275709000 : ℝ) * w0| + |(17868364000 : ℝ) * w1| + |(-29144073000 : ℝ) * w2| +
-            |(2225621000 : ℝ) * w3| := by
-        linarith [abs_add_le ((11275709000) * w0 + (17868364000) * w1 + (-29144073000) * w2)
-            ((2225621000) * w3),
-          abs_add_le ((11275709000) * w0 + (17868364000) * w1) ((-29144073000) * w2),
-          abs_add_le ((11275709000) * w0) ((17868364000) * w1)]
-      _ ≤ _ := by simp only [abs_mul]; norm_num; linarith
+    have H :=
+      mul_abs_le_of_eq_combination (N := 156824883149000) (x := c) (by norm_num) h0 h1 h2 h3
+        (show _ = 11275709000 * w0 + 17868364000 * w1 + (-29144073000) * w2 + 2225621000 * w3
+          by dsimp only [w0, w1, w2, w3]; push_cast; ring)
+    norm_num at H; linarith only [H]
   have L3 : 156824883149000 * |(d : ℝ)| ≤ 418728552000000 + 41871577000 * h := by
-    have eq :
-      156824883149000 * (d : ℝ) =
-        (-5135757000) * w0 + (10790549000) * w1 + (-5654792000) * w2 + (-20290479000) * w3 :=
-      by dsimp [w0, w1, w2, w3]; ring
-    have H := congrArg abs eq;
-    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 156824883149000)] at H; rw [H];
-    calc
-      _ ≤
-          |(-5135757000 : ℝ) * w0| + |(10790549000 : ℝ) * w1| + |(-5654792000 : ℝ) * w2| +
-            |(-20290479000 : ℝ) * w3| := by
-        linarith [abs_add_le ((-5135757000) * w0 + (10790549000) * w1 + (-5654792000) * w2)
-            ((-20290479000) * w3),
-          abs_add_le ((-5135757000) * w0 + (10790549000) * w1) ((-5654792000) * w2),
-          abs_add_le ((-5135757000) * w0) ((10790549000) * w1)]
-      _ ≤ _ := by simp only [abs_mul]; norm_num; linarith
+    have H :=
+      mul_abs_le_of_eq_combination (N := 156824883149000) (x := d) (by norm_num) h0 h1 h2 h3
+        (show _ = -5135757000 * w0 + 10790549000 * w1 + (-5654792000) * w2 + (-20290479000) * w3
+          by dsimp only [w0, w1, w2, w3]; push_cast; ring)
+    norm_num at H; linarith only [H]
   have H : h ≤ 25 := by dsimp only [h] at *; linarith only [L0, L1, L2, L3]
   have W0 : |(a : ℝ)| ≤ 12 := by linarith only [L0, H]
   have W1 : |(b : ℝ)| ≤ 5 := by linarith only [L1, H]
@@ -1022,25 +862,13 @@ private lemma boxLift (a b c d : ℤ) (r s : ℝ) (ra : rl ≤ r ∧ r ≤ rh) (
       ?_⟩
   dsimp only [screen]; refine ⟨?_, ?_, ?_, ?_⟩
   · have Z : |w0| ≤ 13025 := by linarith only [h0, H]
-    have C : (((1000 * a - 2195 * b + 4819 * c - 10579 * d : ℤ) : ℝ)) = w0 := by
-      dsimp [w0];
-      push_cast; ring
-    rw [← C] at Z; exact_mod_cast Z
+    dsimp only [w0] at Z; exact_mod_cast Z
   · have Z : |w1| ≤ 23025 := by linarith only [h1, H]
-    have C : (((1000 * a + 1656 * b + 2741 * c + 4539 * d : ℤ) : ℝ)) = w1 := by
-      dsimp [w1];
-      push_cast; ring
-    rw [← C] at Z; exact_mod_cast Z
+    dsimp only [w1] at Z; exact_mod_cast Z
   · have Z : |w2| ≤ 4025 := by linarith only [h2, H]
-    have C : (((1000 * a + 270 * b - 1780 * c - 1480 * d : ℤ) : ℝ)) = w2 := by
-      dsimp [w2];
-      push_cast; ring
-    rw [← C] at Z; exact_mod_cast Z
+    dsimp only [w2] at Z; exact_mod_cast Z
   · have Z : |w3| ≤ 4025 := by linarith only [h3, H]
-    have C : (((1361 * b + 734 * c - 2225 * d : ℤ) : ℝ)) = w3 := by
-      dsimp [w3]; push_cast;
-      ring
-    rw [← C] at Z; exact_mod_cast Z
+    dsimp only [w3] at Z; exact_mod_cast Z
 
 private def flag (b : Bool) : Oˣ :=
   if b then -1 else 1
@@ -1057,23 +885,8 @@ private lemma wordlog {x : ℝ} (X : poly x = 0) (b : Bool × ℤ × ℤ) :
 
 private lemma wordinj : Function.Injective expWord := by
   obtain ⟨r, s, rl, rh, sl, sh, R, S⟩ := roots;
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, ur, ur', vr, vr', us, us', vs, vs'⟩ :=
-    archData ⟨rl, rh⟩ ⟨sl, sh⟩
   let a := logs r R U; let b := logs r R V; let c := logs s S U; let d := logs s S V
-  have A : 0 < a := by
-    apply Real.log_pos; rw [evalU, Real.norm_eq_abs]; dsimp [U0];
-    rw [abs_of_nonpos (by linarith)]; linarith
-  have B : b < 0 := by
-    apply Real.log_neg (realU ..); rw [evalV, Real.norm_eq_abs, abs_lt];
-    dsimp [V0]; constructor <;> linarith
-  have C : c < 0 := by
-    apply Real.log_neg (realU ..); rw [evalU, Real.norm_eq_abs, abs_lt];
-    dsimp [U0]; constructor <;> linarith
-  have D : d < 0 := by
-    apply Real.log_neg (realU ..); rw [evalV, Real.norm_eq_abs, abs_lt];
-    dsimp [V0]; constructor <;> linarith
-  have delta : a * d - b * c ≠ 0 := by
-    nlinarith [mul_neg_of_pos_of_neg A D, mul_pos_of_neg_of_neg B C]
+  have delta : a * d - b * c ≠ 0 := logs_det_ne_zero R S ⟨rl, rh⟩ ⟨sl, sh⟩
   rintro ⟨x, i, j⟩ ⟨y, k, l⟩ H; have h := congrArg (logs r R) H;
   have t := congrArg (logs s S) H; rw [wordlog, wordlog] at h t;
   change (i : ℝ) * a + j * b = k * a + l * b at h;
@@ -1095,10 +908,8 @@ private lemma wordsur : Function.Surjective expWord := by
   obtain ⟨i, j, P, ne, A, B, C⟩ := balanced R S ⟨L, H⟩ ⟨L', H'⟩ w;
   let y := w * U ^ (-i) * V ^ (-j); obtain ⟨a, b, c, d, E⟩ := coords y.val;
   let Z := cnroot R S ne P
-  have ev {A : Type} [Field A] [Algebra ℚ A] (z : A) (J : poly z = 0) :
-    (evalUnit z J y).val = eval4 a b c d z := by
-    change emb z J y.val.val = _;
-    rw [E, evcoords]
+  have ev {A : Type} [Field A] [Algebra ℚ A] (z : A) (J : poly z = 0) :=
+    evalUnit_coords z J E
   change ‖(evalUnit r R y).val‖ ≤ 13 at A; change ‖(evalUnit s S y).val‖ ≤ 23 at B;
   change ‖(evalUnit (zc r s) Z y).val‖ ≤ 4 at C; rw [ev r R, Real.norm_eq_abs] at A;
   rw [ev s S, Real.norm_eq_abs] at B; rw [ev (zc r s) Z] at C
@@ -1167,35 +978,12 @@ public theorem unit_generators_of_the_quartic_of_discriminant_minus98443 :
                   Function.Bijective
                     (fun e : Bool × ℤ × ℤ ↦
                       (if e.1 then -1 else 1) * u ^ e.2.1 * v ^ e.2.2) := by
+  have M := leftMulMatrix_root t powBasis powBasis_apply eqt
   refine ⟨irr, maximal, U, V, rfl, rfl, ?_, ?_, wordinj, wordsur⟩
-  all_goals
-    let e :=
-      (AdjoinRoot.powerBasis mon.ne_zero).basis.reindex
-        (finCongr (show (AdjoinRoot.powerBasis mon.ne_zero).dim = 4 from deg))
-  all_goals
-    have he (i : Fin 4) : e i = t ^ (i : ℕ) := by
-      rw [Module.Basis.reindex_apply, PowerBasis.basis_eq_pow]; rfl
-  all_goals
-    have hc (j : Fin 4) :
-      t * e j =
-        (Quartic98443.comp 0 j) • e 0 + (Quartic98443.comp 1 j) • e 1 +
-            (Quartic98443.comp 2 j) • e 2 +
-          (Quartic98443.comp 3 j) • e 3 :=
-      by
-      simp only [he, Algebra.smul_def];
-      fin_cases j <;> norm_num [Quartic98443.comp] <;>
-        first
-        | linear_combination eqt
-        | ring
-  all_goals
-    have M : Algebra.leftMulMatrix e t = Quartic98443.comp := by
-      ext i j;
-      rw [Algebra.leftMulMatrix_eq_repr_mul, hc];
-      fin_cases i <;> simp [Module.Basis.repr_self]
   · change Algebra.norm ℚ (t ^ 3 - 2 * t ^ 2 + 3 * t - 4) = _;
-    rw [Algebra.norm_eq_matrix_det e];
+    rw [Algebra.norm_eq_matrix_det powBasis];
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, M]; decide +kernel
-  · change Algebra.norm ℚ (t ^ 3 - 4 * t + 2) = _; rw [Algebra.norm_eq_matrix_det e];
+  · change Algebra.norm ℚ (t ^ 3 - 4 * t + 2) = _; rw [Algebra.norm_eq_matrix_det powBasis];
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, M]; decide +kernel
 
 end MetaMathlibExt
