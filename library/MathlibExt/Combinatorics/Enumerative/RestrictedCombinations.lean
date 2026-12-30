@@ -145,163 +145,55 @@ private theorem mem_restrictedOverlapTilings (Q : Finset ℕ) (n k : ℕ) (P : F
 private theorem count_eq (Q : Finset ℕ) (n k : ℕ) :
     restrictedCombinationCount Q n k =
       restrictedOverlapTilingCount Q (n + Q.sup id) k := by
+  have unshift {s : Finset ℕ} (hs : s ⊆ Finset.Icc 1 n) : Set.LeftInvOn (· + 1) (· - 1) s :=
+    fun _ ha => Nat.sub_add_cancel (Finset.mem_Icc.mp (hs ha)).1
   unfold restrictedCombinationCount restrictedOverlapTilingCount
   apply Finset.card_nbij' (fun s => s.image (· - 1)) (fun P => P.image (· + 1))
   · intro s hs
-    simp only [Finset.mem_coe] at hs
-    rw [mem_restrictedCombinations] at hs
-    change (s.image (· - 1)) ∈ restrictedOverlapTilings Q (n + Q.sup id) k
-    rw [mem_restrictedOverlapTilings]
-    obtain ⟨hsub, hcard, hcond⟩ := hs
-    refine ⟨?_, ?_, ?_⟩
-    · intro x hx
-      simp only [Finset.mem_image] at hx
-      obtain ⟨a, ha, rfl⟩ := hx
-      have := hsub ha
-      simp only [Finset.mem_Icc] at this
+    obtain ⟨hsub, hcard, hcond⟩ := (mem_restrictedCombinations Q n k s).mp hs
+    refine (mem_restrictedOverlapTilings Q _ k _).mpr ⟨Finset.image_subset_iff.mpr ?_,
+      (Finset.card_image_of_injOn (unshift hsub).injOn).trans hcard, ?_⟩
+    · intro a ha
+      have := Finset.mem_Icc.mp (hsub ha)
       simp only [Finset.mem_filter, Finset.mem_range]
       omega
-    · have hinj : Set.InjOn (· - 1) s := by
-        intro a ha b hb hab
-        have ha2 := hsub ha
-        have hb2 := hsub hb
-        simp only [Finset.mem_Icc] at ha2 hb2
-        simp only at hab
-        omega
-      rw [Finset.card_image_of_injOn hinj]
-      exact hcard
-    · intro t ht t' ht' j hj hj0 h_eq
-      simp only [Finset.mem_image] at ht ht'
-      obtain ⟨a, ha, rfl⟩ := ht
-      obtain ⟨b, hb, rfl⟩ := ht'
-      have ha2 := hsub ha
-      have hb2 := hsub hb
-      simp only [Finset.mem_Icc] at ha2 hb2
-      have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
-      by_cases hlt : b < a
-      · have hnot := hcond b hb a ha hlt
-        apply hnot
-        rw [show a - b = j by omega]
-        exact hj
-      · omega
+    · simp only [Finset.forall_mem_image]
+      intro a ha b hb j hj hj0 heq
+      have := (Finset.mem_Icc.mp (hsub hb)).1
+      apply hcond b hb a ha (by omega)
+      rwa [show a - b = j by omega]
   · intro P hP
-    simp only [Finset.mem_coe] at hP
-    rw [mem_restrictedOverlapTilings] at hP
-    change (P.image (· + 1)) ∈ restrictedCombinations Q n k
-    rw [mem_restrictedCombinations]
-    obtain ⟨hsub, hcard, hcond⟩ := hP
-    refine ⟨?_, ?_, ?_⟩
-    · intro x hx
-      simp only [Finset.mem_image] at hx
-      obtain ⟨a, ha, rfl⟩ := hx
-      have ha2 := hsub ha
-      simp only [Finset.mem_filter, Finset.mem_range] at ha2
-      simp only [Finset.mem_Icc]
+    obtain ⟨hsub, hcard, hcond⟩ := (mem_restrictedOverlapTilings Q _ k P).mp hP
+    refine (mem_restrictedCombinations Q n k _).mpr ⟨Finset.image_subset_iff.mpr ?_,
+      (Finset.card_image_of_injective P Nat.succ_injective).trans hcard, ?_⟩
+    · intro p hp
+      have := (Finset.mem_filter.mp (hsub hp)).2
+      rw [Finset.mem_Icc]
       omega
-    · have hinj : Set.InjOn (· + 1) P := by
-        intro a _ b _ hab
-        simp only at hab
-        omega
-      rw [Finset.card_image_of_injOn hinj]
-      exact hcard
-    · intro a ha b hb hab
-      simp only [Finset.mem_image] at ha hb
-      obtain ⟨p, hp, rfl⟩ := ha
-      obtain ⟨p', hp', rfl⟩ := hb
-      have hp2 := hsub hp
-      have hp'2 := hsub hp'
-      simp only [Finset.mem_filter, Finset.mem_range] at hp2 hp'2
-      have hdiff : p' - p ∈ Q → False := by
-        intro hmem
-        have hne : p' - p ≠ 0 := by omega
-        exact hcond p' hp' p hp (p' - p) hmem hne (by omega)
-      intro hmem
-      apply hdiff
-      have hEq : p' - p = p' + 1 - (p + 1) := by omega
-      rw [hEq]
-      exact hmem
+    · simp only [Finset.forall_mem_image, Nat.add_sub_add_right]
+      intro a ha b hb hab hmem
+      exact hcond b hb a ha (b - a) hmem (by omega) (by omega)
   · intro s hs
-    simp only [Finset.mem_coe] at hs
-    rw [mem_restrictedCombinations] at hs
-    obtain ⟨hsub, hcard, hcond⟩ := hs
-    ext x
-    simp only [Finset.mem_image]
-    constructor
-    · rintro ⟨y, ⟨a, ha, rfl⟩, rfl⟩
-      have := hsub ha
-      simp only [Finset.mem_Icc] at this
-      have : a - 1 + 1 = a := by omega
-      rw [this] at *
-      exact ha
-    · intro hx
-      exact ⟨x - 1, ⟨x, hx, by simp⟩, by
-        have := hsub hx
-        simp only [Finset.mem_Icc] at this
-        omega⟩
-  · intro P hP
-    simp only [Finset.mem_coe] at hP
-    rw [mem_restrictedOverlapTilings] at hP
-    obtain ⟨hsub, hcard, hcond⟩ := hP
-    ext x
-    simp only [Finset.mem_image]
-    constructor
-    · rintro ⟨y, ⟨a, ha, rfl⟩, rfl⟩
-      have : a + 1 - 1 = a := by omega
-      rw [this] at *
-      exact ha
-    · intro hx
-      exact ⟨x + 1, ⟨x, hx, by simp⟩, by simp⟩
-
-private theorem tilingCount_eq_zero_of_lt (Q : Finset ℕ) {m k : ℕ}
-    (hm : m < Q.sup id) (hk : 1 ≤ k) :
-    restrictedOverlapTilingCount Q m k = 0 := by
-  unfold restrictedOverlapTilingCount
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  intro P hP
-  rw [mem_restrictedOverlapTilings] at hP
-  obtain ⟨hsub, hcard, -⟩ := hP
-  obtain ⟨s, hs⟩ := Finset.card_pos.mp (by omega : 0 < P.card)
-  have := hsub hs
-  simp only [Finset.mem_filter, Finset.mem_range] at this
-  omega
+    have hsub := ((mem_restrictedCombinations Q n k s).mp hs).1
+    exact Finset.image_image.trans <|
+      (Finset.image_congr (unshift hsub).eqOn).trans Finset.image_id
+  · intro P _
+    simp [Finset.image_image, Function.comp_def]
 
 private theorem tilingCount_zero (Q : Finset ℕ) (m : ℕ) :
     restrictedOverlapTilingCount Q m 0 = 1 := by
-  unfold restrictedOverlapTilingCount
-  have hset : restrictedOverlapTilings Q m 0 = {∅} := by
-    ext P
-    simp only [Finset.mem_singleton]
-    constructor
-    · intro hP
-      rw [mem_restrictedOverlapTilings] at hP
-      exact Finset.card_eq_zero.mp hP.2.1
-    · intro hP
-      subst hP
-      rw [mem_restrictedOverlapTilings]
-      refine ⟨by simp, by simp, by simp⟩
-  rw [hset, Finset.card_singleton]
+  simp [restrictedOverlapTilingCount, restrictedOverlapTilings, Finset.filter_singleton]
 
 private theorem tilingCount_eq_zero_of_gt (Q : Finset ℕ) {m k : ℕ}
-    (hq : Q.sup id ≤ m) (hk : m - Q.sup id < k) :
-    restrictedOverlapTilingCount Q m k = 0 := by
-  unfold restrictedOverlapTilingCount
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  intro P hP
-  rw [mem_restrictedOverlapTilings] at hP
-  obtain ⟨hsub, hcard, -⟩ := hP
-  have hle : P.card ≤ m - Q.sup id := by
-    calc P.card ≤ ((Finset.range m).filter (fun s => s + Q.sup id < m)).card :=
-          Finset.card_le_card hsub
-      _ ≤ (Finset.range (m - Q.sup id)).card := by
-          apply Finset.card_le_card
-          intro x hx
-          have hx' := hx
-          simp only [Finset.mem_filter, Finset.mem_range] at hx'
-          obtain ⟨-, hlt⟩ := hx'
-          simp only [Finset.mem_range]
-          omega
-      _ = m - Q.sup id := Finset.card_range _
-  omega
+    (hk : m - Q.sup id < k) : restrictedOverlapTilingCount Q m k = 0 := by
+  have hstarts : (Finset.range m).filter (fun s => s + Q.sup id < m) =
+      Finset.range (m - Q.sup id) := by
+    ext s
+    simp only [Finset.mem_filter, Finset.mem_range]
+    omega
+  unfold restrictedOverlapTilingCount restrictedOverlapTilings
+  rw [hstarts, Finset.powersetCard_eq_empty.mpr (by simpa using hk)]
+  simp
 
 private theorem polynomial_eq (Q : Finset ℕ) (m : ℕ) :
     (∑ k ∈ Finset.range (m + 1),
@@ -315,13 +207,11 @@ private theorem polynomial_eq (Q : Finset ℕ) (m : ℕ) :
     rw [Finset.sum_eq_single 0]
     · simp [tilingCount_zero]
     · intro k _ hk0
-      have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-      rw [tilingCount_eq_zero_of_lt Q hm hk]
+      rw [tilingCount_eq_zero_of_gt Q (by omega)]
       simp
     · intro h0
       simp at h0
   · simp only [hm, ↓reduceIte]
-    have hq : Q.sup id ≤ m := Nat.le_of_not_lt hm
     have hsum : (∑ k ∈ Finset.range (m - Q.sup id + 1),
           (restrictedOverlapTilingCount Q m k : Polynomial ℤ) * Polynomial.X ^ k) =
         ∑ k ∈ Finset.range (m + 1),
@@ -329,7 +219,7 @@ private theorem polynomial_eq (Q : Finset ℕ) (m : ℕ) :
       apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
       intro k hk hknot
       have hknot2 : ¬ k < m - Q.sup id + 1 := fun hlt => hknot (Finset.mem_range.mpr hlt)
-      rw [tilingCount_eq_zero_of_gt Q hq (by omega)]
+      rw [tilingCount_eq_zero_of_gt Q (by omega)]
       simp
     rw [← hsum]
     apply Finset.sum_congr rfl
