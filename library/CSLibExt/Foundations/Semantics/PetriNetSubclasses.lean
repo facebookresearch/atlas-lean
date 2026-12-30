@@ -42,7 +42,10 @@ variable {P T : Type*} [Fintype P] [Fintype T] (N : MarkedPlaceTransitionNet P T
 /-- **State machine.** A Petri net $N$ is a state machine when every transition has exactly one
 input place and exactly one output place. The definition does not require $N$ to be ordinary.
 
-Source: as defined on the repository page [State machines, marked graphs and free-choice nets](https://github.com/facebookresearch/atlas-lean/blob/cb6dcfb5a83486056eb4b80eb26f2004689925c5/graph/roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/subclasses-of-petri-nets.md), which credits T. Murata, *Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3)) (not read; unverified). -/
+Source: as defined on the repository page `subclasses-of-petri-nets.md` in the folder `petri-nets`
+under `graph/roadmap/ComputerScience/concurrent-systems-and-protocols`, which credits T. Murata,
+*Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3))
+(not read; unverified). -/
 def IsStateMachine : Prop :=
   ∀ t : T, (∃! p : P, Sum.inl p ∈ N.preset (.inr t)) ∧ ∃! p : P, Sum.inl p ∈ N.postset (.inr t)
 
@@ -50,7 +53,10 @@ def IsStateMachine : Prop :=
 transition and exactly one output transition. The definition does not require $N$ to be
 ordinary.
 
-Source: as defined on the repository page [State machines, marked graphs and free-choice nets](https://github.com/facebookresearch/atlas-lean/blob/cb6dcfb5a83486056eb4b80eb26f2004689925c5/graph/roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/subclasses-of-petri-nets.md), which credits T. Murata, *Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3)) and J. Esparza and M. Nielsen, *Decidability issues for Petri nets – a survey* (Section 2) (not read; unverified). -/
+Source: as defined on the repository page `subclasses-of-petri-nets.md` in the folder `petri-nets`
+under `graph/roadmap/ComputerScience/concurrent-systems-and-protocols`, which credits T. Murata,
+*Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3))
+(not read; unverified). -/
 def IsMarkedGraph : Prop :=
   ∀ p : P, (∃! t : T, Sum.inr t ∈ N.preset (.inl p)) ∧ ∃! t : T, Sum.inr t ∈ N.postset (.inl p)
 
@@ -60,7 +66,11 @@ every place $p$ satisfies $|p^\bullet| \le 1$ or ${}^\bullet(p^\bullet) = \{p\}$
 two or more output transitions is the only input place of each of them. The definition does
 not require $N$ to be ordinary.
 
-Source: as defined on the repository page [State machines, marked graphs and free-choice nets](https://github.com/facebookresearch/atlas-lean/blob/cb6dcfb5a83486056eb4b80eb26f2004689925c5/graph/roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/subclasses-of-petri-nets.md), which credits T. Murata, *Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3)) and J. Esparza and M. Nielsen, *Decidability issues for Petri nets – a survey* (Section 2) (not read; unverified). -/
+Source: as defined on the repository page `subclasses-of-petri-nets.md` in the folder `petri-nets`
+under `graph/roadmap/ComputerScience/concurrent-systems-and-protocols`, which credits T. Murata,
+*Petri nets: Properties, analysis and applications* (Section VI-A, items 1)–3))
+(not read; unverified) and J. Esparza and M. Nielsen, *Decidability issues for Petri nets –
+a survey* (Section 2) (not read; unverified). -/
 def IsFreeChoice : Prop :=
   ∀ p : P, (N.postset (.inl p)).Subsingleton ∨ ⋃ y ∈ N.postset (.inl p), N.preset y = {.inl p}
 
@@ -72,7 +82,10 @@ output place of $t_j$ and an input place of $t_{j+1}$, with indices taken modulo
 condition is read the same way in any net; in a marked graph it says that $c_j$ is the arc from
 $t_j$ to $t_{j+1}$ in the drawing. The `Fin k` circuit encoding is introduced here.
 
-Source: as defined on the repository page [State machines, marked graphs and free-choice nets](https://github.com/facebookresearch/atlas-lean/blob/cb6dcfb5a83486056eb4b80eb26f2004689925c5/graph/roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/subclasses-of-petri-nets.md), which credits T. Murata, *Petri nets: Properties, analysis and applications* (Section VI-B, on the drawing of marked graphs as marked directed graphs) (not read; unverified). -/
+Source: as defined on the repository page `subclasses-of-petri-nets.md` in the folder `petri-nets`
+under `graph/roadmap/ComputerScience/concurrent-systems-and-protocols`, which credits T. Murata,
+*Petri nets: Properties, analysis and applications* (Section VI-B, on the drawing of marked
+graphs as marked directed graphs) (not read; unverified). -/
 def IsDirectedCircuit {k : ℕ} [NeZero k] (t : Fin k → T) (c : Fin k → P) : Prop :=
   Function.Injective t ∧
     ∀ j, Sum.inr (t j) ∈ N.preset (.inl (c j)) ∧ Sum.inl (c j) ∈ N.preset (.inr (t (j + 1)))
@@ -83,7 +96,10 @@ places $c_0, \dots, c_{k-1}$ of a circuit $C$, the arcs of the circuit in the dr
 marked graph (`IsDirectedCircuit`), summed over the indices $j$. The sum over the `Fin k`
 indices of a circuit is introduced here.
 
-Source: as defined on the repository page [State machines, marked graphs and free-choice nets](https://github.com/facebookresearch/atlas-lean/blob/cb6dcfb5a83486056eb4b80eb26f2004689925c5/graph/roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/subclasses-of-petri-nets.md), which credits T. Murata, *Petri nets: Properties, analysis and applications* (Section VI-B, on the drawing of marked graphs as marked directed graphs) (not read; unverified). -/
+Source: as defined on the repository page `subclasses-of-petri-nets.md` in the folder `petri-nets`
+under `graph/roadmap/ComputerScience/concurrent-systems-and-protocols`, which credits T. Murata,
+*Petri nets: Properties, analysis and applications* (Section VI-B, on the drawing of marked
+graphs as marked directed graphs) (not read; unverified). -/
 def circuitTokens {k : ℕ} (M : Marking P) (c : Fin k → P) : ℕ :=
   ∑ j, M (c j)
 
