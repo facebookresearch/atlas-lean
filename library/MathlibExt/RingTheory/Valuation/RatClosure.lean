@@ -65,6 +65,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.Topology.MetricSpace.Perfect
 import MathlibExt.RingTheory.Valuation.PowAlgebraic
+import MathlibExt.RingTheory.Valuation.ResidueChar
 
 /-!
 # Two closed subfields of a completed algebraic closure of `ℚ`
@@ -124,55 +125,19 @@ section ValueGroup
 
 variable {K : Type*} [Field K] (A : ValuationSubring K)
 
-private theorem valuation_intCast_eq_one_of_not_dvd {p : ℕ} (hp : p.Prime)
-    (hAp : A.valuation (p : K) < 1) {a : ℤ} (ha : ¬ (p : ℤ) ∣ a) :
-    A.valuation (a : K) = 1 := by
-  have hcop : IsCoprime a (p : ℤ) := by
-    rw [Int.isCoprime_iff_gcd_eq_one]
-    have := Int.gcd_dvd_right a p
-    have h2 : (Int.gcd a p : ℤ) ∣ (p : ℤ) := Int.gcd_dvd_right a p
-    have h3 : Int.gcd a p ∣ p := by exact_mod_cast h2
-    rcases (Nat.dvd_prime hp).mp h3 with h | h
-    · exact h
-    · exfalso
-      apply ha
-      have h4 : (Int.gcd a p : ℤ) ∣ a := Int.gcd_dvd_left a p
-      rw [h] at h4
-      exact h4
-  obtain ⟨s, t, hst⟩ := hcop
-  have hle : A.valuation (a : K) ≤ 1 := (A.valuation_le_one_iff _).mpr (intCast_mem A a)
-  refine le_antisymm hle (not_lt.mp fun hlt => ?_)
-  have h1 : (s : K) * (a : K) + (t : K) * (p : K) = 1 := by
-    have := congrArg (fun z : ℤ => (z : K)) hst
-    push_cast at this
-    exact this
-  have hs : A.valuation (s : K) ≤ 1 := (A.valuation_le_one_iff _).mpr (intCast_mem A s)
-  have ht : A.valuation (t : K) ≤ 1 := (A.valuation_le_one_iff _).mpr (intCast_mem A t)
-  have hlt1 : A.valuation ((s : K) * (a : K)) < 1 := by
-    rw [map_mul]
-    calc A.valuation (s : K) * A.valuation (a : K) ≤ 1 * A.valuation (a : K) :=
-          mul_le_mul_left hs _
-      _ < 1 := by rw [one_mul]; exact hlt
-  have hlt2 : A.valuation ((t : K) * (p : K)) < 1 := by
-    rw [map_mul]
-    calc A.valuation (t : K) * A.valuation (p : K) ≤ 1 * A.valuation (p : K) :=
-          mul_le_mul_left ht _
-      _ < 1 := by rw [one_mul]; exact hAp
-  have := A.valuation.map_add_lt hlt1 hlt2
-  rw [h1, map_one] at this
-  exact lt_irrefl _ this
-
 private theorem exists_valuation_natCast_eq_pow {p : ℕ} (hp : p.Prime)
     (hAp : A.valuation (p : K) < 1) {n : ℕ} (hn : n ≠ 0) :
     ∃ e : ℕ, A.valuation (n : K) = A.valuation (p : K) ^ e := by
   obtain ⟨e, n', hn', rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.one_lt.ne'
   refine ⟨e, ?_⟩
-  have h1 : A.valuation ((n' : ℤ) : K) = 1 :=
-    valuation_intCast_eq_one_of_not_dvd A hp hAp (by exact_mod_cast hn')
-  push_cast
-  rw [map_mul, map_pow]
-  rw [Int.cast_natCast] at h1
-  rw [h1, mul_one]
+  have h1 : A.valuation (n' : K) = 1 := by
+    have : Fact p.Prime := ⟨hp⟩
+    have := A.charP_residueField_of_liesOverPrime p hAp
+    have hu : IsUnit (n' : A) := by
+      rwa [← IsLocalRing.residue_ne_zero_iff_isUnit, map_natCast, ne_eq,
+        CharP.cast_eq_zero_iff _ p]
+    simpa using (A.valuation_eq_one_iff _).mp hu
+  rw [Nat.cast_mul, Nat.cast_pow, map_mul, map_pow, h1, mul_one]
 
 private theorem exists_valuation_ratCast_eq_zpow [CharZero K] {p : ℕ} (hp : p.Prime)
     (hAp : A.valuation (p : K) < 1) {c : ℚ} (hc : c ≠ 0) :
