@@ -133,6 +133,17 @@ private lemma pair_bound {R : ℝ} (p : 0 < R) {m n : ℕ} (hm : 1 ≤ m) (hn : 
 private def trig (S : Finset ℕ) (c : ℕ → ℂ) (t : ℝ) :=
   ∑ n ∈ S, c n * wave (-Real.log n) t
 
+/-- If `f m n` is continuous for all natural `m, n`, its double sum over a finite set `S`
+integrates term by term on any interval. -/
+private lemma integralDoubleSum {S : Finset ℕ} {a b : ℝ} {f : ℕ → ℕ → ℝ → ℂ}
+    (hf : ∀ m n, Continuous (f m n)) :
+    (∫ t in a..b, ∑ m ∈ S, ∑ n ∈ S, f m n t) =
+      ∑ m ∈ S, ∑ n ∈ S, ∫ t in a..b, f m n t := by
+  rw [intervalIntegral.integral_finsetSum fun m _ =>
+    (continuous_finsetSum S fun n _ => hf m n).intervalIntegrable a b]
+  exact sum_congr rfl fun m _ => intervalIntegral.integral_finsetSum fun n _ =>
+    (hf m n).intervalIntegrable a b
+
 private lemma paired (S : Finset ℕ) (c : ℕ → ℂ) (R u : ℝ) :
     ((∫ t in -9 * R..9 * R, ‖trig S c (t + u)‖ ^ 2 : ℝ) : ℂ) =
     ∑ m ∈ S, ∑ n ∈ S, (c m * conj (c n) *
@@ -149,19 +160,9 @@ private lemma paired (S : Finset ℕ) (c : ℕ → ℂ) (R u : ℝ) :
     ring_nf
   rw [← intervalIntegral.integral_ofReal]
   simp_rw [h]
-  rw [intervalIntegral.integral_finsetSum]
-  · refine sum_congr rfl fun m _ => ?_
-    rw [intervalIntegral.integral_finsetSum]
-    · refine sum_congr rfl fun n _ => ?_
-      rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
-    · intro n _
-      apply Continuous.intervalIntegrable
-      unfold wave
-      fun_prop
-  · intro m _
-    apply Continuous.intervalIntegrable
-    unfold wave
-    fun_prop
+  rw [integralDoubleSum]
+  · simp only [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
+  · intro m n; unfold wave; fun_prop
 
 private def A : ℝ := 1 + 36 * ∑' k : ℕ, 1 / (k + 1 : ℝ) ^ 2
 
@@ -213,19 +214,9 @@ private lemma mean {S : Finset ℕ} {R a b : ℝ} (p : 0 < R) (ha : -8 * R ≤ a
       ∑ m ∈ S, ∑ n ∈ S, c m * conj (c n) * pair R (Real.log n - Real.log m) := by
     rw [← intervalIntegral.integral_ofReal]
     simp_rw [F, paired]
-    rw [intervalIntegral.integral_finsetSum]
-    · refine sum_congr rfl fun m _ => ?_
-      rw [intervalIntegral.integral_finsetSum]
-      · refine sum_congr rfl fun n _ => ?_
-        rw [intervalIntegral.integral_const_mul, mul_assoc (c m * _), pair]
-      · intro n _
-        apply Continuous.intervalIntegrable
-        unfold wave
-        fun_prop
-    · intro m _
-      apply Continuous.intervalIntegrable
-      unfold wave
-      fun_prop
+    rw [integralDoubleSum]
+    · simp only [intervalIntegral.integral_const_mul, mul_assoc, pair]
+    · intro m n; unfold wave; fun_prop
   apply le_of_mul_le_mul_left _ p
   calc
     _ = ∫ _ in (0 : ℝ)..R, (∫ t in a..b, ‖trig S c t‖ ^ 2) := by simp
@@ -261,11 +252,16 @@ private def B (R : ℝ) := R * (1 + Real.log R) ^ 4
 
 private lemma Bpos {R : ℝ} (p : 0 < R) : 0 ≤ B R := by unfold B; positivity
 
+/-- For every natural `n` and complex `s`, the norm of `term n s` is the divisor count of `n`
+times `exp (-log n * s.re)`. -/
+private lemma norm_term (n : ℕ) (s : ℂ) :
+    ‖term n s‖ = n.divisors.card * Real.exp (-Real.log n * s.re) := by
+  rw [term, norm_mul, norm_natCast, norm_exp, mul_re, neg_re, ofReal_re, neg_im, ofReal_im,
+    neg_zero, zero_mul, sub_zero]
+
 private lemma term_sq {n : ℕ} (hn : 0 < n) (s : ℂ) :
     ‖term n s‖ ^ 2 = (n.divisors.card : ℝ) ^ 2 * (n : ℝ) ^ (-2 * s.re) := by
-  rw [term, norm_mul, mul_pow, norm_natCast, norm_exp, ← Real.exp_nat_mul,
-    Real.rpow_def_of_pos (by positivity)]
-  simp only [mul_re, neg_re, ofReal_re, neg_im, ofReal_im, neg_zero, zero_mul, sub_zero]
+  rw [norm_term, mul_pow, ← Real.exp_nat_mul, Real.rpow_def_of_pos (by positivity)]
   ring_nf
 
 private lemma polyMean {M N : ℕ} {a b x D : ℝ} (p : 0 < N)
@@ -324,12 +320,8 @@ private lemma block {N : ℕ} {a b : ℝ} (p : 0 < N)
     (∫ t in a..b, ‖P (4*N) (line (3/2) t) - P N (line (3/2) t)‖ ^ 2) ≤
       A * B (4*N) * (1 / (N : ℝ) ^ 2) := by
   have he (s : ℂ) : P (4*N) s - P N s = ∑ n ∈ Ioc N (4*N), term n s := by
-    have e : Ioc 0 (4*N) = Ioc N (4*N) ∪ Ioc 0 N := by
-      ext; simp; omega
-    have d : Disjoint (Ioc N (4*N)) (Ioc 0 N) := by
-      rw [disjoint_left]
-      simp; omega
-    rw [P, P, e, sum_union d, add_sub_cancel_right]
+    rw [P, P, ← Ioc_union_Ioc_eq_Ioc (Nat.zero_le N) (show N ≤ 4*N by omega),
+      sum_union (Ioc_disjoint_Ioc_of_le le_rfl), add_sub_cancel_left]
   simp_rw [he]
   rw [show 4 * (N : ℝ) = ↑(4*N : ℕ) by push_cast; rfl]
   apply polyMean (by omega) (by push_cast; linarith) hab (by push_cast; linarith) (by positivity)
@@ -363,6 +355,17 @@ private lemma Plim {s : ℂ} (hs : 1 < s.re) :
   rw [e, sum_insert (by simp), show term 0 s = 0 by simp [term], zero_add, P]
 
 private def E (a b : ℝ) (f : ℝ → ℂ) := ∫ t in a..b, ‖f t‖ ^ 2
+
+/-- If `a ≤ b` and `‖f t‖ ≤ D` for every `t ∈ [a,b]`, then `E a b f ≤ (b - a) * D²`. -/
+private lemma energy_le_of_bound {a b D : ℝ} {f : ℝ → ℂ} (hab : a ≤ b)
+    (h : ∀ t ∈ Set.Icc a b, ‖f t‖ ≤ D) : E a b f ≤ (b - a) * D ^ 2 := by
+  unfold E
+  rw [mul_comm, ← abs_of_nonneg (sub_nonneg.mpr hab)]
+  refine (Real.le_norm_self _).trans (intervalIntegral.norm_integral_le_of_norm_le_const ?_)
+  rw [Set.uIoc_of_le hab]
+  intro t ht
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  exact pow_le_pow_left₀ (norm_nonneg _) (h t (Set.Ioc_subset_Icc_self ht)) _
 
 private lemma combine {a b c d : ℝ} {f g h : ℝ → ℂ} (hab : a ≤ b)
     (hf : ContinuousOn f (Set.Icc a b)) (hg : ContinuousOn g (Set.Icc a b))
@@ -430,9 +433,7 @@ private lemma PW (i : ℕ) (t : ℝ) : ‖P i (line (3/2) t)‖ ≤ W := by
   refine (norm_sum_le _ _).trans (le_trans (sum_le_sum ?_)
     (h.sum_le_tsum (Ioc 0 i) fun _ _ => norm_nonneg _))
   intro n _
-  simp only [term, norm_mul, norm_exp, mul_re, neg_re, neg_im, ofReal_im, neg_zero,
-    zero_mul, sub_zero, line_re]
-  norm_num
+  norm_num [norm_term]
 
 private lemma zW (t : ℝ) : ‖riemannZeta (line (3/2) t) ^ 2‖ ≤ W :=
   le_of_tendsto (Plim (by norm_num : 1 < (line (3/2) t).re)).norm
@@ -481,46 +482,28 @@ private lemma diffInt {f : ℂ → ℂ} (hf : Hol f) {g : ℝ → ℂ} {a b : �
     (hg : ContinuousOn g (Set.Icc a b)) (hab : a ≤ b)
     {z : ℂ} (p : 0 < z.im + a) :
     DifferentiableAt ℂ (fun w => ∫ t in a..b, f (w + t * I) * g t) z := by
-  let S := Metric.closedBall z ((z.im + a) / 2)
-  have hs : S ∈ 𝓝 z := Metric.closedBall_mem_nhds _ (by linarith)
-  have pos (w : ℂ) (hw : w ∈ S) : 0 < w.im + a := by
-    have h := Metric.mem_closedBall.mp hw
-    rw [dist_eq_norm] at h
-    linarith [abs_le.mp ((abs_im_le_norm (w - z)).trans h) |>.1, sub_im w z]
-  have df : Hol (deriv f) := by
-    have ho : IsOpen {w : ℂ | 0 < w.im} := isOpen_lt continuous_const continuous_im
-    have hd : DifferentiableOn ℂ f {w : ℂ | 0 < w.im} :=
-      fun w hw => (hf w hw).differentiableWithinAt
-    exact fun w hw => (hd.deriv ho).differentiableAt (ho.mem_nhds hw)
-  let D (w : ℂ) (t : ℝ) := deriv f (w + t * I) * g t
-  have hc : ContinuousOn (fun q : ℂ × ℝ => D q.1 q.2) (S ×ˢ Set.Icc a b) := by
-    refine ContinuousOn.mul ?_ (hg.comp continuous_snd.continuousOn fun q hq => hq.2)
-    apply ContinuousOn.comp (t := {w : ℂ | 0 < w.im})
-      (show ContinuousOn (deriv f) _ from fun w hw => (df w hw).continuousAt.continuousWithinAt)
-      (by fun_prop)
-    intro q hq
-    simp only [Set.mem_ofPred, add_im, mul_I_im, ofReal_re]
-    linarith [pos q.1 hq.1, hq.2.1]
-  obtain ⟨C, hC⟩ := ((isCompact_closedBall z ((z.im + a) / 2)).prod isCompact_Icc
-    ).exists_bound_of_continuousOn hc
+  let S := {w : ℂ | 0 < w.im + a}
+  have hs : S ∈ 𝓝 z := (isOpen_lt continuous_const (continuous_im.add continuous_const)).mem_nhds p
+  have pos {w : ℂ} {t : ℝ} (hw : w ∈ S) (ht : t ∈ Set.Icc a b) : 0 < (w + t * I).im := by
+    rw [add_im, mul_I_im, ofReal_re]
+    exact lt_of_lt_of_le hw (by gcongr; exact ht.1)
+  have hd : DifferentiableOn ℂ f {w : ℂ | 0 < w.im} :=
+    fun w hw => (hf w hw).differentiableWithinAt
+  have hc {k : ℂ → ℂ} (hk : ContinuousOn k {w : ℂ | 0 < w.im}) :
+      ContinuousOn (fun q : ℂ × ℝ => k (q.1 + q.2 * I) * g q.2) (S ×ˢ Set.Icc a b) :=
+    (hk.comp (s := S ×ˢ Set.Icc a b) (f := fun q : ℂ × ℝ => q.1 + q.2 * I)
+      (by fun_prop) fun _ h => pos h.1 h.2).mul (hg.comp continuous_snd.continuousOn fun _ h => h.2)
+  have der {w : ℂ} {t : ℝ} (hw : w ∈ S) (ht : t ∈ Set.Icc a b) :
+      HasDerivAt (fun y => f (y + t * I) * g t) (deriv f (w + t * I) * g t) w :=
+    ((hf _ (pos hw ht)).hasDerivAt.comp_add_const w (t * I)).mul_const (g t)
   simp_rw [intervalIntegral.integral_of_le hab]
-  have hmem : ∀ᵐ t ∂volume.restrict (Set.Ioc a b), t ∈ Set.Icc a b :=
-    (ae_restrict_mem measurableSet_Ioc).mono fun _ ht => Set.Ioc_subset_Icc_self ht
-  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun (w : ℂ) (t : ℝ) => f (w + t * I) * g t) (F' := D) (bound := fun _ => C) hs ?_
-    (((along hf p).mul hg).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)
-    ((((along df p).mul hg).mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc)
-    (hmem.mono fun t ht w hw => hC (w,t) ⟨hw,ht⟩)
-    (integrableOn_const (μ := volume) (s := Set.Ioc a b) (by simp)) ?_
-    ).2.differentiableAt
-  · filter_upwards [hs] with w hw
-    exact (((along hf (pos w hw)).mul hg).mono Set.Ioc_subset_Icc_self
-      ).aestronglyMeasurable measurableSet_Ioc
-  · filter_upwards [hmem] with t ht
-    intro w hw
-    have h : 0 < (w + t * I).im := by simp; linarith [pos w hw, ht.1]
-    simpa [D, Function.comp_def] using
-      (((hf _ h).hasDerivAt.comp w ((hasDerivAt_id' w).add_const (t * I))).mul_const (g t))
+  refine (hasFDerivAt_integral_of_continuousOn_fderiv (𝕜 := ℂ)
+    (F := fun (w : ℂ) (t : ℝ) => f (w + t * I) * g t) hs isCompact_Icc measurableSet_Ioc
+    (by simp) Set.Ioc_subset_Icc_self (hc hd.continuousOn)
+    (fun t ht w hw => (der hw ht).differentiableAt.differentiableWithinAt) ?_).differentiableAt
+  have hder := hc (hd.deriv (isOpen_lt continuous_const continuous_im)).continuousOn
+  exact ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℂ)).continuous.comp_continuousOn hder).congr
+    fun q hq => (der hq.1 hq.2).hasFDerivAt.fderiv
 
 private lemma dualBound {a b : ℝ} (hab : a ≤ b) {u v : ℝ → ℂ}
     (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b)) (w : ℂ) :
@@ -591,18 +574,13 @@ private lemma interpolation {f : ℂ → ℂ} (hf : Hol f) {R l r a b x D : ℝ}
     rcases hz with h | h
     · have e : z.im ^ 2 = R ^ 2 := by rcases h.2 with q | q <;> rw [q]; ring
       rw [e] at hw
-      have h' := alongLine (b := b + z.im) hf z.re (show 0 < a + z.im by linarith)
-      have h0 : a + z.im ≤ b + z.im := by linarith
       have H' : E (a + z.im) (b + z.im) (fun t => f (line z.re t)) ≤
           D * Real.exp (R ^ 2) ^ 2 := by
-        calc
-          _ ≤ ∫ _ in a + z.im..b + z.im, Real.exp (R ^ 2) ^ 2 :=
-            intervalIntegral.integral_mono_on h0
-              (ContinuousOn.intervalIntegrable_of_Icc h0 (h'.norm.pow 2))
-              intervalIntegrable_const fun t ht => pow_le_pow_left₀ (norm_nonneg _)
-                (crude _ (by simpa) (by simpa) (by rw [line_im]; linarith [ht.1])
-                  (by rw [line_im]; linarith [ht.2])) _
-          _ ≤ _ := by rw [intervalIntegral.integral_const, smul_eq_mul]; gcongr; linarith
+        refine (energy_le_of_bound (D := Real.exp (R ^ 2)) (by linarith) ?_).trans ?_
+        · intro t ht
+          exact crude _ (by simpa) (by simpa) (by rw [line_im]; linarith [ht.1])
+            (by rw [line_im]; linarith [ht.2])
+        · gcongr; linarith
       refine (mul_le_mul_of_nonneg_left H' (sq_nonneg _)).trans ?_
       have : 0 ≤ D := by linarith
       refine (mul_le_mul_of_nonneg_right hw (by positivity : 0 ≤ D * Real.exp (R ^ 2) ^ 2)).trans ?_
@@ -746,17 +724,11 @@ private lemma wt (N : ℕ) (z : ℂ) :
 -- Coarse bounds suffice on the horizontal edges, where the Gaussian decays.
 private lemma gammaCompact :
     ∃ M : ℝ, ∀ x : ℝ, 1 / 2 ≤ x → x ≤ 5 / 2 → Real.Gamma x ≤ M := by
-  have h : ContinuousOn (fun x : ℝ => Gamma x) (Set.Icc (1 / 2) (5 / 2)) := by
-    intro x hx
-    refine ((differentiableAt_Gamma _ ?_).continuousAt.comp continuous_ofReal.continuousAt
-      ).continuousWithinAt
-    intro n e
-    have u := congrArg re e
-    simp at u
-    linarith [hx.1, Nat.cast_nonneg (α := ℝ) n]
-  obtain ⟨M,hm⟩ := isCompact_Icc.exists_bound_of_continuousOn h
-  refine ⟨M, fun x hx hy => (le_abs_self _).trans ?_⟩
-  simpa [Gamma_ofReal] using hm x ⟨hx,hy⟩
+  have h : ContinuousOn Real.Gamma (Set.Icc (1 / 2) (5 / 2)) :=
+    Real.differentiableOn_Gamma_Ioi.continuousOn.mono fun _ hx =>
+      lt_of_lt_of_le (by norm_num) hx.1
+  obtain ⟨M, hm⟩ := isCompact_Icc.bddAbove_image h
+  exact ⟨M, fun x hx hy => hm (Set.mem_image_of_mem _ ⟨hx, hy⟩)⟩
 
 private lemma crudeChi {R : ℝ} (p : 100 ≤ R)
     (g : ∀ x : ℝ, 1 / 2 ≤ x → x ≤ 5 / 2 → Real.Gamma x ≤ R)
@@ -790,13 +762,10 @@ private lemma crudePoly (N : ℕ) (p : 1 ≤ (N : ℝ)) {z : ℂ} (h : -1 / 2 �
       apply sum_le_sum
       intro n hn
       obtain ⟨pn,nN⟩ := mem_Ioc.mp hn
-      have hc : n.divisors.card ≤ N := by
-        simpa using card_le_card (show n.divisors ⊆ Ioc 0 N from
-          fun i hi => mem_Ioc.mpr ⟨Nat.pos_of_mem_divisors hi, (Nat.divisor_le hi).trans nN⟩)
+      have hc := (Nat.card_divisors_le_self n).trans nN
       have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast pn
       have lg := Real.log_nonneg hn'
-      rw [term, norm_mul, norm_natCast, norm_exp, mul_re, neg_re, ofReal_re, neg_im,
-        ofReal_im, neg_zero, zero_mul, sub_zero]
+      rw [norm_term]
       gcongr
       nlinarith [Real.log_le_self (Nat.cast_nonneg n : (0:ℝ) ≤ n),
         show (n : ℝ) ≤ N by exact_mod_cast nN]
@@ -1048,16 +1017,9 @@ private lemma strip {N : ℕ} (p : 100 ≤ (N : ℝ)) (l : 32 ≤ Real.log N)
       unfold C₃
       gcongr
       nlinarith
-    · calc
-        _ ≤ ∫ _ in u..v, W ^ 2 :=
-          intervalIntegral.integral_mono_on huv (ContinuousOn.intervalIntegrable_of_Icc huv
-            ((alongLine holZ _ (by linarith)).norm.pow 2)) intervalIntegrable_const
-            fun t _ => pow_le_pow_left₀ (norm_nonneg _) (zW t) _
-        _ ≤ _ := by
-          rw [intervalIntegral.integral_const, smul_eq_mul]
-          unfold C₃
-          nlinarith [mul_le_mul_of_nonneg_right (show v - u ≤ 8 * B N by linarith)
-            (sq_nonneg W)]
+    · refine (energy_le_of_bound huv (fun t _ => zW t)).trans ?_
+      unfold C₃
+      nlinarith [mul_le_mul_of_nonneg_right (show v - u ≤ 8 * B N by linarith) (sq_nonneg W)]
   · intro z h1 h2 h3 h4
     exact (crudeZ p g (by linarith) h2 h3 h4).trans (Real.exp_le_exp.mpr (by nlinarith))
 
@@ -1075,15 +1037,12 @@ private lemma initial (M : ℕ) (hm : 100 ≤ (M : ℝ)) :
   obtain ⟨D, hD⟩ := hc.exists_bound_of_continuousOn hz
   refine ⟨3 * D ^ 2, by positivity, fun x hx hx' => ?_⟩
   have h : (1 : ℝ) ≤ 3 * M := by linarith
-  calc
-    _ ≤ ∫ _ in (1 : ℝ)..3 * M, D ^ 2 :=
-      intervalIntegral.integral_mono_on h (intZ x zero_lt_one h) intervalIntegrable_const
-        fun t ht => pow_le_pow_left₀ (norm_nonneg _) (hD _ (by
-          simp only [U, mem_reProdIm, line_re, line_im]
-          exact ⟨⟨hx, hx'⟩, ht⟩)) _
-    _ ≤ _ := by
-      rw [intervalIntegral.integral_const, smul_eq_mul]
-      nlinarith [mul_le_mul_of_nonneg_right (Bge (R := M) (by linarith)) (sq_nonneg D)]
+  refine (energy_le_of_bound (D := D) h ?_).trans ?_
+  · intro t ht
+    apply hD
+    simp only [U, mem_reProdIm, line_re, line_im]
+    exact ⟨⟨hx, hx'⟩, ht⟩
+  · nlinarith [mul_le_mul_of_nonneg_right (Bge (R := M) (by linarith)) (sq_nonneg D)]
 
 private lemma doubleB {R : ℝ} (h : 1 ≤ R) : 2 * B R ≤ B (2 * R) := by
   unfold B
