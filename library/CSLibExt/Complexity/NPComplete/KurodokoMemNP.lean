@@ -10,123 +10,32 @@ module
 
 public import CSLibExt.Complexity.NPComplete.KurodokoDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # KURODOKO (KUROMASU) belongs to NP
 
-The width and the height of the board are in binary, so the board can have exponentially many
-squares and a certificate cannot list them all. A certificate consists of a list of black squares,
-a root square and a list of white squares, each with a rank. The list of white squares contains
-every white square whose row is `0`, the row of a black square or the row after one, and whose
-column is `0`, the column of a black square or the column after one. Each listed square other than
-the root shares a row or a column with a listed square of smaller rank, and no black square lies
-between the two.
+With width and height in binary, a board can have exponentially many squares. For a well-formed,
+feasible instance, `thin` gives a solution with at most four black squares per clue. Since its
+white squares are connected by white paths, `exists_traced` supplies a root and a ranked list
+covering every white square whose row and column are cut positions: zero, the corresponding board
+dimension, or the coordinate of a black square or its successor. Each listed square other than
+the root sees a listed square of smaller rank along a horizontal or vertical white segment.
 
-The verifier is stated with quantifiers over lists read from the instance and the certificate.
-`Checkable` says that such a property is decided by a polynomial-time test
-(`Cslib.Complexity.PolynomialEncoding.PolyRaw`).
+The verifier tests `Passes` on decoded values. The ends of each clue's white runs are cut
+positions, so the verifier need only search lists. `exists_certificate` bounds the encoded length
+of the witness constructed for a yes-instance, and `mem_NP_of_polyRaw` handles decoding.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Kurodoko
 
-open BitstringEncoding ComplexityTheory
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le)
-
-/-! ### Properties decided in polynomial time -/
-
-section Checkable
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
--- Some raw polynomial-time test accepts exactly the values with property `P`.
-private def Checkable (P : α → Prop) : Prop :=
-  ∃ t : α → Bool, PolyRaw t ∧ ∀ a, t a = true ↔ P a
-
-variable {P Q : α → Prop}
-
-private theorem Checkable.and (hP : Checkable P) (hQ : Checkable Q) :
-    Checkable fun a => P a ∧ Q a :=
-  let ⟨_, p, hp⟩ := hP
-  let ⟨_, q, hq⟩ := hQ
-  ⟨_, p.boolOp Bool.and q, fun a => by simp [hp, hq]⟩
-
-private theorem Checkable.not (hP : Checkable P) : Checkable fun a => ¬P a :=
-  let ⟨_, p, hp⟩ := hP
-  ⟨_, p.boolOp (fun u _ => !u) p, fun a => by simp [← hp]⟩
-
-private theorem Checkable.or (hP : Checkable P) (hQ : Checkable Q) :
-    Checkable fun a => P a ∨ Q a := by
-  simpa only [not_and_or, not_not] using (hP.not.and hQ.not).not
-
-private theorem Checkable.imp (hP : Checkable P) (hQ : Checkable Q) :
-    Checkable fun a => P a → Q a := by
-  simpa only [imp_iff_not_or] using hP.not.or hQ
-
--- Each element of the list that fails the test leaves a mark.
-private theorem Checkable.all {l : α → List β} {R : α → β → Prop} (hl : PolyRaw l)
-    (hR : Checkable fun x : α × β => R x.1 x.2) : Checkable fun a => ∀ b ∈ l a, R a b := by
-  obtain ⟨t, ht, e⟩ := hR
-  have marks := hl.listFlatMap (f := fun a b => if t (a, b) then [] else [true])
-    (ht.ite .nil (.const [true]))
-  refine ⟨_, ((marks.comp .length).pair (.const 0)).comp .natEq, fun a => ?_⟩
-  rw [decide_eq_true_iff, List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp [e]
-
-private theorem Checkable.any {l : α → List β} {R : α → β → Prop} (hl : PolyRaw l)
-    (hR : Checkable fun x : α × β => R x.1 x.2) : Checkable fun a => ∃ b ∈ l a, R a b := by
-  simpa using (Checkable.all (R := fun a b => ¬R a b) hl hR.not).not
-
-private theorem Checkable.mem {l : α → List β} {f : α → β} (hl : PolyRaw l)
-    (hf : Checkable fun x : α × β => x.2 = f x.1) : Checkable fun a => f a ∈ l a := by
-  simpa using Checkable.any (R := fun a b => b = f a) hl hf
-
-private theorem Checkable.eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a = g a :=
-  ⟨_, (hf.pair hg).comp .natEq, fun _ => decide_eq_true_iff⟩
-
-private theorem Checkable.lt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a < g a :=
-  ⟨_, (hf.pair hg).comp .natLt, fun _ => decide_eq_true_iff⟩
-
-private theorem Checkable.le {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a ≤ g a := by
-  simpa only [not_lt] using (Checkable.lt hg hf).not
-
-private theorem fstOf {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).1 := h.comp .fst
-
-private theorem sndOf {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).2 := h.comp .snd
-
--- Read a value from the context of a quantifier.
-private theorem up {f : α → β} (h : PolyRaw f) : PolyRaw fun x : α × γ => f x.1 :=
-  PolyRaw.fst.comp h
-
-private theorem Checkable.pairEq {f g : α → ℕ × ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a = g a := by
-  simpa only [Prod.ext_iff] using .and (.eq (fstOf hf) (fstOf hg)) (.eq (sndOf hf) (sndOf hg))
-
-private theorem Checkable.nodup {l : α → List (ℕ × ℕ)} (hl : PolyRaw l) :
-    Checkable fun a => (l a).Nodup := by
-  have e (l : List (ℕ × ℕ)) :
-      l.Nodup ↔ ∀ x ∈ l.zipIdx, ∀ y ∈ l.zipIdx, x.1 = y.1 → x.2 = y.2 := by
-    simp only [List.mem_zipIdx_iff_getElem?]
-    refine ⟨fun h x hx y hy hxy => ?_, fun h => List.nodup_iff_injective_getElem.mpr fun j k e =>
-      Fin.ext (h (_, j) (List.getElem?_eq_getElem j.2) (_, k) (List.getElem?_eq_getElem k.2) e)⟩
-    obtain ⟨_, ex⟩ := List.getElem?_eq_some_iff.mp hx
-    obtain ⟨_, ey⟩ := List.getElem?_eq_some_iff.mp hy
-    exact h.getElem_inj_iff.mp (ex.trans (hxy.trans ey.symm))
-  have hz := hl.comp .zipIdx
-  simp only [e]
-  exact .all hz (.all (up hz) (.imp (.pairEq (fstOf (sndOf .fst)) (fstOf .snd))
-    (.eq (sndOf (sndOf .fst)) (sndOf .snd))))
-
-end Checkable
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### Boards as lists of black squares -/
 
@@ -645,27 +554,19 @@ private theorem sound {z : KurodokoInstance × Certificate} (h : Passes z) :
     WellFormed z.1 ∧ KurodokoFeasible z.1 :=
   ⟨h.1, (feasible_iff h.1).mpr ⟨_, h.2.1, fun _ _ => linked_of_traced h.2.2⟩⟩
 
-private theorem exists_certificate {x : List Bool} {i : KurodokoInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : KurodokoFeasible i) :
-    ∃ c : Certificate, Passes (i, c) ∧ (bitEncode c).length ≤ 19 * (8 * x.length + 4) ^ 4 := by
+private theorem exists_certificate {i : KurodokoInstance} (hw : WellFormed i)
+    (hf : KurodokoFeasible i) :
+    ∃ c : Certificate, Passes (i, c) ∧
+      (bitEncode c).length ≤ 19 * (8 * (bitEncode i).length + 4) ^ 4 := by
   obtain ⟨B, hB⟩ := (feasible_iff hw).mp hf
   obtain ⟨D, hD, hsolves⟩ := thin hB
   obtain ⟨s, T, hT, hTl, hTd, hs⟩ := exists_traced hsolves.2
   refine ⟨(D, s, T), ⟨hw, hsolves.1, hT⟩, ?_⟩
   obtain ⟨w, h, C⟩ := i
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hx
-  obtain ⟨h₂, h₃⟩ := decode_pair_fields h₂
-  have l₁ := length_frames x
-  have l₂ := length_frames (afterFrame x)
-  have hwl : w.size ≤ x.length + 1 := by
-    rw [← Option.some.inj h₁]
-    exact (size_decodeNat_le _).trans (by omega)
-  have hhl : h.size ≤ x.length + 1 := by
-    rw [← Option.some.inj h₂]
-    exact (size_decodeNat_le _).trans (by omega)
-  have hC : C.length ≤ x.length := (decoded_list_length_le h₃).trans (by omega)
+  have hC := PolyRaw.length_le_encode_list C
   dsimp only at hD
-  generalize hN : 8 * x.length + 4 = N
+  generalize hN : 8 * (bitEncode (w, h, C)).length + 4 = N
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hN
   have square {p : Square} (hp : Inside (w, h, C) p) : (bitEncode p).length ≤ N := by
     have := Nat.size_le_size hp.1.le
     have := Nat.size_le_size hp.2.le
@@ -674,7 +575,7 @@ private theorem exists_certificate {x : List Bool} {i : KurodokoInstance}
     omega
   have hpow : (2 * D.length + 2) ^ 2 ≤ N ^ 2 := Nat.pow_le_pow_left (by omega) 2
   have lD : (bitEncode D).length ≤ N * (2 * N + 1) :=
-    (length_encode_list_le N D fun b hb => square (hsolves.1.1 b hb)).trans
+    (length_bitEncode_list_le (l := D) (m := N) fun b hb => square (hsolves.1.1 b hb)).trans
       (Nat.mul_le_mul_right _ (by omega))
   have ls : (bitEncode s).length ≤ N := by
     rcases hs with hs | rfl
@@ -682,64 +583,24 @@ private theorem exists_certificate {x : List Bool} {i : KurodokoInstance}
     · rw [BinaryNatEncoding.bitEncode_pair_nat_length, Nat.size_zero]
       omega
   have lT : (bitEncode T).length ≤ N ^ 2 * (2 * (2 * N + 1 + N ^ 2) + 1) := by
-    refine (length_encode_list_le _ T fun e he => ?_).trans
+    refine (length_bitEncode_list_le (l := T) (m := 2 * N + 1 + N ^ 2) fun e he => ?_).trans
       (Nat.mul_le_mul_right _ (hTl.trans hpow))
     have := square (hT.1 e he).1
     have := hTd e he
-    have : e.2.size ≤ e.2 := Nat.size_le.mpr Nat.lt_two_pow_self
-    change (delimit (bitEncode e.1) ++ bitEncode e.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    have := size_le_self e.2
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  change (delimit (bitEncode D) ++ (delimit (bitEncode s) ++ bitEncode T)).length ≤ _
-  simp only [List.length_append, length_delimit]
+  rw [length_bitEncode_prod, length_bitEncode_prod (s, T)]
   have pow (k : ℕ) (hk : k ≤ 4) : N ^ k ≤ N ^ 4 := Nat.pow_le_pow_right (by omega) hk
   linarith [pow 0 (by decide), pow 1 (by decide), pow 2 (by decide), pow 3 (by decide)]
 
 /-! ### Polynomial time -/
 
-section Poly
-
-variable {α : Type} [BitstringEncoding α] {i : α → KurodokoInstance} {B : α → List Square}
-  {p q : α → Square} {n c a b m : α → ℕ} {K : α → List ℕ}
-
-private theorem polyRow (hB : PolyRaw B) (hc : PolyRaw c) : PolyRaw fun x => row (B x) (c x) :=
-  hB.listFlatMap (f := fun x (b : Square) => if b.1 = c x then [b.2] else [])
-    ((PolyRaw.ite (((fstOf .snd).pair (up hc)).comp .natEq) (.singleton (sndOf .snd)) .nil).congr
-      fun _ => by simp)
-
-private theorem polyCol (hB : PolyRaw B) (hc : PolyRaw c) : PolyRaw fun x => col (B x) (c x) :=
-  hB.listFlatMap (f := fun x (b : Square) => if b.2 = c x then [b.1] else [])
-    ((PolyRaw.ite (((sndOf .snd).pair (up hc)).comp .natEq) (.singleton (fstOf .snd)) .nil).congr
-      fun _ => by simp)
-
-private theorem polyCuts (hn : PolyRaw n) (hK : PolyRaw K) : PolyRaw fun x => cuts (n x) (K x) :=
-  .cons (.const 0) (.cons hn (hK.listFlatMap (f := fun _ k => [k, k + 1])
-    (.cons .snd (.singleton (PolyRaw.snd.comp .succ)))))
-
-private theorem checkable_white (hi : PolyRaw i) (hB : PolyRaw B) (hp : PolyRaw p) :
-    Checkable fun x => White (i x) (B x) (p x) :=
-  .and (.and (.lt (fstOf hp) (fstOf (sndOf hi))) (.lt (sndOf hp) (fstOf hi)))
-    (.not (.mem hB (.pairEq .snd (up hp))))
-
-private theorem checkable_touch (hp : PolyRaw p) (hq : PolyRaw q) :
-    Checkable fun x => Touch (p x) (q x) :=
-  .or (.and (.eq (fstOf hp) (fstOf hq)) (.or (.eq ((sndOf hp).comp .succ) (sndOf hq))
-    (.eq ((sndOf hq).comp .succ) (sndOf hp)))) (.and (.eq (sndOf hp) (sndOf hq))
-      (.or (.eq ((fstOf hp).comp .succ) (fstOf hq)) (.eq ((fstOf hq).comp .succ) (fstOf hp))))
-
-private theorem checkable_run (hK : PolyRaw K) (hn : PolyRaw n) (hc : PolyRaw c) (ha : PolyRaw a)
-    (hb : PolyRaw b) : Checkable fun x => Run (K x) (n x) (c x) (a x) (b x) :=
-  .and (.and (.le ha hc) (.and (.lt hc hb) (.le hb hn))) (.and
-    (.all hK (.or (.lt .snd (up ha)) (.le (up hb) .snd))) (.and
-      (.or (.eq ha (.const 0)) (.any hK (.eq (PolyRaw.snd.comp .succ) (up ha))))
-      (.or (.eq hb hn) (.mem hK (.eq .snd (up hb))))))
-
 -- The ends of a run are cut positions, so finitely many candidates suffice.
-private theorem checkable_runs {K' : α → List ℕ} {n' c' : α → ℕ} (hK : PolyRaw K)
-    (hn : PolyRaw n) (hc : PolyRaw c) (hK' : PolyRaw K') (hn' : PolyRaw n') (hc' : PolyRaw c')
-    (hm : PolyRaw m) :
-    Checkable fun x => ∃ a b s t, Run (K x) (n x) (c x) a b ∧ Run (K' x) (n' x) (c' x) s t ∧
-      b - a + (t - s) = m x + 1 := by
+private theorem runs_iff {K K' : List ℕ} {n n' c c' m : ℕ} :
+    (∃ a b s t, Run K n c a b ∧ Run K' n' c' s t ∧ b - a + (t - s) = m + 1) ↔
+      ∃ a ∈ cuts n K, ∃ b ∈ cuts n K, ∃ s ∈ cuts n' K', ∃ t ∈ cuts n' K',
+        Run K n c a b ∧ Run K' n' c' s t ∧ b - a + (t - s) = m + 1 := by
   have ends {K : List ℕ} {n c a b : ℕ} (h : Run K n c a b) : a ∈ cuts n K ∧ b ∈ cuts n K := by
     obtain ⟨-, -, ha, hb⟩ := h
     constructor
@@ -749,108 +610,40 @@ private theorem checkable_runs {K' : α → List ℕ} {n' c' : α → ℕ} (hK :
     · rcases hb with rfl | hb
       · simp [cuts]
       · exact (mem_cuts hb).1
-  have e (x : α) : (∃ a b s t, Run (K x) (n x) (c x) a b ∧ Run (K' x) (n' x) (c' x) s t ∧
-        b - a + (t - s) = m x + 1) ↔
-      ∃ a ∈ cuts (n x) (K x), ∃ b ∈ cuts (n x) (K x), ∃ s ∈ cuts (n' x) (K' x),
-        ∃ t ∈ cuts (n' x) (K' x), Run (K x) (n x) (c x) a b ∧ Run (K' x) (n' x) (c' x) s t ∧
-          b - a + (t - s) = m x + 1 :=
-    ⟨fun ⟨a, b, s, t, h, h', hm⟩ => ⟨a, (ends h).1, b, (ends h).2, s, (ends h').1, t,
-      (ends h').2, h, h', hm⟩, fun ⟨a, _, b, _, s, _, t, _, h⟩ => ⟨a, b, s, t, h⟩⟩
-  have X := polyCuts hn hK
-  have Y := polyCuts hn' hK'
-  have a := sndOf (fstOf (fstOf (PolyRaw.fst (α := (((α × ℕ) × ℕ) × ℕ)) (β := ℕ))))
-  have b := sndOf (fstOf (PolyRaw.fst (α := (((α × ℕ) × ℕ) × ℕ)) (β := ℕ)))
-  have s := sndOf (PolyRaw.fst (α := (((α × ℕ) × ℕ) × ℕ)) (β := ℕ))
-  simp only [e]
-  exact .any X (.any (up X) (.any (up (up Y)) (.any (up (up (up Y))) (.and
-    (checkable_run (up (up (up (up hK)))) (up (up (up (up hn)))) (up (up (up (up hc)))) a b) (.and
-    (checkable_run (up (up (up (up hK')))) (up (up (up (up hn')))) (up (up (up (up hc')))) s .snd)
-    (.eq ((b.natSub a).natAdd (PolyRaw.snd.natSub s)) ((up (up (up (up hm)))).comp .succ)))))))
+  exact ⟨fun ⟨a, b, s, t, h, h', hm⟩ => ⟨a, (ends h).1, b, (ends h).2, s, (ends h').1, t,
+    (ends h').2, h, h', hm⟩, fun ⟨a, _, b, _, s, _, t, _, h⟩ => ⟨a, b, s, t, h⟩⟩
 
-private theorem checkable_wellFormed (hi : PolyRaw i) : Checkable fun x => WellFormed (i x) :=
-  .and (.lt (.const 0) (fstOf hi)) (.and (.lt (.const 0) (fstOf (sndOf hi))) (.and
-    (.nodup ((sndOf (sndOf hi)).listMap (f := fun _ => Prod.fst) (fstOf .snd)))
-    (.all (sndOf (sndOf hi)) (.and (.lt (fstOf (fstOf .snd)) (up (fstOf (sndOf hi)))) (.and
-      (.lt (sndOf (fstOf .snd)) (up (fstOf hi))) (.and (.le (.const 1) (sndOf .snd))
-        (.le (sndOf .snd) (up (((fstOf hi).natAdd (fstOf (sndOf hi))).natSub (.const 1))))))))))
+attribute [local fun_prop] PolyRaw.le
 
-private theorem checkable_rules (hi : PolyRaw i) (hB : PolyRaw B) :
-    Checkable fun x => Rules (i x) (B x) :=
-  .and (.all hB (.and (.lt (fstOf .snd) (up (fstOf (sndOf hi)))) (.lt (sndOf .snd)
-    (up (fstOf hi))))) (.and
-    (.all (sndOf (sndOf hi)) (.not (.mem (up hB) (.pairEq .snd (fstOf (sndOf .fst)))))) (.and
-    (.all hB (.all (up hB) (.not (checkable_touch (sndOf .fst) .snd))))
-    (.all (sndOf (sndOf hi)) (checkable_runs (polyRow (up hB) (fstOf (fstOf .snd)))
-      (up (fstOf hi)) (sndOf (fstOf .snd)) (polyCol (up hB) (sndOf (fstOf .snd)))
-      (up (fstOf (sndOf hi))) (fstOf (fstOf .snd)) (sndOf .snd)))))
-
-private theorem checkable_clear (hB : PolyRaw B) (hp : PolyRaw p) (hq : PolyRaw q) :
-    Checkable fun x => Clear (B x) (p x) (q x) := by
-  have apart {β : Type} [BitstringEncoding β] {x a b : β → ℕ} (hx : PolyRaw x) (ha : PolyRaw a)
-      (hb : PolyRaw b) : Checkable fun y => Apart (x y) (a y) (b y) :=
-    .or (.and (.lt hx ha) (.lt hx hb)) (.and (.lt ha hx) (.lt hb hx))
-  exact .or (.and (.eq (fstOf hp) (fstOf hq)) (.all (polyRow hB (fstOf hp))
-    (apart .snd (up (sndOf hp)) (up (sndOf hq))))) (.and (.eq (sndOf hp) (sndOf hq))
-    (.all (polyCol hB (sndOf hp)) (apart .snd (up (fstOf hp)) (up (fstOf hq)))))
-
-private theorem checkable_traced {s : α → Square} {T : α → List (Square × ℕ)} (hi : PolyRaw i)
-    (hB : PolyRaw B) (hs : PolyRaw s) (hT : PolyRaw T) :
-    Checkable fun x => Traced (i x) (B x) (s x) (T x) :=
-  have rows := polyCuts (fstOf (sndOf hi)) (hB.listMap (f := fun _ => Prod.fst) (fstOf .snd))
-  have cols := polyCuts (fstOf hi) (hB.listMap (f := fun _ => Prod.snd) (sndOf .snd))
-  .and (.all hT (checkable_white (up hi) (up hB) (fstOf .snd))) (.and
-    (.all hT (.or (.pairEq (fstOf .snd) (up hs)) (.any (up hT) (.and
-      (.lt (sndOf .snd) (sndOf (sndOf .fst)))
-      (checkable_clear (up (up hB)) (fstOf (sndOf .fst)) (fstOf .snd))))))
-    (.all rows (.all (up cols) (.imp
-      (checkable_white (up (up hi)) (up (up hB)) ((sndOf .fst).pair .snd))
-      (.any (up (up hT)) (.pairEq (fstOf .snd) ((sndOf (fstOf .fst)).pair (sndOf .fst))))))))
-
-end Poly
-
-private theorem checkable_passes : Checkable Passes :=
-  .and (checkable_wellFormed .fst) (.and (checkable_rules .fst (fstOf .snd))
-    (checkable_traced .fst (fstOf .snd) (fstOf (sndOf .snd)) (sndOf (sndOf .snd))))
-
-private theorem readable :
-    PolyCanonical (KurodokoInstance × Certificate) ∧
-      PolyDecodable (KurodokoInstance × Certificate) := by
-  have prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-      (a : PolyCanonical α ∧ PolyDecodable α) (b : PolyCanonical β ∧ PolyDecodable β) :
-      PolyCanonical (α × β) ∧ PolyDecodable (α × β) :=
-    ⟨polyCanonical_prod a.1 b.1, polyDecodable_prod a.2 b.2⟩
-  have list {α : Type} [BitstringEncoding α] (a : PolyCanonical α ∧ PolyDecodable α) :
-      PolyCanonical (List α) ∧ PolyDecodable (List α) :=
-    ⟨polyCanonical_list a.1, polyDecodable_list a.2⟩
-  have nat := And.intro polyCanonical_nat polyDecodable_nat
-  have marked := list (prod (prod nat nat) nat)
-  exact prod (prod nat (prod nat marked)) (prod (list (prod nat nat)) (prod (prod nat nat) marked))
+open Classical in
+private theorem poly_passes : PolyRaw fun z => decide (Passes z) := by
+  have cover {i B p} {Q : Prop} : (White i B p → Q) ↔ ¬White i B p ∨ Q := imp_iff_not_or
+  simp only [Passes, Rules, runs_iff, Traced, cover]
+  simp only [WellFormed, ← List.dedup_eq_self, White, Inside, Touch, Clear, Apart, Run]
+  simp only [List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not]
+  simp only [cuts, row, col]
+  fun_prop
 
 /-- **KURODOKO (KUROMASU) belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem kurodoko_mem_NP :
     kurodokoDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨t, ht, spec⟩ := checkable_passes
-  have join : PolyRaw fun q : List Bool × List Bool => delimit q.1 ++ q.2 :=
-    .append (PolyRaw.fst.comp (.of_bits StreamScan.polyDelimit)) .snd
-  have verifier := join.comp (.of_bits (PolyRaw.decodeElim readable.1 readable.2 ht false))
-  refine ⟨.C 19 * (.C 8 * .X + .C 4) ^ 4, _, verifier.isPolyTime, fun x => ?_⟩
-  have parts (w : List Bool) : bitDecode (α := KurodokoInstance × Certificate) (delimit x ++ w) =
-      (bitDecode x).bind fun i => (bitDecode w).map fun c => (i, c) := by
-    rw [bitDecode_prod_eq, undelimit_delimit]
-    rfl
-  simp only [parts]
-  cases hx : bitDecode (α := KurodokoInstance) x with
-  | none => simp [kurodokoDec, hx]
-  | some i =>
-    simp only [kurodokoDec, hx, decide_eq_true_eq, Option.bind_some]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := exists_certificate hx hw hf
-      exact ⟨bitEncode c, by simpa using hl, by simpa using (spec _).mpr hc⟩
-    · rintro ⟨w, -, hw⟩
-      cases hc : bitDecode (α := Certificate) w with
-      | none => simp [hc] at hw
-      | some c => exact sound (z := (i, c)) ((spec _).mp (by simpa [hc] using hw))
+  classical
+  have square := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have square' := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have marked := polyCanonical_list (polyCanonical_prod square polyCanonical_nat)
+  have marked' := polyDecodable_list (polyDecodable_prod square' polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ KurodokoFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat marked))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat marked'))
+    (polyCanonical_prod (polyCanonical_list square) (polyCanonical_prod square marked))
+    (polyDecodable_prod (polyDecodable_list square') (polyDecodable_prod square' marked'))
+    ?_ poly_passes (fun i c h => sound (z := (i, c)) (of_decide_eq_true h))
+    (.C 19 * (.C 8 * .X + .C 4) ^ 4) ?_
+  · intro x
+    cases hx : bitDecode (α := KurodokoInstance) x <;> simp [kurodokoDec, hx]
+  · rintro i ⟨hw, hf⟩
+    simpa using exists_certificate hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.Kurodoko
