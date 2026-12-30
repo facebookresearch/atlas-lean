@@ -55,7 +55,11 @@ Conventions: Lean's interval integral of a non-integrable path is $0$, its condi
 expectation of a non-integrable random variable is $0$, and $C(t)/C(T) = 0$ when $C(0) = 0$;
 the identity holds in these cases too, so no integrability is assumed.
 
-Source: Derived here from the [Longevity bond price under independent interest and mortality](https://github.com/facebookresearch/atlas-lean/blob/f1298ca5179986123bb3caa7a376fb2369518357/graph/roadmap/Economics/actuarial-mathematics/reserving-and-mortality-models/stochastic-mortality-and-longevity-pricing/longevity-bond-price-under-independent-interest-and-mortality.md), which credits [A. J. G. Cairns, D. Blake and K. Dowd,
+Source: Derived here from the repository page
+`longevity-bond-price-under-independent-interest-and-mortality.md` in the folder
+`stochastic-mortality-and-longevity-pricing` under
+`graph/roadmap/Economics/actuarial-mathematics/reserving-and-mortality-models`, which credits
+[A. J. G. Cairns, D. Blake and K. Dowd,
 *Pricing death: frameworks for the valuation and securitization of mortality risk* (Section 2.1,
 equations (2.1), (2.3), (2.4) and (2.5), Assumption 1 and the factorization that follows
 it)][cairns2006pricing] (not read; unverified). -/
