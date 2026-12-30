@@ -10,15 +10,21 @@ Let $d \ge 2$, $N \ge 1$ and $\varepsilon > 0$. Then the initial configurations 
 
 ## Proof depends on
 
+- [A hard sphere rarely meets two others in a short time](hard-sphere-triple-encounter-bound.md): Lemma 4.1.1, on each time step.
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 - [Monotonicity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md)
+- Three facts about the hard-sphere dynamics, distinct prerequisites with no page here; see `## Expansion`.
 
 ## Expansion
 
-A good expansion adds pages for the bound $C\rho^{d(N-2)}\delta^2$, with $C$ fixed by $N$, $\varepsilon$ and $R$, on the measure of the configurations whose positions lie in the ball of radius $\rho$ of $\mathbb{R}^{dN}$ and whose velocities lie in the ball of radius $R$ of $\mathbb{R}^{dN}$, and for which some sphere meets two others within time $\delta < \varepsilon/2$ (Lemma 4.1.1), for the invariance of Lebesgue measure under the dynamics on time intervals without pathological collisions, for the fact that collisions are non-grazing outside a null set of initial configurations, and for the conservation of kinetic energy by the collision law, which keeps the ball of radius $R$ of velocities invariant.
+The source's proof uses three facts about the hard-sphere dynamics without proving them; a good expansion adds a page for each:
+
+- the flow preserves Lebesgue measure on the initial configurations whose trajectory, up to a given time, has no contact of more than two spheres, no grazing contact and finitely many collisions;
+- the initial configurations whose trajectory reaches a grazing contact before any contact of more than two spheres or any accumulation of collisions form a Lebesgue-null set;
+- collisions conserve the kinetic energy, so for every $R > 0$ the ball of radius $R$ of velocities in $\mathbb{R}^{dN}$ is invariant under the flow.
 
 ## Sources
 
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129) (not read; unverified); read in arXiv:1208.5753v2, <https://arxiv.org/abs/1208.5753v2>, whose numbering is used here: Section 4.1, Proposition 4.1.1 with its proof, and Lemma 4.1.1.
+- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129) (not read; unverified); read in arXiv:1208.5753v2, <https://arxiv.org/abs/1208.5753v2>, whose numbering is used here: Section 4.1, Proposition 4.1.1 with its proof (pp. 28–29).
 - R. K. Alexander, *The Infinite Hard Sphere System*, Ph.D. thesis, University of California, Berkeley, 1975, which the source names for the complete proof (not read; unverified).
 - R. K. Alexander, "Time evolution for infinitely many hard spheres", *Communications in Mathematical Physics* 49 (1976) 217–232, Proposition 4.3, where the source says the statement appears (not read; unverified).
