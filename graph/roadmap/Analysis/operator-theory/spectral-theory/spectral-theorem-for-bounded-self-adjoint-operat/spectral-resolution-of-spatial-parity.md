@@ -18,8 +18,13 @@ Thus the two atoms project respectively onto the even functions at $+1$ and the 
 
 ## Proof depends on
 
-- [Projection onto the complementary orthogonal summand](../../../hilbert-spaces/hilbert-projection-theorem/projection-onto-the-complementary-summand.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Haar measure of a dilate](../../../../MeasureTheory/haar-measure/haar-measure-of-a-dilate.md): at $r=-1$, reflection preserves Lebesgue measure on $\mathbb R^d$.
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md): the continuous reflection is Borel measurable.
+- [Pullback by a measure-preserving map is an isometry on $L^p$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/pullback-by-a-measure-preserving-map-is-an-isometry.md): $u\mapsto u(-\,\cdot)$ is a well-defined isometry of $L^2(\mathbb R^d)$.
+- [Polarization identity for a real or complex inner product](../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-polarization-of-the-norm.md): an isometry preserves inner products.
+- [Spectral resolution of a self-adjoint unitary](spectral-resolution-of-a-self-adjoint-unitary.md): the spectrum and the two atoms of a self-adjoint unitary.
+- [Lebesgue measure of a half-open box](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-of-a-half-open-box.md): finite positive measures for the indicator test functions.
+- [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the squared $L^2$ norms of the indicator test functions.
 
 ## Related topics
 
@@ -27,13 +32,12 @@ Thus the two atoms project respectively onto the even functions at $+1$ and the 
 
 ## Expansion
 
-A good expansion links:
-
-- A page stating that the reflection $x\mapsto-x$ preserves Lebesgue measure on $\mathbb R^d$.
-- A page for the spectral resolution of a self-adjoint unitary $U$ ($U=U^*$, $U^2=I$): its spectrum lies in $\{-1,1\}$, and the atoms at $1$ and $-1$ are $(I+U)/2$ and $(I-U)/2$.
+- Check the parity operator, its self-adjointness, spectrum and spectral measure against [Gerald Teschl, *Mathematical Methods in Quantum Mechanics* (§3.1, Problem 3.2, p. 111)][teschl2014mathematical].
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=123), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Problem 3.2, printed p. 111, for the parity operator on $L^2(\mathbb R^d)$; its self-adjointness, spectrum and spectral measure are posed there as an exercise. For the even projection on the line see §1.3, Problem 1.8, p. 51.
 
 The main result is derived here.
+
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=123
