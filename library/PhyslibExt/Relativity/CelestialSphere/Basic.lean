@@ -63,7 +63,9 @@ public abbrev Event := Fin 1 ⊕ Fin 3 → ℝ
 /-- Attach time one to a spatial vector. For a unit vector this gives a future null event. -/
 @[expose] public def ray (p : Fin 3 → ℝ) : Event := Sum.elim (fun _ => 1) p
 
-/-- Project the transformed event onto the time-one section by dividing by its time. -/
+/-- For a restricted Lorentz transformation `L`, divide the spatial part of `L (1, p)`
+by its time component. This time is positive for unit `p`. On the ambient space the formula
+returns the zero vector whenever the time component vanishes. -/
 @[expose] public def direction (L : restricted 3) (p : Fin 3 → ℝ) : Fin 3 → ℝ :=
   let w := L.1.1 *ᵥ ray p
   fun i => w (.inr i) / w (.inl 0)

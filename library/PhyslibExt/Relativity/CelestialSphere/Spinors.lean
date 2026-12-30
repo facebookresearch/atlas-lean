@@ -10,7 +10,7 @@ module
 public import PhyslibExt.Relativity.CelestialSphere.RankOne
 public import Mathlib.Topology.Algebra.Projectivization
 import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Topology.MetricSpace.ProperSpace
+import MathlibExt.Topology.Algebra.Projectivization
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The celestial sphere as a projective line
 
-A nonzero spinor determines a future null vector with time equal to half its squared length.
+A nonzero spinor $(u,v)$ gives a future null event with time $(|u|^2+|v|^2)/2$.
 
 ## i. Overview
 
@@ -45,7 +45,8 @@ bijection is a homeomorphism.
   (Chapter 1, pp. 8–10, (1.2.2)–(1.2.3), (1.2.6))][penroseRindler1984spinors1]
   for the time section and stereographic coordinate.
 - Mathlib, `Projectivization.continuous_iff` and
-  `Continuous.homeoOfEquivCompactToT2`. The quotient argument is derived here.
+  `Continuous.homeoOfEquivCompactToT2`.
+- MathlibExt, `Projectivization.compactSpace` for the compactness of the spinor line space.
 -/
 
 namespace LorentzGroup.CelestialSphere
@@ -182,26 +183,9 @@ private lemma project_bijective : Function.Bijective project := by
 
 /-! ## C. The homeomorphism -/
 
-private lemma line_compact : CompactSpace Line := by
-  let S := Metric.sphere (0 : Spinor) 1
-  have hn (ξ : S) : ξ.val ≠ 0 := by
-    have h : ‖ξ.val‖ = 1 := by simp [S]
-    exact norm_ne_zero_iff.mp (ne_of_eq_of_ne h one_ne_zero)
-  let f : S → Line := fun ξ => Projectivization.mk ℂ ξ.val (hn ξ)
-  have hc : Continuous f := Projectivization.continuous_mk continuous_subtype_val hn
-  refine Function.Surjective.compactSpace hc ?_
-  intro a
-  let z : ℂ := (↑‖a.rep‖ : ℂ)⁻¹
-  have hz : z • a.rep ∈ S := by
-    simp [S, norm_smul, z, inv_mul_cancel₀ (norm_ne_zero_iff.mpr a.rep_ne_zero)]
-  refine ⟨⟨z • a.rep, hz⟩, ?_⟩
-  exact ((Projectivization.mk_eq_mk_iff' ℂ _ _ (hn ⟨_, hz⟩) a.rep_ne_zero).mpr
-    ⟨z, rfl⟩).trans (Projectivization.mk_rep a)
-
 /-- The homeomorphism sending each future unit direction to its spinor line.
 Its inverse divides the spatial coordinates of an outer product by its half-trace. -/
 public def chart : Sky ≃ₜ Line :=
-  letI := line_compact
   let e := Equiv.ofBijective project project_bijective
   (Continuous.homeoOfEquivCompactToT2 (f := e) project_continuous).symm
 

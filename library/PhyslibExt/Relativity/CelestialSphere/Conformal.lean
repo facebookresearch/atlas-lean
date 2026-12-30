@@ -68,9 +68,11 @@ local notation "Idx" => Fin 1 ⊕ Fin 3
 
 /-! ## A. Differentiating the time normalization -/
 
+/-- The three spatial columns of the Lorentz matrix, including their time entries. -/
 private def spatialPart (L : restricted 3) : Matrix Idx (Fin 3) ℝ :=
   L.1.1.submatrix id Sum.inr
 
+/-- Embed a spatial displacement as an event with zero time component. -/
 private def offset (v : V) : Event := Sum.elim (fun _ => 0) v
 
 private lemma mul_offset (L : restricted 3) (v : V) :
@@ -82,6 +84,7 @@ private lemma mul_ray_apply (L : restricted 3) (v : V) (i : Idx) :
     (L.1.1 *ᵥ ray v) i = L.1.1 i (.inl 0) + (spatialPart L *ᵥ v) i := by
   simp [mulVec, dotProduct, Fintype.sum_sum_type, ray, spatialPart]
 
+/-- Send `v` to `u - b • q` when the Lorentz image of `(0, v)` is `(b, u)`. -/
 private def projected (L : restricted 3) (q : V) : Mat :=
   L.1.1.toBlocks₂₂ - replicateCol (Fin 1) q * L.1.1.toBlocks₁₂
 
@@ -164,6 +167,7 @@ private lemma outer_apply (u a v : V) : vecMulVec u a *ᵥ v = (a ⬝ᵥ v) • 
   funext i
   exact mul_comm _ _
 
+/-- For unit `p`, agree with `W` on the plane orthogonal to `p` and send `p` to `q`. -/
 private def extension (W : Mat) (p q : V) : Mat :=
   W + vecMulVec (q - W *ᵥ p) p
 
@@ -204,6 +208,7 @@ private lemma extension_orthogonal (L : restricted 3) (p q : Sky) (r : ℝ) (hr 
 
 /-! ## C. Orientation of the extension -/
 
+/-- The block shear sending an event `(t, v)` to `(t, v + t • u)`. -/
 private def shear (u : V) : Matrix Idx Idx ℝ :=
   fromBlocks 1 0 (replicateCol (Fin 1) u) 1
 
