@@ -17,17 +17,6 @@ $$
 u(x)=v(x)+\frac{\psi(|x|,\alpha)}{2}\bigl(u(0^+)+u(0^-)\bigr).
 $$
 
-## Expansion
-
-- For the elastic motion started at $y\ge0$, prove the killing-time
-  transform $\mathbb E_y[e^{-\alpha\zeta}]=\psi(y,\alpha)$ with the
-  symmetric local time of §2. Equation (6) states the transform without
-  the inverse-local-time calculation. Match the normalization and handle
-  the initial trip to the boundary when $y>0$.
-- Justify the split of the occupation integral at the first killing time.
-  Use the strong Markov property and the equal probabilities of rebirth
-  at the two origins to identify the continuation term in (8).
-
 ## Depends on
 
 - [Discounted occupation for the elastic and snapping out processes](discounted-occupation-before-and-after-rebirth.md)
@@ -38,6 +27,11 @@ $$
 
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
 - [Inverse Brownian local time as a $1/2$-stable subordinator](../../../../Probability/stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/inverse-local-time-as-half-stable-subordinator.md)
+- [Laplace transform of the killing time of elastic Brownian motion](elastic-killing-time-transform.md)
+- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Translation invariance of Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/translation-invariance-of-lebesgue-measure/lebesgue-translation-invariance.md)
+- [Integral of a decaying exponential on a half-line](../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-exponential-on-a-half-line.md)
+- [The integral of a product of independent functions](../../../../Probability/foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md)
 
 ## Sources
 
