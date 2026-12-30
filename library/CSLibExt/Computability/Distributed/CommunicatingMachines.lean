@@ -68,7 +68,6 @@ universe u v
 /-- **Message set of communicating machines.** A message set over a type $\Sigma$ of messages and
 $n \ge 0$ peers, numbered $0, \dots, n - 1$, gives each message $a \in \Sigma$ a sender
 $\mathrm{src}(a)$ and a receiver $\mathrm{dst}(a)$, with $\mathrm{src}(a) \ne \mathrm{dst}(a)$.
-For $n = 0$ there are no messages.
 
 Source: introduced here, for the message sets of [A. Finkel and E. Lozes, *Synchronizability of
 Communicating Finite State Machines is not Decidable* (§2.1)][finkel2023synchronizability], which
