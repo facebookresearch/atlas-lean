@@ -104,37 +104,25 @@ private theorem massActionField_eq_zero_of_not_used [Fintype S] [Fintype ρ] (k 
 
 private theorem prod_used [Fintype S] {r : ρ} (hr : N.src r ≠ N.prod r) (x : S → ℝ) :
     ∏ s : {s // Used N s}, x s ^ N.src r s = ∏ s, x s ^ N.src r s := by
-  refine (Finset.prod_subtype (p := Used N) (Finset.univ.filter (Used N)) (fun s => by simp)
-    (fun s => x s ^ N.src r s)).symm.trans ?_
-  exact Finset.prod_filter_of_ne fun s _ h =>
-    ⟨r, hr, Or.inl fun h0 => h (by rw [h0, pow_zero])⟩
+  refine Fintype.prod_of_injective _ Subtype.val_injective _ _ (fun s hs => ?_) fun _ => rfl
+  rw [by_contra fun h => hs ⟨⟨s, r, hr, Or.inl h⟩, rfl⟩, pow_zero]
 
 private theorem massActionField_reduced [Fintype S] [Fintype ρ] (k : ρ → ℝ) (x : S → ℝ)
     (s : {s // Used N s}) :
     (reduced N).massActionField (mergedRates N k) (fun s' => x s') s =
       N.massActionField k x s := by
-  have hinner : ∀ q : RedReaction N, ∑ r ∈ Finset.univ.filter
-      (fun r : {r : ρ // N.src r ≠ N.prod r} => Quotient.mk _ r = q),
-      k r.1 * (∏ s' : {s // Used N s}, x s' ^ (reduced N).src q s') *
-        (((reduced N).prod q s : ℝ) - (reduced N).src q s) =
-      ∑ r ∈ Finset.univ.filter
-        (fun r : {r : ρ // N.src r ≠ N.prod r} => Quotient.mk _ r = q),
-      k r.1 * (∏ s', x s' ^ N.src r.1 s') * ((N.prod r.1 s : ℝ) - N.src r.1 s) := by
-    intro q
+  refine Eq.trans ?_ (Fintype.sum_of_injective _ Subtype.val_injective
+    (fun r : {r // N.src r ≠ N.prod r} =>
+      k r.1 * (∏ s', x s' ^ N.src r.1 s') * ((N.prod r.1 s : ℝ) - N.src r.1 s)) _
+    (fun r hr => ?_) fun _ => rfl)
+  · rw [← Finset.sum_fiberwise Finset.univ (Quotient.mk (Setoid.ker (pairOf N)))]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [mergedRates, Finset.sum_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl fun r hr => ?_
     obtain rfl := (Finset.mem_filter.1 hr).2
     rw [← prod_used r.2]
     rfl
-  simp only [ReactionNetwork.massActionField, mergedRates, Finset.sum_mul]
-  refine (Finset.sum_congr rfl fun q _ => hinner q).trans ?_
-  rw [Finset.sum_fiberwise Finset.univ (fun r => Quotient.mk (Setoid.ker (pairOf N)) r)
-    (fun r : {r : ρ // N.src r ≠ N.prod r} =>
-      k r.1 * (∏ s', x s' ^ N.src r.1 s') * ((N.prod r.1 s : ℝ) - N.src r.1 s))]
-  rw [← Finset.sum_filter_of_ne (p := fun r : ρ => N.src r ≠ N.prod r) fun r _ h hr => h (by
-    rw [hr, sub_self, mul_zero])]
-  exact (Finset.sum_subtype (p := fun r : ρ => N.src r ≠ N.prod r)
-    (Finset.univ.filter fun r : ρ => N.src r ≠ N.prod r) (fun r => by simp)
-    (fun r => k r * (∏ s', x s' ^ N.src r s') * ((N.prod r s : ℝ) - N.src r s))).symm
+  · rw [by_contra fun h => hr ⟨⟨r, h⟩, rfl⟩, sub_self, mul_zero]
 
 private theorem hasBoundedKinetics_merged [Fintype S] [Fintype ρ] {κ : ℝ → ρ → ℝ}
     (hκ : HasBoundedKinetics κ) : HasBoundedKinetics fun t => mergedRates N (κ t) := by
@@ -220,15 +208,10 @@ private theorem isWeaklyReversible_and_numLinkageClasses {S' ρ' : Type*} [Finit
     {N' : ReactionNetwork S' ρ'} (hne : N'.complexes.Nonempty)
     (h : ∀ y ∈ N'.complexes, ∀ y' ∈ N'.complexes, Relation.ReflTransGen N'.Reacts y y') :
     N'.IsWeaklyReversible ∧ N'.numLinkageClasses = 1 := by
-  refine ⟨fun r => h _ (prod_mem_complexes r) _ (src_mem_complexes r), ?_⟩
-  obtain ⟨c, hc⟩ := hne
-  rw [numLinkageClasses, Nat.card_eq_one_iff_unique]
-  refine ⟨⟨fun C D => ?_⟩, ⟨N'.linkageGraph.connectedComponentMk ⟨c, hc⟩⟩⟩
-  induction C using SimpleGraph.ConnectedComponent.ind with
-  | h a =>
-  induction D using SimpleGraph.ConnectedComponent.ind with
-  | h b =>
-    exact SimpleGraph.ConnectedComponent.eq.2 (reachable_of_reflTransGen (h _ a.2 _ b.2) a.2).2
+  refine ⟨fun r => h _ (prod_mem_complexes r) _ (src_mem_complexes r),
+    Nat.card_eq_one_iff_unique.2 ⟨SimpleGraph.Preconnected.subsingleton_connectedComponent
+      fun a b => (reachable_of_reflTransGen (h _ a.2 _ b.2) a.2).2,
+      hne.to_subtype.map N'.linkageGraph.connectedComponentMk⟩⟩
 
 private theorem reduced_isWeaklyReversible [Finite ρ] (hwr : N.IsWeaklyReversible)
     (hone : N.numLinkageClasses = 1) (hmov : ∃ r, N.src r ≠ N.prod r) :
@@ -244,48 +227,31 @@ private theorem reduced_isWeaklyReversible [Finite ρ] (hwr : N.IsWeaklyReversib
 /-! ### Stoichiometric subspaces and trajectories -/
 
 private theorem eq_zero_of_mem_stoichiometricSubspace {v : S → ℝ}
-    (hv : v ∈ N.stoichiometricSubspace) {s : S} (hs : ¬Used N s) : v s = 0 := by
-  induction hv using Submodule.span_induction with
-  | mem v hv => obtain ⟨r, rfl⟩ := hv; exact reactionVector_eq_zero_of_not_used r hs
-  | zero => rfl
-  | add u w _ _ hu hw => simp [hu, hw]
-  | smul c u _ hu => simp [hu]
+    (hv : v ∈ N.stoichiometricSubspace) {s : S} (hs : ¬Used N s) : v s = 0 :=
+  (Submodule.span_le (p := LinearMap.ker (LinearMap.proj s))).2
+    (Set.range_subset_iff.2 fun r => reactionVector_eq_zero_of_not_used r hs) hv
 
 private theorem restrict_mem_stoichiometricSubspace {v : S → ℝ}
     (hv : v ∈ N.stoichiometricSubspace) :
     (fun s : {s // Used N s} => v s) ∈ (reduced N).stoichiometricSubspace := by
-  induction hv using Submodule.span_induction with
-  | mem v hv =>
-    obtain ⟨r, rfl⟩ := hv
-    by_cases hr : N.src r = N.prod r
-    · have h0 : (fun s : {s // Used N s} => (N.prod r s : ℝ) - N.src r s) = 0 := by
-        funext s; simp [hr]
-      rw [h0]; exact Submodule.zero_mem _
-    · exact Submodule.subset_span ⟨Quotient.mk _ ⟨r, hr⟩, rfl⟩
-  | zero => exact Submodule.zero_mem _
-  | add u w _ _ hu hw => exact Submodule.add_mem _ hu hw
-  | smul c u _ hu => exact Submodule.smul_mem _ c hu
+  refine (Submodule.span_le (p := (reduced N).stoichiometricSubspace.comap
+    (LinearMap.funLeft ℝ ℝ Subtype.val))).2 (Set.range_subset_iff.2 fun r => ?_) hv
+  by_cases hr : N.src r = N.prod r
+  · simp [hr, ← Pi.zero_def]
+  · exact Submodule.subset_span ⟨Quotient.mk _ ⟨r, hr⟩, rfl⟩
 
 private theorem extend_mem_stoichiometricSubspace {v : {s // Used N s} → ℝ}
     (hv : v ∈ (reduced N).stoichiometricSubspace) :
-    (fun s => if h : Used N s then v ⟨s, h⟩ else 0) ∈ N.stoichiometricSubspace := by
-  induction hv using Submodule.span_induction with
-  | mem v hv =>
-    obtain ⟨q, rfl⟩ := hv
-    induction q using Quotient.ind with
-    | _ r =>
-    have hmem : (fun s => (N.prod r.1 s : ℝ) - N.src r.1 s) ∈ N.stoichiometricSubspace :=
-      Submodule.subset_span ⟨r.1, rfl⟩
-    convert hmem using 1
-    funext s
-    split_ifs with h
-    · rfl
-    · exact (reactionVector_eq_zero_of_not_used r.1 h).symm
-  | zero => convert Submodule.zero_mem _ using 1; funext s; split_ifs <;> rfl
-  | add u w _ _ hu hw =>
-    convert Submodule.add_mem _ hu hw using 1; funext s; by_cases h : Used N s <;> simp [h]
-  | smul c u _ hu =>
-    convert Submodule.smul_mem _ c hu using 1; funext s; by_cases h : Used N s <;> simp [h]
+    Function.extend Subtype.val v 0 ∈ N.stoichiometricSubspace := by
+  refine (Submodule.span_le (p := N.stoichiometricSubspace.comap
+    (Function.ExtendByZero.linearMap ℝ ℝ Subtype.val))).2 (Set.range_subset_iff.2 fun q => ?_) hv
+  induction q using Quotient.ind with
+  | _ r =>
+  refine Submodule.subset_span ⟨r.1, funext fun s => ?_⟩
+  rw [Function.ExtendByZero.linearMap_apply]
+  by_cases h : Used N s
+  · rw [Function.extend_val_apply h]; rfl
+  · rw [Function.extend_val_apply' h]; exact reactionVector_eq_zero_of_not_used r.1 h
 
 private theorem trajectory_eq_of_not_used [Fintype S] [Fintype ρ] {κ : ℝ → ρ → ℝ}
     {x₀ : S → ℝ} {φ : ℝ → S → ℝ} (hφ : N.IsMassActionTrajectory κ x₀ φ) {s : S}
@@ -311,21 +277,28 @@ private theorem isMassActionTrajectory_restrict [Fintype S] [Fintype ρ] {κ : �
 private theorem isMassActionTrajectory_extend [Fintype S] [Fintype ρ] {κ : ℝ → ρ → ℝ}
     {x₀ : {s // Used N s} → ℝ} {φ : ℝ → {s // Used N s} → ℝ} (c : S → ℝ)
     (hφ : (reduced N).IsMassActionTrajectory (fun t => mergedRates N (κ t)) x₀ φ) :
-    N.IsMassActionTrajectory κ (fun s => if h : Used N s then x₀ ⟨s, h⟩ else c s)
-      (fun t s => if h : Used N s then φ t ⟨s, h⟩ else c s) := by
+    N.IsMassActionTrajectory κ (Function.extend Subtype.val x₀ c)
+      (fun t => Function.extend Subtype.val (φ t) c) := by
   rw [isMassActionTrajectory_iff] at hφ ⊢
-  refine ⟨by funext s; by_cases h : Used N s <;> simp [h, hφ.1],
-    fun t ht => hasDerivWithinAt_pi.2 fun s => ?_⟩
+  refine ⟨by rw [hφ.1], fun t ht => hasDerivWithinAt_pi.2 fun s => ?_⟩
   by_cases h : Used N s
-  · simp only [h, dite_true]
-    have hres : (fun s' : {s // Used N s} =>
-        (fun s => if h : Used N s then φ t ⟨s, h⟩ else c s) s') = φ t := by
-      funext s'; simp [s'.2]
-    rw [← massActionField_reduced (κ t) _ ⟨s, h⟩, hres]
+  · simp only [Function.extend_val_apply h]
+    rw [← massActionField_reduced (κ t) _ ⟨s, h⟩]
+    simp only [Subtype.val_injective.extend_apply]
     exact hasDerivWithinAt_pi.1 (hφ.2 t ht) ⟨s, h⟩
-  · simp only [h, dite_false]
+  · simp only [Function.extend_val_apply' h]
     rw [massActionField_eq_zero_of_not_used _ _ h]
     exact hasDerivWithinAt_const _ _ _
+
+-- A positive vector with finitely many coordinates has them all in some `(ε, 1 / ε)`, where `ε`
+-- can be taken below any given positive bound.
+private theorem exists_le_and_lt_and_lt_one_div [Finite S] {c : S → ℝ} (hc : ∀ s, 0 < c s) {a : ℝ}
+    (ha : 0 < a) : ∃ ε : ℝ, 0 < ε ∧ ε ≤ a ∧ ∀ s, ε < c s ∧ c s < 1 / ε := by
+  simp only [one_div]
+  exact (eventually_mem_nhdsWithin.and <| (eventually_nhdsWithin_of_eventually_nhds
+    (eventually_le_nhds ha)).and <| eventually_all.2 fun s =>
+      (eventually_nhdsWithin_of_eventually_nhds (eventually_lt_nhds (hc s))).and
+        (tendsto_inv_nhdsGT_zero.eventually_gt_atTop (c s))).exists
 
 /-! ### Main results -/
 
@@ -460,36 +433,27 @@ theorem exists_lt_liminf_and_limsup_lt_of_reduced [Fintype S] [Fintype ρ]
       obtain ⟨ϱ, hϱ, h⟩ := hsrc (reduced N) reduced_species reduced_src_ne_prod reduced_injective
         hwr' hone' (hasBoundedKinetics_merged hκ) (c₀' := fun s => c₀ s) (fun s => hc₀ s)
         ⟨δ, hδpos, fun x₀ hx₀ hpos φ hφ s => by
-          have hmem : (fun s => if h : Used N s then x₀ ⟨s, h⟩ else c₀ s) ∈
-              N.stoichiometricCompatibilityClass c₀ := by
-            refine ⟨fun s => ?_, ?_⟩
-            · by_cases h : Used N s
-              · simpa [h] using hx₀.1 ⟨s, h⟩
-              · simpa [h] using (hc₀ s).le
-            · convert extend_mem_stoichiometricSubspace hx₀.2 using 1
-              funext s; by_cases h : Used N s <;> simp [h]
-          have hp : ∀ s, 0 < (fun s => if h : Used N s then x₀ ⟨s, h⟩ else c₀ s) s := fun s => by
+          have hp : ∀ s, 0 < Function.extend Subtype.val x₀ c₀ s := fun s => by
             by_cases h : Used N s
-            · simpa [h] using hpos ⟨s, h⟩
-            · simpa [h] using hc₀ s
-          simpa [s.2] using hδ _ hmem hp _ (isMassActionTrajectory_extend c₀ hφ) s⟩
+            · simpa only [Function.extend_val_apply h] using hpos ⟨s, h⟩
+            · simpa only [Function.extend_val_apply' h] using hc₀ s
+          have hmem : Function.extend Subtype.val x₀ c₀ ∈
+              N.stoichiometricCompatibilityClass c₀ := by
+            refine ⟨fun s => (hp s).le, ?_⟩
+            convert extend_mem_stoichiometricSubspace hx₀.2 using 1
+            funext s; by_cases h : Used N s <;> simp [Function.extend_val_apply, h]
+          simpa [Subtype.val_injective.extend_apply] using
+            hδ _ hmem hp _ (isMassActionTrajectory_extend c₀ hφ) s⟩
       refine ⟨ϱ, hϱ, fun x₀ hx₀ hpos φ hφ s hs => ?_⟩
       exact h _ ⟨fun s => hx₀.1 s, restrict_mem_stoichiometricSubspace hx₀.2⟩ (fun s => hpos s) _
         (isMassActionTrajectory_restrict hφ) ⟨s, hs⟩
     · exact ⟨1, one_pos, fun _ _ _ _ _ s hs => absurd hs fun ⟨r, hr, _⟩ => hmov ⟨r, hr⟩⟩
-  set M : ℝ := ∑ s, (c₀ s + (c₀ s)⁻¹)
-  have hM : ∀ s, c₀ s + (c₀ s)⁻¹ ≤ M := fun s =>
-    Finset.single_le_sum (f := fun s => c₀ s + (c₀ s)⁻¹)
-      (fun s _ => (add_pos (hc₀ s) (inv_pos.2 (hc₀ s))).le) (Finset.mem_univ s)
-  have hM0 : 0 < M + 1 := by
-    linarith [Finset.sum_nonneg fun s (_ : s ∈ Finset.univ) =>
-      (add_pos (hc₀ s) (inv_pos.2 (hc₀ s))).le]
-  have hmin : 0 < min ϱ₁ (1 / (M + 1)) := lt_min hϱ₁ (by positivity)
-  refine ⟨min ϱ₁ (1 / (M + 1)), hmin, fun x₀ hx₀ hpos φ hφ s => ?_⟩
+  obtain ⟨ϱ, hϱ, hle, hc⟩ := exists_le_and_lt_and_lt_one_div hc₀ hϱ₁
+  refine ⟨ϱ, hϱ, fun x₀ hx₀ hpos φ hφ s => ?_⟩
   by_cases hs : Used N s
   · obtain ⟨h1, h2, h3⟩ := h₁ x₀ hx₀ hpos φ hφ s hs
-    exact ⟨(EReal.coe_le_coe_iff.2 (min_le_left _ _)).trans_lt h1, h2,
-      h3.trans_le (EReal.coe_le_coe_iff.2 (one_div_le_one_div_of_le hmin (min_le_left _ _)))⟩
+    exact ⟨(EReal.coe_le_coe_iff.2 hle).trans_lt h1, h2,
+      h3.trans_le (EReal.coe_le_coe_iff.2 (one_div_le_one_div_of_le hϱ hle))⟩
   · have hx : x₀ s = c₀ s := by
       have h := eq_zero_of_mem_stoichiometricSubspace hx₀.2 hs
       simpa [sub_eq_zero] using h
@@ -497,14 +461,6 @@ theorem exists_lt_liminf_and_limsup_lt_of_reduced [Fintype S] [Fintype ρ]
       filter_upwards [eventually_ge_atTop 0] with t ht
       rw [trajectory_eq_of_not_used hφ hs ht, hx]
     rw [liminf_congr hev, limsup_congr hev, liminf_const, limsup_const]
-    have hcs := hc₀ s
-    have hinv : (c₀ s)⁻¹ < M + 1 := by linarith [hM s]
-    refine ⟨EReal.coe_lt_coe_iff.2 ?_, le_rfl, EReal.coe_lt_coe_iff.2 ?_⟩
-    · calc min ϱ₁ (1 / (M + 1)) ≤ 1 / (M + 1) := min_le_right _ _
-        _ < 1 / (c₀ s)⁻¹ := one_div_lt_one_div_of_lt (inv_pos.2 hcs) hinv
-        _ = c₀ s := by rw [one_div, inv_inv]
-    · calc c₀ s < M + 1 := by linarith [hM s, inv_pos.2 hcs]
-        _ = 1 / (1 / (M + 1)) := by rw [one_div_one_div]
-        _ ≤ 1 / min ϱ₁ (1 / (M + 1)) := one_div_le_one_div_of_le hmin (min_le_right _ _)
+    exact ⟨EReal.coe_lt_coe_iff.2 (hc s).1, le_rfl, EReal.coe_lt_coe_iff.2 (hc s).2⟩
 
 end Domains.Biology.Dynamics.WeaklyReversibleBoundedness
