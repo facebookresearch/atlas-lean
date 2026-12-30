@@ -12,3 +12,7 @@
 - [A family of principal parts that no grouping can sum](simple-principal-parts-that-no-finite-grouping-can-sum.md)
 - [Symmetric pairing of principal parts at the integers](symmetric-pairing-of-principal-parts-at-the-integers.md)
 - [Interlacing for a Herglotz series with locally finite real poles](interlacing-for-locally-finite-herglotz-poles.md)
+- [Tail bound for the Herglotz kernel $1/(s-z)-s/(1+s^2)$ when $|z|\le R$ and $|s|\ge2R+1$](herglotz-kernel-tail-bound.md)
+- [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ converges locally normally off its poles and is differentiated termwise](termwise-derivative-of-a-locally-finite-herglotz-series.md)
+- [Imaginary part of a Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$](imaginary-part-of-a-locally-finite-herglotz-series.md)
+- [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ tends to $+\infty$ left of each pole and to $-\infty$ right of it](one-sided-limits-of-a-locally-finite-herglotz-series-at-a-pole.md)
