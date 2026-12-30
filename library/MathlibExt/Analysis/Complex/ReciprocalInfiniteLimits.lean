@@ -18,12 +18,6 @@ punctured approach to the point `a` is `𝓝[≠] a`, and the reciprocal of a va
 `RiemannSphere.inv` of the Riemann sphere: by `RiemannSphere.inv_coe` it sends `↑w` to
 `OnePoint.invCoe w`, which is `∞` for `w = 0` (`OnePoint.invCoe_zero`) and `↑w⁻¹` otherwise. A
 limit `↑0` on the sphere keeps the values away from `∞`, since `{∞}ᶜ` is a neighbourhood of `↑0`.
-
-The proof passes between the sphere and the plane. Once the values are nonzero, the reciprocal
-is the coerced `(f z)⁻¹`, and Mathlib's `Filter.tendsto_inv₀_cobounded` gives the forward
-direction. For the converse, the coercion `ℂ → OnePoint ℂ` is an open embedding
-(`OnePoint.isOpenEmbedding_coe`), so the reciprocals tend to zero in the plane through nonzero
-values, and `Filter.tendsto_inv₀_nhdsNE_zero` inverts back.
 -/
 
 public section
