@@ -11,26 +11,13 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import MathlibExt.NumberTheory.ZetaSubconvexityBoundsRiemannZetaTwelfthMomentLe
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Complex
-
-/-- **Twelfth moment of the Riemann zeta function on the critical line.** For every
-$\varepsilon > 0$ there is a constant $C$ such that for every real $T \ge 1$,
-$$\int_1^T |\zeta(1/2 + it)|^{12} \, dt \le C T^{2+\varepsilon}.$$
-This is Heath-Brown's bound in the form quoted by the sources.
-
-Source: Guodong Hua, *The General Divisor Problem of Cusp Form Coefficients over Arithmetic
-Progressions*, INTEGERS 24 (2024), Article A3, Lemma 2.4, equation (9); Guodong Hua, *On
-Higher Moments of Dirichlet Coefficients Attached to Symmetric Power L-Functions Over
-Certain Sequences of Positive Integers*, INTEGERS 24 (2024), Article A28, Lemma 5,
-equation (21). -/
-public theorem_wanted riemannZeta_twelfth_moment_le {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ T : ℝ, 1 ≤ T →
-      ∫ t in (1 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 12 ≤ C * T ^ (2 + ε)
 
 /-- **Twelfth moment of the Riemann zeta function on the line of real part 5/7.** For every
 $\varepsilon > 0$ there is a constant $C$ such that for every real $T \ge 1$,
