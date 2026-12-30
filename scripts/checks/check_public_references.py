@@ -202,6 +202,22 @@ URL_PATH = re.compile(
     r"(/[^\s?#\\\"'<>`\x00-\x1f\x7f-\x9f]*)" % MAX_AUTHORITY_CHARS
 )
 FILESYSTEM_PATH_RULES = ("personal-workspace", "temporary-workspace")
+# One public address has "/home/" in its path: the authors' own copy of
+# Flajolet and Sedgewick's Analytic Combinatorics, cited with a "#page="
+# fragment the URL-path reading above ends before. In prose only, the
+# personal-workspace rule skips this exact string, with or without a
+# "#page=" fragment of digits, where it ends as a URL does: before
+# whitespace, a closing bracket or quote, or trailing ".,;:!" before one of
+# those or the end. Any other path, query, fragment, scheme or host is
+# checked as before.
+REVIEWED_URLS = ("https://ac.cs.princeton.edu/home/AC.pdf",)
+REVIEWED_URL = re.compile(
+    r"(?<![\w+.-])(?:"
+    + "|".join(re.escape(url) for url in REVIEWED_URLS)
+    + r")(?:#page=[0-9]+)?(?=[.,;:!]*(?:[\s)\]}>\"'`]|\Z))"
+)
+# What the personal-workspace match may run on to after a reviewed URL.
+REVIEWED_URL_TAIL = re.compile(r"[.,;:!)\]}]*")
 # Only a public-looking DNS authority earns the URL-path reading: no userinfo,
 # an optional numeric port, two or more valid labels, and an alphabetic or
 # punycode top-level label outside special-use and private-use suffixes.
@@ -300,10 +316,35 @@ def url_path_matches(pattern, text, start):
             yield match
 
 
+def reviewed_url_matches(matches, text, start):
+    """The matches, less those inside a reviewed URL in a prose region."""
+    spans = span = None
+    for match in matches:
+        if spans is None:
+            spans = (
+                (m.start(), REVIEWED_URL_TAIL.match(text, m.end()).end())
+                for begin, end in prose_regions(text, start)
+                for m in REVIEWED_URL.finditer(text, begin, end)
+            )
+            span = next(spans, None)
+        while span is not None and span[1] <= match.start():
+            span = next(spans, None)
+        inside = (
+            span is not None
+            and span[0] <= match.start()
+            and match.end() <= span[1]
+        )
+        if not inside:
+            yield match
+
+
 def rule_matches(rule, pattern, text, citation_start=None):
     """Matches of one rule after public-citation and URL-path recognition."""
     if citation_start is not None and rule in FILESYSTEM_PATH_RULES:
-        yield from url_path_matches(pattern, text, citation_start)
+        matches = url_path_matches(pattern, text, citation_start)
+        if rule == "personal-workspace":
+            matches = reviewed_url_matches(matches, text, citation_start)
+        yield from matches
         return
     if citation_start is None or rule != "internal-reference":
         yield from pattern.finditer(text)

@@ -1023,6 +1023,49 @@ class PublicUrlPaths(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.rules(text), [])
 
+    def test_one_reviewed_url_with_a_page_fragment(self):
+        self.assertEqual(
+            gate.REVIEWED_URLS, ("https://ac.cs.princeton.edu/home/AC.pdf",)
+        )
+        url = gate.REVIEWED_URLS[0]
+        for text in (
+            url,
+            url + "#page=12",
+            "[AC](" + url + "#page=12).",
+            "<" + url + "#page=3>",
+            "(" + url + "#page=7)",
+            "See " + url + "#page=1 and " + url + "#page=22.",
+            url + "#page=9, and more",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.rules(text), [])
+        host = "https://ac.cs.princeton.edu"
+        home = "/".join(["", "home", ""])
+        for text in (
+            host + home + "other.pdf#page=3",
+            url + ".bak#page=3",
+            "https://example.edu" + home + "AC.pdf#page=3",
+            url.replace("https://", "http://") + "#page=3",
+            url + "#page=x",
+            url + "#page=",
+            url + "#page=12x",
+            url + "#Page=12",
+            url + "#page=12&x=1",
+            url + "#page=1#page=2",
+            url + "#page=12)x",
+            "x" + url + "#page=3",
+            url.replace("https", "HTTPS", 1) + "#page=3",
+            url.replace("ac.cs", "AC.cs", 1) + "#page=3",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("personal-workspace", self.rules(text))
+        # Outside prose the address is a literal value, checked as before.
+        for text in (url, url + "#page=12"):
+            with self.subTest(text=text, scope=None):
+                self.assertIn(
+                    "personal-workspace", self.rules(text, scope=None)
+                )
+
     def test_public_url_authority_forms(self):
         for host in (
             "www.math.cmu.edu",
