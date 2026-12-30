@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/norm-sum-mul-prod-shifts-le.md"}], "id": "af_686a6e4cc2451a2c09ad0578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulChar.norm_sum_mul_prod_shifts_le"}}]}

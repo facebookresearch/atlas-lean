@@ -12,6 +12,7 @@ Gauss sums, Weyl and Vinogradov sums, incomplete exponential sums, Burgess bound
 - [Quadratic Gauss sums](quadratic-gauss-sums/README.md)
 - [Vinogradov's mean value theorem](vinogradov-s-mean-value-theorem/README.md)
 - [Watson's cosecant and cosine sums](watson-s-cosecant-and-cosine-sums/README.md)
+- [Character sums of products of shifts with one simple factor](norm-sum-mul-prod-shifts-le.md)
 - [Landsberg–Schaar relation](landsberg-schaar.md)
 - [Mittou's evaluation of a quadratic sum over congruent pairs](congruent-pair-quadratic-sum-eq-sub-dede.md)
 - [Roots-of-unity filter](roots-filter.md)
