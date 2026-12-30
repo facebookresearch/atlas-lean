@@ -34,6 +34,15 @@ asserted here.
 - [Stable matching](../../../GraphTheory/matchings-and-flows/stable-marriage-problem/is-stable-matching.md)
 - [Max Stable Matching Count](../../../Combinatorics/elementary-enumeration/counting-stable-matchings/max-stable-matching-count.md)
 
+## Proof depends on
+
+- [Stable bijections of two balanced blocks](stable-bijections-of-two-balanced-blocks.md): repeat a finite profile to obtain lower bounds.
+- [The least uniform exponential base for stable matching counts](the-least-uniform-exponential-base.md): a proposed sharp exponential growth rate must agree with this base. Its existence alone does not settle the question.
+
+## Expansion
+
+Check the source for the scope of the asymptotic question. Compare proposed upper bounds with repeated finite markets. Separate determination of the exponential base from any sharper control of the subexponential factor.
+
 ## Sources
 
 - Anna R. Karlin, Shayan Oveis Gharan and Robbie Weber, [*A Simply Exponential Upper Bound on the Maximum Number of Stable Matchings*](https://arxiv.org/abs/1711.01032v2), arXiv:1711.01032v2, §1, p. 2 and §5, p. 10, for the question. Accepted to STOC 2018 ([accepted-papers list](https://acm-stoc.org/stoc2018/STOC-2018-Accepted.html) read 20 December 2026).
