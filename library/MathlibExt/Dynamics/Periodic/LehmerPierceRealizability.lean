@@ -328,55 +328,6 @@ private theorem lprRealizable_of_forall_prime_local (u : ℕ → ℕ)
     Nat.finite_of_card_ne_zero (by rw [hcardF]; exact hu n hn)
   exact ⟨hfinF, hcardF⟩
 
-/-- Remainder respects equality up to multiples of a monic divisor. -/
-private theorem lprModEq (f a b : Polynomial ℤ) (hf : f.Monic) (h : f ∣ a - b) :
-    Polynomial.modByMonic a f = Polynomial.modByMonic b f := by
-  obtain ⟨k, hk⟩ := h
-  have hdeg : (Polynomial.modByMonic b f).degree < f.degree :=
-    Polynomial.degree_modByMonic_lt _ hf
-  have huniq := Polynomial.div_modByMonic_unique ((b /ₘ f) + k)
-    (Polynomial.modByMonic b f) hf
-    ⟨by
-      calc Polynomial.modByMonic b f + f * ((b /ₘ f) + k)
-          = (Polynomial.modByMonic b f + f * (b /ₘ f)) + f * k := by ring
-        _ = b + (a - b) := by rw [Polynomial.modByMonic_add_div b f, hk]
-        _ = a := by ring, hdeg⟩
-  exact huniq.2
-
-/-- Multiplying by a reduced factor stays reduced after one more reduction. -/
-private theorem lprModMulKey (f a b : Polynomial ℤ) (hf : f.Monic) :
-    Polynomial.modByMonic (a * (Polynomial.modByMonic b f)) f =
-      Polynomial.modByMonic (a * b) f := by
-  apply lprModEq _ _ _ hf
-  have hb := Polynomial.modByMonic_add_div b f
-  have hb' : Polynomial.modByMonic b f = b - f * (b /ₘ f) := by
-    calc Polynomial.modByMonic b f
-        = (Polynomial.modByMonic b f + f * (b /ₘ f)) - f * (b /ₘ f) := by ring
-      _ = b - f * (b /ₘ f) := by rw [hb]
-  refine ⟨-(a * (b /ₘ f)), ?_⟩
-  rw [hb']
-  ring
-
-/-- Subtraction distributes through the remainder (up to reduction). -/
-private theorem lprModSubKey (f a b : Polynomial ℤ) (hf : f.Monic) :
-    Polynomial.modByMonic (a - b) f =
-      Polynomial.modByMonic
-        ((Polynomial.modByMonic a f) - (Polynomial.modByMonic b f)) f := by
-  apply lprModEq _ _ _ hf
-  have ha := Polynomial.modByMonic_add_div a f
-  have hb := Polynomial.modByMonic_add_div b f
-  have ha' : Polynomial.modByMonic a f = a - f * (a /ₘ f) := by
-    calc Polynomial.modByMonic a f
-        = (Polynomial.modByMonic a f + f * (a /ₘ f)) - f * (a /ₘ f) := by ring
-      _ = a - f * (a /ₘ f) := by rw [ha]
-  have hb' : Polynomial.modByMonic b f = b - f * (b /ₘ f) := by
-    calc Polynomial.modByMonic b f
-        = (Polynomial.modByMonic b f + f * (b /ₘ f)) - f * (b /ₘ f) := by ring
-      _ = b - f * (b /ₘ f) := by rw [hb]
-  refine ⟨(a /ₘ f) - (b /ₘ f), ?_⟩
-  rw [ha', hb']
-  ring
-
 /-- Powers of "multiply by X mod f" act as multiplication by `X^n`. -/
 private theorem lprMulModLinear_pow (f : Polynomial ℤ) (hf : f.Monic) (n : ℕ)
     (p : ↥(Polynomial.degreeLT ℤ f.natDegree)) :
@@ -395,7 +346,9 @@ private theorem lprMulModLinear_pow (f : Polynomial ℤ) (hf : f.Monic) (n : ℕ
     have hexp : Polynomial.X^(n+1) * (p : Polynomial ℤ) =
         Polynomial.X^n * (Polynomial.X * (p : Polynomial ℤ)) := by ring
     rw [hexp]
-    exact lprModMulKey f _ _ hf
+    apply Polynomial.modByMonic_eq_of_dvd_sub hf
+    rw [← mul_sub]
+    exact dvd_mul_of_dvd_right (Polynomial.dvd_modByMonic_sub _ _) _
 
 /-- Multiplication by `X^n - 1 mod f` is `L^n - 1`. -/
 private theorem lprMulModLinear_sub (f : Polynomial ℤ) (hf : f.Monic) (n : ℕ) :
@@ -416,16 +369,7 @@ private theorem lprMulModLinear_sub (f : Polynomial ℤ) (hf : f.Monic) (n : ℕ
     (Polynomial.modByMonic_eq_self_iff hf).mpr hmem
   have hexp : (Polynomial.X^n - 1) * (p : Polynomial ℤ) =
       (Polynomial.X^n * (p : Polynomial ℤ)) - (p : Polynomial ℤ) := by ring
-  rw [hexp, lprModSubKey f _ _ hf, hself]
-  have hdeg : ((Polynomial.modByMonic (Polynomial.X^n * (p : Polynomial ℤ)) f) -
-      (p : Polynomial ℤ)).degree < f.degree := by
-    calc ((Polynomial.modByMonic (Polynomial.X^n * (p : Polynomial ℤ)) f) -
-          (p : Polynomial ℤ)).degree
-        ≤ max (Polynomial.modByMonic (Polynomial.X^n * (p : Polynomial ℤ)) f).degree
-          (p : Polynomial ℤ).degree := Polynomial.degree_sub_le _ _
-      _ < f.degree := max_lt_iff.mpr
-        ⟨Polynomial.degree_modByMonic_lt _ hf, hmem⟩
-  exact (Polynomial.modByMonic_eq_self_iff hf).mpr hdeg
+  rw [hexp, Polynomial.sub_modByMonic, hself]
 
 /-- The Lehmer--Pierce term as a matrix determinant. -/
 private theorem lprExistsMatrix (f : Polynomial ℤ) (hf : f.Monic) :
@@ -680,66 +624,15 @@ private noncomputable def lprKerEquiv (d : ℕ) (M : Matrix (Fin d) (Fin d) ℤ)
   rw [← hker]
   exact QuotientAddGroup.quotientKerEquivOfSurjective ψ hsurj
 
-/-- The integer quotient by the matrix range has card `|det|`. -/
-private theorem lprRangeCard (d : ℕ) (M : Matrix (Fin d) (Fin d) ℤ)
-    (hdet : M.det ≠ 0) :
-    Nat.card ((Fin d → ℤ) ⧸ (LinearMap.range (Matrix.mulVecLin M)).toAddSubgroup) =
-      M.det.natAbs := by
-  classical
-  have hQdet : (M.map (Int.castRingHom ℚ)).det ≠ 0 := by
-    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
-    exact Int.cast_ne_zero.mpr hdet
-  -- The integer matrix is injective, via injectivity over ℚ.
-  have hQinj : Function.Injective (Matrix.mulVecLin (M.map (Int.castRingHom ℚ))) := by
-    have hunit : IsUnit (M.map (Int.castRingHom ℚ)) :=
-      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hQdet)
-    exact Matrix.mulVec_injective_iff_isUnit.mpr hunit
-  have hcast : ∀ v : Fin d → ℤ,
-      Matrix.mulVecLin (M.map (Int.castRingHom ℚ)) ((Int.castRingHom ℚ) ∘ v) =
-        (Int.castRingHom ℚ) ∘ (Matrix.mulVecLin M v) := by
-    intro v
-    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
-    funext i
-    exact (RingHom.map_mulVec (Int.castRingHom ℚ) M v i).symm
-  have hinj : Function.Injective (Matrix.mulVecLin M) := by
-    intro a b hab
-    have h2 : Matrix.mulVecLin (M.map (Int.castRingHom ℚ))
-        ((Int.castRingHom ℚ) ∘ a) =
-        Matrix.mulVecLin (M.map (Int.castRingHom ℚ))
-          ((Int.castRingHom ℚ) ∘ b) := by
-      rw [hcast a, hcast b, hab]
-    have h3 := hQinj h2
-    funext i
-    have hi := congrFun h3 i
-    exact Int.cast_injective hi
-  -- The determinant computes the index.
-  let e := LinearEquiv.ofInjective (Matrix.mulVecLin M) hinj
-  have hcomp : (LinearMap.range (Matrix.mulVecLin M)).subtype ∘ₗ
-      AddMonoidHom.toIntLinearMap (e : (Fin d → ℤ) →+
-        ↥(LinearMap.range (Matrix.mulVecLin M))) = Matrix.mulVecLin M := by
-    apply LinearMap.ext
-    intro v
-    rfl
-  have htol : Matrix.mulVecLin M = Matrix.toLin' M := by
-    apply LinearMap.ext
-    intro v
-    rfl
-  have hdet2 : LinearMap.det ((LinearMap.range (Matrix.mulVecLin M)).subtype ∘ₗ
-      AddMonoidHom.toIntLinearMap (e : (Fin d → ℤ) →+
-        ↥(LinearMap.range (Matrix.mulVecLin M)))) = M.det := by
-    rw [hcomp, htol, LinearMap.det_toLin']
-  have hcard := Submodule.natAbs_det_equiv (LinearMap.range (Matrix.mulVecLin M)) e
-  rw [hdet2] at hcard
-  exact hcard.symm
-
 /-- Fixed points of a toral endomorphism are counted by `|det|`. -/
 private theorem lprTorusMapKerCard (d : ℕ) (M : Matrix (Fin d) (Fin d) ℤ)
     (hdet : M.det ≠ 0) :
     ∃ (_ : Finite ↥(AddMonoidHom.ker (lprTorusMap d M))),
       Nat.card ↥(AddMonoidHom.ker (lprTorusMap d M)) = M.det.natAbs := by
   have hcard : Nat.card ↥(AddMonoidHom.ker (lprTorusMap d M)) = M.det.natAbs := by
-    rw [← lprRangeCard d M hdet]
-    exact (Nat.card_congr (lprKerEquiv d M hdet).toEquiv).symm
+    rw [← Nat.card_congr (lprKerEquiv d M hdet).toEquiv, ← LinearMap.det_toLin' M]
+    exact (Submodule.natAbs_det_equiv (LinearMap.range M.mulVecLin)
+      (LinearEquiv.ofInjective M.mulVecLin (Matrix.mulVec_injective_of_det_ne_zero hdet))).symm
   exact ⟨Nat.finite_of_card_ne_zero
     (by rw [hcard]; exact Int.natAbs_ne_zero.mpr hdet), hcard⟩
 
@@ -1086,18 +979,6 @@ private theorem lprPrimeDvdFibPred (p : ℕ) (hp : Nat.Prime p)
   have hdiv := fib_prime_dvd_fib_of_legendre_sub p hp5 hp2lt
   simpa [hleg] using hdiv
 
-/-- Fibonacci lifting-the-exponent for an odd prime. -/
-private theorem lprFibLTE (p k : ℕ) (hp : Nat.Prime p) (hpodd : Odd p)
-    (hk : 1 ≤ k) (hdiv : p ∣ Nat.fib k) (j : ℕ) (hj : 1 ≤ j) :
-    padicValNat p (Nat.fib (j * k)) =
-      padicValNat p (Nat.fib k) + padicValNat p j := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    exact (by decide : ¬Odd (2 : ℕ)) hpodd
-  rw [mul_comm j k]
-  exact padicValNat_fib_mul p hp2 k hk hdiv j hj
-
 /-- Rank of apparition and the `p`-part formula for Fibonacci. -/
 private theorem lprFibApparition (p : ℕ) (hp : Nat.Prime p)
     (h5 : p % 5 = 1 ∨ p % 5 = 4) :
@@ -1108,10 +989,6 @@ private theorem lprFibApparition (p : ℕ) (hp : Nat.Prime p)
   have hp2ne : p ≠ 2 := by
     rintro rfl
     omega
-  have hpodd : Odd p := by
-    rcases hp.eq_two_or_odd with h | h
-    · exact absurd h hp2ne
-    · exact Nat.odd_iff.mpr h
   have : Fact p.Prime := ⟨hp⟩
   have hpred : 0 < p - 1 := by omega
   have hex : ∃ k, 0 < k ∧ p ∣ Nat.fib k :=
@@ -1166,9 +1043,7 @@ private theorem lprFibApparition (p : ℕ) (hp : Nat.Prime p)
         rw [h, mul_zero] at hn
         exact absurd hn (lt_irrefl 0)
       have ht1 : 1 ≤ t := Nat.pos_of_ne_zero ht0
-      have h := lprFibLTE p r hp hpodd (by omega : 1 ≤ r) hrdiv t ht1
-      rw [mul_comm t r] at h
-      rw [h]
+      rw [padicValNat_fib_mul p hp2ne r hr1 hrdiv t ht1]
       congr 1
       simp only [Nat.padicValNat_def]
       rw [Nat.multiplicity_mul (p := p) hr1.ne' ht0,
