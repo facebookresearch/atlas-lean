@@ -22,15 +22,12 @@ None.
 
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for the product of $e^{zx}$ with a polynomial in $x$ on $[0,1]$.
+- [The integral of a polynomial times an exponential on the unit interval](../real-functions/integration/integral-of-a-polynomial-times-an-exponential.md), for part 1 with the polynomial $x^s(1-x)^s$
+- [Uniqueness of Padé approximants](uniqueness-of-pade-approximants.md), for part 2 with $f=\exp$ and $m=n=s$
 
 ## Expansion
 
-A good expansion:
-
-- checks the formula for $N_s$ and the remainder against the Padé approximations of the exponential function in the book credited below, with an exact theorem and page;
-- gives a page to the repeated integration by parts of $x^s(1-x)^se^{zx}$ over $[0,1]$;
-- gives a page to the uniqueness in part 2, which holds for a general power series in place of the exponential function.
+The repeated integration by parts and the uniqueness have pages, linked above. It remains to compare the formula for $N_s$ and the remainder with the Padé approximations of the exponential function in the book credited below, with an exact theorem and page.
 
 ## Sources
 

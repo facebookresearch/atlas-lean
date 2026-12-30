@@ -22,6 +22,7 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Jackson's theorem for $k$ times continuously differentiable functions](jackson-theorem-for-differentiable-functions.md)
 - [Runge's theorem](runge.md)
 - [Diagonal Padé approximants of the exponential function](diagonal-pade-approximants-of-the-exponential.md)
+- [Uniqueness of Padé approximants](uniqueness-of-pade-approximants.md)
 - [Universal approximation theorem](universal-approximation.md)
 
 ## Related topics

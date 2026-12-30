@@ -6,6 +6,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [Integration of the derivative of a product](integration-of-the-derivative-of-a-product/README.md)
 - [Angle box of the unit torus](angle-box-of-the-unit-torus/README.md)
 - [Integral of a derivative on an ordered interval](integral-of-a-derivative-on-an-ordered-interval.md)
+- [The integral of a polynomial times an exponential on the unit interval](integral-of-a-polynomial-times-an-exponential.md)
 - [Evaluations of definite and improper integrals](evaluations-of-definite-and-improper-integrals/README.md)
 - [Conservative curve integrals](conservative-curve-integrals/README.md)
 - [Riemann, Riemann–Stieltjes and gauge integrals](riemann-stieltjes-and-gauge-integrals/README.md)
