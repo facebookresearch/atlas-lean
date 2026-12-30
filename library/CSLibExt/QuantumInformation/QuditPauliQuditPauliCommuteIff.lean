@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import MathlibExt.QuantumInformation.QuditPauli
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.Abel
 import CSLibExt.Coding.LinearCode
@@ -26,7 +27,8 @@ The private helpers `MathlibExt.QuantumInformation.QuditPauliWanted.phase_add` a
 `MathlibExt.QuantumInformation.QuditPauliWanted.phase_injective` give phase arithmetic and
 injectivity. `MathlibExt.QuantumInformation.QuditPauliWanted.pauli_apply` computes matrix entries,
 and `MathlibExt.QuantumInformation.QuditPauliWanted.pauli_mul` computes products. The proof
-cancels nonzero global phases by evaluating the common shifted matrix at the zero input.
+cancels the nonzero global phases, then the common shifted matrix, which has the entry `1` in the
+column of the zero input.
 
 ## Main results
 
@@ -49,10 +51,9 @@ namespace MathlibExt.QuantumInformation.QuditPauliWanted
 open Cslib.CodingTheory MathlibExt.QuantumInformation.QuditPauli
 
 private theorem phase_add (p : ℕ) [Fact p.Prime] (s t : ZMod p) :
-    omega p ^ (s + t).val = omega p ^ s.val * omega p ^ t.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact (pow_eq_pow_mod _
-    (Complex.isPrimitiveRoot_exp p (Fact.out : p.Prime).ne_zero).pow_eq_one).symm
+    omega p ^ (s + t).val = omega p ^ s.val * omega p ^ t.val :=
+  (AddChar.zmodChar p
+    (Complex.isPrimitiveRoot_exp p (NeZero.ne p)).pow_eq_one).map_add_eq_mul s t
 
 private theorem phase_injective (p : ℕ) [Fact p.Prime] :
     Function.Injective (fun s : ZMod p => omega p ^ s.val) := by
@@ -66,25 +67,12 @@ private theorem pauli_apply (p : ℕ) [Fact p.Prime]
     (n : ℕ) (a b y x : Fin n → F) :
     quditPauli p a b y x =
       if y = x + a then omega p ^ (Algebra.trace (ZMod p) F (b ⬝ᵥ x)).val else 0 := by
-  classical
-  simp only [quditPauli, Matrix.of_apply, quditZ, Matrix.mul_diagonal, quditX]
-  simp only [ite_mul, one_mul, zero_mul]
-  rw [Fintype.prod_ite_zero]
-  have hshift : (∀ i, y i = x i + a i) ↔ y = x + a := by
-    simp only [funext_iff, Pi.add_apply]
-  let χ : F →+ Additive ℂ :=
-    { toFun := fun z => Additive.ofMul (omega p ^ (Algebra.trace (ZMod p) F z).val)
-      map_zero' := by simp
-      map_add' := by
-        intro u v
-        change omega p ^ (Algebra.trace (ZMod p) F (u + v)).val =
-          omega p ^ (Algebra.trace (ZMod p) F u).val *
-            omega p ^ (Algebra.trace (ZMod p) F v).val
-        rw [map_add, phase_add] }
-  have hprod : omega p ^ (Algebra.trace (ZMod p) F (b ⬝ᵥ x)).val =
-      ∏ i, omega p ^ (Algebra.trace (ZMod p) F (b i * x i)).val :=
-    map_sum χ (fun i => b i * x i) Finset.univ
-  simp only [hshift, ← hprod]
+  simp only [quditPauli, Matrix.of_apply, quditZ, Matrix.mul_diagonal, quditX, ite_mul, one_mul,
+    zero_mul, Fintype.prod_ite_zero, funext_iff, Pi.add_apply]
+  congr 1
+  exact (map_sum ((AddChar.zmodChar p
+    (Complex.isPrimitiveRoot_exp p (NeZero.ne p)).pow_eq_one).toAddMonoidHom.comp
+      (Algebra.trace (ZMod p) F).toAddMonoidHom) (fun i => b i * x i) Finset.univ).symm
 
 private theorem pauli_mul (p : ℕ) [Fact p.Prime]
     (F : Type*) [Field F] [Fintype F] [DecidableEq F] [Algebra (ZMod p) F]
@@ -92,31 +80,13 @@ private theorem pauli_mul (p : ℕ) [Fact p.Prime]
     quditPauli p a b * quditPauli p a' b' =
       omega p ^ (Algebra.trace (ZMod p) F (b ⬝ᵥ a')).val •
         quditPauli p (a + a') (b + b') := by
-  classical
   ext y x
-  rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
-  simp only [pauli_apply p F n]
-  by_cases h : y = x + (a + a')
-  · rw [ite_eq_left h, Finset.sum_eq_single (x + a')]
-    · have hy : y = (x + a') + a := by rw [h, add_comm a a', ← add_assoc]
-      rw [ite_eq_left hy, ite_eq_left rfl]
-      have hsum : b ⬝ᵥ (x + a') + b' ⬝ᵥ x = b ⬝ᵥ a' + (b + b') ⬝ᵥ x := by
-        rw [dotProduct_add, add_dotProduct]
-        abel
-      rw [← phase_add, ← phase_add, ← map_add, ← map_add, hsum]
-    · intro z _ hz
-      rw [ite_eq_right hz, mul_zero]
-    · exact fun hmem => absurd (Finset.mem_univ _) hmem
-  · rw [ite_eq_right h, mul_zero]
-    apply Finset.sum_eq_zero
-    intro z _
-    by_cases hz : z = x + a'
-    · by_cases hy : y = z + a
-      · exfalso
-        apply h
-        rw [hy, hz, add_assoc, add_comm a' a]
-      · rw [ite_eq_right hy, zero_mul]
-    · rw [ite_eq_right hz, mul_zero]
+  simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, pauli_apply p F n, mul_ite,
+    mul_zero, Fintype.sum_ite_eq', add_assoc, add_comm a']
+  split_ifs
+  · rw [← phase_add, ← phase_add, ← map_add, ← map_add, dotProduct_add, add_dotProduct]
+    abel_nf
+  · rw [zero_mul]
 
 /-- **Commutation in the qudit error group.**
 Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra over `ZMod p`),
@@ -134,34 +104,11 @@ public theorem qudit_pauli_commute_iff (p : ℕ) [Fact p.Prime]
     (c c' : ZMod p) (a b a' b' : Fin n → F) :
     Commute (omega p ^ c.val • quditPauli p a b) (omega p ^ c'.val • quditPauli p a' b') ↔
       Algebra.trace (ZMod p) F (b ⬝ᵥ a' - b' ⬝ᵥ a) = 0 := by
-  classical
-  have hphase : omega p ^ c.val * omega p ^ c'.val ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (Complex.exp_ne_zero _))
-      (pow_ne_zero _ (Complex.exp_ne_zero _))
-  change (omega p ^ c.val • quditPauli p a b) *
-      (omega p ^ c'.val • quditPauli p a' b') =
-    (omega p ^ c'.val • quditPauli p a' b') *
-      (omega p ^ c.val • quditPauli p a b) ↔ _
-  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-    pauli_mul p F n, pauli_mul p F n]
-  simp only [smul_smul]
-  rw [add_comm a' a, add_comm b' b]
-  constructor
-  · intro h
-    have he := congrArg (fun M : Matrix (Fin n → F) (Fin n → F) ℂ => M (a + a') 0) h
-    simp only [Matrix.smul_apply, smul_eq_mul, pauli_apply p F n, zero_add,
-      ite_true, dotProduct_zero, map_zero, ZMod.val_zero, pow_zero, mul_one] at he
-    have hp : omega p ^ (Algebra.trace (ZMod p) F (b ⬝ᵥ a')).val =
-        omega p ^ (Algebra.trace (ZMod p) F (b' ⬝ᵥ a)).val := by
-      apply mul_left_cancel₀ hphase
-      simpa only [mul_assoc, mul_comm, mul_left_comm] using he
-    rw [map_sub, sub_eq_zero]
-    exact phase_injective p hp
-  · intro h
-    have ht : Algebra.trace (ZMod p) F (b ⬝ᵥ a') =
-        Algebra.trace (ZMod p) F (b' ⬝ᵥ a) := sub_eq_zero.mp (by simpa only [map_sub] using h)
-    rw [ht]
-    congr 1
-    simp only [mul_left_comm]
+  have hω (s : ZMod p) : omega p ^ s.val ≠ 0 := pow_ne_zero _ (Complex.exp_ne_zero _)
+  have hM : quditPauli p (a + a') (b + b') ≠ 0 := fun h => by
+    simpa [pauli_apply p F n] using congrFun₂ h (a + a') 0
+  rw [commute_iff_eq, smul_mul_smul_comm, smul_mul_smul_comm, mul_comm (omega p ^ c'.val),
+    smul_right_inj (mul_ne_zero (hω c) (hω c')), pauli_mul, pauli_mul, add_comm a', add_comm b',
+    smul_left_inj hM, (phase_injective p).eq_iff, map_sub, sub_eq_zero]
 
 end MathlibExt.QuantumInformation.QuditPauliWanted
