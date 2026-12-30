@@ -98,32 +98,15 @@ private lemma branch_right {E : Type*} [Field E] (f : E →+* E) (x : E)
     (hx : x * f x + x + 1 = 0) :
     x ≠ 0 ∧ x + 1 ≠ 0 ∧ f (f (f x)) = x ∧
       cubicProduct f x = 1 ∧ cubicProduct f (x + 1) = -1 := by
-  have h0 : x ≠ 0 := by
-    rintro rfl
-    simp at hx
-  have h1 : x + 1 ≠ 0 := by
-    intro h
-    have he : x = -1 := by linear_combination h
-    rw [he, map_neg, map_one] at hx
-    norm_num at hx
-  have hf : f x = -(x + 1) / x := by
-    apply (eq_div_iff h0).2
-    linear_combination hx
-  have hff : f (f x) = -1 / (x + 1) := by
-    rw [hf, map_div₀, map_neg, map_add, map_one, hf]
-    field_simp [h0, h1]
-    ring
-  have hfff : f (f (f x)) = x := by
-    rw [hff, map_div₀, map_neg, map_one, map_add, map_one, hf]
-    field_simp [h0, h1]
-    ring
-  refine ⟨h0, h1, hfff, ?_, ?_⟩
-  · rw [cubicProduct, hff, hf]
-    field_simp [h0, h1]
-  · simp only [cubicProduct, map_add, map_one]
-    rw [hff, hf]
-    field_simp [h0, h1]
-    ring
+  obtain ⟨h1, h0, h3, hp, hm⟩ := branch_left f (-(x + 1)) (by
+    simp only [map_neg, map_add, map_one]
+    linear_combination hx)
+  rw [neg_add, neg_add_cancel_right] at h0 hm
+  simp only [cubicProduct, map_neg, map_add, map_one] at h3 hp hm ⊢
+  refine ⟨neg_ne_zero.mp h0, neg_ne_zero.mp h1, ?_, ?_, ?_⟩
+  · linear_combination -h3
+  · linear_combination -hm
+  · linear_combination -hp
 
 private lemma doubling_seed {E : Type*} [Field E] (f : E →+* E)
     (h2 : (2 : E) ≠ 0) (z : E)
@@ -349,181 +332,37 @@ private lemma six_solutions {E : Type*} [Field E] (f : E →+* E)
     apply (mul_left_cancel₀ h2)
     linear_combination hh - h
   have ha21' : a * 2 + 1 ≠ 0 := by simpa [mul_comm] using ha21
-  have ham' : -1 + a ≠ 0 := by simpa [sub_eq_add_neg, add_comm] using ham
-  have ha2' : -2 - a ≠ 0 := by
-    rw [show -2 - a = -(a + 2) by ring]
-    exact neg_ne_zero.mpr ha2
-  have hr0 : r ≠ 0 := by
-    intro h
-    apply hd
-    simpa [h] using hr.symm
+  have hfa1 : f a + 1 = -1 / a := by rw [hfa]; field_simp; ring
+  have hfa2 : f a + 2 = (a - 1) / a := by rw [hfa]; field_simp; ring
+  have hfa21 : 2 * f a + 1 = -(a + 2) / a := by rw [hfa]; field_simp; ring
   let u := -(2 * a + 1) / (a + 2)
   let v := -a * (a + 2) / (2 * a + 1)
   let w := -a / (a + 1)
   let x := -(a + 1)
   let s := -(a + 1) + r
   let t := -(a + 1) - r
-  have hfu : f u = (a + 2) / (a - 1) := by
-    dsimp [u]
-    simp only [map_div₀, map_neg, map_add, map_mul, map_ofNat, map_one, hfa]
-    field_simp [ha0, ham, ham']
-    ring_nf
-    field_simp [ham']
-    ring
-  have hfv : f v = -(a + 1) * (a - 1) / (a * (a + 2)) := by
-    dsimp [v]
-    simp only [map_div₀, map_neg, map_add, map_mul, map_ofNat, map_one, hfa]
-    field_simp [ha0, ha2]
-    ring_nf
-    field_simp [ha2']
-    ring
-  have hfw : f w = -(a + 1) := by
-    dsimp [w]
-    simp only [map_div₀, map_neg, map_add, map_one, hfa]
-    field_simp [ha0]
-    ring
-  have hfx : f x = 1 / a := by
-    dsimp [x]
-    simp only [map_neg, map_add, map_one, hfa]
-    field_simp [ha0]
-    ring
-  have hfs : f s = (1 + r) / a := by
-    dsimp [s]
-    simp only [map_neg, map_add, map_one, hfa, hfra]
-    field_simp [ha0]
-    ring
-  have hft : f t = (1 - r) / a := by
-    dsimp [t]
-    simp only [map_neg, map_sub, map_add, map_one, hfa, hfra]
-    field_simp [ha0]
-    ring
-  have hu : branchForm f u 1 = 0 ∧ branchForm f u a = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hfu, hfa]
-    dsimp [u]
-    constructor <;> field_simp [ha0, ha2, ham] <;> ring
-  have hv : branchForm f 1 v = 0 ∧ branchForm f a v = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hfv, hfa]
-    dsimp [v]
-    constructor <;> field_simp [ha0, ha2, ha21, ha21'] <;> ring
-  have hw : branchForm f w 1 = 0 ∧ branchForm f a w = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hfw, hfa]
-    dsimp [w]
-    constructor <;> field_simp [ha0, ha1] <;> ring
-  have hx : branchForm f x 1 = 0 ∧ branchForm f a x = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hfx, hfa]
-    dsimp [x]
-    constructor <;> field_simp [ha0] <;> ring
-  have hs : branchForm f 1 s = 0 ∧ branchForm f s a = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hfs, hfa]
-    dsimp [s]
-    constructor <;> field_simp [ha0] <;> linear_combination hr
-  have ht : branchForm f 1 t = 0 ∧ branchForm f t a = 0 := by
-    dsimp [branchForm]
-    rw [map_one, hft, hfa]
-    dsimp [t]
-    constructor <;> field_simp [ha0] <;> linear_combination hr
-  have huv : u ≠ v := by
-    intro he
-    have he' : (a - 1) * (a ^ 2 + a + 1) = 0 := by
-      dsimp [u, v] at he
-      field_simp [ha2, ha21, ha21'] at he
-      linear_combination he
-    exact mul_ne_zero ham hd he'
-  have huw : u ≠ w := by
-    intro he
-    apply hd
-    dsimp [u, w] at he
-    field_simp [ha2, ha1] at he
-    linear_combination -he
-  have hux : u ≠ x := by
-    intro he
-    apply hd
-    dsimp [u, x] at he
-    field_simp [ha2] at he
-    linear_combination he
-  have hvw : v ≠ w := by
-    intro he
-    apply hd
-    dsimp [v, w] at he
-    field_simp [ha21, ha21', ha1] at he
-    linear_combination -he
-  have hvx : v ≠ x := by
-    intro he
-    apply hd
-    dsimp [v, x] at he
-    field_simp [ha21, ha21'] at he
-    linear_combination he
-  have hwx : w ≠ x := by
-    intro he
-    apply hd
-    dsimp [w, x] at he
-    field_simp [ha1] at he
-    linear_combination he
-  let Q : E → E := fun y => y ^ 2 + 2 * (a + 1) * y + a
-  have hQu : Q u ≠ 0 := by
-    intro he
-    have he' : 3 * (a + 1) * (a ^ 2 + a + 1) = 0 := by
-      dsimp [Q, u] at he
-      field_simp [ha2] at he
-      linear_combination -he
-    exact mul_ne_zero (mul_ne_zero h3 ha1) hd he'
-  have hQv : Q v ≠ 0 := by
-    intro he
-    have he' : 3 * a * (a + 1) * (a ^ 2 + a + 1) = 0 := by
-      dsimp [Q, v] at he
-      field_simp [ha21, ha21'] at he
-      linear_combination -he
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero h3 ha0) ha1) hd he'
-  have hQw : Q w ≠ 0 := by
-    intro he
-    have he' : a * (a ^ 2 + a + 1) = 0 := by
-      dsimp [Q, w] at he
-      field_simp [ha1] at he
-      linear_combination -he
-    exact mul_ne_zero ha0 hd he'
-  have hQx : Q x ≠ 0 := by
-    intro he
-    apply hd
-    dsimp [Q, x] at he
-    linear_combination -he
-  have hQs : Q s = 0 := by dsimp [Q, s]; linear_combination hr
-  have hQt : Q t = 0 := by dsimp [Q, t]; linear_combination hr
-  have hst : s ≠ t := by
-    intro he
-    have : 2 * r = 0 := by dsimp [s, t] at he; linear_combination he
-    exact mul_ne_zero h2 hr0 this
-  let U : Finset E := {u, v, w, x}
-  let V : Finset E := {s, t}
-  have hU : U.card = 4 := by
-    simp [U, huv, huw, hux, hvw, hvx, hwx]
-  have hV : V.card = 2 := by simp [V, hst]
-  have hUV : Disjoint U V := by
-    rw [Finset.disjoint_left]
-    intro y hy hz
-    have hny : Q y ≠ 0 := by
-      simp only [U, Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl | rfl
-      · exact hQu
-      · exact hQv
-      · exact hQw
-      · exact hQx
-    have hzy : Q y = 0 := by
-      simp only [V, Finset.mem_insert, Finset.mem_singleton] at hz
-      rcases hz with rfl | rfl
-      · exact hQs
-      · exact hQt
-    exact hny hzy
-  refine ⟨U ∪ V, by rw [Finset.card_union_of_disjoint hUV, hU, hV], ?_⟩
+  have hnodup : [u, v, w, x, s, t].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      not_false_eq_true, List.nodup_nil, and_true, u, v, w, x, s, t]
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> grind
+  obtain ⟨hu, hv, hw, hx, hs, ht⟩ :
+      (branchForm f u 1 = 0 ∧ branchForm f u a = 0) ∧
+      (branchForm f 1 v = 0 ∧ branchForm f a v = 0) ∧
+      (branchForm f w 1 = 0 ∧ branchForm f a w = 0) ∧
+      (branchForm f x 1 = 0 ∧ branchForm f a x = 0) ∧
+      (branchForm f 1 s = 0 ∧ branchForm f s a = 0) ∧
+      (branchForm f 1 t = 0 ∧ branchForm f t a = 0) := by
+    simp only [branchForm, u, v, w, x, s, t, map_div₀, map_neg, map_sub, map_add, map_mul,
+      map_ofNat, map_one, hfa1, hfa2, hfa21, hfra]
+    rw [hfa]
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
+      field_simp <;> first | ring1 | linear_combination hr
+  refine ⟨[u, v, w, x, s, t].toFinset, List.toFinset_card_of_nodup hnodup, ?_⟩
   intro y hy
   apply norms_of_pair f a y hab.2.2.2.1
   all_goals
-    simp only [Finset.mem_union, U, V, Finset.mem_insert, Finset.mem_singleton] at hy
-    rcases hy with (rfl | rfl | rfl | rfl) | (rfl | rfl)
+    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hy
+    rcases hy with rfl | rfl | rfl | rfl | rfl | rfl
   · exact Or.inl hu.1
   · exact Or.inr hv.1
   · exact Or.inl hw.1
