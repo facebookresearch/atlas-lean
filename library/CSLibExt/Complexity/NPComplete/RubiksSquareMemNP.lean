@@ -10,11 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RubiksSquareDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
 import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolyTimeKit.List
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Algebra.Group.Nat.Even
@@ -23,7 +22,9 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.List.Enum
 import Mathlib.Data.Set.List
+import Mathlib.Tactic.FunProp
 
 /-!
 # RUBIK'S SQUARE belongs to NP
@@ -46,7 +47,7 @@ is a pair of a Boolean (`false` for a row, `true` for a column) and an index bel
 namespace MetaMathlibExt.Complexity.NPComplete.RubiksSquare
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
 
 /-! ### Flips as parity bits -/
 
@@ -490,17 +491,8 @@ private theorem parities_eq (w : List (Move n)) (x y : Fin n) :
 private theorem all_zipIdx {α : Type} {l : List α} (hl : l.length = n) (P : α × ℕ → Bool)
     (d : α) : l.zipIdx.all P = true ↔ ∀ x : Fin n, P (l.getD x d, x) = true := by
   subst hl
-  rw [List.all_eq_true]
-  constructor
-  · intro h x
-    refine h _ ?_
-    rw [List.mem_zipIdx_iff_getElem?, List.getD_eq_getElem _ _ x.2]
-    simp
-  · rintro h ⟨a, j⟩ hm
-    rw [List.mem_zipIdx_iff_getElem?] at hm
-    obtain ⟨hj, he⟩ := List.getElem?_eq_some_iff.1 hm
-    have := h ⟨j, hj⟩
-    rwa [List.getD_eq_getElem _ _ hj, he] at this
+  rw [List.all_eq_true, List.forall_mem_zipIdx', Fin.forall_iff]
+  simp +contextual only [List.getD_eq_getElem]
 
 private theorem side_iff {l : List ℕ} : side n l = true ↔ l.length = n ∧ ∀ c ∈ l, c < 6 := by
   simp [side]
@@ -628,7 +620,7 @@ private theorem length_encode_flips {N : ℕ} {w : List (Move n)} (hw : w.length
     rcases m with j | j <;> have := hj j <;>
       simp only [code, PolyRaw.encode_pair, PolyRaw.encode_bool, List.length_append, length_delimit,
         List.length_singleton, BinaryNatEncoding.length_bitEncode] <;> omega
-  refine (MaximumLeafSpanningTree.length_encode_list_le _ (B := n + 3)
+  refine (length_bitEncode_list_le (m := n + 3)
     (List.forall_mem_map.2 fun m _ => hc m)).trans ?_
   rw [List.length_map]
   exact Nat.mul_le_mul hw (by omega)
@@ -696,49 +688,28 @@ end Correct
 
 section Poly
 
-variable {α : Type} [BitstringEncoding α]
+attribute [local fun_prop] IsPolyTime PolyTime.polyId PolyTime.const IsPolyTime.comp
+  PolyTime.pair polyFst polySnd polyAnd polyNot polyIf polyIfProp polyLtNat polyEqNat
+  polyAddNat polySubNat polyListAppend polyListLength
 
-private theorem polyAnd {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a && q a := PolyRaw.boolOp and hp hq
+variable {α β : Type} [encA : BitstringEncoding α] [encB : BitstringEncoding β]
 
-private theorem polyNot {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => !p a :=
-  PolyRaw.boolOp (fun b _ => !b) hp hp
+@[local fun_prop]
+private theorem polyZipIdx {l : α → List β} (hl : IsPolyTime l) :
+    IsPolyTime fun a => (l a).zipIdx :=
+  hl.comp PolyRaw.zipIdx.isPolyTime
 
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (PolyRaw.pair hf hg).comp PolyRaw.natEq
+variable [decA : Decodable α]
 
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (PolyRaw.pair hf hg).comp PolyRaw.natLt
+@[local fun_prop]
+private theorem polyAll [decB : Decodable β] {l : α → List β} {p : α → β → Bool}
+    (hl : IsPolyTime l) (hp : IsPolyTime fun q : α × β => p q.1 q.2) :
+    IsPolyTime fun a => (l a).all (p a) :=
+  polyListAll (g := fun q : α × β => p q.1 q.2) PolyTime.polyId hl hp
 
-private theorem polySub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a - g a := (PolyRaw.pair hf hg).comp BinaryNatArith.natSub_raw
-
-private theorem polyAll {δ : Type} [BitstringEncoding δ] {h : α → List δ} {f : α → δ → Bool}
-    (hh : PolyRaw h) (hf : PolyRaw fun p : α × δ => f p.1 p.2) :
-    PolyRaw fun a => (h a).all (f a) := by
-  have h₁ := PolyRaw.listFlatMap (f := fun a d => if f a d then [] else [true]) hh
-    (PolyRaw.ite hf PolyRaw.nil (PolyRaw.const [true]))
-  refine (h₁.comp (PolyRaw.of_bits polyIsEmpty)).congr fun a => ?_
-  induction h a with
-  | nil => rfl
-  | cons d l ih =>
-    rw [List.flatMap_cons, List.all_cons, ← ih]
-    cases f a d <;> simp
-
-private theorem polyFlipCubie : PolyRaw flipCubie := by
-  have hq : PolyRaw fun q : Cubie × Flip => q.1 := PolyRaw.fst
-  have hm : PolyRaw fun q : Cubie × Flip => q.2 := PolyRaw.snd
-  have hx := hq.comp PolyRaw.fst
-  have hy := (hq.comp PolyRaw.snd).comp PolyRaw.fst
-  have hr := ((hq.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
-  have hc := ((hq.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd
-  have hj := hm.comp PolyRaw.snd
-  have h := PolyRaw.ite (hm.comp PolyRaw.fst)
-    (PolyRaw.ite (polyEq hj (PolyRaw.ite hr (hx.comp PolyRaw.snd) (hx.comp PolyRaw.fst)))
-      (PolyRaw.pair hx (PolyRaw.pair hy (PolyRaw.pair hr (polyNot hc)))) hq)
-    (PolyRaw.ite (polyEq hj (PolyRaw.ite hc (hy.comp PolyRaw.snd) (hy.comp PolyRaw.fst)))
-      (PolyRaw.pair hx (PolyRaw.pair hy (PolyRaw.pair (polyNot hr) hc))) hq)
-  exact h.congr fun q => by simp only [flipCubie, decide_eq_true_eq]
+private theorem polyFlipCubie : IsPolyTime flipCubie := by
+  unfold flipCubie
+  fun_prop
 
 private theorem length_encode_foldl (l : List Flip) (q : Cubie) :
     (bitEncode (l.foldl (fun q m => flipCubie (q, m)) q)).length = (bitEncode q).length := by
@@ -749,128 +720,56 @@ private theorem length_encode_foldl (l : List Flip) (q : Cubie) :
     unfold flipCubie
     split_ifs <;> simp [PolyRaw.encode_prod, PolyRaw.encode_bool]
 
-private theorem polyParities {n x y : α → ℕ} {l : α → List Flip} (hn : PolyRaw n) (hl : PolyRaw l)
-    (hx : PolyRaw x) (hy : PolyRaw y) : PolyRaw fun a => parities (n a) (l a) (x a) (y a) := by
-  have hf := PolyRaw.foldl polyFlipCubie Polynomial.X fun q l => by
-    rw [length_encode_foldl, PolyRaw.encode_pair q l, Polynomial.eval_X, List.length_append,
-      length_delimit]
-    omega
-  have hz {z : α → ℕ} (hz : PolyRaw z) : PolyRaw fun a => (z a, n a - (z a + 1)) :=
-    PolyRaw.pair hz (polySub hn (hz.comp PolyRaw.succ))
-  exact (((PolyRaw.pair (PolyRaw.pair (hz hx) (PolyRaw.pair (hz hy)
-    (PolyRaw.const (false, false)))) hl).comp hf).comp PolyRaw.snd).comp PolyRaw.snd
+private theorem polyParities {n x y : α → ℕ} {l : α → List Flip} (hn : IsPolyTime n)
+    (hl : IsPolyTime l) (hx : IsPolyTime x) (hy : IsPolyTime y) :
+    IsPolyTime fun a => parities (n a) (l a) (x a) (y a) := by
+  let start (a : α) : Cubie := ((x a, n a - (x a + 1)), (y a, n a - (y a + 1)), false, false)
+  have hs : IsPolyTime start := by unfold start; fun_prop
+  obtain ⟨p, hp⟩ := polyLengthBound hs
+  refine polySnd (polySnd (polyFoldl (f := fun q : α × Cubie × Flip => flipCubie q.2)
+    PolyTime.polyId hl hs (PolyTime.snd.comp polyFlipCubie) p ?_))
+  intro a j _
+  rw [length_encode_foldl]
+  exact hp a
 
+@[local fun_prop]
 private theorem polyCell {n b₁ b₂ x y e : α → ℕ} {l : α → List Flip} (g : Bool → Bool → Bool)
-    (hn : PolyRaw n) (hl : PolyRaw l) (h₁ : PolyRaw b₁) (h₂ : PolyRaw b₂) (hx : PolyRaw x)
-    (hy : PolyRaw y) (he : PolyRaw e) :
-    PolyRaw fun a => cell (n a) (l a) g (b₁ a) (b₂ a) (x a) (y a) (e a) := by
+    (hn : IsPolyTime n) (hl : IsPolyTime l) (h₁ : IsPolyTime b₁) (h₂ : IsPolyTime b₂)
+    (hx : IsPolyTime x) (hy : IsPolyTime y) (he : IsPolyTime e) :
+    IsPolyTime fun a => cell (n a) (l a) g (b₁ a) (b₂ a) (x a) (y a) (e a) := by
   have hs := polyParities hn hl hx hy
-  exact polyEq he
-    (PolyRaw.ite (PolyRaw.boolOp g (hs.comp PolyRaw.fst) (hs.comp PolyRaw.snd)) h₁ h₂)
+  have hg : IsPolyTime fun p : Bool × Bool => g p.1 p.2 :=
+    (PolyRaw.boolOp g PolyRaw.fst PolyRaw.snd).isPolyTime
+  exact polyEqNat he (polyIf (hs.comp hg) h₁ h₂)
 
-private theorem polySide {n : α → ℕ} {l : α → List ℕ} (hn : PolyRaw n) (hl : PolyRaw l) :
-    PolyRaw fun a => side (n a) (l a) :=
-  polyAnd (polyEq (hl.comp PolyRaw.length) hn)
-    (polyAll (f := fun _ c => decide (c < 6)) hl (polyLt PolyRaw.snd (PolyRaw.const 6)))
-
+@[local fun_prop]
 private theorem polyFits {i : α → RubiksSquareInstance} {l : α → List Flip} {k : α → Colours}
-    (hi : PolyRaw i) (hl : PolyRaw l) (hk : PolyRaw k) :
-    PolyRaw fun a => fits (i a) (l a) (k a) := by
-  have hi₁ := hi.comp PolyRaw.snd
-  have hi₂ := hi₁.comp PolyRaw.snd
-  have hi₃ := hi₂.comp PolyRaw.snd
-  have hi₄ := hi₃.comp PolyRaw.snd
-  have hi₅ := hi₄.comp PolyRaw.snd
-  have hi₆ := hi₅.comp PolyRaw.snd
-  have hn := hi.comp PolyRaw.fst
-  have hn' := polySub hn (PolyRaw.const 1)
-  have hk₁ := hk.comp PolyRaw.snd
-  have hk₂ := hk₁.comp PolyRaw.snd
-  have hk₃ := hk₂.comp PolyRaw.snd
-  have hk₄ := hk₃.comp PolyRaw.snd
-  have hF {β : Type} [BitstringEncoding β] {f : α → β} (hf : PolyRaw f) :
-      PolyRaw fun p : α × (ℕ × ℕ) => f p.1 := PolyRaw.fst.comp hf
-  have hF₂ {β : Type} [BitstringEncoding β] {f : α → β} (hf : PolyRaw f) :
-      PolyRaw fun p : (α × (List ℕ × ℕ)) × (ℕ × ℕ) => f p.1.1 :=
-    (PolyRaw.fst.comp PolyRaw.fst).comp hf
-  have hv : PolyRaw fun p : α × (ℕ × ℕ) => p.2.1 := PolyRaw.snd.comp PolyRaw.fst
-  have hj : PolyRaw fun p : α × (ℕ × ℕ) => p.2.2 := PolyRaw.snd.comp PolyRaw.snd
-  have face {L : α → List (List ℕ)} {b₁ b₂ : α → ℕ} (hL : PolyRaw L) (h₁ : PolyRaw b₁)
-      (h₂ : PolyRaw b₂) : PolyRaw fun a => (L a).zipIdx.all fun r => r.1.zipIdx.all fun e =>
-        cell (i a).1 (l a) (· == ·) (b₁ a) (b₂ a) e.2 r.2 e.1 :=
-    polyAll (hL.comp PolyRaw.zipIdx) (polyAll ((PolyRaw.snd.comp PolyRaw.fst).comp PolyRaw.zipIdx)
-      (polyCell _ (hF₂ hn) (hF₂ hl) (hF₂ h₁) (hF₂ h₂) (PolyRaw.snd.comp PolyRaw.snd)
-        ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd) (PolyRaw.snd.comp PolyRaw.fst)))
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd
-    (face (hi₁.comp PolyRaw.fst) (hk.comp PolyRaw.fst) (hk₁.comp PolyRaw.fst))
-    (face (hi₂.comp PolyRaw.fst) (hk₁.comp PolyRaw.fst) (hk.comp PolyRaw.fst)))
-    (polyAll ((hi₃.comp PolyRaw.fst).comp PolyRaw.zipIdx) (polyCell _ (hF hn) (hF hl)
-      (hF (hk₃.comp PolyRaw.fst)) (hF (hk₂.comp PolyRaw.fst)) (hF hn') hj hv)))
-    (polyAll ((hi₄.comp PolyRaw.fst).comp PolyRaw.zipIdx) (polyCell _ (hF hn) (hF hl)
-      (hF (hk₂.comp PolyRaw.fst)) (hF (hk₃.comp PolyRaw.fst)) (PolyRaw.const 0) hj hv)))
-    (polyAll ((hi₅.comp PolyRaw.fst).comp PolyRaw.zipIdx) (polyCell _ (hF hn) (hF hl)
-      (hF (hk₄.comp PolyRaw.snd)) (hF (hk₄.comp PolyRaw.fst)) hj (hF hn') hv)))
-    (polyAll ((hi₆.comp PolyRaw.fst).comp PolyRaw.zipIdx) (polyCell _ (hF hn) (hF hl)
-      (hF (hk₄.comp PolyRaw.fst)) (hF (hk₄.comp PolyRaw.snd)) hj (PolyRaw.const 0) hv))
+    (hi : IsPolyTime i) (hl : IsPolyTime l) (hk : IsPolyTime k) :
+    IsPolyTime fun a => fits (i a) (l a) (k a) := by
+  unfold fits
+  fun_prop
+
+@[local fun_prop]
+private theorem polyShape : IsPolyTime shape := by
+  unfold shape side
+  fun_prop
+
+@[local fun_prop]
+private theorem polyDistinct : IsPolyTime distinct := by
+  unfold distinct
+  fun_prop
+
+@[local fun_prop]
+private theorem polyPlacements : IsPolyTime placements := by
+  unfold placements
+  fun_prop
+
+private theorem polyCheck : IsPolyTime check := by
+  unfold check
+  simp only [List.any_eq_not_all_not]
+  fun_prop
 
 end Poly
-
-private theorem polyShape : PolyRaw shape := by
-  have hn : PolyRaw fun i : RubiksSquareInstance => i.1 := PolyRaw.fst
-  have hi₁ : PolyRaw fun i : RubiksSquareInstance => i.2 := PolyRaw.snd
-  have hi₂ := hi₁.comp PolyRaw.snd
-  have hi₃ := hi₂.comp PolyRaw.snd
-  have hi₄ := hi₃.comp PolyRaw.snd
-  have hi₅ := hi₄.comp PolyRaw.snd
-  have hi₆ := hi₅.comp PolyRaw.snd
-  have face {L : RubiksSquareInstance → List (List ℕ)} (hL : PolyRaw L) :
-      PolyRaw fun i => decide ((L i).length = i.1) && (L i).all (side i.1) :=
-    polyAnd (polyEq (hL.comp PolyRaw.length) hn)
-      (polyAll hL (polySide (PolyRaw.fst.comp hn) PolyRaw.snd))
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyLt (PolyRaw.const 0) hn)
-    (face (hi₁.comp PolyRaw.fst))) (face (hi₂.comp PolyRaw.fst)))
-    (polySide hn (hi₃.comp PolyRaw.fst))) (polySide hn (hi₄.comp PolyRaw.fst)))
-    (polySide hn (hi₅.comp PolyRaw.fst))) (polySide hn (hi₆.comp PolyRaw.fst))
-
-private theorem polyDistinct : PolyRaw distinct := by
-  have h₁ : PolyRaw fun k : Colours => k.1 := PolyRaw.fst
-  have hk₁ : PolyRaw fun k : Colours => k.2 := PolyRaw.snd
-  have hk₂ := hk₁.comp PolyRaw.snd
-  have hk₃ := hk₂.comp PolyRaw.snd
-  have hk₄ := hk₃.comp PolyRaw.snd
-  have h₂ := hk₁.comp PolyRaw.fst
-  have h₃ := hk₂.comp PolyRaw.fst
-  have h₄ := hk₃.comp PolyRaw.fst
-  have h₅ := hk₄.comp PolyRaw.fst
-  have h₆ := hk₄.comp PolyRaw.snd
-  have ne {f g : Colours → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-      PolyRaw fun k => !decide (f k = g k) := polyNot (polyEq hf hg)
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (polyAnd
-    (polyAnd (polyAnd (polyAnd (polyAnd (ne h₁ h₂) (ne h₁ h₃)) (ne h₁ h₄)) (ne h₁ h₅)) (ne h₁ h₆))
-    (ne h₂ h₃)) (ne h₂ h₄)) (ne h₂ h₅)) (ne h₂ h₆)) (ne h₃ h₄)) (ne h₃ h₅)) (ne h₃ h₆)) (ne h₄ h₅))
-    (ne h₄ h₆)) (ne h₅ h₆)
-
-private theorem polyPlacements : PolyRaw placements :=
-  (PolyRaw.const _).append
-    (PolyRaw.ite (polyEq PolyRaw.id (PolyRaw.const 1)) (PolyRaw.const _) PolyRaw.nil)
-
-private theorem polyCheck : PolyRaw check := by
-  have hi : PolyRaw fun p : RubiksSquareInstance × Certificate => p.1 := PolyRaw.fst
-  have hc : PolyRaw fun p : RubiksSquareInstance × Certificate => p.2 := PolyRaw.snd
-  have hn := hi.comp PolyRaw.fst
-  have hb := ((((((hi.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp
-    PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd
-  have hl₁ := hc.comp PolyRaw.fst
-  have hl₂ := (hc.comp PolyRaw.snd).comp PolyRaw.fst
-  have hk₂ := (hc.comp PolyRaw.snd).comp PolyRaw.snd
-  have hany : PolyRaw fun p : RubiksSquareInstance × Certificate =>
-      (placements p.1.1).any fun k => fits p.1 p.2.1 k :=
-    (polyNot (polyAll (hn.comp polyPlacements) (polyNot (polyFits (PolyRaw.fst.comp hi)
-      (PolyRaw.fst.comp hl₁) PolyRaw.snd)))).congr fun p => List.any_eq_not_all_not.symm
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd (hi.comp polyShape)
-    (polyAll (PolyRaw.append hl₁ hl₂) (polyLt (PolyRaw.snd.comp PolyRaw.snd)
-      (PolyRaw.fst.comp hn)))) hany) (polyLt (hl₂.comp PolyRaw.length) (hb.comp PolyRaw.succ)))
-    (hk₂.comp polyDistinct)) (polyFits hi hl₂ hk₂)
 
 /-! ### Membership in NP -/
 
@@ -878,33 +777,17 @@ private theorem polyCheck : PolyRaw check := by
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := RubiksSquareInstance × Certificate) (delimit q.1 ++ q.2)).elim false check
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hcn := polyCanonical_nat
-  have hdn := polyDecodable_nat
-  have hcl := polyCanonical_list hcn
-  have hdl := polyDecodable_list hdn
-  have hcm := polyCanonical_list (polyCanonical_prod polyCanonical_bool hcn)
-  have hdm := polyDecodable_list (polyDecodable_prod polyDecodable_bool hdn)
-  have hc : PolyCanonical (RubiksSquareInstance × Certificate) :=
-    polyCanonical_prod (polyCanonical_prod hcn (polyCanonical_prod (polyCanonical_list hcl)
-      (polyCanonical_prod (polyCanonical_list hcl) (polyCanonical_prod hcl (polyCanonical_prod hcl
-        (polyCanonical_prod hcl (polyCanonical_prod hcl hcn)))))))
-      (polyCanonical_prod hcm (polyCanonical_prod hcm (polyCanonical_prod hcn (polyCanonical_prod
-        hcn (polyCanonical_prod hcn (polyCanonical_prod hcn (polyCanonical_prod hcn hcn)))))))
-  have hd : PolyDecodable (RubiksSquareInstance × Certificate) :=
-    polyDecodable_prod (polyDecodable_prod hdn (polyDecodable_prod (polyDecodable_list hdl)
-      (polyDecodable_prod (polyDecodable_list hdl) (polyDecodable_prod hdl (polyDecodable_prod hdl
-        (polyDecodable_prod hdl (polyDecodable_prod hdl hdn)))))))
-      (polyDecodable_prod hdm (polyDecodable_prod hdm (polyDecodable_prod hdn (polyDecodable_prod
-        hdn (polyDecodable_prod hdn (polyDecodable_prod hdn (polyDecodable_prod hdn hdn)))))))
-  exact (PolyTime.comp2 (PolyTime.fst.comp StreamScan.polyDelimit) PolyTime.snd
-    PolyTime.append).comp (PolyRaw.decodeElim hc hd polyCheck false)
+private theorem polyVerify : IsPolyTime verify :=
+  (PolyTime.comp2 (PolyTime.fst.comp StreamScan.polyDelimit) PolyTime.snd
+    PolyTime.append).comp (polyDecodeThen polyCheck false)
 
 private theorem verify_eq (x w : List Bool) :
     verify (x, w) = (bitDecode (α := RubiksSquareInstance) x).elim false fun i =>
       (bitDecode (α := Certificate) w).elim false fun c => check (i, c) := by
-  rw [verify, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    Option.bind_some]
+  unfold verify
+  conv_lhs => arg 1; whnf
+  rw [undelimit_delimit]
+  dsimp only
   cases bitDecode (α := RubiksSquareInstance) x <;> cases bitDecode (α := Certificate) w <;> rfl
 
 /-- **RUBIK'S SQUARE belongs to NP.** A yes-instance has a polynomially bounded certificate
