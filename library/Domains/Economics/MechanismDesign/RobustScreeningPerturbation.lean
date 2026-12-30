@@ -40,10 +40,13 @@ prior `δ`-close to a prior `π` exceeds the expected payment of `t` under `π` 
 
 ## References
 
-* The repository page [Optimal screening profit is continuous and robust to small type perturbations](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/information-economics-and-contracts/screening/robust-multidimensional-screening/optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md),
-  which credits G. Carroll, "Robustness and separation in multidimensional screening",
-  *Econometrica* 85(2) (2017), 453–488, Section 4.1, Lemma 4.2, with the proof in the Appendix, and
-  Lemma 4.3, due to Madarász and Prat (2012) (not read; unverified).
+* The repository page
+  `optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md` in the folder
+  `robust-multidimensional-screening` under
+  `graph/roadmap/Economics/information-economics-and-contracts/screening`, which credits G. Carroll,
+  "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488,
+  Section 4.1, Lemma 4.2, with the proof in the Appendix, and Lemma 4.3, due to Madarász and Prat
+  (2012) (not read; unverified).
 -/
 
 public section
@@ -126,10 +129,13 @@ lie in the same $S_k$, and $\pi(S_k) = \pi'(S_k)$ for each $k$.
 For $\delta \le 0$ no two distributions are $\delta$-close, since every type is at distance $0$
 from itself. The Lean form is introduced here.
 
-Source: as defined on the repository page [Optimal screening profit is continuous and robust to small type perturbations](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/information-economics-and-contracts/screening/robust-multidimensional-screening/optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md),
-which credits G. Carroll, "Robustness and separation in multidimensional screening",
-*Econometrica* 85(2) (2017), 453–488, Section 4.1, Lemma 4.2, with the proof in the Appendix, and
-Lemma 4.3, due to Madarász and Prat (2012) (not read; unverified). -/
+Source: as defined on the repository page
+`optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md` in the folder
+`robust-multidimensional-screening` under
+`graph/roadmap/Economics/information-economics-and-contracts/screening`, which credits G. Carroll,
+"Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488,
+Section 4.1, Lemma 4.2, with the proof in the Appendix, and Lemma 4.3, due to Madarász and Prat
+(2012) (not read; unverified). -/
 def AreDeltaClose (δ : ℝ) (π π' : ProbabilityMeasure Θ) : Prop :=
   ∃ (r : ℕ) (S : Fin r → Set Θ), (∀ k, MeasurableSet (S k)) ∧ Pairwise (Disjoint on S) ∧
     (⋃ k, S k) = univ ∧ (∀ k, ∀ θ ∈ S k, ∀ θ' ∈ S k, dist θ θ' < δ) ∧ ∀ k, π (S k) = π' (S k)
@@ -346,10 +352,13 @@ $(\tilde x, \tilde t)$ with $\tilde t(\theta') > t(\theta) - \epsilon$ whenever
 $d(\theta, \theta') < \delta$, and $\int \tilde t\,d\pi' > \int t\,d\pi - \epsilon$ whenever
 $\pi$ and $\pi'$ are $\delta$-close.
 
-Source: Derived here from the [Optimal screening profit is continuous and robust to small type perturbations](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/information-economics-and-contracts/screening/robust-multidimensional-screening/optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md),
-which credits G. Carroll, "Robustness and separation in multidimensional screening",
-*Econometrica* 85(2) (2017), 453–488, Section 4.1, Lemma 4.2, with the proof in the Appendix, and
-Lemma 4.3, due to Madarász and Prat (2012) (not read; unverified). -/
+Source: Derived here from the repository page
+`optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md` in the folder
+`robust-multidimensional-screening` under
+`graph/roadmap/Economics/information-economics-and-contracts/screening`, which credits G. Carroll,
+"Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488,
+Section 4.1, Lemma 4.2, with the proof in the Appendix, and Lemma 4.3, due to Madarász and Prat
+(2012) (not read; unverified). -/
 theorem exists_robust_isMechanism {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ x t, E.IsMechanism x t → ∃ x' t', E.IsMechanism x' t' ∧
       (∀ θ θ', dist θ θ' < δ → t θ - ε < t' θ') ∧
@@ -481,10 +490,13 @@ topology of weak convergence of probability distributions.
 
 The allocation space need not be finite.
 
-Source: derived here, as a generalisation of the theorem on the [Optimal screening profit is continuous and robust to small type perturbations](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/information-economics-and-contracts/screening/robust-multidimensional-screening/optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md),
-which credits G. Carroll, "Robustness and separation in multidimensional screening",
-*Econometrica* 85(2) (2017), 453–488, Section 4.1, Lemma 4.2, with the proof in the Appendix, and
-Lemma 4.3, due to Madarász and Prat (2012) (not read; unverified). -/
+Source: derived here, as a generalisation of the theorem on the repository page
+`optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md` in the folder
+`robust-multidimensional-screening` under
+`graph/roadmap/Economics/information-economics-and-contracts/screening`, which credits G. Carroll,
+"Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488,
+Section 4.1, Lemma 4.2, with the proof in the Appendix, and Lemma 4.3, due to Madarász and Prat
+(2012) (not read; unverified). -/
 theorem continuous_optimalRevenue [Finite Θ] : Continuous E.optimalRevenue := by
   have := Fintype.ofFinite Θ
   obtain ⟨M₀, hM₀⟩ := E.exists_abs_utility_le
