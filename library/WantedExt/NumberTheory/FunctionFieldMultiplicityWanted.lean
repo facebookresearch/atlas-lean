@@ -18,6 +18,7 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.FunctionField.HFreeMoments
 public import MathlibExt.NumberTheory.FunctionField.HFullHFreeCount
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubIsBigOOfUniformApprox
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFree
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCoprimeAsymptotic
 
@@ -27,11 +28,12 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCop
 Statement-only targets from Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given
 Multiplicity in h-Free and h-Full Polynomials over Function Fields*, over a finite field `F`
 with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and `ω_h` on `h`-full
-monic polynomials, normal-order questions for `ω_k`, and Perron's formula. `ω_k(f)` counts the
-monic irreducible `P` with `P^k ∥ f` for positive `k` and nonzero `f`.
+monic polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with
+`P^k ∥ f` for positive `k` and nonzero `f`.
 
-Proved targets (`omegaMult_no_normalOrder_hFull`, `card_hFull_hFree_asymptotic`,
-`card_hFull_hFree_coprime_asymptotic`) are re-exported via the module header above.
+Proved targets (`omegaMult_no_normalOrder_hFree`, `omegaMult_no_normalOrder_hFull`,
+`card_hFull_hFree_asymptotic`, `card_hFull_hFree_coprime_asymptotic`) are re-exported via the
+module header above.
 -/
 
 open scoped Interval
@@ -42,21 +44,6 @@ namespace MetaMathlibExt
 attribute [local instance] Classical.propDecidable
 
 @[expose] public section
-
-/--
-**Constant functions are degree-nondecreasing.** Let $F$ be a field and $U$ a set of
-polynomials over $F$. For every real number $c$, the constant function with value $c$ is
-degree-nondecreasing on $U$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public theorem isDegreeNondecreasing_const (F : Type*) [Field F]
-    (U : Set (Polynomial F)) (c : ℝ) :
-    IsDegreeNondecreasing F U (fun _ => c) := by
-  intro f₁ f₂ hf₁ hf₂ hdeg
-  exact le_rfl
 
 /--
 **Erdős–Kac theorem for $\omega_1$ on $h$-free polynomials.** Let $F$ be a finite field, let
@@ -86,26 +73,6 @@ public theorem_wanted erdosKac_omegaOne_hFree
       atTop
       (nhds ((1 / Real.sqrt (2 * Real.pi)) *
         ∫ t : ℝ in α..β, Real.exp (-(t ^ 2) / 2)))
-
-/--
-**$\omega_k$ has no normal order on $h$-free polynomials for $1 < k < h$.** Let $F$ be a finite
-field, let $h \ge 2$ and $1 < k < h$, and let $S_h$ be the set of $h$-free monic polynomials over
-$F$. Let $G$ be a real-valued function on polynomials over $F$ that is nonnegative on $S_h$ and
-degree-nondecreasing on $S_h$, that is, $G(f_2) \le G(f_1)$ whenever $f_1, f_2 \in S_h$ and
-$\deg f_2 \le \deg f_1$. Then $\omega_k$, the number of monic irreducible factors of multiplicity
-exactly $k$, viewed as a real-valued function, does not have normal order $G$ on $S_h$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 4.
--/
-public theorem_wanted omegaMult_no_normalOrder_hFree
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k : ℕ) (hh : 2 ≤ h) (hk₁ : 1 < k) (hkh : k < h)
-    (G : Polynomial F → ℝ)
-    (hGnonneg : ∀ f ∈ hFree F h, 0 ≤ G f)
-    (hGmono : IsDegreeNondecreasing F (hFree F h) G) :
-    ¬HasNormalOrder F (hFree F h) (fun f => (omegaMult F k f : ℝ)) G
 
 /--
 **Erdős–Kac theorem for $\omega_h$ on $h$-full polynomials.** Let $F$ be a finite field, let
