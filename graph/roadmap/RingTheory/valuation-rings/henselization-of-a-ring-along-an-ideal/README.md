@@ -25,7 +25,8 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 - [Étale ring maps and flatness](etale-ring-maps-and-flatness.md)
 - [The finite relation criterion for flatness](finite-relation-criterion.md)
 - [Stage representatives for filtered colimits of modules](filtered-colimit-of-modules.md)
-- [Filtered colimits of flat modules are flat](filtered-colimits-of-flat-modules.md)
+- [Finite representatives and vanishing in filtered module colimits](finite-representatives-and-vanishing-in-filtered-module-colimits.md)
+- [Flatness under small filtered colimits over a fixed base](flatness-under-small-filtered-colimits-over-a-fixed-base.md)
 
 ## The structure map
 

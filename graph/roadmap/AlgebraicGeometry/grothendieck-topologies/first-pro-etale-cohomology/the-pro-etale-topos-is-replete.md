@@ -32,7 +32,7 @@ A good expansion:
 
 ## Proof depends on
 
-- [Filtered colimits of flat modules are flat](../../../RingTheory/valuation-rings/henselization-of-a-ring-along-an-ideal/filtered-colimits-of-flat-modules.md)
+- [Flatness under small filtered colimits over a fixed base](../../../RingTheory/valuation-rings/henselization-of-a-ring-along-an-ideal/flatness-under-small-filtered-colimits-over-a-fixed-base.md)
 
 ## Sources
 
