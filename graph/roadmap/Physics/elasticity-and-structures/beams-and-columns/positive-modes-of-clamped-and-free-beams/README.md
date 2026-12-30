@@ -6,5 +6,7 @@ These pages compare flexural modes of a beam with two clamped ends and a beam wi
 - [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
 - [Positive eigenvalues for two clamped ends](positive-eigenvalues-for-two-clamped-ends.md)
 - [Positive spectrum of a beam free at both ends](positive-spectrum-of-a-beam-free-at-both-ends.md)
-- [The affine kernel of a beam with two free ends](affine-kernel-of-a-free-beam.md)
+- [Cubic beam profiles and endpoint derivatives at zero parameter](cubic-profiles-at-zero-with-endpoint-traces.md)
+- [The affine kernel of a beam with two free ends](free-end-conditions-at-zero-spatial-eigenvalue.md)
+- [A basis for the zero eigenspace of a beam with two free ends](basis-of-the-free-beam-zero-eigenspace.md)
 - [Every spatial eigenvalue of a doubly clamped beam is positive](strict-positivity-for-two-clamped-ends.md)
