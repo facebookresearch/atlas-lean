@@ -30,8 +30,8 @@ measure `μ` on a seminormed additive commutative group in which closed balls ar
 As the center `y` tends to `x`, the upper limit of `μ (closedBall y r)` is at most
 `μ (closedBall x r)`. The masses take values in the extended nonnegative reals.
 
-This includes Radon measures on Euclidean space at every positive radius. The translation
-argument also works for radius zero and needs no finiteness assumption on the measure.
+Kinnunen proves the Euclidean case for Radon measures at each fixed positive radius.
+The general result above for any real radius without a finiteness assumption is derived here.
 
 Source: [J. Kinnunen, *Real Analysis*, Aalto University, 2026
 (§4.2, proof of Lemma 4.16, p. 98, first claim)][kinnunen2026real]. -/
