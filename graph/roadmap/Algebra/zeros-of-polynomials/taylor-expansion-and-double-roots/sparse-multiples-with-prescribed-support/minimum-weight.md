@@ -2,7 +2,7 @@
 
 Let $K$ be a field of characteristic zero and let $1\le k\le n$ be integers. A monic polynomial has leading coefficient $1$. The **support** of a polynomial in $K[X]$ is the set of exponents with nonzero coefficient; its **weight** is the size of that set.
 
-For each $k$-element set $J\subseteq\{0,\ldots,n-1\}$, there is exactly one monic polynomial of degree $n$ divisible by $(X+1)^k$ whose support is $J\cup\{n\}$. Thus exactly $\binom nk$ monic multiples of $(X+1)^k$ of degree $n$ have weight $k+1$, the minimum possible weight. The same conclusion holds over a field of prime characteristic $p$ when $n<p$.
+For each $k$-element set $J\subseteq\{0,\ldots,n-1\}$, there is exactly one monic polynomial of degree $n$ divisible by $(X+1)^k$ whose support is $J\cup\{n\}$. Thus exactly $\binom nk$ monic multiples of $(X+1)^k$ of degree $n$ have weight $k+1$, the minimum possible weight. The same conclusion holds over a field of prime characteristic $p$ when $n < p$.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ For each $k$-element set $J\subseteq\{0,\ldots,n-1\}$, there is exactly one moni
 ## Proof depends on
 
 - [Weight bound for a nonzero root of high multiplicity](weight-bound.md), for Brindza's lower bound $k+1$ in characteristic zero (Mattarei, v2, Lemma 1, p. 1) and its extension to degree below the characteristic (v2, p. 2).
-- [Maximal minors of the binomial coefficient matrix for multiplication by $(X+1)^k$](binomial-minors.md), for the determinant of Mattarei's square system (v2, equation (3), p. 4) in the lower coefficients of the monic quotient, with product coefficients zero outside $J\cup\{n\}$.
+- [Maximal minors of the binomial coefficient matrix for multiplication by $(X+1)^k$](maximal-minors-of-binomial-multiplication.md), for the determinant of Mattarei's square system (v2, equation (3), p. 4) (not read; unverified) in the lower coefficients of the monic quotient, with product coefficients zero outside $J\cup\{n\}$.
 - [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), for the number of choices of $J$.
 
 ## Expansion
