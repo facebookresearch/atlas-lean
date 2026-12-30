@@ -153,46 +153,6 @@ private lemma countP_dvd_determines {S T : Multiset ℕ}
     rw [conv_eq S, conv_eq T, hfilt]
   linarith [h m₀, hS_split, hT_split, htail]
 
-private lemma disjoint_sum_eq_implies_eq {A D A' D' : Multiset ℕ}
-    (hAD : ∀ a ∈ A, ∀ d ∈ D, a ≠ d)
-    (hA'D' : ∀ a ∈ A', ∀ d ∈ D', a ≠ d)
-    (hsum : D + A' = D' + A) : A = A' ∧ D = D' := by
-  have hcount : ∀ m, Multiset.count m D + Multiset.count m A' =
-      Multiset.count m D' + Multiset.count m A := by
-    intro m; have := congr_arg (Multiset.count m) hsum
-    simp only [Multiset.count_add] at this; linarith
-  have hA_eq : A = A' := by
-    ext m; have hm := hcount m
-    by_cases hA : Multiset.count m A > 0
-    · have hmD : Multiset.count m D = 0 :=
-        Multiset.count_eq_zero.mpr (fun hd => hAD m (Multiset.count_pos.mp hA) m hd rfl)
-      have hA'_pos : 0 < Multiset.count m A' := by omega
-      have hmD' : Multiset.count m D' = 0 :=
-        Multiset.count_eq_zero.mpr (fun hd' => hA'D' m (Multiset.count_pos.mp hA'_pos) m hd' rfl)
-      omega
-    · by_cases hD : Multiset.count m D > 0
-      · have hmA : Multiset.count m A = 0 :=
-          Multiset.count_eq_zero.mpr (fun ha => hAD m ha m (Multiset.count_pos.mp hD) rfl)
-        have hD'_pos : 0 < Multiset.count m D' := by omega
-        have hmA' : Multiset.count m A' = 0 :=
-          Multiset.count_eq_zero.mpr (fun ha' => hA'D' m ha' m (Multiset.count_pos.mp hD'_pos) rfl)
-        omega
-      · have hmA : Multiset.count m A = 0 := by omega
-        have hmD : Multiset.count m D = 0 := by omega
-        by_contra hne
-        have hpos : Multiset.count m A' > 0 ∨ Multiset.count m D' > 0 := by omega
-        rcases hpos with hA' | hD'
-        · have := Multiset.count_eq_zero.mpr
-            (fun hd' => hA'D' m (Multiset.count_pos.mp hA') m hd' rfl)
-          omega
-        · have := Multiset.count_eq_zero.mpr
-            (fun ha' => hA'D' m ha' m (Multiset.count_pos.mp hD') rfl)
-          omega
-  have hD_eq : D = D' := by
-    ext m; have hm := hcount m
-    have := congr_arg (Multiset.count m) hA_eq; omega
-  exact ⟨hA_eq, hD_eq⟩
-
 namespace Polynomial
 
 /-- For multisets of positive integers with `A`, `D` and `A'`, `D'` disjoint, equality of the
@@ -231,6 +191,11 @@ theorem eq_and_eq_of_prod_X_pow_sub_one_mul_eq (A D A' D' : Multiset ℕ)
     simp only [Multiset.countP_add]
     linarith [hcountP m]
   have hsum : D + A' = D' + A := countP_dvd_determines hDA hD'A hcountP'
-  exact disjoint_sum_eq_implies_eq hAD hA'D' hsum
+  have hAA' := Multiset.inter_add_sub_of_add_eq_add (hsum.trans (add_comm D' A))
+  rw [Multiset.inter_eq_zero_iff_disjoint.mpr (Multiset.disjoint_iff_ne.mpr hA'D'),
+      zero_add, ← Multiset.sub_inter,
+      Multiset.inter_eq_zero_iff_disjoint.mpr (Multiset.disjoint_iff_ne.mpr hAD), tsub_zero] at hAA'
+  rw [hAA'] at hsum
+  exact ⟨hAA', add_right_cancel hsum⟩
 
 end Polynomial
