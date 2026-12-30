@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.GalledTreeChildEnumeration
-public import WantedExt.Biology.TreeChildNetworkGrowthWanted
+public import Domains.Biology.Phylogenetics.TreeChildNetworkGrowth
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Prod
