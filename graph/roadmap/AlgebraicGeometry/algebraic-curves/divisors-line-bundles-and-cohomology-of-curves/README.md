@@ -8,6 +8,7 @@ Divisors on curves through places of function fields, Weil reciprocity and the g
 - [Coherent cohomology comparisons on curves and additivity of degree](curve-cohomology-calculus/README.md)
 - [Bigness, nefness and semiampleness of line bundles on curves](curve-positivity/README.md)
 - [Vector bundles on curves with their degree and slope](curve-vector-bundles/README.md)
-- [Canonical embedding of a non-hyperelliptic curve](canonical-embedding-of-a-non-hyperelliptic-curve.md)
+- [Base point freeness of the canonical system](base-point-freeness-of-the-canonical-system.md)
+- [Degree two pencils and the canonical immersion](degree-two-pencils-and-the-canonical-immersion.md)
 - [Curve Cohomology Determinant Models](native-cohomology-base-change.md)
 - [Determinants of curve cohomology from two-term presentations](positive-curve-determinants/README.md)

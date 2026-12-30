@@ -30,7 +30,7 @@ $\Delta_Y^{(p)}$, induced by exactly one dominant $K$-morphism $X \to Y$.
   applied to each $\overline{Y}_N$ and the corresponding covering $X_N$ of $X$: a homogeneous polynomial relation between
   differentials on $\overline{Y}_N$ holds after pullback by $y$, so it holds between their images under $\varphi^*$, also when the point $y$ exists only
   over a finite extension of $K$
-- [Canonical embedding of a non-hyperelliptic curve](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/canonical-embedding-of-a-non-hyperelliptic-curve.md),
+- [Degree two pencils and the canonical immersion](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/degree-two-pencils-and-the-canonical-immersion.md),
   for the morphism $X_N \to \overline{Y}_N$ that these relations then define; it is equivariant for $\varphi$, because $\varphi^*$ is, so
   these morphisms descend to $X \to \overline{Y}$ and induce $\varphi$, and the unbounded ramification puts the image in $Y$
 
