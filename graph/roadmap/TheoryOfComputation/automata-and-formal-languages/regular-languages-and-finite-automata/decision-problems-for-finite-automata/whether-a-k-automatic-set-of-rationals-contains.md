@@ -20,11 +20,13 @@ where words whose second component represents $0$ (including the empty word) con
 ## Depends on
 
 - [Encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
+- [Language of an encoded NFA](../../../decision-procedures/encoded-finite-automata/language-2.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Whether a two-tape automaton accepts a word paired with a cyclic shift is undecidable](shifted-words-accepted-by-automata.md)
+- [Rewriting one letter power into another is undecidable](rewrite-power.md)
+- [A regular language encoding derivations by a shift](rewrite-power-shift-language.md)
 - [Binary recoding of a shift marker](binary-recoding-of-a-shift-marker.md)
 
 ## Sources
