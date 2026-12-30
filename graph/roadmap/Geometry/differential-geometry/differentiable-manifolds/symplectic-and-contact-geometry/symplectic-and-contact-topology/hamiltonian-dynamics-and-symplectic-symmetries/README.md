@@ -8,6 +8,7 @@ Extends the Euclidean integrability pages in [Liouville–Arnold theorem](../../
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](hamiltonian-diffeomorphism-group.md)
 - [The Flux homomorphism and the flux group](flux-homomorphism-and-flux-group.md)
 - [Banyaga's flux characterization of Hamiltonian isotopies](banyaga-flux-characterization.md)
+- [Flux in the cotangent chart of the diagonal](flux-in-the-diagonal-cotangent-chart.md)
 - [Ono's theorem on the discreteness of the flux group](ono-flux-conjecture.md)
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
 - [Coadjoint orbits and the Kirillov–Kostant–Souriau symplectic form](coadjoint-orbits-and-kks-symplectic-form.md)
