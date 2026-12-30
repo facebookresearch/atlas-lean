@@ -14,20 +14,6 @@ $$
 
 with equality only for $p=3$, that is, for $D_3\cong S_3$ with $\psi(S_3)=13$.
 
-## Expansion
-
-The formulas are derived here. A good expansion adds the Lean proof: the $n$ rotations form a cyclic group of order $n$, and each of the $n$ reflections has order $2$.
-
-## Depends on
-
-- [Sum of element orders](../sum-of-element-orders.md)
-- [Normalization by the square of the group order](../square-normalized-sum.md)
-- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
-
-## Proof depends on
-
-- [Cyclic prime-power formula](../cyclic-prime-power-formula.md)
-
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 1.17, for the dihedral groups. The formulas are derived here.
