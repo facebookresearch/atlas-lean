@@ -5,6 +5,8 @@
 - [Euclidean half-wave local smoothing](euclidean-half-wave-local-smoothing.md)
 - [Spherical extension in the strict mixed-norm range](spherical-extension-strict-mixed-range.md)
 - [Local interval mass controls finite-window Fourier extension](finite-time-fourier-extension-from-local-mass.md)
+- [For a locally finite measure on the line, the squared sinc kernel at scale $T$ has row integrals at most six times the supremum of the masses of intervals of length $1/T$](squared-sinc-row-bound-from-local-interval-mass.md)
+- [For a finite measure on the line, the Gram operator of the Fourier extension averaged over $[-T,T]$ is the integral operator with the sinc kernel $\sin(T(x-y))/(T(x-y))$](gram-operator-of-a-finite-window-fourier-extension.md)
 - [Bochner–Riesz means at variable radius](bochner-riesz-means.md)
 - [Differentiating Bochner–Riesz means in the radius](bochner-riesz-radius-derivative.md)
 - [Stein's square function of the radius derivative](stein-radius-square-function.md)

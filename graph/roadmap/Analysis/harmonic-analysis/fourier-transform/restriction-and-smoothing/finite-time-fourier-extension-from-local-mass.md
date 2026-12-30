@@ -27,8 +27,15 @@ In fact the Gram operators $E_T^*E_T$ converge in Hilbert–Schmidt norm to mult
 
 ## Proof depends on
 
-- [Fourier eq integral](fourier-eq-integral.md)
-- [Schur test](../../../../MeasureTheory/integration/lintegral-lintegral-mul-sq-le-of-kernel.md)
+- The Fourier integral of the tent of half-width $a>0$ (Lean, `MetaMathlibExt.Tent.kernel_eq` and `MetaMathlibExt.Tent.kernel_zero`), with $a=2T$ and $z=-iu$, for the positive weight that dominates the window.
+- [For a locally finite measure on the line, the squared sinc kernel at scale $T$ has row integrals at most six times the largest mass of an interval of length $1/T$](squared-sinc-row-bound-from-local-interval-mass.md), for the row bound.
+- [Schur test](../../../../MeasureTheory/integration/lintegral-lintegral-mul-sq-le-of-kernel.md), applied to $|f|$, for the integral operator with kernel $\sin^2(T(x-y))/(T(x-y))^2$.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), for bounding the complex quadratic form.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md) and [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for expanding the weighted time integral.
+- [Bounded extension from a dense subspace](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md), for the bounded extension to all of $L^2(\mu)$ with the same norm.
+- [For a finite measure on the line, the Gram operator of the Fourier extension averaged over $[-T,T]$ is the integral operator with the sinc kernel $\sin(T(x-y))/(T(x-y))$](gram-operator-of-a-finite-window-fourier-extension.md), for the Gram operator of a finite measure.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the $L^2(\mu\otimes\mu)$ convergence of the Gram kernels.
+- [Norm of a multiplication operator on L²](../../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm.md), for the norm of multiplication by $x\mapsto\mu(\{x\})$.
 
 ## Sources
 
@@ -36,11 +43,4 @@ In fact the Gram operators $E_T^*E_T$ converge in Hilbert–Schmidt norm to mult
 
 ## Expansion
 
-A good expansion links:
-
-- The Fourier integral of the triangle function: $\int_{\mathbb R}(1-|t|/(2T))_+e^{-itu}\,dt=2\sin^2(Tu)/(Tu^2)$ for $u\ne0$, and $2T$ for $u=0$.
-- The local-mass row bound: $\sup_x\int\sin^2(T(x-y))/(T(x-y))^2\,d\mu(y)\le6M_T$, the integrand being $1$ on the diagonal.
-- For finite $\mu$, the Gram operator $E_T^*E_T$ is the integral operator on $L^2(\mu)$ with kernel $\sin(T(x-y))/(T(x-y))$, equal to $1$ on the diagonal.
-- The identity $\|A^*A\|=\|A\|^2$ for a bounded operator $A$ between Hilbert spaces.
-- The unique bounded extension of a bounded linear map from a dense subspace of a normed space into a Banach space, with the same norm.
-- The norm of multiplication by $x\mapsto\mu(\{x\})$ on $L^2(\mu)$ equals $\sup_x\mu(\{x\})$.
+- Settle the two lemma pages linked under `## Proof depends on`, then formalize the statement.
