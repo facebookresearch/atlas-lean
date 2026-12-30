@@ -30,7 +30,7 @@ The colons on the right are taken before extension. At $s=0$ both sides are the 
 
 ## Proof depends on
 
-- [An intersection formula for two chains of ideals in a tensor product](ideal-chain-intersection.md)
+- [Anti diagonal ideal sums as intersections of extensions](anti-diagonal-ideal-sums-as-intersections-of-extensions.md)
 - [Extending a linearly independent set within a larger set](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md)
 - [A product basis for the tensor product of free modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
 - [Interchanging the two factors of a tensor product](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
