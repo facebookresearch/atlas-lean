@@ -141,15 +141,15 @@ private theorem card_selectedPairs_eq_sum (N K : ℕ) {L : Finset ℕ} (hL : L �
     exact ⟨fun h => ⟨⟨h.2, h.1.1.2⟩, h.1.2⟩, fun h => ⟨⟨⟨hL h.1.1, h.1.2⟩, h.2⟩, h.1.1⟩⟩
   simp only [he, Finset.card_filter, Finset.sum_product]
 
+/-- `⌊N ^ a⌋ ^ n ≤ ⌊N ^ b⌋` for natural numbers `N`, `n` and real exponents with `a n = b`. -/
+private theorem floor_rpow_pow_le (N n : ℕ) {a b : ℝ} (h : a * n = b) :
+    ⌊(N : ℝ) ^ a⌋₊ ^ n ≤ ⌊(N : ℝ) ^ b⌋₊ := by
+  apply Nat.le_floor
+  rw [← h, Nat.cast_pow, Real.rpow_mul_natCast (Nat.cast_nonneg N)]
+  exact pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.floor_le (by positivity)) n
+
 private theorem cutoff_pow_le (N : ℕ) : cutoff N ^ 8 ≤ N := by
-  have h0 : (0 : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 8) := by positivity
-  have h1 : (cutoff N : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 8) := Nat.floor_le h0
-  have h2 : (cutoff N : ℝ) ^ 8 ≤ ((N : ℝ) ^ ((1 : ℝ) / 8)) ^ 8 :=
-    pow_le_pow_left₀ (Nat.cast_nonneg _) h1 8
-  have h3 : ((N : ℝ) ^ ((1 : ℝ) / 8)) ^ 8 = N := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg _)]
-    norm_num
-  exact_mod_cast h2.trans h3.le
+  simpa [cutoff] using floor_rpow_pow_le N 8 (show (1 : ℝ) / 8 * (8 : ℕ) = 1 by norm_num)
 
 private theorem card_selectedPairs_ge (L : ℕ → Finset ℕ) {c : ℝ} (hc : 0 < c)
     (hL : ∀ᶠ N : ℕ in atTop, L N ⊆ Finset.Icc 1 (cutoff N) ∧
@@ -166,15 +166,8 @@ private theorem card_selectedPairs_ge (L : ℕ → Finset ℕ) {c : ℝ} (hc : 0
     linarith
   have hK8 : K ^ 8 ≤ N := cutoff_pow_le N
   have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have hlogN : 1 ≤ Real.log N := by
-    have : Real.exp 1 ≤ N := by
-      have := Real.exp_one_lt_d9
-      have h' : (2.7182818286 : ℝ) ≤ N := by
-        have : (20736 : ℝ) ≤ N := by exact_mod_cast hN
-        linarith
-      linarith
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) this
+  have hlogN : 1 ≤ Real.log N := (Real.le_log_iff_exp_le hNpos).mpr (by
+    linarith [Real.exp_one_lt_d9, show (20736 : ℝ) ≤ N by exact_mod_cast hN])
   have hK1 : 1 ≤ K := Nat.le_floor (by
     norm_num
     exact Real.one_le_rpow (by exact_mod_cast (show 1 ≤ N by omega)) (by norm_num))
@@ -299,20 +292,13 @@ private theorem card_kpPairs_le (N K : ℕ) : (kpPairs N K).card ≤ N := by
 private theorem eq_of_fst_eq_of_kpValue_eq {N K : ℕ} {x y : ℕ × ℕ} (hx : x ∈ kpPairs N K)
     (hy : y ∈ kpPairs N K) (h1 : x.1 = y.1) (hv : kpValue x = kpValue y) : x = y := by
   rw [kpValue_eq hx, kpValue_eq hy, h1] at hv
-  have hp := ((mem_kpPairs.1 hx).2.1).two_le
-  have hq := ((mem_kpPairs.1 hy).2.1).two_le
   have hk := (mem_kpPairs.1 hy).1.1
-  refine Prod.ext h1 ?_
-  rcases lt_trichotomy x.2 y.2 with h | h | h
-  · have a1 : y.1 * x.2 < y.1 * y.2 := Nat.mul_lt_mul_of_pos_left h (by omega)
-    have a2 : Nat.totient y.1 * (x.2 - 1) ≤ Nat.totient y.1 * (y.2 - 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
-  · exact h
-  · have a1 : y.1 * y.2 < y.1 * x.2 := Nat.mul_lt_mul_of_pos_left h (by omega)
-    have a2 : Nat.totient y.1 * (y.2 - 1) ≤ Nat.totient y.1 * (x.2 - 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
+  have hlt {a b : ℕ} (h : a < b) :
+      y.1 * a + Nat.totient y.1 * (a - 1) < y.1 * b + Nat.totient y.1 * (b - 1) :=
+    Nat.add_lt_add_of_lt_of_le (Nat.mul_lt_mul_of_pos_left h hk)
+      (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right h.le 1))
+  exact Prod.ext h1 (le_antisymm (le_of_not_gt fun h => (hlt h).ne' hv)
+    (le_of_not_gt fun h => (hlt h).ne hv))
 
 /-- The colliding pairs of pairs with different cofactors. -/
 private def offDiagonal (N K : ℕ) (L : Finset ℕ) : Finset ((ℕ × ℕ) × (ℕ × ℕ)) :=
@@ -454,6 +440,34 @@ private theorem product_moment (w f : ℕ → ℝ) (s : Finset ℕ)
     field_simp
     ring
 
+/-- For nonnegative weights `w` on a finite set `s` of primes, `1 < Y` and `0 < n`, if the sum of
+`w p / (1 + w p) * log p` over `s` is at most `(n / 2) log Y`, then the subsets of `s` with product
+at most `Y ^ n` carry at least half of `∏ p ∈ s, (1 + w p)`. -/
+private theorem prod_le_two_mul_truncated {w : ℕ → ℝ} {s : Finset ℕ} {Y n : ℕ} (hY : 1 < Y)
+    (hn : 0 < n) (hs : ∀ p ∈ s, p.Prime) (hw : ∀ p ∈ s, 0 ≤ w p)
+    (hm : ∑ p ∈ s, w p / (1 + w p) * log p ≤ n / 2 * log Y) :
+    ∏ p ∈ s, (1 + w p) ≤ 2 * ∑ t ∈ s.powerset with ∏ p ∈ t, p ≤ Y ^ n, ∏ p ∈ t, w p := by
+  have hlog : 0 < log Y := log_pos (by exact_mod_cast hY)
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hW : 0 ≤ ∏ p ∈ s, (1 + w p) := prod_nonneg fun p hp => add_nonneg zero_le_one (hw p hp)
+  apply le_of_mul_le_mul_left _ (show 0 < n / 2 * log Y by positivity)
+  calc
+    _ ≤ n * log Y * ∏ p ∈ s, (1 + w p) -
+        (∏ p ∈ s, (1 + w p)) * ∑ p ∈ s, w p / (1 + w p) * log p := by
+      linarith [mul_le_mul_of_nonneg_left hm hW]
+    _ ≤ _ := by
+      rw [← product_moment w (fun p => log p) _ hw, prod_one_add, mul_sum, ← sum_sub_distrib,
+        sum_filter, ← mul_assoc, mul_sum]
+      refine sum_le_sum fun t ht => ?_
+      have wt := prod_nonneg (s := t) fun p hp => hw p (mem_powerset.mp ht hp)
+      split_ifs with h
+      · linarith [mul_nonneg wt (sum_nonneg (s := t) fun p _ => log_natCast_nonneg p)]
+      · have hl := log_le_log (by positivity : 0 < ((Y ^ n : ℕ) : ℝ))
+          (Nat.cast_le.mpr (le_of_not_ge h))
+        rw [Nat.cast_pow, log_pow, Nat.cast_prod, log_prod (fun p hp =>
+          Nat.cast_ne_zero.mpr (hs p (mem_powerset.mp ht hp)).ne_zero)] at hl
+        linarith [mul_le_mul_of_nonneg_left hl wt]
+
 private theorem levelSum_bound (s : BoundingSieve) {Y : ℕ} (hY : 1 < Y)
     (hP : s.prodPrimes = ∏ p ∈ Y.primesLE, p)
     (hν : ∀ p ∈ Y.primesLE, s.nu p ≤ 2 / p) :
@@ -471,7 +485,6 @@ private theorem levelSum_bound (s : BoundingSieve) {Y : ℕ} (hY : 1 < Y)
     field_simp
     ring
   let W := ∏ p ∈ Y.primesLE, (1 + w p)
-  have hW : 0 ≤ W := prod_nonneg fun p hp => add_nonneg zero_le_one (hw p hp)
   have hm : (∑ p ∈ Y.primesLE, w p / (1 + w p) * log p) ≤ 16 * log Y := by
     refine le_trans (b := 2 * ∑ p ∈ Y.primesLE, log p / p) ?_ (by
       linarith [Nat.sum_primesLE_log_div_le Y])
@@ -483,26 +496,9 @@ private theorem levelSum_bound (s : BoundingSieve) {Y : ℕ} (hY : 1 < Y)
     rw [h, ← mul_div_assoc, mul_comm 2, mul_div_assoc, mul_comm]
     exact mul_le_mul_of_nonneg_left (hν p hp) (log_natCast_nonneg _)
   let T := Y.primesLE.powerset.filter fun t => (∏ p ∈ t, p) ≤ Y ^ 32
-  have hlog : 0 < log Y := log_pos (by exact_mod_cast hY)
-  have hkeep : W ≤ 2 * ∑ t ∈ T, ∏ p ∈ t, w p := by
-    apply le_of_mul_le_mul_left _ (show 0 < 16 * log Y by positivity)
-    calc
-      _ ≤ 32 * log Y * W - W * ∑ p ∈ Y.primesLE, w p / (1 + w p) * log p := by
-        linarith [mul_le_mul_of_nonneg_left hm hW]
-      _ ≤ _ := by
-        dsimp only [W, T]
-        rw [← product_moment w (fun p => log p) _ hw, prod_one_add, mul_sum,
-          ← sum_sub_distrib, sum_filter, ← mul_assoc, mul_sum]
-        refine sum_le_sum fun t ht => ?_
-        have wt := prod_nonneg (s := t) fun p hp => hw p (mem_powerset.mp ht hp)
-        split_ifs with h
-        · linarith [mul_nonneg wt (sum_nonneg (s := t) fun p _ => log_natCast_nonneg p)]
-        · have hl := log_le_log (by positivity : 0 < ((Y ^ 32 : ℕ) : ℝ))
-            (Nat.cast_le.mpr (le_of_not_ge h))
-          rw [Nat.cast_pow, log_pow, Nat.cast_prod, log_prod (fun p hp =>
-            Nat.cast_ne_zero.mpr (Nat.prime_of_mem_primesLE (mem_powerset.mp ht hp)).ne_zero)] at hl
-          norm_num at hl
-          linarith [mul_le_mul_of_nonneg_left hl wt]
+  have hkeep : W ≤ 2 * ∑ t ∈ T, ∏ p ∈ t, w p :=
+    prod_le_two_mul_truncated hY (by decide) (fun _ => Nat.prime_of_mem_primesLE) hw
+      (hm.trans_eq (by norm_num))
   rw [← prod_congr rfl he]
   refine hkeep.trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
   let d (t : Finset ℕ) := ∏ p ∈ t, p
@@ -942,12 +938,16 @@ private theorem prime_dvd_seed_insert {p q : ℕ} {s : Finset ℕ} (hp : p.Prime
     (hq : q.Prime) (hpq : p ≤ q) (hs : ∀ r ∈ s, r.Prime) (h : p ∉ s) :
     q ∣ (seed (insert p s)).totient ↔ q ∣ (seed s).totient := by
   have hc := hp.coprime_iff_not_dvd.mpr (prime_not_dvd_seed hp hs h)
-  have hn : ¬q ∣ p - 1 := fun hd => by
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hd
-    have := hp.one_lt
-    omega
+  have hn : ¬q ∣ p - 1 := Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt hp.one_lt)
+    ((Nat.sub_one_lt hp.ne_zero).trans_le hpq)
   have he : seed (insert p s) = p * seed s := prod_insert h
   rw [he, Nat.totient_mul hc, Nat.totient_prime hp, hq.dvd_mul, or_iff_right hn]
+
+/-- A finite set of primes is determined by its product. -/
+private theorem seed_injective {s t : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) (ht : ∀ p ∈ t, p.Prime)
+    (h : seed s = seed t) : s = t :=
+  (Nat.primeFactors_prod hs).symm.trans
+    ((congrArg Nat.primeFactors h).trans (Nat.primeFactors_prod ht))
 
 private theorem seedPair_step {p : ℕ} {B s t : Finset ℕ} (hp : p.Prime)
     (hB : ∀ q ∈ B, q.Prime) (hlt : ∀ q ∈ B, p < q) (hs : s ⊆ B) (ht : t ⊆ B) :
@@ -1059,38 +1059,17 @@ private theorem seedPair_sum_le {B : Finset ℕ} {J : ℕ} (hB : B ⊆ J.primesL
 
 private theorem truncated_seedMass {B : Finset ℕ} {J : ℕ} (hB : B ⊆ J.primesLE) (hJ : 1 < J) :
     seedMass B ≤ 2 * ∑ s ∈ B.powerset with seed s ≤ J ^ 16, (seed s : ℝ)⁻¹ := by
-  have hpos := log_pos (by exact_mod_cast hJ : (1 : ℝ) < J)
-  have hW : 0 ≤ seedMass B := prod_nonneg fun _ _ => by positivity
-  have hsum : (∑ p ∈ B, (p : ℝ)⁻¹ / (1 + (p : ℝ)⁻¹) * log p) ≤ 8 * log J := by
-    refine le_trans ?_ (Nat.sum_primesLE_log_div_le J)
+  have hsum : (∑ p ∈ B, (p : ℝ)⁻¹ / (1 + (p : ℝ)⁻¹) * log p) ≤ (16 : ℕ) / 2 * log J := by
+    refine le_trans ?_ ((Nat.sum_primesLE_log_div_le J).trans_eq (by norm_num))
     refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg hB fun p _ _ =>
       div_nonneg (log_natCast_nonneg p) (Nat.cast_nonneg p))
     refine sum_le_sum fun p _ => ?_
     rw [div_eq_mul_inv (log p), mul_comm (log p)]
     exact mul_le_mul_of_nonneg_right (div_le_self (by positivity) (by simp)) (log_natCast_nonneg p)
-  apply le_of_mul_le_mul_left _ (show 0 < 8 * log J by positivity)
-  calc
-    _ ≤ 16 * log J * seedMass B - seedMass B *
-        ∑ p ∈ B, (p : ℝ)⁻¹ / (1 + (p : ℝ)⁻¹) * log p := by
-      linarith [mul_le_mul_of_nonneg_left hsum hW]
-    _ ≤ _ := by
-      unfold seedMass
-      rw [← product_moment (fun p => (p : ℝ)⁻¹) (fun p => log p) B (fun _ _ => by positivity),
-        prod_one_add, mul_sum, ← sum_sub_distrib, sum_filter, ← mul_assoc, mul_sum]
-      refine sum_le_sum fun t ht => ?_
-      have he : (∏ p ∈ t, (p : ℝ)⁻¹) = (seed t : ℝ)⁻¹ := by
-        rw [prod_inv_distrib, seed, Nat.cast_prod]
-      rw [he]
-      have ht0 : 0 ≤ (seed t : ℝ)⁻¹ := by positivity
-      split_ifs with h
-      · linarith [mul_nonneg ht0 (sum_nonneg (s := t) fun p _ => log_natCast_nonneg p)]
-      · have hl := log_le_log (by positivity : 0 < ((J ^ 16 : ℕ) : ℝ)) (Nat.cast_le.mpr
-          (le_of_not_ge h))
-        rw [Nat.cast_pow, log_pow, seed, Nat.cast_prod, log_prod (fun p hp =>
-          Nat.cast_ne_zero.mpr
-            (Nat.prime_of_mem_primesLE (hB (mem_powerset.mp ht hp))).ne_zero)] at hl
-        norm_num at hl
-        linarith [mul_le_mul_of_nonneg_left hl ht0]
+  have hh := prod_le_two_mul_truncated hJ (by decide)
+    (fun _ hp => Nat.prime_of_mem_primesLE (hB hp)) (fun _ _ => by positivity) hsum
+  simp only [seedMass, seed, Nat.cast_prod, ← prod_inv_distrib]
+  exact hh
 
 private theorem seedMass_le {B : Finset ℕ} {J : ℕ} (hB : B ⊆ J.primesLE) (hJ : 1 < J)
     (hlog : 1 ≤ log (J + 1 : ℝ)) : seedMass B ≤ 34 * log (J + 1 : ℝ) := by
@@ -1099,9 +1078,7 @@ private theorem seedMass_le {B : Finset ℕ} {J : ℕ} (hB : B ⊆ J.primesLE) (
     have hpr (s) (hs : s ∈ B.powerset.filter fun t => seed t ≤ J ^ 16) (p) (hp : p ∈ s) :=
       Nat.prime_of_mem_primesLE (hB (mem_powerset.mp (mem_filter.mp hs).1 hp))
     apply sum_le_sum_of_injOn seed
-    · intro s hs t ht he
-      exact (Nat.primeFactors_prod (hpr s hs)).symm.trans
-        ((congrArg Nat.primeFactors he).trans (Nat.primeFactors_prod (hpr t ht)))
+    · exact fun s hs t ht => seed_injective (hpr s hs) (hpr t ht)
     · intro n hn
       obtain ⟨s, hs, rfl⟩ := mem_image.mp hn
       exact mem_Icc.mpr ⟨prod_pos fun p hp => (hpr s hs p hp).pos, (mem_filter.mp hs).2⟩
@@ -1147,6 +1124,14 @@ private def seedPrimes (A J : ℕ) := J.primesLE \ A.primesLE
 
 private def goodSeeds (A J : ℕ) := ((seedPrimes A J).powerset).filter fun s =>
   seed s ≤ J ^ 16 ∧ (∑ p ∈ s, (p : ℝ)⁻¹) ≤ 4 / (A + 1 : ℝ)
+
+/-- The elements of `seedPrimes A J` are prime. -/
+private theorem prime_of_mem_seedPrimes {A J p : ℕ} (hp : p ∈ seedPrimes A J) : p.Prime :=
+  Nat.prime_of_mem_primesLE (mem_sdiff.mp hp).1
+
+private theorem seed_prime {s : Finset ℕ} {A J : ℕ} (hs : s ∈ goodSeeds A J)
+    (p : ℕ) (hp : p ∈ s) : p.Prime :=
+  prime_of_mem_seedPrimes (mem_powerset.mp (mem_filter.mp hs).1 hp)
 
 private theorem log_le_seedMass (J : ℕ) : log (J + 1 : ℝ) ≤ 2 * seedMass J.primesLE := by
   have h0 : 0 ≤ seedMass J.primesLE := prod_nonneg fun _ _ => by positivity
@@ -1327,14 +1312,17 @@ private theorem band_mod_bound {X d : ℕ} (hd : 0 < d) (hdX : d ^ 2 ≤ X) (hX 
   field_simp
   linarith
 
+/-- `1 ≤ log (X + 1)` for `X ≥ 2`. -/
+private theorem one_le_log_add_one {X : ℕ} (hX : 2 ≤ X) : 1 ≤ log (X + 1 : ℝ) :=
+  (le_log_iff_exp_le (by positivity)).mpr (by
+    linarith [exp_one_lt_d9, show (2 : ℝ) ≤ X by exact_mod_cast hX])
+
 private theorem band_mass_lower {X : ℕ} (hX : 3 ≤ X) :
     log 2 ≤ ∑ p ∈ primeBand X, (p : ℝ)⁻¹ := by
   have hX' : (3 : ℝ) ≤ X := by exact_mod_cast hX
   have hx1 : 1 < X := by omega
   have h0 : (0 : ℝ) < X := by linarith
-  have hl : 1 ≤ log (X + 1 : ℝ) := by
-    conv_lhs => rw [← log_exp 1]
-    exact log_le_log (exp_pos _) (by linarith [Real.exp_one_lt_d9])
+  have hl : 1 ≤ log (X + 1 : ℝ) := one_le_log_add_one (by omega)
   have hhi : log (X + 1 : ℝ) ≤ log X * (3 / 2) := by
     have hpoly : (X + 1 : ℝ) ^ 2 ≤ (X : ℝ) ^ 3 := by
       have hh := mul_nonneg (sub_nonneg.mpr hX') (sq_nonneg (X : ℝ))
@@ -1363,17 +1351,22 @@ private theorem band_mass_lower {X : ℕ} (hX : 3 ≤ X) :
   refine sum_le_sum fun p _ => ?_
   linarith [log_le_sub_one_of_pos (by positivity : 0 < 1 + (p : ℝ)⁻¹)]
 
-private theorem band_mass_upper {X : ℕ} (hX : 1 < X) :
-    (∑ p ∈ primeBand X, (p : ℝ)⁻¹) ≤ 2056 / log 2 := by
-  simpa using band_mod_bound (d := 1) (by decide) (by simpa using hX.le) hX
-    (S := primeBand X) Subset.rfl (by simp [Nat.ModEq, Nat.mod_one])
-
 private def eligible (s : Finset ℕ) (X : ℕ) : Finset ℕ :=
   (primeBand X).filter fun u => ∀ r ∈ s, ¬ r ∣ u - 1
 
 private def btConst : ℝ := 2056 / log 2
 
 private theorem btConst_pos : 0 < btConst := div_pos (by norm_num) (log_pos (by norm_num))
+
+/-- For `1 < X`, a set of primes in the band of `X` has reciprocal sum at most `btConst`. -/
+private theorem band_subset_mass_le {X : ℕ} (hX : 1 < X) {S : Finset ℕ} (hS : S ⊆ primeBand X) :
+    (∑ p ∈ S, (p : ℝ)⁻¹) ≤ btConst := by
+  simpa [btConst] using band_mod_bound (d := 1) (by decide) (by simpa using hX.le) hX hS
+    (by simp [Nat.ModEq, Nat.mod_one])
+
+/-- The elements of `eligible s X` are prime. -/
+private theorem eligible_prime {X u : ℕ} {s : Finset ℕ} (hu : u ∈ eligible s X) : u.Prime :=
+  (mem_primeBand.mp (mem_filter.mp hu).1).1
 
 private theorem eligible_mass {A J X : ℕ} {s : Finset ℕ} (hs : s ∈ goodSeeds A J)
     (hX : 3 ≤ X) (hJX : J ^ 2 ≤ X) (hA : 8 * btConst / (A + 1 : ℝ) ≤ log 2 / 2) :
@@ -1430,8 +1423,7 @@ private def extensions (A J : ℕ) (s : Finset ℕ) : Finset ℕ :=
   if s ∈ goodSeeds A J then (choices J s).image (cofactor s) else ∅
 
 private theorem seed_pos {A J : ℕ} {s : Finset ℕ} (hs : s ∈ goodSeeds A J) : 0 < seed s :=
-  prod_pos fun _ hp => (Nat.prime_of_mem_primesLE (mem_sdiff.mp
-    (mem_powerset.mp (mem_filter.mp hs).1 hp)).1).pos
+  prod_pos fun p hp => (seed_prime hs p hp).pos
 
 private theorem scale_bounds {J : ℕ} (hJ : 3 ≤ J) :
     3 ≤ firstScale J ∧ J ^ 2 ≤ firstScale J ∧ J ^ 16 ≤ firstScale J ∧
@@ -1474,10 +1466,7 @@ private theorem cofactor_injective {A J : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
     · exact (Nat.prime_dvd_prime_iff_eq hp hp').mp h
   rw [hw] at he'
   have hseed := Nat.eq_of_mul_eq_mul_right hp'.pos he'
-  have hf (S : Finset ℕ) (hS : S ∈ goodSeeds A J) : (seed S).primeFactors = S :=
-    Nat.primeFactors_prod fun _ h => Nat.prime_of_mem_primesLE
-      (mem_sdiff.mp (mem_powerset.mp (mem_filter.mp hS).1 h)).1
-  exact ⟨(hf s hs).symm.trans ((congrArg Nat.primeFactors hseed).trans (hf t ht)), Prod.ext hw hu⟩
+  exact ⟨seed_injective (seed_prime hs) (seed_prime ht) hseed, Prod.ext hw hu⟩
 
 private theorem extensions_disjoint {A J : ℕ} (hJ : 3 ≤ J) :
     ((seedPrimes A J).powerset : Set (Finset ℕ)).PairwiseDisjoint (extensions A J) := by
@@ -1535,13 +1524,24 @@ private theorem totient_large_prime {m u : ℕ} (hm : 0 < m) (hu : u.Prime) (hmu
   have hc := hu.coprime_iff_not_dvd.mpr (fun h => hmu.not_ge (Nat.le_of_dvd hm h))
   rw [Nat.totient_mul hc.symm, Nat.totient_prime hu]
 
+/-- `slope (m u) + φ(m) = slope m · u` for a prime `u` larger than `m > 0`. -/
+private theorem slope_mul_prime {m u : ℕ} (hm : 0 < m) (hu : u.Prime) (hmu : m < u) :
+    slope (m * u) + m.totient = slope m * u := by
+  rw [slope, slope, totient_large_prime hm hu hmu, add_mul, Nat.mul_sub_one]
+  have := Nat.le_mul_of_pos_right m.totient hu.pos
+  omega
+
+/-- A prime `u` larger than `m > 0` does not divide `φ(m u) = φ(m) (u - 1)`. -/
+private theorem not_dvd_totient_mul {m u : ℕ} (hm : 0 < m) (hu : u.Prime) (hmu : m < u) :
+    ¬u ∣ (m * u).totient := by
+  rw [totient_large_prime hm hu hmu, hu.dvd_mul]
+  exact not_or.mpr ⟨Nat.not_dvd_of_pos_of_lt (Nat.totient_pos.mpr hm)
+    ((Nat.totient_le m).trans_lt hmu), Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt hu.one_lt)
+      (Nat.sub_one_lt hu.ne_zero)⟩
+
 private theorem slope_mul_mod {m u g : ℕ} (hm : 0 < m) (hu : u.Prime) (hmu : m < u)
     (hd : g ∣ slope (m * u)) : slope m * u ≡ m.totient [MOD g] := by
-  have he : slope m * u = m.totient + slope (m * u) := by
-    rw [slope, slope, totient_large_prime hm hu hmu, add_mul, Nat.mul_sub_one]
-    have := Nat.le_mul_of_pos_right m.totient hu.pos
-    omega
-  rw [he]
+  rw [← slope_mul_prime hm hu hmu, add_comm]
   simpa using (Nat.ModEq.refl m.totient).add (Nat.modEq_zero_iff_dvd.mpr hd)
 
 private theorem compatible_rel {m n u v K : ℕ} (hm : 0 < m) (hn : 0 < n) (hu : u.Prime)
@@ -1626,8 +1626,7 @@ private theorem exceptional_sum {X j i p : ℕ} (hp : p.Prime) (hpX : p ^ 2 ≤ 
     (∑ w ∈ S, ∑ z ∈ T, if exceptional j i w z p then (w : ℝ)⁻¹ * (z : ℝ)⁻¹ else 0) ≤
       4 * btConst ^ 2 / (p.totient : ℝ) := by
   classical
-  have hmass (U : Finset ℕ) (hu : U ⊆ primeBand X) : (∑ w ∈ U, (w : ℝ)⁻¹) ≤ btConst :=
-    (sum_le_sum_of_subset_of_nonneg hu (fun _ _ _ => by positivity)).trans (band_mass_upper hX)
+  have hmass (U : Finset ℕ) (hu : U ⊆ primeBand X) := band_subset_mass_le hX hu
   have hshift (U : Finset ℕ) (hu : U ⊆ primeBand X) :
       (∑ w ∈ U with p ∣ w - 1, (w : ℝ)⁻¹) ≤ btConst / p.totient := by
     have he (w) (hw : w ∈ U.filter fun w => p ∣ w - 1) : 1 ≡ w [MOD p] :=
@@ -1697,12 +1696,18 @@ private theorem prime_remainder_sum (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
   field_simp
   linarith
 
+/-- Take the sum over `P`, with its coefficients `a p`, outside the sums over `S` and `T`. -/
+private theorem sum_sum_mul_comm (S T P : Finset ℕ) (a : ℕ → ℝ) (f : ℕ → ℕ → ℕ → ℝ) :
+    (∑ u ∈ S, ∑ v ∈ T, ∑ p ∈ P, a p * f u v p) =
+      ∑ p ∈ P, a p * ∑ u ∈ S, ∑ v ∈ T, f u v p := by
+  simp_rw [mul_sum]
+  rw [sum_comm (s := P)]
+  exact sum_congr rfl fun _ _ => sum_comm
+
 private theorem penalty_sum_le {X j i : ℕ} (hX : 1 < X) (hj : 0 < j) (hjX : j ≤ X)
     {S T : Finset ℕ} (hs : S ⊆ primeBand X) (ht : T ⊆ primeBand X) :
     (∑ w ∈ S, ∑ z ∈ T, (w : ℝ)⁻¹ * (z : ℝ)⁻¹ * penalty X j i w z) ≤ bandConstant := by
   classical
-  have hb (U : Finset ℕ) (hu : U ⊆ primeBand X) : (∑ w ∈ U, (w : ℝ)⁻¹) ≤ btConst :=
-    (sum_le_sum_of_subset_of_nonneg hu (fun _ _ _ => by positivity)).trans (band_mass_upper hX)
   have he (w z : ℕ) : (w : ℝ)⁻¹ * (z : ℝ)⁻¹ * penalty X j i w z =
       (w : ℝ)⁻¹ * (z : ℝ)⁻¹ + ∑ p ∈ smallPrimes X, (Real.sqrt p)⁻¹ *
         (if exceptional j i w z p then (w : ℝ)⁻¹ * (z : ℝ)⁻¹ else 0) := by
@@ -1714,16 +1719,11 @@ private theorem penalty_sum_le {X j i : ℕ} (hX : 1 < X) (hj : 0 < j) (hjX : j 
   unfold bandConstant
   refine add_le_add ?_ ?_
   · rw [← sum_mul_sum, sq]
-    exact mul_le_mul (hb S hs) (hb T ht) (sum_nonneg fun _ _ => by positivity) btConst_pos.le
+    exact mul_le_mul (band_subset_mass_le hX hs) (band_subset_mass_le hX ht)
+      (sum_nonneg fun _ _ => by positivity) btConst_pos.le
   · have hpr (p) (hp : p ∈ smallPrimes X) := Nat.prime_of_mem_primesLE (mem_filter.mp hp).1
     refine le_trans ?_ (prime_remainder_sum _ hpr)
-    rw [show (∑ w ∈ S, ∑ z ∈ T, ∑ p ∈ smallPrimes X, (Real.sqrt p)⁻¹ *
-        (if exceptional j i w z p then (w : ℝ)⁻¹ * (z : ℝ)⁻¹ else 0)) =
-        ∑ p ∈ smallPrimes X, (Real.sqrt p)⁻¹ * (∑ w ∈ S, ∑ z ∈ T,
-          if exceptional j i w z p then (w : ℝ)⁻¹ * (z : ℝ)⁻¹ else 0) by
-      simp_rw [mul_sum]
-      rw [sum_comm (s := smallPrimes X)]
-      exact sum_congr rfl fun _ _ => sum_comm]
+    rw [sum_sum_mul_comm]
     exact sum_le_sum fun p hp => mul_le_mul_of_nonneg_left
       (exceptional_sum (hpr p hp) (mem_filter.mp hp).2 hX hj hjX hs ht) (by positivity)
 
@@ -1850,6 +1850,12 @@ private theorem sum_gcd_shift_le (A u V : ℕ) (hA : 0 < A) (T : Finset ℕ)
     exact_mod_cast (show f v * g v ≤ v by rw [he]; omega)
   · exact fun _ _ _ => by positivity
 
+/-- Compatible positive cofactors have a nonzero discriminant. -/
+private theorem discriminant_ne_zero {K k l : ℕ} (hk : 0 < k) (hl : 0 < l)
+    (hc : compatible K k l) : discriminant k l ≠ 0 := by
+  unfold discriminant slope
+  exact Nat.mul_ne_zero (by positivity) (by simp [sub_eq_zero, hc.1])
+
 private theorem compatible_symm {K k l : ℕ} (h : compatible K k l) : compatible K l k := by
   refine ⟨h.1.symm, ?_, fun p hp hl hk => (h.2.2 p hp hk hl).symm⟩
   rw [Nat.gcd_comm, ← neg_sub, Int.natAbs_neg]
@@ -1884,14 +1890,7 @@ private theorem same_slope_gcd {j w u v : ℕ} (hj : 0 < j) (hw : w.Prime) (hjw 
         (dvd_mul_of_dvd_left (Nat.gcd_dvd_right _ _) _)
     exact (Nat.dvd_gcd_mul_gcd_iff_dvd_mul.mpr hd).trans (Nat.mul_dvd_mul
       (Nat.dvd_gcd (Nat.gcd_dvd_right _ _) ht) dvd_rfl)
-  have hwφ : w.Coprime m.totient := by
-    rw [show m = j * w by rfl, totient_large_prime hj hw hjw, Nat.coprime_mul_iff_right]
-    refine ⟨hw.coprime_iff_not_dvd.mpr (fun h => hjw.not_ge
-      ((Nat.le_of_dvd (Nat.totient_pos.mpr hj) h).trans (Nat.totient_le j))), ?_⟩
-    exact hw.coprime_iff_not_dvd.mpr (fun h => by
-      have := Nat.le_of_dvd (Nat.sub_pos_of_lt hw.one_lt) h
-      have := hw.two_le
-      omega)
+  have hwφ : w.Coprime m.totient := hw.coprime_iff_not_dvd.mpr (not_dvd_totient_mul hj hw hjw)
   have hjd : Nat.gcd (slope m) m.totient ∣ j := by
     have hd := Nat.gcd_dvd_right (slope m) m.totient
     have hm' : Nat.gcd (slope m) m.totient ∣ j * w :=
@@ -1915,11 +1914,7 @@ private theorem same_term_bound {j w u v J : ℕ} (hj : 0 < j) (hw : w.Prime) (h
   split_ifs with h
   swap
   · positivity
-  have hD0 : discriminant (j * w * u) (j * w * v) ≠ 0 := by
-    have hh := h.1
-    unfold discriminant slope
-    apply Nat.mul_ne_zero (by positivity)
-    simp [sub_eq_zero, hh]
+  have hD0 := discriminant_ne_zero (by positivity) (by positivity) h
   have hcorr := (correction_le_tau Y hD0).trans (Nat.cast_le.mpr (hD _ hD0 rfl))
   have hG := Nat.le_of_dvd (Nat.mul_pos hj (Nat.gcd_pos_of_pos_left (v-u) hA))
     (same_slope_gcd hj hw hjw hu hv hmu hmv huv)
@@ -2041,9 +2036,7 @@ private theorem diagonal_inner (A : ℕ) :
       (he : D = discriminant (j * w * u) (j * w * v)) : D.divisors.card ≤ J := by
     subst D
     exact hD _ hd (disc_height (by omega) (hk u hu) (hk v hv))
-  have ht : (∑ u ∈ T, (u : ℝ)⁻¹) ≤ btConst :=
-    (sum_le_sum_of_subset_of_nonneg (show T ⊆ primeBand (secondScale J) from filter_subset _ _)
-      (fun _ _ _ => by positivity)).trans (band_mass_upper (by omega))
+  have ht : (∑ u ∈ T, (u : ℝ)⁻¹) ≤ btConst := band_subset_mass_le (by omega) (filter_subset _ _)
   have hS := ordered_inner_le hj hwp hjw hT hτ' hD' ht K Y
   have hV : V ≤ J ^ heightExponent := by
     simpa using choice_height (J := J) (j := 1) (w := 1) (u := V)
@@ -2060,8 +2053,7 @@ private theorem diagonal_inner (A : ℕ) :
       rw [← pow_add]
       exact (Nat.pow_le_pow_right hJ0 (by decide : 16 + 3 ≤ 128)).trans hwa.le)
     exact_mod_cast h
-  have hh := seedPair_self_ge (s := s) (B := seedPrimes A J) (fun _ hp =>
-    Nat.prime_of_mem_primesLE (mem_sdiff.mp hp).1)
+  have hh := seedPair_self_ge (s := s) (B := seedPrimes A J) (fun _ => prime_of_mem_seedPrimes)
   unfold innerCost
   rw [cost_sum_order]
   refine (mul_le_mul_of_nonneg_left hS (by norm_num : (0 : ℝ) ≤ 2)).trans ?_
@@ -2089,14 +2081,10 @@ private theorem last_prime_le {i j w z : ℕ} (hi : 0 < i) (hj : 0 < j)
     (h : j * w * (j * w).totient * slope (i * z) =
       i * z * (i * z).totient * slope (j * w)) : w ≤ z := by
   have hφ (a : ℕ) (ha : 0 < a) (haw : a < w) : ¬ w ∣ a.totient :=
-    fun hd => haw.not_ge ((Nat.le_of_dvd (Nat.totient_pos.mpr ha) hd).trans (Nat.totient_le a))
+    Nat.not_dvd_of_pos_of_lt (Nat.totient_pos.mpr ha) ((Nat.totient_le a).trans_lt haw)
   have hwa : ¬ w ∣ slope (j * w) := by
-    rw [slope, ← Nat.dvd_add_iff_right (dvd_mul_left w j), totient_large_prime hj hw hjw,
-      hw.dvd_mul, or_iff_right (hφ j hj hjw)]
-    intro hd
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hw.one_lt) hd
-    have := hw.two_le
-    omega
+    rw [slope, ← Nat.dvd_add_iff_right (dvd_mul_left w j)]
+    exact not_dvd_totient_mul hj hw hjw
   have hd : w ∣ i * z * (i * z).totient * slope (j * w) := by
     rw [← h]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _
   rw [totient_large_prime hi hz hiz, hw.dvd_mul, or_iff_left hwa, hw.dvd_mul,
@@ -2124,11 +2112,7 @@ private theorem resultant_zero {i j w z : ℕ} (hi : 0 < i) (hj : 0 < j) (hw : w
       _ = _ := by ring
   have hm (a : ℕ) (ha : 0 < a) (haw : a < w) :
       slope (a * w) + a.totient ≡ 0 [MOD w] := by
-    have hh : slope (a * w) + a.totient = (a + a.totient) * w := by
-      rw [slope, totient_large_prime ha hw haw, add_mul, Nat.mul_sub_one]
-      have := Nat.le_mul_of_pos_right a.totient hw.pos
-      omega
-    rw [hh]; exact Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)
+    rw [slope_mul_prime ha hw haw]; exact Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)
   let : Fact w.Prime := ⟨hw⟩
   have hcast := congrArg (Nat.cast : ℕ → ZMod w) hc
   have h1 := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (hm i hi hiw)
@@ -2136,8 +2120,7 @@ private theorem resultant_zero {i j w z : ℕ} (hi : 0 < i) (hj : 0 < j) (hw : w
   push_cast at hcast h1 h2
   have hne (a : ℕ) (ha : 0 < a) (haw : a < w) : (a.totient : ZMod w) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact fun hd => haw.not_ge ((Nat.le_of_dvd (Nat.totient_pos.mpr ha) hd).trans
-      (Nat.totient_le a))
+    exact Nat.not_dvd_of_pos_of_lt (Nat.totient_pos.mpr ha) ((Nat.totient_le a).trans_lt haw)
   have hij : (j : ZMod w) = i := by
     apply mul_right_cancel₀ (hne i hi hiw)
     apply mul_right_cancel₀ (hne j hj hjw)
@@ -2154,10 +2137,7 @@ private theorem resultant_eq_seed {A J : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
   have ht1 := (mem_filter.mp ht).2.1.trans (scale_bounds hJ).2.2.1
   obtain ⟨he, hwz⟩ := resultant_zero (seed_pos ht) (seed_pos hs) hp hq (hs1.trans_lt hp')
     (ht1.trans_lt hp') (hs1.trans_lt hq') (ht1.trans_lt hq') h
-  have hf (S : Finset ℕ) (hS : S ∈ goodSeeds A J) : (seed S).primeFactors = S :=
-    Nat.primeFactors_prod fun _ h => Nat.prime_of_mem_primesLE
-      (mem_sdiff.mp (mem_powerset.mp (mem_filter.mp hS).1 h)).1
-  exact ⟨(hf s hs).symm.trans ((congrArg Nat.primeFactors he).trans (hf t ht)), hwz⟩
+  exact ⟨seed_injective (seed_prime hs) (seed_prime ht) he, hwz⟩
 
 /-! ## The common factor and congruence classes -/
 
@@ -2165,9 +2145,8 @@ private def seedGcd (j i : ℕ) : ℕ := Nat.gcd (Nat.gcd j j.totient) (Nat.gcd 
 
 private theorem coprime_eligible {A J X : ℕ} {s : Finset ℕ} (hs : s ∈ goodSeeds A J)
     {u : ℕ} (hu : u ∈ eligible s X) : (seed s).Coprime (u - 1) := by
-  refine Nat.coprime_prod_left_iff.mpr fun p hp => ?_
-  have hpr := Nat.prime_of_mem_primesLE (mem_sdiff.mp (mem_powerset.mp (mem_filter.mp hs).1 hp)).1
-  exact hpr.coprime_iff_not_dvd.mpr ((mem_filter.mp hu).2 p hp)
+  exact Nat.coprime_prod_left_iff.mpr fun p hp =>
+    (seed_prime hs p hp).coprime_iff_not_dvd.mpr ((mem_filter.mp hu).2 p hp)
 
 private theorem eligible_data {A J : ℕ} (hJ : 3 ≤ J) {s : Finset ℕ} (hs : s ∈ goodSeeds A J)
     {w u : ℕ} (hw : w ∈ eligible s (firstScale J)) (hu : u ∈ eligible s (secondScale J)) :
@@ -2190,8 +2169,8 @@ private theorem small_seed_gcd {A J : ℕ} (hJ : 3 ≤ J) {s : Finset ℕ} (hs :
     (hd : 0 < d) (hdw : d < w) (hk : d ∣ seed s * w * u) (hφ : d ∣ (seed s * w * u).totient) :
     d ∣ Nat.gcd (seed s) (seed s).totient := by
   obtain ⟨_, hlt, he⟩ := eligible_data hJ hs hw hu
-  have hp := (mem_primeBand.mp (mem_filter.mp hw).1).1
-  have hq := (mem_primeBand.mp (mem_filter.mp hu).1).1
+  have hp := eligible_prime hw
+  have hq := eligible_prime hu
   have hdu := hdw.trans ((Nat.le_mul_of_pos_left _ (seed_pos hs)).trans_lt hlt)
   have hd1 := (hp.coprime_iff_not_dvd.mpr (fun h => hdw.not_ge (Nat.le_of_dvd hd h))).symm
   have hd2 := (hq.coprime_iff_not_dvd.mpr (fun h => hdu.not_ge (Nat.le_of_dvd hd h))).symm
@@ -2213,8 +2192,8 @@ private theorem common_gcd {A J K : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
   let d := Nat.gcd (slope m) g
   obtain ⟨hjs, hmu, hφ⟩ := eligible_data hJ hs hw hu
   obtain ⟨_, _, hψ⟩ := eligible_data hJ ht hz hv
-  have hw' := (mem_primeBand.mp (mem_filter.mp hw).1).1
-  have hu' := (mem_primeBand.mp (mem_filter.mp hu).1).1
+  have hw' := eligible_prime hw
+  have hu' := eligible_prime hu
   have hm : 0 < m := Nat.mul_pos (seed_pos hs) hw'.pos
   have ham := Nat.gcd_dvd_left (slope m) g
   have hg := Nat.gcd_dvd_right (slope m) g
@@ -2224,15 +2203,8 @@ private theorem common_gcd {A J K : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
   have hmt : d ∣ m.totient := ((slope_mul_mod hm hu' hmu hgm).dvd_iff hg).mp
     (dvd_mul_of_dvd_left ham _)
   have hdm : d ∣ m := (Nat.dvd_add_iff_left hmt).mpr ham
-  have hcw : w.Coprime m.totient := by
-    rw [show m = seed s * w by rfl, totient_large_prime (seed_pos hs) hw' hjs,
-      Nat.coprime_mul_iff_right]
-    refine ⟨hw'.coprime_iff_not_dvd.mpr (fun h => hjs.not_ge
-      ((Nat.le_of_dvd (Nat.totient_pos.mpr (seed_pos hs)) h).trans (Nat.totient_le _))), ?_⟩
-    exact hw'.coprime_iff_not_dvd.mpr (fun h => by
-      have := Nat.le_of_dvd (Nat.sub_pos_of_lt hw'.one_lt) h
-      have := hw'.two_le
-      omega)
+  have hcw : w.Coprime m.totient :=
+    hw'.coprime_iff_not_dvd.mpr (not_dvd_totient_mul (seed_pos hs) hw' hjs)
   have hdj : d ∣ seed s := (hcw.symm.of_dvd_left hmt).dvd_of_dvd_mul_right hdm
   have hdle := (Nat.le_of_dvd (seed_pos hs) hdj).trans ((mem_filter.mp hs).2.1.trans
     (scale_bounds hJ).2.2.1)
@@ -2267,11 +2239,9 @@ private theorem fibre_congruent {A J : ℕ} (hJ : 3 ≤ J) {s : Finset ℕ} (hs 
   obtain ⟨hu, hu', hg⟩ := mem_filter.mp hu
   obtain ⟨hv, hv', _⟩ := mem_filter.mp hv
   let m := seed s * w
-  have hm : 0 < m := Nat.mul_pos (seed_pos hs) (mem_primeBand.mp (mem_filter.mp hw).1).1.pos
-  have hu1 := slope_mul_mod hm (mem_primeBand.mp (mem_filter.mp hu).1).1
-    (eligible_data hJ hs hw hu).2.1 hu'
-  have hv1 := slope_mul_mod hm (mem_primeBand.mp (mem_filter.mp hv).1).1
-    (eligible_data hJ hs hw hv).2.1 hv'
+  have hm : 0 < m := Nat.mul_pos (seed_pos hs) (eligible_prime hw).pos
+  have hu1 := slope_mul_mod hm (eligible_prime hu) (eligible_data hJ hs hw hu).2.1 hu'
+  have hv1 := slope_mul_mod hm (eligible_prime hv) (eligible_data hJ hs hw hv).2.1 hv'
   have hh := hu1.trans hv1.symm
   change Nat.gcd (slope m) (e * d) = e at hg
   have ht := Nat.coprime_div_gcd_div_gcd (m := slope m) (n := e * d) (by rw [hg]; exact he)
@@ -2369,11 +2339,10 @@ private theorem group_exists {A J K : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
     (hc : compatible K (seed s * w * u) (seed t * z * v)) :
     ∃ d ∈ active J K s t w z, group K s t w z u v d := by
   classical
-  have hm := Nat.mul_pos (seed_pos hs) (mem_primeBand.mp (mem_filter.mp hw).1).1.pos
-  have hn := Nat.mul_pos (seed_pos ht) (mem_primeBand.mp (mem_filter.mp hz).1).1.pos
-  have hrel := compatible_rel hm hn (mem_primeBand.mp (mem_filter.mp hu).1).1
-    (mem_primeBand.mp (mem_filter.mp hv).1).1 (eligible_data hJ hs hw hu).2.1
-    (eligible_data hJ ht hz hv).2.1 hc
+  have hm := Nat.mul_pos (seed_pos hs) (eligible_prime hw).pos
+  have hn := Nat.mul_pos (seed_pos ht) (eligible_prime hz).pos
+  have hrel := compatible_rel hm hn (eligible_prime hu) (eligible_prime hv)
+    (eligible_data hJ hs hw hu).2.1 (eligible_data hJ ht hz hv).2.1 hc
   have hg : seedGcd (seed s) (seed t) ∣ lineGcd s t w z u v := by
     rw [← common_gcd hJ hs ht hw hz hu hv hc]; exact Nat.gcd_dvd_right _ _
   obtain ⟨d, hd⟩ := hg
@@ -2388,9 +2357,7 @@ private theorem scaleProduct_small {p : ℕ} {S : Finset ℕ} (hp : p.Prime) (hs
     scaleProduct S 32 ≤ telescopeConst * Real.sqrt p := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hp0 : (0 : ℝ) < p := by linarith
-  have hlog : 1 ≤ log (p + 1 : ℝ) := by
-    conv_lhs => rw [← log_exp 1]
-    exact log_le_log (exp_pos 1) (by linarith [exp_one_lt_d9])
+  have hlog : 1 ≤ log (p + 1 : ℝ) := one_le_log_add_one hp.two_le
   have hm := seedMass_le hs hp.one_lt hlog
   have hpos : 0 ≤ seedMass S := prod_nonneg fun _ _ => by positivity
   calc
@@ -2592,10 +2559,6 @@ private theorem scaleProduct_parts {D J E A : ℕ} (hJ : 3 ≤ J) (hD : D ≠ 0)
   exact mul_le_mul ((scaleProduct_cover hc (Subset.refl (s ∪ t))).trans
     (mul_le_mul (scaleProduct_seed hs hc) (scaleProduct_seed ht hc) (scaleProduct_nonneg _ hc)
       (exp_pos _).le)) (scaleProduct_large hJ hD hE hc) (scaleProduct_nonneg _ hc) (by positivity)
-
-private theorem seed_prime {s : Finset ℕ} {A J : ℕ} (hs : s ∈ goodSeeds A J)
-    (p : ℕ) (hp : p ∈ s) : p.Prime :=
-  Nat.prime_of_mem_primesLE (mem_sdiff.mp (mem_powerset.mp (mem_filter.mp hs).1 hp)).1
 
 private theorem small_not_dvd {A J : ℕ} (hJ : 3 ≤ J) {s : Finset ℕ} (hs : s ∈ goodSeeds A J)
     {w u p : ℕ} (hw : w ∈ eligible s (firstScale J)) (hu : u ∈ eligible s (secondScale J))
@@ -2818,10 +2781,10 @@ private theorem outside_charged {A J K : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
     fun h => hx (active_external hJ hs ht hw hz hd hp hps hpt h), ?_⟩
   rintro ⟨hφ, hψ⟩
   have hpr := Nat.prime_of_mem_primesLE (mem_filter.mp hp).1
-  rw [totient_large_prime (seed_pos hs) (mem_primeBand.mp (mem_filter.mp hw).1).1
-    (eligible_data hJ hs hw hu).1, hpr.dvd_mul] at hφ
-  rw [totient_large_prime (seed_pos ht) (mem_primeBand.mp (mem_filter.mp hz).1).1
-    (eligible_data hJ ht hz hv).1, hpr.dvd_mul] at hψ
+  rw [totient_large_prime (seed_pos hs) (eligible_prime hw) (eligible_data hJ hs hw hu).1,
+    hpr.dvd_mul] at hφ
+  rw [totient_large_prime (seed_pos ht) (eligible_prime hz) (eligible_data hJ ht hz hv).1,
+    hpr.dvd_mul] at hψ
   rcases hφ with hφ | hφ
   · rcases hψ with hψ | hψ
     · exact hc (mem_filter.mpr ⟨mem_sdiff.mpr ⟨Nat.mem_primesLE.mpr
@@ -2849,18 +2812,10 @@ private theorem correction_group {A J K Y : ℕ} (hJ : 3 ≤ J) {s t : Finset �
   let C := charged (seedPrimes A J) s t
   let E := externalPrimes J (seed s) (seed t) w z
   let P := (freePrimes J (seed s * w) (seed t * z) d).filter fun p => p ∣ D
-  have hC (p) (hp : p ∈ C) := Nat.prime_of_mem_primesLE (mem_sdiff.mp (mem_filter.mp hp).1).1
-  have hD : D ≠ 0 := by
-    have hh := hc.1
-    have hj := seed_pos hs
-    have hi := seed_pos ht
-    have hw' := (mem_primeBand.mp (mem_filter.mp hw).1).1.pos
-    have hz' := (mem_primeBand.mp (mem_filter.mp hz).1).1.pos
-    have hu' := (mem_primeBand.mp (mem_filter.mp hu).1).1.pos
-    have hv' := (mem_primeBand.mp (mem_filter.mp hv).1).1.pos
-    unfold D discriminant slope
-    apply Nat.mul_ne_zero (by positivity)
-    simp [sub_eq_zero, hh]
+  have hC (p) (hp : p ∈ C) := prime_of_mem_seedPrimes (mem_filter.mp hp).1
+  have hD : D ≠ 0 := discriminant_ne_zero
+    (Nat.mul_pos (Nat.mul_pos (seed_pos hs) (eligible_prime hw).pos) (eligible_prime hu).pos)
+    (Nat.mul_pos (Nat.mul_pos (seed_pos ht) (eligible_prime hz).pos) (eligible_prime hv).pos) hc
   have hH := disc_height (by omega : 2 ≤ J)
     (choice_height (mem_filter.mp hs).2.1 (mem_primeBand.mp (mem_filter.mp hw).1).2.2
       (mem_primeBand.mp (mem_filter.mp hu).1).2.2)
@@ -2978,11 +2933,10 @@ private theorem bad_sum {A J : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
       ((if badSlope (seed s * w) p u v then (u : ℝ)⁻¹ * (v : ℝ)⁻¹ else 0) +
       (if badTotient (seed s * w) (seed t * z) p u v then (u : ℝ)⁻¹ * (v : ℝ)⁻¹ else 0))) ≤
         2 * (btConst ^ 2 / p.totient / (d.totient : ℝ) ^ 2) := by
-  have hm := Nat.mul_pos (seed_pos hs) (mem_primeBand.mp (mem_filter.mp hw).1).1.pos
+  have hm := Nat.mul_pos (seed_pos hs) (eligible_prime hw).pos
   have hpr := Nat.prime_of_mem_primesLE (mem_filter.mp hp).1
   have ha (u) (hu : u ∈ fibre J s w e d) : u.Prime ∧ seed s * w < u :=
-    ⟨(mem_primeBand.mp (mem_filter.mp (mem_filter.mp hu).1).1).1,
-      (eligible_data hJ hs hw (mem_filter.mp hu).1).2.1⟩
+    ⟨eligible_prime (mem_filter.mp hu).1, (eligible_data hJ hs hw (mem_filter.mp hu).1).2.1⟩
   simp only [sum_add_distrib, two_mul]
   refine add_le_add (restricted_sum hJ hs ht hw hz he hd hdu hp hpd _ ?_)
     (restricted_sum hJ hs ht hw hz he hd hdu hp hpd _ ?_)
@@ -3092,14 +3046,7 @@ private theorem freeProduct_sum {A J : ℕ} (hJ : 3 ≤ J) {s t : Finset ℕ}
     exact mul_le_mul (small_fibre hJ hs hw he hd hdu) (small_fibre hJ ht hz he hd hdu)
       (sum_nonneg fun _ _ => by positivity) (by positivity)
   · refine le_trans ?_ (div_le_div_of_nonneg_right (prime_remainder_sum P hP) (by positivity))
-    rw [sum_div]
-    let a := fun u v p => if p ∣ discriminant (seed s * w * u) (seed t * z * v)
-      then (u : ℝ)⁻¹ * (v : ℝ)⁻¹ else 0
-    rw [show (∑ u ∈ S, ∑ v ∈ T, ∑ p ∈ P, (Real.sqrt p)⁻¹ * a u v p) =
-        ∑ p ∈ P, (Real.sqrt p)⁻¹ * (∑ u ∈ S, ∑ v ∈ T, a u v p) by
-      simp_rw [mul_sum]
-      rw [sum_comm (s := P)]
-      exact sum_congr rfl fun _ _ => sum_comm]
+    rw [sum_div, sum_sum_mul_comm]
     refine sum_le_sum fun p hp => ?_
     rw [mul_div_assoc]
     exact mul_le_mul_of_nonneg_left (free_prime_sum hJ hs ht hw hz he hd hdu hp) (by positivity)
@@ -3142,8 +3089,7 @@ private theorem groupCost_le (A : ℕ) :
     scaleProduct (externalPrimes J (seed s) (seed t) w z) 2 * d
   have hc : 0 ≤ c := by
     have h1 := correctionConstant_pos A
-    have h2 := seedPair_nonneg (seedPrimes A J) s t fun _ hp =>
-      Nat.prime_of_mem_primesLE (mem_sdiff.mp hp).1
+    have h2 := seedPair_nonneg (seedPrimes A J) s t fun _ => prime_of_mem_seedPrimes
     have h3 := scaleProduct_nonneg (externalPrimes J (seed s) (seed t) w z)
       (by norm_num : (0 : ℝ) ≤ 2)
     unfold c
@@ -3194,8 +3140,7 @@ private theorem regular_inner (A : ℕ) :
   intro K hK Y s hs t ht w hw z hz hr
   let S := externalPrimes J (seed s) (seed t) w z
   let M := C * seedPair (seedPrimes A J) s t * ((w : ℝ)⁻¹ * (z : ℝ)⁻¹)
-  have hs0 := seedPair_nonneg (seedPrimes A J) s t
-    (fun _ hp => Nat.prime_of_mem_primesLE (mem_sdiff.mp hp).1)
+  have hs0 := seedPair_nonneg (seedPrimes A J) s t fun _ => prime_of_mem_seedPrimes
   have hm : 0 ≤ M := by unfold M; positivity
   have hp : 0 ≤ scaleProduct S 2 := prod_nonneg fun _ _ => by positivity
   refine (innerCost_le_sum hJ hs ht hw hz hr).trans ((sum_le_sum
@@ -3222,8 +3167,7 @@ private theorem innerCost_le (A : ℕ) :
   have hp : 0 ≤ penalty (firstScale J) (seed s) (seed t) w z := by
     unfold penalty
     exact add_nonneg zero_le_one (sum_nonneg fun _ _ => by positivity)
-  have hsp := seedPair_nonneg (seedPrimes A J) s t
-    (fun _ h => Nat.prime_of_mem_primesLE (mem_sdiff.mp h).1)
+  have hsp := seedPair_nonneg (seedPrimes A J) s t fun _ => prime_of_mem_seedPrimes
   by_cases hr : resultant (seed s * w) (seed t * z) = 0
   · obtain ⟨rfl, rfl⟩ := resultant_eq_seed hJ hs ht hw hz hr
     rw [ite_eq_left rfl]
@@ -3254,8 +3198,7 @@ private theorem extension_cost (A : ℕ) :
   have hjX := (mem_filter.mp hs).2.1.trans (scale_bounds h3).2.2.1
   have hpen := penalty_sum_le (i := seed t) hX (seed_pos hs) hjX hs' ht'
   have hdiag : (∑ w ∈ S, ∑ z ∈ T, if w = z then (w : ℝ)⁻¹ else 0) ≤ btConst := by
-    refine le_trans ?_ ((sum_le_sum_of_subset_of_nonneg hs' (fun _ _ _ => by positivity)).trans
-      (band_mass_upper hX))
+    refine le_trans ?_ (band_subset_mass_le hX hs')
     refine sum_le_sum fun w _ => ?_
     rw [sum_ite_eq]
     split_ifs <;> first | exact le_rfl | positivity
@@ -3330,14 +3273,7 @@ private theorem cofactor_blocks :
   obtain ⟨hd, hs, hm, hp⟩ := hh
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hN0 := zero_lt_one.trans_le hN1
-  have hJY : J N ^ D ≤ boundLevel N := by
-    apply Nat.le_floor
-    rw [Nat.cast_pow]
-    have ht' := pow_le_pow_left₀ (Nat.cast_nonneg (J N))
-      (show (J N : ℝ) ≤ (N : ℝ) ^ e from Nat.floor_le (by positivity)) D
-    have hde : e * D = (1 : ℝ) / 3072 := by unfold e; field_simp
-    rw [← rpow_mul_natCast hN0.le, hde] at ht'
-    exact ht'
+  have hJY : J N ^ D ≤ boundLevel N := floor_rpow_pow_le N D (by unfold e; field_simp)
   have hj : J N ≤ boundLevel N := (Nat.le_self_pow hD.ne' _).trans hJY
   have hyk : boundLevel N ≤ cutoff N := Nat.floor_mono
     (Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num))
@@ -3356,6 +3292,12 @@ private theorem cofactor_blocks :
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
       (fun _ _ _ => sum_nonneg fun _ _ => by positivity)
 
+/-- `1 < boundLevel N` for all large `N`. -/
+private theorem eventually_one_lt_boundLevel : ∀ᶠ N : ℕ in atTop, 1 < boundLevel N :=
+  (((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3072)).comp
+    tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 2)).mono fun _ h =>
+      Nat.le_floor (by exact_mod_cast h)
+
 private theorem weight_sum_le :
     ∃ (L : ℕ → Finset ℕ) (c C : ℝ), 0 < c ∧ 0 < C ∧ ∀ᶠ N : ℕ in atTop,
       L N ⊆ Icc 1 (cutoff N) ∧ c * log N ≤ ∑ k ∈ L N, (k : ℝ)⁻¹ ∧
@@ -3363,16 +3305,9 @@ private theorem weight_sum_le :
         weight (cutoff N) (boundLevel N) kl.1 kl.2) ≤ C * log (boundLevel N + 1 : ℝ) ^ 2 := by
   obtain ⟨c, C, hc, hC, B, F, h⟩ := cofactor_blocks
   refine ⟨fun N => family (B N) (F N), c, 2 * 34 ^ 2 * C, hc, by positivity, ?_⟩
-  have ht : Tendsto (fun N : ℕ => (N : ℝ) ^ ((1 : ℝ) / 3072)) atTop atTop :=
-    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3072)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [h, ht.eventually (eventually_ge_atTop 2)] with N hN h2
+  filter_upwards [h, eventually_one_lt_boundLevel] with N hN hY
   obtain ⟨hB, hd, hs, hm, hp⟩ := hN
-  have hY : 1 < boundLevel N := Nat.le_floor (by norm_num; exact h2)
-  have hl : 1 ≤ log (boundLevel N + 1 : ℝ) := by
-    conv_lhs => rw [← Real.log_exp 1]
-    apply log_le_log (Real.exp_pos 1)
-    have h3 : (2 : ℝ) ≤ boundLevel N := by exact_mod_cast hY
-    linarith [Real.exp_one_lt_d9]
+  have hl : 1 ≤ log (boundLevel N + 1 : ℝ) := one_le_log_add_one hY
   exact ⟨hs, hm, sum_family_le hC hB hY hl hd hp⟩
 
 /-! ## The collision bound and lower density -/
@@ -3385,22 +3320,14 @@ private theorem sum_lineCount_le :
         kl.1 ≠ kl.2), lineCount N (cutoff N) kl.1 kl.2 : ℕ) : ℝ) ≤ C * N := by
   obtain ⟨L, c, C, hc, hC, h⟩ := weight_sum_le
   refine ⟨L, c, 4 * C + 2, hc, by linarith, ?_⟩
-  have ht : Tendsto (fun N : ℕ => (N : ℝ) ^ ((1 : ℝ) / 3072)) atTop atTop :=
-    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3072)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [h, ht.eventually (eventually_ge_atTop 2)] with N hsum hN
+  filter_upwards [h, eventually_one_lt_boundLevel] with N hsum hY
   obtain ⟨hL, hm, hsum⟩ := hsum
   refine ⟨hL, hm, ?_⟩
   let K := cutoff N
   let Y := boundLevel N
-  have hY : 1 < Y := Nat.le_floor (by norm_num; exact hN)
   have hKY : Y ^ 384 ≤ K := by
-    apply Nat.le_floor
-    rw [Nat.cast_pow]
-    have hh := pow_le_pow_left₀ (Nat.cast_nonneg Y)
-      (show (Y : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 3072) from Nat.floor_le (by positivity)) 384
-    rw [← rpow_mul_natCast (Nat.cast_nonneg _)] at hh
-    norm_num at hh
-    exact hh
+    unfold Y K boundLevel cutoff
+    exact floor_rpow_pow_le N 384 (by norm_num)
   have hK : 1 ≤ K := le_trans (Nat.one_le_pow _ _ (by omega)) hKY
   have h3 : K ^ 3 ≤ N := (Nat.pow_le_pow_right hK (by decide : 3 ≤ 8)).trans (cutoff_pow_le N)
   have h2 : K ^ 2 ≤ N := (Nat.pow_le_pow_right hK (by decide : 2 ≤ 3)).trans h3
