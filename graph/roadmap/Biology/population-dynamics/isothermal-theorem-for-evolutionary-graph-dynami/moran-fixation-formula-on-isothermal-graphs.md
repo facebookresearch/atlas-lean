@@ -27,7 +27,7 @@ A good expansion writes the absorption equation at $S$ as a comparison of the tw
 ## Related topics
 
 - [Isothermal theorem, "if" direction](average-fixation-eq-moran-fixation.md): the consequence of the fourth condition for one mutant at a uniformly random vertex of an irreducible $W$.
-- [Universality of Moran fixation on random graphs](universality-of-moran-fixation-on-random-graphs.md): what remains when the two edge weights are only close to each other.
+- [Robust isothermal theorem](robust-isothermal-theorem.md): what remains when the two edge weights are only close to each other.
 
 ## Sources
 
