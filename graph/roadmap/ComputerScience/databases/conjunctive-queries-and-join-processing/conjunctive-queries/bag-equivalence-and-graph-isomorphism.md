@@ -16,10 +16,13 @@ Each problem has a polynomial-time many-one reduction to the other. Queries are 
 ## Proof depends on
 
 - [Bag equivalence is query isomorphism](bag-equivalence-iff-query-isomorphism.md)
+- [Colored incidence graphs for query occurrences](incidence-graphs-for-query-occurrences.md)
+- [Removing vertex colors with pendant vertices](removing-colors-from-query-incidence-graphs.md)
+- [Boolean queries for undirected graphs](boolean-queries-for-undirected-graphs.md)
 
 ## Expansion
 
-A good expansion starts by checking the statement against Corollary 5.3 of the source cited below, p. 65. It then separates the two reductions. In the encoding as a graph, distinguish relation symbols, argument and head positions, variables and individual atom occurrences, and remove colors without losing isomorphism. In the reverse encoding, preserve isolated vertices and make the two orientations of an undirected edge interchangeable.
+Check the encoding assumptions against Corollary 5.3, p. 65. For the forward reduction compose the incidence graph construction with the removal of colors. In the reverse reduction use Boolean queries over the same unary and binary relations for both graphs. Extend both transformations to malformed encodings by returning a fixed negative instance.
 
 ## Sources
 
