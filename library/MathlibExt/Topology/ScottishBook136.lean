@@ -122,47 +122,34 @@ private theorem mem_closure_strict {n : ℕ} {w z : Fin n → ℝ}
   have heq : height w z = 2 := le_antisymm (le_of_not_gt ht) hh
   rw [mem_closure_iff_nhds]
   intro U hU
-  have vertex_case (i : Fin n) (hi : z = vertex i) : (U ∩
-      {v ∈ skeleton n | 2 < height w v}).Nonempty := by
-    obtain ⟨j, hj⟩ := hw
-    have hwi : w i = 1 := by rw [hi, height_vertex] at heq; linarith
+  rcases skeleton_cases hz with ⟨i, rfl⟩ | ⟨i, j, t, hij, ht₀, ht₁, rfl⟩
+  · obtain ⟨j, hj⟩ := hw
+    have hwi : w i = 1 := by rw [height_vertex] at heq; linarith
     have hij : i ≠ j := by rintro rfl; linarith
     have hN : edge i j ⁻¹' U ∈ 𝓝 (0 : ℝ) := by
       apply (continuous_edge i j).continuousAt
-      rwa [edge_zero, ← hi]
-    obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 hN
-    let t := min (r / 2) (1 / 2)
-    have ht₀ : 0 < t := lt_min (by positivity) (by norm_num)
-    have ht₁ : t ≤ 1 := (min_le_right ..).trans (by norm_num)
-    refine ⟨edge i j t, hball ?_, mem_iUnion.2 ⟨i, mem_iUnion.2
-      ⟨j, t, ⟨ht₀.le, ht₁⟩, rfl⟩⟩, ?_⟩
-    · rw [mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht₀]
-      exact (min_le_left ..).trans_lt (by linarith)
-    · rw [height_edge w i j hij, hwi]
-      nlinarith [mul_nonneg ht₀.le (sub_nonneg.mpr hj)]
-  rcases skeleton_cases hz with ⟨i, hi⟩ | ⟨i, j, t, hij, ht₀, ht₁, rfl⟩
-  · exact vertex_case i hi
-  have hN : edge i j ⁻¹' U ∈ 𝓝 t := (continuous_edge i j).continuousAt hU
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 hN
-  let d := min (r / 2) (min t (1 - t))
-  have hd : 0 < d := lt_min (by positivity) (lt_min ht₀ (by linarith))
-  have hdt : d ≤ t := (min_le_right ..).trans (min_le_left ..)
-  have hd1 : d ≤ 1 - t := (min_le_right ..).trans (min_le_right ..)
-  have hdr : d < r := (min_le_left ..).trans_lt (by linarith)
+      rwa [edge_zero]
+    obtain ⟨t, htU, ht₀, ht₁⟩ := Filter.nonempty_of_mem
+      (inter_mem (mem_nhdsWithin_of_mem_nhds hN) (Ioo_mem_nhdsGT zero_lt_one))
+    refine ⟨edge i j t, htU, mem_iUnion.2 ⟨i, mem_iUnion.2
+      ⟨j, t, ⟨ht₀.le, ht₁.le⟩, rfl⟩⟩, ?_⟩
+    rw [height_edge w i j hij, hwi]
+    nlinarith [mul_nonneg ht₀.le (sub_nonneg.mpr hj)]
+  have hN : edge i j ⁻¹' U ∩ Icc (0 : ℝ) 1 ∈ 𝓝 t :=
+    inter_mem ((continuous_edge i j).continuousAt hU) (Icc_mem_nhds ht₀ ht₁)
+  obtain ⟨d, hd, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hN
+  rw [Real.closedBall_eq_Icc] at hball
   have hsum : 4 < height w (edge i j (t - d)) + height w (edge i j (t + d)) := by
     rw [height_edge w i j hij] at heq
     rw [height_edge w i j hij, height_edge w i j hij]
     nlinarith [sq_pos_of_pos hd]
-  have finish (u : ℝ) (hu : u ∈ Icc 0 1) (hNear : u ∈ ball t r)
-      (hgt : 2 < height w (edge i j u)) :
+  have finish (u : ℝ) (hu : u ∈ Icc (t - d) (t + d)) (hgt : 2 < height w (edge i j u)) :
       (U ∩ {v ∈ skeleton n | 2 < height w v}).Nonempty :=
-    ⟨edge i j u, hball hNear, mem_iUnion.2 ⟨i, mem_iUnion.2 ⟨j, u, hu, rfl⟩⟩, hgt⟩
+    ⟨edge i j u, (hball hu).1, mem_iUnion.2 ⟨i, mem_iUnion.2 ⟨j, u, (hball hu).2, rfl⟩⟩, hgt⟩
+  have hle : t - d ≤ t + d := by linarith
   by_cases hl : 2 < height w (edge i j (t - d))
-  · apply finish (t - d) ⟨by linarith, by linarith⟩ ?_ hl
-    rw [mem_ball, Real.dist_eq, show t - d - t = -d by ring, abs_neg, abs_of_pos hd]
-    exact hdr
-  · apply finish (t + d) ⟨by linarith, by linarith⟩ ?_ (by linarith)
-    rwa [mem_ball, Real.dist_eq, show t + d - t = d by ring, abs_of_pos hd]
+  · exact finish _ (left_mem_Icc.mpr hle) hl
+  · exact finish _ (right_mem_Icc.mpr hle) (by linarith)
 
 private def resolution {A : Type} {n : ℕ} (w : Fin n → A → ℝ) :
     Set (A × (Fin n → ℝ)) :=
@@ -475,13 +462,7 @@ private theorem exists_small_cover_limit (A : CompactMetric) {ε : ℝ} (hε : 0
       (hn'.trans_le (projection_dist_mono A x y (le_max_left k n)))
   have hK : IsCompact K := (isClosed_le continuous_const
     (continuous_fst.dist continuous_snd)).isCompact
-  obtain ⟨F, hF⟩ := hK.elim_finite_subcover V hV hKV
-  let N := F.sup id
-  have hKN : K ⊆ V N := by
-    intro p hp
-    obtain ⟨n, hn⟩ := mem_iUnion.1 (hF hp)
-    obtain ⟨hnF, hv⟩ := mem_iUnion.1 hn
-    exact hMono (Finset.le_sup (f := id) hnF) hv
+  obtain ⟨N, hKN⟩ := hK.elim_directed_cover V hV hKV hMono.directed_le
   obtain ⟨n, U, c, hU, hcov, htwo, hball⟩ := (step A N).cover
   refine ⟨n, fun i => projection A (N + 1) ⁻¹' U i,
     fun i => (hU i).preimage (continuous_projection A _),
@@ -498,10 +479,10 @@ private theorem exists_small_cover_limit (A : CompactMetric) {ε : ℝ} (hε : 0
     rwa [hc] at h
   by_contra! h
   have H := hKN (show (x, y) ∈ K from h)
-  have hx' := mem_ball.1 (hproj x hx)
-  have hy' := mem_ball'.1 (hproj y hy)
   change 2 * radius N < dist (projection A N x) (projection A N y) at H
-  linarith [dist_triangle (projection A N x) (c i) (projection A N y)]
+  rw [two_mul] at H
+  exact H.not_ge (dist_lt_add_of_nonempty_ball_inter_ball
+    ⟨c i, mem_ball'.2 (hproj x hx), mem_ball'.2 (hproj y hy)⟩).le
 
 private def Good {X : Type} [MetricSpace X] (ε : ℝ) : Set C(X, ℝ) :=
   {f | ∃ (n : ℕ) (U : Fin n → Set X), (∀ i, IsOpen (U i)) ∧
@@ -511,35 +492,11 @@ private def Good {X : Type} [MetricSpace X] (ε : ℝ) : Set C(X, ℝ) :=
 private theorem isOpen_good {X : Type} [MetricSpace X] [CompactSpace X] (ε : ℝ) :
     IsOpen (Good (X := X) ε) := by
   rw [isOpen_iff_mem_nhds]
-  intro f hf
-  obtain ⟨n, V, hV, hdis, hsmall, hzero⟩ := hf
-  let K := (⋃ i, V i)ᶜ
-  have hK : IsCompact K := (isOpen_iUnion hV).isClosed_compl.isCompact
-  have hpos (x : X) (hx : x ∈ K) : 0 < |f x| := by
-    apply abs_pos.mpr
-    exact fun h => hx (hzero h)
-  have hδ : ∃ δ > 0, ∀ x ∈ K, δ ≤ |f x| := by
-    rcases K.eq_empty_or_nonempty with hK0 | hKne
-    · exact ⟨1, zero_lt_one, by simp [hK0]⟩
-    obtain ⟨x, hx, hmin⟩ := hK.exists_isMinOn hKne f.continuous.abs.continuousOn
-    exact ⟨|f x|, hpos x hx, hmin⟩
-  obtain ⟨δ, hδ, hle⟩ := hδ
-  refine mem_of_superset (ball_mem_nhds f hδ) ?_
-  intro g hg
-  refine ⟨n, V, hV, hdis, hsmall, fun x hx => ?_⟩
-  by_contra h
-  have hd := (ContinuousMap.dist_apply_le_dist (f := g) (g := f) x).trans_lt (mem_ball.1 hg)
-  change g x = 0 at hx
-  rw [Real.dist_eq, hx, zero_sub, abs_neg] at hd
-  exact (not_lt_of_ge (hle x h)) hd
-
-private theorem exists_ne_zero_near (a ε : ℝ) (hε : 0 < ε) :
-    ∃ b ≠ 0, |b - a| < ε := by
-  by_cases ha : a = 0
-  · refine ⟨ε / 2, by positivity, ?_⟩
-    rw [ha, sub_zero, abs_of_pos (half_pos hε)]
-    linarith
-  · exact ⟨a, ha, by simpa⟩
+  rintro f ⟨n, V, hV, hdis, hsmall, hzero⟩
+  have hK := (isOpen_iUnion hV).isClosed_compl.isCompact
+  have hf : MapsTo f (⋃ i, V i)ᶜ ({0} : Set ℝ)ᶜ := compl_subset_compl.2 hzero
+  filter_upwards [ContinuousMap.eventually_mapsTo hK isClosed_singleton.isOpen_compl hf] with g hg
+  exact ⟨n, V, hV, hdis, hsmall, compl_subset_compl.1 hg.subset_preimage⟩
 
 private theorem dense_good {X : Type} [MetricSpace X] [CompactSpace X] {ε : ℝ}
     (hε : 0 < ε) (covers : ∀ δ > 0, ∃ (n : ℕ) (U : Fin n → Set X),
@@ -565,13 +522,12 @@ private theorem dense_good {X : Type} [MetricSpace X] [CompactSpace X] {ε : ℝ
   have hcoeff (i : Fin n) : ∃ b ≠ 0, ∀ x ∈ U i, |b - f x| < η / 3 + η / 3 := by
     rcases (U i).eq_empty_or_nonempty with h | ⟨a, ha⟩
     · exact ⟨1, one_ne_zero, by simp [h]⟩
-    obtain ⟨b, hb, hb'⟩ := exists_ne_zero_near (f a) (η / 3) (by positivity)
+    obtain ⟨b, hb, hb'⟩ := ((countable_singleton (0 : ℝ)).dense_compl ℝ).exists_dist_lt
+      (f a) (by positivity : 0 < η / 3)
     refine ⟨b, hb, fun x hx => ?_⟩
     have hax := hcomm ((hsmall i a x ha hx).trans_le (min_le_left ..))
-    rw [Real.dist_eq] at hax
-    have := abs_add_le (b - f a) (f a - f x)
-    rw [show b - f a + (f a - f x) = b - f x by ring] at this
-    linarith
+    rw [← Real.dist_eq]
+    exact dist_lt_add_of_nonempty_ball_inter_ball ⟨f a, hb', hax⟩
   choose b hb hb' using hcoeff
   let g : C(X, ℝ) := ∑ i, ContinuousMap.const X (b i) * w i
   have hg (x : X) : g x = ∑ i, b i * w i x := by simp [g]
@@ -597,22 +553,12 @@ private theorem dense_good {X : Type} [MetricSpace X] [CompactSpace X] {ε : ℝ
     · exact (hsmall _ x y hx.1 hy.1).trans_le (min_le_right ..)
     intro x hx
     change g x = 0 at hx
-    obtain ⟨i, hi⟩ : ∃ i, w i x ≠ 0 := by
-      by_contra! h
-      have H := hsum' x
-      simp [h] at H
+    obtain ⟨i, hiU, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hsum' x).trans_ne one_ne_zero)
     obtain ⟨j, hij, hj⟩ : ∃ j, i ≠ j ∧ w j x ≠ 0 := by
       by_contra! h
-      have hothers : ∀ k ≠ i, w k x = 0 := fun k hk => h k (Ne.symm hk)
-      have hi' : w i x = 1 := by
-        rw [← hsum' x, Finset.sum_eq_single i]
-        · exact fun k _ hk => hothers k hk
-        · simp
-      rw [hg, Finset.sum_eq_single i] at hx
-      · exact hb i (by simpa [hi'] using hx)
-      · intro k _ hk
-        simp [hothers k hk]
-      · simp
+      rw [hg, Finset.sum_eq_single_of_mem i hiU (fun k _ hk =>
+        mul_eq_zero_of_right _ (h k hk.symm))] at hx
+      exact mul_ne_zero (hb i) hi hx
     rcases lt_or_gt_of_ne hij with h | h
     · exact mem_iUnion.2 ⟨e ⟨(i, j), h⟩, by simpa [V] using ⟨hmem hi, hmem hj⟩⟩
     · exact mem_iUnion.2 ⟨e ⟨(j, i), h⟩, by simpa [V] using ⟨hmem hj, hmem hi⟩⟩
@@ -667,18 +613,12 @@ private theorem dim_limit_le (A : CompactMetric) : HasSmallInductiveDimensionLE 
   have hdense : Dense (⋂ n, Good (X := X) (radius n)) :=
     dense_iInter_of_isOpen_nat (fun _ => isOpen_good _) (fun n =>
       dense_good (radius_pos n) fun _ => exists_small_cover_limit A)
-  obtain ⟨f, hfN, hfG⟩ := mem_closure_iff_nhds.1 (hdense g) _ (ball_mem_nhds g (by positivity :
-    0 < δ / 2))
+  obtain ⟨f, hfG, hfN⟩ := hdense.exists_dist_lt g (half_pos hδ)
   have hf (y : X) : |f y - (dist y x - δ / 2)| < δ / 2 :=
-    (ContinuousMap.dist_lt_iff (half_pos hδ)).1 (mem_ball.1 hfN) y
+    (ContinuousMap.dist_lt_iff (half_pos hδ)).1 ((dist_comm f g).trans_lt hfN) y
   let U : Set X := {y | f y < 0}
   have hU : IsOpen U := isOpen_lt f.continuous continuous_const
-  have hfront : frontier U ⊆ f ⁻¹' {0} := by
-    intro y hy
-    rw [hU.frontier_eq] at hy
-    have hle : f y ≤ 0 := closure_minimal (fun _ h => le_of_lt h)
-      (isClosed_le f.continuous continuous_const) hy.1
-    exact le_antisymm hle (le_of_not_gt hy.2)
+  have hfront : frontier U ⊆ f ⁻¹' {0} := frontier_lt_subset_eq f.continuous continuous_const
   have hzero := zeroDimensional_good_fiber (fun n => mem_iInter.1 hfG n)
   refine ⟨U, ⟨hU, (IsInducing.id.restrict hfront).hasSmallInductiveDimensionLE hzero⟩,
     ?_, ?_⟩
@@ -706,14 +646,9 @@ private theorem zeroDimensional_of_open_surj {X Y : Type} [TopologicalSpace X]
     mem_image_of_mem f hxV, image_subset_iff.2 hVU⟩
 
 private theorem sphere_real_finite (x r : ℝ) : (sphere x r).Finite := by
-  refine (Set.toFinite ({x - r, x + r} : Set ℝ)).subset ?_
-  intro y hy
-  rw [mem_sphere, Real.dist_eq] at hy
-  rcases le_or_gt 0 (y - x) with h | h
-  · rw [abs_of_nonneg h] at hy
-    exact mem_insert_of_mem _ (mem_singleton_iff.2 (by linarith))
-  · rw [abs_of_neg h] at hy
-    exact mem_insert_iff.2 (Or.inl (by linarith))
+  rcases le_or_gt 0 r with hr | hr
+  · simp [Real.sphere_eq_pair x hr]
+  · simp [sphere_eq_empty_of_neg hr]
 
 -- Balls with radii avoiding the distances to the finitely many lines
 -- have finite frontier in a subspace of those lines.
@@ -796,15 +731,12 @@ private theorem dim_square_not_le_one : ¬ HasSmallInductiveDimensionLE Square 1
     change max (dist x.val.1 (0 : ℝ)) (dist x.val.2 (1 / 2 : ℝ)) < ε
     rw [max_lt_iff, show a.1 = 0 from rfl] at *
     refine ⟨by simpa [hx] using hε, ?_⟩
-    have hx₁ : a.2 ≤ x.val.2 := x.property.1.2
-    have hx₂ : x.val.2 ≤ b.2 := x.property.2.2
-    rw [Real.dist_eq, abs_lt]
-    dsimp [a, b] at hx₁ hx₂
-    constructor <;> linarith
+    apply closedBall_subset_ball hrε
+    rw [Real.closedBall_eq_Icc]
+    exact ⟨x.property.1.2, x.property.2.2⟩
   have hclos : closure U ⊆ {x : Square | x.val.1 ≤ 1 / 2} :=
-    closure_minimal (fun x hx => show x.val.1 ≤ 1 / 2 from
-      (show x.val.1 < 1 / 2 from hUW hx).le)
-      (isClosed_le (continuous_fst.comp continuous_subtype_val) continuous_const)
+    (closure_mono hUW).trans (closure_lt_subset_le
+      (continuous_fst.comp continuous_subtype_val) continuous_const)
   have hright (x : ↥(Icc a b)) (hx : x.val.1 = b.1) :
       incl x ∉ closure U := by
     intro h
@@ -858,13 +790,9 @@ private theorem dim_square_not_le_one : ¬ HasSmallInductiveDimensionLE Square 1
     (hC.compl.isClosed.isCompact.image continuous_subtype_val).isClosed
   have hLH : Disjoint L H := by
     rw [disjoint_union_left, disjoint_union_right, disjoint_union_right]
-    refine ⟨⟨hBT, ?_⟩, ?_, disjoint_image_of_injective Subtype.val_injective disjoint_compl_right⟩
-    · apply Set.disjoint_left.2
-      rintro _ hx ⟨z, hz, rfl⟩
-      exact hz (hBC hx)
-    · apply Set.disjoint_left.2
-      rintro _ ⟨z, hz, rfl⟩ hx
-      exact hCT hz hx
+    exact ⟨⟨hBT, disjoint_image_right.2 (disjoint_compl_right_iff_subset.2 hBC)⟩,
+      disjoint_image_left.2 (subset_compl_iff_disjoint_right.1 hCT),
+      disjoint_image_of_injective Subtype.val_injective disjoint_compl_right⟩
   obtain ⟨g, hg₀, hg₁, _⟩ := exists_continuous_zero_one_of_isClosed hL hH hLH
   have hnonzero (x : Square) (hx : x ∈ Z) : g x - 1 / 2 ≠ 0 := by
     by_cases h : (⟨x, hx⟩ : Z) ∈ C
