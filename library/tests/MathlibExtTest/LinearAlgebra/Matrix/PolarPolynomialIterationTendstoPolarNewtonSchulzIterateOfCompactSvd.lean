@@ -15,10 +15,12 @@ import Mathlib.Tactic.NormNum
 # Tests for compact-SVD Newton–Schulz convergence
 
 Concrete examples cover positive singular values below and above one, tall and wide matrices,
-a matrix of deficient rank, and rank zero.
+a matrix of deficient rank, and rank zero. The scalar tests distinguish the two possible
+limiting signs exhibited beyond the sufficient positive interval.
 -/
 
-namespace MathlibExtTest.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
+namespace MathlibExtTest.LinearAlgebra.Matrix
+section PolarNewtonSchulz
 
 open _root_.Matrix Filter Set
 open scoped Topology
@@ -111,4 +113,19 @@ theorem rank_zero_convergence :
   · intro i
     exact Fin.elim0 i
 
-end MathlibExtTest.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
+-- The witness stays at one after the second update.
+example : ∃ x : ℝ, Real.sqrt 3 < x ∧ ∀ k : ℕ, (polarNewtonSchulzScalar^[k + 2]) x = 1 := by
+  obtain ⟨x, hx, _, _, hx₂⟩ := polarNewtonSchulzScalar_outside_basin.1
+  refine ⟨x, hx, fun k => ?_⟩
+  rw [Function.iterate_add_apply, hx₂]
+  exact Function.iterate_fixed polarNewtonSchulzScalar_one k
+
+-- The positive rational starting point lies outside the interval and cannot converge to one.
+example : Real.sqrt 3 < 9 / 5 ∧
+    ¬ Tendsto (fun k : ℕ => (polarNewtonSchulzScalar^[k]) (9 / 5)) atTop (𝓝 (1 : ℝ)) := by
+  refine ⟨(Real.sqrt_lt' (by norm_num)).mpr (by norm_num), fun h => ?_⟩
+  have := tendsto_nhds_unique polarNewtonSchulzScalar_outside_basin.2 h
+  norm_num at this
+
+end PolarNewtonSchulz
+end MathlibExtTest.LinearAlgebra.Matrix
