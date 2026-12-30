@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.AgeStructuredSIRD
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdFeedbackAttraction
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -70,20 +71,6 @@ theorem_wanted sird_input_invariance (T : ℝ) (hT : 0 ≤ T) (u : ℝ → Fin n
     (hu : ∀ t ∈ Icc 0 T, ∀ k, 0 ≤ u t k) (hint : IntervalIntegrable u volume 0 T)
     (x : ℝ → State n) (h₀ : x 0 ∈ m.box) (hx : m.IsSolutionOn u x (Icc 0 T)) :
     ∀ t ∈ Icc 0 T, x t ∈ m.box
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that locally Lipschitz feedback nonnegative
-on the population box makes the disease-free equilibria pointwise attractive. From each state
-in the box there is a global forward trajectory. Every such trajectory converges to a single
-point of the box at which all infected counts and all products of vaccination rate and
-susceptible count vanish. The point may depend on the trajectory.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates attractivity in Section 3 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_feedback_attraction (θ : State n → Fin n → ℝ) (hθ : LocallyLipschitz θ)
-    (hpos : ∀ y ∈ m.box, ∀ k, 0 ≤ θ y k) (x₀ : State n) (h₀ : x₀ ∈ m.box) :
-    (∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (θ ∘ x) x (Ici 0)) ∧
-    ∀ x : ℝ → State n, x 0 = x₀ → m.IsSolutionOn (θ ∘ x) x (Ici 0) → m.TendsToDiseaseFree θ x
 
 /-- Sonveaux, Prieur, Besançon and Winkin state that vaccination strictly lowers the peak
 infected count in one class under the following conditions. Start both trajectories at the
