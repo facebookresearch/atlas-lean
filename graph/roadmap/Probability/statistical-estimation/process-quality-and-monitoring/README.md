@@ -10,7 +10,8 @@
 
 ## Related topics
 
-- [Chebyshev bound on the defect probability](chebyshev-bound-on-the-defect-probability.md)
+- [Chebyshev bound on the defect probability](process-capability-defect-bound.md): a distribution-free bound for two specification limits. One-sided bounds are separate.
+- [Equal capability indices and different defect probabilities](equal-indices-different-defect-probabilities.md): the usual conversion from $C_{pk}$ to defects per million assumes a normal law.
 - [Shewhart signal from a calibrated reading](shewhart-signal-from-a-calibrated-reading.md)
 - [Prognosis and maintenance decisions](prognosis-and-maintenance-decisions.md)
 - [Quickest detection and change-point inference](quickest-detection-and-change-point-inference/README.md)
