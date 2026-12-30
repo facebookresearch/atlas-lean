@@ -10,3 +10,4 @@ Theorems of Helly, Radon and Carathéodory type, and other combinatorial propert
 - [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)
 - [Transversals of separated 2-intervals](transversals-of-separated-2-intervals.md)
 - [Families of rectangles that need twice as many lines as they have independent members](rectangles-that-need-two-lines-for-each-independent-one.md)
+- [Unit squares that need twice as many lines as they have independent members](unit-squares-that-need-two-lines-for-each-independent-one.md)

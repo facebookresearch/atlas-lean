@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-A good expansion adds a figure of the case $n = 1$ and asks for families of unit squares with the same property.
+A good expansion adds a figure of the case $n = 1$. Families of unit squares with the same property have [their own page](unit-squares-that-need-two-lines-for-each-independent-one.md).
 
 ## Sources
 
