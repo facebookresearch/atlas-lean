@@ -267,7 +267,7 @@ private lemma deriv_shift_sub {F : ℝ → ℝ} (hF : Differentiable ℝ F) (r :
     deriv (fun x ↦ F (x + r) - F x) = fun x ↦ deriv F (x + r) - deriv F x :=
   funext fun x ↦ (((hF (x + r)).hasDerivAt.comp_add_const x r).sub (hF x).hasDerivAt).deriv
 
-/-- **Mean value bounds.** If `m ≤ F' ≤ M` on `[a, b]`, then
+/-- **Mean value bounds.** If `F : ℝ → ℝ` is differentiable and `m ≤ F' ≤ M` on `[a, b]`, then
 `m (y - x) ≤ F y - F x ≤ M (y - x)` for `a ≤ x ≤ y ≤ b`. -/
 private lemma sub_bounds_of_deriv_bounds {F : ℝ → ℝ} (hF : Differentiable ℝ F) {a b m M x y : ℝ}
     (h : ∀ z ∈ Set.Icc a b, m ≤ deriv F z ∧ deriv F z ≤ M) (hx : x ∈ Set.Icc a b)
@@ -1084,7 +1084,10 @@ private lemma weighted_sum {χ : DirichletCharacter ℂ 4} {σ t : ℝ} {a b : �
   ring
 
 /-- Partial summation removes the weight `n ^ (-σ)` from the sum over a block, given a bound for
-the exponential sums with the phases over every initial segment. -/
+the exponential sums with the phases over every initial segment. Assume that `χ` is a Dirichlet
+character modulo `4` with `χ ≠ 1`, that `0 ≤ σ` and `1 ≤ a ≤ b`, and that
+`‖∑_{n=a}^{u} e(phase c t n)‖ ≤ B` for `c = ±1/4` and every integer `u` with `a ≤ u ≤ b`. Then
+`‖∑_{n=a}^{b} χ(n) n ^ (-(σ + i t))‖ ≤ a ^ (-σ) B`. -/
 private lemma norm_sum_chi_cpow_le {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t B : ℝ}
     (hσ : 0 ≤ σ) {a b : ℤ} (hab : a ≤ b) (ha : 1 ≤ a) (hB : ∀ u ∈ Set.Icc a b, ∀ c : ℝ,
       c = 1 / 4 ∨ c = -1 / 4 → ‖∑ n ∈ Icc a u, ex (phase c t n)‖ ≤ B) :
