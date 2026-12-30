@@ -44,37 +44,6 @@ open CategoryTheory AlgebraicGeometry
 
 namespace AlgebraicGeometry
 
-private theorem exists_isClosed_isIrreducible_ne_singleton {T : Type*}
-    [TopologicalSpace T] [TopologicalSpace.NoetherianSpace T]
-    (p : T) (hp : ¬ IsOpen ({p} : Set T)) :
-    ∃ W : Set T, IsClosed W ∧ IsIrreducible W ∧ p ∈ W ∧ W ≠ {p} := by
-  by_contra h
-  push Not at h
-  apply hp
-  set S : Set (Set T) := {C ∈ irreducibleComponents T | p ∉ C} with hS
-  have hSfin : S.Finite :=
-    TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.subset (Set.sep_subset _ _)
-  have hC0 : IsClosed (⋃ C ∈ S, C) :=
-    hSfin.isClosed_biUnion fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
-  have heq : ({p} : Set T) = (⋃ C ∈ S, C)ᶜ := by
-    ext q
-    simp only [Set.mem_singleton_iff, Set.mem_compl_iff, Set.mem_iUnion, exists_prop,
-      not_exists, not_and]
-    constructor
-    · rintro rfl C hC
-      exact hC.2
-    · intro hq
-      have hpD : p ∈ irreducibleComponent q := by
-        by_contra hpD
-        exact hq _ ⟨irreducibleComponent_mem_irreducibleComponents q, hpD⟩
-          mem_irreducibleComponent
-      have hD := h _ isClosed_irreducibleComponent isIrreducible_irreducibleComponent hpD
-      have hmem : q ∈ irreducibleComponent q := mem_irreducibleComponent
-      rw [hD] at hmem
-      exact hmem
-  rw [heq]
-  exact hC0.isOpen_compl
-
 /-- A point at which a locally finite type morphism of schemes is not
 quasi-finite lies on a nontrivial irreducible closed subset of the source
 that maps into the closure of the image point. The subset is only asserted
@@ -95,21 +64,9 @@ public theorem Scheme.Hom.exists_isClosed_isIrreducible_subset_preimage_closure_
   haveI : IsAffine U := hU
   haveI : IsNoetherian (U : Scheme.{u}) := { }
   set u₀ : (U : Scheme.{u}) := ⟨x₀, hxU⟩ with hu₀
-  have hu₀open : ¬ IsOpen ({u₀} : Set (U : Scheme.{u})) := by
-    intro ho
-    apply hx
-    have himg := (U.isOpen.isOpenMap_subtype_val) _ ho
-    have heq : Subtype.val '' ({u₀} : Set (U : Scheme.{u})) = ({x₀} : Set F) := by
-      apply Set.Subset.antisymm
-      · rintro _ ⟨w, hw, rfl⟩
-        have hw' : w = u₀ := Set.eq_of_mem_singleton hw
-        rw [hw']
-        exact Set.mem_singleton _
-      · intro z hz
-        have hz' : z = x₀ := Set.eq_of_mem_singleton hz
-        exact ⟨u₀, Set.mem_singleton _, by rw [hz']⟩
-    exact heq ▸ himg
-  obtain ⟨W, hWc, hWi, hu₀W, hWne⟩ := exists_isClosed_isIrreducible_ne_singleton u₀ hu₀open
+  obtain ⟨o, ho, hone, hoW⟩ :=
+    TopologicalSpace.NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent
+      _ (irreducibleComponent_mem_irreducibleComponents u₀)
   set g : (U : Scheme.{u}) ⟶ X := U.ι ≫ f.fiberι y with hg
   have hginj : Function.Injective g.base := by
     intro a b hab
@@ -127,18 +84,18 @@ public theorem Scheme.Hom.exists_isClosed_isIrreducible_subset_preimage_closure_
     have hmem : g.base a ∈ Set.range (f.fiberι y).base := ⟨U.ι.base a, rfl⟩
     rw [Scheme.Hom.range_fiberι] at hmem
     exact hmem
-  refine ⟨closure (g.base '' W), isClosed_closure,
-    (hWi.image g.base g.continuous.continuousOn).closure,
-    subset_closure ⟨u₀, hu₀W, hgx⟩, ?_, ?_⟩
+  refine ⟨closure (g.base '' irreducibleComponent u₀), isClosed_closure,
+    (isIrreducible_irreducibleComponent.image g.base g.continuous.continuousOn).closure,
+    subset_closure ⟨u₀, mem_irreducibleComponent, hgx⟩, ?_, ?_⟩
   · intro hZ
-    obtain ⟨w, hwW, hwne⟩ : ∃ w ∈ W, w ≠ u₀ := by
-      by_contra hall
-      push Not at hall
-      apply hWne
-      exact Set.Subset.antisymm (fun w hw => hall w hw) (Set.singleton_subset_iff.mpr hu₀W)
-    have hmem : g.base w ∈ closure (g.base '' W) := subset_closure ⟨w, hwW, rfl⟩
-    rw [hZ, Set.mem_singleton_iff, ← hgx] at hmem
-    exact hwne (hginj hmem)
+    have hou : o = {u₀} := hone.subset_singleton_iff.mp fun w hw => by
+      have hmem : g.base w ∈ closure (g.base '' irreducibleComponent u₀) :=
+        subset_closure ⟨w, hoW hw, rfl⟩
+      rw [hZ, Set.mem_singleton_iff, ← hgx] at hmem
+      exact hginj hmem
+    have himg := U.ι.isOpenEmbedding.isOpenMap o ho
+    rw [hou, Set.image_singleton] at himg
+    exact hx himg
   · refine closure_minimal ?_ (isClosed_closure.preimage f.continuous)
     rintro _ ⟨a, -, rfl⟩
     change f.base (g.base a) ∈ closure {f.base x}
