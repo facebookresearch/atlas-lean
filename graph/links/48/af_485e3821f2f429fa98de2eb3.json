@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-fourier/weighted-anticommutator.md"}], "id": "af_485e3821f2f429fa98de2eb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingFourier.weighted_anticommutator"}}]}

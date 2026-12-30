@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-vacuum-parity/vacuum-sign.md"}], "id": "af_25ef07dc877c0b11988aadca", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingVacuumParity.vacuumSign"}}]}

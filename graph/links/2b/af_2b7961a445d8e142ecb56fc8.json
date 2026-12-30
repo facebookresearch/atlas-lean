@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-correlations/majorana-xy-pair-trace.md"}], "id": "af_2b7961a445d8e142ecb56fc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCorrelations.majoranaXY_pair_trace"}}]}
