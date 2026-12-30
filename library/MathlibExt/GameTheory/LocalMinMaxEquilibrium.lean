@@ -54,7 +54,7 @@ Source: as defined on the repository page
 [Approximate local min-max equilibria of constrained smooth objectives and the trivial, local and global regimes](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/continuous-local-search-and-gradient-descent/approximate-local-min-max-equilibrium.md),
 which defines it for $G$-Lipschitz and $L$-smooth $f$ and $\varepsilon, \delta > 0$ and credits
 C. Daskalakis, S. Skoulakis and M. Zampetakis, *The Complexity of Constrained Min-Max
-Optimization*, STOC (2021), arXiv:2009.09623 (not read; unverified). -/
+Optimization*, STOC (2021), arXiv:2009.09623. -/
 def IsLocalMinMaxEquilibrium (f : EuclideanSpace ℝ (Fin d₁) → EuclideanSpace ℝ (Fin d₂) → ℝ)
     (g : Fin m → (EuclideanSpace ℝ (Fin d₁) × EuclideanSpace ℝ (Fin d₂)) →ᵃ[ℝ] ℝ) (ε δ : ℝ)
     (x : EuclideanSpace ℝ (Fin d₁)) (y : EuclideanSpace ℝ (Fin d₂)) : Prop :=
@@ -76,7 +76,7 @@ theorem isLocalMinMaxEquilibrium_iff
 -- norm `√(‖x - x'‖ ^ 2 + ‖y - y'‖ ^ 2)` on pairs, and `δ < ε / G`, then every feasible point is an
 -- `(ε, δ)`-local min-max equilibrium. The repository page cited at `IsLocalMinMaxEquilibrium`
 -- states this regime and credits C. Daskalakis, S. Skoulakis and M. Zampetakis, *The Complexity
--- of Constrained Min-Max Optimization*, STOC (2021), arXiv:2009.09623 (not read; unverified).
+-- of Constrained Min-Max Optimization*, STOC (2021), arXiv:2009.09623.
 theorem isLocalMinMaxEquilibrium_of_isFeasible
     {f : EuclideanSpace ℝ (Fin d₁) → EuclideanSpace ℝ (Fin d₂) → ℝ}
     {g : Fin m → (EuclideanSpace ℝ (Fin d₁) × EuclideanSpace ℝ (Fin d₂)) →ᵃ[ℝ] ℝ} {G ε δ : ℝ}
