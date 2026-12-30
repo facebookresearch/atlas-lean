@@ -23988,95 +23988,55 @@ private def buf2x14s9 : Array ℕ :=
 private def buf2x14s10 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
 
+/-- Row `r` of a certificate table stored as consecutive blocks of twelve rows: entry `r % 12` of
+block `r / 12`, or `0` where the table has no such entry. -/
+private def blockRow (blocks : List (Array ℕ)) (r : ℕ) : ℕ :=
+  (blocks.getD (r / 12) #[]).getD (r % 12) 0
+
 private def row0x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x0s0.getD (r % 12) 0
-  | 1 => buf0x0s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x0s0, buf0x0s1] r
 
 private def row0x1 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x1s0.getD (r % 12) 0
-  | 1 => buf0x1s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x1s0, buf0x1s1] r
 
 private def row0x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x2s0.getD (r % 12) 0
-  | 1 => buf0x2s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x2s0, buf0x2s1] r
 
 private def row0x3 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x3s0.getD (r % 12) 0
-  | 1 => buf0x3s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x3s0, buf0x3s1] r
 
 private def row0x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x4s0.getD (r % 12) 0
-  | 1 => buf0x4s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x4s0, buf0x4s1] r
 
 private def row0x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x5s0.getD (r % 12) 0
-  | 1 => buf0x5s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x5s0, buf0x5s1] r
 
 private def row0x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x6s0.getD (r % 12) 0
-  | 1 => buf0x6s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x6s0, buf0x6s1] r
 
 private def row0x7 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x7s0.getD (r % 12) 0
-  | 1 => buf0x7s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x7s0, buf0x7s1] r
 
 private def row0x8 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x8s0.getD (r % 12) 0
-  | 1 => buf0x8s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x8s0, buf0x8s1] r
 
 private def row0x9 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x9s0.getD (r % 12) 0
-  | 1 => buf0x9s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x9s0, buf0x9s1] r
 
 private def row0x10 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x10s0.getD (r % 12) 0
-  | 1 => buf0x10s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x10s0, buf0x10s1] r
 
 private def row0x11 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x11s0.getD (r % 12) 0
-  | 1 => buf0x11s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x11s0, buf0x11s1] r
 
 private def row0x12 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x12s0.getD (r % 12) 0
-  | 1 => buf0x12s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x12s0, buf0x12s1] r
 
 private def row0x13 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x13s0.getD (r % 12) 0
-  | 1 => buf0x13s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x13s0, buf0x13s1] r
 
 private def row0x14 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf0x14s0.getD (r % 12) 0
-  | 1 => buf0x14s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf0x14s0, buf0x14s1] r
 
 private def rows0 (t r : ℕ) : ℕ :=
   match t with
@@ -24098,229 +24058,64 @@ private def rows0 (t r : ℕ) : ℕ :=
   | _ => 0
 
 private def row1x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x0s0.getD (r % 12) 0
-  | 1 => buf1x0s1.getD (r % 12) 0
-  | 2 => buf1x0s2.getD (r % 12) 0
-  | 3 => buf1x0s3.getD (r % 12) 0
-  | 4 => buf1x0s4.getD (r % 12) 0
-  | 5 => buf1x0s5.getD (r % 12) 0
-  | 6 => buf1x0s6.getD (r % 12) 0
-  | 7 => buf1x0s7.getD (r % 12) 0
-  | 8 => buf1x0s8.getD (r % 12) 0
-  | 9 => buf1x0s9.getD (r % 12) 0
-  | 10 => buf1x0s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x0s0, buf1x0s1, buf1x0s2, buf1x0s3, buf1x0s4, buf1x0s5, buf1x0s6, buf1x0s7,
+    buf1x0s8, buf1x0s9, buf1x0s10] r
 
 private def row1x1 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x1s0.getD (r % 12) 0
-  | 1 => buf1x1s1.getD (r % 12) 0
-  | 2 => buf1x1s2.getD (r % 12) 0
-  | 3 => buf1x1s3.getD (r % 12) 0
-  | 4 => buf1x1s4.getD (r % 12) 0
-  | 5 => buf1x1s5.getD (r % 12) 0
-  | 6 => buf1x1s6.getD (r % 12) 0
-  | 7 => buf1x1s7.getD (r % 12) 0
-  | 8 => buf1x1s8.getD (r % 12) 0
-  | 9 => buf1x1s9.getD (r % 12) 0
-  | 10 => buf1x1s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x1s0, buf1x1s1, buf1x1s2, buf1x1s3, buf1x1s4, buf1x1s5, buf1x1s6, buf1x1s7,
+    buf1x1s8, buf1x1s9, buf1x1s10] r
 
 private def row1x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x2s0.getD (r % 12) 0
-  | 1 => buf1x2s1.getD (r % 12) 0
-  | 2 => buf1x2s2.getD (r % 12) 0
-  | 3 => buf1x2s3.getD (r % 12) 0
-  | 4 => buf1x2s4.getD (r % 12) 0
-  | 5 => buf1x2s5.getD (r % 12) 0
-  | 6 => buf1x2s6.getD (r % 12) 0
-  | 7 => buf1x2s7.getD (r % 12) 0
-  | 8 => buf1x2s8.getD (r % 12) 0
-  | 9 => buf1x2s9.getD (r % 12) 0
-  | 10 => buf1x2s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x2s0, buf1x2s1, buf1x2s2, buf1x2s3, buf1x2s4, buf1x2s5, buf1x2s6, buf1x2s7,
+    buf1x2s8, buf1x2s9, buf1x2s10] r
 
 private def row1x3 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x3s0.getD (r % 12) 0
-  | 1 => buf1x3s1.getD (r % 12) 0
-  | 2 => buf1x3s2.getD (r % 12) 0
-  | 3 => buf1x3s3.getD (r % 12) 0
-  | 4 => buf1x3s4.getD (r % 12) 0
-  | 5 => buf1x3s5.getD (r % 12) 0
-  | 6 => buf1x3s6.getD (r % 12) 0
-  | 7 => buf1x3s7.getD (r % 12) 0
-  | 8 => buf1x3s8.getD (r % 12) 0
-  | 9 => buf1x3s9.getD (r % 12) 0
-  | 10 => buf1x3s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x3s0, buf1x3s1, buf1x3s2, buf1x3s3, buf1x3s4, buf1x3s5, buf1x3s6, buf1x3s7,
+    buf1x3s8, buf1x3s9, buf1x3s10] r
 
 private def row1x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x4s0.getD (r % 12) 0
-  | 1 => buf1x4s1.getD (r % 12) 0
-  | 2 => buf1x4s2.getD (r % 12) 0
-  | 3 => buf1x4s3.getD (r % 12) 0
-  | 4 => buf1x4s4.getD (r % 12) 0
-  | 5 => buf1x4s5.getD (r % 12) 0
-  | 6 => buf1x4s6.getD (r % 12) 0
-  | 7 => buf1x4s7.getD (r % 12) 0
-  | 8 => buf1x4s8.getD (r % 12) 0
-  | 9 => buf1x4s9.getD (r % 12) 0
-  | 10 => buf1x4s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x4s0, buf1x4s1, buf1x4s2, buf1x4s3, buf1x4s4, buf1x4s5, buf1x4s6, buf1x4s7,
+    buf1x4s8, buf1x4s9, buf1x4s10] r
 
 private def row1x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x5s0.getD (r % 12) 0
-  | 1 => buf1x5s1.getD (r % 12) 0
-  | 2 => buf1x5s2.getD (r % 12) 0
-  | 3 => buf1x5s3.getD (r % 12) 0
-  | 4 => buf1x5s4.getD (r % 12) 0
-  | 5 => buf1x5s5.getD (r % 12) 0
-  | 6 => buf1x5s6.getD (r % 12) 0
-  | 7 => buf1x5s7.getD (r % 12) 0
-  | 8 => buf1x5s8.getD (r % 12) 0
-  | 9 => buf1x5s9.getD (r % 12) 0
-  | 10 => buf1x5s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x5s0, buf1x5s1, buf1x5s2, buf1x5s3, buf1x5s4, buf1x5s5, buf1x5s6, buf1x5s7,
+    buf1x5s8, buf1x5s9, buf1x5s10] r
 
 private def row1x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x6s0.getD (r % 12) 0
-  | 1 => buf1x6s1.getD (r % 12) 0
-  | 2 => buf1x6s2.getD (r % 12) 0
-  | 3 => buf1x6s3.getD (r % 12) 0
-  | 4 => buf1x6s4.getD (r % 12) 0
-  | 5 => buf1x6s5.getD (r % 12) 0
-  | 6 => buf1x6s6.getD (r % 12) 0
-  | 7 => buf1x6s7.getD (r % 12) 0
-  | 8 => buf1x6s8.getD (r % 12) 0
-  | 9 => buf1x6s9.getD (r % 12) 0
-  | 10 => buf1x6s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x6s0, buf1x6s1, buf1x6s2, buf1x6s3, buf1x6s4, buf1x6s5, buf1x6s6, buf1x6s7,
+    buf1x6s8, buf1x6s9, buf1x6s10] r
 
 private def row1x7 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x7s0.getD (r % 12) 0
-  | 1 => buf1x7s1.getD (r % 12) 0
-  | 2 => buf1x7s2.getD (r % 12) 0
-  | 3 => buf1x7s3.getD (r % 12) 0
-  | 4 => buf1x7s4.getD (r % 12) 0
-  | 5 => buf1x7s5.getD (r % 12) 0
-  | 6 => buf1x7s6.getD (r % 12) 0
-  | 7 => buf1x7s7.getD (r % 12) 0
-  | 8 => buf1x7s8.getD (r % 12) 0
-  | 9 => buf1x7s9.getD (r % 12) 0
-  | 10 => buf1x7s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x7s0, buf1x7s1, buf1x7s2, buf1x7s3, buf1x7s4, buf1x7s5, buf1x7s6, buf1x7s7,
+    buf1x7s8, buf1x7s9, buf1x7s10] r
 
 private def row1x8 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x8s0.getD (r % 12) 0
-  | 1 => buf1x8s1.getD (r % 12) 0
-  | 2 => buf1x8s2.getD (r % 12) 0
-  | 3 => buf1x8s3.getD (r % 12) 0
-  | 4 => buf1x8s4.getD (r % 12) 0
-  | 5 => buf1x8s5.getD (r % 12) 0
-  | 6 => buf1x8s6.getD (r % 12) 0
-  | 7 => buf1x8s7.getD (r % 12) 0
-  | 8 => buf1x8s8.getD (r % 12) 0
-  | 9 => buf1x8s9.getD (r % 12) 0
-  | 10 => buf1x8s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x8s0, buf1x8s1, buf1x8s2, buf1x8s3, buf1x8s4, buf1x8s5, buf1x8s6, buf1x8s7,
+    buf1x8s8, buf1x8s9, buf1x8s10] r
 
 private def row1x9 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x9s0.getD (r % 12) 0
-  | 1 => buf1x9s1.getD (r % 12) 0
-  | 2 => buf1x9s2.getD (r % 12) 0
-  | 3 => buf1x9s3.getD (r % 12) 0
-  | 4 => buf1x9s4.getD (r % 12) 0
-  | 5 => buf1x9s5.getD (r % 12) 0
-  | 6 => buf1x9s6.getD (r % 12) 0
-  | 7 => buf1x9s7.getD (r % 12) 0
-  | 8 => buf1x9s8.getD (r % 12) 0
-  | 9 => buf1x9s9.getD (r % 12) 0
-  | 10 => buf1x9s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x9s0, buf1x9s1, buf1x9s2, buf1x9s3, buf1x9s4, buf1x9s5, buf1x9s6, buf1x9s7,
+    buf1x9s8, buf1x9s9, buf1x9s10] r
 
 private def row1x10 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x10s0.getD (r % 12) 0
-  | 1 => buf1x10s1.getD (r % 12) 0
-  | 2 => buf1x10s2.getD (r % 12) 0
-  | 3 => buf1x10s3.getD (r % 12) 0
-  | 4 => buf1x10s4.getD (r % 12) 0
-  | 5 => buf1x10s5.getD (r % 12) 0
-  | 6 => buf1x10s6.getD (r % 12) 0
-  | 7 => buf1x10s7.getD (r % 12) 0
-  | 8 => buf1x10s8.getD (r % 12) 0
-  | 9 => buf1x10s9.getD (r % 12) 0
-  | 10 => buf1x10s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x10s0, buf1x10s1, buf1x10s2, buf1x10s3, buf1x10s4, buf1x10s5, buf1x10s6, buf1x10s7,
+    buf1x10s8, buf1x10s9, buf1x10s10] r
 
 private def row1x11 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x11s0.getD (r % 12) 0
-  | 1 => buf1x11s1.getD (r % 12) 0
-  | 2 => buf1x11s2.getD (r % 12) 0
-  | 3 => buf1x11s3.getD (r % 12) 0
-  | 4 => buf1x11s4.getD (r % 12) 0
-  | 5 => buf1x11s5.getD (r % 12) 0
-  | 6 => buf1x11s6.getD (r % 12) 0
-  | 7 => buf1x11s7.getD (r % 12) 0
-  | 8 => buf1x11s8.getD (r % 12) 0
-  | 9 => buf1x11s9.getD (r % 12) 0
-  | 10 => buf1x11s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x11s0, buf1x11s1, buf1x11s2, buf1x11s3, buf1x11s4, buf1x11s5, buf1x11s6, buf1x11s7,
+    buf1x11s8, buf1x11s9, buf1x11s10] r
 
 private def row1x12 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x12s0.getD (r % 12) 0
-  | 1 => buf1x12s1.getD (r % 12) 0
-  | 2 => buf1x12s2.getD (r % 12) 0
-  | 3 => buf1x12s3.getD (r % 12) 0
-  | 4 => buf1x12s4.getD (r % 12) 0
-  | 5 => buf1x12s5.getD (r % 12) 0
-  | 6 => buf1x12s6.getD (r % 12) 0
-  | 7 => buf1x12s7.getD (r % 12) 0
-  | 8 => buf1x12s8.getD (r % 12) 0
-  | 9 => buf1x12s9.getD (r % 12) 0
-  | 10 => buf1x12s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x12s0, buf1x12s1, buf1x12s2, buf1x12s3, buf1x12s4, buf1x12s5, buf1x12s6, buf1x12s7,
+    buf1x12s8, buf1x12s9, buf1x12s10] r
 
 private def row1x13 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x13s0.getD (r % 12) 0
-  | 1 => buf1x13s1.getD (r % 12) 0
-  | 2 => buf1x13s2.getD (r % 12) 0
-  | 3 => buf1x13s3.getD (r % 12) 0
-  | 4 => buf1x13s4.getD (r % 12) 0
-  | 5 => buf1x13s5.getD (r % 12) 0
-  | 6 => buf1x13s6.getD (r % 12) 0
-  | 7 => buf1x13s7.getD (r % 12) 0
-  | 8 => buf1x13s8.getD (r % 12) 0
-  | 9 => buf1x13s9.getD (r % 12) 0
-  | 10 => buf1x13s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x13s0, buf1x13s1, buf1x13s2, buf1x13s3, buf1x13s4, buf1x13s5, buf1x13s6, buf1x13s7,
+    buf1x13s8, buf1x13s9, buf1x13s10] r
 
 private def row1x14 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf1x14s0.getD (r % 12) 0
-  | 1 => buf1x14s1.getD (r % 12) 0
-  | 2 => buf1x14s2.getD (r % 12) 0
-  | 3 => buf1x14s3.getD (r % 12) 0
-  | 4 => buf1x14s4.getD (r % 12) 0
-  | 5 => buf1x14s5.getD (r % 12) 0
-  | 6 => buf1x14s6.getD (r % 12) 0
-  | 7 => buf1x14s7.getD (r % 12) 0
-  | 8 => buf1x14s8.getD (r % 12) 0
-  | 9 => buf1x14s9.getD (r % 12) 0
-  | 10 => buf1x14s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf1x14s0, buf1x14s1, buf1x14s2, buf1x14s3, buf1x14s4, buf1x14s5, buf1x14s6, buf1x14s7,
+    buf1x14s8, buf1x14s9, buf1x14s10] r
 
 private def rows1 (t r : ℕ) : ℕ :=
   match t with
@@ -24342,229 +24137,64 @@ private def rows1 (t r : ℕ) : ℕ :=
   | _ => 0
 
 private def row2x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x0s0.getD (r % 12) 0
-  | 1 => buf2x0s1.getD (r % 12) 0
-  | 2 => buf2x0s2.getD (r % 12) 0
-  | 3 => buf2x0s3.getD (r % 12) 0
-  | 4 => buf2x0s4.getD (r % 12) 0
-  | 5 => buf2x0s5.getD (r % 12) 0
-  | 6 => buf2x0s6.getD (r % 12) 0
-  | 7 => buf2x0s7.getD (r % 12) 0
-  | 8 => buf2x0s8.getD (r % 12) 0
-  | 9 => buf2x0s9.getD (r % 12) 0
-  | 10 => buf2x0s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x0s0, buf2x0s1, buf2x0s2, buf2x0s3, buf2x0s4, buf2x0s5, buf2x0s6, buf2x0s7,
+    buf2x0s8, buf2x0s9, buf2x0s10] r
 
 private def row2x1 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x1s0.getD (r % 12) 0
-  | 1 => buf2x1s1.getD (r % 12) 0
-  | 2 => buf2x1s2.getD (r % 12) 0
-  | 3 => buf2x1s3.getD (r % 12) 0
-  | 4 => buf2x1s4.getD (r % 12) 0
-  | 5 => buf2x1s5.getD (r % 12) 0
-  | 6 => buf2x1s6.getD (r % 12) 0
-  | 7 => buf2x1s7.getD (r % 12) 0
-  | 8 => buf2x1s8.getD (r % 12) 0
-  | 9 => buf2x1s9.getD (r % 12) 0
-  | 10 => buf2x1s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x1s0, buf2x1s1, buf2x1s2, buf2x1s3, buf2x1s4, buf2x1s5, buf2x1s6, buf2x1s7,
+    buf2x1s8, buf2x1s9, buf2x1s10] r
 
 private def row2x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x2s0.getD (r % 12) 0
-  | 1 => buf2x2s1.getD (r % 12) 0
-  | 2 => buf2x2s2.getD (r % 12) 0
-  | 3 => buf2x2s3.getD (r % 12) 0
-  | 4 => buf2x2s4.getD (r % 12) 0
-  | 5 => buf2x2s5.getD (r % 12) 0
-  | 6 => buf2x2s6.getD (r % 12) 0
-  | 7 => buf2x2s7.getD (r % 12) 0
-  | 8 => buf2x2s8.getD (r % 12) 0
-  | 9 => buf2x2s9.getD (r % 12) 0
-  | 10 => buf2x2s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x2s0, buf2x2s1, buf2x2s2, buf2x2s3, buf2x2s4, buf2x2s5, buf2x2s6, buf2x2s7,
+    buf2x2s8, buf2x2s9, buf2x2s10] r
 
 private def row2x3 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x3s0.getD (r % 12) 0
-  | 1 => buf2x3s1.getD (r % 12) 0
-  | 2 => buf2x3s2.getD (r % 12) 0
-  | 3 => buf2x3s3.getD (r % 12) 0
-  | 4 => buf2x3s4.getD (r % 12) 0
-  | 5 => buf2x3s5.getD (r % 12) 0
-  | 6 => buf2x3s6.getD (r % 12) 0
-  | 7 => buf2x3s7.getD (r % 12) 0
-  | 8 => buf2x3s8.getD (r % 12) 0
-  | 9 => buf2x3s9.getD (r % 12) 0
-  | 10 => buf2x3s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x3s0, buf2x3s1, buf2x3s2, buf2x3s3, buf2x3s4, buf2x3s5, buf2x3s6, buf2x3s7,
+    buf2x3s8, buf2x3s9, buf2x3s10] r
 
 private def row2x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x4s0.getD (r % 12) 0
-  | 1 => buf2x4s1.getD (r % 12) 0
-  | 2 => buf2x4s2.getD (r % 12) 0
-  | 3 => buf2x4s3.getD (r % 12) 0
-  | 4 => buf2x4s4.getD (r % 12) 0
-  | 5 => buf2x4s5.getD (r % 12) 0
-  | 6 => buf2x4s6.getD (r % 12) 0
-  | 7 => buf2x4s7.getD (r % 12) 0
-  | 8 => buf2x4s8.getD (r % 12) 0
-  | 9 => buf2x4s9.getD (r % 12) 0
-  | 10 => buf2x4s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x4s0, buf2x4s1, buf2x4s2, buf2x4s3, buf2x4s4, buf2x4s5, buf2x4s6, buf2x4s7,
+    buf2x4s8, buf2x4s9, buf2x4s10] r
 
 private def row2x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x5s0.getD (r % 12) 0
-  | 1 => buf2x5s1.getD (r % 12) 0
-  | 2 => buf2x5s2.getD (r % 12) 0
-  | 3 => buf2x5s3.getD (r % 12) 0
-  | 4 => buf2x5s4.getD (r % 12) 0
-  | 5 => buf2x5s5.getD (r % 12) 0
-  | 6 => buf2x5s6.getD (r % 12) 0
-  | 7 => buf2x5s7.getD (r % 12) 0
-  | 8 => buf2x5s8.getD (r % 12) 0
-  | 9 => buf2x5s9.getD (r % 12) 0
-  | 10 => buf2x5s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x5s0, buf2x5s1, buf2x5s2, buf2x5s3, buf2x5s4, buf2x5s5, buf2x5s6, buf2x5s7,
+    buf2x5s8, buf2x5s9, buf2x5s10] r
 
 private def row2x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x6s0.getD (r % 12) 0
-  | 1 => buf2x6s1.getD (r % 12) 0
-  | 2 => buf2x6s2.getD (r % 12) 0
-  | 3 => buf2x6s3.getD (r % 12) 0
-  | 4 => buf2x6s4.getD (r % 12) 0
-  | 5 => buf2x6s5.getD (r % 12) 0
-  | 6 => buf2x6s6.getD (r % 12) 0
-  | 7 => buf2x6s7.getD (r % 12) 0
-  | 8 => buf2x6s8.getD (r % 12) 0
-  | 9 => buf2x6s9.getD (r % 12) 0
-  | 10 => buf2x6s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x6s0, buf2x6s1, buf2x6s2, buf2x6s3, buf2x6s4, buf2x6s5, buf2x6s6, buf2x6s7,
+    buf2x6s8, buf2x6s9, buf2x6s10] r
 
 private def row2x7 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x7s0.getD (r % 12) 0
-  | 1 => buf2x7s1.getD (r % 12) 0
-  | 2 => buf2x7s2.getD (r % 12) 0
-  | 3 => buf2x7s3.getD (r % 12) 0
-  | 4 => buf2x7s4.getD (r % 12) 0
-  | 5 => buf2x7s5.getD (r % 12) 0
-  | 6 => buf2x7s6.getD (r % 12) 0
-  | 7 => buf2x7s7.getD (r % 12) 0
-  | 8 => buf2x7s8.getD (r % 12) 0
-  | 9 => buf2x7s9.getD (r % 12) 0
-  | 10 => buf2x7s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x7s0, buf2x7s1, buf2x7s2, buf2x7s3, buf2x7s4, buf2x7s5, buf2x7s6, buf2x7s7,
+    buf2x7s8, buf2x7s9, buf2x7s10] r
 
 private def row2x8 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x8s0.getD (r % 12) 0
-  | 1 => buf2x8s1.getD (r % 12) 0
-  | 2 => buf2x8s2.getD (r % 12) 0
-  | 3 => buf2x8s3.getD (r % 12) 0
-  | 4 => buf2x8s4.getD (r % 12) 0
-  | 5 => buf2x8s5.getD (r % 12) 0
-  | 6 => buf2x8s6.getD (r % 12) 0
-  | 7 => buf2x8s7.getD (r % 12) 0
-  | 8 => buf2x8s8.getD (r % 12) 0
-  | 9 => buf2x8s9.getD (r % 12) 0
-  | 10 => buf2x8s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x8s0, buf2x8s1, buf2x8s2, buf2x8s3, buf2x8s4, buf2x8s5, buf2x8s6, buf2x8s7,
+    buf2x8s8, buf2x8s9, buf2x8s10] r
 
 private def row2x9 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x9s0.getD (r % 12) 0
-  | 1 => buf2x9s1.getD (r % 12) 0
-  | 2 => buf2x9s2.getD (r % 12) 0
-  | 3 => buf2x9s3.getD (r % 12) 0
-  | 4 => buf2x9s4.getD (r % 12) 0
-  | 5 => buf2x9s5.getD (r % 12) 0
-  | 6 => buf2x9s6.getD (r % 12) 0
-  | 7 => buf2x9s7.getD (r % 12) 0
-  | 8 => buf2x9s8.getD (r % 12) 0
-  | 9 => buf2x9s9.getD (r % 12) 0
-  | 10 => buf2x9s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x9s0, buf2x9s1, buf2x9s2, buf2x9s3, buf2x9s4, buf2x9s5, buf2x9s6, buf2x9s7,
+    buf2x9s8, buf2x9s9, buf2x9s10] r
 
 private def row2x10 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x10s0.getD (r % 12) 0
-  | 1 => buf2x10s1.getD (r % 12) 0
-  | 2 => buf2x10s2.getD (r % 12) 0
-  | 3 => buf2x10s3.getD (r % 12) 0
-  | 4 => buf2x10s4.getD (r % 12) 0
-  | 5 => buf2x10s5.getD (r % 12) 0
-  | 6 => buf2x10s6.getD (r % 12) 0
-  | 7 => buf2x10s7.getD (r % 12) 0
-  | 8 => buf2x10s8.getD (r % 12) 0
-  | 9 => buf2x10s9.getD (r % 12) 0
-  | 10 => buf2x10s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x10s0, buf2x10s1, buf2x10s2, buf2x10s3, buf2x10s4, buf2x10s5, buf2x10s6, buf2x10s7,
+    buf2x10s8, buf2x10s9, buf2x10s10] r
 
 private def row2x11 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x11s0.getD (r % 12) 0
-  | 1 => buf2x11s1.getD (r % 12) 0
-  | 2 => buf2x11s2.getD (r % 12) 0
-  | 3 => buf2x11s3.getD (r % 12) 0
-  | 4 => buf2x11s4.getD (r % 12) 0
-  | 5 => buf2x11s5.getD (r % 12) 0
-  | 6 => buf2x11s6.getD (r % 12) 0
-  | 7 => buf2x11s7.getD (r % 12) 0
-  | 8 => buf2x11s8.getD (r % 12) 0
-  | 9 => buf2x11s9.getD (r % 12) 0
-  | 10 => buf2x11s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x11s0, buf2x11s1, buf2x11s2, buf2x11s3, buf2x11s4, buf2x11s5, buf2x11s6, buf2x11s7,
+    buf2x11s8, buf2x11s9, buf2x11s10] r
 
 private def row2x12 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x12s0.getD (r % 12) 0
-  | 1 => buf2x12s1.getD (r % 12) 0
-  | 2 => buf2x12s2.getD (r % 12) 0
-  | 3 => buf2x12s3.getD (r % 12) 0
-  | 4 => buf2x12s4.getD (r % 12) 0
-  | 5 => buf2x12s5.getD (r % 12) 0
-  | 6 => buf2x12s6.getD (r % 12) 0
-  | 7 => buf2x12s7.getD (r % 12) 0
-  | 8 => buf2x12s8.getD (r % 12) 0
-  | 9 => buf2x12s9.getD (r % 12) 0
-  | 10 => buf2x12s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x12s0, buf2x12s1, buf2x12s2, buf2x12s3, buf2x12s4, buf2x12s5, buf2x12s6, buf2x12s7,
+    buf2x12s8, buf2x12s9, buf2x12s10] r
 
 private def row2x13 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x13s0.getD (r % 12) 0
-  | 1 => buf2x13s1.getD (r % 12) 0
-  | 2 => buf2x13s2.getD (r % 12) 0
-  | 3 => buf2x13s3.getD (r % 12) 0
-  | 4 => buf2x13s4.getD (r % 12) 0
-  | 5 => buf2x13s5.getD (r % 12) 0
-  | 6 => buf2x13s6.getD (r % 12) 0
-  | 7 => buf2x13s7.getD (r % 12) 0
-  | 8 => buf2x13s8.getD (r % 12) 0
-  | 9 => buf2x13s9.getD (r % 12) 0
-  | 10 => buf2x13s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x13s0, buf2x13s1, buf2x13s2, buf2x13s3, buf2x13s4, buf2x13s5, buf2x13s6, buf2x13s7,
+    buf2x13s8, buf2x13s9, buf2x13s10] r
 
 private def row2x14 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => buf2x14s0.getD (r % 12) 0
-  | 1 => buf2x14s1.getD (r % 12) 0
-  | 2 => buf2x14s2.getD (r % 12) 0
-  | 3 => buf2x14s3.getD (r % 12) 0
-  | 4 => buf2x14s4.getD (r % 12) 0
-  | 5 => buf2x14s5.getD (r % 12) 0
-  | 6 => buf2x14s6.getD (r % 12) 0
-  | 7 => buf2x14s7.getD (r % 12) 0
-  | 8 => buf2x14s8.getD (r % 12) 0
-  | 9 => buf2x14s9.getD (r % 12) 0
-  | 10 => buf2x14s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [buf2x14s0, buf2x14s1, buf2x14s2, buf2x14s3, buf2x14s4, buf2x14s5, buf2x14s6, buf2x14s7,
+    buf2x14s8, buf2x14s9, buf2x14s10] r
 
 private def rows2 (t r : ℕ) : ℕ :=
   match t with
@@ -24636,15 +24266,16 @@ private lemma maskMax :
       ∀ c : J i, ∀ v : Bool, unsigned (mask i v) c.val = (if v then 131071 else 31) :=
   by decide +kernel
 
+private lemma boundDigit (a b x : ℕ) (h : a &&& b = a) : unsigned a x ≤ unsigned b x := by
+  change (a >>> (20 * x)) % 2 ^ 20 ≤ (b >>> (20 * x)) % 2 ^ 20
+  rw [← Nat.and_two_pow_sub_one_eq_mod, ← Nat.and_two_pow_sub_one_eq_mod]
+  conv_lhs => rw [← h, Nat.shiftRight_and_distrib, Nat.and_assoc]
+  exact Nat.and_le_right
+
 private lemma masked (i : I) (r : J i) (t : ℕ) (v : Bool)
     (h : buf i t r &&& mask i v = buf i t r) (c : J i) :
     unsigned (buf i t r) c.val ≤ (if v then 131071 else 31) := by
-  rw [← maskMax i c v]; let a := buf i t r; let b := mask i v
-  change unsigned a c.val ≤ unsigned b c.val; have hh : a &&& b = a := h; unfold unsigned
-  change (a >>> (20 * c.val)) % 2 ^ 20 ≤ (b >>> (20 * c.val)) % 2 ^ 20
-  rw [← Nat.and_two_pow_sub_one_eq_mod, ← Nat.and_two_pow_sub_one_eq_mod]
-  conv_lhs => rw [← hh, Nat.shiftRight_and_distrib, Nat.and_assoc]
-  exact Nat.and_le_right
+  rw [← maskMax i c v]; exact boundDigit _ _ _ h
 
 private def lhs : Fin 7 → ℕ :=
   ![0, 2, 3, 4, 5, 2, 6]
@@ -25575,10 +25206,7 @@ private def quot0x0s1 : Array ℕ :=
     0x1000010000100003000040001300007000010000300001]
 
 private def quo0x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot0x0s0.getD (r % 12) 0
-  | 1 => quot0x0s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot0x0s0, quot0x0s1] r
 
 private def quot0x2s0 : Array ℕ :=
   #[kummerNat%[0x90000d00006, 0x2000050000b000070000900002000070000700001000000000000000],
@@ -25597,10 +25225,7 @@ private def quot0x2s1 : Array ℕ :=
   #[0x0, 0x0, 0x0]
 
 private def quo0x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot0x2s0.getD (r % 12) 0
-  | 1 => quot0x2s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot0x2s0, quot0x2s1] r
 
 private def quot0x4s0 : Array ℕ :=
   #[0x0, 0x0, 0x0,
@@ -25620,10 +25245,7 @@ private def quot0x4s1 : Array ℕ :=
     kummerNat%[0x70001200006, 0x80000e00006000080001c0000e000120000d00003000010000300001]]
 
 private def quo0x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot0x4s0.getD (r % 12) 0
-  | 1 => quot0x4s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot0x4s0, quot0x4s1] r
 
 private def quot0x5s0 : Array ℕ :=
   #[kummerNat%[0x20000400003, 0x30000500002000020000300002000000000100001000000000000000],
@@ -25643,10 +25265,7 @@ private def quot0x5s1 : Array ℕ :=
   #[0x0, 0x0, 0x0]
 
 private def quo0x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot0x5s0.getD (r % 12) 0
-  | 1 => quot0x5s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot0x5s0, quot0x5s1] r
 
 private def quot0x6s0 : Array ℕ :=
   #[0x0, 0x0, 0x0,
@@ -25666,10 +25285,7 @@ private def quot0x6s1 : Array ℕ :=
     kummerNat%[0x10000000000, 0x10000000000000000000000000000000000100001000000000000000]]
 
 private def quo0x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot0x6s0.getD (r % 12) 0
-  | 1 => quot0x6s1.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot0x6s0, quot0x6s1] r
 
 private def quo0 (t r : ℕ) : ℕ :=
   match t with
@@ -26358,19 +25974,8 @@ private def quot1x0s10 : Array ℕ :=
       0x1000008400004000030000300004000040000500004000060000700006]]
 
 private def quo1x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot1x0s0.getD (r % 12) 0
-  | 1 => quot1x0s1.getD (r % 12) 0
-  | 2 => quot1x0s2.getD (r % 12) 0
-  | 3 => quot1x0s3.getD (r % 12) 0
-  | 4 => quot1x0s4.getD (r % 12) 0
-  | 5 => quot1x0s5.getD (r % 12) 0
-  | 6 => quot1x0s6.getD (r % 12) 0
-  | 7 => quot1x0s7.getD (r % 12) 0
-  | 8 => quot1x0s8.getD (r % 12) 0
-  | 9 => quot1x0s9.getD (r % 12) 0
-  | 10 => quot1x0s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot1x0s0, quot1x0s1, quot1x0s2, quot1x0s3, quot1x0s4, quot1x0s5, quot1x0s6, quot1x0s7,
+    quot1x0s8, quot1x0s9, quot1x0s10] r
 
 private def quot1x2s0 : Array ℕ :=
   #[kummerNat%[0x110000cd0009400072000600008d000ea001100009d00089,
@@ -27135,19 +26740,8 @@ private def quot1x2s10 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
 
 private def quo1x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot1x2s0.getD (r % 12) 0
-  | 1 => quot1x2s1.getD (r % 12) 0
-  | 2 => quot1x2s2.getD (r % 12) 0
-  | 3 => quot1x2s3.getD (r % 12) 0
-  | 4 => quot1x2s4.getD (r % 12) 0
-  | 5 => quot1x2s5.getD (r % 12) 0
-  | 6 => quot1x2s6.getD (r % 12) 0
-  | 7 => quot1x2s7.getD (r % 12) 0
-  | 8 => quot1x2s8.getD (r % 12) 0
-  | 9 => quot1x2s9.getD (r % 12) 0
-  | 10 => quot1x2s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot1x2s0, quot1x2s1, quot1x2s2, quot1x2s3, quot1x2s4, quot1x2s5, quot1x2s6, quot1x2s7,
+    quot1x2s8, quot1x2s9, quot1x2s10] r
 
 private def quot1x4s0 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -28485,19 +28079,8 @@ private def quot1x4s10 : Array ℕ :=
       0x230000b00004000030000300004000040000500004000060000700006]]
 
 private def quo1x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot1x4s0.getD (r % 12) 0
-  | 1 => quot1x4s1.getD (r % 12) 0
-  | 2 => quot1x4s2.getD (r % 12) 0
-  | 3 => quot1x4s3.getD (r % 12) 0
-  | 4 => quot1x4s4.getD (r % 12) 0
-  | 5 => quot1x4s5.getD (r % 12) 0
-  | 6 => quot1x4s6.getD (r % 12) 0
-  | 7 => quot1x4s7.getD (r % 12) 0
-  | 8 => quot1x4s8.getD (r % 12) 0
-  | 9 => quot1x4s9.getD (r % 12) 0
-  | 10 => quot1x4s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot1x4s0, quot1x4s1, quot1x4s2, quot1x4s3, quot1x4s4, quot1x4s5, quot1x4s6, quot1x4s7,
+    quot1x4s8, quot1x4s9, quot1x4s10] r
 
 private def quot1x5s0 : Array ℕ :=
   #[kummerNat%[0xd0000c0000d000090000a0000c0000a000090000c0000c,
@@ -29212,19 +28795,8 @@ private def quot1x5s10 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
 
 private def quo1x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot1x5s0.getD (r % 12) 0
-  | 1 => quot1x5s1.getD (r % 12) 0
-  | 2 => quot1x5s2.getD (r % 12) 0
-  | 3 => quot1x5s3.getD (r % 12) 0
-  | 4 => quot1x5s4.getD (r % 12) 0
-  | 5 => quot1x5s5.getD (r % 12) 0
-  | 6 => quot1x5s6.getD (r % 12) 0
-  | 7 => quot1x5s7.getD (r % 12) 0
-  | 8 => quot1x5s8.getD (r % 12) 0
-  | 9 => quot1x5s9.getD (r % 12) 0
-  | 10 => quot1x5s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot1x5s0, quot1x5s1, quot1x5s2, quot1x5s3, quot1x5s4, quot1x5s5, quot1x5s6, quot1x5s7,
+    quot1x5s8, quot1x5s9, quot1x5s10] r
 
 private def quot1x6s0 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -29991,19 +29563,8 @@ private def quot1x6s10 : Array ℕ :=
       0x10000000000000000000000000000000000000000000000000000000]]
 
 private def quo1x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot1x6s0.getD (r % 12) 0
-  | 1 => quot1x6s1.getD (r % 12) 0
-  | 2 => quot1x6s2.getD (r % 12) 0
-  | 3 => quot1x6s3.getD (r % 12) 0
-  | 4 => quot1x6s4.getD (r % 12) 0
-  | 5 => quot1x6s5.getD (r % 12) 0
-  | 6 => quot1x6s6.getD (r % 12) 0
-  | 7 => quot1x6s7.getD (r % 12) 0
-  | 8 => quot1x6s8.getD (r % 12) 0
-  | 9 => quot1x6s9.getD (r % 12) 0
-  | 10 => quot1x6s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot1x6s0, quot1x6s1, quot1x6s2, quot1x6s3, quot1x6s4, quot1x6s5, quot1x6s6, quot1x6s7,
+    quot1x6s8, quot1x6s9, quot1x6s10] r
 
 private def quo1 (t r : ℕ) : ℕ :=
   match t with
@@ -30658,19 +30219,8 @@ private def quot2x0s10 : Array ℕ :=
       0x1970013000084000040000400004000050000400004000060000700005]]
 
 private def quo2x0 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot2x0s0.getD (r % 12) 0
-  | 1 => quot2x0s1.getD (r % 12) 0
-  | 2 => quot2x0s2.getD (r % 12) 0
-  | 3 => quot2x0s3.getD (r % 12) 0
-  | 4 => quot2x0s4.getD (r % 12) 0
-  | 5 => quot2x0s5.getD (r % 12) 0
-  | 6 => quot2x0s6.getD (r % 12) 0
-  | 7 => quot2x0s7.getD (r % 12) 0
-  | 8 => quot2x0s8.getD (r % 12) 0
-  | 9 => quot2x0s9.getD (r % 12) 0
-  | 10 => quot2x0s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot2x0s0, quot2x0s1, quot2x0s2, quot2x0s3, quot2x0s4, quot2x0s5, quot2x0s6, quot2x0s7,
+    quot2x0s8, quot2x0s9, quot2x0s10] r
 
 private def quot2x2s0 : Array ℕ :=
   #[kummerNat%[0xc1000a5000ba00107000fe000b4,
@@ -31427,19 +30977,8 @@ private def quot2x2s10 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
 
 private def quo2x2 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot2x2s0.getD (r % 12) 0
-  | 1 => quot2x2s1.getD (r % 12) 0
-  | 2 => quot2x2s2.getD (r % 12) 0
-  | 3 => quot2x2s3.getD (r % 12) 0
-  | 4 => quot2x2s4.getD (r % 12) 0
-  | 5 => quot2x2s5.getD (r % 12) 0
-  | 6 => quot2x2s6.getD (r % 12) 0
-  | 7 => quot2x2s7.getD (r % 12) 0
-  | 8 => quot2x2s8.getD (r % 12) 0
-  | 9 => quot2x2s9.getD (r % 12) 0
-  | 10 => quot2x2s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot2x2s0, quot2x2s1, quot2x2s2, quot2x2s3, quot2x2s4, quot2x2s5, quot2x2s6, quot2x2s7,
+    quot2x2s8, quot2x2s9, quot2x2s10] r
 
 private def quot2x4s0 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -32742,19 +32281,8 @@ private def quot2x4s10 : Array ℕ :=
       0x570006100013000040000400004000050000400004000060000700005]]
 
 private def quo2x4 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot2x4s0.getD (r % 12) 0
-  | 1 => quot2x4s1.getD (r % 12) 0
-  | 2 => quot2x4s2.getD (r % 12) 0
-  | 3 => quot2x4s3.getD (r % 12) 0
-  | 4 => quot2x4s4.getD (r % 12) 0
-  | 5 => quot2x4s5.getD (r % 12) 0
-  | 6 => quot2x4s6.getD (r % 12) 0
-  | 7 => quot2x4s7.getD (r % 12) 0
-  | 8 => quot2x4s8.getD (r % 12) 0
-  | 9 => quot2x4s9.getD (r % 12) 0
-  | 10 => quot2x4s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot2x4s0, quot2x4s1, quot2x4s2, quot2x4s3, quot2x4s4, quot2x4s5, quot2x4s6, quot2x4s7,
+    quot2x4s8, quot2x4s9, quot2x4s10] r
 
 private def quot2x5s0 : Array ℕ :=
   #[kummerNat%[0xa0000e0000b0000e0000e0000b,
@@ -33494,19 +33022,8 @@ private def quot2x5s10 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0]
 
 private def quo2x5 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot2x5s0.getD (r % 12) 0
-  | 1 => quot2x5s1.getD (r % 12) 0
-  | 2 => quot2x5s2.getD (r % 12) 0
-  | 3 => quot2x5s3.getD (r % 12) 0
-  | 4 => quot2x5s4.getD (r % 12) 0
-  | 5 => quot2x5s5.getD (r % 12) 0
-  | 6 => quot2x5s6.getD (r % 12) 0
-  | 7 => quot2x5s7.getD (r % 12) 0
-  | 8 => quot2x5s8.getD (r % 12) 0
-  | 9 => quot2x5s9.getD (r % 12) 0
-  | 10 => quot2x5s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot2x5s0, quot2x5s1, quot2x5s2, quot2x5s3, quot2x5s4, quot2x5s5, quot2x5s6, quot2x5s7,
+    quot2x5s8, quot2x5s9, quot2x5s10] r
 
 private def quot2x6s0 : Array ℕ :=
   #[0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -34238,19 +33755,8 @@ private def quot2x6s10 : Array ℕ :=
       0x10000000000000010000000000000000000000000, 0x100001, 0x0]]
 
 private def quo2x6 (r : ℕ) : ℕ :=
-  match r / 12 with
-  | 0 => quot2x6s0.getD (r % 12) 0
-  | 1 => quot2x6s1.getD (r % 12) 0
-  | 2 => quot2x6s2.getD (r % 12) 0
-  | 3 => quot2x6s3.getD (r % 12) 0
-  | 4 => quot2x6s4.getD (r % 12) 0
-  | 5 => quot2x6s5.getD (r % 12) 0
-  | 6 => quot2x6s6.getD (r % 12) 0
-  | 7 => quot2x6s7.getD (r % 12) 0
-  | 8 => quot2x6s8.getD (r % 12) 0
-  | 9 => quot2x6s9.getD (r % 12) 0
-  | 10 => quot2x6s10.getD (r % 12) 0
-  | _ => 0
+  blockRow [quot2x6s0, quot2x6s1, quot2x6s2, quot2x6s3, quot2x6s4, quot2x6s5, quot2x6s6, quot2x6s7,
+    quot2x6s8, quot2x6s9, quot2x6s10] r
 
 private def quo2 (t r : ℕ) : ℕ :=
   match t with
@@ -34312,12 +33818,6 @@ private def qmask (i : I) : ℕ :=
 
 private lemma limitQ : ∀ i : I, ∀ c : J i, unsigned (qmask i) c.val = 8191 := by
   decide +kernel
-
-private lemma boundDigit (a b x : ℕ) (h : a &&& b = a) : unsigned a x ≤ unsigned b x := by
-  change (a >>> (20 * x)) % 2 ^ 20 ≤ (b >>> (20 * x)) % 2 ^ 20
-  rw [← Nat.and_two_pow_sub_one_eq_mod, ← Nat.and_two_pow_sub_one_eq_mod]
-  conv_lhs => rw [← h, Nat.shiftRight_and_distrib, Nat.and_assoc]
-  exact Nat.and_le_right
 
 private def ticketQ (i : I) (r : J i) : Prop :=
   sig i 8 r = scalar i (N i) r ∧
@@ -36260,12 +35760,6 @@ private def pw {R : Type*} [CommRing R] (i : I) (z : R) (k : ℕ) : R :=
 private def baseElt {R : Type*} [CommRing R] (i : I) (z : R) (j : ℕ) : R :=
   if j = 0 then 1 else pw i z j
 
-private lemma modPow {R : Type*} [CommRing R] {z : R} {n : ℕ} (h : z ^ n = 1) (k : ℕ) :
-    z ^ (k % n) = z ^ k := by
-  calc
-    _ = z ^ (k % n) * (z ^ n) ^ (k / n) := by rw [h, one_pow, mul_one]
-    _ = _ := by rw [← pow_mul, ← pow_add, Nat.mod_add_div]
-
 private instance instRealN (i : I) : NeZero (N i) :=
   ⟨Nat.succ_ne_zero _⟩
 
@@ -36276,7 +35770,7 @@ private def evalV {R : Type*} [CommRing R] (i : I) (z : R) (v : Fin (N i) → �
   ∑ u, (v u : R) * z ^ u.val
 
 private lemma evalAtom {R : Type*} [CommRing R] (i : I) (z : R) (h : z ^ N i = 1)
-    (a : ℕ) : evalV i z (atom i a) = z ^ a := by simp [evalV, atom, ite_mul, modPow h]
+    (a : ℕ) : evalV i z (atom i a) = z ^ a := by simp [evalV, atom, ite_mul, ← pow_eq_pow_mod _ h]
 
 private lemma evalSum {R : Type*} [CommRing R] (i : I) (z : R) {n : ℕ} (a : Fin n → ℤ)
     (f : Fin n → Fin (N i) → ℤ) :
@@ -36309,7 +35803,7 @@ private lemma evalWord {R : Type*} [CommRing R] (i : I) (z : R) (one : z ^ (N i)
   simp only [Int.cast_one, one_mul, evalAtom i z one, pow_add, ← sum_mul, phi,
     zero_mul] at upper
   have eq := congrArg (evalV i z) (funext (words i a)); rw [evalAtom i z one] at eq
-  have zk : z ^ a.val = z ^ k := modPow one k
+  have zk : z ^ a.val = z ^ k := (pow_eq_pow_mod k one).symm
   simp only [same]; rw [← zk]; by_cases h : a.val < 2 * e i
   · simp only [h, ↓reduceIte, add_zero, low] at eq; exact eq.symm
   · simp only [h, ↓reduceIte] at eq
@@ -36330,7 +35824,7 @@ private lemma evalBase {R : Type*} [CommRing R] (i : I) (z : R) (h : z ^ N i = 1
     · simp
   · simp only [bCoef, a, ↓reduceIte, Int.cast_add, add_mul, sum_add_distrib,
       evalWord i z h t, baseElt, pw]
-    rw [modPow h j.val, modPow h (N i - j.val % N i),
+    rw [← pow_eq_pow_mod _ h, ← pow_eq_pow_mod _ h,
       Nat.mod_eq_of_lt
         (show j.val < N i from lt_of_lt_of_le j.isLt (by fin_cases i <;> decide))]
 
@@ -36346,7 +35840,7 @@ private lemma evalCos {R : Type*} [CommRing R] (i : I) (z : R) (h : z ^ N i = 1)
   simp only [← mul_assoc, ← sum_mul, ← Int.cast_mul, ← Int.cast_sum]
   change (∑ u : Fin (2 * e i), (cosAt i k' u : R) * z ^ u.val) = _
   simp only [eq, Int.cast_add, add_mul, sum_add_distrib, evalWord i z h t]; unfold pw
-  rw [modPow h (N i - k % N i)]
+  rw [← pow_eq_pow_mod (N i - k % N i) h]
 
 private def grid (i : I) : Fin (h i) × Fin (e i) ≃ J i :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm _ _))
@@ -36376,7 +35870,8 @@ private lemma cosProd {R : Type*} [CommRing R] (i : I) (z : R) (one : z ^ N i = 
     let s := a.val * b.val
     pw i z s * pw i z j.val = pw i z (s + j.val) + pw i z (s + N i - j.val) := by
   dsimp only; let s := a.val * b.val; have ⟨q1, q2, q3, q4⟩ := modFacts i a b j
-  have rr (x y : ℕ) : z ^ x * z ^ y = z ^ ((x + y) % N i) := by rw [modPow one, pow_add]
+  have rr (x y : ℕ) : z ^ x * z ^ y = z ^ ((x + y) % N i) := by
+    rw [← pow_eq_pow_mod _ one, pow_add]
   change (z ^ (pos i s) + z ^ (neg i s)) * (z ^ (pos i j.val) + z ^ (neg i j.val)) = _
   rw [add_mul, mul_add, mul_add, rr, rr, rr, rr]
   change
