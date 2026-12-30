@@ -10,17 +10,16 @@ Let $Q_1$ and $Q_2$ be [conjunctive regular path queries](crpqs-under-injective-
 
 - [Conjunctive regular path queries under injective semantics](crpqs-under-injective-semantics.md)
 - [Expansions and atom-injective expansions of a CRPQ](expansions-of-a-crpq.md)
+- [Homomorphisms of conjunctive queries](../cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md): use the edge atoms and the distinguished tuple, without constants.
 
 ## Proof depends on
 
-None.
+- [Atom-injective answers from path expansions](atom-injective-answers-from-path-expansions.md)
+- [Injective maps from quotients of path expansions](injective-maps-from-quotients-of-path-expansions.md)
 
 ## Expansion
 
-A good expansion checks the statement against Proposition 4.6 of the source and adds pages for the results its proof uses:
-
-- the atom-injective evaluation of a CRPQ through the homomorphisms from its expansions that are injective on each atom (Proposition 2.3 of the source);
-- the atom-injective evaluation of a CRPQ through the injective homomorphisms from its atom-injective expansions (Lemma 4.4 and Corollary 4.5 of the source).
+Check the treatment of empty words and repeated endpoints against Proposition 4.6, items (1) and (2), and Appendix B. In the forward direction use the graph of $F$ with all its variables as vertices, including those occurring only in its free tuple. For the converse compose with the injective map witnessing the left-hand answer.
 
 ## Sources
 
