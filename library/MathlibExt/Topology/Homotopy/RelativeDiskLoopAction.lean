@@ -12,147 +12,23 @@ public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import MathlibExt.Topology.Category.TopCat.ZerothHomotopy
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Tactic
-import MathlibExt.Topology.Homotopy.RelativeCubeDisk
-import Mathlib.Topology.Subpath
+import MathlibExt.Topology.Homotopy.RelativeOneDiskPaths
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-! # The ambient loop action on relative one-disks
 
-The private interval model and its moving-endpoint equality criterion are adapted from
-ATLAS #46908, `Topology/Homotopy/RelativeOneDiskPaths.lean`. The disk classes themselves
+The interval model and its moving-endpoint equality criterion are those of
+`Topology/Homotopy/RelativeOneDiskPaths.lean` (ATLAS #46908). The disk classes themselves
 are the existing ones, not a new quotient.
 -/
 noncomputable section
 open Set Metric Function CategoryTheory ContinuousMap Topology
-open scoped unitInterval
 namespace RelativeHomotopy.Endpoint
+open OneDisk
 variable {X : Type*} [TopologicalSpace X] {A : Set X}
 variable (s : {z : closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1 // ‖z.val‖ = 1}) (x : A)
-
-private theorem axis_exists : ∃ e : I ≃ₜ closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1,
-    e 1 = s.val ∧ ∀ t, ‖(e t).val‖ = 1 ↔ t = 0 ∨ t = 1 := by
-  obtain ⟨q, hq, hs, hf, hb⟩ := Cube.exists_relativeDiskQuotient 0
-    (⟨s.val.val, mem_sphere_zero_iff_norm.mpr s.2⟩)
-  let f (t : I) := q (fun _ => 0, t)
-  have no (u : Fin 0 → I) : u ∉ Cube.boundary _ := fun ⟨i, _⟩ => Fin.elim0 i
-  have he : IsHomeomorph f := isHomeomorph_iff_continuous_bijective.mpr ⟨
-    q.continuous.comp (continuous_const.prodMk continuous_id), fun a b h => by
-      rcases (hf _ _).mp h with e | ⟨e, k⟩
-      · exact congrArg Prod.snd e
-      · exact (e.resolve_left (no _)).trans (k.resolve_left (no _)).symm,
-    fun y => by
-      obtain ⟨⟨u, t⟩, rfl⟩ := hq.surjective y
-      exact ⟨t, congrArg (fun v => q (v, t)) (Subsingleton.elim _ _)⟩⟩
-  refine ⟨he.homeomorph, Subtype.ext ((hs _).mpr (Or.inr rfl)), fun t => ?_⟩
-  change ‖(f t).val‖ = 1 ↔ _
-  rw [← mem_sphere_zero_iff_norm, hb]
-  simp only [no, false_or, or_comm]
-
-private def axis := (axis_exists s).choose
-private lemma axis_one : axis s 1 = s.val := (axis_exists s).choose_spec.1
-private lemma axis_edge (t : I) : ‖(axis s t).val‖ = 1 ↔ t = 0 ∨ t = 1 :=
-  (axis_exists s).choose_spec.2 t
-
-private def disk {a : A} (p : Path a.val x.val) : DiskMap s x :=
-  ⟨p.toContinuousMap.comp (.ofClass (axis s).symm), by
-    constructor
-    · intro z hz
-      have m : ‖(axis s ((axis s).symm z)).val‖ = 1 := by rw [Homeomorph.apply_symm_apply]; exact hz
-      change p ((axis s).symm z) ∈ A
-      rcases (axis_edge s _).mp m with h | h
-      · rw [h, p.source]; exact a.2
-      · rw [h, p.target]; exact x.2
-    · change p ((axis s).symm s.val) = _; rw [← axis_one s, Homeomorph.symm_apply_apply, p.target]⟩
-
-private def ofPath {a : A} (p : Path a.val x.val) : DiskClass s x := (disk s x p).toClass
-
-private lemma exists_path (c : DiskClass s x) : ∃ (a : A)
-    (p : Path a.val x.val), ofPath s x p = c := by
-  obtain ⟨f, rfl⟩ := Quotient.mk_surjective c
-  let a : A := ⟨f.val (axis s 0), f.2.1 ((axis_edge s 0).mpr (Or.inl rfl))⟩
-  let p : Path a.val x.val := ⟨f.val.comp (.ofClass (axis s)), rfl, by
-    change f.val (axis s 1) = _; rw [axis_one]; exact f.2.2⟩
-  refine ⟨a, p, congrArg DiskMap.toClass ?_⟩
-  apply Subtype.ext; ext z; exact congrArg f.val ((axis s).apply_symm_apply z)
-
-private abbrev square {a b : A} (p : Path a.val x.val) (q : Path b.val x.val) :=
-  p.toContinuousMap.HomotopicWith q.toContinuousMap (fun u => u 0 ∈ A ∧ u 1 = x.val)
-
-private lemma disk_eq {a b : A} (p : Path a.val x.val) (q : Path b.val x.val) :
-    ofPath s x p = ofPath s x q ↔ square x p q := by
-  constructor
-  · intro eq; obtain ⟨H⟩ := Quotient.exact eq
-    refine ⟨{ toFun := fun z => H (z.1, axis s z.2)
-              continuous_toFun := H.continuous.comp (continuous_fst.prodMk
-                ((axis s).continuous.comp continuous_snd))
-              map_zero_left := ?_, map_one_left := ?_, prop' := ?_ }⟩
-    · intro t; rw [H.apply_zero]; exact congrArg p ((axis s).symm_apply_apply t)
-    · intro t; rw [H.apply_one]; exact congrArg q ((axis s).symm_apply_apply t)
-    · intro t; refine ⟨(H.prop t).1 ((axis_edge s 0).mpr (Or.inl rfl)), ?_⟩
-      change H (t, axis s 1) = _; rw [axis_one]; exact (H.prop t).2
-  · rintro ⟨H⟩; apply Quotient.sound
-    refine ⟨{ toFun := fun z => H (z.1, (axis s).symm z.2)
-              continuous_toFun := H.continuous.comp (continuous_fst.prodMk
-                ((axis s).symm.continuous.comp continuous_snd))
-              map_zero_left := fun z => H.apply_zero _
-              map_one_left := fun z => H.apply_one _
-              prop' := ?_ }⟩
-    intro t; constructor
-    · intro z hz
-      have m : ‖(axis s ((axis s).symm z)).val‖ = 1 := by rw [Homeomorph.apply_symm_apply]; exact hz
-      change H (t, (axis s).symm z) ∈ A
-      rcases (axis_edge s _).mp m with h | h
-      · rw [h]; exact (H.prop t).1
-      · rw [h, show H (t, 1) = x.val from (H.prop t).2]; exact x.property
-    · change H (t, (axis s).symm s.val) = _
-      rw [← axis_one s, Homeomorph.symm_apply_apply]; exact (H.prop t).2
-
-private lemma fixed {a : A} {p q : Path a.val x.val} (h : p.Homotopic q) : square x p q := by
-  obtain ⟨H⟩ := h
-  refine ⟨⟨H.toHomotopy, fun t => ⟨?_, H.target t⟩⟩⟩
-  change H (t, 0) ∈ A; rw [H.source]; exact a.property
-
-private lemma ofPath_congr {a : A} {p q : Path a.val x.val} (h : p.Homotopic q) :
-    ofPath s x p = ofPath s x q := (disk_eq s x p q).2 (fixed x h)
-
-private lemma ofPath_refl : ofPath s x (Path.refl x.val) = 0 := by
-  apply congrArg DiskMap.toClass; apply Subtype.ext; exact ContinuousMap.ext fun _ => rfl
-
-private lemma slide {a b : A} (u : Path a b) (q : Path b.val x.val) :
-    square x ((u.map continuous_subtype_val).trans q) q := by
-  let tail (t : I) : Path (u t).val b.val :=
-    ((u.subpath t 1).map continuous_subtype_val).cast rfl (congrArg Subtype.val u.target.symm)
-  have ht : Continuous (fun z : I × I => tail z.1 z.2) :=
-    continuous_subtype_val.comp (u.subpath_continuous_family.comp
-      (continuous_fst.prodMk (continuous_const.prodMk continuous_snd)))
-  apply HomotopicWith.trans (g := ((Path.refl b.val).trans q).toContinuousMap) _
-    (fixed x (Path.Homotopic.refl_trans q))
-  refine ⟨{ toFun := fun z => ((tail z.1).trans q) z.2
-            continuous_toFun := Path.trans_continuous_family tail ht (fun _ => q)
-              (q.continuous.comp continuous_snd)
-            map_zero_left := ?_, map_one_left := ?_,
-            prop' := fun t =>
-              ⟨((tail t).trans q).source ▸ (u t).property, ((tail t).trans q).target⟩ }⟩
-  · intro t; change ((tail 0).trans q) t = ((u.map continuous_subtype_val).trans q) t
-    simp only [Path.trans_apply]; split_ifs <;> first | rfl | simp [tail, Path.subpath]
-  · intro t; change ((tail 1).trans q) t = ((Path.refl b.val).trans q) t
-    simp only [Path.trans_apply]; split_ifs <;> first | rfl | simp [tail, Path.subpath]
-
-private theorem ofPath_eq_iff {a b : A} (p : Path a.val x.val) (q : Path b.val x.val) :
-    ofPath s x p = ofPath s x q ↔ ∃ u : Path a b,
-      p.Homotopic ((u.map continuous_subtype_val).trans q) := by
-  rw [disk_eq]; constructor
-  · rintro ⟨H⟩
-    let u : Path a b := ⟨⟨fun t => ⟨H (t, 0), (H.prop t).1⟩,
-      (H.continuous.comp (continuous_id.prodMk continuous_const)).subtype_mk _⟩,
-      Subtype.ext ((H.apply_zero 0).trans p.source), Subtype.ext ((H.apply_one 0).trans q.source)⟩
-    let r := (H.toHomotopy.evalAt 1).cast p.target.symm q.target.symm
-    have er : r = Path.refl x.val := by ext t; exact (H.prop t).2
-    have side : (p.trans r).Homotopic ((u.map continuous_subtype_val).trans q) :=
-      (Path.Homotopic.map_trans_evalAt H.toHomotopy Path.id).pathCast p.source.symm q.target.symm
-    rw [er] at side; exact ⟨u, (Path.Homotopic.trans_refl p).symm.trans side⟩
-  · rintro ⟨u, h⟩; exact (fixed x h).trans (slide x u q)
 
 /-- **An ambient path class ending at the mark determines a relative one-disk.**
 Run the path from a point of the subspace to the marked point, with time one at the
@@ -251,30 +127,31 @@ Cambridge University Press, 2002; author's online edition, PDF dated 26 October 
 public theorem boundary_disk (d : DiskMap s x) : boundary s x d.toClass =
     ZerothHomotopy.mk (⟨d.val ⟨-s.val.val, mem_closedBall_zero_iff.mpr (by rw [norm_neg, s.2])⟩,
       d.2.1 (by change ‖-s.val.val‖ = 1; rw [norm_neg, s.2])⟩ : A) := by
-  let z : closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1 :=
-    ⟨-s.val.val, mem_closedBall_zero_iff.mpr (by rw [norm_neg, s.2])⟩
-  have hz : z ≠ s.val := by
-    intro h; have he : -s.val.val = s.val.val := congrArg Subtype.val h
-    have h0 : s.val.val = 0 := by
-      ext i; have k := congrArg (fun y : EuclideanSpace ℝ (Fin 1) ↦ y i) he
-      change - (s.val.val i) = s.val.val i at k; change s.val.val i = 0; linarith
-    have hn := s.2; rw [h0, norm_zero] at hn; exact zero_ne_one hn
-  have rz := (axis s).apply_symm_apply z
-  have side := (axis_edge s ((axis s).symm z)).mp (by rw [rz]; exact (norm_neg _).trans s.2)
-  have left : axis s 0 = z := by
-    rcases side with h | h
-    · simpa only [h] using rz
-    · exact (hz (rz.symm.trans ((congrArg (axis s) h).trans (axis_one s)))).elim
-  let a : A := ⟨d.val (axis s 0), d.2.1 ((axis_edge s 0).mpr (Or.inl rfl))⟩
-  let p : Path a.val x.val :=
-    ⟨d.val.comp (.ofClass (axis s)), rfl, by
-      change d.val (axis s 1) = _
-      rw [axis_one]; exact d.2.2⟩
-  have read : fromPath s x (.mk p) = d.toClass := by
-    apply congrArg DiskMap.toClass; apply Subtype.ext; ext y
-    exact congrArg d.val ((axis s).apply_symm_apply y)
-  rw [← read, boundary_path]; apply congrArg ZerothHomotopy.mk
-  exact Subtype.ext (congrArg d.val left)
+  obtain ⟨f, hf, hs⟩ := d
+  obtain rfl : ⟨f s.val, hf s.2⟩ = x := Subtype.ext hs
+  let B : Set (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) := {z | ‖z.val‖ = 1}
+  let z : B := ⟨⟨-s.val.val, mem_closedBall_zero_iff.mpr (by rw [norm_neg, s.2])⟩,
+    (norm_neg _).trans s.2⟩
+  let v : DiskMap s (A := B) s := ⟨.id _, mapsTo_id _, rfl⟩
+  obtain ⟨a, p, hp⟩ := exists_path s (A := B) s v.toClass
+  have read : fromPath s _ (.mk _) = DiskMap.toClass ⟨f, hf, hs⟩ := post_ofPath s _ f hf p v hp
+  rw [← read, boundary_path]
+  have abs_coord (y : B) : |y.val.val 0| = 1 := by
+    simpa [EuclideanSpace.norm_eq, Real.sqrt_sq_eq_abs] using (show ‖y.val.val‖ = 1 from y.2)
+  -- The path of the identity disk starts at a rim point: the mark `s` or its antipode `z`.
+  -- If at the mark, then that disk is null, and its null homotopy carries `z` to `s` in the rim.
+  rcases abs_eq_abs.mp ((abs_coord a).trans (abs_coord s).symm) with h | h
+  · obtain rfl : s = a := Subtype.ext (Subtype.ext (by ext i; fin_cases i; exact h.symm))
+    have := contractibleSpace_closedBall (x := (0 : EuclideanSpace ℝ (Fin 1))) zero_le_one
+    have h0 : v.toClass = 0 := hp.symm.trans ((ofPath_congr s (A := B) s
+      (SimplyConnectedSpace.paths_homotopic p (.refl _))).trans (ofPath_refl s _))
+    obtain ⟨H⟩ := Quotient.exact h0
+    let u : Path (⟨f z, hf z.2⟩ : A) ⟨f s.val, hf s.2⟩ :=
+      ⟨⟨fun t => ⟨f (H (t, z)), hf ((H.prop t).1 z.2)⟩, by fun_prop⟩,
+        Subtype.ext (congrArg f (H.apply_zero z)), Subtype.ext (congrArg f (H.apply_one z))⟩
+    exact (ZerothHomotopy.sound u).symm
+  · obtain rfl : z = a := Subtype.ext (Subtype.ext (by ext i; fin_cases i; exact h.symm))
+    rfl
 
 local notation "G" => FundamentalGroup X x.val
 private lemma cancel_path {a b c : X} (p : Path.Homotopic.Quotient a b)
