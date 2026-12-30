@@ -14,6 +14,7 @@ public import MathlibExt.RingTheory.ClusterAlgebra.SomosFourIntegrality
 
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.CommRing
+import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -567,136 +568,31 @@ private lemma negMon_eq_monomial {m : Type*} [Fintype m] [DecidableEq m]
 
 private lemma X_prime {m : Type*} (i : m) :
     Prime (MvPolynomial.X i : MvPolynomial m ℤ) := by
-  classical
-  let ev : MvPolynomial m ℤ →+* MvPolynomial m ℤ :=
-    MvPolynomial.eval₂Hom MvPolynomial.C (fun j => if j = i then 0 else MvPolynomial.X j)
-  have hev_X : ∀ j, ev (MvPolynomial.X j) = if j = i then 0 else MvPolynomial.X j := fun j =>
-    MvPolynomial.eval₂Hom_X' _ _ j
-  have hdvd_iff : ∀ P : MvPolynomial m ℤ, (MvPolynomial.X i : MvPolynomial m ℤ) ∣ P ↔ ev P = 0 := by
-    intro P
-    constructor
-    · rintro ⟨Q, rfl⟩
-      rw [map_mul, hev_X, ite_eq_left rfl, zero_mul]
-    · intro h0
-      have hcoeff : ∀ d : m →₀ ℕ, d i = 0 → P.coeff d = 0 := by
-        intro d hdi
-        have h1 : (ev P).coeff d = P.coeff d := by
-          conv_lhs => rw [MvPolynomial.as_sum P, map_sum, MvPolynomial.coeff_sum]
-          have hterm : ∀ s ∈ P.support, (ev (MvPolynomial.monomial s (P.coeff s))).coeff d =
-              if s = d then P.coeff s else 0 := by
-            intro s _
-            rw [MvPolynomial.monomial_eq, map_mul, map_finsuppProd, MvPolynomial.eval₂Hom_C]
-            simp_rw [map_pow]
-            by_cases hsi : s i = 0
-            · have hprod : (s.prod fun j k => ev (MvPolynomial.X j) ^ k) =
-                  s.prod fun j k => (MvPolynomial.X j : MvPolynomial m ℤ) ^ k := by
-                refine Finsupp.prod_congr fun j hj => ?_
-                have hji : j ≠ i := fun h => by subst h; exact Finsupp.mem_support_iff.mp hj hsi
-                rw [hev_X, ite_eq_right hji]
-              rw [hprod, ← MvPolynomial.monomial_eq, MvPolynomial.coeff_monomial]
-            · have hmem : i ∈ s.support := Finsupp.mem_support_iff.mpr hsi
-              have hprod0 : (s.prod fun j k => ev (MvPolynomial.X j) ^ k) = 0 := by
-                rw [Finsupp.prod]
-                refine Finset.prod_eq_zero hmem ?_
-                simp [hev_X, zero_pow hsi]
-              rw [hprod0, mul_zero]
-              simp only [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
-              have hne : s ≠ d := fun h => hsi (h ▸ hdi)
-              rw [ite_eq_right hne]
-          rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
-          by_cases hd : d ∈ P.support
-          · rw [ite_eq_left hd]
-          · rw [ite_eq_right hd, MvPolynomial.notMem_support_iff.mp hd]
-        rw [← h1, h0]
-        simp
-      refine ⟨∑ d ∈ P.support, MvPolynomial.monomial (d - Finsupp.single i 1) (P.coeff d), ?_⟩
-      rw [Finset.mul_sum]
-      conv_lhs => rw [MvPolynomial.as_sum P]
-      refine Finset.sum_congr rfl fun d hd => ?_
-      have hdi : 1 ≤ d i := Nat.pos_of_ne_zero fun h =>
-        MvPolynomial.mem_support_iff.mp hd (hcoeff d h)
-      rw [MvPolynomial.X, MvPolynomial.monomial_mul_monomial, one_mul]
-      refine congrArg (fun e => MvPolynomial.monomial e (P.coeff d)) ?_
-      ext j
-      by_cases hji : j = i
-      · subst j; simp [Finsupp.single_eq_same]; omega
-      · simp [Finsupp.single_eq_of_ne hji]
-  refine ⟨MvPolynomial.X_ne_zero i, ?_, ?_⟩
-  · intro hu
-    have h1 : (MvPolynomial.X i : MvPolynomial m ℤ) ∣ 1 := hu.dvd
-    rw [hdvd_iff, map_one] at h1
-    exact one_ne_zero h1
-  · intro a b hab
-    rw [hdvd_iff, map_mul, mul_eq_zero] at hab
-    simpa only [hdvd_iff] using hab
+  exact MvPolynomial.prime_X
 
 private lemma prime_not_dvd_monomial_of_exchPoly {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℤ) (k : m) {q : MvPolynomial m ℤ} (hq : Prime q)
     (hqF : q ∣ exchPoly B k) (e : m → ℕ) :
     ¬ q ∣ ∏ i : m, (MvPolynomial.X i : MvPolynomial m ℤ) ^ e i := by
   intro hdvd
-  have hex : ∃ i ∈ (Finset.univ : Finset m), q ∣ (MvPolynomial.X i : MvPolynomial m ℤ) ^ e i := by
-    have hgen : ∀ s : Finset m, q ∣ ∏ i ∈ s, (MvPolynomial.X i : MvPolynomial m ℤ) ^ e i →
-        ∃ i ∈ s, q ∣ (MvPolynomial.X i : MvPolynomial m ℤ) ^ e i := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty =>
-        intro h1; rw [Finset.prod_empty] at h1; exact absurd (isUnit_of_dvd_one h1) hq.not_isUnit
-      | @insert a t ha ih =>
-        intro h
-        rw [Finset.prod_insert ha] at h
-        rcases hq.dvd_or_dvd h with h1 | h2
-        · exact ⟨a, Finset.mem_insert_self a t, h1⟩
-        · obtain ⟨i, hi, hqi⟩ := ih h2
-          exact ⟨i, Finset.mem_insert_of_mem hi, hqi⟩
-    exact hgen Finset.univ hdvd
-  obtain ⟨i, _, hi⟩ := hex
+  obtain ⟨i, _, hi⟩ := hq.exists_mem_finset_dvd hdvd
   have hqX : q ∣ MvPolynomial.X i := hq.dvd_of_dvd_pow hi
-  have hXq : MvPolynomial.X i ∣ q := by
-    obtain ⟨r, hr⟩ := hqX
-    rcases (X_prime i).irreducible.isUnit_or_isUnit hr with hu | hu
-    · exact absurd hu hq.not_isUnit
-    · obtain ⟨u, rfl⟩ := hu
-      exact ⟨↑u⁻¹, by rw [hr, mul_assoc, Units.mul_inv, mul_one]⟩
+  have hXq : MvPolynomial.X i ∣ q := (hq.associated_of_dvd (X_prime i) hqX).symm.dvd
   have hXF : MvPolynomial.X i ∣ exchPoly B k := hXq.trans hqF
   obtain ⟨Q, hQ⟩ := hXF
-  have hev := congrArg (MvPolynomial.eval (fun j : m => if j = i then (0 : ℤ) else 1)) hQ
-  simp only [map_mul, MvPolynomial.eval_X, ↓reduceIte, zero_mul, exchPoly, posMon, negMon,
-    map_add, map_prod] at hev
-  have hpos_ge : 0 ≤ ∏ j : m,
-      MvPolynomial.eval (fun r => if r = i then (0 : ℤ) else 1)
-        (if 0 < B j k then MvPolynomial.X j ^ (B j k).toNat else 1) :=
-    Finset.prod_nonneg fun j _ => by
-      split_ifs
-      · simp only [map_pow, MvPolynomial.eval_X]
-        split_ifs <;> positivity
-      · simp
-  have hneg_ge : 0 ≤ ∏ j : m,
-      MvPolynomial.eval (fun r => if r = i then (0 : ℤ) else 1)
-        (if B j k < 0 then MvPolynomial.X j ^ (-B j k).toNat else 1) :=
-    Finset.prod_nonneg fun j _ => by
-      split_ifs
-      · simp only [map_pow, MvPolynomial.eval_X]
-        split_ifs <;> positivity
-      · simp
-  have hone : (∏ j : m,
-      MvPolynomial.eval (fun r => if r = i then (0 : ℤ) else 1)
-        (if 0 < B j k then MvPolynomial.X j ^ (B j k).toNat else 1)) = 1 ∨
-      (∏ j : m,
-      MvPolynomial.eval (fun r => if r = i then (0 : ℤ) else 1)
-        (if B j k < 0 then MvPolynomial.X j ^ (-B j k).toNat else 1)) = 1 := by
-    by_cases hbi : 0 < B i k
-    · right
-      refine Finset.prod_eq_one fun j _ => ?_
-      by_cases hji : j = i
-      · subst hji; simp [not_lt.mpr hbi.le]
-      · split_ifs <;> simp [hji]
-    · left
-      refine Finset.prod_eq_one fun j _ => ?_
-      by_cases hji : j = i
-      · subst hji; simp [hbi]
-      · split_ifs <;> simp [hji]
-  rcases hone with h | h <;> linarith
+  -- Set the variable at `i` to zero and all other variables to one.
+  let ev := MvPolynomial.eval (fun j : m => if j = i then (0 : ℤ) else 1)
+  have hev (d : m →₀ ℕ) : ev (MvPolynomial.monomial d 1) = 0 ^ d i := by
+    rw [map_monomial_one, Finset.prod_eq_single_of_mem i (Finset.mem_univ i)]
+    · simp [ev]
+    · intro j _ hji; simp [ev, hji]
+  have hzero := congrArg ev hQ
+  rw [exchPoly, posMon_eq_monomial, negMon_eq_monomial, map_add, hev, hev, map_mul,
+    show ev (MvPolynomial.X i) = 0 by simp [ev], zero_mul] at hzero
+  rcases lt_trichotomy (B i k) 0 with h | h | h
+  · simp [h, not_lt.mpr h.le, zero_pow (show (-B i k).toNat ≠ 0 by omega)] at hzero
+  · norm_num [h] at hzero
+  · simp [h, not_lt.mpr h.le, zero_pow (show (B i k).toNat ≠ 0 by omega)] at hzero
 
 /-! ### `u`-weighted homogeneity and coprimality -/
 
@@ -975,6 +871,17 @@ private lemma exchPoly_no_var {m : Type*} [Fintype m] [DecidableEq m]
     rw [Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset h)] <;>
     simp [diag_zero hB k]
 
+/-- For any square integer matrix indexed by a finite type with decidable equality,
+mutating the initial cluster at $k$ replaces $X_k$ by the exchange polynomial at $k$
+divided by $X_k$ and leaves every other variable unchanged. -/
+private lemma seedMutation_initialCluster {m : Type*} [instM : Fintype m] [dec : DecidableEq m]
+    (B : Matrix m m ℤ) (k i : m) :
+    (seedMutation k (initialCluster m, B)).1 i =
+      if i = k then algebraMap (MvPolynomial m ℤ) _ (exchPoly B k) / initialCluster m k
+      else initialCluster m i := by
+  simp only [seedMutation, Function.update_apply, exchPoly, posMon, negMon, ← Finset.prod_filter,
+    map_add, map_prod, map_pow, initialCluster]
+
 private lemma mutateEval_injective {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℤ) (hB : IsSkewSymmetrizable B) (k : m) :
     Function.Injective (MvPolynomial.eval₂Hom (Int.castRingHom (FractionRing (MvPolynomial m ℤ)))
@@ -1004,20 +911,8 @@ private lemma mutateEval_injective {m : Type*} [Fintype m] [DecidableEq m]
       rw [map_mul, map_mul, map_mul, hp]
       congr 1
       simp only [ι, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.rename_X,
-        f, MvPolynomial.eval₂Hom_X', seedMutation, Function.update_apply, j.2, ↓reduceIte]
+        f, MvPolynomial.eval₂Hom_X', seedMutation_initialCluster, j.2, ↓reduceIte]
       rfl
-  have hFk_eq : (seedMutation k (initialCluster m, B)).1 k =
-      algebraMap (MvPolynomial m ℤ) K (exchPoly B k) / initialCluster m k := by
-    simp only [seedMutation, Function.update_self, exchPoly, posMon, negMon, map_add, map_prod]
-    congr 1; congr 1
-    · refine Finset.prod_congr rfl fun i _ => ?_
-      split_ifs
-      · simp only [map_pow]; rfl
-      · simp
-    · refine Finset.prod_congr rfl fun i _ => ?_
-      split_ifs
-      · simp only [map_pow]; rfl
-      · simp
   set Q := eqv P
   have hP_eq : P = eqv.symm Q := (eqv.symm_apply_apply P).symm
   have hι_eqv : ∀ c : MvPolynomial {j : m // j ≠ k} ℤ,
@@ -1047,7 +942,7 @@ private lemma mutateEval_injective {m : Type*} [Fintype m] [DecidableEq m]
             MvPolynomial.optionEquivLeft_X_none, Polynomial.C_mul_X_pow_eq_monomial]
         exact (eqv.symm_apply_eq).mpr h1.symm
       rw [hsym, map_mul, map_pow, hf_ι c]
-      simp [f, hFk_eq]
+      simp [f, K, seedMutation_initialCluster]
   rw [hP_eq, hf_Q] at hP
   -- Clear denominator `(initialCluster m k) ^ Q.natDegree` and compare coefficients of `X k`.
   have hQ0 : Q = 0 := by
@@ -1138,14 +1033,7 @@ private lemma mutateHom_initialCluster_eq {m : Type*} [Fintype m] [DecidableEq m
     mutateHom B hB k (initialCluster m i) =
       if i = k then algebraMap (MvPolynomial m ℤ) _ (exchPoly B k) / initialCluster m k
       else initialCluster m i := by
-  rw [mutateHom_initialCluster]
-  simp only [seedMutation, Function.update_apply]
-  split_ifs with hik
-  · simp only [exchPoly, posMon, negMon, map_add, map_prod]
-    congr 1; congr 1
-    · refine Finset.prod_congr rfl fun j _ => by split_ifs <;> simp [initialCluster, map_pow]
-    · refine Finset.prod_congr rfl fun j _ => by split_ifs <;> simp [initialCluster, map_pow]
-  · rfl
+  rw [mutateHom_initialCluster, seedMutation_initialCluster]
 
 private lemma mutateHom_mutateSeq {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℤ) (hB : IsSkewSymmetrizable B) (k : m) (w : List m) (i : m) :
@@ -1397,87 +1285,32 @@ private lemma no_var_dvd_coeff_pow {m : Type*} (kk : m)
   classical
   let u : m → ℤ := fun i => if i = kk then 1 else 0
   have hwt_eq : ∀ d : m →₀ ℕ, wt u d = (d kk : ℤ) := wt_indicator kk
-  have hXpow : (MvPolynomial.X kk : MvPolynomial m ℤ) ^ bn =
-      MvPolynomial.monomial (Finsupp.single kk bn) 1 := MvPolynomial.X_pow_eq_monomial
   obtain ⟨r, hr⟩ := hdvd
   have hu_lhs : uPart u (bn : ℤ) (A + B * MvPolynomial.X kk ^ bn) =
       B * MvPolynomial.X kk ^ bn := by
     ext d
-    rw [coeff_uPart, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
-    have hA_zero_of_eq : d kk = bn → A.coeff d = 0 := by
-      intro hdk
-      by_contra hne
-      have hlt := hA_lt d (MvPolynomial.mem_support_iff.mpr hne)
-      omega
-    have hB_zero_of_ne : d kk ≠ bn → (B * MvPolynomial.X kk ^ bn).coeff d = 0 := by
-      intro hne
-      rw [hXpow, MvPolynomial.coeff_mul_monomial']
-      split_ifs with hle
-      · by_contra hBne
-        have hBk := hB_no_k (d - Finsupp.single kk bn) (MvPolynomial.mem_support_iff.mpr (by
-          intro h; apply hBne; simp [h]))
-        have hdk : (d - Finsupp.single kk bn) kk = d kk - bn := by simp
-        have hge : bn ≤ d kk := by
-          have := hle kk
-          simpa [Finsupp.single_eq_same] using this
-        omega
-      · rfl
-    split_ifs with hwd
-    · have hdk : d kk = bn := by rw [hwt_eq] at hwd; omega
-      rw [hA_zero_of_eq hdk, zero_add]
-    · have hdk : d kk ≠ bn := by rw [hwt_eq] at hwd; omega
-      exact (hB_zero_of_ne hdk).symm
+    simp only [coeff_uPart, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hwt_eq, Int.ofNat_inj]
+    split_ifs with hdk
+    · have ha : d ∉ A.support := fun hd => (hA_lt d hd).ne hdk
+      rw [MvPolynomial.notMem_support_iff.mp ha, zero_add]
+    · symm
+      apply MvPolynomial.notMem_support_iff.mp
+      intro hd
+      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp (MvPolynomial.support_mul _ _ hd)
+      rw [MvPolynomial.support_X_pow, Finset.mem_singleton] at hb
+      exact hdk (by simp [hb, hB_no_k a ha])
   have hu_rhs : uPart u (bn : ℤ) (q * r) = q * uPart u (bn : ℤ) r := by
     have hq : IsUHomog u q 0 := fun d hd => by rw [hwt_eq, hq_no_k d hd]; rfl
     rw [uPart_mul_of_homog _ hq, sub_zero]
-  let r_top : MvPolynomial m ℤ :=
-    ∑ d ∈ r.support.filter (fun d => d kk = bn),
-      MvPolynomial.monomial (d - Finsupp.single kk bn) (r.coeff d)
-  have hu_r : uPart u (bn : ℤ) r = r_top * MvPolynomial.X kk ^ bn := by
-    rw [hXpow]
-    dsimp only [r_top]
-    rw [Finset.sum_mul]
-    have hterm : ∀ d ∈ r.support.filter (fun d => d kk = bn),
-        MvPolynomial.monomial (d - Finsupp.single kk bn) (r.coeff d) *
-          MvPolynomial.monomial (Finsupp.single kk bn) (1 : ℤ) =
-        MvPolynomial.monomial d (r.coeff d) := by
-      intro d hd
-      rw [Finset.mem_filter] at hd
-      rw [MvPolynomial.monomial_mul_monomial, mul_one]
-      refine congrArg (fun e => MvPolynomial.monomial e (r.coeff d)) ?_
-      ext i
-      by_cases hi : i = kk
-      · subst i; simp [hd.2]
-      · simp [hi]
-    rw [Finset.sum_congr rfl hterm]
-    ext d
-    rw [coeff_uPart, MvPolynomial.coeff_sum]
-    simp_rw [MvPolynomial.coeff_monomial]
-    by_cases hmem : d ∈ r.support.filter (fun e => e kk = bn)
-    · rw [Finset.sum_eq_single d]
-      · have hdk : d kk = bn := (Finset.mem_filter.mp hmem).2
-        simp [hwt_eq, hdk]
-      · intro e _ hed; simp [hed]
-      · intro h; exact absurd hmem h
-    · rw [Finset.sum_eq_zero]
-      · split_ifs with hwd
-        · have hdk : d kk = bn := by rw [hwt_eq] at hwd; omega
-          by_contra hne
-          exact hmem (Finset.mem_filter.mpr ⟨MvPolynomial.mem_support_iff.mpr hne, hdk⟩)
-        · rfl
-      · intro e he
-        have hed : e ≠ d := fun h => hmem (h ▸ he)
-        simp [hed]
-  have heq : B * MvPolynomial.X kk ^ bn = (q * r_top) * MvPolynomial.X kk ^ bn := by
-    calc B * MvPolynomial.X kk ^ bn
-        = uPart u (bn : ℤ) (A + B * MvPolynomial.X kk ^ bn) := hu_lhs.symm
-      _ = uPart u (bn : ℤ) (q * r) := by rw [hr]
-      _ = q * uPart u (bn : ℤ) r := hu_rhs
-      _ = q * (r_top * MvPolynomial.X kk ^ bn) := by rw [hu_r]
-      _ = (q * r_top) * MvPolynomial.X kk ^ bn := by ring
-  have hXne : (MvPolynomial.X kk : MvPolynomial m ℤ) ^ bn ≠ 0 :=
-    pow_ne_zero bn (MvPolynomial.X_ne_zero kk)
-  exact ⟨r_top, mul_right_cancel₀ hXne heq⟩
+  have hdiv : MvPolynomial.X kk ^ bn ∣ uPart u (bn : ℤ) r := by
+    rw [MvPolynomial.X_pow_eq_monomial, uPart]
+    refine Finset.dvd_sum fun d hd => MvPolynomial.monomial_dvd_monomial.mpr ⟨.inr ?_, one_dvd _⟩
+    have hw := (Finset.mem_filter.mp hd).2
+    rw [hwt_eq, Int.ofNat_inj] at hw
+    exact Finsupp.single_le_iff.mpr hw.ge
+  obtain ⟨r_top, htop⟩ := hdiv
+  rw [hr, hu_rhs, htop, mul_left_comm, mul_comm B] at hu_lhs
+  exact ⟨r_top, mul_left_cancel₀ (pow_ne_zero bn (MvPolynomial.X_ne_zero kk)) hu_lhs.symm⟩
 
 /-! ### Degree bounds in `X kk` and negation symmetry -/
 
@@ -1546,55 +1379,28 @@ private lemma support_add_le {m : Type*} (kk : m)
     {p q : MvPolynomial m ℤ} {N : ℕ}
     (hp : ∀ d ∈ p.support, d kk ≤ N) (hq : ∀ d ∈ q.support, d kk ≤ N) :
     ∀ d ∈ (p + q).support, d kk ≤ N := by
-  classical
-  intro d hd
-  rcases Finset.mem_union.mp (MvPolynomial.support_add hd) with h1 | h2
-  · exact hp d h1
-  · exact hq d h2
+  exact MvPolynomial.degreeOf_le_iff.mp ((MvPolynomial.degreeOf_add_le kk p q).trans
+    (max_le (MvPolynomial.degreeOf_le_iff.mpr hp) (MvPolynomial.degreeOf_le_iff.mpr hq)))
 
 private lemma support_mul_le {m : Type*} (kk : m)
     {p q : MvPolynomial m ℤ} {N₁ N₂ : ℕ}
     (hp : ∀ d ∈ p.support, d kk ≤ N₁) (hq : ∀ d ∈ q.support, d kk ≤ N₂) :
     ∀ d ∈ (p * q).support, d kk ≤ N₁ + N₂ := by
-  classical
-  intro d hd
-  have hmem := MvPolynomial.support_mul p q hd
-  rw [Finset.mem_add] at hmem
-  obtain ⟨a, ha, b, hb, hab⟩ := hmem
-  rw [← hab, Finsupp.add_apply]
-  exact Nat.add_le_add (hp a ha) (hq b hb)
+  exact MvPolynomial.degreeOf_le_iff.mp ((MvPolynomial.degreeOf_mul_le kk p q).trans
+    (Nat.add_le_add (MvPolynomial.degreeOf_le_iff.mpr hp) (MvPolynomial.degreeOf_le_iff.mpr hq)))
 
 private lemma support_pow_le {m : Type*} (kk : m)
     {p : MvPolynomial m ℤ} {N : ℕ} (hp : ∀ d ∈ p.support, d kk ≤ N) :
     ∀ k : ℕ, ∀ d ∈ (p ^ k).support, d kk ≤ k * N
-  | 0, d, hd => by
-    classical
-    rw [pow_zero] at hd
-    have hd0 : d = 0 := by
-      have h0 : (1 : MvPolynomial m ℤ).coeff d ≠ 0 := MvPolynomial.mem_support_iff.mp hd
-      rw [MvPolynomial.coeff_one] at h0
-      by_contra hne
-      exact h0 (ite_eq_right (Ne.symm hne))
-    simp [hd0]
-  | k + 1, d, hd => by
-    rw [pow_succ] at hd
-    have h := support_mul_le kk (support_pow_le kk hp k) hp d hd
-    have hmul : (k + 1) * N = k * N + N := by ring
-    omega
+  | k => MvPolynomial.degreeOf_le_iff.mp ((MvPolynomial.degreeOf_pow_le kk p k).trans
+      (Nat.mul_le_mul_left k (MvPolynomial.degreeOf_le_iff.mpr hp)))
 
 private lemma support_sum_le {m ι : Type*} (kk : m) (s : Finset ι)
     (f : ι → MvPolynomial m ℤ) {N : ℕ}
     (hf : ∀ i ∈ s, ∀ d ∈ (f i).support, d kk ≤ N) :
     ∀ d ∈ (∑ i ∈ s, f i).support, d kk ≤ N := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => intro d hd; simp at hd
-  | @insert a t ha ih =>
-    intro d hd
-    rw [Finset.sum_insert ha] at hd
-    exact support_add_le kk
-      (hf a (Finset.mem_insert_self a t))
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)) d hd
+  exact MvPolynomial.degreeOf_le_iff.mp ((MvPolynomial.degreeOf_sum_le kk s f).trans
+    (Finset.sup_le fun i hi => MvPolynomial.degreeOf_le_iff.mpr (hf i hi)))
 
 private lemma support_monomial_eq {m : Type*} (e : m →₀ ℕ) (c : ℤ)
     {d : m →₀ ℕ} (hd : d ∈ (MvPolynomial.monomial e c).support) : d = e := by
@@ -1606,22 +1412,7 @@ private lemma support_monomial_eq {m : Type*} (e : m →₀ ℕ) (c : ℤ)
 private lemma geom_sub_pow {R : Type*} [CommRing R] (U V : R) :
     ∀ n : ℕ, (U + V) ^ n =
       V ^ n + U * ∑ j ∈ Finset.range n, (U + V) ^ j * V ^ (n - 1 - j)
-  | 0 => by simp
-  | n + 1 => by
-    have ih := geom_sub_pow U V n
-    have hsub : ∀ j ∈ Finset.range n, n - j = (n - 1 - j) + 1 := by
-      intro j hj
-      rw [Finset.mem_range] at hj
-      omega
-    have hsum : ∑ j ∈ Finset.range n, (U + V) ^ j * V ^ (n - j) =
-        (∑ j ∈ Finset.range n, (U + V) ^ j * V ^ (n - 1 - j)) * V := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [hsub j hj, pow_succ]
-      ring
-    rw [pow_succ, Finset.sum_range_succ, add_tsub_cancel_right, Nat.sub_self, pow_zero, mul_one,
-      hsum, ih]
-    ring
+  | n => by rw [add_comm (V ^ n), mul_comm U, geom_sum₂_mul_add]
 
 private lemma negMon_split {m : Type*} [instM : Fintype m] [dec : DecidableEq m]
     (B : Matrix m m ℤ) (k l : m) {b : ℕ} (h : B k l = -(b : ℤ)) :
@@ -2185,20 +1976,12 @@ private lemma laurent_phenomenon_of_mutColLinIndep {n : Type*} [Fintype n] [Deci
       let kk : n ⊕ n := Sum.inl k
       simp only [List.map_cons, List.map_nil, mutateSeq, List.foldl_cons, List.foldl_nil]
       change (seedMutation kk (initialCluster (n ⊕ n), B)).1 i ∈ laurentSubalgebra (n ⊕ n)
-      by_cases hik : i = kk
-      · subst i
-        have hmem : (seedMutation kk (initialCluster (n ⊕ n), B)).1 kk =
-            algebraMap (MvPolynomial (n ⊕ n) ℤ) _ (exchPoly B kk) /
-              initialCluster (n ⊕ n) kk := by
-          rw [← mutateHom_initialCluster B hB kk kk, mutateHom_initialCluster_eq B hB kk kk,
-            ite_eq_left rfl]
-        rw [hmem, mem_laurentSubalgebra_iff]
+      rw [seedMutation_initialCluster]
+      split_ifs
+      · rw [mem_laurentSubalgebra_iff]
         refine ⟨exchPoly B kk, fun j => if j = kk then 1 else 0, ?_⟩
         simp [Finset.prod_ite_eq']
-      · have h2 : (seedMutation kk (initialCluster (n ⊕ n), B)).1 i = initialCluster (n ⊕ n) i := by
-          simp [seedMutation, hik]
-        rw [h2]
-        exact Algebra.subset_adjoin (Or.inl ⟨i, rfl⟩)
+      · exact Algebra.subset_adjoin (Or.inl ⟨i, rfl⟩)
     | k :: l :: w'' =>
       let kk : n ⊕ n := Sum.inl k
       let ll : n ⊕ n := Sum.inl l
