@@ -25,8 +25,14 @@ The intended models have the positions of a grid as data values. A node with dat
 
 ## Expansion
 
-A good expansion compares this sentence with the radius-$2$ grid sentence in Section 3.2.3 of the paper of Bollig, Sangnier and Stietel, which labels grid positions, not edges, and with the [radius-3 sentence of a domino system](radius-3-domino-sentence.md).
+- Compare this sentence with the radius-$2$ grid sentence in Section 3.2.3
+  of Bollig, Sangnier and Stietel, including what the nodes label and how
+  the diagonal comparison is used.
 
 ## Sources
 
 - ATLAS, [Local first-order logic with data](../local-first-order-logic-with-data.md) and [Domino systems on square tori](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-tiling.md), for the logic and for domino systems. The sentence is defined here.
+
+## Related topics
+
+- [The radius-3 sentence of a domino system](radius-3-domino-sentence.md), where the nodes are the positions of the grid and the diagonal comparison is not used.
