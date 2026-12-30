@@ -20,17 +20,12 @@ The only input is the finite syntax tree of $P$. Both a guarded choice and the b
 
 ## Proof depends on
 
-- [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
-- [Terminating π-terms are hierarchical](hierarchy-from-termination.md)
-- [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md)
+- [Termination of a plain π-term](termination-of-plain-pi-terms.md): use the same reduction relation up to structural congruence in both termination problems.
+- [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md): the input is the same finite syntax tree as for membership.
+- [Terminating π-terms are hierarchical](hierarchy-from-termination.md): by contraposition, a negative membership answer rules out termination.
+- [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md): Theorem 3 gives the depth bound for a positive answer, using the same consistent annotations as in Definition 7.
 - [Depth-bounded terms](depth-bounded.md)
-- [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
-
-## Expansion
-
-Prove Lemma 1 for Definition 7 as stated in [Hierarchical terms](hierarchical.md) before using it by contraposition. For the same definition use the depth bound of Theorem 3, as [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md) states it.
-
-Use a common computable encoding for the three decision problems. Establish both termination prerequisites for the same reduction semantics before applying the reduction, with the depth-bounded procedure used only on inputs satisfying its promise.
+- [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md): only the positive branch needs this procedure, whose yes answer means an infinite run exists.
 
 ## Sources
 
