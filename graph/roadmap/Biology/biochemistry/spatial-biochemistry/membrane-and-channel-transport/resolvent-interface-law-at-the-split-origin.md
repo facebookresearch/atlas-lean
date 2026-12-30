@@ -21,16 +21,7 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 
 ## Expansion
 
-- Prove that $\nabla G^{\mathrm{el}}_\alpha f(0^\pm)=\pm\kappa G^{\mathrm{el}}_\alpha f(0^\pm)$ (stated without proof in Lejay, 2016, Section 4, proof of Proposition 1).
-- Derive the two interface conditions at $0^\pm$ from the
-  [first-rebirth equation](first-rebirth-equation-for-the-resolvent.md),
-  the exponential correction and the elastic derivative identity above. Establish
-  $(\alpha-\frac12\Delta)G_\alpha f=f$ on $G$ (Lejay, 2016, §4, proof of Proposition 1).
-- Use the sum and difference (10)–(11) on the
-  [exponential correction page](exponential-correction-to-the-elastic-resolvent.md),
-  with reflection exchanging the origins. Take the one-sided derivatives in the increasing real coordinate,
-  not two inward derivatives. Justify the elastic resolvent equation on
-  each side and the one-sided limits for the first and second derivatives.
+The steps of the proof have pages, listed below. It remains to compare these equations with Proposition 1 of the published article of Lejay cited below.
 
 ## Depends on
 
@@ -44,6 +35,7 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
 - [First-rebirth equation for the snapping out resolvent](first-rebirth-equation-for-the-resolvent.md)
 - [Exponential correction to the elastic resolvent](exponential-correction-to-the-elastic-resolvent.md)
+- [The elastic resolvent and its boundary condition](elastic-resolvent-and-its-robin-condition.md), for the resolvent equation on each side and the derivatives $\pm\kappa$ times the values at $0^\pm$
 
 ## Sources
 

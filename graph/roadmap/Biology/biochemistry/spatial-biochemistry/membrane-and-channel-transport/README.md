@@ -12,4 +12,7 @@ Diffusion across a semi-permeable barrier, represented by the snapping out Brown
 - [Laplace transform of the killing time of elastic Brownian motion](elastic-killing-time-transform.md)
 - [First-rebirth equation for the snapping out resolvent](first-rebirth-equation-for-the-resolvent.md)
 - [Exponential correction to the elastic resolvent](exponential-correction-to-the-elastic-resolvent.md)
+- [Resolvent of reflected Brownian motion](resolvent-of-reflected-brownian-motion.md)
+- [Laplace transform of the killing time of elastic Brownian motion](killing-time-transform-of-elastic-brownian-motion.md)
+- [The elastic resolvent and its boundary condition](elastic-resolvent-and-its-robin-condition.md)
 - [Resolvent equation and interface conditions of snapping out Brownian motion](resolvent-interface-law-at-the-split-origin.md)
