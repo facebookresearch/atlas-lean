@@ -77,53 +77,6 @@ def pullbackAssociator {A B D E : C} (f : A ⟶ B) (g : B ⟶ D) (k : D ⟶ E)
     Over.pullback (f ≫ (g ≫ k)) ≅ Over.pullback ((f ≫ g) ≫ k) :=
   pullbackOfHomEqIso (Category.assoc f g k).symm
 
-private theorem pullbackOne_over_hom_ext {A B : C} (f : A ⟶ B)
-    [HasPullbacksAlong f]
-    (Z : Over B) {S : Over A} {a b : S ⟶ (Over.pullback f).obj Z}
-    (h : a.left ≫ pullback.fst Z.hom f = b.left ≫ pullback.fst Z.hom f) : a = b := by
-  apply Over.OverMorphism.ext
-  apply pullback.hom_ext
-  · exact h
-  · exact (Over.w a).trans (Over.w b).symm
-
-private theorem pullbackHomEquiv_symm_left {A B : C} (f : A ⟶ B)
-    [HasPullbacksAlong f]
-    (Z : Over B) (S : Over A) (a : S ⟶ (Over.pullback f).obj Z) :
-    (((Over.mapPullbackAdj f).homEquiv S Z).symm a).left =
-      a.left ≫ pullback.fst Z.hom f := by
-  simp only [Adjunction.homEquiv_counit, Over.comp_left, Over.map_map_left,
-    Over.mapPullbackAdj_counit_app, Over.homMk_left]
-
-private theorem pullbackThree_over_hom_ext {A B D E : C}
-    (f : A ⟶ B) (g : B ⟶ D) (k : D ⟶ E)
-    [HasPullbacksAlong f] [HasPullbacksAlong g] [HasPullbacksAlong k]
-    (Z : Over E) {S : Over A}
-    {a b : S ⟶ (Over.pullback f).obj ((Over.pullback g).obj ((Over.pullback k).obj Z))}
-    (h : a.left ≫
-        pullback.fst (pullback.snd (pullback.snd Z.hom k) g) f ≫
-          pullback.fst (pullback.snd Z.hom k) g ≫ pullback.fst Z.hom k =
-      b.left ≫
-        pullback.fst (pullback.snd (pullback.snd Z.hom k) g) f ≫
-          pullback.fst (pullback.snd Z.hom k) g ≫ pullback.fst Z.hom k) : a = b := by
-  apply pullbackOne_over_hom_ext f ((Over.pullback g).obj ((Over.pullback k).obj Z))
-  let ag := ((Over.mapPullbackAdj f).homEquiv
-    S ((Over.pullback g).obj ((Over.pullback k).obj Z))).symm a
-  let bg := ((Over.mapPullbackAdj f).homEquiv
-    S ((Over.pullback g).obj ((Over.pullback k).obj Z))).symm b
-  have hg : ag = bg := by
-    apply pullbackOne_over_hom_ext g ((Over.pullback k).obj Z)
-    let ak := ((Over.mapPullbackAdj g).homEquiv
-      ((Over.map f).obj S) ((Over.pullback k).obj Z)).symm ag
-    let bk := ((Over.mapPullbackAdj g).homEquiv
-      ((Over.map f).obj S) ((Over.pullback k).obj Z)).symm bg
-    have hk : ak = bk := by
-      apply pullbackOne_over_hom_ext k Z
-      simpa only [ak, bk, ag, bg, pullbackHomEquiv_symm_left, Over.map_obj_left,
-        Over.pullback_obj_hom, Category.assoc] using h
-    simpa only [ak, bk, pullbackHomEquiv_symm_left] using congrArg (fun q => q.left) hk
-  simpa only [ag, bg, pullbackHomEquiv_symm_left] using congrArg (fun q => q.left) hg
-
-
 /-- For composable `f,g,k` and `Z` over their final codomain, the canonical compositors satisfy
 `(Over.pullbackComp f (g ≫ k)).hom.app Z ≫
 (Over.pullback f).map ((Over.pullbackComp g k).hom.app Z) =
@@ -139,8 +92,11 @@ theorem pullbackComp_associativity {A B D E : C}
       (pullbackAssociator f g k).hom.app Z ≫
         (Over.pullbackComp (f ≫ g) k).hom.app Z ≫
           (Over.pullbackComp f g).hom.app ((Over.pullback k).obj Z) := by
-  apply pullbackThree_over_hom_ext f g k Z
-  simp only [Over.comp_left, Category.assoc]
+  apply DependentBeckChevalley.pullbackTwiceChosen_over_hom_ext f g k Z
+    (pbEta := ChosenPullbacksAlong.ofHasPullbacksAlong k)
+  simp only [Over.comp_left, Category.assoc, ChosenPullbacksAlong.fst, ChosenPullbacksAlong.fst',
+    ChosenPullbacksAlong.ofHasPullbacksAlong_mapPullbackAdj, Over.mapPullbackAdj_counit_app,
+    Over.homMk_left]
   erw [CategoryTheory.DependentBeckChevalley.overPullbackMap_fst_assoc (f := f)
     ((Over.pullbackComp g k).hom.app Z)
     (pullback.fst (pullback.snd Z.hom k) g ≫ pullback.fst Z.hom k)]
