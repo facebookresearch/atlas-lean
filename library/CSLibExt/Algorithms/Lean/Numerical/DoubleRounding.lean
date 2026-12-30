@@ -224,69 +224,6 @@ private theorem mid_or_near_of_floor {d : ℕ} {M : K}
     rw [abs_of_nonpos (by linarith)]
     linarith
 
-/-- **Double rounding is innocuous away from midpoints.** Let $K$ be a linearly ordered field with
-a floor function, let $p \ge 1$ and $d \ge 1$ be natural numbers, let $z \in K$, and let
-$M = z / 2^e$, where $e$ is the exponent of the last place of $z$ at precision $p$. If $M$ is a
-half-integer, or $|M - k| < 1/2 - 2^{-d-1}$ for some integer $k$, then rounding $z$ to nearest,
-ties to even, first with $p + d$ bits and then with $p$ bits gives the same as rounding it directly
-with $p$ bits: $\mathrm{fl}_p(\mathrm{fl}_{p+d}(z)) = \mathrm{fl}_p(z)$.
-
-In other words, double rounding can differ from direct rounding only when $z$ is not a midpoint of
-consecutive $p$-bit floating-point numbers but lies within half a last place of $p + d$ bits of
-one. -/
-theorem fl_fl_eq_of_near (hp : 1 ≤ p) {d : ℕ} (hd : 1 ≤ d) {z : K}
-    (h : (∃ k : ℤ, z / 2 ^ ulpExp p z = k + 1 / 2) ∨
-      ∃ k : ℤ, |z / 2 ^ ulpExp p z - k| < 1 / 2 - 1 / 2 ^ (d + 1)) :
-    fl p (fl (p + d) z) = fl p z := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp [fl_zero]
-  have hE : (0 : K) < 2 ^ ulpExp p z := two_zpow_pos _
-  have hD : (0 : K) < 2 ^ d := by positivity
-  have he' : ulpExp (p + d) z = ulpExp p z - d := by
-    unfold ulpExp
-    push_cast
-    ring
-  obtain ⟨hM₁, hM₂⟩ := scaled_bounds hp hz
-  have hfl : fl (p + d) z = (rne (z / 2 ^ ulpExp p z * 2 ^ d) : K) / 2 ^ d * 2 ^ ulpExp p z := by
-    have hz' : z / 2 ^ (ulpExp p z - d) = z / 2 ^ ulpExp p z * 2 ^ d := by
-      rw [zpow_sub₀ two_ne_zero, zpow_natCast]
-      field_simp
-    rw [fl, he', hz', zpow_sub₀ two_ne_zero, zpow_natCast]
-    field_simp
-  set M := z / 2 ^ ulpExp p z with hM_def
-  set r := rne (M * 2 ^ d) with hr_def
-  have hr₁ : (2 : ℤ) ^ (p + d - 1) ≤ |r| := by
-    apply le_abs_rne_of_le_abs (by positivity)
-    rw [abs_mul, abs_of_pos hD]
-    push_cast
-    calc (2 : K) ^ (p + d - 1) = 2 ^ (p - 1) * 2 ^ d := by rw [← pow_add]; congr 1; omega
-      _ ≤ |M| * 2 ^ d := by gcongr
-  have hr₂ : |r| ≤ (2 : ℤ) ^ (p + d) := by
-    apply abs_rne_le_of_abs_le
-    rw [abs_mul, abs_of_pos hD]
-    push_cast
-    rw [pow_add]
-    exact (mul_lt_mul_of_pos_right hM₂ hD).le
-  have hr₁' : (2 : K) ^ (p - 1) * 2 ^ d ≤ |(r : K)| := by
-    rw [← pow_add, show p - 1 + d = p + d - 1 by omega, ← Int.cast_abs]
-    exact_mod_cast hr₁
-  have hr₂' : |(r : K)| ≤ 2 ^ p * 2 ^ d := by
-    rw [← pow_add, ← Int.cast_abs]
-    exact_mod_cast hr₂
-  have hw₁ : (2 : K) ^ (p - 1) * 2 ^ ulpExp p z ≤ |(r : K) / 2 ^ d * 2 ^ ulpExp p z| := by
-    rw [abs_mul, abs_div, abs_of_pos hD, abs_of_pos hE]
-    gcongr
-    rw [le_div_iff₀ hD]
-    exact hr₁'
-  have hw₂ : |(r : K) / 2 ^ d * 2 ^ ulpExp p z| ≤ 2 ^ p * 2 ^ ulpExp p z := by
-    rw [abs_mul, abs_div, abs_of_pos hD, abs_of_pos hE]
-    gcongr
-    rw [div_le_iff₀ hD]
-    exact hr₂'
-  rw [hfl, fl_eq_of_le_of_le hp hw₁ hw₂, mul_div_cancel_right₀ _ hE.ne', hr_def,
-    rne_rne_mul_two_pow_div hd h]
-  rfl
-
 /-! ## Midpoint distances of the four operations -/
 
 omit [LinearOrder K] [IsStrictOrderedRing K] [FloorRing K] in
@@ -584,110 +521,6 @@ private theorem far_of_sqrt (hp : 1 ≤ p) {x : ℝ} (hx : IsFloat p x) {e : ℤ
     rw [hprod, hdiff, abs_mul, abs_of_pos hS] at h₃
     nlinarith
 
-/-! ## Innocuous double rounding of the four operations -/
-
-private theorem fl_fl_add_aux (hp : 1 ≤ p) {d : ℕ} (hd : p + 1 ≤ d) {mx my ex ey : ℤ}
-    (hmx : |mx| < 2 ^ p) (hmy : |my| < 2 ^ p) (hle : ey ≤ ex) :
-    fl p (fl (p + d) ((mx : K) * 2 ^ ex + my * 2 ^ ey)) =
-      fl p ((mx : K) * 2 ^ ex + my * 2 ^ ey) := by
-  set z : K := mx * 2 ^ ex + my * 2 ^ ey with hz_def
-  rcases eq_or_ne z 0 with hz | hz
-  · rw [hz, fl_zero, fl_zero]
-  by_cases hex : ulpExp p z - d ≤ ey
-  · -- the sum is exact at precision `p + d`
-    obtain ⟨k, hk⟩ := exists_int_mul_of_add (K := K) (mx := mx) (my := my) (ex := ex) (ey := ey)
-      (by omega) hex
-    rw [← hz_def] at hk
-    have hkabs : |k| < 2 ^ (p + d) := by
-      refine abs_lt_of_eq_int_mul hk ?_
-      obtain ⟨-, h₂⟩ := scaled_bounds hp hz
-      rw [abs_div, abs_of_pos (two_zpow_pos (K := K) _), div_lt_iff₀ (two_zpow_pos _)] at h₂
-      rw [zpow_sub₀ two_ne_zero, zpow_natCast, pow_add]
-      calc |z| < 2 ^ p * 2 ^ ulpExp p z := h₂
-        _ = 2 ^ p * 2 ^ d * (2 ^ ulpExp p z / 2 ^ d) := by field_simp
-    rw [fl_eq_self (by omega) ⟨k, _, hkabs, hk⟩]
-  · exact fl_fl_eq_of_near hp (by omega)
-      (Or.inr (exists_abs_sub_lt_of_add hp hd hmx hmy hz_def hz (by omega)))
-
-/-- **Innocuous double rounding of sums.** Let $K$ be a linearly ordered field with a floor function
-and let $p \ge 1$ and $p' \ge 2p + 1$ be natural numbers. For all binary floating-point numbers
-$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $x + y$ to nearest, ties to
-even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
-bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(x + y)) = \mathrm{fl}_p(x + y)$. -/
-theorem fl_fl_add (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 1 ≤ p') {x y : K} (hx : IsFloat p x)
-    (hy : IsFloat p y) : fl p (fl p' (x + y)) = fl p (x + y) := by
-  obtain ⟨d, rfl⟩ : ∃ d, p' = p + d := ⟨p' - p, by omega⟩
-  obtain ⟨mx, ex, hmx, rfl⟩ := hx
-  obtain ⟨my, ey, hmy, rfl⟩ := hy
-  rcases le_total ey ex with h | h
-  · exact fl_fl_add_aux hp (by omega) hmx hmy h
-  · rw [add_comm ((mx : K) * 2 ^ ex)]
-    exact fl_fl_add_aux hp (by omega) hmy hmx h
-
-private theorem fl_fl_sub (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 1 ≤ p') {x y : K} (hx : IsFloat p x)
-    (hy : IsFloat p y) : fl p (fl p' (x - y)) = fl p (x - y) := by
-  rw [sub_eq_add_neg]
-  exact fl_fl_add hp hp' hx hy.neg
-
-/-- **Innocuous double rounding of products.** Let $K$ be a linearly ordered field with a floor
-function and let $p \ge 1$ and $p' \ge 2p$ be natural numbers. For all binary floating-point numbers
-$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $xy$ to nearest, ties to
-even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
-bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(xy)) = \mathrm{fl}_p(xy)$. -/
-theorem fl_fl_mul (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p ≤ p') {x y : K} (hx : IsFloat p x)
-    (hy : IsFloat p y) : fl p (fl p' (x * y)) = fl p (x * y) := by
-  obtain ⟨mx, ex, hmx, rfl⟩ := hx
-  obtain ⟨my, ey, hmy, rfl⟩ := hy
-  have hfloat : IsFloat p' ((mx : K) * 2 ^ ex * (my * 2 ^ ey)) := by
-    refine ⟨mx * my, ex + ey, ?_, by push_cast; rw [zpow_add₀ two_ne_zero]; ring⟩
-    rw [abs_mul]
-    calc |mx| * |my| < 2 ^ p * 2 ^ p := mul_lt_mul'' hmx hmy (abs_nonneg _) (abs_nonneg _)
-      _ = 2 ^ (2 * p) := by ring
-      _ ≤ 2 ^ p' := pow_le_pow_right₀ (by norm_num) hp'
-  rw [fl_eq_self (by omega) hfloat]
-
-/-- **Innocuous double rounding of quotients.** Let $K$ be a linearly ordered field with a floor
-function and let $p \ge 1$ and $p' \ge 2p$ be natural numbers. For all binary floating-point numbers
-$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $x / y$ to nearest, ties to
-even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
-bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(x / y)) = \mathrm{fl}_p(x / y)$.
-
-For $y = 0$ both sides are $0$, with the convention $x / 0 = 0$. -/
-theorem fl_fl_div (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p ≤ p') {x y : K} (hx : IsFloat p x)
-    (hy : IsFloat p y) : fl p (fl p' (x / y)) = fl p (x / y) := by
-  obtain ⟨d, rfl⟩ : ∃ d, p' = p + d := ⟨p' - p, by omega⟩
-  rcases eq_or_ne (x / y) 0 with hz | hz
-  · rw [hz, fl_zero, fl_zero]
-  obtain ⟨hM₁, -⟩ := scaled_bounds hp hz
-  refine fl_fl_eq_of_near hp (by omega) (mid_or_near_of_floor fun hn => ?_)
-  have hM : 1 / 2 ^ 1 ≤ |x / y / 2 ^ ulpExp p (x / y)| :=
-    le_trans (by norm_num) (le_trans (one_le_pow₀ (by norm_num)) hM₁)
-  calc 1 / 2 ^ (d + 1) ≤ (1 : K) / 2 ^ (p + 1) :=
-        one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by omega))
-    _ < _ := forall_far_of_div hp le_rfl hx hy hM _ hn
-
-/-- **Innocuous double rounding of square roots.** Let $p \ge 1$ and $p' \ge 2p + 2$ be natural
-numbers. For every real binary floating-point number $x$ with a $p$-bit significand and unbounded
-exponent, rounding $\sqrt{x}$ to nearest, ties to even, first with $p'$ bits and then with $p$ bits
-gives the same as rounding it directly with $p$ bits:
-$\mathrm{fl}_p(\mathrm{fl}_{p'}(\sqrt{x})) = \mathrm{fl}_p(\sqrt{x})$.
-
-For $x < 0$ both sides are $0$, with the convention $\sqrt{x} = 0$. -/
-theorem fl_fl_sqrt (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 2 ≤ p') {x : ℝ} (hx : IsFloat p x) :
-    fl p (fl p' √x) = fl p √x := by
-  obtain ⟨d, rfl⟩ : ∃ d, p' = p + d := ⟨p' - p, by omega⟩
-  rcases le_or_gt x 0 with hx0 | hx0
-  · rw [Real.sqrt_eq_zero'.2 hx0, fl_zero, fl_zero]
-  have hz : 0 < √x := Real.sqrt_pos.2 hx0
-  obtain ⟨hM₁, hM₂⟩ := scaled_bounds hp hz.ne'
-  rw [abs_of_pos (div_pos hz (two_zpow_pos _))] at hM₁ hM₂
-  refine fl_fl_eq_of_near hp (by omega) (mid_or_near_of_floor fun hn => ?_)
-  calc 1 / 2 ^ (d + 1) ≤ (1 : ℝ) / 2 ^ (p + 3) :=
-        one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by omega))
-    _ < _ := far_of_sqrt hp hx (le_trans (by norm_num) (le_trans (one_le_pow₀ (by norm_num)) hM₁))
-        hM₂ hn
-
-
 /-! ## Gradual underflow -/
 
 private theorem flIn_zero (q : ℤ) : flIn p q (0 : K) = 0 := by
@@ -800,6 +633,41 @@ private theorem flIn_flIn_eq_of_near (hp : 1 ≤ p) {p' : ℕ} {q q' : ℤ} {d :
     mul_div_cancel_right₀ _ hE.ne', rne_rne_mul_two_pow_div hd h]
   unfold flIn
   rw [← he_def]
+
+-- Lower both exponent limits so that all three roundings use their natural exponents.
+omit [IsStrictOrderedRing K] in
+private theorem fl_fl_of_flIn_flIn {p' : ℕ} {z : K} (a : ℤ) (b : ℤ → ℤ)
+    (h : ∀ q ≤ a, ∀ q' ≤ b q, flIn p q (flIn p' q' z) = flIn p q z) :
+    fl p (fl p' z) = fl p z := by
+  let q := min a (min (ulpExp p z) (ulpExp p (fl p' z)))
+  let q' := min (b q) (ulpExp p' z)
+  have hq : q ≤ min (ulpExp p z) (ulpExp p (fl p' z)) := min_le_right _ _
+  have hq' : q' ≤ ulpExp p' z := min_le_right _ _
+  obtain ⟨hdirect, houter⟩ := le_min_iff.mp hq
+  simpa only [flIn_eq_fl hq', flIn_eq_fl houter, flIn_eq_fl hdirect] using
+    h q (min_le_left _ _) q' (min_le_left _ _)
+
+/-- **Double rounding is innocuous away from midpoints.** Let $K$ be a linearly ordered field with
+a floor function, let $p \ge 1$ and $d \ge 1$ be natural numbers, let $z \in K$, and let
+$M = z / 2^e$, where $e$ is the exponent of the last place of $z$ at precision $p$. If $M$ is a
+half-integer, or $|M - k| < 1/2 - 2^{-d-1}$ for some integer $k$, then rounding $z$ to nearest,
+ties to even, first with $p + d$ bits and then with $p$ bits gives the same as rounding it directly
+with $p$ bits: $\mathrm{fl}_p(\mathrm{fl}_{p+d}(z)) = \mathrm{fl}_p(z)$.
+
+In other words, double rounding can differ from direct rounding only when $z$ is not a midpoint of
+consecutive $p$-bit floating-point numbers but lies within half a last place of $p + d$ bits of
+one. -/
+theorem fl_fl_eq_of_near (hp : 1 ≤ p) {d : ℕ} (hd : 1 ≤ d) {z : K}
+    (h : (∃ k : ℤ, z / 2 ^ ulpExp p z = k + 1 / 2) ∨
+      ∃ k : ℤ, |z / 2 ^ ulpExp p z - k| < 1 / 2 - 1 / 2 ^ (d + 1)) :
+    fl p (fl (p + d) z) = fl p z := by
+  apply fl_fl_of_flIn_flIn (ulpExp p z) (fun _ => ulpExp (p + d) z)
+  intro q hq q' hq'
+  apply flIn_flIn_eq_of_near hp hd
+  · rw [max_eq_left hq', max_eq_left hq]
+    unfold ulpExp
+    omega
+  · rwa [max_eq_left hq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] [FloorRing K] in
 private theorem IsFloatIn.neg {qmin qmax : ℤ} {x : K} (hx : IsFloatIn p qmin qmax x) :
@@ -1065,6 +933,78 @@ private theorem flIn_flIn_sixteen_div_three :
     · norm_num
     · rw [abs_lt]
       constructor <;> norm_num
+
+/-! ## Innocuous double rounding of the four operations -/
+
+-- Both operands must fit the same format, even as we lower its least exponent.
+omit [IsStrictOrderedRing K] in
+private theorem fl_fl_of_flIn_flIn_binary {p' : ℕ} {x y z : K} (hx : IsFloat p x)
+    (hy : IsFloat p y) (b : ℤ → ℤ) (h : ∀ {q q' qmax : ℤ}, q' ≤ b q →
+      IsFloatIn p q qmax x → IsFloatIn p q qmax y → flIn p q (flIn p' q' z) = flIn p q z) :
+    fl p (fl p' z) = fl p z := by
+  obtain ⟨mx, ex, hmx, hx⟩ := hx
+  obtain ⟨my, ey, hmy, hy⟩ := hy
+  apply fl_fl_of_flIn_flIn (min ex ey) b
+  intro q hq q' hq'
+  exact h (qmax := max ex ey) hq'
+    ⟨mx, ex, hmx, (le_min_iff.mp hq).1, le_max_left _ _, hx⟩
+    ⟨my, ey, hmy, (le_min_iff.mp hq).2, le_max_right _ _, hy⟩
+
+/-- **Innocuous double rounding of sums.** Let $K$ be a linearly ordered field with a floor function
+and let $p \ge 1$ and $p' \ge 2p + 1$ be natural numbers. For all binary floating-point numbers
+$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $x + y$ to nearest, ties to
+even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
+bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(x + y)) = \mathrm{fl}_p(x + y)$. -/
+theorem fl_fl_add (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 1 ≤ p') {x y : K} (hx : IsFloat p x)
+    (hy : IsFloat p y) : fl p (fl p' (x + y)) = fl p (x + y) := by
+  exact fl_fl_of_flIn_flIn_binary hx hy id (fun hq => flIn_flIn_add hp hp' hq)
+
+private theorem fl_fl_sub (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 1 ≤ p') {x y : K} (hx : IsFloat p x)
+    (hy : IsFloat p y) : fl p (fl p' (x - y)) = fl p (x - y) := by
+  rw [sub_eq_add_neg]
+  exact fl_fl_add hp hp' hx hy.neg
+
+/-- **Innocuous double rounding of products.** Let $K$ be a linearly ordered field with a floor
+function and let $p \ge 1$ and $p' \ge 2p$ be natural numbers. For all binary floating-point numbers
+$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $xy$ to nearest, ties to
+even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
+bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(xy)) = \mathrm{fl}_p(xy)$. -/
+theorem fl_fl_mul (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p ≤ p') {x y : K} (hx : IsFloat p x)
+    (hy : IsFloat p y) : fl p (fl p' (x * y)) = fl p (x * y) := by
+  obtain ⟨mx, ex, hmx, rfl⟩ := hx
+  obtain ⟨my, ey, hmy, rfl⟩ := hy
+  have hfloat : IsFloat p' ((mx : K) * 2 ^ ex * (my * 2 ^ ey)) := by
+    refine ⟨mx * my, ex + ey, ?_, by push_cast; rw [zpow_add₀ two_ne_zero]; ring⟩
+    rw [abs_mul]
+    calc |mx| * |my| < 2 ^ p * 2 ^ p := mul_lt_mul'' hmx hmy (abs_nonneg _) (abs_nonneg _)
+      _ = 2 ^ (2 * p) := by ring
+      _ ≤ 2 ^ p' := pow_le_pow_right₀ (by norm_num) hp'
+  rw [fl_eq_self (by omega) hfloat]
+
+/-- **Innocuous double rounding of quotients.** Let $K$ be a linearly ordered field with a floor
+function and let $p \ge 1$ and $p' \ge 2p$ be natural numbers. For all binary floating-point numbers
+$x, y \in K$ with $p$-bit significands and unbounded exponent, rounding $x / y$ to nearest, ties to
+even, first with $p'$ bits and then with $p$ bits gives the same as rounding it directly with $p$
+bits: $\mathrm{fl}_p(\mathrm{fl}_{p'}(x / y)) = \mathrm{fl}_p(x / y)$.
+
+For $y = 0$ both sides are $0$, with the convention $x / 0 = 0$. -/
+theorem fl_fl_div (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p ≤ p') {x y : K} (hx : IsFloat p x)
+    (hy : IsFloat p y) : fl p (fl p' (x / y)) = fl p (x / y) := by
+  exact fl_fl_of_flIn_flIn_binary hx hy (fun q => q - p - 2) (fun hq => flIn_flIn_div hp hp' hq)
+
+/-- **Innocuous double rounding of square roots.** Let $p \ge 1$ and $p' \ge 2p + 2$ be natural
+numbers. For every real binary floating-point number $x$ with a $p$-bit significand and unbounded
+exponent, rounding $\sqrt{x}$ to nearest, ties to even, first with $p'$ bits and then with $p$ bits
+gives the same as rounding it directly with $p$ bits:
+$\mathrm{fl}_p(\mathrm{fl}_{p'}(\sqrt{x})) = \mathrm{fl}_p(\sqrt{x})$.
+
+For $x < 0$ both sides are $0$, with the convention $\sqrt{x} = 0$. -/
+theorem fl_fl_sqrt (hp : 1 ≤ p) {p' : ℕ} (hp' : 2 * p + 2 ≤ p') {x : ℝ} (hx : IsFloat p x) :
+    fl p (fl p' √x) = fl p √x := by
+  obtain ⟨m, e, hm, hx⟩ := hx
+  apply fl_fl_of_flIn_flIn e (fun q => q - p - 2)
+  intro q hq q' hq'
+  exact flIn_flIn_sqrt hp hp' (qmax := e) hq' ⟨m, e, hm, hq, le_rfl, hx⟩
 
 /-! ## The x87 example -/
 
