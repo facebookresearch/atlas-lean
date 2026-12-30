@@ -600,54 +600,29 @@ private lemma countFacts :
         (∑ i : I, (cub i).card) = 90 ∧ reps.card = 12 ∧ (reps.image Prod.fst).card = 11 :=
   by decide +kernel
 
-private lemma trunc {R : Type*} [CommRing R] (x y : R) (hy : y ^ 3 = 0) (k : ℕ) :
-    (x + y) ^ (k + 2) =
-      x ^ (k + 2) + (k + 2 : ℕ) * x ^ (k + 1) * y +
-        ((k + 2).choose 2 : ℕ) * x ^ k * y ^ 2 := by
-  induction k with
-  | zero => norm_num [pow_two]; ring
-  | succ k
-    ih =>
-    have d : (k + 1 + 2).choose 2 = (k + 2).choose 2 + (k + 2) := by
-      rw [show k + 1 + 2 = (k + 2) + 1 by omega, Nat.choose_succ_succ,
-        Nat.choose_one_right, Nat.add_comm]
-    rw [show k.succ + 2 = (k + 2) + 1 by omega, pow_succ, ih,
-      show (k + 2 + 1).choose 2 = (k + 2).choose 2 + (k + 2) from d]
-    push_cast; rw [pow_succ x (k + 2), pow_succ x (k + 1), pow_succ x k]
-    linear_combination (x ^ k * ((k + 2).choose 2 : ℕ)) * hy
-
 private lemma translate (n a t : ℕ) (hn : n.Prime) (h : 3 ≤ n) (ha : a.Coprime n) :
     ((a : ZMod (n ^ 3)) + (n : ℕ) * (t : ℕ)) ^ n =
       (a : ZMod (n ^ 3)) ^ n + (n : ZMod (n ^ 3)) ^ 2 * (t : ℕ) := by
-  let R := ZMod (n ^ 3); let q : R := (n : ℕ); let x : R := (a : ℕ)
-  let y : R := q * (t : ℕ)
-  have hq : q ^ 3 = 0 := by
-    change (n : ZMod (n ^ 3)) ^ 3 = 0
-    rw [← Nat.cast_pow, ZMod.natCast_self]
-  have hy : y ^ 3 = 0 := by dsimp [y]; rw [mul_pow, hq, zero_mul]
-  obtain ⟨c, hc⟩ := hn.dvd_choose_self (by decide : 2 ≠ 0) (by omega : 2 < n)
-  have hf : a ^ (n - 1) % n = 1 := by
-    simpa only [Nat.ModEq, Nat.mod_eq_of_lt hn.one_lt] using
-      Nat.ModEq.pow_card_sub_one_eq_one hn ha
-  have en : a ^ (n - 1) = 1 + n * (a ^ (n - 1) / n) := by
-    have e := Nat.mod_add_div (a ^ (n - 1)) n; rw [hf] at e; exact e.symm
-  have eg : x ^ (n - 1) = 1 + q * ((a ^ (n - 1) / n : ℕ) : R) := by
-    have z := congrArg (fun m : ℕ => (m : R)) en
-    simpa only [Nat.cast_pow, Nat.cast_add, Nat.cast_one, Nat.cast_mul] using z
-  have ht := trunc x y hy (n - 2)
-  rw [show n - 2 + 2 = n by omega, show n - 2 + 1 = n - 1 by omega, hc, eg] at ht
-  change (x + y) ^ n = x ^ n + q ^ 2 * t; rw [ht]
-  change x ^ n + q * (1 + q * _) * y + (↑(n * c) : R) * x ^ (n - 2) * y ^ 2 = _
-  rw [Nat.cast_mul]; dsimp only [y]
+  have hq : (n : ZMod (n ^ 3)) ^ 3 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  obtain ⟨c, hc⟩ := hn.dvd_choose_self two_ne_zero h
+  have hf := Nat.mod_add_div (a ^ (n - 1)) n
+  rw [Nat.mod_eq_of_modEq (Nat.ModEq.pow_card_sub_one_eq_one hn ha) hn.one_lt] at hf
+  have eg := congrArg (Nat.cast : ℕ → ZMod (n ^ 3)) hf.symm
+  have ht := add_pow ((n : ZMod (n ^ 3)) * t) a n
+  -- Only the last three binomial terms survive, since `n ^ 3 = 0`.
+  rw [show n + 1 = n - 2 + 1 + 1 + 1 by omega, sum_range_succ', sum_range_succ',
+    sum_range_succ', sum_eq_zero fun m _ => by rw [mul_pow, pow_add _ m 3, hq]; ring] at ht
+  push_cast at eg
+  simp only [zero_add, one_add_one_eq_two, hc, eg, Nat.choose_one_right, Nat.choose_zero_right,
+    Nat.sub_zero, Nat.cast_mul] at ht
+  rw [add_comm, ht]
   linear_combination
-    ((t : R) * (a ^ (n - 1) / n : ℕ) + (c : R) * x ^ (n - 2) * (t : R) ^ 2) * hq
+    ((t : ZMod (n ^ 3)) * (a ^ (n - 1) / n : ℕ) + c * a ^ (n - 2) * (t : ZMod (n ^ 3)) ^ 2) * hq
 
 private lemma lift (n a t : ℕ) (hn : n.Prime) (hl : 5 ≤ n) (ha : 0 < a) (hb : a + 1 < n) :
     passes n (a + n * t) 3 ↔ passes n a 3 := by
-  have cop (k : ℕ) (h : 0 < k) (l : k < n) : k.Coprime n := by
-    rw [Nat.coprime_comm, hn.coprime_iff_not_dvd]; exact Nat.not_dvd_of_pos_of_lt h l
-  have u := translate n a t hn (by omega) (cop a ha (by omega))
-  have v := translate n (a + 1) t hn (by omega) (cop (a + 1) (by omega) hb)
+  have u := translate n a t hn (by omega) (Nat.coprime_of_lt_prime ha.ne' (by omega) hn).symm
+  have v := translate n (a + 1) t hn (by omega) (Nat.coprime_of_lt_prime (by omega) hb hn).symm
   change
     (a + n * t + 1) ^ n ≡ (a + n * t) ^ n + 1 [MOD n ^ 3] ↔
       (a + 1) ^ n ≡ a ^ n + 1 [MOD n ^ 3]
@@ -656,15 +631,6 @@ private lemma lift (n a t : ℕ) (hn : n.Prime) (hl : 5 ≤ n) (ha : 0 < a) (hb 
   rw [show (a : ZMod (n ^ 3)) + n * t + 1 = a + 1 + n * t by
   ring, v, u]
   constructor <;> intro h <;> linear_combination h
-
-private lemma separated (i : I) {a b : ℕ} (ha : a ∈ seeds (p i)) (hb : b ∈ seeds (p i))
-    (hne : a ≠ b) : Disjoint (orb (p i) a) (orb (p i) b) := by
-  rw [Finset.disjoint_left]
-  intro x h1 h2; have h := (cert i).1.2.2.2.2.2.2.1; have a' := h a ha; have b' := h b hb
-  have eq := ((a'.2.2.1 x h1).2).symm.trans (b'.2.2.1 x h2).2
-  have ha' : a ∈ orb (p i) b := eq ▸ a'.2.1
-  have hb' : b ∈ orb (p i) a := eq.symm ▸ b'.2.1
-  exact hne (le_antisymm (a'.2.2.1 b hb').1 (b'.2.2.1 a ha').1)
 
 /-- **Six-element orbits in the local Fermat congruence.**
 For a prime $5\le p<500$, take $1\le a<p-1$ with $(a+1)^p\equiv a^p+1\pmod{p^2}$.
