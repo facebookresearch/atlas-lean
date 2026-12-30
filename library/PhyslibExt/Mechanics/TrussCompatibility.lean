@@ -213,32 +213,6 @@ theorem axialCompatibility_transpose_mulVec_apply
   refine Finset.sum_congr rfl fun e _ => ?_
   by_cases ha : a e = j <;> by_cases hb : b e = j <;> simp [ha, hb] <;> ring
 
-/-- Unit-direction transpose collects axial endpoint forces.
-`haxial` is the canonical
-`axialEndpointForce_eq_memberEndpointForce` statement. -/
-private theorem axialCompatibilityUnit_transpose_mulVec_apply_of
-    {J M : Type*} [Fintype J] [DecidableEq J] [Fintype M]
-    (haxial : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J)
-        (N : M → ℝ),
-      axialEndpointForce r a b N
-        = memberEndpointForce r a b
-            (fun e => N e / memberLength r a b e))
-    (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ) (j : J)
-    (k : Fin 2) :
-    ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
-      = -(∑ p : M × Bool,
-          if endpointJoint a b p = j
-          then axialEndpointForce r a b N p k else 0) := by
-  have h2 := axialCompatibility_transpose_mulVec_apply r a b
-    (fun e => N e / memberLength r a b e) j k
-  rw [← haxial r a b N] at h2
-  rw [← h2]
-  simp only [Matrix.mulVec_apply, Matrix.row, dotProduct,
-    Matrix.transpose_apply, axialCompatibilityUnit, axialCompatibility,
-    Matrix.of_apply]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  ring
-
 /-! ## C. Supported quadratic form -/
 
 /-- Supported stiffness quadratic form (twice the linearized
@@ -294,40 +268,18 @@ theorem axialCompatibilityUnit_transpose_mulVec_apply
     ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
       = -(∑ p : M × Bool,
           if endpointJoint a b p = j
-          then axialEndpointForce r a b N p k else 0) :=
-  axialCompatibilityUnit_transpose_mulVec_apply_of
-    (fun r a b N => axialEndpointForce_eq_memberEndpointForce
-      r a b N) r a b N j k
+          then axialEndpointForce r a b N p k else 0) := by
+  have h2 := axialCompatibility_transpose_mulVec_apply r a b
+    (fun e => N e / memberLength r a b e) j k
+  rw [← axialEndpointForce_eq_memberEndpointForce r a b N] at h2
+  rw [← h2]
+  simp only [Matrix.mulVec_apply, Matrix.row, dotProduct,
+    Matrix.transpose_apply, axialCompatibilityUnit, axialCompatibility,
+    Matrix.of_apply]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  ring
 
 /-! ## D. Supported virtual work -/
-
-/-- Conditional form of the supported virtual-work
-characterization, given the canonical supported pairing. -/
-private theorem supported_virtualWork_iff_of {J M F : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [Fintype F]
-    (hpair : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J)
-        (S : Matrix (J × Fin 2) F ℝ) (u : F → ℝ) (N : M → ℝ),
-      ((axialCompatibility r a b * S) *ᵥ u) ⬝ᵥ N
-        = u ⬝ᵥ ((axialCompatibility r a b * S)ᵀ *ᵥ N))
-    (r : J → (Fin 2 → ℝ)) (a b : M → J)
-    (S : Matrix (J × Fin 2) F ℝ) (s : M → ℝ) (f : F → ℝ) :
-    (axialCompatibility r a b * S)ᵀ *ᵥ s = f ↔
-      ∀ v : F → ℝ, s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v) = f ⬝ᵥ v := by
-  constructor
-  · intro h v
-    calc s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v)
-        = ((axialCompatibility r a b * S) *ᵥ v) ⬝ᵥ s := dotProduct_comm _ _
-      _ = v ⬝ᵥ ((axialCompatibility r a b * S)ᵀ *ᵥ s) := hpair r a b S v s
-      _ = v ⬝ᵥ f := by rw [h]
-      _ = f ⬝ᵥ v := dotProduct_comm _ _
-  · intro h
-    apply dotProduct_eq_iff.mp
-    intro v
-    calc ((axialCompatibility r a b * S)ᵀ *ᵥ s) ⬝ᵥ v
-        = v ⬝ᵥ ((axialCompatibility r a b * S)ᵀ *ᵥ s) := dotProduct_comm _ _
-      _ = ((axialCompatibility r a b * S) *ᵥ v) ⬝ᵥ s := (hpair r a b S v s).symm
-      _ = s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v) := dotProduct_comm _ _
-      _ = f ⬝ᵥ v := h v
 
 /-- Supported virtual work: member coefficients `s` balance
 the supported load `f` (`(B S)ᵀ *ᵥ s = f`) iff internal
@@ -348,9 +300,22 @@ theorem supported_virtualWork_iff {J M F : Type*}
     (r : J → (Fin 2 → ℝ)) (a b : M → J)
     (S : Matrix (J × Fin 2) F ℝ) (s : M → ℝ) (f : F → ℝ) :
     (axialCompatibility r a b * S)ᵀ *ᵥ s = f ↔
-      ∀ v : F → ℝ, s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v) = f ⬝ᵥ v :=
-  supported_virtualWork_iff_of
-    (fun r a b S u N => supported_pairing r a b S u N) r a b S s f
+      ∀ v : F → ℝ, s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v) = f ⬝ᵥ v := by
+  constructor
+  · intro h v
+    calc s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v)
+        = ((axialCompatibility r a b * S) *ᵥ v) ⬝ᵥ s := dotProduct_comm _ _
+      _ = v ⬝ᵥ ((axialCompatibility r a b * S)ᵀ *ᵥ s) := supported_pairing r a b S v s
+      _ = v ⬝ᵥ f := by rw [h]
+      _ = f ⬝ᵥ v := dotProduct_comm _ _
+  · intro h
+    apply dotProduct_eq_iff.mp
+    intro v
+    calc ((axialCompatibility r a b * S)ᵀ *ᵥ s) ⬝ᵥ v
+        = v ⬝ᵥ ((axialCompatibility r a b * S)ᵀ *ᵥ s) := dotProduct_comm _ _
+      _ = ((axialCompatibility r a b * S) *ᵥ v) ⬝ᵥ s := (supported_pairing r a b S v s).symm
+      _ = s ⬝ᵥ ((axialCompatibility r a b * S) *ᵥ v) := dotProduct_comm _ _
+      _ = f ⬝ᵥ v := h v
 
 /-! ## E. Supported rigidity certificate -/
 
@@ -909,16 +874,6 @@ lemma supported_unitLoadResponse_eq {J M F : Type*} [Fintype J]
   rw [unitLoadResponse_apply, dotProduct_comm]
   exact hrec
 
-private theorem dotProduct_diag_mulVec {M : Type*} [Fintype M]
-    [DecidableEq M] (k x y : M → ℝ) :
-    x ⬝ᵥ (Matrix.diagonal k *ᵥ y)
-      = (Matrix.diagonal k *ᵥ x) ⬝ᵥ y := by
-  unfold dotProduct
-  simp only [mulVec_diagonal]
-  apply Finset.sum_congr rfl
-  intro e _
-  ring
-
 /-- Unit-load identity in separation form: for positive-definite
 supported stiffness and a supported solution `K *ᵥ u = f`, the fixed
 output `aout ⬝ᵥ u` equals the unit-load separation-form coefficients
@@ -951,7 +906,10 @@ lemma supported_unitLoad_identity_separationForm {J M F : Type*}
         (Matrix.diagonal k *ᵥ ((axialCompatibility r a b * S) *ᵥ u)) := by
     rw [← mulVec_mulVec, ← mulVec_mulVec]
   rw [← hrec, ← hu, hK, dotProduct_comm, ← supported_pairing r a b S _ _]
-  exact dotProduct_diag_mulVec k _ _
+  rw [dotProduct_mulVec]
+  congr 1
+  ext e
+  simp [vecMul_diagonal, mulVec_diagonal, mul_comm]
 
 /-- Unit-load identity: for one supported stiffness with positive
 member weights and positive-definite certificate, a supported
@@ -1080,17 +1038,6 @@ lemma supported_unitLoadResponse_sum_smul {J M F ι : Type*}
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, smul_eq_mul]
 
-/-- Convex average bounds: for a nonempty finset `s`, coefficients `w` that are nonnegative on `s`
-and sum to one over `s`, and any real family `x`, the weighted sum `∑ i ∈ s, w i * x i` lies between
-`s.inf' hs x` and `s.sup' hs x`. This is the center-mass order bound with unit total weight. -/
-private lemma inf'_le_sum_mul_le_sup' {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
-    (w x : ι → ℝ) (hw₀ : ∀ i ∈ s, 0 ≤ w i) (hw₁ : ∑ i ∈ s, w i = 1) :
-    s.inf' hs x ≤ ∑ i ∈ s, w i * x i ∧ ∑ i ∈ s, w i * x i ≤ s.sup' hs x := by
-  have hpos : 0 < ∑ i ∈ s, w i := by rw [hw₁]; exact one_pos
-  have hcm : s.centerMass w x = ∑ i ∈ s, w i * x i := Finset.centerMass_eq_of_sum_1 s x hw₁
-  rw [← hcm]
-  exact ⟨Finset.inf_le_centerMass hw₀ hpos, Finset.centerMass_le_sup hw₀ hpos⟩
-
 /-- Lower hull bound: for a nonempty scenario table with nonnegative coefficients summing to one,
 the minimum vertex response is at most the response of the combined load, all at the one fixed
 output and supported stiffness. The stiffness, supports and output do not change between scenarios;
@@ -1108,8 +1055,8 @@ lemma supported_inf'_le_unitLoadResponse_sum_smul
     s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i))
       ≤ unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i) := by
   rw [supported_unitLoadResponse_sum_smul]
-  exact (inf'_le_sum_mul_le_sup' s hs w
-    (fun i => unitLoadResponse r a b S k aout (f i)) hw₀ hw₁).1
+  exact (Finset.inf_le_centerMass hw₀ (hw₁ ▸ one_pos)).trans_eq
+    (Finset.centerMass_eq_of_sum_1 s _ hw₁)
 
 /-- Upper hull bound: for a nonempty scenario table with nonnegative coefficients summing to one,
 the response of the combined load is at most the maximum vertex response, all at the one fixed
@@ -1128,8 +1075,8 @@ lemma supported_unitLoadResponse_sum_smul_le_sup'
     unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i)
       ≤ s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
   rw [supported_unitLoadResponse_sum_smul]
-  exact (inf'_le_sum_mul_le_sup' s hs w
-    (fun i => unitLoadResponse r a b S k aout (f i)) hw₀ hw₁).2
+  exact (Finset.centerMass_eq_of_sum_1 s _ hw₁).symm.trans_le
+    (Finset.centerMass_le_sup hw₀ (hw₁ ▸ one_pos))
 
 /-- Finite load hull for the retained response: every convex combination of the vertex loads of a
 nonempty finite table (nonnegative coefficients summing to one) has its fixed-output response
