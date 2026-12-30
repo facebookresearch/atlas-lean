@@ -80,15 +80,6 @@ private theorem latestEntry_congr {n m : ℕ} {a : Addr}
   simp only [latestEntry]
   rw [hS]
 
--- Before any step, every cell holds its initial entry.
-private theorem latestEntry_zero (a : Addr) : latestEntry init addr wr 0 a = (init a, 0) := by
-  have hS : (Finset.univ.filter fun s : Fin T => s.val < 0 ∧ addr s = a) = ∅ := by
-    ext s
-    simp
-  simp only [latestEntry]
-  rw [hS]
-  simp
-
 -- Step `n` overwrites its cell with its write and leaves the other cells unchanged.
 private theorem latestEntry_succ (n : ℕ) (hn : n < T) :
     latestEntry init addr wr (n + 1) =
@@ -159,12 +150,7 @@ private theorem balance [Fintype Addr] (rd : Fin T → Val × ℕ) :
           Finset.univ.val.map (fun a => (a, latestEntry init addr wr n a)) := by
   intro n
   induction n with
-  | zero =>
-    intro _ _
-    have h0 : (Finset.univ.filter fun s : Fin T => s.val < 0) = ∅ := by
-      ext s
-      simp
-    simp only [h0, Finset.empty_val, Multiset.map_zero, add_zero, zero_add, latestEntry_zero]
+  | zero => simp [latestEntry]
   | succ n ih =>
     intro hn hrd
     have ih' := ih (by omega) fun s hs => hrd s (by omega)
@@ -173,22 +159,8 @@ private theorem balance [Fintype Addr] (rd : Fin T → Val × ℕ) :
     rw [← latestEntry_succ init addr wr n hn] at hu
     rw [filter_lt_succ n hn, Multiset.map_cons, Multiset.map_cons, hr, ← Multiset.singleton_add,
       ← Multiset.singleton_add]
-    calc Finset.univ.val.map (fun a => (a, init a, 0)) +
-          ({(addr ⟨n, hn⟩, wr ⟨n, hn⟩, n + 1)} +
-            (Finset.univ.filter fun s : Fin T => s.val < n).val.map
-              (fun s => (addr s, wr s, s.val + 1)))
-        = (Finset.univ.val.map (fun a => (a, init a, 0)) +
-            (Finset.univ.filter fun s : Fin T => s.val < n).val.map
-              (fun s => (addr s, wr s, s.val + 1))) + {(addr ⟨n, hn⟩, wr ⟨n, hn⟩, n + 1)} := by
-          abel
-      _ = (Finset.univ.filter fun s : Fin T => s.val < n).val.map (fun s => (addr s, rd s)) +
-            (Finset.univ.val.map (fun a => (a, latestEntry init addr wr n a)) +
-              {(addr ⟨n, hn⟩, wr ⟨n, hn⟩, n + 1)}) := by
-          rw [ih']
-          abel
-      _ = _ := by
-          rw [hu]
-          abel
+    rw [← add_assoc, add_right_comm, ih', add_assoc, hu]
+    abel
 
 end Proofs
 
@@ -217,75 +189,40 @@ theorem accepts_iff_latestEntry [Fintype Addr] [DecidableEq Addr] (init : Addr �
     Accepts init addr rd wr final ↔
       (∀ s, rd s = latestEntry init addr wr s.val (addr s)) ∧
         ∀ a, final a = latestEntry init addr wr T a := by
-  have hall : (Finset.univ.filter fun s : Fin T => s.val < T) = Finset.univ := by
-    ext s
-    simp
+  have hfull := balance init addr wr rd T le_rfl
+  simp only [Fin.is_lt, true_implies, Finset.filter_true] at hfull
   constructor
   · rintro ⟨hts, heq⟩
     dsimp only at heq
     -- Every read returns the latest entry of its cell, by strong induction on the step.
-    have hrd : ∀ n (s : Fin T), s.val = n → rd s = latestEntry init addr wr s.val (addr s) := by
-      intro n
-      induction n using Nat.strong_induction_on with
-      | _ n ih =>
-        intro s hs
-        subst hs
-        have hbal := balance init addr wr rd s.val s.isLt.le fun s' hs' => ih s'.val hs' s' rfl
-        -- Split the writes and the reads into those before step `s` and the others.
-        have hsplit : ∀ {γ : Type _} (g : Fin T → γ), Finset.univ.val.map g =
-            (Finset.univ.filter fun s' : Fin T => s'.val < s.val).val.map g +
-              (Finset.univ.filter fun s' : Fin T => ¬ s'.val < s.val).val.map g := by
-          intro γ g
-          rw [← Multiset.map_add, Finset.filter_val, Finset.filter_val, Multiset.filter_add_not]
-        rw [hsplit (fun s' => (addr s', wr s', s'.val + 1)),
-          hsplit (fun s' => (addr s', rd s')), ← add_assoc, hbal] at heq
-        have hrest : Finset.univ.val.map (fun a => (a, latestEntry init addr wr s.val a)) +
-            (Finset.univ.filter fun s' : Fin T => ¬ s'.val < s.val).val.map
-              (fun s' => (addr s', wr s', s'.val + 1)) =
-            (Finset.univ.filter fun s' : Fin T => ¬ s'.val < s.val).val.map
-                (fun s' => (addr s', rd s')) +
-              Finset.univ.val.map (fun a => (a, final a)) := by
-          rw [add_assoc, add_assoc] at heq
-          exact add_left_cancel heq
-        have hin : (addr s, rd s) ∈
-            Finset.univ.val.map (fun a => (a, latestEntry init addr wr s.val a)) +
-              (Finset.univ.filter fun s' : Fin T => ¬ s'.val < s.val).val.map
-                (fun s' => (addr s', wr s', s'.val + 1)) := by
-          rw [hrest]
-          exact Multiset.mem_add.2 (Or.inl (Multiset.mem_map.2 ⟨s, by simp, rfl⟩))
-        rcases Multiset.mem_add.1 hin with h | h
-        · obtain ⟨a, -, ha⟩ := Multiset.mem_map.1 h
-          rw [Prod.mk.injEq] at ha
-          rw [← ha.2, ha.1]
-        · -- A later write has a time above the read time.
-          obtain ⟨s', hs', he⟩ := Multiset.mem_map.1 h
-          rw [Finset.mem_val, Finset.mem_filter] at hs'
-          have ht := congrArg (fun x => x.2.2) he
-          simp only at ht
+    have hrd (s : Fin T) : rd s = latestEntry init addr wr s.val (addr s) := by
+      induction s using Fin.strong_induction_on with
+      | _ s ih =>
+        have hbal := balance init addr wr rd s.val s.isLt.le ih
+        rw [Finset.filter_val] at hbal
+        -- Split at `s` and cancel the earlier reads using the prefix balance.
+        have hsplit := Multiset.filter_add_not (fun t : Fin T => t.val < s.val) Finset.univ.val
+        rw [← hsplit, Multiset.map_add, Multiset.map_add, ← add_assoc, hbal,
+          add_assoc, add_assoc, add_right_inj] at heq
+        -- The read at `s` must come from a current entry or a remaining write.
+        have hin := congrArg (fun m => (addr s, rd s) ∈ m) heq
+        simp only [Multiset.mem_add, Multiset.mem_map, Multiset.mem_filter, Finset.mem_val,
+          Finset.mem_univ, true_and, Prod.mk.injEq] at hin
+        rcases hin.mpr (.inl ⟨s, lt_irrefl _, rfl, rfl⟩) with ⟨a, rfl, ha⟩ | ⟨t, ht, -, he⟩
+        · exact ha.symm
+        · -- A write at or after `s` has a time above the read time.
+          have htime : t.val + 1 = (rd s).2 := congrArg Prod.snd he
           have := hts s
           omega
-    refine ⟨fun s => hrd s.val s rfl, ?_⟩
+    refine ⟨hrd, fun a => ?_⟩
     -- With every read correct, the final snapshot is the multiset of the latest entries.
-    have hbal := balance init addr wr rd T le_rfl fun s _ => hrd s.val s rfl
-    rw [hall] at hbal
-    rw [hbal] at heq
-    have hfin := add_left_cancel heq
-    intro a
-    have hin : (a, final a) ∈ Finset.univ.val.map (fun a => (a, latestEntry init addr wr T a)) := by
-      rw [hfin]
-      exact Multiset.mem_map.2 ⟨a, by simp, rfl⟩
-    obtain ⟨a', -, ha'⟩ := Multiset.mem_map.1 hin
-    rw [Prod.mk.injEq] at ha'
-    rw [← ha'.2, ha'.1]
+    rw [hfull hrd, add_right_inj] at heq
+    symm
+    simpa using congrArg (fun m => (a, final a) ∈ m) heq
   · rintro ⟨hrd, hfinal⟩
     refine ⟨fun s => ?_, ?_⟩
     · rw [hrd s]
       exact Nat.lt_succ_of_le (latestEntry_snd_le init addr wr s.val (addr s))
-    · have hbal := balance init addr wr rd T le_rfl fun s _ => hrd s
-      rw [hall] at hbal
-      dsimp only
-      rw [hbal]
-      congr 1
-      exact Multiset.map_congr rfl fun a _ => by rw [hfinal a]
+    · simpa only [← hfinal] using hfull hrd
 
 end Cslib.Crypto.Protocols.OfflineMemoryChecking
