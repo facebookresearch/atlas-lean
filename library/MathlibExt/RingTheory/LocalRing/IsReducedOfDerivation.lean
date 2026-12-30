@@ -74,23 +74,6 @@ private theorem derivation_apply_mem_pow {k : Type*} [Field k] {A : Type*}
       exact Submodule.mul_mem_mul_rev (ih b hb) hc
     · rw [map_add]; exact Ideal.add_mem _ hb hc
 
-private theorem isHomogeneous_pderiv' {k : Type*} [Field k] {σ : Type*} [DecidableEq σ]
-    (F : MvPolynomial σ k) (d : ℕ) (hF : F.IsHomogeneous (d + 1)) (i : σ) :
-    (pderiv i F).IsHomogeneous d := by
-  rw [F.as_sum, map_sum]
-  refine IsHomogeneous.sum _ _ _ fun s hs => ?_
-  rw [pderiv_monomial]
-  by_cases hsi : s i = 0
-  · rw [hsi, Nat.cast_zero, mul_zero, monomial_zero]; exact isHomogeneous_zero _ _ _
-  · apply isHomogeneous_monomial
-    have hdeg : Finsupp.weight (1 : σ → ℕ) s = d + 1 := hF (mem_support_iff.1 hs)
-    have h2 : Finsupp.weight (1 : σ → ℕ) (s - Finsupp.single i 1) + 1 = d + 1 := by
-      have := Finsupp.weight_sub_single_add (w := (1 : σ → ℕ)) hsi
-      rw [hdeg] at this
-      exact this
-    rw [Finsupp.degree_eq_weight_one]
-    exact Nat.add_right_cancel h2
-
 private theorem derivation_aeval {k : Type*} [Field k] {A : Type*} [CommRing A]
     [Algebra k A] {n : ℕ} (D : Derivation k A A) (x : Fin n → A)
     (F : MvPolynomial (Fin n) k) :
@@ -111,27 +94,6 @@ private theorem derivation_aeval {k : Type*} [Field k] {A : Type*} [CommRing A]
       · intro i _ hij
         simp [pderiv_X_of_ne (Ne.symm hij)]
       · simp
-
-private theorem aeval_mem_pow {k : Type*} [Field k] {A : Type*} [CommRing A]
-    [Algebra k A] {n : ℕ} (x : Fin n → A) (I : Ideal A) (hx : ∀ j, x j ∈ I)
-    (F : MvPolynomial (Fin n) k) (d : ℕ) (hF : F.IsHomogeneous d) :
-    aeval x F ∈ I ^ d := by
-  rw [F.as_sum, map_sum]
-  refine Ideal.sum_mem _ fun s hs => ?_
-  rw [aeval_monomial]
-  refine Ideal.mul_mem_left _ _ ?_
-  have hdeg : s.degree = d := by
-    rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.1 hs)
-  have key : ∀ t : Finset (Fin n), ∏ a ∈ t, x a ^ s a ∈ I ^ (∑ a ∈ t, s a) := by
-    intro t
-    induction t using Finset.induction_on with
-    | empty => simp
-    | insert a t hat ih =>
-      rw [Finset.prod_insert hat, Finset.sum_insert hat, pow_add]
-      exact Ideal.mul_mem_mul (Ideal.pow_mem_pow (hx a) _) ih
-  have hd : d = ∑ a ∈ s.support, s a := by rw [← hdeg]; rfl
-  rw [Finsupp.prod, hd]
-  exact key _
 
 open IsLocalRing in
 private theorem algebraMap_mem_imp_eq_zero {k : Type*} [Field k] {A : Type*}
@@ -254,7 +216,7 @@ private theorem form_eq_zero {k : Type*} [Field k] {A : Type*} [CommRing A]
     intro F hF hFm
     have hpd : ∀ i, pderiv i F = 0 := by
       intro i
-      refine ih _ (isHomogeneous_pderiv' F d hF i) ?_
+      refine ih _ (hF.pderiv (i := i)) ?_
       have h1 : D i (aeval x F) ∈ maximalIdeal A ^ (d + 1) :=
         derivation_apply_mem_pow (D i) _ _ _ hFm
       rw [derivation_aeval] at h1
@@ -262,8 +224,10 @@ private theorem form_eq_zero {k : Type*} [Field k] {A : Type*} [CommRing A]
           (D i (x j) - (if i = j then 1 else 0)) ∈ maximalIdeal A ^ (d + 1) := by
         intro j
         rw [pow_succ]
-        exact Ideal.mul_mem_mul
-          (aeval_mem_pow x _ hx _ _ (isHomogeneous_pderiv' F d hF j)) (hD i j)
+        refine Ideal.mul_mem_mul ?_ (hD i j)
+        refine Ideal.pow_right_mono (Ideal.span_le.mpr (Set.range_subset_iff.mpr hx)) d ?_
+        exact (Ideal.mem_span_pow_iff_exists_isHomogeneous x _).mpr
+          ⟨_, (hF.pderiv (i := j)).map (algebraMap k A), MvPolynomial.eval_map ..⟩
       have h3 : ∑ j, aeval x (pderiv j F) * D i (x j) =
           ∑ j, aeval x (pderiv j F) * (D i (x j) - (if i = j then 1 else 0)) +
             aeval x (pderiv i F) := by
@@ -304,8 +268,11 @@ private theorem mul_sub_aeval_mul_mem_pow {k : Type*} [Field k] {A : Type*} [Com
   refine Ideal.add_mem _ ?_ ?_
   · have := Ideal.mul_mem_mul hb hc
     rwa [← pow_add, add_right_comm d 1 e] at this
-  · have := Ideal.mul_mem_mul (aeval_mem_pow x _ hx F d hF) hG
-    rwa [← pow_add, ← add_assoc] at this
+  · rw [add_assoc, pow_add]
+    refine Ideal.mul_mem_mul ?_ hG
+    refine Ideal.pow_right_mono (Ideal.span_le.mpr (Set.range_subset_iff.mpr hx)) d ?_
+    exact (Ideal.mem_span_pow_iff_exists_isHomogeneous x _).mpr
+      ⟨_, hF.map (algebraMap k A), MvPolynomial.eval_map ..⟩
 
 open IsLocalRing in
 private theorem exists_linear_form {k : Type*} [Field k] {A : Type*} [CommRing A]
