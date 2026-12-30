@@ -114,15 +114,36 @@ section Scheme
 
 variable {K : Type} {n : ℕ}
 
--- The ciphertext `iv ‖ (ks k iv |m| ⊕ m)` of the message `m` under the key `k` and the IV `iv`.
+/-- **Ciphertext of random-IV stream encryption.** Let `ks` be a keystream function, which maps a
+key $k$, an $n$-bit IV and a length $\ell$ to $\ell$ keystream bits. The ciphertext of a message
+$m$ under the key $k$ and the IV is
+$\mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus m)$: the IV followed by the bitwise
+XOR of $m$ with the $|m|$ keystream bits $\mathrm{ks}(k, \mathrm{IV}, |m|)$.
+
+Source: as defined on the repository page `random-iv-stream-encryption-malleability.md` in the
+folder `block-cipher-modes-of-operation/` of
+`graph/roadmap/ComputerScience/cryptography/symmetric-key/`, which credits Jonathan Katz and Moti
+Yung, *Unforgeable Encryption and Chosen Ciphertext Secure Modes of Operation*, Fast Software
+Encryption (FSE 2000), LNCS 1978, Springer, 2001, pp. 284–299 (Sections 2 and 3.3) (not read;
+unverified). -/
 def ivStreamEnc (ks : K → List.Vector Bool n → (ℓ : ℕ) → List.Vector Bool ℓ) (k : K)
     (iv : List.Vector Bool n) (m : List Bool) : List Bool :=
   iv.toList ++ List.zipWith xor (ks k iv m.length).toList m
 
 variable (n) in
--- Random-IV stream encryption with IV length `n`, key distribution `gen` and keystream function
--- `ks`: encryption draws a uniform `n`-bit IV; decryption reads the IV from the first `n` bits and
--- XORs the rest with the keystream, and fails on ciphertexts shorter than `n` bits.
+/-- **Random-IV stream encryption.** For an IV length $n$, a key distribution `gen` and a keystream
+function `ks`, the cipher draws its key from `gen` and encrypts a message $m$ under the key $k$ as
+$\mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus m)$ (`ivStreamEnc`) for a uniform
+$n$-bit IV. Decryption reads the IV from the first $n$ bits of the ciphertext and XORs the rest
+with the keystream for that key and IV. That decryption fails on ciphertexts shorter than $n$ bits
+is introduced here.
+
+Source: as defined on the repository page `random-iv-stream-encryption-malleability.md` in the
+folder `block-cipher-modes-of-operation/` of
+`graph/roadmap/ComputerScience/cryptography/symmetric-key/`, which credits Jonathan Katz and Moti
+Yung, *Unforgeable Encryption and Chosen Ciphertext Secure Modes of Operation*, Fast Software
+Encryption (FSE 2000), LNCS 1978, Springer, 2001, pp. 284–299 (Sections 2 and 3.3) (not read;
+unverified). -/
 noncomputable def randomIVStream (gen : PMF K)
     (ks : K → List.Vector Bool n → (ℓ : ℕ) → List.Vector Bool ℓ) :
     SymmEncScheme (List Bool) K (List Bool) where
@@ -134,7 +155,18 @@ noncomputable def randomIVStream (gen : PMF K)
         (c.drop n))
     else none
 
--- Keep the first `n` bits of the ciphertext `p.1` (the IV) and XOR the mask `p.2` into the rest.
+/-- **Masking the body of a ciphertext.** For an IV length $n$ and a pair $(c, \Delta)$ of a
+ciphertext $c$ and a mask $\Delta$, the result keeps the first $n$ bits of $c$, the IV, and
+replaces the remaining bits of $c$, the body, by their bitwise XOR with $\Delta$, computed by
+`List.zipWith`, which stops at the shorter of the body and $\Delta$: a mask longer than the body
+is truncated, and a body longer than the mask is cut to the mask's length.
+
+Source: as defined on the repository page `random-iv-stream-encryption-malleability.md` in the
+folder `block-cipher-modes-of-operation/` of
+`graph/roadmap/ComputerScience/cryptography/symmetric-key/`, which credits Jonathan Katz and Moti
+Yung, *Unforgeable Encryption and Chosen Ciphertext Secure Modes of Operation*, Fast Software
+Encryption (FSE 2000), LNCS 1978, Springer, 2001, pp. 284–299 (Sections 2 and 3.3) (not read;
+unverified). -/
 def maskBody (n : ℕ) (p : List Bool × List Bool) : List Bool :=
   p.1.take n ++ List.zipWith xor (p.1.drop n) p.2
 
