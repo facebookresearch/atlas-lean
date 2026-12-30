@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Domains.Biology.Epidemiology.ResidenceTimesSIS
-public import WantedExt.Biology.MultilayerSISThresholdWanted
+public import Domains.Biology.Epidemiology.MultilayerSISThreshold.Model
 
 /-!
 # Thresholds for the residence-times SIS model

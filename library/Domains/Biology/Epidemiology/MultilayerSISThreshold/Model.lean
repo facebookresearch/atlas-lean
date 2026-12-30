@@ -8,12 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ODE.StabilityInSet
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Topology.Instances.Matrix
+
+/-!
+# The SIS model with multi-layer population dispersal
+
+Finitely many classes of individuals move between finitely many patches, each class by its own
+continuous-time Markov generator, and an SIS infection spreads in every patch between all classes
+present there. The state is the pair of the infected fractions and the population counts of all
+class–patch pairs. This file has the model: its parameters, matrices and vector field, the notions
+of stability and attraction, the threshold dichotomy, and the reduced system on the sink nodes.
+The results are in `Domains.Biology.Epidemiology.MultilayerSISThreshold`.
+-/
 
 @[expose] public section
 
@@ -225,76 +235,5 @@ def ReducedThresholdDichotomy {Class Patch : Type*} [Fintype Class] [Fintype Pat
     ProjectedStable (field P) (reducedDomain P π) (reducedObservation P) (p, π) ∧
     projectedBasin (field P) (reducedDomain P π) (reducedObservation P) (p, π) =
       {s | s ∈ reducedDomain P π ∧ s.1 ≠ 0})
-
-open Classical in
-/-- **Threshold dynamics of SIS with multi-layer population dispersal.** For finitely many,
-nonempty classes and patches, movement generators have nonnegative off-diagonal entries and
-zero row sums, infection rates are positive and recovery rates are nonnegative. Positive
-initial population counts keep all fractions and mixing denominators physically defined.
-
-Forward solutions exist, remain feasible and conserve the population mass of each class.
-If every movement layer is strongly connected,
-nonzero infection becomes positive in every coordinate at every positive time. At any positive
-stationary population `π`, the disease-free state is an equilibrium and is globally
-asymptotically stable exactly when `μ(BF(π) - D - L(π)) ≤ 0`, including equality; it is unstable
-above threshold. A positive endemic equilibrium exists exactly above threshold, and is then
-Lyapunov stable and attracts precisely the feasible states with nonzero infection. Stability
-and attraction are relative to the conserved population mass of each class. Endemic fractions
-may equal one because recovery rates may vanish. `Matrix.IsIndecomposable` expresses graph
-irreducibility without a nonnegative-diagonal requirement and allows singleton layers.
-
-For arbitrary movement layers, the population converges to a stationary vector that is
-positive precisely on sink nodes, with no population remaining on transient nodes. The
-sink-restricted infection field has the limiting field `reducedField`, with a residual tending
-to zero. Under irreducibility of the reduced linearization and positive recovery somewhere in
-each sink component of each layer, the threshold dichotomy holds for the actual trajectories
-`(restrict P (z t).1, (z t).2)` of the original coupled system. These retain population-dependent
-mixing and dispersal and infection inputs from transient nodes, as in the reduced model of
-Corollary 5. The limiting field is used only for equilibrium equations and the residual.
-
-Reduced stability and attraction are relative to `reducedDomain P π`, which fixes the
-population limit, including the limiting masses of separate sink components. Every positive
-initial population belongs to the domain for its limit `π`. The disease-free reduced state
-`(0, π)` is Lyapunov stable and attracts all such full solutions exactly at nonpositive
-threshold, and is unstable above threshold. Above threshold a positive endemic reduced state
-is Lyapunov stable and attracts exactly the states with nonzero full initial infection
-`p(0) ≠ 0`; infection initially confined to transient nodes is included. No threshold conclusion
-for a reducible reduced matrix is asserted.
-
-Sources: Vishal Abhishek and Vaibhav Srivastava, *SIS Epidemic Spreading under Multi-layer
-Population Dispersal in Patchy Environments*, Proposition 1, Theorem 2 and Corollaries 5–6,
-arXiv:2211.00169, https://doi.org/10.48550/arXiv.2211.00169;
-IEEE Transactions on Control of Network Systems 11 (2024), 126–138,
-https://doi.org/10.1109/TCNS.2023.3272839. The source does not prove the strongly connected
-statements without its Section III assumption that every layer has a patch with positive
-recovery rate, does not state the existence of forward solutions, and does not prove that a
-positive reduced equilibrium forces a positive reduced threshold. -/
-theorem_wanted threshold_dynamics {Class Patch : Type*} [Fintype Class] [Fintype Patch]
-    [Nonempty Class] [Nonempty Patch] [DecidableEq Class] [DecidableEq Patch]
-    (P : Params Class Patch) (hP : Admissible P) :
-    (∀ s ∈ feasible Class Patch, ∃ z, z 0 = s ∧ Solution (field P) z) ∧
-    (∀ z, Solution (field P) z → z 0 ∈ feasible Class Patch →
-      ∀ t, 0 ≤ t → z t ∈ feasible Class Patch ∧
-        ∀ α, ∑ i, (z t).2 (α, i) = ∑ i, (z 0).2 (α, i)) ∧
-    ((∀ α, (P.move α).IsIndecomposable) →
-      (∀ z, Solution (field P) z → z 0 ∈ feasible Class Patch → (z 0).1 ≠ 0 →
-        ∀ t, 0 < t → ∀ a, 0 < (z t).1 a) ∧
-      ∀ π : Class × Patch → ℝ, (∀ a, 0 < π a) → populationField P π = 0 →
-        ThresholdDichotomy (field P) (massDomain π) (fun p => (p, π)) Prod.fst
-          (linearMatrix P π)) ∧
-    (∀ x₀ : Class × Patch → ℝ, (∀ a, 0 < x₀ a) →
-      ∃ π : Class × Patch → ℝ, populationField P π = 0 ∧
-        (∀ a, 0 ≤ π a ∧ (0 < π a ↔ Sink P a.1 a.2)) ∧
-        (∀ α, ∑ i, π (α, i) = ∑ i, x₀ (α, i)) ∧
-        Nonempty (SinkIndex P) ∧
-        (∀ z, Solution (field P) z → z 0 ∈ feasible Class Patch → (z 0).2 = x₀ →
-          Tendsto (fun t => (z t).2) atTop (𝓝 π) ∧
-          (∀ α, Tendsto (fun t => ∑ i ∈ Finset.univ.filter (fun i => ¬ Sink P α i),
-            (z t).2 (α, i)) atTop (𝓝 0)) ∧
-          Tendsto (fun t => restrict P (field P (z t)).1 -
-            reducedField P π (restrict P (z t).1)) atTop (𝓝 0)) ∧
-        (∀ s ∈ feasible Class Patch, s.2 = x₀ → s ∈ reducedDomain P π) ∧
-        ((reducedA P π).IsIndecomposable → SinkRecovery P →
-          ReducedThresholdDichotomy P π))
 
 end WantedExt.Biology.MultilayerSISThresholdWanted
