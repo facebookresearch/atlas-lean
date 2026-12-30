@@ -60,49 +60,18 @@ open StatMech.Lattice
 
 /-! ## A. Triangular lattice: connectivity and distance -/
 
-private lemma triangular_reachable_axis_le
-    (x : Site 2) (j : Fin 2) (a : Int) (n : Nat) :
-    triangularGraph.Reachable (Function.update x j a)
-      (Function.update x j (a + n)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      refine ih.trans (SimpleGraph.Adj.reachable ?_)
-      rw [triangularGraph_adj]
-      fin_cases j
-      · refine ⟨0, Or.inl ?_⟩
-        ext k
-        fin_cases k <;> simp [triangularStep]
-      · refine ⟨1, Or.inl ?_⟩
-        ext k
-        fin_cases k <;> simp [triangularStep]
-
-private lemma triangular_reachable_axis
-    (x : Site 2) (j : Fin 2) (a b : Int) :
-    triangularGraph.Reachable (Function.update x j a)
-      (Function.update x j b) := by
-  rcases le_total a b with hab | hab
-  · obtain ⟨n, rfl⟩ := Int.le.dest hab
-    exact triangular_reachable_axis_le x j a n
-  · obtain ⟨n, rfl⟩ := Int.le.dest hab
-    exact (triangular_reachable_axis_le x j b n).symm
-
 lemma triangularGraph_connected : triangularGraph.Connected := by
-  rw [SimpleGraph.connected_iff]
-  refine ⟨?_, ⟨0⟩⟩
-  intro x y
-  have h0 : triangularGraph.Reachable x (Function.update x 0 (y 0)) := by
-    have h := triangular_reachable_axis x 0 (x 0) (y 0)
-    rwa [Function.update_eq_self] at h
-  set z := Function.update x 0 (y 0) with hz
-  have h1 : triangularGraph.Reachable z (Function.update z 1 (y 1)) := by
-    have h := triangular_reachable_axis z 1 (z 1) (y 1)
-    rwa [Function.update_eq_self] at h
-  have hzy : Function.update z 1 (y 1) = y := by
-    funext i
-    fin_cases i <;> simp [hz]
-  rw [hzy] at h1
-  exact h0.trans h1
+  have hle : hypercubicLattice 2 ≤ triangularGraph := by
+    intro x y hxy
+    rw [hypercubicLattice_adj, Fin.sum_univ_two] at hxy
+    have hstep : (y 0 - x 0 = 1 ∧ y 1 - x 1 = 0) ∨ (x 0 - y 0 = 1 ∧ x 1 - y 1 = 0) ∨
+        (y 0 - x 0 = 0 ∧ y 1 - x 1 = 1) ∨ (x 0 - y 0 = 0 ∧ x 1 - y 1 = 1) := by omega
+    rcases hstep with h | h | h | h
+    · exact ⟨0, Or.inl (by ext k; fin_cases k <;> simp [triangularStep, h])⟩
+    · exact ⟨0, Or.inr (by ext k; fin_cases k <;> simp [triangularStep, h])⟩
+    · exact ⟨1, Or.inl (by ext k; fin_cases k <;> simp [triangularStep, h])⟩
+    · exact ⟨1, Or.inr (by ext k; fin_cases k <;> simp [triangularStep, h])⟩
+  exact ⟨fun x y => (hypercubicLattice_two_reachable x y).mono hle⟩
 
 lemma triangular_adj_sub_mem_box_one
     {x y : Site 2} (hxy : triangularGraph.Adj x y) :
