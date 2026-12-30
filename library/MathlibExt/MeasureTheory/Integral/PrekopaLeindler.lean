@@ -42,32 +42,19 @@ namespace MathlibExt.MeasureTheory.Integral.PrekopaLeindlerWanted
 private theorem ennreal_geom_mean_le_arith_mean2
     (a b : ℝ≥0∞) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
     a ^ (1 - t) * b ^ t ≤ ENNReal.ofReal (1 - t) * a + ENNReal.ofReal t * b := by
-  have h1t : (0 : ℝ) < 1 - t := by linarith
-  have hpq : (1 / (1 - t)).HolderConjugate (1 / t) := by
-    rw [Real.holderConjugate_iff]
-    constructor
-    · rw [lt_div_iff₀ h1t]; linarith
-    · field_simp; ring
-  have hY := ENNReal.young_inequality (a ^ (1 - t)) (b ^ t) hpq
-  have e1 : ((a ^ (1 - t)) ^ (1 / (1 - t)) : ℝ≥0∞) = a := by
-    rw [← ENNReal.rpow_mul]
-    have : (1 - t) * (1 / (1 - t)) = 1 := by field_simp
-    rw [this, ENNReal.rpow_one]
-  have e2 : ((b ^ t) ^ (1 / t) : ℝ≥0∞) = b := by
-    rw [← ENNReal.rpow_mul]
-    have : t * (1 / t) = 1 := by field_simp
-    rw [this, ENNReal.rpow_one]
-  rw [e1, e2] at hY
-  have d1 : (a / ENNReal.ofReal (1 / (1 - t)) : ℝ≥0∞) = ENNReal.ofReal (1 - t) * a := by
-    have : ENNReal.ofReal (1 / (1 - t)) = (ENNReal.ofReal (1 - t))⁻¹ := by
-      rw [one_div, ENNReal.ofReal_inv_of_pos h1t]
-    rw [this, div_eq_mul_inv, inv_inv, mul_comm]
-  have d2 : (b / ENNReal.ofReal (1 / t) : ℝ≥0∞) = ENNReal.ofReal t * b := by
-    have : ENNReal.ofReal (1 / t) = (ENNReal.ofReal t)⁻¹ := by
-      rw [one_div, ENNReal.ofReal_inv_of_pos ht0]
-    rw [this, div_eq_mul_inv, inv_inv, mul_comm]
-  rw [d1, d2] at hY
-  exact hY
+  have ht : 0 ≤ 1 - t := sub_nonneg.mpr ht1.le
+  have hw : (1 - t).toNNReal + t.toNNReal = 1 := by
+    rw [← Real.toNNReal_add ht ht0.le, sub_add_cancel, Real.toNNReal_one]
+  simpa only [Real.coe_toNNReal _ ht, Real.coe_toNNReal _ ht0.le, ENNReal.ofReal] using
+    ENNReal.geom_mean_le_arith_mean2_weighted _ _ a b hw
+
+private theorem volume_image_add_right (S : Set ℝ) (c : ℝ) :
+    volume ((fun x => x + c) '' S) = volume S := by
+  rw [Set.image_add_right, measure_preimage_add_right]
+
+private theorem volume_image_add_left (S : Set ℝ) (c : ℝ) :
+    volume ((fun x => c + x) '' S) = volume S := by
+  rw [Set.image_add_left, measure_preimage_add]
 
 open scoped Pointwise in
 private theorem compact_add_volume_le_1d {K L : Set ℝ}
@@ -76,123 +63,27 @@ private theorem compact_add_volume_le_1d {K L : Set ℝ}
     volume K + volume L ≤ volume (K + L) := by
   obtain ⟨a₁, ha₁K, ha₁⟩ := hK.exists_isMaxOn hKne continuousOn_id
   obtain ⟨b₀, hb₀L, hb₀⟩ := hL.exists_isMinOn hLne continuousOn_id
-  have hAcomp : IsCompact ((fun x => x + b₀) '' K) :=
-    hK.image (continuous_id.add continuous_const)
-  have hBcomp : IsCompact ((fun y => a₁ + y) '' L) :=
-    hL.image (continuous_const.add continuous_id)
-  have hAmeas : MeasurableSet ((fun x => x + b₀) '' K) := hAcomp.measurableSet
-  have hBmeas : MeasurableSet ((fun y => a₁ + y) '' L) := hBcomp.measurableSet
-  have hAK : (fun x => x + b₀) '' K = (fun x => x + (-b₀)) ⁻¹' K := by
-    ext x
-    simp only [Set.mem_image, Set.mem_preimage]
-    constructor
-    · rintro ⟨y, hyK, rfl⟩
-      have hring : (y + b₀) + (-b₀) = y := by ring
-      rw [hring]
-      exact hyK
-    · intro hx
-      refine ⟨x + (-b₀), hx, by ring⟩
-  have hBK : (fun y => a₁ + y) '' L = (fun y => (-a₁) + y) ⁻¹' L := by
-    ext y
-    simp only [Set.mem_image, Set.mem_preimage]
-    constructor
-    · rintro ⟨z, hzL, rfl⟩
-      have hring : (-a₁) + (a₁ + z) = z := by ring
-      rw [hring]
-      exact hzL
-    · intro hy
-      refine ⟨(-a₁) + y, hy, by ring⟩
-  have hvolA : volume ((fun x => x + b₀) '' K) = volume K := by
-    rw [hAK]
-    exact (measurePreserving_add_right volume (-b₀)).measure_preimage_emb
-      (measurableEmbedding_addRight (-b₀)) K
-  have hvolB : volume ((fun y => a₁ + y) '' L) = volume L := by
-    rw [hBK]
-    exact (measurePreserving_add_left volume (-a₁)).measure_preimage_emb
-      (measurableEmbedding_addLeft (-a₁)) L
+  have hBmeas : MeasurableSet ((fun y => a₁ + y) '' L) :=
+    (hL.image (continuous_const.add continuous_id)).measurableSet
   have hAsub : (fun x => x + b₀) '' K ⊆ K + L := by
     rintro x ⟨y, hyK, rfl⟩
     exact Set.add_mem_add hyK hb₀L
   have hBsub : (fun y => a₁ + y) '' L ⊆ K + L := by
     rintro y ⟨z, hzL, rfl⟩
     exact Set.add_mem_add ha₁K hzL
-  have hAlo : (fun x => x + b₀) '' K ⊆ Set.Iic (a₁ + b₀) := by
-    rintro x ⟨y, hyK, rfl⟩
-    simp only [Set.mem_Iic]
-    have hle : y ≤ a₁ := ha₁ hyK
-    linarith
-  have hBhi : (fun y => a₁ + y) '' L ⊆ Set.Ici (a₁ + b₀) := by
-    rintro y ⟨z, hzL, rfl⟩
-    simp only [Set.mem_Ici]
-    have hle : b₀ ≤ z := hb₀ hzL
-    linarith
-  have hIsub : (fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L ⊆ {a₁ + b₀} := by
-    rintro x ⟨hxA, hxB⟩
-    simp only [Set.mem_singleton_iff]
-    exact le_antisymm (hAlo hxA) (hBhi hxB)
-  have hI : volume ((fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L) = 0 := by
-    refine le_antisymm ?_ (by positivity)
-    calc volume ((fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L)
-          ≤ volume ({a₁ + b₀} : Set ℝ) := measure_mono hIsub
-      _ = 0 := Real.volume_singleton
-  have hdisj1 : Disjoint ((fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L)
-      ((fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L) :=
-    Set.disjoint_sdiff_inter
-  have hdisj2 : Disjoint ((fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L)
-      ((fun y => a₁ + y) '' L) :=
-    Set.disjoint_left.mpr fun x hxC hxB => hxC.2 hxB
-  have hunion1 : (fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L ∪
-      (fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L = (fun x => x + b₀) '' K :=
-    Set.sdiff_union_inter _ _
-  have hunion2 : (fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L ∪
-      (fun y => a₁ + y) '' L =
-      (fun x => x + b₀) '' K ∪ (fun y => a₁ + y) '' L := by
-    ext x
-    simp only [Set.mem_union, Set.mem_sdiff]
-    tauto
-  have hvolA' : volume ((fun x => x + b₀) '' K)
-      = volume ((fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L)
-        + volume ((fun x => x + b₀) '' K ∩ (fun y => a₁ + y) '' L) := by
-    have h := measure_union (μ := volume) hdisj1 (hAmeas.inter hBmeas)
-    rw [hunion1] at h
-    exact h
-  have hvolU : volume ((fun x => x + b₀) '' K ∪ (fun y => a₁ + y) '' L)
-      = volume ((fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L)
-        + volume ((fun y => a₁ + y) '' L) := by
-    have h := measure_union (μ := volume) hdisj2 hBmeas
-    rw [hunion2] at h
-    exact h
-  calc volume K + volume L
-      = volume ((fun x => x + b₀) '' K \ (fun y => a₁ + y) '' L)
-        + volume ((fun y => a₁ + y) '' L) := by
-        rw [← hvolA, ← hvolB, hvolA', hI, add_zero]
-    _ = volume ((fun x => x + b₀) '' K ∪ (fun y => a₁ + y) '' L) := hvolU.symm
-    _ ≤ volume (K + L) :=
-        measure_mono (Set.union_subset hAsub hBsub)
+  have hdisj : AEDisjoint volume ((fun x => x + b₀) '' K) ((fun y => a₁ + y) '' L) := by
+    refine measure_mono_null ?_ (Real.volume_singleton (a := a₁ + b₀))
+    rintro x ⟨⟨y, hy, rfl⟩, ⟨z, hz, heq⟩⟩
+    exact le_antisymm (add_le_add_left (show y ≤ a₁ from ha₁ hy) b₀)
+      (heq ▸ add_le_add_right (show b₀ ≤ z from hb₀ hz) a₁)
+  have hle := measure_mono (μ := volume) (Set.union_subset hAsub hBsub)
+  rwa [measure_union₀ hBmeas.nullMeasurableSet hdisj, volume_image_add_right,
+    volume_image_add_left] at hle
 
 private theorem volume_image_const_mul_of_nonneg (K : Set ℝ) {c : ℝ} (hc : 0 ≤ c) :
     volume ((fun x => c * x) '' K) = ENNReal.ofReal c * volume K := by
-  rcases eq_or_lt_of_le hc with rfl | hpos
-  · have hsub : (fun x => (0 : ℝ) * x) '' K ⊆ {0} := by
-      rintro x ⟨y, _, rfl⟩
-      simp
-    have hvol : volume ((fun x => (0 : ℝ) * x) '' K) = 0 :=
-      le_antisymm ((measure_mono hsub).trans (le_of_eq Real.volume_singleton))
-        (by positivity)
-    rw [hvol, ENNReal.ofReal_zero, zero_mul]
-  · have hcne : c ≠ 0 := ne_of_gt hpos
-    have him : (fun x => c * x) '' K = (fun x => c⁻¹ * x) ⁻¹' K := by
-      ext x
-      simp only [Set.mem_image, Set.mem_preimage]
-      constructor
-      · rintro ⟨y, hyK, hyx⟩
-        rw [← hyx, inv_mul_cancel_left₀ hcne y]
-        exact hyK
-      · intro hx
-        exact ⟨c⁻¹ * x, hx, mul_inv_cancel_left₀ hcne x⟩
-    rw [him, Real.volume_preimage_mul_left (inv_ne_zero hcne)]
-    congr 1
-    rw [inv_inv, abs_of_pos hpos]
+  simpa only [← Set.image_smul, smul_eq_mul, Module.finrank_self, pow_one] using
+    Measure.addHaar_smul_of_nonneg volume hc K
 
 open scoped Pointwise in
 private theorem compact_brunn_minkowski_scaled {K L : Set ℝ} {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
@@ -222,81 +113,26 @@ private theorem compact_prekopa_indicator {K L : Set ℝ} {t : ℝ} (ht0 : 0 < t
   refine le_trans (ennreal_geom_mean_le_arith_mean2 _ _ ht0 ht1) ?_
   exact compact_brunn_minkowski_scaled ht0 ht1 hK hL hKne hLne
 
-private theorem volume_image_add_right (S : Set ℝ) (c : ℝ) :
-    volume ((fun x => x + c) '' S) = volume S := by
-  have h : (fun x => x + c) '' S = (fun x => x + (-c)) ⁻¹' S := by
-    ext x
-    simp only [Set.mem_image, Set.mem_preimage]
-    constructor
-    · rintro ⟨y, hyS, rfl⟩
-      have hring : (y + c) + (-c) = y := by ring
-      rw [hring]
-      exact hyS
-    · intro hx
-      exact ⟨x + (-c), hx, by ring⟩
-  rw [h]
-  exact (measurePreserving_add_right volume (-c)).measure_preimage_emb
-    (measurableEmbedding_addRight (-c)) S
-
-private theorem volume_image_add_left (S : Set ℝ) (c : ℝ) :
-    volume ((fun x => c + x) '' S) = volume S := by
-  have h : (fun x => c + x) = (fun x => x + c) := by
-    funext x
-    exact add_comm c x
-  rw [h]
-  exact volume_image_add_right S c
-
 private theorem volume_image_affine_add_right (S : Set ℝ) {a c : ℝ} (ha : 0 ≤ a) :
     volume ((fun x => a * x + c) '' S) = ENNReal.ofReal a * volume S := by
-  have h : (fun x => a * x + c) '' S
-      = (fun z => z + c) '' ((fun x => a * x) '' S) := by
-    ext z
-    simp only [Set.mem_image]
-    constructor
-    · rintro ⟨y, hyS, rfl⟩
-      exact ⟨a * y, ⟨y, hyS, rfl⟩, rfl⟩
-    · rintro ⟨w, ⟨y, hyS, rfl⟩, rfl⟩
-      exact ⟨y, hyS, rfl⟩
-  rw [h, volume_image_add_right, volume_image_const_mul_of_nonneg S ha]
+  rw [← Set.image_image (fun x => x + c) (fun x => a * x), volume_image_add_right,
+    volume_image_const_mul_of_nonneg S ha]
 
 private theorem volume_image_affine_add_left (S : Set ℝ) (c : ℝ) {a : ℝ} (ha : 0 ≤ a) :
     volume ((fun x => c + a * x) '' S) = ENNReal.ofReal a * volume S := by
-  have h : (fun x => c + a * x) = (fun x => a * x + c) := by
-    funext x
-    exact add_comm _ _
-  rw [h]
-  exact volume_image_affine_add_right S ha
+  rw [← Set.image_image (fun x => c + x) (fun x => a * x), volume_image_add_left,
+    volume_image_const_mul_of_nonneg S ha]
 
 private theorem exists_lt_add_lt {A B C t : ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hlt : C < (1 - t) * A + t * B) :
     ∃ r1 r2 : ℝ, 0 ≤ r1 ∧ r1 < A ∧ 0 ≤ r2 ∧ r2 < B ∧
       C < (1 - t) * r1 + t * r2 := by
-  have hδpos : 0 < (1 - t) * A + t * B - C := by linarith
-  set ε := min (A / 2) (min (B / 2) (((1 - t) * A + t * B - C) / 2)) with hεdef
-  have hA2 : (0 : ℝ) < A / 2 := by linarith
-  have hB2 : (0 : ℝ) < B / 2 := by linarith
-  have hδ2 : (0 : ℝ) < ((1 - t) * A + t * B - C) / 2 := by linarith
-  have hεpos : 0 < ε := by
-    rw [hεdef]
-    exact lt_min_iff.mpr ⟨hA2, lt_min_iff.mpr ⟨hB2, hδ2⟩⟩
-  have hεA : ε ≤ A / 2 := by
-    rw [hεdef]
-    exact min_le_left _ _
-  have hεB : ε ≤ B / 2 := by
-    rw [hεdef]
-    exact (min_le_right _ _).trans (min_le_left _ _)
-  have hεδ : ε ≤ ((1 - t) * A + t * B - C) / 2 := by
-    rw [hεdef]
-    exact (min_le_right _ _).trans (min_le_right _ _)
-  have hεδlt : ε < (1 - t) * A + t * B - C := by
-    have h2 : ((1 - t) * A + t * B - C) / 2 < (1 - t) * A + t * B - C := by
-      linarith
-    exact lt_of_le_of_lt hεδ h2
-  refine ⟨A - ε, B - ε, by linarith, by linarith, by linarith, by linarith, ?_⟩
-  have hring : (1 - t) * (A - ε) + t * (B - ε)
-      = ((1 - t) * A + t * B) - ε := by ring
-  rw [hring]
+  obtain ⟨ε, hε, hsmall⟩ := exists_between (lt_min (lt_min hA hB) (sub_pos.mpr hlt))
+  rw [lt_min_iff, lt_min_iff] at hsmall
+  obtain ⟨⟨hεA, hεB⟩, hεC⟩ := hsmall
+  refine ⟨A - ε, B - ε, (sub_pos.mpr hεA).le, sub_lt_self _ hε,
+    (sub_pos.mpr hεB).le, sub_lt_self _ hε, ?_⟩
   linarith
 
 open scoped Pointwise in
@@ -322,179 +158,27 @@ private theorem measurable_brunn_minkowski_scaled {A B : Set ℝ} {t : ℝ}
     (hAne : A.Nonempty) (hBne : B.Nonempty) :
     ENNReal.ofReal (1 - t) * volume A + ENNReal.ofReal t * volume B ≤
       volume ((fun x => (1 - t) * x) '' A + (fun y => t * y) '' B) := by
-  have h1t : (0 : ℝ) < 1 - t := by linarith
-  have h1t' : (0 : ℝ) ≤ 1 - t := le_of_lt h1t
-  have ht0' : (0 : ℝ) ≤ t := le_of_lt ht0
-  have h1t_pos : (0 : ℝ≥0∞) < ENNReal.ofReal (1 - t) := by
-    rw [ENNReal.ofReal_pos]
-    exact h1t
-  have ht_pos : (0 : ℝ≥0∞) < ENNReal.ofReal t := by
-    rw [ENNReal.ofReal_pos]
-    exact ht0
-  have h1t_ne : ENNReal.ofReal (1 - t) ≠ 0 := ne_of_gt h1t_pos
-  have ht_ne : ENNReal.ofReal t ≠ 0 := ne_of_gt ht_pos
-  have hleA := volume_image_mul_le_volume_add A t h1t' hBne
-  have hleB := volume_image_mul_le_volume_add B (1 - t) ht0' hAne
-  rw [add_comm] at hleB
-  by_cases hAinf : volume A = ⊤
-  · have hAtop : ENNReal.ofReal (1 - t) * volume A = ⊤ := by
-      rw [hAinf, mul_comm, ENNReal.top_mul h1t_ne]
-    rw [hAtop] at hleA
-    rw [hAtop, top_add]
-    exact hleA
-  · by_cases hBinf : volume B = ⊤
-    · have hBtop : ENNReal.ofReal t * volume B = ⊤ := by
-        rw [hBinf, mul_comm, ENNReal.top_mul ht_ne]
-      rw [hBtop] at hleB
-      rw [hBtop, add_top]
-      exact hleB
-    · have hAfin : volume A ≠ ⊤ := hAinf
-      have hBfin : volume B ≠ ⊤ := hBinf
-      by_cases hA0 : volume A = 0
-      · by_cases hB0 : volume B = 0
-        · have hLHS : ENNReal.ofReal (1 - t) * volume A
-              + ENNReal.ofReal t * volume B = 0 := by
-            rw [hA0, hB0, mul_zero, mul_zero, add_zero]
-          rw [hLHS]
-          exact zero_le
-        · rw [hA0, mul_zero, zero_add]
-          exact hleB
-      · by_cases hB0 : volume B = 0
-        · rw [hB0, mul_zero, add_zero]
-          exact hleA
-        · have hAne0 : volume A ≠ 0 := hA0
-          have hBne0 : volume B ≠ 0 := hB0
-          have hLHSfin : ENNReal.ofReal (1 - t) * volume A
-              + ENNReal.ofReal t * volume B ≠ ⊤ := by
-            rw [ENNReal.add_ne_top]
-            constructor
-            · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hAfin
-            · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBfin
-          apply le_of_not_gt
-          intro hlt
-          have hRHSlt : volume ((fun x => (1 - t) * x) '' A
-              + (fun y => t * y) '' B) < ⊤ :=
-            lt_of_lt_of_le hlt le_top
-          have hRHSfin : volume ((fun x => (1 - t) * x) '' A
-              + (fun y => t * y) '' B) ≠ ⊤ :=
-            lt_top_iff_ne_top.mp hRHSlt
-          have hAtoPos : 0 < (volume A).toReal :=
-            ENNReal.toReal_pos hAne0 hAfin
-          have hBtoPos : 0 < (volume B).toReal :=
-            ENNReal.toReal_pos hBne0 hBfin
-          have hAeq : volume A = ENNReal.ofReal (volume A).toReal :=
-            (ENNReal.ofReal_toReal hAfin).symm
-          have hBeq : volume B = ENNReal.ofReal (volume B).toReal :=
-            (ENNReal.ofReal_toReal hBfin).symm
-          have hLHS_eq : ENNReal.ofReal (1 - t) * volume A
-                + ENNReal.ofReal t * volume B
-              = ENNReal.ofReal ((1 - t) * (volume A).toReal
-                + t * (volume B).toReal) := by
-            conv_lhs => rw [hAeq, hBeq, ← ENNReal.ofReal_mul h1t',
-              ← ENNReal.ofReal_mul ht0']
-            rw [← ENNReal.ofReal_add (mul_nonneg h1t' ENNReal.toReal_nonneg)
-              (mul_nonneg ht0' ENNReal.toReal_nonneg)]
-          have hceq : volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B)
-              = ENNReal.ofReal (volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B)).toReal :=
-            (ENNReal.ofReal_toReal hRHSfin).symm
-          rw [hLHS_eq, hceq] at hlt
-          have hDpos : 0 < (1 - t) * (volume A).toReal
-              + t * (volume B).toReal := by
-            apply add_pos
-            · exact mul_pos h1t hAtoPos
-            · exact mul_pos ht0 hBtoPos
-          have hCreal : (volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B)).toReal
-              < (1 - t) * (volume A).toReal + t * (volume B).toReal := by
-            have h := (ENNReal.ofReal_lt_ofReal_iff hDpos).mp hlt
-            exact h
-          obtain ⟨r1, r2, hr1nn, hr1lt, hr2nn, hr2lt, hClt⟩ :=
-            exists_lt_add_lt hAtoPos hBtoPos hCreal
-          have hR1lt : ENNReal.ofReal r1 < volume A := by
-            have h1 : ENNReal.ofReal r1
-                < ENNReal.ofReal (volume A).toReal := by
-              rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr1nn]
-              exact hr1lt
-            rw [ENNReal.ofReal_toReal hAfin] at h1
-            exact h1
-          have hR2lt : ENNReal.ofReal r2 < volume B := by
-            have h1 : ENNReal.ofReal r2
-                < ENNReal.ofReal (volume B).toReal := by
-              rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr2nn]
-              exact hr2lt
-            rw [ENNReal.ofReal_toReal hBfin] at h1
-            exact h1
-          obtain ⟨K, hKA, hKcomp, hKR1⟩ :=
-            hA.exists_lt_isCompact_of_ne_top hAfin hR1lt
-          obtain ⟨L, hLB, hLcomp, hLR2⟩ :=
-            hB.exists_lt_isCompact_of_ne_top hBfin hR2lt
-          have hKpos : (0 : ℝ≥0∞) < volume K := by
-            apply lt_of_le_of_lt _ hKR1
-            exact zero_le
-          have hLpos : (0 : ℝ≥0∞) < volume L := by
-            apply lt_of_le_of_lt _ hLR2
-            exact zero_le
-          have hKne : K.Nonempty := by
-            by_contra hcon
-            rw [Set.not_nonempty_iff_eq_empty] at hcon
-            rw [hcon] at hKpos
-            simp at hKpos
-          have hLne : L.Nonempty := by
-            by_contra hcon
-            rw [Set.not_nonempty_iff_eq_empty] at hcon
-            rw [hcon] at hLpos
-            simp at hLpos
-          have hcomp := compact_brunn_minkowski_scaled ht0 ht1
-            hKcomp hLcomp hKne hLne
-          have hmono : (fun x => (1 - t) * x) '' K + (fun y => t * y) '' L ⊆
-              (fun x => (1 - t) * x) '' A + (fun y => t * y) '' B := by
-            apply Set.add_subset_add
-            · exact Set.image_mono hKA
-            · exact Set.image_mono hLB
-          have hle2 : volume ((fun x => (1 - t) * x) '' K
-                + (fun y => t * y) '' L)
-              ≤ volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B) :=
-            measure_mono hmono
-          have hR12lt : ENNReal.ofReal ((1 - t) * r1 + t * r2)
-              < ENNReal.ofReal (1 - t) * volume K
-                + ENNReal.ofReal t * volume L := by
-            have e1 : ENNReal.ofReal ((1 - t) * r1 + t * r2)
-                = ENNReal.ofReal (1 - t) * ENNReal.ofReal r1
-                  + ENNReal.ofReal t * ENNReal.ofReal r2 := by
-              rw [ENNReal.ofReal_add (mul_nonneg h1t' hr1nn)
-                (mul_nonneg ht0' hr2nn)]
-              rw [ENNReal.ofReal_mul h1t', ENNReal.ofReal_mul ht0']
-            rw [e1]
-            apply ENNReal.add_lt_add
-            · exact ENNReal.mul_lt_mul_right h1t_ne ENNReal.ofReal_ne_top hKR1
-            · exact ENNReal.mul_lt_mul_right ht_ne ENNReal.ofReal_ne_top hLR2
-          have hclt2 : volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B)
-              < ENNReal.ofReal (1 - t) * volume K
-                + ENNReal.ofReal t * volume L := by
-            have h1 : volume ((fun x => (1 - t) * x) '' A
-                  + (fun y => t * y) '' B)
-                < ENNReal.ofReal ((1 - t) * r1 + t * r2) := by
-              rw [hceq]
-              have hnn : (0 : ℝ) ≤ (1 - t) * r1 + t * r2 := by
-                apply add_nonneg
-                · exact mul_nonneg h1t' hr1nn
-                · exact mul_nonneg ht0' hr2nn
-              have hpos2 : (0 : ℝ) < (1 - t) * r1 + t * r2 := by
-                apply lt_of_le_of_lt _ hClt
-                exact ENNReal.toReal_nonneg
-              rw [ENNReal.ofReal_lt_ofReal_iff hpos2]
-              exact hClt
-            exact lt_trans h1 hR12lt
-          have hcontra : volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B)
-              < volume ((fun x => (1 - t) * x) '' A
-                + (fun y => t * y) '' B) :=
-            lt_of_lt_of_le hclt2 (le_trans hcomp hle2)
-          exact (lt_irrefl _ hcontra).elim
+  by_cases hA0 : ENNReal.ofReal (1 - t) * volume A = 0
+  · rw [hA0, zero_add, add_comm]
+    exact volume_image_mul_le_volume_add B (1 - t) ht0.le hAne
+  by_cases hB0 : ENNReal.ofReal t * volume B = 0
+  · rw [hB0, add_zero]
+    exact volume_image_mul_le_volume_add A t (sub_nonneg.mpr ht1.le) hBne
+  -- Approximate the weighted volumes directly, even when either is infinite.
+  apply le_of_not_gt
+  intro hlt
+  obtain ⟨r, hr, s, hs, hrs⟩ := ENNReal.exists_lt_add_of_lt_add hlt hA0 hB0
+  rw [hA.measure_eq_iSup_isCompact volume] at hr
+  rw [hB.measure_eq_iSup_isCompact volume] at hs
+  simp only [ENNReal.mul_iSup, lt_iSup_iff] at hr hs
+  obtain ⟨K, hKA, hK, hrK⟩ := hr
+  obtain ⟨L, hLB, hL, hsL⟩ := hs
+  have hKne := nonempty_of_measure_ne_zero (right_ne_zero_of_mul (zero_le.trans_lt hrK).ne')
+  have hLne := nonempty_of_measure_ne_zero (right_ne_zero_of_mul (zero_le.trans_lt hsL).ne')
+  apply hrs.not_ge
+  exact (add_le_add hrK.le hsL.le).trans
+    ((compact_brunn_minkowski_scaled ht0 ht1 hK hL hKne hLne).trans
+      (measure_mono (Set.add_subset_add (Set.image_mono hKA) (Set.image_mono hLB))))
 
 private theorem lintegral_eq_lintegral_meas_lt_enNReal {α : Type*}
     [MeasurableSpace α] (μ : Measure α) {f : α → ℝ≥0∞} (hf : Measurable f) :
@@ -650,21 +334,7 @@ private theorem superlevel_inclusion_1d {f g h : ℝ → ℝ≥0∞} {t : ℝ}
 private theorem nonempty_superlevel_of_lt_sSup {f : ℝ → ℝ≥0∞} {r : ℝ}
     (h : ENNReal.ofReal r < sSup (Set.range f)) :
     {x | ENNReal.ofReal r < f x}.Nonempty := by
-  by_contra hcon
-  rw [Set.not_nonempty_iff_eq_empty] at hcon
-  have hle : ∀ x : ℝ, f x ≤ ENNReal.ofReal r := by
-    intro x
-    by_contra hcon2
-    have hlt : ENNReal.ofReal r < f x := lt_of_not_ge hcon2
-    have hmem : x ∈ {x | ENNReal.ofReal r < f x} := hlt
-    rw [hcon] at hmem
-    simp at hmem
-  have hsSup : sSup (Set.range f) ≤ ENNReal.ofReal r := by
-    apply sSup_le
-    intro a ha
-    obtain ⟨x, rfl⟩ := ha
-    exact hle x
-  exact not_lt_of_ge hsSup h
+  exact lt_iSup_iff.mp (show ENNReal.ofReal r < ⨆ x, f x from h)
 
 /-- Brunn–Minkowski for superlevel sets: let `0 < t < 1`, let `f g h : ℝ → ℝ≥0∞` with
 `f`, `g` measurable and `f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)` for all
@@ -687,6 +357,49 @@ private theorem superlevel_brunn_minkowski_1d {f g h : ℝ → ℝ≥0∞} {t : 
   have hbm := measurable_brunn_minkowski_scaled ht0 ht1 hmeas1 hmeas2 hne1 hne2
   exact le_trans hbm (measure_mono (superlevel_inclusion_1d ht0 ht1 hfgh hr hs))
 
+/-- For measurable `f g h : ℝ → ℝ≥0∞` and `0 < t < 1`, suppose
+`f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)` for all `x y`. If the supremum of
+`f` is infinite and the Lebesgue integral of `g` is nonzero, the Lebesgue integral of
+`h` is infinite. -/
+private theorem lintegral_eq_top_of_unbounded_left {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    {f g h : ℝ → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
+    (hfgh : ∀ x y : ℝ, f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y))
+    (hfTop : sSup (Set.range f) = ⊤) (hg0 : (∫⁻ y, g y ∂volume) ≠ 0) :
+    ∫⁻ z, h z ∂volume = ⊤ := by
+  -- A fixed positive level of g gives the same positive lower bound at every level of h.
+  have hex : ∃ d : ℝ, 0 < d ∧ volume {y | ENNReal.ofReal d < g y} ≠ 0 := by
+    by_contra! hzero
+    apply hg0
+    rw [lintegral_eq_lintegral_meas_lt_enNReal volume hg]
+    exact (setLIntegral_congr_fun measurableSet_Ioi (fun d hd => hzero d hd)).trans lintegral_zero
+  obtain ⟨d, hd, hG⟩ := hex
+  rw [lintegral_eq_lintegral_meas_lt_enNReal volume hh]
+  apply eq_top_iff.mpr
+  calc
+    (⊤ : ℝ≥0∞) = ∫⁻ _ in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal t * volume {y | ENNReal.ofReal d < g y} := by
+      rw [lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioi,
+        ENNReal.mul_top (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr ht0).ne' hG).ne']
+    _ ≤ ∫⁻ u in Set.Ioi (0 : ℝ), volume {z | ENNReal.ofReal u < h z} := by
+      apply setLIntegral_mono' measurableSet_Ioi
+      intro u hu
+      have hdt := Real.rpow_pos_of_pos hd t
+      have hud := div_pos (show 0 < u from hu) hdt
+      let r := (u / d ^ t) ^ (1 - t)⁻¹
+      have hr : 0 < r := Real.rpow_pos_of_pos hud _
+      have hrw : r ^ (1 - t) * d ^ t = u := by
+        unfold r
+        rw [Real.rpow_inv_rpow hud.le (sub_pos.mpr ht1).ne',
+          div_mul_cancel₀ u hdt.ne']
+      have hne : {x | ENNReal.ofReal r < f x}.Nonempty := by
+        apply nonempty_superlevel_of_lt_sSup
+        rw [hfTop]
+        exact ENNReal.ofReal_lt_top
+      have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh hr hd hne
+        (nonempty_of_measure_ne_zero hG)
+      rw [hrw] at hbm
+      exact (le_add_of_nonneg_left zero_le).trans hbm
+
 private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     {f g h : ℝ → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
     (hfgh : ∀ x y : ℝ, f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)) :
@@ -705,287 +418,28 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
         exact ENNReal.zero_rpow_of_pos ht0
       rw [hG, mul_zero]
       exact zero_le
-    · have hAne0 : (∫⁻ x, f x ∂volume) ≠ 0 := hf0
-      have hBne0 : (∫⁻ x, g x ∂volume) ≠ 0 := hg0
-      set Mf : ℝ≥0∞ := sSup (Set.range f) with hMfdef
+    · set Mf : ℝ≥0∞ := sSup (Set.range f) with hMfdef
       set Mg : ℝ≥0∞ := sSup (Set.range g) with hMgdef
-      have hMf_nn : (0 : ℝ≥0∞) ≤ Mf := by
-        have h0 : f 0 ≤ Mf := le_sSup (Set.mem_range_self 0)
-        exact le_trans zero_le h0
-      have hMg_nn : (0 : ℝ≥0∞) ≤ Mg := by
-        have h0 : g 0 ≤ Mg := le_sSup (Set.mem_range_self 0)
-        exact le_trans zero_le h0
-      have hMf_ne : Mf ≠ 0 := by
-        intro hcon
-        have hzero : ∀ x : ℝ, f x = 0 := by
-          intro x
-          have hle : f x ≤ Mf := le_sSup (Set.mem_range_self x)
-          rw [hcon] at hle
-          exact le_antisymm hle zero_le
-        have hint : (∫⁻ x, f x ∂volume) = 0 := by
-          have : f = fun _ => 0 := funext hzero
-          rw [this]
-          exact lintegral_zero
-        exact hAne0 hint
-      have hMg_ne : Mg ≠ 0 := by
-        intro hcon
-        have hzero : ∀ x : ℝ, g x = 0 := by
-          intro x
-          have hle : g x ≤ Mg := le_sSup (Set.mem_range_self x)
-          rw [hcon] at hle
-          exact le_antisymm hle zero_le
-        have hint : (∫⁻ x, g x ∂volume) = 0 := by
-          have : g = fun _ => 0 := funext hzero
-          rw [this]
-          exact lintegral_zero
-        exact hBne0 hint
-      have hMf_pos : (0 : ℝ≥0∞) < Mf := lt_of_le_of_ne' hMf_nn hMf_ne
-      have hMg_pos : (0 : ℝ≥0∞) < Mg := lt_of_le_of_ne' hMg_nn hMg_ne
+      have hsup_ne {F : ℝ → ℝ≥0∞} (hF : (∫⁻ x, F x ∂volume) ≠ 0) :
+          sSup (Set.range F) ≠ 0 := by
+        intro hzero
+        have heq : F = fun _ => 0 := by
+          funext x
+          exact le_antisymm ((le_sSup (Set.mem_range_self x)).trans_eq hzero) zero_le
+        exact hF (heq ▸ lintegral_zero)
+      have hMf_ne : Mf ≠ 0 := hsup_ne hf0
+      have hMg_ne : Mg ≠ 0 := hsup_ne hg0
       by_cases hMfTop : Mf = ⊤
+      · rw [lintegral_eq_top_of_unbounded_left ht0 ht1 hf hg hh hfgh hMfTop hg0]
+        exact le_top
       · by_cases hMgTop : Mg = ⊤
-        · have hpow : ∀ u : ℝ, 0 < u → u ^ (1 - t) * u ^ t = u := by
-            intro u hu
-            have h1 : u ^ (1 - t) * u ^ t = u ^ ((1 - t) + t) := by
-              rw [← Real.rpow_add hu]
-            have h2 : (1 - t) + t = 1 := by ring
-            rw [h1, h2, Real.rpow_one]
-          have hpoint : ∀ u : ℝ, u ∈ Set.Ioi (0 : ℝ) →
-              ENNReal.ofReal (1 - t)
-                  * volume {x | ENNReal.ofReal u < f x}
-                + ENNReal.ofReal t * volume {y | ENNReal.ofReal u < g y}
-                ≤ volume {z | ENNReal.ofReal u < h z} := by
-            intro u hu
-            have hupos : (0 : ℝ) < u := hu
-            have hrw : u ^ (1 - t) * u ^ t = u := hpow u hupos
-            have hne1 : {x | ENNReal.ofReal u < f x}.Nonempty := by
-              apply nonempty_superlevel_of_lt_sSup
-              rw [← hMfdef, hMfTop]
-              exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hne2 : {y | ENNReal.ofReal u < g y}.Nonempty := by
-              apply nonempty_superlevel_of_lt_sSup
-              rw [← hMgdef, hMgTop]
-              exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
-              hupos hupos hne1 hne2
-            rw [hrw] at hbm
-            exact hbm
-          have hFmeas : Measurable fun t : ℝ =>
-              volume {x : ℝ | ENNReal.ofReal t < f x} :=
-            measurable_tail_measure hf
-          have hGmeas : Measurable fun t : ℝ =>
-              volume {y : ℝ | ENNReal.ofReal t < g y} :=
-            measurable_tail_measure hg
-          have hHmeas : Measurable fun t : ℝ =>
-              volume {z : ℝ | ENNReal.ofReal t < h z} :=
-            measurable_tail_measure hh
-          have hlayF := lintegral_eq_lintegral_meas_lt_enNReal volume hf
-          have hlayG := lintegral_eq_lintegral_meas_lt_enNReal volume hg
-          have hlayH := lintegral_eq_lintegral_meas_lt_enNReal volume hh
-          have hinter : ENNReal.ofReal (1 - t) * (∫⁻ x, f x ∂volume)
-                + ENNReal.ofReal t * (∫⁻ x, g x ∂volume)
-              ≤ ∫⁻ x, h x ∂volume := by
-            rw [hlayF, hlayG, hlayH]
-            have h1 : ENNReal.ofReal (1 - t)
-                  * ∫⁻ u in Set.Ioi (0 : ℝ),
-                    volume {x | ENNReal.ofReal u < f x}
-                = ∫⁻ u in Set.Ioi (0 : ℝ), ENNReal.ofReal (1 - t)
-                    * volume {x | ENNReal.ofReal u < f x} :=
-              (lintegral_const_mul _ hFmeas).symm
-            have h2 : ENNReal.ofReal t
-                  * ∫⁻ u in Set.Ioi (0 : ℝ),
-                    volume {y | ENNReal.ofReal u < g y}
-                = ∫⁻ u in Set.Ioi (0 : ℝ), ENNReal.ofReal t
-                    * volume {y | ENNReal.ofReal u < g y} :=
-              (lintegral_const_mul _ hGmeas).symm
-            have hF'' : Measurable fun u : ℝ => ENNReal.ofReal (1 - t)
-                * volume {x : ℝ | ENNReal.ofReal u < f x} :=
-              hFmeas.const_mul _
-            rw [h1, h2, ← lintegral_add_left hF'' _]
-            apply setLIntegral_mono' measurableSet_Ioi
-            intro u hu
-            exact hpoint u hu
-          exact le_trans (ennreal_geom_mean_le_arith_mean2 _ _ ht0 ht1) hinter
-        · have hlayG := lintegral_eq_lintegral_meas_lt_enNReal volume hg
-          have hlayH := lintegral_eq_lintegral_meas_lt_enNReal volume hh
-          have hex : ∃ d : ℝ, 0 < d ∧ (0 : ℝ≥0∞)
-              < volume {y | ENNReal.ofReal d < g y} := by
-            by_contra hcon
-            have hzero : ∀ d : ℝ, d ∈ Set.Ioi (0 : ℝ) →
-                volume {y | ENNReal.ofReal d < g y} = 0 := by
-              intro d hd
-              have hdpos : (0 : ℝ) < d := hd
-              by_contra hne
-              have hpos : (0 : ℝ≥0∞)
-                  < volume {y | ENNReal.ofReal d < g y} := by
-                apply lt_of_le_of_ne'
-                · exact zero_le
-                · exact hne
-              exact hcon ⟨d, hdpos, hpos⟩
-            have hint : (∫⁻ x, g x ∂volume) = 0 := by
-              rw [hlayG]
-              have hcongr : (∫⁻ t in Set.Ioi (0 : ℝ),
-                    volume {y | ENNReal.ofReal t < g y})
-                  = ∫⁻ t in Set.Ioi (0 : ℝ), 0 := by
-                apply setLIntegral_congr_fun measurableSet_Ioi
-                intro t ht
-                exact hzero t ht
-              rw [hcongr]
-              simp
-            exact hBne0 hint
-          obtain ⟨d, hdpos, hGdpos⟩ := hex
-          have hdtpos : (0 : ℝ) < d ^ t := Real.rpow_pos_of_pos hdpos _
-          have hdtne : d ^ t ≠ 0 := ne_of_gt hdtpos
-          have ht_pos : (0 : ℝ≥0∞) < ENNReal.ofReal t := by
-            rw [ENNReal.ofReal_pos]
-            exact ht0
-          have hcpos : (0 : ℝ≥0∞)
-              < ENNReal.ofReal t * volume {y | ENNReal.ofReal d < g y} :=
-            ENNReal.mul_pos (ne_of_gt ht_pos) (ne_of_gt hGdpos)
-          have hpoint : ∀ u : ℝ, u ∈ Set.Ioi (0 : ℝ) →
-              ENNReal.ofReal t * volume {y | ENNReal.ofReal d < g y}
-                ≤ volume {z | ENNReal.ofReal u < h z} := by
-            intro u hu
-            have hupos : (0 : ℝ) < u := hu
-            have h1tne : (1 : ℝ) - t ≠ 0 := ne_of_gt h1t
-            set r : ℝ := (u / d ^ t) ^ ((1 - t)⁻¹) with hrdef
-            have hudt : (0 : ℝ) < u / d ^ t := div_pos hupos hdtpos
-            have hrpos : (0 : ℝ) < r := Real.rpow_pos_of_pos hudt _
-            have hrrw : r ^ (1 - t) * d ^ t = u := by
-              have e1 : r ^ (1 - t) = u / d ^ t := by
-                have h := (Real.eq_rpow_inv (le_of_lt hrpos)
-                  (le_of_lt hudt) h1tne).mp hrdef
-                exact h
-              rw [e1]
-              rw [div_mul_cancel₀ u hdtne]
-            have hne1 : {x | ENNReal.ofReal r < f x}.Nonempty := by
-              apply nonempty_superlevel_of_lt_sSup
-              rw [← hMfdef, hMfTop]
-              exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hne2 : {y | ENNReal.ofReal d < g y}.Nonempty := by
-              by_contra hcon
-              rw [Set.not_nonempty_iff_eq_empty] at hcon
-              rw [hcon] at hGdpos
-              simp at hGdpos
-            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
-              hrpos hdpos hne1 hne2
-            rw [hrrw] at hbm
-            exact le_trans (le_add_of_nonneg_left zero_le) hbm
-          have hHtop : ∫⁻ x, h x ∂volume = ⊤ := by
-            rw [hlayH]
-            apply eq_top_iff.mpr
-            have hmono : ∫⁻ _ in Set.Ioi (0 : ℝ),
-                  ENNReal.ofReal t * volume {y | ENNReal.ofReal d < g y}
-                  ∂volume
-                ≤ ∫⁻ u in Set.Ioi (0 : ℝ),
-                  volume {z | ENNReal.ofReal u < h z} := by
-              apply setLIntegral_mono' measurableSet_Ioi
-              intro u hu
-              exact hpoint u hu
-            have hconst : ∫⁻ _ in Set.Ioi (0 : ℝ),
-                  ENNReal.ofReal t * volume {y | ENNReal.ofReal d < g y}
-                  ∂volume = ⊤ := by
-              rw [lintegral_const, Measure.restrict_apply_univ]
-              have hvol : volume (Set.Ioi (0 : ℝ)) = ⊤ := Real.volume_Ioi
-              rw [hvol]
-              have hne : ENNReal.ofReal t
-                  * volume {y | ENNReal.ofReal d < g y} ≠ 0 :=
-                ne_of_gt hcpos
-              rw [mul_comm]
-              exact ENNReal.top_mul hne
-            rw [← hconst]
-            exact hmono
-          rw [hHtop]
-          exact le_top
-      · by_cases hMgTop : Mg = ⊤
-        · have hlayF := lintegral_eq_lintegral_meas_lt_enNReal volume hf
-          have hlayH := lintegral_eq_lintegral_meas_lt_enNReal volume hh
-          have hex : ∃ c : ℝ, 0 < c ∧ (0 : ℝ≥0∞)
-              < volume {x | ENNReal.ofReal c < f x} := by
-            by_contra hcon
-            have hzero : ∀ c : ℝ, c ∈ Set.Ioi (0 : ℝ) →
-                volume {x | ENNReal.ofReal c < f x} = 0 := by
-              intro c hc
-              have hcpos : (0 : ℝ) < c := hc
-              by_contra hne
-              have hpos : (0 : ℝ≥0∞)
-                  < volume {x | ENNReal.ofReal c < f x} := by
-                apply lt_of_le_of_ne'
-                · exact zero_le
-                · exact hne
-              exact hcon ⟨c, hcpos, hpos⟩
-            have hint : (∫⁻ x, f x ∂volume) = 0 := by
-              rw [hlayF]
-              have hcongr : (∫⁻ t in Set.Ioi (0 : ℝ),
-                    volume {x | ENNReal.ofReal t < f x})
-                  = ∫⁻ t in Set.Ioi (0 : ℝ), 0 := by
-                apply setLIntegral_congr_fun measurableSet_Ioi
-                intro t ht
-                exact hzero t ht
-              rw [hcongr]
-              simp
-            exact hAne0 hint
-          obtain ⟨c, hc0, hFcpos⟩ := hex
-          have hctpos : (0 : ℝ) < c ^ (1 - t) := Real.rpow_pos_of_pos hc0 _
-          have hctne : c ^ (1 - t) ≠ 0 := ne_of_gt hctpos
-          have htne : t ≠ 0 := ne_of_gt ht0
-          have h1t_pos : (0 : ℝ≥0∞) < ENNReal.ofReal (1 - t) := by
-            rw [ENNReal.ofReal_pos]
-            exact h1t
-          have hcpos : (0 : ℝ≥0∞)
-              < ENNReal.ofReal (1 - t) * volume {x | ENNReal.ofReal c < f x} :=
-            ENNReal.mul_pos (ne_of_gt h1t_pos) (ne_of_gt hFcpos)
-          have hpoint : ∀ u : ℝ, u ∈ Set.Ioi (0 : ℝ) →
-              ENNReal.ofReal (1 - t) * volume {x | ENNReal.ofReal c < f x}
-                ≤ volume {z | ENNReal.ofReal u < h z} := by
-            intro u hu
-            have hupos : (0 : ℝ) < u := hu
-            set s : ℝ := (u / c ^ (1 - t)) ^ (t⁻¹) with hsdef
-            have huct : (0 : ℝ) < u / c ^ (1 - t) := div_pos hupos hctpos
-            have hspos : (0 : ℝ) < s := Real.rpow_pos_of_pos huct _
-            have hsrw : c ^ (1 - t) * s ^ t = u := by
-              have e1 : s ^ t = u / c ^ (1 - t) := by
-                have h := (Real.eq_rpow_inv (le_of_lt hspos)
-                  (le_of_lt huct) htne).mp hsdef
-                exact h
-              rw [e1, mul_comm (c ^ (1 - t)), div_mul_cancel₀ u hctne]
-            have hne1 : {x | ENNReal.ofReal c < f x}.Nonempty := by
-              by_contra hcon
-              rw [Set.not_nonempty_iff_eq_empty] at hcon
-              rw [hcon] at hFcpos
-              simp at hFcpos
-            have hne2 : {y | ENNReal.ofReal s < g y}.Nonempty := by
-              apply nonempty_superlevel_of_lt_sSup
-              rw [← hMgdef, hMgTop]
-              exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
-              hc0 hspos hne1 hne2
-            rw [hsrw] at hbm
-            exact le_trans (le_add_of_nonneg_right zero_le) hbm
-          have hHtop : ∫⁻ x, h x ∂volume = ⊤ := by
-            rw [hlayH]
-            apply eq_top_iff.mpr
-            have hmono : ∫⁻ _ in Set.Ioi (0 : ℝ),
-                  ENNReal.ofReal (1 - t) * volume {x | ENNReal.ofReal c < f x}
-                  ∂volume
-                ≤ ∫⁻ u in Set.Ioi (0 : ℝ),
-                  volume {z | ENNReal.ofReal u < h z} := by
-              apply setLIntegral_mono' measurableSet_Ioi
-              intro u hu
-              exact hpoint u hu
-            have hconst : ∫⁻ _ in Set.Ioi (0 : ℝ),
-                  ENNReal.ofReal (1 - t) * volume {x | ENNReal.ofReal c < f x}
-                  ∂volume = ⊤ := by
-              rw [lintegral_const, Measure.restrict_apply_univ]
-              have hvol : volume (Set.Ioi (0 : ℝ)) = ⊤ := Real.volume_Ioi
-              rw [hvol]
-              have hne : ENNReal.ofReal (1 - t)
-                  * volume {x | ENNReal.ofReal c < f x} ≠ 0 :=
-                ne_of_gt hcpos
-              rw [mul_comm]
-              exact ENNReal.top_mul hne
-            rw [← hconst]
-            exact hmono
-          rw [hHtop]
+        · have hswap : ∀ y x : ℝ, g y ^ (1 - (1 - t)) * f x ^ (1 - t) ≤
+              h ((1 - (1 - t)) • y + (1 - t) • x) := by
+            intro y x
+            rw [sub_sub_cancel, mul_comm, add_comm]
+            exact hfgh x y
+          rw [lintegral_eq_top_of_unbounded_left (sub_pos.mpr ht1) (sub_lt_self 1 ht0)
+            hg hf hh hswap hMgTop hf0]
           exact le_top
         · have h1t' : (0 : ℝ) ≤ 1 - t := le_of_lt h1t
           have ht0' : (0 : ℝ) ≤ t := le_of_lt ht0
@@ -1277,30 +731,9 @@ private theorem pl_map {E F : Type*} [Add E] [SMul ℝ E] [Add F] [SMul ℝ F]
         = h ((1 - t) • e.symm X + t • e.symm Y) := congrArg h harg
     rw [hH'']
     exact hCe
-  have hmain := hPL ht0 ht1 hF' hG' hH' hFGH
-  have eF : (∫⁻ X, F' X ∂ν) = ∫⁻ x, f x ∂μ := by
-    have h1 : ∫⁻ X, F' X ∂ν = ∫⁻ X, F' X ∂(Measure.map e μ) := by
-      rw [hmeas.map_eq]
-    rw [h1, lintegral_map hF' hmeas.measurable]
-    apply lintegral_congr_ae
-    filter_upwards with x
-    exact congrArg f (e.symm_apply_apply x)
-  have eG : (∫⁻ Y, G' Y ∂ν) = ∫⁻ y, g y ∂μ := by
-    have h1 : ∫⁻ Y, G' Y ∂ν = ∫⁻ Y, G' Y ∂(Measure.map e μ) := by
-      rw [hmeas.map_eq]
-    rw [h1, lintegral_map hG' hmeas.measurable]
-    apply lintegral_congr_ae
-    filter_upwards with x
-    exact congrArg g (e.symm_apply_apply x)
-  have eH : (∫⁻ Z, H' Z ∂ν) = ∫⁻ z, h z ∂μ := by
-    have h1 : ∫⁻ Z, H' Z ∂ν = ∫⁻ Z, H' Z ∂(Measure.map e μ) := by
-      rw [hmeas.map_eq]
-    rw [h1, lintegral_map hH' hmeas.measurable]
-    apply lintegral_congr_ae
-    filter_upwards with x
-    exact congrArg h (e.symm_apply_apply x)
-  rw [eF, eG, eH] at hmain
-  exact hmain
+  rw [← (hmeas.symm e).lintegral_comp hf, ← (hmeas.symm e).lintegral_comp hg,
+    ← (hmeas.symm e).lintegral_comp hh]
+  exact hPL ht0 ht1 hF' hG' hH' hFGH
 
 /-- Prékopa–Leindler on `Fin n → ℝ` by induction: the base case is a Dirac
 measure on a singleton; the step splits off one coordinate. -/
