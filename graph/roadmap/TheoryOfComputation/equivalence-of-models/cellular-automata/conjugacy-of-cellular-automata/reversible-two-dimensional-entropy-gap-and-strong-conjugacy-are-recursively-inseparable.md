@@ -6,12 +6,13 @@ This node covers the two-dimensional, reversible counterpart of [the recursive i
 
 ## Expansion
 
-A good expansion adds, from a settling source, pages for:
+One step of the proof that is worked out in the pages below is conditional. The pair of automata computed from a tile set $T$ has an entropy gap when $T$ admits a valid tiling of the plane only if the number of infinite paths is bounded, and this rests on the [bound for the tile set SNAKES](disjoint-infinite-snakes-in-one-tiling.md), which is a goal. The other steps do not use the bound: the path rules, the equivalence of an infinite path with a tiling, and the strong conjugacy with entropy $0$ when there is no tiling.
+
+The steps of a proof have pages, listed below under the proof prerequisites. They use [path rules](path-rules-on-the-square-grid.md) and two automata that [move symbols along paths](moving-symbols-along-paths-with-and-without-a-twist.md). It remains to compare them with the proof in the source:
 
 - orientations of the full shift $A^{\mathbb Z^2}$, their valid paths, and acyclic orientations (Section 5.1, p. 14);
-- the undecidability of whether a given acyclic orientation admits an infinite valid path, which the source takes from Kari's 1994 paper on reversibility and surjectivity problems (Proposition 9);
-- Meyerovitch's bound on the number of disjoint infinite valid paths in one configuration, and the undecidability of Proposition 10 (p. 14);
-- the two reversible automata that simulate a two-track shift along valid paths, closed into a ring and into a Möbius strip, with their strong conjugacy when all valid paths are finite and their entropy gap otherwise (pp. 15–17).
+- the undecidability of whether a given acyclic orientation admits an infinite valid path, which the source takes from Kari's 1994 paper on reversibility and surjectivity problems (Proposition 9), and Proposition 10 (p. 14), which uses Meyerovitch's bound on the number of [disjoint infinite valid paths](disjoint-infinite-snakes-in-one-tiling.md);
+- the two reversible automata of the source, closed into a ring and into a Möbius strip (pp. 15–17).
 
 ## Depends on
 
@@ -20,7 +21,10 @@ A good expansion adds, from a settling source, pages for:
 
 ## Proof depends on
 
-None.
+- [Infinite paths of acyclic path rules are undecidable](infinite-paths-of-acyclic-path-rules-are-undecidable.md)
+- [Disjoint infinite valid paths of the tile set SNAKES in one tiling](disjoint-infinite-snakes-in-one-tiling.md), a goal, for the entropy gap
+- [Moving symbols along the paths of a path rule, with and without a twist](moving-symbols-along-paths-with-and-without-a-twist.md)
+- [The tiling problem is undecidable](../../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 
 ## Sources
 
