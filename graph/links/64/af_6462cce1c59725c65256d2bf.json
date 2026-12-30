@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/automorphisms-of-free-groups/stabilizer-of-the-basic-commutator.md"}], "id": "af_6462cce1c59725c65256d2bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.stabilizer_commutator_eq_closure"}}]}
