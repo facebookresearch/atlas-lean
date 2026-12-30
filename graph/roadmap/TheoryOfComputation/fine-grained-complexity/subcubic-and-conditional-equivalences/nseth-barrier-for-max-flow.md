@@ -12,10 +12,7 @@ Carmosino et al. (ITCS 2016, §§1 and 5) state that under NSETH, for every $\ga
 
 - [The NSETH barrier for certifiable oracles](nseth-barrier-for-certifiable-oracles.md)
 - [Two-sided certificates for Max-Flow](two-sided-certificates-for-max-flow.md)
-
-## Expansion
-
-- Fixed exponent saving for flow-value certification at scale $m^{1+\gamma}$ on networks with $m$ arcs.
+- [Nondeterministic certificates for oracle answers](certifying-oracle-answers.md)
 
 ## Sources
 
