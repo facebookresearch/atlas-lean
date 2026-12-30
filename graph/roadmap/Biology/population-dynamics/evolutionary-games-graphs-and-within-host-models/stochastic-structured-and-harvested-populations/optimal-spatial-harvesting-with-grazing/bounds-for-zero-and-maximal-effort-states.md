@@ -6,9 +6,9 @@ This page concerns the positive steady states of the logistic grazing model at t
 
 $$-\Delta u = \lambda\Big[u - \frac{u^2}{K} - c\,\frac{u^2}{1+u^2} - h(x)\,u\Big] =: \lambda f_h(u) \ \text{ in } \Omega, \qquad \frac{\partial u}{\partial \eta} + q u = 0 \ \text{ on } \partial\Omega,$$
 
-where $1/\lambda$ is the diffusion coefficient and $K, c, q > 0$. Assume $c < 2(1-H)$ and $K > K^*$. Here $K^* > 0$ is a threshold such that, for $K > K^*$ and all sufficiently large $\lambda$, the problem has a unique positive solution $u_h$ for every $h \in U$. Let $u_0$ and $u_H$ denote $u_h$ for the constant efforts $h \equiv 0$ and $h \equiv H$.
+where $1/\lambda$ is the diffusion coefficient and $K, c, q > 0$. Assume $c < 2(1-H)$, and let $\kappa > 0$ be a uniqueness threshold: for every $K > \kappa$ and all sufficiently large $\lambda$, the problem has a unique positive solution $u_h$ for every $h \in U$. Let $u_0$ and $u_H$ denote $u_h$ for the constant efforts $h \equiv 0$ and $h \equiv H$.
 
-**Proposition.** For all sufficiently large $\lambda$, $\frac{K(1-H)}{2} < u_H < u_0 < K$ on $\overline\Omega$.
+**Proposition.** There is a threshold $K^* \ge \kappa$ such that, for every $K > K^*$ and all sufficiently large $\lambda$, $\frac{K(1-H)}{2} < u_H < u_0 < K$ on $\overline\Omega$.
 
 ## Sources
 
