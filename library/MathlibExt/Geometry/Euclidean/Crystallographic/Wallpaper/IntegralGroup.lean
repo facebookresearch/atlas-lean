@@ -364,13 +364,6 @@ theorem intLinear_mem_intLattice (A : GL (Fin 2) ℤ) {v : E 2} (hv : v ∈ intL
   refine ⟨(A : Matrix (Fin 2) (Fin 2) ℤ) i 0 * m + (A : Matrix (Fin 2) (Fin 2) ℤ) i 1 * n, ?_⟩
   simp [Fin.sum_univ_two, hm, hn]
 
-/-- An integer matrix in `GL₂(ℤ)` maps `ℤ²` onto itself. -/
-private theorem intLinear_mem_intLattice_iff (A : GL (Fin 2) ℤ) {v : E 2} :
-    intLinear A v ∈ intLattice ↔ v ∈ intLattice := by
-  refine ⟨fun h ↦ ?_, intLinear_mem_intLattice A⟩
-  have := intLinear_mem_intLattice A⁻¹ h
-  rwa [← intLinear_mul, inv_mul_cancel, intLinear_one] at this
-
 /-! ### Integral affine maps -/
 
 /-- **Integral affine maps.** For $A \in \mathrm{GL}_2(\mathbb{Z})$ and $t \in \mathbb{R}^2$, the

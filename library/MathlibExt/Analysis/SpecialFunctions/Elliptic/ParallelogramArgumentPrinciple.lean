@@ -341,21 +341,6 @@ private theorem parallelogramPath_apply (z₀ ω₁ ω₂ : ℂ) (t : unitInterv
       AffineMap.lineMap_apply_module']
     module
 
-/-- The boundary path of a nondegenerate parallelogram is injective on `[0, 1)`. -/
-private theorem injOn_parallelogramPath {z₀ ω₁ ω₂ : ℂ} (h : pdet ω₁ ω₂ ≠ 0) :
-    InjOn (parallelogramPath z₀ ω₁ ω₂) (Iio 1) := by
-  intro s hs t ht hst
-  have h1 := congrArg (pc₁ z₀ ω₁ ω₂) hst
-  have h2 := congrArg (pc₂ z₀ ω₁ ω₂) hst
-  rw [parallelogramPath_apply, parallelogramPath_apply, pc₁_combo h, pc₁_combo h] at h1
-  rw [parallelogramPath_apply, parallelogramPath_apply, pc₂_combo h, pc₂_combo h] at h2
-  have hs1 : (s : ℝ) < 1 := hs
-  have ht1 : (t : ℝ) < 1 := ht
-  have hs0 : 0 ≤ (s : ℝ) := s.2.1
-  have ht0 : 0 ≤ (t : ℝ) := t.2.1
-  apply Subtype.ext
-  split_ifs at h1 h2 <;> linarith
-
 /-! ### Curve integrals along the boundary -/
 
 private theorem curveIntegral_seg {φ : ℂ → ℂ} {a b v : ℂ} (hb : b = a + v) :

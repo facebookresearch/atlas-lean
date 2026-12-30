@@ -159,15 +159,6 @@ private theorem ae_mem_of_measure_eq_one {Ω : Type*} [MeasurableSpace Ω]
   rw [h, measure_univ] at hcompl
   simpa using hcompl
 
-/-- A null set is almost surely avoided. -/
-private theorem ae_not_mem_of_measure_eq_zero {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {E : Set Ω} (h : μ E = 0) :
-    ∀ᵐ ω ∂μ, ω ∉ E := by
-  rw [Filter.eventually_iff_exists_mem]
-  refine ⟨Eᶜ, ?_, fun ω hω => hω⟩
-  rw [mem_ae_iff, compl_compl]
-  exact h
-
 /-- A set containing almost every point has measure `1`. -/
 private theorem measure_eq_one_of_ae_mem {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {E : Set Ω} (hm : MeasurableSet E)
