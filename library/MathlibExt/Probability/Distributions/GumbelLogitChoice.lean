@@ -203,7 +203,7 @@ $v_k + \varepsilon_k$ has a unique maximizer $k^\ast \in K$, and for every $k \i
 $k^\ast = k$, that is, that $v_l + \varepsilon_l < v_k + \varepsilon_k$ for every $l \ne k$, has
 probability $e^{v_k/\sigma} / \sum_{l \in K} e^{v_l/\sigma}$.
 
-No hypothesis $\sigma > 0$ is assumed.
+No hypothesis $\sigma > 0$ is assumed; the statement is only informative for $\sigma > 0$.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous production networks* (Appendix A, the proof of
 Lemma 4, which refers to the derivation of these probabilities in Lemma 1 of McFadden (1973),
