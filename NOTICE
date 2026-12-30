@@ -38,7 +38,7 @@ Additional source notices
   https://github.com/neelsomani/cpython-listsort-lean, commit
   7a5f47de2501d41980fafa0a363c61c2a2fa688c, and last kept in this repository as
   `Atlas/CPythonListsort/` at revision
-  257af1d307d1ca9a6b5fe7c96b20d70592305014. It models the list sort of CPython
+  3b2f72bf55da429116bc4f16f2ee8eb1d50a7ef7. It models the list sort of CPython
   commit 67e6be72be9c0b75a31795ed42f9afb5eb431d47 (`Objects/listobject.c` and
   `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
   except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in

@@ -23,7 +23,7 @@ defaultTargets = ["AtlasExample"]
 [[require]]
 name = "atlas"
 git = "https://github.com/facebookresearch/atlas-lean"
-rev = "24c77411d37f17e76626a2f859fddc562bb36fcd"
+rev = "6d89e34ee5873e5e097c6a6f01df46d3ada0a478"
 
 [[lean_lib]]
 name = "AtlasExample"
@@ -71,7 +71,7 @@ MetaMathlibExt.bell_eq_sum_stirlingSecond (n : ℕ) : n.bell = ∑ k ∈ Finset.
 
 You can now use the theorem in your own proofs without having to prove it
 again. The proof is in
-[`BellStirlingSum.lean`](https://github.com/facebookresearch/atlas-lean/blob/24c77411d37f17e76626a2f859fddc562bb36fcd/MathlibExt/Combinatorics/Enumerative/BellStirlingSum.lean).
+[`BellStirlingSum.lean`](https://github.com/facebookresearch/atlas-lean/blob/6d89e34ee5873e5e097c6a6f01df46d3ada0a478/MathlibExt/Combinatorics/Enumerative/BellStirlingSum.lean).
 
 ## The libraries
 

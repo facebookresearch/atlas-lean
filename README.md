@@ -121,5 +121,5 @@ ATLAS is licensed under the [Apache License 2.0](LICENSE). The license file
 opens with a notice that the codebase is not intended for use to train,
 fine-tune, distill, evaluate or otherwise develop ML models. The files of the
 earlier ATLAS v1 library are kept at
-[revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
+[revision 1b84f128](https://github.com/facebookresearch/atlas-lean/tree/1b84f12818c30c05a8719a272515a6495332b925/v1).
 The `v1/` paths that docstrings cite refer to that revision.
