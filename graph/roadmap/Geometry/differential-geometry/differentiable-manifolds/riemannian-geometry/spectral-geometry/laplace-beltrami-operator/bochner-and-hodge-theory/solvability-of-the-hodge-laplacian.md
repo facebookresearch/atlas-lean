@@ -27,13 +27,11 @@ $$
 - [Principal symbol of the Hodge Laplacian](principal-symbol-of-the-hodge-laplacian.md)
 - [Smoothness of distributional solutions for the Hodge Laplacian](regularity-of-the-hodge-laplacian.md)
 - [Finite dimension of the space of harmonic forms](finite-dimensional-harmonic-space.md)
-- The self-adjoint realization of the Hodge Laplacian in $L^2$.
+- [Closed subspaces as ranges of orthogonal projections](../../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): the range in $L^2$ and its orthogonal complement.
 
 ## Expansion
 
-The remaining statements are the Fredholm alternative for self-adjoint elliptic operators on a closed
-manifold and the smooth solvability criterion on the orthogonal complement of the harmonic forms.
-The bundle formulation also requires a comparison between real forms and their complexification.
+- Check the solvability criterion and its hypotheses against one of the sources below.
 
 ## Sources
 
