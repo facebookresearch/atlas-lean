@@ -14,10 +14,7 @@
 - [A binary normal form for unrestricted grammar reachability](../relevant-lambek-undecidability/binary-grammar-normal-form.md): its productions have the forms that the representation theorem allows, and its language is that of the original grammar without the empty word.
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 - [Searching a computable list with a computable test is computable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md): a word has only finitely many choices of assigned types.
-
-## Expansion
-
-The source obtains the theorem from the [representation by Lambek grammars](generative-grammar-languages.md) and the existence of undecidable recursively enumerable languages (p. 17): a decision procedure for $\mathbf{L}_{/} + \mathcal A$ would decide membership in the language of a grammar using $\mathcal A$. The remaining prerequisite is a page stating that some recursively enumerable language over a finite alphabet is undecidable; one candidate is the set of words that rewrite to the fixed word of the [three-rule semi-Thue system with an undecidable individual word problem](../../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/a-three-rule-semi-thue-system-has-undecidable.md). The [undecidability of the halting problem](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) on the graph is stated for partial recursive codes, not for words over a finite alphabet.
+- [Some recursively enumerable language without the empty word is undecidable](../../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/some-recursively-enumerable-language-is-undecidable.md)
 
 ## Sources
 
