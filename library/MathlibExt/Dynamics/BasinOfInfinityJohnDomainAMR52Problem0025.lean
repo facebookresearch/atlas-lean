@@ -25,6 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 import Mathlib.Topology.Homotopy.Lifting
+import MathlibExt.Analysis.Complex.DiskAutomorphismBounds
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.KoebeQuarter
 import MathlibExt.Analysis.Complex.LogOnBall
@@ -155,6 +156,7 @@ def basinJohnIffSemiHyperbolic : Prop :=
 section Helpers
 
 open Metric Set
+open Complex (diskShift)
 
 /-! ### The Green function of the basin of infinity -/
 
@@ -3308,9 +3310,6 @@ private lemma chart_unbranched (hP : 2 ≤ P.natDegree) (hU : IsOpen U)
   exact (((ev_continuous P).tendsto w).comp hlim).congr fun k =>
     h3 _ (mem_ball_zero_iff.2 (hz k))
 
-/-- Disc automorphisms. -/
-private noncomputable def mob (a z : ℂ) : ℂ := (z + a) / (1 + (starRingEnd ℂ) a * z)
-
 private lemma mob_den {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) : 1 + (starRingEnd ℂ) a * z ≠ 0 := by
   intro h
   have h1 : ‖(starRingEnd ℂ) a * z‖ = 1 := by
@@ -3318,61 +3317,15 @@ private lemma mob_den {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) : 1 + (s
   rw [norm_mul, RCLike.norm_conj] at h1
   nlinarith [norm_nonneg a, norm_nonneg z]
 
-private lemma mob_norm_lt {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) : ‖mob a z‖ < 1 := by
-  have h0 := mob_den ha hz
-  rw [mob, norm_div, div_lt_one (norm_pos_iff.2 h0), ← sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _),
-    ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply,
-    Complex.normSq_apply]
-  have h1 : a.re * a.re + a.im * a.im < 1 := by
-    rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]; nlinarith [norm_nonneg a]
-  have h2 : z.re * z.re + z.im * z.im < 1 := by
-    rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]; nlinarith [norm_nonneg z]
-  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.conj_re,
-    Complex.conj_im, Complex.one_re, Complex.one_im]
-  nlinarith [mul_pos (sub_pos.2 h1) (sub_pos.2 h2)]
-
-private lemma mob_zero (a : ℂ) : mob a 0 = a := by simp [mob]
-
-private lemma mob_neg_mob {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) : mob (-a) (mob a z) = z := by
-  have h0 := mob_den ha hz
-  have h1 : 1 - (starRingEnd ℂ) a * a ≠ 0 := by
-    have := mob_den (a := -a) (z := a) (by rwa [norm_neg]) ha
-    simpa [sub_eq_add_neg] using this
-  have h2 : 1 + (starRingEnd ℂ) (-a) * mob a z =
-      (1 - (starRingEnd ℂ) a * a) / (1 + (starRingEnd ℂ) a * z) := by
-    rw [mob, map_neg, eq_div_iff h0, add_mul, mul_assoc, div_mul_cancel₀ _ h0]; ring
-  have h3 : mob a z + -a = z * (1 - (starRingEnd ℂ) a * a) / (1 + (starRingEnd ℂ) a * z) := by
-    rw [mob, eq_div_iff h0, add_mul, div_mul_cancel₀ _ h0]; ring
-  rw [mob, h2, h3, div_div_div_cancel_right₀ h0, mul_div_cancel_right₀ _ h1]
-
-private lemma mob_mob_neg {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) : mob a (mob (-a) z) = z := by
-  have := mob_neg_mob (a := -a) (z := z) (by rwa [norm_neg]) hz
-  rwa [neg_neg] at this
-
-private lemma mob_diff {a : ℂ} (ha : ‖a‖ < 1) : DifferentiableOn ℂ (mob a) (ball 0 1) := by
-  intro z hz
-  have h0 := mob_den ha (mem_ball_zero_iff.1 hz)
-  exact (((differentiableAt_id.add_const a).div ((differentiableAt_id.const_mul _).const_add 1)
-    h0)).differentiableWithinAt
-
 /-- Recentring a chart. -/
 private lemma IsChart.recentre (h : IsChart φ V x) {a : ℂ} (ha : ‖a‖ < 1) :
-    IsChart (φ ∘ mob a) V (φ a) where
-  diff := h.diff.comp (mob_diff ha) fun z hz =>
-    mem_ball_zero_iff.2 (mob_norm_lt ha (mem_ball_zero_iff.1 hz))
-  inj := by
-    intro z hz w hw hzw
-    rw [mem_ball_zero_iff] at hz hw
-    have h1 := h.inj (mem_ball_zero_iff.2 (mob_norm_lt ha hz))
-      (mem_ball_zero_iff.2 (mob_norm_lt ha hw)) hzw
-    rw [← mob_neg_mob ha hz, h1, mob_neg_mob ha hw]
-  image := by
-    refine subset_antisymm ?_ fun w hw => ?_
-    · rintro _ ⟨z, hz, rfl⟩; exact h.maps (mob_norm_lt ha (mem_ball_zero_iff.1 hz))
-    · obtain ⟨z, hz, rfl⟩ := h.exists_of_mem hw
-      refine ⟨mob (-a) z, mem_ball_zero_iff.2 (mob_norm_lt (by rwa [norm_neg]) hz), ?_⟩
-      rw [Function.comp, mob_mob_neg ha hz]
-  zero := by rw [Function.comp, mob_zero]
+    IsChart (φ ∘ diskShift (-a)) V (φ a) := by
+  have hn : ‖-a‖ < 1 := by rwa [norm_neg]
+  have hm := diskShift.mapsTo hn
+  refine ⟨h.diff.comp (diskShift.differentiableOn hn) hm,
+    h.inj.comp (diskShift.leftInvOn hn).injOn hm, ?_, by simp [diskShift]⟩
+  rw [image_comp, ((diskShift.leftInvOn ha).surjOn (diskShift.mapsTo ha)).image_eq_of_mapsTo hm,
+    h.image]
 
 end
 
@@ -3735,25 +3688,26 @@ private lemma chart_branched (hP : 2 ≤ P.natDegree) (hU : IsOpen U) {x c : ℂ
     (honly : ∀ w ∈ connectedComponentIn (ev P ⁻¹' U) x, P.derivative.eval w = 0 → w = c) :
     ∃ μ : ℕ, 1 ≤ μ ∧ μ ≤ P.natDegree ∧ ∃ b : ℂ, ‖b‖ < 1 ∧
       ∃ ψ, IsChart ψ (connectedComponentIn (ev P ⁻¹' U) x) x ∧
-      ∀ z, ‖z‖ < 1 → ev P (ψ z) = φ (mob (-(b ^ μ)) (mob b z ^ μ)) := by
+      ∀ z, ‖z‖ < 1 → ev P (ψ z) = φ (diskShift (b ^ μ) (diskShift (-b) z ^ μ)) := by
   have hVc := connectedComponentIn_eq hc
   have hxU : ev P x ∈ U := by rw [← hφ.zero]; exact hφ.maps (by simp)
   obtain ⟨a, ha, haφ⟩ := hφ.exists_of_mem (connectedComponentIn_subset (ev P ⁻¹' U) x hc)
-  have hΦ : IsChart (φ ∘ mob a) U (ev P c) := haφ ▸ hφ.recentre ha
+  have hΦ : IsChart (φ ∘ diskShift (-a)) U (ev P c) := haφ ▸ hφ.recentre ha
   rw [hVc] at honly
   obtain ⟨μ, hμ1, hμd, ψ₀, hψ₀, hψ₀f⟩ := chart_center hP hU hΦ honly
   rw [← hVc] at hψ₀
   obtain ⟨b, hb, hbx⟩ := hψ₀.exists_of_mem (mem_connectedComponentIn hxU)
   have hμ0 : μ ≠ 0 := by omega
   have hbμ : ‖b ^ μ‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hb hμ0
-  have hab : a = -(b ^ μ) := by
-    have h1 : φ (mob a (b ^ μ)) = φ 0 := by
-      rw [hφ.zero, ← hbx, hψ₀f b hb]; rfl
-    have h2 := hφ.inj (mem_ball_zero_iff.2 (mob_norm_lt ha hbμ)) (mem_ball_self one_pos) h1
-    rw [mob, div_eq_zero_iff, or_iff_left (mob_den ha hbμ)] at h2
-    linear_combination h2
-  refine ⟨μ, hμ1, hμd, b, hb, ψ₀ ∘ mob b, hbx ▸ hψ₀.recentre hb, fun z hz => ?_⟩
-  rw [Function.comp, hψ₀f _ (mob_norm_lt hb hz), ← hab]; rfl
+  have han : ‖-a‖ < 1 := by rwa [norm_neg]
+  have hab : -a = b ^ μ := by
+    apply hΦ.inj (mem_ball_zero_iff.2 han) (mem_ball_zero_iff.2 hbμ)
+    rw [← hψ₀f b hb, hbx, Function.comp_apply]
+    simp [diskShift, hφ.zero]
+  refine ⟨μ, hμ1, hμd, b, hb, ψ₀ ∘ diskShift (-b), hbx ▸ hψ₀.recentre hb, fun z hz => ?_⟩
+  have hbn : ‖-b‖ < 1 := by rwa [norm_neg]
+  have hz' := diskShift.mapsTo hbn (mem_ball_zero_iff.2 hz)
+  rw [Function.comp_apply, hψ₀f _ (mem_ball_zero_iff.1 hz'), Function.comp_apply, hab]
 
 end
 
@@ -3894,7 +3848,8 @@ private lemma hyp_diff {z e : ℂ} {t : ℝ} (hz : ‖z‖ < 1) (he : ‖e‖ < 
 
 /-- Möbius invariance of the pseudo-hyperbolic distance. -/
 private lemma ph_invariant {b z e : ℂ} (hb : ‖b‖ < 1) (hz : ‖z‖ < 1) (he : ‖e‖ < 1) {t : ℝ}
-    (h : ‖mob b z - mob b e‖ ≤ t * ‖1 - (starRingEnd ℂ) (mob b e) * mob b z‖) :
+    (h : ‖diskShift (-b) z - diskShift (-b) e‖ ≤
+      t * ‖1 - (starRingEnd ℂ) (diskShift (-b) e) * diskShift (-b) z‖) :
     ‖z - e‖ ≤ t * ‖1 - (starRingEnd ℂ) e * z‖ := by
   have hz0 := mob_den hb hz
   have he0 := mob_den hb he
@@ -3906,13 +3861,15 @@ private lemma ph_invariant {b z e : ℂ} (hb : ‖b‖ < 1) (hz : ‖z‖ < 1) (
   have hbb : 1 - (starRingEnd ℂ) b * b ≠ 0 := by
     have := mob_den (a := -b) (z := b) (by rwa [norm_neg]) hb
     simpa [sub_eq_add_neg] using this
-  have h1 : mob b z - mob b e = (z - e) * (1 - (starRingEnd ℂ) b * b) /
+  have h1 : diskShift (-b) z - diskShift (-b) e = (z - e) * (1 - (starRingEnd ℂ) b * b) /
       ((1 + (starRingEnd ℂ) b * z) * (1 + (starRingEnd ℂ) b * e)) := by
-    rw [mob, mob, div_sub_div _ _ hz0 he0]; congr 1; ring
-  have h2 : 1 - (starRingEnd ℂ) (mob b e) * mob b z = (1 - (starRingEnd ℂ) e * z) *
-      (1 - (starRingEnd ℂ) b * b) /
+    simp only [diskShift, map_neg, neg_mul, sub_neg_eq_add]
+    rw [div_sub_div _ _ hz0 he0]; congr 1; ring
+  have h2 : 1 - (starRingEnd ℂ) (diskShift (-b) e) * diskShift (-b) z =
+      (1 - (starRingEnd ℂ) e * z) * (1 - (starRingEnd ℂ) b * b) /
       ((1 + b * (starRingEnd ℂ) e) * (1 + (starRingEnd ℂ) b * z)) := by
-    rw [mob, mob, map_div₀, map_add, map_add, map_mul, map_one, Complex.conj_conj, div_mul_div_comm,
+    simp only [diskShift, map_neg, neg_mul, sub_neg_eq_add]
+    rw [map_div₀, map_add, map_add, map_mul, map_one, Complex.conj_conj, div_mul_div_comm,
       eq_div_iff (mul_ne_zero he0' hz0), sub_mul, div_mul_cancel₀ _ (mul_ne_zero he0' hz0)]
     ring
   have h3 : ‖1 + b * (starRingEnd ℂ) e‖ = ‖1 + (starRingEnd ℂ) b * e‖ := by
@@ -3929,7 +3886,7 @@ private lemma ph_invariant {b z e : ℂ} (hb : ‖b‖ < 1) (hz : ‖z‖ < 1) (
 /-- Control of connected sets through a branched step. -/
 private lemma branched_control {d μ : ℕ} (hμ : 1 ≤ μ) (hμd : μ ≤ d) {b : ℂ} (hb : ‖b‖ < 1) {s : ℝ}
     (hs : 0 < s) (hs1 : s < 1) {E : Set ℂ} (hE : IsPreconnected E) (hEb : ∀ z ∈ E, ‖z‖ < 1)
-    (h0 : (0 : ℂ) ∈ E) (h : ∀ z ∈ E, ‖mob (-(b ^ μ)) (mob b z ^ μ)‖ ≤ s) :
+    (h0 : (0 : ℂ) ∈ E) (h : ∀ z ∈ E, ‖diskShift (b ^ μ) (diskShift (-b) z ^ μ)‖ ≤ s) :
     ∀ z ∈ E, ‖z‖ ≤ theta d s := by
   have hd : 1 ≤ d := hμ.trans hμd
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
@@ -3952,24 +3909,24 @@ private lemma branched_control {d μ : ℕ} (hμ : 1 ≤ μ) (hμd : μ ≤ d) {
   have hωb : ∀ ω ∈ Ω, ‖ω * b‖ < 1 := fun ω hω => by rw [norm_mul, hωn ω hω, one_mul]; exact hb
   have hbn : ‖-b‖ < 1 := by rwa [norm_neg]
   -- each point is close to one of the finitely many centres
-  have hcov : ∀ z ∈ E, ∃ ω ∈ Ω, ‖mob b z - ω * b‖ ≤
-      t * ‖1 - (starRingEnd ℂ) (ω * b) * mob b z‖ := by
+  have hcov : ∀ z ∈ E, ∃ ω ∈ Ω, ‖diskShift (-b) z - ω * b‖ ≤
+      t * ‖1 - (starRingEnd ℂ) (ω * b) * diskShift (-b) z‖ := by
     intro z hz
-    set u := mob b z with hu
-    have hu1 : ‖u‖ < 1 := mob_norm_lt hb (hEb z hz)
+    set u := diskShift (-b) z with hu
+    have hu1 : ‖u‖ < 1 :=
+      mem_ball_zero_iff.1 (diskShift.mapsTo hbn (mem_ball_zero_iff.2 (hEb z hz)))
     have hbμ : ‖b ^ μ‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hb hμ0
     have huμ : ‖u ^ μ‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hu1 hμ0
     by_contra hcon
     push Not at hcon
     have h1 := h z hz
     have hden := mob_den (a := -(b ^ μ)) (by rwa [norm_neg]) huμ
-    rw [mob, norm_div, div_le_iff₀ (norm_pos_iff.2 hden)] at h1
-    have h2 : u ^ μ + -(b ^ μ) = ∏ ω ∈ Ω, (u - ω * b) := by
-      rw [← sub_eq_add_neg]; exact hprim.pow_sub_pow_eq_prod_sub_mul u b hμ
-    have h3 : 1 + (starRingEnd ℂ) (-(b ^ μ)) * u ^ μ =
+    rw [map_neg, neg_mul, ← sub_eq_add_neg] at hden
+    rw [diskShift, norm_div, div_le_iff₀ (norm_pos_iff.2 hden)] at h1
+    have h3 : 1 - (starRingEnd ℂ) (b ^ μ) * u ^ μ =
         ∏ ω ∈ Ω, (1 - ω * ((starRingEnd ℂ) b * u)) := by
       rw [← hprim.pow_sub_pow_eq_prod_sub_mul 1 ((starRingEnd ℂ) b * u) hμ]
-      simp [mul_pow, sub_eq_add_neg]
+      simp [mul_pow]
     have h4 : ∏ ω ∈ Ω, ‖1 - ω * ((starRingEnd ℂ) b * u)‖ =
         ∏ ω ∈ Ω, ‖1 - (starRingEnd ℂ) (ω * b) * u‖ := by
       refine Finset.prod_nbij' (fun ω => (starRingEnd ℂ) ω) (fun ω => (starRingEnd ℂ) ω)
@@ -3983,7 +3940,7 @@ private lemma branched_control {d μ : ℕ} (hμ : 1 ≤ μ) (hμd : μ ≤ d) {
       · intro ω _; simp
       · intro ω _; simp
       · intro ω _; rw [map_mul, Complex.conj_conj, mul_assoc]
-    rw [h2, h3, norm_prod, norm_prod, h4] at h1
+    rw [hprim.pow_sub_pow_eq_prod_sub_mul u b hμ, h3, norm_prod, norm_prod, h4] at h1
     have hne : Ω.Nonempty := by rw [← Finset.card_pos, hcard]; omega
     have h5 : t ^ μ * ∏ ω ∈ Ω, ‖1 - (starRingEnd ℂ) (ω * b) * u‖ < ∏ ω ∈ Ω, ‖u - ω * b‖ := by
       rw [← hcard, ← Finset.prod_const, ← Finset.prod_mul_distrib]
@@ -3994,9 +3951,11 @@ private lemma branched_control {d μ : ℕ} (hμ : 1 ≤ μ) (hμd : μ ≤ d) {
     have h6 : s * ∏ ω ∈ Ω, ‖1 - (starRingEnd ℂ) (ω * b) * u‖ ≤
         t ^ μ * ∏ ω ∈ Ω, ‖1 - (starRingEnd ℂ) (ω * b) * u‖ := by gcongr
     linarith
-  set e : ℂ → ℂ := fun ω => mob (-b) (ω * b) with he
-  have he1 : ∀ ω ∈ Ω, ‖e ω‖ < 1 := fun ω hω => mob_norm_lt hbn (hωb ω hω)
-  have hbe : ∀ ω ∈ Ω, mob b (e ω) = ω * b := fun ω hω => mob_mob_neg hb (hωb ω hω)
+  set e : ℂ → ℂ := fun ω => diskShift b (ω * b) with he
+  have he1 : ∀ ω ∈ Ω, ‖e ω‖ < 1 := fun ω hω =>
+    mem_ball_zero_iff.1 (diskShift.mapsTo hb (mem_ball_zero_iff.2 (hωb ω hω)))
+  have hbe : ∀ ω ∈ Ω, diskShift (-b) (e ω) = ω * b := fun ω hω =>
+    diskShift.leftInvOn hb (mem_ball_zero_iff.2 (hωb ω hω))
   intro z hz
   have hvar := cover_var hE (u := fun z => hyp ‖z‖) (by
       intro w hw
@@ -4007,11 +3966,13 @@ private lemma branched_control {d μ : ℕ} (hμ : 1 ≤ μ) (hμd : μ ≤ d) {
       · exact (continuousAt_const.add continuous_norm.continuousAt).div
           (continuousAt_const.sub continuous_norm.continuousAt) (by linarith)
       · exact (div_pos (by linarith) (by linarith)).ne') Ω
-    (fun ω => {z | ‖mob b z - ω * b‖ ≤ t * ‖1 - (starRingEnd ℂ) (ω * b) * mob b z‖}) hcov
+    (fun ω => {z | ‖diskShift (-b) z - ω * b‖ ≤
+      t * ‖1 - (starRingEnd ℂ) (ω * b) * diskShift (-b) z‖}) hcov
     (L := 2 * hyp t) (by have := hyp_pos ht0 ht1; positivity)
     (by
       intro ω hω p hp hpω q hq hqω
-      have h1 : ∀ p ∈ E, ‖mob b p - ω * b‖ ≤ t * ‖1 - (starRingEnd ℂ) (ω * b) * mob b p‖ →
+      have h1 : ∀ p ∈ E, ‖diskShift (-b) p - ω * b‖ ≤
+          t * ‖1 - (starRingEnd ℂ) (ω * b) * diskShift (-b) p‖ →
           |hyp ‖p‖ - hyp ‖e ω‖| ≤ hyp t := fun p hp hpω =>
         hyp_diff (hEb p hp) (he1 ω hω) ht0 ht1
           (ph_invariant hb (hEb p hp) (he1 ω hω) (by rw [hbe ω hω]; exact hpω))
@@ -4280,24 +4241,24 @@ private lemma chart_ctl (hP : 2 ≤ P.natDegree) {r : ℝ} (hr : 0 < r) (m : ℕ
       rw [W_succ m x hr] at hcW honly ⊢
       obtain ⟨μ, hμ1, hμd, b, hb, ψ, hψ, hψf⟩ := chart_branched hP hU hφ hcW honly
       have hμ0 : μ ≠ 0 := by omega
-      have hbμ : ‖-(b ^ μ)‖ < 1 := by
-        rw [norm_neg, norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hb hμ0
+      have hbn : ‖-b‖ < 1 := by rwa [norm_neg]
+      have hbμ : ‖b ^ μ‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hb hμ0
       refine ⟨ψ, hψ, fun s hs hs1 E hE hE1 hE0 h => ?_⟩
-      set Q : ℂ → ℂ := fun z => mob (-(b ^ μ)) (mob b z ^ μ) with hQ
-      have hbp : ∀ z, ‖z‖ < 1 → ‖mob b z ^ μ‖ < 1 := fun z hz => by
-        rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) (mob_norm_lt hb hz) hμ0
-      have hQ1 : ∀ z, ‖z‖ < 1 → ‖Q z‖ < 1 := fun z hz => mob_norm_lt hbμ (hbp z hz)
-      have hQc : ContinuousOn Q (ball 0 1) :=
-        (mob_diff hbμ).continuousOn.comp ((mob_diff hb).continuousOn.pow μ) fun z hz =>
-          mem_ball_zero_iff.2 (hbp z (mem_ball_zero_iff.1 hz))
-      have hQ0 : Q 0 = 0 := by
-        simp only [hQ]; rw [mob_zero, mob, add_neg_cancel, zero_div]
+      set Q : ℂ → ℂ := fun z => diskShift (b ^ μ) (diskShift (-b) z ^ μ) with hQ
+      have hbp : MapsTo (fun z => diskShift (-b) z ^ μ) (ball 0 1) (ball 0 1) := by
+        intro z hz
+        rw [mem_ball_zero_iff, norm_pow]
+        exact pow_lt_one₀ (norm_nonneg _) (mem_ball_zero_iff.1 (diskShift.mapsTo hbn hz)) hμ0
+      have hQ1 : MapsTo Q (ball 0 1) (ball 0 1) := (diskShift.mapsTo hbμ).comp hbp
+      have hQc : ContinuousOn Q (ball 0 1) := (diskShift.differentiableOn hbμ).continuousOn.comp
+        ((diskShift.differentiableOn hbn).continuousOn.pow μ) hbp
+      have hQ0 : Q 0 = 0 := by simp [hQ, diskShift]
       obtain ⟨t1, t2⟩ := theta_iter_mem (by omega : 1 ≤ P.natDegree) (hits P r m (ev P x)) hs hs1
       have h1 : ∀ z ∈ E, ‖Q z‖ ≤ (theta P.natDegree)^[hits P r m (ev P x)] s := by
         intro z hz
         refine hctl s hs hs1 (Q '' E) (hE.image Q (hQc.mono fun w hw =>
           mem_ball_zero_iff.2 (hE1 w hw))) ?_ ⟨0, hE0, hQ0⟩ ?_ _ (mem_image_of_mem Q hz)
-        · rintro _ ⟨w, hw, rfl⟩; exact hQ1 w (hE1 w hw)
+        · rintro _ ⟨w, hw, rfl⟩; exact mem_ball_zero_iff.1 (hQ1 (mem_ball_zero_iff.2 (hE1 w hw)))
         · rintro _ ⟨w, hw, rfl⟩
           rw [← hψf w (hE1 w hw)]
           exact h w hw
