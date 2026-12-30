@@ -3005,28 +3005,6 @@ private theorem rc_bunch_of_lexmax {V : Type*} [Fintype V] [DecidableEq V]
       have hle := hHmax _ hR'ssg
       omega
 
-private theorem rc_injOn_periodicPts {V : Type*} (f : V → V) :
-    Set.InjOn f ↑(Function.periodicPts f) := by
-  intro a ha b hb hab
-  obtain ⟨Na, hNa, hNaP⟩ := Function.mem_periodicPts.mp ha
-  obtain ⟨Nb, hNb, hNbP⟩ := Function.mem_periodicPts.mp hb
-  have hM : f^[Na * Nb] a = a := hNaP.mul_const Nb
-  have hM2 : f^[Na * Nb] b = b := by
-    have h := hNbP.mul_const Na
-    rwa [Nat.mul_comm] at h
-  have hNpos : 0 < Na * Nb := Nat.mul_pos hNa hNb
-  have e1 : f^[Na * Nb] a = f^[Na * Nb - 1] (f a) := by
-    have hdec : Na * Nb = (Na * Nb - 1) + 1 := by omega
-    conv_lhs => rw [hdec]
-    exact Function.iterate_succ_apply f (Na * Nb - 1) a
-  have e2 : f^[Na * Nb] b = f^[Na * Nb - 1] (f b) := by
-    have hdec : Na * Nb = (Na * Nb - 1) + 1 := by omega
-    conv_lhs => rw [hdec]
-    exact Function.iterate_succ_apply f (Na * Nb - 1) b
-  rw [hab] at e1
-  rw [← e2, hM, hM2] at e1
-  exact e1
-
 private theorem rc_on_cycle_of_hit {V : Type*}
     (R : V → V) (r : V) (hrper : r ∈ Function.periodicPts R)
     (m : ℕ) (hm : m = Function.minimalPeriod R r)
@@ -3112,420 +3090,73 @@ private theorem rc_B3_Psub {V : Type*} [DecidableEq V]
   · have havoid : ∀ i : ℕ, R^[i] z ≠ c := fun i hi => hit ⟨i, hi⟩
     exact rc_update_periodic R c u z havoid hz
 
-private theorem rc_B3_cyc_strict {V : Type*} [Finite V] [DecidableEq V]
+private theorem rc_B3_cyc_strict {V : Type*} [DecidableEq V]
     (R : V → V) (c u r : V)
     (hRc : R c = r) (hcP : c ∈ Function.periodicPts R)
     (hu : u ≠ r)
-    (hsub : ∀ z : V, z ∈ Function.periodicPts R →
-      z ∈ Function.periodicPts (Function.update R c u))
     (heq : Function.periodicPts (Function.update R c u) =
       Function.periodicPts R) :
     False := by
-  classical
-  have hR'c : Function.update R c u c = u := Function.update_self _ _ _
-  have hmapR' : ∀ z ∈ Function.periodicPts R,
-      Function.update R c u z ∈ Function.periodicPts R := by
-    intro z hz
-    have h := rc_periodic_map (Function.update R c u) (hsub z hz)
-    rwa [heq] at h
-  have hinjR : Set.InjOn R ↑(Function.periodicPts R) :=
-    rc_injOn_periodicPts R
-  have hinjR' : Set.InjOn (Function.update R c u) ↑(Function.periodicPts R) := by
-    have h := rc_injOn_periodicPts (Function.update R c u)
-    rwa [heq] at h
-  have hsig_inj : Function.Injective
-      (fun z : ↥(Function.periodicPts R) =>
-        (⟨Function.update R c u z.val, hmapR' z.val z.property⟩ :
-          ↥(Function.periodicPts R))) := by
-    intro a b hab
-    have e : Function.update R c u a.val = Function.update R c u b.val :=
-      congrArg Subtype.val hab
-    have h := hinjR' a.property b.property e
-    exact Subtype.ext h
-  have hsig_surj := Finite.injective_iff_surjective.mp hsig_inj
-  have htau_c : R c ∈ Function.periodicPts R :=
-    rc_periodic_map R hcP
-  obtain ⟨z, hz⟩ := hsig_surj ⟨R c, htau_c⟩
-  have hzz : Function.update R c u z.val = R c := congrArg Subtype.val hz
-  by_cases hzc : z.val = c
-  · rw [hzc, hR'c, hRc] at hzz
+  have hsurj := (Function.bijOn_periodicPts (Function.update R c u)).surjOn
+  rw [heq] at hsurj
+  obtain ⟨z, hz, hzz⟩ := hsurj (rc_periodic_map R hcP)
+  by_cases hzc : z = c
+  · rw [hzc, Function.update_self, hRc] at hzz
     exact hu hzz
-  · have hag : Function.update R c u z.val = R z.val :=
-      Function.update_of_ne hzc _ _
-    rw [hag] at hzz
-    have hzz2 : z.val = c := hinjR z.property hcP hzz
-    exact hzc hzz2
+  · rw [Function.update_of_ne hzc] at hzz
+    exact hzc ((Function.bijOn_periodicPts R).injOn hz hcP hzz)
 
-private theorem rc_B3_reduce {V : Type*} [DecidableEq V]
-    (R : V → V) (r : V) (hrper : r ∈ Function.periodicPts R)
-    (m : ℕ) (hm : m = Function.minimalPeriod R r) (hmpos : 0 < m)
-    (c u : V) (hc : R^[m - 1] r = c) (hcP : c ∈ Function.periodicPts R)
-    (hrper' : r ∈ Function.periodicPts (Function.update R c u))
-    (w : V) (hw_np : w ∉ Function.periodicPts R)
-    (hw_orb : ∃ t : ℕ, (Function.update R c u)^[t] r = w) :
-    ∃ s : ℕ, R^[s] u = w := by
-  classical
-  obtain ⟨t, ht⟩ := hw_orb
-  obtain ⟨N', hN'pos, hN'⟩ := Function.mem_periodicPts.mp hrper'
-  have hpow : ∀ k : ℕ, (Function.update R c u)^[N' * k] r = r := fun k =>
-    hN'.mul_const k
-  have hmod : (Function.update R c u)^[t % N'] r = w := by
-    have hdec : t = N' * (t / N') + t % N' := by
-      have := Nat.mod_add_div t N'
-      omega
-    have e : (Function.update R c u)^[t] r =
-        (Function.update R c u)^[N' * (t / N')]
-          ((Function.update R c u)^[t % N'] r) := by
-      conv_lhs => rw [hdec]
-      exact Function.iterate_add_apply _ _ _ _
-    have e2 : (Function.update R c u)^[N' * (t / N')]
-        ((Function.update R c u)^[t % N'] r) =
-        (Function.update R c u)^[t % N'] r := by
-      have f1 := Function.iterate_add_apply (Function.update R c u)
-        (N' * (t / N')) (t % N') r
-      have f2 := Function.iterate_add_apply (Function.update R c u)
-        (t % N') (N' * (t / N')) r
-      rw [Nat.add_comm (t % N') (N' * (t / N'))] at f2
-      rw [f1] at f2
-      rw [hpow (t / N')] at f2
-      exact f2
-    rw [e2] at e
-    rw [← e]
-    exact ht
-  have hge : m ≤ t % N' := by
-    by_contra hcon
-    have hlt : t % N' < m := by omega
-    have eag := rc_R'_agree_cycle R r (m - 1) (by omega) c u hc (t % N')
-      (by omega)
-    rw [hmod] at eag
-    have hper : R^[t % N'] r ∈ Function.periodicPts R :=
-      rc_periodic_iterate R hrper _
-    rw [← eag] at hper
-    exact hw_np hper
-  have hmc : (Function.update R c u)^[m - 1] r = c := by
-    have eag := rc_R'_agree_cycle R r (m - 1) (by omega) c u hc (m - 1) le_rfl
-    rwa [hc] at eag
-  have hmR' : (Function.update R c u)^[m] r = u := by
-    have hdec : m = (m - 1) + 1 := by omega
-    have e : (Function.update R c u)^[m] r =
-        Function.update R c u ((Function.update R c u)^[m - 1] r) := by
-      conv_lhs => rw [hdec]
-      rw [show (m - 1) + 1 = ((m - 1)).succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    rw [e, hmc]
-    exact Function.update_self _ _ _
-  have hex : ∃ s : ℕ, (Function.update R c u)^[s] u = w :=
-    ⟨t % N' - m, by
-      have hdec : t % N' = (t % N' - m) + m := by omega
-      have e : (Function.update R c u)^[t % N'] r =
-          (Function.update R c u)^[t % N' - m]
-            ((Function.update R c u)^[m] r) := by
-        conv_lhs => rw [hdec]
-        exact Function.iterate_add_apply _ _ _ _
-      rw [hmR'] at e
-      exact e.symm.trans hmod⟩
-  obtain ⟨s, hs, hmins⟩ :
-      ∃ s : ℕ, (Function.update R c u)^[s] u = w ∧
-        ∀ t' : ℕ, t' < s → (Function.update R c u)^[t'] u ≠ w := by
-    refine ⟨Nat.find (p := fun s => (Function.update R c u)^[s] u = w) hex,
-      Nat.find_spec (p := fun s => (Function.update R c u)^[s] u = w) hex,
-      fun t' ht' =>
-        Nat.find_min (p := fun s => (Function.update R c u)^[s] u = w) hex
-          ht'⟩
-  have hseg : ∀ i' : ℕ, i' ≤ s → (Function.update R c u)^[i'] u ≠ c := by
-    intro i' hi' hcon
-    have hlt : i' < s := by
-      by_contra hc
-      have heq : i' = s := by omega
-      rw [heq, hs] at hcon
-      have hcR : w ∈ Function.periodicPts R := by
-        rw [hcon]
-        exact hcP
-      exact hw_np hcR
-    have hback : (Function.update R c u)^[s - i' - 1] u = w := by
-      have e1 : (Function.update R c u)^[s] u =
-          (Function.update R c u)^[s - i' - 1]
-            ((Function.update R c u)^[i' + 1] u) := by
-        have hdec : s = (s - i' - 1) + (i' + 1) := by omega
-        conv_lhs => rw [hdec]
-        exact Function.iterate_add_apply _ _ _ _
-      have e2 : (Function.update R c u)^[i' + 1] u = u := by
-        have e : (Function.update R c u)^[i' + 1] u =
-            Function.update R c u ((Function.update R c u)^[i'] u) := by
-          rw [show i' + 1 = i'.succ from rfl]
-          exact Function.iterate_succ_apply' _ _ _
-        rw [e, hcon]
-        exact Function.update_self _ _ _
-      rw [e2] at e1
-      rw [← e1]
-      exact hs
-    have hne := hmins (s - i' - 1) (by omega)
-    exact hne hback
-  have hagree : ∀ t' : ℕ, t' ≤ s →
-      (Function.update R c u)^[t'] u = R^[t'] u := by
-    intro t'
-    induction t' with
-    | zero => intro _; rfl
-    | succ k ih =>
-      intro ht'
-      have hks : k ≤ s := by omega
-      have ih' := ih hks
-      have hne : R^[k] u ≠ c := by
-        intro hcon
-        have hcon' : (Function.update R c u)^[k] u = c := by
-          rw [ih']
-          exact hcon
-        exact hseg k hks hcon'
-      have e1 : (Function.update R c u)^[k + 1] u =
-          Function.update R c u ((Function.update R c u)^[k] u) := by
-        rw [show k + 1 = k.succ from rfl]
-        exact Function.iterate_succ_apply' _ _ _
-      have e2 : R^[k + 1] u = R (R^[k] u) := by
-        rw [show k + 1 = k.succ from rfl]
-        exact Function.iterate_succ_apply' _ _ _
-      rw [e1, e2, ih', Function.update_of_ne hne]
-  rw [hagree s le_rfl] at hs
-  exact ⟨s, hs⟩
+/-- Let `R : V → V`, where `V` has decidable equality. Redirecting `R` at `c` to `u` creates
+periodic points only on the orbit of `u` under `R`: if `z` is a periodic point of
+`Function.update R c u` (`hz`) but not of `R` (`hznp`), then some iterate of `R` sends `u` to
+`z`. -/
+private theorem rc_mem_orbit_of_update_periodic {V : Type*} [DecidableEq V]
+    (R : V → V) (c u z : V)
+    (hz : z ∈ Function.periodicPts (Function.update R c u))
+    (hznp : z ∉ Function.periodicPts R) :
+    ∃ i : ℕ, R^[i] u = z := by
+  have horb : ∀ n : ℕ, (Function.update R c u)^[n] z = R^[n] z ∨
+      ∃ i : ℕ, R^[i] u = (Function.update R c u)^[n] z := by
+    intro n
+    induction n with
+    | zero => exact Or.inl rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      by_cases hc : (Function.update R c u)^[n] z = c
+      · exact Or.inr ⟨0, by rw [hc, Function.update_self, Function.iterate_zero_apply]⟩
+      · rw [Function.update_of_ne hc]
+        rcases ih with h | ⟨i, hi⟩
+        · exact Or.inl (congrArg R h)
+        · exact Or.inr ⟨i + 1, by rw [Function.iterate_succ_apply', hi]⟩
+  obtain ⟨N, hNpos, hN⟩ := Function.mem_periodicPts.mp hz
+  have h := horb N
+  rw [hN.eq] at h
+  exact h.resolve_left fun hR => hznp (Function.mk_mem_periodicPts hNpos hR.symm)
 
 private theorem rc_B3_height {V : Type*} [Fintype V] [DecidableEq V]
     (R : V → V) (p q : V) (L : ℕ) (hp : rc_level R p = L)
     (hq_top : rc_level R q = L) (hq_root : rc_root R q ≠ rc_root R p)
     (hH : 1 ≤ L)
-    (r : V) (hr : rc_root R p = r) (hrper : r ∈ Function.periodicPts R)
-    (m : ℕ) (hm : m = Function.minimalPeriod R r) (hmpos : 0 < m)
-    (c u : V) (hc : R^[m - 1] r = c) (hcP : c ∈ Function.periodicPts R)
-    (hrper' : r ∈ Function.periodicPts (Function.update R c u)) :
+    (c u : V) (hcP : c ∈ Function.periodicPts R) :
     L ≤ rc_height (Function.update R c u) := by
-  classical
-  have hLp : R^[L] p = r := by
-    have h : rc_root R p = R^[L] p := by
-      unfold rc_root
-      rw [hp]
-    rw [hr] at h
-    exact h.symm
-  have hLq : R^[L] q = rc_root R q := by
-    unfold rc_root
-    rw [hq_top]
-  have hbnp : R^[L - 1] p ∉ Function.periodicPts R :=
-    rc_path_point_notMem R p (by omega)
-  have hzq_np : R^[L - 1] q ∉ Function.periodicPts R :=
-    rc_path_point_notMem R q (by omega)
-  have hag_p : (Function.update R c u)^[L - 1] p = R^[L - 1] p :=
-    rc_update_agree_upto R c u p (L - 1) (by
-      intro s hs heq
-      have hnp : R^[s] p ∉ Function.periodicPts R :=
-        rc_path_point_notMem R p (by omega)
-      exact hnp (by rw [heq]; exact hcP)) (L - 1) le_rfl
-  have hag_q : (Function.update R c u)^[L - 1] q = R^[L - 1] q :=
-    rc_update_agree_upto R c u q (L - 1) (by
-      intro s hs heq
-      have hnp : R^[s] q ∉ Function.periodicPts R :=
-        rc_path_point_notMem R q (by omega)
-      exact hnp (by rw [heq]; exact hcP)) (L - 1) le_rfl
-  by_cases hboth : (Function.update R c u)^[L - 1] p ∈
-      Function.periodicPts (Function.update R c u) ∧
-      (Function.update R c u)^[L - 1] q ∈
-        Function.periodicPts (Function.update R c u)
-  · exfalso
-    obtain ⟨hbb, hqq⟩ := hboth
-    rw [hag_p] at hbb
-    rw [hag_q] at hqq
-    have hA : rc_root R u = r := by
-      have hRb : (Function.update R c u) (R^[L - 1] p) = r := by
-        have hne : R^[L - 1] p ≠ c := by
-          intro hcon
-          have hmem : R^[L - 1] p ∈ Function.periodicPts R := by
-            rw [hcon]
-            exact hcP
-          exact hbnp hmem
-        have eR' : Function.update R c u (R^[L - 1] p) = R (R^[L - 1] p) :=
-          Function.update_of_ne hne _ _
-        have e2 : R (R^[L - 1] p) = R^[L] p := by
-          have hdec : L = (L - 1) + 1 := by omega
-          conv_rhs => rw [hdec]
-          exact (Function.iterate_succ_apply' R (L - 1) p).symm
-        rw [eR', e2, hLp]
-      obtain ⟨Nb, hNbpos, hNb⟩ := Function.mem_periodicPts.mp hbb
-      have hNb_eq : (Function.update R c u)^[Nb] (R^[L - 1] p) =
-          R^[L - 1] p := hNb
-      have e_orb : (Function.update R c u)^[Nb - 1] r = R^[L - 1] p := by
-        have hdec : Nb = (Nb - 1) + 1 := by omega
-        have e : (Function.update R c u)^[Nb] (R^[L - 1] p) =
-            (Function.update R c u)^[Nb - 1]
-              ((Function.update R c u) (R^[L - 1] p)) := by
-          conv_lhs => rw [hdec]
-          rw [Function.iterate_add_apply, Function.iterate_one]
-        rw [hRb] at e
-        rw [hNb_eq] at e
-        exact e.symm
-      obtain ⟨s, hs⟩ := rc_B3_reduce R r hrper m hm hmpos c u hc hcP
-        hrper' _ hbnp ⟨Nb - 1, e_orb⟩
-      have hsL : s ≤ rc_level R u := by
-        by_contra hcon
-        have hle : rc_level R u ≤ s := by omega
-        have hper := rc_iterate_ge_level_periodic R u hle
-        rw [hs] at hper
-        exact hbnp hper
-      have e2 := rc_root_along_orbit R u hsL
-      rw [hs] at e2
-      have hrb : rc_root R (R^[L - 1] p) = r := by
-        have e3 := rc_root_along_orbit R p (by omega : L - 1 ≤ rc_level R p)
-        rw [hr] at e3
-        exact e3
-      rw [hrb] at e2
-      exact e2.symm
-    have hB : rc_root R u = rc_root R q := by
-      have hRzq : R (R^[L - 1] q) = rc_root R q := by
-        have e2 : R (R^[L - 1] q) = R^[L] q := by
-          have hdec : L = (L - 1) + 1 := by omega
-          conv_rhs => rw [hdec]
-          exact (Function.iterate_succ_apply' R (L - 1) q).symm
-        rw [e2, hLq]
-      have hR'zq : (Function.update R c u) (R^[L - 1] q) = rc_root R q := by
-        have hne : R^[L - 1] q ≠ c := by
-          intro hcon
-          have hmem : R^[L - 1] q ∈ Function.periodicPts R := by
-            rw [hcon]
-            exact hcP
-          exact hzq_np hmem
-        have eR' : Function.update R c u (R^[L - 1] q) = R (R^[L - 1] q) :=
-          Function.update_of_ne hne _ _
-        rw [eR', hRzq]
-      obtain ⟨Nq, hNqpos, hNq⟩ := Function.mem_periodicPts.mp hqq
-      have hNq_eq : (Function.update R c u)^[Nq] (R^[L - 1] q) =
-          R^[L - 1] q := hNq
-      have hrootq_per' : rc_root R q ∈
-          Function.periodicPts (Function.update R c u) := by
-        have hmem : (Function.update R c u)^[Nq] (rc_root R q) =
-            rc_root R q := by
-          have f1 := Function.iterate_add_apply (Function.update R c u)
-            Nq 1 (R^[L - 1] q)
-          have f2 := Function.iterate_add_apply (Function.update R c u)
-            1 Nq (R^[L - 1] q)
-          rw [Nat.add_comm 1 Nq] at f2
-          rw [Function.iterate_one] at f1 f2
-          rw [hR'zq] at f1
-          rw [hNq_eq] at f2
-          rw [hR'zq] at f2
-          rw [f1] at f2
-          exact f2
-        exact Function.mem_periodicPts.mpr ⟨Nq, hNqpos, hmem⟩
-      by_cases hhit : ∃ i : ℕ, R^[i] (R^[L - 1] q) = c
-      · obtain ⟨iq, hiq, hminq⟩ :
-          ∃ iq : ℕ, R^[iq] (R^[L - 1] q) = c ∧
-            ∀ t' : ℕ, t' < iq → R^[t'] (R^[L - 1] q) ≠ c := by
-          have hex : ∃ iq : ℕ, R^[iq] (R^[L - 1] q) = c := hhit
-          refine ⟨Nat.find (p := fun iq => R^[iq] (R^[L - 1] q) = c) hex,
-            Nat.find_spec (p := fun iq => R^[iq] (R^[L - 1] q) = c) hex,
-            fun t' ht' =>
-              Nat.find_min (p := fun iq => R^[iq] (R^[L - 1] q) = c) hex
-                ht'⟩
-        have hiqR' : (Function.update R c u)^[iq] (R^[L - 1] q) = c := by
-          have eag := rc_update_agree_upto R c u (R^[L - 1] q) iq
-            (fun s hs => hminq s hs) iq le_rfl
-          rwa [eag]
-        have hiqmod : (Function.update R c u)^[iq % Nq] (R^[L - 1] q) = c := by
-          have hdec : iq = Nq * (iq / Nq) + iq % Nq := by
-            have := Nat.mod_add_div iq Nq
-            omega
-          have e : (Function.update R c u)^[iq] (R^[L - 1] q) =
-              (Function.update R c u)^[Nq * (iq / Nq)]
-                ((Function.update R c u)^[iq % Nq] (R^[L - 1] q)) := by
-            conv_lhs => rw [hdec]
-            exact Function.iterate_add_apply _ _ _ _
-          have hpow : (Function.update R c u)^[Nq * (iq / Nq)]
-              (R^[L - 1] q) = R^[L - 1] q :=
-            hNq.mul_const (iq / Nq)
-          have e2 : (Function.update R c u)^[Nq * (iq / Nq)]
-              ((Function.update R c u)^[iq % Nq] (R^[L - 1] q)) =
-              (Function.update R c u)^[iq % Nq] (R^[L - 1] q) := by
-            have f1 := Function.iterate_add_apply (Function.update R c u)
-              (Nq * (iq / Nq)) (iq % Nq) (R^[L - 1] q)
-            have f2 := Function.iterate_add_apply (Function.update R c u)
-              (iq % Nq) (Nq * (iq / Nq)) (R^[L - 1] q)
-            rw [Nat.add_comm (iq % Nq) (Nq * (iq / Nq))] at f2
-            rw [f1] at f2
-            rw [hpow] at f2
-            exact f2
-          rw [e2] at e
-          rw [hiqR'] at e
-          exact e.symm
-        have hzc : (Function.update R c u)^[Nq - iq % Nq] c =
-            R^[L - 1] q := by
-          have hdec : Nq = (Nq - iq % Nq) + iq % Nq := by
-            have hlt : iq % Nq < Nq := Nat.mod_lt _ hNqpos
-            omega
-          have e : (Function.update R c u)^[Nq] (R^[L - 1] q) =
-              (Function.update R c u)^[Nq - iq % Nq]
-                ((Function.update R c u)^[iq % Nq] (R^[L - 1] q)) := by
-            conv_lhs => rw [hdec]
-            exact Function.iterate_add_apply _ _ _ _
-          rw [hiqmod] at e
-          rw [hNq_eq] at e
-          exact e.symm
-        have hcr : (Function.update R c u)^[m - 1] r = c := by
-          have eag := rc_R'_agree_cycle R r (m - 1) (by omega) c u hc
-            (m - 1) le_rfl
-          rwa [hc] at eag
-        have hzr : (Function.update R c u)^[Nq - iq % Nq + (m - 1)] r =
-            R^[L - 1] q := by
-          have e : (Function.update R c u)^[Nq - iq % Nq + (m - 1)] r =
-              (Function.update R c u)^[Nq - iq % Nq]
-                ((Function.update R c u)^[m - 1] r) :=
-            Function.iterate_add_apply _ _ _ _
-          rw [e, hcr]
-          exact hzc
-        obtain ⟨s, hs⟩ := rc_B3_reduce R r hrper m hm hmpos c u hc hcP
-          hrper' _ hzq_np ⟨Nq - iq % Nq + (m - 1), hzr⟩
-        have hsL : s ≤ rc_level R u := by
-          by_contra hcon
-          have hle : rc_level R u ≤ s := by omega
-          have hper := rc_iterate_ge_level_periodic R u hle
-          rw [hs] at hper
-          exact hzq_np hper
-        have e2 := rc_root_along_orbit R u hsL
-        rw [hs] at e2
-        have hrb : rc_root R (R^[L - 1] q) = rc_root R q := by
-          have e3 := rc_root_along_orbit R q (by omega : L - 1 ≤ rc_level R q)
-          exact e3
-        rw [hrb] at e2
-        exact e2.symm
-      · exfalso
-        exact hzq_np (rc_update_periodic_of R c u _ (by
-          intro j
-          exact rc_update_iterate_agree R c u (R^[L - 1] q)
-            (fun i hi => hhit ⟨i, hi⟩) j) hqq)
-    have hcontra : rc_root R q = rc_root R p := by
-      have e1 : rc_root R p = rc_root R u := hr.trans hA.symm
-      exact (e1.trans hB).symm
-    exact hq_root hcontra
-  · have hnb : (Function.update R c u)^[L - 1] p ∉
-        Function.periodicPts (Function.update R c u) ∨
-        (Function.update R c u)^[L - 1] q ∉
-          Function.periodicPts (Function.update R c u) := by
-      by_contra hcon
-      have h1 : (Function.update R c u)^[L - 1] p ∈
-          Function.periodicPts (Function.update R c u) := by
-        by_contra hcon1
-        exact hcon (Or.inl hcon1)
-      have h2 : (Function.update R c u)^[L - 1] q ∈
-          Function.periodicPts (Function.update R c u) := by
-        by_contra hcon2
-        exact hcon (Or.inr hcon2)
-      exact hboth ⟨h1, h2⟩
-    rcases hnb with hn | hn
-    · have hlev : L ≤ rc_level (Function.update R c u) p := by
-        by_contra hcon
-        have hle : rc_level (Function.update R c u) p ≤ L - 1 := by omega
-        have hper := rc_iterate_ge_level_periodic _ _ hle
-        exact hn hper
-      exact le_trans hlev (rc_level_le_height _ _)
-    · have hlev : L ≤ rc_level (Function.update R c u) q := by
-        by_contra hcon
-        have hle : rc_level (Function.update R c u) q ≤ L - 1 := by omega
-        have hper := rc_iterate_ge_level_periodic _ _ hle
-        exact hn hper
-      exact le_trans hlev (rc_level_le_height _ _)
+  by_contra hlt
+  have hroot : ∀ v : V, rc_level R v = L → rc_root R v = rc_root R u := by
+    intro v hv
+    have hnp : ∀ s : ℕ, s < L → R^[s] v ∉ Function.periodicPts R :=
+      fun s hs => rc_path_point_notMem R v (by omega)
+    have hag : (Function.update R c u)^[L - 1] v = R^[L - 1] v :=
+      rc_update_agree_upto R c u v (L - 1)
+        (fun s hs heq => hnp s (by omega) (by rw [heq]; exact hcP)) (L - 1) le_rfl
+    have hper : R^[L - 1] v ∈ Function.periodicPts (Function.update R c u) := by
+      by_contra hnper
+      rw [← hag] at hnper
+      have hgt := rc_height_gt_of_iterate_notMem _ v (L - 1) hnper
+      omega
+    have hnpL := hnp (L - 1) (by omega)
+    rw [← rc_root_along_orbit R v (by omega : L - 1 ≤ rc_level R v)]
+    exact rc_root_of_mem_orbit R u _
+      (rc_mem_orbit_of_update_periodic R c u _ hper hnpL) hnpL
+  exact hq_root ((hroot q hq_top).trans (hroot p hp).symm)
 
 private theorem rc_B3_false {V : Type*} [Fintype V] [DecidableEq V]
     {k : ℕ} (delta : V → Fin k → V)
@@ -3543,9 +3174,6 @@ private theorem rc_B3_false {V : Type*} [Fintype V] [DecidableEq V]
   have hH' : 1 ≤ rc_height R := by omega
   have hrper0 : rc_root R p ∈ Function.periodicPts R := rc_root_periodic R p
   set m : ℕ := Function.minimalPeriod R (rc_root R p) with hmdef
-  have hmpos : 0 < m := by
-    rw [hmdef]
-    exact Function.minimalPeriod_pos_of_mem_periodicPts hrper0
   set c : V := R^[m - 1] (rc_root R p) with hcdef
   have hcP : c ∈ Function.periodicPts R := by
     rw [hcdef]
@@ -3597,7 +3225,7 @@ private theorem rc_B3_false {V : Type*} [Fintype V] [DecidableEq V]
       by_cases heq : Function.periodicPts (Function.update R c u) =
           Function.periodicPts R
       · exfalso
-        exact rc_B3_cyc_strict R c u _ hRc hcP hu hsub heq
+        exact rc_B3_cyc_strict R c u _ hRc hcP hu heq
       · have hss : Finset.univ.filter (fun v => v ∈ Function.periodicPts R) ⊂
             Finset.univ.filter (fun v =>
               v ∈ Function.periodicPts (Function.update R c u)) := by
@@ -3622,8 +3250,7 @@ private theorem rc_B3_false {V : Type*} [Fintype V] [DecidableEq V]
     obtain ⟨qq, hq_top, hq_root⟩ := rc_exists_other_top R hH' (hnone R hR) p
     have hq_topL : rc_level R qq = L := by omega
     have hght : L ≤ rc_height (Function.update R c u) :=
-      rc_B3_height R p qq L hp hq_topL hq_root hH _ rfl hrper0 m hmdef
-        hmpos c u hcdef.symm hcP hrper'
+      rc_B3_height R p qq L hp hq_topL hq_root hH c u hcP
     by_cases hgt : L < rc_height (Function.update R c u)
     · have hle := hHmax _ hR'ssg
       omega
