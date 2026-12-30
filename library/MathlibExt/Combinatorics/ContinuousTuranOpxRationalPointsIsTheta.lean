@@ -76,38 +76,21 @@ private def ratGrid (a b c : ℚ) (r : ℕ) : Set (ℝ × ℝ) :=
 
 -- Grid points lie in the rational square, hence among the rational points of `P`.
 private theorem ratGrid_mem_square {a b c : ℚ} {r : ℕ} (hc0 : 0 < (c : ℝ))
-    (hr : 1 ≤ r) {p : ℝ × ℝ} (hp : p ∈ ratGrid a b c r) :
+    {p : ℝ × ℝ} (hp : p ∈ ratGrid a b c r) :
     p ∈ Icc (a : ℝ) ((a : ℝ) + c) ×ˢ Icc (b : ℝ) ((b : ℝ) + c) := by
   obtain ⟨i, hi, j, hj, rfl⟩ := hp
-  have hi1 : (i : ℝ) ≤ (r : ℝ) := by
-    exact_mod_cast (Finset.mem_Icc.mp hi).2
-  have hj1 : (j : ℝ) ≤ (r : ℝ) := by
-    exact_mod_cast (Finset.mem_Icc.mp hj).2
-  have hr0 : (0 : ℝ) < (r : ℝ) := by exact_mod_cast lt_of_lt_of_le zero_lt_one hr
-  have hgi : (i : ℝ) * ((c : ℝ) / r) ≤ (c : ℝ) := by
-    have h1 : (i : ℝ) / (r : ℝ) ≤ 1 := by rw [div_le_one hr0]; exact hi1
-    have h2 : (i : ℝ) * ((c : ℝ) / r) = ((i : ℝ) / (r : ℝ)) * (c : ℝ) := by ring
-    rw [h2]
-    calc ((i : ℝ) / (r : ℝ)) * (c : ℝ) ≤ 1 * (c : ℝ) :=
-          mul_le_mul_of_nonneg_right h1 hc0.le
-      _ = (c : ℝ) := one_mul _
-  have hgj : (j : ℝ) * ((c : ℝ) / r) ≤ (c : ℝ) := by
-    have h1 : (j : ℝ) / (r : ℝ) ≤ 1 := by rw [div_le_one hr0]; exact hj1
-    have h2 : (j : ℝ) * ((c : ℝ) / r) = ((j : ℝ) / (r : ℝ)) * (c : ℝ) := by ring
-    rw [h2]
-    calc ((j : ℝ) / (r : ℝ)) * (c : ℝ) ≤ 1 * (c : ℝ) :=
-          mul_le_mul_of_nonneg_right h1 hc0.le
-      _ = (c : ℝ) := one_mul _
-  have hnn : (0 : ℝ) ≤ (c : ℝ) / r := div_nonneg hc0.le (Nat.cast_nonneg r)
-  have hpi : (0 : ℝ) ≤ (i : ℝ) * ((c : ℝ) / r) :=
-    mul_nonneg (Nat.cast_nonneg i) hnn
-  have hpj : (0 : ℝ) ≤ (j : ℝ) * ((c : ℝ) / r) :=
-    mul_nonneg (Nat.cast_nonneg j) hnn
-  refine mem_prod.mpr ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> linarith [hpi, hpj, hgi, hgj]
+  have coord (x : ℝ) {k : ℕ} (hk : k ∈ Finset.Icc 1 r) :
+      x + k * ((c : ℝ) / r) ∈ Icc x (x + c) := by
+    have hkr : (k : ℝ) / r ≤ 1 :=
+      div_le_one_of_le₀ (by exact_mod_cast (Finset.mem_Icc.mp hk).2) (Nat.cast_nonneg r)
+    rw [mul_div_left_comm]
+    exact ⟨le_add_of_nonneg_right (by positivity),
+      add_le_add_right (mul_le_of_le_one_right hc0.le hkr) x⟩
+  exact ⟨coord a hi, coord b hj⟩
 
 -- The grid sits among the rational points of `P`.
 private theorem ratGrid_subset_rationalPoints {P : Set (ℝ × ℝ)} {a b c : ℚ} {r : ℕ}
-    (hc0 : 0 < (c : ℝ)) (hr : 1 ≤ r)
+    (hc0 : 0 < (c : ℝ))
     (hsq : Icc (a : ℝ) ((a : ℝ) + c) ×ˢ Icc (b : ℝ) ((b : ℝ) + c) ⊆ P) :
     ratGrid a b c r ⊆ {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} := by
   intro p hp
@@ -116,7 +99,7 @@ private theorem ratGrid_subset_rationalPoints {P : Set (ℝ × ℝ)} {a b c : �
       = (a : ℝ) + (i : ℝ) * ((c : ℝ) / (r : ℝ)) := by push_cast; ring
   have hy : ((b + (j : ℚ) * (c / (r : ℚ)) : ℚ) : ℝ)
       = (b : ℝ) + (j : ℝ) * ((c : ℝ) / (r : ℝ)) := by push_cast; ring
-  refine ⟨hsq (ratGrid_mem_square hc0 hr ⟨i, hi, j, hj, rfl⟩),
+  refine ⟨hsq (ratGrid_mem_square hc0 ⟨i, hi, j, hj, rfl⟩),
     a + (i : ℚ) * (c / (r : ℚ)), b + (j : ℚ) * (c / (r : ℚ)), by rw [hx, hy]⟩
 
 -- Along either axis, distinct grid coordinates differ by at least the spacing.
@@ -291,196 +274,45 @@ private theorem opx_sq_le_mul_opx {P : Set (ℝ × ℝ)} {a b c : ℚ}
     (hsq : Icc (a : ℝ) ((a : ℝ) + c) ×ˢ Icc (b : ℝ) ((b : ℝ) + c) ⊆ P)
     {n : ℝ} (hn : ((c : ℝ) ^ 2)⁻¹ ≤ n) :
     n ^ 2 ≤ 8 * Real.exp 6 * opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} := by
-  have hc0' : (c : ℝ) ≠ 0 := ne_of_gt hc0
-  have hc2 : (c : ℝ) ^ 2 < 1 := by
-    have h1 : (0 : ℝ) < 1 - (c : ℝ) := sub_pos.mpr hc1
-    have h2 : (0 : ℝ) < 1 + (c : ℝ) := by linarith
-    have h3 : (0 : ℝ) < (1 - (c : ℝ)) * (1 + (c : ℝ)) := mul_pos h1 h2
+  have hn1 : 1 ≤ n := ((one_le_inv₀ (by positivity)).mpr (pow_le_one₀ hc0.le hc1.le)).trans hn
+  have hn0 : 0 < n := by linarith
+  have hlogn : -(2 * Real.log c) ≤ Real.log n := by
+    simpa [Real.log_inv, Real.log_pow] using Real.log_le_log (by positivity) hn
+  -- Take a grid size `r ≥ 2` with `r ≥ log n + 1`, and cells of side `u = c / (2 r)`.
+  obtain ⟨r, hr⟩ := exists_nat_ge (max 2 (Real.log n + 1))
+  obtain ⟨hr2, hrlog⟩ := max_le_iff.mp hr
+  have hr2' : 2 ≤ r := by exact_mod_cast hr2
+  have hr0 : (0 : ℝ) < r := by linarith
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = c / (2 * r) := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; positivity
+  have hug : u ≤ c / r := by rw [hu]; gcongr; linarith
+  have hu1 : u ≤ 1 / 2 := by rw [hu, div_le_iff₀ (by positivity)]; linarith
+  -- The `N` cells along each side cover between half and all of the length `n`.
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ⌊n / u⌋₊ := ⟨_, rfl⟩
+  have hNle : (N : ℝ) ≤ n / u := hN ▸ Nat.floor_le (by positivity)
+  have hside : N * u ≤ n := (le_div_iff₀ hu0).mp hNle
+  have hhalf : n / 2 ≤ N * u := by
+    have h := (div_lt_iff₀ hu0).mp (hN ▸ Nat.lt_floor_add_one (n / u))
     linarith
-  have hT1 : (1 : ℝ) < ((c : ℝ) ^ 2)⁻¹ := by
-    rw [← one_div]
-    exact one_lt_one_div (pow_pos hc0 2) hc2
-  have hn1 : (1 : ℝ) ≤ n := hT1.le.trans hn
-  have hn0 : (0 : ℝ) < n := lt_of_lt_of_le zero_lt_one hn1
-  have hln : 2 * Real.log ((c : ℝ)⁻¹) ≤ Real.log n := by
-    have hT0 : (0 : ℝ) < ((c : ℝ) ^ 2)⁻¹ := inv_pos.mpr (pow_pos hc0 2)
-    have hle : Real.log (((c : ℝ) ^ 2)⁻¹) ≤ Real.log n := Real.log_le_log hT0 hn
-    have heq : Real.log (((c : ℝ) ^ 2)⁻¹) = 2 * Real.log ((c : ℝ)⁻¹) := by
-      rw [Real.log_inv, Real.log_pow, Real.log_inv]
-      ring
-    rwa [heq] at hle
-  have hL : (0 : ℝ) < Real.log ((c : ℝ)⁻¹) := by
-    apply Real.log_pos
-    rw [← one_div]
-    exact one_lt_one_div hc0 hc1
-  set r : ℕ := ⌊Real.log n⌋₊ + 2 with hrdef
-  have hr2 : 2 ≤ r := by
-    rw [hrdef]
-    omega
-  have hrpos : (0 : ℝ) < (r : ℝ) := by
-    have hr2' : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr2
-    linarith
-  have hr0' : (r : ℝ) ≠ 0 := ne_of_gt hrpos
-  have hr_le : (r : ℝ) ≤ Real.log n + 2 := by
-    rw [hrdef]
-    push_cast
-    have h := Nat.floor_le (Real.log_nonneg hn1)
-    linarith
-  have hr_le2n : (r : ℝ) ≤ 2 * n := by
-    have hln' : Real.log n ≤ n - 1 := Real.log_le_sub_one_of_pos hn0
-    linarith [hr_le, hln', hn1]
-  have hr1' : Real.log n + 2 ≤ (r : ℝ) + 1 := by
-    rw [hrdef]
-    push_cast
-    have h := Nat.lt_floor_add_one (Real.log n)
-    linarith
-  set N : ℕ := ⌊2 * (r : ℝ) * n / (c : ℝ)⌋₊ with hNdef
-  have hx0 : (0 : ℝ) ≤ 2 * (r : ℝ) * n / (c : ℝ) :=
-    div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg r)) hn0.le) hc0.le
-  have hrn : (c : ℝ) ≤ (r : ℝ) * n := by
-    have hr2' : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr2
-    have h2 : (2 : ℝ) ≤ (r : ℝ) * n := by
-      calc (2 : ℝ) = 2 * 1 := by ring
-        _ ≤ (r : ℝ) * n := mul_le_mul hr2' hn1 (by norm_num) (Nat.cast_nonneg r)
-    linarith [hc1]
-  have hx2 : (2 : ℝ) ≤ 2 * (r : ℝ) * n / (c : ℝ) := by
-    rw [le_div_iff₀ hc0]
-    linarith [hrn]
-  have hN1 : 1 ≤ N := by
-    have h := Nat.lt_floor_add_one (2 * (r : ℝ) * n / (c : ℝ))
-    have h2 : (1 : ℝ) ≤ (N : ℝ) := by
-      rw [hNdef]
-      linarith [hx2, h]
-    exact_mod_cast h2
-  have hNle : (N : ℝ) ≤ 2 * (r : ℝ) * n / (c : ℝ) := by
-    rw [hNdef]
-    exact Nat.floor_le hx0
-  have hNpos : (0 : ℝ) < (N : ℝ) := by
-    have h : 0 < N := lt_of_lt_of_le zero_lt_one hN1
-    exact_mod_cast h
-  have hNge : (r : ℝ) * n / (c : ℝ) ≤ (N : ℝ) := by
-    rw [hNdef]
-    have h := Nat.lt_floor_add_one (2 * (r : ℝ) * n / (c : ℝ))
-    have hx_half : 2 * (r : ℝ) * n / (c : ℝ) / 2 = (r : ℝ) * n / (c : ℝ) := by
-      field_simp
-    linarith [hx2, h, hx_half]
-  have hu : (0 : ℝ) < (c : ℝ) / (2 * (r : ℝ)) := div_pos hc0 (by linarith [hrpos])
-  have hug : (c : ℝ) / (2 * (r : ℝ)) ≤ (c : ℝ) / (r : ℝ) := by
-    have hnn : (0 : ℝ) ≤ (c : ℝ) / (r : ℝ) := div_nonneg hc0.le hrpos.le
-    have h2r : (2 : ℝ) * (r : ℝ) ≠ 0 := mul_ne_zero (by norm_num) hr0'
-    have heq : (c : ℝ) / (2 * (r : ℝ)) = ((c : ℝ) / (r : ℝ)) / 2 := by
-      field_simp
-    rw [heq]
-    linarith [hnn]
-  have hside : (N : ℝ) * ((c : ℝ) / (2 * (r : ℝ))) ≤ n := by
-    have hu0 : (0 : ℝ) ≤ (c : ℝ) / (2 * (r : ℝ)) := hu.le
-    have h2r : (2 : ℝ) * (r : ℝ) ≠ 0 := mul_ne_zero (by norm_num) hr0'
-    calc (N : ℝ) * ((c : ℝ) / (2 * (r : ℝ)))
-        ≤ (2 * (r : ℝ) * n / (c : ℝ)) * ((c : ℝ) / (2 * (r : ℝ))) :=
-          mul_le_mul_of_nonneg_right hNle hu0
-      _ = n := by
-          field_simp
-  have hNle4 : (N : ℝ) ≤ 4 * n ^ 2 / (c : ℝ) := by
-    have h1 : 2 * (r : ℝ) * n ≤ 4 * n ^ 2 := by
-      have h2n : (0 : ℝ) ≤ 2 * n := by linarith [hn0.le]
-      have h := mul_le_mul_of_nonneg_right hr_le2n h2n
-      have e1 : 2 * (r : ℝ) * n = (r : ℝ) * (2 * n) := by ring
-      have e2 : 4 * n ^ 2 = (2 * n) * (2 * n) := by ring
-      rw [e1, e2]
-      exact h
-    have h1' : 2 * (r : ℝ) * n / (c : ℝ) ≤ 4 * n ^ 2 / (c : ℝ) := by
-      rw [div_le_div_iff_of_pos_right hc0]
-      exact h1
-    exact hNle.trans h1'
-  have hlnN : Real.log (N : ℝ) ≤ 3 * Real.log n + 6 := by
-    have hle : Real.log (N : ℝ) ≤ Real.log (4 * n ^ 2 / (c : ℝ)) :=
-      Real.log_le_log hNpos hNle4
-    have hexpand : Real.log (4 * n ^ 2 / (c : ℝ))
-        = Real.log 4 + (2 * Real.log n + Real.log ((c : ℝ)⁻¹)) := by
-      have hn0' : n ≠ 0 := ne_of_gt hn0
-      have hnpos2 : (0 : ℝ) < n ^ 2 := pow_pos hn0 2
-      have h42pos : (0 : ℝ) < 4 * n ^ 2 := by linarith [hnpos2]
-      have h42 : (4 : ℝ) * n ^ 2 ≠ 0 := ne_of_gt h42pos
-      have hci : (c : ℝ)⁻¹ ≠ 0 := inv_ne_zero hc0'
-      have hn2 : n ^ 2 ≠ 0 := ne_of_gt hnpos2
-      rw [div_eq_mul_inv, Real.log_mul h42 hci, Real.log_mul (by norm_num) hn2,
-        Real.log_pow]
-      ring
-    rw [hexpand] at hle
-    have hln4 : Real.log 4 ≤ 3 := by
-      have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)
-      linarith
-    linarith [hle, hln, hL, hln4]
-  have hr1pos : (0 : ℝ) < (r : ℝ) + 1 := by
-    have hr2' : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr2
-    linarith
-  have hexp6 : (N : ℝ) ^ (2 / ((r : ℝ) + 1)) ≤ Real.exp 6 := by
-    rw [Real.rpow_def_of_pos hNpos, Real.exp_le_exp]
-    have hmain : Real.log (N : ℝ) * 2 ≤ 6 * ((r : ℝ) + 1) := by
-      linarith [hlnN, hr1']
-    have heq : Real.log (N : ℝ) * (2 / ((r : ℝ) + 1))
-        = (Real.log (N : ℝ) * 2) / ((r : ℝ) + 1) := by ring
-    rw [heq, div_le_iff₀ hr1pos]
-    exact hmain
-  have hexp : (2 : ℝ) - 2 / (r + 1) = 2 - 2 / ((r : ℝ) + 1) := by ring
+  have hN0 : (0 : ℝ) < N := pos_of_mul_pos_left (by linarith) hu0.le
+  have hexp : (N : ℝ) ^ (2 / ((r : ℝ) + 1)) ≤ Real.exp 6 := by
+    have hlogN := Real.log_le_log hN0 hNle
+    rw [Real.log_div hn0.ne' hu0.ne', hu, Real.log_div hc0.ne' (by positivity),
+      Real.log_mul two_ne_zero hr0.ne'] at hlogN
+    rw [Real.rpow_def_of_pos hN0, Real.exp_le_exp, mul_div_assoc', div_le_iff₀ (by positivity)]
+    linarith [Real.log_le_sub_one_of_pos two_pos, Real.log_le_sub_one_of_pos hr0]
   obtain ⟨A, hA, hAfree, hAsize⟩ :=
-    exists_large_grid_free_cells (a := a) (b := b) (c := c) (r := r) (N := N) hr2 hN1
-      hc0
-  rw [hexp] at hAsize
-  have htrans := card_mul_sq_le_opx_of_avoids_grid (a := a) (b := b) (c := c) (r := r)
-    (N := N) (u := (c : ℝ) / (2 * (r : ℝ))) hc0 (by omega : 1 ≤ r) hu hug hA hAfree
-  have hmono1 : opx ((N : ℝ) * ((c : ℝ) / (2 * (r : ℝ)))) (ratGrid a b c r)
-      ≤ opx n (ratGrid a b c r) :=
-    opx_mono_left _ hside
-  have hsub :=
-    ratGrid_subset_rationalPoints (P := P) (r := r) hc0 (by omega : 1 ≤ r) hsq
-  have hmono2 : opx n (ratGrid a b c r)
-      ≤ opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} :=
-    opx_mono_ratGrid hsub n
-  have hrpow2 : (N : ℝ) ^ ((2 : ℝ)) = (N : ℝ) ^ 2 := Real.rpow_two _
-  have hNe : (N : ℝ) ^ 2 * (Real.exp 6)⁻¹
-      ≤ (N : ℝ) ^ ((2 : ℝ) - 2 / ((r : ℝ) + 1)) := by
-    rw [Real.rpow_sub hNpos, hrpow2, div_eq_mul_inv]
-    apply mul_le_mul_of_nonneg_left _ (sq_nonneg (N : ℝ))
-    rw [inv_le_inv₀ (Real.exp_pos 6) (Real.rpow_pos_of_pos hNpos _)]
-    exact hexp6
-  have hNsq : ((r : ℝ) * n / (c : ℝ)) ^ 2 ≤ (N : ℝ) ^ 2 :=
-    pow_le_pow_left₀
-      (div_nonneg (mul_nonneg (Nat.cast_nonneg r) hn0.le) hc0.le) hNge 2
-  have hid : (1 / 2 : ℝ) * (((r : ℝ) * n / (c : ℝ)) ^ 2 * (Real.exp 6)⁻¹)
-      * ((c : ℝ) / (2 * (r : ℝ))) ^ 2 = n ^ 2 * (Real.exp 6)⁻¹ / 8 := by
-    have h2r : (2 : ℝ) * (r : ℝ) ≠ 0 := mul_ne_zero (by norm_num) hr0'
-    field_simp
-    ring
-  have hchain : (1 / 2 : ℝ) * (((r : ℝ) * n / (c : ℝ)) ^ 2 * (Real.exp 6)⁻¹)
-      * ((c : ℝ) / (2 * (r : ℝ))) ^ 2
-      ≤ opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} := by
-    have h1 : (1 / 2 : ℝ) * ((N : ℝ) ^ 2 * (Real.exp 6)⁻¹)
-        * ((c : ℝ) / (2 * (r : ℝ))) ^ 2
-        ≤ (A.card : ℝ) * ((c : ℝ) / (2 * (r : ℝ))) ^ 2 := by
-      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-      calc (1 / 2 : ℝ) * ((N : ℝ) ^ 2 * (Real.exp 6)⁻¹)
-          ≤ (1 / 2 : ℝ) * ((N : ℝ) ^ ((2 : ℝ) - 2 / ((r : ℝ) + 1))) :=
-            mul_le_mul_of_nonneg_left hNe (by norm_num)
-        _ ≤ (A.card : ℝ) := hAsize
-    have h2 : (1 / 2 : ℝ) * (((r : ℝ) * n / (c : ℝ)) ^ 2 * (Real.exp 6)⁻¹)
-        * ((c : ℝ) / (2 * (r : ℝ))) ^ 2
-        ≤ (1 / 2 : ℝ) * ((N : ℝ) ^ 2 * (Real.exp 6)⁻¹)
-          * ((c : ℝ) / (2 * (r : ℝ))) ^ 2 := by
-      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      have he6 : (0 : ℝ) ≤ (Real.exp 6)⁻¹ := by positivity
-      exact mul_le_mul_of_nonneg_right hNsq he6
-    exact (h2.trans h1).trans (htrans.trans (hmono1.trans hmono2))
-  have hfin : n ^ 2 * (Real.exp 6)⁻¹ / 8
-      ≤ opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} := by
-    rwa [hid] at hchain
-  have hC : (0 : ℝ) ≤ 8 * Real.exp 6 := by positivity
-  calc n ^ 2 = 8 * Real.exp 6 * (n ^ 2 * (Real.exp 6)⁻¹ / 8) := by
-          have he6 : Real.exp 6 ≠ 0 := Real.exp_ne_zero 6
-          field_simp
-    _ ≤ 8 * Real.exp 6 * opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))} :=
-          mul_le_mul_of_nonneg_left hfin hC
+    exists_large_grid_free_cells (a := a) (b := b) hr2' (Nat.cast_pos.mp hN0) hc0
+  rw [Real.rpow_sub hN0, Real.rpow_two] at hAsize
+  have hopx := (card_mul_sq_le_opx_of_avoids_grid hc0 (by omega) hu0 hug hA hAfree).trans
+    ((opx_mono_left _ hside).trans
+      (opx_mono_ratGrid (ratGrid_subset_rationalPoints hc0 hsq) n))
+  calc n ^ 2 = 8 * Real.exp 6 * (1 / 2 * ((n / 2) ^ 2 / Real.exp 6)) := by field_simp; norm_num
+    _ ≤ 8 * Real.exp 6 * (1 / 2 * ((N * u) ^ 2 / (N : ℝ) ^ (2 / ((r : ℝ) + 1)))) := by gcongr
+    _ = 8 * Real.exp 6 * (1 / 2 * ((N : ℝ) ^ 2 / (N : ℝ) ^ (2 / ((r : ℝ) + 1))) * u ^ 2) := by
+      ring
+    _ ≤ 8 * Real.exp 6 * (A.card * u ^ 2) := by gcongr
+    _ ≤ _ := by gcongr
 
 /-- **Rational points of open patterns have quadratic continuous Turán number.** Let
 $P \subseteq \mathbb{R}^2$ be a nonempty open set and let $Q_P$ be the set of points of $P$ both
