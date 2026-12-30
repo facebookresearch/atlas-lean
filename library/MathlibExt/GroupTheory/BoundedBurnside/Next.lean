@@ -123,8 +123,12 @@ theorem descends (hρ : 0 ≤ ρ) [hN : (rel d n L).Normal] :
   rw [inv_mul_cancel_right] at a b
   exact congrArg (· / (10 * ρ)) (a.trans b)
 
-theorem next_stage [hN : (rel d n L).Normal] :
+/-- Given a stage with parameters satisfying `Scale n L Δ τ ρ`, quotienting by the normal
+subgroup `rel d n L` gives another stage. Its pseudometric is the quotient distance `dq`
+divided by `10 * ρ`, and the quotient map contracts distances by at least a factor of two. -/
+theorem next_stage_eq [hN : (rel d n L).Normal] :
     ∃ δ : Γ ⧸ rel d n L → Γ ⧸ rel d n L → ℝ, Stage n L Δ τ δ ∧
+      (∀ x y : Γ, δ (QuotientGroup.mk x) (QuotientGroup.mk y) = dq d n L ρ x y / (10 * ρ)) ∧
       ∀ x y : Γ, δ (QuotientGroup.mk x) (QuotientGroup.mk y) ≤ d x y / 2 := by
   have H := hS.lhyp
   have hρ1 : 10 ≤ ρ := by linarith [hC.L_ge, hC.Δ_ge, hC.ρ_ge]
@@ -140,7 +144,7 @@ theorem next_stage [hN : (rel d n L).Normal] :
     rw [he]
     exact (div_le_div_of_nonneg_right ((dq_le_dc H hρ x y).trans (df_le H hρ x y)) hp.le).trans
       (div_le_div_of_nonneg_left (H.hyp.nonneg x y) (by norm_num) (by linarith))
-  refine ⟨δ, ⟨⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩, hle⟩
+  refine ⟨δ, ⟨⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩, he, hle⟩
   · rintro x; obtain ⟨x, rfl⟩ := hf x; rw [he, hQ.self, zero_div]
   · intro x y; obtain ⟨x, rfl⟩ := hf x; obtain ⟨y, rfl⟩ := hf y; rw [he, he, hQ.symm]
   · intro x y z; obtain ⟨x, rfl⟩ := hf x; obtain ⟨y, rfl⟩ := hf y; obtain ⟨z, rfl⟩ := hf z
@@ -197,6 +201,12 @@ theorem next_stage [hN : (rel d n L).Normal] :
     intro hu hx hy hxy
     exact (QuotientGroup.eq_one_iff _).2 ((hS.dq_rigidity hC hxy).2 u ⟨hx, hy⟩
       ((QuotientGroup.eq_one_iff _).1 hu))
+
+theorem next_stage [hN : (rel d n L).Normal] :
+    ∃ δ : Γ ⧸ rel d n L → Γ ⧸ rel d n L → ℝ, Stage n L Δ τ δ ∧
+      ∀ x y : Γ, δ (QuotientGroup.mk x) (QuotientGroup.mk y) ≤ d x y / 2 := by
+  obtain ⟨δ, hs, -, hl⟩ := hS.next_stage_eq hC
+  exact ⟨δ, hs, hl⟩
 
 end Stage
 

@@ -21,6 +21,7 @@ module
 public import MathlibExt.GroupTheory.BoundedBurnside.Next
 public import Mathlib.GroupTheory.Finiteness
 import MathlibExt.GroupTheory.FreeGroupHyperbolic
+import MathlibExt.GroupTheory.FreeGroup.CyclicEnds
 public import Mathlib.Geometry.Group.WordMetric
 import Mathlib.GroupTheory.FreeGroup.Reduce
 import Mathlib.Analysis.Normed.Group.Basic
@@ -89,46 +90,18 @@ theorem exists_seq {α : Type*} (S : α → Prop) (R : α → α → Prop) (a₀
 
 /-! ### The starting stage -/
 
--- Lower bound on the reduced length of a power.
-private theorem le_norm_pow {c : F} (hc : c ≠ 1) (m : ℕ) : m ≤ FreeGroup.norm (c ^ m) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · exact Nat.zero_le _
-  have hpow : ∀ k : ℕ, c ^ k = FreeGroup.mk (List.replicate k c.toWord).flatten := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [pow_succ, ih, List.replicate_succ', List.flatten_concat, ← FreeGroup.mul_mk,
-        FreeGroup.mk_toWord]
-  have hred := FreeGroup.reduceCyclically.reduce_flatten_replicate
-    (FreeGroup.isReduced_toWord (x := c)) m
-  rw [ite_eq_right hm.ne'] at hred
-  have hne : FreeGroup.reduceCyclically c.toWord ≠ [] := by
-    intro h0
-    apply hc
-    have h1 := FreeGroup.reduceCyclically.conj_conjugator_reduceCyclically c.toWord
-    rw [h0, List.append_nil] at h1
-    calc c = FreeGroup.mk c.toWord := FreeGroup.mk_toWord.symm
-      _ = FreeGroup.mk (FreeGroup.reduceCyclically.conjugator c.toWord ++
-            FreeGroup.invRev (FreeGroup.reduceCyclically.conjugator c.toWord)) := by rw [h1]
-      _ = FreeGroup.mk (FreeGroup.reduceCyclically.conjugator c.toWord) *
-            (FreeGroup.mk (FreeGroup.reduceCyclically.conjugator c.toWord))⁻¹ := by
-          rw [FreeGroup.inv_mk, FreeGroup.mul_mk]
-      _ = 1 := mul_inv_cancel _
-  have hlen : 1 ≤ (FreeGroup.reduceCyclically c.toWord).length := List.length_pos_iff.2 hne
-  unfold FreeGroup.norm
-  rw [hpow, FreeGroup.toWord_mk, hred]
-  simp only [List.length_append, List.length_flatten, List.map_replicate, List.sum_replicate,
-    smul_eq_mul]
-  nlinarith
+section Rank
 
-local notation "P₂" =>
-  (Group.Generators.mk FreeGroup.of (FreeGroup.closure_range_of (Fin 2)))
+variable {r : ℕ}
+local notation "Fᵣ" => FreeGroup (Fin r)
+local notation "Pᵣ" =>
+  (Group.Generators.mk FreeGroup.of (FreeGroup.closure_range_of (Fin r)))
 
-theorem le_wordLength_pow {c : F} (hc : c ≠ 1) (m : ℕ) : m ≤ (P₂).wordLength (c ^ m) := by
-  obtain ⟨w, hw, he⟩ := (P₂).exists_isGeodesic (c ^ m)
-  have ew : (P₂).wordProd w = FreeGroup.mk w := FreeGroup.lift_of_apply _
-  have h := le_norm_pow hc m
+private theorem le_wordLength_pow_rank {c : Fᵣ} (hc : c ≠ 1) (m : ℕ) :
+    m ≤ (Pᵣ).wordLength (c ^ m) := by
+  obtain ⟨w, hw, he⟩ := (Pᵣ).exists_isGeodesic (c ^ m)
+  have ew : (Pᵣ).wordProd w = FreeGroup.mk w := FreeGroup.lift_of_apply _
+  have h : m ≤ FreeGroup.norm (c ^ m) := by exact_mod_cast FreeGroup.le_norm_pow hc m
   rw [← he, ew] at h
   rw [← he, hw.eq]
   exact h.trans FreeGroup.norm_mk_le
@@ -184,16 +157,14 @@ theorem tree_eq (hs : ∀ a b, d a b = d b a)
 
 end Tree
 
-/-- Corollary of `MathlibExt.GroupTheory.HyperbolicGroupWanted.freeGroup_isDeltaHyperbolic_zero`:
-the four-point inequality for the free-basis word metric on the free group of rank two. -/
-theorem word_four_point (a b c e : F) :
-    ((P₂).wordLength (a⁻¹ * c) : ℝ) + (P₂).wordLength (b⁻¹ * e) ≤
-        (P₂).wordLength (a⁻¹ * b) + (P₂).wordLength (c⁻¹ * e) ∨
-      ((P₂).wordLength (a⁻¹ * c) : ℝ) + (P₂).wordLength (b⁻¹ * e) ≤
-        (P₂).wordLength (b⁻¹ * c) + (P₂).wordLength (a⁻¹ * e) := by
-  let _ := (P₂).normedGroup
-  have h0 := MathlibExt.GroupTheory.HyperbolicGroupWanted.freeGroup_isDeltaHyperbolic_zero (Fin 2)
-  have hdist : ∀ a b : F, ((P₂).wordLength (a⁻¹ * b) : ℝ) = dist a b := fun a b => by
+private theorem word_four_point_rank (a b c e : Fᵣ) :
+    ((Pᵣ).wordLength (a⁻¹ * c) : ℝ) + (Pᵣ).wordLength (b⁻¹ * e) ≤
+        (Pᵣ).wordLength (a⁻¹ * b) + (Pᵣ).wordLength (c⁻¹ * e) ∨
+      ((Pᵣ).wordLength (a⁻¹ * c) : ℝ) + (Pᵣ).wordLength (b⁻¹ * e) ≤
+        (Pᵣ).wordLength (b⁻¹ * c) + (Pᵣ).wordLength (a⁻¹ * e) := by
+  let _ := (Pᵣ).normedGroup
+  have h0 := MathlibExt.GroupTheory.HyperbolicGroupWanted.freeGroup_isDeltaHyperbolic_zero (Fin r)
+  have hdist : ∀ a b : Fᵣ, ((Pᵣ).wordLength (a⁻¹ * b) : ℝ) = dist a b := fun a b => by
     rw [dist_eq_norm_inv_mul]
     rfl
   have h4 := h0.four_point e a b c
@@ -224,23 +195,24 @@ theorem exists_prefix {G ι : Type*} [Group G] (P : Group.Generators G ι) (u : 
   omega
 
 -- Commutation from overlap in the free group.
-theorem freeGroup_commute_of_overlap {A : ℝ} (g h x y : F)
-    (hgx : ((P₂).wordLength (x⁻¹ * g * x) : ℝ) ≤ A) (hgy : ((P₂).wordLength (y⁻¹ * g * y) : ℝ) ≤ A)
-    (hhx : ((P₂).wordLength (x⁻¹ * h * x) : ℝ) ≤ A) (hhy : ((P₂).wordLength (y⁻¹ * h * y) : ℝ) ≤ A)
-    (hxy : 4 * A + 2 ≤ (P₂).wordLength (x⁻¹ * y)) : Commute g h := by
+private theorem commute_of_overlap_rank {A : ℝ} (g h x y : Fᵣ)
+    (hgx : ((Pᵣ).wordLength (x⁻¹ * g * x) : ℝ) ≤ A) (hgy : ((Pᵣ).wordLength (y⁻¹ * g * y) : ℝ) ≤ A)
+    (hhx : ((Pᵣ).wordLength (x⁻¹ * h * x) : ℝ) ≤ A) (hhy : ((Pᵣ).wordLength (y⁻¹ * h * y) : ℝ) ≤ A)
+    (hxy : 4 * A + 2 ≤ (Pᵣ).wordLength (x⁻¹ * y)) : Commute g h := by
   have hA : 0 ≤ A := le_trans (Nat.cast_nonneg _) hgx
-  obtain ⟨d, hd⟩ : ∃ d : F → F → ℝ, ∀ a b, d a b = (P₂).wordLength (a⁻¹ * b) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨d, hd⟩ : ∃ d : Fᵣ → Fᵣ → ℝ, ∀ a b, d a b = (Pᵣ).wordLength (a⁻¹ * b) :=
+    ⟨_, fun _ _ => rfl⟩
   have h0 : ∀ a b, 0 ≤ d a b := fun a b => by rw [hd]; positivity
   have hs : ∀ a b, d a b = d b a := fun a b => by
-    rw [hd, hd, ← (P₂).wordLength_inv, mul_inv_rev, inv_inv]
+    rw [hd, hd, ← (Pᵣ).wordLength_inv, mul_inv_rev, inv_inv]
   have ht : ∀ a b c, d a c ≤ d a b + d b c := fun a b c => by
     rw [hd, hd, hd, show a⁻¹ * c = a⁻¹ * b * (b⁻¹ * c) by group]
-    exact_mod_cast (P₂).wordLength_mul_le _ _
+    exact_mod_cast (Pᵣ).wordLength_mul_le _ _
   have h4 : ∀ a b c e, d a c + d b e ≤ d a b + d c e ∨ d a c + d b e ≤ d b c + d a e :=
-    fun a b c e => by simp only [hd]; exact word_four_point a b c e
+    fun a b c e => by simp only [hd]; exact word_four_point_rank a b c e
   have hi : ∀ g a b, d (g * a) (g * b) = d a b := fun g a b => by
     rw [hd, hd]; congr 2; group
-  have hmove : ∀ g a, ((P₂).wordLength (a⁻¹ * g * a) : ℝ) = d a (g * a) := fun g a => by
+  have hmove : ∀ g a, ((Pᵣ).wordLength (a⁻¹ * g * a) : ℝ) = d a (g * a) := fun g a => by
     rw [hd, mul_assoc]
   rw [hmove] at hgx hgy hhx hhy
   rw [← hd] at hxy
@@ -250,8 +222,8 @@ theorem freeGroup_commute_of_overlap {A : ℝ} (g h x y : F)
     set j := ⌈2 * A⌉₊ with hj
     have hj1 : 2 * A ≤ j := Nat.le_ceil _
     have hj2 : (j : ℝ) < 2 * A + 1 := Nat.ceil_lt_add_one (by linarith)
-    have hju : (j : ℝ) ≤ (P₂).wordLength u := by rw [hu, ← hd x y]; linarith
-    obtain ⟨a, ha, hb⟩ := exists_prefix P₂ u j (by exact_mod_cast hju)
+    have hju : (j : ℝ) ≤ (Pᵣ).wordLength u := by rw [hu, ← hd x y]; linarith
+    obtain ⟨a, ha, hb⟩ := exists_prefix Pᵣ u j (by exact_mod_cast hju)
     have h1 : d x (x * a) = j := by rw [hd, inv_mul_cancel_left, ha]
     have h2 : d (x * a) y = d x y - j := by
       rw [hd, hd, mul_inv_rev, mul_assoc, ← hu, hb, Nat.cast_sub (by exact_mod_cast hju)]
@@ -279,55 +251,59 @@ theorem freeGroup_commute_of_overlap {A : ℝ} (g h x y : F)
     (hi _ _ _) (hi _ _ _) (by linarith) hhv'.1
   have h5 := tree_eq hs h4 hhgv hghv (by linarith)
   rw [hd] at h5
-  have h6 : (P₂).wordLength ((h * (g * v))⁻¹ * (g * (h * v))) = 0 := by
-    have : ((P₂).wordLength ((h * (g * v))⁻¹ * (g * (h * v))) : ℝ) = 0 :=
+  have h6 : (Pᵣ).wordLength ((h * (g * v))⁻¹ * (g * (h * v))) = 0 := by
+    have : ((Pᵣ).wordLength ((h * (g * v))⁻¹ * (g * (h * v))) : ℝ) = 0 :=
       le_antisymm h5 (Nat.cast_nonneg _)
     exact_mod_cast this
   rw [Group.Generators.wordLength_eq_zero_iff, inv_mul_eq_one, ← mul_assoc, ← mul_assoc] at h6
   exact (mul_right_cancel h6).symm
 
-noncomputable def wd (x y : F) : ℝ := (P₂).wordLength (x⁻¹ * y)
+/-- The word distance on the free group of rank `r` for the free basis. -/
+noncomputable def wordDist (x y : Fᵣ) : ℝ := (Pᵣ).wordLength (x⁻¹ * y)
 
-theorem stage_zero {n : ℕ} {L Δ τ : ℝ} (hC : Const n L Δ τ) (hτ : τ ≤ 1) :
-    Stage n L Δ τ wd where
+/-- For a finite rank `r` with at least two letters, the free-basis word metric satisfies
+`Stage n L Δ τ` whenever the parameters satisfy `Const n L Δ τ` and `τ ≤ 1`. -/
+theorem stage_zero_rank [Nontrivial (Fin r)] {n : ℕ} {L Δ τ : ℝ} (hC : Const n L Δ τ)
+    (hτ : τ ≤ 1) : Stage n L Δ τ (wordDist (r := r)) where
   lhyp := by
-    refine ⟨⟨fun x => by simp [wd], fun x y => ?_, fun x y z => ?_, fun x y z w => ?_⟩,
+    refine ⟨⟨fun x => by simp [wordDist], fun x y => ?_, fun x y z => ?_, fun x y z w => ?_⟩,
       fun g x y => ?_⟩
-    · rw [wd, wd, ← (P₂).wordLength_inv, mul_inv_rev, inv_inv]
-    · unfold wd
+    · rw [wordDist, wordDist, ← (Pᵣ).wordLength_inv, mul_inv_rev, inv_inv]
+    · unfold wordDist
       rw [show x⁻¹ * z = x⁻¹ * y * (y⁻¹ * z) by group]
-      exact_mod_cast (P₂).wordLength_mul_le _ _
-    · unfold wd
-      rcases word_four_point x y z w with h | h
+      exact_mod_cast (Pᵣ).wordLength_mul_le _ _
+    · unfold wordDist
+      rcases word_four_point_rank x y z w with h | h
       · left; linarith
       · right; linarith
-    · rw [wd, wd, show (g * x)⁻¹ * (g * y) = x⁻¹ * y by group]
+    · rw [wordDist, wordDist, show (g * x)⁻¹ * (g * y) = x⁻¹ * y by group]
   geo x y t ht ht' := by
-    have hj : ⌊t⌋₊ ≤ (P₂).wordLength (x⁻¹ * y) := Nat.floor_le_of_le ht'
-    obtain ⟨a, ha, hb⟩ := exists_prefix P₂ _ _ hj
+    have hj : ⌊t⌋₊ ≤ (Pᵣ).wordLength (x⁻¹ * y) := Nat.floor_le_of_le ht'
+    obtain ⟨a, ha, hb⟩ := exists_prefix Pᵣ _ _ hj
     refine ⟨x * a, ?_, ?_⟩
-    · rw [wd, inv_mul_cancel_left, ha, abs_le]
+    · rw [wordDist, inv_mul_cancel_left, ha, abs_le]
       constructor <;> linarith [Nat.floor_le ht, Nat.lt_floor_add_one t]
-    · unfold wd
+    · unfold wordDist
       rw [inv_mul_cancel_left, ha, mul_inv_rev, mul_assoc, hb, Nat.cast_sub hj]
       linarith
   unbounded R := by
-    refine ⟨FreeGroup.of 0 ^ (⌈R⌉₊ + 1), ?_⟩
-    rw [wd, inv_one, one_mul]
-    have h := Nat.cast_le (α := ℝ) |>.mpr (le_wordLength_pow
-      (FreeGroup.of_ne_one (0 : Fin 2)) (⌈R⌉₊ + 1))
+    obtain ⟨i⟩ := (inferInstance : Nonempty (Fin r))
+    refine ⟨FreeGroup.of i ^ (⌈R⌉₊ + 1), ?_⟩
+    rw [wordDist, inv_one, one_mul]
+    have h := Nat.cast_le (α := ℝ) |>.mpr (le_wordLength_pow_rank
+      (FreeGroup.of_ne_one i) (⌈R⌉₊ + 1))
     push_cast at h
     linarith [Nat.le_ceil R]
   nonab := by
-    have hgen : ∀ i : Fin 2, wd 1 (FreeGroup.of i) ≤ 1 := by
+    have hgen : ∀ i : Fin r, wordDist 1 (FreeGroup.of i) ≤ 1 := by
       intro i
-      rw [wd, inv_one, one_mul]
-      have h : (P₂).wordLength (FreeGroup.of i) ≤ 1 :=
-        ((P₂).wordLength_le_iff _).2 ⟨[(i, true)], le_rfl, by simp [Group.Generators.wordProd]⟩
+      rw [wordDist, inv_one, one_mul]
+      have h : (Pᵣ).wordLength (FreeGroup.of i) ≤ 1 :=
+        ((Pᵣ).wordLength_le_iff _).2 ⟨[(i, true)], le_rfl, by simp [Group.Generators.wordProd]⟩
       exact_mod_cast h
-    refine ⟨FreeGroup.of 0, FreeGroup.of 1, hgen _, hgen _, fun h => ?_⟩
-    have e := congrArg FreeGroup.toWord h.eq
-    exact absurd e (by decide)
+    obtain ⟨i, j, hij⟩ := exists_pair_ne (Fin r)
+    exact ⟨FreeGroup.of i, FreeGroup.of j, hgen _, hgen _, fun h =>
+      hij (FreeGroup.eq_of_commute_of_of h)⟩
   lox h := by
     by_cases h1 : h = 1
     · left; simp [h1]
@@ -340,18 +316,46 @@ theorem stage_zero {n : ℕ} {L Δ τ : ℝ} (hC : Const n L Δ τ) (hτ : τ �
         simpa [mul_assoc] using this
       have h3 : q⁻¹ * h ^ m * q = (q⁻¹ * h * q) ^ m := by
         simpa using (conj_pow (a := q⁻¹) (b := h) (i := m)).symm
-      rw [wd, ← mul_assoc, h3]
-      have h4 : (m : ℝ) ≤ (P₂).wordLength ((q⁻¹ * h * q) ^ m) := by
-        exact_mod_cast le_wordLength_pow hc m
+      rw [wordDist, ← mul_assoc, h3]
+      have h4 : (m : ℝ) ≤ (Pᵣ).wordLength ((q⁻¹ * h * q) ^ m) := by
+        exact_mod_cast le_wordLength_pow_rank hc m
       exact (mul_le_of_le_one_left (Nat.cast_nonneg m) hτ).trans h4
   overlap g h x y hgx hgy hhx hhy hxy := by
-    unfold wd at *
+    unfold wordDist at *
     simp only [← mul_assoc] at hgx hgy hhx hhy
-    exact freeGroup_commute_of_overlap g h x y hgx hgy hhx hhy
+    exact commute_of_overlap_rank g h x y hgx hgy hhx hhy
       (by linarith [hC.Δ_ge, hC.L_ge])
   torsion u _ _ hu _ _ _ := by
     have hn := hC.odd.pos
     exact HasUniqueRoots.pow_left_injective hn.ne' (by simpa using hu)
+
+end Rank
+
+local notation "P₂" =>
+  (Group.Generators.mk FreeGroup.of (FreeGroup.closure_range_of (Fin 2)))
+
+theorem le_wordLength_pow {c : F} (hc : c ≠ 1) (m : ℕ) : m ≤ (P₂).wordLength (c ^ m) :=
+  le_wordLength_pow_rank hc m
+
+/-- Corollary of `MathlibExt.GroupTheory.HyperbolicGroupWanted.freeGroup_isDeltaHyperbolic_zero`:
+the four-point inequality for the free-basis word metric on the free group of rank two. -/
+theorem word_four_point (a b c e : F) :
+    ((P₂).wordLength (a⁻¹ * c) : ℝ) + (P₂).wordLength (b⁻¹ * e) ≤
+        (P₂).wordLength (a⁻¹ * b) + (P₂).wordLength (c⁻¹ * e) ∨
+      ((P₂).wordLength (a⁻¹ * c) : ℝ) + (P₂).wordLength (b⁻¹ * e) ≤
+        (P₂).wordLength (b⁻¹ * c) + (P₂).wordLength (a⁻¹ * e) :=
+  word_four_point_rank a b c e
+
+theorem freeGroup_commute_of_overlap {A : ℝ} (g h x y : F)
+    (hgx : ((P₂).wordLength (x⁻¹ * g * x) : ℝ) ≤ A) (hgy : ((P₂).wordLength (y⁻¹ * g * y) : ℝ) ≤ A)
+    (hhx : ((P₂).wordLength (x⁻¹ * h * x) : ℝ) ≤ A) (hhy : ((P₂).wordLength (y⁻¹ * h * y) : ℝ) ≤ A)
+    (hxy : 4 * A + 2 ≤ (P₂).wordLength (x⁻¹ * y)) : Commute g h :=
+  commute_of_overlap_rank g h x y hgx hgy hhx hhy hxy
+
+noncomputable def wd (x y : F) : ℝ := (P₂).wordLength (x⁻¹ * y)
+
+theorem stage_zero {n : ℕ} {L Δ τ : ℝ} (hC : Const n L Δ τ) (hτ : τ ≤ 1) :
+    Stage n L Δ τ wd := stage_zero_rank hC hτ
 
 -- Quotient data specified by their kernel and pullback length.
 def Realized (n : ℕ) (L Δ τ : ℝ) (ℓ : F → ℝ) (N : Subgroup F) : Prop :=
