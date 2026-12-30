@@ -26,6 +26,7 @@ import Mathlib.Probability.Independence.Process.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
@@ -450,14 +451,7 @@ private lemma lintegral_excess_le [IsProbabilityMeasure ν] (hζ : StronglyMeasu
     (lintegral_sixth_moment_le hζ hτ hq hκ0 hκ hA hR.ge m le_rfl) _).trans ?_
   rw [← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
-  have hexp : (1 + A / (m : ℝ)) ^ m ≤ Real.exp A := by
-    calc (1 + A / (m : ℝ)) ^ m ≤ Real.exp (A / m) ^ m := by
-          gcongr
-          linarith [Real.add_one_le_exp (A / (m : ℝ))]
-      _ = Real.exp A := by
-          rw [← Real.exp_nat_mul]
-          congr 1
-          field_simp
+  have hexp : (1 + A / (m : ℝ)) ^ m ≤ Real.exp A := Real.one_add_div_pow_le_exp (by linarith)
   have hcube : R ^ 3 ≤ 9 * (κ ^ 6 * m ^ 6 + κ ^ 3 * τ ^ 3 * m ^ 6 + m ^ 3 * τ ^ 6) := by
     have key : ∀ a b d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ d →
         (a + b + d) ^ 3 ≤ 9 * (a ^ 3 + b ^ 3 + d ^ 3) := fun a b d ha hb hd ↦ by
@@ -596,13 +590,19 @@ private lemma pointMeasure_apply {Ω : Type*} {n : ℕ} (count : Fin n → Ω �
       ∑ i, ∑ j ∈ Finset.range (count i ω), Measure.dirac (spike i j ω) s := by
   simp [pointMeasure]
 
+/-- If every `g m` is measurable and the random index `c` is measurable, with values in a countable
+type whose singletons are measurable, then `ω ↦ g (c ω) ω` is measurable. -/
+private lemma measurable_random_index {Ω ι β : Type*} [MeasurableSpace Ω] [MeasurableSpace ι]
+    [Countable ι] [MeasurableSingletonClass ι] [MeasurableSpace β] {c : Ω → ι} {g : ι → Ω → β}
+    (hc : Measurable c) (hg : ∀ m, Measurable (g m)) : Measurable fun ω ↦ g (c ω) ω :=
+  (measurable_from_prod_countable_right (f := fun p : ι × Ω ↦ g p.1 p.2) hg).comp
+    (hc.prodMk measurable_id)
+
 private lemma measurable_sum_range {Ω : Type*} [MeasurableSpace Ω] {c : Ω → ℕ}
     {g : ℕ → Ω → ℝ≥0∞} (hc : Measurable c) (hg : ∀ j, Measurable (g j)) :
-    Measurable fun ω ↦ ∑ j ∈ Finset.range (c ω), g j ω := by
-  have h : Measurable fun p : ℕ × Ω ↦ ∑ j ∈ Finset.range p.1, g j p.2 :=
-    measurable_from_prod_countable_right fun m ↦
-      Finset.measurable_fun_sum (Finset.range m) fun j _ ↦ hg j
-  exact h.comp (hc.prodMk measurable_id)
+    Measurable fun ω ↦ ∑ j ∈ Finset.range (c ω), g j ω :=
+  measurable_random_index (g := fun m ω ↦ ∑ j ∈ Finset.range m, g j ω) hc fun m ↦
+    Finset.measurable_fun_sum (Finset.range m) fun j _ ↦ hg j
 
 private lemma measurable_pointMeasure {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     {count : Fin n → Ω → ℕ} {spike : Fin n → ℕ → Ω → ℝ} (hc : ∀ i, Measurable (count i))
@@ -783,6 +783,12 @@ private lemma setIntegral_Icc_eq_add {f : ℝ → ℝ} (hf : Integrable f) {s t 
   rw [← Set.Icc_union_Ioc_eq_Icc s.coe_nonneg hst', setIntegral_union hd measurableSet_Ioc
     hf.integrableOn hf.integrableOn]
 
+/-- The mean total mass of the Poisson point process of a finite measure `μ` on `ℝ` is `μ(ℝ)`. -/
+private lemma lintegral_univ_poissonPointProcess (μ : Measure ℝ) [IsFiniteMeasure μ] :
+    ∫⁻ η, η Set.univ ∂(poissonPointProcess μ) = μ Set.univ := by
+  simpa using MathlibExt.Probability.PoissonPointProcess.lintegral_lintegral μ
+    (f := fun _ ↦ 1) measurable_const
+
 /-- The superposed observations form a Poisson point process with intensity `n λ`. -/
 private lemma map_pointMeasure_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {n : ℕ} (hn : 0 < n) {f : ℝ → ℝ} {Tmax : ℝ}
@@ -843,15 +849,12 @@ private lemma map_pointMeasure_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     have h3 := h1 0
     rw [hΛ0, h2] at h3
     simpa using h3
-  · have h1 := MathlibExt.Probability.PoissonPointProcess.lintegral_lintegral μ
-      (f := fun _ ↦ 1) measurable_const
-    have h2 := MathlibExt.Probability.PoissonPointProcess.lintegral_lintegral μ
+  · have h2 := MathlibExt.Probability.PoissonPointProcess.lintegral_lintegral μ
       (f := (Set.Iic (0 : ℝ)).indicator 1) (measurable_one.indicator measurableSet_Iic)
-    simp only [lintegral_one] at h1
     simp only [lintegral_indicator_one measurableSet_Iic, hμ0] at h2
     rw [lintegral_eq_zero_iff (Measure.measurable_coe measurableSet_Iic)] at h2
-    filter_upwards [ae_lt_top (Measure.measurable_coe .univ) (h1 ▸ measure_ne_top μ _), h2]
-      with η h3 h4
+    filter_upwards [ae_lt_top (Measure.measurable_coe .univ)
+      (lintegral_univ_poissonPointProcess μ ▸ measure_ne_top μ _), h2] with η h3 h4
     exact ⟨h3, h4⟩
   · have hle : ∀ l : Fin r, b l.castSucc ≤ b l.succ := fun l ↦ (hb Fin.castSucc_lt_succ).le
     have hdisj : Pairwise (Function.onFun Disjoint
@@ -1188,16 +1191,11 @@ private lemma spikeSum_sub (ω : Ω) (u v : Lp ℝ 2 (volume : Measure ℝ)) :
 private lemma measurable_norm_sum_range [MeasurableSpace Ω] {E : Type*} [NormedAddCommGroup E]
     {F : Fin n → ℕ → Ω → E} (hc : ∀ i, Measurable (count i))
     (hF : ∀ i j, StronglyMeasurable (F i j)) :
-    Measurable fun ω ↦ ‖∑ i, ∑ j ∈ Finset.range (count i ω), F i j ω‖ := by
-  have h1 : ∀ m : Fin n → ℕ, Measurable fun ω ↦ ‖∑ i, ∑ j ∈ Finset.range (m i), F i j ω‖ :=
-    fun m ↦ (Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦
-      Finset.stronglyMeasurable_fun_sum (Finset.range (m i)) fun j _ ↦ hF i j).norm.measurable
-  have h2 : Measurable fun p : (Fin n → ℕ) × Ω ↦
-      ‖∑ i, ∑ j ∈ Finset.range (p.1 i), F i j p.2‖ :=
-    measurable_from_prod_countable_right h1
-  have h3 : Measurable fun ω ↦ ((fun i ↦ count i ω), ω) :=
-    (Measurable.of_eval hc).prodMk measurable_id
-  exact h2.comp h3
+    Measurable fun ω ↦ ‖∑ i, ∑ j ∈ Finset.range (count i ω), F i j ω‖ :=
+  measurable_random_index (c := fun ω i ↦ count i ω)
+    (g := fun m ω ↦ ‖∑ i, ∑ j ∈ Finset.range (m i), F i j ω‖) (Measurable.of_eval hc) fun m ↦
+      (Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦
+        Finset.stronglyMeasurable_fun_sum (Finset.range (m i)) fun j _ ↦ hF i j).norm.measurable
 
 private lemma measurable_norm_spikeSum [MeasurableSpace Ω] (hc : ∀ i, Measurable (count i))
     (hs : ∀ i j, Measurable (spike i j)) (v : Lp ℝ 2 (volume : Measure ℝ)) :
@@ -1259,79 +1257,47 @@ private lemma oracle_pathwise {H : Finset ℝ} {κ : ℝ → ℝ → ℝ} {k s :
 
 /-! ### The excess of the centred sum as a measurable functional of the points -/
 
-open Classical in
-/-- The identity kernel on finite measures, and zero on infinite ones. -/
-private noncomputable def finitePart : Kernel (Measure ℝ) ℝ where
-  toFun η := if η Set.univ < ∞ then η else 0
-  measurable' := Measurable.ite (measurableSet_lt (Measure.measurable_coe .univ)
-    measurable_const) measurable_id measurable_const
+/-- The normalized measure `η / η(ℝ)`, a kernel of total mass at most one; its value is zero when
+`η` is zero or infinite. -/
+private noncomputable def normalizedKernel : Kernel (Measure ℝ) ℝ where
+  toFun η := (η Set.univ)⁻¹ • η
+  measurable' := Measure.measurable_of_measurable_coe _ fun _ hs ↦
+    (Measure.measurable_coe .univ).inv.mul (Measure.measurable_coe hs)
 
-private lemma finitePart_apply {η : Measure ℝ} (hη : η Set.univ < ∞) : finitePart η = η := by
-  change (if η Set.univ < ∞ then η else 0) = η
-  simp [hη]
-
-private lemma isSFiniteKernel_finitePart : IsSFiniteKernel finitePart := by
-  classical
-  let κ : ℕ → Kernel (Measure ℝ) ℝ := fun k ↦
-    { toFun := fun η ↦ if (k : ℝ≥0∞) ≤ η Set.univ ∧ η Set.univ < k + 1 then η else 0
-      measurable' := Measurable.ite
-        ((measurableSet_le measurable_const (Measure.measurable_coe .univ)).inter
-          (measurableSet_lt (Measure.measurable_coe .univ) measurable_const))
-        measurable_id measurable_const }
-  have hκ : ∀ k η, κ k η =
-      if (k : ℝ≥0∞) ≤ η Set.univ ∧ η Set.univ < k + 1 then η else 0 := fun _ _ ↦ rfl
-  refine ⟨⟨κ, fun k ↦ ⟨⟨k + 1, by finiteness, fun η ↦ ?_⟩⟩, ?_⟩⟩
-  · rw [hκ]
-    split_ifs with h
-    · exact h.2.le
-    · simp
-  · ext η s hs
-    rw [Kernel.sum_apply' _ _ hs]
-    simp_rw [hκ]
-    by_cases hη : η Set.univ < ∞
-    · rw [finitePart_apply hη]
-      obtain ⟨r, hr⟩ : ∃ r : ℝ≥0, (r : ℝ≥0∞) = η Set.univ :=
-        ⟨_, ENNReal.coe_toNNReal hη.ne⟩
-      have h1 : ∀ k : ℕ, ((k : ℝ≥0∞) ≤ η Set.univ ∧ η Set.univ < k + 1) ↔ ⌊r⌋₊ = k := fun k ↦ by
-        rw [← hr, Nat.floor_eq_iff zero_le]
-        norm_cast
-      simp_rw [h1]
-      rw [tsum_eq_single ⌊r⌋₊ fun k hk ↦ by simp [hk.symm]]
-      simp
-    · have h1 : finitePart η = 0 := by
-        change (if η Set.univ < ∞ then η else 0) = 0
-        simp [hη]
-      have h2 : η Set.univ = ∞ := not_lt_top_iff.1 hη
-      have h3 : ∀ k : ℕ, ¬ ((k : ℝ≥0∞) ≤ η Set.univ ∧ η Set.univ < k + 1) := fun k hk ↦ by
-        rw [h2] at hk
-        exact not_top_lt hk.2
-      simp [h1, h3]
+private lemma isFiniteKernel_normalizedKernel : IsFiniteKernel normalizedKernel :=
+  ⟨1, ENNReal.one_lt_top, fun η ↦ ENNReal.inv_mul_le_one (η Set.univ)⟩
 
 /-- The part of the squared norm of the centred sum of translates of `v` over the points of a
 finite counting measure that exceeds `a` times the number of points. -/
 private noncomputable def excess (v q : Lp ℝ 2 (volume : Measure ℝ)) (a : ℝ) (η : Measure ℝ) :
     ℝ≥0∞ :=
-  ENNReal.ofReal (‖∫ t, (shift t v - q) ∂(finitePart η)‖ ^ 2 - a * (η Set.univ).toReal)
+  ENNReal.ofReal (‖(η Set.univ).toReal • ∫ t, (shift t v - q) ∂(normalizedKernel η)‖ ^ 2 -
+    a * (η Set.univ).toReal)
 
 private lemma measurable_excess (v q : Lp ℝ 2 (volume : Measure ℝ)) (a : ℝ) :
     Measurable (excess v q a) := by
-  have := isSFiniteKernel_finitePart
+  have := isFiniteKernel_normalizedKernel
   have h1 : StronglyMeasurable fun t ↦ shift t v - q :=
     ((continuous_shift v).sub continuous_const).stronglyMeasurable
-  have h2 := (h1.integral_kernel (κ := finitePart)).norm.measurable
-  exact ((h2.pow_const 2).sub
-    ((Measure.measurable_coe .univ).ennreal_toReal.const_mul a)).ennreal_ofReal
+  have h2 : Measurable fun η : Measure ℝ ↦ (η Set.univ).toReal :=
+    (Measure.measurable_coe .univ).ennreal_toReal
+  exact (((h2.stronglyMeasurable.smul (h1.integral_kernel (κ := normalizedKernel))).norm.measurable
+    |>.pow_const 2).sub (h2.const_mul a)).ennreal_ofReal
 
 private lemma excess_sum_dirac {ι : Type*} (s : Finset ι) (T : ι → ℝ)
     (v q : Lp ℝ 2 (volume : Measure ℝ)) (a : ℝ) :
     excess v q a (∑ i ∈ s, Measure.dirac (T i)) =
       ENNReal.ofReal (‖∑ i ∈ s, (shift (T i) v - q)‖ ^ 2 - a * s.card) := by
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simp [excess]
   have h1 : (∑ i ∈ s, Measure.dirac (T i)) Set.univ = (s.card : ℝ≥0∞) := by simp
-  have h2 : (∑ i ∈ s, Measure.dirac (T i)) Set.univ < ∞ := by
-    rw [h1]
-    exact ENNReal.natCast_lt_top _
-  rw [excess, finitePart_apply h2, h1, ENNReal.toReal_natCast,
-    integral_finsetSum_measure fun i _ ↦ integrable_dirac (by finiteness)]
+  have h2 : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs.card_ne_zero
+  have h3 : normalizedKernel (∑ i ∈ s, Measure.dirac (T i)) =
+      (s.card : ℝ≥0∞)⁻¹ • ∑ i ∈ s, Measure.dirac (T i) := by
+    rw [← h1]
+    rfl
+  rw [excess, h3, h1, integral_smul_measure, ENNReal.toReal_inv, ENNReal.toReal_natCast,
+    smul_inv_smul₀ h2, integral_finsetSum_measure fun i _ ↦ integrable_dirac (by finiteness)]
   simp_rw [integral_dirac]
 
 private lemma excess_countingMeasure {m : ℕ} (x : Fin m → ℝ)
@@ -1389,10 +1355,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ} {count : F
 private lemma lintegral_totalCount (hN : Measurable (pointMeasure count spike))
     (hlaw : P.map (pointMeasure count spike) = poissonPointProcess μ) :
     ∫⁻ ω, (totalCount count ω : ℝ≥0∞) ∂P = μ Set.univ := by
-  have h1 := MathlibExt.Probability.PoissonPointProcess.lintegral_lintegral μ
-    (f := fun _ ↦ 1) measurable_const
-  simp only [lintegral_one] at h1
-  rw [← h1, ← hlaw, lintegral_map (Measure.measurable_coe .univ) hN]
+  rw [← lintegral_univ_poissonPointProcess, ← hlaw, lintegral_map (Measure.measurable_coe .univ) hN]
   simp_rw [pointMeasure_univ]
 
 private lemma lintegral_totalCount_sub_sq (hN : Measurable (pointMeasure count spike))
@@ -1534,15 +1497,16 @@ private lemma abs_inner_bias_le {K f g φ : ℝ → ℝ} {r : ℕ} {h : ℝ} (hr
   have hRc : Continuous R := by
     rw [hR]
     fun_prop
-  have hKR : Integrable fun u ↦ K u * R (h * u) := by
-    refine (hKr.const_mul (M * h ^ r)).mono'
-      (hK.aestronglyMeasurable.mul (hRc.comp (by fun_prop)).aestronglyMeasurable)
-      (ae_of_all _ fun u ↦ ?_)
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+  have hKRb : ∀ u, ‖K u * R (h * u)‖ ≤ M * h ^ r * (|u| ^ r * |K u|) := fun u ↦ by
     have h1 := hRb (h * u)
     rw [abs_mul, abs_of_pos hh, mul_pow] at h1
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     calc |K u| * |R (h * u)| ≤ |K u| * (M * (h ^ r * |u| ^ r)) := by gcongr
       _ = _ := by ring
+  have hKR : Integrable fun u ↦ K u * R (h * u) :=
+    (hKr.const_mul (M * h ^ r)).mono'
+      (hK.aestronglyMeasurable.mul (hRc.comp (by fun_prop)).aestronglyMeasurable)
+      (ae_of_all _ hKRb)
   have hKj : ∀ j ∈ Finset.range r, Integrable fun u ↦ u ^ j * K u := fun j hj ↦ by
     refine (hK.norm.add hKr).mono'
       ((by fun_prop : Continuous fun u : ℝ ↦ u ^ j).aestronglyMeasurable.mul
@@ -1601,15 +1565,10 @@ private lemma abs_inner_bias_le {K f g φ : ℝ → ℝ} {r : ℕ} {h : ℝ} (hr
     rw [integral_add hKR (integrable_finsetSum _ fun j hj ↦ (hKj j hj).const_mul _), hpoly,
       add_sub_cancel_right]
   rw [hmain, ← Real.norm_eq_abs]
-  refine (norm_integral_le_of_norm_le (hKr.const_mul (M * h ^ r)) (ae_of_all _ fun u ↦ ?_)).trans
+  refine (norm_integral_le_of_norm_le (hKr.const_mul (M * h ^ r)) (ae_of_all _ hKRb)).trans
     (le_of_eq ?_)
-  · rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-    have h1 := hRb (h * u)
-    rw [abs_mul, abs_of_pos hh, mul_pow] at h1
-    calc |K u| * |R (h * u)| ≤ |K u| * (M * (h ^ r * |u| ^ r)) := by gcongr
-      _ = _ := by ring
-  · rw [integral_const_mul, hM]
-    ring
+  rw [integral_const_mul, hM]
+  ring
 
 /-- The bias of a kernel of order `r` at bandwidth `h` is of order `h ^ r`. -/
 private lemma norm_bias_le {K f g : ℝ → ℝ} {r : ℕ} {h : ℝ} (hr : 0 < r) (hh : 0 < h)
@@ -1752,21 +1711,26 @@ private lemma lpNorm_double_smoothing (hKm : Measurable K) (hK : Integrable K)
   obtain ⟨hm, he⟩ := toLp_kernelEstimate (count := count) (spike := spike) hv ω
   rw [lpNorm_conv_sub (integrable_scaledKernel hK hh) hm, he, estimateVec, kernelVec_eq hv]
 
+/-- For a nonempty family `H`, the discrepancy is the maximum over `h' ∈ H` of the positive part of
+the distance between double and single smoothing minus the penalty at `h'`. -/
+private lemma discrepancy_eq_sup' (hH : H.Nonempty) (h : ℝ) :
+    discrepancy K η H count spike h = H.sup' hH fun h' ω ↦
+      max 0 (lpNorm ((scaledKernel K h ⋆ kernelEstimate K count spike h' ω) -
+        kernelEstimate K count spike h' ω) 2 - penalty K η count h' ω) := by
+  ext ω
+  rw [Finset.sup'_apply, Finset.sup'_eq_csSup_image, discrepancy]
+  congr 1
+  ext a
+  simp [eq_comm]
+
 private lemma le_discrepancy (hKm : Measurable K) (hK : Integrable K) (hK2 : MemLp K 2 volume)
     (hH : ∀ h ∈ H, 0 < h) {h h' : ℝ} (hh : h ∈ H) (hh' : h' ∈ H) (ω : Ω) :
     ‖smear (scaledKernel K h) (estimateVec K count spike ω h') - estimateVec K count spike ω h'‖ ≤
       discrepancy K η H count spike h ω + penalty K η count h' ω := by
-  rw [← lpNorm_double_smoothing hKm hK hK2 (hH h hh) (hH h' hh') ω, ← sub_le_iff_le_add]
-  refine (le_max_right 0 _).trans (le_csSup ?_ ⟨h', hh', rfl⟩)
-  have h1 : {a | ∃ h' ∈ H, a = max 0 (lpNorm
-      ((scaledKernel K h ⋆ kernelEstimate K count spike h' ω) -
-        kernelEstimate K count spike h' ω) 2 - penalty K η count h' ω)} =
-      (fun h' ↦ max 0 (lpNorm ((scaledKernel K h ⋆ kernelEstimate K count spike h' ω) -
-        kernelEstimate K count spike h' ω) 2 - penalty K η count h' ω)) '' (H : Set ℝ) := by
-    ext a
-    simp [eq_comm]
-  rw [h1]
-  exact (H.finite_toSet.image _).bddAbove
+  have hne : H.Nonempty := ⟨h, hh⟩
+  rw [← lpNorm_double_smoothing hKm hK hK2 (hH h hh) (hH h' hh') ω, ← sub_le_iff_le_add,
+    discrepancy_eq_sup' hne, Finset.sup'_apply]
+  exact Finset.le_sup'_of_le _ hh' (le_max_right _ _)
 
 private lemma discrepancy_le (hKm : Measurable K) (hK : Integrable K) (hK2 : MemLp K 2 volume)
     (hH : ∀ h ∈ H, 0 < h) {h : ℝ} (hh : h ∈ H) (ω : Ω) {a : ℝ} (ha : 0 ≤ a)
@@ -1793,15 +1757,7 @@ private lemma measurable_discrepancy [MeasurableSpace Ω] (hc : ∀ i, Measurabl
     (hK2 : MemLp K 2 volume) (hH : ∀ h ∈ H, 0 < h) {h : ℝ} (hh : h ∈ H) :
     Measurable (discrepancy K η H count spike h) := by
   have hne : H.Nonempty := ⟨h, hh⟩
-  have h1 : discrepancy K η H count spike h = H.sup' hne fun h' ω ↦
-      max 0 (lpNorm ((scaledKernel K h ⋆ kernelEstimate K count spike h' ω) -
-        kernelEstimate K count spike h' ω) 2 - penalty K η count h' ω) := by
-    ext ω
-    rw [Finset.sup'_apply, Finset.sup'_eq_csSup_image, discrepancy]
-    congr 1
-    ext a
-    simp [eq_comm]
-  rw [h1]
+  rw [discrepancy_eq_sup' hne]
   refine Finset.measurable_sup' _ fun h' hh' ↦ measurable_const.max
     (Measurable.sub ?_ (measurable_penalty hc h'))
   have h2 : ∀ ω, lpNorm ((scaledKernel K h ⋆ kernelEstimate K count spike h' ω) -
@@ -1897,20 +1853,8 @@ private lemma lintegral_excess_pointMeasure_le {Ω : Type*} [MeasurableSpace Ω]
     exact (congrArg ENNReal.ofReal (by ring)).le
 
 private lemma sum_inv_sq_le (M : ℕ) : ∑ D ∈ Finset.Icc 1 M, ((D : ℝ)⁻¹) ^ 2 ≤ 2 := by
-  have h : ∑ D ∈ Finset.Icc 1 M, ((D : ℝ)⁻¹) ^ 2 ≤ 2 - 2 / (M + 1) := by
-    induction M with
-    | zero => norm_num
-    | succ M ih =>
-      rw [Finset.sum_Icc_succ_top (by omega)]
-      have h1 : (((M + 1 : ℕ) : ℝ)⁻¹) ^ 2 ≤ 2 / (M + 1) - 2 / ((M + 1 : ℕ) + 1) := by
-        push_cast
-        rw [inv_pow, div_sub_div _ _ (by positivity) (by positivity), inv_eq_one_div,
-          div_le_div_iff₀ (by positivity) (by positivity)]
-        have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-        nlinarith [mul_nonneg hM hM, mul_nonneg hM (mul_nonneg hM hM)]
-      linarith
-  have h2 : (0 : ℝ) ≤ 2 / (M + 1) := by positivity
-  linarith
+  have h := sum_Ioo_inv_sq_le (α := ℝ) 0 (M + 1)
+  simpa [← Finset.Icc_add_one_sub_one_eq_Ioo] using h
 
 private lemma grid_pos_le_one {δ : ℝ} {n : ℕ} {h : ℝ} (hh : h ∈ reciprocalGrid δ n) :
     0 < h ∧ h ≤ 1 := by
