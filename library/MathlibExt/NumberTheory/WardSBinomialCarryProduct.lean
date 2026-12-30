@@ -15,61 +15,16 @@ import Mathlib.Algebra.EuclideanDomain.Basic
 import Mathlib.Algebra.EuclideanDomain.Field
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.Normed.Field.Lemmas
-
-private theorem card_filter_dvd_Icc (b t : Nat) (hb : 0 < b) :
-    ((Finset.Icc 1 t).filter (fun i => b ∣ i)).card = t / b := by
-  have h1 : ((Finset.Icc 1 t).filter (fun i => b ∣ i)) =
-      (Finset.Icc 1 (t / b)).image (fun k => b * k) := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image]
-    constructor
-    · intro h
-      obtain ⟨⟨h1x, hxt⟩, hdvd⟩ := h
-      obtain ⟨c, hc⟩ := hdvd
-      have hcpos : 0 < c := by
-        by_contra hcon
-        have hc0 : c = 0 := Nat.eq_zero_of_not_pos hcon
-        subst hc0
-        simp at hc
-        omega
-      have hbt : b * c ≤ t := by omega
-      have hcle : c ≤ t / b := by
-        rw [Nat.le_div_iff_mul_le hb]
-        calc c * b = b * c := by ring
-        _ ≤ t := hbt
-      exact ⟨c, ⟨hcpos, hcle⟩, by omega⟩
-    · intro h
-      obtain ⟨c, ⟨hc1, hc2⟩, rfl⟩ := h
-      have hpos : 0 < b * c := Nat.mul_pos hb hc1
-      have h11 : b * c ≤ b * (t / b) := Nat.mul_le_mul_left b hc2
-      have h2 : b * (t / b) ≤ t := Nat.mul_div_le t b
-      have hle : b * c ≤ t := le_trans h11 h2
-      exact ⟨⟨hpos, hle⟩, ⟨c, rfl⟩⟩
-  rw [h1]
-  rw [Finset.card_image_of_injective]
-  · rw [Nat.card_Icc, Nat.add_sub_cancel]
-  · intro a1 a2 h
-    simp only at h
-    exact Nat.mul_left_cancel hb h
+import Mathlib.Data.Nat.Factorization.Basic
 
 private theorem divisors_eq_filter_Icc (i t : Nat) (h1i : 1 ≤ i) (hit : i ≤ t) :
     Nat.divisors i = (Finset.Icc 1 t).filter (fun d => d ∣ i) := by
   ext d
-  simp only [Nat.mem_divisors, Finset.mem_filter, Finset.mem_Icc]
+  rw [Finset.mem_filter, Finset.mem_Icc]
   constructor
-  · intro h
-    obtain ⟨hdvd, hi0⟩ := h
-    have hdpos : 0 < d := by
-      by_contra hcon
-      have hd0 : d = 0 := Nat.eq_zero_of_not_pos hcon
-      subst hd0
-      simp at hdvd
-      omega
-    have hdle : d ≤ i := Nat.le_of_dvd (by omega) hdvd
-    exact ⟨⟨hdpos, le_trans hdle hit⟩, hdvd⟩
-  · intro h
-    obtain ⟨⟨_, _⟩, hdvd⟩ := h
-    exact ⟨hdvd, by omega⟩
+  · intro hd
+    exact ⟨⟨Nat.pos_of_mem_divisors hd, (Nat.divisor_le hd).trans hit⟩, (Nat.mem_divisors.mp hd).1⟩
+  · exact fun hd => Nat.mem_divisors.mpr ⟨hd.2, Nat.one_le_iff_ne_zero.mp h1i⟩
 
 private theorem ffact_eq (s f : Nat → Int)
     (hf : ∀ k, 0 < k → f k = ∏ d ∈ Nat.divisors k, s d) (t : Nat) :
@@ -85,13 +40,10 @@ private theorem ffact_eq (s f : Nat → Int)
   rw [step1]
   rw [Finset.prod_comm]
   apply Finset.prod_congr rfl
-  intro b hb
-  simp only [Finset.mem_Icc] at hb
-  have hbpos : 0 < b := by omega
-  have h2 : (∏ i ∈ Finset.Icc 1 t, (if b ∣ i then s b else 1))
-      = ∏ i ∈ (Finset.Icc 1 t).filter (fun i => b ∣ i), s b := by
-    rw [Finset.prod_filter]
-  rw [h2, Finset.prod_const, card_filter_dvd_Icc b t hbpos]
+  intro b _
+  rw [← Finset.prod_filter, Finset.prod_const,
+    show Finset.Icc 1 t = Finset.Ioc 0 t from Finset.Icc_add_one_left_eq_Ioc 0 t,
+    Nat.Ioc_filter_dvd_card_eq_div]
 
 private theorem carry_eq (n m b : Nat) (hb : 0 < b) :
     (n + m) / b = n / b + m / b + (n % b + m % b) / b := by
