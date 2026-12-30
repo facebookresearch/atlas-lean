@@ -9,7 +9,9 @@ Status (18 December 2026): the boundary-flux form for a bounded open region with
 - [Reynolds transport theorem in boundary-flux form](reynolds-transport-theorem-flux-form.md)
 - [Conservative momentum balance with variable density and forcing](conservative-momentum-balance-with-variable-density.md)
 - [Kinetic energy flux and body-force work](kinetic-energy-flux-and-body-force-work.md)
-- [Capillary traction at a viscous interface and a free surface](capillary-traction-at-a-viscous-interface.md)
+- [Surface divergence of an isotropic surface tension](surface-divergence-of-an-isotropic-surface-tension.md)
+- [Traction jump across a viscous interface with surface tension](traction-jump-across-an-interface-with-surface-tension.md)
+- [Traction at a free surface with surface tension](traction-at-a-free-surface-with-surface-tension.md)
 
 - [Fluid dynamics curriculum](fluid-dynamics-curriculum.md)
 
