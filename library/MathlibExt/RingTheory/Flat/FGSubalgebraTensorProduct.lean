@@ -40,6 +40,7 @@ import Mathlib.RingTheory.IsTensorProduct
 import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.Localization.LocalizationLocalization
 import Mathlib.RingTheory.Spectrum.Prime.Topology
+import Mathlib.RingTheory.TensorProduct.DirectLimitFG
 import MathlibExt.RingTheory.Flat.OpenFlatLocus
 import MathlibExt.RingTheory.Flat.FGSubalgebraLocalization
 
@@ -242,73 +243,6 @@ private theorem V_mono {E E' : Subalgebra R₀ R} (h : E ≤ E') : V (B₀ := B�
   rw [comap_lv_eq]
   exact hP
 
-private theorem exists_fg_mem_range_lv (b : R ⊗[R₀] B₀) :
-    ∃ E : Subalgebra R₀ R, E.FG ∧ b ∈ Set.range (lv (B₀ := B₀) E) := by
-  induction b using TensorProduct.inductionOn with
-  | tmul r b =>
-    refine ⟨Algebra.adjoin R₀ {r}, ⟨{r}, by simp⟩, ?_⟩
-    refine ⟨⟨r, Algebra.subset_adjoin (Set.mem_singleton r)⟩ ⊗ₜ b, ?_⟩
-    simp [lv]
-  | add x y hx hy =>
-    obtain ⟨E, hE, x', hx'⟩ := hx
-    obtain ⟨E', hE', y', hy'⟩ := hy
-    refine ⟨E ⊔ E', hE.sup hE',
-      tr (le_sup_left : E ≤ E ⊔ E') x' + tr (le_sup_right : E' ≤ E ⊔ E') y', ?_⟩
-    rw [map_add, lv_tr, lv_tr, hx', hy']
-
-private lemma lv_eq_rTensor (E : Subalgebra R₀ R) (x : ↥E ⊗[R₀] B₀) :
-    lv E x = LinearMap.rTensor B₀ E.val.toLinearMap x := rfl
-
-private lemma tr_eq_rTensor {E E' : Subalgebra R₀ R} (h : E ≤ E') (x : ↥E ⊗[R₀] B₀) :
-    tr h x = LinearMap.rTensor B₀ (Subalgebra.inclusion h).toLinearMap x := rfl
-
-private theorem exists_fg_tr_eq_zero {E : Subalgebra R₀ R} (hE : E.FG) (x : ↥E ⊗[R₀] B₀)
-    (hx : lv E x = 0) : ∃ E' : Subalgebra R₀ R, ∃ h : E ≤ E', E'.FG ∧ tr h x = 0 := by
-  classical
-  obtain ⟨S, hS⟩ := TensorProduct.exists_finset x
-  set N : Submodule R₀ R :=
-    Submodule.span R₀ ((fun i => (i.1 : R)) '' (S : Set (↥E × B₀))) with hNdef
-  have hNfg : N.FG := Submodule.fg_span ((S.finite_toSet).image _)
-  have hNE : ∀ n ∈ N, n ∈ E := by
-    intro n hn
-    have : N ≤ Subalgebra.toSubmodule E := by
-      rw [hNdef, Submodule.span_le]
-      rintro _ ⟨i, _, rfl⟩
-      exact i.1.2
-    exact this hn
-  let ι : N →ₗ[R₀] ↥E :=
-    { toFun := fun n => ⟨n.1, hNE n.1 n.2⟩
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  have hmemN : ∀ i ∈ S, (i.1 : R) ∈ N := fun i hi =>
-    Submodule.subset_span ⟨i, hi, rfl⟩
-  let xN : N ⊗[R₀] B₀ := ∑ i ∈ S.attach, (⟨(i.1.1 : R), hmemN i.1 i.2⟩ : N) ⊗ₜ i.1.2
-  have hxN : LinearMap.rTensor B₀ ι xN = x := by
-    simp only [xN, map_sum, LinearMap.rTensor_tmul]
-    conv_rhs => rw [hS, ← Finset.sum_attach]
-    rfl
-  have hval : N.subtype = E.val.toLinearMap ∘ₗ ι := by ext; rfl
-  have h0 : LinearMap.rTensor B₀ N.subtype xN = LinearMap.rTensor B₀ N.subtype 0 := by
-    rw [map_zero, hval, LinearMap.rTensor_comp, LinearMap.comp_apply, hxN, ← lv_eq_rTensor, hx]
-  obtain ⟨N', hN'fg, hNN', hzero⟩ := Submodule.FG.exists_rTensor_fg_inclusion_eq (M := B₀) hNfg h0
-  rw [map_zero] at hzero
-  obtain ⟨t, ht⟩ := hN'fg
-  refine ⟨E ⊔ Algebra.adjoin R₀ (t : Set R), le_sup_left, hE.sup ⟨t, rfl⟩, ?_⟩
-  have hN'E : ∀ n ∈ N', n ∈ E ⊔ Algebra.adjoin R₀ (t : Set R) := by
-    intro n hn
-    rw [← ht] at hn
-    exact (le_sup_right : Algebra.adjoin R₀ (t : Set R) ≤ E ⊔ Algebra.adjoin R₀ (t : Set R))
-      (Algebra.span_le_adjoin R₀ _ hn)
-  let ι' : N' →ₗ[R₀] ↥(E ⊔ Algebra.adjoin R₀ (t : Set R)) :=
-    { toFun := fun n => ⟨n.1, hN'E n.1 n.2⟩
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  have hcomp : (Subalgebra.inclusion (le_sup_left :
-      E ≤ E ⊔ Algebra.adjoin R₀ (t : Set R))).toLinearMap ∘ₗ ι =
-      ι' ∘ₗ Submodule.inclusion hNN' := by ext; rfl
-  rw [tr_eq_rTensor, ← hxN, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp, hcomp,
-    LinearMap.rTensor_comp, LinearMap.comp_apply, hzero, map_zero]
-
 end Levels
 
 section Noetherian
@@ -383,7 +317,7 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     rw [← this, htop]; trivial
   obtain ⟨n, c, a, hsum⟩ := Submodule.mem_span_set'.mp h1
   have hlift : ∀ i : Fin n, ∃ E : Subalgebra R₀ R, E.FG ∧ c i ∈ Set.range (lv (B₀ := B₀) E) :=
-    fun i => exists_fg_mem_range_lv (c i)
+    fun i => TensorProduct.Algebra.exists_of_fg (c i)
   choose F hF hcF using hlift
   let E₂ : Subalgebra R₀ R := E₁ ⊔ Finset.univ.sup F
   have h12 : E₁ ≤ E₂ := le_sup_left
@@ -403,13 +337,15 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     rw [← hsum]
     simp [smul_eq_mul]
   obtain ⟨E₃, h23, hE₃, hker⟩ :=
-    exists_fg_tr_eq_zero hE₂ (w - 1) (by rw [map_sub, hw1, map_one, sub_self])
+    TensorProduct.Algebra.eq_of_fg_of_subtype_eq hE₂ (t := w) (t' := 1)
+      (show lv E₂ w = lv E₂ 1 by rw [hw1, map_one])
   refine ⟨E₃, hE₃, hs.trans (h12.trans h23 : E₁ ≤ E₃), ?_⟩
   have h13 : E₁ ≤ E₃ := h12.trans h23
   have htop₃ : 𝔞.map (tr (B₀ := B₀) h13) = ⊤ := by
     rw [Ideal.eq_top_iff_one]
     have : tr h23 w = 1 := by
-      rw [map_sub, map_one, sub_eq_zero] at hker; exact hker
+      change tr h23 w = tr h23 1 at hker
+      rw [hker, map_one]
     rw [← this]
     have hle : (𝔞.map (tr (B₀ := B₀) h12)).map (tr h23) ≤ 𝔞.map (tr h13) := by
       refine Ideal.map_le_iff_le_comap.mpr (Ideal.map_le_iff_le_comap.mpr fun x hx => ?_)
