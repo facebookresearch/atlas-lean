@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsHybridBoundPrimeDi
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsPrimeHybridBound
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsLtSixteenIffProdFirstPrimesLt
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsRamifiedBoundPrimeDivisors
+public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsMemLineProblemOfGeneralPrimeSieve
 
 namespace MetaMathlibExt
 
@@ -58,47 +59,6 @@ public theorem_wanted mem_lineProblem_of_modified_prime_sieve {q n : ℕ}
               ((S.card : ℚ) - 1 + 2 * (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)) + 1 - 1 / (l : ℚ)) /
             (((∏ ρ ∈ (q ^ n - 1).primeFactors \ insert l S, ρ).totient : ℚ) *
               (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) - 1 / (l : ℚ)) - 1) ^ 2 < q)
-    (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
-    (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
-    (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
-    ∃ a : K, IsPrimitiveRoot (algebraMap K L a * γ₂ + γ₁) (Fintype.card L - 1)
-
-/-- **General prime sieve for the line problem.** Let $q$ and $n$ be natural numbers, let $\omega$
-be the number of distinct prime factors of $q^n - 1$, and let $S$ and $T$ be disjoint sets of prime
-factors of $q^n - 1$, with $s = |S|$ and $r = |T|$. Let $k$ be the product of the prime factors of
-$q^n - 1$ that lie in neither $S$ nor $T$, and put $\delta = 1 - \sum_{\rho \in S} 1/\rho$,
-$\varepsilon = \sum_{l \in T} 1/l$ and $\mu = \varphi(k)/k$, where $\varphi$ is Euler's totient
-function. Suppose that $\delta\mu > \varepsilon$ and
-$$
-q > (n - 1)^2 \left(\frac{2^{\omega - s - r} \mu (s - 1 + 2\delta) - \delta\mu + r -
-\varepsilon}{\delta\mu - \varepsilon}\right)^2.
-$$
-Then for all finite fields $K$ and $L$ with $L$ an extension of $K$, $|K| = q$ and $[L : K] = n$,
-and all nonzero $\gamma_1, \gamma_2 \in L$ with $K(\gamma_1/\gamma_2) = L$, there is $a \in K$
-such that $a\gamma_2 + \gamma_1$ generates the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 7 (`integers-2026-A95-prop-7`), quoting Bailey, Cohen, Sutherland and
-Trudgian, Lemma 1. -/
-public theorem_wanted mem_lineProblem_of_general_prime_sieve {q n : ℕ}
-    (S T : Finset ℕ) (hS : S ⊆ (q ^ n - 1).primeFactors) (hT : T ⊆ (q ^ n - 1).primeFactors)
-    (hST : Disjoint S T)
-    (hδε : ∑ l ∈ T, (1 : ℚ) / l < (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-      (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-        (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)))
-    (hbound : ((n : ℚ) - 1) ^ 2 *
-        ((2 ^ ((q ^ n - 1).primeFactors.card - S.card - T.card) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) *
-              ((S.card : ℚ) - 1 + 2 * (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)) -
-            (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) +
-            T.card - ∑ l ∈ T, (1 : ℚ) / l) /
-          ((1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) -
-            ∑ l ∈ T, (1 : ℚ) / l)) ^ 2 < q)
     (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
     (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
     (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
