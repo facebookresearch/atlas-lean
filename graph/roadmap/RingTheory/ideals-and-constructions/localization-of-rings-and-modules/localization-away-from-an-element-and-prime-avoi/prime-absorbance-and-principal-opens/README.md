@@ -14,7 +14,8 @@ Prime absorbance asks what happens when an intersection of prime ideals is conta
 
 - [Two topological tests for prime absorbance](open-sets-and-flat-topology.md)
 - [Two descending chain conditions from prime absorbance](descending-chains.md)
-- [Prime absorbance implies finitely many maximal ideals](finitely-many-maximal-ideals.md)
+- [Quasicompactness of the maximal ideal subspace](quasicompactness-of-the-maximal-ideal-subspace.md)
+- [Finiteness of the maximal spectrum under prime absorbance](finiteness-of-the-maximal-spectrum-under-prime-absorbance.md)
 
 ## Related results
 
