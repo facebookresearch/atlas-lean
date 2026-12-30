@@ -679,21 +679,6 @@ private noncomputable def adjPrecompLeftIso (alg : T.Algebra) :
     (Category.comp_id _).trans (hL.trans hLa)
   exact hLHS.trans hRHS.symm
 
-/-- For a monad T on C and T-algebra alg=(A,a), the forward underlying natural transformation of
-adjPrecompLeftIso(alg) is the identity of the constant functor at A. It compares the
-precomposed adjunction left module with the left module of the restricted algebra. -/
-@[simp]
-private theorem adjPrecompLeftIso_hom_f (alg : T.Algebra) :
-    (adjPrecompLeftIso (T := T) alg).hom.f = 𝟙 _ := rfl
-
-/-- Let T be a monad on C and X ∈ C. The underlying component at X of the reflexive isomorphism of
-the adjunction right module postcomposed with T.forget is the identity. Its object is the
-forgotten free carrier T(X). -/
-private theorem adjRightRefl_f_app (X : C) :
-    (((Iso.refl ((adjRightModule T.adj).postcomp T.forget)).hom).f.app X) =
-      𝟙 _ :=
-  rfl
-
 /-- For a monad T on C, T-algebra alg, and n ∈ ℕ, combine the bar precomposition isomorphism for
 the constant index at alg with the left-module comparison to the restricted algebra. After
 evaluation at the unique discrete point, its forward degree-n component is the identity. The
@@ -705,48 +690,8 @@ private theorem adjBridgeThird_hom_app (alg : T.Algebra) (n : ℕ) :
         (twoSidedBarIso (Iso.refl _) (adjPrecompLeftIso alg)))
       resolutionEvalPoint).hom.app
       (Opposite.op (SimplexCategory.mk n)) = 𝟙 _ := by
-  have h1 : (((twoSidedBarPrecompWhiskerIso (adjConstAlg alg)
-        ((adjRightModule T.adj).postcomp T.forget)
-        (adjLeftModule T.adj)).hom.app
-      (Opposite.op (SimplexCategory.mk n))).app
-      (Discrete.mk PUnit.unit)) = 𝟙 _ :=
-    twoSidedBarPrecompWhiskerIso_hom_app_app_id _ _ _ _ _
-  have h2 : ((barMap (Iso.refl ((adjRightModule T.adj).postcomp T.forget)).hom
-        (adjPrecompLeftIso alg).hom n).app
-      (Discrete.mk PUnit.unit)) = 𝟙 _ := by
-    rw [barMap_app, adjRightRefl_f_app, adjPrecompLeftIso_hom_f,
-      NatTrans.id_app]
-    -- Term-mode close: `rw`/`simp` never match the `map_id` redex under the
-    -- reducible `monadPow` unfolding, so supply fully-applied instances and
-    -- assemble by congruence (cf. `hL`/`hR` below for `adjDataAug`).
-    have eMap := Functor.map_id (T.adj.toMonad.monadPow n)
-      ((adjConstAlg alg ⋙ (adjLeftModule T.adj).functor).obj
-        { as := PUnit.unit })
-    have eOut := Functor.map_id
-      ((adjRightModule T.adj).postcomp T.forget).functor
-      ((T.adj.toMonad.monadPow n).obj
-        ((adjConstAlg alg ⋙ (adjLeftModule T.adj).functor).obj
-          { as := PUnit.unit }))
-    exact (((congrArg (fun m =>
-        ((adjRightModule T.adj).postcomp T.forget).functor.map m ≫ 𝟙 _)
-        eMap).trans
-      (congrArg (fun m => m ≫ 𝟙 _) eOut)).trans (Category.comp_id _))
-  have hsplit : (Functor.isoWhiskerRight
-      ((twoSidedBarPrecompWhiskerIso (adjConstAlg alg)
-        ((adjRightModule T.adj).postcomp T.forget) (adjLeftModule T.adj)) ≪≫
-        (twoSidedBarIso (Iso.refl _) (adjPrecompLeftIso alg)))
-      resolutionEvalPoint).hom.app
-      (Opposite.op (SimplexCategory.mk n)) =
-      (((twoSidedBarPrecompWhiskerIso (adjConstAlg alg)
-        ((adjRightModule T.adj).postcomp T.forget)
-        (adjLeftModule T.adj)).hom.app
-      (Opposite.op (SimplexCategory.mk n))).app
-      (Discrete.mk PUnit.unit)) ≫
-      ((barMap (Iso.refl ((adjRightModule T.adj).postcomp T.forget)).hom
-        (adjPrecompLeftIso alg).hom n).app
-      (Discrete.mk PUnit.unit)) := rfl
-  rw [hsplit, h1, h2]
-  exact Category.id_comp _
+  change _ ≫ (T.map ((monadPow T.adj.toMonad n).map (𝟙 alg.A)) ≫ 𝟙 _) = 𝟙 _
+  simp [adjConstAlg]
 
 /-- Let T be a monad on C and alg a T-algebra. The forgotten-right-module adjunction bar evaluated
 at alg is isomorphic to the underlying simplicial object of adjEvaluatedAugmented(alg). The
@@ -1297,124 +1242,15 @@ theorem adjToEMComparison_obj_zero (alg : T.Algebra) :
         (Opposite.op (SimplexCategory.mk 0)) :=
   adjToEMComparison_obj_zero_aux alg
 
-/-- Let T be a monad on C and alg a T-algebra. The zero-degree simplicial component of
-adjToEMComparison(alg) equals eqToHom of the equality between its source and target
-zero-degree terms. This equality is adjToEMComparison_obj_zero(alg). -/
-private theorem adjToEMComparison_left_zero_aux (alg : T.Algebra) :
-    ((adjToEMComparison alg).left).app
-      (Opposite.op (SimplexCategory.mk 0)) =
-      eqToHom (adjToEMComparison_obj_zero alg) := by
-  have hEq : eqToHom (adjToEMComparison_obj_zero (T := T) alg) = 𝟙 _ := rfl
-  have hFL0 : (((adjLeftIso (T := T) alg).hom.f).app
-      (Discrete.mk PUnit.unit)) = 𝟙 _ := rfl
-  have hFR0 : ∀ (X : C), (((adjRightIso (T := T)).hom.f).app X) = 𝟙 _ :=
-    fun X => rfl
-  have hPowHom0 : ∀ (X : C),
-      (monadPowHom (adjMonadHom (T := T)) 0).app X = 𝟙 X :=
-    fun X => rfl
-  have hPowMap : ∀ (X : C),
-      (monadPow T.adj.toMonad 0).map (𝟙 X) = 𝟙 X :=
-    fun X => rfl
-  have hPoint : (barMap (adjRightIso (T := T)).hom
-      (adjLeftIso (T := T) alg).hom 0 ≫
-      barChangeMap (adjMonadHom (T := T)) (emRightModule.postcomp T.forget)
-        (algebraLeftModule alg) 0).app (Discrete.mk PUnit.unit) = 𝟙 _ := by
-    -- Term-mode: `rfl` bridges the `barMap`/`barChangeMap` unfolding gap
-    -- (default transparency; `rw`/`simp` motives re-check at implicit
-    -- transparency and misfire here). Every propositional step below is a
-    -- closed `congrArg`/`trans` over morphisms in `C`.
-    have eL : (barMap (adjRightIso (T := T)).hom
-        (adjLeftIso (T := T) alg).hom 0 ≫
-        barChangeMap (adjMonadHom (T := T)) (emRightModule.postcomp T.forget)
-          (algebraLeftModule alg) 0).app (Discrete.mk PUnit.unit)
-        = (((((adjRightModule T.adj).postcomp T.forget).functor.map
-            ((monadPow T.adj.toMonad 0).map
-              (((adjLeftIso (T := T) alg).hom.f).app
-                (Discrete.mk PUnit.unit))) ≫
-            (((adjRightIso (T := T)).hom.f).app _)) ≫
-          (emRightModule.postcomp T.forget).functor.map
-            ((monadPowHom (adjMonadHom (T := T)) 0).app
-              ((algebraLeftModule alg).functor.obj
-                (Discrete.mk PUnit.unit))))) := rfl
-    have q1 : (monadPow T.adj.toMonad 0).map
-        (((adjLeftIso (T := T) alg).hom.f).app
-          (Discrete.mk PUnit.unit)) = 𝟙 _ :=
-      (congrArg ((monadPow T.adj.toMonad 0).map) hFL0).trans (hPowMap _)
-    have qR : (((adjRightModule T.adj).postcomp T.forget).functor.map
-        ((monadPow T.adj.toMonad 0).map
-          (((adjLeftIso (T := T) alg).hom.f).app
-            (Discrete.mk PUnit.unit)))) = 𝟙 _ :=
-      (congrArg (((adjRightModule T.adj).postcomp T.forget).functor.map)
-        q1).trans (Functor.map_id _ _)
-    have sMid : ((adjRightModule T.adj).postcomp T.forget).functor.map
-          ((monadPow T.adj.toMonad 0).map
-            (((adjLeftIso (T := T) alg).hom.f).app (Discrete.mk PUnit.unit)))
-          ≫ (((adjRightIso (T := T)).hom.f).app ((monadPow T.adj.toMonad 0).obj
-            (((leftModuleRestrictAlongHom (adjMonadHom (T := T))).obj
-              (algebraLeftModule alg)).A.obj
-              (Discrete.mk PUnit.unit)))) = 𝟙 _ :=
-      ((congrArg (· ≫ _) qR).trans (congrArg (𝟙 _ ≫ ·) (hFR0 _))).trans
-        (Category.comp_id _)
-    rw [sMid] at eL
-    have hPH : (monadPowHom (adjMonadHom (T := T)) 0).app
-        ((algebraLeftModule alg).functor.obj
-          (Discrete.mk PUnit.unit)) = 𝟙 _ :=
-      hPowHom0 _
-    rw [hPH] at eL
-    have hRem : ((emRightModule.postcomp T.forget).functor.map
-        (𝟙 ((monadPow T.adj.toMonad 0).obj
-          ((algebraLeftModule alg).functor.obj (Discrete.mk PUnit.unit))))) =
-        𝟙 _ :=
-      Functor.map_id _ _
-    have hStep : (𝟙 (((adjRightModule T.adj).postcomp T.forget).functor.obj
-          ((monadPow T.adj.toMonad 0).obj
-            ((algebraLeftModule (adjAlg alg)).A.obj (Discrete.mk PUnit.unit))))
-          ≫ (emRightModule.postcomp T.forget).functor.map
-            (𝟙 ((monadPow T.adj.toMonad 0).obj
-              ((algebraLeftModule alg).functor.obj
-                (Discrete.mk PUnit.unit))))) =
-        𝟙 (((adjRightModule T.adj).postcomp T.forget).functor.obj
-          ((monadPow T.adj.toMonad 0).obj
-            ((algebraLeftModule (adjAlg alg)).A.obj (Discrete.mk PUnit.unit)))) :=
-      ((congrArg (𝟙 _ ≫ ·) hRem).trans (Category.comp_id _))
-    exact eL.trans hStep
-  have hApp : ((adjToEMComparison (T := T) alg).left).app
-      (Opposite.op (SimplexCategory.mk 0)) = 𝟙 _ := by
-    have e1 : ((adjToEMComparison (T := T) alg).left).app
-        (Opposite.op (SimplexCategory.mk 0)) =
-        resolutionEvalPoint.map (barMap (adjRightIso (T := T)).hom
-          ((adjLeftIso (T := T) alg).hom) 0 ≫
-          barChangeMap (adjMonadHom (T := T))
-          (emRightModule.postcomp T.forget) (algebraLeftModule alg) 0) := by
-      rw [adjToEMComparison_left]
-      have hInner : (((twoSidedBarIso (adjRightIso (T := T))
-          (adjLeftIso alg)).hom ≫
-          barChangeHom (adjMonadHom (T := T)) _ _).app
-          (Opposite.op (SimplexCategory.mk 0)))
-          = (barMap (adjRightIso (T := T)).hom
-            ((adjLeftIso (T := T) alg).hom) 0 ≫
-            barChangeMap (adjMonadHom (T := T))
-            (emRightModule.postcomp T.forget) (algebraLeftModule alg) 0) :=
-        rfl
-      exact congrArg resolutionEvalPoint.map hInner
-    have eEval : resolutionEvalPoint.map (barMap (adjRightIso (T := T)).hom
-        ((adjLeftIso (T := T) alg).hom) 0 ≫
-        barChangeMap (adjMonadHom (T := T))
-        (emRightModule.postcomp T.forget) (algebraLeftModule alg) 0) =
-        (barMap (adjRightIso (T := T)).hom (adjLeftIso (T := T) alg).hom 0 ≫
-          barChangeMap (adjMonadHom (T := T)) (emRightModule.postcomp T.forget)
-            (algebraLeftModule alg) 0).app (Discrete.mk PUnit.unit) := rfl
-    exact e1.trans (eEval.trans hPoint)
-  exact hApp.trans hEq.symm
-
 /-- For a monad T on C and a T-algebra alg, the degree-zero component of the simplicial map
 adjToEMComparison(alg) is eqToHom(adjToEMComparison_obj_zero(alg)). Hence the comparison is
 the specified identity transport between the two zero-degree free carriers. -/
 theorem adjToEMComparison_left_zero (alg : T.Algebra) :
     ((adjToEMComparison alg).left).app
       (Opposite.op (SimplexCategory.mk 0)) =
-      eqToHom (adjToEMComparison_obj_zero alg) :=
-  adjToEMComparison_left_zero_aux alg
+      eqToHom (adjToEMComparison_obj_zero alg) := by
+  change (T.map (𝟙 alg.A) ≫ 𝟙 _) ≫ T.map (𝟙 alg.A) = 𝟙 _
+  simp only [Functor.map_id, Category.comp_id]
 
 /-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The constant augmentation target
 diagrams of adjUnderlyingPairing(alg) and adjUnderlyingPairing(alg′) have a natural
@@ -1446,44 +1282,8 @@ private theorem adjUnderlying_hq {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
         (adjUnderlyingPairing alg').pairing =
       (adjUnderlyingPairing alg).pairing ≫ adjUnderlyingTargetHom φ := by
   ext X
-  -- Term-mode bridge: every link below is `rfl` at default transparency
-  -- (`barMap_app`, the module-hom `f` projections, the pairing lemmas), so
-  -- `rfl`/`exact` cross the `barObj`/`barData.obj` gap that blocks `rw`/`simp`
-  -- motives (which re-check at implicit transparency).
-  have p1 : (monadPow T.adj.toMonad 0).map φ.f = φ.f := by
-    change (𝟭 C).map φ.f = φ.f
-    exact Functor.id_map _
-  have qA' : (adjAlg alg').a = alg'.a :=
-    Eq.trans (algebraFunctorOfMonadHom_obj_a _ _) (Category.id_comp _)
-  have qA : (adjAlg alg).a = alg.a :=
-    Eq.trans (algebraFunctorOfMonadHom_obj_a _ _) (Category.id_comp _)
-  have eL : (barMap (𝟙 ((adjRightModule T.adj).postcomp T.forget))
-        (algebraLeftModuleHom ((algebraFunctorOfMonadHom (adjMonadHom (T := T))).map φ)) 0 ≫
-        (adjUnderlyingPairing alg').pairing).app X
-      = ((((adjRightModule T.adj).postcomp T.forget).functor.map
-        ((monadPow T.adj.toMonad 0).map φ.f) ≫ 𝟙 _) ≫ (adjAlg alg').a) := rfl
-  have eR : (adjUnderlyingPairing alg).pairing.app X ≫
-      (adjUnderlyingTargetHom φ).app X = alg.a ≫ φ.f :=
-    congrArg (· ≫ φ.f) qA
-  have q1 : (((adjRightModule T.adj).postcomp T.forget).functor.map
-      ((monadPow T.adj.toMonad 0).map φ.f))
-      = (((adjRightModule T.adj).postcomp T.forget).functor.map φ.f) :=
-    congrArg _ p1
-  have q2 : ((((adjRightModule T.adj).postcomp T.forget).functor.map
-      ((monadPow T.adj.toMonad 0).map φ.f) ≫ 𝟙 _))
-      = (((adjRightModule T.adj).postcomp T.forget).functor.map φ.f) :=
-    (Category.comp_id _).trans q1
-  have eM : ((((adjRightModule T.adj).postcomp T.forget).functor.map
-      ((monadPow T.adj.toMonad 0).map φ.f) ≫ 𝟙 _) ≫ (adjAlg alg').a)
-      = ((((adjRightModule T.adj).postcomp T.forget).functor.map φ.f) ≫ alg'.a) :=
-    (congrArg (· ≫ (adjAlg alg').a) q2).trans
-      (congrArg ((((adjRightModule T.adj).postcomp T.forget).functor.map φ.f) ≫ ·) qA')
-  have hRT : (((adjRightModule T.adj).postcomp T.forget).functor.map φ.f)
-      = T.map φ.f := rfl
-  have eN : ((((adjRightModule T.adj).postcomp T.forget).functor.map φ.f) ≫ alg'.a)
-      = alg.a ≫ φ.f :=
-    (congrArg (· ≫ alg'.a) hRT).trans φ.h
-  exact eL.trans (eM.trans (eN.trans eR.symm))
+  change (T.map φ.f ≫ 𝟙 _) ≫ (𝟙 _ ≫ alg'.a) = (𝟙 _ ≫ alg.a) ≫ φ.f
+  simpa only [Category.comp_id, Category.id_comp] using φ.h
 
 /-- For a monad T on C and an algebra morphism φ : alg → alg′, the pairing-preserving bar map with
 identity right-module component and restricted algebra left-module component gives
