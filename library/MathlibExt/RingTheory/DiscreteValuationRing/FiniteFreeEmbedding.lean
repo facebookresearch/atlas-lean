@@ -69,21 +69,8 @@ variable {𝒪 : Type u} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRin
   {T : Type v} [CommRing T] [IsReduced T] [Algebra 𝒪 T] [Module.Finite 𝒪 T]
   [Module.Free 𝒪 T]
 
-private theorem eq_zero_or_eq_zero_of_smul_eq_zero_of_free {x : 𝒪} {t : T}
-    (h : x • t = 0) : x = 0 ∨ t = 0 := by
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    let b := Module.Free.chooseBasis 𝒪 T
-    have hrepr : b.repr (x • t) = 0 := by rw [h, map_zero]
-    rw [map_smul] at hrepr
-    have ht : b.repr t = 0 := by
-      ext i
-      have hi := DFunLike.congr_fun hrepr i
-      rw [Finsupp.smul_apply, smul_eq_mul] at hi
-      simpa using (mul_eq_zero.mp hi).resolve_left hx
-    exact b.repr.map_eq_zero_iff.mp ht
-
+omit [IsDiscreteValuationRing 𝒪] [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪]
+  [Finite (IsLocalRing.ResidueField 𝒪)] [CharZero 𝒪] [IsReduced T] [Module.Finite 𝒪 T] in
 private theorem algebraMap_quotient_injective_of_mem_minimalPrimes
     (P : Ideal T) (hP : P ∈ minimalPrimes T) :
     Function.Injective (algebraMap 𝒪 (T ⧸ P)) := by
@@ -98,7 +85,7 @@ private theorem algebraMap_quotient_injective_of_mem_minimalPrimes
     rw [mem_nonZeroDivisors_iff_right]
     intro t ht
     have hsmul : x • t = 0 := by rw [Algebra.smul_def, mul_comm]; exact ht
-    exact (eq_zero_or_eq_zero_of_smul_eq_zero_of_free hsmul).resolve_left hx0
+    exact (smul_eq_zero.mp hsmul).resolve_left hx0
   exact notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hmem hP hnzd
 
 variable (𝒪) in
@@ -108,94 +95,37 @@ private abbrev IntClosure (P : Ideal T) [P.IsPrime] : Type v :=
 section PerPrime
 
 variable (P : Ideal T) [P.IsPrime]
-  (hinj : Function.Injective (algebraMap 𝒪 (T ⧸ P)))
 
-include hinj in
+attribute [local instance] FractionRing.liftAlgebra in
+private theorem moduleFinite_intClosure [FaithfulSMul 𝒪 (T ⧸ P)] :
+    Module.Finite 𝒪 (IntClosure 𝒪 P) :=
+  IsIntegralClosure.finite 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P)) (IntClosure 𝒪 P)
 
-private theorem moduleFinite_intClosure : Module.Finite 𝒪 (IntClosure 𝒪 P) := by
-  haveI : FaithfulSMul 𝒪 (T ⧸ P) :=
-    (faithfulSMul_iff_algebraMap_injective 𝒪 (T ⧸ P)).mpr hinj
-  haveI : Module.Finite 𝒪 (T ⧸ P) :=
-    Module.Finite.of_surjective (Ideal.Quotient.mkₐ 𝒪 P).toLinearMap
-      (Ideal.Quotient.mkₐ_surjective 𝒪 P)
-  haveI : CharZero (T ⧸ P) := charZero_of_injective_algebraMap hinj
-  haveI : CharZero (FractionRing 𝒪) :=
-    charZero_of_injective_algebraMap (IsFractionRing.injective 𝒪 (FractionRing 𝒪))
-  haveI : Module.IsTorsionFree 𝒪 (T ⧸ P) :=
-    Module.isTorsionFree_iff_faithfulSMul.mpr inferInstance
-  letI : Algebra (FractionRing 𝒪) (FractionRing (T ⧸ P)) := FractionRing.liftAlgebra _ _
-  haveI : IsScalarTower 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P)) :=
-    FractionRing.isScalarTower_liftAlgebra _ _
-  exact IsIntegralClosure.finite 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P)) (IntClosure 𝒪 P)
-
-include hinj in
-private theorem algebraMap_intClosure_injective :
-    Function.Injective (algebraMap 𝒪 (IntClosure 𝒪 P)) := by
-  have h1 : Function.Injective (algebraMap 𝒪 (FractionRing (T ⧸ P))) := by
-    rw [IsScalarTower.algebraMap_eq 𝒪 (T ⧸ P) (FractionRing (T ⧸ P))]
-    exact (IsFractionRing.injective (T ⧸ P) (FractionRing (T ⧸ P))).comp hinj
-  intro x y hxy
-  apply h1
-  rw [IsScalarTower.algebraMap_apply 𝒪 (IntClosure 𝒪 P) (FractionRing (T ⧸ P)),
-    IsScalarTower.algebraMap_apply 𝒪 (IntClosure 𝒪 P) (FractionRing (T ⧸ P)), hxy]
-
-include hinj in
-private theorem charZero_intClosure : CharZero (IntClosure 𝒪 P) :=
-  charZero_of_injective_algebraMap (algebraMap_intClosure_injective P hinj)
-
-include hinj in
-
-private theorem isDedekindDomain_intClosure : IsDedekindDomain (IntClosure 𝒪 P) := by
-  haveI : FaithfulSMul 𝒪 (T ⧸ P) :=
-    (faithfulSMul_iff_algebraMap_injective 𝒪 (T ⧸ P)).mpr hinj
-  haveI : Module.Finite 𝒪 (T ⧸ P) :=
-    Module.Finite.of_surjective (Ideal.Quotient.mkₐ 𝒪 P).toLinearMap
-      (Ideal.Quotient.mkₐ_surjective 𝒪 P)
-  haveI : CharZero (T ⧸ P) := charZero_of_injective_algebraMap hinj
-  haveI : CharZero (FractionRing 𝒪) :=
-    charZero_of_injective_algebraMap (IsFractionRing.injective 𝒪 (FractionRing 𝒪))
-  haveI : Module.IsTorsionFree 𝒪 (T ⧸ P) :=
-    Module.isTorsionFree_iff_faithfulSMul.mpr inferInstance
-  letI : Algebra (FractionRing 𝒪) (FractionRing (T ⧸ P)) := FractionRing.liftAlgebra _ _
-  haveI : IsScalarTower 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P)) :=
-    FractionRing.isScalarTower_liftAlgebra _ _
-  exact IsIntegralClosure.isDedekindDomain 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P))
-    (IntClosure 𝒪 P)
-
-include hinj in
-private theorem isDVR_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
+omit [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪] [Finite (IsLocalRing.ResidueField 𝒪)]
+  [IsReduced T] [Module.Free 𝒪 T] in
+attribute [local instance] FractionRing.liftAlgebra in
+private theorem isDVR_intClosure [FaithfulSMul 𝒪 (T ⧸ P)] [IsLocalRing (IntClosure 𝒪 P)] :
     IsDiscreteValuationRing (IntClosure 𝒪 P) := by
-  haveI : IsDedekindDomain (IntClosure 𝒪 P) := isDedekindDomain_intClosure P hinj
   have hnf : ¬ IsField (IntClosure 𝒪 P) := by
     intro hfieldR
     have hfield𝒪 : IsField 𝒪 :=
-      isField_of_isIntegral_of_isField (algebraMap_intClosure_injective P hinj) hfieldR
+      isField_of_isIntegral_of_isField (FaithfulSMul.algebraMap_injective 𝒪 _) hfieldR
     exact IsDiscreteValuationRing.not_isField 𝒪 hfield𝒪
   have h : IsDedekindDomain (IntClosure 𝒪 P) ↔ IsDiscreteValuationRing (IntClosure 𝒪 P) :=
     (IsDiscreteValuationRing.TFAE _ hnf).out 3 1
   exact h.mp inferInstance
 
-include hinj in
-private theorem isLocalHom_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
-    IsLocalHom (algebraMap 𝒪 (IntClosure 𝒪 P)) := by
-  haveI : FaithfulSMul 𝒪 (IntClosure 𝒪 P) :=
-    (faithfulSMul_iff_algebraMap_injective 𝒪 (IntClosure 𝒪 P)).mpr
-      (algebraMap_intClosure_injective P hinj)
-  exact Algebra.IsIntegral.isLocalHom 𝒪 (IntClosure 𝒪 P)
-
-include hinj in
-
-private theorem isAdicComplete_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
+private theorem isAdicComplete_intClosure [FaithfulSMul 𝒪 (T ⧸ P)]
+    [IsLocalRing (IntClosure 𝒪 P)] :
     IsAdicComplete (IsLocalRing.maximalIdeal (IntClosure 𝒪 P)) (IntClosure 𝒪 P) := by
-  haveI := moduleFinite_intClosure P hinj
+  have := moduleFinite_intClosure (𝒪 := 𝒪) P
   exact IsLocalRing.isAdicComplete_of_module_finite (𝒪 := 𝒪)
 
-include hinj in
-
-private theorem finite_residueField_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
+private theorem finite_residueField_intClosure [FaithfulSMul 𝒪 (T ⧸ P)]
+    [IsLocalRing (IntClosure 𝒪 P)] :
     Finite (IsLocalRing.ResidueField (IntClosure 𝒪 P)) := by
-  haveI := moduleFinite_intClosure P hinj
-  haveI := isLocalHom_intClosure P hinj
+  have := moduleFinite_intClosure (𝒪 := 𝒪) P
+  have := Algebra.IsIntegral.isLocalHom 𝒪 (IntClosure 𝒪 P)
   exact IsLocalRing.ResidueField.finite_of_finite (R := 𝒪) ‹_›
 
 private noncomputable def toIntClosure : T →ₐ[𝒪] IntClosure 𝒪 P :=
@@ -236,22 +166,23 @@ private theorem exists_embedding_into_dvrs :
   haveI := hfin.fintype
   let e : Fin (Fintype.card (minimalPrimes T)) ≃ (minimalPrimes T) := (Fintype.equivFin _).symm
   haveI hprime : ∀ j, ((e j : Ideal T)).IsPrime := fun j => (e j).2.1.1
-  have hinj : ∀ j, Function.Injective (algebraMap 𝒪 (T ⧸ (e j : Ideal T))) := fun j =>
-    algebraMap_quotient_injective_of_mem_minimalPrimes _ (e j).2
+  have hfaithful : ∀ j, FaithfulSMul 𝒪 (T ⧸ (e j : Ideal T)) := fun j =>
+    (faithfulSMul_iff_algebraMap_injective 𝒪 _).mpr
+      (algebraMap_quotient_injective_of_mem_minimalPrimes _ (e j).2)
   haveI hfinite : ∀ j, Module.Finite 𝒪 (IntClosure 𝒪 (e j : Ideal T)) :=
-    fun j => moduleFinite_intClosure (e j : Ideal T) (hinj j)
+    fun j => moduleFinite_intClosure (e j : Ideal T)
   haveI hlocal : ∀ j, IsLocalRing (IntClosure 𝒪 (e j : Ideal T)) := fun j =>
     IsLocalRing.of_isDomain_of_module_finite_of_isAdicComplete (R := 𝒪)
   refine ⟨_, fun j => IntClosure 𝒪 (e j : Ideal T),
     fun j => inferInstance,
     fun j => inferInstanceAs
       (IsDomain (integralClosure 𝒪 (FractionRing (T ⧸ (e j : Ideal T))))),
-    fun j => isDVR_intClosure _ (hinj j),
-    fun j => isAdicComplete_intClosure _ (hinj j),
-    fun j => finite_residueField_intClosure _ (hinj j),
-    fun j => charZero_intClosure _ (hinj j),
+    fun j => isDVR_intClosure _,
+    fun j => isAdicComplete_intClosure _,
+    fun j => finite_residueField_intClosure _,
+    fun j => charZero_of_injective_algebraMap (FaithfulSMul.algebraMap_injective 𝒪 _),
     fun j => inferInstance,
-    fun j => isLocalHom_intClosure _ (hinj j),
+    fun j => Algebra.IsIntegral.isLocalHom 𝒪 _,
     Pi.algHom _ _ (fun j => toIntClosure (e j : Ideal T)),
     ?_⟩
   rw [injective_iff_map_eq_zero]
