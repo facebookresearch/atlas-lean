@@ -362,7 +362,8 @@ open MetaMathlibExt.BitstringEncoding Cslib.Complexity Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding
 open GraphColoring.Transducer (dOne isBitBlock_ones ones length_split pairBits
   pairBits_length_le)
-open GraphColoring.EdgeLoop (K Own Γ emb cfg cfg_ext_of_isEmpty cfg_ss_ne Labels IsLoop)
+open GraphColoring.EdgeLoop (K Own Γ emb cfg cfg_ext_of_isEmpty cfg_ss_ne cfg_update_O numBits
+  Labels IsLoop)
 
 private inductive Site | v | u | n
   deriving DecidableEq
@@ -388,7 +389,7 @@ private def Site.framed : Site → Bool
 
 private inductive Lab
   | rdN | popN | top | rdU | popU | rdV | popV
-  | cp1 (s : Site) | cp2 (s : Site) | un (s : Site) (l : UnaryNat.Lab)
+  | cp1 (s : Site) | cp2 (s : Site) | off (s : Site) | un (s : Site) (l : UnaryNat.Lab)
   | fr | clU | clV | f1 | f2 | f3 | f4 | done
   deriving DecidableEq
 
@@ -414,7 +415,8 @@ private def prog : Lab → TM2.Stmt (Γ Empty) Lab Bool
       .branch id (.goto fun _ => .cp1 .v) (.goto fun _ => .done)
   | .cp1 s => moveB (.own s.stack) (.own .tmp) some id (.cp1 s) (.cp2 s)
   | .cp2 s => splitB (.own .tmp) (.own s.stack) (.ss .A) some id (fun _ => EmitSS.U)
-      (.cp2 s) (.un s (.emit .hv))
+      (.cp2 s) (.off s)
+  | .off s => emitR (.ss .A) (cnt EmitSS.U 0) (.un s (.emit .hv))
   | .un s l => mapS emb (unLabel s) (UnaryNat.prog s.framed l)
   | .fr => emitFrame (.ss .O) (.own .acc) some id .fr .clU
   | .clU => moveB (.own .uu) (.own .gb) some id .clU .clV
@@ -433,91 +435,20 @@ private theorem embeds (s : Site) : Embeds emb (unLabel s) (UnaryNat.prog s.fram
   · left
     simp [unLabel, h, prog]
 
-private def siteVal (s : Site) (c u v : ℕ) : ℕ := s.val c u v
-
-private def siteOut (s : Site) (c u v : ℕ) : List Bool :=
-  if s.framed then delimit (Computability.encodeNat (siteVal s c u v))
-  else Computability.encodeNat (siteVal s c u v)
-
 private theorem cfg_stack (s : Site) (x : List Bool) (c u v : ℕ) (o acc pay g : List Bool) :
     cfg x c u v o acc pay g (.own s.stack) = List.replicate (s.val c u v) true := by
   cases s <;> rfl
 
 private theorem site_run (s : Site) (x : List Bool) (c u v : ℕ) (o acc g : List Bool) (w : Bool) :
-    ∃ w', RunLe prog (720 * siteVal s c u v + 400)
+    ∃ w', RunLe prog (720 * s.val c u v + 400)
       ⟨some (.cp1 s), w, cfg x c u v o acc [] g⟩
-      ⟨some s.next, w', cfg x c u v (siteOut s c u v ++ o) acc [] g⟩ := by
-  set n := siteVal s c u v with hn
-  have hsrc : s.stack ≠ Own.tmp := by cases s <;> decide
-  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := prog) (self := Lab.cp1 s)
-    (next := .cp2 s) (a := K.own s.stack) (b := .own .tmp) (d := some) (g := id) rfl
-    (by simp [hsrc]) (List.replicate n true) (List.replicate n true) [] w
-    (cfg x c u v o acc [] g) (by rw [cfg_stack]; simp [hn, siteVal]) (by simp [IsBitBlock]) rfl
-  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := prog) (self := Lab.cp2 s)
-    (next := .un s (.emit .hv)) (a := K.own .tmp) (b := .own s.stack) (c := .ss .A) (d := some)
-    (gb := id) (gc := fun _ => EmitSS.U) rfl (by simp [Ne.symm hsrc]) (by simp) (by simp)
-    id (fun _ => rfl) (List.replicate n true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
-  have hA2 : S₂ (.ss .A) = cnt EmitSS.U n := by
-    rw [h2c, h1f _ (by simp) (by simp)]
-    simp [cfg, cnt]
-  have hss2 : ∀ k, k ≠ EmitSS.K.A → S₂ (.ss k) = cfg x c u v o acc [] g (.ss k) := by
-    intro k hk
-    rw [h2f _ (by simp) (by simp) (by simpa using hk), h1f _ (by simp) (by simp)]
-  have hown2 : ∀ q, S₂ (.own q) = cfg x c u v o acc [] g (.own q) := by
-    intro q
-    by_cases hq : q = Own.tmp
-    · subst hq; rw [h2a]; rfl
-    by_cases hq' : q = s.stack
-    · subst hq'; rw [h2b, h1a, cfg_stack]; simp [hn, siteVal]
-    · rw [h2f _ (by simpa using hq) (by simpa using hq') (by simp),
-        h1f _ (by simpa using hq') (by simpa using hq)]
-  let Si : ∀ k, List (EmitSS.Γ k) := fun k => S₂ (.ss k)
-  have hag : Agree emb Si S₂ := fun k => by change S₂ (.ss k) = (S₂ (.ss k)).map id; simp
-  have hstart : unLabel s (.emit .hv) = .un s (.emit .hv) := by simp [unLabel]
-  have hdone : unLabel s .done = s.next := by simp [unLabel]
-  have finish : ∀ (w₂ : Bool) (U : ∀ k, List (EmitSS.Γ k)) (B : ℕ),
-      RunLe (UnaryNat.prog s.framed) B ⟨some (.emit .hv), false, Si⟩ ⟨some .done, w₂, U⟩ →
-      U .O = siteOut s c u v ++ o → (∀ k, k ≠ EmitSS.K.O → U k = []) →
-      B ≤ 710 * n + 306 →
-      ∃ w', RunLe prog (720 * n + 400)
-        ⟨some (.cp1 s), w, cfg x c u v o acc [] g⟩
-        ⟨some s.next, w', cfg x c u v (siteOut s c u v ++ o) acc [] g⟩ := by
-    intro w₂ U B hr hUO hU hB
-    obtain ⟨T, hT, hTa, hTf⟩ := runLe_embed (unLabel s) (embeds s) hr hag
-    rw [hstart, hdone] at hT
-    have hTss : ∀ k, T (.ss k) = U k := fun k => by
-      have := hTa k; change T (.ss k) = (U k).map id at this; simpa using this
-    have hTeq : T = cfg x c u v (siteOut s c u v ++ o) acc [] g := by
-      apply cfg_ext_of_isEmpty
-      · intro k hk; rw [hTss, hU k hk]
-      · rw [hTss, hUO]
-      all_goals first | (rw [hTf _ (fun k => by simp [emb])]; exact hown2 _)
-    subst hTeq
-    refine ⟨w₂, (((r₁.trans r₂).le le_rfl).trans hT).mono ?_⟩
-    simp only [List.length_replicate]
-    omega
-  cases hf : s.framed
-  · obtain ⟨w₂, U, hr, hUO, hUA, hUH, hUT, hUX, hUf⟩ := UnaryNat.run_raw n o false Si hA2
-      ((hss2 .H (by decide)).trans rfl) ((hss2 .T (by decide)).trans rfl)
-      ((hss2 .O (by decide)).trans rfl) ((hss2 .X (by decide)).trans rfl)
-    rw [hf] at finish
-    refine finish w₂ U _ hr (by simp [hUO, siteOut, hf, hn]) (fun k hk => ?_) le_rfl
-    by_cases hkA : k = .A; · subst hkA; exact hUA
-    by_cases hkH : k = .H; · subst hkH; exact hUH
-    by_cases hkT : k = .T; · subst hkT; exact hUT
-    by_cases hkX : k = .X; · subst hkX; exact hUX
-    rw [hUf k hkA hkH hkT hk hkX]
-    exact (hss2 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
-  · obtain ⟨U, hr, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed n o false Si hA2
-      ((hss2 .H (by decide)).trans rfl) ((hss2 .T (by decide)).trans rfl)
-      ((hss2 .O (by decide)).trans rfl)
-    rw [hf] at finish
-    refine finish false U _ hr (by simp [hUO, siteOut, hf, hn]) (fun k hk => ?_) (by omega)
-    by_cases hkA : k = .A; · subst hkA; exact hUA
-    by_cases hkH : k = .H; · subst hkH; exact hUH
-    by_cases hkT : k = .T; · subst hkT; exact hUT
-    rw [hUf k hkA hkH hkT hk]
-    exact (hss2 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+      ⟨some s.next, w', cfg x c u v (numBits s.framed (s.val c u v) ++ o) acc [] g⟩ := by
+  obtain ⟨w', hr⟩ := GraphColoring.EdgeLoop.site_run (M := prog) (cp1 := .cp1 s) (cp2 := .cp2 s)
+    (off := .off s) (start := .un s (.emit .hv)) (nxt := s.next) (src := s.stack) (ofs := 0)
+    (by cases s <;> decide) rfl rfl rfl (embeds s) rfl rfl (s.val c u v)
+    (cfg x c u v o acc [] g) w (cfg_stack s x c u v o acc [] g) rfl (cfg_ss_ne x c u v o acc [] g)
+  rw [cfg_update_O] at hr
+  exact ⟨w', hr⟩
 
 private theorem pair_run (x : List Bool) (c u v : ℕ) (acc g : List Bool) (w : Bool) :
     ∃ w', RunLe prog (725 * u + 725 * v + 810)
@@ -539,25 +470,18 @@ private theorem pair_run (x : List Bool) (c u v : ℕ) (acc g : List Bool) (w : 
       | (rw [h3f _ (by simp) (by simp)]; rfl)
       | (rw [h3b]; simp [cfg, pairBits, P])
   subst hS
-  have hr₁ : RunLe prog (720 * v + 400) ⟨some (.cp1 .v), w, cfg x c u v [] acc [] g⟩
-      ⟨some (.cp1 .u), w₁, cfg x c u v (Computability.encodeNat v) acc [] g⟩ := by
-    simpa [Site.next, siteOut, siteVal, Site.val, Site.framed] using r₁
-  have hr₂ : RunLe prog (720 * u + 400)
-      ⟨some (.cp1 .u), w₁, cfg x c u v (Computability.encodeNat v) acc [] g⟩
-      ⟨some .fr, w₂, cfg x c u v P acc [] g⟩ := by
-    simpa [Site.next, siteOut, siteVal, Site.val, Site.framed, P] using r₂
-  refine ⟨false, ((hr₁.trans hr₂).trans (r₃.le le_rfl)).mono ?_⟩
+  rw [List.append_nil] at r₁
+  refine ⟨false, ((r₁.trans r₂).trans (r₃.le le_rfl)).mono ?_⟩
   have hu := EmitSS.encodeNat_length_le u
   have hv := EmitSS.encodeNat_length_le v
-  simp only [P, List.length_append, length_delimit]
+  simp only [Site.val, P, List.length_append, length_delimit]
   omega
 
 private noncomputable instance instFintypeLab : Fintype Lab := Fintype.ofList
   ([.rdN, .popN, .top, .rdU, .popU, .rdV, .popV, .fr, .clU, .clV, .f1, .f2, .f3, .f4, .done] ++
-    ([Site.v, .u, .n]).map .cp1 ++ ([Site.v, .u, .n]).map .cp2 ++
+    ([Site.v, .u, .n]).map .cp1 ++ ([Site.v, .u, .n]).map .cp2 ++ ([Site.v, .u, .n]).map .off ++
     (([Site.v, .u, .n]).flatMap fun s => (Finset.univ : Finset UnaryNat.Lab).toList.map (.un s)))
-  (by intro l; cases l with | cp1 s | cp2 s | un s _ => cases s <;> simp | _ => simp)
-
+  (by intro l; cases l with | cp1 s | cp2 s | off s | un s _ => cases s <;> simp | _ => simp)
 
 private def labels : Labels Lab where
   rdN := .rdN
@@ -597,9 +521,7 @@ private theorem count_run (c : ℕ) (o g : List Bool) (w : Bool) :
     ∃ w' T, RunLe prog (720 * c + 400) ⟨some (.cp1 .n), w, cfg [] c 0 0 o [] [] g⟩
       ⟨some .done, w', T⟩ ∧ T (.ss .O) = count c ++ o := by
   obtain ⟨w', r⟩ := site_run .n [] c 0 0 o [] g w
-  refine ⟨w', cfg [] c 0 0 (siteOut .n c 0 0 ++ o) [] [] g, ?_, ?_⟩
-  · simpa [Site.next, siteVal, Site.val] using r
-  · simp [cfg, siteOut, siteVal, Site.val, Site.framed, count]
+  exact ⟨w', _, r, rfl⟩
 
 /-- The step bound of the edge loop. -/
 private def bnd (c n A : ℕ) : ℕ := 1000 * n + 720 * c + 4 * A + 500
