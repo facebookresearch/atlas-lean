@@ -49,7 +49,7 @@ standard parabolic subgroup $Q$ of type $(n_1, \dots, n_r)$.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 9, §8 (Langlands's
+  2004; author's version: Lecture 9, §8 (Langlands's
   theorem, "a consequence of the theory of Eisenstein series", and Theorem 9.4, Generalized Strong
   Multiplicity One, "the cuspidal support of $\pi$ is well defined", with the isobaric representations), and
   its reference [3], H. Jacquet and J. A. Shalika, "On Euler products and the classification of automorphic

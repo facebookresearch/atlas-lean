@@ -86,7 +86,7 @@ It also writes out these steps of its own proof:
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 5 (Propositions
+  2004; author's version: Lecture 5 (Propositions
   5.1–5.5: the global integrals for $m < n$ and $m = n$, the mirabolic Eisenstein series), Lecture 6
   (Propositions 6.1–6.7: the non-archimedean local theory, including convergence for $\operatorname{Re} s \ge 1$ in
   Proposition 6.2 (i)), Lecture 7 (Theorem 7.1, Corollaries 7.1.1 and 7.1.2: the unramified computation),

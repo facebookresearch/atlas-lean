@@ -91,7 +91,7 @@ read as the central exponent, and the order above is the one for determinant exp
   Casselman's theorem, the Satake parameter and the unramified correspondence, normalized through $\mathrm{Art}_K$).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 8, §1, pp. 61–62 (the Weil groups $W_{\mathbb{C}}$ and $W_{\mathbb{R}}$ and the arithmetic Langlands
+  2004; author's version: Lecture 8, §1, pp. 61–62 (the Weil groups $W_{\mathbb{C}}$ and $W_{\mathbb{R}}$ and the arithmetic Langlands
   classification for $\mathrm{GL}_n(k)$, with Casselman–Wallach), and §2, pp. 62–63 (Weil's $L$- and $\varepsilon$-factors,
   $\Gamma_k$, and the factors of pairs through the classification).
 - A. W. Knapp, "Local Langlands correspondence: the archimedean case", in *Motives*, Proc. Sympos. Pure Math. 55,

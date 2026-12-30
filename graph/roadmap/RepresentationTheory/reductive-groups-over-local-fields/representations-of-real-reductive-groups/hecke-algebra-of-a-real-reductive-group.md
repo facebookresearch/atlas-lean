@@ -51,7 +51,7 @@ The unital-corner lemma isolates the directed-union statement. The remaining pag
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §1.0.1,
+  2004; author's version: Lecture 3, §1.0.1,
   pp. 21–22 (the local Hecke algebras as idempotented algebras without identity; at an archimedean place
   "the convolution algebra of bi-$K_v$-finite distributions on $G_v$ with support in $K_v$", with the
   shorthand $\mathcal{H}_v = \mathcal{U}(\mathfrak{g}_v) \otimes_{\mathcal{U}(\mathfrak{k}_v)} \mathcal{A}(K_v)$ and fundamental

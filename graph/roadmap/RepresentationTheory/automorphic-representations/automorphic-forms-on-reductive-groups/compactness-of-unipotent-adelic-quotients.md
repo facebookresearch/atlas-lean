@@ -43,7 +43,7 @@ The existing characteristic-zero central-series and sections result supplies the
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 2, §5,
+  2004; author's version: Lecture 2, §5,
   pp. 19–20 ("for any of these unipotent radicals, $U(k) \backslash U(\mathbb{A})$ is compact", for the
   standard parabolic subgroups of $\mathrm{GL}_n$, before Definition 2.5).
 - A. Borel, "Some finiteness properties of adele groups over number fields", Publ. Math. IHÉS 16 (1963),

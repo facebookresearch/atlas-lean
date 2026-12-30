@@ -28,7 +28,7 @@ Let $F$ be a non-archimedean local field with uniformizer $\varpi$ and residue f
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 7, §1, p. 54 (an
+  2004; author's version: Lecture 7, §1, p. 54 (an
   irreducible generic unramified representation is a full induced representation from unramified
   characters), Theorem 7.1,
   Corollary 7.1.2 ("the Jacquet-Shalika bounds on the Satake parameters", $q^{-1/2} < \lvert \mu_i(\varpi) \rvert < q^{1/2}$)

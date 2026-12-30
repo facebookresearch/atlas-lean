@@ -41,7 +41,7 @@ decomposition of symmetric powers of a tensor product.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 7, §1 (the Hecke eigenvalues $q^{i(n-i)/2}\sigma_i(\mu_1(\varpi), \dots, \mu_n(\varpi))$) and §2,
+  2004; author's version: Lecture 7, §1 (the Hecke eigenvalues $q^{i(n-i)/2}\sigma_i(\mu_1(\varpi), \dots, \mu_n(\varpi))$) and §2,
   pp. 55–58 (Proposition 7.3, the recursion; Proposition 7.4, Shintani's formula; the identities for
   $\operatorname{tr}(\rho_{(J,0)}(D_n) \otimes \rho_J(D_m))$ and $\sum_r \operatorname{tr}(S^r(D))X^r$; Proposition 7.5).
 - T. Shintani, "On an explicit formula for class-1 'Whittaker functions' on $\mathrm{GL}_n$ over $P$-adic fields", Proc.

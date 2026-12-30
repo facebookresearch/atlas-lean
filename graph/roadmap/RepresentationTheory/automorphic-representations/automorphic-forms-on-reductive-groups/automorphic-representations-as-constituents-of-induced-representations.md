@@ -41,7 +41,7 @@ representation of $G(\mathbb{A})$; a constituent of a representation is an irred
   will invoke the theory of Eisenstein series"), Lemmas 3–5 and the proof of Proposition 2.
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 9, §8, the
+  2004; author's version: Lecture 9, §8, the
   statement of Langlands's theorem for $\mathrm{GL}_n$ ("If $\pi$ is any irreducible automorphic
   representation of $\mathrm{GL}_n(\mathbb{A})$ then there exists a partition $n = n_1 + \dots + n_r$ ... such that
   $\pi$ is a constituent of the induced representation", "a consequence of the theory of Eisenstein

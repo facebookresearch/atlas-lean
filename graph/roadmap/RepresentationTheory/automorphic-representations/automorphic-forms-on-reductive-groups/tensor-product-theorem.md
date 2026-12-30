@@ -66,7 +66,7 @@ time gives infinitely many independent vectors fixed by $K_f$.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, opening ("the
+  2004; author's version: Lecture 3, opening ("the
   results remain true for any reductive algebraic group $G$"), §1.0.1 (the restricted tensor product
   $\mathcal{H} = \otimes'_v \mathcal{H}_v$), the paragraph after Definition 3.2 (restricted tensor products of
   admissible representations), Theorem 3.2 (Decomposition Theorem, "a purely algebraic fact about

@@ -77,7 +77,7 @@ For the compact-subgroup part, [the directed-union theorem for the archimedean l
   supported in $\mathbb{R}^m \times \{0\}$ is uniquely a locally finite sum of transverse derivatives followed by restriction and
   distributions on $\mathbb{R}^m$, with supports in that of $u$) and Lemma [0.0.2] (finite order on compact sets).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in *Lectures on
-  Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version
-  <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §1.0.1, pp. 21–22 (the archimedean Hecke
+  Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version:
+  Lecture 3, §1.0.1, pp. 21–22 (the archimedean Hecke
   algebra as the bi-$K$-finite distributions supported in $K$, written
   $\mathcal{U}(\mathfrak{g}) \otimes_{\mathcal{U}(\mathfrak{k})} \mathcal{A}(K)$).

@@ -39,8 +39,8 @@ mirabolic subgroup.
 ## Sources
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in *Lectures on Automorphic
-  L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version
-  <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 6, pp. 45–46 (an irreducible admissible smooth unitary
+  L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version:
+  Lecture 6, pp. 45–46 (an irreducible admissible smooth unitary
   generic $\pi$), §1, Proposition 6.1 and Remarks 1–3, p. 46 (the expansion on the torus, uniform over $\mathcal{W}(\pi, \psi)$), with
   §2, Proposition 6.2, p. 47, as its application.
 - N. Matringe, "Derivatives and asymptotics of Whittaker functions", arXiv:1004.1315 (version 2): §1, Case A (an arbitrary

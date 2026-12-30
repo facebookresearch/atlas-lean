@@ -100,7 +100,7 @@ A good expansion also writes out these steps of its own proof:
   Henniart (2002, §1.2).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 6, for unitary
+  2004; author's version: Lecture 6, for unitary
   generic representations and the case $m < n$ ("The m = n theory is analogous"): §1,
   Proposition 6.1 and Remark 3, p. 46 (the asymptotics of Whittaker functions on the diagonal torus,
   through finite functions that come from the Jacquet module), §2, Proposition 6.2, p. 47 (convergence

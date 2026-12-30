@@ -23,7 +23,7 @@ are therefore $m(\pi) \le 1$.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 4, §3,
+  2004; author's version: Lecture 4, §3,
   Theorem 4.2 (Multiplicity One, "proven independently by Piatetski-Shapiro and Shalika, based on the
   Fourier expansion and the global uniqueness of Whittaker models") with its proof; Lecture 3, §4,
   Theorem 3.7.
