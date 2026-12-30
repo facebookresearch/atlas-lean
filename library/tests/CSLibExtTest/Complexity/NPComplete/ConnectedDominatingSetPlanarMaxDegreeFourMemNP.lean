@@ -14,8 +14,6 @@ import all CSLibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeF
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFour
 
-open MetaMathlibExt.BitstringEncoding
-
 /-- The test of the first part of a certificate on the path `0 - 1 - 2` (prefixed by `pre`) with
 bound `k`. -/
 private def check (pre : List (ℕ × ℕ)) (k : ℕ) (c : Cert) : Bool :=
@@ -40,11 +38,8 @@ example : check [] 1 ([(1, 1, 0)], [1, 1]) = false := by decide +kernel
 example : check [(1, 0)] 1 ([(1, 1, 0)], [1, 1, 1]) = false := by decide +kernel
 
 -- The verifier rejects as soon as the first part of the certificate fails.
-example : verify (bitEncode ((3, [(0, 1), (1, 2)], 0) :
-    ConnectedDominatingSet.ConnectedDominatingSetInstance),
-    delimit (bitEncode (([(1, 1, 0)], [1, 1, 1]) : Cert)) ++ bitEncode ([] : Drawing)) = false := by
+example : verify ((3, [(0, 1), (1, 2)], 0), ([(1, 1, 0)], [1, 1, 1]), []) = false := by
   decide +kernel
-example (w : List Bool) : verify ([true], w) = false := rfl
 
 example : connectedDominatingSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP :=
   connectedDominatingSetPlanarMaxDegreeFour_mem_NP

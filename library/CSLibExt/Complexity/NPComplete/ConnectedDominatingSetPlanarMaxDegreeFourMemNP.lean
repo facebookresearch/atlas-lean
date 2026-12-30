@@ -10,9 +10,9 @@ module
 public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFourDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
@@ -26,7 +26,7 @@ This module proves `connectedDominatingSetPlanarMaxDegreeFour_mem_NP`: the decis
 namespace MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFour
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open ConnectedDominatingSet (ConnectedDominatingSetInstance Graph ConnectedDominatingSetFeasible)
 
 -- A certificate has two parts. The first lists the members of a connected dominating set, each with
@@ -324,103 +324,60 @@ private abbrev Drawing := List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × �
 -- `2 |E| + 1` vertices, since every vertex other than a fixed member of the set has a neighbour, so
 -- a certificate of polynomial length exists.
 
-/-- The verifier reads the first part of a certificate from the first frame of the witness and the
-drawing certificate from the rest of it. -/
-private def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ConnectedDominatingSetInstance × Cert) (delimit p.1 ++ firstFrame p.2)).elim
-      false setTest &&
-    (bitDecode (α := ConnectedDominatingSetInstance × Drawing) (delimit p.1 ++ afterFrame p.2)).elim
-      false ChromaticNumberPlanarMaxDegreeFour.drawingCheck
+/-- The verifier runs the set test on the decoded instance and the first part of the decoded
+certificate, and the drawing check on the decoded instance and the second part. -/
+private def verify (z : ConnectedDominatingSetInstance × Cert × Drawing) : Bool :=
+  setTest (z.1, z.2.1) && ChromaticNumberPlanarMaxDegreeFour.drawingCheck (z.1, z.2.2)
 
-private theorem polyVerify : IsPolyTime verify := by
-  have rawSetTest : PolyRaw setTest := by
-    unfold setTest
-    fun_prop
-  have hdel (l : List Bool) : (l.flatMap fun b => [true, b]) ++ [false] = delimit l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => simp [delimit, ← ih]
-  have rawDelimit : PolyRaw delimit :=
-    (PolyRaw.append (PolyRaw.listFlatMap PolyRaw.id (PolyRaw.cons (PolyRaw.const true)
-      (PolyRaw.singleton PolyRaw.snd))) (PolyRaw.const [false])).congr hdel
-  have hn : PolyCanonical ℕ := polyCanonical_nat
-  have hm : PolyCanonical (ℕ × ℕ × ℕ) := polyCanonical_prod hn (polyCanonical_prod hn hn)
-  have hi : PolyCanonical ConnectedDominatingSetInstance :=
-    polyCanonical_prod hn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod hn hn)) hn)
-  have hc : PolyCanonical Cert := polyCanonical_prod (polyCanonical_list hm) (polyCanonical_list hn)
-  have hd : PolyCanonical Drawing :=
-    polyCanonical_list (polyCanonical_prod hm (polyCanonical_prod hm hn))
-  have dn : PolyDecodable ℕ := polyDecodable_nat
-  have dm : PolyDecodable (ℕ × ℕ × ℕ) := polyDecodable_prod dn (polyDecodable_prod dn dn)
-  have di : PolyDecodable ConnectedDominatingSetInstance :=
-    polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn)
-  have dc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list dm) (polyDecodable_list dn)
-  have dd : PolyDecodable Drawing :=
-    polyDecodable_list (polyDecodable_prod dm (polyDecodable_prod dm dn))
-  have first := PolyRaw.of_bits (PolyRaw.decodeElim (polyCanonical_prod hi hc)
-    (polyDecodable_prod di dc) rawSetTest false)
-  have rest := PolyRaw.of_bits (PolyRaw.decodeElim (polyCanonical_prod hi hd)
-    (polyDecodable_prod di dd) ChromaticNumberPlanarMaxDegreeFour.drawingCheck_polyRaw false)
-  have packFirst : PolyRaw fun p : List Bool × List Bool => delimit p.1 ++ firstFrame p.2 :=
-    PolyRaw.append (PolyRaw.fst.comp rawDelimit) (PolyRaw.snd.comp (PolyRaw.of_bits polyFirstFrame))
-  have packRest : PolyRaw fun p : List Bool × List Bool => delimit p.1 ++ afterFrame p.2 :=
-    PolyRaw.append (PolyRaw.fst.comp rawDelimit) (PolyRaw.snd.comp (PolyRaw.of_bits polyAfterFrame))
-  exact (PolyRaw.boolOp Bool.and (packFirst.comp first) (packRest.comp rest)).isPolyTime
+private theorem polyVerify : PolyRaw verify := by
+  have hd := ChromaticNumberPlanarMaxDegreeFour.drawingCheck_polyRaw
+  unfold verify setTest
+  fun_prop
+
+private theorem verify_complete {i : ConnectedDominatingSetInstance} (hw : WellFormed i)
+    (hf : ConnectedDominatingSetFeasible i) : ∃ c, verify (i, c) = true ∧
+      (bitEncode c).length ≤ 14300 * ((bitEncode i).length + 1) ^ 3 := by
+  obtain ⟨c, hc, hS, hT, hm, ht⟩ := setTest_complete hw.1 hf
+  obtain ⟨rs, hr, hb⟩ :=
+    ChromaticNumberPlanarMaxDegreeFour.drawingCheck_complete hw (bitDecode_bitEncode i)
+  refine ⟨(c, rs), by simp [verify, hc, hr], ?_⟩
+  have hE : i.2.1.length ≤ (bitEncode i).length :=
+    decoded_middle_list_length_le (bitDecode_bitEncode i)
+  have hn := vertices_le_of_feasible hf
+  have hcl := length_encode_cert_le (N := i.1) hS hT.le hm ht
+  rw [PolyRaw.encode_pair, List.length_append, length_delimit]
+  have hN : i.1 ≤ 2 * ((bitEncode i).length + 1) := by omega
+  have hpos : 0 < (bitEncode i).length + 1 := Nat.succ_pos _
+  generalize (bitEncode i).length + 1 = m at hb hN hpos ⊢
+  have h1 : i.1 ^ 2 ≤ 4 * m ^ 2 := (Nat.pow_le_pow_left hN 2).trans_eq (Nat.mul_pow 2 m 2)
+  have h2 : m ^ 2 ≤ m ^ 3 := Nat.pow_le_pow_right hpos (by omega)
+  have h3 : m ≤ m ^ 3 := Nat.le_self_pow (by omega) m
+  omega
 
 /-! ### Membership in NP -/
-
-private noncomputable def bound : Polynomial ℕ := Polynomial.C 14300 * (Polynomial.X + 1) ^ 3
-
-private theorem verify_iff (x : List Bool) :
-    connectedDominatingSetPlanarMaxDegreeFourDec x = true ↔
-      ∃ w : List Bool, w.length ≤ bound.eval x.length ∧ verify (x, w) = true := by
-  classical
-  unfold connectedDominatingSetPlanarMaxDegreeFourDec
-  cases hd : bitDecode (α := ConnectedDominatingSetInstance) x with
-  | none =>
-    simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
-    intro w _ h
-    simp [verify, GraphColoring.Verification.Top.decode_delimit_append, hd] at h
-  | some i =>
-    rw [decide_eq_true_iff]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hS, hT, hm, ht⟩ := setTest_complete hw.1 hf
-      obtain ⟨rs, hr, hb⟩ := ChromaticNumberPlanarMaxDegreeFour.drawingCheck_complete hw hd
-      refine ⟨delimit (bitEncode c) ++ bitEncode rs, ?_, ?_⟩
-      · have hE : i.2.1.length ≤ x.length := decoded_middle_list_length_le hd
-        have hn := vertices_le_of_feasible hf
-        have hcl := length_encode_cert_le (N := i.1) hS hT.le hm ht
-        rw [List.length_append, length_delimit]
-        simp only [bound, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-          Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        have hN : i.1 ≤ 2 * (x.length + 1) := by omega
-        have h1 : i.1 * i.1 ≤ 2 * (x.length + 1) * (2 * (x.length + 1)) := Nat.mul_le_mul hN hN
-        have h2 : (x.length + 1) * (x.length + 1) ≤ (x.length + 1) ^ 3 := by
-          rw [pow_succ, pow_two]
-          exact Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-        have h3 : x.length + 1 ≤ (x.length + 1) * (x.length + 1) :=
-          Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-        nlinarith
-      · simp [verify, GraphColoring.Verification.Top.decode_delimit_append, hd, hc, hr]
-    · rintro ⟨w, -, h⟩
-      rw [verify, Bool.and_eq_true] at h
-      obtain ⟨h1, h2⟩ := h
-      rw [GraphColoring.Verification.Top.decode_delimit_append, hd] at h1 h2
-      cases hc : bitDecode (α := Cert) (firstFrame w) with
-      | none => simp [hc] at h1
-      | some c =>
-        cases hr : bitDecode (α := Drawing) (afterFrame w) with
-        | none => simp [hr] at h2
-        | some rs =>
-          simp only [hc, hr, Option.bind_some, Option.map_some, Option.elim_some] at h1 h2
-          obtain ⟨hwf, hfe⟩ := setTest_sound h1
-          exact ⟨ChromaticNumberPlanarMaxDegreeFour.drawingCheck_sound hwf h2, hfe⟩
 
 /-- **CONNECTED DOMINATING SET on planar graphs of maximum degree 4 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem connectedDominatingSetPlanarMaxDegreeFour_mem_NP :
-    connectedDominatingSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP :=
-  ⟨bound, verify, polyVerify, verify_iff⟩
+    connectedDominatingSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP := by
+  have cn := polyCanonical_nat
+  have cm := polyCanonical_prod cn (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have dm := polyDecodable_prod dn (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (polyCanonical_prod (polyCanonical_list cm) (polyCanonical_list cn))
+      (polyCanonical_list (polyCanonical_prod cm (polyCanonical_prod cm cn))))
+    (polyDecodable_prod (polyDecodable_prod (polyDecodable_list dm) (polyDecodable_list dn))
+      (polyDecodable_list (polyDecodable_prod dm (polyDecodable_prod dm dn))))
+    (P := fun i => WellFormed i ∧ ConnectedDominatingSetFeasible i) (fun x => ?_) polyVerify
+    (fun i c h => ?_) (14300 * (Polynomial.X + 1) ^ 3) fun i h => ?_
+  · cases h : bitDecode (α := ConnectedDominatingSetInstance) x <;>
+      simp [connectedDominatingSetPlanarMaxDegreeFourDec, h]
+  · obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp h
+    obtain ⟨hw, hf⟩ := setTest_sound h1
+    exact ⟨ChromaticNumberPlanarMaxDegreeFour.drawingCheck_sound hw h2, hf⟩
+  · simpa using verify_complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFour
