@@ -1,6 +1,10 @@
 # Partial fraction decomposition
 - [When a rational function is a shift difference](when-a-rational-function-is-a-shift-difference/README.md)
 
+## Two coprime factors
+
+- [Partial fractions for two coprime factors](partial-fractions-for-two-coprime-factors.md)
+
 ## At a chosen pole
 
 - [Partial fractions at a repeated pole by Taylor truncation](partial-fractions-at-a-repeated-pole-by-taylor-t/README.md)

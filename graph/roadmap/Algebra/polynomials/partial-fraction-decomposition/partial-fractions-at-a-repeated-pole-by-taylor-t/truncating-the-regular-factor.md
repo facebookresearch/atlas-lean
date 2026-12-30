@@ -15,11 +15,9 @@ The quotient being expanded at zero is $N/E$, which is regular there. Dividing $
 
 ## Proof depends on
 
+- [Partial fractions for two coprime factors](../partial-fractions-for-two-coprime-factors.md), for the factors $t^m$ and $E$
+- If $f$ and $g$ are coprime in the sense of a Bézout identity, then so are $f^m$ and $g$ (`IsCoprime.pow_left` in Mathlib), for the coprimality of $t^m$ and $E$
 - [Formal geometric series with zero constant coefficient](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-geometric-series.md), for expanding the inverse of a series with nonzero constant after normalization.
-
-## Expansion
-
-Identify the term with denominator $t^m$ in the two-factor decomposition and compare negative Laurent coefficients with the first $m$ regular coefficients, as in Xin, Theorem 2-4.11 (pp. 80–81).
 
 ## Related results
 
