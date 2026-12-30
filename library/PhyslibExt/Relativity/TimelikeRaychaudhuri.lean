@@ -452,6 +452,18 @@ private lemma field_riccati (S : Lorentzian.Spacetime I M) {U : Set M} {x : M} (
   simp only [Pi.zero_apply, zero_apply, sub_zero]
   abel
 
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+private lemma scalar_along {p : ℝ → M} {t : ℝ} {s : Set ℝ} {w : TangentSpace I (p t)} {f : M → ℝ}
+    (hp : HasMFDerivWithinAt 𝓘(ℝ, ℝ) I p s t (ContinuousLinearMap.toSpanSingleton ℝ w))
+    (hf : MDiffAt f (p t)) : HasDerivWithinAt (fun r ↦ f (p r)) (mvfderiv I f (p t) w) s t := by
+  have hc := hf.hasMFDerivAt.comp_hasMFDerivWithinAt t hp
+  have hh : HasFDerivWithinAt (f ∘ p)
+      ((mfderiv I 𝓘(ℝ, ℝ) f (p t)).comp (ContinuousLinearMap.toSpanSingleton ℝ w)) s t :=
+    hc.hasFDerivWithinAt
+  have hd := @HasFDerivWithinAt.hasDerivWithinAt ℝ _ ℝ _ _ _ _ _ _ _ _ hh
+  change HasDerivWithinAt (f ∘ p) (mvfderiv I f (p t) ((1 : ℝ) • w)) s t at hd
+  rwa [one_smul] at hd
+
 private lemma metric_pairing_along (S : Lorentzian.Spacetime I M) {p : ℝ → M} {t : ℝ}
     {s : Set ℝ} {vel : TangentSpace I (p t)}
     (hp : HasMFDerivWithinAt 𝓘(ℝ, ℝ) I p s t (ContinuousLinearMap.toSpanSingleton ℝ vel))
@@ -459,21 +471,12 @@ private lemma metric_pairing_along (S : Lorentzian.Spacetime I M) {p : ℝ → M
     HasDerivWithinAt (fun r ↦ S.g (p r) (V (p r)) (W (p r)))
       (S.g (p t) (S.connection V (p t) vel) (W (p t)) +
         S.g (p t) (V (p t)) (S.connection W (p t) vel)) s t := by
-  let f := fun y ↦ S.g y (V y) (W y)
-  have hG : MDiffAt f (p t) := by
-    have h : MDifferentiableAt I (I.prod 𝓘(ℝ, ℝ))
-        (fun y ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) y (f y)) (p t) :=
-      (S.contMDiff.mdifferentiableAt (by simp) (x := p t)).clm_bundle_apply₂ hV hW
+  have hG : MDiffAt (fun y ↦ S.g y (V y) (W y)) (p t) := by
+    have h := (S.contMDiff.mdifferentiableAt (by simp) (x := p t)).clm_bundle_apply₂ hV hW
     rw [mdifferentiableAt_totalSpace] at h
     exact h.2
-  have hc := hG.hasMFDerivAt.comp_hasMFDerivWithinAt t hp
   rw [← S.metric_compatible V W (p t) hV hW vel]
-  have hh : HasFDerivWithinAt (f ∘ p)
-      ((mfderiv I 𝓘(ℝ, ℝ) f (p t)).comp (ContinuousLinearMap.toSpanSingleton ℝ vel)) s t :=
-    hc.hasFDerivWithinAt
-  have hd := @HasFDerivWithinAt.hasDerivWithinAt ℝ _ ℝ _ _ _ _ _ _ _ _ hh
-  change HasDerivWithinAt (f ∘ p) (mfderiv I 𝓘(ℝ, ℝ) f (p t) ((1 : ℝ) • vel)) s t at hd
-  rwa [one_smul] at hd
+  exact scalar_along hp hG
 
 /-! ## B. Spatial shear and expansion -/
 
@@ -623,18 +626,6 @@ private lemma frame_component (S : Lorentzian.Spacetime I M) {x : M} {ι : Type*
   simp only [map_add, map_smul, smul_eq_mul, hb, Finset.sum_add_distrib]
   simp
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
-private lemma scalar_along {p : ℝ → M} {t : ℝ} {s : Set ℝ} {w : TangentSpace I (p t)} {f : M → ℝ}
-    (hp : HasMFDerivWithinAt 𝓘(ℝ, ℝ) I p s t (ContinuousLinearMap.toSpanSingleton ℝ w))
-    (hf : MDiffAt f (p t)) : HasDerivWithinAt (fun r ↦ f (p r)) (mvfderiv I f (p t) w) s t := by
-  have hc := hf.hasMFDerivAt.comp_hasMFDerivWithinAt t hp
-  have hh : HasFDerivWithinAt (f ∘ p)
-      ((mfderiv I 𝓘(ℝ, ℝ) f (p t)).comp (ContinuousLinearMap.toSpanSingleton ℝ w)) s t :=
-    hc.hasFDerivWithinAt
-  have hd := @HasFDerivWithinAt.hasDerivWithinAt ℝ _ ℝ _ _ _ _ _ _ _ _ hh
-  change HasDerivWithinAt (f ∘ p) (mvfderiv I f (p t) ((1 : ℝ) • w)) s t at hd
-  rwa [one_smul] at hd
-
 private lemma congruence_riccati (S : Lorentzian.Spacetime I M) {U : Set M} {x : M} (hU : U ∈ 𝓝 x)
     {u v : (y : M) → TangentSpace I y} (hu : smoothNear I u x) (hv : smoothNear I v x)
     (hg : ∀ y ∈ U, S.connection u y (u y) = 0) :
@@ -709,56 +700,6 @@ private lemma ray_trace (S : Lorentzian.Spacetime I M) {U : Set M} (ho : IsOpen 
   apply hsum.congr_of_eventuallyEq
   filter_upwards [hγ.continuousAt.eventually (e.open_baseSet.mem_nhds hxe)] with r hr
   rw [hA hr, LinearMap.trace_eq_matrix_trace ℝ (e.basisAt b hr)]
-
-private lemma congruence_raychaudhuri
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-    (S : Lorentzian.Spacetime I M) (hdim : Module.finrank ℝ E = 4)
-    (U : Set M) (hU : IsOpen U) (u : (x : M) → TangentSpace I x)
-    (hu : CMDiff[U] ∞ (T% u))
-    (hunit : ∀ x ∈ U, S.g x (u x) (u x) = -1)
-    (hfuture : ∀ x ∈ U, S.IsFutureTimelike x (u x))
-    (hgeodesic : ∀ x ∈ U, S.connection u x (u x) = 0)
-    (horthogonal : ∀ x ∈ U, ∀ v w : TangentSpace I x,
-      S.g x (S.connection u x v) w = S.g x (S.connection u x w) v)
-    (e : (x : M) → Fin 3 → TangentSpace I x)
-    (he : ∀ x ∈ U, (∀ i, S.g x (u x) (e x i) = 0) ∧
-      ∀ i j, S.g x (e x i) (e x j) = if i = j then 1 else 0) :
-    let P := fun (x : M) (v : TangentSpace I x) ↦ v + S.g x (u x) v • u x
-    let h := fun (x : M) (v w : TangentSpace I x) ↦
-      S.g x v w + S.g x (u x) v * S.g x (u x) w
-    let θ := fun x : M ↦ LinearMap.trace ℝ (TangentSpace I x) (S.connection u x).toLinearMap
-    let σ := fun (x : M) (v w : TangentSpace I x) ↦
-      S.g x (S.connection u x (P x v)) (P x w) - θ x / 3 * h x v w
-    let σSq := fun x : M ↦ ∑ i : Fin 3, ∑ j : Fin 3, σ x (e x i) (e x j) ^ 2
-    let convergence := ∀ (x : M) (v : TangentSpace I x),
-      S.IsTimelike x v → 0 ≤ S.ricci x v v
-    (∀ (γ : ℝ → M) (s : Set ℝ), IsOpen s → ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ s →
-      (∀ t ∈ s, γ t ∈ U) →
-      (∀ t ∈ s, HasMFDerivAt 𝓘(ℝ, ℝ) I γ t
-        (ContinuousLinearMap.toSpanSingleton ℝ (u (γ t)))) →
-      (∀ t ∈ s, HasDerivAt (fun r ↦ θ (γ r))
-        (-(θ (γ t) ^ 2) / 3 - σSq (γ t) - S.ricci (γ t) (u (γ t)) (u (γ t))) t) ∧
-      (convergence ∨ (∀ t ∈ s, 0 ≤ S.ricci (γ t) (u (γ t)) (u (γ t))) →
-        (∀ t ∈ s, deriv (fun r ↦ θ (γ r)) t ≤ -(θ (γ t) ^ 2) / 3) ∧
-        ∀ a b : ℝ, Icc a b ⊆ s → θ (γ a) < 0 → b - a < 3 / |θ (γ a)|)) := by
-  intro P h θ σ σSq convergence γ s _hs _hγ hm hvel
-  have hevol t (ht : t ∈ s) := ray_trace S hU hu hgeodesic (hm t ht) (hvel t ht)
-  have hθ t (ht : t ∈ s) : HasDerivAt (fun r ↦ θ (γ r))
-      (-(θ (γ t) ^ 2) / 3 - σSq (γ t) - S.ricci (γ t) (u (γ t)) (u (γ t))) t := by
-    have hx := hm t ht
-    have hsquare := shear_trace_square hdim (S.g (γ t)) (S.symm _) (u _) (e _) (hunit _ hx)
-      (he _ hx).1 (he _ hx).2 (S.connection u _) (hgeodesic _ hx) (horthogonal _ hx)
-    change LinearMap.trace ℝ (TangentSpace I (γ t)) ((S.connection u (γ t)).toLinearMap *
-      (S.connection u (γ t)).toLinearMap) = θ (γ t) ^ 2 / 3 + σSq (γ t) at hsquare
-    apply (hevol t ht).congr_deriv
-    linarith only [hsquare]
-  refine ⟨hθ, fun hr ↦ regular_bound hθ (fun t _ ↦ Finset.sum_nonneg fun i _ ↦
-      Finset.sum_nonneg fun j _ ↦ sq_nonneg _) ?_⟩
-  rcases hr with hc | hc
-  · exact fun t ht ↦ hc _ _ (hfuture _ (hm t ht)).1
-  · exact hc
 
 /-! ## D. Metric symmetries of the tidal operator -/
 
@@ -1867,11 +1808,26 @@ public theorem timelike_raychaudhuri_and_focusing
         0 ≤ S.g x (A x v) v -
           LinearMap.trace ℝ (TangentSpace I x) (A x).toLinearMap / 2 * S.g x v v)) := by
   intro P h θ σ σSq convergence
-  refine ⟨?_, congruence_raychaudhuri S hdim U hU u hu hunit hfuture hgeodesic horthogonal e he,
-    ?_, stress_equivalence S⟩
+  refine ⟨?_, ?_, ?_, stress_equivalence S⟩
   · intro x hx
     exact spatial_algebra hdim (S.g x) (S.symm x) (u x) (e x) (hunit x hx) (he x hx).1
       (he x hx).2 (S.connection u x) (hgeodesic x hx) (horthogonal x hx)
+  · intro γ s _hs _hγ hm hvel
+    have hevol t (ht : t ∈ s) := ray_trace S hU hu hgeodesic (hm t ht) (hvel t ht)
+    have hθ t (ht : t ∈ s) : HasDerivAt (fun r ↦ θ (γ r))
+        (-(θ (γ t) ^ 2) / 3 - σSq (γ t) - S.ricci (γ t) (u (γ t)) (u (γ t))) t := by
+      have hx := hm t ht
+      have hsquare := shear_trace_square hdim (S.g (γ t)) (S.symm _) (u _) (e _) (hunit _ hx)
+        (he _ hx).1 (he _ hx).2 (S.connection u _) (hgeodesic _ hx) (horthogonal _ hx)
+      change LinearMap.trace ℝ (TangentSpace I (γ t)) ((S.connection u (γ t)).toLinearMap *
+        (S.connection u (γ t)).toLinearMap) = θ (γ t) ^ 2 / 3 + σSq (γ t) at hsquare
+      apply (hevol t ht).congr_deriv
+      linarith only [hsquare]
+    refine ⟨hθ, fun hr ↦ regular_bound hθ (fun t _ ↦ Finset.sum_nonneg fun i _ ↦
+        Finset.sum_nonneg fun j _ ↦ sq_nonneg _) ?_⟩
+    rcases hr with hc | hc
+    · exact fun t ht ↦ hc _ _ (hfuture _ (hm t ht)).1
+    · exact hc
   · intro x hx hneg a c hca hc hg hv hR
     apply focal_clause S hdim U u hunit hgeodesic horthogonal e he x hx a c hca hneg hc hg
       (fun t ht ↦ (hv t ht).1)
