@@ -2511,87 +2511,26 @@ private noncomputable def normalizedDiscrepancyInner {d n : ℕ} (M : Fin d → 
     (x y : Fin n → Bool) : ℝ :=
   |∑ i, matrixColoring M x i * matrixColoring M y i| / (8 * Real.sqrt (d : ℝ))
 
-private lemma normalizedColoringInner_tail {n : ℕ} (hn : 0 < n)
-    (w : (Fin n → Bool) → ℝ) (hw : ∀ x, 0 ≤ w x) (hw1 : ∑ x, w x = 1)
-    (htail : ∀ u : Fin n → ℝ, ∀ t : ℝ, 0 ≤ t → ∑ i, u i ^ 2 ≤ 1 →
-      (∑ x, if t ≤ |∑ i, u i * signedValue x i| then w x else 0) ≤ 4 * Real.exp (-(t ^ 2) / 16))
-    (t : ℝ) (ht : 0 ≤ t) :
-    (∑ p : (Fin n → Bool) × (Fin n → Bool),
-      if t ≤ normalizedColoringInner p.1 p.2 then w p.1 * w p.2 else 0) ≤
-      4 * Real.exp (-(t ^ 2) / 16) := by
-  have hn0 : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)
-  have hs (y : Fin n → Bool) : ∑ i, (signedValue y i / Real.sqrt (n : ℝ)) ^ 2 ≤ 1 := by
-    simp only [div_pow, Real.sq_sqrt (Nat.cast_nonneg n), ← Finset.sum_div, signed_sum_sq,
-      div_self (show (n : ℝ) ≠ 0 from (Nat.cast_pos.mpr hn).ne'), le_refl]
-  have hid (x y : Fin n → Bool) : normalizedColoringInner x y =
-      |∑ i, (signedValue y i / Real.sqrt (n : ℝ)) * signedValue x i| := by
-    simp only [normalizedColoringInner, div_mul_eq_mul_div, ← Finset.sum_div, abs_div,
-      abs_of_pos hn0]
-    congr 2
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact mul_comm _ _
-  simp_rw [hid]
-  rw [Fintype.sum_prod_type, Finset.sum_comm]
+private lemma normalizedInner_tail {α : Type*} [inst : Fintype α] {d : ℕ}
+    (v : α → Fin d → ℝ) (R : ℝ) (hR : 0 < R)
+    (w : α → ℝ) (hw : ∀ x, 0 ≤ w x) (hw1 : ∑ x, w x = 1)
+    (hnorm : ∀ x, w x ≠ 0 → ∑ i, v x i ^ 2 ≤ R ^ 2)
+    {t B : ℝ} (htail : ∀ u : Fin d → ℝ, ∑ i, u i ^ 2 ≤ 1 →
+      (∑ y, if t ≤ |∑ i, u i * v y i| then w y else 0) ≤ B) :
+    (∑ p : α × α, if t ≤ |∑ i, v p.1 i * v p.2 i| / R then w p.1 * w p.2 else 0) ≤ B := by
+  rw [Fintype.sum_prod_type]
   calc
-    _ = ∑ y, w y * (∑ x, if t ≤ |∑ i, (signedValue y i / Real.sqrt (n : ℝ)) * signedValue x i|
-        then w x else 0) := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro x hx
-      split_ifs <;> ring
-    _ ≤ ∑ y, w y * (4 * Real.exp (-(t ^ 2) / 16)) := by
+    _ ≤ ∑ x, w x * B := by
       apply Finset.sum_le_sum
-      intro y hy
-      exact mul_le_mul_of_nonneg_left (htail _ t ht (hs y)) (hw y)
-    _ = _ := by rw [← Finset.sum_mul, hw1, one_mul]
-
-private lemma normalizedDiscrepancyInner_tail {d n : ℕ} (hd : 0 < d)
-    (M : Fin d → Fin n → ℝ) (w : (Fin n → Bool) → ℝ)
-    (hw : ∀ x, 0 ≤ w x) (hw1 : ∑ x, w x = 1)
-    (hnorm : ∀ x, w x ≠ 0 → ∑ i, matrixColoring M x i ^ 2 ≤ 64 * (d : ℝ))
-    (htail : ∀ u : Fin d → ℝ, ∀ t : ℝ, 0 ≤ t → ∑ i, u i ^ 2 ≤ 1 →
-      (∑ x, if t ≤ |∑ i, u i * matrixColoring M x i| then w x else 0) ≤
-        4 * Real.exp (-(t ^ 2) / 16))
-    (t : ℝ) (ht : 0 ≤ t) :
-    (∑ p : (Fin n → Bool) × (Fin n → Bool),
-      if t ≤ normalizedDiscrepancyInner M p.1 p.2 then w p.1 * w p.2 else 0) ≤
-      4 * Real.exp (-(t ^ 2) / 16) := by
-  have hd0 : 0 < 8 * Real.sqrt (d : ℝ) := mul_pos (by positivity) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hd))
-  have hs (y : Fin n → Bool) (hy : w y ≠ 0) :
-      ∑ i, (matrixColoring M y i / (8 * Real.sqrt (d : ℝ))) ^ 2 ≤ 1 := by
-    simp only [div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d), ← Finset.sum_div]
-    rw [div_le_one (by positivity : 0 < (8 : ℝ) ^ 2 * (d : ℝ))]
-    norm_num
-    exact hnorm y hy
-  have hid (x y : Fin n → Bool) : normalizedDiscrepancyInner M x y =
-      |∑ i, (matrixColoring M y i / (8 * Real.sqrt (d : ℝ))) * matrixColoring M x i| := by
-    simp only [normalizedDiscrepancyInner, div_mul_eq_mul_div, ← Finset.sum_div, abs_div,
-      abs_of_pos hd0]
-    congr 2
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact mul_comm _ _
-  simp_rw [hid]
-  rw [Fintype.sum_prod_type, Finset.sum_comm]
-  calc
-    _ = ∑ y, w y * (∑ x, if t ≤ |∑ i, (matrixColoring M y i / (8 * Real.sqrt (d : ℝ))) *
-        matrixColoring M x i| then w x else 0) := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro x hx
-      split_ifs <;> ring
-    _ ≤ ∑ y, w y * (4 * Real.exp (-(t ^ 2) / 16)) := by
-      apply Finset.sum_le_sum
-      intro y hy
-      by_cases hwy : w y = 0
-      · simp only [hwy, zero_mul, le_refl]
-      · exact mul_le_mul_of_nonneg_left (htail _ t ht (hs y hwy)) (hw y)
-    _ = _ := by rw [← Finset.sum_mul, hw1, one_mul]
+      intro x _
+      by_cases hx : w x = 0
+      · simp [hx]
+      have hs : ∑ i, (v x i / R) ^ 2 ≤ 1 := by
+        simp only [div_pow, ← Finset.sum_div, div_le_one (sq_pos_of_pos hR)]
+        exact hnorm x hx
+      simpa only [div_mul_eq_mul_div, ← Finset.sum_div, abs_div, abs_of_pos hR,
+        Finset.mul_sum, mul_ite, mul_zero] using mul_le_mul_of_nonneg_left (htail _ hs) (hw x)
+    _ = B := by rw [← Finset.sum_mul, hw1, one_mul]
 
 private lemma normalized_total_tail {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (M : Fin d → Fin n → ℝ) (w : (Fin n → Bool) → ℝ)
@@ -2618,11 +2557,16 @@ private lemma normalized_total_tail {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
   have hu := finite_weighted_event_union q hq
     (fun p => t / 2 ≤ normalizedColoringInner p.1 p.2)
     (fun p => t / 2 ≤ normalizedDiscrepancyInner M p.1 p.2)
-  have h1 := normalizedColoringInner_tail hn w hw hw1 htailx (t / 2) (by positivity)
-  have h2 := normalizedDiscrepancyInner_tail hd M w hw hw1 hnorm htailM (t / 2) (by positivity)
-  have he : -((t / 2) ^ 2) / 16 = -(t ^ 2) / 64 := by ring
-  rw [he] at h1 h2
-  exact (hm.trans hu).trans (by dsimp [q]; linarith)
+  have h1 := normalizedInner_tail signedValue (Real.sqrt (n : ℝ)) (by positivity)
+    w hw hw1 (by simp [signed_sum_sq]) (fun u => htailx u (t / 2) (by positivity))
+  have hR : (8 * Real.sqrt (d : ℝ)) ^ 2 = 64 * (d : ℝ) := by
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
+    norm_num
+  have h2 := normalizedInner_tail (matrixColoring M) (8 * Real.sqrt (d : ℝ)) (by positivity)
+    w hw hw1 (by rwa [hR]) (fun u => htailM u (t / 2) (by positivity))
+  refine (hm.trans hu).trans ((add_le_add h1 h2).trans ?_)
+  rw [show -((t / 2) ^ 2) / 16 = -(t ^ 2) / 64 by ring]
+  exact le_of_eq (by ring)
 
 private lemma finite_subgaussian_exp_square_bound {α : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (q : α → ℝ) (hq : ∀ x, 0 ≤ q x) (hq1 : ∑ x, q x = 1)
@@ -2824,7 +2768,8 @@ private lemma pair_correlation_bad_tail {n : ℕ} (hn : 0 < n)
       have hh := mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg n)
       nlinarith)
   apply hm.trans
-  have h := normalizedColoringInner_tail hn w hw hw1 htail (Real.sqrt (n : ℝ) / 2) (by positivity)
+  have h := normalizedInner_tail signedValue (Real.sqrt (n : ℝ)) (by positivity)
+    w hw hw1 (by simp [signed_sum_sq]) (fun u => htail u (Real.sqrt (n : ℝ) / 2) (by positivity))
   have he : -((Real.sqrt (n : ℝ) / 2) ^ 2) / 16 = -(n : ℝ) / 64 := by
     rw [div_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
     ring
