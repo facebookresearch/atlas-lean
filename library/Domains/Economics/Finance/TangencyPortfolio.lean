@@ -112,21 +112,6 @@ theorem sum_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
   unfold tangencyPortfolio
   simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, inv_mul_cancel₀ h]
 
-private theorem mulVec_inv_mulVec_cancel {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {S : Matrix ι ι ℝ} (hS : S.PosDef) (e : ι → ℝ) :
-    S *ᵥ (S⁻¹ *ᵥ e) = e := by
-  have hU : IsUnit S := hS.isUnit
-  have hdet : IsUnit S.det := (isUnit_iff_isUnit_det S).mp hU
-  have hSS : S * S⁻¹ = 1 := mul_nonsing_inv S hdet
-  have hmul : S *ᵥ (S⁻¹ *ᵥ e) = (S * S⁻¹) *ᵥ e := mulVec_mulVec e S S⁻¹
-  rw [hmul, hSS, one_mulVec]
-
-private theorem pos_quad_of_posDef {ι : Type*} [Fintype ι]
-    {S : Matrix ι ι ℝ} (hS : S.PosDef) {x : ι → ℝ} (hx : x ≠ 0) :
-    0 < x ⬝ᵥ (S *ᵥ x) := by
-  have h := hS.dotProduct_mulVec_pos hx
-  simpa using h
-
 private theorem sum_eq_dotProduct_one {ι : Type*} [Fintype ι]
     (w : ι → ℝ) : ∑ i, w i = (1 : ι → ℝ) ⬝ᵥ w := by
   simp [dotProduct]
@@ -170,7 +155,8 @@ private theorem excess_and_variance_tangencyPortfolio {ι : Type*} [Fintype ι] 
   have hz : z = S⁻¹ *ᵥ e := rfl
   have hwT : tangencyPortfolio S μ r = s⁻¹ • z := rfl
   have hsum : ∑ i, tangencyPortfolio S μ r i = 1 := sum_tangencyPortfolio S μ r hsne
-  have hSz : S *ᵥ z = e := by rw [hz]; exact mulVec_inv_mulVec_cancel hS e
+  have hSz : S *ᵥ z = e := by
+    simp [hz, mul_nonsing_inv S ((isUnit_iff_isUnit_det S).mp hS.isUnit)]
   constructor
   · -- numerator: μ ⬝ w_T - r = q / s
     have h1 : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = e ⬝ᵥ (tangencyPortfolio S μ r) := by
@@ -203,8 +189,8 @@ theorem sharpeRatio_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hsne : (∑ i, tangencyDirection S μ r i) ≠ 0 := ne_of_gt hs
   have he : (μ - r • (1 : ι → ℝ)) ≠ 0 :=
     excess_ne_zero_of_ne hS μ (ne_of_lt hr)
-  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
-    pos_quad_of_posDef hS.inv he
+  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := by
+    simpa using hS.inv.dotProduct_mulVec_pos he
   -- numerator μ ⬝ w_T - r = q / s and denominator quadratic w_T ⬝ S w_T = q / s^2
   obtain ⟨hnum, hden⟩ := excess_and_variance_tangencyPortfolio hS μ r hsne
   -- abbreviations
@@ -228,48 +214,16 @@ theorem sharpeRatio_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
   field_simp
   linarith [hqeq]
 
--- Symmetry helpers for CS
-private theorem transpose_of_isHermitian_real {ι : Type*}
-    {S : Matrix ι ι ℝ} (h : S.IsHermitian) : Sᵀ = S := by
-  have h1 : Sᴴ = S := h.eq
-  have h2 : Sᴴ = Sᵀ := conjTranspose_eq_transpose_of_trivial S
-  rw [h2] at h1
-  exact h1
-
-private theorem dotProduct_mulVec_symm {ι : Type*} [Fintype ι]
-    {S : Matrix ι ι ℝ} (h : S.IsHermitian) (x y : ι → ℝ) :
-    x ⬝ᵥ (S *ᵥ y) = (S *ᵥ x) ⬝ᵥ y := by
-  have hT : Sᵀ = S := transpose_of_isHermitian_real h
-  rw [dotProduct_mulVec]
-  have hvec : x ᵥ* S = S *ᵥ x := by
-    have h1 : x ᵥ* Sᵀᵀ = Sᵀ *ᵥ x := vecMul_transpose Sᵀ x
-    rw [transpose_transpose] at h1
-    rw [hT] at h1
-    exact h1
-  rw [hvec]
-
-private theorem csq_of_posDef {ι : Type*} [Fintype ι]
-    {A : Matrix ι ι ℝ} (hA : A.PosDef) (x y : ι → ℝ) :
-    (x ⬝ᵥ (A *ᵥ y)) ^ 2 ≤ (x ⬝ᵥ (A *ᵥ x)) * (y ⬝ᵥ (A *ᵥ y)) := by
-  have h := hA.star_dotProduct_mulVec_mul_le x y
-  simpa [sq, pow_two] using h
-
 -- Cauchy-Schwarz for Sharpe: (e⬝w)^2 ≤ q * (w⬝Sw)
 private theorem csq_sharpe {ι : Type*} [Fintype ι] [DecidableEq ι]
     {S : Matrix ι ι ℝ} (hS : S.PosDef) (e w : ι → ℝ) :
     ((e ⬝ᵥ w) ^ 2 ≤ ((e ⬝ᵥ (S⁻¹ *ᵥ e)) * (w ⬝ᵥ (S *ᵥ w)))) := by
-  set z : ι → ℝ := S⁻¹ *ᵥ e with hz_def
-  have hSz : S *ᵥ z = e := by
-    rw [hz_def]; exact mulVec_inv_mulVec_cancel hS e
-  have h1 : z ⬝ᵥ (S *ᵥ w) = e ⬝ᵥ w := by
-    rw [dotProduct_mulVec_symm hS.isHermitian z w, hSz]
-  have h2 : z ⬝ᵥ (S *ᵥ z) = e ⬝ᵥ (S⁻¹ *ᵥ e) := by
-    rw [hSz]
-    have hz2 : z = S⁻¹ *ᵥ e := rfl
-    rw [hz2, dotProduct_comm]
-  have hcs := csq_of_posDef hS z w
-  rw [h1, h2] at hcs
-  exact hcs
+  have hSz : S *ᵥ (S⁻¹ *ᵥ e) = e := by
+    simp [mul_nonsing_inv S ((isUnit_iff_isUnit_det S).mp hS.isUnit)]
+  have hcross : (S⁻¹ *ᵥ e) ⬝ᵥ (S *ᵥ w) = e ⬝ᵥ w := by
+    rw [hS.isHermitian.isSymm.dotProduct_mulVec_comm, hSz, dotProduct_comm]
+  simpa only [star_trivial, hcross, hSz, dotProduct_comm (S⁻¹ *ᵥ e) e, sq] using
+    hS.star_dotProduct_mulVec_mul_le (S⁻¹ *ᵥ e) w
 
 -- w ≠ 0 when fully invested
 private theorem ne_zero_of_sum_one {ι : Type*} [Fintype ι]
@@ -288,11 +242,11 @@ theorem sharpeRatio_le_sharpeRatio_tangencyPortfolio {ι : Type*} [Fintype ι] [
     sharpeRatio S μ r w ≤ sharpeRatio S μ r (tangencyPortfolio S μ r) := by
   have he : (μ - r • (1 : ι → ℝ)) ≠ 0 :=
     excess_ne_zero_of_ne hS μ (ne_of_lt hr)
-  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
-    pos_quad_of_posDef hS.inv he
+  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := by
+    simpa using hS.inv.dotProduct_mulVec_pos he
   have hqnn : 0 ≤ (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := le_of_lt hq
   have hwne : w ≠ 0 := ne_zero_of_sum_one hw
-  have hb : 0 < w ⬝ᵥ (S *ᵥ w) := pos_quad_of_posDef hS hwne
+  have hb : 0 < w ⬝ᵥ (S *ᵥ w) := by simpa using hS.dotProduct_mulVec_pos hwne
   have hsqrtb : 0 < Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := Real.sqrt_pos.mpr hb
   -- rewrite Sharpe(w_T) to √q and Sharpe(w) numerator to e⬝w
   rw [sharpeRatio_tangencyPortfolio hS μ hr]
@@ -326,8 +280,8 @@ private theorem sharpeRatio_tangencyPortfolio_neg {ι : Type*} [Fintype ι] [Dec
   have hsne : (∑ i, tangencyDirection S μ r i) ≠ 0 := ne_of_lt hs
   have he : (μ - r • (1 : ι → ℝ)) ≠ 0 :=
     excess_ne_zero_of_ne hS μ (ne_of_gt hr)
-  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
-    pos_quad_of_posDef hS.inv he
+  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := by
+    simpa using hS.inv.dotProduct_mulVec_pos he
   obtain ⟨hnum, hden⟩ := excess_and_variance_tangencyPortfolio hS μ r hsne
   set e : ι → ℝ := μ - r • (1 : ι → ℝ) with he_def
   set s : ℝ := ∑ i, tangencyDirection S μ r i with hs_def
@@ -362,11 +316,11 @@ theorem sharpeRatio_tangencyPortfolio_le_of_lt {ι : Type*} [Fintype ι] [Decida
     sharpeRatio S μ r (tangencyPortfolio S μ r) ≤ sharpeRatio S μ r w := by
   have he : (μ - r • (1 : ι → ℝ)) ≠ 0 :=
     excess_ne_zero_of_ne hS μ (ne_of_gt hr)
-  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
-    pos_quad_of_posDef hS.inv he
+  have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := by
+    simpa using hS.inv.dotProduct_mulVec_pos he
   have hqnn : 0 ≤ (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := le_of_lt hq
   have hwne : w ≠ 0 := ne_zero_of_sum_one hw
-  have hb : 0 < w ⬝ᵥ (S *ᵥ w) := pos_quad_of_posDef hS hwne
+  have hb : 0 < w ⬝ᵥ (S *ᵥ w) := by simpa using hS.dotProduct_mulVec_pos hwne
   have hsqrtb : 0 < Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := Real.sqrt_pos.mpr hb
   rw [sharpeRatio_tangencyPortfolio_neg hS μ hr]
   set e : ι → ℝ := μ - r • (1 : ι → ℝ) with he_def

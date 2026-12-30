@@ -316,16 +316,6 @@ private theorem constraintMatrix_col_one {ι : Type*} (μ : ι → ℝ) :
   funext i
   exact constraintMatrix_apply_one μ i
 
-private theorem transpose_inv_of_posDef_aux {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {S : Matrix ι ι ℝ} (hS : S.PosDef) : (S⁻¹)ᵀ = S⁻¹ := by
-  simpa [conjTranspose_eq_transpose_of_trivial] using hS.inv.isHermitian.eq
-
-private theorem dotProduct_mulVec_symm {ι : Type*} [Fintype ι]
-    (T : Matrix ι ι ℝ) (hT : Tᵀ = T) (u v : ι → ℝ) :
-    u ⬝ᵥ (T *ᵥ v) = v ⬝ᵥ (T *ᵥ u) := by
-  conv_lhs => rw [Matrix.dotProduct_mulVec, ← hT, Matrix.vecMul_transpose]
-  exact dotProduct_comm _ _
-
 private theorem gram_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : Matrix ι ι ℝ) (μ : ι → ℝ) (a b : Fin 2) :
     ((constraintMatrix μ)ᵀ * S⁻¹ * constraintMatrix μ) a b
@@ -350,7 +340,7 @@ private theorem gram_one_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     ((constraintMatrix μ)ᵀ * S⁻¹ * constraintMatrix μ) 1 0
       = (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ μ) := by
   rw [gram_apply, constraintMatrix_col_one, constraintMatrix_col_zero]
-  exact dotProduct_mulVec_symm (S⁻¹) (transpose_inv_of_posDef_aux hS) μ 1
+  exact hS.inv.isHermitian.isSymm.dotProduct_mulVec_comm
 
 private theorem gram_one_one {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : Matrix ι ι ℝ) (μ : ι → ℝ) :
