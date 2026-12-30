@@ -17,11 +17,14 @@ Let $\Sigma=\{a,b\}$, and let $(M_z)_{z\in\mathbb N}$ be the numbering of [Turin
 
 ## Proof depends on
 
-None.
+- [Upper bounds for decision problems about Turing machines on infinite words](upper-bounds-for-turing-machines-on-infinite-words.md), for the membership of each problem in its class
+- [Turing machines on infinite words that guess a function](turing-machines-guessing-a-function.md), for the hardness of each problem
+- [Kleene's normal form for lightface $\Pi^1_1$ sets](../../../computability/kleene-hyperarithmetical-sets/kleene-pi-one-one-normal-form.md), for the complements of $\Sigma^1_1$ sets
+- [Normal form of $\Pi^1_2$ sets by initial segments](../../../degrees-and-hierarchies/analytical-hierarchy/pi-one-two-normal-form-by-initial-segments.md)
 
 ## Expansion
 
-A good expansion adds pages, from Castro and Cucker's paper, for the membership of each problem in its class and for the hardness of each.
+The membership and the hardness of each problem have pages, listed above. It remains to compare the statement with Castro and Cucker's paper and to give the places there.
 
 ## Sources
 
