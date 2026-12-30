@@ -56,43 +56,13 @@ private theorem inv_w_δ_aux {X Y : Data C}
     (e : ∀ n, X.obj n ≅ Y.obj n)
     (hδ : ∀ {n : ℕ} (i : Fin (n + 2)), (e (n + 1)).hom ≫ Y.δ i = X.δ i ≫ (e n).hom)
     {n : ℕ} (i : Fin (n + 2)) :
-    Y.δ i ≫ (e n).inv = (e (n + 1)).inv ≫ X.δ i := by
-  calc
-    Y.δ i ≫ (e n).inv
-        = ((e (n + 1)).inv ≫ (e (n + 1)).hom) ≫ Y.δ i ≫ (e n).inv := by
-          rw [(e (n + 1)).inv_hom_id]
-          simp
-    _ = (e (n + 1)).inv ≫ ((e (n + 1)).hom ≫ Y.δ i) ≫ (e n).inv := by
-          simp [Category.assoc]
-    _ = (e (n + 1)).inv ≫ (X.δ i ≫ (e n).hom) ≫ (e n).inv := by
-          rw [hδ i]
-    _ = (e (n + 1)).inv ≫ X.δ i ≫ ((e n).hom ≫ (e n).inv) := by
-          simp [Category.assoc]
-    _ = (e (n + 1)).inv ≫ X.δ i := by
-          rw [(e n).hom_inv_id]
-          simp
+    Y.δ i ≫ (e n).inv = (e (n + 1)).inv ≫ X.δ i := (CommSq.horiz_inv ⟨hδ i⟩).w.symm
 
 private theorem inv_w_σ_aux {X Y : Data C}
     (e : ∀ n, X.obj n ≅ Y.obj n)
     (hσ : ∀ {n : ℕ} (i : Fin (n + 1)), (e n).hom ≫ Y.σ i = X.σ i ≫ (e (n + 1)).hom)
     {n : ℕ} (i : Fin (n + 1)) :
-    (e n).inv ≫ X.σ i = Y.σ i ≫ (e (n + 1)).inv := by
-  have h : Y.σ i ≫ (e (n + 1)).inv = (e n).inv ≫ X.σ i := by
-    calc
-      Y.σ i ≫ (e (n + 1)).inv
-          = ((e n).inv ≫ (e n).hom) ≫ Y.σ i ≫ (e (n + 1)).inv := by
-            rw [(e n).inv_hom_id]
-            simp
-      _ = (e n).inv ≫ ((e n).hom ≫ Y.σ i) ≫ (e (n + 1)).inv := by
-            simp [Category.assoc]
-      _ = (e n).inv ≫ (X.σ i ≫ (e (n + 1)).hom) ≫ (e (n + 1)).inv := by
-            rw [hσ i]
-      _ = (e n).inv ≫ X.σ i ≫ ((e (n + 1)).hom ≫ (e (n + 1)).inv) := by
-            simp [Category.assoc]
-      _ = (e n).inv ≫ X.σ i := by
-            rw [(e (n + 1)).hom_inv_id]
-            simp
-  exact h.symm
+    (e n).inv ≫ X.σ i = Y.σ i ≫ (e (n + 1)).inv := (CommSq.horiz_inv ⟨hσ i⟩).w
 
 def isoInvHom {X Y : Data C} (e : ∀ n, X.obj n ≅ Y.obj n)
     (hδ : ∀ {n : ℕ} (i : Fin (n + 2)), (e (n + 1)).hom ≫ Y.δ i = X.δ i ≫ (e n).hom)
