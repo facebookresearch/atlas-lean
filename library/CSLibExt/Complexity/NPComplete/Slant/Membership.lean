@@ -10,13 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SlantDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartite
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.Slant.Basic
-import CSLibExt.Complexity.NPComplete.Slant.Tables
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # SLANT belongs to NP
@@ -29,7 +26,8 @@ NP-completeness of SLANT.
 
 namespace MetaMathlibExt.Complexity.NPComplete.Slant
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolyTimeKit
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 /-! ### The check on decoded values -/
@@ -170,29 +168,41 @@ private theorem exists_parents {H W : ℕ} {d : ℕ → ℕ → Bool} (h : (diag
   let t (v : ℕ × ℕ) : Fin (H + 1) × Fin (W + 1) := (Fin.ofNat (H + 1) v.1, Fin.ofNat (W + 1) v.2)
   have hft (v : ℕ × ℕ) (h₁ : v.1 ≤ H) (h₂ : v.2 ≤ W) : f (t v) = v :=
     Prod.ext (Nat.mod_eq_of_lt (Nat.lt_succ_of_le h₁)) (Nat.mod_eq_of_lt (Nat.lt_succ_of_le h₂))
-  obtain ⟨dep, hlt, hne, hun⟩ := FeedbackVertexSetBipartite.forest_depth (h.of_comap f)
-  let p (v : Fin (H + 1) × Fin (W + 1)) : Fin (H + 1) × Fin (W + 1) :=
-    if h : ∃ w, ((diagGraph H W d).comap f).Adj v w ∧ dep w < dep v then h.choose else v
-  have hp {u v : Fin (H + 1) × Fin (W + 1)} (huv : ((diagGraph H W d).comap f).Adj u v)
-      (hd : dep v < dep u) : p u = v := by
-    have he : ∃ w, ((diagGraph H W d).comap f).Adj u w ∧ dep w < dep u := ⟨v, huv, hd⟩
-    rw [show p u = he.choose from dite_eq_left he]
-    exact hun u _ v he.choose_spec.1 huv he.choose_spec.2 hd
-  refine ⟨fun v => f (p (t v)), fun v => dep (t v), fun v => ⟨?_, ?_, ?_⟩, fun u v huv => ?_⟩
-  · exact Nat.le_of_lt_succ (p (t v)).1.isLt
-  · exact Nat.le_of_lt_succ (p (t v)).2.isLt
-  · simpa using (hlt (t v)).le
+  -- Root each component. A vertex's parent and rank come from the last step and length of
+  -- its unique path from the root.
+  let G := (diagGraph H W d).comap f
+  have hG : G.IsAcyclic := h.of_comap f
+  let root (C : G.ConnectedComponent) := C.nonempty_supp.some
+  have reach (v) : G.Reachable (root (G.connectedComponentMk v)) v :=
+    SimpleGraph.ConnectedComponent.exact (G.connectedComponentMk v).nonempty_supp.some_mem
+  choose path hpath using fun v => (reach v).exists_isPath
+  refine ⟨fun v => f (path (t v)).penultimate, fun v => (path (t v)).length,
+    fun v => ⟨?_, ?_, ?_⟩, fun u v huv => ?_⟩
+  · exact Nat.le_of_lt_succ (path (t v)).penultimate.1.isLt
+  · exact Nat.le_of_lt_succ (path (t v)).penultimate.2.isLt
+  · simpa using (hpath (t v)).length_lt.le
   · have hbox : (u.1 ≤ H ∧ u.2 ≤ W) ∧ v.1 ≤ H ∧ v.2 ≤ W := by
       obtain ⟨r, hr, c, hc, ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩⟩ :=
         diagGraph_adj_iff.mp huv <;> dsimp only <;> omega
     have hu := hft u hbox.1.1 hbox.1.2
     have hv := hft v hbox.2.1 hbox.2.2
-    have hadj : ((diagGraph H W d).comap f).Adj (t u) (t v) := by
-      rw [SimpleGraph.comap_adj, hu, hv]
-      exact huv
-    rcases (hne _ _ hadj).lt_or_gt with hl | hl
-    · exact Or.inr ⟨(congrArg f (hp hadj.symm hl)).trans hu, hl⟩
-    · exact Or.inl ⟨(congrArg f (hp hadj hl)).trans hv, hl⟩
+    have hadj : G.Adj (t u) (t v) := by
+      simpa only [G, SimpleGraph.comap_adj, hu, hv] using huv
+    -- Along an edge one root path extends the other by that edge.
+    have step {a b} {p : G.Walk a (t u)} {q : G.Walk b (t v)} (hp : p.IsPath) (hq : q.IsPath)
+        (he : a = b) : (f p.penultimate = v ∧ q.length < p.length) ∨
+          (f q.penultimate = u ∧ p.length < q.length) := by
+      subst b
+      by_cases hm : t v ∈ p.support
+      · left
+        rw [hG.path_concat hq hp hadj.symm hm]
+        simp [hv]
+      · right
+        have hn := hG.mem_support_of_ne_mem_support_of_adj_of_isPath hq hp hadj.symm hm
+        rw [hG.path_concat hp hq hadj hn]
+        simp [hu]
+    exact step (hpath (t u)) (hpath (t v))
+      (congrArg root (SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hadj))
 
 private def certOf (H W : ℕ) (d : ℕ → ℕ → Bool) (par : ℕ × ℕ → ℕ × ℕ) (rk : ℕ × ℕ → ℕ) : Cert :=
   ((List.range H).map fun r => (List.range W).map fun c => d r c,
@@ -235,149 +245,37 @@ private theorem length_certOf_le {H W N : ℕ} (hH : H + 1 ≤ N) (hW : W + 1 �
     (hp : ∀ v, (par v).1 ≤ H ∧ (par v).2 ≤ W ∧ rk v ≤ (H + 1) * (W + 1)) :
     (bitEncode (certOf H W d par rk)).length ≤
       2 * (N * (2 * (N * 3) + 1)) + 1 + N * (2 * (N * (2 * (N * N + 6 * N + 3) + 1)) + 1) := by
-  have hs (n : ℕ) : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
-  have h₁ : (bitEncode (certOf H W d par rk).1).length ≤ N * (2 * (N * 3) + 1) := by
-    refine (MinimumEquivalentDigraph.length_encode_list_le _ (N * 3) fun row hrow => ?_).trans ?_
+  rw [length_bitEncode_prod]
+  refine Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ ?_) _) ?_
+  · refine (length_bitEncode_list_le (m := N * 3) fun row hrow => ?_).trans ?_
     · obtain ⟨r, -, rfl⟩ := List.mem_map.mp hrow
-      refine (MinimumEquivalentDigraph.length_encode_list_le _ 1 fun b _ => le_rfl).trans ?_
+      refine (length_bitEncode_list_le fun b _ => (length_bitEncode_bool b).le).trans ?_
       simp only [List.length_map, List.length_range]
-      omega
+      exact Nat.mul_le_mul_right _ (Nat.le_of_succ_le hW)
     · simp only [certOf, List.length_map, List.length_range]
-      exact Nat.mul_le_mul_right _ (by omega)
-  have h₂ : (bitEncode (certOf H W d par rk).2).length ≤
-      N * (2 * (N * (2 * (N * N + 6 * N + 3) + 1)) + 1) := by
-    refine (MinimumEquivalentDigraph.length_encode_list_le _
-      (N * (2 * (N * N + 6 * N + 3) + 1)) fun row hrow => ?_).trans ?_
+      exact Nat.mul_le_mul_right _ (Nat.le_of_succ_le hH)
+  · refine (length_bitEncode_list_le (m := N * (2 * (N * N + 6 * N + 3) + 1))
+      fun row hrow => ?_).trans ?_
     · obtain ⟨r, -, rfl⟩ := List.mem_map.mp hrow
-      refine (MinimumEquivalentDigraph.length_encode_list_le _ (N * N + 6 * N + 3)
-        fun v hv => ?_).trans ?_
+      refine (length_bitEncode_list_le (m := N * N + 6 * N + 3) fun v hv => ?_).trans ?_
       · obtain ⟨c, -, rfl⟩ := List.mem_map.mp hv
-        obtain ⟨h₃, h₄, h₅⟩ := hp (r, c)
-        have h₆ := hs (par (r, c)).1
-        have h₇ := hs (par (r, c)).2
-        have h₈ := hs (rk (r, c))
-        have h₉ := Nat.mul_le_mul hH hW
-        rw [PolyRaw.encode_pair, PolyRaw.encode_nat, List.length_append, length_delimit,
-          BinaryNatEncoding.bitEncode_pair_nat_length, BinaryNatEncoding.length_encodeNat]
+        obtain ⟨hr, hc, hrk⟩ := hp (r, c)
+        have h₁ := (size_le_self _).trans hr
+        have h₂ := (size_le_self _).trans hc
+        have h₃ := (size_le_self _).trans (hrk.trans (Nat.mul_le_mul hH hW))
+        simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
         omega
       · simp only [List.length_map, List.length_range]
         exact Nat.mul_le_mul_right _ hW
     · simp only [certOf, List.length_map, List.length_range]
       exact Nat.mul_le_mul_right _ hH
-  rw [PolyRaw.encode_prod, List.length_append, length_delimit]
-  omega
-
-private theorem length_le_of_decode {x : List Bool} {i : SlantInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) :
-    height i + 1 ≤ x.length ∧ width i + 1 ≤ x.length := by
-  have h₁ := decoded_list_length_le hx
-  have h₂ := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hx
-  obtain ⟨h₃, h₄, -⟩ := hw
-  refine ⟨by unfold height; omega, ?_⟩
-  unfold width
-  cases i with
-  | nil => simp at h₃
-  | cons row i =>
-    simp only [List.headD_cons, List.map_cons, List.sum_cons] at h₂ h₄ ⊢
-    omega
 
 /-! ### The check is polynomial-time -/
 
-section poly
-
-open Tables
-
-variable {α : Type} [BitstringEncoding α] {i : α → SlantInstance} {w : α → Cert} {r c H W : α → ℕ}
-
-private theorem polyDiag (hw : PolyRaw w) (hr : PolyRaw r) (hc : PolyRaw c) :
-    PolyRaw fun a => diag (w a) (r a) (c a) :=
-  polyRaw_getD (polyRaw_getD (PolyRaw.comp hw PolyRaw.fst) hr []) hc false
-
-private theorem polyVert (hw : PolyRaw w) (hr : PolyRaw r) (hc : PolyRaw c) :
-    PolyRaw fun a => vert (w a) (r a) (c a) :=
-  polyRaw_getD (polyRaw_getD (PolyRaw.comp hw PolyRaw.snd) hr []) hc ((0, 0), 0)
-
-open PolyRaw (not_comp and_comp or_comp)
-
-private theorem polyBelow {p q : α → ℕ × ℕ} (hw : PolyRaw w) (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => below (w a) (p a) (q a) := by
-  have hp₁ := PolyRaw.comp hp PolyRaw.fst
-  have hp₂ := PolyRaw.comp hp PolyRaw.snd
-  have hq₁ := PolyRaw.comp hq PolyRaw.fst
-  have hq₂ := PolyRaw.comp hq PolyRaw.snd
-  have hv := polyVert hw hp₁ hp₂
-  have hv₁ := PolyRaw.comp hv PolyRaw.fst
-  exact and_comp (and_comp (polyRaw_eq (PolyRaw.comp hv₁ PolyRaw.fst) hq₁)
-    (polyRaw_eq (PolyRaw.comp hv₁ PolyRaw.snd) hq₂))
-    (polyRaw_lt (PolyRaw.comp (polyVert hw hq₁ hq₂) PolyRaw.snd) (PolyRaw.comp hv PolyRaw.snd))
-
-private theorem polyJoined {p q : α → ℕ × ℕ} (hw : PolyRaw w) (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => joined (w a) (p a) (q a) :=
-  or_comp (polyBelow hw hp hq) (polyBelow hw hq hp)
-
-private theorem polyOne {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => (p a).toNat := by
-  simp only [Bool.toNat, Bool.cond_eq_ite]
-  exact PolyRaw.ite hp (PolyRaw.const 1) (PolyRaw.const 0)
-
-private theorem polyDegree (hH : PolyRaw H) (hW : PolyRaw W) (hw : PolyRaw w) (hr : PolyRaw r)
-    (hc : PolyRaw c) : PolyRaw fun a => degree (H a) (W a) (w a) (r a) (c a) := by
-  have h0 : PolyRaw fun _ : α => 0 := PolyRaw.const 0
-  have hr' := PolyRaw.natSub hr (PolyRaw.const 1)
-  have hc' := PolyRaw.natSub hc (PolyRaw.const 1)
-  have b₁ := polyRaw_lt hr hH
-  have b₂ := polyRaw_lt hc hW
-  have b₃ := and_comp (polyRaw_lt h0 hc) (polyRaw_lt hc' hW)
-  have b₄ := and_comp (polyRaw_lt h0 hr) (polyRaw_lt hr' hH)
-  exact PolyRaw.natAdd (PolyRaw.natAdd (PolyRaw.natAdd
-    (polyOne (and_comp b₁ (and_comp b₂ (polyDiag hw hr hc))))
-    (polyOne (and_comp b₁ (and_comp b₃ (not_comp (polyDiag hw hr hc'))))))
-    (polyOne (and_comp b₄ (and_comp b₂ (not_comp (polyDiag hw hr' hc))))))
-    (polyOne (and_comp b₄ (and_comp b₃ (polyDiag hw hr' hc'))))
-
-private theorem polyHead (hi : PolyRaw i) : PolyRaw fun a => ((i a).headD []).length :=
-  (PolyRaw.comp (polyRaw_getD hi (PolyRaw.const 0) []) PolyRaw.length).congr fun a => by
-    cases i a <;> rfl
-
-private theorem polyHeight (hi : PolyRaw i) : PolyRaw fun a => height (i a) :=
-  PolyRaw.natSub (PolyRaw.comp hi PolyRaw.length) (PolyRaw.const 1)
-
-private theorem polyWidth (hi : PolyRaw i) : PolyRaw fun a => width (i a) :=
-  PolyRaw.natSub (polyHead hi) (PolyRaw.const 1)
-
-private theorem polyGoodBoard (hi : PolyRaw i) : PolyRaw fun a => goodBoard (i a) := by
-  refine and_comp (and_comp (polyRaw_lt (PolyRaw.const 1) (PolyRaw.comp hi PolyRaw.length))
-    (polyRaw_lt (PolyRaw.const 1) (polyHead hi))) ?_
-  refine polyRaw_all (l := i) hi (and_comp (polyRaw_eq (PolyRaw.comp PolyRaw.snd PolyRaw.length)
-    (polyHead (PolyRaw.comp PolyRaw.fst hi))) ?_)
-  refine polyRaw_all (l := fun q : α × List (Bool × ℕ) => q.2) PolyRaw.snd ?_
-  have hv : PolyRaw fun q : (α × List (Bool × ℕ)) × Bool × ℕ => q.2 := PolyRaw.snd
-  exact and_comp (polyRaw_lt (PolyRaw.comp hv PolyRaw.snd) (PolyRaw.const 5))
-    (or_comp (PolyRaw.comp hv PolyRaw.fst) (polyRaw_eq (PolyRaw.comp hv PolyRaw.snd)
-      (PolyRaw.const 0)))
-
-private theorem polyGoodVertex (hi : PolyRaw i) (hw : PolyRaw w) (hr : PolyRaw r)
-    (hc : PolyRaw c) : PolyRaw fun a => goodVertex (i a) (w a) (r a) (c a) := by
-  have hk : PolyRaw fun a => clue (i a) (r a) (c a) :=
-    polyRaw_getD (polyRaw_getD hi hr []) hc (false, 0)
-  exact or_comp (not_comp (PolyRaw.comp hk PolyRaw.fst))
-    (polyRaw_eq (polyDegree (polyHeight hi) (polyWidth hi) hw hr hc) (PolyRaw.comp hk PolyRaw.snd))
-
-private theorem polyGoodSquare (hH : PolyRaw H) (hW : PolyRaw W) (hw : PolyRaw w)
-    (hr : PolyRaw r) (hc : PolyRaw c) :
-    PolyRaw fun a => goodSquare (H a) (W a) (w a) (r a) (c a) := by
-  have hr' := PolyRaw.comp hr PolyRaw.succ
-  have hc' := PolyRaw.comp hc PolyRaw.succ
-  exact or_comp (not_comp (and_comp (polyRaw_lt hr hH) (polyRaw_lt hc hW)))
-    (PolyRaw.ite (polyDiag hw hr hc) (polyJoined hw (PolyRaw.pair hr hc) (PolyRaw.pair hr' hc'))
-      (polyJoined hw (PolyRaw.pair hr hc') (PolyRaw.pair hr' hc)))
-
-attribute [local fun_prop] polyGoodBoard polyGoodVertex polyGoodSquare polyHeight polyWidth
-
 private theorem polyRaw_check : PolyRaw check := by
-  unfold check
+  unfold check goodBoard goodVertex goodSquare degree joined below vert diag clue height width
+  simp only [Bool.toNat, Bool.cond_eq_ite]
   fun_prop
-
-end poly
 
 /-! ### The verifier -/
 
@@ -386,33 +284,39 @@ well-formed and solvable board.
 
 Source: derived here. -/
 public theorem slantDec_mem_NP : slantDec ∈ ComplexityTheory.NP := by
-  have hi : PolyDecodable SlantInstance :=
-    polyDecodable_list (polyDecodable_list
-      (polyDecodable_prod polyDecodable_bool polyDecodable_nat))
-  have hw : PolyDecodable Cert :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_bool))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SlantFeasible i)
+    (polyCanonical_list (polyCanonical_list
+      (polyCanonical_prod polyCanonical_bool polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_list
+      (polyDecodable_prod polyDecodable_bool polyDecodable_nat)))
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_bool))
+      (polyCanonical_list (polyCanonical_list (polyCanonical_prod
+        (polyCanonical_prod polyCanonical_nat polyCanonical_nat) polyCanonical_nat))))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_bool))
       (polyDecodable_list (polyDecodable_list (polyDecodable_prod
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat) polyDecodable_nat)))
-  refine DecodedInputTests.mem_NP_of_checks (good := fun i => WellFormed i ∧ SlantFeasible i)
-    (check := fun i w => check (i, w) = true) hi hw
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat) polyDecodable_nat))))
+    ?_ polyRaw_check (fun _ _ => sound)
     (2 * (Polynomial.X * (2 * (Polynomial.X * 3) + 1)) + 1 + Polynomial.X *
-      (2 * (Polynomial.X * (2 * (Polynomial.X * Polynomial.X + 6 * Polynomial.X + 3) + 1)) + 1))
-    ?_ ?_ (fun _ _ => sound) ?_
+      (2 * (Polynomial.X * (2 * (Polynomial.X * Polynomial.X + 6 * Polynomial.X + 3) + 1)) + 1)) ?_
   · intro x
     cases hx : bitDecode (α := SlantInstance) x <;> simp [slantDec, hx]
-  · have hc : PolyCanonical (SlantInstance × Cert) :=
-      polyCanonical_prod (polyCanonical_list (polyCanonical_list
-        (polyCanonical_prod polyCanonical_bool polyCanonical_nat)))
-        (polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_bool))
-          (polyCanonical_list (polyCanonical_list (polyCanonical_prod
-            (polyCanonical_prod polyCanonical_nat polyCanonical_nat) polyCanonical_nat))))
-    refine ⟨_, PolyRaw.decodeElim hc (polyDecodable_prod hi hw) polyRaw_check false, ?_⟩
-    intro s p hp
-    simp [hp]
-  · rintro x i hx ⟨hi', d, hd⟩
+  · rintro i ⟨hi, d, hd⟩
     obtain ⟨par, rk, hb, hp⟩ := exists_parents hd.1
-    obtain ⟨hH, hW⟩ := length_le_of_decode hx hi'
-    refine ⟨certOf (height i) (width i) d par rk, complete hi' hd hp, ?_⟩
+    refine ⟨certOf (height i) (width i) d par rk, complete hi hd hp, ?_⟩
+    obtain ⟨hrows, hcols, -⟩ := hi
+    have hH : height i + 1 ≤ (bitEncode i).length := by
+      have := PolyRaw.length_le_encode_list i
+      unfold height
+      omega
+    have hW : width i + 1 ≤ (bitEncode i).length := by
+      have hrow : i.headD [] ∈ i := by
+        cases i with
+        | nil => simp at hrows
+        | cons => exact List.mem_cons_self
+      have h₁ := PolyRaw.length_le_encode_list (i.headD [])
+      have h₂ := length_bitEncode_le_of_mem hrow
+      unfold width
+      omega
     simpa using length_certOf_le hH hW d hb
 
 end MetaMathlibExt.Complexity.NPComplete.Slant
