@@ -66,33 +66,6 @@ variable {V : Type*}
 
 /-! ## Walks, excess, reachability -/
 
-private inductive EdgeWalk : V → V → List (V × V) → Prop
-  | nil (u : V) : EdgeWalk u u []
-  | cons {u v w : V} {l : List (V × V)} : EdgeWalk v w l → EdgeWalk u w ((u, v) :: l)
-
-private theorem isArcWalk_iff_edgeWalk {u w : V} {l : List (V × V)} :
-    IsArcWalk Prod.fst Prod.snd u w l ↔ EdgeWalk u w l := by
-  induction l generalizing u with
-  | nil =>
-    constructor
-    · intro h
-      rw [h.1 rfl]
-      exact EdgeWalk.nil w
-    · intro h
-      cases h
-      exact ArcNetwork.walk_nil
-  | cons a l ih =>
-    obtain ⟨x, y⟩ := a
-    constructor
-    · intro h
-      obtain ⟨h1, h2⟩ := ArcNetwork.walk_cons_pair h
-      change x = u at h1
-      subst h1
-      exact EdgeWalk.cons (ih.1 h2)
-    · intro h
-      cases h with
-      | cons h' => exact ArcNetwork.walk_cons_mk rfl (ih.2 h')
-
 /-- **Excess of an edge multiset at a node.** For a finite multiset `W` of ordered pairs and a
 node `v`, `excess W v` is the number of elements of `W` with second coordinate `v` minus the
 number of elements with first coordinate `v`, computed in `ℤ` (in-multiplicity minus
@@ -164,28 +137,6 @@ def IsTrailRealizable (s t : V) (W : Finset (V × V)) : Prop :=
 
 /-! ### Elementary facts -/
 
-private theorem EdgeWalk.append' {u v w : V} {l₁ l₂ : List (V × V)}
-    (h₁ : EdgeWalk u v l₁) (h₂ : EdgeWalk v w l₂) : EdgeWalk u w (l₁ ++ l₂) := by
-  induction h₁ with
-  | nil => exact h₂
-  | cons _ ih => exact EdgeWalk.cons (ih h₂)
-
-private theorem EdgeWalk.eq_of_nil' {u w : V} (h : EdgeWalk u w []) : u = w := by
-  cases h
-  rfl
-
-private theorem EdgeWalk.exists_last {u w : V} {l : List (V × V)} (h : EdgeWalk u w l)
-    (hne : l ≠ []) : ∃ a, (a, w) ∈ l := by
-  induction h with
-  | nil => exact absurd rfl hne
-  | @cons u v w l h ih =>
-    by_cases hl : l = []
-    · subst hl
-      rw [h.eq_of_nil']
-      exact ⟨u, List.mem_cons_self⟩
-    · obtain ⟨a, ha⟩ := ih hl
-      exact ⟨a, List.mem_cons_of_mem _ ha⟩
-
 private theorem excess_cons [DecidableEq V] (a : V × V) (W : Multiset (V × V)) (v : V) :
     excess (a ::ₘ W) v =
       excess W v + (if a.2 = v then 1 else 0) - (if a.1 = v then 1 else 0) := by
@@ -208,24 +159,33 @@ private theorem sum_excess [DecidableEq V] (S : Finset V) (W : Multiset (V × V)
       Finset.sum_ite_eq, Multiset.countP_cons]
     split_ifs <;> push_cast <;> ring
 
-private theorem countP_eq_add_of_imp {W : Multiset (V × V)} (p q : V × V → Prop)
-    [DecidablePred p] [DecidablePred q] (h : ∀ e ∈ W, p e → q e) :
-    W.countP q = W.countP p + W.countP (fun e => q e ∧ ¬ p e) := by
-  induction W using Multiset.induction_on with
-  | empty => simp
-  | cons a W ih =>
-    have ha := h a (Multiset.mem_cons_self a W)
-    have ih' := ih (fun e he => h e (Multiset.mem_cons_of_mem he))
-    simp only [Multiset.countP_cons]
-    by_cases hp : p a
-    · simp [hp, ha hp]
-      omega
-    · by_cases hq : q a <;> simp [hp, hq] <;> omega
-
-private theorem sum_indicator_sub [DecidableEq V] (S : Finset V) (s t : V) :
-    ∑ v ∈ S, ((if t = v then (1 : ℤ) else 0) - (if s = v then 1 else 0)) =
-      (if t ∈ S then 1 else 0) - (if s ∈ S then 1 else 0) := by
-  rw [Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq]
+/-- On a node type `V` with decidable equality, suppose the excess of `W` is the indicator
+of `t` minus that of `s`, no edge of `W` leaves the finite set `S`, and `t ∈ S` implies `s ∈ S`.
+Then `s` and `t` lie on the same side of the cut and no walk in `W` enters `S` from outside. -/
+private theorem cut_balance [dec : DecidableEq V] {W : Multiset (V × V)} {s t : V} (S : Finset V)
+    (hb : ∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0))
+    (closed : ∀ e ∈ W, e.1 ∈ S → e.2 ∈ S) (hts : t ∈ S → s ∈ S) :
+    (s ∈ S ↔ t ∈ S) ∧ ∀ ⦃x y⦄, ReachableIn W x y → y ∈ S → x ∈ S := by
+  have hle : W.filter (fun e => e.1 ∈ S) ≤ W.filter (fun e => e.2 ∈ S) :=
+    Multiset.le_filter.2 ⟨Multiset.filter_le _ _, fun e he =>
+      closed e (Multiset.mem_filter.1 he).1 (Multiset.mem_filter.1 he).2⟩
+  have hsum := sum_excess S W
+  rw [Finset.sum_congr rfl (fun v _ => hb v), Finset.sum_sub_distrib, Finset.sum_ite_eq,
+    Finset.sum_ite_eq, Multiset.countP_eq_card_filter, Multiset.countP_eq_card_filter] at hsum
+  have hmem : s ∈ S ↔ t ∈ S := by
+    refine ⟨fun hs => ?_, hts⟩
+    by_contra ht
+    have := Multiset.card_le_card hle
+    simp only [hs, ht, ↓reduceIte] at hsum
+    omega
+  simp only [hmem, sub_self] at hsum
+  have heq := Multiset.eq_of_le_of_card_le hle (by omega)
+  have noEnter := (Multiset.le_filter.1 heq.ge).2
+  refine ⟨hmem, ?_⟩
+  intro x y h
+  induction h with
+  | refl => exact id
+  | tail _ hbc ih => exact fun hc => ih (noEnter _ (Multiset.mem_filter.2 ⟨hbc, hc⟩))
 
 private theorem bal_of [DecidableEq V] {W : Multiset (V × V)} {s t : V} (hst : s ≠ t)
     (hb : IsSTBalanced W s t) (v : V) :
@@ -245,61 +205,48 @@ private theorem ne_of_balanced [DecidableEq V] {W : Multiset (V × V)} {s t : V}
   have := hb.2.1.symm.trans hb.2.2
   norm_num at this
 
-private theorem reachableIn_mono {W W' : Multiset (V × V)} (h : ∀ e ∈ W, e ∈ W') {u v : V}
-    (hr : ReachableIn W u v) : ReachableIn W' u v := by
-  unfold ReachableIn at hr ⊢
-  induction hr with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.tail ih (h _ hbc)
-
-private theorem excess_of_walk [DecidableEq V] {u w : V} {l : List (V × V)}
-    (h : EdgeWalk u w l) (v : V) :
-    excess (l : Multiset (V × V)) v = (if w = v then 1 else 0) - (if u = v then 1 else 0) := by
-  induction h with
-  | nil => simp [excess]
-  | @cons u v' w l _ ih =>
-    rw [← Multiset.cons_coe, excess_cons, ih]
-    dsimp only
-    ring
-
-private theorem reach_of_walk {u w : V} {l : List (V × V)} (h : EdgeWalk u w l) :
-    AllReachableFrom (l : Multiset (V × V)) u := by
-  induction h with
-  | nil => rintro x ⟨e, he, -⟩; simp at he
-  | @cons u v' w l _ ih =>
-    rintro x ⟨e, he, hx⟩
-    have hstep : ((u, v') : V × V) ∈ (((u, v') :: l : List (V × V)) : Multiset (V × V)) := by
-      simp
-    have hsub : ∀ e ∈ (l : Multiset (V × V)), e ∈ (((u, v') :: l : List (V × V)) :
-        Multiset (V × V)) := fun e he => by simp_all
-    rcases List.mem_cons.1 (Multiset.mem_coe.1 he) with rfl | he'
-    · rcases hx with rfl | rfl
-      · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.single hstep
-    · exact Relation.ReflTransGen.head hstep
-        (reachableIn_mono hsub (ih x ⟨e, Multiset.mem_coe.2 he', hx⟩))
+/-- For nodes in `V` with decidable equality, if `l` is an arc walk of ordered pairs from `u`
+to `w`, its excess is the indicator of `w` minus that of `u`, and every incident node is
+reachable from `u` using the edges of `l`. -/
+private theorem excess_and_reach_of_walk [dec : DecidableEq V] {u w : V} {l : List (V × V)}
+    (h : IsArcWalk Prod.fst Prod.snd u w l) :
+    (∀ v, excess (l : Multiset (V × V)) v = (if w = v then 1 else 0) - (if u = v then 1 else 0)) ∧
+      AllReachableFrom (l : Multiset (V × V)) u := by
+  induction l generalizing u with
+  | nil =>
+    refine ⟨fun v => by simp [excess, h.1 rfl], ?_⟩
+    rintro x ⟨e, he, -⟩
+    simp at he
+  | cons a l ih =>
+    obtain ⟨rfl, htail⟩ := ArcNetwork.walk_cons_pair h
+    obtain ⟨hb, hr⟩ := ih htail
+    rw [← Multiset.cons_coe]
+    refine ⟨fun v => ?_, ?_⟩
+    · rw [excess_cons, hb]
+      ring
+    · rintro x ⟨e, he, hx⟩
+      have hstep := Multiset.mem_cons_self a (l : Multiset (V × V))
+      rcases Multiset.mem_cons.1 he with rfl | he'
+      · rcases hx with rfl | rfl
+        · exact Relation.ReflTransGen.refl
+        · exact Relation.ReflTransGen.single hstep
+      · exact Relation.ReflTransGen.head hstep (Relation.ReflTransGen.mono
+          (fun _ _ h => Multiset.mem_cons_of_mem h) _ _ (hr x ⟨e, he', hx⟩))
 
 /-! ### Sufficiency: splicing walks -/
 
-private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
-    ∀ (W : Multiset (V × V)) (s t : V), Multiset.card W ≤ n →
-      (∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0)) →
-      AllReachableFrom W s → ∃ l, EdgeWalk s t l ∧ (l : Multiset (V × V)) = W := by
+/-- On a finite node type `V` with decidable equality, if the excess of `W` is the indicator of
+`t` minus that of `s` and all incident nodes are reachable from `s` in `W`, some arc walk from
+`s` to `t` has edge multiset `W`. The walk may be empty. -/
+private theorem exists_walk_aux [fin : Finite V] [dec : DecidableEq V] (W : Multiset (V × V)) :
+    ∀ s t : V, (∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0)) →
+      AllReachableFrom W s →
+      ∃ l, IsArcWalk Prod.fst Prod.snd s t l ∧ (l : Multiset (V × V)) = W := by
   classical
   have : Fintype V := Fintype.ofFinite V
-  induction n with
-  | zero =>
-    intro W s t hc hb _
-    have hW : W = 0 := Multiset.card_eq_zero.mp (Nat.le_zero.mp hc)
-    subst hW
-    have h := hb t
-    have hst : s = t := by
-      by_contra hne
-      simp [excess, hne] at h
-    subst hst
-    exact ⟨[], EdgeWalk.nil s, rfl⟩
-  | succ n ih =>
-    intro W s t hc hb hr
+  induction W using Multiset.strongInductionOn with
+  | _ W ih =>
+    intro s t hb hr
     by_cases hW : W = 0
     · subst hW
       have h := hb t
@@ -307,16 +254,14 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
         by_contra hne
         simp [excess, hne] at h
       subst hst
-      exact ⟨[], EdgeWalk.nil s, rfl⟩
+      exact ⟨[], ArcNetwork.walk_nil, rfl⟩
     obtain ⟨e, he⟩ := Multiset.exists_mem_of_ne_zero hW
     obtain ⟨v, hsv⟩ : ∃ v, (s, v) ∈ W := by
       rcases Relation.ReflTransGen.cases_head (hr e.1 ⟨e, he, Or.inl rfl⟩) with h | ⟨c, hc, -⟩
       · exact ⟨e.2, by rw [h]; exact he⟩
       · exact ⟨c, hc⟩
     obtain ⟨W', rfl⟩ : ∃ W', (s, v) ::ₘ W' = W := ⟨_, Multiset.cons_erase hsv⟩
-    have hc' : Multiset.card W' ≤ n := by
-      rw [Multiset.card_cons] at hc
-      omega
+    have hlt := Multiset.lt_cons_self W' (s, v)
     have hb' : ∀ x, excess W' x = (if t = x then 1 else 0) - (if v = x then 1 else 0) := by
       intro x
       have h1 := hb x
@@ -327,22 +272,10 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
     have hvR : v ∈ R := (memR v).2 Relation.ReflTransGen.refl
     have closed : ∀ e ∈ W', e.1 ∈ R → e.2 ∈ R := fun e he h1 =>
       (memR _).2 (Relation.ReflTransGen.tail ((memR _).1 h1) he)
-    have hsum := sum_excess R W'
-    rw [Finset.sum_congr rfl (fun x _ => hb' x), sum_indicator_sub] at hsum
-    simp only [hvR, ↓reduceIte] at hsum
-    have hsplit : (W'.countP (fun e => e.2 ∈ R) : ℤ) =
-        W'.countP (fun e => e.1 ∈ R) + W'.countP (fun e => e.2 ∈ R ∧ ¬ e.1 ∈ R) := by
-      exact_mod_cast countP_eq_add_of_imp (fun e => e.1 ∈ R) (fun e => e.2 ∈ R) closed
-    have htR : t ∈ R := by
-      by_contra ht
-      simp only [ht, ↓reduceIte] at hsum
-      omega
-    simp only [htR, ↓reduceIte] at hsum
-    have hzero : W'.countP (fun e => e.2 ∈ R ∧ ¬ e.1 ∈ R) = 0 := by omega
-    have noEnter : ∀ e ∈ W', e.2 ∈ R → e.1 ∈ R := by
-      intro e he h2
-      by_contra h1
-      exact Multiset.countP_eq_zero.1 hzero e he ⟨h2, h1⟩
+    obtain ⟨hmem, back⟩ := cut_balance R hb' closed (fun _ => hvR)
+    have htR := hmem.mp hvR
+    have noEnter : ∀ e ∈ W', e.2 ∈ R → e.1 ∈ R :=
+      fun e he => back (Relation.ReflTransGen.single he)
     set A := W'.filter (fun e => e.1 ∈ R) with hA
     set B := W'.filter (fun e => ¬ e.1 ∈ R) with hB
     have hAB : A + B = W' := Multiset.filter_add_not _ W'
@@ -408,11 +341,9 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
       rcases claim x (hr x hnode) with h | h
       · exact absurd h hxR
       · exact h
-    have hcA : Multiset.card A ≤ n := (Multiset.card_le_card (Multiset.filter_le _ _)).trans hc'
-    have hcB : Multiset.card B ≤ n := (Multiset.card_le_card (Multiset.filter_le _ _)).trans hc'
-    obtain ⟨lA, hlA, hlAe⟩ := ih A v t hcA hbA allA
-    obtain ⟨lB, hlB, hlBe⟩ := ih B s s hcB hbB allB
-    refine ⟨lB ++ (s, v) :: lA, hlB.append' (EdgeWalk.cons hlA), ?_⟩
+    obtain ⟨lA, hlA, hlAe⟩ := ih A (lt_of_le_of_lt (Multiset.filter_le _ _) hlt) v t hbA allA
+    obtain ⟨lB, hlB, hlBe⟩ := ih B (lt_of_le_of_lt (Multiset.filter_le _ _) hlt) s s hbB allB
+    refine ⟨lB ++ (s, v) :: lA, ArcNetwork.walk_append_mk hlB (ArcNetwork.walk_cons_mk rfl hlA), ?_⟩
     rw [← Multiset.coe_add, ← Multiset.cons_coe, hlAe, hlBe, ← hAB, Multiset.add_cons, add_comm]
 
 /-- **Edge multisets realizable as one s-t walk (Lemma 2).** Let `V` be a finite node type, let
@@ -428,21 +359,15 @@ theorem isWalkRealizable_iff [Finite V] [DecidableEq V] {s t : V} (hst : s ≠ t
     (W : Multiset (V × V)) :
     IsWalkRealizable s t W ↔ IsSTBalanced W s t ∧ AllReachableFrom W s := by
   constructor
-  · rintro ⟨l, hl₀, -, rfl⟩
-    have hl := isArcWalk_iff_edgeWalk.1 hl₀
-    refine ⟨⟨fun v hvs hvt => ?_, ?_, ?_⟩, reach_of_walk hl⟩
-    · rw [excess_of_walk hl]
-      simp [Ne.symm hvs, Ne.symm hvt]
-    · rw [excess_of_walk hl]
-      simp [hst]
-    · rw [excess_of_walk hl]
-      simp [Ne.symm hst]
+  · rintro ⟨l, hl, -, rfl⟩
+    obtain ⟨hb, hr⟩ := excess_and_reach_of_walk hl
+    refine ⟨⟨fun v hvs hvt => ?_, ?_, ?_⟩, hr⟩
+    · simp [hb, Ne.symm hvs, Ne.symm hvt]
+    · simp [hb, hst]
+    · simp [hb, Ne.symm hst]
   · rintro ⟨hb, hr⟩
-    obtain ⟨l, hl, hle⟩ :=
-      exists_walk_aux (Multiset.card W) W s t le_rfl (bal_of hst hb) hr
-    refine ⟨l, isArcWalk_iff_edgeWalk.2 hl, ?_, hle⟩
-    rintro rfl
-    exact hst hl.eq_of_nil'
+    obtain ⟨l, hl, hle⟩ := exists_walk_aux W s t (bal_of hst hb) hr
+    exact ⟨l, hl, fun hnil => hst (hl.1 hnil), hle⟩
 
 /-! ### Trails -/
 
@@ -454,11 +379,8 @@ private theorem exit_of_reach [Finite V] [DecidableEq V] {W : Multiset (V × V)}
   intro v hv hC
   by_contra hno
   simp only [not_exists, not_and, not_not] at hno
-  have fromT : ∀ u, ReachableIn W t u → u = t := by
-    intro u hu
-    rcases Relation.ReflTransGen.cases_head hu with h | ⟨c, hc, -⟩
-    · exact h.symm
-    · exact absurd rfl (ht _ hc)
+  have fromT : ∀ u, ReachableIn W t u → u = t :=
+    fun _ => (Relation.reflTransGen_iff_eq (fun b h => ht (t, b) h rfl)).mp
   have htC : t ∉ scc W v := by
     intro htC
     apply hC
@@ -475,31 +397,10 @@ private theorem exit_of_reach [Finite V] [DecidableEq V] {W : Multiset (V × V)}
   have memC : ∀ x, x ∈ C ↔ x ∈ scc W v := by intro x; simp [hCdef]
   have closed : ∀ e ∈ W, e.1 ∈ C → e.2 ∈ C := fun e he h1 =>
     (memC _).2 (hno e he ((memC _).1 h1))
-  have hsum := sum_excess C W
   have htC' : t ∉ C := fun h => htC ((memC t).1 h)
-  rw [Finset.sum_congr rfl (fun x _ => bal_of hst hb x), sum_indicator_sub] at hsum
-  simp only [htC', ↓reduceIte] at hsum
-  have hsplit : (W.countP (fun e => e.2 ∈ C) : ℤ) =
-      W.countP (fun e => e.1 ∈ C) + W.countP (fun e => e.2 ∈ C ∧ ¬ e.1 ∈ C) := by
-    exact_mod_cast countP_eq_add_of_imp (fun e => e.1 ∈ C) (fun e => e.2 ∈ C) closed
-  have hsC : s ∉ C := by
-    intro h
-    simp only [h, ↓reduceIte] at hsum
-    omega
-  simp only [hsC, ↓reduceIte] at hsum
-  have hzero : W.countP (fun e => e.2 ∈ C ∧ ¬ e.1 ∈ C) = 0 := by omega
-  have enter : ∀ z, ReachableIn W s z → z ∈ C → ∃ e ∈ W, e.2 ∈ C ∧ ¬ e.1 ∈ C := by
-    intro z hz
-    induction hz with
-    | refl => exact fun h => absurd h hsC
-    | @tail b c _ hbc ih =>
-      intro hc
-      by_cases hb : b ∈ C
-      · exact ih hb
-      · exact ⟨(b, c), hbc, hc, hb⟩
+  obtain ⟨hmem, back⟩ := cut_balance C (bal_of hst hb) closed (fun h => (htC' h).elim)
   have hvC : v ∈ C := (memC v).2 ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-  obtain ⟨e, he, h2, h1⟩ := enter v (hr v hv) hvC
-  exact Multiset.countP_eq_zero.1 hzero e he ⟨h2, h1⟩
+  exact htC' (hmem.mp (back (hr v hv) hvC))
 
 private theorem reach_of_exit [Finite V] [DecidableEq V] {W : Multiset (V × V)} {s t : V}
     (hst : s ≠ t) (hb : IsSTBalanced W s t) (hx : HasExitEdges W t) :
@@ -514,25 +415,8 @@ private theorem reach_of_exit [Finite V] [DecidableEq V] {W : Multiset (V × V)}
   have hsU : s ∈ U := (memU s).2 Relation.ReflTransGen.refl
   have closed : ∀ e ∈ W, e.1 ∈ U → e.2 ∈ U := fun e he h1 =>
     (memU _).2 (Relation.ReflTransGen.tail ((memU _).1 h1) he)
-  have hsum := sum_excess U W
-  rw [Finset.sum_congr rfl (fun x _ => bal_of hst hb x), sum_indicator_sub] at hsum
-  simp only [hsU, ↓reduceIte] at hsum
-  have hsplit : (W.countP (fun e => e.2 ∈ U) : ℤ) =
-      W.countP (fun e => e.1 ∈ U) + W.countP (fun e => e.2 ∈ U ∧ ¬ e.1 ∈ U) := by
-    exact_mod_cast countP_eq_add_of_imp (fun e => e.1 ∈ U) (fun e => e.2 ∈ U) closed
-  have htU : t ∈ U := by
-    by_contra h
-    simp only [h, ↓reduceIte] at hsum
-    omega
-  simp only [htU, ↓reduceIte] at hsum
-  have hzero : W.countP (fun e => e.2 ∈ U ∧ ¬ e.1 ∈ U) = 0 := by omega
-  have stayOut : ∀ x y, x ∉ U → ReachableIn W x y → y ∉ U := by
-    intro x y hxU hxy
-    induction hxy with
-    | refl => exact hxU
-    | @tail b c _ hbc ih =>
-      intro hcU
-      exact Multiset.countP_eq_zero.1 hzero (b, c) hbc ⟨hcU, ih⟩
+  obtain ⟨hmem, noEnter⟩ := cut_balance U (bal_of hst hb) closed (fun _ => hsU)
+  have htU := hmem.mp hsU
   have nodeOrSelf : ∀ x y, ReachableIn W x y → y = x ∨ IsNodeOf W y := by
     intro x y hxy
     rcases Relation.ReflTransGen.cases_tail hxy with h | ⟨b, -, hb⟩
@@ -547,7 +431,7 @@ private theorem reach_of_exit [Finite V] [DecidableEq V] {W : Multiset (V × V)}
   have back : ∀ y, ReachableIn W x y → ReachableIn W y x := by
     intro y hy
     have hyX : y ∈ X := by
-      refine (memX y).2 ⟨?_, stayOut x y hxU hy⟩
+      refine (memX y).2 ⟨?_, fun hyU => hxU (noEnter hy hyU)⟩
       rcases nodeOrSelf x y hy with h | h
       · rw [h]; exact hxN
       · exact h
@@ -623,14 +507,10 @@ structure IsReachILP [DecidableEq V] (E : Finset (V × V)) (s t : V) (x : V × V
 private theorem sum_count_eq_countP [DecidableEq V] {E : Finset (V × V)} {W : Multiset (V × V)}
     (hW : ∀ e ∈ W, e ∈ E) (p : V × V → Prop) [DecidablePred p] :
     ∑ e ∈ E.filter p, W.count e = W.countP p := by
-  induction W using Multiset.induction_on with
-  | empty => simp
-  | cons a W ih =>
-    have haE := hW a (Multiset.mem_cons_self a W)
-    rw [Finset.sum_congr rfl (fun e _ => Multiset.count_cons e a W), Finset.sum_add_distrib,
-      ih (fun e he => hW e (Multiset.mem_cons_of_mem he)), Finset.sum_ite_eq',
-      Multiset.countP_cons]
-    simp [Finset.mem_filter, haE]
+  rw [Finset.sum_filter, Multiset.countP_eq_card_filter,
+    ← Multiset.sum_count_eq_card (s := E) (m := W.filter p)
+      (fun e he => hW e (Multiset.mem_filter.1 he).1)]
+  simp only [Multiset.count_filter]
 
 private def reachWithin (W : Multiset (V × V)) (s : V) : ℕ → V → Prop
   | 0, v => v = s
@@ -1018,12 +898,16 @@ private theorem IsReachILP.congr' [DecidableEq V] {E : Finset (V × V)} {s t : V
   · intro v hvs h0
     exact h8 v hvs (by rw [hs]; exact h0)
 
+/-- If no edge of the finite set `E` ends at `s`, a nonempty arc walk `l` from `s` to `t`
+using only edges of `E` has `s ≠ t`. -/
 private theorem ne_of_walk_source {E : Finset (V × V)} {s t : V}
-    (hs : ∀ u, (u, s) ∉ E) {l : List (V × V)} (hl : EdgeWalk s t l) (hne : l ≠ [])
-    (hE : ∀ e ∈ l, e ∈ E) : s ≠ t := by
+    (hs : ∀ u, (u, s) ∉ E) {l : List (V × V)} (hl : IsArcWalk Prod.fst Prod.snd s t l)
+    (hne : l ≠ []) (hE : ∀ e ∈ l, e ∈ E) : s ≠ t := by
   rintro rfl
-  obtain ⟨a, ha⟩ := hl.exists_last hne
-  exact hs a (hE _ ha)
+  have hlast := hl.2.2.2 _ (List.getLast_mem_getLast? hne)
+  apply hs (l.getLast hne).1
+  rw [← hlast]
+  exact hE _ (List.getLast_mem hne)
 
 private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork V) (k : ℕ)
     (b : Bool) (K : ElementKind)
@@ -1044,31 +928,30 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
         ⟨q.d, q.y, h'⟩ with h0 | ⟨hb, hr⟩
       · exact absurd h0 hne
       · exact (isWalkRealizable_iff (ne_of_balanced hb) _).2 ⟨hb, hr⟩
-    let F : WalkVars V → List (V × V) := fun q =>
-      if h : IsWalkRealizable N.s N.t (ofCounts N.E q.x) then h.choose else []
-    have hF : ∀ q, IsWalkRealizable N.s N.t (ofCounts N.E q.x) →
-        IsArcWalk Prod.fst Prod.snd N.s N.t (F q) ∧ F q ≠ [] ∧
-          (F q : Multiset (V × V)) = ofCounts N.E q.x := by
-      intro q h
-      simp only [F]
-      split_ifs
-      exact h.choose_spec
+    unfold IsWalkRealizable at key
+    choose! F hF using key
     let φ : WalkVars V → Option (List (V × V) × ℕ) := fun q =>
       if ofCounts N.E q.x = 0 then none else some (F q, q.w)
-    have hmem : ∀ p ∈ S.filterMap φ, ∃ q ∈ S, ofCounts N.E q.x ≠ 0 ∧ p = (F q, q.w) := by
+    have hmem : ∀ p ∈ S.filterMap φ, (N.IsWalk p.1 ∧ 0 < p.2) ∧ K.Admits N p.1 := by
       intro p hp
       obtain ⟨q, hq, hqp⟩ := List.mem_filterMap.1 hp
       simp only [φ] at hqp
       split_ifs at hqp with h0
-      exact ⟨q, hq, h0, (Option.some.inj hqp).symm⟩
-    refine ⟨S.filterMap φ, ⟨?_, ?_⟩, (List.length_filterMap_le _ _).trans hlen.le, ?_⟩
-    · intro p hp
-      obtain ⟨q, hq, h0, rfl⟩ := hmem p hp
-      obtain ⟨hw, hne, hm⟩ := hF q (key q hq h0)
-      refine ⟨⟨hne, ⟨_, _, hw⟩, fun e he => mem_ofCounts (x := q.x) ?_⟩, ?_⟩
-      · rw [← hm]
+      obtain rfl := Option.some.inj hqp
+      obtain ⟨hw, hne, hm⟩ := hF q hq h0
+      constructor
+      · refine ⟨⟨hne, ⟨_, _, hw⟩, fun e he => mem_ofCounts (x := q.x) ?_⟩, (hS q hq).2.1⟩
+        rw [← hm]
         exact Multiset.mem_coe.2 he
-      · exact (hS q hq).2.1
+      · refine (hK _).2 ⟨hw, hne, fun hb => ?_⟩
+        rw [← Multiset.coe_nodup, hm, Multiset.nodup_iff_count_le_one]
+        intro a
+        rw [count_ofCounts]
+        split_ifs
+        · exact (hS q hq).2.2 hb a
+        · omega
+    refine ⟨S.filterMap φ, ⟨fun p hp => (hmem p hp).1, ?_⟩,
+      (List.length_filterMap_le _ _).trans hlen.le, fun p hp => (hmem p hp).2⟩
     · intro e he
       have hsum : ∀ L : List (WalkVars V), (∀ q ∈ L, q ∈ S) →
           ((L.filterMap φ).map fun p => p.2 * p.1.count e).sum =
@@ -1086,25 +969,12 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
             rw [List.filterMap_cons_none hφ, ih', List.map_cons, List.sum_cons, hx, h0]
             simp
           · have hφ : φ q = some (F q, q.w) := by simp [φ, h0]
-            obtain ⟨-, -, hm⟩ := hF q (key q hq h0)
+            obtain ⟨-, -, hm⟩ := hF q hq h0
             simp only [List.filterMap_cons_some hφ, List.map_cons, List.sum_cons]
             rw [ih', hx, ← hm]
             simp
       rw [hsum S (fun q hq => hq)]
       exact hflow e he
-    · intro p hp
-      obtain ⟨q, hq, h0, rfl⟩ := hmem p hp
-      obtain ⟨hw, hne, hm⟩ := hF q (key q hq h0)
-      refine (hK _).2 ⟨hw, hne, fun hb => ?_⟩
-      have hnd : (ofCounts N.E q.x).Nodup := by
-        rw [Multiset.nodup_iff_count_le_one]
-        intro a
-        rw [count_ofCounts]
-        split_ifs
-        · exact (hS q hq).2.2 hb a
-        · omega
-      rw [← hm] at hnd
-      exact Multiset.coe_nodup.1 hnd
   · rintro ⟨D, ⟨hDw, hDf⟩, hlen, hDK⟩
     have hpk : ∀ p ∈ D,
         IsArcWalk Prod.fst Prod.snd N.s N.t p.1 ∧ p.1 ≠ [] ∧ (b = true → p.1.Nodup) :=
@@ -1114,29 +984,14 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
       intro p hp
       obtain ⟨hw, hne, -⟩ := hpk p hp
       have hE : ∀ e ∈ p.1, e ∈ N.E := (hDw p hp).1.2.2
-      have hst := ne_of_walk_source hs (isArcWalk_iff_edgeWalk.1 hw) hne hE
+      have hst := ne_of_walk_source hs hw hne hE
       exact (isReachILP_feasible_iff hs _ (fun e he => hE e (Multiset.mem_coe.1 he))).2
         (Or.inr ((isWalkRealizable_iff hst _).1 ⟨p.1, hw, hne, rfl⟩))
+    choose! d y hGilp using feas
     obtain ⟨d0, y0, h0⟩ :=
-      (isReachILP_feasible_iff hs (0 : Multiset (V × V)) (by simp)).2 (Or.inl rfl)
+      (isReachILP_feasible_iff (t := N.t) hs 0 (by simp)).2 (Or.inl rfl)
     let G : List (V × V) × ℕ → WalkVars V := fun p =>
-      if h : ∃ d y, IsReachILP N.E N.s N.t (fun e => (p.1 : Multiset (V × V)).count e) d y then
-        ⟨fun e => (p.1 : Multiset (V × V)).count e, h.choose, h.choose_spec.choose, p.2⟩
-      else ⟨fun e => (p.1 : Multiset (V × V)).count e, d0, y0, p.2⟩
-    have hGx : ∀ p, (G p).x = fun e => (p.1 : Multiset (V × V)).count e := by
-      intro p
-      simp only [G]
-      split_ifs <;> rfl
-    have hGw : ∀ p, (G p).w = p.2 := by
-      intro p
-      simp only [G]
-      split_ifs <;> rfl
-    have hGilp : ∀ p ∈ D, IsReachILP N.E N.s N.t (G p).x (G p).d (G p).y := by
-      intro p hp
-      simp only [G]
-      split_ifs with h
-      · exact h.choose_spec.choose_spec
-      · exact absurd (feas p hp) h
+      ⟨fun e => (p.1 : Multiset (V × V)).count e, d p, y p, p.2⟩
     let z : WalkVars V := ⟨fun e => (0 : Multiset (V × V)).count e, d0, y0, 1⟩
     refine ⟨D.map G ++ List.replicate (k - D.length) z, ?_, ?_, ?_⟩
     · simp only [List.length_append, List.length_map, List.length_replicate]
@@ -1144,19 +999,13 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
     · intro q hq
       rcases List.mem_append.1 hq with hq | hq
       · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hq
-        refine ⟨hGilp p hp, by rw [hGw]; exact (hDw p hp).2, fun hb e => ?_⟩
-        rw [hGx]
+        refine ⟨hGilp p hp, (hDw p hp).2, fun hb e => ?_⟩
         exact Multiset.nodup_iff_count_le_one.1 (Multiset.coe_nodup.2 ((hpk p hp).2.2 hb)) e
       · rw [List.eq_of_mem_replicate hq]
         exact ⟨h0, le_rfl, fun _ e => by simp [z]⟩
     · intro e he
       rw [List.map_append, List.sum_append, List.map_replicate, List.sum_replicate, List.map_map]
-      have hD : D.map ((fun q => q.w * q.x e) ∘ G) = D.map (fun p => p.2 * p.1.count e) := by
-        apply List.map_congr_left
-        intro p _
-        simp [hGx, hGw]
-      rw [hD, hDf e he]
-      simp [z]
+      simpa [G, z, Function.comp_def] using hDf e he
 
 /-- **Exact decomposition program for walks.** Let `N` be a flow network on a finite node type and
 let `k` be a natural number. The decomposition program with `k` copies of the reachability
