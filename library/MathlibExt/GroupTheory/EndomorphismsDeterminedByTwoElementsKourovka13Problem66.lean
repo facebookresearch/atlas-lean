@@ -410,10 +410,6 @@ private def linHom (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x
     Multiplicative (Fin 2 → ℤ) →* Multiplicative (Fin 2 → ℤ) :=
   (linAdd f hf).toMultiplicative
 
-private lemma dot3_single_left (j : Fin 3) (z : Fin 3 → ℤ) :
-    dot3 (Pi.single j (1 : ℤ)) z = z j := by
-  fin_cases j <;> simp [dot3, Pi.single]
-
 private lemma dot3_single_right (i : Fin 3) (a : Fin 3 → ℤ) :
     dot3 a (Pi.single i (1 : ℤ)) = a i := by
   fin_cases i <;> simp [dot3, Pi.single]

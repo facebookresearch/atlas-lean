@@ -81,9 +81,6 @@ noncomputable def ofMulActionMap (f : S → S') (h : ∀ (g : G) s, f (g • s) 
     refine MonoidAlgebra.lhom_ext' fun s => LinearMap.ext_ring ?_
     simp [h]⟩
 
-private lemma ofMulActionMap_apply (f : S → S') (h : ∀ (g : G) s, f (g • s) = g • f s) (v : k[S]) :
-    (ofMulActionMap k f h).hom v = MonoidAlgebra.mapDomainLinearMap k k f v := rfl
-
 /-! ### Exactness on elements -/
 
 /-- A short complex of representations is exact when it is exact on elements. -/

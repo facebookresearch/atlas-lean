@@ -296,10 +296,6 @@ private noncomputable def weight (N m : ℕ) (ε : ℝ) (n : ℕ) : ℝ :=
 private theorem stationaryWeight_eq (N m : ℕ) (ε : ℝ) (z : Fin (N + 1)) :
     stationaryWeight N m ε z = weight N m ε z := rfl
 
--- The weight of the state `0` is one.
-private theorem weight_zero (N m : ℕ) (ε : ℝ) : weight N m ε 0 = 1 := by
-  simp [weight, expo]
-
 -- The weights are positive.
 private theorem weight_pos (N m : ℕ) {ε : ℝ} (h0 : 0 < ε) (h2 : ε < 2) {n : ℕ} (hn : n ≤ N) :
     0 < weight N m ε n := by

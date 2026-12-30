@@ -505,20 +505,6 @@ private lemma centralizer_eq_range {A : Type*} [DivisionRing A] [Algebra ℝ A]
   rw [← heq] at hyT
   exact (Subalgebra.mem_toSubmodule _).mp hyT
 
--- Helper 15: `(2 : A)` is nonzero.
-private lemma two_ne_zero {A : Type*} [Semiring A] [Nontrivial A] [Algebra ℝ A] :
-    (2 : A) ≠ 0 := by
-  have h22 : (2 : A) = algebraMap ℝ A 2 := by
-    rw [show (2 : ℝ) = 1 + 1 from one_add_one_eq_two.symm,
-      show (2 : A) = 1 + 1 from one_add_one_eq_two.symm,
-      map_add, RingHom.map_one]
-  intro hcon
-  have h2r : (2 : ℝ) ≠ 0 := by norm_num
-  apply h2r
-  have hcon2 : algebraMap ℝ A 2 = algebraMap ℝ A 0 := by
-    rw [← h22, hcon, map_zero]
-  exact (algebraMap ℝ A).injective hcon2
-
 -- Helper 16: `X + X = 0` forces `X = 0` (characteristic zero).
 private lemma eq_zero_of_add_self {A : Type*} [Semiring A] [Algebra ℝ A]
     {X : A} (h : X + X = 0) : X = 0 := by

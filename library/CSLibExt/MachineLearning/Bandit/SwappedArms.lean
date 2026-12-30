@@ -723,12 +723,6 @@ private theorem exampleLaw_one (k : Fin 2) (r : Fin 3) :
     exampleLaw k 1 r = if r = 1 then 1 else 0 := by
   fin_cases k <;> rfl
 
-private theorem exampleLaw_zero_zero (r : Fin 3) : exampleLaw 0 0 r = if r = 2 then 1 else 0 :=
-  rfl
-
-private theorem exampleLaw_one_zero (r : Fin 3) : exampleLaw 1 0 r = if r = 0 then 1 else 0 :=
-  rfl
-
 private theorem exampleLaw_sum (b k : Fin 2) : ∑ r, exampleLaw k b r = 1 := by
   fin_cases b <;> fin_cases k <;> simp [exampleLaw]
 
