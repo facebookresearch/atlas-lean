@@ -5,6 +5,7 @@ Deciding from a finite presentation whether a group with a homomorphism onto the
 - [Groups that are P-by-Z](p-by-z-groups.md)
 - [Homomorphisms to abelian groups factor through the abelianization](homomorphisms-to-abelian-groups-factor-through-the-abelianization.md)
 - [The first Betti number detects infinite cyclic quotients and their uniqueness](first-betti-number-detects-infinite-cyclic-quotients.md)
+- [Presentation of a semidirect product by the integers](presentation-of-a-semidirect-product-by-the-integers.md)
 - [A free product with the integers is a semidirect product](free-product-with-the-integers-is-a-semidirect-product.md)
 - [Free products of the integers with groups of finite abelianization](free-products-of-the-integers-with-groups-of-finite-abelianization.md)
 - [Abelianization and first Betti number of a finitely presented group are computable](abelianization-of-a-finite-presentation-is-computable.md)

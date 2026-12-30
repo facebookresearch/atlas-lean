@@ -21,11 +21,7 @@ be the [free product](../../../free-groups/free-products/free-product.md) of the
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md): maps between presented groups.
 - [Presentation of a free product of presented groups](../../finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/presentation-of-a-free-product.md): the presentation of $K \ast \mathbb Z$.
 - [Presentation of a cyclic group](../../presentations-of-standard-groups/presentation-of-a-cyclic-group.md): $\langle t \mid \ \rangle$ presents $\mathbb Z$.
-- [An HNN extension along an automorphism is a semidirect product](../../finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/hnn-extension-of-an-automorphism.md): the semidirect product by $\tau$ as an HNN extension.
-
-## Expansion
-
-This node is still to be broken down. A good expansion adds a page for the fact that the HNN extension of a group $\langle X \mid R \rangle$ along an automorphism $\alpha$ is presented by $\langle X, t \mid R,\ t x t^{-1} = \alpha(x)\ (x \in X) \rangle$ (Section 3, equation (5), p. 5), and links it here.
+- [Presentation of a semidirect product by the integers](presentation-of-a-semidirect-product-by-the-integers.md): the presentation of the semidirect product by $\tau$.
 
 ## Sources
 
