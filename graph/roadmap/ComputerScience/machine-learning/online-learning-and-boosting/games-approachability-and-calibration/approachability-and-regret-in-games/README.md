@@ -12,6 +12,8 @@ Extensions of Blackwell approachability and regret minimization in games: equiva
 - [Immediate counterfactual regrets bound overall regret](overall-regret-bound-by-immediate-regrets.md)
 - [Realization-weighted average behavior strategy](realization-weighted-average-strategy.md)
 - [Low overall regret gives an approximate Nash equilibrium in extensive-form games](average-regret-and-approximate-nash-equilibrium.md)
+- [Squared regret bound for unconditional regret matching](squared-regret-bound-for-regret-matching.md)
+- [Regret bounds for counterfactual regret matching](regret-bounds-for-counterfactual-regret-matching.md)
 - [Counterfactual regret matching rates and self-play](counterfactual-regret-rates-in-self-play.md)
 - [Weak approachability](weak-approachability.md)
 - [Weak excludability](weak-excludability.md)
