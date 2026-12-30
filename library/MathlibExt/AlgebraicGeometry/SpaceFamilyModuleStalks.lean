@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.SpaceFamilyPullbackResolution
 import MathlibExt.AlgebraicGeometry.SpaceFamilyCartesianCharts
 import MathlibExt.AlgebraicGeometry.AffineCoefficientModules
+import MathlibExt.AlgebraicGeometry.ActualSchemeDerivedPullback
 import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 import Mathlib.Algebra.Category.ModuleCat.Stalk
@@ -649,29 +650,6 @@ section Complex
 omit [SourceTheory.{u}]
 variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
 
-private theorem extend_good {F : A ⥤ B} {G : B ⥤ A} [F.Additive] [G.Additive]
-    [G.PreservesHomology] (adj : F ⊣ G) (K : CochainComplex A ℤ) (hK : K.IsKProjective) :
-    CochainComplex.IsKProjective ((F.mapHomologicalComplex (.up ℤ)).obj K) := by
-  constructor
-  intro L a hL
-  let L' := (G.mapHomologicalComplex (.up ℤ)).obj L
-  let b : K ⟶ L' := {
-    f := fun i => adj.homEquiv (K.X i) (L.X i) (a.f i)
-    comm' := fun i j _ => by
-      change _ ≫ G.map (L.d i j) = K.d i j ≫ _
-      rw [← adj.homEquiv_naturality_left, ← adj.homEquiv_naturality_right]
-      exact congrArg (adj.homEquiv _ _) (a.comm i j) }
-  have h' : L'.Acyclic := fun i => ((HomologicalComplex.exactAt_iff L i).mp (hL i)).map G
-  let c : (F.mapHomologicalComplex (.up ℤ)).obj L' ⟶ L := {
-    f := fun i => adj.counit.app (L.X i)
-    comm' := fun i j _ => (adj.counit.naturality (L.d i j)).symm }
-  have w : (F.mapHomologicalComplex (.up ℤ)).map b ≫ c = a := by
-    ext i
-    exact (adj.homEquiv_counit _ _ _).symm.trans ((adj.homEquiv _ _).symm_apply_apply (a.f i))
-  have t := (F.mapHomotopy (CochainComplex.IsKProjective.homotopyZero b h')).compRight c
-  rw [w, Functor.map_zero, zero_comp] at t
-  exact ⟨t⟩
-
 private theorem scalar_quasi (S : Tests.{u} A) (T : Tests.{u} B) (F : A ⥤ B) [F.Additive]
     {K M : CochainComplex A ℤ} (a : K ⟶ M) (hK : S.Good K) (hM : S.Good M) (ha : QuasiIso a)
     (c : ∀ i, ∃ j, ∃ G : ModuleCat.{u} (S.ring j) ⥤ ModuleCat.{u} (T.ring i),
@@ -764,11 +742,13 @@ private theorem compare_space (h : T ⟶ T') :
   refine ⟨⟨a.target, s.image a.schemeMap⟩, F ⋙ H, inferInstanceAs ((F ⋙ H).Additive),
     compare_space_at P L R h a i s, ?_⟩
   intro K hK
-  have h₁ := extend_good (ModuleCat.extendRestrictScalarsAdj.{u,u,u} g.hom) K hK
+  have h₁ := Adjunction.isKProjective_map_of_preservesHomology
+    (ModuleCat.extendRestrictScalarsAdj.{u,u,u} g.hom) K
   let d := H.asEquivalence
   have hi : d.inverse.Additive := Functor.additive_of_preserves_binary_products _
   have hj : d.functor.Additive := Functor.additive_of_preserves_binary_products _
-  exact extend_good d.toAdjunction _ h₁
+  exact d.toAdjunction.isKProjective_map_of_preservesHomology
+    ((F.mapHomologicalComplex (.up ℤ)).obj K)
 
 include L in
 /-- Given the space and scheme pullbacks and chart restrictions, module pullback along

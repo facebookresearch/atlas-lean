@@ -9,8 +9,8 @@ module
 
 public import MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.CategoryTheory.Functor.OfSequence
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -468,36 +468,6 @@ private theorem good : CochainComplex.IsKProjective ((test S t).obj ((total S).o
 
 section Quasi
 
-/-- Lift cycles and recognize boundaries to test a map of short complexes on homology.
-The lifting criterion `quasiIso_of_lifts` in `DGModuleStablePart` is private to that module. -/
-private theorem short_quasi {R : Type u} [CommRing R] {B C : ShortComplex (ModuleCat.{u} R)}
-    (a : B ⟶ C)
-    (onto : ∀ x : C.X₂, C.g x = 0 → ∃ y : B.X₂, B.g y = 0 ∧ a.τ₂ y = x)
-    (ker : ∀ y : B.X₂, B.g y = 0 → ∀ x : C.X₁, C.f x = a.τ₂ y → ∃ t, B.f t = y) :
-    ShortComplex.QuasiIso a := by
-  rw [ShortComplex.quasiIso_iff, ConcreteCategory.isIso_iff_bijective]
-  have eq (u : B.cycles) : C.homologyι (ShortComplex.homologyMap a (B.homologyπ u)) =
-      C.pOpcycles (a.τ₂ (B.iCycles u)) := congr($(ShortComplex.π_homologyMap_ι a) u)
-  constructor
-  · apply (injective_iff_map_eq_zero (ShortComplex.homologyMap a).hom).mpr
-    intro u hu
-    obtain ⟨v, rfl⟩ := (ModuleCat.epi_iff_surjective B.homologyπ).mp inferInstance u
-    have hz : C.pOpcycles (a.τ₂ (B.iCycles v)) = 0 := (eq v).symm.trans
-      ((congrArg C.homologyι.hom hu).trans (map_zero _))
-    obtain ⟨x, hx⟩ := (C.moduleCat_pOpcycles_eq_zero_iff _).mp hz
-    obtain ⟨t, ht⟩ := ker _ (congr($(B.iCycles_g) v)) x hx
-    apply (ModuleCat.mono_iff_injective B.homologyι).mp inferInstance
-    exact congr($(B.homology_π_ι) v) |>.trans
-      (((B.moduleCat_pOpcycles_eq_zero_iff _).mpr ⟨t, ht⟩).trans (map_zero _).symm)
-  · intro x
-    obtain ⟨v, rfl⟩ := (ModuleCat.epi_iff_surjective C.homologyπ).mp inferInstance x
-    obtain ⟨y, hy, ha⟩ := onto _ (congr($(C.iCycles_g) v))
-    let w := B.cyclesMk y hy
-    refine ⟨B.homologyπ w, (ModuleCat.mono_iff_injective C.homologyι).mp inferInstance ?_⟩
-    have hw : B.iCycles w = y := B.i_cyclesMk y hy
-    exact (eq w).trans ((congrArg C.pOpcycles.hom ((congrArg a.τ₂.hom hw).trans ha)).trans
-      (congr($(C.homology_π_ι) v)).symm)
-
 omit [HasColimitsOfShape ℕ A] in
 private theorem lift_stage (x : (S.fiber t).obj (K.X n))
     (s : (S.fiber t).obj ((D.P.obj K).X (n + 1)))
@@ -591,13 +561,9 @@ private theorem quasi : QuasiIso ((augmentation S).app K) := by
   intro t
   constructor
   intro n
-  rw [quasiIsoAt_iff' _ (n - 1) n (n + 1) ((ComplexShape.up ℤ).prev_eq' (sub_add_cancel n 1))
-    ((ComplexShape.up ℤ).next_eq' rfl)]
-  apply short_quasi
-  · intro x hx
-    obtain ⟨y, h₁, h₂⟩ := lift_total S K n t x 0 (map_zero _)
-      (hx.trans (map_zero _).symm)
-    exact ⟨y, h₂, h₁⟩
+  refine (HomologicalComplex.moduleCat_quasiIsoAt_iff _ (n - 1) n (n + 1)
+    ((ComplexShape.up ℤ).prev_eq' (sub_add_cancel n 1)) ((ComplexShape.up ℤ).next_eq' rfl)).mpr
+    ⟨?_, ?_⟩
   · intro y hy x hx
     have lift (i l : ℤ) (e : i + 1 = l) (x : ((test S t).obj K).X i)
         (y : (result S K t).X l) (hy : (result S K t).d l (l + 1) y = 0)
@@ -607,6 +573,10 @@ private theorem quasi : QuasiIso ((augmentation S).app K) := by
       obtain ⟨u, _, hu⟩ := lift_total S K i t x y hy hx
       exact ⟨u, hu⟩
     exact lift (n - 1) n (sub_add_cancel _ _) x y hy hx
+  · intro x hx
+    obtain ⟨y, h₁, h₂⟩ := lift_total S K n t x 0 (map_zero _)
+      (hx.trans (map_zero _).symm)
+    exact ⟨y, 0, h₂, by rw [map_zero, add_zero, h₁]⟩
 
 end Quasi
 
