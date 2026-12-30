@@ -17,16 +17,11 @@ Then:
 1. **Monotonicity.** $u_0 \le u_1 \le u_2 \le \cdots$ is an increasing chain in $L$, with $u_n = F^n(\bot)$ for every $n \le k$ whenever $F(u_j) \not\le u_j$ for all $j < n$.
 2. **Finite stabilization and soundness.** There exists $N \in \mathbb{N}$ such that $u_n = u_N$ for all $n \ge N$, and the limit $a = u_N$ satisfies $F(a) \le a$ and $\operatorname{lfp}(F) \le a$, where $\operatorname{lfp}(F)$ is the [least fixed point](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md) of $F$.
 
-## Depends on
+## Background
 
-- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
-- [Least fixed point of a Scott-continuous map](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
-
-## Proof depends on
-
-- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
-- [Guarded widening iteration reaches a sound bound](../../static-analysis/widening-and-narrowing/upward.md)
-- [Kleene's supremum for dcpos is the least fixed point of the ω-chain construction](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-eq-lfp.md)
+- [Iteration with a delay before widening](delayed-widen-iterate.md), for the recurrence.
+- [Guarded widening iteration reaches a sound bound](../../static-analysis/widening-and-narrowing/upward.md), for the case $k=0$.
+- [Kleene's supremum for dcpos is the least fixed point of the ω-chain construction](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-eq-lfp.md), for the comparison with directed suprema on a pointed dcpo.
 
 ## Sources
 

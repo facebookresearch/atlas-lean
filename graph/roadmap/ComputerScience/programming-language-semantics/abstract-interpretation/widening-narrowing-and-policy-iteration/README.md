@@ -2,6 +2,7 @@
 
 Precision-preserving refinements of widening iteration (delayed widening and threshold widening), divergence of plain Kleene iteration on infinite-height lattices, and policy/strategy iteration for abstract fixed points without widening loss.
 
+- [Iteration with a delay before widening](delayed-widen-iterate.md)
 - [Delayed widening iteration](delayed-widening-iteration.md)
 - [Threshold widening operator on intervals](threshold-widening-operator.md)
 - [Termination and precision of threshold widening](termination-and-precision-of-threshold-widening.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/widening-narrowing-and-policy-iteration/delayed-widen-iterate.md"}], "id": "af_fb3ad8c8f6b8fab5a9f26550", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.delayedWidenIterate"}}]}
