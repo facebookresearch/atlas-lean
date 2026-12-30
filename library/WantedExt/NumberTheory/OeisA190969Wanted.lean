@@ -54,8 +54,8 @@ public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
-public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.OeisA190969SquareModulusCongruenceHolds
+public import MathlibExt.NumberTheory.OeisA190969CubeModulusCongruenceHolds
 
 @[expose] public section
 
@@ -63,19 +63,5 @@ namespace MathlibExt.NumberTheory.OeisA190969Wanted
 
 /-- a(n + 2) = 5a(n + 1) − 8a(n) for every n. -/
 theorem a_succ_succ (n : ℕ) : a (n + 2) = 5 * a (n + 1) - 8 * a n := rfl
-
-/-- Zhi-Wei Sun, March 13, 2013: the separate modulo-cube claim in the three specified residue
-classes: for every odd prime p ≡ 1, 2 or 4 (mod 7), `modularSum p 3 = 0`, that is, the same sum is ≡
-0 (mod p³). -/
-def cubeModulusCongruence : Prop :=
-  ∀ p : ℕ, p.Prime → p ≠ 2 →
-    p % 7 ∈ ({1, 2, 4} : Set ℕ) → modularSum p 3 = 0
-
-/-- Zhi-Wei Sun, March 13, 2013: the separate modulo-cube claim in the three specified residue
-classes: for every odd prime p ≡ 1, 2 or 4 (mod 7), `modularSum p 3 = 0`, that is, the same sum is ≡
-0 (mod p³).
-
-Moved from `OpenConjectures/NumberTheory/OeisA190969`. -/
-public theorem_wanted cubeModulusCongruence_holds : cubeModulusCongruence
 
 end MathlibExt.NumberTheory.OeisA190969Wanted
