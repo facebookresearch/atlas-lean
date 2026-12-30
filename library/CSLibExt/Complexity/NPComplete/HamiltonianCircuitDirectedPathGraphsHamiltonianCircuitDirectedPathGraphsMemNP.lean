@@ -12,12 +12,9 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsDefs
 import CSLibExt.Bioinformatics.Phylogenetics.TreeBridge
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -433,150 +430,29 @@ private theorem small_cuts {n : ℕ} {G : SimpleGraph (Fin n)} (h : IsDirectedPa
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open Cslib.Complexity.PolynomialEncoding.Decoded
 
 private abbrev Witness := List ℕ × List (List ℕ × List ℕ)
 
--- Each expression comes with its polynomial bound and its meaning on successful decodings.
-private structure Field (α β : Type) [BitstringEncoding α] [BitstringEncoding β]
-    (f : α → β) where
-  run : Bits → Bits
-  poly : IsPolyTime run
-  decode : ∀ {s a}, bitDecode s = some a → bitDecode (run s) = some (f a)
+private theorem testOn {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {f : α → β} {P : β → Prop} (hf : Readable f) (ht : Test P) : Test fun a => P (f a) := by
+  obtain ⟨_, hF, h⟩ := hf
+  obtain ⟨_, hT, k⟩ := ht
+  exact ⟨_, hF.comp hT, fun s a hs => k _ _ (h s a hs)⟩
 
-private structure Test (α : Type) [BitstringEncoding α] (P : α → Prop) where
-  run : Bits → Bool
-  poly : IsPolyTime run
-  correct : ∀ {s a}, bitDecode s = some a → (run s = true ↔ P a)
-
-private def Field.input {α : Type} [BitstringEncoding α] : Field α α id :=
-  ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, id⟩
-
-private def Field.fixed {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (b : β) : Field α β (fun _ => b) :=
-  ⟨fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode b⟩
-
-private def Field.left {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (F : Field α (β × γ) f) :
-    Field α β (fun a => (f a).1) :=
-  ⟨firstFrame ∘ F.run, F.poly.comp polyFirstFrame,
-    fun h => (decode_pair_fields (F.decode h)).1⟩
-
-private def Field.right {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (F : Field α (β × γ) f) :
-    Field α γ (fun a => (f a).2) :=
-  ⟨afterFrame ∘ F.run, F.poly.comp polyAfterFrame,
-    fun h => (decode_pair_fields (F.decode h)).2⟩
-
-private def Test.and {α : Type} [BitstringEncoding α] {P Q : α → Prop}
-    (p : Test α P) (q : Test α Q) : Test α (fun a => P a ∧ Q a) :=
-  ⟨fun s => p.run s && q.run s, combine Bool.and p.poly q.poly,
-    fun h => by simp only [Bool.and_eq_true, p.correct h, q.correct h]⟩
-
-private def Test.not {α : Type} [BitstringEncoding α] {P : α → Prop}
-    (p : Test α P) : Test α (fun a => ¬ P a) :=
-  ⟨fun s => !p.run s, polyNotB p.poly, fun h => by rw [Bool.not_eq_true', ← Bool.not_eq_true,
-    p.correct h]⟩
-
-private def Test.or {α : Type} [BitstringEncoding α] {P Q : α → Prop}
-    (p : Test α P) (q : Test α Q) : Test α (fun a => P a ∨ Q a) :=
-  ⟨fun s => p.run s || q.run s, combine Bool.or p.poly q.poly,
-    fun h => by simp only [Bool.or_eq_true, p.correct h, q.correct h]⟩
-
-private def Test.imp {α : Type} [BitstringEncoding α] {P Q : α → Prop}
-    (p : Test α P) (q : Test α Q) : Test α (fun a => P a → Q a) := by
-  classical
-  let t := p.not.or q
-  exact ⟨t.run, t.poly, fun h => (t.correct h).trans (by tauto)⟩
-
-private def Test.iff {α : Type} [BitstringEncoding α] {P Q : α → Prop}
-    (p : Test α P) (q : Test α Q) : Test α (fun a => P a ↔ Q a) := by
-  let t := (p.imp q).and (q.imp p)
-  exact ⟨t.run, t.poly, fun h => (t.correct h).trans (by tauto)⟩
-
-private def Field.eqNat {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (F : Field α ℕ f) (G : Field α ℕ g) : Test α (fun a => f a = g a) :=
-  ⟨fun s => decide (decodeNat (F.run s) = decodeNat (G.run s)), polyNatEq F.poly G.poly,
-    fun h => by simp [Option.some.inj (F.decode h), Option.some.inj (G.decode h)]⟩
-
-private def Field.ltNat {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (F : Field α ℕ f) (G : Field α ℕ g) : Test α (fun a => f a < g a) :=
-  ⟨fun s => decide (decodeNat (F.run s) < decodeNat (G.run s)), polyNatLt F.poly G.poly,
-    fun h => by simp [Option.some.inj (F.decode h), Option.some.inj (G.decode h)]⟩
-
-private def Field.count {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → ℕ} {l : α → List β} (F : Field α ℕ f) (L : Field α (List β) l) :
-    Test α (fun a => f a = (l a).length) :=
-  ⟨fun s => frameCountEq (F.run s) (L.run s), polyFrameCountEq F.poly L.poly,
-    fun h => by rw [frameCountEq_decode (L.decode h), Option.some.inj (F.decode h),
-      decide_eq_true_eq, eq_comm]⟩
-
-private def Field.on {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → β} (F : Field α β f) {P : β → Prop} (t : Test β P) :
-    Test α (fun a => P (f a)) :=
-  ⟨t.run ∘ F.run, F.poly.comp t.poly, fun h => t.correct (F.decode h)⟩
-
-private def Test.congr {α : Type} [BitstringEncoding α] {P Q : α → Prop}
-    (t : Test α P) (h : ∀ a, P a ↔ Q a) : Test α Q :=
-  ⟨t.run, t.poly, fun hs => (t.correct hs).trans (h _)⟩
-
-private theorem decode_packed {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {s t : Bits} {a : α} {b : β} (h : bitDecode s = some a) (k : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  simp [bitDecode_prod_eq, h, k]
-
-private def Field.all {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {P : α × β → Prop} (L : Field α (List β) l) (t : Test (α × β) P) :
-    Test α (fun a => ∀ b ∈ l a, P (a, b)) := by
-  classical
-  let test (c b : Bits) := t.run (delimit c ++ b)
-  have poly : IsPolyTime (fun s => test (firstFrame s) (afterFrame s)) := by
-    have h := polyPack polyFirstFrame polyAfterFrame
-    exact h.comp t.poly
-  refine ⟨fun s => allF test s (L.run s), polyAllF poly ((Field.input (α := Bits)).poly) L.poly, ?_⟩
-  intro s a h
-  rw [allF_decode (Q := fun b => decide (P (a, b))) (L.decode h)]
-  · simp
-  · intro raw b hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact t.correct (decode_packed h hb)
-
-private def Field.pair {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {g : α → γ}
-    (F : Field α β f) (G : Field α γ g) : Field α (β × γ) (fun a => (f a, g a)) :=
-  ⟨fun s => delimit (F.run s) ++ G.run s, polyPack F.poly G.poly,
-    fun h => decode_packed (F.decode h) (G.decode h)⟩
-
-private def Field.any {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {P : α × β → Prop} (L : Field α (List β) l) (t : Test (α × β) P) :
-    Test α (fun a => ∃ b ∈ l a, P (a, b)) := by
-  classical
-  let k := (Field.input (α := α × β)).left.pair (Field.input (α := α × β)).right
-  refine ⟨fun s => anyF (fun c b => t.run (delimit c ++ b)) s (L.run s),
-    polyAnyF (k.poly.comp t.poly) ((Field.input (α := Bits)).poly) L.poly, ?_⟩
-  intro s a h
-  rw [anyF_decode (Q := fun b => decide (P (a, b))) (L.decode h)]
-  · simp
-  · intro raw b hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact t.correct (decode_packed h hb)
-
-private def Field.tail {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} (L : Field α (List β) l) :
-    Field α (List β) (fun a => (l a).tail) := by
-  refine ⟨afterFrame ∘ L.run, L.poly.comp polyAfterFrame, ?_⟩
+private theorem readTail {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {l : α → List β} (hl : Readable l) : Readable fun a => (l a).tail := by
+  obtain ⟨L, hL, decode⟩ := hl
+  refine ⟨_, hL.comp polyAfterFrame, ?_⟩
   intro s a hd
-  have h := L.decode hd
-  by_cases e : L.run s = []
+  have h := decode s a hd
+  change bitDecode (afterFrame (L s)) = some (l a).tail
+  by_cases e : L s = []
   · rw [e] at h
     have ea : l a = [] := (Option.some.inj h).symm
-    change bitDecode (afterFrame (L.run s)) = some (l a).tail
     rw [e, afterFrame_nil, ea]
     rfl
-  · cases hu : undelimit (L.run s) with
+  · cases hu : undelimit (L s) with
     | none =>
       rw [decode_list_none_of_undelimit_none e hu] at h
       contradiction
@@ -584,51 +460,30 @@ private def Field.tail {α β : Type} [BitstringEncoding α] [BitstringEncoding 
       obtain ⟨p, r⟩ := q
       have eq := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
       rw [eq, decode_list_delimit] at h
-      obtain ⟨b, hb, ht⟩ := Option.bind_eq_some_iff.mp h
+      obtain ⟨b, _, ht⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨bs, hbs, he⟩ := Option.map_eq_some_iff.mp ht
-      simp [Function.comp_apply, eq, he.symm, hbs]
+      simp [eq, he.symm, hbs]
 
-private def Field.headNat {α : Type} [BitstringEncoding α] {l : α → List ℕ}
-    (L : Field α (List ℕ) l) : Field α ℕ (fun a => (l a).headD 0) := by
-  refine ⟨firstFrame ∘ L.run, L.poly.comp polyFirstFrame, ?_⟩
-  intro s a hd
-  have h := L.decode hd
-  by_cases e : L.run s = []
-  · rw [e] at h
-    have ea : l a = [] := (Option.some.inj h).symm
-    simp only [Function.comp_apply, e, firstFrame_nil, ea, List.headD_nil]
-    rfl
-  · cases hu : undelimit (L.run s) with
-    | none =>
-      rw [decode_list_none_of_undelimit_none e hu] at h
-      contradiction
-    | some q =>
-      obtain ⟨p, r⟩ := q
-      have eq := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-      rw [eq, decode_list_delimit] at h
-      obtain ⟨b, hb, ht⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨bs, hbs, he⟩ := Option.map_eq_some_iff.mp ht
-      simp [Function.comp_apply, eq, he.symm, hb]
-
-private def Field.empty {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} (L : Field α (List β) l) : Test α (fun a => l a = []) :=
-  (Field.count (Field.fixed 0) L).congr (fun _ =>
-    ⟨fun h => List.length_eq_zero_iff.mp h.symm, fun h => by rw [h]; rfl⟩)
+private theorem decode_packed {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {s t : List Bool} {a : α} {b : β} (h : bitDecode s = some a) (k : bitDecode t = some b) :
+    bitDecode (delimit s ++ t) = some (a, b) := by
+  unfold bitDecode BitstringEncoding.instProd
+  simp [h, k]
 
 private def EveryStep {β : Type} (P : β → List β → Prop) : List β → Prop
   | [] => True
   | x :: xs => P x xs ∧ EveryStep P xs
 
-private def Test.steps {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {P : α × (β × List β) → Prop} (t : Test (α × (β × List β)) P) :
-    Test (α × List β) (fun a => EveryStep (fun b bs => P (a.1, b, bs)) a.2) := by
-  classical
-  let step (s : Bits) :=
-    if t.run s then delimit (firstFrame s) ++ afterFrame (afterFrame s) else s
-  have idPoly := (Field.input (α := Bits)).poly
-  have poly : IsPolyTime step := polyIte t.poly (polyPack polyFirstFrame
+private theorem testSteps {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {P : α × (β × List β) → Prop} (t : Test P) :
+    Test (fun a : α × List β => EveryStep (fun b bs => P (a.1, b, bs)) a.2) := by
+  obtain ⟨T, hT, correct⟩ := t
+  let step (s : List Bool) :=
+    if T s then delimit (firstFrame s) ++ afterFrame (afterFrame s) else s
+  have idPoly : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime bitEncode⟩
+  have poly : IsPolyTime step := polyIte hT (polyPack polyFirstFrame
     (polyAfterFrame.comp polyAfterFrame)) idPoly
-  have bound (s : Bits) : (bitEncode (step s)).length ≤ (bitEncode s).length + 3 := by
+  have bound (s : List Bool) : (bitEncode (step s)).length ≤ (bitEncode s).length + 3 := by
     simp only [step, length_bitEncode_bits]
     split
     · have h₁ := length_frames s
@@ -636,13 +491,13 @@ private def Test.steps {α β : Type} [BitstringEncoding α] [BitstringEncoding 
       simp only [List.length_append, length_delimit]
       omega
     · omega
-  let run (s : Bits) := (afterFrame (step^[(bitEncode s).length + 1] s)).isEmpty
+  let run (s : List Bool) := (afterFrame (step^[(bitEncode s).length + 1] s)).isEmpty
   refine ⟨run, ((poly.iterate 3 bound).comp polyAfterFrame).comp polyIsEmpty, ?_⟩
   intro s ab h
   obtain ⟨a, bs⟩ := ab
   obtain ⟨c, w, rfl, hc, hw⟩ := decoded_pair_parts h
-  have enough : bs.length ≤ (bitEncode (delimit c ++ w)).length + 1 := by
-    have := decoded_list_length_le hw
+  -- Each successful step consumes at least the delimiter of the next entry.
+  have enough : w.length ≤ (bitEncode (delimit c ++ w)).length + 1 := by
     simp only [length_bitEncode_bits, List.length_append]
     omega
   change (afterFrame (step^[_] _)).isEmpty = true ↔ _
@@ -650,17 +505,11 @@ private def Test.steps {α β : Type} [BitstringEncoding α] [BitstringEncoding 
   generalize (bitEncode (delimit c ++ w)).length + 1 = fuel at enough ⊢
   induction fuel generalizing bs w with
   | zero =>
-    have e : bs = [] := List.length_eq_zero_iff.mp (by omega)
-    subst bs
-    have ew : w = [] := by
-      change (undelimitBlocks w).bind (List.mapM bitDecode) = some ([] : List β) at hw
-      obtain ⟨blocks, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
-      have eq : blocks = [] := List.length_eq_zero_iff.mp
-        ((length_eq_of_mapM_eq_some _ hm).symm.trans List.length_nil)
-      rw [blocks_decode_sound hb, eq]
-      rfl
-    rw [ew, Function.iterate_zero_apply, afterFrame_delimit]
-    simp [EveryStep]
+    have ew : w = [] := List.length_eq_zero_iff.mp (by omega)
+    subst w
+    have eb : bs = [] := (Option.some.inj hw).symm
+    rw [Function.iterate_zero_apply, afterFrame_delimit]
+    simp [eb, EveryStep]
   | succ fuel ih =>
     by_cases ew : w = []
     · subst w
@@ -681,11 +530,12 @@ private def Test.steps {α β : Type} [BitstringEncoding α] [BitstringEncoding 
         rw [decode_list_delimit] at hw
         obtain ⟨b, hb, h⟩ := Option.bind_eq_some_iff.mp hw
         obtain ⟨ys, hy, rfl⟩ := Option.map_eq_some_iff.mp h
-        have test := t.correct (decode_packed hc (decode_packed hb hy))
-        by_cases pass : t.run (delimit c ++ (delimit p ++ r)) = true
+        have test := correct _ _ (decode_packed hc (decode_packed hb hy))
+        by_cases pass : T (delimit c ++ (delimit p ++ r)) = true
         · have go : step (delimit c ++ (delimit p ++ r)) = delimit c ++ r := by
             simp [step, pass]
-          rw [Function.iterate_succ_apply, go, ih ys r hy (by simpa using enough)]
+          rw [List.length_append, length_delimit] at enough
+          rw [Function.iterate_succ_apply, go, ih ys r hy (by omega)]
           simp [EveryStep, test.mp pass]
         · have fixed : step (delimit c ++ (delimit p ++ r)) =
               delimit c ++ (delimit p ++ r) := by simp [step, pass]
@@ -698,33 +548,12 @@ private def Test.steps {α β : Type} [BitstringEncoding α] [BitstringEncoding 
           simp only [List.isEmpty_iff, EveryStep]
           exact ⟨fun hc => (he hc).elim, fun hc => (nev hc.1).elim⟩
 
-private def Field.allOn {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {l : α → List γ} {P : β × γ → Prop}
-    (F : Field α β f) (L : Field α (List γ) l) (t : Test (β × γ) P) :
-    Test α (fun a => ∀ x ∈ l a, P (f a, x)) :=
-  (F.pair L).on ((Field.input (α := β × List γ)).right.all
-    ((Field.input (α := (β × List γ) × γ)).left.left.pair
-      (Field.input (α := (β × List γ) × γ)).right |>.on t))
-
-private def Field.anyOn {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {l : α → List γ} {P : β × γ → Prop}
-    (F : Field α β f) (L : Field α (List γ) l) (t : Test (β × γ) P) :
-    Test α (fun a => ∃ x ∈ l a, P (f a, x)) :=
-  (F.pair L).on ((Field.input (α := β × List γ)).right.any
-    ((Field.input (α := (β × List γ) × γ)).left.left.pair
-      (Field.input (α := (β × List γ) × γ)).right |>.on t))
-
-private def Field.memNat {α : Type} [BitstringEncoding α] {f : α → ℕ} {l : α → List ℕ}
-    (F : Field α ℕ f) (L : Field α (List ℕ) l) : Test α (fun a => f a ∈ l a) :=
-  (F.anyOn L ((Field.input (α := ℕ × ℕ)).left.eqNat Field.input.right)).congr (by simp)
-
-private def Field.memEdge {α : Type} [BitstringEncoding α] {f g : α → ℕ} {l : α → List (ℕ × ℕ)}
-    (F : Field α ℕ f) (G : Field α ℕ g) (L : Field α (List (ℕ × ℕ)) l) :
-    Test α (fun a => (f a, g a) ∈ l a) :=
-  let p := Field.input (α := (ℕ × ℕ) × (ℕ × ℕ))
-  ((F.pair G).anyOn L ((p.left.left.eqNat p.right.left).and
-    (p.left.right.eqNat p.right.right))).congr (fun _ => by
-      simp)
+private theorem testMemEdge {α : Type} [BitstringEncoding α] {f g : α → ℕ}
+    {l : α → List (ℕ × ℕ)} (hf : Readable f) (hg : Readable g) (hl : Readable l) :
+    Test fun a => (f a, g a) ∈ l a := by
+  have p := Readable.input (Γ := α × ℕ × ℕ)
+  simpa using Test.ex (R := fun a e => f a = e.1 ∧ g a = e.2) hl
+    ((Test.eq hf.lift p.snd.fst).and (Test.eq hg.lift p.snd.snd))
 
 /-! ### Checking the input graph and the cyclic order -/
 
@@ -734,44 +563,34 @@ private theorem everyStep_nodup {β : Type} (l : List β) :
   | nil => simp [EveryStep]
   | cons x xs ih => simp [EveryStep, List.nodup_cons, ih]
 
-private def natNodup : Test (List ℕ) List.Nodup := by
-  let p := Field.input (α := ℕ × (ℕ × List ℕ))
-  let t := (p.right.left.memNat p.right.right).not
-  exact ((Field.fixed (0 : ℕ)).pair (Field.input (α := List ℕ))).on t.steps |>.congr
-    everyStep_nodup
+private theorem natNodup : Test (List.Nodup (α := ℕ)) := by
+  have p := Readable.input (Γ := ℕ × (ℕ × List ℕ))
+  have t := testSteps (Test.mem p.snd.fst p.snd.snd).not
+  simpa only [everyStep_nodup] using testOn ((Readable.const (Γ := List ℕ) 0).pair .input) t
 
-private def edgeNodup : Test (List (ℕ × ℕ)) List.Nodup := by
-  let p := Field.input (α := ℕ × ((ℕ × ℕ) × List (ℕ × ℕ)))
-  let t := (p.right.left.left.memEdge p.right.left.right p.right.right).not
-  exact ((Field.fixed (0 : ℕ)).pair (Field.input (α := List (ℕ × ℕ)))).on t.steps |>.congr
-    everyStep_nodup
+private theorem edgeNodup : Test (List.Nodup (α := ℕ × ℕ)) := by
+  have p := Readable.input (Γ := ℕ × ((ℕ × ℕ) × List (ℕ × ℕ)))
+  have t := testSteps (testMemEdge p.snd.fst.fst p.snd.fst.snd p.snd.snd).not
+  simpa only [everyStep_nodup] using testOn ((Readable.const (Γ := List (ℕ × ℕ)) 0).pair .input) t
 
-private def inputOK :
-    Test HamiltonianCycleUndirectedInstance
-      (fun i => 3 ≤ i.1 ∧ HamiltonianCycleUndirected.WellFormed i) := by
-  let i := Field.input (α := HamiltonianCycleUndirectedInstance)
-  let p := Field.input (α := HamiltonianCycleUndirectedInstance × (ℕ × ℕ))
-  let u := p.right.left
-  let v := p.right.right
-  let proper := (u.ltNat p.left.left).and ((v.ltNat p.left.left).and
-    ((u.eqNat v).not.and (v.memEdge u p.left.right).not))
-  refine (((Field.fixed 2).ltNat i.left).and
-    ((i.right.on edgeNodup).and (i.allOn i.right proper))).congr ?_
-  intro i
-  simp only [HamiltonianCycleUndirected.WellFormed, id_eq]
-  constructor
-  · rintro ⟨hn, hd, he⟩
-    exact ⟨hn, by omega, hd, he⟩
-  · rintro ⟨hn, _, hd, he⟩
-    exact ⟨hn, hd, he⟩
+private theorem inputOK : Test fun i : HamiltonianCycleUndirectedInstance =>
+    3 ≤ i.1 ∧ HamiltonianCycleUndirected.WellFormed i := by
+  have i := Readable.input (Γ := HamiltonianCycleUndirectedInstance)
+  have p := Readable.input (Γ := HamiltonianCycleUndirectedInstance × (ℕ × ℕ))
+  have u := p.snd.fst
+  have v := p.snd.snd
+  have proper := (Test.lt u p.fst.fst).and ((Test.lt v p.fst.fst).and
+    ((Test.eq u v).not.and (testMemEdge v u p.fst.snd).not))
+  exact (Test.le (.const 3) i.fst).and ((Test.lt (.const 0) i.fst).and
+    ((testOn i.snd edgeNodup).and (Test.all i.snd proper)))
 
 private def listedGraph (edges : List (ℕ × ℕ)) : SimpleGraph ℕ :=
   fromRel fun u v => (u, v) ∈ edges
 
-private def Field.linked {α : Type} [BitstringEncoding α] {a b : α → ℕ} {E : α → List (ℕ × ℕ)}
-    (A : Field α ℕ a) (B : Field α ℕ b) (L : Field α (List (ℕ × ℕ)) E) :
-    Test α (fun t => (listedGraph (E t)).Adj (a t) (b t)) :=
-  (A.eqNat B).not.and ((A.memEdge B L).or (B.memEdge A L))
+private theorem testLinked {α : Type} [BitstringEncoding α] {a b : α → ℕ} {E : α → List (ℕ × ℕ)}
+    (ha : Readable a) (hb : Readable b) (hE : Readable E) :
+    Test fun t => (listedGraph (E t)).Adj (a t) (b t) :=
+  (Test.eq ha hb).not.and ((testMemEdge ha hb hE).or (testMemEdge hb ha hE))
 
 private theorem linked_adj (i : HamiltonianCycleUndirectedInstance) (a b : Fin i.1) :
     (listedGraph i.2).Adj a.val b.val ↔ (Graph i).Adj a b := by
@@ -782,20 +601,21 @@ private def CycleFits (i : HamiltonianCycleUndirectedInstance) (l : List ℕ) : 
   EveryStep (fun u us => (us = [] → u = l.headD 0) ∧
     (us ≠ [] → (listedGraph i.2).Adj u (us.headD 0))) l
 
-private def testCycle : Test (HamiltonianCycleUndirectedInstance × List ℕ)
-    (fun a => CycleFits a.1 a.2) := by
-  let p := Field.input (α := HamiltonianCycleUndirectedInstance × List ℕ)
-  let t := Field.input (α := (List (ℕ × ℕ) × ℕ) × (ℕ × List ℕ))
-  let first := t.left.right
-  let u := t.right.left
-  let us := t.right.right
-  let next := (us.empty.imp (u.eqNat first)).and
-    (us.empty.not.imp (u.linked us.headNat t.left.left))
-  exact (p.left.left.count p.right.tail).and ((p.right.tail.on natNodup).and
-    ((p.left.left.allOn p.right
-      ((Field.input (α := ℕ × ℕ)).right.ltNat
-        (Field.input (α := ℕ × ℕ)).left)).and
-      (((p.left.right.pair p.right.headNat).pair p.right).on next.steps)))
+private theorem testCycle : Test fun a : HamiltonianCycleUndirectedInstance × List ℕ =>
+    CycleFits a.1 a.2 := by
+  have p := Readable.input (Γ := HamiltonianCycleUndirectedInstance × List ℕ)
+  have t := Readable.input (Γ := (List (ℕ × ℕ) × ℕ) × (ℕ × List ℕ))
+  have u := t.snd.fst
+  have us := t.snd.snd
+  have empty : Test fun a : (List (ℕ × ℕ) × ℕ) × (ℕ × List ℕ) => a.2.2 = [] := by
+    simpa only [List.length_eq_zero_iff] using Test.eq us.len (.const 0)
+  have next := (empty.imp (Test.eq u t.fst.snd)).and
+    (empty.not.imp (testLinked u (us.get (.const 0) 0) t.fst.fst))
+  have tail := readTail p.snd
+  simp only [CycleFits, List.headD_eq_getD]
+  exact (Test.eq p.fst.fst tail.len).and ((testOn tail natNodup).and
+    ((Test.all p.snd (Test.lt Readable.input.snd p.fst.fst.lift)).and
+      (testOn ((p.fst.snd.pair (p.snd.get (.const 0) 0)).pair p.snd) (testSteps next))))
 
 private theorem cycle_steps (E : List (ℕ × ℕ)) (a : ℕ) (l : List ℕ) :
     EveryStep (fun u us => (us = [] → u = a) ∧ (us ≠ [] → (listedGraph E).Adj u (us.headD 0))) l ↔
@@ -889,17 +709,17 @@ private theorem cycle_complete {i : HamiltonianCycleUndirectedInstance}
 private def inCut (c : List ℕ × List ℕ) (v : ℕ) (finish : Bool) : Prop :=
   v ∈ if finish then c.2 else c.1
 
-private def Field.inCut {α : Type} [BitstringEncoding α] {v : α → ℕ} {c : α → List ℕ × List ℕ}
-    (V : Field α ℕ v) (C : Field α (List ℕ × List ℕ) c) (finish : Bool) :
-    Test α (fun a => inCut (c a) (v a) finish) :=
+private theorem testInCut {α : Type} [BitstringEncoding α] {v : α → ℕ} {c : α → List ℕ × List ℕ}
+    (hv : Readable v) (hc : Readable c) (finish : Bool) :
+    Test fun a => inCut (c a) (v a) finish :=
   match finish with
-  | false => V.memNat C.left
-  | true => V.memNat C.right
+  | false => Test.mem hv hc.fst
+  | true => Test.mem hv hc.snd
 
 private def polarity (positive : Bool) (p : Prop) : Prop := if positive then p else ¬ p
 
-private def Test.polarity {α : Type} [BitstringEncoding α] {P : α → Prop}
-    (t : Test α P) (positive : Bool) : Test α (fun a => polarity positive (P a)) :=
+private theorem testPolarity {α : Type} [BitstringEncoding α] {P : α → Prop}
+    (t : Test P) (positive : Bool) : Test fun a => polarity positive (P a) :=
   match positive with
   | false => t.not
   | true => t
@@ -907,34 +727,22 @@ private def Test.polarity {α : Type} [BitstringEncoding α] {P : α → Prop}
 private def Corner (V : List ℕ) (c d : List ℕ × List ℕ) (r s : Bool) : Prop :=
   ∃ v ∈ V, ∃ t : Bool, polarity r (inCut c v t) ∧ polarity s (inCut d v t)
 
-private def testCorner (r s : Bool) :
-    Test (List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ)))
-      (fun a => Corner a.1 a.2.1 a.2.2 r s) := by
-  let p := Field.input (α := List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ)))
-  let t := Field.input (α := ((List ℕ × List ℕ) × (List ℕ × List ℕ)) × ℕ)
-  let f (b : Bool) := ((t.right.inCut t.left.left b).polarity r).and
-    ((t.right.inCut t.left.right b).polarity s)
-  refine (p.right.anyOn p.left ((f false).or (f true))).congr ?_
-  intro a
-  apply exists_congr
-  intro v
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro (h | h)
-    · exact ⟨false, h⟩
-    · exact ⟨true, h⟩
-  · rintro ⟨b, h⟩
-    cases b
-    · exact .inl h
-    · exact .inr h
+private theorem testCorner (r s : Bool) :
+    Test fun a : List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ)) =>
+      Corner a.1 a.2.1 a.2.2 r s := by
+  have p := Readable.input (Γ := List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ)))
+  have f (b : Bool) := (testPolarity (testInCut Readable.input.snd p.snd.fst.lift b) r).and
+    (testPolarity (testInCut Readable.input.snd p.snd.snd.lift b) s)
+  simp only [Corner, Bool.exists_bool]
+  exact Test.ex p.fst ((f false).or (f true))
 
 private def Compatible (V : List ℕ) (c d : List ℕ × List ℕ) : Prop :=
   ¬ (Corner V c d true true ∧ Corner V c d true false ∧
     Corner V c d false true ∧ Corner V c d false false)
 
-private def testCompatible :
-    Test (List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ))) (fun a => Compatible a.1 a.2.1 a.2.2) :=
+private theorem testCompatible :
+    Test fun a : List ℕ × ((List ℕ × List ℕ) × (List ℕ × List ℕ)) =>
+      Compatible a.1 a.2.1 a.2.2 :=
   ((testCorner true true).and ((testCorner true false).and
     ((testCorner false true).and (testCorner false false)))).not
 
@@ -942,10 +750,11 @@ private def Opposite (c : List ℕ × List ℕ) (u v : ℕ) : Prop :=
   (inCut c u false ∧ inCut c u true ∧ ¬ inCut c v false ∧ ¬ inCut c v true) ∨
   (¬ inCut c u false ∧ ¬ inCut c u true ∧ inCut c v false ∧ inCut c v true)
 
-private def testOpposite : Test ((ℕ × ℕ) × List ℕ × List ℕ) (fun a => Opposite a.2 a.1.1 a.1.2) :=
-  let p := Field.input (α := (ℕ × ℕ) × List ℕ × List ℕ)
-  let u (b : Bool) := p.left.left.inCut p.right b
-  let v (b : Bool) := p.left.right.inCut p.right b
+private theorem testOpposite : Test fun a : (ℕ × ℕ) × List ℕ × List ℕ =>
+    Opposite a.2 a.1.1 a.1.2 :=
+  let p := Readable.input (Γ := (ℕ × ℕ) × List ℕ × List ℕ)
+  let u (b : Bool) := testInCut p.fst.fst p.snd b
+  let v (b : Bool) := testInCut p.fst.snd p.snd b
   ((u false).and ((u true).and ((v false).not.and (v true).not))).or
     ((u false).not.and ((u true).not.and ((v false).and (v true))))
 
@@ -954,28 +763,29 @@ private def ListCutsFit (E : List (ℕ × ℕ)) (V : List ℕ) (cs : List (List 
     (∀ v ∈ V, inCut c v false → inCut c v true) ∧ ∀ d ∈ cs, Compatible V c d) ∧
   ∀ u ∈ V, ∀ v ∈ V, u ≠ v → (¬ (listedGraph E).Adj u v ↔ ∃ c ∈ cs, Opposite c u v)
 
-private def testCuts :
-    Test (List (ℕ × ℕ) × Witness) (fun a => ListCutsFit a.1 a.2.1 a.2.2) := by
-  let p := Field.input (α := List (ℕ × ℕ) × Witness)
-  let q := Field.input (α := Witness × List ℕ × List ℕ)
-  let corners := q.left.left.pair (q.right.pair q.right)
-  let qc := Field.input (α := (List ℕ × List ℕ) × ℕ)
-  let dir := (qc.right.inCut qc.left false).imp (qc.right.inCut qc.left true)
-  let r := Field.input (α := (List ℕ × List ℕ × List ℕ) × List ℕ × List ℕ)
-  let compat := (r.left.left.pair (r.left.right.pair r.right)).on testCompatible
-  let individually := (corners.on (testCorner true true)).and
-    ((corners.on (testCorner false false)).and
-      ((q.right.allOn q.left.left dir).and
-        ((q.left.left.pair q.right).allOn q.left.right compat)))
-  let a := Field.input (α := (List (ℕ × ℕ) × Witness) × ℕ)
-  let b := Field.input (α := ((List (ℕ × ℕ) × List (List ℕ × List ℕ)) × ℕ) × ℕ)
-  let u := b.left.right
-  let v := b.right
-  let adj := u.linked v b.left.left.left
-  let opposite := (u.pair v).anyOn b.left.left.right testOpposite
-  let both := (u.eqNat v).not.imp (adj.not.iff opposite)
-  let pairwise := ((a.left.left.pair a.left.right.right).pair a.right).allOn a.left.right.left both
-  exact (p.right.allOn p.right.right individually).and (p.allOn p.right.left pairwise)
+private theorem testCuts : Test fun a : List (ℕ × ℕ) × Witness =>
+    ListCutsFit a.1 a.2.1 a.2.2 := by
+  have p := Readable.input (Γ := List (ℕ × ℕ) × Witness)
+  unfold ListCutsFit
+  refine (Test.all p.snd.snd ?_).and (Test.all p.snd.fst (Test.all p.snd.fst.lift ?_))
+  · have q := Readable.input (Γ := (List (ℕ × ℕ) × Witness) × List ℕ × List ℕ)
+    have V := q.fst.snd.fst
+    have c := q.snd
+    have corners := V.pair (c.pair c)
+    refine (testOn corners (testCorner true true)).and
+      ((testOn corners (testCorner false false)).and ((Test.all V ?_).and
+        (Test.all q.fst.snd.snd ?_)))
+    · exact (testInCut Readable.input.snd c.lift false).imp
+        (testInCut Readable.input.snd c.lift true)
+    · apply testOn (V.lift.pair (c.lift.pair Readable.input.snd)) testCompatible
+  · have q := Readable.input (Γ := ((List (ℕ × ℕ) × Witness) × ℕ) × ℕ)
+    have u := q.fst.snd
+    have v := q.snd
+    have adj := testLinked u v q.fst.fst.fst
+    have opposite := Test.ex (R := fun a c => Opposite c a.1.2 a.2) q.fst.fst.snd.snd
+      (testOn ((u.pair v).lift.pair Readable.input.snd) testOpposite)
+    simp only [iff_iff_implies_and_implies]
+    exact (Test.eq u v).not.imp ((adj.not.imp opposite).and (opposite.imp adj.not))
 
 private theorem corner_eq {n : ℕ} {V : List ℕ}
     (hb : ∀ u ∈ V, u < n) (hall : ∀ v : Fin n, v.val ∈ V)
@@ -1042,45 +852,13 @@ private def Accepts (a : Input) : Prop :=
   (3 ≤ a.1.1 ∧ HamiltonianCycleUndirected.WellFormed a.1) ∧
   CycleFits a.1 a.2.1 ∧ ListCutsFit a.1.2 a.2.1.tail a.2.2
 
-private def testInput : Test Input Accepts :=
-  let p := Field.input (α := Input)
-  let cycle := p.left.pair p.right.left
-  let cuts := p.left.right.pair (p.right.left.tail.pair p.right.right)
-  (p.left.on inputOK).and ((cycle.on testCycle).and (cuts.on testCuts))
+private theorem testInput : Test Accepts := by
+  have p := Readable.input (Γ := Input)
+  have cycle := p.fst.pair p.snd.fst
+  have cuts := p.fst.snd.pair ((readTail p.snd.fst).pair p.snd.snd)
+  exact (testOn p.fst inputOK).and ((testOn cycle testCycle).and (testOn cuts testCuts))
 
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := HamiltonianCycleUndirectedInstance) q.1).isSome &&
-    ((bitDecode (α := Witness) q.2).isSome && testInput.run (delimit q.1 ++ q.2))
-
-private theorem poly_verify : IsPolyTime verify := by
-  have numbers := polyDecodable_list polyDecodable_nat
-  have edges := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have graphOK : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat edges
-  have witnessOK : PolyDecodable Witness :=
-    polyDecodable_prod numbers (polyDecodable_list (polyDecodable_prod numbers numbers))
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have graphBits := polyFirstFrame.comp unframe
-  have witnessBits := polyAfterFrame.comp unframe
-  apply polyFromRaw (combine Bool.and (graphOK _ graphBits)
-    (combine Bool.and (witnessOK _ witnessBits) ((polyPack graphBits witnessBits).comp
-      testInput.poly)))
-  rintro ⟨x, w⟩
-  have enc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [Function.comp_apply, enc, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-private theorem decode_verify {x w : Bits} :
-    verify (x, w) = true ↔ ∃ i c,
-      bitDecode x = some i ∧ bitDecode w = some c ∧ Accepts (i, c) := by
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [verify, hx]
-  | some i =>
-    cases hw : bitDecode (α := Witness) w with
-    | none => simp [verify, hx, hw]
-    | some c => simp [verify, hx, hw, testInput.correct (decode_packed hx hw)]
-
-private theorem vertex_bound {x : Bits} {i : HamiltonianCycleUndirectedInstance}
+private theorem vertex_bound {x : List Bool} {i : HamiltonianCycleUndirectedInstance}
     (hd : bitDecode x = some i) (hf : HamiltonianCycleUndirectedFeasible i) :
     i.1 ≤ 2 * x.length := by
   classical
@@ -1099,67 +877,38 @@ private theorem vertex_bound {x : Bits} {i : HamiltonianCycleUndirectedInstance}
   have e := decoded_snd_list_length_le hd
   omega
 
-private theorem length_cuts_bound (cs : List (List ℕ × List ℕ)) (B : ℕ)
-    (h : ∀ c ∈ cs, (bitEncode c).length ≤ B) :
-    (bitEncode cs).length ≤ cs.length * (2 * B + 1) := by
-  induction cs with
-  | nil => simp; rfl
-  | cons c cs ih =>
-    change (delimit (bitEncode c) ++ bitEncode cs).length ≤ (cs.length + 1) * (2 * B + 1)
-    have hc := h c (List.mem_cons_self)
-    have hcs := ih (fun d hd => h d (List.mem_cons_of_mem c hd))
-    rw [List.length_append, length_delimit, Nat.add_mul]
-    omega
-
 private theorem witness_bound (n k : ℕ) (hn : n ≤ 2 * k) (l : List ℕ) (cs : List (List ℕ × List ℕ))
     (hl : l.length = n + 1) (hval : ∀ u ∈ l, u < n)
     (hcs : cs.length ≤ n * n)
     (hb : ∀ c ∈ cs, c.1.length ≤ n ∧ c.2.length ≤ n ∧
       (∀ v ∈ c.1, v < n) ∧ ∀ v ∈ c.2, v < n) :
     (bitEncode (l, cs)).length ≤ 512 * (k + 1) ^ 4 := by
-  let N := 2 * (k + 1)
-  have nN : n + 1 ≤ N := by dsimp [N]; omega
-  have N₂ : 2 ≤ N := by dsimp [N]; omega
+  let N := 2 * k + 1
   have listBound (as : List ℕ) (h₁ : as.length ≤ n + 1) (h₂ : ∀ a ∈ as, a < n) :
-      (bitEncode as).length ≤ 3 * N ^ 2 := by
-    have h := bounded_nat_list_encode_length_le as N (h₁.trans nN)
-      (fun a ha => (h₂ a ha).trans_le (by omega))
-    calc
-      _ ≤ N * (2 * N + 1) := h
-      _ ≤ N * (3 * N) := Nat.mul_le_mul_left _ (by omega)
-      _ = _ := by ring
-  have hcut (c : List ℕ × List ℕ) (hc : c ∈ cs) : (bitEncode c).length ≤ 10 * N ^ 2 := by
+      (bitEncode as).length ≤ listSize N N :=
+    bounded_nat_list_encode_length_le as N (by omega) (fun a ha => (h₂ a ha).trans_le (by omega))
+  have hcut (c : List ℕ × List ℕ) (hc : c ∈ cs) :
+      (bitEncode c).length ≤ pairSize (listSize N N) (listSize N N) := by
     obtain ⟨h₁, h₂, h₃, h₄⟩ := hb c hc
-    have A := listBound c.1 (by omega) h₃
-    have B := listBound c.2 (by omega) h₄
-    change (delimit (bitEncode c.1) ++ bitEncode c.2).length ≤ _
-    rw [List.length_append, length_delimit]
-    nlinarith
-  have hcs' : cs.length ≤ N ^ 2 := by
-    rw [pow_two]
-    exact hcs.trans (Nat.mul_le_mul (by omega) (by omega))
-  have C := length_cuts_bound cs _ hcut
-  have C' := C.trans (Nat.mul_le_mul hcs' (show 2 * (10 * N ^ 2) + 1 ≤ 21 * N ^ 2 by
-    nlinarith))
-  have A := listBound l (by omega) hval
-  change (delimit (bitEncode l) ++ bitEncode cs).length ≤ _
-  rw [List.length_append, length_delimit]
-  calc
-    _ ≤ 28 * N ^ 4 := by
-      have hN : N ^ 2 ≤ N ^ 4 := by
-        rw [show 4 = 2 + 2 by decide, pow_add]
-        exact Nat.le_mul_of_pos_right _ (by positivity)
-      nlinarith
-    _ = 448 * (k + 1) ^ 4 := by dsimp [N]; ring
-    _ ≤ 512 * (k + 1) ^ 4 := Nat.mul_le_mul_right _ (by decide)
+    exact pair_bound (listBound c.1 (by omega) h₃) (listBound c.2 (by omega) h₄)
+  have cuts := list_bound (hcs.trans (Nat.mul_le_mul hn hn)) hcut
+  apply (pair_bound (listBound l hl.le hval) cuts).trans
+  dsimp [pairSize, listSize, N]
+  ring_nf
+  omega
 
 /-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitDirectedPathGraphs_mem_NP :
     hamiltonianCircuitDirectedPathGraphsDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 512 * (Polynomial.X + 1) ^ 4, verify, poly_verify, fun x => ?_⟩
+  have numbers := polyDecodable_list polyDecodable_nat
+  have edges := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  obtain ⟨verify, hpoly, hverify⟩ := Test.verifier (R := fun i w => Accepts (i, w)) testInput
+    (polyDecodable_prod polyDecodable_nat edges)
+    (polyDecodable_prod numbers (polyDecodable_list (polyDecodable_prod numbers numbers)))
+  refine ⟨Polynomial.C 512 * (Polynomial.X + 1) ^ 4, verify, hpoly, fun x => ?_⟩
   cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [hamiltonianCircuitDirectedPathGraphsDec, hx, decode_verify]
+  | none => simp [hamiltonianCircuitDirectedPathGraphsDec, hx, hverify]
   | some i =>
     simp only [hamiltonianCircuitDirectedPathGraphsDec, hx, decide_eq_true_eq]
     constructor
@@ -1169,11 +918,11 @@ public theorem hamiltonianCircuitDirectedPathGraphs_mem_NP :
       have hcuts := (listCutsFit_iff
         (fun u hu => hl.2.2.1 u (List.mem_of_mem_tail hu)) hall cs).mpr hcs
       refine ⟨bitEncode (l, cs), ?_,
-        decode_verify.mpr ⟨i, (l, cs), hx, bitDecode_bitEncode _, ⟨hf.1, hw⟩, hl, hcuts⟩⟩
+        (hverify x _).mpr ⟨i, (l, cs), hx, bitDecode_bitEncode _, ⟨hf.1, hw⟩, hl, hcuts⟩⟩
       simpa using witness_bound i.1 x.length (vertex_bound hx hf)
         l cs hlen hl.2.2.1 hsize hb
     · rintro ⟨w, _, hv⟩
-      obtain ⟨j, ⟨l, cs⟩, hj, _, ⟨hn, hw⟩, hc, hcs⟩ := decode_verify.mp hv
+      obtain ⟨j, ⟨l, cs⟩, hj, _, ⟨hn, hw⟩, hc, hcs⟩ := (hverify x w).mp hv
       obtain rfl : i = j := Option.some.inj (hx.symm.trans hj)
       obtain ⟨hh, hall⟩ := cycle_sound hn hc
       have hfit := (listCutsFit_iff
