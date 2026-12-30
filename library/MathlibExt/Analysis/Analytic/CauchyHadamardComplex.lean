@@ -34,7 +34,7 @@ is the formula for that series.
 ## References
 
 * [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (Note IV.4; equation (17) and
-  Note IV.14) (not read; unverified)][flajolet2009analytic]
+  Note IV.14)][flajolet2009analytic]
 -/
 
 open Filter
@@ -46,18 +46,22 @@ namespace Complex
 
 /-- **The Cauchy–Hadamard formula for a complex power series.** Let $(a_n)_{n \ge 0}$ be a
 sequence of complex numbers and let
+
 $$R = \sup\{r \ge 0 : \text{the sequence } (|a_n|\,r^n)_{n \ge 0} \text{ is bounded}\}
 \in [0, \infty]$$
+
 be the radius of convergence of $\sum_{n \ge 0} a_n z^n$. Then
+
 $$\limsup_{n \to \infty} |a_n|^{1/n} = R^{-1}$$
+
 in $[0, \infty]$, with $0^{-1} = \infty$ and $\infty^{-1} = 0$. The sequences $(|a_n|\,r^n)$ are
 nonnegative, so bounded means bounded above. For $n = 0$ the exponent $1/n$ is read as $0$, so that
 term is $|a_0|^0 = 1$; a single term does not affect the upper limit. A vanishing coefficient
 $a_n = 0$ with $n \ge 1$ gives the term $0$.
 
 Source: [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (Note IV.4, pp. 230–231, for
-this definition of the radius; equation (17) and Note IV.14, p. 244, for the identity) (not read;
-unverified)][flajolet2009analytic]. This is Mathlib's
+this definition of the radius; equation (17) and Note IV.14, p. 244, for the
+identity)][flajolet2009analytic]. This is Mathlib's
 `FormalMultilinearSeries.radius_inv_eq_limsup` for the scalar series
 `FormalMultilinearSeries.ofScalars ℂ a`, whose $n$-th term has norm $|a_n|$
 (`FormalMultilinearSeries.ofScalars_norm`). -/
