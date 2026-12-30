@@ -26,10 +26,13 @@ are each a basis of $\mathcal A$ as a module over $\mathbb Z\mathbb P$. Moreover
 - Definitions 3.8 and 3.11–3.14 (v2, pp. 19–21) give the matching weights in the arc and loop Laurent formulas. The arc–variable and triangulation–seed correspondences (Theorem 2.20, v2, p. 10) identify the triangulations indexing the expansions with the clusters in Theorem 1.1.
 - Proposition 4.5 (v2, pp. 24–26) establishes membership in $\mathcal A$; Lemma 4.7 (pp. 27–28) proves spanning by smoothing intersections and passing between the two loop constructions.
 - Theorems 5.1 and 6.13 and Corollary 6.14 (v2, pp. 28, 40) give the leading-term and $g$-vector arguments for linear independence over the ground ring.
+- [Monic replacements of compatible loop powers](monic-replacements-of-compatible-loop-powers.md) transfers membership and spanning once the bracelet of each multiplicity is expressed as a monic polynomial of that degree in the simple loop. This transfer alone does not prove positivity.
+- [Independence over Laurent coefficients from distinct constant terms in the coefficient variables](independence-from-distinct-coefficient-free-terms.md) applies to either family separately once its normalized terms of coefficient degree zero are single monomials with distinct exponents.
+- [Nonnegative Laurent coefficients in every cluster](../seed-mutation-and-the-laurent-phenomenon/positivity-for-skew-symmetric-cluster-algebras/nonnegative-laurent-coefficients.md) covers arc variables for a skew-symmetric exchange matrix. Finite products of Laurent sums with nonnegative multiplicities have nonnegative multiplicities.
 
 ## Expansion
 
-Treat membership, spanning and independence separately for the two indexing sets. In the matching expansion of a closed curve use the good matchings, not all perfect matchings of the band graph.
+Check the principal-coefficient conventions against the source. For bangles, establish membership for simple loops and spanning by smoothing products of arc variables. For bracelets, verify the monic loop identities over the ground ring and transfer membership and spanning. Check the distinct leading exponents within each family, not between the families. For positivity in each cluster use the expansion in that cluster, with only good matchings for closed curves, rather than the signs of the change of basis.
 
 ## Sources
 
