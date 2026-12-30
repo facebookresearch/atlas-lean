@@ -16,15 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import CSLibExt.Computability.Complexity.Karp.SubsetSumCorrect
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
-import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import MathlibExt.Data.List.Lookup
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Tactic.Linarith
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
 
 /-!
@@ -58,13 +53,9 @@ noncomputable def feedbackVertexSetDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-open BitstringEncoding Computability ComplexityTheory
+open BitstringEncoding ComplexityTheory
 open Cslib.Complexity.Karp
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open Cslib.Complexity.PolynomialEncoding (PolyRaw)
 
 private def fresh (e : ℕ × ℕ) : ℕ := 2 * (e.2 * e.2 + e.1) + 1
 
@@ -155,17 +146,6 @@ private theorem acyclic_of_leaf_edges {V : Type*} (G : SimpleGraph V)
   · exact impossible p hp hu
   · exact impossible (p.rotate p.snd (p.getVert_mem_support 1))
       (hp.rotate (p.getVert_mem_support 1)) hv
-
-private theorem no_triangle {V : Type*} {G : SimpleGraph V} (h : G.IsAcyclic)
-    {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) : False := by
-  let p : G.Walk a c := .cons hab (.cons hbc .nil)
-  let q : G.Walk a c := .cons hca.symm .nil
-  have hp : p.IsPath := by simp [p, SimpleGraph.Walk.isPath_def, hab.ne, hbc.ne, hca.ne']
-  have hq : q.IsPath := by simp [q, SimpleGraph.Walk.isPath_def, hca.ne']
-  have he := congrArg (fun r : G.Path a c => r.val.length)
-    ((h.subsingleton_path a c).elim ⟨p, hp⟩ ⟨q, hq⟩)
-  simp [p, q] at he
-
 
 private theorem adjacency_witness {n k : ℕ} {es : List (ℕ × ℕ)}
     {a b : Fin (target n k es).1} (h : (Graph (target n k es)).Adj a b) :
@@ -302,192 +282,55 @@ private theorem forest_gives_cover {n k : ℕ} {es : List (ℕ × ℕ)}
   have adj {u v : Fin (target n k es).1} (hne : u.val ≠ v.val)
       (hm : (u.val, v.val) ∈ triangle e) : (Graph (target n k es)).Adj u v :=
     ⟨fun h => hne (congrArg Fin.val h), Or.inl (List.mem_flatMap.mpr ⟨e, hem, hm⟩)⟩
-  apply no_triangle hforest (a := a') (b := b') (c := c')
+  refine hforest.cliqueFree_three {a', b', c'} (SimpleGraph.is3Clique_triple_iff.mpr ⟨?_, ?_, ?_⟩)
   · exact adj hb.1.ne (by simp [a', b', a, b, triangle])
+  · exact adj (hb.1.trans hb.2.1).ne (by simp [a', c', a, c, triangle])
   · exact adj hb.2.1.ne (by simp [b', c', b, c, triangle])
-  · exact (adj (hb.1.trans hb.2.1).ne (by simp [a', c', a, c, triangle])).symm
 
-
-private def emitTriangle (p : List Bool) : List Bool :=
-  let a := decodeNat (firstFrame p)
-  let b := decodeNat (afterFrame p)
-  bitEncode (triangle (a, b))
-
-private theorem poly_emitTriangle : IsPolyTime emitTriangle := by
-  have double {f : List Bool → List Bool} (hf : IsPolyTime f) :=
-    polyEncodeMul (polyConst (encodeNat 2)) hf
-  have ha := double polyFirstFrame
-  have hb := double polyAfterFrame
-  have hf := polyEncodeAdd
-    (double (polyEncodeAdd (polyEncodeMul polyAfterFrame polyAfterFrame) polyFirstFrame))
-    (polyConst (encodeNat 1))
-  have edge {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :=
-    (polyPack hf hg).comp polyDelimit
-  convert polyAppend (edge ha hb) (polyAppend (edge ha hf) (edge hb hf)) using 2 with p
-  have pair (a b : ℕ) : bitEncode (a, b) = delimit (encodeNat a) ++ encodeNat b := rfl
-  have nil : bitEncode ([] : List (ℕ × ℕ)) = [] := rfl
-  simp [emitTriangle, triangle, fresh, bitEncode_cons, pair, nil]
-
-private theorem emitTriangle_length (p : List Bool) :
-    (emitTriangle p).length ≤ 14 * p.length + 90 := by
-  let a := decodeNat (firstFrame p)
-  let b := decodeNat (afterFrame p)
-  have ha : a.size ≤ (firstFrame p).length + 1 := by
-    simpa [a, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat] using
-      Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame p)
-  have hb : b.size ≤ (afterFrame p).length + 1 := by
-    simpa [b, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat] using
-      Cslib.Complexity.FramedCNF.length_normalizeNat_le (afterFrame p)
-  have h₂ : (2 : ℕ).size = 2 := rfl
-  have h₁ : (1 : ℕ).size = 1 := rfl
-  have mulSize (u v : ℕ) : (u * v).size ≤ u.size + v.size := by
-    apply Nat.size_le.mpr
-    rw [pow_add]
-    nlinarith [Nat.lt_size_self u, Nat.lt_size_self v]
-  have addSize (u v : ℕ) : (u + v).size ≤ u.size + v.size := by
-    apply Nat.size_le.mpr
-    rw [pow_add]
-    nlinarith [Nat.mul_le_mul (Nat.succ_le_of_lt (Nat.lt_size_self u))
-      (Nat.succ_le_of_lt (Nat.lt_size_self v))]
-  have hda := mulSize 2 a
-  have hdb := mulSize 2 b
-  have hbb := mulSize b b
-  have hs := addSize (b * b) a
-  have hd := mulSize 2 (b * b + a)
-  have hf := addSize (2 * (b * b + a)) 1
-  have hl := length_frames p
-  have code (e : ℕ × ℕ) : (bitEncode e).length = 2 * e.1.size + e.2.size + 1 :=
-    BinaryNatEncoding.bitEncode_pair_nat_length e
-  change (bitEncode (triangle (a, b))).length ≤ _
-  simp only [triangle, bitEncode_cons, List.length_append,
-    length_delimit, code]
-  change _ + (_ + (_ + 0)) ≤ _
-  dsimp only [fresh] at *
-  omega
-
--- Three nested frames pay for the linear expansion of each edge payload.
-private def loopState (remaining output : List Bool) : List Bool :=
-  delimit (delimit (delimit remaining)) ++ output
-
-private def triangleStep (s : List Bool) : List Bool :=
-  let r := firstFrame (firstFrame (firstFrame s))
-  loopState (afterFrame r)
-    (afterFrame s ++ if r.isEmpty then [] else emitTriangle (firstFrame r))
-
-private theorem poly_triangleStep : IsPolyTime triangleStep := by
-  have hr := (polyFirstFrame.comp polyFirstFrame).comp polyFirstFrame
-  exact polyPack (((hr.comp polyAfterFrame).comp polyDelimit).comp polyDelimit)
-    (polyAppend polyAfterFrame (polyIte (hr.comp polyIsEmpty) (polyConst [])
-      ((hr.comp polyFirstFrame).comp poly_emitTriangle)))
-
-private theorem triangleStep_length (s : List Bool) :
-    (triangleStep s).length ≤ s.length + 100 := by
-  have hs := length_frames s
-  have h₁ := length_frames (firstFrame s)
-  have h₂ := length_frames (firstFrame (firstFrame s))
-  have h₃ := length_frames (firstFrame (firstFrame (firstFrame s)))
-  have he := emitTriangle_length (firstFrame (firstFrame (firstFrame (firstFrame s))))
-  unfold triangleStep loopState
-  dsimp only
-  split <;> simp only [List.length_append, length_delimit, List.length_nil] <;> omega
-
-private def triangleMap (x : List Bool) : List Bool :=
-  let s := loopState x []
-  afterFrame (triangleStep^[(bitEncode s).length + 1] s)
-
-private theorem poly_triangleMap : IsPolyTime triangleMap := by
-  have init : IsPolyTime (fun x => loopState x []) :=
-    polyPack (polyDelimit.comp polyDelimit) (polyConst [])
-  have iter := poly_triangleStep.iterate 300 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := triangleStep_length s
-    omega)
-  exact (init.comp iter).comp polyAfterFrame
-
-private theorem triangleMap_correct (es : List (ℕ × ℕ)) :
-    triangleMap (bitEncode es) = bitEncode (es.flatMap triangle) := by
-  have nil : bitEncode ([] : List (ℕ × ℕ)) = [] := rfl
-  have inner (r : List Bool) : firstFrame (delimit r) = r := by
-    simpa using firstFrame_delimit r []
-  have step (e : ℕ × ℕ) (es : List (ℕ × ℕ)) (out : List Bool) :
-      triangleStep (loopState (bitEncode (e :: es)) out) =
-        loopState (bitEncode es) (out ++ bitEncode (triangle e)) := by
-    rcases e with ⟨a, b⟩
-    have enc : bitEncode (a, b) = delimit (encodeNat a) ++ encodeNat b := rfl
-    simp [triangleStep, loopState, inner, bitEncode_cons,
-      emitTriangle, enc, List.isEmpty_iff, SSVerify.delimit_ne_nil]
-  have run : ∀ t (ps : List (ℕ × ℕ)) (out : List Bool), ps.length ≤ t →
-      triangleStep^[t] (loopState (bitEncode ps) out) =
-        loopState [] (out ++ bitEncode (ps.flatMap triangle)) := by
-    intro t
-    induction t with
-    | zero =>
-      intro ps out hp
-      obtain rfl : ps = [] := List.length_eq_zero_iff.mp (by omega)
-      simp [loopState, nil]
-    | succ t ih =>
-      intro ps out hp
-      cases ps with
-      | nil =>
-        have fix : triangleStep (loopState [] out) = loopState [] out := by
-          simp [triangleStep, loopState, inner]
-        simpa only [List.flatMap_nil, nil, List.append_nil] using
-          Function.iterate_fixed fix (t + 1)
-      | cons e ps =>
-        rw [Function.iterate_succ_apply, step, ih ps _ (by simp at hp; omega)]
-        congr 1
-        rw [List.flatMap_cons, List.append_assoc]
-        congr 1
-        simp [triangle, bitEncode_cons, List.append_assoc, nil]
-  have hl : es.length ≤ (bitEncode es).length := by
-    induction es with
-    | nil => simp
-    | cons e es ih =>
-      simp only [bitEncode_cons, List.length_cons, List.length_append,
-        length_delimit]
-      omega
-  unfold triangleMap
-  dsimp only
-  rw [run _ es _ (by
-    simp only [loopState, length_bitEncode_bits, List.length_append, length_delimit]
-    omega)]
-  simp [loopState]
-
-
--- The selected-pair representation also exposes the cover characterization.
-private theorem selected_pairs (n : ℕ) (bits : List Bool) :
-    edgesOfBits n bits = (((pairs n).zip bits).filter Prod.snd).map Prod.fst := by
-  rw [edgesOfBits, Cslib.Complexity.DensestKSubgraph.Internal.markedEdges,
-    ← List.filterMap_eq_filter, List.map_filterMap]
-  congr 1
-  funext p
-  rcases p with ⟨p, _ | _⟩ <;> rfl
+-- Select the edges in the same order as the pair bits in the vertex-cover instance.
+private def selectedPairs (n : ℕ) (bits : List Bool) : List (ℕ × ℕ) :=
+  (((pairs n).zip bits).filter Prod.snd).map Prod.fst
 
 private theorem selected_cover {n : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) {s : Finset (Fin n)} {S : Finset ℕ}
     (hs : ∀ i : Fin n, i ∈ s ↔ i.val ∈ S) :
     (toGraph n bits).IsVertexCover (s : Set (Fin n)) ↔
-      ∀ e ∈ edgesOfBits n bits, e.1 ∈ S ∨ e.2 ∈ S := by
-  rw [isVertexCover_toGraph_iff hb hs, selected_pairs, List.forall_mem_map,
-    List.forall_mem_filter, List.forall_mem_iff_getElem]
-  simp only [List.length_zip, hb, min_self, List.getElem_zip]
-  exact forall_congr' fun q => forall_congr' fun hq => by
-    simp only [List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (show q < bits.length by omega), Option.getD_some]
+      ∀ e ∈ selectedPairs n bits, e.1 ∈ S ∨ e.2 ∈ S := by
+  have keys : (((pairs n).zip bits).map Prod.fst).Nodup := by
+    rw [List.map_fst_zip hb.ge]
+    exact pairs_nodup n
+  have edge {i j : Fin n} (hij : i < j) :
+      (toGraph n bits).Adj i j ↔ ((i.val, j.val), true) ∈ (pairs n).zip bits := by
+    change i ≠ j ∧ (((pairs n).zip bits).lookup (min i.val j.val, max i.val j.val)).getD false =
+      true ↔ _
+    have hle : i.val ≤ j.val := hij.le
+    simp only [and_iff_right hij.ne, min_eq_left hle, max_eq_right hle, Option.getD_eq_iff,
+      Bool.false_eq_true, and_false, or_false]
+    refine ⟨fun h => ?_, List.lookup_eq_some_of_mem_of_nodup keys⟩
+    obtain ⟨l, r, hl, _⟩ := List.lookup_eq_some_iff.mp h
+    exact List.mem_iff_append.mpr ⟨l, r, hl⟩
+  rw [selectedPairs, List.forall_mem_map, List.forall_mem_filter]
+  constructor
+  · rintro h ⟨⟨i, j⟩, b⟩ hm (ht : b = true)
+    subst b
+    obtain ⟨hij, hjn⟩ := mem_pairs.mp (List.of_mem_zip hm).1
+    have hadj : (toGraph n bits).Adj ⟨i, hij.trans hjn⟩ ⟨j, hjn⟩ := (edge hij).mpr hm
+    exact (h hadj).imp (hs _).mp (hs _).mp
+  · intro h i j hadj
+    rcases lt_or_gt_of_ne hadj.1 with hij | hji
+    · exact (h _ ((edge hij).mp hadj) rfl).imp (hs i).mpr (hs j).mpr
+    · exact (h _ ((edge hji).mp hadj.symm) rfl).symm.imp (hs i).mpr (hs j).mpr
 
 private theorem target_acceptance {n k : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (hk : k ≤ n) :
-    feedbackVertexSetDec (bitEncode (target n k (edgesOfBits n bits))) =
+    feedbackVertexSetDec (bitEncode (target n k (selectedPairs n bits))) =
       vertexCoverDec (encodeKG k n bits) := by
   classical
-  have sub : (edgesOfBits n bits).Sublist (pairs n) := by
-    rw [selected_pairs]
+  have sub : (selectedPairs n bits).Sublist (pairs n) := by
     have zip : ((pairs n).zip bits).map Prod.fst = pairs n := List.map_fst_zip hb.ge
     conv_rhs => rw [← zip]
     exact List.filter_sublist.map _
-  have ordered (e : ℕ × ℕ) (hm : e ∈ edgesOfBits n bits) : e.1 < e.2 ∧ e.2 < n :=
+  have ordered (e : ℕ × ℕ) (hm : e ∈ selectedPairs n bits) : e.1 < e.2 ∧ e.2 < n :=
     mem_pairs.mp (sub.subset hm)
   have wf := target_wellFormed (k := k) ((pairs_nodup n).sublist sub) ordered
   apply Bool.eq_iff_iff.mpr
@@ -512,42 +355,56 @@ private theorem target_acceptance {n k : ℕ} {bits : List Bool}
     · exact Finset.card_image_le.trans hsize.le
     · apply (selected_cover hb (fun i => by simp [Fin.val_inj])).mp hcover
 
-private def project (s : List Bool) : List Bool :=
-  let n := decodeNat (firstFrame s)
-  let es := firstFrame (afterFrame s)
-  let k := firstFrame (afterFrame (afterFrame s))
-  if s.isEmpty then [] else if decide (n < decodeNat k) then [] else
-    delimit (encodeNat (2 * (n * n + n) + 1)) ++ (delimit (triangleMap es) ++ k)
+-- Keep the vertex count in unary so the list of pairs is polynomial in the input length.
+private def project (p : ℕ × List Bool × List Bool) : List Bool :=
+  let k := p.1
+  let n := p.2.1.length
+  let bits := p.2.2
+  if bits.length = (pairs n).length then
+    if n < k then [] else bitEncode (target n k (selectedPairs n bits))
+  else []
 
-private theorem poly_project : IsPolyTime project := by
-  have hn := polyFirstFrame
-  have hk := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  have hN := polyEncodeAdd
-    (polyEncodeMul (polyConst (encodeNat 2)) (polyEncodeAdd (polyEncodeMul hn hn) hn))
-    (polyConst (encodeNat 1))
-  have hp := polyPack hN
-    (polyPack ((polyAfterFrame.comp polyFirstFrame).comp poly_triangleMap) hk)
-  convert polyIte polyIsEmpty (polyConst [])
-    (polyIte (polyNatLt hn hk) (polyConst []) hp) using 2 with s
-  simp [project]
+open Cslib.Complexity.PolynomialEncoding.StreamScan in
+private theorem poly_project : PolyRaw project := by
+  have enc : PolyRaw (fun i : FeedbackVertexSetInstance => bitEncode i) := by
+    refine ⟨bitEncode, ?_, fun _ => rfl⟩
+    convert polyScan (fun _ b => ((), delimit [b])) (fun _ => []) () using 1
+    funext x
+    induction x with
+    | nil => rfl
+    | cons b x ih => rw [PolyRaw.encode_cons, PolyRaw.encode_bool, scan, ih]
+  have hp : PolyRaw (fun p : ℕ × List Bool × List Bool => pairs p.2.1.length) := by
+    have rev (n : ℕ) : (List.range n).reverse = (List.range n).map (fun i => n - 1 - i) := by
+      rw [List.range_eq_range', List.reverse_range', Nat.zero_add, ← List.range_eq_range']
+    unfold pairs
+    simp_rw [rev]
+    fun_prop
+  have hz : PolyRaw (fun p : ℕ × List Bool × List Bool => (pairs p.2.1.length).zip p.2.2) :=
+    PolyRaw.comp (PolyRaw.pair hp PolyRaw.snd_snd) PolyRaw.zip
+  unfold project target selectedPairs triangle fresh
+  dsimp only
+  fun_prop
 
-private def reduce : List Bool → List Bool := project ∘ cliqueToDensest
+-- The preceding reduction always supplies both unary headers, even for a no-instance.
+private def reduce (x : List Bool) : List Bool :=
+  let k := x.idxOf false
+  let r := x.drop (k + 1)
+  let n := r.idxOf false
+  project (k, r.take n, r.drop (n + 1))
+
+private theorem poly_reduce : IsPolyTime reduce := by
+  apply PolyRaw.isPolyTime
+  have := poly_project
+  unfold reduce
+  fun_prop
 
 private theorem reduce_encoded (k n : ℕ) (bits : List Bool) :
     vertexCoverDec (encodeKG k n bits) = feedbackVertexSetDec (reduce (encodeKG k n bits)) := by
-  unfold reduce cliqueToDensest
-  simp only [Function.comp_apply, decodeKG_encodeKG]
+  have h : reduce (encodeKG k n bits) = project (k, List.replicate n true, bits) := by
+    simp [reduce, encodeKG, List.idxOf_append_of_notMem, List.mem_replicate, List.drop_append]
+  simp only [h, project, List.length_replicate]
   by_cases hb : bits.length = (pairs n).length
   · rw [ite_eq_left hb]
-    have code : bitEncode (n, edgesOfBits n bits, k, k.choose 2) =
-        delimit (encodeNat n) ++ (delimit (bitEncode (edgesOfBits n bits)) ++
-          (delimit (encodeNat k) ++ encodeNat (k.choose 2))) := rfl
-    rw [code]
-    have nonempty : (delimit (encodeNat n) ++ (delimit (bitEncode (edgesOfBits n bits)) ++
-        (delimit (encodeNat k) ++ encodeNat (k.choose 2)))).isEmpty = false := by
-      simp [List.isEmpty_iff, SSVerify.delimit_ne_nil]
-    simp only [project, firstFrame_delimit, afterFrame_delimit, decode_encodeNat,
-      nonempty, Bool.false_eq_true, ↓reduceIte, decide_eq_true_eq]
     by_cases hk : n < k
     · rw [ite_eq_left hk]
       change vertexCoverDec (encodeKG k n bits) = false
@@ -556,7 +413,7 @@ private theorem reduce_encoded (k n : ℕ) (bits : List Bool) :
       have := Finset.card_le_univ s
       simp only [Fintype.card_fin, hs] at this
       omega
-    · rw [ite_eq_right hk, triangleMap_correct]
+    · rw [ite_eq_right hk]
       exact (target_acceptance hb (by omega)).symm
   · rw [ite_eq_right hb]
     change vertexCoverDec (encodeKG k n bits) = false
@@ -573,9 +430,7 @@ public theorem satDec_polyManyOneRed_feedbackVertexSet :
       Cslib.CookLevin.satDec feedbackVertexSetDec
     := by
   refine ⟨reduce ∘ isToVc ∘ flipKG ∘ reduceClique,
-    isPolyTime_reduceClique.comp (isPolyTime_flipKG.comp (isPolyTime_isToVc.comp
-      (Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction.isPolyTime_cliqueToDensest.comp
-        poly_project))),
+    isPolyTime_reduceClique.comp (isPolyTime_flipKG.comp (isPolyTime_isToVc.comp poly_reduce)),
     fun x => ?_⟩
   simp only [Function.comp_apply, satDec_eq_cliqueDec_reduceClique,
     cliqueDec_eq_indSetDec_flipKG, indSetDec_eq_vertexCoverDec_isToVc]
