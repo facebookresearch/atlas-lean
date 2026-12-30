@@ -15,14 +15,15 @@ $$
 
 ## Proof depends on
 
+- [Global smooth Euler flow on the disk](global-smooth-euler-flow-on-the-disk.md), for the solution with the chosen initial data and its odd symmetry in $x_1$.
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
-- [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), for the horizontal slice between the symmetry axis and a point of $\mathcal O_t$.
 
 ## Expansion
 
-- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$, by the [mean value theorem](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) applied to $s \mapsto \omega(s, x_2, t)$ on $[0, x_1]$.
+The construction needs a global smooth solution on the disk that preserves odd symmetry,
+with trapping and boundary squeezing for that same solution on every finite time interval.
 
 ## Sources
 
