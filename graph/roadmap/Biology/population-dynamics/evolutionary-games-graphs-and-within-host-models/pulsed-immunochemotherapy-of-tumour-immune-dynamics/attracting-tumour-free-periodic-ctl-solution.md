@@ -14,6 +14,8 @@ $$x^*(t) = \frac{s}{d_1} + \left(x^*(0^+) - \frac{s}{d_1}\right)e^{-d_1(t - n\ta
 
 so the full system has the tumour-free periodic solution $(x^*(t), 0)$.
 
+Here $t=0$ is a treatment time, and solutions are considered for $t\ge0$ and are left-continuous at the treatment times, so $x(n\tau)$ is the level just before the dose. Globally attracting means that every solution $x$ of the subsystem, whatever its initial value, satisfies $x(t)-x^*(t)\to0$ as $t\to\infty$.
+
 ## Sources
 
 - L. Pang, L. Shen, Z. Zhao, "Mathematical Modelling and Analysis of the Tumor Treatment Regimens with Pulsed Immunotherapy and Chemotherapy", Computational and Mathematical Methods in Medicine (2016) 6260474, Section 2.1, systems (2)–(3), Eqs. (4)–(6), Lemma 1, <https://doi.org/10.1155/2016/6260474>, PMCID PMC4779848.
