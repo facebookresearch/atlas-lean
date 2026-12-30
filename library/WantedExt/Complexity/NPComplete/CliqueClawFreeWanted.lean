@@ -25,10 +25,6 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.CliqueClawFreeDefs
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -65,31 +61,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, this module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The membership theorem `cliqueClawFree_mem_NP` is in
+`CSLibExt.Complexity.NPComplete.CliqueClawFreeMemNP`.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), the graph is
-claw-free, and `0 < K ≤ n`. -/
-def WellFormed (i : CliqueClawFreeInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsClawFree ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- CLIQUE for claw-free graphs as a decision problem over bitstrings. -/
-noncomputable def cliqueClawFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CliqueClawFreeInstance) x with
-  | some i => decide (WellFormed i ∧ CliqueClawFreeFeasible i)
-  | none => false
-
-/-- **CLIQUE for claw-free graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted cliqueClawFree_mem_NP :
-    cliqueClawFreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CLIQUE for claw-free graphs.** The reduction is polynomial-time and preserves
 the decision on every bit string.
