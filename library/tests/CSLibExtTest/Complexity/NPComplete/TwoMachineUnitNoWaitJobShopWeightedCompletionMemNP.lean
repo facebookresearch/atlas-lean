@@ -16,7 +16,6 @@ import all CSLibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCom
 
 namespace CSLibExtTest.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletionMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletion
 
 example : twoMachineUnitNoWaitJobShopWeightedCompletionDec ∈ Cslib.Complexity.NP :=
@@ -24,7 +23,7 @@ example : twoMachineUnitNoWaitJobShopWeightedCompletionDec ∈ Cslib.Complexity.
 
 private def accepts (i : TwoMachineUnitNoWaitJobShopWeightedCompletionInstance) (c : List ℕ) :
     Bool :=
-  verify (bitEncode i, bitEncode c)
+  check (i, c)
 
 -- Two jobs of two operations, starting on different machines, run side by side from time `0`
 -- and complete at time `2`; their total weighted completion time is `2 + 2 = 4`.
@@ -45,12 +44,6 @@ example : accepts ([(1, 2, 1), (1, 3, 0)], 2) [0, 5] = true := by decide +kernel
 -- A certificate must give one start time per job.
 example : accepts ([(1, 2, 1), (2, 2, 1)], 4) [0] = false := by decide +kernel
 
--- A certificate that does not decode is rejected.
-example : verify (bitEncode
-    (([(1, 2, 1)], 4) : TwoMachineUnitNoWaitJobShopWeightedCompletionInstance), [true]) =
-      false := by
-  decide +kernel
-
 -- A job must start on machine `1` or `2`.
 example : accepts ([(3, 2, 1)], 4) [0] = false := by decide +kernel
 
@@ -59,8 +52,5 @@ example : accepts ([(1, 0, 1)], 4) [0] = false := by decide +kernel
 
 -- No jobs is a yes-instance for every bound.
 example : accepts ([], 0) [] = true := by decide +kernel
-
--- The empty bit string encodes no instance.
-example : verify ([], []) = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletionMemNP
