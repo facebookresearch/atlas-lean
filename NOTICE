@@ -196,6 +196,9 @@ Additional source notices
   the Lean formalisation by David Turturean (Physical Superintelligence),
   physical-superintelligence/aaronson-ambainis, licensed under the Apache License,
   Version 2.0.
+- Parts of the Lean file constructing triangle-free graphs with small independence
+  number are adapted from the Lean formalisation by Eonwoo Yoo,
+  ramsey-r3k-short-lean, licensed under the Apache License, Version 2.0.
 
 Enriched categories, functors, and Reedy structures
 
