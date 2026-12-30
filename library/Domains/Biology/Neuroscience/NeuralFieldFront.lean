@@ -92,10 +92,8 @@ def IsTravellingFront (w f : ℝ → ℝ) (u₁ u₃ c : ℝ) (U : ℝ → ℝ) 
 open Set
 
 private theorem profile_mem_Icc {w f U : ℝ → ℝ} {a b c : ℝ}
-    (hU : IsTravellingFront w f a b c U) (x : ℝ) : U x ∈ Set.Icc a b := by
-  refine ⟨le_of_tendsto hU.2.2.1 ?_, ge_of_tendsto hU.2.1 ?_⟩
-  · filter_upwards [eventually_ge_atTop x] with y hy using hU.1 hy
-  · filter_upwards [eventually_le_atBot x] with y hy using hU.1 hy
+    (hU : IsTravellingFront w f a b c U) (x : ℝ) : U x ∈ Set.Icc a b :=
+  ⟨hU.1.le_of_tendsto hU.2.2.1 x, hU.1.ge_of_tendsto hU.2.1 x⟩
 
 private theorem profile_hasDerivAt {w f U : ℝ → ℝ} {a b c : ℝ}
     (hU : IsTravellingFront w f a b c U) (hc : c ≠ 0) (x : ℝ) :
@@ -164,32 +162,49 @@ private theorem convolution_integrable {w g : ℝ → ℝ} (hw : Integrable w)
   exact hw.mul_bdd (hg.comp (measurable_const.sub measurable_id)).aestronglyMeasurable
     (Eventually.of_forall fun y => hb (x - y))
 
+private theorem convolution_linear_add {w f g : ℝ → ℝ} (hw : Integrable w)
+    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
+    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (x : ℝ) :
+    convolution w (fun t => f t + g t) x = convolution w f x + convolution w g x := by
+  simp only [convolution, mul_add]
+  exact integral_add (convolution_integrable hw hf hfb x)
+    (convolution_integrable hw hg hgb x)
+
+private theorem convolution_linear_sub {w f g : ℝ → ℝ} (hw : Integrable w)
+    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
+    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (x : ℝ) :
+    convolution w (fun t => f t - g t) x = convolution w f x - convolution w g x := by
+  simp only [convolution, mul_sub]
+  exact integral_sub (convolution_integrable hw hf hfb x)
+    (convolution_integrable hw hg hgb x)
+
+private theorem convolution_mono_ae {w f g : ℝ → ℝ} (hw : IsNeuralKernel w)
+    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
+    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (hle : ∀ᵐ x, f x ≤ g x) (x : ℝ) :
+    convolution w f x ≤ convolution w g x := by
+  refine integral_mono_ae (convolution_integrable hw.integrable hf hfb x)
+    (convolution_integrable hw.integrable hg hgb x) ?_
+  have ht := (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.tendsto_ae
+  filter_upwards [ht.eventually hle] with t ht
+  exact mul_le_mul_of_nonneg_left ht (hw.nonneg t)
+
+private theorem convolution_const {w : ℝ → ℝ} (hw : IsNeuralKernel w) (q x : ℝ) :
+    convolution w (fun _ => q) x = q := by
+  rw [convolution, integral_mul_const, hw.integral_eq_one, one_mul]
+
 private theorem convolution_mem_Icc {w g : ℝ → ℝ} (hw : IsNeuralKernel w) (hg : Measurable g)
     {a b : ℝ} (hb : ∀ x, g x ∈ Icc a b) (x : ℝ) :
     convolution w g x ∈ Icc a b := by
-  have hi := convolution_integrable hw.integrable hg (fun y => norm_le_of_mem_Icc (hb y)) x
-  have hwa (z : ℝ) : (∫ y, w y * z) = z := by rw [integral_mul_const, hw.integral_eq_one, one_mul]
-  refine ⟨?_, ?_⟩
-  · rw [← hwa a]
-    exact integral_mono (hw.integrable.mul_const a) hi fun y =>
-      mul_le_mul_of_nonneg_left (hb (x - y)).1 (hw.nonneg y)
-  · rw [← hwa b]
-    exact integral_mono hi (hw.integrable.mul_const b) fun y =>
-      mul_le_mul_of_nonneg_left (hb (x - y)).2 (hw.nonneg y)
+  have hn := fun y => norm_le_of_mem_Icc (hb y)
+  exact ⟨(convolution_const hw a x).symm.trans_le (convolution_mono_ae hw measurable_const hg
+      (fun _ => le_rfl) hn (Eventually.of_forall fun y => (hb y).1) x),
+    (convolution_mono_ae hw hg measurable_const hn (fun _ => le_rfl)
+      (Eventually.of_forall fun y => (hb y).2) x).trans_eq (convolution_const hw b x)⟩
 
 private theorem fixedPoint_convolution_bound {w : ℝ → ℝ} (hw : IsNeuralKernel w)
     {G : ℝ → ℝ} (hG : Measurable G) {r : ℝ} (hB : ∀ x, ‖G x‖ ≤ r)
-    (x : ℝ) : ‖convolution w G x‖ ≤ r := by
-  calc
-    _ ≤ ∫ y, ‖w y * G (x - y)‖ := norm_integral_le_integral_norm _
-    _ ≤ ∫ y, w y * r := by
-      apply integral_mono (convolution_integrable hw.integrable hG hB x).norm
-        (hw.integrable.mul_const _)
-      intro y
-      change ‖w y * G (x - y)‖ ≤ w y * r
-      rw [norm_mul, Real.norm_of_nonneg (hw.nonneg y)]
-      exact mul_le_mul_of_nonneg_left (hB _) (hw.nonneg y)
-    _ = _ := by rw [integral_mul_const, hw.integral_eq_one, one_mul]
+    (x : ℝ) : ‖convolution w G x‖ ≤ r :=
+  abs_le.mpr (convolution_mem_Icc hw hG (fun y => abs_le.mp (hB y)) x)
 
 private theorem convolution_continuous {w g : ℝ → ℝ} (hw : Integrable w)
     (hg : Measurable g) {M : ℝ} (hb : ∀ x, ‖g x‖ ≤ M) :
@@ -206,6 +221,12 @@ private theorem convolution_continuous {w g : ℝ → ℝ} (hw : Integrable w)
   convert h using 1
   funext x
   exact (he.integral_comp e.measurableEmbedding (fun y => w (x - y) * g y)).symm
+
+/-- `convolution_continuous` for `convolution w g` itself: it is continuous when `w` is integrable
+and `g` is measurable and bounded. -/
+private theorem continuous_convolution {w g : ℝ → ℝ} (hw : Integrable w)
+    (hg : Measurable g) {M : ℝ} (hb : ∀ x, ‖g x‖ ≤ M) : Continuous (convolution w g) :=
+  funext (convolution_eq w g) ▸ convolution_continuous hw hg hb
 
 private theorem profile_continuous {w f U : ℝ → ℝ} {a m b c : ℝ}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
@@ -232,13 +253,6 @@ private theorem profile_equation {w f U : ℝ → ℝ} {a b c : ℝ}
     field_simp
     ring
 
-private theorem convolution_firing_integrable {w f U : ℝ → ℝ} {a m b : ℝ}
-    (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
-    (hU : Measurable U) (hUb : ∀ x, U x ∈ Icc a b) (x : ℝ) :
-    Integrable (fun y => w y * f (U (x - y))) :=
-  convolution_integrable hw.integrable (hf.contDiff.continuous.measurable.comp hU)
-    (fun y => firing_norm_le hf (hUb y)) x
-
 private theorem gap_le_convolution_at_max {w f U V : ℝ → ℝ} {c d x : ℝ}
     (hV : Antitone V) (hcd : c ≤ d)
     (hUt : HasDerivAt (fun t => U (x - c * t)) (-U x + convolution w (f ∘ U) x) 0)
@@ -261,17 +275,39 @@ private theorem front_deriv_time_at_zero {w f U : ℝ → ℝ} {a b c : ℝ}
     HasDerivAt (fun t => U (x - c * t)) (-U x + convolution w (f ∘ U) x) 0 := by
   simpa [convolution_eq, Function.comp_apply] using hU.2.2.2 x 0
 
-private theorem convolution_gap_eq_integral {w f U V : ℝ → ℝ} {a m b : ℝ}
+private theorem convolution_firing_sub {w f U V : ℝ → ℝ} {a m b : ℝ}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
     (hU : Continuous U) (hV : Continuous V) (hUb : ∀ x, U x ∈ Icc a b)
     (hVb : ∀ x, V x ∈ Icc a b) (x : ℝ) :
-    convolution w (f ∘ V) x - convolution w (f ∘ U) x =
-      ∫ y, w y * (f (V (x - y)) - f (U (x - y))) := by
-  simp only [convolution, Function.comp_apply]
-  rw [← integral_sub
-    (convolution_firing_integrable hw hf hV.measurable hVb x)
-    (convolution_firing_integrable hw hf hU.measurable hUb x)]
-  simp only [mul_sub]
+    convolution w (fun y => f (V y) - f (U y)) x =
+      convolution w (f ∘ V) x - convolution w (f ∘ U) x :=
+  convolution_linear_sub hw.integrable (hf.contDiff.continuous.comp hV).measurable
+    (hf.contDiff.continuous.comp hU).measurable (fun y => firing_norm_le hf (hVb y))
+    (fun y => firing_norm_le hf (hUb y)) x
+
+/-- For a neural kernel `w` and a continuous bounded `G` with `G ≤ q` everywhere, if
+`q ≤ convolution w G x`, then `G (x - y) = q` at every `y` with `0 < w y`. -/
+private theorem eq_of_le_convolution {w G : ℝ → ℝ} (hw : IsNeuralKernel w)
+    (hG : Continuous G) {M q : ℝ} (hb : ∀ y, ‖G y‖ ≤ M) (hq : ∀ y, G y ≤ q) {x y : ℝ}
+    (hx : q ≤ convolution w G x) (hy : 0 < w y) : G (x - y) = q := by
+  by_contra hne
+  have hwc := kernel_continuous hw
+  have hi := convolution_integrable hw.integrable hG.measurable hb x
+  have hpos := integral_pos_of_integrable_nonneg_ne_zero (x := y)
+    (by fun_prop : Continuous fun t => w t * q - w t * G (x - t))
+    ((hw.integrable.mul_const q).sub hi)
+    (fun t => sub_nonneg.mpr (mul_le_mul_of_nonneg_left (hq _) (hw.nonneg t)))
+    (sub_ne_zero.mpr fun h => hne (mul_left_cancel₀ hy.ne' h).symm)
+  rw [integral_sub (hw.integrable.mul_const q) hi, integral_mul_const, hw.integral_eq_one,
+    one_mul] at hpos
+  exact hx.not_gt (sub_pos.mp hpos)
+
+/-- A constant function with limit `a` at `+∞` and limit `b` at `-∞` has `a = b`. -/
+private theorem limits_eq_of_forall_eq {U : ℝ → ℝ} {a b q : ℝ} (hU : ∀ x, U x = q)
+    (ha : Tendsto U atTop (𝓝 a)) (hb : Tendsto U atBot (𝓝 b)) : a = b := by
+  rw [funext hU] at ha hb
+  exact (tendsto_nhds_unique tendsto_const_nhds ha).symm.trans
+    (tendsto_nhds_unique tendsto_const_nhds hb)
 
 private theorem kernel_positive_somewhere {w : ℝ → ℝ} (hw : IsNeuralKernel w) :
     ∃ s, 0 < w s := by
@@ -307,34 +343,13 @@ private theorem eq_of_ordered_contact {w f U V : ℝ → ℝ} {a m b : ℝ}
     (hVb : ∀ x, V x ∈ Icc a b) (hle : ∀ x, V x ≤ U x)
     (hgap : ∀ x, V x = U x → 0 ≤ convolution w (f ∘ V) x - convolution w (f ∘ U) x)
     {x₀ : ℝ} (hx₀ : V x₀ = U x₀) : V = U := by
-  have hwc := kernel_continuous hw
+  have hfc := hf.contDiff.continuous
   have hprop (x : ℝ) (hx : V x = U x) (y : ℝ) (hy : 0 < w y) : V (x - y) = U (x - y) := by
-    let g (t : ℝ) := w t * (f (U (x - t)) - f (V (x - t)))
-    have hgi : Integrable g := by
-      simp only [g, mul_sub]
-      exact
-        (convolution_firing_integrable hw hf hU.measurable hUb x).sub
-          (convolution_firing_integrable hw hf hV.measurable hVb x)
-    have hgn (t : ℝ) : 0 ≤ g t :=
-      mul_nonneg (hw.nonneg t) (sub_nonneg.mpr ((firing_strictMonoOn hf).monotoneOn
-        (hVb (x - t)) (hUb (x - t)) (hle (x - t))))
-    have hgc : Continuous g := by
-      have hfc := hf.contDiff.continuous
-      unfold g
-      fun_prop
-    have hz : ∫ t, g t = 0 := by
-      refine le_antisymm ?_ (integral_nonneg hgn)
-      have heq : g = (fun t => -(w t * (f (V (x - t)) - f (U (x - t))))) := by
-        funext t
-        simp only [g]
-        ring
-      rw [heq, integral_neg, ← convolution_gap_eq_integral hw hf hU hV hUb hVb x]
-      exact neg_nonpos.mpr (hgap x hx)
-    have hgae := (integral_eq_zero_iff_of_nonneg hgn hgi).mp hz
-    have he := congrFun (Measure.eq_of_ae_eq hgae hgc continuous_zero) y
-    have he' : f (U (x - y)) = f (V (x - y)) :=
-      sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hy.ne')
-    exact ((firing_strictMonoOn hf).injOn (hUb _) (hVb _) he').symm
+    have he := eq_of_le_convolution (G := fun t => f (V t) - f (U t)) (q := 0) hw (by fun_prop)
+      (fun t => Real.dist_le_of_mem_Icc (firing_mem_Icc hf (hVb t)) (firing_mem_Icc hf (hUb t)))
+      (fun t => sub_nonpos.mpr ((firing_strictMonoOn hf).monotoneOn (hVb t) (hUb t) (hle t)))
+      ((hgap x hx).trans_eq (convolution_firing_sub hw hf hU hV hUb hVb x).symm) hy
+    exact (firing_strictMonoOn hf).injOn (hVb _) (hUb _) (sub_eq_zero.mp he)
   let S : Set ℝ := {x | V x = U x}
   have hS : S = univ := kernel_eq_univ hw (isClosed_eq hV hU) ⟨x₀, hx₀⟩ hprop
   exact funext fun x => by
@@ -347,13 +362,10 @@ private theorem profile_between_limits {w f U : ℝ → ℝ} {l m r a b c : ℝ}
     (hsub : Icc a b ⊆ Icc l r) (ha : f a = a) (hb : f b = b)
     (hab : a < b) (x : ℝ) : U x ∈ Ioo a b := by
   have hUb := profile_mem_Icc hU
-  have hconst (u y : ℝ) (hu : f u = u) :
-      convolution w (fun _ => f u) y = u := by
-    simp [convolution, integral_mul_const, hw.integral_eq_one, hu]
   have hc (u d y : ℝ) (hu : f u = u) :
       HasDerivAt (fun t : ℝ => (fun _ : ℝ => u) (y - d * t))
         (-u + convolution w (f ∘ fun _ : ℝ => u) y) 0 := by
-    simpa [Function.comp_def, hconst u y hu] using hasDerivAt_const (0 : ℝ) u
+    simpa [Function.comp_def, convolution_const hw, hu] using hasDerivAt_const (0 : ℝ) u
   constructor
   · refine (hUb x).1.lt_of_ne fun h => ?_
     have he : (fun _ : ℝ => a) = U :=
@@ -366,9 +378,7 @@ private theorem profile_between_limits {w f U : ℝ → ℝ} {l m r a b c : ℝ}
             (fun z => by linarith [(hUb z).1])
           change a = U y at hy
           linarith) h
-    have hlim := hU.2.1
-    rw [← he] at hlim
-    exact hab.ne (tendsto_nhds_unique tendsto_const_nhds hlim)
+    exact hab.ne (limits_eq_of_forall_eq (fun y => (congrFun he y).symm) hU.2.2.1 hU.2.1)
   · refine (hUb x).2.lt_of_ne fun h => ?_
     have he : U = (fun _ : ℝ => b) :=
       eq_of_ordered_contact hw hf continuous_const hUc
@@ -380,9 +390,7 @@ private theorem profile_between_limits {w f U : ℝ → ℝ} {l m r a b c : ℝ}
             (fun z => by linarith [(hUb z).2])
           change U y = b at hy
           linarith) h
-    have hlim := hU.2.2.1
-    rw [he] at hlim
-    exact hab.ne (tendsto_nhds_unique hlim tendsto_const_nhds)
+    exact hab.ne (limits_eq_of_forall_eq (congrFun he) hU.2.2.1 hU.2.1)
 
 private theorem profile_mem_Ioo {w f U : ℝ → ℝ} {a m b c : ℝ}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
@@ -454,35 +462,18 @@ private theorem ordered_of_ordered_between_tails {w f U V : ℝ → ℝ} {a m b 
   have hm : 0 < V x - U x := hpos.trans_le (hx z)
   have hg := gap_le_convolution_at_max hV.1 hcd
     (front_deriv_time_at_zero hU x) (front_deriv_time_at_zero hV x) hx
-  rw [convolution_gap_eq_integral hw hf hUc hVc (profile_mem_Icc hU) (profile_mem_Icc hV)] at hg
-  let g (y : ℝ) := w y * (f (V (x - y)) - f (U (x - y)))
-  let k (y : ℝ) := w y * (V x - U x)
   have hlt (y : ℝ) : f (V y) - f (U y) < V x - U x := by
     by_cases hy : U y < V y
     · exact (hcontract y hy).trans_le (hx y)
     · exact (sub_nonpos.mpr ((firing_strictMonoOn hf).monotoneOn
         (profile_mem_Icc hV y) (profile_mem_Icc hU y) (le_of_not_gt hy))).trans_lt hm
-  have hle : g ≤ k := fun y => mul_le_mul_of_nonneg_left (hlt (x - y)).le (hw.nonneg y)
-  have hgi : Integrable g := by
-    convert (convolution_firing_integrable hw hf hVc.measurable (profile_mem_Icc hV) x).sub
-      (convolution_firing_integrable hw hf hUc.measurable (profile_mem_Icc hU) x) using 1
-    funext y
-    simp only [g, Pi.sub_apply, mul_sub]
-  have hki : Integrable k := hw.integrable.mul_const _
-  have hik : (∫ y, k y) = V x - U x := by
-    simp [k, integral_mul_const, hw.integral_eq_one]
-  have he : (∫ y, g y) = ∫ y, k y :=
-    le_antisymm (integral_mono hgi hki hle) (hik.symm ▸ hg)
-  have hgc : Continuous g := by
-    have hwc := kernel_continuous hw
-    have hfc := hf.contDiff.continuous
-    unfold g
-    fun_prop
-  have hkc : Continuous k := (kernel_continuous hw).mul continuous_const
-  have heq := Measure.eq_of_ae_eq
-    ((integral_eq_iff_of_ae_le hgi hki (Eventually.of_forall hle)).mp he) hgc hkc
+  have hfc := hf.contDiff.continuous
   obtain ⟨s, hs⟩ := kernel_positive_somewhere hw
-  exact (mul_lt_mul_of_pos_left (hlt (x - s)) hs).ne (congrFun heq s)
+  exact (hlt (x - s)).ne (eq_of_le_convolution (G := fun y => f (V y) - f (U y)) hw (by fun_prop)
+    (fun y => Real.dist_le_of_mem_Icc (firing_mem_Icc hf (profile_mem_Icc hV y))
+      (firing_mem_Icc hf (profile_mem_Icc hU y))) (fun y => (hlt y).le)
+    (hg.trans_eq (convolution_firing_sub hw hf hUc hVc (profile_mem_Icc hU)
+      (profile_mem_Icc hV) x).symm) hs)
 
 private theorem ordered_shift_eq {w f U V : ℝ → ℝ} {a m b c d : ℝ}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b) (hcd : c ≤ d)
@@ -679,13 +670,8 @@ private theorem travellingFront_unique {w f U V : ℝ → ℝ} {a m b c d : ℝ}
     by_cases hc : c = 0
     · exact (profile_hasDerivAt hV (hc ▸ hne) x).differentiableAt
     · exact (profile_hasDerivAt hU' hc x).differentiableAt
-  have hv : V = fun _ => V 0 := funext fun x => is_const_of_deriv_eq_zero hdiff hd x 0
-  have ht := hV.2.2.1
-  have hb := hV.2.1
-  rw [hv] at ht hb
-  exact (hf.lt₁₂.trans hf.lt₂₃).ne
-    ((tendsto_nhds_unique tendsto_const_nhds ht).symm.trans
-      (tendsto_nhds_unique tendsto_const_nhds hb))
+  exact (hf.lt₁₂.trans hf.lt₂₃).ne (limits_eq_of_forall_eq
+    (fun x => is_const_of_deriv_eq_zero hdiff hd x 0) hV.2.2.1 hV.2.1)
 
 private theorem profile_has_bounded_continuous_deriv {w f U : ℝ → ℝ} {a m b c : ℝ}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
@@ -708,9 +694,8 @@ private theorem profile_has_bounded_continuous_deriv {w f U : ℝ → ℝ} {a m 
   have hmem := convolution_mem_Icc hw hg (fun y => firing_mem_Icc hf (profile_mem_Icc hU y)) x
   have hUx := profile_mem_Icc hU x
   change ‖(U x - (∫ y, w (x - y) * (f ∘ U) y)) / c‖ ≤ _
-  rw [← convolution_eq w (f ∘ U) x, Real.norm_eq_abs, abs_div]
-  exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith [hUx.1, hmem.2],
-    by linarith [hUx.2, hmem.1]⟩) (abs_nonneg c)
+  rw [← convolution_eq w (f ∘ U) x, norm_div]
+  exact div_le_div_of_nonneg_right (Real.dist_le_of_mem_Icc hUx hmem) (abs_nonneg c)
 
 private theorem integrable_of_antitone_hasDerivAt {U D : ℝ → ℝ} {a b : ℝ}
     (hU : Antitone U) (hUb : ∀ x, U x ∈ Icc a b) (hD : Continuous D)
@@ -727,6 +712,18 @@ private theorem integrable_of_antitone_hasDerivAt {U D : ℝ → ℝ} {a b : ℝ
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
     (hD.intervalIntegrable _ _)]
   linarith [(hUb n).1, (hUb (-n)).2]
+
+/-- If `G` has derivative `E` everywhere, `G * E` is integrable, and `G` tends to `b` at `-∞` and
+to `a` at `+∞`, then `∫ G * E = (a * a - b * b) / 2`. -/
+private theorem integral_mul_deriv_self {G E : ℝ → ℝ} {a b : ℝ}
+    (hG : ∀ x, HasDerivAt G (E x) x) (hi : Integrable (fun x => G x * E x))
+    (hb : Tendsto G atBot (𝓝 b)) (ha : Tendsto G atTop (𝓝 a)) :
+    (∫ x, G x * E x) = (a * a - b * b) / 2 := by
+  have hP (x : ℝ) : HasDerivAt (fun x => G x * G x / 2) (G x * E x) x := by
+    convert ((hG x).mul (hG x)).div_const 2 using 1
+    ring
+  rw [integral_of_hasDerivAt_of_tendsto hP hi ((hb.mul hb).div_const 2)
+    ((ha.mul ha).div_const 2), sub_div]
 
 -- Pair the shifts s and -s. Their contributions add to the integral of the derivative
 -- of the product G(x - s) G(x), which depends only on the endpoint values.
@@ -821,11 +818,8 @@ private theorem integral_profile_reaction {f U D : ℝ → ℝ} {a m b : ℝ}
   have hHint : Integrable (fun x => p (U x) * E x) := by
     refine hE.bdd_mul (c := b - a) ((hpc.comp (continuous_iff_continuousAt.mpr
       fun x => (hU x).continuousAt)).aestronglyMeasurable) ?_
-    refine Eventually.of_forall fun x => ?_
-    have hu := hUb x
-    have hfu := firing_mem_Icc hf hu
-    rw [Real.norm_eq_abs, abs_le]
-    exact ⟨by dsimp [p]; linarith [hu.1, hfu.2], by dsimp [p]; linarith [hu.2, hfu.1]⟩
+    exact Eventually.of_forall fun x =>
+      Real.dist_le_of_mem_Icc (hUb x) (firing_mem_Icc hf (hUb x))
   have hHd (x : ℝ) : HasDerivAt (H ∘ U) (p (U x) * E x) x := by
     rw [heq, ← mul_assoc]
     exact (hH (U x)).comp x (hU x)
@@ -864,24 +858,14 @@ private theorem travellingFront_speed_sign {w f U : ℝ → ℝ} {a m b c : ℝ}
       (profile_mem_Icc hU y) (profile_mem_Icc hU x) (hU.1 hxy)) hGm hEc hG
   have hGi : Integrable (fun x => G x * E x) :=
     hEi.bdd_mul hGc.aestronglyMeasurable (Eventually.of_forall hGn)
-  have hI : (∫ x, G x * E x) = (a * a - b * b) / 2 := by
-    have hP (x : ℝ) : HasDerivAt (fun x => G x * G x / 2) (G x * E x) x := by
-      convert (((hG x).mul (hG x)).div_const 2) using 1
-      ring
-    have h := integral_of_hasDerivAt_of_tendsto hP hGi
-      ((hGb.mul hGb).div_const 2) ((hGa.mul hGa).div_const 2)
-    linarith
+  have hI := integral_mul_deriv_self hG hGi hGb hGa
   have hA : (∫ x, (U x - G x) * E x) = ∫ u in a..b, (f u - u) :=
     integral_profile_reaction hf hD (profile_mem_Icc hU)
       hU.2.2.1 hU.2.1 hEi (fun _ => rfl)
   have hQ : Integrable (fun x => D x * E x) :=
     hEi.bdd_mul hDc.aestronglyMeasurable (Eventually.of_forall hDb)
-  have hW : Integrable (fun x => convolution w G x * E x) := by
-    have hcont : Continuous (convolution w G) := by
-      have heq := funext (convolution_eq w G)
-      rw [heq]
-      exact convolution_continuous hw.integrable hGc.measurable hGn
-    exact hEi.bdd_mul hcont.aestronglyMeasurable
+  have hW : Integrable (fun x => convolution w G x * E x) :=
+    hEi.bdd_mul (continuous_convolution hw.integrable hGc.measurable hGn).aestronglyMeasurable
       (Eventually.of_forall (fixedPoint_convolution_bound hw hGc.measurable hGn))
   have hInt :
       c * (∫ x, D x * E x) = ∫ u in a..b, (f u - u) := by
@@ -894,14 +878,9 @@ private theorem travellingFront_speed_sign {w f U : ℝ → ℝ} {a m b c : ℝ}
         rw [(hD x).deriv] at he
         linear_combination -E x * he
       _ = _ := by
-        have hi : Integrable (fun x => (U x - G x) * E x) := by
-          apply hEi.bdd_mul (c := b - a) (hUc.sub hGc).aestronglyMeasurable
-          refine Eventually.of_forall fun x => ?_
-          have hu := profile_mem_Icc hU x
-          have hg := hGm x
-          change ‖U x - f (U x)‖ ≤ b - a
-          rw [Real.norm_eq_abs, abs_le]
-          exact ⟨by linarith [hu.1, hg.2], by linarith [hu.2, hg.1]⟩
+        have hi : Integrable (fun x => (U x - G x) * E x) :=
+          hEi.bdd_mul (c := b - a) (hUc.sub hGc).aestronglyMeasurable
+            (Eventually.of_forall fun x => Real.dist_le_of_mem_Icc (profile_mem_Icc hU x) (hGm x))
         calc
           _ = (∫ x, (U x - G x) * E x) +
               ((∫ x, G x * E x) - ∫ x, convolution w G x * E x) := by
@@ -916,23 +895,13 @@ private theorem travellingFront_speed_sign {w f U : ℝ → ℝ} {a m b c : ℝ}
     nlinarith only [mul_nonneg hp (sq_nonneg (D x))]
   have hpos : 0 < ∫ x, D x * E x := by
     refine (integral_nonneg hn).lt_of_ne fun hz => ?_
-    have hae := (integral_eq_zero_iff_of_nonneg hn hQ).mp hz.symm
-    have he := Measure.eq_of_ae_eq hae (hDc.mul hEc) continuous_zero
     have hd0 (x : ℝ) : deriv U x = 0 := by
-      have hx : D x * E x = 0 := congrFun he x
-      rw [(hD x).deriv]
-      have hfp := hf.deriv_pos _ (profile_mem_Icc hU x)
-      rcases mul_eq_zero.mp hx with hz | hz
-      · exact hz
-      · exact (mul_eq_zero.mp hz).resolve_left hfp.ne'
-    have heq : U = fun _ => U 0 := funext fun x =>
-      is_const_of_deriv_eq_zero (fun y => (hD y).differentiableAt) hd0 x 0
-    have ht := hU.2.2.1
-    have hb := hU.2.1
-    rw [heq] at ht hb
-    exact (hf.lt₁₂.trans hf.lt₂₃).ne
-      ((tendsto_nhds_unique tendsto_const_nhds ht).symm.trans
-        (tendsto_nhds_unique tendsto_const_nhds hb))
+      have hx : D x * E x = 0 := by_contra fun hx =>
+        (integral_pos_of_integrable_nonneg_ne_zero (hDc.mul hEc) hQ hn hx).ne hz
+      simpa [E, (hf.deriv_pos _ (profile_mem_Icc hU x)).ne', (hD x).deriv] using hx
+    exact (hf.lt₁₂.trans hf.lt₂₃).ne (limits_eq_of_forall_eq
+      (fun x => is_const_of_deriv_eq_zero (fun y => (hD y).differentiableAt) hd0 x 0)
+      hU.2.2.1 hU.2.1)
   simp only [← hInt, mul_pos_iff_of_pos_right hpos, mul_eq_zero,
     or_iff_left hpos.ne', iff_self, and_self]
 
@@ -954,16 +923,17 @@ private theorem relax_integrable (c x : ℝ) {g : ℝ → ℝ} (hg : Measurable 
     (hg.comp (by fun_prop : Measurable (fun t : ℝ => x + c * t))).aestronglyMeasurable
     (Eventually.of_forall fun _ => hb _)
 
+private theorem relax_const (c q x : ℝ) : relax c (fun _ => q) x = q := by
+  rw [relax, integral_mul_const, integral_exp_neg_Ioi_zero, one_mul]
+
 private theorem relax_mem_Icc (c x : ℝ) {g : ℝ → ℝ} (hg : Measurable g)
     {a b : ℝ} (hb : ∀ x, g x ∈ Icc a b) : relax c g x ∈ Icc a b := by
   have hi := relax_integrable c x hg (fun y => norm_le_of_mem_Icc (hb y))
-  have hz (z : ℝ) : (∫ t in Ioi (0 : ℝ), Real.exp (-t) * z) = z := by
-    rw [integral_mul_const, integral_exp_neg_Ioi_zero, one_mul]
   refine ⟨?_, ?_⟩
-  · rw [← hz a]
+  · rw [← relax_const c a x]
     exact integral_mono ((integrableOn_exp_neg_Ioi 0).mul_const a) hi fun t =>
       mul_le_mul_of_nonneg_left (hb (x + c * t)).1 (Real.exp_pos _).le
-  · rw [← hz b]
+  · rw [← relax_const c b x]
     exact integral_mono hi ((integrableOn_exp_neg_Ioi 0).mul_const b) fun t =>
       mul_le_mul_of_nonneg_left (hb (x + c * t)).2 (Real.exp_pos _).le
 
@@ -978,20 +948,15 @@ private theorem relax_antitone (c : ℝ) {g : ℝ → ℝ} (hg : Antitone g)
 private theorem relax_lipschitz (c : ℝ) {g : ℝ → ℝ} {C : NNReal} (hg : LipschitzWith C g)
     {M : ℝ} (hb : ∀ x, ‖g x‖ ≤ M) : LipschitzWith C (relax c g) := by
   refine lipschitzWith_iff_dist_le_mul.mpr fun x y => ?_
-  let v := fun t : ℝ => Real.exp (-t)
-  have hi z := relax_integrable c z hg.continuous.measurable hb
-  rw [Real.dist_eq, ← Real.norm_eq_abs, relax, relax, ← integral_sub (hi x) (hi y)]
-  refine (norm_integral_le_integral_norm _).trans ?_
-  calc
-    _ ≤ ∫ t in Ioi (0 : ℝ), v t * (C * dist x y) := by
-      refine integral_mono ((hi x).sub (hi y)).norm
-        ((integrableOn_exp_neg_Ioi 0).mul_const _) fun t => ?_
-      change ‖v t * g (x + c * t) - v t * g (y + c * t)‖ ≤ _
-      rw [← mul_sub, norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_eq_abs]
-      apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-      simpa only [Real.dist_eq, add_sub_add_right_eq_sub] using
-        hg.dist_le_mul (x + c * t) (y + c * t)
-    _ = _ := by rw [integral_mul_const, integral_exp_neg_Ioi_zero, one_mul]
+  have hgm := hg.continuous.measurable
+  have hi z := relax_integrable c z hgm hb
+  have he : relax c (fun s => g (x + s) - g (y + s)) 0 = relax c g x - relax c g y := by
+    simp only [relax, zero_add, mul_sub]
+    exact integral_sub (hi x) (hi y)
+  rw [Real.dist_eq, ← he]
+  exact abs_le.mpr (relax_mem_Icc c 0 (by fun_prop) (fun s => abs_le.mp (by
+    simpa only [Real.dist_eq, add_sub_add_right_eq_sub] using
+      hg.dist_le_mul (x + s) (y + s))))
 
 private theorem bounded_convolution_lipschitz {w : ℝ → ℝ} (hw : IsNeuralKernel w) {M : ℝ}
     (hM : 0 ≤ M) :
@@ -1006,22 +971,30 @@ private theorem bounded_convolution_lipschitz {w : ℝ → ℝ} (hw : IsNeuralKe
   rw [(hd x).deriv]
   exact hdb x
 
+/-- Dominated convergence against an integrable weight `v`: if each `G i` is a.e. strongly
+measurable, `‖G i t‖ ≤ M` for all `i` and `t`, and `G i` tends to `g` almost everywhere along the
+countably generated filter `l`, then `∫ v * G i` tends to `∫ v * g`. -/
+private theorem tendsto_integral_weight_mul {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
+    {μ : Measure ℝ} {v : ℝ → ℝ} (hv : Integrable v μ) {G : ι → ℝ → ℝ} {g : ℝ → ℝ}
+    (hG : ∀ i, AEStronglyMeasurable (G i) μ) {M : ℝ} (hB : ∀ i t, ‖G i t‖ ≤ M)
+    (hlim : ∀ᵐ t ∂μ, Tendsto (fun i => G i t) l (𝓝 (g t))) :
+    Tendsto (fun i => ∫ t, v t * G i t ∂μ) l (𝓝 (∫ t, v t * g t ∂μ)) :=
+  tendsto_integral_filter_of_dominated_convergence (fun t => ‖v t‖ * M)
+    (Eventually.of_forall fun i => hv.aestronglyMeasurable.mul (hG i))
+    (Eventually.of_forall fun i => Eventually.of_forall fun t =>
+      (norm_mul _ _).trans_le (mul_le_mul_of_nonneg_left (hB i t) (norm_nonneg _)))
+    (hv.norm.mul_const M) (hlim.mono fun _ ht => tendsto_const_nhds.mul ht)
+
 private theorem convolution_tendsto {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {w : ℝ → ℝ} (hw : IsNeuralKernel w)
     {G : ι → ℝ → ℝ} {g : ℝ → ℝ} (hG : ∀ i, Measurable (G i)) {M : ℝ}
     (hB : ∀ i x, ‖G i x‖ ≤ M) (hlim : ∀ᵐ x, Tendsto (fun i => G i x) l (𝓝 (g x)))
     (x : ℝ) :
     Tendsto (fun i => convolution w (G i) x) l (𝓝 (convolution w g x)) := by
-  apply tendsto_integral_filter_of_dominated_convergence (bound := fun t => w t * M)
-  · exact Eventually.of_forall fun i => ((kernel_continuous hw).measurable.mul
-      ((hG i).comp (measurable_const.sub measurable_id))).aestronglyMeasurable
-  · exact Eventually.of_forall fun i => Eventually.of_forall fun t => by
-      rw [norm_mul, Real.norm_of_nonneg (hw.nonneg t)]
-      exact mul_le_mul_of_nonneg_left (hB i _) (hw.nonneg t)
-  · exact hw.integrable.mul_const M
-  · have ht := (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.tendsto_ae
-    filter_upwards [ht.eventually hlim] with t ht
-    exact tendsto_const_nhds.mul ht
+  have ht := (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.tendsto_ae
+  exact tendsto_integral_weight_mul hw.integrable
+    (fun i => ((hG i).comp (measurable_const.sub measurable_id)).aestronglyMeasurable)
+    (fun i _ => hB i _) (by filter_upwards [ht.eventually hlim] with t ht using ht)
 
 private theorem relax_tendsto {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {c : ι → ℝ} {d : ℝ} (hc : Tendsto c l (𝓝 d))
@@ -1029,19 +1002,11 @@ private theorem relax_tendsto {ι : Type*} {l : Filter ι} [l.IsCountablyGenerat
     (hL : ∀ i, LipschitzWith L (G i)) {M : ℝ} (hB : ∀ i x, ‖G i x‖ ≤ M)
     (hlim : ∀ x, Tendsto (fun i => G i x) l (𝓝 (g x))) (x : ℝ) :
     Tendsto (fun i => relax (c i) (G i) x) l (𝓝 (relax d g x)) := by
-  apply tendsto_integral_filter_of_dominated_convergence
-    (bound := fun t : ℝ => Real.exp (-t) * M)
-  · refine Eventually.of_forall fun i => Continuous.aestronglyMeasurable ?_
-    have hg := (hL i).continuous
-    fun_prop
-  · exact Eventually.of_forall fun i => Eventually.of_forall fun t => by
-      rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le]
-      exact mul_le_mul_of_nonneg_left (hB i _) (Real.exp_pos _).le
-  · exact (integrableOn_exp_neg_Ioi 0).mul_const M
-  · apply Eventually.of_forall
-    intro t
-    apply tendsto_const_nhds.mul
-    have hct : Tendsto (fun i => x + c i * t) l (𝓝 (x + d * t)) :=
+  refine tendsto_integral_weight_mul (integrableOn_exp_neg_Ioi 0) (fun i => ?_)
+    (fun i _ => hB i _) (Eventually.of_forall fun t => ?_)
+  · have hg := (hL i).continuous
+    exact Continuous.aestronglyMeasurable (by fun_prop)
+  · have hct : Tendsto (fun i => x + c i * t) l (𝓝 (x + d * t)) :=
       tendsto_const_nhds.add (hc.mul_const t)
     have hsmall : Tendsto (fun i => dist (G i (x + c i * t)) (G i (x + d * t))) l (𝓝 0) := by
       apply squeeze_zero (fun _ => dist_nonneg) (fun i => (hL i).dist_le_mul _ _)
@@ -1116,6 +1081,10 @@ private theorem profileSet_convex (a b : ℝ) (L : NNReal) :
 private noncomputable def extendProfile (a b R : ℝ) (U : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x < -R then b else if R < x then a else U x
 
+private theorem extendProfile_of_mem {a b R x : ℝ} {U : ℝ → ℝ} (hx : x ∈ Icc (-R) R) :
+    extendProfile a b R U x = U x := by
+  rw [extendProfile, ite_eq_right (not_lt_of_ge hx.1), ite_eq_right (not_lt_of_ge hx.2)]
+
 private theorem extendProfile_properties {a b R : ℝ} {U : ℝ → ℝ} (hU : Antitone U)
     (hb : ∀ x, U x ∈ Icc a b) :
     (∀ x, extendProfile a b R U x ∈ Icc a b) ∧ Antitone (extendProfile a b R U) := by
@@ -1151,35 +1120,33 @@ private theorem convolution_tendsto_const {l : Filter ℝ} [l.IsCountablyGenerat
     (hgb : ∀ x, ‖g x‖ ≤ M)
     (hlim : ∀ y, Tendsto (fun x => g (x - y)) l (𝓝 q)) :
     Tendsto (convolution w g) l (𝓝 q) := by
-  have hh : (∫ y, w y * q) = q := by rw [integral_mul_const, hw.integral_eq_one, one_mul]
-  rw [← hh]
-  apply tendsto_integral_filter_of_dominated_convergence (bound := fun t => w t * M)
-  · exact Eventually.of_forall fun x => ((kernel_continuous hw).measurable.mul
-      (hg.comp (measurable_const.sub measurable_id))).aestronglyMeasurable
-  · exact Eventually.of_forall fun _ => Eventually.of_forall fun t => by
-      rw [norm_mul, Real.norm_of_nonneg (hw.nonneg t)]
-      exact mul_le_mul_of_nonneg_left (hgb _) (hw.nonneg t)
-  · exact hw.integrable.mul_const M
-  · exact Eventually.of_forall fun t => tendsto_const_nhds.mul (hlim t)
+  rw [← convolution_const hw q 0]
+  exact tendsto_integral_weight_mul hw.integrable
+    (fun x => (hg.comp (measurable_const.sub measurable_id)).aestronglyMeasurable)
+    (fun _ _ => hgb _) (Eventually.of_forall hlim)
+
+private theorem convolution_atTop {w U : ℝ → ℝ} (hw : IsNeuralKernel w)
+    (hU : Measurable U) {M l : ℝ} (hb : ∀ x, ‖U x‖ ≤ M) (ht : Tendsto U atTop (𝓝 l)) :
+    Tendsto (convolution w U) atTop (𝓝 l) :=
+  convolution_tendsto_const hw hU hb
+    (fun t => ht.comp (tendsto_atTop_add_const_right _ (-t) tendsto_id))
+
+private theorem convolution_atBot {w U : ℝ → ℝ} (hw : IsNeuralKernel w)
+    (hU : Measurable U) {M l : ℝ} (hb : ∀ x, ‖U x‖ ≤ M) (ht : Tendsto U atBot (𝓝 l)) :
+    Tendsto (convolution w U) atBot (𝓝 l) :=
+  convolution_tendsto_const hw hU hb
+    (fun t => ht.comp (tendsto_atBot_add_const_right _ (-t) tendsto_id))
 
 private theorem relax_tendsto_const {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {c : ι → ℝ} {g : ℝ → ℝ} (hg : Measurable g) {M q : ℝ}
     (hB : ∀ x, ‖g x‖ ≤ M)
     (x : ι → ℝ) (hl : ∀ t > 0, Tendsto (fun i => g (x i + c i * t)) l (𝓝 q)) :
     Tendsto (fun i => relax (c i) g (x i)) l (𝓝 q) := by
-  have hh : (∫ t in Ioi (0 : ℝ), Real.exp (-t) * q) = q := by
-    rw [integral_mul_const, integral_exp_neg_Ioi_zero, one_mul]
-  rw [← hh]
-  apply tendsto_integral_filter_of_dominated_convergence
-    (bound := fun t : ℝ => Real.exp (-t) * M)
-  · exact Eventually.of_forall fun i => ((Real.continuous_exp.comp continuous_neg).measurable.mul
-      (hg.comp (by fun_prop : Measurable (fun t : ℝ => x i + c i * t)))).aestronglyMeasurable
-  · exact Eventually.of_forall fun i => Eventually.of_forall fun t => by
-      rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le]
-      exact mul_le_mul_of_nonneg_left (hB _) (Real.exp_pos _).le
-  · exact (integrableOn_exp_neg_Ioi 0).mul_const M
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact tendsto_const_nhds.mul (hl t ht)
+  rw [← relax_const 0 q 0]
+  refine tendsto_integral_weight_mul (integrableOn_exp_neg_Ioi 0) (fun i =>
+    (hg.comp (by fun_prop : Measurable (fun t : ℝ => x i + c i * t))).aestronglyMeasurable)
+    (fun _ _ => hB _) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht using hl t ht
 
 private theorem convolution_relax_le_of_le {a b : ℝ} {w G g : ℝ → ℝ} {c x : ℝ}
     (hw : IsNeuralKernel w) (hG : Measurable G) (hg : Measurable g)
@@ -1188,21 +1155,93 @@ private theorem convolution_relax_le_of_le {a b : ℝ} {w G g : ℝ → ℝ} {c 
     relax c (convolution w G) x ≤ relax c (convolution w g) x := by
   have hhn := fun y => norm_le_of_mem_Icc (hGB y)
   have hkn := fun y => norm_le_of_mem_Icc (hgB y)
-  have hcont : ∀ {v : ℝ → ℝ}, Measurable v → (∀ y, ‖v y‖ ≤ max |a| |b|) →
-      Continuous (convolution w v) := by
-    intro v hv hvb
-    rw [funext (convolution_eq w v)]
-    exact convolution_continuous hw.integrable hv hvb
-  apply integral_mono
-    (relax_integrable c x (hcont hG hhn).measurable
+  exact integral_mono
+    (relax_integrable c x (continuous_convolution hw.integrable hG hhn).measurable
       (fixedPoint_convolution_bound hw hG hhn))
-    (relax_integrable c x (hcont hg hkn).measurable
+    (relax_integrable c x (continuous_convolution hw.integrable hg hkn).measurable
       (fixedPoint_convolution_bound hw hg hkn))
-  intro t
-  apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-  exact integral_mono (convolution_integrable hw.integrable hG hhn _)
-    (convolution_integrable hw.integrable hg hkn _)
-    (fun y => mul_le_mul_of_nonneg_left (hle _) (hw.nonneg y))
+    (fun t => mul_le_mul_of_nonneg_left (convolution_mono_ae hw hG hg hhn hkn
+      (Eventually.of_forall hle) _) (Real.exp_pos _).le)
+
+private def reflect (f : ℝ → ℝ) (x : ℝ) : ℝ := -f (-x)
+
+private theorem deriv_reflect {f : ℝ → ℝ} (hf : Differentiable ℝ f) (x : ℝ) :
+    deriv (reflect f) x = deriv f (-x) := by
+  change deriv (-(f ∘ fun y : ℝ => -y)) x = _
+  simpa only [Function.comp_def, mul_neg, mul_one, neg_neg] using
+    (((hf (-x)).hasDerivAt.comp x ((hasDerivAt_id x).neg)).neg).deriv
+
+private theorem bistable_reflect {f : ℝ → ℝ} {a m b : ℝ} (hf : IsBistable f a m b) :
+    IsBistable (reflect f) (-b) (-m) (-a) := by
+  have hd := hf.contDiff.differentiable one_ne_zero
+  refine ⟨(hf.contDiff.comp contDiff_id.neg).neg, ?_, neg_lt_neg hf.lt₂₃, neg_lt_neg hf.lt₁₂,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    rw [deriv_reflect hd]
+    exact hf.deriv_pos _ ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  · simp only [reflect, neg_neg, hf.fixed₃]
+  · simp only [reflect, neg_neg, hf.fixed₂]
+  · simp only [reflect, neg_neg, hf.fixed₁]
+  · intro x hx h
+    change -f (-x) = x at h
+    have he : f (-x) = -x := by linarith
+    rcases hf.fixed_only (-x) ⟨by linarith [hx.2], by linarith [hx.1]⟩ he with h | h | h
+    · exact Or.inr (Or.inr (by linarith))
+    · exact Or.inr (Or.inl (by linarith))
+    · exact Or.inl (by linarith)
+  · simpa only [deriv_reflect hd, neg_neg] using hf.stable₃
+  · simpa only [deriv_reflect hd, neg_neg] using hf.stable₁
+
+private theorem reflect_convolution {w g : ℝ → ℝ} (hw : IsNeuralKernel w) :
+    convolution w (reflect g) = reflect (convolution w g) := by
+  funext x
+  have he := integral_neg_eq_self (fun s => w s * g (-x - s)) volume
+  simp only [reflect, convolution, mul_neg, integral_neg, neg_sub, hw.even, sub_neg_eq_add]
+    at he ⊢
+  simpa only [show ∀ s : ℝ, -x + s = s - x from fun s => by ring] using congrArg Neg.neg he
+
+private theorem relax_reflect (c : ℝ) (g : ℝ → ℝ) :
+    relax (-c) (reflect g) = reflect (relax c g) := by
+  funext x
+  simp only [relax, reflect, neg_mul, neg_add, mul_neg, integral_neg, neg_neg]
+
+private theorem extendProfile_reflect {a b R : ℝ} (hR : 0 ≤ R) (U : ℝ → ℝ) :
+    extendProfile (-b) (-a) R (reflect U) = reflect (extendProfile a b R U) := by
+  funext x
+  by_cases hx : x < -R
+  · simp [extendProfile, reflect, hx, show ¬ -x < -R by linarith,
+      show R < -x by linarith]
+  by_cases hy : R < x
+  · simp [extendProfile, reflect, hx, hy, show -x < -R by linarith]
+  simp [extendProfile, reflect, hx, hy, show ¬ -x < -R by linarith,
+    show ¬ R < -x by linarith]
+
+private theorem profileSet_reflect {a b : ℝ} {L : NNReal} {U : C(ℝ, ℝ)}
+    (hU : U ∈ profileSet a b L) :
+    (⟨reflect U, (U.continuous.comp continuous_neg).neg⟩ : C(ℝ, ℝ)) ∈
+      profileSet (-b) (-a) L := by
+  refine ⟨fun x => ⟨neg_le_neg (hU.1 (-x)).2, neg_le_neg (hU.1 (-x)).1⟩, ?_, ?_⟩
+  · intro x y hxy
+    exact neg_le_neg (hU.2.1 (neg_le_neg hxy))
+  · apply lipschitzWith_iff_dist_le_mul.mpr
+    intro x y
+    change dist (-U (-x)) (-U (-y)) ≤ _
+    simpa only [dist_neg_neg] using
+      hU.2.2.dist_le_mul (-x) (-y)
+
+/-- For a neural kernel `w` and `0 ≤ R`, if `U` solves the profile equation for
+`f ∘ extendProfile a b R U` with speed `c`, then `reflect U` solves the one for
+`reflect f ∘ extendProfile (-b) (-a) R (reflect U)` with speed `-c`. -/
+private theorem reflect_profile_equation {w f U : ℝ → ℝ} {a b c R : ℝ} (hw : IsNeuralKernel w)
+    (hR : 0 ≤ R) (hfix : ∀ x, U x = relax c (convolution w (f ∘ extendProfile a b R U)) x)
+    (x : ℝ) : reflect U x = relax (-c)
+      (convolution w (reflect f ∘ extendProfile (-b) (-a) R (reflect U))) x := by
+  have he : reflect f ∘ extendProfile (-b) (-a) R (reflect U) =
+      reflect (f ∘ extendProfile a b R U) := by
+    rw [extendProfile_reflect hR]
+    funext y
+    simp only [Function.comp_apply, reflect, neg_neg]
+  rw [he, reflect_convolution hw, relax_reflect, reflect, reflect, hfix]
 
 private theorem firing_above_id {f : ℝ → ℝ} {a m b : ℝ} (hf : IsBistable f a m b)
     {u : ℝ} (hu : u ∈ Ioo m b) : u < f u := by
@@ -1227,89 +1266,76 @@ private theorem firing_above_id {f : ℝ → ℝ} {a m b : ℝ} (hf : IsBistable
 
 private theorem firing_below_id {f : ℝ → ℝ} {a m b : ℝ} (hf : IsBistable f a m b)
     {u : ℝ} (hu : u ∈ Ioo a m) : f u < u := by
-  obtain ⟨e, he, hc⟩ := firing_contracts_near hf.contDiff hf.stable₁
-  let v := min u (a + e / 2)
-  have hvu : v ≤ u := min_le_left _ _
-  have hva : a < v := lt_min hu.1 (by linarith)
-  have hv : f v < v := by
-    have hv₂ : v < a + e := (min_le_right _ _).trans_lt (by linarith)
-    linarith [hc a ⟨by linarith, by linarith⟩ v ⟨by linarith, hv₂⟩ hva, hf.fixed₁]
-  by_contra! h
-  let g := fun z => z - f z
-  have hgc : Continuous g := continuous_id.sub hf.contDiff.continuous
-  obtain ⟨z, hz, hz0⟩ := intermediate_value_Icc' hvu hgc.continuousOn
-    (show 0 ∈ Icc (g u) (g v) from ⟨sub_nonpos.mpr h, sub_nonneg.mpr hv.le⟩)
-  have hza := hva.trans_le hz.1
-  have hzm := hz.2.trans_lt hu.2
-  rcases hf.fixed_only z ⟨hza.le, (hzm.trans hf.lt₂₃).le⟩ (sub_eq_zero.mp hz0).symm
-    with h | h | h
-  · linarith
-  · linarith
-  · linarith [hf.lt₂₃]
+  have h := firing_above_id (bistable_reflect hf) (u := -u) ⟨neg_lt_neg hu.2, neg_lt_neg hu.1⟩
+  simpa only [reflect, neg_neg, neg_lt_neg_iff] using h
 
 private noncomputable def rightStep (k b : ℝ) (x : ℝ) : ℝ := if 0 < x then k else b
-
-private noncomputable def leftStep (a k : ℝ) (x : ℝ) : ℝ := if x < 0 then k else a
 
 private theorem rightStep_measurable (k b : ℝ) : Measurable (rightStep k b) :=
   Measurable.ite measurableSet_Ioi measurable_const measurable_const
 
-private theorem leftStep_measurable (a k : ℝ) : Measurable (leftStep a k) :=
-  Measurable.ite measurableSet_Iio measurable_const measurable_const
+private theorem rightStep_mem_Icc {f : ℝ → ℝ} {a m b k : ℝ} (hf : IsBistable f a m b)
+    (hk : k ∈ Ioo a m) (x : ℝ) : rightStep (f k) b x ∈ Icc a b := by
+  unfold rightStep
+  split
+  · exact firing_mem_Icc hf ⟨hk.1.le, (hk.2.trans hf.lt₂₃).le⟩
+  · exact ⟨hf.lt₁₂.le.trans hf.lt₂₃.le, le_rfl⟩
 
-private theorem speed_bounds {w f : ℝ → ℝ} {a m b : ℝ}
-    (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
-    {k r : ℝ} (hk : k ∈ Ioo a m) (hr : r ∈ Ioo m b) :
-    ∃ C > 0, relax C (convolution w (rightStep (f k) b)) 0 < k ∧
-      r < relax (-C) (convolution w (leftStep a (f r))) 0 := by
-  have hab := hf.lt₁₂.le.trans hf.lt₂₃.le
-  have hkb := firing_mem_Icc hf ⟨hk.1.le, (hk.2.trans hf.lt₂₃).le⟩
-  have hrb := firing_mem_Icc hf ⟨(hf.lt₁₂.trans hr.1).le, hr.2.le⟩
-  have hRbm x : rightStep (f k) b x ∈ Icc a b := by
-    unfold rightStep
-    split
-    · exact hkb
-    · exact ⟨hab, le_rfl⟩
-  have hLbm x : leftStep a (f r) x ∈ Icc a b := by
-    unfold leftStep
-    split
-    · exact hrb
-    · exact ⟨le_rfl, hab⟩
-  have hR := rightStep_measurable (f k) b
-  have hL := leftStep_measurable a (f r)
-  have hRtop : Tendsto (rightStep (f k) b) atTop (𝓝 (f k)) := by
+/-- For a neural kernel `w`, a bistable `f` and `a < k < m`, every large enough speed `C` puts the
+relaxed convolution of the step from `b` down to `f k` below `k` at the origin. -/
+private theorem eventually_relax_rightStep_lt {w f : ℝ → ℝ} {a m b k : ℝ}
+    (hw : IsNeuralKernel w) (hf : IsBistable f a m b) (hk : k ∈ Ioo a m) :
+    ∀ᶠ C in atTop, relax C (convolution w (rightStep (f k) b)) 0 < k := by
+  have hb := fun x => norm_le_of_mem_Icc (rightStep_mem_Icc hf hk x)
+  have hm := rightStep_measurable (f k) b
+  have htop : Tendsto (rightStep (f k) b) atTop (𝓝 (f k)) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     exact (ite_eq_left hx).symm
-  have hLbot : Tendsto (leftStep a (f r)) atBot (𝓝 (f r)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_lt_atBot (0 : ℝ)] with x hx
-    exact (ite_eq_left hx).symm
-  have hRT := convolution_tendsto_const hw hR (fun x => norm_le_of_mem_Icc (hRbm x))
-    (fun y => hRtop.comp (tendsto_atTop_add_const_right _ (-y) tendsto_id))
-  have hLT := convolution_tendsto_const hw hL (fun x => norm_le_of_mem_Icc (hLbm x))
-    (fun y => hLbot.comp (tendsto_atBot_add_const_right _ (-y) tendsto_id))
-  obtain ⟨L, hLip⟩ := bounded_convolution_lipschitz hw
-    ((abs_nonneg a).trans (le_max_left |a| |b|))
-  have hright := relax_tendsto_const
-    (l := atTop) (c := id) ((hLip hR (fun x => norm_le_of_mem_Icc (hRbm x))).continuous.measurable)
-    (fun x => norm_le_of_mem_Icc (convolution_mem_Icc hw hR hRbm x)) (fun _ => 0)
-    (fun t ht => hRT.comp (by simpa only [zero_add, id_eq] using
-      tendsto_id.atTop_mul_const ht))
-  have hleft := relax_tendsto_const
-    (l := atTop) (c := fun c : ℝ => -c)
-    ((hLip hL (fun x => norm_le_of_mem_Icc (hLbm x))).continuous.measurable)
-    (fun x => norm_le_of_mem_Icc (convolution_mem_Icc hw hL hLbm x)) (fun _ => 0)
-    (fun t ht => hLT.comp (by simpa only [zero_add] using
-      tendsto_neg_atTop_atBot.atBot_mul_const ht))
-  have he := (hright.eventually (gt_mem_nhds (firing_below_id hf hk))).and
-    ((hleft.eventually (lt_mem_nhds (firing_above_id hf hr))).and (eventually_gt_atTop (0 : ℝ)))
-  obtain ⟨C, hC⟩ := he.exists
-  exact ⟨C, hC.2.2, hC.1, hC.2.1⟩
+  have hlim := relax_tendsto_const (l := atTop) (c := id)
+    (continuous_convolution hw.integrable hm hb).measurable
+    (fixedPoint_convolution_bound hw hm hb) (fun _ => 0)
+    (fun t ht => (convolution_atTop hw hm hb htop).comp
+      (by simpa only [zero_add, id_eq] using tendsto_id.atTop_mul_const ht))
+  exact hlim.eventually (gt_mem_nhds (firing_below_id hf hk))
 
 private theorem relax_convolution_shift {w g : ℝ → ℝ} (c x : ℝ) :
     relax c (convolution w (fun y => g (x + y))) 0 = relax c (convolution w g) x := by
   simp only [relax, convolution, zero_add, ← add_sub_assoc]
+
+/-- Let `w` be a neural kernel, `f` bistable, `0 ≤ R` and `a < k < m`, and suppose
+`relax C (convolution w (rightStep (f k) b)) 0 < k`. If `U` lies in `profileSet a b L` and solves
+the profile equation for `f ∘ extendProfile a b R U` with speed `C`, then `U 0 < m`. -/
+private theorem truncated_profile_zero_lt {w f : ℝ → ℝ} {a m b C R k : ℝ} {L : NNReal}
+    (hw : IsNeuralKernel w) (hf : IsBistable f a m b) (hR : 0 ≤ R) (hk : k ∈ Ioo a m)
+    (hCR : relax C (convolution w (rightStep (f k) b)) 0 < k)
+    {U : C(ℝ, ℝ)} (hU : U ∈ profileSet a b L)
+    (hfix : ∀ x, U x = relax C (convolution w (f ∘ extendProfile a b R U)) x) : U 0 < m := by
+  by_contra! hUm
+  have hE := extendProfile_properties hU.2.1 hU.1 (R := R)
+  have hmono := (firing_strictMonoOn hf).monotoneOn
+  have hGm : Measurable (f ∘ extendProfile a b R U) :=
+    hf.contDiff.continuous.measurable.comp hE.2.measurable
+  have hGb := fun x => firing_mem_Icc hf (hE.1 x)
+  have hcompare (x : ℝ) (h : ∀ y > 0, extendProfile a b R U (x + y) ≤ k) : U x < k := by
+    rw [hfix x, ← relax_convolution_shift]
+    refine (convolution_relax_le_of_le hw (hGm.comp (measurable_const.add measurable_id))
+      (rightStep_measurable _ _) (fun y => hGb (x + y)) (rightStep_mem_Icc hf hk)
+      (fun y => ?_)).trans_lt hCR
+    by_cases hy : 0 < y
+    · rw [rightStep, ite_eq_left hy]
+      exact hmono (hE.1 (x + y)) ⟨hk.1.le, (hk.2.trans hf.lt₂₃).le⟩ (h y hy)
+    · rw [rightStep, ite_eq_right hy]
+      exact (hGb (x + y)).2
+  have hUR : U R < k := hcompare R fun y hy => by
+    simp only [extendProfile, ite_eq_right (by linarith : ¬ R + y < -R),
+      ite_eq_left (by linarith : R < R + y)]
+    exact hk.1.le
+  obtain ⟨x, hx, hxk⟩ := intermediate_value_Icc' hR U.continuous.continuousOn
+    (show k ∈ Icc (U R) (U 0) from ⟨hUR.le, hk.2.le.trans hUm⟩)
+  have hxmem : extendProfile a b R U x = k :=
+    (extendProfile_of_mem ⟨by linarith [hx.1], hx.2⟩).trans hxk
+  exact (hcompare x fun y hy => hxmem ▸ hE.2 (by linarith : x ≤ x + y)).ne hxk
 
 -- Extend by the stable states outside the interval. The speed coordinate of the
 -- fixed-point map adjusts the value at zero, with the step bounds excluding saturation.
@@ -1319,7 +1345,7 @@ private theorem finiteProfile {w f : ℝ → ℝ} {a m b C R : ℝ} {L : NNReal}
       LipschitzWith L (convolution w g))
     (hC : 0 < C) (hR : 0 ≤ R) {k r : ℝ} (hk : k ∈ Ioo a m) (hr : r ∈ Ioo m b)
     (hCR : relax C (convolution w (rightStep (f k) b)) 0 < k)
-    (hCL : r < relax (-C) (convolution w (leftStep a (f r))) 0) :
+    (hCL : relax C (convolution w (rightStep (reflect f (-r)) (-a))) 0 < -r) :
     ∃ c ∈ Icc (-C) C, ∃ U ∈ profileSet a b L, U 0 = m ∧
       ∀ x, U x = relax c (convolution w (f ∘ extendProfile a b R U)) x := by
   let S := Icc (-C) C ×ˢ profileSet a b L
@@ -1390,74 +1416,21 @@ private theorem finiteProfile {w f : ℝ → ℝ} {a m b C R : ℝ} {L : NNReal}
     rw [hUf 0]
     exact congrArg (fun y : S => y.val.1) hz
   have hc : c ∈ Icc (-C) C := z.property.1
-  have hUb (x : ℝ) : U x ∈ Icc a b := z.property.2.1 x
-  have hAnti : Antitone U := z.property.2.2.1
   have hUpper : c < C := by
     refine hc.2.lt_of_ne fun he => ?_
-    have hUm : m ≤ U 0 := by
-      by_contra! hd
-      have hlt : max (-C) (c + U 0 - m) < C := max_lt_iff.mpr ⟨by linarith, by linarith⟩
-      linarith [(min_le_right C _).trans_lt hlt]
-    have hcompare (x : ℝ) (h : ∀ y > 0, extendProfile a b R U (x + y) ≤ k) : U x < k := by
-      rw [hUf x]
-      change relax c (convolution w (G z)) x < k
-      rw [he, ← relax_convolution_shift]
-      refine (convolution_relax_le_of_le hw ((hGm z).comp (measurable_const.add measurable_id))
-        (rightStep_measurable _ _) (fun y => hGb z (x + y)) (fun y => ?_)
-        (fun y => ?_)).trans_lt hCR
-      · unfold rightStep
-        split
-        · exact firing_mem_Icc hf ⟨hk.1.le, (hk.2.trans hf.lt₂₃).le⟩
-        · exact ⟨hab, le_rfl⟩
-      · by_cases hy : 0 < y
-        · rw [rightStep, ite_eq_left hy]
-          exact (firing_strictMonoOn hf).monotoneOn
-            ((hext z).1 (x + y)) ⟨hk.1.le, (hk.2.trans hf.lt₂₃).le⟩ (h y hy)
-        · rw [rightStep, ite_eq_right hy]
-          exact (hGb z (x + y)).2
-    have hUR : U R < k := hcompare R fun y hy => by
-      simp only [extendProfile, ite_eq_right (by linarith : ¬ R + y < -R),
-        ite_eq_left (by linarith : R < R + y)]
-      exact hk.1.le
-    obtain ⟨x, hx, hxk⟩ := intermediate_value_Icc' hR U.continuous.continuousOn
-      (show k ∈ Icc (U R) (U 0) from ⟨hUR.le, hk.2.le.trans hUm⟩)
-    have hxmem : extendProfile a b R U x = k := by
-      simpa [extendProfile, not_lt_of_ge (by linarith [hx.1] : -R ≤ x),
-        not_lt_of_ge hx.2] using hxk
-    exact (hcompare x fun y hy => hxmem ▸ (hext z).2 (by linarith : x ≤ x + y)).ne hxk
+    have hUm := truncated_profile_zero_lt hw hf hR hk hCR z.property.2 (fun x => he ▸ hUf x)
+    have hlt : max (-C) (c + U 0 - m) < C := max_lt_iff.mpr ⟨by linarith, by linarith⟩
+    linarith [(min_le_right C _).trans_lt hlt]
   have hLower : -C < c := by
     refine hc.1.lt_of_ne fun he => ?_
-    have hUm : U 0 ≤ m := by
-      by_contra! hd
-      have hgt : -C < min C (max (-C) (c + U 0 - m)) :=
-        lt_min (by linarith) ((by linarith : -C < c + U 0 - m).trans_le (le_max_right _ _))
-      linarith
-    have hcompare (x : ℝ) (h : ∀ y < 0, r ≤ extendProfile a b R U (x + y)) : r < U x := by
-      rw [hUf x]
-      change r < relax c (convolution w (G z)) x
-      rw [← he, ← relax_convolution_shift]
-      refine hCL.trans_le (convolution_relax_le_of_le hw (leftStep_measurable _ _)
-        ((hGm z).comp (measurable_const.add measurable_id)) (fun y => ?_)
-        (fun y => hGb z (x + y)) (fun y => ?_))
-      · unfold leftStep
-        split
-        · exact firing_mem_Icc hf ⟨(hf.lt₁₂.trans hr.1).le, hr.2.le⟩
-        · exact ⟨le_rfl, hab⟩
-      · by_cases hy : y < 0
-        · rw [leftStep, ite_eq_left hy]
-          exact (firing_strictMonoOn hf).monotoneOn
-            ⟨(hf.lt₁₂.trans hr.1).le, hr.2.le⟩ ((hext z).1 (x + y)) (h y hy)
-        · rw [leftStep, ite_eq_right hy]
-          exact (hGb z (x + y)).1
-    have hUR : r < U (-R) := hcompare (-R) fun y hy => by
-      simp only [extendProfile, ite_eq_left (by linarith : -R + y < -R)]
-      exact hr.2.le
-    obtain ⟨x, hx, hxr⟩ := intermediate_value_Icc' (neg_nonpos.mpr hR) U.continuous.continuousOn
-      (show r ∈ Icc (U 0) (U (-R)) from ⟨hUm.trans hr.1.le, hUR.le⟩)
-    have hxmem : extendProfile a b R U x = r := by
-      simpa [extendProfile, not_lt_of_ge hx.1,
-        not_lt_of_ge (hx.2.trans hR)] using hxr
-    exact (hcompare x fun y hy => hxmem ▸ (hext z).2 (by linarith : x + y ≤ x)).ne hxr.symm
+    have hUm := truncated_profile_zero_lt hw (bistable_reflect hf) hR
+      ⟨neg_lt_neg hr.2, neg_lt_neg hr.1⟩ hCL (profileSet_reflect z.property.2)
+      (fun x => (neg_eq_iff_eq_neg.mpr he.symm) ▸ reflect_profile_equation hw hR hUf x)
+    change -U (-0) < -m at hUm
+    rw [neg_zero, neg_lt_neg_iff] at hUm
+    have hgt : -C < min C (max (-C) (c + U 0 - m)) :=
+      lt_min (by linarith) ((by linarith : -C < c + U 0 - m).trans_le (le_max_right _ _))
+    linarith
   have hm : U 0 = m := by
     have hlt : min C (max (-C) (c + U 0 - m)) < C := hfix.symm ▸ hUpper
     have hmaxLt := (min_lt_iff.mp hlt).resolve_left (lt_irrefl C)
@@ -1471,56 +1444,16 @@ private theorem finiteProfile {w f : ℝ → ℝ} {a m b C R : ℝ} {L : NNReal}
 private theorem relax_ge_of_nonpos {c : ℝ} (hc : c ≤ 0) {g : ℝ → ℝ}
     (hg : Antitone g) {M : ℝ} (hb : ∀ x, ‖g x‖ ≤ M) (x : ℝ) :
     g x ≤ relax c g x := by
-  have he : (∫ t in Ioi (0 : ℝ), Real.exp (-t) * g x) = g x := by
-    rw [integral_mul_const, integral_exp_neg_Ioi_zero, one_mul]
-  rw [← he]
-  refine integral_mono_ae ((integrableOn_exp_neg_Ioi 0).mul_const _)
-    (relax_integrable c x hg.measurable hb) ?_
+  refine (relax_const c (g x) x).symm.trans_le
+    (integral_mono_ae ((integrableOn_exp_neg_Ioi 0).mul_const _)
+      (relax_integrable c x hg.measurable hb) ?_)
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact mul_le_mul_of_nonneg_left (hg (by nlinarith [mul_nonpos_of_nonpos_of_nonneg hc ht.le]))
     (Real.exp_pos _).le
 
-private theorem convolution_linear_add {w f g : ℝ → ℝ} (hw : Integrable w)
-    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
-    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (x : ℝ) :
-    convolution w (fun t => f t + g t) x = convolution w f x + convolution w g x := by
-  simp only [convolution, mul_add]
-  exact integral_add (convolution_integrable hw hf hfb x)
-    (convolution_integrable hw hg hgb x)
-
-private theorem convolution_linear_sub {w f g : ℝ → ℝ} (hw : Integrable w)
-    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
-    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (x : ℝ) :
-    convolution w (fun t => f t - g t) x = convolution w f x - convolution w g x := by
-  simp only [convolution, mul_sub]
-  exact integral_sub (convolution_integrable hw hf hfb x)
-    (convolution_integrable hw hg hgb x)
-
-private theorem convolution_mono_ae {w f g : ℝ → ℝ} (hw : IsNeuralKernel w)
-    (hf : Measurable f) (hg : Measurable g) {M N : ℝ}
-    (hfb : ∀ x, ‖f x‖ ≤ M) (hgb : ∀ x, ‖g x‖ ≤ N) (hle : ∀ᵐ x, f x ≤ g x) (x : ℝ) :
-    convolution w f x ≤ convolution w g x := by
-  refine integral_mono_ae (convolution_integrable hw.integrable hf hfb x)
-    (convolution_integrable hw.integrable hg hgb x) ?_
-  have ht := (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.tendsto_ae
-  filter_upwards [ht.eventually hle] with t ht
-  exact mul_le_mul_of_nonneg_left ht (hw.nonneg t)
-
 private theorem convolution_translate {w g : ℝ → ℝ} (x y : ℝ) :
     convolution w (fun x => g (x + y)) x = convolution w g (x + y) := by
   simp only [convolution, add_sub_right_comm x]
-
-private theorem convolution_atTop {w U : ℝ → ℝ} (hw : IsNeuralKernel w)
-    (hU : Measurable U) {M l : ℝ} (hb : ∀ x, ‖U x‖ ≤ M) (ht : Tendsto U atTop (𝓝 l)) :
-    Tendsto (convolution w U) atTop (𝓝 l) :=
-  convolution_tendsto_const hw hU hb
-    (fun t => ht.comp (tendsto_atTop_add_const_right _ (-t) tendsto_id))
-
-private theorem convolution_atBot {w U : ℝ → ℝ} (hw : IsNeuralKernel w)
-    (hU : Measurable U) {M l : ℝ} (hb : ∀ x, ‖U x‖ ≤ M) (ht : Tendsto U atBot (𝓝 l)) :
-    Tendsto (convolution w U) atBot (𝓝 l) :=
-  convolution_tendsto_const hw hU hb
-    (fun t => ht.comp (tendsto_atBot_add_const_right _ (-t) tendsto_id))
 
 private theorem harmonic_does_not_attain_positive_max {w F : ℝ → ℝ} (hw : IsNeuralKernel w)
     (hF : Continuous F) {M : ℝ} (hb : ∀ x, ‖F x‖ ≤ M)
@@ -1536,29 +1469,7 @@ private theorem harmonic_does_not_attain_positive_max {w F : ℝ → ℝ} (hw : 
   have hSc : IsClosed S := isClosed_eq hF continuous_const
   have hS : S = univ := by
     refine kernel_eq_univ hw hSc ⟨z, rfl⟩ fun y hy s hs => ?_
-    let q (t : ℝ) := w t * (F z - F (y - t))
-    have hqi : Integrable q := by
-      convert (hw.integrable.mul_const (F z)).sub
-        (convolution_integrable hw.integrable hF.measurable hb y) using 1
-      funext t
-      simp only [q, mul_sub, Pi.sub_apply]
-    have hqn (t : ℝ) : 0 ≤ q t := mul_nonneg (hw.nonneg t) (sub_nonneg.mpr (hz _))
-    have hqc : Continuous q := by
-      have hwc := kernel_continuous hw
-      unfold q
-      fun_prop
-    have hq : (∫ t, q t) = 0 := by
-      change F y = F z at hy
-      simp_rw [q, mul_sub]
-      rw [integral_sub (hw.integrable.mul_const (F z))
-        (convolution_integrable hw.integrable hF.measurable hb y)]
-      rw [integral_mul_const, hw.integral_eq_one, one_mul]
-      change F z - convolution w F y = 0
-      rw [he, hy, sub_self]
-    have heq := Measure.eq_of_ae_eq ((integral_eq_zero_iff_of_nonneg hqn hqi).mp hq)
-      hqc continuous_zero
-    have hzero : q s = 0 := congrFun heq s
-    exact (sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left hs.ne')).symm
+    exact eq_of_le_convolution hw hF hb hz (hy.symm.trans (he y).symm).le hs
   have hconst : F = fun _ => F z := funext fun y =>
     (hS.symm ▸ mem_univ y : y ∈ S)
   rw [hconst] at htop
@@ -1580,10 +1491,7 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
   let lo := ⨅ x, U x
   let hi := ⨆ x, U x
   obtain ⟨hat, hab⟩ := antitone_limits hU hUb
-  have hm (x : ℝ) : U x ∈ Icc lo hi := by
-    refine ⟨le_of_tendsto hat ?_, ge_of_tendsto hab ?_⟩
-    · filter_upwards [eventually_ge_atTop x] with y hy using hU hy
-    · filter_upwards [eventually_le_atBot x] with y hy using hU hy
+  have hm (x : ℝ) : U x ∈ Icc lo hi := ⟨hU.le_of_tendsto hat x, hU.ge_of_tendsto hab x⟩
   let V := convolution w U
   have hVt : Tendsto V atTop (𝓝 lo) :=
     convolution_atTop hw hU.measurable (fun x => norm_le_of_mem_Icc (hUb x)) hat
@@ -1608,11 +1516,8 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
     have hder (x : ℝ) : deriv V x = 0 := by
       rw [(hD x).deriv]
       exact le_antisymm ((hD x).deriv ▸ hVa.deriv_nonpos) (hn x)
-    have hconst : V = fun _ => V 0 := funext fun x =>
-      is_const_of_deriv_eq_zero (fun y => (hD y).differentiableAt) hder x 0
-    rw [hconst] at hVt hVb
-    exact he ((tendsto_nhds_unique tendsto_const_nhds hVt).symm.trans
-      (tendsto_nhds_unique tendsto_const_nhds hVb))
+    exact he (limits_eq_of_forall_eq (fun x =>
+      is_const_of_deriv_eq_zero (fun y => (hD y).differentiableAt) hder x 0) hVt hVb)
   obtain ⟨y, hy⟩ := hDneg
   have hVe (x : ℝ) : convolution w V x = V x := by
     refine (hVle x).eq_of_not_lt ?_
@@ -1643,16 +1548,10 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
     have hTle (t : ℝ) : convolution w T t ≤ T t := by
       rw [hW]
       exact add_le_add (hVle t) (hVle (t + s))
-    have hP t : HasDerivAt (fun t => T t * T t / 2) (T t * J t) t := by
-      convert (((hJ t).mul (hJ t)).div_const 2) using 1
-      ring
     have hbnd := fun t => norm_le_of_mem_Icc (hTb t)
     have hTi := hJi.bdd_mul hTc.aestronglyMeasurable (Eventually.of_forall hbnd)
-    have hT' := integral_of_hasDerivAt_of_tendsto hP hTi
-      ((hTbot.mul hTbot).div_const 2) ((hTt.mul hTt).div_const 2)
-    have hWc : Continuous (convolution w T) := by
-      rw [funext (convolution_eq w T)]
-      exact convolution_continuous hw.integrable hTc.measurable hbnd
+    have hT' := integral_mul_deriv_self hJ hTi hTbot hTt
+    have hWc := continuous_convolution hw.integrable hTc.measurable hbnd
     have hWi := hJi.bdd_mul hWc.aestronglyMeasurable
       (Eventually.of_forall (fixedPoint_convolution_bound hw hTc.measurable hbnd))
     let B := fun t => (convolution w T t - T t) * J t
@@ -1667,10 +1566,6 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
       rw [integral_sub hWi hTi, integral_convolution_mul_deriv hw hTc hJc hJi hJ hTbot hTt hbnd,
         hT']
       ring
-    have hBc : Continuous B :=
-      (hWc.sub hTc).mul hJc
-    have hBzero := Measure.eq_of_ae_eq ((integral_eq_zero_iff_of_nonneg hBn hBi).mp hB0)
-      hBc continuous_zero
     have hs : x + s = y := by dsimp [s]; ring
     have hJneg : J x < 0 := by
       have hx' : D x ≤ 0 := (hD x).deriv ▸ hVa.deriv_nonpos
@@ -1679,7 +1574,8 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
     have hTgt : convolution w T x < T x := by
       rw [hW]
       exact add_lt_add_of_lt_of_le hx (hVle (x + s))
-    exact (mul_pos_of_neg_of_neg (sub_neg.mpr hTgt) hJneg).ne' (congrFun hBzero x)
+    exact (integral_pos_of_integrable_nonneg_ne_zero ((hWc.sub hTc).mul hJc) hBi hBn
+      (mul_pos_of_neg_of_neg (sub_neg.mpr hTgt) hJneg).ne').ne' hB0
   have hmono (x y : ℝ) : V x ≤ V (x + y) := by
     let F := fun t => V t - V (t + y)
     have hFc : Continuous F := hVc.sub (hVc.comp (continuous_id.add continuous_const))
@@ -1698,14 +1594,11 @@ private theorem antitone_supersolution_const {w U : ℝ → ℝ} (hw : IsNeuralK
       simpa only [sub_self, Function.comp_apply, id_eq, F] using
         hVb.sub (hVb.comp (tendsto_atBot_add_const_right _ _ tendsto_id))
     exact sub_nonpos.mp (harmonic_does_not_attain_positive_max hw hFc hFb hFwe hFb' hFt x)
-  have hconst : V = fun _ => V 0 := funext fun t => by
-    have h₁ := hmono 0 t
-    have h₂ := hmono t (-t)
-    simp only [zero_add, add_neg_cancel] at h₁ h₂
-    exact h₂.antisymm h₁
-  rw [hconst] at hVt hVb
-  exact (he ((tendsto_nhds_unique tendsto_const_nhds hVt).symm.trans
-    (tendsto_nhds_unique tendsto_const_nhds hVb))).elim
+  refine (he (limits_eq_of_forall_eq (q := V 0) (fun t => ?_) hVt hVb)).elim
+  have h₁ := hmono 0 t
+  have h₂ := hmono t (-t)
+  simp only [zero_add, add_neg_cancel] at h₁ h₂
+  exact h₂.antisymm h₁
 
 private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L : NNReal}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
@@ -1720,9 +1613,8 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
     by dsimp [α]; linarith [hf.lt₂₃]⟩
   let E (n : ℕ) := extendProfile a b (R n) (U n)
   have hE n := extendProfile_properties (hU n).2.1 (hU n).1 (R := R n)
-  have hE0 (n : ℕ) : E n 0 = m := by
-    simp only [E, extendProfile, ite_eq_right (by linarith [hR n] : ¬ (0 : ℝ) < -R n),
-      ite_eq_right (not_lt_of_ge (hR n)), hpin]
+  have hE0 (n : ℕ) : E n 0 = m :=
+    (extendProfile_of_mem ⟨neg_nonpos.mpr (hR n), hR n⟩).trans (hpin n)
   have hthreshold (n : ℕ) :
       ∃ z ∈ Icc (-R n) 0, U n z ≤ α ∧ ∀ x < z, α ≤ E n x := by
     by_cases hb : U n (-R n) ≤ α
@@ -1732,9 +1624,7 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
         ⟨(hpin n).symm ▸ hα.1.le, le_of_not_ge hb⟩
       obtain ⟨z, hz, hz'⟩ := intermediate_value_Icc' (neg_nonpos.mpr (hR n))
         (U n).continuous.continuousOn hn
-      have hEz : E n z = α := by
-        simp only [E, extendProfile, ite_eq_right (not_lt_of_ge hz.1),
-          ite_eq_right (not_lt_of_ge (hz.2.trans (hR n))), hz']
+      have hEz : E n z = α := (extendProfile_of_mem ⟨hz.1, hz.2.trans (hR n)⟩).trans hz'
       exact ⟨z, hz, hz'.le, fun x hx => hEz ▸ (hE n).2 hx.le⟩
   choose z hzb hUz hEleft using hthreshold
   have hzt : Tendsto z atTop atBot := by
@@ -1742,10 +1632,8 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
     let x := min t 0
     filter_upwards [hRlim.eventually (eventually_ge_atTop (-x)),
       (hlim x).eventually (gt_mem_nhds hα.1)] with n hn hnx
-    have he : E n x = U n x := by
-      have hx : x ≤ 0 := min_le_right _ _
-      simp only [E, extendProfile, ite_eq_right (by linarith : ¬ x < -R n),
-        ite_eq_right (by linarith [hR n] : ¬ R n < x)]
+    have he : E n x = U n x :=
+      extendProfile_of_mem ⟨by linarith, (min_le_right _ _).trans (hR n)⟩
     exact (le_of_not_gt fun h => (not_le_of_gt hnx) (he ▸ hEleft n x h)).trans
       (min_le_left _ _)
   let Vn (n : ℕ) : C(ℝ, ℝ) :=
@@ -1803,9 +1691,7 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
         have hh : Real.exp (-R (φ n) - z (φ n)) < Real.exp x := hn
         have := Real.exp_lt_exp.mp hh
         linarith
-      change U (φ n) (x + z (φ n)) = _
-      simp only [B, E, extendProfile, ite_eq_right (not_lt_of_ge hval),
-        ite_eq_right (not_lt_of_ge (hn0.trans (hR _)))]
+      exact (extendProfile_of_mem ⟨hval, hn0.trans (hR _)⟩).symm
   have hae : ∀ᵐ x : ℝ, Real.exp x ≠ p.1 := by
     have hh : {x : ℝ | Real.exp x = p.1}.Subsingleton :=
       fun x hx y hy => Real.exp_injective (hx.trans hy.symm)
@@ -1839,9 +1725,8 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
     · have he : B n x = b := by simp only [B, E, extendProfile, ite_eq_left h]
       rw [he]
       exact (convolution_mem_Icc hw hfanti.measurable hfbound _).2
-    · have hu : B n x = U (φ n) (x + z (φ n)) := by
-        simp only [B, E, extendProfile, ite_eq_right h,
-          ite_eq_right (not_lt_of_ge (hn.trans (hR _)))]
+    · have hu : B n x = U (φ n) (x + z (φ n)) :=
+        extendProfile_of_mem ⟨le_of_not_gt h, hn.trans (hR _)⟩
       rw [hu, hfix]
       exact hle
   have hle (x : ℝ) : convolution w A x ≤ convolution w (f ∘ A) x := by
@@ -1872,10 +1757,8 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
   have hright : A y ≤ α := by
     apply le_of_tendsto (hB y hy')
     filter_upwards [hbound y] with n hn
-    have he : B n y = U (φ n) (y + z (φ n)) := by
-      simp only [B, E, extendProfile,
-        ite_eq_right (by linarith [(hzb (φ n)).1] : ¬ y + z (φ n) < -R (φ n)),
-        ite_eq_right (not_lt_of_ge (hn.trans (hR _)))]
+    have he : B n y = U (φ n) (y + z (φ n)) :=
+      extendProfile_of_mem ⟨by linarith [(hzb (φ n)).1], hn.trans (hR _)⟩
     rw [he]
     exact ((hU (φ n)).2.1 (by linarith : z (φ n) ≤ y + z (φ n))).trans (hUz _)
   have hA : A = fun _ => α :=
@@ -1885,72 +1768,6 @@ private theorem no_constant_limit_of_nonpos {w f : ℝ → ℝ} {a m b : ℝ} {L
   simp only [convolution, Function.comp_apply, integral_mul_const, hw.integral_eq_one, one_mul]
     at hh
   exact (firing_above_id hf hα).not_ge hh
-
-private def reflect (f : ℝ → ℝ) (x : ℝ) : ℝ := -f (-x)
-
-private theorem deriv_reflect {f : ℝ → ℝ} (hf : Differentiable ℝ f) (x : ℝ) :
-    deriv (reflect f) x = deriv f (-x) := by
-  change deriv (-(f ∘ fun y : ℝ => -y)) x = _
-  simpa only [Function.comp_def, mul_neg, mul_one, neg_neg] using
-    (((hf (-x)).hasDerivAt.comp x ((hasDerivAt_id x).neg)).neg).deriv
-
-private theorem bistable_reflect {f : ℝ → ℝ} {a m b : ℝ} (hf : IsBistable f a m b) :
-    IsBistable (reflect f) (-b) (-m) (-a) := by
-  have hd := hf.contDiff.differentiable one_ne_zero
-  refine ⟨(hf.contDiff.comp contDiff_id.neg).neg, ?_, neg_lt_neg hf.lt₂₃, neg_lt_neg hf.lt₁₂,
-    ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    rw [deriv_reflect hd]
-    exact hf.deriv_pos _ ⟨by linarith [hx.2], by linarith [hx.1]⟩
-  · simp only [reflect, neg_neg, hf.fixed₃]
-  · simp only [reflect, neg_neg, hf.fixed₂]
-  · simp only [reflect, neg_neg, hf.fixed₁]
-  · intro x hx h
-    change -f (-x) = x at h
-    have he : f (-x) = -x := by linarith
-    rcases hf.fixed_only (-x) ⟨by linarith [hx.2], by linarith [hx.1]⟩ he with h | h | h
-    · exact Or.inr (Or.inr (by linarith))
-    · exact Or.inr (Or.inl (by linarith))
-    · exact Or.inl (by linarith)
-  · simpa only [deriv_reflect hd, neg_neg] using hf.stable₃
-  · simpa only [deriv_reflect hd, neg_neg] using hf.stable₁
-
-private theorem reflect_convolution {w g : ℝ → ℝ} (hw : IsNeuralKernel w) :
-    convolution w (reflect g) = reflect (convolution w g) := by
-  funext x
-  have he := integral_neg_eq_self (fun s => w s * g (-x - s)) volume
-  simp only [reflect, convolution, mul_neg, integral_neg, neg_sub, hw.even, sub_neg_eq_add]
-    at he ⊢
-  simpa only [show ∀ s : ℝ, -x + s = s - x from fun s => by ring] using congrArg Neg.neg he
-
-private theorem relax_reflect (c : ℝ) (g : ℝ → ℝ) :
-    relax (-c) (reflect g) = reflect (relax c g) := by
-  funext x
-  simp only [relax, reflect, neg_mul, neg_add, mul_neg, integral_neg, neg_neg]
-
-private theorem extendProfile_reflect {a b R : ℝ} (hR : 0 ≤ R) (U : ℝ → ℝ) :
-    extendProfile (-b) (-a) R (reflect U) = reflect (extendProfile a b R U) := by
-  funext x
-  by_cases hx : x < -R
-  · simp [extendProfile, reflect, hx, show ¬ -x < -R by linarith,
-      show R < -x by linarith]
-  by_cases hy : R < x
-  · simp [extendProfile, reflect, hx, hy, show -x < -R by linarith]
-  simp [extendProfile, reflect, hx, hy, show ¬ -x < -R by linarith,
-    show ¬ R < -x by linarith]
-
-private theorem profileSet_reflect {a b : ℝ} {L : NNReal} {U : C(ℝ, ℝ)}
-    (hU : U ∈ profileSet a b L) :
-    (⟨reflect U, (U.continuous.comp continuous_neg).neg⟩ : C(ℝ, ℝ)) ∈
-      profileSet (-b) (-a) L := by
-  refine ⟨fun x => ⟨neg_le_neg (hU.1 (-x)).2, neg_le_neg (hU.1 (-x)).1⟩, ?_, ?_⟩
-  · intro x y hxy
-    exact neg_le_neg (hU.2.1 (neg_le_neg hxy))
-  · apply lipschitzWith_iff_dist_le_mul.mpr
-    intro x y
-    change dist (-U (-x)) (-U (-y)) ≤ _
-    simpa only [dist_neg_neg] using
-      hU.2.2.dist_le_mul (-x) (-y)
 
 private theorem no_constant_limit {w f : ℝ → ℝ} {a m b : ℝ} {L : NNReal}
     (hw : IsNeuralKernel w) (hf : IsBistable f a m b)
@@ -1968,24 +1785,11 @@ private theorem no_constant_limit {w f : ℝ → ℝ} {a m b : ℝ} {L : NNReal}
   have hc' : ∀ᶠ n in atTop, 0 < c n := by
     filter_upwards [not_frequently.mp hc] with n hn using lt_of_not_ge hn
   obtain ⟨φ, hφ, hφs⟩ := extraction_of_frequently_atTop hc'.frequently
-  let V (n : ℕ) : C(ℝ, ℝ) :=
-    ⟨reflect (U (φ n)), ((U (φ n)).continuous.comp continuous_neg).neg⟩
-  have hvfix n x :
-      V n x = relax (-c (φ n))
-        (convolution w (reflect f ∘ extendProfile (-b) (-a) (R (φ n)) (V n))) x := by
-    change -U (φ n) (-x) = _
-    have he :
-        reflect f ∘ extendProfile (-b) (-a) (R (φ n)) (V n) =
-          reflect (f ∘ extendProfile a b (R (φ n)) (U (φ n))) := by
-      change reflect f ∘ extendProfile (-b) (-a) (R (φ n)) (reflect (U (φ n))) = _
-      rw [extendProfile_reflect (hR (φ n))]
-      funext y
-      simp only [Function.comp_apply, reflect, neg_neg]
-    rw [he, reflect_convolution hw, relax_reflect, reflect, hfix]
   exact no_constant_limit_of_nonpos hw (bistable_reflect hf)
     (fun n => neg_nonpos.mpr (hφs n).le) (fun n => hR (φ n))
     (hRlim.comp hφ.tendsto_atTop) (fun n => profileSet_reflect (hU (φ n)))
-    (fun n => by change -U (φ n) (-0) = _; rw [neg_zero, hpin]) hvfix
+    (fun n => by change -U (φ n) (-0) = _; rw [neg_zero, hpin])
+    (fun n => reflect_profile_equation hw (hR (φ n)) (hfix (φ n)))
     (fun x => ((hlim (-x)).comp hφ.tendsto_atTop).neg)
 
 private theorem relax_hasDerivAt {g D : ℝ → ℝ} {M C : ℝ} (hg : Continuous g)
@@ -2080,9 +1884,7 @@ private theorem limit_is_fixed {w f U : ℝ → ℝ} {a m b c q : ℝ}
     f q = q := by
   have hm := hf.contDiff.continuous.measurable.comp hU.measurable
   have hn x := firing_norm_le hf (hb x)
-  have hG : Continuous (convolution w (f ∘ U)) := by
-    rw [funext (convolution_eq w (f ∘ U))]
-    exact convolution_continuous hw.integrable hm hn
+  have hG := continuous_convolution hw.integrable hm hn
   have hlim : Tendsto (f ∘ U) l (𝓝 (f q)) :=
     hf.contDiff.continuous.continuousAt.tendsto.comp hq
   have hconv := convolution_tendsto_const hw hm hn (fun y => hlim.comp (hshift (-y)))
@@ -2134,7 +1936,9 @@ private theorem exists_travellingFront {w f : ℝ → ℝ} {a m b : ℝ}
     ∃ c U, IsTravellingFront w f a b c U := by
   obtain ⟨k, hk⟩ := exists_between hf.lt₁₂
   obtain ⟨r, hr⟩ := exists_between hf.lt₂₃
-  obtain ⟨C, hC, hCR, hCL⟩ := speed_bounds hw hf (k := k) (r := r) hk hr
+  obtain ⟨C, hC, hCR, hCL⟩ := ((eventually_gt_atTop (0 : ℝ)).and
+    ((eventually_relax_rightStep_lt hw hf hk).and (eventually_relax_rightStep_lt hw
+      (bistable_reflect hf) ⟨neg_lt_neg hr.2, neg_lt_neg hr.1⟩))).exists
   obtain ⟨L, hL⟩ := bounded_convolution_lipschitz hw
     ((abs_nonneg a).trans (le_max_left |a| |b|))
   -- Compactness gives simultaneous convergence of speeds and profiles.
@@ -2167,9 +1971,7 @@ private theorem exists_travellingFront {w f : ℝ → ℝ} {a m b : ℝ}
     have ht (x : ℝ) : Tendsto (fun n => E n x) atTop (𝓝 (p.2 x)) := by
       apply (hV x).congr'
       filter_upwards [hR.eventually (eventually_ge_atTop |x|)] with n hn
-      obtain ⟨hl, hu⟩ := abs_le.mp hn
-      simp only [E, extendProfile, ite_eq_right (not_lt_of_ge hl),
-        ite_eq_right (not_lt_of_ge hu)]
+      exact (extendProfile_of_mem (abs_le.mp hn)).symm
     have hg (x : ℝ) := convolution_tendsto (g := f ∘ p.2) (l := atTop) hw hm hb
       (Eventually.of_forall fun y => hf.contDiff.continuous.continuousAt.tendsto.comp (ht y)) x
     intro x
