@@ -101,128 +101,53 @@ private lemma charge_rationalized (p e r : EuclideanSpace ℝ (Fin 3))
     field_simp
     nlinarith [congrArg (fun x : ℝ => ‖p‖ * x) hsq]
 
-private lemma far_denominator_bound (A B R a u : ℝ) (hR : 0 < R)
-    (hfar : 2 * a ≤ R) (hA : R - a ≤ A) (hB : R - a ≤ B)
-    (hAu : A ≤ R + a) (hBu : B ≤ R + a)
-    (hAsq : A ^ 2 = R ^ 2 - 2 * a * u + a ^ 2)
-    (hBsq : B ^ 2 = R ^ 2 + 2 * a * u + a ^ 2) (hu : |u| ≤ R) :
-    |2 / (A * B * (A + B)) - 1 / R ^ 3| ≤ 40 * a ^ 2 / R ^ 5 := by
-  have hAp : 0 < A := by linarith
-  have hBp : 0 < B := by linarith
-  have hABp : 0 < A * B := mul_pos hAp hBp
-  have hSp : 0 < A + B := add_pos hAp hBp
-  have hSlo : R ≤ A + B := by linarith
-  have hSup : A + B ≤ 3 * R := by linarith
-  have hABlo : R ^ 2 ≤ 4 * (A * B) := by
-    have ha' : R / 2 ≤ A := by linarith
-    have hb' : R / 2 ≤ B := by linarith
-    have := mul_le_mul ha' hb' (by positivity) (le_of_lt hAp)
-    nlinarith only [this]
-  have hu2 : u ^ 2 ≤ R ^ 2 := by
-    have := mul_self_le_mul_self (abs_nonneg u) hu
-    simpa only [sq_abs, ← sq] using this
-  have hquad : (A * B) ^ 2 = (R ^ 2 + a ^ 2) ^ 2 - 4 * a ^ 2 * u ^ 2 := by
-    calc (A * B) ^ 2 = A ^ 2 * B ^ 2 := by ring
-      _ = (R ^ 2 + a ^ 2) ^ 2 - 4 * a ^ 2 * u ^ 2 := by rw [hAsq, hBsq]; ring
-  have hquadlo : R ^ 4 - 2 * a ^ 2 * R ^ 2 ≤ (A * B) ^ 2 := by
-    have := mul_nonneg (sq_nonneg a) (sub_nonneg.mpr hu2)
-    nlinarith only [hquad, this, sq_nonneg (a ^ 2)]
-  have hABupper : A * B ≤ R ^ 2 + a ^ 2 := by
-    nlinarith only [hAsq, hBsq, sq_nonneg (A - B)]
-  have hABlower : R ^ 2 - 2 * a ^ 2 ≤ A * B := by
-    by_contra h
-    have hh : 0 < R ^ 2 - 2 * a ^ 2 - A * B := by linarith
-    have hmul := mul_pos hh (by positivity : 0 < A * B + R ^ 2)
-    have hnonneg := mul_nonneg (sq_nonneg a) (le_of_lt hABp)
-    nlinarith only [hquadlo, hmul, hnonneg]
-  have hABabs : |A * B - R ^ 2| ≤ 2 * a ^ 2 := by
+private lemma far_denominator_bound (A B R a : ℝ) (hR : 0 < R) (hfar : 2 * a ≤ R)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hsq : A ^ 2 + B ^ 2 = 2 * (R ^ 2 + a ^ 2))
+    (hsub : |A - B| ≤ 2 * a) :
+    A * B ≠ 0 ∧ |2 / (A * B * (A + B)) - 1 / R ^ 3| ≤ 40 * a ^ 2 / R ^ 5 := by
+  have ha : 0 ≤ a := by linarith only [abs_nonneg (A - B), hsub]
+  have haR : (2 * a) ^ 2 ≤ R ^ 2 := by gcongr
+  have hlo : R ^ 2 - a ^ 2 ≤ A * B := by
+    nlinarith only [sq_le_sq' (abs_le.mp hsub).1 (abs_le.mp hsub).2, hsq]
+  have hup : A * B ≤ R ^ 2 + a ^ 2 := by linarith only [two_mul_le_add_sq A B, hsq]
+  have hSlo : 2 * R ≤ A + B := by nlinarith only [hlo, hsq, hA, hB]
+  have hSup : (A + B - 2 * R) * R ≤ a ^ 2 := by nlinarith only [hup, hsq, hSlo]
+  have hprod : (R ^ 2 - a ^ 2) * (2 * R) ≤ A * B * (A + B) := by gcongr
+  have hden : R ^ 3 ≤ A * B * (A + B) := by nlinarith only [haR, hR, hprod]
+  have hpos : 0 < A * B * (A + B) := (pow_pos hR 3).trans_le hden
+  have hnum : |2 * R ^ 3 - A * B * (A + B)| ≤ 40 * a ^ 2 * R := by
     apply abs_le.mpr
-    constructor <;> nlinarith only [hABlower, hABupper, sq_nonneg a]
-  have hSsq : (A + B) ^ 2 = 2 * R ^ 2 + 2 * a ^ 2 + 2 * (A * B) := by
-    nlinarith only [hAsq, hBsq]
-  have hSabs : |A + B - 2 * R| * R ≤ 4 * a ^ 2 := by
-    calc |A + B - 2 * R| * R ≤ |A + B - 2 * R| * (A + B + 2 * R) := by
-           gcongr
-           linarith
-      _ = |(A + B) ^ 2 - 4 * R ^ 2| := by
-           rw [← abs_of_pos (by positivity : 0 < A + B + 2 * R), ← abs_mul]
-           congr 1
-           ring
-      _ ≤ 4 * a ^ 2 := by
-           apply abs_le.mpr
-           constructor <;> nlinarith only [hSsq, hABlower, hABupper, sq_nonneg a]
-  have hnum : |A * B * (A + B) - 2 * R ^ 3| ≤ 10 * a ^ 2 * R := by
-    calc |A * B * (A + B) - 2 * R ^ 3| =
-        |(A * B - R ^ 2) * (A + B) + R ^ 2 * (A + B - 2 * R)| := by
-          congr 1
-          ring
-      _ ≤ |(A * B - R ^ 2) * (A + B)| + |R ^ 2 * (A + B - 2 * R)| := abs_add_le _ _
-      _ = |A * B - R ^ 2| * (A + B) + R * (|A + B - 2 * R| * R) := by
-          rw [abs_mul, abs_mul, abs_of_pos hSp, abs_of_nonneg (sq_nonneg R)]
-          ring
-      _ ≤ (2 * a ^ 2) * (3 * R) + R * (4 * a ^ 2) := by gcongr
-      _ = 10 * a ^ 2 * R := by ring
-  have hden : R ^ 6 ≤ 4 * (A * B * (A + B) * R ^ 3) := by
-    calc R ^ 6 = R ^ 2 * R * R ^ 3 := by ring
-      _ ≤ (4 * (A * B)) * (A + B) * R ^ 3 := by gcongr
-      _ = 4 * (A * B * (A + B) * R ^ 3) := by ring
-  have heq : 2 / (A * B * (A + B)) - 1 / R ^ 3 =
-      -(A * B * (A + B) - 2 * R ^ 3) / (A * B * (A + B) * R ^ 3) := by
-    field_simp
-    ring
-  rw [heq, abs_div, abs_neg,
-    abs_of_pos (by positivity : 0 < A * B * (A + B) * R ^ 3)]
-  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-  have hn := mul_le_mul_of_nonneg_right hnum (by positivity : 0 ≤ R ^ 5)
-  have hd := mul_le_mul_of_nonneg_left hden (by positivity : 0 ≤ 10 * a ^ 2)
-  nlinarith only [hn, hd]
+    constructor
+    · nlinarith only [mul_le_mul_of_nonneg_right hup (add_nonneg hA hB), hSup, hR, haR]
+    · nlinarith only [hprod, sq_nonneg a, hR]
+  refine ⟨left_ne_zero_of_mul hpos.ne', ?_⟩
+  rw [div_sub_div _ _ hpos.ne' (pow_pos hR 3).ne', mul_one, abs_div,
+    abs_of_pos (mul_pos hpos (pow_pos hR 3))]
+  calc |2 * R ^ 3 - A * B * (A + B)| / (A * B * (A + B) * R ^ 3) ≤
+      40 * a ^ 2 * R / (R ^ 3 * R ^ 3) := by gcongr
+    _ = 40 * a ^ 2 / R ^ 5 := by field_simp
 
 private lemma far_potential_bound (p e : EuclideanSpace ℝ (Fin 3)) (he : ‖e‖ = 1)
     (hpe : p = ‖p‖ • e) (C d : ℝ) (hC : 0 < C) (hd : 0 < d)
     (r : EuclideanSpace ℝ (Fin 3)) (hfar : d ≤ ‖r‖) (hR : 0 < ‖r‖) :
     |‖p‖ / d / C * (1 / ‖r - (d / 2) • e‖ - 1 / ‖r + (d / 2) • e‖) -
       inner ℝ p r / (C * ‖r‖ ^ 3)| ≤ (40 * ‖p‖ * (d / 2) ^ 2 / C) / ‖r‖ ^ 4 := by
-  let a := d / 2
-  let A := ‖r - a • e‖
-  let B := ‖r + a • e‖
-  let R := ‖r‖
-  let u := inner ℝ r e
-  have ha : 0 ≤ a := by dsimp [a]; positivity
-  have haR : 2 * a ≤ R := by dsimp [a, R]; linarith
-  have hnorma : ‖a • e‖ = a := by simp [norm_smul, he, abs_of_nonneg ha]
-  have hA : R - a ≤ A := by
-    simpa only [hnorma] using norm_sub_norm_le r (a • e)
-  have hB : R - a ≤ B := by
-    simpa only [norm_neg, hnorma, sub_neg_eq_add] using norm_sub_norm_le r (-(a • e))
-  have hAu : A ≤ R + a := by simpa only [hnorma] using norm_sub_le r (a • e)
-  have hBu : B ≤ R + a := by simpa only [hnorma] using norm_add_le r (a • e)
-  have hAp : 0 < A := by dsimp [R] at haR hA; linarith
-  have hBp : 0 < B := by dsimp [R] at haR hB; linarith
-  have hAsq : A ^ 2 = R ^ 2 - 2 * a * u + a ^ 2 := by
-    dsimp only [A, R, u]
-    rw [norm_sub_sq_real, inner_smul_right, hnorma]
-    ring
-  have hBsq : B ^ 2 = R ^ 2 + 2 * a * u + a ^ 2 := by
-    dsimp only [B, R, u]
-    rw [norm_add_sq_real, inner_smul_right, hnorma]
-    ring
-  have hu : |u| ≤ R := by simpa only [he, mul_one] using abs_real_inner_le_norm r e
-  have hb := far_denominator_bound A B R a u hR haR hA hB hAu hBu hAsq hBsq hu
-  have hrational := charge_rationalized p e r hpe d C (ne_of_gt hd)
-    (ne_of_gt hAp) (ne_of_gt hBp)
-  change ‖p‖ / d / C * (1 / A - 1 / B) =
-    2 * inner ℝ p r / (C * (A * B * (A + B))) at hrational
-  have heq : ‖p‖ / d / C * (1 / A - 1 / B) - inner ℝ p r / (C * R ^ 3) =
-      (inner ℝ p r / C) * (2 / (A * B * (A + B)) - 1 / R ^ 3) := by
-    rw [hrational]
-    field_simp
-  change |‖p‖ / d / C * (1 / A - 1 / B) - inner ℝ p r / (C * R ^ 3)| ≤
-    (40 * ‖p‖ * a ^ 2 / C) / R ^ 4
-  rw [heq, abs_mul, abs_div, abs_of_pos hC]
-  have hip : |inner ℝ p r| ≤ ‖p‖ * R := abs_real_inner_le_norm p r
-  calc |inner ℝ p r| / C * |2 / (A * B * (A + B)) - 1 / R ^ 3| ≤
-      (‖p‖ * R / C) * (40 * a ^ 2 / R ^ 5) := by gcongr
-    _ = (40 * ‖p‖ * a ^ 2 / C) / R ^ 4 := by field_simp
+  have hnorm : ‖(d / 2) • e‖ = d / 2 := by simp [norm_smul, he, abs_of_pos hd]
+  have hsub : |‖r - (d / 2) • e‖ - ‖r + (d / 2) • e‖| ≤ 2 * (d / 2) := by
+    simpa [abs_sub_comm, ← two_smul ℝ, norm_smul, he, abs_of_pos hd] using
+      abs_norm_sub_norm_le (r + (d / 2) • e) (r - (d / 2) • e)
+  obtain ⟨hAB, hb⟩ := far_denominator_bound ‖r - (d / 2) • e‖ ‖r + (d / 2) • e‖ ‖r‖ (d / 2) hR
+    (by linarith) (norm_nonneg _) (norm_nonneg _)
+    (by rw [add_comm, parallelogram_law_with_norm ℝ, hnorm]) hsub
+  rw [charge_rationalized p e r hpe d C hd.ne' (left_ne_zero_of_mul hAB)
+      (right_ne_zero_of_mul hAB),
+    show ∀ x : ℝ, 2 * inner ℝ p r / (C * x) - inner ℝ p r / (C * ‖r‖ ^ 3) =
+      inner ℝ p r / C * (2 / x - 1 / ‖r‖ ^ 3) from fun x => by ring,
+    abs_mul, abs_div, abs_of_pos hC]
+  calc _ ≤ ‖p‖ * ‖r‖ / C * (40 * (d / 2) ^ 2 / ‖r‖ ^ 5) := by
+        gcongr
+        exact abs_real_inner_le_norm p r
+    _ = _ := by field_simp
 
 private lemma axial_error (p e : EuclideanSpace ℝ (Fin 3)) (he : ‖e‖ = 1)
     (hpe : p = ‖p‖ • e) (C d : ℝ) (hC : C ≠ 0) (hd : 0 < d) :
