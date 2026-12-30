@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import QuantumInfo.Measurements.POVM
-import MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorff
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import MathlibExt.LinearAlgebra.Matrix.SimultaneousUnitaryHollow
 
 /-!
 # Perfect one-way local discrimination of an orthogonal pair
@@ -37,90 +35,6 @@ namespace PhyslibExt.QuantumInfo.OneWayDiscrimination
 
 /-- Alice's square matrices. -/
 private abbrev M (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
-/-- Euclidean column space for Alice. -/
-private abbrev E (d : ℕ) := EuclideanSpace ℂ (Fin d)
-
-open MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted in
-private lemma zero_expect {n : ℕ} (A : M (n + 1)) (h : A.trace = 0) :
-    ∃ x : E (n + 1), ‖x‖ = 1 ∧ star x.ofLp ⬝ᵥ (A *ᵥ x.ofLp) = 0 := by
-  let T := (Matrix.toEuclideanLin A).toContinuousLinearMap
-  have basis (i : Fin (n + 1)) : star (A i i) ∈ numericalRange T := by
-    let e := EuclideanSpace.single i (1 : ℂ)
-    refine ⟨e, by simp [e], ?_⟩
-    change inner ℂ (Matrix.toEuclideanLin A e) (EuclideanSpace.single i 1) = _
-    rw [EuclideanSpace.inner_single_right]; change 1 * star ((A *ᵥ Pi.single i 1) i) = _
-    simp
-  let w := ((n + 1 : ℝ))⁻¹
-  have hw : ∑ _ : Fin (n + 1), w = 1 := by simp [w]; field_simp
-  have cv := (toeplitz_hausdorff_general T).sum_mem (t := Finset.univ) (w := fun _ ↦ w)
-    (fun _ _ ↦ by dsimp [w]; positivity) hw (fun i _ ↦ basis i)
-  have z : ∑ i, w • star (A i i) = 0 := by
-    rw [← Finset.smul_sum, ← star_sum]; change w • star A.trace = 0; rw [h, star_zero, smul_zero]
-  rw [z] at cv; obtain ⟨x, hx, e⟩ := cv; refine ⟨x, hx, ?_⟩
-  have e' := congrArg (starRingEnd ℂ) e
-  change (starRingEnd ℂ) (x.ofLp ⬝ᵥ star (A *ᵥ x.ofLp)) = (starRingEnd ℂ) 0 at e'
-  simpa [dotProduct] using e'
-
-private lemma first_zero {n : ℕ} (A : M (n + 1)) (h : A.trace = 0) :
-    ∃ U : unitaryGroup (Fin (n + 1)) ℂ, (U.valᴴ * A * U.val) 0 0 = 0 := by
-  obtain ⟨x, hx, ex⟩ := zero_expect A h
-  let f : Fin (n + 1) → E (n + 1) := fun _ ↦ x
-  have orth : Orthonormal ℂ (({0} : Set (Fin (n + 1))).domRestrict f) := by
-    rw [orthonormal_iff_ite]; intro i j; have e : i = j := Subsingleton.elim ..
-    subst j; change inner ℂ x x = if _ then _ else _; simp [inner_self_eq_norm_sq_to_K, hx]
-  obtain ⟨b, hb⟩ := orth.exists_orthonormalBasis_extension_of_card_eq finrank_euclideanSpace
-  let c := EuclideanSpace.basisFun (Fin (n + 1)) ℂ
-  let U := c.toBasis.toMatrix b.toBasis
-  refine ⟨⟨U, c.toMatrix_orthonormalBasis_mem_unitary b⟩, ?_⟩
-  have col (i : Fin (n + 1)) : U i 0 = x i := by
-    change b 0 i = x i; rw [hb 0 (Set.mem_singleton 0)]
-  rw [Matrix.mul_assoc, Matrix.mul_apply]; simpa [col, Matrix.mul_apply, conjTranspose_apply,
-    mulVec, dotProduct] using ex
-
--- Conjugating the trailing block cannot disturb the new first diagonal entry.
-private lemma hollow (n : ℕ) (A : M n) (h : A.trace = 0) :
-    ∃ U : unitaryGroup (Fin n) ℂ, ∀ i, (U.valᴴ * A * U.val) i i = 0 := by
-  induction n with
-  | zero => exact ⟨1, fun i ↦ i.elim0⟩
-  | succ n ih =>
-    obtain ⟨U, hu⟩ := first_zero A h
-    let B := U.valᴴ * A * U.val
-    have tr : B.trace = 0 := by
-      change (U.valᴴ * A * U.val).trace = 0
-      have u : U.val * U.valᴴ = 1 := mem_unitaryGroup_iff.mp U.2
-      rw [trace_mul_cycle, u, one_mul, h]
-    let C := B.submatrix Fin.succ Fin.succ
-    have hc : C.trace = 0 := by
-      change ∑ i : Fin n, B i.succ i.succ = 0
-      change ∑ i, B i i = 0 at tr
-      rw [Fin.sum_univ_succ, show B 0 0 = 0 from hu, zero_add] at tr; exact tr
-    obtain ⟨V, hv⟩ := ih C hc
-    let S : M (n + 1) := of (Fin.cons (Pi.single 0 1) (fun i ↦ Fin.cons 0 (V.val i)))
-    have s00 : S 0 0 = 1 := by simp [S]
-    have s0 (j : Fin n) : S 0 j.succ = 0 := by simp [S]
-    have ss (i : Fin n) : S i.succ 0 = 0 := by simp [S]
-    have st (i j : Fin n) : S i.succ j.succ = V.val i j := by simp [S]
-    have unit : S ∈ unitaryGroup (Fin (n + 1)) ℂ := by
-      rw [mem_unitaryGroup_iff]; change S * Sᴴ = 1; ext i j
-      have uv : V.val * V.valᴴ = 1 := mem_unitaryGroup_iff.mp V.2
-      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨a, rfl⟩ <;>
-        rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨b, rfl⟩
-      · simp [Matrix.mul_apply, Fin.sum_univ_succ, s00, s0]
-      · simp [Matrix.mul_apply, Fin.sum_univ_succ, s00, s0, ss,
-          Ne.symm (Fin.succ_ne_zero b)]
-      · simp [Matrix.mul_apply, Fin.sum_univ_succ, s00, s0, ss]
-      · simpa [Matrix.mul_apply, Fin.sum_univ_succ, ss, st, Matrix.one_apply] using
-          congrFun (congrFun uv a) b
-    refine ⟨U * ⟨S, unit⟩, fun i ↦ ?_⟩
-    change ((U.val * S)ᴴ * A * (U.val * S)) i i = 0
-    have e : (U.val * S)ᴴ * A * (U.val * S) = Sᴴ * B * S := by
-      rw [conjTranspose_mul]; dsimp [B]; simp only [Matrix.mul_assoc]
-    rw [e, Matrix.mul_assoc]; refine Fin.cases ?_ (fun j ↦ ?_) i
-    · have b0 : B 0 0 = 0 := hu
-      simp [Matrix.mul_apply, conjTranspose_apply, Fin.sum_univ_succ, s00, ss, b0]
-    · have v := hv j; rw [Matrix.mul_assoc] at v
-      simpa only [Matrix.mul_apply, conjTranspose_apply, Fin.sum_univ_succ, s0, st, star_zero,
-        zero_mul, mul_zero, add_zero, zero_add, C, submatrix_apply] using v
 
 /-- **Bob's branch after Alice measures.** If the columns of $U$ are Alice's measurement basis,
 branch $i$ has unnormalized amplitude $x_i(b)=\sum_a\overline{U_{ai}}\,\psi(a,b)$. Its squared
@@ -167,7 +81,7 @@ private lemma orthogonal_branches {d m : ℕ} (ψ φ : Ket (Fin d × Fin m))
   have h : (B * Aᴴ).trace = 0 := by
     rw [Fintype.sum_prod_type] at orth
     simpa [Matrix.trace, Matrix.mul_apply, A, B, mul_comm] using orth
-  obtain ⟨U, hu⟩ := hollow d (B * Aᴴ) h; refine ⟨U, fun i ↦ ?_⟩
+  obtain ⟨U, hu⟩ := exists_unitary_hollow_of_trace_eq_zero (B * Aᴴ) h; refine ⟨U, fun i ↦ ?_⟩
   have mat : (U.valᴴ * B) * (U.valᴴ * A)ᴴ = U.valᴴ * (B * Aᴴ) * U.val := by
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   have hi := hu i; rw [← mat, Matrix.mul_apply] at hi
