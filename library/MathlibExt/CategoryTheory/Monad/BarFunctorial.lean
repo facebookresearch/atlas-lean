@@ -1180,34 +1180,10 @@ theorem twoSidedBarPostcompWhiskerIso_hom_app_op_mk (R : RightModule T D)
     (twoSidedBarPostcompWhiskerIso (E := E) K R L).hom.app
         (Opposite.op (SimplexCategory.mk n)) =
       (barDataPostcompOuterIsoObj (E := E) K R L n).hom := by
-  ext a
-  have hBridgeApp :
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPostcompOuter (E := E) K)).app
-          (barData T R L)).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app a) = 𝟙 _ := by
-    have h :=
-      SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_hom_app_app_mk
-        (functorPostcompOuter (E := E) K) (barData T R L) n
-    exact congrArg (fun h => h.app a) h
-  have hOuterApp :
-      (((twoSidedBarPostcompOuterIso (E := E) K R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app a) = 𝟙 _ := by
-    simp
-  have hRhs :
-      ((barDataPostcompOuterIsoObj (E := E) K R L n).hom.app a) = 𝟙 _ := by
-    simp
-  have hComp :
-      (((twoSidedBarPostcompWhiskerIso (E := E) K R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app a) =
-      (((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPostcompOuter (E := E) K)).app
-          (barData T R L)).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app a) ≫
-      (((twoSidedBarPostcompOuterIso (E := E) K R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app a)) := rfl
-  rw [hComp, hBridgeApp, hOuterApp, hRhs]
-  exact Category.id_comp _
+  have h := SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_hom_app_app_mk
+    (functorPostcompOuter K) (barData T R L) n
+  exact (congrArg (fun f => f ≫ (barDataPostcompOuterIsoObj K R L n).hom) h).trans
+    (Category.id_comp _)
 
 @[simp]
 theorem twoSidedBarPostcompWhiskerIso_inv_app_op_mk (R : RightModule T D)
@@ -1215,34 +1191,10 @@ theorem twoSidedBarPostcompWhiskerIso_inv_app_op_mk (R : RightModule T D)
     (twoSidedBarPostcompWhiskerIso (E := E) K R L).inv.app
         (Opposite.op (SimplexCategory.mk n)) =
       (barDataPostcompOuterIsoObj (E := E) K R L n).inv := by
-  ext a
-  have hBridgeInv :
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPostcompOuter (E := E) K)).app
-          (barData T R L)).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app a) = 𝟙 _ := by
-    have h :=
-      SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_inv_app_app_mk
-        (functorPostcompOuter (E := E) K) (barData T R L) n
-    exact congrArg (fun h => h.app a) h
-  have hOuterInv :
-      (((twoSidedBarPostcompOuterIso (E := E) K R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app a) = 𝟙 _ := by
-    simp
-  have hRhsInv :
-      ((barDataPostcompOuterIsoObj (E := E) K R L n).inv.app a) = 𝟙 _ := by
-    simp
-  have hComp :
-      (((twoSidedBarPostcompWhiskerIso (E := E) K R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app a) =
-      (((twoSidedBarPostcompOuterIso (E := E) K R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app a ≫
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPostcompOuter (E := E) K)).app
-          (barData T R L)).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app a)) := rfl
-  rw [hComp, hOuterInv, hBridgeInv, hRhsInv]
-  exact Category.id_comp _
+  have h := SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_inv_app_app_mk
+    (functorPostcompOuter K) (barData T R L) n
+  exact (congrArg (fun f => (barDataPostcompOuterIsoObj K R L n).inv ≫ f) h).trans
+    (Category.comp_id _)
 
 /--
 Smallest robust naturality in module maps, at `op (mk n)` components.
@@ -2062,34 +2014,10 @@ theorem twoSidedBarPrecompWhiskerIso_hom_app_op_mk (R : RightModule T D)
     (twoSidedBarPrecompWhiskerIso H R L).hom.app
         (Opposite.op (SimplexCategory.mk n)) =
       (barDataPrecompOuterIsoObj H R L n).hom := by
-  ext b
-  have hBridgeApp :
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPrecompOuter H)).app
-          (barData T R L)).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app b) = 𝟙 _ := by
-    have h :=
-      SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_hom_app_app_mk
-        (functorPrecompOuter H) (barData T R L) n
-    exact congrArg (fun h => h.app b) h
-  have hOuterApp :
-      (((twoSidedBarPrecompOuterIso H R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app b) = 𝟙 _ := by
-    simp
-  have hRhs :
-      ((barDataPrecompOuterIsoObj H R L n).hom.app b) = 𝟙 _ := by
-    simp
-  have hComp :
-      (((twoSidedBarPrecompWhiskerIso H R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app b) =
-      (((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPrecompOuter H)).app
-          (barData T R L)).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app b) ≫
-      (((twoSidedBarPrecompOuterIso H R L).hom.app
-        (Opposite.op (SimplexCategory.mk n))).app b)) := rfl
-  rw [hComp, hBridgeApp, hOuterApp, hRhs]
-  exact Category.id_comp _
+  have h := SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_hom_app_app_mk
+    (functorPrecompOuter H) (barData T R L) n
+  exact (congrArg (fun f => f ≫ (barDataPrecompOuterIsoObj H R L n).hom) h).trans
+    (Category.id_comp _)
 
 @[simp]
 theorem twoSidedBarPrecompWhiskerIso_inv_app_op_mk (R : RightModule T D)
@@ -2097,34 +2025,10 @@ theorem twoSidedBarPrecompWhiskerIso_inv_app_op_mk (R : RightModule T D)
     (twoSidedBarPrecompWhiskerIso H R L).inv.app
         (Opposite.op (SimplexCategory.mk n)) =
       (barDataPrecompOuterIsoObj H R L n).inv := by
-  ext b
-  have hBridgeInv :
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPrecompOuter H)).app
-          (barData T R L)).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app b) = 𝟙 _ := by
-    have h :=
-      SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_inv_app_app_mk
-        (functorPrecompOuter H) (barData T R L) n
-    exact congrArg (fun h => h.app b) h
-  have hOuterInv :
-      (((twoSidedBarPrecompOuterIso H R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app b) = 𝟙 _ := by
-    simp
-  have hRhsInv :
-      ((barDataPrecompOuterIsoObj H R L n).inv.app b) = 𝟙 _ := by
-    simp
-  have hComp :
-      (((twoSidedBarPrecompWhiskerIso H R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app b) =
-      (((twoSidedBarPrecompOuterIso H R L).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app b ≫
-      ((((SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso
-        (functorPrecompOuter H)).app
-          (barData T R L)).inv.app
-        (Opposite.op (SimplexCategory.mk n))).app b)) := rfl
-  rw [hComp, hOuterInv, hBridgeInv, hRhsInv]
-  exact Category.id_comp _
+  have h := SimplicialObject.Data.toSimplicialFunctor_mapFunctorIso_inv_app_app_mk
+    (functorPrecompOuter H) (barData T R L) n
+  exact (congrArg (fun f => (barDataPrecompOuterIsoObj H R L n).inv ≫ f) h).trans
+    (Category.comp_id _)
 
 /--
 Smallest robust naturality in module maps, at `op (mk n)` components.
