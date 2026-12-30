@@ -19,6 +19,8 @@
 - [One polynomial suffices over a formally real ring](iff-single.md)
 - [Nonzeroness of a coordinate is Diophantine over a field](is-diophantine-set-of-ne-zero.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](dprm-theorem.md)
+- [Solvability of Diophantine equations over the natural numbers is Σ⁰₁-complete](solvability-of-diophantine-equations-over-the-naturals-is-sigma01-complete.md)
+- [Zeros of an integer polynomial as a strict inequality between polynomials with non-negative coefficients](zeros-of-an-integer-polynomial-as-a-strict-inequality.md)
 - [Coding of a ring by natural numbers](coding.md)
 - [Computable presentation of a ring](computable-presentation.md)
 - [Computable conversion of codings](converts-to.md)
