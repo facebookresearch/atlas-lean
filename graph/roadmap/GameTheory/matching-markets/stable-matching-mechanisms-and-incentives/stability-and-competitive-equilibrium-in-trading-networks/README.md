@@ -9,6 +9,13 @@ Prices cancel when utilities are added up, so equilibrium trades maximize total 
 ## Statements
 
 - [Trading networks with transferable utility](trading-networks-with-transferable-utility.md)
+- [Feasible sets of contracts in a trading network](feasible-sets-of-contracts-in-a-trading-network.md)
+- [Contracts that involve an agent in a trading network](contracts-that-involve-an-agent-in-a-trading-network.md)
+- [Agents named in a set of contracts](agents-named-in-a-set-of-contracts.md)
+- [Outcome of an arrangement in a trading network](outcome-of-an-arrangement-in-a-trading-network.md)
+- [Quasilinear utility in a trading network](quasilinear-utility-in-a-trading-network.md)
+- [Choice correspondence in a trading network](choice-correspondence-in-a-trading-network.md)
+- [Demand correspondence in a trading network](demand-correspondence-in-a-trading-network.md)
 - [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks.md)
 - [Competitive equilibria in trading networks are efficient and stable](competitive-equilibria-in-trading-networks-are-efficient-and-stable.md)
 - [Strongly group stable outcomes in trading networks are stable](strongly-group-stable-outcomes-in-trading-networks-are-stable.md)
