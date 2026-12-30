@@ -11,14 +11,25 @@ This is a maximal compact subgroup of $G$: it is compact and no compact subgroup
 - [Lie group](lie-group/lie-group.md)
 - [Subgroup](../../../../../GroupTheory/group-basics/subgroup.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
+- [Connected component of a point](../../../../../Topology/general-topology/connectedness/connected-component.md): the component containing the identity matrix.
+- [Stabilizer of a point under a group action](../../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md): the action on $p$-planes.
+- [Special orthogonal group of matrices](../../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/special-orthogonal-group.md): the two real block groups.
+- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
+- [Zero determinant and nonzero solutions of a homogeneous system](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/zero-determinant-and-nonzero-solutions.md): nonsingularity of both diagonal blocks.
+- [Connected sets](../../../../../Topology/general-topology/connectedness/connected-sets/connected-sets.md): constancy of the signs of the two determinants.
+- [Determinant of a matrix product](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/det-mul.md)
+- [Connectedness of a closed interval](../../../../../Topology/general-topology/connectedness/is-connected-icc.md): the parameter interval for paths of plane rotations.
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): normalization of a pair of coordinates.
 - [Compactness of the real special orthogonal group](../../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-orthogonal-group.md)
-
-## Expansion
-
-Identify the stabilizer within the identity component, rather than within the full determinant-one group. Separate compactness of the blocks from maximality among compact subgroups.
+- [Tychonoff's theorem](../../../../../Topology/compactness/tychonoff-theorem.md): compactness of the product of the two block groups.
+- [The image of a compact subset under a map continuous on it](../../../../../Topology/compactness/compact-subsets/image-of-compact-subset.md): the block diagonal embedding.
+- [Polar decomposition of invertible real matrices](../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-decomposition-theorem/polar-decomposition-gl-real.md): existence and uniqueness of the orthogonal and positive factors.
+- [Positive definite matrix](../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
+- [Spectral theorem for Hermitian matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md): an orthonormal eigenbasis for the positive factor.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the maximum squared length of a vector in a compact subgroup orbit.
 
 ## Sources
 
