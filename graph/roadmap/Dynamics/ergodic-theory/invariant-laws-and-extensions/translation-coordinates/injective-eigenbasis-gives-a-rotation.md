@@ -1,12 +1,12 @@
 # An injective eigenbasis gives an isomorphism with a rotation
 
-Let $T$ be an ergodic measure-preserving Borel map of a standard Borel probability space $(X, \mu)$. Let $(f_j)_{j \in J}$ be a countable Hilbert basis of the complex space $L^2(\mu)$ made of Borel functions $f_j : X \to \mathbb S^1$ with $f_j \circ T = \lambda_j f_j$ almost everywhere. Let $Q = (f_j)_j$, $R$ and $\nu = Q_*\mu$ be the coordinate map, the rotation of $(\mathbb S^1)^J$ and the law of the coordinates, as for [any countable family of eigenfunctions](eigenfunctions-give-a-factor-onto-a-rotation.md). Assume that $Q$ is injective on a Borel set of full measure. Then $Q$ is an [isomorphism modulo null sets](../../kolmogorov-sinai-entropy/is-isomorphic-mod0.md) from $(X, \mu, T)$ to $((\mathbb S^1)^J, \nu, R)$.
+Let $T$ be an ergodic measure-preserving Borel map of a standard Borel probability space $(X, \mu)$. Let $(f_j)_{j \in J}$ be a countable Hilbert basis of the complex space $L^2(\mu)$ made of Borel functions $f_j : X \to \mathbb S^1$ with $f_j \circ T = \lambda_j f_j$ almost everywhere. Let $Q = (f_j)_j$, $R$ and $\nu = Q_*\mu$ be the coordinate map, the rotation of $(\mathbb S^1)^J$ and the law of the coordinates, as for [any countable family of eigenfunctions](the-joint-circle-law-of-countably-many-eigenfunctions.md). Assume that $Q$ is injective on a Borel set of full measure. Then $Q$ is an [isomorphism modulo null sets](../../kolmogorov-sinai-entropy/is-isomorphic-mod0.md) from $(X, \mu, T)$ to $((\mathbb S^1)^J, \nu, R)$.
 
 The law $\nu$ need not be the Haar measure of $(\mathbb S^1)^J$. The conclusion uses the eigenfunction identities and the injectivity of $Q$; that the $f_j$ form a basis says that the system has discrete spectrum.
 
 ## Depends on
 
-- [Eigenfunctions give a factor map onto a rotation](eigenfunctions-give-a-factor-onto-a-rotation.md)
+- [The joint circle law of countably many eigenfunctions](the-joint-circle-law-of-countably-many-eigenfunctions.md)
 - [Isomorphism modulo null sets](../../kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
 
 ## Proof depends on

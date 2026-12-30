@@ -4,7 +4,8 @@ An eigenfunction records a phase that advances by a fixed angle at each step. Re
 
 ## Coordinates
 
-- [Eigenfunctions give a factor map onto a rotation](eigenfunctions-give-a-factor-onto-a-rotation.md)
+- [Modulus of normalized eigenfunctions of an ergodic map](modulus-of-normalized-eigenfunctions-of-an-ergodic-map.md)
+- [The joint circle law of countably many eigenfunctions](the-joint-circle-law-of-countably-many-eigenfunctions.md)
 - [An injective eigenbasis gives an isomorphism with a rotation](injective-eigenbasis-gives-a-rotation.md)
 
 ## Examples
