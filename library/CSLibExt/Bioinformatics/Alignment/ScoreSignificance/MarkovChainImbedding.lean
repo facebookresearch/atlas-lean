@@ -14,6 +14,8 @@ public import MathlibExt.Probability.ErgodicMarkovChain
 public import MathlibExt.LinearAlgebra.Matrix.PrimitivePerron
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
+import Mathlib.Probability.ConditionalExpectation
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 
 /-!
@@ -407,90 +409,41 @@ private theorem lumpedChain_isFiniteMarkovChain {Ω : Type*} {mΩ : MeasurableSp
       have hpair : Measurable[ℱ (n + 1)] fun ω => (lumpedChain a S n ω, S n ω) :=
         (ih.mono (ℱ.mono (Nat.le_succ n)) le_rfl).prodMk (hSmeas n)
       exact (measurable_of_countable fun p : Fin (a + 1) × ℤ => lumpedStep a p.1 p.2).comp hpair
-  have hmeasV : ∀ n, Measurable (lumpedChain a S n) := fun n =>
-    (hadapted n).mono (ℱ.le n) le_rfl
   refine ⟨ℱ, hadapted, fun n j => ?_⟩
   -- the past is independent of the next score
   have hindep : Indep (ℱ n) (MeasurableSpace.comap (S n) inferInstance) μ := by
     have h := indep_iSup_of_disjoint (m := fun k => MeasurableSpace.comap (S k) inferInstance)
       (fun k => (hS k).comap_le) ((iIndepFun_iff_iIndep _ _ _).1 hind)
       (S := Set.Iio n) (T := {n}) (Set.disjoint_singleton_right.2 (lt_irrefl n))
-    have e : (⨆ k ∈ ({n} : Set ℕ),
-        MeasurableSpace.comap (S k) (inferInstance : MeasurableSpace ℤ)) =
-        MeasurableSpace.comap (S n) inferInstance := by simp
-    rw [e] at h
+    rw [_root_.iSup_singleton] at h
     exact h
   set P := lumpedMatrix a μ (S 0) (hS 0)
   set V := lumpedChain a S
-  have hVsucc : ∀ ω, V (n + 1) ω = lumpedStep a (V n ω) (S n ω) := fun _ => rfl
-  -- the scores that take one step from `u` to `j`
-  set B : Fin (a + 1) → Set ℤ := fun u => {x | lumpedStep a u x = j}
-  have hB : ∀ u, MeasurableSet (B u) := fun u => (Set.to_countable _).measurableSet
-  have hstep : ∀ A : Set Ω, MeasurableSet[ℱ n] A → ∀ u,
-      μ.real (A ∩ {ω | V n ω = u} ∩ S n ⁻¹' B u) =
-        μ.real (A ∩ {ω | V n ω = u}) * P.prob u j := by
-    intro A hA u
-    have hAu : MeasurableSet[ℱ n] (A ∩ {ω | V n ω = u}) :=
-      hA.inter (hadapted n (measurableSet_singleton u))
+  -- On the fiber `V n = u`, reaching `j` depends only on the next score.
+  let A (u : Fin (a + 1)) := {ω | V n ω = u}
+  let B (u : Fin (a + 1)) := {x | lumpedStep a u x = j}
+  let f (u : Fin (a + 1)) := (S n ⁻¹' B u).indicator (1 : Ω → ℝ)
+  have hA (u) : MeasurableSet[ℱ n] (A u) := hadapted n (measurableSet_singleton u)
+  have hB (u) : MeasurableSet (B u) := (Set.to_countable _).measurableSet
+  have hf (u) : Integrable (f u) μ := (integrable_const _).indicator (hS n (hB u))
+  have hsum : (fun ω => if V (n + 1) ω = j then (1 : ℝ) else 0) =
+      ∑ u, (A u).indicator (f u) := by
+    funext ω
+    simp [A, f, Set.indicator_apply, B, V, lumpedChain]
+  have hstep : ∀ᵐ ω ∂μ, ∀ u, μ[(A u).indicator (f u) | ℱ n] ω =
+      (A u).indicator (fun _ => P.prob u j) ω := by
+    refine ae_all_iff.2 fun u => (condExp_indicator (hf u) (hA u)).trans ?_
     have hSB : MeasurableSet[MeasurableSpace.comap (S n) inferInstance] (S n ⁻¹' B u) :=
       ⟨B u, hB u, rfl⟩
-    have h1 := (Indep_iff _ _ μ).1 hindep _ _ hAu hSB
-    have h2 : μ (S n ⁻¹' B u) = μ (S 0 ⁻¹' B u) := (hid n).measure_mem_eq (hB u)
-    simp only [measureReal_def, h1, h2, ENNReal.toReal_mul]
-    rfl
-  have hprob_le : ∀ u, P.prob u j ≤ 1 := fun u =>
-    (P.row_sum u) ▸ Finset.single_le_sum (fun w _ => P.nonneg u w) (Finset.mem_univ j)
-  have hg_meas : Measurable[ℱ n] fun ω => P.prob (V n ω) j :=
-    (measurable_of_countable fun u => P.prob u j).comp (hadapted n)
-  have hf_meas : Measurable fun ω => if V (n + 1) ω = j then (1 : ℝ) else 0 :=
-    (measurable_of_countable fun u : Fin (a + 1) => if u = j then (1 : ℝ) else 0).comp
-      (hmeasV (n + 1))
-  have hf_int : Integrable (fun ω => if V (n + 1) ω = j then (1 : ℝ) else 0) μ := by
-    refine Integrable.of_bound hf_meas.aestronglyMeasurable 1 (Eventually.of_forall fun ω => ?_)
-    split_ifs <;> simp
-  have hg_int : Integrable (fun ω => P.prob (V n ω) j) μ := by
-    refine Integrable.of_bound (hg_meas.mono (ℱ.le n) le_rfl).aestronglyMeasurable 1
-      (Eventually.of_forall fun ω => ?_)
-    rw [Real.norm_of_nonneg (P.nonneg _ _)]
-    exact hprob_le _
-  symm
-  refine ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le n) hf_int
-    (fun _ _ _ => hg_int.integrableOn) (fun A hA _ => ?_)
-    hg_meas.stronglyMeasurable.aestronglyMeasurable
-  have hA' : MeasurableSet A := ℱ.le n A hA
-  have hVu : ∀ u, MeasurableSet {ω | V n ω = u} := fun u =>
-    hmeasV n (measurableSet_singleton u)
-  -- the right side is the probability of `A ∩ {V (n + 1) = j}`
-  have hright : ∫ ω in A, (if V (n + 1) ω = j then (1 : ℝ) else 0) ∂μ =
-      μ.real (A ∩ {ω | V (n + 1) ω = j}) := by
-    have : (fun ω => if V (n + 1) ω = j then (1 : ℝ) else 0) =
-        Set.indicator {ω | V (n + 1) ω = j} fun _ => 1 := by
-      funext ω
-      simp [Set.indicator_apply]
-    have hE : MeasurableSet {ω | V (n + 1) ω = j} := hmeasV (n + 1) (measurableSet_singleton j)
-    rw [this, setIntegral_indicator hE, setIntegral_const, smul_eq_mul, mul_one]
-  -- the left side, split by the value of `V n`
-  have hleft : ∫ ω in A, P.prob (V n ω) j ∂μ =
-      ∑ u, μ.real (A ∩ {ω | V n ω = u}) * P.prob u j := by
-    have : (fun ω => P.prob (V n ω) j) =
-        fun ω => ∑ u, Set.indicator {ω | V n ω = u} (fun _ => P.prob u j) ω := by
-      funext ω
-      simp [Set.indicator_apply]
-    rw [this, integral_finsetSum _ fun u _ =>
-      ((integrable_const _).indicator (hVu u)).integrableOn]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [setIntegral_indicator (hVu u), setIntegral_const, smul_eq_mul]
-  rw [hleft, hright]
-  have hunion : A ∩ {ω | V (n + 1) ω = j} =
-      ⋃ u ∈ (Finset.univ : Finset (Fin (a + 1))), A ∩ {ω | V n ω = u} ∩ S n ⁻¹' B u := by
-    ext ω
-    simp [hVsucc, B]
-  rw [hunion, measureReal_biUnion_finset]
-  · exact Finset.sum_congr rfl fun u _ => (hstep A hA u).symm
-  · intro u _ u' _ huu'
-    refine Set.disjoint_left.2 fun ω hω hω' => huu' ?_
-    exact hω.1.2.symm.trans hω'.1.2
-  · exact fun u _ => (hA'.inter (hVu u)).inter ((hS n) (hB u))
+    have hc := condExp_indep_eq (f := f u) (hS n).comap_le (ℱ.le n)
+      (stronglyMeasurable_one.indicator hSB) hindep.symm
+    simp only [f, integral_indicator_one (hS n (hB u)), measureReal_def,
+      (hid n).measure_mem_eq (hB u)] at hc
+    exact hc.indicator
+  rw [hsum]
+  refine (condExp_finsetSum (fun u _ => (hf u).indicator (ℱ.le n _ (hA u))) _).trans ?_
+  filter_upwards [hstep] with ω h
+  simp [h, A, Set.indicator_apply]
 
 /-! ## Spectral asymptotics -/
 
