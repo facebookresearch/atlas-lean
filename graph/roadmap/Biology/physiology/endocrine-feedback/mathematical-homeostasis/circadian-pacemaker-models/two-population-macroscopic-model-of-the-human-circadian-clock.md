@@ -16,17 +16,13 @@ $$L_R=\frac{A_1}2B(t)(1-R_v^4)\cos(\psi_v+\beta_{L1})+\frac{A_2}2B(t)R_v(1-R_v^8
 
 $$L_\psi=\sigma B(t)-\frac{A_1}2B(t)\Bigl(\frac1{R_v}+R_v^3\Bigr)\sin(\psi_v+\beta_{L1})-\frac{A_2}2B(t)(1+R_v^8)\sin(2\psi_v+\beta_{L2}).$$
 
+The [processed light](processed-light.md) uses the same nonnegative light schedule $L$ and positive constants $\alpha_0,\delta,G,I_0,p$ as in the single-population model. Its state $n$ satisfies $\dot n=60[\alpha(L)(1-n)-\delta n]$, where $\alpha(L)=\alpha_0L^p/(L^p+I_0)$ and $B=G(1-n)\alpha(L)$. No separate bound is placed on $n$. The frequencies, couplings and light-response constants are real, without sign restrictions.
+
+As in the single-population model, we use the integral convention. Between any two times in the nonempty interval of solution, each of the five rates is integrable and its oriented integral equals the change in that coordinate. An extension to a larger interval must keep the parameters and light schedule fixed and agree on all five coordinates throughout the original interval. Maximality excludes every such proper extension.
+
 ## Context
 
 With the light-processing variable this is a five-dimensional model. The separate couplings within and between the clusters allow finer adjustment of the circadian waveform than the single-population model. Its fits to human data and the comparisons with other models are empirical.
-
-## Depends on
-
-- [Macroscopic model of the human circadian clock](macroscopic-model-of-the-human-circadian-clock.md)
-
-## Proof depends on
-
-None.
 
 ## Expansion
 
