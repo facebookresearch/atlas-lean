@@ -151,16 +151,19 @@ theorem phiTree_node (l r : BinaryTree α) (x : α) :
       Real.logb 2 ((numNodes (BinaryTree.node x l r) : ℝ)) + phiTree l + phiTree r := by
   simp [phiTree]
 
+private theorem logb_mono {a b : ℝ} (ha : 0 < a) (h : a ≤ b) : Real.logb 2 a ≤ Real.logb 2 b :=
+  Real.logb_le_logb_of_le (by norm_num) ha h
+
+private theorem logb_nonneg {a : ℝ} (h : 1 ≤ a) : 0 ≤ Real.logb 2 a :=
+  Real.logb_nonneg (by norm_num) h
+
 theorem phiTree_nonneg (t : BinaryTree α) : 0 ≤ phiTree t := by
   induction t with
   | nil => rw [phiTree_leaf]
   | node x l r ihl ihr =>
+    have := logb_nonneg (a := numNodes (BinaryTree.node x l r))
+      (by rw [numNodes_node, Nat.cast_add_one]; exact le_add_of_nonneg_left (Nat.cast_nonneg _))
     rw [phiTree_node]
-    have hlog : 0 ≤ Real.logb 2 ((numNodes (BinaryTree.node x l r) : ℝ)) := by
-      apply Real.logb_nonneg (by norm_num)
-      have h1 : (1 : ℕ) ≤ numNodes (BinaryTree.node x l r) := by
-        rw [numNodes_node]; omega
-      exact_mod_cast h1
     linarith
 
 /-! ### Potential, size, and right-spine length -/
@@ -184,15 +187,20 @@ theorem len_node (l r : BinaryTree α) (x : α) :
 `Amortized Complexity`, `link_size`.) -/
 theorem link_size [LinearOrder α] (hp : BinaryTree α) :
     numNodes (link hp) = numNodes hp := by
-  cases hp with
-  | nil => rfl
-  | node x hsx r =>
-    cases r with
-    | nil => rfl
-    | node y hsy hs =>
-      by_cases hc : x < y
-      · rw [link_eq_pos hc]; simp only [numNodes_node]; omega
-      · rw [link_eq_neg hc]; simp only [numNodes_node]; omega
+  match hp with
+  | .nil | .node _ _ .nil => rfl
+  | .node x l (.node y m r) =>
+    rw [link]
+    split <;> simp only [numNodes_node] <;> omega
+
+-- Follow the pairs consumed by pass1, separating the two base cases.
+private theorem spinePairInduction {P : BinaryTree α → Prop} (nil : P .nil)
+    (single : ∀ x l, P (.node x l .nil))
+    (pair : ∀ x l y m hs, P hs → P (.node x l (.node y m hs))) (t : BinaryTree α) : P t := by
+  match t with
+  | .nil => exact nil
+  | .node x l .nil => exact single x l
+  | .node x l (.node y m hs) => exact pair x l y m hs (spinePairInduction nil single pair hs)
 
 /-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
 `numNodes (pass1 hs) = numNodes hs`.
@@ -200,19 +208,9 @@ theorem link_size [LinearOrder α] (hp : BinaryTree α) :
 `Amortized Complexity`, `size_pass1`.) -/
 theorem size_pass1 [LinearOrder α] (hs : BinaryTree α) :
     numNodes (pass1 hs) = numNodes hs := by
-  induction hs using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil => rfl
-    | node x l r =>
-      cases r with
-      | nil => rfl
-      | node y m r' =>
-        rw [pass1_cons2, link_size]
-        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
-          simp only [numNodes_node]; omega
-        simp only [numNodes_node]
-        rw [ih r' hlt]
+  induction hs using spinePairInduction with
+  | nil | single => rfl
+  | pair x l y m hs ih => simp only [pass1_cons2, link_size, numNodes_node, ih]
 
 /-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
 `numNodes (pass2 hs) = numNodes hs`.
@@ -222,10 +220,7 @@ theorem size_pass2 [LinearOrder α] (hs : BinaryTree α) :
     numNodes (pass2 hs) = numNodes hs := by
   induction hs with
   | nil => rfl
-  | node x l r ihl ihr =>
-    rw [pass2_cons, link_size]
-    simp only [numNodes_node]
-    rw [ihr]
+  | node x l r _ ihr => simp only [pass2_cons, link_size, numNodes_node, ihr]
 
 /-- With `[LinearOrder α]`, for `h1 h2 : BinaryTree α` satisfying
 `isRoot h1` and `isRoot h2`,
@@ -235,22 +230,14 @@ theorem size_pass2 [LinearOrder α] (hs : BinaryTree α) :
 theorem size_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) :
     numNodes (merge h1 h2) = numNodes h1 + numNodes h2 := by
-  cases h1 with
-  | nil =>
-    rw [merge_leaf_left]
-    simp
-  | node x hsx rx =>
-    cases h2 with
-    | nil =>
-      rw [merge_leaf_right]
-      simp
-    | node y hsy ry =>
-      rw [isRoot_node] at h1r h2r
-      subst h1r
-      subst h2r
-      rw [merge_node_node, link_size]
-      simp only [numNodes_node, numNodes_leaf]
-      omega
+  rcases h1 with _ | ⟨x, l1, r1⟩ <;> rcases h2 with _ | ⟨y, l2, r2⟩
+  · rfl
+  · simp [merge_leaf_left]
+  · simp [merge_leaf_right]
+  · obtain rfl := (isRoot_node ..).mp h1r
+    obtain rfl := (isRoot_node ..).mp h2r
+    simp only [merge_node_node, link_size, numNodes_node, numNodes_leaf]
+    omega
 
 /-- With `[LinearOrder α]`, for every `hsx hsy hs : BinaryTree α` and
 `x y : α`, with no hypothesis comparing `x` and `y`,
@@ -267,21 +254,11 @@ theorem phiTree_link [LinearOrder α] (hsx hsy hs : BinaryTree α) (x y : α) :
         + Real.logb 2 ((numNodes hsx + numNodes hsy + 1 : ℕ) : ℝ)
         + Real.logb 2 ((numNodes (.node x hsx (.node y hsy hs)) : ℕ) : ℝ) := by
   by_cases hc : x < y
-  · have hsize : numNodes (.node x (.node y hsy hsx) hs) =
-        numNodes (.node x hsx (.node y hsy hs)) := by
-      simp only [numNodes_node]; omega
-    rw [link_eq_pos hc]
-    simp only [phiTree_node]
-    rw [hsize]
-    simp only [numNodes_node]
+  · simp only [link_eq_pos hc, phiTree_node, numNodes_node]
+    push_cast
     ring_nf
-  · have hsize : numNodes (.node y (.node x hsx hsy) hs) =
-        numNodes (.node x hsx (.node y hsy hs)) := by
-      simp only [numNodes_node]; omega
-    rw [link_eq_neg hc]
-    simp only [phiTree_node]
-    rw [hsize]
-    simp only [numNodes_node]
+  · simp only [link_eq_neg hc, phiTree_node, numNodes_node]
+    push_cast
     ring_nf
 
 /-- With `[LinearOrder α]`, for `x : α` and `hp : BinaryTree α`
@@ -294,23 +271,14 @@ theorem deltaPhi_insert [LinearOrder α] {hp : BinaryTree α} (x : α)
     (hr : isRoot hp) :
     phiTree (insert x hp) - phiTree hp ≤ Real.logb 2 ((numNodes hp : ℝ) + 1) := by
   cases hp with
-  | nil =>
-    rw [insert_eq, merge_leaf_right]
-    simp [phiTree_node, phiTree_leaf]
+  | nil => simp [insert_eq, merge_leaf_right, phiTree_node, phiTree_leaf]
   | node y hs r =>
-    rw [isRoot_node] at hr
-    subst hr
-    have hEq : phiTree (insert x (.node y hs .nil)) - phiTree (.node y hs .nil)
-        = Real.logb 2 ((numNodes hs + 2 : ℕ) : ℝ) := by
-      rw [insert_eq, merge_node_node, phiTree_link]
-      simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
-      ring_nf
-    rw [hEq]
-    have hsize : (numNodes (.node y hs .nil) : ℝ) + 1 = (numNodes hs + 2 : ℕ) := by
-      rw [numNodes_node, numNodes_leaf]
-      push_cast
-      ring
-    rw [hsize]
+    obtain rfl := (isRoot_node ..).mp hr
+    simp only [insert_eq, merge_node_node, phiTree_link, phiTree_node, phiTree_leaf, numNodes_node,
+      numNodes_leaf]
+    push_cast
+    ring_nf
+    rfl
 
 /-- With `[LinearOrder α]`, for `h1 h2 hs1 hs2 : BinaryTree α` and
 `x1 x2 : α` satisfying the equation hypotheses
@@ -326,36 +294,12 @@ theorem deltaPhi_merge [LinearOrder α] {h1 h2 : BinaryTree α} (hs1 hs2 : Binar
     (hh2 : h2 = .node x2 hs2 .nil) :
     phiTree (merge h1 h2) - phiTree h1 - phiTree h2
       ≤ Real.logb 2 ((numNodes h1 + numNodes h2 : ℕ) : ℝ) + 1 := by
-  subst hh1
-  subst hh2
-  have hEq : phiTree (merge (.node x1 hs1 .nil) (.node x2 hs2 .nil))
-      - phiTree (.node x1 hs1 .nil) - phiTree (.node x2 hs2 .nil)
-      = Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
-        + Real.logb 2 ((numNodes hs1 + numNodes hs2 + 2 : ℕ) : ℝ)
-        - Real.logb 2 ((numNodes hs1 + 1 : ℕ) : ℝ)
-        - Real.logb 2 ((numNodes hs2 + 1 : ℕ) : ℝ) := by
-    rw [merge_node_node, phiTree_link]
-    simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
-    ring_nf
-  rw [hEq]
-  have hsize : (numNodes (.node x1 hs1 .nil) + numNodes (.node x2 hs2 .nil) : ℕ)
-      = numNodes hs1 + numNodes hs2 + 2 := by
-    simp only [numNodes_node, numNodes_leaf]; omega
-  have hlog1 : Real.logb 2 ((numNodes hs1 + numNodes hs2 + 2 : ℕ) : ℝ)
-      = Real.logb 2 ((numNodes (.node x1 hs1 .nil) + numNodes (.node x2 hs2 .nil) : ℕ) : ℝ) := by
-    rw [hsize]
-  rw [hlog1]
-  have hkey : Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
-      ≤ Real.logb 2 ((numNodes hs1 + 1 : ℕ) : ℝ)
-        + Real.logb 2 ((numNodes hs2 + 1 : ℕ) : ℝ) + 1 := by
-    have h := Real.ld_le_2ld (Nat.cast_nonneg (numNodes hs1))
-      (Nat.cast_nonneg (numNodes hs2))
-    push_cast
-    rw [show (1 : ℝ) + numNodes hs1 + numNodes hs2 =
-        numNodes hs1 + numNodes hs2 + 1 by ring,
-      show (1 : ℝ) + numNodes hs1 = numNodes hs1 + 1 by ring,
-      show (1 : ℝ) + numNodes hs2 = numNodes hs2 + 1 by ring] at h
-    linarith
+  subst hh1 hh2
+  have h := Real.ld_le_2ld (Nat.cast_nonneg (numNodes hs1)) (Nat.cast_nonneg (numNodes hs2))
+  simp only [merge_node_node, phiTree_link, phiTree_node, phiTree_leaf, numNodes_node,
+    numNodes_leaf]
+  push_cast
+  ring_nf at h ⊢
   linarith
 
 /-- With `[LinearOrder α]`, for every `hs1 hs2 hs : BinaryTree α` and
@@ -373,13 +317,8 @@ theorem phiTree_pass1_diff [LinearOrder α] (hs1 hs2 hs : BinaryTree α) (x y : 
     phiTree (pass1 (.node x hs1 (.node y hs2 hs))) - phiTree (.node x hs1 (.node y hs2 hs))
       = phiTree (pass1 hs) + Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
         - phiTree hs - Real.logb 2 ((numNodes hs2 + numNodes hs + 1 : ℕ) : ℝ) := by
-  rw [pass1_cons2, phiTree_link]
-  have hsize : numNodes (.node x hs1 (.node y hs2 (pass1 hs)))
-      = numNodes (.node x hs1 (.node y hs2 hs)) := by
-    simp only [numNodes_node]
-    rw [size_pass1]
-  rw [hsize]
-  simp only [phiTree_node, numNodes_node]
+  simp only [pass1_cons2, phiTree_link, phiTree_node, numNodes_node, size_pass1]
+  push_cast
   ring_nf
 
 /-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
@@ -390,71 +329,26 @@ theorem phiTree_pass1_diff [LinearOrder α] (hs1 hs2 hs : BinaryTree α) (x y : 
 theorem deltaPhi_pass1 [LinearOrder α] (hs : BinaryTree α) :
     phiTree (pass1 hs) - phiTree hs
       ≤ 2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
-  induction hs using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil =>
-      rw [pass1_leaf, phiTree_leaf, len_leaf, numNodes_leaf]
-      norm_num [Real.logb_one]
-    | node x hs1 r =>
-      cases r with
-      | nil =>
-        rw [pass1_node_leaf, sub_self]
-        have hnonneg : 0 ≤ Real.logb 2 ((numNodes (.node x hs1 .nil) : ℝ) + 1) :=
-          Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) (by
-            have h0 : (0 : ℝ) ≤ (numNodes (.node x hs1 .nil) : ℝ) := by positivity
-            linarith)
-        have hlen : ((len (.node x hs1 .nil) : ℕ) : ℝ) = 1 := by
-          rw [len_node, len_leaf]; norm_num
-        rw [hlen]
-        linarith
-      | node y hs2 hs =>
-        have hlt : numNodes hs < numNodes (.node x hs1 (.node y hs2 hs)) := by
-          simp only [numNodes_node]; omega
-        have hIH := ih hs hlt
-        have hIH' : phiTree (pass1 hs) - phiTree hs
-            ≤ 2 * Real.logb 2 ((numNodes hs + 1 : ℕ) : ℝ) - (len hs : ℝ) + 2 := by
-          have hcast : ((numNodes hs + 1 : ℕ) : ℝ) = (numNodes hs : ℝ) + 1 := by
-            push_cast; ring
-          rw [hcast]
-          exact hIH
-        have hstep := phiTree_pass1_diff hs1 hs2 hs x y
-        have hsum := Real.ld_sum_inequality
-          (show (0 : ℝ) < ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ) from
-            Nat.cast_pos.mpr (by omega))
-          (show (0 : ℝ) < ((numNodes hs + 1 : ℕ) : ℝ) from
-            Nat.cast_pos.mpr (by omega))
-        have harg : ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
-            + ((numNodes hs + 1 : ℕ) : ℝ)
-            = ((numNodes hs1 + numNodes hs2 + numNodes hs + 2 : ℕ) : ℝ) := by
-          push_cast; ring
-        rw [harg] at hsum
-        have hmono1 : Real.logb 2 ((numNodes hs + 1 : ℕ) : ℝ)
-            ≤ Real.logb 2 ((numNodes hs2 + numNodes hs + 1 : ℕ) : ℝ) :=
-          Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-            (Nat.cast_pos.mpr (by omega))
-            (by push_cast
-                have h0 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
-                linarith)
-        have hsize : numNodes (.node x hs1 (.node y hs2 hs))
-            = numNodes hs1 + numNodes hs2 + numNodes hs + 2 := by
-          simp only [numNodes_node]; omega
-        have hmono2 : Real.logb 2 ((numNodes hs1 + numNodes hs2 + numNodes hs + 2 : ℕ) : ℝ)
-            ≤ Real.logb 2 ((numNodes (.node x hs1 (.node y hs2 hs)) : ℝ) + 1) := by
-          apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-            (Nat.cast_pos.mpr (by omega))
-          rw [hsize]
-          push_cast
-          have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
-          have h1 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
-          have h2 : (0 : ℝ) ≤ (numNodes hs : ℝ) := by positivity
-          linarith
-        have hgoal : (len (.node x hs1 (.node y hs2 hs)) : ℝ) = (len hs : ℝ) + 2 := by
-          have hlen : len (.node x hs1 (.node y hs2 hs)) = len hs + 2 := by
-            rw [len_node, len_node]; omega
-          rw [hlen]; push_cast; ring
-        rw [hgoal]
-        linarith [hstep, hIH', hsum, hmono1, hmono2]
+  induction hs using spinePairInduction with
+  | nil => simp [pass1_leaf, phiTree_leaf, len_leaf]
+  | single x l =>
+    have := logb_nonneg (a := (numNodes (.node x l .nil) : ℝ) + 1)
+      (le_add_of_nonneg_left (Nat.cast_nonneg _))
+    rw [pass1_node_leaf, sub_self, len_node, len_leaf]
+    push_cast
+    linarith
+  | pair x hs1 y hs2 hs ih =>
+    have hstep := phiTree_pass1_diff hs1 hs2 hs x y
+    have hsum := Real.ld_sum_inequality (x := numNodes hs1 + numNodes hs2 + 1)
+      (y := numNodes hs + 1) (by positivity) (by positivity)
+    have hmono1 := logb_mono (a := numNodes hs + 1) (b := numNodes hs2 + numNodes hs + 1)
+      (by positivity) (by linarith [(numNodes hs2).cast_nonneg (α := ℝ)])
+    have hmono2 := logb_mono (a := numNodes hs1 + numNodes hs2 + 1 + (numNodes hs + 1))
+      (b := (numNodes (.node x hs1 (.node y hs2 hs)) : ℝ) + 1) (by positivity)
+      (by simp only [numNodes_node]; push_cast; linarith)
+    rw [hstep, len_node, len_node]
+    push_cast
+    linarith
 
 /-- With `[LinearOrder α]`, for `hs : BinaryTree α` satisfying
 `hs ≠ .nil`,
@@ -463,69 +357,30 @@ theorem deltaPhi_pass1 [LinearOrder α] (hs : BinaryTree α) :
 `Amortized Complexity`, `ΔΦ_pass2`.) -/
 theorem deltaPhi_pass2 [LinearOrder α] {hs : BinaryTree α} (hne : hs ≠ .nil) :
     phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 (numNodes hs : ℝ) := by
-  induction hs using binaryTree_ind with
-  | step t ih =>
-    cases t with
+  induction hs with
+  | nil => exact absurd rfl hne
+  | node x hs1 hs' _ ih =>
+    cases hs' with
     | nil =>
-      exact absurd rfl hne
-    | node x hs1 hs' =>
-      cases hs' with
-      | nil =>
-        rw [pass2_cons, pass2_leaf, link_node_leaf, sub_self]
-        apply Real.logb_nonneg (by norm_num : (1 : ℝ) < 2)
-        rw [numNodes_node, numNodes_leaf]
-        push_cast
-        have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
-        linarith
-      | node y hs2 r =>
-        obtain ⟨hs3, a, hpass⟩ := pass2_struct (hs1 := hs2) (x := y) (hs := r)
-        have hne' : (BinaryTree.node y hs2 r : BinaryTree α) ≠ BinaryTree.nil := by simp
-        have hlt : numNodes (.node y hs2 r)
-            < numNodes (.node x hs1 (.node y hs2 r)) := by
-          simp only [numNodes_node]; omega
-        have hIH := ih (.node y hs2 r) hlt hne'
-        have hsizepass : numNodes (pass2 (.node y hs2 r)) = numNodes (.node y hs2 r) :=
-          size_pass2 _
-        rw [hpass] at hsizepass
-        simp only [numNodes_node, numNodes_leaf] at hsizepass
-        have heq : phiTree (pass2 (.node x hs1 (.node y hs2 r)))
-            - phiTree (.node x hs1 (.node y hs2 r))
-            = (phiTree (pass2 (.node y hs2 r)) - phiTree (.node y hs2 r))
-              + Real.logb 2 ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ)
-              - Real.logb 2 ((numNodes (.node y hs2 r) : ℕ) : ℝ) := by
-          rw [pass2_cons, hpass, phiTree_link]
-          have hsize2 : numNodes (.node x hs1 (.node a hs3 .nil))
-              = numNodes (.node x hs1 (.node y hs2 r)) := by
-            simp only [numNodes_node, numNodes_leaf]
-            omega
-          rw [hsize2]
-          simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
-          have hcast : ((numNodes hs1 + numNodes hs3 + 1 : ℕ) : ℝ)
-              = ((numNodes hs1 + (numNodes hs2 + numNodes r + 1) : ℕ) : ℝ) := by
-            exact_mod_cast
-              (by omega : numNodes hs1 + numNodes hs3 + 1
-                = numNodes hs1 + (numNodes hs2 + numNodes r + 1))
-          have hcast2 : ((numNodes hs3 + 0 + 1 : ℕ) : ℝ)
-              = ((numNodes hs2 + numNodes r + 1 : ℕ) : ℝ) := by
-            exact_mod_cast hsizepass
-          rw [hcast, hcast2]
-          ring_nf
-        rw [heq]
-        have hpos : (0 : ℝ) < ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ) := by
-          have h : (0 : ℕ) < numNodes hs1 + numNodes (.node y hs2 r) := by
-            rw [numNodes_node]; omega
-          exact_mod_cast h
-        have hle : ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ)
-            ≤ ((numNodes (.node x hs1 (.node y hs2 r)) : ℕ) : ℝ) := by
-          have hsizeh : numNodes (.node x hs1 (.node y hs2 r))
-              = numNodes hs1 + numNodes (.node y hs2 r) + 1 := by
-            simp only [numNodes_node]
-          rw [hsizeh]; push_cast
-          have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
-          have h1 : (0 : ℝ) ≤ (numNodes (.node y hs2 r) : ℝ) := by positivity
-          linarith
-        have hmono := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) hpos hle
-        linarith [hIH, hmono]
+      rw [pass2_cons, pass2_leaf, link_node_leaf, sub_self]
+      exact logb_nonneg (by simp)
+    | node y hs2 r =>
+      obtain ⟨hs3, a, hpass⟩ := pass2_struct (hs1 := hs2) (x := y) (hs := r)
+      have ih := ih (by simp)
+      have hsize := size_pass2 (.node y hs2 r)
+      rw [hpass] at ih hsize
+      have hcast : (numNodes hs3 : ℝ) = numNodes hs2 + numNodes r := by
+        simp only [numNodes_node, numNodes_leaf] at hsize
+        exact_mod_cast (by omega : numNodes hs3 = numNodes hs2 + numNodes r)
+      have hmono := logb_mono (a := (numNodes hs1 : ℝ) + (numNodes hs2 + numNodes r) + 1)
+        (b := numNodes (.node x hs1 (.node y hs2 r))) (by positivity)
+        (by simp only [numNodes_node]; push_cast; linarith)
+      rw [pass2_cons, hpass, phiTree_link]
+      simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf] at ih hmono ⊢
+      push_cast at ih hmono ⊢
+      rw [hcast] at ih ⊢
+      ring_nf at ih hmono ⊢
+      linarith
 
 /-- With `[LinearOrder α]`, for every `hs : BinaryTree α`, including
 `.nil`, `phiTree (pass2 hs) - phiTree hs ≤
@@ -535,18 +390,13 @@ Real.logb 2 ((numNodes hs : ℝ) + 1)`.
 theorem deltaPhi_pass2' [LinearOrder α] (hs : BinaryTree α) :
     phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 ((numNodes hs : ℝ) + 1) := by
   cases hs with
-  | nil =>
-    rw [pass2_leaf, phiTree_leaf, numNodes_leaf]
-    norm_num [Real.logb_one]
+  | nil => simp [pass2_leaf, phiTree_leaf]
   | node x hs1 hs' =>
-    have h := deltaPhi_pass2 (hs := .node x hs1 hs') (by simp)
-    have hmono : Real.logb 2 ((numNodes (.node x hs1 hs') : ℕ) : ℝ)
-        ≤ Real.logb 2 ((numNodes (.node x hs1 hs') : ℝ) + 1) := by
-      apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-        (Nat.cast_pos.mpr (by rw [numNodes_node]; omega))
-      have h0 : (0 : ℝ) ≤ (numNodes (.node x hs1 hs') : ℝ) := by positivity
-      linarith
-    linarith
+    refine (deltaPhi_pass2 (hs := .node x hs1 hs') (by simp)).trans
+      (logb_mono ?_ (by linarith))
+    simp only [numNodes_node]
+    push_cast
+    positivity
 
 /-- With `[LinearOrder α]`, for every `hs : BinaryTree α` and `x : α`,
 `phiTree (delMin (.node x hs .nil)) - phiTree (.node x hs .nil) ≤
@@ -558,17 +408,12 @@ the statement is `.nil`.
 theorem deltaPhi_delMin [LinearOrder α] (hs : BinaryTree α) (x : α) :
     phiTree (delMin (.node x hs .nil)) - phiTree (.node x hs .nil)
       ≤ 2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
-  have hEq : phiTree (pass2 (pass1 hs)) - phiTree (.node x hs .nil)
-      = phiTree (pass2 (pass1 hs)) - (Real.logb 2 ((numNodes hs : ℝ) + 1) + phiTree hs) := by
-    have hsize : (numNodes (.node x hs .nil) : ℝ) = (numNodes hs : ℝ) + 1 := by
-      rw [numNodes_node, numNodes_leaf]; push_cast; ring
-    rw [phiTree_node, hsize]
-    simp only [phiTree_leaf, add_zero]
-  rw [delMin_node, hEq]
+  have h1 := deltaPhi_pass1 hs
   have h2 := deltaPhi_pass2' (pass1 hs)
-  have h3 : numNodes (pass1 hs) = numNodes hs := size_pass1 hs
-  rw [h3] at h2
-  have h4 := deltaPhi_pass1 hs
+  rw [size_pass1] at h2
+  simp only [delMin_node, phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
+  push_cast
+  simp only [add_zero]
   linarith
 
 /-- With `[LinearOrder α]`, for every `t : BinaryTree α`,
@@ -576,40 +421,25 @@ theorem deltaPhi_delMin [LinearOrder α] (hs : BinaryTree α) (x : α) :
 (`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
 `Amortized Complexity`, `len_link`.) -/
 theorem len_link [LinearOrder α] (t : BinaryTree α) : len (link t) ≤ len t := by
-  cases t with
-  | nil => simp [link_leaf]
-  | node x hsx r =>
-    cases r with
-    | nil => simp [link_node_leaf]
-    | node y hsy hs =>
-      by_cases hc : x < y
-      · rw [link_eq_pos hc]
-        simp only [len_node]; omega
-      · rw [link_eq_neg hc]
-        simp only [len_node]; omega
+  match t with
+  | .nil | .node _ _ .nil => rfl
+  | .node x l (.node y m r) =>
+    obtain ⟨_, _, h⟩ := link_struct (hsx := l) (x := x) (hsy := m) (y := y) (hs := r)
+    rw [h, len_node, len_node, len_node]
+    omega
 
 /-- With `[LinearOrder α]`, for every `h : BinaryTree α`,
 `len (pass1 h) ≤ len h` in `ℕ`.
 (`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
 `Amortized Complexity`, `pass1_len`.) -/
 theorem pass1_len [LinearOrder α] (h : BinaryTree α) : len (pass1 h) ≤ len h := by
-  induction h using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil => simp [pass1_leaf]
-    | node x l r =>
-      cases r with
-      | nil => simp [pass1_node_leaf]
-      | node y m r' =>
-        rw [pass1_cons2]
-        have hlt : numNodes r' < numNodes (.node x l (.node y m r')) := by
-          simp only [numNodes_node]; omega
-        have hIH := ih r' hlt
-        calc len (link (.node x l (.node y m (pass1 r'))))
-            ≤ len (.node x l (.node y m (pass1 r'))) := len_link _
-          _ = 2 + len (pass1 r') := by simp only [len_node]; omega
-          _ ≤ 2 + len r' := by omega
-          _ = len (.node x l (.node y m r')) := by simp only [len_node]; omega
+  induction h using spinePairInduction with
+  | nil | single => rfl
+  | pair x l y m hs ih =>
+    rw [pass1_cons2]
+    refine (len_link _).trans ?_
+    simp only [len_node]
+    omega
 
 /-! ### Assigned time functions and amortized bounds -/
 
@@ -703,26 +533,12 @@ theorem Tinsert_eq_zero (x : α) (h : BinaryTree α) : Tinsert x h = 0 := rfl
 `Amortized Complexity`.) -/
 theorem Tpass2_pass1_add_Tpass1 [LinearOrder α] (hs : BinaryTree α) :
     Tpass2 (pass1 hs) + Tpass1 hs ≤ len hs + 2 := by
-  induction hs using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil =>
-      rw [pass1_leaf, Tpass2_leaf, Tpass1_leaf, len_leaf]
-    | node x l r =>
-      cases r with
-      | nil =>
-        rw [pass1_node_leaf, Tpass1_node_leaf, Tpass2_cons, Tpass2_leaf, len_node,
-          len_leaf]
-      | node y m r' =>
-        rw [pass1_cons2, Tpass1_cons2]
-        obtain ⟨l', a, hlink⟩ := link_struct (hsx := l) (x := x) (hsy := m) (y := y)
-          (hs := pass1 r')
-        rw [hlink, Tpass2_cons]
-        have hlt : numNodes r' < numNodes (.node x l (.node y m r')) := by
-          simp only [numNodes_node]; omega
-        have hIH := ih r' hlt
-        rw [len_node, len_node]
-        omega
+  induction hs using spinePairInduction with
+  | nil | single => rfl
+  | pair x l y m hs ih =>
+    obtain ⟨_, _, hlink⟩ := link_struct (hsx := l) (x := x) (hsy := m) (y := y) (hs := pass1 hs)
+    rw [pass1_cons2, Tpass1_cons2, hlink, Tpass2_cons, len_node, len_node]
+    omega
 
 /-- With `[LinearOrder α]`, for `x : α` and `h : BinaryTree α`
 satisfying `isRoot h`,
@@ -741,9 +557,8 @@ theorem A_insert [LinearOrder α] (x : α) {h : BinaryTree α} (hr : isRoot h) :
 (Derived here.) -/
 theorem logb_nonneg_size_add (a b : BinaryTree α) :
     0 ≤ Real.logb 2 (((numNodes a + numNodes b + 1 : ℕ) : ℝ)) :=
-  Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) (by
-    have h : (1 : ℕ) ≤ numNodes a + numNodes b + 1 := by omega
-    exact_mod_cast h)
+  logb_nonneg (by push_cast; linarith [(numNodes a).cast_nonneg (α := ℝ),
+    (numNodes b).cast_nonneg (α := ℝ)])
 
 /-- With `[LinearOrder α]`, for `h1 h2 : BinaryTree α` satisfying
 `isRoot h1` and `isRoot h2`,
@@ -757,33 +572,21 @@ theorem A_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (Tmerge h1 h2 : ℝ) + phiTree (merge h1 h2) - phiTree h1 - phiTree h2
       ≤ Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1 := by
   rw [Tmerge_eq_zero, Nat.cast_zero, zero_add]
-  cases h1 with
-  | nil =>
-    rw [merge_leaf_left, phiTree_leaf, sub_zero, sub_self]
-    have hnonneg := logb_nonneg_size_add (.nil : BinaryTree α) h2
+  have hnonneg := logb_nonneg_size_add h1 h2
+  rcases h1 with _ | ⟨x1, hs1, r1⟩
+  · rw [merge_leaf_left, phiTree_leaf]
     linarith
-  | node x1 hs1 r1 =>
-    cases h2 with
-    | nil =>
-      rw [merge_leaf_right, phiTree_leaf, sub_zero, sub_self]
-      have hnonneg := logb_nonneg_size_add (.node x1 hs1 r1) (.nil : BinaryTree α)
-      linarith
-    | node x2 hs2 r2 =>
-      rw [isRoot_node] at h1r h2r
-      subst h1r
-      subst h2r
-      have hmerge := deltaPhi_merge hs1 hs2 x1 x2 rfl rfl
-      have hmono : Real.logb 2 (((numNodes (.node x1 hs1 .nil)
-              + numNodes (.node x2 hs2 .nil) : ℕ) : ℝ))
-          ≤ Real.logb 2 (((numNodes (.node x1 hs1 .nil)
-              + numNodes (.node x2 hs2 .nil) + 1 : ℕ) : ℝ)) := by
-        apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-          (Nat.cast_pos.mpr (by rw [numNodes_node, numNodes_leaf]; omega))
-        push_cast
-        have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
-        have h1 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
-        linarith
-      linarith
+  rcases h2 with _ | ⟨x2, hs2, r2⟩
+  · rw [merge_leaf_right, phiTree_leaf]
+    linarith
+  obtain rfl := (isRoot_node ..).mp h1r
+  obtain rfl := (isRoot_node ..).mp h2r
+  refine (deltaPhi_merge hs1 hs2 x1 x2 rfl rfl).trans (add_le_add_left (logb_mono ?_ ?_) 1)
+  · simp only [numNodes_node]
+    push_cast
+    positivity
+  · push_cast
+    linarith
 
 /-- With `[LinearOrder α]`, for `h : BinaryTree α` satisfying
 `isRoot h`,
@@ -795,33 +598,18 @@ theorem A_delMin [LinearOrder α] {h : BinaryTree α} (hr : isRoot h) :
     (TdelMin h : ℝ) + phiTree (delMin h) - phiTree h
       ≤ 2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4 := by
   cases h with
-  | nil =>
-    rw [delMin_leaf, TdelMin_leaf, phiTree_leaf, numNodes_leaf]
-    norm_num [Real.logb_one]
+  | nil => simp [delMin_leaf, TdelMin_leaf, phiTree_leaf]
   | node x hs r =>
-    rw [isRoot_node] at hr
-    subst hr
-    rw [delMin_node, TdelMin_node]
-    have hT := Tpass2_pass1_add_Tpass1 hs
+    obtain rfl := (isRoot_node ..).mp hr
+    have hT : (Tpass2 (pass1 hs) + Tpass1 hs : ℝ) ≤ len hs + 2 := by
+      exact_mod_cast Tpass2_pass1_add_Tpass1 hs
     have hphi := deltaPhi_delMin hs x
-    rw [delMin_node] at hphi
-    have hmono : Real.logb 2 ((numNodes hs : ℝ) + 1)
-        ≤ Real.logb 2 ((numNodes (.node x hs .nil) : ℝ) + 1) := by
-      apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity)
-      rw [numNodes_node, numNodes_leaf]
-      push_cast
-      have h0 : (0 : ℝ) ≤ (numNodes hs : ℝ) := by positivity
-      have h1 : (0 : ℝ) ≤ (numNodes (.nil : BinaryTree α) : ℝ) := by positivity
-      linarith
-    have hcast : ((Tpass1 hs + Tpass2 (pass1 hs) : ℕ) : ℝ)
-        = (Tpass1 hs : ℝ) + (Tpass2 (pass1 hs) : ℝ) := by push_cast; ring
-    have hT' : (Tpass1 hs : ℝ) + (Tpass2 (pass1 hs) : ℝ) ≤ (len hs : ℝ) + 2 := by
-      have hTnat : Tpass1 hs + Tpass2 (pass1 hs) ≤ len hs + 2 := by
-        rw [Nat.add_comm]; exact hT
-      exact_mod_cast hTnat
-    have hlen : (0 : ℝ) ≤ (len hs : ℝ) := by positivity
-    rw [hcast]
-    linarith [hphi, hT', hmono, hlen]
+    have hmono := logb_mono (a := (numNodes hs : ℝ) + 1)
+      (b := (numNodes (.node x hs .nil) : ℝ) + 1) (by positivity)
+      (by simp only [numNodes_node]; push_cast; linarith)
+    rw [TdelMin_node]
+    push_cast
+    linarith
 
 /-! ### Operation histories -/
 
@@ -1095,21 +883,13 @@ def szHeap : Heap α → ℕ
 
 theorem szList_eq_sizeHpList (hs : List (Hp α)) :
     szList hs = sizeHpList hs := by
-  induction hs using List_size_ind with
-  | step hs ih =>
-    cases hs with
-    | nil => rw [szList_nil, sizeHpList_nil]
-    | cons h hs =>
-      obtain ⟨x, hsl⟩ := h
-      rw [szList_cons, sizeHpList_cons, sizeHp_eq]
-      have ih1 := ih hsl
-      have ih2 := ih hs
-      have hsz1 : sizeHpList hsl < sizeHpList (.mk x hsl :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; omega
-      have hsz2 : sizeHpList hs < sizeHpList (.mk x hsl :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x hsl); omega
-      rw [ih hsl hsz1, ih hs hsz2]
-      omega
+  match hs with
+  | [] => rw [szList_nil, sizeHpList_nil]
+  | .mk x hsl :: hs' =>
+    have := szList_eq_sizeHpList hsl
+    have := szList_eq_sizeHpList hs'
+    rw [szList_cons, sizeHpList_cons, sizeHp_eq]
+    omega
 
 theorem szHp_eq_sizeHp (h : Hp α) : szHp h = sizeHp h := by
   obtain ⟨x, hs⟩ := h
@@ -1167,41 +947,192 @@ theorem phiList_singleton (h : Hp α) : phiList [h] = phiHp h := by
   obtain ⟨x, hs⟩ := h
   simp [phiList_cons, phiList_nil, phiHp_eq, szList_nil]
 
-theorem phiList_nonneg (hs : List (Hp α)) : 0 ≤ phiList hs := by
+/-! ### Pairing heaps as binary trees -/
+
+/- The mutually defined maps to Mathlib `BinaryTree α`:
+`trees [] = .nil`,
+`trees (.mk x lhs :: rhs) = .node x (trees lhs) (trees rhs)`, and
+`treeHp (.mk x hs) = .node x (trees hs) .nil`. The node arguments are
+in Mathlib's order: value, left subtree, right subtree.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+§23.3, `trees`.) -/
+mutual
+def trees : List (Hp α) → BinaryTree α
+  | [] => .nil
+  | .mk x lhs :: rhs => .node x (trees lhs) (trees rhs)
+def treeHp : Hp α → BinaryTree α
+  | .mk x hs => .node x (trees hs) .nil
+end
+
+theorem trees_nil : trees ([] : List (Hp α)) = BinaryTree.nil := by
+  simp [trees]
+
+theorem trees_cons (x : α) (lhs rhs : List (Hp α)) :
+    trees (.mk x lhs :: rhs) = BinaryTree.node x (trees lhs) (trees rhs) := by
+  simp [trees]
+
+/-- For every `hs : List (Hp α)`,
+`numNodes (trees hs) = szList hs` in `ℕ`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
+where `sz hs = |trees hs|` is given as an alternative definition;
+here `szList` is defined recursively, so the declaration is this
+proved equation.) -/
+theorem numNodes_trees (hs : List (Hp α)) :
+    numNodes (trees hs) = szList hs := by
   induction hs using List_size_ind with
   | step hs ih =>
     cases hs with
-    | nil => rw [phiList_nil]
+    | nil => rw [trees_nil, Tree.numNodes_leaf, szList_nil]
     | cons h hs =>
-      obtain ⟨x, hsl⟩ := h
-      rw [phiList_cons]
-      have hsz1 : sizeHpList hsl < sizeHpList (.mk x hsl :: hs) := by
+      obtain ⟨x, lhs⟩ := h
+      have hsz1 : sizeHpList lhs < sizeHpList (.mk x lhs :: hs) := by
         rw [sizeHpList_cons, sizeHp_eq]; omega
-      have hsz2 : sizeHpList hs < sizeHpList (.mk x hsl :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x hsl); omega
-      have ih1 := ih hsl hsz1
-      have ih2 := ih hs hsz2
-      have hlog : 0 ≤ Real.logb 2 ((szList hsl : ℝ) + (szList hs : ℝ) + 1) := by
-        apply Real.logb_nonneg (by norm_num)
-        have h1 : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
-        have h2 : (0 : ℝ) ≤ (szList hsl : ℝ) := by positivity
-        linarith
-      linarith
+      have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
+        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
+      rw [trees_cons, Tree.numNodes_node, ih lhs hsz1, ih hs hsz2, szList_cons]
 
-theorem phiHp_nonneg (h : Hp α) : 0 ≤ phiHp h := by
+/-- For every `hs : List (Hp α)`,
+`Tree.phiTree (trees hs) = phiList hs`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
+in the derivation of the potential through `trees`; here `phiList`
+and `Tree.phiTree` are defined separately, so the declaration is
+this proved equation.) -/
+theorem phiTree_trees (hs : List (Hp α)) :
+    Tree.phiTree (trees hs) = phiList hs := by
+  induction hs using List_size_ind with
+  | step hs ih =>
+    cases hs with
+    | nil => rw [trees_nil, Tree.phiTree_leaf, phiList_nil]
+    | cons h hs =>
+      obtain ⟨x, lhs⟩ := h
+      have hsz1 : sizeHpList lhs < sizeHpList (.mk x lhs :: hs) := by
+        rw [sizeHpList_cons, sizeHp_eq]; omega
+      have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
+        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
+      have hsize : numNodes (BinaryTree.node x (trees lhs) (trees hs)) =
+          szList lhs + szList hs + 1 := by
+        rw [Tree.numNodes_node, numNodes_trees, numNodes_trees]
+      rw [trees_cons, Tree.phiTree_node, ih lhs hsz1, ih hs hsz2, phiList_cons]
+      have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees lhs) (trees hs)) : ℝ)) =
+          Real.logb 2 ((szList lhs : ℝ) + (szList hs : ℝ) + 1) := by
+        congr 1
+        rw [hsize]
+        push_cast
+        ring
+      rw [hlog]
+      ac_rfl
+
+/-- For every `h : Hp α`, `szHp h = numNodes (treeHp h)` in `ℕ`.
+(Derived here from the `trees` representation in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, §23.3.) -/
+theorem szHp_tree (h : Hp α) : szHp h = numNodes (treeHp h) := by
   obtain ⟨x, hs⟩ := h
-  rw [phiHp_eq]
-  have h1 := phiList_nonneg hs
-  have h2 : 0 ≤ Real.logb 2 ((szList hs : ℝ) + 1) := by
-    apply Real.logb_nonneg (by norm_num)
-    have : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
-    linarith
-  linarith
+  change szHp (.mk x hs) = numNodes (BinaryTree.node x (trees hs) BinaryTree.nil)
+  rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees, szHp_eq]
 
-theorem phiHeap_nonneg (ho : Heap α) : 0 ≤ phiHeap ho := by
+/-- For every `h : Hp α`, `phiHp h = Tree.phiTree (treeHp h)`.
+(Derived here from the `trees` representation in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, §23.3.) -/
+theorem phiHp_tree (h : Hp α) : phiHp h = Tree.phiTree (treeHp h) := by
+  obtain ⟨x, hs⟩ := h
+  change phiHp (.mk x hs) = Tree.phiTree (BinaryTree.node x (trees hs) BinaryTree.nil)
+  rw [Tree.phiTree_node, Tree.phiTree_leaf, phiTree_trees, phiHp_eq]
+  have hsize : numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) = szList hs + 1 := by
+    rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees]
+  have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) : ℝ)) =
+      Real.logb 2 ((szList hs : ℝ) + 1) := by
+    congr 1
+    rw [hsize]
+    push_cast
+    ring
+  rw [hlog]
+  ring
+
+/-- For any element type `α`, map `none : Heap α` to the empty tree and `some h` to `treeHp h`. -/
+private def treeHeap : Heap α → BinaryTree α
+  | none => .nil
+  | some h => treeHp h
+
+private theorem szHeap_tree (ho : Heap α) : szHeap ho = numNodes (treeHeap ho) := by
   cases ho with
-  | none => simp
-  | some h => simpa using phiHp_nonneg h
+  | none => rfl
+  | some h => exact szHp_tree h
+
+private theorem phiHeap_tree (ho : Heap α) : phiHeap ho = Tree.phiTree (treeHeap ho) := by
+  cases ho with
+  | none => rfl
+  | some h => exact phiHp_tree h
+
+private theorem isRoot_treeHeap (ho : Heap α) : Tree.isRoot (treeHeap ho) := by
+  rcases ho with _ | ⟨x, hs⟩
+  · trivial
+  · rfl
+
+private theorem len_trees (hs : List (Hp α)) : Tree.len (trees hs) = hs.length := by
+  induction hs with
+  | nil => rw [trees_nil, Tree.len_leaf, List.length_nil]
+  | cons h hs ih =>
+    obtain ⟨x, l⟩ := h
+    rw [trees_cons, Tree.len_node, ih, List.length_cons, Nat.add_comm]
+
+private theorem treeHp_eq (h : Hp α) : treeHp h = trees [h] := by
+  obtain ⟨x, hs⟩ := h
+  rw [trees_cons, trees_nil]
+  rfl
+
+private theorem trees_link [LinearOrder α] (h1 h2 : Hp α) (hs : List (Hp α)) :
+    trees (link h1 h2 :: hs) = Tree.link (trees (h1 :: h2 :: hs)) := by
+  obtain ⟨x1, hs1⟩ := h1
+  obtain ⟨x2, hs2⟩ := h2
+  by_cases hc : x1 < x2
+  · simp only [link_eq_pos hc, trees_cons, Tree.link_eq_pos hc]
+  · simp only [link_eq_neg hc, trees_cons, Tree.link_eq_neg hc]
+
+private theorem trees_pass1 [LinearOrder α] (hs : List (Hp α)) :
+    trees (pass1 hs) = Tree.pass1 (trees hs) := by
+  induction hs using List.twoStepInduction with
+  | nil => rw [pass1_nil, trees_nil, Tree.pass1_leaf]
+  | singleton h =>
+    obtain ⟨x, hs⟩ := h
+    rw [pass1_single, trees_cons, trees_nil, Tree.pass1_node_leaf]
+  | cons_cons h1 h2 hs ih _ =>
+    obtain ⟨x1, hs1⟩ := h1
+    obtain ⟨x2, hs2⟩ := h2
+    simp only [pass1_cons2, trees_link, trees_cons, Tree.pass1_cons2, ih]
+
+private theorem treeHeap_pass2 [LinearOrder α] (hs : List (Hp α)) :
+    treeHeap (pass2 hs) = Tree.pass2 (trees hs) := by
+  induction hs with
+  | nil => rw [trees_nil]; rfl
+  | cons h hs ih =>
+    obtain ⟨x, l⟩ := h
+    rw [trees_cons, Tree.pass2_cons, ← ih, pass2_cons]
+    rcases pass2 hs with _ | ⟨y, m⟩
+    · rfl
+    · change treeHp (link (.mk x l) (.mk y m)) = _
+      rw [treeHp_eq, trees_link]
+      simp only [trees_cons, trees_nil]
+      rfl
+
+private theorem treeHeap_insert [LinearOrder α] (x : α) (ho : Heap α) :
+    treeHeap (insert x ho) = Tree.insert x (treeHeap ho) := by
+  rcases ho with _ | ⟨y, m⟩
+  · change treeHp (.mk x []) = _
+    rw [treeHp_eq, trees_cons, trees_nil]
+    rfl
+  · change treeHp (link (.mk x []) (.mk y m)) = _
+    rw [treeHp_eq, trees_link]
+    simp only [trees_cons, trees_nil]
+    rfl
+
+theorem phiList_nonneg (hs : List (Hp α)) : 0 ≤ phiList hs :=
+  phiTree_trees hs ▸ Tree.phiTree_nonneg _
+
+theorem phiHp_nonneg (h : Hp α) : 0 ≤ phiHp h :=
+  phiHp_tree h ▸ Tree.phiTree_nonneg _
+
+theorem phiHeap_nonneg (ho : Heap α) : 0 ≤ phiHeap ho :=
+  phiHeap_tree ho ▸ Tree.phiTree_nonneg _
 
 /-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
 `szList (hps (link h1 h2)) = szHp h1 + szHp h2 - 1` in `ℕ`.
@@ -1211,25 +1142,15 @@ theorem szList_hps_link [LinearOrder α] (h1 h2 : Hp α) :
     szList (hps (link h1 h2)) = szHp h1 + szHp h2 - 1 := by
   obtain ⟨x1, hs1⟩ := h1
   obtain ⟨x2, hs2⟩ := h2
-  by_cases hc : x1 < x2
-  · rw [link_eq_pos hc]
-    change szList (.mk x2 hs2 :: hs1) = _
-    rw [szList_cons, szHp_eq, szHp_eq]
-    omega
-  · rw [link_eq_neg hc]
-    change szList (.mk x1 hs1 :: hs2) = _
-    rw [szList_cons, szHp_eq, szHp_eq]
-    omega
+  rw [link]
+  split <;> simp only [hps_mk, szList_cons, szHp_eq] <;> omega
 
 theorem szHp_link [LinearOrder α] (h1 h2 : Hp α) :
     szHp (link h1 h2) = szHp h1 + szHp h2 := by
   obtain ⟨x1, hs1⟩ := h1
   obtain ⟨x2, hs2⟩ := h2
-  by_cases hc : x1 < x2
-  · rw [link_eq_pos hc, szHp_eq, szList_cons, szHp_eq, szHp_eq]
-    omega
-  · rw [link_eq_neg hc, szHp_eq, szList_cons, szHp_eq, szHp_eq]
-    omega
+  rw [link]
+  split <;> simp only [szList_cons, szHp_eq] <;> omega
 
 /-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
 `phiHp (link h1 h2) = phiList (hps h1) + phiList (hps h2) +
@@ -1244,50 +1165,14 @@ theorem phiHp_link [LinearOrder α] (h1 h2 : Hp α) :
         Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ)) := by
   obtain ⟨x1, hs1⟩ := h1
   obtain ⟨x2, hs2⟩ := h2
-  by_cases hc : x1 < x2
-  · rw [link_eq_pos hc]
-    show phiHp (.mk x1 (.mk x2 hs2 :: hs1)) = _
-    rw [phiHp_eq, phiList_cons]
-    have hsz : szList (.mk x2 hs2 :: hs1) + 1 = szHp (.mk x1 hs1) + szHp (.mk x2 hs2) := by
-      rw [szList_cons, szHp_eq, szHp_eq]; omega
-    have hlog2 : Real.logb 2 ((szList (.mk x2 hs2 :: hs1) : ℝ) + 1) =
-        Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-      congr 1
-      have : ((szList (.mk x2 hs2 :: hs1) : ℝ) + 1) =
-          ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-        have hsz' : szList (.mk x2 hs2 :: hs1) + 1 = szHp (.mk x1 hs1) + szHp (.mk x2 hs2) := hsz
-        have := congrArg (fun n : ℕ => (n : ℝ)) hsz'
-        push_cast at this
-        linarith
-      exact this
-    have hlog1 : Real.logb 2 ((szList hs2 : ℝ) + (szList hs1 : ℝ) + 1) =
-        Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) - 1) := by
-      congr 1
-      rw [szHp_eq, szHp_eq]
-      push_cast
-      ring
-    rw [hlog2, hlog1]
-    ac_rfl
-  · rw [link_eq_neg hc]
-    show phiHp (.mk x2 (.mk x1 hs1 :: hs2)) = _
-    rw [phiHp_eq, phiList_cons]
-    have hsz : szList (.mk x1 hs1 :: hs2) + 1 = szHp (.mk x1 hs1) + szHp (.mk x2 hs2) := by
-      rw [szList_cons, szHp_eq, szHp_eq]; omega
-    have hlog2 : Real.logb 2 ((szList (.mk x1 hs1 :: hs2) : ℝ) + 1) =
-        Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-      congr 1
-      have hsz' : szList (.mk x1 hs1 :: hs2) + 1 = szHp (.mk x1 hs1) + szHp (.mk x2 hs2) := hsz
-      have := congrArg (fun n : ℕ => (n : ℝ)) hsz'
-      push_cast at this
-      linarith
-    have hlog1 : Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) =
-        Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) - 1) := by
-      congr 1
-      rw [szHp_eq, szHp_eq]
-      push_cast
-      ring
-    rw [hlog2, hlog1]
-    ac_rfl
+  rw [link]
+  split <;> simp only [phiHp_eq, phiList_cons, szList_cons, szHp_eq, hps_mk] <;> push_cast <;>
+    ring_nf
+
+private theorem phiHp_eq_hps (h : Hp α) :
+    phiHp h = phiList (hps h) + Real.logb 2 (szHp h : ℝ) := by
+  obtain ⟨x, hs⟩ := h
+  simp [phiHp_eq, szHp_eq]
 
 /-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
 `phiHp (link h1 h2) - phiHp h1 - phiHp h2 ≤
@@ -1297,37 +1182,12 @@ theorem phiHp_link [LinearOrder α] (h1 h2 : Hp α) :
 theorem deltaPhi_link [LinearOrder α] (h1 h2 : Hp α) :
     phiHp (link h1 h2) - phiHp h1 - phiHp h2 ≤
       2 * Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ)) := by
-  obtain ⟨x1, hs1⟩ := h1
-  obtain ⟨x2, hs2⟩ := h2
-  have hphi := phiHp_link (.mk x1 hs1) (.mk x2 hs2)
-  have hphi1 : phiHp (.mk x1 hs1) = phiList hs1 + Real.logb 2 ((szHp (.mk x1 hs1) : ℝ)) := by
-    rw [phiHp_eq]
-    congr 1
-    rw [szHp_eq]
-    push_cast
-    ring
-  have hphi2 : phiHp (.mk x2 hs2) = phiList hs2 + Real.logb 2 ((szHp (.mk x2 hs2) : ℝ)) := by
-    rw [phiHp_eq]
-    congr 1
-    rw [szHp_eq]
-    push_cast
-    ring
-  have h1p : 0 < szHp (.mk x1 hs1) := szHp_pos _
-  have h2p : 0 < szHp (.mk x2 hs2) := szHp_pos _
-  have hsum : (0 : ℝ) < (szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) := by positivity
-  have h1pr : (1 : ℝ) ≤ (szHp (.mk x1 hs1) : ℝ) := by exact_mod_cast h1p
-  have h2pr : (1 : ℝ) ≤ (szHp (.mk x2 hs2) : ℝ) := by exact_mod_cast h2p
-  have hlog1 : Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) - 1) ≤
-      Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-    rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by linarith) hsum]
-    linarith
-  have hlog2 : 0 ≤ Real.logb 2 ((szHp (.mk x1 hs1) : ℝ)) := by
-    apply Real.logb_nonneg (by norm_num); exact_mod_cast h1p
-  have hlog3 : 0 ≤ Real.logb 2 ((szHp (.mk x2 hs2) : ℝ)) := by
-    apply Real.logb_nonneg (by norm_num); exact_mod_cast h2p
-  rw [show hps (.mk x1 hs1) = hs1 from rfl, show hps (.mk x2 hs2) = hs2 from rfl] at hphi
-  rw [hphi, hphi1, hphi2]
-  linarith
+  have hp1 : (1 : ℝ) ≤ szHp h1 := by exact_mod_cast szHp_pos h1
+  have hp2 : (1 : ℝ) ≤ szHp h2 := by exact_mod_cast szHp_pos h2
+  have hmono := Tree.logb_mono (a := (szHp h1 : ℝ) + szHp h2 - 1)
+    (b := (szHp h1 : ℝ) + szHp h2) (by linarith) (by linarith)
+  rw [phiHp_link, phiHp_eq_hps, phiHp_eq_hps]
+  linarith [Tree.logb_nonneg hp1, Tree.logb_nonneg hp2]
 
 /-- With `[LinearOrder α]`, for every `x : α` and `ho : Heap α`,
 `phiHeap (insert x ho) - phiHeap ho ≤
@@ -1336,56 +1196,14 @@ Real.logb 2 ((szHeap ho : ℝ) + 1)`.
 `Amortized Complexity`, `ΔΦ_insert`.) -/
 theorem deltaPhi_insert [LinearOrder α] (x : α) (ho : Heap α) :
     phiHeap (insert x ho) - phiHeap ho ≤ Real.logb 2 ((szHeap ho : ℝ) + 1) := by
-  cases ho with
-  | none =>
-    change phiHeap (some (.mk x [])) - phiHeap none ≤ Real.logb 2 ((szHeap none : ℝ) + 1)
-    rw [phiHeap_none, szHeap_none, phiHeap_some, phiHp_eq, phiList_nil, szList_nil]
-    simp
-  | some h =>
-    obtain ⟨r, hs⟩ := h
-    change phiHeap (some (link (.mk x []) (.mk r hs))) - phiHeap (some (.mk r hs)) ≤ _
-    rw [phiHeap_some, phiHeap_some, szHeap_some]
-    have hlink := phiHp_link (.mk x []) (.mk r hs)
-    have hphi : phiHp (.mk r hs) = phiList hs + Real.logb 2 ((szHp (.mk r hs) : ℝ)) := by
-      rw [phiHp_eq]
-      congr 1
-      rw [szHp_eq]
-      push_cast
-      ring
-    have hsz1 : szHp (.mk x []) = 1 := by rw [szHp_eq, szList_nil]
-    have hlist : phiList (hps (.mk x [])) = 0 := by
-      rw [show hps (.mk x []) = [] from rfl, phiList_nil]
-    rw [hlink, hlist, hsz1, hphi, show hps (.mk r hs) = hs from rfl]
-    simp only [Nat.cast_one]
-    have hpos : (0 : ℝ) < (szHp (.mk r hs) : ℝ) := by
-      have := szHp_pos (.mk r hs); exact_mod_cast this
-    have hlog : Real.logb 2 ((1 : ℝ) + (szHp (.mk r hs) : ℝ) - 1) =
-        Real.logb 2 ((szHp (.mk r hs) : ℝ)) := by
-      congr 1; ring
-    rw [hlog]
-    have hlog2 : Real.logb 2 ((1 : ℝ) + (szHp (.mk r hs) : ℝ)) =
-        Real.logb 2 ((szHp (.mk r hs) : ℝ) + 1) := by
-      congr 1; ring
-    rw [hlog2]
-    linarith
+  rw [phiHeap_tree, phiHeap_tree, szHeap_tree, treeHeap_insert]
+  exact Tree.deltaPhi_insert x (isRoot_treeHeap ho)
 
 /-! ### Size lemmas for the passes and a link-potential equation -/
 
 theorem szList_pass1 [LinearOrder α] (hs : List (Hp α)) :
     szList (pass1 hs) = szList hs := by
-  induction hs using List.twoStepInduction with
-  | nil => rfl
-  | singleton h => rfl
-  | cons_cons h1 h2 hs ih _ =>
-    obtain ⟨x1, hs1⟩ := h1
-    obtain ⟨x2, hs2⟩ := h2
-    by_cases hc : x1 < x2
-    · rw [pass1_cons2, link_eq_pos hc, szList_cons, szList_cons, ih, szList_cons,
-        szList_cons]
-      omega
-    · rw [pass1_cons2, link_eq_neg hc, szList_cons, szList_cons, ih, szList_cons,
-        szList_cons]
-      omega
+  rw [← numNodes_trees, trees_pass1, Tree.size_pass1, numNodes_trees]
 
 /-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
 `phiList (hps (link h1 h2)) = phiList (hps h1) + phiList (hps h2) +
@@ -1395,47 +1213,13 @@ theorem phiList_hps_link [LinearOrder α] (h1 h2 : Hp α) :
     phiList (hps (link h1 h2)) =
       phiList (hps h1) + phiList (hps h2) +
         Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ) - 1) := by
-  have hphi := phiHp_link h1 h2
-  have hphi2 : phiHp (link h1 h2) =
-      phiList (hps (link h1 h2)) +
-        Real.logb 2 ((szList (hps (link h1 h2)) : ℝ) + 1) := by
-    cases hlk : link h1 h2 with
-    | mk x hs => rfl
-  have hsz : szList (hps (link h1 h2)) + 1 = szHp h1 + szHp h2 := by
-    have h := szList_hps_link h1 h2
-    have h1p : 0 < szHp h1 := szHp_pos h1
-    have h2p : 0 < szHp h2 := szHp_pos h2
-    omega
-  have hlog : Real.logb 2 ((szList (hps (link h1 h2)) : ℝ) + 1) =
-      Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ)) := by
-    congr 1
-    have := congrArg (fun n : ℕ => (n : ℝ)) hsz
-    push_cast at this
-    linarith
-  rw [hphi2, hlog] at hphi
-  linarith
+  have h := phiHp_link h1 h2
+  rw [phiHp_eq_hps, szHp_link, Nat.cast_add] at h
+  exact add_right_cancel h
 
 theorem szList_pass2 [LinearOrder α] (hs : List (Hp α)) :
     szHeap (pass2 hs) = szList hs := by
-  induction hs with
-  | nil => rw [pass2_nil, szHeap_none, szList_nil]
-  | cons h hs ih =>
-    rw [pass2_cons]
-    cases hpass : pass2 hs with
-    | none =>
-      have hhs : hs = [] := by
-        rw [← pass2_eq_none_iff]; exact hpass
-      subst hhs
-      simp [szList_singleton]
-    | some h' =>
-      have hih : szHp h' = szList hs := by
-        have := ih
-        rw [hpass] at this
-        simpa using this
-      simp only [szHeap_some, szHp_link, hih]
-      obtain ⟨x, hsl⟩ := h
-      rw [szList_cons, szHp_eq]
-      omega
+  rw [szHeap_tree, treeHeap_pass2, Tree.size_pass2, numNodes_trees]
 
 /-! ### Potential change in `pass1` -/
 
@@ -1448,139 +1232,8 @@ Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass1`.) -/
 theorem deltaPhi_pass1 [LinearOrder α] (hs : List (Hp α)) :
     phiList (pass1 hs) - phiList hs ≤
       2 * Real.logb 2 ((szList hs : ℝ) + 1) - (hs.length : ℝ) + 2 := by
-  induction hs using List.twoStepInduction with
-  | nil =>
-    rw [pass1_nil, phiList_nil, szList_nil]
-    simp
-  | singleton h =>
-    rw [pass1_single]
-    have hpos : (0 : ℝ) ≤ Real.logb 2 ((szList [h] : ℝ) + 1) := by
-      apply Real.logb_nonneg (by norm_num)
-      have : (1 : ℕ) ≤ szList [h] := by
-        rw [szList_singleton]; exact szHp_pos h
-      have : (1 : ℝ) ≤ (szList [h] : ℝ) := by exact_mod_cast this
-      linarith
-    simp
-    linarith
-  | cons_cons h1 h2 hs ih _ =>
-    obtain ⟨x1, hs1⟩ := h1
-    obtain ⟨x2, hs2⟩ := h2
-    -- Equation for the potential difference in the two-head case.
-    have hDelta : phiList (pass1 (.mk x1 hs1 :: .mk x2 hs2 :: hs)) -
-        phiList (.mk x1 hs1 :: .mk x2 hs2 :: hs) =
-        Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) -
-          Real.logb 2 ((szList hs2 : ℝ) + (szList hs : ℝ) + 1) +
-          (phiList (pass1 hs) - phiList hs) := by
-      rw [pass1_cons2]
-      by_cases hc : x1 < x2
-      · rw [link_eq_pos hc]
-        have hphi1 : phiList (.mk x1 (.mk x2 hs2 :: hs1) :: pass1 hs) =
-            phiList (.mk x2 hs2 :: hs1) + phiList (pass1 hs) +
-              Real.logb 2 ((szList (.mk x2 hs2 :: hs1) : ℝ) + (szList (pass1 hs) : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hphi2 : phiList (.mk x1 hs1 :: .mk x2 hs2 :: hs) =
-            phiList hs1 + phiList (.mk x2 hs2 :: hs) +
-              Real.logb 2 ((szList hs1 : ℝ) + (szList (.mk x2 hs2 :: hs) : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hphi3 : phiList (.mk x2 hs2 :: hs) =
-            phiList hs2 + phiList hs +
-              Real.logb 2 ((szList hs2 : ℝ) + (szList hs : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hlink : phiList (.mk x2 hs2 :: hs1) =
-            phiList hs2 + phiList hs1 +
-              Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) := by
-          rw [phiList_cons, add_comm (szList hs2 : ℝ) (szList hs1 : ℝ)]
-        have hszpass : szList (pass1 hs) = szList hs := szList_pass1 hs
-        have hszlink : szList (.mk x2 hs2 :: hs1) = szList hs1 + szList hs2 + 1 := by
-          rw [szList_cons]
-          omega
-        rw [hphi1, hphi2, hphi3, hlink, hszpass]
-        have hlog1 : Real.logb 2 ((szList (.mk x2 hs2 :: hs1) : ℝ) + (szList hs : ℝ) + 1) =
-            Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
-          congr 1
-          rw [hszlink]
-          push_cast
-          ring
-        have hlog2 : Real.logb 2 ((szList hs1 : ℝ) + (szList (.mk x2 hs2 :: hs) : ℝ) + 1) =
-            Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
-          congr 1
-          rw [szList_cons]
-          push_cast
-          ring
-        rw [hlog1, hlog2]
-        ring
-      · rw [link_eq_neg hc]
-        have hphi1 : phiList (.mk x2 (.mk x1 hs1 :: hs2) :: pass1 hs) =
-            phiList (.mk x1 hs1 :: hs2) + phiList (pass1 hs) +
-              Real.logb 2 ((szList (.mk x1 hs1 :: hs2) : ℝ) + (szList (pass1 hs) : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hphi2 : phiList (.mk x1 hs1 :: .mk x2 hs2 :: hs) =
-            phiList hs1 + phiList (.mk x2 hs2 :: hs) +
-              Real.logb 2 ((szList hs1 : ℝ) + (szList (.mk x2 hs2 :: hs) : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hphi3 : phiList (.mk x2 hs2 :: hs) =
-            phiList hs2 + phiList hs +
-              Real.logb 2 ((szList hs2 : ℝ) + (szList hs : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hlink : phiList (.mk x1 hs1 :: hs2) =
-            phiList hs1 + phiList hs2 +
-              Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) := by
-          rw [phiList_cons]
-        have hszpass : szList (pass1 hs) = szList hs := szList_pass1 hs
-        have hszlink : szList (.mk x1 hs1 :: hs2) = szList hs1 + szList hs2 + 1 := by
-          rw [szList_cons]
-        rw [hphi1, hphi2, hphi3, hlink, hszpass]
-        have hlog1 : Real.logb 2 ((szList (.mk x1 hs1 :: hs2) : ℝ) + (szList hs : ℝ) + 1) =
-            Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
-          congr 1
-          rw [hszlink]
-          push_cast
-          ring
-        have hlog2 : Real.logb 2 ((szList hs1 : ℝ) + (szList (.mk x2 hs2 :: hs) : ℝ) + 1) =
-            Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
-          congr 1
-          rw [szList_cons]
-          push_cast
-          ring
-        rw [hlog1, hlog2]
-        ring
-    -- Combine the induction hypothesis with the logarithm inequality.
-    have hx : (0 : ℝ) < (szList hs1 : ℝ) + (szList hs2 : ℝ) + 1 := by positivity
-    have hy : (0 : ℝ) < (szList hs : ℝ) + 1 := by
-      have : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
-      linarith
-    have hlogineq0 := Real.ld_sum_inequality hx hy
-    have hlogarg : Real.logb 2 (((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) +
-        ((szList hs : ℝ) + 1)) =
-        Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
-      congr 1
-      ring
-    rw [hlogarg] at hlogineq0
-    have hlogineq : Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) +
-        Real.logb 2 ((szList hs : ℝ) + 1) + 2 ≤
-        2 * Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) :=
-      hlogineq0
-    have hlogmono : Real.logb 2 ((szList hs : ℝ) + 1) ≤
-        Real.logb 2 ((szList hs2 : ℝ) + (szList hs : ℝ) + 1) := by
-      rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by positivity)
-        (by positivity)]
-      have : (0 : ℝ) ≤ (szList hs2 : ℝ) := by positivity
-      linarith
-    have hsz0 : (szList (.mk x1 hs1 :: .mk x2 hs2 :: hs) : ℝ) + 1 =
-        (szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 3 := by
-      rw [szList_cons, szList_cons]
-      push_cast
-      ring
-    have hlen : ((.mk x1 hs1 :: .mk x2 hs2 :: hs).length : ℝ) = (hs.length : ℝ) + 2 := by
-      rw [List.length_cons, List.length_cons]
-      push_cast
-      ring
-    have hlogmono2 : Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) ≤
-        Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 3) := by
-      rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by positivity) (by positivity)]
-      linarith
-    rw [hsz0, hlen]
-    linarith [hDelta, ih, hlogineq, hlogmono, hlogmono2]
+  have h := Tree.deltaPhi_pass1 (trees hs)
+  rwa [← trees_pass1, phiTree_trees, phiTree_trees, numNodes_trees, len_trees] at h
 
 /-! ### Potential change in `pass2` and `delMin` -/
 
@@ -1601,75 +1254,11 @@ Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
 Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass2`.) -/
 theorem deltaPhi_pass2 [LinearOrder α] {hs : List (Hp α)} (hne : hs ≠ []) :
     phiHeap (pass2 hs) - phiList hs ≤ Real.logb 2 (szList hs : ℝ) := by
-  induction hs with
-  | nil => exact absurd rfl hne
-  | cons h1 hs ih =>
-    obtain ⟨x1, hs1⟩ := h1
-    by_cases hhs : hs = []
-    · subst hhs
-      rw [show pass2 [.mk x1 hs1] = some (.mk x1 hs1) from rfl, phiHeap_some,
-        phiList_singleton]
-      have hlog : 0 ≤ Real.logb 2 (szList [.mk x1 hs1] : ℝ) := by
-        apply Real.logb_nonneg (by norm_num)
-        have h1 : (1 : ℕ) ≤ szList [.mk x1 hs1] := by
-          rw [szList_singleton]; exact szHp_pos _
-        exact_mod_cast h1
-      linarith
-    · have ih' := ih hhs
-      obtain ⟨h2, hpass⟩ := pass2_some_exists hhs
-      obtain ⟨x2, hs2⟩ := h2
-      have hpass2 : pass2 (.mk x1 hs1 :: hs) =
-          some (link (.mk x1 hs1) (.mk x2 hs2)) := by
-        rw [pass2_cons, hpass]
-      have hsz : szList hs = szHp (.mk x2 hs2) := by
-        have h1 := szList_pass2 hs
-        rw [hpass] at h1
-        simpa using h1.symm
-      have hstar : phiList hs2 - phiList hs ≤ 0 := by
-        have hphi2 : phiHp (.mk x2 hs2) =
-            phiList hs2 + Real.logb 2 ((szList hs2 : ℝ) + 1) := phiHp_eq _ _
-        have hih : phiHp (.mk x2 hs2) - phiList hs ≤ Real.logb 2 (szList hs : ℝ) := by
-          have := ih'
-          rw [hpass] at this
-          simpa using this
-        have hlogeq : Real.logb 2 ((szList hs2 : ℝ) + 1) =
-            Real.logb 2 (szList hs : ℝ) := by
-          congr 1
-          have hsz2 : szList hs = szList hs2 + 1 := by rw [hsz, szHp_eq]
-          rw [hsz2]
-          push_cast
-          ring
-        linarith
-      have hDelta : phiHeap (pass2 (.mk x1 hs1 :: hs)) -
-          phiList (.mk x1 hs1 :: hs) =
-          (phiList hs2 - phiList hs) +
-            Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) - 1) := by
-        rw [hpass2, phiHeap_some, phiHp_link,
-          show hps (.mk x1 hs1) = hs1 from rfl, show hps (.mk x2 hs2) = hs2 from rfl,
-          phiList_cons]
-        have hlogeq : Real.logb 2 ((szList hs1 : ℝ) + (szList hs : ℝ) + 1) =
-            Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-          congr 1
-          rw [hsz, szHp_eq, szHp_eq]
-          push_cast
-          ring
-        rw [hlogeq]
-        ring
-      have hlogmono : Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) - 1) ≤
-          Real.logb 2 ((szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ)) := by
-        have hs1p : (1 : ℝ) ≤ (szHp (.mk x1 hs1) : ℝ) := by
-          have := szHp_pos (.mk x1 hs1); exact_mod_cast this
-        have hs2p : (1 : ℝ) ≤ (szHp (.mk x2 hs2) : ℝ) := by
-          have := szHp_pos (.mk x2 hs2); exact_mod_cast this
-        rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by linarith) (by linarith)]
-        linarith
-      have hszcons : (szList (.mk x1 hs1 :: hs) : ℝ) =
-          (szHp (.mk x1 hs1) : ℝ) + (szHp (.mk x2 hs2) : ℝ) := by
-        rw [szList_cons, hsz, szHp_eq, szHp_eq]
-        push_cast
-        ring
-      rw [hDelta, hszcons]
-      linarith [hstar, hlogmono]
+  have h := Tree.deltaPhi_pass2 (hs := trees hs) (by
+    rcases hs with _ | ⟨⟨x, l⟩, hs⟩
+    · exact absurd rfl hne
+    · simp [trees_cons])
+  rwa [← treeHeap_pass2, ← phiHeap_tree, phiTree_trees, numNodes_trees] at h
 
 /-- With `[LinearOrder α]`, for every `hs : List (Hp α)`, including
 `[]`, `phiHeap (pass2 hs) - phiList hs ≤
@@ -1679,18 +1268,8 @@ Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
 Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass2'`.) -/
 theorem deltaPhi_pass2' [LinearOrder α] (hs : List (Hp α)) :
     phiHeap (pass2 hs) - phiList hs ≤ Real.logb 2 ((szList hs : ℝ) + 1) := by
-  by_cases hne : hs = []
-  · subst hne
-    rw [pass2_nil, phiHeap_none, phiList_nil]
-    simp [szList_nil]
-  · have h := deltaPhi_pass2 hne
-    have hpos : (0 : ℝ) < (szList hs : ℝ) := by
-      have := szList_pos_of_ne_nil hne; exact_mod_cast this
-    have hmono : Real.logb 2 (szList hs : ℝ) ≤ Real.logb 2 ((szList hs : ℝ) + 1) := by
-      rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) hpos (by positivity)]
-      have : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
-      linarith
-    linarith
+  have h := Tree.deltaPhi_pass2' (trees hs)
+  rwa [← treeHeap_pass2, ← phiHeap_tree, phiTree_trees, numNodes_trees] at h
 
 /-- With `[LinearOrder α]`, for every `h : Hp α`,
 `phiHeap (delMin (some h)) - phiHeap (some h) ≤
@@ -1704,17 +1283,9 @@ theorem deltaPhi_delMin [LinearOrder α] (h : Hp α) :
     phiHeap (delMin (some h)) - phiHeap (some h) ≤
       2 * Real.logb 2 ((szList (hps h) : ℝ) + 1) - ((hps h).length : ℝ) + 2 := by
   obtain ⟨x, hs⟩ := h
-  change phiHeap (delMin (some (.mk x hs))) - phiHeap (some (.mk x hs)) ≤
-      2 * Real.logb 2 ((szList hs : ℝ) + 1) - (hs.length : ℝ) + 2
-  rw [delMin_some, phiHeap_some]
-  have hphi : phiHp (.mk x hs) = phiList hs +
-      Real.logb 2 ((szList hs : ℝ) + 1) := phiHp_eq _ _
-  have h2 : phiHeap (pass2 (pass1 hs)) - phiList (pass1 hs) ≤
-      Real.logb 2 ((szList (pass1 hs) : ℝ) + 1) := deltaPhi_pass2' (pass1 hs)
-  rw [szList_pass1] at h2
-  have h1 := deltaPhi_pass1 hs
-  rw [hphi]
-  linarith
+  rw [delMin, phiHeap_tree, treeHeap_pass2, trees_pass1, phiHeap_some, phiHp_tree,
+    hps_mk, ← numNodes_trees, ← len_trees]
+  exact Tree.deltaPhi_delMin (trees hs) x
 
 /-! ### Amortized bounds for `insert`, `merge`, and `delMin` -/
 
@@ -1726,9 +1297,7 @@ Real.logb 2 ((szHeap ho : ℝ) + 1)`.
 theorem A_insert [LinearOrder α] (x : α) (ho : Heap α) :
     (Tinsert x ho : ℝ) + phiHeap (insert x ho) - phiHeap ho ≤
       Real.logb 2 ((szHeap ho : ℝ) + 1) := by
-  have hTnat : Tinsert x ho = 0 := rfl
-  have hT : (Tinsert x ho : ℝ) = 0 := by rw [hTnat]; simp
-  rw [hT, zero_add]
+  rw [show Tinsert x ho = 0 from rfl, Nat.cast_zero, zero_add]
   exact deltaPhi_insert x ho
 
 /-- With `[LinearOrder α]`, for every `ho1 ho2 : Heap α`,
@@ -1740,42 +1309,20 @@ phiHeap ho2 ≤
 theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
     (Tmerge ho1 ho2 : ℝ) + phiHeap (merge ho1 ho2) - phiHeap ho1 - phiHeap ho2 ≤
       2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1) := by
-  have hTnat : Tmerge ho1 ho2 = 0 := rfl
-  have hT : (Tmerge ho1 ho2 : ℝ) = 0 := by rw [hTnat]; simp
-  rw [hT, zero_add]
-  cases ho1 with
-  | none =>
-    rw [merge_none_left, szHeap_none, phiHeap_none]
-    simp only [Nat.cast_zero]
-    have hlog : 0 ≤ Real.logb 2 ((0 : ℝ) + (szHeap ho2 : ℝ) + 1) := by
-      apply Real.logb_nonneg (by norm_num)
-      have : (0 : ℝ) ≤ (szHeap ho2 : ℝ) := by positivity
-      linarith
-    have hphi := phiHeap_nonneg ho2
+  rw [show Tmerge ho1 ho2 = 0 from rfl, Nat.cast_zero, zero_add]
+  have hnonneg := Tree.logb_nonneg (a := (szHeap ho1 : ℝ) + szHeap ho2 + 1)
+    (le_add_of_nonneg_left (by positivity))
+  rcases ho1 with _ | h1
+  · rw [merge_none_left, phiHeap_none]
     linarith
-  | some h1 =>
-    cases ho2 with
-    | none =>
-      rw [merge_none_right, szHeap_none, phiHeap_none]
-      simp only [Nat.cast_zero]
-      have hlog : 0 ≤ Real.logb 2 ((szHeap (some h1) : ℝ) + (0 : ℝ) + 1) := by
-        apply Real.logb_nonneg (by norm_num)
-        have : (0 : ℝ) ≤ (szHeap (some h1) : ℝ) := by positivity
-        linarith
-      have hphi := phiHeap_nonneg (some h1)
-      linarith
-    | some h2 =>
-      rw [merge_some_some, phiHeap_some, phiHeap_some, phiHeap_some, szHeap_some, szHeap_some]
-      have hlink := deltaPhi_link h1 h2
-      have hs1p : (1 : ℝ) ≤ (szHp h1 : ℝ) := by
-        have := szHp_pos h1; exact_mod_cast this
-      have hs2p : (1 : ℝ) ≤ (szHp h2 : ℝ) := by
-        have := szHp_pos h2; exact_mod_cast this
-      have hmono : Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ)) ≤
-          Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ) + 1) := by
-        rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by linarith) (by linarith)]
-        linarith
-      linarith
+  rcases ho2 with _ | h2
+  · rw [merge_none_right, phiHeap_none]
+    linarith
+  have hmono := Tree.logb_mono (a := (szHp h1 : ℝ) + szHp h2) (b := (szHp h1 : ℝ) + szHp h2 + 1)
+    (by have := szHp_pos h1; positivity) (by linarith)
+  have hlink := deltaPhi_link h1 h2
+  simp only [merge_some_some, phiHeap_some, szHeap_some]
+  linarith
 
 /-- With `[LinearOrder α]`, for every `ho : Heap α`,
 `(TdelMin ho : ℝ) + phiHeap (delMin ho) - phiHeap ho ≤
@@ -1785,28 +1332,17 @@ theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
 theorem A_delMin [LinearOrder α] (ho : Heap α) :
     (TdelMin ho : ℝ) + phiHeap (delMin ho) - phiHeap ho ≤
       2 * Real.logb 2 ((szHeap ho : ℝ) + 1) + 4 := by
-  cases ho with
-  | none =>
-    simp [TdelMin, delMin, phiHeap_none, szHeap_none, Real.logb_one]
-  | some h =>
-    obtain ⟨x, hs⟩ := h
-    have hTnat : TdelMin (some (.mk x hs)) = hs.length + 2 := by
-      change Tpass1 hs + Tpass2 (pass1 hs) = hs.length + 2
-      have := Tpass2_pass1_add_Tpass1 hs
-      omega
-    have hT : (TdelMin (some (.mk x hs)) : ℝ) = (hs.length : ℝ) + 2 := by
-      exact_mod_cast hTnat
+  rcases ho with _ | ⟨x, hs⟩
+  · simp [TdelMin]
+  · have hT : (Tpass2 (pass1 hs) + Tpass1 hs : ℝ) = hs.length + 2 := by
+      exact_mod_cast Tpass2_pass1_add_Tpass1 hs
     have hphi := deltaPhi_delMin (.mk x hs)
-    rw [show hps (.mk x hs) = hs from rfl] at hphi
-    have hsz : szHeap (some (.mk x hs)) = szList hs + 1 := by
-      rw [szHeap_some, szHp_eq]
-    have hmono : Real.logb 2 ((szList hs : ℝ) + 1) ≤ Real.logb 2 ((szList hs : ℝ) + 1 + 1) := by
-      rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by positivity) (by positivity)]
-      linarith
-    rw [hT]
-    rw [show szHeap (some (.mk x hs)) = szList hs + 1 from hsz]
+    have hmono := Tree.logb_mono (a := (szList hs : ℝ) + 1) (b := (szList hs : ℝ) + 1 + 1)
+      (by positivity) (by linarith)
+    rw [hps_mk] at hphi
+    rw [TdelMin, szHeap_some, szHp_eq]
     push_cast
-    linarith [hphi, hmono]
+    linarith
 
 /-! ### Operation histories -/
 
@@ -1923,60 +1459,13 @@ theorem amortized [LinearOrder α] :
       (∀ s ∈ ss, True) → ss.length = arityOp f →
       (costOp f ss : ℝ) + phiHeap (execOp f ss) -
         (ss.map phiHeap).sum ≤ UOp f ss) := by
-  refine ⟨by intro _ _ _ _; trivial, fun s _ => phiHeap_nonneg s, ?_⟩
-  intro f ss _ hlen
-  cases f with
-  | Empty =>
-    cases ss with
-    | nil => simp [costOp, execOp, UOp]
-    | cons _ _ => simp [arityOp] at hlen
-  | Insert x =>
-    cases ss with
-    | nil => simp [arityOp] at hlen
-    | cons ho ss =>
-      cases ss with
-      | nil =>
-        rw [show costOp (.Insert x) [ho] = Tinsert x ho from rfl,
-          show execOp (.Insert x) [ho] = insert x ho from rfl,
-          show UOp (.Insert x) [ho] =
-            Real.logb 2 ((szHeap ho : ℝ) + 1) from rfl,
-          show ([ho].map phiHeap).sum = phiHeap ho from by simp]
-        exact A_insert x ho
-      | cons _ _ => simp [arityOp] at hlen
-  | DelMin =>
-    cases ss with
-    | nil => simp [arityOp] at hlen
-    | cons ho ss =>
-      cases ss with
-      | nil =>
-        rw [show costOp (.DelMin) [ho] = TdelMin ho from rfl,
-          show execOp (.DelMin) [ho] = delMin ho from rfl,
-          show UOp (.DelMin) [ho] =
-            2 * Real.logb 2 ((szHeap ho : ℝ) + 1) + 4 from rfl,
-          show ([ho].map phiHeap).sum = phiHeap ho from by simp]
-        exact A_delMin ho
-      | cons _ _ => simp [arityOp] at hlen
-  | Merge =>
-    cases ss with
-    | nil => simp [arityOp] at hlen
-    | cons ho1 ss =>
-      cases ss with
-      | nil => simp [arityOp] at hlen
-      | cons ho2 ss =>
-        cases ss with
-        | nil =>
-          rw [show costOp (.Merge) [ho1, ho2] = Tmerge ho1 ho2 from rfl,
-            show execOp (.Merge) [ho1, ho2] = merge ho1 ho2 from rfl,
-            show UOp (.Merge) [ho1, ho2] =
-              2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1) from rfl,
-            show ([ho1, ho2].map phiHeap).sum =
-              phiHeap ho1 + phiHeap ho2 from by simp]
-          have h := A_merge ho1 ho2
-          have hT : (Tmerge ho1 ho2 : ℝ) = 0 := by
-            rw [show Tmerge ho1 ho2 = 0 from rfl]; simp
-          rw [hT, zero_add]
-          linarith [h]
-        | cons _ _ => simp [arityOp] at hlen
+  refine ⟨fun _ _ _ _ => trivial, fun s _ => phiHeap_nonneg s, fun f ss _ hlen => ?_⟩
+  rcases f with _ | x | _ | _ <;> rcases ss with _ | ⟨ho1, _ | ⟨ho2, _ | _⟩⟩ <;>
+    simp [arityOp] at hlen
+  · simp [costOp, execOp, UOp]
+  · simpa [costOp, execOp, UOp] using A_insert x ho1
+  · simpa [costOp, execOp, UOp] using A_delMin ho1
+  · simpa [costOp, execOp, UOp, sub_sub] using A_merge ho1 ho2
 
 /-- With `[LinearOrder α]`, the `AmortizedData (Op α) (Heap α)` value
 whose data fields are `arity = arityOp`, `exec = execOp`,
@@ -2016,107 +1505,6 @@ theorem pairing_t_sum_le_U_sum [LinearOrder α] (ot : RoseTree (Op α))
     (hwf : wf pairingAmortized ot) :
     cost_sum pairingAmortized ot ≤ U_sum pairingAmortized ot :=
   t_sum_le_U_sum pairingAmortized hwf
-
-/-! ### Pairing heaps as binary trees -/
-
-/- The mutually defined maps to Mathlib `BinaryTree α`:
-`trees [] = .nil`,
-`trees (.mk x lhs :: rhs) = .node x (trees lhs) (trees rhs)`, and
-`treeHp (.mk x hs) = .node x (trees hs) .nil`. The node arguments are
-in Mathlib's order: value, left subtree, right subtree.
-(T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
-§23.3, `trees`.) -/
-mutual
-def trees : List (Hp α) → BinaryTree α
-  | [] => .nil
-  | .mk x lhs :: rhs => .node x (trees lhs) (trees rhs)
-def treeHp : Hp α → BinaryTree α
-  | .mk x hs => .node x (trees hs) .nil
-end
-
-theorem trees_nil : trees ([] : List (Hp α)) = BinaryTree.nil := by
-  simp [trees]
-
-theorem trees_cons (x : α) (lhs rhs : List (Hp α)) :
-    trees (.mk x lhs :: rhs) = BinaryTree.node x (trees lhs) (trees rhs) := by
-  simp [trees]
-
-/-- For every `hs : List (Hp α)`,
-`numNodes (trees hs) = szList hs` in `ℕ`.
-(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
-where `sz hs = |trees hs|` is given as an alternative definition;
-here `szList` is defined recursively, so the declaration is this
-proved equation.) -/
-theorem numNodes_trees (hs : List (Hp α)) :
-    numNodes (trees hs) = szList hs := by
-  induction hs using List_size_ind with
-  | step hs ih =>
-    cases hs with
-    | nil => rw [trees_nil, Tree.numNodes_leaf, szList_nil]
-    | cons h hs =>
-      obtain ⟨x, lhs⟩ := h
-      have hsz1 : sizeHpList lhs < sizeHpList (.mk x lhs :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; omega
-      have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
-      rw [trees_cons, Tree.numNodes_node, ih lhs hsz1, ih hs hsz2, szList_cons]
-
-/-- For every `hs : List (Hp α)`,
-`Tree.phiTree (trees hs) = phiList hs`.
-(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
-in the derivation of the potential through `trees`; here `phiList`
-and `Tree.phiTree` are defined separately, so the declaration is
-this proved equation.) -/
-theorem phiTree_trees (hs : List (Hp α)) :
-    Tree.phiTree (trees hs) = phiList hs := by
-  induction hs using List_size_ind with
-  | step hs ih =>
-    cases hs with
-    | nil => rw [trees_nil, Tree.phiTree_leaf, phiList_nil]
-    | cons h hs =>
-      obtain ⟨x, lhs⟩ := h
-      have hsz1 : sizeHpList lhs < sizeHpList (.mk x lhs :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; omega
-      have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
-        rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
-      have hsize : numNodes (BinaryTree.node x (trees lhs) (trees hs)) =
-          szList lhs + szList hs + 1 := by
-        rw [Tree.numNodes_node, numNodes_trees, numNodes_trees]
-      rw [trees_cons, Tree.phiTree_node, ih lhs hsz1, ih hs hsz2, phiList_cons]
-      have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees lhs) (trees hs)) : ℝ)) =
-          Real.logb 2 ((szList lhs : ℝ) + (szList hs : ℝ) + 1) := by
-        congr 1
-        rw [hsize]
-        push_cast
-        ring
-      rw [hlog]
-      ac_rfl
-
-/-- For every `h : Hp α`, `szHp h = numNodes (treeHp h)` in `ℕ`.
-(Derived here from the `trees` representation in T. Nipkow (ed.),
-*Functional Data Structures and Algorithms*, §23.3.) -/
-theorem szHp_tree (h : Hp α) : szHp h = numNodes (treeHp h) := by
-  obtain ⟨x, hs⟩ := h
-  change szHp (.mk x hs) = numNodes (BinaryTree.node x (trees hs) BinaryTree.nil)
-  rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees, szHp_eq]
-
-/-- For every `h : Hp α`, `phiHp h = Tree.phiTree (treeHp h)`.
-(Derived here from the `trees` representation in T. Nipkow (ed.),
-*Functional Data Structures and Algorithms*, §23.3.) -/
-theorem phiHp_tree (h : Hp α) : phiHp h = Tree.phiTree (treeHp h) := by
-  obtain ⟨x, hs⟩ := h
-  change phiHp (.mk x hs) = Tree.phiTree (BinaryTree.node x (trees hs) BinaryTree.nil)
-  rw [Tree.phiTree_node, Tree.phiTree_leaf, phiTree_trees, phiHp_eq]
-  have hsize : numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) = szList hs + 1 := by
-    rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees]
-  have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) : ℝ)) =
-      Real.logb 2 ((szList hs : ℝ) + 1) := by
-    congr 1
-    rw [hsize]
-    push_cast
-    ring
-  rw [hlog]
-  ring
 
 /-! ### Further size, potential, link, time, and lifting lemmas -/
 
