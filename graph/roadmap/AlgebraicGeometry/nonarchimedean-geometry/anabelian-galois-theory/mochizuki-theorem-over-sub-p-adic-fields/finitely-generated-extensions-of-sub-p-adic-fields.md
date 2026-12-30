@@ -10,12 +10,13 @@ field extension of $\mathbb{Q}$ is sub-$p$-adic, for every prime $p$.
 
 ## Proof depends on
 
-None.
+- [Two field extensions embed in a common extension](../../../../FieldTheory/extensions-and-closure/common-extension-of-two-field-extensions.md), applied to $k'$ and to a finitely generated extension of $\mathbb{Q}_p$ that contains $k$
 
 ## Expansion
 
-A good expansion starts by checking the credited fact against the source at the locator below. What remains is one general statement on fields: two
-extensions of $k$, one of which is finitely generated, embed in an extension of $k$ that is finitely generated over the other.
+A good expansion starts by checking the credited fact against the source at the locator below. The general statement on fields that the proof uses,
+that two extensions of $k$, one of which is finitely generated, embed in an extension of $k$ that is finitely generated over the other, has
+[its own page](../../../../FieldTheory/extensions-and-closure/common-extension-of-two-field-extensions.md).
 
 ## Sources
 
