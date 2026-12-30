@@ -12,17 +12,17 @@ import all CSLibExt.Complexity.NPComplete.CommunicationComplexityMemNP
 /-!
 # COMMUNICATION COMPLEXITY NP membership tests
 
-The tests run the check on a matrix whose entry is `true` exactly in column `0`: a one-bit tree
-passes, while trees with swapped leaf outputs or an inner node at level `K` fail. The bitstring
-verifier, run directly on the encodings, accepts the one-bit tree and rejects the tree with an
-inner node at level `K`. With the bound `K = 0` the instance is malformed and a single leaf
-is rejected; on the `2 × 2` equality matrix the one-bit tree is rejected; and a well-formed matrix
-with no rows is accepted with no nodes.
+On the `2 × 2` matrix with `true` exactly in column `0`, the one-bit tree passes at `K = 1`,
+while swapping its leaf outputs fails. The two-level tree passes at `K = 2` but fails at `K = 1`.
+The tests also decode the instance and tree together before checking both trees at `K = 1`.
+A single leaf fails on the all-true `2 × 2` matrix with `K = 0`; the one-bit tree fails on the
+`2 × 2` equality matrix with `K = 1`; and the empty list passes for no rows, three columns and
+`K = 1`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity
 
-open MetaMathlibExt.BitstringEncoding (bitDecode_bitEncode bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 
 /-- Two rows and two columns: the entry is `true` exactly in column `0`. -/
 private abbrev column0 : CommunicationComplexityInstance := (2, [[true, false], [true, false]], 1)
@@ -34,10 +34,11 @@ private abbrev oneBit : List ((ℕ × ℕ) × (List (Bool × Bool) × List (Bool
     ((0, 1), ([(true, false), (true, false)], [(false, false), (true, false)]), (0, 0)),
     ((1, 1), ([(true, false), (true, false)], [(true, false), (false, false)]), (0, 0))]
 
--- The check passes, and so does the verifier on the encodings.
+-- The check passes both directly and after a round trip through the pair encoding.
 example : check column0 oneBit = true := by decide
-example : verify (bitEncode column0, bitEncode oneBit) = true := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example :
+    (bitDecode (bitEncode (column0, oneBit))).elim false (Function.uncurry check) = true := by
+  rw [bitDecode_bitEncode]
   decide
 
 -- The leaves with their outputs swapped are rejected.
@@ -67,10 +68,13 @@ private abbrev twoBits :
 example : check (2, [[true, false], [true, false]], 2) twoBits = true := by decide
 example : check (2, [[true, false], [true, false]], 1) twoBits = false := by decide
 
--- The bitstring verifier itself, on the encodings: it accepts the one-bit tree and rejects the
--- two-level tree at `K = 1`.
-example : verify (bitEncode column0, bitEncode oneBit) = true := by decide +kernel
-example : verify (bitEncode column0, bitEncode twoBits) = false := by decide +kernel
+-- Run the decode-and-check step of `mem_NP_of_polyRaw` at `K = 1` without rewriting the decode.
+example :
+    (bitDecode (bitEncode (column0, oneBit))).elim false (Function.uncurry check) = true := by
+  decide +kernel
+example :
+    (bitDecode (bitEncode (column0, twoBits))).elim false (Function.uncurry check) = false := by
+  decide +kernel
 
 -- On the `2 × 2` equality matrix, the same one-bit tree is rejected.
 example : check (2, [[true, false], [false, true]], 1) oneBit = false := by decide
