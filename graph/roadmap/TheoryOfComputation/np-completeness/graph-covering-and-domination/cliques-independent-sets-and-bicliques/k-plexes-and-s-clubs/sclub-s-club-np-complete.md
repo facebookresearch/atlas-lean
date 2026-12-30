@@ -6,18 +6,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [s-CLUB belongs to NP for every fixed `s ≥ 2`](s-club-mem-np.md), and [SAT reduces to s-CLUB for every fixed `s ≥ 2`](sat-dec-poly-many-one-red-s-club.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [s-CLUB as a decision problem](sclub-s-club-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [s-CLUB belongs to NP for every fixed `s ≥ 2`](s-club-mem-np.md)
-- [SAT reduces to s-CLUB for every fixed `s ≥ 2`](sat-dec-poly-many-one-red-s-club.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - B. Balasundaram, S. Butenko and S. Trukhanov, "Novel approaches for analyzing biological networks", Journal of Combinatorial Optimization 10(1) (2005), 23-39, doi:10.1007/s10878-005-1857-x.
