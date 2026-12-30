@@ -14,16 +14,21 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds
 
 @[expose] public section
 
 /-!
 # Restriction exponent for the unit two-sphere
 
-This file formalizes Optimization Problem 46a. It defines the exact upper-bound
-rows other than `upperBoundInfinity`, and Stein's conjectured value. The
-definition `upperBoundInfinity` is defined in
-`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`.
+This file formalizes Optimization Problem 46a. It defines the remaining
+upper-bound rows (other than `upperBoundInfinity` and
+`upperBoundFourSubTwoNinths`), and Stein's conjectured value. The definition
+`upperBoundInfinity` is defined in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
+`upperBoundFourSubTwoNinths` and `upperBoundFourSubTwoNinths_holds` are defined,
+proved, and re-exported from
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds`.
 The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
@@ -59,10 +64,6 @@ def upperBoundFourSubTwoFifteenths : Prop :=
 /-- Wolff and Moyua--Vargas--Vega's row: `C₄₆ ≤ 4 - 2/11`. -/
 def upperBoundFourSubTwoElevenths : Prop :=
   restrictionExponent ≤ (4 : ENNReal) - 2 / 11
-
-/-- Tao--Vargas--Vega's row: `C₄₆ ≤ 4 - 2/9`. -/
-def upperBoundFourSubTwoNinths : Prop :=
-  restrictionExponent ≤ (4 : ENNReal) - 2 / 9
 
 /-- Tao--Vargas's row: `C₄₆ ≤ 4 - 2/7`. -/
 def upperBoundFourSubTwoSevenths : Prop :=
@@ -131,15 +132,6 @@ Iberoam. 11 (1995), no. 3, 651–674; A. Moyua, A. Vargas and L. Vega, Schrödin
 and restriction properties of the Fourier transform, Int. Math. Res. Not. 1996, no. 16, 793–815.
 -/
 public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
-
-/--
-The statement that Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4 - 2/9`: T. Tao, A. Vargas and L. Vega, A bilinear approach to the restriction and
-Kakeya conjectures, J. Amer. Math. Soc. 11 (1998), no. 4, 967–1000.
--/
-public theorem_wanted upperBoundFourSubTwoNinths_holds : upperBoundFourSubTwoNinths
 
 /--
 The statement that Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
@@ -212,6 +204,7 @@ lower-bound row `3`, "Conjectured to be sharp [Ste1979]": E. M. Stein, Some prob
 analysis, in Harmonic analysis in Euclidean spaces, Proc. Sympos. Pure Math. 35, Part 1, Amer. Math.
 Soc., 1979, 3–20.
 -/
-public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
+public theorem_wanted conjectureRestrictionExponentEqThree_holds :
+    conjectureRestrictionExponentEqThree
 
 end MathlibExt.Analysis.SphereRestrictionExponentWanted
