@@ -22,21 +22,12 @@ $$
 
 ## Proof depends on
 
-- [Factorial-weighted coefficient of an iterated partial derivative](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/factorial-smul-coeff-iterated-pderiv.md), for the falling factorials from differentiating $M_j$.
-- [Formal linear form](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/linear-form.md) and [its coefficient at a variable](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/coeff-linear-form-single.md), for the generic forms $L_j=\sum_{i=1}^m d_{ji}t_i$ in indeterminates $t_1,\ldots,t_m$ over $K$.
-- [Rows of successive powers](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/vandermonde-matrices/rows-of-successive-powers.md), for the Vandermonde matrix at the $L_j$. In Mathlib, `Matrix.det_vandermonde_ne_zero_iff` gives the nonvanishing criterion over an integral domain.
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for multilinearity in the rows. The expansions of a power of a sum and of a natural number's power in falling factorials are `Finset.sum_pow_eq_sum_piAntidiag` and `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial` in Mathlib.
+- [Falling-factorial rows of bounded degree with nonzero determinant](falling-factorial-rows-with-nonzero-determinant.md), for the choice of the $\alpha^{(s)}$. As $K$ has characteristic zero, the vectors $d_j$ stay distinct in $K^m$.
+- [The generalized Wronskian of monomials as a determinant of falling factorials](generalized-wronskian-of-monomials.md), for the transfer from the determinant of falling factorials to the Wronskian.
 
 ## Expansion
 
-Compare row $s$ of the transposed Vandermonde matrix, $(L_j^s)_{j=1}^n$, with the falling-factorial rows
-
-$$
-\left(\prod_{i=1}^m\prod_{r=0}^{\alpha_i-1}(d_{ji}-r)\right)_{j=1}^n,
-\qquad \alpha\in\mathbb N^m,\quad \sum_{i=1}^m\alpha_i\leq s,
-$$
-
-where the differences are taken in $K$ and empty products are $1$. Separate the selection of one row for each $s$ with nonzero determinant from the transfer to the formal Wronskian. Account for zero entries when a differentiation order exceeds an exponent.
+Source check: compare the statement with the monomial case of the proof of Theorem 3 at the place cited below. The two steps of the proof have pages of their own.
 
 ## Sources
 

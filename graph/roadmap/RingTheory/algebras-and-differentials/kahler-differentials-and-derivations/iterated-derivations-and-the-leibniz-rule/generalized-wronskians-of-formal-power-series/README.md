@@ -4,6 +4,8 @@ Mixed formal derivatives give more than one possible Wronskian for a family of s
 
 - [Generalized Wronskian for a choice of mixed partial derivatives](determinant-of-iterated-partials.md)
 - [Reduction to distinct leading monomials](reduction-to-distinct-leading-monomials.md)
+- [Falling-factorial rows of bounded degree with nonzero determinant](falling-factorial-rows-with-nonzero-determinant.md)
+- [The generalized Wronskian of monomials as a determinant of falling factorials](generalized-wronskian-of-monomials.md)
 - [A nonzero generalized Wronskian for monomials with distinct exponents](nonzero-wronskian-of-distinct-monomials.md)
 - [An independent family of formal power series has a nonzero generalized Wronskian](independence-gives-a-nonzero-wronskian.md)
 
