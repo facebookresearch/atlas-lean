@@ -176,78 +176,8 @@ private lemma diffusive_flux_divergence {K : ℕ} {T : Event → ℝ} {μ : Fin 
   simp only [divergence_smul (hb _) (hJ _), hweight, Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
--- The pointwise calculation only needs nonzero density and temperature and the
--- differentiability hypotheses used in the product and chain rules.
-private theorem local_entropy_balance_core
-    {K : ℕ} {z : Event}
-    {ρ e s T P : Event → ℝ} {velocity : Event → Space}
-    {c μ : Fin K → Event → ℝ} {J : Fin K → Event → Space} {Jq : Event → Space}
-    {stress : Event → Fin 3 → Fin 3 → ℝ}
-    (hρ : ρ z ≠ 0) (hT : T z ≠ 0)
-    (hρ_diff : DifferentiableAt ℝ ρ z)
-    (hs_diff : DifferentiableAt ℝ s z)
-    (hT_diff : DifferentiableAt ℝ T z)
-    (hvelocity_diff : DifferentiableAt ℝ velocity z)
-    (hμ_diff : ∀ α, DifferentiableAt ℝ (μ α) z)
-    (hJ_diff : ∀ α, DifferentiableAt ℝ (J α) z)
-    (hJq_diff : DifferentiableAt ℝ Jq z)
-    (hmass : deriv (fun t => ρ (t, z.2)) z.1 +
-      entropyDivergence (fun w => ρ w • velocity w) z = 0)
-    (hspecies : ∀ α, ρ z * entropyMaterialDeriv velocity (c α) z =
-      -entropyDivergence (J α) z)
-    (henergy : ρ z * entropyMaterialDeriv velocity e z =
-      -entropyDivergence Jq z - P z * entropyDivergence velocity z +
-        entropyViscousPower velocity stress z)
-    (hgibbs : T z * entropyMaterialDeriv velocity s z =
-      entropyMaterialDeriv velocity e z +
-        P z * entropyMaterialDeriv velocity (fun w => 1 / ρ w) z -
-        ∑ α : Fin K, μ α z * entropyMaterialDeriv velocity (c α) z) :
-    let v : Event → ℝ := fun w => 1 / ρ w
-    let Js : Event → Space := fun w =>
-      (1 / T w) • (Jq w - ∑ α : Fin K, μ α w • J α w)
-    let Xq : Event → Space := fun w => gradient (fun x => 1 / T (w.1, x)) w.2
-    let Xdiff : Fin K → Event → Space := fun α w =>
-      -gradient (fun x => μ α (w.1, x) / T (w.1, x)) w.2
-    let σs : Event → ℝ := fun w =>
-      inner ℝ (Jq w) (gradient (fun x => 1 / T (w.1, x)) w.2) -
-        (∑ α : Fin K,
-          inner ℝ (J α w) (gradient (fun x => μ α (w.1, x) / T (w.1, x)) w.2)) +
-        (1 / T w) * entropyViscousPower velocity stress w
-    ρ z * entropyMaterialDeriv velocity v z = entropyDivergence velocity z ∧
-    deriv (fun t => ρ (t, z.2) * s (t, z.2)) z.1 +
-      entropyDivergence (fun w => (ρ w * s w) • velocity w + Js w) z = σs z ∧
-    σs z = inner ℝ (Jq z) (Xq z) +
-      (∑ α : Fin K, inner ℝ (J α z) (Xdiff α z)) +
-      (1 / T z) * entropyViscousPower velocity stress z := by
-  dsimp only
-  have hvol := volume_balance hρ hρ_diff hvelocity_diff hmass
-  refine ⟨hvol, ?_, ?_⟩
-  · -- Weight the species balances by their chemical potentials in the Gibbs relation.
-    have hchem : ρ z * (∑ α, μ α z * entropyMaterialDeriv velocity (c α) z) =
-        -(∑ α, μ α z * entropyDivergence (J α) z) := by
-      rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro α _
-      linear_combination μ α z * hspecies α
-    have hS : ρ z * entropyMaterialDeriv velocity s z =
-        (-entropyDivergence Jq z + entropyViscousPower velocity stress z +
-          ∑ α, μ α z * entropyDivergence (J α) z) / T z := by
-      apply (eq_div_iff hT).2
-      linear_combination ρ z * hgibbs + henergy + P z * hvol - hchem
-    have hadv : DifferentiableAt ℝ (fun w => (ρ w * s w) • velocity w) z :=
-      (hρ_diff.mul hs_diff).smul hvelocity_diff
-    have hJs : DifferentiableAt ℝ (fun w => (1 / T w) • (Jq w - ∑ α, μ α w • J α w)) z := by
-      simp only [one_div]
-      exact (hT_diff.fun_inv hT).smul
-        (hJq_diff.sub (.fun_sum fun α _ => (hμ_diff α).fun_smul (hJ_diff α)))
-    rw [divergence_add hadv hJs, ← add_assoc,
-      conservative_transport hρ_diff hs_diff hvelocity_diff hmass, hS,
-      diffusive_flux_divergence hT_diff hT hμ_diff hJq_diff hJ_diff]
-    ring
-  · simp [inner_neg_right, Finset.sum_neg_distrib, sub_eq_add_neg]
-
--- The public model also specifies normalization and regularity of the undifferentiated
--- fields. Keep those named arguments in its interface, not in the calculation above.
+-- Nonemptiness of the species family, the two sum constraints and differentiability of
+-- e, P, c and stress are model assumptions not needed in the pointwise calculation.
 set_option linter.unusedVariables.funArgs false in
 /-- Local entropy balance and bilinear entropy production for a nonreacting finite-component
 fluid in three-dimensional Euclidean space, from continuity, the species and internal-energy
@@ -319,8 +249,28 @@ public theorem local_entropy_balance
       entropyDivergence (fun w => (ρ w * s w) • velocity w + Js w) z = σs z ∧
     σs z = inner ℝ (Jq z) (Xq z) +
       (∑ α : Fin K, inner ℝ (J α z) (Xdiff α z)) +
-      (1 / T z) * entropyViscousPower velocity stress z :=
-  local_entropy_balance_core hρ.ne' hT.ne' hρ_diff hs_diff hT_diff hvelocity_diff hμ_diff hJ_diff
-    hJq_diff hmass hspecies henergy hgibbs
+      (1 / T z) * entropyViscousPower velocity stress z := by
+  dsimp only
+  have hvol := volume_balance hρ.ne' hρ_diff hvelocity_diff hmass
+  refine ⟨hvol, ?_, ?_⟩
+  · -- Weight the species balances by their chemical potentials in the Gibbs relation.
+    have hchem : ρ z * (∑ α, μ α z * entropyMaterialDeriv velocity (c α) z) =
+        -(∑ α, μ α z * entropyDivergence (J α) z) := by
+      rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun α _ => by rw [mul_left_comm, hspecies α, mul_neg]
+    have hS : ρ z * entropyMaterialDeriv velocity s z =
+        (-entropyDivergence Jq z + entropyViscousPower velocity stress z +
+          ∑ α, μ α z * entropyDivergence (J α) z) / T z := by
+      apply (eq_div_iff hT.ne').2
+      linear_combination ρ z * hgibbs + henergy + P z * hvol - hchem
+    rw [divergence_add, ← add_assoc,
+      conservative_transport hρ_diff hs_diff hvelocity_diff hmass, hS,
+      diffusive_flux_divergence hT_diff hT.ne' hμ_diff hJq_diff hJ_diff]
+    · ring
+    · exact (hρ_diff.mul hs_diff).smul hvelocity_diff
+    · simp only [one_div]
+      exact (hT_diff.fun_inv hT.ne').smul
+        (hJq_diff.sub (.fun_sum fun α _ => (hμ_diff α).fun_smul (hJ_diff α)))
+  · simp [inner_neg_right, Finset.sum_neg_distrib, sub_eq_add_neg]
 
 end WantedExt.Physics
