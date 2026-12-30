@@ -5,7 +5,7 @@ Besides the [inbreeding, variance and eigenvalue effective sizes](../../effectiv
 ## Depends on
 
 - [Inbreeding, variance and eigenvalue effective population sizes](../../effective-population-size/effective-population-size-definitions.md)
-- [Coalescent effective size in haploid units from the pair coalescence time scale](pair-coalescence-and-the-limits-of-effective-size.md)
+- [Coalescent effective size in haploid units from the pair coalescence time scale](../../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/coal-effective-size.md)
 - [Fixation effective size from Kimura's formula at a fixed initial frequency](fixation-effective-size.md)
 
 ## Proof depends on
