@@ -15,13 +15,14 @@ Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra with a chos
 
 - [Root heights in the principal sl₂ grading](principal-grading.md)
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
+- [Lie algebra](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/lie-algebra.md), for the Leibniz identity behind the adjoint action
+- [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](../finite-dimensional-modules/the-three-operators.md), for the adjoint action of the principal triple
+- [Complete reducibility of finite-dimensional complex $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/complete-reducibility.md), for the injectivity of the lowering operator on positive weights
+- [The homogeneous polynomial module $V_n$](../finite-dimensional-modules/homogeneous-polynomial-module.md), for the injectivity of the lowering operator on positive weights
 
 ## Expansion
 
-A good expansion first checks the statement against the reference, at the places given under Sources. The prerequisites above are those of a proof through the principal $\mathfrak{sl}_2$, for which it then states:
-
-- on a finite-dimensional $\mathfrak{sl}_2(\mathbb C)$-module the lowering operator is injective on each weight space of positive weight;
-- for the principal triple $(E,H,F)$, $\operatorname{ad}F$ maps the $(2m+2)$-eigenspace of $\operatorname{ad}H$ into the $2m$-eigenspace, and these have the dimensions $r_{m+1}$ and $r_m$.
+A good expansion first checks the statement against the reference, at the places given under Sources.
 
 ## Sources
 
