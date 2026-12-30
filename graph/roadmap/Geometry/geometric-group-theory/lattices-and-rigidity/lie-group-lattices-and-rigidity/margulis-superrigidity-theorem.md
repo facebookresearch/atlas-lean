@@ -13,15 +13,17 @@ A homomorphism with Zariski-dense, unbounded image from an irreducible lattice i
 
 - [Borel density theorem](borel-density-theorem.md)
 - [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
+- [Lattice-invariant subspaces are invariant under the whole group](lattice-invariant-subspaces-are-group-invariant.md)
+- [Intertwining maps as fixed vectors in a space of linear maps](../../../../RepresentationTheory/representations-of-groups/intertwining-maps-as-fixed-vectors.md)
 
 ## Expansion
 
-Decompose Margulis's ergodic-theoretic proof into four major pillars:
-
-1. **Moore ergodicity and amenability of minimal parabolic $P \le G$**: by Moore's ergodicity theorem and amenability of the solvable minimal parabolic subgroup $P$, the action $\Gamma \curvearrowright G / P$ is ergodic and amenable (in Zimmer's sense).
-2. **Measurable equivariant boundary map (Furstenberg–Margulis; Oseledets)**: using amenability of the action on $G / P$, Zariski density of $\rho(\Gamma)$, and the Oseledets multiplicative ergodic theorem to construct a measurable $\Gamma$-equivariant map $\phi : G / P \to \mathbf{H}(F) / \mathbf{Q}(F)$ into a projective flag variety of $\mathbf{H}$.
-3. **Higher-rank algebraicity of $\phi$**: exploiting $\operatorname{rank}_{\mathbb{R}}(G) \ge 2$ (commuting split tori and nontrivial unipotent centralizers in $G$) together with algebraic-hull ergodicity to prove that $\phi$ coincides almost everywhere with a **rational** map (hence impossible when $F$ is non-Archimedean and $G$ is connected real, yielding boundedness of $\rho(\Gamma)$ in case (2)).
-4. **Extension from rational boundary map to $\widetilde{\rho} : G \to \mathbf{H}(F)$**: lifting the rational $\Gamma$-equivariant map on $G / P$ to a continuous homomorphism on $G$ extending $\rho$.
+- Ergodicity and amenability of the lattice action on the minimal parabolic boundary $G/P$.
+- A measurable $\rho$-equivariant boundary map to a flag variety of $\mathbf H$.
+- Almost-everywhere agreement of the boundary map with a rational map.
+- Existence of a continuous extension of $\rho$ to $G$.
+- A realization of $G$ as a closed subgroup of $\mathrm{SL}_n(\mathbb R)$ and a faithful continuous finite-dimensional linear representation of $\mathbf H(F)$ over $F$.
+- Uniqueness of the continuous extension.
 
 ## Sources
 

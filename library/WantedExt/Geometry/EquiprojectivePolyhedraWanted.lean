@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Geometry.Polytope.Projection
 public import WantedExt.Geometry.PlatonicClassificationWanted
 
 @[expose] public section
@@ -18,17 +19,6 @@ namespace MathlibExt.Geometry.EquiprojectivePolyhedraWanted
 
 open MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassification
 open scoped Topology InnerProductSpace
-
-def IsFacet (P : ConvexPolytope 3) (F : Set (E 3)) : Prop :=
-  P.IsFace F ∧ ConvexPolytope.faceDim F + 1 = P.dim
-
-def IsAdmissible (P : ConvexPolytope 3) (u : E 3) : Prop :=
-  ‖u‖ = 1 ∧ ∀ F : Set (E 3), IsFacet P F → u ∉ vectorSpan ℝ F
-
-noncomputable def proj (u : E 3) (x : E 3) : E 3 := x - (⟪x, u⟫_ℝ / ‖u‖ ^ 2) • u
-
-def sides (P : ConvexPolytope 3) (u : E 3) : Set (Set (E 3)) :=
-  {F | IsExposed ℝ ((proj u) '' P.toSet) F ∧ F.Nonempty ∧ ConvexPolytope.faceDim F = 1}
 
 /-- A convex polytope in real three-space is $k$-equiprojective if it is full-dimensional, $k$ is a
 natural number at least three, and for every unit direction not parallel to any facet plane, its

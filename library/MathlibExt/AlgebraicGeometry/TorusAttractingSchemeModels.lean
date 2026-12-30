@@ -68,7 +68,11 @@ def parameterActionMap (T : Over base) : Gm ⊗ (T ⊗ Line) ⟶ T ⊗ Line :=
 variable (A : Over base) [GrpObj A] (X : Over base) [ModObj A X]
   (lambda : Gm ⟶ A) [IsMonHom lambda]
 
-def oneParameterAction : Gm ⊗ X ⟶ X := (lambda ▷ X) ≫ γ[A,X]
+/-- The map `Gm ⊗ X ⟶ X` given by `lambda` followed by the action of `A`. It needs only a monoid
+object acting on `X`; it is an action of `Gm` when `lambda` is a monoid homomorphism
+(`IsMonHom lambda`), and the one-parameter subgroup of a group object is the special case. -/
+def oneParameterAction (A : Over base) [MonObj A] (X : Over base) [ModObj A X]
+    (lambda : Gm ⟶ A) : Gm ⊗ X ⟶ X := (lambda ▷ X) ≫ γ[A,X]
 
 def atZero {T : Over base} (f : T ⊗ Line ⟶ X) : T ⟶ X := parameterPoint T 0 ≫ f
 def atOne {T : Over base} (f : T ⊗ Line ⟶ X) : T ⟶ X := parameterPoint T 1 ≫ f

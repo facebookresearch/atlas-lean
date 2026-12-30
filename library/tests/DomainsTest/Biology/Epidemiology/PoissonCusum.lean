@@ -33,8 +33,7 @@ private theorem a0_eq : a0 = Real.log 2 := by
 
 private theorem k0_bounds : (1 : ℝ) < k0 ∧ k0 < 2 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   have c2 : ((2 : ℝ≥0) : ℝ) = 2 := by norm_num
   have c1 : ((1 : ℝ≥0) : ℝ) = 1 := by norm_num
   unfold k0
@@ -42,16 +41,14 @@ private theorem k0_bounds : (1 : ℝ) < k0 ∧ k0 < 2 := by
 
 example : 0 < Real.log 2 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   have h21 : ((2 : ℝ≥0) : ℝ) / ((1 : ℝ≥0) : ℝ) = 2 := by norm_num
   simpa [h21] using ha
 
 example : Real.log ((poissonMeasure 2).real {2} / (poissonMeasure 1).real {2}) =
     2 * Real.log 2 - 1 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   have h2 := hlog 2
   have h21 : ((2 : ℝ≥0) : ℝ) / ((1 : ℝ≥0) : ℝ) = 2 := by norm_num
   have hd : ((2 : ℝ≥0) : ℝ) - ((1 : ℝ≥0) : ℝ) = 1 := by norm_num
@@ -59,8 +56,7 @@ example : Real.log ((poissonMeasure 2).real {2} / (poissonMeasure 1).real {2}) =
 
 example : llr (poissonMeasure 2) (poissonMeasure 1) 2 = 2 * Real.log 2 - 1 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   obtain ⟨h10, h01, hllr, hpage, hhit⟩ := hex
   rw [hllr 2]
   have h2 := hlog 2
@@ -81,8 +77,7 @@ private theorem count_C1 : countCusum k0 1 (fun _ => 5) = 5 - k0 := by
 private theorem count_alarm_one :
     hittingAfter (countCusum k0) (Set.Ioi 1) 1 (fun _ => 5) = 1 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   refine (hcc (fun _ => 5) 1).mpr ⟨by norm_num, ?_, ?_⟩
   · change (1 : ℝ) < countCusum k0 1 (fun _ => 5)
     rw [count_C1]
@@ -93,8 +88,7 @@ private theorem count_alarm_one :
 
 example : hittingAfter (countCusum k0) (Set.Ioi 1) 1 (fun _ => 1) = ⊤ := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   apply (hct (fun _ => 1)).mpr
   intro n hn1
   have hz : ∀ n, countCusum k0 n (fun _ => 1) = 0 := by
@@ -113,8 +107,7 @@ example : hittingAfter (countCusum k0) (Set.Ioi 1) 1 (fun _ => 1) = ⊤ := by
 
 private theorem ewma_two : ewma (1 / 2) 2 (fun _ => 2) = 3 / 2 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   have h2 := hew (fun _ => 2) 2
   rw [h2]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -126,8 +119,7 @@ private theorem ewma_one : ewma (1 / 2) 1 (fun _ => 2) = 1 := by
 
 example : hittingAfter (ewma (1 / 2)) (Set.Ioi 1) 1 (fun _ => 2) = 2 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   refine (hec (fun _ => 2) 2).mpr ⟨by norm_num, ?_, ?_⟩
   · rw [ewma_two]
     norm_num
@@ -138,8 +130,7 @@ example : hittingAfter (ewma (1 / 2)) (Set.Ioi 1) 1 (fun _ => 2) = 2 := by
 
 example : hittingAfter (ewma (1 / 2)) (Set.Ioi 1) 1 (fun _ => 1) = ⊤ := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   apply (het (fun _ => 1)).mpr
   intro n hn1
   have hall : ∀ n, ewma (1 / 2) n (fun _ => 1) ≤ 1 := by
@@ -156,8 +147,7 @@ example (h10 : poissonMeasure 2 ≪ poissonMeasure 1)
     hittingAfter (pageCusum (poissonMeasure 1) (poissonMeasure 2) h10 h01)
       (Set.Ioi (a0 * 1)) 1 (fun _ => 5) = 1 := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   obtain ⟨w10, w01, hllr, hpage, hhit⟩ := hex
   have hhit5 : hittingAfter (pageCusum (poissonMeasure 1) (poissonMeasure 2) h10 h01)
       (Set.Ioi (a0 * 1)) 1 (fun _ => 5) =
@@ -171,8 +161,7 @@ example (h10 : poissonMeasure 2 ≪ poissonMeasure 1)
     pageCusum (poissonMeasure 1) (poissonMeasure 2) h10 h01 1 (fun _ => 5) =
       Real.log 2 * (5 - k0) := by
   obtain ⟨ha, hk0, hk1, hlog, hex, hcc, hct, hew, hec, het⟩ :=
-    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ)
-      (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    poissonCusum_likelihoodRatio (1 : ℝ≥0) 2 (by norm_num) (by norm_num) (1 : ℝ) (1 / 2)
   obtain ⟨w10, w01, hllr, hpage, hhit⟩ := hex
   have h1 : pageCusum (poissonMeasure 1) (poissonMeasure 2) h10 h01 1 (fun _ => 5) =
       a0 * countCusum k0 1 (fun _ => 5) :=

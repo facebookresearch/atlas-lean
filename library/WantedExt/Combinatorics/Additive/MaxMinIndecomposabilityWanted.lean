@@ -45,21 +45,6 @@ namespace MetaMathlibExt
 
 open Pointwise Filter Topology
 
-/-- **Almost all max-min polynomials are indecomposable.** Fix an integer $b \ge 2$. For each
-$n$, among the polynomials of degree $n$ with coefficients in $\mathcal{B}_b = \{0, \dots, b - 1\}$,
-that is, coefficient strings $(a_0, \dots, a_n)$ with $a_n \ne 0$, the proportion of those that
-are indecomposable over the max-min semiring tends to $1$ as $n \to \infty$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 11
-(`jis-2025-25.2.7-thm-11`). -/
-public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
-    Tendsto (fun n : ℕ =>
-      ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0 ∧ IsMaxMinIndecomposable (digitSeq a)}.ncard
-          : ℝ) /
-        ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
-      atTop (𝓝 1)
-
 /-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
 nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
 sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
@@ -176,26 +161,6 @@ public theorem zero_mem_lunarHoeffdingExtremalSet :
   have : lunarLevelCount 1 (0 : Fin 3 → Fin 2) = 0 := by decide
   rw [this]
   norm_num
-
-/-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
-$b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,
-where $\Sigma_b^n$ is the set of decomposable lunar numbers of base $b$ and degree at most $n$ and
-$\mathcal{D}_b^n$ the set of level-decomposable ones, and for a real $d$ let $\mathcal{H}_b^n(d)$
-be the set of $d$-Hoeffding extremal ones. There is a constant $C > 0$ such that for every natural
-number $n$ and all reals $d > 0$ and $v > 0$,
-$$|\mathcal{I}_b^n \setminus \mathcal{H}_b^n(d)| \le
-C \Big(v n^{2d+2} 2^v b^{(b-1)n/b + d/2} + n^2 2^{-v} b^{n+1}\Big).$$
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Lemma 28 (`jis-2025-25.2.7-lem-28`). -/
-public theorem_wanted lunarIndecomposableLevel_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ d v : ℝ, 0 < d → 0 < v →
-      (((lunarDecomposableSet b n \ lunarLevelDecomposableSet b n) \
-          lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤
-        C * (v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v *
-            (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2) +
-          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1))
 
 end
 

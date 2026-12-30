@@ -1,16 +1,20 @@
-
 # Mechanism equivalence under directed search
 
-When buyers direct their search to the selling mechanism they prefer and meet sellers through a general meeting technology, every full-trade mechanism at a given buyer–seller ratio $\lambda > 0$, with each buyer's valuation of the good normalized to one, earns the seller $1 - P_0(\lambda) - \lambda U$, where $P_0(\lambda)$ is the probability of meeting no buyer and $U$ is the expected utility the mechanism gives each buyer. Mechanisms that promise buyers the same utility therefore give the seller the same revenue.
+Fix a meeting technology and a buyer–seller ratio $\lambda>0$. Each buyer values the good at one. Under a full-trade mechanism for which the expected buyer payoff $U$ is given by an absolutely convergent series, the seller earns $1-P_0(\lambda)-\lambda U$, where $P_0(\lambda)$ is the probability of meeting no buyer. Two such mechanisms that give buyers the same expected payoff give the seller the same revenue.
 
 ## Idea
 
-This is a revenue-equivalence result for competitive search. Whatever happens inside a meeting, a full-trade mechanism splits a surplus of one between the seller and the buyers present, so the seller's revenue is total expected surplus minus what buyers expect to get. The consistency condition between the seller's and buyers' meeting probabilities turns the buyers' share into $\lambda U$, so revenue depends on the mechanism only through the utility it promises. The source uses this identity in its analysis of which mechanisms sellers post; those further results are not stated here.
+A meeting with at least one buyer produces one unit of surplus, so expected surplus per seller is $1-P_0(\lambda)$. Write $P_n(\lambda)$ for the probability that a seller meets $n$ buyers and $Q_n(\lambda)$ for the probability that a buyer is one of $n$ buyers meeting a seller, for $n\ge 1$. Each such meeting counts once for the seller and $n$ times on the buyers' side. The consistency condition $nP_n(\lambda)=\lambda Q_n(\lambda)$ therefore converts the buyers' total share per seller into $\lambda U$. The seller keeps the difference.
 
 ## Statements
 
 - [Full-trade mechanisms that give buyers the same utility give the seller the same revenue](full-trade-mechanisms-with-equal-buyer-utility-give-equal-revenue.md)
-- [Meeting technologies and full-trade selling mechanisms](meeting-technology-and-full-trade-mechanisms.md): the model
+- [Meeting technology under directed search](meeting-technology.md)
+- [Selling mechanism under directed search](selling-mechanism.md)
+- [Full-trade mechanism](full-trade-mechanism.md)
+- [Seller's expected payoff under directed search](seller-payoff.md)
+- [Buyer's expected payoff under directed search](buyer-payoff.md)
 
 ## Sources
-- J. Eeckhout and P. Kircher, "Sorting versus screening: search frictions and competing mechanisms", *Journal of Economic Theory* 145(4):1354–1385, 2010, <https://doi.org/10.1016/j.jet.2010.01.005>
+
+- J. Eeckhout and P. Kircher, [*Sorting versus screening: Search frictions and competing mechanisms*](https://doi.org/10.1016/j.jet.2010.01.005), Journal of Economic Theory 145(4), 1354–1385 (2010), §§2.1–2.2, Proposition 1 and its proof (not read; unverified).

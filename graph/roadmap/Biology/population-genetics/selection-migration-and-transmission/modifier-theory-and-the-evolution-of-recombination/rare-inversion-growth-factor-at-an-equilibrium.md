@@ -10,7 +10,7 @@ $w_4 = 1$, where $s_A, s_B > 0$ are the advantages of the locally adapted allele
 $y_i = w_iz_i/\bar w$, with the
 [mean fitness](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md)
 $\bar w = \sum_i w_iz_i$. [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
-with recombination fraction $r \in [0, 1/2]$ turns $y$ into the zygote frequencies $x'$ of the next
+with real recombination parameter $r \in \mathbb{R}$ (Kirkpatrick and Barton assume $r \in [0, 1/2]$; the statement for arbitrary real $r$ is derived here) turns $y$ into the zygote frequencies $x'$ of the next
 generation. Let $x^*$ be an equilibrium of this map with $x_1^* > 0$, and let $z^*$, $y^*$ and $\bar w^*$ be
 the values of $z$, $y$ and $\bar w$ at $x^*$.
 
@@ -40,14 +40,6 @@ $\lambda = 1$ when $r = 0$.
 - [Positivity of mean fitness on the simplex](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-pos.md)
 - [Haploid selection preserves total frequency one](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/sum-select.md)
 
-## Proof sketch
-
-This argument is the page's own. Since the $w_i$ are positive and $z^*$ is a probability vector,
-$\bar w^* > 0$ and $y^*$ sums to $1$. Since $z_1^* = (1 - m)x_1^*$, the frequency of $AB$ after selection is
-$y_1^* = (1 - m)w_1x_1^*/\bar w^* = \lambda x_1^*$, so $\lambda > 1$ when $y_1^* > x_1^*$. When $r = 0$, the
-[classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
-gives $x^* = y^*$ at the equilibrium, so $\lambda = 1$.
-
 ## Remarks
 
 Kirkpatrick and Barton state the rule in words: an inversion whose fitness is determined only by the alleles
@@ -65,23 +57,6 @@ With $s_A = s_B = s$, weak selection ($s \ll 1$), migration weak relative to sel
 recombination strong relative to migration ($m \ll r$), Kirkpatrick and Barton approximate
 $\lambda \approx 1 + m$, (1), and they give approximate factors for more loci, (2), partial linkage, (3), and
 diploid selection, (4) (pp. 421–424). These approximations are not part of the statement above.
-
-## Expansion
-
-Derived here; no cited source states the following.
-
-- With $D = y_1y_4 - y_2y_3$ the [linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-  after selection and $D^*$ its value at $x^*$, $\lambda = 1 + rD^*/x_1^*$: the classical form of the recombination
-  recursion gives $x_1^* = y_1^* - rD^*$, and $y_1^* = \lambda x_1^*$. So recombination decreases the frequency of
-  $AB$ exactly when $rD^* > 0$.
-- In this model migration and selection multiply the frequencies of $AB$ and of the inversion by the same
-  factor $\lambda$; recombination then returns $AB$ from $y_1^* = \lambda x_1^*$ to $x_1^*$, a decrease of $rD^*$,
-  that is $\lambda - 1$ in units of the zygote frequency $x_1^*$ (the scale of Kirkpatrick and Barton's
-  Figure 1), and leaves the inversion unchanged.
-- Conversely, $\lambda > 1$ only when $rD^* > 0$; $\lambda < 1$ exactly when $rD^* < 0$, and $\lambda = 1$ exactly
-  when $rD^* = 0$. For $r > 0$ the sign of $\lambda - 1$ is the sign of $D^*$.
-- The identity for $\lambda$, its proof and the signs above use only the positivity of the viabilities, so
-  they hold for any viabilities $w_1, w_2, w_3, w_4 > 0$.
 
 ## Sources
 

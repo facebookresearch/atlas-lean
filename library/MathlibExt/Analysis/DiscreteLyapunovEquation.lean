@@ -68,7 +68,7 @@ private theorem solvable_of_powers_tendsto_zero (A : Matrix n n ℝ)
   simpa using hd.add_posSemidef (by simpa using hAPA : (Aᵀ * P * A).PosSemidef)
 
 private theorem eigenvalue_norm_lt_one_of_certificate (A P : Matrix n n ℝ)
-    (hP : P.PosDef) (hD : (-(Aᵀ * P * A - P)).PosDef) {μ : ℂ}
+    (hP : P.PosSemidef) (hD : (-(Aᵀ * P * A - P)).PosDef) {μ : ℂ}
     (hμ : Module.End.HasEigenvalue (Matrix.toLin' (A.map (RCLike.map ℝ ℂ))) μ) : ‖μ‖ < 1 := by
   let f : Matrix n n ℝ →+* Matrix n n ℂ := Complex.ofRealHom.mapMatrix
   have htrans (X : Matrix n n ℝ) : f Xᵀ = (f X)ᴴ := by ext i j; simp [f]
@@ -77,6 +77,10 @@ private theorem eigenvalue_norm_lt_one_of_certificate (A P : Matrix n n ℝ)
       hX.isStrictlyPositive
     rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, map_mul, htrans]
     exact PosDef.conjTranspose_mul_self _ (mulVec_injective_of_isUnit (hB.map f))
+  have hpsd {X : Matrix n n ℝ} (hX : X.PosSemidef) : (f X).PosSemidef := by
+    obtain ⟨B, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hX.nonneg
+    rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, map_mul, htrans]
+    exact posSemidef_conjTranspose_mul_self _
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have heig : f A *ᵥ v = μ • v := by
     have hmap : A.map (RCLike.map ℝ ℂ) = f A := by ext i j; simp [f]
@@ -85,7 +89,7 @@ private theorem eigenvalue_norm_lt_one_of_certificate (A P : Matrix n n ℝ)
   have hdec : (f P - (f A)ᴴ * f P * f A).PosDef := by
     simpa only [neg_sub, map_sub, map_mul, htrans] using hpos hD
   let z := star v ⬝ᵥ f P *ᵥ v
-  have hz : 0 < z.re := (hpos hP).re_dotProduct_pos hv.2
+  have hz : 0 ≤ z.re := (hpsd hP).re_dotProduct_nonneg v
   have heval : star v ⬝ᵥ ((f A)ᴴ * f P * f A) *ᵥ v = (‖μ‖ ^ 2 : ℝ) * z := by
     calc _ = star (f A *ᵥ v) ⬝ᵥ f P *ᵥ (f A *ᵥ v) := by
               simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul, Matrix.mul_assoc]
@@ -100,8 +104,9 @@ private theorem eigenvalue_norm_lt_one_of_certificate (A P : Matrix n n ℝ)
   have hsq : ‖μ‖ ^ 2 < 1 := by
     simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero] at hlt
-    apply lt_of_mul_lt_mul_right _ hz.le
-    simpa only [one_mul] using sub_pos.mp hlt
+    by_contra hge
+    push Not at hge
+    nlinarith [mul_le_mul_of_nonneg_right hge hz]
   nlinarith [norm_nonneg μ]
 
 /-- **Discrete Lyapunov equation for convergent matrices.** For a real square matrix
@@ -140,7 +145,7 @@ public theorem discrete_lyapunov_equation {n : Type*} [Fintype n] [DecidableEq n
     have hI : (-(-1 : Matrix n n ℝ)).PosDef := by simpa using (PosDef.one (n := n) (R := ℝ))
     exact ⟨P, hp hI P he, he ▸ hI⟩
   have stable : certificate → convergent := fun ⟨P, hp, hd⟩ _ =>
-    eigenvalue_norm_lt_one_of_certificate A P hp hd
+    eigenvalue_norm_lt_one_of_certificate A P hp.posSemidef hd
   exact ⟨⟨solve, stable ∘ cert⟩, ⟨cert, solve ∘ stable⟩⟩
 
 end MathlibExt.Analysis.DiscreteLyapunovEquationWanted

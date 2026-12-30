@@ -45,9 +45,6 @@ public noncomputable def quadraticGaussSum5 (k : ℤ) : ℂ :=
   Finset.sum (Finset.range 5) (fun n =>
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (k : ℂ) * (n : ℂ) ^ 2 / 5))
 
-private lemma exp_neg_nat (m : ℕ) :
-    Complex.exp (-(((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) = 1 := by
-  rw [Complex.exp_neg, Complex.exp_nat_mul_two_pi_mul_I, inv_one]
 
 private lemma add_five (a : ℤ) :
     quadraticGaussSum5 (a + 5) = quadraticGaussSum5 a := by

@@ -15,3 +15,8 @@ A nonnegative matrix whose directed graph is strongly connected has a dominant e
 - [Positive left Perron vector of an irreducible matrix](left-perron-vector-of-an-irreducible-matrix.md)
 - [Irreducibility passes to the transpose](is-irreducible-transpose.md): used for the left Perron vector
 - [The spectral radius of a matrix of moment generating functions is convex](the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md)
+- [Perron–Frobenius levels](perron-frobenius-levels.md)
+- [Perron–Frobenius levels exist](exists-perron-frobenius-levels.md)
+- [Matrices of natural numbers with powers of polynomial growth](exists-pow-apply-le-iff.md)
+- [Spectral radii of integer matrices of bounded size](finite-set-of-spectral-radius-le.md)
+- [The factors of Perron–Frobenius levels are discrete](finite-set-of-factor-le.md)

@@ -10,10 +10,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.Operations
-import Mathlib.Data.List.ChainOfFn
-import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.Push
-import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 @[expose] public section
 
@@ -33,150 +30,25 @@ private theorem hamiltonian_of_cyclic {W : Type*} [Fintype W] [DecidableEq W]
     (G : SimpleGraph W)
     (e : Fin (Fintype.card W) → W)
     (hN : 3 ≤ Fintype.card W)
-    (hinj : Function.Injective e) (hsurj : Function.Surjective e)
+    (hinj : Function.Injective e)
     (hadj : ∀ i : Fin (Fintype.card W), G.Adj (e i) (e (i + 1))) :
     G.IsHamiltonian := by
-  classical
-  have hNpos : 0 < Fintype.card W := by omega
-  have hval : ∀ i : Fin (Fintype.card W),
-      ((i + 1 : Fin (Fintype.card W))).val = (i.val + 1) % Fintype.card W := by
-    intro i
-    simp [Fin.val_add]
-  -- The cyclic vertex list: the enumeration order, closed by repeating the first vertex.
-  set l : List W := List.ofFn e ++ [e 0] with hldef
-  have hmlen : (List.ofFn e).length = Fintype.card W := List.length_ofFn
-  have hllen : l.length = Fintype.card W + 1 := by simp [hldef, hmlen]
-  have hmne : List.ofFn e ≠ [] := by
-    intro hcon
-    have h0 : (List.ofFn e).length = 0 := by simp [hcon]
-    omega
-  have hlne : l ≠ [] := by
-    intro hcon
-    have h0 : l.length = 0 := by simp [hcon]
-    omega
-  have hm_get : ∀ (i : ℕ) (h : i < (List.ofFn e).length),
-      (List.ofFn e)[i]'h = e ⟨i, by omega⟩ := by
-    intro i h
-    exact List.getElem_ofFn h
-  have hm_get' : ∀ j : Fin (Fintype.card W),
-      (List.ofFn e)[j.val]'(by rw [List.length_ofFn]; exact j.isLt) = e j := by
-    intro j
-    exact hm_get j.val _
-  have hm_head : (List.ofFn e).head hmne = e 0 := by
-    rw [List.head_eq_getElem_zero hmne]
-    exact hm_get 0 _
-  have hm_last : (List.ofFn e).getLast hmne
-      = e ⟨Fintype.card W - 1, by omega⟩ := by
-    rw [List.getLast_eq_getElem hmne]
-    have h1 := hm_get ((List.ofFn e).length - 1) (by omega)
-    refine h1.trans ?_
-    congr 1
-    ext
-    change (List.ofFn e).length - 1 = Fintype.card W - 1
-    omega
-  have hchain_m : (List.ofFn e).IsChain G.Adj := by
-    rw [List.isChain_ofFn]
-    intro i hi
-    set j : Fin (Fintype.card W) := ⟨i, by omega⟩
-    have h := hadj j
-    have hfin : j + 1 = ⟨i + 1, hi⟩ := by
-      ext
-      rw [hval]
-      change (i + 1) % Fintype.card W = i + 1
-      exact Nat.mod_eq_of_lt hi
-    rw [hfin] at h
-    exact h
-  have hclose : G.Adj ((List.ofFn e).getLast hmne) (e 0) := by
-    rw [hm_last]
-    set j : Fin (Fintype.card W) := ⟨Fintype.card W - 1, by omega⟩
-    have h := hadj j
-    have hfin : j + 1 = 0 := by
-      ext
-      rw [hval]
-      change (Fintype.card W - 1 + 1) % Fintype.card W = (0 : Fin (Fintype.card W)).val
-      rw [show Fintype.card W - 1 + 1 = Fintype.card W from by omega, Nat.mod_self]
-      exact (Fin.val_zero _).symm
-    rw [hfin] at h
-    exact h
-  have hmid : ∀ x ∈ (List.ofFn e).getLast?,
-      ∀ y ∈ ([e 0] : List W).head?, G.Adj x y := by
-    intro x hx y hy
-    rw [List.getLast?_eq_some_getLast hmne] at hx
-    rw [List.head?_singleton] at hy
-    rw [Option.mem_some_iff] at hx hy
-    subst hx
-    subst hy
-    exact hclose
-  have hchain_l : l.IsChain G.Adj := by
-    rw [hldef]
-    exact List.IsChain.append hchain_m (List.isChain_singleton _) hmid
-  have hclosed : l.head hlne = l.getLast hlne := by
-    have hhead : l.head hlne = e 0 := by
-      have h1 : (List.ofFn e ++ [e 0]).head hlne = e 0 := by
-        rw [List.head_append_of_ne_nil hmne, hm_head]
-      exact h1
-    have hlast : l.getLast hlne = e 0 := by
-      have h1 : (List.ofFn e ++ [e 0]).getLast hlne = e 0 := by
-        rw [List.getLast_append_of_ne_nil _ (show [e 0] ≠ [] by simp),
-          List.getLast_singleton]
-      exact h1
-    rw [hhead, hlast]
-  have hm_nodup : (List.ofFn e).Nodup := List.nodup_ofFn_ofInjective hinj
-  have htail_eq : l.tail = (List.ofFn e).tail ++ [e 0] := by
-    rw [hldef, List.tail_append_of_ne_nil hmne]
-  have h0_notmem : e 0 ∉ (List.ofFn e).tail := by
-    have hcons := List.cons_head_tail hmne
-    rw [hm_head] at hcons
-    have hnd := hm_nodup
-    rw [← hcons] at hnd
-    exact (List.nodup_cons.mp hnd).1
-  have hnodup : l.tail.Nodup := by
-    rw [htail_eq]
-    exact List.Nodup.append (List.Nodup.tail hm_nodup) (List.nodup_singleton _)
-      (List.disjoint_singleton.2 h0_notmem)
-  have hmem : ∀ v, v ∈ l.tail := by
-    intro v
-    obtain ⟨j, rfl⟩ := hsurj v
-    rw [htail_eq]
-    by_cases hj0 : j = 0
-    · subst hj0
-      exact List.mem_append.mpr (Or.inr (List.mem_singleton_self _))
-    · have hne_val : j.val ≠ 0 := by
-        intro hcon
-        apply hj0
-        apply Fin.ext
-        simpa using hcon
-      have hmem_tail := List.getElem_mem_tail (List.ofFn e)
-        (by omega : j.val ≠ 0) (by rw [List.length_ofFn]; exact j.isLt)
-      have hget := hm_get' j
-      rw [← hget]
-      exact List.mem_append.mpr (Or.inl hmem_tail)
-  have hthree : 3 ≤ l.length - 1 := by omega
-  exact SimpleGraph.IsHamiltonian.of_cyclic_list G l hlne hclosed hchain_l hnodup hmem
-    hthree
+  refine (SimpleGraph.isHamiltonian_iff_cycleGraph_isContained hN).mpr ⟨⟨e, ?_⟩, hinj⟩
+  intro i j hij
+  have h1 : (1 : Fin (Fintype.card W)).val = 1 := by
+    rw [Fin.val_one', Nat.mod_eq_of_lt (by omega)]
+  simp only [SimpleGraph.cycleGraph_adj', ← h1, ← Fin.ext_iff, sub_eq_iff_eq_add'] at hij
+  rcases hij with rfl | rfl
+  · exact (hadj j).symm
+  · exact hadj i
 
 private theorem hamiltonian_of_complete {W : Type*} [Fintype W] [DecidableEq W]
     (G : SimpleGraph W)
     (hN : 3 ≤ Fintype.card W)
     (hcomp : ∀ u v : W, u ≠ v → G.Adj u v) :
     G.IsHamiltonian := by
-  classical
-  have : NeZero (Fintype.card W) := ⟨by omega⟩
-  have hval : ∀ i : Fin (Fintype.card W),
-      ((i + 1 : Fin (Fintype.card W))).val = (i.val + 1) % Fintype.card W :=
-    fun i => by simp [Fin.val_add]
-  have hne_i : ∀ i : Fin (Fintype.card W), i ≠ i + 1 := by
-    intro i hcon
-    have hi := i.isLt
-    have hv := congrArg Fin.val hcon
-    rw [hval] at hv
-    by_cases h : i.val + 1 < Fintype.card W
-    · rw [Nat.mod_eq_of_lt h] at hv; omega
-    · have hN1 : i.val + 1 = Fintype.card W := by omega
-      rw [hN1, Nat.mod_self] at hv; omega
-  exact hamiltonian_of_cyclic G (fun i => (Fintype.equivFin W).symm i) hN
-    (Fintype.equivFin W).symm.injective (Fintype.equivFin W).symm.surjective
-    (fun i => hcomp _ _ (fun h => hne_i i ((Fintype.equivFin W).symm.injective h)))
+  rw [SimpleGraph.eq_top_iff_forall_ne_adj.mpr hcomp]
+  exact SimpleGraph.isHamiltonian_top hN
 
 private theorem transfer_hampath {W : Type*} [DecidableEq W]
     (G G' : SimpleGraph W)
@@ -350,23 +222,6 @@ private theorem ore_splice {W : Type*} [Fintype W] [DecidableEq W]
       have hpos := gv_inj _ _ (by omega) (by omega) hij
       have heq : i.val = j.val := by omega
       exact Fin.ext heq
-  have hsurj_f : Function.Surjective f := by
-    intro w
-    obtain ⟨t, ht_eq, ht_le⟩ :=
-      SimpleGraph.Walk.mem_support_iff_exists_getVert.mp (hp_ham.mem_support w)
-    have htN : t < Fintype.card W := by omega
-    by_cases ht : t ≤ k
-    · refine ⟨⟨t, htN⟩, ?_⟩
-      rw [hf_val, ite_eq_left ht]
-      exact ht_eq
-    · refine ⟨⟨k + 1 + (Fintype.card W - 1 - t), by omega⟩, ?_⟩
-      rw [hf_val]
-      have hnk : ¬ (k + 1 + (Fintype.card W - 1 - t)) ≤ k := by omega
-      rw [ite_eq_right hnk]
-      have hidx_eq : Fintype.card W - 1 - ((k + 1 + (Fintype.card W - 1 - t)) - (k + 1))
-          = t := by omega
-      rw [hidx_eq]
-      exact ht_eq
   have hsucc : ∀ i : Fin (Fintype.card W),
       ((i + 1 : Fin (Fintype.card W))).val = (i.val + 1) % Fintype.card W :=
     fun i => by simp [Fin.val_add]
@@ -413,7 +268,7 @@ private theorem ore_splice {W : Type*} [Fintype W] [DecidableEq W]
           rw [show Fintype.card W - 1 - (i.val - (k + 1)) - 1 + 1
               = Fintype.card W - 1 - (i.val - (k + 1)) from by omega] at hstep
           exact hstep
-  exact hamiltonian_of_cyclic G f hN hinj_f hsurj_f hadj_f
+  exact hamiltonian_of_cyclic G f hN hinj_f hadj_f
 
 /-- **Bondy–Chvátal single-edge lemma.** Let $G$ be a simple graph on $n\ge3$ vertices.
 If $u$ and $v$ are distinct vertices of degree sum at least $n$, adding the edge

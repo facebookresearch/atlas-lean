@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/probabilistic-serial-with-quotas/is-mechanism.md"}], "id": "af_2aecad6a9b65cc43d55de84e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RandomAssignment.IsMechanism"}}]}

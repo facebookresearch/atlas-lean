@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/Connectivity/Finite", "title": "Counting walks of prescribed length", "to": "GraphTheory/paths-cycles-connectivity"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/Connectivity/Finite", "title": "Reachability by a walk shorter than the vertex count", "to": "GraphTheory/paths-cycles-connectivity"}

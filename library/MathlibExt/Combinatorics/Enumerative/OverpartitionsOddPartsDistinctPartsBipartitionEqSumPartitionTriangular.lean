@@ -18,9 +18,8 @@ import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 /-!
 # Bipartitions into distinct parts from the partition function
 
-The square recurrence for partitions with distinct even parts and Gauss's square theta
-product identify the triangular generating function. Euler products then identify its product
-with the partition generating function as the square of the distinct-part generating function.
+Gauss's triangular series identity and Euler products show that the square of the distinct-part
+generating function equals the partition generating function times the triangular theta series.
 Coefficient extraction gives the finite triangular sum, including degree zero.
 
 Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
@@ -58,9 +57,6 @@ private noncomputable abbrev distinctSeries : ℤ⟦X⟧ :=
 private noncomputable abbrev partitions : ℤ⟦X⟧ :=
   PowerSeries.mk fun n => (partitionFunction n : ℤ)
 
-private noncomputable abbrev pedSeries : ℤ⟦X⟧ :=
-  PowerSeries.mk fun n => (distinctEvenPartsCount n : ℤ)
-
 private theorem expanded_euler_hasProd (k : ℕ) (hk : k ≠ 0) :
     HasProd (fun j : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (j + 1)))
       (expand k hk (pentagonalSeries ℤ)) := by
@@ -75,154 +71,6 @@ private theorem expanded_euler_hasProd (k : ℕ) (hk : k ≠ 0) :
   simpa only [Function.comp_def, map_sub, map_one, map_pow, expand_X, ← pow_mul] using
     (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hc
 
-private noncomputable abbrev shiftedTheta : ℤ⟦X⟧ :=
-  expand 2 two_ne_zero (rescale (-1 : ℤ) (PowerSeries.mk fun n =>
-    (Nat.card {j : ℤ // j.natAbs ^ 2 = n} : ℤ)))
-
-private noncomputable def triangularSeries : ℤ⟦X⟧ :=
-  PowerSeries.mk fun n =>
-    if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0
-
-private theorem triangular_eq_shifted_mul : triangularSeries = shiftedTheta * pedSeries := by
-  ext n
-  rw [triangularSeries, coeff_mk]
-  have hfiber (i : ℕ) (hi : i ≤ n) :
-      shiftedTheta.coeff i = ∑ j ∈ Finset.Icc (-(n : ℤ)) n,
-        if 2 * j.natAbs ^ 2 = i then (-1 : ℤ) ^ j.natAbs else 0 := by
-    by_cases hd : 2 ∣ i
-    · obtain ⟨m, rfl⟩ := hd
-      rw [coeff_expand_mul, coeff_rescale, coeff_mk, ← Finset.sum_filter]
-      let F := (Finset.Icc (-(n : ℤ)) n).filter (fun j => 2 * j.natAbs ^ 2 = 2 * m)
-      have hcard : Nat.card {j : ℤ // j.natAbs ^ 2 = m} = F.card := by
-        rw [← Nat.card_eq_finsetCard]
-        refine Nat.card_congr (α := {j : ℤ // j.natAbs ^ 2 = m})
-          { toFun := fun j => ⟨j, ?_⟩
-            invFun := fun j => ⟨j, ?_⟩
-            left_inv := fun _ => rfl
-            right_inv := fun _ => rfl }
-        · have hle := (Nat.le_self_pow (by decide : 2 ≠ 0) j.val.natAbs).trans_eq j.property
-          have hle' : j.val.natAbs ≤ n := by omega
-          exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
-            by rw [j.property]⟩
-        · have hj := (Finset.mem_filter.mp j.property).2
-          omega
-      change _ = ∑ j ∈ F, (-1 : ℤ) ^ j.natAbs
-      rw [hcard]
-      calc
-        (-1 : ℤ) ^ m * (F.card : ℤ) = ∑ _j ∈ F, (-1 : ℤ) ^ m := by
-          rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-        _ = _ := by
-          refine Finset.sum_congr rfl fun j hj => ?_
-          have h := (Finset.mem_filter.mp hj).2
-          have hm : j.natAbs ^ 2 = m := by omega
-          rw [← hm]
-          apply neg_one_pow_congr
-          simp [sq, parity_simps]
-    · rw [coeff_expand_of_not_dvd _ _ _ hd]
-      symm
-      refine Finset.sum_eq_zero fun j _ => ite_eq_right ?_
-      intro hj
-      exact hd ⟨j.natAbs ^ 2, hj.symm⟩
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  have hcoeff :
-      (∑ i ∈ Finset.range (n + 1), shiftedTheta.coeff i * pedSeries.coeff (n - i)) =
-        ∑ j ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun j => 2 * j.natAbs ^ 2 ≤ n),
-          (-1 : ℤ) ^ j.natAbs * (distinctEvenPartsCount (n - 2 * j.natAbs ^ 2) : ℤ) := by
-    calc
-      _ = ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc (-(n : ℤ)) n,
-          if 2 * j.natAbs ^ 2 = i then
-            (-1 : ℤ) ^ j.natAbs * (distinctEvenPartsCount (n - i) : ℤ) else 0 := by
-        refine Finset.sum_congr rfl fun i hi => ?_
-        rw [hfiber i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), Finset.sum_mul]
-        exact Finset.sum_congr rfl fun j _ => by
-          split_ifs <;> simp [pedSeries]
-      _ = _ := by
-        simp_rw [← Finset.sum_filter]
-        calc
-          _ = ∑ i ∈ Finset.range (n + 1),
-              ∑ j ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun j => 2 * j.natAbs ^ 2 = i),
-                (-1 : ℤ) ^ j.natAbs *
-                  (distinctEvenPartsCount (n - 2 * j.natAbs ^ 2) : ℤ) := by
-            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj => ?_
-            rw [(Finset.mem_filter.mp hj).2]
-          _ = _ := by
-            simpa only [Finset.mem_range, Nat.lt_succ_iff] using
-              Finset.sum_fiberwise_eq_sum_filter (Finset.Icc (-(n : ℤ)) n)
-                (Finset.range (n + 1)) (fun j : ℤ => 2 * j.natAbs ^ 2)
-                (fun j => (-1 : ℤ) ^ j.natAbs *
-                  (distinctEvenPartsCount (n - 2 * j.natAbs ^ 2) : ℤ))
-  rw [hcoeff]
-  have hbound (j : ℤ) : 2 * j.natAbs ^ 2 ≤ n ↔ 2 * j ^ 2 ≤ (n : ℤ) := by
-    rw [← Int.natAbs_sq]
-    norm_cast
-  have hdegree (j : ℤ) : (2 * j ^ 2).toNat = 2 * j.natAbs ^ 2 := by
-    have h : ((2 * j.natAbs ^ 2 : ℕ) : ℤ) = 2 * j ^ 2 := by
-      simp only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow, Int.natAbs_sq]
-    rw [← h, Int.toNat_natCast]
-  simpa only [hbound, hdegree] using (distinctEvenParts_square_recurrence n).symm
-
-private theorem shifted_mul_euler_four :
-    shiftedTheta * expand 4 (by decide) (pentagonalSeries ℤ) =
-      expand 2 two_ne_zero (pentagonalSeries ℤ) ^ 2 := by
-  have h := phiFiveCoreAnalog_five_pow_mul.theta_euler_product
-    (PowerSeries.mk fun n => (Nat.card {j : ℤ // j.natAbs ^ 2 = n} : ℤ))
-    (fun _ => coeff_mk _ _)
-  have h := congrArg (expand 2 two_ne_zero (R := ℤ)) h
-  simpa only [map_mul, map_pow, ← expand_mul] using h
-
-private theorem triangular_mul_euler :
-    triangularSeries * pentagonalSeries ℤ =
-      expand 2 two_ne_zero (pentagonalSeries ℤ) ^ 2 := by
-  have hparts : pedSeries * pentagonalSeries ℤ =
-      expand 4 (by decide) (pentagonalSeries ℤ) := by
-    classical
-    let w (i c : ℕ) : ℤ := if Even i → c = 1 then 1 else 0
-    have hw : Nat.Partition.genFun w = pedSeries := by
-      ext n
-      simp only [Nat.Partition.coeff_genFun, Finsupp.prod, w]
-      simp_rw [Finset.prod_boole]
-      rw [Finset.sum_boole, pedSeries, coeff_mk, distinctEvenPartsCount]
-      congr 2
-      ext p
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Multiset.toFinsupp_support,
-        Multiset.toFinsupp_apply, Multiset.mem_toFinset]
-    let pf (i : ℕ) : ℤ⟦X⟧ := 1 + ∑' j : ℕ, w i (j + 1) • X ^ (i * (j + 1))
-    have hf (i : ℕ) (hi : i ≠ 0) :
-        pf i * (1 - X ^ i) = if Even i then 1 - X ^ (2 * i) else 1 := by
-      by_cases he : Even i
-      · have hpf : pf i = 1 + X ^ i := by
-          dsimp only [pf]
-          rw [tsum_eq_single 0]
-          · simp [w]
-          · intro j hj
-            simp [w, he, hj]
-        rw [hpf, ite_eq_left he, pow_mul]
-        ring
-      · have hzero : constantCoeff ((X : ℤ⟦X⟧) ^ i) = 0 := by simp [hi]
-        have hs := WithPiTopology.summable_pow_of_constantCoeff_eq_zero hzero
-        have hpf : pf i = ∑' j : ℕ, ((X : ℤ⟦X⟧) ^ i) ^ j := by
-          simpa [pf, w, he, pow_mul] using hs.sum_add_tsum_nat_add 1
-        rw [hpf, ite_eq_right he]
-        exact WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero hzero
-    let f (j : ℕ) : ℤ⟦X⟧ := if Even (j + 1) then 1 - X ^ (2 * (j + 1)) else 1
-    have hp : HasProd f (pedSeries * pentagonalSeries ℤ) := by
-      have h := (Nat.Partition.hasProd_genFun w).mul (WithPiTopology.hasProd_one_sub_X_pow ℤ)
-      rw [hw] at h
-      exact h.congr_fun fun j => (hf (j + 1) j.succ_ne_zero).symm
-    have hEven : HasProd (fun j => f (2 * j)) 1 := by
-      apply hasProd_one.congr_fun
-      simp [f, parity_simps]
-    have hOdd : HasProd (fun j => f (2 * j + 1))
-        (expand 4 (by decide) (pentagonalSeries ℤ)) := by
-      refine (expanded_euler_hasProd 4 (by decide)).congr_fun fun j => ?_
-      have he : Even (2 * j + 1 + 1) := ⟨j + 1, by ring⟩
-      simp only [f, ite_eq_left he]
-      congr 2
-      omega
-    exact hp.unique (by simpa only [one_mul] using hEven.even_mul_odd hOdd)
-  rw [triangular_eq_shifted_mul, mul_assoc, hparts]
-  exact shifted_mul_euler_four
-
 private theorem distinct_mul_euler :
     distinctSeries * pentagonalSeries ℤ = expand 2 two_ne_zero (pentagonalSeries ℤ) := by
   have hd : HasProd (fun i => (1 : ℤ⟦X⟧) + X ^ (i + 1)) distinctSeries := by
@@ -236,7 +84,7 @@ private theorem distinct_mul_euler :
   have htwo' := expanded_euler_hasProd 2 two_ne_zero
   exact hp.unique htwo'
 
-private theorem series_identity : distinctSeries ^ 2 = partitions * triangularSeries := by
+private theorem series_identity : distinctSeries ^ 2 = partitions * triangularThetaSeries := by
   have he : pentagonalSeries ℤ ≠ 0 := by
     intro h
     have hc := congrArg (coeff (pentagonal 0)) h
@@ -246,9 +94,9 @@ private theorem series_identity : distinctSeries ^ 2 = partitions * triangularSe
     distinctSeries ^ 2 * pentagonalSeries ℤ ^ 2 =
         (distinctSeries * pentagonalSeries ℤ) ^ 2 := (mul_pow _ _ _).symm
     _ = expand 2 two_ne_zero (pentagonalSeries ℤ) ^ 2 := by rw [distinct_mul_euler]
-    _ = (partitions * pentagonalSeries ℤ) * (triangularSeries * pentagonalSeries ℤ) := by
-      rw [triangular_mul_euler, mk_partitionFunction_mul_pentagonalSeries, one_mul]
-    _ = partitions * triangularSeries * pentagonalSeries ℤ ^ 2 := by ring
+    _ = (partitions * pentagonalSeries ℤ) * (triangularThetaSeries * pentagonalSeries ℤ) := by
+      rw [triangularThetaSeries_mul_pentagonal, mk_partitionFunction_mul_pentagonalSeries, one_mul]
+    _ = partitions * triangularThetaSeries * pentagonalSeries ℤ ^ 2 := by ring
 
 private theorem triangle_le (k : ℕ) : k ≤ k * (k + 1) / 2 := by
   by_cases hk : k = 0
@@ -268,7 +116,7 @@ private theorem triangle_injective : Function.Injective (fun k : ℕ => k * (k +
   nlinarith
 
 private theorem coeff_partition_triangular (n : ℕ) :
-    (partitions * triangularSeries).coeff n =
+    (partitions * triangularThetaSeries).coeff n =
       ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
         (Fintype.card (Nat.Partition (n - k * (k + 1) / 2)) : ℤ) := by
   rw [mul_comm, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -279,7 +127,7 @@ private theorem coeff_partition_triangular (n : ℕ) :
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hi
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_filter.mp hk).2)
   have hvan : ∀ i ∈ Finset.range (n + 1), i ∉ degrees →
-      triangularSeries.coeff i * partitions.coeff (n - i) = 0 := by
+      triangularThetaSeries.coeff i * partitions.coeff (n - i) = 0 := by
     intro i hi hmiss
     have hnot : i ∉ (Finset.range (i + 1)).image (fun k => k * (k + 1) / 2) := by
       intro hm
@@ -292,14 +140,14 @@ private theorem coeff_partition_triangular (n : ℕ) :
         exact Finset.mem_range.mpr (by omega)
       · have hi := Finset.mem_range.mp hi
         omega
-    rw [triangularSeries, coeff_mk, ite_eq_right hnot, zero_mul]
+    rw [coeff_triangularThetaSeries, ite_eq_right hnot, zero_mul]
   rw [← Finset.sum_subset hsub hvan, Finset.sum_image
     (fun _ _ _ _ h => triangle_injective h)]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hmem : k * (k + 1) / 2 ∈
       (Finset.range (k * (k + 1) / 2 + 1)).image (fun j => j * (j + 1) / 2) :=
     Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (Nat.lt_succ_of_le (triangle_le k)), rfl⟩
-  rw [triangularSeries, coeff_mk, ite_eq_left hmem, one_mul, partitions, coeff_mk]
+  rw [coeff_triangularThetaSeries, ite_eq_left hmem, one_mul, partitions, coeff_mk]
   rfl
 
 end distinctPartsBipartitionAux

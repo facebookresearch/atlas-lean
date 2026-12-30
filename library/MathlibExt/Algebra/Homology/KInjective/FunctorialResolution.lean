@@ -111,9 +111,11 @@ structure FunctorialKInjectiveResolution extends MathlibExt.FunctorialKInjective
   /-- Every term of the chosen target complex is an injective object. -/
   injective (M : CochainComplex C ℤ) (n : ℤ) : Injective ((functor.obj M).X n)
 
+omit [Abelian C] in
 /-- The combined successor inclusion is a quasi-isomorphism if the two
-functorial inclusions are quasi-isomorphisms. -/
-theorem composeFunctorialInclusions_quasiIso
+functorial inclusions are quasi-isomorphisms. It holds in any category with zero morphisms
+and homology. -/
+theorem composeFunctorialInclusions_quasiIso [HasZeroMorphisms C] [CategoryWithHomology C]
     (M N : CochainComplex C ℤ ⥤ CochainComplex C ℤ)
     (ηM : 𝟭 (CochainComplex C ℤ) ⟶ M)
     (ηN : 𝟭 (CochainComplex C ℤ) ⟶ N)
@@ -125,8 +127,10 @@ theorem composeFunctorialInclusions_quasiIso
   let : QuasiIso (ηN.app (M.obj X)) := hN (M.obj X)
   infer_instance
 
+omit [Abelian C] in
 /-- The inclusion of a complex into the cone on its identity is a monomorphism. -/
-private theorem mappingConeInr_id_mono (K : CochainComplex C ℤ) :
+private theorem mappingConeInr_id_mono [Preadditive C] [HasBinaryBiproducts C]
+    (K : CochainComplex C ℤ) :
     Mono (CochainComplex.mappingCone.inr (𝟙 K)) := by
   apply HomologicalComplex.mono_of_mono_f
   intro j
@@ -185,11 +189,11 @@ theorem quasiIso_colimMap
 
 omit [IsGrothendieckAbelian.{w} C] in
 /-- A coproduct of quasi-isomorphisms is a quasi-isomorphism, when coproducts of the
-given shape are exact. -/
+given shape are exact. The coproduct of complexes is the one formed degreewise from the
+coproducts in `C`. -/
 theorem quasiIso_sigmaMap {J : Type*}
     (A B : J → CochainComplex C ℤ) (f : ∀ j, A j ⟶ B j)
     (hf : ∀ j, QuasiIso (f j))
-    [HasColimitsOfShape (Discrete J) (CochainComplex C ℤ)]
     [HasColimitsOfShape (Discrete J) C]
     [HasExactColimitsOfShape (Discrete J) C] :
     QuasiIso (Limits.Sigma.map f) := by
@@ -306,9 +310,12 @@ noncomputable def evalComplexSubobject (K : CochainComplex C ℤ) (n : ℤ)
     (S : Subobject K) : Subobject (K.X n) :=
   Subobject.mk ((HomologicalComplex.eval C (ComplexShape.up ℤ) n).map S.arrow)
 
+omit [IsGrothendieckAbelian.{w} C] in
 /-- A subobject of a complex is determined by the subobjects induced in all
-degrees. -/
-theorem evalComplexSubobject_injective (K : CochainComplex C ℤ) :
+degrees. Besides `C` being abelian, it needs only that `C` is locally `w`-small and
+`w`-well-powered, so that the subobjects of each term are counted in `w`. -/
+theorem evalComplexSubobject_injective [LocallySmall.{w} C] [WellPowered.{w} C]
+    (K : CochainComplex C ℤ) :
     Function.Injective (fun S : Subobject K =>
       fun n => equivShrink.{w} (Subobject (K.X n)) (evalComplexSubobject C K n S)) := by
   intro S T h
@@ -418,8 +425,8 @@ theorem exists_small_complex_representatives (lam : Cardinal.{w}) :
     simpa [R, I] using (show Nonempty (q ≅ K) from ⟨e.symm⟩)
 
 /-- There is a small family of acyclic complexes with a common bound `lam` on their
-subobjects. Every bounded-above acyclic complex whose terms have at most `κ` subobjects
-is isomorphic to a member of this family; boundedness is required of the input being covered. -/
+subobjects. Every acyclic complex whose terms have at most `κ` subobjects is isomorphic to a
+member of this family. No boundedness of the covered complex is needed. -/
 theorem exists_small_boundedAbove_acyclic_representatives
     (κ : Cardinal.{w}) :
     ∃ (lam : Cardinal.{w}) (I : Type w) (K : I → CochainComplex C ℤ),
@@ -427,7 +434,6 @@ theorem exists_small_boundedAbove_acyclic_representatives
         Cardinal.lift.{w} (Cardinal.mk (Subobject (K i))) ≤
           Cardinal.lift.{max u v} lam) ∧
       ∀ (M : CochainComplex C ℤ), M.Acyclic →
-        (∃ a : ℤ, ∀ n : ℤ, a < n → IsZero (M.X n)) →
         (∀ n : ℤ, Cardinal.mk (Shrink.{w} (Subobject (M.X n))) ≤ κ) →
         ∃ i, Nonempty (K i ≅ M) := by
   let lam : Cardinal.{w} := Cardinal.prod (fun _ : ℤ => κ)
@@ -437,7 +443,7 @@ theorem exists_small_boundedAbove_acyclic_representatives
   refine ⟨lam, I, K, ?_, ?_⟩
   · intro i
     exact ⟨i.property, hR i.val⟩
-  · intro M hM hMtop hMsize
+  · intro M hM hMsize
     have hsub := complexSubobject_cardinality_le C M κ hMsize
     have hMcard : Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
         Cardinal.lift.{max u v} lam := by
@@ -470,10 +476,12 @@ theorem subobject_hasCardinalLT_of_bounded_cardinality
     exact Cardinal.lift_le.1 h'
   exact hasCardinalLT_of_mk_shrink_lt κ (hShrink.trans_lt hlam)
 
-omit [IsGrothendieckAbelian.{w} C] in
+omit [Abelian C] [IsGrothendieckAbelian.{w} C] in
 /-- For an acyclic complex `K`, the inclusion of `K` into the cone on its identity is a
-quasi-isomorphism, both complexes being acyclic. -/
-theorem mappingConeInr_quasiIso_of_acyclic (K : CochainComplex C ℤ)
+quasi-isomorphism, both complexes being acyclic. It holds in any preadditive category with
+binary biproducts and homology. -/
+theorem mappingConeInr_quasiIso_of_acyclic [Preadditive C] [HasBinaryBiproducts C]
+    [CategoryWithHomology C] (K : CochainComplex C ℤ)
     (hK : K.Acyclic) :
     QuasiIso (CochainComplex.mappingCone.inr (𝟙 K)) :=
   HomologicalComplex.quasiIso_of_acyclic (CochainComplex.mappingCone.inr (𝟙 K)) hK
@@ -646,13 +654,13 @@ private theorem iterateCompositeFunctor_term_injective
     (ηM : 𝟭 (CochainComplex C ℤ) ⟶ M)
     (hM : ∀ X, Mono (ηM.app X))
     (κ : Cardinal.{w}) [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
-    [NoMaxOrder κ.ord.ToType] [IsCardinalFiltered κ.ord.ToType κ]
     (G : C) (hG : IsSeparator G)
     (hGcard : Cardinal.mk (Shrink.{w} (Subobject G)) < κ)
     (Base : CochainComplex C ℤ) (n : ℤ) :
     Injective ((((SmallObject.SuccStruct.ofNatTrans
       (composeFunctorialInclusions M (functorialInjectiveStep C) ηM
         (functorialInjectiveStepInclusion C))).iteration κ.ord.ToType).obj Base).X n) := by
+  have : NoMaxOrder κ.ord.ToType := Cardinal.noMaxOrder (Fact.out : κ.IsRegular).aleph0_le
   let D := CochainComplex C ℤ
   let NR := (exists_functorialInjectiveEnlargement C).some
   let N := NR.functor
@@ -969,8 +977,8 @@ theorem exists_functorial_quasiIso_isKInjective :
         (∃ a : ℤ, ∀ n : ℤ, a < n → IsZero (M.X n)) →
         (∀ n : ℤ, Cardinal.mk (Shrink.{w} (Subobject (M.X n))) ≤ κ₀) →
         ∀ f : M ⟶ T.obj X, Nonempty (Homotopy f 0) := by
-    intro M hM hMtop hMsize f
-    obtain ⟨i, ⟨e⟩⟩ := hcover M hM hMtop hMsize
+    intro M hM _ hMsize f
+    obtain ⟨i, ⟨e⟩⟩ := hcover M hM hMsize
     let g : K i ⟶ T.obj X := e.hom ≫ f
     have hKi : HasCardinalLT (Subobject (K i)) κ :=
       subobject_hasCardinalLT_of_bounded_cardinality C (K i) κ lam (hK i).2 hlam

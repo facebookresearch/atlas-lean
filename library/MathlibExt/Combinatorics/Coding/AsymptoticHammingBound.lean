@@ -35,7 +35,7 @@ private theorem rate_le_aux {q n d : ℕ} (hq : 2 ≤ q) (hd : 0 < d) (hdn : d �
   have hq' : (1 : ℝ) < q := by exact_mod_cast (show 1 < q by omega)
   have hn : (0 : ℝ) < n := by exact_mod_cast hd.trans_le hdn
   have hc' : (0 : ℝ) < C.card := by exact_mod_cast hc.card_pos
-  have hp := hamming_sphere_packing_bound (t := e) C (by simpa using hq)
+  have hp := hamming_sphere_packing_bound (t := e) C
     (fun a ha b hb hab ↦ he.trans (hsep a ha b hb hab))
   simp only [Fintype.card_fin] at hp
   have ht : n.choose e * (q - 1) ^ e ≤ ∑ j ∈ range (e + 1), n.choose j * (q - 1) ^ j :=

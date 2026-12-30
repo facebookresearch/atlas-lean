@@ -81,7 +81,7 @@ Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. The formulation with any
 nontrivial additive character is derived here by finite orthogonality. -/
 public theorem kloosterman_moment_count (e : AddChar (ZMod p) ℂ) (he : e ≠ 1)
-    (n : ℕ) (_hn : 0 < n) :
+    (n : ℕ) :
     let C := Fintype.card {v : Fin n → (ZMod p)ˣ //
       (∑ i, (v i : ZMod p)) = 0 ∧ (∑ i, (v i : ZMod p)⁻¹) = 0}
     ((p:ℂ)-1) * ∑ b : (ZMod p)ˣ, primeKloosterman e 1 b ^ n =
@@ -149,8 +149,8 @@ public theorem kloosterman_first_second (e : AddChar (ZMod p) ℂ) (he : e ≠ 1
           have h := v.prop.1; rw [Fin.sum_univ_two] at h; exact (neg_eq_of_add_eq_zero_right h)
       right_inv := fun _ ↦ rfl }
   have p1 : (p : ℂ)-1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (Fact.out : p.Prime).ne_one)
-  have h₁ := kloosterman_moment_count e he 1 (by decide)
-  have h₂ := kloosterman_moment_count e he 2 (by decide)
+  have h₁ := kloosterman_moment_count e he 1
+  have h₂ := kloosterman_moment_count e he 2
   change _ = (p:ℂ)^2 * Fintype.card (V 1) - _ - _ at h₁
   change _ = (p:ℂ)^2 * Fintype.card (V 2) - _ - _ at h₂
   rw [Fintype.card_of_isEmpty] at h₁

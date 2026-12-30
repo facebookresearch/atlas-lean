@@ -13,10 +13,7 @@ Let $S$ be a divisor-closed set of positive integers, let $A$ be a commutative r
 ## Proof depends on
 
 - [Removing one maximal index from a finite Witt truncation](single-coordinate-kernel.md)
-
-## Expansion
-
-The proof still needs passage from a truncation set to the inverse limit over its finite divisor-closed subsets.
+- [Restriction of big Witt vectors to fewer indices](restriction.md), for the passage from finite truncation sets to $S$
 
 ## Sources
 

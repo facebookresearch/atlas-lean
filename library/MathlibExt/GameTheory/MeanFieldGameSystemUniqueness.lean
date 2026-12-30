@@ -48,9 +48,8 @@ a linear backward equation with bounded drift and final value `0`, and the maxim
 
 ## Main results
 
-* `isMFGClassicalSolution_unique`: under Cardaliaguet's assumptions 1–3 and the monotonicity
-  conditions (17) and (18), two classical solutions with bounded `u` and bounded `Du` coincide on
-  `ℝᵈ × [0, T]`.
+* `isMFGClassicalSolution_unique`: assuming bounded `F` and the monotonicity conditions (17) and
+  (18), two classical solutions with bounded `u` and bounded `Du` coincide on `ℝᵈ × [0, T]`.
 
 ## Satisfiability
 
@@ -717,12 +716,8 @@ C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, §3, Théorème 3.1 (p. 68
 *Notes on Mean Field Games*, version of 27 September 2013, Theorem 3.6, uniqueness part.)
 Let `T > 0` and let `C₀` be such that, with `P₁` the probability measures `ν` on `ℝᵈ` with
 `∫ ‖y‖ dν(y) < ∞`:
-1. `|F(x, ν)| ≤ C₀` and `|G(x, ν)| ≤ C₀` for all `x ∈ ℝᵈ` and `ν ∈ P₁`;
-2. `|F(x₁, ν₁) - F(x₂, ν₂)| ≤ C₀ (‖x₁ - x₂‖ + W₁(ν₁, ν₂))` for all `x₁, x₂` and `ν₁, ν₂ ∈ P₁`,
-   and likewise for `G`;
-3. `m₀ ≥ 0`, `∫ m₀ = 1`, `|m₀(x) - m₀(y)| ≤ C ‖x - y‖^α` for some `α ∈ (0, 1]` and `C`, and
-   `∫ ‖x‖² m₀(x) dx < ∞`;
-4. (17) `∫ (F(x, ν₁) - F(x, ν₂)) d(ν₁ - ν₂)(x) > 0` for `ν₁ ≠ ν₂` in `P₁`, and
+1. `|F(x, ν)| ≤ C₀` for all `x ∈ ℝᵈ` and `ν ∈ P₁`;
+2. (17) `∫ (F(x, ν₁) - F(x, ν₂)) d(ν₁ - ν₂)(x) > 0` for `ν₁ ≠ ν₂` in `P₁`, and
    (18) `∫ (G(x, ν₁) - G(x, ν₂)) d(ν₁ - ν₂)(x) ≥ 0` for `ν₁, ν₂ ∈ P₁`.
 
 If `(u₁, m₁)` and `(u₂, m₂)` are classical solutions of the mean field game system with data
@@ -743,15 +738,16 @@ smooth solutions of their system (1)–(2) are unique. Compared with it, the sta
 * takes `H(x, p) = |p|²/2` and `ν = 1` (a special case), with `V[m] = F(·, m)` and
   `v₀[m] = G(·, m)`;
 * assumes (17), which implies (9) for `F` (a stronger hypothesis), and (18), which (9) for `G`
-  implies (a weaker hypothesis), and assumes conditions 1–2 on `F` and `G` (added hypotheses);
-* asks of `m₀` Hölder continuity and `m₀ ≥ 0` instead of smoothness and `m₀ > 0` (a weaker
-  hypothesis), and, on `ℝᵈ`, a finite second moment;
+  implies (a weaker hypothesis), and assumes boundedness of `F` (an added hypothesis);
+* makes no extra regularity, sign, or moment hypothesis on `m₀` beyond what enters the two
+  classical solutions;
 * takes classical solutions, `C²` in space and `C¹` in time for `0 < t < T`, instead of smooth
   ones (a weaker requirement), with bounded `u` and `Du` (an added hypothesis).
 
-Cardaliaguet's Theorem 3.6: under assumptions 1–3 and conditions (17)–(18), the mean field game
-system (8) has a unique classical solution. The bounds on `u_k` and `Du_k` are a hypothesis that
-his statement does not make.
+Cardaliaguet's Theorem 3.6 assumes conditions 1–3 (boundedness and Lipschitz continuity of `F`
+and `G`, and Hölder continuity and finite second moment of `m₀`) together with (17)–(18); the
+statement without boundedness of `G`, Lipschitz continuity of `F` and `G`, or separate hypotheses
+on `m₀` (while adding the bounds on `u_k` and `Du_k`) is derived here.
 
 Source: J.-M. Lasry and P.-L. Lions, C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, §3,
 Théorème 3.1 (p. 682) and its duality proof (pp. 682–683); and P. Cardaliaguet, *Notes on Mean
@@ -767,19 +763,6 @@ theorem isMFGClassicalSolution_unique
     {T : ℝ} (hT : 0 < T) (C₀ : ℝ)
     (hFb : ∀ x (μ : ProbabilityMeasure (Fin d → ℝ)),
       Integrable (fun y => ‖y‖) (μ : Measure (Fin d → ℝ)) → |F x μ| ≤ C₀)
-    (_hGb : ∀ x (μ : ProbabilityMeasure (Fin d → ℝ)),
-      Integrable (fun y => ‖y‖) (μ : Measure (Fin d → ℝ)) → |G x μ| ≤ C₀)
-    (_hFL : ∀ x₁ x₂ (μ₁ μ₂ : ProbabilityMeasure (Fin d → ℝ)),
-      Integrable (fun y => ‖y‖) (μ₁ : Measure (Fin d → ℝ)) →
-      Integrable (fun y => ‖y‖) (μ₂ : Measure (Fin d → ℝ)) →
-      |F x₁ μ₁ - F x₂ μ₂| ≤ C₀ * (‖x₁ - x₂‖ + (wasserstein 1 μ₁ μ₂).toReal))
-    (_hGL : ∀ x₁ x₂ (μ₁ μ₂ : ProbabilityMeasure (Fin d → ℝ)),
-      Integrable (fun y => ‖y‖) (μ₁ : Measure (Fin d → ℝ)) →
-      Integrable (fun y => ‖y‖) (μ₂ : Measure (Fin d → ℝ)) →
-      |G x₁ μ₁ - G x₂ μ₂| ≤ C₀ * (‖x₁ - x₂‖ + (wasserstein 1 μ₁ μ₂).toReal))
-    (_hm₀ : (∀ x, 0 ≤ m₀ x) ∧ ∫ x, m₀ x = 1 ∧
-      (∃ α ∈ Ioc (0 : ℝ) 1, ∃ C, ∀ x y, |m₀ x - m₀ y| ≤ C * ‖x - y‖ ^ α) ∧
-      Integrable (fun x => ‖x‖ ^ 2 * m₀ x))
     (hFmono : ∀ μ₁ μ₂ : ProbabilityMeasure (Fin d → ℝ),
       Integrable (fun y => ‖y‖) (μ₁ : Measure (Fin d → ℝ)) →
       Integrable (fun y => ‖y‖) (μ₂ : Measure (Fin d → ℝ)) → μ₁ ≠ μ₂ →

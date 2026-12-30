@@ -37,7 +37,8 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Proof depends on
 
 - [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
-- [Polynomial-time uniform generator of gate approximants](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/polynomial-time-uniform-generator-of-gate-approximants.md)
+- [Polynomial-time generation of exactly unitary approximants of the Hadamard and phase gates](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/exact-gaussian-rational-quantum-gates/polynomial-time-generator-of-exactly-unitary-gate-approximants.md)
+- [Circuit generators remain polynomial-time after replacing gates by exactly unitary approximants](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/circuit-generators-with-exactly-unitary-gate-approximants.md)
 
 ## Sources
 

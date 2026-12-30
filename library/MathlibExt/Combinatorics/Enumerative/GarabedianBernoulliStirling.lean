@@ -139,232 +139,45 @@ private theorem aux_stirling (m t : ℕ) :
       push_cast
       ring
 
-
-
-
-
-
-private theorem aux_selfinv (k : ℕ) : (-1 : ℚ) ^ k * (-1 : ℚ) ^ k = 1 := by
-  rw [← pow_add]
-  have : k + k = 2 * k := by ring
-  rw [this, pow_mul]
-  norm_num
-
-private theorem aux_sign (i j : ℕ) (hj : j ≤ i + 1) :
-    (-1 : ℚ) ^ ((i + 1) - j) = (-1 : ℚ) ^ (i + 1) * (-1 : ℚ) ^ j := by
-  rw [← pow_sub_mul_pow (-1 : ℚ) hj, mul_assoc, aux_selfinv j, mul_one]
-
-private theorem aux_sign2 (n j : ℕ) (hj : j ≤ n) (hn : 1 ≤ n) :
-    -(-1 : ℚ) ^ (n - 1 + j) = (-1 : ℚ) ^ (n - j) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, aux_sign m j hj, pow_add, pow_succ]
-  ring
-
-private theorem aux_sign3 (n t : ℕ) (h : t < n) :
-    (-1 : ℚ) ^ (n - t) + (-1 : ℚ) ^ ((n - 1) - t) = 0 := by
-  have e : n - t = ((n - 1) - t) + 1 := by omega
-  rw [e, pow_succ']
-  ring
-
-private theorem aux_kchoose (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k ≤ n) :
-    (k : ℚ) * (n.choose k : ℚ) = (n : ℚ) * ((n - 1).choose (k - 1) : ℚ) := by
-  obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  obtain ⟨n', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
-  have hN : (k' + 1) * (n' + 1).choose (k' + 1) = (n' + 1) * n'.choose k' := by
-    have h1 := Nat.choose_succ_right_eq (n' + 1) k'
-    have h2 := Nat.choose_mul_succ_eq n' k'
-    calc (k' + 1) * (n' + 1).choose (k' + 1)
-        = (n' + 1).choose k' * (n' + 1 - k') := by rw [mul_comm]; exact h1
-      _ = (n' + 1) * n'.choose k' := by rw [← h2]; ring
-  exact_mod_cast hN
-
-
-
-
-
-
 private theorem aux_swap (n : ℕ) (f : ℕ → ℕ → ℚ) :
     ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc 1 k, f k j
     = ∑ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.Icc j n, f k j := by
-  trans ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc 1 n, (if j ≤ k then f k j else 0)
-  · apply Finset.sum_congr rfl
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have hfil : Finset.filter (fun j => j ≤ k) (Finset.Icc 1 n) = Finset.Icc 1 k := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_Icc]
-      omega
-    rw [← hfil, Finset.sum_filter]
-  · rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    have hfil : Finset.filter (fun k => j ≤ k) (Finset.range (n + 1))
-        = Finset.Icc j n := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
-      omega
-    rw [← Finset.sum_filter, hfil]
-
-
-
-
-
+  apply Finset.sum_comm'
+  intro k j
+  simp only [Finset.mem_range, Finset.mem_Icc]
+  omega
 
 private theorem aux_inner (n j : ℕ) (hn : 1 ≤ n) (hj1 : 1 ≤ j) (hjn : j ≤ n) :
     ∑ k ∈ Finset.Icc j n, (n.choose k : ℚ) * (k : ℚ) * (-1 : ℚ) ^ (k - j) *
       (Nat.stirlingSecond k j : ℚ)
     = (n : ℚ) * (-1 : ℚ) ^ (n - j) * (Nat.stirlingSecond (n - 1) (j - 1) : ℚ) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
-  have hinj : ∀ a ∈ Finset.Icc j (m + 1), ∀ b ∈ Finset.Icc j (m + 1),
-      a - 1 = b - 1 → a = b := by
-    intro a ha b hb hab
-    rw [Finset.mem_Icc] at ha hb
-    omega
-  have eimg : Finset.image (fun k => k - 1) (Finset.Icc j (m + 1))
-      = Finset.Icc (j - 1) m := by
-    ext i
-    simp only [Finset.mem_image, Finset.mem_Icc]
-    constructor
-    · intro h
-      obtain ⟨k, hk, hki⟩ := h
-      omega
-    · intro h
-      obtain ⟨h1, h2⟩ := h
-      refine ⟨i + 1, ?_, ?_⟩
-      · omega
-      · omega
-  have s1 : (∑ k ∈ Finset.Icc j (m + 1), ((m + 1).choose k : ℚ) * (k : ℚ) *
-        (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond k j : ℚ))
-      = ((m + 1 : ℕ) : ℚ) * ∑ k ∈ Finset.Icc j (m + 1),
-        (m.choose (k - 1) : ℚ) * (-1 : ℚ) ^ (k - j) *
-        (Nat.stirlingSecond k j : ℚ) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [Finset.mem_Icc] at hk
-    have hk1 : 1 ≤ k := by omega
-    have hkk : k ≤ m + 1 := hk.2
-    rw [mul_comm ((m + 1).choose k : ℚ) (k : ℚ), aux_kchoose (m + 1) k hk1 hkk]
-    have eidx : m + 1 - 1 = m := by omega
-    rw [eidx]
-    ring
-  have e1 : (∑ k ∈ Finset.Icc j (m + 1), (m.choose (k - 1) : ℚ) * (-1 : ℚ) ^ (k - j) *
-        (Nat.stirlingSecond k j : ℚ))
-      = ∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ ((i + 1) - j) *
-        (Nat.stirlingSecond (i + 1) j : ℚ) := by
-    have step1 : (∑ k ∈ Finset.Icc j (m + 1), (m.choose (k - 1) : ℚ) *
-          (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond k j : ℚ))
-        = ∑ i ∈ Finset.image (fun k => k - 1) (Finset.Icc j (m + 1)),
-          (m.choose i : ℚ) * (-1 : ℚ) ^ ((i + 1) - j) *
-          (Nat.stirlingSecond (i + 1) j : ℚ) := by
-      rw [Finset.sum_image hinj]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk1 : 1 ≤ k := by
-        rw [Finset.mem_Icc] at hk
-        omega
-      have e : (k - 1) + 1 = k := by omega
-      rw [e]
-    rw [step1, eimg]
-    apply Finset.sum_subset
-    · intro i hi
-      rw [Finset.mem_Icc] at hi
-      rw [Finset.mem_range]
-      omega
-    · intro i hi hlo
-      rw [Finset.mem_range] at hi
-      rw [Finset.mem_Icc] at hlo
-      by_cases hle : j - 1 ≤ i
-      · have hC : m.choose i = 0 := by
-          apply Nat.choose_eq_zero_of_lt
-          by_contra hcon
-          have hle2 : i ≤ m := by omega
-          exact hlo ⟨hle, hle2⟩
-        simp [hC]
-      · have hS : Nat.stirlingSecond (i + 1) j = 0 :=
-          Nat.stirlingSecond_eq_zero_of_lt (by omega)
-        simp [hS]
-  have e4 : (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ ((i + 1) - j) *
-        (Nat.stirlingSecond (i + 1) j : ℚ))
-      = (-1 : ℚ) ^ j * (-((-1 : ℚ) ^ m * (Nat.stirlingSecond m (j - 1) : ℚ))) := by
-    have econv : ∀ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ ((i + 1) - j) *
-          (Nat.stirlingSecond (i + 1) j : ℚ)
-        = (-1 : ℚ) ^ j * ((m.choose i : ℚ) * (-((-1 : ℚ) ^ i)) *
-          (Nat.stirlingSecond (i + 1) j : ℚ)) := by
-      intro i _
-      by_cases h : j ≤ i + 1
-      · rw [aux_sign i j h, pow_succ]
-        ring
-      · have hS : Nat.stirlingSecond (i + 1) j = 0 :=
-          Nat.stirlingSecond_eq_zero_of_lt (by omega)
-        simp [hS]
-    have eneg : (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-((-1 : ℚ) ^ i)) *
-          (Nat.stirlingSecond (i + 1) j : ℚ))
-        = -(∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-          (Nat.stirlingSecond (i + 1) j : ℚ)) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  -- Clear the common sign before extending the sum to all positive indices.
+  apply mul_right_cancel₀ (pow_ne_zero j (by norm_num : (-1 : ℚ) ≠ 0))
+  rw [mul_right_comm _ _ ((-1 : ℚ) ^ j), mul_assoc _ _ ((-1 : ℚ) ^ j),
+    pow_sub_mul_pow _ hjn, Nat.add_sub_cancel, Finset.sum_mul]
+  calc
+    _ = ∑ k ∈ Finset.Icc 1 (m + 1), ((m + 1).choose k : ℚ) * k * (-1 : ℚ) ^ k *
+        Nat.stirlingSecond k j := by
+      refine Finset.sum_subset_zero_on_sdiff (Finset.Icc_subset_Icc_left hj1) ?_ ?_
+      · intro k hk
+        simp only [Finset.mem_sdiff, Finset.mem_Icc] at hk
+        simp [Nat.stirlingSecond_eq_zero_of_lt (show k < j by omega)]
+      · intro k hk
+        rw [mul_right_comm _ _ ((-1 : ℚ) ^ j), mul_assoc _ _ ((-1 : ℚ) ^ j),
+          pow_sub_mul_pow _ (Finset.mem_Icc.mp hk).1]
+    _ = -((m + 1 : ℕ) : ℚ) * ∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
+        Nat.stirlingSecond (i + 1) j := by
+      rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Nat.add_comm 1 i, ← Nat.cast_mul, ← Nat.add_one_mul_choose_eq, Nat.cast_mul, pow_succ]
       ring
-    have ej : j - 1 + 1 = j := by omega
-    have hH := aux_stirling m (j - 1)
-    rw [ej] at hH
-    rw [Finset.sum_congr rfl econv, ← Finset.mul_sum, eneg, hH]
-  have hsign : -(-1 : ℚ) ^ (j + m) = (-1 : ℚ) ^ ((m + 1) - j) := by
-    have h := aux_sign2 (m + 1) j hjn (by omega)
-    have e : (m + 1) - 1 + j = j + m := by omega
-    rw [e] at h
-    exact h
-  have efinal : (-1 : ℚ) ^ j * (-((-1 : ℚ) ^ m * (Nat.stirlingSecond m (j - 1) : ℚ)))
-      = (-1 : ℚ) ^ ((m + 1) - j) * (Nat.stirlingSecond m (j - 1) : ℚ) := by
-    have h1 : (-1 : ℚ) ^ j * (-1 : ℚ) ^ m = (-1 : ℚ) ^ (j + m) :=
-      (pow_add (-1 : ℚ) j m).symm
-    have h2 : (-1 : ℚ) ^ j * (-((-1 : ℚ) ^ m * (Nat.stirlingSecond m (j - 1) : ℚ)))
-        = -(((-1 : ℚ) ^ j * (-1 : ℚ) ^ m) * (Nat.stirlingSecond m (j - 1) : ℚ)) := by
+    _ = _ := by
+      have h := aux_stirling m (j - 1)
+      rw [Nat.sub_add_cancel hj1] at h
+      rw [h, pow_succ]
       ring
-    rw [h2, h1, ← neg_mul, hsign]
-  rw [s1, e1, e4, efinal, mul_assoc]
-
-private theorem aux_cfact (j : ℕ) (hj : 1 ≤ j) :
-    (Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1) * (j : ℚ)
-      = 2 * ((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) := by
-  obtain ⟨j', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
-  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
-  rw [Nat.factorial_succ, pow_succ']
-  have h2 : (2 : ℚ) ^ j' ≠ 0 := pow_ne_zero _ two_ne_zero
-  have h2' : (2 : ℚ) * (2 : ℚ) ^ j' ≠ 0 := mul_ne_zero two_ne_zero h2
-  field_simp
-  push_cast
-  ring
-
-private theorem aux_Icc_range (Ga : ℕ → ℚ) (n : ℕ) (h0 : Ga 0 = 0) (hn : Ga n = 0) :
-    ∑ j ∈ Finset.Icc 1 n, Ga j = ∑ t ∈ Finset.range n, Ga t := by
-  have f1 : Finset.filter (fun k => 1 ≤ k ∧ k ≤ n) (Finset.range (n + 1))
-      = Finset.Icc 1 n := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
-    omega
-  have f2 : Finset.filter (fun k => k < n) (Finset.range (n + 1))
-      = Finset.range n := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_range]
-    omega
-  rw [← f1, ← f2, Finset.sum_filter, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro k _
-  by_cases hk0 : k = 0
-  · subst hk0
-    by_cases hn0 : 0 < n
-    · simp [hn0, h0]
-    · simp [hn0]
-  · by_cases hkn : k = n
-    · subst k
-      have c1 : 1 ≤ n := by omega
-      simp [c1, hn]
-    · have hc : (1 ≤ k ∧ k ≤ n) ↔ k < n := by omega
-      simp only [hc]
 
 private theorem aux_Fconv (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
@@ -383,221 +196,39 @@ private theorem aux_Fconv (n : ℕ) :
     simp [Finset.sum_range_succ, Finset.Icc_self,
       Finset.sum_singleton, Nat.stirlingSecond_self]
     norm_num
-  · have hn2 : 2 ≤ n := by omega
-    have hn1 : 1 ≤ n := by omega
-    simp only [h1, ite_false]
-    rw [add_zero, eq_neg_iff_add_eq_zero]
-    have step1 : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
-          ((k : ℚ) * ∑ j ∈ Finset.Icc 1 k,
-            (((-1 : ℚ) ^ (k - j) * (Nat.factorial (j - 1) : ℚ) *
-              (Nat.stirlingSecond k j : ℚ)) / (2 : ℚ) ^ (j - 1))))
-        = ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc 1 k,
-          (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-            (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-            (2 : ℚ) ^ (j - 1))) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [← mul_assoc, Finset.mul_sum]
-    have swap : (∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc 1 k,
-          (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-            (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-            (2 : ℚ) ^ (j - 1))))
-        = ∑ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.Icc j n,
-          (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-            (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-            (2 : ℚ) ^ (j - 1))) :=
-      aux_swap n (fun k j => (((n.choose k : ℚ) * (k : ℚ)) *
-        (((-1 : ℚ) ^ (k - j) * (Nat.factorial (j - 1) : ℚ) *
-          (Nat.stirlingSecond k j : ℚ)) / (2 : ℚ) ^ (j - 1))))
-    have hinner : ∀ j ∈ Finset.Icc 1 n,
-        (∑ k ∈ Finset.Icc j n, (((n.choose k : ℚ) * (k : ℚ)) *
-          (((-1 : ℚ) ^ (k - j) * (Nat.factorial (j - 1) : ℚ) *
-            (Nat.stirlingSecond k j : ℚ)) / (2 : ℚ) ^ (j - 1))))
-        = ((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-          ((n : ℚ) * (-1 : ℚ) ^ (n - j) *
-            (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)) := by
-      intro j hj
-      have hmem1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-      have hmem2 : j ≤ n := (Finset.mem_Icc.mp hj).2
-      have efac : ∀ k ∈ Finset.Icc j n,
-          (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-            (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-            (2 : ℚ) ^ (j - 1)))
-          = ((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((n.choose k : ℚ) * (k : ℚ) * (-1 : ℚ) ^ (k - j) *
-              (Nat.stirlingSecond k j : ℚ))) := by
-        intro k _
-        ring
-      rw [Finset.sum_congr rfl efac, ← Finset.mul_sum,
-        aux_inner n j hn1 hmem1 hmem2]
-    have hLHS : (∑ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.Icc j n,
-          (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-            (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-            (2 : ℚ) ^ (j - 1))))
-        = (n : ℚ) * ∑ j ∈ Finset.Icc 1 n,
-          (((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ))) := by
-      have e1 : ∀ j ∈ Finset.Icc 1 n, (∑ k ∈ Finset.Icc j n,
-            (((n.choose k : ℚ) * (k : ℚ)) * (((-1 : ℚ) ^ (k - j) *
-              (Nat.factorial (j - 1) : ℚ) * (Nat.stirlingSecond k j : ℚ)) /
-              (2 : ℚ) ^ (j - 1))))
-          = (n : ℚ) * (((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ))) := by
-        intro j hj
-        rw [hinner j hj]
-        ring
-      rw [Finset.sum_congr rfl e1, ← Finset.mul_sum]
-    rw [step1, swap, hLHS]
-    have hcomb : (n : ℚ) * (∑ j ∈ Finset.Icc 1 n,
-          (((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ))))
-        + (n : ℚ) * (∑ j ∈ Finset.Icc 1 n,
-          (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-            (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1)))
-        = (n : ℚ) * (∑ j ∈ Finset.Icc 1 n,
-          ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))
-          + (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-            (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1)))) := by
-      rw [← mul_add, ← Finset.sum_add_distrib]
-    rw [hcomb]
-    have hpq : ∀ j ∈ Finset.Icc 1 n,
-        ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-          (((-1 : ℚ) ^ (n - j)) *
-            (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))
-        + (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-          (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1)))
-        = (2 * ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-          (((-1 : ℚ) ^ (n - j)) *
-            (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))))
-          + 2 * ((((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) *
-          (((-1 : ℚ) ^ (n - j)) *
-            (Nat.stirlingSecond (n - 1) j : ℚ)))) := by
-      intro j hj
-      have hmem1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-      have hS : (Nat.stirlingSecond n j : ℚ) = (j : ℚ) *
-          (Nat.stirlingSecond (n - 1) j : ℚ) +
-          (Nat.stirlingSecond (n - 1) (j - 1) : ℚ) := by
-        have h := Nat.stirlingSecond_succ_succ (n - 1) (j - 1)
-        have en : n - 1 + 1 = n := by omega
-        have ej : j - 1 + 1 = j := by omega
-        rw [en, ej] at h
-        exact_mod_cast h
-      have hA : (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-          (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1))
-          = ((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) * (Nat.stirlingSecond n j : ℚ)) := by
-        ring
-      have hcd := aux_cfact j hmem1
-      have e1 : ((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) * ((j : ℚ) *
-              (Nat.stirlingSecond (n - 1) j : ℚ) +
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))
-          = (((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) * (j : ℚ)) *
-            (((-1 : ℚ) ^ (n - j)) * (Nat.stirlingSecond (n - 1) j : ℚ)) +
-            ((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)) := by
-        ring
-      rw [hA, hS, e1, hcd]
+  have hn : 1 ≤ n := by omega
+  rw [ite_eq_right h1, add_zero, eq_neg_iff_add_eq_zero]
+  simp_rw [Finset.mul_sum]
+  rw [aux_swap, ← Finset.sum_add_distrib, ← Finset.Ico_add_one_right_eq_Icc,
+    Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  -- At j = i + 1 the Stirling recurrence turns the two terms into a single difference.
+  let F (i : ℕ) := (i.factorial : ℚ) / 2 ^ i * (-1 : ℚ) ^ (n - i) * Nat.stirlingSecond (n - 1) i
+  calc
+    _ = (n : ℚ) * 2 * ∑ i ∈ Finset.range n, (F (i + 1) - F i) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have hi' := Finset.mem_range.mp hi
+      rw [Nat.add_comm 1 i, Nat.add_sub_cancel]
+      have hinner : (∑ k ∈ Finset.Icc (i + 1) n, (n.choose k : ℚ) *
+            (k * ((-1 : ℚ) ^ (k - (i + 1)) * i.factorial * Nat.stirlingSecond k (i + 1) / 2 ^ i)))
+          = (i.factorial : ℚ) / 2 ^ i *
+            (n * (-1 : ℚ) ^ (n - (i + 1)) * Nat.stirlingSecond (n - 1) i) := by
+        have h := aux_inner n (i + 1) hn (Nat.succ_pos _) hi'
+        rw [Nat.add_sub_cancel] at h
+        rw [← h, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun k _ => by ring
+      rw [hinner, Nat.stirlingSecond_succ_right n i h0]
+      dsimp [F]
+      rw [Nat.factorial_succ, pow_succ (2 : ℚ) i, show n - i = n - (i + 1) + 1 by omega,
+        pow_succ (-1 : ℚ) (n - (i + 1))]
+      push_cast
+      field_simp
       ring
-    have hSb : (∑ j ∈ Finset.Icc 1 n,
-          (((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ))))
-        = ∑ t ∈ Finset.range n,
-          (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ ((n - 1) - t)) *
-              (Nat.stirlingSecond (n - 1) t : ℚ))) := by
-      have hIccIco : Finset.Icc 1 n = Finset.Ico 1 (n + 1) := by
-        ext k
-        simp only [Finset.mem_Icc, Finset.mem_Ico]
-        omega
-      rw [hIccIco, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-      apply Finset.sum_congr rfl
-      intro i hi
-      have hii : i < n := Finset.mem_range.mp hi
-      have ein : (1 + i) - 1 = i := by omega
-      have eexp : n - (1 + i) = (n - 1) - i := by omega
-      change (((Nat.factorial ((1 + i) - 1) : ℚ) / (2 : ℚ) ^ ((1 + i) - 1)) *
-          (((-1 : ℚ) ^ (n - (1 + i))) *
-            (Nat.stirlingSecond (n - 1) ((1 + i) - 1) : ℚ)))
-        = (((Nat.factorial i : ℚ) / (2 : ℚ) ^ i) *
-          (((-1 : ℚ) ^ ((n - 1) - i)) * (Nat.stirlingSecond (n - 1) i : ℚ)))
-      rw [ein, eexp]
-    have hSa0 : (fun j => ((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) *
-          (((-1 : ℚ) ^ (n - j)) * (Nat.stirlingSecond (n - 1) j : ℚ))) 0 = 0 := by
-      change ((Nat.factorial 0 : ℚ) / (2 : ℚ) ^ 0) *
-          (((-1 : ℚ) ^ (n - 0)) * (Nat.stirlingSecond (n - 1) 0 : ℚ)) = 0
-      have hS0 : Nat.stirlingSecond (n - 1) 0 = 0 := by
-        have e : n - 1 = Nat.succ (n - 2) := by omega
-        rw [e]
-        exact Nat.stirlingSecond_succ_zero _
-      simp [hS0]
-    have hSan : (fun j => ((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) *
-          (((-1 : ℚ) ^ (n - j)) * (Nat.stirlingSecond (n - 1) j : ℚ))) n = 0 := by
-      change ((Nat.factorial n : ℚ) / (2 : ℚ) ^ n) *
-          (((-1 : ℚ) ^ (n - n)) * (Nat.stirlingSecond (n - 1) n : ℚ)) = 0
-      have hSn : Nat.stirlingSecond (n - 1) n = 0 :=
-        Nat.stirlingSecond_eq_zero_of_lt (by omega)
-      simp [hSn]
-    have hSa : (∑ j ∈ Finset.Icc 1 n,
-          (((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) *
-            (((-1 : ℚ) ^ (n - j)) * (Nat.stirlingSecond (n - 1) j : ℚ))))
-        = ∑ t ∈ Finset.range n,
-          (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ (n - t)) * (Nat.stirlingSecond (n - 1) t : ℚ))) :=
-      aux_Icc_range _ n hSa0 hSan
-    have h0 : (∑ t ∈ Finset.range n,
-          (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ ((n - 1) - t)) * (Nat.stirlingSecond (n - 1) t : ℚ))))
-        + (∑ t ∈ Finset.range n,
-          (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ (n - t)) * (Nat.stirlingSecond (n - 1) t : ℚ)))) = 0 := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_eq_zero
-      intro t ht
-      have htt : t < n := Finset.mem_range.mp ht
-      have hs3 : (-1 : ℚ) ^ ((n - 1) - t) + (-1 : ℚ) ^ (n - t) = 0 := by
-        rw [add_comm]
-        exact aux_sign3 n t htt
-      have e : (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ ((n - 1) - t)) * (Nat.stirlingSecond (n - 1) t : ℚ)))
-          + (((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ (n - t)) * (Nat.stirlingSecond (n - 1) t : ℚ)))
-          = ((Nat.factorial t : ℚ) / (2 : ℚ) ^ t) *
-            (((-1 : ℚ) ^ ((n - 1) - t) + (-1 : ℚ) ^ (n - t))) *
-            (Nat.stirlingSecond (n - 1) t : ℚ) := by
-        ring
-      rw [e, hs3, mul_zero, zero_mul]
-    have hzero : (∑ j ∈ Finset.Icc 1 n,
-          ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))
-          + (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-            (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1)))) = 0 := by
-      have ePQ : ∀ j ∈ Finset.Icc 1 n,
-          ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))
-          + (((-1 : ℚ) ^ (n - j) * (Nat.factorial (j - 1) : ℚ) *
-            (Nat.stirlingSecond n j : ℚ)) / (2 : ℚ) ^ (j - 1)))
-          = (2 * ((((Nat.factorial (j - 1) : ℚ) / (2 : ℚ) ^ (j - 1)) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) (j - 1) : ℚ)))))
-            + 2 * ((((Nat.factorial j : ℚ) / (2 : ℚ) ^ j) *
-            (((-1 : ℚ) ^ (n - j)) *
-              (Nat.stirlingSecond (n - 1) j : ℚ)))) := by
-        intro j hj
-        exact hpq j hj
-      rw [Finset.sum_congr rfl ePQ, Finset.sum_add_distrib, ← Finset.mul_sum,
-        ← Finset.mul_sum, hSb, hSa]
-      linarith
-    rw [hzero, mul_zero]
+    _ = 0 := by
+      have hstart : Nat.stirlingSecond (n - 1) 0 = 0 := by
+        rw [show n - 1 = (n - 2).succ by omega, Nat.stirlingSecond_succ_zero]
+      rw [Finset.sum_range_sub]
+      simp [F, hstart, Nat.stirlingSecond_eq_zero_of_lt (show n - 1 < n by omega)]
 
 private def aux_H (n : ℕ) : ℚ :=
   (n : ℚ) * ∑ j ∈ Finset.Icc 1 n,

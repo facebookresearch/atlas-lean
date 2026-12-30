@@ -117,25 +117,19 @@ private theorem dp_isPoly_modEq {γ : Type} {f : (γ → ℕ) → ℤ} (hf : IsP
 private theorem dp_isPoly_support {γ : Type} {f : (γ → ℕ) → ℤ} (hf : IsPoly f) :
     ∃ s : Finset γ, ∀ {v w : γ → ℕ}, (∀ i ∈ s, v i = w i) → f v = f w := by
   classical
+  let supported (p : (γ → ℕ) → ℤ) :=
+    ∃ s : Finset γ, ∀ {v w : γ → ℕ}, (∀ i ∈ s, v i = w i) → p v = p w
+  have support_bin (op : ℤ → ℤ → ℤ) {p q} (hp : supported p) (hq : supported q) :
+      supported (fun v => op (p v) (q v)) := by
+    obtain ⟨s, hs⟩ := hp
+    obtain ⟨t, ht⟩ := hq
+    exact ⟨s ∪ t, fun h => congrArg₂ op (hs fun i hi => h i (Finset.mem_union_left t hi))
+      (ht fun i hi => h i (Finset.mem_union_right s hi))⟩
   induction hf with
   | proj i => exact ⟨{i}, fun h => by simp [h i (Finset.mem_singleton_self i)]⟩
   | const n => exact ⟨∅, fun _ => rfl⟩
-  | sub _ _ ih1 ih2 =>
-    obtain ⟨s₁, hs₁⟩ := ih1
-    obtain ⟨s₂, hs₂⟩ := ih2
-    exact ⟨s₁ ∪ s₂, fun h => by
-      have h1 : ∀ i ∈ s₁, _ := fun i hi => h i (Finset.mem_union_left s₂ hi)
-      have h2 : ∀ i ∈ s₂, _ := fun i hi => h i (Finset.mem_union_right s₁ hi)
-      simp only
-      rw [hs₁ h1, hs₂ h2]⟩
-  | mul _ _ ih1 ih2 =>
-    obtain ⟨s₁, hs₁⟩ := ih1
-    obtain ⟨s₂, hs₂⟩ := ih2
-    exact ⟨s₁ ∪ s₂, fun h => by
-      have h1 : ∀ i ∈ s₁, _ := fun i hi => h i (Finset.mem_union_left s₂ hi)
-      have h2 : ∀ i ∈ s₂, _ := fun i hi => h i (Finset.mem_union_right s₁ hi)
-      simp only
-      rw [hs₁ h1, hs₂ h2]⟩
+  | sub _ _ ih1 ih2 => exact support_bin (· - ·) ih1 ih2
+  | mul _ _ ih1 ih2 => exact support_bin (· * ·) ih1 ih2
 
 /-- Normalize a Diophantine set to finitely many dummy variables. -/
 private theorem dp_fin_dummies {α : Type} {S : Set (α → ℕ)} (hS : Dioph S) :
@@ -232,6 +226,13 @@ private theorem dp_unpair_fst_diophFn :
   change (∃ z, (v &0, z) = Nat.unpair (v &1)) ↔ _
   simp [Prod.ext_iff, eq_comm]
 
+/-- Split off the units digit, shifting the remaining digits down one place. -/
+private theorem dp_digit_split (u N : ℕ) (d : ℕ → ℕ) :
+    (∑ i ∈ Finset.range (N + 1), d i * u ^ i) =
+      d 0 + u * (∑ i ∈ Finset.range N, d (i + 1) * u ^ i) := by
+  rw [Finset.sum_range_succ', pow_zero, mul_one, add_comm, Finset.mul_sum]
+  exact congrArg (d 0 + ·) (Finset.sum_congr rfl fun i _ => by rw [pow_succ', mul_left_comm])
+
 /-- Extracting a base-`u` digit via division and modulus. -/
 private theorem dp_digit_main (u : ℕ) (hu : 2 ≤ u) (N : ℕ) (d : ℕ → ℕ)
     (hd : ∀ i < N, d i < u) (k : ℕ) :
@@ -243,21 +244,7 @@ private theorem dp_digit_main (u : ℕ) (hu : 2 ≤ u) (N : ℕ) (d : ℕ → �
     | zero => simp
     | succ N' =>
       have h0 : d 0 < u := hd 0 (Nat.zero_lt_succ N')
-      have hT : (∑ i ∈ Finset.range N', d (i + 1) * u ^ (i + 1))
-          = u * (∑ i ∈ Finset.range N', d (i + 1) * u ^ i) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [pow_succ']
-        ring
-      have hsum : (∑ i ∈ Finset.range (N' + 1), d i * u ^ i)
-          = d 0 + u * (∑ i ∈ Finset.range N', d (i + 1) * u ^ i) := by
-        have h1 : (∑ i ∈ Finset.range (N' + 1), d i * u ^ i)
-            = (∑ i ∈ Finset.range N', d (i + 1) * u ^ (i + 1)) + d 0 := by
-          rw [Finset.sum_range_succ']
-          simp only [pow_zero, mul_one]
-        rw [h1, hT]
-        exact add_comm _ _
+      have hsum := dp_digit_split u N' d
       rw [pow_zero, Nat.div_one]
       rw [hsum, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h0]
       simp
@@ -267,21 +254,7 @@ private theorem dp_digit_main (u : ℕ) (hu : 2 ≤ u) (N : ℕ) (d : ℕ → �
     | succ N' =>
       have hu0 : 0 < u := by omega
       have h0 : d 0 < u := hd 0 (Nat.zero_lt_succ N')
-      have hT : (∑ i ∈ Finset.range N', d (i + 1) * u ^ (i + 1))
-          = u * (∑ i ∈ Finset.range N', d (i + 1) * u ^ i) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [pow_succ']
-        ring
-      have hsum : (∑ i ∈ Finset.range (N' + 1), d i * u ^ i)
-          = d 0 + u * (∑ i ∈ Finset.range N', d (i + 1) * u ^ i) := by
-        have h1 : (∑ i ∈ Finset.range (N' + 1), d i * u ^ i)
-            = (∑ i ∈ Finset.range N', d (i + 1) * u ^ (i + 1)) + d 0 := by
-          rw [Finset.sum_range_succ']
-          simp only [pow_zero, mul_one]
-        rw [h1, hT]
-        exact add_comm _ _
+      have hsum := dp_digit_split u N' d
       have hdiv : (∑ i ∈ Finset.range (N' + 1), d i * u ^ i) / u
           = ∑ i ∈ Finset.range N', d (i + 1) * u ^ i := by
         rw [hsum, Nat.add_mul_div_left _ _ hu0, Nat.div_eq_of_lt h0, Nat.zero_add]
@@ -659,52 +632,38 @@ private theorem dp_prod_key (x t q : ℕ)
   intro j _
   exact Nat.ModEq.add_right _ hq
 
+/-- The product modulus exceeds one when the step is positive. -/
+private theorem dp_prodN_gt_one (x t : ℕ) (ht : 1 ≤ t) : 1 < dpProdN x t := by
+  unfold dpProdN
+  exact Nat.succ_lt_succ (Nat.mul_pos ht (pow_pos (by omega) x))
+
 /-- `t` is coprime to the modulus, giving the inverse `q`. -/
 private theorem dp_prod_has_inv (x t : ℕ) (ht : 1 ≤ t) :
     ∃ q, t * q % dpProdN x t = 1 := by
-  have hNpos : 1 < dpProdN x t := by
-    unfold dpProdN
-    have hKpos : 0 < (1 + x * t) ^ x := pow_pos (by omega) x
-    have hle : 1 ≤ t * (1 + x * t) ^ x := by
-      calc (1 : ℕ) = 1 * 1 := by ring
-        _ ≤ t * (1 + x * t) ^ x := Nat.mul_le_mul ht hKpos
-    omega
   have hcop : Nat.Coprime t (dpProdN x t) := by
     have h1 : dpProdN x t = 1 + (1 + x * t) ^ x * t := by
       unfold dpProdN; ring
     rw [h1, Nat.coprime_comm]
     exact (Nat.coprime_add_mul_right_left 1 t ((1 + x * t) ^ x)).mpr
       (Nat.coprime_one_left t)
-  obtain ⟨q, _, hq⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hNpos
+  obtain ⟨q, _, hq⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop (dp_prodN_gt_one x t ht)
   exact ⟨q, hq⟩
 
 /-- Characterization of the product via a modular inverse. -/
 private theorem dp_prod_iff (x t z : ℕ) (ht : 1 ≤ t) :
     (z = dpProdP x t ↔ ∃ q, t * q ≡ 1 [MOD dpProdN x t] ∧
       z = (t ^ x * ((x)! * (q + x).choose x)) % dpProdN x t) := by
-  have hN1 : 1 < dpProdN x t := by
-    unfold dpProdN
-    have hKpos : 0 < (1 + x * t) ^ x := pow_pos (by omega) x
-    have hle : 1 ≤ t * (1 + x * t) ^ x := by
-      calc (1 : ℕ) = 1 * 1 := by ring
-        _ ≤ t * (1 + x * t) ^ x := Nat.mul_le_mul ht hKpos
-    omega
-  have hP : dpProdP x t % dpProdN x t = dpProdP x t :=
-    Nat.mod_eq_of_lt (dp_prod_lt x t ht)
+  have residue (q : ℕ) (hq : t * q ≡ 1 [MOD dpProdN x t]) :
+      (t ^ x * ((x)! * (q + x).choose x)) % dpProdN x t = dpProdP x t :=
+    Nat.mod_eq_of_modEq (dp_prod_key x t q hq) (dp_prod_lt x t ht)
   constructor
   · intro hz
     obtain ⟨q, hq⟩ := dp_prod_has_inv x t ht
     have hmod : t * q ≡ 1 [MOD dpProdN x t] := by
-      simp only [Nat.ModEq, hq, Nat.mod_eq_of_lt hN1]
-    have hkey : (t ^ x * ((x)! * (q + x).choose x)) % dpProdN x t
-        = dpProdP x t % dpProdN x t :=
-      dp_prod_key x t q hmod
-    exact ⟨q, hmod, by rw [hz, hkey, hP]⟩
+      simp only [Nat.ModEq, hq, Nat.mod_eq_of_lt (dp_prodN_gt_one x t ht)]
+    exact ⟨q, hmod, hz.trans (residue q hmod).symm⟩
   · rintro ⟨q, hq, hz⟩
-    have hkey : (t ^ x * ((x)! * (q + x).choose x)) % dpProdN x t
-        = dpProdP x t % dpProdN x t :=
-      dp_prod_key x t q hq
-    rw [hz, hkey, hP]
+    exact hz.trans (residue q hq)
 
 /-- The modulus as a Diophantine function of `(x, t)`. -/
 private theorem dp_prodN_diophFn :
@@ -886,25 +845,15 @@ private theorem dp_prec_iff (f g : ℕ →. ℕ) (a n y : ℕ) :
   · intro hy
     obtain ⟨s, hs0, hsS, hsn⟩ := dp_prec_fwd f g a n y hy
     obtain ⟨c, hc⟩ := dp_beta_exists (List.ofFn (fun k : Fin (n + 1) => s k))
-    have hlen : (List.ofFn (fun k : Fin (n + 1) => s k)).length = n + 1 :=
-      List.length_ofFn
-    have digit : ∀ (i : ℕ)
-        (h : i < (List.ofFn (fun k : Fin (n + 1) => s k)).length),
-        (List.ofFn (fun k : Fin (n + 1) => s k))[i] = s i :=
-      fun i h => List.getElem_ofFn h
+    have digit (i : ℕ) (hi : i ≤ n) : Nat.beta c i = s i := by
+      rw [hc i (by simpa using Nat.lt_succ_of_le hi), List.getElem_ofFn]
     refine ⟨c, ?_, ?_, ?_⟩
-    · have hb := hc 0 (by rw [hlen]; omega)
-      rw [hb, digit 0 (by rw [hlen]; omega)]
+    · rw [digit 0 (Nat.zero_le n)]
       exact hs0
     · intro k hk
-      have hb1 := hc (k + 1) (by rw [hlen]; omega)
-      have hb0 : Nat.beta c k = s k := by
-        rw [hc k (by rw [hlen]; omega), digit k (by rw [hlen]; omega)]
-      rw [hb1, digit (k + 1) (by rw [hlen]; omega), hb0]
+      rw [digit (k + 1) hk, digit k hk.le]
       exact hsS k hk
-    · have hb := hc n (by rw [hlen]; omega)
-      have e := digit n (by rw [hlen]; omega)
-      rw [← hsn, ← e, ← hb]
+    · exact hsn.symm.trans (digit n le_rfl).symm
   · rintro ⟨c, h0, hall, rfl⟩
     exact dp_prec_bwd f g a c h0 n hall
 
@@ -1031,9 +980,11 @@ private theorem dp_bq_coprime {α : Type} (m : ℕ)
   rwa [show (1 : ℕ) + (j + 1) * t = (j + 1) * t + 1 from add_comm _ _,
     show (1 : ℕ) + (k + 1) * t = (k + 1) * t + 1 from add_comm _ _]
 
-/-- A divisor of `1 + c * t` determines `c` mod `1 + (k+1) * t`. -/
-private theorem dp_bq_cong (k c t : ℕ) (h : 1 + (k + 1) * t ∣ 1 + c * t) :
-    c ≡ k + 1 [MOD 1 + (k + 1) * t] := by
+/-- When `e + 1 = c`, divisibility of `1 + c * t` recovers the index `k` modulo its factor. -/
+private theorem dp_bq_cong {e k c t : ℕ} (he : e + 1 = c) (h : 1 + (k + 1) * t ∣ 1 + c * t) :
+    e ≡ k [MOD 1 + (k + 1) * t] := by
+  apply Nat.ModEq.add_right_cancel' 1
+  rw [he]
   have e1 : 1 + c * t ≡ 0 [MOD 1 + (k + 1) * t] := Nat.modEq_zero_iff_dvd.mpr h
   have e2 : 1 + (k + 1) * t ≡ 0 [MOD 1 + (k + 1) * t] :=
     Nat.modEq_zero_iff_dvd.mpr dvd_rfl
@@ -1176,6 +1127,18 @@ private def dpBQ_σP {α : Type} (m : ℕ) :
   | Sum.inl (some o) => Sum.inl o
   | Sum.inr j => Sum.inr (Sum.inr j)
 
+/-- Congruent indices and witnesses give congruent polynomial values. -/
+private theorem dp_bq_eval_congr {α : Type} {m : ℕ} (p : Poly (Option (Option α) ⊕ Fin m))
+    (v : Option α → ℕ) {e k n : ℕ} {a y : Fin m → ℕ}
+    (hek : e ≡ k [MOD n]) (hay : ∀ j, a j ≡ y j [MOD n]) :
+    p (Sum.elim (Option.elim' e v) a) ≡ p (Sum.elim (Option.elim' k v) y) [ZMOD (n : ℤ)] := by
+  apply dp_isPoly_modEq p.isPoly
+  rintro (o | j)
+  · cases o with
+    | none => exact dp_bq_natModEq_int hek
+    | some _ => exact Int.ModEq.refl _
+  · exact dp_bq_natModEq_int (hay j)
+
 /-- Davis's bounded-quantifier equivalence. -/
 private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) ⊕ Fin m))
     (F G : (Option (Option α) ⊕ Fin m → ℕ) → ℕ)
@@ -1221,13 +1184,9 @@ private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) �
       · exact dp_bq_coprime m F G v u j k h hk t ht
       · exact (dp_bq_coprime m F G v u k j h hj t ht).symm
     by_cases hx0 : x = 0
-    · refine ⟨u, c, 0, fun _ => 0, hc.symm, Or.inl hx0, fun i => ?_, ?_⟩
-      · have h1 : 1 + c * t = 1 := hc.symm.trans (by rw [hx0]; simp)
-        rw [h1]
-        exact one_dvd _
-      · have h1 : 1 + c * t = 1 := hc.symm.trans (by rw [hx0]; simp)
-        rw [h1]
-        exact one_dvd _
+    · have h1 : 1 + c * t = 1 := hc.symm.trans (by rw [hx0]; simp)
+      have divides (n : ℕ) : 1 + c * t ∣ n := h1.symm ▸ one_dvd n
+      exact ⟨u, c, 0, fun _ => 0, hc.symm, Or.inl hx0, fun _ => divides _, divides _⟩
     · have hx1 : 1 ≤ x := Nat.one_le_iff_ne_zero.mpr hx0
       have h0x : 0 < x := by omega
       have hc1 : 1 ≤ c := by
@@ -1253,9 +1212,7 @@ private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) �
             (Nat.Coprime on fun k => 1 + (k + 1) * t) := by
           intro j hj k hk hjk
           rw [Finset.mem_coe, Finset.mem_range] at hj hk
-          rcases lt_or_gt_of_ne hjk with h | h
-          · exact dp_bq_coprime m F G v u j k h hk t ht
-          · exact (dp_bq_coprime m F G v u k j h hj t ht).symm
+          exact hcop_all j hj k hk hjk
         obtain ⟨ai, hai⟩ :=
           Nat.chineseRemainderOfFinset (fun k => yk k i) (fun k => 1 + (k + 1) * t)
             (Finset.range x) hs pp
@@ -1284,29 +1241,8 @@ private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) �
           have hM : (1 + (k + 1) * t) ∣ 1 + c * t := by
             rw [hc.symm]
             exact Finset.dvd_prod_of_mem _ (Finset.mem_range.mpr hk)
-          have hcc : c ≡ k + 1 [MOD 1 + (k + 1) * t] := dp_bq_cong k c t hM
-          have hek : (((c - 1 : ℕ) : ℤ)) ≡ ((k : ℕ) : ℤ)
-              [ZMOD ((1 + (k + 1) * t : ℕ) : ℤ)] := by
-            rw [Int.modEq_iff_dvd]
-            rw [Nat.modEq_iff_dvd] at hcc
-            have hcc' : (k : ℤ) - ((c - 1 : ℕ) : ℤ)
-                = ((k + 1 : ℕ) : ℤ) - (c : ℤ) := by omega
-            rwa [hcc']
-          have hpoint : ∀ i : Option (Option α) ⊕ Fin m,
-              (((Sum.elim (Option.elim' (c - 1) v) a) i : ℕ) : ℤ) ≡
-              (((Sum.elim (Option.elim' k v) (yk k)) i : ℕ) : ℤ)
-              [ZMOD ((1 + (k + 1) * t : ℕ) : ℤ)] := by
-            intro i
-            cases i with
-            | inl o =>
-              cases o with
-              | none => exact hek
-              | some _ => exact Int.ModEq.refl _
-            | inr j => exact dp_bq_natModEq_int (ha j k hk)
-          have hcong : p (Sum.elim (Option.elim' (c - 1) v) a) ≡
-              p (Sum.elim (Option.elim' k v) (yk k))
-              [ZMOD ((1 + (k + 1) * t : ℕ) : ℤ)] :=
-            dp_isPoly_modEq p.isPoly hpoint
+          have hek := dp_bq_cong he hM
+          have hcong := dp_bq_eval_congr p v (a := a) (y := yk k) hek (fun j => ha j k hk)
           have hy0 := hyk k hk
           rw [hy0, Int.modEq_zero_iff_dvd] at hcong
           exact (Int.natCast_dvd).mp hcong
@@ -1327,12 +1263,7 @@ private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) �
       rw [hi]
       exact Finset.dvd_prod_of_mem _ (Finset.mem_range.mpr hk)
     have hℓct : ℓ ∣ 1 + c * t := dvd_trans hℓdvd hMprod
-    have hcc : c ≡ k + 1 [MOD 1 + (k + 1) * t] := dp_bq_cong k c t hMprod
-    have hccℓ : c ≡ k + 1 [MOD ℓ] := Nat.ModEq.of_dvd hℓdvd hcc
-    have hekℓ : e ≡ k [MOD ℓ] := by
-      rw [Nat.modEq_iff_dvd] at hccℓ ⊢
-      have hcc' : (k : ℤ) - (e : ℤ) = ((k + 1 : ℕ) : ℤ) - (c : ℤ) := by omega
-      rwa [hcc']
+    have hekℓ := Nat.ModEq.of_dvd hℓdvd (dp_bq_cong hec hMprod)
     have hQℓ : dpBQ_Q m F G v u < ℓ :=
       dp_bq_prime_big m F G v u k ℓ hℓprime hℓdvd
     have huQ : u < dpBQ_Q m F G v u := by unfold dpBQ_Q; omega
@@ -1350,19 +1281,7 @@ private theorem dp_bq_iff {α : Type} (m : ℕ) (p : Poly (Option (Option α) �
     choose y hy using yex
     have hℓw0 : ((ℓ : ℕ) : ℤ) ∣ p (Sum.elim (Option.elim' e v) a) :=
       (Int.natCast_dvd).mpr (dvd_trans hℓct hiv)
-    have hpoint : ∀ i : Option (Option α) ⊕ Fin m,
-        (((Sum.elim (Option.elim' k v) y) i : ℕ) : ℤ) ≡
-        (((Sum.elim (Option.elim' e v) a) i : ℕ) : ℤ) [ZMOD ((ℓ : ℕ) : ℤ)] := by
-      intro i
-      cases i with
-      | inl o =>
-        cases o with
-        | none => exact (dp_bq_natModEq_int hekℓ).symm
-        | some _ => exact Int.ModEq.refl _
-      | inr j => exact dp_bq_natModEq_int ((hy j).2.symm)
-    have hcong : p (Sum.elim (Option.elim' k v) y) ≡
-        p (Sum.elim (Option.elim' e v) a) [ZMOD ((ℓ : ℕ) : ℤ)] :=
-      dp_isPoly_modEq p.isPoly hpoint
+    have hcong := (dp_bq_eval_congr p v (a := a) (y := y) hekℓ (fun j => (hy j).2)).symm
     have hdvdint : ((ℓ : ℕ) : ℤ) ∣ p (Sum.elim (Option.elim' k v) y) := by
       have h0 : p (Sum.elim (Option.elim' e v) a) ≡ 0 [ZMOD ((ℓ : ℕ) : ℤ)] :=
         (Int.modEq_zero_iff_dvd).mpr hℓw0
@@ -1577,6 +1496,11 @@ private theorem dp_comp_mem {f g : ℕ →. ℕ} (x y : ℕ) :
     y ∈ (fun n => g n >>= f) x ↔ ∃ z, z ∈ g x ∧ y ∈ f z :=
   Part.mem_bind_iff
 
+/-- Project away the first two coordinates of a Diophantine set of vectors. -/
+private theorem dp_dioph_ex2 (n : ℕ) {S : Set (Vector3 ℕ (n + 2))} (hS : Dioph S) :
+    Dioph {v : Vector3 ℕ n | ∃ a b, (b :: a :: v) ∈ S} :=
+  Dioph.vec_ex1_dioph n (Dioph.vec_ex1_dioph (n + 1) hS)
+
 /-- Graphs of pairings are Diophantine. -/
 private theorem dp_graph_pair {f g : ℕ →. ℕ}
     (ihf : Dioph {v : Vector3 ℕ 2 | v &1 ∈ f (v &0)})
@@ -1593,28 +1517,9 @@ private theorem dp_graph_pair {f g : ℕ →. ℕ}
       ⟨Dioph.proj_dioph_of_nat 1, Dioph.proj_dioph_of_nat 0⟩)
       (Dioph.proj_dioph_of_nat 3)
   have hmat : Dioph {w : Vector3 ℕ 4 |
-      (w &1 ∈ f (w &2) ∧ w &0 ∈ g (w &2))
-      ∧ Nat.pair (w &1) (w &0) = w &3} :=
-    Dioph.ext ((h1.inter h2).inter h3) fun w => Iff.rfl
-  have hpeel1 : Dioph {v3 : Vector3 ℕ 3 |
-      ∃ b, (b :: v3) ∈ {w : Vector3 ℕ 4 |
-        (w &1 ∈ f (w &2) ∧ w &0 ∈ g (w &2))
-        ∧ Nat.pair (w &1) (w &0) = w &3}} :=
-    Dioph.vec_ex1_dioph 3 hmat
-  have hpeel2 : Dioph {v : Vector3 ℕ 2 |
-      ∃ a, (a :: v) ∈ {v3 : Vector3 ℕ 3 |
-        ∃ b, (b :: v3) ∈ {w : Vector3 ℕ 4 |
-          (w &1 ∈ f (w &2) ∧ w &0 ∈ g (w &2))
-          ∧ Nat.pair (w &1) (w &0) = w &3}}} :=
-    Dioph.vec_ex1_dioph 2 hpeel1
-  refine Dioph.ext hpeel2 fun v => ?_
-  simp only [Set.mem_ofPred_eq, dp_pair_mem]
-  constructor
-  · rintro ⟨a, b, ⟨ha, hb⟩, hab⟩
-    exact ⟨a, b, ha, hb, hab⟩
-  · rintro ⟨a, hh⟩
-    obtain ⟨b, ha, hb, hab⟩ := hh
-    exact ⟨a, b, ⟨ha, hb⟩, hab⟩
+      w &1 ∈ f (w &2) ∧ w &0 ∈ g (w &2) ∧ Nat.pair (w &1) (w &0) = w &3} :=
+    Dioph.ext (h1.inter (h2.inter h3)) fun w => Iff.rfl
+  exact Dioph.ext (dp_dioph_ex2 2 hmat) fun v => (dp_pair_mem (v &0) (v &1)).symm
 
 /-- Membership in the zero function. -/
 private theorem dp_zero_mem (x y : ℕ) :
@@ -1797,37 +1702,8 @@ private theorem dp_graph_prec {f g : ℕ →. ℕ}
           g (Nat.pair (w &2) (Nat.pair k (Nat.beta (w &0) k))))) ∧
       w &4 = Nat.beta (w &0) (w &1)} :=
     Dioph.ext (((hP1.inter hP2).inter hP3).inter hP4) fun w => Iff.rfl
-  have hpeel1 : Dioph {v4 : Vector3 ℕ 4 |
-      ∃ c, (c :: v4) ∈ {w : Vector3 ℕ 5 |
-        ((w &3 = Nat.pair (w &2) (w &1) ∧ Nat.beta (w &0) 0 ∈ f (w &2)) ∧
-          (∀ k < w &1, Nat.beta (w &0) (k + 1) ∈
-            g (Nat.pair (w &2) (Nat.pair k (Nat.beta (w &0) k))))) ∧
-        w &4 = Nat.beta (w &0) (w &1)}} :=
-    Dioph.vec_ex1_dioph 4 hmat
-  have hpeel2 : Dioph {v3 : Vector3 ℕ 3 |
-      ∃ n, (n :: v3) ∈ {v4 : Vector3 ℕ 4 |
-        ∃ c, (c :: v4) ∈ {w : Vector3 ℕ 5 |
-          ((w &3 = Nat.pair (w &2) (w &1) ∧ Nat.beta (w &0) 0 ∈ f (w &2)) ∧
-            (∀ k < w &1, Nat.beta (w &0) (k + 1) ∈
-              g (Nat.pair (w &2) (Nat.pair k (Nat.beta (w &0) k))))) ∧
-          w &4 = Nat.beta (w &0) (w &1)}}} :=
-    Dioph.vec_ex1_dioph 3 hpeel1
-  have hpeel3 : Dioph {v : Vector3 ℕ 2 |
-      ∃ a, (a :: v) ∈ {v3 : Vector3 ℕ 3 |
-        ∃ n, (n :: v3) ∈ {v4 : Vector3 ℕ 4 |
-          ∃ c, (c :: v4) ∈ {w : Vector3 ℕ 5 |
-            ((w &3 = Nat.pair (w &2) (w &1) ∧ Nat.beta (w &0) 0 ∈ f (w &2)) ∧
-              (∀ k < w &1, Nat.beta (w &0) (k + 1) ∈
-                g (Nat.pair (w &2) (Nat.pair k (Nat.beta (w &0) k))))) ∧
-            w &4 = Nat.beta (w &0) (w &1)}}}} :=
-    Dioph.vec_ex1_dioph 2 hpeel2
-  refine Dioph.ext hpeel3 fun v => ?_
-  simp only [Set.mem_ofPred_eq, dp_prec_mem]
-  constructor
-  · rintro ⟨a, n, c, ⟨⟨hpair, h0⟩, hS⟩, hy⟩
-    exact ⟨a, n, c, ⟨⟨hpair, h0⟩, hS⟩, hy⟩
-  · rintro ⟨a, n, c, ⟨⟨hpair, h0⟩, hS⟩, hy⟩
-    exact ⟨a, n, c, ⟨⟨hpair, h0⟩, hS⟩, hy⟩
+  exact Dioph.ext (dp_dioph_ex2 2 (Dioph.vec_ex1_dioph 4 hmat)) fun v =>
+    (dp_prec_mem (v &0) (v &1)).symm
 
 /-- Membership in a minimization: `0` is hit at `y` and nowhere positive below. -/
 private theorem dp_rfind_mem {f : ℕ →. ℕ} (x y : ℕ) :

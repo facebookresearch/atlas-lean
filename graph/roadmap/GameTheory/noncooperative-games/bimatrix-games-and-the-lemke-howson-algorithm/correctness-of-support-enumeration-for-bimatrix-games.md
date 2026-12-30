@@ -17,26 +17,27 @@ Rationality is used only for the oracle model. For real payoff matrices the same
 equilibrium of $(A, B)$ if and only if, for some $u$ and $v$, $(x, y, u, v)$ solves $S(\operatorname{supp} x, \operatorname{supp} y)$, by the
 best-response condition; and a Nash equilibrium exists, so some $S(I, J)$ is feasible.
 
-## Expansion
-
-This node states a precise result relative to an exact linear-feasibility oracle. A good expansion adds a page for each item below and
-links it under the dependency sections:
-
-- Statement prerequisite: the oracle model, namely what a query is, what it returns, and how calls are counted.
-- Proof prerequisite, for an oracle-free version: for a finite system of linear equations and inequalities with rational coefficients,
-  deciding feasibility and, when it is feasible, computing a rational solution exactly, with a stated bound on its cost.
-- Example: for matching pennies ($A = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, $B = -A$) only $S(M, N)$ is feasible, and the
-  procedure returns the unique equilibrium $x = y = (1/2, 1/2)$ after testing at most all $9$ support pairs.
-
 ## Depends on
 
-- [Explicit encoding and size of finite games](../explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
+- [Explicit bimatrix game with rational payoffs](../explicit-bimatrix.md)
 - [Nash equilibrium of a bimatrix game](is-bimatrix-nash.md)
+- [Support system](../support-enumeration/support-system.md)
+- [Support Pairs](../support-enumeration/support-pairs.md)
+- [Support Witness](../support-enumeration/support-witness.md)
+- [Support Oracle](../support-enumeration/support-oracle.md)
+- [Laws of an exact oracle at the game `(A, B)`](../support-enumeration/lawful.md)
+- [Support enumeration](../support-enumeration/support-enumeration.md)
 
 ## Proof depends on
 
 - [Nash's theorem](../nash-s-theorem/exists-is-mixed-nash.md)
 - [Best response condition](is-bimatrix-nash-iff.md)
+- [Real-to-rational bridge](../support-enumeration/exists-rat-support-system-of-real.md)
+- [Free polyhedron as an image of a standard-form region](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/nonnegative-and-free-variables-in-linear-program/image-split-var-feasible-split-free.md)
+- [Feasibility through slack variables](../../../ComputerScience/algebraic-and-numerical-algorithms/simplex-dictionaries-and-pivot-rules/slack-form-of-a-system-of-linear-inequalities/feasible-iff-exists-slack-feasible.md)
+- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
+- [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
+- [Matching Pennies Oracle](../support-enumeration/matching-pennies-oracle.md)
 
 ## Sources
 

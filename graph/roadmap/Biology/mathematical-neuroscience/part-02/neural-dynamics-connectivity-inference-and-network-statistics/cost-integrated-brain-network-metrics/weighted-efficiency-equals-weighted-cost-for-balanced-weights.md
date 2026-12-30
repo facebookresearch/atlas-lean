@@ -1,10 +1,10 @@
 # Weighted efficiency equals weighted cost when weights are within a factor of two
 
-Let $G$ be a fully weighted undirected network on $N_V \ge 2$ nodes with weights $w_{ij} = w_{ji} \in (0, 1]$ for all $i \ne j$. Give each edge the length $1/w_{ij}$ and let $d^W_{ij}$ be the length of a shortest path from $i$ to $j$,
+Let $G$ be a fully weighted network on $N_V \ge 2$ nodes with weights $w_{ij} \in (0, 1]$ for all $i \ne j$ (symmetry $w_{ij} = w_{ji}$ is not needed here). Give each edge the length $1/w_{ij}$ and let $d^W_{ij}$ be the length of a shortest path from $i$ to $j$,
 
-$$d^W_{ij} = \min_{P \in \mathcal{P}_{ij}} \sum_{\{u,v\} \in P} \frac{1}{w_{uv}},$$
+$$d^W_{ij} = \min_{P \in \mathcal{P}_{ij}} \sum_{(u,v) \in P} \frac{1}{w_{uv}},$$
 
-where $\mathcal{P}_{ij}$ is the set of paths from $i$ to $j$. The **weighted global efficiency** and the **weighted cost** of $G$ are
+where $\mathcal{P}_{ij}$ is the set of paths from $i$ to $j$ and the sum runs over consecutive directed steps $(u, v)$ along $P$ from $i$ to $j$. The **weighted global efficiency** and the **weighted cost** of $G$ are
 
 $$E_W(G) = \frac{1}{N_V(N_V - 1)} \sum_{i \ne j} \frac{1}{d^W_{ij}}, \qquad K_W(G) = \frac{1}{N_V(N_V - 1)} \sum_{i \ne j} w_{ij}.$$
 

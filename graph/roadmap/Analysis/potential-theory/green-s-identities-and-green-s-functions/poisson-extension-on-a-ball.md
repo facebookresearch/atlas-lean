@@ -10,6 +10,7 @@ is harmonic in $B$ and satisfies $\lim_{x\to\xi,\,x\in B}u(x)=f(\xi)$ at every $
 
 ## Depends on
 
+- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Green's function and Poisson kernel of a ball](green-and-poisson-kernels-of-a-ball.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
@@ -22,10 +23,21 @@ is harmonic in $B$ and satisfies $\lim_{x\to\xi,\,x\in B}u(x)=f(\xi)$ at every $
 - [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)
 - [Recovery from Dirichlet data and the Laplacian](dirichlet-green-representation.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Derivative of the squared distance to a point](../../hilbert-spaces/derivatives-of-the-norm/fderiv-dist-sq-apply.md)
+- [Laplacian of the squared norm](../maximum-principle-for-harmonic-functions/laplacian-norm-sq.md)
+- [Euclidean Laplacian of a radial function](../fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md)
+- [Heine–Borel theorem: compactness of closed bounded sets in a proper metric space](../../../Topology/metric-spaces/heine-borel.md)
+- [Boundedness of continuous functions on compact spaces](../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Dominated convergence along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dirac measures on measurable sets](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Portmanteau: the open-set criterion for weak convergence of probability measures](../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/portmanteau-converse-from-open-sets.md)
 
 ## Expansion
 
 Attach the harmonicity of the integrated ball kernel in the interior and the unit-mass and concentration estimates for its boundary limit (Driver, proof of Theorem 43.32, pp. 924–925, referring back to the half-space argument on p. 921).
+
+- Harmonicity of $K_B(\cdot,y)$ in $B$ for each $y\in\partial B$, with bounds on the first and second $x$-derivatives locally uniform in $x$ and uniform in $y$.
+- The approximate identity property of $K_B(x,y)\,dS(y)$ on $\partial B$: nonnegativity, total mass one and concentration at each $\xi\in\partial B$ as $x\to\xi$ within $B$.
 
 ## Related topics
 

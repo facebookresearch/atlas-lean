@@ -19,7 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 
 /-!
 # QUADRATIC KNAPSACK belongs to NP
@@ -50,6 +50,7 @@ sum to `P ≥ K`.
 namespace MetaMathlibExt.Complexity.NPComplete.QuadraticKnapsack
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding (unframeBits_frames)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan (blocks blocks_frame unframeBits)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -286,13 +287,6 @@ private theorem unframeBits_append (ps : List (List Bool)) (r : List Bool) :
   unfold unframeBits
   rw [blocks_frames]
   simp
-
--- The same private glue is in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
-private theorem unframeBits_frames (ps : List (List Bool)) :
-    unframeBits (ps.map delimit).flatten = ps.flatten := by
-  have h := unframeBits_append ps []
-  rwa [List.append_nil, unframeBits, Cslib.Complexity.PolynomialEncoding.StreamScan.blocks_nil,
-    List.append_nil] at h
 
 -- A decoded list is a sequence of complete frames whose payloads decode. The same private glue
 -- is in `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop` and

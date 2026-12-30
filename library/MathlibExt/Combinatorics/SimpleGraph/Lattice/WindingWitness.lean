@@ -220,8 +220,7 @@ theorem wwit_starHull_bdEdgeMatch_of_tailOdd (K : Set (Site 2))
       ∃ p : (hypercubicLattice 2).Walk z ((dartNext (ndt_StarHull K))^[i] a.1).tail,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2).support)) :
     pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2) :=
-  pbs_bdEdgeMatch_starHull_of_winding K hSK a.1 a.2 hExt
-    (iterate_isBoundaryDart (ndt_StarHull K) a.1 a.2 i).tail_mem hodd hInt
+  pbs_bdEdgeMatch_starHull_of_winding K hSK a.1 a.2 hExt hodd hInt
 
 /-- The closed walk `(0,0) → (0,1) → (1,1) → (1,0) → (0,0)` around the unit square. -/
 noncomputable def wwit_unitSquareLoop : (hypercubicLattice 2).Walk ![0, 0] ![0, 0] :=

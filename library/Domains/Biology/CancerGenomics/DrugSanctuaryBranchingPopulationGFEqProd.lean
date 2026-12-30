@@ -9,24 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.DrugSanctuaryBranching
-import Domains.Biology.Dynamics.StochasticCRNNonExplosion
+import Domains.Biology.CancerGenomics.JumpHoldBackward
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
 # Branching property for the drug-sanctuary process
 
-Start with a solution `F` of the four backward equations in the unit cube. The product
-`Φ(n,t) = ∏ k, F t k ^ n k` solves the linear backward equation on counts. Integrating that
-equation gives the first-step identity, including the fictitious jump at zero total rate.
-Iterate it for a finite number of jumps, using `Φ` for the remaining horizon. The total rate
-plus one is a Lyapunov function, so almost surely these approximations eventually equal the
-path payoff. This identifies `Φ` with the population generating function, in particular for
-each one-cell initial condition.
+Let `Fₖ(x, t)` be the generating function at time `t` for a lineage started from one type-`k` cell.
+For parameters satisfying `P.IsValid`, dummy variables `x ∈ [0, 1]⁴`, arbitrary initial counts
+`n₀` and time `t ≥ 0`, the population generating function is `∏ k, Fₖ(x, t) ^ (n₀ k)`.
 -/
 
 noncomputable section
@@ -37,155 +29,6 @@ open Domains.Biology.CancerGenomics.DrugSanctuaryBranching
 open MathlibExt.Probability.Process MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
 open MeasureTheory Filter Topology ProbabilityTheory Set
 open scoped NNReal ENNReal
-
-/-! ### First-step identity and its iteration -/
-
-private lemma renewal_of_deriv {u v : ℝ → ℝ} {q t : ℝ} (ht : 0 ≤ t)
-    (hu : ContinuousOn u (Ici 0)) (hv : ContinuousOn v (Ici 0))
-    (hd : ∀ s, 0 ≤ s → HasDerivWithinAt u (q * (v s - u s)) (Ici s) s) :
-    u 0 * Real.exp (-(q * t)) + q * ∫ s in (0 : ℝ)..t, Real.exp (-(q * s)) * v (t - s) =
-      u t := by
-  let w := fun s => Real.exp (-(q * (t - s)))
-  have hw : Continuous w := by unfold w; fun_prop
-  have hdw (s : ℝ) : HasDerivAt w (w s * q) s := by
-    have h := (((hasDerivAt_id' s).const_sub t).const_mul q).neg.exp
-    simpa [w] using h
-  have h := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le (f := w * u)
-    (f' := fun s => q * (w s * v s)) ht
-    (hw.continuousOn.mul (hu.mono Icc_subset_Ici_self)) (fun s hs => by
-      convert ((hdw s).hasDerivWithinAt.mul ((hd s hs.1.le).mono Ioi_subset_Ici_self)) using 1
-      ring) (ContinuousOn.intervalIntegrable_of_Icc ht
-        (continuousOn_const.mul (hw.continuousOn.mul (hv.mono Icc_subset_Ici_self))))
-  rw [intervalIntegral.integral_const_mul] at h
-  have hsub := intervalIntegral.integral_comp_sub_left (a := 0) (b := t)
-    (fun s => w s * v s) t
-  simp only [w, sub_sub_cancel, sub_self, sub_zero] at hsub
-  simp only [Pi.mul_apply, w, sub_self, mul_zero, neg_zero, Real.exp_zero, one_mul, sub_zero] at h
-  rw [hsub, h]
-  ring
-
-section Iteration
-
-variable {S : Type*} {q : S → ℝ} {φ : S → ℝ → ℝ}
-
--- If the jump budget runs out, use the candidate value at the remaining time.
-private def stoppedPayoff (q : S → ℝ) (φ : S → ℝ → ℝ) :
-    ℕ → S → ℝ → (ℕ → (S → S) × ℝ) → ℝ
-  | 0, x, t, _ => φ x (max t 0)
-  | m + 1, x, t, ω => if t < (ω 0).2 / q x then φ x 0
-      else stoppedPayoff q φ m ((ω 0).1 x) (t - (ω 0).2 / q x) (ctmcShift 1 ω)
-
-private lemma stoppedPayoff_eq (m : ℕ) (x : S) (t : ℝ) (ω : ℕ → (S → S) × ℝ)
-    (hlt : t < JumpHold.jumpTime q x ω m) :
-    stoppedPayoff q φ m x t ω = φ (JumpHold.stateAt q m x t ω) 0 := by
-  induction m generalizing x t ω with
-  | zero =>
-    simp only [JumpHold.jumpTime, Finset.range_zero, Finset.sum_empty] at hlt
-    simp [stoppedPayoff, max_eq_right hlt.le, JumpHold.stateAt]
-  | succ m ih =>
-    rw [JumpHold.jumpTime_succ_eq] at hlt
-    simp only [stoppedPayoff, JumpHold.stateAt]
-    split_ifs
-    · rfl
-    · exact ih _ _ _ (by linarith)
-
-private lemma norm_stoppedPayoff (hb : ∀ x t, 0 ≤ t → ‖φ x t‖ ≤ 1)
-    (m : ℕ) (x : S) (t : ℝ) (ω : ℕ → (S → S) × ℝ) : ‖stoppedPayoff q φ m x t ω‖ ≤ 1 := by
-  induction m generalizing x t ω with
-  | zero => exact hb _ _ (le_max_right _ _)
-  | succ m ih =>
-    rw [stoppedPayoff]
-    split_ifs
-    · exact hb _ _ le_rfl
-    · exact ih _ _ _
-
-variable [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S]
-
-private lemma measurable_stoppedPayoff (hc : ∀ x, ContinuousOn (φ x) (Ici 0)) (m : ℕ) :
-    Measurable fun z : S × ℝ × (ℕ → (S → S) × ℝ) => stoppedPayoff q φ m z.1 z.2.1 z.2.2 := by
-  induction m with
-  | zero =>
-    refine measurable_from_prod_countable_right fun x => ?_
-    have h : Continuous fun t : ℝ => φ x (max t 0) :=
-      (hc x).comp_continuous (continuous_id'.max continuous_const) (fun _ => le_max_right _ _)
-    exact h.measurable.comp measurable_fst
-  | succ m ih =>
-    refine measurable_from_prod_countable_right fun x => ?_
-    have hz : Measurable fun p : ℝ × (ℕ → (S → S) × ℝ) => p.2 0 :=
-      (measurable_pi_apply 0).comp measurable_snd
-    have he := hz.snd.div_const (q x)
-    have hsh : Measurable (ctmcShift (ι := S) 1) :=
-      Measurable.of_eval fun k => measurable_pi_apply (1 + k)
-    simp only [stoppedPayoff]
-    exact Measurable.ite (measurableSet_lt measurable_fst he) measurable_const
-      (ih.comp (((measurable_pi_apply x).comp hz.fst).prodMk
-        ((measurable_fst.sub he).prodMk (hsh.comp measurable_snd))))
-
-private lemma integral_stoppedPayoff {K : S → PMF S} (hq : ∀ x, 0 < q x)
-    (hc : ∀ x, ContinuousOn (φ x) (Ici 0)) (hb : ∀ x t, 0 ≤ t → ‖φ x t‖ ≤ 1)
-    (hr : ∀ x t, 0 ≤ t → φ x 0 * Real.exp (-(q x * t)) + q x *
-      ∫ s in (0 : ℝ)..t, Real.exp (-(q x * s)) * (∫ y, φ y (t - s) ∂(K x).toMeasure) = φ x t)
-    (m : ℕ) (x : S) (t : ℝ) (ht : 0 ≤ t) :
-    (∫ ω, stoppedPayoff q φ m x t ω ∂JumpHold.inputMeasure K) = φ x t := by
-  induction m generalizing x t with
-  | zero => simp [stoppedPayoff, max_eq_left ht]
-  | succ m ih =>
-    let G := fun p : ((S → S) × ℝ) × (ℕ → (S → S) × ℝ) =>
-      if t < p.1.2 / q x then φ x 0 else stoppedPayoff q φ m (p.1.1 x) (t - p.1.2 / q x) p.2
-    have hm : Measurable G := by
-      have he : Measurable fun p : ((S → S) × ℝ) × (ℕ → (S → S) × ℝ) => p.1.2 / q x :=
-        measurable_fst.snd.div_const _
-      exact Measurable.ite (measurableSet_lt measurable_const he) measurable_const
-        ((measurable_stoppedPayoff (q := q) hc m).comp
-          (((measurable_pi_apply x).comp measurable_fst.fst).prodMk
-            ((measurable_const.sub he).prodMk measurable_snd)))
-    have hi : Integrable G ((JumpHold.stepMeasure K).prod (JumpHold.inputMeasure K)) := by
-      refine .of_bound hm.aestronglyMeasurable 1 (.of_forall fun p => ?_)
-      unfold G
-      split_ifs
-      · exact hb _ _ le_rfl
-      · exact norm_stoppedPayoff hb _ _ _ _
-    have hm' : Measurable fun ω : ℕ → (S → S) × ℝ => (ω 0, ctmcShift 1 ω) :=
-      (measurable_pi_apply 0).prodMk (Measurable.of_eval fun j => measurable_pi_apply (1 + j))
-    have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-    have hstep := hi.integral_prod_left
-    rw [JumpHold.stepMeasure] at hstep
-    change (∫ ω, G (ω 0, ctmcShift 1 ω) ∂JumpHold.inputMeasure K) = _
-    rw [← integral_map hm'.aemeasurable hm.aestronglyMeasurable, JumpHold.inputMeasure_map_first,
-      integral_prod _ hi, JumpHold.stepMeasure, integral_prod_symm _ hstep, ← hr x t ht]
-    refine integral_expMeasure_renewal (f := fun s => ∫ y, φ y s ∂(K x).toMeasure)
-      (hq x) ht hstep.integral_prod_right fun e _ => ?_
-    by_cases he : t < e / q x
-    · simp [G, he]
-    · have hs := sub_nonneg.mpr (not_lt.mp he)
-      simp only [G, he, ↓reduceIte, ih _ _ hs]
-      rw [← Measure.infinitePi_map_eval (fun y => (K y).toMeasure) x,
-        integral_map (measurable_pi_apply x).aemeasurable
-          (measurable_of_countable _).aestronglyMeasurable]
-
-private lemma integral_path_of_backward {K : S → PMF S} (hq : ∀ x, 0 < q x)
-    (hc : ∀ x, ContinuousOn (φ x) (Ici 0)) (hb : ∀ x t, 0 ≤ t → ‖φ x t‖ ≤ 1)
-    (hm : ∀ x, ContinuousOn (fun t => ∫ y, φ y t ∂(K x).toMeasure) (Ici 0))
-    (hd : ∀ x t, 0 ≤ t → HasDerivWithinAt (φ x)
-      (q x * ((∫ y, φ y t ∂(K x).toMeasure) - φ x t)) (Ici t) t)
-    (x : S) {t : ℝ} (ht : 0 ≤ t)
-    (hne : ∀ᵐ ω ∂JumpHold.inputMeasure K, Tendsto (JumpHold.jumpTime q x ω) atTop atTop) :
-    (∫ ω, φ (JumpHold.path q x ω t) 0 ∂JumpHold.inputMeasure K) = φ x t := by
-  have hint := integral_stoppedPayoff (K := K) hq hc hb
-    (fun z _ hs => renewal_of_deriv hs (hc z) (hm z) (hd z))
-  have hlim := tendsto_integral_of_dominated_convergence (μ := JumpHold.inputMeasure K)
-    (F := fun m => stoppedPayoff q φ m x t) (f := fun ω => φ (JumpHold.path q x ω t) 0)
-    (fun _ => 1) (fun m => ((measurable_stoppedPayoff (q := q) hc m).comp
-      (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable)
-    (integrable_const _) (fun m => .of_forall fun ω => norm_stoppedPayoff hb m x t ω) (by
-      filter_upwards [hne] with ω hω
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [hω.eventually_gt_atTop t] with m hm'
-      rw [stoppedPayoff_eq m x t ω hm', JumpHold.stateAt_eq_path ht hm'])
-  exact tendsto_nhds_unique hlim (by simpa only [fun m => hint m x t ht] using
-    (tendsto_const_nhds (x := φ x t) (f := atTop (α := ℕ))))
-
-end Iteration
 
 /-! ### The one-step law and non-explosion -/
 
@@ -345,10 +188,10 @@ private lemma populationGF_weight (hP : P.IsValid) (hF : IsBackwardSolution P x 
     rw [he]
     exact ((continuousOn_finsetSum _ fun e _ =>
       continuousOn_const.mul ((hc (successor e y)).sub (hc y))).div_const _).add (hc y)
-  have h := integral_path_of_backward (holdRate_pos _ (eventRate_nonneg hP)) hc hb hm
-    (weight_backward hP hF) n ht (ae_jumpTime_population hP n)
-  simp only [φ, hF.1] at h
-  exact h
+  have h := JumpHold.integral_indicator_path_of_backward (A := ∅) (g := fun y => φ y 0)
+    (holdRate_pos _ (eventRate_nonneg hP)) hc hb (by simp) (fun _ _ => rfl) hm
+    (fun y _ => weight_backward hP hF y) n ht (ae_jumpTime_population hP n)
+  simpa [φ, hF.1] using! h
 
 /-- **Branching property of the drug-sanctuary model.** For parameters in the ranges of
 `Params.IsValid` (`β_j, α_j ≥ 0`, `D_j ≥ 0` with `D_0 < D_1`, `IC₅₀ > 0`, `ρ > 1`, `m > 0`,

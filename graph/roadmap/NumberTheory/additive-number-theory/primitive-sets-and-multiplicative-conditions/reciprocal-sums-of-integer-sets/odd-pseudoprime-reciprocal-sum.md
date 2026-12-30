@@ -15,19 +15,23 @@ pseudoprimes defined by $2^n\equiv2\pmod n$.
 ## Depends on
 
 - [Composite numbers](../../../primes-primality/composite-numbers/is-composite.md).
+- [Even pseudoprimes](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/even-pseudoprimes/is-even-pseudoprime.md).
 
 ## Proof depends on
 
-The counting estimate and explicit tail bounds are specified under Expansion.
+- [Counting bound for base-2 Fermat pseudoprimes](odd-pseudoprime-counting-bound.md).
+- [Convergence and reciprocal tail bound under a logarithmic counting bound](reciprocal-tail-from-counting-bound.md).
+- [Dusart's estimate for partial sums of prime reciprocals](../../../distribution-of-primes/prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md).
+
+The explicit tail bounds are specified under Expansion.
 
 ## Expansion
 
-Reuse Mathlib's `Nat.FermatPsp n 2` predicate and add the base-2 pseudoprime
-counting estimate sufficient for partial summation. Separate the qualitative
-counting-to-summability lemma from the explicit finite-range and tail
-estimates in Bayless–Kinlaw needed for the bound $33$. Link those results
-before exposing the final bound as a proof task. Do not infer convergence
-merely from density zero or extend this source to an arbitrary base.
+For Mathlib's `Nat.FermatPsp n 2` predicate, the explicit finite-range
+and tail estimates in Bayless–Kinlaw needed for the bound $33$ are:
+
+- A finite-range bound for the sum of $1/n$ over $n\in\mathcal F_2$ up to a specified cutoff.
+- A bound for the remaining tail at that cutoff such that the two bounds sum to less than $33$.
 
 ## Sources
 

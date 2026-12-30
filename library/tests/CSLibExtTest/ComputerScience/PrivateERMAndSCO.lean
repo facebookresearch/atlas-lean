@@ -243,8 +243,8 @@ private theorem setup_conjunction :
         ‖(∑ i, g w (S i)) - ∑ i, g w (S' i)‖ ≤ 2 * ((1 : ℝ≥0) : ℝ)) := by
   let : NeZero 2 := ⟨by norm_num⟩
   exact private_erm_and_sco_setup W 2 1 tloss tnu hWne
-    hWclosed hWconvex hWdiam hloss_convex hloss_lip hloss_meas hloss_finite
-    (Kernel.const (Fin 2 → Fin 2) (Measure.dirac wstar)) 0 0 le_rfl hpriv
+    hWclosed hWconvex hWdiam hloss_lip hloss_meas hloss_finite
+    (Kernel.const (Fin 2 → Fin 2) (Measure.dirac wstar))
 
 theorem test_closedBall_compact : IsCompact W := setup_conjunction.1
 

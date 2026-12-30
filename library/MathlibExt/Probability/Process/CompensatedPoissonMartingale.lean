@@ -26,7 +26,7 @@ namespace ProbabilityTheory.IsPoissonProcess
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
 
-/-- **Compensated Poisson martingale.** For a Poisson process $N$ of rate $r>0$ with measurable
+/-- **Compensated Poisson martingale.** For a Poisson process $N$ of rate $r \ge 0$ with measurable
 counts on a probability space, $M_t=N_t-rt$ is a martingale for the natural filtration
 $\mathcal F_t=\sigma(N_u:0\le u\le t)$. In particular each $M_t$ is integrable and
 $\mathcal F_t$-measurable, and $E[M_t\mid\mathcal F_s]=M_s$ almost surely for $0\le s\le t$.
@@ -37,8 +37,9 @@ Sources:
   for the Poisson increment law, its mean and independence from the observed past.
 - L. Naranjo, *Stochastic Foundations for Finance*, Poisson Processes,
   [Martingales of the Poisson Process, item (i)](https://lorenzonaranjo.com/class-materials/stochastic-processes/notes/poisson-processes.html#martingales-of-the-poisson-process),
-  for the natural-filtration martingale statement. -/
-theorem compensated_martingale (hN : IsPoissonProcess N r P) (hr : 0 < r)
+  for the natural-filtration martingale statement (the sources assume $r > 0$; the statement for
+  all $r \ge 0$ is proved here). -/
+theorem compensated_martingale (hN : IsPoissonProcess N r P)
     (hm : ∀ t, Measurable (N t)) :
     Martingale (fun (t : ℝ≥0) ω ↦ (N t ω : ℝ) - (r : ℝ) * t)
       (naturalFiltration (fun t ω ↦ (N t ω : ℝ))
@@ -54,7 +55,7 @@ theorem compensated_martingale (hN : IsPoissonProcess N r P) (hr : 0 < r)
   refine ⟨fun u ↦ ((had u).sub measurable_const).stronglyMeasurable, ?_⟩
   intro s t hst
   let D := X t - X s
-  have ⟨hind, heq⟩ := hN.indep_future_increment_natural_past hr hm hst
+  have ⟨hind, heq⟩ := hN.indep_future_increment_natural_past hm hst
   have hmD : Measurable[MeasurableSpace.comap D inferInstance] D :=
     measurable_iff_comap_le.mpr le_rfl
   have hmean : (∫ ω, D ω ∂P) = (r : ℝ) * ((t : ℝ) - s) := by

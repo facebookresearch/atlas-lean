@@ -101,7 +101,7 @@ $x_j' < 0$, with $x_i'(\tilde s)$ under the sum of (14) as printed (p. 687), and
 its rearrangement on p. 688. -/
 theorem preferred_social_cost_of_carbon [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ}
     {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
-    (_hB' : ∀ i, StrictAntiOn (deriv (B i)) (U i)) (hα : ∀ i, 0 < α i) {i : ι} {s : ℝ}
+    (hα : ∀ i, 0 < α i) {i : ι} {s : ℝ}
     (hs : max s (α i) ∈ deriv (B i) '' U i)
     (hmax : IsLocalMax (fun t => B i (emissionsAtMinimum (B i) (U i) (α i) t) -
       α i * ∑ j, emissionsAtMinimum (B j) (U j) (α j) t) s)

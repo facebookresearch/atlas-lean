@@ -12,3 +12,4 @@
 - [Repeated splitting fields in the Hoshi–Miyake quartic family](quartic-splitting-field-repetitions/README.md)
 - [Galois groups of fixed-parameter Laguerre polynomials](fixed-parameter-laguerre-galois-groups/README.md)
 - [Mori trinomials](mori-trinomials/README.md)
+- [Binomial sections](binomial-sections/README.md)

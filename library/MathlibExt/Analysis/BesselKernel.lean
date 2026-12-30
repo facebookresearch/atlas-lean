@@ -113,6 +113,31 @@ theorem integrableOn_exp_neg_mul_add_inv_mul_cpow (ν : ℂ) (x : ℝ) (hx : 0 <
     _ = C * ((t ^ m * t ^ (a - 1)) * Real.exp (-(x / 2) * t)) := by rw [hC]; ring
     _ = C * (t ^ ((m : ℝ) + a - 1) * Real.exp (-(x / 2) * t)) := by rw [hpow]
 
+/-- Off the positive axis the defining integrand is not integrable (its norm dominates
+`t ^ (ν.re - 1)`), so the kernel takes the junk value `0`. -/
+private theorem besselKernel_eq_zero_of_nonpos (ν : ℂ) {x : ℝ} (hx : x ≤ 0) :
+    besselKernel ν x = 0 := by
+  rw [besselKernel_def]
+  apply integral_undef
+  intro hint
+  apply not_integrableOn_Ioi_rpow (ν.re - 1)
+  refine Integrable.mono' hint.norm
+    (measurable_id.pow_const _).aestronglyMeasurable ?_
+  rw [ae_restrict_iff' measurableSet_Ioi]
+  refine Eventually.of_forall fun t (ht : 0 < t) => ?_
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg ht.le _), norm_mul, Complex.norm_real,
+    Real.norm_eq_abs, Real.abs_exp, Complex.norm_cpow_eq_rpow_re_of_pos ht,
+    Complex.sub_re, Complex.one_re]
+  have hs : 0 < t + t⁻¹ := by positivity
+  have h0 : 0 ≤ -(x * (t + t⁻¹) / 2) := by nlinarith
+  exact le_mul_of_one_le_left (Real.rpow_nonneg ht.le _) (Real.one_le_exp h0)
+
+/-- The kernel vanishes near every negative point. -/
+private theorem besselKernel_eventuallyEq_zero (ν : ℂ) {x : ℝ} (hx : x < 0) :
+    (fun y : ℝ => besselKernel ν y) =ᶠ[nhds x] fun _ => (0 : ℂ) := by
+  filter_upwards [Iio_mem_nhds hx] with y hy
+  exact besselKernel_eq_zero_of_nonpos ν (le_of_lt hy)
+
 namespace DerivAux
 
 private noncomputable def g (x t : ℝ) : ℝ := Real.exp (-(x * (t + t⁻¹) / 2))
@@ -133,7 +158,7 @@ private theorem norm_E_mul_cpow (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos ht, E, Complex.norm_real,
     Real.norm_of_nonneg (g_pos x t).le]
 
-private theorem g_mono (x x' t : ℝ) (hxx' : x ≤ x') (ht : 0 < t) : g x' t ≤ g x t := by
+private theorem g_mono (x x' t : ℝ) (hxx' : x ≤ x') (ht : 0 ≤ t) : g x' t ≤ g x t := by
   unfold g
   apply Real.exp_le_exp.mpr
   have : 0 ≤ t + t⁻¹ := by positivity
@@ -160,13 +185,13 @@ private theorem cpow_shift_forms (ν : ℂ) {t : ℝ} (ht0 : (t : ℂ) ≠ 0) :
   · rw [show ν - 1 - 1 = ν - 2 by ring, Complex.cpow_sub _ _ ht0, Complex.cpow_two]
   · rw [Complex.cpow_sub _ _ ht0, Complex.cpow_one]
 
-private theorem hasDerivAt_F (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
+private theorem hasDerivAt_F (ν : ℂ) (x t : ℝ) (ht : t ≠ 0) :
     HasDerivAt (fun y : ℝ => E y t * (t : ℂ) ^ (ν - 1)) (F' ν x t) x := by
   have hE : HasDerivAt (fun y : ℝ => E y t) ((g x t * (-((t + t⁻¹) / 2)) : ℝ) : ℂ) x :=
     (hasDerivAt_g x t).ofReal_comp
   have h := hE.mul_const ((t : ℂ) ^ (ν - 1))
   refine h.congr_deriv ?_
-  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
+  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht
   obtain ⟨e1, e2, e3⟩ := cpow_shift_forms ν ht0
   simp only [F', E, e1, e2, e3]
   push_cast
@@ -210,15 +235,15 @@ private theorem main (ν : ℂ) (x₀ : ℝ) (hx₀ : 0 < x₀) :
           rw [norm_E_mul_cpow _ _ _ ht', norm_E_mul_cpow _ _ _ ht', norm_E_mul_cpow _ _ _ ht',
             norm_E_mul_cpow _ _ _ ht']
           gcongr
-          · exact g_mono _ _ _ hxle ht'
-          · exact g_mono _ _ _ hxle ht'
+          · exact g_mono _ _ _ hxle ht'.le
+          · exact g_mono _ _ _ hxle ht'.le
   have bound_integrable : Integrable bound (volume.restrict (Ioi 0)) :=
     ((hA _ hx2).norm.add (hB _ hx2).norm).div_const 2
   have h_diff : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), ∀ x ∈ Ioi (x₀ / 2),
       HasDerivAt (fun y : ℝ => E y t * (t : ℂ) ^ (ν - 1)) (F' ν x t) x := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     intro x _
-    exact hasDerivAt_F ν x t ht
+    exact hasDerivAt_F ν x t (ne_of_gt ht)
   have H := (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs hF_meas hF_int hF'_meas h_bound
     bound_integrable h_diff).2
   have hval : (∫ t, F' ν x₀ t ∂(volume.restrict (Ioi (0 : ℝ)))) =
@@ -232,11 +257,18 @@ private theorem main (ν : ℂ) (x₀ : ℝ) (hx₀ : 0 < x₀) :
 
 end DerivAux
 
-/-- First derivative of the Bessel kernel. -/
-theorem hasDerivAt_besselKernel (ν : ℂ) (x : ℝ) (hx : 0 < x) :
+/-- First derivative of the Bessel kernel, at every `x ≠ 0`. The classical formula for `x > 0` is
+the special case; for `x < 0` the defining integral diverges, the kernel takes the junk value `0`
+near `x`, and both sides vanish. -/
+theorem hasDerivAt_besselKernel (ν : ℂ) (x : ℝ) (hx : x ≠ 0) :
     HasDerivAt (fun x : ℝ => besselKernel ν x)
-      (-(besselKernel (ν - 1) x + besselKernel (ν + 1) x) / 2) x :=
-  DerivAux.main ν x hx
+      (-(besselKernel (ν - 1) x + besselKernel (ν + 1) x) / 2) x := by
+  rcases lt_or_gt_of_ne hx with hneg | hpos
+  · rw [besselKernel_eq_zero_of_nonpos _ hneg.le, besselKernel_eq_zero_of_nonpos _ hneg.le,
+      add_zero, neg_zero, zero_div]
+    exact (hasDerivAt_const x (0 : ℂ)).congr_of_eventuallyEq
+      (besselKernel_eventuallyEq_zero ν hneg)
+  · exact DerivAux.main ν x hpos
 
 namespace IndexRecAux
 
@@ -261,24 +293,25 @@ private theorem hasDerivAt_g (x t : ℝ) (ht : t ≠ 0) :
   have h3 := h2.exp
   convert h3 using 1 <;> ring
 
-private theorem hasDerivAt_ofReal_cpow (ν : ℂ) (t : ℝ) (ht : 0 < t) :
+private theorem hasDerivAt_ofReal_cpow (ν : ℂ) (t : ℝ) (ht : t ≠ 0) :
     HasDerivAt (fun s : ℝ => (s : ℂ) ^ ν) (ν * (t : ℂ) ^ (ν - 1)) t := by
-  have h0 : (id (t : ℂ)) ∈ Complex.slitPlane := by
-    simpa [Complex.ofReal_mem_slitPlane] using ht
-  have h := ((hasDerivAt_id (t : ℂ)).cpow_const (c := ν) h0).comp_ofReal
-  simpa using h
+  by_cases hν : ν = 0
+  · subst hν
+    simp only [Complex.cpow_zero, zero_mul]
+    exact hasDerivAt_const t 1
+  · exact hasDerivAt_ofReal_cpow_const ht hν
 
 private noncomputable def F' (ν : ℂ) (x t : ℝ) : ℂ :=
   ν * (E x t * (t : ℂ) ^ (ν - 1)) - (x : ℂ) / 2 * (E x t * (t : ℂ) ^ (ν + 1 - 1))
     + (x : ℂ) / 2 * (E x t * (t : ℂ) ^ (ν - 1 - 1))
 
-private theorem hasDerivAt_E_mul_cpow (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
+private theorem hasDerivAt_E_mul_cpow (ν : ℂ) (x t : ℝ) (ht : t ≠ 0) :
     HasDerivAt (fun s : ℝ => E x s * (s : ℂ) ^ ν) (F' ν x t) t := by
   have hE : HasDerivAt (fun s : ℝ => E x s) ((g x t * (-(x * (1 - (t ^ 2)⁻¹) / 2)) : ℝ) : ℂ) t :=
-    (hasDerivAt_g x t ht.ne').ofReal_comp
+    (hasDerivAt_g x t ht).ofReal_comp
   have h := hE.mul (hasDerivAt_ofReal_cpow ν t ht)
   refine h.congr_deriv ?_
-  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
+  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht
   obtain ⟨e1, e2, e3⟩ := DerivAux.cpow_shift_forms ν ht0
   simp only [F', E, e1, e2, e3]
   push_cast
@@ -354,7 +387,7 @@ private theorem main (ν : ℂ) (x : ℝ) (hx : 0 < x) :
   have hF0 : F 0 = 0 := ite_eq_right (lt_irrefl 0)
   have hderiv : ∀ t ∈ Ioi (0 : ℝ), HasDerivAt F (F' ν x t) t := by
     intro t ht
-    exact (hasDerivAt_E_mul_cpow ν x t ht).congr_of_eventuallyEq
+    exact (hasDerivAt_E_mul_cpow ν x t (ne_of_gt ht)).congr_of_eventuallyEq
       (eventuallyEq_of_mem (Ioi_mem_nhds ht) hFeq)
   have hint : IntegrableOn (F' ν x) (Ioi 0) := by
     have h1 := (integrableOn_E_mul_cpow ν x hx).const_mul ν
@@ -372,10 +405,14 @@ private theorem main (ν : ℂ) (x : ℝ) (hx : 0 < x) :
 
 end IndexRecAux
 
-/-- Index recurrence for the Bessel kernel. -/
-theorem mul_besselKernel_eq_mul_sub (ν : ℂ) (x : ℝ) (hx : 0 < x) :
-    ν * besselKernel ν x = (x : ℂ) / 2 * (besselKernel (ν + 1) x - besselKernel (ν - 1) x) :=
-  IndexRecAux.main ν x hx
+/-- Index recurrence for the Bessel kernel, for every real `x`. The classical recurrence for
+`x > 0` is the special case; for `x ≤ 0` the defining integral diverges, the kernel takes the junk
+value `0`, and both sides vanish. -/
+theorem mul_besselKernel_eq_mul_sub (ν : ℂ) (x : ℝ) :
+    ν * besselKernel ν x = (x : ℂ) / 2 * (besselKernel (ν + 1) x - besselKernel (ν - 1) x) := by
+  rcases lt_or_ge 0 x with hx | hx
+  · exact IndexRecAux.main ν x hx
+  · simp [besselKernel_eq_zero_of_nonpos _ hx]
 
 namespace MellinK
 
@@ -459,9 +496,10 @@ private theorem integrableOn_rpow_mul_exp_neg_mul_sq {a y : ℝ} (ha : 0 < a) (h
   rw [integral_rpow_mul_exp_neg_mul_sq ha hy]
   exact mul_ne_zero (by norm_num) (mul_ne_zero (by positivity) (Real.Gamma_pos_of_pos ha).ne')
 
-private theorem integrableOn_rpow_mul_one_add_sq_rpow_neg {p σ : ℝ} (hp : -1 < p) (hσ : 0 < σ) (hpσ
-  : p - 2 * σ < -1) :
+private theorem integrableOn_rpow_mul_one_add_sq_rpow_neg {p σ : ℝ} (hp : -1 < p)
+    (hpσ : p - 2 * σ < -1) :
     IntegrableOn (fun t : ℝ => t ^ p * (1 + t ^ 2) ^ (-σ)) (Ioi 0) := by
+  have hσ : 0 < σ := by linarith
   have hmeas : Measurable (fun t : ℝ => t ^ p * (1 + t ^ 2) ^ (-σ)) :=
     (measurable_id.pow_const p).mul ((measurable_const.add (measurable_id.pow_const 2)).pow_const _)
   have hnn : ∀ t : ℝ, 0 < t → 0 ≤ t ^ p * (1 + t ^ 2) ^ (-σ) := fun t ht =>
@@ -506,8 +544,10 @@ private theorem integrableOn_rpow_mul_exp_neg_mul_add_inv {c : ℝ} (hc : 0 < c)
     (by positivity)).norm (fun t ht => ?_) measurableSet_Ioi
   rw [norm_besselIntegrand n (2 * c) t ht, Complex.ofReal_re, mul_div_cancel_left₀ c two_ne_zero]
 
-private theorem continuousAt_besselKernel (ν : ℂ) {x₀ : ℝ} (hx₀ : 0 < x₀) :
+private theorem continuousAt_besselKernel (ν : ℂ) {x₀ : ℝ} (hx₀ : x₀ ≠ 0) :
     ContinuousAt (fun x : ℝ => besselKernel ν x) x₀ := by
+  rcases lt_or_gt_of_ne hx₀ with hneg | hx₀
+  · exact (continuousAt_const (y := (0 : ℂ))).congr (besselKernel_eventuallyEq_zero ν hneg).symm
   unfold besselKernel
   have hmeasF : ∀ x : ℝ, Measurable (fun t : ℝ => (Real.exp (-(x * (t + t⁻¹) / 2)) : ℂ) * ((t : ℂ)
     ^ (ν - 1))) :=
@@ -570,7 +610,7 @@ private theorem integrable_F (ν s : ℂ) (hs : |ν.re| < s.re) :
     have h1 := (integrableOn_cpow_mul_exp_neg_mul (a := s) hσ hc).const_mul ((t : ℂ) ^ (ν - 1))
     exact IntegrableOn.congr_fun h1 (fun x _ => (F_eq ν s x t).symm) measurableSet_Ioi
   · have hI := (integrableOn_rpow_mul_one_add_sq_rpow_neg (p := ν.re + s.re - 1) (σ := s.re)
-      (by linarith) hσ (by linarith)).const_mul ((2 : ℝ) ^ s.re * Real.Gamma s.re)
+      (by linarith) (by linarith)).const_mul ((2 : ℝ) ^ s.re * Real.Gamma s.re)
     refine IntegrableOn.congr_fun hI (fun t ht => ?_) measurableSet_Ioi
     have ht : 0 < t := ht
     have hc : 0 < (t + t⁻¹) / 2 := by positivity
@@ -672,13 +712,13 @@ private theorem integral_G_snd (ν s : ℂ) (hσ : 0 < s.re) {t : ℝ} (ht : 0 <
       ((y : ℂ) ^ (s - 1) * Complex.exp (-((((1 + t ^ 2 : ℝ)) : ℂ) * (y : ℂ)))) from rfl,
     integral_const_mul, Complex.integral_cpow_mul_exp_neg_mul_Ioi hσ (by positivity)]
 
-private theorem integral_G_fst (ν s : ℂ) (hs : |ν.re| < s.re) {y : ℝ} (hy : 0 < y) :
+private theorem integral_G_fst (ν s : ℂ) (hs : -s.re < ν.re) {y : ℝ} (hy : 0 < y) :
     ∫ t in Ioi (0 : ℝ), G ν s (t, y) =
       ((y : ℂ) ^ (s - 1) * Complex.exp (-(y : ℂ))) *
         ((1 / 2 : ℂ) * ((1 / (y : ℂ)) ^ ((ν + s) / 2) * Complex.Gamma ((ν + s) / 2))) := by
   have ha : 0 < ((ν + s) / 2).re := by
     simp only [Complex.add_re, Complex.div_ofNat_re]
-    have := neg_abs_le ν.re; linarith
+    linarith
   rw [show (fun t : ℝ => G ν s (t, y)) = fun t : ℝ => ((y : ℂ) ^ (s - 1) * Complex.exp (-(y : ℂ))) *
       ((t : ℂ) ^ (2 * ((ν + s) / 2) - 1) * Complex.exp (-((y : ℂ) * (t : ℂ) ^ 2))) from funext fun
         t => G_eq ν s t y,
@@ -743,7 +783,7 @@ theorem mellin_besselKernel_eq_mul_Gamma_mul_Gamma (ν s : ℂ) (hs : |ν.re| < 
     refine setIntegral_congr_fun measurableSet_Ioi (fun y hy => ?_)
     have hy : 0 < y := hy
     have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
-    rw [MellinK.integral_G_fst ν s hs hy]
+    rw [MellinK.integral_G_fst ν s (by have := neg_abs_le ν.re; linarith) hy]
     have e1 : ((1 : ℂ) / (y : ℂ)) ^ ((ν + s) / 2) = (y : ℂ) ^ (-((ν + s) / 2)) := by
       rw [one_div, Complex.inv_cpow _ _ (by rw [Complex.arg_ofReal_of_nonneg hy.le]; exact
         Real.pi_ne_zero.symm),
@@ -798,22 +838,24 @@ theorem exists_besselKernel_ne_zero (ν : ℂ) :
   exact (mul_ne_zero (mul_ne_zero h1 (Complex.Gamma_ne_zero_of_re_pos hre1))
     (Complex.Gamma_ne_zero_of_re_pos hre2)) hmel.symm
 
-/-- Derivatives of the Bessel kernel and of its derivative. -/
+/-- Derivatives of the Bessel kernel and of its derivative, at every `x ≠ 0`. The classical
+identities for `x > 0` are the special case; for `x < 0` the defining integral diverges, the kernel
+takes the junk value `0` near `x`, and both identities hold trivially. -/
 theorem hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel
-    (ν : ℂ) (x : ℝ) (hx : 0 < x) :
+    (ν : ℂ) (x : ℝ) (hx : x ≠ 0) :
     HasDerivAt (fun x : ℝ => besselKernel ν x) (-besselKernel (ν + 1) x + ν / (x : ℂ) *
       besselKernel ν x) x ∧
       HasDerivAt (deriv fun x : ℝ => besselKernel ν x)
         ((1 + ν ^ 2 / (x : ℂ) ^ 2) * besselKernel ν x - (deriv (fun x : ℝ => besselKernel ν x) x) /
           (x : ℂ)) x := by
-  have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
-  have clause1 : ∀ (μ : ℂ) (y : ℝ), 0 < y →
+  have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx
+  have clause1 : ∀ (μ : ℂ) (y : ℝ), y ≠ 0 →
       HasDerivAt (fun x : ℝ => besselKernel μ x) (-besselKernel (μ + 1) y + μ / (y : ℂ) *
         besselKernel μ y) y := by
     intro μ y hy
-    have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
+    have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy
     have h1 := hasDerivAt_besselKernel μ y hy
-    have h2 := mul_besselKernel_eq_mul_sub μ y hy
+    have h2 := mul_besselKernel_eq_mul_sub μ y
     refine h1.congr_deriv ?_
     have h3 : μ / (y : ℂ) * besselKernel μ y = (besselKernel (μ + 1) y - besselKernel (μ - 1) y) /
       2 := by
@@ -822,7 +864,7 @@ theorem hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel
   refine ⟨clause1 ν x hx, ?_⟩
   set g : ℝ → ℂ := fun y => -besselKernel (ν + 1) y + ν / (y : ℂ) * besselKernel ν y with hg
   have hev : (deriv fun x : ℝ => besselKernel ν x) =ᶠ[nhds x] g := by
-    have hmem : Set.Ioi (0 : ℝ) ∈ nhds x := isOpen_Ioi.mem_nhds hx
+    have hmem : {y : ℝ | y ≠ 0} ∈ nhds x := isOpen_ne.mem_nhds hx
     refine Filter.eventually_of_mem hmem fun y hy => ?_
     exact (clause1 ν y hy).deriv
   have hdx : deriv (fun x : ℝ => besselKernel ν x) x = -besselKernel (ν + 1) x + ν / (x : ℂ) *
@@ -848,7 +890,7 @@ theorem hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel
     refine h4.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => ?_)
     simp only [hg, Pi.add_apply, Pi.neg_apply]
     ring
-  have h2' := mul_besselKernel_eq_mul_sub (ν + 1) x hx
+  have h2' := mul_besselKernel_eq_mul_sub (ν + 1) x
   rw [show ν + 1 - 1 = ν by ring] at h2'
   have hk2 : besselKernel (ν + 1 + 1) x = besselKernel ν x + 2 * ((ν + 1) / (x : ℂ) * besselKernel
     (ν + 1) x) := by

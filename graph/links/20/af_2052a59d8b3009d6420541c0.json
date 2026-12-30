@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/circular-split-networks/taxon-pair.md"}], "id": "af_2052a59d8b3009d6420541c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.CircularSplits.TaxonPair"}}]}

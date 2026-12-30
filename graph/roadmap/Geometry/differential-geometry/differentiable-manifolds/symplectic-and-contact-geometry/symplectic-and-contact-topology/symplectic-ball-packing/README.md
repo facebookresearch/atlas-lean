@@ -2,4 +2,6 @@
 
 - [Necessary capacity inequalities for higher-dimensional ball packing](symplectic-ball-packing-necessary-inequalities.md)
 
-- [Equivalence of higher-dimensional symplectic ball packing and the capacity inequalities](symplectic-ball-packing-criterion.md)
+- [Symplectic packing of closed balls](symplectic-packing-of-closed-balls.md)
+- [Strict volume inequality for symplectic ball packings](strict-volume-inequality-for-symplectic-ball-packings.md)
+- [Siegel and Yao's conjecture on symplectic ball packings in higher dimensions](siegel-yao-ball-packing-conjecture.md)

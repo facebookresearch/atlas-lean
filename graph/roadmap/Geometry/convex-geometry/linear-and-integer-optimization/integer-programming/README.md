@@ -2,7 +2,7 @@
 
 - [Mixed-integer linear models](mixed-integer-linear-models/README.md)
 - [Correctness of branch and bound and validity of Chvátal–Gomory cuts](branch-and-bound-and-chvatal-gomory-cuts.md)
-- [Time-indexed formulation of resource-constrained project scheduling](time-indexed-formulation-of-resource-constrained-scheduling.md)
+- [Time-indexed project schedules](time-indexed-project-schedules/README.md): [Binary start variables for project schedules](time-indexed-project-schedules/binary-start-formulation.md).
 - [Box](box.md)
 - [To Real](to-real.md)
 - [Contains](contains.md)

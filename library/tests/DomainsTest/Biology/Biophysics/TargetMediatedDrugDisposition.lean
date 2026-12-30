@@ -41,8 +41,45 @@ example : baseline ⟨0, 1, 1, 1, 2, 1, 1⟩ = ![0, 2, 0] ∧
   funext i
   fin_cases i <;> norm_num [baseline]
 
+/-- A zero bolus permits the constant baseline trajectory. -/
+example : IsDosedSolution ⟨0, 1, 1, 1, 2, 1, 1⟩ 2 (.inl 0) (fun _ => ![0, 2, 0]) := by
+  refine ⟨?_, by norm_num, ?_, rfl, ?_⟩
+  · intro t _
+    refine (hasDerivAt_const t _).hasDerivWithinAt.congr_deriv ?_
+    funext i
+    fin_cases i <;> norm_num [field]
+  · intro t _
+    simp [baseline]
+  · funext i
+    fin_cases i <;> simp [baseline]
+
+/-- A bolus of `6` in volume `2` changes only the free ligand at zero. The right derivative
+includes binding at rate `3 * 2` and free ligand elimination at rate `3`. -/
+example {x : ℝ → Fin 3 → ℝ} (h : IsDosedSolution ⟨0, 1, 1, 1, 2, 1, 1⟩ 2 (.inl 6) x) :
+    HasDerivWithinAt x ![-9, -6, 6] (Ici 0) 0 := by
+  obtain ⟨hode, -, -, -, hx⟩ := h
+  refine (hode 0 le_rfl).congr_deriv ?_
+  rw [hx]
+  funext i
+  fin_cases i <;> norm_num [field, baseline]
+
+/-- Infusion of `6` per unit time in volume `2` starts from baseline with ligand slope `3`. -/
+example {kf : ℝ} {x : ℝ → Fin 3 → ℝ}
+    (h : IsDosedSolution ⟨kf, 1, 1, 1, 2, 1, 1⟩ 2 (.inr 6) x) :
+    HasDerivWithinAt x ![3, 0, 0] (Ici 0) 0 := by
+  obtain ⟨hode, -, -, hkf, -, hx⟩ := h
+  change kf = 6 / 2 at hkf
+  refine (hode 0 le_rfl).congr_deriv ?_
+  rw [hx]
+  funext i
+  fin_cases i <;> norm_num [field, baseline, hkf]
+
 -- The constants `k_f = k_on = 0` and `1` for the others.
 private def noBinding : Rates := ⟨0, 0, 1, 1, 1, 1, 1⟩
+
+/-- The field allows a zero binding rate, but the basic model requires a positive one. -/
+example (x : ℝ → Fin 3 → ℝ) : ¬ IsDosedSolution noBinding 1 (.inl 2) x :=
+  fun h => (lt_irrefl (0 : ℝ)) h.2.1.1
 
 -- The curve `t ↦ (2 e^{-t}, 1, 0)`.
 private noncomputable def curve (t : ℝ) : Fin 3 → ℝ := ![2 * exp (-t), 1, 0]

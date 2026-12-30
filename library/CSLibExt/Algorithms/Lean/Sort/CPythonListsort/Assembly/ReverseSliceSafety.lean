@@ -131,67 +131,79 @@ def sortsliceReverseTraced? (valuesPresent : Bool)
     else
       TraceResult.pure keyResult
 
+private theorem reverseSlicePhaseLoopTraced_stopped (fuel : Nat) (phase : ReverseSlicePhase)
+    (slice : SortSlice κ ν) (lo hi : Int) (hstop : ¬ lo < hi) :
+    reverseSlicePhaseLoopTraced? fuel phase slice lo hi =
+      TraceResult.pure (reverseSliceResult slice false) := by
+  cases fuel <;> simp [reverseSlicePhaseLoopTraced?, hstop]
+
+private theorem reverseSlicePhaseTraced_eq_loop (phase : ReverseSlicePhase)
+    (slice : SortSlice κ ν) (lo hi : Int) (hordered : lo ≤ hi) :
+    reverseSlicePhaseTraced? phase slice lo hi =
+      reverseSlicePhaseLoopTraced? (hi - lo).toNat phase slice lo (hi - 1) := by
+  rw [reverseSlicePhaseTraced?, ite_eq_left hordered]
+  split
+  · rfl
+  · exact (reverseSlicePhaseLoopTraced_stopped _ _ _ _ _ (by omega)).symm
+
 /-! ## Merge-memory event freedom -/
 
-private theorem reverseSlicePhaseRead_memoryEvents_eq_nil
-    (phase : ReverseSlicePhase) (slice : SortSlice κ ν) (index : Int) :
-    (phase.readTraced? slice index).trace.memoryEvents = [] := by
-  cases phase <;> rfl
+private theorem reverse_bind_events_eq_nil {α β} (current : TraceResult α)
+    (next : α → TraceResult β)
+    (hcurrent : current.trace.memoryEvents = [] ∧ current.trace.policyEvents = [])
+    (hnext : ∀ x, (next x).trace.memoryEvents = [] ∧ (next x).trace.policyEvents = []) :
+    (current.bind next).trace.memoryEvents = [] ∧ (current.bind next).trace.policyEvents = [] :=
+  ⟨TraceResult.memoryEvents_bind_eq_nil _ _ hcurrent.1 fun x => (hnext x).1,
+    TraceResult.policyEvents_bind_eq_nil _ _ hcurrent.2 fun x => (hnext x).2⟩
 
-private theorem reverseSlicePhaseWrite_memoryEvents_eq_nil
-    (phase : ReverseSlicePhase) (slice : SortSlice κ ν) (index : Int)
-    (entry : SortSliceEntry κ ν) :
-    (phase.writeTraced? slice index entry).trace.memoryEvents = [] := by
-  cases phase <;> rfl
-
-private theorem reverseSlicePhaseLoopTraced_memoryEvents_eq_nil
+private theorem reverseSlicePhaseLoopTraced_events_eq_nil
     (fuel : Nat) (phase : ReverseSlicePhase) (slice : SortSlice κ ν)
     (lo hi : Int) :
-    (reverseSlicePhaseLoopTraced? fuel phase slice lo hi).trace.memoryEvents =
-      [] := by
+    (reverseSlicePhaseLoopTraced? fuel phase slice lo hi).trace.memoryEvents = [] ∧
+    (reverseSlicePhaseLoopTraced? fuel phase slice lo hi).trace.policyEvents = [] := by
   induction fuel generalizing slice lo hi with
   | zero =>
-      by_cases hactive : lo < hi
-      · simp [reverseSlicePhaseLoopTraced?, hactive,
-          TraceResult.markFuelExhausted, TraceResult.pure,
-          AccessTrace.empty, AccessTrace.compose, AccessTrace.exhausted]
-      · simp [reverseSlicePhaseLoopTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
+      rw [reverseSlicePhaseLoopTraced?]
+      split <;> exact ⟨rfl, rfl⟩
   | succ fuel ih =>
       rw [reverseSlicePhaseLoopTraced?]
-      by_cases hactive : lo < hi
-      · rw [if_pos hactive]
-        apply TraceResult.memoryEvents_bind_eq_nil
-        · exact reverseSlicePhaseRead_memoryEvents_eq_nil _ _ _
-        · intro left
-          apply TraceResult.memoryEvents_bind_eq_nil
-          · exact reverseSlicePhaseRead_memoryEvents_eq_nil _ _ _
-          · intro right
-            apply TraceResult.memoryEvents_bind_eq_nil
-            · exact reverseSlicePhaseWrite_memoryEvents_eq_nil _ _ _ _
-            · intro afterLeft
-              apply TraceResult.memoryEvents_bind_eq_nil
-              · exact reverseSlicePhaseWrite_memoryEvents_eq_nil _ _ _ _
-              · intro afterRight
-                exact ih afterRight (lo + 1) (hi - 1)
-      · rw [if_neg hactive]
-        rfl
+      split
+      · refine reverse_bind_events_eq_nil _ _ ?_ fun left =>
+          reverse_bind_events_eq_nil _ _ ?_ fun right =>
+          reverse_bind_events_eq_nil _ _ ?_ fun afterLeft =>
+          reverse_bind_events_eq_nil _ _ ?_ fun afterRight =>
+          ih afterRight (lo + 1) (hi - 1)
+        all_goals cases phase <;> exact ⟨rfl, rfl⟩
+      · exact ⟨rfl, rfl⟩
+
+private theorem reverseSlicePhaseTraced_events_eq_nil
+    (phase : ReverseSlicePhase) (slice : SortSlice κ ν) (lo hi : Int) :
+    (reverseSlicePhaseTraced? phase slice lo hi).trace.memoryEvents = [] ∧
+    (reverseSlicePhaseTraced? phase slice lo hi).trace.policyEvents = [] := by
+  by_cases hordered : lo ≤ hi
+  · rw [reverseSlicePhaseTraced_eq_loop phase slice lo hi hordered]
+    exact reverseSlicePhaseLoopTraced_events_eq_nil _ _ _ _ _
+  · rw [reverseSlicePhaseTraced?, ite_eq_right hordered]
+    exact ⟨rfl, rfl⟩
+
+private theorem sortsliceReverseTraced_events_eq_nil
+    (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int) (n : Nat) :
+    (sortsliceReverseTraced? valuesPresent slice base n).trace.memoryEvents = [] ∧
+    (sortsliceReverseTraced? valuesPresent slice base n).trace.policyEvents = [] := by
+  unfold sortsliceReverseTraced?
+  apply reverse_bind_events_eq_nil
+  · exact reverseSlicePhaseTraced_events_eq_nil _ _ _ _
+  · intro keyResult
+    cases valuesPresent
+    · exact ⟨rfl, rfl⟩
+    · exact reverseSlicePhaseTraced_events_eq_nil _ _ _ _
 
 /-- A physical `reverse_slice` phase cannot emit a merge-memory boundary,
 including malformed ranges and synthetic fuel-exhaustion paths. -/
 theorem reverseSlicePhaseTraced_memoryEvents_eq_nil
     (phase : ReverseSlicePhase) (slice : SortSlice κ ν) (lo hi : Int) :
     (reverseSlicePhaseTraced? phase slice lo hi).trace.memoryEvents = [] := by
-  unfold reverseSlicePhaseTraced?
-  by_cases hordered : lo ≤ hi
-  · rw [if_pos hordered]
-    by_cases hactive : lo < hi
-    · rw [if_pos hactive]
-      exact reverseSlicePhaseLoopTraced_memoryEvents_eq_nil _ _ _ _ _
-    · rw [if_neg hactive]
-      rfl
-  · rw [if_neg hordered]
-    rfl
+  exact (reverseSlicePhaseTraced_events_eq_nil phase slice lo hi).1
 
 /-- The complete key-and-optional-values `sortslice_reverse` wrapper cannot
 emit a merge-memory boundary on any success, failure, or fuel path. -/
@@ -199,64 +211,16 @@ theorem sortsliceReverseTraced_memoryEvents_eq_nil
     (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int) (n : Nat) :
     (sortsliceReverseTraced? valuesPresent slice base n).trace.memoryEvents =
       [] := by
-  unfold sortsliceReverseTraced?
-  apply TraceResult.memoryEvents_bind_eq_nil
-  · exact reverseSlicePhaseTraced_memoryEvents_eq_nil _ _ _ _
-  · intro keyResult
-    cases valuesPresent
-    · rfl
-    · exact reverseSlicePhaseTraced_memoryEvents_eq_nil _ _ _ _
+  exact (sortsliceReverseTraced_events_eq_nil valuesPresent slice base n).1
 
 /-! ## Logical-policy event freedom -/
-
-private theorem reverseSlicePhaseLoopTraced_policyEvents_eq_nil
-    (fuel : Nat) (phase : ReverseSlicePhase) (slice : SortSlice κ ν)
-    (lo hi : Int) :
-    (reverseSlicePhaseLoopTraced? fuel phase slice lo hi).trace.policyEvents =
-      [] := by
-  induction fuel generalizing slice lo hi with
-  | zero =>
-      by_cases hactive : lo < hi
-      · simp [reverseSlicePhaseLoopTraced?, hactive,
-          TraceResult.markFuelExhausted, TraceResult.pure,
-          AccessTrace.empty, AccessTrace.compose, AccessTrace.exhausted]
-      · simp [reverseSlicePhaseLoopTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
-  | succ fuel ih =>
-      rw [reverseSlicePhaseLoopTraced?]
-      by_cases hactive : lo < hi
-      · rw [if_pos hactive]
-        apply TraceResult.policyEvents_bind_eq_nil
-        · cases phase <;> rfl
-        · intro left
-          apply TraceResult.policyEvents_bind_eq_nil
-          · cases phase <;> rfl
-          · intro right
-            apply TraceResult.policyEvents_bind_eq_nil
-            · cases phase <;> rfl
-            · intro afterLeft
-              apply TraceResult.policyEvents_bind_eq_nil
-              · cases phase <;> rfl
-              · intro afterRight
-                exact ih afterRight (lo + 1) (hi - 1)
-      · rw [if_neg hactive]
-        rfl
 
 /-- A physical reverse phase emits no formed-run or logical-merge event on
 any success, failure, or synthetic fuel path. -/
 theorem reverseSlicePhaseTraced_policyEvents_eq_nil
     (phase : ReverseSlicePhase) (slice : SortSlice κ ν) (lo hi : Int) :
     (reverseSlicePhaseTraced? phase slice lo hi).trace.policyEvents = [] := by
-  unfold reverseSlicePhaseTraced?
-  by_cases hordered : lo ≤ hi
-  · rw [if_pos hordered]
-    by_cases hactive : lo < hi
-    · rw [if_pos hactive]
-      exact reverseSlicePhaseLoopTraced_policyEvents_eq_nil _ _ _ _ _
-    · rw [if_neg hactive]
-      rfl
-  · rw [if_neg hordered]
-    rfl
+  exact (reverseSlicePhaseTraced_events_eq_nil phase slice lo hi).2
 
 /-- The complete key-and-optional-values reverse emits no logical policy
 event. -/
@@ -264,13 +228,7 @@ theorem sortsliceReverseTraced_policyEvents_eq_nil
     (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int) (n : Nat) :
     (sortsliceReverseTraced? valuesPresent slice base n).trace.policyEvents =
       [] := by
-  unfold sortsliceReverseTraced?
-  apply TraceResult.policyEvents_bind_eq_nil
-  · exact reverseSlicePhaseTraced_policyEvents_eq_nil _ _ _ _
-  · intro keyResult
-    cases valuesPresent
-    · rfl
-    · exact reverseSlicePhaseTraced_policyEvents_eq_nil _ _ _ _
+  exact (sortsliceReverseTraced_events_eq_nil valuesPresent slice base n).2
 
 @[simp]
 theorem erase_reverseSlicePhaseLoopTraced
@@ -357,31 +315,45 @@ private theorem bind {α β} (current : TraceResult α) (next : α → TraceResu
       AccessTrace.tempPayloadAccessesLive_compose]
     exact ⟨hcurrent.tempLive, hnext.tempLive⟩
 
+private theorem captureAccess {α} {kind : AccessKind} {region : AccessRegion}
+    {index : Int} {extent : Nat} {result : Option α}
+    (hindex : 0 ≤ index ∧ index < Int.ofNat extent)
+    (hlive : (AccessEvent.mk kind region index extent).TempPayloadLive) :
+    ReverseTraceSafe (TraceResult.captureAccess kind region index extent result) := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · simpa [TraceResult.captureAccess, AccessTrace.singletonAccess,
+      AccessTrace.allAccessesInBounds, AccessEvent.InBounds] using hindex
+  · simpa [TraceResult.captureAccess, AccessTrace.singletonAccess,
+      AccessTrace.tempPayloadAccessesLive] using hlive
+
 end ReverseTraceSafe
 
 private theorem reversePhaseRead_safe (phase : ReverseSlicePhase)
-    (slice : SortSlice κ ν) (index : Int)
-    (hindex : SortSlice.IndexInBounds slice index) :
-    ReverseTraceSafe (phase.readTraced? slice index) := by
-  cases phase <;> constructor
-  all_goals
-    simp [ReverseSlicePhase.readTraced?, AccessTrace.singletonAccess,
-      AccessTrace.allAccessesInBounds, AccessTrace.tempPayloadAccessesLive,
-      AccessEvent.InBounds, AccessEvent.TempPayloadLive,
-      SortSlice.IndexInBounds] at hindex ⊢
-  all_goals aesop
+    {slice : SortSlice κ ν} {index : Int} {valuesPresent : Bool}
+    (hindex : SortSlice.IndexInBounds slice index)
+    (hMode : SortSlice.ValuesModeInvariant valuesPresent slice) :
+    ∃ entry, (phase.readTraced? slice index).result = some entry ∧
+      SortSlice.EntryMatchesValuesMode valuesPresent entry ∧
+      ReverseTraceSafe (phase.readTraced? slice index) := by
+  obtain ⟨entry, hread⟩ := SortSlice.read_eq_some_of_indexInBounds slice index hindex
+  refine ⟨entry, (phase.erase_readTraced slice index).trans hread,
+    hMode.read_matches_of_eq_some hread, ?_⟩
+  cases phase <;> exact ReverseTraceSafe.captureAccess hindex True.intro
 
 private theorem reversePhaseWrite_safe (phase : ReverseSlicePhase)
-    (slice : SortSlice κ ν) (index : Int) (entry : SortSliceEntry κ ν)
-    (hindex : SortSlice.IndexInBounds slice index) :
-    ReverseTraceSafe (phase.writeTraced? slice index entry) := by
-  cases phase <;> constructor
-  all_goals
-    simp [ReverseSlicePhase.writeTraced?, AccessTrace.singletonAccess,
-      AccessTrace.allAccessesInBounds, AccessTrace.tempPayloadAccessesLive,
-      AccessEvent.InBounds, AccessEvent.TempPayloadLive,
-      SortSlice.IndexInBounds] at hindex ⊢
-  all_goals aesop
+    {slice : SortSlice κ ν} {index : Int} {valuesPresent : Bool} {entry : SortSliceEntry κ ν}
+    (hindex : SortSlice.IndexInBounds slice index)
+    (hMode : SortSlice.ValuesModeInvariant valuesPresent slice)
+    (hentry : SortSlice.EntryMatchesValuesMode valuesPresent entry) :
+    ∃ updated, (phase.writeTraced? slice index entry).result = some updated ∧
+      updated.entries.size = slice.entries.size ∧
+      SortSlice.ValuesModeInvariant valuesPresent updated ∧
+      ReverseTraceSafe (phase.writeTraced? slice index entry) := by
+  obtain ⟨updated, hwrite⟩ := SortSlice.write_eq_some_of_indexInBounds slice index entry hindex
+  refine ⟨updated, (phase.erase_writeTraced slice index entry).trans hwrite,
+    SortSlice.write_entries_size_of_eq_some _ _ _ _ hwrite,
+    hMode.write_preserved_of_eq_some hentry hwrite, ?_⟩
+  cases phase <;> exact ReverseTraceSafe.captureAccess hindex True.intro
 
 private structure ReversePhaseLoopSafetyPost
     (fuel : Nat) (phase : ReverseSlicePhase) (before : SortSlice κ ν)
@@ -407,67 +379,35 @@ private theorem reverseSlicePhaseLoopTraced_safe
     (hMode : SortSlice.ValuesModeInvariant valuesPresent slice) :
     ∃ result,
       ReversePhaseLoopSafetyPost fuel phase slice lo hi valuesPresent result := by
+  have stopped {fuel : Nat} {slice : SortSlice κ ν} {lo hi : Int}
+      (hstop : ¬ lo < hi) (hMode : SortSlice.ValuesModeInvariant valuesPresent slice) :
+      ∃ result, ReversePhaseLoopSafetyPost fuel phase slice lo hi valuesPresent result := by
+    have heq := reverseSlicePhaseLoopTraced_stopped fuel phase slice lo hi hstop
+    refine ⟨reverseSliceResult slice false, ?_, rfl, ?_,
+      erase_reverseSlicePhaseLoopTraced _ _ _ _ _, hMode, rfl⟩
+    · rw [heq]
+      rfl
+    · rw [heq]
+      exact ReverseTraceSafe.pure _
   induction fuel generalizing slice lo hi with
   | zero =>
-      have hzero : Int.ofNat 0 = 0 := rfl
-      have hstop : ¬lo < hi := by
-        rw [hzero] at hspan
-        omega
-      let result := reverseSliceResult slice false
-      refine ⟨result, ?_⟩
-      exact
-          { resultEq := by
-              simp only [reverseSlicePhaseLoopTraced?, hstop, if_false]
-              rfl
-            resultFuel := rfl
-            traceSafe := by
-              simpa [reverseSlicePhaseLoopTraced?, hstop, result] using
-                (ReverseTraceSafe.pure result)
-            exactErasure := erase_reverseSlicePhaseLoopTraced _ _ _ _ _
-            valuesMode := hMode
-            sizeEq := rfl }
+      change hi - lo ≤ 0 at hspan
+      exact stopped (by omega) hMode
   | succ fuel ih =>
       by_cases hactive : lo < hi
       · have hloIndex : SortSlice.IndexInBounds slice lo := by
           exact ⟨hlo, lt_trans hactive hhi⟩
         have hhiIndex : SortSlice.IndexInBounds slice hi := by
           exact ⟨by omega, hhi⟩
-        rcases SortSlice.read_eq_some_of_indexInBounds slice lo hloIndex with
-          ⟨left, hleftRaw⟩
-        rcases SortSlice.read_eq_some_of_indexInBounds slice hi hhiIndex with
-          ⟨right, hrightRaw⟩
-        have hleft : (phase.readTraced? slice lo).result = some left := by
-          change (phase.readTraced? slice lo).erase = some left
-          simpa using hleftRaw
-        have hright : (phase.readTraced? slice hi).result = some right := by
-          change (phase.readTraced? slice hi).erase = some right
-          simpa using hrightRaw
-        rcases SortSlice.write_eq_some_of_indexInBounds slice lo right hloIndex with
-          ⟨afterLeft, hafterLeftRaw⟩
-        have hafterLeft :
-            (phase.writeTraced? slice lo right).result = some afterLeft := by
-          change (phase.writeTraced? slice lo right).erase = some afterLeft
-          simpa using hafterLeftRaw
-        have hafterLeftSize :
-            afterLeft.entries.size = slice.entries.size :=
-          SortSlice.write_entries_size_of_eq_some _ _ _ _ hafterLeftRaw
-        have hhiAfterLeft : SortSlice.IndexInBounds afterLeft hi :=
-          hhiIndex.of_size_eq hafterLeftSize
-        rcases SortSlice.write_eq_some_of_indexInBounds afterLeft hi left
-            hhiAfterLeft with ⟨afterRight, hafterRightRaw⟩
-        have hafterRight :
-            (phase.writeTraced? afterLeft hi left).result = some afterRight := by
-          change (phase.writeTraced? afterLeft hi left).erase = some afterRight
-          simpa using hafterRightRaw
-        have hafterRightSize :
-            afterRight.entries.size = afterLeft.entries.size :=
-          SortSlice.write_entries_size_of_eq_some _ _ _ _ hafterRightRaw
-        have hrightMatches := hMode.read_matches_of_eq_some hrightRaw
-        have hleftMatches := hMode.read_matches_of_eq_some hleftRaw
-        have hafterLeftMode := hMode.write_preserved_of_eq_some
-          hrightMatches hafterLeftRaw
-        have hafterRightMode := hafterLeftMode.write_preserved_of_eq_some
-          hleftMatches hafterRightRaw
+        obtain ⟨left, hleft, hleftMatches, hreadLeftSafe⟩ :=
+          reversePhaseRead_safe phase hloIndex hMode
+        obtain ⟨right, hright, hrightMatches, hreadRightSafe⟩ :=
+          reversePhaseRead_safe phase hhiIndex hMode
+        obtain ⟨afterLeft, hafterLeft, hafterLeftSize, hafterLeftMode, hwriteLeftSafe⟩ :=
+          reversePhaseWrite_safe phase hloIndex hMode hrightMatches
+        obtain ⟨afterRight, hafterRight, hafterRightSize, hafterRightMode, hwriteRightSafe⟩ :=
+          reversePhaseWrite_safe phase (hhiIndex.of_size_eq hafterLeftSize)
+            hafterLeftMode hleftMatches
         have hnextLo : 0 ≤ lo + 1 := by omega
         have hnextHi : hi - 1 < Int.ofNat afterRight.entries.size := by
           rw [hafterRightSize, hafterLeftSize]
@@ -478,48 +418,17 @@ private theorem reverseSlicePhaseLoopTraced_safe
           omega
         rcases ih afterRight (lo + 1) (hi - 1)
             hnextLo hnextHi hnextSpan hafterRightMode with ⟨result, hrest⟩
-        have hreadLeftSafe := reversePhaseRead_safe phase slice lo hloIndex
-        have hreadRightSafe := reversePhaseRead_safe phase slice hi hhiIndex
-        have hwriteLeftSafe := reversePhaseWrite_safe phase slice lo right hloIndex
-        have hwriteRightSafe := reversePhaseWrite_safe phase afterLeft hi left
-          hhiAfterLeft
-        have htailSafe : ReverseTraceSafe
-            ((phase.readTraced? slice hi).bind fun right =>
-              (phase.writeTraced? slice lo right).bind fun afterLeft =>
-                (phase.writeTraced? afterLeft hi left).bind fun afterRight =>
-                  reverseSlicePhaseLoopTraced? fuel phase afterRight
-                    (lo + 1) (hi - 1)) := by
+        refine ⟨result, ?_, hrest.resultFuel, ?_, erase_reverseSlicePhaseLoopTraced _ _ _ _ _,
+          hrest.valuesMode, hrest.sizeEq.trans (hafterRightSize.trans hafterLeftSize)⟩
+        · simp [reverseSlicePhaseLoopTraced?, hactive, TraceResult.bind, hleft, hright,
+            hafterLeft, hafterRight, hrest.resultEq]
+        · rw [reverseSlicePhaseLoopTraced?, ite_eq_left hactive]
+          apply ReverseTraceSafe.bind _ _ left hleft hreadLeftSafe
           apply ReverseTraceSafe.bind _ _ right hright hreadRightSafe
           apply ReverseTraceSafe.bind _ _ afterLeft hafterLeft hwriteLeftSafe
           apply ReverseTraceSafe.bind _ _ afterRight hafterRight hwriteRightSafe
           exact hrest.traceSafe
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simp only [reverseSlicePhaseLoopTraced?, hactive, if_true]
-              simp [TraceResult.bind, hleft, hright, hafterLeft, hafterRight,
-                hrest.resultEq]
-            resultFuel := hrest.resultFuel
-            traceSafe := by
-              simp only [reverseSlicePhaseLoopTraced?, hactive, if_true]
-              exact ReverseTraceSafe.bind _ _ left hleft hreadLeftSafe htailSafe
-            exactErasure := erase_reverseSlicePhaseLoopTraced _ _ _ _ _
-            valuesMode := hrest.valuesMode
-            sizeEq := hrest.sizeEq.trans
-              (hafterRightSize.trans hafterLeftSize) }
-      · let result := reverseSliceResult slice false
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simp only [reverseSlicePhaseLoopTraced?, hactive, if_false]
-              rfl
-            resultFuel := rfl
-            traceSafe := by
-              simpa [reverseSlicePhaseLoopTraced?, hactive, result] using
-                (ReverseTraceSafe.pure result)
-            exactErasure := erase_reverseSlicePhaseLoopTraced _ _ _ _ _
-            valuesMode := hMode
-            sizeEq := rfl }
+      · exact stopped hactive hMode
 
 /-- Safety result for one physical half-open reversal. -/
 structure ReverseSlicePhaseSafetyPost
@@ -553,62 +462,22 @@ theorem reverseSlicePhaseTraced_safe (phase : ReverseSlicePhase)
     (hMode : SortSlice.ValuesModeInvariant valuesPresent slice) :
     ∃ result,
       ReverseSlicePhaseSafetyPost phase slice lo hi valuesPresent result := by
-  by_cases hnonempty : lo < hi
-  · have hloopHi : hi - 1 < Int.ofNat slice.entries.size := by omega
-    have hdiffNonnegative : 0 ≤ hi - lo := by omega
-    have hdiffCast : Int.ofNat (hi - lo).toNat = hi - lo := by
-      simpa using Int.toNat_of_nonneg hdiffNonnegative
-    have hspan : hi - 1 - lo ≤ Int.ofNat (hi - lo).toNat := by
-      rw [hdiffCast]
-      omega
-    rcases reverseSlicePhaseLoopTraced_safe (hi - lo).toNat phase slice lo
-        (hi - 1) valuesPresent hlo hloopHi hspan hMode with ⟨result, hresult⟩
-    refine ⟨result, ?_⟩
-    exact
-      { resultEq := by
-          simp [reverseSlicePhaseTraced?, hordered, hnonempty,
-            hresult.resultEq]
-        resultFuel := hresult.resultFuel
-        traceFuel := by
-          simpa [reverseSlicePhaseTraced?, hordered, hnonempty] using
-            hresult.traceSafe.fuel
-        accessesInBounds := by
-          simpa [reverseSlicePhaseTraced?, hordered, hnonempty] using
-            hresult.traceSafe.bounds
-        tempAccessesLive := by
-          simpa [reverseSlicePhaseTraced?, hordered, hnonempty] using
-            hresult.traceSafe.tempLive
-        noPushes := by
-          simpa [reverseSlicePhaseTraced?, hordered, hnonempty] using
-            hresult.traceSafe.noPushes
-        exactErasure := erase_reverseSlicePhaseTraced _ _ _ _
-        valuesMode := hresult.valuesMode
-        sizeEq := hresult.sizeEq }
-  · have heq : lo = hi := by omega
-    let result := reverseSliceResult slice false
-    refine ⟨result, ?_⟩
-    have hpure := ReverseTraceSafe.pure result
-    exact
-        { resultEq := by
-            simp only [reverseSlicePhaseTraced?, hordered, hnonempty,
-              if_true, if_false]
-            rfl
-          resultFuel := rfl
-          traceFuel := by
-            simpa [reverseSlicePhaseTraced?, hordered, hnonempty, result] using
-              hpure.fuel
-          accessesInBounds := by
-            simpa [reverseSlicePhaseTraced?, hordered, hnonempty, result] using
-              hpure.bounds
-          tempAccessesLive := by
-            simpa [reverseSlicePhaseTraced?, hordered, hnonempty, result] using
-              hpure.tempLive
-          noPushes := by
-            simpa [reverseSlicePhaseTraced?, hordered, hnonempty, result] using
-              hpure.noPushes
-          exactErasure := erase_reverseSlicePhaseTraced _ _ _ _
-          valuesMode := hMode
-          sizeEq := rfl }
+  have hspan : hi - 1 - lo ≤ Int.ofNat (hi - lo).toNat := by
+    rw [Int.ofNat_eq_natCast, Int.toNat_of_nonneg (sub_nonneg.mpr hordered)]
+    omega
+  obtain ⟨result, hloop⟩ := reverseSlicePhaseLoopTraced_safe (hi - lo).toNat phase slice lo
+    (hi - 1) valuesPresent hlo (by omega) hspan hMode
+  have heq := hloop.resultEq
+  have hsafe := hloop.traceSafe
+  rw [← reverseSlicePhaseTraced_eq_loop phase slice lo hi hordered] at heq hsafe
+  exact ⟨result, heq, hloop.resultFuel, hsafe.fuel, hsafe.bounds, hsafe.tempLive, hsafe.noPushes,
+    erase_reverseSlicePhaseTraced _ _ _ _, hloop.valuesMode, hloop.sizeEq⟩
+
+private theorem ReverseSlicePhaseSafetyPost.traceSafe {phase : ReverseSlicePhase}
+    {slice : SortSlice κ ν} {lo hi : Int} {valuesPresent : Bool} {result : ReverseSliceResult κ ν}
+    (h : ReverseSlicePhaseSafetyPost phase slice lo hi valuesPresent result) :
+    ReverseTraceSafe (reverseSlicePhaseTraced? phase slice lo hi) :=
+  ⟨h.traceFuel, h.noPushes, h.accessesInBounds, h.tempAccessesLive⟩
 
 /-- Public safety certificate for the complete synchronized reversal. -/
 structure ReverseSliceSafetyPost
@@ -654,88 +523,19 @@ theorem sortsliceReverse_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
     exact le_add_of_nonneg_right (Int.natCast_nonneg n)
   rcases reverseSlicePhaseTraced_safe .keys slice base hi valuesPresent hlo hhi
       hordered hMode with ⟨keyResult, hkeys⟩
-  cases valuesPresent with
-  | false =>
-      have hkeyEq :
-          (reverseSlicePhaseTraced? .keys slice base
-            (base + Int.ofNat n)).result = some keyResult := by
-        simpa [hi] using hkeys.resultEq
-      have hkeySafe : ReverseTraceSafe
-          (reverseSlicePhaseTraced? .keys slice base
-            (base + Int.ofNat n)) :=
-        ⟨by simpa [hi] using hkeys.traceFuel,
-          by simpa [hi] using hkeys.noPushes,
-          by simpa [hi] using hkeys.accessesInBounds,
-          by simpa [hi] using hkeys.tempAccessesLive⟩
-      have hfullSafe : ReverseTraceSafe
-          (sortsliceReverseTraced? false slice base n) := by
-        simpa [sortsliceReverseTraced?] using
-          (ReverseTraceSafe.bind
-            (reverseSlicePhaseTraced? .keys slice base (base + Int.ofNat n))
-            (fun result => TraceResult.pure result) keyResult hkeyEq hkeySafe
-            (ReverseTraceSafe.pure keyResult))
-      refine ⟨keyResult, ?_⟩
-      exact
-        { resultEq := by
-            simp only [sortsliceReverseTraced?]
-            unfold TraceResult.bind
-            rw [hkeyEq]
-            rfl
-          resultFuel := hkeys.resultFuel
-          traceFuel := hfullSafe.fuel
-          accessesInBounds := hfullSafe.bounds
-          tempAccessesLive := hfullSafe.tempLive
-          noPushes := hfullSafe.noPushes
-          exactErasure := erase_sortsliceReverseTraced _ _ _ _
-          valuesMode := hkeys.valuesMode
-          sizeEq := hkeys.sizeEq }
-  | true =>
-      rcases reverseSlicePhaseTraced_safe .values slice base hi true hlo hhi
-          hordered hMode with ⟨valuesResult, hvaluesPost⟩
-      have hkeyEq :
-          (reverseSlicePhaseTraced? .keys slice base
-            (base + Int.ofNat n)).result = some keyResult := by
-        simpa [hi] using hkeys.resultEq
-      have hvaluesEq :
-          (reverseSlicePhaseTraced? .values slice base
-            (base + Int.ofNat n)).result = some valuesResult := by
-        simpa [hi] using hvaluesPost.resultEq
-      have hkeySafe : ReverseTraceSafe
-          (reverseSlicePhaseTraced? .keys slice base
-            (base + Int.ofNat n)) :=
-        ⟨by simpa [hi] using hkeys.traceFuel,
-          by simpa [hi] using hkeys.noPushes,
-          by simpa [hi] using hkeys.accessesInBounds,
-          by simpa [hi] using hkeys.tempAccessesLive⟩
-      have hvaluesSafe : ReverseTraceSafe
-          (reverseSlicePhaseTraced? .values slice base
-            (base + Int.ofNat n)) :=
-        ⟨by simpa [hi] using hvaluesPost.traceFuel,
-          by simpa [hi] using hvaluesPost.noPushes,
-          by simpa [hi] using hvaluesPost.accessesInBounds,
-          by simpa [hi] using hvaluesPost.tempAccessesLive⟩
-      have hfullSafe : ReverseTraceSafe
-          (sortsliceReverseTraced? true slice base n) := by
-        simpa [sortsliceReverseTraced?] using
-          (ReverseTraceSafe.bind
-            (reverseSlicePhaseTraced? .keys slice base (base + Int.ofNat n))
-            (fun _ => reverseSlicePhaseTraced? .values slice base
-              (base + Int.ofNat n)) keyResult hkeyEq hkeySafe hvaluesSafe)
-      refine ⟨valuesResult, ?_⟩
-      exact
-        { resultEq := by
-            simp only [sortsliceReverseTraced?]
-            unfold TraceResult.bind
-            rw [hkeyEq]
-            exact hvaluesEq
-          resultFuel := hvaluesPost.resultFuel
-          traceFuel := hfullSafe.fuel
-          accessesInBounds := hfullSafe.bounds
-          tempAccessesLive := hfullSafe.tempLive
-          noPushes := hfullSafe.noPushes
-          exactErasure := erase_sortsliceReverseTraced _ _ _ _
-          valuesMode := hvaluesPost.valuesMode
-          sizeEq := hvaluesPost.sizeEq }
+  have hfullSafe : ReverseTraceSafe (sortsliceReverseTraced? valuesPresent slice base n) := by
+    unfold sortsliceReverseTraced?
+    apply ReverseTraceSafe.bind _ _ keyResult hkeys.resultEq hkeys.traceSafe
+    split
+    · obtain ⟨_, hvalues⟩ := reverseSlicePhaseTraced_safe .values slice base hi valuesPresent
+        hlo hhi hordered hMode
+      exact hvalues.traceSafe
+    · exact ReverseTraceSafe.pure keyResult
+  -- Both physical phases erase to the same reversal of the original slice.
+  have herase := erase_sortsliceReverseTraced valuesPresent slice base n
+  have hresult := herase.trans (hkeys.exactErasure.symm.trans hkeys.resultEq)
+  exact ⟨keyResult, hresult, hkeys.resultFuel, hfullSafe.fuel, hfullSafe.bounds,
+    hfullSafe.tempLive, hfullSafe.noPushes, herase, hkeys.valuesMode, hkeys.sizeEq⟩
 
 /-! ## Exact event-order pins -/
 

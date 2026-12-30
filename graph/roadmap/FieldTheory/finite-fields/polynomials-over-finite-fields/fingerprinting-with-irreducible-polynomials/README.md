@@ -11,9 +11,15 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [Vanishing trace and reciprocal trace](vanishing-trace-and-reciprocal-trace/README.md)
 - [At most deg H / k irreducible factors of degree k](card-filter-dvd-mul-le-nat-degree.md)
 - [The fingerprint error count](card-filter-exists-dvd-mul-le-sum-nat-de.md)
+- [Irreducibility after a cubic substitution](irreducibility-after-a-cubic-substitution/README.md)
+
+## Polynomial composition
+
+- [Dynamically irreducible quadratic families](dynamically-irreducible-quadratic-families/README.md)
 
 ## Related topics
 
+- [Regular language of irreducible compositions](regular-language-of-irreducible-compositions/README.md): recognizing which words in monic quadratics represent irreducible polynomials.
 - [Rabin–Karp algorithm](../../../../ComputerScience/string-algorithms/rabin-karp-algorithm/README.md): string matching with fingerprints modulo an integer, here in
   the deterministic form that checks every fingerprint match, so it needs no error bound.
 - [Searching for irreducible polynomials over GF(2)](../searching-for-irreducible-polynomials-over-gf-2/README.md):

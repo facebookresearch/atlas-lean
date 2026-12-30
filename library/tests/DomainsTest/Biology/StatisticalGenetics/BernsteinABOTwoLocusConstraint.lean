@@ -42,7 +42,7 @@ example : twoLocusA (1 / 2 : ℝ) (1 / 3 : ℝ) = 1 / 3 ∧
 example : (twoLocusA (1 / 2 : ℝ) (1 / 3 : ℝ) + twoLocusAB (1 / 2 : ℝ) (1 / 3 : ℝ)) *
     (twoLocusB (1 / 2 : ℝ) (1 / 3 : ℝ) + twoLocusAB (1 / 2 : ℝ) (1 / 3 : ℝ)) =
     twoLocusAB (1 / 2 : ℝ) (1 / 3 : ℝ) :=
-  twoLocus_constraint _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  twoLocus_constraint _ _
 
 /-- Under the two-locus model, `A + AB` is the carrier probability of `A`. -/
 private lemma add_AB_eq_carrierLeft (a b : ℝ) :

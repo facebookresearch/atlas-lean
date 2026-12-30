@@ -37,7 +37,8 @@ divided by the two factorials.
 `WedgeTheory` (the smoothness of that pointwise wedge) and `IntegrationTheory`
 (integrability, linearity and Stokes for that integral) are hypothesis
 classes; everything using them is conditional on them. Their instances are
-requested in `WantedExt/AlgebraicGeometry/ManifoldDifferentialFormsWanted.lean`.
+proved in `MathlibExt/AlgebraicGeometry/ManifoldDifferentialFormsWedgeTheory.lean`
+and `MathlibExt/AlgebraicGeometry/ManifoldDifferentialFormsIntegrationTheory.lean`.
 TauCetiProject/TauCeti at 62bbc0596dc3539d488232e4e924a338548ea0a9 proves the
 corresponding facts for its own form API in
 `Geometry/Manifold/DifferentialForm/Wedge/Smooth/Basic.lean`,

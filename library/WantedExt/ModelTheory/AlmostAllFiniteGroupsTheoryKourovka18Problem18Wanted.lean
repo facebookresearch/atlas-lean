@@ -90,8 +90,7 @@ Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 
 Notebook, preprint, version 4, 19 September 2026, Section 3.27 (Problem 18.18): both T_cof and its
 complement fail to be computably enumerable, by reductions from Mal'cev's theorem; an AI solution
 (GPT-6 Astra via Codex) confirmed by H. D. Macpherson and B. I. Zilber, which the Kourovka Notebook
-(21st issue) accepts as solving 18.18,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+(21st issue) accepts as solving 18.18.
 -/
 public theorem_wanted almostAllFiniteGroupsTheoryNotCE_holds : almostAllFiniteGroupsTheoryNotCE
 

@@ -1,6 +1,7 @@
 # Elasticity boundary-value problems
 
-- [Stresses in an elastic half-space](stresses-in-an-elastic-half-space.md)
+- [Surface tractions and footing stresses in an elastic half-space](elastic-half-space-traction-and-footing-problems.md)
+- [Huber stress components beneath a parabolic indenter](huber-stress-components-beneath-a-parabolic-indenter.md)
 
 - [Global uniqueness of smooth isotropic Lamé moduli, as a statement](uniqueness-of-smooth-isotropic-lame-moduli.md)
 - [The weak bar problem and virtual work on a box](the-weak-bar-problem-and-virtual-work-on-a-box/README.md)

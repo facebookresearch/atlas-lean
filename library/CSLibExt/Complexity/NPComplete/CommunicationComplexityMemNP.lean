@@ -140,16 +140,7 @@ private theorem depth_build (m n : ℕ) (L : List Node) (f j : ℕ) :
   | zero => simp [build, Protocol.depth]
   | succ f ih =>
     simp only [build]
-    split_ifs
-    · have h₁ := ih (nodeAt L j).2.2.1
-      have h₂ := ih (nodeAt L j).2.2.2
-      simp only [Protocol.depth]
-      omega
-    · have h₁ := ih (nodeAt L j).2.2.1
-      have h₂ := ih (nodeAt L j).2.2.2
-      simp only [Protocol.depth]
-      omega
-    · simp [Protocol.depth]
+    split_ifs <;> simp [Protocol.depth, max_le_iff, ih]
 
 /-- On a leaf, the unfolded protocol is the leaf. -/
 private theorem build_leaf (m n : ℕ) (L : List Node) (f j : ℕ) (h₂ : (nodeAt L j).1.1 ≠ 2)
@@ -198,73 +189,39 @@ private theorem eval_build {i : CommunicationComplexityInstance} {L : List Node}
     rcases hk with ((⟨h0, hb⟩ | ⟨h1, hb⟩) | ⟨h2, hin⟩) | ⟨h3, hin⟩
     · exact hleaf false hb (by omega) (by omega) (by simp [h0]) 0
     · exact hleaf true hb (by omega) (by omega) (by simp [h1]) 0
-    · simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
+    all_goals
+      simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
       omega
-    · simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
-      omega
-  · rcases hk with ((⟨h0, hb⟩ | ⟨h1, hb⟩) | ⟨h2, hin⟩) | ⟨h3, hin⟩
+  · -- Whichever player sends, follow the pointer selected by the bit. It suffices to
+    -- check that the selected child is one level deeper and still contains the input.
+    have follow (bit : Bool) {split : Node → Node → Bool → Bool}
+        (hin : innerOk i.2.2 L (nodeAt L j) split = true)
+        (hstep : ∀ c, split (nodeAt L j) c bit = true → c.1.2 = (nodeAt L j).1.2 + 1 ∧
+          (c.2.1.1.getD x (false, false)).1 = true ∧ (c.2.1.2.getD y (false, false)).1 = true) :
+        (if bit then (build i.2.1.length i.1 L f (nodeAt L j).2.2.2).eval x y
+         else (build i.2.1.length i.1 L f (nodeAt L j).2.2.1).eval x y) = entry i x y := by
+      simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
+      obtain ⟨⟨⟨⟨_, hc₀⟩, hc₁⟩, hs₀⟩, hs₁⟩ := hin
+      have hchild (c : ℕ) (hcL : c < L.length) (hs : split (nodeAt L j) (nodeAt L c) bit = true) :
+          (build i.2.1.length i.1 L f c).eval x y = entry i x y := by
+        obtain ⟨hl, hx', hy'⟩ := hstep _ hs
+        exact ih c hcL (by omega) x y hx' hy'
+      cases bit
+      · exact hchild _ hc₀ hs₀
+      · exact hchild _ hc₁ hs₁
+    rcases hk with ((⟨h0, hb⟩ | ⟨h1, hb⟩) | ⟨hkind, hin⟩) | ⟨hkind, hin⟩
     · exact hleaf false hb (by omega) (by omega) (by simp [h0]) _
     · exact hleaf true hb (by omega) (by omega) (by simp [h1]) _
-    · -- The first player sends the bit of her row; follow the child on that side.
-      simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
-      obtain ⟨⟨⟨⟨_, hc₀⟩, hc₁⟩, hs₀⟩, hs₁⟩ := hin
-      have hchild (side : Bool) (c : ℕ) (hcL : c < L.length)
-          (hs : splitRows (nodeAt L j) (nodeAt L c) side = true)
-          (hside : ((nodeAt L j).2.1.1.getD x (false, false)).2 = side) :
-          (build i.2.1.length i.1 L f c).eval x y = entry i x y := by
-        simp only [splitRows, Bool.and_eq_true, decide_eq_true_eq] at hs
-        obtain ⟨⟨hl, hrl, hrows⟩, hcl, hcols⟩ := hs
-        have := x.isLt
-        have := y.isLt
-        refine ih c hcL (by omega) x y ?_ ?_
-        · have := all_zip_getD (k := x) hrows (by omega) (by omega) (false, false) (false, false)
-          simp only [beq_iff_eq] at this
-          rw [this, hx, hside]
-          simp
-        · have := all_zip_getD (k := y) hcols (by omega) (by omega) (false, false) (false, false)
-          simp only [beq_iff_eq] at this
-          rw [this, hy]
-      have hb2 : build i.2.1.length i.1 L (f + 1) j =
-          .alice (fun x => ((nodeAt L j).2.1.1.getD x (false, false)).2)
-            (build i.2.1.length i.1 L f (nodeAt L j).2.2.1)
-            (build i.2.1.length i.1 L f (nodeAt L j).2.2.2) := by
-        simp only [build, h2, ite_true]
-      rw [hb2, Protocol.eval]
-      cases hb : ((nodeAt L j).2.1.1.getD x (false, false)).2
-      · simp only [Bool.false_eq_true, ↓reduceIte]
-        exact hchild false _ hc₀ hs₀ hb
-      · simp only [↓reduceIte]
-        exact hchild true _ hc₁ hs₁ hb
-    · -- The second player sends the bit of his column.
-      simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq] at hin
-      obtain ⟨⟨⟨⟨_, hc₀⟩, hc₁⟩, hs₀⟩, hs₁⟩ := hin
-      have hchild (side : Bool) (c : ℕ) (hcL : c < L.length)
-          (hs : splitCols (nodeAt L j) (nodeAt L c) side = true)
-          (hside : ((nodeAt L j).2.1.2.getD y (false, false)).2 = side) :
-          (build i.2.1.length i.1 L f c).eval x y = entry i x y := by
-        simp only [splitCols, Bool.and_eq_true, decide_eq_true_eq] at hs
-        obtain ⟨⟨hl, hrl, hrows⟩, hcl, hcols⟩ := hs
-        have := x.isLt
-        have := y.isLt
-        refine ih c hcL (by omega) x y ?_ ?_
-        · have := all_zip_getD (k := x) hrows (by omega) (by omega) (false, false) (false, false)
-          simp only [beq_iff_eq] at this
-          rw [this, hx]
-        · have := all_zip_getD (k := y) hcols (by omega) (by omega) (false, false) (false, false)
-          simp only [beq_iff_eq] at this
-          rw [this, hy, hside]
-          simp
-      have hb3 : build i.2.1.length i.1 L (f + 1) j =
-          .bob (fun y => ((nodeAt L j).2.1.2.getD y (false, false)).2)
-            (build i.2.1.length i.1 L f (nodeAt L j).2.2.1)
-            (build i.2.1.length i.1 L f (nodeAt L j).2.2.2) := by
-        simp only [build, h3, show (3 : ℕ) ≠ 2 by decide, ↓reduceIte]
-      rw [hb3, Protocol.eval]
-      cases hb : ((nodeAt L j).2.1.2.getD y (false, false)).2
-      · simp only [Bool.false_eq_true, ↓reduceIte]
-        exact hchild false _ hc₀ hs₀ hb
-      · simp only [↓reduceIte]
-        exact hchild true _ hc₁ hs₁ hb
+    all_goals
+      simp only [build, hkind, show (3 : ℕ) ≠ 2 by decide, ↓reduceIte, Protocol.eval]
+      refine follow _ hin fun c hs => ?_
+      simp only [splitRows, splitCols, Bool.and_eq_true, decide_eq_true_eq] at hs
+      obtain ⟨⟨hl, hrl, hrows⟩, hcl, hcols⟩ := hs
+      refine ⟨hl, ?_, ?_⟩
+      · have := all_zip_getD (k := x) hrows (by omega) (by omega) (false, false) (false, false)
+        simpa only [beq_iff_eq, hx, beq_self_eq_true, Bool.and_true] using this
+      · have := all_zip_getD (k := y) hcols (by omega) (by omega) (false, false) (false, false)
+        simpa only [beq_iff_eq, hy, beq_self_eq_true, Bool.and_true] using this
 
 /-- A passing certificate gives a well-formed feasible instance. -/
 private theorem check_sound {i : CommunicationComplexityInstance} {L : List Node}
@@ -295,9 +252,6 @@ private def nodes {m n : ℕ} : Protocol m n → ℕ
   | .output _ => 1
   | .alice _ p q => nodes p + nodes q + 1
   | .bob _ p q => nodes p + nodes q + 1
-
-private theorem nodes_pos {m n : ℕ} (t : Protocol m n) : 0 < nodes t := by
-  cases t <;> simp [nodes]
 
 /-- A protocol tree of depth `d` has fewer than `2 ^ (d + 1)` nodes. -/
 private theorem nodes_lt {m n : ℕ} (t : Protocol m n) : nodes t < 2 ^ (t.depth + 1) := by
@@ -342,88 +296,24 @@ private theorem length_flat {m n : ℕ} (t : Protocol m n) (ρ : Fin m → Bool)
   | alice _ p q ihp ihq | bob _ p q ihp ihq =>
     simp only [flat, List.length_cons, List.length_append, ihp, ihq, nodes]
 
-private theorem flat_eq_cons {m n : ℕ} (t : Protocol m n) (ρ : Fin m → Bool) (γ : Fin n → Bool)
-    (ℓ o : ℕ) : ∃ rest, flat t ρ γ ℓ o = top t ρ γ ℓ o :: rest := by
-  cases t <;> exact ⟨_, rfl⟩
+/-- In preorder the left subtree starts just after the parent, and the right subtree just
+past the left one. -/
+private theorem child_prefixes {L p q : List Node} {v : Node} {o : ℕ}
+    (h : v :: (p ++ q) <+: L.drop o) :
+    p <+: L.drop (o + 1) ∧ q <+: L.drop (o + 1 + p.length) := by
+  have hpq : p ++ q <+: L.drop (o + 1) := by simpa [List.drop_drop] using h.drop 1
+  exact ⟨(p.prefix_append q).trans hpq, by simpa [List.drop_drop] using hpq.drop p.length⟩
 
-/-- The level and the rectangle of a top node. -/
-private theorem top_fields {m n : ℕ} (t : Protocol m n) (ρ : Fin m → Bool) (γ : Fin n → Bool)
-    (ℓ o : ℕ) :
-    (top t ρ γ ℓ o).1.2 = ℓ ∧ (top t ρ γ ℓ o).2.1.1.length = m ∧
-      (top t ρ γ ℓ o).2.1.2.length = n ∧
-      (∀ x : Fin m, ((top t ρ γ ℓ o).2.1.1.getD x (false, false)).1 = ρ x) ∧
-      ∀ y : Fin n, ((top t ρ γ ℓ o).2.1.2.getD y (false, false)).1 = γ y := by
-  refine ⟨by cases t <;> rfl, by cases t <;> simp [top], by cases t <;> simp [top],
-    fun x => ?_, fun y => ?_⟩
-  all_goals cases t <;> simp [top]
-
-/-- In `pre ++ v :: post`, the node at position `pre.length` is `v`. -/
-private theorem nodeAt_append {L pre post : List Node} {v : Node}
-    (h : L = pre ++ v :: post) : nodeAt L pre.length = v := by
-  subst h
-  rw [nodeAt, List.getD_eq_getElem _ _ (by simp), List.getElem_append_right le_rfl]
-  simp
-
-/-- `all` holds on a zipped list when it holds at every position. -/
-private theorem all_zip_of_getD {α β : Type} {l : List α} {l' : List β} {P : α × β → Bool} (a : α)
-    (b : β) (h : ∀ k, k < l.length → k < l'.length → P (l.getD k a, l'.getD k b) = true) :
-    (l.zip l').all P = true := by
-  refine List.all_eq_true.2 fun z hz => ?_
-  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hz
-  have hk₁ : k < l.length := by simp at hk; omega
-  have hk₂ : k < l'.length := by simp at hk; omega
-  have := h k hk₁ hk₂
-  rw [List.getD_eq_getElem _ _ hk₁, List.getD_eq_getElem _ _ hk₂] at this
-  rwa [List.getElem_zip]
-
-/-- The top node of a subtree in which the first player sends, with rectangle `ρ × γ` and bits `s`,
-passes `splitRows` against a node `c` one level deeper, with `m` row flags and `n` column flags,
-whose rectangle is the part of `ρ × γ` on which she sends `side`. -/
-private theorem splitRows_top {m n : ℕ} (s ρ : Fin m → Bool) (γ : Fin n → Bool) (ℓ : ℕ)
-    (ptrs : ℕ × ℕ) (c : Node) (side : Bool) (hl : c.1.2 = ℓ + 1) (hr : c.2.1.1.length = m)
-    (hc : c.2.1.2.length = n) (hρ : ∀ x : Fin m, (c.2.1.1.getD x (false, false)).1 =
-      (ρ x && s x == side))
-    (hγ : ∀ y : Fin n, (c.2.1.2.getD y (false, false)).1 = γ y) :
-    splitRows ((2, ℓ), (List.ofFn fun x => (ρ x, s x), List.ofFn fun y => (γ y, false)), ptrs) c
-      side = true := by
-  simp only [splitRows, hl, List.length_ofFn, hr, hc, decide_true, Bool.true_and,
-    Bool.and_eq_true]
-  refine ⟨all_zip_of_getD (false, false) (false, false) fun k hk _ => ?_,
-    all_zip_of_getD (false, false) (false, false) fun k hk _ => ?_⟩
-  · rw [List.length_ofFn] at hk
-    have h₁ := hρ ⟨k, hk⟩
-    simp only at h₁ ⊢
-    rw [h₁, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_ofFn]
-    simp
-  · rw [List.length_ofFn] at hk
-    have h₁ := hγ ⟨k, hk⟩
-    simp only at h₁ ⊢
-    rw [h₁, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_ofFn]
-    simp
-
-/-- The top node of a subtree in which the second player sends, with rectangle `ρ × γ` and bits
-`s`, passes `splitCols` against a node `c` one level deeper, with `m` row flags and `n` column
-flags, whose rectangle is the part of `ρ × γ` on which he sends `side`. -/
-private theorem splitCols_top {m n : ℕ} (ρ : Fin m → Bool) (s γ : Fin n → Bool) (ℓ : ℕ)
-    (ptrs : ℕ × ℕ) (c : Node) (side : Bool) (hl : c.1.2 = ℓ + 1) (hr : c.2.1.1.length = m)
-    (hc : c.2.1.2.length = n) (hρ : ∀ x : Fin m, (c.2.1.1.getD x (false, false)).1 = ρ x)
-    (hγ : ∀ y : Fin n, (c.2.1.2.getD y (false, false)).1 = (γ y && s y == side)) :
-    splitCols ((3, ℓ), (List.ofFn fun x => (ρ x, false), List.ofFn fun y => (γ y, s y)), ptrs) c
-      side = true := by
-  simp only [splitCols, hl, List.length_ofFn, hr, hc, decide_true, Bool.true_and,
-    Bool.and_eq_true]
-  refine ⟨all_zip_of_getD (false, false) (false, false) fun k hk _ => ?_,
-    all_zip_of_getD (false, false) (false, false) fun k hk _ => ?_⟩
-  · rw [List.length_ofFn] at hk
-    have h₁ := hρ ⟨k, hk⟩
-    simp only at h₁ ⊢
-    rw [h₁, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_ofFn]
-    simp
-  · rw [List.length_ofFn] at hk
-    have h₁ := hγ ⟨k, hk⟩
-    simp only at h₁ ⊢
-    rw [h₁, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_ofFn]
-    simp
+/-- A subtree's starting position is in bounds and points to its top node. -/
+private theorem flat_root {m n ℓ o : ℕ} {t : Protocol m n} {ρ : Fin m → Bool} {γ : Fin n → Bool}
+    {L : List Node} (h : flat t ρ γ ℓ o <+: L.drop o) :
+    o < L.length ∧ nodeAt L o = top t ρ γ ℓ o := by
+  obtain ⟨post, hpost⟩ := h
+  have hhead : L[o]? = some (top t ρ γ ℓ o) := by
+    rw [← List.head?_drop, ← hpost]
+    cases t <;> rfl
+  obtain ⟨ho, he⟩ := List.getElem?_eq_some_iff.mp hhead
+  exact ⟨ho, by rw [nodeAt, List.getD_eq_getElem _ _ ho, he]⟩
 
 /-- **The preorder nodes pass the local test.** For an instance whose rows all have as many entries
 as it has columns, let `L` contain the nodes of the subtree `t` from position `o` on. If the levels
@@ -432,15 +322,32 @@ each of these nodes passes `nodeOk`. -/
 private theorem flat_ok {i : CommunicationComplexityInstance} (hW : ∀ row ∈ i.2.1, row.length = i.1)
     {L : List Node} (t : Protocol i.2.1.length i.1) :
     ∀ (ρ : Fin i.2.1.length → Bool) (γ : Fin i.1 → Bool) (ℓ o : ℕ),
-      (∃ pre post, L = pre ++ flat t ρ γ ℓ o ++ post ∧ pre.length = o) →
+      flat t ρ γ ℓ o <+: L.drop o →
       ℓ + t.depth ≤ i.2.2 →
       (∀ x y, ρ x = true → γ y = true → t.eval x y = entry i x y) →
       ∀ v ∈ flat t ρ γ ℓ o, nodeOk i L v = true := by
   induction t with
-  | output b => ?_
-  | alice s p q ihp ihq => ?_
-  | bob s p q ihp ihq => ?_
-  · -- A leaf: its rectangle contains only its output.
+  | alice _ p q ihp ihq | bob _ p q ihp ihq =>
+    intro ρ γ ℓ o hL hd he v hv
+    simp only [flat] at hL
+    obtain ⟨hp, hq⟩ := child_prefixes hL
+    rw [length_flat] at hq
+    simp only [Protocol.depth] at hd
+    simp only [Protocol.eval] at he
+    simp only [flat, List.mem_cons, List.mem_append] at hv
+    rcases hv with rfl | hv | hv
+    · -- At the parent both pointers lead to the expected subrectangles.
+      obtain ⟨h₀, hc₀⟩ := flat_root hp
+      obtain ⟨h₁, hc₁⟩ := flat_root hq
+      have hl : ℓ < i.2.2 := by omega
+      simp [nodeOk, top, innerOk, hl, h₀, h₁, hc₀, hc₁]
+      constructor
+      · cases p <;> simp [splitRows, splitCols, List.forall_mem_iff_getElem]
+      · cases q <;> simp [splitRows, splitCols, List.forall_mem_iff_getElem]
+    · exact ihp _ _ _ _ hp (by omega) (fun x y hx hy => by specialize he x y; grind only) v hv
+    · exact ihq _ _ _ _ hq (by omega) (fun x y hx hy => by specialize he x y; grind only) v hv
+  | output b =>
+    -- A leaf: its rectangle contains only its output.
     intro ρ γ ℓ o _ _ he v hv
     simp only [flat, List.mem_singleton] at hv
     subst hv
@@ -470,136 +377,6 @@ private theorem flat_ok {i : CommunicationComplexityInstance} (hW : ∀ row ∈ 
       simp [nodeOk, hleaf]
     · simp only [top, ↓reduceIte] at hleaf ⊢
       simp [nodeOk, hleaf]
-  · -- The first player sends: the top node splits the rows, then the two subtrees.
-    intro ρ γ ℓ o ⟨pre, post, hL, hpre⟩ hd he v hv
-    have hdp : ℓ + 1 + p.depth ≤ i.2.2 := by simp only [Protocol.depth] at hd; omega
-    have hdq : ℓ + 1 + q.depth ≤ i.2.2 := by simp only [Protocol.depth] at hd; omega
-    simp only [flat, List.mem_cons, List.mem_append] at hv
-    rcases hv with rfl | hv | hv
-    · obtain ⟨rp, hrp⟩ := flat_eq_cons p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1)
-      obtain ⟨rq, hrq⟩ := flat_eq_cons q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p)
-      have hLen : L.length = o + 1 + nodes p + nodes q + post.length := by
-        rw [hL]
-        simp only [flat, List.length_append, List.length_cons, length_flat, hpre]
-        omega
-      have hc₀ : nodeAt L (o + 1) = top p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1) := by
-        have := nodeAt_append (L := L) (pre := pre ++ [top (.alice s p q) ρ γ ℓ o])
-          (v := top p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1))
-          (post := rp ++ flat q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p) ++ post)
-          (by rw [hL]; simp [flat, hrp])
-        simpa [hpre] using this
-      have hc₁ : nodeAt L (o + 1 + nodes p) =
-          top q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p) := by
-        have := nodeAt_append (L := L)
-          (pre := pre ++ top (.alice s p q) ρ γ ℓ o ::
-            flat p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1))
-          (v := top q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p)) (post := rq ++ post)
-          (by rw [hL]; simp [flat, hrq])
-        rwa [show (pre ++ top (.alice s p q) ρ γ ℓ o ::
-          flat p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1)).length = o + 1 + nodes p by
-            simp [hpre, length_flat]; omega] at this
-      have hp := top_fields p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1)
-      have hq := top_fields q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p)
-      have hnp := nodes_pos p
-      have hnq := nodes_pos q
-      have hin : innerOk i.2.2 L (top (.alice s p q) ρ γ ℓ o) splitRows = true := by
-        simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq]
-        refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-        · simp only [top, Protocol.depth] at hd ⊢
-          omega
-        · simp only [top]
-          omega
-        · simp only [top]
-          omega
-        · rw [show (top (.alice s p q) ρ γ ℓ o).2.2.1 = o + 1 from rfl, hc₀]
-          exact splitRows_top s ρ γ ℓ _ _ false hp.1 hp.2.1 hp.2.2.1
-            (fun x => by rw [hp.2.2.2.1 x]; cases s x <;> simp) hp.2.2.2.2
-        · rw [show (top (.alice s p q) ρ γ ℓ o).2.2.2 = o + 1 + nodes p from rfl, hc₁]
-          exact splitRows_top s ρ γ ℓ _ _ true hq.1 hq.2.1 hq.2.2.1
-            (fun x => by rw [hq.2.2.2.1 x]; cases s x <;> simp) hq.2.2.2.2
-      have hk : (top (.alice s p q) ρ γ ℓ o).1.1 = 2 := rfl
-      have hv := top_fields (.alice s p q) ρ γ ℓ o
-      simp [nodeOk, hk, hv.2.1, hv.2.2.1, hin]
-    · exact ihp _ γ (ℓ + 1) (o + 1)
-        ⟨pre ++ [top (.alice s p q) ρ γ ℓ o],
-          flat q (fun x => ρ x && s x) γ (ℓ + 1) (o + 1 + nodes p) ++ post,
-          by rw [hL]; simp [flat], by simp [hpre]⟩ hdp
-        (fun x y hx hy => by
-          simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at hx
-          rw [← he x y hx.1 hy]
-          simp [Protocol.eval, hx.2]) v hv
-    · exact ihq _ γ (ℓ + 1) (o + 1 + nodes p)
-        ⟨pre ++ top (.alice s p q) ρ γ ℓ o :: flat p (fun x => ρ x && !s x) γ (ℓ + 1) (o + 1),
-          post, by rw [hL]; simp [flat], by simp [hpre, length_flat]; omega⟩ hdq
-        (fun x y hx hy => by
-          simp only [Bool.and_eq_true] at hx
-          rw [← he x y hx.1 hy]
-          simp [Protocol.eval, hx.2]) v hv
-  · -- The second player sends: the top node splits the columns, then the two subtrees.
-    intro ρ γ ℓ o ⟨pre, post, hL, hpre⟩ hd he v hv
-    have hdp : ℓ + 1 + p.depth ≤ i.2.2 := by simp only [Protocol.depth] at hd; omega
-    have hdq : ℓ + 1 + q.depth ≤ i.2.2 := by simp only [Protocol.depth] at hd; omega
-    simp only [flat, List.mem_cons, List.mem_append] at hv
-    rcases hv with rfl | hv | hv
-    · obtain ⟨rp, hrp⟩ := flat_eq_cons p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1)
-      obtain ⟨rq, hrq⟩ := flat_eq_cons q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p)
-      have hLen : L.length = o + 1 + nodes p + nodes q + post.length := by
-        rw [hL]
-        simp only [flat, List.length_append, List.length_cons, length_flat, hpre]
-        omega
-      have hc₀ : nodeAt L (o + 1) = top p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1) := by
-        have := nodeAt_append (L := L) (pre := pre ++ [top (.bob s p q) ρ γ ℓ o])
-          (v := top p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1))
-          (post := rp ++ flat q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p) ++ post)
-          (by rw [hL]; simp [flat, hrp])
-        simpa [hpre] using this
-      have hc₁ : nodeAt L (o + 1 + nodes p) =
-          top q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p) := by
-        have := nodeAt_append (L := L)
-          (pre := pre ++ top (.bob s p q) ρ γ ℓ o ::
-            flat p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1))
-          (v := top q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p)) (post := rq ++ post)
-          (by rw [hL]; simp [flat, hrq])
-        rwa [show (pre ++ top (.bob s p q) ρ γ ℓ o ::
-          flat p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1)).length = o + 1 + nodes p by
-            simp [hpre, length_flat]; omega] at this
-      have hp := top_fields p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1)
-      have hq := top_fields q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p)
-      have hnp := nodes_pos p
-      have hnq := nodes_pos q
-      have hin : innerOk i.2.2 L (top (.bob s p q) ρ γ ℓ o) splitCols = true := by
-        simp only [innerOk, Bool.and_eq_true, decide_eq_true_eq]
-        refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-        · simp only [top, Protocol.depth] at hd ⊢
-          omega
-        · simp only [top]
-          omega
-        · simp only [top]
-          omega
-        · rw [show (top (.bob s p q) ρ γ ℓ o).2.2.1 = o + 1 from rfl, hc₀]
-          exact splitCols_top ρ s γ ℓ _ _ false hp.1 hp.2.1 hp.2.2.1 hp.2.2.2.1
-            (fun y => by rw [hp.2.2.2.2 y]; cases s y <;> simp)
-        · rw [show (top (.bob s p q) ρ γ ℓ o).2.2.2 = o + 1 + nodes p from rfl, hc₁]
-          exact splitCols_top ρ s γ ℓ _ _ true hq.1 hq.2.1 hq.2.2.1 hq.2.2.2.1
-            (fun y => by rw [hq.2.2.2.2 y]; cases s y <;> simp)
-      have hk : (top (.bob s p q) ρ γ ℓ o).1.1 = 3 := rfl
-      have hv := top_fields (.bob s p q) ρ γ ℓ o
-      simp [nodeOk, hk, hv.2.1, hv.2.2.1, hin]
-    · exact ihp ρ _ (ℓ + 1) (o + 1)
-        ⟨pre ++ [top (.bob s p q) ρ γ ℓ o],
-          flat q ρ (fun y => γ y && s y) (ℓ + 1) (o + 1 + nodes p) ++ post,
-          by rw [hL]; simp [flat], by simp [hpre]⟩ hdp
-        (fun x y hx hy => by
-          simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at hy
-          rw [← he x y hx hy.1]
-          simp [Protocol.eval, hy.2]) v hv
-    · exact ihq ρ _ (ℓ + 1) (o + 1 + nodes p)
-        ⟨pre ++ top (.bob s p q) ρ γ ℓ o :: flat p ρ (fun y => γ y && !s y) (ℓ + 1) (o + 1),
-          post, by rw [hL]; simp [flat], by simp [hpre, length_flat]; omega⟩ hdq
-        (fun x y hx hy => by
-          simp only [Bool.and_eq_true] at hy
-          rw [← he x y hx hy.1]
-          simp [Protocol.eval, hy.2]) v hv
 
 /-- For a well-formed instance, the preorder nodes of a protocol of depth at most `K` that outputs
 every entry pass the check. -/
@@ -608,30 +385,14 @@ private theorem check_flat {i : CommunicationComplexityInstance} (hW : WellForme
     (he : ∀ x y, t.eval x y = entry i x y) :
     check i (flat t (fun _ => true) (fun _ => true) 0 0) = true := by
   obtain ⟨hrows, hK⟩ := hW
-  obtain ⟨rest, hrest⟩ := flat_eq_cons t (fun _ => true) (fun _ => true) 0 0
-  have ht := top_fields t (fun _ => true) (fun _ => true) 0 0
-  have hok := flat_ok hrows (L := flat t (fun _ => true) (fun _ => true) 0 0) t
-    (fun _ => true) (fun _ => true) 0 0 ⟨[], [], by simp, rfl⟩ (by omega) fun x y _ _ => he x y
-  have h0 : nodeAt (flat t (fun _ => true) (fun _ => true) 0 0) 0 =
-      top t (fun _ => true) (fun _ => true) 0 0 := by
-    rw [hrest]
-    rfl
+  have hroot : flat t (fun _ => true) (fun _ => true) 0 0 <+:
+      (flat t (fun _ => true) (fun _ => true) 0 0).drop 0 := by simp
+  obtain ⟨hpos, h0⟩ := flat_root hroot
+  have hok := flat_ok hrows t _ _ _ _ hroot (by omega) fun x y _ _ => he x y
   simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true]
-  refine ⟨⟨hrows, hK⟩, Or.inr ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, hok⟩⟩
-  · rw [hrest]
-    simp
-  · rw [h0]
-    exact ht.1
-  · intro z hz
-    rw [h0] at hz
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hz
-    have := ht.2.2.2.1 ⟨k, by omega⟩
-    rwa [List.getD_eq_getElem _ _ hk] at this
-  · intro z hz
-    rw [h0] at hz
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hz
-    have := ht.2.2.2.2 ⟨k, by omega⟩
-    rwa [List.getD_eq_getElem _ _ hk] at this
+  refine ⟨⟨hrows, hK⟩, Or.inr ⟨?_, hok⟩⟩
+  rw [h0]
+  cases t <;> simp [top, hpos]
 
 /-! ### A protocol with few nodes -/
 
@@ -648,10 +409,7 @@ private theorem eval_ofDet {m n : ℕ}
     (y : Fin n) : (ofDet t).eval x y = t.eval x y := by
   induction t with
   | output => rfl
-  | alice f p q ihp ihq =>
-    simp only [ofDet, Protocol.eval,
-      MathlibExt.Computability.CommunicationComplexity.Protocol.eval, ihp, ihq]
-  | bob g p q ihp ihq =>
+  | alice _ p q ihp ihq | bob _ p q ihp ihq =>
     simp only [ofDet, Protocol.eval,
       MathlibExt.Computability.CommunicationComplexity.Protocol.eval, ihp, ihq]
 
@@ -660,10 +418,7 @@ private theorem depth_ofDet {m n : ℕ}
     (ofDet t).depth = t.depth := by
   induction t with
   | output => rfl
-  | alice f p q ihp ihq =>
-    simp only [ofDet, Protocol.depth,
-      MathlibExt.Computability.CommunicationComplexity.Protocol.depth, ihp, ihq]
-  | bob g p q ihp ihq =>
+  | alice _ p q ihp ihq | bob _ p q ihp ihq =>
     simp only [ofDet, Protocol.depth,
       MathlibExt.Computability.CommunicationComplexity.Protocol.depth, ihp, ihq]
 
@@ -807,31 +562,25 @@ private def splitColsR (s c d : List Bool) : Bool :=
     all2 (fun d vp cp => flagR cp == (flagR vp && bitR vp == d.headD false)) d (colsR s)
       (colsR c)
 
-private theorem splitRowsR_eq {s c : List Bool} {v u : Node} (hs : bitDecode s = some v)
-    (hc : bitDecode c = some u) (side : Bool) : splitRowsR s c [side] = splitRows v u side := by
+private theorem splitR_eq {s c : List Bool} {v u : Node} (hs : bitDecode s = some v)
+    (hc : bitDecode c = some u) (side : Bool) :
+    splitRowsR s c [side] = splitRows v u side ∧ splitColsR s c [side] = splitCols v u side := by
   obtain ⟨-, hl, hr, hcol, -, -⟩ := node_fields hs
   obtain ⟨-, hl', hr', hcol', -, -⟩ := node_fields hc
-  have hrows := all2_decode (P := fun d vp cp => flagR cp == (flagR vp && bitR vp == d.headD false))
-    (Q := fun (p q : Bool × Bool) => q.1 == (p.1 && p.2 == side)) (c := [side]) hr hr'
-    fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hx).2, (flagR_bitR hy).1]
-  have hcols := all2_decode (P := fun _ vp cp => flagR cp == flagR vp)
-    (Q := fun (p q : Bool × Bool) => q.1 == p.1) (c := []) hcol hcol'
-    fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hy).1]
-  simp only [splitRowsR, splitRows, hrows, hcols, decode_encodeNat, Option.some.inj hl,
-    Option.some.inj hl']
-
-private theorem splitColsR_eq {s c : List Bool} {v u : Node} (hs : bitDecode s = some v)
-    (hc : bitDecode c = some u) (side : Bool) : splitColsR s c [side] = splitCols v u side := by
-  obtain ⟨-, hl, hr, hcol, -, -⟩ := node_fields hs
-  obtain ⟨-, hl', hr', hcol', -, -⟩ := node_fields hc
-  have hrows := all2_decode (P := fun _ vp cp => flagR cp == flagR vp)
-    (Q := fun (p q : Bool × Bool) => q.1 == p.1) (c := []) hr hr'
-    fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hy).1]
-  have hcols := all2_decode (P := fun d vp cp => flagR cp == (flagR vp && bitR vp == d.headD false))
-    (Q := fun (p q : Bool × Bool) => q.1 == (p.1 && p.2 == side)) (c := [side]) hcol hcol'
-    fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hx).2, (flagR_bitR hy).1]
-  simp only [splitColsR, splitCols, hrows, hcols, decode_encodeNat, Option.some.inj hl,
-    Option.some.inj hl']
+  -- One list of flags is restricted to the selected side; the other is unchanged.
+  have restrict {X Y : List Bool} {l r : List (Bool × Bool)} (hX : bitDecode X = some l)
+      (hY : bitDecode Y = some r) :=
+    all2_decode (P := fun d vp cp => flagR cp == (flagR vp && bitR vp == d.headD false))
+      (Q := fun (p q : Bool × Bool) => q.1 == (p.1 && p.2 == side)) (c := [side]) hX hY
+      fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hx).2, (flagR_bitR hy).1]
+  have keep {X Y : List Bool} {l r : List (Bool × Bool)} (hX : bitDecode X = some l)
+      (hY : bitDecode Y = some r) :=
+    all2_decode (P := fun _ vp cp => flagR cp == flagR vp)
+      (Q := fun (p q : Bool × Bool) => q.1 == p.1) (c := []) hX hY
+      fun x y a b hx hy => by simp [(flagR_bitR hx).1, (flagR_bitR hy).1]
+  simp only [splitRowsR, splitColsR, splitRows, splitCols, decode_encodeNat,
+    Option.some.inj hl, Option.some.inj hl', restrict hr hr', keep hcol hcol',
+    keep hr hr', restrict hcol hcol', and_self]
 
 /-- The inner test on a raw bound `K`, raw nodes `w` and a raw node `s`, with a raw child test. -/
 private def innerR (K w s : List Bool) (split : List Bool → List Bool → List Bool → Bool) : Bool :=
@@ -887,8 +636,9 @@ private theorem nodeR_eq {x w s : List Bool} {i : CommunicationComplexityInstanc
     List.all_eq_true.2 fun _ _ => rfl
   simp only [nodeR, nodeOk, isKind, firstFrame_delimit, afterFrame_delimit, hlen, htrue,
     Bool.and_true, frameCountEq_decode hc, Option.some.inj hn, decode_encodeNat,
-    Option.some.inj hk, leafR_eq hX hs, innerR_eq hK hw hs fun c u hcu => splitRowsR_eq hs hcu,
-    innerR_eq hK hw hs fun c u hcu => splitColsR_eq hs hcu]
+    Option.some.inj hk, leafR_eq hX hs,
+    innerR_eq hK hw hs fun c u hcu side => (splitR_eq hs hcu side).1,
+    innerR_eq hK hw hs fun c u hcu side => (splitR_eq hs hcu side).2]
 
 /-- The verifier: both bit strings decode, and the check passes on the raw input. -/
 private def verify (q : List Bool × List Bool) : Bool :=
@@ -969,39 +719,27 @@ private theorem polyLeafR (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTi
       (polyAll2 hin (F.comp A) (A.comp F) (F.comp F))
   exact polyAll2 hout (polyPack (polyColsR hg) hh) hf (polyRowsR hg)
 
-private theorem polySplitRowsR (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTime h) :
-    IsPolyTime fun s => splitRowsR (f s) (g s) (h s) := by
+private theorem polySplitR (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTime h) :
+    (IsPolyTime fun s => splitRowsR (f s) (g s) (h s)) ∧
+      IsPolyTime fun s => splitColsR (f s) (g s) (h s) := by
   have F := polyFirstFrame
   have A := polyAfterFrame
-  have hrows : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
+  have restrict : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
       (flagR (firstFrame (afterFrame t)) && bitR (firstFrame (afterFrame t)) ==
         (firstFrame t).headD false) :=
     combine (· == ·) (polyFlagR (A.comp A)) (combine Bool.and (polyFlagR (A.comp F))
       (combine (· == ·) (polyBitR (A.comp F)) (polyHead F)))
-  have hcols : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
+  have keep : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
       flagR (firstFrame (afterFrame t)) :=
     combine (· == ·) (polyFlagR (A.comp A)) (polyFlagR (A.comp F))
-  exact combine Bool.and (combine Bool.and
-    (polyNatEq (polyLevelR hg) (polyEncodeAdd (polyLevelR hf) (polyConst (encodeNat 1))))
-    (polyAll2 hrows hh (polyRowsR hf) (polyRowsR hg)))
-    (polyAll2 hcols (polyConst []) (polyColsR hf) (polyColsR hg))
-
-private theorem polySplitColsR (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTime h) :
-    IsPolyTime fun s => splitColsR (f s) (g s) (h s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hcols : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
-      (flagR (firstFrame (afterFrame t)) && bitR (firstFrame (afterFrame t)) ==
-        (firstFrame t).headD false) :=
-    combine (· == ·) (polyFlagR (A.comp A)) (combine Bool.and (polyFlagR (A.comp F))
-      (combine (· == ·) (polyBitR (A.comp F)) (polyHead F)))
-  have hrows : IsPolyTime fun t => flagR (afterFrame (afterFrame t)) ==
-      flagR (firstFrame (afterFrame t)) :=
-    combine (· == ·) (polyFlagR (A.comp A)) (polyFlagR (A.comp F))
-  exact combine Bool.and (combine Bool.and
-    (polyNatEq (polyLevelR hg) (polyEncodeAdd (polyLevelR hf) (polyConst (encodeNat 1))))
-    (polyAll2 hrows (polyConst []) (polyRowsR hf) (polyRowsR hg)))
-    (polyAll2 hcols hh (polyColsR hf) (polyColsR hg))
+  have level := polyNatEq (polyLevelR hg) (polyEncodeAdd (polyLevelR hf) (polyConst (encodeNat 1)))
+  constructor
+  · exact combine Bool.and (combine Bool.and level
+      (polyAll2 restrict hh (polyRowsR hf) (polyRowsR hg)))
+      (polyAll2 keep (polyConst []) (polyColsR hf) (polyColsR hg))
+  · exact combine Bool.and (combine Bool.and level
+      (polyAll2 keep (polyConst []) (polyRowsR hf) (polyRowsR hg)))
+      (polyAll2 restrict hh (polyColsR hf) (polyColsR hg))
 
 private theorem polyInnerR {split : List Bool → List Bool → List Bool → Bool}
     (hsplit : ∀ {a b c : List Bool → List Bool}, IsPolyTime a → IsPolyTime b → IsPolyTime c →
@@ -1035,8 +773,8 @@ private theorem polyNodeR : IsPolyTime fun t => nodeR (firstFrame t) (afterFrame
     (combine Bool.or (combine Bool.or (combine Bool.or
       (combine Bool.and (hk 0) (polyLeafR X A (polyConst [false])))
       (combine Bool.and (hk 1) (polyLeafR X A (polyConst [true]))))
-      (combine Bool.and (hk 2) (polyInnerR polySplitRowsR K W A)))
-      (combine Bool.and (hk 3) (polyInnerR polySplitColsR K W A)))
+      (combine Bool.and (hk 2) (polyInnerR (fun hf hg hh => (polySplitR hf hg hh).1) K W A)))
+      (combine Bool.and (hk 3) (polyInnerR (fun hf hg hh => (polySplitR hf hg hh).2) K W A)))
 
 end Poly
 
@@ -1089,28 +827,16 @@ private theorem flat_bounds {m n : ℕ} (t : Protocol m n) :
     simp only [flat, List.mem_singleton] at hv
     subst hv
     cases b <;> simp [top, Protocol.depth, nodes]
-  | alice s p q ihp ihq =>
+  | alice _ p q ihp ihq | bob _ p q ihp ihq =>
     intro ρ γ ℓ o v hv
     simp only [flat, List.mem_cons, List.mem_append] at hv
     rcases hv with rfl | hv | hv
     · exact ⟨by simp [top], by simp [top], by simp [top], by simp [top],
         by simp only [top, nodes]; omega, by simp only [top, nodes]; omega⟩
-    · have := ihp _ γ (ℓ + 1) (o + 1) v hv
+    · have := ihp _ _ (ℓ + 1) (o + 1) v hv
       simp only [Protocol.depth, nodes]
       omega
-    · have := ihq _ γ (ℓ + 1) (o + 1 + nodes p) v hv
-      simp only [Protocol.depth, nodes]
-      omega
-  | bob s p q ihp ihq =>
-    intro ρ γ ℓ o v hv
-    simp only [flat, List.mem_cons, List.mem_append] at hv
-    rcases hv with rfl | hv | hv
-    · exact ⟨by simp [top], by simp [top], by simp [top], by simp [top],
-        by simp only [top, nodes]; omega, by simp only [top, nodes]; omega⟩
-    · have := ihp ρ _ (ℓ + 1) (o + 1) v hv
-      simp only [Protocol.depth, nodes]
-      omega
-    · have := ihq ρ _ (ℓ + 1) (o + 1 + nodes p) v hv
+    · have := ihq _ _ (ℓ + 1) (o + 1 + nodes p) v hv
       simp only [Protocol.depth, nodes]
       omega
 

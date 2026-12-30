@@ -202,7 +202,7 @@ lemma fvMagOrigin_pos_of_probOriginMinus_lt_half (η : ConfigSpace (Site d)) (n 
 def PeierlsContourBound (d n : ℕ) (β : ℝ) : Prop :=
   probOriginMinus (plusField d) n (bondFinsetTouch d n) β 0 ≤ peierlsBound d β
 
-lemma peierls_long_range_order (hd : 2 ≤ d) :
+lemma peierls_long_range_order :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       PeierlsContourBound d n β →
         plusMeasure d n β 0 ≠ minusMeasure d n β 0 := by
@@ -212,9 +212,9 @@ lemma peierls_long_range_order (hd : 2 ≤ d) :
     lt_of_le_of_lt hContour (hβ₀ β hβ)
   have hmag : 0 < fvMagOrigin (plusField d) n (bondFinsetTouch d n) β 0 :=
     fvMagOrigin_pos_of_probOriginMinus_lt_half _ _ _ _ _ hPlt
-  exact peierls_lro_criterion hd n β hmag
+  exact peierls_lro_criterion n β hmag
 
-lemma peierls_long_range_order' (hd : 2 ≤ d)
+lemma peierls_long_range_order'
     (hGeom : ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β → PeierlsContourBound d n β) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       plusMeasure d n β 0 ≠ minusMeasure d n β 0 := by
@@ -227,7 +227,7 @@ lemma peierls_long_range_order' (hd : 2 ≤ d)
     lt_of_le_of_lt (hβ₂ n β h2) (hβ₁ β h1)
   have hmag : 0 < fvMagOrigin (plusField d) n (bondFinsetTouch d n) β 0 :=
     fvMagOrigin_pos_of_probOriginMinus_lt_half _ _ _ _ _ hPlt
-  exact peierls_lro_criterion hd n β hmag
+  exact peierls_lro_criterion n β hmag
 
 end Ising
 

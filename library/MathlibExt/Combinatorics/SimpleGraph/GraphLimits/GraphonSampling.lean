@@ -153,31 +153,6 @@ private lemma homWeight_mem_Icc {α V : Type*} [Fintype α] (F : SimpleGraph α)
     Finset.prod_le_one₀ (fun _ _ => (adjWeight_mem_unitInterval G _).1)
       fun _ _ => (adjWeight_mem_unitInterval G _).2⟩
 
-/-- Products over the edges of a graph on `Fin k` are products over the ordered pairs `i < j` of
-adjacent vertices. -/
-private lemma prod_edgeFinset_eq {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
-    (f : Sym2 (Fin k) → ℝ) :
-    ∏ e ∈ F.edgeFinset, f e =
-      ∏ i : Fin k, ∏ j : Fin k, if i < j ∧ F.Adj i j then f s(i, j) else 1 := by
-  rw [← Fintype.prod_prod_type' (fun i j => if i < j ∧ F.Adj i j then f s(i, j) else 1),
-    ← Finset.prod_filter]
-  symm
-  refine Finset.prod_nbij (fun p => s(p.1, p.2)) (fun p hp => ?_) (fun p hp q hq hpq => ?_)
-    (fun e he => ?_) (fun _ _ => rfl)
-  · have hp' := (Finset.mem_filter.mp hp).2
-    exact SimpleGraph.mem_edgeFinset.mpr (F.mem_edgeSet.mpr hp'.2)
-  · have hp' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).2.1
-    have hq' := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2.1
-    rcases Sym2.eq_iff.mp hpq with h | h
-    · exact Prod.ext h.1 h.2
-    · exact (lt_asymm hq' (by rw [← h.1, ← h.2]; exact hp')).elim
-  · induction e using Sym2.ind with
-    | _ i j =>
-      have hij := F.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp (Finset.mem_coe.mp he))
-      rcases lt_or_gt_of_ne hij.ne with h | h
-      · exact ⟨(i, j), by simp [h, hij], rfl⟩
-      · exact ⟨(j, i), by simp [h, hij.symm], Sym2.eq_swap⟩
-
 /-- A uniform variable on `[0, 1]` falls below `c ∈ [0, 1]` with probability `c`. -/
 private lemma integral_ite_lt {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) :
     ∫ u, (if u < c then (1 : ℝ) else 0) ∂sampleMeasure = c := by
@@ -255,7 +230,7 @@ private lemma integral_homWeight_sampleGraph {k : ℕ} (F : SimpleGraph (Fin k))
   rw [graphonHomDensity, volume_pi, Measure.restrict_pi_pi]
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
   dsimp only
-  rw [prod_edgeFinset_eq]
+  rw [prod_edgeFinset_eq_prod_lt_adj]
   rfl
 
 private lemma integrable_of_mem_Icc {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ℝ} (hf : Measurable f)

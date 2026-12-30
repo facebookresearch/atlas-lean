@@ -53,16 +53,18 @@ private lemma regular_poly (a b c r s t X : ℤ) (hr : r ^ 2 = a * b + 1)
         4 * ((a * b + 1) * (a * c + 1) * (b * c + 1)) := by ring
     _ = _ := by rw [← hr,← hs,← ht]; ring
 
-/-- **The upper regular extension of a Diophantine triple.** Let $a,b,c$ be integers with
-$0<a<b<c$, and let $r,s,t$ be nonnegative integers with $r^2=ab+1$, $s^2=ac+1$ and
-$t^2=bc+1$. Put $d=a+b+c+2abc+2rst$. Then $c<d$, $ad+1=(at+rs)^2$, $bd+1=(bs+rt)^2$ and
-$cd+1=(cr+st)^2$.
+/-- **The upper regular extension of a Diophantine triple.** Let $a,b,c \in \mathbb{N}$ satisfy
+$0 < a < b$, and let $r,s,t \in \mathbb{N}$ satisfy $r^2=ab+1$, $s^2=ac+1$, and $t^2=bc+1$.
+Put $d=a+b+c+2abc+2rst$. Then $c<d$, $ad+1=(at+rs)^2$, $bd+1=(bs+rt)^2$, and $cd+1=(cr+st)^2$.
+
+Cipu, Dujella and Fujita assume $b < c$; the statement without $b < c$ and the displayed square
+witnesses are derived here.
 
 Source: M. Cipu, A. Dujella and Y. Fujita, [*Extensions of a Diophantine triple by adjoining
 smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, pp. 1–2,
-formula preceding (1.1); the displayed square witnesses are obtained by expansion. -/
+formula preceding (1.1). -/
 public theorem diophantine_triple_upper_extension {a b c r s t : ℕ} (ha : 0 < a)
-    (hab : a < b) (_hbc : b < c) (hr : r ^ 2 = a * b + 1) (hs : s ^ 2 = a * c + 1)
+    (hab : a < b) (hr : r ^ 2 = a * b + 1) (hs : s ^ 2 = a * c + 1)
     (ht : t ^ 2 = b * c + 1) :
     let d := a + b + c + 2 * a * b * c + 2 * r * s * t
     c < d ∧ a * d + 1 = (a * t + r * s) ^ 2 ∧ b * d + 1 = (b * s + r * t) ^ 2 ∧
@@ -73,18 +75,19 @@ public theorem diophantine_triple_upper_extension {a b c r s t : ℕ} (ha : 0 < 
   dsimp only at H
   exact_mod_cast H
 
-/-- **Every positive Diophantine triple extends.** Let $a,b,c$ be integers with $0<a<b<c$ such
-that $ab+1$, $ac+1$ and $bc+1$ are squares of integers. Then there is an integer $d>c$ such
-that $ad+1$, $bd+1$ and $cd+1$ are squares of integers.
+/-- **Every positive Diophantine triple extends.** Let $a,b,c \in \mathbb{N}$ satisfy $0 < a < b$
+such that $ab+1$, $ac+1$, and $bc+1$ are squares. Then there is $d > c$ such that $ad+1$, $bd+1$,
+and $cd+1$ are squares. Dujella states this for $b < c$; the case without $b < c$ is proved here.
 
-Source: A. Dujella, [*Diophantine m-tuples and elliptic curves*](https://web.math.pmf.unizg.hr/~duje/pdf/congo2024.pdf),
+Source: A. Dujella,
+[*Diophantine m-tuples and elliptic curves*](https://web.math.pmf.unizg.hr/~duje/pdf/congo2024.pdf),
 printed slide 9, Arkin–Hoggatt–Straus extension. -/
 public theorem exists_larger_diophantine_fourth {a b c : ℕ} (ha : 0 < a) (hab : a < b)
-    (hbc : b < c) (hr : IsSquare (a * b + 1)) (hs : IsSquare (a * c + 1))
+    (hr : IsSquare (a * b + 1)) (hs : IsSquare (a * c + 1))
     (ht : IsSquare (b * c + 1)) :
     ∃ d : ℕ, c < d ∧ IsSquare (a * d + 1) ∧ IsSquare (b * d + 1) ∧ IsSquare (c * d + 1) := by
   obtain ⟨r,hr⟩ := hr; obtain ⟨s,hs⟩ := hs; obtain ⟨t,ht⟩ := ht
-  obtain ⟨hd,h₁,h₂,h₃⟩ := diophantine_triple_upper_extension ha hab hbc
+  obtain ⟨hd,h₁,h₂,h₃⟩ := diophantine_triple_upper_extension ha hab
     (by simpa [sq] using hr.symm) (by simpa [sq] using hs.symm) (by simpa [sq] using ht.symm)
   exact ⟨_,hd,⟨a * t + r * s,by simpa [sq] using h₁⟩,⟨b * s + r * t,by simpa [sq] using h₂⟩,
     ⟨c * r + s * t,by simpa [sq] using h₃⟩⟩

@@ -405,7 +405,9 @@ theorem exists_good_cell (t : ℕ) {η : ℝ} (hη0 : 0 < η) (hη : η < 1 / 20
     simp only [y]
     linarith
   obtain ⟨ξ, hξ, hξeq⟩ :=
-    exists_iteratedDeriv_eq_factorial_mul_sum_div_prod (contDiff_fRe t m) hy_mono
+    exists_iteratedDeriv_eq_factorial_mul_sum_div_prod
+      (fun j hj => (contDiff_fRe t m).differentiable_iteratedDeriv j (by exact_mod_cast hj))
+      hy_mono
   rw [iteratedDeriv_fRe] at hξeq
   have hsep : ∀ i j : Fin (m + 1), i ≠ j → η ≤ |y i - y j| := by
     intro i j hij

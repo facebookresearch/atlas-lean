@@ -12,13 +12,8 @@ For the [spill everywhere problem](the-spill-everywhere-problem.md) without hole
 ## Proof depends on
 
 - [Totally unimodular systems have integral vertices](../../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md)
-
-## Expansion
-
-This page becomes ready once these prerequisites of part 2 are stated, each a proof prerequisite:
-
-- a $0/1$ matrix with the consecutive-ones property in each column, such as the point-interval incidence matrix of a family of intervals, is totally unimodular (cited by Bouchez, Darte and Rastello to Berge in the proof of Theorem 2);
-- linear programs with rational data can be solved in polynomial time (for instance by the ellipsoid method of Khachiyan, 1979).
+- [Consecutive-ones matrices are totally unimodular](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/consecutive-ones-matrices-are-totally-unimodular.md)
+- [Linear programs are solvable in polynomial time](../../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
 
 ## Sources
 

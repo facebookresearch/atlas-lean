@@ -9,13 +9,20 @@ These backward probabilities, not the forward contributions, are the migration p
 ## Depends on
 
 - [Transition rates of the two-lineage structured coalescent](rate.md)
+- [Scaling of backward migration probabilities to per-lineage rates in the structured coalescent](structured-coalescent-for-n-lineages-with-a-gene.md)
+- [Finite Bayes update with prior weights $N_i$ and likelihood weights $f_{ij}$](../../../Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/finite-posterior/finite-posterior.md)
+
+## Proof depends on
+
+- [Bayes' rule for the posterior mass of a single hypothesis](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md)
+- [Normalization of the finite Bayes update at nonzero evidence](../../../Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/sum-finite-posterior.md)
+- [First-event probabilities for independent exponential clocks with positive rates](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
 
 ## Expansion
 
-1. A forward model with deme sizes and per-capita contributions, and the backward one-generation transition probabilities of a lineage by Bayes' rule.
-2. The coalescent scaling of the backward probabilities into migration rates of the structured coalescent.
-3. Equal sizes with symmetric contributions as a case where forward and backward descriptions agree, and the island–mainland model as a case where they do not.
-4. The coalescence-before-migration probability and the resulting $F_{IM}$ in the island–mainland model.
+1. A forward model with deme sizes and per-capita contributions, and the backward one-generation transition probabilities of a lineage.
+2. Equal sizes with symmetric contributions as a case where forward and backward descriptions agree, and the island–mainland model as a case where they do not.
+3. The coalescence-before-migration probability and the resulting $F_{IM}$ in the island–mainland model.
 
 ## Sources
 

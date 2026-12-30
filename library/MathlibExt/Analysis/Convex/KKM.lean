@@ -978,6 +978,51 @@ private lemma new_vertex_card {S : Finset (Fin (n + 1))} {k : ℕ}
     have hlt := Finset.card_lt_card hss
     omega
 
+/-- A singleton at the next level is valid exactly when its underlying simplex is valid. -/
+private lemma valid_singleton_succ_iff {S : Finset (Fin (n + 1))} {k : ℕ}
+    {d : BdV (n := n) (k + 1)} :
+    BdValid S (k + 1) {d} ↔ BdValid S k (BdFin d) := by
+  constructor
+  · exact fun h => h.2.1 d (Finset.mem_singleton_self d)
+  · intro hd
+    refine ⟨?_, ?_, Finset.singleton_nonempty d⟩
+    · intro a ha b hb
+      rw [Finset.mem_coe, Finset.mem_singleton] at ha hb
+      rw [ha, hb]
+      exact Or.inl (Finset.Subset.refl _)
+    · intro v hv
+      rw [Finset.mem_singleton.mp hv]
+      exact hd
+
+open Classical in
+/-- When extensions fill the gap from `lo` to `hi` by one insertion, count them
+by the elements of `hi` outside `lo`. -/
+private lemma slot_card_eq_gap {S : Finset (Fin (n + 1))} {k m : ℕ}
+    {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
+    (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m → ∃ v ∈ τ, (BdFin v).card = m')
+    {lo hi : Finset (BdV (n := n) k)} (hlo : lo.card + 1 = m)
+    (hins : ∀ x ∈ hi \ lo, ∀ d : BdV (n := n) (k + 1), BdFin d = insert x lo →
+      d ∉ τ ∧ BdValid S (k + 1) {d} ∧
+        ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d)
+    (hbounds : ∀ d : BdV (n := n) (k + 1), (BdFin d).card = m →
+      (∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d) → lo ⊆ BdFin d ∧ BdFin d ⊆ hi) :
+    (Finset.univ.filter (fun d : BdV (n := n) (k + 1) =>
+      d ∉ τ ∧ BdValid S (k + 1) {d} ∧
+        ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d)).card = (hi \ lo).card := by
+  symm
+  refine Finset.card_bij (fun x _ => (insert x lo : Finset (BdV (n := n) k))) ?_ ?_ ?_
+  · intro x hx
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hins x hx _ rfl⟩
+  · intro x hx y _ heq
+    exact (Finset.insert_inj (Finset.mem_sdiff.mp hx).2).mp heq
+  · intro d hd
+    obtain ⟨-, hdτ, hdvalid, hdcomp⟩ := Finset.mem_filter.mp hd
+    have hdm := new_vertex_card hτ hall hdvalid hdcomp hdτ
+    obtain ⟨hdlo, hdhi⟩ := hbounds d hdm hdcomp
+    obtain ⟨x, hx, hxd⟩ := Finset.exists_eq_insert_iff.mpr ⟨hdlo, hlo.trans hdm.symm⟩
+    have hxd' : x ∈ BdFin d := hxd ▸ Finset.mem_insert_self x lo
+    exact ⟨x, Finset.mem_sdiff.mpr ⟨hdhi hxd', hx⟩, hxd⟩
+
 open Classical in
 /-- Below-slot insertions: two extensions when card 1 is missing. -/
 private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
@@ -994,22 +1039,11 @@ private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
   have hτcopy := hτ
   obtain ⟨hchain, hmem, hne⟩ := hτ
   obtain ⟨c2, hc2mem, hc2card⟩ := hall 2 (by omega) (by omega) (by omega)
-  obtain ⟨x1, x2, hxne, hc2eq⟩ := Finset.card_eq_two.mp hc2card
-  set d1 : BdV (n := n) (k + 1) := ({x1} : Finset (BdV (n := n) k)) with hd1
-  set d2 : BdV (n := n) (k + 1) := ({x2} : Finset (BdV (n := n) k)) with hd2
-  have hB1 : BdFin d1 = ({x1} : Finset (BdV (n := n) k)) := hd1
-  have hB2 : BdFin d2 = ({x2} : Finset (BdV (n := n) k)) := hd2
-  have hx1mem : x1 ∈ BdFin c2 := by
-    rw [hc2eq]
-    exact Finset.mem_insert_self x1 {x2}
-  have hx2mem : x2 ∈ BdFin c2 := by
-    rw [hc2eq]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self x2)
-  have hP : ∀ x ∈ BdFin c2, ∀ d : BdV (n := n) (k + 1),
-      BdFin d = ({x} : Finset (BdV (n := n) k)) →
-      d ∉ τ ∧ BdValid S (k + 1) {d} ∧
-        ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d := by
-    intro x hxmem d hdB
+  refine (slot_card_eq_gap hτcopy hall (lo := ∅) (hi := BdFin c2)
+    (by simpa using hmeq.symm) ?_ ?_).trans (by rw [Finset.sdiff_empty, hc2card])
+  · intro x hxmem d hdB
+    rw [Finset.sdiff_empty] at hxmem
+    change BdFin d = {x} at hdB
     have hdcard : (BdFin d).card = 1 := by
       rw [hdB, Finset.card_singleton]
     refine ⟨?_, ?_, ?_⟩
@@ -1017,20 +1051,9 @@ private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
       have hne2 := hmiss d hcon
       rw [hmeq] at hne2
       exact hne2 hdcard
-    · refine ⟨?_, ?_, Finset.singleton_nonempty d⟩
-      · intro a ha b hb
-        rw [Finset.mem_coe, Finset.mem_singleton] at ha hb
-        subst a
-        subst b
-        exact Or.inl (Finset.Subset.refl _)
-      · intro v hv
-        rw [Finset.mem_singleton] at hv
-        subst v
-        have hset : BdValid S k (BdFin c2) := hmem c2 hc2mem
-        have hsing := valid_singleton_of_mem hset hxmem
-        change BdValid S k (BdFin d)
-        rw [hdB]
-        exact hsing
+    · apply valid_singleton_succ_iff.mpr
+      rw [hdB]
+      exact valid_singleton_of_mem (hmem c2 hc2mem) hxmem
     · intro v hv
       have hcv := hchain c2 (Finset.mem_coe.mpr hc2mem) v
         (Finset.mem_coe.mpr hv)
@@ -1053,57 +1076,11 @@ private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
           Finset.eq_of_subset_of_card_le h (by omega)
         rw [heq]
         exact Or.inl hsub1
-  have hVeq : Finset.univ.filter (fun d : BdV (n := n) (k + 1) =>
-        d ∉ τ ∧ BdValid S (k + 1) {d} ∧
-          ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d) =
-      {d1, d2} := by
-    ext d
-    rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · intro h
-      obtain ⟨-, hdτ, hdvalid, hdcomp⟩ := h
-      have hdm := new_vertex_card hτcopy hall hdvalid hdcomp hdτ
-      rw [hmeq] at hdm
-      obtain ⟨x, hxeq⟩ := Finset.card_eq_one.mp hdm
-      have hcomp2 := hdcomp c2 hc2mem
-      have hxmem : x ∈ BdFin c2 := by
-        cases hcomp2 with
-        | inl h =>
-          have hx : x ∈ BdFin d := by
-            rw [hxeq]
-            exact Finset.mem_singleton_self x
-          exact h hx
-        | inr h =>
-          exfalso
-          have hle := Finset.card_le_card h
-          rw [hxeq, Finset.card_singleton, hc2card] at hle
-          omega
-      rw [hc2eq, Finset.mem_insert, Finset.mem_singleton] at hxmem
-      cases hxmem with
-      | inl h =>
-        subst x
-        left
-        have hBeq : BdFin d = BdFin d1 := by rw [hxeq, hB1]
-        exact hBeq
-      | inr h =>
-        subst x
-        right
-        have hBeq : BdFin d = BdFin d2 := by rw [hxeq, hB2]
-        exact hBeq
-    · intro h
-      rcases h with h | h
-      · subst d
-        obtain ⟨hd1τ, hd1valid, hd1comp⟩ := hP x1 hx1mem d1 hB1
-        exact ⟨Finset.mem_univ d1, hd1τ, hd1valid, hd1comp⟩
-      · subst d
-        obtain ⟨hd2τ, hd2valid, hd2comp⟩ := hP x2 hx2mem d2 hB2
-        exact ⟨Finset.mem_univ d2, hd2τ, hd2valid, hd2comp⟩
-  have hdne : d1 ≠ d2 := by
-    intro hcon
-    have hB : BdFin d1 = BdFin d2 := by rw [hcon]
-    rw [hB1, hB2] at hB
-    exact hxne (Finset.singleton_injective hB)
-  rw [hVeq, Finset.card_pair hdne]
+  · intro d hdm hdcomp
+    refine ⟨Finset.empty_subset _, (hdcomp c2 hc2mem).resolve_right ?_⟩
+    intro h
+    have := Finset.card_le_card h
+    omega
 
 /-- Nonempty subsets of valid sets are valid (subchains). -/
 private lemma valid_subset_of_valid {S : Finset (Fin (n + 1))} :
@@ -1163,28 +1140,9 @@ private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
         exact ⟨hy, hloSub.1 hy⟩
     rw [Finset.card_sdiff, hinter, hloCard, hhiCard]
     omega
-  obtain ⟨x1, x2, hxne, hxeq⟩ := Finset.card_eq_two.mp hgap2
-  set d1 : BdV (n := n) (k + 1) := (insert x1 (BdFin clo) :
-    Finset (BdV (n := n) k)) with hd1
-  set d2 : BdV (n := n) (k + 1) := (insert x2 (BdFin clo) :
-    Finset (BdV (n := n) k)) with hd2
-  have hB1 : BdFin d1 = insert x1 (BdFin clo) := hd1
-  have hB2 : BdFin d2 = insert x2 (BdFin clo) := hd2
-  have hx1mem : x1 ∈ BdFin chi \ BdFin clo := by
-    rw [hxeq]
-    exact Finset.mem_insert_self x1 {x2}
-  have hx2mem : x2 ∈ BdFin chi \ BdFin clo := by
-    rw [hxeq]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self x2)
-  have hx1hi : x1 ∈ BdFin chi := (Finset.mem_sdiff.mp hx1mem).1
-  have hx1lo : x1 ∉ BdFin clo := (Finset.mem_sdiff.mp hx1mem).2
-  have hx2hi : x2 ∈ BdFin chi := (Finset.mem_sdiff.mp hx2mem).1
-  have hx2lo : x2 ∉ BdFin clo := (Finset.mem_sdiff.mp hx2mem).2
-  have hP : ∀ x ∈ BdFin chi \ BdFin clo, ∀ d : BdV (n := n) (k + 1),
-      BdFin d = insert x (BdFin clo) →
-      d ∉ τ ∧ BdValid S (k + 1) {d} ∧
-        ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d := by
-    intro x hxmem d hdB
+  refine (slot_card_eq_gap hτcopy hall (lo := BdFin clo) (hi := BdFin chi)
+    (by omega) ?_ ?_).trans hgap2
+  · intro x hxmem d hdB
     have hxhi : x ∈ BdFin chi := (Finset.mem_sdiff.mp hxmem).1
     have hxlo : x ∉ BdFin clo := (Finset.mem_sdiff.mp hxmem).2
     have hdcard : (BdFin d).card = m := by
@@ -1208,24 +1166,11 @@ private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
     refine ⟨?_, ?_, ?_⟩
     · intro hcon
       exact hmiss d hcon hdcard
-    · refine ⟨?_, ?_, ?_⟩
-      · intro a ha b hb
-        rw [Finset.mem_coe, Finset.mem_singleton] at ha hb
-        subst a
-        subst b
-        exact Or.inl (Finset.Subset.refl _)
-      · intro v hv
-        rw [Finset.mem_singleton] at hv
-        subst v
-        change BdValid S k (BdFin d)
-        have hchi : BdValid S k (BdFin chi) := hmem chi hhiMem
-        have hne2 : (BdFin d).Nonempty := by
-          have hlov : BdValid S k (BdFin clo) := hmem clo hloMem
-          have hclo := nonempty_of_valid hlov
-          obtain ⟨w, hw⟩ := hclo
-          exact ⟨w, hlo_sub_d.1 hw⟩
-        exact valid_subset_of_valid hchi hdsub_hi hne2
-      · exact Finset.singleton_nonempty d
+    · apply valid_singleton_succ_iff.mpr
+      have hchi : BdValid S k (BdFin chi) := hmem chi hhiMem
+      apply valid_subset_of_valid hchi hdsub_hi
+      rw [hdB]
+      exact Finset.insert_nonempty _ _
     · intro v hv
       have hbd := card_mem_valid hτcopy hv
       have hnem : (BdFin v).card ≠ m := hmiss v hv
@@ -1258,126 +1203,16 @@ private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
             rw [heq]
           | inr h => exact h
         exact Or.inl (hdsub_hi.trans hsub)
-  have hVeq : Finset.univ.filter (fun d : BdV (n := n) (k + 1) =>
-        d ∉ τ ∧ BdValid S (k + 1) {d} ∧
-          ∀ v ∈ τ, BdFin d ⊆ BdFin v ∨ BdFin v ⊆ BdFin d) =
-      {d1, d2} := by
-    ext d
-    rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  · intro d hdm hdcomp
     constructor
-    · intro h
-      obtain ⟨-, hdτ, hdvalid, hdcomp⟩ := h
-      have hdm := new_vertex_card hτcopy hall hdvalid hdcomp hdτ
-      have hdlo : BdFin clo ⊂ BdFin d := by
-        have hcomp := hdcomp clo hloMem
-        cases hcomp with
-        | inl h =>
-          exfalso
-          have hle := Finset.card_le_card h
-          rw [hdm, hloCard] at hle
-          omega
-        | inr h =>
-          refine ⟨h, fun hle => ?_⟩
-          have hle2 := Finset.card_le_card hle
-          rw [hdm, hloCard] at hle2
-          omega
-      have hdhi : BdFin d ⊂ BdFin chi := by
-        have hcomp := hdcomp chi hhiMem
-        cases hcomp with
-        | inl h =>
-          refine ⟨h, fun hle => ?_⟩
-          have hle2 := Finset.card_le_card hle
-          rw [hdm, hhiCard] at hle2
-          omega
-        | inr h =>
-          exfalso
-          have hle := Finset.card_le_card h
-          rw [hdm, hhiCard] at hle
-          omega
-      have hdiff1 : (BdFin d \ BdFin clo).card = 1 := by
-        have hinter : BdFin clo ∩ BdFin d = BdFin clo := by
-          ext y
-          simp only [Finset.mem_inter]
-          constructor
-          · exact And.left
-          · intro hy
-            exact ⟨hy, hdlo.1 hy⟩
-        rw [Finset.card_sdiff, hinter, hdm, hloCard]
-        omega
-      obtain ⟨x, hxdif⟩ := Finset.card_eq_one.mp hdiff1
-      have hxmemd : x ∈ BdFin d \ BdFin clo := by
-        rw [hxdif]
-        exact Finset.mem_singleton_self x
-      have hxd : x ∈ BdFin d := (Finset.mem_sdiff.mp hxmemd).1
-      have hxlo : x ∉ BdFin clo := (Finset.mem_sdiff.mp hxmemd).2
-      have hxhi : x ∈ BdFin chi := hdhi.1 hxd
-      have hxgap : x ∈ BdFin chi \ BdFin clo :=
-        Finset.mem_sdiff.mpr ⟨hxhi, hxlo⟩
-      have hderase : BdFin d \ {x} = BdFin clo := by
-        ext y
-        simp only [Finset.mem_sdiff, Finset.mem_singleton]
-        constructor
-        · intro h
-          obtain ⟨hyd, hyne⟩ := h
-          by_contra hylo
-          have hmem2 : y ∈ BdFin d \ BdFin clo :=
-            Finset.mem_sdiff.mpr ⟨hyd, hylo⟩
-          rw [hxdif, Finset.mem_singleton] at hmem2
-          exact hyne hmem2
-        · intro hy
-          exact ⟨hdlo.1 hy, fun hcon => hxlo (hcon ▸ hy)⟩
-      have hdB : BdFin d = insert x (BdFin clo) := by
-        ext y
-        rw [Finset.mem_insert]
-        constructor
-        · intro hyd
-          by_cases hyeq : y = x
-          · exact Or.inl hyeq
-          · right
-            have hnot : y ∉ ({x} : Finset (BdV (n := n) k)) := by
-              rw [Finset.mem_singleton]
-              exact hyeq
-            have hmem2 : y ∈ BdFin d \ {x} :=
-              Finset.mem_sdiff.mpr ⟨hyd, hnot⟩
-            rw [hderase] at hmem2
-            exact hmem2
-        · intro h
-          rcases h with h | h
-          · subst y
-            exact hxd
-          · exact hdlo.1 h
-      rw [hxeq, Finset.mem_insert, Finset.mem_singleton] at hxgap
-      cases hxgap with
-      | inl h =>
-        subst x
-        left
-        have hBeq : BdFin d = BdFin d1 := by rw [hdB, hB1]
-        exact hBeq
-      | inr h =>
-        subst x
-        right
-        have hBeq : BdFin d = BdFin d2 := by rw [hdB, hB2]
-        exact hBeq
-    · intro h
-      rcases h with h | h
-      · subst d
-        obtain ⟨hd1τ, hd1valid, hd1comp⟩ := hP x1 hx1mem d1 hB1
-        exact ⟨Finset.mem_univ d1, hd1τ, hd1valid, hd1comp⟩
-      · subst d
-        obtain ⟨hd2τ, hd2valid, hd2comp⟩ := hP x2 hx2mem d2 hB2
-        exact ⟨Finset.mem_univ d2, hd2τ, hd2valid, hd2comp⟩
-  have hdne : d1 ≠ d2 := by
-    intro hcon
-    have hB : BdFin d1 = BdFin d2 := by rw [hcon]
-    rw [hB1, hB2] at hB
-    have hmem : x1 ∈ insert x2 (BdFin clo) := by
-      rw [← hB]
-      exact Finset.mem_insert_self x1 (BdFin clo)
-    rw [Finset.mem_insert] at hmem
-    cases hmem with
-    | inl h => exact hxne h
-    | inr h => exact hx1lo h
-  rw [hVeq, Finset.card_pair hdne]
+    · refine (hdcomp clo hloMem).resolve_left ?_
+      intro h
+      have := Finset.card_le_card h
+      omega
+    · refine (hdcomp chi hhiMem).resolve_right ?_
+      intro h
+      have := Finset.card_le_card h
+      omega
 
 /-- Consecutive card sets cover exactly `Icc 1 (|S|-1)`. -/
 private lemma consec_cards {S : Finset (Fin (n + 1))} {k : ℕ}
@@ -1446,6 +1281,23 @@ private lemma insert_of_ssubset_card {α : Type*} [DecidableEq α]
       exact hxt
     · exact hsub.1 h
 
+/-- In a consecutive chain every member lies below the vertex of largest size. -/
+private lemma subset_max_consec {S : Finset (Fin (n + 1))} {k : ℕ}
+    {c : Finset (BdV (n := n) (k + 1))} (hc : BdValid S (k + 1) c)
+    (hcards : Finset.image (fun v : BdV (n := n) (k + 1) => (BdFin v).card)
+      c = Finset.Icc 1 (S.card - 1))
+    {umax : BdV (n := n) (k + 1)} (humem : umax ∈ c)
+    (hucard : (BdFin umax).card = S.card - 1) :
+    ∀ v ∈ c, BdFin v ⊆ BdFin umax := by
+  intro v hv
+  rcases hc.1 v hv umax humem with h | h
+  · exact h
+  · have hmem : (BdFin v).card ∈ Finset.Icc 1 (S.card - 1) := by
+      rw [← hcards]
+      exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
+    have hle := (Finset.mem_Icc.mp hmem).2
+    rw [Finset.eq_of_subset_of_card_le h (hucard.symm ▸ hle)]
+
 /-- For consecutive chains, the support union is the max element's support. -/
 private lemma union_eq_max_consec {S : Finset (Fin (n + 1))} {k : ℕ}
     {c : Finset (BdV (n := n) (k + 1))} (hc : BdValid S (k + 1) c)
@@ -1454,30 +1306,54 @@ private lemma union_eq_max_consec {S : Finset (Fin (n + 1))} {k : ℕ}
     {umax : BdV (n := n) (k + 1)} (humem : umax ∈ c)
     (hucard : (BdFin umax).card = S.card - 1) :
     BdSuppSet (k + 1) c = BdSupp (k + 1) umax := by
-  obtain ⟨hchain, hmem, hne⟩ := hc
   apply Finset.Subset.antisymm
   · intro j hj
     rw [mem_BdSuppSet] at hj
     obtain ⟨v, hvc, hjv⟩ := hj
-    have hsub : BdFin v ⊆ BdFin umax := by
-      have hcomp := hchain v (Finset.mem_coe.mpr hvc) umax
-        (Finset.mem_coe.mpr humem)
-      cases hcomp with
-      | inl h => exact h
-      | inr h =>
-        have hmem2 : (BdFin v).card ∈ Finset.Icc 1 (S.card - 1) := by
-          rw [← hcards]
-          exact Finset.mem_image.mpr ⟨v, hvc, rfl⟩
-        rw [Finset.mem_Icc] at hmem2
-        have hle := Finset.card_le_card h
-        rw [hucard] at hle
-        have heq : BdFin umax = BdFin v :=
-          Finset.eq_of_subset_of_card_le h (by omega)
-        rw [heq]
-    exact BdSupp_mono_succ hsub hjv
+    exact BdSupp_mono_succ (subset_max_consec hc hcards humem hucard v hvc) hjv
   · intro j hj
     rw [mem_BdSuppSet]
     exact ⟨umax, humem, hj⟩
+
+open Classical in
+/-- An extension of a consecutive chain is a valid simplex obtained by inserting
+one new vertex into its largest member. -/
+private lemma consec_extension_iff {S : Finset (Fin (n + 1))} {k : ℕ}
+    {c : Finset (BdV (n := n) (k + 1))} (hc : BdValid S (k + 1) c)
+    (hcards : Finset.image (fun v : BdV (n := n) (k + 1) => (BdFin v).card)
+      c = Finset.Icc 1 (S.card - 1))
+    {umax : BdV (n := n) (k + 1)} (humem : umax ∈ c)
+    (hucard : (BdFin umax).card = S.card - 1) {x : BdV (n := n) (k + 1)} :
+    x ∈ Finset.univ.filter (fun d : BdV (n := n) (k + 1) =>
+      d ∉ c ∧ BdValid S (k + 1) {d} ∧
+        ∀ w ∈ c, BdFin d ⊆ BdFin w ∨ BdFin w ⊆ BdFin d) ↔
+    BdValid S k (BdFin x) ∧ ∃ z ∉ BdFin umax, BdFin x = insert z (BdFin umax) := by
+  rw [Finset.mem_filter]
+  constructor
+  · rintro ⟨-, hxτ, hxvalid, hxcomp⟩
+    have hallS : ∀ m, 1 ≤ m → m ≤ S.card → m ≠ S.card → ∃ v ∈ c, (BdFin v).card = m := by
+      intro m hm1 hm2 hne
+      apply Finset.mem_image.mp
+      rw [hcards]
+      exact Finset.mem_Icc.mpr ⟨hm1, by omega⟩
+    have hxcard := new_vertex_card hc hallS hxvalid hxcomp hxτ
+    have hpos := (card_mem_valid hc humem).1
+    have hnot : ¬ BdFin x ⊆ BdFin umax := by
+      intro h
+      have := Finset.card_le_card h
+      omega
+    have hxsup : BdFin umax ⊂ BdFin x := ⟨(hxcomp umax humem).resolve_left hnot, hnot⟩
+    exact ⟨valid_singleton_succ_iff.mp hxvalid, insert_of_ssubset_card hxsup (by omega)⟩
+  · rintro ⟨hxv, z, hzs, hxB⟩
+    have hmax := subset_max_consec hc hcards humem hucard
+    refine ⟨Finset.mem_univ _, ?_, valid_singleton_succ_iff.mpr hxv, ?_⟩
+    · intro hx
+      refine hzs (hmax x hx ?_)
+      rw [hxB]
+      exact Finset.mem_insert_self _ _
+    · intro v hv
+      rw [hxB]
+      exact Or.inr ((hmax v hv).trans (Finset.subset_insert _ _))
 
 open Classical in
 /-- Slot count over consecutive chains, by level induction. -/
@@ -1497,13 +1373,11 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
   induction j with
   | zero =>
     intro c hc hcard hconsec
-    have hτcopy := hc
-    obtain ⟨hchain, hmem, hne⟩ := hc
     obtain ⟨umax, humem, hucard⟩ := hconsec (S.card - 1) (by omega) le_rfl
-    have hcards := consec_cards hτcopy hcard hconsec
+    have hcards := consec_cards hc hcard hconsec
     have hunion : BdSuppSet 1 c = BdSupp 1 umax :=
-      union_eq_max_consec hτcopy hcards humem hucard
-    have humax_sub : BdFin umax ⊆ S := (hmem umax humem).1
+      union_eq_max_consec hc hcards humem hucard
+    have humax_sub : BdFin umax ⊆ S := (hc.2.1 umax humem).1
     have hne_union : BdSuppSet 1 c ≠ S := by
       rw [hunion]
       intro hcon
@@ -1543,105 +1417,25 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
     set x0 : BdV (n := n) 1 :=
       (insert z0 (BdFin umax) : Finset (BdV (n := n) 0)) with hx0
     have hB0 : BdFin x0 = insert z0 (BdFin umax) := hx0
-    have hx0card : (BdFin x0).card = S.card := by
-      rw [hB0, Finset.card_insert_of_notMem hz0u, hucard]
-      omega
-    have hmissS : ∀ v ∈ c, (BdFin v).card ≠ S.card := by
-      intro v hv hcon
-      have hmem2 : (BdFin v).card ∈ Finset.Icc 1 (S.card - 1) := by
-        rw [← hcards]
-        exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
-      rw [Finset.mem_Icc] at hmem2
-      omega
-    have hallS : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ S.card →
-        ∃ v ∈ c, (BdFin v).card = m' := by
-      intro m' hm1' hm2' hne2
-      have hmle : m' ≤ S.card - 1 := by omega
-      exact hconsec m' hm1' hmle
     have hVeq : Finset.univ.filter (fun x : BdV (n := n) 1 =>
           x ∉ c ∧ BdValid S 1 {x} ∧
             ∀ w ∈ c, BdFin x ⊆ BdFin w ∨ BdFin w ⊆ BdFin x) = {x0} := by
       ext x
-      rw [Finset.mem_filter, Finset.mem_singleton]
+      rw [consec_extension_iff hc hcards humem hucard, Finset.mem_singleton]
       constructor
-      · intro h
-        obtain ⟨-, hxτ, hxvalid, hxcomp⟩ := h
-        have hxcard := new_vertex_card hτcopy
-          hallS hxvalid hxcomp hxτ
-        have hxsup : BdFin umax ⊂ BdFin x := by
-          have hcomp := hxcomp umax humem
-          cases hcomp with
-          | inl h =>
-            exfalso
-            have hle := Finset.card_le_card h
-            rw [hxcard, hucard] at hle
-            omega
-          | inr h =>
-            refine ⟨h, fun hle => ?_⟩
-            have hle2 := Finset.card_le_card hle
-            rw [hxcard, hucard] at hle2
-            omega
-        have hcardx : (BdFin x).card = (BdFin umax).card + 1 := by
-          rw [hxcard, hucard]
-          omega
-        obtain ⟨z, hzs, hxB⟩ := insert_of_ssubset_card hxsup hcardx
+      · rintro ⟨hxv, z, hzs, hxB⟩
         have hxz : z ∈ (S \ BdFin umax : Finset (BdV (n := n) 0)) := by
-          have hxd : z ∈ BdFin x := by
-            rw [hxB]
-            exact Finset.mem_insert_self z (BdFin umax)
-          have hxsub : BdFin x ⊆ S := by
-            have hxv : BdValid S 0 (BdFin x) := by
-              obtain ⟨xc, xm, xn⟩ := hxvalid
-              exact xm x (Finset.mem_singleton_self x)
-            exact hxv.1
-          exact Finset.mem_sdiff.mpr ⟨hxsub hxd, hzs⟩
+          refine Finset.mem_sdiff.mpr ⟨hxv.1 ?_, hzs⟩
+          rw [hxB]
+          exact Finset.mem_insert_self _ _
         rw [hz0eq, Finset.mem_singleton] at hxz
         subst z
         have hBeq : BdFin x = BdFin x0 := by rw [hxB, hB0]
         exact hBeq
-      · intro h
-        subst x
-        refine ⟨Finset.mem_univ x0, ?_, ?_, ?_⟩
-        · intro hcon
-          exact hmissS x0 hcon hx0card
-        · refine ⟨?_, ?_, Finset.singleton_nonempty x0⟩
-          · intro a ha b hb
-            rw [Finset.mem_coe, Finset.mem_singleton] at ha hb
-            subst a
-            subst b
-            exact Or.inl (Finset.Subset.refl _)
-          · intro v hv
-            rw [Finset.mem_singleton] at hv
-            subst v
-            change BdValid S 0 (BdFin x0)
-            rw [hB0]
-            refine ⟨?_, ?_⟩
-            · intro y hy
-              rw [Finset.mem_insert] at hy
-              rcases hy with rfl | hy
-              · exact hz0S
-              · exact humax_sub hy
-            · exact ⟨z0, Finset.mem_insert_self z0 (BdFin umax)⟩
-        · intro e he
-          have hec := hchain e (Finset.mem_coe.mpr he) umax
-            (Finset.mem_coe.mpr humem)
-          have hsub : BdFin e ⊆ BdFin umax := by
-            cases hec with
-            | inl h => exact h
-            | inr h =>
-              have hmem2 : (BdFin e).card ∈ Finset.Icc 1 (S.card - 1) := by
-                rw [← hcards]
-                exact Finset.mem_image.mpr ⟨e, he, rfl⟩
-              rw [Finset.mem_Icc] at hmem2
-              have hle := Finset.card_le_card h
-              rw [hucard] at hle
-              have heq : BdFin umax = BdFin e :=
-                Finset.eq_of_subset_of_card_le h (by omega)
-              rw [heq]
-          have hsubx : BdFin umax ⊆ BdFin x0 := by
-            rw [hB0]
-            exact Finset.subset_insert z0 (BdFin umax)
-          exact Or.inr (hsub.trans hsubx)
+      · rintro rfl
+        refine ⟨?_, z0, hz0u, hB0⟩
+        rw [hB0]
+        exact ⟨Finset.insert_subset hz0S humax_sub, Finset.insert_nonempty _ _⟩
     refine ⟨?_, ?_⟩
     · intro hcon
       exact absurd hcon hne_union
@@ -1649,25 +1443,11 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
       rw [hVeq, Finset.card_singleton]
   | succ j ih =>
     intro c hc hcard hconsec
-    have hτcopy := hc
-    obtain ⟨hchain, hmem, hne⟩ := hc
     obtain ⟨umax, humem, hucard⟩ := hconsec (S.card - 1) (by omega) le_rfl
-    have hcards := consec_cards hτcopy hcard hconsec
+    have hcards := consec_cards hc hcard hconsec
     have hunion : BdSuppSet (j + 2) c = BdSupp (j + 2) umax :=
-      union_eq_max_consec hτcopy hcards humem hucard
-    have hmissS : ∀ v ∈ c, (BdFin v).card ≠ S.card := by
-      intro v hv hcon
-      have hmem2 : (BdFin v).card ∈ Finset.Icc 1 (S.card - 1) := by
-        rw [← hcards]
-        exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
-      rw [Finset.mem_Icc] at hmem2
-      omega
-    have hallS : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ S.card →
-        ∃ v ∈ c, (BdFin v).card = m' := by
-      intro m' hm1' hm2' hne2
-      have hmle : m' ≤ S.card - 1 := by omega
-      exact hconsec m' hm1' hmle
-    have humax_valid : BdValid S (j + 1) (BdFin umax) := hmem umax humem
+      union_eq_max_consec hc hcards humem hucard
+    have humax_valid : BdValid S (j + 1) (BdFin umax) := hc.2.1 umax humem
     -- vertex count equals z-count over BdFin umax
     have hVeq : Finset.univ.filter (fun x : BdV (n := n) (j + 2) =>
           x ∉ c ∧ BdValid S (j + 2) {x} ∧
@@ -1680,32 +1460,9 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
             (insert z (BdFin umax) : Finset (BdV (n := n) (j + 1)))) :
             BdV (n := n) (j + 1) → BdV (n := n) (j + 2)) := by
       ext x
-      rw [Finset.mem_filter]
+      rw [consec_extension_iff hc hcards humem hucard]
       constructor
-      · intro h
-        obtain ⟨-, hxτ, hxvalid, hxcomp⟩ := h
-        have hxcard := new_vertex_card hτcopy
-          hallS hxvalid hxcomp hxτ
-        have hxsup : BdFin umax ⊂ BdFin x := by
-          have hcomp := hxcomp umax humem
-          cases hcomp with
-          | inl h =>
-            exfalso
-            have hle := Finset.card_le_card h
-            rw [hxcard, hucard] at hle
-            omega
-          | inr h =>
-            refine ⟨h, fun hle => ?_⟩
-            have hle2 := Finset.card_le_card hle
-            rw [hxcard, hucard] at hle2
-            omega
-        have hcardx : (BdFin x).card = (BdFin umax).card + 1 := by
-          rw [hxcard, hucard]
-          omega
-        obtain ⟨z, hzs, hxB⟩ := insert_of_ssubset_card hxsup hcardx
-        have hxv : BdValid S (j + 1) (BdFin x) := by
-          obtain ⟨xc, xm, xn⟩ := hxvalid
-          exact xm x (Finset.mem_singleton_self x)
+      · rintro ⟨hxv, z, hzs, hxB⟩
         refine Finset.mem_image.mpr ⟨z, ?_, hxB.symm⟩
         rw [Finset.mem_filter]
         refine ⟨Finset.mem_univ z, hzs, ?_, ?_⟩
@@ -1726,14 +1483,7 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
         obtain ⟨z, hzV, hxB⟩ := Finset.mem_image.mp h
         rw [Finset.mem_filter] at hzV
         obtain ⟨-, hzs, hzvalid, hzcomp⟩ := hzV
-        refine ⟨Finset.mem_univ x, ?_, ?_, ?_⟩
-        · intro hcon
-          have hxcard : (BdFin x).card = S.card := by
-            have hBeq : BdFin x = insert z (BdFin umax) := hxB.symm
-            rw [hBeq, Finset.card_insert_of_notMem hzs, hucard]
-            omega
-          exact hmissS x hcon hxcard
-        · -- validity of {x}: BdFin x = insert z umax is a valid chain
+        have hxv : BdValid S (j + 1) (BdFin x) := by
           have hBeq : BdFin x = insert z (BdFin umax) := hxB.symm
           have hchainx : ∀ a ∈ ((BdFin x : Finset (BdV (n := n) (j + 1))) :
               Set (BdV (n := n) (j + 1))), ∀ b ∈
@@ -1757,47 +1507,14 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
             rw [hBeq, Finset.mem_insert] at hv
             rcases hv with hv | hv
             · subst v
-              obtain ⟨zc, zm, zn⟩ := hzvalid
-              exact zm z (Finset.mem_singleton_self z)
+              exact valid_singleton_succ_iff.mp hzvalid
             · obtain ⟨uchain, umem, une⟩ := humax_valid
               exact umem v hv
           have hnex : (BdFin x).Nonempty := by
             rw [hBeq]
             exact ⟨z, Finset.mem_insert_self z (BdFin umax)⟩
-          -- assemble BdValid S (j+2) {x} from components
-          change BdValid S (j + 1 + 1) ({x} : Finset (BdV (n := n) (j + 1 + 1)))
-          refine ⟨?_, ?_, Finset.singleton_nonempty x⟩
-          · intro a ha b hb
-            rw [Finset.mem_coe, Finset.mem_singleton] at ha hb
-            subst a
-            subst b
-            exact Or.inl (Finset.Subset.refl _)
-          · intro v hv
-            rw [Finset.mem_singleton] at hv
-            subst v
-            change BdValid S (j + 1) (BdFin x)
-            exact ⟨hchainx, hmemx, hnex⟩
-        · intro e he
-          have hec := hchain e (Finset.mem_coe.mpr he) umax
-            (Finset.mem_coe.mpr humem)
-          have hsub : BdFin e ⊆ BdFin umax := by
-            cases hec with
-            | inl h => exact h
-            | inr h =>
-              have hmem2 : (BdFin e).card ∈ Finset.Icc 1 (S.card - 1) := by
-                rw [← hcards]
-                exact Finset.mem_image.mpr ⟨e, he, rfl⟩
-              rw [Finset.mem_Icc] at hmem2
-              have hle := Finset.card_le_card h
-              rw [hucard] at hle
-              have heq : BdFin umax = BdFin e :=
-                Finset.eq_of_subset_of_card_le h (by omega)
-              rw [heq]
-          have hBeq : BdFin x = insert z (BdFin umax) := hxB.symm
-          have hsubx : BdFin umax ⊆ BdFin x := by
-            rw [hBeq]
-            exact Finset.subset_insert z (BdFin umax)
-          exact Or.inr (hsub.trans hsubx)
+          exact ⟨hchainx, hmemx, hnex⟩
+        exact ⟨hxv, z, hzs, hxB.symm⟩
     have hinjZ : Set.InjOn
         ((fun z : BdV (n := n) (j + 1) =>
           (insert z (BdFin umax) : Finset (BdV (n := n) (j + 1)))) :

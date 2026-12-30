@@ -1,7 +1,7 @@
 # Odd power sums are multiples of the triangular number
 
-For positive $m$ and odd $n$,
-$m(m+1)/2$ divides $1^n+\cdots+m^n$. The zero term in the finite sum is zero.
+For any natural number $m$ and odd $n$, $m(m+1)/2$ divides $\sum_{j=0}^m j^n$.
+MacMillan and Sondow assume $m > 0$; the statement for all $m \in \mathbb{N}$ is proved here.
 
 ## Sources
 

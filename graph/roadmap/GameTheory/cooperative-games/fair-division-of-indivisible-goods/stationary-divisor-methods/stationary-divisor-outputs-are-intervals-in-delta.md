@@ -8,11 +8,15 @@ For $x_i \ge 0$, $x_i \in [\![\lambda p_i]\!]_\delta$ holds exactly when $x_i - 
 
 ## Depends on
 
-- [Stationary divisor methods and breaking points](stationary-divisor-methods-and-breaking-points.md)
+- [Apportionment instance](apportionment-instance.md)
+- [δ-divisor method](delta-divisor-method.md)
+- [Breaking points](breaking-points.md)
 
 ## Proof depends on
 
-None beyond the statement prerequisites; this is Observation 1, whose proof takes the convex combination above, and the consequence follows from it as in the sketch.
+- [δ-rounding](delta-rounding.md)
+
+The statement is Observation 1 of the source, whose proof takes the convex combination above; the consequence follows from it as in the sketch.
 
 ## Sources
 

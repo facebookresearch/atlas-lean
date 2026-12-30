@@ -233,6 +233,19 @@ private lemma continuousAt_meanMap (v : ℝ) {x : ℝ} (hx : 0 ≤ x) : Continuo
   have : (1 + x) ≠ 0 := (by linarith : (0 : ℝ) < 1 + x).ne'
   fun_prop (disch := assumption)
 
+/-- For `v ≥ 0`, applying the PCR mean map to nonnegative inputs preserves and reflects
+convergence to a nonnegative point `x`, with corresponding image limit `meanMap v x`. -/
+theorem tendsto_meanMap_iff {ι : Type*} {l : Filter ι} {u : ι → ℝ} {v x : ℝ}
+    (hv : 0 ≤ v) (hu : ∀ i, 0 ≤ u i) (hx : 0 ≤ x) :
+    Tendsto (fun i => meanMap v (u i)) l (𝓝 (meanMap v x)) ↔ Tendsto u l (𝓝 x) := by
+  refine ⟨fun h => ?_, fun h => (continuousAt_meanMap v hx).tendsto.comp h⟩
+  rw [tendsto_iff_dist_tendsto_zero] at h ⊢
+  refine squeeze_zero (fun i => dist_nonneg) (fun i => ?_) h
+  rw [Real.dist_eq, Real.dist_eq, meanMap_sub (hu i) hx, abs_mul]
+  have hi := hu i
+  exact le_mul_of_one_le_right (abs_nonneg _) <|
+    (le_add_of_nonneg_right (by positivity)).trans (le_abs_self _)
+
 /-- **Lipschitz bound for iterates of the mean map.** For `v ≥ 0` and `x, y ≥ 0`,
 `|(meanMap v)^[n] x - (meanMap v)^[n] y| ≤ (1 + v) ^ n |x - y|` for every `n`.
 

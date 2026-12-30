@@ -105,17 +105,20 @@ private theorem normal_mul (f g : ℝ × ℝ → ℝ) (z v : ℝ × ℝ) (ht : f
   dsimp only
   linear_combination (fderiv ℝ g z (0, 1) * v.1 - fderiv ℝ g z (1, 0) * v.2) * ht
 
-/-- Along a `C¹` planar parametrization `γ` with `f ∘ γ = 0`, let `a < b` be consecutive
-zeros of `g ∘ γ`. Assume `f` and `g` are `C¹`, the velocity and `Df` are nowhere zero on `[a,b]`,
-and the two endpoint Jacobians are nonzero. Then the endpoint Jacobians have opposite signs.
-Global injectivity is unnecessary: the regular level set supplies the coorientation on this arc.
+/-- Along a `C¹` planar parametrization `γ` with `f ∘ γ = 0` on `[a,b]`, let `a < b` be
+consecutive zeros of `g ∘ γ`. Assume `f` is `C¹` and `g` is continuous, the velocity and `Df` are
+nowhere zero on `[a,b]`, and the two endpoint Jacobians are nonzero. Then the endpoint Jacobians
+have opposite signs. No differentiability of `g` is assumed: a nonzero endpoint Jacobian already
+forces `g` to be differentiable there. The setting with `f` and `g` both `C¹` and `f ∘ γ = 0`
+everywhere is a special case. Global injectivity is unnecessary: the regular level set supplies
+the coorientation on this arc.
 
 Sources: derived here for the regular-level case of C. Mian et al., *Dynamics of Two Species
 with Density-Dependent Interactions and Application to Mutualism*, §3,
-doi:10.1007/s11538-026-01724-1. -/
+doi:10.1007/s11538-026-01724-1, whose `C¹` setting is a special case. -/
 theorem jacobian_mul_neg_of_consecutive_zeros {f g : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {a b : ℝ}
-    (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) (hγ : ContDiff ℝ 1 γ) (hab : a < b)
-    (hlevel : ∀ t, f (γ t) = 0) (hreg : ∀ t ∈ Icc a b, deriv γ t ≠ 0)
+    (hf : ContDiff ℝ 1 f) (hg : Continuous g) (hγ : ContDiff ℝ 1 γ) (hab : a < b)
+    (hlevel : ∀ t ∈ Icc a b, f (γ t) = 0) (hreg : ∀ t ∈ Icc a b, deriv γ t ≠ 0)
     (hnorm : ∀ t ∈ Icc a b, fderiv ℝ f (γ t) ≠ 0) (ha : g (γ a) = 0) (hb : g (γ b) = 0)
     (hn : ∀ t ∈ Ioo a b, g (γ t) ≠ 0) (hta : jacobian f g (γ a) ≠ 0)
     (htb : jacobian f g (γ b) ≠ 0) : jacobian f g (γ a) * jacobian f g (γ b) < 0 := by
@@ -123,27 +126,33 @@ theorem jacobian_mul_neg_of_consecutive_zeros {f g : ℝ × ℝ → ℝ} {γ : �
   let R := fun t => fderiv ℝ f (γ t) ((w t).2, -(w t).1)
   let D := fun t => fderiv ℝ g (γ t) (w t)
   have hw (t : ℝ) := ((hγ.differentiable one_ne_zero) t).hasDerivAt
-  have tan (t : ℝ) : fderiv ℝ f (γ t) (w t) = 0 := by
-    have e := (((hf.differentiable one_ne_zero) (γ t)).hasFDerivAt.comp_hasDerivAt t (hw t)).deriv
-    rw [show f ∘ γ = fun _ => 0 from funext hlevel, deriv_const] at e
-    exact e.symm
+  have hgd {z : ℝ × ℝ} (hz : jacobian f g z ≠ 0) : DifferentiableAt ℝ g z := by
+    by_contra h
+    apply hz
+    simp [jacobian, fderiv_zero_of_not_differentiableAt h]
+  have tan {t : ℝ} (ht : t ∈ Icc a b) : fderiv ℝ f (γ t) (w t) = 0 := by
+    have e := ((hf.differentiable one_ne_zero) (γ t)).hasFDerivAt.comp_hasDerivAt t (hw t)
+    have e0 : HasDerivWithinAt (f ∘ γ) 0 (Icc a b) t :=
+      (hasDerivWithinAt_const t (Icc a b) (0 : ℝ)).congr (fun s hs => hlevel s hs) (hlevel t ht)
+    exact (uniqueDiffOn_Icc hab t ht).eq_deriv _ e.hasDerivWithinAt e0
   have cR : Continuous R := (hf.continuous_fderiv_apply one_ne_zero).comp
     (hγ.continuous.prodMk (hγ.continuous_deriv_one.snd.prodMk hγ.continuous_deriv_one.fst.neg))
-  have nz t (ht : t ∈ Icc a b) : R t ≠ 0 := normal_ne_zero _ _ (hnorm t ht) (hreg t ht) (tan t)
-  have eqn t : ((w t).1 ^ 2 + (w t).2 ^ 2) * jacobian f g (γ t) = R t * D t :=
-    normal_mul _ _ _ _ (tan t)
+  have nz t (ht : t ∈ Icc a b) : R t ≠ 0 := normal_ne_zero _ _ (hnorm t ht) (hreg t ht) (tan ht)
+  have eqn {t} (ht : t ∈ Icc a b) :
+      ((w t).1 ^ 2 + (w t).2 ^ 2) * jacobian f g (γ t) = R t * D t :=
+    normal_mul _ _ _ _ (tan ht)
   have A := left_mem_Icc.mpr hab.le
   have B := right_mem_Icc.mpr hab.le
-  have ds (t : ℝ) : HasDerivAt (g ∘ γ) (D t) t :=
-    ((hg.differentiable one_ne_zero) (γ t)).hasFDerivAt.comp_hasDerivAt t (hw t)
+  have ds {t : ℝ} (hj : jacobian f g (γ t) ≠ 0) : HasDerivAt (g ∘ γ) (D t) t :=
+    (hgd hj).hasFDerivAt.comp_hasDerivAt t (hw t)
   have nonzero {t : ℝ} (ht : t ∈ Icc a b) (h : jacobian f g (γ t) ≠ 0) : D t ≠ 0 := by
     intro he
-    exact mul_ne_zero (speed_pos _ (hreg t ht)).ne' h (by rw [eqn, he, mul_zero])
-  have hD := mul_deriv_neg_of_consecutive_zeros hab (hg.continuous.comp hγ.continuous).continuousOn
-    ha hb hn (ds a) (ds b) (nonzero A hta) (nonzero B htb)
+    exact mul_ne_zero (speed_pos _ (hreg t ht)).ne' h (by rw [eqn ht, he, mul_zero])
+  have hD := mul_deriv_neg_of_consecutive_zeros hab (hg.comp hγ.continuous).continuousOn
+    ha hb hn (ds hta) (ds htb) (nonzero A hta) (nonzero B htb)
   have hR := same_sign isPreconnected_Icc cR.continuousOn nz A B
   have hneg := mul_neg_of_pos_of_neg hR hD
-  rw [mul_mul_mul_comm (R a) (R b) (D a) (D b), ← eqn, ← eqn,
+  rw [mul_mul_mul_comm (R a) (R b) (D a) (D b), ← eqn A, ← eqn B,
     mul_mul_mul_comm ((w a).1 ^ 2 + (w a).2 ^ 2)] at hneg
   exact (mul_neg_iff.mp hneg).resolve_right (fun h => h.1.not_gt
     (mul_pos (speed_pos _ (hreg a A)) (speed_pos _ (hreg b B)))) |>.2

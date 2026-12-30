@@ -6,4 +6,4 @@ $\langle x, y, z, t \mid x^4 = y^4 = z^2 = t^3 = 1, [x, y] = z, [x, z] = [y, z] 
 y^t = x^{-1}y^{-1} \rangle$ of order $96$, with $G/\Phi(G) \cong A_4$, in which
 $A_1 = \langle zx^2, zy^2, t \rangle$ and $B_1 = \langle z, t \rangle$ violate the condition.
 V. D. Mazurov's (1973) counterexample is recorded under Ya. G. Berkovich and M. I. Kravchuk's
-Problem 2.3 in the Archive of Solved Problems, https://arxiv.org/html/1401.0300v49#p1441.
+Problem 2.3 in the Archive of Solved Problems.

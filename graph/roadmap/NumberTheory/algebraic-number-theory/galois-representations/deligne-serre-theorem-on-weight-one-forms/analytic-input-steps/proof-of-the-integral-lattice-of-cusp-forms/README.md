@@ -16,3 +16,6 @@ action of the automorphisms of $\mathbb{C}$ on the coefficients.
 - [The Hecke eigenvalues on cusp forms on Γ₁(N) are algebraic integers of one number field](hecke-eigenvalues-are-algebraic-integers.md)
 - [Galois conjugates of Hecke eigenforms on Γ₁(N)](galois-conjugates-of-hecke-eigenforms.md)
 - [Integral lattice of cusp forms on Γ₁(N) and algebraicity of their Hecke eigenvalues](integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md)
+- [Geometric modular forms with roots-of-unity level structure](geometric-modular-form-with-mu-level.md)
+- [Normalized evaluation on the Tate curve](normalized-tate-evaluation.md)
+- [Common denominators in rationalized integral Laurent series](rationalized-series-common-denominator.md)

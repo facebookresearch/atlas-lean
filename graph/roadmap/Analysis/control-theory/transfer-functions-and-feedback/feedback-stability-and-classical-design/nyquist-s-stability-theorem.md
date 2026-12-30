@@ -7,12 +7,26 @@ Let $L = n/d$ be a proper rational loop transfer function with real coefficients
 
 ## Expansion
 
-The proof is the principle of variation of the argument applied to $f = 1 + L$ on the region bounded by $\Gamma$: the number of clockwise turns of $f(\Gamma)$ about $0$, which equals the number of clockwise turns of $L(\Gamma)$ about $-1$, is $Z - P$, because the poles of $f$ are those of $L$ and coprimality prevents cancellation between $d$ and $d + n$. The [argument principle on a piecewise-smooth Jordan contour](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md) gives the count, and [the large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md) supply the remaining facts about the contour.
+- A piecewise $C^1$ Jordan parametrisation of $\Gamma$ with winding number $-1$ at each interior point.
+- Separation of the indentation discs from the roots of $d+n$ and the off-axis roots of $d$ for each admissible $R$ and sufficiently small indentations.
+- Equality of the pole and zero multiplicities of $1+L$ with the root multiplicities of $d$ and $d+n$, respectively.
+- Equality of the clockwise winding count of $L(\Gamma)$ about $-1$ and that of $(1+L)(\Gamma)$ about $0$.
+
+## Depends on
+
+- [Proper rational matrices](../../realization-theory/transfer-functions-and-realizations/is-proper.md)
+- [Characteristic polynomial of negative feedback](negative-feedback-characteristic.md)
+- [Strict Hurwitz condition for real polynomials](is-hurwitz.md)
+- [Order of a meromorphic function at a point](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-order-at.md)
 
 ## Proof depends on
 
-- [Argument principle on a piecewise-smooth Jordan contour](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md): the counting formula $Z - P$ for $1 + L$ on the Nyquist contour
-- [The large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md): the arcs contribute no zeros or poles, and the counts inside the contour are those of the open right half-plane
+- [Coprime polynomials have no common zero in a nontrivial algebra](coprime-polynomials-have-no-common-zero.md)
+- [Meromorphic On univ eval div](../../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-on-univ-eval-div.md)
+- [Meromorphic Order At eval div](../../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md)
+- [The large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Winding Number symm](../../../complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/winding-number-symm.md)
 
 ## Sources
 

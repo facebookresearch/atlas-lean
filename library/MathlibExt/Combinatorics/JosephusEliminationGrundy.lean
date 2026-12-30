@@ -529,7 +529,7 @@ public theorem josephus_position_complement_eq_maximumNimGrundy (k n m : ℕ)
     subst m
     have horder : josephusEliminationOrder k 1 = [1] := by
       simp [josephusEliminationOrder, josephusEliminationOrderAux, Nat.mod_one]
-    simp [horder, maximumNimGrundy_sub_eq_zero k 1 hk le_rfl (by omega)]
+    simp [horder, maximumNimGrundy_sub_eq_zero k 1 le_rfl (by omega)]
   by_cases hkn : k ≤ n
   · -- First pass: remove the multiples of `k`, then relabel the remaining circle.
     let t := n / k

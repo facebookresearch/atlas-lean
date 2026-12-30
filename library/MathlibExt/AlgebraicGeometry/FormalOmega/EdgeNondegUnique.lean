@@ -31,7 +31,9 @@ module
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeStd
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeEdge
+import Mathlib.RingTheory.LocalProperties.Exactness
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeNondegUniqueAux
+import MathlibExt.AlgebraicGeometry.FormalOmega.InvertibleModule
 
 @[expose] public section
 
@@ -44,42 +46,7 @@ namespace CerednikDrinfeld.FormalOmega.EdgeNondegUnique
 
 section Generation
 
-variable {R : Type} [CommRing R] {Q : Type} [AddCommGroup Q] [Module R Q]
-
-private theorem eq_top_of_mem_of_forall_not_mem_smul_top [Module.Invertible R Q]
-    (N : Submodule R Q) (q : Q) (hqN : q ∈ N)
-    (hq : ∀ 𝔪 : Ideal R, 𝔪.IsMaximal → q ∉ (𝔪 • ⊤ : Submodule R Q)) : N = ⊤ := by
-  set A : Ideal R := N.colon (Set.univ : Set Q) with hA_def
-  by_cases hA : A = ⊤
-  · have h1 : (1 : R) ∈ A := by rw [hA]; exact Submodule.mem_top
-    rw [hA_def, Submodule.mem_colon] at h1
-    refine eq_top_iff.mpr fun m _ => ?_
-    have := h1 m (Set.mem_univ m)
-    rwa [one_smul] at this
-  · exfalso
-    obtain ⟨𝔪, h𝔪, hA𝔪⟩ := Ideal.exists_le_maximal A hA
-    obtain ⟨φ, hφ⟩ := exists_linearMap_apply_not_mem 𝔪 q (hq 𝔪 h𝔪)
-    obtain ⟨c, hc⟩ := (Module.Invertible.toModuleEnd_bijective R Q).2 (LinearMap.smulRight φ q)
-    have hc' : ∀ x : Q, c • x = φ x • q := fun x => by
-      have := congrArg (fun f : Module.End R Q => f x) hc
-      simp only [LinearMap.smulRight_apply] at this
-      exact this
-    have hcA : c ∈ A := by
-      rw [hA_def, Submodule.mem_colon]
-      intro m _
-      rw [hc' m]
-      exact N.smul_mem _ hqN
-    have hkey : (φ q - c) * φ q = 0 := by
-      have h := congrArg φ (hc' q)
-      rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul] at h
-      rw [sub_mul, ← h, sub_self]
-    have hmem : (φ q - c) * φ q ∈ 𝔪 := by rw [hkey]; exact 𝔪.zero_mem
-    rcases h𝔪.isPrime.mem_or_mem hmem with h1 | h1
-    · apply hφ
-      have : φ q = (φ q - c) + c := by ring
-      rw [this]
-      exact 𝔪.add_mem h1 (hA𝔪 hcA)
-    · exact hφ h1
+variable {R : Type} [CommRing R]
 
 private theorem mem_sup_smul_top_of_mkQ_mem {V : Type} [AddCommGroup V] [Module R V]
     (N : Submodule R V) (I : Ideal R) (x : V)
@@ -114,23 +81,6 @@ private theorem transition_mk (d : DeligneDatum (K := K) π B) {M₁ M₂ : Full
 private theorem inclBaseChange_tmul' {M₁ M₂ : FullLattice 𝒪 K} (h : M₁.1 ≤ M₂.1) (b : B)
     (v : ↥M₁.1) : inclBaseChange B h (b ⊗ₜ[𝒪] v) = b ⊗ₜ[𝒪] (⟨v, h v.2⟩ : ↥M₂.1) :=
   rfl
-
-private theorem transition_bijective_of_generator (d : DeligneDatum (K := K) π B)
-    {M₁ M₂ : FullLattice 𝒪 K} (h : M₁.1 ≤ M₂.1) (v : ↥M₁.1)
-    (hv : ∀ 𝔪 : Ideal B, 𝔪.IsMaximal → (1 : B) ⊗ₜ[𝒪] (⟨v, h v.2⟩ : ↥M₂.1) ∉
-      d.line M₂ ⊔ (𝔪 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M₂))) :
-    Function.Bijective (transition π d h) := by
-  have := d.invertible M₁
-  have := d.invertible M₂
-  have hsurj : Function.Surjective (transition π d h) := by
-    rw [← LinearMap.range_eq_top]
-    apply eq_top_of_mem_of_forall_not_mem_smul_top _
-      ((d.line M₂).mkQ ((1 : B) ⊗ₜ[𝒪] (⟨v, h v.2⟩ : ↥M₂.1)))
-    · refine ⟨(d.line M₁).mkQ ((1 : B) ⊗ₜ[𝒪] v), ?_⟩
-      rw [Submodule.mkQ_apply, Submodule.mkQ_apply, transition_mk, inclBaseChange_tmul']
-    · intro 𝔪 h𝔪 hmem
-      exact hv 𝔪 h𝔪 (mem_sup_smul_top_of_mkQ_mem _ _ _ hmem)
-  exact Module.Invertible.bijective_of_surjective hsurj
 
 end Transitions
 
@@ -221,8 +171,13 @@ private theorem eq_of_vertexNondegAt_of_generator (hπ : Irreducible π)
   by_contra hne
   have := d.invertible L
   have := d.invertible M
-  have hbij : Function.Bijective (transition π d hLM) :=
-    transition_bijective_of_generator π d hLM u hu
+  have hbij : Function.Bijective (transition π d hLM) := by
+    refine bijective_of_localized_maximal (transition π d hLM) fun 𝔪 h𝔪 => ?_
+    refine Module.Invertible.bijective_localizedModule_map_of_not_range_le
+      (transition π d hLM) ⟨𝔪, h𝔪.isPrime⟩ fun hle => ?_
+    apply hu 𝔪 h𝔪
+    apply mem_sup_smul_top_of_mkQ_mem
+    exact hle ⟨(d.line L).mkQ ((1 : B) ⊗ₜ[𝒪] u), rfl⟩
   obtain ⟨v, hvL, ⟨w, hwM, hvw⟩, hvπL⟩ := exists_mem_smul_not_mem_smul hπ L.2 hLM hne
   apply hL ⟨v, hvL⟩
   · rintro ⟨w', hw'⟩

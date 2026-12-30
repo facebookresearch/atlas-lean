@@ -14,7 +14,7 @@ A top coalition consists of mutual favorites among the remaining players. If its
 
 ## Background
 
-- [Many-to-many stability](../many-to-many-stability/README.md): larger rematching coalitions when both sides can have several partners.
+- [Pairwise stability, the core and setwise stability](../many-to-many-stability/many-to-many-matching/definitions/README.md): larger rematching coalitions when both sides can have several partners.
 
 ## Sources
 

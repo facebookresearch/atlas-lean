@@ -302,7 +302,7 @@ theorem sequentialPostedPriceRevenue_eq_integral_virtualValue_Icc (ha : ∀ i, 0
   unfold sequentialPostedPriceRevenue
   rw [integral_sum_payment_eq f a b hab hfc hfpos hf1 hadm.measurable_alloc
     (fun t i => sequentialPostedPrice_alloc_mem_Icc σ p t i) hadm.integrable_pay
-    hadm.integrable_pay_update hadm.bic]
+    hadm.bic]
   rw [Finset.sum_eq_zero fun i _ => sequentialPostedPrice_truthfulUtility_left σ hp _ i,
     sub_zero]
 

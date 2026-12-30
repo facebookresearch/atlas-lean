@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Module/Presentation/Free", "title": "Presentations of modules by generators and relations", "to": "Algebra/modules/finite-presentations-of-modules"}
+{"module": "Mathlib/Algebra/Module/Presentation/Free", "title": "Finite presentation is equivalent to finite generator and relation data", "to": "Algebra/modules/finite-presentations-of-modules"}

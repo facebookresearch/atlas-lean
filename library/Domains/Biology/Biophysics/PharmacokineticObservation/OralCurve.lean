@@ -44,14 +44,14 @@ lemma oral_scaling_curve {F D ka V CL s t : ℝ} (hV : V ≠ 0)
 rates `ka ≠ CL / V`, the oral curve for the tuple `(F, D, ka, V, CL)` equals the oral curve for the
 flipped tuple `(F * ka / (CL / V), D, CL / V, V, ka * V)`, and the flipped bioavailability
 `F * ka / (CL / V)` is nonnegative: the absorption and elimination rates are exchanged, `D` and `V`
-are unchanged, and bioavailability is transformed to `F * ka / (CL / V)`, not kept fixed.
-Admissibility of the flipped tuple (`F * ka / (CL / V) ≤ 1`) is a precondition (`hFflip`), not a
-conclusion. This proves sufficiency of the transformed value; no necessity claim is made. Equal
-rates are excluded (the denominator vanishes; the limiting equal-rate form is different). -/
+are unchanged, and bioavailability is transformed to `F * ka / (CL / V)`, not kept fixed (no upper
+bound `F * ka / (CL / V) ≤ 1` is required for the curve identity and nonnegativity of the flipped
+bioavailability; dropping that precondition is derived here). This proves sufficiency of the
+transformed value; no necessity claim is made. Equal rates are excluded (the denominator vanishes;
+the limiting equal-rate form is different). -/
 lemma oral_flip_flop {F D ka V CL t : ℝ} (hV : V ≠ 0)
     (hka : ka ≠ CL / V) (hka0 : ka ≠ 0) (hCL0 : CL ≠ 0)
-    (hF : 0 ≤ F) (hka_pos : 0 < ka) (hCL_pos : 0 < CL) (hV_pos : 0 < V)
-    (hFflip : F * ka / (CL / V) ≤ 1) :
+    (hF : 0 ≤ F) (hka_pos : 0 < ka) (hCL_pos : 0 < CL) (hV_pos : 0 < V) :
     F * D * ka * (Real.exp (-(CL / V) * t) - Real.exp (-ka * t)) /
         (V * (ka - CL / V)) =
       (F * D * (CL / V) * (Real.exp (-ka * t) - Real.exp (-(CL / V) * t)) *

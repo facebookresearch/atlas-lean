@@ -10,3 +10,4 @@ Preimages of open covers are open covers, so pushing sections forward keeps the 
 
 - [The direct image functor on sheaves (`TopCat.Sheaf.pushforward`)](the-direct-image-functor-on-sheaves.md)
 - [Inverse image is left adjoint to direct image (`TopCat.Sheaf.pullbackPushforwardAdjunction`)](inverse-image-is-left-adjoint-to-direct-image.md): Serves the main statement: it introduces the inverse image as the left adjoint of the direct image.
+- [Cohomology of a sheaf from its direct images in two degenerate cases](cohomology-from-direct-images-in-two-degenerate-cases.md)

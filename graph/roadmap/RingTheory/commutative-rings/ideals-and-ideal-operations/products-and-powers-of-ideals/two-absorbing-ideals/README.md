@@ -9,6 +9,8 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 - [Products across two distinct minimal primes over a two-absorbing ideal](products-across-minimal-primes.md)
 - [A two-absorbing ideal has at most two minimal primes](minimal-prime-count.md)
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
+- [Power witnesses characterize minimal primes over an ideal](minimal-prime-power-witness.md) — detect minimality by multiplying a power by an element outside the prime.
+- [Reducing a power witness to exponent one outside a prime](reduce-power-witness.md) — reduce the exponent without changing the multiplier.
 
 ## Nonradical ideals and their colons
 

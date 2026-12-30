@@ -405,87 +405,28 @@ lemma triangularCenteredShellEvent_iff_innerCross
       | refl a => intro ha hnot; exact (hnot ha).elim
       | @step a y z e hopen hpair hrest ih =>
           intro ha hz
+          have hedge : e.1 = s(a, y) :=
+            (triangularBox_end_coherent (2 * k) e).trans (Sym2.eq_iff.mpr hpair)
           have hay : (triangularBoxGraph (2 * k)).Adj a y := by
-            rcases hpair with hpair | hpair
-            · rw [← hpair.1, ← hpair.2]
-              exact triangularBox_end_adj (2 * k) e
-            · rw [← hpair.1, ← hpair.2]
-              exact (triangularBox_end_adj (2 * k) e).symm
-          have hak : a.1 ∈ box 2 k := box_mono 2 (by omega) ha
-          by_cases hy : y.1 ∈ box 2 (k - 1)
-          · obtain ⟨w, hw, hwy⟩ := ih hy hz
-            let ai : TriangularBoxVertex k := ⟨a.1, hak⟩
-            let yi : TriangularBoxVertex k :=
-              ⟨y.1, box_mono 2 (by omega : k - 1 ≤ k) hy⟩
-            let ei : (triangularBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by
-                rw [SimpleGraph.mem_edgeSet]
-                exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(triangularBoxEndU (2 * k) e,
-                    triangularBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change innerEdgeLE 2 (by omega : k ≤ 2 * k) ei.1 = e.1
-              have hia : boxVertInclLE 2 (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : boxVertInclLE 2 (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, innerEdgeLE, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((triangularBoxEndU k ei = ai ∧ triangularBoxEndV k ei = yi) ∨
-                 (triangularBoxEndU k ei = yi ∧ triangularBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(triangularBoxEndU k ei, triangularBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            have htail : ReachOpen (triangularBoxEndU k) (triangularBoxEndV k)
-                (restrictConfig iota omega) yi w := by
-              simpa [yi] using hwy
-            refine ⟨w, hw, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds htail
-          · have hyk : y.1 ∈ box 2 k :=
-              triangular_adj_mem_box_of_mem_pred hk ha hay
-            let ai : TriangularBoxVertex k := ⟨a.1, hak⟩
-            let yi : TriangularBoxVertex k := ⟨y.1, hyk⟩
-            let ei : (triangularBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(triangularBoxEndU (2 * k) e,
-                    triangularBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change innerEdgeLE 2 (by omega : k ≤ 2 * k) ei.1 = e.1
-              have hia : boxVertInclLE 2 (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : boxVertInclLE 2 (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, innerEdgeLE, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((triangularBoxEndU k ei = ai ∧ triangularBoxEndV k ei = yi) ∨
-                 (triangularBoxEndU k ei = yi ∧ triangularBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(triangularBoxEndU k ei, triangularBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            refine ⟨yi, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds (ReachOpen.refl yi)
+            rw [← SimpleGraph.mem_edgeSet, ← hedge]
+            exact e.2
+          have hyk : y.1 ∈ box 2 k := triangular_adj_mem_box_of_mem_pred hk ha hay
+          let ai : TriangularBoxVertex k := ⟨a.1, box_mono 2 (by omega) ha⟩
+          let yi : TriangularBoxVertex k := ⟨y.1, hyk⟩
+          let ei : (triangularBoxGraph k).edgeSet :=
+            ⟨s(ai, yi), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
+          have hei : iota ei = e := Subtype.ext hedge.symm
+          have heiOpen : restrictConfig iota omega ei = true := by
+            change omega (iota ei) = true
+            rwa [hei]
+          have htail : ConnOpenSet (triangularBoxEndU k) (triangularBoxEndV k)
+              (restrictConfig iota omega) yi (triangularBoxShell k k) := by
+            by_cases hy : y.1 ∈ box 2 (k - 1)
+            · exact ih hy hz
+            · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+          obtain ⟨w, hw, hwy⟩ := htail
+          exact ⟨w, hw, ReachOpen.step ei heiOpen
+            (Sym2.eq_iff.mp (triangularBox_end_coherent k ei).symm) hwy⟩
     simpa [incl, iota, triangularBoxRoot, openCrossEvent] using hfirst hreach hroot hbOuter
   · rintro ⟨b, hb, hreach⟩
     have hlift : ∀ {a b : TriangularBoxVertex k},
@@ -630,113 +571,36 @@ lemma triangular_centeredConn_imp_transShell
     | refl a => intro ha hnot; exact (hnot ha).elim
     | @step a y z e hopen hpair hrest ih =>
         intro ha hz
+        have hedge : e.1 = s(a, y) :=
+          (triangularBox_end_coherent n e).trans (Sym2.eq_iff.mpr hpair)
         have hay : (triangularBoxGraph n).Adj a y := by
-          rcases hpair with hp | hp
-          · rw [← hp.1, ← hp.2]
-            exact triangularBox_end_adj n e
-          · rw [← hp.1, ← hp.2]
-            exact (triangularBox_end_adj n e).symm
+          rw [← SimpleGraph.mem_edgeSet, ← hedge]
+          exact e.2
         have hadjSub : triangularGraph.Adj (a.1 - x.1) (y.1 - x.1) :=
           triangular_adj_sub_right x.1 hay
-        have hak : a.1 - x.1 ∈ box 2 k := box_mono 2 (by omega) ha
-        by_cases hy : y.1 - x.1 ∈ box 2 (k - 1)
-        · obtain ⟨w, hw, hwy⟩ := ih hy hz
-          let av : TriangularTransBoxVertex (2 * k) x.1 :=
-            ⟨a.1, box_mono 2 (by omega : k ≤ 2 * k) hak⟩
-          have hyk : y.1 - x.1 ∈ box 2 k := box_mono 2 (by omega) hy
-          let yt : TriangularTransBoxVertex (2 * k) x.1 :=
-            ⟨y.1, box_mono 2 (by omega : k ≤ 2 * k) hyk⟩
-          let et : (triangularTransBoxGraph (2 * k) x.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (triangularBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change triangularGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(triangularBoxEndU n e, triangularBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 = innerEdgeLE 2 (by omega) e.1
-            have hta : transIncl av = boxVertInclLE 2
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = boxVertInclLE 2
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, innerEdgeLE, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((triangularTransBoxEndU (2 * k) x.1 et = av ∧
-                triangularTransBoxEndV (2 * k) x.1 et = yt) ∨
-               (triangularTransBoxEndU (2 * k) x.1 et = yt ∧
-                triangularTransBoxEndV (2 * k) x.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(triangularTransBoxEndU (2 * k) x.1 et,
-              triangularTransBoxEndV (2 * k) x.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have htail : ReachOpen (triangularTransBoxEndU (2 * k) x.1)
-              (triangularTransBoxEndV (2 * k) x.1) transCfg yt w := by
-            simpa [yt] using hwy
-          refine ⟨w, hw, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds htail
-        · have hyk : y.1 - x.1 ∈ box 2 k :=
-            triangular_adj_mem_box_of_mem_pred hk ha hadjSub
-          let av : TriangularTransBoxVertex (2 * k) x.1 :=
-            ⟨a.1, box_mono 2 (by omega : k ≤ 2 * k) hak⟩
-          let yt : TriangularTransBoxVertex (2 * k) x.1 :=
-            ⟨y.1, box_mono 2 (by omega : k ≤ 2 * k) hyk⟩
-          let et : (triangularTransBoxGraph (2 * k) x.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (triangularBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change triangularGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(triangularBoxEndU n e, triangularBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 = innerEdgeLE 2 (by omega) e.1
-            have hta : transIncl av = boxVertInclLE 2
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = boxVertInclLE 2
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, innerEdgeLE, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((triangularTransBoxEndU (2 * k) x.1 et = av ∧
-                triangularTransBoxEndV (2 * k) x.1 et = yt) ∨
-               (triangularTransBoxEndU (2 * k) x.1 et = yt ∧
-                triangularTransBoxEndV (2 * k) x.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(triangularTransBoxEndU (2 * k) x.1 et,
-              triangularTransBoxEndV (2 * k) x.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have etMem : yt ∈ triangularTransBoxShell (2 * k) k x.1 := by
-            refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, ?_⟩
-            intro hsmall
-            exact hy hsmall
-          refine ⟨yt, etMem, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds (ReachOpen.refl yt)
+        have hyk : y.1 - x.1 ∈ box 2 k := triangular_adj_mem_box_of_mem_pred hk ha hadjSub
+        let av : TriangularTransBoxVertex (2 * k) x.1 :=
+          ⟨a.1, box_mono 2 (by omega : k - 1 ≤ 2 * k) ha⟩
+        let yt : TriangularTransBoxVertex (2 * k) x.1 :=
+          ⟨y.1, box_mono 2 (by omega : k ≤ 2 * k) hyk⟩
+        let et : (triangularTransBoxGraph (2 * k) x.1).edgeSet :=
+          ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
+        let etOut : (triangularBoxGraph (2 * n)).edgeSet :=
+          ⟨s(transIncl av, transIncl yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
+        have houtEq : etOut = iotaN e := by
+          apply Subtype.ext
+          exact congrArg (innerEdgeLE 2 (by omega : n ≤ 2 * n)) hedge.symm
+        have etOpen : transCfg et = true := by
+          change rho etOut = true
+          rwa [houtEq]
+        have htail : ConnOpenSet (triangularTransBoxEndU (2 * k) x.1)
+            (triangularTransBoxEndV (2 * k) x.1) transCfg yt
+            (triangularTransBoxShell (2 * k) k x.1) := by
+          by_cases hy : y.1 - x.1 ∈ box 2 (k - 1)
+          · exact ih hy hz
+          · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+        obtain ⟨w, hw, hwy⟩ := htail
+        exact ⟨w, hw, ReachOpen.step et etOpen (Sym2.eq_iff.mp et.1.out_eq) hwy⟩
   have hresult := hfirst hreach hxInner hbOuter
   simpa [transCfg, transIncl, hsub, hadjm, iotaN,
     triangularTransShellEvent, triangularTransBoxCenter, openCrossEvent] using hresult

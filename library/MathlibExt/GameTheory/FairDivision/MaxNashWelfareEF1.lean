@@ -91,16 +91,7 @@ private theorem value_transfer {ι γ : Type*} [Fintype γ] [DecidableEq γ] [De
     rwa [hAg] at h
   have hvalBj : value v (transfer A g i) j = value v A j - v j g := by
     unfold value bundleValue
-    rw [hBj]
-    have hmem : g ∉ (bundle A j).erase g :=
-      fun h => (Finset.mem_erase.mp h).1 rfl
-    have h1 : ∑ x ∈ insert g ((bundle A j).erase g), v j x
-        = v j g + ∑ x ∈ (bundle A j).erase g, v j x :=
-      Finset.sum_insert hmem
-    have h2 : insert g ((bundle A j).erase g) = bundle A j :=
-      Finset.insert_erase hg
-    rw [h2] at h1
-    rw [h1, add_sub_cancel_left]
+    rw [hBj, Finset.sum_erase_eq_sub hg]
   have hbundle_other : ∀ k, k ≠ i → k ≠ j →
       bundle (transfer A g i) k = bundle A k := by
     intro k hki hkj
@@ -119,6 +110,30 @@ private theorem value_transfer {ι γ : Type*} [Fintype γ] [DecidableEq γ] [De
     rw [hbundle_other k hki hkj]
   exact ⟨hvalBi, hvalBj, hval_other⟩
 
+-- If the recipient ends up positive and the owner's positivity is unchanged, only the
+-- recipient can join the positive agents.
+private theorem positiveAgents_transfer {ι γ : Type*} [Fintype ι] [Fintype γ]
+    [DecidableEq γ] [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι} {i j : ι} {g : γ}
+    (hg : g ∈ bundle A j) (hij : i ≠ j) (hi : 0 < value v A i + v i g)
+    (hj : 0 < value v A j - v j g ↔ 0 < value v A j) :
+    positiveAgents v (transfer A g i) = insert i (positiveAgents v A) := by
+  obtain ⟨hvalBi, hvalBj, hval_other⟩ := value_transfer (v := v) hg hij
+  ext k
+  simp only [Finset.mem_insert, mem_positiveAgents]
+  by_cases hki : k = i
+  · subst k
+    simp [hvalBi, hi]
+  rw [or_iff_right hki]
+  by_cases hkj : k = j
+  · subst k
+    rwa [hvalBj]
+  rw [hval_other k hki hkj]
+
+private theorem prod_value_pos_of_subset {ι γ : Type*} [Fintype ι] [Fintype γ]
+    [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι} {s : Finset ι}
+    (hs : s ⊆ positiveAgents v A) : 0 < ∏ k ∈ s, value v A k :=
+  Finset.prod_pos fun k hk => (mem_positiveAgents v A k).mp (hs hk)
+
 /-- The single-good exchange inequality at a maximum Nash welfare allocation with nonnegative
 single-good values: if `g` belongs to `j ≠ i`, `i` has positive value and `j` keeps positive
 value without `g`, then moving `g` from `j` to `i` cannot increase the product of the two
@@ -132,35 +147,13 @@ theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ]
   classical
   obtain ⟨hvalBi, hvalBj, hval_other⟩ := value_transfer (v := v) hg hij
   have hjA : 0 < value v A j := lt_of_le_of_lt (hv j g) (sub_pos.mp hj)
-  have hpos : positiveAgents v (transfer A g i) = positiveAgents v A := by
-    ext k
-    simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases hki : k = i
-    · rw [hki]
-      constructor
-      · intro _
-        exact hi
-      · intro _
-        rw [hvalBi]
-        exact lt_of_lt_of_le hi (le_add_of_nonneg_right (hv i g))
-    · by_cases hkj : k = j
-      · rw [hkj]
-        constructor
-        · intro _
-          exact hjA
-        · intro _
-          rw [hvalBj]
-          exact hj
-      · rw [hval_other k hki hkj]
+  have hiS := (mem_positiveAgents v A i).mpr hi
+  have hpos := (positiveAgents_transfer hg hij (add_pos_of_pos_of_nonneg hi (hv i g))
+    (iff_of_true hj hjA)).trans (Finset.insert_eq_of_mem hiS)
   have hW := hA (transfer A g i)
   unfold positiveWelfare at hW
   rw [hpos] at hW
-  have hiS : i ∈ positiveAgents v A := by
-    simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hi
-  have hjS : j ∈ positiveAgents v A := by
-    simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hjA
+  have hjS := (mem_positiveAgents v A j).mpr hjA
   have hijS : j ∈ (positiveAgents v A).erase i :=
     Finset.mem_erase.mpr ⟨Ne.symm hij, hjS⟩
   have hAf : ∏ k ∈ positiveAgents v A, value v A k = value v A i *
@@ -182,25 +175,20 @@ theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ]
     intro k hk
     simp only [Finset.mem_erase] at hk
     exact hval_other k hk.2.1 hk.1
-  have hRpos : 0 < ∏ k ∈ ((positiveAgents v A).erase i).erase j, value v A k := by
-    have hpp : ∀ s : Finset ι, (∀ k ∈ s, 0 < value v A k) →
-        0 < ∏ k ∈ s, value v A k := by
-      refine Finset.induction ?_ ?_
-      · intro _
-        rw [Finset.prod_empty]
-        exact zero_lt_one
-      · intro a s hna ih hf
-        rw [Finset.prod_insert hna]
-        exact mul_pos (hf a (Finset.mem_insert_self a s))
-          (ih (fun k hk => hf k (Finset.mem_insert_of_mem hk)))
-    apply hpp
-    intro k hk
-    simp only [Finset.mem_erase] at hk
-    have hkmem : k ∈ positiveAgents v A := hk.2.2
-    simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ, true_and] at hkmem
-    exact hkmem
+  have hRpos : 0 < ∏ k ∈ ((positiveAgents v A).erase i).erase j, value v A k :=
+    prod_value_pos_of_subset ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
   rw [hAf, hBf, hR, hvalBi, hvalBj, ← mul_assoc, ← mul_assoc] at hW
   exact le_of_mul_le_mul_right (hW.2 rfl) hRpos
+
+-- Maximality rules out adding a new positive agent without losing any others.
+private theorem value_pos_of_positiveAgents_eq_insert {ι γ : Type*} [Fintype ι] [Fintype γ]
+    [DecidableEq ι] {v : ι → γ → ℝ} {A B : γ → ι} {i : ι} (hA : IsMaxNashWelfare v A)
+    (hB : positiveAgents v B = insert i (positiveAgents v A)) : 0 < value v A i := by
+  rw [← mem_positiveAgents]
+  by_contra hi
+  have hle := (hA B).1
+  rw [hB, Finset.card_insert_of_notMem hi] at hle
+  exact Nat.not_succ_le_self _ hle
 
 /-- **Maximum Nash welfare implies EF1.** For additive nonnegative
 valuations, every refined maximum Nash welfare allocation is envy-free up
@@ -228,16 +216,7 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
         bundleValue v i ((bundle A j).erase g)
           = bundleValue v i (bundle A j) - v i g := by
       intro g hg
-      unfold bundleValue
-      have hmem : g ∉ (bundle A j).erase g :=
-        fun h => (Finset.mem_erase.mp h).1 rfl
-      have h1 : ∑ x ∈ insert g ((bundle A j).erase g), v i x
-          = v i g + ∑ x ∈ (bundle A j).erase g, v i x :=
-        Finset.sum_insert hmem
-      have h2 : insert g ((bundle A j).erase g) = bundle A j :=
-        Finset.insert_erase hg
-      rw [h2] at h1
-      rw [h1, add_sub_cancel_left]
+      exact Finset.sum_erase_eq_sub (f := v i) hg
     have ⟨g0, hg0⟩ := hne
     have hx_nonneg : 0 ≤ value v A i := by
       unfold value bundleValue
@@ -342,6 +321,7 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
     have hy_nonneg : 0 ≤ value v A j := by
       unfold value bundleValue
       exact Finset.sum_nonneg (f := v j) (s := bundle A j) (fun g _ => hv j g)
+    have htransfer := positiveAgents_transfer hgmem hij (add_pos_of_nonneg_of_pos hx_nonneg ha_pos)
     by_cases hypos : 0 < value v A j
     · have hyb : 0 < value v A j - v j g := by
         by_contra hle
@@ -401,38 +381,7 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
           rw [heq]
           linarith [hdiff]
         exact (not_le_of_gt hlt) hex
-      · have hx0 : value v A i = 0 :=
-          le_antisymm (not_lt.mp hxpos) hx_nonneg
-        have hi_notmem : i ∉ positiveAgents v A := by
-          intro hmem
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and] at hmem
-          rw [hx0] at hmem
-          exact (lt_irrefl 0) hmem
-        have hpos : positiveAgents v (transfer A g i)
-            = insert i (positiveAgents v A) := by
-          ext k
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          by_cases hki : k = i
-          · subst hki
-            constructor
-            · intro _; exact Or.inl rfl
-            · intro _
-              rw [hvalBi, hx0, zero_add]
-              exact ha_pos
-          · by_cases hkj : k = j
-            · subst hkj
-              constructor
-              · intro _; exact Or.inr hypos
-              · intro _; rw [hvalBj]; exact hyb
-            · rw [hval_other k hki hkj]
-              simp [hki]
-        have hcard : (positiveAgents v (transfer A g i)).card
-            = (positiveAgents v A).card + 1 := by
-          rw [hpos, Finset.card_insert_of_notMem hi_notmem]
-        have hle := (hA (transfer A g i)).1
-        omega
+      · exact hxpos (value_pos_of_positiveAgents_eq_insert hA (htransfer (iff_of_true hyb hypos)))
     · have hy0' : value v A j = 0 :=
         le_antisymm (not_lt.mp hypos) hy_nonneg
       have hb0_all : ∀ h ∈ bundle A j, v j h = 0 := by
@@ -443,29 +392,13 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
       have hb0 : v j g = 0 := hb0_all g hgmem
       have hvalBj0 : value v (transfer A g i) j = 0 := by
         rw [hvalBj, hy0', hb0, sub_self]
+      have hinsert := htransfer (by rw [hb0, sub_zero])
       by_cases hxpos : 0 < value v A i
-      · have hpos : positiveAgents v (transfer A g i)
-          = positiveAgents v A := by
-          ext k
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and]
-          by_cases hki : k = i
-          · subst hki
-            rw [hvalBi]
-            constructor
-            · intro _; exact hxpos
-            · intro _; linarith [hxpos, ha_pos]
-          · by_cases hkj : k = j
-            · subst hkj
-              rw [hvalBj0, hy0']
-            · rw [hval_other k hki hkj]
+      · have hiS := (mem_positiveAgents v A i).mpr hxpos
+        have hpos := hinsert.trans (Finset.insert_eq_of_mem hiS)
         have hcard : (positiveAgents v (transfer A g i)).card
             = (positiveAgents v A).card := by rw [hpos]
         have hle := (hA (transfer A g i)).2 hcard
-        have hiS : i ∈ positiveAgents v A := by
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and]
-          exact hxpos
         have hAf : positiveWelfare v A
             = value v A i
               * ∏ k ∈ (positiveAgents v A).erase i, value v A k := by
@@ -490,15 +423,8 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
           · subst hkj
             rw [hvalBj0, hy0']
           · exact hval_other k hk.1 hkj
-        have hRpos : 0 < ∏ k ∈ (positiveAgents v A).erase i,
-            value v A k := by
-          apply Finset.prod_pos
-          intro k hk
-          simp only [Finset.mem_erase] at hk
-          have hkmem : k ∈ positiveAgents v A := hk.2
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and] at hkmem
-          exact hkmem
+        have hRpos : 0 < ∏ k ∈ (positiveAgents v A).erase i, value v A k :=
+          prod_value_pos_of_subset (Finset.erase_subset _ _)
         have hlt : positiveWelfare v A
             < positiveWelfare v (transfer A g i) := by
           rw [hAf, hBf, hR, hvalBi]
@@ -511,37 +437,7 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
           have hapos := mul_pos ha_pos hRpos
           linarith [hapos]
         linarith [hle, hlt]
-      · have hx0 : value v A i = 0 :=
-          le_antisymm (not_lt.mp hxpos) hx_nonneg
-        have hi_notmem : i ∉ positiveAgents v A := by
-          intro hmem
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and] at hmem
-          rw [hx0] at hmem
-          exact (lt_irrefl 0) hmem
-        have hpos : positiveAgents v (transfer A g i)
-            = insert i (positiveAgents v A) := by
-          ext k
-          simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          by_cases hki : k = i
-          · subst hki
-            constructor
-            · intro _; exact Or.inl rfl
-            · intro _
-              rw [hvalBi, hx0, zero_add]
-              exact ha_pos
-          · by_cases hkj : k = j
-            · subst hkj
-              rw [hvalBj0, hy0']
-              simp [Ne.symm hij]
-            · rw [hval_other k hki hkj]
-              simp [hki]
-        have hcard : (positiveAgents v (transfer A g i)).card
-            = (positiveAgents v A).card + 1 := by
-          rw [hpos, Finset.card_insert_of_notMem hi_notmem]
-        have hle := (hA (transfer A g i)).1
-        omega
+      · exact hxpos (value_pos_of_positiveAgents_eq_insert hA hinsert)
 
 end
 

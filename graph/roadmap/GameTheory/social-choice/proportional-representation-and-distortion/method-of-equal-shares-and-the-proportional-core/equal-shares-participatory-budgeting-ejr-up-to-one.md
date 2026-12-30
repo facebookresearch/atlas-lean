@@ -9,7 +9,7 @@ The budget argument for committees carries over: if an $(\alpha, T)$-cohesive gr
 ## Depends on
 
 - [Participatory budgeting with approval ballots and project costs](participatory-budgeting-approval-costs.md)
-- [Method of Equal Shares for approval committees](method-of-equal-shares-approval.md)
+- [Method of Equal Shares for approval committees](is-mesoutput.md)
 
 ## Proof depends on
 

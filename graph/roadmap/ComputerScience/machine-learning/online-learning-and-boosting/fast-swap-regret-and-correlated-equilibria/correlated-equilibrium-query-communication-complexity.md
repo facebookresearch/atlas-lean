@@ -16,7 +16,9 @@ Each player runs the fast swap-regret algorithm on estimated losses; the empiric
 
 - [Swap regret polylogarithmic in the number of actions](polylog-rounds-swap-regret.md)
 - [No external regret implies no swap regret, and Littlestone games have correlated equilibria](no-external-regret-implies-no-swap-regret.md)
-- [No-swap-regret dynamics converge to correlated equilibria](../../../../GameTheory/noncooperative-games/no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
+- [Swap regret and all remappings under the empirical distribution](../../../../GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-switching-correlated-eq-empirical-iff.md)
+- [Swap regret and all remappings under the average of product distributions](../../../../GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-switching-correlated-eq-expect-produc.md)
+- [Remappings and single switches at zero error](../../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/is-switching-correlated-eq-zero-iff.md)
 
 ## Sources
 

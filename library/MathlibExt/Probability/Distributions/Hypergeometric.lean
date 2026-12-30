@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Probability.HasLaw
 
 import Mathlib.Data.Nat.Choose.Vandermonde
+import MathlibExt.Data.Finset.PowersetCardOverlap
 import MathlibExt.Data.Nat.Choose.HockeyStickConvolution
 
 /-!
@@ -27,6 +29,8 @@ number of marked items drawn has the hypergeometric law
 
 ## Main results
 
+* `HasLaw.card_inter_hypergeometric`: counting marked items in a uniform `n`-element subset
+  gives the hypergeometric law.
 * `sum_hypergeometricReal`: `∑ k ≤ n, h(k) = 1` (Vandermonde's identity,
   `Nat.add_choose_eq`).
 * `sum_mul_hypergeometricReal`: the mean is `n K / N` (for `N > 0`).
@@ -282,5 +286,42 @@ noncomputable def hypergeometric (N K n : ℕ) (hK : K ≤ N) (hn : n ≤ N) : P
 /-- The mass of `k` under `hypergeometric N K n` is `hypergeometricReal N K n k`. -/
 theorem hypergeometric_apply {N K n : ℕ} (hK : K ≤ N) (hn : n ≤ N) (k : ℕ) :
     hypergeometric N K n hK hn k = ENNReal.ofReal (hypergeometricReal N K n k) := rfl
+
+open MeasureTheory in
+/-- **Marked items in a uniform random sample.** Let a finite type with decidable equality
+represent a population of $N$ items, of which the $K$ elements of $M$ are marked. Suppose that
+under a measure $P$ the random set $S$ is uniform on the $n$-element subsets, where
+$n \in \mathbb{N}$ and $n \le N$. Then $|S \cap M|$ has the hypergeometric law: for
+$\max(0,n+K-N) \le k \le \min(n,K)$, its mass at $k$ is
+$\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}$, and at every other natural number it is zero.
+This includes the empty population, for which the only sample is empty.
+
+Source: [C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd revised edition,
+American Mathematical Society, 1997
+(§5.1, hypergeometric distribution, p. 193)][grinstead1997probability] (not read; unverified). -/
+theorem HasLaw.card_inter_hypergeometric {Ω α : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [Fintype α] [DecidableEq α] {S : Ω → Finset α} {n : ℕ}
+    (hS : HasLaw S (Measure.uniformOfFinset (univ.powersetCard n)) P)
+    (M : Finset α) (hn : n ≤ Fintype.card α) :
+    HasLaw (fun ω ↦ (S ω ∩ M).card)
+      (hypergeometric (Fintype.card α) M.card n (card_le_univ M) hn).toMeasure P := by
+  refine HasLaw.fun_comp (Y := fun s : Finset α ↦ (s ∩ M).card)
+    ⟨(measurable_of_countable _).aemeasurable, ?_⟩ hS
+  apply Measure.ext_of_singleton
+  intro k
+  rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton k),
+    Measure.uniformOfFinset_apply, card_powersetCard, card_univ,
+    PMF.toMeasure_apply_singleton _ k (measurableSet_singleton k), hypergeometric_apply]
+  simp only [Set.mem_preimage, Set.mem_singleton_iff]
+  by_cases hk : k ≤ n
+  · rw [card_filter_powersetCard_inter_eq_choose (subset_univ M) hk, card_univ,
+      hypergeometricReal_of_le hk, ENNReal.ofReal_div_of_pos (by exact_mod_cast Nat.choose_pos hn),
+      ← Nat.cast_mul, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
+  · have hempty : (univ.powersetCard n).filter (fun s : Finset α ↦ (s ∩ M).card = k) = ∅ := by
+      refine filter_eq_empty_iff.mpr fun s hs heq ↦ hk ?_
+      rw [← heq, ← (mem_powersetCard.mp hs).2]
+      exact card_le_card inter_subset_left
+    rw [hempty, card_empty, Nat.cast_zero, ENNReal.zero_div,
+      hypergeometricReal_of_lt (not_le.mp hk), ENNReal.ofReal_zero]
 
 end ProbabilityTheory

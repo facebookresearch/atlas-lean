@@ -28,3 +28,6 @@
 - [Linear SIRS update](linear-step.md)
 - [Mean-field comparison for network SIRS](mean-field-le-linear-step.md)
 - [One-step SIRS marginals from a fixed configuration](transition-marginals.md)
+- [Private and social phase equations for a commuting SIS model](commuting-field.md)
+- [Disease-free susceptible counts in the commuting-phase SIS model](commuting-susceptibles-at-dfe.md)
+- [Disease-free equilibrium of the commuting-phase SIS model](commuting-field-disease-free.md)

@@ -23,6 +23,7 @@ number of cycles plus one.
 ## Main results
 
 * `StatMech.Lattice.jvp_addWalk_faceCount`: adding a path on new vertices keeps the face count.
+* `StatMech.Lattice.jcx_addWalk_faceCount`: the same, even if the path's last vertex has edges.
 * `StatMech.Lattice.jvp_faceCount_deleteCycle`: removing a cycle lowers the face count by one.
 * `StatMech.Lattice.jvp_isCycles_deleteCycle_isCycles`: what remains is again a union of cycles.
 * `StatMech.Lattice.jvp_isCycles_veblenStep`: a nonempty union of cycles has a sub-union of cycles
@@ -69,9 +70,9 @@ theorem jvp_sup_nil_spanningCoe {V : Type*} {G : SimpleGraph V} (x : V) (H : Sim
   simp only [sup_adj, Subgraph.spanningCoe_adj, singletonSubgraph_adj, Pi.bot_apply,
     Prop.bot_eq_false, or_false]
 
-theorem jvp_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
+theorem jcx_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
     ∀ {x y : V} (q : G.Walk x y) (H : SimpleGraph V), q.IsPath →
-      (∀ u ∈ q.support, ∀ w, ¬ H.Adj u w) →
+      (∀ u ∈ q.support, u ≠ y → ∀ w, ¬ H.Adj u w) →
       faceCount (H ⊔ q.toSubgraph.spanningCoe) = faceCount H ∧
         (∀ u ∈ q.support, (H ⊔ q.toSubgraph.spanningCoe).Reachable x u) := by
   classical
@@ -86,25 +87,24 @@ theorem jvp_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
   | @cons x z y hadj p ih =>
     intro H hpath hiso
     obtain ⟨hpp, hxns⟩ := (Walk.cons_isPath_iff hadj p).mp hpath
-    have hiso_p : ∀ u ∈ p.support, ∀ w, ¬ H.Adj u w := fun u hu w =>
-      hiso u (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hu) w
+    have hiso_p : ∀ u ∈ p.support, u ≠ y → ∀ w, ¬ H.Adj u w := fun u hu hne w =>
+      hiso u (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hu) hne w
     obtain ⟨ihface, ihreach⟩ := ih H hpp hiso_p
     set Hp := H ⊔ p.toSubgraph.spanningCoe with hHp
     have hunion : H ⊔ (Walk.cons hadj p).toSubgraph.spanningCoe = Hp ⊔ edge x z := by
       rw [jvp_consSpanningCoe hadj p, hHp]; ac_rfl
     have hxinsupp : x ∈ (Walk.cons hadj p).support := by
       rw [Walk.support_cons]; exact List.mem_cons_self
+    have hxney : x ≠ y := by intro h; subst h; exact hxns (Walk.end_mem_support p)
     have hxiso : ∀ w, ¬ Hp.Adj x w := by
-      intro w hadjw
-      rw [hHp, sup_adj] at hadjw
+      intro w hadjw; rw [hHp, sup_adj] at hadjw
       rcases hadjw with h | h
-      · exact hiso x hxinsupp w h
+      · exact hiso x hxinsupp hxney w h
       · rw [Subgraph.spanningCoe_adj] at h
         exact hxns (p.mem_verts_toSubgraph.mp (p.toSubgraph.edge_vert h))
     have hxz : x ≠ z := fun h => hxns (h ▸ Walk.start_mem_support p)
     have hnr : ¬ Hp.Reachable x z := by
-      rintro ⟨wk⟩
-      cases wk with
+      rintro ⟨wk⟩; cases wk with
       | nil => exact hxz rfl
       | cons hh _ => exact hxiso _ hh
     have hadjHp : ¬ Hp.Adj x z := fun h => hxiso z h
@@ -121,6 +121,13 @@ theorem jvp_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
       rcases hu with rfl | hup
       · exact Reachable.refl _
       · exact hxz_reach.trans ((ihreach u hup).mono hle)
+
+theorem jvp_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
+    ∀ {x y : V} (q : G.Walk x y) (H : SimpleGraph V), q.IsPath →
+      (∀ u ∈ q.support, ∀ w, ¬ H.Adj u w) →
+      faceCount (H ⊔ q.toSubgraph.spanningCoe) = faceCount H ∧
+        (∀ u ∈ q.support, (H ⊔ q.toSubgraph.spanningCoe).Reachable x u) :=
+  fun q H hpath hiso => jcx_addWalk_faceCount q H hpath fun u hu _ => hiso u hu
 
 theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
     (K : SimpleGraph V) [LocallyFinite K] (hcyc : K.IsCycles)

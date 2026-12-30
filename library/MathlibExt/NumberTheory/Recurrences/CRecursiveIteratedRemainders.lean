@@ -44,7 +44,7 @@ theorem neg_emod_emod_eq_mul_one_add_ediv_emod_of_pos
   have hB₁ : B ≠ 1 := by
     rintro rfl
     exact hBA (one_dvd A)
-  have hquot := neg_ediv_eq_ediv_add_one_of_not_dvd A B (by omega) (by omega) hBA
+  have hquot := neg_ediv_eq_ediv_add_one_of_not_dvd A B (by omega) hBA
   have hBa : B ≡ a [ZMOD C] := hcongr
   have hq : A / B ≡ (A / B) % C [ZMOD C] := (Int.mod_modEq _ _).symm
   calc

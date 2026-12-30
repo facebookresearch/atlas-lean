@@ -22,12 +22,14 @@ naturality, without restricting tests to ordinary vertices.
 -/
 
 noncomputable section
-universe u v
+universe u v w
 open CategoryTheory
 
 namespace SSet.Marked.EnrichedLeftKan
 
 attribute [local instance] markedSimplicialCategory enrichedDiagramCategory
+
+section
 
 variable {C : Type u} [EnrichedCategory SSet.{u} C]
     {D : Type v} [EnrichedCategory SSet.{u} D]
@@ -44,13 +46,24 @@ theorem componentEquiv_apply (X : EnrichedDiagram D) (f : objectCoproduct j W �
     componentEquiv j W X f x = enrichedFreeUnit D (j.obj x) (W.obj x) ≫
       (EnrichedCoproduct.ι (objectFamily j W) x ≫ f).app (j.obj x) := rfl
 
-/-- Whole marked action naturality is the exact original component condition for the left extension. -/
+end
+
+section
+
+variable {C : Type w} [EnrichedCategory SSet.{u} C]
+    {D : Type v} [EnrichedCategory SSet.{u} D]
+    (j : EnrichedFunctor SSet.{u} C D) (W : EnrichedDiagram C)
+
+/-- Whole marked action naturality is the exact original component condition for the left extension.
+  The source category `C` may lie in any universe, independent of the coefficient universe `u`. -/
 def NaturalComponents (X : EnrichedDiagram D) (a : ∀ x : C, W.obj x ⟶ X.obj (j.obj x)) : Prop :=
   ∀ x y : C, enrichedDiagramAction W x y ≫ a y =
     prodMap (𝟙 (max (x ⟶[SSet.{u}] y))) (a x) ≫
       enrichedDiagramAction (j.comp SSet.{u} X) x y
 
-/-- Genuine full enriched maps correspond to exactly the same whole original marked action equations. -/
+/-- Genuine full enriched maps correspond to exactly the same whole original marked action
+  equations. The source category `C` may lie in any universe, independent of the coefficient
+  universe `u`. -/
 def naturalComponentEquiv (X : EnrichedDiagram D) :
     (W ⟶ j.comp SSet.{u} X) ≃
       {a : ∀ x : C, W.obj x ⟶ X.obj (j.obj x) // NaturalComponents j W X a} where
@@ -64,5 +77,7 @@ def naturalComponentEquiv (X : EnrichedDiagram D) :
     apply Subtype.ext
     change f.val = f.val
     rfl
+
+end
 
 end SSet.Marked.EnrichedLeftKan

@@ -14,5 +14,6 @@ How CDCL relates to resolution, and resolution length lower bounds for narrow re
 - [Left Degree](left-degree.md)
 - [Resolution length for random functional pigeonhole formulas with polynomially many pigeons](random-functional-pigeonhole-polynomially-many-pigeons.md)
 - [Resolution length for random functional pigeonhole formulas of logarithmic degree](random-functional-pigeonhole-logarithmic-degree.md)
+- [Perfect matching formula of a bipartite graph](perfect-matching-formula.md)
 - [Resolution length for perfect matching on random unbalanced bipartite graphs](random-perfect-matching-log-squared-degree.md)
 - [Resolution length for perfect matching on explicit highly unbalanced bipartite graphs](explicit-perfect-matching-resolution-length.md)

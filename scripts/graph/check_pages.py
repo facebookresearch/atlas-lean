@@ -73,7 +73,7 @@ prints or reports has its control characters and bytes that are not UTF-8 escape
 
 It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
 scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
-from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
+from autoform/ and those Markdown extensions (autoform's locked environment has them).
 """
 
 from __future__ import annotations

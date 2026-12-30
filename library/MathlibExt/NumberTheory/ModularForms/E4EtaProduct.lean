@@ -38,6 +38,9 @@ public import MathlibExt.NumberTheory.ModularForms.QParamProduct
 public import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 
 import MathlibExt.NumberTheory.ModularForms.Gamma0Index
+import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.JExpansion
+import MathlibExt.NumberTheory.ModularForms.OldForms
+import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
 
@@ -49,119 +52,13 @@ open Complex Filter Topology
 open scoped MatrixGroups ModularForm Pointwise UpperHalfPlane PowerSeries.WithPiTopology
 
 namespace ModularForm
-private def upperTriangularGL (a b d : ℝ) (had : a * d ≠ 0) : GL (Fin 2) ℝ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero !![a, b; 0, d]
-    (by rwa [Matrix.det_fin_two_of, mul_zero, sub_zero])
-
-@[simp] private theorem val_upperTriangularGL (a b d : ℝ) (had : a * d ≠ 0) :
-    ((upperTriangularGL a b d had : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = !![a, b; 0, d] :=
-      rfl
-
-private def heckeMatrix (p j : ℕ) : GL (Fin 2) ℝ :=
-  if hp : p = 0 then 1 else upperTriangularGL 1 j p (by rw [one_mul]; exact_mod_cast hp)
-
-private def heckeDiagMatrix (p : ℕ) : GL (Fin 2) ℝ :=
-  if hp : p = 0 then 1 else upperTriangularGL p 0 1 (by rw [mul_one]; exact_mod_cast hp)
-
-@[simp] private theorem val_heckeMatrix {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
-    ((heckeMatrix p j : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = !![(1 : ℝ), (j : ℝ); 0, (p :
-      ℝ)] := by
-  simp [heckeMatrix, hp]
-
-@[simp] private theorem val_heckeDiagMatrix {p : ℕ} (hp : p ≠ 0) :
-    ((heckeDiagMatrix p : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = !![(p : ℝ), 0; 0, 1] := by
-  simp [heckeDiagMatrix, hp]
-
-@[simp] private theorem heckeMatrix_zero (j : ℕ) : heckeMatrix 0 j = 1 := by simp [heckeMatrix]
-
-@[simp] private theorem heckeDiagMatrix_zero : heckeDiagMatrix 0 = 1 := by simp [heckeDiagMatrix]
-
-private theorem det_heckeMatrix {p : ℕ} (hp : p ≠ 0) (j : ℕ) : ((heckeMatrix p j).det : ℝ) = p := by
-  rw [Matrix.GeneralLinearGroup.val_det_apply, val_heckeMatrix hp, Matrix.det_fin_two_of]
-  ring
-
-private theorem det_heckeDiagMatrix {p : ℕ} (hp : p ≠ 0) : ((heckeDiagMatrix p).det : ℝ) = p := by
-  rw [Matrix.GeneralLinearGroup.val_det_apply, val_heckeDiagMatrix hp, Matrix.det_fin_two_of]
-  ring
-
-private theorem det_heckeMatrix_pos (p j : ℕ) : 0 < ((heckeMatrix p j).det : ℝ) := by
-  rcases eq_or_ne p 0 with rfl | hp
-  · simp
-  · rw [det_heckeMatrix hp]; exact_mod_cast Nat.pos_of_ne_zero hp
-
-private theorem det_heckeDiagMatrix_pos (p : ℕ) : 0 < ((heckeDiagMatrix p).det : ℝ) := by
-  rcases eq_or_ne p 0 with rfl | hp
-  · simp
-  · rw [det_heckeDiagMatrix hp]; exact_mod_cast Nat.pos_of_ne_zero hp
-
-private theorem denom_heckeMatrix {p : ℕ} (hp : p ≠ 0) (j : ℕ) (τ : UpperHalfPlane) :
-    UpperHalfPlane.denom (heckeMatrix p j) τ = p := by
-  simp [UpperHalfPlane.denom, val_heckeMatrix hp]
-
-private theorem denom_heckeDiagMatrix {p : ℕ} (hp : p ≠ 0) (τ : UpperHalfPlane) :
-    UpperHalfPlane.denom (heckeDiagMatrix p) τ = 1 := by
-  simp [UpperHalfPlane.denom, val_heckeDiagMatrix hp]
-
-private theorem coe_heckeMatrix_smul {p : ℕ} (hp : p ≠ 0) (j : ℕ) (τ : UpperHalfPlane) :
-    ((heckeMatrix p j • τ : UpperHalfPlane) : ℂ) = ((τ : ℂ) + j) / p := by
-  rw [UpperHalfPlane.coe_smul_of_det_pos (det_heckeMatrix_pos p j)]
-  simp [UpperHalfPlane.num, UpperHalfPlane.denom, val_heckeMatrix hp]
-
-private theorem coe_heckeDiagMatrix_smul {p : ℕ} (hp : p ≠ 0) (τ : UpperHalfPlane) :
-    ((heckeDiagMatrix p • τ : UpperHalfPlane) : ℂ) = (p : ℂ) * (τ : ℂ) := by
-  rw [UpperHalfPlane.coe_smul_of_det_pos (det_heckeDiagMatrix_pos p)]
-  simp [UpperHalfPlane.num, UpperHalfPlane.denom, val_heckeDiagMatrix hp]
-
-private theorem σ_heckeMatrix (p j : ℕ) : UpperHalfPlane.σ (heckeMatrix p j) = .refl ℝ ℂ := by
-  rw [UpperHalfPlane.σ, ite_eq_left (det_heckeMatrix_pos p j)]
-
-private theorem σ_heckeDiagMatrix (p : ℕ) : UpperHalfPlane.σ (heckeDiagMatrix p) = .refl ℝ ℂ := by
-  rw [UpperHalfPlane.σ, ite_eq_left (det_heckeDiagMatrix_pos p)]
-
-private theorem slash_heckeMatrix_apply (k : ℤ) {p : ℕ} (hp : p ≠ 0) (j : ℕ) (f : UpperHalfPlane →
-  ℂ)
-    (τ : UpperHalfPlane) :
-    (f ∣[k] heckeMatrix p j) τ = (p : ℂ)⁻¹ * f (heckeMatrix p j • τ) := by
-  have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp
-  rw [ModularForm.slash_apply, σ_heckeMatrix, det_heckeMatrix hp, denom_heckeMatrix hp]
-  simp only [ContinuousAlgEquiv.refl_apply, Nat.abs_cast, Complex.ofReal_natCast]
-  rw [mul_assoc, ← zpow_add₀ hp', show k - 1 + -k = -1 by ring, zpow_neg_one, mul_comm]
-
-private theorem slash_heckeDiagMatrix_apply (k : ℤ) {p : ℕ} (hp : p ≠ 0) (f : UpperHalfPlane → ℂ)
-    (τ : UpperHalfPlane) :
-    (f ∣[k] heckeDiagMatrix p) τ = (p : ℂ) ^ (k - 1) * f (heckeDiagMatrix p • τ) := by
-  rw [ModularForm.slash_apply, σ_heckeDiagMatrix, det_heckeDiagMatrix hp, denom_heckeDiagMatrix hp]
-  simp only [ContinuousAlgEquiv.refl_apply, Nat.abs_cast, Complex.ofReal_natCast, one_zpow, mul_one]
-  rw [mul_comm]
 
 namespace DegeneracyPort
 variable {k : ℤ}
 
-private def restrictMF {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (h : Γ' ≤ Γ) (F : ModularForm Γ k) :
-    ModularForm Γ' k where
-  toFun := F
-  slash_action_eq' γ hγ := SlashInvariantForm.slash_action_eqn F γ (h hγ)
-  holo' := F.holo'
-  bdd_at_cusps' hc := F.bdd_at_cusps' (hc.mono h)
-
-private def restrictCF {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (h : Γ' ≤ Γ) (F : CuspForm Γ k) :
-    CuspForm Γ' k where
-  toFun := F
-  slash_action_eq' γ hγ := SlashInvariantForm.slash_action_eqn F γ (h hγ)
-  holo' := F.holo'
-  zero_at_cusps' hc := F.zero_at_cusps' (hc.mono h)
-
-@[scoped simp] private theorem coe_restrictMF {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (h : Γ' ≤ Γ) (F :
-  ModularForm Γ k) :
-    ⇑(restrictMF h F) = ⇑F := rfl
-
-@[scoped simp] private theorem coe_restrictCF {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (h : Γ' ≤ Γ) (F :
-  CuspForm Γ k) :
-    ⇑(restrictCF h F) = ⇑F := rfl
-
 private theorem Gamma0_le_conj_Gamma0 {M N d : ℕ} (hd : d ≠ 0) (hdiv : d * M ∣ N) :
     ((CongruenceSubgroup.Gamma0 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) ≤
-      ConjAct.toConjAct (heckeDiagMatrix d)⁻¹ •
+      ConjAct.toConjAct (ModularForm.heckeDiagMatrix d)⁻¹ •
         ((CongruenceSubgroup.Gamma0 M : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) := by
   rintro _ ⟨A, hA, rfl⟩
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ConjAct.toConjAct_inv, inv_inv,
@@ -192,7 +89,8 @@ private theorem Gamma0_le_conj_Gamma0 {M N d : ℕ} (hd : d ≠ 0) (hdiv : d * M
   · have hc'' : ((A.1 1 0 : ℤ) : ℝ) = (d : ℝ) * (c' : ℝ) := by exact_mod_cast hc'
     rw [eq_mul_inv_iff_mul_eq]
     apply Units.ext
-    simp only [Units.val_mul, Matrix.SpecialLinearGroup.mapGL_coe_matrix, val_heckeDiagMatrix hd]
+    simp only [Units.val_mul, Matrix.SpecialLinearGroup.mapGL_coe_matrix,
+      ModularForm.val_heckeDiagMatrix hd]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, B, Matrix.SpecialLinearGroup.map_apply_coe,
@@ -214,10 +112,12 @@ private theorem exists_modularForm {M N d : ℕ} [NeZero N] (hdiv : d * M ∣ N)
     exact NeZero.ne N hdiv
   have hdk : ((d : ℂ) ^ (k - 1)) ≠ 0 := zpow_ne_zero _ (Nat.cast_ne_zero.mpr hd)
   refine ⟨((d : ℂ) ^ (k - 1))⁻¹ •
-    restrictMF (Gamma0_le_conj_Gamma0 hd hdiv) (ModularForm.translate f (heckeDiagMatrix d)), ?_⟩
+    ModularForm.restrict (Gamma0_le_conj_Gamma0 hd hdiv)
+      (ModularForm.translate f (ModularForm.heckeDiagMatrix d)), ?_⟩
   funext τ
-  rw [ModularForm.IsGLPos.coe_smul, Pi.smul_apply, coe_restrictMF, ModularForm.coe_translate,
-    slash_heckeDiagMatrix_apply k hd, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hdk, one_mul]
+  rw [FunLike.coe_smul, Pi.smul_apply, ModularForm.coe_restrict, ModularForm.coe_translate,
+    ModularForm.slash_heckeDiagMatrix_apply k hd, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hdk,
+    one_mul]
 
 private theorem exists_cuspForm {M N d : ℕ} [NeZero N] (hdiv : d * M ∣ N)
     (f : CuspForm (CongruenceSubgroup.Gamma0 M) k) :
@@ -229,11 +129,12 @@ private theorem exists_cuspForm {M N d : ℕ} [NeZero N] (hdiv : d * M ∣ N)
     exact NeZero.ne N hdiv
   have hdk : ((d : ℂ) ^ (k - 1)) ≠ 0 := zpow_ne_zero _ (Nat.cast_ne_zero.mpr hd)
   refine ⟨((d : ℂ) ^ (k - 1))⁻¹ •
-    restrictCF (Gamma0_le_conj_Gamma0 hd hdiv) (CuspForm.translate f (heckeDiagMatrix d)), ?_⟩
+    CuspForm.restrict (Gamma0_le_conj_Gamma0 hd hdiv)
+      (CuspForm.translate f (ModularForm.heckeDiagMatrix d)), ?_⟩
   funext τ
-  rw [CuspForm.IsGLPos.coe_smul, Pi.smul_apply, coe_restrictCF]
-  show ((d : ℂ) ^ (k - 1))⁻¹ • (⇑f ∣[k] heckeDiagMatrix d) τ = _
-  rw [slash_heckeDiagMatrix_apply k hd, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hdk, one_mul]
+  rw [FunLike.coe_smul, Pi.smul_apply, CuspForm.coe_restrict, CuspForm.coe_translate,
+    ModularForm.slash_heckeDiagMatrix_apply k hd, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hdk,
+    one_mul]
 
 end DegeneracyPort
 end ModularForm
@@ -481,19 +382,7 @@ private theorem hasSum_coeff_etaProd_pow (a : ℕ) {q : ℂ} (hq : ‖q‖ < 1) 
     HasSum (fun m : ℕ => ((PowerSeries.coeff m (etaProd ^ a) : ℤ) : ℂ) * q ^ m)
       ((∏' n : ℕ, (1 - q ^ (n + 1))) ^ a) :=
   EtaQSeries.main a hq
-private theorem qExpansion_E4_eq_map_eisenstein4 : UpperHalfPlane.qExpansion 1 ⇑ModularForm.E₄ =
-  PowerSeries.map (Int.castRingHom ℂ) ModularCurve.eisenstein4 := by
-  ext m
-  rw [EisensteinSeries.E_qExpansion_coeff _ ⟨2, rfl⟩ m, PowerSeries.coeff_map, eisenstein4,
-    PowerSeries.coeff_mk]
-  split_ifs with hm
-  · simp
-  · rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num), bernoulli'_four,
-      ArithmeticFunction.sigma_apply]
-    simp only [eq_intCast, Int.cast_mul, Int.cast_ofNat, Int.cast_sum, Int.cast_pow,
-      Int.cast_natCast]
-    push_cast
-    ring
+
 private theorem hasSum_coeff_eisenstein4_qParam (τ : UpperHalfPlane) :
     HasSum (fun m : ℕ => ((PowerSeries.coeff m eisenstein4 : ℤ) : ℂ) * Function.Periodic.qParam 1
       (τ : ℂ) ^ m)
@@ -546,18 +435,13 @@ private theorem gamma0_one_coe :
     ((CongruenceSubgroup.Gamma0 1 : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) = 𝒮ℒ := by
   simp [gamma0_one_eq_top, MonoidHom.range_eq_map]
 
-private theorem heckeDiagMatrix_one : ModularForm.heckeDiagMatrix 1 = 1 := by
-  apply Units.ext
-  simp [Matrix.one_fin_two]
-
-
 private theorem exists_gamma0_qExpansion_eq_of_levelOne (N : ℕ) [NeZero N] {k : ℤ} (F : ModularForm
   𝒮ℒ k) :
     ∃ G : ModularForm (CongruenceSubgroup.Gamma0 N) k, (G : ℍ → ℂ) = (F : ℍ → ℂ) := by
   obtain ⟨G, hG⟩ := ModularForm.DegeneracyPort.exists_modularForm (show 1 * 1 ∣ N by simp)
     (ModularForm.mcast rfl F gamma0_one_coe)
   refine ⟨G, ?_⟩
-  rw [hG, heckeDiagMatrix_one]
+  rw [hG, ModularForm.heckeDiagMatrix_one]
   funext τ
   rw [one_smul]
   rfl
@@ -1176,16 +1060,6 @@ open Complex
 open scoped MatrixGroups
 local notation "𝕢" => Function.Periodic.qParam
 
-private theorem T_mem_Gamma0 (N : ℕ) : ModularGroup.T ∈ CongruenceSubgroup.Gamma0 N := by
-  rw [CongruenceSubgroup.Gamma0_mem, ModularGroup.coe_T]
-  simp
-
-private theorem one_mem_strictPeriods_Gamma0 (N : ℕ) :
-    (1 : ℝ) ∈ ((CongruenceSubgroup.Gamma0 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2)
-      ℝ)).strictPeriods := by
-  rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem (T_mem_Gamma0 N)]
-  exact AddSubgroup.mem_zmultiples 1
-
 private theorem index_Gamma0_four : (CongruenceSubgroup.Gamma0 4).index = 6 := by
   rw [ModularCurve.Gamma0_index, show (4 : ℕ) = 2 ^ 2 by norm_num,
     ArithmeticFunction.dedekindPsi_prime_pow (p := 2) (k := 2) Nat.prime_two (by norm_num)]
@@ -1301,7 +1175,8 @@ private theorem qExpansion_coeff_eq {k : ℤ} (f : ModularForm (CongruenceSubgro
       ModularForm.eta (4 * (z : ℂ)) ^ c) (m : ℕ) :
     (UpperHalfPlane.qExpansion 1 f).coeff m = ((PowerSeries.coeff m (S a b c e) : ℤ) : ℂ) := by
   symm
-  refine ModularFormClass.qExpansion_coeff_unique one_pos (one_mem_strictPeriods_Gamma0 4) (f := f)
+  refine ModularFormClass.qExpansion_coeff_unique one_pos
+    (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 4) (f := f)
     (c := fun m => ((PowerSeries.coeff m (S a b c e) : ℤ) : ℂ)) (fun τ => ?_) m
   simpa only [smul_eq_mul, hf] using hasSum_etaProduct a b c e he τ
 
@@ -1370,79 +1245,6 @@ private theorem Rep.foldr {N : ℕ} (l : List (List ℤ × PowerSeries ℤ)) (hl
     simp only [List.map_cons, List.foldr_cons, List.prod_cons]
     exact (hl p (List.mem_cons_self)).mul (ih fun q hq => hl q (List.mem_cons_of_mem _ hq))
 
-private def Cong (m : ℕ) (G : PowerSeries ℤ) : Prop := (PowerSeries.X : PowerSeries ℤ) ^ (m + 1) ∣
-  G - 1
-
-private theorem Cong.mul {m : ℕ} {G H : PowerSeries ℤ} (hG : Cong m G) (hH : Cong m H) : Cong m (G
-  * H) := by
-  have : G * H - 1 = (G - 1) * H + (H - 1) := by ring
-  rw [Cong, this]
-  exact dvd_add (hG.mul_right _) hH
-
-private theorem Cong.one (m : ℕ) : Cong m 1 := by simp [Cong]
-
-private theorem Cong.prod {m : ℕ} {ι : Type*} (s : Finset ι) {g : ι → PowerSeries ℤ} (hg : ∀ i ∈ s,
-  Cong m (g i)) :
-    Cong m (∏ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using Cong.one m
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    exact (hg i (Finset.mem_insert_self i s)).mul (ih fun j hj => hg j (Finset.mem_insert_of_mem
-      hj))
-
-private theorem Cong.one_sub_X_pow {m n : ℕ} (hn : m + 1 ≤ n + 1) : Cong m (1 - PowerSeries.X ^ (n
-  + 1)) := by
-  rw [Cong, sub_sub_cancel_left, dvd_neg]
-  exact pow_dvd_pow _ hn
-
-private theorem coeff_mul_of_cong {m : ℕ} {G : PowerSeries ℤ} (hG : Cong m G) (H : PowerSeries ℤ) :
-    PowerSeries.coeff m (H * G) = PowerSeries.coeff m H := by
-  obtain ⟨K, hK⟩ := hG
-  have : G = 1 + PowerSeries.X ^ (m + 1) * K := by rw [← hK]; ring
-  rw [this, mul_add, mul_one, map_add, ← mul_assoc, mul_comm H, mul_assoc,
-    PowerSeries.coeff_X_pow_mul',
-    ite_eq_right (by omega), add_zero]
-
-private theorem coeff_prod_eq (m : ℕ) (s : Finset ℕ) (hs : Finset.range (m + 1) ⊆ s) :
-    PowerSeries.coeff m (∏ n ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n + 1))) =
-      PowerSeries.coeff m (∏ n ∈ Finset.range (m + 1), ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n +
-        1))) := by
-  rw [← Finset.prod_sdiff hs, mul_comm]
-  apply coeff_mul_of_cong
-  apply Cong.prod
-  intro n hn
-  rw [Finset.mem_sdiff, Finset.mem_range, not_lt] at hn
-  exact Cong.one_sub_X_pow (by omega)
-
-open Filter Topology in
-open scoped PowerSeries.WithPiTopology in
-private theorem coeff_etaProd_eq (m : ℕ) :
-    PowerSeries.coeff m etaProd =
-      PowerSeries.coeff m (∏ n ∈ Finset.range (m + 1), ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n +
-        1))) := by
-  have hmult := PowerSeries.WithPiTopology.multipliable_one_sub_X_pow ℤ
-  have h1 : Tendsto (fun s : Finset ℕ => ∏ n ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n + 1)))
-    atTop
-      (𝓝 etaProd) := hmult.hasProd
-  have h2 := ((PowerSeries.WithPiTopology.continuous_coeff ℤ m).tendsto _).comp h1
-  have h3 : Tendsto (fun s : Finset ℕ =>
-      PowerSeries.coeff m (∏ n ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n + 1)))) atTop
-      (𝓝 (PowerSeries.coeff m (∏ n ∈ Finset.range (m + 1), ((1 : PowerSeries ℤ) - PowerSeries.X ^
-        (n + 1))))) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop (Finset.range (m + 1))] with s hs
-    exact (coeff_prod_eq m s hs).symm
-  exact tendsto_nhds_unique h2 h3
-
-private theorem coeff_etaProd_eq_coeff_prod (N m : ℕ) (hm : m < N) :
-    PowerSeries.coeff m etaProd =
-      PowerSeries.coeff m (∏ n ∈ Finset.range N, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (n + 1)))
-        := by
-  rw [coeff_etaProd_eq]
-  exact (coeff_prod_eq m (Finset.range N) (Finset.range_subset_range.mpr hm)).symm
-
 private theorem Rep.etaProd (N : ℕ) : Rep N (etaL N) etaProd := by
   have h := Rep.foldr (N := N) ((List.range N).map fun n => (facL N (n + 1), (1 : PowerSeries ℤ) -
     PowerSeries.X ^ (n + 1)))
@@ -1454,7 +1256,9 @@ private theorem Rep.etaProd (N : ℕ) : Rep N (etaL N) etaProd := by
     1)).prod) := h
   intro m hm
   have hr : Finset.range N = (List.range N).toFinset := by ext; simp
-  rw [coeff_etaProd_eq_coeff_prod N m hm, hr, List.prod_toFinset _ List.nodup_range]
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hm)
+  rw [coeff_etaProd_eq_coeff_prod_range (Nat.le_of_lt_succ hm), hr,
+    List.prod_toFinset _ List.nodup_range]
   exact h' m hm
 
 private theorem Rep.S (N a b c e : ℕ) :
@@ -1627,7 +1431,8 @@ private theorem A2p_weight24 (z : UpperHalfPlane) :
     refine ModularForm.sturm_bound_Gamma0 4 F (fun n hn => ?_)
     rw [index_Gamma0_four] at hn
     norm_num at hn
-    rw [← ModularFormClass.qExpansion_coeff_unique one_pos (one_mem_strictPeriods_Gamma0 4) hF n]
+    rw [← ModularFormClass.qExpansion_coeff_unique one_pos
+      (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 4) hF n]
     have hz := coeff_agree n (by omega)
     have : c n = (((PowerSeries.coeff n SE : ℤ) -
       (PowerSeries.coeff n (S 0 48 0 4) + 224 * PowerSeries.coeff n (S 8 24 16 5) +

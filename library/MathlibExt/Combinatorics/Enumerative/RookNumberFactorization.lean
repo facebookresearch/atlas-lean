@@ -37,7 +37,7 @@ public theorem rookNumber_factorization (b : List ℕ) (hb : b.Pairwise (· ≤ 
         (levelRookNumber 1 b k : ℤ) * mFallingFactorial x (b.length - k) 1 =
       ∏ i ∈ Finset.range b.length, (x + b.getD i 0 - i) := by
   have hs : IsSingletonBoard 1 b := ⟨hb, fun _ _ h => (h (Nat.mod_one _)).elim⟩
-  have h := weightedFileNumber_factorization 1 le_rfl b hb x
+  have h := weightedFileNumber_factorization 1 b hb x
   simpa only [weightedFileNumber_eq_levelRookNumber_of_singleton 1 le_rfl b hs,
     Nat.cast_one, one_mul] using h
 

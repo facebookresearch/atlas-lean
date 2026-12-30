@@ -7,6 +7,7 @@ Projection-valued measures and their scalar measures, bounded spectral integrals
 - [Separable bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md)
+- [Shortest spectral arcs from finite unitary return data](shortest-spectral-arcs-from-finite-unitary-return-data.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
 - [Strong sum determined by orthogonal scalar coefficients](has-sum-of-orthogonal-of-inner-has-sum.md)

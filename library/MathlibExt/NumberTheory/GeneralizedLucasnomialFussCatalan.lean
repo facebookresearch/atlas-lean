@@ -178,60 +178,13 @@ private lemma rank_aux (P Q : ℤ) (U : ℕ → ℤ)
   · intro hzk
     exact dvd_trans hzdvd (U_dvd P Q U hU0 hU1 hUrec _ _ hz1 hzk)
 
-/-- Number of multiples of `z` in `Icc 1 M`. -/
-private lemma card_filter_dvd_Icc_one (z M : ℕ) :
-    ((Finset.Icc 1 M).filter (fun k => z ∣ k)).card = M / z := by
-  induction M with
-  | zero =>
-    rw [Finset.Icc_eq_empty (by omega), Finset.filter_empty, Finset.card_empty,
-      Nat.zero_div]
-  | succ M ih =>
-    have hunion : Finset.Icc 1 (M + 1) = insert (M + 1) (Finset.Icc 1 M) := by
-      ext x
-      simp only [Finset.mem_insert, Finset.mem_Icc]
-      omega
-    rw [hunion, Finset.filter_insert, Nat.succ_div (a := M) (b := z)]
-    by_cases h : z ∣ M + 1
-    · rw [ite_eq_left h, ite_eq_left h]
-      have hnem : M + 1 ∉ (Finset.Icc 1 M).filter (fun k => z ∣ k) := by
-        intro hmem
-        rw [Finset.mem_filter, Finset.mem_Icc] at hmem
-        omega
-      rw [Finset.card_insert_of_notMem hnem, ih]
-    · rw [ite_eq_right h, ite_eq_right h, ih, add_zero]
-
-/-- Sum of divisibility indicators over a range. -/
-private lemma sum_range_dvd_eq (z n : ℕ) :
-    ∑ j ∈ Finset.range n, (if z ∣ j + 1 then (1 : ℕ) else 0) = n / z := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, Nat.succ_div (a := n) (b := z)]
-
 /-- Sum of divisibility indicators over an interval. -/
-private lemma sum_Icc_dvd_eq (z s m : ℕ) :
-    ∑ k ∈ Finset.Icc (s + 1) (s + m), (if z ∣ k then (1 : ℕ) else 0)
-      = (s + m) / z - s / z := by
-  have hunion : Finset.Icc 1 (s + m)
-      = Finset.Icc 1 s ∪ Finset.Icc (s + 1) (s + m) := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_Icc]
-    omega
-  have hdisj_f : Disjoint ((Finset.Icc 1 s).filter (fun k => z ∣ k))
-      ((Finset.Icc (s + 1) (s + m)).filter (fun k => z ∣ k)) := by
-    rw [Finset.disjoint_left]
-    intro a ha hb
-    rw [Finset.mem_filter, Finset.mem_Icc] at ha hb
-    omega
-  have hcard := card_filter_dvd_Icc_one z (s + m)
-  rw [hunion, Finset.filter_union,
-    Finset.card_union_of_disjoint hdisj_f] at hcard
-  rw [card_filter_dvd_Icc_one z s] at hcard
-  have hfin : ∑ k ∈ Finset.Icc (s + 1) (s + m), (if z ∣ k then (1 : ℕ) else 0)
-      = ((Finset.Icc (s + 1) (s + m)).filter (fun k => z ∣ k)).card := by
-    rw [Finset.card_filter]
-  rw [hfin]
-  omega
+private lemma sum_Icc_dvd_eq (z s t : ℕ) (hst : s ≤ t) :
+    ∑ k ∈ Finset.Icc (s + 1) t, (if z ∣ k then (1 : ℕ) else 0) = t / z - s / z := by
+  rw [Finset.Icc_add_one_left_eq_Ioc]
+  apply Nat.eq_sub_of_add_eq'
+  simpa only [← Finset.card_filter, Nat.Ioc_filter_dvd_card_eq_div] using
+    Finset.sum_Ioc_consecutive (fun k => if z ∣ k then (1 : ℕ) else 0) (Nat.zero_le s) hst
 
 /-- Key floor inequality: multiples of `z` up to `n`, versus those in
     `(s, s + n - 1]` plus a possible contribution from `r`. -/
@@ -300,20 +253,6 @@ private lemma floor_key (z s n r a : ℕ) (hz : 1 ≤ z) (hn : 1 ≤ n)
     calc n / z ≤ (s + n - 1) / z - s / z := hle2
       _ ≤ (if z ∣ r then 1 else 0) + ((s + n - 1) / z - s / z) :=
         Nat.le_add_left _ _
-
-/-- Valuation of a finite product. -/
-private lemma padic_prod (p : ℕ) (hp : p.Prime) (s : Finset ℕ) (f : ℕ → ℕ)
-    (hf : ∀ x ∈ s, f x ≠ 0) :
-    padicValNat p (∏ x ∈ s, f x) = ∑ x ∈ s, padicValNat p (f x) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  simp only [Nat.padicValNat_def]
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s has ih =>
-    rw [Finset.prod_insert has, Finset.sum_insert has,
-      Nat.multiplicity_mul (hf _ (Finset.mem_insert_self _ _))
-        (Finset.prod_ne_zero_iff.mpr (fun x hx => hf x (Finset.mem_insert_of_mem hx))),
-      ih (fun x hx => hf x (Finset.mem_insert_of_mem hx))]
 
 /-- Valuation as a sum of prime-power indicators. -/
 private lemma padic_eq_sum (p m E : ℕ) (hp : p.Prime) (hm : m ≠ 0)
@@ -392,7 +331,7 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
     (hUrec : ∀ n : ℕ, U (n + 2) = P * U (n + 1) - Q * U n)
     (hreg : Int.gcd P Q = 1)
     (hnondeg : ∀ n : ℕ, n ≥ 1 → U n ≠ 0)
-    (r a n s : ℕ) (hr : r ≥ 1) (ha : a ≥ 2) (hn : n ≥ 1)
+    (r a n s : ℕ) (hr : r ≥ 1) (hn : n ≥ 1)
     (hs : s = (a - 1) * n + r) :
     (∏ j ∈ Finset.range n, (U (j + 1)).natAbs)
       ∣ (U r).natAbs * ∏ k ∈ Finset.Icc (s + 1) (s + n - 1), (U k).natAbs := by
@@ -429,31 +368,16 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
       rw [← Nat.support_factorization]
       exact hpmem
     exact Nat.prime_of_mem_primeFactors hmem
-  haveI : Fact p.Prime := ⟨hprime⟩
-  rw [Nat.factorization_def _ hprime, Nat.factorization_def _ hprime,
-    Nat.multiplicity_mul hVr (Finset.prod_ne_zero_iff.mpr hCf)]
-  simp only [← Nat.padicValNat_def]
-  rw [padic_prod p hprime (Finset.range n) _ hBf,
-    padic_prod p hprime (Finset.Icc (s + 1) (s + n - 1)) _ hCf]
-  have hbound : ∀ m : ℕ, m ≠ 0 → m ≤ B + C → padicValNat p m ≤ B + C := by
-    intro m hm0 hmE
-    have h1 : p ^ padicValNat p m ∣ m := Nat.padicValNat_def ▸ pow_multiplicity_dvd p m
-    have h2 : p ^ padicValNat p m ≤ m :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) h1
-    have h3 : padicValNat p m ≤ p ^ padicValNat p m := by
-      rcases eq_or_ne (padicValNat p m) 0 with h0 | h0
-      · rw [h0]
-        exact Nat.zero_le _
-      · have hpp2 : 2 ≤ p := hprime.two_le
-        have hlt : padicValNat p m < 2 ^ padicValNat p m := Nat.lt_two_pow_self
-        have hle : 2 ^ padicValNat p m ≤ p ^ padicValNat p m :=
-          Nat.pow_le_pow_left hpp2 _
-        omega
-    omega
+  rw [hBdef, hCdef, Nat.factorization_mul hVr (Finset.prod_ne_zero_iff.mpr hCf),
+    Finsupp.add_apply, Nat.factorization_prod_apply hBf, Nat.factorization_prod_apply hCf]
+  simp only [Nat.factorization_def _ hprime, ← Nat.padicValNat_def]
   have hexpand : ∀ m : ℕ, m ≠ 0 → m ≤ B + C → padicValNat p m
       = ∑ e ∈ Finset.range (B + C + 1),
-        (if 1 ≤ e ∧ p ^ e ∣ m then (1 : ℕ) else 0) :=
-    fun m hm0 hmE => padic_eq_sum p m (B + C) hprime hm0 (hbound m hm0 hmE)
+        (if 1 ≤ e ∧ p ^ e ∣ m then (1 : ℕ) else 0) := by
+    intro m hm0 hmE
+    apply padic_eq_sum p m (B + C) hprime hm0
+    rw [Nat.padicValNat_def]
+    exact (Nat.multiplicity_le_self m).trans hmE
   have hBL : (∑ j ∈ Finset.range n, padicValNat p ((U (j + 1)).natAbs))
       = ∑ e ∈ Finset.range (B + C + 1), ∑ j ∈ Finset.range n,
         (if 1 ≤ e ∧ p ^ e ∣ (U (j + 1)).natAbs then (1 : ℕ) else 0) := by
@@ -505,14 +429,7 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
         rw [Finset.mem_Icc] at hk
         exact ind_eq_of_rank p e z U he1 hchar k (by omega)
       rw [Finset.sum_congr rfl ind_j, ind_r, Finset.sum_congr rfl ind_k,
-        sum_range_dvd_eq z n]
-      have hIcc : Finset.Icc (s + 1) (s + n - 1)
-          = Finset.Icc (s + 1) (s + (n - 1)) := by
-        have hnm : s + (n - 1) = s + n - 1 := by omega
-        rw [hnm]
-      rw [hIcc, sum_Icc_dvd_eq z s (n - 1)]
-      have hnm : s + (n - 1) = s + n - 1 := by omega
-      rw [hnm]
+        ← Finset.card_filter, Nat.card_multiples n z, sum_Icc_dvd_eq z s (s + n - 1) (by omega)]
       exact floor_key z s n r a hz1 hn hs
     · have zero_j : ∀ j ∈ Finset.range n,
           (if 1 ≤ e ∧ p ^ e ∣ (U (j + 1)).natAbs then (1 : ℕ) else 0) = 0 :=
@@ -532,14 +449,6 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
       rw [ite_eq_right (fun hcon => he1 hcon.1)]
     rw [Finset.sum_eq_zero zero_j]
     exact Nat.zero_le _
-
-/-- `natAbs` of a product. -/
-private lemma natAbs_prod (s : Finset ℕ) (f : ℕ → ℤ) :
-    (∏ x ∈ s, f x).natAbs = ∏ x ∈ s, (f x).natAbs := by
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s has ih =>
-    rw [Finset.prod_insert has, Finset.prod_insert has, Int.natAbs_mul, ih]
 
 /-- **Integrality of generalized Lucasnomial Fuss–Catalan numbers.** Let $P$ and $Q$ be integers
 with $\gcd(P, Q) = 1$, let $(U_m)_{m \ge 0}$ be the Lucas sequence of the first kind with
@@ -568,10 +477,10 @@ theorem generalized_lucasnomial_fuss_catalan_integral_general {P Q : ℤ} {U : �
     intro j _
     exact_mod_cast hnondeg (j + 1) (by omega)
   have hdiv_nat :=
-    key_dvd P Q U hU0 hU1 hUrec hreg hnondeg r a n s hr ha hn hs
+    key_dvd P Q U hU0 hU1 hUrec hreg hnondeg r a n s hr hn hs
   have hdiv_int : (∏ j ∈ Finset.range n, U (j + 1))
       ∣ U r * ∏ k ∈ Finset.Icc (s + 1) (s + n - 1), U k := by
-    rw [← Int.natAbs_dvd_natAbs, natAbs_prod, Int.natAbs_mul, natAbs_prod]
+    rw [← Int.natAbs_dvd_natAbs, Int.natAbs_prod, Int.natAbs_mul, Int.natAbs_prod]
     exact hdiv_nat
   obtain ⟨c, hc⟩ := hdiv_int
   have hae : a * n = (a - 1) * n + n := by

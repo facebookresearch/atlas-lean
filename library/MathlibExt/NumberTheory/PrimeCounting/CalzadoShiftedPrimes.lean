@@ -18,7 +18,7 @@ import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Primorial
-import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
+public import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 import MathlibExt.NumberTheory.SelbergLambdaSquaredBound
 
 /-!
@@ -127,7 +127,7 @@ private lemma sieve_count (a : ℤ) (ha : Even a) (N ℓ Y : ℕ) (P : ℕ → P
   · exact sum_congr rfl fun n hn => by rw [(mem_filter.mp hn).2]
 
 /-- Counting a union of residue classes costs at most one unit per class. -/
-private lemma class_error {d : ℕ} [NeZero d] (N : ℕ) (A : Finset (ZMod d)) :
+public lemma class_error {d : ℕ} [NeZero d] (N : ℕ) (A : Finset (ZMod d)) :
     |(((range N).filter fun n : ℕ => (n : ZMod d) ∈ A).card : ℝ) - A.card * ((N : ℝ) / d)| ≤
       A.card := by
   have hm : Set.MapsTo (fun n : ℕ => (n : ZMod d))
@@ -196,7 +196,7 @@ private lemma one_add_odds {a : ℤ} (ha : Even a) {p : ℕ} (hp : p.Prime) :
   ring
 
 /-- The ordinary Euler product contains the harmonic sum through `Y`. -/
-private lemma harmonic_le_product (Y : ℕ) :
+public lemma harmonic_le_product (Y : ℕ) :
     log ((Y : ℝ) + 1) ≤ ∏ p ∈ Y.primesLE, (1 - (p : ℝ)⁻¹)⁻¹ := by
   let f : ℕ →* ℝ := ⟨⟨fun n => (n : ℝ)⁻¹, by simp⟩, by intros; simp [mul_comm]⟩
   have hn : ∀ {p : ℕ}, p.Prime → ‖f p‖ < 1 := by

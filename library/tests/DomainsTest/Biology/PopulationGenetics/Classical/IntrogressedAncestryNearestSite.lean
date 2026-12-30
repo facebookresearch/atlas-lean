@@ -73,13 +73,13 @@ private noncomputable def q : Fin 1 → I := fun _ => ⟨1 / 10, by norm_num, by
 
 /-- The expected frequency after one generation, for the exon of the example and an initial
 frequency `p₀ ∈ [0, 1]`, is `39/40 · p₀` on an autosome. -/
-example (p₀ : ℝ) (hp₀ : p₀ ∈ Set.Icc 0 1) :
+example (p₀ : ℝ) :
     ∫ ω, (firstElem ω).elim p₀
         (fun i => linked p₀ ((1 - 1 / 2) * (1 - ![(1 : ℝ) / 2] i)) 1 +
           escaped p₀ ((1 - 1 / 2) * (1 - ![(1 : ℝ) / 2] i)) (![(1 : ℝ) / 2] i) 1)
         ∂randomSubsetLaw q = 39 / 40 * p₀ := by
   have h := (expected_frequency_and_least_squares (p₀ := p₀) (s := 1 / 2) (μ := 1 / 10)
-    (l := ![1]) (r := ![1 / 2]) hp₀ ⟨by norm_num, by norm_num⟩
+    (l := ![1]) (r := ![1 / 2]) ⟨by norm_num, by norm_num⟩
     (fun i => by fin_cases i; norm_num) q (fun i => by simp [q])
     (fun i => linked p₀ ((1 - 1 / 2) * (1 - ![(1 : ℝ) / 2] i)))
     (fun i => escaped p₀ ((1 - 1 / 2) * (1 - ![(1 : ℝ) / 2] i)) (![(1 : ℝ) / 2] i))
@@ -101,7 +101,7 @@ example (p' : ℝ) :
     rss geneFlowFactor ![1 / 4, 3 / 4] noExon noExon 1 (1 / 2) (1 / 2) (1 / 10) ≤
       rss geneFlowFactor ![1 / 4, 3 / 4] noExon noExon 1 p' (1 / 2) (1 / 10) := by
   have h := (expected_frequency_and_least_squares (p₀ := 1 / 2) (s := 1 / 2)
-    (μ := 1 / 10) (l := (Fin.elim0 : Fin 0 → ℝ)) (r := Fin.elim0) ⟨by norm_num, by norm_num⟩
+    (μ := 1 / 10) (l := (Fin.elim0 : Fin 0 → ℝ)) (r := Fin.elim0)
     ⟨by norm_num, by norm_num⟩ (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0)
     (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0)
     (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0)).2.2.2.2

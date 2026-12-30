@@ -8,8 +8,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.RepresentationTheory.TateShapiroWanted
-import all WantedExt.RepresentationTheory.TateShapiroWanted
+public import MathlibExt.RepresentationTheory.TateShapiro
+
+/-!
+# Restriction and corestriction on Tate cohomology
+
+This target uses the Shapiro isomorphism to compare cohomology across a subgroup inclusion.
+-/
 
 @[expose] public noncomputable section
 
@@ -29,14 +34,12 @@ corestriction is inverse Shapiro followed by the map induced by the counit of
 components are `k`-linear. The existential `hsh` asserts the prerequisite's statement and
 selects its compatible Shapiro family; the prerequisite is not assumed as a hypothesis.
 
-Sources: J. S. Milne, *Class Field Theory*, version 4.03 (2020), Chapter II, §3, p. 79,
-Examples 1.27(b) and 1.29, pp. 69–70, https://www.jmilne.org/math/CourseNotes/CFT.pdf;
-J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
-edition, version 2.3 (May 2020), Chapter I, §6, pp. 63–64,
-https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/. -/
+Source: [J. S. Milne, *Class Field Theory*, version 4.03 (2020)
+(Ch. II, §3, p. 79; Examples 1.27(b) and 1.29, pp. 69–70)][milne2020classfield]
+(not read; unverified). -/
 public theorem_wanted restriction_corestriction (k G : Type u) [CommRing k] [Group G]
     [Fintype G] (H : Subgroup G) :
-    ∃ hsh : ProofWanted.Stmt (TateShapiroWanted.shapiro k G H),
+    ∃ hsh : type_of% (TateShapiroWanted.shapiro k G H),
       ∃ res : ∀ n : ℤ, tateCohomologyFunctor (R := k) (G := G) n ⟶
           Rep.resFunctor.{u} H.subtype ⋙ tateCohomologyFunctor (R := k) (G := H) n,
         ∃ cor : ∀ n : ℤ,

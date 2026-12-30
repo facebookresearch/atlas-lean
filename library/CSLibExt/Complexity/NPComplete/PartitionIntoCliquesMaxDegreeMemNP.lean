@@ -34,7 +34,7 @@ including all singletons. Conversely, choose one representative per nonempty blo
 Each pair is an edge in one orientation, so the list is short. The verifier counts occurrences
 of each endpoint in the two columns of the edge list together to check the degree bound. It
 normalizes both columns before counting, since distinct bit strings can encode the same number.
-The restriction `3 ≤ k` sets the range of the problem; the verifier works for any fixed `k`.
+The verifier works for any fixed `k`; NP-completeness needs `k ≥ 3`.
 -/
 
 @[expose] public section
@@ -498,8 +498,8 @@ private theorem mem_NP_for_bound (k : ℕ) :
         exact ⟨hg, feasible_of_stars hg.1 hs he⟩
 
 /-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
-`k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+`k : ℕ`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) :
     partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP :=
   mem_NP_for_bound k
 

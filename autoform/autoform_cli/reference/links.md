@@ -1,25 +1,26 @@
 # Annotations in blueprint/links/
 
-`blueprint/links/` holds [literature-links](https://github.com/mathlib-initiative/literature-links)
-1.0.2 annotations in `.json` (one each) or JSON Lines files, with optional
-`_defaults.json` folder defaults; render never publishes it. An annotation whose
-subject names a whole roadmap article, as `../../roadmap/result.md` does from
-`links/roadmap/result.jsonl`, carries that article's facts. Its frontmatter
-holds only the settings `open_statements`, `tracks_lean`, `published` and
-`coverage_list_limit`; every load warns once about the articles whose
-frontmatter holds a fact, which it does not read; render refuses while one
-does. `links/roadmap/_defaults.json`, as
-`{"object": {"type": "lean", "uri": "../../.."}}`, makes every end without a
-`uri` the project's, so an end needs only its `location`.
+An article's checked [facts](blueprint-format.md#assertions-and-derived-status) go here, never
+in frontmatter, as [literature-links](https://github.com/mathlib-initiative/literature-links)
+1.0.2 annotations: one per `.json` file, or one a line in a `.jsonl` file. The `subject` names
+the article, without a fragment. Each entry in `object` is an end, which takes a missing `type`
+or `uri` from `links/roadmap/_defaults.json`. Where that holds
+`{"object": {"type": "lean", "uri": "../../.."}}`, `links/roadmap/result.jsonl` may hold:
 
-| Annotation | Fact |
-| --- | --- |
-| a `lean` end whose `uri` is the project, the blueprint's parent folder | `lean:`, each end's `location.declaration`, the credited one first: the end with `role` `states`, or the only end if it has no role; a module catalog credits every end |
-| `status` `formalized`, `stated` or `retracted`, beside a credited end and no other Lean end with `role` `states` | `statement: formalized` with `proof: formalized` unless `kind` is a definition's or `axiom`; `statement: formalized`; `statement: retracted` |
-| `kind`, and `id` when it starts with `af_` | `declaration:` as written, and `article_id:` |
-| `extensions["org.autoform"]`: `origin`, `not_ready`, `mathlib`, `discussion`, `review_approved`, `area`, `catalog`, `navigation` | the same keys; `not_ready` and `mathlib` are JSON booleans |
-| a `lean` end whose `uri` is `https://github.com/leanprover-community/mathlib4` | `mathlib_declaration:`, and `mathlib_file:` from the first end's `module` |
+```json
+{"subject":[{"type":"generic","uri":"../../roadmap/result.md"}],"id":"af_0123456789abcdef01234567","kind":"theorem","status":"formalized","object":[{"location":{"declaration":"Ns.main"},"role":"states"}],"extensions":{"org.autoform":{"origin":"cited"}}}
+```
 
-Loading never refuses a vault over the folder: every fact it leaves out draws a
-counted warning saying why. It checks only the fields it reads; `check` adds
-literature-links' validation.
+- `kind` is the `declaration`, and `id`, when it starts with `af_`, the `article_id`.
+- Each `lean` end whose `uri` is the project, the blueprint's parent folder, gives a `lean`
+  name. The one with `role` `states` takes the credit, or the only one if it has no role.
+- A module catalog takes no credit, and needs none: its `status` covers every end.
+- Otherwise `status` needs a credited end and no other Lean end with `role` `states`. `stated`
+  is `statement: formalized`, `retracted` is `statement: retracted`, and `formalized` adds
+  `proof: formalized` to the first, unless `kind` is `axiom` or a definition's.
+- A `lean` end whose `uri` is `https://github.com/leanprover-community/mathlib4` gives a
+  `mathlib_declaration` name and, from the first one's `module`, the `mathlib_file`.
+- `extensions["org.autoform"]` holds `origin`, `discussion`, `review_approved`, `area`,
+  `catalog` and `navigation`, and `not_ready` and `mathlib` as JSON booleans.
+
+A fact that cannot be used is left out with a warning. One in frontmatter makes `render` fail.

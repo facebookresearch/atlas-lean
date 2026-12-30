@@ -13,19 +13,19 @@ import MathlibExt.NumberTheory.JosephusJosephusAddEqOfLe
 open MetaMathlibExt MathlibExt.NumberTheory.JosephusWanted
 
 private theorem josephus_three_three : josephus 3 3 = 2 := by
-  rw [josephus_succ 3 2 (by decide) (by decide),
-    josephus_succ 3 1 (by decide) (by decide), josephus_one 3]
+  rw [josephus_succ 3 2,
+    josephus_succ 3 1, josephus_one 3]
 
 -- Compute both sides at the first wrap, without using the new theorem.
 example : josephus 3 (3 + 1) = josephus 3 3 + 3 * 1 - (3 + 1) := by
   calc
     josephus 3 (3 + 1) = 1 := by
-      rw [josephus_succ 3 3 (by decide) (by decide), josephus_three_three]
+      rw [josephus_succ 3 3, josephus_three_three]
     _ = josephus 3 3 + 3 * 1 - (3 + 1) := by rw [josephus_three_three]
 
 -- With more than one wrap, subtracting the circle size once gives the wrong answer.
 example : josephus 4 (1 + 1) ≠ josephus 4 1 + 4 * 1 - (1 + 1) := by
-  rw [josephus_succ 4 1 (by decide) (by decide), josephus_one 4]
+  rw [josephus_succ 4 1, josephus_one 4]
   decide
 
 example : josephus 3 (3 + 1) = josephus 3 3 + 3 * 1 - (3 + 1) := by

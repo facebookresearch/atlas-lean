@@ -61,13 +61,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted partitionIntoCliquesCubicPlanar_mem_NP :
     partitionIntoCliquesCubicPlanarDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PARTITION INTO CLIQUES on planar cubic graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Cerioli, Faria, Ferreira, Martinhon, Protti and Reed
-(2008); Garey and Johnson (1979), [GT15]. -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesCubicPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoCliquesCubicPlanarDec
-
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesCubicPlanar

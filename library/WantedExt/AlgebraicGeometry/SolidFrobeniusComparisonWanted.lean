@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Condensed.SolidFpUnitFunctor
 public import MathlibExt.Condensed.SolidFpUnitHomFunctor
 public import MathlibExt.Condensed.DiamondEtaleCoefficientOperations
 
@@ -19,8 +20,9 @@ Frobenius is its literal p-th-power map. Geometric extension, the
 coefficient unit, all module actions, full mapping fibres and the Hom
 adjunction are normalized against the prescribed native source maps.
 
-`MathlibExt.Condensed.SolidFpUnitHomFunctor` implements `fpUnitHomFunctor`.
-The local RH adjunction below takes the unit-Hom functor as a parameter.
+Given the models requested below, `fpUnitFunctor` and `fpUnitHomFunctor`
+construct the coefficient-unit and unit-Hom functors. The local RH
+adjunction still takes these functors as parameters.
 
 The local source is the actual Fp function ring on a strictly totally
 disconnected original chart. Full faithfulness and the perfect-object
@@ -74,42 +76,16 @@ realization and full Hom adjunction. -/
 public def_wanted discreteUnitInduction (M : TorsionModel p P π) :
     UnitInductionModel p P π M
 
-/-- The compact linearization is fixed by the actual geometric unit mate. -/
-public def_wanted compactFrobeniusUnit (M : TorsionModel p P π)
-    (F : FrobeniusModel p P π h M) (hF : IsGeometricallyNormalized p P π F)
-    (U : UnitInductionModel p P π M) : CompactUnit p P π h M F U
-
 /-- The actual almost-local coefficient phi unit retains its
 localization and linearization square. -/
 public def_wanted almostFrobeniusUnit (M : TorsionModel p P π)
     (F : FrobeniusModel p P π h M) (U : UnitInductionModel p P π M)
     (A : CompactUnit p P π h M F U) : AlmostUnit p P π h M F U A
 
-/-- The enhancement fixes complete native fibre Homs and every signed composition component. -/
-public def_wanted phiEnhancement (M : TorsionModel p P π)
-    (F : FrobeniusModel p P π h M) : Enhancement p P π h M F
-
-/-- The actual clopen-idempotent coefficient map on a qualified disconnected chart, for a
-pseudouniformizer dividing `p` (without `π ∣ p` no unital map to `A⁺/π` from an `𝔽_p`-algebra
-exists; Mann, Defs. 3.9.10, 3.9.21). -/
-public def_wanted localFpScalars (hdiv : π.element ∣ (p : P.pair.plus))
-    (hP : IsStrictlyTotallyDisconnected p P) : FpScalarModel p P π
-
-/-- The clopen-idempotent coefficient map `localFpScalars` for the pseudouniformizer $\pi$ of the
-strictly totally disconnected affine untilting $P$ (`hP`), applied to the divisibility hypothesis
-$\pi \mid p$ (`hdiv`). -/
-private def check_localFpScalars (hdiv : π.element ∣ (p : P.pair.plus))
-    (hP : IsStrictlyTotallyDisconnected p P) : DefWanted (FpScalarModel p P π) :=
-  localFpScalars p P π hdiv hP
-
 variable (M : TorsionModel p P π) (F : FrobeniusModel p P π h M)
   (E : Enhancement p P π h M F) (U : UnitInductionModel p P π M)
   (A : CompactUnit p P π h M F U) (V : AlmostUnit p P π h M F U A)
   (S : FpScalarModel p P π)
-
-/-- The coefficient-unit functor has its actual scalar first component
-and zero homotopy component. -/
-public def_wanted fpUnitFunctor : UnitFunctor p P π h M F E U A V S
 
 variable (B : UnitFunctor p P π h M F E U A V S) (R : UnitHomFunctor p P π h M F B)
 
@@ -123,10 +99,6 @@ variable (L : RHPModel p P π h M F B R)
 /-- The actual local RH Hom maps are quasi-isomorphisms in all degrees. -/
 public theorem_wanted localRHFullyFaithful (hP : IsStrictlyTotallyDisconnected p P) :
     IsFullyFaithful p P π h M F L
-
-/-- Perfect discrete local Fp modules have weakly almost perfect actual underlying phi modules. -/
-public theorem_wanted localRHPerfect (hP : IsStrictlyTotallyDisconnected p P) :
-    PreservesPerfect p P π h M F L
 
 /-- Every source-perfect phi object is in the actual perfect Fp comparison image. -/
 public theorem_wanted localRHEssentiallyPerfect (hP : IsStrictlyTotallyDisconnected p P) :

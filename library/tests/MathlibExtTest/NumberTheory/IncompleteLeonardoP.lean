@@ -28,4 +28,4 @@ example : incompleteLeonardoP 2 9 2 = 52 ∧ incompleteLeonardoP 2 9 3 = 55 := b
 example (p : ℕ) (hp : 1 ≤ p) :
     incompleteLeonardoP p (p + 1) 2 =
       incompleteLeonardoP p p 2 + incompleteLeonardoP p 0 1 + p := by
-  simpa using incompleteLeonardoP_succ p (p + 1) 1 hp (by omega) (by simp)
+  simpa using incompleteLeonardoP_succ p (p + 1) 1 (by omega)

@@ -29,11 +29,13 @@ open scoped Topology ENNReal
 
 namespace ScaleInvariantOscillation
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {E : Type*} [TopologicalSpace E] [Zero E] [SMulWithZero ℝ E] [ContinuousSMul ℝ E]
 
 /-- **Every neighbourhood of the origin sees the full range of a scale-invariant function.**
-Let $E$ be a real normed space and $f:E\to A$ any function satisfying $f(tx)=f(x)$ for every
-$x$ and every real $t>0$. For every neighbourhood $N$ of zero, $f(N)=f(E)$.
+Let $E$ be a topological space with a zero and a continuous real scalar multiplication satisfying
+$t\cdot 0=0$ and $0\cdot x=0$, and let $f:E\to A$ be any function satisfying $f(tx)=f(x)$ for
+every $x$ and every real $t>0$. For every neighbourhood $N$ of zero, $f(N)=f(E)$. A real normed
+space, such as the plane $\mathbb{R}^2$, is the special case.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.4, Exercise
 10.4.10, p. 122, poses the oscillation problem for a particular planar quotient. This general
@@ -51,9 +53,11 @@ theorem image_nhds_eq_range {A : Type*} {f : E → A} (hf : ∀ (r : ℝ), 0 < r
   exact ⟨r • x, hmem, hf r hr x⟩
 
 /-- **Origin oscillation of a function constant on positive rays.**
-For a function $f$ on a real normed space with values in a pseudo extended metric space, if
+For a function $f$ with values in a pseudo extended metric space, on a topological space with a
+zero and a continuous real scalar multiplication satisfying $t\cdot 0=0$ and $0\cdot x=0$, if
 $f(tx)=f(x)$ for every $t>0$, its oscillation at zero is the extended diameter of its range.
-The value at the origin is included when computing this diameter.
+The value at the origin is included when computing this diameter. A real normed space is the
+special case.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.4, Exercise
 10.4.10, p. 122, poses the planar example. The scale-invariant diameter formula is derived here. -/

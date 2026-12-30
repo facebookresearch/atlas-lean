@@ -132,6 +132,18 @@ private theorem interpPoly_spec_aux (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1) (r k
   have hpow3 : (q : ℝ) ^ (k * (k - 1) / 2) ≠ 0 := pow_ne_zero _ hq0.ne'
   field_simp
 
+/-- **Polynomial interpolation of weighted $q$-falling factorial sums.** Let $q > 0$ be real
+with $q \ne 1$ and let $r$ be a positive integer. For real $x$ write $[x]=(q^x-1)/(q-1)$.
+There is a family of real polynomials $(P_k)_{k \ge 0}$ such that for all nonnegative integers
+$k$ and $N$, with empty sums equal to $0$ and empty products equal to $1$,
+
+$$P_k(q^N) = q^{k(k-1)/2} \sum_{0 \le i < N} q^{ir} \prod_{0 \le j < k} [i-j].$$ -/
+public theorem exists_qFalling_sum_interpolant (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
+    (r : ℕ) (hr : 0 < r) :
+    ∃ P : ℕ → Polynomial ℝ, ∀ k N : ℕ, (P k).eval (q ^ N) = q ^ (k * (k - 1) / 2) *
+      ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) :=
+  ⟨interpPoly q r, fun k N => interpPoly_spec_aux q hq0 hq1 r k N hr⟩
+
 private theorem poly_eq_aux (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1) (r k : ℕ) (hr : 0 < r)
     (P : Polynomial ℝ)
     (hP : ∀ N : ℕ, 0 < N → P.eval (q ^ N) = q ^ (k * (k - 1) / 2) *

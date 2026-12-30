@@ -18,3 +18,6 @@ Population models of cells in tissue and disease: bone-cell dynamics, CAR T-cell
 - [Self-renewal-structured clonal selection](../../structured-population-models-and-demography/phenotype-structured-population-models/self-renewal-structured-clonal-selection/README.md)
 - [Stochastic models of ovarian follicle activation](stochastic-models-of-ovarian-follicle-activation/README.md)
 - [Multidrug resistance with immune response](multidrug-resistance-with-immune-response/README.md)
+- [CAR T-cell and lymphoma dynamics](vector-field.md)
+- [Equilibria of the CAR T-cell field](equilibrium-iff.md)
+- [Real and nonnegative lymphoma loads](coexistence-roots.md)

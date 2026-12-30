@@ -104,17 +104,6 @@ private theorem digitSqSum_pow_mul (k y : ℕ) :
   have h := digitSqSum_add_pow_mul k 0 y h0
   simpa [digitSqSum_zero] using h
 
-private theorem digitSqSum_nines (k : ℕ) : digitSqSum (10 ^ k - 1) = 81 * k := by
-  induction k with
-  | zero => simp [digitSqSum_zero]
-  | succ k ih =>
-    have hge : (1 : ℕ) ≤ 10 ^ k := Nat.one_le_pow k 10 (by norm_num)
-    have heq : 10 ^ (k + 1) - 1 = 10 * (10 ^ k - 1) + 9 := by
-      have hps : 10 ^ (k + 1) = 10 * 10 ^ k := by rw [Nat.pow_succ']
-      omega
-    rw [heq, digitSqSum_ten_mul_add _ _ (by norm_num), ih]
-    ring
-
 private theorem digitSqSum_le_of_lt_pow (n : ℕ) : ∀ (x : ℕ), x < 10 ^ n →
     digitSqSum x ≤ 81 * n := by
   induction n with

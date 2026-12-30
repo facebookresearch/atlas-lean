@@ -942,15 +942,17 @@ private theorem rqPushDirect_le {nD K nC : ℕ} (M : RQMachine nD K nC) (s : RQS
     (st : List (RQSym nD K nC) × List Bool × List Bool) : List Bool :=
   st.1.flatMap (rqCode M) ++ code5 31 ++ delimit st.2.1 ++ st.2.2
 
+private theorem rqFlatMap_code_length {nD K nC : ℕ} (M : RQMachine nD K nC)
+    (l : List (RQSym nD K nC)) : (l.flatMap (rqCode M)).length = 5 * l.length := by
+  induction l with
+  | nil => simp
+  | cons _ l ih => simp [List.flatMap_cons, rqCode, length_code5, ih]; omega
+
 theorem rqFlat_length {nD K nC : ℕ} (M : RQMachine nD K nC)
     (q : List (RQSym nD K nC)) (rem out : List Bool) :
     (rqFlat M (q, rem, out)).length = 5 * q.length + 5 + (2 * rem.length + 1) + out.length := by
-  have hfl : ∀ l : List (RQSym nD K nC), (l.flatMap (rqCode M)).length = 5 * l.length := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons _ l ih => simp [List.flatMap_cons, rqCode, length_code5, ih]; omega
-  simp only [rqFlat, List.length_append, hfl, length_code5, length_delimit, Nat.add_assoc]
+  simp only [rqFlat, List.length_append, rqFlatMap_code_length, length_code5, length_delimit,
+    Nat.add_assoc]
 
 private inductive RQQ (nD K nC : ℕ)
   | front (buf : Buf5)
@@ -962,25 +964,31 @@ private inductive RQQ (nD K nC : ℕ)
   | copy (tag : RQTag nD K)
   deriving DecidableEq, Fintype
 
+private def rqFrontDone {nD K nC : ℕ} (M : RQMachine nD K nC) (n : Fin 32) :
+    RQQ nD K nC × List Bool :=
+  match rqOfFin M n with
+  | none => (.remM .none, code5 31)
+  | some s => (.body s none false false .b0, [])
+
+private def rqBodyDone {nD K nC : ℕ} (M : RQMachine nD K nC) (s : RQSym nD K nC)
+    (mp : Option (RQPhase K nC)) (sawA sawB : Bool) (n : Fin 32) : RQQ nD K nC × List Bool :=
+  match rqOfFin M n with
+  | none =>
+    match s with
+    | .inr (.ctrl c) =>
+      if M.readsBit c then (.popM c, [])
+      else (.remM .none, (M.pushCtrl c sawA sawB).flatMap (rqCode M) ++ code5 31)
+    | _ =>
+      (.remM (rqTagOf s mp), (rqPushDirect M s mp sawA sawB).flatMap (rqCode M) ++ code5 31)
+  | some t =>
+    (.body s (mp.or (rqSymMk t)) (sawA || t == .inl M.flagA) (sawB || t == .inl M.flagB) .b0,
+      rqCode M (M.rewrite s t))
+
 private def rqRaw {nD K nC : ℕ} (M : RQMachine nD K nC) :
     RQQ nD K nC → Bool → RQQ nD K nC × List Bool
-  | .front buf, b => feed5 RQQ.front (fun n =>
-      match rqOfFin M n with
-      | none => (.remM .none, code5 31)
-      | some s => (.body s none false false .b0, [])) buf b
-  | .body s mp sawA sawB buf, b => feed5 (RQQ.body s mp sawA sawB) (fun n =>
-      match rqOfFin M n with
-      | none =>
-        match s with
-        | .inr (.ctrl c) =>
-          if M.readsBit c then (.popM c, [])
-          else (.remM .none, (M.pushCtrl c sawA sawB).flatMap (rqCode M) ++ code5 31)
-        | _ =>
-          (.remM (rqTagOf s mp),
-            (rqPushDirect M s mp sawA sawB).flatMap (rqCode M) ++ code5 31)
-      | some t =>
-        (.body s (mp.or (rqSymMk t)) (sawA || t == .inl M.flagA) (sawB || t == .inl M.flagB) .b0,
-          rqCode M (M.rewrite s t))) buf b
+  | .front buf, b => feed5 RQQ.front (rqFrontDone M) buf b
+  | .body s mp sawA sawB buf, b =>
+    feed5 (RQQ.body s mp sawA sawB) (rqBodyDone M s mp sawA sawB) buf b
   | .popM c, true => (.popB c, [])
   | .popM c, false => (.copy .none, (M.onBit c none).flatMap (rqCode M) ++ code5 31 ++ [false])
   | .popB c, b => (.remM .none, (M.onBit c (some b)).flatMap (rqCode M) ++ code5 31)
@@ -992,12 +1000,6 @@ private def rqRaw {nD K nC : ℕ} (M : RQMachine nD K nC) :
 private def rqFin {nD K nC : ℕ} (M : RQMachine nD K nC) : RQQ nD K nC → List Bool
   | .copy tag => rqTagWord M tag
   | _ => []
-
-private theorem rqFlatMap_code_length {nD K nC : ℕ} (M : RQMachine nD K nC)
-    (l : List (RQSym nD K nC)) : (l.flatMap (rqCode M)).length = 5 * l.length := by
-  induction l with
-  | nil => simp
-  | cons _ l ih => simp [List.flatMap_cons, rqCode, length_code5, ih]; omega
 
 private theorem rqScan_length_le {nD K nC : ℕ} (M : RQMachine nD K nC) (l : List Bool) :
     (scan (rqRaw M) (rqFin M) (.front .b0) l).length ≤
@@ -1016,7 +1018,7 @@ private theorem rqScan_length_le {nD K nC : ℕ} (M : RQMachine nD K nC) (l : Li
   · intro q b
     cases q with
     | front buf =>
-      cases buf <;> dsimp only [rqRaw, feed5, pot, Buf5.len]
+      cases buf <;> dsimp only [rqRaw, feed5, rqFrontDone, pot, Buf5.len]
       · simp
       · simp
       · simp
@@ -1025,7 +1027,7 @@ private theorem rqScan_length_le {nD K nC : ℕ} (M : RQMachine nD K nC) (l : Li
         | none => simp only [length_code5]; omega
         | some s => simp only [List.length_nil]; omega
     | body s mp sawA sawB buf =>
-      cases buf <;> dsimp only [rqRaw, feed5, pot, Buf5.len]
+      cases buf <;> dsimp only [rqRaw, feed5, rqBodyDone, pot, Buf5.len]
       · simp
       · simp
       · simp
@@ -1101,26 +1103,12 @@ private theorem rqScan_body {nD K nC : ℕ} (M : RQMachine nD K nC) (s : RQSym n
             (sawB || rest.any (· == .inl M.flagB))).flatMap (rqCode M) ++
             code5 31 ++ delimit rem ++
             (out ++ rqTagWord M (rqTagOf s (mp.or (rqMark rest)))) := by
-  let doneB (mp : Option (RQPhase K nC)) (sawA sawB : Bool) :
-      Fin 32 → RQQ nD K nC × List Bool := fun n =>
-    match rqOfFin M n with
-    | none =>
-      match s with
-      | .inr (.ctrl c) =>
-        if M.readsBit c then (.popM c, [])
-        else (.remM .none, (M.pushCtrl c sawA sawB).flatMap (rqCode M) ++ code5 31)
-      | _ =>
-        (.remM (rqTagOf s mp),
-          (rqPushDirect M s mp sawA sawB).flatMap (rqCode M) ++ code5 31)
-    | some t =>
-      (.body s (mp.or (rqSymMk t)) (sawA || t == .inl M.flagA) (sawB || t == .inl M.flagB) .b0,
-        rqCode M (M.rewrite s t))
   induction rest generalizing mp sawA sawB with
   | nil =>
     simp only [List.flatMap_nil, List.nil_append, List.map_nil, rqMark, Option.or_none,
       List.any_nil, Bool.or_false, List.append_assoc]
-    rw [scan_feed5 (mk := RQQ.body s mp sawA sawB) (done := doneB mp sawA sawB) (fun _ _ => rfl)]
-    dsimp only [doneB]
+    rw [scan_feed5 (RQQ.body s mp sawA sawB) (rqBodyDone M s mp sawA sawB) (fun _ _ => rfl)]
+    dsimp only [rqBodyDone]
     rw [rqOfFin_end]
     dsimp only
     rcases s with d | (k | c)
@@ -1134,8 +1122,8 @@ private theorem rqScan_body {nD K nC : ℕ} (M : RQMachine nD K nC) (s : RQSym n
       · simp [hrb, rqScan_remM, rqTagWord, List.append_assoc]
   | cons t rest ih =>
     simp only [List.flatMap_cons, List.append_assoc, rqCode]
-    rw [scan_feed5 (mk := RQQ.body s mp sawA sawB) (done := doneB mp sawA sawB) (fun _ _ => rfl)]
-    dsimp only [doneB]
+    rw [scan_feed5 (RQQ.body s mp sawA sawB) (rqBodyDone M s mp sawA sawB) (fun _ _ => rfl)]
+    dsimp only [rqBodyDone]
     rw [rqOfFin_toFin]
     dsimp only
     have ih' := ih (mp.or (rqSymMk t)) (sawA || t == .inl M.flagA) (sawB || t == .inl M.flagB)
@@ -1155,20 +1143,16 @@ private theorem rqScan_body {nD K nC : ℕ} (M : RQMachine nD K nC) (s : RQSym n
 private theorem rqScan_flat {nD K nC : ℕ} (M : RQMachine nD K nC)
     (st : List (RQSym nD K nC) × List Bool × List Bool) :
     scan (rqRaw M) (rqFin M) (.front .b0) (rqFlat M st) = rqFlat M (rqStep M st) := by
-  let doneF : Fin 32 → RQQ nD K nC × List Bool := fun n =>
-    match rqOfFin M n with
-    | none => (.remM .none, code5 31)
-    | some s => (.body s none false false .b0, [])
   obtain ⟨q, rem, out⟩ := st
   cases q with
   | nil =>
     simp only [rqFlat, List.flatMap_nil, List.nil_append, rqStep, List.append_assoc]
-    rw [scan_feed5 (mk := RQQ.front) (done := doneF) (fun _ _ => rfl)]
-    simp [doneF, rqOfFin_end, rqScan_remM, rqTagWord]
+    rw [scan_feed5 RQQ.front (rqFrontDone M) (fun _ _ => rfl)]
+    simp [rqFrontDone, rqOfFin_end, rqScan_remM, rqTagWord]
   | cons s rest =>
     simp only [rqFlat, List.flatMap_cons, List.append_assoc, rqCode]
-    rw [scan_feed5 (mk := RQQ.front) (done := doneF) (fun _ _ => rfl)]
-    dsimp only [doneF]
+    rw [scan_feed5 RQQ.front (rqFrontDone M) (fun _ _ => rfl)]
+    dsimp only [rqFrontDone]
     rw [rqOfFin_toFin]
     dsimp only
     have hb := rqScan_body M s none false false rest rem out
@@ -1674,88 +1658,56 @@ private theorem grid_rot_inc {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ
     simp only [List.append_assoc, List.cons_append, List.nil_append] at h1 hpop hrot2 ⊢
     rw [h1, hpop, hrot2]
 
+private def gridCell {K : ℕ} (spec : Fin (K + 1) → ℕ × ℕ × ℕ) (a b : ℕ) : List Bool :=
+  (List.finRange (K + 1)).flatMap fun k =>
+    uNum ((spec k).1 * a + (spec k).2.1 * b + (spec k).2.2)
+
+private theorem grid_emit_cell {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ × ℕ × ℕ)
+    {xs : List (RQSym 4 K 6)} (hxs : RQNoMk xs) (out : List Bool) :
+    (rqStep (gridMachine hK spec))^[(K + 1) * (xs.length + 1)] (xs ++ [.inr (.emit 0)], [], out) =
+      (xs ++ [.inr (.ctrl 2)], [],
+        out ++ gridCell spec (xs.count (.inl 0)) (xs.count (.inl 2))) := by
+  simpa [gridMachine, gridCell, Fin.sum_univ_four] using
+    rqStep_emitAll (gridMachine hK spec) (fun d _ => by fin_cases d <;> rfl)
+      (fun d _ => by fin_cases d <;> rfl) hxs [] out
+
+-- With no cells left, the machine has already selected the reset phase.
 private theorem grid_inner {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ × ℕ × ℕ) :
     ∀ (rem_b : ℕ) (xs : List (RQSym 4 K 6)) (out : List Bool), RQNoMk xs →
-      xs.count (.inl 3) = rem_b → 0 < rem_b →
+      xs.count (.inl 3) = rem_b →
       ∃ xs' t, RQNoMk xs' ∧ xs'.length = xs.length ∧
         xs'.count (.inl 0) = xs.count (.inl 0) ∧ xs'.count (.inl 1) = xs.count (.inl 1) ∧
         xs'.count (.inl 2) = xs.count (.inl 2) + rem_b ∧ xs'.count (.inl 3) = 0 ∧
         t ≤ rem_b * (K + 4) * (xs.length + 1) ∧
-        (rqStep (gridMachine hK spec))^[t] (xs ++ [.inr (.emit 0)], [], out) =
-          (xs' ++ [.inr (.ctrl 4)], [],
-            out ++ (List.range rem_b).flatMap fun j =>
-              (List.finRange (K + 1)).flatMap fun k =>
-                uNum ((spec k).1 * xs.count (.inl 0) +
-                  (spec k).2.1 * (xs.count (.inl 2) + j) + (spec k).2.2))
-  | 0, _, _, _, _, hpos => absurd hpos (Nat.lt_irrefl 0)
-  | 1, xs, out, hxs, hbr, _ => by
+        (rqStep (gridMachine hK spec))^[t]
+            (xs ++ [.inr (if 0 < rem_b then .emit 0 else .ctrl 4)], [], out) =
+          (xs' ++ [.inr (.ctrl 4)], [], out ++ (List.range rem_b).flatMap fun j =>
+            gridCell spec (xs.count (.inl 0)) (xs.count (.inl 2) + j))
+  | 0, xs, out, hxs, hbr => by
+    exact ⟨xs, 0, hxs, rfl, rfl, rfl, rfl, hbr, Nat.zero_le _, by simp⟩
+  | rem_b + 1, xs, out, hxs, hbr => by
     let M := gridMachine hK spec
+    let w0 := gridCell spec (xs.count (.inl 0)) (xs.count (.inl 2))
     have hmem : (Sum.inl 3 : RQSym 4 K 6) ∈ xs := List.count_pos_iff.mp (by omega)
-    have h1 := rqStep_emitAll M (fun d _ => by fin_cases d <;> rfl)
-      (fun d _ => by fin_cases d <;> rfl) hxs [] out
-    have hsum_eq : ∀ k : Fin (K + 1),
-        (∑ d : Fin 4, M.coeff k d * xs.count (.inl d)) + M.const k =
-          (spec k).1 * xs.count (.inl 0) + (spec k).2.1 * xs.count (.inl 2) + (spec k).2.2 :=
-      fun k => by simp [M, gridMachine, Fin.sum_univ_four]
-    simp_rw [hsum_eq] at h1
-    let w0 := (List.finRange (K + 1)).flatMap fun k =>
-      uNum ((spec k).1 * xs.count (.inl 0) + (spec k).2.1 * xs.count (.inl 2) + (spec k).2.2)
-    obtain ⟨xs', hxs', hlen, hoth, hb, hbr', h2⟩ :=
-      grid_rot_inc hK spec 3 2 2 3 (Or.inl ⟨rfl, rfl, rfl, rfl⟩) hxs hmem (out ++ w0)
-    have hbr0 : xs'.count (.inl 3) = 0 := by omega
-    have hnoBr : xs'.any (· == .inl 3) = false := by
-      rw [Bool.eq_false_iff, ne_eq, List.any_eq_true]
-      rintro ⟨s, hs, hEq⟩
-      have : s = .inl 3 := beq_iff_eq.mp hEq
-      subst this; have := List.count_pos_iff.mpr hs; omega
-    have h3 : rqStep M (.inr (.ctrl 3) :: xs', [], out ++ w0) =
-        (xs' ++ [.inr (.ctrl 4)], [], out ++ w0) := by
-      simp [M, rqStep, gridMachine, hnoBr]
-    have h1' : (rqStep M)^[(K + 1) * (xs.length + 1)] (xs ++ [.inr (.emit 0)], [], out) =
-        (xs ++ [.inr (.ctrl 2)], [], out ++ w0) := h1
-    refine ⟨xs', 1 + xs.length + (K + 1) * (xs.length + 1), hxs', hlen,
-      hoth 0 (by decide) (by decide), hoth 1 (by decide) (by decide), hb, hbr0, by nlinarith, ?_⟩
-    rw [Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_one, h1', h2, h3]
-    simp [w0]
-  | rem_b + 2, xs, out, hxs, hbr, _ => by
-    let M := gridMachine hK spec
-    have hmem : (Sum.inl 3 : RQSym 4 K 6) ∈ xs := List.count_pos_iff.mp (by omega)
-    have h1 := rqStep_emitAll M (fun d _ => by fin_cases d <;> rfl)
-      (fun d _ => by fin_cases d <;> rfl) hxs [] out
-    have hsum_eq : ∀ k : Fin (K + 1),
-        (∑ d : Fin 4, M.coeff k d * xs.count (.inl d)) + M.const k =
-          (spec k).1 * xs.count (.inl 0) + (spec k).2.1 * xs.count (.inl 2) + (spec k).2.2 :=
-      fun k => by simp [M, gridMachine, Fin.sum_univ_four]
-    simp_rw [hsum_eq] at h1
-    let w0 := (List.finRange (K + 1)).flatMap fun k =>
-      uNum ((spec k).1 * xs.count (.inl 0) + (spec k).2.1 * xs.count (.inl 2) + (spec k).2.2)
-    have h1' : (rqStep M)^[(K + 1) * (xs.length + 1)] (xs ++ [.inr (.emit 0)], [], out) =
-        (xs ++ [.inr (.ctrl 2)], [], out ++ w0) := h1
     obtain ⟨xs₁, hxs₁, hlen₁, hoth₁, hb₁, hbr₁, h2⟩ :=
       grid_rot_inc hK spec 3 2 2 3 (Or.inl ⟨rfl, rfl, rfl, rfl⟩) hxs hmem (out ++ w0)
-    have hbr₁_eq : xs₁.count (.inl 3) = rem_b + 1 := by omega
-    have hhasBr : xs₁.any (· == .inl 3) = true := by
-      rw [List.any_eq_true]
-      exact ⟨.inl 3, List.count_pos_iff.mp (by omega), by simp⟩
+    have hbr₁_eq : xs₁.count (.inl 3) = rem_b := by omega
     have h3 : rqStep M (.inr (.ctrl 3) :: xs₁, [], out ++ w0) =
-        (xs₁ ++ [.inr (.emit 0)], [], out ++ w0) := by
-      simp [M, rqStep, gridMachine, hhasBr]
+        (xs₁ ++ [.inr (if 0 < rem_b then .emit 0 else .ctrl 4)], [], out ++ w0) := by
+      cases rem_b <;> simp [M, rqStep, gridMachine, ← List.count_pos_iff, hbr₁_eq]
     obtain ⟨xs', t', hxs', hlen', ha', har', hb', hbr', ht', h4⟩ :=
-      grid_inner hK spec (rem_b + 1) xs₁ (out ++ w0) hxs₁ hbr₁_eq (Nat.zero_lt_succ rem_b)
+      grid_inner hK spec rem_b xs₁ (out ++ w0) hxs₁ hbr₁_eq
     have ha₁ := hoth₁ 0 (by decide) (by decide)
     have har₁ := hoth₁ 1 (by decide) (by decide)
     refine ⟨xs', t' + (1 + xs.length + (K + 1) * (xs.length + 1)), hxs', hlen'.trans hlen₁,
       ha'.trans ha₁, har'.trans har₁, by omega, hbr', ?_, ?_⟩
     · rw [hlen₁] at ht'; nlinarith
-    · rw [Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_add_apply,
-        Function.iterate_one, h1', h2, h3, h4, List.append_assoc]
+    · rw [ite_eq_left (Nat.zero_lt_succ rem_b), Function.iterate_add_apply,
+        Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_one,
+        grid_emit_cell hK spec hxs, h2, h3, h4, List.append_assoc]
       congr 3
       conv_rhs => rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
-      simp only [w0, Nat.add_zero, ha₁, hb₁]
-      congr 1
-      refine List.flatMap_congr fun j _ => ?_
-      refine List.flatMap_congr fun k _ => ?_
-      congr 1; rw [Nat.succ_eq_add_one]; ring
+      simp only [w0, Nat.add_zero, ha₁, hb₁, Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm 1]
 
 private theorem grid_outer {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ × ℕ × ℕ) (B_steps : ℕ) :
     ∀ (rem_a : ℕ) (xs : List (RQSym 4 K 6)) (out : List Bool), RQNoMk xs →
@@ -1765,23 +1717,15 @@ private theorem grid_outer {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ �
           (xs', [], out ++ gridOut spec (xs.count (.inl 0)) rem_a B_steps)
   | 0, xs, out, hxs, har0, _, _ => by
     let M := gridMachine hK spec
-    have hnoA : xs.any (· == .inl 1) = false := by
-      rw [Bool.eq_false_iff, ne_eq, List.any_eq_true]
-      rintro ⟨s, hs, hEq⟩
-      have : s = .inl 1 := beq_iff_eq.mp hEq
-      subst this; have := List.count_pos_iff.mpr hs; omega
     have h1 : rqStep M (.inr (.ctrl 0) :: xs, [], out) = (xs, [], out) := by
-      simp [M, rqStep, gridMachine, hnoA]
+      simp [M, rqStep, gridMachine, ← List.count_pos_iff, har0]
     refine ⟨xs, 1, hxs,
       Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega), ?_⟩
     simpa [gridOut] using h1
   | rem_a + 1, xs, out, hxs, har, hb0, hbr => by
     let M := gridMachine hK spec
-    have hhasA : xs.any (· == .inl 1) = true := by
-      rw [List.any_eq_true]
-      exact ⟨.inl 1, List.count_pos_iff.mp (by omega), by simp⟩
     have hstep1 : rqStep M (.inr (.ctrl 0) :: xs, [], out) = (xs ++ [.inr (.ctrl 1)], [], out) := by
-      simp [M, rqStep, gridMachine, hhasA]
+      simp [M, rqStep, gridMachine, ← List.count_pos_iff, har]
     have hrotB : (rqStep M)^[xs.length] (xs ++ [.inr (.ctrl 1)], [], out) =
         (.inr (.ctrl 1) :: xs, [], out) := by
       have hpd1 : ∀ d : Fin 4, M.pushData d (some (.ctrl 1)) = [.inl d] := fun d => by
@@ -1793,13 +1737,8 @@ private theorem grid_outer {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ �
       simpa using hr
     cases B_steps with
     | zero =>
-      have hnoB : xs.any (· == .inl 3) = false := by
-        rw [Bool.eq_false_iff, ne_eq, List.any_eq_true]
-        rintro ⟨s, hs, hEq⟩
-        have : s = .inl 3 := beq_iff_eq.mp hEq
-        subst this; have := List.count_pos_iff.mpr hs; omega
       have hstep2 : rqStep M (.inr (.ctrl 1) :: xs, [], out) = (xs, [], out) := by
-        simp [M, rqStep, gridMachine, hnoB]
+        simp [M, rqStep, gridMachine, ← List.count_pos_iff, hbr]
       refine ⟨xs, 1 + xs.length + 1, hxs, ?_, ?_⟩
       · have : 2 ≤ (rem_a + 1 + 1) * (0 + 1) * (K + 8) := by
           have : 1 ≤ (rem_a + 1 + 1) * (0 + 1) := by omega
@@ -1809,18 +1748,14 @@ private theorem grid_outer {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ �
           hstep1, hrotB, hstep2]
         simp [gridOut]
     | succ B' =>
-      have hhasB : xs.any (· == .inl 3) = true := by
-        rw [List.any_eq_true]
-        exact ⟨.inl 3, List.count_pos_iff.mp (by omega), by simp⟩
       have hstep2 : rqStep M (.inr (.ctrl 1) :: xs, [], out) =
           (xs ++ [.inr (.emit 0)], [], out) := by
-        simp [M, rqStep, gridMachine, hhasB]
+        simp [M, rqStep, gridMachine, ← List.count_pos_iff, hbr]
       obtain ⟨xs₁, t₁, hxs₁, hlen₁, ha₁, har₁, hb₁, hbr₁, ht₁, hinner⟩ :=
-        grid_inner hK spec (B' + 1) xs out hxs hbr (Nat.zero_lt_succ B')
+        grid_inner hK spec (B' + 1) xs out hxs hbr
+      rw [ite_eq_left (Nat.zero_lt_succ B')] at hinner
       let w0 := (List.range (B' + 1)).flatMap fun j =>
-        (List.finRange (K + 1)).flatMap fun k =>
-          uNum ((spec k).1 * xs.count (.inl 0) +
-            (spec k).2.1 * (xs.count (.inl 2) + j) + (spec k).2.2)
+        gridCell spec (xs.count (.inl 0)) (xs.count (.inl 2) + j)
       let resetF : RQSym 4 K 6 → List (RQSym 4 K 6) := fun s => match s with
         | .inl d => M.pushData d (some (.ctrl 4)) | .inr _ => []
       let xs₂ := xs₁.flatMap resetF
@@ -1905,7 +1840,7 @@ private theorem grid_outer {K : ℕ} (hK : K < 20) (spec : Fin (K + 1) → ℕ �
         congr 3
         unfold gridOut
         conv_rhs => rw [List.range_succ_eq_map (n := rem_a), List.flatMap_cons, List.flatMap_map]
-        simp only [w0, hb0, Nat.zero_add, Nat.add_zero, ha₃, hc0₂, ha₁]
+        simp only [w0, gridCell, hb0, Nat.zero_add, Nat.add_zero, ha₃, hc0₂, ha₁]
         congr 1
         refine List.flatMap_congr fun i _ => ?_
         refine List.flatMap_congr fun j _ => ?_

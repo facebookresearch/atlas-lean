@@ -525,17 +525,17 @@ private theorem watson_unit_interval (f : ℝ → ℝ) (hcont : ContDiff ℝ ⊤
     have hlt : s < 1 := (abs_lt.mp hs).2
     have hmem : s ∈ Set.Ioc (0 : ℝ) 1 := ⟨hpos, le_of_lt hlt⟩
     simp only [Set.indicator_of_mem hmem]
-  have hconv : ∃ m₀ : ℝ, ∀ m ≥ m₀, MeasureTheory.IntegrableOn
-      (fun s : ℝ => Set.indicator (Set.Ioc (0 : ℝ) 1) f s * Real.exp (-m * s))
+  have hconv : ∃ m₀ : ℝ, MeasureTheory.IntegrableOn
+      (fun s : ℝ => Set.indicator (Set.Ioc (0 : ℝ) 1) f s * Real.exp (-m₀ * s))
       (Set.Ioi 0) := by
-    refine ⟨0, fun m _ => ?_⟩
-    have hFcont : Continuous (fun s : ℝ => f s * Real.exp (-m * s)) :=
+    refine ⟨0, ?_⟩
+    have hFcont : Continuous (fun s : ℝ => f s * Real.exp (-0 * s)) :=
       hcont.continuous.mul
         (Real.continuous_exp.comp (continuous_const.mul continuous_id'))
-    have hIoc : MeasureTheory.IntegrableOn (fun s : ℝ => f s * Real.exp (-m * s))
+    have hIoc : MeasureTheory.IntegrableOn (fun s : ℝ => f s * Real.exp (-0 * s))
         (Set.Ioc (0 : ℝ) 1) :=
       hFcont.integrableOn_Ioc
-    rw [hfun m]
+    rw [hfun 0]
     exact (hIoc.integrable_indicator measurableSet_Ioc).integrableOn
   have hW := watson_laplace_integral_asymptotic
     (Set.indicator (Set.Ioc (0 : ℝ) 1) f)

@@ -12,3 +12,4 @@ Source: Mathlib, [`MulAction.orbitRel`](https://github.com/leanprover-community/
 
 - [Equivalence of points under a group action](same-orbit.md)
 - [Pretransitivity means at most one orbit](number-of-orbits.md) — uses the equivalence classes to characterize pretransitivity, including the empty action.
+- [Stabilizer under restriction to a subgroup](stabilizer-under-restriction-to-a-subgroup.md): how the stabilizer of a point changes when only a subgroup acts.

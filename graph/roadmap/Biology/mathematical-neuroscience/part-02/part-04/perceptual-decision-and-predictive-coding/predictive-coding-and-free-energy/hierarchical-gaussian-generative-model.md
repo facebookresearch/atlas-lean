@@ -1,28 +1,20 @@
 # Hierarchical Gaussian generative model for cortical predictive coding
 
-A hierarchical Gaussian generative model links sensory observations to a cascade of latent neural causes through nonlinear top-down predictions and layerwise symmetric positive definite precision matrices.
+A hierarchical Gaussian generative model links sensory observations to a cascade of latent neural causes through nonlinear top-down predictions and layerwise Gaussian noise.
 
-**Definition.** Fix hierarchy depth $L \ge 1$, dimensions $d_0, d_1, \dots, d_L \ge 1$, smooth top-down generative maps $g_\ell(\cdot; \theta_\ell)$ from $\mathbb{R}^{d_\ell}$ to $\mathbb{R}^{d_{\ell-1}}$ ($\ell = 1, \dots, L$), symmetric positive definite noise covariances $\Sigma_0, \dots, \Sigma_L$ (with *precision matrices* $\Pi_\ell = \Sigma_\ell^{-1} \succ 0$), and prior mean $\mu_p \in \mathbb{R}^{d_L}$. Denoting sensory input by $x_0 = y \in \mathbb{R}^{d_0}$ and latent causes by $x = (x_1, \dots, x_L)$, the *hierarchical Gaussian generative model* defines the joint density
-
-$$
-p(y, x; \theta) = p(x_L)\prod_{\ell=1}^L p(x_{\ell-1} \mid x_\ell; \theta_\ell),
-$$
-
-where $p(x_L) = \mathcal{N}(x_L; \mu_p, \Sigma_L)$ and each conditional $p(x_{\ell-1} \mid x_\ell; \theta_\ell)$ is Gaussian with mean $g_\ell(x_\ell; \theta_\ell)$ and covariance $\Sigma_{\ell-1}$. Up to constants independent of $x$, the negative log-joint energy is
+**Definition.** Fix a hierarchy depth $L$, dimensions $d_0, d_1, \dots, d_L$, parameter sets $\Theta_1, \dots, \Theta_L$ with parameters $\theta_\ell \in \Theta_\ell$, top-down generative maps $g_\ell(\cdot; \theta_\ell) : \mathbb{R}^{d_\ell} \to \mathbb{R}^{d_{\ell-1}}$ ($\ell = 1, \dots, L$), covariance matrices $\Sigma_\ell \in \mathbb{R}^{d_\ell \times d_\ell}$ ($\ell = 0, \dots, L$) and a prior mean $\mu_p \in \mathbb{R}^{d_L}$. Denote the sensory input by $x_0 = y \in \mathbb{R}^{d_0}$ and the latent causes by $x = (x_1, \dots, x_L)$ with $x_\ell \in \mathbb{R}^{d_\ell}$ (the [hierarchy state](hierarchy-state.md)). The *joint density* of the hierarchical Gaussian generative model is
 
 $$
-\mathcal{E}(x; y, \theta) = \frac{1}{2}\sum_{\ell=0}^L \bigl(x_\ell - \hat{x}_\ell\bigr)^\top \Pi_\ell \bigl(x_\ell - \hat{x}_\ell\bigr) + \frac{1}{2}\sum_{\ell=0}^L \ln\det(2\pi\Sigma_\ell),
+p(y, x; \theta) = \mathcal{N}(x_L; \mu_p, \Sigma_L)\prod_{\ell=1}^L \mathcal{N}\big(x_{\ell-1}; g_\ell(x_\ell; \theta_\ell), \Sigma_{\ell-1}\big),
 $$
 
-with $\hat{x}_{\ell-1} = g_\ell(x_\ell; \theta_\ell)$ for $1 \le \ell \le L$ and $\hat{x}_L = \mu_p$.
+where $\mathcal{N}(\cdot\,; m, \Sigma)$ is the multivariate Gaussian density with mean $m$ and covariance $\Sigma$, a probability density for positive definite $\Sigma$. The model takes $L \ge 1$, all $d_\ell \ge 1$, smooth maps $g_\ell(\cdot; \theta_\ell)$ and symmetric positive definite covariances $\Sigma_\ell$, with *precision matrices* $\Pi_\ell = \Sigma_\ell^{-1}$; the formula needs none of these.
 
-## Depends on
+## Remarks
 
-None.
+The source's claims beyond the statement above.
 
-## Proof depends on
-
-None.
+- [Negative log joint density of the hierarchical Gaussian generative model](neg-log-joint-density-eq.md)
 
 ## Sources
 

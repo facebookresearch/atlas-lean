@@ -51,20 +51,6 @@ private theorem a_nonneg_aux
       intro k _
       exact mul_nonneg (hA k) (ih _ (by omega))
 
-private theorem summand_deg_lt
-    (r : ℕ) (hr : 2 ≤ r)
-    (A : Fin r → ℝ)
-    (k : Fin r) :
-    (Polynomial.C (A k) * Polynomial.X ^ (r - 1 - k.val) : Polynomial ℝ).natDegree < r := by
-  by_cases hA0 : A k = 0
-  · rw [hA0]
-    simp
-    omega
-  · rw [Polynomial.natDegree_mul (by simp [hA0]) (by simp)]
-    simp [Polynomial.natDegree_C, Polynomial.natDegree_pow, Polynomial.natDegree_X]
-    have hk : k.val < r := k.isLt
-    omega
-
 /-- The normalized weights `B k = A k / lam ^ (k+1)` sum to one. This is the
 characteristic equation `p.eval lam = 0` divided through by `lam ^ r`. -/
 private theorem B_sum_eq_one

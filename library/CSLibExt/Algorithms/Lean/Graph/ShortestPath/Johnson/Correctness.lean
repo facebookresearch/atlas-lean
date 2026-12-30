@@ -75,24 +75,6 @@ private lemma augmented_reweight_nonnegative {n : Nat} {edges : List (Edge n)}
     0 ≤ (shiftedEdge (readPotentials result).ret (liftEdge edge)).weight := by
   exact all_augmented_reweight_nonnegative run (augment_lift_mem member)
 
-private lemma fresh_potential_zero {n : Nat} {edges : List (Edge n)}
-    {result : Distances (n + 1)}
-    (run : (bellmanFord (augment edges).ret (Fin.last n)).ret = .distances result) :
-    (readPotentials result).ret.get (Fin.last n) = 0 := by
-  obtain ⟨distance, distance_eq⟩ :=
-    distance_finite_of_reachable run (augment_reachable edges (Fin.last n))
-  obtain ⟨path, valid, weight_eq⟩ := bellmanFord_distance_realized run distance_eq
-  have empty : path = [] := by
-    cases path with
-    | nil => rfl
-    | cons first rest =>
-        obtain ⟨last, last_eq, target_eq⟩ := Option.map_eq_some_iff.mp valid.2.2.2
-        obtain ⟨initial, path_eq⟩ := List.getLast?_eq_some_iff.mp last_eq
-        have member : last ∈ first :: rest := by rw [path_eq]; simp
-        exact False.elim (augmented_target_ne_last (valid.1 last member) target_eq)
-  have zero : distance = 0 := by simpa [empty, pathWeight] using weight_eq.symm
-  simp [readPotentials_get, distance_eq, zero]
-
 private lemma runRow_get {n : Nat} (prepared : Prepared n) (potential : Vector Int (n + 1))
     (source target : Fin n) :
     (runRow prepared potential source).ret.get target =

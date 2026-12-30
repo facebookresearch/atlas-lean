@@ -192,7 +192,7 @@ public theorem repetend_column_four_ne_zero_five (p k t : ℕ) (hp : p.Prime)
         (b : ℤ) * (b ^ e % n : ℕ) - (b ^ (e + 1) % n : ℕ) -
         (b : ℤ) * (b ^ d % n : ℕ) + (b ^ (d + 1) % n : ℕ) := by
       simpa only [r, Nat.one_mul, pow_one, Nat.mod_eq_of_lt hbn] using
-        repetend_digit_sub_eq n b 1 1 d e (by omega) hbC
+        repetend_digit_sub_eq n b 1 1 d e (by omega)
     have hsix : b ^ 6 % n = 1 := by
       have hz : (b : ZMod n) ^ 6 = 1 := hbO ▸ pow_orderOf_eq_one _
       have hv := congrArg ZMod.val hz

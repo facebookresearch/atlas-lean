@@ -12,3 +12,7 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)
 - [Linear stability of the Schwarzschild exterior to gravitational perturbations](linear-stability-of-schwarzschild-metric.md)
 - [Nonlinear stability of slowly rotating Kerr black holes](nonlinear-stability-of-slowly-rotating-kerr.md)
+- [Absorption of the Schwarzschild red-shift cross term](schwarzschild-redshift-cross-term.md)
+- [Sign of the Schwarzschild Morawetz angular weight](schwarzschild-morawetz-angular-weight.md)
+- [Virial identity for the separated radial wave equation](separated-radial-virial-identity.md)
+- [Balance law for the separated Kerr horizon-generator current](kerr-corotating-current-balance.md)

@@ -10,6 +10,10 @@ When does inverting one element of a domain yield its entire fraction field? The
 
 ## Extensions and prime ideals
 
+- [A Krull dimension bound on the prime spectrum](krull-dimension-bound.md)
+- [Nonzero prime ideals in dimension at most one](nonzero-primes-maximal.md)
+- [A field has Krull dimension zero](field-dimension-zero.md)
+- [Maximal ideals in a semiring that is not a semifield](maximal-ideals-nonzero.md)
 - [The pseudo-radical in dimension one](dimension-one.md)
 - [Ascent of a nonzero pseudo-radical along a subring inclusion](ascent.md)
 - [Contraction of the pseudo-radical under an integral extension of domains](integral-contraction.md)

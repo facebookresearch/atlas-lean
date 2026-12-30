@@ -9,3 +9,4 @@ Two nearby frequencies produce beats. A packet brings together a band of wavenum
 - [Pressure work and surface work in the energy flux of a capillary wave](capillary-wave-energy-flux.md)
 - [Conservation of wave crests and transport of wavenumber](conservation-of-wave-crests.md)
 - [Ray tracing for a dispersive eikonal in a current](ray-tracing-for-a-dispersive-eikonal.md)
+- [Period-mean acoustic energy in terms of density amplitude](period-mean-sound-energy.md)

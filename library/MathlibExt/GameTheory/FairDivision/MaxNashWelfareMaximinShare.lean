@@ -65,28 +65,12 @@ variable {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq ι] [DecidableEq
 
 /-! ### Maximin shares -/
 
--- Some allocation gives agent `i` at least her maximin share in every bundle. It is private,
--- under its own name: `exists_forall_maximinShare_le` of #25761 states it and replaces this copy
--- once it merges.
-private theorem exists_forall_maximinShare_le_bundleValue [Nonempty ι] (v : ι → γ → ℝ) (i : ι) :
-    ∃ B : γ → ι, ∀ k, maximinShare v i ≤ bundleValue v i (bundle B k) := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  unfold maximinShare
-  obtain ⟨B, -, hB⟩ := mem_image.mp (max'_mem
-    (univ.image fun B : γ → ι =>
-      (univ.image fun k : ι => bundleValue v i (bundle B k)).min'
-        (image_nonempty.mpr univ_nonempty))
-    (image_nonempty.mpr univ_nonempty))
-  refine ⟨B, fun k => ?_⟩
-  rw [← hB]
-  exact min'_le _ _ (mem_image_of_mem _ (mem_univ k))
-
 -- At least `n - |T|` bundles of a maximin partition of agent `i` avoid the goods of `T`, so
 -- `(n - |T|) μ_i` is at most her value for the other goods.
 private theorem card_sub_card_mul_maximinShare_le [Nonempty ι] {v : ι → γ → ℝ}
     (hv : ∀ i g, 0 ≤ v i g) (i : ι) (T : Finset γ) :
     ((Fintype.card ι : ℝ) - #T) * maximinShare v i ≤ bundleValue v i (univ \ T) := by
-  obtain ⟨B, hB⟩ := exists_forall_maximinShare_le_bundleValue v i
+  obtain ⟨B, hB⟩ := exists_forall_maximinShare_le v i
   have hμ := maximinShare_nonneg_of_nonneg hv i
   set K : Finset ι := T.image B
   have hK : #K ≤ #T := card_image_le
@@ -376,7 +360,7 @@ private theorem maximinShare_nonpos_of_isMaxNashWelfare [Nonempty ι] {v : ι �
     (hi : value v A i ≤ 0) : maximinShare v i ≤ 0 := by
   by_contra hμ
   push Not at hμ
-  obtain ⟨B, hB⟩ := exists_forall_maximinShare_le_bundleValue v i
+  obtain ⟨B, hB⟩ := exists_forall_maximinShare_le v i
   have hex : ∀ k, ∃ h ∈ bundle B k, 0 < v i h := by
     intro k
     by_contra hcon

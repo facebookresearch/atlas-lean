@@ -1,11 +1,10 @@
-# Maskin monotonicity and single-voter monotonicity
+# Maskin monotonicity
 
-Let $f$ map profiles of strict rankings of alternatives $A$ by voters $V$ to alternatives. It is *Maskin monotone* if whenever $f(P) = a$ and $Q$ is a profile in which, for every voter, every alternative ranked below $a$ in $P$ remains below $a$ in $Q$, then $f(Q) = a$. It is *single-voter monotone* if whenever changing one voter $i$'s ranking from $P_i$ to $Q_i$ changes the outcome from $a$ to $a'$, then $i$ ranks $a$ above $a'$ at $P_i$ and $a'$ above $a$ at $Q_i$.
+Let $A$ be a set of alternatives and $V$ a set of voters. A [social choice function](../gibbard-satterthwaite-theorem/social-choice-function.md) $F$ sends each profile $P = (P_i)_{i \in V}$, a strict ranking $P_i$ of $A$ for every voter $i$, to an alternative $F(P)$. It is *Maskin monotone* if, for all profiles $P$ and $Q$ such that, for every voter $i$, every alternative that $i$ ranks below $F(P)$ at $P_i$ is also ranked below $F(P)$ at $Q_i$, the outcome is unchanged: $F(Q) = F(P)$.
 
-## Depends on
+## Remarks
 
-- [Social choice functions](../gibbard-satterthwaite-theorem/social-choice-function.md)
-- [Strategy-proof social choice function](../gibbard-satterthwaite-theorem/is-strategy-proof.md)
+[Strategy-proofness is equivalent to single-voter and Maskin monotonicity](strategy-proofness-is-equivalent-to-single-voter-and-maskin-monotonicity.md) relates Maskin monotonicity to single-voter monotonicity.
 
 ## Sources
 

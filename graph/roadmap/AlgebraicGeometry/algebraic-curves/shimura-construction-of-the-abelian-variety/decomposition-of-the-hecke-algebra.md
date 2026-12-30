@@ -40,3 +40,8 @@ This node is still to be broken down. A good expansion states and links:
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1 ($\mathfrak{T} = \mathfrak{R} \oplus \mathfrak{S}$, with $\mathfrak{S}$ commutative
   semisimple and simple components $\mathfrak{K}_1, \cdots, \mathfrak{K}_r$).
+- R. Farnsteiner, *The Theorem of Wedderburn–Malcev: $H^2(A,N)$ and Extensions*, lecture notes, Universität Bielefeld,
+  15 December 2005: p. 1, the structure of $A/\mathrm{Rad}(A)$ and part (1) of the Theorem.
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.3 (the Hecke operators
+  commute) and §1.6, paragraph "Hecke rings over $\mathbb{Q}$" (the rational Hecke algebra, in general not semisimple).

@@ -39,82 +39,11 @@ public import Mathlib.RingTheory.WittVector.Basic
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
-import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
+import MathlibExt.RingTheory.MvFormalGroup.Cartier.Basic
 
 @[expose] public section
 
 namespace WittVector
-
-private theorem isWeightedHomogeneous_sub {σ M R : Type*} [CommRing R]
-    [AddCommMonoid M] {w : σ → M} {φ ψ : MvPolynomial σ R} {m : M}
-    (hφ : MvPolynomial.IsWeightedHomogeneous w φ m)
-    (hψ : MvPolynomial.IsWeightedHomogeneous w ψ m) :
-    MvPolynomial.IsWeightedHomogeneous w (φ - ψ) m := by
-  rw [← MvPolynomial.mem_weightedHomogeneousSubmodule] at hφ hψ ⊢
-  exact Submodule.sub_mem _ hφ hψ
-
-private theorem isWeightedHomogeneous_bind₁ {σ τ R : Type*} [CommRing R]
-    (w : τ → ℕ) (f : σ → MvPolynomial τ R) (m : ℕ)
-    (hf : ∀ b, MvPolynomial.IsWeightedHomogeneous w (f b) m)
-    (Φ : MvPolynomial σ R) (k : ℕ) (hΦ : Φ.IsHomogeneous k) :
-    MvPolynomial.IsWeightedHomogeneous w (MvPolynomial.bind₁ f Φ) (k * m) := by
-  classical
-  rw [Φ.as_sum, map_sum]
-  refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun d hd => ?_
-  rw [MvPolynomial.bind₁_monomial]
-  have hk : ∑ i ∈ d.support, d i = k := by
-    have h := hΦ (MvPolynomial.mem_support_iff.mp hd)
-    rw [Finsupp.weight_apply, Finsupp.sum] at h
-    simpa using h
-  have h := (MvPolynomial.IsWeightedHomogeneous.prod d.support
-    (fun i => f i ^ d i) (fun i => d i • m)
-    fun i _ => (hf i).pow (d i)).C_mul (Φ.coeff d)
-  rw [← Finset.sum_smul, hk, smul_eq_mul] at h
-  exact h
-
-private theorem isWeightedHomogeneous_rename_wittPolynomial (p : ℕ)
-    {idx R : Type*} [CommRing R] (b : idx) (n : ℕ) :
-    MvPolynomial.IsWeightedHomogeneous (fun bi : idx × ℕ => p ^ bi.2)
-      (MvPolynomial.rename (fun i => (b, i)) (wittPolynomial p R n)) (p ^ n) := by
-  rw [wittPolynomial_eq_sum_C_mul_X_pow, map_sum]
-  refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun i hi => ?_
-  rw [map_mul, MvPolynomial.rename_C, map_pow (MvPolynomial.rename (fun i => (b, i))),
-    MvPolynomial.rename_X]
-  have h := ((MvPolynomial.isWeightedHomogeneous_X R
-    (fun bi : idx × ℕ => p ^ bi.2) (b, i)).pow (p ^ (n - i))).C_mul ((p : R) ^ i)
-  rw [smul_eq_mul, ← pow_add,
-    Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))] at h
-  exact h
-
-private theorem isWeightedHomogeneous_wittStructureRat (p : ℕ) [Fact p.Prime]
-    {idx : Type*} (Φ : MvPolynomial idx ℚ) (k : ℕ) (hΦ : Φ.IsHomogeneous k) (n : ℕ) :
-    MvPolynomial.IsWeightedHomogeneous (fun bi : idx × ℕ => p ^ bi.2)
-      (wittStructureRat p Φ n) (k * p ^ n) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rw [wittStructureRat_rec]
-    refine (isWeightedHomogeneous_sub ?_ ?_).C_mul _
-    · exact isWeightedHomogeneous_bind₁ _ _ (p ^ n)
-        (fun b => isWeightedHomogeneous_rename_wittPolynomial (R := ℚ) p b n) Φ k hΦ
-    · refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun i hi => ?_
-      have hi' : i < n := Finset.mem_range.mp hi
-      have h := ((ih i hi').pow (p ^ (n - i))).C_mul ((p : ℚ) ^ i)
-      rw [smul_eq_mul, mul_left_comm, ← pow_add, Nat.sub_add_cancel hi'.le] at h
-      exact h
-
-private theorem isWeightedHomogeneous_wittStructureInt (p : ℕ) [Fact p.Prime]
-    {idx : Type*} (Φ : MvPolynomial idx ℤ) (k : ℕ) (hΦ : Φ.IsHomogeneous k) (n : ℕ) :
-    MvPolynomial.IsWeightedHomogeneous (fun bi : idx × ℕ => p ^ bi.2)
-      (wittStructureInt p Φ n) (k * p ^ n) := by
-  intro d hd
-  have hΦ' : (MvPolynomial.map (Int.castRingHom ℚ) Φ).IsHomogeneous k := hΦ.map _
-  have h := isWeightedHomogeneous_wittStructureRat p _ k hΦ' n
-  rw [← map_wittStructureInt] at h
-  refine h ?_
-  rw [MvPolynomial.coeff_map]
-  intro h0
-  simp only [eq_intCast, Int.cast_eq_zero] at h0
-  exact hd h0
 
 private theorem sub_one_mul_geom_add_one (p e : ℕ) (hp : 1 ≤ p) :
     (p - 1) * (∑ k ∈ Finset.range e, p ^ k) + 1 = p ^ e := by
@@ -240,10 +169,6 @@ theorem add_coeff_sub_coeff_mem_pow_of_forall_coeff_mem_pow
     (x + y).coeff n - x.coeff n ∈ I ^ ((p - 1) * n + 1 + c) := by
   classical
   set S := WittVector.wittAdd p n with hS
-  have hhom : MvPolynomial.IsWeightedHomogeneous
-      (fun bi : Fin 2 × ℕ => p ^ bi.2) S (1 * p ^ n) :=
-    isWeightedHomogeneous_wittStructureInt p (MvPolynomial.X 0 + MvPolynomial.X 1) 1
-      ((MvPolynomial.isHomogeneous_X ℤ 0).add (MvPolynomial.isHomogeneous_X ℤ 1)) n
   have key : ∀ z : WittVector p R, (x + z).coeff n =
       ∑ d ∈ S.support, (algebraMap ℤ R) (S.coeff d) *
         ∏ bi ∈ d.support, Function.uncurry ![x.coeff, z.coeff] bi ^ d bi := by
@@ -310,11 +235,12 @@ theorem add_coeff_sub_coeff_mem_pow_of_forall_coeff_mem_pow
     exact Ideal.mul_mem_mul hmemA hmemB
   refine Ideal.pow_le_pow_right ?_ hmem
   have hw : ∑ bi ∈ A, d bi * p ^ bi.2 + ∑ bi ∈ B, d bi * p ^ bi.2 = p ^ n := by
-    have h := hhom (MvPolynomial.mem_support_iff.mp hd)
-    rw [one_mul, Finsupp.weight_apply, Finsupp.sum] at h
+    have h := MvFormalGroup.WittLaw.isWeightedHomogeneous_wittAdd p n
+      (MvPolynomial.mem_support_iff.mp hd)
+    rw [Finsupp.weight_apply, Finsupp.sum] at h
     rw [← h, ← Finset.sum_filter_add_sum_filter_not d.support
       (fun bi : Fin 2 × ℕ => bi.1 = 0)]
-    simp only [smul_eq_mul, hA, hB]
+    simp only [MvFormalGroup.WittLaw.weight, one_mul, smul_eq_mul, hA, hB]
   have hW : 1 ≤ ∑ bi ∈ B, d bi * p ^ bi.2 := by
     have ht : 1 ≤ d bi₀ * p ^ bi₀.2 :=
       Nat.one_le_iff_ne_zero.mpr

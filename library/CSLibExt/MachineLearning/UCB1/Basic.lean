@@ -89,7 +89,7 @@ private lemma ucb1Arm_eq [NeZero K] (x : Fin K → ℕ → ℝ) (t : ℕ) :
 
 /-- With at least one arm (`K ≥ 1`), `List.argmax` of any `f : Fin K → ℝ` over `List.finRange K`
 is `some m` for some arm `m`. -/
-private lemma exists_argmax_finRange [NeZero K] (f : Fin K → ℝ) :
+lemma exists_argmax_finRange [NeZero K] (f : Fin K → ℝ) :
     ∃ m, (List.finRange K).argmax f = some m :=
   Option.ne_none_iff_exists'.mp (by simp [List.argmax_eq_none, NeZero.ne K])
 

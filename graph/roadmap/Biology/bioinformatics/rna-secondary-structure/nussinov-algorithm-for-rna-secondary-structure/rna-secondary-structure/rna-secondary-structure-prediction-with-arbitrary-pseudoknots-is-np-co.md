@@ -10,12 +10,26 @@ The decision problem has as input a sequence $s$, a base-pair energy function $E
 
 The result is a worst-case statement about this problem. It does not say that every fixed energy function makes pseudoknotted prediction hard: allowing crossing pairs alone does not cause hardness, and for the identically zero energy every structure is optimal, so the problem is trivial. What follows from NP-completeness is that a worst-case polynomial algorithm handling all energy functions of this model would imply P = NP. By contrast, secondary structure prediction without pseudoknots is solvable in polynomial time, as the paper recalls.
 
+## Depends on
+
+- [Arcs $(i,j)$ with $1 \le i < j \le n$](../../rna-and-protein-structure-combinatorics/arcs.md)
+- [Linear chord diagrams: sets of pairs with disjoint endpoints and no restriction on crossings](../../chord-diagram-models-of-rna-pseudoknots/linear-chord-diagram.md)
+- [Decision problems on bit strings](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
+- [NP-completeness under polynomial-time many-one reductions](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [The certificate definition of NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [NP-hardness of 3-SAT with at most three literals per clause](../../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-hard.md)
+- [Transfer of NP-hardness along polynomial-time many-one reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-completeness from NP membership and NP-hardness](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/mk.md)
+- [Equality of P and NP if an NP-complete problem lies in P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/consequences-of-canonical-polynomial-time-reduct/p-eq-np.md)
+
 ## Expansion
 
-1. The model: secondary structures with crossing pairs, the nearest-neighbour energy, and the decision problem with sequence, energy table and threshold as input.
-2. Membership in NP.
-3. The reduction from 3-SAT: blocks of the sequence for variables and clauses, whose helices and pair energies encode satisfying assignments.
-4. The extension of hardness to the larger class of energy models that specialize to this one.
+1. Membership in NP of the strict threshold problem for an explicit bit encoding of the sequence, nearest-neighbour energy table and threshold.
+2. Correctness and polynomial running time of the 3-SAT reduction with variable and clause blocks: some structure has energy below $E_0$ exactly when the formula is satisfiable.
+3. NP-hardness for larger energy models that admit a polynomial-time, answer-preserving translation of nearest-neighbour instances.
 
 ## Sources
 

@@ -3,8 +3,9 @@
 An article is named by its path in three places: its file, or its folder for a folder article; the Markdown links in
 the vault's pages; and ``blueprint/links/``, whose annotations the loader matches by the page their subject names and
 whose files the writer keeps beside the article's path. A move renames all three together, with the implementation note
-and read-back cards named by the article's node ID, and keeps its ``article_id``, which carries those named by it, its
-review approval and claims. Every change is decided before anything is written, written together, and checked
+named by the article's node ID, and keeps its ``article_id``, which carries those named by it and its claims. The
+former read-back command's cards under ``readbacks/`` keep their bytes and place: a move names each one that links to
+what it moves. Every change is decided before anything is written, written together, and checked
 against the graph loaded again under the new names: if anything then reads otherwise, the whole write is undone.
 """
 
@@ -35,23 +36,21 @@ from .graph import (
     IMPLEMENTATION_NOTES_DIR,
     Graph,
     GraphValidationError,
-    Node,
     _node_id,
     load_graph,
 )
 from .markdown import (
     _DESTINATION,
     GENERATED_VIEWS,
-    article_parts,
     blueprint_root,
     published_lines,
-    published_page,
     retarget_links,
 )
-from .readback import READBACKS_DIR
-from .skeleton import source_passage
 
 MOVE_PLAN_SCHEMA = "autoform-move-plan/v1"
+#: Where the former read-back command kept its cards. Each binds its own bytes, so a move reports the links in them to
+#: what it moves and never rewrites or carries them.
+_READBACKS_DIR = "readbacks"
 #: Where the claims are, by default: claims-public.json.gz on the branch public-claims, which lists each task that an
 #: open pull request or work without one holds, as scripts/graph/next_task.py reads it.
 CLAIMS = "https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/"
@@ -116,8 +115,8 @@ class MovePlan:
     ids: Mapping[str, str] = field(repr=False)
     #: Each moved file's absolute path, old to new.
     moves: Mapping[str, str] = field(repr=False)
-    #: Each folder that moves whole, the article's, its mirrors in ``links/`` and its folders of notes and cards named
-    #: by node ID, old to new.
+    #: Each folder that moves whole, the article's, its mirrors in ``links/`` and its folder of notes named by node ID,
+    #: old to new.
     folders: tuple[tuple[str, str], ...] = field(repr=False)
     #: Each annotation file read as an article's that the move writes, by the article's page once moved, which must
     #: be read so again.
@@ -200,7 +199,7 @@ def plan_move(
             pairs = [(old_file, new_file) for old_file, new_file in pairs if os.path.lexists(old_file)]
             issues.extend(_link_issue(blueprint, file) for pair in pairs for file in pair if _linked(blueprint, file))
             carried.update(pairs)
-    # And the implementation note and read-back cards named by the article's node ID, which name it by its path.
+    # And the implementation note named by the article's node ID, which names it by its path.
     named, named_folders = _named_by_id(blueprint, top.id, ids[top.id], folder is not None, issues)
     carried.update(named)
     folders = (*folders, *named_folders)
@@ -284,7 +283,7 @@ def plan_move(
                 warnings.append(f"{_name(blueprint, card)}: links to what this moves; read-backs keep their bytes")
 
     # Every annotation file: each reference to what moves is rewritten, keeping every other byte.
-    for path in _annotation_files(blueprint, issues):
+    for path in _annotation_files(blueprint):
         to = carried.get(path, path)
         try:
             data = writer._read(path)
@@ -312,7 +311,7 @@ def plan_move(
         elif written != data:
             change(path, written, data)
             edited.append(_name(blueprint, path))
-    # Whatever else a mirrored folder holds moves with it as it is, and so do read-back cards.
+    # Whatever else a mirrored folder holds moves with it as it is.
     for path, to in carried.items():
         if path not in changes:
             try:
@@ -349,14 +348,6 @@ def plan_move(
     for old_id, new_id in sorted(ids.items()):
         if graph.nodes[old_id].article_id is None:
             warnings.append(f"{old_id}: has no article ID, so a claim on it does not follow it to {new_id}")
-    for node in sorted(graph.nodes.values(), key=lambda node: node.id):
-        if node.review_approved and (node.id in ids or node.path in texts):
-            retarget = _retargeter(node.path, Path(moves.get(str(node.path), str(node.path))), relocated, folders)
-            if _drifts(blueprint, node, texts.get(node.path), retarget, relocated):
-                warnings.append(
-                    f"{node.id}: its review approval drifts, since this rewrites a link in its title or statement "
-                    "or moves the source passage it cites"
-                )
     if named := _atlas_listed(blueprint, ids):
         warnings.append(f"atlas.json names {', '.join(named)}: edit it, or run its generator again")
     if (blueprint / "structure.md").exists():
@@ -597,7 +588,7 @@ def _pages(blueprint: Path) -> list[Path]:
         folders[:] = sorted(
             name
             for name in folders
-            if not (top and name in {LINKS_DIR, READBACKS_DIR})
+            if not (top and name in {LINKS_DIR, _READBACKS_DIR})
             and (not name.startswith(".") or (top and name == IMPLEMENTATION_NOTES_DIR))
         )
         pages.extend(
@@ -614,13 +605,13 @@ def _pages(blueprint: Path) -> list[Path]:
 def _cards(blueprint: Path) -> list[Path]:
     """The read-back cards, whose links a move reports and never rewrites, since each binds its own bytes."""
 
-    folder = blueprint / READBACKS_DIR
+    folder = blueprint / _READBACKS_DIR
     if not folder.is_dir():
         return []
     return sorted(path for path in folder.rglob("*.md") if path.is_file() and not path.is_symlink())
 
 
-def _annotation_files(blueprint: Path, issues: list[str]) -> list[Path]:
+def _annotation_files(blueprint: Path) -> list[Path]:
     """Every annotation file the loader reads below ``links/``, defaults included."""
 
     folder = blueprint / LINKS_DIR
@@ -672,19 +663,15 @@ def _carried(
 def _named_by_id(
     blueprint: Path, old: str, new: str, whole: bool, issues: list[str]
 ) -> tuple[dict[Path, Path], list[tuple[str, str]]]:
-    """Each implementation note and read-back card named by the moved article's node ID, *old*, and so by its path,
-    old to new under *new*, and the folders that move with a folder article, moved *whole*. Those named by its
-    ``article_id`` stay where they are."""
+    """Each implementation note named by the moved article's node ID, *old*, and so by its path, old to new under
+    *new*, and the folder of notes that moves with a folder article, moved *whole*. Those named by its ``article_id``
+    stay where they are."""
 
     carried: dict[Path, Path] = {}
     folders: list[tuple[str, str]] = []
-    notes, cards = blueprint / IMPLEMENTATION_NOTES_DIR, blueprint / READBACKS_DIR
-    # Its note; its folder of cards, whole for a folder article, else only the cards in it, as its folders hold those
-    # of articles below its path, which stay; and a folder article's folder of its articles' notes.
-    places = [
-        (notes / f"{old}.md", notes / f"{new}.md", "note"),
-        (cards / old, cards / new, "folder" if whole else "cards"),
-    ]
+    notes = blueprint / IMPLEMENTATION_NOTES_DIR
+    # Its note, and a folder article's folder of its articles' notes.
+    places = [(notes / f"{old}.md", notes / f"{new}.md", "note")]
     if whole:
         places.append((notes / old, notes / new, "folder"))
     for here, there, kind in places:
@@ -698,23 +685,13 @@ def _named_by_id(
             if not files:
                 issues.append(f"{_name(blueprint, here)}: not a regular file, which a move cannot carry")
         elif not here.is_dir():
-            continue  # no folder of notes or cards, which the readers would not read either
-        elif kind == "folder":
-            files = _files(here, blueprint, issues)
+            continue  # no folder of notes, which the readers would not read either
         else:
-            files = []
-            for path in sorted(here.iterdir()):
-                if _entry_kind(path, blueprint, issues) == "file":
-                    files.append(path)
+            files = _files(here, blueprint, issues)
         if not files:
             continue
-        # Into a folder already there, a card at a time, as it may hold the cards of articles below the new path.
-        taken = [(there / path.name, path) for path in files] if kind == "cards" and there.is_dir() else [(there, here)]
-        if blocked := [(new_path, old_path) for new_path, old_path in taken if os.path.lexists(new_path)]:
-            issues.extend(
-                f"{_name(blueprint, new_path)}: exists, so {_name(blueprint, old_path)} cannot move there"
-                for new_path, old_path in blocked
-            )
+        if os.path.lexists(there):
+            issues.append(f"{_name(blueprint, there)}: exists, so {_name(blueprint, here)} cannot move there")
             continue
         if kind == "folder":
             folders.append((str(here), str(there)))
@@ -760,24 +737,6 @@ def _atlas_listed(blueprint: Path, ids: Mapping[str, str]) -> list[str]:
         if isinstance(node_id, str)
     }
     return sorted(old_id for old_id in ids if old_id in listed)
-
-
-def _drifts(
-    blueprint: Path,
-    node: Node,
-    texts: tuple[str, str] | None,
-    retarget: Callable[[str], str | None],
-    moved: Mapping[str, str],
-) -> bool:
-    """Whether a move changes what *node*'s review approval hashes: its title, its statement as published (*texts*
-    being its page before and after, if the move rewrites it), or the place of the source passage it cites."""
-
-    if node.title is not None and retarget_links(node.title, retarget).text != node.title:
-        return True
-    if texts is not None and len({article_parts(published_page(text)).statement for text in texts}) > 1:
-        return True
-    _passage, locator = source_passage(node, blueprint)
-    return locator is not None and str(blueprint.resolve() / locator.rpartition("#")[0]) in moved
 
 
 def _mapped(path: str, moves: Mapping[str, str], folders: Sequence[tuple[str, str]]) -> str:

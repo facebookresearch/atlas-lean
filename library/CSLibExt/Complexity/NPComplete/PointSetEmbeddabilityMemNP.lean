@@ -309,28 +309,6 @@ private theorem parallel_impossible {a b c d : ℝ × ℝ} {t s : ℝ} (hab : a 
   · rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       simp [along_zero, along_one] at hne
 
-private theorem pair_eq_iff {α : Type*} {a b c d : α} :
-    ({a, b} : Set α) = {c, d} ↔ a = c ∧ b = d ∨ a = d ∧ b = c := by
-  constructor
-  · intro h
-    have ha : a = c ∨ a = d := by
-      have hm : a ∈ ({c, d} : Set α) := h ▸ (by simp : a ∈ ({a, b} : Set α))
-      simpa using hm
-    have hb : b = c ∨ b = d := by
-      have hm : b ∈ ({c, d} : Set α) := h ▸ (by simp : b ∈ ({a, b} : Set α))
-      simpa using hm
-    have hc : c = a ∨ c = b := by
-      have hm : c ∈ ({a, b} : Set α) := h.symm ▸ (by simp : c ∈ ({c, d} : Set α))
-      simpa using hm
-    have hd : d = a ∨ d = b := by
-      have hm : d ∈ ({a, b} : Set α) := h.symm ▸ (by simp : d ∈ ({c, d} : Set α))
-      simpa using hm
-    grind
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rfl
-    · ext z
-      simp [or_comm]
-
 /-- The permutation passes exactly when there are no nonincident vertices on edges and no
 proper crossings between distinct edges. -/
 private theorem drawing_iff {V : Type*} {G : SimpleGraph V} {f : V → ℝ × ℝ}
@@ -388,7 +366,7 @@ private theorem drawing_iff {V : Type*} {G : SimpleGraph V} {f : V → ℝ × �
     · refine parallel_impossible hab hcd hi ht₀' ht₁' hs₀' hs₁' hδ
         (hends hvw) (hends hvw) (hends hxy) (hends hxy) ?_
       intro h
-      exact hne (pair_eq_iff.2 (by simpa only [hf.eq_iff] using h))
+      exact hne (Set.pair_eq_pair_iff.2 (by simpa only [hf.eq_iff] using h))
     · exact hcross hvw hxy hne (properCross_of_params hi ht₀' ht₁' hs₀' hs₁' hδ)
 
 open BitstringEncoding ComplexityTheory Computability
@@ -1046,7 +1024,7 @@ private theorem crossingTest_spec (i : PointSetEmbeddabilityInstance) {f es : Li
   have same (v w x y : Fin i.2.length) :
       ({v, w} : Set (Fin i.2.length)) = {x, y} ↔
         (v.val = x.val ∧ w.val = y.val ∨ v.val = y.val ∧ w.val = x.val) := by
-    rw [pair_eq_iff]
+    rw [Set.pair_eq_pair_iff]
     simp only [Fin.val_inj]
   constructor
   · intro h v w x y hvw hxy hne

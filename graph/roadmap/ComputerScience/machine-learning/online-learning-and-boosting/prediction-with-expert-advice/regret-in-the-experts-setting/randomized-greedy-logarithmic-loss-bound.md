@@ -14,10 +14,6 @@ Between two consecutive increases of $L_{\min}$, each round in which the leader 
 
 Derived (not stated in the cited source): the same argument with $H_k = \sum_{j \le k} 1/j$ in place of $1 + \ln N$ gives $L_{RG}^T \le (H_N - H_{|S^T|}) + H_N L_{\min}^T$.
 
-## Depends on
-
-- [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
-
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4, Section 4.3.1 and Theorem 4.4.

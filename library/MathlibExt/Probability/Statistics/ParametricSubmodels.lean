@@ -61,6 +61,10 @@ noncomputable def meanZeroL2 (𝓧 : Type*) [MeasurableSpace 𝓧]
   (Submodule.span ℝ
     ({Lp.const 2 (P₀ : Measure 𝓧) (1 : ℝ)} : Set (Lp ℝ 2 (P₀ : Measure 𝓧)))).orthogonal
 
+instance instCompleteSpaceMeanZeroL2 (𝓧 : Type*) [MeasurableSpace 𝓧]
+    (P₀ : ProbabilityMeasure 𝓧) : CompleteSpace (meanZeroL2 𝓧 P₀) :=
+  (Submodule.isClosed_orthogonal _).completeSpace_coe
+
 /-- **Mean-zero square-integrable functions as the functions orthogonal to constants.** Let $P_0$
 be a probability measure on a measurable space $\mathcal{X}$, and let $L^2_0(P_0)$ be the
 orthogonal complement, in the real Hilbert space $L^2(P_0)$, of the line spanned by the constant
@@ -131,6 +135,11 @@ attribute [nolint docBlame] SemiparametricDifferentialStructure.regular
   SemiparametricDifferentialStructure.tangentSet SemiparametricDifferentialStructure.tangentSpace
   SemiparametricDifferentialStructure.pathwiseDifferentiable
   SemiparametricDifferentialStructure.vectorPathwiseDifferentiable
+
+instance SemiparametricDifferentialStructure.instHasOrthogonalProjectionTangentSpace
+    {𝓧 : Type*} [MeasurableSpace 𝓧] {model : Set (ProbabilityMeasure 𝓧)} {P₀ : model}
+    (S : SemiparametricDifferentialStructure 𝓧 model P₀) : S.tangentSpace.HasOrthogonalProjection :=
+  S.tangentSpace_eq ▸ inferInstance
 
 /-- **Parametric submodels, tangent space, and pathwise differentiability.** For a family
 `model` of probability laws and a true law `P₀ ∈ model`, construct the defining data: mean-zero

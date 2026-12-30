@@ -61,141 +61,6 @@ open scoped SchwartzMap
 
 namespace MathlibExt.Analysis.Fourier.HeisenbergUncertainty
 
-/-! ### Decay estimates and integrability for Schwartz functions -/
-
-/-- A Schwartz function on `ℝ` decays so fast that its square is bounded by
-`C / (1 + x²)²` for a constant `C` depending on `f`. -/
-private theorem schwartz_sq_div_bound (f : 𝓢(ℝ, ℝ)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, (f x) ^ 2 ≤ C / (1 + x ^ 2) ^ 2 := by
-  set S : ℝ := (Finset.Iic (2, 0)).sup (fun m => SchwartzMap.seminorm ℝ m.1 m.2) f with hSdef
-  set C₀ : ℝ := max (4 * S) 0 + 1 with hC₀def
-  refine ⟨C₀ ^ 2, by positivity, fun x => ?_⟩
-  have hdecay : (1 + ‖x‖) ^ 2 * ‖f x‖ ≤ C₀ := by
-    have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (2, 0)) (k := 2)
-      (n := 0) le_rfl le_rfl f x
-    rw [← hSdef, norm_iteratedFDeriv_zero] at h
-    have h4 : (2 : ℝ) ^ (2, 0).1 * S = 4 * S := by norm_num
-    rw [h4] at h
-    have hle : 4 * S ≤ C₀ := by
-      rw [hC₀def]; exact le_trans (le_max_left _ _) (by linarith)
-    exact le_trans h hle
-  have hpos : (0 : ℝ) < (1 + ‖x‖) ^ 2 := by positivity
-  have hfx : ‖f x‖ ≤ C₀ / (1 + ‖x‖) ^ 2 := by
-    rw [le_div_iff₀ hpos]
-    calc ‖f x‖ * (1 + ‖x‖) ^ 2 = (1 + ‖x‖) ^ 2 * ‖f x‖ := by ring
-      _ ≤ C₀ := hdecay
-  have hsq : (f x) ^ 2 ≤ C₀ ^ 2 / (1 + ‖x‖) ^ 4 := by
-    have hnorm : (f x) ^ 2 = ‖f x‖ ^ 2 := by
-      rw [← sq_abs, Real.norm_eq_abs]
-    rw [hnorm]
-    have h2 := pow_le_pow_left₀ (norm_nonneg _) hfx 2
-    rw [div_pow, ← pow_mul] at h2
-    exact h2
-  have hden : (1 + x ^ 2) ^ 2 ≤ (1 + ‖x‖) ^ 4 := by
-    have hnormsq : ‖x‖ ^ 2 = x ^ 2 := by rw [Real.norm_eq_abs, sq_abs]
-    have h1 : (1 : ℝ) + x ^ 2 ≤ (1 + ‖x‖) ^ 2 := by
-      nlinarith [norm_nonneg x, hnormsq]
-    calc (1 + x ^ 2) ^ 2 ≤ ((1 + ‖x‖) ^ 2) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) h1 2
-      _ = (1 + ‖x‖) ^ 4 := by rw [← pow_mul]
-  exact le_trans hsq
-    (div_le_div_of_nonneg_left (by positivity) (by positivity) hden)
-
-/-- Integrability from a bound by a multiple of `1 / (1 + x²)`. -/
-private theorem integrable_of_le_div {g : ℝ → ℝ} (C : ℝ) (hg : Continuous g)
-    (h : ∀ x, ‖g x‖ ≤ C / (1 + x ^ 2)) : Integrable g volume := by
-  apply Integrable.mono' (integrable_inv_one_add_sq.const_mul C) hg.aestronglyMeasurable
-  filter_upwards with x
-  rw [← div_eq_mul_inv]
-  exact h x
-
-/-- A pointwise bound for `|f x * g x|` from the decay of `f` and `g`. -/
-private theorem abs_mul_schwartz_le (f g : 𝓢(ℝ, ℝ)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, |f x| * |g x| ≤ C / (1 + x ^ 2) ^ 2 := by
-  obtain ⟨Cf, _hCf, hbf⟩ := schwartz_sq_div_bound f
-  obtain ⟨Cg, _hCg, hbg⟩ := schwartz_sq_div_bound g
-  refine ⟨(Cf + Cg) / 2, by positivity, fun x => ?_⟩
-  have ham : |f x| * |g x| ≤ ((f x) ^ 2 + (g x) ^ 2) / 2 := by
-    have h := two_mul_le_add_sq |f x| |g x|
-    rw [sq_abs, sq_abs] at h
-    linarith
-  calc |f x| * |g x| ≤ ((f x) ^ 2 + (g x) ^ 2) / 2 := ham
-    _ ≤ (Cf / (1 + x ^ 2) ^ 2 + Cg / (1 + x ^ 2) ^ 2) / 2 := by linarith [hbf x, hbg x]
-    _ = (Cf + Cg) / 2 / (1 + x ^ 2) ^ 2 := by field_simp
-
-private theorem integrable_mul_schwartz (f g : 𝓢(ℝ, ℝ)) :
-    Integrable (fun x => f x * g x) := by
-  obtain ⟨C, hC, hbound⟩ := abs_mul_schwartz_le f g
-  apply integrable_of_le_div C (f.continuous.mul g.continuous)
-  intro x
-  rw [Real.norm_eq_abs]
-  simp only [Pi.mul_apply]
-  rw [abs_mul]
-  exact le_trans (hbound x)
-    (div_le_div_of_nonneg_left hC (by positivity)
-      (le_self_pow₀ (by nlinarith [sq_nonneg x]) two_ne_zero))
-
-private theorem integrable_x_mul_schwartz (f g : 𝓢(ℝ, ℝ)) :
-    Integrable (fun x => x * (f x * g x)) := by
-  obtain ⟨C, hC, hbound⟩ := abs_mul_schwartz_le f g
-  apply integrable_of_le_div C (continuous_id.mul (f.continuous.mul g.continuous))
-  intro x
-  rw [Real.norm_eq_abs]
-  simp only [Pi.mul_apply, id_eq]
-  rw [abs_mul, abs_mul]
-  have hle : |x| * (|f x| * |g x|) ≤ |x| * (C / (1 + x ^ 2) ^ 2) :=
-    mul_le_mul_of_nonneg_left (hbound x) (abs_nonneg x)
-  have habsx : |x| ≤ 1 + x ^ 2 := by
-    nlinarith [sq_nonneg (|x| - 1 / 2), sq_abs x]
-  calc |x| * (|f x| * |g x|) ≤ |x| * (C / (1 + x ^ 2) ^ 2) := hle
-    _ ≤ (1 + x ^ 2) * (C / (1 + x ^ 2) ^ 2) :=
-      mul_le_mul_of_nonneg_right habsx (by positivity)
-    _ = C / (1 + x ^ 2) := by field_simp
-
-private theorem integrable_sq_schwartz (f : 𝓢(ℝ, ℝ)) :
-    Integrable (fun x => (f x) ^ 2) := by
-  have h := integrable_mul_schwartz f f
-  simpa only [← pow_two] using h
-
-private theorem integrable_x_sq_mul_schwartz (f : 𝓢(ℝ, ℝ)) :
-    Integrable (fun x => x ^ 2 * (f x) ^ 2) := by
-  obtain ⟨C, hC, hbound⟩ := schwartz_sq_div_bound f
-  apply integrable_of_le_div C
-    ((continuous_pow 2).mul ((f.continuous).pow 2))
-  intro x
-  rw [Real.norm_eq_abs]
-  simp only [Pi.mul_apply, Pi.pow_apply]
-  rw [abs_mul, abs_pow, sq_abs, abs_of_nonneg (sq_nonneg (f x))]
-  have h1 : x ^ 2 * (f x) ^ 2 ≤ x ^ 2 * (C / (1 + x ^ 2) ^ 2) :=
-    mul_le_mul_of_nonneg_left (hbound x) (sq_nonneg x)
-  have h2 : x ^ 2 * (C / (1 + x ^ 2) ^ 2) ≤ C / (1 + x ^ 2) := by
-    rw [le_div_iff₀ (by positivity : (0:ℝ) < 1 + x ^ 2)]
-    have hEq : x ^ 2 * (C / (1 + x ^ 2) ^ 2) * (1 + x ^ 2) = C * (x ^ 2 / (1 + x ^ 2)) := by
-      field_simp
-    rw [hEq]
-    calc C * (x ^ 2 / (1 + x ^ 2)) ≤ C * 1 :=
-          mul_le_mul_of_nonneg_left
-            ((div_le_one (by positivity : (0:ℝ) < 1 + x ^ 2)).mpr (by nlinarith [sq_nonneg x]))
-            hC
-      _ = C := mul_one C
-  exact le_trans h1 h2
-
-private theorem integrable_x_mul_sq_schwartz (f : 𝓢(ℝ, ℝ)) :
-    Integrable (fun x => x * (f x) ^ 2) := by
-  obtain ⟨C, hC, hbound⟩ := schwartz_sq_div_bound f
-  apply integrable_of_le_div C (continuous_id.mul ((f.continuous).pow 2))
-  intro x
-  rw [Real.norm_eq_abs]
-  simp only [Pi.mul_apply, Pi.pow_apply, id_eq]
-  rw [abs_mul, abs_of_nonneg (sq_nonneg (f x))]
-  have habsx : |x| ≤ 1 + x ^ 2 := by
-    nlinarith [sq_nonneg (|x| - 1 / 2), sq_abs x]
-  calc |x| * (f x) ^ 2 ≤ |x| * (C / (1 + x ^ 2) ^ 2) :=
-        mul_le_mul_of_nonneg_left (hbound x) (abs_nonneg x)
-    _ ≤ (1 + x ^ 2) * (C / (1 + x ^ 2) ^ 2) :=
-        mul_le_mul_of_nonneg_right habsx (by positivity)
-    _ = C / (1 + x ^ 2) := by field_simp
-
 /-! ### The `ε`-optimization step -/
 
 /-- If `A ≤ ε * X + D / ε` for every `ε > 0`, with `A, X, D ≥ 0`, then
@@ -267,15 +132,11 @@ private theorem sq_le_of_forall_eps {A X D : ℝ} (hA : 0 ≤ A) (hX : 0 ≤ X) 
 for real-valued Schwartz `f`, `∫ (f x)² = -2 * ∫ x * f x * f' x`. -/
 theorem schwartz_integral_sq_eq_neg_two_mul (f : 𝓢(ℝ, ℝ)) :
     ∫ x, (f x) ^ 2 = -2 * ∫ x, x * (f x * deriv f x) := by
-  have hsq : Integrable (fun x => (f x) ^ 2) := integrable_sq_schwartz f
-  have hxsq : Integrable (fun x => x ^ 2 * (f x) ^ 2) := integrable_x_sq_mul_schwartz f
-  have hder : Integrable (fun x => (deriv f x) ^ 2) := by
-    have h := integrable_sq_schwartz (SchwartzMap.derivCLM ℝ ℝ f)
-    simpa only [SchwartzMap.derivCLM_apply] using h
-  have hxder : Integrable (fun x => x * (f x * deriv f x)) := by
-    have h := integrable_x_mul_schwartz f (SchwartzMap.derivCLM ℝ ℝ f)
-    simpa only [SchwartzMap.derivCLM_apply] using h
-  have hxv : Integrable (fun x => x * (f x) ^ 2) := integrable_x_mul_sq_schwartz f
+  have hxf : MemLp (fun x => x * f x) 2 volume := by
+    simpa only [SchwartzMap.smulLeftCLM_apply Function.HasTemperateGrowth.id, id_eq, smul_eq_mul]
+      using (SchwartzMap.smulLeftCLM ℝ (id : ℝ → ℝ) f).memLp 2 volume
+  have hdf : MemLp (deriv f) 2 volume := (SchwartzMap.derivCLM ℝ ℝ f).memLp 2 volume
+  have hf := f.memLp 2 volume
   have hIBP : ∫ x, x * (2 * f x * deriv f x) = -∫ x, (f x) ^ 2 := by
     have h := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
       (u := fun x : ℝ => x) (u' := fun _ : ℝ => (1 : ℝ))
@@ -289,28 +150,10 @@ theorem schwartz_integral_sq_eq_neg_two_mul (f : 𝓢(ℝ, ℝ)) :
           rw [h21, pow_one, Nat.cast_ofNat]
         rw [hdeq] at hd
         exact hd)
-      (by
-        have hfun : (fun x : ℝ => x) * (fun x : ℝ => 2 * f x * deriv f x)
-            = fun x => 2 * (x * (f x * deriv f x)) := by
-          funext x
-          simp only [Pi.mul_apply]
-          ring
-        rw [hfun]
-        exact hxder.const_mul 2)
-      (by
-        have hfun : (fun _ : ℝ => (1 : ℝ)) * (fun x : ℝ => (f x) ^ 2)
-            = fun x => (f x) ^ 2 := by
-          funext x
-          simp only [Pi.mul_apply, one_mul]
-        rw [hfun]
-        exact hsq)
-      (by
-        have hfun : (fun x : ℝ => x) * (fun x : ℝ => (f x) ^ 2)
-            = fun x => x * (f x) ^ 2 := by
-          funext x
-          simp only [Pi.mul_apply]
-        rw [hfun]
-        exact hxv)
+      (by simpa only [Pi.mul_def, mul_assoc, mul_left_comm] using
+        (hxf.integrable_mul hdf).const_mul 2)
+      (by simpa only [Pi.mul_def, one_mul] using hf.integrable_sq)
+      (by simpa only [Pi.mul_def, mul_assoc, pow_two] using hxf.integrable_mul hf)
     simpa only [Pi.mul_apply, one_mul] using h
   have h2 : ∫ x, x * (2 * f x * deriv f x) = 2 * ∫ x, x * (f x * deriv f x) := by
     have hfun : (fun x : ℝ => x * (2 * f x * deriv f x))
@@ -333,14 +176,15 @@ theorem heisenberg_uncertainty_real (f : 𝓢(ℝ, ℝ)) :
     (integral_nonneg (fun x => by positivity))
     (integral_nonneg (fun x => sq_nonneg _))
   intro ε hε
-  have hsq : Integrable (fun x => (f x) ^ 2) := integrable_sq_schwartz f
-  have hxsq : Integrable (fun x => x ^ 2 * (f x) ^ 2) := integrable_x_sq_mul_schwartz f
-  have hder : Integrable (fun x => (deriv f x) ^ 2) := by
-    have h := integrable_sq_schwartz (SchwartzMap.derivCLM ℝ ℝ f)
-    simpa only [SchwartzMap.derivCLM_apply] using h
+  have hxf : MemLp (fun x => x * f x) 2 volume := by
+    simpa only [SchwartzMap.smulLeftCLM_apply Function.HasTemperateGrowth.id, id_eq, smul_eq_mul]
+      using (SchwartzMap.smulLeftCLM ℝ (id : ℝ → ℝ) f).memLp 2 volume
+  have hdf : MemLp (deriv f) 2 volume := (SchwartzMap.derivCLM ℝ ℝ f).memLp 2 volume
+  have hxsq : Integrable (fun x => x ^ 2 * (f x) ^ 2) := by
+    simpa only [mul_pow] using hxf.integrable_sq
+  have hder := hdf.integrable_sq
   have hxder : Integrable (fun x => x * (f x * deriv f x)) := by
-    have h := integrable_x_mul_schwartz f (SchwartzMap.derivCLM ℝ ℝ f)
-    simpa only [SchwartzMap.derivCLM_apply] using h
+    simpa only [Pi.mul_def, mul_assoc] using hxf.integrable_mul hdf
   have hpoint : ∀ x : ℝ, 2 * |x * (f x * deriv f x)|
       ≤ ε * (x ^ 2 * (f x) ^ 2) + (deriv f x) ^ 2 / ε := by
     intro x
@@ -499,18 +343,16 @@ theorem heisenberg_uncertainty_complex (f : 𝓢(ℝ, ℂ)) :
     intro x
     rw [hdre, hdim, Complex.sq_norm, Complex.normSq_apply]
     ring
-  have hfre_sq : Integrable (fun x => (fre x) ^ 2) := integrable_sq_schwartz fre
-  have hfim_sq : Integrable (fun x => (fim x) ^ 2) := integrable_sq_schwartz fim
-  have hfre_xsq : Integrable (fun x => x ^ 2 * (fre x) ^ 2) :=
-    integrable_x_sq_mul_schwartz fre
-  have hfim_xsq : Integrable (fun x => x ^ 2 * (fim x) ^ 2) :=
-    integrable_x_sq_mul_schwartz fim
-  have hfre_dsq : Integrable (fun x => (deriv fre x) ^ 2) := by
-    have h := integrable_sq_schwartz (SchwartzMap.derivCLM ℝ ℝ fre)
-    simpa only [SchwartzMap.derivCLM_apply] using h
-  have hfim_dsq : Integrable (fun x => (deriv fim x) ^ 2) := by
-    have h := integrable_sq_schwartz (SchwartzMap.derivCLM ℝ ℝ fim)
-    simpa only [SchwartzMap.derivCLM_apply] using h
+  have hfre_sq := (fre.memLp 2 volume).integrable_sq
+  have hfim_sq := (fim.memLp 2 volume).integrable_sq
+  have hxsq (g : 𝓢(ℝ, ℝ)) : Integrable (fun x => x ^ 2 * (g x) ^ 2) := by
+    simpa only [SchwartzMap.smulLeftCLM_apply_apply Function.HasTemperateGrowth.id, id_eq,
+      smul_eq_mul, mul_pow] using
+      ((SchwartzMap.smulLeftCLM ℝ (id : ℝ → ℝ) g).memLp 2 volume).integrable_sq
+  have hfre_dsq : Integrable (fun x => (deriv fre x) ^ 2) :=
+    ((SchwartzMap.derivCLM ℝ ℝ fre).memLp 2 volume).integrable_sq
+  have hfim_dsq : Integrable (fun x => (deriv fim x) ^ 2) :=
+    ((SchwartzMap.derivCLM ℝ ℝ fim).memLp 2 volume).integrable_sq
   have hA : ∫ x, ‖f x‖ ^ 2
       = (∫ x, (fre x) ^ 2) + ∫ x, (fim x) ^ 2 := by
     have hcongr : (fun x => ‖f x‖ ^ 2) = fun x => (fre x) ^ 2 + (fim x) ^ 2 :=
@@ -523,7 +365,7 @@ theorem heisenberg_uncertainty_complex (f : 𝓢(ℝ, ℂ)) :
       funext x
       rw [hnorm]
       ring
-    rw [hcongr, integral_add hfre_xsq hfim_xsq]
+    rw [hcongr, integral_add (hxsq fre) (hxsq fim)]
   have hD : ∫ x, ‖deriv f x‖ ^ 2
       = (∫ x, (deriv fre x) ^ 2) + ∫ x, (deriv fim x) ^ 2 := by
     have hcongr : (fun x => ‖deriv f x‖ ^ 2)

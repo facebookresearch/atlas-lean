@@ -2,6 +2,8 @@
 
 The halting problem, Rice's and Rice–Shapiro theorems, and the undecidability of emptiness, equivalence, finiteness, totality, minimality and running-time bounds of programs and Turing machines.
 
+These topics ask whether a property of a program can be decided. For worked reductions that establish undecidability for other kinds of decision problems, start with the [Undecidable problems catalog](../../undecidable-problems/README.md), which includes the Post correspondence problem.
+
 - [Halting problem and Rice's theorem](halting-problem-and-rice-s-theorem/README.md)
 - [Emptiness and equivalence problems for programs](emptiness-and-equivalence-problems-for-programs/README.md)
 - [Halting problem for single-tape Turing machines](halting-problem-for-single-tape-turing-machines/README.md)

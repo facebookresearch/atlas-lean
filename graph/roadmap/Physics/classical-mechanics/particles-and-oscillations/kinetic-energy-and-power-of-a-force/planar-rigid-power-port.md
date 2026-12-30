@@ -1,6 +1,6 @@
 # Kinetic energy of a planar rigid body changes at ⟨F, V⟩ + τ θ′
 
-Let `E` be a real inner product space, `m > 0` and `J > 0`, `V, F : ℝ → E` and `θ, τ : ℝ → ℝ`, with
+Let `E` be a real inner product space, `m, J : ℝ` (no positivity assumption on `m` or `J` is required), `V, F : ℝ → E` and `θ, τ : ℝ → ℝ`, with
 `V` continuously differentiable and `θ` twice continuously differentiable. Suppose the balances
 `m V'(t) = F(t)` and `J θ''(t) = τ(t)` hold at every time `t`. Then at every time `t` the kinetic
 energy `s ↦ m ‖V(s)‖² / 2 + J θ'(s)² / 2` has derivative

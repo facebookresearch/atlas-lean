@@ -9,3 +9,5 @@ The two compatibility conditions allow meets and joins to be computed on equival
 ## Statements
 
 - [Lattice congruences (`LatticeCon`)](lattice-congruences.md).
+- [Congruence-simple distributive lattices](congruence-simple-distributive-lattices.md).
+- [The congruence lattice of a lattice is distributive](congruence-lattice-is-distributive.md).

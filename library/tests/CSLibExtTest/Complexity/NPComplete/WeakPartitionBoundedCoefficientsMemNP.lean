@@ -63,7 +63,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
       ∃ w : List Bool, w.length ≤ p.eval (bitEncode ([2, 3, 4] : PartitionInstance)).length ∧
         R (bitEncode ([2, 3, 4] : PartitionInstance), w) = true := by
-  obtain ⟨p, R, hR, h⟩ := weakPartitionBoundedCoefficients_mem_NP 2 (by decide)
+  obtain ⟨p, R, hR, h⟩ := weakPartitionBoundedCoefficients_mem_NP 2
   have hw : WellFormed ([2, 3, 4] : PartitionInstance) := by simp [WellFormed]
   exact ⟨p, R, hR, (h _).mp (by
     simp [weakPartitionBoundedCoefficientsDec, bitDecode_bitEncode, hw, two_three_four])⟩

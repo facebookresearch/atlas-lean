@@ -16,10 +16,9 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UniformMachinesReleaseMakespanWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`. `UniformMachinesWeightedCompletionDefs`
-and `UniformMachinesWeightedLateJobsDefs` build on them.
+Definitions for `Qm|r_i|C_max`. The proofs that the problem is in NP and that SAT reduces to it
+import this module. `UniformMachinesWeightedCompletionDefs` and
+`UniformMachinesWeightedLateJobsDefs` build on it.
 
 For a fixed number `m ≥ 2` of machines (`m` is not part of the instance): INSTANCE: `m` uniform
 parallel machines `M_1, …, M_m` with positive rational speeds `s_1, …, s_m`, each processing at

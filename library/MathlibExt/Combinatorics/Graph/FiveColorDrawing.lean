@@ -378,7 +378,7 @@ theorem span_comm (a b : V) (x : ℝ) : Span D a b x ↔ Span D b a x := by
   simp only [Span, min_comm, max_comm]
 
 /-- The closed segment is independent of its orientation. -/
-private theorem segment_swap (a b : ℝ × ℝ) : Segment a b = Segment b a := by
+theorem segment_swap (a b : ℝ × ℝ) : Segment a b = Segment b a := by
   have go (a b : ℝ × ℝ) : Segment a b ⊆ Segment b a := by
     intro p hp
     rcases hp with ⟨t, ht₀, ht₁, hx, hy⟩

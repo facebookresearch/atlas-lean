@@ -30,8 +30,6 @@ open CategoryTheory Limits Topology Metric Set Function
 namespace TopCat.CellAttachmentChart
 
 private abbrev V (d : ℕ) := Fin d → ℝ
-private abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
-
 -- Change the norm used on the parameter space, carrying both balls and their boundaries.
 theorem exists_round_chart (d : ℕ) : ∃ H : (Fin d → ℝ) ≃ₜ EuclideanSpace ℝ (Fin d),
     H '' Metric.ball 0 1 = Metric.ball 0 1 ∧ H '' closedBall 0 1 = closedBall 0 1 ∧

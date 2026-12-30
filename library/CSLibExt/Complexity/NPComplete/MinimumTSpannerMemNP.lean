@@ -411,11 +411,9 @@ private theorem fixed_stretch (t : ℕ) : minimumTSpannerDec t ∈ Cslib.Complex
         have hw := (connected_iff hx).mpr ⟨(hconn x).mpr ⟨_, hl, hrz⟩, hpos⟩
         exact ⟨hw, passes_sound hw hpass⟩
 
--- The fixed-depth verifier works even for 0 and 1; the stated range is that
--- of the NP-completeness problem.
-/-- **MINIMUM t-SPANNER belongs to NP for every fixed `t ≥ 2`.** A yes-instance has a polynomially
+/-- **MINIMUM t-SPANNER belongs to NP for every fixed `t : ℕ`.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
-public theorem minimumTSpanner_mem_NP (t : ℕ) (_ht : 2 ≤ t) :
+public theorem minimumTSpanner_mem_NP (t : ℕ) :
     minimumTSpannerDec t ∈ Cslib.Complexity.NP :=
   fixed_stretch t
 

@@ -1,3 +1,4 @@
 # Source has Coproducts
 
-Transfer `hP.hasCoproducts` along `e` to obtain `HasCoproducts.{w} C`.
+Transfer `HasCoproducts.{w} D` along `e` to obtain `HasCoproducts.{w} C`. The field
+`hP.hasCoproducts` of `hP : P.IsCardinalForSmallObjectArgument κ` is a special case.

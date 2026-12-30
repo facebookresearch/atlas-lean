@@ -1,9 +1,8 @@
 # Two-regime drying with an equilibrium floor
 
-Fix the equilibrium moisture
-`Xeq ≥ 0` at a given water activity, with `Xeq < Xc` and initial moisture `Xeq ≤ X0`.
-Take dry-solid mass `ms`, area `A`, constant drying flux `Nc`, and falling-rate coefficient
-`kd` all positive, and write `c = A * Nc / ms`. In consistent units, the closed-form
+Fix any real equilibrium moisture `Xeq` with `Xeq < Xc` and initial moisture `Xeq ≤ X0`,
+positive dry-solid mass `ms`, area `A`, and constant drying flux `Nc`, and any real falling-rate
+coefficient `kd`, and write `c = A * Nc / ms`. In consistent units, the closed-form
 `moistureTrajectory` starts at `X0`, is continuous, and never falls below `Xeq`.
 
 * If `Xc < X0`, the switch time `tc = (X0 - Xc) / c` is positive and the trajectory reaches

@@ -17,7 +17,8 @@ Apply the tree lemma to the given external-regret learner: it needs only an exte
 
 - [Swap regret of TreeSwap over a countable set of actions](../swap-and-internal-regret/swap-regret-of-treeswap-over-a-countable-set-of-actions.md)
 - [Agnostic online learnability is characterized by the Littlestone dimension](../online-classification-mistake-bounds-littlestone-dimension/agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
-- [No-swap-regret dynamics converge to correlated equilibria](../../../../GameTheory/noncooperative-games/no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
+- [Swap regret and all remappings under the empirical distribution](../../../../GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-switching-correlated-eq-empirical-iff.md) (finite games)
+- [Remappings and single switches at zero error](../../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/is-switching-correlated-eq-zero-iff.md) (finite games)
 
 ## Sources
 

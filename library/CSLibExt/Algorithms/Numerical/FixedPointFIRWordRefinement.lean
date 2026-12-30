@@ -757,7 +757,7 @@ theorem wordFir_correct (s w m : ℕ) (hw : 1 ≤ w)
     unfold decodeWord
     rw [r1]
   rw [hdec]
-  exact fixed_point_fir_error_bound s w m hw h x (fun k => (hc k).toInt)
+  exact fixed_point_fir_error_bound s w m h x (fun k => (hc k).toInt)
     (fun k => (xc k).toInt) hdx hdh hno'
 
 end CSLibExt.Algorithms.Numerical.FixedPointFIRWordRefinement

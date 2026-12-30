@@ -17,6 +17,12 @@ is a fundamental matrix for $w'=A(z)w$: its columns form a basis of solutions on
 
 ## Proof depends on
 
+- [Derivative of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative $e^t$ of $t\mapsto e^t$.
+- [Fibres of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md): the fibres of $\exp$ as cosets of $2\pi i\mathbb Z$.
+- [Holomorphy and derivative of the principal logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): the derivative $1/z$ on the slit plane.
+- [Existence of matrix logarithms](../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/matrix-logarithm-existence.md): existence of a logarithm of an invertible complex matrix.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the addition law for exponentials of commuting matrices.
+- [Derivative of the exponential curve in a Banach algebra](../../ordinary-differential-equations/one-parameter-groups-of-matrices/derivative-of-the-exponential-curve-in-a-banach-algebra.md): differentiability of $t\mapsto\exp(tX)$ for a fixed matrix $X$.
 - [Global analytic solutions of linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
 
 ## Expansion

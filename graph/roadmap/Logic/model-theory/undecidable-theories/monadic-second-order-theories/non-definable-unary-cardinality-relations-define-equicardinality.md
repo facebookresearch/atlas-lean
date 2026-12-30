@@ -9,6 +9,8 @@ Let $\mathcal F$ be the set of finite subsets of $\mathbb N$. Weak monadic secon
 ## Proof depends on
 
 - [Ultimately periodic sets of natural numbers](../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/is-ultimately-periodic-set.md)
+- [When the size of a union equals the sum of the sizes](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/when-union-size-is-additive.md)
+- [An infinite set has finite subsets of every size](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-subsets-of-every-size-in-an-infinite-set.md)
 
 ## Expansion
 

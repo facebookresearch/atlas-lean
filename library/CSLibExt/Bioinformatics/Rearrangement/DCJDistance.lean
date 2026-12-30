@@ -181,22 +181,29 @@ private theorem compSet_disjoint_or_eq (X : SimpleGraph V) (v w : V) :
   · refine Or.inr (disjoint_left.2 fun x hxv hxw => h ?_)
     exact (mem_compSet.1 hxv).trans (mem_compSet.1 hxw).symm
 
+open Classical in
+/-- Reindex a sum over component vertex sets by the connected components. -/
+private theorem sum_comps (X : SimpleGraph V) [inst : Fintype X.ConnectedComponent]
+    (f : Finset V → ℕ) :
+    ∑ S ∈ comps X, f S = ∑ K : X.ConnectedComponent, f K.supp.toFinset := by
+  have hcomp (v : V) : compSet X v = (X.connectedComponentMk v).supp.toFinset := by
+    ext w
+    rw [mem_compSet, Set.mem_toFinset, SimpleGraph.ConnectedComponent.mem_supp_iff,
+      SimpleGraph.ConnectedComponent.eq, SimpleGraph.reachable_comm]
+  have h : comps X = univ.image (fun K : X.ConnectedComponent => K.supp.toFinset) := by
+    ext S
+    simp [mem_comps, SimpleGraph.ConnectedComponent.exists, hcomp]
+  rw [h, sum_image]
+  exact fun _ _ _ _ he => SimpleGraph.ConnectedComponent.supp_injective (Set.toFinset_inj.mp he)
+
 /-- The component sets partition the vertices. -/
 private theorem sum_card_comps (X : SimpleGraph V) :
     ∑ S ∈ comps X, S.card = Fintype.card V := by
   classical
-  have hcover : (comps X).biUnion id = univ := by
-    ext v
-    simp only [mem_biUnion, id, mem_univ, iff_true]
-    exact ⟨compSet X v, mem_comps.2 ⟨v, rfl⟩, self_mem_compSet X v⟩
-  rw [← card_univ, ← hcover, card_biUnion]
-  · rfl
-  · intro S hS T hT hST
-    obtain ⟨v, rfl⟩ := mem_comps.1 hS
-    obtain ⟨w, rfl⟩ := mem_comps.1 hT
-    rcases compSet_disjoint_or_eq X v w with h | h
-    · exact absurd h hST
-    · exact h
+  have := Fintype.ofFinite X.ConnectedComponent
+  rw [sum_comps]
+  simpa only [Set.ncard_eq_toFinset_card', Nat.card_eq_fintype_card] using
+    X.sum_connectedComponent_ncard_supp
 
 /-! ### Agreement away from a set of vertices -/
 
@@ -1284,55 +1291,15 @@ potential: `2C + I = pot A B`. -/
 private theorem two_mul_numCycles_add_numOddPaths (A B : SimpleGraph (Fin (2 * N))) :
     2 * numCycles A B + numOddPaths A B = pot A B := by
   classical
-  set X := A ⊔ B
-  have : Fintype X.ConnectedComponent := Fintype.ofFinite _
-  let kset : X.ConnectedComponent → Finset (Fin (2 * N)) := fun K =>
-    univ.filter (fun v => X.connectedComponentMk v = K)
-  have hmem : ∀ K v, v ∈ kset K ↔ X.connectedComponentMk v = K := fun K v => by simp [kset]
-  have hcomp : ∀ v, compSet X v = kset (X.connectedComponentMk v) := by
-    intro v
-    ext w
-    rw [mem_compSet, hmem, SimpleGraph.ConnectedComponent.eq]
-    exact ⟨fun h => h.symm, fun h => h.symm⟩
-  have hinj : Set.InjOn kset ↑(univ : Finset X.ConnectedComponent) := by
-    intro K _ K' _ h
-    induction K using SimpleGraph.ConnectedComponent.ind with
-    | _ v =>
-      have hv : v ∈ kset K' := h ▸ (hmem _ v).2 rfl
-      exact (hmem K' v).1 hv
-  have hcomps : comps X = univ.image kset := by
-    ext S
-    simp only [mem_comps, mem_image, mem_univ, true_and]
-    constructor
-    · rintro ⟨v, rfl⟩
-      exact ⟨_, (hcomp v).symm⟩
-    · rintro ⟨K, rfl⟩
-      induction K using SimpleGraph.ConnectedComponent.ind with
-      | _ v => exact ⟨v, hcomp v⟩
-  have hcyc : ∀ K, IsCycleComponent A B K ↔ Cyc A B (kset K) := by
-    intro K
-    unfold IsCycleComponent Cyc
-    exact ⟨fun h v hv => h v ((hmem K v).1 hv), fun h v hv => h v ((hmem K v).2 hv)⟩
-  have hcard : ∀ K, Nat.card {v // X.connectedComponentMk v = K} = (kset K).card := by
-    intro K
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hC : numCycles A B = (univ.filter (fun K => Cyc A B (kset K))).card := by
-    unfold numCycles
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact congrArg card (filter_congr fun K _ => hcyc K)
-  have hI : numOddPaths A B =
-      (univ.filter (fun K => ¬ Cyc A B (kset K) ∧ Odd (kset K).card)).card := by
-    unfold numOddPaths
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    refine congrArg card (filter_congr fun K _ => ?_)
-    unfold IsOddPathComponent
-    rw [hcyc, hcard]
-  unfold pot
-  rw [hcomps, sum_image hinj, hC, hI, card_filter, card_filter, mul_sum, ← sum_add_distrib]
+  have := Fintype.ofFinite (A ⊔ B).ConnectedComponent
+  rw [pot, sum_comps]
+  simp only [numCycles, numOddPaths, Nat.card_eq_fintype_card, Fintype.card_subtype,
+    card_filter, mul_sum, ← sum_add_distrib]
   refine sum_congr rfl fun K _ => ?_
-  by_cases hc : Cyc A B (kset K)
-  · simp [wt, hc]
-  · by_cases ho : Odd (kset K).card <;> simp [wt, hc, ho]
+  have hcyc : Cyc A B K.supp.toFinset ↔ IsCycleComponent A B K := by
+    simp [Cyc, IsCycleComponent]
+  by_cases hc : IsCycleComponent A B K <;>
+    simp [wt, hcyc, IsOddPathComponent, hc, Fintype.card_subtype]
 
 end Components
 

@@ -287,8 +287,8 @@ theorem uniformTwo_optimalRevenue :
     IsGreatest {R | ∃ p x, IsUniformTwoAdmissible p x ∧ ∫ t, ∑ i, x t i ∂μ₂ = R} (5 / 12) := by
   refine ⟨⟨reserveAllocation (1 / 2), reservePayment (1 / 2), isUniformTwoAdmissible_reserve _,
     uniformTwoReserveRevenue_half⟩, ?_⟩
-  rintro R ⟨p, x, ⟨hpm, hp0, hfeas, hx, hxs, hIC, hIR⟩, rfl⟩
-  exact uniformTwo_revenue_le hpm hp0 hfeas hx hxs hIC hIR
+  rintro R ⟨p, x, ⟨hpm, hp0, hfeas, hx, _, hIC, hIR⟩, rfl⟩
+  exact uniformTwo_revenue_le hpm hp0 hfeas hx hIC hIR
 
 /-- **No admissible mechanism beats the reserve-`1 / 2` auction.** Every admissible mechanism
 for two independent `U[0,1]` buyers raises at most the expected revenue of the second-price

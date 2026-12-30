@@ -42,7 +42,7 @@ example (μ : Bool) :
         dotProduct (fun _ : Fin 2 => (2 : ZMod (2 ^ 5)))
           (matrix *ᵥ randomness + fun _ => (-1 : ZMod (2 ^ 5))) =
       ((μ.toNat * 2 ^ 4 : ℕ) : ZMod (2 ^ 5)) + 5 := by
-  have h := (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).1
+  have h := (decryption_correctness 5 2 2 2 1 (by decide)).1
     matrix (fun _ => 2) randomness (fun _ => -1) 1 μ
   simpa [dotProduct, Fin.sum_univ_two] using h
 
@@ -50,7 +50,7 @@ example : |(1 : ℤ) - dotProduct (fun _ : Fin 2 => (2 : ℤ)) (fun _ => -1)| = 
     |(1 : ℤ) - dotProduct (fun _ : Fin 2 => (2 : ℤ)) (fun _ => -1)| ≤ 5 := by
   constructor
   · decide
-  · exact (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).2.1
+  · exact (decryption_correctness 5 2 2 2 1 (by decide)).2.1
       (fun _ => 2) (fun _ => -1) 1 (by decide) (by decide) (by decide)
 
 example (μ : Bool) :
@@ -61,7 +61,7 @@ example (μ : Bool) :
           (matrix *ᵥ randomness + fun _ => (-1 : ZMod (2 ^ 5)))) =
       (μ.toNat : ZMod 2) := by
   simpa using
-    (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).2.2.1
+    (decryption_correctness 5 2 2 2 1 (by decide)).2.2.1
       matrix (fun _ => 2) randomness (fun _ => -1) 1 μ
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
@@ -73,7 +73,7 @@ example (μ : Bool) :
           (matrix *ᵥ randomness + fun _ => (1 : ZMod (2 ^ 5)))) =
       (μ.toNat : ZMod 2) := by
   simpa using
-    (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).2.2.1
+    (decryption_correctness 5 2 2 2 1 (by decide)).2.2.1
       matrix (fun _ => 2) randomness (fun _ => 1) (-1) μ
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
@@ -87,7 +87,7 @@ example (μ : Bool) :
       (c₀ - dotProduct (fun i => (e i).toNat : Fin 2 → ZMod (2 ^ 5)) b) =
       (μ.toNat : ZMod 2) := by
   simpa using
-    (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).2.2.2
+    (decryption_correctness 5 2 2 2 1 (by decide)).2.2.2
       matrix (fun i => i == 0) randomness (fun _ => -1) 1 μ
       (by norm_num) (by norm_num) (by norm_num)
 
@@ -101,7 +101,7 @@ example (μ : Bool) :
       (c₀ - dotProduct (fun i => (e i).toNat : Fin 2 → ZMod (2 ^ 5)) b) =
       (μ.toNat : ZMod 2) := by
   simpa using
-    (decryption_correctness 5 2 2 2 1 (by decide) (by decide) (by decide)).2.2.2
+    (decryption_correctness 5 2 2 2 1 (by decide)).2.2.2
       matrix (fun i => i == 0) randomness (fun _ => 1) (-1) μ
       (by norm_num) (by norm_num) (by norm_num)
 

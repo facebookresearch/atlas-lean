@@ -22,9 +22,9 @@ public import CSLibExt.Logics.Propositional.CNF.Semantics
 /-!
 # MAXIMUM SATISFIABILITY: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.MaxSatWanted` uses, moved here from that module so that its proof
-can import them from `CSLibExt`.
+Membership in NP is proved in `CSLibExt.Complexity.NPComplete.MaxSatMemNP`. The polynomial-time
+reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.MaxSatSatDecPolyManyOneRedMaxSat`.
 
 A CNF formula (clauses of any length) and a bound `K`. The question is whether some assignment
 satisfies at least `K` clauses.

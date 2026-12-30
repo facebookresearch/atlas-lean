@@ -32,7 +32,7 @@ variable {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
 $p = \frac12$ and $q = 1_{\{a\}}$ against $\mu = \delta_a + \delta_c$ give $T(a) = \log_2 \frac12 = -1$
 and $T(c) = +\infty$, and the first identity evaluates the weighted integral
 $\int h \, 2^{-T} \, dP$ to $h(a)$. -/
-example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) (hh : Measurable h) :
+example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) :
     let P : Measure X := (2⁻¹ : ℝ≥0∞) • Measure.dirac a + (2⁻¹ : ℝ≥0∞) • Measure.dirac c
     let p : X → ℝ≥0 := fun _ => 2⁻¹
     let q : X → ℝ≥0 := Set.indicator {a} 1
@@ -61,7 +61,7 @@ example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) (hh : Measurable h) :
     by_cases has : a ∈ s <;> by_cases hcs : c ∈ s <;>
       simp [q, has, hcs, hca, Measure.dirac_apply]
   rw [← (InformationTheory.extendedLLR_change_of_measure P (Measure.dirac a)
-    (Measure.dirac a + Measure.dirac c) p q hp hq hPp hQq 2 one_lt_two h hh).1, lintegral_dirac]
+    (Measure.dirac a + Measure.dirac c) p q hp hq hPp hQq 2 one_lt_two h).1, lintegral_dirac]
   rw [Set.indicator_of_mem]
   show ⊥ < T a
   simp only [T, p, q, Set.indicator_of_mem (Set.mem_singleton a)]
@@ -70,7 +70,7 @@ example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) (hh : Measurable h) :
 /-- For mutually singular Dirac masses $P = \delta_a$ and $Q = \delta_c$, the identities read
 $0 = 0$: under $Q$ the ratio is $-\infty$, and under $P$ the weight $\exp_b(-T) = \exp_b(-\infty)$
 vanishes. -/
-example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) (hh : Measurable h) :
+example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) :
     let p : X → ℝ≥0 := Set.indicator {a} 1
     let q : X → ℝ≥0 := Set.indicator {c} 1
     let T : X → EReal := fun x =>
@@ -99,7 +99,7 @@ example (a c : X) (hac : a ≠ c) (h : X → ℝ≥0∞) (hh : Measurable h) :
     by_cases has : a ∈ s <;> by_cases hcs : c ∈ s <;>
       simp [q, has, hcs, hac, Measure.dirac_apply]
   have := InformationTheory.extendedLLR_change_of_measure (Measure.dirac a) (Measure.dirac c) μ
-    p q hp hq hPp hQq 2 one_lt_two h hh
+    p q hp hq hPp hQq 2 one_lt_two h
   have hlog : (0 : EReal) < (Real.log 2 : EReal) := by
     exact_mod_cast Real.log_pos one_lt_two
   refine ⟨?_, ?_⟩

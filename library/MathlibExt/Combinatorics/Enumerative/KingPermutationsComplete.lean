@@ -2395,6 +2395,12 @@ private theorem insertTopAt_val_gt {m : ℕ} (k : Fin (m + 1)) (π : Equiv.Perm 
   rw [insertTopAt_val, dite_eq_right_of_eq_false (eq_false (by omega)),
     dite_eq_right_of_eq_false (eq_false (by omega))]
 
+private theorem insertTopAt_val_succ {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m))
+    (i : Fin m) (hi : k.val ≤ i.val) :
+    (insertTopAt ⟨k.val, by omega⟩ π ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
+  rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
+    show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
+
 private theorem insertTopAt_symm_top {m : ℕ} (k : Fin (m + 1)) (π : Equiv.Perm (Fin m)) :
     (insertTopAt k π).symm ⟨m, by omega⟩ = k := by
   apply (insertTopAt k π).injective
@@ -2659,9 +2665,7 @@ private theorem king_noP2_iff_insertTopAt {m : ℕ} (k : Fin m) (π : Equiv.Perm
   have hσk : (σ ⟨k.val, by omega⟩ : ℕ) = m := insertTopAt_val_eq _ _ _ rfl
   have hσlt (i : Fin m) (hi : i.val < k.val) : (σ ⟨i.val, by omega⟩ : ℕ) = π i :=
     insertTopAt_val_lt _ _ _ hi
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
+  have hσge := insertTopAt_val_succ k π
   constructor
   · rintro ⟨hk, hno⟩
     have hsymm : σ.symm ⟨m + 1 - 1, by omega⟩ = ⟨k.val, by omega⟩ := insertTopAt_symm_top _ _
@@ -2783,9 +2787,7 @@ private theorem stats_insertTopAt_D {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin 
   have hσk : (σ ⟨k.val, by omega⟩ : ℕ) = m := insertTopAt_val_eq _ _ _ rfl
   have hσlt (i : Fin m) (hi : i.val < k.val) : (σ ⟨i.val, by omega⟩ : ℕ) = π i :=
     insertTopAt_val_lt _ _ _ hi
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
+  have hσge := insertTopAt_val_succ k π
   have hLinc (i : Fin (m + 1)) (hi : i.val < k.val) : σ i < σ ⟨i.val + 1, by omega⟩ := by
     rw [Fin.lt_def]
     by_cases h1 : i.val + 1 < k.val
@@ -3090,6 +3092,30 @@ private theorem kingFlatPOPBelowGF_one_decomp :
 
 /-! #### Shared bijections for `p2A`, `p2B`, `p2C` -/
 
+-- Deleting the maximum at the split preserves validity whichever side contains it.
+private theorem validLR_of_insertTopAt {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m))
+    {l : Fin (m + 1)} (hv : ValidLR l (insertTopAt ⟨k.val, by omega⟩ π))
+    (hl : l.val = k.val ∨ l.val = k.val + 1) : ValidLR k π := by
+  have hσge := insertTopAt_val_succ k π
+  refine ⟨?_, ?_, ?_⟩
+  · intro i j hij hjk
+    have := hv.1 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ hij (by dsimp only; omega)
+    rw [insertTopAt_val_lt _ _ _ (by dsimp only; omega),
+      insertTopAt_val_lt _ _ _ hjk] at this
+    exact this
+  · intro i j hi hij
+    have := hv.2.1 ⟨i.val + 1, by omega⟩ ⟨j.val + 1, by omega⟩ (by dsimp only; omega)
+      (by dsimp only; omega)
+    rw [hσge i hi, hσge j (by omega)] at this
+    exact this
+  · intro i a b hi hia hab h
+    rw [Fin.lt_def] at hia hab
+    refine hv.2.2 ⟨i.val + 1, by omega⟩ ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
+      (by dsimp only; omega) (by rw [Fin.lt_def]; dsimp only; omega)
+      (by rw [Fin.lt_def]; dsimp only; omega) ⟨?_, ?_⟩
+    · rw [Fin.lt_def, hσge i hi, hσge a (by omega)]; exact h.1
+    · rw [Fin.lt_def, hσge i hi, hσge b (by omega)]; exact h.2
+
 private theorem validLR_addTopToL {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m)) :
     ValidLR ⟨k.val + 1, by omega⟩ (insertTopAt ⟨k.val, by omega⟩ π) ↔
       ValidLR k π ∧ k.val ≤ (π.symm ⟨m - 1, by have := k.isLt; omega⟩ : ℕ) := by
@@ -3098,42 +3124,14 @@ private theorem validLR_addTopToL {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m)
   have hσk : (σ ⟨k.val, by omega⟩ : ℕ) = m := insertTopAt_val_eq _ _ _ rfl
   have hσlt (i : Fin m) (hi : i.val < k.val) : (σ ⟨i.val, by omega⟩ : ℕ) = π i :=
     insertTopAt_val_lt _ _ _ hi
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
   constructor
-  · rintro ⟨hL, hRk, hRno⟩
-    have hL' : ∀ i j : Fin m, i.val < j.val → j.val < k.val → (π i : ℕ) + 2 ≤ π j := by
-      intro i j hij hjk
-      have := hL ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ (by dsimp only; omega) (by dsimp only; omega)
-      change (σ ⟨i.val, by omega⟩ : ℕ) + 2 ≤ (σ ⟨j.val, by omega⟩ : ℕ) at this
-      rw [hσlt i (by omega), hσlt j hjk] at this; exact this
-    have hRk' : ∀ i j : Fin m, k.val ≤ i.val → (j : ℕ) = i + 1 →
-        (π i : ℕ) + 1 ≠ π j ∧ (π j : ℕ) + 1 ≠ π i := by
-      intro i j hi hij
-      have := hRk ⟨i.val + 1, by omega⟩ ⟨j.val + 1, by omega⟩ (by dsimp only; omega)
-        (by dsimp only; omega)
-      change (σ ⟨i.val + 1, by omega⟩ : ℕ) + 1 ≠ (σ ⟨j.val + 1, by omega⟩ : ℕ) ∧
-        (σ ⟨j.val + 1, by omega⟩ : ℕ) + 1 ≠ (σ ⟨i.val + 1, by omega⟩ : ℕ) at this
-      rw [hσge i hi, hσge j (by omega)] at this; exact this
-    have hRno' : ∀ i a b : Fin m, k.val ≤ i.val → i < a → a < b → ¬ (π i < π a ∧ π i < π b) := by
-      intro i a b hi hia hab h
-      rw [Fin.lt_def] at hia hab
-      refine hRno ⟨i.val + 1, by omega⟩ ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
-        (by dsimp only; omega) (by rw [Fin.lt_def]; dsimp only; omega)
-        (by rw [Fin.lt_def]; dsimp only; omega) ⟨?_, ?_⟩
-      · change σ ⟨i.val + 1, by omega⟩ < σ ⟨a.val + 1, by omega⟩
-        rw [Fin.lt_def, hσge i hi, hσge a (by omega)]; exact h.1
-      · change σ ⟨i.val + 1, by omega⟩ < σ ⟨b.val + 1, by omega⟩
-        rw [Fin.lt_def, hσge i hi, hσge b (by omega)]; exact h.2
-    have htop : k.val ≤ (π.symm ⟨m - 1, by omega⟩ : ℕ) := by
-      by_contra hlt; push Not at hlt
-      let p := π.symm ⟨m - 1, by omega⟩
-      have := hL ⟨p.val, by omega⟩ ⟨k.val, by omega⟩ (by dsimp only; omega) (by dsimp only; omega)
-      change (σ ⟨p.val, by omega⟩ : ℕ) + 2 ≤ (σ ⟨k.val, by omega⟩ : ℕ) at this
-      rw [hσlt p hlt, hσk, congrArg Fin.val (π.apply_symm_apply _)] at this
-      dsimp only at this; omega
-    exact ⟨⟨hL', hRk', hRno'⟩, htop⟩
+  · intro hv
+    refine ⟨validLR_of_insertTopAt k π hv (.inr rfl), ?_⟩
+    by_contra hlt; push Not at hlt
+    let p := π.symm ⟨m - 1, by omega⟩
+    have := hv.1 ⟨p.val, by omega⟩ ⟨k.val, by omega⟩ hlt (by dsimp only; omega)
+    rw [hσlt p hlt, hσk, congrArg Fin.val (π.apply_symm_apply _)] at this
+    dsimp only at this; omega
   · rintro ⟨⟨hL, hRk, hRno⟩, htop⟩
     refine ⟨?_, ?_, ?_⟩
     · intro i j hij hjk
@@ -3169,59 +3167,40 @@ private theorem validLR_addTopToL {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m)
         rw [Fin.lt_def, insertTopAt_val_gt _ _ i (by dsimp only; omega),
           insertTopAt_val_gt _ _ b (by dsimp only; omega)] at h2; exact h2
 
+-- Shifting the suffix by one preserves every comparison of consecutive values.
+private theorem card_adjacent_addTopToL {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m))
+    (R : ℕ → ℕ → Prop) [decR : DecidableRel R] :
+    let σ := insertTopAt ⟨k.val, by omega⟩ π
+    (Finset.univ.filter fun i : Fin (m + 1) =>
+      k.val + 1 ≤ i.val ∧ ∃ j : Fin (m + 1), (j : ℕ) = i + 1 ∧ R (σ i) (σ j)).card =
+    (Finset.univ.filter fun i : Fin m =>
+      k.val ≤ i.val ∧ ∃ j : Fin m, (j : ℕ) = i + 1 ∧ R (π i) (π j)).card := by
+  intro σ
+  symm
+  refine Finset.card_bij (fun i _ => ⟨i.val + 1, by omega⟩) ?_
+    (fun _ _ _ _ h => Fin.succ_injective m h) ?_
+  · intro i hi
+    obtain ⟨hik, j, hj, hR⟩ := (Finset.mem_filter.mp hi).2
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨by omega, ⟨j.val + 1, by omega⟩, by dsimp only; omega, ?_⟩
+    rw [insertTopAt_val_succ k π i hik, insertTopAt_val_succ k π j (by omega)]
+    exact hR
+  · intro i hi
+    obtain ⟨hik, j, hj, hR⟩ := (Finset.mem_filter.mp hi).2
+    refine ⟨⟨i.val - 1, by omega⟩, ?_, Fin.ext (by dsimp only; omega)⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨by omega, ⟨j.val - 1, by omega⟩, by dsimp only; omega, ?_⟩
+    rw [insertTopAt_val_gt _ _ i (by dsimp only; omega),
+      insertTopAt_val_gt _ _ j (by dsimp only; omega)] at hR
+    exact hR
+
 private theorem wP2_addTopToL {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m)) :
     wP2 ⟨k.val + 1, by omega⟩ (insertTopAt ⟨k.val, by omega⟩ π) =
       MvPolynomial.X 0 * MvPolynomial.X 2 * wP2 k π := by
   let σ := insertTopAt ⟨k.val, by omega⟩ π
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
-  have hasc : ascR ⟨k.val + 1, by omega⟩ σ = ascR k π := by
-    unfold ascR
-    refine Finset.card_bij (fun i hi =>
-      (⟨i.val - 1, by
-        have hik := (Finset.mem_filter.mp hi).2.1; dsimp only at hik; omega⟩ : Fin m)) ?_ ?_ ?_
-    · intro i hi
-      obtain ⟨hik, j, hj, hlt⟩ := (Finset.mem_filter.mp hi).2
-      dsimp only at hik
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by omega, ⟨j.val - 1, by omega⟩, by dsimp only; omega, ?_⟩
-      rw [Fin.lt_def, insertTopAt_val_gt _ _ i (by dsimp only; omega),
-        insertTopAt_val_gt _ _ j (by dsimp only; omega)] at hlt
-      exact hlt
-    · intro i₁ hi₁ i₂ hi₂ h
-      have h1 := (Finset.mem_filter.mp hi₁).2.1; have h2 := (Finset.mem_filter.mp hi₂).2.1
-      have hv : i₁.val - 1 = i₂.val - 1 := congrArg Fin.val h; dsimp only at h1 h2
-      exact Fin.ext (by omega)
-    · intro i hi
-      obtain ⟨hik, j, hj, hlt⟩ := (Finset.mem_filter.mp hi).2
-      refine ⟨⟨i.val + 1, by omega⟩, ?_, Fin.ext (by simp)⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by omega, ⟨j.val + 1, by omega⟩, by dsimp only; omega, ?_⟩
-      rw [Fin.lt_def, hσge i hik, hσge j (by omega)]; exact hlt
-  have hdes : desR ⟨k.val + 1, by omega⟩ σ = desR k π := by
-    unfold desR
-    refine Finset.card_bij (fun i hi =>
-      (⟨i.val - 1, by
-        have hik := (Finset.mem_filter.mp hi).2.1; dsimp only at hik; omega⟩ : Fin m)) ?_ ?_ ?_
-    · intro i hi
-      obtain ⟨hik, j, hj, hlt⟩ := (Finset.mem_filter.mp hi).2
-      dsimp only at hik
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by omega, ⟨j.val - 1, by omega⟩, by dsimp only; omega, ?_⟩
-      rw [Fin.lt_def, insertTopAt_val_gt _ _ i (by dsimp only; omega),
-        insertTopAt_val_gt _ _ j (by dsimp only; omega)] at hlt
-      exact hlt
-    · intro i₁ hi₁ i₂ hi₂ h
-      have h1 := (Finset.mem_filter.mp hi₁).2.1; have h2 := (Finset.mem_filter.mp hi₂).2.1
-      have hv : i₁.val - 1 = i₂.val - 1 := congrArg Fin.val h; dsimp only at h1 h2
-      exact Fin.ext (by omega)
-    · intro i hi
-      obtain ⟨hik, j, hj, hlt⟩ := (Finset.mem_filter.mp hi).2
-      refine ⟨⟨i.val + 1, by omega⟩, ?_, Fin.ext (by simp)⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by omega, ⟨j.val + 1, by omega⟩, by dsimp only; omega, ?_⟩
-      rw [Fin.lt_def, hσge i hik, hσge j (by omega)]; exact hlt
+  have hσge := insertTopAt_val_succ k π
+  have hasc : ascR ⟨k.val + 1, by omega⟩ σ = ascR k π := card_adjacent_addTopToL k π (· < ·)
+  have hdes : desR ⟨k.val + 1, by omega⟩ σ = desR k π := card_adjacent_addTopToL k π (· > ·)
   have hrm : rmaxR ⟨k.val + 1, by omega⟩ σ = rmaxR k π := by
     unfold rmaxR
     refine Finset.card_bij (fun i hi =>
@@ -3258,41 +3237,12 @@ private theorem validLR_addTopToR0 {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m
       ValidLR k π ∧ (π k : ℕ) + 1 ≠ m := by
   let σ := insertTopAt ⟨k.val, by omega⟩ π
   have hσk : (σ ⟨k.val, by omega⟩ : ℕ) = m := insertTopAt_val_eq _ _ _ rfl
-  have hσlt (i : Fin m) (hi : i.val < k.val) : (σ ⟨i.val, by omega⟩ : ℕ) = π i :=
-    insertTopAt_val_lt _ _ _ hi
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
   constructor
-  · rintro ⟨hL, hRk, hRno⟩
-    have hL' : ∀ i j : Fin m, i.val < j.val → j.val < k.val → (π i : ℕ) + 2 ≤ π j := by
-      intro i j hij hjk
-      have := hL ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ (by dsimp only; omega) (by dsimp only; omega)
-      change (σ ⟨i.val, by omega⟩ : ℕ) + 2 ≤ (σ ⟨j.val, by omega⟩ : ℕ) at this
-      rw [hσlt i (by omega), hσlt j hjk] at this; exact this
-    have hRk' : ∀ i j : Fin m, k.val ≤ i.val → (j : ℕ) = i + 1 →
-        (π i : ℕ) + 1 ≠ π j ∧ (π j : ℕ) + 1 ≠ π i := by
-      intro i j hi hij
-      have := hRk ⟨i.val + 1, by omega⟩ ⟨j.val + 1, by omega⟩ (by dsimp only; omega)
-        (by dsimp only; omega)
-      change (σ ⟨i.val + 1, by omega⟩ : ℕ) + 1 ≠ (σ ⟨j.val + 1, by omega⟩ : ℕ) ∧
-        (σ ⟨j.val + 1, by omega⟩ : ℕ) + 1 ≠ (σ ⟨i.val + 1, by omega⟩ : ℕ) at this
-      rw [hσge i hi, hσge j (by omega)] at this; exact this
-    have hRno' : ∀ i a b : Fin m, k.val ≤ i.val → i < a → a < b → ¬ (π i < π a ∧ π i < π b) := by
-      intro i a b hi hia hab h
-      rw [Fin.lt_def] at hia hab
-      refine hRno ⟨i.val + 1, by omega⟩ ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
-        (by dsimp only; omega) (by rw [Fin.lt_def]; dsimp only; omega)
-        (by rw [Fin.lt_def]; dsimp only; omega) ⟨?_, ?_⟩
-      · change σ ⟨i.val + 1, by omega⟩ < σ ⟨a.val + 1, by omega⟩
-        rw [Fin.lt_def, hσge i hi, hσge a (by omega)]; exact h.1
-      · change σ ⟨i.val + 1, by omega⟩ < σ ⟨b.val + 1, by omega⟩
-        rw [Fin.lt_def, hσge i hi, hσge b (by omega)]; exact h.2
-    have hR0 : (π k : ℕ) + 1 ≠ m := by
-      have := (hRk ⟨k.val, by omega⟩ ⟨k.val + 1, by omega⟩ le_rfl rfl).2
-      change (σ ⟨k.val + 1, by omega⟩ : ℕ) + 1 ≠ (σ ⟨k.val, by omega⟩ : ℕ) at this
-      rw [hσk, hσge k le_rfl] at this; exact this
-    exact ⟨⟨hL', hRk', hRno'⟩, hR0⟩
+  · intro hv
+    refine ⟨validLR_of_insertTopAt k π hv (.inl rfl), ?_⟩
+    have := (hv.2.1 ⟨k.val, by omega⟩ ⟨k.val + 1, by omega⟩ le_rfl rfl).2
+    rw [hσk, insertTopAt_val_succ k π k le_rfl] at this
+    exact this
   · rintro ⟨⟨hL, hRk, hRno⟩, hR0⟩
     refine ⟨?_, ?_, ?_⟩
     · intro i j hij hjk
@@ -3333,9 +3283,7 @@ private theorem wP2_addTopToR0 {m : ℕ} (k : Fin m) (π : Equiv.Perm (Fin m)) :
       MvPolynomial.X 1 * MvPolynomial.X 3 * wP2 k π := by
   let σ := insertTopAt ⟨k.val, by omega⟩ π
   have hσk : (σ ⟨k.val, by omega⟩ : ℕ) = m := insertTopAt_val_eq _ _ _ rfl
-  have hσge (i : Fin m) (hi : k.val ≤ i.val) : (σ ⟨i.val + 1, by omega⟩ : ℕ) = π i := by
-    rw [insertTopAt_val_gt _ _ _ (by dsimp only; omega),
-      show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
+  have hσge := insertTopAt_val_succ k π
   have hasc : ascR ⟨k.val, by omega⟩ σ = ascR k π := by
     unfold ascR
     refine Finset.card_bij (fun i hi =>
@@ -3954,6 +3902,36 @@ private theorem p2D2_m3_in_L {m : ℕ} {k : Fin m} {π : Equiv.Perm (Fin m)}
   · exact hv.2.2 ⟨k.val + 1, hk1⟩ p3 ptop (by dsimp only; omega) hp3_gt h ⟨hs3, hst⟩
   · exact hv.2.2 ⟨k.val + 1, hk1⟩ ptop p3 (by dsimp only; omega) hptop_gt h ⟨hst, hs3⟩
 
+private theorem p2D1_R0 {m : ℕ} {k : Fin m} {π : Equiv.Perm (Fin m)}
+    (hx : ValidLR k π ∧ k.val ≤ (π.symm ⟨m - 1, by have := k.isLt; omega⟩ : ℕ) ∧
+      (π k : ℕ) + 1 ≠ m ∧ (π.symm ⟨m - 2, by have := k.isLt; omega⟩ : ℕ) < k.val) :
+    (π k : ℕ) + 3 = m := by
+  rcases (p2D_R0_cases hx.1 hx.2.1 hx.2.2.1).2 with ⟨_, h⟩ | ⟨hge, _⟩
+  · exact h
+  · exact absurd hx.2.2.2 (not_lt.mpr hge)
+
+private theorem p2Lift_lt_iff {m top : ℕ} (htop : m ≤ top) (a b : Fin m) :
+    (if (a : ℕ) + 1 = m then top else (a : ℕ)) <
+      (if (b : ℕ) + 1 = m then top else (b : ℕ)) ↔ a < b := by
+  rw [Fin.lt_def]; split_ifs <;> omega
+
+-- Raising the maximum cannot hide a consecutive pair after the position of `m - 2`.
+private theorem p2Lift_not_adjacent {m : ℕ} (top : ℕ) (π : Equiv.Perm (Fin m)) (i j : Fin m)
+    (hi : (π.symm ⟨m - 2, by have := i.isLt; omega⟩ : ℕ) < i.val) (hij : i.val < j.val) :
+    let f := fun a : Fin m => if a.val + 1 = m then top else a.val
+    f (π i) + 1 ≠ f (π j) ∧ f (π j) + 1 ≠ f (π i) →
+      (π i : ℕ) + 1 ≠ π j ∧ (π j : ℕ) + 1 ≠ π i := by
+  dsimp only
+  intro h
+  have hne (t : Fin m) (ht : i.val ≤ t.val) : (π t : ℕ) ≠ m - 2 := fun e => by
+    have : π.symm ⟨m - 2, by omega⟩ = t :=
+      π.injective (by rw [Equiv.apply_symm_apply]; exact Fin.ext e.symm)
+    rw [this] at hi
+    omega
+  have hne_i := hne i le_rfl
+  have hne_j := hne j hij.le
+  split_ifs at h <;> omega
+
 /-! #### Map 2: `p2D1` on `Fin m` $\to$ `p2D2` on `Fin (m + 1)` -/
 
 private noncomputable def p2LiftD1toD2 {m : ℕ} (hm : 3 ≤ m) (k : Fin m) (π : Equiv.Perm (Fin m)) :
@@ -4098,14 +4076,8 @@ private theorem p2D_eq :
         · intro x hx
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
           let σ := p2LiftD1toD2 hm3 x.1 x.2
-          have hR0 : (x.2 x.1 : ℕ) + 3 = m := by
-            rcases (p2D_R0_cases hx.1 hx.2.1 hx.2.2.1).2 with ⟨_, h⟩ | ⟨hge, _⟩
-            · exact h
-            · exact absurd hx.2.2.2 (not_lt.mpr hge)
-          have hlift_lt (a b : Fin m) :
-              (if (a : ℕ) + 1 = m then m else (a : ℕ)) <
-                (if (b : ℕ) + 1 = m then m else (b : ℕ)) ↔ a < b := by
-            rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+          have hR0 := p2D1_R0 hx
+          have hlift_lt := p2Lift_lt_iff (le_refl m)
           have hlift_L (i : Fin (m + 1)) (hi : i.val < x.1.val) :
               (σ i : ℕ) = x.2 ⟨i.val, by omega⟩ := by
             rw [p2LiftD1toD2_val_lt _ _ _ i hi]
@@ -4265,10 +4237,7 @@ private theorem p2D_eq :
                   if (π i : ℕ) + 1 = m then m else (π i : ℕ) := by
               rw [← hπ_eq, p2LiftD1toD2_val_gt _ _ _ _ (by dsimp only; omega),
                 show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
-            have hlift_lt (a b : Fin m) :
-                (if (a : ℕ) + 1 = m then m else (a : ℕ)) <
-                  (if (b : ℕ) + 1 = m then m else (b : ℕ)) ↔ a < b := by
-              rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+            have hlift_lt := p2Lift_lt_iff (le_refl m)
             have htop_pi : y.1.val ≤ (π.symm ⟨m - 1, by omega⟩ : ℕ) := by
               by_contra hlt; push Not at hlt
               let pt := π.symm ⟨m - 1, by omega⟩
@@ -4312,16 +4281,7 @@ private theorem p2D_eq :
               have := hy.1.1.2.1 ⟨i.val + 1, by omega⟩ ⟨j.val + 1, by omega⟩
                 (by dsimp only; omega) (by dsimp only; omega)
               rw [hσge i hi, hσge j (by omega)] at this
-              have ha := (π i).isLt; have hb := (π j).isLt
-              have hne_i : (π i : ℕ) ≠ m - 2 := fun e => by
-                have : π.symm ⟨m - 2, by omega⟩ = i :=
-                  π.injective (by rw [Equiv.apply_symm_apply]; exact Fin.ext (by dsimp only; omega))
-                have := congrArg Fin.val this; omega
-              have hne_j : (π j : ℕ) ≠ m - 2 := fun e => by
-                have : π.symm ⟨m - 2, by omega⟩ = j :=
-                  π.injective (by rw [Equiv.apply_symm_apply]; exact Fin.ext (by dsimp only; omega))
-                have := congrArg Fin.val this; omega
-              split_ifs at this <;> omega
+              exact p2Lift_not_adjacent m π i j (hm2_L.trans_le hi) (by omega) this
             · intro i a b hi hia hab h
               dsimp only at hi
               rw [Fin.lt_def] at hia hab
@@ -4337,20 +4297,14 @@ private theorem p2D_eq :
         · intro x hx
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
           let σ := p2LiftD1toD2 hm3 x.1 x.2
-          have hR0 : (x.2 x.1 : ℕ) + 3 = m := by
-            rcases (p2D_R0_cases hx.1 hx.2.1 hx.2.2.1).2 with ⟨_, h⟩ | ⟨hge, _⟩
-            · exact h
-            · exact absurd hx.2.2.2 (not_lt.mpr hge)
+          have hR0 := p2D1_R0 hx
           have hσk : (σ ⟨x.1.val, by omega⟩ : ℕ) = m - 1 := p2LiftD1toD2_val_eq _ _ _ _ rfl
           have hσge (i : Fin m) (hi : x.1.val ≤ i.val) :
               (σ ⟨i.val + 1, by omega⟩ : ℕ) =
                 if (x.2 i : ℕ) + 1 = m then m else (x.2 i : ℕ) := by
             rw [p2LiftD1toD2_val_gt _ _ _ _ (by dsimp only; omega),
               show (⟨i.val + 1 - 1, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
-          have hlift_lt (a b : Fin m) :
-              (if (a : ℕ) + 1 = m then m else (a : ℕ)) <
-                (if (b : ℕ) + 1 = m then m else (b : ℕ)) ↔ a < b := by
-            rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+          have hlift_lt := p2Lift_lt_iff (le_refl m)
           have hkdesc : σ ⟨x.1.val + 1, by omega⟩ < σ ⟨x.1.val, by omega⟩ := by
             rw [Fin.lt_def, hσk, hσge x.1 le_rfl]; split_ifs <;> omega
           have hasc : ascR ⟨x.1.val, by omega⟩ σ = ascR x.1 x.2 := by
@@ -5316,14 +5270,8 @@ private theorem p2D1_eq :
         · intro x hx
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
           let σ := p2LiftD1toD1 hm3 x.1 x.2
-          have hR0 : (x.2 x.1 : ℕ) + 3 = m := by
-            rcases (p2D_R0_cases hx.1 hx.2.1 hx.2.2.1).2 with ⟨_, h⟩ | ⟨hge, _⟩
-            · exact h
-            · exact absurd hx.2.2.2 (not_lt.mpr hge)
-          have hlift_lt (a b : Fin m) :
-              (if (a : ℕ) + 1 = m then m + 1 else (a : ℕ)) <
-                (if (b : ℕ) + 1 = m then m + 1 else (b : ℕ)) ↔ a < b := by
-            rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+          have hR0 := p2D1_R0 hx
+          have hlift_lt := p2Lift_lt_iff (Nat.le_succ m)
           have hlift_L (i : Fin (m + 2)) (hi : i.val < x.1.val) :
               (σ i : ℕ) = x.2 ⟨i.val, by omega⟩ := by
             rw [p2LiftD1toD1_val_lt _ _ _ i hi]
@@ -5584,10 +5532,7 @@ private theorem p2D1_eq :
                 if (π i : ℕ) + 1 = m then m + 1 else (π i : ℕ) := by
             rw [← hπ_eq, p2LiftD1toD1_val_gt _ _ _ _ (by dsimp only; omega),
               show (⟨i.val + 2 - 2, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
-          have hlift_lt (a b : Fin m) :
-              (if (a : ℕ) + 1 = m then m + 1 else (a : ℕ)) <
-                (if (b : ℕ) + 1 = m then m + 1 else (b : ℕ)) ↔ a < b := by
-            rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+          have hlift_lt := p2Lift_lt_iff (Nat.le_succ m)
           have htop_pi : y.1.val - 1 ≤ (π.symm ⟨m - 1, by omega⟩ : ℕ) := by
             by_contra hlt; push Not at hlt
             let pt := π.symm ⟨m - 1, by omega⟩
@@ -5630,16 +5575,7 @@ private theorem p2D1_eq :
             have := hv.2.1 ⟨i.val + 2, by omega⟩ ⟨j.val + 2, by omega⟩
               (by dsimp only; omega) (by dsimp only; omega)
             rw [hσge i hi, hσge j (by omega)] at this
-            have ha := (π i).isLt; have hb := (π j).isLt
-            have hne_i : (π i : ℕ) ≠ m - 2 := fun e => by
-              have : π.symm ⟨m - 2, by omega⟩ = i :=
-                π.injective (by rw [Equiv.apply_symm_apply]; exact Fin.ext (by dsimp only; omega))
-              have := congrArg Fin.val this; omega
-            have hne_j : (π j : ℕ) ≠ m - 2 := fun e => by
-              have : π.symm ⟨m - 2, by omega⟩ = j :=
-                π.injective (by rw [Equiv.apply_symm_apply]; exact Fin.ext (by dsimp only; omega))
-              have := congrArg Fin.val this; omega
-            split_ifs at this <;> omega
+            exact p2Lift_not_adjacent (m + 1) π i j (hm2_pi.trans_le hi) (by omega) this
           · intro i a b hi hia hab h
             dsimp only at hi
             rw [Fin.lt_def] at hia hab
@@ -5661,20 +5597,14 @@ private theorem p2D1_eq :
         · intro x hx
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
           let σ := p2LiftD1toD1 hm3 x.1 x.2
-          have hR0 : (x.2 x.1 : ℕ) + 3 = m := by
-            rcases (p2D_R0_cases hx.1 hx.2.1 hx.2.2.1).2 with ⟨_, h⟩ | ⟨hge, _⟩
-            · exact h
-            · exact absurd hx.2.2.2 (not_lt.mpr hge)
+          have hR0 := p2D1_R0 hx
           have hσk1 : (σ ⟨x.1.val + 1, by omega⟩ : ℕ) = m - 1 := p2LiftD1toD1_val_eq1 _ _ _ _ rfl
           have hσge (i : Fin m) (hi : x.1.val ≤ i.val) :
               (σ ⟨i.val + 2, by omega⟩ : ℕ) =
                 if (x.2 i : ℕ) + 1 = m then m + 1 else (x.2 i : ℕ) := by
             rw [p2LiftD1toD1_val_gt _ _ _ _ (by dsimp only; omega),
               show (⟨i.val + 2 - 2, by omega⟩ : Fin m) = i from Fin.ext (by simp)]
-          have hlift_lt (a b : Fin m) :
-              (if (a : ℕ) + 1 = m then m + 1 else (a : ℕ)) <
-                (if (b : ℕ) + 1 = m then m + 1 else (b : ℕ)) ↔ a < b := by
-            rw [Fin.lt_def]; have := a.isLt; have := b.isLt; split_ifs <;> omega
+          have hlift_lt := p2Lift_lt_iff (Nat.le_succ m)
           have hk1desc : σ ⟨x.1.val + 2, by omega⟩ < σ ⟨x.1.val + 1, by omega⟩ := by
             rw [Fin.lt_def, hσk1, hσge x.1 le_rfl]; split_ifs <;> omega
           have hasc : ascR ⟨x.1.val + 1, by omega⟩ σ = ascR x.1 x.2 := by

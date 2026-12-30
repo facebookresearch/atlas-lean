@@ -91,7 +91,7 @@ abbrev NumericalAlgebra {HX : Threefold X} (N : NumericalData X HX) := AddMonoid
 variable (X)
 
 def geometricModule {T : Over (Spec (.of ℂ))} (F : HallExactSequenceFamilies.Family X T)
-    (Ω : Type) [Field Ω] [IsAlgClosed Ω] [Algebra ℂ Ω] (p : geometricParameter Ω ⟶ T) :
+    (Ω : Type) [Field Ω] [Algebra ℂ Ω] (p : geometricParameter Ω ⟶ T) :
     (StablePairFamilies.total X (geometricParameter Ω)).Modules :=
   (Scheme.Modules.pullback (productMap X p)).obj F.module
 

@@ -12,10 +12,10 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+import Mathlib.Tactic.Abel
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
-import Mathlib.RingTheory.PowerSeries.Inverse
-import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
+import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductModThree
 
 /-!
 # Congruence modulo three for PEND partitions
@@ -23,7 +23,8 @@ import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerP
 Proves Sellers' congruence `pendCount (27 * n + 19) ≡ 0 [MOD 3]` for every natural number `n`.
 It also proves the 3-dissection `f1_f2_dissection` of `f_1 f_2` that the proof uses.
 The analytic psi and Euler-product dissections are transferred to integer power series.
-Reduction modulo three and successive coefficient extractions give the congruence.
+The factorization of the series at $9n+1$, adapted from `PendInternalCongruence`, gives
+both the vanishing at $27n+19$ and the reduction of $27n+10$ to $3n+1$ modulo three.
 
 ## References
 
@@ -189,32 +190,16 @@ private theorem formal_dissections :
       simpa [f, x, analyticVar, sub_eq_zero] using (analytic_dissections q hq).2)
     simpa [f, x, eulerVar, sub_eq_zero] using h
 
-private noncomputable def e (k : ℕ) : R :=
-  map (Int.castRingHom (ZMod 3)) (qEulerProduct k)
+open QEulerProductModThree
+open QEulerProductModThree renaming euler → e, eulerUnit → u, coe_eulerUnit → coe_u,
+  eulerUnit_cube → u_cube, eulerUnit_expand → u_expand
 
 private noncomputable def pendSeries : R :=
   map (Int.castRingHom (ZMod 3)) (mk fun n => (pendCount n : ℤ))
 
-private theorem e_constant (k : ℕ) (hk : 1 ≤ k) : constantCoeff (e k) = 1 := by
-  rw [← coeff_zero_eq_constantCoeff]
-  simp only [e, coeff_map, coeff_zero_eq_constantCoeff,
-    constantCoeff_qEulerProduct hk, Int.coe_castRingHom, Int.cast_one]
-
 private theorem e_ne (k : ℕ) (hk : 1 ≤ k) : e k ≠ 0 := by
-  intro h
-  have hc := e_constant k hk
-  rw [h, map_zero] at hc
-  exact zero_ne_one hc
-
-private theorem e_cube (k : ℕ) (hk : 1 ≤ k) : e k ^ 3 = e (3 * k) := by
-  ext n
-  have h := qEulerProduct_pow_prime_pow_congruence 3 1 1 k (by decide)
-    (by decide) (by decide) hk n
-  have hc : ((coeff n (qEulerProduct k ^ 3) : ℤ) : ZMod 3) =
-      ((coeff n (qEulerProduct (3 * k)) : ℤ) : ZMod 3) := by
-    apply (ZMod.intCast_eq_intCast_iff _ _ 3).mpr
-    simpa only [pow_one, mul_one, Nat.sub_self, pow_zero] using h
-  simpa only [e, ← map_pow, coeff_map, Int.coe_castRingHom] using hc
+  rw [← coe_u k hk]
+  exact Units.ne_zero _
 
 private theorem pendSeries_reduction :
     e 3 * e 6 * pendSeries = e 1 ^ 2 * e 2 * e 4 ^ 2 := by
@@ -225,36 +210,10 @@ private theorem pendSeries_reduction :
   calc
     e 12 * (e 3 * e 6 * pendSeries) =
         e 1 ^ 2 * e 4 ^ 2 * (e 1 * e 4 * e 6 * pendSeries) := by
-      rw [← e_cube 4 (by decide), ← e_cube 1 (by decide)]
+      rw [← euler_cube 4 (by decide), ← euler_cube 1 (by decide)]
       ring
     _ = e 1 ^ 2 * e 4 ^ 2 * (e 2 * e 12) := by rw [hg]
     _ = e 12 * (e 1 ^ 2 * e 2 * e 4 ^ 2) := by ring
-
-private noncomputable def u (k : ℕ) : (R)ˣ :=
-  if hk : 1 ≤ k then
-    { val := e k
-      inv := invOfUnit (e k) 1
-      val_inv := mul_invOfUnit (e k) 1 (by simpa using e_constant k hk)
-      inv_val := invOfUnit_mul (e k) 1 (by simpa using e_constant k hk) }
-  else 1
-
-private theorem coe_u (k : ℕ) (hk : 1 ≤ k) : (u k : R) = e k := by
-  simp [u, hk]
-
-private theorem u_cube (k : ℕ) (hk : 1 ≤ k) : u k ^ 3 = u (3 * k) := by
-  apply Units.val_injective
-  simpa only [Units.val_pow_eq_pow_val, coe_u k hk, coe_u (3 * k) (by omega)] using e_cube k hk
-
-private theorem e_expand (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
-    e (p * k) = expand p (by omega) (e k) := by
-  simp only [e, qEulerProduct_eq_expand (p * k) (by positivity),
-    qEulerProduct_eq_expand k (by omega), expand_mul_eq_comp p (by omega) k (by omega),
-    AlgHom.comp_apply, map_expand]
-
-private theorem u_expand (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
-    u (p * k) = Units.map (expand p (by omega)).toMonoidHom (u k) := by
-  apply Units.val_injective
-  simpa [Units.coe_map, coe_u k hk, coe_u (p * k) (by nlinarith)] using e_expand p k hp hk
 
 private theorem divide_identity (a b c d : (R)ˣ) (x : R)
     (h : (a : R) = (b : R) + x * (c : R)) :
@@ -317,8 +276,6 @@ private theorem product_dissection :
   have hd := divide_three_identity _ _ _ _ (u 3 * u 6 * u 9 ^ 2 * u 18 ^ 2) (-X) (X ^ 2) h
   simpa [div_eq_mul_inv, pow_succ, mul_comm, mul_left_comm, mul_assoc, sub_eq_add_neg] using hd
 
-private noncomputable def triple : R →+* R := (expand 3 (by decide)).toRingHom
-
 private noncomputable def psi : Rˣ := u 2 ^ 2 / u 1
 
 private noncomputable def psiA : Rˣ := u 2 * u 3 ^ 2 / (u 1 * u 6)
@@ -370,32 +327,6 @@ private theorem pendSeries_psi : pendSeries = ((psi * (u 4 ^ 2 / u 2) / u 6 : R�
   rw [h, ← Units.val_mul, ← hg]
 
 
-private noncomputable def slice (r : ℕ) : R →+ R where
-  toFun f := mk fun n => coeff (3 * n + r) f
-  map_zero' := by ext n; simp
-  map_add' f g := by ext n; simp
-
-private theorem coeff_slice (r n : ℕ) (f : R) : coeff n (slice r f) = coeff (3 * n + r) f := by
-  change coeff n (mk fun k => coeff (3 * k + r) f) = coeff (3 * n + r) f
-  simp only [coeff_mk]
-
-private theorem slice_shift (r s : ℕ) (f : R) (hr : r < 3) (hs : s < 3) :
-    slice r (X ^ s * triple f) = if r = s then f else 0 := by
-  by_cases hrs : r = s
-  · rw [ite_eq_left hrs]
-    subst s
-    ext n
-    rw [coeff_slice]
-    have hle : r ≤ 3 * n + r := by omega
-    simp [coeff_X_pow_mul', hle, triple, coeff_expand_mul]
-  · rw [ite_eq_right hrs]
-    ext n
-    rw [coeff_slice, map_zero]
-    by_cases hle : s ≤ 3 * n + r
-    · have hdiv : ¬ 3 ∣ 3 * n + r - s := by omega
-      simp [coeff_X_pow_mul', triple, hle, coeff_expand, hdiv]
-    · simp [coeff_X_pow_mul', hle]
-
 private theorem slice_triple (r : ℕ) (f : R) (hr : r < 3) :
     slice r (triple f) = if r = 0 then f else 0 := by
   simpa using slice_shift r 0 f hr (by decide)
@@ -403,20 +334,6 @@ private theorem slice_triple (r : ℕ) (f : R) (hr : r < 3) :
 private theorem slice_X (r : ℕ) (f : R) (hr : r < 3) :
     slice r (X * triple f) = if r = 1 then f else 0 := by
   simpa using slice_shift r 1 f hr (by decide)
-
-private noncomputable def double : R →+* R := (expand 2 (by decide)).toRingHom
-
-private theorem triple_cube (f : R) : triple f = f ^ 3 := by
-  simpa [triple, ZMod.card] using FiniteField.PowerSeries.expand_card f
-
-private theorem double_triple (f : R) : double (triple f) = triple (double f) := by
-  rw [triple_cube, map_pow, triple_cube]
-
-private theorem triple_X : triple (X : R) = X ^ 3 := by
-  simp [triple]
-
-private theorem double_X : double (X : R) = X ^ 2 := by
-  simp [double]
 
 private theorem slice_one : slice 1 pendSeries = ((u 2 * u 4 * u 18 / (u 3 * u 12) : Rˣ) : R) := by
   have hψ : Units.map double.toMonoidHom psi = u 4 ^ 2 / u 2 := by
@@ -435,7 +352,8 @@ private theorem slice_one : slice 1 pendSeries = ((u 2 * u 4 * u 18 / (u 3 * u 1
         simp only [div_eq_mul_inv, Units.val_mul]
       _ = _ := by rw [hψv, hiv]
   have hd : double (psi : R) = triple (double (psiA : R)) + X ^ 2 * triple (double (psiB : R)) := by
-    simpa only [map_add, map_mul, double_X, double_triple] using congrArg double psi_split
+    simpa only [map_add, map_mul, double, triple, expand_X, ← expand_mul] using
+      congrArg double psi_split
   let a : R := psiA
   let b : R := psiB
   let c : R := double (psiA : R)
@@ -444,7 +362,7 @@ private theorem slice_one : slice 1 pendSeries = ((u 2 * u 4 * u 18 / (u 3 * u 1
   have hseries : pendSeries = triple (a * c * v) + X * triple (b * c * v) +
       X ^ 2 * triple (a * d * v) + triple (X * (b * d * v)) := by
     rw [hp, hd, psi_split]
-    simp only [a, b, c, d, v, map_mul, triple_X]
+    simp only [a, b, c, d, v, map_mul, triple, expand_X]
     ring
   have hslice : slice 1 pendSeries = b * c * v := by
     rw [hseries]
@@ -468,85 +386,10 @@ private theorem slice_one : slice 1 pendSeries = ((u 2 * u 4 * u 18 / (u 3 * u 1
   change (psiB : R) * ((u 4 * u 6 ^ 2 / (u 2 * u 12) : Rˣ) : R) * (((u 2)⁻¹ : Rˣ) : R) = _
   rw [← Units.val_mul, ← Units.val_mul, hg]
 
-private theorem two_eq_neg_one : (2 : R) = -1 := by
-  have hc : C (2 : ZMod 3) = (2 : R) := by
-    rw [show (2 : ZMod 3) = 1 + 1 by decide, map_add, map_one]
-    ring
-  simpa only [hc, map_neg, map_one] using
-    congrArg (C : ZMod 3 →+* R) (show (2 : ZMod 3) = -1 by decide)
-
-private theorem inverse_cube (t : Rˣ) :
-    (t⁻¹ : Rˣ) = t⁻¹ ^ 3 * t ^ 2 := by
-  simp [pow_succ, mul_comm, mul_assoc]
-
-private theorem product_square : ((u 1 * u 2 : Rˣ) : R) ^ 2 =
-    triple (productA : R) ^ 2 + X * (triple (productA : R) * triple (productB : R)) +
-      X ^ 3 * (triple (productB : R) * triple (productC : R)) +
-      X ^ 4 * triple (productC : R) ^ 2 := by
-  have hg : productA * productC = productB ^ 2 := by
-    simp [productA, productB, productC, div_eq_mul_inv, pow_succ, mul_comm,
-      mul_left_comm, mul_assoc]
-  have hv : (productA : R) * (productC : R) = (productB : R) ^ 2 := by
-    simpa only [Units.val_mul, Units.val_pow_eq_pow_val] using congrArg Units.val hg
-  have h : triple (productA : R) * triple (productC : R) = triple (productB : R) ^ 2 := by
-    rw [← map_mul, hv, map_pow]
-  rw [product_split]
-  calc
-    _ = triple (productA : R) ^ 2 - 2 * X * (triple (productA : R) * triple (productB : R)) +
-        X ^ 2 * (triple (productB : R) ^ 2 + 2 * (triple (productA : R) * triple (productC : R))) -
-        2 * X ^ 3 * (triple (productB : R) * triple (productC : R)) +
-        X ^ 4 * triple (productC : R) ^ 2 := by ring
-    _ = _ := by rw [two_eq_neg_one, h]; ring
-
-private theorem slice_inverse_two : slice 2 (((u 1 * u 2)⁻¹ : Rˣ) : R) = 0 := by
-  let v : R := ((u 1 * u 2)⁻¹ : Rˣ)
-  have hpow : v = triple v * ((u 1 * u 2 : Rˣ) : R) ^ 2 := by
-    simpa only [v, triple_cube, Units.val_mul, Units.val_pow_eq_pow_val] using
-      congrArg Units.val (inverse_cube (u 1 * u 2))
-  have hseries : v = triple (v * (productA : R) ^ 2) +
-      X * triple (v * (productA : R) * (productB : R)) +
-      triple (X * (v * (productB : R) * (productC : R))) +
-      X * triple (X * (v * (productC : R) ^ 2)) := by
-    conv_lhs => rw [hpow, product_square]
-    simp only [map_mul, map_pow, triple_X]
-    ring
-  change slice 2 v = 0
-  rw [hseries]
-  simp only [map_add]
-  rw [slice_triple 2 (v * (productA : R) ^ 2) (by decide),
-    slice_X 2 (v * (productA : R) * (productB : R)) (by decide),
-    slice_triple 2 (X * (v * (productB : R) * (productC : R))) (by decide),
-    slice_X 2 (X * (v * (productC : R) ^ 2)) (by decide)]
-  simp
-
-private theorem coeff_triple (n : ℕ) (f : R) :
-    coeff n (triple f) = if 3 ∣ n then coeff (n / 3) f else 0 := by
-  simpa [triple] using coeff_expand 3 (by decide) f (n := n)
-
-private theorem reconstruct (f : R) : f = triple (slice 0 f) +
-    X ^ 1 * triple (slice 1 f) + X ^ 2 * triple (slice 2 f) := by
-  ext n
-  simp only [map_add, coeff_X_pow_mul', coeff_triple, coeff_slice]
-  split_ifs <;> simp only [add_zero, zero_add] <;>
-    first | omega | (apply congrArg (fun k : ℕ => coeff k f); omega)
-
-private theorem slice_mul_triple (r : ℕ) (f g : R) (hr : r < 3) :
-    slice r (triple f * g) = f * slice r g := by
-  have h : triple f * g = triple (f * slice 0 g) + X * triple (f * slice 1 g) +
-      X ^ 2 * triple (f * slice 2 g) := by
-    conv_lhs => rw [reconstruct g]
-    simp only [map_mul]
-    ring
-  rw [h]
-  obtain rfl | rfl | rfl : r = 0 ∨ r = 1 ∨ r = 2 := by omega
-  all_goals
-    simp (disch := omega) only [map_add, slice_triple, slice_X, slice_shift]
-    simp
-
 private theorem double_dissection (a b c : R) :
     double (triple a - X * triple b + X ^ 2 * triple c) =
       triple (double a) - X ^ 2 * triple (double b) + X ^ 4 * triple (double c) := by
-  simp only [map_add, map_sub, map_mul, map_pow, double_X, double_triple, ← pow_mul,
+  simp only [map_add, map_sub, map_mul, map_pow, double, triple, expand_X, ← expand_mul, ← pow_mul,
     show 2 * 2 = 4 by decide]
 
 private theorem double_product_split : double ((u 1 * u 2 : Rˣ) : R) =
@@ -578,7 +421,7 @@ private theorem slice_zero_one : slice 0 (slice 1 pendSeries) =
   let c : R := double (productC : R) * (k : R)
   have hseries : slice 1 pendSeries = triple a - X ^ 2 * triple b + X * triple (X * c) := by
     rw [hp, hd]
-    simp only [a, b, c, map_mul, triple_X]
+    simp only [a, b, c, map_mul, triple, expand_X]
     ring
   have hs : slice 0 (slice 1 pendSeries) = a := by
     rw [hseries]
@@ -598,18 +441,41 @@ private theorem slice_zero_one : slice 0 (slice 1 pendSeries) =
   change double (productA : R) * (k : R) = _
   rw [hAv, ← Units.val_mul, hg]
 
-private theorem slice_two_zero_one : slice 2 (slice 0 (slice 1 pendSeries)) = 0 := by
-  let k : Rˣ := u 2 ^ 5 / u 4 ^ 2
-  have hk : Units.map triple.toMonoidHom k = u 6 ^ 5 / u 12 ^ 2 := by
-    simp only [k, triple, map_pow, map_div, ← u_expand 3 2 (by decide) (by decide),
-      ← u_expand 3 4 (by decide) (by decide)]
-  have hkv : triple (k : R) = ((u 6 ^ 5 / u 12 ^ 2 : Rˣ) : R) := by
-    simpa [Units.coe_map] using congrArg Units.val hk
-  have hg : (u 6 ^ 5 / u 12 ^ 2) * (u 1 * u 2)⁻¹ = u 6 ^ 5 / (u 1 * u 2 * u 12 ^ 2) := by
-    simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
-  have hp : slice 0 (slice 1 pendSeries) = triple (k : R) * (((u 1 * u 2)⁻¹ : Rˣ) : R) := by
-    rw [slice_zero_one, hkv, ← Units.val_mul, hg]
-  rw [hp, slice_mul_triple 2 (k : R) _ (by decide), slice_inverse_two, mul_zero]
+/-- **Three-dissection of the PEND series at $9n+1$.** For $d\in\{3,9\}$, let $P_d(q)$ be
+the power series over $\mathbb{Z}/3\mathbb{Z}$ whose coefficient of $q^n$, for each integer
+$n\ge 0$, counts partitions of $dn+1$ with no even part occurring exactly once, modulo three.
+Then $P_9(q)=A(q^3)+q P_3(q^3)$ for some power series $A(q)$ over the same ring. -/
+public theorem pendCount_nine_mul_add_one_dissection :
+    ∃ a : R, (mk fun n => (pendCount (9 * n + 1) : ZMod 3)) =
+      expand 3 (by decide) a +
+        X * expand 3 (by decide) (mk fun n => (pendCount (3 * n + 1) : ZMod 3)) := by
+  let k : Rˣ := u 2 ^ 4 / u 4 ^ 2
+  have split : slice 0 (slice 1 pendSeries) = triple (k : R) * (psi : R) := by
+    have hc : triple (k : R) = (k : R) ^ 3 := by
+      simpa only [triple, ZMod.card] using FiniteField.PowerSeries.expand_card (k : R)
+    rw [slice_zero_one, hc, ← Units.val_pow_eq_pow_val, ← Units.val_mul]
+    apply congrArg Units.val
+    dsimp only [k, psi]
+    rw [← u_cube 2 (by decide), ← u_cube 4 (by decide)]
+    apply Additive.ofMul.injective
+    simp only [div_eq_mul_inv, ofMul_mul, ofMul_pow, ofMul_inv]; abel
+  have ret : (k : R) * (psiB : R) = slice 1 pendSeries := by
+    rw [slice_one, ← Units.val_mul]
+    apply congrArg Units.val
+    dsimp only [k, psiB]
+    rw [← u_cube 6 (by decide), ← u_cube 4 (by decide), ← u_cube 2 (by decide)]
+    apply Additive.ofMul.injective
+    simp only [div_eq_mul_inv, ofMul_mul, ofMul_pow, ofMul_inv]; abel
+  have h3 : (mk fun n => (pendCount (3 * n + 1) : ZMod 3)) = slice 1 pendSeries := by
+    ext n
+    simp [coeff_slice, pendSeries]
+  have h9 : (mk fun n => (pendCount (9 * n + 1) : ZMod 3)) = slice 0 (slice 1 pendSeries) := by
+    ext n
+    simp [coeff_slice, pendSeries, show 3 * (3 * n) + 1 = 9 * n + 1 by omega]
+  refine ⟨(k : R) * (psiA : R), ?_⟩
+  rw [h9, h3, split, psi_split, ← ret]
+  simp only [triple, map_mul]
+  ring
 
 @[expose] public section
 
@@ -636,12 +502,12 @@ Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Pa
 Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2. -/
 public theorem pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
     pendCount (27 * n + 19) ≡ 0 [MOD 3] := by
-  have h := congrArg (coeff n) slice_two_zero_one
-  rw [map_zero, coeff_slice, coeff_slice, coeff_slice] at h
-  have hn : 3 * (3 * (3 * n + 2) + 0) + 1 = 27 * n + 19 := by omega
+  obtain ⟨a, ha⟩ := pendCount_nine_mul_add_one_dissection
+  have h := congrArg (coeff (3 * n + 2)) ha
+  rw [coeff_mk, map_add, coeff_expand_of_not_dvd _ _ a (by omega), ← pow_one X,
+    coeff_X_pow_mul _ 1 (3 * n + 1), coeff_expand_of_not_dvd _ _ _ (by omega), add_zero] at h
   apply (ZMod.natCast_eq_natCast_iff _ _ 3).mp
-  simpa only [hn, pendSeries, coeff_map, coeff_mk, Int.coe_castRingHom,
-    Int.cast_natCast, Nat.cast_zero] using h
+  simpa only [show 9 * (3 * n + 2) + 1 = 27 * n + 19 by omega, Nat.cast_zero] using h
 
 end
 

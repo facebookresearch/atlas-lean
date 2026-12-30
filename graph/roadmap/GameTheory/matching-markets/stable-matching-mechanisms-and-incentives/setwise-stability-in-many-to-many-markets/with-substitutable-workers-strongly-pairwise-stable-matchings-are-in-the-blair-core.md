@@ -1,9 +1,10 @@
 # With substitutable workers, strongly pairwise stable matchings are in the Blair core
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market in which every worker's preference is substitutable, every [stable\* matching](../../many-to-many-stability/strongly-pairwise-stable-many-to-many-matchings.md) lies in the [Blair core](the-blair-core-of-many-to-many-matching.md). Hence the fix-point set $\mathcal E(P) = S^*(P)$ is contained in the Blair core.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) in which every worker's preference is substitutable, every [stable\* matching](../../many-to-many-stability/strongly-pairwise-stable-many-to-many-matchings.md) lies in the [Blair core](the-blair-core-of-many-to-many-matching.md). Hence the fix-point set $\mathcal E(P) = S^*(P)$ is contained in the Blair core.
 
 ## Depends on
 
+- [Substitutable preference over partner sets](../../many-to-many-stability/many-to-many-matching/definitions/substitutable-preference.md)
 - [Strongly pairwise stable many-to-many matchings](../../many-to-many-stability/strongly-pairwise-stable-many-to-many-matchings.md)
 - [The Blair core of many-to-many matching](the-blair-core-of-many-to-many-matching.md)
 

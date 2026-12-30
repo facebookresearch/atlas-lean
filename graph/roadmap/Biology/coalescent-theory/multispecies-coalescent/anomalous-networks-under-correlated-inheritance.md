@@ -37,7 +37,7 @@ hard-anomalous.
 ## Depends on
 
 - [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](fixed-network-coalescent/lineage-process.md)
-- [Identifiability of networks under the network multispecies coalescent](network-coalescent-identifiability-questions-spe.md)
+- [Trees displayed by a phylogenetic network](../../phylogenetics/phylogenetic-networks/regularization-and-normalization-of-networks/folding-and-unfolding-phylogenetic-networks/displaying-and-weakly-displaying-trees-in-phylogenetic-networks.md)
 
 ## Expansion
 

@@ -9,13 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinaryDefs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
@@ -36,137 +35,14 @@ neighbour sets of the root and all other vertices by listing at most three neigh
 namespace MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinary
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.Karp (edgeGraph)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open Cslib.Complexity.PolyTimeKit (Decodable polyDecodeThen polyLengthBound)
+open DecodedInputTests
 open IsomorphicSpanningTree
 
 private abbrev Table := List (ℕ × ℕ)
 private abbrev Data := IsomorphicSpanningTreeInstance × Table × Table
-
-/-! ### Polynomial-time tests on decoded fields
-
-A reader need not normalise its output. It need only produce a string decoding to the right
-value on every input that decodes. A test must likewise work on noncanonical inputs.
--/
-
-section Tests
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Reads (f : α → β) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ {x a}, bitDecode x = some a → bitDecode (g x) = some (f a)
-
-private def Checks (P : α → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ {x a}, bitDecode x = some a → (g x = true ↔ P a)
-
-private theorem readSelf : Reads (fun a : α => a) :=
-  ⟨id, polyDecode polyEncode, fun h => h⟩
-
-private theorem readConst (b : β) : Reads (fun _ : α => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode b⟩
-
-private theorem Reads.fst {f : α → β × γ} (hf : Reads f) : Reads (fun a => (f a).1) := by
-  obtain ⟨g, hg, he⟩ := hf
-  exact ⟨_, hg.comp polyFirstFrame, fun h => (decode_pair_fields (he h)).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (hf : Reads f) : Reads (fun a => (f a).2) := by
-  obtain ⟨g, hg, he⟩ := hf
-  exact ⟨_, hg.comp polyAfterFrame, fun h => (decode_pair_fields (he h)).2⟩
-
-private theorem Reads.lift {f : α → β} (hf : Reads f) : Reads (fun p : α × γ => f p.1) := by
-  obtain ⟨g, hg, he⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hg, fun h => he (decode_pair_fields h).1⟩
-
-private theorem decodePack {x y : Bits} {a : α} {b : β}
-    (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (delimit x ++ y) = some (a, b) := by
-  simp [bitDecode_prod_eq, undelimit_delimit, hx, hy]
-
-private theorem Reads.pair {f : α → β} {g : α → γ} (hf : Reads f) (hg : Reads g) :
-    Reads (fun a => (f a, g a)) := by
-  obtain ⟨_, hu, eu⟩ := hf
-  obtain ⟨_, hv, ev⟩ := hg
-  exact ⟨_, polyPack hu hv, fun h => decodePack (eu h) (ev h)⟩
-
-variable {P Q : α → Prop}
-
-private theorem Checks.and (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ∧ Q a) := by
-  obtain ⟨_, hu, eu⟩ := hp
-  obtain ⟨_, hv, ev⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.and hu hv, fun h => by simp only [Bool.and_eq_true, eu h, ev h]⟩
-
-private theorem Checks.or (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ∨ Q a) := by
-  obtain ⟨_, hu, eu⟩ := hp
-  obtain ⟨_, hv, ev⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.or hu hv, fun h => by simp only [Bool.or_eq_true, eu h, ev h]⟩
-
-private theorem Checks.neg (hp : Checks P) : Checks (fun a => ¬ P a) := by
-  obtain ⟨_, hu, eu⟩ := hp
-  exact ⟨_, polyNotB hu, fun h => by simp [← eu h]⟩
-
-private theorem Checks.imp (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using hp.neg.or hq
-
-private theorem Checks.iff (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ↔ Q a) := by
-  simpa only [← iff_def] using (hp.imp hq).and (hq.imp hp)
-
-private theorem Reads.eq {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks (fun a => f a = g a) := by
-  obtain ⟨_, hu, eu⟩ := hf
-  obtain ⟨_, hv, ev⟩ := hg
-  exact ⟨_, polyNatEq hu hv, fun h => by simp only [decide_eq_true_eq,
-    Option.some.inj (eu h), Option.some.inj (ev h)]⟩
-
-private theorem Reads.lt {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks (fun a => f a < g a) := by
-  obtain ⟨_, hu, eu⟩ := hf
-  obtain ⟨_, hv, ev⟩ := hg
-  exact ⟨_, polyNatLt hu hv, fun h => by simp only [decide_eq_true_eq,
-    Option.some.inj (eu h), Option.some.inj (ev h)]⟩
-
-private theorem Reads.count {f : α → Table} {g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks (fun a => (f a).length + 1 = g a) := by
-  obtain ⟨u, hu, eu⟩ := hf
-  obtain ⟨v, hv, ev⟩ := hg
-  refine ⟨_, polyFrameCountEq hv (polyPack (polyConst (bitEncode ((0, 0) : ℕ × ℕ))) hu), ?_⟩
-  intro x a h
-  have hc : bitDecode (delimit (bitEncode ((0, 0) : ℕ × ℕ)) ++ u x) = some ((0, 0) :: f a) := by
-    simp [decode_list_delimit, bitDecode_bitEncode, eu h]
-  rw [frameCountEq_decode hc, Option.some.inj (ev h), decide_eq_true_eq, List.length_cons]
-
-private theorem Checks.all {l : α → List β} {p : α → β → Prop} (hl : Reads l)
-    (hp : Checks (fun q : α × β => p q.1 q.2)) : Checks (fun a => ∀ b ∈ l a, p a b) := by
-  classical
-  obtain ⟨u, hu, eu⟩ := hl
-  obtain ⟨v, hv, ev⟩ := hp
-  let test := fun x y => v (delimit x ++ y)
-  have ht : IsPolyTime fun s => test (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hv
-  have hi : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
-  refine ⟨_, polyAllF ht hi hu, ?_⟩
-  intro x a h
-  rw [allF_decode (Q := fun b => decide (p a b)) (eu h) (fun y b hy => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact ev (decodePack h hy))]
-  simp
-
-private theorem Checks.any {l : α → List β} {p : α → β → Prop} (hl : Reads l)
-    (hp : Checks (fun q : α × β => p q.1 q.2)) : Checks (fun a => ∃ b ∈ l a, p a b) := by
-  simpa using (Checks.all (p := fun a b => ¬ p a b) hl hp.neg).neg
-
-private theorem Checks.allKeys {l : α → Table} {p : α → ℕ → Prop} (hl : Reads l)
-    (hp : Checks (fun q : α × ℕ × ℕ => p q.1 q.2.1)) :
-    Checks (fun a => ∀ v ∈ (l a).map Prod.fst, p a v) := by
-  simp only [List.forall_mem_map]
-  exact Checks.all (p := fun a b => p a b.1) hl hp
-
-private theorem Checks.anyKey {l : α → Table} {p : α → ℕ → Prop} (hl : Reads l)
-    (hp : Checks (fun q : α × ℕ × ℕ => p q.1 q.2.1)) :
-    Checks (fun a => ∃ v ∈ (l a).map Prod.fst, p a v) := by
-  simpa using (Checks.allKeys (p := fun a b => ¬ p a b) hl hp.neg).neg
-
-end Tests
 
 /-! ### The conditions checked on the table -/
 
@@ -194,54 +70,48 @@ private def Good (d : Data) : Prop :=
 
 section TableTests
 
-variable {α : Type} [BitstringEncoding α] {E R : α → Table} {u v : α → ℕ}
+variable {α : Type} [BitstringEncoding α] {E R : α → Table} {P Q : α → Prop}
 
-private theorem checksEdge (he : Reads E) (hu : Reads u) (hv : Reads v) :
-    Checks (fun a => (u a, v a) ∈ E a) := by
-  have h := Checks.any (p := fun a e => u a = e.1 ∧ v a = e.2) he
-    ((hu.lift.eq readSelf.snd.fst).and (hv.lift.eq readSelf.snd.snd))
-  simpa [← Prod.ext_iff (x := (_, _))] using h
-
-private theorem checksLinked (he : Reads E) (hu : Reads u) (hv : Reads v) :
-    Checks (fun a => Linked (E a) (u a) (v a)) :=
-  (hu.eq hv).neg.and ((checksEdge he hu hv).or (checksEdge he hv hu))
+private theorem Checks.iff (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ↔ Q a) := by
+  simpa only [← iff_def] using (hp.imp hq).and (hq.imp hp)
 
 private theorem checksShape (he : Reads E) (hr : Reads R) :
     Checks (fun a => Shape (E a) ((R a).map Prod.fst)) := by
-  unfold Shape
-  apply Checks.anyKey hr
-  have root : Reads (fun p : α × ℕ × ℕ => p.2.1) := readSelf.snd.fst
+  have key (l : Table) (p : ℕ → Prop) : (∃ v ∈ l.map Prod.fst, p v) ↔ ∃ e ∈ l, p e.1 := by
+    simp
+  simp only [Shape, List.forall_mem_map, key]
+  apply Checks.any hr
+  have root : Reads (fun p : α × ℕ × ℕ => p.2.1) := Reads.self.snd.fst
   apply Checks.and
-  · apply Checks.anyKey hr.lift
-    apply Checks.anyKey hr.lift.lift
-    apply Checks.and (readSelf.fst.snd.fst.eq readSelf.snd.fst).neg
-    apply Checks.allKeys hr.lift.lift.lift
-    exact (checksLinked he.lift.lift.lift.lift root.lift.lift.lift readSelf.snd.fst).iff
-      ((readSelf.snd.fst.eq readSelf.fst.fst.snd.fst).or (readSelf.snd.fst.eq readSelf.fst.snd.fst))
-  · apply Checks.allKeys hr.lift
-    have vert : Reads (fun p : (α × ℕ × ℕ) × ℕ × ℕ => p.2.1) := readSelf.snd.fst
-    apply Checks.imp (vert.eq root.lift).neg
+  · apply Checks.any hr.lift
+    apply Checks.any hr.lift.lift
+    apply Checks.and (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).not
+    apply Checks.all hr.lift.lift.lift
+    apply Checks.iff (Checks.joins he.lift.lift.lift.lift root.lift.lift.lift Reads.self.snd.fst)
+    exact (Checks.eq Reads.self.snd.fst Reads.self.fst.fst.snd.fst).or
+      (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst)
+  · apply Checks.all hr.lift
+    have vert : Reads (fun p : (α × ℕ × ℕ) × ℕ × ℕ => p.2.1) := Reads.self.snd.fst
+    apply Checks.imp (Checks.eq vert root.lift).not
     apply Checks.or
-    · apply Checks.anyKey hr.lift.lift
-      apply Checks.allKeys hr.lift.lift.lift
-      exact (checksLinked he.lift.lift.lift.lift vert.lift.lift readSelf.snd.fst).iff
-        (readSelf.snd.fst.eq readSelf.fst.snd.fst)
-    · apply Checks.anyKey hr.lift.lift
-      apply Checks.anyKey hr.lift.lift.lift
-      apply Checks.anyKey hr.lift.lift.lift.lift
-      apply Checks.and (readSelf.fst.fst.snd.fst.eq readSelf.fst.snd.fst).neg
-      apply Checks.and (readSelf.fst.fst.snd.fst.eq readSelf.snd.fst).neg
-      apply Checks.and (readSelf.fst.snd.fst.eq readSelf.snd.fst).neg
-      apply Checks.allKeys hr.lift.lift.lift.lift.lift
-      exact (checksLinked he.lift.lift.lift.lift.lift.lift vert.lift.lift.lift.lift
-        readSelf.snd.fst).iff ((readSelf.snd.fst.eq readSelf.fst.fst.fst.snd.fst).or
-          ((readSelf.snd.fst.eq readSelf.fst.fst.snd.fst).or
-            (readSelf.snd.fst.eq readSelf.fst.snd.fst)))
+    · apply Checks.any hr.lift.lift
+      apply Checks.all hr.lift.lift.lift
+      apply Checks.iff (Checks.joins he.lift.lift.lift.lift vert.lift.lift Reads.self.snd.fst)
+      exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst
+    · apply Checks.any hr.lift.lift
+      apply Checks.any hr.lift.lift.lift
+      apply Checks.any hr.lift.lift.lift.lift
+      apply Checks.and (Checks.eq Reads.self.fst.fst.snd.fst Reads.self.fst.snd.fst).not
+      apply Checks.and (Checks.eq Reads.self.fst.fst.snd.fst Reads.self.snd.fst).not
+      apply Checks.and (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).not
+      apply Checks.all hr.lift.lift.lift.lift.lift
+      apply Checks.iff (Checks.joins he.lift.lift.lift.lift.lift.lift vert.lift.lift.lift.lift
+        Reads.self.snd.fst)
+      exact (Checks.eq Reads.self.snd.fst Reads.self.fst.fst.fst.snd.fst).or
+        ((Checks.eq Reads.self.snd.fst Reads.self.fst.fst.snd.fst).or
+          (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst))
 
-end TableTests
-
-private theorem checksGood : Checks Good := by
-  have d : Reads (fun a : Data => a) := readSelf
+private theorem checksGood {f : α → Data} (d : Reads f) : Checks (fun a => Good (f a)) := by
   have n := d.fst.fst
   have E := d.fst.snd.fst
   have m := d.fst.snd.snd.fst
@@ -249,35 +119,30 @@ private theorem checksGood : Checks Good := by
   have R := d.snd.snd
   unfold Good
   dsimp only
-  apply Checks.and
-  · obtain ⟨_, hi, ei⟩ := n.pair (E.pair n)
-    obtain ⟨_, hc, ec⟩ := d.snd.fst
-    refine ⟨_, (StreamScan.polyPair hi hc).comp GraphColoring.Verification.isPolyTime_gcCheck, ?_⟩
-    intro x a h
-    simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, ei h, ec h]
-  apply Checks.and (n.eq m)
-  apply Checks.and (T.count m)
+  apply Checks.and (Checks.colour n E d.snd.fst)
+  apply Checks.and (Checks.eq n m)
+  apply Checks.and (Checks.eq (Decoded.Readable.add (Decoded.Readable.len T)
+    (Decoded.Readable.const 1)) m)
   apply Checks.and
   · apply Checks.any R
-    exact readSelf.snd.fst.eq (readConst 0)
+    exact Checks.eq Reads.self.snd.fst (Reads.const 0)
   apply Checks.and
   · apply Checks.all T
-    apply Checks.and
-    · apply Checks.any R.lift
-      exact readSelf.snd.fst.eq readSelf.fst.snd.fst
-    · apply Checks.any R.lift
-      exact readSelf.snd.fst.eq readSelf.fst.snd.snd
+    exact (Checks.any R.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst)).and
+      (Checks.any R.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd))
   apply Checks.and
   · apply Checks.all R
-    exact (readSelf.snd.fst.lt m.lift).and (readSelf.snd.snd.lt n.lift)
+    exact (Checks.lt Reads.self.snd.fst m.lift).and (Checks.lt Reads.self.snd.snd n.lift)
   apply Checks.and
   · apply Checks.all R
     apply Checks.all R.lift
-    exact ((readSelf.fst.snd.snd.eq readSelf.snd.snd).imp
-      (readSelf.fst.snd.fst.eq readSelf.snd.fst)).and
-      ((checksLinked T.lift.lift readSelf.fst.snd.fst readSelf.snd.fst).imp
-        (checksLinked E.lift.lift readSelf.fst.snd.snd readSelf.snd.snd))
-  exact (m.eq (readConst 1)).or (checksShape T R)
+    exact ((Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd).imp
+      (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst)).and
+      ((Checks.joins T.lift.lift Reads.self.fst.snd.fst Reads.self.snd.fst).imp
+        (Checks.joins E.lift.lift Reads.self.fst.snd.snd Reads.self.snd.snd))
+  exact (Checks.eq m (Reads.const 1)).or (checksShape T R)
+
+end TableTests
 
 /-! ### Agreement with the graph definitions -/
 
@@ -385,7 +250,7 @@ private theorem sound {i : IsomorphicSpanningTreeInstance} {c R : Table}
 
 /-- Use the inverse of the given isomorphism as the table. Its number of rows is one more
 than the number of pattern edges, which bounds its encoding even for noncanonical inputs. -/
-private theorem complete {x : Bits} {i : IsomorphicSpanningTreeInstance}
+private theorem complete {x : List Bool} {i : IsomorphicSpanningTreeInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) (hf : IsomorphicSpanningTreeFeasible i) :
     Pattern i.2.2.1 i.2.2.2 ∧ ∃ c R : Table, Good (i, c, R) ∧
       (bitEncode (c, R)).length ≤ 40 * (x.length + 1) ^ 2 := by
@@ -428,10 +293,14 @@ private theorem complete {x : Bits} {i : IsomorphicSpanningTreeInstance}
     have lX : T.length ≤ x.length := lT.trans
       ((length_afterFrame_le _).trans (length_afterFrame_le _))
     have ln : n ≤ x.length + 1 := by omega
-    have ec := GraphColoring.Verification.witness_length_le c _ bc
-    have er := GraphColoring.Verification.witness_length_le R n br
-    rw [lc] at ec
-    rw [show R.length = n by simp [R]] at er
+    have small {v k : ℕ} (h : v < k) : (bitEncode v).length ≤ k := by
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact Nat.size_le.mpr (h.trans Nat.lt_two_pow_self)
+    have ec := Decoded.list_bound lc.le fun e h =>
+      Decoded.pair_bound (small (bc e h).1) (small (bc e h).2)
+    have er := Decoded.list_bound (show R.length ≤ n by simp [R]) fun e h =>
+      Decoded.pair_bound (small (br e h).1) (small (br e h).2)
+    simp only [Decoded.listSize, Decoded.pairSize] at ec er
     change (delimit (bitEncode c) ++ bitEncode R).length ≤ _
     rw [List.length_append, length_delimit]
     have b₁ : E.length * (6 * (2 * E.length) + 3) ≤ 15 * (x.length + 1) ^ 2 := by nlinarith
@@ -440,61 +309,15 @@ private theorem complete {x : Bits} {i : IsomorphicSpanningTreeInstance}
 
 /-! ### Combining the two certificates -/
 
-/-- Reuse the original payloads of `m` and `T`, appending the empty encoding of zero. -/
-private def patternInput (x : Bits) : Bits :=
-  let t := afterFrame (afterFrame x)
-  delimit (firstFrame t) ++ (delimit (afterFrame t) ++ [])
+/-- Fix one input for the pattern verifier, independent of the outer encoding. -/
+private def patternInput (i : IsomorphicSpanningTreeInstance) : List Bool :=
+  bitEncode (i.2.2.1, i.2.2.2, (0 : ℕ))
 
-private theorem pattern_length (x : Bits) : (patternInput x).length ≤ 2 * (x.length + 1) := by
-  simp only [patternInput, List.length_append, length_delimit, List.length_nil]
-  have := length_frames (afterFrame (afterFrame x))
-  have := length_afterFrame_le (afterFrame x)
-  have := length_afterFrame_le x
-  omega
-
-private theorem pattern_dec {x : Bits} {i : IsomorphicSpanningTreeInstance}
-    (h : bitDecode x = some i) :
+private theorem pattern_dec (x : IsomorphicSpanningTreeInstance) :
     MaximumLeafSpanningTree.maximumLeafSpanningTreeDec (patternInput x) = true ↔
-      Pattern i.2.2.1 i.2.2.2 := by
-  obtain ⟨hm, ht⟩ := decode_pair_fields (decode_pair_fields (decode_pair_fields h).2).2
-  have hd : bitDecode (patternInput x) = some (i.2.2.1, i.2.2.2, (0 : ℕ)) :=
-    decodePack hm (decodePack ht rfl)
+      Pattern x.2.2.1 x.2.2.2 := by
+  have hd : bitDecode (patternInput x) = some (x.2.2.1, x.2.2.2, (0 : ℕ)) := bitDecode_bitEncode _
   simp only [MaximumLeafSpanningTree.maximumLeafSpanningTreeDec, hd, decide_eq_true_eq, Pattern]
-
-/-- Split the certificate into the two tables and a MAXIMUM LEAF SPANNING TREE witness.
-Enforce the latter verifier's own length bound, not just the combined bound. -/
-private def verify (p : Polynomial ℕ) (test : Bits → Bool) (v : Bits × Bits → Bool)
-    (q : Bits × Bits) : Bool :=
-  let t := patternInput q.1
-  let w := afterFrame q.2
-  (bitDecode (α := IsomorphicSpanningTreeInstance) q.1).isSome &&
-    (bitDecode (α := Table × Table) (firstFrame q.2)).isSome &&
-    test (delimit q.1 ++ firstFrame q.2) && decide (w.length ≤ p.eval t.length) && v (t, w)
-
-private theorem polyVerify (p : Polynomial ℕ) {test : Bits → Bool} (ht : IsPolyTime test)
-    {v : Bits × Bits → Bool} (hv : IsPolyTime v) : IsPolyTime (verify p test v) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have y := polyAfterFrame.comp hu
-  have w := y.comp polyAfterFrame
-  have c := y.comp polyFirstFrame
-  have t := (x.comp polyAfterFrame).comp polyAfterFrame
-  have a := polyPack (t.comp polyFirstFrame) (polyPack (t.comp polyAfterFrame) (polyConst []))
-  have table := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have inst := polyDecodable_prod polyDecodable_nat table
-  have h₁ := (polyDecodable_prod polyDecodable_nat (polyDecodable_prod table inst)) _ x
-  have h₂ := (polyDecodable_prod table table) _ c
-  have h₃ := (polyPack x c).comp ht
-  have h₄ := (StreamScan.polyPair (a.comp (polySize p)) w).comp polyLengthLe
-  have h₅ := (StreamScan.polyPair a w).comp hv
-  have h := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and
-    (IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and h₁ h₂) h₃) h₄) h₅
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨s, b⟩ := q
-  have he : bitEncode (s, b) = delimit (bitEncode s) ++ bitEncode b := rfl
-  simp only [Function.comp_apply, he, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, List.length_replicate, verify, patternInput]
-  rfl
 
 /-- **ISOMORPHIC SPANNING TREE belongs to NP for full binary trees.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
@@ -502,33 +325,55 @@ public theorem isomorphicSpanningTreeFullBinary_mem_NP :
     isomorphicSpanningTreeFullBinaryDec ∈ Cslib.Complexity.NP := by
   classical
   obtain ⟨p, v, hv, spec⟩ := MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP
-  obtain ⟨test, ht, he⟩ := checksGood
-  refine ⟨Polynomial.C 81 * (Polynomial.X + 1) ^ 2 + p.comp (Polynomial.C 2 * (Polynomial.X + 1)),
-    verify p test v, polyVerify p ht hv, fun x => ?_⟩
-  cases hx : bitDecode (α := IsomorphicSpanningTreeInstance) x with
-  | none => simp [isomorphicSpanningTreeFullBinaryDec, hx, verify]
-  | some i =>
-    have hp := (pattern_dec hx).symm.trans (spec (patternInput x))
-    simp only [isomorphicSpanningTreeFullBinaryDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hpat, c, R, hg, hlen⟩ := complete hx hw hf
-      obtain ⟨w, hwlen, hwv⟩ := hp.mp hpat
-      refine ⟨delimit (bitEncode (c, R)) ++ w, ?_, ?_⟩
-      · have hle := hwlen.trans (TM2Composition.eval_mono p (pattern_length x))
-        simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one,
-          Polynomial.eval_comp]
-        refine Nat.add_le_add ?_ hle
-        have : 1 ≤ (x.length + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
-        omega
-      · have htest := (he (decodePack hx (bitDecode_bitEncode (c, R)))).mpr hg
-        simp [verify, firstFrame_delimit, afterFrame_delimit, hx, bitDecode_bitEncode, htest,
-          hwlen, hwv]
-    · rintro ⟨b, _, hb⟩
-      simp only [verify, Bool.and_eq_true, decide_eq_true_eq] at hb
-      obtain ⟨⟨⟨⟨_, hd⟩, htest⟩, hl⟩, hpass⟩ := hb
-      obtain ⟨⟨c, R⟩, hc⟩ := Option.isSome_iff_exists.mp hd
-      exact sound ((he (decodePack hx hc)).mp htest) (hp.mpr ⟨_, hl, hpass⟩)
+  -- The last field holds the pattern witness. Enforce its own bound on the canonical
+  -- pattern input, so acceptance is independent of how the outer pair was encoded.
+  let Cert := (Table × Table) × List Bool
+  let check (i : IsomorphicSpanningTreeInstance) (c : Cert) := Good (i, c.1) ∧
+    c.2.length ≤ p.eval (patternInput i).length ∧ v (patternInput i, c.2) = true
+  have a := (Reads.self (α := IsomorphicSpanningTreeInstance)).snd.snd
+  obtain ⟨f, hf, he⟩ := a.fst.pair (a.snd.pair (Reads.const (0 : ℕ)))
+  obtain ⟨g, hg, hd⟩ := Decodable.canon (α := ℕ × Table × ℕ)
+  have ht := hf.comp hg
+  have et {x i} (hx : bitDecode x = some i) : g (f x) = patternInput i := hd _ _ (he hx)
+  obtain ⟨q, hq⟩ := polyLengthBound ht
+  have table := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have pair := polyDecodable_prod polyDecodable_nat table
+  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_prod table pair)
+  have hc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_prod table table)
+    (polyDecodable_list polyDecodable_bool)
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ IsomorphicSpanningTreeFeasible i) (check := check) hi hc
+    (Polynomial.C 81 * (Polynomial.X + 1) ^ 2 +
+      Polynomial.C 3 * p.comp (q.comp (Polynomial.C 3 * Polynomial.X)))
+    (fun x => ?_) ?_ (fun i c h => ?_) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := IsomorphicSpanningTreeInstance) x <;>
+      simp [isomorphicSpanningTreeFullBinaryDec, hx]
+  · unfold check
+    apply Checks.and (checksGood (Reads.self.fst.pair Reads.self.snd.fst))
+    have hT := polyFirstFrame.comp ht
+    have hW := (polyAfterFrame.comp polyAfterFrame).comp
+      (polyDecodeThen Cslib.Complexity.isPolyTime_id ([] : List Bool))
+    apply Checks.and
+    · refine ⟨_, (PolyCount.length hW).le (PolyCount.length (hT.comp (polyReplicate p))), ?_⟩
+      intro s z h
+      obtain ⟨h₁, h₂⟩ := decode_pair_fields h
+      simp [et h₁, (decode_pair_fields h₂).2]
+    · refine ⟨_, (StreamScan.polyPair hT hW).comp hv, ?_⟩
+      intro s z h
+      obtain ⟨h₁, h₂⟩ := decode_pair_fields h
+      simp [et h₁, (decode_pair_fields h₂).2]
+  · exact sound h.1 ((pattern_dec i).mp ((spec _).mpr ⟨_, h.2.1, h.2.2⟩))
+  · obtain ⟨hpat, c, R, hgood, hlen⟩ := complete hx h.1 h.2
+    obtain ⟨w, hwlen, hwv⟩ := (spec _).mp ((pattern_dec i).mpr hpat)
+    refine ⟨((c, R), w), ⟨hgood, hwlen, hwv⟩, ?_⟩
+    have bound := hq x
+    rw [Function.comp_apply, et hx, length_bitEncode_bits, length_bitEncode_bits] at bound
+    have hle := hwlen.trans (TM2Composition.eval_mono p
+      (show (patternInput i).length ≤ q.eval (3 * x.length) by omega))
+    rw [PolyRaw.encode_pair, List.length_append, length_delimit, length_bitEncode_bits]
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+      Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp]
+    have : 1 ≤ (x.length + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinary

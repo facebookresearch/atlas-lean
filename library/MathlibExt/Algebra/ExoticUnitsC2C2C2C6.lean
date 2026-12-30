@@ -79,8 +79,11 @@ private lemma pow_coordinates {ζ : ℂ} (hζ : ζ ^ 2 - ζ + 1 = 0) (n : ℕ) :
     linear_combination (b : ℂ) * hζ
 
 private lemma evalChar_coordinates (χ : AddChar OWRGroup ℂ) (x : OWRGroupRing)
-    {ζ : ℂ} (hprim : IsPrimitiveRoot ζ 6) (hζ : ζ ^ 2 - ζ + 1 = 0) :
+    {ζ : ℂ} (hprim : IsPrimitiveRoot ζ 6) :
     ∃ a b : ℤ, evalChar χ x = a + b * ζ := by
+  have hζ : ζ ^ 2 - ζ + 1 = 0 := by
+    simpa [Polynomial.IsRoot, Polynomial.cyclotomic_six] using
+      hprim.isRoot_cyclotomic (by decide)
   have coords (g : OWRGroup) : ∃ a b : ℤ, χ g = a + b * ζ := by
     have hexp : ∀ g : OWRGroup, 6 • g = 0 := by decide
     have hχ : χ g ^ 6 = 1 := by rw [← χ.map_nsmul_eq_pow, hexp, χ.map_zero_eq_one]
@@ -114,7 +117,7 @@ private lemma evalChar_normSq_int (χ : AddChar OWRGroup ℂ) (x : OWRGroupRing)
     apply mul_right_cancel₀ (hprim.ne_zero (by decide) : ζ ≠ 0)
     rw [hmul]
     linear_combination hζ
-  obtain ⟨a, b, hab⟩ := evalChar_coordinates χ x hprim hζ
+  obtain ⟨a, b, hab⟩ := evalChar_coordinates χ x hprim
   refine ⟨a ^ 2 + a * b + b ^ 2, ?_⟩
   apply Complex.ofReal_injective
   rw [Complex.normSq_eq_conj_mul_self, hab]

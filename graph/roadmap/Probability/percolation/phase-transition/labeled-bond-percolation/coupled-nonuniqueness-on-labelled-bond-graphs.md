@@ -18,15 +18,8 @@ The full closed interval is on one probability-one event in the common-label law
 
 ## Proof depends on
 
-- [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md), for a parameter above $p_c$ with a bounded realization.
-
-## Proof
-
-The checked proof uses the strict gap $p_c<p_2$ to choose a parameter $q$ with a bounded realization and a parameter $p$ with $p_c<p<q$, and applies its interval lemma, which concludes for every parameter in $[p,q]$ at once. The last clause of `MainConclusion` places the almost-everywhere quantifier over the independent product labels outside the universal quantifier over the interval. That is the desired single event. Separate probability-one statements for individual $p$ are not a substitute for the coupling conclusion.
-
-## Expansion
-
-- Add pages, each with its source, for the covering argument under the common labels (finitely many infinite clusters at some parameter of the interval force a covering event), the survival estimate that excludes such a covering together with an infinite cluster at the lower endpoint, and the almost sure existence of an infinite cluster at a parameter above $p_c$.
+- [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md), for $p_c<p_2\le p_u$.
+- [Simultaneous nonuniqueness between the two thresholds](simultaneous-nonuniqueness-between-the-thresholds.md), for the simple graph obtained from $G$ by deleting the loop labels and subdividing every other label once.
 
 ## Sources
 

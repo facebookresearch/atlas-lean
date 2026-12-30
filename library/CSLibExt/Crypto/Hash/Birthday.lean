@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.CardEmbedding
 public import Mathlib.Data.Nat.Factorial.BigOperators
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import CSLibExt.Crypto.Framework.Advantage
 
 /-!
 # The birthday bound
@@ -69,19 +70,6 @@ $\alpha$ contain two equal samples at distinct positions. -/
 noncomputable def collisionProb : ℝ := (collisionGame α q true).toReal
 
 omit [Nonempty α] in
-private theorem map_uniform_apply {Ω : Type*} [Fintype Ω] [Nonempty Ω] (f : Ω → Bool)
-    (b : Bool) :
-    (Cslib.Probability.PMF.uniformOfFintype Ω).map f b =
-      (univ.filter fun ω => f ω = b).card * (Fintype.card Ω : ENNReal)⁻¹ := by
-  classical
-  rw [PMF.map_apply, tsum_fintype]
-  simp only [Cslib.Probability.PMF.uniformOfFintype_apply]
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-  congr 3
-  ext ω
-  simp [eq_comm]
-
-omit [Nonempty α] in
 /-- The number of injective functions `Fin q → α` is `N (N - 1) ⋯ (N - q + 1)`. -/
 private theorem card_filter_injective [DecidableEq α] :
     (univ.filter fun s : Fin q → α => Function.Injective s).card =
@@ -103,14 +91,13 @@ theorem collisionProb_eq :
     (fun s => Function.Injective s)
   rw [card_filter_injective, card_univ, hcard] at hsplit
   have hle : (Fintype.card α).descFactorial q ≤ Fintype.card α ^ q := Nat.descFactorial_le_pow _ _
-  rw [collisionProb, collisionGame, map_uniform_apply, hcard]
+  rw [collisionProb, ← Framework.winProb, collisionGame, Framework.winProb_map_uniform, hcard]
   have hset : (univ.filter fun s : Fin q → α => (!decide (Function.Injective s)) = true) =
       univ.filter fun s => ¬Function.Injective s := by
     ext s
     simp
-  rw [hset, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast,
-    ENNReal.toReal_natCast, ← div_eq_mul_inv, eq_sub_iff_add_eq, Nat.cast_pow, ← add_div,
-    div_eq_one_iff_eq (by positivity), ← Nat.cast_pow]
+  rw [hset, eq_sub_iff_add_eq, Nat.cast_pow, ← add_div, div_eq_one_iff_eq (by positivity),
+    ← Nat.cast_pow]
   exact_mod_cast (show (univ.filter fun s : Fin q → α => ¬Function.Injective s).card +
     (Fintype.card α).descFactorial q = Fintype.card α ^ q by omega)
 

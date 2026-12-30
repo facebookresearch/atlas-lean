@@ -14,27 +14,27 @@ $$F_{i,j} = \#\{\text{lineages extant in } (u_{j+1}, u_j) \text{ that neither bi
 
 where, traversing forward in time (tipward), a lineage becomes extinct when it ends in a sample at a sampling event. Branch lengths and the values of the change points do not enter the ranked tree shape, but the order and type (coalescence or sampling) of the change points are part of the data, and the diagonal entries are no longer $i+1$ in general.
 
-**Theorem (unique encoding).** The map sending a ranked tree shape with $n$ samples and $m$ sampling events to its F matrix is injective: an F matrix that encodes a ranked tree shape encodes exactly one.
+**Theorem (unique encoding).** Fix the numbers $n$ of leaves and $m$ of sampling events. The map sending a ranked tree shape to its F matrix is injective: an F matrix that encodes a ranked tree shape encodes exactly one. For two [ranked labeled histories](../ranked-history.md) of $n$ genes sampled at the same time, the F matrices agree if and only if a single permutation of the genes carries the ancestral partition at every step of one history to the corresponding partition of the other. Each block of a partition consists of the genes descending from one lineage.
 
-**Metrics.** For ranked tree shapes with F matrices $F^{(1)}, F^{(2)}$ of a common size $r \times r$, $r \ge n-1$,
+The counts $n,m$ range over the natural numbers. There are no shapes unless $1 \le m \le n$. For $n=m=1$ there is just one leaf, sampled at time zero, and the matrix is empty. The labeled-history equivalence also includes $n=0$, with no steps, partitions or matrix entries.
+
+**Metrics.** For two ranked tree shapes with the same $n$ and $m$, write $r=n+m-2$ and denote their F matrices by $F^{(1)}, F^{(2)}$. Define
 
 $$d_1(T_1^R, T_2^R) = \sum_{i=1}^r \sum_{j=1}^i \big|F^{(1)}_{i,j} - F^{(2)}_{i,j}\big|, \qquad d_2(T_1^R, T_2^R) = \Big(\sum_{i=1}^r \sum_{j=1}^i \big(F^{(1)}_{i,j} - F^{(2)}_{i,j}\big)^2\Big)^{1/2}.$$
 
 For ranked genealogies $g^R$ (with branch lengths) with $n$ samples and $m$ sampling events, the $(n+m-2)\times(n+m-2)$ weight matrix $W_{i,j} = u_j - u_{i+1}$ for $j \le i$ (and $0$ otherwise), over the change points $u_{n+m-1} < \dots < u_1$, records the duration of the time span from change point $i+1$ to $j$, and the weighted distances $d_1^w, d_2^w$ replace $F_{i,j}$ by $F_{i,j}W_{i,j}$. The distances $d_1$ and $d_2$ are metrics on ranked tree shapes. The weighted distances $d_1^w$ and $d_2^w$ are pseudometrics on ranked genealogies (nonnegative, symmetric, zero on equal arguments and satisfying the triangle inequality), and metrics on isochronous ranked genealogies ($m = 1$).
 
-**Summary statistics.** For a sample $\{T_1^R, \dots, T_s^R\}$, the $L_2$-medoid set is $\arg\min_{T \in \{T_k^R\}} \sum_k d_i(T, T_k^R)^2$, used as a measure of center, with the corresponding mean squared distance as a measure of dispersion.
+**Summary statistics.** Let $T_1,\dots,T_s$ be a finite sample in a set $X$, with repetitions allowed, and let $d:X\times X\to\mathbb R$ be any function. If $s>0$, the $L_2$-medoid set
 
-## Depends on
+$$\operatorname*{arg\,min}_{T\in\{T_1,\dots,T_s\}} \sum_{k=1}^s d(T,T_k)^2$$
 
-- [Ranked labeled history](../ranked-history.md)
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
+is nonempty. For ranked tree shapes with $d=d_1$ or $d=d_2$, a medoid measures center and the corresponding mean squared distance measures dispersion.
 
 ## Expansion
 
-Reading the columns left to right records, for each interval, how the lineages present then are progressively consumed by later (tipward) branchings; since each coalescence removes exactly one lineage from the set of non-bifurcating lineages in one column, the tree shape and its ranking can be rebuilt interval by interval from the matrix, which gives injectivity. The unweighted distances are then the element-wise $L_1$ and $L_2$ norms pulled back through an injective map, so the metric axioms are inherited. Because the encoding ignores labels and keeps only the time order of coalescences, it is suited to comparing genealogies of exchangeable samples, for instance posterior samples of coalescent genealogies or trees from different demographic models, and the weighted version adds sensitivity to coalescence times.
+Moving from the most recent interval towards the root, an increase in the diagonal count records the addition of sampled leaves; a decrease by one records a merger. At a merger, the change in the number of lineages shared with each earlier interval counts how many of the two merging lineages were present in that interval. This determines when each of the pair first appeared, up to exchange. Distinct lineages still present that first appeared together are single leaves sampled together, so swapping them preserves the history so far.
+
+The distances are the $L_1$ and $L_2$ distances between vectors of lower-triangular entries. For shapes, injectivity gives separation. For isochronous genealogies, dividing each weighted diagonal entry by $i+1$ recovers the corresponding interval length. These lengths determine the change points and hence all the positive weights on and below the diagonal, so the weighted matrix also determines the F matrix.
 
 ## Remarks
 

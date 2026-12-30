@@ -18,17 +18,9 @@ The source's claims beyond the statement above. The source remarks that standard
 ## Proof depends on
 
 - [The stepwise removal tiling formula is satisfiable exactly when its tiles tile the quadrant](tiling-formula-satisfiable-iff-quadrant-tiling.md)
-- [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [Restriction of a plane tiling](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
-- [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
+- [Quadrant tiling is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
+- [Computing stepwise removal tiling formulas from quadrant instances](tiling-formula-is-computable.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-The source reduces to satisfiability, through [the satisfiability of the tiling formula](tiling-formula-satisfiable-iff-quadrant-tiling.md), the problem whether a finite set of Wang tiles tiles $\mathbb N \times \mathbb N$, and refers readers to Blackburn, de Rijke and Venema and to Marx for the details (p. 23). Two steps have no page:
-
-- The undecidability of that quadrant problem for Wang tiles. The linked [plane tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md) gives it once a page states that a finite set of Wang tiles tiles $\mathbb N \times \mathbb N$ if and only if it tiles $\mathbb Z \times \mathbb Z$, as E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, Proposition 3.1.3 (p. 89), state for domino systems; the [restriction](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md) and [compactness](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md) pages give the two directions only for regions of $\mathbb Z \times \mathbb Z$, without the passage from a tiling of the quadrant to tilings of centered squares. The page [Quadrant tiling is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md) states undecidability for arbitrary horizontal and vertical matching relations, which give the Wang case only through a computable conversion of such relations into colors.
-- The computability of the map from finite sets of Wang tiles, with colors coded by natural numbers, to the codes of their tiling formulas, with the letter $t_i$ taken as $p_i$, which the source leaves implicit.
 
 ## Sources
 

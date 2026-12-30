@@ -48,11 +48,6 @@ private theorem qadd (hq : IsPrimePow q) (hF : Nat.card F = q ^ 2) (x y : F) :
     let : Fact p.Prime := ⟨hp⟩
     exact add_pow_char_pow x y p k
 
-private theorem qq (hF : Nat.card F = q ^ 2) (x : F) : (x ^ q) ^ q = x := by
-  let := Fintype.ofFinite F
-  rw [← pow_mul, ← sq, ← hF, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
-
 private theorem sizeFactor (hq : 1 < q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q ≠ 0)
   simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]

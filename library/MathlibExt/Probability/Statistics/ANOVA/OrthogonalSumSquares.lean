@@ -20,14 +20,14 @@ public section
 
 namespace ProbabilityTheory
 
-/-- For orthogonal subspaces `U` and `V` of `ℝᴺ` with `N ≥ 1`, the squared norm of the
+/-- For orthogonal subspaces `U` and `V` of `ℝᴺ` (`N : ℕ`), the squared norm of the
 orthogonal projection of any response `y` onto their sum is the sum of the squared norms
-of its projections onto `U` and `V`. The sample size condition `_hN` records the model's
-convention; the nested projection identities do not need a positive dimension.
+of its projections onto `U` and `V`. Oehlert assumes `N ≥ 1`; the statement for all `N : ℕ`
+is proved here.
 
 Source: [G. W. Oehlert, *A First Course in Design and Analysis of Experiments*
 (App. A.4, pp. 571–572, 2010 PDF) (not read; unverified)][oehlert2000experiments]. -/
-theorem sum_sq_orthogonal_subspaces {N : ℕ} (_hN : 1 ≤ N)
+theorem sum_sq_orthogonal_subspaces {N : ℕ}
     {U V : Submodule ℝ (EuclideanSpace ℝ (Fin N))} (h : U ⟂ V) (y : EuclideanSpace ℝ (Fin N)) :
     ‖(U ⊔ V).starProjection y‖ ^ 2 = ‖U.starProjection y‖ ^ 2 + ‖V.starProjection y‖ ^ 2 := by
   have hinc : (U ⊔ V) ⊓ Uᗮ = V := by

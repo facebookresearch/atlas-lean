@@ -32,11 +32,14 @@ open Finset FormalMultilinearSeries
 
 namespace BivariateRowsTest
 
-/-- The exact original statement is consumed through the public row API. -/
+/-- The exact original statement is consumed through the public row API.
+The source's positivity hypothesis on `r` is retained as `_hr` only so that this
+statement matches the source exactly; the library theorem does not need it, and the
+source statement is its special case $r>0$. -/
 public theorem exact_source
     (A : ℕ × ℕ → ℂ) (D₁ D₂ : Polynomial ℂ)
     (P : MvPolynomial (Fin 2) ℂ) (r : ℝ)
-    (hD₂ : D₂.eval 0 ≠ 0) (hr : 0 < r)
+    (hD₂ : D₂.eval 0 ≠ 0) (_hr : 0 < r)
     (h : ∀ X Y : ℂ, ‖X‖ < r → ‖Y‖ < r →
       Summable (fun m : ℕ × ℕ => ‖A m * X ^ m.1 * Y ^ m.2‖) ∧
       (∑' m : ℕ × ℕ, A m * X ^ m.1 * Y ^ m.2) *
@@ -49,7 +52,7 @@ public theorem exact_source
         Summable (fun j : ℕ => ‖(q j).eval X * Y ^ j‖) ∧
         (∑' j : ℕ, (q j).eval X * Y ^ j) * D₂.eval Y =
           MvPolynomial.eval ![X, Y] P) :=
-  MvPolynomial.exists_polynomial_rows A D₁ D₂ P r hD₂ hr h
+  MvPolynomial.exists_polynomial_rows A D₁ D₂ P r hD₂ h
 
 private theorem scalar_coefficients_unique (a b : ℕ → ℂ) (r : ℝ)
     (hr : 0 < r) (f : ℂ → ℂ)
@@ -211,7 +214,7 @@ public theorem rational_application :
     MvPolynomial.exists_polynomial_rows rationalCoefficients
       (1 - 2 * Polynomial.X) (1 - 3 * Polynomial.X)
       (MvPolynomial.X 0 + MvPolynomial.X 1) (1 / 4)
-      (by simp) (by norm_num) (by
+      (by simp) (by
         intro X Y hX hY
         simpa using rational_input X Y hX hY)
   have hq (j : ℕ) : q j = Polynomial.C (3 ^ j) * Polynomial.X +
@@ -305,7 +308,7 @@ public theorem vanishing_application :
     MvPolynomial.exists_polynomial_rows vanishingCoefficients
       Polynomial.X (1 - Polynomial.X)
       (MvPolynomial.X 0 + MvPolynomial.X 0 ^ 3) (1 / 2)
-      (by simp) (by norm_num) (by
+      (by simp) (by
         intro X Y _ hY
         have hv := vanishing_input X Y hY
         exact ⟨hv.1, by simpa using hv.2.2⟩)
@@ -368,7 +371,7 @@ public theorem zero_first_denominator :
         (∑' j : ℕ, (q j).eval X * Y ^ j) * 1 = 0) := by
   obtain ⟨q, R, hR, hrow, hcol⟩ :=
     MvPolynomial.exists_polynomial_rows finiteCoefficients 0 1 0 1
-      (by simp) (by norm_num) (by
+      (by simp) (by
         intro X Y _ _
         refine ⟨summable_of_ne_finset_zero (s := {(0, 0)})
           (fun m hm => ?_), by simp⟩

@@ -6,15 +6,18 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 
 - [The strict coefficient test on a disk](coefficient-test.md)
 - [Composition of regular functions](../../../polynomials/polynomial-maps-between-affine-spaces/comp.md)
+- [Substitution of one univariate polynomial into another](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md)
 
 ## Proof depends on
 
 - [Taylor expansion of an entire function](../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/has-sum-wiman-taylor-coefficient-mul-pow.md)
 - [Composition of regular functions](../../../polynomials/polynomial-maps-between-affine-spaces/comp.md)
-
-## Expansion
-
-The required coefficient identity is the finite Taylor expansion of the translated polynomial after scaling its variable.
+- [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md)
+- [Taylor coefficients as values of Hasse derivatives](taylor-coefficients.md)
+- [Comparing repeated ordinary differentiation with a Hasse derivative](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
+- [Evaluation of a composite polynomial proceeds from the inside out](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/evaluation-of-a-composite-polynomial-proceeds-fr/statement.md)
+- [Coefficients after scaling the polynomial variable](scaled-variable-coefficients.md)
+- [Natural degree is multiplicative under polynomial composition](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/degree.md)
 
 ## Related results
 

@@ -16,7 +16,7 @@ which does not depend on the choice of $\pi_L$.
 
 ## Proof depends on
 
-- [Higher ramification groups through a uniformizer](higher-ramification-groups-through-a-uniformizer.md), for $s(\pi_L)/\pi_L \in U_L^i$ when $s \in G_i$, with equality of classes modulo $U_L^{i+1}$ exactly when $s \in G_{i+1}$, which gives injectivity
+- [Higher ramification groups through a uniformizer](../galois-ramification-quotients/mem-ramification-group-iff-uniformizer-r.md), for $s(\pi_L)/\pi_L \in U_L^i$ when $s \in G_i$, with equality of classes modulo $U_L^{i+1}$ exactly when $s \in G_{i+1}$, which gives injectivity
 - [Ramification groups form a decreasing filtration by normal subgroups](ramification-groups-form-a-decreasing-filtration.md), for $G_{i+1} \subseteq G_i$ normal, so that $G_i/G_{i+1}$ is a group
 
 ## Sources

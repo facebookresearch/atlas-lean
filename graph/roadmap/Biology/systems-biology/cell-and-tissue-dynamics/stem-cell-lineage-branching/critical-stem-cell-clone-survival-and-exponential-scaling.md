@@ -8,7 +8,7 @@ For a homeostatic critical stem-cell branching process (symmetric-division proba
 
 ## Depends on
 
-- [Symmetric and asymmetric stem-cell division branching model](stochastic-stem-cell-symmetric-asymmetric-division-model.md)
+- [Stem cell division model](stem-cell-division-model.md)
 - [Kendall's law of the linear birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/prob.md)
 - [Kendall's extinction probability for the birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/extinction-prob.md)
 - [Kendall's geometric tail ratio](../../../../Probability/branching-processes/linear-birth-death-process/geom-ratio.md)

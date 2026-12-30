@@ -529,7 +529,7 @@
 - [Normal noise](draw-law-map-noise.md)
 - [Law of the fitness after a new alteration](draw-law-map-new-fitness.md)
 - [A gland at the lowest fitness](draw-law-new-fitness-eq-one.md)
-- [Draws of successive updates](draw-seq-law-map-eval.md)
+- [Marginal of an infinite product probability measure at a coordinate](draw-seq-law-map-eval.md)
 - [Sites of the ordered lattice list](mem-lattice-list.md)
 - [Sampled sites are occupied](is-some-of-mem-sample.md)
 - [Parameters of the Hahnfeldt–Panigrahy–Folkman–Hlatky growth field](params-4.md)

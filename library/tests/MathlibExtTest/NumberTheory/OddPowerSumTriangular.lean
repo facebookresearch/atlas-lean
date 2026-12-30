@@ -13,4 +13,4 @@ import MathlibExt.NumberTheory.OddPowerSumTriangular
 open MetaMathlibExt Finset
 
 example : 21 ∣ ∑ j ∈ range 7, j^5 :=
-  triangular_dvd_odd_power_sum 6 5 (by decide) (by decide)
+  triangular_dvd_odd_power_sum 6 5 (by decide)

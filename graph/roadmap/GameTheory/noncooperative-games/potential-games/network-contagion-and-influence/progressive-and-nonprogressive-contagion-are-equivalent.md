@@ -8,7 +8,9 @@ A progressive contagious set yields, after finitely many steps, a finite set (di
 
 ## Depends on
 
-- [Networked coordination game and contagion threshold](networked-coordination-game-and-contagion-threshold.md)
+- [Best-response step of the networked coordination game](best-response-step.md)
+- [Progressive best-response step](progressive-best-response-step.md)
+- [Contagious sets under progressive updates](contagious-sets.md)
 
 ## Sources
 

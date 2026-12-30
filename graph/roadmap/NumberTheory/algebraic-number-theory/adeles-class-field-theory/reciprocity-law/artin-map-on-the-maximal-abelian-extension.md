@@ -9,12 +9,8 @@ for an infinite place $v$ let $K_v^{\times,0}$ be the identity component of $K_v
 $\mathbb{R}_{>0}$), viewed in $\mathbb{I}_K$. It contains the following statements.
 
 1. **Surjectivity and openness.** $\phi_K$ is surjective and open (Milne, Remark V.5.7(a) and Summary
-   V.5.10; Sutherland, Remark 28.5). Its image is dense, because every $\phi_{L/K}$ is surjective, and
-   closed, because $\phi_K$ is trivial on $K^\times$ and on $\prod_{v \mid \infty} K_v^{\times,0}$, so that its
-   image is the image of the norm-one idèle class group $\mathbb{I}_K^1 / K^\times$, which is compact (Milne,
-   4.4 of Chapter V, which states this compactness, and Remark V.4.11, which gives this argument for the
-   ray class groups). Openness then follows from the open mapping theorem for $\sigma$-compact locally
-   compact groups.
+   V.5.10; Sutherland, Remark 28.5). This item has a page:
+   [The global Artin map is surjective and open](the-global-artin-map-is-surjective-and-open.md).
 2. **The kernel.** The kernel of $\phi_K$ is the closure of $K^\times \prod_{v \mid \infty} K_v^{\times,0}$,
    whose image in the idèle class group $C_K = \mathbb{I}_K / K^\times$ is the identity component of $C_K$
    (Milne, Remark V.5.7(a), which states it without proof; Sutherland, Remark 28.5). The kernel contains
@@ -38,10 +34,9 @@ by its inverse, a geometric Frobenius element; this is the normalization of the 
 page of [the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), applied to the global
 map.
 
-A good expansion has a page for each numbered item. Item 1 needs a page for the compactness of the
-norm-one idèle class group, item 2 one for the identity component of $C_K$ as the intersection of its
-open subgroups of finite index, and item 3 one for the units and the inertia subgroup in local class field
-theory.
+A good expansion also has a page for items 2 and 3. Item 2 needs a page for the identity component of
+$C_K$ as the intersection of its open subgroups of finite index, and item 3 one for the units and the
+inertia subgroup in local class field theory.
 
 ## Depends on
 
@@ -49,8 +44,8 @@ theory.
 
 ## Proof depends on
 
-- [Global reciprocity law](global-reciprocity-law.md), for the dense image in item 1 and the triviality on $K^\times$
-- [Norm-one idele class group](../adeles-and-ideles/norm-one-idele-class-group.md), for the compact group whose image is that of $\phi_K$, in item 1
+- [The global Artin map is surjective and open](the-global-artin-map-is-surjective-and-open.md), for item 1
+- [Global reciprocity law](global-reciprocity-law.md), for the triviality on $K^\times$ in item 2
 - [Existence theorem of global class field theory](../existence-theorem/existence-of-class-fields.md), for the kernel in item 2
 - [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for item 3
 
@@ -68,9 +63,6 @@ theory.
   of the identity); Lecture 27, "Local class field theory",
   <https://math.mit.edu/classes/18.785/2021fa/LectureNotes27.pdf>: Theorem 27.9 and the diagram after it
   (the units correspond to the inertia subgroup).
-- The mathlib Community, *mathlib4* at revision 56a005855ea17e0b0958f73ec801ae140b0a1679, for the open
-  mapping theorem used in item 1: `MonoidHom.isOpenMap_of_sigmaCompact`,
-  https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/Group/OpenMapping.lean#L114-L117.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),

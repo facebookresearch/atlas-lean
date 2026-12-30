@@ -32,29 +32,31 @@ variable {n : ℕ} {ι : Type}
 example (U : Set (Fin n → ℂ)) (V : ι → Set (Fin n → ℂ)) (h : ι → ι → (Fin n → ℂ) → ℂ)
     (hd : IsMultiplicativeCousinData U V h) (i : ι) (z : Fin n → ℂ) (hz : z ∈ V i) :
     h i i z = 1 := by
-  have h2 := hd.2.2.2.2.1 i i z ⟨hz, hz⟩
-  have h3 := hd.2.2.2.2.2 i i i z ⟨⟨hz, hz⟩, hz⟩
+  have h2 := hd.2.2.2.1 i i z ⟨hz, hz⟩
+  have h3 := hd.2.2.2.2 i i i z ⟨⟨hz, hz⟩, hz⟩
   linear_combination h3 - h i i z * h2
 
 -- On every open cover the constant `1` is Cousin data, split by the constant `1`.
 example (V : ι → Set (Fin n → ℂ)) (hV : ∀ i, IsOpen (V i)) :
     IsMultiplicativeCousinData (⋃ i, V i) V (fun _ _ _ => 1) ∧
       IsHolomorphicSplitting V (fun _ _ _ => 1) (fun _ _ => 1) := by
-  refine ⟨⟨hV, rfl, fun _ _ => differentiableOn_const 1, fun _ _ _ _ => one_ne_zero,
-    fun _ _ _ _ => mul_one 1, fun _ _ _ _ _ => by norm_num⟩,
+  refine ⟨⟨hV, rfl, fun _ _ => differentiableOn_const 1, fun _ _ _ _ => mul_one 1,
+    fun _ _ _ _ _ => by norm_num⟩,
     fun _ => differentiableOn_const 1, fun _ _ _ => one_ne_zero, fun _ _ _ _ => by norm_num⟩
 
 -- The constant `2` on the cover of `ℂⁿ` by two copies of itself is not Cousin data.
 example : ¬ IsMultiplicativeCousinData (n := n) univ (fun _ : Bool => univ) (fun _ _ _ => 2) := by
   intro hd
-  have := hd.2.2.2.2.1 true false 0 ⟨mem_univ _, mem_univ _⟩
+  have := hd.2.2.2.1 true false 0 ⟨mem_univ _, mem_univ _⟩
   norm_num at this
 
 -- A cover containing `U` itself: every Cousin data split, with `a j = h j i₀`.
 example (U : Set (Fin n → ℂ)) (V : ι → Set (Fin n → ℂ)) (h : ι → ι → (Fin n → ℂ) → ℂ)
     (hd : IsMultiplicativeCousinData U V h) (i₀ : ι) (hi₀ : V i₀ = U) :
     IsHolomorphicSplitting V h (fun j => h j i₀) := by
-  obtain ⟨-, hcov, hdiff, hne, h2, h3⟩ := hd
+  obtain ⟨-, hcov, hdiff, h2, h3⟩ := hd
+  have hne : ∀ i j, ∀ z ∈ V i ∩ V j, h i j z ≠ 0 := fun i j z hz h0 => by
+    simpa [h0] using h2 i j z hz
   have hsub : ∀ j, V j ⊆ V i₀ := fun j => hi₀ ▸ hcov ▸ subset_iUnion V j
   refine ⟨fun j => (hdiff j i₀).mono fun z hz => ⟨hz, hsub j hz⟩,
     fun j z hz => hne j i₀ z ⟨hz, hsub j hz⟩, fun j k z hz => ?_⟩

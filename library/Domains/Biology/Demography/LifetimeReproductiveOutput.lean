@@ -30,8 +30,8 @@ column-stochastic transition matrix `P = [U 0; M 1]`, and collects a random rewa
 reproduction, on each transition out of a living state. Its lifetime reproductive output `L` is
 the total of the rewards it collects. This module gives the model (`RewardPath`,
 `IsRewardProcess`, `collectedReward`, `lifetimeOutput`, `lifetimeMoments`, `rewardMoments`) and
-proves `lifetime_reproductive_output_moments`. When there is at least one living and at least one
-dead state, `ρ(U) < 1`, and every reward law out of a living state has finite moments of every
+proves `lifetime_reproductive_output_moments`. For any `τ, α : ℕ`, when `ρ(U) < 1` and every reward
+law out of a living state has finite moments of every
 positive order: almost every path is absorbed, every power of `L` is integrable,
 `N = (1 - U)⁻¹` inverts `1 - U`, and the raw moments `ρ_m` of `L` satisfy
 `ρ₁ = Nᵀ Z (P ∘ R₁)ᵀ 1` and
@@ -737,16 +737,16 @@ private theorem moments_recursion (hprocess : IsRewardProcess (PB U M) q μ)
         ring
 
 -- `hτ` and `hα` belong to the statement; the proof does not use them.
-set_option linter.unusedVariables false in
 /-- **Moments of lifetime reproductive output.** For a finite absorbing Markov reward process,
 almost every trajectory is absorbed, every power of the lifetime output is integrable, the
 fundamental matrix `N = (1 − U)⁻¹` inverts `1 − U`, the first moment is
 `ρ₁ = Nᵀ Z (P ∘ R₁)ᵀ 1`, and the raw moments satisfy the binomial recurrence
 `ρ_m = Nᵀ [Z (P ∘ R_m)ᵀ 1 + ∑_{k=1}^{m-1} (m choose k) (U ∘ R̃_{m-k})ᵀ ρ_k]`, where `R_k` holds the
 `k`-th reward moments and `R̃_k` their living block. Rewards on fatal transitions count.
-Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
-column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
-a living state has finite moments of every positive order.
+Here `τ` and `α` are arbitrary natural numbers (Caswell and van Daalen–Caswell assume `τ, α ≥ 1`;
+the degenerate cases `τ = 0` or `α = 0` are derived here), the column-stochastic transition matrix
+`P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of a living state has finite moments of
+every positive order.
 
 Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
 output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
@@ -755,7 +755,7 @@ https://doi.org/10.1371/journal.pone.0020809; S. F. van Daalen and H. Caswell,
 Theoretical Ecology 10 (2017), 355–374, Theorem 1, Eqs. (2)–(4), (10)–(24),
 https://doi.org/10.1007/s12080-017-0335-2. -/
 theorem lifetime_reproductive_output_moments
-    (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+    (τ α : ℕ)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
     (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
     (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)

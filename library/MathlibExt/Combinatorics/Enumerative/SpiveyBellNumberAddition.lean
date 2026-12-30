@@ -153,51 +153,13 @@ private theorem key_identity (j n : ℕ) :
       simp
     rw [e3]
     ring
-  have hpeel : (∑ k ∈ Finset.range (n + 2), j ^ (n + 1 - k) * (n + 1).choose k * k.bell)
-      = (∑ k ∈ Finset.range (n + 1),
-          (j ^ (n - k) * n.choose k * (k + 1).bell
-            + j ^ (n - k) * n.choose (k + 1) * (k + 1).bell))
-        + j ^ (n + 1) := by
-    have h2 : n + 2 = (n + 1) + 1 := by omega
-    have h := Finset.sum_range_succ'
-      (fun k => j ^ (n + 1 - k) * (n + 1).choose k * k.bell) (n + 1)
-    have h0 : j ^ (n + 1 - 0) * (n + 1).choose 0 * Nat.bell 0
-        = j ^ (n + 1) := by simp
-    rw [h0] at h
-    rw [h2, h]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro k hk
-    show j ^ (n + 1 - (k + 1)) * (n + 1).choose (k + 1) * (k + 1).bell = _
-    have hexp : n + 1 - (k + 1) = n - k := by omega
-    rw [hexp, Nat.choose_succ_succ']
-    ring
-  have elast : j ^ (n - n) * n.choose (n + 1) * (n + 1).bell = 0 := by simp
-  have eL : (∑ k ∈ Finset.range (n + 1), j ^ (n - k) * n.choose (k + 1) * (k + 1).bell)
-      = (∑ k ∈ Finset.range n, j ^ (n - k) * n.choose (k + 1) * (k + 1).bell)
-        + j ^ (n - n) * n.choose (n + 1) * (n + 1).bell := by
-    rw [Finset.sum_range_succ]
-  have eR : (∑ k ∈ Finset.range (n + 1), j * (j ^ (n - k) * n.choose k * k.bell))
-      = (∑ k ∈ Finset.range n, j ^ (n - k) * n.choose (k + 1) * (k + 1).bell)
-        + j ^ (n + 1) := by
-    rw [Finset.sum_range_succ' (fun k => j * (j ^ (n - k) * n.choose k * k.bell)) n]
-    congr 1
-    · apply Finset.sum_congr rfl
-      intro k hk
-      show j * (j ^ (n - (k + 1)) * n.choose (k + 1) * (k + 1).bell) = _
-      have hkn : k < n := Finset.mem_range.mp hk
-      have e : n - k = (n - (k + 1)) + 1 := by omega
-      rw [e, pow_succ']
-      ring
-    · show j * (j ^ (n - 0) * n.choose 0 * Nat.bell 0) = j ^ (n + 1)
-      simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.bell_zero, mul_one]
-      exact (pow_succ' j n).symm
-  have hthird : (∑ k ∈ Finset.range (n + 1), j ^ (n - k) * n.choose (k + 1) * (k + 1).bell)
-      + j ^ (n + 1)
-      = j * (∑ k ∈ Finset.range (n + 1), j ^ (n - k) * n.choose k * k.bell) := by
-    rw [eL, elast, add_zero, Finset.mul_sum, eR]
-  rw [hpeel, Finset.sum_add_distrib, hmid, add_assoc, hthird]
-  exact add_comm _ _
+  have h := Finset.sum_choose_succ_mul (fun i k => j ^ k * i.bell) n
+  simp only [Nat.cast_id, ← mul_assoc, mul_comm (Nat.choose _ _) (j ^ _)] at h
+  rw [h, ← hmid, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Nat.succ_sub (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), pow_succ]
+  ac_rfl
 
 /-- **Spivey's Bell number formula.** For all natural numbers $m$ and $n$,
 

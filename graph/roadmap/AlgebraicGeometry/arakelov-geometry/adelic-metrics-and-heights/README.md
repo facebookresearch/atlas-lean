@@ -13,3 +13,5 @@ Line bundles with metrics at all places of a field: metrics on fibres over Berko
 - [Powers, duals and compactification restriction of metrized lines at all places](metrized-line-operations/README.md)
 - [Metrized line bundles at all places with the product formula](placewise-metrized-line-models/README.md)
 - [Completed residue-field fibres and local metrics on line bundles](valued-line-fibres/README.md)
+- [First Chern form of a smooth metric on a complex variety](first-chern-form-on-a-complex-variety.md)
+- [Signed measure of a complex cycle and smooth metrized line bundles](chern-measure-of-a-complex-cycle.md)

@@ -268,18 +268,16 @@ theorem bevertonHolt_eq_self_iff {r K N : ℝ} (hr : 1 < r) (hK : 0 < K) (hN : 0
 
 private theorem le_def' {x y : ℝ × ℝ} : x ≤ y ↔ x.1 ≤ y.1 ∧ x.2 ≤ y.2 := Prod.le_def
 
-private theorem nonneg_def' {x : ℝ × ℝ} : 0 ≤ x ↔ 0 ≤ x.1 ∧ 0 ≤ x.2 := Prod.le_def
-
 section Step
 
 variable (p : Params) {δ : ℝ}
 
 private theorem step_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {x : ℝ × ℝ} (hx : 0 ≤ x) :
     0 ≤ step p δ x := by
-  obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   have hA := bh_nonneg p.one_lt_rA p.KA_pos hx1
   have hB := bh_nonneg p.one_lt_rB p.KB_pos hx2
-  exact nonneg_def'.2 ⟨add_nonneg (mul_nonneg (by linarith) hA) (mul_nonneg hδ0 hB),
+  exact Prod.le_def.2 ⟨add_nonneg (mul_nonneg (by linarith) hA) (mul_nonneg hδ0 hB),
     add_nonneg (mul_nonneg (by linarith) hB) (mul_nonneg hδ0 hA)⟩
 
 /-- If `0 ≤ δ ≤ 1`, `u ≤ u'`, and `v ≤ v'`, then
@@ -290,7 +288,7 @@ private theorem convex_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {u u' v v' : ℝ} 
 
 private theorem step_mono (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {x y : ℝ × ℝ} (hx : 0 ≤ x)
     (hxy : x ≤ y) : step p δ x ≤ step p δ y := by
-  obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   obtain ⟨h1, h2⟩ := le_def'.1 hxy
   have hA := bh_mono p.one_lt_rA p.KA_pos hx1 h1
   have hB := bh_mono p.one_lt_rB p.KB_pos hx2 h2
@@ -298,7 +296,7 @@ private theorem step_mono (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {x y : ℝ × ℝ}
 
 private theorem smul_step_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
     {x : ℝ × ℝ} (hx : 0 ≤ x) : c • step p δ x ≤ step p δ (c • x) := by
-  obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   have hA := smul_bh_le p.one_lt_rA p.KA_pos hc0 hc1 hx1
   have hB := smul_bh_le p.one_lt_rB p.KB_pos hc0 hc1 hx2
   refine le_def'.2 ⟨?_, ?_⟩
@@ -322,7 +320,7 @@ private theorem smul_step_lt (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc0 
 
 private theorem step_smul_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc : 1 ≤ c) {x : ℝ × ℝ}
     (hx : 0 ≤ x) : step p δ (c • x) ≤ c • step p δ x := by
-  obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   have hA := bh_smul_le p.one_lt_rA p.KA_pos hc hx1
   have hB := bh_smul_le p.one_lt_rB p.KB_pos hc hx2
   refine le_def'.2 ⟨?_, ?_⟩
@@ -349,7 +347,7 @@ private theorem step_pos (hδ0 : 0 < δ) (hδ1 : δ < 1) {x : ℝ × ℝ} (hx1 :
 
 private theorem continuousAt_step (δ : ℝ) {x : ℝ × ℝ} (hx : 0 ≤ x) :
     ContinuousAt (step p δ) x := by
-  obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   have hA : ContinuousAt (fun y : ℝ × ℝ => bevertonHolt p.rA p.KA y.1) x :=
     (continuousAt_bh p.one_lt_rA p.KA_pos hx1).comp continuous_fst.continuousAt
   have hB : ContinuousAt (fun y : ℝ × ℝ => bevertonHolt p.rB p.KB y.2) x :=
@@ -435,7 +433,7 @@ private theorem le_of_fixed (p : Params) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ
     rwa [le_div_iff₀ hy2] at this
   have hc1 : 1 ≤ c := by
     refine not_lt.1 fun hlt => ?_
-    have hcy0 : 0 ≤ c • y := nonneg_def'.2
+    have hcy0 : 0 ≤ c • y := Prod.le_def.2
       ⟨by simp only [Prod.smul_fst, smul_eq_mul]; positivity,
         by simp only [Prod.smul_snd, smul_eq_mul]; positivity⟩
     have hmono := step_mono p hδ0 hδ1 hcy0 (le_def'.2 ⟨by simpa using hcy1, by simpa using hcy2⟩)
@@ -457,7 +455,7 @@ private theorem fixed_pos_of_tendsto (p : Params) {δ : ℝ} {a l w : ℝ × ℝ
     (hl : Tendsto (fun n => (step p δ)^[n] a) atTop (𝓝 l)) (hw1 : 0 < w.1) (hw2 : 0 < w.2)
     (hwl : w ≤ l) : 0 < l.1 ∧ 0 < l.2 ∧ step p δ l = l := by
   obtain ⟨e1, e2⟩ := le_def'.1 hwl
-  have hl0 : 0 ≤ l := nonneg_def'.2 ⟨hw1.le.trans e1, hw2.le.trans e2⟩
+  have hl0 : 0 ≤ l := Prod.le_def.2 ⟨hw1.le.trans e1, hw2.le.trans e2⟩
   exact ⟨hw1.trans_le e1, hw2.trans_le e2, fixed_of_tendsto hl (continuousAt_step p δ hl0)⟩
 
 /-- **A unique positive fixed point.** For parameters with $r_A, r_B > 1$ and $K_A, K_B > 0$ and
@@ -475,7 +473,7 @@ theorem existsUnique_fixedPoint (p : Params) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
   obtain ⟨hδ0, hδ1⟩ := hδ
   have hm : 0 < min p.KA p.KB := lt_min p.KA_pos p.KB_pos
   have hM : 0 < max p.KA p.KB := lt_max_of_lt_left p.KA_pos
-  have ha : (0 : ℝ × ℝ) ≤ (min p.KA p.KB, min p.KA p.KB) := nonneg_def'.2 ⟨hm.le, hm.le⟩
+  have ha : (0 : ℝ × ℝ) ≤ (min p.KA p.KB, min p.KA p.KB) := Prod.le_def.2 ⟨hm.le, hm.le⟩
   have hab : ((min p.KA p.KB, min p.KA p.KB) : ℝ × ℝ) ≤ (max p.KA p.KB, max p.KA p.KB) :=
     le_def'.2 ⟨min_le_max, min_le_max⟩
   have hle : ((min p.KA p.KB, min p.KA p.KB) : ℝ × ℝ) ≤
@@ -513,8 +511,8 @@ private theorem tendsto_of_pos (p : Params) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 :
     (hx : 0 < x.1 ∧ 0 < x.2 ∧ step p δ x = x) {x₀ : ℝ × ℝ} (h1 : 0 < x₀.1) (h2 : 0 < x₀.2) :
     Tendsto (fun t => (step p δ)^[t] x₀) atTop (𝓝 x) := by
   obtain ⟨hx1, hx2, hFx⟩ := hx
-  have hx0 : (0 : ℝ × ℝ) ≤ x := nonneg_def'.2 ⟨hx1.le, hx2.le⟩
-  have hx₀0 : (0 : ℝ × ℝ) ≤ x₀ := nonneg_def'.2 ⟨h1.le, h2.le⟩
+  have hx0 : (0 : ℝ × ℝ) ≤ x := Prod.le_def.2 ⟨hx1.le, hx2.le⟩
+  have hx₀0 : (0 : ℝ × ℝ) ≤ x₀ := Prod.le_def.2 ⟨h1.le, h2.le⟩
   -- the lower comparison point `c • x`
   obtain ⟨c, hc⟩ : ∃ c, c = min 1 (min (x₀.1 / x.1) (x₀.2 / x.2)) := ⟨_, rfl⟩
   have hc0 : 0 < c := hc ▸ lt_min one_pos (lt_min (div_pos h1 hx1) (div_pos h2 hx2))

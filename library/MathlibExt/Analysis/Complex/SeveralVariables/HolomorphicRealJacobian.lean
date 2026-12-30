@@ -26,8 +26,9 @@ import Mathlib.RingTheory.Norm.Transitivity
 /-!
 # The real Jacobian determinant of a holomorphic map
 
-Let $U \subseteq \mathbb{C}^n$ be open, let $f \colon U \to \mathbb{C}^n$ be holomorphic, and let
-$p \in U$. Let $A$ be the $n \times n$ complex Jacobian matrix of $f$ at $p$, with entries
+Let $p \in \mathbb{C}^n$, let $U \subseteq \mathbb{C}^n$ be a neighbourhood of $p$, and let
+$f \colon U \to \mathbb{C}^n$ be holomorphic. The classical setting, $U$ open and $p \in U$, is the
+special case. Let $A$ be the $n \times n$ complex Jacobian matrix of $f$ at $p$, with entries
 $\partial f_j / \partial z_k (p)$, and let $B$ be the $2n \times 2n$ real Jacobian matrix of $f$
 at $p$ in the coordinates $(x_1, y_1, \dots, x_n, y_n)$ of both spaces, where
 $z_k = x_k + i y_k$. Then $\det B = |\det A|^2$.
@@ -56,7 +57,7 @@ matrix `MetaMathlibExt.jacobianMatrix` of $x \mapsto c(f(c^{-1}(x)))$ at $c(p)$,
 map to real coordinates, and $A$ has the entries $(f'(p) e_k)_j$, the complex derivative of $f_j$ at
 $p$ along the coordinate vector $e_k$. The map $f$ is a function on all of $\mathbb{C}^n$; only its
 values near $p$ enter the two matrices, and the hypothesis is complex differentiability at every
-point of the open set $U$.
+point of a neighbourhood $U$ of $p$.
 
 The proof identifies $B$ with the matrix of the real-linear map underlying the complex derivative
 $f'(p)$, conjugated by $c$ (Mathlib's `LinearMap.det_conj`). The determinant of a complex-linear map
@@ -72,7 +73,7 @@ squared modulus (`Algebra.norm_complex_apply`).
 
 @[expose] public section
 
-open Complex
+open Complex Topology
 
 namespace MathlibExt.SeveralComplexVariables
 
@@ -121,9 +122,10 @@ theorem realCoords_apply_two_mul_add_one {n : ℕ} (z : Fin n → ℂ) (k : Fin 
   simp [realCoords, Module.Basis.smulTower'_repr]
 
 /-- **The real Jacobian determinant of a holomorphic map is the squared modulus of its complex
-determinant.** Let $n$ be a natural number, let $U \subseteq \mathbb{C}^n$ be open, let
+determinant.** Let $n$ be a natural number, let $p \in \mathbb{C}^n$, let
+$U \subseteq \mathbb{C}^n$ be a neighbourhood of $p$, and let
 $f \colon \mathbb{C}^n \to \mathbb{C}^n$ be holomorphic on $U$ (complex differentiable at every
-point of $U$), and let $p \in U$. Let $A$ be the $n \times n$ complex
+point of $U$). Let $A$ be the $n \times n$ complex
 Jacobian matrix of $f$ at $p$, whose entry in row $j$ and column $k$ is the complex derivative of
 the $j$-th component of $f$ at $p$ along the $k$-th coordinate vector, and let $B$ be the
 $2n \times 2n$ real Jacobian matrix of $f$ at $p$, the matrix of the partial derivatives of $f$ in
@@ -131,21 +133,21 @@ the real coordinates $(x_1, y_1, \dots, x_n, y_n)$, $z_k = x_k + i y_k$, of both
 $\det B = |\det A|^2$. Only the values of $f$ near $p$ enter the two matrices.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.3, Proposition 1.3.7, p. 31;
-pp. 30–31)][lebl2026scv] (not read; unverified). The proof is derived here. It applies
+pp. 30–31)][lebl2026scv] (not read; unverified); its setting, $U$ open and $p \in U$, is the
+special case. The proof is derived here. It applies
 `MetaMathlibExt.jacobianMatrix_eq_toMatrix'_fderiv`, `HasFDerivAt.comp`,
 `ContinuousLinearEquiv.hasFDerivAt`, `DifferentiableAt.restrictScalars`, `HasFDerivAt.fderiv`,
 `LinearMap.det_toMatrix'`, `LinearMap.det_conj`, `DifferentiableAt.fderiv_restrictScalars`,
 `LinearMap.det_restrictScalars`, `Algebra.norm_complex_apply` and `Complex.normSq_eq_norm_sq`, with
-the routine steps `DifferentiableWithinAt.differentiableAt`, `IsOpen.mem_nhds`,
-`DifferentiableAt.hasFDerivAt`, `HasFDerivAt.differentiableAt`,
-`ContinuousLinearEquiv.symm_apply_apply` and the extensionality lemmas `Matrix.ext`,
-`LinearMap.pi_ext'` and `LinearMap.ext_ring`. -/
-theorem det_jacobianMatrix_realCoords_eq_norm_sq {n : ℕ} {U : Set (Fin n → ℂ)} (hU : IsOpen U)
-    {f : (Fin n → ℂ) → (Fin n → ℂ)} (hf : DifferentiableOn ℂ f U) {p : Fin n → ℂ} (hp : p ∈ U) :
+the routine steps `DifferentiableOn.differentiableAt`, `DifferentiableAt.hasFDerivAt`,
+`HasFDerivAt.differentiableAt`, `ContinuousLinearEquiv.symm_apply_apply` and the extensionality
+lemmas `Matrix.ext`, `LinearMap.pi_ext'` and `LinearMap.ext_ring`. -/
+theorem det_jacobianMatrix_realCoords_eq_norm_sq {n : ℕ} {U : Set (Fin n → ℂ)} {p : Fin n → ℂ}
+    (hU : U ∈ 𝓝 p) {f : (Fin n → ℂ) → (Fin n → ℂ)} (hf : DifferentiableOn ℂ f U) :
     (MetaMathlibExt.jacobianMatrix (fun x => realCoords n (f ((realCoords n).symm x)))
         (realCoords n p)).det =
       ‖(Matrix.of fun j k => fderiv ℂ f p (Pi.single k 1) j).det‖ ^ 2 := by
-  have hd : DifferentiableAt ℂ f p := (hf p hp).differentiableAt (hU.mem_nhds hp)
+  have hd : DifferentiableAt ℂ f p := hf.differentiableAt hU
   set c := realCoords n
   have hF : HasFDerivAt (fun x => c (f (c.symm x)))
       ((c : (Fin n → ℂ) →L[ℝ] (Fin (n * 2) → ℝ)).comp ((fderiv ℝ f p).comp

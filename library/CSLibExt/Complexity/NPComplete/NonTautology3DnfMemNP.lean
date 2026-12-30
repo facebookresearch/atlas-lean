@@ -20,13 +20,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NonTautology3DnfDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # NON-TAUTOLOGY OF 3DNF belongs to NP
@@ -40,9 +38,8 @@ literal that this assignment makes false, so that it makes the whole expression 
   makes false passes the certificate that lists the variables of the literals of the expression
   that `σ` sets to true, which has at most `(|x| + 1)²` bits on an encoding `x`
   (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
+* `checkPoly` uses `DecodedInputTests` to check the certificate in polynomial time on every
+  encoding of the instance and certificate.
 * `nonTautology3Dnf_mem_NP`: NON-TAUTOLOGY OF 3DNF belongs to NP.
 -/
 
@@ -52,8 +49,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open DecodedInputTests
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open MetaMathlibExt.Complexity.KeyTheorems.KarpLuby (dnfSat)
 
 /-! ### The check on decoded instances -/
@@ -138,121 +135,31 @@ private theorem check_complete {i : NonTautology3DnfInstance} (hw : WellFormed i
   rw [litFalse, any_certificateOf ht hl, bne_iff_ne]
   exact hfalse
 
-/-! ### The check on raw bit strings -/
+private theorem checksLitFalse {α : Type} [BitstringEncoding α] {T : α → Certificate}
+    {l : α → ℕ × Bool} (hT : Reads T) (hl : Reads l) :
+    Checks (fun x => litFalse (T x) (l x) = true) := by
+  obtain ⟨P, hP, hmem⟩ := Checks.mem hl.fst hT
+  obtain ⟨_, hb, hd⟩ := hl.snd
+  refine ⟨_, combine bne hP (polyHead hb), ?_⟩
+  intro s x hs
+  have he : P s = ((T x).any fun v => decide (v = (l x).1)) := by
+    rw [Bool.eq_iff_iff, hmem hs]
+    simp
+  simp only [litFalse, he, bool_eq_of_decode (hd hs), List.headD_cons]
 
-/-- The literal `l` names a variable below `N`, read on `delimit N ++ l`. -/
-private def litOkRaw (N l : List Bool) : Bool :=
-  decide (decodeNat (firstFrame l) < decodeNat N)
-
-/-- Two binary naturals are equal, read on `delimit u ++ v`. -/
-private def natEqRaw (u v : List Bool) : Bool :=
-  decide (decodeNat v = decodeNat u)
-
-/-- The literal `l` is false under the assignment of the certificate `W`, read on
-`delimit W ++ l`. -/
-private def litFalseRaw (W l : List Bool) : Bool :=
-  anyF natEqRaw (firstFrame l) W != (afterFrame l).headD false
-
-/-- A disjunct `t`, read on `delimit (delimit N ++ W) ++ t`. -/
-private def termOkRaw (c t : List Bool) : Bool :=
-  frameCountEq (bitEncode (3 : ℕ)) t && allF litOkRaw (firstFrame c) t &&
-    anyF litFalseRaw (afterFrame c) t
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  frameLt [] (afterFrame x) && allF termOkRaw (delimit (firstFrame x) ++ w) (afterFrame x)
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := NonTautology3DnfInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
-    decodeNat p = n :=
-  Option.some.inj h
-
-private theorem litOkRaw_eq (N l : List Bool) {lit : ℕ × Bool} (hl : bitDecode l = some lit) :
-    litOkRaw N l = decide (lit.1 < decodeNat N) := by
-  obtain ⟨v, b⟩ := lit
-  obtain ⟨hv, -⟩ := decode_pair_fields hl
-  simp only [litOkRaw, decodeNat_eq_of_decode hv]
-
-private theorem litFalseRaw_eq (W l : List Bool) {T : Certificate} {lit : ℕ × Bool}
-    (hW : bitDecode W = some T) (hl : bitDecode l = some lit) :
-    litFalseRaw W l = litFalse T lit := by
-  obtain ⟨v, b⟩ := lit
-  obtain ⟨hv, hb⟩ := decode_pair_fields hl
-  simp only [litFalseRaw, litFalse, bool_eq_of_decode hb, List.headD_cons]
-  rw [anyF_decode hW]
-  intro u w hu
-  rw [natEqRaw, decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hv]
-
-private theorem termOkRaw_eq (N W t : List Bool) {T : Certificate} {term : List (ℕ × Bool)}
-    (hW : bitDecode W = some T) (ht : bitDecode t = some term) :
-    termOkRaw (delimit N ++ W) t = termOk (decodeNat N) T term := by
-  simp only [termOkRaw, termOk, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode ht,
-    decodeNat_eq_of_decode (bitDecode_bitEncode (3 : ℕ))]
-  rw [allF_decode ht (fun l lit hl => litOkRaw_eq N l hl),
-    anyF_decode ht (fun l lit hl => litFalseRaw_eq W l hW hl)]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : NonTautology3DnfInstance} {T : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some T) : checkRaw x w = check i T := by
-  obtain ⟨n, φ⟩ := i
-  obtain ⟨hN, hφ⟩ := decode_pair_fields hx
-  simp only [checkRaw, check, frameLt_decode hφ]
-  rw [allF_decode hφ (fun t term ht => termOkRaw_eq _ w t hw ht), decodeNat_eq_of_decode hN]
-  rfl
-
-private theorem verify_of_decode {x w : List Bool} {i : NonTautology3DnfInstance}
-    {T : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    verify (x, w) = check i T := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := NonTautology3DnfInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hLitOk : IsPolyTime fun s => litOkRaw (firstFrame s) (afterFrame s) :=
-    polyNatLt (hA.comp hF) hF
-  have hNatEq : IsPolyTime fun s => natEqRaw (firstFrame s) (afterFrame s) := polyNatEq hA hF
-  have hLitFalse : IsPolyTime fun s => litFalseRaw (firstFrame s) (afterFrame s) :=
-    combine bne (polyAnyF hNatEq (hA.comp hF) hF) (polyHead (hA.comp hA))
-  have hTerm : IsPolyTime fun s => termOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyFrameCountEq (polyConst _) hA)
-      (polyAllF hLitOk (hF.comp hF) hA)) (polyAnyF hLitFalse (hF.comp hA) hA)
-  exact combine Bool.and (polyFrameLt (polyConst []) (hX.comp hA))
-    (polyAllF hTerm (polyPack (hX.comp hF) hW) (hX.comp hA))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable NonTautology3DnfInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        polyDecodable_bool)))
-  have hcert : PolyDecodable Certificate := polyDecodable_list polyDecodable_nat
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly : Checks (fun z : NonTautology3DnfInstance × Certificate =>
+    check z.1 z.2 = true) := by
+  have h : Reads (fun z : NonTautology3DnfInstance × Certificate => z) := Reads.self
+  simp only [check, termOk, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
+    decide_eq_true_eq, Nat.pos_iff_ne_zero]
+  apply Checks.and (Checks.lengthEq h.fst.snd (Reads.const 0)).not
+  apply Checks.all h.fst.snd
+  apply Checks.and
+  · apply Checks.and (Checks.lengthEq Reads.self.snd (Reads.const 3))
+    apply Checks.all Reads.self.snd
+    exact Checks.lt Reads.self.snd.fst h.fst.fst.lift.lift
+  · apply Checks.any Reads.self.snd
+    exact checksLitFalse h.snd.lift.lift Reads.self.snd
 
 /-! ### The certificate is short -/
 
@@ -265,11 +172,6 @@ private theorem length_certificateOf_le (φ : List (List (ℕ × Bool))) (σ : �
     simp only [certificateOf, List.flatMap_cons, List.length_append, List.length_map,
       List.map_cons, List.sum_cons] at ih ⊢
     omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 /-- **The certificate is short.** On an encoding `x` of a well-formed instance, the certificate of
 any assignment is at most `(|x| + 1)²` bits long. -/
@@ -288,8 +190,9 @@ private theorem length_certificateOf_le_of_decode {x : List Bool} {i : NonTautol
     obtain ⟨-, t, ht, l, hl, rfl⟩ := mem_certificateOf.mp hv
     exact Nat.size_le_size ((hw.2 t ht).2 l hl).le
   have hl := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le _ _ hsize
-  have hsn := size_decodeNat_le Np
-  rw [en] at hsn
+  have hsn := Cslib.Complexity.FramedCNF.length_normalizeNat_le Np
+  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+    BinaryNatEncoding.length_encodeNat, en] at hsn
   have h₁ : (certificateOf φ σ).length * (2 * n.size + 1) ≤ D.length * (2 * Np.length + 3) :=
     Nat.mul_le_mul hcount (by omega)
   simp only [List.length_append, length_delimit]
@@ -299,24 +202,15 @@ private theorem length_certificateOf_le_of_decode {x : List Bool} {i : NonTautol
 checkable in polynomial time. -/
 public theorem nonTautology3Dnf_mem_NP :
     nonTautology3DnfDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨(Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := NonTautology3DnfInstance) x with
-  | none =>
-    simp [nonTautology3DnfDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [nonTautology3DnfDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, σ, hσ⟩
-      refine ⟨bitEncode (certificateOf i.2 σ), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hw σ
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hσ
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some T =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hl := polyDecodable_prod polyDecodable_nat polyDecodable_bool
+  have hi : PolyDecodable NonTautology3DnfInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_list hl))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ NonTautology3DnfFeasible i)
+    (check := fun i c => check i c = true) hi (polyDecodable_list polyDecodable_nat)
+    ((Polynomial.X + 1) ^ 2) (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := NonTautology3DnfInstance) x <;> simp [nonTautology3DnfDec, hx]
+  · rintro x i hx ⟨hw, σ, hσ⟩
+    exact ⟨certificateOf i.2 σ, check_complete hw hσ,
+      by simpa using length_certificateOf_le_of_decode hx hw σ⟩
 
 end MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf

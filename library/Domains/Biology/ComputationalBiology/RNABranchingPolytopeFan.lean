@@ -577,25 +577,23 @@ private lemma dot_sub_right (u x y : ℝ × ℝ × ℝ) : dot u (x - y) = dot u 
 
 private lemma dot_zero_left (x : ℝ × ℝ × ℝ) : dot 0 x = 0 := by simp [dot]
 
-private lemma dot_sum_left {ι : Type*} (s : Finset ι) (f : ι → ℝ × ℝ × ℝ) (x : ℝ × ℝ × ℝ) :
-    dot (∑ i ∈ s, f i) x = ∑ i ∈ s, dot (f i) x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [dot_zero_left]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, dot_add_left, ih]
-
-private lemma dot_sum_right {ι : Type*} (s : Finset ι) (f : ι → ℝ × ℝ × ℝ) (u : ℝ × ℝ × ℝ) :
-    dot u (∑ i ∈ s, f i) = ∑ i ∈ s, dot u (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [dot]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, dot_add_right, ih]
-
 /-- The linear functional `x ↦ dot θ x`. -/
 private def dotLinear (θ : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) →ₗ[ℝ] ℝ where
   toFun := dot θ
   map_add' := dot_add_right θ
   map_smul' a x := by rw [dot_smul_right]; rfl
+
+private lemma dot_comm (u v : ℝ × ℝ × ℝ) : dot u v = dot v u := by
+  simp only [dot, mul_comm]
+
+private lemma dot_sum_right {ι : Type*} (s : Finset ι) (f : ι → ℝ × ℝ × ℝ) (u : ℝ × ℝ × ℝ) :
+    dot u (∑ i ∈ s, f i) = ∑ i ∈ s, dot u (f i) :=
+  map_sum (dotLinear u) f s
+
+private lemma dot_sum_left {ι : Type*} (s : Finset ι) (f : ι → ℝ × ℝ × ℝ) (x : ℝ × ℝ × ℝ) :
+    dot (∑ i ∈ s, f i) x = ∑ i ∈ s, dot (f i) x := by
+  rw [dot_comm, dot_sum_right]
+  exact Finset.sum_congr rfl fun i _ => dot_comm x (f i)
 
 /-- The continuous linear functional `x ↦ dot θ x`. -/
 private def dotCLM (θ : ℝ × ℝ × ℝ) : StrongDual ℝ (ℝ × ℝ × ℝ) :=
@@ -612,13 +610,8 @@ private lemma eq_dot_of_strongDual (l : StrongDual ℝ (ℝ × ℝ × ℝ)) (x :
   simp only [map_add, map_smul, smul_eq_mul, dot]
   ring
 
-private lemma convex_dot_ge (θ : ℝ × ℝ × ℝ) (c : ℝ) : Convex ℝ {y : ℝ × ℝ × ℝ | c ≤ dot θ y} := by
-  intro x hx y hy a b ha hb hab
-  simp only [Set.mem_ofPred_eq, dot_add_right, dot_smul_right] at hx hy ⊢
-  have h1 := mul_le_mul_of_nonneg_left hx ha
-  have h2 := mul_le_mul_of_nonneg_left hy hb
-  have : c = a * c + b * c := by rw [← add_mul, hab, one_mul]
-  linarith
+private lemma convex_dot_ge (θ : ℝ × ℝ × ℝ) (c : ℝ) : Convex ℝ {y : ℝ × ℝ × ℝ | c ≤ dot θ y} :=
+  convex_halfSpace_ge (dotLinear θ).isLinear c
 
 /-! ### Vertices -/
 
@@ -771,246 +764,137 @@ local macro "fi" : tactic => `(tactic| (simp [facetIndices]))
 
 local macro "vm" : tactic => `(tactic| (first | (simp [vertices]; done) | simp_all [vertices]))
 
+local macro "vdet" : tactic => `(tactic| (
+  simp only [det3, normals, oddVertices, evenVertices, Prod.fst_sub, Prod.snd_sub,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_succ,
+    Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons]; intro h; nlinarith))
+
+private lemma oddVertices_mem {n : ℕ} (ho : Odd n) (i : Fin 4) :
+    oddVertices n i ∈ vertices n := by
+  rw [vertices, ite_eq_right (Nat.not_even_iff_odd.mpr ho)]
+  exact Set.mem_range_self i
+
+private lemma evenVertices_mem {n : ℕ} (he : Even n) (i : Fin 6) :
+    evenVertices n i ∈ vertices n := by
+  rw [vertices, ite_eq_left he]
+  exact Set.mem_range_self i
+
+private lemma odd_vertex_cases {n : ℕ} (ho : Odd n) {v : ℝ × ℝ × ℝ} (hv : v ∈ vertices n) :
+    oddVertices n 0 = v ∨ oddVertices n 1 = v ∨ oddVertices n 2 = v ∨ oddVertices n 3 = v := by
+  rw [vertices, ite_eq_right (Nat.not_even_iff_odd.mpr ho)] at hv
+  simpa only [Set.mem_range, Fin.exists_fin_succ, IsEmpty.exists_iff, or_false] using! hv
+
+private lemma even_vertex_cases {n : ℕ} (he : Even n) {v : ℝ × ℝ × ℝ} (hv : v ∈ vertices n) :
+    evenVertices n 0 = v ∨ evenVertices n 1 = v ∨ evenVertices n 2 = v ∨
+      evenVertices n 3 = v ∨ evenVertices n 4 = v ∨ evenVertices n 5 = v := by
+  rw [vertices, ite_eq_left he] at hv
+  simpa only [Set.mem_range, Fin.exists_fin_succ, IsEmpty.exists_iff, or_false] using! hv
+
+/-- Outside the three active indices only two inequalities remain, the last of which
+may be absent in the odd case. -/
+private lemma strict_off_triple {n : ℕ} {v : ℝ × ℝ × ℝ} {i j k : Fin 5} (a b : Fin 5)
+    (cover : ∀ l : Fin 5, l ≠ i → l ≠ j → l ≠ k → l = a ∨ l = b)
+    (ha : Strict n a v) (hb : b ∈ facetIndices n → Strict n b v) :
+    ∀ l ∈ facetIndices n, l ≠ i → l ≠ j → l ≠ k → Strict n l v := by
+  intro l hl hli hlj hlk
+  rcases cover l hli hlj hlk with rfl | rfl
+  · exact ha
+  · exact hb hl
+
 private lemma vertexData_of_odd {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) :
     ∀ v ∈ vertices n, VertexData n v := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
   have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
   obtain ⟨nco0, nco1, nco2, nco3⟩ := normalCone_rnaPolytope_of_odd hn ho
   intro v hv
-  unfold vertices at hv
-  rw [ite_eq_right hne] at hv
-  simp only [Set.mem_range, Fin.exists_fin_succ, oddVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hv
-  rcases hv with rfl | rfl | rfl | rfl
+  rcases odd_vertex_cases ho hv with rfl | rfl | rfl | rfl
   · -- vertex 0
-    refine ⟨2, 0, 1, (by simp [facetIndices, hne]), (by simp [facetIndices, hne]),
-      (by simp [facetIndices, hne]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nco0,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
-      | (simp [facetIndices, hne] at hl)
+    exact ⟨2, 0, 1, by simp [facetIndices, hne], by simp [facetIndices, hne],
+      by simp [facetIndices, hne], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, oddVertices] using nco0,
+      strict_off_triple 3 4 (by decide) (by vd) (by simp [facetIndices, hne]), by vdet,
+      ⟨_, oddVertices_mem ho 1, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 3, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 2, by vd, by vd, by vd⟩⟩
   · -- vertex 1
-    refine ⟨0, 3, 1, (by simp [facetIndices, hne]), (by simp [facetIndices, hne]),
-      (by simp [facetIndices, hne]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nco1,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-        intro h
-        nlinarith),
-      ⟨oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨0, 3, 1, by simp [facetIndices, hne], by simp [facetIndices, hne],
+      by simp [facetIndices, hne], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, oddVertices] using nco1,
+      strict_off_triple 2 4 (by decide) (by vd) (by simp [facetIndices, hne]), by vdet,
+      ⟨_, oddVertices_mem ho 3, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 0, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 2, by vd, by vd, by vd⟩⟩
   · -- vertex 2
-    refine ⟨2, 0, 3, (by simp [facetIndices, hne]), (by simp [facetIndices, hne]),
-      (by simp [facetIndices, hne]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nco2,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.cons_val,
-          Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 0, 3, by simp [facetIndices, hne], by simp [facetIndices, hne],
+      by simp [facetIndices, hne], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, oddVertices] using nco2,
+      strict_off_triple 1 4 (by decide) (by vd) (by simp [facetIndices, hne]), by vdet,
+      ⟨_, oddVertices_mem ho 1, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 3, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 0, by vd, by vd, by vd⟩⟩
   · -- vertex 3
-    refine ⟨2, 3, 1, (by simp [facetIndices, hne]), (by simp [facetIndices, hne]),
-      (by simp [facetIndices, hne]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nco3,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 3, 1, by simp [facetIndices, hne], by simp [facetIndices, hne],
+      by simp [facetIndices, hne], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, oddVertices] using nco3,
+      strict_off_triple 0 4 (by decide) (by vd) (by simp [facetIndices, hne]), by vdet,
+      ⟨_, oddVertices_mem ho 1, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 0, by vd, by vd, by vd⟩,
+      ⟨_, oddVertices_mem ho 2, by vd, by vd, by vd⟩⟩
 
 private lemma vertexData_of_even {n : ℕ} (hn : 5 ≤ n) (he : Even n) :
     ∀ v ∈ vertices n, VertexData n v := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
   obtain ⟨nce0, nce1, nce2, nce3, nce4, nce5⟩ := normalCone_rnaPolytope_of_even hn he
   intro v hv
-  unfold vertices at hv
-  rw [ite_eq_left he] at hv
-  simp only [Set.mem_range, Fin.exists_fin_succ, evenVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hv
-  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases even_vertex_cases he hv with rfl | rfl | rfl | rfl | rfl | rfl
   · -- vertex 0
-    refine ⟨0, 1, 4, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce0,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨0, 1, 4, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce0,
+      strict_off_triple 2 3 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 2, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 1, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 3, by vd, by vd, by vd⟩⟩
   · -- vertex 1
-    refine ⟨2, 0, 4, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce1,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.cons_val,
-          Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 0, 4, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce1,
+      strict_off_triple 1 3 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 0, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 2, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 4, by vd, by vd, by vd⟩⟩
   · -- vertex 2
-    refine ⟨2, 1, 4, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce2,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 5, (by unfold vertices; rw [ite_eq_left he]; exact ⟨5, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 1, 4, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce2,
+      strict_off_triple 0 3 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 0, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 1, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 5, by vd, by vd, by vd⟩⟩
   · -- vertex 3
-    refine ⟨0, 3, 1, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce3,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 5, (by unfold vertices; rw [ite_eq_left he]; exact ⟨5, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨0, 3, 1, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce3,
+      strict_off_triple 2 4 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 5, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 0, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 4, by vd, by vd, by vd⟩⟩
   · -- vertex 4
-    refine ⟨2, 0, 3, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce4,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.cons_val,
-          Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 5, (by unfold vertices; rw [ite_eq_left he]; exact ⟨5, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 0, 3, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce4,
+      strict_off_triple 1 4 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 3, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 5, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 1, by vd, by vd, by vd⟩⟩
   · -- vertex 5
-    refine ⟨2, 3, 1, (by simp [facetIndices, he]), (by simp [facetIndices, he]),
-      (by simp [facetIndices, he]), by decide, by decide, by decide,
-      by vd, by vd, by vd, by simpa [normals] using nce5,
-      fun l hl h1 h2 h3 => ?_, (by
-        simp only [normals, det3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons]
-        intro h
-        nlinarith),
-      ⟨evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩), by vd, by vd,
-        by vd⟩,
-      ⟨evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩), by vd, by vd,
-        by vd⟩⟩
-    obtain rfl | rfl | rfl | rfl | rfl : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by
-      fin_cases l <;> simp
-    all_goals first
-      | exact absurd rfl h1
-      | exact absurd rfl h2
-      | exact absurd rfl h3
-      | vd
+    exact ⟨2, 3, 1, by simp [facetIndices, he], by simp [facetIndices, he],
+      by simp [facetIndices, he], by decide, by decide, by decide,
+      by vd, by vd, by vd, by simpa [normals, evenVertices] using nce5,
+      strict_off_triple 0 4 (by decide) (by vd) (fun _ => by vd), by vdet,
+      ⟨_, evenVertices_mem he 3, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 2, by vd, by vd, by vd⟩,
+      ⟨_, evenVertices_mem he 4, by vd, by vd, by vd⟩⟩
 
 private lemma vertexData {n : ℕ} (hn : 5 ≤ n) : ∀ v ∈ vertices n, VertexData n v := by
   rcases Nat.even_or_odd n with he | ho
@@ -1150,36 +1034,33 @@ private lemma pos_coeff_incident {n : ℕ} (hn : 5 ≤ n) {F : Set (ℝ × ℝ �
     linarith
   have nonneg : ∀ x ∈ F, ∀ l ∈ facetIndices n, 0 ≤ dot (normals n l) x - bounds n l :=
     fun x hx l hl => sub_nonneg.mpr ((mem_rnaPolytope_iff hn x).mp (hFP hx) l hl)
-  refine ⟨fun hpos x hx => ⟨hFP hx, ?_⟩, fun hpos x hx => ⟨hFP hx, ?_⟩,
-    fun hpos x hx => ⟨hFP hx, ?_⟩⟩
-  · have := key x hx
+  have slacks (x) (hx : x ∈ F) : a * (dot (normals n i) x - bounds n i) = 0 ∧
+      b * (dot (normals n j) x - bounds n j) = 0 ∧ c * (dot (normals n k) x - bounds n k) = 0 := by
     have e1 := mul_nonneg ha (nonneg x hx i hi)
     have e2 := mul_nonneg hb (nonneg x hx j hj)
     have e3 := mul_nonneg hc (nonneg x hx k hk)
-    have : a * (dot (normals n i) x - bounds n i) = 0 := by linarith
-    have := (mul_eq_zero.mp this).resolve_left hpos.ne'
-    linarith
-  · have := key x hx
-    have e1 := mul_nonneg ha (nonneg x hx i hi)
-    have e2 := mul_nonneg hb (nonneg x hx j hj)
-    have e3 := mul_nonneg hc (nonneg x hx k hk)
-    have : b * (dot (normals n j) x - bounds n j) = 0 := by linarith
-    have := (mul_eq_zero.mp this).resolve_left hpos.ne'
-    linarith
-  · have := key x hx
-    have e1 := mul_nonneg ha (nonneg x hx i hi)
-    have e2 := mul_nonneg hb (nonneg x hx j hj)
-    have e3 := mul_nonneg hc (nonneg x hx k hk)
-    have : c * (dot (normals n k) x - bounds n k) = 0 := by linarith
-    have := (mul_eq_zero.mp this).resolve_left hpos.ne'
-    linarith
+    have h := key x hx
+    rw [add_eq_zero_iff_of_nonneg (add_nonneg e1 e2) e3, add_eq_zero_iff_of_nonneg e1 e2,
+      and_assoc] at h
+    exact h
+  have tight {t x y : ℝ} (ht : 0 < t) (h : t * (x - y) = 0) : x = y :=
+    sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left ht.ne')
+  exact ⟨fun h x hx => ⟨hFP hx, tight h (slacks x hx).1⟩,
+    fun h x hx => ⟨hFP hx, tight h (slacks x hx).2.1⟩,
+    fun h x hx => ⟨hFP hx, tight h (slacks x hx).2.2⟩⟩
 
-/-- Three-term combinations as combinations over all normals. -/
-private lemma sum_three_eq {n : ℕ} (i j k : Fin 5) (a b c : ℝ) :
-    ∑ l, ((if l = i then a else 0) + (if l = j then b else 0) + (if l = k then c else 0)) •
-      normals n l = a • normals n i + b • normals n j + c • normals n k := by
-  simp only [add_smul, ite_smul, zero_smul, Finset.sum_add_distrib, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
+/-- A nonnegative combination belongs to the cone when every positive coefficient
+is supported on its index set. -/
+private lemma three_normals_mem_coneOf {n : ℕ} {J : Finset (Fin 5)} {i j k : Fin 5} {a b c : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hi : 0 < a → i ∈ J) (hj : 0 < b → j ∈ J) (hk : 0 < c → k ∈ J) :
+    a • normals n i + b • normals n j + c • normals n k ∈ coneOf n J := by
+  have term {t : ℝ} {l : Fin 5} (ht : 0 ≤ t) (hl : 0 < t → l ∈ J) :
+      t • normals n l ∈ coneOfCone n J := by
+    rcases ht.lt_or_eq with h | h
+    · exact (coneOfCone n J).smul_mem h (normals_mem_coneOf n (hl h))
+    · rw [← h, zero_smul]; exact zero_mem_coneOf n J
+  exact (coneOfCone n J).add_mem ((coneOfCone n J).add_mem (term ha hi) (term hb hj)) (term hc hk)
 
 private lemma faceNormalCone_subset_coneOf {n : ℕ} (hn : 5 ≤ n) {F : Set (ℝ × ℝ × ℝ)}
     (hF : F ∈ faces n) : faceNormalCone n F ⊆ coneOf n (incident n F) := by
@@ -1192,36 +1073,8 @@ private lemma faceNormalCone_subset_coneOf {n : ℕ} (hn : 5 ≤ n) {F : Set (�
   rw [hnc] at hθv
   obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := hθv
   obtain ⟨hai, hbj, hck⟩ := pos_coeff_incident hn hF hvF hi hj hk hvi hvj hvk ha hb hc hθ
-  refine ⟨fun l => (if l = i then a else 0) + (if l = j then b else 0) +
-    (if l = k then c else 0), fun l => ?_, fun l hl => ?_, (sum_three_eq i j k a b c).symm⟩
-  · dsimp only
-    have : (0 : ℝ) ≤ (if l = i then a else 0) := by split_ifs <;> simp [ha]
-    have : (0 : ℝ) ≤ (if l = j then b else 0) := by split_ifs <;> simp [hb]
-    have : (0 : ℝ) ≤ (if l = k then c else 0) := by split_ifs <;> simp [hc]
-    linarith
-  · dsimp only
-    have zi : (if l = i then a else 0) = 0 := by
-      split_ifs with h
-      · subst h
-        rcases ha.lt_or_eq with h' | h'
-        · exact absurd (mem_incident.mpr ⟨hi, hai h'⟩) hl
-        · exact h'.symm
-      · rfl
-    have zj : (if l = j then b else 0) = 0 := by
-      split_ifs with h
-      · subst h
-        rcases hb.lt_or_eq with h' | h'
-        · exact absurd (mem_incident.mpr ⟨hj, hbj h'⟩) hl
-        · exact h'.symm
-      · rfl
-    have zk : (if l = k then c else 0) = 0 := by
-      split_ifs with h
-      · subst h
-        rcases hc.lt_or_eq with h' | h'
-        · exact absurd (mem_incident.mpr ⟨hk, hck h'⟩) hl
-        · exact h'.symm
-      · rfl
-    rw [zi, zj, zk]; ring
+  exact three_normals_mem_coneOf ha hb hc (fun h => mem_incident.mpr ⟨hi, hai h⟩)
+    (fun h => mem_incident.mpr ⟨hj, hbj h⟩) (fun h => mem_incident.mpr ⟨hk, hck h⟩)
 
 private theorem faceNormalCone_eq {n : ℕ} (hn : 5 ≤ n) {F : Set (ℝ × ℝ × ℝ)} (hF : F ∈ faces n) :
     faceNormalCone n F = generatedCone (incidentNormals n F) := by
@@ -1335,16 +1188,16 @@ private lemma finrank_vectorSpan_le_one {S : Set (ℝ × ℝ × ℝ)} {u w : ℝ
     exact Submodule.smul_mem _ t (Submodule.mem_span_singleton_self _)
   exact (Submodule.finrank_mono hle).trans (finrank_span_singleton hc).le
 
+private lemma dot_self_pos {u : ℝ × ℝ × ℝ} (hu : u ≠ 0) : 0 < dot u u := by
+  by_contra! h
+  simp only [dot] at h
+  apply hu
+  ext <;> simp only [Prod.fst_zero, Prod.snd_zero] <;>
+    nlinarith [sq_nonneg u.1, sq_nonneg u.2.1, sq_nonneg u.2.2]
+
 private lemma dotLinear_surjective {u : ℝ × ℝ × ℝ} (hu : u ≠ 0) : Function.Surjective
     (dotLinear u) := by
-  have hpos : 0 < dot u u := by
-    simp only [dot]
-    by_contra h
-    push Not at h
-    have h1 : u.1 = 0 := by nlinarith [sq_nonneg u.1, sq_nonneg u.2.1, sq_nonneg u.2.2]
-    have h2 : u.2.1 = 0 := by nlinarith [sq_nonneg u.1, sq_nonneg u.2.1, sq_nonneg u.2.2]
-    have h3 : u.2.2 = 0 := by nlinarith [sq_nonneg u.1, sq_nonneg u.2.1, sq_nonneg u.2.2]
-    exact hu (Prod.ext h1 (Prod.ext h2 h3))
+  have hpos := dot_self_pos hu
   intro t
   refine ⟨(t / dot u u) • u, ?_⟩
   change dot u ((t / dot u u) • u) = t
@@ -1366,10 +1219,15 @@ private lemma finrank_vectorSpan_le_two {S : Set (ℝ × ℝ × ℝ)} {u : ℝ �
   omega
 
 
-local macro "vdet" : tactic => `(tactic| (
-  simp only [det3, normals, oddVertices, evenVertices, Prod.fst_sub, Prod.snd_sub,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_succ,
-    Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons]; intro h; nlinarith))
+/-- The last three vertices are the same in both lists: indices 1–3 in `oddVertices`
+are indices 3–5 in `evenVertices`. Their two edge vectors and normal 3 are independent. -/
+private lemma det3_facet_three {n : ℕ} (hn : 5 ≤ n) :
+    det3 (oddVertices n 2 - oddVertices n 1) (oddVertices n 3 - oddVertices n 1)
+      (normals n 3) ≠ 0 := by
+  have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
+  have hpos : (0 : ℝ) < ((n : ℝ) - 1) * (((n : ℝ) - 2) ^ 2 + ((n : ℝ) - 1) ^ 2 + 1) :=
+    mul_pos (by linarith) (by positivity)
+  vdet
 
 private lemma facet_data {n : ℕ} (hn : 5 ≤ n) {i : Fin 5} (hi : i ∈ facetIndices n) :
     ∃ p ∈ vertices n, ∃ q ∈ vertices n, ∃ s ∈ vertices n, Tight n i p ∧ Tight n i q ∧
@@ -1378,94 +1236,49 @@ private lemma facet_data {n : ℕ} (hn : 5 ≤ n) {i : Fin 5} (hi : i ∈ facetI
   rcases Nat.even_or_odd n with he | ho
   · obtain rfl | rfl | rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by
       fin_cases i <;> simp
-    · exact ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩),
-      evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩),
-        evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩),
+    · exact ⟨_, evenVertices_mem he 0, _, evenVertices_mem he 1, _, evenVertices_mem he 3,
         by vd, by vd, by vd, by vdet⟩
-    · exact ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩),
-      evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩),
-        evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩),
+    · exact ⟨_, evenVertices_mem he 0, _, evenVertices_mem he 2, _, evenVertices_mem he 3,
         by vd, by vd, by vd, by vdet⟩
-    · exact ⟨evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩),
-      evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩),
-        evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩),
+    · exact ⟨_, evenVertices_mem he 1, _, evenVertices_mem he 2, _, evenVertices_mem he 4,
         by vd, by vd, by vd, by vdet⟩
-    · exact ⟨evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩),
-      evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩),
-        evenVertices n 5, (by unfold vertices; rw [ite_eq_left he]; exact ⟨5, rfl⟩),
-        by vd, by vd, by vd, (by
-          simp only [det3, normals, evenVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val]
-          intro h
-          have hpos : (0 : ℝ) < ((n : ℝ) - 1) * (((n : ℝ) - 2) ^ 2 + ((n : ℝ) - 1) ^ 2 + 1) :=
-            mul_pos (by linarith) (by positivity)
-          nlinarith [hpos])⟩
-    · exact ⟨evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩),
-      evenVertices n 1, (by unfold vertices; rw [ite_eq_left he]; exact ⟨1, rfl⟩),
-        evenVertices n 2, (by unfold vertices; rw [ite_eq_left he]; exact ⟨2, rfl⟩),
+    · exact ⟨_, evenVertices_mem he 3, _, evenVertices_mem he 4, _, evenVertices_mem he 5,
+        by vd, by vd, by vd, det3_facet_three hn⟩
+    · exact ⟨_, evenVertices_mem he 0, _, evenVertices_mem he 1, _, evenVertices_mem he 2,
         by vd, by vd, by vd, by vdet⟩
   · have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
     obtain rfl | rfl | rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by
       fin_cases i <;> simp
-    · exact ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩),
-      oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩),
-        oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩),
-        by vd, by vd, by vd, (by
-          simp only [det3, normals, oddVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-          intro h
-          have hpos : (0 : ℝ) < ((n : ℝ) - 1) * (((n : ℝ) - 2) ^ 2 + ((n : ℝ) - 1) ^ 2 + 1) :=
-            mul_pos (by linarith) (by positivity)
-          nlinarith [hpos])⟩
-    · exact ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩),
-      oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩),
-        oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩),
+    · exact ⟨_, oddVertices_mem ho 0, _, oddVertices_mem ho 1, _, oddVertices_mem ho 2,
         by vd, by vd, by vd, by vdet⟩
-    · exact ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩),
-      oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩),
-        oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩),
+    · exact ⟨_, oddVertices_mem ho 0, _, oddVertices_mem ho 1, _, oddVertices_mem ho 3,
         by vd, by vd, by vd, by vdet⟩
-    · exact ⟨oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩),
-      oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩),
-        oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩),
-        by vd, by vd, by vd, (by
-          simp only [det3, normals, oddVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val, Matrix.head_cons,
-            Matrix.tail_cons]
-          intro h
-          have hpos : (0 : ℝ) < ((n : ℝ) - 1) * (((n : ℝ) - 2) ^ 2 + ((n : ℝ) - 1) ^ 2 + 1) :=
-            mul_pos (by linarith) (by positivity)
-          nlinarith [hpos])⟩
+    · exact ⟨_, oddVertices_mem ho 0, _, oddVertices_mem ho 2, _, oddVertices_mem ho 3,
+        by vd, by vd, by vd, by vdet⟩
+    · exact ⟨_, oddVertices_mem ho 1, _, oddVertices_mem ho 2, _, oddVertices_mem ho 3,
+        by vd, by vd, by vd, det3_facet_three hn⟩
     · simp [facetIndices, hne] at hi
+
+private lemma det3_oddVertices {n : ℕ} (hn : 5 ≤ n) :
+    det3 (oddVertices n 0 - oddVertices n 3) (oddVertices n 1 - oddVertices n 3)
+      (oddVertices n 2 - oddVertices n 3) ≠ 0 := by
+  have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
+  have hpos : (0 : ℝ) < ((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 3) :=
+    mul_pos (pow_pos (by linarith) 2) (by linarith)
+  vdet
 
 private lemma full_dim_data {n : ℕ} (hn : 5 ≤ n) :
     ∃ p ∈ vertices n, ∃ q ∈ vertices n, ∃ s ∈ vertices n, ∃ r ∈ vertices n,
       det3 (q - p) (s - p) (r - p) ≠ 0 := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
   rcases Nat.even_or_odd n with he | ho
-  · exact ⟨evenVertices n 3, (by unfold vertices; rw [ite_eq_left he]; exact ⟨3, rfl⟩),
-      evenVertices n 4, (by unfold vertices; rw [ite_eq_left he]; exact ⟨4, rfl⟩),
-      evenVertices n 5, (by unfold vertices; rw [ite_eq_left he]; exact ⟨5, rfl⟩),
-      evenVertices n 0, (by unfold vertices; rw [ite_eq_left he]; exact ⟨0, rfl⟩),
-        (by
-          simp only [det3, evenVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val_zero,
-            Matrix.cons_val]
-          intro h
-          have hpos : (0 : ℝ) < ((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 4) :=
-            mul_pos (pow_pos (by linarith) 2) (by linarith)
-          nlinarith [hpos])⟩
-  · have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-    exact ⟨oddVertices n 0, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨0, rfl⟩),
-      oddVertices n 1, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨1, rfl⟩),
-      oddVertices n 2, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨2, rfl⟩),
-      oddVertices n 3, (by unfold vertices; rw [ite_eq_right hne]; exact ⟨3, rfl⟩),
-        (by
-          simp only [det3, oddVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val, Matrix.head_cons,
-            Matrix.tail_cons]
-          intro h
-          have hpos : (0 : ℝ) < ((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 3) :=
-            mul_pos (pow_pos (by linarith) 2) (by linarith)
-          nlinarith [hpos])⟩
+  · refine ⟨_, evenVertices_mem he 3, _, evenVertices_mem he 4, _, evenVertices_mem he 5,
+      _, evenVertices_mem he 0, ?_⟩
+    have hpos : (0 : ℝ) < ((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 4) :=
+      mul_pos (pow_pos (by linarith) 2) (by linarith)
+    vdet
+  · exact ⟨_, oddVertices_mem ho 3, _, oddVertices_mem ho 0, _, oddVertices_mem ho 1,
+      _, oddVertices_mem ho 2, det3_oddVertices hn⟩
 
 private lemma normals_ne_zero (n : ℕ) (i : Fin 5) : normals n i ≠ 0 := by
   fin_cases i <;> simp [normals, Prod.ext_iff]
@@ -1551,6 +1364,14 @@ private lemma det3_pair_ne_zero {n : ℕ} {i j k l m : Fin 5}
   | exact ⟨j, by rw [← det3_cyclic]; exact hdet⟩
   | exact ⟨i, by rw [det3_swap13]; exact neg_ne_zero.mpr hdet⟩
 
+private lemma det3_of_incident_pair {n : ℕ} (hn : 5 ≤ n) {F : Set (ℝ × ℝ × ℝ)}
+    (hF : F ∈ faces n) {l m : Fin 5} (hl : l ∈ incident n F) (hm : m ∈ incident n F) (hlm : l ≠ m) :
+    ∃ r, det3 (normals n l) (normals n m) (normals n r) ≠ 0 := by
+  obtain ⟨v, hv, hvF⟩ := exists_vertex_mem hn hF
+  obtain ⟨i, j, k, -, -, -, -, -, -, -, -, -, -, hstrict, hdet, -, -, -⟩ := vertexData hn v hv
+  have hsub := incident_subset_triple hvF hstrict
+  exact det3_pair_ne_zero hdet (hsub l hl) (hsub m hm) hlm
+
 private lemma two_incident_finrank_le {n : ℕ} {F : Set (ℝ × ℝ × ℝ)} {l m r : Fin 5}
     (hl : F ⊆ facet n l) (hm : F ⊆ facet n m)
     (hdet : det3 (normals n l) (normals n m) (normals n r) ≠ 0) :
@@ -1569,13 +1390,9 @@ private theorem facets_eq {n : ℕ} (hn : 5 ≤ n) :
     have hθ : θ ∈ faceNormalCone n F := by
       intro x hx y hy; rw [hθF] at hx; exact hx.2 y hy
     obtain ⟨c, hc0, hcJ, hθc⟩ := faceNormalCone_subset_coneOf hn hF hθ
-    obtain ⟨v, hv, hvF⟩ := exists_vertex_mem hn hF
-    obtain ⟨i, j, k, -, -, -, hij, hik, hjk, -, -, -, -, hstrict, hdet, -, -, -⟩ :=
-      vertexData hn v hv
-    have hsub := incident_subset_triple hvF hstrict
     by_cases h2 : ∃ l ∈ incident n F, ∃ m ∈ incident n F, l ≠ m
     · obtain ⟨l, hl, m, hm, hlm⟩ := h2
-      obtain ⟨r, hr⟩ := det3_pair_ne_zero hdet (hsub l hl) (hsub m hm) hlm
+      obtain ⟨r, hr⟩ := det3_of_incident_pair hn hF hl hm hlm
       have := two_incident_finrank_le (mem_incident.mp hl).2 (mem_incident.mp hm).2 hr
       omega
     · push Not at h2
@@ -1627,13 +1444,8 @@ private lemma incident_facet {n : ℕ} (hn : 5 ≤ n) {i : Fin 5} (hi : i ∈ fa
   constructor
   · intro hl
     by_contra hli
-    obtain ⟨p, hp, -, -, -, -, hpi, -, -, -⟩ := facet_data hn hi
-    have hpF : p ∈ facet n i := ⟨vertices_subset hn hp, hpi⟩
-    obtain ⟨a, b, c, -, -, -, hab, hac, hbc, -, -, -, -, hstrict, hdet, -, -, -⟩ :=
-      vertexData hn p hp
-    have hsub := incident_subset_triple hpF hstrict
-    obtain ⟨r, hr⟩ := det3_pair_ne_zero hdet (hsub l hl)
-      (hsub i (mem_incident.mpr ⟨hi, subset_rfl⟩)) hli
+    obtain ⟨r, hr⟩ := det3_of_incident_pair hn (facet_mem_faces hn hi) hl
+      (mem_incident.mpr ⟨hi, subset_rfl⟩) hli
     have h1 := two_incident_finrank_le (mem_incident.mp hl).2 (subset_refl _) hr
     rw [finrank_facet hn hi] at h1
     omega
@@ -1651,13 +1463,9 @@ private theorem fanRays_eq {n : ℕ} (hn : 5 ≤ n) :
   constructor
   · rintro ⟨⟨F, hF, rfl⟩, hdim⟩
     rw [faceNormalCone_eq_coneOf hn hF, span_coneOf] at hdim
-    obtain ⟨v, hv, hvF⟩ := exists_vertex_mem hn hF
-    obtain ⟨i, j, k, -, -, -, hij, hik, hjk, -, -, -, -, hstrict, hdet, -, -, -⟩ :=
-      vertexData hn v hv
-    have hsub := incident_subset_triple hvF hstrict
     by_cases h2 : ∃ l ∈ incident n F, ∃ m ∈ incident n F, l ≠ m
     · obtain ⟨l, hl, m, hm, hlm⟩ := h2
-      obtain ⟨r, hr⟩ := det3_pair_ne_zero hdet (hsub l hl) (hsub m hm) hlm
+      obtain ⟨r, hr⟩ := det3_of_incident_pair hn hF hl hm hlm
       have := le_finrank_of_linearIndependent (linearIndependent_two hr)
         (W := Submodule.span ℝ (normals n '' (incident n F : Set (Fin 5)))) (fun x => by
           fin_cases x
@@ -1804,40 +1612,13 @@ private lemma coneOf_eq_triLin_image {n : ℕ} {i j k : Fin 5} (hij : i ≠ j) (
       · exact hcJ l h
     exact ⟨c i, hmem i, c j, hmem j, c k, hmem k, hsum⟩
   · rintro ⟨a, ha, b, hb, c, hc, rfl⟩
-    have nn : ∀ (P : Prop) [Decidable P] (x : ℝ), x ∈ coordSet P → 0 ≤ x := fun P _ x hx => by
-      unfold coordSet at hx
-      split_ifs at hx
-      · exact hx
-      · rw [Set.mem_singleton_iff.mp hx]
-    have zz : ∀ (P : Prop) [Decidable P] (x : ℝ), x ∈ coordSet P → ¬ P → x = 0 :=
-      fun P _ x hx hP => by
-        unfold coordSet at hx
-        rw [ite_eq_right hP] at hx
-        exact hx
-    refine ⟨fun l => (if l = i then a else 0) + (if l = j then b else 0) +
-      (if l = k then c else 0), fun l => ?_, fun l hl => ?_, (sum_three_eq i j k a b c).symm⟩
-    · dsimp only
-      have h1 : (0 : ℝ) ≤ (if l = i then a else 0) := by
-        split_ifs <;> simp [nn _ a ha]
-      have h2 : (0 : ℝ) ≤ (if l = j then b else 0) := by
-        split_ifs <;> simp [nn _ b hb]
-      have h3 : (0 : ℝ) ≤ (if l = k then c else 0) := by
-        split_ifs <;> simp [nn _ c hc]
-      linarith
-    · dsimp only
-      have h1 : (if l = i then a else 0) = 0 := by
-        split_ifs with h
-        · subst h; exact zz _ a ha hl
-        · rfl
-      have h2 : (if l = j then b else 0) = 0 := by
-        split_ifs with h
-        · subst h; exact zz _ b hb hl
-        · rfl
-      have h3 : (if l = k then c else 0) = 0 := by
-        split_ifs with h
-        · subst h; exact zz _ c hc hl
-        · rfl
-      rw [h1, h2, h3]; ring
+    have supported {l : Fin 5} {t : ℝ} (ht : t ∈ coordSet (l ∈ J)) : 0 ≤ t ∧ (0 < t → l ∈ J) := by
+      unfold coordSet at ht
+      split_ifs at ht with hl
+      · exact ⟨ht, fun _ => hl⟩
+      · rw [Set.mem_singleton_iff.mp ht]; simp
+    exact three_normals_mem_coneOf (supported ha).1 (supported hb).1 (supported hc).1
+      (supported ha).2 (supported hb).2 (supported hc).2
 
 /-- The coefficient of a normal at a vertex of the optimal face is positive exactly when the
 normal's facet contains the face. -/
@@ -1913,7 +1694,7 @@ private lemma eq_of_tight3 {n : ℕ} {i j k : Fin 5}
   have h3 : dot (normals n k) (x - v) = 0 := by rw [dot_sub_right, hxk, hvk, sub_self]
   have hdot : dot (normals n k) (cross (normals n i) (normals n j)) =
       det3 (normals n i) (normals n j) (normals n k) := by
-    rw [det3_eq_dot_cross]; simp only [dot]; ring
+    rw [det3_eq_dot_cross, dot_comm]
   rw [ht, dot_smul_right, hdot] at h3
   have ht0 : t = 0 := (mul_eq_zero.mp h3).resolve_right hdet
   rw [ht0, zero_smul] at ht
@@ -1949,47 +1730,18 @@ private theorem extremePoints_rnaPolytope {n : ℕ} (hn : 5 ≤ n) :
   · rw [rnaPolytope_eq_hull hn]; exact extremePoints_convexHull_subset
   · intro v hv
     obtain ⟨θ, hθ⟩ := argminSet_vertex hn hv
-    have hvA : v ∈ argminSet n θ := hθ ▸ Set.mem_singleton v
-    rw [mem_extremePoints]
-    refine ⟨vertices_subset hn hv, fun x₁ hx₁ x₂ hx₂ hseg => ?_⟩
-    obtain ⟨a, b, ha, hb, hab, hv'⟩ := hseg
-    have e := congrArg (dot θ) hv'
-    rw [dot_add_right, dot_smul_right, dot_smul_right] at e
-    have h1 := hvA.2 x₁ hx₁
-    have h2 := hvA.2 x₂ hx₂
-    have hlin : a * (dot θ x₁ - dot θ v) + b * (dot θ x₂ - dot θ v) = 0 := by
-      linear_combination e - (dot θ v) * hab
-    have p1 := mul_nonneg ha.le (sub_nonneg.mpr h1)
-    have p2 := mul_nonneg hb.le (sub_nonneg.mpr h2)
-    have q1 : a * (dot θ x₁ - dot θ v) = 0 := by linarith
-    have q2 : b * (dot θ x₂ - dot θ v) = 0 := by linarith
-    have hm1 : dot θ x₁ = dot θ v :=
-      sub_eq_zero.mp ((mul_eq_zero.mp q1).resolve_left ha.ne')
-    have hm2 : dot θ x₂ = dot θ v :=
-      sub_eq_zero.mp ((mul_eq_zero.mp q2).resolve_left hb.ne')
-    have hx₁A : x₁ ∈ argminSet n θ := ⟨hx₁, fun y hy => hm1 ▸ hvA.2 y hy⟩
-    have hx₂A : x₂ ∈ argminSet n θ := ⟨hx₂, fun y hy => hm2 ▸ hvA.2 y hy⟩
-    rw [hθ] at hx₁A hx₂A
-    exact ⟨hx₁A, hx₂A⟩
+    have hf : {v} ∈ faces n := (mem_faces_iff hn _).mpr ⟨θ, hθ.symm⟩
+    exact hf.2.isExtreme.mem_extremePoints
 
 private theorem affineIndependent_oddVertices {n : ℕ} (hn : 5 ≤ n) :
     AffineIndependent ℝ (oddVertices n) := by
-  have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
   rw [affineIndependent_iff_of_fintype]
   intro w hw hs
   rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hw (0 : ℝ × ℝ × ℝ),
     Finset.weightedVSubOfPoint_apply] at hs
   simp only [vsub_eq_sub, sub_zero] at hs
   rw [Fin.sum_univ_four] at hw hs
-  have hdet : det3 (oddVertices n 0 - oddVertices n 3) (oddVertices n 1 - oddVertices n 3)
-      (oddVertices n 2 - oddVertices n 3) ≠ 0 := by
-    simp only [det3, oddVertices, Prod.fst_sub, Prod.snd_sub, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val, Matrix.head_cons,
-      Matrix.tail_cons]
-    intro h
-    have hpos : (0 : ℝ) < ((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 3) :=
-      mul_pos (pow_pos (by linarith) 2) (by linarith)
-    nlinarith [hpos]
+  have hdet := det3_oddVertices hn
   have h3 : w 3 = -(w 0 + w 1 + w 2) := by linarith
   have hcomb : w 0 • (oddVertices n 0 - oddVertices n 3) + w 1 • (oddVertices n 1 -
       oddVertices n 3) + w 2 • (oddVertices n 2 - oddVertices n 3) = 0 := by
@@ -2149,20 +1901,11 @@ private lemma convexHull_triple (p q s : ℝ × ℝ × ℝ) : convexHull ℝ {p,
       simp only [smul_add, smul_smul, add_smul]; abel
   · rintro _ ⟨a, b, c, ha, hb, hc, habc, rfl⟩
     have hconv := convex_convexHull ℝ ({p, q, s} : Set (ℝ × ℝ × ℝ))
-    have hp : p ∈ convexHull ℝ ({p, q, s} : Set (ℝ × ℝ × ℝ)) := subset_convexHull ℝ _ (by simp)
-    have hq : q ∈ convexHull ℝ ({p, q, s} : Set (ℝ × ℝ × ℝ)) := subset_convexHull ℝ _ (by simp)
-    have hs : s ∈ convexHull ℝ ({p, q, s} : Set (ℝ × ℝ × ℝ)) := subset_convexHull ℝ _ (by simp)
-    rcases (add_nonneg ha hb).lt_or_eq with hab | hab
-    · have hqp : (a / (a + b)) • p + (b / (a + b)) • q ∈ convexHull ℝ ({p, q, s} : Set _) :=
-        hconv hp hq (div_nonneg ha hab.le) (div_nonneg hb hab.le) (by field_simp)
-      have := hconv hqp hs (le_of_lt hab) hc habc
-      convert this using 1
-      simp only [smul_add, smul_smul]
-      rw [mul_div_cancel₀ _ hab.ne', mul_div_cancel₀ _ hab.ne']
-    · have ha0 : a = 0 := by linarith
-      have hb0 : b = 0 := by linarith
-      have hc1 : c = 1 := by linarith
-      rw [ha0, hb0, hc1]; simpa using hs
+    have h := hconv.sum_mem (t := Finset.univ) (w := ![a, b, c]) (z := ![p, q, s])
+      (by intro i _; fin_cases i <;> assumption)
+      (by simpa [Fin.sum_univ_three] using habc)
+      (by intro i _; apply subset_convexHull; fin_cases i <;> simp)
+    simpa [Fin.sum_univ_three] using h
 
 /-- The affine map `(x₀, (b, c)) ↦ p + x₀ z + b (q - p) + c (s - p)`. -/
 private def triAff {z q' s' : ℝ × ℝ × ℝ} (h : Indep3 z q' s') (p : ℝ × ℝ × ℝ) :
@@ -2172,39 +1915,31 @@ private def triAff {z q' s' : ℝ × ℝ × ℝ} (h : Indep3 z q' s') (p : ℝ �
 private lemma triAff_apply {z q' s' : ℝ × ℝ × ℝ} (h : Indep3 z q' s') (p x : ℝ × ℝ × ℝ) :
     triAff h p x = p + (x.1 • z + x.2.1 • q' + x.2.2 • s') := rfl
 
-private lemma closedTri_eq_image {p q s z : ℝ × ℝ × ℝ} (h : Indep3 z (q - p) (s - p)) :
-    closedTri p q s = triAff h p '' (({0} : Set ℝ) ×ˢ stdTri) := by
+/-- Barycentric coordinates on the plane through the three vertices, for either
+weak or strict inequalities on the weights. -/
+private lemma triangle_eq_image {p q s z : ℝ × ℝ × ℝ} (h : Indep3 z (q - p) (s - p))
+    (R : ℝ → ℝ → Prop) (hR : ∀ b c, R 0 (1 - b - c) ↔ R (b + c) 1) :
+    {x | ∃ a b c : ℝ, R 0 a ∧ R 0 b ∧ R 0 c ∧ a + b + c = 1 ∧ x = a • p + b • q + c • s} =
+      triAff h p '' (({0} : Set ℝ) ×ˢ {y : ℝ × ℝ | R 0 y.1 ∧ R 0 y.2 ∧ R (y.1 + y.2) 1}) := by
+  have coord (b c : ℝ) : triAff h p (0, b, c) = (1 - b - c) • p + b • q + c • s := by
+    rw [triAff_apply]
+    simp only [zero_smul, zero_add, smul_sub, sub_smul, one_smul]; abel
   ext x
   constructor
   · rintro ⟨a, b, c, ha, hb, hc, habc, rfl⟩
-    refine ⟨(0, b, c), ⟨rfl, hb, hc, by linarith⟩, ?_⟩
-    rw [triAff_apply]
-    have : a = 1 - b - c := by linarith
-    subst this
-    simp only [zero_smul, zero_add, smul_sub, sub_smul, one_smul]; abel
-  · rintro ⟨⟨x0, b, c⟩, ⟨hx0, hb, hc, hbc⟩, rfl⟩
-    simp only [Set.mem_singleton_iff] at hx0
-    subst hx0
-    refine ⟨1 - b - c, b, c, by linarith, hb, hc, by ring, ?_⟩
-    rw [triAff_apply]
-    simp only [zero_smul, zero_add, smul_sub, sub_smul, one_smul]; abel
+    obtain rfl : a = 1 - b - c := by linarith
+    exact ⟨(0, b, c), ⟨rfl, hb, hc, (hR b c).mp ha⟩, coord b c⟩
+  · rintro ⟨⟨x₀, b, c⟩, ⟨hx, hb, hc, hbc⟩, rfl⟩
+    obtain rfl := Set.mem_singleton_iff.mp hx
+    exact ⟨1 - b - c, b, c, (hR b c).mpr hbc, hb, hc, by ring, coord b c⟩
+
+private lemma closedTri_eq_image {p q s z : ℝ × ℝ × ℝ} (h : Indep3 z (q - p) (s - p)) :
+    closedTri p q s = triAff h p '' (({0} : Set ℝ) ×ˢ stdTri) :=
+  triangle_eq_image h (· ≤ ·) fun b c => by constructor <;> intro <;> linarith
 
 private lemma openTriangle_eq_image {p q s z : ℝ × ℝ × ℝ} (h : Indep3 z (q - p) (s - p)) :
-    openTriangle p q s = triAff h p '' (({0} : Set ℝ) ×ˢ stdTriOpen) := by
-  ext x
-  constructor
-  · rintro ⟨a, b, c, ha, hb, hc, habc, rfl⟩
-    refine ⟨(0, b, c), ⟨rfl, hb, hc, by linarith⟩, ?_⟩
-    rw [triAff_apply]
-    have : a = 1 - b - c := by linarith
-    subst this
-    simp only [zero_smul, zero_add, smul_sub, sub_smul, one_smul]; abel
-  · rintro ⟨⟨x0, b, c⟩, ⟨hx0, hb, hc, hbc⟩, rfl⟩
-    simp only [Set.mem_singleton_iff] at hx0
-    subst hx0
-    refine ⟨1 - b - c, b, c, by linarith, hb, hc, by ring, ?_⟩
-    rw [triAff_apply]
-    simp only [zero_smul, zero_add, smul_sub, sub_smul, one_smul]; abel
+    openTriangle p q s = triAff h p '' (({0} : Set ℝ) ×ˢ stdTriOpen) :=
+  triangle_eq_image h (· < ·) fun b c => by constructor <;> intro <;> linarith
 
 private lemma intrinsicInterior_convexHull_triple {p q s : ℝ × ℝ × ℝ}
     (hc : cross (q - p) (s - p) ≠ 0) :
@@ -2212,14 +1947,7 @@ private lemma intrinsicInterior_convexHull_triple {p q s : ℝ × ℝ × ℝ}
   set z := cross (q - p) (s - p)
   have hdet : det3 z (q - p) (s - p) ≠ 0 := by
     rw [← det3_cyclic, det3_eq_dot_cross]
-    intro h0
-    apply hc
-    have : dot z z = 0 := h0
-    simp only [dot] at this
-    have h1 : z.1 = 0 := by nlinarith [sq_nonneg z.1, sq_nonneg z.2.1, sq_nonneg z.2.2]
-    have h2 : z.2.1 = 0 := by nlinarith [sq_nonneg z.1, sq_nonneg z.2.1, sq_nonneg z.2.2]
-    have h3 : z.2.2 = 0 := by nlinarith [sq_nonneg z.1, sq_nonneg z.2.1, sq_nonneg z.2.2]
-    exact Prod.ext h1 (Prod.ext h2 h3)
+    exact (dot_self_pos hc).ne'
   have h := indep3_of_det hdet
   rw [convexHull_triple, closedTri_eq_image h, ContinuousAffineEquiv.intrinsicInterior_image,
     intrinsicInterior_prod_eq, intrinsicInterior_singleton, intrinsicInterior_stdTri,
@@ -2229,82 +1957,58 @@ private lemma tight3_odd {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) {w : ℝ × ℝ �
     (ht : Tight n 3 w) : w = ((1 : ℝ), (1 : ℝ), (n : ℝ) - 1) ∨ w = ((1 : ℝ), (n : ℝ) - 1,
       (0 : ℝ)) ∨ w = ((n : ℝ), (n : ℝ), (0 : ℝ)) := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
-  have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-  unfold vertices at hw
-  rw [ite_eq_right hne] at hw
-  simp only [Set.mem_range, Fin.exists_fin_succ, oddVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val] at ht; nlinarith
+  rcases odd_vertex_cases ho hw with rfl | rfl | rfl | rfl
+  · exfalso; simp [Tight, oddVertices, normals, bounds, dot] at ht; nlinarith
   · exact Or.inr (Or.inl rfl)
   · exact Or.inl rfl
   · exact Or.inr (Or.inr rfl)
+
 private lemma tight3_even {n : ℕ} (hn : 5 ≤ n) (he : Even n) {w : ℝ × ℝ × ℝ} (hw : w ∈ vertices n)
     (ht : Tight n 3 w) : w = ((1 : ℝ), (1 : ℝ), (n : ℝ) - 1) ∨ w = ((1 : ℝ), (n : ℝ) - 1,
       (0 : ℝ)) ∨ w = ((n : ℝ), (n : ℝ), (0 : ℝ)) := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
-  unfold vertices at hw
-  rw [ite_eq_left he] at hw
-  simp only [Set.mem_range, Fin.exists_fin_succ, evenVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val] at ht; nlinarith
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val] at ht; nlinarith
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val] at ht; nlinarith
+  rcases even_vertex_cases he hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exfalso; simp [Tight, evenVertices, normals, bounds, dot] at ht; nlinarith
+  · exfalso; simp [Tight, evenVertices, normals, bounds, dot] at ht; nlinarith
+  · exfalso; simp [Tight, evenVertices, normals, bounds, dot] at ht; nlinarith
   · exact Or.inr (Or.inl rfl)
   · exact Or.inl rfl
   · exact Or.inr (Or.inr rfl)
+
 private lemma tight0_odd {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) {w : ℝ × ℝ × ℝ} (hw : w ∈ vertices n)
     (ht : Tight n 0 w) : w = ((1 : ℝ), ((n : ℝ) + 1) / 2, (0 : ℝ)) ∨ w = ((1 : ℝ), (n : ℝ) - 1,
       (0 : ℝ)) ∨ w = ((1 : ℝ), (1 : ℝ), (n : ℝ) - 1) := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
-  have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-  unfold vertices at hw
-  rw [ite_eq_right hne] at hw
-  simp only [Set.mem_range, Fin.exists_fin_succ, oddVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
+  rcases odd_vertex_cases ho hw with rfl | rfl | rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val_zero] at ht; nlinarith
+  · exfalso; simp [Tight, oddVertices, normals, bounds, dot] at ht; nlinarith
+
 private lemma tight1_odd {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) {w : ℝ × ℝ × ℝ} (hw : w ∈ vertices n)
     (ht : Tight n 1 w) : w = ((1 : ℝ), ((n : ℝ) + 1) / 2, (0 : ℝ)) ∨ w = ((1 : ℝ), (n : ℝ) - 1,
       (0 : ℝ)) ∨ w = ((n : ℝ), (n : ℝ), (0 : ℝ)) := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
-  have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-  unfold vertices at hw
-  rw [ite_eq_right hne] at hw
-  simp only [Set.mem_range, Fin.exists_fin_succ, oddVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
+  rcases odd_vertex_cases ho hw with rfl | rfl | rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr (Or.inl rfl)
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val_zero,
-    Matrix.cons_val_one] at ht; nlinarith
+  · exfalso; simp [Tight, oddVertices, normals, bounds, dot] at ht; nlinarith
   · exact Or.inr (Or.inr rfl)
+
 private lemma tight2_odd {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) {w : ℝ × ℝ × ℝ} (hw : w ∈ vertices n)
     (ht : Tight n 2 w) : w = ((1 : ℝ), ((n : ℝ) + 1) / 2, (0 : ℝ)) ∨ w = ((1 : ℝ), (1 : ℝ),
       (n : ℝ) - 1) ∨ w = ((n : ℝ), (n : ℝ), (0 : ℝ)) := by
   have hn' : (5 : ℝ) ≤ n := by exact_mod_cast hn
-  have hne : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-  unfold vertices at hw
-  rw [ite_eq_right hne] at hw
-  simp only [Set.mem_range, Fin.exists_fin_succ, oddVertices, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, IsEmpty.exists_iff, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
+  rcases odd_vertex_cases ho hw with rfl | rfl | rfl | rfl
   · exact Or.inl rfl
-  · exfalso; simp only [Tight, normals, bounds, dot, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons] at ht; nlinarith
+  · exfalso; simp [Tight, oddVertices, normals, bounds, dot] at ht; nlinarith
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)
 
 /-! ### Facets as triangles -/
 
-private lemma convex_facet (n : ℕ) (i : Fin 5) : Convex ℝ (facet n i) := by
-  rintro x ⟨hx, hxi⟩ y ⟨hy, hyi⟩ a b ha hb hab
-  refine ⟨convex_convexHull ℝ _ hx hy ha hb hab, ?_⟩
-  rw [dot_add_right, dot_smul_right, dot_smul_right, hxi, hyi, ← add_mul, hab, one_mul]
+private lemma convex_facet (n : ℕ) (i : Fin 5) : Convex ℝ (facet n i) :=
+  (convex_convexHull ℝ _).inter (convex_hyperplane (dotLinear (normals n i)).isLinear (bounds n i))
 
 private lemma facet_eq_convexHull {n : ℕ} (hn : 5 ≤ n) {i : Fin 5} (hi : i ∈ facetIndices n)
     {p q s : ℝ × ℝ × ℝ} (hp : p ∈ vertices n) (hq : q ∈ vertices n) (hs : s ∈ vertices n)
@@ -2347,12 +2051,6 @@ private lemma ncard_latticePoints (S : Set (ℝ × ℝ × ℝ)) :
     (latticePoints S).ncard = {z | latticePoint z ∈ S}.ncard := by
   rw [latticePoints_eq_image, Set.ncard_image_of_injective _ latticePoint_injective]
 
-private lemma latticePoints_finite_of_ncard {S : Set (ℝ × ℝ × ℝ)}
-    (h : (latticePoints S).ncard ≠ 0) :
-    (latticePoints S).Finite :=
-  Set.finite_of_ncard_ne_zero h
-
-
 /-! ### The distinguished facet and lattice counts -/
 
 private lemma mem_vertices_E {n : ℕ} : ((1 : ℝ), (1 : ℝ), (n : ℝ) - 1) ∈ vertices n := by
@@ -2371,9 +2069,7 @@ private lemma mem_vertices_F {n : ℕ} : ((n : ℝ), (n : ℝ), (0 : ℝ)) ∈ v
   · exact ⟨3, by simp [oddVertices]⟩
 
 private lemma mem_vertices_a {n : ℕ} (ho : Odd n) : ((1 : ℝ), ((n : ℝ) + 1) / 2,
-    (0 : ℝ)) ∈ vertices n := by
-  unfold vertices; rw [ite_eq_right (Nat.not_even_iff_odd.mpr ho)]
-  exact ⟨0, by simp [oddVertices]⟩
+    (0 : ℝ)) ∈ vertices n := oddVertices_mem ho 0
 
 private lemma three_mem_facetIndices (n : ℕ) : (3 : Fin 5) ∈ facetIndices n := by
   unfold facetIndices; split_ifs <;> simp
@@ -2437,7 +2133,7 @@ private lemma count_of_triangle {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) {i : Fin 5
   obtain ⟨hcast, hne⟩ := cast_count_odd hn ho
   have hN : (latticePoints (intrinsicInterior ℝ (facet n i))).ncard = (n - 3) ^ 2 / 4 := by
     rw [ncard_latticePoints, hF, intrinsicInterior_convexHull_triple hc, hcount]
-  exact ⟨latticePoints_finite_of_ncard (hN ▸ hne), by rw [hN, hcast]⟩
+  exact ⟨Set.finite_of_ncard_ne_zero (hN ▸ hne), by rw [hN, hcast]⟩
 
 private theorem odd_facet_counts {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) :
     ∀ F ∈ facets n, F ≠ distinguishedFacet n →
@@ -2496,7 +2192,7 @@ private theorem frontier_counts {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) :
   have hN : (latticePoints (frontier (rnaPolytope n))).ncard =
       (3 * n ^ 2 - 8 * n + 13) / 4 := by
     rw [ncard_latticePoints, ncard_lattice_frontier_of_odd hn ho]
-  refine ⟨latticePoints_finite_of_ncard (hN ▸ hne), by rw [hN, hcast], ?_⟩
+  refine ⟨Set.finite_of_ncard_ne_zero (hN ▸ hne), by rw [hN, hcast], ?_⟩
   rintro x ⟨hx, z, rfl⟩
   have hxP : latticePoint z ∈ rnaPolytope n :=
     (isClosed_rnaPolytope hn).frontier_subset hx

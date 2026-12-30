@@ -9,3 +9,5 @@ A point can belong to the support even if its singleton has zero mass: no neighb
 ## Statements
 
 - [Positive mass in every neighbourhood](positive-mass-in-every-neighbourhood.md)
+- [The support of a measure on a hereditarily Lindelöf space is conull](support-of-a-measure-is-conull.md) (`MeasureTheory.Measure.measure_compl_support`)
+- [A closed conull set contains the support](closed-conull-sets-contain-the-support.md) (`MeasureTheory.Measure.support_subset_of_isClosed`)

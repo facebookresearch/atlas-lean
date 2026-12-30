@@ -479,18 +479,6 @@ private lemma map_f {s u : S} (e : ↥s ≃ ↥u) (m : M s) (x : s) :
 
 private def rank (s : S) (x : ℕ) := (B s x).card
 
-private lemma rank_order {s u : S} (e : ↥s ≃o ↥u) (x : s) : rank u (e x).val = rank s x.val := by
-  apply card_bij (fun z hz ↦ (e.symm ⟨z, (inB.mp hz).1⟩).val)
-  · intro z hz
-    exact inB.mpr ⟨(e.symm _).2, e.symm.strictMono (show (⟨z, (inB.mp hz).1⟩:↥u) < e x from
-        (inB.mp hz).2) |> fun h ↦ by simpa using h⟩
-  · intro a ha b hb eq
-    exact congrArg Subtype.val (e.symm.injective (Subtype.ext eq))
-  · intro z hz
-    let a : s := ⟨z, (inB.mp hz).1⟩
-    refine ⟨(e a).val, inB.mpr ⟨(e a).2, e.strictMono (show a < x from (inB.mp hz).2)⟩, ?_⟩
-    simp [a]
-
 private lemma rangeB {n r} (le : r ≤ n) : B (range n) r = range r := by
   ext x
   rw [inB, mem_range, mem_range]

@@ -196,196 +196,81 @@ def mergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOrder κ]
     (key : Tuple A D → κ) (r s : List (Tuple A D)) : List (Tuple A D) :=
   mergeJoinAux key (r.length + s.length) r s
 
-/-- The merge-join auxiliary function refines the natural join when the fuel covers both
-inputs, both inputs are sorted by `key`, and `key` is a join key for them. Needs
-`[Fintype A]`, `[DecidableEq D]` and a linear order on the key type `κ`. -/
-private theorem mergeJoinAux_toFinset {A D κ : Type*} [Fintype A] [DecidableEq D]
-    [LinearOrder κ] {key : Tuple A D → κ} (n : ℕ) : ∀ {r s : List (Tuple A D)},
-    r.length + s.length ≤ n →
-    r.Pairwise (fun t t' => key t ≤ key t') →
-    s.Pairwise (fun u u' => key u ≤ key u') →
-    (∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) →
-    (mergeJoinAux key n r s).toFinset = join r.toFinset s.toFinset := by
-  induction n with
+-- Splitting both inputs preserves output order if no compatible pair crosses the split.
+private theorem nestedLoopJoin_append_of_incompatible {A D : Type*} [instA : Fintype A]
+    [instD : DecidableEq D] {r₁ r₂ s₁ s₂ : List (Tuple A D)}
+    (h₁₂ : ∀ t ∈ r₁, ∀ u ∈ s₂, ¬ Compatible t u)
+    (h₂₁ : ∀ t ∈ r₂, ∀ u ∈ s₁, ¬ Compatible t u) :
+    nestedLoopJoin r₁ s₁ ++ nestedLoopJoin r₂ s₂ = nestedLoopJoin (r₁ ++ r₂) (s₁ ++ s₂) := by
+  have empty {t : Tuple A D} {s : List (Tuple A D)} (h : ∀ u ∈ s, ¬ Compatible t u) :
+      (s.filter fun u => decide (Compatible t u)) = [] := by
+    simpa only [List.filter_eq_nil_iff, decide_eq_true_eq] using h
+  unfold nestedLoopJoin
+  rw [List.flatMap_append]
+  congr 1
+  · refine List.flatMap_congr fun t ht => ?_
+    rw [List.filter_append, empty (h₁₂ t ht), List.append_nil]
+  · refine List.flatMap_congr fun t ht => ?_
+    rw [List.filter_append, empty (h₂₁ t ht), List.nil_append]
+
+-- If compatible tuples have equal keys, merge join on sorted inputs with enough fuel
+-- emits exactly the nested-loop list. Both set and bag semantics follow by forgetting order.
+theorem mergeJoinAux_eq_nestedLoopJoin {A D κ : Type*} [instA : Fintype A]
+    [instD : DecidableEq D] [instκ : LinearOrder κ] {key : Tuple A D → κ}
+    (n : ℕ) {r s : List (Tuple A D)} (hn : r.length + s.length ≤ n)
+    (hr : r.Pairwise fun t t' => key t ≤ key t') (hs : s.Pairwise fun u u' => key u ≤ key u')
+    (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
+    mergeJoinAux key n r s = nestedLoopJoin r s := by
+  induction n generalizing r s with
   | zero =>
-    intro r s hn _ _ _
     have hr0 : r = [] := List.length_eq_zero_iff.mp (by omega)
-    have hs0 : s = [] := List.length_eq_zero_iff.mp (by omega)
-    subst hr0
-    subst hs0
-    simp only [mergeJoinAux, List.toFinset_nil]
-    ext x
-    simp [mem_join]
+    simp [hr0, mergeJoinAux, nestedLoopJoin]
   | succ n ih =>
-    intro r s hn hr hs hkey
-    cases r with
-    | nil =>
-      simp only [mergeJoinAux, List.toFinset_nil]
-      ext x
-      simp [mem_join]
-    | cons t r =>
-      cases s with
-      | nil =>
-        simp only [mergeJoinAux, List.toFinset_nil]
-        ext x
-        simp [mem_join]
-      | cons u s =>
-        simp only [mergeJoinAux]
-        by_cases hlt : key t < key u
-        · simp only [ite_eq_left hlt]
-          have hr' : r.Pairwise fun t t' => key t ≤ key t' := (List.pairwise_cons.mp hr).2
-          have hn' : r.length + (u :: s).length ≤ n := by
-            simp only [List.length_cons] at hn ⊢
-            omega
-          have hkey' : ∀ t' ∈ r, ∀ u' ∈ u :: s, Compatible t' u' → key t' = key u' :=
-            fun t' ht' u' hu' h => hkey t' (List.mem_cons_of_mem t ht') u' hu' h
-          rw [ih hn' hr' hs hkey']
-          ext x
-          simp only [mem_join, List.mem_toFinset]
-          constructor
-          · rintro ⟨t', ht', u', hu', hcomp, rfl⟩
-            exact ⟨t', List.mem_cons_of_mem t ht', u', hu', hcomp, rfl⟩
-          · rintro ⟨t', ht', u', hu', hcomp, rfl⟩
-            rw [List.mem_cons] at ht'
-            rcases ht' with ht' | ht'
-            · exfalso
-              rw [ht'] at hcomp
-              have hkeq := hkey t (List.mem_cons.mpr (Or.inl rfl)) u' hu' hcomp
-              have hle : key u ≤ key u' := pairwise_head_le hs hu'
-              have hlt' : key t < key u' := lt_of_lt_of_le hlt hle
-              rw [hkeq] at hlt'
-              exact lt_irrefl _ hlt'
-            · exact ⟨t', ht', u', hu', hcomp, rfl⟩
-        · by_cases hgt : key u < key t
-          · simp only [ite_eq_right hlt, ite_eq_left hgt]
-            have hs' : s.Pairwise fun u u' => key u ≤ key u' := (List.pairwise_cons.mp hs).2
-            have hn' : (t :: r).length + s.length ≤ n := by
-              simp only [List.length_cons] at hn ⊢
-              omega
-            have hkey' : ∀ t' ∈ t :: r, ∀ u' ∈ s, Compatible t' u' → key t' = key u' :=
-              fun t' ht' u' hu' h => hkey t' ht' u' (List.mem_cons_of_mem u hu') h
-            rw [ih hn' hr hs' hkey']
-            ext x
-            simp only [mem_join, List.mem_toFinset]
-            constructor
-            · rintro ⟨t', ht', u', hu', hcomp, rfl⟩
-              exact ⟨t', ht', u', List.mem_cons_of_mem u hu', hcomp, rfl⟩
-            · rintro ⟨t', ht', u', hu', hcomp, rfl⟩
-              rw [List.mem_cons] at hu'
-              rcases hu' with hu' | hu'
-              · exfalso
-                rw [hu'] at hcomp
-                have hkeq := hkey t' ht' u (List.mem_cons.mpr (Or.inl rfl)) hcomp
-                have hle : key t ≤ key t' := pairwise_head_le hr ht'
-                have hlt' : key u < key t' := lt_of_lt_of_le hgt hle
-                rw [← hkeq] at hlt'
-                exact lt_irrefl _ hlt'
-              · exact ⟨t', ht', u', hu', hcomp, rfl⟩
-          · simp only [ite_eq_right hlt, ite_eq_right hgt]
-            have hke : key t = key u := le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)
-            have hg1eq : (t :: r).takeWhile (fun x => decide (key x = key t)) =
-                t :: r.takeWhile (fun x => decide (key x = key t)) := by simp
-            have hg2eq : (u :: s).takeWhile (fun y => decide (key y = key t)) =
-                u :: s.takeWhile (fun y => decide (key y = key t)) := by simp [hke.symm]
-            have happ1 : ((t :: r).takeWhile fun x => decide (key x = key t)) ++
-                ((t :: r).dropWhile fun x => decide (key x = key t)) = t :: r :=
-              List.takeWhile_append_dropWhile
-            have happ2 : ((u :: s).takeWhile fun y => decide (key y = key t)) ++
-                ((u :: s).dropWhile fun y => decide (key y = key t)) = u :: s :=
-              List.takeWhile_append_dropWhile
-            have hlen1 : (((t :: r).dropWhile fun x => decide (key x = key t))).length <
-                (t :: r).length := by
-              have h := congrArg List.length happ1
-              rw [hg1eq] at h
-              simp only [List.length_append, List.length_cons] at h ⊢
-              omega
-            have hlen2 : (((u :: s).dropWhile fun y => decide (key y = key t))).length <
-                (u :: s).length := by
-              have h := congrArg List.length happ2
-              rw [hg2eq] at h
-              simp only [List.length_append, List.length_cons] at h ⊢
-              omega
-            have hn' : (((t :: r).dropWhile fun x => decide (key x = key t))).length +
-                (((u :: s).dropWhile fun y => decide (key y = key t))).length ≤ n := by
-              simp only [List.length_cons] at hlen1 hlen2 hn ⊢
-              omega
-            have hd1ord : (((t :: r).dropWhile fun x => decide (key x = key t))).Pairwise
-                fun t t' => key t ≤ key t' :=
-              List.Pairwise.sublist (List.dropWhile_sublist _) hr
-            have hd2ord : (((u :: s).dropWhile fun y => decide (key y = key t))).Pairwise
-                fun u u' => key u ≤ key u' :=
-              List.Pairwise.sublist (List.dropWhile_sublist _) hs
-            have hsubd1 : ((t :: r).dropWhile fun x => decide (key x = key t)) ⊆ (t :: r) :=
-              List.dropWhile_subset _
-            have hsubd2 : ((u :: s).dropWhile fun y => decide (key y = key t)) ⊆ (u :: s) :=
-              List.dropWhile_subset _
-            have hsubg1 : ((t :: r).takeWhile fun x => decide (key x = key t)) ⊆ (t :: r) :=
-              List.takeWhile_subset _
-            have hsubg2 : ((u :: s).takeWhile fun y => decide (key y = key t)) ⊆ (u :: s) :=
-              List.takeWhile_subset _
-            have hkey' : ∀ t' ∈ ((t :: r).dropWhile fun x => decide (key x = key t)),
-                ∀ u' ∈ ((u :: s).dropWhile fun y => decide (key y = key t)),
-                Compatible t' u' → key t' = key u' :=
-              fun t' ht' u' hu' h => hkey t' (hsubd1 ht') u' (hsubd2 hu') h
-            have hIH := ih hn' hd1ord hd2ord hkey'
-            rw [List.toFinset_append, nestedLoopJoin_toFinset, hIH]
-            have hsplit1 : (t :: r).toFinset =
-                ((t :: r).takeWhile fun x => decide (key x = key t)).toFinset ∪
-                  ((t :: r).dropWhile fun x => decide (key x = key t)).toFinset := by
-              have h := congrArg List.toFinset happ1
-              rw [List.toFinset_append] at h
-              exact h.symm
-            have hsplit2 : (u :: s).toFinset =
-                ((u :: s).takeWhile fun y => decide (key y = key t)).toFinset ∪
-                  ((u :: s).dropWhile fun y => decide (key y = key t)).toFinset := by
-              have h := congrArg List.toFinset happ2
-              rw [List.toFinset_append] at h
-              exact h.symm
-            have hge1 : ∀ y ∈ t :: r, key t ≤ key y := fun y hy => pairwise_head_le hr hy
-            have hge2 : ∀ y ∈ u :: s, key t ≤ key y := by
-              intro y hy
-              rw [hke]
-              exact pairwise_head_le hs hy
-            have hk1 : ∀ x ∈ ((t :: r).takeWhile fun x => decide (key x = key t)),
-                key x = key t :=
-              fun x hx => key_eq_of_mem_takeWhile hx
-            have hk2 : ∀ y ∈ ((u :: s).takeWhile fun y => decide (key y = key t)),
-                key y = key t :=
-              fun y hy => key_eq_of_mem_takeWhile hy
-            have hd1 : ∀ x ∈ ((t :: r).dropWhile fun x => decide (key x = key t)),
-                key x ≠ key t :=
-              fun x hx => key_ne_of_mem_dropWhile hr hge1 hx
-            have hd2 : ∀ y ∈ ((u :: s).dropWhile fun y => decide (key y = key t)),
-                key y ≠ key t :=
-              fun y hy => key_ne_of_mem_dropWhile hs hge2 hy
-            ext x
-            simp only [Finset.mem_union, mem_join]
-            rw [hsplit1, hsplit2]
-            simp only [Finset.mem_union]
-            constructor
-            · rintro (⟨t', ht', u', hu', hcomp, rfl⟩ | ⟨t', ht', u', hu', hcomp, rfl⟩)
-              · exact ⟨t', Or.inl ht', u', Or.inl hu', hcomp, rfl⟩
-              · exact ⟨t', Or.inr ht', u', Or.inr hu', hcomp, rfl⟩
-            · rintro ⟨t', ht', u', hu', hcomp, rfl⟩
-              rcases ht' with ht' | ht' <;> rcases hu' with hu' | hu'
-              · exact Or.inl ⟨t', ht', u', hu', hcomp, rfl⟩
-              · exfalso
-                have ht'l := List.mem_toFinset.mp ht'
-                have hu'l := List.mem_toFinset.mp hu'
-                have e1 : key t' = key t := hk1 t' ht'l
-                have e2 : key u' ≠ key t := hd2 u' hu'l
-                have e3 : key t' = key u' := hkey t' (hsubg1 ht'l) u' (hsubd2 hu'l) hcomp
-                rw [e3] at e1
-                exact e2 e1
-              · exfalso
-                have ht'l := List.mem_toFinset.mp ht'
-                have hu'l := List.mem_toFinset.mp hu'
-                have e1 : key t' ≠ key t := hd1 t' ht'l
-                have e2 : key u' = key t := hk2 u' hu'l
-                have e3 : key t' = key u' := hkey t' (hsubd1 ht'l) u' (hsubg2 hu'l) hcomp
-                rw [← e3] at e2
-                exact e1 e2
-              · exact Or.inr ⟨t', ht', u', hu', hcomp, rfl⟩
+    obtain _ | ⟨t, r⟩ := r
+    · simp [mergeJoinAux, nestedLoopJoin]
+    obtain _ | ⟨u, s⟩ := s
+    · simp [mergeJoinAux, nestedLoopJoin, List.flatMap_eq_nil_iff]
+    -- Each step consumes two prefixes, one possibly empty, and recurses on the suffixes.
+    have step {r₁ r₂ s₁ s₂ : List (Tuple A D)} (dr : r₁ ++ r₂ = t :: r)
+        (ds : s₁ ++ s₂ = u :: s) (hne : r₁ ≠ [] ∨ s₁ ≠ [])
+        (h₁₂ : ∀ x ∈ r₁, ∀ y ∈ s₂, key x ≠ key y)
+        (h₂₁ : ∀ x ∈ r₂, ∀ y ∈ s₁, key x ≠ key y) :
+        nestedLoopJoin r₁ s₁ ++ mergeJoinAux key n r₂ s₂ = nestedLoopJoin (t :: r) (u :: s) := by
+      rw [← dr] at hn hr hkey ⊢
+      rw [← ds] at hn hs hkey ⊢
+      have hn' : r₂.length + s₂.length ≤ n := by
+        simp only [List.length_append] at hn
+        simp only [ne_eq, ← List.length_eq_zero_iff] at hne
+        omega
+      simp only [List.mem_append] at hkey
+      rw [ih hn' (List.pairwise_append.mp hr).2.1 (List.pairwise_append.mp hs).2.1
+        (fun x hx y hy => hkey x (.inr hx) y (.inr hy))]
+      exact nestedLoopJoin_append_of_incompatible
+        (fun x hx y hy h => h₁₂ x hx y hy (hkey x (.inl hx) y (.inr hy) h))
+        (fun x hx y hy h => h₂₁ x hx y hy (hkey x (.inr hx) y (.inl hy) h))
+    rw [mergeJoinAux]
+    split
+    · rename_i hlt
+      refine step (r₁ := [t]) (r₂ := r) (s₁ := []) (s₂ := u :: s) rfl rfl (by simp) ?_ (by simp)
+      intro x hx y hy
+      rw [List.mem_singleton.mp hx]
+      exact (hlt.trans_le (pairwise_head_le hs hy)).ne
+    split
+    · rename_i hgt
+      refine step (r₁ := []) (r₂ := t :: r) (s₁ := [u]) (s₂ := s) rfl rfl (by simp) (by simp) ?_
+      intro x hx y hy
+      rw [List.mem_singleton.mp hy]
+      exact (hgt.trans_le (pairwise_head_le hr hx)).ne'
+    · rename_i hlt hgt
+      have heq : key t = key u := le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)
+      refine step List.takeWhile_append_dropWhile List.takeWhile_append_dropWhile
+        (Or.inl (by simp)) ?_ ?_
+      · intro x hx y hy hxy
+        have hge : ∀ z ∈ u :: s, key t ≤ key z := fun _ hz => heq.le.trans (pairwise_head_le hs hz)
+        exact key_ne_of_mem_dropWhile hs hge hy (hxy.symm.trans (key_eq_of_mem_takeWhile hx))
+      · intro x hx y hy hxy
+        exact key_ne_of_mem_dropWhile hr (fun _ hz => pairwise_head_le hr hz) hx
+          (hxy.trans (key_eq_of_mem_takeWhile hy))
 
 /-- **Merge join refines the natural join (set semantics).** Hypotheses: a linear order on
 the key type `κ`; both inputs sorted by `key` (`hr`, `hs`, as `List.Pairwise` of `≤` on keys,
@@ -398,7 +283,7 @@ theorem mergeJoin_toFinset {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearO
     (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
     (mergeJoin key r s).toFinset = join r.toFinset s.toFinset := by
   unfold mergeJoin
-  exact mergeJoinAux_toFinset _ le_rfl hr hs hkey
+  rw [mergeJoinAux_eq_nestedLoopJoin _ le_rfl hr hs hkey, nestedLoopJoin_toFinset]
 
 /-- **Sort-merge join:** sort both inputs by `key` with `List.mergeSort`, then merge join.
 Needs `[Fintype A]`, `[DecidableEq D]` and a linear order on the key type `κ`. -/

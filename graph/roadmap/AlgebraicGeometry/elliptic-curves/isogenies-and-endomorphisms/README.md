@@ -8,6 +8,8 @@ Isogenies and their degrees, function-field pullbacks and rationally represented
 - [Kernel ideal data for rationally represented point maps](kernel-ideal-set.md)
 - [Endomorphism rings and complex multiplication](endomorphism-rings-and-complex-multiplication/README.md)
 - [Isogenies of elliptic curves](isogenies-of-elliptic-curves/README.md)
+- [The isogenies between two elliptic curves form an abelian group](group-of-isogenies.md)
+- [The dual isogeny is pull-back of divisor classes](dual-isogeny-on-divisor-classes.md)
 - [Isogeny chains and supersingular isogeny graphs](isogeny-chains-and-supersingular-graphs/README.md)
 - [Subgroups of prime-power order](nat-card-add-subgroup-eq-sigma-one.md)
 - [Cyclic subgroups of prime-power order](nat-card-is-add-cyclic-add-subgroup-eq-d.md)

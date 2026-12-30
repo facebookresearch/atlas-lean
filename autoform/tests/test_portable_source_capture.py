@@ -1,7 +1,8 @@
-"""Lean sources and code links through the one tree capture, on every system CI runs, Windows included."""
+"""Lean sources and declarations through the one tree capture, on every system CI runs, Windows included."""
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -30,7 +31,7 @@ def test_lean_sources_are_read_on_every_system(tmp_path: Path, capture) -> None:
 
 
 @pytest.mark.parametrize("explicit_root", [False, True])
-def test_render_links_declarations_on_every_system(
+def test_render_resolves_declarations_on_every_system(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
     explicit_root: bool,
@@ -46,8 +47,9 @@ def test_render_links_declarations_on_every_system(
     stdout = capsys.readouterr().out
     assert status == 0
     assert "warning:" not in stdout
-    assert "2 code links" in stdout
-    assert "Project/Basic.lean" in (output / "roadmap" / "README.md").read_text(encoding="utf-8")
+    assert f"{output}: 3 articles" in stdout
+    catalog = json.loads((output / "dependencies" / "index.json").read_text(encoding="utf-8"))
+    assert {node.get("lean") for node in catalog["nodes"]} >= {"Project.Base", "Project.top"}
 
 
 @pytest.mark.skipif(os.name != "nt", reason="NTFS junctions")

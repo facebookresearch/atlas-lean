@@ -18,3 +18,7 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [The coefficient formula for a stride remainder](stride-remainder-coefficient-formula.md)
 - [Stride triples are exactly the projections of remainder witnesses](stride-triples-remainder-projection.md)
 - [Frobenius pairing for polynomials over a finite field](frobenius-polynomial-pairing.md)
+- [Addition of indices on a Frobenius orbit](addition-on-frobenius-orbits.md)
+- [Divisibility of Frobenius indices detected at a simple zero or pole](divisibility-on-frobenius-orbits.md)
+- [Frobenius powers give rational points on a quadratic elliptic twist](frobenius-points-on-an-elliptic-twist.md)
+- [Parameter-free sentence translation for interpretations of Robinson arithmetic](parameter-removal-via-robinson-q.md)

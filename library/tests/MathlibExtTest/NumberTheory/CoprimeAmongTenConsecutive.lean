@@ -13,5 +13,5 @@ import Mathlib.Tactic
 
 -- The interval 49 through 58 has two multiples of seven.
 example : ∃ x ∈ Finset.Icc 49 58, ∀ y ∈ (Finset.Icc 49 58).erase x, Nat.Coprime x y := by
-  obtain ⟨x,hx,h⟩ := Nat.exists_coprime_prod_ten_consecutive 49 (by decide)
+  obtain ⟨x,hx,h⟩ := Nat.exists_coprime_prod_ten_consecutive 49
   exact ⟨x,hx,Nat.coprime_prod_right_iff.mp h⟩

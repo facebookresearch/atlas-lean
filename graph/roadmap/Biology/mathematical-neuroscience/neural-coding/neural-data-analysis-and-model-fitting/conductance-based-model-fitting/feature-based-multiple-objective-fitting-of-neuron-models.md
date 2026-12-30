@@ -6,23 +6,25 @@ $$f_j(x) = \frac{\big|\Phi_j(\text{model}(x)) - \bar\Phi_j\big|}{\sigma_j},$$
 
 the deviation from the experimental mean in units of experimental variability; $f_j = 0$ for all $j$ is a full match to average behavior.
 
+**Pareto dominance.** For $M$ objectives $f_1, \dots, f_M$, a parameter set $x_1$ dominates $x_2$ iff
+
+$$f_j(x_1) \le f_j(x_2)\ \text{for all } j = 1, \dots, M \qquad \text{(Eq. 1)}, \qquad f_k(x_1) < f_k(x_2)\ \text{for at least one } k \qquad \text{(Eq. 2)}.$$
+
+Dominance is a strict partial order; two solutions are non-dominated when each is better in some objective. The formal statement is the order-theoretic fact for arbitrary real-valued objectives $f_1,\dots,f_M$ on a set of parameter sets, of which the feature errors are an instance.
+
+## Remarks
+
+The source's claims beyond the statement above. The goal is the Pareto front, the set of non-dominated solutions, which displays the optimal trade-offs between features.
+
+**Search.** An elitist non-dominated sorting genetic algorithm (NSGA-II) with real-valued parameters and time-diminishing non-uniform mutation approximates the front; selecting final solutions with error below $2$ standard deviations in every feature yields many distinct models that each reproduce the experimental firing class.
+
 **Example features.** Spike rate (number of spikes divided by the step duration), accommodation index
 
 $$A = \frac{1}{N - k - 1}\sum_{i=k}^{N} \frac{\mathrm{isi}_i - \mathrm{isi}_{i-1}}{\mathrm{isi}_i + \mathrm{isi}_{i-1}} \qquad \text{(Eq. 3)},$$
 
 with $N$ the number of action potentials, $\mathrm{isi}_i$ the inter-spike intervals and $k$ initial intervals discarded as transient; latency to first spike; average spike overshoot; average after-hyperpolarization depth; average spike width.
 
-**Pareto dominance.** For $M$ objectives $f_1, \dots, f_M$, a parameter set $x_1$ dominates $x_2$ iff
-
-$$f_j(x_1) \le f_j(x_2)\ \text{for all } j = 1, \dots, M \qquad \text{(Eq. 1)}, \qquad f_k(x_1) < f_k(x_2)\ \text{for at least one } k \qquad \text{(Eq. 2)}.$$
-
-Dominance is a strict partial order; two solutions are non-dominated when each is better in some objective. The goal is the Pareto front, the set of non-dominated solutions, which displays the optimal trade-offs between features.
-
-**Search.** An elitist non-dominated sorting genetic algorithm (NSGA-II) with real-valued parameters and time-diminishing non-uniform mutation approximates the front; selecting final solutions with error below $2$ standard deviations in every feature yields many distinct models that each reproduce the experimental firing class.
-
-## Expansion
-
-Comparing whole voltage traces point by point penalizes small spike-time shifts as heavily as qualitative failures and ignores trial-to-trial variability. Measuring each feature against its experimental distribution makes the errors dimensionless and comparable, and keeping them as separate objectives avoids choosing arbitrary weights for a single summed cost. Pareto dominance is irreflexive and transitive: if $x_1$ dominates $x_2$ and $x_2$ dominates $x_3$, the non-strict inequalities chain and the strict one is preserved. The source applies the method to the accommodating and fast-spiking classes of cortical interneurons, with six features per class, and obtains hundreds of parameter sets with error below $2$ standard deviations in every feature, spread over broad ranges of several conductances, all matching the recorded firing class.
+The source applies the method to the accommodating and fast-spiking classes of cortical interneurons, with six features per class, and obtains hundreds of parameter sets with error below $2$ standard deviations in every feature, spread over broad ranges of several conductances, all matching the recorded firing class.
 
 ## Sources
 

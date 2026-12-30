@@ -13,26 +13,18 @@ public import CSLibExt.Foundations.Nominal.Splits
 public import Mathlib.Data.Finsupp.Basic
 public import Mathlib.Data.ZMod.Basic
 
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Abel
 
 /-!
-# Diagonal equality-atom collapse and geometric tree subsupports for hierarchical equality atoms
+# Diagonal actions and geometric tree subsupports for hierarchical equality atoms
 
-This module formalizes two structural simplifications complementing the full wreath-product
-imaginary-support development of `HierarchicalEqualityDeterminization`:
+This module complements the determinization theorem `nra_and_coNra_imp_dra_hierEq` from
+`HierarchicalEqualityDeterminization`:
 
-1. **Short diagonal-subgroup proof of qualitative multi-register determinization
-   (`nra_and_coNra_imp_dra_hierEq_diagonal`, private, an alternative proof of
-   `nra_and_coNra_imp_dra_hierEq`):** for any uniform finite-depth equivalence hierarchy
-   `hierEqStructure Atom d` over a single infinite sort `Atom`, the symmetric group
-   `Equiv.Perm Atom` embeds diagonally into `RelAut (hierEqStructure Atom d)` by acting identically
-   on all `d + 1` coordinates (`hierDiagHom`). Under this smaller group, every `r`-register
-   configuration stores at most `(d + 1) * r` scalar atoms in `Atom`, so the equality-atom split
-   theorem (`Cslib.Nominal.hasAtMostOrbits_splits` from `Splits.lean`) bounds the `Perm Atom`-orbits
-   of Myhill–Nerode splits directly; pushing forward along `hierDiagHom` merges orbits to yield
-   `OrbitFinite (RelAut (hierEqStructure Atom d))` without needing `dclSystem_hierEq` (though
-   without full-group support bounds or distinct-cardinality sorts `Atom₁ × Atom₂`).
+1. **Diagonal action:** `hierDiagHom` applies the same permutation of `Atom` to all `d + 1`
+   coordinates of a hierarchical atom. Fixing its scalar coordinates fixes the atom, and
+   `hasAtMostOrbits_of_monoidHom` transfers orbit bounds from the diagonal action to the full
+   automorphism group.
 2. **Geometric derivation of `HasSubsupports` from prefix-tree `DclSystem`s
    (`DclSystem.hasSubsupports_of_chainLeaf`):** whenever real atoms `A` embed equivariantly into
    `Imag` via `ℓ : A → Imag` such that each leaf closure `sys.dcl (ℓ a)` is linearly ordered by
@@ -44,9 +36,6 @@ imaginary-support development of `HierarchicalEqualityDeterminization`:
 ## Main results
 
 * `hierDiagHom`: diagonal group homomorphism `Equiv.Perm Atom →* RelAut (hierEqStructure Atom d)`.
-* `nra_and_coNra_imp_dra_hierEq_diagonal` (private): an alternative short proof of
-  `nra_and_coNra_imp_dra_hierEq` (`NRA ∩ co-NRA ⊆ DRA` over `hierEqStructure Atom d`) via
-  `hierDiagHom` and equality-atom splits.
 * `Cslib.Nominal.DclSystem.hasSubsupports_of_chainLeaf`: geometric derivation of `HasSubsupports`
   from any `DclSystem` with chain-structured leaf closures, instantiated on `dclSystem_hierEq` in
   the private `hasSubsupports_hierEqStructure_of_dcl`, an alternative proof of
@@ -149,7 +138,7 @@ end Cslib.Nominal
 
 namespace Cslib.Automata.Register
 
-open Cslib.Nominal Cslib.Language
+open Cslib.Nominal
 open scoped Pointwise
 
 /-! ### Chain property of `dclSystem_hierEq` leaves -/
@@ -200,7 +189,7 @@ private theorem hasSubsupports_hierEqStructure_of_dcl (Atom : Type*) [Infinite A
     (fun g a h => hierLeaf_injective ((hierLeaf_smul g a).trans h))
     (fun a _ _ h₁ h₂ => hierLeaf_dcl_chain a h₁ h₂)
 
-/-! ### Diagonal `Equiv.Perm Atom` embedding and short qualitative determinization proof -/
+/-! ### Diagonal `Equiv.Perm Atom` embedding -/
 
 /-- Diagonal group homomorphism `Equiv.Perm Atom →* RelAut (hierEqStructure Atom d)` applying the
 same permutation `σ` to every coordinate of `HierAtom Atom d`. -/
@@ -240,12 +229,6 @@ theorem hierCoords_diag_smul {Atom : Type*} [DecidableEq Atom] :
       (insert a (hierCoords x)).image σ
     rw [Finset.image_insert, hierCoords_diag_smul]
 
-private theorem finite_hierCoords_subset {Atom : Type*} [DecidableEq Atom] (E : Finset Atom) :
-    ∀ d : ℕ, { p : HierAtom Atom d | (hierCoords p : Set Atom) ⊆ E }.Finite
-  | 0 => E.finite_toSet.subset fun a ha => ha (Finset.mem_singleton_self a)
-  | d + 1 => (E.finite_toSet.prod (finite_hierCoords_subset E d)).subset fun ⟨a, _⟩ hax =>
-      ⟨hax (Finset.mem_insert_self a _), fun _ hc => hax (Finset.mem_insert_of_mem hc)⟩
-
 /-- Pushing `HasAtMostOrbits` forward along any group homomorphism `φ : H →* G` preserves the orbit
 bound when `H` acts via `φ`. -/
 theorem hasAtMostOrbits_of_monoidHom {H G X : Type*} [Group H] [Group G] [MulAction G X]
@@ -257,240 +240,6 @@ theorem hasAtMostOrbits_of_monoidHom {H G X : Type*} [Group H] [Group G] [MulAct
   refine ⟨reps, hcard, hsub, fun x hx => ?_⟩
   obtain ⟨r, hr, h, rfl⟩ := hcov x hx
   exact ⟨r, hr, φ h, rfl⟩
-
--- Alternative proof of `nra_and_coNra_imp_dra_hierEq` (`HierarchicalEqualityDeterminization`),
--- kept private: it restricts to the diagonal subgroup `Equiv.Perm Atom` via `hierDiagHom`.
-private theorem nra_and_coNra_imp_dra_hierEq_diagonal
-    {Atom S : Type*} [Infinite Atom] [Finite S] {d : ℕ}
-    {L : Language (S × HierAtom Atom d)}
-    (hL : IsNRARecognizable (hierEqStructure Atom d) L)
-    (hLc : IsNRARecognizable (hierEqStructure Atom d) Lᶜ) :
-    IsDRARecognizable (hierEqStructure Atom d) L ∧
-      IsDRARecognizable (hierEqStructure Atom d) Lᶜ := by
-  classical
-  obtain ⟨r₁, _, Q₁, _, A, hAL⟩ := hL
-  obtain ⟨r₂, _, Q₂, _, B, hBL⟩ := hLc
-  let M := hierEqStructure Atom d
-  let G := RelAut M
-  let φ : Equiv.Perm Atom →* G := hierDiagHom Atom d
-  let X := DataWord S (HierAtom Atom d)
-  let _ : MulAction (Equiv.Perm Atom) X := MulAction.compHom X φ
-  have hX_sup : ∀ w : X, MulAction.Supports (Equiv.Perm Atom)
-      (((wordAtoms w.toList).biUnion hierCoords : Finset Atom) : Set Atom) w := by
-    intro w σ hσ
-    change φ σ • w = w
-    refine DataWord.ext (actWord_eq_self_of_fix_wordAtoms fun p hp => ?_)
-    exact hierDiagHom_eq_self_of_fix_coords fun a ha =>
-      hσ (Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨p, hp, ha⟩))
-  let _ : PermNominalSet Atom X := ⟨fun w => ⟨_, hX_sup w⟩⟩
-  let cfgFS {Q : Type} {r : ℕ} (Aut : RegisterAutomaton M S Q r)
-      (c : Config Q (HierAtom Atom d) r) : FSSet Atom X :=
-    { carrier := DataWord.ofLang (Aut.configLang c)
-      finiteSupport := ⟨c.atoms.biUnion hierCoords, fun σ hσ => by
-        change φ σ • DataWord.ofLang (Aut.configLang c) = DataWord.ofLang (Aut.configLang c)
-        refine configLang_supported_relAut Aut c (φ σ) fun {p} hp => ?_
-        exact hierDiagHom_eq_self_of_fix_coords fun a ha =>
-          hσ (Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨p, Finset.mem_coe.mp hp, ha⟩))⟩ }
-  have hcfgFS_smul : ∀ {Q : Type} {r : ℕ} (Aut : RegisterAutomaton M S Q r)
-      (σ : Equiv.Perm Atom) (c : Config Q (HierAtom Atom d) r),
-      cfgFS Aut (φ σ • c) = σ • cfgFS Aut c := by
-    intro Q r Aut σ c
-    ext w
-    change w ∈ DataWord.ofLang (Aut.configLang (φ σ • c)) ↔
-      w ∈ φ σ • DataWord.ofLang (Aut.configLang c)
-    rw [Aut.configLang_smul (φ σ) c, DataWord.smul_ofLang]
-  have hcfg_orbH : ∀ (Q : Type) [Finite Q] (r : ℕ),
-      letI : MulAction (Equiv.Perm Atom) (Config Q (HierAtom Atom d) r) := MulAction.compHom _ φ
-      ∃ m : ℕ, HasAtMostOrbits (Equiv.Perm Atom)
-        (Set.univ : Set (Config Q (HierAtom Atom d) r)) m := by
-    intro Q _ r
-    let _ : MulAction (Equiv.Perm Atom) (Config Q (HierAtom Atom d) r) := MulAction.compHom _ φ
-    let N := (d + 1) * r
-    obtain ⟨E, -, -, hEuniv⟩ := (DclSystem.ofPerm Atom).exists_universal N
-    have hSubFin := finite_hierCoords_subset E d
-    let Eset : Finset (HierAtom Atom d) := hSubFin.toFinset
-    let _ : Fintype Q := Fintype.ofFinite Q
-    let palette : Finset (Config Q (HierAtom Atom d) r) :=
-      (Finset.univ ×ˢ (Fintype.piFinset fun _ : Fin r => insert none (Eset.image some))).image
-        fun qf => ⟨qf.1, qf.2⟩
-    refine ⟨palette.card, palette, le_rfl, fun _ _ => Set.mem_univ _, fun c _ => ?_⟩
-    let S₀ : Finset Atom := c.atoms.biUnion hierCoords
-    have hScard : S₀.card ≤ N := by
-      have h1 : (∑ _p ∈ c.atoms, (d + 1)) = c.atoms.card * (d + 1) := by
-        rw [Finset.sum_const, smul_eq_mul]
-      calc S₀.card ≤ ∑ p ∈ c.atoms, (hierCoords p).card := Finset.card_biUnion_le
-        _ ≤ ∑ _p ∈ c.atoms, (d + 1) := Finset.sum_le_sum fun p _ => card_hierCoords_le p
-        _ = c.atoms.card * (d + 1) := h1
-        _ ≤ r * (d + 1) := Nat.mul_le_mul_right _ c.card_atoms_le
-        _ = N := Nat.mul_comm _ _
-    obtain ⟨σ, hσsub⟩ := hEuniv S₀ (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu) hScard
-    have hc'_mem : φ σ • c ∈ palette := by
-      refine Finset.mem_image.mpr ⟨((φ σ • c).state, (φ σ • c).regs),
-        Finset.mem_product.mpr ⟨Finset.mem_univ _, Fintype.mem_piFinset.mpr fun i => ?_⟩, rfl⟩
-      change (c.regs i).map (φ σ • ·) ∈ insert none (Eset.image some)
-      cases hci : c.regs i with
-      | none => exact Finset.mem_insert_self _ _
-      | some p =>
-        refine Finset.mem_insert_of_mem (Finset.mem_image_of_mem some (hSubFin.mem_toFinset.mpr ?_))
-        intro a ha
-        rw [hierCoords_diag_smul] at ha
-        obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
-        have hp_at : p ∈ c.atoms :=
-          Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, by simp [hci]⟩
-        have hbS : b ∈ S₀ := Finset.mem_biUnion.mpr ⟨p, hp_at, hb⟩
-        exact hσsub (Finset.mem_image_of_mem _ hbS)
-    exact ⟨φ σ • c, hc'_mem, σ⁻¹, by
-      change φ σ⁻¹ • (φ σ • c) = c
-      rw [map_inv, inv_smul_smul]⟩
-  obtain ⟨m₁, hOrbA0⟩ := hcfg_orbH Q₁ r₁
-  obtain ⟨m₂, hOrbB0⟩ := hcfg_orbH Q₂ r₂
-  let ℱA : Set (FSSet Atom X) := Set.range (cfgFS A)
-  let ℱB : Set (FSSet Atom X) := Set.range (cfgFS B)
-  let ℱ : Set (FSSet Atom X) := ℱA ∪ ℱB
-  have hℱinv : ∀ σ : Equiv.Perm Atom, ∀ {F}, F ∈ ℱ → σ • F ∈ ℱ := by
-    rintro σ _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · exact Or.inl ⟨φ σ • c, hcfgFS_smul A σ c⟩
-    · exact Or.inr ⟨φ σ • c, hcfgFS_smul B σ c⟩
-  have hOrbA : HasAtMostOrbits (Equiv.Perm Atom) ℱA m₁ := by
-    let _ : MulAction (Equiv.Perm Atom) (Config Q₁ (HierAtom Atom d) r₁) := MulAction.compHom _ φ
-    have := hOrbA0.image (fun σ c => hcfgFS_smul A σ c)
-    simpa [ℱA, Set.image_univ] using this
-  have hOrbB : HasAtMostOrbits (Equiv.Perm Atom) ℱB m₂ := by
-    let _ : MulAction (Equiv.Perm Atom) (Config Q₂ (HierAtom Atom d) r₂) := MulAction.compHom _ φ
-    have := hOrbB0.image (fun σ c => hcfgFS_smul B σ c)
-    simpa [ℱB, Set.image_univ] using this
-  have hℱorb : HasAtMostOrbits (Equiv.Perm Atom) ℱ (m₁ + m₂) := hOrbA.union hOrbB
-  let sDim := (d + 1) * max r₁ r₂
-  have hℱdim : ∀ F ∈ ℱ, (permSupp (Atom := Atom) F).card ≤ sDim := by
-    have hdim_cfg : ∀ {Q : Type} {r : ℕ} (Aut : RegisterAutomaton M S Q r)
-        (c : Config Q (HierAtom Atom d) r),
-        r ≤ max r₁ r₂ → (permSupp (Atom := Atom) (cfgFS Aut c)).card ≤ sDim := by
-      intro Q r Aut c hr
-      let S₀ : Finset Atom := c.atoms.biUnion hierCoords
-      have hsup : MulAction.Supports (Equiv.Perm Atom) (S₀ : Set Atom) (cfgFS Aut c) :=
-        fun σ hσ => FSSet.ext (by
-          change φ σ • DataWord.ofLang (Aut.configLang c) = DataWord.ofLang (Aut.configLang c)
-          refine configLang_supported_relAut Aut c (φ σ) fun {p} hp => ?_
-          exact hierDiagHom_eq_self_of_fix_coords fun a ha =>
-            hσ (Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨p, Finset.mem_coe.mp hp, ha⟩)))
-      have hsub : permSupp (Atom := Atom) (cfgFS Aut c) ⊆ S₀ := permSupp_subset hsup
-      have h1 : (∑ _p ∈ c.atoms, (d + 1)) = c.atoms.card * (d + 1) := by
-        rw [Finset.sum_const, smul_eq_mul]
-      calc (permSupp (Atom := Atom) (cfgFS Aut c)).card
-          ≤ S₀.card := Finset.card_le_card hsub
-        _ ≤ ∑ p ∈ c.atoms, (hierCoords p).card := Finset.card_biUnion_le
-        _ ≤ ∑ _p ∈ c.atoms, (d + 1) := Finset.sum_le_sum fun p _ => card_hierCoords_le p
-        _ = c.atoms.card * (d + 1) := h1
-        _ ≤ r * (d + 1) := Nat.mul_le_mul_right _ c.card_atoms_le
-        _ ≤ max r₁ r₂ * (d + 1) := Nat.mul_le_mul_right _ hr
-        _ = sDim := Nat.mul_comm _ _
-    rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · exact hdim_cfg A c (Nat.le_max_left _ _)
-    · exact hdim_cfg B c (Nat.le_max_right _ _)
-  have hSplitsG : HasAtMostOrbits G
-      {p : Set X × Set X | IsSplit (FSSet.carrier '' ℱ) p.1 p.2}
-      (splitOrbitBound (m₁ + m₂) sDim) :=
-    hasAtMostOrbits_of_monoidHom φ (Cslib.Nominal.hasAtMostOrbits_splits hℱinv hℱorb hℱdim)
-  have hL_eqv : IsEquivariantLang G L := hAL ▸ A.language_equivariant
-  have hLc_eqv : IsEquivariantLang G Lᶜ := hBL ▸ B.language_equivariant
-  have hwordSplit : ∀ v : List (S × HierAtom Atom d),
-      IsSplit (FSSet.carrier '' ℱ)
-        (DataWord.ofLang (L.leftQuotient v)) (DataWord.ofLang (Lᶜ.leftQuotient v)) := by
-    intro v
-    have hdisj : Disjoint (DataWord.ofLang (L.leftQuotient v))
-        (DataWord.ofLang (Lᶜ.leftQuotient v)) :=
-      Set.disjoint_left.mpr fun _ hw₁ hw₂ => hw₂ hw₁
-    have hcov : DataWord.ofLang (L.leftQuotient v) ∪ DataWord.ofLang (Lᶜ.leftQuotient v) =
-        Set.univ := by
-      ext w
-      simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
-        Set.mem_univ, iff_true]
-      exact em _
-    have hAfin := A.reachable_finite v
-    have hBfin := B.reachable_finite v
-    refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨cfgFS A c, Or.inl ⟨c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hAL, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (A.leftQuotient_language v)
-        change (w.toList ∈ A.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ A.reachable v,
-            (A.configLang c : Set (List (S × HierAtom Atom d)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (A.configLang c),
-              Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (B.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨cfgFS B c, Or.inr ⟨c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hBL, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (B.leftQuotient_language v)
-        change (w.toList ∈ B.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ B.reachable v,
-            (B.configLang c : Set (List (S × HierAtom Atom d)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (B.configLang c),
-              Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩⟩
-  let toSplit : DataNerodeClass L hL_eqv → Set X × Set X := fun q =>
-    Quotient.lift (s := nerodeSetoid L)
-      (fun v => (DataWord.ofLang (L.leftQuotient v), DataWord.ofLang (Lᶜ.leftQuotient v)))
-      (fun u v huv => by
-        have h1 : L.leftQuotient u = L.leftQuotient v := huv
-        have h2 : Lᶜ.leftQuotient u = Lᶜ.leftQuotient v := by
-          ext z; exact not_congr ((nerodeRel_iff.mp huv) z)
-        rw [h1, h2]) q.toNerode
-  have htoSplit_eqv : ∀ (g : G) (q : DataNerodeClass L hL_eqv),
-      toSplit (g • q) = g • toSplit q := by
-    intro g ⟨q⟩
-    induction q using Quotient.inductionOn with
-    | _ v =>
-      have hleft : ∀ (K : Language (S × HierAtom Atom d)),
-          IsEquivariantLang G K →
-          DataWord.ofLang (K.leftQuotient (actWord g v)) =
-            g • DataWord.ofLang (K.leftQuotient v) := by
-        intro K hK
-        ext w
-        rw [Set.mem_smul_set_iff_inv_smul_mem, DataWord.mem_ofLang, DataWord.mem_ofLang,
-          Language.mem_leftQuotient, Language.mem_leftQuotient]
-        have h := isEquivariantLang_iff.mp hK g⁻¹ (actWord g v ++ w.toList)
-        simpa [actWord_append, actWord_inv_cancel] using h.symm
-      exact Prod.ext (hleft L hL_eqv) (hleft Lᶜ hLc_eqv)
-  have htoSplit_inj : Set.InjOn toSplit (Set.univ : Set (DataNerodeClass L hL_eqv)) := by
-    rintro ⟨q₁⟩ _ ⟨q₂⟩ _ hEq
-    induction q₁ using Quotient.inductionOn with
-    | _ v₁ =>
-      induction q₂ using Quotient.inductionOn with
-      | _ v₂ =>
-        exact DataNerodeClass.ext (Quotient.sound
-          (DataWord.ofLang_injective (congrArg Prod.fst hEq)))
-  have htoSplit_mem : ∀ q : DataNerodeClass L hL_eqv,
-      toSplit q ∈ {p : Set X × Set X | IsSplit (FSSet.carrier '' ℱ) p.1 p.2} := by
-    rintro ⟨q⟩
-    induction q using Quotient.inductionOn with
-    | _ v => exact hwordSplit v
-  have hNerodeOrb := hSplitsG.of_injOn htoSplit_eqv (fun q _ => htoSplit_mem q)
-    htoSplit_inj (fun _ _ _ => Set.mem_univ _)
-  have hOF : OrbitFinite G (HierAtom Atom d) (Set.univ : Set (DataNerodeClass L hL_eqv)) :=
-    (orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨_, hNerodeOrb⟩
-  have hDRA : IsDRARecognizable M L :=
-    (draRecognizable_iff_orbitFinite_nerodeClass_hierEq hL_eqv).mpr hOF
-  exact ⟨hDRA, hDRA.compl⟩
 
 /-! ### Failure of bounded real subsupports in infinite-dimensional vector spaces -/
 

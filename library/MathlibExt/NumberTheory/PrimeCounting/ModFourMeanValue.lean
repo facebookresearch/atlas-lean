@@ -11,8 +11,8 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.AbelSummation
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import MathlibExt.Analysis.ScalarCalculus
 import MathlibExt.NumberTheory.PrimeCounting.ResidueClassPsi
 import MathlibExt.NumberTheory.PrimeCounting.WeakPNTArithmeticProgression
 
@@ -278,203 +278,18 @@ private lemma two_sqrt_mul_log_le (t : ℝ) (ht : 1 ≤ t) :
       ≤ 2 * t ^ (1/2 : ℝ) * (4 * t ^ (1/4 : ℝ)) := hmul
     _ = 8 * t ^ (3/4 : ℝ) := by rw [← e_add]; ring
 
-/-- Pointwise bound for the non-prime Abel integrand. -/
-private lemma psi_sub_theta_div_le (t : ℝ) (ht : 1 ≤ t) :
-    (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2 ≤ 8 * t ^ (-5/4 : ℝ) := by
-  have hnn : 0 ≤ Chebyshev.psi t - Chebyshev.theta t := by
-    rw [Chebyshev.psi_sub_theta_eq_sum_not_prime]
-    exact Finset.sum_nonneg fun n _ => ArithmeticFunction.vonMangoldt_nonneg
-  have hle := Chebyshev.psi_sub_theta_le ht
-  have hnum := two_sqrt_mul_log_le t ht
-  calc (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2
-      ≤ (8 * t ^ (3/4 : ℝ)) / t ^ 2 :=
-        div_le_div_of_nonneg_right (le_trans hle hnum) (sq_nonneg t)
-    _ = 8 * t ^ (-5/4 : ℝ) := by
-      rw [← Real.rpow_natCast t 2, mul_div_assoc,
-        ← Real.rpow_sub (lt_of_lt_of_le zero_lt_one ht)]
-      congr 1
-      norm_num
-
-/-- Monotonicity of `ψ - θ` (a sum of nonnegative terms over a growing set). -/
-private lemma psi_sub_theta_mono :
-    Monotone (fun t => Chebyshev.psi t - Chebyshev.theta t) := by
-  intro a b hab
-  dsimp only
-  rw [Chebyshev.psi_sub_theta_eq_sum_not_prime,
-    Chebyshev.psi_sub_theta_eq_sum_not_prime]
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro n hn
-    rw [Finset.mem_filter] at hn ⊢
-    exact ⟨Finset.Ioc_subset_Ioc le_rfl (Nat.floor_mono hab) hn.1, hn.2⟩
-  · intro n _ _
-    exact ArithmeticFunction.vonMangoldt_nonneg
-
-/-- The reciprocal sum of `Λ` over non-primes is uniformly bounded. -/
-private lemma sum_not_prime_le :
-    ∃ C : ℝ, ∀ y : ℝ, 1 ≤ y →
-      ∑ n ∈ Finset.Ioc 0 ⌊y⌋₊,
-        (if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n / (n : ℝ))
-        ≤ C := by
-  refine ⟨40, fun y hy => ?_⟩
-  set c : ℕ → ℝ := fun n =>
-    if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n with hc
-  have hcn : ∀ n : ℕ, c n =
-      (if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n) :=
-    fun n => rfl
-  have hc0 : c 0 = 0 := by
-    rw [hcn, ite_eq_right Nat.not_prime_zero,
-      ArithmeticFunction.vonMangoldt_apply, ite_eq_right not_isPrimePow_zero]
-  have hpart : ∀ t : ℝ, ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k
-      = Chebyshev.psi t - Chebyshev.theta t := by
-    intro t
-    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le _), Finset.sum_cons, hc0, zero_add,
-      Chebyshev.psi_sub_theta_eq_sum_not_prime, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    rw [hcn]
-    by_cases h : n.Prime
-    · rw [ite_eq_left h, ite_eq_right (show ¬¬n.Prime from fun hn => hn h)]
-    · rw [ite_eq_right h, ite_eq_left h]
-  have hdiff : ∀ t ∈ Set.Icc (1 : ℝ) y,
-      DifferentiableAt ℝ (fun t : ℝ => t⁻¹) t := by
-    intro t ht
-    rw [Set.mem_Icc] at ht
-    exact (hasDerivAt_inv
-      (ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1))).differentiableAt
-  have hint : MeasureTheory.IntegrableOn (deriv fun t : ℝ => t⁻¹)
-      (Set.Icc 1 y) MeasureTheory.volume := by
-    rw [deriv_inv']
-    apply ContinuousOn.integrableOn_Icc
-    apply ContinuousOn.neg
-    apply ContinuousOn.inv₀ (continuous_pow 2).continuousOn
-    intro t ht
-    rw [Set.mem_Icc] at ht
-    exact pow_ne_zero 2 (ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1))
-  have hA := sum_mul_eq_sub_integral_mul₀ (f := fun t : ℝ => t⁻¹) c hc0 y hdiff hint
-  beta_reduce at hA
-  simp only [hpart] at hA
-  have hLHS : (∑ k ∈ Finset.Icc 0 ⌊y⌋₊, (k : ℝ)⁻¹ * c k)
-      = ∑ n ∈ Finset.Ioc 0 ⌊y⌋₊,
-        (if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n / (n : ℝ)) := by
-    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le _), Finset.sum_cons]
-    simp only [Nat.cast_zero, inv_zero, zero_mul, zero_add]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    rw [hcn, div_eq_mul_inv]
-    by_cases h : n.Prime
-    · rw [ite_eq_left h, ite_eq_left h, mul_zero]
-    · rw [ite_eq_right h, ite_eq_right h, mul_comm]
-  have hderiv : ∀ t ∈ Set.Ioc (1 : ℝ) y,
-      deriv (fun t : ℝ => t⁻¹) t * (Chebyshev.psi t - Chebyshev.theta t)
-      = -((Chebyshev.psi t - Chebyshev.theta t) / t ^ 2) := by
-    intro t _
-    rw [deriv_inv, neg_mul, inv_mul_eq_div]
-  have hint2 : (∫ t in Set.Ioc (1 : ℝ) y,
-      deriv (fun t : ℝ => t⁻¹) t * (Chebyshev.psi t - Chebyshev.theta t))
-      = - ∫ t in Set.Ioc (1 : ℝ) y,
-        (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2 := by
-    rw [← MeasureTheory.integral_neg]
-    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioc
-    intro t ht
-    rw [Set.mem_Ioc] at ht
-    exact hderiv t ht
-  rw [hLHS, hint2, sub_neg_eq_add] at hA
-  have hB : y⁻¹ * (Chebyshev.psi y - Chebyshev.theta y) ≤ 8 := by
-    have hle := Chebyshev.psi_sub_theta_le hy
-    have hnum := two_sqrt_mul_log_le y hy
-    have hypos : (0 : ℝ) < y := lt_of_lt_of_le zero_lt_one hy
-    have hle1 : y ^ (3/4 : ℝ) ≤ y := by
-      calc y ^ (3/4 : ℝ) ≤ y ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le hy (by norm_num)
-        _ = y := Real.rpow_one y
-    have hle2 : y ^ (3/4 : ℝ) / y ≤ 1 := (div_le_one hypos).mpr hle1
-    calc y⁻¹ * (Chebyshev.psi y - Chebyshev.theta y)
-        ≤ y⁻¹ * (8 * y ^ (3/4 : ℝ)) :=
-          mul_le_mul_of_nonneg_left (le_trans hle hnum) (inv_nonneg.mpr hypos.le)
-      _ = 8 * (y ^ (3/4 : ℝ) / y) := by ring
-      _ ≤ 8 * 1 :=
-          mul_le_mul_of_nonneg_left hle2 (by norm_num)
-      _ = 8 := mul_one 8
-  have h_int : MeasureTheory.IntegrableOn
-      (fun t => (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2)
-      (Set.Ioc 1 y) MeasureTheory.volume := by
-    have hfin : MeasureTheory.volume (Set.Ioc (1 : ℝ) y) < ⊤ := by
-      rw [Real.volume_Ioc]
-      exact ENNReal.ofReal_lt_top
-    refine MeasureTheory.IntegrableOn.of_bound hfin ?_ 8 ?_
-    · exact ((psi_sub_theta_mono.measurable.div
-        (measurable_id.pow_const 2)).aestronglyMeasurable)
-    · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with t ht
-      rw [Set.mem_Ioc] at ht
-      have ht1 : 1 ≤ t := le_of_lt ht.1
-      have hnn : 0 ≤ (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2 := by
-        apply div_nonneg _ (sq_nonneg t)
-        rw [Chebyshev.psi_sub_theta_eq_sum_not_prime]
-        exact Finset.sum_nonneg fun n _ => ArithmeticFunction.vonMangoldt_nonneg
-      have hle := psi_sub_theta_div_le t ht1
-      have h54 : t ^ (-5/4 : ℝ) ≤ 1 := by
-        calc t ^ (-5/4 : ℝ) ≤ t ^ (0 : ℝ) :=
-              Real.rpow_le_rpow_of_exponent_le ht1 (by norm_num)
-          _ = 1 := Real.rpow_zero t
-      calc ‖(Chebyshev.psi t - Chebyshev.theta t) / t ^ 2‖
-          = (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2 := by
-            rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-        _ ≤ 8 * t ^ (-5/4 : ℝ) := hle
-        _ ≤ 8 := by
-            calc 8 * t ^ (-5/4 : ℝ) ≤ 8 * 1 :=
-                  mul_le_mul_of_nonneg_left h54 (by norm_num)
-              _ = 8 := mul_one 8
-  have h_major : MeasureTheory.IntegrableOn (fun t => 8 * t ^ (-5/4 : ℝ))
-      (Set.Ioc 1 y) MeasureTheory.volume :=
-    ((integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one).mono_set
-      Set.Ioc_subset_Ioi_self).const_mul 8
-  have hIval : (∫ t in Set.Ioc (1 : ℝ) y,
-      (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2)
-      ≤ ∫ t in Set.Ioc (1 : ℝ) y, 8 * t ^ (-5/4 : ℝ) :=
-    MeasureTheory.setIntegral_mono_on h_int h_major measurableSet_Ioc
-      (fun t ht => psi_sub_theta_div_le t (le_of_lt (Set.mem_Ioc.mp ht).1))
-  have hIoi_val : (∫ t in Set.Ioi (1 : ℝ), 8 * t ^ (-5/4 : ℝ)) = 32 := by
-    have e : (-5/4 : ℝ) + 1 = -1/4 := by norm_num
-    have hval : (∫ t in Set.Ioi (1 : ℝ), t ^ (-5/4 : ℝ)) = 4 := by
-      rw [integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one, e]
-      simp only [Real.one_rpow]
-      norm_num
-    calc (∫ t in Set.Ioi (1 : ℝ), 8 * t ^ (-5/4 : ℝ))
-        = 8 * ∫ t in Set.Ioi (1 : ℝ), t ^ (-5/4 : ℝ) := by
-          simp only [← smul_eq_mul]
-          exact MeasureTheory.integral_const_mul _ _
-      _ = 32 := by rw [hval]; norm_num
-  have hImono : (∫ t in Set.Ioc (1 : ℝ) y, 8 * t ^ (-5/4 : ℝ)) ≤ 32 := by
-    calc (∫ t in Set.Ioc (1 : ℝ) y, 8 * t ^ (-5/4 : ℝ))
-        ≤ ∫ t in Set.Ioi (1 : ℝ), 8 * t ^ (-5/4 : ℝ) := by
-          have hIoi_int : MeasureTheory.IntegrableOn
-              (fun t : ℝ => 8 * t ^ (-5/4 : ℝ))
-              (Set.Ioi (1 : ℝ)) MeasureTheory.volume :=
-            (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one).const_mul 8
-          apply MeasureTheory.setIntegral_mono_set hIoi_int _ _
-          · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi]
-              with t ht
-            exact mul_nonneg (by norm_num)
-              (Real.rpow_nonneg
-                (le_trans zero_le_one (le_of_lt (Set.mem_Ioi.mp ht))) _)
-          · exact MeasureTheory.ae_of_all _ fun t ht =>
-              Set.Ioc_subset_Ioi_self ht
-      _ = 32 := hIoi_val
-  have hfinal : y⁻¹ * (Chebyshev.psi y - Chebyshev.theta y) +
-      (∫ t in Set.Ioc (1 : ℝ) y, (Chebyshev.psi t - Chebyshev.theta t) / t ^ 2)
-      ≤ 40 := by
-    calc _ ≤ 8 + ∫ t in Set.Ioc (1 : ℝ) y, 8 * t ^ (-5/4 : ℝ) :=
-          add_le_add hB hIval
-      _ ≤ 8 + 32 := add_le_add (le_refl 8) hImono
-      _ = 40 := by norm_num
-  rw [hA]
-  exact hfinal
-
 /-- Mertens bound for the `w.f`-restricted reciprocal sum. -/
 private lemma mertens :
     ∃ C : ℝ, ∀ y : ℝ, 1 ≤ y → |w.mertensSum y - 1 / 2 * Real.log y| ≤ C := by
   have hne : NeZero 4 := ⟨by norm_num⟩
   obtain ⟨C₁, hC₁⟩ := Chebyshev.exists_abs_sum_residueClass_div_sub_log_le
     (q := 4) w.residue w.unit
-  obtain ⟨C₂, hC₂⟩ := sum_not_prime_le
+  have hs : Summable fun n : ℕ =>
+      if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n / (n : ℝ) := by
+    simpa [Set.indicator_apply, Subsingleton.elim _ (1 : ZMod 1), ite_div] using
+      ArithmeticFunction.vonMangoldt.summable_residueClass_non_primes_div (1 : ZMod 1)
+  let C₂ : ℝ := ∑' n : ℕ,
+    if n.Prime then (0 : ℝ) else ArithmeticFunction.vonMangoldt n / (n : ℝ)
   have hφ : Nat.totient 4 = 2 := by decide
   refine ⟨C₁ + (Real.log 2 / 2 + C₂), fun y hy => ?_⟩
   have hmain : ∀ d ∈ Finset.Ioc 0 ⌊y⌋₊,
@@ -526,7 +341,8 @@ private lemma mertens :
               else ArithmeticFunction.vonMangoldt d / (d : ℝ))) :=
           Finset.sum_add_distrib
       _ ≤ Real.log 2 / 2 + C₂ := by
-          apply add_le_add _ (hC₂ y hy)
+          apply add_le_add _ (hs.sum_le_tsum _ fun n _ => by
+            positivity [ArithmeticFunction.vonMangoldt_nonneg (n := n)])
           simp only [Finset.sum_ite_eq']
           split_ifs with hmem
           · exact le_refl _
@@ -888,35 +704,6 @@ private lemma logRecip_increment {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
           add_le_add (le_refl _) hRR
       _ = w.recip y * Real.log (y / x) := by ring
 
-/-- For `|t| ≤ 1/2`, `|log (1 + t) - t| ≤ 2 t²`. -/
-private lemma log_one_add_le (t : ℝ) (ht : |t| ≤ 1 / 2) :
-    |Real.log (1 + t) - t| ≤ 2 * t ^ 2 := by
-  have h1 : |(-t)| < 1 := by
-    rw [abs_neg]
-    linarith
-  have h := Real.abs_log_sub_add_sum_range_le h1 1
-  simp only [Finset.sum_range_one, Nat.cast_zero, zero_add, div_one, pow_one,
-    sub_neg_eq_add] at h
-  have h2 : |-t + Real.log (1 + t)| = |Real.log (1 + t) - t| := by
-    congr 1
-    ring
-  rw [h2] at h
-  have ht2 : |-t| ^ 2 = t ^ 2 := by rw [abs_neg, sq_abs]
-  have hden : (1 : ℝ) / 2 ≤ 1 - |-t| := by
-    rw [abs_neg]
-    have := abs_nonneg t
-    linarith
-  have hpos : (0 : ℝ) < 1 - |-t| := by linarith
-  have hle : t ^ 2 / (1 - |-t|) ≤ t ^ 2 / (1 / 2) := by
-    rw [div_eq_mul_one_div, div_eq_mul_one_div]
-    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg t)
-    simpa using one_div_le_one_div_of_le (by norm_num) hden
-  have hexp : |-t| ^ (1 + 1) = t ^ 2 := ht2
-  rw [hexp] at h
-  calc |Real.log (1 + t) - t| ≤ t ^ 2 / (1 - |-t|) := h
-    _ ≤ t ^ 2 / (1 / 2) := hle
-    _ = 2 * t ^ 2 := by ring
-
 /-- From a uniform increment bound, the log-scale sequence is Cauchy and
 `u k / k ^ (3/2 : ℝ)` converges to a positive limit. -/
 private lemma growth_limit (u : ℕ → ℝ) (hpos : ∀ k : ℕ, 1 ≤ k → 0 < u k)
@@ -1166,12 +953,14 @@ private lemma growth (u : ℕ → ℝ) (hpos : ∀ k : ℕ, 1 ≤ k → 0 < u k)
       ring
     have hA : |Real.log (1 + (u (k + 1) / u k - 1)) - (u (k + 1) / u k - 1)|
         ≤ 2 * (u (k + 1) / u k - 1) ^ 2 :=
-      log_one_add_le _ (htbound k hk)
+      (ScalarCalculus.abs_log_one_add_sub_linear_le (htbound k hk)).trans
+        (le_mul_of_one_le_left (sq_nonneg _) one_le_two)
     have hB : |u (k + 1) / u k - 1 - 3 / (2 * (k : ℝ))| ≤ K / (k : ℝ) ^ 2 :=
       hudev k hk
     have hC : |Real.log (1 + 1 / (k : ℝ)) - 1 / (k : ℝ)|
         ≤ 2 * (1 / (k : ℝ)) ^ 2 :=
-      log_one_add_le _ (hinvbound k hk)
+      (ScalarCalculus.abs_log_one_add_sub_linear_le (hinvbound k hk)).trans
+        (le_mul_of_one_le_left (sq_nonneg _) one_le_two)
     have hC2 : (1 / (k : ℝ)) ^ 2 = 1 / (k : ℝ) ^ 2 := by
       rw [div_pow, one_pow]
     have htsqk := htsq k hk

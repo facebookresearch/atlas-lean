@@ -47,10 +47,6 @@ def labelOpen (U : Over (Spec (.of ℂ))) (n : U ⟶ F.normalizer.scheme) (w : F
   ⟨{x | F.weyl.points U (n ≫ F.normalizer.quotient) x = w},
     (F.weyl.points U (n ≫ F.normalizer.quotient)).isLocallyConstant.isOpen_fiber w⟩
 
-theorem labelOpen_clopen (U : Over (Spec (.of ℂ))) (n : U ⟶ F.normalizer.scheme) (w : F.Weyl) :
-    IsClopen ((labelOpen F U n w) : Set U.left) :=
-  (F.weyl.points U (n ≫ F.normalizer.quotient)).isLocallyConstant.isClopen_fiber w
-
 theorem labelOpen_cover (U : Over (Spec (.of ℂ))) (n : U ⟶ F.normalizer.scheme) (x : U.left) :
     ∃ w, x ∈ labelOpen F U n w :=
   ⟨F.weyl.points U (n ≫ F.normalizer.quotient) x, rfl⟩

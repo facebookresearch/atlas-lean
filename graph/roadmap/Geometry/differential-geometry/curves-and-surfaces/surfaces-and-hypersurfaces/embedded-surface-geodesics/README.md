@@ -12,3 +12,7 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Stationary energy characterizes affine geodesics](stationary-energy-affine-geodesic.md)
 - [First variation of length at a regular path](fixed-endpoint-length-variation.md)
 - [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
+- [Tangent-projected differentiation along a curve](tangent-projected-derivative.md)
+- [The metric product rule for tangent-projected derivatives](projected-derivative-product-rule.md)
+- [Tangent projection gives Levi-Civita differentiation](projected-derivative-is-levi-civita.md)
+- [A geodesic has zero tangential acceleration](geodesic-normal-acceleration-test.md)

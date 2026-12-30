@@ -13,3 +13,4 @@ Population, network and field models of neural activity and their use in percept
 - [Topology-preserving retinotopic maps](topology-preserving-retinotopic-maps/README.md)
 - [Weakly coupled identical Hopf oscillators](weakly-coupled-identical-hopf-oscillators/README.md)
 - [Wilson networks for binocular rivalry](wilson-networks-for-binocular-rivalry/README.md)
+- [Periodic orbits of a single refractory population](single-population-cycles.md)

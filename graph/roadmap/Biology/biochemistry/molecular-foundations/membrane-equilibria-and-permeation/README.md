@@ -12,3 +12,5 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
 - [Is Slab Solution](is-slab-solution.md)
 - [Multi-ion Gibbs–Donnan ratio law](donnan-multi-ion-ratio-law.md)
+- [Donnan product rule and salt transfer between equal volumes](donnan-product-rule-and-salt-transfer.md)
+- [Donnan membrane potential between equal volumes](donnan-equal-volume-membrane-potential.md)

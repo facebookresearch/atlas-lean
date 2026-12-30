@@ -6,10 +6,6 @@ Let $n = |V| \ge 1$. For $\alpha \ge 2$ the star minimizes network cost, with co
 
 In a connected graph every pair at distance $1$ is an edge and every other pair is at distance at least $2$, giving the lower bound; equality holds iff all distances are at most $2$. Among connected graphs of diameter at most $2$, minimizing $(\alpha-2)|E|$ picks the complete graph for $\alpha<2$, the stars for $\alpha>2$, and every such graph for $\alpha=2$.
 
-## Depends on
-
-- [Local connection (network creation) game](local-connection-network-creation-game.md)
-
 ## Sources
 
 - Eva Tardos and Tom Wexler, "Network Formation Games and the Potential Function Method", Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 19, §19.2.1 and §19.2.2, Lemma 19.1 and its proof.

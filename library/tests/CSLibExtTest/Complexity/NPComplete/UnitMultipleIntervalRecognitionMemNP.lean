@@ -18,8 +18,8 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete
 open UnitMultipleIntervalRecognition
 
-example (d : ℕ) (hd : 2 ≤ d) : unitMultipleIntervalRecognitionDec d ∈ Cslib.Complexity.NP :=
-  unitMultipleIntervalRecognition_mem_NP d hd
+example (d : ℕ) : unitMultipleIntervalRecognitionDec d ∈ Cslib.Complexity.NP :=
+  unitMultipleIntervalRecognition_mem_NP d
 
 -- A single edge with isolated vertices. The two closed intervals meet only at one endpoint.
 private abbrev sparse : UnitMultipleIntervalRecognitionInstance := (1000, [(0, 1)])

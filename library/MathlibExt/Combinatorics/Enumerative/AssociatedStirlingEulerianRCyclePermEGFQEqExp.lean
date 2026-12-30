@@ -335,25 +335,10 @@ private theorem cycleWeight_eq (x : R) (r : ℕ) (hr : 2 ≤ r) :
     exact Finset.sum_subtype _ (fun _ => by simp) _
   simpa [hs] using h
 
-private theorem factorial_succ_smul (n : ℕ) (a : R) :
-    (((n + 1).factorial : ℚ)⁻¹) • a * (n + 1) = ((n.factorial : ℚ)⁻¹) • a := by
-  have h := congrArg (PowerSeries.coeff n) (PowerSeries.derivative_exp R)
-  simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_exp] at h
-  simpa only [Algebra.smul_def, one_div, mul_assoc, mul_left_comm, mul_comm] using
-    congrArg (fun c => c * a) h
-
 private theorem factorial_choose_smul (n j : ℕ) (hj : j ≤ n) (a b : R) :
     ((n.factorial : ℚ)⁻¹) • ((n.choose j : R) * (a * b)) =
       (((j.factorial : ℚ)⁻¹) • a) * ((((n - j).factorial : ℚ)⁻¹) • b) := by
-  have hc : (n.choose j : ℚ) * (j.factorial : ℚ) * ((n - j).factorial : ℚ) =
-      (n.factorial : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-  have hq : (n.factorial : ℚ)⁻¹ * (n.choose j : ℚ) =
-      (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ := by
-    field_simp
-    nlinarith [hc]
-  rw [smul_mul_smul_comm, ← hq, mul_smul]
-  simp [Algebra.smul_def]
+  rw [inv_factorial_smul_mul_inv_factorial_sub_smul n j hj, mul_assoc]
 
 private theorem derivative_uniform (x q a : R) (r : ℕ) (hr : 2 ≤ r)
     (ha : a = ((r.factorial : ℚ)⁻¹) • cycleWeight x r) :
@@ -365,43 +350,19 @@ private theorem derivative_uniform (x q a : R) (r : ℕ) (hr : 2 ≤ r)
   simp only [PowerSeries.coeff_derivative, PowerSeries.derivative_C_mul_X_pow, mul_assoc,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul', coeff_permExcedanceCycleEGF,
     ← uniformWeight_eq]
-  rw [factorial_succ_smul, uniformWeight_succ x q r n hr]
+  rw [inv_factorial_succ_smul_mul_succ, uniformWeight_succ x q r n hr]
   by_cases hn : r - 1 ≤ n
   · have hh : (q * a) * (r : R) =
         (((r - 1).factorial : ℚ)⁻¹) • (q * cycleWeight x r) := by
       rw [ha, mul_smul_comm]
       obtain ⟨j, rfl⟩ : ∃ j, r = j + 1 := ⟨r - 1, by omega⟩
       simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] using
-        factorial_succ_smul j (q * cycleWeight x (j + 1))
+        inv_factorial_succ_smul_mul_succ j (q * cycleWeight x (j + 1))
     have hsub : n + 1 - r = n - (r - 1) := by omega
     rw [ite_eq_left hn, factorial_choose_smul n (r - 1) hn, hsub]
     simp only [← mul_assoc, hh]
   · rw [ite_eq_right hn, Nat.choose_eq_zero_of_lt (by omega)]
     simp
-
-private theorem eq_of_derivative (a f g : PowerSeries R)
-    (hf : PowerSeries.derivative f = a * f) (hg : PowerSeries.derivative g = a * g)
-    (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
-  apply PowerSeries.ext
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using h0
-    | succ n =>
-      have hp : PowerSeries.coeff n (a * f) = PowerSeries.coeff n (a * g) := by
-        rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hpn := Finset.mem_antidiagonal.mp hp
-        rw [ih p.2 (by omega)]
-      have h := congrArg (PowerSeries.coeff n) hf
-      have h' := congrArg (PowerSeries.coeff n) hg
-      rw [PowerSeries.coeff_derivative] at h h'
-      have hu : IsUnit (n + 1 : R) := by
-        have hq : IsUnit (n + 1 : ℚ) := isUnit_iff_ne_zero.mpr (by positivity)
-        simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
-      exact hu.mul_right_cancel (h.trans (hp.trans h'.symm))
 
 end
 
@@ -438,7 +399,7 @@ public theorem rCyclePermEGF_q_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
     simp [F, show r ≠ 0 by omega]
   rw [← mul_assoc, ← map_mul]
   change _ = PowerSeries.subst F (PowerSeries.exp R)
-  apply eq_of_derivative (PowerSeries.derivative F)
+  apply powerSeries_eq_of_derivative_eq_mul (PowerSeries.derivative F)
   · exact derivative_uniform x q a r hr (cycleWeight_eq x r hr).symm
   · rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF),
       PowerSeries.derivative_exp, mul_comm]

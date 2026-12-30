@@ -11,7 +11,7 @@ On the disc $|z|<\rho$ the zeros of $1-G$ are isolated, and $F(z)=1/(1-G(z))$ is
 
 ## Depends on
 
-- [Supercritical sequence generating function](supercritical-sequence.md)
+- [Supercritical sequence generating function](../../is-supercritical-sequence.md)
 - [Crossing point of a supercritical sequence](supercritical-sequence-crossing.md)
 - [Span and period of a coefficient support](support-span.md)
 

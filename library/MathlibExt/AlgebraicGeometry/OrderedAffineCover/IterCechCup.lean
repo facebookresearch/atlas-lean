@@ -87,8 +87,9 @@ private theorem map_map_map_app_eq_appLE (f : P ⟶ X) {U : X.Opens} {V W O : P.
   rw [map_map_app_eq_appLE, map_appLE']
 
 private theorem appLE_map_res (f : P ⟶ X) {U U' : X.Opens} {V : P.Opens} (e : V ≤ f ⁻¹ᵁ U)
-    (i : U ≤ U') (x : Γ(X, U')) (e' : V ≤ f ⁻¹ᵁ U') :
-    (f.appLE U V e).hom ((X.presheaf.map (homOfLE i).op).hom x) = (f.appLE U' V e').hom x := by
+    (i : U ≤ U') (x : Γ(X, U')) :
+    (f.appLE U V e).hom ((X.presheaf.map (homOfLE i).op).hom x) =
+      (f.appLE U' V (e.trans (f.preimage_mono i))).hom x := by
   rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
 
 /-- The strictly increasing pair `(a, b)`. -/
@@ -119,7 +120,7 @@ private theorem appLE_cocycle_zero_of_lt (f : P ⟶ X) (𝔘 : X.OrderedAffineCo
   have e := congrArg (fun x : Γ(X, 𝔘.inter w) => (f.appLE _ O hw).hom x) (add_neg_eq_zero.1 key)
   have step : ∀ (u : 𝔘.Idx 0) (hle : 𝔘.inter w ≤ 𝔘.inter u) (hO : O ≤ f ⁻¹ᵁ 𝔘.inter u),
       (f.appLE _ O hw).hom ((unit πX).res hle (α u)) = (f.appLE _ O hO).hom (α u) :=
-    fun u hle hO => appLE_map_res f hw hle _ hO
+    fun u hle _ => appLE_map_res f hw hle _
   have gen : ∀ (j : Fin 2) (u : 𝔘.Idx 0) (_ : 𝔘.face w j = u) (hO : O ≤ f ⁻¹ᵁ 𝔘.inter u),
       (f.appLE _ O hO).hom (α u) =
         (f.appLE _ O hw).hom ((unit πX).res (𝔘.inter_le_inter_face w j) (α (𝔘.face w j))) := by

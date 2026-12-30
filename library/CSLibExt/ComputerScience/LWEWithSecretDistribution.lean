@@ -212,7 +212,7 @@ private lemma ternary_recovery (n q : ℕ) [NeZero q] (hq : 3 ≤ q) :
   simp only [Finset.mem_insert, Finset.mem_singleton] at h
   rcases h with h | h | h <;> rw [h] <;> omega
 
-private lemma binomial_recovery (n q : ℕ) [NeZero q] (η : ℕ+)
+private lemma binomial_recovery (n q : ℕ) (η : ℕ+)
     (hq : 2 * (η : ℕ) < q) : RecoversIntegerSecret q (centeredBinomialSecrets n η) := by
   refine ⟨fun s i => (s i).valMinAbs, ?_⟩
   intro s hs

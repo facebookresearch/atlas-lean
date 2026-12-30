@@ -22,8 +22,9 @@ $p$ any input law, $q=pW$ its output law and $F$ a nonempty set of permitted inp
 threshold $\gamma>0$ and message count $M\ge1$, there are a deterministic encoder into $F$
 and a decoder whose error for every message, multiplied by $p(F)$, is at most
 $\Pr[W(Y\mid X)<\gamma q(Y)]+M/\gamma$ under the joint law $pW$. A decoder failure counts
-as an error. The input law need not be supported on $F$. The source takes $M$ positive; the
-construction also covers zero messages.
+as an error. The input law need not be supported on $F$. The cited Theorem 20.7 of Polyanskiy
+and Wu takes $M \ge 1$; the construction for all $M \in \mathbb{N}$ (including $M = 0$) is proved
+here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §20.2, Theorem 20.7, pp. 397–398, for finite alphabets.
@@ -31,7 +32,7 @@ of August 16, 2024, §20.2, Theorem 20.7, pp. 397–398, for finite alphabets.
 public theorem constrained_feinstein_code {X Y : Type*} [Fintype X] [Fintype Y]
     (p : X → ℝ) (W : X → Y → ℝ) (hp : ∀ x, 0 ≤ p x) (pn : ∑ x, p x = 1)
     (hw : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1) (F : Finset X) (hF : F.Nonempty)
-    (M : ℕ) (_hM : 0 < M) {γ : ℝ} (hg : 0 < γ) :
+    (M : ℕ) {γ : ℝ} (hg : 0 < γ) :
     let q := fun y => ∑ x, p x * W x y
     let T := ∑ x, p x * ∑ y, if W x y < γ*q y then W x y else 0
     (∑ y, q y = 1) ∧ ∃ (c : Fin M → X) (d : Y → Option (Fin M)), (∀ i, c i ∈ F) ∧ ∀ i,

@@ -465,7 +465,7 @@ theorem le_besselInt {a z : ℝ} (ha : 0 ≤ a) (hz : 1 ≤ z) :
   have hz0 : 0 < z := by linarith
   have hzi : z⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hz
   have hzi0 : 0 < z⁻¹ := inv_pos.2 hz0
-  rw [besselInt_eq ha, Real.exp_sub, div_mul_eq_mul_div, div_le_iff₀ (Real.exp_pos 1), mul_assoc]
+  rw [besselInt_eq, Real.exp_sub, div_mul_eq_mul_div, div_le_iff₀ (Real.exp_pos 1), mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos z).le
   -- `∫_0^{1/z} s^a e^{-1} ≤ ∫_0^2 s^a (2−s)^a e^{−zs}`
   have hsub : (∫ s in (0 : ℝ)..z⁻¹, (s ^ 0 * bW a s) * Real.exp (-(z * s))) ≤ bN a 0 z :=

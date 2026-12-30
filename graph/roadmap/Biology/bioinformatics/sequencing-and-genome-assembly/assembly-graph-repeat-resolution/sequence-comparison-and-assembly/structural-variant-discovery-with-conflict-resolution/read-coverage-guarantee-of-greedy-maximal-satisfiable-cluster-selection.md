@@ -6,7 +6,7 @@
 
 ## Depends on
 
-- [Maximum parsimony structural variation with conflict resolution](maximum-parsimony-structural-variation-with-conflict-resolution.md)
+- [Optimal sets of clusters in MPSV-CR](../../../structural-variants-with-conflict-resolution/is-optimal.md)
 
 ## Expansion
 

@@ -71,8 +71,9 @@ all its entries are nonnegative and `∑ s, N.routing l s * x s ≤ N.capacity l
 right-hand side `N.capacity` and zero objective. With no links the capacity constraints
 are vacuous; with no sources the link loads are zero (empty sums).
 
-Source: Jean-Yves Le Boudec, *Rate adaptation, Congestion Control and Fairness: A Tutorial*,
-§1.2.1, “Network Model”, p. 10 (1 November 2021). -/
+Source: [J.-Y. Le Boudec, *Rate Adaptation, Congestion Control and Fairness: A Tutorial*
+(§1.2.1, p. 10)][leboudec2021rate] for the feasibility inequalities. Strictly positive
+capacities, allowing empty index sets and using a zero objective are conventions here. -/
 def feasible : Set (Fin S → ℝ) :=
   LinearProgram.feasible (⟨0, N.capacity, N.routing⟩ : LinearProgram S L)
 

@@ -36,24 +36,29 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
 
-private abbrev Gene (n : ℕ) := (Icc 2 n → ℝ) × RankedHistory n
-private abbrev Clock (n : ℕ) := Bool × KingmanBranch n
-private abbrev marks (n : ℕ) := Measure.pi fun _ : Clock n => expMeasure 1
-private local instance : IsProbabilityMeasure (expMeasure 1) :=
+/-- Holding times and ranked history before sampling crossover clocks. -/
+public abbrev Genealogy (n : ℕ) := (Icc 2 n → ℝ) × RankedHistory n
+/-- A crossover clock is identified by a side and a Kingman branch. -/
+public abbrev ClockIndex (n : ℕ) := Bool × KingmanBranch n
+/-- Independent unit exponential clocks on all sides and branches. -/
+public abbrev clockLaw (n : ℕ) := Measure.pi (fun _ : ClockIndex n => expMeasure 1)
+private local instance unitClockProbability : IsProbabilityMeasure (expMeasure 1) :=
   isProbabilityMeasure_expMeasure one_pos
 
 private theorem exp_tail {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
     (expMeasure r).real (Set.Ici x) = Real.exp (-(r * x)) := by
-  let _ := isProbabilityMeasure_expMeasure hr
-  let _ : NullSingletonClass (expMeasure r) := by unfold expMeasure gammaMeasure; infer_instance
+  let rateProbability := isProbabilityMeasure_expMeasure hr
+  let nullClocks : NullSingletonClass (expMeasure r) := by
+    unfold expMeasure gammaMeasure
+    infer_instance
   rw [← measureReal_congr Ioi_ae_eq_Ici, ← Set.compl_Iic, measureReal_compl measurableSet_Iic,
     probReal_univ, ← cdf_eq_real, cdf_expMeasure_eq hr, ite_eq_left hx]
   ring
 
-private def exposure {n : ℕ} (N : ℝ) (g : Gene n) (b : KingmanBranch n) : ℝ :=
+private def exposure {n : ℕ} (N : ℝ) (g : Genealogy n) (b : KingmanBranch n) : ℝ :=
   N * (kingmanBranchLength n g.1 b : ℝ)
 
-private theorem right_iff {n : ℕ} {N w : ℝ} (hw : 0 < w) (s : LineagePair n) (ω : Outcome n) :
+private theorem right_iff {n : ℕ} {N w : ℝ} (hw : 0 < w) {s : LineagePair n} {ω : Outcome n} :
     hit .right N w s ω = 1 ↔ ∀ b ∈ pairPath ω.1.2 s.val, 0 < exposure N ω.1 b →
       w * exposure N ω.1 b ≤ ω.2 (true, b) := by
   classical
@@ -71,11 +76,12 @@ private theorem right_iff {n : ℕ} {N w : ℝ} (hw : 0 < w) (s : LineagePair n)
       exact ENNReal.ofReal_le_ofReal ((le_div_iff₀ hcut.2).mpr (h b hcut.1 hcut.2))
     · exact le_top
 
-private def factorSet {n : ℕ} (N w : ℝ) (g : Gene n) (s : LineagePair n) (j : Clock n) : Set ℝ :=
+private def factorSet {n : ℕ} (N w : ℝ) (g : Genealogy n) (s : LineagePair n)
+    (j : ClockIndex n) : Set ℝ :=
   if j.1 = true ∧ j.2 ∈ pairPath g.2 s.val ∧ 0 < exposure N g j.2 then
     Set.Ici (w * exposure N g j.2) else Set.univ
 
-private theorem clock_section {n : ℕ} {N w : ℝ} (hw : 0 < w) (s : LineagePair n) (g : Gene n) :
+private theorem clock_section {n : ℕ} {N w : ℝ} (hw : 0 < w) (s : LineagePair n) (g : Genealogy n) :
     {u | hit .right N w s (g, u) = 1} = Set.univ.pi (factorSet N w g s) := by
   ext u
   simp only [Set.mem_ofPred_eq, right_iff hw, Set.mem_univ_pi]
@@ -86,8 +92,8 @@ private theorem clock_section {n : ℕ} {N w : ℝ} (hw : 0 < w) (s : LineagePai
     simpa [factorSet, hb, ht] using h (true, b)
 
 private theorem section_mass {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
-    (s : LineagePair n) (g : Gene n) :
-    (marks n).real {u | hit .right N w s (g, u) = 1} =
+    (s : LineagePair n) (g : Genealogy n) :
+    (clockLaw n).real {u | hit .right N w s (g, u) = 1} =
       Real.exp (∑ b ∈ pairPath g.2 s.val, -(w * exposure N g b)) := by
   rw [clock_section hw, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
   have hfactor (side : Bool) (b : KingmanBranch n) :
@@ -108,6 +114,25 @@ private theorem section_mass {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
   congr 1
   simp [Finset.sum_ite_mem]
 
+/-- Given the genealogy, the survival probability on one side is exponential in the total
+pair-path exposure. Time is in coalescent units, `N` counts gene copies, and `w` is in Morgans. -/
+theorem prob_right_given_tree {n : ℕ} (s : LineagePair n) {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
+    (g : (Icc 2 n → ℝ) × RankedHistory n) (hg : ∀ k, 0 ≤ g.1 k) :
+    (Measure.pi fun _ : Bool × KingmanBranch n => expMeasure 1).real
+      {u | hit .right N w s (g, u) = 1} =
+        Real.exp (-(2 * (N * w) * pairCoalTime g.2 s.val g.1)) := by
+  rw [section_mass hN hw]
+  congr 1
+  have hs : s.val ∈ samplePairs n := mem_powersetCard.mpr ⟨subset_univ _, s.property⟩
+  have H := congrArg NNReal.toReal (sum_pairPath_branchLength g.2 hs g.1)
+  simp only [NNReal.coe_sum, NNReal.coe_mul, NNReal.coe_ofNat] at H
+  have hc (k : Icc 2 n) : ((if PairApart g.2 s.val (n - k) then (g.1 k).toNNReal
+      else 0 : NNReal) : ℝ) = if PairApart g.2 s.val (n - k) then g.1 k else 0 := by
+    split <;> simp [Real.coe_toNNReal _ (hg _)]
+  simp_rw [hc] at H
+  simp only [exposure, ← mul_assoc, Finset.sum_neg_distrib, ← mul_sum, H, pairCoalTime]
+  ring
+
 /-- Exact one-sided detection probability for two sampled haploid copies (Temple–Thompson
 §§2.1–2.3 and Eq. (5)). `N` counts gene copies (`2D` for `D` diploid individuals); one coalescent
 time unit spans `N` generations. Given pair time `t`, two paths of `Nt` meioses each must survive
@@ -122,25 +147,11 @@ theorem integral_hit_right {n : ℕ} (s : LineagePair n) {N w : ℝ} (hN : 0 < N
     (measurable_hit ..) (measurableSet_singleton 1)
   rw [integral_hit_eq_prob, law, measureReal_def, Measure.prod_apply hS, ← integral_toReal
     (measurable_measure_prodMk_left hS).aemeasurable (ae_of_all _ fun _ => measure_lt_top _ _)]
-  change (∫ g, (marks n).real {u | hit .right N w s (g, u) = 1} ∂_) = _
-  simp_rw [section_mass hN hw]
-  have hnonneg : ∀ᵐ g ∂kingmanGenealogyMeasure n, ∀ k : Icc 2 n, 0 ≤ g.1 k :=
-    ae_all_iff.mpr fun k => ae_nonneg_of_hasLaw_expMeasure (KingmanTimes.choose_two_pos k.2)
-      (((measurePreserving_eval _ k).hasLaw).comp
-        (measurePreserving_fst (μ := piMeasure n) (ν := randomJoining n)).hasLaw)
+  change (∫ g, (clockLaw n).real {u | hit .right N w s (g, u) = 1} ∂_) = _
   calc
-    _ = ∫ g, Real.exp (-(2 * (N * w) * pairCoalTime g.2 s.val g.1)) ∂kingmanGenealogyMeasure n := by
-      apply integral_congr_ae
-      filter_upwards [hnonneg] with g hg
-      congr 1
-      have H := congrArg NNReal.toReal (sum_pairPath_branchLength g.2 hs g.1)
-      simp only [NNReal.coe_sum, NNReal.coe_mul, NNReal.coe_ofNat] at H
-      have hc (k : Icc 2 n) : ((if PairApart g.2 s.val (n - k) then (g.1 k).toNNReal
-          else 0 : NNReal) : ℝ) = if PairApart g.2 s.val (n - k) then g.1 k else 0 := by
-        split <;> simp [Real.coe_toNNReal _ (hg _)]
-      simp_rw [hc] at H
-      simp only [exposure, ← mul_assoc, Finset.sum_neg_distrib, ← mul_sum, H, pairCoalTime]
-      ring
+    _ = ∫ g, Real.exp (-(2 * (N * w) * pairCoalTime g.2 s.val g.1)) ∂kingmanGenealogyMeasure n :=
+      integral_congr_ae (ae_nonneg_kingmanGenealogyMeasure.mono fun g hg =>
+        prob_right_given_tree s hN hw g hg)
     _ = ∫ t, Real.exp (-(2 * (N * w) * t)) ∂expMeasure 1 :=
       ht.integral_comp (f := fun t => Real.exp (-(2 * (N * w) * t))) (by fun_prop)
     _ = _ := by
@@ -196,7 +207,7 @@ theorem right_count_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw
   let B := univ.filter fun j => f j ∈ branchBlock ω.1.2 b
   have hsep : (s.val ∩ B).card = 1 := (card_cross f s _).symm.trans ((mem_filter.mp hb).2)
   have hB : 0 < B.card := by
-    have := card_le_card (inter_subset_right (s₁ := s.val) (s₂ := B))
+    have hcard := card_le_card (inter_subset_right (s₁ := s.val) (s₂ := B))
     omega
   have hBc : 0 < Bᶜ.card := by
     by_contra! h
@@ -205,7 +216,7 @@ theorem right_count_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw
     rw [hu, inter_univ, s.property] at hsep; omega
   have bound : (hits f N w ω).card ≤ (B.powersetCard 2 ∪ Bᶜ.powersetCard 2).card := by
     refine card_le_card_of_injOn Subtype.val (fun j hj => ?_) (fun _ _ _ _ h => Subtype.ext h)
-    have H := (right_iff hw (liftPair f j) ω).mp (mem_filter.mp hj).2
+    have H := (right_iff hw (s := liftPair f j) (ω := ω)).mp (mem_filter.mp hj).2
     have Hnot : (j.val ∩ B).card ≠ 1 := fun he =>
       hshort.not_ge (H b (mem_filter.mpr ⟨mem_univ _, (card_cross f j _).trans he⟩) ht)
     obtain ⟨x, y, hxy, hjxy⟩ := Finset.card_eq_two.mp j.property
@@ -222,15 +233,15 @@ theorem right_count_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw
 private def terminal {n : ℕ} (hn : 2 ≤ n) (a : Fin n) : KingmanBranch n :=
   ⟨⟨n, mem_Icc.mpr ⟨hn, le_rfl⟩⟩, a⟩
 
-private theorem terminal_mem {n : ℕ} (hn : 2 ≤ n) (a : Fin n) (h : RankedHistory n)
-    (s : LineagePair n) : terminal hn a ∈ pairPath h s.val ↔ a ∈ s.val := by
+private theorem terminal_mem {n : ℕ} (hn : 2 ≤ n) {a : Fin n} (h : RankedHistory n)
+    {s : LineagePair n} : terminal hn a ∈ pairPath h s.val ↔ a ∈ s.val := by
   have H : branchBlock h (terminal hn a) = {a} := by
     simp [branchBlock, terminal, blocksAfter, List.getD_eq_getElem?_getD]
   simp only [pairPath, mem_filter, mem_univ, true_and, H]
   by_cases ha : a ∈ s.val <;> simp [ha]
 
 private theorem exp_window {r : ℝ} (hr : 0 < r) : 0 < (expMeasure r) (Set.Ioc 1 2) := by
-  let _ := isProbabilityMeasure_expMeasure hr
+  let rateProbability := isProbabilityMeasure_expMeasure hr
   have H : 0 < (expMeasure r).real (Set.Ioc 1 2) := by
     rw [show Set.Ioc (1 : ℝ) 2 = Set.Iic 2 \ Set.Iic 1 by ext x; simp,
       measureReal_sdiff (Set.Iic_subset_Iic.mpr (by norm_num)) measurableSet_Iic,
@@ -241,7 +252,8 @@ private theorem exp_window {r : ℝ} (hr : 0 < r) : 0 < (expMeasure r) (Set.Ioc 
 
 private def box {n : ℕ} (hn : 2 ≤ n) (a : Fin n) (x : ℝ) : Set (Outcome n) :=
   ((Set.univ.pi fun _ : Icc 2 n => Set.Ioc (1 : ℝ) 2) ×ˢ Set.univ) ×ˢ
-    Set.univ.pi fun j : Clock n => if j = (true, terminal hn a) then Set.Iic x else Set.Ioi (2 * x)
+    Set.univ.pi fun j : ClockIndex n =>
+      if j = (true, terminal hn a) then Set.Iic x else Set.Ioi (2 * x)
 
 private theorem box_pos {n : ℕ} (hn : 2 ≤ n) (a : Fin n) {x : ℝ} (hx : 0 < x) :
     0 < law n (box hn a x) := by
@@ -267,12 +279,13 @@ private theorem box_hit {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w) (hn : 2 
   have times (k : Icc 2 n) : 1 < ω.1.1 k ∧ ω.1.1 k ≤ 2 := hω.1.1 k (Set.mem_univ _)
   have len (b : KingmanBranch n) : exposure N ω.1 b = N * ω.1.1 b.1 := by
     simp [exposure, kingmanBranchLength, Real.coe_toNNReal _ ((times _).1.le.trans' zero_le_one)]
-  have clocks (j : Clock n) := hω.2 j (Set.mem_univ _)
+  have clocks (j : ClockIndex n) := hω.2 j (Set.mem_univ _)
   split
   · rename_i ha
     have hfail : hit .right N w s ω ≠ 1 := by
       intro h
-      have hb := (right_iff hw s ω).mp h (terminal hn a) ((terminal_mem hn a _ s).mpr ha)
+      have hb := (right_iff hw (s := s) (ω := ω)).mp h (terminal hn a)
+        ((terminal_mem hn (a := a) _ (s := s)).mpr ha)
       rw [len] at hb
       have hshort : ω.2 (true, terminal hn a) ≤ N * w := by simpa using clocks (true, terminal hn a)
       have htime := times (terminal hn a).1
@@ -280,9 +293,9 @@ private theorem box_hit {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w) (hn : 2 
         mul_pos (mul_pos hw hN) (sub_pos.mpr htime.1)]
     unfold hit at hfail ⊢; split <;> simp_all
   · rename_i ha
-    apply (right_iff hw s ω).mpr
+    apply (right_iff hw (s := s) (ω := ω)).mpr
     intro b hb _
-    have hne : b ≠ terminal hn a := fun h => ha ((terminal_mem hn a _ s).mp (h ▸ hb))
+    have hne : b ≠ terminal hn a := fun h => ha ((terminal_mem hn (a := a) _ (s := s)).mp (h ▸ hb))
     have hlong : 2 * (N * w) < ω.2 (true, b) := by simpa [hne] using clocks (true, b)
     rw [len]; nlinarith [mul_nonneg (mul_pos hw hN).le (sub_nonneg.mpr (times b.1).2)]
 

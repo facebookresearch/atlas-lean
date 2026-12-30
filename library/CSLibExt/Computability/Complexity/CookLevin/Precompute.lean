@@ -38,7 +38,7 @@ certificate bound `k : Polynomial ℕ` (`m = |s| + 1 + k(|s|)`), the time consta
 
 * Counter-view additions: `decS_*`, the multi-target transfer `xferS`, the power loop `pow_run`,
   and Horner evaluation `horner_run` of a polynomial on counters (`hornVal_coeffs`). The source
-  computed `n + 1 + n ^ k` for a fixed exponent; formal-math's `NP` allows an arbitrary polynomial
+  computed `n + 1 + n ^ k` for a fixed exponent; the canonical `NP` allows an arbitrary polynomial
   certificate bound, so the bound is evaluated by Horner's rule here.
 * `cprog` and `cprog_run`: the counter program loading the twelve generator counters.
 * The full machine: stacks and labels, the two embeddings, the read loop `rdT`/`read_run`.
@@ -288,7 +288,7 @@ theorem pow_run {b kc p q ad t : C} {mk : PW → Λ} {exit : Λ}
 
 /-! ### Horner evaluation of a polynomial on counters
 
-Not in the source repository: it computes `m = n + 1 + p(n)` for formal-math's arbitrary
+Not in the source repository: it computes `m = n + 1 + p(n)` for an arbitrary
 polynomial certificate bound `p`, where the source computed `n + 1 + n ^ k`. -/
 
 /-- **Stages of a Horner round.** The Horner-round stages are $\mathsf{mul}(s)$, one for each

@@ -235,8 +235,8 @@ private theorem blum_dyadic_countable : blumDyadic.Countable := by
   rw [hEq]
   exact Set.countable_range _
 
--- N5c: non-dyadic points lie in their floor dyadic interval.
-private theorem blum_mem_dyI_floor (m : ℕ) {x : ℝ} (hx : x ∉ blumDyadic) :
+-- N5c: points that are not dyadic at level `m` lie in their floor dyadic interval.
+private theorem blum_mem_dyI_floor (m : ℕ) {x : ℝ} (hx : ∀ a : ℤ, x ≠ (a : ℝ) / 2 ^ m) :
     x ∈ blumDyI m ⌊x * 2 ^ m⌋ := by
   have h2pos : (0 : ℝ) < 2 ^ m := by positivity
   have hfle : (⌊x * 2 ^ m⌋ : ℝ) ≤ x * 2 ^ m := Int.floor_le _
@@ -245,12 +245,9 @@ private theorem blum_mem_dyI_floor (m : ℕ) {x : ℝ} (hx : x ∉ blumDyadic) :
     by_contra h
     have hle : x * 2 ^ m ≤ (⌊x * 2 ^ m⌋ : ℝ) := le_of_not_gt h
     have heq : x * 2 ^ m = (⌊x * 2 ^ m⌋ : ℝ) := le_antisymm hle hfle
-    have heq2 : x = ((⌊x * 2 ^ m⌋ : ℝ)) / 2 ^ m := by
-      rw [eq_div_iff (ne_of_gt h2pos)]
-      exact heq
-    apply hx
-    change ∃ mm : ℕ, ∃ aa : ℤ, x = (aa : ℝ) / 2 ^ mm
-    exact ⟨m, ⌊x * 2 ^ m⌋, heq2⟩
+    apply hx ⌊x * 2 ^ m⌋
+    rw [eq_div_iff (ne_of_gt h2pos)]
+    exact heq
   rw [blumDyI]
   rw [Set.mem_Ioo]
   constructor
@@ -259,20 +256,19 @@ private theorem blum_mem_dyI_floor (m : ℕ) {x : ℝ} (hx : x ∉ blumDyadic) :
   · rw [lt_div_iff₀ h2pos]
     linarith [hflt]
 
--- N5d: a dyadic interval sits in a small ball around any of its points.
+-- N5d: a dyadic interval sits in a small ball around any point of its closure.
 private theorem blum_dyI_subset_ball (m : ℕ) (a : ℤ) {x : ℝ}
-    (hx : x ∈ blumDyI m a) : blumDyI m a ⊆ Metric.ball x (1 / 2 ^ m) := by
+    (hx : x ∈ Set.Icc ((a : ℝ) / 2 ^ m) (((a : ℝ) + 1) / 2 ^ m)) :
+    blumDyI m a ⊆ Metric.ball x (1 / 2 ^ m) := by
   have h2pos : (0 : ℝ) < 2 ^ m := by positivity
   have hlen : (((a : ℝ) + 1) / 2 ^ m) - ((a : ℝ) / 2 ^ m) = 1 / 2 ^ m := by
     field_simp
     ring
-  have hx' : (a : ℝ) / 2 ^ m < x ∧ x < ((a : ℝ) + 1) / 2 ^ m := by
-    simpa [blumDyI] using hx
   intro y hy
   have hy' : (a : ℝ) / 2 ^ m < y ∧ y < ((a : ℝ) + 1) / 2 ^ m := by
     simpa [blumDyI] using hy
   rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-  constructor <;> linarith [hx'.1, hx'.2, hy'.1, hy'.2, hlen]
+  constructor <;> linarith [hx.1, hx.2, hy'.1, hy'.2, hlen]
 
 private theorem blumDyI_mem_iff (m : ℕ) (a : ℤ) (x : ℝ) :
     x ∈ blumDyI m a ↔ (a : ℝ) < x * 2 ^ m ∧ x * 2 ^ m < (a : ℝ) + 1 := by
@@ -427,12 +423,12 @@ private theorem blum_dyI_small_mem_open {U : Set ℝ} (hUo : IsOpen U) {y : ℝ}
   obtain ⟨z, hzball, hznd⟩ := hmeet
   have hzball' : dist z y < 1 / 2 ^ m := Metric.mem_ball.mp hzball
   have hznd' : z ∉ blumDyadic := hznd
-  refine ⟨m, hmM, ⌊z * 2 ^ m⌋, ?_, ⟨z, blum_mem_dyI_floor m hznd'⟩⟩
-  have hza := blum_mem_dyI_floor (m := m) hznd'
+  have hza := blum_mem_dyI_floor m fun a ha => hznd' ⟨m, a, ha⟩
+  refine ⟨m, hmM, ⌊z * 2 ^ m⌋, ?_, ⟨z, hza⟩⟩
   intro w hw
   apply hrsub
   have hwz : w ∈ Metric.ball z (1 / 2 ^ m) :=
-    blum_dyI_subset_ball m _ hza hw
+    blum_dyI_subset_ball m _ (Set.Ioo_subset_Icc_self hza) hw
   rw [Metric.mem_ball] at hwz ⊢
   have htri : dist w y ≤ dist w z + dist z y := dist_triangle _ _ _
   have hcomm : dist z y = dist y z := dist_comm _ _
@@ -641,9 +637,9 @@ private theorem blum_add_label (f : ℝ → ℝ) {P : Finset ℝ}
     intro ℓ hℓ
     have hle : ℓ.1 ≤ L.sup (fun ℓ => ℓ.1) := Finset.le_sup hℓ
     omega
-  have hdmem : d ∈ blumDyI m ⌊d * 2 ^ m⌋ := blum_mem_dyI_floor m hdDy
+  have hdmem : d ∈ blumDyI m ⌊d * 2 ^ m⌋ := blum_mem_dyI_floor m fun a ha => hdDy ⟨m, a, ha⟩
   have hball : blumDyI m ⌊d * 2 ^ m⌋ ⊆ Metric.ball d (1 / 2 ^ m) :=
-    blum_dyI_subset_ball m _ hdmem
+    blum_dyI_subset_ball m _ (Set.Ioo_subset_Icc_self hdmem)
   have hisol : ∀ d' ∈ P, d' ∈ blumDyI m ⌊d * 2 ^ m⌋ → d' = d := by
     intro d' hd'P hd'I
     by_contra hne

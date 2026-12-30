@@ -137,6 +137,10 @@ private theorem offspring_variance (G : PMF (Bool × Bool)) :
     rw [show (gamete G true).toReal = 1 - (gamete G false).toReal by linarith]
     ring
 
+private theorem scaled_variance_ratio (a b P N g : ℝ) :
+    a / b ^ 2 * (P / (N * g)) = (a * P) / (b * (b * N * g)) := by
+  simp only [div_mul_div_comm, sq, mul_assoc]
+
 private theorem relative_variance_bounds (a q n N g P δ : ℝ)
     (hq : 0 < q) (hN : 0 < N) (hg : 0 < g) (hP : 0 < P)
     (hδ : 0 ≤ δ) (hδlt : δ < 1)
@@ -144,34 +148,14 @@ private theorem relative_variance_bounds (a q n N g P δ : ℝ)
     (hn : RelativeClose δ n N) :
     (1 - δ) / (1 + δ) ^ 2 * (P / (N * g)) ≤ a / q ∧
       a / q ≤ (1 + δ) / (1 - δ) ^ 2 * (P / (N * g)) := by
-  have hA : 0 < 1 - δ := by linarith
-  have hB : 0 < 1 + δ := by linarith
-  have hNg : 0 < N * g := mul_pos hN hg
-  have hlow : (1 - δ) ^ 2 * (N * g) ≤ q := by
-    have h := mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_right hn.1 hg.le) hA.le
-    nlinarith [hr.1]
-  have hupp : q ≤ (1 + δ) ^ 2 * (N * g) := by
-    have h := mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_right hn.2 hg.le) hB.le
-    nlinarith [hr.2]
-  have hln : 0 ≤ (1 - δ) / (1 + δ) ^ 2 * (P / (N * g)) := by positivity
-  have hun : 0 ≤ (1 + δ) / (1 - δ) ^ 2 * (P / (N * g)) := by positivity
-  have hleq : (1 - δ) / (1 + δ) ^ 2 * (P / (N * g)) *
-      ((1 + δ) ^ 2 * (N * g)) = (1 - δ) * P := by
-    field_simp
-  have hueq : (1 + δ) / (1 - δ) ^ 2 * (P / (N * g)) *
-      ((1 - δ) ^ 2 * (N * g)) = (1 + δ) * P := by
-    field_simp
+  have hA := sub_pos.mpr hδlt
+  have hB : 0 < 1 + δ := by positivity
+  rw [scaled_variance_ratio, scaled_variance_ratio]
   constructor
-  · apply (le_div_iff₀ hq).mpr
-    have h := mul_le_mul_of_nonneg_left hupp hln
-    rw [hleq] at h
-    exact h.trans ha.1
-  · apply (div_le_iff₀ hq).mpr
-    have h := mul_le_mul_of_nonneg_left hlow hun
-    rw [hueq] at h
-    exact ha.2.trans h
+  · apply div_le_div₀ ((mul_pos hA hP).le.trans ha.1) ha.1 hq
+    exact hr.2.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hn.2 hg.le) hB.le)
+  · apply div_le_div₀ (mul_pos hB hP).le ha.2 (by positivity)
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hn.1 hg.le) hA.le).trans hr.1
 
 private theorem sorted_sample {m : ℕ} (f : Fin m → ℝ) :
     ((List.ofFn f : List ℝ) : Multiset ℝ).sort (· ≤ ·) =
@@ -183,29 +167,13 @@ private theorem sorted_sample {m : ℕ} (f : Fin m → ℝ) :
   rw [Multiset.sort_eq]
   exact Multiset.coe_eq_coe.mpr ((Tuple.sort f).ofFn_comp_perm f).symm
 
+open MathlibExt.Probability.Statistics.Measurement in
 private theorem sorted_sample_mono {m : ℕ} (f g : Fin m → ℝ)
     (hfg : ∀ i, f i ≤ g i) (j : Fin m) :
     f (Tuple.sort f j) ≤ g (Tuple.sort g j) := by
-  classical
-  have hcount (u : Fin m → ℝ) (a : ℝ) :
-      (Finset.univ.filter (fun i => u (Tuple.sort u i) ≤ a)).card =
-        (Finset.univ.filter (fun i => u i ≤ a)).card := by
-    simp only [Finset.card_filter]
-    exact Equiv.sum_comp (Tuple.sort u) (fun i => if u i ≤ a then 1 else 0)
-  have hg := (Tuple.lt_card_le_iff_apply_le_of_monotone (Tuple.monotone_sort g)).mpr
-    (le_refl (g (Tuple.sort g j)))
-  change j.val < (Finset.univ.filter (fun i => g (Tuple.sort g i) ≤ g (Tuple.sort g j))).card at hg
-  rw [hcount] at hg
-  have hc : (Finset.univ.filter (fun i => g i ≤ g (Tuple.sort g j))).card ≤
-      (Finset.univ.filter (fun i => f i ≤ g (Tuple.sort g j))).card := by
-    apply Finset.card_le_card
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    exact (hfg i).trans hi
-  apply (Tuple.lt_card_le_iff_apply_le_of_monotone (Tuple.monotone_sort f)).mp
-  change j.val < (Finset.univ.filter (fun i => f (Tuple.sort f i) ≤ g (Tuple.sort g j))).card
-  rw [hcount]
-  exact hg.trans_le hc
+  apply (orderStatistic_le_iff f j (orderStatistic g j)).mpr
+  refine ((orderStatistic_le_iff g j _).mp le_rfl).trans (Finset.card_le_card ?_)
+  exact Finset.monotone_filter_right _ fun i _ hi => (hfg i).trans hi
 
 private theorem sample_median_mono {m : ℕ} (hm : 0 < m) (f g : Fin m → ℝ)
     (hfg : ∀ i, f i ≤ g i) :
@@ -260,6 +228,11 @@ private theorem median_variance_bounds {m : ℕ} (hm : 0 < m)
   exact ⟨⟨hl, hu⟩, (mul_pos (mul_pos (Real.sqrt_pos.mpr hL)
     (Real.sqrt_pos.mpr (div_pos hP hN))) hc).trans_le hl⟩
 
+private theorem median_line_factor {P : ℝ} (hP : 0 ≤ P) (a N c : ℝ) :
+    Real.sqrt a * Real.sqrt (P / N) * c = c * Real.sqrt P / (Real.sqrt N / Real.sqrt a) := by
+  rw [Real.sqrt_div hP, div_div_eq_mul_div]
+  ring
+
 private theorem median_line_bounds (med N P c L U : ℝ)
     (hm : 0 < med) (hN : 0 < N) (hP : 0 < P) (hc : 0 < c)
     (hL : 0 < L) (hU : 0 < U)
@@ -271,34 +244,13 @@ private theorem median_line_bounds (med N P c L U : ℝ)
       med⁻¹ ≤ (c * Real.sqrt P)⁻¹ * Real.sqrt N / Real.sqrt L) := by
   have hz : 0 < Real.sqrt N := Real.sqrt_pos.mpr hN
   have ht : 0 < c * Real.sqrt P := mul_pos hc (Real.sqrt_pos.mpr hP)
-  have ha : 0 < Real.sqrt L := Real.sqrt_pos.mpr hL
-  have hb : 0 < Real.sqrt U := Real.sqrt_pos.mpr hU
-  have hl : Real.sqrt L * (c * Real.sqrt P) ≤ med * Real.sqrt N := by
-    apply (div_le_iff₀ hz).mp
-    convert hmed.1 using 1
-    rw [Real.sqrt_div hP.le]
-    ring
-  have hu : med * Real.sqrt N ≤ Real.sqrt U * (c * Real.sqrt P) := by
-    apply (le_div_iff₀ hz).mp
-    convert hmed.2 using 1
-    rw [Real.sqrt_div hP.le]
-    ring
-  have hnorm : Real.sqrt N / Real.sqrt U ≤ c * Real.sqrt P / med ∧
-      c * Real.sqrt P / med ≤ Real.sqrt N / Real.sqrt L := by
-    constructor
-    · apply (div_le_div_iff₀ hb hm).mpr
-      nlinarith [hu]
-    · apply (div_le_div_iff₀ hm ha).mpr
-      nlinarith [hl]
-  have hid (a : ℝ) : (c * Real.sqrt P)⁻¹ * Real.sqrt N / a =
-      Real.sqrt N / ((c * Real.sqrt P) * a) := by ring
-  refine ⟨hnorm, ?_, ?_⟩
-  · rw [hid, ← one_div]
-    apply (div_le_div_iff₀ (mul_pos ht hb) hm).mpr
-    nlinarith [hu]
-  · rw [hid, ← one_div]
-    apply (div_le_div_iff₀ hm (mul_pos ht ha)).mpr
-    nlinarith [hl]
+  rw [median_line_factor hP.le L, median_line_factor hP.le U,
+    div_le_comm₀ (div_pos hz (Real.sqrt_pos.mpr hL)) hm,
+    le_div_comm₀ hm (div_pos hz (Real.sqrt_pos.mpr hU))] at hmed
+  refine ⟨hmed.symm, ?_⟩
+  simpa only [← mul_div_assoc, inv_mul_cancel₀ ht.ne', one_div] using
+    And.intro (mul_le_mul_of_nonneg_left hmed.2 (inv_pos.mpr ht).le)
+      (mul_le_mul_of_nonneg_left hmed.1 (inv_pos.mpr ht).le)
 
 /-- **The SE–N diagnostic for quantitative-trait GWAS meta-analysis.**
 For fixed designs, the least-squares normal equations and nonzero residualized genotype give

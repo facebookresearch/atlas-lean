@@ -169,91 +169,60 @@ private noncomputable def ArcPair.partition {n : ℕ} (d : ArcPair n) : SetParti
   classical
   exact Finpartition.ofSetoid (Setoid.ker d.label)
 
+private theorem ArcPair.mem_part {n : ℕ} (d : ArcPair n) {x y : Fin n} :
+    y ∈ d.partition.part x ↔ d.label x = d.label y := by
+  classical
+  exact Finpartition.mem_part_ofSetoid_iff_rel
+
+private theorem ArcPair.part_eq_iff {n : ℕ} (d : ArcPair n) {x y : Fin n} :
+    d.partition.part x = d.partition.part y ↔ d.label x = d.label y := by
+  rw [← d.partition.mem_part_iff_part_eq_part (mem_univ x) (mem_univ y), mem_part, eq_comm]
+
 private theorem ArcPair.part_outer {n : ℕ} (d : ArcPair n)
     (t : Fin (n + d.a - d.b - 1)) :
     d.partition.part (d.outer t) = (d.outerPartition.val.part t).map d.outer.toEmbedding := by
-  classical
   ext x
-  rw [partition, Finpartition.mem_part_ofSetoid_iff_rel]
-  change d.label (d.outer t) = d.label x ↔ _
+  rw [mem_part]
   constructor
   · intro h
-    rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩
-    · simp [label_outer, label_left] at h
-    · simp [label_outer, label_right] at h
-    · simp only [label_outer, Sum.inl.injEq] at h
-      exact mem_map.mpr ⟨u, h ▸ mem_part_self d.outerPartition.val u, rfl⟩
-    · simp [label_outer, label_inner] at h
-  · rintro h
+    rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;>
+      simp only [label_outer, label_left, label_right, label_inner, reduceCtorEq,
+        Sum.inl.injEq] at h
+    exact mem_map_of_mem _ (h ▸ mem_part_self d.outerPartition.val u)
+  · intro h
     obtain ⟨u, hu, rfl⟩ := mem_map.mp h
-    change d.label (d.outer t) = d.label (d.outer u)
-    rw [label_outer, label_outer]
-    congr 2
-    exact ((d.outerPartition.val.mem_part_iff_part_eq_part (mem_univ u) (mem_univ t)).mp hu).symm
+    exact (d.label_outer t).trans (d.outerPartition.val.part_eq_of_mem
+      (part_mem_parts _ t) hu ▸ (d.label_outer u).symm)
 
 private theorem ArcPair.part_inner {n : ℕ} (d : ArcPair n)
     (t : Fin (d.b - d.a - 1)) :
     d.partition.part (d.inner t) = (d.innerPartition.val.part t).map d.inner.toEmbedding := by
-  classical
   ext x
-  rw [partition, Finpartition.mem_part_ofSetoid_iff_rel]
-  change d.label (d.inner t) = d.label x ↔ _
+  rw [mem_part]
   constructor
   · intro h
-    rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩
-    · simp [label_inner, label_left] at h
-    · simp [label_inner, label_right] at h
-    · simp [label_inner, label_outer] at h
-    · simp only [label_inner, Sum.inl.injEq, Sum.inr.injEq] at h
-      exact mem_map.mpr ⟨u, h ▸ mem_part_self d.innerPartition.val u, rfl⟩
+    rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;>
+      simp only [label_outer, label_left, label_right, label_inner, reduceCtorEq,
+        Sum.inl.injEq, Sum.inr.injEq] at h
+    exact mem_map_of_mem _ (h ▸ mem_part_self d.innerPartition.val u)
   · intro h
     obtain ⟨u, hu, rfl⟩ := mem_map.mp h
-    change d.label (d.inner t) = d.label (d.inner u)
-    rw [label_inner, label_inner]
-    congr 2
-    exact ((d.innerPartition.val.mem_part_iff_part_eq_part (mem_univ u) (mem_univ t)).mp hu).symm
+    exact (d.label_inner t).trans (d.innerPartition.val.part_eq_of_mem
+      (part_mem_parts _ t) hu ▸ (d.label_inner u).symm)
 
 private theorem ArcPair.part_left {n : ℕ} (d : ArcPair n) :
     d.partition.part d.left = {d.left} := by
-  classical
-  ext x
-  rw [partition, Finpartition.mem_part_ofSetoid_iff_rel, mem_singleton]
-  change d.label d.left = d.label x ↔ x = d.left
-  rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩
-  · simp
-  · simp only [label_left, label_right, Sum.inr.injEq, Bool.false_eq_true, false_iff]
-    intro h
-    have h := congrArg Fin.val h
-    exact (ne_of_gt d.hab) h
-  · simp only [label_left, label_outer, Sum.inr_ne_inl, false_iff]
-    intro h
-    have h := congrArg d.label h
-    simp [label_outer, label_left] at h
-  · simp only [label_left, label_inner, Sum.inr_ne_inl, false_iff]
-    intro h
-    have h := congrArg d.label h
-    simp [label_inner, label_left] at h
+  refine eq_singleton_iff_unique_mem.mpr ⟨mem_part_self _ _, fun x hx => ?_⟩
+  rw [mem_part] at hx
+  rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;>
+    simp [label_left, label_right, label_outer, label_inner] at hx ⊢
 
 private theorem ArcPair.part_right {n : ℕ} (d : ArcPair n) :
     d.partition.part d.right = {d.right} := by
-  classical
-  ext x
-  rw [partition, Finpartition.mem_part_ofSetoid_iff_rel, mem_singleton]
-  change d.label d.right = d.label x ↔ x = d.right
-  rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩
-  · simp only [label_right, label_left, Sum.inr.injEq, Bool.true_eq_false, false_iff]
-    intro h
-    have h := congrArg Fin.val h
-    exact (ne_of_lt d.hab) h
-  · simp
-  · simp only [label_right, label_outer, Sum.inr_ne_inl, false_iff]
-    intro h
-    have h := congrArg d.label h
-    simp [label_outer, label_right] at h
-  · simp only [label_right, label_inner, Sum.inr_ne_inl, false_iff]
-    intro h
-    have h := congrArg d.label h
-    simp [label_inner, label_right] at h
+  refine eq_singleton_iff_unique_mem.mpr ⟨mem_part_self _ _, fun x hx => ?_⟩
+  rw [mem_part] at hx
+  rcases d.cases x with rfl | rfl | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;>
+    simp [label_left, label_right, label_outer, label_inner] at hx ⊢
 
 private theorem ArcPair.same_arc {n : ℕ} (d : ArcPair n) {x y : Fin n}
     (hxy : x < y) (h : d.label x = d.label y) :
@@ -272,20 +241,11 @@ private theorem ArcPair.same_arc {n : ℕ} (d : ArcPair n) {x y : Fin n}
 
 private theorem ArcPair.noncrossing {n : ℕ} (d : ArcPair n) :
     IsNoncrossing d.partition := by
-  classical
   rintro ⟨a, b, c, e, hab, hbc, hce, hac, hbe, hne⟩
-  have rel (x y : Fin n) (h : d.partition.part x = d.partition.part y) :
-      d.label x = d.label y := by
-    have hm : x ∈ d.partition.part y := h ▸ mem_part_self d.partition x
-    exact (Finpartition.mem_part_ofSetoid_iff_rel.mp hm).symm
-  have neq : d.label a ≠ d.label b := by
-    intro h
-    apply hne
-    apply (d.partition.mem_part_iff_part_eq_part (mem_univ a) (mem_univ b)).mp
-    exact Finpartition.mem_part_ofSetoid_iff_rel.mpr h.symm
-  rcases d.same_arc (hab.trans hbc) (rel a c hac) with
+  have neq : d.label a ≠ d.label b := fun h => hne (d.part_eq_iff.mpr h)
+  rcases d.same_arc (hab.trans hbc) (d.part_eq_iff.mp hac) with
     ⟨u, w, rfl, rfl, huw⟩ | ⟨u, w, rfl, rfl, huw⟩ <;>
-    rcases d.same_arc (hbc.trans hce) (rel b e hbe) with
+    rcases d.same_arc (hbc.trans hce) (d.part_eq_iff.mp hbe) with
       ⟨v, z, rfl, rfl, hvz⟩ | ⟨v, z, rfl, rfl, hvz⟩
   · apply d.outerPartition.property
     refine ⟨u, v, w, z, d.outer.lt_iff_lt.mp hab, d.outer.lt_iff_lt.mp hbc,
@@ -308,7 +268,6 @@ private theorem ArcPair.noncrossing {n : ℕ} (d : ArcPair n) :
 
 private theorem ArcPair.marriageable {n : ℕ} (d : ArcPair n) :
     IsMarriageableSingles d.partition := by
-  classical
   refine ⟨d.left, d.right, ?_, d.part_left, d.part_right, ?_⟩
   · intro h
     exact (ne_of_lt d.hab) (congrArg Fin.val h)
@@ -324,15 +283,11 @@ private theorem ArcPair.marriageable {n : ℕ} (d : ArcPair n) :
         change d.b < d.a at hxy
         omega
       · exact (lt_irrefl _ hxy).elim
-    have rel (x y : Fin n) (h : d.partition.part x = d.partition.part y) :
-        d.label x = d.label y := by
-      have hm : x ∈ d.partition.part y := h ▸ mem_part_self d.partition x
-      exact (Finpartition.mem_part_ofSetoid_iff_rel.mp hm).symm
     rintro ⟨a, b, c, e, hab, hbc, hce, hac, hbe, hne⟩
     rcases hac with hac | ⟨ha, hc⟩ <;> rcases hbe with hbe | ⟨hb, he⟩
     · exact d.noncrossing ⟨a, b, c, e, hab, hbc, hce, hac, hbe, fun h => hne (Or.inl h)⟩
     · obtain ⟨rfl, rfl⟩ := ends b e hb he (hbc.trans hce)
-      rcases d.same_arc (hab.trans hbc) (rel a c hac) with
+      rcases d.same_arc (hab.trans hbc) (d.part_eq_iff.mp hac) with
         ⟨u, w, rfl, rfl, _⟩ | ⟨u, w, rfl, rfl, _⟩
       · have := d.outer_location w
         change d.a < (d.outer w).val at hbc
@@ -342,7 +297,7 @@ private theorem ArcPair.marriageable {n : ℕ} (d : ArcPair n) :
         change (d.inner u).val < d.a at hab
         omega
     · obtain ⟨rfl, rfl⟩ := ends a c ha hc (hab.trans hbc)
-      rcases d.same_arc (hbc.trans hce) (rel b e hbe) with
+      rcases d.same_arc (hbc.trans hce) (d.part_eq_iff.mp hbe) with
         ⟨v, z, rfl, rfl, _⟩ | ⟨v, z, rfl, rfl, _⟩
       · have := d.outer_location v
         change d.a < (d.outer v).val at hab
@@ -367,20 +322,10 @@ private theorem ArcPair.singleton_iff {n : ℕ} (d : ArcPair n)
     rcases d.cases x with rfl | rfl | ⟨t, rfl⟩ | ⟨t, rfl⟩
     · exact Or.inl rfl
     · exact Or.inr rfl
-    · exfalso
-      apply ho t
-      apply Finset.map_injective d.outer.toEmbedding
-      rw [part_outer] at h
-      change (d.outerPartition.val.part t).map d.outer.toEmbedding =
-        {d.outer.toEmbedding t} at h
-      simpa only [map_singleton] using h
-    · exfalso
-      apply hi t
-      apply Finset.map_injective d.inner.toEmbedding
-      rw [part_inner] at h
-      change (d.innerPartition.val.part t).map d.inner.toEmbedding =
-        {d.inner.toEmbedding t} at h
-      simpa only [map_singleton] using h
+    · exact (ho t (Finset.map_injective d.outer.toEmbedding
+        (((d.part_outer t).symm.trans h).trans (map_singleton _ _).symm))).elim
+    · exact (hi t (Finset.map_injective d.inner.toEmbedding
+        (((d.part_inner t).symm.trans h).trans (map_singleton _ _).symm))).elim
   · rintro (rfl | rfl)
     · exact d.part_left
     · exact d.part_right
@@ -433,24 +378,16 @@ private theorem ArcPair.build_injective {n : ℕ} (d e : ArcPair n)
       subst a'; subst b'
       have hp : (ArcPair.mk a b hab hbn P Q).partition =
           (ArcPair.mk a b hab hbn P' Q').partition := congrArg Subtype.val h
-      have hparts (t : Fin (n + a - b - 1)) : P.val.part t = P'.val.part t := by
-        have heq := congrArg (fun R : SetPartition n => R.part
-          ((ArcPair.mk a b hab hbn P Q).outer t)) hp
-        change (ArcPair.mk a b hab hbn P Q).partition.part
-          ((ArcPair.mk a b hab hbn P Q).outer t) =
-          (ArcPair.mk a b hab hbn P' Q').partition.part
-            ((ArcPair.mk a b hab hbn P' Q').outer t) at heq
-        rw [ArcPair.part_outer, ArcPair.part_outer] at heq
-        exact Finset.map_injective _ heq
-      have hparts' (t : Fin (b - a - 1)) : Q.val.part t = Q'.val.part t := by
-        have heq := congrArg (fun R : SetPartition n => R.part
-          ((ArcPair.mk a b hab hbn P Q).inner t)) hp
-        change (ArcPair.mk a b hab hbn P Q).partition.part
-          ((ArcPair.mk a b hab hbn P Q).inner t) =
-          (ArcPair.mk a b hab hbn P' Q').partition.part
-            ((ArcPair.mk a b hab hbn P' Q').inner t) at heq
-        rw [ArcPair.part_inner, ArcPair.part_inner] at heq
-        exact Finset.map_injective _ heq
+      have hparts (t : Fin (n + a - b - 1)) : P.val.part t = P'.val.part t :=
+        Finset.map_injective _ (((ArcPair.mk a b hab hbn P Q).part_outer t).symm.trans
+          ((congrArg (fun R : SetPartition n =>
+            R.part ((ArcPair.mk a b hab hbn P Q).outer t)) hp).trans
+              ((ArcPair.mk a b hab hbn P' Q').part_outer t)))
+      have hparts' (t : Fin (b - a - 1)) : Q.val.part t = Q'.val.part t :=
+        Finset.map_injective _ (((ArcPair.mk a b hab hbn P Q).part_inner t).symm.trans
+          ((congrArg (fun R : SetPartition n =>
+            R.part ((ArcPair.mk a b hab hbn P Q).inner t)) hp).trans
+              ((ArcPair.mk a b hab hbn P' Q').part_inner t)))
       have hP : P = P' := noncrossingPartition_eq_of_part_eq hparts
       have hQ : Q = Q' := noncrossingPartition_eq_of_part_eq hparts'
       subst P'; subst Q'
@@ -581,26 +518,17 @@ private theorem arcSources_lower_bound (n : ℕ) :
   rw [marriageableSinglesCount]
   apply card_le_card_of_injOn assemble
   · rintro ⟨i, j, P, Q⟩ hx
-    obtain ⟨hi, hrest⟩ := mem_sigma.mp hx
-    obtain ⟨hj, _⟩ := mem_sigma.mp hrest
-    obtain ⟨hi₀, hi₁⟩ := mem_Icc.mp hi
-    obtain ⟨hj₀, hj₁⟩ := mem_Icc.mp hj
+    simp only [arcSources, mem_coe, mem_sigma, mem_Icc] at hx
+    obtain ⟨⟨hi₀, hi₁⟩, ⟨hj₀, hj₁⟩, _⟩ := hx
     have hv : 1 ≤ i ∧ i ≤ n - 1 ∧ i + 1 ≤ j ∧ j ≤ n := ⟨hi₀, hi₁, hj₀, hj₁⟩
     apply mem_filter.mpr
     refine ⟨mem_univ _, ?_⟩
     rw [assemble, dite_eq_left hv]
     exact (sourcePair ⟨i, j, P, Q⟩ hv).marriageable
   · rintro ⟨i, j, P, Q⟩ hx ⟨k, l, R, S⟩ hy h
-    obtain ⟨hi, hrest⟩ := mem_sigma.mp hx
-    obtain ⟨hj, hpq⟩ := mem_sigma.mp hrest
-    obtain ⟨hP, hQ⟩ := mem_product.mp hpq
-    obtain ⟨hk, hrest⟩ := mem_sigma.mp hy
-    obtain ⟨hl, hrs⟩ := mem_sigma.mp hrest
-    obtain ⟨hR, hS⟩ := mem_product.mp hrs
-    obtain ⟨hi₀, hi₁⟩ := mem_Icc.mp hi
-    obtain ⟨hj₀, hj₁⟩ := mem_Icc.mp hj
-    obtain ⟨hk₀, hk₁⟩ := mem_Icc.mp hk
-    obtain ⟨hl₀, hl₁⟩ := mem_Icc.mp hl
+    simp only [arcSources, mem_coe, mem_sigma, mem_Icc, mem_product] at hx hy
+    obtain ⟨⟨hi₀, hi₁⟩, ⟨hj₀, hj₁⟩, hP, hQ⟩ := hx
+    obtain ⟨⟨hk₀, hk₁⟩, ⟨hl₀, hl₁⟩, hR, hS⟩ := hy
     have hv : 1 ≤ i ∧ i ≤ n - 1 ∧ i + 1 ≤ j ∧ j ≤ n := ⟨hi₀, hi₁, hj₀, hj₁⟩
     have hw : 1 ≤ k ∧ k ≤ n - 1 ∧ k + 1 ≤ l ∧ l ≤ n := ⟨hk₀, hk₁, hl₀, hl₁⟩
     simp only [assemble, dite_eq_left hv, dite_eq_left hw] at h

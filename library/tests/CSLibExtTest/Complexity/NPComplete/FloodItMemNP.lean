@@ -41,6 +41,6 @@ example : localCheck 2 3 1 (sample 0 2) (0, 0, 0, 0, 0) = false := by decide
 example : localCheck 2 3 0 (sample 1 2) (0, 1, 1, 1, 1) = false := by decide
 example : follows 2 (0, 0, 0, 0, 0) (1, 0, 1, 1, 1) = false := by decide
 
-example : floodItDec 3 ∈ Cslib.Complexity.NP := floodIt_mem_NP 3 le_rfl
+example : floodItDec 3 ∈ Cslib.Complexity.NP := floodIt_mem_NP 3
 
 end MetaMathlibExt.Complexity.NPComplete.FloodIt

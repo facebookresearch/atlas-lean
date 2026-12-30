@@ -16,7 +16,7 @@ $$
 
 ## Proof depends on
 
-- [Sine-series solution of the rectangular Dirichlet problem](sine-series-solution.md)
+- [Sine-series solution of the rectangular Dirichlet problem](sine-mode-superposition.md)
 
 ## Expansion
 

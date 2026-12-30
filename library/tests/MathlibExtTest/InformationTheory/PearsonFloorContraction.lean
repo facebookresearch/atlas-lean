@@ -14,5 +14,5 @@ open InformationTheory
 -- The quadratic generator itself has unit remainder coefficient and zero linear term.
 example (q : Bool → ℝ) (hq : ∀ x, 0 < q x) (qn : ∑ x, q x = 1) (c : ℝ) :=
   pearson_floor_contraction q (fun x y : Bool => if x = y then 1 else 0) hq qn
-    (by intro x y; split <;> norm_num) (by simp) (fun z => (z - 1)^2) (fun _ => 1)
+    (by simp) (fun z => (z - 1)^2) (fun _ => 1)
     0 c (by intro h; ring) continuousAt_const (by norm_num)

@@ -21,11 +21,22 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
+- [Binary relation as a set of ordered pairs](../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
+- [Preimage of a set under a relation](../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/preimage-of-a-set-under-a-relation.md)
+- [Separation by a finite real distance](../../../../Topology/metric-spaces/metric-spaces/separation-by-a-finite-real-distance.md)
+- [Discrete-time dynamical system (input-driven state-update map)](discrete-time-dynamical-system.md)
+- [Maximal controlled invariant set and safety controllers on finite systems](maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
+- [Closed-loop composition of plant and controller as discrete dynamics](closed-loop-composition-of-plant-and-controller-as-discrete.md)
 - [epsilon-approximate simulation between metric discrete systems](epsilon-approximate-simulation-between-metric-discrete-syste.md)
+
+## Proof depends on
+
+- [Reachable sets, forward invariants and safety for discrete dynamics](reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
 
 ## Related topics
 
-- [Maximal controlled invariant set and safety controllers on finite systems](maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
+- [Trajectory](trajectory.md)
+- [Observations](observations.md)
 
 ## Sources
 

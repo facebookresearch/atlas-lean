@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DGAlgebraCosimplicialResolution
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuli
 public import MathlibExt.AlgebraicGeometry.DerivedOpenSubstacks
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuliTangentModels
@@ -52,25 +53,9 @@ universe u
 def_wanted dg_cosimplicial_resolution (k : Type u) [CommRing k] (T : DGCat k) :
   DGFrame k T
 
-/-- DG-algebra frames use the actual cochain-map and degreewise-surjective model tests. -/
-def_wanted dg_algebra_cosimplicial_resolution (k : Type u) [CommRing k]
-    (A : MathlibExt.Algebra.Homology.DGCyclicBarModels.DGAlgebra k) : AlgebraFrame k A
-
 /-- Strictify the actual coefficient-perfect categories with normalized coherent scalar units. -/
 def_wanted strict_perfect_scalar_system (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) : StrictPerfectSystem N S
-
-/-- The native source frame computes a Kan mapping space into a fibrant enhanced DG category. -/
-theorem_wanted dg_cosimplicial_mapping_kan (k : Type u) [CommRing k]
-    (T : DGCat k) (R : DGFrame k T) (D : LargeDGCategory k) :
-  SSet.KanComplex (dgMapping R D)
-
-/-- The actual perfect realization induces the native derived DG mapping-space comparison. -/
-theorem_wanted dg_moduli_native_perfect_comparison (k : Type u) [CommRing k]
-    (T : DGCat k) (R : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (P : StrictPerfectSystem N S) (A : SAlg k) :
-  WeakEquivalence (nativePerfComparison R P A)
 
 /-- Assemble the exact computed M_T as a derived étale stack with its actual augmentation. -/
 def_wanted dg_moduli_etale_stack_model (k : Type u) [CommRing k]

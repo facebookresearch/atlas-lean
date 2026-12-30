@@ -10,14 +10,6 @@ For a probability measure $R$ on $\mathcal F$, write $R \lll \mathcal P$ if $R \
 
 $$\pi(f) = \inf\{x \in \mathbb R : x + H \cdot \Delta S \ge f\ \mathcal P\text{-q.s. for some } H \in \mathbb R^d\}, \qquad \inf \emptyset = +\infty.$$
 
-## Depends on
-
-- [Probability measures](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-This page gives a definition; there is no proof.
-
 ## Sources
 
 - B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 3, the one-period setting at the start of Section 3 (PDF pp. 12–13), with the notation of Section 1.1 (polar sets, quasi-sure, the convention (1.1)).

@@ -667,9 +667,6 @@ over-dispersions and `π = Q(ε^A - ε^B > 0)`, the statistic `2 max{π, 1 - π}
 the zero-tolerance differential variability test. -/
 def signStatistic (Q : Measure (ℝ × ℝ)) : ℝ := 2 * max (upProb Q) (1 - upProb Q) - 1
 
-private lemma measurableSet_tail (ψ₀ : ℝ) : MeasurableSet {p : ℝ × ℝ | ψ₀ < |p.1 - p.2|} :=
-  measurableSet_lt measurable_const (by fun_prop)
-
 private lemma measurableSet_ties : MeasurableSet {p : ℝ × ℝ | p.1 = p.2} :=
   measurableSet_eq_fun measurable_fst measurable_snd
 

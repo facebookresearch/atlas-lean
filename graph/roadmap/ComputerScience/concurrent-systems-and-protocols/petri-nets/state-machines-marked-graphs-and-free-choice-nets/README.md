@@ -22,6 +22,6 @@ Efficient structure theory for three classes of nets: liveness, boundedness and 
 - [Non-liveness of free-choice nets is NP-complete](non-liveness-of-free-choice-nets-is-np-complete.md)
 - [S-components of a net](s-components.md)
 - [S-component covers and boundedness](s-component-bounds/README.md)
-- [Rank theorem for free-choice nets](rank-theorem-for-free-choice-nets.md)
+- [The rank theorem for free-choice nets](rank-theorem/README.md)
 - [Reachability in live and bounded free-choice nets is NP-hard](reachability-in-live-bounded-free-choice-nets-is-np-hard.md)
 - [Reachability in live, bounded and cyclic free-choice nets](cyclic-free-choice-net-reachability/README.md)

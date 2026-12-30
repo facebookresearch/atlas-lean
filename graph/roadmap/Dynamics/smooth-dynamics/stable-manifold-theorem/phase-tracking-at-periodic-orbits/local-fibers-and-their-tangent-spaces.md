@@ -20,10 +20,12 @@ Locally each fiber is a graph over a neighborhood of zero in its tangent space, 
 - [Floquet transformation to a constant-coefficient system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-transformation-to-a-constant-coefficient-system.md)
 - [Differentiability in the initial point](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions-initial.md): the derivative in the initial state solves the variational equation along $q$. Translation by $q(t)$ gives $f(q(t)+y)-f(q(t))$; subtracting $Df(q(t))y$ from this translated field gives the periodic remainder whose value and derivative in $y$ vanish at zero.
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the linear solution operator transports the stable and unstable directions from one phase to the next. After the Floquet change of variables, the fixed-point graph construction is applied to a periodic nonlinear term, whose time estimates need only be uniform over one period.
+- [Uniform smallness of the nonlinear remainder along a periodic orbit](uniform-smallness-of-the-periodic-remainder.md)
 
 ## Expansion
 
-Attach the periodic modification of the stable graph construction of §9.2 used in Theorem 12.8, p. 320.
+
+The periodic remainder lemma gives the equation in coordinates centered on the orbit and the derivative bound uniform in phase. It remains to spell out the periodic modification of the §9.2 fixed-point construction after the Floquet change of variables, including the treatment of the neutral direction, the smooth dependence of the local graphs on phase, and the vanishing of their graph derivatives at zero.
 
 ## Related topics
 

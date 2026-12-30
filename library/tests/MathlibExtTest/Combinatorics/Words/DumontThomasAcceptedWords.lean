@@ -27,18 +27,18 @@ private theorem letterMap_isSubstitution : IsSubstitution letterMap := by
 -- At depth one the only pair is read directly from the seed's image.
 example : ∃ s, IsLetterAdmissibleSequence letterMap false s 0 ∧ (s 0).1.length = 1 := by
   obtain ⟨s, hs, hdigit⟩ := exists_letterAdmissibleSequence_of_accepted
-    letterMap letterMap_isSubstitution 1 (by decide) false (fun _ => 1) (by decide)
+    letterMap 1 (by decide) false (fun _ => 1) (by decide)
   exact ⟨s, hs, hdigit 0 (by decide)⟩
 
 -- Reading [1, 0] visits true then false; [0, 1] would visit false then true.
 example : ∃ s, IsLetterAdmissibleSequence letterMap false s 1 ∧
     (s 0).1.length = 0 ∧ (s 1).1.length = 1 ∧ (s 0).2 = false ∧ (s 1).2 = true := by
   obtain ⟨s, hs, hdigit⟩ := exists_letterAdmissibleSequence_of_accepted
-    letterMap letterMap_isSubstitution 2 (by decide) false id (by decide)
+    letterMap 2 (by decide) false id (by decide)
   have h₀ : (s 0).1.length = 0 := hdigit 0 (by decide)
   have h₁ : (s 1).1.length = 1 := hdigit 1 (by decide)
   have hrun := substitutionAutomaton_admissibleSequence
-    letterMap letterMap_isSubstitution 2 (by decide) false s hs
+    letterMap 2 (by decide) false s hs
   have ha₀ := hrun 0 (by decide)
   have ha₁ := hrun 1 (by decide)
   change substitutionAutomaton letterMap false [(s 1).1.length, (s 0).1.length] = _ at ha₀

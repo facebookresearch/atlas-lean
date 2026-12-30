@@ -1,10 +1,13 @@
 # Domination graph of a candidate
 
-Given a ranking profile $\sigma$ over candidates $C$ for voters $V$, let $\mathrm{top}(v)$ be the first choice of voter $v$. The domination graph of a candidate $a$ is the bipartite graph $G_\sigma(a)$ with two copies of $V$ as its sides and an edge between $v$ (left) and $v'$ (right) if and only if $v$ ranks $a$ at least as high as $\mathrm{top}(v')$, i.e. $a = \mathrm{top}(v')$ or $a \succ_v \mathrm{top}(v')$.
+Let $C$ be a finite nonempty set of candidates and $V$ any set of voters, possibly empty.
+A ranking profile $\sigma$ assigns each voter $v$ a strict total order $\succ_v$ on $C$.
+Write $\mathrm{top}(v)$ for the candidate that $v$ ranks first.
 
-## Depends on
-
-- [Preference profile (Arrow's theorem)](../../arrow-s-impossibility-theorem/profile.md)
+For $a \in C$, the domination graph $G_\sigma(a)$ is the bipartite graph on two copies of $V$.
+A voter $v$ on the left is adjacent to a voter $v'$ on the right if and only if $v$ ranks $a$
+at least as high as $\mathrm{top}(v')$, that is, $a = \mathrm{top}(v')$ or
+$a \succ_v \mathrm{top}(v')$. No edge joins two vertices on the same side.
 
 ## Sources
 

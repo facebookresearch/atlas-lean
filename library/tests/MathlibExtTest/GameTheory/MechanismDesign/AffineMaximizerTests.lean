@@ -82,6 +82,31 @@ example : IsAffineMaximizer rule := by
   unfold weights
   split <;> norm_num
 
+example : IsWeightedGrovesMechanism rule
+    (weightedGrovesPayment weights offset (fun _ _ ↦ 5) rule) := by
+  refine ⟨weights, offset, fun _ _ ↦ 5, ?_, ⟨0, by norm_num [weights]⟩, maximizes,
+    fun _ _ _ ↦ rfl, rfl⟩
+  intro i
+  unfold weights
+  split <;> norm_num
+
+-- Positive weights must witness the affine choice even when there are no payments to check.
+example : ¬ IsWeightedGrovesMechanism (ι := Empty) (fun _ ↦ first) (fun _ _ ↦ 0) := by
+  rintro ⟨_, _, _, _, ⟨i, _⟩, _⟩
+  exact i.elim
+
+-- With one outcome and one agent, charging the reported value would require a pivot
+-- that changes with the agent's own report.
+example : ¬ IsWeightedGrovesMechanism (ι := Unit) (S := (Set.univ : Set Unit))
+    (fun _ ↦ ⟨(), trivial⟩) (fun v i ↦ v i ()) := by
+  rintro ⟨w, c, h, -, -, -, hh, hp⟩
+  let v : Unit → Unit → ℝ := fun _ _ ↦ 0
+  have h₀ := congrFun (congrFun hp v) ()
+  have h₁ := congrFun (congrFun hp (Function.update v () (fun _ ↦ 1))) ()
+  simp only [weightedGrovesPayment, hh () v, VCG.othersWelfare, Finset.univ_unique,
+    Finset.erase_singleton, Finset.sum_empty, Function.update_self] at h₀ h₁
+  exact zero_ne_one (h₀.trans h₁.symm)
+
 example : weights 0 * (valuations 0 (rule valuations : Fin 3) -
     weightedGrovesPayment weights offset (fun _ _ ↦ 5) rule valuations 0) = -4 := by
   rw [weight_mul_utility_eq_score_sub_pivot _ _ _ _ _ _ (by norm_num [weights]), chosen, scores.2]
@@ -120,6 +145,16 @@ example : IsAffineMaximizer firstAgentChoice := by
       unfold firstAgentChoice
       split_ifs <;> cases b <;> simp <;> linarith
     simpa [affineScore, VCG.welfare, weightedProfile, Fin.sum_univ_two] using h
+
+-- The ignored agent could overturn the tie at the first agent's zero report if its
+-- weight were positive, no matter which payments and offsets were chosen.
+example (p : (Fin 2 → Bool → ℝ) → Fin 2 → ℝ) : ¬ IsWeightedGrovesMechanism firstAgentChoice p := by
+  rintro ⟨w, c, _, hw, -, hmax, -⟩
+  let x := (c ⟨true, trivial⟩ - c ⟨false, trivial⟩ + 1) / w 1
+  have hm := hmax (fun i a ↦ if i = 1 ∧ a = false then x else 0) ⟨false, trivial⟩
+  norm_num [firstAgentChoice, affineScore, VCG.welfare, weightedProfile, Fin.sum_univ_two,
+    x, mul_div_cancel₀ _ (hw 1).ne'] at hm
+  linarith
 
 -- Maximizing a difference of valuations allows the second agent to count negatively, unlike
 -- an affine maximizer. The two profiles reverse which outcome both agents strictly prefer.

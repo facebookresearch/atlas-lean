@@ -8,3 +8,7 @@ consecutive zeros `x < y < z` of `f'`, the gap `[x, y]` is at most `[y, z]` when
 left of it.
 
 Its resolution: [Bálint's theorem on gaps between critical points](critical-gaps-increase-outward-holds.md).
+
+## Sources
+
+- [T. F. Bloom, *Erdős Problems* (Problem #1114)](<https://www.erdosproblems.com/1114>) (not read; unverified).

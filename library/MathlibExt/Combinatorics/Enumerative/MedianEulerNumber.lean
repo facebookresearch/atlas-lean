@@ -620,17 +620,6 @@ private theorem me_seidel_diag_zero (n : ℕ) :
   rw [he] at h
   linarith
 
--- Corollary: first row in terms of the initial row.
-private theorem me_seidel_zero_left (m : ℕ) :
-    eulerSeidelMatrix medianEulerInitialRow 0 m
-    = (-1 : ℤ) ^ (m + 1) * medianEulerInitialRow m := by
-  have h := me_seidel_antisymm_inst 0 m
-  have hS0 : eulerSeidelMatrix medianEulerInitialRow m 0
-      = medianEulerInitialRow m := rfl
-  have e : 0 + m + 1 = m + 1 := by omega
-  rw [e, hS0] at h
-  exact h
-
 -- Helper: the sign twist of one Riccati summand.
 private theorem me_sign_factor (n k : ℕ) (hkn : k ≤ n) :
     (-1 : ℤ) ^ ((n + 1) / 2) * ((-1 : ℤ) ^ k + (-1 : ℤ) ^ n)

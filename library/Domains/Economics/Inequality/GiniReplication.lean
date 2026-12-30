@@ -78,14 +78,6 @@ theorem biasCorrectedGini_eq_mul_gini (x : ι → ℝ) (hn : 2 ≤ Fintype.card 
     Fintype.card ι * (2 * ((Fintype.card ι : ℝ) - 1) * ∑ i, x i) by ring,
     mul_div_mul_left _ _ hn0]
 
-/-- For a finite population of `n ≥ 2` real incomes `x` and a common factor `t > 0`,
- `biasCorrectedGini (t • x) = biasCorrectedGini x`: both the ordered sum of absolute
- differences and its denominator `2 (n - 1) ∑ i, x i` scale by `t`. Nonnegative incomes
- and positive mean are needed for the income-index interpretation, not for this identity. -/
-theorem biasCorrectedGini_smul (x : ι → ℝ) (hn : 2 ≤ Fintype.card ι) {t : ℝ} (ht : 0 < t) :
-    biasCorrectedGini (t • x) hn = biasCorrectedGini x hn := by
-  rw [biasCorrectedGini_eq_mul_gini, gini_smul x ht, biasCorrectedGini_eq_mul_gini]
-
 /-- Duplicating the two incomes `(0, 1)` to `(0, 0, 1, 1)` changes the bias-corrected Gini
  from `1` to `2/3`. With the ordered-pair normalization `2 (n - 1) ∑ i, x i`, the respective
  numerators are `2` and `8` and denominators `2` and `12`. Thus this normalization fails

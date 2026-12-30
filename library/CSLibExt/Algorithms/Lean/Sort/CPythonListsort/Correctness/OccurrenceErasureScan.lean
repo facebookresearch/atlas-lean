@@ -154,154 +154,87 @@ theorem eraseOccurrenceForceCollapseIndex
       forceCollapseIndex? state := by
   simp [forceCollapseIndex?, eraseOccurrenceMergeState]
 
+private theorem eraseOccurrenceAfterTrim
+    (state : MergeState (Occurrence alpha) nu) (trim : GallopResult)
+    (len remaining : Nat) {next : Option (MergeAtPreparation alpha nu)}
+    {tagged : Option (MergeAtPreparation (Occurrence alpha) nu)}
+    (hnext : next = tagged.map eraseOccurrenceMergeAtPreparation) :
+    (if trim.fuelExhausted then some (.finished ⟨eraseOccurrenceMergeState state, -1, true⟩)
+     else if len < trim.index then none
+     else if remaining = 0 then some (.finished ⟨eraseOccurrenceMergeState state, 0, false⟩)
+     else next) =
+      (if trim.fuelExhausted then some (.finished ⟨state, -1, true⟩)
+       else if len < trim.index then none
+       else if remaining = 0 then some (.finished ⟨state, 0, false⟩)
+       else tagged).map eraseOccurrenceMergeAtPreparation := by
+  rw [hnext]
+  split_ifs <;> rfl
+
 theorem eraseOccurrencePrepareMergeAt
     (lt : BoolComparator alpha)
     (state : MergeState (Occurrence alpha) nu) (i : Nat)
     (hcompare : state.key_compare = occurrenceComparator lt) :
     prepareMergeAt? (eraseOccurrenceMergeState state) i =
       (prepareMergeAt? state i).map eraseOccurrenceMergeAtPreparation := by
-  simp only [eraseOccurrenceMergeState]
   unfold prepareMergeAt?
+  rw [eraseOccurrenceMergeState_pending]
   by_cases hposition :
       2 ≤ state.pending.size ∧
         (i + 2 = state.pending.size ∨ i + 3 = state.pending.size)
-  · rw [if_pos hposition, if_pos hposition]
-    cases hleft : state.pending[i]? with
-    | none => simp
+  · rw [ite_eq_left hposition, ite_eq_left hposition]
+    cases state.pending[i]? with
+    | none => simp only [mergeAt_bindOptionAcross_none, Option.map_none]
     | some left =>
-        simp only [mergeAt_bindOptionAcross_some]
-        cases hright : state.pending[i + 1]? with
-        | none => simp
+        rw [mergeAt_bindOptionAcross_some, mergeAt_bindOptionAcross_some]
+        cases state.pending[i + 1]? with
+        | none => simp only [mergeAt_bindOptionAcross_none, Option.map_none]
         | some right =>
-            simp only [mergeAt_bindOptionAcross_some]
+            rw [mergeAt_bindOptionAcross_some, mergeAt_bindOptionAcross_some]
             by_cases hgeometry :
                 (0 : PySSize).slt left.len ∧
                   (0 : PySSize).slt right.len ∧
                   left.base + left.len.toNat = right.base
-            · rw [if_pos hgeometry, if_pos hgeometry]
-              simp only [combinePendingAt_eq]
-              let call : MergeState (Occurrence alpha) nu :=
+            · rw [ite_eq_left hgeometry, ite_eq_left hgeometry]
+              simp only [combinePendingAt_eq, eraseOccurrenceMergeState_pending,
+                eraseOccurrenceMergeState_setPending]
+              set call : MergeState (Occurrence alpha) nu :=
                 { state with
                   pending :=
                     (state.pending.setIfInBounds i
                       { left with len := left.len + right.len }).eraseIdxIfInBounds
                         (i + 1) }
-              have heraseCall :
-                  { eraseOccurrenceMergeState state with
-                    pending :=
-                      (state.pending.setIfInBounds i
-                        { left with len := left.len + right.len }).eraseIdxIfInBounds
-                          (i + 1) } = eraseOccurrenceMergeState call := rfl
-              have heraseCall' := heraseCall
-              simp only [eraseOccurrenceMergeState] at heraseCall'
-              rw [heraseCall']
-              have hcallCompare :
-                  call.key_compare = occurrenceComparator lt := hcompare
-              have hcallData : call.data = state.data := rfl
-              rw [← hcallData]
-              rw [eraseOccurrenceSlice_read]
-              cases hfirst : call.data.read? (Int.ofNat right.base) with
-              | none => simp
+              have hcallCompare : call.key_compare = occurrenceComparator lt := hcompare
+              rw [eraseOccurrenceMergeState_data, eraseOccurrenceSlice_read]
+              cases call.data.read? (Int.ofNat right.base) with
+              | none => rfl
               | some firstB =>
-                  simp only [Option.map_some]
-                  have hgallopRight :
-                      gallopRight? (eraseOccurrenceMergeState call)
-                          (eraseOccurrenceSlice call.data)
-                          (Int.ofNat left.base) firstB.key.value
-                          left.len.toNat 0 =
-                        gallopRight? call call.data (Int.ofNat left.base)
-                          firstB.key left.len.toNat 0 := by
-                    simpa [call] using
-                      (eraseOccurrenceGallopRight lt call call.data
-                        (Int.ofNat left.base) firstB.key left.len.toNat 0
-                        hcallCompare)
-                  simp only [eraseOccurrenceEntry_key]
-                  simp only [eraseOccurrenceMergeState] at hgallopRight
-                  rw [hgallopRight]
-                  cases htrimA : gallopRight? call call.data
-                      (Int.ofNat left.base) firstB.key left.len.toNat 0 with
-                  | none => simp
+                  simp only [Option.map_some, eraseOccurrenceEntry_key]
+                  rw [eraseOccurrenceGallopRight lt call call.data _ firstB.key _ _ hcallCompare]
+                  cases gallopRight? call call.data (Int.ofNat left.base) firstB.key
+                      left.len.toNat 0 with
+                  | none => simp only [mergeAt_bindOptionAcross_none, Option.map_none]
                   | some trimA =>
-                      simp only [mergeAt_bindOptionAcross_some]
-                      by_cases htrimAFuel : trimA.fuelExhausted
-                      · simp [htrimAFuel, eraseOccurrenceMergeAtPreparation,
-                          eraseOccurrenceMergeAtResult,
-                          eraseOccurrenceMergeState, call]
-                      · rw [if_neg htrimAFuel, if_neg htrimAFuel]
-                        by_cases htrimABounds : left.len.toNat < trimA.index
-                        · simp [htrimABounds]
-                        · rw [if_neg htrimABounds, if_neg htrimABounds]
-                          by_cases hemptyA : left.len.toNat - trimA.index = 0
-                          · simp [hemptyA,
-                              eraseOccurrenceMergeAtPreparation,
-                              eraseOccurrenceMergeAtResult,
-                              eraseOccurrenceMergeState, call]
-                          · rw [if_neg hemptyA, if_neg hemptyA]
-                            rw [eraseOccurrenceSlice_read]
-                            cases hlast : call.data.read?
-                                (Int.ofNat
-                                  (left.base + trimA.index +
-                                    (left.len.toNat - trimA.index) - 1)) with
-                            | none => simp
-                            | some lastA =>
-                                simp only [Option.map_some]
-                                have hgallopLeft :
-                                    gallopLeft?
-                                        (eraseOccurrenceMergeState call)
-                                        (eraseOccurrenceSlice call.data)
-                                        (Int.ofNat right.base) lastA.key.value
-                                        right.len.toNat
-                                        (right.len.toNat - 1) =
-                                      gallopLeft? call call.data
-                                        (Int.ofNat right.base) lastA.key
-                                        right.len.toNat
-                                        (right.len.toNat - 1) := by
-                                  simpa [call] using
-                                    (eraseOccurrenceGallopLeft lt call call.data
-                                      (Int.ofNat right.base) lastA.key
-                                      right.len.toNat (right.len.toNat - 1)
-                                      hcallCompare)
-                                simp only [eraseOccurrenceEntry_key]
-                                simp only [eraseOccurrenceMergeState] at hgallopLeft
-                                rw [hgallopLeft]
-                                cases htrimB : gallopLeft? call call.data
-                                    (Int.ofNat right.base) lastA.key
-                                    right.len.toNat (right.len.toNat - 1) with
-                                | none => simp
-                                | some trimB =>
-                                    simp only [mergeAt_bindOptionAcross_some]
-                                    by_cases htrimBFuel : trimB.fuelExhausted
-                                    · simp [htrimBFuel,
-                                        eraseOccurrenceMergeAtPreparation,
-                                        eraseOccurrenceMergeAtResult,
-                                        eraseOccurrenceMergeState, call]
-                                    · rw [if_neg htrimBFuel,
-                                        if_neg htrimBFuel]
-                                      by_cases htrimBBounds :
-                                          right.len.toNat < trimB.index
-                                      · simp [htrimBBounds]
-                                      · rw [if_neg htrimBBounds,
-                                          if_neg htrimBBounds]
-                                        by_cases hemptyB : trimB.index = 0
-                                        · simp [hemptyB,
-                                            eraseOccurrenceMergeAtPreparation,
-                                            eraseOccurrenceMergeAtResult,
-                                            eraseOccurrenceMergeState, call]
-                                        · rw [if_neg hemptyB, if_neg hemptyB]
-                                          by_cases hlo :
-                                              left.len.toNat - trimA.index ≤
-                                                trimB.index
-                                          · simp [hlo,
-                                              eraseOccurrenceMergeAtPreparation,
-                                              eraseOccurrenceMergeAtCall,
-                                              eraseOccurrenceMergeState, call]
-                                          · simp [hlo,
-                                              eraseOccurrenceMergeAtPreparation,
-                                              eraseOccurrenceMergeAtCall,
-                                              eraseOccurrenceMergeState, call]
-            · rw [if_neg hgeometry, if_neg hgeometry]
-              rfl
-  · simp [hposition]
+                      simp only [mergeAt_bindOptionAcross_some, mergeAtOutOfFuel_eq,
+                        mergeAtSuccess_eq]
+                      apply eraseOccurrenceAfterTrim call trimA left.len.toNat
+                        (left.len.toNat - trimA.index)
+                      rw [eraseOccurrenceSlice_read]
+                      cases call.data.read? (Int.ofNat (left.base + trimA.index +
+                          (left.len.toNat - trimA.index) - 1)) with
+                      | none => rfl
+                      | some lastA =>
+                          simp only [Option.map_some, eraseOccurrenceEntry_key]
+                          rw [eraseOccurrenceGallopLeft lt call call.data _ lastA.key _ _
+                            hcallCompare]
+                          cases gallopLeft? call call.data (Int.ofNat right.base) lastA.key
+                              right.len.toNat (right.len.toNat - 1) with
+                          | none => simp only [mergeAt_bindOptionAcross_none, Option.map_none]
+                          | some trimB =>
+                              simp only [mergeAt_bindOptionAcross_some]
+                              apply eraseOccurrenceAfterTrim call trimB right.len.toNat trimB.index
+                              split <;> rfl
+            · rw [ite_eq_right hgeometry, ite_eq_right hgeometry, Option.map_none]
+  · rw [ite_eq_right hposition, ite_eq_right hposition, Option.map_none]
 
 theorem eraseOccurrenceFinishMergeAtPreparation
     (lt : BoolComparator alpha)
@@ -420,6 +353,22 @@ theorem eraseOccurrenceFailFromCollapse
         eraseOccurrenceListSortImplResult := by
   simp [failFromCollapse?]
 
+private theorem eraseOccurrenceAfterMerge
+    {lt : BoolComparator alpha} {state : MergeState (Occurrence alpha) nu} {i : Nat}
+    {merged : MergeAtResult (Occurrence alpha) nu}
+    (hcompare : state.key_compare = occurrenceComparator lt)
+    (hmerge : mergeAt? state i = some merged)
+    {β γ : Type*} {erase : β → γ} {next : Option γ} {tagged : Option β}
+    {failure : γ} {failed : β}
+    (hnext : merged.state.key_compare = occurrenceComparator lt → next = tagged.map erase)
+    (hfail : failure = erase failed) :
+    (if merged.returnCode = 0 ∧ !merged.fuelExhausted then next else some failure) =
+      (if merged.returnCode = 0 ∧ !merged.fuelExhausted then tagged else some failed).map
+        erase := by
+  split
+  · exact hnext ((mergeAt?_key_compare_of_eq_some state i merged hmerge).trans hcompare)
+  · exact congrArg some hfail
+
 private theorem eraseOccurrenceFoundNewRunLoop_of_mergeAt
     (lt : BoolComparator alpha) (fuel : Nat)
     (state : MergeState (Occurrence alpha) nu) (power : Nat)
@@ -436,61 +385,27 @@ private theorem eraseOccurrenceFoundNewRunLoop_of_mergeAt
       simp [foundNewRunLoop?, foundNewRunOutOfFuel_eq,
         eraseOccurrenceFoundNewRunResult, eraseOccurrenceMergeState]
   | succ fuel ih =>
-      simp only [eraseOccurrenceMergeState]
-      simp only [foundNewRunLoop?]
-      by_cases hdepth : 1 < state.pending.size
-      · rw [if_pos hdepth, if_pos hdepth]
-        cases hpreceding : state.pending[state.pending.size - 2]? with
-        | none => simp
+      simp only [foundNewRunLoop?, foundNewRunSuccess_eq]
+      rw [eraseOccurrenceMergeState_pending, eraseOccurrenceSetTopPower]
+      split
+      · cases state.pending[state.pending.size - 2]? with
+        | none => rfl
         | some preceding =>
             simp only
-            cases hpower : preceding.power with
-            | none => simp
+            cases preceding.power with
+            | none => rfl
             | some precedingPower =>
                 simp only
-                by_cases hcollapse : power < precedingPower
-                · rw [if_pos hcollapse, if_pos hcollapse]
-                  have heraseMerge := hmergeAt state
-                    (state.pending.size - 2) hcompare
-                  simp only [eraseOccurrenceMergeState] at heraseMerge
-                  rw [heraseMerge]
-                  cases hmerge : mergeAt? state
-                      (state.pending.size - 2) with
-                  | none => simp
+                split
+                · rw [hmergeAt state _ hcompare]
+                  cases hmerge : mergeAt? state (state.pending.size - 2) with
+                  | none => rfl
                   | some merged =>
-                      simp only [Option.map_some,
-                        eraseOccurrenceMergeAtResult_returnCode,
-                        eraseOccurrenceMergeAtResult_fuelExhausted]
-                      simp only [eraseOccurrenceMergeAtResult]
-                      split
-                      · rename_i hok
-                        simp only [hok]
-                        apply ih
-                        exact
-                          (mergeAt?_key_compare_of_eq_some state
-                            (state.pending.size - 2) merged hmerge).trans
-                            hcompare
-                      · rename_i hok
-                        simp only [hok, if_false]
-                        simp [foundNewRunFromMergeAt_eq,
-                          eraseOccurrenceFoundNewRunResult]
-                · rw [if_neg hcollapse, if_neg hcollapse]
-                  have heraseSet := eraseOccurrenceSetTopPower power state
-                  simp only [eraseOccurrenceMergeState] at heraseSet
-                  rw [heraseSet]
-                  cases hset : setTopPower? state power with
-                  | none => simp
-                  | some updated =>
-                      simp [foundNewRunSuccess_eq,
-                        eraseOccurrenceFoundNewRunResult]
-      · rw [if_neg hdepth, if_neg hdepth]
-        have heraseSet := eraseOccurrenceSetTopPower power state
-        simp only [eraseOccurrenceMergeState] at heraseSet
-        rw [heraseSet]
-        cases hset : setTopPower? state power with
-        | none => simp
-        | some updated =>
-            simp [foundNewRunSuccess_eq, eraseOccurrenceFoundNewRunResult]
+                      simp only [Option.map_some, eraseOccurrenceMergeAtResult,
+                        foundNewRunFromMergeAt_eq]
+                      exact eraseOccurrenceAfterMerge hcompare hmerge (ih merged.state) rfl
+                · cases setTopPower? state power <;> rfl
+      · cases setTopPower? state power <;> rfl
 
 private theorem eraseOccurrenceFoundNewRun_of_mergeAt
     (lt : BoolComparator alpha)
@@ -544,39 +459,20 @@ private theorem eraseOccurrenceMergeForceCollapseLoop_of_mergeAt
       simp only [mergeForceCollapseLoop?]
       split <;> rfl
   | succ fuel ih =>
-      simp only [eraseOccurrenceMergeState]
-      simp only [mergeForceCollapseLoop?]
-      by_cases hdepth : 1 < state.pending.size
-      · rw [if_pos hdepth, if_pos hdepth]
-        have heraseIndex := eraseOccurrenceForceCollapseIndex state
-        simp only [eraseOccurrenceMergeState] at heraseIndex
-        rw [heraseIndex]
-        cases hindex : forceCollapseIndex? state with
-        | none => simp
+      simp only [mergeForceCollapseLoop?, eraseOccurrenceMergeState_pending,
+        eraseOccurrenceForceCollapseIndex]
+      split
+      · cases forceCollapseIndex? state with
+        | none => rfl
         | some i =>
             simp only
-            have heraseMerge := hmergeAt state i hcompare
-            simp only [eraseOccurrenceMergeState] at heraseMerge
-            rw [heraseMerge]
+            rw [hmergeAt state i hcompare]
             cases hmerge : mergeAt? state i with
-            | none => simp
+            | none => rfl
             | some merged =>
-                simp only [Option.map_some,
-                  eraseOccurrenceMergeAtResult_returnCode,
-                  eraseOccurrenceMergeAtResult_fuelExhausted]
-                simp only [eraseOccurrenceMergeAtResult]
-                split
-                · rename_i hok
-                  simp only [hok]
-                  apply ih
-                  exact
-                    (mergeAt?_key_compare_of_eq_some state i merged
-                      hmerge).trans hcompare
-                · rename_i hok
-                  simp only [hok, if_false]
-                  rfl
-      · rw [if_neg hdepth, if_neg hdepth]
-        rfl
+                simp only [Option.map_some, eraseOccurrenceMergeAtResult]
+                exact eraseOccurrenceAfterMerge hcompare hmerge (ih merged.state) rfl
+      · rfl
 
 private theorem eraseOccurrenceMergeForceCollapse_of_mergeAt
     (lt : BoolComparator alpha)

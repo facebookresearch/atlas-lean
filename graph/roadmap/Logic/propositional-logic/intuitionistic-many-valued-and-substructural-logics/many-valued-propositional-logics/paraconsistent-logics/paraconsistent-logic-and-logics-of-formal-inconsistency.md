@@ -26,14 +26,6 @@ it is *finitely* gently explosive when every $\Delta(A)$ is finite, and a logic 
 
 **Examples and limits.** Classical logic is not an LFI, because PPS holds in it. The three-valued logic Pac is paraconsistent but not an LFI, because it is not finitely trivializable; its extension J3 (called LFI1 when presented with $\circ$ primitive) is an LFI.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. A. Carnielli and J. Marcos, "A taxonomy of C-systems", in W. A. Carnielli, M. E. Coniglio and I. M. L. D'Ottaviano (eds.), *Paraconsistency: The Logical Way to the Inconsistent* (Proceedings of the World Congress held in São Paulo), Marcel Dekker, 2002, doi:[10.1201/9780203910139-3](https://doi.org/10.1201/9780203910139-3); authors' copy [source text](https://www.math.tecnico.ulisboa.pt/~jmarcos/Thesis/10.pdf), §2, opening (contradictory, trivial and explosive theories, D1–D3), §2.1 (contradictory, trivial and explosive logics, D4–D6; PNC, PNT, PPS; Facts 2.5, 2.6), §2.2 (definitions PL1 and PL2; Fact 2.7; most paraconsistent logics in the literature are non-contradictory), §2.3 (finitely trivializable logics D7; bottom particles D8), §2.4 (gently explosive theories D15–D18; LFIs, definition D20; classical logic, Pac and J3/LFI1 as examples), §2.6 (positively preserving logics D27; Fact 2.19; C-systems D28), §3.1 (C-systems presented axiomatically, by their syntactical consequence relations).

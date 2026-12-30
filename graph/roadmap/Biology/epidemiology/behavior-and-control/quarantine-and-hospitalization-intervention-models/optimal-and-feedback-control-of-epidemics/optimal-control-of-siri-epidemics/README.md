@@ -1,3 +1,5 @@
 # Optimal control of SIRI epidemics
 
-- [Optimal protection and vaccination in the SIRI model with reinfection](bang-bang-vaccination-in-optimal-control-of-the-siri-model.md)
+- [Existence of an optimal SIRI control](existence-of-an-optimal-siri-control.md)
+- [No simultaneous singular arcs in SIRI control](no-simultaneous-singular-arcs-in-siri-control.md)
+- [Bang-bang optimal vaccination in the SIRI model](bang-bang-optimal-vaccination-in-the-siri-model.md)

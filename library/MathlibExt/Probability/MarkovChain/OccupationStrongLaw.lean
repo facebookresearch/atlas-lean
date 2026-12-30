@@ -36,6 +36,36 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityM
 local notation "S" => Fin (M + 1)
 variable {X : ℕ → Ω → Fin (M + 1)} {P : StochasticMatrix M}
 
+/-- **Averages of bounded martingale differences tend to zero almost surely.** Let $(\Omega, P)$ be
+a probability space with a filtration $(\mathcal F_k)_{k \ge 0}$, let $K$ be a real number, and let
+$e_0, e_1, \dots$ be real random variables such that, for every $k$, $e_k$ is $\mathcal
+F_{k+1}$-measurable, $|e_k| \le K$ almost surely and $E[e_k \mid \mathcal F_k] = 0$ almost surely.
+Then, almost surely, $\frac1n \sum_{k < n} e_k \to 0$ as $n \to \infty$.
+
+Source: the statement is a case of the strong laws of large numbers for martingales in P. Hall and
+C. C. Heyde, *Martingale Limit Theory and Its Application*, Academic Press, 1980 (not read;
+unverified); the proof, by Kronecker's lemma applied to the almost sure convergence of the series
+$\sum_k e_k / (k + 1)$, is that of D. Williams, *Probability with Martingales*, Cambridge University
+Press, 1991, §12.7 (not read; unverified). -/
+theorem ae_tendsto_sum_div_of_condExp_eq_zero {e : ℕ → Ω → ℝ} {K : ℝ}
+    (he : ∀ k, StronglyMeasurable[ℱ (k + 1)] (e k)) (hb : ∀ k, ∀ᵐ ω ∂μ, |e k ω| ≤ K)
+    (hz : ∀ k, μ[e k | ℱ k] =ᵐ[μ] 0) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (∑ k ∈ range n, e k ω) / n) atTop (𝓝 0) := by
+  filter_upwards [ae_exists_tendsto_sum_div_succ ℱ he hb hz] with ω ⟨c, hc⟩
+  have h := MetaMathlibExt.tendsto_sum_range_mul_div_of_tendsto (b := fun k : ℕ ↦ (k : ℝ) + 1)
+    (fun _ _ h ↦ add_le_add_left (Nat.cast_le.mpr h) _)
+    (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop) hc
+  have hg := (tendsto_natCast_div_add_atTop (1 : ℝ)).inv₀ one_ne_zero
+  simp only [inv_one, inv_div] at hg
+  have h' := h.mul hg
+  rw [zero_mul] at h'
+  refine h'.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hterm (k : ℕ) : ((k : ℝ) + 1) * (e k ω / ((k : ℝ) + 1)) = e k ω := by
+    field_simp
+  simp_rw [hterm]
+  field_simp
+
 private lemma innovation_average (hX : IsFiniteMarkovChain X P ℱ μ) (y : S) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (∑ k ∈ range n, (P.prob (X k ω) y -
       (if X (k + 1) ω = y then 1 else 0))) / n) atTop (𝓝 0) := by
@@ -67,21 +97,7 @@ private lemma innovation_average (hX : IsFiniteMarkovChain X P ℱ μ) (y : S) :
     change μ[G k - F k | ℱ k] ω = 0
     rw [h, Pi.sub_apply, condExp_of_stronglyMeasurable (ℱ.le k) (hmG k) (hG k)]
     exact sub_eq_zero.mpr h'.symm
-  filter_upwards [ae_exists_tendsto_sum_div_succ ℱ he hb hz] with ω ⟨c, hc⟩
-  have h := MetaMathlibExt.tendsto_sum_range_mul_div_of_tendsto (b := fun k : ℕ ↦ (k : ℝ) + 1)
-    (fun _ _ h ↦ add_le_add_left (Nat.cast_le.mpr h) _)
-    (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop) hc
-  have hg := (tendsto_natCast_div_add_atTop (1 : ℝ)).inv₀ one_ne_zero
-  simp only [inv_one, inv_div] at hg
-  have h' := h.mul hg
-  rw [zero_mul] at h'
-  refine h'.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hterm (k : ℕ) : ((k : ℝ) + 1) * (e k ω / ((k : ℝ) + 1)) = e k ω := by
-    field_simp
-  simp_rw [hterm]
-  change _ = (∑ k ∈ range n, e k ω) / n
-  field_simp
+  exact ae_tendsto_sum_div_of_condExp_eq_zero he hb hz
 
 -- On each path the empirical law is asymptotically invariant: the observed next-state counts
 -- differ from the current-state counts only by their two endpoint terms.

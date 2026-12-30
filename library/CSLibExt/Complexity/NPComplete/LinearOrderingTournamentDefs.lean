@@ -13,9 +13,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # LINEAR ORDERING (TOURNAMENTS): definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.LinearOrderingTournamentWanted` use, moved here so that their
-proofs can import them.
+These definitions are shared by the NP membership proof in `LinearOrderingTournamentMemNP`
+and the reduction from SAT in `LinearOrderingTournamentHardness`.
 
 A tournament (for every distinct pair of vertices exactly one direction is an edge) and a bound
 `K`. The question is whether some vertex ordering has at least `K` forward arcs, witnessed by a

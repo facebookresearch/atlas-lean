@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.PartitionIntoCliquesK4FreeMemNP
+import all CSLibExt.Complexity.NPComplete.PartitionIntoCliquesSparseCertificate
 
 /-!
 # Sparse certificates for PARTITION INTO CLIQUES on K₄-free graphs
@@ -20,6 +21,7 @@ namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesK4FreeMemNP
 
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesK4Free
+open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesSparseCertificate
 
 example : partitionIntoCliquesK4FreeDec ∈ Cslib.Complexity.NP :=
   partitionIntoCliquesK4Free_mem_NP

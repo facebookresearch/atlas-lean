@@ -1079,8 +1079,6 @@ private def quarterTurn : (ℝ × ℝ) ≃ₗᵢ[ℝ] (ℝ × ℝ) where
 
 private theorem quarterTurn_apply (p : ℝ × ℝ) : quarterTurn p = (p.2, -p.1) := rfl
 
-private theorem quarterTurn_symm_apply (p : ℝ × ℝ) : quarterTurn.symm p = (-p.2, p.1) := rfl
-
 private theorem quarterTurn_contDiff {n : WithTop ℕ∞} : ContDiff ℝ n quarterTurn :=
   quarterTurn.toContinuousLinearEquiv.toContinuousLinearMap.contDiff
 

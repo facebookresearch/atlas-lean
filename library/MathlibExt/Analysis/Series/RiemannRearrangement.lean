@@ -622,8 +622,6 @@ private theorem greedyIdx_injective (f : ℕ → ℝ) (a : ℝ)
 /-- The greedy index selection is surjective: every nonnegative index is eventually taken
 at a positive step (the counter hits every value), and symmetrically for negatives. -/
 private theorem greedyIdx_surjective (f : ℕ → ℝ) (a : ℝ)
-    (_hP : (Set.ofPred fun n => 0 ≤ f n).Infinite)
-    (_hQ : (Set.ofPred fun n => f n < 0).Infinite)
     (hpi : Filter.Tendsto (greedyPi f a) Filter.atTop Filter.atTop)
     (hqj : Filter.Tendsto (greedyQj f a) Filter.atTop Filter.atTop) :
     Function.Surjective (greedyIdx f a) := by
@@ -955,7 +953,7 @@ theorem riemann_rearrangement
   have hpi := greedyPi_tendsto f a hposSteps
   have hqj := greedyQj_tendsto f a hnegSteps
   have hsurj : Function.Surjective (greedyIdx f a) :=
-    greedyIdx_surjective f a hP hQ hpi hqj
+    greedyIdx_surjective f a hpi hqj
   have hbij : Function.Bijective (greedyIdx f a) := ⟨hinj, hsurj⟩
   refine ⟨Equiv.ofBijective (greedyIdx f a) hbij, ?_⟩
   have hS : Filter.Tendsto (greedySum f a) Filter.atTop (nhds a) :=

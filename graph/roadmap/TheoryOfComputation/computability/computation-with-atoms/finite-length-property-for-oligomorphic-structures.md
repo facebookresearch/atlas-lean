@@ -6,6 +6,9 @@ Let $\mathbb{A}$ be a countable relational structure whose automorphism group $\
 
 ## Depends on
 
+- [Oligomorphic relational structures](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-05/oligomorphic.md)
+- [Homogeneous relational structures](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-08/homogeneous.md)
+- [Oligomorphicity of homogeneous structures over a finite relational vocabulary](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-08/oligomorphic.md)
 - [Orbit-finitely spanned vector spaces](orbit-finitely-spanned-vector-spaces.md)
 
 ## Proof depends on
@@ -14,7 +17,10 @@ None.
 
 ## Expansion
 
-This node records three open questions from Yang, Bojańczyk, and Klin (LICS 2026). A good expansion adds separate settled pages for: oligomorphic permutation groups and Fraïssé limits with free amalgamation; the finite length property for equality and ordered atoms (Bojańczyk, Fijalkow, Klin, and Moerman 2024); the LICS 2026 finite length theorems for structures approximated by finite substructures with few orbits (over characteristic $0$) and for Fraïssé limits with free amalgamation over finite unary-and-binary vocabularies (including the Rado graph); and the reduction from finite length to deciding solvability of orbit-finite linear systems. This page stays a question until a settling source resolves these questions.
+- Finite length for equality and ordered atoms.
+- Finite length in characteristic $0$ for structures approximated by finite substructures with few orbits.
+- Finite length for Fraïssé limits with free amalgamation over finite unary-and-binary vocabularies, including the Rado graph.
+- Decidability of solvability for equivariant orbit-finite systems of linear equations under the finite length hypothesis.
 
 ## What would settle it
 

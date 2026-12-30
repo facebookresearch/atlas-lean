@@ -96,26 +96,22 @@ def PeriodicGraph.twoPointEvent (P : PeriodicGraph V) (x y : V) :
     Set (ConfigSpace (Sym2 V)) :=
   {omega | (P.openSubgraph omega).Reachable x y}
 
-private lemma PeriodicGraph.measurableSet_openSubgraphAdj
+lemma PeriodicGraph.measurableSet_openAdj
     (P : PeriodicGraph V) (x y : V) :
-    MeasurableSet
-      {omega : ConfigSpace (Sym2 V) | (P.openSubgraph omega).Adj x y} := by
+    MeasurableSet {omega : ConfigSpace (Sym2 V) |
+      (P.openSubgraph omega).Adj x y} := by
   by_cases hxy : P.graph.Adj x y
-  · have heq :
-        {omega : ConfigSpace (Sym2 V) | (P.openSubgraph omega).Adj x y} =
-          {omega | omega s(x, y) = true} := by
+  · have heq : {omega : ConfigSpace (Sym2 V) |
+        (P.openSubgraph omega).Adj x y} =
+      {omega | omega s(x, y) = true} := by
       ext omega
-      rw [Set.mem_ofPred_eq, P.openSubgraph_adj]
-      exact ⟨fun h => h.2, fun h => ⟨hxy, h⟩⟩
+      simp [hxy]
     rw [heq]
-    exact measurableSet_eq_fun
-      (measurable_pi_apply s(x, y)) measurable_const
-  · have heq :
-        {omega : ConfigSpace (Sym2 V) | (P.openSubgraph omega).Adj x y} = ∅ := by
+    exact measurableSet_eq_fun (measurable_pi_apply s(x, y)) measurable_const
+  · have heq : {omega : ConfigSpace (Sym2 V) |
+        (P.openSubgraph omega).Adj x y} = ∅ := by
       ext omega
-      rw [Set.mem_ofPred_eq, P.openSubgraph_adj]
-      simp only [Set.mem_empty_iff_false, iff_false]
-      exact fun h => hxy h.1
+      simp [hxy]
     rw [heq]
     exact MeasurableSet.empty
 
@@ -140,7 +136,7 @@ lemma PeriodicGraph.measurableSet_openChain
             simp only [Set.mem_ofPred_eq, Set.mem_inter_iff,
               List.isChain_cons_cons]
           rw [heq]
-          exact (P.measurableSet_openSubgraphAdj a b).inter ih
+          exact (P.measurableSet_openAdj a b).inter ih
 
 /-- Open connectivity is the existence of an open path given as a vertex list. -/
 lemma PeriodicGraph.reachable_iff_openChain

@@ -36,7 +36,7 @@ coprimality and lower-bound hypotheses, and the proof does not use them.
 
 Source: P. L. Clark, [*Number Theory: A Contemporary Introduction*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf),
 Chapter 10, §5, p. 143. The assertion is expressed as an invariant of finite prefixes. -/
-public theorem affine_euclid_mullin_step (a : ℤ) (_ha : a ≠ 0) (c : ℕ) (_hc : 0 < c)
+public theorem affine_euclid_mullin_step (a : ℤ) (c : ℕ)
     (L : List ℕ) (hl : ∀ x ∈ L, Nat.Prime x) (hd : L.Nodup)
     (hcop : a.natAbs.Coprime (c * L.prod)) (hpos : 2 ≤ a + (c * L.prod : ℕ)) :
     let N := a+(c*L.prod:ℕ)

@@ -1,24 +1,24 @@
 # Poisson log-linear $k$-mer positional model of chromatin accessibility
 
-Let $c_i$ be the number of sequencing reads (for instance DNase-seq cuts) assigned to genomic base $i$, $i \in [0,N]$, and let $g^k_i$ denote the $k$-mer starting at base $i$, encoded as an integer index; the sequence is given beyond $[0,N]$ wherever the windows below reach outside it. For each $k \in \{1,\dots,K\}$ let $\theta^k$ be a parameter matrix of size $4^k \times 2M$, whose entry $\theta^k_{(s,\,d)}$ is the additive effect, on the log read rate at offset $d \in [1-M, M]$, of the $k$-mer $s$ occurring at a given position; let $\theta_0$ be a global offset. The model is log-linear in these positional effects:
+Let $I \subseteq \mathbb Z$ be the finite set of observed genomic bases, for example $I = \{0,\ldots,N\}$ for a nonnegative integer $N$. For each $i \in I$, let $c_i \in \mathbb N$ be the number of sequencing reads (for instance DNase-seq cuts) assigned to base $i$. The genome assigns one of four letters to every integer position, including those outside $I$. Write $g_i^k$ for the word of length $k$ starting at $i$.
 
-$$\lambda_i = \exp\left[ \left( \sum_{k=1}^{K} \sum_{j=-M}^{M-1} \theta^k_{\left(g^k_{i+j},\, -j\right)} \right) - \theta_0 \right],$$
+Fix nonnegative integers $K$ and $M$. For each $1 \le k \le K$, let $\theta^k$ be a real $4^k \times 2M$ matrix. Its entry $\theta^k_{(s,d)}$ is the effect of word $s$ on the log read rate at displacement $d \in \{1-M,\ldots,M\}$ from its start. With a global offset $\theta_0 \in \mathbb R$, the Poisson mean at $i$ is
 
-with reads modelled as Poisson with mean $\lambda_i$. Fitting maximizes, over the matrices $\theta^k$ and the unpenalized offset $\theta_0$, for a penalty weight $\eta \ge 0$, the $\ell_1$-penalized Poisson log-likelihood
+$$\lambda_i = \exp\left[ \left( \sum_{k=1}^{K} \sum_{j=-M}^{M-1} \theta^k_{\left(g^k_{i+j},\, -j\right)} \right) - \theta_0 \right].$$
 
-$$\max_{\theta} \;\left( \sum_i c_i \log \lambda_i - \lambda_i \right) - \eta \sum_k \lVert \theta^k \rVert_1 .$$
+For $\eta \in \mathbb R$ and $\theta=(\theta^1,\ldots,\theta^K)$, define the $\ell_1$-penalized Poisson objective
 
-Here $\lVert \theta^k \rVert_1$ is the sum of the absolute values of the entries of $\theta^k$, and the first sum, over $i \in [0,N]$, is the log-likelihood of independent Poisson counts up to the terms $-\log c_i!$. Because $\log \lambda_i$ is affine in $(\theta, \theta_0)$, the objective is concave in $(\theta, \theta_0)$, so every local maximum is a global maximum, independently of the acceleration heuristics used. A maximum exists when $\eta > 0$ and some count $c_i$ is positive, but not in general: if every $c_i$ is $0$, the objective is negative everywhere and tends to $0$ as $\theta_0 \to \infty$ with every $\theta^k = 0$. The gradient of the unpenalized log-likelihood with respect to $\theta^k_{(s,d)}$ is the sum of the residuals $c_{i+d} - \lambda_{i+d}$ over the starts $i$ of the $k$-mer $s$ with $i + d \in [0, N]$, and its derivative with respect to $\theta_0$ is minus the total residual.
+$$L_\eta(\theta,\theta_0) = \sum_{i\in I} \bigl(c_i \log \lambda_i - \lambda_i\bigr) - \eta \sum_{k=1}^K \lVert \theta^k \rVert_1 .$$
+
+Here $\lVert \theta^k \rVert_1$ sums the absolute values of all entries. Empty sums are zero: if $K=0$ or $M=0$ only the offset affects the rate, and if $I$ is empty only the penalty term remains. For independent Poisson counts, the first sum is the [log-likelihood](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md) with the count-only terms $-\log(c_i!)$ omitted. Fitting uses $\eta \ge 0$ and seeks to maximize $L_\eta$ over the matrices and the unpenalized offset.
 
 Each $k$-mer thus carries a learned spatial profile of effects on accessibility over a window of $2M$ bases, and effects combine *log-additively*, that is, multiplicatively on the read-rate scale, which is the sense in which sequence features act synergistically rather than additively.
 
-## Depends on
+## Fitting properties
 
-- [Poisson log-likelihood of counts](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md)
+The [log rate](log-rate-2.md) is linear in the parameters. For $\eta \ge 0$, the [objective is concave](concave-on-penalized-log-likelihood.md) and [every local maximum is global](is-max-on-of-is-local-max.md). A [maximum exists](exists-is-max-on-penalized-log-likelihoo.md) when $\eta > 0$ and some observed count is positive.
 
-## Proof depends on
-
-- [Derivative of the Poisson log-likelihood](../../../detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md)
+The [partial derivative in $\theta^k_{(s,d)}$](has-deriv-at-log-likelihood-effect.md) of the unpenalized log-likelihood sums the residuals $c_{i+d} - \lambda_{i+d}$ over starts $i$ of word $s$ with $i+d \in I$. The [partial derivative in $\theta_0$](has-deriv-at-log-likelihood-offset.md) is minus the total residual. See also the [general Poisson derivative formula](../../../detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md).
 
 ## Remarks
 

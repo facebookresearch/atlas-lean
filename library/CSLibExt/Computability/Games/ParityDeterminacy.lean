@@ -393,9 +393,9 @@ infinite trees", *Theoretical Computer Science* 200 (1998), 135-183, Section 3, 
 (p. 147), stated there for arenas in which moves alternate between the two players and colourings
 may be partial. -/
 theorem mem_winningRegion_or_mem_winningRegion_opponent :
-    ∀ {Pos : Type u} [Finite Pos] (G : ParityGame Pos) (d : ℕ), (∀ v, G.priority v ≤ d) →
+    ∀ {Pos : Type u} [Finite Pos] (G : ParityGame Pos),
       ∀ (v : Pos) (p : Player), v ∈ G.WinningRegion p ∨ v ∈ G.WinningRegion p.opponent := by
-  intro Pos _ G _ _ v p
+  intro Pos _ G v p
   obtain ⟨σ, τ, h⟩ := exists_forall_winsFrom_or_winsFrom G p
   exact (h v).imp (fun h => ⟨σ, h⟩) (fun h => ⟨τ, h⟩)
 
@@ -423,9 +423,7 @@ theorem uniform_positional_determinacy [Finite Pos] (G : ParityGame Pos) :
   refine ⟨fun v => ?_, fun p => ?_, fun p σ v hσ π hπ h0 hconf i => ⟨σ, ?_⟩⟩
   · -- Every position is in one region (positional determinacy) and in at most one.
     have hdisj := Set.disjoint_left.mp (disjoint_winningRegion G .even)
-    have : Nonempty Pos := ⟨v⟩
-    obtain ⟨m, hm⟩ := Finite.exists_max G.priority
-    rcases mem_winningRegion_or_mem_winningRegion_opponent G _ hm v .even with h | h
+    rcases mem_winningRegion_or_mem_winningRegion_opponent G v .even with h | h
     · exact Or.inl ⟨h, hdisj h⟩
     · exact Or.inr ⟨h, fun h' => hdisj h' h⟩
   · -- The strategy of `p` from `exists_forall_winsFrom_or_winsFrom` wins on the whole region.

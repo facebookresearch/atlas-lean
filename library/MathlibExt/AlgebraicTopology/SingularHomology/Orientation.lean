@@ -32,7 +32,7 @@ universe u
 
 namespace AlgebraicTopology.HomologicalOrientation
 
-variable (R : Type u) [CommRing R] (M : TopCat.{u}) (n : ℕ)
+variable (R : Type u) [Ring R] (M : TopCat.{u}) (n : ℕ)
 
 -- The complement reverses the inclusion; relative homology itself is covariant.
 abbrev atSet (B : Set M) : ModuleCat R :=
@@ -43,9 +43,10 @@ private def inclusionPair {B V : Set M} (h : B ⊆ V) :
     TopPair.ofSubset (X := M) Vᶜ ⟶ TopPair.ofSubset (X := M) Bᶜ :=
   TopPair.ofHom (𝟙 M) (TopCat.ofHom (ContinuousMap.inclusion (compl_subset_compl.mpr h))) rfl
 
-/-- **Restriction of local homology.** For a space $M$, a commutative ring $R$ with identity,
-a degree $n\ge0$, and $B\subseteq V\subseteq M$, the inclusion of complement pairs gives a
-map $H_n(M,M\setminus V;R)\to H_n(M,M\setminus B;R)$.
+/-- **Restriction of local homology.** For a space $M$, a ring $R$ with identity, a degree
+$n\ge0$, and $B\subseteq V\subseteq M$, the inclusion of complement pairs gives a map
+$H_n(M,M\setminus V;R)\to H_n(M,M\setminus B;R)$. The ring need not be commutative; the
+source's case of a commutative ring is a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 234–235, for restrictions from coordinate balls to points;
@@ -76,18 +77,19 @@ abbrev chartBall {U : Opens M} (e : U ≃ₜ EuclideanSpace ℝ (Fin n)) (x : U)
   Subtype.val '' (e ⁻¹' Metric.ball (e x) r)
 
 -- The ball condition already includes the existence of a Euclidean chart at each point.
-/-- **Homological orientation of a manifold.** For a Hausdorff space $M$, dimension $n\ge0$
-and a commutative ring $R$ with identity, an $R$-orientation assigns to each $x$ a class
+/-- **Homological orientation of a manifold.** For a space $M$, dimension $n\ge0$
+and a ring $R$ with identity, an $R$-orientation assigns to each $x$ a class
 $\mu_x\in H_n(M,M\setminus\{x\};R)$ for which $s\mapsto s\mu_x$ is a bijection from $R$.
 At each $x$ there must be an open neighborhood homeomorphic to $\mathbb R^n$ and an open ball
 of positive finite radius centered at $x$ in those coordinates. On this ball $B$, all the
 $\mu_y$ are restrictions of a single class in $H_n(M,M\setminus B;R)$. The chart condition
-requires $M$ to be locally Euclidean of dimension $n$. Hausdorffness is part of the source's
-notion of manifold; the condition itself does not use it.
+requires $M$ to be locally Euclidean of dimension $n$. Neither Hausdorffness nor
+commutativity of $R$ is assumed; the source's definition, for a Hausdorff manifold and a
+commutative ring, is the special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 234–235, definitions of orientation and $R$-orientation. -/
-@[ext] structure Orientation [_hausdorff : T2Space M] where
+@[ext] structure Orientation where
   localClass : (x : M) → atSet R M n {x}
   basisAt (x : M) : Function.Bijective (fun s : R => s • localClass x)
   consistent (x : M) : ∃ (U : Opens M) (hx : x ∈ U) (e : U ≃ₜ EuclideanSpace ℝ (Fin n))
@@ -95,35 +97,39 @@ online edition, §3.3, pp. 234–235, definitions of orientation and $R$-orienta
       ∀ (y : M) (hy : y ∈ chartBall e ⟨x, hx⟩ r),
         (restrict R M n (singleton_subset_iff.mpr hy)).hom b = localClass y
 
-/-- **Orientability with ring coefficients.** For a Hausdorff topological $n$-manifold $M$
-and a commutative ring $R$ with identity, $R$-orientability means that a locally consistent
-choice of generators of the local $R$-homology modules exists. With $R=\mathbb Z$ this is
-ordinary orientability.
+/-- **Orientability with ring coefficients.** For a space $M$, a dimension $n\ge0$ and a ring
+$R$ with identity, $R$-orientability means that a locally consistent choice of generators of
+the local $R$-homology modules exists; by the chart condition of an orientation this forces
+$M$ to be locally Euclidean of dimension $n$. With $R=\mathbb Z$ this is ordinary
+orientability. The source's notion, for a Hausdorff topological manifold and a commutative
+ring, is the special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 234–235. -/
-abbrev IsOrientable [T2Space M] := Nonempty (Orientation R M n)
+abbrev IsOrientable := Nonempty (Orientation R M n)
 
-variable {R M n} [T2Space M]
+variable {R M n}
 
-/-- **Fundamental class for a prescribed orientation.** For a compact Hausdorff $n$-manifold
-without boundary with an $R$-orientation $o$ over a commutative ring $R$ with identity,
-a class $c\in H_n(M;R)$ is fundamental for $o$ if at every point $x$ its image in
-$H_n(M,M\setminus\{x\};R)$ equals the local generator chosen by $o$. Neither connectedness
-nor nonemptiness is required. Compactness is part of the source's notion of closed manifold;
-the condition itself does not use it.
+/-- **Fundamental class for a prescribed orientation.** For a space $M$ with an
+$R$-orientation $o$ in dimension $n$ over a ring $R$ with identity (so $M$ is locally
+Euclidean of dimension $n$), a class $c\in H_n(M;R)$ is fundamental for $o$ if at every
+point $x$ its image in $H_n(M,M\setminus\{x\};R)$ equals the local generator chosen by $o$.
+Neither connectedness nor nonemptiness is required, and neither compactness, Hausdorffness nor
+commutativity of $R$ is assumed; the source's definition, for a closed (compact Hausdorff)
+manifold and a commutative ring, is the special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 236 following Theorem 3.26 and p. 241 at Theorem 3.30, for a
 fundamental class and its induced local orientations. -/
-def IsFundamentalClass [_compact : CompactSpace M] (o : Orientation R M n)
+def IsFundamentalClass (o : Orientation R M n)
     (c : ((singularHomologyFunctor.{u} (ModuleCat R) n).obj (ModuleCat.of R R)).obj M) : Prop :=
   ∀ x : M, (localize R M n {x}).hom c = o.localClass x
 
-/-- **Orientation induced by a global homology class.** Let $M$ be a Hausdorff space covered
-by open neighborhoods homeomorphic to $\mathbb R^n$, and let $R$ be a commutative ring
-with identity. If $c\in H_n(M;R)$ restricts at each point $x$ to an $R$-basis element of
-$H_n(M,M\setminus\{x\};R)$, its local images form an $R$-orientation of $M$.
+/-- **Orientation induced by a global homology class.** Let $M$ be a space covered by open
+neighborhoods homeomorphic to $\mathbb R^n$, and let $R$ be a ring with identity. If
+$c\in H_n(M;R)$ restricts at each point $x$ to an $R$-basis element of
+$H_n(M,M\setminus\{x\};R)$, its local images form an $R$-orientation of $M$. The source's
+case of a Hausdorff manifold and a commutative ring is a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 236, discussion following Theorem 3.26. -/
@@ -141,28 +147,30 @@ online edition, §3.3, p. 236, discussion following Theorem 3.26. -/
     intro y hy
     exact ConcreteCategory.congr_hom (localize_restrict R M n (singleton_subset_iff.mpr hy)) c
 
-/-- **A fundamental class determines its orientation.** On a compact Hausdorff $n$-manifold
-without boundary over a commutative ring $R$ with identity, if a homology class in degree $n$
-is fundamental for each of two $R$-orientations, the orientations agree.
+/-- **A fundamental class determines its orientation.** On a space $M$, in dimension $n$
+and over a ring $R$ with identity, if a homology class in degree $n$
+is fundamental for each of two $R$-orientations, the orientations agree. The source's case
+of a closed (compact Hausdorff) manifold and a commutative ring is a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 236, for the local orientation assigned by a fundamental class;
 the uniqueness formulation is derived here. -/
-theorem eq_of_isFundamentalClass [CompactSpace M] {o₁ o₂ : Orientation R M n}
+theorem eq_of_isFundamentalClass {o₁ o₂ : Orientation R M n}
     {c : ((singularHomologyFunctor.{u} (ModuleCat R) n).obj (ModuleCat.of R R)).obj M}
     (h₁ : IsFundamentalClass o₁ c) (h₂ : IsFundamentalClass o₂ c) : o₁ = o₂ := by
   ext x
   exact (h₁ x).symm.trans (h₂ x)
 
-/-- **Criterion for a class to induce an orientation.** Let $M$ be a compact Hausdorff
-$n$-manifold without boundary and $c\in H_n(M;R)$, for a commutative ring $R$ with identity.
-There is a unique $R$-orientation for which $c$ is fundamental if and only if its local image
-at every point is a basis element of the local homology module.
+/-- **Criterion for a class to induce an orientation.** Let $M$ be a space covered by open
+neighborhoods homeomorphic to $\mathbb R^n$ and $c\in H_n(M;R)$, for a ring $R$ with
+identity. There is a unique $R$-orientation for which $c$ is fundamental if and only if its
+local image at every point is a basis element of the local homology module. The source's case
+of a closed (compact Hausdorff) manifold and a commutative ring is a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 236 after Theorem 3.26, for the orientation given by the local
 images; the unique-existence formulation is derived here. -/
-theorem existsUnique_orientation_iff [CompactSpace M]
+theorem existsUnique_orientation_iff
     (charts : ∀ x : M, ∃ U : Opens M, x ∈ U ∧ Nonempty (U ≃ₜ EuclideanSpace ℝ (Fin n)))
     (c : ((singularHomologyFunctor.{u} (ModuleCat R) n).obj (ModuleCat.of R R)).obj M) :
     (∃! o : Orientation R M n, IsFundamentalClass o c) ↔

@@ -50,9 +50,10 @@ private lemma mono_left {Y' Y : FiniteEtaleOver X} (i : Y' ⟶ Y) [Mono i] : Mon
   have := (finiteLimits X).2
   exact (MorphismProperty.Over.forget finiteEtale ⊤ X ⋙ Over.forget X).map_mono i
 
--- If `i.left` is an open immersion, `i` is a monomorphism: the functor to schemes is faithful.
+-- If `i.left` is a monomorphism (for example an open immersion), `i` is a monomorphism: the
+-- functor to schemes is faithful.
 private lemma mono_of_isOpenImmersion {Y' Y : FiniteEtaleOver X} (i : Y' ⟶ Y)
-    [IsOpenImmersion i.left] : Mono i :=
+    [Mono i.left] : Mono i :=
   (MorphismProperty.Over.forget finiteEtale ⊤ X ⋙ Over.forget X).mono_of_mono_map
     (inferInstanceAs (Mono i.left))
 

@@ -1,17 +1,18 @@
 # Rings of M-polynomials
 
-The $M$-polynomials over a ring with an action of a monoid $M$ are the polynomials in all shifts of finitely many unknowns; they form the free $M$-algebra on those unknowns.
+The $M$-polynomials in a family of unknowns are polynomials in all their shifts. They form the free $M$-algebra on those unknowns.
 
-Let $M$ be a monoid and $A$ a commutative ring with an action of $M$ by [ring endomorphisms](monoid-actions-on-rings.md), written $m \mapsto \sigma^m$. For unknowns $\boldsymbol{X} = (X_1, \dots, X_n)$, the ring of *$M$-polynomials* $A[\sigma^m(\boldsymbol{X}) \mid m \in M]$ is the ordinary polynomial ring over $A$ in the indeterminates $\sigma^m(X_i)$, $m \in M$, $1 \le i \le n$, with the action of $M$ that extends the action on $A$ and satisfies $\sigma^{m_1}(\sigma^{m_2}(X_i)) = \sigma^{m_1 m_2}(X_i)$. It is the free $M$-algebra over $A$ on $X_1, \dots, X_n$.
+Let $M$ be a monoid and $A$ a [commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md) on which $M$ acts by [ring endomorphisms](monoid-actions-on-rings.md), written $m \mapsto \sigma^m$. For a set $I$ of indices, form the ordinary polynomial ring
 
-## Depends on
+$$
+P = A[\sigma^u(X_i) \mid u \in M,\ i \in I],
+$$
 
-- [Monoid action on a semiring by semiring endomorphisms](monoid-actions-on-rings.md)
-- [Commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md)
+with one indeterminate for each pair $(u,i)$. Write $X_i = \sigma^1(X_i)$. The action of $M$ on $P$ [extends the action on coefficients](smul-c.md) and [acts on indeterminates](smul-x.md) by $\sigma^m(\sigma^u(X_i)) = \sigma^{mu}(X_i)$.
 
-## Proof depends on
+For any commutative ring $B$ with identity on which $M$ acts by ring endomorphisms, fix an [equivariant ring homomorphism](equivariant-ring-homomorphisms.md) $h : A \to B$. Assignments $(b_i)_{i \in I} \in B^I$ correspond bijectively to equivariant ring homomorphisms $F : P \to B$ extending $h$. The assignment determines $F$ by $F(\sigma^u(X_i)) = \sigma^u(b_i)$, and the inverse reads off $b_i = F(X_i)$.
 
-None.
+Taking $I = \{1,\dots,n\}$ gives the ring of $M$-polynomials in $n$ unknowns. The universal property for an arbitrary index set $I$ is derived here. For $I = \varnothing$ the empty assignment gives the unique extension of $h$.
 
 ## Remarks
 
@@ -23,4 +24,4 @@ After Definition 2.6 (ibid., Section 2.2) they observe that any difference ring 
 
 ## Sources
 
-- Gleb Pogudin, Thomas Scanlon and Michael Wibmer, *Solving difference equations in sequences: universality and undecidability*, Forum of Mathematics, Sigma 8 (2020), e33, https://doi.org/10.1017/fms.2020.14; read in arXiv:1909.03239v2, Definitions 2.3 and 2.10 and Example 2.5 of Section 2.
+- Gleb Pogudin, Thomas Scanlon and Michael Wibmer, *Solving difference equations in sequences: universality and undecidability*, Forum of Mathematics, Sigma 8 (2020), e33, https://doi.org/10.1017/fms.2020.14; arXiv:1909.03239v2, Section 2, Definitions 2.10 and 2.11 (the ring and its universal property for finitely many unknowns), Definition 2.3 and Example 2.5 (not read; unverified).

@@ -10,21 +10,17 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Earthquake rupture, friction and tectonics
 
-Formal target statements for the Rice–Ruina critical stiffness of
-rate-and-state friction, Kostrov's self-similar shear crack and seismic strain
-summation, and the Davis–Suppe–Dahlen critical Coulomb wedge.
+Formal target statements for Kostrov's self-similar shear crack and seismic strain summation
+and the Davis–Suppe–Dahlen critical Coulomb wedge.
 -/
 
 set_option autoImplicit false
@@ -34,127 +30,6 @@ open Filter Set MeasureTheory
 namespace WantedExt.EarthScience.EarthquakeRuptureFrictionTectonicsWanted
 
 noncomputable section
-
-/-! ## Rate-and-state friction -/
-
--- Rate-and-state friction. The friction coefficient
--- $\mu_f(V, \theta) = \mu_0 + a \ln(V/V_0) + b \ln(V_0 \theta / D_c)$.
-private def rsFriction (μ₀ a b V₀ Dc V θ : ℝ) : ℝ :=
-  μ₀ + a * Real.log (V / V₀) + b * Real.log (V₀ * θ / Dc)
-
--- State evolution law. The state rate given by the aging law
--- $\dot\theta = 1 - V\theta/D_c$ when the slip flag is false, and by the slip law
--- $\dot\theta = -(V\theta/D_c) \ln(V\theta/D_c)$ when it is true.
-private def stateRate (slip : Bool) (Dc V θ : ℝ) : ℝ :=
-  if slip then -(V * θ / Dc) * Real.log (V * θ / Dc) else 1 - V * θ / Dc
-
--- Inertial spring-block system. The vector field in the variables
--- $X = (\delta - V_0 t, V, \theta)$ with mass $m > 0$: $\dot X_0 = V - V_0$,
--- $m \dot V = -k X_0 - \sigma \mu_f(V, \theta)$, and $\dot\theta$ given by the state
--- evolution law.
-private def blockField (slip : Bool) (m k σ μ₀ a b V₀ Dc : ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
-  ![X 1 - V₀, (-k * X 0 - σ * rsFriction μ₀ a b V₀ Dc (X 1) (X 2)) / m,
-    stateRate slip Dc (X 1) (X 2)]
-
--- Quasi-static spring-block system. The vector field for $m = 0$ in the
--- variables $Y = (V, \theta)$, obtained by differentiating the force balance
--- $k(V_0 t - \delta) = \sigma \mu_f$:
--- $\dot V = (V/a)\left((k/\sigma)(V_0 - V) - b \dot\theta/\theta\right)$, with
--- $\dot\theta$ given by the state evolution law.
-private def quasiStaticField (slip : Bool) (k σ a b V₀ Dc : ℝ) (Y : Fin 2 → ℝ) : Fin 2 → ℝ :=
-  ![Y 0 / a * (k / σ * (V₀ - Y 0) - b * stateRate slip Dc (Y 0) (Y 1) / Y 1),
-    stateRate slip Dc (Y 0) (Y 1)]
-
--- Eigenvalue of a real matrix. A complex number $s$ is an eigenvalue of the
--- real square matrix $J$ when $\det(J - s I) = 0$ over $\mathbb{C}$.
-private def IsEigenvalue {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) (s : ℂ) : Prop :=
-  (J.map (algebraMap ℝ ℂ) - s • (1 : Matrix (Fin n) (Fin n) ℂ)).det = 0
-
--- Linear asymptotic stability. Every eigenvalue of the real square matrix
--- $J$ has negative real part.
-private def LinStable {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ s, IsEigenvalue J s → s.re < 0
-
--- Linear instability. Some eigenvalue of the real square matrix $J$ has
--- positive real part.
-private def LinUnstable {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ s, IsEigenvalue J s ∧ 0 < s.re
-
-/-- **Rice–Ruina critical stiffness for rate-and-state friction.**
-Let $\sigma, a, b, V_0, D_c > 0$ and $\mu_0 \in \mathbb{R}$. The rate-and-state friction
-coefficient is $\mu_f(V, \theta) = \mu_0 + a \ln(V/V_0) + b \ln(V_0 \theta/D_c)$, and the state rate
-$g(V, \theta)$ is given either by the aging law $g = 1 - V\theta/D_c$ or by the slip law
-$g = -(V\theta/D_c) \ln(V\theta/D_c)$; the statement holds for each of the two laws. For a mass
-$m > 0$ and a spring stiffness $k > 0$, the inertial spring-block system is $\dot X = F(X)$ on
-$\mathbb{R}^3$, in the variables $X = (X_0, X_1, X_2) = (\delta - V_0 t, V, \theta)$, with
-$F(X) = \bigl(X_1 - V_0, \ (-k X_0 - \sigma \mu_f(X_1, X_2))/m, \ g(X_1, X_2)\bigr)$. The
-quasi-static system ($m = 0$), obtained by differentiating the force balance
-$k(V_0 t - \delta) = \sigma \mu_f$, is $\dot Y = G(Y)$ on $\mathbb{R}^2$, in the variables
-$Y = (Y_0, Y_1) = (V, \theta)$, with
-$G(Y) = \bigl((Y_0/a)((k/\sigma)(V_0 - Y_0) - b \, g(Y_0, Y_1)/Y_1), \ g(Y_0, Y_1)\bigr)$.
-Then $(-\sigma\mu_0/k, V_0, D_c/V_0)$ is an equilibrium of the inertial system for all $m, k > 0$,
-and steady sliding $(V_0, D_c/V_0)$ is an equilibrium of the quasi-static system for all $k > 0$.
-Let $J_m(k)$ be the Jacobian matrix of $F$ at $(-\sigma\mu_0/k, V_0, D_c/V_0)$ and $J_0(k)$ the
-Jacobian matrix of $G$ at $(V_0, D_c/V_0)$. A complex number $s$ is an eigenvalue of a real square
-matrix $J$ when $\det(J - sI) = 0$; $J$ is linearly stable when every eigenvalue has negative real
-part, and linearly unstable when some eigenvalue has positive real part. With
-$\mathcal{M} = m V_0^2/(\sigma D_c)$:
-1. if $a \ge b$, then $J_m(k)$ is stable for all $m, k > 0$, and $J_0(k)$ is stable for all
-   $k > 0$;
-2. if $b > a$, then for each $m > 0$, with
-   $k_c = \frac{\sigma(b - a)}{D_c}\left(1 + \frac{\mathcal{M}}{a}\right)$, $J_m(k)$ is stable for
-   $k > k_c$ and unstable for $0 < k < k_c$; and, with $k_c = \sigma(b - a)/D_c$ when $m = 0$,
-   $J_0(k)$ is stable for $k > k_c$ and unstable for $0 < k < k_c$;
-3. if $b > a$, then for each $m > 0$ the matrix $J_m(k_c)$ has the eigenvalues $\pm i\omega_c$
-   with $\omega_c = (V_0/D_c)\sqrt{(k_c D_c/\sigma)/(\mathcal{M} + a)}$, and every other
-   eigenvalue of $J_m(k_c)$ is real and negative; for $m = 0$ the matrix $J_0(k_c)$ has the
-   eigenvalues $\pm i\omega_c$ with $\omega_c = (V_0/D_c)\sqrt{(b - a)/a}$.
-
-Sources:
-- J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations,
-  *Journal of Geophysical Research* 84(B5) (1979), pp. 2161–2168,
-  [DOI:10.1029/jb084ib05p02161](https://doi.org/10.1029/jb084ib05p02161), credited for the rate- and
-  state-dependent friction law in the setup, as presented in C. H. Scholz, *The Mechanics of
-  Earthquakes and Faulting*, 2nd ed., Cambridge University Press (2002),
-  [DOI:10.1017/CBO9780511818516](https://doi.org/10.1017/CBO9780511818516), Chapter 2 (Rock
-  friction), pp. 53–100 (not read; unverified).
-- A. Ruina, Slip instability and state variable friction laws, *Journal of Geophysical Research*
-  88(B12) (1983), pp. 10359–10370,
-  [DOI:10.1029/jb088ib12p10359](https://doi.org/10.1029/jb088ib12p10359), credited for the aging and
-  slip laws in the setup and for items 1 and 2 in the quasi-static case $m=0$, as presented in
-  C. H. Scholz, *The Mechanics of Earthquakes and Faulting*, 2nd ed., Cambridge University Press
-  (2002), [DOI:10.1017/CBO9780511818516](https://doi.org/10.1017/CBO9780511818516), Chapter 2 (Rock
-  friction), pp. 53–100 (not read; unverified).
-- J. R. Rice and A. L. Ruina, Stability of steady frictional slipping, *Journal of Applied
-  Mechanics* 50 (1983), pp. 343–349, [DOI:10.1115/1.3167042](https://doi.org/10.1115/1.3167042),
-  credited for items 1 to 3, as presented in C. H. Scholz, *The Mechanics of Earthquakes and
-  Faulting*, 2nd ed., Cambridge University Press (2002),
-  [DOI:10.1017/CBO9780511818516](https://doi.org/10.1017/CBO9780511818516), Chapter 2 (Rock
-  friction), pp. 53–100 (not read; unverified). -/
-public theorem_wanted rice_ruina_rate_and_state_critical_stiffness
-    (slip : Bool) (σ μ₀ a b V₀ Dc : ℝ) (hσ : 0 < σ) (ha : 0 < a) (hb : 0 < b)
-    (hV₀ : 0 < V₀) (hDc : 0 < Dc) :
-    let Jm : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℝ := fun m k => LinearMap.toMatrix'
-      (fderiv ℝ (blockField slip m k σ μ₀ a b V₀ Dc) ![-σ * μ₀ / k, V₀, Dc / V₀]).toLinearMap
-    let J0 : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun k => LinearMap.toMatrix'
-      (fderiv ℝ (quasiStaticField slip k σ a b V₀ Dc) ![V₀, Dc / V₀]).toLinearMap
-    (∀ m k : ℝ, 0 < m → 0 < k →
-      blockField slip m k σ μ₀ a b V₀ Dc ![-σ * μ₀ / k, V₀, Dc / V₀] = 0) ∧
-    (∀ k : ℝ, 0 < k → quasiStaticField slip k σ a b V₀ Dc ![V₀, Dc / V₀] = 0) ∧
-    (b ≤ a → (∀ m k : ℝ, 0 < m → 0 < k → LinStable (Jm m k)) ∧
-      ∀ k : ℝ, 0 < k → LinStable (J0 k)) ∧
-    (a < b →
-      (∀ m : ℝ, 0 < m →
-        let kc := σ * (b - a) / Dc * (1 + m * V₀ ^ 2 / (σ * Dc) / a)
-        (∀ k, kc < k → LinStable (Jm m k)) ∧ (∀ k, 0 < k → k < kc → LinUnstable (Jm m k)) ∧
-        let ωc := V₀ / Dc * Real.sqrt (kc * Dc / σ / (m * V₀ ^ 2 / (σ * Dc) + a))
-        IsEigenvalue (Jm m kc) (Complex.I * ωc) ∧ IsEigenvalue (Jm m kc) (-(Complex.I * ωc)) ∧
-        ∀ s, IsEigenvalue (Jm m kc) s → s ≠ Complex.I * ωc → s ≠ -(Complex.I * ωc) →
-          s.im = 0 ∧ s.re < 0) ∧
-      let kc0 := σ * (b - a) / Dc
-      (∀ k, kc0 < k → LinStable (J0 k)) ∧ (∀ k, 0 < k → k < kc0 → LinUnstable (J0 k)) ∧
-      let ωc0 := V₀ / Dc * Real.sqrt ((b - a) / a)
-      IsEigenvalue (J0 kc0) (Complex.I * ωc0) ∧ IsEigenvalue (J0 kc0) (-(Complex.I * ωc0)))
 
 /-! ## Kostrov crack and strain summation -/
 

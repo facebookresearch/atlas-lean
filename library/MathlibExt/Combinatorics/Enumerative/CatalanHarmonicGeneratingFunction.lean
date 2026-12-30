@@ -210,7 +210,7 @@ private lemma mul_abs_pow_pred_le {r z a M : ℝ} {n : ℕ} (hn : 0 < n) (hr : 0
   rw [Nat.add_sub_cancel, key]
   exact mul_le_mul haM (pow_le_pow_left₀ (abs_nonneg z) hzr k) (by positivity) (ha.trans haM)
 
-private lemma dA_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
+private lemma dA_bound {r z : ℝ} (hrpos : 0 < r) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dA n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
   have e1 : ‖dA n z‖ = cbR n * (n:ℝ) * |z| ^ (n - 1) := by
     unfold dA
@@ -248,13 +248,13 @@ private lemma hasDerivAt_Aval {y : ℝ} (hy : |y| < 1 / 4) :
   (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
     (summable_cb_pow le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
-    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).1
+    (fun r hr hr1 n z hz => dA_bound hr hz n) hy).1
 
 private lemma summable_dA {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dA n y) :=
   (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
     (summable_cb_pow le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
-    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).2
+    (fun r hr hr1 n z hz => dA_bound hr hz n) hy).2
 
 private lemma dC_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dC n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
@@ -352,12 +352,6 @@ private lemma hasDerivAt_Fval {y : ℝ} (hy : |y| < 1 / 4) :
     (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => summable_uF hr.le hr1)
     (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).1
-
-private lemma summable_dF {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dF n y) :=
-  (hasDerivAt_tsum_of_bound (fun r n => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) term_deriv_F
-    (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
-    (fun r hr hr1 => summable_uF hr.le hr1)
-    (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).2
 
 /-- `y * (n * y^(n-1)) = n * y^n` for all `n` (including `n = 0`). -/
 private lemma ypow_lemma (y : ℝ) (n : ℕ) : y * ((n:ℝ) * y^(n-1)) = (n:ℝ) * y^n := by

@@ -7,6 +7,8 @@ deterministic automata.
 - [One-way quantum finite automata](one-way-quantum-finite-automata.md)
 - [Bounded-error quantum finite automata recognize only regular languages](bounded-error-quantum-finite-automata-recognize-regular-languages.md)
 - [Quantum finite automata can be exponentially smaller than probabilistic ones](quantum-finite-automata-can-be-exponentially-smaller.md)
+- [The mixed modification of the Post correspondence problem is undecidable](mixed-pcp-undecidability.md)
+- [Binary words embed into rational unitary matrices of size four](binary-words-rational-unitary-matrices.md)
 - [Injectivity of measure-once quantum finite automata is undecidable](injectivity-of-measure-once-quantum-finite-autom.md)
 - [Non-strict thresholds for measure-once quantum automata are undecidable](non-strict-thresholds-for-measure-once-quantum.md)
 - [Reachability properties of quantum automata are undecidable](reachability-properties-of-quantum-automata-are.md)

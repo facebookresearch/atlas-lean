@@ -11,7 +11,11 @@ Korobeinikov and Maini's Section 3 treats local stability for the SIRS and SEIRS
 - [Incidence slope at a SEIRS endemic equilibrium](seirs-endemic-incidence-slope-bound.md)
 - [Equilibrium threshold for SEIRS with concave incidence](seirs-equilibrium-threshold-with-concave-incidence.md)
 - [Local stability for SEIRS with concave incidence](seirs-local-stability-with-concave-incidence.md)
-- [Disease-free threshold and persistence for multigroup SIR models](guo-li-shuai-global-stability-of-multigroup-sir-endemic-equilibrium-gr.md)
+- [The feasible region of the multigroup SIR model is positively invariant](invariant-region-of-the-multigroup-sir-model.md)
+- [No endemic equilibrium of the multigroup SIR model when $R_0\le1$](uniqueness-of-the-disease-free-equilibrium-of-the-multigroup-sir-model.md)
+- [Global stability of the disease-free equilibrium of the multigroup SIR model](global-stability-of-the-disease-free-equilibrium-of-the-multigroup-sir-model.md)
+- [Instability of the disease-free equilibrium of the multigroup SIR model](instability-of-the-disease-free-equilibrium-of-the-multigroup-sir-model.md)
+- [Uniform persistence of the multigroup SIR model above threshold](uniform-persistence-of-the-multigroup-sir-model.md)
 
 Theorem 4.1 of the same source concerns global stability for separable incidence $f(S,I,N)=h(S)g(I)$ in SIR and SEIR models. Its statements use their own adapted incidence hypotheses and reproduction numbers:
 
@@ -19,6 +23,7 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-disease-free-globally-stable.md)
 - [SEIR endemic global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-endemic-globally-stable.md)
 - [SEIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-disease-free-globally-stable.md)
+- [An interior point attains the SEIRS endemic incidence secant slope](seirs-endemic-incidence-interior-secant-slope.md)
 
 ## Sources
 

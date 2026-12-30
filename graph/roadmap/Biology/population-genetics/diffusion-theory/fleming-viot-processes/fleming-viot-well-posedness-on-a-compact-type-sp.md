@@ -16,10 +16,25 @@ For finite $E$ with parent-independent mutation the solution is the $K$-allele W
 - [Limit martingale-problem identification for M1(E)-valued processes](limit-martingale-problem-identification-for-m1-e.md)
 - [Fleming-Viot uniqueness by function-valued (coalescent-with-mutation) duality](fleming-viot-uniqueness-by-function-valued-coale.md)
 - [Moran approximation of the Fleming–Viot generator](finite-type-moran-approximation-of-the-fleming-v.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Bounded-rate jump Markov process on a compact space by uniformization](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/bounded-rate-jump-markov-process-on-a-compact-sp.md)
+- [Fleming–Viot martingale-problem solutions satisfy the moment hierarchy](fleming-viot-martingale-problem-solutions-satisf.md)
+- [The K-allele generator with parent-independent mutation](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
+- [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](../../../../Probability/convergence-of-measures/skorokhod-space/c-tightness-criterion.md)
 
-## Expansion
+## Proof depends on
 
-A full proof page must still check that the interfaces of the four results match exactly (test-function class, initial laws, path space) and that the restriction to finite $E$ agrees with the finite-type correspondence.
+- [Continuity from below for increasing families of sets](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md)
+- [A subset of a uniform space is compact if and only if it is complete and totally bounded](../../../../Topology/uniform-spaces/compact-iff-complete-totally-bounded.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Probability measures on a Polish space form a Polish space](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md)
+- [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
+- [In a pseudometrizable space, compact sets are exactly the sequentially compact sets](../../../../Topology/topological-spaces/compact-iff-sequentially-compact.md)
+- [Skorokhod space D([0,T],E) for a metric space E: J1 topology and embeddings](../../../../Probability/convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [D([0,T],E) is Polish for Polish E](../../../../Probability/convergence-of-measures/skorokhod-space/d-0-t-e-is-polish-for-polish-e.md)
+- [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](../../../../Probability/convergence-of-measures/skorokhod-space/borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
+- [Continuous mapping theorem on a Polish space](../../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md)
+- [Extension of consistent measures on the canonical filtration of continuous paths](../../../../Probability/foundations/consistent-measures-on-continuous-path-space.md)
 
 ## Sources
 

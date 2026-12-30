@@ -16,9 +16,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 /-!
 # FLIP DISTANCE OF POINT-SET TRIANGULATIONS: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.FlipDistancePointSetTriangulationWanted` use, moved here so that
-their proofs can import them.
+These definitions are shared by the membership proof and the reduction from SAT.
 
 INSTANCE: a finite set `S` of points in the plane with integer coordinates, no three of them
 collinear, two triangulations `T₁` and `T₂` of `S`, and a positive integer `k`.

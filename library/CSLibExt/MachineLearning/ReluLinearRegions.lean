@@ -504,10 +504,7 @@ simplified bound; for fixed `L ≥ 1` and input dimension `d 0 ≥ 1`, that
 constant-width bound as a function of `n` is `O(n ^ (L * d 0))` as
 `n → ∞`. Raghu et al., ICML 2017, Theorem 1, give this rate for the number of activation
 patterns; the asymptotic clause here concerns the displayed binomial expression. -/
-@[nolint unusedArguments]
 public theorem relu_linear_regions_le (d : ℕ → ℕ) (Nnet : Net d) (L : ℕ)
-    (hL : 1 ≤ L) (hd0 : 1 ≤ d 0)
-    (hpos : ∀ ℓ ∈ Finset.Icc 1 L, 1 ≤ d ℓ)
     (hN : IsReluNetUpTo d Nnet L) :
     ({S | IsLinearRegion d Nnet L S}.Finite ∧
       {S | IsLinearRegion d Nnet L S}.ncard ≤

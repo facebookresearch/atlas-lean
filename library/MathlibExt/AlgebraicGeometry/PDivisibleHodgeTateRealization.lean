@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.AdicCompletion.Basic
 public import MathlibExt.AlgebraicGeometry.AlgebraicallyClosedPadicTests
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.NumberTheory.Padics.PadicNumbers
+import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Topology.Order.OrderClosed
 
@@ -40,65 +41,19 @@ private theorem norm_p_field (p : ℕ) [Fact p.Prime] (C : FieldTest p) :
   have h1 : (p : C.field) = algebraMap (Padic p) C.field (p : Padic p) := by simp
   rw [h1, C.norm_coefficients, Padic.norm_p]
 
-/-- `p` is nonzero in `C`, since its norm is nonzero. -/
-private theorem p_ne_zero_field (p : ℕ) [Fact p.Prime] (C : FieldTest p) :
-    (p : C.field) ≠ 0 := by
-  rw [← norm_ne_zero_iff, norm_p_field p C]
-  exact inv_ne_zero (by exact_mod_cast (Fact.out : p.Prime).ne_zero)
-
-/-- Membership in `(p^n)` is a norm bound. -/
-private theorem mem_span_pow_iff (p : ℕ) [Fact p.Prime] (C : FieldTest p)
-    (x : integers p C) (n : ℕ) :
-    x ∈ Ideal.span ({((p : integers p C) ^ n)} : Set (integers p C)) ↔
-      ‖(x : C.field)‖ ≤ ‖(p : C.field) ^ n‖ := by
-  constructor
-  · intro hx
-    rw [Ideal.mem_span_singleton] at hx
-    obtain ⟨y, hy⟩ := hx
-    have hyC : (x : C.field) = (p : C.field) ^ n * (y : C.field) := by
-      have hcongr := congrArg (fun z : integers p C => (z : C.field)) hy
-      simpa using hcongr
-    rw [hyC, norm_mul]
-    calc ‖(p : C.field) ^ n‖ * ‖(y : C.field)‖
-        ≤ ‖(p : C.field) ^ n‖ * 1 :=
-          mul_le_mul_of_nonneg_left y.property (norm_nonneg _)
-      _ = ‖(p : C.field) ^ n‖ := mul_one _
-  · intro hle
-    rw [Ideal.mem_span_singleton]
-    have hpn : (p : C.field) ^ n ≠ 0 := pow_ne_zero n (p_ne_zero_field p C)
-    have hpos : 0 < ‖(p : C.field) ^ n‖ := norm_pos_iff.mpr hpn
-    have hy : ‖(x : C.field) / (p : C.field) ^ n‖ ≤ 1 := by
-      rw [norm_div]
-      exact (div_le_one hpos).mpr hle
-    refine ⟨⟨(x : C.field) / (p : C.field) ^ n, hy⟩, ?_⟩
-    apply Subtype.ext
-    have hmul : ((((p : integers p C) ^ n *
-        ⟨(x : C.field) / (p : C.field) ^ n, hy⟩ : integers p C)) : C.field) =
-        (p : C.field) ^ n * ((x : C.field) / (p : C.field) ^ n) := by simp
-    rw [hmul]
-    exact (mul_div_cancel₀ _ hpn).symm
-
-/-- The `n`-th adic neighborhood of `0` is a norm ball. -/
-private theorem smodEq_zero_iff_norm (p : ℕ) [Fact p.Prime] (C : FieldTest p)
-    (x : integers p C) (n : ℕ) :
-    x ≡ 0 [SMOD ((Ideal.span {(p : integers p C)}) ^ n • ⊤ :
-      Submodule (integers p C) (integers p C))] ↔
-      ‖(x : C.field)‖ ≤ ‖(p : C.field) ^ n‖ := by
-  simp only [smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_pow, SModEq.zero]
-  exact mem_span_pow_iff p C x n
-
 /-- The `n`-th adic neighborhood is a norm ball. -/
 private theorem smodEq_iff_norm (p : ℕ) [Fact p.Prime] (C : FieldTest p)
     (x y : integers p C) (n : ℕ) :
     x ≡ y [SMOD ((Ideal.span {(p : integers p C)}) ^ n • ⊤ :
       Submodule (integers p C) (integers p C))] ↔
       ‖(x : C.field) - (y : C.field)‖ ≤ ‖(p : C.field) ^ n‖ := by
-  simp only [smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_pow, SModEq.sub_mem]
-  have h := mem_span_pow_iff p C (x - y) n
-  have hcast : ((x - y : integers p C) : C.field) =
-      (x : C.field) - (y : C.field) := by simp
-  rw [hcast] at h
-  exact h
+  have hUltra : IsUltrametricDist C.field :=
+    IsUltrametricDist.isUltrametricDist_of_forall_norm_add_le_max_norm C.nonarchimedean
+  let v := NormedField.valuation (K := C.field)
+  have hv : v.Integers (integers p C) := Valuation.integer.integers v
+  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_pow,
+    Ideal.mem_span_singleton, hv.dvd_iff_le, map_sub, map_pow, map_natCast]
+  rfl
 
 /-- Powers of `‖p‖` tend to zero. -/
 private theorem tendsto_inv_pow (p : ℕ) [Fact p.Prime] :
@@ -114,8 +69,8 @@ private theorem haus_field (p : ℕ) [Fact p.Prime] (C : FieldTest p) :
   rw [isHausdorff_iff]
   intro x hx
   have hbound : ∀ n : ℕ, ‖(x : C.field)‖ ≤ ((p : ℝ)⁻¹) ^ n := fun n => by
-    have h1 := (smodEq_zero_iff_norm p C x n).mp (hx n)
-    rwa [norm_pow, norm_p_field p C] at h1
+    simpa only [Subring.coe_zero, sub_zero, norm_pow, norm_p_field p C] using
+      (smodEq_iff_norm p C x 0 n).mp (hx n)
   have h0 : ‖(x : C.field)‖ ≤ 0 :=
     ge_of_tendsto (tendsto_inv_pow p) (Eventually.of_forall hbound)
   rw [norm_le_zero_iff] at h0

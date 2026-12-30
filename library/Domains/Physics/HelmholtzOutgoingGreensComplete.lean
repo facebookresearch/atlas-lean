@@ -93,11 +93,6 @@ private lemma hasFDerivAt_norm_sub_ne {x y : E3} (hxy : x ≠ y) :
   have h := (hasFDerivAt_norm_ne (sub_ne_zero.mpr hxy)).comp x hsub
   rwa [ContinuousLinearMap.comp_id] at h
 
-private lemma fderiv_norm_sub_apply {x y : E3} (hxy : x ≠ y) (v : E3) :
-    fderiv ℝ (fun z : E3 => ‖z - y‖) x v = ⟪x - y, v⟫ / ‖x - y‖ := by
-  rw [(hasFDerivAt_norm_sub_ne hxy).fderiv]
-  simp [div_eq_inv_mul, smul_eq_mul, inner_sub_left]
-
 private lemma laplacian_eq_sum_second_fderiv {f : E3 → ℂ} {x : E3}
     (hf : ContDiffAt ℝ 2 f x) :
     Δ f x = ∑ i : Fin 3, fderiv ℝ (fun z => fderiv ℝ f z (eb i)) x (eb i) := by

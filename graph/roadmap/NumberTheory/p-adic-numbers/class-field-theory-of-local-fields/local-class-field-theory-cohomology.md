@@ -75,6 +75,17 @@ uses are in [functoriality and explicit reciprocity](local-class-field-theory-fu
 
 ## Proof depends on
 
+- [Tate cohomology and norms of units in an unramified extension](unramified-unit-cohomology.md), for item 1
+- [Herbrand quotients of a cyclic extension of local fields](local-herbrand-quotients.md), for item 2
+- [The local invariant map](local-invariant-map.md), for item 2
+- [The local fundamental class and Tate's isomorphism](local-fundamental-class.md), for item 3
+- [The cup-product formula for local reciprocity](local-cup-product-formula.md), for item 3
+- [Restriction and Frobenius for the finite local Artin maps](finite-local-artin-maps.md), for item 3
+- [The Hilbert symbol and norms over a local field](local-hilbert-symbol.md), for item 4
+- [Powers detected by cyclic norms over a local field](cyclic-norms-and-powers.md), for item 4
+- [Local norm limitation theorem](local-norm-limitation.md), for item 4
+- [Openness of finite-index subgroups of a local multiplicative group](open-finite-index-subgroups.md), for item 4
+- [Local existence theorem and the norm correspondence](local-existence-theorem.md), for item 4
 - [Herbrand quotients agree across a map with finite kernel and cokernel](../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-finite-kernel-cokernel.md), for item 2
 - [Periodicity of Tate cohomology for finite cyclic groups](../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/nonempty-periodicity-iso.md), for items 1 and 3
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for Tate's theorem, cup products and the inflation–restriction sequences in items 2 to 4

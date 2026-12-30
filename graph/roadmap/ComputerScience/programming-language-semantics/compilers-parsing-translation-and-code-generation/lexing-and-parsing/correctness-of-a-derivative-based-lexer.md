@@ -10,7 +10,7 @@ The specification $\mathrm{Tokens}_R(t, u)\, z$ is the maximal munch principle:
 - the remaining tokens are, inductively, those of the rest of $z$;
 - the unprocessed suffix $u$ is what remains when no nonempty maximal prefix exists.
 
-When $u$ is empty, this is a [maximal-munch tokenization](maximal-munch-lexing-with-rule-priority.md) of all of $z$.
+When $u$ is empty, this is a [maximal-munch tokenization](maximal-munch-tokenization/is-maximal-munch-tokenization.md) of all of $z$.
 
 **Theorem.** Suppose every label of $R$ is associated with exactly one regular expression.
 1. **Soundness.** If $\mathrm{lex}\ R\ z = (t, u)$, then $\mathrm{Tokens}_R(t, u)\, z$.
@@ -23,7 +23,8 @@ All three properties are verified in Coq.
 
 ## Depends on
 
-- [Maximal-munch lexing with rule priority](maximal-munch-lexing-with-rule-priority.md)
+- [Maximal-munch first token](maximal-munch-tokenization/is-maximal-munch-token.md)
+- [Maximal-munch lexing with rule priority](maximal-munch-tokenization/is-maximal-munch-tokenization.md)
 
 ## Sources
 

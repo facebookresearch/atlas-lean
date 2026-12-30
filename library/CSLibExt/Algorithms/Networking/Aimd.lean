@@ -119,31 +119,6 @@ theorem fairness_scale {n : ℕ} (x : Fin n → ℝ) {c : ℝ} (hc : 0 < c)
   rw [h1, h2]
   field_simp
 
-/-- The fairness index of nonnegative loads with positive total lies in
-`[0, 1]` (Chiu--Jain Section 1.4, property (a)). -/
-theorem fairness_mem_Icc {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hxt : 0 < total x) :
-    fairness x ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold total fairness at *
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hxt' : 0 < ∑ i ∈ (Finset.univ : Finset (Fin n)), x i := by simpa using hxt
-  have hex' : ∃ i ∈ (Finset.univ : Finset (Fin n)), 0 < x i :=
-    (Finset.sum_pos_iff_of_nonneg (fun i _ => hx i)).mp hxt'
-  obtain ⟨j, _, hj⟩ := hex'
-  have hQpos' : 0 < ∑ i ∈ (Finset.univ : Finset (Fin n)), (x i) ^ 2 := by
-    apply Finset.sum_pos' (fun i _ => sq_nonneg _)
-    exact ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero (ne_of_gt hj)⟩
-  have hQpos : 0 < ∑ i, (x i) ^ 2 := by simpa using hQpos'
-  have hden : 0 < (n : ℝ) * ∑ i, (x i) ^ 2 := mul_pos hnR hQpos
-  have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
-    have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-    simp only [Finset.card_univ, Fintype.card_fin] at h
-    simpa using h
-  constructor
-  · exact div_nonneg (sq_nonneg _) (le_of_lt hden)
-  · rw [div_le_one hden]
-    exact hcs
-
 private theorem sq_sum_pos {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hxt : 0 < total x) : 0 < ∑ i, (x i) ^ 2 := by
   unfold total at hxt
@@ -155,6 +130,25 @@ private theorem sq_sum_pos {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     apply Finset.sum_pos' (fun i _ => sq_nonneg _)
     exact ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero (ne_of_gt hj)⟩
   simpa using hQpos'
+
+/-- Cauchy--Schwarz for `n` real loads: `(∑ i, x i)^2 ≤ n * ∑ i, (x i)^2`. -/
+private theorem sq_sum_le_mul_sum_sq {n : ℕ} (x : Fin n → ℝ) :
+    (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
+  simpa using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
+
+/-- The fairness index of nonnegative loads with positive total lies in
+`[0, 1]` (Chiu--Jain Section 1.4, property (a)). -/
+theorem fairness_mem_Icc {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
+    (hx : ∀ i, 0 ≤ x i) (hxt : 0 < total x) :
+    fairness x ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold fairness
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hQpos : 0 < ∑ i, (x i) ^ 2 := sq_sum_pos x hx hxt
+  have hden : 0 < (n : ℝ) * ∑ i, (x i) ^ 2 := mul_pos hnR hQpos
+  constructor
+  · exact div_nonneg (sq_nonneg _) (le_of_lt hden)
+  · rw [div_le_one hden]
+    exact sq_sum_le_mul_sum_sq x
 
 private theorem total_scale {n : ℕ} (b : ℝ) (x : Fin n → ℝ) :
     total (fun i => b * x i) = b * total x := by
@@ -188,15 +182,14 @@ private theorem sum_sq_shift {n : ℕ} (x : Fin n → ℝ) (a : ℝ) :
     rw [← Finset.mul_sum]
   · simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- For `n > 0` users, decrease factor `0 < b < 1` and a nonnegative load vector `x` with
+/-- For `n > 0` users, decrease factor `0 < b`, and a nonnegative load vector `x` with
 positive total, one AIMD step never decreases the fairness index
-(Chiu--Jain Section 2.3: the increase has `c = a > 0` and the decrease is
-a pure scaling). -/
+(Chiu--Jain Section 2.3 assume `0 < b < 1`; the single-step result for all `0 < b` is derived
+here: the increase has `c = a > 0` and the decrease is a pure scaling). -/
 theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
-    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (x : Fin n → ℝ)
+    (ha : 0 < a) (hb0 : 0 < b) (x : Fin n → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hxt : 0 < total x) :
     fairness x ≤ fairness (aimdStep a b goal x) := by
-  have _hb1 := hb1
   unfold aimdStep
   split_ifs with h
   · have hQne : (∑ i, (x i) ^ 2) ≠ 0 := ne_of_gt (sq_sum_pos x hx hxt)
@@ -222,10 +215,7 @@ theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
       rw [Finset.sum_add_distrib]
       simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hQ' := sum_sq_shift x a
-    have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
-      have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-      simp only [Finset.card_univ, Fintype.card_fin] at h
-      simpa using h
+    have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := sq_sum_le_mul_sum_sq x
     rw [div_le_div_iff₀ hden hden', hS', hQ']
     have hD : (0 : ℝ) ≤ (n : ℝ) * (∑ i, (x i) ^ 2) - (∑ i, x i) ^ 2 := by
       linarith
@@ -282,11 +272,13 @@ theorem aimd_orbit_total_pos {n : ℕ} {a b goal : ℝ}
         mul_nonneg (Nat.cast_nonneg _) (le_of_lt ha)
       linarith
 
-/-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1` and a
-nonnegative initial load vector `x0` with positive total, fairness is nondecreasing along the
-whole AIMD orbit (orbit-level form of Chiu--Jain Section 2.3). -/
+/-- For `n > 0` users, additive increase `a > 0`, multiplicative factor `b > 0`, arbitrary real
+goal `goal`, and a nonnegative initial load vector `x0` with positive total, fairness is
+nondecreasing along the whole AIMD orbit. The source regime `0 < b < 1`, `goal > 0` is the
+orbit-level form of Chiu--Jain Section 2.3; the extension to every `b > 0` and real `goal` is
+derived here by iterating the single-step bound. -/
 theorem aimd_fairness_mono_orbit {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
-    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1)
+    (ha : 0 < a) (hb0 : 0 < b)
     (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
     Monotone (fun t : ℕ => fairness ((aimdStep a b goal)^[t] x0)) := by
   apply monotone_nat_of_le_succ
@@ -299,7 +291,7 @@ theorem aimd_fairness_mono_orbit {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
       = aimdStep a b goal ((aimdStep a b goal)^[t] x0) := by
     rw [Function.iterate_succ_apply']
   rw [hstep]
-  exact aimd_fairness_mono_step hn ha hb0 hb1 _ hnonneg hpos
+  exact aimd_fairness_mono_step hn ha hb0 _ hnonneg hpos
 
 private theorem total_increase_run {n : ℕ} {a b goal : ℝ} (x0 : Fin n → ℝ) (N k : ℕ)
     (h : ∀ j, j < k → total ((aimdStep a b goal)^[N + j] x0) ≤ goal) :
@@ -368,15 +360,14 @@ private theorem upper_step {n : ℕ} {a b goal : ℝ} (hb1 : b < 1)
 of the oscillation-around-the-goal claim (Chiu--Jain abstract and
 Section 2), not a verbatim theorem of the paper. For `n > 0` users,
 additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
-and a nonnegative initial load vector `x0` with positive total, the
-total eventually stays in `[b * goal, goal + n * a]`. -/
+and an arbitrary initial load vector `x0` with positive total (no coordinatewise nonnegativity
+of `x0` is needed), the total eventually stays in `[b * goal, goal + n * a]`. -/
 theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
-    (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
+    (x0 : Fin n → ℝ) (hxt : 0 < total x0) :
     ∃ T : ℕ, ∀ t : ℕ, T ≤ t →
       b * goal ≤ total ((aimdStep a b goal)^[t] x0) ∧
       total ((aimdStep a b goal)^[t] x0) ≤ goal + (n : ℝ) * a := by
-  have _hx0 := hx0
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hc : (0 : ℝ) < (n : ℝ) * a := mul_pos hnR ha
   have hna : (0 : ℝ) ≤ (n : ℝ) * a := le_of_lt hc
@@ -452,18 +443,12 @@ theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
   exact ⟨max T1 T2, fun t ht => ⟨hlow t (le_trans (Nat.le_max_left _ _) ht),
     hup t (le_trans (Nat.le_max_right _ _) ht)⟩⟩
 
-/-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
-and a nonnegative initial load vector `x0` with positive total, overload steps recur infinitely
-often along the AIMD orbit (derived precise oscillation claim; see `aimd_eventual_confined`). -/
+/-- For `n > 0` users, additive increase `a > 0`, and any real `b`, `goal`, and initial load
+vector `x0`, overload steps recur infinitely often along the AIMD orbit (derived precise
+oscillation claim; see `aimd_eventual_confined`). -/
 theorem aimd_overload_frequently {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
-    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
-    (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
+    (ha : 0 < a) (x0 : Fin n → ℝ) :
     ∃ᶠ t in atTop, goal < total ((aimdStep a b goal)^[t] x0) := by
-  have _hx0 := hx0
-  have _hb0 := hb0
-  have _hb1 := hb1
-  have _hg := hg
-  have _hxt := hxt
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hc : (0 : ℝ) < (n : ℝ) * a := mul_pos hnR ha
   rw [frequently_atTop]
@@ -535,7 +520,7 @@ private theorem diff_tendsto {n : ℕ} {a b goal : ℝ}
     (i j : Fin n) :
     Tendsto (fun t : ℕ => ((aimdStep a b goal)^[t] x0) i - ((aimdStep a b goal)^[t] x0) j)
       atTop (𝓝 0) := by
-  have hoverload := aimd_overload_frequently hn ha hb0 hb1 hg x0 hx0 hxt
+  have hoverload := aimd_overload_frequently hn (b := b) (goal := goal) ha x0
   obtain ⟨φ, hmono, hφ⟩ := extraction_of_frequently_atTop hoverload
   have hstep_le : ∀ t : ℕ,
       abs (((aimdStep a b goal)^[t + 1] x0) i - ((aimdStep a b goal)^[t + 1] x0) j)
@@ -701,16 +686,14 @@ theorem aimd_fairness_tendsto_one {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hbg : (0 : ℝ) < b * goal := mul_pos hb0 hg
   have hc : (0 : ℝ) < (b * goal) ^ 2 := sq_pos_of_ne_zero (ne_of_gt hbg)
-  obtain ⟨T, hT⟩ := aimd_eventual_confined hn ha hb0 hb1 hg x0 hx0 hxt
+  obtain ⟨T, hT⟩ := aimd_eventual_confined hn ha hb0 hb1 hg x0 hxt
   have hden_ge : ∀ᶠ t in atTop, (b * goal) ^ 2 ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
     rw [eventually_atTop]
     exact ⟨T, fun t ht => by
       have hlow := (hT t ht).1
       have hsq_le : ((∑ i, ((aimdStep a b goal)^[t] x0) i)) ^ 2
-          ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
-        have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := (aimdStep a b goal)^[t] x0)
-        simp only [Finset.card_univ, Fintype.card_fin] at h
-        simpa using h
+          ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 :=
+        sq_sum_le_mul_sum_sq ((aimdStep a b goal)^[t] x0)
       have hpow : (b * goal) ^ 2 ≤ ((∑ i, ((aimdStep a b goal)^[t] x0) i)) ^ 2 := by
         have hSt : total ((aimdStep a b goal)^[t] x0) = ∑ i, ((aimdStep a b goal)^[t] x0) i := rfl
         rw [← hSt]
@@ -719,11 +702,7 @@ theorem aimd_fairness_tendsto_one {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
   have hDnonneg : ∀ t : ℕ, 0 ≤ (n : ℝ) * (∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2)
       - (∑ i, ((aimdStep a b goal)^[t] x0) i) ^ 2 := by
     intro t
-    have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := (aimdStep a b goal)^[t] x0)
-    simp only [Finset.card_univ, Fintype.card_fin] at h
-    have h' : (∑ i, ((aimdStep a b goal)^[t] x0) i) ^ 2
-        ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
-      simpa using h
+    have h := sq_sum_le_mul_sum_sq ((aimdStep a b goal)^[t] x0)
     linarith
   have hQpos : ∀ t : ℕ, 0 < (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
     intro t

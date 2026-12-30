@@ -40,15 +40,13 @@ theorem contDiff_two_wimanGrowth
         (X := fun n : ℕ => (n : ℝ)) (μ := wimanCoefficientMeasure f))
   exact hAnalytic.contDiff
 
-/-- **Derivative of the logarithmic majorant as a mean.** Let $f$ be an entire function whose
-Taylor coefficients $a_n$ at the origin are not all zero, and let
-$\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$. For real $x$, let $\nu_x$ be the coefficient
-measure tilted at $x$, the probability measure on $\mathbb{N}$ with
-$\nu_x(\{n\}) = |a_n| e^{nx} / \sum_{m \ge 0} |a_m| e^{mx}$. Then
-$\Phi'(x) = \int n \, d\nu_x(n)$, the mean of $n$ under $\nu_x$. -/
+/-- **Derivative of the logarithmic majorant as a mean.** Let $f$ be an entire function, and let
+$\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$ (using $\log 0 = 0$). For real $x$, let $\nu_x$ be the
+coefficient measure tilted at $x$, with $\nu_x(\{n\}) = |a_n| e^{nx} / \sum_{m \ge 0} |a_m| e^{mx}$
+(a probability measure when $f \ne 0$, and the zero measure when $f = 0$). Then
+$\Phi'(x) = \int n \, d\nu_x(n)$ (allowing $f = 0$ is derived here). -/
 theorem deriv_wimanGrowth_eq_expectation
-    (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    (_hne : ∃ n, wimanTaylorCoefficient f n ≠ 0) (x : ℝ) :
+    (f : ℂ → ℂ) (hf : Differentiable ℂ f) (x : ℝ) :
     deriv (wimanGrowth f) x =
       ∫ n : ℕ, (n : ℝ) ∂(wimanTiltedMeasure f x) := by
   have hcgf :
@@ -63,14 +61,13 @@ theorem deriv_wimanGrowth_eq_expectation
       (mem_interior_integrableExpSet_wimanCoefficientMeasure f hf x)).symm
 
 /-- **Second derivative of the logarithmic majorant as a variance.** Let $f$ be an entire
-function whose Taylor coefficients $a_n$ at the origin are not all zero, and let
-$\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$. For real $x$, let $\nu_x$ be the coefficient
-measure tilted at $x$, the probability measure on $\mathbb{N}$ with
-$\nu_x(\{n\}) = |a_n| e^{nx} / \sum_{m \ge 0} |a_m| e^{mx}$. Then $\Phi''(x)$ is the variance
-of $n$ under $\nu_x$. -/
+function, and let $\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$ (using $\log 0 = 0$). For real $x$,
+let $\nu_x$ be the coefficient measure tilted at $x$, with
+$\nu_x(\{n\}) = |a_n| e^{nx} / \sum_{m \ge 0} |a_m| e^{mx}$ (a probability measure when $f \ne 0$,
+and the zero measure when $f = 0$). Then $\Phi''(x)$ is the variance of $n$ under $\nu_x$ (allowing
+$f = 0$ is derived here). -/
 theorem iteratedDeriv_two_wimanGrowth_eq_variance
-    (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    (_hne : ∃ n, wimanTaylorCoefficient f n ≠ 0) (x : ℝ) :
+    (f : ℂ → ℂ) (hf : Differentiable ℂ f) (x : ℝ) :
     iteratedDeriv 2 (wimanGrowth f) x =
       ProbabilityTheory.variance
         (fun n : ℕ => (n : ℝ)) (wimanTiltedMeasure f x) := by
@@ -86,13 +83,12 @@ theorem iteratedDeriv_two_wimanGrowth_eq_variance
       (mem_interior_integrableExpSet_wimanCoefficientMeasure f hf x)).symm
 
 /-- **The logarithmic majorant has nonnegative second derivative.** Let $f$ be an entire
-function whose Taylor coefficients $a_n$ at the origin are not all zero, and let
-$\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$. Then $\Phi''(x) \ge 0$ for every real $x$. -/
+function, and let $\Phi(x) = \log \sum_{n \ge 0} |a_n| e^{nx}$ (using $\log 0 = 0$). Then
+$\Phi''(x) \ge 0$ for every real $x$ (allowing $f = 0$ is derived here). -/
 theorem iteratedDeriv_two_wimanGrowth_nonneg
-    (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    (hne : ∃ n, wimanTaylorCoefficient f n ≠ 0) (x : ℝ) :
+    (f : ℂ → ℂ) (hf : Differentiable ℂ f) (x : ℝ) :
     0 ≤ iteratedDeriv 2 (wimanGrowth f) x := by
-  rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf hne x]
+  rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf x]
   exact ProbabilityTheory.variance_nonneg _ _
 
 end

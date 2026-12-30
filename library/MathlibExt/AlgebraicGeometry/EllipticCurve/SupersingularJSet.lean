@@ -39,7 +39,8 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import MathlibExt.NumberTheory.ModularForms.SupersingularJSet
 
-import all MathlibExt.AlgebraicGeometry.EllipticCurve.TorsionCardinality
+import MathlibExt.AlgebraicGeometry.EllipticCurve.FunctionFieldPullback
+import MathlibExt.AlgebraicGeometry.EllipticCurve.TorsionCardinality
 import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
 import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
 import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
@@ -198,41 +199,6 @@ private theorem two_smul_some_eq_zero_iff {F : Type*} [Field F] [DecidableEq F]
     simp
   rw [key, ← sub_negY_sq_eq_eval_Ψ₂Sq W h.left, pow_eq_zero_iff two_ne_zero, sub_eq_zero]
 
-private theorem zsmul_some_eq_some_div [DecidableEq F] (W : WeierstrassCurve F) {x y : F}
-    (h : W.toAffine.Nonsingular x y) {n : ℤ} (hψ : (W.ψ n).evalEval x y ≠ 0) :
-    ∃ (y' : F) (h' : W.toAffine.Nonsingular ((W.Φ n).eval x / (W.ΨSq n).eval x) y'),
-      n • Point.some x y h = Point.some ((W.Φ n).eval x / (W.ΨSq n).eval x) y' h' := by
-  have hψsq := W.evalEval_ψ_sq h.left n
-  have key := zsmul_eq_smulEval W h n
-  have hVz : smulEval W x y n 2 ≠ 0 := hψ
-  have hV := key ▸ (n • Jacobian.Point.fromAffine (Point.some x y h)).nonsingular
-  have hQeq : (n • Jacobian.Point.fromAffine (Point.some x y h)) =
-      Jacobian.Point.mk hV := Jacobian.Point.ext key
-  obtain ⟨x', y', h', hP, hx⟩ : ∃ (x' y' : F) (h' : W.toAffine.Nonsingular x' y'),
-      n • Point.some x y h = Point.some x' y' h' ∧
-        x' * (W.ΨSq n).eval x = (W.Φ n).eval x := by
-    refine ⟨smulEval W x y n 0 / smulEval W x y n 2 ^ 2,
-      smulEval W x y n 1 / smulEval W x y n 2 ^ 3,
-      (Jacobian.nonsingular_of_Z_ne_zero hVz).mp hV, ?_, ?_⟩
-    · calc n • Point.some x y h
-          = Jacobian.Point.toAffineAddEquiv W
-              (n • Jacobian.Point.fromAffine (Point.some x y h)) := by
-            rw [map_zsmul, ← Jacobian.Point.toAffineAddEquiv_symm_apply,
-              AddEquiv.apply_symm_apply]
-        _ = _ := by
-            rw [hQeq, Jacobian.Point.toAffineAddEquiv_apply]
-            exact Jacobian.Point.toAffineLift_of_Z_ne_zero hVz
-    · change (W.φ n).evalEval x y / (W.ψ n).evalEval x y ^ 2 * (W.ΨSq n).eval x =
-        (W.Φ n).eval x
-      rw [← hψsq, div_mul_cancel₀ _ (pow_ne_zero 2 hψ), W.evalEval_φ h.left]
-  have hΨ : (W.ΨSq n).eval x ≠ 0 := by
-    rw [← hψsq]
-    exact pow_ne_zero 2 hψ
-  obtain rfl : x' = (W.Φ n).eval x / (W.ΨSq n).eval x := by
-    rw [eq_div_iff hΨ]
-    exact hx
-  exact ⟨y', h', hP⟩
-
 end WeierstrassCurve
 
 namespace WeierstrassCurve
@@ -321,7 +287,7 @@ private theorem exists_PsiSq_eq_C_of_forall_zsmul_eq_zero [IsAlgClosed F] [Decid
       have h2 := E.evalEval_ψ_sq hy n
       rw [hx] at h2
       exact pow_eq_zero_iff two_ne_zero |>.mp h2
-    exact Point.some_ne_zero h (hss _ ((E.smul_eq_zero_iff_evalEval_ψ h n).mpr hψ))
+    exact Point.some_ne_zero h (hss _ ((Point.smul_some_eq_zero_iff E h n).mpr hψ))
   have hne : E.ΨSq n ≠ 0 := fun h0 => hroot 0 (by rw [h0, eval_zero])
   have hdeg : (E.ΨSq n).degree = 0 := by
     by_contra hd
@@ -366,7 +332,7 @@ private theorem card_roots_toFinset_Phi_sub_C_le_two [IsAlgClosed F] [DecidableE
       have h2 := E.evalEval_ψ_sq hy n
       rw [h0, hΨ, eval_C, zero_pow two_ne_zero] at h2
       exact hc h2.symm
-    obtain ⟨y', h', hP⟩ := E.zsmul_some_eq_some_div h hψ
+    obtain ⟨y', h', hP⟩ := Point.zsmul_some_eq_some_div E h hψ
     have hxw : (E.Φ n).eval x / (E.ΨSq n).eval x = w / c := by rw [hx, hΨ, eval_C]
     revert h' hP
     rw [hxw]
@@ -473,7 +439,7 @@ private lemma pow_q_sq_eq_of_Psi2Sq_eval_eq_zero [IsAlgClosed F]
     intro h0
     rw [h0, zero_pow two_ne_zero] at hsq
     exact hc hsq.symm
-  obtain ⟨y', h', hdiv⟩ := E.zsmul_some_eq_some_div h hψ
+  obtain ⟨y', h', hdiv⟩ := Point.zsmul_some_eq_some_div E h hψ
   rw [natCast_zsmul, hqT] at hdiv
   simp only [Point.some.injEq] at hdiv
   have hxx := hdiv.1

@@ -71,7 +71,10 @@ private lemma exp_add_exp_neg_le {x : ℝ} :
   rw [heq]
   exact mul_le_mul_of_nonneg_left h (by norm_num)
 
-private lemma mgf_vec_le {m : ℕ} (t R : ℝ) (v : Fin m → ℝ)
+namespace MathlibExt.Probability.Rademacher
+
+-- The exponential moment of a Rademacher sum whose weights have Euclidean norm at most `R`.
+lemma mgf_vec_le {m : ℕ} (t R : ℝ) (v : Fin m → ℝ)
     (h : (∑ i, v i ^ 2) ≤ R ^ 2) :
     (∑ σ : Fin m → Bool, Real.exp (t * (∑ i, (if σ i then (1 : ℝ) else -1) * v i)))
       ≤ 2 ^ m * Real.exp (t ^ 2 * R ^ 2 / 2) := by
@@ -110,6 +113,8 @@ private lemma mgf_vec_le {m : ℕ} (t R : ℝ) (v : Fin m → ℝ)
     _ = 2 ^ m * Real.exp (t ^ 2 * (∑ i, v i ^ 2) / 2) := hclosed
     _ ≤ 2 ^ m * Real.exp (t ^ 2 * R ^ 2 / 2) := hmono
 
+end MathlibExt.Probability.Rademacher
+
 private lemma exp_avg_le_avg_exp {ι : Type} [Fintype ι] (g : ι → ℝ) (N : ℝ)
     (hcard : (Fintype.card ι : ℝ) = N) (hNpos : 0 < N) :
     Real.exp ((∑ i, g i) / N) ≤ (∑ i, Real.exp (g i)) / N := by
@@ -136,7 +141,7 @@ private lemma mgf_bound {m : ℕ} {S : Finset (Fin m → ℝ)} (hS : S.Nonempty)
       ≤ 2 ^ m * Real.exp (t ^ 2
         * (S.sup' hS (fun v => Real.sqrt (∑ i, v i ^ 2))) ^ 2 / 2) := by
     intro v hv
-    apply mgf_vec_le
+    apply MathlibExt.Probability.Rademacher.mgf_vec_le
     have hle : Real.sqrt (∑ i, v i ^ 2)
         ≤ S.sup' hS (fun v => Real.sqrt (∑ i, v i ^ 2)) :=
       Finset.le_sup' (fun v => Real.sqrt (∑ i, v i ^ 2)) hv

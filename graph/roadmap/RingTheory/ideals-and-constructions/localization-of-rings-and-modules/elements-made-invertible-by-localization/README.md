@@ -4,8 +4,10 @@ Let $R$ be a commutative ring, $S$ a multiplicative submonoid of $R$, and $A$ a 
 
 ## Idea
 
-Inverting a product in a commutative ring also forces its factors to become invertible.
+If the image of a product is a unit in a commutative ring, the images of both factors are units. Thus replacing the denominator set by its saturation does not change the localization property. Two denominator sets with the same localization map have the same saturation, even when neither contains the other.
 
 ## Statements
 
 - [Elements made invertible by localization (`IsLocalization.mem_saturation_iff_isUnit_algebraMap`)](elements-made-invertible-by-localization.md).
+- [Localizing at the saturation gives the same localization property](localizing-at-the-saturation.md)
+- [A common localization map determines the saturated denominators](recovering-saturation-from-the-localization-map.md)

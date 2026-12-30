@@ -16,7 +16,8 @@ The stability lemma shows that deleting a vertex $a \in A$ lowers $\nu$ by exact
 
 - [The Gallai-Edmonds partition D(G), A(G), C(G)](gallai-edmonds-partition.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Matching number](../endpoint-deletion-in-matchings/matching-num.md)
+- [Tutte deficiency of a graph](tutte-deficiency.md)
 
 ## Proof depends on
 

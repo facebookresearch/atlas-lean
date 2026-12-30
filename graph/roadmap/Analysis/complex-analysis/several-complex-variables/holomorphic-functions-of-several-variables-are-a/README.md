@@ -39,3 +39,4 @@
 ## Complexified defining equations
 
 - [The Segre germ of a factored real hypersurface](the-segre-germ-of-a-factored-real-hypersurface.md)
+- [Local complexification in independent conjugate coordinates](local-complexification-in-independent-conjugate-coordinates.md)

@@ -1,7 +1,7 @@
 # Identification of the NIE without covariates
 
 **The NIE mediation formula without covariates** (P01, eq. (27); P14, eq. (17)). Let the treatment
-`X` (node `t`) and the mediator `Z` (node `m`) be distinct nodes of a finite recursive structural
+`X` (node `t`) and the mediator `Z` (node `m`) be nodes of a finite recursive structural
 causal model with values in a finite set and independent noise laws, `Y` an outcome node read
 through a real function `g` and `x`, `x*` two treatment values. Assume, under the noise law, for
 every mediator value `z`, `Y_{x*z} ⫫ X` and `Y_{x*z} ⫫ Z | X`, and for `x'` in `{x, x*}`,

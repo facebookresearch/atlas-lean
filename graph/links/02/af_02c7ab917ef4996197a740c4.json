@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/coalescent-based-summary-methods/anchor-entry-eq-neg-log.md"}], "id": "af_02c7ab917ef4996197a740c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.AnchoredQuartet.anchorEntry_eq_neg_log"}}]}

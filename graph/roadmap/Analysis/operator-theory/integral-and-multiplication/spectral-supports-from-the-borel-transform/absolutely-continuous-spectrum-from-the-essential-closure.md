@@ -20,11 +20,13 @@ The test requires positive length in every interval, not merely a point of $M_{\
 
 ## Proof depends on
 
+
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md): the positive measure $\mu_{\rm ac}$ has a density with respect to $m$, so $m$-null measurable sets have zero $\mu_{\rm ac}$-mass. For an interval $I$, the carrier property gives $\mu_{\rm ac}(I)=\mu_{\rm ac}(I\cap M_{\rm ac})$. Minimality gives the converse null-set implication on $M_{\rm ac}$, hence $\mu_{\rm ac}(I)>0$ exactly when $m(I\cap M_{\rm ac})>0$.
+- [Pointwise density bounds for the boundary imaginary part](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/pointwise-density-tests-at-the-real-boundary/pointwise-density-bounds-for-the-boundary-imaginary-part.md): since $\mu$ is finite, for $\mu\ne0$ the transform $F$ is a Herglotz function with representing measure $\mu$, namely with $b=0$ and $a=\int_{\mathbb R}t/(1+t^2)\,d\mu(t)$; for $\mu=0$ all four terms of the bounds are zero.
 
 ## Expansion
 
-Attach the boundary identification of the finite-positive-limsup set in (3.79) as a minimal support of the absolutely continuous part (Theorem 3.27, p. 126, and Appendix A, p. 338).
+Complete the minimal-support identification in (3.79) using Theorem 3.27 (p. 126) and the measure differentiation results it invokes from Appendix A (Theorems A.45 and A.46). Show that the symmetric interval density of the full measure converges Lebesgue-almost everywhere to the density of its absolutely continuous part. Use the pointwise boundary bounds to identify the finite-positive-limsup set, up to a Lebesgue-null set, with the set where that density is finite and positive. Deduce that the boundary set carries all of the absolutely continuous part and that on its Borel subsets, zero absolutely continuous mass is equivalent to zero Lebesgue measure.
 
 ## Sources
 

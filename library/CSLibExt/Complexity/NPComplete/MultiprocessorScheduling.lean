@@ -306,8 +306,9 @@ public theorem exists_load_le_iff (ls : List ℕ) {m : ℕ} (D : ℕ) :
     rw [hc k, Multiset.sum_coe]
     exact hcap _ (List.get_mem _ _)
 
--- For `m ≥ 1`, tasks of lengths `l₁, …, lₙ` have an `m`-processor schedule that meets the
--- deadline `D` exactly when the lengths fit into `m` bins of capacity `D`.
+/-- For `m ≥ 1` processors and a natural-number deadline `D`, tasks with natural-number lengths
+can be scheduled to finish by `D` if and only if their lengths fit into `m` bins of capacity `D`.
+Both zero lengths and a zero deadline are allowed. -/
 public theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : ℕ) (hm : 0 < m) :
     MultiprocessorSchedulingFeasible (ls, m, D) ↔ BinPackingFeasible (ls, D, m) := by
   rw [← exists_load_le_iff]

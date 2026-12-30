@@ -434,22 +434,6 @@ private theorem mem_loop_done {k : Nat} {g : BExp} {body : Path → List Leaf}
     cases he : Path.assume g p <;> by_cases hc : p.cost < k <;>
     simp [loop, hx, he, hc, hbind, eq_comm]
 
-private theorem loop_mono (k : Nat) (g : BExp)
-    (body : Path → List Leaf) (f1 f2 : Nat)
-    (p q : Path) (hle : f1 ≤ f2)
-    (hm : Leaf.done q ∈ loop k g body f1 p) :
-    Leaf.done q ∈ loop k g body f2 p := by
-  induction f1 generalizing f2 p q with
-  | zero =>
-      obtain hx | ⟨_, _, _, ⟨⟩, -⟩ := mem_loop_done.1 hm
-      exact mem_loop_done.2 (Or.inl hx)
-  | succ f1 ih =>
-      obtain hx | ⟨_, qe, r, ⟨⟩, he, hc, hr, hq⟩ := mem_loop_done.1 hm
-      · exact mem_loop_done.2 (Or.inl hx)
-      · obtain ⟨f2, rfl⟩ : ∃ f, f2 = f + 1 := ⟨f2 - 1, by omega⟩
-        exact mem_loop_done.2
-          (Or.inr ⟨f2, qe, r, rfl, he, hc, hr, ih f2 r q (by omega) hq⟩)
-
 /-- If `Path.assume b p = some q` and the guard of `q` holds at `s0`, then the
 guard of `p` holds at `s0`, `b` holds in `Store.eval p.store s0`, and `q` has
 the store and cost of `p`. -/

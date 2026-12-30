@@ -113,141 +113,45 @@ theorem measure_empiricalMean_le_of_threshold {X : ℕ → Ω → ℝ}
   set L : ℝ := Real.log M with hL
   have hMpos : 0 < M := mgf_pos hInt
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hnR' : (n : ℝ) ≠ 0 := ne_of_gt hnR
-  -- Integrability of each exponential factor.
-  have hIntY : ∀ i, Integrable (fun ω => Real.exp (t * X i ω)) μ := by
-    intro i
-    have hcomp := (hXident i).comp
-      (show Measurable (fun x : ℝ => Real.exp (t * x)) from by fun_prop)
-    exact hcomp.integrable_iff.mpr hInt
-  -- Independence of the exponentiated variables.
-  have hXindep' : iIndepFun (fun i ω => Real.exp (t * X i ω)) μ :=
-    hXindep.comp (fun _ => fun x => Real.exp (t * x)) (fun _ => (measurable_const_mul t).exp)
-  -- Integrability of the product of the exponential factors.
-  have hIntProd : ∀ m, Integrable (fun ω => ∏ i ∈ Finset.range m, Real.exp (t * X i ω)) μ := by
-    intro m
-    induction m with
-    | zero =>
-      show Integrable (fun _ => (1 : ℝ)) μ
-      exact integrable_const (1 : ℝ)
-    | succ m ih =>
-      have ih' : Integrable (∏ j ∈ Finset.range m, fun ω => Real.exp (t * X j ω)) μ := by
-        have hfun : (∏ j ∈ Finset.range m, fun ω => Real.exp (t * X j ω))
-            = fun ω => ∏ i ∈ Finset.range m, Real.exp (t * X i ω) := by
-          funext ω
-          simp only [Finset.prod_apply]
-        rw [hfun]
-        exact ih
-      have hprod : (fun ω => ∏ i ∈ Finset.range (m + 1), Real.exp (t * X i ω))
-          = (∏ j ∈ Finset.range m, fun ω => Real.exp (t * X j ω))
-            * (fun ω => Real.exp (t * X m ω)) := by
-        funext ω
-        simp [Finset.prod_range_succ, Finset.prod_apply]
-      rw [hprod]
-      exact (hXindep'.indepFun_finsetProd_of_notMem
-        (fun i => ((measurable_const_mul t).exp.comp (hXmeas i)))
-        (fun h => Nat.lt_irrefl m (Finset.mem_range.mp h))).integrable_mul ih' (hIntY m)
-  -- Integrability of the exponential of the sum.
-  have hIntSum : Integrable (fun ω => Real.exp (t * ∑ i ∈ Finset.range n, X i ω)) μ := by
-    have heq : (fun ω => Real.exp (t * ∑ i ∈ Finset.range n, X i ω))
-        = (fun ω => ∏ i ∈ Finset.range n, Real.exp (t * X i ω)) := by
-      funext ω
-      rw [Finset.mul_sum, Real.exp_sum]
-    rw [heq]
-    exact hIntProd n
-  -- The mgf of the sum is the n-th power of the mgf of one summand.
-  have hmgfS : mgf (fun ω => ∑ i ∈ Finset.range n, X i ω) μ t = M ^ n := by
-    have h := mgf_sum_of_identDistrib (μ := μ) (s := Finset.range n) (j := 0)
-      (fun i => hXmeas i) hXindep
-      (fun i _ j _ => (hXident i).trans (hXident j).symm)
-      (Finset.mem_range.mpr hn) t
-    rw [Finset.card_range] at h
-    rw [← h]
-    congr 1
-    funext ω
-    rw [Finset.sum_apply]
-  -- The case `t = 0`: the threshold forces `a ≤ 0`, and the bound is trivial.
+  -- The case `t = 0`: on a nonempty event the threshold forces `a ≤ 0`.
   rcases eq_or_ne t 0 with ht | ht
   · subst ht
-    rcases E.eq_empty_or_nonempty with hEempty | hEne
-    · rw [hEempty, MeasureTheory.measure_empty, ENNReal.toReal_zero]
+    rcases E.eq_empty_or_nonempty with rfl | ⟨ω, hω⟩
+    · rw [MeasureTheory.measure_empty, ENNReal.toReal_zero]
       exact Real.exp_nonneg _
-    · obtain ⟨ω₀, hω₀⟩ := hEne
-      have hL0 : L = 0 := by simp [hL, hM]
-      have ha0 : a ≤ 0 := by
-        have h0 := hEthr ω₀ hω₀
-        rw [hL0] at h0
-        linarith
-      calc (μ E).toReal ≤ 1 := by
-            have : (μ E).toReal ≤ (μ Set.univ).toReal :=
-              ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (Set.subset_univ _))
-            rwa [measure_univ, ENNReal.toReal_one] at this
-        _ ≤ Real.exp (-(n : ℝ) * a) :=
-            Real.one_le_exp (by nlinarith [ha0, hnR])
-  -- The case `t ≠ 0`: Chernoff on the sum, with threshold `n * (a + L) / t`.
-  have hthr : ∀ ω ∈ E, (a + L) ≤ t * ((n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, X i ω) := by
+    · have ha0 : a ≤ 0 := by simpa [hL, hM] using hEthr ω hω
+      exact measureReal_le_one.trans (Real.one_le_exp
+        (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hnR.le) ha0))
+  -- The same factorization gives both the value of the mgf and integrability.
+  let S := ∑ i ∈ Finset.range n, X i
+  have hmgfS : mgf S μ t = M ^ n := by
+    simpa only [Finset.card_range] using
+      mgf_sum_of_identDistrib (s := Finset.range n) (j := 0) hXmeas hXindep
+        (fun i _ j _ => (hXident i).trans (hXident j).symm) (Finset.mem_range.mpr hn) t
+  have hIntSum : Integrable (fun ω => Real.exp (t * S ω)) μ := by
+    rw [← mgf_pos_iff, hmgfS]
+    exact pow_pos hMpos _
+  -- Scale the threshold before dividing by `t`, so both tails use the same inequality.
+  have hscaled : ∀ ω ∈ E, (n : ℝ) * (a + L) ≤ t * S ω := by
     intro ω hω
-    have h := hEthr ω hω
-    linarith
-  set S : Ω → ℝ := fun ω => ∑ i ∈ Finset.range n, X i ω with hS
-  set ε : ℝ := (n : ℝ) * (a + L) / t with hε
-  have hε_mul : t * ε = (n : ℝ) * (a + L) := by
-    rw [hε, mul_div_cancel₀ _ ht]
-  have hkey : (μ E).toReal ≤ Real.exp (-t * ε) * M ^ n := by
-    rcases lt_or_gt_of_ne ht with htneg | htpos
-    · have hsub : E ⊆ {ω | S ω ≤ ε} := by
-        intro ω hω
-        have h1 : (a + L) ≤ t * ((n : ℝ)⁻¹ * S ω) := hthr ω hω
-        have h2 : (n : ℝ) * (a + L) ≤ S ω * t := by
-          have h3 : (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω)) = t * S ω := by
-            have hnn : (n : ℝ) * ((n : ℝ)⁻¹ * S ω) = S ω := by
-              rw [← mul_assoc, mul_inv_cancel₀ hnR', one_mul]
-            calc (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω))
-                = t * ((n : ℝ) * ((n : ℝ)⁻¹ * S ω)) := by ring
-              _ = t * S ω := by rw [hnn]
-          have h4 : (n : ℝ) * (a + L) ≤ (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω)) :=
-            mul_le_mul_of_nonneg_left h1 hnR.le
-          rw [h3] at h4
-          rw [mul_comm (S ω) t]
-          exact h4
-        show S ω ≤ (n : ℝ) * (a + L) / t
-        rw [le_div_iff_of_neg htneg]
-        exact h2
-      calc (μ E).toReal ≤ μ.real {ω | S ω ≤ ε} :=
-            measureReal_mono hsub
-        _ ≤ Real.exp (-t * ε) * mgf S μ t :=
-            measure_le_le_exp_mul_mgf ε htneg.le hIntSum
-        _ = Real.exp (-t * ε) * M ^ n := by rw [hmgfS]
-    · have hsub : E ⊆ {ω | ε ≤ S ω} := by
-        intro ω hω
-        have h1 : (a + L) ≤ t * ((n : ℝ)⁻¹ * S ω) := hthr ω hω
-        have h2 : (n : ℝ) * (a + L) ≤ S ω * t := by
-          have h3 : (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω)) = t * S ω := by
-            have hnn : (n : ℝ) * ((n : ℝ)⁻¹ * S ω) = S ω := by
-              rw [← mul_assoc, mul_inv_cancel₀ hnR', one_mul]
-            calc (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω))
-                = t * ((n : ℝ) * ((n : ℝ)⁻¹ * S ω)) := by ring
-              _ = t * S ω := by rw [hnn]
-          have h4 : (n : ℝ) * (a + L) ≤ (n : ℝ) * (t * ((n : ℝ)⁻¹ * S ω)) :=
-            mul_le_mul_of_nonneg_left h1 hnR.le
-          rw [h3] at h4
-          rw [mul_comm (S ω) t]
-          exact h4
-        show (n : ℝ) * (a + L) / t ≤ S ω
-        rw [div_le_iff₀ htpos]
-        exact h2
-      calc (μ E).toReal ≤ μ.real {ω | ε ≤ S ω} :=
-            measureReal_mono hsub
-        _ ≤ Real.exp (-t * ε) * mgf S μ t :=
-            measure_ge_le_exp_mul_mgf ε htpos.le hIntSum
-        _ = Real.exp (-t * ε) * M ^ n := by rw [hmgfS]
-  -- Simplify `exp(-t * ε) * M^n = exp(-n * a)` using `M = exp L`.
-  have hMexp : M = Real.exp L := (Real.exp_log hMpos).symm
-  have hfinal : Real.exp (-t * ε) * M ^ n = Real.exp (-(n : ℝ) * a) := by
-    rw [neg_mul, hε_mul, hMexp, ← Real.exp_nat_mul, ← Real.exp_add]
-    congr 1
-    ring
-  rwa [hfinal] at hkey
+    rw [← le_inv_mul_iff₀ hnR, mul_left_comm]
+    simpa only [S, Finset.sum_apply] using le_sub_iff_add_le.mp (hEthr ω hω)
+  let ε := (n : ℝ) * (a + L) / t
+  have hε_mul : t * ε = (n : ℝ) * (a + L) := mul_div_cancel₀ _ ht
+  calc
+    (μ E).toReal ≤ Real.exp (-t * ε) * mgf S μ t := by
+      rcases lt_or_gt_of_ne ht with htneg | htpos
+      · have hsub : E ⊆ {ω | S ω ≤ ε} :=
+          fun ω hω => (le_div_iff_of_neg' htneg).mpr (hscaled ω hω)
+        exact (measureReal_mono hsub).trans (measure_le_le_exp_mul_mgf ε htneg.le hIntSum)
+      · have hsub : E ⊆ {ω | ε ≤ S ω} :=
+          fun ω hω => (div_le_iff₀' htpos).mpr (hscaled ω hω)
+        exact (measureReal_mono hsub).trans (measure_ge_le_exp_mul_mgf ε htpos.le hIntSum)
+    _ = Real.exp (-(n : ℝ) * a) := by
+      have hMexp : M = Real.exp L := (Real.exp_log hMpos).symm
+      rw [hmgfS, neg_mul, hε_mul, hMexp, ← Real.exp_nat_mul, ← Real.exp_add]
+      congr 1
+      ring
 
 /-- **Fixed-direction Chernoff bound.** For i.i.d. random vectors in `ℝᵈ`,
 the law `μₙ` of the empirical mean satisfies `μₙ(F) ≤ exp(-n * a)` whenever
@@ -262,23 +166,13 @@ theorem cramer_upper_bound {d : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ (Fin
     (hInt : Integrable (fun ω => Real.exp ⟪ξ, X 0 ω⟫_ℝ) μ)
     (ha : ∀ x ∈ F, a ≤ ⟪ξ, x⟫_ℝ - logMGFVec (X 0) μ ξ) (n : ℕ) :
     ((empiricalMeanMeasureVec X μ n) F).toReal ≤ Real.exp (-(n : ℝ) * a) := by
+  -- The event whose measure is `μₙ(F)`, including when `n = 0`.
+  set A : Ω → EuclideanSpace ℝ (Fin d) :=
+    fun ω => (n : ℝ)⁻¹ • (∑ i ∈ Finset.range n, X i ω) with hA
+  rw [empiricalMeanMeasureVec, Measure.map_apply (by fun_prop : Measurable A) hF]
   rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    have hA0 : (fun ω => ((0 : ℕ) : ℝ)⁻¹ • ∑ i ∈ Finset.range 0, X i ω)
-        = fun _ => (0 : EuclideanSpace ℝ (Fin d)) := by
-      funext ω
-      simp
-    have htop : (empiricalMeanMeasureVec X μ 0) Set.univ = 1 := by
-      unfold empiricalMeanMeasureVec
-      rw [hA0, Measure.map_apply measurable_const MeasurableSet.univ,
-        Set.preimage_univ, measure_univ]
-    have h1 : ((empiricalMeanMeasureVec X μ 0) F).toReal ≤ 1 := by
-      calc ((empiricalMeanMeasureVec X μ 0) F).toReal
-          ≤ ((empiricalMeanMeasureVec X μ 0) Set.univ).toReal :=
-            ENNReal.toReal_mono (by rw [htop]; exact ENNReal.one_ne_top)
-              (measure_mono (Set.subset_univ _))
-        _ = 1 := by rw [htop, ENNReal.toReal_one]
-    simpa using h1
+  · rw [hn, Nat.cast_zero, neg_zero, zero_mul, Real.exp_zero]
+    exact measureReal_le_one
   -- Reduce to the one-dimensional bound applied to `Yᵢ = ⟪ξ, Xᵢ⟫`.
   set Y : ℕ → Ω → ℝ := fun i ω => ⟪ξ, X i ω⟫_ℝ with hY
   have hinnerMeas : Measurable (fun x : EuclideanSpace ℝ (Fin d) => ⟪ξ, x⟫_ℝ) := by
@@ -290,21 +184,8 @@ theorem cramer_upper_bound {d : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ (Fin
     (hXident i).comp hinnerMeas
   have hIntY : Integrable (fun ω => Real.exp (1 * Y 0 ω)) μ := by
     simpa [hY] using hInt
-  have hIntPos : (0 : ℝ) < ∫ ω, Real.exp ⟪ξ, X 0 ω⟫_ℝ ∂μ := by
-    have hpos : (0 : ℝ) < mgf (Y 0) μ 1 := mgf_pos hIntY
-    simpa [mgf, hY, one_mul] using hpos
-  have hmgfY : mgf (Y 0) μ 1 = Real.exp (logMGFVec (X 0) μ ξ) := by
-    rw [logMGFVec, Real.exp_log hIntPos]
-    simp [mgf, hY, one_mul]
   have hlogY : Real.log (mgf (Y 0) μ 1) = logMGFVec (X 0) μ ξ := by
-    rw [hmgfY, Real.log_exp]
-  -- The event whose measure is `μₙ(F)`.
-  set A : Ω → EuclideanSpace ℝ (Fin d) :=
-    fun ω => (n : ℝ)⁻¹ • (∑ i ∈ Finset.range n, X i ω) with hA
-  set E : Set Ω := A ⁻¹' F with hE
-  have hμn : (empiricalMeanMeasureVec X μ n) F = μ E := by
-    rw [empiricalMeanMeasureVec, Measure.map_apply (by fun_prop : Measurable A) hF]
-  rw [hμn]
+    simp [mgf, hY, logMGFVec]
   apply measure_empiricalMean_le_of_threshold (t := 1) hYmeas hYindep hYident hIntY hn
   intro ω hω
   have hωF : A ω ∈ F := hω
@@ -351,14 +232,7 @@ theorem cramer_upper_bound_rate {d : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ
           rw [← Real.exp_mul]
           congr 1
           field_simp
-  have hco : IsCoboundedUnder (· ≤ ·) atTop
-      (fun n : ℕ => ((empiricalMeanMeasureVec X μ n) F).toReal ^ (1 / (n : ℝ))) := by
-    refine ⟨0, fun b hb => ?_⟩
-    rw [Filter.eventually_map] at hb
-    obtain ⟨n, hn1, _hn2⟩ := (hb.and (eventually_ge_atTop 1)).exists
-    have hnn : (0 : ℝ) ≤ ((empiricalMeanMeasureVec X μ n) F).toReal ^ (1 / (n : ℝ)) :=
-      Real.rpow_nonneg ENNReal.toReal_nonneg _
-    linarith [hn1, hnn]
-  exact limsup_le_of_le hco hEv
+  refine limsup_le_of_le ?_ hEv
+  exact isCoboundedUnder_le_of_le _ fun _ => Real.rpow_nonneg ENNReal.toReal_nonneg _
 
 end MathlibExt.Probability.CramerUpperBound

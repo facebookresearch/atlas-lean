@@ -480,15 +480,21 @@ set_option maxHeartbeats 2000000 in
 The cases are indexed by the unordered variable pairs, in lexicographic order. -/
 private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ) :
     0 ≤ rayleigh true i j x := by
+  have threeSquares_nonneg {a b c : ℝ} :
+      0 ≤ a ^ 2 + (3 / 4 : ℝ) * b ^ 2 + (2 / 3 : ℝ) * c ^ 2 :=
+    add_nonneg (add_nonneg (sq_nonneg _)
+      (mul_nonneg (by norm_num) (sq_nonneg _)))
+      (mul_nonneg (by norm_num) (sq_nonneg _))
+  have fourSquares_nonneg {a b c d : ℝ} :
+      0 ≤ a ^ 2 + (3 / 4 : ℝ) * b ^ 2 + (2 / 3 : ℝ) * c ^ 2 + (1 / 2 : ℝ) * d ^ 2 :=
+    add_nonneg threeSquares_nonneg (mul_nonneg (by norm_num) (sq_nonneg _))
   fin_cases i <;> fin_cases j <;> norm_num at hij
   · calc
       0 ≤ (x 2 * x 3 + x 2 * x 4 + x 2 * x 5 + x 2 * x 6 + (1 / 2 : ℝ) * (x 3 * x 4) +
         (1 / 2 : ℝ) * (x 3 * x 5) + (1 / 2 : ℝ) * (x 4 * x 5) + (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 3 * x 4 + x 3 * x 5 + x 4 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -498,9 +504,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 3 * x 4 + x 3 * x 5 + x 4 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -510,10 +514,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 1 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 4) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -524,10 +525,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 2 * x 6) + x 5 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -538,10 +536,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 2 * x 4) + (2 / 3 : ℝ) * (x 2 * x 6) + x 4 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 4) + x 2 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 4) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -551,10 +546,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 1 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 4) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -564,9 +556,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 4 * x 3 + x 4 * x 5 + x 3 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -577,10 +567,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 2 * x 6) + x 5 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -590,10 +577,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 0 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 3) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -604,10 +588,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 2 * x 3) + (2 / 3 : ℝ) * (x 2 * x 6) + x 3 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 3) + x 2 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 3) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -617,10 +598,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 0 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 3) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
       (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -631,10 +609,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 5 * x 1) + (2 / 3 : ℝ) * (x 5 * x 6) + x 1 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 1) + x 5 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 5 * x 1) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -645,10 +620,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 3 : ℝ) * (x 5 * x 0) + (2 / 3 : ℝ) * (x 5 * x 6) + x 0 * x 6) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 0) + x 5 * x 6) ^ 2 +
       (1 / 2 : ℝ) * (x 5 * x 0) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -662,10 +634,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
       (1 / 2 : ℝ) * (x 1 * x 4 + x 1 * x 6 +
         x 4 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -677,10 +646,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (2 / 3 : ℝ) * (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + x 3 * x 4 + x 3 * x 5 +
         x 4 * x 5) ^ 2 +
       (1 / 2 : ℝ) * (x 1 * x 5) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -689,9 +655,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 0 * x 2) + (1 / 2 : ℝ) * (x 1 * x 2) + (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -701,9 +665,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -713,10 +675,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 4 * x 2 + (-1 / 3 : ℝ) * (x 5 * x 1) + (1 / 3 : ℝ) * (x 5 * x 2)) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 2)) ^ 2 +
       (1 / 2 : ℝ) * (x 5 * x 2) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -726,9 +685,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
         (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
       (3 / 4 : ℝ) * (x 1 * x 0 + x 1 * x 2 + x 0 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
       (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        threeSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -738,10 +695,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (3 / 4 : ℝ) * (x 3 * x 2 + (-1 / 3 : ℝ) * (x 5 * x 0) + (1 / 3 : ℝ) * (x 5 * x 2)) ^ 2 +
       (2 / 3 : ℝ) * (x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 2)) ^ 2 +
       (1 / 2 : ℝ) * (x 5 * x 2) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring
@@ -753,10 +707,7 @@ private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ)
       (2 / 3 : ℝ) * (x 4 * x 0 + (1 / 2 : ℝ) * (x 4 * x 2) + x 0 * x 1 + x 0 * x 2 +
         x 1 * x 2) ^ 2 +
       (1 / 2 : ℝ) * (x 4 * x 2) ^ 2 :=
-        add_nonneg (add_nonneg (add_nonneg (sq_nonneg _)
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _)))
-          (mul_nonneg (by norm_num) (sq_nonneg _))
+        fourSquares_nonneg
       _ = _ := by
         norm_num [rayleigh, basisValue, pairs, Function.update]
         ring

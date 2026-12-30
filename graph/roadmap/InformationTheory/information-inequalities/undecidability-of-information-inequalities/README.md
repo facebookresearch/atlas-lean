@@ -11,6 +11,7 @@ Conditional independence implication, conditional linear and affine information 
 - [Three disjoint conditional independence tests characterize perfect resolvability](perfect-resolvability-three-tests.md)
 - [A chain of four triples tests equivalence of resolving variables](equivalence-via-resolvable-triples.md)
 - [The three-variable entropy predicate](three-variable-entropy-predicate.md)
+- [The three-variable entropy predicate forces uniform variables of one support size](the-triple-predicate-forces-uniform-variables.md)
 - [An entropy criterion for bipartite supports that are unions of cycles](cycle-support-entropy-criterion.md)
 - [Independent cycle-support pairs form torus grids](independent-cycle-pairs-form-tori.md)
 - [The diagonal map preserves neighbors on a checkerboard torus](checkerboard-torus-neighbor-map.md)

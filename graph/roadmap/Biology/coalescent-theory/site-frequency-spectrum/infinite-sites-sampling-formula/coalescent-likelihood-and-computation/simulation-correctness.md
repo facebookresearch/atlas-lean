@@ -8,12 +8,18 @@ Tavaré (2004, Section 2.4, Algorithm 2.1) simulates the holding times $T^v_n, \
 - [Cumulative coalescence intensity](../../site-frequency-spectrum-under-variable-populatio/cum-rate.md)
 - [Competing exponential clocks](../../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
 
+## Proof depends on
+
+- [Kingman holding times from independent uniforms](../kingman-holding-times-from-uniforms.md)
+- [Mass at infinity for two lineages under variable population size](../../site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
+- [Uniform pair selection and independent waiting times in the constant-size simulator](../../../kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md)
+- [Poisson counts on Kingman branches given the epoch lengths](../../poisson-mutation-on-the-kingman-genealogy/kingman-mutation-kernel.md)
+- [Poisson placement of mutations on genealogy edges](../poisson-mutation-placement-on-genealogy-edges.md)
+
 ## Expansion
 
-1. The exponential race: the minimum of independent exponential clocks, its rate, and the independent choice of the clock that rings first.
-2. Algorithm 2.1: exactness of $-2\log(U)/(j(j - 1))$ as an exponential variable, and of the time-changed partial sums as the variable-size holding times when $\Lambda(t) \to \infty$; for bounded $\Lambda$, the generalized inverse with value $+\infty$ and the resulting incomplete genealogies, as a separate statement.
-3. The sequential Algorithm 2.2, and the combination with a uniformly random merging pair at each event to produce the full genealogy.
-4. Mutation placement as a Poisson process on the branches given the genealogy.
+1. Treat bounded $\Lambda$ separately from Algorithm 2.1: specify the generalized inverse with value $+\infty$ outside the range of $\Lambda$ and the stopping rule for incomplete genealogies.
+2. The sequential Algorithm 2.2: the next merger time given the current time and lineage count, and the combination with a uniformly random merging pair at each event to produce the full variable-size genealogy.
 
 ## Sources
 

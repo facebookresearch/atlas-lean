@@ -76,7 +76,7 @@ A good expansion also writes out these steps of its own proof:
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](../representations-of-p-adic-reductive-groups/parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for the Bruhat decomposition, which the proof of that uniqueness also uses (ibid.)
 - [Functional equation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-functional-equation.md), for the global functional equation of Hecke $L$-functions with the standard adelic character and self-dual measures, from which Deligne's global argument for the local constants starts; it does not state the local functional equations for arbitrary $(\chi, \psi, dx)$
 - [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-local-functional-equation.md), for Tate's local functional equation for every nontrivial additive character $\psi$ and Haar measure $dx$ (Poonen, Theorem 4.18 (e), pp. 19–20), for Tate's local factors
-- [Brauer's induction theorem](../../finite-group-representations/brauer-induction-theorem.md), for Brauer's induction theorem in the virtual form needed for inductivity in degree zero (Česnavičius, Proposition 5.3 (b), after Deligne)
+- [Brauer induction in degree zero](../../finite-group-representations/brauer-induction-in-degree-zero.md), for the inductivity of local constants on virtual representations of degree zero
 
 ## Sources
 

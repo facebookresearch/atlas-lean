@@ -8,7 +8,7 @@ Membership in NP is clear since a candidate set can be verified in polynomial ti
 
 ## Depends on
 
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 
 ## Sources
 

@@ -22,13 +22,16 @@ trajectories.
 
 ## Proof depends on
 
+- [Finite-horizon simulation lemma for contextual decision processes](../../optimistic-model-elimination/finite-horizon-simulation-lemma.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
+- [Uniform deviation of the empirical risk over a finite class](../../../../generalization-bounds-and-concentration/measure-real-exists-abs-empirical-risk-s.md)
+- [Bernstein's inequality](../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
 
 ## Expansion
 
 A finite-horizon simulation lemma writes $v_{M^t} - v^{\pi^t}$ as the sum over $h$ of average Bellman errors $\mathcal{E}_B(M^t, M^t, h)$. So if the round does not terminate, some step has a large Bellman error. By Bellman domination the witnessed misfit $\mathcal{W}(M^t, M^t, h_t)$ is then large and $M^t$ is eliminated, while $M^\star$, with zero misfit, survives. Concentration (Hoeffding's inequality for the value estimates, uniform deviation bounds over $\mathcal{F}$ and $\mathcal{M}$ for the misfit estimates) makes these tests reliable. The witness-rank factorization $A = UV^{\mathsf T}$ turns the rounds into a sequence of linear constraints on $V$-vectors in dimension $\mathrm{W}_\kappa$. A volume argument for the minimum-volume enclosing ellipsoid (adapted from Jiang et al. 2017) bounds the number of non-terminal rounds at each step by $O(\mathrm{W}_\kappa\log(\beta/\phi))$.
 
-A complete expansion adds pages for the finite-horizon simulation lemma $v_M - v^{\pi_M} = \sum_h \mathcal{E}_B(M,M,h)$ (Lemma 10), the volume reduction for minimum-volume enclosing ellipsoids used to count rounds (Lemma 9, from Jiang et al. 2017), and the deviation bounds for the importance-weighted misfit estimates and the Bellman-error estimates (Lemmas 12–13).
+Beyond the finite-horizon simulation lemma $v_M - v^{\pi_M} = \sum_h \mathcal{E}_B(M,M,h)$ (Lemma 10), a complete expansion adds pages for the volume reduction for minimum-volume enclosing ellipsoids used to count rounds (Lemma 9, from Jiang et al. 2017) and the deviation bounds for the importance-weighted misfit estimates and the Bellman-error estimates (Lemmas 12–13).
 
 ## Sources
 

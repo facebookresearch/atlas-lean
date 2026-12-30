@@ -42,23 +42,28 @@ abbrev supportedMap (f : X ⟶ Y) (K : Set Y) :
     TopPair.ofSubset (X := X) (f ⁻¹' K)ᶜ ⟶ TopPair.ofSubset (X := Y) Kᶜ :=
   TopPair.ofHom f (TopCat.subspaceMap f fun _ h => h) rfl
 
-private def cover {T : TopCat.{u}} (K V : Set T) (hc : IsClosed K) (ho : IsOpen V) (h : K ⊆ V) :
+private def cover {T : TopCat.{u}} (K V : Set T) (h : closure K ⊆ interior V) :
     OrderedTwoSetCover where
   X := T
   left := Kᶜ
   right := V
   interior_cover := by
-    rw [hc.isOpen_compl.interior_eq, ho.interior_eq]
-    intro x _; by_cases hx : x ∈ K
+    rw [interior_compl]
+    intro x _; by_cases hx : x ∈ closure K
     · exact Or.inr (h hx)
     · exact Or.inl hx
 
-private lemma map_iso (f : X ⟶ Y) (K V : Set Y) (hc : IsClosed K) (ho : IsOpen V)
-    (h : K ⊆ V) (he : IsHomeomorph (V.restrictPreimage f)) (G : AddCommGrpCat.{u}) (i : ℤ) :
+private lemma map_iso (f : X ⟶ Y) (K V : Set Y) (h : closure K ⊆ interior V)
+    (he : IsHomeomorph (V.restrictPreimage f)) (G : AddCommGrpCat.{u}) (i : ℤ) :
     IsIso ((relativeSingularHomologyIntFunctor _ G i).map (supportedMap f K)) := by
-  let C := cover (f ⁻¹' K) (f ⁻¹' V) (hc.preimage f.hom.continuous) (ho.preimage f.hom.continuous)
-    (preimage_mono h)
-  let D := cover K V hc ho h
+  have hX : closure (f ⁻¹' K) ⊆ interior (f ⁻¹' V) :=
+    (closure_minimal (preimage_mono subset_closure)
+      (isClosed_closure.preimage f.hom.continuous)).trans
+      ((preimage_mono h).trans
+        (interior_maximal (preimage_mono interior_subset)
+          (isOpen_interior.preimage f.hom.continuous)))
+  let C := cover (f ⁻¹' K) (f ⁻¹' V) hX
+  let D := cover K V h
   let g : C ⟶ D := { f, left_maps := fun _ hx => hx, right_maps := fun _ hx => hx }
   let e := he.homeomorph _
   let b : ↥((f ⁻¹' K)ᶜ ∩ f ⁻¹' V) ≃ₜ ↥(Kᶜ ∩ V) := e.inter fun _ => Iff.rfl
@@ -71,21 +76,23 @@ private lemma map_iso (f : X ⟶ Y) (K V : Set Y) (hc : IsClosed K) (ho : IsOpen
   have heq : OrderedTwoSetCover.rightInterPairFunctor.map g = eqv.hom := by ext <;> rfl
   rw [heq]; exact ((H.Hₚ i).mapIso eqv).isIso_hom
 
-/-- **Homology of a map that is a homeomorphism near a closed support.**
-Let $f:X\to Y$ be continuous and $K\subseteq V\subseteq Y$, with $K$ closed and $V$ open.
-If $f^{-1}(V)\to V$ is a homeomorphism, the map of pairs induced by $f$ gives an isomorphism
+/-- **Homology of a map that is a homeomorphism near a support.**
+Let $f:X\to Y$ be continuous and $K,V\subseteq Y$ with $\overline K\subseteq\operatorname{int}V$;
+neither $K$ closed nor $V$ open is required. If $f^{-1}(V)\to V$ is a homeomorphism, the map
+of pairs induced by $f$ gives an isomorphism
 $H_i(X,X\setminus f^{-1}(K);G)\to H_i(Y,Y\setminus K;G)$ for every abelian group $G$ and
-nonnegative degree $i$. The map need not be injective away from the indicated open sets.
+nonnegative degree $i$. The case $K\subseteq V$ with $K$ closed and $V$ open is a special case.
+The map need not be injective away from the indicated sets.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Theorem 2.20, p. 119, for excision with integer coefficients; §2.2,
 p. 153, extends the results of §2.1 to abelian coefficient groups. The comparison for a map
 that is a homeomorphism over a neighborhood of the support is derived here. -/
-theorem isIso_supportedMap (f : X ⟶ Y) (K V : Set Y) (hc : IsClosed K) (ho : IsOpen V)
-    (h : K ⊆ V) (he : IsHomeomorph (V.restrictPreimage f)) (G : AddCommGrpCat.{u}) (i : ℕ) :
+theorem isIso_supportedMap (f : X ⟶ Y) (K V : Set Y) (h : closure K ⊆ interior V)
+    (he : IsHomeomorph (V.restrictPreimage f)) (G : AddCommGrpCat.{u}) (i : ℕ) :
     IsIso ((relativeSingularHomologyFunctor _ G i).map (supportedMap f K)) :=
   (NatIso.isIso_map_iff (relativeSingularHomologyNatToIntIso _ G i) _).mp
-    (map_iso f K V hc ho h he G i)
+    (map_iso f K V h he G i)
 
 section Collapse
 
@@ -146,14 +153,19 @@ private lemma homeomorph_away :
 
 /-- **The chart collapse as a quotient map.**
 For a compact Hausdorff space $M$ with a proper open subset $U$ homeomorphic to $V$, and a
-Hausdorff space $S$ identified with the one-point extension of $V$, the chart collapse from
-$M$ to $S$ is a quotient map.
+space $S$ identified with the one-point extension of $V$, the chart collapse from $M$ to $S$
+is a quotient map. No separation assumption on $S$ is needed: $V$ is locally compact
+Hausdorff, so $S$ is automatically Hausdorff.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, proof of Corollary A.9, p. 527, for the open ball in a compact manifold. The
 general compact Hausdorff version is derived here. -/
-theorem isQuotientMap_collapse [CompactSpace M] [T2Space S] (hne : Uᶜ.Nonempty) :
+theorem isQuotientMap_collapse [CompactSpace M] (hne : Uᶜ.Nonempty) :
     IsQuotientMap (collapse ho e b) := by
+  have : LocallyCompactSpace U := ho.locallyCompactSpace
+  have : LocallyCompactSpace V := e.symm.isOpenEmbedding.locallyCompactSpace
+  have : T2Space V := e.symm.isEmbedding.t2Space
+  have : T2Space S := b.symm.isEmbedding.t2Space
   apply IsQuotientMap.of_surjective_continuous _ (collapse ho e b).continuous
   intro y; obtain ⟨z, rfl⟩ := b.surjective y
   cases z using OnePoint.rec with
@@ -180,7 +192,8 @@ and its effect on homology with closed support are derived here. -/
 theorem isIso_collapse (K : Set S) (hc : IsClosed K) (hk : b ∞ ∉ K) (G : AddCommGrpCat.{u})
     (i : ℕ) : IsIso ((relativeSingularHomologyFunctor _ G i).map
       (supportedMap (X := M) (Y := S) (TopCat.ofHom (collapse ho e b)) K)) := by
-  apply isIso_supportedMap _ K {b ∞}ᶜ hc (away b) _ (homeomorph_away ho e b)
+  apply isIso_supportedMap _ K {b ∞}ᶜ _ (homeomorph_away ho e b)
+  rw [hc.closure_eq, (away b).interior_eq]
   intro y hy he; exact hk (he ▸ hy)
 
 section Sphere

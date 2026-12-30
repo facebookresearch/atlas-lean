@@ -17,13 +17,10 @@ In particular, under this law the counts at a fixed time are independent, with s
 
 ## Proof depends on
 
-- [Normalization of the geometric law](../../distributions/discrete/geometric-distribution/has-sum-geometric-trials-pmf.md): each marginal is the trial law shifted down by one.
-- [Balance distribution of the M/M/1 queue](../markovian-queues/mm1-balance-distribution.md): the adjacent-state identity for the isolated queue with arrival rate $\Lambda_i$ and service rate $\mu_i$.
+- [Normalization of the Jackson product weights](open-jackson-product-weights-normalization.md): $\pi$ is a probability distribution on $\mathbb Z_{\ge0}^N$.
+- [Global balance of the Jackson product weights with immediate feedback](open-jackson-global-balance.md): $\pi$ satisfies the balance equations of the queue-length chain.
 - [Invariant laws and positive recurrence for countable continuous-time chains](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/positive-recurrence-and-invariance-for-countable-ctmcs.md): global balance gives stationarity and uniqueness for the irreducible, non-explosive chain.
-
-## Expansion
-
-Link the normalization of the finite product and a direct global-balance verification under $\Lambda_i<\mu_i$ for all stations, using the traffic-solution page for nonnegativity. Distinguish same-station completions from off-diagonal transitions and use identities that do not divide by $\Lambda_i$.
+- [Normalization of the geometric law](../../distributions/discrete/geometric-distribution/has-sum-geometric-trials-pmf.md): each marginal is the trial law shifted down by one.
 
 ## Sources
 

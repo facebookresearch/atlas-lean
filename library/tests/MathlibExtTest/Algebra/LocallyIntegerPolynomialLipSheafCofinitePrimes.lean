@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Algebra.LocallyIntegerPolynomialLipSheafCofinitePrimes
 import Mathlib.Data.Nat.Prime.Int
+import Mathlib.RingTheory.Int.Basic
 
 /-!
 # Tests for locally integer polynomial functions on cofinite sets of primes
@@ -27,8 +28,15 @@ private def primeDomain : Set ℤ := {p | Prime p ∧ 0 < p ∧ p ≠ 2}
 
 private def quadratic (x : ℤ) : ℤ := if x = 2 then 17 else x ^ 2 + x
 
-private theorem domain_subset : primeDomain ⊆ {p | Prime p ∧ 0 < p} :=
-  fun _ hp ↦ ⟨hp.1, hp.2.1⟩
+private theorem domain_pairwise_coprime : primeDomain.Pairwise IsCoprime := by
+  intro a ha b hb hab
+  apply Int.isCoprime_iff_nat_coprime.mpr
+  apply (Nat.coprime_primes (Int.prime_iff_natAbs_prime.mp ha.1)
+    (Int.prime_iff_natAbs_prime.mp hb.1)).mpr
+  intro h
+  apply hab
+  simpa only [Int.natCast_natAbs, abs_of_pos ha.2.1, abs_of_pos hb.2.1] using
+    congrArg (fun n : ℕ ↦ (n : ℤ)) h
 
 private theorem domain_cofinite : ({p : ℤ | Prime p ∧ 0 < p} \ primeDomain).Finite := by
   refine (Set.finite_singleton (2 : ℤ)).subset ?_
@@ -60,11 +68,11 @@ private theorem global_to_local :
     ∀ a ∈ primeDomain, ∃ W ⊆ primeDomain, a ∈ W ∧
       ({p : ℤ | Prime p ∧ 0 < p} \ W).Finite ∧
       W.domRestrict quadratic ∈ lipSubring W :=
-  (lip_sheaf_cofinite_primes primeDomain domain_subset domain_cofinite quadratic).mpr
+  (lip_sheaf_cofinite_primes primeDomain domain_pairwise_coprime domain_cofinite quadratic).mpr
     (quadratic_lip primeDomain Set.Subset.rfl)
 
 private theorem local_to_global : primeDomain.domRestrict quadratic ∈ lipSubring primeDomain := by
-  apply (lip_sheaf_cofinite_primes primeDomain domain_subset domain_cofinite quadratic).mp
+  apply (lip_sheaf_cofinite_primes primeDomain domain_pairwise_coprime domain_cofinite quadratic).mp
   intro a ha
   by_cases ha3 : a = 3
   · refine ⟨primeDomain \ {5}, Set.sdiff_subset, ⟨ha, ?_⟩,
@@ -90,8 +98,8 @@ private theorem retained_point_cannot_be_omitted :
       ({p : ℤ | Prime p ∧ 0 < p} \ W).Finite ∧
       W.domRestrict perturbed ∈ lipSubring W) := by
   intro hlocal
-  have hf := (lip_sheaf_cofinite_primes primeDomain domain_subset domain_cofinite perturbed).mp
-    hlocal
+  have hf := (lip_sheaf_cofinite_primes primeDomain domain_pairwise_coprime domain_cofinite
+    perturbed).mp hlocal
   let a : primeDomain := ⟨3, by norm_num [primeDomain, ← Nat.prime_iff_prime_int]; decide⟩
   let b : primeDomain := ⟨5, by norm_num [primeDomain, ← Nat.prime_iff_prime_int]; decide⟩
   obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hf {a, b}

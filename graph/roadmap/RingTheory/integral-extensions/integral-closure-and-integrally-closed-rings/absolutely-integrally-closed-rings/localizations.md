@@ -12,10 +12,12 @@ Let $A$ be an absolutely integrally closed commutative ring with identity. If $S
 
 - [A root test for absolute integral closedness](root-test.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Expansion
-
-The proof needs a local statement on clearing the finitely many coefficient denominators of a monic equation by rescaling its variable.
+- [Scaling a polynomial through its coefficients](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/coefficient-transformation.md)
+- [Clearing polynomial denominators by scaling the roots](clearing-polynomial-denominators.md)
+- [Root scaling preserves and reflects monicity](monic-root-scaling.md)
+- [Root scaling preserves the degree](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/degree.md)
+- [A monic lift with the same natural degree](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/monic-lift.md)
+- [Evaluating a scaled polynomial at a scaled argument](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/evaluation.md)
 
 ## Sources
 

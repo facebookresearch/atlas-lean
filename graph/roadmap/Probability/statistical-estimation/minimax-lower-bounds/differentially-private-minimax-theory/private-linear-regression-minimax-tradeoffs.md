@@ -29,25 +29,33 @@ For $\varepsilon \in (0, 1]$, this scales as $\Omega(\min(d, d^2 / (n \varepsilo
 
 ## Depends on
 
+
 - [Locally differentially private Assouad minimax lower bound](private-assouad-minimax-lower-bound.md)
 - [Central differential privacy minimax risk for low-dimensional mean estimation](central-dp-score-attack-and-minimax-mean-bounds.md)
 - [Population least-squares characterization](../../../linear-models-multivariate/ordinary-least-squares/is-min-on-population-least-squares-iff.md)
 - [Private stochastic convex optimization has the non-private rate in the common regime](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sco-optimal-rate.md)
+- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Clipped split-sample noisy gradient descent for linear regression](split-sample-noisy-regression-update.md)
 
 ## Proof depends on
+
 
 - [Locally differentially private Assouad minimax lower bound](private-assouad-minimax-lower-bound.md)
 - [Central differential privacy minimax risk for low-dimensional mean estimation](central-dp-score-attack-and-minimax-mean-bounds.md)
 - [Private stochastic convex optimization has the non-private rate in the common regime](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sco-optimal-rate.md)
+- [Tracing-score bounds for Gaussian linear regression](gaussian-regression-tracing-score.md)
+- [Distribution-free privacy of the clipped split-sample regression algorithm](split-sample-noisy-regression-privacy.md)
+- [One-step contraction for split-sample regression when clipping is inactive](split-sample-regression-contraction.md)
 
 ## Expansion
 
-A good expansion states the four intermediate results as their credited sources state them, with locators:
+1. **Capped central Gaussian regression lower bound (Cai, Wang, and Zhang, Theorem 4.1 and Appendix B.5).** The tracing-score lemma supplies the replacement and prior-averaged bounds. The remaining argument establishes the ordinary statistical term on the Rademacher-design submodel by packing and testing, with a two-point argument for $d=1$; uses the replace-one privacy comparison of Lemma B.2 and the Gaussian tail calculation to obtain the privacy term; and combines the terms into the capped minimax lower bound for $0<\varepsilon\le 1$, $0\le\delta<\delta_0$, and $n\delta\sqrt{\log(1/\delta)}\le c_0\sigma\sqrt d$, including the pure-DP case $\delta=0$.
 
-1. **Regression tracing-attack lower bound (Cai, Wang, and Zhang, arXiv:1902.04495v6, Section 4.1, Lemma 4.1 and Theorem 4.1):** the tracing-score properties and the capped minimax lower bound under $0 < \varepsilon \le 1$, $0 \le \delta < \delta_0$, and $n \delta \sqrt{\log(1/\delta)} \le c_0 \sigma \sqrt{d}$.
-2. **Split-sample noisy gradient descent upper bound (Section 4.2, Algorithm 4.1, Lemma 4.2, and Theorem 4.2):** the distribution-free $(\varepsilon, \delta)$-DP calibration and the high-probability convergence bound under (D) and (P).
-3. **Locally private logistic regression lower bound (Duchi, Jordan, and Wainwright 2018, Section 5.2.1, Corollary 6):** the hypercube application of Proposition 3 to the logistic family on $\{-1, 1\}^d \times \{-1, 1\}$.
-4. **Locally private SGD attainment (Section 5.2.1, Lemma 2):** unbiased $\ell_2$-ball privatization of individual gradients combined with Polyak–Juditsky averaged SGD.
+2. **High-probability convergence of split-sample noisy gradient descent (Cai, Wang, and Zhang, Theorem 4.2 and Appendix A.6).** The update, its distribution-free privacy guarantee, and the one-step contraction are stated separately. The remaining argument uses (D) and (P) to bound the probabilities of clipping, control the block covariances, sampling scores, and Gaussian perturbations simultaneously, and iterate the contraction with the specified tuning to derive the finite-sample bound (4.6).
+
+3. **Locally private logistic regression lower bound (Duchi, Jordan, and Wainwright 2018, Section 5.2.1, Corollary 6).** Specify the hypercube subfamily on $\{-1,1\}^d\times\{-1,1\}$ and the separation and testing estimates needed to specialize Proposition 3 to the stated capped squared-error bound for every $\varepsilon>0$.
+
+4. **Locally private averaged SGD attainment (Duchi, Jordan, and Wainwright 2018, Section 5.2.1, Lemma 2).** State the unbiased Euclidean-ball privatization of individual gradients and justify the attainment claim for Polyak–Juditsky averaging with those privatized gradients.
 
 ## Sources
 

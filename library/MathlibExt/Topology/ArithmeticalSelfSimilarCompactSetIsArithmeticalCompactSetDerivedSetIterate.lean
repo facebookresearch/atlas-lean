@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSet
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Order.Iterate
 import Mathlib.Topology.Algebra.GroupWithZero
 
@@ -343,59 +344,12 @@ private theorem reduce_fraction {ρ : ℕ} (hρ : 2 ≤ ρ) {m : ℕ} (hm : 0 < 
     ∃ n' v : ℕ, ¬ ρ ∣ n' ∧ 0 < n' ∧
       ∀ ℓ : ℕ, v ≤ ℓ → (m : ℝ) / (ρ : ℝ) ^ ℓ = (n' : ℝ) / (ρ : ℝ) ^ (ℓ - v) := by
   have hρ0 : (ρ : ℝ) ≠ 0 := by exact_mod_cast (by omega : ρ ≠ 0)
-  have hexp : ∃ v : ℕ, ¬ ρ ^ (v + 1) ∣ m := by
-    refine ⟨m, ?_⟩
-    intro hdiv
-    have hle := Nat.le_of_dvd hm hdiv
-    have hlt : m < ρ ^ (m + 1) := by
-      calc m < 2 ^ (m + 1) := by
-            have h := Nat.lt_two_pow_self (n := m + 1)
-            omega
-        _ ≤ ρ ^ (m + 1) := Nat.pow_le_pow_left hρ _
-    omega
-  set v := sInf {v : ℕ | ¬ ρ ^ (v + 1) ∣ m} with hv
-  have hvmem : v ∈ {v : ℕ | ¬ ρ ^ (v + 1) ∣ m} := Nat.sInf_mem hexp
-  have hvdvd : ρ ^ v ∣ m := by
-    by_contra hcon
-    have hvpos : 0 < v := by
-      by_contra hc
-      have hzero : v = 0 := by omega
-      rw [hzero] at hcon
-      simp at hcon
-    obtain ⟨u, hu⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hvpos)
-    have hvv : v = u + 1 := by omega
-    have hunmem : u ∉ {v : ℕ | ¬ ρ ^ (v + 1) ∣ m} := by
-      intro hmem
-      have hle := Nat.sInf_le hmem
-      omega
-    simp only [Set.mem_ofPred_eq, not_not] at hunmem
-    have hdiv : ρ ^ v ∣ m := by
-      rw [hvv]
-      exact hunmem
-    exact hcon hdiv
-  set n' := m / ρ ^ v with hn'
-  have hmul : ρ ^ v * n' = m := by
-    rw [hn', mul_comm]
-    exact Nat.div_mul_cancel hvdvd
-  have hn'pos : 0 < n' := by
-    by_contra hc
-    have hzero : n' = 0 := Nat.eq_zero_of_not_pos hc
-    rw [hzero, mul_zero] at hmul
-    omega
-  have hn'dvd : ¬ ρ ∣ n' := by
-    intro hdiv
-    have h1 : ρ * ρ ^ v ∣ n' * ρ ^ v := mul_dvd_mul hdiv (dvd_refl _)
-    rw [mul_comm n' (ρ ^ v)] at h1
-    have h2 : ρ ^ (v + 1) = ρ * ρ ^ v := by ring
-    rw [← h2, hmul] at h1
-    exact hvmem h1
-  refine ⟨n', v, hn'dvd, hn'pos, ?_⟩
+  obtain ⟨v, n', hn'dvd, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' ρ (by omega)
+  refine ⟨n', v, hn'dvd, Nat.pos_of_mul_pos_left hm, ?_⟩
   intro ℓ hℓ
   have hρℓ : (ρ : ℝ) ^ ℓ = (ρ : ℝ) ^ v * (ρ : ℝ) ^ (ℓ - v) := by
     rw [← pow_add, Nat.add_sub_cancel' hℓ]
-  have hmcast : (m : ℝ) = (ρ : ℝ) ^ v * (n' : ℝ) := by
-    exact_mod_cast hmul.symm
-  rw [hmcast, hρℓ, mul_div_mul_left _ _ (pow_ne_zero _ hρ0)]
+  rw [Nat.cast_mul, Nat.cast_pow, hρℓ, mul_div_mul_left _ _ (pow_ne_zero _ hρ0)]
 
 private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) {m : ℕ} (hm : 0 < m) :

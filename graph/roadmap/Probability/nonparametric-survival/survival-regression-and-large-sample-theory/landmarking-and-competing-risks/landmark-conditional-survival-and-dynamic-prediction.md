@@ -12,13 +12,11 @@ $$\lambda_{\mathrm{LM}}(t \mid Z(s); s) = \lambda_{0}(t \mid s)\,\exp\bigl(\beta
 
 where $Z(s)$ uses only information realized at or before $s$, preventing conditioning on future post-landmark status changes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Delayed-entry survival data](../left-truncation-and-delayed-entry/delayed-entry-data.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

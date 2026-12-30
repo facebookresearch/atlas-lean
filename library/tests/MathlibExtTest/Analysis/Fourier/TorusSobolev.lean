@@ -60,8 +60,8 @@ example : remainder 1 ∈ sharpRemainderValues := ⟨1, le_rfl, rfl⟩
 
 example : KernelAdmissible ExtremalParameter.firstShell := True.intro
 
-example : extremalCoefficient .firstShell True.intro (axisFrequency 1) = (Real.pi : ℂ) := by
+example : extremalCoefficient .firstShell (axisFrequency 1) = (Real.pi : ℂ) := by
   norm_num [extremalCoefficient, frequencyWeight, axisFrequency, Fin.sum_univ_two]
 
-example : extremalCoefficient .firstShell True.intro (0 : Frequency) = 0 := by
+example : extremalCoefficient .firstShell (0 : Frequency) = 0 := by
   norm_num [extremalCoefficient, frequencyWeight]

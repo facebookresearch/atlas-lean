@@ -13,3 +13,4 @@ Riemann zeta and xi, Dirichlet characters and L-functions, Dedekind and Artin L-
 - [Quadratic twists with nonvanishing central value](nonvanishing-of-quadratic-twists-at-the-central-point.md)
 - [Root number and parity](root-number-and-parity/README.md)
 - [Tate's local epsilon and gamma factors](tate-local/README.md)
+- [Quadratic twist of an elliptic curve $L$-function](quadratic-twist-elliptic-curve-l-function.md)

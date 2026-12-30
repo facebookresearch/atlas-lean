@@ -7,16 +7,21 @@ Let a favored allele $B$ at a selected locus sweep through a population of $2N$ 
 - [Logistic trajectory of a selective sweep](../sweep-traj.md)
 - [Duration of a complete deterministic sweep](../sweep-duration-full.md)
 - [Joint escape of sampled lineages from a selective sweep](escape-from-a-sweep-by-recombination.md)
+- [Three-phase approximation to the path of a hard sweep](three-phase-sweep-path.md)
+
+## Proof depends on
+
+- [Sweep trajectory solves the logistic equation](../has-deriv-at-sweep-traj.md)
+- [Sweep trajectory reaches its target at the sweep duration](../sweep-traj-sweep-duration.md)
+- [Neutral heterozygosity retained after a hard sweep](heterozygosity-and-distinct-sweep-ancestors.md)
+- [Multiple merger in the limit of a single hard sweep](single-sweep-merger-limit.md)
 
 ## Expansion
 
 1. The two-background coalescent with the four transition rates for a given path $M(t)$, including simultaneous recombination and coalescence.
-2. The logistic sweep model and its duration $\tau = (2/s)\log(2N - 1)$.
-3. The relation $H_\infty/H_0 = p_{22}$ between heterozygosity after and before the sweep.
-4. The multiple-merger description of the sweep from the joint escape limit, and the limit of $p_{22}$.
-5. The three-phase model of Kaplan, Hudson and Langley (branching start, deterministic middle, branching end) as the source of the random path, as a separate statement.
 
 ## Sources
 
 - R. Durrett and J. Schweinsberg, Approximating selective sweeps, Theor. Popul. Biol. 66 (2004), 129–138, Introduction, equations (2)–(3), Propositions 1–2. <https://doi.org/10.1016/j.tpb.2004.04.002>
 - Original result: N. L. Kaplan, R. R. Hudson and C. H. Langley, The "hitchhiking effect" revisited, Genetics 123 (1989), 887–899. <https://doi.org/10.1093/genetics/123.4.887> The two-background coalescent and the heterozygosity relation follow Durrett and Schweinsberg (2004).
+- R. Durrett, [*Probability Models for DNA Sequence Evolution*](https://sites.math.duke.edu/~rtd/Gbook/PM4DNA_0317.pdf), 2nd ed., Springer (2008), author's final version, §6.1.3, pp. 197–199 (three phases), §6.5, pp. 228–231 (logistic path), p. 233, equation (6.42) and Theorem 6.17 (heterozygosity and ancestor counts), and §6.6, p. 235 (single merger).

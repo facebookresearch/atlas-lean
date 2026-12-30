@@ -6,6 +6,9 @@ Let $W/\mathbb Z$ be a Weierstrass equation with $\Delta(W)\ne0$ and with no pri
 
 - [Trace matching and levels](trace-matching-modularity-and-levels.md)
 - [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
+- [Semistable integral Weierstrass model](../frey-curves/is-semistable-model.md), for the condition that no prime divides both $\Delta(W)$ and $c_4(W)$
+- [Is Integral Model Of](../../reduction-and-integral-models/semistable-model/is-integral-model-of.md), for an integral model of the rational equation after rational change of variables
+- [Modular model of level $N$](../../reduction-and-integral-models/modular-model-conductor/is-modular-model-of-level.md), for a weight-two cusp form on $\Gamma_0(N)$ matching an integral model's traces at the good primes not dividing $N$
 
 ## Proof depends on
 
@@ -15,10 +18,7 @@ Let $W/\mathbb Z$ be a Weierstrass equation with $\Delta(W)\ne0$ and with no pri
 - [Lifting when the residual prime squared does not divide the level](modularity-lifting-at-three-or-five-with-nonsquare-residual-level.md)
 - [A second model for the switch](semistable-three-five-switch-by-trace-congruence.md)
 - [Modularity transferred by traces](residual-modularity-at-five-by-trace-congruence.md)
-
-## Expansion
-
-Follow the two cases of mod-3 irreducibility, using the 3–5 switch when necessary; keep the exact-level lifting conclusions distinct from the headline.
+- [Modular model of exact conductor level](../../reduction-and-integral-models/modular-model-conductor/is-modular-model-of-exact-conductor-leve.md), for a squarefree level whose prime divisors are exactly those of the discriminant, as in the conclusions of the two lifting pages
 
 ## Conventions
 

@@ -353,90 +353,6 @@ private theorem accelZeckLosing_iff_not_winning (s : ℕ →₀ ℕ) :
 private noncomputable def accelZeckPiles (a b c : ℕ) : ℕ →₀ ℕ :=
   Finsupp.single 1 a + Finsupp.single 2 b + Finsupp.single 3 c
 
-/-- **Accelerated Zeckendorf Game: Conjecture 1.7 implies Conjecture 1.6.** Index the Fibonacci
-numbers as $F_1 = 1$, $F_2 = 2$, $F_{i+1} = F_i + F_{i-1}$. Suppose that for every $n$ such that
-the state consisting of $n$ copies of $F_1$ is losing, and every $k$ with $3k \le n$, the state
-consisting of $k$ copies of $F_3$ and $n - 3k$ copies of $F_1$ is losing. Then for every $n > 9$
-the state consisting of $n$ copies of $F_1$ (the starting position of the Accelerated Zeckendorf
-Game on $n$) is winning.
-
-Source: Diego Garcia-Fernandezsesma, Steven J. Miller, Thomas Rascon, Risa Vandegrift, and
-Ajmain Yamin, *The Accelerated Zeckendorf Game*, The Fibonacci Quarterly 62 (2024), no. 1,
-Article milleretal04072023, Theorem 1.8 (with Conjectures 1.6 and 1.7). -/
-public theorem accelZeck_conjecture17_implies_conjecture16
-    (h17 : ∀ n, AccelZeckLosing (Finsupp.single 1 n) → ∀ k, 3 * k ≤ n →
-      AccelZeckLosing (Finsupp.single 3 k + Finsupp.single 1 (n - 3 * k))) :
-    ∀ n, 9 < n → AccelZeckWinning (Finsupp.single 1 n) := by
-  intro n hn
-  by_contra h
-  have hlose := (accelZeckLosing_iff_not_winning _).mpr h
-  -- Take the largest odd integer at most n / 2. It is strictly larger than n / 3.
-  obtain ⟨k, hk, h₂k, h₃k⟩ : ∃ k : ℕ, k % 2 = 1 ∧ 2 * k ≤ n ∧ n < 3 * k := by
-    exact ⟨2 * ((n - 2) / 4) + 1, by omega, by omega, by omega⟩
-  let s := accelZeckPiles (n - 2 * k) k 0
-  have hfirst : AccelZeckMove (Finsupp.single 1 n) s := by
-    refine ⟨k, by omega, Or.inr (Or.inl ⟨by simpa, ?_⟩)⟩
-    simp [s, accelZeckPiles, ← Finsupp.single_tsub]
-  have hs : AccelZeckWinning s := by
-    cases hlose with
-    | intro _ hnext => exact hnext s hfirst
-  obtain ⟨t, hmove, ht⟩ := (accelZeckWinning_iff s).mp hs
-  apply (accelZeckLosing_iff_not_winning t).mp ht
-  -- Every reply leaves a positive number of twos, so it can also be reached by
-  -- combining ones from a state assumed losing by Conjecture 1.7.
-  have hreply (a b : ℕ) (hb : 0 < b) (hab : 3 * a + 2 * b ≤ n) :
-      AccelZeckWinning (accelZeckPiles (n - 3 * a - 2 * b) b a) := by
-    have hl := h17 n hlose a (by omega)
-    have hm : AccelZeckMove (Finsupp.single 3 a + Finsupp.single 1 (n - 3 * a))
-        (accelZeckPiles (n - 3 * a - 2 * b) b a) := by
-      refine ⟨b, hb, Or.inr (Or.inl ⟨?_, ?_⟩)⟩
-      · simp only [Finsupp.add_apply, Finsupp.single_eq_of_ne (by decide : 1 ≠ 3),
-          Finsupp.single_eq_same, zero_add]
-        omega
-      · ext i
-        simp only [accelZeckPiles, Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-        split_ifs <;> omega
-    cases hl with
-    | intro _ hnext => exact hnext _ hm
-  rcases hmove with ⟨m, hm, ⟨i, hi, h₁, h₂, rfl⟩ | ⟨h₁, rfl⟩ | ⟨h₂, rfl⟩ | ⟨i, hi, hᵢ, rfl⟩⟩
-  · have hi₂ : i = 2 := by
-      by_contra hne
-      have hz : s i = 0 := by
-        simp [s, accelZeckPiles, Finsupp.single_eq_of_ne (show i ≠ 1 by omega),
-          Finsupp.single_eq_of_ne hne]
-      omega
-    subst i
-    have h₁' : m ≤ n - 2 * k := by simpa [s, accelZeckPiles] using h₁
-    have h₂' : m ≤ k := by simpa [s, accelZeckPiles] using h₂
-    have heq : s - Finsupp.single 1 m - Finsupp.single 2 m + Finsupp.single 3 m =
-        accelZeckPiles (n - 3 * m - 2 * (k - m)) (k - m) m := by
-      ext i
-      simp only [s, accelZeckPiles, Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-      split_ifs <;> omega
-    change AccelZeckWinning (s - Finsupp.single 1 m - Finsupp.single 2 m + Finsupp.single 3 m)
-    rw [heq]
-    exact hreply m (k - m) (by omega) (by omega)
-  · have h₁' : 2 * m ≤ n - 2 * k := by simpa [s, accelZeckPiles] using h₁
-    have heq : s - Finsupp.single 1 (2 * m) + Finsupp.single 2 m =
-        accelZeckPiles (n - 3 * 0 - 2 * (k + m)) (k + m) 0 := by
-      ext i
-      simp only [s, accelZeckPiles, Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-      split_ifs <;> omega
-    rw [heq]
-    exact hreply 0 (k + m) (by omega) (by omega)
-  · have h₂' : 2 * m ≤ k := by simpa [s, accelZeckPiles] using h₂
-    have heq : s - Finsupp.single 2 (2 * m) + Finsupp.single 1 m + Finsupp.single 3 m =
-        accelZeckPiles (n - 3 * m - 2 * (k - 2 * m)) (k - 2 * m) m := by
-      ext i
-      simp only [s, accelZeckPiles, Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-      split_ifs <;> omega
-    rw [heq]
-    exact hreply m (k - 2 * m) (by omega) (by omega)
-  · have hz : s i = 0 := by
-      simp [s, accelZeckPiles, Finsupp.single_eq_of_ne (show i ≠ 1 by omega),
-        Finsupp.single_eq_of_ne (show i ≠ 2 by omega)]
-    omega
-
 /-- **Unique losing move from $k$ copies of $F_2$ for odd $k$.** Let $k$ be odd and $n \ge 2k$,
 and suppose that for every $i < k$ with $3i \le n$ the state with $i$ copies of $F_3$,
 $n - 3i$ copies of $F_1$ and nothing else is losing. Then $n \ge 3k$; the state $T$ with $k$
@@ -525,6 +441,28 @@ public theorem accelZeck_odd_unique_losing_move (k n : ℕ) (hk : Odd k) (hn : 2
   obtain ⟨t, hmove, ht⟩ := (accelZeckWinning_iff s).mp hs
   obtain ⟨hbound, rfl⟩ := hforced hmove ht
   exact ⟨hbound, hmove, ht, fun _ hmove' ht' => (hforced hmove' ht').2⟩
+
+/-- **Accelerated Zeckendorf Game: Conjecture 1.7 implies Conjecture 1.6.** Index the Fibonacci
+numbers as $F_1 = 1$, $F_2 = 2$, $F_{i+1} = F_i + F_{i-1}$. Suppose that for every $n$ such that
+the state consisting of $n$ copies of $F_1$ is losing, and every $k$ with $3k \le n$, the state
+consisting of $k$ copies of $F_3$ and $n - 3k$ copies of $F_1$ is losing. Then for every $n > 9$
+the state consisting of $n$ copies of $F_1$ (the starting position of the Accelerated Zeckendorf
+Game on $n$) is winning.
+
+Source: Diego Garcia-Fernandezsesma, Steven J. Miller, Thomas Rascon, Risa Vandegrift, and
+Ajmain Yamin, *The Accelerated Zeckendorf Game*, The Fibonacci Quarterly 62 (2024), no. 1,
+Article milleretal04072023, Theorem 1.8 (with Conjectures 1.6 and 1.7). -/
+public theorem accelZeck_conjecture17_implies_conjecture16
+    (h17 : ∀ n, AccelZeckLosing (Finsupp.single 1 n) → ∀ k, 3 * k ≤ n →
+      AccelZeckLosing (Finsupp.single 3 k + Finsupp.single 1 (n - 3 * k))) :
+    ∀ n, 9 < n → AccelZeckWinning (Finsupp.single 1 n) := by
+  intro n hn
+  by_contra h
+  have hlose := (accelZeckLosing_iff_not_winning _).mpr h
+  -- Take the largest odd integer at most n / 2. It is strictly larger than n / 3.
+  obtain ⟨k, hk, h₂k, h₃k⟩ : ∃ k : ℕ, Odd k ∧ 2 * k ≤ n ∧ n < 3 * k := by
+    exact ⟨2 * ((n - 2) / 4) + 1, ⟨_, rfl⟩, by omega, by omega⟩
+  exact h₃k.not_ge (accelZeck_odd_unique_losing_move k n hk h₂k (fun i _ => h17 n hlose i)).1
 
 private noncomputable def zeckFourPiles (a b c d : ℕ) : ℕ →₀ ℕ :=
   Finsupp.single 1 a + Finsupp.single 2 b + Finsupp.single 3 c + Finsupp.single 4 d

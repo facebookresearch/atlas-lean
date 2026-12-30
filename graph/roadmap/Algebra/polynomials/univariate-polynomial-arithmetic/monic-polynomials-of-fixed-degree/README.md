@@ -10,6 +10,8 @@ Over the integers, both $2X+1$ and $X+2$ have degree one, but only the latter is
 
 - [Monic polynomials of fixed degree](statement.md) — `Polynomial.IsMonicOfDegree`.
 - [Monicity and degree of a right factor](monic-right-factor.md)
+- [A power of the variable plus lower-degree terms is monic](monic-sum-of-a-power-and-lower-terms.md) (`Polynomial.monic_X_pow_add`)
+- [Testing irreducibility by monic divisors up to half the degree](monic-divisors-up-to-half-the-degree.md) (`Polynomial.Monic.irreducible_iff_lt_natDegree_lt`).
 
 ## In Mathlib
 

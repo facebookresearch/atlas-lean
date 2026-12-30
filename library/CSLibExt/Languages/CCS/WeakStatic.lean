@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `9db2af32bec4c1fe1731f17c030e9410961257ed`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -79,17 +78,6 @@ theorem STr.restriction {blocked : List Name} {process process' : StaticProcess 
   | tr hprefix hvis hsuffix =>
       exact _root_.Cslib.LTS.STr.tr (τSTr.restriction hprefix)
         (.restrict hvis allowed) (τSTr.restriction hsuffix)
-
-private theorem relabelAction_ne_tau {rename : Relabelling Name} {action : Label Name}
-    (hne : action ≠ .tau) : relabelAction rename action ≠ .tau := by
-  cases action with
-  | tau => exact False.elim (hne rfl)
-  | input name =>
-      cases hrename : rename.apply name <;>
-        simp [relabelAction, hrename, VisibleLabel.toLabel]
-  | output name =>
-      cases hrename : rename.apply name <;>
-        simp [relabelAction, hrename, VisibleLabel.complement, VisibleLabel.toLabel]
 
 /-- Relabelling maps weak transitions, including all silent preparation and
 cleanup steps. -/

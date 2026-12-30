@@ -15,9 +15,9 @@ public import Mathlib.Tactic.Abel
 /-!
 # A left-symmetric product from a modified Rota–Baxter operator
 
-Let `R` be an additive endomorphism of a ring satisfying `R x R y + R (x y) = R (R x y + x R y)`. Then
-`x ⋆ y = R x y - y R x - x y` is left-symmetric (pre-Lie): its associator is symmetric in the first two
-arguments.
+Let `R` be an additive endomorphism of a (not necessarily unital) ring satisfying
+`R x R y + R (x y) = R (R x y + x R y)`. Then `x ⋆ y = R x y - y R x - x y` is left-symmetric
+(pre-Lie): its associator is symmetric in the first two arguments.
 
 ## Main declarations
 
@@ -28,9 +28,11 @@ arguments.
 
 namespace AddMonoidHom
 
-/-- For an additive `R` with `R x * R y + R (x * y) = R (R x * y + x * R y)`, the product
-`x ⋆ y = R x * y - y * R x - x * y` satisfies `(x ⋆ y) ⋆ z - x ⋆ (y ⋆ z) = (y ⋆ x) ⋆ z - y ⋆ (x ⋆ z)`. -/
-theorem leftSymmetric_of_modifiedRotaBaxter {A : Type*} [Ring A] (R : A →+ A)
+/-- In a non-unital ring, for an additive `R` with `R x * R y + R (x * y) = R (R x * y + x * R y)`,
+the product `x ⋆ y = R x * y - y * R x - x * y` satisfies
+`(x ⋆ y) ⋆ z - x ⋆ (y ⋆ z) = (y ⋆ x) ⋆ z - y ⋆ (x ⋆ z)`. No unit is needed; the unital case is a
+special case. -/
+theorem leftSymmetric_of_modifiedRotaBaxter {A : Type*} [NonUnitalRing A] (R : A →+ A)
     (hR : ∀ x y : A, R x * R y + R (x * y) = R (R x * y + x * R y)) :
     let star : A → A → A := fun x y => R x * y - y * R x - x * y
     ∀ x y z : A,

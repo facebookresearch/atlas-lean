@@ -5,6 +5,8 @@ Cotangent symplectic geometry, conic Lagrangian submanifolds, nondegenerate phas
 - [Canonical symplectic structure and Hamilton vector fields on $T^*X$](canonical-symplectic-structure-on-cotangent-bundle.md)
 - [Conic Lagrangian submanifolds of $T^*X \setminus 0$](conic-lagrangian-submanifolds-of-cotangent-bundle.md)
 - [Nondegenerate phase functions and local parametrization of conic Lagrangians](nondegenerate-phase-functions-and-parametrization.md)
+- [Signature differences of phase functions that parametrize the same Lagrangian are locally constant](signature-differences-of-phase-functions-are-locally-constant.md)
+- [The Keller–Maslov line bundle of a conic Lagrangian submanifold](keller-maslov-line-bundle.md)
 - [Lagrangian distributions $I^m(X, \Lambda)$](lagrangian-distributions.md)
 - [Homogeneous canonical relations and Fourier integral operators](canonical-relations-and-fourier-integral-operators.md)
 - [Wavefront relation and mapping properties of Fourier integral operators](wavefront-action-of-fourier-integral-operators.md)

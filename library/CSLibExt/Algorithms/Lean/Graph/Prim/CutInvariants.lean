@@ -401,28 +401,6 @@ namespace Cslib.Algorithms.Lean.Prim
 
 universe upplc1
 
-private lemma prim_parent_light_cut {W : Type upplc1} [LinearOrder W] [Zero W]
-    {n : Nat} (graph : DirectedAdjacency (Fin n)) (weight : Sym2 (Fin n) → W)
-    (root : Fin n) (G : SimpleGraph (Fin n)) (hG : G.Connected)
-    (hadj : ∀ u v : Fin n, v ∈ graph.adjacency u ↔ G.Adj u v)
-    (v : Fin n) (hne : v ≠ root) :
-    ∃ p : Fin n, ∃ before after : List (Fin n),
-      (worker graph weight root).ret.parent[v] = some p ∧
-      (worker graph weight root).ret.extracted.map Prod.snd = before ++ v :: after ∧
-      p ∈ after ∧ v ∉ after ∧ G.Adj p v ∧
-      ∀ u ∈ after, ∀ w : Fin n, w ∉ after → G.Adj u w →
-        weight (Sym2.mk p v) ≤ weight (Sym2.mk u w) := by
-  obtain ⟨p, hp⟩ := prim_parent_total_of_connected graph weight root G hG hadj v hne
-  have hrun := prim_extracted_once graph weight root
-  obtain ⟨before, after, hsplit, hpmem, hmin⟩ :=
-    prim_parent_safeCuts graph weight root v p (hrun.2 v) hp
-  have hparts := List.nodup_append.mp (hsplit ▸ hrun.1)
-  refine ⟨p, before, after, hp, hsplit, hpmem,
-    (List.nodup_cons.mp hparts.2.1).1, ?_, ?_⟩
-  · exact (hadj p v).mp (prim_parent_edges graph weight root v p hp)
-  · intro u hu w hw hadjG
-    exact hmin u hu w hw ((hadj u w).mpr hadjG)
-
 end Cslib.Algorithms.Lean.Prim
 
 namespace Cslib.Algorithms.Lean.Prim

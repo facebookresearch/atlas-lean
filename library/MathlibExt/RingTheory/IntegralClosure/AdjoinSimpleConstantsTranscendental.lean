@@ -38,6 +38,7 @@ import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import Mathlib.RingTheory.Polynomial.IsIntegral
 import Mathlib.RingTheory.Polynomial.GaussLemma
+import MathlibExt.FieldTheory.IntermediateField.AdjoinSimpleConstantsSpan
 
 @[expose] public section
 
@@ -54,45 +55,6 @@ namespace WLightR8a
 
 variable {K : Type*} [Field K] [Algebra ℂ K]
 
-omit [Algebra ℂ K] in
-private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_subalgebra_iff {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
-    (T : Subalgebra R₀ K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 :=
-  isIntegral_subring_iff T.toSubring y
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_adjoin_iff_closure {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
-    (B : Set K) (y : K) :
-    IsIntegral ↥(Algebra.adjoin R₀ B) y ↔
-      IsIntegral ↥(Subring.closure (Set.range (algebraMap R₀ K) ∪ B)) y := by
-  rw [isIntegral_subalgebra_iff, isIntegral_subring_iff]
-  simp only [Algebra.mem_adjoin_iff]
-
-omit [Algebra ℂ K] in
-
-private theorem isIntegral_of_isIntegral_adjoin_singleton {A : Type*} [CommRing A] [Algebra A K]
-    {r z : K}
-    (hr : IsIntegral A r) (hz : IsIntegral ↥(Algebra.adjoin A {r}) z) : IsIntegral A z := by
-  haveI : Algebra.IsIntegral A ↥(Algebra.adjoin A {r}) :=
-    Algebra.IsIntegral.adjoin fun _ h ↦ by rw [Set.mem_singleton_iff] at h; rw [h]; exact hr
-  exact isIntegral_trans z hz
-
 private theorem algebraMap_subfield_apply (F : IntermediateField ℚ ℂ) (c : ↥F) :
     algebraMap ↥F K c = algebraMap ℂ K (c : ℂ) := rfl
 
@@ -100,21 +62,8 @@ private theorem range_algebraMap_subfield (F : IntermediateField ℚ ℂ) :
     Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) :=
   (Set.image_eq_range (algebraMap ℂ K) (F : Set ℂ)).symm
 
-private theorem algebraMap_subfield_apply' (F : IntermediateField ℚ ℂ) (E₀ : IntermediateField ↥F ℂ)
-    (c : ↥E₀) : algebraMap ↥E₀ K c = algebraMap ℂ K (c : ℂ) := rfl
-
-private theorem range_algebraMap_subfield' (F : IntermediateField ℚ ℂ)
-    (E₀ : IntermediateField ↥F ℂ) :
-    Set.range (algebraMap ↥E₀ K) = ⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) :=
-  (Set.image_eq_range (algebraMap ℂ K) (E₀ : Set ℂ)).symm
-
 private theorem charZero_K : CharZero K :=
   charZero_of_injective_algebraMap (algebraMap ℂ K).injective
-
-private theorem charZero_KFld (F : IntermediateField ℚ ℂ) (L₀ : IntermediateField ↥F K) :
-    CharZero ↥L₀ :=
-  haveI : CharZero ↥F := charZero_of_injective_algebraMap (algebraMap ℚ ↥F).injective
-  charZero_of_injective_algebraMap (algebraMap ↥F ↥L₀).injective
 
 variable (F : IntermediateField ℚ ℂ) (t : K) (S : Set K)
 
@@ -185,7 +134,9 @@ private theorem finiteDimensional_KFldT (hSfin : S.Finite)
   exact (hSint s hs).tower_top
 
 private instance charZero_KFldT : CharZero ↥(KFldT F t S) :=
-  haveI : CharZero ↥(RFld F t) := charZero_KFld F (RFld F t)
+  have : CharZero ↥F := charZero_of_injective_algebraMap (algebraMap ℚ ↥F).injective
+  have : CharZero ↥(RFld F t) :=
+    charZero_of_injective_algebraMap (algebraMap ↥F ↥(RFld F t)).injective
   charZero_of_injective_algebraMap (algebraMap ↥(RFld F t) ↥(KFldT F t S)).injective
 
 set_option synthInstance.maxHeartbeats 1600000 in
@@ -214,30 +165,6 @@ private theorem isIntegrallyClosed_RFa_polynomial (ht : Transcendental ℂ t) (h
     IsIntegrallyClosed (Polynomial ↥(RFa F t S)) := by
   haveI : IsDedekindDomain ↥(RFa F t S) := isDedekindDomain_RFa F t S ht hSfin hSint
   infer_instance
-
-private theorem algebraMap_adjoinF_mem {c : ℂ} {z : ℂ} (hz : z ∈ IntermediateField.adjoin ↥F {c}) :
-    algebraMap ℂ K z ∈
-      IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c} := by
-  set f := IsScalarTower.toAlgHom ↥F ℂ K
-  have h1 : algebraMap ℂ K z ∈ (IntermediateField.adjoin ↥F {c}).map f := by
-    rw [← SetLike.mem_coe, IntermediateField.coe_map]
-    exact ⟨z, hz, rfl⟩
-  rw [IntermediateField.adjoin_map, Set.image_singleton] at h1
-  have h2 : IntermediateField.adjoin ↥F {f c} ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).restrictScalars ↥F :=
-    IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr
-      (IntermediateField.mem_adjoin_simple_self ↥(KFld F S) _))
-  exact h2 h1
-
-private theorem closure_adjoin_le {c : ℂ} :
-    Subfield.closure
-        (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).toSubfield := by
-  refine Subfield.closure_le.mpr ?_
-  rintro y (⟨z, hz, rfl⟩ | hy)
-  · exact algebraMap_adjoinF_mem F S hz
-  · exact (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).algebraMap_mem
-      ⟨y, IntermediateField.subset_adjoin ↥F S hy⟩
 
 private theorem t_mem_RSet (htS : t ∈ S) : t ∈ RSet F t S :=
   ⟨IntermediateField.subset_adjoin ↥F S htS, isIntegral_algebraMap
@@ -358,15 +285,16 @@ private theorem exists_clear_denominator (htS : t ∈ S) {a : K}
     · refine ⟨1, one_ne_zero, ?_⟩
       have hz0 : (z : ℂ) = 0 := by rw [hz, hs, div_zero]
       have hmap0 : algebraMap ↥(IntermediateField.adjoin ↥F {c}) K z = 0 := by
-        rw [algebraMap_subfield_apply', hz0, map_zero]
+        change algebraMap ℂ K (z : ℂ) = 0
+        rw [hz0, map_zero]
       rw [map_one, one_mul, hmap0]
       exact ⟨0, map_zero _⟩
     · refine ⟨s, fun h0 => hs (by rw [h0, map_zero]), ?_⟩
       have hid : Polynomial.aeval (algebraMap ℂ K c) s *
           algebraMap ↥(IntermediateField.adjoin ↥F {c}) K z =
           Polynomial.aeval (algebraMap ℂ K c) r := by
-        rw [Polynomial.aeval_algebraMap_apply, Polynomial.aeval_algebraMap_apply,
-          algebraMap_subfield_apply', ← map_mul]
+        change Polynomial.aeval (algebraMap ℂ K c) s * algebraMap ℂ K (z : ℂ) = _
+        rw [Polynomial.aeval_algebraMap_apply, Polynomial.aeval_algebraMap_apply, ← map_mul]
         congr 1; rw [hz]; field_simp
       rw [hid]; exact evalF_mem_range_rfPolyEval F t S htS r
   | add u v _ _ ihu ihv =>
@@ -425,7 +353,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
 
   have hxψ : x ∈ ψ.fieldRange := by
     refine hrange x ?_
-    have h1 := closure_adjoin_le F S hxK
+    have h1 := IntermediateField.subfieldClosure_image_adjoin_simple_union_le F hxK
     have heq : (IntermediateField.adjoin ↥(KFld F S) {c'}).toSubfield =
         (IntermediateField.adjoin ↥(KFldT F t S) {c'}).toSubfield := by
       rw [IntermediateField.adjoin_toSubfield, IntermediateField.adjoin_toSubfield]
@@ -437,7 +365,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
       rw [hrng]
     rw [← IntermediateField.mem_toSubfield, ← heq]; exact h1
 
-  obtain ⟨P, hPmonic, hPc, hPx⟩ := (isIntegral_subalgebra_iff _ x).mp hxint
+  obtain ⟨P, hPmonic, hPc, hPx⟩ := (isIntegral_subalgebra_iff_exists_monic _ x).mp hxint
   set n := P.natDegree with hn
   have hrel : x ^ n + ∑ k ∈ Finset.range n, (P.coeff k) * x ^ k = 0 := by
     have h1 := hPx
@@ -545,24 +473,6 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
     ((Polynomial.aeval c D : ℂ))⁻¹ hsx
   rwa [← smul_assoc, smul_eq_mul, inv_mul_cancel₀ hs0, one_smul] at h2
 
-variable (F) in
-private theorem mem_KFld_iff_closure (z : K) :
-    z ∈ KFld F S ↔ z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
-  rw [← IntermediateField.mem_toSubfield, IntermediateField.adjoin_toSubfield,
-    range_algebraMap_subfield]
-
-variable (F t) in
-private theorem isIntegral_TRng_iff_closure (z : K) :
-    IsIntegral ↥(TRng F t) z ↔
-      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ {t})) z := by
-  rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield]
-
-variable (F) in
-private theorem isIntegral_adjoin_iff_closure' (E₀ : IntermediateField ↥F ℂ) (z : K) :
-    IsIntegral ↥(Algebra.adjoin ↥E₀ ({t} : Set K)) z ↔
-      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) ∪ {t})) z := by
-  rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield']
-
 variable (F t) in
 private theorem KFldT_toSubfield_eq (htS : t ∈ S) :
     (KFldT F t S).toSubfield = Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
@@ -613,14 +523,14 @@ public theorem IsIntegral.mem_span_of_adjoin_simple_constants_transcendental
     y ∈ Submodule.span ℂ {z : K | z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) ∧
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ {t})) z} := by
   have hSint' : ∀ s ∈ S, IsIntegral ↥(WLightR8a.TRng F t) s := fun s hs =>
-    (WLightR8a.isIntegral_TRng_iff_closure F t s).mpr (hSint s hs)
+    (IntermediateField.isIntegral_algebraAdjoin_iff_subringClosure F {t} s).mpr (hSint s hs)
   have hyB' : IsIntegral
       ↥(Algebra.adjoin ↥(IntermediateField.adjoin ↥F {c}) ({t} : Set K)) y :=
-    (WLightR8a.isIntegral_adjoin_iff_closure' F _ y).mpr hyB
+    (IntermediateField.isIntegral_algebraAdjoin_iff_subringClosure _ {t} y).mpr hyB
   have htc' := WLightR8a.transcendental_KFldT_of_closure F t S htS htc
   have h := WLightR8a.mem_span_RSet_of_adjoin_simple_transcendental
     S ht htS hSfin hSint' hc htc' hyS hyB'
   refine Submodule.span_mono (fun z hz => ?_) h
-  exact ⟨(WLightR8a.mem_KFld_iff_closure F S z).mp hz.1,
-    (WLightR8a.isIntegral_TRng_iff_closure F t z).mp hz.2⟩
+  exact ⟨(IntermediateField.mem_adjoin_iff_mem_subfieldClosure F S z).mp hz.1,
+    (IntermediateField.isIntegral_algebraAdjoin_iff_subringClosure F {t} z).mp hz.2⟩
 

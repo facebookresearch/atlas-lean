@@ -2,6 +2,8 @@
 
 Fix the degree and require a root at $-1$ of multiplicity at least $k$. In characteristic zero, prescribing the positions of the $k+1$ nonzero terms determines a monic multiple uniquely. Over a finite field of characteristic larger than the degree, one can also count the multiples with any prescribed support.
 
+- [Weight bound for a nonzero root of high multiplicity](weight-bound.md)
+- [Maximal minors of the binomial coefficient matrix for multiplication by $(X+1)^k$](binomial-minors.md)
 - [One monic multiple of minimum weight for each support](minimum-weight.md)
 - [A square system for vanishing coefficients of a multiple](square-system-for-vanishing-coefficients.md)
 - [Counting multiples with zeros allowed at the chosen positions](count-with-allowed-lower-positions.md)

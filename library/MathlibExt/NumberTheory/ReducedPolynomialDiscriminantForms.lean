@@ -170,7 +170,7 @@ so these are exactly the source's reduced forms; the bijection itself does not u
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
 §6.1, Theorem 6.5, p. 86. -/
 public theorem cubic_discriminant_reduced_forms_equiv_points {K : Type*} [Field K]
-    (h₂ : (2 : K) ≠ 0) (a b : K) (_hs : Squarefree (-X ^ 3 + C a * X + C b : K[X])) :
+    (h₂ : (2 : K) ≠ 0) (a b : K) :
     ∃ e : Option {v : K × K // v.2^2= -v.1^3+a*v.1+b} ≃ ReducedPolynomialForm (-X^3+C a*X+C b),
       (e none).val.1=1 ∧ (e none).val.2.1=0 ∧ ∀ v, (e (some v)).val.1=X-C v.val.1 ∧
         (e (some v)).val.2.1=C v.val.2 := by

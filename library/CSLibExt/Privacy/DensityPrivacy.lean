@@ -39,7 +39,6 @@ theorem density_event_bound {D Ω : Type*} [MeasurableSpace D] [MeasurableSpace 
     (ρ : D → Ω → ℝ≥0∞) (adj : D → D → Prop) (ε : ℝ)
     (hf : Measurable (Function.uncurry ρ))
     (hκ : ∀ d, κ d = μ.withDensity (ρ d))
-    (_hε : 0 ≤ ε)
     (hbound : ∀ d d', adj d d' →
       ∀ᵐ x ∂μ, ρ d x ≤ ENNReal.ofReal (Real.exp ε) * ρ d' x)
     (d d' : D) (hadj : adj d d') (s : Set Ω) (hs : MeasurableSet s) :
@@ -69,7 +68,7 @@ theorem isMeasureDP_of_density {D Ω : Type*} [MeasurableSpace D] [MeasurableSpa
     IsMeasureDP κ adj ε 0 := by
   rw [isMeasureDP_delta_zero_iff]
   refine ⟨hε, fun d d' hadj s hs => ?_⟩
-  exact density_event_bound μ κ ρ adj ε hf hκ hε hbound d d' hadj s hs
+  exact density_event_bound μ κ ρ adj ε hf hκ hbound d d' hadj s hs
 
 /-- A density kernel over a constant base kernel evaluates to the base
 measure with the corresponding density. -/

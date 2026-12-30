@@ -14,3 +14,4 @@
 - [Complex conjugation is nowhere complex-differentiable](not-differentiable-at-conj.md)
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
 - [Holomorphic functions are continuous](holomorphic-implies-continuous.md)
+- [Polar Cauchy–Riemann equations](polar-cauchy-riemann-equations-and-radial-real-parts.md)

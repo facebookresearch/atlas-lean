@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 import Mathlib.Tactic.LinearCombination
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 /-!
 # Convolution of the Fibonacci and tetranacci numbers
@@ -30,49 +29,6 @@ tetranacci numbers satisfy a four-term recurrence.
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
-open PowerSeries
-
-private lemma one_sub_X_ne_zero : (1 - X : PowerSeries ℚ) ≠ 0 := by
-  intro h
-  have := congrArg (PowerSeries.constantCoeff (R := ℚ)) h
-  simp at this
-
-/-- The generating-function identity for orders `m` and `m + 2` after cancelling `1 - X`. -/
-private lemma fibStepGF_sub_two (m : ℕ) :
-    fibStepGF (m + 2) - fibStepGF m =
-      X ^ m * (1 + X) * (fibStepGF m * fibStepGF (m + 2)) := by
-  apply mul_left_cancel₀ one_sub_X_ne_zero
-  have h := fibStepGF_sub_scaled m 2
-  linear_combination h
-
-/-- The Fibonacci `m`-step numbers satisfy their defining recurrence. -/
-private lemma fibStep_add_two (m n : ℕ) :
-    fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by
-  have h := congrArg (coeff (n + 2) (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF m)
-  rw [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum] at h
-  simp only [coeff_X_pow_mul_fibStepGF, coeff_fibStepGF, coeff_X] at h
-  refine Int.cast_injective (α := ℚ) ?_
-  push_cast
-  simpa [sub_eq_zero] using h
-
-/-- Consecutive values of the convolution add up to a difference of tetranacci and Fibonacci
-numbers. -/
-private lemma conv_succ_add_conv (t : ℕ) :
-    ∑ j ∈ Finset.range (t + 2), fibStep 2 j * fibStep 4 (t + 1 - j) +
-        ∑ j ∈ Finset.range (t + 1), fibStep 2 j * fibStep 4 (t - j) =
-      fibStep 4 (t + 3) - fibStep 2 (t + 3) := by
-  have hc := congrArg (coeff (t + 3) (R := ℚ)) (fibStepGF_sub_two 2)
-  rw [mul_assoc, coeff_X_pow_mul', add_mul, one_mul, map_sub, map_add, coeff_fibStepGF,
-    coeff_fibStepGF, show t + 3 - 2 = t + 1 by omega, coeff_succ_X_mul, coeff_fibStepGF_mul,
-    coeff_fibStepGF_mul] at hc
-  have hc' : (↑(fibStep 4 (t + 3)) : ℚ) - ↑(fibStep 2 (t + 3)) =
-      ∑ j ∈ Finset.range (t + 2), (fibStep 2 j : ℚ) * (fibStep 4 (t + 1 - j) : ℚ) +
-        ∑ j ∈ Finset.range (t + 1), (fibStep 2 j : ℚ) * (fibStep 4 (t - j) : ℚ) := by
-    simpa using hc
-  refine Int.cast_injective (α := ℚ) ?_
-  push_cast
-  exact hc'.symm
-
 /-- The tetranacci numbers satisfy a four-term recurrence. -/
 private lemma tetra_rec (n : ℕ) :
     fibStep 4 (n + 4) =
@@ -83,14 +39,6 @@ private lemma tetra_rec (n : ℕ) :
     not_false_eq_true, Finset.sum_insert, Nat.add_one_sub_one, Nat.reduceEqDiff,
     add_tsub_cancel_right, Nat.reduceSubDiff, Finset.sum_singleton] at h
   linear_combination h
-
-/-- The Fibonacci numbers satisfy a two-term recurrence. -/
-private lemma fib_rec (n : ℕ) : fibStep 2 (n + 2) = fibStep 2 (n + 1) + fibStep 2 n := by
-  have h := fibStep_add_two 2 n
-  rw [show Finset.Icc 1 2 = {1, 2} by decide] at h
-  simp only [Finset.mem_singleton, OfNat.one_ne_ofNat, not_false_eq_true, Finset.sum_insert,
-    Nat.add_one_sub_one, Finset.sum_singleton, add_tsub_cancel_right] at h
-  exact h
 
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
@@ -109,7 +57,7 @@ public theorem sum_fib_mul_tetra (n : ℕ) :
   | zero => decide
   | one => decide
   | more n ih1 ih2 =>
-    have hs := conv_succ_add_conv (n + 1)
+    have hs := fibStep_convolution_succ_add 2 (n + 1) rfl
     have c1 : ∑ j ∈ Finset.range (n + 1 + 1), fibStep 2 j * fibStep 4 (n + 1 - j) =
         fibStep 4 (n + 2) + fibStep 4 n - fibStep 2 (n + 2) := by
       have := ih2
@@ -118,7 +66,7 @@ public theorem sum_fib_mul_tetra (n : ℕ) :
         ∑ j ∈ Finset.range (n + 1 + 1), fibStep 2 j * fibStep 4 (n + 1 - j) =
         fibStep 4 (n + 4) - fibStep 2 (n + 4) := hs
     have r4 := tetra_rec n
-    have r2 := fib_rec (n + 2)
+    have r2 := fibStep_two_add_two (n + 2)
     have e : n + 2 - 1 = n + 1 := by omega
     rw [e]
     change ∑ j ∈ Finset.range (n + 1 + 1 + 1), fibStep 2 j * fibStep 4 (n + 1 + 1 - j) =

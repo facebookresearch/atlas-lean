@@ -206,12 +206,6 @@ noncomputable def encode (nN nG : ℕ) (pg : Fin nG → ℝ) (θ : Fin nN → �
     Fin (numVars nN nG) → ℝ :=
   Fin.append (fun a => max (Fin.append pg θ a) 0) (fun a => max (-Fin.append pg θ a) 0)
 
-private lemma forall_fin_add (m n : ℕ) (P : Fin (m + n) → Prop) :
-    (∀ j, P j) ↔ (∀ a : Fin m, P (Fin.castAdd n a)) ∧ (∀ b : Fin n, P (Fin.natAdd m b)) := by
-  constructor
-  · intro h; exact ⟨fun a => h _, fun b => h _⟩
-  · rintro ⟨h1, h2⟩ j; exact Fin.addCases h1 h2 j
-
 private lemma append_dotProduct (m n : ℕ) (u1 : Fin m → ℝ) (v1 : Fin n → ℝ)
     (z : Fin (m + n) → ℝ) :
     (Fin.append u1 v1) ⬝ᵥ z =
@@ -403,8 +397,8 @@ theorem encode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
   obtain ⟨hbal, href, hgen, hflow⟩ := h'
   refine ⟨fun i => encode_nonneg _ _ _ _ i, ?_⟩
   rw [lpMatrix_mulVec, freePart_encode]
-  rw [forall_fin_add, forall_fin_add, forall_fin_add, forall_fin_add,
-    forall_fin_add, forall_fin_add, forall_fin_add]
+  rw [Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add,
+    Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add]
   refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · intro v
     simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
@@ -485,8 +479,8 @@ theorem decode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
     IsDispatchFeasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax
       (decodeGeneration nN nG x) (decodeAngle nN nG x) := by
   rw [lpMatrix_mulVec] at hAx
-  rw [forall_fin_add, forall_fin_add, forall_fin_add, forall_fin_add,
-    forall_fin_add, forall_fin_add, forall_fin_add] at hAx
+  rw [Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add,
+    Fin.forall_fin_add, Fin.forall_fin_add, Fin.forall_fin_add] at hAx
   obtain ⟨⟨⟨⟨⟨⟨⟨hAx0, hAx1⟩, hAx2⟩, hAx3⟩, hAx4⟩, hAx5⟩, hAx6⟩, hAx7⟩ := hAx
   have h0 : ∀ v : Fin nN, -((generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x) v) +
       ((weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x) v) ≤ -(d v) := by

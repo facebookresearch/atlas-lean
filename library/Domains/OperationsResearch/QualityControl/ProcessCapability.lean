@@ -33,11 +33,11 @@ NIST/SEMATECH *e-Handbook of Statistical Methods*, §6.1.6. -/
 noncomputable def processCapabilityIndices (L U μ σ : ℝ) : ℝ × ℝ :=
   ((U - L) / (6 * σ), min ((U - μ) / (3 * σ)) ((μ - L) / (3 * σ)))
 
-/-- For ordered specification limits `L ≤ U` and positive standard deviation `σ`, the
+/-- For real specification limits `L, U` and positive standard deviation `σ`, the
 off-center penalty is `|μ - (L + U) / 2| / (3 * σ)`. In particular `Cₚₖ ≤ Cₚ`, with equality
 precisely at the midpoint. Coincident limits give `Cₚ = 0` and `Cₚₖ ≤ 0`. These are
 algebraic identities for the population indices, with no normality assumption. -/
-theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (_hLU : L ≤ U) (hσ : 0 < σ) :
+theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (hσ : 0 < σ) :
     let C := processCapabilityIndices L U μ σ
     let m := (L + U) / 2
     C.2 = C.1 - |μ - m| / (3 * σ) ∧ C.2 ≤ C.1 ∧

@@ -1,6 +1,6 @@
 # The equivalence fails without its assumptions
 
-Each of the following games satisfies all assumptions of [evidence games](evidence-games-and-truth-leaning-equilibria.md) except the one named, and its conclusion differs from that of [the equivalence theorem](commitment-does-not-help-in-evidence-games.md). Unless stated otherwise, $h_t(x) = -(x - t)^2$ and the prior is uniform; reward vectors and strategies list types in increasing order. An *equilibrium* is defined by (A) and (P) as in [evidence games](evidence-games-and-truth-leaning-equilibria.md), with each type maximizing its own payoff where types differ; a reward scheme gives type $t$ its preferred reward among $\{\rho(s) : s \in L(t)\}$.
+Each of the following games satisfies all assumptions in [Evidence game](evidence-game.md) except the one named, and its conclusion differs from that of [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md). Unless stated otherwise, $h_t(x) = -(x - t)^2$ and the prior is uniform; reward vectors and strategies list types in increasing order. An *equilibrium* is defined by (A) and (P) as in [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md), with each type maximizing its own payoff where types differ; a reward scheme gives type $t$ its preferred reward among $\{\rho(s) : s \in L(t)\}$.
 
 1. *Type-dependent preferences.* Two equally likely types $t_0$ and $t_-$ with values $60$ and $30$ and principal's payoff $-(x - v(t))^2$; $L(t_0) = \{t_0\}$, $L(t_-) = \{t_-, t_0\}$; type $t_0$ prefers higher rewards, while $t_-$ has payoff $-(x - 50)^2$. Every equilibrium has both types send $t_0$ and gives reward $45$; the reward scheme paying $30$ for $t_-$ and $75$ for $t_0$ gives the principal a strictly higher expected payoff than any equilibrium.
 2. *Without (L1).* $T = \{0, 2, 4\}$, $L(0) = \{0\}$, $L(2) = \{2\}$, $L(4) = \{0, 2\}$. The unique optimal mechanism outcome is $(0, 3, 3)$, and there are exactly two equilibria: type $4$ sends $2$, with $\rho = (0, 3)$ on messages $0, 2$ and outcome $(0, 3, 3)$; or type $4$ sends $0$, with $\rho = (2, 2)$ and the strictly worse outcome $(2, 2, 2)$.
@@ -12,7 +12,12 @@ Each of the following games satisfies all assumptions of [evidence games](eviden
 
 ## Depends on
 
-- [Evidence games and truth-leaning equilibria](evidence-games-and-truth-leaning-equilibria.md)
+- [Evidence game](evidence-game.md)
+- [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md)
+- [Truth-leaning equilibrium of an evidence game](truth-leaning-equilibrium-of-an-evidence-game.md)
+- [Condition (A0) in an evidence game](condition-a0-in-an-evidence-game.md)
+- [Condition (P0) in an evidence game](condition-p0-in-an-evidence-game.md)
+- [Optimal mechanism outcome of an evidence game](optimal-mechanism-outcome-of-an-evidence-game.md)
 
 ## Proof depends on
 

@@ -11,5 +11,5 @@ whose set quantifiers range over finite sets. The finite-word counterpart is the
 - [Languages of Büchi automata are MSO-definable](buchi-automata-are-mso-definable.md)
 - [Büchi's theorem on monadic second-order logic over infinite words](buchi-s-theorem-on-infinite-words.md)
 - [Decidability of S1S](decidability-of-s1s.md)
-- [Monadic second-order logic over infinite words collapses to weak monadic logic](mso-over-infinite-words-collapses-to-weak-mso.md)
+- [Monadic second-order logic over infinite words collapses to weak monadic logic](mso-collapses-to-weak-mso-over-infinite-words.md)
 - [MSO-definable languages are regular](mso-definable-languages-are-regular.md)

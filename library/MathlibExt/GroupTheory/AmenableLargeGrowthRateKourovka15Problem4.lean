@@ -721,7 +721,7 @@ open scoped Pointwise symmDiff
 -- Around the middle of a long interval, left multiplication by `s` shifts the height by `p s`.
 -- A single finite subgroup of the kernel absorbs all correction factors on that interval.
 open Classical in
-private theorem folner_of_locallyFinite_kernel {G : Type*} [Group G] (p : G →* HeightGroup)
+public theorem folner_of_locallyFinite_kernel {G : Type*} [Group G] (p : G →* Multiplicative ℤ)
     (t : G) (ht : (p t).toAdd = 1)
     (hfin : ∀ K : Finset p.ker, Finite (Subgroup.closure (K : Set p.ker)))
     (K : Finset G) (ε : ℝ) (hε : 0 < ε) :

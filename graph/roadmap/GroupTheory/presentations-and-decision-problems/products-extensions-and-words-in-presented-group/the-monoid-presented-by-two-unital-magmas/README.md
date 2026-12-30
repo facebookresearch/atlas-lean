@@ -12,3 +12,5 @@ Source: Mathlib, [Monoid.Coprod.liftEquiv](https://github.com/leanprover-communi
 
 - [Multiplying words from two unital factors](two-factor-words.md) — `Monoid.Coprod`.
 - [Monoid homomorphisms out of the presented monoid](pair-of-homomorphisms.md) — gives the mapping property of the construction for monoid targets.
+- [The left factor embeds in the free product of two monoids](left-factor-embeds-in-the-free-product.md) (`Monoid.Coprod.inl_injective`)
+- [The right factor embeds in the free product of two monoids](right-factor-embeds-in-the-free-product.md) (`Monoid.Coprod.inr_injective`)

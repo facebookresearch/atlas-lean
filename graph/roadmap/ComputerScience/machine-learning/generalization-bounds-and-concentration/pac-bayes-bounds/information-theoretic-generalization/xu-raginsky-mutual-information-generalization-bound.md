@@ -21,12 +21,13 @@ In particular, for any $[a, b]$-bounded loss, Hoeffding's lemma gives $\sigma = 
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
+- [Joint law of a sample and a learned hypothesis](sample-hypothesis-law.md)
+- [Law of the learned hypothesis](hypothesis-law.md)
 - [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
 
 ## Proof depends on
 
-- [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
+- [Expected generalization error as a ghost-sample difference](ghost-sample-difference.md), for a loss that also satisfies that page's two integrability assumptions: $\ell$ integrable under $P_W \otimes \mu$, and each $(s,w) \mapsto \ell(w,s_i)$ integrable under $P_{S,W}$. These are hypotheses beyond the sub-Gaussian condition above.
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
 
 ## Sources

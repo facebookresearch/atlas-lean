@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/gate-action.md"}], "id": "af_77f2c4897ed7945dc69f9a96", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.applyGate_eq_gateMatrix_mulVec"}}]}

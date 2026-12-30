@@ -131,14 +131,14 @@ example :
     ∫ b, falseDiscoveryProportion {0} (knockoffSelection 1 (1 / 2) (statistics b)) ∂fairCoin ≤
       1 / 2 :=
   integral_falseDiscoveryProportion_knockoffSelection_one_le fairCoin
-    measurable_statistics {0} map_flipSigns_statistics (by norm_num) (by norm_num)
+    measurable_statistics {0} map_flipSigns_statistics (by norm_num)
 
 example :
     ∫ b, ((knockoffSelection 0 (1 / 2) (statistics b) ∩ {0}).card : ℝ) /
         ((knockoffSelection 0 (1 / 2) (statistics b)).card + (1 / 2 : ℝ)⁻¹) ∂fairCoin ≤
       1 / 2 :=
   integral_card_inter_div_knockoffSelection_zero_le fairCoin
-    measurable_statistics {0} map_flipSigns_statistics (by norm_num) (by norm_num)
+    measurable_statistics {0} map_flipSigns_statistics (by norm_num)
 
 -- The bound is not attained here: the expected ratio is `(1/2) · 1/(2 + 2) + (1/2) · 0 = 1/8`.
 example :

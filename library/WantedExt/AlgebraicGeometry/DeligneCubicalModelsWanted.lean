@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DeligneCubicalModelsTensorComparisonIndependent
 public import MathlibExt.AlgebraicGeometry.OpenDeligneSymbolSources
 
 /-!
@@ -94,15 +95,6 @@ public def_wanted tensorComparison {X Y : Scheme.{0}} (I : DeterminantSources)
     (hN : ∀ i, IsLineBundle (N i)) (j : Fin (n+1)) (B A : X.Modules)
     (hB : IsLineBundle B) (hA : IsLineBundle A)
     (e : CurvePositivity.moduleTensor X (N j) B ≅ A) : TensorComparisonSources I f n C N j B A e
-
-/-- Same source tensors have a unique normalized comparator, including localization descent. -/
-public theorem_wanted tensorComparison_independent {X Y : Scheme.{0}} (I : DeterminantSources)
-    (f : X ⟶ Y) (n : ℕ) (C : CubicalSources I f n) (N : Fin (n+1) → X.Modules)
-    (j : Fin (n+1)) (B A : X.Modules) (e : CurvePositivity.moduleTensor X (N j) B ≅ A)
-    (S T : TensorComparisonSources I f n C N j B A e)
-    (R : CommRingCat.{0}) (a : Spec R ⟶ Y)
-    (P : ∀ face : Fin 3, Presentations f (splitFaceLines n N j B A face) R a) :
-    S.comparison R a P = T.comparison R a P
 
 /-- Construct the tensor quotient source tree from every actual signed regular fraction branch. -/
 public def_wanted rationalSymbols {X Y : Scheme.{0}} (I : DeterminantSources)

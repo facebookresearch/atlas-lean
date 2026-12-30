@@ -9,13 +9,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SnakeCubeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.OWFImpliesPNeNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -30,8 +29,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.SnakeCube
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.Complexity.KeyTheorems.OWFImpliesPNeNP (polyListEq)
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open ListChecks (distinctBy distinctBy_iff polyDistinctBy)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Word := List Bool
@@ -39,41 +38,6 @@ private abbrev Word := List Bool
 -- The certificate lists one entry per position of the chain: the coordinates of its cell, then
 -- the axis and sign of its entry face and of its exit face.
 private abbrev Entry := (ℕ × ℕ × ℕ) × (ℕ × Bool) × (ℕ × Bool)
-
-/-! ### Distinct values on frames -/
-
--- `distinctBy`, `distinctBy_iff` and `polyDistinctBy` are copied from
--- `CSLibExt.Complexity.NPComplete.DirectedHamiltonianPathMemNP`, where they are private.
-
-/-- No two frames have the same value under `f`, even with different spellings. -/
-private def distinctBy {α : Type} [DecidableEq α] (f : Word → α) (xs : Word) : Bool :=
-  FrameCount.countCheck false xs [true, true] &&
-    allF (fun l a => allF (fun b c => !decide (f b = f c) || decide (b = c)) a l) xs xs
-
-private theorem distinctBy_iff {α : Type} [DecidableEq α] (f : Word → α)
-    {xs : Word} {ps : List Word} (h : undelimitBlocks xs = some ps) :
-    distinctBy f xs = true ↔ (ps.map f).Nodup := by
-  have hcount : FrameCount.countCheck false xs [true, true] = true ↔ ps.Nodup := by
-    simp only [FrameCount.countCheck, h, List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not,
-      List.length_cons, List.length_nil, List.nodup_iff_count_eq_one]
-    refine forall_congr' fun a => forall_congr' fun ha => ?_
-    have := List.count_pos_iff.mpr ha
-    omega
-  rw [distinctBy, Bool.and_eq_true, hcount]
-  simp only [allF, h, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not, decide_eq_true_eq, or_iff_not_imp_left, not_not]
-  exact ⟨fun ⟨hd, hi⟩ => hd.map_on hi, fun hd => ⟨hd.of_map f, List.inj_on_of_nodup_map hd⟩⟩
-
-private theorem polyDistinctBy {α : Type} [DecidableEq α] {f : Word → α}
-    (hf : IsPolyTime fun s => decide (f (firstFrame s) = f (afterFrame s)))
-    {xs : Word → Word} (hx : IsPolyTime xs) : IsPolyTime fun s => distinctBy f (xs s) := by
-  have count := (polyPair hx (polyConst [true, true])).comp (FrameCount.isPolyTime_countCheck false)
-  have same := (polyPair polyFirstFrame polyAfterFrame).comp polyListEq
-  have inner : IsPolyTime fun s => !decide (f (firstFrame s) = f (afterFrame s)) ||
-      decide (firstFrame s = afterFrame s) := combine Bool.or (polyNotB hf) same
-  exact combine Bool.and count (polyAllF (P := fun l a =>
-    allF (fun b c => !decide (f b = f c) || decide (b = c)) a l)
-    (polyAllF inner polyAfterFrame polyFirstFrame) hx hx)
 
 /-! ### The checks on decoded entries -/
 

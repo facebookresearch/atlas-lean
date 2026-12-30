@@ -14,6 +14,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MathlibExt.Probability.Distributions.BinomialFactorialMoments
 
 /-!
 # Consistency of the Li–Mantel estimator for the segregation ratio
@@ -73,47 +74,7 @@ private theorem denom_pos (s : ℕ) (hs : 1 ≤ s) (p : ℝ) (hp₀ : 0 < p) (hp
   have hq : (1 - p) ^ s < 1 := pow_lt_one₀ (by linarith) (by linarith) (by omega)
   linarith
 
-private theorem binom_mean (s : ℕ) (hs : 1 ≤ s) (p : ℝ) :
-    ∑ k ∈ range (s + 1), (k : ℝ) * ((s.choose k : ℝ) * p ^ k * (1 - p) ^ (s - k)) =
-      s * p := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show s ≠ 0 by omega)
-  simp only [Nat.succ_eq_add_one]
-  rw [Finset.sum_range_succ']
-  simp only [Nat.cast_zero, zero_mul, add_zero]
-  have hexp : ∀ k : ℕ, m + 1 - (k + 1) = m - k := fun k => by omega
-  have hcast : ∀ k : ℕ, ((k + 1 : ℕ) : ℝ) * (((m + 1).choose (k + 1) : ℕ) : ℝ) =
-      ((m + 1 : ℕ) : ℝ) * ((m.choose k : ℕ) : ℝ) := by
-    intro k
-    have h := Nat.add_one_mul_choose_eq m k
-    have h' : ((m + 1 : ℕ) : ℝ) * ((m.choose k : ℕ) : ℝ) =
-        (((m + 1).choose (k + 1) : ℕ) : ℝ) * ((k + 1 : ℕ) : ℝ) := by exact_mod_cast h
-    exact Eq.trans (mul_comm _ _) h'.symm
-  have hadd : ∑ k ∈ range (m + 1), ((m.choose k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (m - k) =
-      1 := by
-    have h1 : p + (1 - p) = (1 : ℝ) := by ring
-    have h := add_pow p (1 - p) m
-    rw [h1, one_pow] at h
-    calc ∑ k ∈ range (m + 1), ((m.choose k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (m - k)
-        = ∑ j ∈ range (m + 1), p ^ j * (1 - p) ^ (m - j) * ((m.choose j : ℕ) : ℝ) := by
-          refine Finset.sum_congr rfl fun j _ => ?_
-          ring
-      _ = 1 := h.symm
-  calc ∑ k ∈ range (m + 1), ((k + 1 : ℕ) : ℝ) *
-        ((((m + 1).choose (k + 1) : ℕ) : ℝ) * p ^ (k + 1) * (1 - p) ^ (m + 1 - (k + 1)))
-      = ∑ k ∈ range (m + 1), ((m + 1 : ℕ) : ℝ) * p *
-        (((m.choose k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (m - k)) := by
-        refine Finset.sum_congr rfl fun k _ => ?_
-        have hfac : ((k + 1 : ℕ) : ℝ) *
-            ((((m + 1).choose (k + 1) : ℕ) : ℝ) * (p ^ k * p) * (1 - p) ^ (m - k)) =
-            (p ^ k * p * (1 - p) ^ (m - k)) * (((k + 1 : ℕ) : ℝ) *
-              (((m + 1).choose (k + 1) : ℕ) : ℝ)) := by ring
-        rw [hexp k, pow_succ, hfac, hcast k]
-        ring
-    _ = ((m + 1 : ℕ) : ℝ) * p * ∑ k ∈ range (m + 1),
-        (((m.choose k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (m - k)) := by rw [← Finset.mul_sum]
-    _ = ((m + 1 : ℕ) : ℝ) * p := by rw [hadd, mul_one]
-
-private theorem truncBinom_mean (s : ℕ) (hs : 1 ≤ s) (p : ℝ) :
+private theorem truncBinom_mean (s : ℕ) (p : ℝ) :
     ∑ k ∈ range (s + 1), (k : ℝ) * truncBinom s p k = s * p / (1 - (1 - p) ^ s) := by
   have hterm : ∀ k ∈ range (s + 1),
       (k : ℝ) * truncBinom s p k =
@@ -133,7 +94,10 @@ private theorem truncBinom_mean (s : ℕ) (hs : 1 ≤ s) (p : ℝ) :
         (1 - (1 - p) ^ s) := Finset.sum_congr rfl hterm
     _ = (∑ k ∈ range (s + 1), (k : ℝ) * ((s.choose k : ℝ) * p ^ k * (1 - p) ^ (s - k))) /
         (1 - (1 - p) ^ s) := (Finset.sum_div _ _ _).symm
-    _ = s * p / (1 - (1 - p) ^ s) := by rw [binom_mean s hs p]
+    _ = s * p / (1 - (1 - p) ^ s) := by
+        apply congrArg (fun x : ℝ => x / (1 - (1 - p) ^ s))
+        simpa [Nat.choose_one_right, mul_assoc, mul_left_comm, mul_comm] using
+          sum_choose_mul_choose_mul_pow_mul_pow p (1 - p) s 1
 
 private theorem truncBinom_one (s : ℕ) (hs : 2 ≤ s) (p : ℝ) :
     truncBinom s p 1 = s * p * (1 - p) ^ (s - 1) / (1 - (1 - p) ^ s) := by
@@ -193,7 +157,7 @@ private theorem identDistrib_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Meas
   rw [e1, e0]
 
 private theorem integral_cast_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (s : ℕ) (hs : 2 ≤ s) (p : ℝ) (X : ℕ → Ω → ℕ)
+    [IsProbabilityMeasure μ] (s : ℕ) (p : ℝ) (X : ℕ → Ω → ℕ)
     (hmeas : ∀ i, Measurable (X i))
     (hlaw : ∀ i k, μ.real (X i ⁻¹' {k}) = truncBinom s p k) :
     μ[(fun k : ℕ => (k : ℝ)) ∘ X 0] = s * p / (1 - (1 - p) ^ s) := by
@@ -228,7 +192,7 @@ private theorem integral_cast_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Mea
     _ = ∑ k ∈ range (s + 1), (k : ℝ) * truncBinom s p k := by
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [hlaw]
-    _ = s * p / (1 - (1 - p) ^ s) := truncBinom_mean s (by omega) p
+    _ = s * p / (1 - (1 - p) ^ s) := truncBinom_mean s p
 
 private theorem integral_indOne_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (s : ℕ) (p : ℝ) (X : ℕ → Ω → ℕ)
@@ -339,7 +303,7 @@ public theorem liMantel_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] (μ : Measu
   have hY := strong_law_ae_real (fun i => (fun k : ℕ => (k : ℝ)) ∘ X i) hYint hYindep hYident
   have hZ := strong_law_ae_real (fun i => indOne ∘ X i) hZint hZindep hZident
   have hμY : ∫ x, ((X 0 x : ℕ) : ℝ) ∂μ = s * p / (1 - (1 - p) ^ s) :=
-    integral_cast_of_law μ s hs p X hmeas hlaw
+    integral_cast_of_law μ s p X hmeas hlaw
   have hμZ : ∫ x, indOne (X 0 x) ∂μ = truncBinom s p 1 :=
     integral_indOne_of_law μ s p X hmeas hlaw
   have hden : 0 < (s : ℝ) - truncBinom s p 1 := sub_truncBinom_one_pos s hs p hp₀ hp₁

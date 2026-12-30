@@ -12,10 +12,9 @@ Let $f,g:U\to\mathbb C$ be holomorphic, with $U\subseteq\mathbb C$ open and conn
 ## Proof depends on
 
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
-
-## Expansion
-
-Attach the differentiation rule for differences.
+- [Derivative of a difference](derivative-of-a-difference.md)
+- [Identity theorem for analytic functions](../../identity-theorem-for-analytic-functions.md)
+- [Holomorphic maps of several complex variables are analytic](../../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
 
 ## Sources
 

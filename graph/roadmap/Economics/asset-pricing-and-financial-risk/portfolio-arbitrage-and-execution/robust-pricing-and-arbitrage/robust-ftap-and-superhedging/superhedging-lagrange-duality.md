@@ -1,6 +1,6 @@
 # Lagrange duality for the superhedging price
 
-In a [nondominated discrete-time market](nondominated-discrete-time-market.md) with model set $\mathcal P$ and options $g = (g^1, \dots, g^e)$ satisfying $\mathrm{NA}(\mathcal P)$, let $\mathcal Q'$ be the set of all martingale measures $Q$ for $(\mathcal F_t)$ with $Q \ll P$ for some $P \in \mathcal P$, not necessarily consistent with the option prices. For every [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) $f : \Omega \to \mathbb R$, the [minimal superhedging price](robust-superhedging-theorem.md) satisfies
+In a [nondominated discrete-time market](nondominated-discrete-time-market.md) with model set $\mathcal P$ and options $g = (g^1, \dots, g^e)$ satisfying $\mathrm{NA}(\mathcal P)$, let $\mathcal Q'$ be the set of all martingale measures $Q$ for $(\mathcal F_t)$ with $Q \ll P$ for some $P \in \mathcal P$, not necessarily consistent with the option prices. For every [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) $f : \Omega \to \mathbb R$, the [minimal superhedging price](robust-superhedging-theorem.md) satisfies
 
 $$\pi(f) = \inf_{h \in \mathbb R^e} \sup_{Q \in \mathcal Q'} E_Q[f - h g],$$
 
@@ -10,7 +10,7 @@ with $E_Q[\cdot]$ defined with the convention $\infty - \infty = -\infty$.
 
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](nondominated-discrete-time-market.md)
 - [Superhedging duality in nondominated discrete-time models](robust-superhedging-theorem.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

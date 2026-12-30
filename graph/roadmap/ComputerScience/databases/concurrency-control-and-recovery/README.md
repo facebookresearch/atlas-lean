@@ -24,3 +24,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Monoversion image of a multiversion history](monoversion-image.md)
 - [One-copy serializability of multiversion histories](one-copy-serializability.md)
 - [Serial single-version witnesses for one-copy serializability](one-copy-serializability-single-version.md)
+- [The write-ahead rule for page flushing](wal-page-flush-rule.md)
+- [The force-log-at-commit rule](force-log-at-commit.md)
+- [Compensation log records and their undo-next field](compensation-log-record.md)
+- [Page-sequence-number-guarded redo is idempotent](page-lsn-redo-idempotence.md)

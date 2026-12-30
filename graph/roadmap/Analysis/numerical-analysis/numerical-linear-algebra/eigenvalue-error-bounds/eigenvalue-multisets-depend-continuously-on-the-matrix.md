@@ -16,12 +16,14 @@ None.
 
 ## Proof depends on
 
-- [Roots of a polynomial depend continuously on its coefficients](../../../complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
+- [Characteristic polynomial coefficients are continuous in the matrix entries](characteristic-polynomial-coefficients-are-continuous-in-the-matrix-entries.md)
+- [Roots of nearby polynomials can be matched within epsilon](../../../complex-analysis/zeros-of-polynomials/roots-of-nearby-polynomials-can-be-matched-within-epsilon.md)
 
 ## Expansion
 
-Establish the coefficient comparison for the two monic characteristic polynomials using continuity of their coefficients as functions of the matrix entries. Formulate the matching of their roots with multiplicity, using disjoint neighborhoods of the distinct roots of the reference polynomial. Follow the matching-continuity formulation in the source; no continuous labeling is needed.
+A good expansion starts by checking the statement against the source at the locator below, where the matching is stated for a distance between multisets
+and for a matrix norm. The step that remains is the application of the matching of roots to the two characteristic polynomials, with its tolerance for the coefficients.
 
 ## Sources
 
-- C.-K. Li and F. Zhang, [*Eigenvalue Continuity and Geršgorin's Theorem*](https://doi.org/10.13001/ela.2019.5179), *Electronic Journal of Linear Algebra* 35 (2019), pp. 619–625, §2, pp. 620–621, the matching metric on multisets of roots and its application to the eigenvalue map on complex matrices with any fixed matrix norm.
+- C.-K. Li and F. Zhang, [*Eigenvalue Continuity and Geršgorin's Theorem*](https://doi.org/10.13001/ela.2019.5179), *Electronic Journal of Linear Algebra* 35 (2019), pp. 619–625, §2, pp. 620–621, the matching metric on multisets of roots and its application to the eigenvalue map on complex matrices with any fixed matrix norm (not read; unverified).

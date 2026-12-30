@@ -14,10 +14,6 @@ For every Frey package of prime exponent $p\ge5$, the Galois module $E[p](\overl
 - [Exponents 5, 7, and 13](no-cofixed-quotient-at-5-7-13.md)
 - [Exponent 11](no-cofixed-line-for-frey-exponent-eleven.md)
 
-## Expansion
-
-Align freeness, scalar extension and the absolute Galois action with the torsion API; in particular do not generalize from the normalized Frey equation to arbitrary elliptic curves.
-
 ## Conventions
 
 For the input carrier and the integral-to-rational comparison, see [Frey packages and their models](../trace-modularity-and-lifting/normalized-fermat-solutions-and-frey-curves.md).

@@ -8,17 +8,23 @@ has the law of the [continuous realization constructed from the transition semig
 
 ## Depends on
 
-- [Weak solutions of the Wright–Fisher SDE solve the Wright–Fisher martingale problem](weak-solutions-of-the-wright-fisher-sde-solve-th.md)
-- [Uniqueness in law for the neutral martingale problem (well-posedness)](uniqueness-in-law-for-the-neutral-martingale-pro.md)
+- [Weak solution of a scalar Itô equation](../../../../../Probability/stochastic-calculus/stochastic-differential-equations/weak-solution-of-a-scalar-ito-equation.md)
+- [Canonical path measure of the raw Wright–Fisher process](../construction-of-the-neutral-wright-fisher-diffus/raw-measure.md)
 - [Continuous modification selected by Kolmogorov's theorem](../construction-of-the-neutral-wright-fisher-diffus/continuous-realization-2.md)
+- [Continuous modified Wright–Fisher process](../construction-of-the-neutral-wright-fisher-diffus/modified-process.md)
+- [Equality in distribution on possibly different measure spaces](../../../../../Probability/foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Absorption time of a frequency path](../../fixation-and-absorption-in-the-wright-fisher-dif/absorption-time.md)
+- [Kimura–Ohta mean absorption time of a neutral allele](../wright-fisher-diffusion/mean-absorption-time.md)
 
 ## Proof depends on
 
-- [Kimura–Ohta mean absorption time of a neutral allele](../wright-fisher-diffusion/mean-absorption-time.md)
-
-## Expansion
-
-A full proof page must still check that the realization solves the same martingale problem with the same test-function class, and transfer the mean absorption time to weak solutions of the SDE.
+- [Weak solutions of the Wright–Fisher SDE solve the Wright–Fisher martingale problem](weak-solutions-of-the-wright-fisher-sde-solve-th.md)
+- [Zero-mutation case of the selection–mutation martingale problem](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
+- [The neutral Wright–Fisher realization solves the martingale problem for $C^2(\mathbb R)$ tests](is-wright-fisher-solution-zero-modified.md)
+- [Uniqueness in law for the neutral Wright–Fisher martingale problem](uniqueness-in-law-for-the-neutral-martingale-pro.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Absorption in finite time](../../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)
+- [Kimura–Ohta mean absorption time, process form](../../fixation-and-absorption-in-the-wright-fisher-dif/integral-absorption-time.md)
 
 ## Sources
 

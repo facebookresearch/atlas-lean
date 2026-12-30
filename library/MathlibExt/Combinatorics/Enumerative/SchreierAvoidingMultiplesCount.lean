@@ -182,99 +182,48 @@ private theorem firstNonMultiples_eq {u n : ℕ} (hu : 2 ≤ u) (hn : 1 ≤ n) :
 private theorem count_eq_sum {u n : ℕ} (hu : 2 ≤ u) (hn : 1 ≤ n) :
     schreierAvoidingMultiplesCount u n =
       ∑ k ∈ range n, (n - 1 - k + k / u).choose k := by
+  rw [schreierAvoidingMultiplesCount, firstNonMultiples_eq hu hn]
   obtain ⟨hm0, hmdvd, hmn, hmrank⟩ := floorSpec hu hn
-  have hGeq : firstNonMultiples u n = nonMultiplesUpTo u ((u * n - 1) / (u - 1)) :=
-    firstNonMultiples_eq hu hn
-  set m := (u * n - 1) / (u - 1) with hmdef
-  have hcardG : (firstNonMultiples u n).card = n := by
-    rw [hGeq, card_nonMultiplesUpTo]; omega
-  have hmG : m ∈ firstNonMultiples u n := by
-    rw [hGeq, mem_nonMultiplesUpTo]; exact ⟨hm0, le_rfl, hmdvd⟩
-  -- the largest element is a non-multiple, so dropping it drops exactly one of them
-  have hpred : m - 1 - (m - 1) / u = n - 1 := by
-    have hstep : nonMultiplesUpTo u m = insert m (nonMultiplesUpTo u (m - 1)) := by
-      ext x
-      simp only [mem_nonMultiplesUpTo, mem_insert]
-      constructor
-      · rintro ⟨hx0, hxm, hxd⟩
-        rcases eq_or_lt_of_le hxm with rfl | h
-        · exact Or.inl rfl
-        · exact Or.inr ⟨hx0, by omega, hxd⟩
-      · rintro (rfl | ⟨hx0, hxm, hxd⟩)
-        · exact ⟨hm0, le_rfl, hmdvd⟩
-        · exact ⟨hx0, by omega, hxd⟩
-    have hnotm : m ∉ nonMultiplesUpTo u (m - 1) := fun h =>
-      absurd (mem_nonMultiplesUpTo.mp h).2.1 (by omega)
-    have hc := congrArg Finset.card hstep
-    rw [card_insert_of_notMem hnotm, card_nonMultiplesUpTo, card_nonMultiplesUpTo] at hc
-    omega
-  rw [schreierAvoidingMultiplesCount]
-  have hmaps : ∀ F ∈ (firstNonMultiples u n).powerset.filter
+  set m := (u * n - 1) / (u - 1)
+  have hcardG : (nonMultiplesUpTo u m).card = n := (card_nonMultiplesUpTo u m).trans hmrank
+  have hmaps : ∀ F ∈ (nonMultiplesUpTo u m).powerset.filter
       (fun F => m ∈ F ∧ IsSchreier F), F.card - 1 ∈ range n := by
     intro F hF
     obtain ⟨hsub, hmem, -⟩ := mem_filter.mp hF
     have h1 : F.card ≤ n := hcardG ▸ card_le_card (mem_powerset.mp hsub)
-    have h2 : 1 ≤ F.card := card_pos.mpr ⟨m, hmem⟩
-    exact mem_range.mpr (by omega)
+    exact mem_range.mpr (Nat.sub_one_lt_of_le (card_pos.mpr ⟨m, hmem⟩) h1)
   rw [card_eq_sum_card_fiberwise hmaps]
   refine sum_congr rfl fun k hk => ?_
   have hkn : k < n := mem_range.mp hk
-  set P := nonMultiplesUpTo u (m - 1) \ nonMultiplesUpTo u k with hPdef
-  have hmemP : ∀ x, x ∈ P ↔ 0 < x ∧ x ≤ m - 1 ∧ ¬ u ∣ x ∧ k < x := by
-    intro x
-    simp only [hPdef, mem_sdiff, mem_nonMultiplesUpTo]
+  -- A set of size `k + 1` is Schreier exactly when all its elements are greater than `k`.
+  set P := nonMultiplesUpTo u m \ nonMultiplesUpTo u k with hPdef
+  have hmemP (x : ℕ) : x ∈ P ↔ x ∈ nonMultiplesUpTo u m ∧ k < x := by
+    rw [hPdef, mem_sdiff, and_congr_right_iff]
+    intro hx
+    obtain ⟨hx0, -, hxd⟩ := mem_nonMultiplesUpTo.mp hx
+    simp [mem_nonMultiplesUpTo, hx0, hxd]
+  trans ((P.powersetCard (k + 1)).filter ({m} ⊆ ·)).card
+  · apply congrArg Finset.card
+    ext F
+    simp only [mem_filter, mem_powerset, mem_powersetCard, singleton_subset_iff]
     constructor
-    · rintro ⟨⟨hx0, hxm, hxd⟩, hne⟩
-      refine ⟨hx0, hxm, hxd, ?_⟩
-      by_contra h
-      exact hne ⟨hx0, by omega, hxd⟩
-    · rintro ⟨hx0, hxm, hxd, hkx⟩
-      exact ⟨⟨hx0, hxm, hxd⟩, fun h => absurd h.2.1 (by omega)⟩
-  have hcardP : P.card = n - 1 - k + k / u := by
-    have hsum := card_sdiff_add_card_eq_card
-      (nonMultiplesUpTo_subset (show k ≤ m - 1 by omega) (u := u))
-    rw [← hPdef, card_nonMultiplesUpTo, card_nonMultiplesUpTo] at hsum
-    have hdk : k / u ≤ k := Nat.div_le_self k u
-    omega
-  rw [← hcardP, ← card_powersetCard]
-  apply card_nbij' (fun F => F.erase m) (insert m)
-  · intro F hF
-    simp only [Finset.mem_coe] at hF ⊢
-    obtain ⟨hF1, hck⟩ := mem_filter.mp hF
-    obtain ⟨hsub, hmem, hSch⟩ := mem_filter.mp hF1
-    have hcard : F.card = k + 1 := by
-      have : 1 ≤ F.card := card_pos.mpr ⟨m, hmem⟩
-      omega
-    rw [mem_powersetCard]
-    refine ⟨fun x hx => ?_, by rw [card_erase_of_mem hmem, hcard]; omega⟩
-    obtain ⟨hne, hxF⟩ := mem_erase.mp hx
-    have hxG := (mem_powerset.mp hsub) hxF
-    rw [hGeq, mem_nonMultiplesUpTo] at hxG
-    have hge : F.card ≤ x := hSch x hxF
-    exact (hmemP x).mpr ⟨hxG.1, by omega, hxG.2.2, by omega⟩
-  · intro G hGm
-    simp only [Finset.mem_coe] at hGm ⊢
-    obtain ⟨hGsub, hGcard⟩ := mem_powersetCard.mp hGm
-    have hmnotG : m ∉ G := fun h => absurd ((hmemP m).mp (hGsub h)).2.1 (by omega)
-    have hcard : (insert m G).card = k + 1 := by rw [card_insert_of_notMem hmnotG, hGcard]
-    refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr fun x hx => ?_,
-      mem_insert_self _ _, fun x hx => ?_⟩, by omega⟩
-    · rcases mem_insert.mp hx with rfl | hx
-      · exact hmG
-      · have hxP := (hmemP x).mp (hGsub hx)
-        rw [hGeq, mem_nonMultiplesUpTo]
-        exact ⟨hxP.1, by omega, hxP.2.2.1⟩
-    · rw [hcard]
-      rcases mem_insert.mp hx with rfl | hx
-      · omega
-      · exact ((hmemP x).mp (hGsub hx)).2.2.2
-  · intro F hF
-    simp only [Finset.mem_coe] at hF
-    exact insert_erase (mem_filter.mp (mem_filter.mp hF).1).2.1
-  · intro G hGm
-    simp only [Finset.mem_coe] at hGm
-    refine erase_insert fun h => ?_
-    exact absurd ((hmemP m).mp ((mem_powersetCard.mp hGm).1 h)).2.1 (by omega)
+    · rintro ⟨⟨hsub, hm, hSch⟩, hck⟩
+      have hc : F.card = k + 1 := by
+        rw [← hck, Nat.sub_add_cancel (show 1 ≤ F.card from card_pos.mpr ⟨m, hm⟩)]
+      refine ⟨⟨fun x hx => (hmemP x).mpr ⟨hsub hx, ?_⟩, hc⟩, hm⟩
+      simpa only [hc, Nat.add_one_le_iff] using hSch x hx
+    · rintro ⟨⟨hsub, hc⟩, hm⟩
+      refine ⟨⟨hsub.trans sdiff_subset, hm, fun x hx => ?_⟩, by simp [hc]⟩
+      rw [hc]
+      exact ((hmemP x).mp (hsub hx)).2
+  · have hmP : {m} ⊆ P := by
+      rw [singleton_subset_iff, hmemP, mem_nonMultiplesUpTo]
+      exact ⟨⟨hm0, le_rfl, hmdvd⟩, hkn.trans_le hmn⟩
+    have hsub : nonMultiplesUpTo u k ⊆ nonMultiplesUpTo u m :=
+      nonMultiplesUpTo_subset (hkn.le.trans hmn)
+    rw [card_filter_powersetCard_subset {m} P (k + 1) hmP (by simp), card_singleton,
+      Nat.add_sub_cancel, hPdef, card_sdiff_of_subset hsub, hcardG, card_nonMultiplesUpTo,
+      Nat.sub_right_comm, tsub_tsub_assoc (Nat.le_sub_one_of_lt hkn) (Nat.div_le_self k u)]
 
 /-- Beyond `k = n - 1` the strata are empty. -/
 private theorem term_eq_zero {u n k : ℕ} (hu : 2 ≤ u) (hn : 1 ≤ n) (hk : n ≤ k) :

@@ -21,8 +21,9 @@ open _root_.AlgebraicGeometry CategoryTheory
 
 /-- A connected group scheme locally of finite type over a field is irreducible. -/
 example {k : Type} [Field k] {G : Scheme.{0}} (f : G ⟶ Spec (CommRingCat.of k))
-    [GrpObj (Over.mk f)] [LocallyOfFiniteType f] [ConnectedSpace G] : IrreducibleSpace G :=
-  irreducibleSpace_of_connectedSpace_of_grpObj f
+    [GrpObj (Over.mk f)] [LocallyOfFiniteType f] [ConnectedSpace G] : IrreducibleSpace G := by
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  exact irreducibleSpace_of_connectedSpace_of_grpObj f
 
 /-- Pairwise disjoint, locally finite irreducible components are open. -/
 example {X : Type*} [TopologicalSpace X] (hd : (irreducibleComponents X).PairwiseDisjoint id)

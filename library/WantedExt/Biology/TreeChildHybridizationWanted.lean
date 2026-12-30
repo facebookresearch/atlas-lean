@@ -22,32 +22,6 @@ namespace WantedExt.Biology.TreeChildHybridizationWanted
 open MathlibExt.Biology.Phylogenetics.TreeCount
 open Cslib.Decidability
 
-/-- `N` is a network on the taxa `0, …, n-1`. Its root, its labels and the endpoints of its
-arcs are vertices below `N.vertices`; no arc is listed twice; its `n` labels are distinct; it
-has no directed cycle; and every vertex below `N.vertices` is reachable from the root. If
-`n = 1`, it is the single vertex `N.root`, with no arcs, carrying the taxon `0`. Otherwise the
-root carries no taxon and has indegree `0` and outdegree `2`, each labelled vertex has
-indegree `1` and outdegree `0`, and every other vertex below `N.vertices` has indegree `1` and
-outdegree `2`, or indegree at least `2` and outdegree `1`. These are the phylogenetic networks
-of Section 2.1 of the source. -/
-def IsNetwork (n : ℕ) (N : Network) : Prop :=
-  N.root < N.vertices ∧ N.arcs.Nodup ∧ N.labels.Nodup ∧ N.labels.length = n ∧
-  (∀ v ∈ N.labels, v < N.vertices) ∧
-  (∀ e ∈ N.arcs, e.1 < N.vertices ∧ e.2 < N.vertices) ∧
-  (∀ v < N.vertices, ¬ Relation.TransGen (Arc N) v v) ∧
-  (∀ v < N.vertices, Relation.ReflTransGen (Arc N) N.root v) ∧
-  (if n = 1 then N.vertices = 1 ∧ N.arcs = [] ∧ N.labels = [N.root]
-   else N.root ∉ N.labels ∧ ∀ v < N.vertices,
-     if v = N.root then indegree N v = 0 ∧ outdegree N v = 2
-     else if v ∈ N.labels then indegree N v = 1 ∧ outdegree N v = 0
-     else (indegree N v = 1 ∧ outdegree N v = 2) ∨
-       (2 ≤ indegree N v ∧ outdegree N v = 1))
-
-/-- Each non-leaf has a child of indegree one, including a leaf child. -/
-def TreeChild (N : Network) : Prop :=
-  ∀ v < N.vertices, outdegree N v ≠ 0 →
-    ∃ w, Arc N v w ∧ indegree N w = 1
-
 /-- Feasibility is exactly `h_tc(T) ≤ k`, without assigning a minimum to an empty set. -/
 def Feasible (n : ℕ) (trees : List (PlaneTree.On (Finset.range n))) (k : ℤ) : Prop :=
   ∃ N : Network, IsNetwork n N ∧ TreeChild N ∧
@@ -91,14 +65,6 @@ def collectionCherries (trees : List (PlaneTree ℕ)) : Finset (Finset ℕ) :=
 
 def forbidden (P : List (ℕ × ℕ)) : Finset ℕ :=
   (P.map Prod.fst).toFinset
-
-structure Sequence where
-  pairs : List (ℕ × ℕ)
-  terminal : ℕ
-
-/-- The weight of a sequence on `n` taxa: its number of pairs, plus one for the final singleton
-entry, minus `n`, computed in the integers. -/
-def weight (n : ℕ) (S : Sequence) : ℤ := (S.pairs.length : ℤ) + 1 - n
 
 def IsTreeChildSequence (n : ℕ) (trees : List (PlaneTree.On (Finset.range n)))
     (S : Sequence) : Prop :=

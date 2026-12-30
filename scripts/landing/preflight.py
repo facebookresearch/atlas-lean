@@ -957,7 +957,7 @@ DATA_SHAPES = {"graph/links/": re.compile(r"graph/links/([0-9a-f]{2})/af_\1[0-9a
 
 def is_data(path: str) -> bool:
     """Whether `path` is content that the checks check: see DATA, and DATA_SHAPES for the graph's data files. Nothing
-    in autoform/, AutoformBot's engine, is: its prompts, templates, reference docs and Lean probes are code."""
+    in autoform/, the autoform engine, is: its prompts, templates, reference docs and Lean probes are code."""
     if path.startswith("autoform/"):
         return False
     for folder, shape in DATA_SHAPES.items():
@@ -3840,7 +3840,7 @@ def task_problem(task: dict, now: dt.datetime) -> tuple[str, str] | None:
         first = task["earlier"][0]
         return (f"#{first['number']}, a merge task {first['author']} opened earlier, holds "
                 f"{', '.join(first['areas'])}, so {name} holds nothing yet",
-                f"wait until #{first['number']} closes, merges or lapses (next_task.py --merge shows the holders)")
+                f"wait until #{first['number']} closes, merges or lapses (`autoform merge list` shows the holders)")
     return None
 
 

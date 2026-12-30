@@ -32,19 +32,28 @@ The same $\Gamma$-limit holds under a prescribed mass constraint $\int_\Omega u\
 
 ## Depends on
 
-- [Ginzburg–Landau free energy and phase-field gradient flows](ginzburg-landau-free-energy-and-phase-field-flows.md)
-- [Gamma-convergence and fundamental minimizer theorem](gamma-convergence-and-fundamental-minimizer-theorem.md)
+- [Bounded Lipschitz domain](../../../../elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md): the boundary hypothesis on $\Omega$.
+- [The space $L^p$ of a measure](../../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the ambient $L^1$ space.
+- [Sobolev space $H^1$](../../../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): the weak gradient in the diffuse energy.
+- [Ginzburg–Landau free energy and phase-field gradient flows](ginzburg-landau-free-energy-and-phase-field-flows.md): the unscaled energy and quartic potential.
+- [Distributional total variation and $BV$](../../../../../function-spaces/variational-and-total-variation-regularization/multidimensional-total-variation-and-bv-space.md): the bounded-variation condition on the limiting phase.
+- [Relative perimeter and the coarea formula](../../../../../function-spaces/variational-and-total-variation-regularization/coarea-formula-for-bv-functions.md): perimeter inside $\Omega$.
+- [Gamma-convergence and fundamental minimizer theorem](gamma-convergence-and-fundamental-minimizer-theorem.md): the sequential limit and the conclusion for minimizers.
 
 ## Proof depends on
 
-- [Ginzburg–Landau free energy and phase-field gradient flows](ginzburg-landau-free-energy-and-phase-field-flows.md)
-- [Gamma-convergence and fundamental minimizer theorem](gamma-convergence-and-fundamental-minimizer-theorem.md)
+- [Lower semicontinuity and compactness in $BV$](../../../../../function-spaces/variational-and-total-variation-regularization/bv-lower-semicontinuity-and-compactness.md): $L^1$ compactness and lower semicontinuity of variation.
+- [Value of the surface tension](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/surface-tension-eq.md): the constant for the quartic potential.
 
 ## Expansion
 
-Add pages, each with its source, for: functions of bounded variation, the perimeter and the coarea formula; the Modica–Mortola lower bound and the $\Gamma$-liminf inequality; the one-dimensional optimal profile; and the recovery sequence.
+- Perimeter and $L^1$ approximation error bounds for a two-well threshold.
+- The Modica–Mortola lower bound, compactness of bounded-energy sequences and the sharp $\Gamma$-liminf inequality.
+- The minimum energy and optimal one-dimensional profile of a transition of prescribed width.
+- Approximation of sets of finite relative perimeter by smooth sets with convergence of volume and relative perimeter, including the fixed-volume case.
+- Recovery sequences for smooth interfaces and for general sets of finite relative perimeter, both with and without the prescribed mass.
 
 ## Sources
 
-- [L. Modica, *The gradient theory of phase transitions and the minimal interface criterion*, Arch. Ration. Mech. Anal. 98(2) (1987), 123–142](https://doi.org/10.1007/bf00251230), Proposition 1, Proposition 2, and Theorem 1.
-- [A. Braides, *$\Gamma$-Convergence for Beginners*, Oxford University Press, 2002](https://doi.org/10.1093/acprof:oso/9780198507840.001.0001), Chapter 6, Theorem 6.4.
+- [L. Modica, *The gradient theory of phase transitions and the minimal interface criterion*, Arch. Ration. Mech. Anal. 98(2) (1987), 123–142](https://doi.org/10.1007/bf00251230), Proposition 1, Proposition 2, and Theorem 1 (not read; unverified).
+- [A. Braides, *$\Gamma$-Convergence for Beginners*, Oxford University Press, 2002](https://doi.org/10.1093/acprof:oso/9780198507840.001.0001), Chapter 6, Theorem 6.4 (not read; unverified).

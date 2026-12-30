@@ -1,11 +1,12 @@
 # Fundamental class for a prescribed orientation
 
-For a compact Hausdorff $n$-manifold
-without boundary with an $R$-orientation $o$ over a commutative ring $R$ with identity,
-a class $c\in H_n(M;R)$ is fundamental for $o$ if at every point $x$ its image in
-$H_n(M,M\setminus\{x\};R)$ equals the local generator chosen by $o$. Neither connectedness
-nor nonemptiness is required. Compactness is part of the source's notion of closed manifold;
-the condition itself does not use it.
+For a space $M$ with an
+$R$-orientation $o$ in dimension $n$ over a ring $R$ with identity (so $M$ is locally
+Euclidean of dimension $n$), a class $c\in H_n(M;R)$ is fundamental for $o$ if at every
+point $x$ its image in $H_n(M,M\setminus\{x\};R)$ equals the local generator chosen by $o$.
+Neither connectedness nor nonemptiness is required, and neither compactness, Hausdorffness nor
+commutativity of $R$ is assumed; the source's definition, for a closed (compact Hausdorff)
+manifold and a commutative ring, is the special case.
 
 ## Sources
 

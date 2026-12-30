@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/xassociation/is-fit-pair.md"}], "id": "af_6353d7a54d06bcfae7dbcd57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.XAssociation.IsFitPair"}}]}

@@ -21,6 +21,9 @@ $$
 - [Fundamental lemma of homological algebra for continuous bounded cohomology](fundamental-lemma-of-continuous-bounded-cohomology.md)
 - [Relative injectivity of weak-star bounded functions on amenable G-spaces](relative-injectivity-of-weak-star-bounded-functions.md)
 - [Contractive alternation of bounded tuple cochains](bounded-tuple-cochain-alternation.md)
+- [Reindexing a finite product measure](../../../MeasureTheory/integration/finite-products-of-measures/reindexing-a-finite-product-measure.md), for the coordinate permutations of $(S^{n+1},\nu^{\otimes(n+1)})$ in the signed average.
+- [Preserving the null-set condition](../../../Dynamics/ergodic-theory/nonsingular-transformations/preserving-the-null-set-condition.md), for the quasi-measure-preserving hypothesis.
+- [Pullback of almost-everywhere equality](../../../Dynamics/ergodic-theory/nonsingular-transformations/pullback-of-almost-everywhere-equality.md), for independence of the signed average from the cochain representative.
 
 ## Expansion
 

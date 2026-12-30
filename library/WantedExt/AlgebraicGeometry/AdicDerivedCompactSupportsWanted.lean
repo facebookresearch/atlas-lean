@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
+public import MathlibExt.AlgebraicGeometry.AdicImageDerivedAdjunction
 
 @[expose] public noncomputable section
 
@@ -22,8 +23,8 @@ For sheaves of modules over the continuous coefficient ring `E_X` on small pro-�
 
 * the module categories have enough injectives (they are Grothendieck abelian; Mathlib proves this
   for small sites, and the small pro-étale site is essentially small);
-* derived extension by zero along an open immersion is left adjoint to derived restriction, and
-  derived inverse image is left adjoint to derived direct image, with the expected units;
+* derived extension by zero along an open immersion is left adjoint to derived restriction,
+  with the expected unit;
 * direct images compose along a refinement of compactifications, compatibly with the pasting of
   base changes; global sections of a direct image are global sections; derived global sections of a
   derived direct image are the derived functor of the composite (Stacks 0D6E);
@@ -46,23 +47,5 @@ attribute [local instance] HasDerivedCategory.standard
 @[deprecated (since := "2026-12-03")]
 alias sectionsPushforwardNormalization :=
   MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward.sectionsPushforwardNormalization
-
-/-- The derived adjunction for extension by zero along an open immersion. -/
-public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (j : X ⟶ Y) [IsOpenImmersion j]
-    [(pushforward E j).IsRightAdjoint] [(pullback E j).IsRightAdjoint] [ModuleInjectives E]
-    [PreservesFiniteLimits (extensionByZero E j)] [PreservesFiniteLimits (pullback E j)] :
-    OpenDerivedAdjunction E j
-
-/-- The derived adjunction between inverse and direct image. -/
-public def_wanted imageDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (f : X ⟶ Y) [(pushforward E f).IsRightAdjoint]
-    [PreservesFiniteLimits (pullback E f)] [ModuleInjectives E] :
-    ImageDerivedAdjunction E f
-
-/-- Derived global sections of a derived direct image. -/
-public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
-    [SectionsPushforwardNormalization E p] : SectionsDerivedNormalization E p
 
 end WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted

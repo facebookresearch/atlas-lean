@@ -9,7 +9,7 @@
 - [Expected product-Bernoulli log-likelihood splits over marks](sum-mul-log-bern-pmf.md)
 - [The factored update maximizes the expected log-likelihood](sum-mul-log-bern-pmf-le-factored-update.md)
 - [Positivity of the factored update](factored-update-pos.md)
-- [Factored update is below one](factored-update-lt-one.md)
+- [A quotient by a positive denominator is less than one if and only if the numerator is less than the denominator](factored-update-lt-one.md)
 
 ## The hidden Markov model
 

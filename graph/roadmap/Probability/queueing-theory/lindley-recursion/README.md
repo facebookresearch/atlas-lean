@@ -11,3 +11,7 @@
 - [Residual service law conditional on a busy arrival](residual-service-law-at-a-busy-arrival.md)
 - [Pollaczek–Khinchine mean waiting time](pollaczek-khinchine-mean-value-formula.md)
 - [Kingman's bound for the GI/G/1 queue](kingman-s-bound-for-the-gi-g-1-queue.md)
+- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md) — define stationarity and ergodicity through the law on sequence space.
+- [Time reversal preserves stationarity and ergodicity](time-reversal-preserves-stationary-ergodicity.md) — justify applying the ergodic theorem to backward increments.
+- [Eventual agreement of two processes](eventual-agreement-of-two-processes.md) — specify the almost-sure cutoff in stationary coupling.
+- [Total variation bound from eventual agreement](total-variation-bound-from-eventual-agreement.md) — bound the distance between laws by the tail of the agreement cutoff.

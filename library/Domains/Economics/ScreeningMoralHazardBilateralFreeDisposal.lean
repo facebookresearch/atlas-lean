@@ -166,8 +166,7 @@ Source: [D. Gottlieb and H. Moreira, *Simple contracts with adverse selection an
 pp. 1391–1392)][gottlieb2022simple]. -/
 theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
     [_hΘ : CompactSpace Θ] (M : Model Θ Bool N) (r : Θ → Θ → Prop)
-    (_htotal : ∀ θ θ', r θ θ' ∨ r θ' θ) (_htrans : ∀ θ θ' θ'', r θ θ' → r θ' θ'' → r θ θ'')
-    (_hclosed : ∀ θ, IsClosed {θ' | r θ' θ} ∧ IsClosed {θ' | r θ θ'})
+    (_htrans : ∀ θ θ' θ'', r θ θ' → r θ' θ'' → r θ θ'')
     (hincr : ∀ θH θL, r θH θL → ∀ g : Fin N → ℝ, Monotone g →
       paymentGain M.prob θL true false g ≤ paymentGain M.prob θH true false g)
     (hcost : ∀ θH θL, r θH θL →

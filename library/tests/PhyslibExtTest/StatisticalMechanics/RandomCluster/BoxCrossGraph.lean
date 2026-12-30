@@ -47,14 +47,14 @@ example (ω : ConfigSpace (Sym2 (boxVerts 2 1))) :
     condBcProb (boxGraph 2 2) (boundaryCliqueGraph (innerBdry 2 1)) (1 / 2) 2
         (innerEdgeFinset 2 1) (fun _ => false) (crossExt 2 1 ω)
       = wiredFkProb (boxGraph 2 1) (boxBoundary 2 1) (1 / 2) 2 ω :=
-  condBcProb_crossExt_eq_wiredFkProb 2 1 (by norm_num) (by norm_num) (by norm_num) ω
+  condBcProb_crossExt_eq_wiredFkProb 2 1 (by norm_num) (by norm_num) ω
 
 -- Consequence: the conditional masses of the extended configurations sum to one.
 example : ∑ ω : ConfigSpace (Sym2 (boxVerts 2 1)),
     condBcProb (boxGraph 2 2) (boundaryCliqueGraph (innerBdry 2 1)) (1 / 2) 2
         (innerEdgeFinset 2 1) (fun _ => false) (crossExt 2 1 ω) = 1 := by
   simp only [condBcProb_crossExt_eq_wiredFkProb 2 1 (p := 1 / 2) (q := 2) (by norm_num)
-    (by norm_num) (by norm_num)]
+    (by norm_num)]
   exact wiredFkProb_sum_eq_one _ _ (by norm_num) (by norm_num) (by norm_num)
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.BoxCrossGraph

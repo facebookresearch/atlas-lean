@@ -7,7 +7,9 @@ The coefficients of a formal series generate an ideal in the base ring. For two 
 
 ## Coefficients and unit series
 
+- [Coefficients under a change of semiring for formal power series](coeff-map.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
+- [Coefficients of a power series product in a product of left ideals](coefficients-in-a-product-ideal.md)
 - [Content estimates for the sum and product of two series](sum-and-product-estimates.md)
 - [Multiplication by a series of unit content preserves content](unit-content-factor.md)
 - [Finite expansions with shifted unit series](finite-unit-series-expansions.md)

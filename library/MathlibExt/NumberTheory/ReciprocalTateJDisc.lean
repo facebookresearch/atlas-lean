@@ -62,9 +62,6 @@ private lemma evalAt_eq (q : ℤ_[p]) (hq : ‖q‖ < 1) :
 private lemma evalX (q : ℤ_[p]) (hq : ‖q‖ < 1) : evalAt q hq X = q := by
   rw [evalAt_eq, eval₂_X]
 
-private lemma evalC (q : ℤ_[p]) (hq : ‖q‖ < 1) (z : ℤ) : evalAt q hq (C z) = z := by
-  rw [evalAt_eq, eval₂_C]; rfl
-
 private lemma evalHasSum (q : ℤ_[p]) (hq : ‖q‖ < 1) (f : PowerSeries ℤ) :
     HasSum (fun n => ((coeff n f : ℤ) : ℤ_[p]) * q ^ n) (evalAt q hq f) := by
   rw [evalAt_eq]

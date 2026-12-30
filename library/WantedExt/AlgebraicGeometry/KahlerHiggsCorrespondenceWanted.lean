@@ -15,7 +15,9 @@ public import MathlibExt.AlgebraicGeometry.ManifoldRationalChernModels
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionMultiplication
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionGluing
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionCalculus
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicCotangentWedge
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicSmoothInclusion
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicTensorAssociator
 
 /-!
 # Wanted normalized compact Kähler Higgs correspondence
@@ -65,18 +67,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-/-- Native tensor association preserves every actual triple pure tensor. -/
-def_wanted native_holomorphic_tensor_associator : TensorAssociatorSource (n := n) (M := M)
-
-/-- The actual tangent-covector wedge induces the normalized native Omega1 tensor Omega1 map. -/
-def_wanted native_holomorphic_cotangent_wedge : CotangentWedgeSource (n := n) (M := M)
-
-/-- The actual sheaf Higgs object admits finite holomorphic frames and the same native smooth scalar realization. -/
-def_wanted native_holomorphic_higgs_realization [CompactSpace M] [T2Space M] [SecondCountableTopology M]
-    (S : HolomorphicSmoothInclusionSource (n := n) (M := M))
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (E : HiggsModule T W) : HiggsRealization S E
-
 variable [ExteriorTheory ℝ (Coordinates n) M] [WedgeTheory n M]
 
 /-- Determinant degree data on a compact, connected, Hausdorff, second-countable complex manifold
@@ -91,13 +81,6 @@ used to define these objects. -/
 def_wanted native_determinant_degree_theory [CompactSpace M] [T2Space M] [SecondCountableTopology M]
     [ConnectedSpace M] (S : HolomorphicSmoothInclusionSource (n := n) (M := M)) : DeterminantDegreeTheory S
 
-/-- The exact harmonic theta and bar-kernel sheaf form the general native Higgs object. -/
-def_wanted native_harmonic_kernel_higgs_adapter {r : ℕ} (B : SmoothComplexBundle n M r)
-    (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A] [KernelSheafCondition B h A]
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (hh : IsPluriharmonic B h A) (H : HarmonicHiggsModel B h A) : HarmonicKernelHiggsAdapter (T := T) (W := W) B h A H
-
 /-- Every actual harmonic-kernel section maps through the native scalar unit to its original smooth section. -/
 def_wanted native_harmonic_kernel_smooth_extension {r : ℕ} (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (A : SmoothConnection B)
@@ -110,18 +93,6 @@ def_wanted native_harmonic_kernel_smooth_extension {r : ℕ} (B : SmoothComplexB
 theorem_wanted native_reconstructed_higgs_pluriharmonic {r : ℕ} (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (H : HolomorphicHiggsField B)
     (C : ConnectionRealization B (reconstructedConnection B h H.value)) : IsPluriharmonic B h C.connection
-
-/-- The inverse comparison preserves the actual theta and the entire same smooth scalar realization. -/
-def_wanted native_inverse_higgs_kernel_comparison
-    (S : HolomorphicSmoothInclusionSource (n := n) (M := M))
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (E : HiggsModule T W) (R : HiggsRealization S E) (h : HermitianMetric R.physical.bundle)
-    (C : ConnectionRealization R.physical.bundle
-      (reconstructedConnection R.physical.bundle h R.geometry.value))
-    [SectionCalculus R.physical.bundle (unitaryPart R.physical.bundle h C.connection)]
-    [BarMultiplicationCalculus R.physical.bundle h C.connection]
-    [KernelSheafCondition R.physical.bundle h C.connection]
-    (H : HarmonicHiggsModel R.physical.bundle h C.connection) : HiggsKernelComparison S E R h C H
 
 /-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
 Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real
@@ -174,20 +145,6 @@ def_wanted polystable_higgs_harmonic_metric [CompactSpace M] [T2Space M] [Second
     (hpoly : IsPolystable S D eta R P E)
     (hchern : AllRationalChernZero F.physical.bundle C I J A Q B) :
   {h : HermitianMetric F.physical.bundle // IsHarmonicMetric F.physical.bundle h F.geometry}
-
-/-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
-Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real
-manifold) with a Kähler form $\eta$, and let $A$ be a flat connection on a smooth complex vector
-bundle $B$ on $M$ that is pluriharmonic for a Hermitian metric $h$ (`IsPluriharmonic`). Then the
-local system of horizontal sections of $A$ is semisimple: every locally constant subsheaf of
-finite rank of its sheaf of horizontal sections has a retraction. We assume the local calculus,
-gluing and sheafification properties of the functions, sections and forms on $M$ used to define
-these objects. -/
-theorem_wanted pluriharmonic_flat_horizontals_semisimple [CompactSpace M] [T2Space M] [SecondCountableTopology M]
-    [ConnectedSpace M] [Nonempty M] (eta : KahlerStructure n M)
-    {r : ℕ} (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B A.value] [HasSheafify (Opens.grothendieckTopology M) (ModuleCat.{0} ℂ)]
-    (hflat : IsFlat B A) (hh : IsPluriharmonic B h A) : SemisimpleHorizontals B A
 
 /-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
 Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real

@@ -45,14 +45,14 @@ open IntervalGraphCompletionLineGraphs (Pair listed fill_bound support fills)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open VertexRanking (Field Test Bits)
 
-private abbrev Fork := ℕ × List ℕ × List ℕ
-private abbrev Row := ℕ × Fork
+public abbrev Fork := ℕ × List ℕ × List ℕ
+public abbrev Row := ℕ × Fork
 private abbrev Cert := List Pair × List Pair × List Row
 
 private def Good (p : Fork) : Prop :=
   p.1 ∈ p.2.1 ∧ p.1 ∈ p.2.2 ∧ ∀ z ∈ p.2.1, z ∈ p.2.2 → z ≤ p.1
 
-private def Before (A B : List ℕ) : Prop :=
+@[expose] public def Before (A B : List ℕ) : Prop :=
   ∀ z ∈ A, z ∈ B → ∀ x ∈ A, x < z → x ∈ B
 
 private def Agree (p q : Fork) : Prop :=
@@ -82,10 +82,10 @@ private theorem lower {p q : Fork} (h : Agree p q) (hp : Good p) {z : ℕ}
 
 /-! ### Recovering a tree from compatible chains -/
 
-private def ChainOf (L : List Row) (A : List ℕ) : Prop :=
+@[expose] public def ChainOf (L : List Row) (A : List ℕ) : Prop :=
   ∃ x ∈ L, A = x.2.2.1 ∨ A = x.2.2.2
 
-private theorem host (L : List Row) (N : ℕ)
+public theorem host (L : List Row) (N : ℕ)
     (agree : ∀ A B, ChainOf L A → ChainOf L B → Before A B) :
     ∃ T : SimpleGraph (Fin (N + 1)), T.IsTree ∧
       ∀ A, ChainOf L A → ∀ a z : Fin (N + 1), a.val ∈ A → z.val ∈ A → a.val ≤ z.val →
@@ -251,15 +251,15 @@ section Tree
 
 variable {m : ℕ} {T : SimpleGraph (Fin m)} {r o u : Fin m}
 
-private def RootPath (T : SimpleGraph (Fin m)) (r : Fin m) (A : Finset (Fin m)) : Prop :=
+@[expose] public def RootPath (T : SimpleGraph (Fin m)) (r : Fin m) (A : Finset (Fin m)) : Prop :=
   ∃ u, ∃ p : T.Walk r u, p.IsPath ∧ p.support.toFinset = A
 
-private theorem depth (tree : T.IsTree) {p : T.Walk r u} (hp : p.IsPath) :
+public theorem depth (tree : T.IsTree) {p : T.Walk r u} (hp : p.IsPath) :
     T.dist r u = p.length := by
   obtain ⟨q, hq, eq⟩ := tree.connected.exists_path_of_dist r u
   rw [(tree.existsUnique_path r u).unique hp hq, eq]
 
-private theorem split_depth (tree : T.IsTree) {p : T.Walk r o} {q : T.Walk o u}
+public theorem split_depth (tree : T.IsTree) {p : T.Walk r o} {q : T.Walk o u}
     (path : (p.append q).IsPath) (z : Fin m) :
     (z ∈ p.support → z = o ∨ T.dist r z < T.dist r o) ∧
     (z ∈ q.support → z = o ∨ T.dist r o < T.dist r z) := by
@@ -283,7 +283,7 @@ private theorem split_depth (tree : T.IsTree) {p : T.Walk r o} {q : T.Walk o u}
     rw [depth tree hp, depth tree h, Walk.length_append]
     omega
 
-private theorem shared (tree : T.IsTree) {A B : Finset (Fin m)}
+public theorem shared (tree : T.IsTree) {A B : Finset (Fin m)}
     (ha : RootPath T r A) (hb : RootPath T r B) {x z : Fin m}
     (xa : x ∈ A) (za : z ∈ A) (zb : z ∈ B) (le : T.dist r x ≤ T.dist r z) : x ∈ B := by
   obtain ⟨a, p, hp, rfl⟩ := ha
@@ -356,7 +356,7 @@ private theorem branches (tree : T.IsTree) (r : Fin m) {P : Finset (Fin m)} (h :
       tauto
 
 -- Only the order on the finite set of marked points matters. Break ties by vertex index.
-private theorem number (D : Finset (Fin m)) (d : Fin m → ℕ) :
+public theorem number (D : Finset (Fin m)) (d : Fin m → ℕ) :
     ∃ f : Fin m → ℕ, (∀ z ∈ D, f z < D.card) ∧ Set.InjOn f D ∧
       ∀ x ∈ D, ∀ y ∈ D, f x ≤ f y → d x ≤ d y := by
   let key (z : Fin m) := d z * m + z.val

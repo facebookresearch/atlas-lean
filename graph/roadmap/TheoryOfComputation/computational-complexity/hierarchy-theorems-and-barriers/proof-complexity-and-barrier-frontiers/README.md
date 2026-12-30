@@ -2,6 +2,10 @@
 
 Proof-complexity lower bounds and optimal systems (bounded-depth Frege PHP, Grigoriev Knapsack SoS degree, Krajíček–Pudlák optimality, SoS hypercontractivity and Khot–Vishnoi refutation) paired with complexity barriers (Yao–Håstad PH vs PSPACE, Bennett–Gill random oracles, IP=PSPACE algebrization, and $\mathrm{AC}^0[p]$ vs $\mathrm{TC}^0$ naturality).
 
+For questions about short propositional proofs and efficient simulation between
+proof systems, see [Proof complexity](../../../../Logic/proof-theory/proof-complexity/README.md);
+the barriers here concern methods for separating complexity classes.
+
 ## Pages
 
 - [Exponential lower bound for bounded-depth Frege proofs of the pigeonhole principle](bounded-depth-frege-pigeonhole-lower-bound.md)

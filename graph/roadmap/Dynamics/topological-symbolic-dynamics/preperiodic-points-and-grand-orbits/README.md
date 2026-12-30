@@ -1,5 +1,8 @@
 # Preperiodic points and grand orbits
 
+- [Preperiodic vectors of integer matrices](is-preperiodic-pt-mul-vec-iff.md)
+- [Visits of an infinite orbit of an integer matrix to a ball](le-of-abs-pow-mul-vec-le.md)
+- [A search bound for the orbit problem of integer matrices](mem-forward-orbit-mul-vec-iff-exists-le.md)
 - [Forward orbit](forward-orbit.md)
 - [Preperiodic point](is-preperiodic-pt.md)
 - [Strictly preperiodic point](is-strictly-preperiodic-pt.md)

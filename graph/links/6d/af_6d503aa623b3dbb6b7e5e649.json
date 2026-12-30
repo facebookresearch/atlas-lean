@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/not-yet-classified/part-17/tree-bh/simes-pvalue.md"}], "id": "af_6d503aa623b3dbb6b7e5e649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.HypothesisTree.simesPValue"}}]}

@@ -86,7 +86,8 @@ def zeroSpectrumIsInitial : IsInitial zeroSpectrum := by
   exact (Under.mkIdInitial (X := (Δ[0] : SSet.{0}))).isInitialObj
     (SymmetricSpectrum.free 0) _
 
-/-- Every actual level boundary has the right lifting property for a trivial level fibration. -/
+/-- Every actual level map of a trivial level fibration has the right lifting property against every
+boundary inclusion. -/
 def IsLevelTrivialFibration {E F : SymmetricSpectrum} (f : E ⟶ F) : Prop :=
   ∀ (n m : ℕ), HasLiftingProperty (SSet.boundary m).ι
     (((SymmetricSpectrum.evaluation n).map f).right)

@@ -1,28 +1,37 @@
 # Block-recursive millionaires' comparison from oblivious transfer
 
-CrypTFlow2's millionaires' protocol gives two parties XOR shares of $\mathbf 1\{x<y\}$ for $\ell$-bit inputs $x$ (party 0) and $y$ (party 1). It splits both into blocks of at most $m$ bits, gets shares of each block's less-than and equality bits by oblivious transfer, and combines them up a tree by $\mathbf 1\{x<y\}=\mathbf 1\{x_1<y_1\}\oplus(\mathbf 1\{x_1=y_1\}\wedge\mathbf 1\{x_0<y_0\})$.
+CrypTFlow2's millionaires' protocol gives two parties XOR shares of the strict comparison of their unsigned inputs. Algorithm 1 gives the following equal-width, perfect-tree construction.
 
-For unsigned integers $x=x_1\|x_0$, $y=y_1\|y_0$ (high part first) the displayed identity and $\mathbf 1\{x=y\}=\mathbf 1\{x_1=y_1\}\wedge\mathbf 1\{x_0=y_0\}$ hold. Let $\ell,m\ge1$, $q=\lceil\ell/m\rceil$, and split $x=x_{q-1}\|\dots\|x_0$, $y=y_{q-1}\|\dots\|y_0$ into blocks of $m$ bits except the high block, of $\ell-(q-1)m$ bits.
+Let $m,\ell\ge 1$ be integers with $\ell=mq$ and $q=2^d$ for an integer $d\ge 0$. Party $P_0$ holds $x$ and party $P_1$ holds $y$, where $0\le x,y<2^\ell$ are integers. Put $M=2^m$ and write $x=\sum_{j=0}^{q-1}x_jM^j$ and $y=\sum_{j=0}^{q-1}y_jM^j$ with digits in $\{0,\ldots,M-1\}$. Block $0$ is the least significant. Write $[A]$ for the bit that is $1$ if $A$ holds and $0$ otherwise. Shares $u_0,u_1$ of a bit $u$ satisfy $u_0\oplus u_1=u$, where $\oplus$ is XOR. The ideal shared AND takes one share of each of two bits from each party, reconstructs the two input bits $u,v$ internally, and returns $r$ to $P_0$ and $r\oplus(u\wedge v)$ to $P_1$ for a fresh uniform bit $r$.
 
-- *Leaves.* For each $j<q$, with $M_j=2^{(\text{width of block }j)}$, party 0 samples fresh uniform bits $\langle\mathrm{lt}_{0,j}\rangle_0,\langle\mathrm{eq}_{0,j}\rangle_0$ and for $k<M_j$ sets $s_{j,k}=\langle\mathrm{lt}_{0,j}\rangle_0\oplus\mathbf 1\{x_j<k\}$, $t_{j,k}=\langle\mathrm{eq}_{0,j}\rangle_0\oplus\mathbf 1\{x_j=k\}$; by $\binom{M_j}{1}$-OT with receiver choice $y_j$, party 1 learns $s_{j,y_j}$ and $t_{j,y_j}$, its shares of $\mathbf 1\{x_j<y_j\}$ and $\mathbf 1\{x_j=y_j\}$.
-- *Internal nodes.* Children are combined by $\mathrm{lt}=\mathrm{lt}_{\mathrm{hi}}\oplus(\mathrm{eq}_{\mathrm{hi}}\wedge\mathrm{lt}_{\mathrm{lo}})$ and $\mathrm{eq}=\mathrm{eq}_{\mathrm{hi}}\wedge\mathrm{eq}_{\mathrm{lo}}$, with XOR local and AND by a functionality returning fresh XOR shares of the product; when $q$ is a power of two this is a perfect binary tree of depth $\log q$, and otherwise maximal perfect subtrees are combined by the same rule.
-- *Output.* The parties' shares of the root's $\mathrm{lt}$.
+**Leaves.** For each $0\le j<q$, party $P_0$ chooses independent uniform bits $L_{0,j}^{(0)}$ and $E_{0,j}^{(0)}$, freshly for that leaf. It sends the bit vectors with entries $L_{0,j}^{(0)}\oplus[x_j<k]$ and $E_{0,j}^{(0)}\oplus[x_j=k]$, indexed by $0\le k<M$, to two separate ideal block-choice transfers. Party $P_1$ gives choice $y_j$ to both calls and records the two selected bits as $L_{0,j}^{(1)}$ and $E_{0,j}^{(1)}$, respectively.
 
-Correctness, by induction from the leaves: the root shares XOR to $\mathbf 1\{x<y\}$.
+**Internal nodes.** For $1\le i\le d$ and $0\le j<q/2^i$, the low child is $(i-1,2j)$ and the high child is $(i-1,2j+1)$. Each party $P_b$, for $b\in\{0,1\}$, supplies its shares $L_{i-1,2j}^{(b)}$ and $E_{i-1,2j+1}^{(b)}$ to shared AND and receives a share $T_{i,j}^{(b)}$. It sets $L_{i,j}^{(b)}=L_{i-1,2j+1}^{(b)}\oplus T_{i,j}^{(b)}$. A separate shared AND on the two children's equality shares returns $E_{i,j}^{(b)}$ to $P_b$.
+
+**Claim.** For every such input and every choice of masks, the parties' outputs $L_{d,0}^{(0)}$ and $L_{d,0}^{(1)}$ satisfy
+
+$$L_{d,0}^{(0)}\oplus L_{d,0}^{(1)}=[x<y].$$
+
+If $q=1$, the sole leaf is the root and no shared AND is called.
+
+## Proof
+
+At each node $(i,j)$, the two less-than shares reconstruct the comparison of the corresponding groups of digits $2^ij$ through $2^i(j+1)-1$, read in decreasing index order. The two equality shares reconstruct equality of those same groups. Selection by $y_j$ and cancellation of the leaf masks prove this at $i=0$. At an internal node, the two ideal shared AND calls and the local XOR implement the two components of the unsigned concatenation identity. Induction gives the invariant at the root, which covers all digits of both inputs.
 
 ## Depends on
 
-- [Ideal 1-out-of-2, batched and 1-out-of-4 oblivious transfer](../../signatures-and-protocols/secure-multiparty-computation/oblivious-transfer-protocols/oblivious-transfer-functionalities.md)
-- [Shared multiplication from 1-out-of-4 oblivious transfer](../../signatures-and-protocols/secure-multiparty-computation/semi-honest-mpc-foundations/ot14-shared-multiplication.md)
+- [Ideal oblivious transfer with a block choice](ideal-block-choice-bit-ot.md)
+- [Shared multiplication from 1-out-of-4 oblivious transfer](../../signatures-and-protocols/secure-multiparty-computation/semi-honest-mpc-foundations/ot14-shared-multiplication.md) — only the interface for shared multiplication of bits, not its implementation.
 
 ## Proof depends on
 
-None.
+- [Reconstruction of comparison shares at an oblivious-transfer leaf](ot-leaf-comparison-share-reconstruction.md)
+- [Comparison and equality of unsigned concatenations](unsigned-concatenation-comparison.md)
 
-## Expansion
+## Remarks
 
-Not ready: the expansion must add the 1-out-of-$2^w$ oblivious transfer functionality for the block widths $w$ used at the leaves. The AND steps use the shared-multiplication functionality's interface (uniform XOR shares of the product), not a particular implementation. The source's semi-honest security claim in the ideal-OT and ideal-AND hybrid is a separate statement.
+The reconstruction invariant also applies to unequal block widths and other ordered binary tree shapes: use each leaf's own width for its transfers, and join adjacent digit groups using the total width of the low child. This does not specify an irregular tree schedule. The claim is about correctness of reconstruction, not simulation-based security.
 
 ## Sources
 
-- Deevashwer Rathee, Mayank Rathee, Nishant Kumar, Nishanth Chandran, Divya Gupta, Aseem Rastogi, Rahul Sharma, "CrypTFlow2: Practical 2-Party Secure Inference", ACM CCS 2020, DOI 10.1145/3372297.3417274; numbers and equations from the author-deposited [arXiv:2010.06457v1](https://arxiv.org/pdf/2010.06457v1): rendered p. 5, §3.1, Equation (1) and Algorithm 1.
+- Deevashwer Rathee, Mayank Rathee, Nishant Kumar, Nishanth Chandran, Divya Gupta, Aseem Rastogi, and Rahul Sharma, “CrypTFlow2: Practical 2-Party Secure Inference,” ACM CCS, 2020. [Author-deposited version](https://arxiv.org/html/2010.06457v1), §3.1, Equation (1), Algorithm 1, lines 1–21, and the correctness argument immediately following it.

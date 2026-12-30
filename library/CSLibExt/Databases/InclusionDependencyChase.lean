@@ -27,8 +27,8 @@ For a set `deps` of inclusion dependencies, each of arity at least one as in the
 chase sequence applies, at each step, a dependency of `deps` that is applicable, and ends with a
 set to which no dependency of `deps` is applicable; an infinite chase sequence applies an
 applicable dependency at each step and is fair. The results are the last set and the union of all
-the sets. A chase may be infinite: the chase of `{R(a, b)}` under `R[2] ⊆ R[1]` is
-(`InfiniteExample`).
+the sets, and a result of the chase is the result of a chase sequence of either kind. A chase may
+be infinite: the chase of `{R(a, b)}` under `R[2] ⊆ R[1]` is (`InfiniteExample`).
 
 ## Main definitions
 
@@ -36,6 +36,7 @@ the sets. A chase may be infinite: the chase of `{R(a, b)}` under `R[2] ⊆ R[1]
 - `INDChase.newAtom`: the atom `new(σ, ū)`.
 - `INDChase.Applicable`, `INDChase.Step`: when a dependency applies, and one chase step.
 - `INDChase.FiniteChaseSequence`, `INDChase.InfiniteChaseSequence` and their `result`s.
+- `INDChase.IsChaseResult`: the results of the chase, those of its finite and infinite sequences.
 - `INDChase.HoldsIn`: satisfaction of an inclusion dependency by a possibly infinite set of atoms.
 
 ## References
@@ -43,7 +44,8 @@ the sets. A chase may be infinite: the chase of `{R(a, b)}` under `R[2] ⊆ R[1]
 * Marcelo Arenas, Pablo Barceló, Leonid Libkin, Wim Martens and Andreas Pieris,
   *Database Theory: Querying Data*, preliminary version of August 19, 2022,
   <https://github.com/pdm-book/community>, Definitions 11.2 and 11.3 (pp. 77–78), the chase step
-  and Definition 11.5 (pp. 79–80), and the example after Definition 11.5 (p. 80).
+  and Definition 11.5 (pp. 79–80), the example after Definition 11.5 (p. 80), and the definition of
+  `Chase(S, Σ)` after Lemma 11.6 (p. 81).
 -/
 
 @[expose] public section
@@ -188,6 +190,18 @@ structure InfiniteChaseSequence (deps : Set (IND S)) (I : FDChase.AtomSet S C V)
 def InfiniteChaseSequence.result {deps : Set (IND S)} {I : FDChase.AtomSet S C V}
     (s : InfiniteChaseSequence deps I) : Set (Atom S (Term S C V)) :=
   ⋃ i, s.sets i
+
+/-- **The chase for inclusion dependencies.** For a set `deps` of inclusion dependencies and a
+finite set of atoms `I`, a set of atoms `X` is a result of the chase of `I` under `deps` when it is
+the result of some finite chase sequence of `I` under `deps`, its last set, or the result of some
+infinite chase sequence of `I` under `deps`, the union of its sets. Both kinds of chase sequence
+require every dependency of `deps` to have arity at least one. (Arenas, Barceló, Libkin, Martens
+and Pieris, *Database Theory: Querying Data*, Definition 11.5 (pp. 79–80) and the definition of
+`Chase(S, Σ)` as the result of some finite or infinite chase sequence, after Lemma 11.6 (p. 81).) -/
+def IsChaseResult (deps : Set (IND S)) (I : FDChase.AtomSet S C V)
+    (X : Set (Atom S (Term S C V))) : Prop :=
+  (∃ s : FiniteChaseSequence deps I, s.result = X) ∨
+    ∃ s : InfiniteChaseSequence deps I, s.result = X
 
 /-- **Database of a set of atoms.** The instance whose extent of each relation `R` is the set of
 tuples `ū` with `R(ū)` in the set of atoms `X`; it may be infinite. -/

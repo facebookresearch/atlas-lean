@@ -9,3 +9,4 @@ Safety monotonicity and the frame property as the operational content of localit
 - [Local actions correspond to safety-monotone relations with the frame property](local-actions-and-framing-relations.md)
 - [Local predicate transformers](local-predicate-transformers.md)
 - [Adaptation completeness of the frame rule](adaptation-completeness-of-the-frame-rule.md)
+- [Small-step semantics of the integer heap language](integer-heap-language-step-semantics.md)

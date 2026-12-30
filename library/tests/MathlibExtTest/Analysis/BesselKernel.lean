@@ -28,7 +28,7 @@ theorem exactSource_deriv (ν : ℂ) (x : ℝ) (hx : 0 < x) :
       HasDerivAt (deriv fun x : ℝ => ArchBessel.besselKernel ν x)
         ((1 + ν ^ 2 / (x : ℂ) ^ 2) * ArchBessel.besselKernel ν x -
           (deriv (fun x : ℝ => ArchBessel.besselKernel ν x) x) / (x : ℂ)) x :=
-  ArchBessel.hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel ν x hx
+  ArchBessel.hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel ν x hx.ne'
 
 /-- Consumer with the original binders: Mellin transform formula. -/
 theorem exactSource_mellin (ν s : ℂ) (hs : |ν.re| < s.re) :

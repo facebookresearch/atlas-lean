@@ -14,10 +14,6 @@ with $S(0) = N - I_0$ (approximately $N$), $I(0) = I_0 > 0$, $R(0) = D(0) = 0$ a
 
     so $\beta$ is determined by incidence, prevalence, cumulative incidence and $S(0)$ alone, whatever the kernels $r, d$. The source takes $S(0) = N$ and prints the denominator as $N - \int_0^t J$, which is exact only in that case.
 
-## Expansion
-
-For positivity, $S' = 0$ wherever $S = 0$, and $R, D$ are nondecreasing. Integrating $R' + D'$ and exchanging the order of integration gives $R(t_0) + D(t_0) = \int_0^{t_0} \bigl(\int_\eta^{t_0} (r + d)(t - \eta)\, dt\bigr) J(\eta)\, d\eta < \int_0^{t_0} J$, since the inner integral is the fraction of the cohort infected at $\eta$ that has left $I$ by $t_0$, which is less than $1$. For the SIR approximation, the kernel $r + d$ is the constant $r_0 + d_0$ on $[0, \tau)$, so the outflow from $I$ is $(r_0+d_0)$ times the incidence of the last $\tau$ time units; the prevalence $I(t)$ also counts only individuals infected during that window, but it weights earlier cohorts by the fraction of them still infected, so replacing one by the other is an approximation. For (12), conservation gives $S = S(0) - \int_0^t J$, which is substituted into $\beta = NJ/(SI)$. When cumulative incidence is small compared with $N$, $\beta \approx J/I$. With a fixed duration $\tau$ and exponential incidence $J \propto e^{\lambda t}$ this becomes $\beta = \lambda/(1 - e^{-\lambda\tau})$, which equals $1/\tau$ at $\lambda = 0$. Fitted to COVID-19 data, gamma-distributed $r$ and $d$ give a higher, earlier epidemic peak than the SIR model with the same mean duration, which recovers infecteds too early.
-
 ## Sources
 
 - S. Ghosh, V. Volpert, M. Banerjee, "An epidemic model with time-distributed recovery and death rates", *Bulletin of Mathematical Biology* (2022), Section 2 (Eqs. (1)–(10): model, positiveness of solutions, reduction to the SIR model), Section 4 (comparison with the SIR model) and Section 6 (Theorem 1, Eq. (12)), <https://doi.org/10.1007/s11538-022-01028-0> (PMC9243747).

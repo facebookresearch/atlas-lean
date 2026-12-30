@@ -18,7 +18,7 @@ public import MathlibExt.Computability.Complexity
 
 The instance type, graph, well-formedness and question are those of TREEWIDTH
 (`CSLibExt.Complexity.NPComplete.TreewidthDefs`), with bipartiteness added to well-formedness.
-The definitions are used by `WantedExt.Complexity.NPComplete.TreewidthBipartiteWanted` and
+The definitions are used by `CSLibExt.Complexity.NPComplete.TreewidthBipartiteHardness` and
 `CSLibExt.Complexity.NPComplete.TreewidthBipartiteMemNP`.
 -/
 

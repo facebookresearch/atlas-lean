@@ -74,14 +74,6 @@ private lemma submersionCompCoordChange_contDiffOn [J.Boundaryless]
       (submersionCompCoordChange (J := J) φ ψ).source := by
   exact J.contDiffOn_extendCoordChange hφ hψ
 
-private lemma submersionCompCoordChange_contDiffOn_symm [J.Boundaryless]
-    {φ ψ : OpenPartialHomeomorph N G}
-    (hφ : φ ∈ IsManifold.maximalAtlas J n N)
-    (hψ : ψ ∈ IsManifold.maximalAtlas J n N) :
-    ContDiffOn 𝕜 n (submersionCompCoordChange (J := J) φ ψ).symm
-      (submersionCompCoordChange (J := J) φ ψ).target := by
-  exact J.contDiffOn_extendCoordChange_symm hφ hψ
-
 private def submersionCompLiftModel [J.Boundaryless]
     {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     (e : E ≃L[𝕜] (E'' × F)) (φ ψ : OpenPartialHomeomorph N G) :

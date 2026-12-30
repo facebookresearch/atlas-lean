@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Nat.Defs
 public import MathlibExt.NumberTheory.PerrinZeroUnique
-import Mathlib.Analysis.Complex.Norm
+public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.IntervalCases
@@ -122,7 +122,10 @@ private theorem perrin_double {a b c : ℂ} (hs : a + b + c = 0)
   rw [perrin_root_sum hs ht hp, perrin_root_sum hs ht hp, perrin_reverse_sum ht ht' hp']
   simp only [show 2*m = m*2 by omega, pow_mul, mul_pow]; ring
 
-private theorem perrin_error {a : ℝ} {b c : ℂ} (hs : (a : ℂ) + b + c = 0)
+/-- Suppose $a$ is real and $b,c$ are complex with equal moduli. If $a+b+c=0$, $ab+bc+ca=-1$, and
+$abc=1$, then the Perrin term at every natural index $n$ differs from $a^n$ by at most $2|b|^n$.
+-/
+public theorem perrin_error {a : ℝ} {b c : ℂ} (hs : (a : ℂ) + b + c = 0)
     (ht : (a : ℂ) * b + b * c + c * a = -1) (hp : (a : ℂ) * b * c = 1)
     (hc : ‖b‖ = ‖c‖) (n : ℕ) : |(perrinSequence n : ℝ) - a ^ n| ≤ 2 * ‖b‖ ^ n := by
   have h : (((perrinSequence n : ℝ) - a ^ n : ℝ) : ℂ) = b ^ n + c ^ n := by

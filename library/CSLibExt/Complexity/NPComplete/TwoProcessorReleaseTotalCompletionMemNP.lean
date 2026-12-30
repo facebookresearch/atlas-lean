@@ -43,9 +43,9 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Input := TotalCompletionTimeWithReleaseTimesInstance
-private abbrev Row := ℕ × ℕ × ℕ × ℕ
-private def pad : Row := (0, 0, 0, 0)
-private def total (r : Row) := r.2.2.2
+public abbrev Row := ℕ × ℕ × ℕ × ℕ
+@[expose] public def pad : Row := (0, 0, 0, 0)
+@[expose] public def total (r : Row) := r.2.2.2
 
 private def fits (k : ℕ) (job : ℕ × ℕ) (r : Row) : Bool :=
   decide (0 < job.1) && !decide (r.1 < job.2) && decide (r.1 + job.1 = r.2.1) &&
@@ -65,7 +65,7 @@ private def check (i : Input) (rs : List Row) : Bool :=
     ((pad :: rs).zip (rs ++ [pad])).all (fun p => follows p.1 p.2) &&
     rs.all fun a => rs.all (compatible a)
 
-private theorem allZip {α β : Type} {n : ℕ} (a : Fin n → α) (b : Fin n → β)
+public theorem allZip {α β : Type} {n : ℕ} (a : Fin n → α) (b : Fin n → β)
     (p : α → β → Bool) :
     ((List.ofFn a).zip (List.ofFn b)).all (fun x => p x.1 x.2) = true ↔
       ∀ t, p (a t) (b t) = true := by
@@ -75,7 +75,7 @@ private theorem allZip {α β : Type} {n : ℕ} (a : Fin n → α) (b : Fin n �
     simp only [List.getElem_zip, List.getElem_ofFn]
   simp [hz, List.all_eq_true, List.mem_ofFn]
 
-private def padded {n : ℕ} (r : Fin n → Row) : Fin (n + 1) → Row := Fin.cons pad r
+@[expose] public def padded {n : ℕ} (r : Fin n → Row) : Fin (n + 1) → Row := Fin.cons pad r
 
 private theorem check_iff (i : Input) (r : Task i → Row) :
     check i (List.ofFn r) = true ↔
@@ -101,10 +101,10 @@ private theorem fits_iff (i : Input) (t : Task i) (a : Row) :
         a.2.2.1 < 2 ∧ total a ≤ i.2 := by
   simp [fits, taskLength, releaseTime, and_assoc]
 
-private def partialCost {n : ℕ} (c : Fin n → ℕ) (j : Fin (n + 1)) : ℕ :=
+@[expose] public def partialCost {n : ℕ} (c : Fin n → ℕ) (j : Fin (n + 1)) : ℕ :=
   ((List.ofFn c).take j.val).sum
 
-private theorem partialCost_step {n : ℕ} (c : Fin n → ℕ) (j : Fin n) :
+public theorem partialCost_step {n : ℕ} (c : Fin n → ℕ) (j : Fin n) :
     partialCost c j.succ = partialCost c j.castSucc + c j := by
   unfold partialCost
   rw [Fin.val_succ, Fin.val_castSucc, List.sum_take_succ _ _ (by simp), List.getElem_ofFn]
@@ -180,7 +180,7 @@ private theorem complete {i : Input} (hw : WellFormed i)
 
 /-! ### Verification on the given encodings -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 private def pairOf (p : Bits) : ℕ × ℕ := (decodeNat (firstFrame p), decodeNat (afterFrame p))
 
@@ -204,7 +204,7 @@ private def raw (x w : Bits) : Bool :=
       (w ++ delimit (bitEncode pad)) &&
     allF (fun ws a => allF (fun p q => compatible (rowOf p) (rowOf q)) a ws) w w
 
-private theorem decode_snoc_pad {w : Bits} {rs : List Row} (h : bitDecode w = some rs) :
+public theorem decode_snoc_pad {w : Bits} {rs : List Row} (h : bitDecode w = some rs) :
     bitDecode (w ++ delimit (bitEncode pad)) = some (rs ++ [pad]) := by
   change (undelimitBlocks w).bind (List.mapM bitDecode) = some rs at h
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
@@ -303,7 +303,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The size of the canonical certificate -/
 
-private theorem rows_length (k : ℕ) (rs : List Row)
+public theorem rows_length (k : ℕ) (rs : List Row)
     (h : ∀ r ∈ rs, r.1 ≤ k ∧ r.2.1 ≤ k ∧ r.2.2.1 ≤ k ∧ total r ≤ k) :
     (bitEncode rs).length ≤ rs.length * (14 * k.size + 7) := by
   induction rs with

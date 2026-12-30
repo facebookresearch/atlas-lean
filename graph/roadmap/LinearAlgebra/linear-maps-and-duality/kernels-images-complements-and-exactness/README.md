@@ -12,6 +12,7 @@ Kernels and images of linear maps, complementary subspaces and idempotents, fact
 - [Injective Composite Decomposition](exists-unique-mem-ker-add-of-injective-c.md)
 - [Graph Complement](is-compl-map-subtype-add-subtype-comp.md)
 - [When the kernel and range are complementary](ker-range-is-compl-tfae.md)
+- [Two vectors have the same image exactly when their difference lies in the kernel](sub-mem-ker-iff.md)
 - [Kernels and cokernels of maps intertwining endomorphisms](kernel-cokernel-map/README.md)
 
 - [Exactness of precomposition with a short right-exact pair](exactness-of-precomposition-with-a-short-right-e/README.md)

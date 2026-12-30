@@ -31,7 +31,9 @@ variable {n : ℕ}
 /-- A plurisubharmonic function on an open set `U` in `ℂⁿ` takes values in `[-∞, +∞)` there
 and has open strict sublevel sets in `U`. On every affine complex line, a real function harmonic
 on a disc and continuous on its closure that dominates the slice on the boundary dominates it
-throughout the disc, provided the closed disc maps into `U`.
+throughout the disc, provided the closed disc maps into `U`. The line test is stated for every
+real radius `r`: for `r ≤ 0` the open disc is empty and the test says nothing, so this is the
+cited definition, whose discs have positive radius.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (v4.5, §2.4, Definitions 2.4.1,
 p. 78 and 2.4.8, pp. 83–84)][lebl2026scv] (not read; unverified). -/
@@ -39,7 +41,7 @@ structure IsPlurisubharmonicOn (u : (Fin n → ℂ) → EReal) (U : Set (Fin n �
   isOpen : IsOpen U
   ne_top : ∀ z ∈ U, u z ≠ ⊤
   upperSemicontinuousOn : UpperSemicontinuousOn u U
-  le_on_ball : ∀ (a b : Fin n → ℂ) (c : ℂ) (r : ℝ) (g : ℂ → ℝ), 0 < r →
+  le_on_ball : ∀ (a b : Fin n → ℂ) (c : ℂ) (r : ℝ) (g : ℂ → ℝ),
     MapsTo (fun t : ℂ => a + t • b) (closedBall c r) U →
     InnerProductSpace.HarmonicOnNhd g (ball c r) → ContinuousOn g (closedBall c r) →
     (∀ t ∈ sphere c r, u (a + t • b) ≤ g t) → ∀ t ∈ ball c r, u (a + t • b) ≤ g t
@@ -73,10 +75,19 @@ variable {U K L : Set (Fin n → ℂ)}
 theorem subset_plurisubharmonicHull (h : K ⊆ U) : K ⊆ plurisubharmonicHull U K :=
   fun z hz => ⟨h hz, ⟨z, hz⟩, fun u _ => le_biSup u hz⟩
 
-theorem plurisubharmonicHull_mono (h : K ⊆ L) :
+/-- The plurisubharmonic hull is monotone, in the stronger form that `K` need only lie in `L`
+together with the hull of `L`. Monotonicity for `K ⊆ L` is the special case
+`plurisubharmonicHull_mono (subset_union_of_subset_left h _)`. -/
+theorem plurisubharmonicHull_mono (h : K ⊆ L ∪ plurisubharmonicHull U L) :
     plurisubharmonicHull U K ⊆ plurisubharmonicHull U L := by
-  rintro z ⟨hz, hK, hle⟩
-  exact ⟨hz, hK.mono h, fun u hu => (hle u hu).trans (biSup_mono fun _ hw => h hw)⟩
+  rintro z ⟨hz, ⟨w, hw⟩, hle⟩
+  refine ⟨hz, ?_, fun u hu => (hle u hu).trans (iSup₂_le fun x hx => ?_)⟩
+  · rcases h hw with hw | hw
+    · exact ⟨w, hw⟩
+    · exact hw.2.1
+  · rcases h hx with hx | hx
+    · exact le_biSup u hx
+    · exact hx.2.2 u hu
 
 @[simp] theorem plurisubharmonicHull_idem (U K : Set (Fin n → ℂ)) :
     plurisubharmonicHull U (plurisubharmonicHull U K) = plurisubharmonicHull U K := by

@@ -26,6 +26,7 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 
 - [Orbits, stabilizers and blocks](orbits-stabilizers-and-blocks/README.md)
 - [Actions on products and subsets](actions-on-products-and-subsets/README.md)
+- [Equivariant maps and induced actions](equivariant-maps-and-induced-actions/README.md)
 
 ## In Mathlib
 

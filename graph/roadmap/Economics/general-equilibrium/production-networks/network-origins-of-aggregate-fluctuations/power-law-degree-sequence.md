@@ -6,7 +6,7 @@ For sequences $a_n, b_n > 0$, write:
 - $a_n = \Omega(b_n)$ if $\liminf_n a_n/b_n > 0$;
 - $a_n = \Theta(b_n)$ if both hold.
 
-A sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with degrees $d^n_i$ has a *power-law degree sequence* with shape parameter $\beta > 1$ if there are:
+A sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy.md) $\mathcal E_n$ with degrees $d^n_i$ has a *power-law degree sequence* with shape parameter $\beta > 1$ if there are:
 
 - a slowly varying function $L$ with $L(t)\, t^{\delta} \to \infty$ and $L(t)\, t^{-\delta} \to 0$ as $t \to \infty$, for every $\delta > 0$;
 - positive numbers $c_n = \Theta(1)$;
@@ -21,7 +21,8 @@ The *second-order degree* of sector $i$ is $q^n_i = \sum_{j} d^n_j\, w^n_{ji}$, 
 
 ## Depends on
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Degree of a sector](degree.md)
 
 ## Proof depends on
 

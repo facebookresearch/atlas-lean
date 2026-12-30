@@ -39,6 +39,7 @@
 - [Distinct Nerode classes reach distinct states](to-dfastate-injective.md)
 - [Nerode classes bound the number of DFA states](card-nerode-class-le-card-state.md)
 - [Myhill–Nerode lower bound via left quotients](nat-card-range-left-quotient-le-nat-card.md)
+- [Minimum state count for a unary language](unary-state-count.md)
 - [Equality case of the Nerode state bound](card-nerode-class-eq-card-state-iff.md)
 - [Strict Nerode state bound](card-nerode-class-lt-card-state.md)
 - [Reachable state of a DFA](reachable-state.md)

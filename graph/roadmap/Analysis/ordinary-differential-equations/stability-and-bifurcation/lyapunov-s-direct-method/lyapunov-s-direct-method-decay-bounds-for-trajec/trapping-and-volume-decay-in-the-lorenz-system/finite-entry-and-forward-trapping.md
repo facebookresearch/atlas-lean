@@ -12,11 +12,7 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 
 - [Uniform decrease outside the Lorenz ellipsoid](uniform-decrease-outside-the-ellipsoid.md)
 - [Forward existence for all Lorenz initial data](forward-existence-for-all-lorenz-data.md)
-- [Mean value theorem for real functions](../../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
-
-## Expansion
-
-Attach the finite-entry and trapping argument from the decrease outside $E_1$ (Teschl, §8.2, p. 236, before (8.27)).
+- [Entry time and trapping below a level of uniform decrease](../entry-time-below-a-level-of-uniform-decrease.md)
 
 ## Sources
 

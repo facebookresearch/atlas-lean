@@ -17,7 +17,9 @@ $$
 
 where $\psi_\alpha : \mathbb{R}_+ \to [0,1]$ is increasing and $C^1$ with $\psi_\alpha(0) = 0$ and $\psi_\alpha(x) \to 1$ as $x \to \infty$; it approximates the fraction of shrinking MTs that have not yet reached zero length. A Weibull length distribution with shape $\alpha \ge 1$ gives $\psi_\alpha(x) = \exp\left(-\left(\Gamma(1 + 1/\alpha)/x\right)^\alpha\right)$, with $L_{\mathrm{crit}} = v_s^+ \ln 2/\lambda_{s \to g}^+$ the median plus-end shrinkage run.
 
-**Proposition.** After nondimensionalizing lengths by $L_0$ and time by $1/\lambda^+_{s \to g}$, write $\ell = L/L_0$, $\tilde T = T_{\mathrm{tot}}/L_0$, $\ell_0 = 1$ for the scaled characteristic length and $\eta^\pm = \gamma L_0/\lambda^\pm_{g \to s}$. Suppose $\eta^\pm \ge 0$, $\tilde T > N\ell_0$, and all other nondimensional constants are positive, and let $\mathcal{O} = (0, \tilde T/N) \times (0,1) \times (0,1)$. Then for every initial condition $(\ell, g^+, g^-) \in \mathcal{O}$ there is a unique global solution, $\overline{\mathcal{O}}$ is forward invariant, and there is a unique steady state $(\ell_*, g_*^+, g_*^-)$ in $\mathcal{O}$.
+## Remarks
+
+The source's claims beyond the statement above. Nelson, Rolls, Ciocanel and McKinley (Proposition 3.3 of the arXiv version) nondimensionalize lengths by $L_0$ and time by $1/\lambda^+_{s \to g}$, writing $\ell = L/L_0$, $\tilde T = T_{\mathrm{tot}}/L_0$, $\ell_0 = 1$ for the scaled characteristic length and $\eta^\pm = \gamma L_0/\lambda^\pm_{g \to s}$, and state that if $\eta^\pm \ge 0$, $\tilde T > N\ell_0$ and all other nondimensional constants are positive, then for every initial condition $(\ell, g^+, g^-)$ in $\mathcal{O} = (0, \tilde T/N) \times (0,1) \times (0,1)$ there is a unique global solution, $\overline{\mathcal{O}}$ is forward invariant, and there is a unique steady state $(\ell_*, g_*^+, g_*^-)$ in $\mathcal{O}$. A version of this is proved on the page [Exists unique global solution and equilibrium](exists-unique-global-solution-and-equili.md).
 
 ## Expansion
 

@@ -547,16 +547,19 @@ $G(U, \cdot)$ is `partialEuler α β α' β' U`, the integrals are `oesterleInte
 holomorphic extension of $\Psi$ is `Ψ'` on the open set `V`. The identity of (3.1.3) is stated
 for $\operatorname{Re} s > 3/2$ and every real $U$.
 
+Oesterlé assumes absolute convergence of the Dirichlet series $\Psi$ on $\operatorname{Re} s > 1$
+and $G$ on $\operatorname{Re} s > 3/2$ as well as standalone holomorphicity of $F$; the broader
+statement omitting those redundant hypotheses (holomorphicity of $F$ already follows from
+$F(s) = (s - 1)^3 F_1(s)$ with $F_1$ entire) is derived here.
+
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1)–(C4) (p. 314), and §3.1,
 (3.1.1)–(3.1.4) (pp. 314–315). -/
 theorem oesterle_fundamental_identity (hd : 0 < d) (hM : 0 < M)
-    (_hψ : ∀ s : ℂ, 1 < s.re → LSeriesSummable ψ s)
-    (_hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
-    (F : ℂ → ℂ) (_hFd : Differentiable ℂ F)
+    (F : ℂ → ℂ)
     (hFeq : ∀ s : ℂ, 3 / 2 < s.re →
       F s = (d : ℂ) ^ s * ((M : ℂ) ^ s * Gamma s ^ 2) * LSeries ψ s * LSeries g s)
     (hFdec : RapidDecayInStrips F Set.univ) (hsymm : ∀ s, F (2 - s) = F s)

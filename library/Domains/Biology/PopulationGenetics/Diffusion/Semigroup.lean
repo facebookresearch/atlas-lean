@@ -16,6 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Topology.ContinuousMap.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import MathlibExt.Probability.Distributions.BinomialFactorialMoments
 
 /-!
 # The Wright–Fisher diffusion semigroup via moment duality
@@ -154,67 +155,6 @@ theorem norm_wfStep_pow_le (M m : ℕ) : ‖wfStep M ^ m‖ ≤ 1 := by
 
 /-! ### Moment duality for the chain -/
 
-/-- `C(M, i) · i_(j) = M_(j) · C(M - j, i - j)` for `j ≤ i`. -/
-private theorem choose_mul_descFactorial (M i j : ℕ) (hji : j ≤ i) :
-    M.choose i * i.descFactorial j =
-      M.descFactorial j * (M - j).choose (i - j) := by
-  rw [Nat.descFactorial_eq_factorial_mul_choose,
-    Nat.descFactorial_eq_factorial_mul_choose]
-  calc
-    M.choose i * (j.factorial * i.choose j) =
-        j.factorial * (M.choose i * i.choose j) := by ring
-    _ = j.factorial * (M.choose j * (M - j).choose (i - j)) := by
-      rw [Nat.choose_mul hji]
-    _ = j.factorial * M.choose j * (M - j).choose (i - j) := by ring
-
-/-- Factorial moments of the binomial law: `E[X_(j)] = M_(j) x^j` for `X ~ Bin(M, x)`. -/
-private theorem binomial_factorial_moment (M j : ℕ) (x : ℝ) :
-    ∑ i ∈ Finset.range (M + 1),
-        (M.choose i : ℝ) * x ^ i * (1 - x) ^ (M - i) * (i.descFactorial j : ℝ) =
-      (M.descFactorial j : ℝ) * x ^ j := by
-  by_cases hj : j ≤ M
-  · let f : ℕ → ℝ := fun i =>
-      (M.choose i : ℝ) * x ^ i * (1 - x) ^ (M - i) * (i.descFactorial j : ℝ)
-    have hlow : ∑ i ∈ Finset.range j, f i = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      simp [f, Nat.descFactorial_of_lt (Finset.mem_range.mp hi)]
-    have hsplit : M + 1 = j + (M - j + 1) := by omega
-    change ∑ i ∈ Finset.range (M + 1), f i = _
-    rw [hsplit, Finset.sum_range_add, hlow, zero_add]
-    calc
-      ∑ r ∈ Finset.range (M - j + 1), f (j + r) =
-          ∑ r ∈ Finset.range (M - j + 1),
-            (M.descFactorial j : ℝ) * x ^ j *
-              (((M - j).choose r : ℝ) * x ^ r * (1 - x) ^ (M - j - r)) := by
-        apply Finset.sum_congr rfl
-        intro r hr
-        have hc : (M.choose (j + r) : ℝ) * ((j + r).descFactorial j : ℝ) =
-            (M.descFactorial j : ℝ) * ((M - j).choose r : ℝ) := by
-          have hc := choose_mul_descFactorial M (j + r) j (by omega)
-          simp only [Nat.add_sub_cancel_left] at hc
-          exact_mod_cast hc
-        dsimp [f]
-        rw [pow_add, show M - (j + r) = M - j - r by omega]
-        calc
-          _ = ((M.choose (j + r) : ℝ) * ((j + r).descFactorial j : ℝ)) *
-              x ^ j * x ^ r * (1 - x) ^ (M - j - r) := by ring
-          _ = _ := by rw [hc]; ring
-      _ = (M.descFactorial j : ℝ) * x ^ j *
-          (x + (1 - x)) ^ (M - j) := by
-        rw [add_pow, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro r hr
-        ring
-      _ = (M.descFactorial j : ℝ) * x ^ j := by
-        rw [show x + (1 - x) = 1 by ring, one_pow, mul_one]
-  · have hmj : M < j := by omega
-    rw [Nat.descFactorial_of_lt hmj, Nat.cast_zero, zero_mul]
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hij : i < j := by have := Finset.mem_range.mp hi; omega
-    simp [Nat.descFactorial_of_lt hij]
-
 /-- **Moment duality, one generation (polynomial identity).** For `M ≥ 1` gene copies,
 `∑_i C(M, i) x^i (1 - x)^(M - i) (i/M)^n = ∑_k S(n, k) M_(k) / M^n · x^k`: the `n`-th moment of
 the frequency after one generation equals the generating function of the number of distinct
@@ -241,10 +181,9 @@ theorem sum_binomial_mul_div_pow (M n : ℕ) (hM : M ≠ 0) (x : ℝ) :
       intro i hi
       rw [div_pow]
       exact mul_div_assoc' _ _ _
-    _ = (∑ k ∈ Finset.range (n + 1), (Nat.stirlingSecond n k : ℝ) *
+    _ = (∑ k ∈ Finset.range (n + 1), (Nat.stirlingSecond n k : ℝ) * k.factorial *
           (∑ i ∈ Finset.range (M + 1),
-            (M.choose i : ℝ) * x ^ i * (1 - x) ^ (M - i) *
-              (i.descFactorial k : ℝ))) / (M : ℝ) ^ n := by
+            (M.choose i : ℝ) * i.choose k * x ^ i * (1 - x) ^ (M - i))) / (M : ℝ) ^ n := by
       congr 1
       simp_rw [hpow, Finset.mul_sum]
       rw [Finset.sum_comm]
@@ -252,6 +191,7 @@ theorem sum_binomial_mul_div_pow (M n : ℕ) (hM : M ≠ 0) (x : ℝ) :
       intro k hk
       apply Finset.sum_congr rfl
       intro i hi
+      rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
       ring
     _ = (∑ k ∈ Finset.range (n + 1),
           (Nat.stirlingSecond n k : ℝ) * (M.descFactorial k : ℝ) * x ^ k) /
@@ -259,7 +199,8 @@ theorem sum_binomial_mul_div_pow (M n : ℕ) (hM : M ≠ 0) (x : ℝ) :
       congr 1
       apply Finset.sum_congr rfl
       intro k hk
-      rw [binomial_factorial_moment]
+      rw [sum_choose_mul_choose_mul_pow_mul_pow, add_sub_cancel, one_pow, mul_one,
+        Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
       ring
     _ = ∑ k ∈ Finset.range (n + 1), wfLineageProb M n k * x ^ k := by
       rw [Finset.sum_div]

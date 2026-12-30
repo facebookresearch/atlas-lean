@@ -10,12 +10,8 @@ Let $U\subseteq\mathbb C$ be [open](../../../Topology/topological-spaces/topolog
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that $fg$ is holomorphic on $U$ (Lebl, Proposition 2.2.4(ii)).
-- Prove that $(fg)'=f'g+fg'$ on $U$ (Lebl, Proposition 2.2.4(ii)).
+- [Differentiability of pointwise products on a set](../../complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/differentiability-of-pointwise-products.md): holomorphy of $fg$ on $U$.
+- [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md): the product rule at each $z\in U$.
 
 ## Sources
 

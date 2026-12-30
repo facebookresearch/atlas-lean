@@ -579,14 +579,14 @@ theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
 /-- Finite-grid categorical choice under exact-relative propensity
 error: for a nonempty index set, nonnegative exact propensities with
 positive total, `|a' r - a r| ≤ η * a r` for every `r`, and `0 ≤ η < 1`
-(the lower bound is implied by the other hypotheses and kept as part of
-the stated range), the grid law of the approximate propensities is
+(no separate `0 ≤ η` assumption is needed, since the other hypotheses already imply it),
+the grid law of the approximate propensities is
 within `R / 2^b + η` in total variation of the exact normalized law.
 Sums and comparisons are exact; rounded cumulative arithmetic is not
 covered. -/
 theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
     (η : ℝ) (ha : ∀ r, 0 ≤ a r) (ha0 : 0 < ∑ r, a r)
-    (_hη0 : 0 ≤ η) (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
+    (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
     MathlibExt.Probability.MarkovMixing.tvDist
       (gridLaw (b := b) a' (nonneg_of_rel_le a a' η ha hη1 hrel))
       (fun j => a j / (∑ r, a r)) ≤ (R : ℝ) / (2 ^ b : ℝ) + η := by

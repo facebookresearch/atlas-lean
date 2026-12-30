@@ -37,20 +37,19 @@ public section
 namespace MathlibExt.NumberTheory.DucciWanted
 
 open Polynomial in
--- Keep the source's bounds on `n1` and `c`; the support argument does not need them.
-set_option linter.unusedVariables false in
 /-- **Vanishing of Ducci coefficients modulo $p$.** For integers $N \ge 1$, $r \ge 0$ and $s \ge 1$
 write $a^{(N)}_{r,s} = \sum_{0 \le j \le r,\ j \equiv s - 1 \ (\mathrm{mod}\ N)} \binom{r}{j}$ for
-the Ducci coefficients of length $N$. Let $p$ be a prime, let $k \ge 0$ and $n_1 \ge 2$ be
-integers, and let $n = p^k n_1$. Let $c \ge 1$, and let $s$ be an integer with $1 \le s \le n$
-that is not of the form $b\,p^k + 1$ with $0 \le b < n_1$. Then
-$a^{(n)}_{c p^k, s} \equiv 0 \pmod{p}$.
+the Ducci coefficients of length $N$. Let $p$ be a prime, let $k$, $n_1$, and $c$ be natural
+numbers, let $n = p^k n_1$, and let $s$ be an integer with $1 \le s \le n$ that is not of the
+form $b\,p^k + 1$ with $0 \le b < n_1$. Then $a^{(n)}_{c p^k, s} \equiv 0 \pmod{p}$.
 
 Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
 Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-Lemma 3. -/
+Lemma 3.
+The source assumes $n_1 \ge 2$ and $c \ge 1$; the cases $n_1 \le 1$ and $c = 0$ are derived
+here. -/
 theorem ducciCoeff_vanish_mod (p k n1 c s : ℕ)
-    (hp : p.Prime) (hn1 : 2 ≤ n1) (hc : 1 ≤ c)
+    (hp : p.Prime)
     (hs1 : 1 ≤ s) (hs2 : s ≤ p ^ k * n1)
     (hs : ¬ ∃ b : ℕ, b < n1 ∧ s = b * p ^ k + 1) :
     ((ducciCoeff (p ^ k * n1) (c * p ^ k) s : ℤ) : ZMod p) = 0 := by

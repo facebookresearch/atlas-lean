@@ -20,6 +20,10 @@ Conventions: each property is considered separately, and the input is an arbitra
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
 - [Markov property of finitely presented groups](markov-property-of-fp-groups.md)
 - [Abelianness is a Markov property](abelianness-is-markov.md)
+- [Subgroups of nilpotent groups are nilpotent](../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/subgroups-of-nilpotent-groups-are-nilpotent.md)
+- [A group that embeds in a solvable group is solvable](../../../soluble-finite-groups/derived-series-and-solvability/a-group-embedding-in-a-solvable-group-is-solvable.md)
+- [Torsion-freeness under an injective monoid homomorphism](../../../semigroups-and-monoids/monoid-and-group-homomorphisms/torsion-freeness-under-an-injective-homomorphism.md)
+- [Nielsen–Schreier theorem](../../../free-groups/free-groups-and-actions-on-trees/nielsen-schreier-theorem.md)
 
 ## Expansion
 

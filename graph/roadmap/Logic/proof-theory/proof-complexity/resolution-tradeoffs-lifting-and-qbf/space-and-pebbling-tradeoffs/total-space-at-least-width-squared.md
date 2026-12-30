@@ -20,7 +20,7 @@ This is the total-space analogue of the inequality $\mathit{CSp}(\varphi \vdash 
 
 ## Depends on
 
-- [Variable space and total space of resolution refutations](variable-and-total-space.md)
+- [Total Space](../variable-and-total-space-of-resolution-refutatio/total-space-3.md)
 - [Width of a derivation](../../../../propositional-logic/resolution-size-and-width/derivation-width.md)
 
 ## Proof depends on

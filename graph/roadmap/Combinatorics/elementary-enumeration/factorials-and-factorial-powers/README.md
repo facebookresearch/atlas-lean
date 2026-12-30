@@ -9,6 +9,8 @@ To arrange $n+1$ distinct objects in order, choose the first object and permute 
 ## Statements
 
 - [The recursive factorial function](the-recursive-factorial-function.md) (`Nat.factorial`)
+- [Splitting a factorial at a falling factorial](factorial-mul-desc-factorial.md) (`Nat.factorial_mul_descFactorial`)
+- [Monotonicity of falling factorials](desc-factorial-le.md) (`Nat.descFactorial_le`)
 
 ## In Mathlib
 

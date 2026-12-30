@@ -46,13 +46,11 @@ universe u v
 
 noncomputable section
 
-namespace LubinTateAux
-
-section CoeffCongr
+namespace MvFormalGroup
 
 variable {R : Type*} [CommRing R] {τ : Type*}
 
-private theorem coeff_pow_congr {c c' : MvPowerSeries τ R} {n : ℕ}
+theorem coeff_pow_congr {c c' : MvPowerSeries τ R} {n : ℕ}
     (h : ∀ e : τ →₀ ℕ, e.degree ≤ n → coeff e c = coeff e c') {k : ℕ}
     {d : τ →₀ ℕ} (hd : d.degree ≤ n) :
     coeff d (c ^ k) = coeff d (c' ^ k) := by
@@ -73,13 +71,13 @@ private theorem coeff_pow_congr {c c' : MvPowerSeries τ R} {n : ℕ}
       exact Nat.le_add_left _ _
     rw [IH h1, h p.2 h2]
 
-private theorem coeff_pow_eq_zero_of_degree_lt {c : MvPowerSeries τ R}
+theorem coeff_pow_eq_zero_of_degree_lt {c : MvPowerSeries τ R}
     (hc : c.constantCoeff = 0) {l : ℕ} {d : τ →₀ ℕ} (hd : d.degree < l) :
     coeff d (c ^ l) = 0 :=
   coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast hd)
     (le_order_pow_of_constantCoeff_eq_zero l hc))
 
-private theorem coeff_finsuppProd_pow_eq_zero_of_degree_lt {σ' : Type*}
+theorem coeff_finsuppProd_pow_eq_zero_of_degree_lt {σ' : Type*}
     {c : σ' → MvPowerSeries τ R} (hc : ∀ j, (c j).constantCoeff = 0)
     {m : σ' →₀ ℕ} {d : τ →₀ ℕ} (hd : d.degree < m.degree) :
     coeff d (m.prod fun j l => c j ^ l) = 0 := by
@@ -93,7 +91,7 @@ private theorem coeff_finsuppProd_pow_eq_zero_of_degree_lt {σ' : Type*}
 
 
 
-private theorem coeff_mul_congr_right {u c c' : MvPowerSeries τ R} {K r : ℕ}
+theorem coeff_mul_congr_right {u c c' : MvPowerSeries τ R} {K r : ℕ}
     (hu : ∀ e : τ →₀ ℕ, e.degree < r → coeff e u = 0)
     (hcc : ∀ e : τ →₀ ℕ, e.degree ≤ K → coeff e c = coeff e c')
     {d : τ →₀ ℕ} (hd : d.degree ≤ K + r) :
@@ -123,7 +121,7 @@ private theorem coeff_prod_congr {ι : Type*} {a b : ι → MvPowerSeries τ R} 
   rw [nsmul_one]
   exact_mod_cast (by omega : d.degree < N + (s.card - 1))
 
-private theorem coeff_pow_sub_congr {c c' : MvPowerSeries τ R} {N : ℕ} (hN : 1 ≤ N)
+theorem coeff_pow_sub_congr {c c' : MvPowerSeries τ R} {N : ℕ} (hN : 1 ≤ N)
     (hc : c.constantCoeff = 0) (hc' : c'.constantCoeff = 0)
     (hcc : ∀ e : τ →₀ ℕ, e.degree < N → coeff e c = coeff e c') {l : ℕ}
     {d : τ →₀ ℕ} (hd : d.degree ≤ N + l - 2) :
@@ -132,7 +130,7 @@ private theorem coeff_pow_sub_congr {c c' : MvPowerSeries τ R} {N : ℕ} (hN : 
     (fun _ _ => hc) (fun _ _ => hc') (fun _ _ => hcc) (d := d) (by rwa [Finset.card_range])
   rwa [Finset.prod_const, Finset.prod_const, Finset.card_range] at h
 
-private theorem coeff_finsuppProd_pow_sub_congr {σ' : Type*} {c c' : σ' → MvPowerSeries τ R}
+theorem coeff_finsuppProd_pow_sub_congr {σ' : Type*} {c c' : σ' → MvPowerSeries τ R}
     {N : ℕ} (hN : 1 ≤ N)
     (hc : ∀ j, (c j).constantCoeff = 0) (hc' : ∀ j, (c' j).constantCoeff = 0)
     (hcc : ∀ j, ∀ e : τ →₀ ℕ, e.degree < N → coeff e (c j) = coeff e (c' j))
@@ -144,7 +142,9 @@ private theorem coeff_finsuppProd_pow_sub_congr {σ' : Type*} {c c' : σ' → Mv
     (by simpa only [Finset.card_sigma, Finset.card_range, ← Finsupp.degree_apply] using hd)
   simpa only [Finsupp.prod, Finset.prod_sigma, Finset.prod_const, Finset.card_range] using h
 
-end CoeffCongr
+end MvFormalGroup
+
+namespace LubinTateAux
 
 section LubinTate
 
@@ -241,7 +241,7 @@ private theorem coeff_finsuppProd_fvec_pow {d m : τ →₀ ℕ} (hdm : d.degree
     rw [Finsupp.degree_single] at he
     have := two_le_card (k := k)
     omega
-  have key := coeff_finsuppProd_pow_sub_congr (N := 2) (by norm_num)
+  have key := MvFormalGroup.coeff_finsuppProd_pow_sub_congr (N := 2) (by norm_num)
     (c := fvec p k τ) (c' := fun s => C (p : WittVector p k) * X s)
     constantCoeff_fvec constantCoeff_C_mul_X hcc (m := m) (d := d) (by omega)
   rw [key, finsuppProd_C_mul_X_pow, coeff_C_mul, coeff_monomial]
@@ -256,7 +256,7 @@ private theorem coeff_subst_fvec {θ : MvPowerSeries τ (WittVector p k)} {n : �
     rcases lt_trichotomy m.degree d.degree with hlt | heq | hgt
     · rw [hθ m (by omega), zero_smul]
     · rw [coeff_finsuppProd_fvec_pow heq.symm, ite_eq_right (Ne.symm hm), smul_zero]
-    · rw [coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hgt,
+    · rw [MvFormalGroup.coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hgt,
         smul_zero]
 
 end Leading
@@ -330,7 +330,7 @@ private theorem eq_of_comm {φ ψ : MvPowerSeries τ (WittVector p k)}
       intro e he
       rw [map_sub, IH e (by omega), sub_self]
     have hpow : coeff d (φ ^ Fintype.card k) = coeff d (ψ ^ Fintype.card k) :=
-      coeff_pow_sub_congr (N := n + 2) (by omega) hφ0 hψ0
+      MvFormalGroup.coeff_pow_sub_congr (N := n + 2) (by omega) hφ0 hψ0
         (fun e he => IH e (by omega)) (by have := two_le_card (k := k); omega)
     have hsub : coeff d (subst (fvec p k τ) φ) - coeff d (subst (fvec p k τ) ψ)
         = (p : WittVector p k) ^ (n + 2) * coeff d (φ - ψ) := by
@@ -453,7 +453,7 @@ private theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : �
     have hlin0 : ∀ e' : τ →₀ ℕ, e'.degree < 1 → coeff e' (approx c 0) = 0 :=
       fun e' he' => coeff_approx_zero_of_degree_ne_one c (by omega)
     rw [defect, map_sub, map_add, coeff_C_mul, coeff_subst_fvec hlin0 he,
-      coeff_pow_eq_zero_of_degree_lt (constantCoeff_approx c 0)
+      MvFormalGroup.coeff_pow_eq_zero_of_degree_lt (constantCoeff_approx c 0)
         (by have := two_le_card (k := k); omega), add_zero]
     rcases eq_zero_or_single_of_degree_le_one he with rfl | ⟨s, rfl⟩
     · rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_approx, mul_zero, mul_zero, sub_self]
@@ -470,7 +470,7 @@ private theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : �
     have hθ'0 : constantCoeff (θ + corr θ n) = 0 := by rw [map_add, hθ0, hκ0, add_zero]
 
     have hpow : coeff e ((θ + corr θ n) ^ Fintype.card k) = coeff e (θ ^ Fintype.card k) :=
-      coeff_pow_sub_congr (N := n + 2) (by omega) hθ'0 hθ0
+      MvFormalGroup.coeff_pow_sub_congr (N := n + 2) (by omega) hθ'0 hθ0
         (fun e' he' => by rw [map_add, hκ e' he', add_zero])
         (by have := two_le_card (k := k); omega)
     have hexp : coeff e (defect p k (θ + corr θ n))
@@ -529,13 +529,13 @@ private theorem coeff_defect_congr {θ θ' : MvPowerSeries τ (WittVector p k)} 
     coeff d (defect p k θ) = coeff d (defect p k θ') := by
   have hf : HasSubst (fvec p k τ) := hasSubst_fvec
   have hpow : coeff d (θ ^ Fintype.card k) = coeff d (θ' ^ Fintype.card k) :=
-    coeff_pow_congr h hd
+    MvFormalGroup.coeff_pow_congr h hd
   have hsub : coeff d (subst (fvec p k τ) θ) = coeff d (subst (fvec p k τ) θ') := by
     rw [← sub_eq_zero, ← map_sub, ← subst_sub hf, coeff_subst hf,
       finsum_eq_zero_of_forall_eq_zero]
     intro m
     rcases Nat.lt_or_ge d.degree m.degree with hlt | hge
-    · rw [coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hlt,
+    · rw [MvFormalGroup.coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hlt,
         smul_zero]
     · rw [map_sub, h m (by omega), sub_self, zero_smul]
   rw [defect, defect, map_sub, map_sub, map_add, map_add, coeff_C_mul, coeff_C_mul, h d hd, hpow,

@@ -54,10 +54,6 @@ section General
 
 variable {ι : Type*}
 
-private lemma eta {i : ι} {m : ℕ} {child : Fin (m + 1) → PerfectInfoGame ι}
-    (τ : Profile (.node i child)) : τ = .node i child (rootAction τ) (subtree τ) := by
-  cases τ; rfl
-
 private lemma leaf_eq (v : ι → ℝ) (s : (PerfectInfoGame.leaf v).Profile) : s = .leaf v := by
   cases s; rfl
 

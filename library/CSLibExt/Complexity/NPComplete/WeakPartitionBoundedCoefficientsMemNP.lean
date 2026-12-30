@@ -636,11 +636,10 @@ public theorem weakPartitionBoundedCoefficientsDec_mem_NP (K : ℕ) :
 -- The hypothesis `1 ≤ K` is not needed: `weakPartitionBoundedCoefficientsDec_mem_NP` proves the
 -- membership for every natural number `K`.
 set_option linter.unusedVariables false in
-/-- **WEAK PARTITION with coefficients bounded by `K` belongs to NP for every fixed positive
-integer `K`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time.
--/
-@[nolint unusedArguments]
-public theorem weakPartitionBoundedCoefficients_mem_NP (K : ℕ) (hK : 1 ≤ K) :
+/-- **WEAK PARTITION with coefficients bounded by `K` belongs to NP for every fixed `K : ℕ`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time (extending NP
+membership to `K = 0` is derived here). -/
+public theorem weakPartitionBoundedCoefficients_mem_NP (K : ℕ) :
     weakPartitionBoundedCoefficientsDec K ∈ Cslib.Complexity.NP :=
   weakPartitionBoundedCoefficientsDec_mem_NP K
 

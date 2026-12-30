@@ -1,5 +1,10 @@
 # Maintaining the graph
 
+Each page of the ATLAS graph states a mathematical result and links the Lean declaration
+that states it, once there is one. When the Lean changes, the graph has to follow. This
+guide shows how to sync the two, what to record when a declaration is wrong, repeated or in
+Mathlib, and how to check or repair merges of the graph's data files.
+
 ## The declarations sync
 
 `scripts/graph/sync_wiki.py declarations` adds docstring-based pages,
@@ -7,10 +12,13 @@ annotation rows and folder-page items for documented declarations lacking pages,
 keeping existing prose and never placing pages in a
 [card](cards.md#identity-and-membership).
 
-The [graph-sync batch](#graph-sync-batches) covers all Lean merged since the
-previous batch. A [graph PR](../contributing/working.md#lean-pull-requests-and-graph-pull-requests)
-that changes Lean must run the sync scoped to those changes and commit what
-it writes:
+In a Lean PR, run it only with `--check`, which writes nothing
+([Handing it in](../contributing/working.md#handing-it-in)), and fix only the errors it
+reports: missing pages belong to the next [graph-sync batch](#graph-sync-batches).
+Maintainers run `--check` on every integration before merging.
+
+A [graph PR](../contributing/working.md#lean-pull-requests-and-graph-pull-requests) that
+changes Lean also runs the sync itself, scoped to those changes, and commits what it writes:
 
 ```sh
 python scripts/graph/sync_wiki.py declarations --base "$(git merge-base origin/main HEAD)"
@@ -21,11 +29,7 @@ public or undeprecated since `--base`, list pages whose declaration's docstring
 was edited or removed and pages whose text no longer matches its docstring,
 and leave `graph/atlas.json` and `graph/coverage/README.md` to full
 runs (see `sync_wiki.py` docstring). On errors it writes nothing
-([Changed declarations](../contributing/working.md#changed-declarations));
-`--check` reports status without writing. Lean PRs fix only reported errors
-(missing pages belong to the batch). Authors run `--check`
-([Handing it in](../contributing/working.md#handing-it-in)); maintainers run
-it on every integration before merging.
+([Changed declarations](../contributing/working.md#changed-declarations)).
 
 ## Held declarations
 
@@ -41,9 +45,11 @@ no `object` and records under `org.atlas-wiki`:
 module-private or private by design; with several problems, the one in the
 statement. `issue` is the issue, or list of issues, that tracks the Lean fix; a
 declaration private by design has none, and its marker goes once the
-declaration is public. A held declaration gets no page, and no other row may
-link or hold it. Relink the page once every listed issue is fixed and the
-declaration states what the page does: restore its `object` and remove `held`.
+declaration is public.
+
+Keep the page and its row: the held declaration gets no page of its own, and no other row
+may link or hold it. Relink the page once every listed issue is fixed and the declaration
+states what the page does: restore its `object` and remove `held`.
 
 ## Duplicates
 
@@ -62,9 +68,8 @@ id.
 ## Mathlib-credited pages
 
 A page may credit a Mathlib-only result or concept needed for a card or as a
-planned page's prerequisite. In its row, in its own file
-([The data files](rules.md#the-data-files)), name Mathlib's repository in the
-Lean link and set Autoform's `mathlib` flag:
+planned page's prerequisite. In [its row](data.md#the-data-files), name
+Mathlib's repository in the Lean link and set Autoform's `mathlib` flag:
 
 ```json
 {"subject": [{"type": "generic", "uri": "../../roadmap/<folder>/<page>.md"}], "id": "af_...",
@@ -74,8 +79,8 @@ Lean link and set Autoform's `mathlib` flag:
 ```
 
 Autoform shows it as in Mathlib and never as a task; its page follows
-[Writing pages](rules.md#writing-pages) and commits no dependency section
-([What the tools own](rules.md#what-the-tools-own)).
+[Writing pages](pages.md#writing-pages) and commits no dependency section
+([What the tools own](data.md#what-the-tools-own)).
 
 - `mathlib: true` is required to credit Mathlib (without it, a Mathlib link is
   only a reference); a flagged row names exactly one Mathlib declaration and no
@@ -85,8 +90,8 @@ Autoform shows it as in Mathlib and never as a task; its page follows
   ATLAS Lean link with role `states`, or its sole ATLAS Lean link if none has
   a role. Other links are references; a foreign Lean link with role `states`
   means the page credits no ATLAS declaration.
-- Each page has one row, each row names an existing page, and each declaration
-  has one page. Folder rows credit nothing and have no `kind` or `status`.
+- Each page has one row, each row names an existing page, and each credited declaration has
+  exactly one page. Folder rows credit nothing and have no `kind` or `status`.
   The build stops on violations.
 
 `build the wiki` records a Mathlib registry; a page depends on a credited
@@ -108,7 +113,7 @@ each prerequisite the import did not link:
 ```
 
 A `pending` entry does not mean no page states it. Planned pages with `pending`
-entries are [nodes still to expand](rules.md#nodes-still-to-expand): mark them
+entries are [nodes still to expand](pages.md#nodes-still-to-expand): mark them
 `not_ready` and name the prerequisites a good expansion links in `## Expansion`.
 Complete them in place: when linking a prerequisite under
 `## Depends on` or `## Proof depends on`, remove its `pending` entry in the same
@@ -136,8 +141,7 @@ in graph PRs.
 Maintainers run `scripts/graph/graph_batch.py` (`make`, `verify`, `base`; see
 docstring for procedure, trailers, `--held` and `--merged`) from a clean,
 up-to-date checkout of upstream `main`, never a branch. A batch's PR needs no
-refresh: its rows and placements are files of their own
-([The data files](rules.md#the-data-files)), which git merges one entity at a
+refresh: git merges its [data files](data.md#the-data-files) one entity at a
 time, and a conflict on one is a real one, which a new batch resolves. For a
 sync outside a batch, write no `Graph-sync-through:` trailer. A reviewed
 `synced` line in `scripts/graph-batch-resolved.txt` records the state of `main`
@@ -154,14 +158,82 @@ From up-to-date `main`, run
 `python3 scripts/graph/graph_batch.py verify <head commit>` and read its
 output, not the editable PR description. Compare each page to check against its
 new docstring (mismatches get page-problem issues), each linked page against
-its declaration ([Writing pages](rules.md#writing-pages)), and each release
+its declaration ([Writing pages](pages.md#writing-pages)), and each release
 against the split PR it names.
+
+## Merges
+
+`python3 -I scripts/graph/fragments.py check --base BASE` also checks each
+merge commit since `BASE` on its own, so that a commit after a bad merge does
+not hide it. The required `check the graph` job runs it against a merge
+group's base commit, the commit a push moved `main` from, or a manual run's
+first parent.
+
+- A merge of two branches in [the data files](data.md#the-data-files) takes each
+  file from one of its parents. Git's rename detection, which pairs a deleted
+  file with a similar added one, could otherwise carry a change of one entity
+  onto another's file. A change the merge commit makes itself belongs in a
+  commit of its own.
+- A merge of a branch made before the cutover (the commit that split the
+  graph's combined files into the data files), and the cutover's own, holds
+  exactly what `fragments.py convert` writes: the branch's change since the
+  merge base, in the data files, and no combined file. So when the branch
+  changed any data, a merge that git committed without `convert` is refused,
+  even one that git made without a conflict. Run `convert` in a checkout of the
+  merge, `git add -A`, and amend the merge with `git commit --amend`. Where both
+  sides changed the same entity, no merge passes: undo the branch's change first, as
+  [A pull request from before the cutover](#a-pull-request-from-before-the-cutover) says.
+- An octopus merge, and a merge of a branch made before the cutover whose two
+  sides have more than one merge base, cannot be checked and are refused.
+- In a shallow or partial clone that lacks the history or an object the check
+  reads, it stops with exit 2 and says what to fetch;
+  `check --base BASE --missing` lists the objects it lacks. For a merge of a
+  branch made before the cutover it lists some of `main`'s data files only
+  once that branch's combined files are fetched: fetch what it lists until it
+  lists nothing.
 
 <!-- retired-paths:begin -->
 
+### A pull request from before the cutover
+
+The cutover is the commit that split the combined files,
+`graph/links/<Subject>.jsonl`, `scripts/taxonomy.json` and
+`docs/references.bib`, into [the data files](data.md#the-data-files). A branch made
+before it still changes the combined files, which `main` no longer has. Bring
+it up to date from its checkout:
+
+1. `git merge --no-commit origin/main`. The merge stays open even when git
+   merges cleanly, as it does when the branch deleted a whole combined file:
+   git sees that deletion and the cutover's as one change.
+2. `python3 -I scripts/graph/fragments.py convert --base "$(git merge-base HEAD MERGE_HEAD)"`
+   writes into the data files each row, placement and bibliography entry, and
+   the taxonomy's core, that the branch changed since the merge base, and
+   deletes the combined files the merge left. It finds the branch's side from
+   the merge itself, and replays the deletion of a whole combined file even
+   when git merged it cleanly. A change of a value's JSON type, `true` to
+   `1` say, is a change. Git's rename detection can pair a combined file with
+   a data file that reads alike and carry the branch's edit onto it: `convert`
+   puts such a file back as `main` has it. Where `main` changed an entity that
+   the branch changed too, or has a placement or entry whose name differs from
+   one of the branch's only in case, it writes nothing and names each such
+   conflict: stop there. For an entity both sides changed, abort the merge, undo
+   the branch's change of it and start again; make the change again after the merge.
+3. Resolve any conflict in other files. Then `git add -A` stages what `convert`
+   wrote and deleted, which resolves the merge's conflicts on the combined files.
+4. `python3 -I scripts/graph/fragments.py check --base origin/main` checks the
+   result; `git commit` then ends the merge.
+
+`convert` checks everything before it writes anything. It writes nothing when
+the result would not pass `check`, or when a file it would write or delete
+holds something git's merge did not put there, such as a note added to a
+combined file in conflict, an edit, staged or not, of a data file, or an
+executable bit set or cleared on either, staged or not: keep such an edit
+elsewhere, put the file back as git left it, mode and all, and run `convert`
+again.
+
 ## Rolling back the data files
 
-Should [the data files](rules.md#the-data-files) have to go back to the
+Should [the data files](data.md#the-data-files) have to go back to the
 combined files of before the cutover, one commit does it, from a checkout of
 `main`, keeping every change made since:
 

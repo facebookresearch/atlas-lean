@@ -149,14 +149,6 @@ def unitPullback {Y X : Scheme} (f : Y ⟶ X)
     (pullback E f).obj (ringUnit E X) ⟶ ringUnit E Y :=
   SheafOfModules.pullbackObjUnitToUnit (coefficientPushforward E f)
 
-/-- `unitPullback` is the adjoint of `unitPushforward`. -/
-theorem unitPullback_mate {Y X : Scheme} (f : Y ⟶ X)
-    [(pushforward E f).IsRightAdjoint] :
-    (pullbackPushforwardAdjunction E f).homEquiv _ _
-      (unitPullback E f) = unitPushforward E f :=
-  SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
-    (coefficientPushforward E f)
-
 /-- Global sections, as `E`-modules through the constant functions. -/
 def sections (X : Scheme) : ModuleSheaf E X ⥤ ModuleCat.{1} E :=
   underlying E X ⋙ AdicDerivedContracts.sections E X

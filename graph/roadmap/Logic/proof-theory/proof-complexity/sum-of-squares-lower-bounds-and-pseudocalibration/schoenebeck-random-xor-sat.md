@@ -9,7 +9,22 @@ Random sparse $3$-uniform hypergraphs are boundary expanders: every set of $s \l
 ## Depends on
 
 - [Refutation of random constraint satisfaction problems](random-csp-refutation.md)
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
+- [Degree-$d$ sum-of-squares (Lasserre) relaxation](../lasserre-hierarchy/sos-value.md)
+- [Degree-$d$ pseudo-expectation](../lasserre-hierarchy/pseudo-expectation.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+State the boundary-expansion bound for the random clause hypergraph and link it
+under `Proof depends on`. For each fixed density $\Delta$ in the statement,
+specify constants $a,b>0$ such that, with high probability over the $\Delta n$
+independent triples of distinct variables, every set of $s$ clause indices
+with $1\le s\le an$ has at least $bs$ variables occurring in exactly one of
+those clauses. Give the range and constants needed for the width argument in
+the proof sketch.
 
 ## Sources
 

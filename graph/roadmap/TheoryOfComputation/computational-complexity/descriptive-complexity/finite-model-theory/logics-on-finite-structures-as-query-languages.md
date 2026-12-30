@@ -4,13 +4,15 @@ This node covers the logics used in descriptive complexity as query languages on
 
 ESO and FO(TC) definability already have pages under descriptive complexity (Fagin's theorem and transitive closure logic).
 
+The definitions have pages of their own:
+
+- [First-order logic on finite structures and the queries it defines](first-order-logic-on-finite-structures.md)
+- [First-order logic with least fixed points on finite structures](first-order-logic-with-least-fixed-points-on-finite-structures.md)
+- [Binary encoding of ordered finite structures](binary-encoding-of-ordered-finite-structures.md)
+
 ## Expansion
 
-This node becomes ready once these prerequisites are stated, each over the existing finite-structure semantics:
-
-- Statement prerequisite: first-order logic on finite relational structures, with the Boolean query defined by a sentence (not yet stated)
-- Statement prerequisite: first-order logic with least fixed points, FO(LFP), on finite structures (not yet stated)
-- Statement prerequisite: the standard binary encoding of ordered finite structures, of length polynomial in the size of the universe, under which Boolean queries become languages (not yet stated)
+First compare the definitions of the three pages above with those of the two cited books.
 
 ## Sources
 

@@ -10,11 +10,6 @@ $$IG(A,B) = \prod_{K \in BP(A,B)} C_{|K|/2},$$
 
 the product over the $AB$-cycles $K$ with $|K|$ vertices.
 
-## Depends on
-
-- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
-- [Counting noncrossing perfect matchings](../../../../../Combinatorics/set-partitions/noncrossing-partitions/noncrossing-pair-partitions-and-the-catalan-count/card-nc-matching.md)
-
 ## Expansion
 
 *Necessity.* If a DCJ moved an intermediate genome $M$ strictly closer to $A$ without moving it away from $B$, the triangle inequality $d(A,B) \le d(A,M') + d(M',B) < d(A,M) + d(M,B) = d(A,B)$ would fail (Lemma 1). An optimal DCJ splits a cycle into two, and the two new edges never cross; crossing chords would allow a DCJ that uncrosses them and splits one $AM$-cycle without merging any $BM$-cycles, contradicting Lemma 1 (Lemma 2). *Sufficiency.* By induction on the number of chords, an $AB$-cycle with $2n$ vertices and $n$ non-crossing covering $M$-edges yields $AM$- and $BM$-cycle counts summing to $n+1$ (Lemma 3). Summing over the $c$ cycles gives $c_{AM} + c_{BM} = n + c$, hence $d(A,M) + d(M,B) = (n - c_{AM}) + (n - c_{BM}) = n - c = d(A,B)$ (Lemma 4). Choosing an intermediate genome therefore amounts to choosing independently, in each cycle, one non-crossing perfect matching of its vertices, which gives the Catalan product.

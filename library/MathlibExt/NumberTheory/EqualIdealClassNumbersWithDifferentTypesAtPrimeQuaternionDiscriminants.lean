@@ -651,9 +651,6 @@ private theorem tEq (i : Fin 34) : t i = tabT i := by
 private def pairT (i j : Fin 34) : Bool :=
   decide (p i < p j ∧ tabC i = tabC j ∧ tabT i ≠ tabT j)
 
-private theorem pairEq (i j : Fin 34) : pairC i j ↔ pairT i j = true := by
-  simp only [pairC, pairT, decide_eq_true_eq, cEq, tEq]
-
 private def pairB (i j : Fin 34) : Prop :=
   p i < p j ∧ tabC i = tabC j ∧ tabT i ≠ tabT j
 

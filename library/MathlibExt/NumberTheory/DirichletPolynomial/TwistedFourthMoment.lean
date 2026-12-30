@@ -173,6 +173,34 @@ private theorem small_square {N r : ℕ} {C U : ℝ} {c : ℕ → ℂ}
       5 * C * U * (1 + Real.log U) ^ (2 ^ r + 1 : ℕ) :=
   small_square_on hC hc hn hNU ((Nat.cast_nonneg N).trans hNU) le_rfl
 
+private theorem controlled_pow {N r : ℕ} {C : ℝ} {c : ℕ → ℂ} (hC : 0 ≤ C)
+    (hc : Controlled N r C c) (m : ℕ) (hm : 1 ≤ m) :
+    ∃ d, Controlled (N ^ m) (r * m + 2 * (m - 1)) (C ^ m) d ∧
+      ∀ t, value (N ^ m) d t = value N c t ^ m := by
+  induction m, hm using Nat.le_induction with
+  | base => exact ⟨c, by simpa using hc, by simp⟩
+  | succ m hm ih =>
+    obtain ⟨d, hd, he⟩ := ih
+    rw [pow_succ, pow_succ C, show r * (m + 1) + 2 * (m + 1 - 1) =
+      r * m + 2 * (m - 1) + r + 2 by rw [Nat.mul_succ]; omega]
+    exact ⟨_, coeff_control hd hc (pow_nonneg hC _) hC, fun t => by
+      rw [coeff_value, he, pow_succ]⟩
+
+/-- **Even moments of a finite Dirichlet polynomial.** Suppose $N,m$ are positive integers,
+$r$ is a nonnegative integer, $C,U$ are nonnegative, and $V$ majorizes $U$ and $N^m$.
+If $n|c_n|^2 \le C\tau(n)^r$ for $1 \le n \le N$, then the integral of the $2m$-th
+power of the absolute value of $\sum_{n \le N} c_n n^{-it}$ from $U/2$ to $U$ is at most
+$5 C^m V(1+\log V)^{2^{rm+2(m-1)}+1}$. -/
+public theorem even_moment_of_length_le {N m r : ℕ} {C U V : ℝ} {c : ℕ → ℂ}
+    (hn : 1 ≤ N) (hm : 1 ≤ m) (hlen : (N : ℝ) ^ m ≤ V) (hU : 0 ≤ U) (hUV : U ≤ V)
+    (hC : 0 ≤ C) (hc : Controlled N r C c) :
+    (∫ t in U / 2..U, ‖value N c t‖ ^ (2 * m)) ≤
+      5 * C ^ m * V * (1 + Real.log V) ^ (2 ^ (r * m + 2 * (m - 1)) + 1 : ℕ) := by
+  obtain ⟨d, hd, he⟩ := controlled_pow hC hc m hm
+  have h := small_square_on (pow_nonneg hC _) hd (Nat.one_le_pow m N hn)
+    (by simpa using hlen) hU hUV
+  simpa only [he, norm_pow, ← pow_mul, Nat.mul_comm m 2] using h
+
 /-- **Twisted fourth moment with a product-length majorant.** Let $M,K$ be positive
 integers, $r,s$ nonnegative integers and $C,D,U,V$ nonnegative reals with $U\le V$ and
 $MK^2\le V$. Let $A(t)=\sum_{m=1}^M c_m m^{-it}$ and $B(t)=\sum_{k=1}^K d_k k^{-it}$.

@@ -49,20 +49,20 @@ private theorem integral_endpoints (k : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     show Real.sqrt 5 * -k + 1 = 1 - k * Real.sqrt 5 by ring]
   field_simp [h₅, show (s : ℝ) + 1 ≠ 0 by positivity]
 
--- The integral is oriented, so the proof does not need the source's lower bound on k.
-set_option linter.unusedVariables false in
 /-- **Binomial sum of Fibonacci numbers as an integral.** Let $F \colon \mathbb{Z} \to \mathbb{R}$
 be a function whose value $F_m$ at every $m \ge 0$ is the $m$-th Fibonacci number (with $F_0 = 0$
 and $F_1 = 1$) and which satisfies $F_{m+2} = F_{m+1} + F_m$ for every integer $m$. Then for every
-real $k \ge 2$ and every integer $n \ge 1$,
+real $k$ and every integer $n \ge 1$,
 $$\sum_{i=0}^{n} (-1)^{n+1} \binom{n}{i} (k+1)^i (k-1)^{n-i} F_{n-2i}
   = n \int_{-k}^{k} (\sqrt{5}\, y + 1)^{n-1} \, dy.$$
 
 Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
 *Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Corollary 5.2 (`fq-2024-florez11012023-cor-5.2`). -/
+Article florez11012023, Corollary 5.2 (`fq-2024-florez11012023-cor-5.2`).
+The source assumes $k \ge 2$; the case of an arbitrary real $k$ (with oriented interval integral)
+is derived here. -/
 public theorem fib_binomial_sum_eq_integral (F : ℤ → ℝ) (hF : ∀ m : ℕ, F m = Nat.fib m)
-    (hrec : ∀ m : ℤ, F (m + 2) = F (m + 1) + F m) {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
+    (hrec : ∀ m : ℤ, F (m + 2) = F (m + 1) + F m) {k : ℝ} {n : ℕ} (hn : 1 ≤ n) :
     ∑ i ∈ range (n + 1), (-1) ^ (n + 1) * (n.choose i : ℝ) * (k + 1) ^ i * (k - 1) ^ (n - i) *
         F ((n : ℤ) - 2 * i) =
       n * ∫ y in -k..k, (Real.sqrt 5 * y + 1) ^ (n - 1) := by

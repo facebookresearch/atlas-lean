@@ -73,10 +73,13 @@ theorem radialHomotopyOn_euclideanSpace {m k : ℕ} {U : Opens (EuclideanSpace �
         radialHomotopyOn a
           (exteriorDerivative ℝ (EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m)) f) x =
           extendByZero f x.val - extendByZero f a := by
+  have hω1 : ContDiffOn ℝ 1 (extendByZero ω) U :=
+    ((isSmooth_iff_contDiffOn_extendByZero ω).mp hω).of_le (by exact_mod_cast le_top)
   refine ⟨fun x v => ?_, hs.isSmooth_radialHomotopyOn hω,
-    hs.exteriorDerivative_radialHomotopyOn_add hω,
-    hs.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero hω,
-    fun f hf x => hs.radialHomotopyOn_exteriorDerivative_eq_sub hf x⟩
+    hs.exteriorDerivative_radialHomotopyOn_add hω1,
+    hs.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero hω1,
+    fun f hf x => hs.radialHomotopyOn_exteriorDerivative_eq_sub
+      (((isSmooth_iff_contDiffOn_extendByZero f).mp hf).of_le (by exact_mod_cast le_top)) x⟩
   have hc := ((isSmooth_iff_contDiffOn_extendByZero ω).mp hω).continuousOn
   exact hs.radialHomotopy_apply hc x.2 v
 

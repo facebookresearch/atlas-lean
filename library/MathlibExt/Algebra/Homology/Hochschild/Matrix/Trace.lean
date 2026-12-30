@@ -54,21 +54,20 @@ attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 universe u v w z
 
-variable (k : Type u) [CommRing k]
-
 section TensorGenerators
 
-variable (A : Type v) [AddCommGroup A] [Module k A]
-  (M : Type w) [AddCommGroup M] [Module k M]
+variable (k : Type u) [CommSemiring k]
+  (A : Type v) [AddCommMonoid A] [Module k A]
+  (M : Type w) [AddCommMonoid M] [Module k M]
   (ι : Type z) [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Let k be a commutative ring, A, M and N be k-modules, ι a
+/-- Let k be a commutative semiring, A, M and N be k-modules, ι a
 finite index type and n ≥ 0. Two k-linear maps from
 Mat_ι(M) ⊗[k] Mat_ι(A)^⊗n to N are equal if they agree on every tensor
 (U₀·m) ⊗ (U₁·a₁) ⊗ ⋯ ⊗ (Uₙ·aₙ), where Uⱼ ∈ Mat_ι(k) and
 (U·x)ᵢⱼ = Uᵢⱼ • x. The carrier worlds of A, M, N and ι are independent. -/
-theorem matrix_tensor_ext [Finite ι] {N : Type*} [AddCommGroup N] [Module k N]
+theorem matrix_tensor_ext [Finite ι] {N : Type*} [AddCommMonoid N] [Module k N]
     {n : ℕ}
     {f g : Matrix ι ι M ⊗[k] TensorPower k n (Matrix ι ι A) →ₗ[k] N}
     (h : ∀ (U₀ : Matrix ι ι k) (m : M) (U : Fin n → Matrix ι ι k) (a : Fin n → A),
@@ -116,15 +115,11 @@ theorem matrix_tensor_ext [Finite ι] {N : Type*} [AddCommGroup N] [Module k N]
 
 end TensorGenerators
 
-variable (A : Type v) [Ring A] [Algebra k A]
-  (M : Type w) [AddCommGroup M] [Module k M]
-  [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M]
-  [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
-  (ι : Type z) [Fintype ι] [DecidableEq ι]
+section ScaledMul
 
-open scoped ModuleCat.Algebra.Hochschild.Matrix.Coefficients
+variable (k : Type u) [CommSemiring k] (A : Type v) [Semiring A] [Algebra k A]
+  (ι : Type z) [Fintype ι]
 
-omit [DecidableEq ι] in
 private theorem scaled_mul (U V : Matrix ι ι k) (a b : A) :
     (U.map (fun c => c • a)) * (V.map (fun c => c • b)) =
       (U * V).map (fun c => c • (a * b)) := by
@@ -133,6 +128,19 @@ private theorem scaled_mul (U V : Matrix ι ι k) (a b : A) :
   apply Finset.sum_congr rfl
   intro p _
   exact smul_mul_smul_comm _ _ _ _
+
+end ScaledMul
+
+variable (k : Type u) [CommRing k]
+
+variable (A : Type v) [Ring A] [Algebra k A]
+  (M : Type w) [AddCommGroup M] [Module k M]
+  [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M]
+  [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
+  (ι : Type z) [Fintype ι] [DecidableEq ι]
+
+open scoped ModuleCat.Algebra.Hochschild.Matrix.Coefficients
+
 omit [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k Aᵐᵒᵖ M] [Module Aᵐᵒᵖ M] in
 private theorem scaled_left (U V : Matrix ι ι k) (a : A) (m : M) :
     (U.map (fun c => c • a)) • (V.map (fun c => c • m)) =

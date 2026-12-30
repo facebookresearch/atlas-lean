@@ -14,7 +14,9 @@ $$L_R=\frac{A_1}2B(t)(1-R^4)\cos(\psi+\beta_{L1})+\frac{A_2}2B(t)R(1-R^8)\cos(2\
 
 $$L_\psi=\sigma B(t)-\frac{A_1}2B(t)\Bigl(\frac1R+R^3\Bigr)\sin(\psi+\beta_{L1})-\frac{A_2}2B(t)(1+R^8)\sin(2\psi+\beta_{L2}),$$
 
-for $0<R\le1$, where $Z_1=Re^{i\psi}$ is the first order parameter of the population. Solutions are considered only on the maximal time interval on which $0<R\le1$ (taken here).
+for $0<R\le1$, where $Z_1=Re^{i\psi}$ is the [first order parameter](first-order-parameter.md) of the population. Solutions are considered only on the maximal time interval on which $0<R\le1$ (taken here).
+
+On this nonempty interval $J$, maximal under extension of the trajectory with the same parameters and light input, we read the equations in integral form: for every $s,t\in J$ each right-hand side is integrable between $s$ and $t$ and its oriented integral from $s$ to $t$ equals the corresponding increment of $n$, $R$ or $\psi$ (equivalently, the trajectories are absolutely continuous on each compact subinterval and satisfy the equations almost everywhere).
 
 ## Context
 
@@ -23,14 +25,6 @@ The microscopic model behind it is $N$ all-to-all coupled phase oscillators
 $$\dot\varphi_i=\omega_i+\sqrt D\,\eta_i(t)+\frac KN\sum_{j=1}^N\sin(\varphi_j-\varphi_i+\beta)+B(t)Q(\varphi_i),\qquad Q(\varphi)=\sigma-A_1\sin(\varphi+\beta_{L1})-A_2\sin(2\varphi+\beta_{L2}),$$
 
 with white noise $\eta_i$ ($\langle\eta_i\rangle=0$, $\langle\eta_i(t)\eta_j(t')\rangle=2\delta(t-t')\delta_{ij}$) and Lorentzian frequencies of median $\omega_0$ and width $\gamma$. The source obtains the macroscopic model from the equations for the order parameters $Z_n=\frac1N\sum_je^{in\varphi_j}$ by a closure that slaves the higher order parameters to $Z_1$, the $m^2$ closure $R_n=R_1^{n^2}$, $\psi_n=n\psi_1$, as the same authors state it in their later article; the 2019 text writes it as $Z_n=Z_1^{n^2}$. The equations above are those of the source's Figure 1. The closure is an approximation that the source justifies for mostly synchronized populations, so the model is a reduction, not an exact consequence of the microscopic model. The source also gives a two-population version (ventral and dorsal clusters, light acting on the ventral one). The fits to human data and the comparisons with the van der Pol model are empirical.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

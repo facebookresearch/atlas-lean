@@ -27,10 +27,10 @@ In particular, $x(a)=z$ and $x'(t)=f(t,x(t))$ on $I$, with the derivative taken 
 - [A family of functions with a common Lipschitz constant is uniformly equicontinuous](../../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/lipschitz-family-is-uniformly-equicontinuous.md)
 - [Arzelà–Ascoli for curves on a compact interval](arzela-ascoli-for-curves-on-a-compact-interval.md)
 - [Integral equation defect of an Euler polygon](integral-equation-defect-of-an-euler-polygon.md)
-
-## Expansion
-
-Attach passage of a uniform limit through the interval integral in Teschl, §2.7, (2.76), p. 56, and the equivalence of the integral and differential equations in §2.2, (2.10)–(2.11), p. 36.
+- [Continuity on a compact uniform space implies uniform continuity](../../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Interval integrals under uniform convergence](interval-integrals-under-uniform-convergence.md)
+- [Derivative of a Picard iterate on a closed interval](derivative-of-a-picard-iterate.md)
+- [The integral equation for an ODE solution](integral-equation-for-an-ode-solution.md)
 
 ## Sources
 

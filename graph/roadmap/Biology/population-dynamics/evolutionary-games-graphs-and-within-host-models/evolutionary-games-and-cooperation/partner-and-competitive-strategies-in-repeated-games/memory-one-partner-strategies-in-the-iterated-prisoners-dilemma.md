@@ -2,20 +2,25 @@
 
 **Setting.** In each round of a repeated game two players choose $C$ or $D$; payoffs to player I are
 $R$ (mutual cooperation), $S$ (sucker), $T$ (temptation), $P$ (mutual defection), with
-$T > R > P > S$ and $2R > T + S$. With continuation probability (discount factor) $\delta < 1$, the
-expected payoffs are $\pi_I = g_I \cdot v$, $\pi_{II} = g_{II} \cdot v$, where $g_I = (R, S, T, P)$,
-$g_{II} = (R, T, S, P)$ and $v = (1 - \delta) \sum_{t \ge 0} \delta^t v(t)$ is the discounted mean
-distribution over the outcomes $(CC, CD, DC, DD)$. A **memory-one strategy**
+$T > R > P > S$ and $2R > T + S$. Each player's probability of cooperating may depend on the
+entire history. Given that history, the players choose independently. With continuation probability
+$0 \leq \delta < 1$, the expected payoffs are $\pi_I = g_I \cdot v$, $\pi_{II} = g_{II} \cdot v$, where
+$g_I = (R, S, T, P)$, $g_{II} = (R, T, S, P)$ and $v(t)$ is the distribution of the outcomes
+$(CC, CD, DC, DD)$ in round $t$. The discounted mean $v = (1 - \delta) \sum_{t \ge 0} \delta^t v(t)$
+has nonnegative entries summing to one.
+
+A **memory-one strategy**
 $p = (p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$ cooperates first with probability $p_0$ and afterwards with a
-probability depending only on the previous outcome. A strategy is **nice** if it is never the first to
-defect ($p_0 = p_{CC} = 1$ for memory-one).
+probability indexed by the previous outcome, with the player's own action written first. A strategy
+is **nice** if it is never the first to defect ($p_0 = p_{CC} = 1$ for memory-one).
 
 **Lemma (memory-one identity).** If player I uses $p$ and player II uses any strategy, then with
 $\tilde{p} = (p_{CC}, p_{CD}, p_{DC}, p_{DD})$ and $g_0 = (1, 1, 0, 0)$,
 
-$$(\delta \tilde{p} - g_0) \cdot v = -(1 - \delta) p_0 ;$$
+$$(\delta \tilde{p} - g_0) \cdot v = -(1 - \delta) p_0.$$
 
-without discounting, $(\tilde{p} - g_0) \cdot v = 0$ whenever the limiting mean distribution exists.
+Without discounting, if the means $\frac{1}{n+1}\sum_{t=0}^n v(t)$ converge to $v'$, then
+$(\tilde{p} - g_0) \cdot v' = 0$.
 
 **Definition.** A **partner strategy** is a nice strategy such that, whatever the co-player does,
 $\pi_I < R \Rightarrow \pi_{II} < R$. A partner strategy is a Nash equilibrium against itself, and every
@@ -34,29 +39,9 @@ $$B_1 = \delta (T - R) p_{DD} - \delta (R - P)(1 - p_{CD}) + (1 - \delta)(T - R)
 $$B_2 = \delta (T - R) p_{DC} - \delta (R - S)(1 - p_{CD}) + (1 - \delta)(T - R).$$
 
 **Corollary.** A memory-one partner strategy exists if and only if Grim $= (1, 0, 0, 0; 1)$ is one, that
-is, if and only if $\delta > \frac{T - R}{T - P}$. Tit-for-Tat is a partner strategy if and only if
-$\delta > \frac{T - R}{T - P}$ and $\delta > \frac{T - R}{R - S}$; win-stay lose-shift if and only if
-$\delta > \frac{T - R}{R - P}$ and $\delta > \frac{T - R}{T - S}$.
-
-## Depends on
-
-- [Is Strategy](../../../zero-determinant-strategies-in-iterated-games/is-strategy.md)
-
-## Proof depends on
-
-- [Press–Dyson determinant lemma](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
-
-## Expansion
-
-The lemma telescopes the probability that player I cooperates: $\delta q_I(t+1) - q_I(t) =
-(\delta \tilde{p} - g_0) \cdot v(t)$, and the discounted sum of the left side is $-(1 - \delta) p_0$. For a
-nice $p$, this identity and $\mathbf{1} \cdot v = 1$ express $v_{CD}$ through $v_{DC}$ and $v_{DD}$, and
-then $\pi_{II} \ge R$ becomes $B_2 v_{DC} + B_1 v_{DD} \ge 0$. Negative $B_1, B_2$ force
-$v_{DC} = v_{DD} = v_{CD} = 0$, so $\pi_I = \pi_{II} = R$. The two test strategies realize the extreme
-directions $v_{DD}$ and $v_{DC}$, which is why checking them suffices; both $B_i$ are minimized by
-$p_{CD} = p_{DC} = p_{DD} = 0$, so the unforgiving trigger strategy is the most effective enforcer of
-cooperation among memory-one strategies. The same identity underlies the Press-Dyson
-zero-determinant strategies.
+is, if and only if $\delta > \frac{T - R}{T - P}$. Tit-for-Tat $= (1, 0, 1, 0; 1)$ is a partner strategy
+if and only if $\delta > \frac{T - R}{T - P}$ and $\delta > \frac{T - R}{R - S}$; win-stay lose-shift
+$= (1, 0, 0, 1; 1)$ if and only if $\delta > \frac{T - R}{R - P}$ and $\delta > \frac{T - R}{T - S}$.
 
 ## Sources
 

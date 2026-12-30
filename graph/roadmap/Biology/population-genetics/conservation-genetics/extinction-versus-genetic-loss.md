@@ -1,6 +1,6 @@
 # Extinction versus genetic loss
 
-The [neutral clonal branching model](allele-loss-versus-extinction-in-a-neutral-two-t.md)
+The [neutral clonal branching model](allele-loss-and-population-extinction.md)
 distinguishes loss of a designated allele from extinction of the entire
 population and gives the probability of loss while another lineage survives.
 A neutral allele label alone does not encode adaptive potential in a

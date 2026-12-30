@@ -9,6 +9,7 @@ The partition calculus for colourings of the finite subsets of infinite cardinal
 - [Erdős–Rado theorem](erdos-rado-theorem.md)
 - [Erdős–Rado closure set](erdos-rado-closure-set.md)
 - [No homogeneous set of size $\kappa^+$ for a colouring of pairs from $2^\kappa$](negative-partition-relation-at-two-to-the-kappa.md)
+- [Every infinite ordinal carries an ω-Jónsson function](omega-jonsson-functions-exist.md)
 
 ## Related topics
 

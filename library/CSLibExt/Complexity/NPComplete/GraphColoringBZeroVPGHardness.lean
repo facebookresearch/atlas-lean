@@ -15,6 +15,8 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringBZeroVPGDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.EdgeLoop
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
@@ -2394,6 +2396,246 @@ private theorem reduceCol_range_three (x : List Bool) :
     refine ⟨_, _, rfl, (colGood_colSt φ).three_le, fun e he => ?_⟩
     exact (colGood_colSt φ).em_lt e (List.mem_reverse.1 he)
   · exact ⟨_, _, rfl, by omega, by decide⟩
+
+/-! ### Computing the grid representation itself -/
+
+-- At the first row the signal comes from a wire, and thereafter from the previous crossover.
+private def portY (a r : ℕ) := if r = a + 1 then 8 * a + 4 else 8 * (r - 1) + 6
+
+private def column (k a r d b : ℕ) : List Seg :=
+  ((List.range d).flatMap fun j => crossStepSegs k (r + j) (portY a (r + j))) ++
+    capStepSegs k b (portY a b)
+
+private def drawEdge (k u v : ℕ) : List Seg :=
+  let a := min u v
+  let b := max u v
+  column k a (a + 1) (b - a - 1) b
+
+private def drawing (n : ℕ) (es : List (ℕ × ℕ)) : List Seg :=
+  ((List.range n).map fun r => ((0, 8 * r + 4), (8 * es.length, 8 * r + 4))) ++
+    es.zipIdx.flatMap fun e => drawEdge e.2 e.1.1 e.1.2
+
+-- Track the actual list in the two state invariants, not just existence of a representation.
+private theorem drawEdge_spec {n M k u v : ℕ} {ss : List Seg} {E : List (ℕ × ℕ)}
+    (hs : ValidState n M k ss E) (hk : k < M) (hu : u < n) (hv : v < n) (hne : u ≠ v) :
+    (ss ++ drawEdge k u v).length = (oneEdge ss.length u v).1 ∧
+    ValidState n M (k + 1) (ss ++ drawEdge k u v) (E ++ (oneEdge ss.length u v).2) := by
+  simp only [drawEdge, oneEdge, ite_eq_right hne]
+  set a := min u v
+  set b := max u v
+  have hb : b < n := by omega
+  suffices ∀ (d r pv : ℕ) (s : List Seg) (es : List (ℕ × ℕ)), a < r → r + d = b →
+      ColState n M k a r pv (portY a r) s es →
+      let mid := crossLoop d s.length r pv
+      (s ++ column k a r d b).length = mid.1 + 3 ∧
+      ValidState n M (k + 1) (s ++ column k a r d b)
+        (es ++ (mid.2.2 ++ capEdges mid.1 b mid.2.1)) by
+    exact this _ _ _ _ _ (by omega) (by omega)
+      (by simpa [portY] using validState_to_colState hs (show a < n by omega))
+  intro d
+  induction d with
+  | zero =>
+    intro r pv s es har hr hs'
+    obtain rfl : r = b := by omega
+    simpa [column, crossLoop, capStepSegs_length] using capStep_preserve hs' hk hb har
+  | succ d ih =>
+    intro r pv s es har hr hs'
+    have step := crossStep_preserve hs' hk (by omega) har
+    rw [show 8 * r + 6 = portY a (r + 1) by simp [portY, ne_of_gt har]] at step
+    have next := ih (r + 1) _ _ _ (by omega) (by omega) step
+    have hcol : column k a r (d + 1) b =
+        crossStepSegs k r (portY a r) ++ column k a (r + 1) d b := by
+      simp only [column, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
+        Nat.add_zero, Nat.add_succ, Nat.succ_add, List.append_assoc]
+    have hlen : (s ++ crossStepSegs k r (portY a r)).length = s.length + 16 := by
+      simp [crossStepSegs_length]
+    simpa only [hcol, crossLoop, hlen, List.append_assoc] using next
+
+private theorem drawing_spec {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
+    (drawing n es).length = (target n es).1 ∧
+    ValidState n es.length es.length (drawing n es) (target n es).2.1 := by
+  have go (M : ℕ) (l : List (ℕ × ℕ)) (k : ℕ) (ss : List Seg) (E : List (ℕ × ℕ))
+      (hs : ValidState n M k ss E) (hk : k + l.length = M)
+      (hl : ∀ e ∈ l, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
+      let s := ss ++ (l.zipIdx k).flatMap fun e => drawEdge e.2 e.1.1 e.1.2
+      s.length = (allEdges ss.length l).1 ∧
+        ValidState n M M s (E ++ (allEdges ss.length l).2) := by
+    induction l generalizing k ss E with
+    | nil => simpa [allEdges, show k = M by simpa using hk] using hs
+    | cons e l ih =>
+      obtain ⟨hu, hv, hne⟩ := hl e (by simp)
+      simp only [List.length_cons] at hk
+      obtain ⟨hlen, hs'⟩ := drawEdge_spec hs (by omega) hu hv hne
+      have next := ih (k + 1) _ _ hs' (by omega) (fun e he => hl e (List.mem_cons_of_mem _ he))
+      dsimp only at next
+      rw [hlen] at next
+      simpa only [List.zipIdx_cons, List.flatMap_cons, allEdges, List.append_assoc] using next
+  simpa [drawing, target] using go es.length es 0 _ [] (validState_init n es.length) (by simp) hb
+
+open Cslib.Complexity.PolynomialEncoding
+
+private abbrev Tallies := List Bool × List (List Bool × List Bool)
+
+private def drawTallies (p : Tallies) :=
+  drawing p.1.length (p.2.map fun e => (e.1.length, e.2.length))
+
+-- Reframe the unary vertex count (state 0) and the two endpoints (states 1 and 2).
+-- The first component of each edge has one extra layer of delimiters.
+private def frameStep (q : Fin 3) (b : Bool) : Fin 3 × List Bool :=
+  if b then
+    let chunk := (delimit [true]).flatMap fun c => [true, c]
+    (q, if q = 1 then chunk.flatMap fun c => [true, c] else chunk)
+  else if q = 1 then (2, [true, false]) else (1, [false])
+
+private def frameGraph := StreamScan.scan frameStep (fun _ => []) 0
+
+private theorem poly_frameGraph : IsPolyTime frameGraph := StreamScan.polyScan _ _ _
+
+private def tally (n : ℕ) := List.replicate n true
+
+private theorem frameGraph_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
+    frameGraph (encodeE n es) = bitEncode (tally n, es.map fun e => (tally e.1, tally e.2)) := by
+  let run := StreamScan.scan frameStep (fun _ => [])
+  have single (q : Fin 3) (hq : q ≠ 1) (k : ℕ) (r : List Bool) :
+      run q (tally k ++ false :: r) = delimit (bitEncode (tally k)) ++ run 1 r := by
+    induction k with
+    | zero => simp [run, tally, StreamScan.scan, frameStep, hq, PolyRaw.encode_nil, delimit]
+    | succ k ih =>
+      rw [show tally (k + 1) = true :: tally k from List.replicate_succ, List.cons_append]
+      unfold run at *
+      rw [StreamScan.scan, show (frameStep q true).1 = q by rfl, ih, PolyRaw.encode_cons]
+      simp [frameStep, hq, PolyRaw.encode_bool, delimit]
+  have first (k : ℕ) (r t z : List Bool) (he : run 2 r = delimit t ++ z) :
+      run 1 (tally k ++ false :: r) = delimit (delimit (bitEncode (tally k)) ++ t) ++ z := by
+    induction k with
+    | zero =>
+      unfold run at *
+      simpa [tally, StreamScan.scan, frameStep, PolyRaw.encode_nil, delimit] using he
+    | succ k ih =>
+      rw [show tally (k + 1) = true :: tally k from List.replicate_succ, List.cons_append]
+      unfold run at *
+      rw [StreamScan.scan, PolyRaw.encode_cons]
+      simpa [frameStep, PolyRaw.encode_bool, delimit] using ih
+  unfold encodeE
+  change run 0 (tally n ++ false :: _) = _
+  rw [single 0 (by decide), PolyRaw.encode_pair]
+  apply congrArg (delimit (bitEncode (tally n)) ++ ·)
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    rw [List.map_cons, PolyRaw.encode_cons, PolyRaw.encode_pair, List.flatMap_cons,
+      List.append_assoc, List.cons_append, List.append_assoc, List.singleton_append]
+    apply first e.1
+    rw [← ih]
+    exact single 2 (by decide) e.2 _
+
+section
+open PolyRaw
+
+private theorem poly_portY {α : Type} [BitstringEncoding α] {a r : α → ℕ}
+    (ha : PolyRaw a) (hr : PolyRaw r) : PolyRaw (fun x => portY (a x) (r x)) := by
+  refine (PolyRaw.ite ((hr.pair (ha.natAdd (const 1))).comp natEq)
+    (((const 8).natMul ha).natAdd (const 4))
+    (((const 8).natMul (hr.natSub (const 1))).natAdd (const 6))).congr ?_
+  intro x
+  simp [portY]
+
+private theorem poly_cross {α : Type} [BitstringEncoding α] {k r y : α → ℕ}
+    (hk : PolyRaw k) (hr : PolyRaw r) (hy : PolyRaw y) :
+    PolyRaw (fun x => crossStepSegs (k x) (r x) (y x)) := by
+  have hx := (const 8).natMul hk
+  have hz := (const 8).natMul hr
+  have hlink := ((hx.natAdd (const 7)).pair hy).pair
+    ((hx.natAdd (const 7)).pair (hz.natAdd (const 2)))
+  let shift (x : α) (p : ℕ × ℕ) := (8 * k x + p.1, 8 * r x + p.2)
+  have hp {p : α × Seg → ℕ × ℕ} (h : PolyRaw p) :
+      PolyRaw (fun q => shift q.1 (p q)) :=
+    ((fst.comp hx).natAdd (h.comp fst)).pair ((fst.comp hz).natAdd (h.comp snd))
+  have core := listMap (h := fun _ : α => crossCoreSegs 0 0)
+    (f := fun x s => (shift x s.1, shift x s.2)) (const _) ((hp snd_fst).pair (hp snd_snd))
+  exact (hlink.cons (hlink.cons core)).congr fun _ => rfl
+
+private theorem poly_drawEdge : PolyRaw (fun p : (List Bool × List Bool) × ℕ =>
+    drawEdge p.2 p.1.1.length p.1.2.length) := by
+  have hu : PolyRaw (fun p : (List Bool × List Bool) × ℕ => p.1.1.length) :=
+    (fst.comp fst).comp length
+  have hv : PolyRaw (fun p : (List Bool × List Bool) × ℕ => p.1.2.length) :=
+    (fst.comp snd).comp length
+  have hlt := (hu.pair hv).comp natLt
+  have ha : PolyRaw (fun p : (List Bool × List Bool) × ℕ => min p.1.1.length p.1.2.length) :=
+    (PolyRaw.ite hlt hu hv).congr fun p => by simp; split <;> omega
+  have hb : PolyRaw (fun p : (List Bool × List Bool) × ℕ => max p.1.1.length p.1.2.length) :=
+    (PolyRaw.ite hlt hv hu).congr fun p => by simp; split <;> omega
+  have hd := PolyRaw.range ((hb.natSub ha).natSub (const 1)) Polynomial.X fun p => by
+    have := length_le_encode_list p.1.1
+    have := length_le_encode_list p.1.2
+    simp only [Polynomial.eval_X, encode_prod, List.length_append, length_delimit]
+    omega
+  unfold drawEdge column
+  apply PolyRaw.append
+  · apply PolyRaw.listFlatMap hd
+    have hr := (fst.comp (ha.natAdd (const 1))).natAdd (snd (β := ℕ))
+    exact poly_cross (fst.comp snd) hr (poly_portY (fst.comp ha) hr)
+  · have hy := poly_portY ha hb
+    have hx : PolyRaw (fun p : (List Bool × List Bool) × ℕ => 8 * p.2 + 7) :=
+      ((const 8).natMul snd).natAdd (const 7)
+    have hz := ((const 8).natMul hb).natAdd (const 4)
+    have link := (hx.pair hy).pair (hx.pair (hy.natAdd (const 1)))
+    exact link.cons (link.cons (((hx.pair (hy.natAdd (const 1))).pair (hx.pair hz)).singleton))
+
+private theorem poly_drawTallies : PolyRaw drawTallies := by
+  have hm : PolyRaw (fun p : Tallies × ℕ => p.1.2.length) := (fst.comp snd).comp length
+  have hr : PolyRaw (fun p : Tallies × ℕ => 8 * p.2 + 4) :=
+    ((const 8).natMul snd).natAdd (const 4)
+  have hw := listMap (h := fun p : Tallies => List.range p.1.length)
+    (f := fun p r => ((0, 8 * r + 4), (8 * p.2.length, 8 * r + 4))) (fst.comp rangeLength)
+    (((const 0).pair hr).pair (((const 8).natMul hm).pair hr))
+  have he := listFlatMapIdx (h := fun p : Tallies => p.2)
+    (f := fun _ e => drawEdge e.2 e.1.1.length e.1.2.length) snd (snd.comp poly_drawEdge)
+  refine (hw.append he).congr fun p => ?_
+  simp [drawTallies, drawing, List.zipIdx_map, List.flatMap_map]
+
+end
+
+/-- **SAT reduces to three-colorability with a supplied grid drawing.** A polynomial-time map
+outputs a list of ordered horizontal or vertical grid segments whose intersection graph is
+three-colorable exactly for yes-instances of SAT. Segments may coincide or consist of one point. -/
+public theorem exists_poly_gridDrawing :
+    ∃ F : List Bool → List Bool, IsPolyTime F ∧ ∀ x, ∃ s : List ((ℕ × ℕ) × (ℕ × ℕ)),
+      F x = bitEncode s ∧ (∀ t ∈ s, t.1 ≤ t.2 ∧ (t.1.1 = t.2.1 ∨ t.1.2 = t.2.2)) ∧
+      (satDec x = true ↔
+        (SimpleGraph.fromRel fun i j : Fin s.length =>
+          (Set.Icc (s.get i).1 (s.get i).2 ∩
+            Set.Icc (s.get j).1 (s.get j).2).Nonempty).Colorable 3) := by
+  obtain ⟨F, hF, henc⟩ := poly_drawTallies
+  refine ⟨F ∘ frameGraph ∘ reduceCol, (isPolyTime_reduceCol.comp poly_frameGraph).comp hF,
+    fun x => ?_⟩
+  obtain ⟨n, es, he, -, hb⟩ := reduceCol_range_three x
+  obtain ⟨hlen, hs⟩ := drawing_spec hb
+  refine ⟨drawing n es, ?_, ?_, ?_⟩
+  · simp [he, frameGraph_encodeE, henc, drawTallies, tally, List.map_map, Function.comp_def]
+  · intro t ht
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp ht
+    exact hs.hvalid i hi
+  · rw [satDec_eq_col3Dec_reduceCol, he, col3Dec_encodeE_eq_true, and_iff_right
+        (show ∀ e ∈ es, e.1 < n ∧ e.2 < n from fun e h => ⟨(hb e h).1, (hb e h).2.1⟩),
+        ← colorable_target_iff hb]
+    refine SimpleGraph.colorable_congr ⟨finCongr hlen.symm, ?_⟩
+    intro i j
+    rw [SimpleGraph.fromRel_adj, (finCongr hlen.symm).injective.ne_iff, GraphColoring.Graph,
+      edgeGraph, SimpleGraph.fromRel_adj, icc_inter_nonempty_iff_segHit,
+      icc_inter_nonempty_iff_segHit]
+    refine and_congr_right fun hij => ?_
+    have ij : i.val ≠ j.val := fun h => hij (Fin.ext h)
+    have ord := hs.hedges
+    rcases lt_or_gt_of_ne ij with h | h
+    · have hn : (j.val, i.val) ∉ (target n es).2.1 := fun he => (ord _ he).1.not_ge h.le
+      rw [or_iff_left hn, segHit_symm, or_self, segHit_symm]
+      exact hs.hmatch i.val j.val (by omega) (by omega) h
+    · have hn : (i.val, j.val) ∉ (target n es).2.1 := fun he => (ord _ he).1.not_ge h.le
+      rw [or_iff_right hn, segHit_symm, or_self]
+      exact hs.hmatch j.val i.val (by omega) (by omega) h
 
 /-- **SAT reduces to GRAPH K-COLORABILITY ON B₀-VPG GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

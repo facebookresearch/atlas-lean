@@ -36,14 +36,6 @@ open MathlibExt.AlgebraicGeometry.MonoidSheafCharts
 
 universe u
 
-/-- Pull actual monoidal/cartesian DF comparisons along the fixed native functors. -/
-def_wanted dfComparisonPullback
-    [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
-    (I : NativeDFImages.{u}) (Y Z : Scheme.{u}) (f : Y ⟶ Z)
-    (M N : DeligneFaltingsSheaves.MonoidSheaf Z) (k : M ⟶ N)
-    (P : Structure M) (Q : Structure N) (h : ComparisonAlong k P Q) :
-    PullbackComparison I f k P Q h
-
 /-- The actual root stack over every parameter base Y, with all native family maps. -/
 def_wanted denominatorRootStack
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]

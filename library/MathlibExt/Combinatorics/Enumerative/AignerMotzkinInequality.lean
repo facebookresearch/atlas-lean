@@ -449,8 +449,6 @@ private lemma Mot_val0 : Mot 0 = 1 := by decide
 private lemma Mot_val1 : Mot 1 = 1 := by decide
 private lemma Mot_val2 : Mot 2 = 2 := by decide
 private lemma Mot_val3 : Mot 3 = 4 := by decide
-private lemma Mot_val4 : Mot 4 = 9 := by decide
-
 private noncomputable def rat (n : ℕ) : ℚ := (Mot (n + 1) : ℚ) / (Mot n : ℚ)
 
 private lemma rat_pos (n : ℕ) : 0 < rat n := by

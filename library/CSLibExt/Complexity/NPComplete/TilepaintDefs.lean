@@ -18,8 +18,8 @@ public import Mathlib.Data.Fintype.Card
 /-!
 # TILEPAINT: definitions
 
-The definitions that the statement of `WantedExt.Complexity.NPComplete.TilepaintWanted` uses,
-moved here unchanged so that its proof can import them.
+The definitions that the two halves of the NP-completeness of TILEPAINT use: membership in NP
+(`tilepaint_mem_NP`) and the reduction from SAT (`satDec_polyManyOneRed_tilepaint`).
 
 A tile is a set of cells connected through orthogonally adjacent cells of the same tile. The
 grid with `h` rows and `w` columns is Mathlib's grid graph `pathGraph h □ pathGraph w` on

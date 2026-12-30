@@ -408,7 +408,6 @@ public theorem transform_eq_of_common {ι κ : Type*} [Fintype κ]
     [DecidableEq κ] {Λ : Matrix ι κ ℝ} {ν : ι → ℝ}
     {U₁ U₂ : Matrix κ κ ℝ} {β₁ β₂ : κ → ℝ}
     (hΛ : Function.Injective Λ.mulVec)
-    (_hU₁ : IsUnit U₁.det) (_hU₂ : IsUnit U₂.det)
     (hU : Λ * U₁ = Λ * U₂)
     (hβ : ν + Λ *ᵥ β₁ = ν + Λ *ᵥ β₂) :
     U₁ = U₂ ∧ β₁ = β₂ := by
@@ -432,11 +431,11 @@ public theorem transformedMeans_agree_iff_of_common {ι κ : Type*}
     [Fintype κ] [DecidableEq κ] (Λ : Matrix ι κ ℝ) (ν : ι → ℝ)
     (a₁ a₂ β₁ β₂ : κ → ℝ) (U₁ U₂ : Matrix κ κ ℝ)
     (hΛ : Function.Injective Λ.mulVec)
-    (hU₁ : IsUnit U₁.det) (_hU₂ : IsUnit U₂.det)
+    (hU₁ : IsUnit U₁.det)
     (hU : Λ * U₁ = Λ * U₂)
     (hβ : ν + Λ *ᵥ β₁ = ν + Λ *ᵥ β₂) :
     U₁⁻¹ *ᵥ (a₁ - β₁) = U₂⁻¹ *ᵥ (a₂ - β₂) ↔ a₁ = a₂ := by
-  obtain ⟨rfl, rfl⟩ := transform_eq_of_common hΛ hU₁ _hU₂ hU hβ
+  obtain ⟨rfl, rfl⟩ := transform_eq_of_common hΛ hU hβ
   have hInvDet : IsUnit U₁⁻¹.det := Matrix.isUnit_nonsing_inv_det _ hU₁
   have hInvUnit : IsUnit U₁⁻¹ := (Matrix.isUnit_iff_isUnit_det _).mpr hInvDet
   have hInvInj : Function.Injective U₁⁻¹.mulVec :=

@@ -117,6 +117,25 @@ public theorem regularCubicOverlinedCount_zero {l : ℕ} (hl : 1 ≤ l) :
     constantCoeff_qEulerProduct (by omega : 1 ≤ 4 * l), one_pow, one_mul, mul_one] at h
   simpa using h
 
+/-- For every positive integer $k$, the Euler product $f_k = \prod_{m\ge1}(1-q^{km})$
+is a unit in the ring of integer power series. -/
+public lemma qEulerProduct_isUnit (k : ℕ) (hk : 0 < k) : IsUnit (𝔣 k) := by
+  rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
+  exact isUnit_one
+
+/-- For each positive integer $k$, reducing the Euler product $f_{2k}$ coefficientwise
+modulo two gives the square of the reduction of $f_k$, where $f_d=\prod_{m\ge1}(1-q^{dm})$.
+
+Source: [P. Buragohain and N. Saikia, *Some New Congruences for ℓ-Regular Cubic Partitions
+with Odd Parts Overlined* (Lemma 4, (16), $p=2$, $k=1$)][buragohainSaikia2024]. -/
+public lemma map_qEulerProduct_double_zmod_two (k : ℕ) (hk : 0 < k) :
+    map (Int.castRingHom (ZMod 2)) (𝔣 (2 * k)) = map (Int.castRingHom (ZMod 2)) (𝔣 k) ^ 2 := by
+  rw [← map_pow]
+  ext n
+  simp only [coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
+  simpa [Nat.mul_comm] using (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
+    Nat.prime_two hk (by decide) (by decide) (by decide) n).symm
+
 namespace regularCubicOverlinedCount_four_prime_mod_four
 
 private lemma twist_even (k : ℕ) (hk : k ≠ 0) :
@@ -130,18 +149,6 @@ private lemma twist_even (k : ℕ) (hk : k ≠ 0) :
   · simp
 
 private abbrev reduce := PowerSeries.map (Int.castRingHom (ZMod 2))
-
-private lemma reduce_double (k : ℕ) (hk : 0 < k) : reduce (𝔣 (k * 2)) = reduce (𝔣 k) ^ 2 := by
-  rw [← map_pow]
-  ext n
-  simp only [coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
-  simpa using (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n).symm
-
-/-- For $k \ge 1$, the Euler product $f_k$ is a unit in the ring of integer power series. -/
-private lemma qEulerProduct_isUnit {k : ℕ} (hk : 1 ≤ k) : IsUnit (𝔣 k) := by
-  rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
-  exact isUnit_one
 
 private lemma four_series : 𝔣 1 ^ 2 * 𝔣 8 * regularCubicOverlinedSeries 4 = 𝔣 2 * 𝔣 4 * 𝔣 16 := by
   have h := regularCubicOverlinedCount_generatingFunction (l := 4) (by decide)
@@ -211,12 +218,16 @@ private lemma base_coeff (n : ℕ) :
     linear_combination heo - 2 * hH
   -- Modulo two, each Euler product with dyadic index is a power of the same series.
   let F := reduce (𝔣 1)
-  have hnz : F ≠ 0 := ((qEulerProduct_isUnit le_rfl).map reduce).ne_zero
-  have r2 : reduce (𝔣 2) = F ^ 2 := reduce_double 1 (by decide)
-  have r4 : reduce (𝔣 4) = F ^ 4 := by rw [reduce_double 2 (by decide), r2, ← pow_mul]
-  have r8 : reduce (𝔣 8) = F ^ 8 := by rw [reduce_double 4 (by decide), r4, ← pow_mul]
-  have r16 : reduce (𝔣 16) = F ^ 16 := by rw [reduce_double 8 (by decide), r8, ← pow_mul]
-  have r32 : reduce (𝔣 32) = F ^ 32 := by rw [reduce_double 16 (by decide), r16, ← pow_mul]
+  have hnz : F ≠ 0 := ((qEulerProduct_isUnit 1 one_pos).map reduce).ne_zero
+  have r2 : reduce (𝔣 2) = F ^ 2 := map_qEulerProduct_double_zmod_two 1 (by decide)
+  have r4 : reduce (𝔣 4) = F ^ 4 := by
+    rw [map_qEulerProduct_double_zmod_two 2 (by decide), r2, ← pow_mul]
+  have r8 : reduce (𝔣 8) = F ^ 8 := by
+    rw [map_qEulerProduct_double_zmod_two 4 (by decide), r4, ← pow_mul]
+  have r16 : reduce (𝔣 16) = F ^ 16 := by
+    rw [map_qEulerProduct_double_zmod_two 8 (by decide), r8, ← pow_mul]
+  have r32 : reduce (𝔣 32) = F ^ 32 := by
+    rw [map_qEulerProduct_double_zmod_two 16 (by decide), r16, ← pow_mul]
   have rA : reduce A = F ^ 12 := by
     have ha := congrArg reduce hA
     simp only [N, map_mul, map_pow, r2, r4, r8, r16] at ha
@@ -526,8 +537,7 @@ private theorem signed_theta_euler_quotient (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 
       expand_qEulerProduct 9 1 (by decide) (by decide)] using
       congrArg (expand 9 (by decide)) hS
   have hunit : IsUnit (𝔣 2 * 𝔣 18) :=
-    (regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 2) (by decide)).mul
-      (regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 18) (by decide))
+    (qEulerProduct_isUnit 2 (by decide)).mul (qEulerProduct_isUnit 18 (by decide))
   apply mul_left_cancel₀ hunit.ne_zero
   calc
     _ = (S * 𝔣 2) * 𝔣 4 * 𝔣 18 * mk (regularCubicOverlinedCount 9) := by ring
@@ -540,10 +550,8 @@ private theorem signed_theta_reduce_two (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 𝔣
     PowerSeries.map (Int.castRingHom (ZMod 2)) S = 1 := by
   let red := PowerSeries.map (Int.castRingHom (ZMod 2))
   have h2 : red (𝔣 2) = red (𝔣 1) ^ 2 :=
-    regularCubicOverlinedCount_four_prime_mod_four.reduce_double 1 (by decide)
-  apply mul_right_cancel₀
-    ((regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 2)
-      (by decide)).map red).ne_zero
+    map_qEulerProduct_double_zmod_two 1 (by decide)
+  apply mul_right_cancel₀ ((qEulerProduct_isUnit 2 (by decide)).map red).ne_zero
   have h := congrArg red hS
   simpa only [map_mul, map_pow, ← h2, one_mul] using h
 

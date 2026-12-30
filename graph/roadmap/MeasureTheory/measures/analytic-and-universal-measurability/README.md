@@ -1,6 +1,6 @@
 # Analytic sets and universal measurability
 
-This card collects analytic sets, the universal σ-algebra and universally measurable maps, lower and upper semianalytic functions and universally measurable stochastic kernels, and the results on them used for measurable selection and dynamic programming over spaces of probability measures: images and preimages of analytic sets, the projection theorem, integration of semianalytic functions, selection theorems, the universal measurability of analytic sets, Borel modifications and the composition of kernels.
+This card collects analytic sets, the universal σ-algebra, universally measurable maps and universally measurable stochastic kernels, and the results on them used for measurable selection and dynamic programming over spaces of probability measures: images and preimages of analytic sets, the projection theorem, integration of semianalytic functions, selection theorems, the universal measurability of analytic sets, Borel modifications and the composition of kernels.
 
 ## Idea
 
@@ -10,7 +10,6 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 
 - [Universal σ-algebra and universally measurable maps](universal-sigma-algebra.md)
 - [Analytic sets](analytic-set.md)
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
 - [Sums of upper semianalytic functions](sums-of-upper-semianalytic-functions.md)
 - [Universally measurable stochastic kernels](universally-measurable-stochastic-kernels.md)
 - [Borel measurability of a stochastic kernel from a generating class](borel-measurability-of-stochastic-kernels.md)

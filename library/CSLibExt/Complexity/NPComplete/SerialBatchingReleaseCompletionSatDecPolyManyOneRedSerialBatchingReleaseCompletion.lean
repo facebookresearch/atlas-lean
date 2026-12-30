@@ -448,14 +448,9 @@ private theorem weights_length (xs : List ℕ) : (weights xs).length = 2 * xs.le
   simp [weights]
   omega
 
-private theorem sum_replicate_nat (n B : ℕ) : (List.replicate n B).sum = n * B := by
-  induction n with
-  | zero => simp
-  | succ n ih => simp [List.replicate_succ, ih, Nat.succ_mul, Nat.add_comm]
-
 private theorem weights_sum (xs : List ℕ) :
     (weights xs).sum = capacity xs.length xs.sum + remainder xs.length xs.sum := by
-  simp only [weights, List.sum_cons, List.sum_append, sum_shift, sum_replicate_nat,
+  simp only [weights, List.sum_cons, List.sum_append, sum_shift, List.sum_replicate_nat,
     capacity, remainder]
   ring
 
@@ -479,7 +474,7 @@ private theorem weights_partition (xs : List ℕ) :
       obtain ⟨s, hs', rfl⟩ := List.sublist_map_iff.mp hu
       obtain ⟨d, _, rfl⟩ := List.sublist_replicate_iff.mp hv
       simp only [List.length_append, List.length_map, List.length_replicate] at hn
-      simp only [List.sum_append, sum_shift, sum_replicate_nat, capacity] at hs
+      simp only [List.sum_append, sum_shift, List.sum_replicate_nat, capacity] at hs
       have hmul := congrArg (· * base xs.sum) hn
       rw [Nat.add_mul] at hmul
       exact ⟨s, hs', by omega⟩
@@ -492,7 +487,7 @@ private theorem weights_partition (xs : List ℕ) :
     refine ⟨s.map (fun a => base xs.sum + 2 * a) ++ List.replicate d (base xs.sum),
       (List.Sublist.append (hs.map _) (List.sublist_replicate_iff.mpr
         ⟨d, Nat.sub_le .., rfl⟩)).cons _, by simpa, ?_⟩
-    simp only [List.sum_append, sum_shift, sum_replicate_nat, capacity]
+    simp only [List.sum_append, sum_shift, List.sum_replicate_nat, capacity]
     have hmul := congrArg (· * base xs.sum) hd
     rw [Nat.add_mul] at hmul
     omega

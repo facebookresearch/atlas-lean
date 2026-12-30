@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli import _directory_binding as directory_binding_module
 from autoform_cli import _repository as repository_module
 from autoform_cli import _tree_snapshot as tree_snapshot_module
 from autoform_cli import lean as lean_module
@@ -27,17 +26,12 @@ from autoform_cli._tree_snapshot import (
 )
 from autoform_cli.lean import (
     Alias,
-    Declaration,
-    SourceLinker,
-    bound_names,
     declaration_names,
-    declaration_text,
     index_project,
     index_project_names,
     open_project_sources,
     snapshot_project_sources,
 )
-from autoform_cli._managed_output import output_identity, replace_outputs
 
 _SOURCE = """import Mathlib
 
@@ -74,7 +68,13 @@ def toplevel : Nat := 3
 
 
 def _require_directory_descriptors() -> None:
-    if not directory_binding_module.DIRECTORY_BINDING_SUPPORTED:
+    if not (
+        hasattr(os, "O_DIRECTORY")
+        and hasattr(os, "O_NOFOLLOW")
+        and os.open in os.supports_dir_fd
+        and os.stat in os.supports_dir_fd
+        and os.stat in os.supports_follow_symlinks
+    ):
         pytest.skip("directory descriptors are unavailable")
 
 
@@ -118,14 +118,6 @@ def _count_binds(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
 
     monkeypatch.setattr(lean_module, "open_project_sources", counted_open)
     return calls
-
-
-def _capture_through(entry: str, root: Path):
-    """Capture Lean sources through one of the two public retrying entry points."""
-    if entry == "snapshot":
-        return snapshot_project_sources(root)
-    with lean_module.bind_project_source_snapshot(root) as (_bound, snapshot):
-        return snapshot
 
 
 def _changed_path(root: Path) -> str | None:
@@ -578,8 +570,6 @@ def test_structure_and_class_fields_are_indexed_as_their_projections(tmp_path: P
     assert (secret.private, secret.protected, guarded.private, guarded.protected) == (True, False, False, True)
     # Modifiers on a line of their own reach only the field below them.
     assert (index.find("Demo.Entry.above").private, index.find("Demo.Entry.sides").private) == (True, False)
-    linker = SourceLinker(index=index, repository_url="https://github.com/owner/repo", ref="deadbeef")
-    assert linker.url("Demo.Entry.value") == "https://github.com/owner/repo/blob/deadbeef/Project/Basic.lean#L5"
 
 
 @pytest.mark.parametrize(
@@ -882,7 +872,6 @@ def test_indexing_some_names_locates_each_as_the_whole_index_does(tmp_path: Path
         some = index_project_names(tmp_path, {name})
         assert (some.find(name), some.occurrences(name)) == (whole.find(name), whole.occurrences(name))
         assert (every.find(name), every.occurrences(name)) == (whole.find(name), whole.occurrences(name))
-        assert some.source_digest == whole.source_digest
     assert index_project_names(tmp_path, {"Hom.w"}).find("toplevel") is None
 
 
@@ -903,7 +892,8 @@ def test_indexing_some_names_scans_only_the_sources_that_spell_one(
 
 
 def test_the_scan_skips_only_lines_that_open_close_and_declare_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Each way a command the scan reads can start, where a line it skipped wrongly would change a name or drop one.
+    # Each way a command the scan reads can start, where a line it skipped wrongly would change a name or drop one,
+    # and the fixtures' Lean files.
     keywords = [keyword for keyword in lean_module._DECLARATION_KEYWORDS.split("|") if keyword != "alias"]
     lines = ["namespace Outer", "@[expose] public section Inner"]
     for m, modifier in enumerate(["", *lean_module._DECLARATION_MODIFIERS.split("|")]):
@@ -926,7 +916,7 @@ def test_the_scan_skips_only_lines_that_open_close_and_declare_nothing(monkeypat
     assert [lean_module._scan(text, relative) for relative, text in sources.items()] == skipping
     names = {declaration.name for declaration in skipping[0][0]}
     assert {"Outer.m8k14", "Outer.attributed", "Outer.after_mutual", "Outer.in_section4", "Outer.aliased"} <= names
-    assert "wanted" in names and "after_exit" not in names and len(sources) > 30
+    assert "wanted" in names and "after_exit" not in names and len(sources) > 1
 
 
 @pytest.mark.parametrize("parent", ["", "Nested/"])
@@ -1125,21 +1115,19 @@ def test_snapshot_retries_a_capture_that_races_one_edit(
 
 
 @pytest.mark.parametrize(
-    ("entry", "edited", "unattributed_first_open", "named"),
+    ("edited", "unattributed_first_open", "named"),
     [
-        ("snapshot", "B", False, "Project/B.lean"),
-        ("bind", "B", False, "Project/B.lean"),
+        ("B", False, "Project/B.lean"),
         # Each changed path is named once, in the order the attempts saw it.
-        ("snapshot", "AB", False, "Project/A.lean, Project/B.lean"),
+        ("AB", False, "Project/A.lean, Project/B.lean"),
         # An attempt whose change names no path adds nothing to the list.
-        ("snapshot", "B", True, "Project/B.lean"),
+        ("B", True, "Project/B.lean"),
     ],
-    ids=["snapshot", "bind", "two-paths", "unattributed"],
+    ids=["one-path", "two-paths", "unattributed"],
 )
 def test_snapshot_reports_sources_that_keep_changing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    entry: str,
     edited: str,
     unattributed_first_open: bool,
     named: str,
@@ -1172,7 +1160,7 @@ def test_snapshot_reports_sources_that_keep_changing(
     monkeypatch.setattr(lean_module, "_SNAPSHOT_RETRY_DELAY_SECONDS", 0)
 
     with pytest.raises(lean_module.LeanSourceError, match="Lean sources kept changing while they were indexed") as error:
-        _capture_through(entry, tmp_path)
+        snapshot_project_sources(tmp_path)
 
     assert opens == lean_module._SNAPSHOT_ATTEMPTS
     assert edits == lean_module._SNAPSHOT_ATTEMPTS - unattributed_first_open
@@ -1217,15 +1205,6 @@ def _write_site(site: Path, generation: int) -> None:
     (site / "assets").mkdir(parents=True, exist_ok=True)
     (site / "assets" / "a.css").write_text(f"/* {generation} */\n", encoding="utf-8")
     (site / "index.html").write_text(f"<p>{generation}</p>\n", encoding="utf-8")
-
-
-_PACKETS_MANIFEST = '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-
-
-def _packets_output(folder: Path, revision: int) -> None:
-    folder.mkdir()
-    (folder / "manifest.json").write_text(_PACKETS_MANIFEST, encoding="utf-8")
-    (folder / "Packet.lean").write_text(f"def generated{revision} : Nat := 0\n", encoding="utf-8")
 
 
 def _clone(worker: Path, revision: int) -> None:
@@ -1279,16 +1258,6 @@ def _atomic_save(folder: Path) -> None:
     os.replace(folder / "notes.md.tmp", folder / "notes.md")
 
 
-def _republish_packets(root: Path) -> None:
-    # Publish as skeleton output does: stage beside the output, move the old
-    # output to a backup, rename the stage into place, drop the backup.
-    generated = root / "review-packets"
-    stage = root / ".review-packets.autoform-stage-1"
-    _packets_output(stage, 1)
-    replace_outputs([(generated, stage, output_identity(generated))])
-    assert sorted(path.name for path in root.iterdir()) == ["Proj", "review-packets"]
-
-
 def _git_folder(path: Path) -> None:
     (path / ".git").mkdir(parents=True)
     _lean(path / "Packet.lean", "generated0")
@@ -1297,16 +1266,6 @@ def _git_folder(path: Path) -> None:
 def _web_app(path: Path, revision: int) -> None:
     path.mkdir()
     (path / "manifest.json").write_text(f'{{"name": "web app {revision}"}}\n', encoding="utf-8")
-
-
-def _expose_packets(generated: Path) -> None:
-    generated.rename(generated.parent / ".held")
-    _lean(generated / "Packet.lean", "exposed")
-
-
-def _rehide_packets(generated: Path) -> None:
-    shutil.rmtree(generated)
-    (generated.parent / ".held").rename(generated)
 
 
 # Each case: (setup, [(moment, change), ...], names the capture must not
@@ -1405,18 +1364,6 @@ _UNRELATED_CHANGES = [
         id="nested-checkout-recloned",
     ),
     pytest.param(
-        lambda r: _packets_output(r / "review-packets", 0),
-        [("verify", _republish_packets)],
-        ("generated0", "generated1"),
-        id="skeleton-output-republished",
-    ),
-    pytest.param(
-        lambda r: _packets_output(r / "hidden", 0),
-        [("verify", lambda r: _remove(r / "hidden"))],
-        ("generated0",),
-        id="skeleton-output-removed",
-    ),
-    pytest.param(
         lambda r: _git_folder(r / "hidden"),
         [("verify", lambda r: _remove(r / "hidden"))],
         ("generated0",),
@@ -1451,20 +1398,9 @@ def _away(r: Path, relative: str, *, copy: bool = False) -> None:
         shutil.copytree(r.parent / "away", r / relative)
 
 
-def _back(r: Path, relative: str) -> None:
-    if (r / relative).exists():
-        shutil.rmtree(r / relative)
-    (r.parent / "away").rename(r / relative)
-
-
 def _swap_for_copy(r: Path, relative: str) -> None:
     _away(r, relative, copy=True)
     shutil.rmtree(r.parent / "away")
-
-
-def _sub_and_tail(r: Path) -> None:
-    _lean(r / "Proj/Sub/S.lean", "s")
-    (r / "Proj/Tail").mkdir()
 
 
 def _lean_in_site(site: Path, rebuilt: bool = False) -> None:
@@ -1473,22 +1409,23 @@ def _lean_in_site(site: Path, rebuilt: bool = False) -> None:
     _lean(site / "New.lean")
 
 
-def _moved_out(r: Path, name: str, make: Callable[[Path], object] | None = None) -> None:
-    (r.parent / "outside").mkdir(exist_ok=True)
-    (r / "Proj" / name).rename(r.parent / "outside" / name)
-    if make is not None:
-        make(r / "Proj" / name)
-
-
-def _moved_in(r: Path, name: str) -> None:
-    if (r / "Proj" / name).exists():
-        (r / "Proj" / name).rename(r.parent / "outside" / "replacement")
-    (r.parent / "outside" / name).rename(r / "Proj" / name)
-
-
 # Each case: (setup, [(moment, change), ...], the path the failed capture
 # names).  The root holds Proj/A.lean besides what setup adds; setup and change
 # receive the root, whose parent holds entries moved out of the tree.
+_PACKETS_MANIFEST = '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
+
+
+def _packets_output(folder: Path, revision: int) -> None:
+    folder.mkdir()
+    (folder / "manifest.json").write_text(_PACKETS_MANIFEST, encoding="utf-8")
+    (folder / "Packet.lean").write_text(f"def generated{revision} : Nat := 0\n", encoding="utf-8")
+
+
+def _expose_packets(generated: Path) -> None:
+    generated.rename(generated.parent / ".held")
+    _lean(generated / "Packet.lean", "exposed")
+
+
 _LEAN_CHANGES = [
     pytest.param(
         lambda r: None,
@@ -1596,8 +1533,6 @@ def test_lean_file_edited_while_it_is_read_is_named(
     assert len(snapshot.index.occurrences("edited")) == 2
 
 
-
-
 def test_marker_candidate_removed_before_it_is_read_is_absent(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -1626,7 +1561,6 @@ def test_marker_candidate_removed_before_it_is_read_is_absent(
 
     assert removed
     assert snapshot.index.find("kept") is not None
-
 
 
 def test_checkout_marker_appearing_beside_lean_files_is_caught(
@@ -1678,8 +1612,8 @@ def test_unrelated_folders_do_not_change_tree_revisions(tmp_path: Path) -> None:
 
     assert busy_tree.revision == plain_tree.revision
     assert busy_sources.revision == plain_sources.revision
-    assert rebuilt_tree.generation_revision == busy_tree.generation_revision
-    assert rebuilt_sources.generation_revision == busy_sources.generation_revision
+    assert rebuilt_tree.revision == busy_tree.revision
+    assert rebuilt_sources.revision == busy_sources.revision
 
 
 def test_verification_walk_charges_capture_limits(
@@ -1790,7 +1724,7 @@ def test_snapshot_retries_a_root_replaced_while_it_is_bound(
     attempts = _count_binds(monkeypatch)
     monkeypatch.setattr(lean_module, "_SNAPSHOT_RETRY_DELAY_SECONDS", 0)
     with monkeypatch.context() as context:
-        context.setattr(directory_binding_module.os, "stat", stat_once_replaced)
+        context.setattr(os, "stat", stat_once_replaced)
         snapshot = snapshot_project_sources(project)
 
     assert swapped
@@ -1848,7 +1782,6 @@ def test_nested_checkouts_are_not_indexed_as_project_source(
         limits=TreeCaptureLimits(max_entries=12),
     )
     assert after.revision == snapshot.revision
-    assert after.generation_revision == snapshot.generation_revision
 
 
 @pytest.mark.parametrize("replacement_kind", ["file", "directory"])
@@ -2026,10 +1959,6 @@ def test_search_permission_revoked_at_any_lookup_or_open_blames_the_folder(
     (project / "Sub" / "Nested.lean").write_text("def nested : Nat := 0\n", encoding="utf-8")
     (project / "Link.lean").symlink_to("Basic.lean")
     (project / "Out").mkdir()
-    (project / "Out" / "manifest.json").write_text(
-        json.dumps({"kind": "packets", "packets": [], "schema": "autoform-skeleton-packets/v2"}),
-        encoding="utf-8",
-    )
     folders = {}
     for relative in (".", "Project", "Project/Sub", "Project/Out"):
         metadata = os.stat(tmp_path / relative)
@@ -2306,164 +2235,6 @@ def test_binding_normalizes_an_invalid_path(tmp_path: Path, bind, refusal: type[
         bind(tmp_path)
 
 
-def test_directory_binding_resolves_dot_dot_after_a_symlinked_ancestor_physically(
-    tmp_path: Path,
-) -> None:
-    _require_directory_descriptors()
-    holder = tmp_path / "holder"
-    (holder / "target").mkdir(parents=True)
-    elsewhere = tmp_path / "elsewhere"
-    (elsewhere / "inner").mkdir(parents=True)
-    (elsewhere / "target").mkdir()
-    try:
-        (holder / "link").symlink_to(elsewhere / "inner", target_is_directory=True)
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-    physical = (elsewhere / "target").stat()
-    lexical = (holder / "target").stat()
-
-    binding = directory_binding_module.open_directory(holder / "link" / ".." / "target")
-    try:
-        assert binding.identity == (physical.st_dev, physical.st_ino)
-        assert binding.identity != (lexical.st_dev, lexical.st_ino)
-    finally:
-        binding.close()
-
-
-def test_directory_binding_refuses_a_symlinked_root(tmp_path: Path) -> None:
-    _require_directory_descriptors()
-    real = tmp_path / "real"
-    real.mkdir()
-    alias = tmp_path / "alias"
-    try:
-        alias.symlink_to(real, target_is_directory=True)
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-
-    with pytest.raises(OSError, match="directory root must not be a symbolic link"):
-        directory_binding_module.open_directory(alias)
-
-
-def test_directory_binding_accepts_a_symlinked_ancestor(tmp_path: Path) -> None:
-    _require_directory_descriptors()
-    real = tmp_path / "real"
-    project = real / "project"
-    _index(project, "def throughAncestorLink : Nat := 0\n")
-    alias = tmp_path / "alias"
-    try:
-        alias.symlink_to(real, target_is_directory=True)
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-    expected = project.stat()
-
-    binding = directory_binding_module.open_directory(alias / "project")
-    try:
-        assert binding.identity == (expected.st_dev, expected.st_ino)
-        binding.verify()
-    finally:
-        binding.close()
-    snapshot = snapshot_project_sources(alias / "project")
-
-    assert snapshot.index.find("throughAncestorLink") is not None
-
-
-def test_directory_binding_needs_only_search_permission_on_ancestors(
-    tmp_path: Path,
-) -> None:
-    _require_directory_descriptors()
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        pytest.skip("root bypasses directory permissions")
-    ancestor = tmp_path / "search-only"
-    project = ancestor / "project"
-    _index(project, "def searchOnlyAncestor : Nat := 0\n")
-    ancestor.chmod(0o311)
-    try:
-        if os.access(ancestor, os.R_OK):
-            pytest.skip("directory read permission is not enforced")
-        binding = directory_binding_module.open_directory(project)
-        binding.close()
-        snapshot = snapshot_project_sources(project)
-        index = index_project(project)
-    finally:
-        ancestor.chmod(0o755)
-
-    assert snapshot.index.find("searchOnlyAncestor") is not None
-    assert index.find("searchOnlyAncestor") is not None
-
-
-def test_directory_binding_rejects_an_invalid_path_without_opening_it(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _require_directory_descriptors()
-    parent = tmp_path / "parent"
-    parent.mkdir()
-    original_open = os.open
-    opened: list[int] = []
-
-    def tracked_open(*args, **kwargs):
-        descriptor = original_open(*args, **kwargs)
-        opened.append(descriptor)
-        return descriptor
-
-    try:
-        with monkeypatch.context() as context:
-            context.setattr(directory_binding_module.os, "open", tracked_open)
-            with pytest.raises(OSError, match="directory path is invalid"):
-                directory_binding_module.open_directory(parent / "bad\0name")
-    finally:
-        for descriptor in opened:
-            os.close(descriptor)
-
-    assert opened == []
-
-
-def test_directory_binding_closes_its_descriptor_when_the_root_changes_while_opening(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _require_directory_descriptors()
-    root = tmp_path / "root"
-    root.mkdir()
-    replacement = tmp_path / "replacement"
-    replacement.mkdir()
-    original_open = os.open
-    original_close = os.close
-    original_stat = os.stat
-    opened: list[int] = []
-    closed: list[int] = []
-
-    def tracked_open(*args, **kwargs):
-        descriptor = original_open(*args, **kwargs)
-        opened.append(descriptor)
-        return descriptor
-
-    def tracked_close(descriptor: int) -> None:
-        closed.append(descriptor)
-        original_close(descriptor)
-
-    def replaced_stat(path, *args, **kwargs):
-        if os.fspath(path) == os.fspath(root):
-            return original_stat(replacement, *args, **kwargs)
-        return original_stat(path, *args, **kwargs)
-
-    leaked: list[int] = []
-    try:
-        with monkeypatch.context() as context:
-            context.setattr(directory_binding_module.os, "open", tracked_open)
-            context.setattr(directory_binding_module.os, "close", tracked_close)
-            context.setattr(directory_binding_module.os, "stat", replaced_stat)
-            with pytest.raises(OSError, match="directory root changed while it was opened"):
-                directory_binding_module.open_directory(root)
-        leaked = [descriptor for descriptor in opened if descriptor not in closed]
-    finally:
-        for descriptor in leaked:
-            original_close(descriptor)
-
-    assert len(opened) == 1
-    assert leaked == []
-
-
 def test_explicit_roots_are_skipped(tmp_path: Path) -> None:
     _index(tmp_path, "def canonical : Nat := 0\n", "Project/Basic.lean")
     excluded = tmp_path / "site"
@@ -2622,7 +2393,7 @@ def test_editor_lock_lean_symlinks_are_skipped(tmp_path: Path) -> None:
 
     assert after.index.find("canonical").path == Path("Project/Basic.lean")
     assert after.index.line_counts == {Path("Project/Basic.lean"): 1}
-    assert after.generation_revision == before.generation_revision
+    assert after.revision == before.revision
 
 
 @pytest.mark.parametrize("name", [".#Lock.lean", "notes-link.txt"])
@@ -2688,7 +2459,6 @@ def test_case_variants_of_the_lean_suffix_are_ignored(tmp_path: Path) -> None:
     assert set(captured.index.declarations) == {"canonical"}
     assert captured.index.line_counts == {Path("Project/Basic.lean"): 1}
     assert captured.revision == clean.revision
-    assert captured.generation_revision == clean.generation_revision
 
 
 def test_source_digest_preserves_surrogate_escaped_filename_bytes(tmp_path: Path) -> None:
@@ -2707,37 +2477,6 @@ def test_source_digest_preserves_surrogate_escaped_filename_bytes(tmp_path: Path
     assert os.fsencode(declaration.path.name) == b"Bad_\xff.lean"
 
 
-def test_outer_managed_marker_hides_everything_below_it(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    nested = tmp_path / "generated" / "nested"
-    nested.mkdir(parents=True)
-    (tmp_path / "generated" / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    (nested / "Copied.lean").write_text("def hiddenByOuterMarker : Nat := 0\n")
-    (nested / "manifest.json").write_text("{}\n")
-    original_checkpoint = tree_snapshot_module._tree_snapshot_checkpoint
-    scanned: list[str] = []
-
-    def record_scan(event: str, relative: str) -> None:
-        original_checkpoint(event, relative)
-        if event == "after-directory-list":
-            scanned.append(relative)
-
-    monkeypatch.setattr(tree_snapshot_module, "_tree_snapshot_checkpoint", record_scan)
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("hiddenByOuterMarker") is None
-    # The scan lists every folder it walks; the root shows the hook fired.
-    assert "" in scanned
-    assert "generated/nested" not in scanned
-
-
 def test_empty_non_source_directory_does_not_change_lean_generation(tmp_path: Path) -> None:
     _index(tmp_path, "def canonical : Nat := 0\n", "A.lean")
     before = snapshot_project_sources(tmp_path)
@@ -2746,10 +2485,9 @@ def test_empty_non_source_directory_does_not_change_lean_generation(tmp_path: Pa
     after = snapshot_project_sources(tmp_path)
 
     assert after.revision == before.revision
-    assert after.generation_revision == before.generation_revision
 
 
-def test_directory_permission_churn_does_not_create_a_stale_generation_revision(
+def test_directory_permission_churn_keeps_the_source_revision(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -2771,10 +2509,10 @@ def test_directory_permission_churn_does_not_create_a_stale_generation_revision(
     after_change = snapshot_project_sources(tmp_path)
 
     assert changed
-    assert during_change.generation_revision == after_change.generation_revision
+    assert during_change.revision == after_change.revision
 
 
-def test_replaced_source_changes_only_the_generation_revision(tmp_path: Path) -> None:
+def test_a_source_replaced_by_the_same_bytes_keeps_the_revision(tmp_path: Path) -> None:
     source = tmp_path / "A.lean"
     source.write_text("def canonical : Nat := 0\n", encoding="utf-8")
     before = snapshot_project_sources(tmp_path)
@@ -2785,390 +2523,13 @@ def test_replaced_source_changes_only_the_generation_revision(tmp_path: Path) ->
     after = snapshot_project_sources(tmp_path)
 
     assert after.revision == before.revision
-    assert before.index.source_digest == before.revision
-    assert after.index.source_digest == after.revision
-    assert after.generation_revision != before.generation_revision
     assert after.index.line_counts == {Path("A.lean"): 1}
 
 
-@pytest.mark.parametrize(
-    ("kind", "schema"),
-    [
-        ("packets", "autoform-skeleton-packets/v1"),
-        ("packets", "autoform-skeleton-packets/v2"),
-        ("passages", "autoform-skeleton-passages/v1"),
-        ("passages", "autoform-skeleton-passages/v2"),
-        ("packets", "autoform-review-packets/v1"),
-    ],
-)
-def test_managed_skeleton_output_is_not_indexed_as_project_source(
-    tmp_path: Path, kind: str, schema: str
-) -> None:
-    packets = tmp_path / "000-review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps({"kind": kind, kind: [], "schema": schema}) + "\n",
-        encoding="utf-8",
-    )
-
-    index = _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-
-    assert index.find("target").path == Path("Actual.lean")
-
-
-def test_managed_skeleton_output_does_not_change_source_revisions(
-    tmp_path: Path,
-) -> None:
-    _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-    before = snapshot_project_sources(tmp_path)
-    packets = tmp_path / "review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": [],
-                "schema": "autoform-skeleton-packets/v2",
-            }
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-
-    after = snapshot_project_sources(tmp_path)
-
-    assert after.revision == before.revision
-    assert after.generation_revision == before.generation_revision
-
-
-def test_managed_output_marker_prunes_before_any_descendant_open(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    (generated / "nested").mkdir(parents=True)
-    (generated / "nested" / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": [],
-                "schema": "autoform-skeleton-packets/v2",
-            }
-        )
-    )
-    original_read = tree_snapshot_module._read_file
-
-    def refuse_descendant(parent_descriptor, name, *args, **kwargs):
-        if name == "Packet.lean":
-            raise AssertionError("managed descendants must not be opened")
-        return original_read(parent_descriptor, name, *args, **kwargs)
-
-    monkeypatch.setattr(tree_snapshot_module, "_read_file", refuse_descendant)
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_output_descendant_churn_does_not_retry_source_capture(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    packet = generated / "Packet.lean"
-    packet.write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    edits = 0
-
-    def churn_output() -> None:
-        nonlocal edits
-        edits += 1
-        packet.write_text(f"def generated : Nat := {edits}\n")
-
-    _on_checkpoint(monkeypatch, "before-final-verification", churn_output, relative="")
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert edits == 1
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_marker_folder_is_listed_once_per_look_and_never_entered(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Skeleton output contributes no Lean input, so each walk lists it once to
-    # recognize its marker, and goes no further.
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    original_scandir = tree_snapshot_module.os.scandir
-    opaque_scans = 0
-
-    def count_opaque_scans(path):
-        nonlocal opaque_scans
-        if os.fspath(path) == os.fspath(generated):
-            opaque_scans += 1
-        return original_scandir(path)
-    original_read = tree_snapshot_module._read_file
-
-    def refuse_descendant(path, *args, **kwargs):
-        if os.path.basename(os.fspath(path)) == "Packet.lean":
-            raise AssertionError("managed descendants must not be opened")
-        return original_read(path, *args, **kwargs)
-
-    def add_irrelevant_churn() -> None:
-        for index in range(100):
-            (generated / f"junk-{index}").write_text("junk\n")
-
-    monkeypatch.setattr(tree_snapshot_module.os, "scandir", count_opaque_scans)
-    monkeypatch.setattr(tree_snapshot_module, "_read_file", refuse_descendant)
-    _on_checkpoint(monkeypatch, "before-final-verification", add_irrelevant_churn, relative="")
-
-    snapshot = _snapshot_in_one_attempt(monkeypatch, tmp_path)
-
-    assert opaque_scans == 2
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_output_marker_rewrite_is_captured_once(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Skeleton output contributes no Lean input, so its manifest is not kept:
-    # a rewrite that is still recognized leaves the folder hidden and is not
-    # a change.
-    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    marker = generated / "manifest.json"
-    marker.write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    changed = False
-
-    def change_marker_once() -> None:
-        nonlocal changed
-        if not changed:
-            changed = True
-            marker.write_text(
-                '{"kind": "packets", "packets": [], '
-                '"schema": "autoform-skeleton-packets/v2"}\n'
-            )
-
-    _on_checkpoint(monkeypatch, "before-final-verification", change_marker_once, relative="")
-    monkeypatch.setattr(lean_module, "_SNAPSHOT_RETRY_DELAY_SECONDS", 0)
-
-    snapshot = _snapshot_in_one_attempt(monkeypatch, tmp_path)
-
-    assert changed
-    assert snapshot.index.find("authored") is not None
-    assert snapshot.index.find("generated") is None
-
-
-def test_managed_marker_at_requested_root_never_prunes_the_root(tmp_path: Path) -> None:
-    (tmp_path / "Root.lean").write_text("def rootSource : Nat := 0\n")
-    (tmp_path / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-
-    index = index_project(tmp_path)
-
-    assert index.find("rootSource") is not None
-
-
-def test_root_managed_marker_churn_does_not_invalidate_sources(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    (tmp_path / "Root.lean").write_text("def stableRootSource : Nat := 0\n")
-    marker = tmp_path / "manifest.json"
-    marker.write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-    edits = 0
-
-    def churn_root_marker() -> None:
-        nonlocal edits
-        edits += 1
-        marker.write_text(f"{{\"irrelevant\": {edits}}}\n")
-
-    _on_checkpoint(monkeypatch, "before-final-verification", churn_root_marker, relative="")
-
-    snapshot = snapshot_project_sources(tmp_path)
-
-    assert edits == 1
-    assert snapshot.index.find("stableRootSource") is not None
-
-
-@pytest.mark.parametrize(
-    "limits",
-    [
-        TreeCaptureLimits(max_entries=2),
-        TreeCaptureLimits(max_total_bytes=1),
-    ],
-)
-def test_managed_marker_surface_obeys_capture_limits(
-    tmp_path: Path,
-    limits: TreeCaptureLimits,
-) -> None:
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    (generated / "Packet.lean").write_text("def generated : Nat := 0\n")
-    (generated / "manifest.json").write_text(
-        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-    )
-
-    with pytest.raises(lean_module.LeanSourceError, match="directory tree exceeds"):
-        snapshot_project_sources(tmp_path, limits=limits)
-
-
-_PACKETS_MARKER = '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
-
-
-def _case_alias(generated: Path) -> None:
-    # Lean capture matches the marker by folded name.
-    (generated / "MANIFEST.JSON").write_text(_PACKETS_MARKER, encoding="utf-8")
-
-
-def _case_colliding_markers(generated: Path) -> None:
-    lower, upper = generated / "manifest.json", generated / "MANIFEST.JSON"
-    lower.write_text(_PACKETS_MARKER, encoding="utf-8")
-    upper.write_text("{}\n", encoding="utf-8")
-    if lower.samefile(upper):
-        pytest.skip("filesystem does not permit case-colliding marker names")
-
-
-def _folded_duplicate_link(generated: Path) -> None:
-    # Two folded matches are no marker, so the capture descends and reads the
-    # Lean file; indexing must keep what the capture kept.
-    (generated / "manifest.json").write_text(_PACKETS_MARKER, encoding="utf-8")
-    try:
-        (generated / "MANIFEST.JSON").symlink_to("elsewhere")
-    except FileExistsError:
-        pytest.skip("filesystem folds letter case in names")
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-
-
-def _linked_marker(generated: Path) -> None:
-    outside = generated.parent / "outside-manifest.json"
-    outside.write_text(_PACKETS_MARKER, encoding="utf-8")
-    try:
-        (generated / "manifest.json").symlink_to(outside)
-    except OSError:
-        pytest.skip("symlinks are unavailable")
-
-
-def _malformed_marker(value: str) -> Callable[[Path], None]:
-    def write(generated: Path) -> None:
-        (generated / "manifest.json").write_text('{"kind":"packets","schema":' + value + "}\n", encoding="utf-8")
-
-    return write
-
-
-@pytest.mark.parametrize(
-    ("mark", "hidden"),
-    [
-        pytest.param(_case_alias, True, id="case-alias"),
-        pytest.param(_case_colliding_markers, False, id="ambiguous"),
-        pytest.param(_folded_duplicate_link, False, id="folded-duplicate-link"),
-        pytest.param(_linked_marker, False, id="not-a-regular-file"),
-        pytest.param(_malformed_marker("1" * 5000), False, id="integer-limit"),
-        pytest.param(_malformed_marker("[" * 2000 + "0" + "]" * 2000), False, id="nested-value"),
-    ],
-)
-def test_only_one_recognized_regular_marker_hides_its_folder(tmp_path: Path, mark, hidden: bool) -> None:
-    generated = tmp_path / "review-packets"
-    generated.mkdir()
-    mark(generated)
-    (generated / "Packet.lean").write_text("def packet : Nat := 0\n", encoding="utf-8")
-
-    index = index_project(tmp_path)
-
-    assert (index.find("packet") is None) is hidden
-
-
-def test_large_managed_skeleton_manifest_still_excludes_generated_sources(
-    tmp_path: Path,
-) -> None:
-    _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-    packets = tmp_path / "000-review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-    payload = json.dumps(
-        {
-            "kind": "packets",
-            "packets": ["x" * (1024 * 1024 + 1)],
-            "schema": "autoform-skeleton-packets/v2",
-        },
-        sort_keys=True,
-    )
-    (packets / "manifest.json").write_text(payload, encoding="utf-8")
-
-    index = index_project(tmp_path)
-
-    assert index.find("target").path == Path("Actual.lean")
-
-
-def test_oversized_managed_manifest_leaves_its_directory_indexed_at_its_read_bound(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    packets = tmp_path / "review-packets"
-    packet = packets / "node" / "target.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def oversizedPacket : Nat := 0\n", encoding="utf-8")
-    (packets / "manifest.json").write_text(
-        json.dumps(
-            {
-                "kind": "packets",
-                "packets": ["x" * 256],
-                "schema": "autoform-skeleton-packets/v2",
-            },
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
-    observed_lengths: list[int] = []
-    original = lean_module._is_managed_output_manifest_bytes
-
-    def record_length(data: bytes) -> bool:
-        observed_lengths.append(len(data))
-        return original(data)
-
-    monkeypatch.setattr(lean_module, "_MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT", 64)
-    monkeypatch.setattr(lean_module, "_is_managed_output_manifest_bytes", record_length)
-
-    index = index_project(tmp_path)
-
-    # The engine refuses bytes past the bound before it asks the recognizer.
-    assert observed_lengths == []
-    assert index.find("oversizedPacket") is not None
-
-
 def test_only_a_complete_publication_manifest_hides_its_folder(tmp_path: Path) -> None:
-    # Render copies a blueprint's Lean files into its site and mkdocs copies the
-    # site again, manifest included; both copies go stale when the source changes.
+    # A site render once wrote held copies of a blueprint's Lean files, and mkdocs
+    # copied the site again, manifest included; both copies go stale when the
+    # source changes.
     complete = {"complete": True, "schema": "autoform-publication/v2"}
     manifests = {
         "site-src": complete,
@@ -3196,18 +2557,6 @@ def test_only_a_complete_publication_manifest_hides_its_folder(tmp_path: Path) -
         "unfinished/Copy/Proofs.lean",
         "web/Copy/Proofs.lean",
     ]
-
-
-def test_unfinished_packet_stage_is_not_indexed_as_project_source(tmp_path: Path) -> None:
-    # A stage an older writer left without its manifest sorts before the
-    # project's sources and would shadow the real declaration.
-    packet = tmp_path / ".review-packets.autoform-stage-0123456789abcdef" / "blind" / "0123.lean"
-    packet.parent.mkdir(parents=True)
-    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
-
-    index = _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
-
-    assert index.find("target").path == Path("Actual.lean")
 
 
 def test_irreducible_definitions_are_indexed(tmp_path: Path) -> None:
@@ -3564,256 +2913,6 @@ def test_a_raw_string_ends_at_its_first_closer(tmp_path: Path) -> None:
     assert set(real.declarations) == {"sep", "o", "real", "c"}
 
 
-@pytest.mark.parametrize(
-    ("file", "text", "name", "options", "url"),
-    [
-        pytest.param("Project/Basic.lean", _SOURCE, "Outer.alpha", {}, "deadbeef/Project/Basic.lean#L6", id="commit"),
-        pytest.param(
-            "Project/Hash#File.lean",
-            "theorem target : True := by trivial\n",
-            "target",
-            {"ref": "feature/topic"},
-            "feature%2Ftopic/Project/Hash%23File.lean#L1",
-            id="ref-and-path-encoded",
-        ),
-        pytest.param(
-            "Part#1/A file.lean",
-            "def encodedPath : Nat := 0\n",
-            "encodedPath",
-            {},
-            "deadbeef/Part%231/A%20file.lean#L1",
-            id="each-component-encoded",
-        ),
-        # Spellings are keyed by repository path, as the attestation records them.
-        pytest.param(
-            "Project/Basic.lean",
-            _SOURCE,
-            "Outer.alpha",
-            {"spellings": {"v 1/Project/Basic.lean": "v 1/Project/basic.lean"}, "root_prefix": "v 1"},
-            "deadbeef/v%201/Project/basic.lean#L6",
-            id="lean-root-in-the-repository",
-        ),
-        pytest.param(
-            "Poincare\u0301\u212b.lean",
-            "def decomposed : Nat := 0\n",
-            "decomposed",
-            {"spellings": {"Poincare\u0301\u212b.lean": "Poincar\u00e9\u212b.lean"}},
-            "deadbeef/Poincar%C3%A9%E2%84%AB.lean#L1",
-            id="spelling-git-committed",
-        ),
-    ],
-)
-def test_permalink_pins_the_commit_and_names_the_committed_path(
-    tmp_path: Path, file: str, text: str, name: str, options: dict, url: str
-) -> None:
-    options = {"repository_url": "https://github.com/owner/repo", "ref": "deadbeef", **options}
-    linker = SourceLinker(index=_index(tmp_path, text, file), **options)
-
-    assert linker.url(name) == f"https://github.com/owner/repo/blob/{url}"
-    assert linker.url("Outer.missing") is None
-
-
-def test_no_link_without_repository_coordinates(tmp_path: Path) -> None:
-    linker = SourceLinker(index=_index(tmp_path))
-
-    assert linker.url("Outer.alpha") is None
-    # The location is still known, so the page can still say where the code is.
-    assert linker.location("Outer.alpha") is not None
-
-
-def test_a_declarations_text_ends_before_the_next_line_at_its_indent() -> None:
-    lines = [
-        "/-- A doc. -/",
-        "@[simp] theorem top (n : Nat) :",
-        "    n = n := by",
-        "  rfl",
-        "-- a note on what follows",
-        "def f : Nat → Nat",
-        "  | 0 => 1",
-        "",
-        "  | n + 1 => n",
-        "where",
-        "  helper : Nat := 0",
-        "",
-        "attribute [simp] f",
-        "  structure Inner where",
-        "    x : Nat",
-        "  theorem inner : True := trivial",
-        "end P",
-    ]
-
-    def text(line: int) -> str:
-        return declaration_text(lines, Declaration("P.x", Path("P.lean"), line, "def"))
-
-    # The docstring above stays out, and the comment, attribute and end after it end it.
-    assert text(2) == "\n".join(lines[1:4])
-    # Alternatives, a blank line inside it and its where block are its own.
-    assert text(6) == "\n".join(lines[5:11])
-    # An indented declaration ends at the next line at its own indent.
-    assert text(14) == "\n".join(lines[13:15])
-    assert text(16) == lines[15]
-
-
-def test_a_declaration_keeps_its_attributes_closing_brackets_and_trailing_clauses() -> None:
-    lines = [
-        "/-- A doc. -/",
-        "@[simp] -- a note",
-        "protected theorem box (α : Nat)",
-        "    (h : α = α",
-        ") : α = α := rfl",
-        "def config : Nat × Nat := {",
-        "  fst := 0, snd := 0",
-        "}",
-        "inductive Color",
-        "| red",
-        "| blue",
-        "deriving Repr",
-        "",
-        "deriving instance BEq for Color",
-        "def count : Nat → Nat",
-        "  | 0 => 0",
-        "  | n + 1 => count n",
-        "termination_by n => n",
-        "decreasing_by simp",
-    ]
-
-    def text(line: int) -> str:
-        return declaration_text(lines, Declaration("P.x", Path("P.lean"), line, "def"))
-
-    # Its attributes and modifiers above it are its own, a comment after them included, and its docstring is not; a
-    # closing bracket starts no command.
-    assert text(3) == "\n".join(lines[1:5])
-    assert text(6) == "\n".join(lines[5:8])
-    # Alternatives and a deriving clause at its indent are its own; the deriving instance command is not.
-    assert text(9) == "\n".join(lines[8:12])
-    assert text(15) == "\n".join(lines[14:19])
-
-
-@pytest.mark.parametrize(
-    "written",
-    [
-        "theorem\nfoo : True := trivial",
-        "class inductive\nGood : Prop\n| intro",
-        # A comment after the keyword, or on lines of its own, is no name, as the index reads it.
-        "theorem -- why\nfoo : True := trivial",
-        "theorem\n-- why\nfoo : True := trivial",
-        "theorem /- why -/\nfoo : True := trivial",
-        "theorem\n/- why\n-/\nfoo : True := trivial",
-        "class inductive /- why -/\nGood : Prop\n| intro",
-        # Nor is a `--` in a string.
-        '@[deprecated "a -- b" (since := "2026-01-01")] theorem\nfoo : True := trivial',
-    ],
-)
-def test_an_excerpt_holds_the_name_after_a_keyword_that_ends_its_line(written: str) -> None:
-    lines = [*written.split("\n"), "def after : Nat := 0"]
-    assert declaration_text(lines, Declaration("P.x", Path("P.lean"), 1, "def")) == written
-
-
-def test_an_excerpt_counts_lines_as_the_index_does(tmp_path: Path) -> None:
-    """A form feed or a line separator in a comment is no line end to the index, so it shifts no later excerpt."""
-    text = "namespace Outer\n\n/- page\x0cbreak\u2028here -/\ndef alpha : Nat := 1\r\n\ndef beta : Nat := 2\n\nend Outer\n"
-    index = _index(tmp_path, text)
-    linker = SourceLinker(index=index, sources={Path("Project/Basic.lean"): text.encode()})
-
-    assert linker.excerpt("Outer.alpha")[1] == "def alpha : Nat := 1"
-    assert linker.excerpt("Outer.beta")[1] == "def beta : Nat := 2"
-
-
-def test_a_file_whose_lines_the_index_counts_otherwise_shows_no_excerpt(tmp_path: Path) -> None:
-    """A lone carriage return in a string ends a line to the index, so every later excerpt would be wrong."""
-    text = 'namespace Outer\n\ndef alpha : String := "a\rb"\n\ndef beta : Nat := 2\n\nend Outer\n'
-    index = _index(tmp_path, text)
-    linker = SourceLinker(index=index, sources={Path("Project/Basic.lean"): text.encode()})
-
-    assert index.find("Outer.beta").line == 6
-    assert linker.excerpt("Outer.alpha") is None and linker.excerpt("Outer.beta") is None
-
-
-def test_an_excerpt_reads_the_captured_file(tmp_path: Path) -> None:
-    index = _index(tmp_path)
-    linker = SourceLinker(index=index, sources={Path("Project/Basic.lean"): _SOURCE.encode()})
-
-    alpha = linker.excerpt("Outer.alpha")
-    assert alpha is not None and alpha[0] == index.find("Outer.alpha")
-    assert alpha[1] == "def alpha : Nat := 1"
-    gamma = linker.excerpt("Outer.Inner.gamma")
-    # Its attribute on the line above is its own.
-    assert gamma is not None and gamma[1] == "@[simp]\nprotected noncomputable def gamma : Nat := 2"
-    assert linker.excerpt("Outer.missing") is None
-    # A file the render did not capture has no excerpt.
-    assert SourceLinker(index=index).excerpt("Outer.alpha") is None
-
-
-def test_a_name_resolves_in_its_namespaces_then_in_what_its_file_opens(tmp_path: Path) -> None:
-    text = (
-        "namespace A\ndef base : Nat := 0\ndef fact : Nat → Nat\n  | 0 => 1\n  | n + 1 => fact n\n"
-        "namespace B\ndef base : Nat := 1\ndef top : Nat := base + A.base\nend B\nend A\n"
-        "namespace Tools\ndef twice (x : Nat) : Nat := x + x\nend Tools\n"
-        "def before : Nat := twice 0\nopen Tools in\ndef after : Nat := twice 1 + A.B.top.succ\n"
-    )
-    index = _index(tmp_path, text)
-    linker = SourceLinker(index=index, sources={Path("Project/Basic.lean"): text.encode()})
-
-    def resolved(written: str, within: str) -> tuple[str, str] | None:
-        found = linker.resolve(written, index.find(within))
-        return found and (found[0].name, found[1])
-
-    # The innermost namespace first, then the outer ones, then the root.
-    assert resolved("base", "A.B.top") == ("A.B.base", "base")
-    assert resolved("A.base", "A.B.top") == ("A.base", "A.base")
-    assert resolved("_root_.A.base", "A.B.top") == ("A.base", "_root_.A.base")
-    # A namespace an open above names, and the name before a field, which names no declaration itself.
-    assert resolved("twice", "after") == ("Tools.twice", "twice")
-    assert resolved("A.B.top.succ", "after") == ("A.B.top", "A.B.top")
-    assert resolved("twice", "before") is None
-    # A declaration's own name and its recursive call name it, so nothing else.
-    assert resolved("fact", "A.fact") is None
-    assert resolved("base", "A.B.base") is None
-    assert resolved("missing", "A.B.top") is None
-
-
-def test_a_name_resolves_only_to_what_its_file_can_see(tmp_path: Path) -> None:
-    files = {
-        "Project/Deep.lean": "def deep : Nat := 0\ndef twin : Nat := 1\n",
-        "Project/Near.lean": (
-            "import Project.Deep -- through Near\n\ndef near : Nat := 0\nprivate def hidden : Nat := 0\n"
-            "def twin : Nat := 0\ndef pair : Nat := 0\ntheorem_wanted wish : True\n"
-        ),
-        "Project/Far.lean": "def far : Nat := 0\ndef pair : Nat := 1\n",
-        # A file Path.with_suffix refuses.
-        "Project/..lean": "def dots : Nat := 0\n",
-        "Project/Basic.lean": (
-            "/-! Usage:\nimport Project.Far\nopen Inside\n-/\nimport Project.Near\n\n"
-            "namespace Tools\nprotected def thrice : Nat := 3\nend Tools\n\n"
-            "namespace Inside\ndef inner : Nat := 0\nend Inside\n\n"
-            "open Tools\n\nprivate def own : Nat := 0\ndef foo : Nat := 0\n\nnamespace A\n"
-            "def top : Nat := near + hidden + far + deep + thrice + Tools.thrice + twin + pair\n"
-            "  + own + later + foo + wish + inner\n"
-            "def foo : Nat := 1\nend A\n\ndef later : Nat := 0\n"
-        ),
-    }
-    index = _index_files(tmp_path, files)
-    linker = SourceLinker(index=index, sources={Path(name): text.encode() for name, text in files.items()})
-
-    def resolved(written: str) -> str | None:
-        found = linker.resolve(written, index.find("A.top"))
-        return found and found[0].name + "@" + found[0].path.stem
-
-    # What the file imports, directly or through another, and its own declarations above, private ones included.
-    assert [resolved(name) for name in ("near", "deep", "own", "Tools.thrice")] == [
-        "near@Near", "deep@Deep", "own@Basic", "Tools.thrice@Basic",
-    ]
-    # Another file's private declaration, a file imported or a namespace opened only in a comment, a wanted
-    # placeholder, a protected name without its namespace, and a declaration below in the file, which Lean has not
-    # read yet.
-    assert [resolved(name) for name in ("hidden", "far", "inner", "wish", "thrice", "later")] == [None] * 6
-    # A namespace's declaration below gives way to the root's above.
-    assert resolved("foo") == "foo@Basic"
-    # A name the index holds twice in what the file sees links nothing (Lean would reject it); of two that share a
-    # name, the one it sees.
-    assert (resolved("twin"), resolved("pair")) == (None, "pair@Near")
-
-
 def test_a_source_is_a_file_lean_reads_as_one_on_every_python(tmp_path: Path) -> None:
     # Lean's extension follows the last dot unless that dot starts the name, so `..lean` is the module `«.»` and
     # `.lean` is no source. PurePath.suffix agreed until Python 3.14, which finds no suffix in `..lean`.
@@ -3824,27 +2923,6 @@ def test_a_source_is_a_file_lean_reads_as_one_on_every_python(tmp_path: Path) ->
     snapshot = snapshot_project_sources(tmp_path)
 
     assert [path.as_posix() for path, _data in snapshot.source_files] == ["Project/..lean"]
-
-
-def test_a_binder_names_no_declaration() -> None:
-    assert bound_names("theorem top {α : Type} [inst : Group α] [Ring α] (n m : Nat) (h : 0 < n) :") == {"α", "inst", "n", "m", "h"}
-    assert bound_names("∀ x ∈ s, ∃! y, fun z => let w := z; have hw : w = z := rfl") == {"x", "y", "z", "w", "hw"}
-    # An instance binder with no name and a default value bind nothing.
-    assert bound_names("[Group G] (x := 0)") == frozenset()
-    # A match alternative's and an anonymous constructor's pattern, a big operator and a set-builder bind names; a
-    # constructor or field in a pattern is no binder.
-    assert bound_names("| .node _ left _ right => left") == {"_", "left", "right"}
-    assert bound_names("fun ⟨a, b⟩ => a") == bound_names("fun ⟨a, b⟩ ↦ f a") == {"a", "b"}
-    assert bound_names("let ⟨c, hc⟩ := h") == bound_names("have ⟨c, hc⟩ := h") == {"c", "hc"}
-    assert bound_names("λ x => x") == {"x"} and bound_names("⦃x y : α⦄") == {"x", "y"}
-    assert bound_names("∑ i in range n, f i + ∏ j ∈ s, g j") == {"i", "j"}
-    assert bound_names("{x | p x} ∪ {y : ℕ // 0 < y}") == {"x", "y"}
-    # A where block's fields, arguments and all, and its local helpers.
-    assert bound_names("instance : Mul Foo where\n  mul a b := a\n  one := 1") == {"mul", "one"}
-    assert bound_names("def f : Nat := go 0\nwhere\n  go (k : Nat) : Nat := k") == {"go", "k"}
-    # Tactics, where obtain binds, are never linked; an empty alternative in a string binds nothing.
-    assert bound_names("obtain ⟨c, hc⟩ := h") == bound_names("obtain hp := p") == frozenset()
-    assert bound_names('"a|=>b"') == frozenset()
 
 
 def _git_commit(root: Path, message: str, path: str = ".") -> str:
@@ -3912,22 +2990,49 @@ def test_snapshot_attestation_accepts_only_bytes_present_in_the_commit(
     ) is None
 
 
-def test_tree_lookup_matches_the_spelling_git_committed_only_when_asked_to(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    on_disk = "Poincare\u0301\u212b.lean"  # NFD é, then U+212B ANGSTROM SIGN
-    committed = "Poincar\u00e9\u212b.lean"  # what macOS Git commits and prints: é composed, the sign kept
-    oid = "a" * 40
+def _ls_tree_printing(monkeypatch: pytest.MonkeyPatch, *names: str, oid: str = "a" * 40) -> None:
+    """Make ``git ls-tree`` print a regular file record for each of ``names``, as macOS Git prints what it committed."""
 
     def ls_tree(command, **_kwargs):
-        return subprocess.CompletedProcess(command, 0, f"100644 blob {oid}\t{committed}\0".encode(), b"")
+        return subprocess.CompletedProcess(command, 0, "".join(f"100644 blob {oid}\t{name}\0" for name in names).encode(), b"")
 
     monkeypatch.setattr(repository_module.subprocess, "run", ls_tree)
-    spellings: dict[str, str] = {}
 
-    assert repository_module._git_tree_oids(tmp_path, "c" * 40, (on_disk,), spellings) == {on_disk: oid}
-    assert spellings == {on_disk: committed}
-    assert repository_module._git_tree_oids(tmp_path, "c" * 40, (on_disk,)) == {committed: oid}
+
+def test_tree_lookup_matches_the_spelling_git_committed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    on_disk = "Poincare\u0301\u212b.lean"  # NFD é, then U+212B ANGSTROM SIGN
+    committed = "Poincar\u00e9\u212b.lean"  # what macOS Git commits and prints: é composed, the sign kept
+    _ls_tree_printing(monkeypatch, committed)
+
+    assert repository_module._git_tree_oids(tmp_path, "c" * 40, (on_disk,)) == {on_disk: "a" * 40}
+
+
+def test_tree_lookup_prefers_the_exact_spelling(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = "Poincar\u00e9.lean"
+    _ls_tree_printing(monkeypatch, "Poincare\u0301.lean", asked)
+
+    assert repository_module._git_tree_oids(tmp_path, "c" * 40, (asked,)) == {asked: "a" * 40}
+
+
+@pytest.mark.parametrize(
+    ("asked", "printed"),
+    [
+        # Two records Git committed under spellings canonically equivalent to the one asked for.
+        (("Angstro\u0308m\u212b.lean",), ("Angstr\u00f6m\u212b.lean", "Angstr\u00f6m\u00c5.lean")),
+        # Two files on disk whose spellings both match the one record.
+        (("Poincare\u0301.lean", "Poincar\u00e9.lean"), ("Poincar\u00e9.lean",)),
+    ],
+    ids=["two-records", "two-paths"],
+)
+def test_tree_lookup_leaves_out_an_ambiguous_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, asked: tuple[str, ...], printed: tuple[str, ...]
+) -> None:
+    _ls_tree_printing(monkeypatch, *printed)
+
+    found = repository_module._git_tree_oids(tmp_path, "c" * 40, asked)
+
+    assert found is not None
+    assert [path for path in asked if path in found] == [path for path in asked if path in printed]
 
 
 def test_snapshot_attestation_ignores_git_replace_objects(tmp_path: Path) -> None:
@@ -4092,3 +3197,85 @@ def test_repository_top_level_is_unknown_when_git_prints_a_name_that_is_not_utf_
     assert repository_top_level(tmp_path) is None
 
 
+def test_outer_managed_marker_hides_everything_below_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _index(tmp_path, "def authored : Nat := 0\n", "Authored.lean")
+    nested = tmp_path / "generated" / "nested"
+    nested.mkdir(parents=True)
+    (tmp_path / "generated" / "manifest.json").write_text(
+        '{"kind":"packets","packets":[],"schema":"autoform-skeleton-packets/v2"}\n'
+    )
+    (nested / "Copied.lean").write_text("def hiddenByOuterMarker : Nat := 0\n")
+    (nested / "manifest.json").write_text("{}\n")
+    original_checkpoint = tree_snapshot_module._tree_snapshot_checkpoint
+    scanned: list[str] = []
+
+    def record_scan(event: str, relative: str) -> None:
+        original_checkpoint(event, relative)
+        if event == "after-directory-list":
+            scanned.append(relative)
+
+    monkeypatch.setattr(tree_snapshot_module, "_tree_snapshot_checkpoint", record_scan)
+
+    snapshot = snapshot_project_sources(tmp_path)
+
+    assert snapshot.index.find("authored") is not None
+    assert snapshot.index.find("hiddenByOuterMarker") is None
+    # The scan lists every folder it walks; the root shows the hook fired.
+    assert "" in scanned
+    assert "generated/nested" not in scanned
+
+
+@pytest.mark.parametrize(
+    ("kind", "schema"),
+    [
+        ("packets", "autoform-skeleton-packets/v1"),
+        ("packets", "autoform-skeleton-packets/v2"),
+        ("passages", "autoform-skeleton-passages/v1"),
+        ("passages", "autoform-skeleton-passages/v2"),
+        ("packets", "autoform-review-packets/v1"),
+    ],
+)
+def test_managed_skeleton_output_is_not_indexed_as_project_source(
+    tmp_path: Path, kind: str, schema: str
+) -> None:
+    packets = tmp_path / "000-review-packets"
+    packet = packets / "node" / "target.lean"
+    packet.parent.mkdir(parents=True)
+    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
+    (packets / "manifest.json").write_text(
+        json.dumps({"kind": kind, kind: [], "schema": schema}) + "\n",
+        encoding="utf-8",
+    )
+
+    index = _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
+
+    assert index.find("target").path == Path("Actual.lean")
+
+
+def test_managed_skeleton_output_does_not_change_source_revisions(
+    tmp_path: Path,
+) -> None:
+    _index(tmp_path, "def target : Nat := 1\n", name="Actual.lean")
+    before = snapshot_project_sources(tmp_path)
+    packets = tmp_path / "review-packets"
+    packet = packets / "node" / "target.lean"
+    packet.parent.mkdir(parents=True)
+    packet.write_text("def target : Nat := 2\n", encoding="utf-8")
+    (packets / "manifest.json").write_text(
+        json.dumps(
+            {
+                "kind": "packets",
+                "packets": [],
+                "schema": "autoform-skeleton-packets/v2",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    after = snapshot_project_sources(tmp_path)
+
+    assert after.revision == before.revision

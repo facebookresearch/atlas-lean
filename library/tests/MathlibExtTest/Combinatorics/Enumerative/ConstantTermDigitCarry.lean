@@ -69,6 +69,6 @@ example :
       a 0 * (a 1 * a 2 ^ 0 * (∑ i ∈ Finset.range 1,
         (if i = 1 then -2 else (i : ℤ) + 2) * a (2 + i)) + a 2 *
         ∑ i ∈ Finset.Icc (1 : ℕ) 2, (if i = 1 then -2 else (i : ℤ) + 2) * a (i - 1)) [ZMOD 3] :=
-  constantTermLinearCombination_digit_decomposition 1 1 2 (by decide)
+  constantTermLinearCombination_digit_decomposition 1 1 2
     (fun i => if i = 1 then -2 else (i : ℤ) + 2)
     2 3 0 1 0 2 5 (by decide) (by decide) (by decide) (by decide) (by decide) rfl

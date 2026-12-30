@@ -12,11 +12,12 @@ public import MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
 /-!
 # Properness of the finite time-sum graph projection
 
-For a Hausdorff base `M`, the closure of the finite real addition graph over `M` stays on the
-locus where the source and target base coordinates agree. Dropping the duplicate base coordinate
-identifies the graph closure with a closed subset of `(M × (EReal × EReal)) × EReal`. Its source
-projection is proper because the last factor is compact. No extension of addition to opposite
-infinities is needed.
+For an R1 (preregular) base `M`, the closure of the finite real addition graph over `M` stays
+on the closed locus where the target base coordinate specializes to the source one. Properness
+of the source projection then follows from the ultrafilter criterion, because the last factor
+`EReal` is compact. No extension of addition to opposite infinities is needed. The Hausdorff
+base of the cited setting is the special case `[T2Space M]`. Over a Hausdorff base, the fiber
+over finite times is the single computed sum.
 
 ## References
 
@@ -72,34 +73,47 @@ theorem timeSumGraphClosure_finite_fiber (M : TopCat.{0}) [T2Space M] (m : M) (t
   ext y
   simp only [mem_preimage, Function.mem_graph, mem_singleton_iff, hx, eq_comm]
 
-/-- Graph properness of the computed finite real sum over the actual Hausdorff base. -/
-theorem actual_time_sum_graph_source (M : TopCat.{0}) [T2Space M] : TimeSumGraphSource M := by
+/-- Graph properness of the computed finite real sum over an actual R1 (preregular) base.
+The Hausdorff base of the cited setting is the special case `[T2Space M]`, since every
+Hausdorff space is R1. -/
+theorem actual_time_sum_graph_source (M : TopCat.{0}) [R1Space M] : TimeSumGraphSource M := by
   constructor
   let B := M × (EReal × EReal)
   let G : Set (B × (M × EReal)) := graphClosure (doubleTimeSpace M) (enhancedSpace M)
     (timeSumInterior M)
-  let insert : B × EReal → B × (M × EReal) := fun p ↦ (p.1, (p.1.1, p.2))
-  have hInsert : Continuous insert :=
-    continuous_fst.prodMk ((continuous_fst.comp continuous_fst).prodMk continuous_snd)
   have hClosed : IsClosed G := isClosed_closure
-  have hDiagClosed : IsClosed {p : B × (M × EReal) | p.1.1 = p.2.1} :=
-    isClosed_eq (continuous_fst.comp continuous_fst) (continuous_fst.comp continuous_snd)
-  have hDiag : G ⊆ {p : B × (M × EReal) | p.1.1 = p.2.1} := by
-    refine closure_minimal ?_ hDiagClosed
+  have hSpecClosed : IsClosed {p : B × (M × EReal) | p.2.1 ⤳ p.1.1} :=
+    isClosed_setOfPred_specializes.preimage
+      ((continuous_fst.comp continuous_snd).prodMk (continuous_fst.comp continuous_fst))
+  have hSpec : G ⊆ {p : B × (M × EReal) | p.2.1 ⤳ p.1.1} := by
+    refine closure_minimal ?_ hSpecClosed
     rintro _ ⟨x, rfl⟩
-    rfl
-  have hInsertDrop (p : G) : insert (p.val.1, p.val.2.2) = p.val :=
-    Prod.ext rfl (Prod.ext (hDiag p.property) rfl)
-  have hMem (p : G) : (p.val.1, p.val.2.2) ∈ insert ⁻¹' G := by
-    simpa only [mem_preimage, hInsertDrop p] using p.property
-  let e : G ≃ₜ (insert ⁻¹' G) :=
-    { toFun := fun p ↦ ⟨(p.val.1, p.val.2.2), hMem p⟩
-      invFun := fun p ↦ ⟨insert p.val, p.property⟩
-      left_inv := fun p ↦ Subtype.ext (hInsertDrop p)
-      right_inv := fun p ↦ Subtype.ext rfl
-      continuous_toFun := ((continuous_fst.prodMk (continuous_snd.comp continuous_snd)).comp
-        continuous_subtype_val).subtype_mk hMem
-      continuous_invFun := (hInsert.comp continuous_subtype_val).subtype_mk (fun p ↦ p.property) }
-  exact (isProperMap_fst_of_compactSpace.restrict (hClosed.preimage hInsert)).comp e.isProperMap
+    exact specializes_rfl
+  rw [isProperMap_iff_ultrafilter]
+  refine ⟨continuous_fst.comp continuous_subtype_val, ?_⟩
+  intro 𝒰 b hb
+  change Filter.Tendsto (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+    (timeSumInterior M) ↦ p.val.1) 𝒰 (𝓝 b) at hb
+  obtain ⟨s, -, hs⟩ := isCompact_univ.ultrafilter_le_nhds
+    (𝒰.map (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+      (timeSumInterior M) ↦ p.val.2.2)) (by simp)
+  have h3 : Filter.Tendsto (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+      (timeSumInterior M) ↦ p.val.2.2) 𝒰 (𝓝 s) := hs
+  have h1 : Filter.Tendsto (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+      (timeSumInterior M) ↦ p.val.1.1) 𝒰 (𝓝 b.1) :=
+    (continuous_fst.tendsto b).comp hb
+  have h2 : Filter.Tendsto (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+      (timeSumInterior M) ↦ p.val.2.1) 𝒰 (𝓝 b.1) := by
+    rw [(nhds_basis_opens b.1).tendsto_right_iff]
+    rintro U ⟨hbU, hU⟩
+    filter_upwards [h1 (hU.mem_nhds hbU)] with p hp
+    exact (hSpec p.property).mem_open hU hp
+  have hT : Filter.Tendsto (fun p : graphClosure (doubleTimeSpace M) (enhancedSpace M)
+      (timeSumInterior M) ↦ p.val) 𝒰 (𝓝 (b, (b.1, s))) :=
+    hb.prodMk_nhds (h2.prodMk_nhds h3)
+  have hq : (b, (b.1, s)) ∈ G :=
+    hClosed.mem_of_tendsto hT (Filter.Eventually.of_forall fun p ↦ p.property)
+  refine ⟨⟨(b, (b.1, s)), hq⟩, rfl, ?_⟩
+  exact tendsto_subtype_rng.mpr hT
 
 end MathlibExt.AlgebraicGeometry.BorderedRealTimeModels

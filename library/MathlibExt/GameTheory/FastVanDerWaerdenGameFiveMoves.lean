@@ -461,18 +461,6 @@ private theorem symmetry_of_rank_erases {A : Finset ℚ} (hA : A.card = 4)
   rw [← hz j', ← hz i']
   simpa [i', j'] using h
 
-private theorem erase_of_insert {A B : Finset ℚ} {a : ℚ}
-    (h : A = insert a B) (ha : a ∉ B) : A.erase a = B := by
-  subst A
-  ext x
-  simp only [mem_erase, mem_insert]
-  constructor
-  · rintro ⟨hne, rfl | hx⟩
-    · exact (hne rfl).elim
-    · exact hx
-  · intro hx
-    exact ⟨fun he ↦ ha (he ▸ hx), Or.inr hx⟩
-
 /-- Let `e` be the increasing enumeration of a four-point set `A`, and let `i < j` be ranks.
 If an affine map `x ↦ k * x + t` with `0 < k` sends the three points `e p` with `p ≠ j` onto
 the three points `e p` with `p ≠ i`, then `A` is symmetric. -/

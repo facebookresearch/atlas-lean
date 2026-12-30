@@ -46,12 +46,6 @@ private def a : ↥X → Fin 2 := fun x => if x.val = 0 then 0 else 1
 /-- Slots holding exactly the two keys. -/
 private def slots : Fin 2 → Option (Fin 3) := fun y => if y = 0 then some 0 else some 1
 
-private theorem keys_card : X.card = 2 := by decide
-
-private theorem slots_card : Fintype.card (Fin 2) = 2 := Fintype.card_fin 2
-
-private theorem load_factor : (1 : ℝ) = (2 : ℝ) / 2 := by norm_num
-
 private theorem arity : 2 ≤ 2 := le_rfl
 
 /-- The identity assignment is valid. -/
@@ -63,39 +57,6 @@ private theorem ha : IsAssignment X h a := by
 private theorem hreps : Represents X a slots := by
   unfold Represents
   decide
-
-/-- The space of hash restrictions is nonempty. -/
-private theorem hashCard_pos : 0 < Fintype.card (↥X → Fin 2) := Fintype.card_pos
-
-/-- The joint law has one dimension per hash function. -/
-private theorem hashCard : Fintype.card (Fin 2 → ↥X → Fin 2) =
-    Fintype.card (↥X → Fin 2) ^ 2 := by
-  rw [Fintype.card_pi]
-  simp [Finset.prod_const, Finset.card_univ]
-
-/-- The uniform weights sum to one. -/
-private theorem hashSum : ∑ _ : Fin 2 → ↥X → Fin 2,
-    ((Fintype.card (↥X → Fin 2) : ℝ≥0∞)⁻¹ ^ 2) = 1 := by
-  have hne : ((Fintype.card (↥X → Fin 2) : ℕ) : ℝ≥0∞) ≠ 0 :=
-    ne_of_gt (Nat.cast_pos.mpr hashCard_pos)
-  rw [Finset.sum_const, Finset.card_univ, hashCard, nsmul_eq_mul, Nat.cast_pow,
-    ← mul_pow, ENNReal.mul_inv_cancel hne (ENNReal.natCast_ne_top _), one_pow]
-
-/-- The uniform law over hash restrictions. -/
-private noncomputable def hashLaw : PMF (Fin 2 → ↥X → Fin 2) :=
-  PMF.ofFintype (fun _ => (Fintype.card (↥X → Fin 2) : ℝ≥0∞)⁻¹ ^ 2) hashSum
-
-private theorem independent_uniform : ∀ f : Fin 2 → ↥X → Fin 2,
-    hashLaw f = (Fintype.card (↥X → Fin 2) : ℝ≥0∞)⁻¹ ^ 2 :=
-  fun _ => rfl
-
-private theorem sample : (fun i (x : ↥X) => h i x) ∈ hashLaw.support := by
-  have h2pos : 0 < ((Fintype.card (↥X → Fin 2) : ℝ≥0∞)⁻¹ ^ 2) :=
-    ENNReal.pow_pos (ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top _)) 2
-  have hval : hashLaw (fun i (x : ↥X) => h i x) =
-      ((Fintype.card (↥X → Fin 2) : ℝ≥0∞)⁻¹ ^ 2) := rfl
-  rw [PMF.mem_support_iff, hval]
-  exact ne_of_gt h2pos
 
 /-- The specification on two keys, two slots and two hash functions. -/
 private theorem spec : (hashingGraph X h).IsBipartiteWith (Set.range Sum.inl)
@@ -117,8 +78,7 @@ private theorem spec : (hashingGraph X h).IsBipartiteWith (Set.range Sum.inl)
         ((query h slots k).1.isSome ↔ k ∈ X) ∧
         ∀ y : Fin 2, (delete h slots k).1 y =
           if slots y = some k then none else slots y) :=
-  dAryCuckooHashing_specification X 2 2 keys_card
-    slots_card 1 load_factor 2 arity hashLaw independent_uniform h sample
+  dAryCuckooHashing_specification X 2 arity h
 
 /-- The two-key hashing graph is bipartite. -/
 example : (hashingGraph X h).IsBipartiteWith (Set.range Sum.inl)
@@ -208,12 +168,6 @@ private def a₂ : ↥X₂ → Fin 4 := fun x => if x.val = 0 then 1 else 3
 private def slots₂ : Fin 4 → Option (Fin 5) :=
   fun y => if y = 1 then some 0 else if y = 3 then some 1 else none
 
-private theorem keys_card₂ : X₂.card = 2 := by decide
-
-private theorem slots_card₂ : Fintype.card (Fin 4) = 4 := Fintype.card_fin 4
-
-private theorem load_factor₂ : ((1 : ℝ) / 2) = (2 : ℝ) / 4 := by norm_num
-
 private theorem arity₂ : 2 ≤ 3 := by decide
 
 /-- The second-third-candidate assignment is valid. -/
@@ -225,39 +179,6 @@ private theorem ha₂ : IsAssignment X₂ h₂ a₂ := by
 private theorem hreps₂ : Represents X₂ a₂ slots₂ := by
   unfold Represents
   decide
-
-/-- The space of hash restrictions is nonempty. -/
-private theorem hashCard_pos₂ : 0 < Fintype.card (↥X₂ → Fin 4) := Fintype.card_pos
-
-/-- The joint law has one dimension per hash function. -/
-private theorem hashCard₂ : Fintype.card (Fin 3 → ↥X₂ → Fin 4) =
-    Fintype.card (↥X₂ → Fin 4) ^ 3 := by
-  rw [Fintype.card_pi]
-  simp [Finset.prod_const, Finset.card_univ]
-
-/-- The uniform weights sum to one. -/
-private theorem hashSum₂ : ∑ _ : Fin 3 → ↥X₂ → Fin 4,
-    ((Fintype.card (↥X₂ → Fin 4) : ℝ≥0∞)⁻¹ ^ 3) = 1 := by
-  have hne : ((Fintype.card (↥X₂ → Fin 4) : ℕ) : ℝ≥0∞) ≠ 0 :=
-    ne_of_gt (Nat.cast_pos.mpr hashCard_pos₂)
-  rw [Finset.sum_const, Finset.card_univ, hashCard₂, nsmul_eq_mul, Nat.cast_pow,
-    ← mul_pow, ENNReal.mul_inv_cancel hne (ENNReal.natCast_ne_top _), one_pow]
-
-/-- The uniform law over hash restrictions. -/
-private noncomputable def hashLaw₂ : PMF (Fin 3 → ↥X₂ → Fin 4) :=
-  PMF.ofFintype (fun _ => (Fintype.card (↥X₂ → Fin 4) : ℝ≥0∞)⁻¹ ^ 3) hashSum₂
-
-private theorem independent_uniform₂ : ∀ f : Fin 3 → ↥X₂ → Fin 4,
-    hashLaw₂ f = (Fintype.card (↥X₂ → Fin 4) : ℝ≥0∞)⁻¹ ^ 3 :=
-  fun _ => rfl
-
-private theorem sample₂ : (fun i (x : ↥X₂) => h₂ i x) ∈ hashLaw₂.support := by
-  have h3pos : 0 < ((Fintype.card (↥X₂ → Fin 4) : ℝ≥0∞)⁻¹ ^ 3) :=
-    ENNReal.pow_pos (ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top _)) 3
-  have hval : hashLaw₂ (fun i (x : ↥X₂) => h₂ i x) =
-      ((Fintype.card (↥X₂ → Fin 4) : ℝ≥0∞)⁻¹ ^ 3) := rfl
-  rw [PMF.mem_support_iff, hval]
-  exact ne_of_gt h3pos
 
 /-- The specification on two keys, four slots and three hash functions. -/
 private theorem spec₂ : (hashingGraph X₂ h₂).IsBipartiteWith (Set.range Sum.inl)
@@ -279,8 +200,7 @@ private theorem spec₂ : (hashingGraph X₂ h₂).IsBipartiteWith (Set.range Su
         ((query h₂ slots k).1.isSome ↔ k ∈ X₂) ∧
         ∀ y : Fin 4, (delete h₂ slots k).1 y =
           if slots y = some k then none else slots y) :=
-  dAryCuckooHashing_specification X₂ 2 4 keys_card₂
-    slots_card₂ (1/2) load_factor₂ 3 arity₂ hashLaw₂ independent_uniform₂ h₂ sample₂
+  dAryCuckooHashing_specification X₂ 3 arity₂ h₂
 
 /-- The key-dependent hashing graph is bipartite. -/
 example : (hashingGraph X₂ h₂).IsBipartiteWith (Set.range Sum.inl)

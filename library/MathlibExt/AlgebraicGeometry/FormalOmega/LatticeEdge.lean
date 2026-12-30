@@ -261,34 +261,6 @@ theorem LT.LatticeTree.exists_eq_latticeMap_scalarGL_mul_triangular_stdLattice
   · simp [G]
   · simp [G]
 
-
-namespace LT.LatticeTree
-
-variable {R : Type*} [CommRing R] {K : Type*} [Field K] [Algebra R K]
-
-variable [IsFractionRing R K]
-
-private theorem latticeMap_scalarGL_lt_latticeMap_diagSnd {ϖ : R} (hϖ : Irreducible ϖ) :
-    latticeMap (scalarGL (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
-      latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) := by
-  refine lt_of_le_of_ne ?_ fun h => ?_
-  · intro v hv
-    rw [mem_latticeMap_scalarGL_stdLattice hϖ.ne_zero] at hv
-    rw [mem_latticeMap_diagSnd_stdLattice]
-    obtain ⟨w0, hw0, hw0'⟩ := hv 0
-    obtain ⟨w1, hw1, hw1'⟩ := hv 1
-    refine ⟨?_, w1, hw1, by rw [unitOfNeZero_coe]; exact hw1'⟩
-    rw [← hw0']
-    exact IsLocalization.isInteger_mul ⟨ϖ, rfl⟩ hw0
-  · have he0 := single_zero_one_mem_latticeMap_diagSnd
-      (R := R) (unitOfNeZero (K := K) hϖ.ne_zero)
-    rw [← h, mem_latticeMap_scalarGL_stdLattice hϖ.ne_zero] at he0
-    obtain ⟨w, hw, hweq⟩ := he0 0
-    rw [Pi.single_eq_same] at hweq
-    exact hϖ.not_isUnit (isUnit_of_algebraMap_mul_eq_one hw hweq)
-
-end LT.LatticeTree
-
 namespace CerednikDrinfeld.FormalOmega
 
 variable {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] {K : Type}
@@ -519,7 +491,8 @@ theorem CerednikDrinfeld.FormalOmega.exists_fullLattice_lt_and_lt
       latticeMap (scalarGL c * g₁)
         (latticeMap (diagSnd (unitOfNeZero (K := K) hπ.ne_zero)) (stdLattice 𝒪 K))
     rw [hM, ← latticeMap_mul, scalarGL_mul_comm, latticeMap_mul, latticeMap_lt_latticeMap_iff]
-    exact latticeMap_scalarGL_lt_latticeMap_diagSnd hπ
+    exact (latticeMap_scalarGL_le_latticeMap_diagSnd hπ).lt_of_ne
+      (latticeMap_scalarGL_ne_latticeMap_diagSnd hπ)
   · change latticeMap (scalarGL c * g₁)
       (latticeMap (diagSnd (unitOfNeZero (K := K) hπ.ne_zero)) (stdLattice 𝒪 K)) < M.1
     conv_rhs => rw [hM]
@@ -680,35 +653,7 @@ private theorem latticeMap_scalarGL_stdLattice_of_isUnit (a : 𝒪) (ha : IsUnit
       exact ⟨b * y, by rw [map_mul, hy]⟩
     · rw [smul_smul, Units.mul_inv, one_smul]
 
-omit [CommRing 𝒪] [Algebra 𝒪 K] in
-private theorem val_det_scalarGL (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.det (scalarGL c) : Kˣ) : K) = (c : K) ^ 2 := by
-  rw [Matrix.GeneralLinearGroup.val_det_apply, scalarGL_coe, Matrix.det_smul, Matrix.det_one,
-    mul_one, Fintype.card_fin]
-
 variable [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] [IsFractionRing 𝒪 K]
-
-private theorem exists_unit_mul_zpow_of_ne_zero {π : 𝒪} (hπ : Irreducible π) {x : K}
-    (hx : x ≠ 0) :
-    ∃ (n : ℤ) (u : 𝒪ˣ), x = algebraMap 𝒪 K u * algebraMap 𝒪 K π ^ n := by
-  obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝒪) x
-  have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hπK : algebraMap 𝒪 K π ≠ 0 :=
-    fun h => hπ.ne_zero (IsFractionRing.injective 𝒪 K (by rw [h, map_zero]))
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact hx (by rw [map_zero, zero_div])
-  obtain ⟨i, ua, hua⟩ := IsDiscreteValuationRing.associated_pow_irreducible ha0 hπ
-  obtain ⟨j, ub, hub⟩ := IsDiscreteValuationRing.associated_pow_irreducible hb0 hπ
-  refine ⟨(i : ℤ) - j, ua⁻¹ * ub, ?_⟩
-  have ha : algebraMap 𝒪 K a = algebraMap 𝒪 K π ^ i * algebraMap 𝒪 K (ua⁻¹ : 𝒪ˣ) := by
-    rw [← map_pow, ← hua, map_mul, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
-  have hb' : algebraMap 𝒪 K b = algebraMap 𝒪 K π ^ j * algebraMap 𝒪 K (ub⁻¹ : 𝒪ˣ) := by
-    rw [← map_pow, ← hub, map_mul, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
-  have hBi : algebraMap 𝒪 K (ub⁻¹ : 𝒪ˣ) = (algebraMap 𝒪 K (ub : 𝒪ˣ))⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← map_mul, Units.inv_mul, map_one])
-  rw [ha, hb', hBi, zpow_sub₀ hπK, zpow_natCast, zpow_natCast, Units.val_mul, map_mul]
-  field_simp
 
 private theorem zpow_eq_algebraMap_unit {π : 𝒪} (hπ : Irreducible π) (m : ℤ) (u : 𝒪ˣ)
     (h : algebraMap 𝒪 K π ^ m = algebraMap 𝒪 K u) : m = 0 := by
@@ -764,10 +709,9 @@ private theorem exists_unit_sq_eq_mul_zpow_of_hasDetIndex {π : 𝒪} (hπ : Irr
     rw [Matrix.GeneralLinearGroup.map_det, map_mul, map_mul, map_inv] at h1
     have h2 := congrArg
       (fun x : Kˣ => ((Matrix.GeneralLinearGroup.det g' * x : Kˣ) : K)) h1
-    rw [← mul_assoc, mul_inv_cancel, one_mul, Units.val_mul, Units.val_mul, Units.coe_map,
-      val_det_scalarGL] at h2
+    rw [← mul_assoc, mul_inv_cancel, one_mul, Units.val_mul, Units.val_mul, Units.coe_map] at h2
     rw [mul_comm]
-    exact h2
+    simpa [Matrix.GeneralLinearGroup.val_det_apply] using h2
   have huK : algebraMap 𝒪 K ((u : 𝒪ˣ) : 𝒪) ≠ 0 :=
     fun h0 => u.ne_zero (hinj (by rw [h0, map_zero]))
   refine ⟨Matrix.GeneralLinearGroup.det k * u' * u⁻¹, ?_⟩
@@ -811,7 +755,9 @@ theorem CerednikDrinfeld.FormalOmega.HasDetIndex.even_sub_of_latticeMap_scalarGL
     (h : HasDetIndex π N e) (h' : HasDetIndex π (latticeMap (scalarGL c) N) e') :
     Even (e - e') := by
   obtain ⟨w, hw⟩ := exists_unit_sq_eq_mul_zpow_of_hasDetIndex hπ N c e e' h h'
-  obtain ⟨n, v, hv⟩ := exists_unit_mul_zpow_of_ne_zero hπ c.ne_zero
+  obtain ⟨n, v, hv⟩ :=
+    IsDiscreteValuationRing.exists_units_eq_smul_zpow_of_irreducible hπ c.ne_zero
+  rw [Units.smul_def, Algebra.smul_def] at hv
   have hπK : algebraMap 𝒪 K π ≠ 0 :=
     fun h0 => hπ.ne_zero (IsFractionRing.injective 𝒪 K (by rw [h0, map_zero]))
   have heq : algebraMap 𝒪 K ((v * v : 𝒪ˣ)) * algebraMap 𝒪 K π ^ (2 * n) =

@@ -13,4 +13,4 @@ constructed".
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 10.62 (A. I. Sozutov); resolution: M. Kinyon and J. Urban, Results on problems from the Kourovka Notebook, preprint (2026), Section 3.7, Proposition 3.5 (built on Amelio's geometric construction); solution confirmed by M. Amelio; the Kourovka Notebook (21st issue) marks 10.62 solved, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Problem 10.62 (A. I. Sozutov); resolution: M. Kinyon and J. Urban, Results on problems from the Kourovka Notebook, preprint (2026), Section 3.7, Proposition 3.5 (built on Amelio's geometric construction); solution confirmed by M. Amelio; the Kourovka Notebook (21st issue) marks 10.62 solved.

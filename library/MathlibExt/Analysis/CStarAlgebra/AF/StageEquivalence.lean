@@ -85,7 +85,8 @@ theorem exists_later_stage_murrayVonNeumannEquivalent
     IsStarProjection.norm_le _ P.property
   have hQnorm : ‖(Q : CStarMatrix n n A)‖ ≤ 1 :=
     IsStarProjection.norm_le _ Q.property
-  obtain ⟨t, w, hw⟩ := exists_stage_matrix_near stage hmono hdense v (1 / 10) (by norm_num)
+  obtain ⟨t, w, hw⟩ :=
+    exists_stage_matrix_near stage hmono.directed_le hdense v (1 / 10) (by norm_num)
   have hwₙₐ : ‖v - CStarMatrix.mapₙₐ
       (NonUnitalStarSubalgebraClass.subtype (stage t)) w‖ < 1 / 10 := by
     simpa only [CStarMatrix.mapₙₐ_apply, CStarMatrix.mapₗ_apply] using hw

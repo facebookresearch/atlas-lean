@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/acceptance-nonnegative.md"}], "id": "af_45225d8ed45e49c07a41bd6a", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.acceptProb_nonneg"}}]}

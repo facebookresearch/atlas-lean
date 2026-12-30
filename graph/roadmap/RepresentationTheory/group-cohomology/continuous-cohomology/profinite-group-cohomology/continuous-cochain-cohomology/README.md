@@ -20,6 +20,7 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [A finite generation criterion for ℓ-adic cohomology](finite-generation-criterion-for-l-adic-cohomology.md)
 - [Finite generation of ℓ-adic cohomology](finite-generation-of-l-adic-cohomology.md)
 - [Rational ℓ-adic cohomology](rational-l-adic-cohomology.md)
+- [Continuous cohomology of $\mathbb Z_p$ on $p$-adically complete modules in degrees at least two](cohomology-of-z-p-on-p-adically-complete-modules.md)
 - [Ranks of ℓ-adic cohomology](ranks-of-l-adic-cohomology.md)
 - [To Rep](to-rep.md)
 - [Homogeneous Cochains Linear Equiv](homogeneous-cochains-linear-equiv.md)

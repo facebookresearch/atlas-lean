@@ -14,14 +14,12 @@ public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.ZMod
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import MathlibExt.GroupTheory.AbelianNormalGeneratorsPGroupKourovka20Problem75
 import MathlibExt.LinearAlgebra.SmithNormalForm
 
 /-!
@@ -312,92 +310,11 @@ private theorem finitely_generated (pair : Pairing a b) : Group.FG (CentralGroup
   refine ⟨S, top_unique ?_, Set.finite_range _⟩
   simpa only [flag_last pair] using hs (a + b) le_rfl
 
+open MathlibExt.GroupTheory.BinaryBilinear (F Vec Bilin SymmetricRankLt exists_form_sq)
 
--- The off-diagonal block count generalizes the fixed-dimensional argument in
--- `AbelianNormalGeneratorsPGroupKourovka20Problem75`.
-private abbrev F := ZMod 2
-private abbrev Binary (m : ℕ) := Fin m → F
-private abbrev V (k : ℕ) := Binary (k * k)
-private abbrev W (k : ℕ) := Binary (3 * k)
-private abbrev U (k : ℕ) := Binary k
-private abbrev Form (k : ℕ) := V k →ₗ[F] V k →ₗ[F] W k
-private abbrev Block (k : ℕ) := U k →ₗ[F] U k →ₗ[F] W k
-private abbrev Frame (k : ℕ) := (U k × U k) →ₗ[F] V k
+private abbrev Form (k : ℕ) := Bilin (k * k) (3 * k)
 
--- On a subspace of dimension `2 * k`, the off-diagonal block of the alternating part
--- of a bilinear map can take any value.
-private def blockMap {k : ℕ} (e : Frame k) : Form k →ₗ[F] Block k where
-  toFun b := (b - b.flip).compl₁₂ (e.comp (.inl F (U k) (U k))) (e.comp (.inr F (U k) (U k)))
-  map_add' a b := by
-    ext x y i
-    simp
-    abel
-  map_smul' r b := by
-    ext x y i
-    simp [mul_sub]
-
-private theorem blockMap_surjective {k : ℕ} (e : Frame k) (he : Function.Injective e) :
-    Function.Surjective (blockMap e) := by
-  obtain ⟨l, hl⟩ := e.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr he)
-  have h (x) : l (e x) = x := LinearMap.congr_fun hl x
-  intro b
-  refine ⟨b.compl₁₂ ((LinearMap.fst F (U k) (U k)).comp l)
-    ((LinearMap.snd F (U k) (U k)).comp l), ?_⟩
-  ext x y i
-  simp [blockMap, h]
-
-private theorem exists_form (k : ℕ) (hk : 0 < k) :
-    ∃ b : Form k, ∀ e : Frame k, Function.Injective e → blockMap e b ≠ 0 := by
-  classical
-  by_contra! h
-  choose e he hz using h
-  -- Encode a form and an arbitrary block by the bad frame and a translated form.
-  -- Applying the block map recovers the block, then subtraction recovers the form.
-  let lift (f : Frame k) (t : Block k) := Function.invFun (blockMap f) t
-  have hl (b : Form k) (t : Block k) : blockMap (e b) (lift (e b) t) = t :=
-    Function.rightInverse_invFun (blockMap_surjective (e b) (he b)) t
-  let encode (p : Form k × Block k) : Frame k × Form k := (e p.1, p.1 + lift (e p.1) p.2)
-  have hinj : Function.Injective encode := by
-    rintro ⟨a, s⟩ ⟨b, t⟩ hab
-    obtain ⟨hf, hg⟩ := Prod.mk.inj hab
-    change e a = e b at hf
-    change a + lift (e a) s = b + lift (e b) t at hg
-    have hs := congrArg (blockMap (e a)) hg
-    rw [map_add, hz, hl, zero_add, hf, map_add, hz, hl, zero_add] at hs
-    subst t
-    rw [hf] at hg
-    suffices a = b by rw [this]
-    calc
-      a = a + lift (e b) s - lift (e b) s := (add_sub_cancel_right a _).symm
-      _ = b + lift (e b) s - lift (e b) s := congrArg (· - lift (e b) s) hg
-      _ = b := add_sub_cancel_right b _
-  have : Finite (Form k) := Module.finite_of_finite F
-  have : Finite (Frame k) := Module.finite_of_finite F
-  have hc := Nat.card_le_card_of_injective encode hinj
-  rw [Nat.card_prod, Nat.card_prod, mul_comm (Nat.card (Frame k))] at hc
-  have hle := Nat.le_of_mul_le_mul_left hc (Nat.card_pos (α := Form k))
-  rw [Module.natCard_eq_pow_finrank (K := F) (V := Block k),
-    Module.natCard_eq_pow_finrank (K := F) (V := Frame k)] at hle
-  simp only [Block, Frame, U, V, W, Binary, Module.finrank_linearMap,
-    Module.finrank_prod, Module.finrank_pi, Fintype.card_fin, Nat.card_zmod] at hle
-  rw [Nat.pow_le_pow_iff_right (by decide : 1 < 2)] at hle
-  nlinarith [Nat.mul_pos (Nat.mul_pos hk hk) hk]
-
-private theorem finrank_le_of_symmetric {k : ℕ} {b : Form k}
-    (hb : ∀ e : Frame k, Function.Injective e → blockMap e b ≠ 0)
-    (D : Submodule F (V k)) (hD : ∀ x ∈ D, ∀ y ∈ D, b x y = b y x) :
-    Module.finrank F D < k + k := by
-  by_contra! h
-  have hr : Module.finrank F (U k × U k) ≤ Module.finrank F D := by
-    simpa [U, Binary, Module.finrank_prod] using h
-  obtain ⟨f, hf⟩ := finrank_le_iff_exists_linearMap.mp hr
-  apply hb (D.subtype.comp f) (Subtype.val_injective.comp hf)
-  apply LinearMap.ext₂
-  intro x y
-  exact sub_eq_zero.mpr (hD _ (f _).property _ (f _).property)
-
-
-private def reduceVec {d : ℕ} (x : Lattice d) : Binary d := fun i => (x i : F)
+private def reduceVec {d : ℕ} (x : Lattice d) : Vec d := fun i => (x i : F)
 
 private noncomputable def extendValues {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {d : ℕ} (v : Fin d → M) : (Fin d → R) →ₗ[R] M := (Pi.basisFun R (Fin d)).constr R v
@@ -414,7 +331,7 @@ private theorem extendValues_apply {R M : Type*} [CommRing R] [AddCommGroup M] [
   rw [expand_map (extendValues v) x]
   simp [extendValues]
 
-private noncomputable def redFunctional {d : ℕ} (f : Lattice d →ₗ[ℤ] ℤ) : Binary d →ₗ[F] F :=
+private noncomputable def redFunctional {d : ℕ} (f : Lattice d →ₗ[ℤ] ℤ) : Vec d →ₗ[F] F :=
   extendValues fun i => (f (Pi.basisFun ℤ (Fin d) i) : F)
 
 private theorem redFunctional_apply {d : ℕ} (f : Lattice d →ₗ[ℤ] ℤ) (x : Lattice d) :
@@ -460,8 +377,7 @@ private theorem symmetric_span {R M N ι : Type*} [CommRing R] [AddCommGroup M] 
     Submodule.span_le.mpr fun _ ⟨i, hi⟩ => hi ▸ oneVar i hy
   exact sub_eq_zero.mp (both hx)
 
-private theorem integral_rank {k : ℕ} (q : Form k)
-    (hq : ∀ e : Frame k, Function.Injective e → blockMap e q ≠ 0)
+private theorem integral_rank {k : ℕ} (q : Form k) (hq : SymmetricRankLt q (k + k))
     (D : Submodule ℤ (Lattice (k * k)))
     (hD : ∀ x ∈ D, ∀ y ∈ D, liftForm q x y = liftForm q y x) :
     Module.finrank ℤ D < k + k := by
@@ -486,7 +402,7 @@ private theorem integral_rank {k : ℕ} (q : Form k)
     simpa only [v, liftForm_reduce] using congrArg reduceVec (hu i j)
   have hli : LinearIndependent F v :=
     (independent_reduction bs).comp (Fin.castLE hrm) (Fin.castLE_injective _)
-  have hd := finrank_le_of_symmetric hq _ (symmetric_span q v hv)
+  have hd := hq _ (symmetric_span q v hv)
   rwa [finrank_span_eq_card hli, Fintype.card_fin, ← Fintype.card_fin r,
     ← Module.finrank_eq_card_basis ds] at hd
 
@@ -501,11 +417,12 @@ private theorem relation_prod {M G : Type*} [AddCommGroup M] [Group G]
     rw [ih (fun i => v i.succ) (fun i => c i.succ), ← map_zpow, ← map_mul]
     rfl
 
-private theorem rank_bound {k n : ℕ} (q : Form k)
-    (hq : ∀ e : Frame k, Function.Injective e → blockMap e q ≠ 0) (hn : 5 * k ≤ n) :
-    AbelianSubgroupsRankLE (CentralGroup (liftForm q)) n := by
+private theorem exists_pairing_of_rank_bound {k n : ℕ} (hk : 0 < k) (hn : 5 * k ≤ n) :
+    ∃ p : Pairing (k * k) (3 * k), AbelianSubgroupsRankLE (CentralGroup p) n := by
   classical
+  obtain ⟨q, hq⟩ := exists_form_sq k hk
   let p := liftForm q
+  refine ⟨p, ?_⟩
   intro x hx
   let v (i : Fin (n + 1)) := (x i).x
   let D := Submodule.span ℤ (Set.range v)
@@ -567,10 +484,9 @@ public theorem nilpotentHirschLengthQuadraticLowerBound_holds :
   have hk : 0 < k := by dsimp [k]; omega
   have hk₁ : 5 * k ≤ n := by dsimp [k]; omega
   have hk₂ : n ≤ 10 * k := by dsimp [k]; omega
-  obtain ⟨q, hq⟩ := exists_form k hk
-  let p := liftForm q
+  obtain ⟨p, hp⟩ := exists_pairing_of_rank_bound hk hk₁
   refine ⟨CentralGroup p, inferInstance, finitely_generated p, nilpotent p,
-    rank_bound q hq hk₁, k * k + 3 * k, ?_, hirsch p⟩
+    hp, k * k + 3 * k, ?_, hirsch p⟩
   have h : (n : ℝ) ≤ 10 * (k : ℝ) := by exact_mod_cast hk₂
   have hh := mul_self_le_mul_self (by positivity : 0 ≤ (n : ℝ)) h
   push_cast

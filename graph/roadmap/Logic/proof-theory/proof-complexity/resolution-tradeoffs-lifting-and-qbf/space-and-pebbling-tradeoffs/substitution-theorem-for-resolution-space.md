@@ -17,7 +17,10 @@ For a configuration $\mathbb D$, project to the clauses $C$ whose substituted di
 
 ## Depends on
 
-- [Variable space and total space of resolution refutations](variable-and-total-space.md)
+- [Refutation](../variable-and-total-space-of-resolution-refutatio/refutation.md)
+- [Length](../variable-and-total-space-of-resolution-refutatio/length.md)
+- [Clause Space](../variable-and-total-space-of-resolution-refutatio/clause-space-2.md)
+- [Variable Space](../variable-and-total-space-of-resolution-refutatio/variable-space-2.md)
 - [Resolution refutation](../../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 
 ## Proof depends on

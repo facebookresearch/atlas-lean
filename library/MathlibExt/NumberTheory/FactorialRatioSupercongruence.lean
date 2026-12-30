@@ -828,16 +828,6 @@ private lemma unitProd_block_supercongruence
   have hneg := dvd_neg.mpr hdvd
   simpa [N, q, ← pow_mul, Nat.mul_comm, Nat.cast_mul] using hneg
 
-private lemma six_mul_sum_range_sq (n : ℕ) :
-    6 * (∑ i ∈ Finset.range n, (i : ℤ) ^ 2) =
-      (n : ℤ) * ((n : ℤ) - 1) * (2 * (n : ℤ) - 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Finset.sum_range_succ, mul_add, ih]
-      push_cast
-      ring
-
 private lemma choose_prime_power_supercongruence
     (p k c d : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hk : 0 < k)
     (hd : 0 < d) (hdc : d < c) :

@@ -10,3 +10,7 @@ The universal theory of a class of groups is the set of universal first-order se
 - [Finite presentation of the ambient quotient](finite-presentation-of-ambient-quotient.md)
 - [The Burnside quotient survives passage to the exponent quotient](burnside-quotient-embedding.md)
 - [A universal sentence detects word triviality](word-triviality-as-universal-validity.md)
+- [Universal theory of a class of groups](universal-theory-of-a-class.md)
+- [Undecidability between the universal theories of torsion and finite groups](torsion-finite-theory-sandwich.md)
+- [Universal theory transfer along decreasing quotient kernels](universal-theory-decreasing-kernels.md)
+- [Universal theory transfer along increasing quotient kernels](universal-theory-increasing-kernels.md)

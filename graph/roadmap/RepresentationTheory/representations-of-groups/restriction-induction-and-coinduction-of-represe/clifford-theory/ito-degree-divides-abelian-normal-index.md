@@ -4,20 +4,33 @@ Let $G$ be a finite group, $A$ an abelian normal subgroup, and $k$ an algebraica
 
 ## Depends on
 
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
+
+- [Clifford’s theorem on semisimplicity of restriction](semisimple-restriction-to-a-normal-subgroup.md)
+- [Simple finite-dimensional representations of commutative monoids are one-dimensional](../../../finite-group-representations/representations-of-finite-abelian-groups/finrank-eq-one-of-is-mul-commutative.md)
+- [Conjugacy and equal multiplicities of the constituents of a restriction](restriction-orbit-and-multiplicities.md)
+- [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md), for the stabilizer of a homogeneous component
+- [Orbit–stabilizer formula](../../../../GroupTheory/permutation-groups/group-actions/orbit-stabilizer-formula.md)
+- [Divisibility of Clifford multiplicities](clifford-multiplicity-divides-inertia-index.md)
+- [Indices multiply along a subgroup chain](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/indices-multiply-along-a-subgroup-chain.md)
+
+## Informally uses
 
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md)
 
 ## Expansion
 
-Proof inputs still to attach: the integral matrix-coefficient lemma and the reductions for scalar and nonscalar action by the abelian normal subgroup (Itô, pp. 5–6).
+- The integral matrix-coefficient lemma in Itô’s proof (p. 5).
 
 ## Sources
 

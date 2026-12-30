@@ -21,6 +21,7 @@
 - [Distinct xi-derivative zeros: cumulative bound 0.93432](xi-derivative-distinct-quartic-cumulative.md)
 - [Real part of the xi logarithmic derivative as a zeta zero sum](real-part-of-the-xi-logarithmic-derivative-zero-sum.md)
 - [Dyadic Riemann–von Mangoldt formula and local counts for the xi derivative](xi-derivative-riemann-von-mangoldt.md)
+- [Prime coefficients for the xi derivative](prime-coefficients/README.md)
 - [Reexpansion of the xi-derivative prime coefficients](xi-derivative-prime-coefficient-reexpansion.md)
 - [Entrywise explicit formula for xi-derivative windows](xi-derivative-window-explicit-formula.md)
 - [Xi-derivative coefficient moments and Gram transfer](xi-derivative-window-moments-and-transfer.md)

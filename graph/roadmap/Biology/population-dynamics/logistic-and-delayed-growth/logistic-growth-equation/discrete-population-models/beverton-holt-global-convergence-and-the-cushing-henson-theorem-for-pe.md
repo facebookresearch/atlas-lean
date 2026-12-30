@@ -2,12 +2,25 @@
 
 For the Beverton–Holt equation $x_{n+1} = \mu K x_n/(K + (\mu - 1) x_n)$ with $\mu > 1$ and $K > 0$, the substitution $y_n = 1/x_n$ gives the affine recursion $y_{n+1} = q y_n + (1 - q)/K$ with $q = 1/\mu \in (0, 1)$, so $y_n \to 1/K$ and $x_n \to K$ for every $x_0 > 0$. In a periodically varying environment, $x_{n+1} = \mu K_n x_n/(K_n + (\mu - 1) x_n)$ with $\mu > 1$ and a non-constant sequence $K_n > 0$ with $K_{n+p} = K_n$ for some $p \ge 2$, Cushing and Henson conjectured (Stević 2006, Conjectures 1.1 and 1.2) that (1) there is a positive $p$-periodic solution $\bar x_0, \dots, \bar x_{p-1}$ that globally attracts all positive solutions, and (2) $\frac1p\sum_{i=0}^{p-1}\bar x_i < \frac1p\sum_{i=0}^{p-1} K_i$: a periodic environment is deleterious. Both hold. With $y_n = 1/x_n$ and $L_n = 1/K_n$ the equation becomes $y_{n+1} = q y_n + (1 - q) L_n$ (Stević, eq. (1.2)), whose unique $p$-periodic solution is given in closed form by eqs. (1.4)–(1.6), every solution satisfies $y_{mp+i} = q^p y_{(m-1)p+i} + c_i$ (Remark 1.4, eq. (1.10)), so it converges to the periodic one, and Theorem 1.3 proves the strict inequality between the averages. The conjectures were first confirmed by Elaydi and Sacker, as reported by Stević and by Kon (2004), who extends the second to a class of models $x_{n+1} = g(x_n/K_n)\, x_n$.
 
+## Depends on
+
+- [Beverton–Holt map](../beverton-holt.md)
+- [Beverton–Holt orbit](../orbit.md)
+
+## Proof depends on
+
+- [Beverton–Holt update](../orbit-succ.md)
+- [Reciprocal form of the Beverton–Holt recurrence](beverton-holt-reciprocal-recurrence.md)
+- [Fixed-point form of an affine recurrence with slope different from one](../../../../../Algebra/algebraic-identities/first-order-affine-recurrences/eq-fixed-point-add.md)
+- [Global convergence of the autonomous Beverton–Holt equation](../tendsto-orbit-const.md)
+- [First Cushing–Henson theorem](../exists-unique-periodic-attractor.md)
+- [Beverton–Holt attractor with periodic growth and carrying capacity](beverton-holt-periodic-growth-attractor.md)
+- [Second Cushing–Henson theorem](../periodic-average-lt.md)
+
 ## Expansion
 
-1. The autonomous map, its conjugacy to an affine map and global convergence.
-2. The periodic equation, the closed form of its $p$-periodic solution through $y = 1/x$, and global attraction from the recursion over one period.
-3. The strict inequality between the averages (Theorem 1.3 of Stević), and its extension to concave growth functions $g$ (Kon 2004).
-4. Variants with periodic $\mu_n$ (Stević, Remark 1.6), as separate statements.
+1. The extension of the strict average inequality to $x_{n+1} = g(x_n/K_n)\,x_n$, including the precise concavity hypothesis.
+2. The remaining variants with periodic $\mu_n$, beyond the periodic attractor and [attenuation for oppositely ordered growth and capacity](beverton-holt-attenuation-opposite-order.md).
 
 ## Sources
 

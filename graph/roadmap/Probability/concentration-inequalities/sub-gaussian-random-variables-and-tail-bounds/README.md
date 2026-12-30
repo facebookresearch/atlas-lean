@@ -5,5 +5,6 @@ centred Gaussian; the sum of independent such variables then has a Gaussian tail
 conditionally sub-Gaussian given the past.
 
 - [Sub-Gaussian moment-generating function](has-subgaussian-mgf.md)
+- [Centred bounded random variables are sub-Gaussian](centred-bounded-random-variables-are-sub-gaussian.md)
 - [Tail bound for a sum of independent sub-Gaussian variables](measure-sum-range-ge-le-of-i-indep-fun.md)
 - [Azuma–Hoeffding inequality for conditionally sub-Gaussian increments](measure-sum-ge-le-of-has-cond-subgaussian-mgf.md)

@@ -35,7 +35,8 @@ as `N → ∞`.
 
 This file sets up the model and proves its deterministic part: the geometry of the torus, the
 growth of the mutant regions, the algebra of the time scales `β_k` and `κ_j`, and the integrals
-behind the limit laws. The six limit theorems of the source are stated in
+behind the limit laws. The slow-mutation limit is proved in
+`Domains.Biology.CancerGenomics.SpatialMutationSlow`. The other five limit theorems are stated in
 `WantedExt.Biology.CancerGenomics.SpatialMutationModelWanted`.
 
 ## Main definitions

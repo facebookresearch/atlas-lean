@@ -2,6 +2,10 @@
 
 Concatenation encodes each outer-code symbol as an entire inner-code block. The finite distance estimate and its asymptotic application use different ingredients: the product bound works for any two suitable codes, while the Zyablov construction makes specific choices for the inner and outer codes.
 
-- [Product distance of concatenated linear codes](concatenation-distance-product.md)
+- [Parameters of concatenated linear codes](../../not-yet-classified/part-02/concatenated-code/concatenate-parameters.md)
 - [Increasing inverse of the q-ary entropy](q-ary-entropy-inverse.md)
 - [Zyablov bound for explicit linear codes](zyablov-bound.md)
+
+## Sources
+
+- V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*, August 26, 2025, Section 10.1, Theorem 10.1.1 and the paragraph after its proof, pp. 189–190.

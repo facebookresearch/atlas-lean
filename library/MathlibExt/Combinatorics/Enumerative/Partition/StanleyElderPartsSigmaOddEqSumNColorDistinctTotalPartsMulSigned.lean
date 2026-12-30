@@ -17,8 +17,8 @@ We prove that the sum of the odd divisors is the convolution of the total number
 parts over distinct `n`-color partitions with the signed partition counts. The proof
 marks a distinguished colored part, cancels the signed counts over all partitions
 against the distinct ones avoiding the marked color, and evaluates the remaining
-signed divisor sum by strong induction on `m`, closing odd `m` directly and reducing
-even `m = 2m'` to `m'`.
+signed divisor sum using the bijection `d ↦ 2 * d` from divisors with even quotient
+to even divisors.
 
 ## References
 
@@ -437,212 +437,40 @@ private theorem ledger_eq (m q : ℕ) (hq1 : 1 ≤ q) (hqm : q ≤ m) :
     rw [hdiv2, hdiv1, ← heq, pow_add, h2, mul_one]
   · rw [ite_eq_right (fun h => hd (hiff.mp h)), ite_eq_right hd]
 
-private theorem odd_dvd_add_self_iff {d m' : ℕ} (hodd : Odd d) :
-    d ∣ m' + m' ↔ d ∣ m' := by
-  constructor
-  · intro h
-    have hndvd : ¬ 2 ∣ d := by
-      intro h2dvd
-      exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2dvd)
-    have hcop : Nat.Coprime d 2 :=
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hndvd).symm
-    have h2 : d ∣ 2 * m' := by
-      rw [← two_mul] at h
-      exact h
-    exact Nat.Coprime.dvd_of_dvd_mul_left hcop h2
-  · intro h
-    have h2 : d ∣ 2 * m' := dvd_mul_of_dvd_right h 2
-    rwa [← two_mul]
-
 private theorem sum_ledger_eq_sigmaOdd : ∀ (m : ℕ), 1 ≤ m →
     (∑ q ∈ Icc 1 m, (q : ℤ) * (if q ∣ m then (-1 : ℤ) ^ (m / q + 1) else 0)) =
       (sigmaOdd m : ℤ) := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro hm
-    by_cases hodd : Odd m
-    · have hterm : ∀ q ∈ Icc 1 m,
-          (q : ℤ) * (if q ∣ m then (-1 : ℤ) ^ (m / q + 1) else 0) =
-            (if q ∣ m then (q : ℤ) else 0) := by
-        intro q _
-        by_cases hqdvd : q ∣ m
-        · rw [ite_eq_left hqdvd, ite_eq_left hqdvd]
-          have hdivodd : Odd (m / q) := by
-            have hmul := (Nat.div_mul_cancel hqdvd).symm
-            have hodd' : Odd ((m / q) * q) := hmul ▸ hodd
-            exact (Nat.odd_mul.mp hodd').1
-          have hsign : (-1 : ℤ) ^ (m / q + 1) = 1 := hdivodd.add_one.neg_one_pow
-          rw [hsign, mul_one]
-        · rw [ite_eq_right hqdvd, ite_eq_right hqdvd, mul_zero]
-      rw [sum_congr rfl hterm, ← Finset.sum_filter]
-      have hdiv : (Icc 1 m).filter (fun q => q ∣ m) = m.divisors := by
-        ext d
-        simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-        constructor
-        · rintro ⟨⟨hd1, hdm⟩, hdvd⟩
-          exact ⟨hdvd, by omega⟩
-        · rintro ⟨hdvd, -⟩
-          refine ⟨⟨?_, ?_⟩, hdvd⟩
-          · rcases Nat.eq_zero_or_pos d with rfl | hpos
-            · exfalso
-              rw [zero_dvd_iff] at hdvd
-              omega
-            · exact hpos
-          · exact Nat.le_of_dvd (by omega : 0 < m) hdvd
-      have hodd_filter : m.divisors.filter Odd = m.divisors := by
-        apply Finset.filter_true_of_mem
-        intro d hd
-        exact (Odd.of_dvd_nat hodd (Nat.mem_divisors.mp hd).1)
-      rw [hdiv, ← hodd_filter]
-      simp only [sigmaOdd, Nat.cast_sum]
-    · have heven : Even m := Nat.not_odd_iff_even.mp hodd
-      obtain ⟨m', rfl⟩ := heven
-      have hm'1 : 1 ≤ m' := by omega
-      have hm'lt : m' < m' + m' := by omega
-      have ih' := ih m' hm'lt hm'1
-      have hsplit := Finset.sum_filter_add_sum_filter_not (Icc 1 (m' + m'))
-        (fun q => Odd q)
-        (fun q => (q : ℤ) * (if q ∣ m' + m' then (-1 : ℤ) ^ ((m' + m') / q + 1)
-          else 0))
-      rw [← hsplit]
-      have hodd_part : ∑ q ∈ (Icc 1 (m' + m')).filter (fun q => Odd q),
-          (q : ℤ) * (if q ∣ m' + m' then (-1 : ℤ) ^ ((m' + m') / q + 1) else 0) =
-          -(sigmaOdd m' : ℤ) := by
-        have hterm : ∀ q ∈ (Icc 1 (m' + m')).filter (fun q => Odd q),
-            (q : ℤ) * (if q ∣ m' + m' then (-1 : ℤ) ^ ((m' + m') / q + 1) else 0) =
-              (if q ∣ m' then (-(q : ℤ)) else 0) := by
-          intro q hq
-          obtain ⟨hqIcc, hqodd⟩ := mem_filter.mp hq
-          have hdvd : q ∣ m' + m' ↔ q ∣ m' := odd_dvd_add_self_iff hqodd
-          by_cases hqdvd : q ∣ m'
-          · rw [ite_eq_left (hdvd.mpr hqdvd), ite_eq_left hqdvd]
-            have hqpos : 0 < q := by
-              rcases Nat.eq_zero_or_pos q with rfl | hpos
-              · exfalso
-                rw [zero_dvd_iff] at hqdvd
-                omega
-              · exact hpos
-            obtain ⟨t, ht⟩ := hqdvd
-            have hdiv : (m' + m') / q = 2 * t := by
-              have heq : m' + m' = q * (2 * t) := by rw [ht]; ring
-              rw [heq]
-              exact Nat.mul_div_cancel_left _ hqpos
-            have hsign : (-1 : ℤ) ^ ((m' + m') / q + 1) = -1 := by
-              have hodd_exp : Odd ((m' + m') / q + 1) := by
-                rw [hdiv]
-                exact ⟨t, rfl⟩
-              exact hodd_exp.neg_one_pow
-            rw [hsign]
-            ring
-          · rw [ite_eq_right (fun h => hqdvd (hdvd.mp h)), ite_eq_right hqdvd,
-              mul_zero]
-        rw [sum_congr rfl hterm]
-        have hneg : ∀ q ∈ (Icc 1 (m' + m')).filter (fun q => Odd q),
-            (if q ∣ m' then (-(q : ℤ)) else 0) =
-              - (if q ∣ m' then (q : ℤ) else 0) := by
-          intro q _
-          by_cases h : q ∣ m' <;> simp [h]
-        rw [sum_congr rfl hneg, sum_neg_distrib]
-        congr 1
-        rw [← Finset.sum_filter]
-        have hfil : ((Icc 1 (m' + m')).filter fun q => Odd q).filter
-            (fun q => q ∣ m') = m'.divisors.filter Odd := by
-          ext d
-          simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-          constructor
-          · rintro ⟨⟨⟨hd1, hdm⟩, hodd⟩, hdvd⟩
-            exact ⟨⟨hdvd, by omega⟩, hodd⟩
-          · rintro ⟨⟨hdvd, -⟩, hodd⟩
-            have hd1 : 1 ≤ d := by
-              rcases Nat.eq_zero_or_pos d with rfl | hpos
-              · exfalso
-                rw [zero_dvd_iff] at hdvd
-                omega
-              · exact hpos
-            have hdm : d ≤ m' + m' :=
-              (Nat.le_of_dvd (by omega : 0 < m') hdvd).trans (by omega)
-            exact ⟨⟨⟨hd1, hdm⟩, hodd⟩, hdvd⟩
-        rw [hfil]
-        simp only [sigmaOdd, Nat.cast_sum]
-      have heven_part : ∑ q ∈ (Icc 1 (m' + m')).filter (fun q => ¬ Odd q),
-          (q : ℤ) * (if q ∣ m' + m' then (-1 : ℤ) ^ ((m' + m') / q + 1) else 0) =
-          2 * (∑ q ∈ Icc 1 m',
-            (q : ℤ) * (if q ∣ m' then (-1 : ℤ) ^ (m' / q + 1) else 0)) := by
-        have hbij : ∑ q ∈ (Icc 1 (m' + m')).filter (fun q => ¬ Odd q),
-            (q : ℤ) * (if q ∣ m' + m' then (-1 : ℤ) ^ ((m' + m') / q + 1) else 0) =
-            ∑ q' ∈ Icc 1 m',
-              2 * ((q' : ℤ) * (if q' ∣ m' then (-1 : ℤ) ^ (m' / q' + 1) else 0)) := by
-          refine sum_bij (fun q _ => q / 2) ?_ ?_ ?_ ?_
-          · intro q hq
-            obtain ⟨hqIcc, hqeven⟩ := mem_filter.mp hq
-            obtain ⟨hq1, hqm⟩ := mem_Icc.mp hqIcc
-            have hq2 : 2 ≤ q := by
-              have hevenq : Even q := Nat.not_odd_iff_even.mp hqeven
-              obtain ⟨r, rfl⟩ := hevenq
-              omega
-            refine mem_Icc.mpr ⟨?_, ?_⟩ <;> omega
-          · intro q1 h1 q2 h2 heq
-            obtain ⟨hq1Icc, hq1even⟩ := mem_filter.mp h1
-            obtain ⟨hq2Icc, hq2even⟩ := mem_filter.mp h2
-            have e1 : Even q1 := Nat.not_odd_iff_even.mp hq1even
-            have e2 : Even q2 := Nat.not_odd_iff_even.mp hq2even
-            obtain ⟨r1, rfl⟩ := e1
-            obtain ⟨r2, rfl⟩ := e2
-            have hr : r1 = r2 := by omega
-            rw [hr]
-          · intro q' hq'
-            obtain ⟨hq1, hqm⟩ := mem_Icc.mp hq'
-            refine ⟨q' + q', mem_filter.mpr ⟨?_, ?_⟩, ?_⟩
-            · exact mem_Icc.mpr ⟨by omega, by omega⟩
-            · exact Nat.not_odd_iff_even.mpr ⟨q', rfl⟩
-            · omega
-          · intro q hq
-            obtain ⟨hqIcc, hqeven⟩ := mem_filter.mp hq
-            have hevenq : Even q := Nat.not_odd_iff_even.mp hqeven
-            obtain ⟨r, rfl⟩ := hevenq
-            have hrpos : 0 < r := by
-              rcases Nat.eq_zero_or_pos r with rfl | hpos
-              · exfalso
-                obtain ⟨h1, -⟩ := mem_Icc.mp hqIcc
-                omega
-              · exact hpos
-            have hr2 : (r + r) / 2 = r := by omega
-            have hdvd : r + r ∣ m' + m' ↔ r ∣ m' := by
-              rw [← two_mul, ← two_mul]
-              exact Nat.mul_dvd_mul_iff_left (by decide)
-            rw [hr2]
-            by_cases hr : r ∣ m'
-            · rw [ite_eq_left (hdvd.mpr hr), ite_eq_left hr]
-              have hexp : (m' + m') / (r + r) = m' / r := by
-                obtain ⟨t, ht⟩ := hr
-                have h1 : (m' + m') / (r + r) = t := by
-                  have heq : m' + m' = (r + r) * t := by rw [ht]; ring
-                  exact Nat.div_eq_of_eq_mul_right (by omega : 0 < r + r) heq
-                have h2 : m' / r = t := Nat.div_eq_of_eq_mul_right hrpos ht
-                rw [h1, h2]
-              rw [hexp]
-              push_cast
-              ring
-            · rw [ite_eq_right (fun h => hr (hdvd.mp h)), ite_eq_right hr]
-              ring
-        rw [hbij, mul_sum]
-      have hsigma : (sigmaOdd (m' + m') : ℤ) = (sigmaOdd m' : ℤ) := by
-        have hfil : (m' + m').divisors.filter Odd = m'.divisors.filter Odd := by
-          ext d
-          simp only [mem_filter, Nat.mem_divisors]
-          constructor
-          · rintro ⟨⟨hdvd, hne⟩, hodd⟩
-            refine ⟨⟨?_, ?_⟩, hodd⟩
-            · exact (odd_dvd_add_self_iff hodd).mp hdvd
-            · omega
-          · rintro ⟨⟨hdvd, -⟩, hodd⟩
-            refine ⟨⟨?_, ?_⟩, hodd⟩
-            · exact (odd_dvd_add_self_iff hodd).mpr hdvd
-            · omega
-        simp only [sigmaOdd, Nat.cast_sum, hfil]
-      rw [hodd_part, heven_part, ih', hsigma]
-      ring
+  intro m hm
+  have hdiv : (Icc 1 m).filter (· ∣ m) = m.divisors := rfl
+  -- A divisor contributes its negative exactly when its double is also a divisor.
+  have hdouble (d : ℕ) : d ∈ m.divisors.filter (fun q => Even (m / q)) ↔
+      2 * d ∈ m.divisors := by
+    simp only [mem_filter, Nat.mem_divisors, and_iff_left (Nat.one_le_iff_ne_zero.mp hm),
+      even_iff_two_dvd, Nat.mul_comm 2 d]
+    rw [and_congr_right fun hd => Nat.dvd_div_iff_mul_dvd hd]
+    exact and_iff_right_of_imp dvd_of_mul_right_dvd
+  -- Doubling sends the correction terms bijectively to the even divisors.
+  have hpair : (∑ d ∈ m.divisors with Even (m / d), (2 : ℤ) * d) =
+      ∑ e ∈ m.divisors with Even e, (e : ℤ) := by
+    refine sum_nbij' (2 * ·) (· / 2) ?_ ?_ ?_ ?_ ?_
+    · exact fun d hd => mem_filter.mpr ⟨(hdouble d).mp hd, even_two_mul d⟩
+    · intro e he
+      obtain ⟨he, h2⟩ := mem_filter.mp he
+      rwa [hdouble, Nat.mul_div_cancel' (even_iff_two_dvd.mp h2)]
+    · exact fun d _ => Nat.mul_div_cancel_left d (by decide)
+    · exact fun e he => Nat.mul_div_cancel' (even_iff_two_dvd.mp (mem_filter.mp he).2)
+    · intro d _
+      simp
+  have hsplit := sum_filter_add_sum_filter_not m.divisors Odd (fun d => (d : ℤ))
+  simp only [Nat.not_odd_iff_even, ← hpair] at hsplit
+  simp only [mul_ite, mul_zero]
+  rw [← sum_filter, hdiv, sigmaOdd_eq_sum_odd_divisors, Nat.cast_sum,
+    eq_sub_of_add_eq hsplit, sum_filter, ← sum_sub_distrib]
+  refine sum_congr rfl fun d _ => ?_
+  by_cases h : Even (m / d)
+  · rw [ite_eq_left h, pow_succ, h.neg_one_pow]
+    ring
+  · rw [ite_eq_right h, (Nat.not_even_iff_odd.mp h).add_one.neg_one_pow, mul_one, sub_zero]
 
 /-- **Odd-divisor sum via distinct $n$-color partitions and signed partition counts.** For
 $r \ge 0$ let $C_o(D, r)$ (resp. $C_e(D, r)$) be the total number of parts over the $n$-color

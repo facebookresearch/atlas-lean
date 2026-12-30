@@ -23,7 +23,6 @@ private def w : R := ⟨0,1⟩
 private def a : R := ⟨1,1⟩
 private def b : R := ⟨1,-11⟩
 private lemma sqw : w^2= -2 := by decide
-private lemma bval : b=1+11*(-w) := by decide
 private lemma fifth : a^5=b := by decide
 private def u (n : ℕ) := (a^n).re
 private lemma initial (v : ℕ → ℤ) (V0 : v 0 = 1) (V1 : v 1 = 1) (H : ∀ n, v (n + 2) =

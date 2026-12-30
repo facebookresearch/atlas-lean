@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.InformationTheory.InformationMeasures
 public import MathlibExt.Probability.IIDRepeatProbability
-import MathlibExt.InformationTheory.MutualInformation
 
 /-!
 # Entropy accounting for threshold source compression
@@ -69,43 +68,6 @@ theorem sum_prefixBitEntropy {n : ℕ} (W : PMF (Fin n → Bool)) :
     rw [Fin.sum_univ_castSucc, sum_congr rfl (fun i _ ↦ step i), ih]
     exact last.symm
 
-private lemma iid_entropy (p : PMF Bool) (n : ℕ) : shannonEntropy (p.iidTuple n) =
-    n * shannonEntropy p := by
-  induction n with
-  | zero => simp [entropy_nil]
-  | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n + 1) ↦ Bool)
-    let P := prodJoint p (p.iidTuple n)
-    have split : (p.iidTuple (n + 1)).map e.symm = P := by
-      classical
-      apply PMF.ext
-      rintro ⟨a, w⟩
-      rw [PMF.map_apply, tsum_eq_single (e (a, w))]
-      · simp only [Equiv.symm_apply_apply, ite_true, PMF.iidTuple_apply, Fin.prod_univ_succ]
-        change _ = prodJoint p (p.iidTuple n) (a, w)
-        rw [prodJoint_apply, PMF.iidTuple_apply]
-        simp [e, Fin.consEquiv]
-      · intro x hx
-        apply ite_eq_right
-        exact fun h ↦ hx (e.symm.injective (h.symm.trans (e.symm_apply_apply _).symm))
-    have hm₁ := (p.iidTuple n).tsum_coe
-    have hm₂ := p.tsum_coe
-    rw [tsum_fintype] at hm₁ hm₂
-    have fst : P.map Prod.fst = p := by
-      ext x
-      rw [PMF.map_fst_apply]
-      simp only [P, prodJoint_apply, ← mul_sum, hm₁, mul_one]
-    have snd : P.map Prod.snd = p.iidTuple n := by
-      ext x
-      rw [PMF.map_snd_apply]
-      simp only [P, prodJoint_apply, ← sum_mul, hm₂, one_mul]
-    have hmi := mutualInfo_prodJoint p (p.iidTuple n)
-    change finiteMutualInformation P * log 2 = 0 at hmi
-    have hz := (mul_eq_zero.mp hmi).resolve_right (log_pos one_lt_two).ne'
-    rw [finiteMutualInformation_eq, fst, snd, ih] at hz
-    rw [← shannonEntropy_map_equiv (p.iidTuple (n + 1)) e.symm, split, Nat.cast_succ]
-    linarith
-
 /-- **Entropy budget under invertible encoding.** Let $p$ be a law on bits and let
 $Z = (Z_0, \ldots, Z_{n-1})$ have independent bits, each with law $p$. Let $T$ be a bijection
 of the binary words of length $n$ and let $W = T(Z)$. Then
@@ -120,7 +82,7 @@ version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316, wh
 $T(Z) = ZP$ with $P$ an invertible matrix over $\mathbb{F}_2$. -/
 theorem sum_prefixBitEntropy_iid (p : PMF Bool) (n : ℕ) (T : (Fin n → Bool) ≃ (Fin n → Bool)) :
     ∑ i, prefixBitEntropy ((p.iidTuple n).map T) i = n * (binEntropy (p true).toReal / log 2) := by
-  rw [sum_prefixBitEntropy, shannonEntropy_map_equiv, iid_entropy,
+  rw [sum_prefixBitEntropy, shannonEntropy_map_equiv, shannonEntropy_iidTuple,
     shannonEntropy_eq_binEntropy_div_log_two]
 
 /-- **Stored coordinates.** For a law of a binary word $W = (W_0, \ldots, W_{n-1})$ and a real

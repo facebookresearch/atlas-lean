@@ -1,5 +1,13 @@
 # Kourovka Problem 6.36 (gamma-diagrams and nilpotent completions)
 
-The proposition that there is a $\gamma$-diagram not isomorphic to the nilpotent-completion diagram of any group $H$, isomorphism meaning group isomorphisms $G_s \cong H/\gamma_s H$ commuting with the maps. A $\gamma$-diagram is a sequence of groups $G_1 \leftarrow G_2 \leftarrow \cdots$ with surjections $G_{s+1} \to G_s$ whose kernel is $\gamma_s(G_{s+1})$ (where $\gamma_1$ is the whole group); the nilpotent-completion diagram of $H$ is $H/\gamma_1 H \leftarrow H/\gamma_2 H \leftarrow \cdots$.
+The proposition that there is a sequence of groups $D_i$ with maps $f_i:D_{i+1}\to D_i$
+for $i\ge 0$ satisfying both conditions below. For a group $K$ set $L_0(K)=K$ and
+$L_{i+1}(K)=[L_i(K),K]$.
 
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.36 (Yu. I. Merzlyakov; question of J. W. Grossman).
+* Each $f_i$ is an onto homomorphism with $\ker f_i=L_i(D_{i+1})$.
+* No group $H$ admits isomorphisms $e_i:D_i\to H/L_i(H)$ under which every $f_i$ sends
+  the coset of each $x\in H$ at level $i+1$ to its coset at level $i$.
+
+## Sources
+
+- Yu. I. Merzlyakov (question of J. W. Grossman), in E. I. Khukhro and V. D. Mazurov (eds.), Kourovka Notebook, 21st issue, Archive of Solved Problems, Problem 6.36 (not read; unverified).

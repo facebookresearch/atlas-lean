@@ -120,11 +120,6 @@ theorem sMTr_to_exists_saturate_mTr [DecidableEq Label]
     · rw [List.filter_cons_of_pos (by simp [hμ]),
         List.filter_cons_of_pos (by simp [hμ]), hfilter]
 
-/-- Silent closure is canonical empty-list `SMTr`. -/
-theorem tauSTr_iff_sMTr_nil :
-    lts.τSTr s t ↔ lts.SMTr s [] t :=
-  _root_.Cslib.LTS.sMTr_τSTr_iff
-
 /-- Silent closure is a canonical multistep transition labelled only by `tau`. -/
 theorem tauSTr_iff_exists_mTr_replicate :
     lts.τSTr s t ↔

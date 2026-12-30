@@ -17,19 +17,16 @@ public import Mathlib.RingTheory.WittVector.Compare
 /-!
 # The universal PD envelope of the original semiperfect Witt surjection
 
-The input ring is the actual inverse Frobenius limit. Its Witt map to R
-is the original zeroth-coordinate map, with its entire kernel retained.
-An envelope is an initial object among PD algebras receiving that Witt
-ring and its kernel. Every divided power is required to preserve the
-canonical divided powers on (p) in Z_p. Neither p-torsionfreeness nor a
-finitely generated kernel is assumed.
+For a commutative ring $R$ of prime characteristic $p$, the Witt reduction
+$W(R^\flat) \to R$ is surjective when $R$ is semiperfect. Its universal PD envelope is initial
+among PD algebras under $W(R^\flat)$ whose PD ideal contains the image of the reduction kernel
+and whose divided powers extend the canonical ones on $p\mathbb{Z}_p$. A residue identification
+identifies the quotient by the PD ideal with $R$ compatibly with Witt reduction.
 
-`MathlibExt.RingTheory.UniversalWittPDEnvelope` constructs this initial object and identifies
-its residue. Completion and B_cris⁺ use this hull literally.
+## References
 
-Source: Scholze--Weinstein, arXiv:1211.6357v2, Proposition 4.1.3,
-pp. 29--30. The integral and rational full-faithfulness scopes in
-Theorem 4.1.4 and Corollary 4.1.12 are distinct.
+* [P. Scholze and J. Weinstein, *Moduli of p-divisible groups*
+  (§4.1, Proposition 4.1.3)][scholze-weinstein-moduli-v2] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -47,15 +44,21 @@ abbrev InversePerfection := Perfection R p
 /-- The actual Witt coefficient ring in Fontaine's construction. -/
 abbrev WittRing := WittVector p (InversePerfection p R)
 
+/-- Semiperfectness is surjectivity of the actual Frobenius. -/
+def IsSemiperfect : Prop := Function.Surjective (frobenius R p)
+
 /-- The displayed original surjection W(R^flat) to R. -/
 def reduction : WittRing p R →+* R :=
   (Perfection.coeff R p 0).comp WittVector.constantCoeff
 
+/-- If $R$ is semiperfect of prime characteristic $p$, the reduction $W(R^\flat) \to R$ is
+surjective. -/
+public theorem reduction_surjective {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R] [CharP R p]
+    (hR : IsSemiperfect p R) : Function.Surjective (reduction p R) :=
+  (Perfection.coeff_surjective hR 0).comp (WittVector.coeff_surjective (p := p) 0)
+
 /-- The full original kernel; it is not replaced by a principal ideal. -/
 def reductionIdeal : Ideal (WittRing p R) := RingHom.ker (reduction p R)
-
-/-- Semiperfectness is surjectivity of the actual Frobenius. -/
-def IsSemiperfect : Prop := Function.Surjective (frobenius R p)
 
 /-- The canonical Z_p coefficients through the native Witt-vector equivalence. -/
 def padicScalars : PadicInt p →+* WittRing p R :=
@@ -64,11 +67,17 @@ def padicScalars : PadicInt p →+* WittRing p R :=
 
 /-- A PD algebra under the actual Witt ring and its actual reduction kernel. -/
 structure PDAlgebra where
+  /-- The underlying commutative ring. -/
   ring : CommRingCat.{0}
+  /-- The structure map from Witt coefficients. -/
   scalars : WittRing p R →+* ring
+  /-- The ideal carrying the divided powers. -/
   ideal : Ideal ring
+  /-- The divided powers on the distinguished ideal. -/
   dividedPowers : DividedPowers ideal
+  /-- The Witt reduction kernel maps into the distinguished ideal. -/
   kernel_mem : (reductionIdeal p R).map scalars ≤ ideal
+  /-- The scalar map from $\mathbb{Z}_p$ preserves divided powers on $(p)$. -/
   padicCompatible : DividedPowers.IsDPMorphism (PadicInt.dividedPowers p)
     dividedPowers (scalars.comp (padicScalars p R))
 
@@ -76,11 +85,20 @@ variable {p R}
 
 /-- All maps preserve the original coefficients and every divided power. -/
 @[ext] structure PDHom (A B : PDAlgebra p R) where
+  /-- The underlying ring homomorphism. -/
   hom : A.ring →+* B.ring
+  /-- The morphism commutes with the Witt scalar maps. -/
   scalars : hom.comp A.scalars = B.scalars
+  /-- The underlying ring map preserves the distinguished ideals and their divided powers. -/
   dividedPowers : DividedPowers.IsDPMorphism A.dividedPowers B.dividedPowers hom
 
-instance : Category (PDAlgebra p R) where
+/-- PD morphisms with equal underlying ring homomorphisms are equal. -/
+add_decl_doc PDHom.ext
+
+/-- Equality of PD morphisms is equivalent to equality of their underlying ring homomorphisms. -/
+add_decl_doc PDHom.ext_iff
+
+instance instCategoryPDAlgebra : Category (PDAlgebra p R) where
   Hom := PDHom
   id A :=
     { hom := RingHom.id A.ring
@@ -98,7 +116,9 @@ variable (p R)
 
 /-- The source universal PD hull, with universal maps on the complete PD category. -/
 structure UniversalEnvelope where
+  /-- The PD algebra under the Witt ring. -/
   algebra : PDAlgebra p R
+  /-- Initiality among the compatible PD algebras. -/
   initial : IsInitial algebra
 
 variable {p R}
@@ -114,7 +134,9 @@ theorem UniversalEnvelope.to_unique (A : UniversalEnvelope p R)
 
 /-- The residue dictionary is fixed on every original Witt coefficient. -/
 structure ResidueIdentification (A : UniversalEnvelope p R) where
+  /-- The residue ring isomorphism. -/
   equiv : (A.algebra.ring ⧸ A.algebra.ideal) ≃+* R
+  /-- The residue isomorphism sends each Witt coefficient to its reduction. -/
   coefficients : ∀ x : WittRing p R,
     equiv (Ideal.Quotient.mk A.algebra.ideal (A.algebra.scalars x)) = reduction p R x
 

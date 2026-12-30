@@ -6,3 +6,4 @@ Finite directed acyclic graphs: topological orders and layerings, consistent sub
 - [Directed acyclic graphs and topological orders](directed-acyclic-graphs-and-topological-orders/README.md)
 - [Consistent subgraphs of directed acyclic graphs](consistent-subgraphs-of-directed-acyclic-graphs/README.md)
 - [Tight layerings of finite directed acyclic graphs](minimal-layering/README.md)
+- [Separators and greedy deletion in ordered DAGs](separators-and-greedy-deletion-in-ordered-dags/README.md)

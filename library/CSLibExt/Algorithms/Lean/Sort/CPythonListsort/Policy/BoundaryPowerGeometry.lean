@@ -162,6 +162,31 @@ private theorem firstDifferingQuotientBit_unique
   · have := hpriorK l hlk
     omega
 
+/-- Moving either endpoint without changing its bits through the first difference
+preserves the position of that difference. -/
+private theorem firstDifferingQuotientBit_eq_of_prefix {x y x' y' n k l : Nat}
+    (hk : IsFirstDifferingQuotientBit x y n k) (hl : IsFirstDifferingQuotientBit x' y' n l)
+    (hx : ∀ j ≤ k, powerloopQuotientBit x n j = powerloopQuotientBit x' n j)
+    (hy : ∀ j ≤ k, powerloopQuotientBit y n j = powerloopQuotientBit y' n j) :
+    l = k := by
+  apply firstDifferingQuotientBit_unique hl
+  refine ⟨(hx k le_rfl).symm.trans hk.1, (hy k le_rfl).symm.trans hk.2.1, ?_⟩
+  intro j hj
+  exact (hx j hj.le).symm.trans ((hk.2.2 j hj).trans (hy j hj.le))
+
+/-- For two adjacent nonempty runs in a list of length at most `PY_LIST_MAX`, the power
+is one plus the first zero-based quotient-bit position where their doubled midpoints differ. -/
+private theorem powerloopResult_ofNat {n : Nat} (hnmax : n ≤ PY_LIST_MAX) (s u v : Nat)
+    (hu : 0 < u) (hv : 0 < v) (hfits : s + u + v ≤ n) :
+    ∃ k, powerloop (BitVec.ofNat 64 s) (BitVec.ofNat 64 u) (BitVec.ofNat 64 v)
+        (BitVec.ofNat 64 n) = k + 1 ∧
+      IsFirstDifferingQuotientBit (2 * s + u) (2 * (s + u) + v) n k := by
+  have hvalid := validPowerloopInput_ofNat hu hv hfits hnmax
+  obtain ⟨_, k, _, hp, hk⟩ := powerloopResult _ _ _ _ hvalid
+  refine ⟨k, hp, ?_⟩
+  have hmid : 2 * s + u + u + v = 2 * (s + u) + v := by omega
+  simpa (disch := omega) only [ofNat64_toNat_of_le_pyListMax, hmid] using hk
+
 /-- The actual transcribed powers of three consecutive positive runs obey the
 PowerSort boundary geometry: adjacent powers differ, and absorbing the run on
 the deeper side leaves the shallower boundary power unchanged. -/
@@ -177,126 +202,39 @@ theorem boundaryPowerGeometry (s a b c n : Nat)
       (pAB < pBC → P s a (b + c) = pAB) ∧
       (pBC < pAB → P s (a + b) c = pBC) := by
   dsimp only
-  have hn : 0 < n := by omega
-  have hs : s ≤ PY_LIST_MAX := by omega
-  have haMax : a ≤ PY_LIST_MAX := by omega
-  have hbMax : b ≤ PY_LIST_MAX := by omega
-  have hcMax : c ≤ PY_LIST_MAX := by omega
-  have hsaMax : s + a ≤ PY_LIST_MAX := by omega
-  have habMax : a + b ≤ PY_LIST_MAX := by omega
-  have hbcMax : b + c ≤ PY_LIST_MAX := by omega
-  have hnNat : (BitVec.ofNat 64 n).toNat = n :=
-    ofNat64_toNat_of_le_pyListMax hnmax
-  have hABValid := validPowerloopInput_ofNat (s := s) (n := n) ha hb (by omega) hnmax
-  have hBCValid := validPowerloopInput_ofNat (s := s + a) (n := n) hb hc
-    (by omega : (s + a) + b + c ≤ n) hnmax
-  have hRightValid := validPowerloopInput_ofNat (s := s) (n := n)
-    ha (by omega : 0 < b + c)
-    (by omega : s + a + (b + c) ≤ n) hnmax
-  have hLeftValid := validPowerloopInput_ofNat (s := s) (n := n)
-    (by omega : 0 < a + b) hc
-    (by omega : s + (a + b) + c ≤ n) hnmax
-  have hABResult := powerloopResult
-    (BitVec.ofNat 64 s) (BitVec.ofNat 64 a) (BitVec.ofNat 64 b)
-    (BitVec.ofNat 64 n) hABValid
-  have hBCResult := powerloopResult
-    (BitVec.ofNat 64 (s + a)) (BitVec.ofNat 64 b) (BitVec.ofNat 64 c)
-    (BitVec.ofNat 64 n) hBCValid
-  have hRightResult := powerloopResult
-    (BitVec.ofNat 64 s) (BitVec.ofNat 64 a) (BitVec.ofNat 64 (b + c))
-    (BitVec.ofNat 64 n) hRightValid
-  have hLeftResult := powerloopResult
-    (BitVec.ofNat 64 s) (BitVec.ofNat 64 (a + b)) (BitVec.ofNat 64 c)
-    (BitVec.ofNat 64 n) hLeftValid
-  simp only [ofNat64_toNat_of_le_pyListMax hs,
-    ofNat64_toNat_of_le_pyListMax haMax,
-    ofNat64_toNat_of_le_pyListMax hbMax, hnNat] at hABResult
-  simp only [ofNat64_toNat_of_le_pyListMax hsaMax,
-    ofNat64_toNat_of_le_pyListMax hbMax,
-    ofNat64_toNat_of_le_pyListMax hcMax, hnNat] at hBCResult
-  simp only [ofNat64_toNat_of_le_pyListMax hs,
-    ofNat64_toNat_of_le_pyListMax haMax,
-    ofNat64_toNat_of_le_pyListMax hbcMax, hnNat] at hRightResult
-  simp only [ofNat64_toNat_of_le_pyListMax hs,
-    ofNat64_toNat_of_le_pyListMax habMax,
-    ofNat64_toNat_of_le_pyListMax hcMax, hnNat] at hLeftResult
-  rcases hABResult with ⟨_, kAB, _, hpAB, hkAB⟩
-  rcases hBCResult with ⟨_, kBC, _, hpBC, hkBC⟩
-  rcases hRightResult with ⟨_, kRight, _, hpRight, hkRight⟩
-  rcases hLeftResult with ⟨_, kLeft, _, hpLeft, hkLeft⟩
+  obtain ⟨kAB, hpAB, hkAB⟩ := powerloopResult_ofNat hnmax s a b ha hb (by omega)
+  obtain ⟨kBC, hpBC, hkBC⟩ := powerloopResult_ofNat hnmax (s + a) b c hb hc hfits
+  obtain ⟨kRight, hpRight, hkRight⟩ :=
+    powerloopResult_ofNat hnmax s a (b + c) ha (by omega) (by omega)
+  obtain ⟨kLeft, hpLeft, hkLeft⟩ :=
+    powerloopResult_ofNat hnmax s (a + b) c (by omega) hc (by omega)
+  rw [← Nat.add_assoc s a b] at hkLeft
+  simp only [hpAB, hpBC, hpRight, hpLeft, ne_eq, Nat.add_right_cancel_iff,
+    Nat.add_lt_add_iff_right]
   let x := 2 * s + a
-  let m := 2 * s + a + a + b
-  let z := 2 * (s + a) + b + b + c
-  let qRight := 2 * s + a + a + (b + c)
+  let m := 2 * (s + a) + b
+  let z := 2 * (s + a + b) + c
+  let qRight := 2 * (s + a) + (b + c)
   let qLeft := 2 * s + (a + b)
   have hx : x < 2 * n := by dsimp [x]; omega
   have hm : m < 2 * n := by dsimp [m]; omega
   have hz : z < 2 * n := by dsimp [z]; omega
-  have hxm : x < m := by dsimp [x, m]; omega
-  have hmz : m < z := by dsimp [m, z]; omega
   have hmqRight : m ≤ qRight := by dsimp [m, qRight]; omega
   have hqRightz : qRight ≤ z := by dsimp [qRight, z]; omega
   have hxqLeft : x ≤ qLeft := by dsimp [x, qLeft]; omega
   have hqLeftm : qLeft ≤ m := by dsimp [qLeft, m]; omega
-  have hkAB' : IsFirstDifferingQuotientBit x m n kAB := hkAB
-  have hkBC' : IsFirstDifferingQuotientBit m z n kBC := by
-    have hmBC : m = 2 * (s + a) + b := by
-      dsimp [m]
-      omega
-    rw [hmBC]
-    exact hkBC
-  have hkRight' : IsFirstDifferingQuotientBit x qRight n kRight := hkRight
-  have hkLeft' : IsFirstDifferingQuotientBit qLeft z n kLeft := by
-    have hzLeft : z = 2 * s + (a + b) + (a + b) + c := by
-      dsimp [z]
-      omega
-    rw [hzLeft]
-    exact hkLeft
-  have hpNe :
-      powerloop (BitVec.ofNat 64 s) (BitVec.ofNat 64 a) (BitVec.ofNat 64 b)
-          (BitVec.ofNat 64 n) ≠
-        powerloop (BitVec.ofNat 64 (s + a)) (BitVec.ofNat 64 b)
-          (BitVec.ofNat 64 c) (BitVec.ofNat 64 n) := by
-    intro heq
-    have hkEq : kAB = kBC := by omega
-    subst kBC
-    exact Nat.zero_ne_one (hkBC'.1.symm.trans hkAB'.2.1)
-  refine ⟨hpNe, ?_, ?_⟩
-  · intro hpLt
-    have hkLt : kAB < kBC := by omega
-    have hmzBits : ∀ j ≤ kAB,
-        powerloopQuotientBit m n j = powerloopQuotientBit z n j := by
-      intro j hj
-      exact hkBC'.2.2 j (by omega)
-    have hmRightBits : ∀ j ≤ kAB,
-        powerloopQuotientBit m n j = powerloopQuotientBit qRight n j :=
-      quotientBits_eq_of_between hmqRight hqRightz hm hz hmzBits
-    have hkCandidate : IsFirstDifferingQuotientBit x qRight n kAB := by
-      refine ⟨hkAB'.1, ?_, ?_⟩
-      · exact (hmRightBits kAB (by omega)) ▸ hkAB'.2.1
-      · intro j hj
-        exact (hkAB'.2.2 j hj).trans (hmRightBits j (by omega))
-    have hkSame : kRight = kAB :=
-      firstDifferingQuotientBit_unique hkRight' hkCandidate
-    omega
-  · intro hpLt
-    have hkLt : kBC < kAB := by omega
-    have hxmBits : ∀ j ≤ kBC,
-        powerloopQuotientBit x n j = powerloopQuotientBit m n j := by
-      intro j hj
-      exact hkAB'.2.2 j (by omega)
-    have hxLeftBits : ∀ j ≤ kBC,
-        powerloopQuotientBit x n j = powerloopQuotientBit qLeft n j :=
-      quotientBits_eq_of_between hxqLeft hqLeftm hx hm hxmBits
-    have hkCandidate : IsFirstDifferingQuotientBit qLeft z n kBC := by
-      refine ⟨?_, hkBC'.2.1, ?_⟩
-      · exact (hxLeftBits kBC (by omega)).symm.trans
-          ((hxmBits kBC (by omega)).trans hkBC'.1)
-      · intro j hj
-        exact (hxLeftBits j (by omega)).symm.trans
-          ((hxmBits j (by omega)).trans (hkBC'.2.2 j hj))
-    have hkSame : kLeft = kBC :=
-      firstDifferingQuotientBit_unique hkLeft' hkCandidate
-    omega
+  refine ⟨?_, ?_, ?_⟩
+  · rintro rfl
+    exact Nat.zero_ne_one (hkBC.1.symm.trans hkAB.2.1)
+  · intro hkLt
+    apply firstDifferingQuotientBit_eq_of_prefix hkAB hkRight (fun _ _ => rfl)
+    exact quotientBits_eq_of_between hmqRight hqRightz hm hz
+      (fun j hj => hkBC.2.2 j (hj.trans_lt hkLt))
+  · intro hkLt
+    refine firstDifferingQuotientBit_eq_of_prefix hkBC hkLeft ?_ (fun _ _ => rfl)
+    have hxmBits : ∀ j ≤ kBC, powerloopQuotientBit x n j = powerloopQuotientBit m n j :=
+      fun j hj => hkAB.2.2 j (hj.trans_lt hkLt)
+    have hxLeftBits := quotientBits_eq_of_between hxqLeft hqLeftm hx hm hxmBits
+    exact fun j hj => (hxmBits j hj).symm.trans (hxLeftBits j hj)
 
 end CPythonListsort

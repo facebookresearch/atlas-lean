@@ -18,7 +18,7 @@ example : (1 / (12 : ℚ)) * ∑ m ∈ Finset.range 12, (longestAPLength m 12 : 
   have hr : radical 12 = 6 := by rw [Nat.radical_eq_prod_primeFactors]; decide +kernel
   calc
     _ = (12 : ℚ) / radical (12 : ℕ) := average_longestAPLength_of_not_squarefree (n := 12)
-      (by decide) (by decide +kernel) (by rw [hr]; decide +kernel)
+      (by decide) (by rw [hr]; decide +kernel)
     _ = 2 := by rw [hr]; norm_num
 
 -- An odd prime power gives strict inequality in the prime-factor hypothesis.
@@ -26,5 +26,5 @@ example : (1 / (27 : ℚ)) * ∑ m ∈ Finset.range 27, (longestAPLength m 27 : 
   have hr : radical 27 = 3 := by rw [Nat.radical_eq_prod_primeFactors]; decide +kernel
   calc
     _ = (27 : ℚ) / radical (27 : ℕ) := average_longestAPLength_of_not_squarefree (n := 27)
-      (by decide) (by decide +kernel) (by rw [hr]; decide +kernel)
+      (by decide) (by rw [hr]; decide +kernel)
     _ = 9 := by rw [hr]; norm_num

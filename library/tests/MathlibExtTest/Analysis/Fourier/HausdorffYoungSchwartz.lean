@@ -28,12 +28,9 @@ example {n : ℕ} :
     simpa using Real.HolderConjugate.two_two.ennrealOfReal
   have h₄ : Real.HolderConjugate (4 / 3) 4 :=
     Real.holderConjugate_iff.mpr ⟨by norm_num, by norm_num⟩
-  have hone : 1 ≤ ENNReal.ofReal (4 / 3) := by
-    rw [← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_le_ofReal (by norm_num)
   have hle : ENNReal.ofReal (4 / 3) ≤ 2 := by
     rw [← ENNReal.ofReal_ofNat]
     exact ENNReal.ofReal_le_ofReal (by norm_num)
-  exact ⟨C, hC, fun f => ⟨h 1 ⊤ le_rfl (by norm_num) .one_top f,
-    h 2 2 (by norm_num) le_rfl htwo f,
-    h _ 4 hone hle (by simpa using h₄.ennrealOfReal) f⟩⟩
+  exact ⟨C, hC, fun f => ⟨h 1 ⊤ (by norm_num) .one_top f,
+    h 2 2 le_rfl htwo f,
+    h _ 4 hle (by simpa using h₄.ennrealOfReal) f⟩⟩

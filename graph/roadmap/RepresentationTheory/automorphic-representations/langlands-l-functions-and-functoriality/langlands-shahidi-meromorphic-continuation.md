@@ -18,7 +18,11 @@ ordered by the eigenvalue $i \in \{1, \dots, m\}$ of the fundamental weight atta
 
 ## Expansion
 
-Break into: (1) decomposition of the adjoint action of ${}^L M$ on ${}^L \mathfrak{n}$ into irreducible constituents $r_1, \dots, r_m$ for maximal parabolic subgroups; (2) the Gindikin–Karpelevich formula for unramified intertwining operators; (3) the Casselman–Shalika formula for unramified Whittaker functions; (4) Shahidi's local coefficients $C_\psi(s, \pi_v)$ and their multiplicativity; (5) induction on $m$ to separate the individual factors $L(s, \pi, r_i)$ and prove their meromorphic continuation and functional equations (plus non-vanishing on $\mathrm{Re}(s) = 1$ for generic $r_1$ factors via Shahidi 1981, §5).
+1. Establish the decomposition of the adjoint action of ${}^L M$ on ${}^L\mathfrak n$ into irreducible constituents $r_1,\ldots,r_m$ for maximal parabolic subgroups.
+2. Establish the Gindikin–Karpelevich formula for unramified intertwining operators.
+3. Establish the Casselman–Shalika formula for unramified Whittaker functions.
+4. For the finite-place split $G_2$ construction, use the [Whittaker functional](local-whittaker-functional.md), [stabilization of the local Whittaker integral](g2-whittaker-integral-stabilization.md), [meromorphic proportionality](g2-local-coefficient-proportionality.md), and [local coefficient](g2-shahidi-local-coefficient.md). The proportionality step takes the analytic and representation-theoretic inputs as hypotheses. Establish separately the absolute convergence and meromorphic continuation of the intertwining integral on flat sections (Shahidi 1978, Proposition 3.6); Whittaker equivariance, entirety, and nonvanishing of the stabilized source functional, with the corresponding equivariance and entirety for the primed functional (§3, Corollaries 3.3–3.5 and the primed construction); Whittaker multiplicity one for the induced representation (§3, p. 185); and generic nonvanishing of the primed functional composed with the intertwining operator (Theorem 5.5). The construction in the general local setting and multiplicativity of the local coefficients also remain separate steps.
+5. Carry out induction on $m$ to separate the individual factors $L(s,\pi,r_i)$ and establish their meromorphic continuation and functional equations. Establish separately the nonvanishing of the generic $r_1$ factors on $\operatorname{Re}(s)=1$ using Shahidi (1981), §5.
 
 ## Depends on
 

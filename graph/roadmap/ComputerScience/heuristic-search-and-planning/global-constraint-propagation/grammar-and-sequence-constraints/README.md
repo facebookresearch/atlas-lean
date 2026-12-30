@@ -23,3 +23,6 @@ Constraints on sequences of variables defined by context-free grammars, automata
 - [MDD intersection and support pruning](mdd-intersection-support-pruning.md)
 - [Fixed-parameter MDD consistency for SEQUENCE](sequence-mdd-consistency-fpt.md)
 - [Row differencing turns consecutive signed blocks into an incidence matrix](veinott-wagner-row-differencing.md)
+- [Linear-size CYK form for linear grammars](linear-grammar-cyk-form.md) — Split productions so that each binary rule has a child that yields exactly one terminal.
+- [The CYK table invariant for position domains](cyk-domain-table-correctness.md) — Characterize feasible interval entries, including in the presence of unit rules.
+- [CYK marking characterizes support for GRAMMAR](cyk-grammar-support-marking.md) — Traverse feasible rule instances from the root to find exactly the supported values.

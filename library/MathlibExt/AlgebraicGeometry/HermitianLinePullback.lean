@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
+public import MathlibExt.AlgebraicGeometry.Modules.IsFrameOn
 import MathlibExt.AlgebraicGeometry.CompletedFibreIsomorphism
 import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 import MathlibExt.AlgebraicGeometry.LineBundlePullback
@@ -146,7 +147,9 @@ private theorem extendedCoord_tmul {R S V : Type} [CommRing R] [CommRing S] [Alg
     extendedCoord e (a ⊗ₜ[R] v) = algebraMap R S (e v) * a := by
   simp [extendedCoord, Algebra.smul_def]
 
-private theorem coord_frame (p : Point K X) {U : X.left.Opens} (hp : p.schemePoint ∈ U)
+/-- At any valued point in the domain of a frame, some linear equivalence from the
+completed fibre to the completed residue field sends the frame's value to one. -/
+public theorem coord_frame (p : Point K X) {U : X.left.Opens} (hp : p.schemePoint ∈ U)
     (s : Γ(L, U)) (hs : Scheme.Modules.IsFrameOn s U) :
     ∃ e : Fibre K X L p ≃ₗ[CompletedResidue K X p] CompletedResidue K X p,
       e (evaluateSection K X L s p hp) = 1 := by
@@ -368,7 +371,9 @@ private theorem frame_of_iso {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s :
     Function.Bijective.of_comp_iff _ (bijective_of_isIso _)] at hb
   exact hb
 
-private theorem pulled_frames {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (hM : IsLineBundle M)
+/-- For a scheme map and a line bundle on its target, every source point maps into an
+open with a frame whose pullback is a frame on the full preimage. -/
+public theorem pulled_frames {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (hM : IsLineBundle M)
     (x : Y) : ∃ (U : X.Opens) (_ : f x ∈ U) (s : Γ(M, U)),
       Scheme.Modules.IsFrameOn s U ∧ Scheme.Modules.IsFrameOn
         (localPullbackSection f M U (f ⁻¹ᵁ U) (by rfl) s) (f ⁻¹ᵁ U) := by
@@ -406,10 +411,12 @@ private def metricOfFibre {A B : Scheme.{0}} (f : A ⟶ B) {L : B.Modules} (H : 
       rfl }
   normalized := pullbackNorm_tmul F H.metric
 
-private abbrev pb {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :=
+/-- Pullback of a local module section to the full preimage of its domain. -/
+public abbrev pb {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :=
   localPullbackSection f M U (f ⁻¹ᵁ U) (by rfl) s
 
-private abbrev unitSection {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
+/-- The section on the preimage obtained from the pullback–pushforward adjunction unit. -/
+public abbrev unitSection {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
     (s : Γ(M, U)) : Γ((Scheme.Modules.pullback f).obj M, f ⁻¹ᵁ U) :=
   ((pullbackPushforwardAdjunction f).unit.app M).app U s
 
@@ -425,7 +432,10 @@ private theorem unit_mul {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X
     unitSection f M U (a • s) = f.app U a • unitSection f M U s :=
   Scheme.Modules.Hom.app_smul _ a s
 
-private theorem scaled_value {K : Type} [NormedField K] {X : Over (Spec (.of K))}
+/-- If the restriction of `t` is a regular function times the restriction of `s` on a common
+subopen, then at each valued point there, the value of `t` is the completed residue of that
+function times the value of `s`. -/
+public theorem scaled_value {K : Type} [NormedField K] {X : Over (Spec (.of K))}
     {M : X.left.Modules} {U V W : X.left.Opens} (i : W ≤ U) (j : W ≤ V)
     (s : Γ(M, U)) (t : Γ(M, V)) (a : Γ(X.left, W))
     (ha : a • M.presheaf.map (homOfLE i).op s = M.presheaf.map (homOfLE j).op t)
@@ -636,7 +646,9 @@ private theorem section_eq_unitAt {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Module
       (h₂.trans (unitAt_open MW W (unitAt f M U W h s)))
   exact form.trans ((congrArg I.hom hv).trans (I.inv_hom_id_apply _))
 
-private theorem pb_eq_unit {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
+/-- On the full preimage, the pullback of a local module section agrees with the section
+given by the pullback–pushforward adjunction unit. -/
+public theorem pb_eq_unit {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
     (s : Γ(M,U)) : pb f M U s = unitSection f M U s := by
   refine (section_eq_unitAt f M U (f ⁻¹ᵁ U) (by rfl) s).trans ?_
   exact congrArg (fun φ ↦ φ (unitSection f M U s))

@@ -12,7 +12,11 @@ public import Domains.Economics.HartwickRule
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Tests for the Hartwick rule
@@ -172,5 +176,110 @@ example : ∀ s ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) 1,
         funext fun t => deriv_const t _
       rw [this]
       exact differentiableAt_const _)).2.2.1 stationary_followsHartwickRule
+
+-- A circular cylinder in (c,k,i): free disposal holds since investment is unrestricted.
+private abbrev Triple := (Fin 1 → ℝ) × (Fin 1 → ℝ) × (Fin 1 → ℝ)
+
+private def radiusSq (x : Triple) : ℝ := (x.1 0 - 1) ^ 2 + (x.2.1 0 - 1) ^ 2
+
+private def cylinder : Economy 1 1 where
+  F := {x | radiusSq x ≤ 1}
+  u := akEconomy.u
+  isClosed_F := isClosed_le (by unfold radiusSq; fun_prop) continuous_const
+  convex_F := by
+    intro x hx y hy a b ha hb hab
+    have hs (u v : ℝ) : (a * u + b * v - 1) ^ 2 ≤ a * (u - 1) ^ 2 + b * (v - 1) ^ 2 := by
+      have h := mul_nonneg (mul_nonneg ha hb) (sq_nonneg (u - v))
+      linear_combination h + (a * u ^ 2 + b * v ^ 2 - 1) * hab
+    change radiusSq x ≤ 1 at hx
+    change radiusSq y ≤ 1 at hy
+    change (a * x.1 0 + b * y.1 0 - 1) ^ 2 + (a * x.2.1 0 + b * y.2.1 0 - 1) ^ 2 ≤ 1
+    unfold radiusSq at hx hy
+    linarith [hs (x.1 0) (y.1 0), hs (x.2.1 0) (y.2.1 0),
+      mul_le_mul_of_nonneg_left hx ha, mul_le_mul_of_nonneg_left hy hb]
+  c_nonneg := by
+    intro x hx i
+    rw [Subsingleton.elim i 0]
+    change radiusSq x ≤ 1 at hx
+    unfold radiusSq at hx
+    change 0 ≤ x.1 0
+    nlinarith [sq_nonneg (x.2.1 0 - 1)]
+  k_nonneg := by
+    intro x hx i
+    rw [Subsingleton.elim i 0]
+    change radiusSq x ≤ 1 at hx
+    unfold radiusSq at hx
+    change 0 ≤ x.2.1 0
+    nlinarith [sq_nonneg (x.1 0 - 1)]
+  free_disposal := fun _ _ _ _ h _ => h
+  strictMonoOn_u := akEconomy.strictMonoOn_u
+  concaveOn_u := akEconomy.concaveOn_u
+  differentiable_u := akEconomy.differentiable_u
+
+-- Along the outward radius, the defining function has derivative two at the boundary.
+private lemma cylinder_regular (x : Triple) (hx : x ∈ frontier cylinder.F) :
+    radiusSq x = 1 ∧ fderiv ℝ (fun y => radiusSq y - 1) x ≠ 0 := by
+  have h : ContDiff ℝ 1 radiusSq := by unfold radiusSq; fun_prop
+  have he : radiusSq x = 1 := frontier_le_subset_eq h.continuous (continuous_const (y := 1)) hx
+  refine ⟨he, fun hz => ?_⟩
+  let d : Triple := (x.1 - 1, x.2.1 - 1, 0)
+  have hd : HasDerivAt (fun t : ℝ => x + t • d) d 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const d).const_add x
+  have hf := ((h.differentiable one_ne_zero x).sub_const 1).hasFDerivAt
+  have hp := hf.comp_hasDerivAt_of_eq (0 : ℝ) hd (by simp)
+  have heq : (fun y => radiusSq y - 1) ∘ (fun t : ℝ => x + t • d) =
+      fun t => (1 + t) ^ 2 - 1 := by
+    funext t
+    simp [radiusSq, d]
+    unfold radiusSq at he
+    linear_combination (1 + t) ^ 2 * he
+  rw [heq, hz] at hp
+  have htwo := (((hasDerivAt_id' (0 : ℝ)).const_add 1).pow 2).sub_const 1
+  have := hp.unique htwo
+  norm_num at this
+
+-- The rightmost generator supports a stationary allocation at p = μ = 1, q = 0.
+private lemma cylinder_stationary : cylinder.FollowsRegularHartwickRule 1 (fun _ _ => 2)
+    (fun _ _ => 1) (fun _ => 1) (fun _ _ => 1) (fun _ _ => 0) := by
+  have hmax (t : ℝ) (_ : t ∈ Ioo (0 : ℝ) 1) (z : Fin 1 → ℝ) :
+      1 * cylinder.u z - (fun _ => 1) ⬝ᵥ z ≤
+        1 * cylinder.u (fun _ => 2) - (fun _ : Fin 1 => (1 : ℝ)) ⬝ᵥ (fun _ => 2) := by
+    simp [cylinder, akEconomy, dotProduct]
+  refine ⟨⟨one_pos, ?_, ?_, ?_, ?_, hmax, fun _ _ => differentiableAt_const _, ?_⟩, ?_⟩
+  · refine ⟨⟨rfl, fun _ _ => ⟨differentiableWithinAt_const _, ?_⟩⟩,
+      fun t ht => ⟨differentiableAt_const _, one_pos, fun _ => zero_le_one, le_rfl,
+        fun z _ => hmax t ht z, fun x hx => ?_⟩⟩
+    · change ((2 : ℝ) - 1) ^ 2 + (1 - 1) ^ 2 ≤ 1
+      norm_num
+    · change radiusSq x ≤ 1 at hx
+      unfold radiusSq at hx
+      simp [dotProduct]
+      nlinarith [sq_nonneg (x.2.1 0 - 1)]
+  · intro x hx
+    obtain ⟨he, hne⟩ := cylinder_regular x hx
+    refine ⟨fun y => radiusSq y - 1, univ, isOpen_univ, mem_univ _, ?_, sub_eq_zero.mpr he,
+      hne, fun y _ => sub_nonpos.symm⟩
+    unfold radiusSq
+    fun_prop
+  · intro x y h
+    exact lt_of_le_of_ne (h.le 0) fun he => h.ne (funext fun i => by
+      rw [Subsingleton.elim i 0]; exact he)
+  · exact (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0).concaveOn convex_univ
+  · intro t _
+    have hk : deriv (fun _ : ℝ => fun _ : Fin 1 => (1 : ℝ)) = fun _ => 0 :=
+      funext fun s => deriv_const s _
+    rw [hk]
+    exact differentiableAt_const _
+  · intro t _
+    simp [valueOfNetInvestment, dotProduct]
+
+example : cylinder.FollowsGeneralizedRegularHartwickRule 1 (fun _ _ => 2) (fun _ _ => 1)
+    (fun _ => 1) (fun _ _ => 1) (fun _ _ => 0) :=
+  ⟨cylinder_stationary.1, 0, cylinder_stationary.2⟩
+
+-- Even this feasible allocation cannot satisfy the rule vacuously on an empty interval.
+example : ¬ cylinder.FollowsRegularHartwickRule 0 (fun _ _ => 2) (fun _ _ => 1)
+    (fun _ => 1) (fun _ _ => 1) (fun _ _ => 0) :=
+  fun h => (lt_irrefl _) h.1.horizon_pos
 
 end DomainsTest.Economics.HartwickRule

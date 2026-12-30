@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -296,22 +297,7 @@ private theorem check_complete {i : RobotFlowShopThreeMachinesEqualLatenessInsta
 
 /-! ### Testing `a + b = c` with the SUBSET-SUM verifier -/
 
-/-- The SUBSET-SUM instance with the numbers of the payloads `a` and `b` and the target of `c`. -/
-private def sumInstance (a b c : List Bool) : List Bool :=
-  delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-      delimit (Cslib.Complexity.FramedCNF.normalizeNat b))
-
-private theorem ssCheck_sumInstance (a b c : List Bool) :
-    Cslib.Complexity.Karp.SSVerify.ssCheck (sumInstance a b c) [true, true] =
-      decide (decodeNat a + decodeNat b = decodeNat c) := by
-  have he : sumInstance a b c =
-      Cslib.Complexity.Karp.encodeSS [decodeNat a, decodeNat b] (decodeNat c) := by
-    simp [sumInstance, Cslib.Complexity.Karp.encodeSS,
-      Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  rw [Bool.eq_iff_iff, he, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
+open Cslib.Complexity.PolynomialEncoding.ListChecks (sumInstance ssCheck_sumInstance) in
 /-- **Testing a sum of binary naturals is polynomial-time**, using the SUBSET-SUM verifier with the
 full two-bit mask. -/
 private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)

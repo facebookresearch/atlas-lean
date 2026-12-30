@@ -14,19 +14,35 @@ Total disconnectedness means that no connected subset has more than one point.
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Clean commutative ring](clean-decomposition.md)
 - [Gelfand ring](gelfand.md)
+- [Every maximal ideal of a commutative ring is prime](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
+- [Reading route: core graduate commutative algebra](../../ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the Zariski topology on the prime spectrum.
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
+- [Total disconnectedness of a set](../../../Topology/general-topology/connectedness/totally-disconnected-sets/connected-pieces-contain-at-most-one-point.md), here the whole maximal spectrum.
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Proof depends on
 
 - Couchot uses the cleanness of every commutative local ring in the proof of Theorem 1.1, (2) ⇒ (3) (arXiv v2, p. 2).
+- [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 - [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
+- [Ideals maximal among those disjoint from a multiplicative subset are prime](../ideals-and-ideal-operations/prime-ideals-and-radicals/ideals-maximal-disjoint-from-multiplicative-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [A closed subset of a compact space is compact](../../../Topology/compactness/closed-subset-compact.md)
+- [Finite detection of containment in an open set](../../../Topology/not-yet-classified/compact-intersections/exists-finset-bi-inter-subset-of-is-comp.md)
+- [An idempotent basis of opens characterizes clean rings](clopen-basis.md)
+- [Idempotents and clopen subsets of the prime spectrum](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md)
+- [The complement of an idempotent](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/complement-of-idempotent.md)
 
 ## Expansion
 
-For this proof the graph still needs the Zariski topology on the maximal spectrum, total disconnectedness, separation by idempotents, and the local-to-global passage for equations in Couchot’s Theorem 1.1.
+- The Zariski topology on the maximal spectrum and its principal opens.
+- Quasi-compactness of the maximal spectrum.
+- Separation by idempotents on the maximal spectrum.
+- Cleanness of commutative local rings.
+- The local-to-global passage for equations in Couchot’s Theorem 1.1.
 
 ## Related results
 

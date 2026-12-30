@@ -2,8 +2,10 @@
 
 Let a tumour be sampled at single-gland resolution on two opposite sides, and encode every
 subclonal (non-public) alteration by a binary string giving its presence ($1$) or absence ($0$) in
-each sampled gland. Alterations present in all sampled glands are public and are excluded, since
-they predate the expansion being modelled. The private alterations are classified by their pattern:
+each sampled gland. Alterations present in all sampled glands are public and are excluded from the
+inference: the vast majority of them likely occurred during pre-neoplastic stages, before the
+transition to an established neoplasm, and so do not belong to the simulated scenario. The private
+alterations are classified by their pattern:
 
 - **side-specific:** in all glands of one side only;
 - **side-variegated:** in all glands of one side and some glands of the other;
@@ -13,10 +15,11 @@ they predate the expansion being modelled. The private alterations are classifie
 
 The summary statistics of a data set are (i) the number of distinct binary strings, (ii) the Shannon
 index of the binary patterns, (iii) the total number of alterations, (iv) the number of variegated
-alterations and (v) the number of side-variegated alterations. Each statistic is standardized to mean
-$0$ and standard deviation $1$ over the simulations, and the distance between simulated and observed
-data is the average distance over the standardized statistics. With uniform priors on the mutation
-rate $\mu$ and the fitness-change scale $\sigma$ of the
+alterations and (v) the number of side-variegated alterations. Each statistic is normalized to mean
+$0$ and standard deviation $1$, and the distance between simulated and observed data is the average
+distance over the normalized statistics. With uninformative uniform priors on the mutation rate
+$\mu \in \{10^{-8}, 10^{-7}, 10^{-6}, 10^{-5}, 10^{-4}\}$ per gland per division and the
+fitness-change scale $\sigma \in \{0, 0.2, 0.6\}$ of the
 [gland-fission model](gland-fission-cellular-automaton-with-gaussian-fitness-changes.md), thousands of
 tumours are simulated and sampled like the real one, and the parameter values of the simulations
 closest to the data approximate the posterior of $(\mu, \sigma)$ for that patient. The same

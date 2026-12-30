@@ -1112,15 +1112,10 @@ private lemma dickson_isAlternatingFour
       Nat.card (MulAction.fixedBy E g) = 2 := by
     rw [Nat.card_congr (dickson_fixedByExceptionalEquiv g hg)]
     exact hfixed g hg
-  let _ := Fintype.ofFinite G
-  let _ := Fintype.ofFinite O
-  let _ := Fintype.ofFinite (MulAction.stabilizer G x)
-  have hprod : Nat.card O * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
-    simpa only [Nat.card_eq_fintype_card] using
-      MulAction.card_orbit_mul_card_stabilizer_eq_card_group (G := G) x
   have hO : Nat.card O = 4 := by
-    rw [hstab3, hG12] at hprod
-    omega
+    have hprod := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G x)
+    rw [Nat.card_prod, hstab3, hG12] at hprod
+    exact Nat.eq_of_mul_eq_mul_right (by decide : 0 < 3) hprod
   have hρinj : Function.Injective (MulAction.toPermHom G O) :=
     dickson_orbitPerm_injective G E hfixedE x (hO ▸ by decide)
   exact nonempty_mulEquiv_alternatingGroup_of_injective hO
@@ -1132,133 +1127,32 @@ private lemma dickson_cyclic_or_dihedral_of_orbit_card_two
     (horbit : Nat.card (MulAction.orbit G x) = 2) :
     IsCyclic G ∨
       ∃ n : ℕ, n ≥ 2 ∧ Nonempty (G ≃* DihedralGroup n) := by
-  classical
   let X := Projectivization (K p) (Fin 2 → K p)
-  let E := dicksonExceptional G X
-  let O := MulAction.orbit G x
-  let ρ := MulAction.toPermHom G O
-  let H := ρ.ker
-  have hfixed (g : G) (hg : g ≠ 1) :
-      Nat.card (MulAction.fixedBy X g) = 2 :=
-    dickson_card_fixedBy_subgroup p G hG_tame g hg
-  let _ : Finite E := dicksonExceptional_finite hfixed
-  have hfixedE (g : G) (hg : g ≠ 1) :
-      Nat.card (MulAction.fixedBy E g) = 2 := by
-    rw [Nat.card_congr (dickson_fixedByExceptionalEquiv g hg)]
-    exact hfixed g hg
-  let _ : Finite O := inferInstance
-  have hbase : x ∈ MulAction.orbit G x := ⟨1, one_smul G x⟩
-  let xO : O := ⟨x, hbase⟩
-  have hOnontrivial : Nontrivial O :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [horbit]; decide)
-  obtain ⟨y, hy⟩ := exists_ne xO
-  obtain ⟨g, hg⟩ := MulAction.mem_orbit_iff.mp y.2
-  have hρg : ρ g ≠ 1 := by
-    intro h
-    have heval := Equiv.congr_fun h xO
-    apply hy
-    apply Subtype.ext
-    calc
-      y.1 = g • x := hg.symm
-      _ = x := congrArg Subtype.val heval
-      _ = xO.1 := rfl
-  let rg : ρ.range := ⟨ρ g, ⟨g, rfl⟩⟩
-  have hrg : rg ≠ 1 := by
-    intro h
-    apply hρg
-    exact congrArg Subtype.val h
-  let pair : Fin 2 → ρ.range := ![1, rg]
-  have hpair : Function.Injective pair := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [pair]
-  have hrange_lower : 2 ≤ Nat.card ρ.range := by
-    simpa only [Nat.card_fin] using Nat.card_le_card_of_injective pair hpair
-  have hrange_upper : Nat.card ρ.range ≤ 2 := by
-    calc
-      Nat.card ρ.range ≤ Nat.card (Equiv.Perm O) :=
-        Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
-      _ = Nat.factorial (Nat.card O) := Nat.card_perm
-      _ = 2 := by rw [horbit]; decide
-  have hrange : Nat.card ρ.range = 2 := by omega
+  let H := MulAction.stabilizer G x.1
   have hindex : H.index = 2 := by
-    rw [show H = ρ.ker from rfl, Subgroup.index_ker, hrange]
-  let S := MulAction.stabilizer G x
-  have hHle : H ≤ S := by
-    intro k hk
-    have hkρ : ρ k = 1 := hk
-    have heval := Equiv.congr_fun hkρ xO
-    exact congrArg Subtype.val heval
-  let _ : IsCyclic S := by
-    have hSX : S = MulAction.stabilizer G x.1 := by
-      ext k
-      simp only [MulAction.mem_stabilizer_iff]
-      constructor
-      · exact fun h => congrArg Subtype.val h
-      · intro h
-        change k • x = x
-        exact Subtype.ext h
-    rw [hSX]
-    exact dickson_stabilizer_isCyclic p G hG_tame x.1
-  have hHcyc : IsCyclic H := Subgroup.isCyclic_of_le hHle
-  have hprodS : Nat.card O * Nat.card S = Nat.card G := by
-    let _ := Fintype.ofFinite G
-    let _ := Fintype.ofFinite O
-    let _ := Fintype.ofFinite S
-    simpa only [Nat.card_eq_fintype_card] using
-      MulAction.card_orbit_mul_card_stabilizer_eq_card_group (G := G) x
-  have hprodH : Nat.card H * 2 = Nat.card G := by
-    calc
-      Nat.card H * 2 = Nat.card H * H.index := by rw [hindex]
-      _ = Nat.card G := H.card_mul_index
-  have hHcardS : Nat.card S = Nat.card H := by
-    rw [horbit] at hprodS
-    omega
-  have hHS : H = S := Subgroup.eq_of_le_of_card_ge hHle (by omega)
+    have hstab : MulAction.stabilizer G x = H := by
+      ext g
+      change g • x = x ↔ g • x.1 = x.1
+      exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
+    rw [← hstab, MulAction.index_stabilizer, ← Nat.card_coe_set_eq, horbit]
+  have hHcyc : IsCyclic H := dickson_stabilizer_isCyclic p G hG_tame x.1
+  have hfixed (g : G) (hg : g ≠ 1) : (MulAction.fixedBy X g).ncard = 2 :=
+    dickson_card_fixedBy_subgroup p G hG_tame g hg
   have houtside (k : G) (hk : k ∉ H) : k ^ 2 = 1 := by
-    have hk1 : k ≠ 1 := by
-      intro hk1
-      subst k
-      exact hk H.one_mem
-    let rk : ρ.range := ⟨ρ k, ⟨k, rfl⟩⟩
-    have hrkpow : rk ^ 2 = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one]
-      have hd := orderOf_dvd_natCard rk
-      simpa only [hrange] using hd
-    have hρkpow : ρ (k ^ 2) = 1 := by
-      have hv := congrArg (fun u : ρ.range => (u : Equiv.Perm O)) hrkpow
-      change (ρ k) ^ 2 = 1 at hv
-      simpa only [map_pow] using hv
-    have hkpowH : k ^ 2 ∈ H := hρkpow
+    have hk1 : k ≠ 1 := by rintro rfl; exact hk H.one_mem
     by_contra hk2
-    have hfixk2 : k ^ 2 • x = x := by
-      rw [hHS] at hkpowH
-      exact hkpowH
-    let f : MulAction.fixedBy E k → MulAction.fixedBy E (k ^ 2) := fun z =>
-      ⟨z.1, by
-        rw [MulAction.mem_fixedBy]
-        rw [pow_two, mul_smul]
-        have hzfix := MulAction.mem_fixedBy.mp z.2
-        rw [hzfix, hzfix]⟩
-    have hfinj : Function.Injective f := by
-      intro z w hzw
-      apply Subtype.ext
-      exact congrArg (fun u : MulAction.fixedBy E (k ^ 2) => u.1) hzw
-    let _ : Finite (MulAction.fixedBy E k) :=
-      Nat.finite_of_card_ne_zero (by rw [hfixedE k hk1]; decide)
-    let _ : Finite (MulAction.fixedBy E (k ^ 2)) :=
-      Nat.finite_of_card_ne_zero (by rw [hfixedE (k ^ 2) hk2]; decide)
-    have hfbij : Function.Bijective f := hfinj.bijective_of_nat_card_le (by
-      rw [hfixedE k hk1, hfixedE (k ^ 2) hk2])
-    obtain ⟨z, hz⟩ := hfbij.2 ⟨x, hfixk2⟩
+    -- If the square is nontrivial, it fixes exactly the same two points as k.
+    have hsub : MulAction.fixedBy X k ⊆ MulAction.fixedBy X (k ^ 2) :=
+      fun y hy => (MulAction.stabilizer G y).pow_mem hy 2
+    have heq := Set.eq_of_subset_of_ncard_le hsub (by rw [hfixed _ hk2, hfixed _ hk1])
+      (Set.finite_of_ncard_ne_zero (by rw [hfixed _ hk2]; decide))
     apply hk
-    rw [hHS]
-    have hzx : z.1 = x := congrArg (fun u : MulAction.fixedBy E (k ^ 2) => u.1) hz
-    change k • x = x
-    have hzfix := MulAction.mem_fixedBy.mp z.2
-    simpa only [hzx] using hzfix
+    change x.1 ∈ MulAction.fixedBy X k
+    rw [heq]
+    exact Subgroup.sq_mem_of_index_two hindex k
   by_cases hH1 : Nat.card H = 1
   · left
-    have hG2 : Nat.card G = 2 := by omega
+    have hG2 : Nat.card G = 2 := by rw [← H.card_mul_index, hH1, hindex, one_mul]
     let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact isCyclic_of_prime_card hG2
   · right
@@ -1560,20 +1454,9 @@ private lemma dickson_card_centralizer_le_four
       Nat.card S ≤ Nat.card (MulAction.stabilizer G xE) :=
         Nat.card_le_card_of_injective j hjinj
       _ = 2 := hstabx
-  let orbitMap : C → O := fun c => ⟨c • xF.1, MulAction.mem_orbit_iff.mpr ⟨c, rfl⟩⟩
-  have horbitMap : Function.Surjective orbitMap := by
-    intro y
-    obtain ⟨c, hc⟩ := y.2
-    refine ⟨c, Subtype.ext ?_⟩
-    exact hc
-  let _ : Finite O := Finite.of_surjective orbitMap horbitMap
-  let _ := Fintype.ofFinite C
-  let _ := Fintype.ofFinite O
-  let _ := Fintype.ofFinite S
-  have hprod : Nat.card O * Nat.card S = Nat.card C := by
-    simpa only [Nat.card_eq_fintype_card] using
-      MulAction.card_orbit_mul_card_stabilizer_eq_card_group C xF.1
-  nlinarith
+  have hprod := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup C xF.1)
+  rw [Nat.card_prod] at hprod
+  exact hprod ▸ Nat.mul_le_mul hO hS
 
 private lemma dickson_sylow_two_sq_eq_one
     (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
@@ -1809,26 +1692,13 @@ private lemma dickson_card_sylow_two_eq_five
     have hact : ConjAct.toConjAct g • (t : G) = r.1 := by
       simpa only [ConjAct.toConjAct_smul_eq_mulAut_conj, MulAut.conj_apply] using hg
     exact ⟨⟨r.1, ⟨ConjAct.toConjAct g, hact⟩⟩, Subtype.ext rfl⟩
-  let S := MulAction.stabilizer (ConjAct G) (t : G)
-  have hS4 : Nat.card S = 4 := by
-    calc
-      Nat.card S = Nat.card (Subgroup.centralizer ({(t : G)} : Set G)) := by
-        simpa [S] using (Subgroup.nat_card_centralizer_nat_card_stabilizer (t : G)).symm
-      _ = Nat.card C := rfl
-      _ = 4 := hC4
-  let _ : Finite O := Finite.of_injective f hfinj
-  let _ := Fintype.ofFinite G
-  let _ := Fintype.ofEquiv G (ConjAct.toConjAct (G := G)).toEquiv
-  let _ := Fintype.ofFinite O
-  let _ := Fintype.ofFinite S
-  have hprod : Nat.card O * Nat.card S = Nat.card (ConjAct G) := by
-    simpa only [Nat.card_eq_fintype_card] using
-      MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) (t : G)
   have hO15 : Nat.card O = 15 := by
+    have hprod := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct G) (t : G))
     have hconj : Nat.card (ConjAct G) = Nat.card G :=
       Nat.card_congr (ConjAct.ofConjAct (G := G)).toEquiv
-    rw [hS4, hconj, hG60] at hprod
-    omega
+    rw [Nat.card_prod, ← Subgroup.nat_card_centralizer_nat_card_stabilizer,
+      hC4, hconj, hG60] at hprod
+    exact Nat.eq_of_mul_eq_mul_right (by decide : 0 < 4) hprod
   have hI15 : Nat.card I = 15 := by
     rw [← hO15]
     exact (Nat.card_congr (Equiv.ofBijective f ⟨hfinj, hfsurj⟩)).symm
@@ -2005,22 +1875,10 @@ theorem classification_tame (G : Subgroup (PGL p)) [Finite G]
       ⟨hG12, ⟨x, hstab⟩, _hall⟩ |
       ⟨hG24, _x₃, _x₄, _hall⟩ |
       ⟨hG60, ⟨x₂, hx₂⟩, ⟨x₃, hx₃⟩, ⟨x₅, hx₅⟩, hall⟩
-    · let O := MulAction.orbit G x
-      let orbitMap : G → O := fun g => ⟨g • x, MulAction.mem_orbit_iff.mpr ⟨g, rfl⟩⟩
-      have horbitMap : Function.Surjective orbitMap := by
-        intro y
-        obtain ⟨g, hg⟩ := y.2
-        exact ⟨g, Subtype.ext hg⟩
-      let _ : Finite O := Finite.of_surjective orbitMap horbitMap
-      let _ := Fintype.ofFinite G
-      let _ := Fintype.ofFinite O
-      let _ := Fintype.ofFinite (MulAction.stabilizer G x)
-      have hprod : Nat.card O * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
-        simpa only [Nat.card_eq_fintype_card] using
-          MulAction.card_orbit_mul_card_stabilizer_eq_card_group (G := G) x
-      have hO : Nat.card O = 2 := by
-        rw [hstab, hGn] at hprod
-        nlinarith
+    · have hO : Nat.card (MulAction.orbit G x) = 2 := by
+        have hprod := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G x)
+        rw [Nat.card_prod, hstab, hGn] at hprod
+        exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < n) hprod
       rcases dickson_cyclic_or_dihedral_of_orbit_card_two p G hG_tame x hO with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)

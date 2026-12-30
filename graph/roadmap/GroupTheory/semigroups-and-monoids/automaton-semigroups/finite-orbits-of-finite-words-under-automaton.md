@@ -6,7 +6,7 @@ Let $\mathcal T = (Q, \Sigma, \delta)$ range over G-automata (complete, determin
 
 **Theorem (D'Angeli, Francoeur, Rodaro and Wächter).**
 
-1. There is a G-automaton $\mathcal T = (Q, \Sigma, \delta)$ such that it is undecidable, given $w \in \Sigma^*$, whether the set of sections $\mathscr G(\mathcal T) \cdot w$ is finite (Theorem 3.1); equivalently, in the source's introduction, whether there are infinitely many state sequences whose actions differ pairwise on all words with prefix $w$.
+1. There is a G-automaton $\mathcal T = (Q, \Sigma, \delta)$ such that it is undecidable, given $w \in \Sigma^*$, whether the set of sections $\mathscr G(\mathcal T) \cdot w$ is finite (Theorem 3.1). Equivalently, it is undecidable whether infinitely many elements of $\mathscr G(\mathcal T)$ have pairwise distinct restrictions to the set $w\Sigma^*$ of the words with prefix $w$.
 2. For such a $\mathcal T$, it is undecidable, given $w \in \Sigma^*$, whether some $\omega$-word $\alpha \in \Sigma^\omega$ makes the orbit $Q^* \circ w\alpha$ infinite (Corollary 3.2).
 3. There is a complete reversible S-automaton $\mathcal R = (P, \Gamma, \tau)$ such that it is undecidable, given $\boldsymbol p \in P^*$, whether the left principal ideal $P^* \boldsymbol p$ of $\mathscr S(\mathcal R)$ is finite (Corollary 3.3; $\mathcal R$ is the dual of the automaton of item 1).
 
@@ -29,3 +29,4 @@ Item 1 uses Gillibert's construction of an automaton group with undecidable orde
 ## Sources
 
 - Daniele D'Angeli, Dominik Francoeur, Emanuele Rodaro and Jan Philipp Wächter, "On the orbits of automaton semigroups and groups", *Algebra and Discrete Mathematics* 33(1), 2022, pp. 1–29, doi:[10.12958/adm1692](https://doi.org/10.12958/adm1692); read in arXiv:2007.10273v1 ([arXiv](https://arxiv.org/abs/2007.10273v1)), whose numbering is used: the abstract, Section 2 (preliminaries, including Theorems 2.4 and 2.5 and Corollary 2.8) and Section 3 (Theorem 3.1, Corollaries 3.2 and 3.3 and their proofs).
+- The equivalent form in item 1 is derived here.

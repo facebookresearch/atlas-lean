@@ -11,16 +11,29 @@ The same encoding shows that no algorithm takes an interpreted word-hyperbolic s
 - [Multiplication-preserving maps and group homomorphisms](../group-homomorphism.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
+- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for bijections preserving a binary operation.
+- [Nonempty words as head and tail](../free-magmas-and-free-semigroups/nonempty-words-as-head-and-tail.md), for the free semigroup $A^+$.
+- [Kleene's theorem](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md), for the finite automaton definition of regularity.
+- [Encoded context-free grammars](../../../TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/encoded-cfg.md), for the finite description of the multiplication language.
+- [Regular relations](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/regular-and-automatic-relations/regular-relations.md), for synchronous recognition of padded pairs of words.
+- [Rational relations and transducers](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md), for asynchronous recognition of pairs of words.
+- [Polynomial-time computability under given encodings](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md), for time measured in the length of the input.
+- [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md), for hyperbolicity of the word metric on a group.
 
 ## Proof depends on
 
 - [Universality of context-free grammars reduces from the Post correspondence problem](../../../TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/many-one-reducible-not-pcp-univ.md)
+- [Whether a context-free grammar generates every word is undecidable](../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
 - [Regularity of context-free languages is undecidable](../../../TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
 
 ## Expansion
 
-From a context-free grammar $\Gamma$ over $B$ the source builds interpreted word-hyperbolic structures for semigroups whose isomorphism type, or automaticity, records whether $L(\Gamma) = B^*$, respectively whether $L(\Gamma)$ is regular (Lemma 5.4). Both properties of context-free grammars are undecidable (Hopcroft and Ullman, quoted as Theorems 5.1 and 5.2 in the version read).
+- **Uniqueness up to isomorphism** of the semigroup determined by a word-hyperbolic structure with an interpretation injective on $A$.
+- **Isomorphism criterion for the encoding of Lemma 5.4.** A computable map from context-free grammars $\Gamma$ over a finite alphabet $B$ to pairs of interpreted word-hyperbolic structures whose semigroups are isomorphic if and only if $L(\Gamma) = B^*$.
+- **Automaticity criteria for the same encoding.** An interpreted word-hyperbolic structure computable from $\Gamma$ such that each of the four automaticity properties of its semigroup is separately equivalent to regularity of $L(\Gamma)$.
+- **Word-problem time bound** of Lemma 7.2 for a fixed interpreted structure, with $c$ depending on that structure.
 
 ## Sources
 
 - A. J. Cain and M. Pfeiffer, "Decision problems for word-hyperbolic semigroups", Journal of Algebra 465 (2016), 287–321, https://doi.org/10.1016/j.jalgebra.2016.07.007; read in arXiv:1303.1763v2 (Definitions 3.7, 3.10 and 3.12, Theorems 5.1, 5.2, 5.5, 5.6 and 7.1, Lemmas 5.4 and 7.2 and the remark after Lemma 7.2, of arXiv:1303.1763v2).
+- J. E. Hopcroft and J. D. Ullman, for the undecidability of universality and of regularity for context-free languages, as quoted in Theorems 5.1 and 5.2 of arXiv:1303.1763v2 (not read; unverified).

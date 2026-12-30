@@ -4,7 +4,11 @@ Fix a predicate $P : \{\pm 1\}^k \to \{0,1\}$. A **random instance** of $\mathrm
 
 ## Depends on
 
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
+None.
+
+## Proof depends on
+
+- [Two-sided Hoeffding inequality for Bernoulli sums](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
 
 ## Sources
 

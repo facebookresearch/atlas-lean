@@ -15,7 +15,7 @@ import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -575,14 +575,6 @@ private theorem ne_nil_of_decode {t : List Bool} {a : ℕ × ℕ} (h : bitDecode
   have h0 : bitDecode (α := ℕ × ℕ) [] = none := rfl
   rw [h0] at h
   cases h
-
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem incR_eq {l : List Bool} {a : ℕ × ℕ × ℕ} (hl : bitDecode l = some a)
     (w : List Bool) : incR l w = incB a (decodeNat w) := by

@@ -160,34 +160,34 @@ private theorem sumOfTriangularRepCount_cast_add_mul_prime {n p : ℕ} (hp : p.P
   have heq := hcoeff n hpn
   rwa [map_sub, PowerSeries.coeff_map, PowerSeries.coeff_map, sub_eq_zero] at heq
 
-set_option linter.unusedVariables false in
 /-- **Prime divisibility of triangular representation numbers persists under prime shifts.** For an
 integer $k$, let $t_k(n)$ be the coefficient of $q^n$ in $\psi(q)^k$, where
-$\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. Let $n \ge 1$ and $k \ge 1$ be natural numbers and let $p$
-be a prime with $p \ge n + 1$. If $p$ divides $t_k(n)$, then $p$ divides $t_{k+rp}(n)$ for every
-integer $r$.
+$\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. Let $n$ and $k$ be natural numbers and let $p$ be a prime
+with $p \ge n + 1$. If $p$ divides $t_k(n)$, then $p$ divides $t_{k+rp}(n)$ for every integer $r$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 4 (`integers-2026-A93-thm-4`). -/
-public theorem sumOfTriangularRepCount_add_mul_prime {n k p : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) (hp : p.Prime) (hpn : n + 1 ≤ p)
+26 (2026), Article A93, Theorem 4 (`integers-2026-A93-thm-4`). The source assumes $n, k \ge 1$;
+the cases $n = 0$ and $k = 0$ are derived here. -/
+public theorem sumOfTriangularRepCount_add_mul_prime {n k p : ℕ}
+    (hp : p.Prime) (hpn : n + 1 ≤ p)
     (h : (p : ℤ) ∣ sumOfTriangularRepCount k n) (r : ℤ) :
     (p : ℤ) ∣ sumOfTriangularRepCount (k + r * p) n := by
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
   rw [sumOfTriangularRepCount_cast_add_mul_prime hp (Nat.lt_of_succ_le hpn)]
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr h
 
-set_option linter.unusedVariables false in
 /-- **Window congruence for sums of triangular numbers.** For an integer $k$, let $t_k(n)$ be the
-coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. Let $n \ge 1$,
-let $p$ be an odd prime with $p - 1 \ge n + 1$, and let $s \ge p$ be an integer. Then $p$ divides
-$\sum_{i=0}^{p-1} t_{s-i}(n)$.
+coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. Let $n$ be a
+natural number, let $p$ be a prime with $p - 1 \ge n + 1$, and let $s \ge p$ be an integer. Then
+$p$ divides $\sum_{i=0}^{p-1} t_{s-i}(n)$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 6 (`integers-2026-A93-thm-6`). -/
-public theorem sum_sumOfTriangularRepCount_window {n p : ℕ} (hn : 1 ≤ n)
+26 (2026), Article A93, Theorem 6 (`integers-2026-A93-thm-6`).
+The source assumes $n \ge 1$ and $p$ odd; the case $n = 0$, which allows $p = 2$, is derived
+here. -/
+public theorem sum_sumOfTriangularRepCount_window {n p : ℕ}
     (hp : p.Prime) (hpn : n + 1 ≤ p - 1) {s : ℤ} (hs : (p : ℤ) ≤ s) :
     (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfTriangularRepCount (s - i) n := by
   let _ : Fact p.Prime := ⟨hp⟩
@@ -235,13 +235,15 @@ public theorem sum_sumOfTriangularRepCount_window {n p : ℕ} (hn : 1 ≤ n)
 
 /-- **Window criterion for representability by triangular numbers.** For an integer $k$, let
 $t_k(n)$ be the coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$.
-Let $n \ge 1$ and let $p$ be an odd prime with $p - 1 \ge n + 1$. For every integer $s$, if $p$ does
-not divide $\sum_{i=1}^{p-1} t_{s-i}(n)$, then $t_s(n) \ne 0$.
+Let $n$ be a natural number and let $p$ be a prime with $p - 1 \ge n + 1$. For every integer $s$,
+if $p$ does not divide $\sum_{i=1}^{p-1} t_{s-i}(n)$, then $t_s(n) \ne 0$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 8 (`integers-2026-A93-thm-8`). -/
-public theorem sumOfTriangularRepCount_ne_zero_of_window {n p : ℕ} (hn : 1 ≤ n)
+26 (2026), Article A93, Theorem 8 (`integers-2026-A93-thm-8`).
+The source assumes $n \ge 1$ and $p$ odd; the case $n = 0$, which allows $p = 2$, is derived
+here. -/
+public theorem sumOfTriangularRepCount_ne_zero_of_window {n p : ℕ}
     (hp : p.Prime) (hpn : n + 1 ≤ p - 1) (s : ℤ)
     (h : ¬ (p : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (p - 1), sumOfTriangularRepCount (s - i) n) :
     sumOfTriangularRepCount s n ≠ 0 := by
@@ -262,7 +264,7 @@ public theorem sumOfTriangularRepCount_ne_zero_of_window {n p : ℕ} (hn : 1 ≤
   have hwindow : (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfTriangularRepCount (s - i) n := by
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
     have htwindow := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr
-      (sum_sumOfTriangularRepCount_window hn hp hpn ht)
+      (sum_sumOfTriangularRepCount_window hp hpn ht)
     rw [Int.cast_sum] at htwindow ⊢
     calc
       ∑ i ∈ Finset.range p, (sumOfTriangularRepCount (s - i) n : ZMod p) =

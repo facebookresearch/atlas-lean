@@ -44,7 +44,7 @@ namespace MetaMathlibExt
 open UniqueFactorizationMonoid
 
 /-- **Longest progressions of absolute least residues: neither squarefree nor prime power.** Let
-$n > 1$ be a natural number that is neither squarefree nor a prime power, let
+$n > 1$ be a natural number that is not squarefree, let
 $\operatorname{rad}(n)$ be the product of the distinct primes dividing $n$ and $P$ the largest
 prime factor of $n$, and let $g(n)$ be the length of the longest arithmetic progression in the
 absolute least reduced residue system modulo $n$. Then
@@ -54,11 +54,11 @@ Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Lengt
 Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
 Theorem 1 (`integers-2026-A6-thm-1`). -/
 public theorem absLeastAPLength_of_not_squarefree_of_not_isPrimePow {n : ℕ} (hn : 1 < n)
-    (hsq : ¬ Squarefree n) (hpp : ¬ IsPrimePow n) :
+    (hsq : ¬ Squarefree n) :
     absLeastAPLength n = max (n / radical n) (n.primeFactors.sup id - 1) := by
   unfold absLeastAPLength
   refine le_antisymm ((isGreatest_longestAPLength hn).2 (Set.mem_range_self _))
-    (max_le ((longestAPLength_min_of_not_squarefree_of_not_isPrimePow hn hsq hpp).1.1 _) ?_)
+    (max_le ((longestAPLength_min_of_not_squarefree_of_not_isPrimePow hn).1.1 _) ?_)
   obtain ⟨p, hpmem, hpsup⟩ := Finset.exists_mem_eq_sup _ (Nat.nonempty_primeFactors.mpr hn) id
   change n.primeFactors.sup id = p at hpsup
   rw [hpsup]

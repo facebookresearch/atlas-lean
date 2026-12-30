@@ -1,0 +1,35 @@
+# Reduction from empty-input non-halting to multi-tape time bounds at least n+1
+
+In the model of [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md), there is a computable transformation sending each deterministic one-tape Turing machine $H$ to a deterministic multi-tape Turing machine $\tilde{H}$ such that:
+
+- if $H$ never halts on the empty input, then on every input $w$ of length $n$, $\tilde{H}$ halts in exactly $n + 1$ steps;
+- if $H$ halts on the empty input (say after $t \ge 1$ steps), then on every input $w$ of length at least $t$, $\tilde{H}$ loops forever and never halts.
+
+In particular, for every function $T : \mathbb{N} \to \mathbb{R}_{\ge 0}$ satisfying $T(n) \ge n + 1$ for all $n \in \mathbb{N}$,
+
+$$
+H \text{ does not halt on the empty input}
+\iff \tilde{H} \in \mathrm{HALT}_{n + 1}
+\iff \tilde{H} \in \mathrm{HALT}_{T(n)}.
+$$
+
+## Depends on
+
+- [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
+- [Time-bounded multi-tape machine](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+A good expansion starts by checking the construction and its step count against the source at the locator below. It then has pages for
+
+- the machine $\tilde{H}$, which moves its input head to the right while it simulates $H$ on the empty work tape, and its number of steps in both
+  cases;
+- the computability of $H \mapsto \tilde{H}$ on codes of machines.
+
+## Sources
+
+- D. Gajser, "Verifying time complexity of Turing machines", *Theoretical Computer Science* 600:86–97, 2015, doi:[10.1016/j.tcs.2015.07.028](https://doi.org/10.1016/j.tcs.2015.07.028); arXiv:1307.3648v2 ("Verifying Time Complexity of Deterministic Turing Machines"), Lemma 3.2 (not read; unverified).

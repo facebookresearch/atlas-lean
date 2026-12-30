@@ -19,7 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Logics.Propositional.CookReckhowProperties
 
@@ -61,17 +61,6 @@ private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {a
   change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
--- Removing one level of frames from a sequence of frames concatenates their payloads.
-private theorem unframeBits_frames (ps : List (List Bool)) :
-    unframeBits (ps.map delimit).flatten = ps.flatten := by
-  induction ps with
-  | nil => simp [unframeBits]
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
-    simp
 
 /-! ### The canonical code of the variable of a literal -/
 

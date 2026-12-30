@@ -1,9 +1,10 @@
 # A map of simplicial pairs sends the cell class to its characteristic simplex
 
 Let $f:(\Delta[n],\partial\Delta[n])\to(Y,A)$ be a map of simplicial pairs, and let $R$
-be an object of an abelian category with the required coproducts. The image of the relative
-cell class in $H_n(Y,A;R)$ is represented by the image of the identity $n$-simplex under $f$,
-projected to the relative chains of $(Y,A)$.
+be an object of a preadditive category with homology and the required coproducts, for
+example an abelian category with these coproducts. The image of the relative cell class in
+$H_n(Y,A;R)$ is represented by the image of the identity $n$-simplex under $f$, projected to
+the relative chains of $(Y,A)$.
 
 ## Sources
 

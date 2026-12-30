@@ -8,6 +8,7 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [The degree-zero ring of a Noetherian graded ring](the-degree-zero-ring-of-a-noetherian-graded-ring/README.md)
 - [Noetherian vector spaces are finite-dimensional](noetherian-vector-spaces-are-finite-dimensional/README.md)
 - [Hilbert basis theorem: a polynomial ring over a commutative Noetherian ring is Noetherian](hilbert-basis-theorem.md)
+- [Antichains of monomial ideals](antichains-of-monomial-ideals/README.md)
 - [Associated primes of modules](associated-primes-of-modules/README.md)
 - [Primary decomposition of ideals](primary-decomposition/README.md)
 - [Artinian rings and modules](artinian-rings-and-modules/README.md)

@@ -53,8 +53,8 @@ private theorem stationary_dd : IsStationary (markovMatrix p q) ![0, 0, 0, 1] :=
 -- denominator in the determinant formula must vanish.
 example : pdDet p q 1 = 0 := by
   by_contra h
-  have hcd := dotProduct_eq_div_pdDet hp hq stationary_cd h ![0, 1, 0, 0]
-  have hdd := dotProduct_eq_div_pdDet hp hq stationary_dd h ![0, 1, 0, 0]
+  have hcd := dotProduct_eq_div_pdDet stationary_cd h ![0, 1, 0, 0]
+  have hdd := dotProduct_eq_div_pdDet stationary_dd h ![0, 1, 0, 0]
   have h' := hcd.trans hdd.symm
   norm_num [dotProduct, Fin.sum_univ_four] at h'
 

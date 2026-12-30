@@ -836,93 +836,7 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
           else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
       ∧ (if k = 0 then start
           else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} := by
-  have heq : {ω | (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T}
-      = {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length} ∩ ({ω | ∀ s : Fin k,
-          s.val = 0 → ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} ∩ ({ω |
-          ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-            ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-              = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} ∩ ({ω |
-          (if k = 0 then start
-              else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} ∩ {ω |
-          (if k = 0 then start
-              else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T}))) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
-  have m1 : MeasurableSet {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length} := by
-    have heq1 : {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length}
-        = ⋂ s : Fin k, {ω | L.getD s.val 0 < (Es ω).length} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-    rw [heq1]
-    refine MeasurableSet.iInter fun s => ?_
-    exact measurableSet_lt measurable_const (measurable_list_length.comp hEs)
-  have m2 : MeasurableSet {ω | ∀ s : Fin k, s.val = 0 →
-      ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} := by
-    have heq2 : {ω | ∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start}
-        = ⋂ s : Fin k, (if s.val = 0 then {ω |
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} else Set.univ) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-      constructor
-      · intro hall s
-        by_cases hs : s.val = 0
-        · rw [ite_eq_left hs]
-          exact hall s hs
-        · rw [ite_eq_right hs]
-          exact Set.mem_univ ω
-      · intro hall s hs
-        have h2 := hall s
-        rw [ite_eq_left hs] at h2
-        exact h2
-    rw [heq2]
-    refine MeasurableSet.iInter fun s => ?_
-    by_cases hs : s.val = 0
-    · rw [ite_eq_left hs]
-      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).fst)
-        measurable_const
-    · rw [ite_eq_right hs]
-      exact MeasurableSet.univ
-  have m3 : MeasurableSet {ω | ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-      ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-        = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} := by
-    have heq3 : {ω | ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1}
-        = ⋂ s₁ : Fin k, ⋂ s₂ : Fin k, (if s₁.val + 1 = s₂.val then {ω |
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} else Set.univ) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-      constructor
-      · intro hall s₁ s₂
-        by_cases hs : s₁.val + 1 = s₂.val
-        · rw [ite_eq_left hs]
-          exact hall s₁ s₂ hs
-        · rw [ite_eq_right hs]
-          exact Set.mem_univ ω
-      · intro hall s₁ s₂ hs
-        have h2 := hall s₁ s₂
-        rw [ite_eq_left hs] at h2
-        exact h2
-    rw [heq3]
-    refine MeasurableSet.iInter fun s₁ => ?_
-    refine MeasurableSet.iInter fun s₂ => ?_
-    by_cases hs : s₁.val + 1 = s₂.val
-    · rw [ite_eq_left hs]
-      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).snd)
-        (((measurable_getD_apply _ _).comp hEs).fst)
-    · rw [ite_eq_right hs]
-      exact MeasurableSet.univ
+  have hEdge (s : Fin k) := (measurable_getD_apply (L.getD s.val 0) (start, start)).comp hEs
   have hu : Measurable fun ω => (if k = 0 then start
       else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) := by
     by_cases hk : k = 0
@@ -930,7 +844,7 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
       exact measurable_const
     · simp only [hk, ite_false]
       exact ((measurable_getD_apply _ _).comp hEs).snd
-  have m4 : MeasurableSet {ω | (if k = 0 then start
+  have hmemV : MeasurableSet {ω | (if k = 0 then start
       else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} := by
     classical
     have hdec : Measurable (fun ω => decide ((if k = 0 then start
@@ -944,10 +858,14 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
       simp
     rw [heq]
     exact hdec (measurableSet_singleton true)
-  have m5 : MeasurableSet {ω | (if k = 0 then start
+  have hmemT : MeasurableSet {ω | (if k = 0 then start
       else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} := hu hT
-  rw [heq]
-  exact m1.inter (m2.inter (m3.inter (m4.inter m5)))
+  refine measurableSet_setOfPred.mpr (.and ?_ (.and ?_ (.and ?_ ?_)))
+  · exact .forall fun _ => .lt measurable_const (measurable_list_length.comp hEs)
+  · exact .forall fun s => .imp measurable_const ((hEdge s).fst.eq_const start)
+  · exact .forall fun s₁ => .forall fun s₂ =>
+      .imp measurable_const ((hEdge s₁).snd.eq (hEdge s₂).fst)
+  · exact measurableSet_setOfPred.mp (hmemV.inter hmemT)
 
 /-- Valid index data determines a `PPath` with the expected vertices. -/
 private theorem exists_ppath_of_walk {C : Type} (Es : List (C × C)) (start : C)

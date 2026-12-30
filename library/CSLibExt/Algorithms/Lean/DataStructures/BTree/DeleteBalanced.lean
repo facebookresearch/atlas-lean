@@ -856,10 +856,6 @@ private theorem exists_flatten_tail {keys : List α} {cs : List (BTree α)}
   | cons k ks =>
       exact ⟨k :: flatten (.node ks cs), fun c => flatten_node_cons⟩
 
-private theorem erase_cons_tail_of_ne {a b : α} [LinearOrder α]
-    {l : List α} (h : b ≠ a) : (b :: l).erase a = b :: l.erase a :=
-  List.erase_cons_tail (fun hb => h (beq_iff_eq.mp hb))
-
 private theorem erase_append_of_not_mem_right [LinearOrder α] {x : α}
     {left right : List α} (hx : x ∉ right) :
     (left ++ right).erase x = left.erase x ++ right := by
@@ -962,50 +958,6 @@ private theorem borrowRight_sep_mem {t h : Nat} (ht : 2 ≤ t) {child : BTree α
                   rw [flatten_node_cons]
                   exact List.mem_append_right _ List.mem_cons_self
 
-private theorem borrowRight_sib'_mem {t h : Nat} (ht : 2 ≤ t) {child : BTree α}
-    {sep : α} {sib : BTree α} {y : α}
-    (hchild : Valid t (t - 1) h child) (hsib : Valid t (t - 1) h sib)
-    (hks : t ≤ keyCount sib)
-    (hy : y ∈ flatten (borrowRight child sep sib).2.2) : y ∈ flatten sib := by
-  cases child with
-  | leaf ksc =>
-      cases sib with
-      | leaf kss =>
-          cases kss with
-          | nil =>
-              have hks' : t ≤ ([] : List α).length := hks
-              simp at hks'
-              omega
-          | cons s0 ss =>
-              have hy' : y ∈ flatten (.leaf ss : BTree α) := hy
-              change y ∈ flatten (.leaf (s0 :: ss) : BTree α)
-              simp only [flatten_leaf] at hy' ⊢
-              exact List.mem_cons_of_mem s0 hy'
-      | node kss css =>
-          cases hchild
-          cases hsib
-  | node ksc csc =>
-      cases sib with
-      | leaf kss =>
-          cases hchild
-          cases hsib
-      | node kss css =>
-          cases kss with
-          | nil =>
-              have hks' : t ≤ ([] : List α).length := hks
-              simp at hks'
-              omega
-          | cons s0 ss =>
-              cases css with
-              | nil =>
-                  cases hsib with
-                  | node _ _ hlenS _ => simp at hlenS
-              | cons sc0 scs =>
-                  have hy' : y ∈ flatten (.node ss scs) := hy
-                  change y ∈ flatten (.node (s0 :: ss) (sc0 :: scs))
-                  rw [flatten_node_cons]
-                  exact List.mem_append_right _ (List.mem_cons_of_mem s0 hy')
-
 private theorem borrowLeft_sep_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
     {sep : α} {child : BTree α}
     (hsib : Valid t (t - 1) h sib) (hchild : Valid t (t - 1) h child)
@@ -1041,50 +993,6 @@ private theorem borrowLeft_sep_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
               refine Or.inl ?_
               rw [splitLast_spec hslK]
               simp
-
-private theorem borrowLeft_sib'_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
-    {sep : α} {child : BTree α} {y : α}
-    (hsib : Valid t (t - 1) h sib) (hchild : Valid t (t - 1) h child)
-    (hks : t ≤ keyCount sib)
-    (hy : y ∈ flatten (borrowLeft sib sep child).1) : y ∈ flatten sib := by
-  cases sib with
-  | leaf kss =>
-      cases child with
-      | leaf ksc =>
-          obtain ⟨init, last, hsl, hform⟩ :=
-            borrowLeft_leaf_eq (sep := sep) (ksc := ksc) ht hks
-          rw [hform] at hy
-          have hy' : y ∈ flatten (.leaf init : BTree α) := hy
-          change y ∈ flatten (.leaf kss : BTree α)
-          rw [flatten_leaf, splitLast_spec hsl]
-          simp only [flatten_leaf] at hy'
-          exact List.mem_append_left _ hy'
-      | node ksc csc =>
-          cases hsib
-          cases hchild
-  | node kss css =>
-      cases child with
-      | leaf ksc =>
-          cases hsib
-          cases hchild
-      | node ksc csc =>
-          cases hsib with
-          | node hloS hhiS hlenS hchS =>
-              obtain ⟨iks, last, ics, clast, hslK, hslC, hform⟩ :=
-                borrowLeft_node_eq (sep := sep) (ksc := ksc) (csc := csc) ht hks hlenS
-              have hlenK2 : iks.length + 1 = kss.length :=
-                splitLast_length hslK
-              have hlenCK : ics.length + 1 = css.length :=
-                splitLast_length hslC
-              have hlenI : ics.length = iks.length + 1 := by omega
-              rw [hform] at hy
-              have hy' : y ∈ flatten (.node iks ics) := hy
-              have hflat : flatten (.node kss css) =
-                  flatten (.node iks ics) ++ last :: flatten clast := by
-                rw [splitLast_spec hslK, splitLast_spec hslC,
-                  flatten_node_append_cons hlenI, flatten_node_nil]
-              rw [hflat]
-              exact List.mem_append_left _ hy'
 
 /-- The specification required of child deletion in `delList`: applied to a
 tree of height `h` holding at least `t` keys at its root, it erases the key
@@ -1135,12 +1043,8 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                 simp [delList, h1, hEns]
               rw [e] at hp
               subst hp
-              have hnot : x ∉ key :: flatten (.node keys children) := by
-                intro hx
-                rw [List.mem_cons] at hx
-                rcases hx with hx | hx
-                · exact ne_of_lt h1 hx
-                · exact lt_asymm h1 (hgtB x hx)
+              have hnot : x ∉ key :: flatten (.node keys children) :=
+                List.not_mem_cons_of_ne_of_not_mem (ne_of_lt h1) fun hx => lt_asymm h1 (hgtB x hx)
               refine ⟨?_, ?_, ?_, ?_, ?_⟩
               · show (delChild x child :: children).length =
                   (key :: keys).length + 1
@@ -1189,25 +1093,11 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                     fun y hy => hgtB y (by
                       rw [hT sib]
                       exact List.mem_append_left T hy)
-                  have hgtT : ∀ y ∈ T, key < y :=
-                    fun y hy => hgtB y (by
-                      rw [hT sib]
-                      exact List.mem_append_right _ hy)
-                  have hxNotKeySeg : x ∉ key :: flatten sib := by
+                  have hxNotT : x ∉ T := by
                     intro hx
-                    rw [List.mem_cons] at hx
-                    rcases hx with hx | hx
-                    · exact ne_of_lt h1 hx
-                    · exact lt_asymm h1 (hgtSib x hx)
-                  have hxNotRest : x ∉ key :: (flatten sib ++ T) := by
-                    intro hx
-                    rw [List.mem_cons] at hx
-                    rcases hx with hx | hx
-                    · exact ne_of_lt h1 hx
-                    · rw [List.mem_append] at hx
-                      rcases hx with hx | hx
-                      · exact lt_asymm h1 (hgtSib x hx)
-                      · exact lt_asymm h1 (hgtT x hx)
+                    refine lt_asymm h1 (hgtB x ?_)
+                    rw [hT sib]
+                    exact List.mem_append_right _ hx
                   have hgeSib : t - 1 ≤ keyCount sib :=
                     keyCount_ge_of_valid hvSib
                   by_cases hSib : t ≤ keyCount sib
@@ -1233,20 +1123,11 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                     have hsepMem : sep' ∈ flatten sib := by
                       have hh := borrowRight_sep_mem (sep := key) ht hvChild hvSib hSib
                       rwa [hb] at hh
-                    have hsib'Mem : ∀ y ∈ flatten sib', y ∈ flatten sib := by
-                      intro y hy
-                      have hy2 : y ∈ flatten (borrowRight child key sib).2.2 := by
-                        rw [hb]
-                        exact hy
-                      exact borrowRight_sib'_mem (sep := key) ht hvChild hvSib hSib hy2
+                    have hxSep := lt_trans h1 (hgtSib sep' hsepMem)
                     have hxNotSeg : x ∉ sep' :: flatten sib' := by
-                      intro hx
-                      rw [List.mem_cons] at hx
-                      rcases hx with hx | hx
-                      · have hksep : key < sep' := hgtSib sep' hsepMem
-                        subst hx
-                        exact lt_asymm h1 hksep
-                      · exact lt_asymm h1 (hgtSib x (hsib'Mem x hx))
+                      have hseg := (List.pairwise_append.mp hpBorrow).2.1
+                      exact List.not_mem_cons_of_ne_of_not_mem (ne_of_lt hxSep) fun hx =>
+                        lt_asymm hxSep ((List.pairwise_cons.mp hseg).1 x hx)
                     rw [e] at hp
                     subst hp
                     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -1262,17 +1143,9 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                         rcases hc with rfl | hc
                         · exact hbValid.2
                         · exact hvRest c hc
-                    · rw [flatten_node_cons, hT sib', hspec.1, hflatOrig,
-                        erase_append_of_not_mem_right hxNotRest]
-                      have step1 : (flatten child').erase x ++
-                          sep' :: (flatten sib' ++ T) =
-                          ((flatten child' ++ sep' :: flatten sib').erase x) ++
-                            T := by
-                        rw [erase_append_of_not_mem_right hxNotSeg,
-                          List.append_assoc, List.cons_append]
-                      rw [step1, hbFlat,
-                        erase_append_of_not_mem_right hxNotKeySeg,
-                        List.append_assoc, List.cons_append]
+                    · rw [flatten_node_cons, hT sib', hspec.1, hflatOrig, hsegEq,
+                        erase_append_of_not_mem_right hxNotT, ← hbFlat,
+                        erase_append_of_not_mem_right hxNotSeg, List.append_assoc, List.cons_append]
                   · have hksEq : keyCount sib = t - 1 := by omega
                     have e : delList delChild t x (key :: keys)
                         (child :: sib :: rest) =
@@ -1300,11 +1173,8 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                       rcases hc with rfl | hc
                       · exact hspec.2
                       · exact hvRest c hc
-                    · rw [hT (delChild x (merge key child sib)), hspec.1,
-                        hfMerge, hflatOrig,
-                        erase_append_of_not_mem_right hxNotRest,
-                        erase_append_of_not_mem_right hxNotKeySeg,
-                        List.append_assoc, List.cons_append]
+                    · rw [hT (delChild x (merge key child sib)), hspec.1, hfMerge,
+                        hflatOrig, hsegEq, erase_append_of_not_mem_right hxNotT]
           · by_cases hgt : key < x
             · cases keys with
               | nil =>
@@ -1352,7 +1222,7 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                             · simp only [flatten_node_pair]
                               rw [hspec.1,
                                 List.erase_append_right _ hxChild,
-                                erase_cons_tail_of_ne (ne_of_lt hgt)]
+                                List.erase_cons_tail (not_beq_of_ne (ne_of_lt hgt))]
                           · have hkLastEq : keyCount last = t - 1 := by omega
                             by_cases hSib : t ≤ keyCount child
                             · obtain ⟨l', sep', r', hbL⟩ :
@@ -1386,19 +1256,11 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                               have hsepMem : sep' ∈ flatten child := by
                                 have hh := borrowLeft_sep_mem (sep := key) ht hvChild hvLast hSib
                                 rwa [hbL] at hh
+                              have hsepLt := lt_trans (hltB sep' hsepMem) hgt
                               have hxNotL' : x ∉ flatten l' := by
                                 intro hx
-                                have hx2 : x ∈ flatten (borrowLeft child key last).1 := by
-                                  rw [hbL]
-                                  exact hx
-                                have hx3 := borrowLeft_sib'_mem (sep := key) ht hvChild hvLast
-                                  hSib hx2
-                                exact lt_asymm hgt (hltB x hx3)
-                              have hsepNe : sep' ≠ x :=
-                                ne_of_lt (lt_trans (hltB sep' hsepMem) hgt)
-                              have hxChild : x ∉ flatten child := by
-                                intro hx
-                                exact lt_asymm hgt (hltB x hx)
+                                have hcross := (List.pairwise_append.mp hpBorrow).2.2
+                                exact lt_asymm hsepLt (hcross x hx sep' List.mem_cons_self)
                               rw [e] at hp
                               subst hp
                               refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -1414,16 +1276,8 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                                   rw [hc]
                                   exact hspec.2
                               · simp only [flatten_node_pair]
-                                rw [hspec.1]
-                                have step1 : flatten l' ++
-                                    sep' :: (flatten r').erase x =
-                                    (flatten child ++ key :: flatten last).erase x := by
-                                  rw [← hbFlat,
-                                    List.erase_append_right _ hxNotL',
-                                    erase_cons_tail_of_ne hsepNe]
-                                rw [step1,
-                                  List.erase_append_right _ hxChild,
-                                  erase_cons_tail_of_ne (ne_of_lt hgt)]
+                                rw [hspec.1, ← hbFlat, List.erase_append_right _ hxNotL',
+                                  List.erase_cons_tail (not_beq_of_ne (ne_of_lt hsepLt))]
                             · have hkChildEq : keyCount child = t - 1 := by omega
                               have e : delList delChild t x (key :: [])
                                   (child :: [last]) =
@@ -1493,7 +1347,7 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                         · exact hqValid c hc
                       · simp only [flatten_node_cons]
                         rw [hqFlat, List.erase_append_right _ hxChild,
-                          erase_cons_tail_of_ne (ne_of_lt hgt)]
+                          List.erase_cons_tail (not_beq_of_ne (ne_of_lt hgt))]
             · have hxEq : key = x :=
                 (le_antisymm (le_of_not_gt hgt) (le_of_not_gt h1)).symm
               subst hxEq
@@ -1851,8 +1705,7 @@ public theorem IsBTree.delete [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α}
   refine ⟨ht, ?_, ?_⟩
   · simp only [Ordered]
     rw [flatten_delete ht ⟨ht, hOrd, height, hroot⟩]
-    have hp : (flatten tree).Pairwise (· < ·) := hOrd
-    exact hp.sublist List.erase_sublist
+    exact List.Pairwise.erase x hOrd
   · rcases delete_validRoot ht hOrd hroot with hv | hv
     · exact ⟨height, hv⟩
     · exact ⟨height - 1, hv⟩
@@ -1882,14 +1735,7 @@ public theorem mem_delete [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x y : α}
     {tree : BTree α} (h : IsBTree t tree) :
     y ∈ delete t x tree ↔ y ≠ x ∧ y ∈ tree := by
   change y ∈ flatten (delete t x tree) ↔ y ≠ x ∧ y ∈ flatten tree
-  rw [flatten_delete ht h]
-  constructor
-  · intro hy
-    refine ⟨fun hyx => ?_, List.mem_of_mem_erase hy⟩
-    subst hyx
-    exact h.ordered.flatten_nodup.not_mem_erase hy
-  · intro hy
-    exact (List.mem_erase_of_ne hy.1).mpr hy.2
+  rw [flatten_delete ht h, h.ordered.flatten_nodup.mem_erase_iff]
 
 /-- **The deleted key is absent after deletion from a B-tree.** Let $t \ge 2$ and let $T$ be a
 B-tree of minimum degree $t$ over a linearly ordered key type. For every key $x$, $x$ does not
@@ -1918,10 +1764,7 @@ public theorem flatten_length_delete [LinearOrder α] {t : Nat} (ht : 2 ≤ t)
     (flatten (delete t x tree)).length =
       if x ∈ flatten tree then (flatten tree).length - 1
       else (flatten tree).length := by
-  rw [flatten_delete ht h]
-  by_cases hx : x ∈ flatten tree
-  · rw [ite_eq_left hx, List.length_erase_of_mem hx]
-  · rw [ite_eq_right hx, List.erase_of_not_mem hx]
+  rw [flatten_delete ht h, List.length_erase]
 
 /-- **Repeated top-down deletion.** Let $t \ge 2$ and let $T$ be a B-tree of minimum degree $t$
 over a linearly ordered key type. For every key $x$, deleting $x$ from $T$ twice with minimum

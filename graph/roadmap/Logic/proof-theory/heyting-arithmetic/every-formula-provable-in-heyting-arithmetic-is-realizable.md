@@ -1,6 +1,6 @@
 # Every formula provable in Heyting arithmetic is realizable
 
-Let $\varphi$ be a formula of the language of [Heyting arithmetic](heyting-arithmetic.md). If $\mathrm{HA} \vdash \varphi$, then $\varphi$ is [realizable](kleene-realizability.md): if $\varphi$ is closed, some natural number realizes $\varphi$; if the free variables of $\varphi$ are the distinct variables $x_1, \dots, x_k$ with $k \ge 1$, there is a total recursive function $f$ of $k$ arguments such that, for all $n_1, \dots, n_k \in \mathbb{N}$, the number $f(n_1, \dots, n_k)$ realizes the closed formula $\varphi(\underline{n_1}, \dots, \underline{n_k})$, where $\underline{n}$ is the [numeral](../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) of $n$.
+Let $\varphi$ be a formula of the language of [Heyting arithmetic](heyting-arithmetic.md). If $\mathrm{HA} \vdash \varphi$, then $\varphi$ is [realizable](kleene-realizers.md): if $\varphi$ is closed, some natural number realizes $\varphi$; if the free variables of $\varphi$ are the distinct variables $x_1, \dots, x_k$ with $k \ge 1$, there is a total recursive function $f$ of $k$ arguments such that, for all $n_1, \dots, n_k \in \mathbb{N}$, the number $f(n_1, \dots, n_k)$ realizes the closed formula $\varphi(\underline{n_1}, \dots, \underline{n_k})$, where $\underline{n}$ is the [numeral](../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) of $n$.
 
 ## Remarks
 
@@ -9,7 +9,7 @@ Sørensen and Urzyczyn's Definition 11.5.1 defines realizability for closed form
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
-- [Kleene realizability](kleene-realizability.md)
+- [Kleene realizability](kleene-realizers.md)
 - [Numerals](../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
 
 ## Proof depends on

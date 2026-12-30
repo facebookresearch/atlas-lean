@@ -45,7 +45,7 @@ majorization through its class. The pointwise conditions on the members, non-neg
 ## References
 
 * A. Kleiner, B. Moldovanu and P. Strack, "Extreme points and majorization: economic
-  applications", Econometrica 89 (2021), 1557–1593.
+  applications", Econometrica 89(4) (2021), 1557–1593.
 -/
 
 @[expose] public section
@@ -84,10 +84,9 @@ $$
 $$
 
 Source: introduced here, for the majorization of A. Kleiner, B. Moldovanu and P. Strack, "Extreme
-points and majorization: economic applications", Econometrica 89 (2021), 1557–1593 (read in the
-published article as posted by A. Kleiner), Section 1.1, condition (1), which is stated there for
-non-decreasing right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified
-when equal almost everywhere. -/
+points and majorization: economic applications", Econometrica 89(4) (2021), 1557–1593, Section 1.1,
+condition (1), p. 1559, which is stated there for non-decreasing right-continuous integrable
+functions from $[0, 1]$ to $\mathbb{R}$, here identified when equal almost everywhere. -/
 def Majorizes (f g : L1UnitInterval) : Prop :=
   IsNondecreasing f ∧ IsNondecreasing g ∧
     (∀ x ∈ Icc (0 : ℝ) 1, ∫ s in Icc x 1, g s ∂unitVolume ≤ ∫ s in Icc x 1, f s ∂unitVolume) ∧
@@ -100,10 +99,10 @@ non-decreasing function. Then $f$ *weakly majorizes* $g$, written $g \prec_w f$,
 $\int_x^1 g(s)\, ds \le \int_x^1 f(s)\, ds$ for all $x \in [0, 1]$.
 
 Source: introduced here, for the weak majorization of A. Kleiner, B. Moldovanu and P. Strack,
-"Extreme points and majorization: economic applications", Econometrica 89 (2021), 1557–1593 (read in
-the published article as posted by A. Kleiner), Section 1.1, which is stated there for
-non-decreasing right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified
-when equal almost everywhere. -/
+"Extreme points and majorization: economic applications", Econometrica 89(4) (2021), 1557–1593,
+Section 1.1, the sentence after condition (1), p. 1559, which is stated there for non-decreasing
+right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified when equal
+almost everywhere. -/
 def WeaklyMajorizes (f g : L1UnitInterval) : Prop :=
   IsNondecreasing f ∧ IsNondecreasing g ∧
     ∀ x ∈ Icc (0 : ℝ) 1, ∫ s in Icc x 1, g s ∂unitVolume ≤ ∫ s in Icc x 1, f s ∂unitVolume
@@ -114,10 +113,9 @@ classes $g$ of $L^1([0, 1])$, the space of classes of functions integrable on $[
 Lebesgue measure, equal almost everywhere, with $g \prec f$.
 
 Source: introduced here, for the set $\mathrm{MPS}(f)$ of A. Kleiner, B. Moldovanu and P. Strack,
-"Extreme points and majorization: economic applications", Econometrica 89 (2021), 1557–1593 (read in
-the published article as posted by A. Kleiner), Section 2, which is stated there for non-decreasing
-right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified when equal
-almost everywhere. -/
+"Extreme points and majorization: economic applications", Econometrica 89(4) (2021), 1557–1593,
+Section 2, p. 1560, which is stated there for non-decreasing right-continuous integrable functions
+from $[0, 1]$ to $\mathbb{R}$, here identified when equal almost everywhere. -/
 def meanPreservingSpreads (f : ℝ → ℝ) : Set L1UnitInterval :=
   {g | IsNondecreasingRightContinuous f ∧ Majorizes (toL1 f) g}
 
@@ -128,10 +126,9 @@ integrable on $[0, 1]$ for Lebesgue measure, equal almost everywhere, that are n
 everywhere and satisfy $g \prec_w f$.
 
 Source: introduced here, for the set $\mathrm{MPS}_w(f)$ of A. Kleiner, B. Moldovanu and P. Strack,
-"Extreme points and majorization: economic applications", Econometrica 89 (2021), 1557–1593 (read in
-the published article as posted by A. Kleiner), Section 2, which is stated there for non-decreasing
-right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified when equal
-almost everywhere. -/
+"Extreme points and majorization: economic applications", Econometrica 89(4) (2021), 1557–1593,
+Section 2, p. 1561, which is stated there for non-decreasing right-continuous integrable functions
+from $[0, 1]$ to $\mathbb{R}$, here identified when equal almost everywhere. -/
 def weakMeanPreservingSpreads (f : ℝ → ℝ) : Set L1UnitInterval :=
   {g | IsNondecreasingRightContinuous f ∧ WeaklyMajorizes (toL1 f) g ∧ 0 ≤ᵐ[unitVolume] g}
 
@@ -142,10 +139,9 @@ integrable on $[0, 1]$ for Lebesgue measure, equal almost everywhere, with $f \p
 $f(0) \le g \le f(1)$ almost everywhere.
 
 Source: introduced here, for the set $\mathrm{MPC}(f)$ of A. Kleiner, B. Moldovanu and P. Strack,
-"Extreme points and majorization: economic applications", Econometrica 89 (2021), 1557–1593 (read in
-the published article as posted by A. Kleiner), Section 2, which is stated there for non-decreasing
-right-continuous integrable functions from $[0, 1]$ to $\mathbb{R}$, here identified when equal
-almost everywhere. -/
+"Extreme points and majorization: economic applications", Econometrica 89(4) (2021), 1557–1593,
+Section 2, p. 1561, which is stated there for non-decreasing right-continuous integrable functions
+from $[0, 1]$ to $\mathbb{R}$, here identified when equal almost everywhere. -/
 def meanPreservingContractions (f : ℝ → ℝ) : Set L1UnitInterval :=
   {g | IsNondecreasingRightContinuous f ∧ Majorizes g (toL1 f) ∧
     ∀ᵐ s ∂unitVolume, f 0 ≤ g s ∧ g s ≤ f 1}

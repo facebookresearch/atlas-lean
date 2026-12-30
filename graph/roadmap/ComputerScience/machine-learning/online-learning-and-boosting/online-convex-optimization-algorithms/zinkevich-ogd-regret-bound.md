@@ -9,14 +9,6 @@ Let $K$ have diameter at most $D$, let the subgradients satisfy $\|g_t(x)\| \le 
 
 The projection inequality gives $2\eta_t\langle g_t, x_t - u\rangle \le \|x_t - u\|^2 - \|x_{t+1} - u\|^2 + \eta_t^2 G^2$. Dividing by $2\eta_t$, summing, and using that $1/\eta_t$ is nondecreasing telescopes the distance terms to at most $D^2/(2\eta_{T-1})$; then $\sum_{t<T} 1/\sqrt{t+1} \le 2\sqrt{T} - 1$ gives item 1, and a constant step balances the two terms in item 2.
 
-## Depends on
-
-- [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-and-projected-ogd.md)
-
-## Proof depends on
-
-- [Anytime regret of online gradient descent](../anytime-online-gradient-descent/ogd-regret-anytime.md)
-
 ## Sources
 
 - Martin Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent", Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003.

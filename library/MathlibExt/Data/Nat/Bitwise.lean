@@ -12,7 +12,7 @@ module
 # Bitwise operations on natural numbers
 
 The relation between XOR with an all-ones mask and subtraction is copied from
-the formal-math Internet checksum formalization.
+an earlier Internet checksum formalization.
 -/
 
 public section

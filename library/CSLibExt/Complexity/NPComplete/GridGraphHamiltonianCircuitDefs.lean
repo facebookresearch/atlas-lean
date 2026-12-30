@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 public import CSLibExt.Complexity.NPComplete.PlanarInterconnectionGridDefs
 
 /-!
@@ -46,5 +47,15 @@ def gridEdges (i : GridGraphHamiltonianCircuitInstance) : List (ℕ × ℕ) :=
     ((List.range i.length).filter fun v =>
       decide (u < v ∧ (StatMech.Lattice.hypercubicLattice 2).Adj (site (i.getD u ((0, 0), (0, 0))))
         (site (i.getD v ((0, 0), (0, 0)))))).map fun v => (u, v)
+
+open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance)
+
+/-- The grid graph as a HAMILTONIAN CIRCUIT instance: one vertex per entry of the list and the
+grid edges. The vertex count is the length of the list, so a repeated site counts once per
+occurrence (its copies are distinct vertices, not adjacent to each other); under `WellFormed`
+the count is `|V|`. -/
+def toHamiltonianInstance (i : GridGraphHamiltonianCircuitInstance) :
+    HamiltonianCycleUndirectedInstance :=
+  (i.length, gridEdges i)
 
 end MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit

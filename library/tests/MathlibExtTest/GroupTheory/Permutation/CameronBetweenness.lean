@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from `fairinternal/formal-math/MathlibExtTest/GroupTheory/Permutation/CameronBetweenness.lean`
-at commit `5edfb3b6f668f04b907ff6ca3a98cb0ce1c2eb64`.
 Original source SHA-256: ea25077400b4e1bdc621bc050a6dce27be7bb4ab15d56dcd2828d125fafebeaa
 -/
 

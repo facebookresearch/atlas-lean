@@ -15,3 +15,7 @@
 ## Calculus of Laurent expansions
 
 - [The derivative and a primitive of a Laurent series on an annulus](derivative-and-primitive-of-a-laurent-series-on-an-annulus.md)
+
+## Cauchy integrals for the two parts
+
+- [Two circle integrals separate the parts of a Laurent series](the-two-circle-integrals-that-separate-the-parts-of-a-laurent-series.md)

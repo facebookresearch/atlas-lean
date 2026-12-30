@@ -22,6 +22,8 @@ and $\mathcal{R}_0 < 1$ if and only if $a < 1$, $d < 1$ and $(1 - a)(1 - d) > e$
 
 For mass-action incidence in both phases, $\mathcal{R}_0$ as a function of the commuter ratio $p$ has an interior minimum $p^* \in (0,1)$ exactly under an explicit condition on the ratio $K/\kappa$ of social to private contact coefficients and the durations $\tau_S, \tau_I, \rho$; otherwise it is monotone, and its maximum over $p \in [0,1]$ is attained at $p = 0$ or $p = 1$. With mass-action private and ratio-dependent social incidence, $\mathcal{R}_0$ is monotone in $p$.
 
+The mass-action minimum criterion excludes $\beta=0$ and $\kappa=0$.
+
 ## Expansion
 
 The infected compartments are private-phase infectives (non-commuters and commuters, which mix completely and can be pooled at the threshold) and social-phase infectives, so the next-generation matrix is $2 \times 2$ and $\mathcal{R}_0$ is its Perron root; the threshold conditions are the usual ones for a nonnegative $2\times 2$ matrix to have spectral radius below one. Commuting has competing effects: it removes people from the private pool but concentrates them in a social pool whose contact rate scales with its own density under mass action. When social contacts are intense relative to private ones, moving some but not all of the population into commuting dilutes transmission in both places, which is why an intermediate commuter ratio can minimize the risk of spread, independently of $\beta$ and $N$.
@@ -29,6 +31,16 @@ The infected compartments are private-phase infectives (non-commuters and commut
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Private and social phase equations for a commuting SIS model](../../commuting-field.md)
+- [Disease-free susceptible counts in the commuting-phase SIS model](../../commuting-susceptibles-at-dfe.md)
+
+## Proof depends on
+
+- [Disease-free equilibrium of the commuting-phase SIS model](../../commuting-field-disease-free.md)
+- [Equal spectral radii of the products AB and BA](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/spectral-radius-mul-comm.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
+- [$R_0$ as a threshold for the linearized infected subsystem](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
+- [Routh–Hurwitz criterion for a real $2 \times 2$ matrix](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 
 ## Sources
 

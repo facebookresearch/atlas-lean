@@ -111,7 +111,7 @@ private theorem discreteDirac_zero_impulse :
 -- Use the enclosure at an actual eigenvalue with mass at the allowed endpoint.
 example : (3 : ℝ) ≤ 4 * (∑' n : ℤ, ‖potential n‖) ^ 2 := by
   have h := lp.discreteDirac_eigenvalue_bound_of_hasEigenvalue
-    0 le_rfl potential potential_summable potential_bounded eigenvalue_neg_one
+    0 potential potential_summable potential_bounded eigenvalue_neg_one
   norm_num [Complex.norm_ofNat] at h ⊢
   exact h
 
@@ -122,7 +122,7 @@ example :
   have hz : (-1 : ℂ) ∈ lp.discreteDiracPointSpectrum 0 potential := by
     rw [lp.discreteDiracPointSpectrum_eq 0 potential potential_bounded]
     exact eigenvalue_neg_one
-  exact lp.discreteDirac_eigenvalue_bound_of_mem_pointSpectrum 0 le_rfl potential potential_summable hz
+  exact lp.discreteDirac_eigenvalue_bound_of_mem_pointSpectrum 0 potential potential_summable hz
 
 -- The same eigenvalue is ruled out for the free operator at mass zero.
 example :
@@ -130,5 +130,5 @@ example :
       (lp.discreteDirac 0 (fun _ : ℤ ↦ 0) (C := 0) (by simp)).toLinearMap (-1) := by
   intro hz
   have h := lp.discreteDirac_eigenvalue_bound_of_hasEigenvalue
-    0 le_rfl (fun _ ↦ 0) (by simp) (by simp) hz
+    0 (fun _ ↦ 0) (by simp) (by simp) hz
   norm_num [Complex.norm_ofNat] at h

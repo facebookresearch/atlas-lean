@@ -32,9 +32,6 @@ open WantedExt.Biology.GenerationTimeWanted (exponential_growth_generation_time)
 example : (fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) 1 = 3 := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
     (N := fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (t₀ := 1) (N₀ := 3) (g := 2)
-    Set.ordConnected_Icc
-    ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩, 10,
-      Set.mem_Icc.mpr ⟨by norm_num, le_rfl⟩, by norm_num⟩
     (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num)
     (fun t _ ↦ rfl)
   exact h.1
@@ -43,9 +40,6 @@ example : (fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (3 + 2) =
     2 * (fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) 3 := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
     (N := fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (t₀ := 1) (N₀ := 3) (g := 2)
-    Set.ordConnected_Icc
-    ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩, 10,
-      Set.mem_Icc.mpr ⟨by norm_num, le_rfl⟩, by norm_num⟩
     (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num)
     (fun t _ ↦ rfl)
   exact h.2.1 3 (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩)
@@ -55,9 +49,6 @@ example : (fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (1 + ((2 : ℕ) : ℝ)
     3 * (2 : ℝ) ^ (2 : ℕ) := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
     (N := fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (t₀ := 1) (N₀ := 3) (g := 2)
-    Set.ordConnected_Icc
-    ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩, 10,
-      Set.mem_Icc.mpr ⟨by norm_num, le_rfl⟩, by norm_num⟩
     (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num)
     (fun t _ ↦ rfl)
   exact h.2.2.1 2 (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩)
@@ -67,9 +58,6 @@ example : ∃ n : ℝ, n = 2 ∧
     (2 : ℝ) = (5 - 1) / n := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
     (N := fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (t₀ := 1) (N₀ := 3) (g := 2)
-    Set.ordConnected_Icc
-    ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩, 10,
-      Set.mem_Icc.mpr ⟨by norm_num, le_rfl⟩, by norm_num⟩
     (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num)
     (fun t _ ↦ rfl)
   obtain ⟨n, hn, hlog, hgen⟩ := h.2.2.2 5 (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩)
@@ -81,9 +69,6 @@ example : ∃ n : ℝ, n = 2 ∧
 example : Real.logb 2 (((fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) 0) / 3) = -1 / 2 := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
     (N := fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) (t₀ := 1) (N₀ := 3) (g := 2)
-    Set.ordConnected_Icc
-    ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩, 10,
-      Set.mem_Icc.mpr ⟨by norm_num, le_rfl⟩, by norm_num⟩
     (Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num)
     (fun t _ ↦ rfl)
   obtain ⟨n, hn, hlog, -⟩ := h.2.2.2 0 (Set.mem_Icc.mpr ⟨le_rfl, by norm_num⟩)

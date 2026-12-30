@@ -9,6 +9,7 @@ Starting with the vertices of a triangle in the real plane, the hull fills its e
 ## Statements
 
 - [Convex hull as the smallest convex superset](convex-hull-as-the-smallest-convex-superset.md) (`convexHull`)
+- [Convex hulls commute with negation](convex-hulls-commute-with-negation.md) (`convexHull_neg`)
 
 ## In Mathlib
 

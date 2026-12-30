@@ -1838,22 +1838,6 @@ private lemma continuousOn_RHS32mul :
       (Set.Icc (-Real.pi / 4) (Real.pi / 4)) :=
   continuousOn_RHS32.const_mul 2
 
-private lemma tendsto_one_div_succ :
-    Tendsto (fun n : ℕ => (1:ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun k : ℕ => (1:ℝ) / ((k : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
-  have hsucc : Tendsto (fun n : ℕ => n + 1) atTop atTop :=
-    tendsto_add_atTop_nat 1
-  have hcomp := h1.comp hsucc
-  have e : (fun k : ℕ => (1:ℝ) / ((k : ℝ) + 1)) ∘ (fun n : ℕ => n + 1)
-      = fun n : ℕ => (1:ℝ) / ((n : ℝ) + 2) := by
-    funext n
-    simp only [Function.comp_apply]
-    push_cast
-    ring
-  rw [e] at hcomp
-  exact hcomp
-
 /-- The identity `F32 (sin (2x)) = 2 * G32 (tan x)` holds on the closed interval
 `[-π/4, π/4]`: it holds on the open interval `(-π/4, π/4)` by `eq_of_abs_lt`, both sides are
 continuous on the closed interval, and the closed interval is the closure of the open one. -/

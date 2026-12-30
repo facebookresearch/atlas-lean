@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RingTheory.Trace.Basic
 public import CSLibExt.QuantumInformation.QuditPauliPauliGroupToMatrixEqQuditPauli
+public import CSLibExt.QuantumInformation.QuditPauliQuditPauliCommuteIff
 
 /-!
 # Qudit Pauli operators over a finite field — wishlist
@@ -59,22 +60,5 @@ public theorem_wanted qudit_pauli_nice_error_basis (p : ℕ) [Fact p.Prime]
       LinearIndependent ℂ (fun ab : (Fin n → F) × (Fin n → F) => quditPauli p ab.1 ab.2) ∧
       Submodule.span ℂ
           (Set.range fun ab : (Fin n → F) × (Fin n → F) => quditPauli p ab.1 ab.2) = ⊤
-
-/-- **Commutation in the qudit error group.**
-Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra over `ZMod p`),
-`tr : F → ZMod p` its trace, `ω = e ^ (2 π i / p)`, and for `a, b ∈ F ^ n` let
-`X(a) Z(b) = X(a₁) Z(b₁) ⊗ ⋯ ⊗ X(aₙ) Z(bₙ)` on `(ℂ ^ q) ^ ⊗ n` (`quditPauli`), where
-`X(a) |x⟩ = |x + a⟩` and `Z(b) |x⟩ = ω ^ tr (b x) |x⟩`. Two elements `ω ^ c X(a) Z(b)` and
-`ω ^ c' X(a') Z(b')` of the error group `G_n` commute exactly when the trace-symplectic form
-`tr (b · a' - b' · a)` vanishes.
-
-Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2,
-Section II, Lemma 5. -/
-public theorem_wanted qudit_pauli_commute_iff (p : ℕ) [Fact p.Prime]
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] [Algebra (ZMod p) F] (n : ℕ)
-    (c c' : ZMod p) (a b a' b' : Fin n → F) :
-    Commute (omega p ^ c.val • quditPauli p a b) (omega p ^ c'.val • quditPauli p a' b') ↔
-      Algebra.trace (ZMod p) F (b ⬝ᵥ a' - b' ⬝ᵥ a) = 0
 
 end MathlibExt.QuantumInformation.QuditPauliWanted

@@ -22,6 +22,7 @@ module
 public import CSLibExt.Complexity.NPComplete.TimetableDesignDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -59,9 +60,7 @@ The first section collects the helpers copied or adapted from other modules' pri
 with a note naming its source: `decodeNat_eq_of_decode` and `size_decodeNat_le` are copied from
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, whose `verify`,
 `verify_of_decode`, `verify_of_decode_none_left`, `verify_of_decode_none_right` and `polyVerify`
-the verifier layer `verifyWith` and its lemmas adapt for any raw check; the normalizing scan
-(`natStep`, `natFinish`, `scan_nat_aux`, `scan_nat`) is copied from
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`. The final assembly follows
+the verifier layer `verifyWith` and its lemmas adapt for any raw check. The final assembly follows
 `ConjunctiveBooleanQueryMemNP`.
 -/
 
@@ -71,7 +70,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.TimetableDesign
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyPair)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair)
 open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
 open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
@@ -92,31 +91,6 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`.
-/-- One step of the scan that normalizes a binary number. -/
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`.
-/-- The final output of the scan that normalizes a binary number. -/
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private lemma `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [Cslib.Complexity.PolynomialEncoding.StreamScan.scan, natStep, ih,
-      List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private lemma `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
 
 -- Adapted from the private `verify` of `ConjunctiveBooleanQueryMemNP.lean`, for any raw check.
 /-- **The verifier.** The instance decodes as an `α`, the certificate as a `β`, and the raw check
@@ -459,6 +433,7 @@ private def wellFormedRaw (x : List Bool) : Bool :=
     allF frameCountEq (firstFrame (afterFrame (afterFrame x)))
       (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame x)))))
 
+open KAnonymity (natStep natFinish) in
 /-- A list of binary numbers without repetitions, read on its raw encoding: the numbers are
 normalized, and then no frame may occur twice. -/
 private def nodupRaw (l : List Bool) : Bool :=
@@ -571,7 +546,7 @@ private theorem nodupRaw_eq {l : List Bool} {L : List ℕ} (h : bitDecode l = so
       simp only [List.map_cons, ih, normalizeNat_eq_encode_decode,
         decodeNat_eq_of_decode hba]
   rw [nodupRaw, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, frameMap_frames]
-  simp only [scan_nat]
+  simp only [KAnonymity.scan_nat]
   have hinj : Function.Injective encodeNat := encodingNatBool.encode_injective
   rw [show (bs.map fun p => delimit (normalizeNat p)) = (bs.map normalizeNat).map delimit by
     simp, hn, Bool.eq_iff_iff, decide_eq_true_eq, ← List.nodup_map_iff hinj]
@@ -714,6 +689,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : TimetableDesignInstance} {z :
 
 /-! ### The verifier is polynomial-time -/
 
+open KAnonymity (natStep natFinish) in
 private theorem polyNodupRaw : IsPolyTime nodupRaw :=
   (polyPair (polyFrameMap natStep natFinish none) (polyConst [true, true])).comp
     (isPolyTime_countCheck false)

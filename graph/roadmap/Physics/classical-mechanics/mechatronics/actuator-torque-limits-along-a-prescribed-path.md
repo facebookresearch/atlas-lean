@@ -10,16 +10,7 @@ For each actuator i, let Iᵢ be the set of accelerations satisfying τᵢᵐⁱ
 
 The feasible acceleration set is ⋂ᵢ Iᵢ. An acceleration belongs to it exactly when τᵢᵐⁱⁿ ≤ Aᵢu + Bᵢ ≤ τᵢᵐᵃˣ for every actuator i. This set may be empty.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Manipulator equations and forward dynamics](../robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md).
-
-Proof prerequisites:
-
-Only differentiation of the composed path and scalar inequalities are needed beyond the stated dynamics.
 
 ## Sources
 
-- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control* (Cambridge University Press, 2017), [§9.4, Time-Optimal Time Scaling](https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-4-time-optimal-time-scaling-part-1-of-3/). Equations (9.32)–(9.36) treat the dynamics $M(\theta)\ddot\theta + c(\theta, \dot\theta) + g(\theta)$ with $c$ quadratic in the velocity; the statement for an arbitrary lumped force $h$, and the zero-coefficient case, which follows by testing the torque inequality without division, are this formalization's.
+- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control* (Cambridge University Press, 2017), [§9.4, Time-Optimal Time Scaling](https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-4-time-optimal-time-scaling-part-1-of-3/). Equations (9.32)–(9.36) treat the dynamics $M(\theta)\ddot\theta + c(\theta, \dot\theta) + g(\theta)$ with $c$ quadratic in the velocity; Lynch and Park assume differentiability of $q$ and $q'$, speed $v \ge 0$, and ordered bounds $\tau_i^{\min} \le \tau_i^{\max}$; the broader statement for an arbitrary lumped force $h$, the zero-coefficient case, and without differentiability, speed-sign, or bound-ordering hypotheses is derived here.

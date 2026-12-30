@@ -17,5 +17,6 @@
 - [For positive definite covariance all maximizers give the same fit](mul-vec-eq-of-is-constrained-maximizer.md)
 - [A positive definite Gram matrix makes the constrained maximizer unique](eq-of-is-constrained-maximizer-of-pos-de.md)
 - [One-edge example where the nonnegativity constraint is active](is-constrained-maximizer-one-neg.md)
-- [Profiling the admixture proportions in the qpGraph fit](outer-optimization-over-admixture-proportions.md)
+- [Profiling the edge lengths reduces the qpGraph fit to the admixture weights](sup-score-s1-eq-sup-profile.md)
+- [The qpGraph profile over admixture proportions is continuous on a bounded length box](profile-score-continuous-on-box.md)
 - [Two-way mixture fitting on a scaffold tree](two-way-mixture-fitting-on-a-scaffold-tree/README.md)

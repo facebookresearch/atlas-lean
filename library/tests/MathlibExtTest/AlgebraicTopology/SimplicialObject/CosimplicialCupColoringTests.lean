@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.AlgebraicTopology.SimplicialObject.CosimplicialCupAssociativity
+import MathlibExt.AlgebraicTopology.SimplicialObject.CosimplicialCupGradedPairing
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 import Mathlib.Tactic.Ring
 
@@ -278,4 +278,55 @@ example : (rightCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ = (238
   rw [← cup_assoc]
   exact leftCup_value
 
+
+open AlgebraicTopology
+
+-- The second differential has the negative sign in bidegree (1, 1).
+set_option backward.isDefEq.respectTransparency.types false in
+example [MonoidalPreadditive C] :
+    AlgebraicTopology.CosimplicialCup.awPair A A A m 1 1 2 rfl ≫
+        AlternatingCofaceMapComplex.objD A 2 =
+      ((AlternatingCofaceMapComplex.objD A 1 ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))) ≫
+        AlgebraicTopology.CosimplicialCup.awPair A A A m 2 1 3 (by decide)) -
+      ((𝟙 (A.obj (SimplexCategory.mk 1)) ⊗ₘ AlternatingCofaceMapComplex.objD A 1) ≫
+        AlgebraicTopology.CosimplicialCup.awPair A A A m 1 2 3 (by decide)) := by
+  simpa only [AlgebraicTopology.CosimplicialCup.awPair, Nat.reduceAdd, pow_one,
+    neg_one_zsmul, sub_eq_add_neg] using
+    AlgebraicTopology.CosimplicialCup.awPair_leibniz A A A m pair_coface 1 1
+
+-- The new constructor acts by the original product on the same nonconstant coloring.
+set_option backward.isDefEq.respectTransparency.types false in
+example [MonoidalPreadditive C] :
+    (((AlgebraicTopology.CosimplicialCup.awCochainGradedPairing A A A m pair_coface).pair 1 1).hom
+      (φ ⊗ₜ[ℤ] ψ)) coloring₃ = (14 : ℤ) :=
+  (aw_apply 1 1 2 (by decide) φ ψ coloring₃).trans (by decide)
+
 end CosimplicialCupColoringTests
+
+section Naturality
+
+universe v u
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
+
+-- The original three natural transformations are instances of the Main coface comparison.
+set_option backward.isDefEq.respectTransparency.types false in
+example {A A' B B' D D' : CosimplicialObject C}
+    (m : ∀ n, A.obj (SimplexCategory.mk n) ⊗ B.obj (SimplexCategory.mk n) ⟶
+      D.obj (SimplexCategory.mk n))
+    (m' : ∀ n, A'.obj (SimplexCategory.mk n) ⊗ B'.obj (SimplexCategory.mk n) ⟶
+      D'.obj (SimplexCategory.mk n))
+    (f : A ⟶ A') (g : B ⟶ B') (h : D ⟶ D')
+    (hm : ∀ n, (f.app (SimplexCategory.mk n) ⊗ₘ g.app (SimplexCategory.mk n)) ≫ m' n =
+      m n ≫ h.app (SimplexCategory.mk n)) (p q : ℕ) :
+    (f.app (SimplexCategory.mk p) ⊗ₘ g.app (SimplexCategory.mk q)) ≫
+        AlgebraicTopology.CosimplicialCup.awPair A' B' D' m' p q (p + q) rfl =
+      AlgebraicTopology.CosimplicialCup.awPair A B D m p q (p + q) rfl ≫
+        h.app (SimplexCategory.mk (p + q)) := by
+  let compare {X Y : CosimplicialObject C} (k : X ⟶ Y) :
+      AlgebraicTopology.CosimplicialCup.CofaceComparison X Y :=
+    { app := fun n => k.app (SimplexCategory.mk n)
+      coface := fun _ i => k.naturality (SimplexCategory.δ i) }
+  exact AlgebraicTopology.CosimplicialCup.awPair_cofaceComparison
+    (compare f) (compare g) (compare h) m m' hm p q (p + q) rfl
+
+end Naturality

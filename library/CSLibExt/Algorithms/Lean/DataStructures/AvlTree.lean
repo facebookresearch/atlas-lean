@@ -136,7 +136,7 @@ public def Mem (x : α) (tree : Tree α) : Prop :=
 public instance : Membership α (Tree α) :=
   ⟨fun tree x => Mem x tree⟩
 
-@[simp] private theorem mem_empty {x : α} :
+@[simp] public theorem mem_empty {x : α} :
     x ∈ (Tree.empty : Tree α) ↔ False :=
   Iff.rfl
 
@@ -319,7 +319,7 @@ public theorem inorder_nodup [LinearOrder α] {tree : Tree α}
     (hTree : Ordered tree) : (inorder tree).Nodup :=
   BinarySearchTree.inorder_nodup hTree
 
-private theorem All_mono {p q : α → Prop} (h : ∀ a, p a → q a) (tree : Tree α) :
+public theorem All_mono {p q : α → Prop} (h : ∀ a, p a → q a) (tree : Tree α) :
     All p tree → All q tree :=
   fun hTree =>
     all_iff_forall_mem.mpr fun x hx => h x (all_iff_forall_mem.mp hTree x hx)

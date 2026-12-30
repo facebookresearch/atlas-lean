@@ -397,9 +397,11 @@ private lemma two_vertices {k : ℕ} (E : Finset (Fin k × Fin k)) (hE : ∀ e �
 
 /-- The local factor of the error term. -/
 private lemma local_bound {k : ℕ} (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
+    {d : ℕ}
+    (hd : ∀ j : Fin k, (E.filter fun e => e.1 = j ∨ e.2 = j).card ≤ d)
     (i : Fin k) {σ : ℝ} (hσ0 : 0 ≤ σ) {p : ℝ} (hp : 1 ≤ p) :
     ∑ F ∈ E.powerset, ∏ j ∈ vtx F, p ^ (-(if j = i then σ else 1)) ≤
-      (1 + p ^ (-(1 + σ))) ^ (k - 1) * (1 + p ^ (-2 : ℝ)) ^ (2 ^ E.card) := by
+      (1 + p ^ (-(1 + σ))) ^ d * (1 + p ^ (-2 : ℝ)) ^ (2 ^ E.card) := by
   have hp0 : 0 < p := by linarith
   set t : Fin k → ℝ := fun j => p ^ (-(if j = i then σ else 1)) with ht
   have ht0 : ∀ j, 0 ≤ t j := fun j => by positivity
@@ -462,23 +464,23 @@ private lemma local_bound {k : ℕ} (E : Finset (Fin k × Fin k)) (hE : ∀ e �
       linarith
   calc _ ≤ ∑ F ∈ E.powerset, ((if F = ∅ then 1 else 0) +
         (if F ∈ Sing then p ^ (-(1 + σ)) else 0) + p ^ (-2 : ℝ)) := sum_le_sum hpt
-    _ ≤ 1 + ((k - 1 : ℕ) : ℝ) * p ^ (-(1 + σ)) + ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ) := by
+    _ ≤ 1 + (d : ℝ) * p ^ (-(1 + σ)) + ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ) := by
         rw [sum_add_distrib, sum_add_distrib, sum_ite_eq', ite_eq_left (empty_mem_powerset E),
           sum_ite_mem, sum_const, sum_const, card_powerset, nsmul_eq_mul, nsmul_eq_mul]
-        have hcard : (E.powerset ∩ Sing).card ≤ k - 1 :=
-          (card_le_card inter_subset_right).trans (card_image_le.trans (card_edges_at_le E hE i))
+        have hcard : (E.powerset ∩ Sing).card ≤ d :=
+          (card_le_card inter_subset_right).trans (card_image_le.trans (hd i))
         have hx : (0 : ℝ) ≤ p ^ (-(1 + σ)) := by positivity
-        have : ((E.powerset ∩ Sing).card : ℝ) ≤ ((k - 1 : ℕ) : ℝ) := by exact_mod_cast hcard
+        have : ((E.powerset ∩ Sing).card : ℝ) ≤ (d : ℝ) := by exact_mod_cast hcard
         nlinarith
     _ ≤ _ := by
         have hx : (0 : ℝ) ≤ p ^ (-(1 + σ)) := by positivity
         have hy : (0 : ℝ) ≤ p ^ (-2 : ℝ) := by positivity
-        have h1 := one_add_mul_le_pow (show (-2 : ℝ) ≤ p ^ (-(1 + σ)) by linarith) (k - 1)
+        have h1 := one_add_mul_le_pow (show (-2 : ℝ) ≤ p ^ (-(1 + σ)) by linarith) d
         have h2 := one_add_mul_le_pow (show (-2 : ℝ) ≤ p ^ (-2 : ℝ) by linarith) (2 ^ E.card)
-        have h3 : (0 : ℝ) ≤ ((k - 1 : ℕ) : ℝ) * p ^ (-(1 + σ)) := by positivity
+        have h3 : (0 : ℝ) ≤ (d : ℝ) * p ^ (-(1 + σ)) := by positivity
         have h4 : (0 : ℝ) ≤ ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ) := by positivity
-        calc 1 + ((k - 1 : ℕ) : ℝ) * p ^ (-(1 + σ)) + ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ)
-            ≤ (1 + ((k - 1 : ℕ) : ℝ) * p ^ (-(1 + σ))) *
+        calc 1 + (d : ℝ) * p ^ (-(1 + σ)) + ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ)
+            ≤ (1 + (d : ℝ) * p ^ (-(1 + σ))) *
                 (1 + ((2 ^ E.card : ℕ) : ℝ) * p ^ (-2 : ℝ)) := by nlinarith
           _ ≤ _ := mul_le_mul h1 h2 (by linarith) (by positivity)
 
@@ -752,10 +754,12 @@ private lemma modulus_pos {k : ℕ} {S : Finset Nat.Primes} (F : S → Finset (F
 /-- The count of tuples coprime along `E` differs from the partial Euler product by the
 rounding errors, bounded by Rankin's trick. -/
 private lemma count_sub_partial_le {k N : ℕ} (hN : 1 ≤ N) (E : Finset (Fin k × Fin k))
-    (hE : ∀ e ∈ E, e.1 < e.2) {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) :
+    (hE : ∀ e ∈ E, e.1 < e.2) {d : ℕ}
+    (hd : ∀ j : Fin k, (E.filter fun e => e.1 = j ∨ e.2 = j).card ≤ d)
+    {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) :
     |(∑ n ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 N), (coprimalityIndicator E n : ℝ)) -
         (∏ p ∈ primesLE N, lam E ((p : ℕ) : ℝ)) * (N : ℝ) ^ k| ≤
-      k * (N : ℝ) ^ (σ + ((k - 1 : ℕ) : ℝ)) * ((1 + 1 / σ) ^ (k - 1) * 2 ^ (2 ^ E.card)) := by
+      k * (N : ℝ) ^ (σ + ((k - 1 : ℕ) : ℝ)) * ((1 + 1 / σ) ^ d * 2 ^ (2 ^ E.card)) := by
   have hcount : (∑ n ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 N),
       (coprimalityIndicator E n : ℝ)) =
         ∑ F ∈ Fintype.piFinset (fun _ : primesLE N => E.powerset),
@@ -794,16 +798,16 @@ private lemma count_sub_partial_le {k N : ℕ} (hN : 1 ≤ N) (E : Finset (Fin k
         intro i _
         rw [← mul_sum, Finset.prod_univ_sum]
     _ ≤ ∑ _i : Fin k, (N : ℝ) ^ (σ + ((k - 1 : ℕ) : ℝ)) *
-          ((1 + 1 / σ) ^ (k - 1) * 2 ^ (2 ^ E.card)) := by
+          ((1 + 1 / σ) ^ d * 2 ^ (2 ^ E.card)) := by
         apply sum_le_sum
         intro i _
         apply mul_le_mul_of_nonneg_left _ (by positivity)
-        calc _ ≤ ∏ p : primesLE N, ((1 + (((p : Nat.Primes) : ℕ) : ℝ) ^ (-(1 + σ))) ^ (k - 1) *
+        calc _ ≤ ∏ p : primesLE N, ((1 + (((p : Nat.Primes) : ℕ) : ℝ) ^ (-(1 + σ))) ^ d *
                 (1 + (((p : Nat.Primes) : ℕ) : ℝ) ^ (-2 : ℝ)) ^ (2 ^ E.card)) :=
               prod_le_prod₀ (fun p _ => sum_nonneg fun F _ => prod_nonneg fun j _ => by positivity)
-                (fun p _ => local_bound E hE i hσ0.le
+                (fun p _ => local_bound E hE hd i hσ0.le
                   (by exact_mod_cast (p : Nat.Primes).2.one_lt.le))
-          _ = (∏ p ∈ primesLE N, (1 + ((p : ℕ) : ℝ) ^ (-(1 + σ)))) ^ (k - 1) *
+          _ = (∏ p ∈ primesLE N, (1 + ((p : ℕ) : ℝ) ^ (-(1 + σ)))) ^ d *
                 (∏ p ∈ primesLE N, (1 + ((p : ℕ) : ℝ) ^ (-2 : ℝ))) ^ (2 ^ E.card) := by
               rw [prod_mul_distrib, prod_pow, prod_pow,
                 prod_coe_sort (primesLE N) (fun p : Nat.Primes => 1 + ((p : ℕ) : ℝ) ^ (-(1 + σ))),
@@ -817,20 +821,24 @@ private lemma count_sub_partial_le {k N : ℕ} (hN : 1 ≤ N) (E : Finset (Fin k
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- **Theorem 1 with a weakened error term.** For `k ≥ 2` and a set `E` of pairs `a < b`, the
-number of tuples in `{1, …, N}^k` coprime along the edges of `E` is
-`A_E N^k + O(N^(k-1) (log N)^(k-1))` for `N ≥ 2`. -/
-private lemma graph_count_asymp {k : ℕ} (hk : 2 ≤ k) (E : Finset (Fin k × Fin k))
-    (hE : ∀ e ∈ E, e.1 < e.2) :
+/-- **Counting tuples coprime along a graph with bounded degrees.** Let $k \ge 2$ and let $E$
+be a set of pairs $(i, j)$ with $0 \le i < j < k$, the edge set of a graph $G$ on the vertices
+$0, \dots, k-1$. Let $d$ be a natural number such that every vertex lies in at most $d$ pairs of
+$E$, and let $\delta_G$ be the coprimality indicator and $A_G$ the coprimality density of $G$.
+Then there is a real constant $C$ such that for every integer $N \ge 2$,
+$$\Bigl|\sum_{n \in \{1, \dots, N\}^k} \delta_G(n) - A_G N^k\Bigr| \le C N^{k-1} (\log N)^d.$$ -/
+public theorem _root_.MetaMathlibExt.coprimality_graph_count_asymp_of_degree_le {k : ℕ} (hk : 2 ≤ k)
+    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) {d : ℕ}
+    (hd : ∀ i : Fin k, (E.filter fun e => e.1 = i ∨ e.2 = i).card ≤ d) :
     ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
       |(∑ n ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 N), (coprimalityIndicator E n : ℝ)) -
           coprimalityDensity E * (N : ℝ) ^ k| ≤
-        C * (N : ℝ) ^ (k - 1) * Real.log N ^ (k - 1) := by
+        C * (N : ℝ) ^ (k - 1) * Real.log N ^ d := by
   set K := 2 ^ (2 ^ E.card) * (2 * ((2 ^ E.card : ℕ) : ℝ)) *
     Real.exp (2 * ((2 ^ E.card : ℕ) : ℝ)) with hK
   set c := Real.log 2 with hc
   have hc0 : 0 < c := Real.log_pos one_lt_two
-  refine ⟨k * Real.exp 1 * (2 / c + 1) ^ (k - 1) * 2 ^ (2 ^ E.card) + K * (1 / c) ^ (k - 1),
+  refine ⟨k * Real.exp 1 * (2 / c + 1) ^ d * 2 ^ (2 ^ E.card) + K * (1 / c) ^ d,
     fun N hN => ?_⟩
   have hN1 : 1 ≤ N := by omega
   have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -843,7 +851,7 @@ private lemma graph_count_asymp {k : ℕ} (hk : 2 ≤ k) (E : Finset (Fin k × F
   have hσ1 : σ ≤ 1 := by
     rw [hσ, div_le_one (by positivity)]
     linarith
-  have h1 := count_sub_partial_le hN1 E hE hσ0 hσ1
+  have h1 := count_sub_partial_le hN1 E hE hd hσ0 hσ1
   have h2 := density_sub_partial_le E hE hN1
   set P := ∏ p ∈ primesLE N, lam E ((p : ℕ) : ℝ) with hP
   set T := ∑ n ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 N), (coprimalityIndicator E n : ℝ)
@@ -865,30 +873,30 @@ private lemma graph_count_asymp {k : ℕ} (hk : 2 ≤ k) (E : Finset (Fin k × F
     rw [← pow_succ']
     congr 1
     omega
-  have hone : (1 : ℝ) ≤ (1 / c) ^ (k - 1) * L ^ (k - 1) := by
+  have hone : (1 : ℝ) ≤ (1 / c) ^ d * L ^ d := by
     rw [← mul_pow]
     exact one_le_pow₀ (by rw [one_div_mul_eq_div, le_div_iff₀ hc0]; linarith)
   have hE1 : |T - P * (N : ℝ) ^ k| ≤
-      k * Real.exp 1 * (2 / c + 1) ^ (k - 1) * 2 ^ (2 ^ E.card) * (N : ℝ) ^ (k - 1) *
-        L ^ (k - 1) := by
+      k * Real.exp 1 * (2 / c + 1) ^ d * 2 ^ (2 ^ E.card) * (N : ℝ) ^ (k - 1) *
+        L ^ d := by
     refine h1.trans ?_
     rw [hpow]
-    have h3 : (1 + 1 / σ) ^ (k - 1) ≤ (2 / c + 1) ^ (k - 1) * L ^ (k - 1) := by
+    have h3 : (1 + 1 / σ) ^ d ≤ (2 / c + 1) ^ d * L ^ d := by
       rw [← mul_pow]
       exact pow_le_pow_left₀ (by positivity) hσinv _
-    calc (k : ℝ) * ((N : ℝ) ^ σ * (N : ℝ) ^ (k - 1)) * ((1 + 1 / σ) ^ (k - 1) * 2 ^ (2 ^ E.card))
+    calc (k : ℝ) * ((N : ℝ) ^ σ * (N : ℝ) ^ (k - 1)) * ((1 + 1 / σ) ^ d * 2 ^ (2 ^ E.card))
         ≤ (k : ℝ) * (Real.exp 1 * (N : ℝ) ^ (k - 1)) *
-            (((2 / c + 1) ^ (k - 1) * L ^ (k - 1)) * 2 ^ (2 ^ E.card)) := by gcongr
+            (((2 / c + 1) ^ d * L ^ d) * 2 ^ (2 ^ E.card)) := by gcongr
       _ = _ := by ring
   have hE2 : |P * (N : ℝ) ^ k - coprimalityDensity E * (N : ℝ) ^ k| ≤
-      K * (1 / c) ^ (k - 1) * (N : ℝ) ^ (k - 1) * L ^ (k - 1) := by
+      K * (1 / c) ^ d * (N : ℝ) ^ (k - 1) * L ^ d := by
     rw [← sub_mul, abs_mul, abs_sub_comm, abs_of_pos (by positivity : (0 : ℝ) < (N : ℝ) ^ k)]
     calc |coprimalityDensity E - P| * (N : ℝ) ^ k ≤ K / N * (N : ℝ) ^ k :=
           mul_le_mul_of_nonneg_right h2 (by positivity)
       _ = K * (N : ℝ) ^ (k - 1) := by
           rw [hNk]
           field_simp
-      _ ≤ K * (N : ℝ) ^ (k - 1) * ((1 / c) ^ (k - 1) * L ^ (k - 1)) :=
+      _ ≤ K * (N : ℝ) ^ (k - 1) * ((1 / c) ^ d * L ^ d) :=
           le_mul_of_one_le_right (by positivity) hone
       _ = _ := by ring
   calc |T - coprimalityDensity E * (N : ℝ) ^ k|
@@ -933,7 +941,8 @@ public theorem exactly_coprime_pairs_count_asymp {k : ℕ} (hk : 2 ≤ k) (r : �
           C * (N : ℝ) ^ (k - 1) * Real.log N ^ (k - 1) := by
     intro E
     by_cases hE : E ⊆ univ.filter (fun e : Fin k × Fin k => e.1 < e.2)
-    · obtain ⟨C, hC⟩ := graph_count_asymp hk E (fun e he => (mem_filter.mp (hE he)).2)
+    · have hE' : ∀ e ∈ E, e.1 < e.2 := fun e he => (mem_filter.mp (hE he)).2
+      obtain ⟨C, hC⟩ := coprimality_graph_count_asymp_of_degree_le hk E hE' (card_edges_at_le E hE')
       exact ⟨C, fun _ => hC⟩
     · exact ⟨0, fun h => absurd h hE⟩
   choose C hC using hgraph

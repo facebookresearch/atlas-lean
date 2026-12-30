@@ -6,3 +6,7 @@ Structure theorems for determinantal point processes: Bernoulli decomposition of
 - [Lyons: determinantal probability measures are negatively associated](lyons-determinantal-negative-association.md)
 - [Peres-Virag: zeros of the hyperbolic Gaussian analytic function are determinantal](peres-virag-hyperbolic-gaf-zeros.md)
 - [Soshnikov's central limit theorem for linear statistics of determinantal processes](soshnikov-clt-determinantal-linear-statistics.md)
+- [Blaschke-product conditioning for the disk Gaussian power series](disk-gaf-blaschke-conditioning.md)
+- [Disk covariance determinant from Blaschke derivatives](disk-covariance-determinant-blaschke-derivatives.md)
+- [Conditional derivative moment of the disk Gaussian power series](disk-gaf-conditional-derivative-moment.md)
+- [Borchardt's identity for the disk covariance matrix](borchardt-disk-covariance-identity.md)

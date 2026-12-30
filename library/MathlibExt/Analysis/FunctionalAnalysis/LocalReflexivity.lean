@@ -693,14 +693,14 @@ private theorem plr_opNorm_of_net
     {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (T : V →L[𝕜] E) {t : Finset V} {δ : ℝ}
-    (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hcover : ∀ m : V, ‖m‖ = 1 → ∃ k ∈ t, ‖m - k‖ < δ)
     (hup : ∀ k ∈ t, ‖T k‖ ≤ 1 + δ) :
     ‖T‖ ≤ (1 + δ) / (1 - δ) := by
   have hδ1' : 0 < 1 - δ := by linarith
   have hMnn : 0 ≤ 1 + δ + ‖T‖ * δ :=
-    add_nonneg (add_nonneg zero_le_one hδ0.le)
-      (mul_nonneg (norm_nonneg _) hδ0.le)
+    add_nonneg (add_nonneg zero_le_one hδ0)
+      (mul_nonneg (norm_nonneg _) hδ0)
   have key : ∀ m : V, ‖T m‖ ≤ (1 + δ + ‖T‖ * δ) * ‖m‖ := by
     intro m
     by_cases hm : m = 0
@@ -746,11 +746,26 @@ private theorem plr_lower_of_net
     {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (T : V →L[𝕜] E) {t : Finset V} {δ : ℝ}
-    (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hcover : ∀ m : V, ‖m‖ = 1 → ∃ k ∈ t, ‖m - k‖ < δ)
     (hlow : ∀ k ∈ t, 1 - δ ≤ ‖T k‖)
     (hTop : ‖T‖ ≤ (1 + δ) / (1 - δ)) :
     ∀ m : V, ((1 - 3 * δ) / (1 - δ)) * ‖m‖ ≤ ‖T m‖ := by
+  rcases lt_or_ge δ 0 with hδneg | hδ0
+  · intro m
+    by_cases hm : m = 0
+    · subst hm
+      simp
+    · obtain ⟨hnorm, -⟩ := plr_scale_to_sphere (𝕜 := 𝕜) m hm
+      obtain ⟨k, -, hclose⟩ := hcover _ hnorm
+      exact absurd (lt_of_le_of_lt (norm_nonneg _) hclose) (not_lt.mpr hδneg.le)
+  rcases lt_or_ge δ 1 with hδ1 | hδ1
+  swap
+  · rcases hδ1.eq_or_lt with rfl | hδ1
+    · intro m
+      simp
+    · exfalso
+      have hneg : (1 + δ) / (1 - δ) < 0 := div_neg_of_pos_of_neg (by linarith) (by linarith)
+      linarith [norm_nonneg T]
   have hδ1' : 0 < 1 - δ := by linarith
   have hTop' : ‖T‖ * (1 - δ) ≤ 1 + δ := (le_div_iff₀ hδ1').mp hTop
   have key : ∀ m : V, ((1 - δ) - ‖T‖ * δ) * ‖m‖ ≤ ‖T m‖ := by
@@ -788,7 +803,7 @@ private theorem plr_lower_of_net
       = (1 - δ) * (1 - δ) - (‖T‖ * (1 - δ)) * δ := by ring
   have hle : 1 - 3 * δ ≤ ((1 - δ) - ‖T‖ * δ) * (1 - δ) := by
     have hmul : (‖T‖ * (1 - δ)) * δ ≤ (1 + δ) * δ :=
-      mul_le_mul_of_nonneg_right hTop' hδ0.le
+      mul_le_mul_of_nonneg_right hTop' hδ0
     have hring : (1 - δ) * (1 - δ) - (1 + δ) * δ = 1 - 3 * δ := by ring
     linarith
   have hC : (1 - 3 * δ) / (1 - δ) ≤ (1 - δ) - ‖T‖ * δ := by
@@ -805,12 +820,11 @@ private theorem plr_helly
     {Z Y V : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z]
     [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
     [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
-    (L : Z →L[𝕜] Y) (Φ : Z →L[𝕜] V) (w : V) {s r : ℝ} (hs : 0 ≤ s)
+    (L : Z →L[𝕜] Y) (Φ : Z →L[𝕜] V) (w : V) {s r : ℝ} (hr0 : 0 < r)
     (hsr : s < r)
     (hD : ∀ lam : V →L[𝕜] 𝕜, ∀ Psi : Y →L[𝕜] 𝕜,
       lam.comp Φ = Psi.comp L → RCLike.re (lam w) ≤ s * ‖Psi‖) :
     ∃ z : Z, ‖L z‖ < r ∧ Φ z = w := by
-  have hr0 : 0 < r := lt_of_le_of_lt hs hsr
   -- Step 1: `w` lies in the range of `Φ`.
   have hmem : w ∈ Φ.range := by
     by_contra hw
@@ -1028,6 +1042,9 @@ private theorem plr_helly
   -- Step 5: the dual inequality contradicts `beta > 0`.
   have hle := hD lam Psi hcomp2
   rw [← hbeta] at hle
+  rcases lt_or_ge s 0 with hsneg | hs
+  · have hneg : s * ‖Psi‖ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hsneg.le (norm_nonneg _)
+    linarith
   have h3 : s * ‖Psi‖ ≤ s * (beta / r) :=
     mul_le_mul_of_nonneg_left hPsi hs
   have h4 : s * (beta / r) < beta := by
@@ -1138,7 +1155,7 @@ private theorem plr_dual_ineq {E : Type*} [NormedAddCommGroup E]
     (b : Fin p → StrongDual 𝕜 (StrongDual 𝕜 E))
     (m : ι → StrongDual 𝕜 (StrongDual 𝕜 E))
     (hm : ∀ k (h : StrongDual 𝕜 E), m k h = h (a k) + ∑ j, c k j * b j h)
-    (hmnorm : ∀ k, ‖m k‖ = 1)
+    (hmnorm : ∀ k, ‖m k‖ ≤ 1)
     (lam : (𝕜 × (Fin q → Fin p → 𝕜) × (ι → 𝕜)) →L[𝕜] 𝕜)
     (Psi : (ι → E) →L[𝕜] 𝕜)
     (hcomp : lam.comp (plr_Phi a c f g) = Psi.comp (plr_L a c)) :
@@ -1154,10 +1171,10 @@ private theorem plr_dual_ineq {E : Type*} [NormedAddCommGroup E]
         ≤ ‖m k‖ * ‖(((Psi.comp
             (ContinuousLinearMap.single 𝕜 (fun _ => E) k))) : StrongDual 𝕜 E)‖ :=
           ContinuousLinearMap.le_opNorm _ _
-      _ = ‖(((Psi.comp
+      _ ≤ ‖(((Psi.comp
             (ContinuousLinearMap.single 𝕜 (fun _ => E) k))) :
-            StrongDual 𝕜 E)‖ := by
-          rw [hmnorm k, one_mul]
+            StrongDual 𝕜 E)‖ :=
+          mul_le_of_le_one_left (norm_nonneg _) (hmnorm k)
   rw [← plr_claim1 a c f g b m hm lam, hcomp,
     plr_claim2 a c b m hm Psi, one_mul, map_sum RCLike.re]
   exact calc ∑ k, RCLike.re (m k (((Psi.comp
@@ -1181,7 +1198,7 @@ private theorem plr_solve {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E
     (b : Fin p → StrongDual 𝕜 (StrongDual 𝕜 E))
     (m : ι → StrongDual 𝕜 (StrongDual 𝕜 E))
     (hm : ∀ k (h : StrongDual 𝕜 E), m k h = h (a k) + ∑ j, c k j * b j h)
-    (hmnorm : ∀ k, ‖m k‖ = 1)
+    (hmnorm : ∀ k, ‖m k‖ ≤ 1)
     {δ : ℝ} (hδ0 : 0 < δ) :
     ∃ y : Fin p → E,
       (∀ i j, f i (y j) = b j (f i))
@@ -1196,7 +1213,7 @@ private theorem plr_solve {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E
       RCLike.re (lam (plr_w b f m g)) ≤ 1 * ‖Psi‖ :=
     fun lam Psi hcomp => plr_dual_ineq a c f g b m hm hmnorm lam Psi hcomp
   obtain ⟨z, hzL, hzPhi⟩ := plr_helly (plr_L a c) (plr_Phi a c f g)
-    (plr_w b f m g) zero_le_one (by linarith : (1 : ℝ) < 1 + δ) hD
+    (plr_w b f m g) (by linarith : (0 : ℝ) < 1 + δ) (by linarith : (1 : ℝ) < 1 + δ) hD
   have ePhi : plr_w b f m g
       = (z.1, (fun i j => f i (z.2 j)),
         (fun k => g k (plr_L a c z k))) := by
@@ -1435,9 +1452,9 @@ private theorem plr_norm_bounds
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hk
     simpa [δ] using (hnet i).1
   have hTop : ‖T‖ ≤ (1 + δ) / (1 - δ) :=
-    plr_opNorm_of_net T hδ0 hδ1 hcover' hup
+    plr_opNorm_of_net T hδ0.le hδ1 hcover' hup
   have hLow : ∀ u : V, ((1 - 3 * δ) / (1 - δ)) * ‖u‖ ≤ ‖T u‖ :=
-    plr_lower_of_net T hδ0 hδ1 hcover' hlow hTop
+    plr_lower_of_net T hcover' hlow hTop
   intro u
   constructor
   · exact (mul_le_mul_of_nonneg_right hlowRatio (norm_nonneg u)).trans (hLow u)
@@ -1472,7 +1489,6 @@ private theorem plr_assemble
     [FiniteDimensional 𝕜 N]
     (iM : M →L[𝕜] StrongDual 𝕜 (StrongDual 𝕜 E))
     (iN : N →L[𝕜] StrongDual 𝕜 E)
-    (hM_inj : Function.Injective iM) (hN_inj : Function.Injective iN)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ (T : M →L[𝕜] E),
       (∀ u : M, (1 + ε)⁻¹ * ‖iM u‖ ≤ ‖T u‖
@@ -1484,32 +1500,17 @@ private theorem plr_assemble
   let _ : NormedAddCommGroup ↥Mp := plrNACG_Mp Mp
   let _ : NormedSpace 𝕜 ↥Mp := plrNS_Mp Mp
   let iMr : M →L[𝕜] ↥Mp := iM.rangeRestrict
-  let iMEquiv : M ≃ₗ[𝕜] ↥Mp :=
-    LinearEquiv.ofBijective iMr.toLinearMap ⟨(by
-      intro u v huv
-      apply hM_inj
-      exact congrArg Subtype.val huv), (by
+  let _ : FiniteDimensional 𝕜 ↥Mp :=
+    FiniteDimensional.of_surjective iMr.toLinearMap (by
       intro u
       obtain ⟨v, hv⟩ := u.prop
-      exact ⟨v, Subtype.ext hv⟩)⟩
-  let _ : FiniteDimensional 𝕜 ↥Mp :=
-    FiniteDimensional.of_surjective iMEquiv.toLinearMap iMEquiv.surjective
+      exact ⟨v, Subtype.ext hv⟩)
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl (plr_M0 Mp)
   let _ : NormedAddCommGroup ↥C := plrNACG_C Mp C
   let b : Fin (Module.finrank 𝕜 ↥C) → StrongDual 𝕜 (StrongDual 𝕜 E) :=
     fun j => Mp.subtype (C.subtype ((Module.finBasis 𝕜 ↥C) j))
-  let Np := LinearMap.range iN.toLinearMap
-  let iNr : N →ₗ[𝕜] ↥Np := iN.toLinearMap.rangeRestrict
-  let iNEquiv : N ≃ₗ[𝕜] ↥Np :=
-    LinearEquiv.ofBijective iNr ⟨(by
-      intro u v huv
-      apply hN_inj
-      exact congrArg Subtype.val huv), (by
-      intro u
-      obtain ⟨v, hv⟩ := u.prop
-      exact ⟨v, Subtype.ext hv⟩)⟩
   let f : Fin (Module.finrank 𝕜 N) → StrongDual 𝕜 E :=
-    fun i => Np.subtype (iNEquiv ((Module.finBasis 𝕜 N) i))
+    fun i => iN ((Module.finBasis 𝕜 N) i)
   let δ := ε / (8 + 4 * ε)
   have hδ0 : 0 < δ := by
     simpa [δ] using (plr_delta_estimates ε hε).1
@@ -1538,7 +1539,7 @@ private theorem plr_assemble
     intro k
     exact hmknorm k
   obtain ⟨y, hfy, hyg, hynorm⟩ := plr_solve
-    (inferInstance : Fintype (Fin card)) a c f g b mBid hm hmnorm hδ0
+    (inferInstance : Fintype (Fin card)) a c f g b mBid hm (fun k => (hmnorm k).le) hδ0
   let Tp : ↥Mp →L[𝕜] E := plr_T' Mp C hC y
   have hnet : ∀ k, 1 - δ ≤ ‖Tp (mk k)‖ ∧ ‖Tp (mk k)‖ ≤ 1 + δ :=
     plr_T'_net Mp C hC y a c g mBid mk (fun _ => rfl) (fun _ _ => rfl)
@@ -1565,14 +1566,18 @@ private theorem plr_assemble
     exact hux
 
 /--
-**Principle of local reflexivity.** Let $E$ be a Banach space over $\mathbb{K} = \mathbb{R}$ or
-$\mathbb{C}$, with dual $E^*$, bidual $E^{**}$ and canonical embedding $J \colon E \to E^{**}$.
-Let $M$ and $N$ be finite-dimensional normed spaces over $\mathbb{K}$ with injective bounded
-linear maps $i_M \colon M \to E^{**}$ and $i_N \colon N \to E^*$, and let $\varepsilon > 0$. Then
+**Principle of local reflexivity.** Let $E$ be a normed space (not necessarily complete) over
+$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, with dual $E^*$, bidual $E^{**}$ and canonical
+embedding $J \colon E \to E^{**}$.
+Let $M$ and $N$ be finite-dimensional normed spaces over $\mathbb{K}$ with bounded linear maps
+(not necessarily injective) $i_M \colon M \to E^{**}$ and $i_N \colon N \to E^*$, and let
+$\varepsilon > 0$. Then
 there is a bounded linear map $T \colon M \to E$ such that for all $m \in M$, $n \in N$ and
 $x \in E$ we have
 $(1 + \varepsilon)^{-1} \|i_M(m)\| \le \|T m\| \le (1 + \varepsilon) \|i_M(m)\|$,
 $i_N(n)(T m) = i_M(m)(i_N(n))$, and $T m = x$ whenever $i_M(m) = J x$.
+The classical statement, for a Banach space $E$ and finite-dimensional subspaces
+$M \subseteq E^{**}$ and $N \subseteq E^*$ (injective $i_M$ and $i_N$), is the special case.
 
 Proof: Helly's lemma applied to finitely many linear conditions plus one norm bound, then a finite
 $\delta$-net of the unit sphere of $i_M(M)$ turns net-point bounds into the $(1+\varepsilon)$
@@ -1583,25 +1588,23 @@ Proves `Wanted` entry `principle_of_local_reflexivity`.
 Source: J.
 Lindenstrauss and H. Rosenthal, Israel J. Math. 7 (1969) 325-349, principle of local reflexivity;
 Johnson-Rosenthal-Zippin 1971 refinements; Albiac and Kalton, Topics in Banach Space Theory; Lean
-states `RCLike` Banach finite- dimensional `M, N` version with `(1+ε)`-isometry and pairing
-preservation.
+states the `RCLike` normed-space version with finite-dimensional `M, N` and arbitrary bounded
+`iM, iN`, with `(1+ε)`-isometry and pairing preservation; the Banach-space version with
+injective `iM, iN` is the special case.
 -/
-@[nolint unusedArguments] -- `CompleteSpace E` keeps the page's Banach-space hypothesis.
 public theorem principle_of_local_reflexivity
     {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {M : Type*} [NormedAddCommGroup M] [NormedSpace 𝕜 M] [FiniteDimensional 𝕜 M]
     {N : Type*} [NormedAddCommGroup N] [NormedSpace 𝕜 N] [FiniteDimensional 𝕜 N]
     (iM : M →L[𝕜] StrongDual 𝕜 (StrongDual 𝕜 E))
     (iN : N →L[𝕜] StrongDual 𝕜 E)
-    (hM_inj : Function.Injective iM)
-    (hN_inj : Function.Injective iN)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ (T : M →L[𝕜] E),
       (∀ m : M, (1 + ε)⁻¹ * ‖iM m‖ ≤ ‖T m‖ ∧ ‖T m‖ ≤ (1 + ε) * ‖iM m‖)
       ∧ (∀ (m : M) (n : N), (iN n) (T m) = (iM m) (iN n))
       ∧ (∀ (m : M) (x : E), iM m = NormedSpace.inclusionInDoubleDual 𝕜 E x → T m = x) := by
-  exact plr_assemble iM iN hM_inj hN_inj ε hε
+  exact plr_assemble iM iN ε hε
 
 end
 

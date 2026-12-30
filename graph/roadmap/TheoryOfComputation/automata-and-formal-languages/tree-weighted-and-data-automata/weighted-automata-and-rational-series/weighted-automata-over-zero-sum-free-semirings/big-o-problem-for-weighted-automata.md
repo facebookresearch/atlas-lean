@@ -21,7 +21,7 @@ On labeled Markov chains, $s$ is big-O of $s'$ exactly when the ratio variation 
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../part-01/undecidability-of-emptiness-for-probabilistic-automata.md)
 
 ## Expansion
 

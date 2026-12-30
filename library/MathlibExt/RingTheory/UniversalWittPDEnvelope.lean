@@ -14,17 +14,15 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 /-!
 # The divided-power envelope of the Witt reduction
 
-We evaluate finite expressions in every compatible PD algebra under the Witt ring. Two
-expressions represent the same element if all their evaluations agree. The resulting subring
-of the product is small, being an image of the type of finite expressions. Its ideal consists
-of the elements lying in the distinguished ideal in every coordinate. Divided powers are taken
-coordinatewise on that ideal, and are zero elsewhere. Every evaluation is then a PD morphism;
-naturality of expressions forces it to be the only such morphism to its target.
+Let $R$ be a semiperfect commutative ring of prime characteristic $p$. The full kernel of
+$W(R^\flat) \to R$ has a universal PD envelope compatible with the canonical divided powers on
+$p\mathbb{Z}_p$. For any such envelope, its quotient by the PD ideal is isomorphic to $R$ by a
+ring isomorphism that agrees with reduction on every Witt coefficient.
 
-For a semiperfect base the Witt reduction is surjective. Initiality applied to rings with zero
-PD ideal identifies the residue of any such envelope with the original base ring.
+## References
 
-Sources: P. Scholze and J. Weinstein, *Moduli of p-divisible groups*, Proposition 4.1.3.
+* [P. Scholze and J. Weinstein, *Moduli of p-divisible groups*
+  (§4.1, Proposition 4.1.3)][scholze-weinstein-moduli-v2] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -82,7 +80,7 @@ private def expressionRing (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [Cha
   mul_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨.mul a b, rfl⟩
   neg_mem' := by rintro _ ⟨a, rfl⟩; exact ⟨.neg a, rfl⟩
 
-private instance : Small.{0} (expressionRing p R) :=
+private instance smallExpressionRing : Small.{0} (expressionRing p R) :=
   small_of_surjective (f := fun t : Expr (WittRing p R) ↦
     (⟨eval t, t, rfl⟩ : expressionRing p R)) (by rintro ⟨_, t, rfl⟩; exact ⟨t, rfl⟩)
 
@@ -247,9 +245,6 @@ private def zeroTarget {S : Type} [CommRing S] (s : R →+* S) : PDAlgebra p R w
     change s (reduction p R (padicScalars p R (p : PadicInt p))) = 0
     rw [map_natCast, map_natCast, CharP.cast_eq_zero R p, map_zero]
 
-private theorem reduction_onto (hR : IsSemiperfect p R) : Function.Surjective (reduction p R) :=
-  (Perfection.coeff_surjective hR 0).comp (WittVector.coeff_surjective (p := p) 0)
-
 /-- Identify its residue with the original semiperfect R on every Witt coefficient. -/
 public noncomputable def universalWittPDResidue
     (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
@@ -258,7 +253,7 @@ public noncomputable def universalWittPDResidue
   let ι := q.comp A.algebra.scalars
   have hι : RingHom.ker (reduction p R) ≤ RingHom.ker ι := fun w hw ↦
     Ideal.Quotient.eq_zero_iff_mem.mpr (A.algebra.kernel_mem (Ideal.mem_map_of_mem _ hw))
-  let e := (reduction p R).quotientKerEquivOfSurjective (reduction_onto hR)
+  let e := (reduction p R).quotientKerEquivOfSurjective (reduction_surjective hR)
   let back := (Ideal.Quotient.lift _ ι hι).comp e.symm.toRingHom
   have back_w (w : WittRing p R) : back (reduction p R w) = ι w := by
     change Ideal.Quotient.lift _ ι hι (e.symm (reduction p R w)) = ι w
@@ -279,7 +274,7 @@ public noncomputable def universalWittPDResidue
   have hk : k = g := A.initial.hom_ext k g
   refine ⟨RingEquiv.ofRingHom front back ?_ ?_, front_w⟩
   · apply RingHom.ext; intro r
-    obtain ⟨w, rfl⟩ := reduction_onto hR r
+    obtain ⟨w, rfl⟩ := reduction_surjective hR r
     exact (congrArg front (back_w w)).trans (front_w w)
   · apply RingHom.ext; intro x
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x

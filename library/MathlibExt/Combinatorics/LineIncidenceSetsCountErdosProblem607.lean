@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Group.AddTorsor
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Combinatorics.Additive.SubsetSum
 
 /-!
 # Counting the sets of line-incidence numbers (Erdős Problem 607)
@@ -283,53 +284,18 @@ private lemma sum_le_aux (P : Finset (ℝ × ℝ)) :
 open Classical in
 private lemma two_mul_sum_ge_card_mul_pred (s : Finset ℕ) :
     s.card * (s.card - 1) ≤ 2 * ∑ k ∈ s, k := by
-  induction s using Finset.strongInductionOn with
-  | _ s ih =>
-    by_cases hs : s = ∅
-    · simp [hs]
-    · have hne : s.Nonempty := Finset.nonempty_iff_ne_empty.mpr hs
-      set a := s.max' hne with ha
-      have hamem : a ∈ s := Finset.max'_mem s hne
-      have hcard : (s.erase a).card = s.card - 1 := Finset.card_erase_of_mem hamem
-      have hlt : (s.erase a).card ≤ a := by
-        calc (s.erase a).card ≤ (Finset.range a).card :=
-              Finset.card_le_card (by
-                intro k hk
-                rw [Finset.mem_erase] at hk
-                rw [Finset.mem_range]
-                exact lt_of_le_of_ne (Finset.le_max' s k hk.2) hk.1)
-          _ = a := Finset.card_range a
-      have ihs := ih (s.erase a) (Finset.erase_ssubset hamem)
-      rw [hcard] at ihs
-      have hsum : ∑ k ∈ s, k = a + ∑ k ∈ s.erase a, k := by
-        rw [← Finset.add_sum_erase s _ hamem]
-      have h1 : s.card * (s.card - 1) ≤
-          (s.card - 1) * (s.card - 1 - 1) + 2 * a := by
-        by_cases hc : s.card ≤ 1
-        · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hc with h | h
-          · rw [h]; simp
-          · rw [h]; simp
-        · have hc' : 2 ≤ s.card := by omega
-          obtain ⟨k, hk⟩ : ∃ k, s.card = k + 2 := ⟨s.card - 2, by omega⟩
-          have hlt2 : k + 1 ≤ a := by
-            have h2 := hlt
-            rw [hcard, hk] at h2
-            have h2' : (k + 2) - 1 = k + 1 := by omega
-            rw [h2'] at h2
-            exact h2
-          rw [hk]
-          have e1 : (k + 2) - 1 = k + 1 := by omega
-          have e2 : (k + 1) - 1 = k := by omega
-          rw [e1, e2]
-          calc (k + 2) * (k + 1)
-              = (k + 1) * k + 2 * (k + 1) := by ring
-            _ ≤ (k + 1) * k + 2 * a :=
-                Nat.add_le_add_left (Nat.mul_le_mul_left 2 hlt2) _
-      calc s.card * (s.card - 1)
-          ≤ (s.card - 1) * (s.card - 1 - 1) + 2 * a := h1
-        _ ≤ 2 * ∑ k ∈ s.erase a, k + 2 * a :=
-            Nat.add_le_add_right ihs _
-        _ = 2 * ∑ k ∈ s, k := by rw [hsum]; ring
+  have hsub : s.subsetSum ⊆ Finset.range ((∑ k ∈ s, k) + 1) := by
+    intro x hx
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_subsetSum_iff.mp hx
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.sum_le_sum_of_subset ht))
+  have hle : s.card.choose 2 ≤ ∑ k ∈ s, k := by
+    have h := Finset.card_choose_two_lt_card_subsetSum_of_nonneg (A := s) fun x _ => Nat.zero_le x
+    simpa using h.trans_le (Finset.card_le_card hsub)
+  calc
+    s.card * (s.card - 1) = s.card.choose 2 * 2 := by
+      simpa using (Nat.choose_succ_right_eq s.card 1).symm
+    _ ≤ (∑ k ∈ s, k) * 2 := Nat.mul_le_mul_right 2 hle
+    _ = _ := Nat.mul_comm _ _
 
 open Classical in
 private lemma realizable_sum_le (P : Finset (ℝ × ℝ)) :

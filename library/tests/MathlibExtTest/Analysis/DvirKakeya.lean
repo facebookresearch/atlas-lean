@@ -29,7 +29,7 @@ public instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 public theorem card_ge_ten_of_kakeya (K : Finset (Space (ZMod 5) 2))
     (hK : IsKakeya (K : Set (Space (ZMod 5) 2))) :
     10 ≤ K.card := by
-  obtain ⟨C, -, hC⟩ := dvir_kakeya_bound (d := 2) (by decide)
+  obtain ⟨C, -, hC⟩ := dvir_kakeya_bound (d := 2)
   have h := (hC (ZMod 5) K hK).2
   rw [ZMod.card] at h
   have h10 : Nat.choose (5 + 2 - 2) 2 = 10 := by decide
@@ -40,7 +40,7 @@ public theorem card_ge_ten_of_kakeya (K : Finset (Space (ZMod 5) 2))
 public theorem exists_const_bound_zmod5_plane :
     ∃ C : ℝ, 0 < C ∧ ∀ K : Finset (Space (ZMod 5) 2),
       IsKakeya (K : Set (Space (ZMod 5) 2)) → C * 25 ≤ K.card := by
-  obtain ⟨C, hCpos, hC⟩ := dvir_kakeya_bound (d := 2) (by decide)
+  obtain ⟨C, hCpos, hC⟩ := dvir_kakeya_bound (d := 2)
   refine ⟨C, hCpos, fun K hK => ?_⟩
   have h := (hC (ZMod 5) K hK).1
   rw [ZMod.card] at h

@@ -43,7 +43,7 @@ private theorem gaussian_bootstrap_sd :
     rw [← variance_id_map (measurable_pi_apply 0).aemeasurable, (hcoord 0).map_eq,
       variance_id_gaussianReal]
   have H := bootstrap_sd_tendsto (P := Measure.infinitePi fun _ : ℕ => gaussianReal 0 1)
-    (X := fun i (ω : ℕ → ℝ) => ω i) measurable_pi_apply
+    (X := fun i (ω : ℕ → ℝ) => ω i)
     (iIndepFun_infinitePi (P := fun _ : ℕ => gaussianReal 0 1) (X := fun _ => id)
       fun _ => measurable_id)
     (fun i => (hcoord i).hasLaw.identDistrib (hcoord 0).hasLaw) hL2 hvar zero_lt_one

@@ -1,10 +1,13 @@
 # Weak invariance and weak truncation robustness
 
-In the [random assignment model with quotas](random-assignment-with-quotas-and-ordinal-axioms.md) with a null object, every weakly invariant mechanism is weakly truncation robust, and every individually rational, weakly truncation robust mechanism is weakly invariant.
+In the random assignment model with quotas ([Supplies of object types](supply.md), [Random assignment](is-random-assignment.md), [Mechanism](is-mechanism.md)), suppose there is a null object. [Weak invariance](is-weakly-invariant.md) of a mechanism implies weak truncation robustness, and every individually rational, weakly truncation robust mechanism is weakly invariant.
 
 ## Depends on
 
-- [Random assignment with quotas and ordinal axioms](random-assignment-with-quotas-and-ordinal-axioms.md)
+- [Supplies of object types](supply.md)
+- [Random assignment](is-random-assignment.md)
+- [Mechanism](is-mechanism.md)
+- [Weak invariance](is-weakly-invariant.md)
 - [Truncations and weak truncation robustness](truncations-and-weak-truncation-robustness.md)
 
 ## Proof depends on

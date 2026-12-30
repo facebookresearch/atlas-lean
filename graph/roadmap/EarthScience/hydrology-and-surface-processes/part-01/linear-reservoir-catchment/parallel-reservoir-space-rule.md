@@ -15,14 +15,6 @@ $$
 \frac{E_i}{F_i}=\frac{E_j}{F_j}\qquad (1\le i,j\le n).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. O. Onen,

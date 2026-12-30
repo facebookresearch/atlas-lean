@@ -51,6 +51,9 @@ public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.Localization.Basic
 public import Mathlib.RingTheory.PicardGroup
+import MathlibExt.Algebra.Module.FiniteDualFrame
+
+/-! Over commutative rings, finite projective modules with rank-one field fibers are invertible. -/
 
 @[expose] public section
 
@@ -110,24 +113,10 @@ private lemma apply_mul_apply_comm (φ ψ : Module.Dual A P) (p q : P) :
   rw [hΦ, hΦ, hΨ, hΨ] at key
   rw [map_sub, map_mul, map_mul, key, sub_self]
 
-omit h in
-private lemma exists_dualBasis :
-    ∃ (n : ℕ) (x : Fin n → P) (φ : Fin n → Module.Dual A P),
-      ∀ p : P, ∑ i, φ i p • x i = p := by
-  obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' A P
-  obtain ⟨g, hg⟩ := Module.projective_lifting_property f LinearMap.id hf
-  refine ⟨n, fun i ↦ f (Pi.single i 1), fun i ↦ (LinearMap.proj i).comp g, fun p ↦ ?_⟩
-  have hfg : f (g p) = p := congrArg (fun φ => φ p) hg
-  have hgp : ∑ i, (g p i) • (Pi.single i (1 : A) : Fin n → A) = g p := by
-    simp_rw [← Pi.single_smul, smul_eq_mul, mul_one]
-    exact Finset.univ_sum_single (g p)
-  conv_rhs => rw [← hfg, ← hgp]
-  simp [map_sum, map_smul]
-
 include h in
 private lemma surjective_contractLeft :
     Function.Surjective (contractLeft A P) := by
-  obtain ⟨n, x, φ, hx⟩ := exists_dualBasis (A := A) (P := P)
+  obtain ⟨n, x, φ, hx⟩ := Module.Finite.exists_dualFrame A P
   rw [← LinearMap.range_eq_top]
   by_contra hT
   obtain ⟨m, hm, hTm⟩ := Ideal.exists_le_maximal _ hT
@@ -149,7 +138,7 @@ private lemma surjective_contractLeft :
 include h in
 private lemma injective_contractLeft :
     Function.Injective (contractLeft A P) := by
-  obtain ⟨n, x, φ, hx⟩ := exists_dualBasis (A := A) (P := P)
+  obtain ⟨n, x, φ, hx⟩ := Module.Finite.exists_dualFrame A P
   let u : Module.Dual A P ⊗[A] P := ∑ i, φ i ⊗ₜ x i
   have hu : (contractLeft A P).smulRight u = LinearMap.id := by
     refine TensorProduct.ext' fun ψ p ↦ ?_

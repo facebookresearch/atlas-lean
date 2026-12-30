@@ -12,11 +12,12 @@
 - [Correctness of the threshold algorithm for top-k aggregation](correctness-of-the-threshold-algorithm-for-top-k-aggregation.md)
 - [Index construction and postings compression](index-construction-and-postings-compression.md)
 - [Positional index](positional-index.md)
+- [Sum lengths positional index](sum-lengths-positional-index.md)
 - [Document matching a phrase query](phrase-query-match.md)
 - [Document matching a proximity query](proximity-query-match.md)
 - [Positional intersection answers phrase queries](positional-intersection-answers-phrase-queries.md)
 - [Positional merge answers proximity queries](positional-merge-answers-proximity-queries.md)
-- [Top-k retrieval with additive scores; WAND safety](top-k-retrieval-with-additive-scores-wand-safety.md)
+- [Top-k retrieval with additive scores; WAND safety](wand-safety-for-top-k-retrieval-with-additive-scores.md)
 - [Intersect Postings Tests](intersect-postings-tests.md)
 - [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
 

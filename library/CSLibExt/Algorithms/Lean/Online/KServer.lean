@@ -615,21 +615,6 @@ private theorem argMinCover_covers [Fintype P] [DecidableEq P] [NeZero k]
   obtain ⟨-, hcov⟩ := hmem2
   exact hcov
 
-omit [MetricSpace P] in
-private theorem argMinCover_le [Fintype P] [DecidableEq P] [NeZero k]
-    (r : P) (g : (Fin k → P) → ℝ) {Y : Fin k → P} (hY : ∃ i, Y i = r) :
-    g (argMinCover r g) ≤ g Y := by
-  have h := Classical.choose_spec (Finset.exists_min_image
-    (Finset.univ.filter fun Y => ∃ i, Y i = r) g
-    ⟨fun _ => r, by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨(0 : Fin k), trivial⟩⟩)
-  obtain ⟨-, hle⟩ := h
-  have hYmem : Y ∈ Finset.univ.filter (fun Y => ∃ i, Y i = r) := by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hY
-  exact hle Y hYmem
-
 /-- The work function algorithm as a state machine, on a finite point type with
 `k ≥ 1` and initial configuration `C₀`: the state carries the current work
 function and configuration; on request `r` it updates the work function by

@@ -18,4 +18,15 @@ exerts on a face.
 - [Round trip between the two effective-stress conventions](effective-stress-round-trip.md)
 - [Effective-stress traction adds the pore pressure to the total traction](effective-stress-traction.md)
 - [At zero pore pressure the effective stress is the total stress](effective-stress-zero-pore-pressure.md)
-- [Cyclic soil response and liquefaction](cyclic-soil-response-and-liquefaction.md)
+
+## Cyclic soil response and liquefaction
+
+The [unit-ratio identity](excess-pore-pressure-ratio-eq-one-iff.md) assumes fixed total stress
+and a positive initial [vertical effective stress](vertical-effective-stress.md). It uses that
+initial stress to scale the [pressure rise](excess-pore-pressure-ratio.md). It is not a universal
+criterion for liquefaction. The laboratory curve below uses a test-specific endpoint;
+the other two topics ask how to treat drainage and shaking at a site.
+
+- [Booker curve for pore pressure during undrained cycling](booker-pore-pressure-curve.md)
+- [Cyclic pore-pressure generation with partial drainage](cyclic-pore-pressure-with-partial-drainage.md)
+- [Site amplification and calibrated liquefaction criteria](site-amplification-and-liquefaction-criteria.md)

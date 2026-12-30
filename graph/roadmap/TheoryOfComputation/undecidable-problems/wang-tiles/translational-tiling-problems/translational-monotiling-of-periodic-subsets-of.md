@@ -24,14 +24,16 @@ dimension $d + 2$; neither variant is stated here.
 ## Proof depends on
 
 - [Translational monotiling of virtually ℤ² spaces is undecidable](translational-monotiling-of-virtually-z2-spaces.md)
+- [Pulling back monotilings to periodic lattice regions](pulling-back-monotilings-to-periodic-lattice-regions.md) — a computable lattice instance with the same tileability.
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) — decidability of computable preimages.
 
 ## Expansion
 
-The undecidable problem in $\mathbb{Z}^2 \times G_0$ is pulled back to $\mathbb{Z}^d$: a tiling problem in
-$\mathbb{Z}^2 \times G_0$ for the region $\mathbb{Z}^2 \times E$ is turned into an equivalent monotiling problem in some
-$\mathbb{Z}^d$ for a periodic region and a finite tile. The source cites the pull-back theorem of Meyerovitch, Sanadhya and Solomon (Theorem 1.1 of their note on reduction of tiling problems), or the argument of Section 9 of the earlier Greenfeld–Tao paper on tilings with two tiles.
+The outstanding results are undecidability for virtually $\mathbb Z^2$ spaces and the effective
+pull-back for $\mathbb Z^2\times E_0$, where $E_0$ is a subset of a finite abelian group, with
+output dimension at least three.
 
-A good expansion links a page for the pull-back of tiling problems from $\mathbb{Z}^2 \times G_0$ to periodic subsets of $\mathbb{Z}^d$.
+The source cites the pull-back theorem of Meyerovitch, Sanadhya and Solomon (Theorem 1.1 of their note on reduction of tiling problems), or the argument of Section 9 of the earlier Greenfeld–Tao paper on tilings with two tiles.
 
 ## Sources
 

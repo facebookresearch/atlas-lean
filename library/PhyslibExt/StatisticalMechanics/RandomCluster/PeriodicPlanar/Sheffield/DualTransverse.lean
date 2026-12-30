@@ -23,8 +23,9 @@ radius `n`; together with a uniform bound `B` on the coordinate excursion of emb
 bounds every point of an embedded walk staying in that orbit box. For finite vertex sets `L`, `R`,
 `finiteInfinitePairConnectionEvent L R N` is the event that `L` and `R` both meet the infinite
 cluster and no pair of infinite-cluster vertices `x ∈ L`, `y ∈ R` fails to be joined inside the
-orbit box of radius `N` (no pair-merge error). On this event there is an open walk from `L` to `R`
-inside the buffered orbit box, hence an embedded open path with explicit coordinate bounds.
+orbit box of radius `bufferedRadius N` (no pair-merge error). On this event there is an open walk
+from `L` to `R` inside the buffered orbit box, hence an embedded open path with explicit coordinate
+bounds.
 Inclusion–exclusion bounds its probability below by `P(L hits ∞) + P(R hits ∞) - P(error) - 1`.
 Under translation invariance and almost-sure uniqueness of the infinite cluster, orbit boxes of a
 common radius `n` around any two translates `zL`, `zR` are therefore joined with probability
@@ -152,8 +153,8 @@ lemma PeriodicGraph.finiteSetHitsInfinite_image_shift
     PeriodicGraph.translatedOrbitBoxHitsInfinite]
 
 /-- The event that `L` and `R` both meet the infinite cluster and no pair-merge error occurs at
-radius `N` between them: every pair of infinite-cluster vertices of `L` and `R` is joined inside the
-orbit box. -/
+index `N` between them: every pair of infinite-cluster vertices of `L` and `R` is joined inside the
+orbit box of radius `bufferedRadius N`. -/
 def PeriodicGraph.finiteInfinitePairConnectionEvent
     (P : PeriodicGraph V) (L R : Finset V) (N : Nat) :
     Set (ConfigSpace (Sym2 V)) :=
@@ -179,7 +180,7 @@ lemma PeriodicGraph.finiteInfinitePairConnectionEvent_measurableSet
 
 omit [Countable V] in
 /-- On the pair connection event there are infinite-cluster vertices `x ∈ L`, `y ∈ R` joined inside
-the orbit box of radius `N`. -/
+the orbit box of radius `bufferedRadius N`. -/
 lemma PeriodicGraph.finiteInfinitePairConnectionEvent_witnesses
     (P : PeriodicGraph V) {omega : ConfigSpace (Sym2 V)}
     {L R : Finset V} {N : Nat}

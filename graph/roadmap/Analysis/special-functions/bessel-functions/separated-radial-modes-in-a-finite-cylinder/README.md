@@ -4,4 +4,6 @@ These pages compare the radial equations for Dirichlet Helmholtz modes and for h
 
 - [Axial separation energy in the Dirichlet cylinder](axial-separation-energy-in-the-dirichlet-cylinder.md)
 - [Ordinary Bessel side condition for a cylinder mode](ordinary-bessel-side-condition-for-a-cylinder-mode.md)
-- [Modified Bessel factor for harmonic side data](modified-bessel-factor-for-harmonic-side-data.md)
+- [Radial equation for a harmonic cylinder mode](radial-equation-for-a-harmonic-cylinder-mode.md)
+- [The scaled first-kind series at the axis](scaled-first-kind-series-at-the-axis.md)
+- [Regular radial factors for harmonic side data](regular-radial-factors-for-harmonic-side-data.md)

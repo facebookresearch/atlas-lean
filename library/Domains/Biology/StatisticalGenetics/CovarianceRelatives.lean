@@ -170,11 +170,6 @@ private theorem expect_left {A : Type*} [Fintype A] (m : LocusModel A)
   have := expect_product m f (fun _ ↦ 1)
   simpa [m.sum_p] using this
 
-private theorem expect_right {A : Type*} [Fintype A] (m : LocusModel A)
-    (f : A → ℝ) : expect m (fun _ b ↦ f b) = ∑ b, m.p b * f b := by
-  have := expect_product m (fun _ ↦ 1) f
-  simpa [m.sum_p] using this
-
 private theorem expect_const {A : Type*} [Fintype A] (m : LocusModel A)
     (r : ℝ) : expect m (fun _ _ ↦ r) = r := by
   rw [expect_left]

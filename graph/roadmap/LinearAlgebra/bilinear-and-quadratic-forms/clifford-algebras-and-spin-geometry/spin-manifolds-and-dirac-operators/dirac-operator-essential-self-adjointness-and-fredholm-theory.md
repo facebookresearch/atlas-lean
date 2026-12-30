@@ -25,7 +25,9 @@ A proof requires establishing the following analytic and elliptic-PDE prerequisi
 
 - [Principal symbol, ellipticity, and formal self-adjointness of the Dirac operator](dirac-operator-ellipticity-and-self-adjointness.md)
 - [Rellich–Kondrachov, compactness form](../../../../Analysis/function-spaces/rellich-kondrachov-theorem/is-compact-rellich-ball.md)
-- [Harmonic forms and elliptic regularity of the Hodge Laplacian](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/harmonic-forms-and-elliptic-regularity.md)
+- [Smoothness of distributional solutions for the Hodge Laplacian](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/regularity-of-the-hodge-laplacian.md)
+- [Finite dimension of the space of harmonic forms](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/finite-dimensional-harmonic-space.md)
+- [Solvability of the Hodge equation on smooth forms](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/solvability-of-the-hodge-laplacian.md)
 
 ## Sources
 

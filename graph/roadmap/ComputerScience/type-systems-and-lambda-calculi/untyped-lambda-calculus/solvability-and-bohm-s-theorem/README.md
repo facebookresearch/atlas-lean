@@ -15,3 +15,7 @@ Head normal forms, solvable terms and the separation results of the untyped λ-c
 - [Separating head normal forms of different shape](separating-head-normal-forms-of-different-shape.md)
 - [Böhm separation with applicators](bohm-separation-with-applicators.md)
 - [Equality in the λ-theory Hω is Π¹₁-complete](equality-in-h-omega-is-pi11-complete.md)
+- [Closed-term equality in the λ-theory Hω](closed-term-equality-in-h-omega.md) — the closed-term axioms, substitution rule, and ω-rule.
+- [Π¹₁ predicates and computable many-one completeness](pi11-completeness.md) — universal function quantification and the reduction criterion.
+- [Well-foundedness of recursive trees is Π¹₁-complete](well-founded-recursive-trees-are-pi11-complete.md) — the index-set theorem and the unsecured-prefix construction.
+- [Barendregt's encoding of subtree well-foundedness into Hω](barendregt-tree-encoding-in-h-omega.md) — uniform closed terms whose equality detects well-foundedness at each node.

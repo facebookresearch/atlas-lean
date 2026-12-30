@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Squarefree.Basic
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.PrimeCounting
 public import MathlibExt.NumberTheory.OppermannCyclicNumbers
 
@@ -778,9 +778,7 @@ end MetaMathlibExt.cyclicNumber_gap_isLittleO_of_riemannHypothesis
 namespace MetaMathlibExt
 
 open cyclicNumber_gap_isLittleO_of_riemannHypothesis in
-set_option linter.unusedVariables false in
--- Keep the hypothesis of the original statement.
-/-- **Gaps between cyclic numbers under the Riemann hypothesis.** Assume the Riemann hypothesis.
+/-- **Gaps between cyclic numbers.**
 Let $c_1 < c_2 < \cdots$ be the cyclic numbers in increasing order and $p_1 < p_2 < \cdots$ the
 primes in increasing order. Then the gaps $d_n = c_{n+1} - c_n$ between consecutive cyclic
 numbers satisfy $d_n = o(\sqrt{p_n} \log p_n)$ as $n \to \infty$.
@@ -811,8 +809,7 @@ Source archive row; Lean FRO and Mathlib Initiative, Lean verification of the Ri
 joint statement, 21 November 2026 (byline as revised on 23 November 2026),
 https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.
 -/
-public theorem cyclicNumber_gap_isLittleO_of_riemannHypothesis
-    (hRH : RiemannHypothesis) :
+public theorem cyclicNumber_gap_isLittleO_of_riemannHypothesis :
     let c : ℕ → ℝ := fun n => (Nat.nth IsCyclicNumber (n - 1) : ℝ)
     let p : ℕ → ℝ := fun n => (Nat.nth Nat.Prime (n - 1) : ℝ)
     (fun n => c (n + 1) - c n) =o[atTop] (fun n => Real.sqrt (p n) * Real.log (p n)) := by

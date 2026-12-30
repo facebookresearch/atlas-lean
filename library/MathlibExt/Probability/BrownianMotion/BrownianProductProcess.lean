@@ -254,38 +254,13 @@ theorem brownianCoordinateProcess_isKolmogorovProcess :
   apply IsKolmogorovProcess.mk_of_secondCountableTopology
   · exact brownianCoordinateProcess_measurable
   · intro s t
-    have hint : Integrable (fun omega =>
-        norm (brownianCoordinateProcess t omega -
-          brownianCoordinateProcess s omega) ^ 4) brownianProductLaw := by
-      have hG := brownianCoordinateProcess_isGaussianProcess.hasGaussianLaw_fun_sub
-        (s := t) (t := s)
-      have hmem : MemLp (fun omega =>
-          brownianCoordinateProcess t omega -
-            brownianCoordinateProcess s omega) 4 brownianProductLaw :=
-        hG.memLp (by norm_num)
-      exact hmem.integrable_norm_pow (by norm_num)
-    calc
-      (∫⁻ omega, edist (brownianCoordinateProcess s omega)
-            (brownianCoordinateProcess t omega) ^ (4 : Real)
-          ∂brownianProductLaw) =
-          ENNReal.ofReal (integral brownianProductLaw (fun omega =>
-            norm (brownianCoordinateProcess t omega -
-              brownianCoordinateProcess s omega) ^ 4)) := by
-        rw [ofReal_integral_eq_lintegral_ofReal hint
-          (ae_of_all _ fun _ => by positivity)]
-        apply lintegral_congr
-        intro omega
-        rw [edist_dist]
-        simp [Real.dist_eq, Real.norm_eq_abs, abs_sub_comm]
-      _ = ENNReal.ofReal (3 * |t - s| ^ 2) := by
-        rw [integral_norm_increment_pow_four_brownianProductLaw]
-      _ = (3 : NNReal) * edist s t ^ (2 : Real) := by
-        rw [edist_dist, Real.dist_eq]
-        simp only [abs_sub_comm, sq_abs, Nat.ofNat_nonneg, ENNReal.ofReal_mul,
-          ENNReal.ofReal_ofNat, ENNReal.coe_ofNat, ENNReal.rpow_ofNat]
-        congr 1
-        rw [← ENNReal.ofReal_pow (abs_nonneg _) 2, sq_abs]
-      _ ≤ (3 : NNReal) * edist s t ^ (2 : Real) := le_rfl
+    let I : Finset Real := {s, t}
+    let sI : I := ⟨s, by simp [I]⟩
+    let tI : I := ⟨t, by simp [I]⟩
+    have h := (brownianFiniteDimensionalPiLaw_isKolmogorovProcess I).kolmogorovCondition sI tI
+    rw [← brownianProductLaw_isProjectiveLimit I,
+      lintegral_map (by fun_prop) (Finset.measurable_restrict I)] at h
+    exact h
   · norm_num
   · norm_num
 

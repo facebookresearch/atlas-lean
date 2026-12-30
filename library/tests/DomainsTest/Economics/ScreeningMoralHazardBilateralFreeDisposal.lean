@@ -83,8 +83,7 @@ example : ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => twoTypeModel.
       ∀ θ, 3 / 8 ≤ twoTypeModel.principalPayoff θ (m'.effort θ) w := by
   obtain ⟨w, -, hw, m', hsingle, -, hdom⟩ :=
     bilateral_free_disposal_single_contract_dominance twoTypeModel
-      (fun θ θ' => θ' ≤ θ) (fun θ θ' => le_total θ' θ) (fun _ _ _ h h' => h'.trans h)
-      (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩)
+      (fun θ θ' => θ' ≤ θ) (fun _ _ _ h h' => h'.trans h)
       (fun _ _ _ _ _ => le_rfl)
       (fun θH θL h => by
         cases θH <;> cases θL
@@ -176,8 +175,7 @@ example : ¬ ∀ θ (g : Fin 2 → ℝ), Monotone g → 0 ≤ paymentGain fallMo
   intro hrise
   obtain ⟨w, -, hw⟩ :=
     bilateral_free_disposal_single_contract_dominance fallModel (fun _ _ => True)
-      (fun _ _ => Or.inl trivial) (fun _ _ _ _ _ => trivial)
-      (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩) (fun _ _ _ _ _ => le_rfl)
+      (fun _ _ _ _ _ => trivial) (fun _ _ _ _ _ => le_rfl)
       (fun _ _ _ => le_rfl) hrise zeroLow
       (fun _ => ⟨monotone_const, monotone_fin_two (by norm_num [zeroLow, fallModel])⟩)
       (Or.inl fun _ => rfl)

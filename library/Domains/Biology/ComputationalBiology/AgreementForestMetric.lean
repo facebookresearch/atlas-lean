@@ -54,7 +54,7 @@ private theorem taxa_nonempty (T : UnrootedBinaryTree X) : Nonempty X := by
   exact ⟨T.label.symm ⟨w, hw⟩⟩
 
 omit [Fintype X] [DecidableEq X] in
-private theorem leaf_mem (T : UnrootedBinaryTree X) {x : X} (hx : x ∈ A) :
+public theorem leaf_mem (T : UnrootedBinaryTree X) {x : X} (hx : x ∈ A) :
     (T.label x : T.V) ∈ spanVerts T A :=
   ⟨x, hx, x, hx, .nil, by simp, by simp⟩
 
@@ -96,7 +96,7 @@ private theorem path_side {p v s t z : T.V} (he : T.G.Adj p v)
   omega
 
 omit [DecidableEq X] in
-private theorem span_side {p v z : T.V} (he : T.G.Adj p v) (ha : A ⊆ edgeSide T p v)
+public theorem span_side {p v z : T.V} (he : T.G.Adj p v) (ha : A ⊆ edgeSide T p v)
     (hz : z ∈ spanVerts T A) : T.G.dist z v < T.G.dist z p := by
   obtain ⟨x, hx, y, hy, q, hq, hz⟩ := hz
   exact path_side (T := T) he (Finset.mem_filter.mp (ha hx)).2
@@ -122,7 +122,7 @@ private theorem span_cross {p v z : T.V} {y : X} (he : T.G.Adj p v)
     mem_span_of_dist hy hx (dist_add_dist_of_cross T.isTree he hy' hx')⟩
 
 omit [Fintype X] [DecidableEq X] in
-private theorem nearest_exists (T : UnrootedBinaryTree X) (a : X) (A : Finset X) :
+public theorem nearest_exists (T : UnrootedBinaryTree X) (a : X) (A : Finset X) :
     ∃ v : T.V, A.Nonempty → v ∈ spanVerts T A ∧
       ∀ z ∈ spanVerts T A, T.G.dist (T.label a) v ≤ T.G.dist (T.label a) z := by
   classical
@@ -137,7 +137,7 @@ private theorem nearest_exists (T : UnrootedBinaryTree X) (a : X) (A : Finset X)
 
 -- The edge above the root v of A separates A from any span missing v that reaches
 -- at least as high. In particular two intersecting spans contain the deeper root.
-private theorem separating_split (a : X) {v z : T.V}
+public theorem separating_split (a : X) {v z : T.V}
     (hv : v ∈ spanVerts T A)
     (hmin : ∀ u ∈ spanVerts T A, T.G.dist (T.label a) v ≤ T.G.dist (T.label a) u)
     (hz : z ∈ spanVerts T B) (hle : T.G.dist (T.label a) z ≤ T.G.dist (T.label a) v)
@@ -180,7 +180,7 @@ private theorem agree_all (h : RestrictionsAgree T U L) {a b c d : X}
     exact h a ha b hb c hc d hd (by simp [hab, hac, had, hbc, hbd, hcd])
   · rw [displaysQuartet_iff_of_not_distinct T hn, displaysQuartet_iff_of_not_distinct U hn]
 
-private theorem transfer_disjoint (h : RestrictionsAgree T U L) (ha : A ⊆ L) (hb : B ⊆ L)
+public theorem transfer_disjoint (h : RestrictionsAgree T U L) (ha : A ⊆ L) (hb : B ⊆ L)
     (hdis : Disjoint (spanVerts T A) (spanVerts T B)) :
     Disjoint (spanVerts U A) (spanVerts U B) := by
   rw [Set.disjoint_left]
@@ -331,7 +331,7 @@ private theorem parts_pos (T : UnrootedBinaryTree X)
   obtain ⟨A, ha, _⟩ := P.exists_mem (Finset.mem_univ a)
   exact Finset.card_pos.mpr ⟨A, ha⟩
 
-private theorem optimal (T U : UnrootedBinaryTree X) :
+public theorem optimal (T U : UnrootedBinaryTree X) :
     ∃ P : Finpartition (Finset.univ : Finset X), IsAgreementForest T U P ∧
       P.parts.card = mafNumber T U + 1 := by
   refine Nat.sInf_mem (s := {k | ∃ F : Finpartition (Finset.univ : Finset X),

@@ -22,11 +22,14 @@ path between two nodes contains the intersection of their bags (T3). Its width i
 bag size minus one, and the tree-width of `G` is the least width of a tree-decomposition
 (Diestel, *Graph Theory*, Sections 12.3–12.4).
 
-Tree-width is recorded as the predicate `SimpleGraph.HasTreewidthAtMost G k`, "`G` has a
-tree-decomposition all of whose bags have at most `k + 1` vertices", for `k : ℕ`. This avoids the
+For finite decomposition trees, `SimpleGraph.HasTreewidthAtMost G k` says that `G` has a
+tree-decomposition all of whose bags have at most `k + 1` vertices, for `k : ℕ`. This avoids the
 numerical convention for the graph with no vertices (whose tree-width is `-1` under the usual
 definition, as the empty bag has width `-1`): that graph satisfies `HasTreewidthAtMost G k` for
 every `k`.
+
+For nonempty graphs, `SimpleGraph.treewidth` gives a value in `ℕ∞`. Unlike `TreeDecomposition`,
+it allows infinite decomposition trees and requires each bag to be nonempty.
 
 ## Main results
 
@@ -86,9 +89,10 @@ variable {G : SimpleGraph V} (D : G.TreeDecomposition)
 def HasWidthAtMost (k : ℕ) : Prop :=
   ∀ t, (D.bag t).encard ≤ k + 1
 
-/-- A node `t₀` of the subtree of bags containing `a` that is nearest to `i` lies on a path from
-`i` to every other node of that subtree. -/
-private theorem exists_isPath_mem_support (a : V) {i t t₀ : D.ι} (ha : a ∈ D.bag t)
+/-- **Entering an occurrence subtree.** Fix a tree node and a graph vertex. Among the bags
+containing that vertex, a bag nearest the fixed node lies on the path from the fixed node to
+every bag containing the vertex. -/
+theorem exists_isPath_mem_support (a : V) {i t t₀ : D.ι} (ha : a ∈ D.bag t)
     (ha₀ : a ∈ D.bag t₀) (hmin : ∀ s, a ∈ D.bag s → D.T.dist i t₀ ≤ D.T.dist i s) :
     ∃ W : D.T.Walk i t, W.IsPath ∧ t₀ ∈ W.support := by
   classical
@@ -157,6 +161,22 @@ tree-width `-1`. For an infinite vertex type the predicate is always false, sinc
 decomposition tree is finite and the bags are finite. -/
 def HasTreewidthAtMost (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ D : G.TreeDecomposition, D.HasWidthAtMost k
+
+/-- The **treewidth** of a nonempty, possibly infinite simple graph `G` is the least natural
+number `k` admitting the following decomposition, or `∞` if no such `k` exists. A nonempty tree
+`T`, also possibly infinite, has at each node a bag of one to `k + 1` vertices of `G`. Each
+vertex occurs in at least one bag, and the nodes where it occurs induce a connected subtree of
+`T`. The endpoints of each edge occur together in some bag. The nonemptiness assumption on `G`
+restricts the domain of this convention; forming the infimum itself does not require it.
+
+Source: [J. Chalopin and V. Chepoi, *1-Safe Petri Nets and Special Cube Complexes: Equivalence
+and Applications* (arXiv:1810.03395v2, §9.2, p. 28)][chalopin2019safe] (not read; unverified). -/
+noncomputable def treewidth [_hV : Nonempty V] (G : SimpleGraph V) : ℕ∞ :=
+  ⨅ (k : ℕ) (_ : ∃ (ι : Type u) (T : SimpleGraph ι) (bag : ι → Set V),
+    T.IsTree ∧ (∀ t, (bag t).Nonempty ∧ (bag t).encard ≤ k + 1) ∧
+    -- Connectedness includes nonemptiness, so the bags cover every vertex.
+    (∀ v, (T.induce {t | v ∈ bag t}).Connected) ∧
+    ∀ v w, G.Adj v w → ∃ t, v ∈ bag t ∧ w ∈ bag t), (k : ℕ∞)
 
 /-- **Tree-width bounds are monotone.** -/
 theorem HasTreewidthAtMost.mono {G : SimpleGraph V} {k l : ℕ} (h : G.HasTreewidthAtMost k)

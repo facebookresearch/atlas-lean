@@ -69,7 +69,7 @@ example : Real.sinh (2 * ons_betaC) = 1 ∧ 0 < ons_betaC :=
 -- `β = 1` is not the critical point: `sinh 2 ≠ 1`.
 example : (1 : ℝ) ≠ ons_betaC := by
   intro h
-  have h2 := (main_critical_beta_unique 1 one_pos).mpr h
+  have h2 := (main_critical_beta_unique 1).mpr h
   have hs : (1 : ℝ) < Real.sinh 2 := by
     have h3 : (2 : ℝ) + 1 ≤ Real.exp 2 := Real.add_one_le_exp 2
     have h4 : Real.exp (-2) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)

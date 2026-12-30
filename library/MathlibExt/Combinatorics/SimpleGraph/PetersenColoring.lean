@@ -48,7 +48,7 @@ Petersen coloring maps edges between simple graphs, so this entry uses a
 Bridgelessness uses the canonical `SimpleGraph.IsBridgeless` predicate.
 
 Historical references: the registry adequacy gaps and the `PetersenMinorFourFlow.PetersenAdj` entry
-named above came from Formal-Math with the retired wanted module and do not resolve in ATLAS.
+named above came from earlier work with the retired wanted module and do not resolve in ATLAS.
 -/
 
 @[expose] public section

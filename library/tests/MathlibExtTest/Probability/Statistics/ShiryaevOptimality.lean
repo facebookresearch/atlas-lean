@@ -29,11 +29,6 @@ open scoped ENNReal
 
 namespace MathlibExtTest.Probability.Statistics.ShiryaevOptimality
 
-/-- The Kullback–Leibler divergence of the two coins is finite. -/
-theorem klDiv_biasedCoin_fairCoin_ne_top :
-    InformationTheory.klDiv biasedCoin fairCoin ≠ ∞ :=
-  InformationTheory.klDiv_ne_top biasedCoin_ac (Integrable.of_finite)
-
 /-- Raising the alarm at a fixed time is a stopping time. -/
 theorem isStoppingTime_const_time (n : ℕ) :
     IsStoppingTime (observationFiltration Bool) (fun _ : ℕ → Bool => (n : WithTop ℕ)) :=
@@ -60,8 +55,8 @@ example {ρ : ℝ} (hρ₀ : 0 < ρ) (hρ₁ : ρ < 1) {A : ℝ} (hA₀ : 0 < A)
     averageDetectionDelay fairCoin biasedCoin ρ hρ₀ hρ₁.le
         (shiryaevTime fairCoin biasedCoin biasedCoin_ac fairCoin_ac ρ hρ₀ hρ₁.le A) ≤
       averageDetectionDelay fairCoin biasedCoin ρ hρ₀ hρ₁.le (fun _ => (n : WithTop ℕ)) :=
-  shiryaevTime_optimal biasedCoin_ac fairCoin_ac fairCoin_ne_biasedCoin
-    klDiv_biasedCoin_fairCoin_ne_top hρ₀ hρ₁ hA₀ hA₁ rfl (isStoppingTime_const_time n) hn
+  shiryaevTime_optimal biasedCoin_ac fairCoin_ac hρ₀ hρ₁ hA₀ hA₁ rfl
+    (isStoppingTime_const_time n) hn
 
 /-- An alarm that is never raised has false-alarm probability `0`, so the theorem applies to it
 (its average detection delay is `∞`). -/
@@ -69,8 +64,7 @@ example {ρ : ℝ} (hρ₀ : 0 < ρ) (hρ₁ : ρ < 1) {A : ℝ} (hA₀ : 0 < A)
     averageDetectionDelay fairCoin biasedCoin ρ hρ₀ hρ₁.le
         (shiryaevTime fairCoin biasedCoin biasedCoin_ac fairCoin_ac ρ hρ₀ hρ₁.le A) ≤
       averageDetectionDelay fairCoin biasedCoin ρ hρ₀ hρ₁.le (fun _ => (⊤ : WithTop ℕ)) := by
-  refine shiryaevTime_optimal biasedCoin_ac fairCoin_ac fairCoin_ne_biasedCoin
-    klDiv_biasedCoin_fairCoin_ne_top hρ₀ hρ₁ hA₀ hA₁ rfl isStoppingTime_top ?_
+  refine shiryaevTime_optimal biasedCoin_ac fairCoin_ac hρ₀ hρ₁ hA₀ hA₁ rfl isStoppingTime_top ?_
   have h0 : falseAlarmProb fairCoin biasedCoin ρ hρ₀ hρ₁.le (fun _ => (⊤ : WithTop ℕ)) = 0 := by
     simp [falseAlarmProb]
   rw [h0]

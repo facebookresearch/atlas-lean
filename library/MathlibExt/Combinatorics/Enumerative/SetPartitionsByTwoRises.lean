@@ -361,15 +361,6 @@ private theorem sub_single0_eval1 (d : Fin 2 →₀ ℕ) :
   have hne : (0 : Fin 2) ≠ 1 := by decide
   rw [Finsupp.single_eq_of_ne' hne, Nat.sub_zero]
 
-private theorem sub_single1_eval0 (d : Fin 2 →₀ ℕ) :
-    (d - Finsupp.single (1 : Fin 2) (1 : ℕ)) 0 = d 0 := by
-  rw [Finsupp.tsub_apply]
-  have hne : (1 : Fin 2) ≠ 0 := by decide
-  rw [Finsupp.single_eq_of_ne' hne, Nat.sub_zero]
-
-private theorem sub_single1_eval1 (d : Fin 2 →₀ ℕ) :
-    (d - Finsupp.single (1 : Fin 2) (1 : ℕ)) 1 = d 1 - 1 := by
-  rw [Finsupp.tsub_apply, Finsupp.single_eq_same]
 
 private theorem sub_add_single_eval0 (d : Fin 2 →₀ ℕ) :
     (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +

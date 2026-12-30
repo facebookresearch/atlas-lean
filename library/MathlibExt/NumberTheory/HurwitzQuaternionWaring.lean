@@ -927,17 +927,6 @@ private theorem w0_pos_eq :
       Quaternion.imJ_add, Quaternion.imK_add]
   all_goals norm_num
 
-private theorem tmp_test : (⟨-1/2, 1/2, 1/2, 1/2⟩ : Quaternion ℚ) ^ 2 +
-    (⟨-1/2, 1/2, 1/2, 1/2⟩ : Quaternion ℚ) + 1 = 0 := by
-  refine Quaternion.ext _ _ ?_ ?_ ?_ ?_ <;>
-    simp only [Quaternion.re_add, Quaternion.imI_add, Quaternion.imJ_add,
-      Quaternion.imK_add, Quaternion.re_one, Quaternion.imI_one,
-      Quaternion.imJ_one, Quaternion.imK_one, Quaternion.re_zero,
-      Quaternion.imI_zero, Quaternion.imJ_zero, Quaternion.imK_zero,
-      pow_two, Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul,
-      Quaternion.imK_mul]
-  all_goals norm_num
-
 private theorem hurwitz_intCast (n : ℤ) : IsHurwitz (n : Quaternion ℚ) := by
   refine Or.inl ⟨n, 0, 0, 0, ?_, ?_, ?_, ?_⟩
   · rw [← Quaternion.coe_intCast, Quaternion.re_coe]

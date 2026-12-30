@@ -14,15 +14,11 @@ so perturbation data on observed species identify the Schur complement $\tilde A
 
 **Proposition (effective network).** If $\tilde A_{ij} \ne 0$, then in the full network either there is a direct regulation $j \to i$ between observed species, or there is a path from observed species $j$ to observed species $i$ whose interior vertices are all unobserved. The converse fails: contributions of several such paths can cancel, and $\tilde A$ determines neither $A,B,C,D$ nor the number $M$ of unobserved species.
 
-## Expansion
+## Remarks
 
-Lemma: suppose there is no path from $j$ to $i \ne j$. Let $J$ be the set of vertices reachable from $j$ (so $j\in J$, $i\notin J$) and $I$ its complement. No edge leaves $J$ towards $I$, so after reordering $W = \begin{pmatrix} W_J & W_{J,I}\\ 0 & W_I\end{pmatrix}$ in block form with rows and columns indexed by $(J, I)$. Since $\det W = \det W_J \det W_I$, both diagonal blocks are invertible and
+The source's claims beyond the statement above.
 
-$$W^{-1} = \begin{pmatrix} W_J^{-1} & -W_J^{-1}W_{J,I}W_I^{-1}\\ 0 & W_I^{-1}\end{pmatrix},$$
-
-whose $(I, J)$ block is zero; in particular $(W^{-1})_{ij} = 0$.
-
-Proposition: $\tilde A_{ij} = A_{ij} - \sum_{k,l} B_{ik}(D^{-1})_{kl}C_{lj}$. A nonzero summand needs an edge from observed $j$ to unobserved $l$ ($C_{lj}\ne 0$), a path inside the unobserved subnetwork from $l$ to $k$ (by the lemma applied to $W = D$), and an edge from $k$ to observed $i$ ($B_{ik} \ne 0$). If no such path and no direct edge exist, every term vanishes. Sparse Bayesian network inference from perturbation experiments therefore recovers this effective network.
+Steinke, Seeger and Tsuda, section *Unobserved variables* (not read; unverified): sparse Bayesian inference from perturbation data targets the effective network $\tilde A$, not the direct interactions $A$.
 
 ## Sources
 

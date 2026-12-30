@@ -5,3 +5,7 @@ These pages cover Lipschitz approximations of Sobolev functions that preserve va
 - [Bounded Lipschitz extension from a maximal sublevel set](bounded-lipschitz-extension-from-a-maximal-sublevel-set.md)
 - [Strong Sobolev approximation with small disagreement](strong-sobolev-approximation-with-small-disagreement.md)
 - [Whitney-average truncation on the gradient superlevel set](whitney-average-truncation-on-the-gradient-superlevel-set.md)
+- [Comparison of a Whitney average with a nearby good point](comparison-of-a-whitney-average-with-a-nearby-good-point.md)
+- [Partition cancellation in a two-point Whitney difference](partition-cancellation-in-a-two-point-whitney-difference.md)
+- [Concentric ball averages at a Lebesgue point](concentric-ball-averages-at-a-lebesgue-point.md)
+- [Centered sharp maximal bound by the gradient maximal function](centered-sharp-maximal-bound-by-the-gradient-maximal-function.md)

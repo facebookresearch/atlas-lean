@@ -192,11 +192,6 @@ private lemma re_exp_I_mul (t : ℝ) :
   simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero]
 
-private lemma im_exp_I_mul (t : ℝ) :
-    (Complex.exp (Complex.I * (t : ℂ))).im = Real.sin t := by
-  rw [exp_I_mul_ofReal]
-  simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_add]
 
 private lemma edge_of_rho_zero {y phi : ℝ} (hy : 0 ≤ y ∧ y ≤ 1)
     (hphi : -Real.pi < phi ∧ phi ≤ Real.pi)

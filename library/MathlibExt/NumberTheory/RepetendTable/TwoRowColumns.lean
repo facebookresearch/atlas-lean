@@ -162,7 +162,7 @@ theorem repetend_columns_ne_of_card_two_of_three (n : ℕ) :
       (b' : ℤ) * (b ^ (2 * j) % n : ℕ) - (b ^ (2 * (j + 1)) % n : ℕ) -
         (b : ℤ) * (b ^ j % n : ℕ) + (b ^ (j + 1) % n : ℕ) := by
     simpa only [D, r, b', Nat.one_mul, pow_one, Nat.mod_eq_of_lt hbn] using
-      repetend_digit_sub_eq n b 1 2 j j (by omega) hbC
+      repetend_digit_sub_eq n b 1 2 j j (by omega)
   have hnZ : (n : ℤ) ≠ 0 := by omega
   have hD2 : D 2 = 0 := by
     have h := hdiff 2
@@ -266,31 +266,31 @@ public theorem repetend_columns_ne_of_card_two_of_four (n : ℕ) :
     rw [← ZMod.natCast_eq_natCast_iff', Nat.cast_pow, Nat.cast_pow, hcCast, ← pow_mul, ← hbOrd,
       pow_mod_orderOf]
   let d (a k : ℕ) : ℤ := (a ^ (k + 1) / n % a : ℕ)
-  have step (a k : ℕ) (ha : a < n) (hcop : Nat.Coprime a n) :
+  have step (a k : ℕ) (ha : a < n) :
       (n : ℤ) * d a k = (a : ℤ) * (a ^ k % n : ℕ) - (a ^ (k + 1) % n : ℕ) := by
-    have h := repetend_digit_sub_eq n a 1 1 0 k (by omega) hcop
+    have h := repetend_digit_sub_eq n a 1 1 0 k (by omega)
     dsimp only at h
     simpa only [d, Nat.mul_one, Nat.one_mul, Nat.mul_zero, pow_zero, pow_one, zero_add,
       Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt ha, Nat.div_eq_of_lt ha, Nat.zero_mod, Nat.cast_zero,
       Nat.cast_one, sub_zero, mul_one, sub_add_cancel] using h
   have hb1 : (n : ℤ) * d b 1 = (b : ℤ) ^ 2 - r := by
-    simpa only [pow_one, Nat.mod_eq_of_lt hbN, ← pow_two] using step b 1 hbN hbCop
+    simpa only [pow_one, Nat.mod_eq_of_lt hbN, ← pow_two] using step b 1 hbN
   have hc1 : (n : ℤ) * d c 1 = (c : ℤ) ^ 2 - r := by
-    have h := step c 1 hcN hcCop
+    have h := step c 1 hcN
     rw [show 1 + 1 = 2 by rfl, hcPow 2] at h
     simpa only [pow_one, Nat.mod_eq_of_lt hcN, ← pow_two] using h
-  have hb2 : (n : ℤ) * d b 2 = (b : ℤ) * r - c := step b 2 hbN hbCop
+  have hb2 : (n : ℤ) * d b 2 = (b : ℤ) * r - c := step b 2 hbN
   have hc2 : (n : ℤ) * d c 2 = (c : ℤ) * r - b := by
-    have h := step c 2 hcN hcCop
+    have h := step c 2 hcN
     rw [show 2 + 1 = 3 by rfl, hcPow 2, hcPow 3,
       show 3 * 2 % 4 = 2 by decide, show 3 * 3 % 4 = 1 by decide] at h
     simpa only [pow_one, Nat.mod_eq_of_lt hbN] using h
   have hb3 : (n : ℤ) * d b 3 = (b : ℤ) * c - 1 := by
-    have h := step b 3 hbN hbCop
+    have h := step b 3 hbN
     rw [show 3 + 1 = 4 by rfl, hbPow 4, show 4 % 4 = 0 by decide] at h
     simpa only [pow_zero, Nat.mod_eq_of_lt hn, Nat.cast_one] using h
   have hc3 : (n : ℤ) * d c 3 = (c : ℤ) * b - 1 := by
-    have h := step c 3 hcN hcCop
+    have h := step c 3 hcN
     rw [show 3 + 1 = 4 by rfl, hcPow 3, hcPow 4,
       show 3 * 3 % 4 = 1 by decide, show 3 * 4 % 4 = 0 by decide] at h
     simpa only [pow_zero, pow_one, Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt hbN, Nat.cast_one] using h

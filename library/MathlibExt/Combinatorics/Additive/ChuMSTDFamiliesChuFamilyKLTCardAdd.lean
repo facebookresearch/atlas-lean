@@ -73,15 +73,15 @@ private theorem grid_inj {d l : ℕ} (hd : 2 ≤ d)
   have hsecond : a.2 = b.2 := offset_inj hd ha hb (by rw [hfirst] at he; omega)
   exact Prod.ext hfirst hsecond
 
-private theorem block_point {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t)
+private theorem block_point {k l t : ℕ}
     (i j : ℕ) (hi : i ≤ l) (hj : j < t) :
     ((4 * (((k + 1) * l + 1) * j + (k + 1) * i + 1) : ℕ) : ℤ) ∈
       chuFamilyKLT k l t := by
-  convert chuFamilyKLT_mem_block_starts hk hl ht i j hi hj using 1
+  convert chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) i j hi hj using 1
   push_cast
   ring
 
-private theorem boundary_point {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t)
+private theorem boundary_point {k l t : ℕ}
     (j : ℕ) (hj : j ≤ t) :
     ((4 * (((k + 1) * l + 1) * j) : ℕ) : ℤ) ∈ chuFamilyKLT k l t := by
   cases j with
@@ -90,16 +90,16 @@ private theorem boundary_point {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 <
     cases t <;> simp [chuFamilyKLT, List.replicate_succ, List.flatten_cons,
       List.append_assoc, setOfConsecutiveDifferences_cons]
   | succ j =>
-    convert block_point hk hl ht l j le_rfl (by omega) using 1
+    convert block_point (k := k) (l := l) (t := t) l j le_rfl (by omega) using 1
 
-private theorem head_point {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t)
+private theorem head_point {k l t : ℕ}
     (j : ℕ) (hj : j ≤ t) :
     ((4 * (((k + 1) * l + 1) * j + 1) : ℕ) : ℤ) ∈ chuFamilyKLT k l t := by
   by_cases h : j < t
-  · simpa using block_point hk hl ht 0 j (by omega) h
+  · simpa using block_point (k := k) (l := l) (t := t) 0 j (by omega) h
   · have hje : j = t := by omega
     subst j
-    convert (chuFamilyKLT_mem hk hl ht).2.2 using 1
+    convert (chuFamilyKLT_mem (k := k) (l := l) (t := t)).2.2 using 1
     push_cast
     ring
 
@@ -107,7 +107,7 @@ private theorem split_index {t q : ℕ} (hq : q < 2 * t) :
     ∃ a b : ℕ, a ≤ t ∧ b < t ∧ a + b = q := by
   refine ⟨min q t, q - min q t, ?_, ?_, ?_⟩ <;> omega
 
-private theorem zero_grid_mem {k l t q p : ℕ} (hk : 0 < k) (hl : 0 < l)
+private theorem zero_grid_mem {k l t q p : ℕ}
     (ht : 0 < t) (hq : q < 2 * t) :
     ((4 * ((((k + 1) * l + 1) * q) +
       (if p < 2 * l then (k + 1) * (p / 2 + 1) + 1 + p % 2
@@ -118,14 +118,14 @@ private theorem zero_grid_mem {k l t q p : ℕ} (hk : 0 < k) (hl : 0 < l)
   obtain ⟨a, b, ha, hb, hab⟩ := split_index hq
   split_ifs with h
   · have hi : p / 2 + 1 ≤ l := by omega
-    have hs := block_point hk hl ht (p / 2 + 1) b hi hb
+    have hs := block_point (k := k) (l := l) (t := t) (p / 2 + 1) b hi hb
     have hm : p % 2 = 0 ∨ p % 2 = 1 := by omega
     rcases hm with hm | hm
-    · convert Finset.add_mem_add (boundary_point hk hl ht a ha) hs using 1
+    · convert Finset.add_mem_add (boundary_point (k := k) (l := l) (t := t) a ha) hs using 1
       norm_cast
       rw [hm, ← hab]
       ring
-    · convert Finset.add_mem_add (head_point hk hl ht a ha) hs using 1
+    · convert Finset.add_mem_add (head_point (k := k) (l := l) (t := t) a ha) hs using 1
       norm_cast
       rw [hm, ← hab]
       ring
@@ -135,23 +135,25 @@ private theorem zero_grid_mem {k l t q p : ℕ} (hk : 0 < k) (hl : 0 < l)
     have ha : a ≤ t := by dsimp [a]; omega
     have hb : b ≤ t := by dsimp [a, b]; omega
     have hab : a + b = q + 1 := by dsimp [a, b]; omega
-    convert Finset.add_mem_add (head_point hk hl ht a ha) (head_point hk hl ht b hb)
+    convert Finset.add_mem_add (head_point (k := k) (l := l) (t := t) a ha)
+      (head_point (k := k) (l := l) (t := t) b hb)
       using 1
     norm_cast
     convert congrArg (fun x : ℕ => 4 * (((k + 1) * l + 1) * x + 2)) hab.symm
       using 1
     ring
 
-/-- **Lower bound for the sumset of the Chu family set.** Let $k$, $l$, $t$ be positive integers
-and let $A \subseteq \mathbb{Z}$ be the Chu family set with parameters $k$, $l$, $t$. Then
-$|A + A| \ge 11 + 6klt + 10lt + 8t$.
+/-- **Lower bound for the sumset of the Chu family set.** Let $k$ and $t$ be positive integers,
+let $l$ be a natural number, and let $A \subseteq \mathbb{Z}$ be the Chu family set with parameters
+$k$, $l$, $t$. Then $|A + A| \ge 11 + 6klt + 10lt + 8t$.
 
 Together with $|A - A| = 11 + 6klt + 8lt + 8t$ (Theorem 6), this shows that $A$ is sum-dominated
-(MSTD): $|A + A| > |A - A|$.
+(MSTD) whenever $l > 0$: $|A + A| > |A - A|$. Kumar, Mohan, and Pandey (Theorem 7) assume
+$k, l, t > 0$; the case $l = 0$ is derived here.
 
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Theorem 7 (`integers-2024-A32-thm-7`). -/
-public theorem chuFamilyKLT_card_add {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t) :
+public theorem chuFamilyKLT_card_add {k l t : ℕ} (hk : 0 < k) (ht : 0 < t) :
     11 + 6 * k * l * t + 10 * l * t + 8 * t ≤ (chuFamilyKLT k l t + chuFamilyKLT k l t).card := by
   classical
   let T := t * (k * l + l + 1)
@@ -206,15 +208,15 @@ public theorem chuFamilyKLT_card_add {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht
     | inl i =>
       cases i with
       | inl i =>
-        have hzero := boundary_point hk hl ht 0 (by omega)
-        have hfour := head_point hk hl ht 0 (by omega)
+        have hzero := boundary_point (k := k) (l := l) (t := t) 0 (by omega)
+        have hfour := head_point (k := k) (l := l) (t := t) 0 (by omega)
         fin_cases i
         · simpa [f, z] using Finset.add_mem_add hzero hzero
         · simpa [f, z] using Finset.add_mem_add hzero hfour
         · simpa [f, z] using Finset.add_mem_add hfour hfour
-      | inr i => exact zero_grid_mem hk hl ht i.1.isLt
+      | inr i => exact zero_grid_mem (k := k) (l := l) ht i.1.isLt
     | inr i =>
-      obtain ⟨h₁₂, h₃⟩ := chuFamilyKLT_mem_add hk hl ht
+      obtain ⟨h₁₂, h₃⟩ := chuFamilyKLT_mem_add (k := k) (l := l) (t := t)
       cases i with
       | inl p =>
         have hi : p.1.val ≤ 2 + 2 * (t * (k * l + l + 1)) := by

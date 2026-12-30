@@ -8,7 +8,7 @@ with a time scale $M_N\to\infty$ (generations per unit of time; any state scalin
 
 1. the laws of $X^N$ in the [Skorokhod space](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md) $D([0,T],E)$ are tight, and $X^N_0\Rightarrow\mu$;
 2. every subsequential limit in law of $(X^N)$ solves the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) on $[0,T]$;
-3. the $(A,\mu)$ martingale problem has at most one solution in $D([0,T],E)$ (in law), for instance by [duality](uniqueness-of-martingale-problems-by-duality.md).
+3. the $(A,\mu)$ martingale problem has at most one solution in $D([0,T],E)$ (in law), for instance by [duality](uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md).
 
 Then $X^N\Rightarrow X$ in $D([0,T],E)$, where $X$ is the unique solution. If the laws of $X^N$ are C-tight, $X$ has continuous paths.
 

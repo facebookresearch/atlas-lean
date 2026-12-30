@@ -26,7 +26,23 @@
 - [Tree-shaped admixture graph](is-tree.md)
 - [Visit probabilities on a tree are zero or one](visit-eq-zero-or-one.md)
 - [Lineage weights on a tree are zero or one](weight-eq-zero-or-one.md)
-- [Donor-edge ancestry under repeated pulses and its constant-rate limit](continuous-gene-flow-as-limits-of-pulse-graphs.md)
+
+## Repeated pulses
+
+Trace a recipient lineage towards the root. A pulse lets it switch to the donor line;
+there is no switch back. The edge out of the oldest donor records whether it ever
+switched. By contrast, [every lineage reaches the root](visit-root.md), including
+one that stayed on the recipient line throughout.
+
+- [Admixture graph of repeated pulses](pulse-graph.md)
+- [Donor-edge weight after repeated pulses](donor-weight.md)
+- [Exact donor ancestry and its constant-rate limit](donor-weight-eq-and-tendsto.md)
+
+Take donor nodes $B_i$, recipient nodes $A_i$ and the same donor proportion
+$m\in[0,1]$ at each pulse.
+The limit scales the pulse size and the number of opportunities together.
+Comparing [drift models](drift-model.md) would also require specifying edge lengths
+and tracking contributions along both lines; the comparison here is only of donor ancestry.
 
 ## The routing kernel
 

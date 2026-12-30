@@ -124,10 +124,10 @@ public theorem tsum_fibPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) {k m : �
       rw [tsum_mul_left]
       have hm' : 0 < 2 * m := by omega
       by_cases ho : Odd k
-      · rw [show d = 1 by simp [d, ho], tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl) ho hm']
+      · rw [show d = 1 by simp [d, ho], tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl) hm']
         simp only [ite_eq_left ho]
       · rw [show d = 2 by simp [d, ho],
-          tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl) (Nat.not_odd_iff_even.mp ho) hm']
+          tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl) hm']
         simp only [ite_eq_right ho]
 
 end MetaMathlibExt

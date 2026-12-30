@@ -155,7 +155,7 @@ private theorem complete_unit (A : Type) [CommRing A] (x : A)
   refine ⟨a.down, ?_⟩
   exact congrArg ULift.down ha
 
-private theorem complete_le_jacobson (A : Type) [CommRing A] (I : Ideal A)
+public theorem complete_le_jacobson (A : Type) [CommRing A] (I : Ideal A)
     (h : IsCompleteRing A I) : I ≤ Ring.jacobson A := by
   intro x hx
   rw [Ring.mem_jacobson_iff]
@@ -236,7 +236,7 @@ private theorem prime_notMem_deltaIdeal (p : ℕ) [Fact p.Prime] (A : Type) [Com
       omega)
   exact hm ((Ideal.eq_top_iff_one m).mpr (by simpa using m.add_mem hd hpow))
 
-private theorem exists_delta_notMem (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
+public theorem exists_delta_notMem (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
     [DeltaRing p A] (K m : Ideal A) (hm : m ≠ ⊤) (hp : (p : A) ∈ m)
     (hK : K ≤ m) (hprime : (p : A) ∈ K ⊔ K.map (DeltaRing.frobenius p A)) :
     ∃ a ∈ K, DeltaRing.delta p a ∉ m := by
@@ -292,7 +292,7 @@ private theorem proper_subideal_le_maximal_mul (A : Type) [CommRing A] [IsLocalR
   exact Ideal.mul_mem_mul ((IsLocalRing.mem_maximalIdeal c).mpr hcu)
     (hJ.symm ▸ Ideal.subset_span (Set.mem_singleton e))
 
-private theorem rigidity_from_jacobson (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
+public theorem rigidity_from_jacobson (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
     [DeltaRing p A] (K J : Ideal A) (hK : K ≤ J) (hJ : IsCartierIdeal J)
     (hJac : completionIdeal p J ≤ Ring.jacobson A)
     (hprime : (p : A) ∈ K ⊔ K.map (DeltaRing.frobenius p A)) : K = J := by

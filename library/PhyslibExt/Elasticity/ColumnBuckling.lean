@@ -364,42 +364,6 @@ theorem clampedFree_eigenpair {EI L : ℝ} (hEI : 0 < EI) (hL : 0 < L) :
 
 /-! ## C. The pinned-pinned energy threshold -/
 
-private theorem aux_cos_double {L : ℝ} (hL : 0 < L) :
-    (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L))) = 0 := by
-  have hLne : L ≠ 0 := ne_of_gt hL
-  have h2pine : (2 : ℝ) * Real.pi ≠ 0 := ne_of_gt (by linarith [Real.pi_pos])
-  set k : ℝ := 2 * Real.pi / L with hk
-  have hkne : k ≠ 0 := by rw [hk]; exact div_ne_zero h2pine hLne
-  have harg : ∀ x : ℝ, 2 * (Real.pi * x / L) = k * x := by
-    intro x; rw [hk]; field_simp
-  simp_rw [harg]
-  have hφ : ∀ x : ℝ, HasDerivAt (fun y : ℝ => k * y) k x := fun x => by
-    simpa using (hasDerivAt_id x).const_mul k
-  have hF : ∀ x ∈ Set.uIcc (0 : ℝ) L,
-      HasDerivAt (fun y => Real.sin (k * y)) (Real.cos (k * x) * k) x := by
-    intro x _
-    exact HasDerivAt.sin (hφ x)
-  have hlin : ContinuousOn (fun y : ℝ => k * y) (Set.uIcc 0 L) :=
-    continuousOn_id.const_mul k
-  have hcos : ContinuousOn (fun y => Real.cos (k * y)) (Set.uIcc 0 L) :=
-    Real.continuous_cos.comp_continuousOn hlin
-  have hcont : ContinuousOn (fun y => Real.cos (k * y) * k) (Set.uIcc 0 L) :=
-    hcos.mul_const k
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hF hcont.intervalIntegrable
-  have hkL : k * L = 2 * Real.pi := by rw [hk]; field_simp
-  have hsin2pi : Real.sin (2 * Real.pi) = 0 := by
-    simp [Real.sin_two_mul, Real.sin_pi]
-  have hbound : Real.sin (k * L) - Real.sin (k * 0) = 0 := by
-    rw [hkL, hsin2pi, mul_zero, Real.sin_zero, sub_zero]
-  rw [hbound] at hFTC
-  have hmul : (∫ y in (0 : ℝ)..L, Real.cos (k * y) * k)
-      = (∫ y in (0 : ℝ)..L, Real.cos (k * y)) * k :=
-    intervalIntegral.integral_mul_const k _
-  have hzero : (∫ y in (0 : ℝ)..L, Real.cos (k * y)) * k = 0 := by
-    simp only [← hmul]
-    exact hFTC
-  exact (mul_eq_zero.mp hzero).resolve_right hkne
-
 /-- For `L > 0`, substituting `y = πx / L` turns an integral over `[0, L]` into
 `L / π` times an integral over `[0, π]`. -/
 private theorem aux_integral_comp_pi_div {L : ℝ} (hL : 0 < L) (f : ℝ → ℝ) :
@@ -801,12 +765,11 @@ theorem integral_pinnedMode_curvature_sq {L : ℝ} (hL : 0 < L) :
 
 /-- At the critical load `P = π^2 * EI / L^2`, the quadratic energy
 of the pinned sine mode is exactly zero. -/
-theorem pinnedMode_energy_eq_zero {EI L : ℝ} (hEI : 0 < EI)
+theorem pinnedMode_energy_eq_zero {EI L : ℝ}
     (hL : 0 < L) :
     EI * (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) -
       (Real.pi ^ 2 * EI / L ^ 2) * (∫ x in (0 : ℝ)..L,
         (deriv (pinnedMode L) x) ^ 2) = 0 := by
-  have _pos := hEI
   rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
   have hLne : L ≠ 0 := ne_of_gt hL
   field_simp
@@ -814,11 +777,10 @@ theorem pinnedMode_energy_eq_zero {EI L : ℝ} (hEI : 0 < EI)
 
 /-- Above the critical load, the quadratic energy of the pinned
 sine mode is strictly negative. -/
-theorem pinnedMode_energy_neg {EI L P : ℝ} (hEI : 0 < EI)
+theorem pinnedMode_energy_neg {EI L P : ℝ}
     (hL : 0 < L) (hP : Real.pi ^ 2 * EI / L ^ 2 < P) :
     EI * (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) -
       P * (∫ x in (0 : ℝ)..L, (deriv (pinnedMode L) x) ^ 2) < 0 := by
-  have _pos := hEI
   rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
   have hLne : L ≠ 0 := ne_of_gt hL
   have hL2 : (0 : ℝ) < L / 2 := by linarith

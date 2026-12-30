@@ -19,24 +19,27 @@ import Mathlib.Order.Interval.Finset.Nat
 
 At each positive integer `p` prescribe the simple principal part `P_p(z) = -p / (z - p)`. However
 the poles are grouped into finite blocks, the series of the block sums diverges at every real
-point other than a pole: for `p > |x|` the terms are `P_p(x) = p / (p - x) > 1/2`, so the block
-sums cannot tend to zero. Corrections to the principal parts, as in the Mittag-Leffler theorem,
+point: for `p > |x|` the terms are `P_p(x) = p / (p - x) > 1/2`, so the block sums cannot tend
+to zero. (At a pole `x = p` the term `P_p(x)` is Lean's junk value `-p / 0 = 0`, which does not
+affect the argument.) Corrections to the principal parts, as in the Mittag-Leffler theorem,
 cannot be dispensed with.
 
 ## Main results
 
 * `principalPart_single_zero_neg`: the principal part at `s` with coefficient `-s` at `(z - s)⁻¹`
   and `0` at the other powers is `z ↦ -s / (z - s)`.
-* `not_orderedHasSum_re_sum_principalPart`: for blocks `B j` whose range partitions the positive
-  integers and a real `x` that is not a positive integer, the real block sums
+* `not_orderedHasSum_re_sum_principalPart`: for blocks `B j` such that every positive integer
+  lies in exactly one set of the range, and any real `x`, the real block sums
   `∑ p ∈ B j, P_p(x)` have no sum in order.
 * `not_tendsto_sum_sum_principalPart`: the complex block sums, added in order, converge to no
   complex number.
 
 ## Implementation notes
 
-The blocks are given as a map `B : ℕ → Finset ℕ+` whose range is a partition of `ℕ+` in the sense
-of `Setoid.IsPartition`; a block may occur more than once in the enumeration. Divergence is
+The blocks are given as a map `B : ℕ → Finset ℕ+` such that every positive integer lies in exactly
+one set of its range: the covering half of `Setoid.IsPartition`, without its requirement that the
+blocks be nonempty (a partition gives this hypothesis by `Setoid.IsPartition.2`). A block may
+occur more than once in the enumeration, and empty blocks are allowed. Divergence is
 contradicted through `RiemannRearrangementWanted.orderedHasSum_tendsto_zero`.
 
 ## References
@@ -67,24 +70,24 @@ theorem principalPart_single_zero_neg (s z : ℂ) :
 
 /-- **Simple principal parts that no grouping can sum.** At each positive integer $p$ take the
 principal part $P_p(z) = -p/(z - p)$. Let $B_0, B_1, \ldots$ be finite sets of positive integers
-whose range is a partition of the positive integers into nonempty disjoint blocks (a block may be
-listed more than once), and let $x$ be a real number that is not a positive integer. Then the
-series of real block sums $\sum_j \sum_{p \in B_j} P_p(x)$ does not converge in order.
+such that every positive integer lies in exactly one of the distinct sets $B_j$ (a block may be
+listed more than once, and empty blocks are allowed), and let $x$ be a real number. Then the
+series of real block sums $\sum_j \sum_{p \in B_j} P_p(x)$ does not converge in order. At a pole
+$x = p$ the term $P_p(x)$ is read as $-p/0 = 0$.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field* (§9.4,
-Example 9.4.3, p. 219)][lebl2026gcca], for positive real $x$ that is not an integer and an
-enumeration of the blocks; the statement for every real $x$ other than a positive integer and for
-enumerations that may repeat a block is derived here. -/
+Example 9.4.3, p. 219)][lebl2026gcca]. Lebl's example, for positive real $x$ that is not an integer
+and an enumeration of nonempty disjoint blocks partitioning the positive integers, is a special
+case; the statement for every real $x$ and for enumerations that may repeat a block or contain
+empty blocks is derived here. -/
 theorem not_orderedHasSum_re_sum_principalPart {B : ℕ → Finset ℕ+}
-    (hB : Setoid.IsPartition (Set.range fun j => (B j : Set ℕ+))) {x : ℝ}
-    (hx : ∀ p : ℕ+, x ≠ (p : ℕ)) (a : ℝ) :
+    (hB : ∀ q : ℕ+, ∃! b, b ∈ Set.range (fun j => (B j : Set ℕ+)) ∧ q ∈ b) {x : ℝ} (a : ℝ) :
     ¬ OrderedHasSum (fun j => (∑ p ∈ B j,
       principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) x).re) a := by
   intro h
-  -- At a real point the principal parts are the real numbers `p / (p - x)`.
+  -- At a real point the principal parts are the real numbers `p / (p - x)` (both `0` at a pole).
   have hP (p : ℕ+) : (principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) x).re =
       ((p : ℕ) : ℝ) / (((p : ℕ) : ℝ) - x) := by
-    have hne : ((p : ℕ) : ℝ) - x ≠ 0 := sub_ne_zero.2 (hx p).symm
     rw [principalPart_single_zero_neg,
       show -((p : ℕ) : ℂ) / ((x : ℂ) - ((p : ℕ) : ℂ)) =
         ((((p : ℕ) : ℝ) / (((p : ℕ) : ℝ) - x) : ℝ) : ℂ) by
@@ -93,12 +96,12 @@ theorem not_orderedHasSum_re_sum_principalPart {B : ℕ → Finset ℕ+}
     exact Complex.ofReal_re _
   -- Each block has an index.
   have hidx (q : ℕ+) : ∃ j, q ∈ B j := by
-    obtain ⟨b, ⟨⟨j, rfl⟩, hq⟩, -⟩ := hB.2 q
+    obtain ⟨b, ⟨⟨j, rfl⟩, hq⟩, -⟩ := hB q
     exact ⟨j, hq⟩
   choose idx hidx using hidx
   -- Two indices whose blocks share an element carry the same block.
   have huniq {q : ℕ+} {j j' : ℕ} (hj : q ∈ B j) (hj' : q ∈ B j') : (B j : Set ℕ+) = B j' :=
-    (hB.2 q).unique ⟨⟨j, rfl⟩, hj⟩ ⟨⟨j', rfl⟩, hj'⟩
+    (hB q).unique ⟨⟨j, rfl⟩, hj⟩ ⟨⟨j', rfl⟩, hj'⟩
   -- The terms tend to zero, so from some index on they are below `1/2`.
   obtain ⟨J, hJ⟩ := eventually_atTop.1 ((orderedHasSum_tendsto_zero _ a h).eventually
     (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
@@ -148,21 +151,22 @@ theorem not_orderedHasSum_re_sum_principalPart {B : ℕ → Finset ℕ+}
 
 /-- **Simple principal parts that no grouping can sum, as complex series.** At each positive
 integer $p$ take the principal part $P_p(z) = -p/(z - p)$. Let $B_0, B_1, \ldots$ be finite sets of
-positive integers whose range is a partition of the positive integers into nonempty disjoint
-blocks, and let $x$ be a real number that is not a positive integer. Then the partial sums
-$\sum_{j < N} \sum_{p \in B_j} P_p(x)$ converge to no complex number.
+positive integers such that every positive integer lies in exactly one of the distinct sets $B_j$
+(a block may be listed more than once, and empty blocks are allowed), and let $x$ be a real
+number. Then the partial sums $\sum_{j < N} \sum_{p \in B_j} P_p(x)$ converge to no complex
+number. At a pole $x = p$ the term $P_p(x)$ is read as $-p/0 = 0$.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field* (§9.4,
-Example 9.4.3, p. 219)][lebl2026gcca], for positive real $x$ that is not an integer and an
-enumeration of the blocks; the statement for every real $x$ other than a positive integer and for
-enumerations that may repeat a block is derived here. -/
+Example 9.4.3, p. 219)][lebl2026gcca]. Lebl's example, for positive real $x$ that is not an integer
+and an enumeration of nonempty disjoint blocks partitioning the positive integers, is a special
+case; the statement for every real $x$ and for enumerations that may repeat a block or contain
+empty blocks is derived here. -/
 theorem not_tendsto_sum_sum_principalPart {B : ℕ → Finset ℕ+}
-    (hB : Setoid.IsPartition (Set.range fun j => (B j : Set ℕ+))) {x : ℝ}
-    (hx : ∀ p : ℕ+, x ≠ (p : ℕ)) (c : ℂ) :
+    (hB : ∀ q : ℕ+, ∃! b, b ∈ Set.range (fun j => (B j : Set ℕ+)) ∧ q ∈ b) {x : ℝ} (c : ℂ) :
     ¬ Tendsto (fun N => ∑ j ∈ Finset.range N, ∑ p ∈ B j,
       principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) x) atTop (𝓝 c) := by
   intro h
-  refine not_orderedHasSum_re_sum_principalPart hB hx c.re
+  refine not_orderedHasSum_re_sum_principalPart hB (x := x) c.re
     (((Complex.continuous_re.tendsto c).comp h).congr fun N => ?_)
   simp only [Function.comp_apply, Complex.re_sum]
 

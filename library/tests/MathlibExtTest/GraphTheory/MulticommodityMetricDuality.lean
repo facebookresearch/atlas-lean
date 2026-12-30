@@ -117,4 +117,30 @@ example {V : Type*} [Fintype V] [DecidableEq V] (S : Finset V) :
   refine ⟨fun T ↦ if S = T then 1 else 0, ?_⟩
   funext e; simp [cutCombination, ite_mul]
 
+-- The only pair has unit demand even when the cut contains its target rather than its source.
+-- With no supply edges this cut forces the maximum concurrent flow to vanish.
+example : maximumConcurrentFlow (emptyNet 1) = 0 := by
+  have uniform : IsUniformDemand (emptyNet 1) := by
+    intro u v ne
+    fin_cases u <;> fin_cases v <;> first | contradiction | norm_num [emptyNet, Sym2.eq_iff]
+  have dem : separatedDemand (emptyNet 1) {1} = 1 := by
+    rw [separatedDemand_of_uniform _ uniform]
+    norm_num [Finset.card_compl]
+  have bound := (flow_cut_weak_duality (emptyNet 1) (by intro; exact zero_ne_one)
+    (by simp [emptyNet])).1 {1} (by rw [dem]; norm_num)
+  rw [dem, mul_one] at bound
+  simpa [edgeCost, emptyNet] using bound
+
+-- The strict gap is the cut ratio divided by the throughput, not its reciprocal.
+example [DecidableRel (completeBipartiteGraph (Fin 2) (Fin 3)).Adj] :
+    ∃ h : 0 < maximumConcurrentFlow oddSpindle, flowCutGap oddSpindle h = 4 / 3 := by
+  obtain ⟨best, cut⟩ := oddSpindle_gap
+  have h : 0 < maximumConcurrentFlow oddSpindle := by
+    rw [maximumConcurrentFlow, best.csSup_eq]
+    norm_num
+  refine ⟨h, ?_⟩
+  unfold flowCutGap sparsestCutRatio maximumConcurrentFlow separatedDemand
+  rw [best.csSup_eq, cut.csInf_eq]
+  norm_num
+
 end MetricFlowTest

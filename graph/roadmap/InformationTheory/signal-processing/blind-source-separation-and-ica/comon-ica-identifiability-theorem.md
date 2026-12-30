@@ -19,7 +19,7 @@ for a $d \times d$ permutation matrix $P$ and an invertible diagonal matrix $\La
 ## Proof depends on
 
 - [Instantaneous linear mixing model and ICA equivalence](instantaneous-linear-mixing-model.md)
-- [Darmois–Skitovich theorem](darmois-skitovich-theorem.md)
+- [Darmois–Skitovich theorem for independent linear forms](../../../Probability/causal-inference/heavy-tailed-and-max-linear-causal-discovery/darmois-skitovich-theorem.md)
 
 ## Sources
 

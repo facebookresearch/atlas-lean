@@ -2,7 +2,7 @@
 
 For $x < y < z$, the greedy
 $3$-subsumfree sequence $S_{x,y,z}$ consists of $x$, $y$, $z$ and every $m > z$ that is not the
-sum of three different members of $S_{x,y,z}$ smaller than $m$. For every positive integer $n$:
+sum of three different members of $S_{x,y,z}$ smaller than $m$. For every natural number $n$ (Bosma et al. state Theorem 15 for positive integers; the extension to $n = 0$, where both sides are false, is derived here):
 $n \in S_{1,2,3}$ if and only if $n \in \{1, 5, 13\}$ or $n \bmod 23 \in \{2, 3, 4, 14, 15\}$;
 $n \in S_{1,3,4}$ if and only if $n \in \{1, 7, 19\}$ or
 $n \bmod 33 \in \{3, 4, 5, 6, 20, 21, 22\}$; and $n \in S_{1,4,5}$ if and only if

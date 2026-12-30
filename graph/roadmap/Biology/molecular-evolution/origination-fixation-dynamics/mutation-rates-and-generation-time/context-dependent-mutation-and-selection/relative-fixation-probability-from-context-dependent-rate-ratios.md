@@ -14,7 +14,7 @@ If selection on a replacement does not depend on its mutational context then $u_
 
 ## Depends on
 
-- [Selected origination flux and its weak-selection scaling function](../../../substitution-rate-with-selection.md)
+- [Expected number of successful mutation origins](../../../selected-origination-flux/successful-origins.md)
 - [Weak-mutation limit justifies the origination–fixation chain](../../weak-mutation-limit-justifies-the-origination-fi.md)
 
 ## Expansion

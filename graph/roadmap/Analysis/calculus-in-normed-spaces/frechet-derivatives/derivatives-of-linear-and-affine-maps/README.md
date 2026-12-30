@@ -9,6 +9,7 @@ Subtracting the values at two points cancels the translation. The linear part al
 ## Statements
 
 - [The linear part is the derivative](the-linear-part-is-the-derivative.md) (`ContinuousAffineMap.hasFDerivAt`)
+- [Avoidance of a fixed value near a point where the derivative is bounded below](avoidance-of-a-fixed-value-near-a-point.md) (`HasFDerivAt.eventually_ne`)
 
 ## In Mathlib
 

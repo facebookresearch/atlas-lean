@@ -2,9 +2,17 @@
 
 For a monic integer trinomial whose middle coefficient is a sign and whose constant term has absolute value $p^k$ with $p$ prime and $k\ge2$, the exponent $k$ bounds the number of factors over the rationals. The bound comes from the root moduli; when the middle term is linear, a coefficient comparison rules out a factorization altogether.
 
+- [The discriminant of a monic trinomial](trinomial-discriminant.md)
+- [Nonzero discriminant and separability of a monic polynomial](discriminant-and-separability.md)
 - [Simple roots outside the unit circle for prime-power trinomials](simple-roots-outside-the-unit-circle.md)
-- [The prime-power exponent bounds the number of irreducible factors](number-of-irreducible-factors.md)
+- [Constant terms in a nontrivial trinomial factorization](constant-terms-of-irreducible-factors.md)
+- [The prime-power exponent bounds the number of irreducible factors](factor-count-for-prime-power-trinomials.md)
 - [Irreducibility when the middle term is linear](irreducibility-with-a-linear-middle-term.md)
+
+## Polynomial identities
+
+- [The constant term of a split monic polynomial](constant-term-of-a-split-monic-polynomial.md)
+- [Reversal preserves polynomial products](reversal-preserves-polynomial-products.md)
 
 ## Related results
 

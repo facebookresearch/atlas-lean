@@ -16,9 +16,8 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # VECTOR BIN PACKING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.VectorBinPackingWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`.
+These are the definitions that `CSLibExt.Complexity.NPComplete.VectorBinPackingMemNP` and
+`CSLibExt.Complexity.NPComplete.VectorBinPackingHardness` use.
 
 INSTANCE: a dimension `d ≥ 2`, a list of `n` items, each a vector `v_j ∈ [0, 1]^d` with rational
 coordinates, and a positive integer `K`. QUESTION: can the items be partitioned into `K` bins

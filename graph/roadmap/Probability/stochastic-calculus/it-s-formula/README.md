@@ -4,6 +4,7 @@
 
 - [Second-order Taylor sums along a continuous path](tendsto-taylor-sum-sub.md)
 - [Left-point Riemann sums of a continuous function](tendsto-sum-riemann-uniform.md)
+- [Weighted quadratic variation of a continuous path](weighted-quadratic-variation-of-a-continuous-path.md)
 
 ## Left-point approximation of $g \circ B$
 
@@ -26,9 +27,11 @@
 - [Itô's formula for continuous semimartingales with bounded derivatives](ito-formula-for-continuous-semimartingales-bound.md)
 - [Itô's formula for $f(t,B_t)$ with bounded derivatives](ito-formula-for-f-t-b-t-with-bounded-derivatives.md)
 - [Itô's formula for Itô processes with locally integrable coefficients](ito-formula-for-ito-processes-time-dependent-loc.md)
+- [Left-point sums against an Itô integral](left-point-sums-against-an-ito-integral.md)
 - [Itô's formula for Itô processes with bounded coefficients](ito-formula-for-ito-processes-with-bounded-coeff.md)
 - [Itô processes and their quadratic variation](ito-processes-and-their-quadratic-variation.md)
 - [Multidimensional Itô formula and covariation](multidimensional-ito-formula-and-covariation.md)
+- [Zero time at a fixed level for a process with Gaussian increments from time zero](zero-time-at-a-fixed-level.md)
 - [Tanaka's formula for Brownian motion at a fixed level](tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
 - [Change-of-variables formula for semimartingales with jumps](change-of-variables-formula-for-semimartingales-with-jumps.md)
 - [Semimartingales with jumps](semimartingales-with-jumps/README.md)

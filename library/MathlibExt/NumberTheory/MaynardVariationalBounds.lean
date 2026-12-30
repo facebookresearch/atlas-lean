@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.Convex.OpenCornerSimplex
+public import MathlibExt.Analysis.SquaredEuclideanNorm
 public import MathlibExt.NumberTheory.GPYMaynardSieveReduction
 import MathlibExt.Probability.Distributions.Dirichlet
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -586,14 +588,15 @@ theorem four_lt_maynardM_105 : 4 < maynardM 105 := by
 
 
 /-- The open simplex used in the Dirichlet integral. -/
-private def openSimplex (n : ℕ) : Set (Fin n → ℝ) :=
-  {x | (∀ i, 0 < x i) ∧ ∑ i, x i < 1}
+abbrev openSimplex (n : ℕ) : Set (Fin n → ℝ) :=
+  MathlibExt.Analysis.Convex.openCornerSimplex n
 
 /-- The simplex slack `1 - ∑ xᵢ`. -/
-private noncomputable def slack {n : ℕ} (x : Fin n → ℝ) : ℝ := 1 - ∑ i, x i
+noncomputable def slack {n : ℕ} (x : Fin n → ℝ) : ℝ := 1 - ∑ i, x i
 
 /-- The second power sum `∑ xᵢ²`. -/
-private noncomputable def sumSq {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ i, x i ^ 2
+noncomputable abbrev sumSq {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  MathlibExt.Probability.Statistics.HighDimensional.sqL2norm x
 
 /-- A monomial in the coordinates and the slack, extended by zero off the open simplex. -/
 private noncomputable def simplexMonomial {n : ℕ} (a : Fin n → ℕ) (b : ℕ) : (Fin n → ℝ) → ℝ :=
@@ -696,7 +699,8 @@ private theorem simplexMoment_integral (n b p : ℕ) (hp : p ≤ 2) :
       funext x
       by_cases hx : x ∈ openSimplex n
       · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, pow_one, a,
-          prod_single_pow, sumSq, Finset.mul_sum]
+          prod_single_pow, sumSq, MathlibExt.Probability.Statistics.HighDimensional.sqL2norm,
+          Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       · simp [simplexMoment, simplexMonomial, indicator_of_notMem hx]
     rw [he]
@@ -712,7 +716,8 @@ private theorem simplexMoment_integral (n b p : ℕ) (hp : p ≤ 2) :
     have he : simplexMoment (n := n) b 2 = fun x => ∑ i, ∑ j, simplexMonomial (a i j) b x := by
       funext x
       by_cases hx : x ∈ openSimplex n
-      · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, sumSq, pow_two,
+      · simp only [simplexMoment, simplexMonomial, indicator_of_mem hx, sumSq,
+          MathlibExt.Probability.Statistics.HighDimensional.sqL2norm, pow_two,
           Finset.sum_mul, Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
         rw [show (∏ k, x k ^ a i j k) = x i ^ 2 * x j ^ 2 by
@@ -784,11 +789,11 @@ private theorem integral_sq_slackPolynomial (n : ℕ) {m : ℕ} (terms : Fin m �
     simp only [f, integral_const_mul, (hmoment i j).2, momentValue]
 
 /-- Maynard's polynomial (8.16) in the slack `w = 1 - P₁` and second power sum `q = P₂`. -/
-private noncomputable def fivePolynomial (w q : ℝ) : ℝ :=
+noncomputable def fivePolynomial (w q : ℝ) : ℝ :=
   w * q + (7 / 10) * w ^ 2 + q / 14 - (3 / 14) * w
 
 /-- Maynard's polynomial extended by zero off the open simplex. -/
-private noncomputable def fiveProfile {n : ℕ} : (Fin n → ℝ) → ℝ :=
+noncomputable def fiveProfile {n : ℕ} : (Fin n → ℝ) → ℝ :=
   (openSimplex n).indicator fun x => fivePolynomial (slack x) (sumSq x)
 
 /-- The polynomial obtained by integrating one coordinate of Maynard's polynomial. -/
@@ -818,7 +823,8 @@ private theorem integral_fivePolynomial (w q : ℝ) :
 
 private theorem openSimplex_insertNth {n : ℕ} (m : Fin (n + 1)) (t : ℝ) (y : Fin n → ℝ) :
     Fin.insertNth m t y ∈ openSimplex (n + 1) ↔ t ∈ Ioo 0 (slack y) ∧ y ∈ openSimplex n := by
-  simp only [openSimplex, mem_ofPred_eq, Fin.forall_iff_succAbove m, Fin.insertNth_apply_same,
+  simp only [openSimplex, MathlibExt.Analysis.Convex.openCornerSimplex, mem_ofPred_eq,
+    Fin.forall_iff_succAbove m, Fin.insertNth_apply_same,
     Fin.insertNth_apply_succAbove, Fin.sum_univ_succAbove _ m, slack, mem_Ioo]
   constructor
   · rintro ⟨⟨ht, hy⟩, hsum⟩
@@ -837,7 +843,8 @@ private theorem integral_fiveProfile_insertNth {n : ℕ} (m : Fin (n + 1)) (y : 
       by_cases ht : t ∈ Ioo 0 (slack y)
       · rw [fiveProfile, indicator_of_mem ((openSimplex_insertNth m t y).mpr ⟨ht, hy⟩),
           indicator_of_mem ht]
-        simp only [P, slack, sumSq, Fin.sum_univ_succAbove _ m, Fin.insertNth_apply_same,
+        simp only [P, slack, sumSq, MathlibExt.Probability.Statistics.HighDimensional.sqL2norm,
+          Fin.sum_univ_succAbove _ m, Fin.insertNth_apply_same,
           Fin.insertNth_apply_succAbove]
         congr 1 <;> ring
       · rw [fiveProfile, indicator_of_notMem (fun h => ht ((openSimplex_insertNth m t y).mp h).1),
@@ -864,7 +871,8 @@ private theorem setIntegral_openSimplex_sq {n : ℕ} (P : (Fin n → ℝ) → �
   refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_
   rw [indicator_of_notMem (fun h => hx (mem_Icc_of_simplex h)), zero_pow (by decide)]
 
-private theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 1222452000 := by
+/-- Maynard's functional `I₅` of `fiveProfile` is `29509 / 1222452000`. -/
+theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 1222452000 := by
   let terms : Fin 4 → ℝ × ℕ × Fin 2 := ![(1, 1, 1), (7 / 10, 2, 0), (1 / 14, 0, 1), (-3 / 14, 1, 0)]
   have hp (w q : ℝ) : fivePolynomial w q = slackPolynomial terms w q := by
     norm_num [fivePolynomial, slackPolynomial, terms, Fin.sum_univ_succ]
@@ -875,7 +883,8 @@ private theorem maynardI_fiveProfile : maynardI 5 fiveProfile = 29509 / 12224520
   rw [integral_sq_slackPolynomial]
   norm_num [terms, Fin.sum_univ_succ, momentValue, momentCoeff, Nat.factorial]
 
-private theorem maynardJ_fiveProfile (m : Fin 5) :
+/-- For every `m`, Maynard's functional `J₅^{(m)}` of `fiveProfile` is `40493 / 4191264000`. -/
+theorem maynardJ_fiveProfile (m : Fin 5) :
     maynardJ 5 m fiveProfile = 40493 / 4191264000 := by
   have hline (x : Fin 5 → ℝ) :
       ∫ t, fiveProfile (Function.update x m t) ∂μ₁ = fiveMarginal (Fin.removeNth m x) := by
@@ -886,6 +895,7 @@ private theorem maynardJ_fiveProfile (m : Fin 5) :
   have hm : Measurable (fiveMarginal (n := 4)) := by
     refine Measurable.indicator ?_ (measurableSet_cornerSimplex _)
     unfold fiveMarginalPolynomial slack sumSq
+      MathlibExt.Probability.Statistics.HighDimensional.sqL2norm
     fun_prop
   rw [integral_comp_removeNth m (K := fun y => fiveMarginal y ^ 2)
     (hm.pow_const 2).aestronglyMeasurable, ← restrict_Icc_eq_pi, fiveMarginal,
@@ -902,6 +912,7 @@ private theorem maynardJ_fiveProfile (m : Fin 5) :
 private theorem isMaynardProfile_fiveProfile : IsMaynardProfile 5 fiveProfile := by
   have hc : Continuous (fun x : Fin 5 → ℝ => fivePolynomial (slack x) (sumSq x)) := by
     unfold fivePolynomial slack sumSq
+      MathlibExt.Probability.Statistics.HighDimensional.sqL2norm
     fun_prop
   refine ⟨hc.measurable.indicator (measurableSet_cornerSimplex _), ?_, ?_, ?_, ?_⟩
   · have hcompact : IsCompact (Icc (0 : Fin 5 → ℝ) 1) := isCompact_Icc

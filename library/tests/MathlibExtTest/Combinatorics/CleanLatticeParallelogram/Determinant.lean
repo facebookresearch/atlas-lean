@@ -32,7 +32,7 @@ example :
     let v := convergentVec ((157 : ℚ) / 68)
     Matrix.det !![1, (v (-2)).1, (v (-2)).2;
         1, (v 0).1, (v 0).2; 1, (v 2).1, (v 2).2] = -24 := by
-  apply (convergentVec_det_three (i := 0) (by decide) (by decide) terminalIndex (by decide)).trans
+  apply (convergentVec_det_three (i := 0) (by decide) terminalIndex (by decide)).trans
   have h : (partialQuotient ((157 : ℚ) / 68) 0 * partialQuotient ((157 : ℚ) / 68) 1 *
       partialQuotient ((157 : ℚ) / 68) 2) = 24 := by decide +kernel
   norm_num [h]
@@ -42,7 +42,7 @@ example :
     let v := convergentVec ((157 : ℚ) / 68)
     Matrix.det !![1, (v (-1)).1, (v (-1)).2;
         1, (v 1).1, (v 1).2; 1, (v 3).1, (v 3).2] = 60 := by
-  apply (convergentVec_det_three (i := 1) (by decide) (by decide) terminalIndex (by decide)).trans
+  apply (convergentVec_det_three (i := 1) (by decide) terminalIndex (by decide)).trans
   have h : (partialQuotient ((157 : ℚ) / 68) 1 * partialQuotient ((157 : ℚ) / 68) 2 *
       partialQuotient ((157 : ℚ) / 68) 3) = 60 := by decide +kernel
   norm_num [h]

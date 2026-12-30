@@ -184,8 +184,8 @@ private lemma acyclicSubobjectExtension_strict (M : CochainComplex C ℤ) (hM : 
     IsZero.of_epi_eq_zero _ hpzero
   exact d.nonzero (IsZero.of_iso hTzero (Subobject.underlyingIso d.f).symm)
 
-omit [IsGrothendieckAbelian.{w, v, u} C] in
-private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
+omit [Abelian C] [IsGrothendieckAbelian.{w, v, u} C] in
+private lemma homComplexMap_precomp_surjective [Preadditive C] {K L I : CochainComplex C ℤ}
     (f : K ⟶ L) (hf : ∀ n, Mono (f.f n)) (hI : ∀ n, Injective (I.X n)) (d : ℤ) :
     Function.Surjective (ConcreteCategory.hom ((CochainComplex.HomComplex.map f (𝟙 I)).f d)) := by
   classical
@@ -355,8 +355,8 @@ private lemma acyclicSubobjectExtension_homotopy
   cases hP
   exact ⟨H', hExt⟩
 
-omit [IsGrothendieckAbelian.{w, v, u} C] in
-private lemma cochainOfCompatibleColimit.{t, q}
+omit [Abelian C] [IsGrothendieckAbelian.{w, v, u} C] in
+private lemma cochainOfCompatibleColimit.{t, q} [Preadditive C]
     {J : Type t} [Category.{q} J] [HasColimitsOfShape J C]
     (D : J ⥤ CochainComplex C ℤ) (c : Cocone D) (hc : IsColimit c)
     (I : CochainComplex C ℤ) (n : ℤ)
@@ -388,8 +388,8 @@ private lemma cochainOfCompatibleColimit.{t, q}
   change (c.ι.app j).f p ≫ _ = (s j).v p q hpq at hf
   convert hf
 
-omit [IsGrothendieckAbelian.{w, v, u} C] in
-private lemma homotopyOfCompatibleColimit.{t, q}
+omit [Abelian C] [IsGrothendieckAbelian.{w, v, u} C] in
+private lemma homotopyOfCompatibleColimit.{t, q} [Preadditive C]
     {J : Type t} [Category.{q} J] [HasColimitsOfShape J C]
     (D : J ⥤ CochainComplex C ℤ) (c : Cocone D) (hc : IsColimit c)
     {I : CochainComplex C ℤ} (f : c.pt ⟶ I)

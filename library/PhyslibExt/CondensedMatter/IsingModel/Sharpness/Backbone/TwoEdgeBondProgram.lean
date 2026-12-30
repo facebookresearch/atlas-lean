@@ -258,6 +258,24 @@ lemma program_complete_singleton_data
         d.graph m]
       exact hterminal.2.1
 
+private lemma program_complete_pair_iff_of_edges
+    {d : shb_ExplorationDomain V} (m : d.graph.edgeFinset → ℕ)
+    {s t : shb_ExplorationSegment V} {e f : d.graph.edgeFinset}
+    (hs : edgeOfSegment? d s = some e) (ht : edgeOfSegment? d t = some f) :
+    program.CompleteEvent d [s, t] m ↔
+      scan.Selects (fun _ => fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m)
+        ⟨d, []⟩ [e.1, f.1] ∧
+      e.1 ≠ f.1 ∧
+      canonicalEdgeSegment d.graph e ∈ d.active ∧
+      canonicalEdgeSegment d.graph f ∈ d.active ∧
+      FormsTwoEdgePath (canonicalEdgeSegment d.graph e) (canonicalEdgeSegment d.graph f) ∧
+      sources d.graph (ofEdgeFun d.graph m) =
+        {(canonicalEdgeSegment d.graph e).1, (canonicalEdgeSegment d.graph e).2.1} ∆
+        {(canonicalEdgeSegment d.graph f).1, (canonicalEdgeSegment d.graph f).2.1} := by
+  simp [BondwiseSegmentProgram.CompleteEvent, BondwiseSuffixEvent,
+    BondwiseSegmentProgram.TerminalEvent, program, encode, hs, ht, scan, terminal,
+    e.2, f.2, boolSources, BackboneConcreteBondProgram.sources_boolCurrent_oddBit]
+
 lemma program_complete_pair_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s t : shb_ExplorationSegment V)
@@ -283,7 +301,6 @@ lemma program_complete_pair_data
           (canonicalEdgeSegment d.graph e).2.1} ∆
         {(canonicalEdgeSegment d.graph f).1,
           (canonicalEdgeSegment d.graph f).2.1} := by
-  unfold BondwiseSegmentProgram.CompleteEvent at h
   cases hedgeS : edgeOfSegment? d s with
   | none =>
       exact (program_complete_encode_loop_false d m [s, t] s.1
@@ -294,39 +311,9 @@ lemma program_complete_pair_data
           exact (program_complete_encode_loop_false d m [s, t] s.1
             (by simp [encode, hedgeS, hedgeT]) h).elim
       | some f =>
-          have hselect : scan.Selects
-              (fun _ b => fluxBitConfig d.graph
-                BackboneConcreteBondProgram.oddBit m b)
-              ⟨d, []⟩ [e.1, f.1] := by
-            simpa [program, encode, hedgeS, hedgeT, BondwiseSuffixEvent]
-              using h.1
-          have hsegmentS : canonicalEdgeSegment d.graph e = s :=
-            edgeOfSegment?_eq_some_spec d s e hedgeS
-          have hsegmentT : canonicalEdgeSegment d.graph f = t :=
-            edgeOfSegment?_eq_some_spec d t f hedgeT
-          have hterminal :
-              e.1 ≠ f.1 /\
-              canonicalEdgeSegment d.graph e ∈ d.active /\
-              canonicalEdgeSegment d.graph f ∈ d.active /\
-              FormsTwoEdgePath (canonicalEdgeSegment d.graph e)
-                (canonicalEdgeSegment d.graph f) /\
-              sources d.graph
-                  (BackboneConcreteBondProgram.boolCurrent
-                    (fluxBitConfig d.graph
-                      BackboneConcreteBondProgram.oddBit m)) =
-                {(canonicalEdgeSegment d.graph e).1,
-                  (canonicalEdgeSegment d.graph e).2.1} ∆
-                {(canonicalEdgeSegment d.graph f).1,
-                  (canonicalEdgeSegment d.graph f).2.1} := by
-            simpa [program, encode, hedgeS, hedgeT,
-              BondwiseSegmentProgram.TerminalEvent, scan, terminal,
-              boolSources, e.2, f.2] using h.2
-          refine ⟨e, f, hsegmentS, hsegmentT, hselect.1,
-            hselect.2.1, hterminal.1, hterminal.2.1,
-            hterminal.2.2.1, hterminal.2.2.2.1, ?_⟩
-          rw [← BackboneConcreteBondProgram.sources_boolCurrent_oddBit
-            d.graph m]
-          exact hterminal.2.2.2.2
+          obtain ⟨hselect, hterminal⟩ := (program_complete_pair_iff_of_edges m hedgeS hedgeT).mp h
+          exact ⟨e, f, edgeOfSegment?_eq_some_spec d s e hedgeS,
+            edgeOfSegment?_eq_some_spec d t f hedgeT, hselect.1, hselect.2.1, hterminal⟩
 
 omit [LinearOrder V] in
 lemma program_complete_three_cons_false
@@ -613,33 +600,8 @@ lemma program_complete_pair_of_scan_data
         {(canonicalEdgeSegment d.graph f).1,
           (canonicalEdgeSegment d.graph f).2.1}) :
     program.CompleteEvent d [s, t] m := by
-  constructor
-  · have hselect : scan.Selects
-        (fun _ b => fluxBitConfig d.graph
-          BackboneConcreteBondProgram.oddBit m b)
-        ⟨d, []⟩ [e.1, f.1] := ⟨hfirst, hsecond, trivial⟩
-    simpa [program, encode, hencodeS, hencodeT, BondwiseSuffixEvent]
-      using hselect
-  · have hterminal :
-        e.1 ≠ f.1 /\
-        canonicalEdgeSegment d.graph e ∈ d.active /\
-        canonicalEdgeSegment d.graph f ∈ d.active /\
-        FormsTwoEdgePath (canonicalEdgeSegment d.graph e)
-          (canonicalEdgeSegment d.graph f) /\
-        sources d.graph
-            (BackboneConcreteBondProgram.boolCurrent
-              (fluxBitConfig d.graph
-                BackboneConcreteBondProgram.oddBit m)) =
-          {(canonicalEdgeSegment d.graph e).1,
-              (canonicalEdgeSegment d.graph e).2.1} ∆
-            {(canonicalEdgeSegment d.graph f).1,
-              (canonicalEdgeSegment d.graph f).2.1} := by
-      refine ⟨hne, hactiveS, hactiveT, hpath, ?_⟩
-      rw [BackboneConcreteBondProgram.sources_boolCurrent_oddBit]
-      exact hsource
-    simpa [program, encode, hencodeS, hencodeT,
-      BondwiseSegmentProgram.TerminalEvent, scan, terminal, boolSources,
-      e.2, f.2] using hterminal
+  exact (program_complete_pair_iff_of_edges m hencodeS hencodeT).mpr
+    ⟨⟨hfirst, hsecond, trivial⟩, hne, hactiveS, hactiveT, hpath, hsource⟩
 
 lemma selectorSpec_fiber_pair_of_scan_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)

@@ -2,6 +2,8 @@
 
 Lower bounds for constant-depth, monotone and other restricted circuits and formulas: random restrictions and switching lemmas, the polynomial method, DNF size, branching programs and uniformity.
 
+For background on branching programs, see the [definition of a deterministic Boolean branching program](../../complexity-classes/catalytic-space-and-tree-evaluation/space-efficient-circuit-and-tree-evaluation/branching-program.md). The visible-block results below specify their own model and assumptions.
+
 - [Lower bounds for AC0 circuits](lower-bounds-for-ac0-circuits/README.md)
 - [Monotone circuit lower bound for clique](monotone-circuit-lower-bound-for-clique/README.md)
 - [Smolensky: parity is not in AC0(mod 3)](smolensky.md)

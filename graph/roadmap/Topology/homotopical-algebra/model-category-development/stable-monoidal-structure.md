@@ -8,13 +8,20 @@ Under the source hypotheses below, the ordinary stable model of symmetric spectr
 - [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Monoidal closed category](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/monoidal-closed-category.md)
+
+## Proof depends on
+
+- [Naturality of currying in the first tensor factor](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/currying-in-the-first-tensor-factor.md)
+- [Naturality of currying in the second tensor factor](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/currying-in-the-second-tensor-factor.md)
+- [Naturality of currying in the target](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/currying-in-the-target.md)
 
 ## Expansion
 
-- **5.1** Establish the stable pushout-product and replacement-unit axioms for the specified spectrum model, and the corresponding compatible action on spectra of a model category enriched over the base.
-- **5.2** Construct derived smash and internal Hom on the homotopy category, with the tensor–Hom adjunction natural in all three variables, unit, associator, symmetry, coherence equations and comparisons between replacement choices.
-- **5.3** State separately when ordinary smash computes derived smash with two cofibrant factors and when a cofibrant or flat factor permits an arbitrary other endpoint.
-- **5.4** Use the separately stated stability and diagram-model hypotheses for exactness and homotopy-colimit comparisons.
+- **5.1** Stable pushout products, the replacement-unit axiom and the compatible action on spectra.
+- **5.2** Derived smash and internal Hom; naturality of the tensor–Hom adjunction in the first factor, the second factor and the target; unit, associator, symmetry, coherence and comparisons between replacements.
+- **5.3** Ordinary smash on two cofibrant factors; arbitrary-endpoint comparisons with a cofibrant or flat factor.
+- **5.4** Exactness and homotopy-colimit comparisons under the stability and diagram-model hypotheses.
 
 ## Source-specific criteria
 

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/area-and-volume/simplex-volumes-and-cayley-menger/simplex-volume-determinant.md"}], "id": "af_baacd44c5acadbfb05ade8d8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/area-and-volume/simplex-volumes-and-cayley-menger/simplex-volume-determinant.md"}], "id": "af_baacd44c5acadbfb05ade8d8", "object": [{"location": {"declaration": "MeasureTheory.volume_convexHull_fin_succ_eq_det_and_eq_zero_iff"}}]}

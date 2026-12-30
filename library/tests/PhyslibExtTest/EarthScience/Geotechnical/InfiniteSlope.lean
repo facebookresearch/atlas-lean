@@ -183,8 +183,7 @@ example : ratioAt 0 1 = ratioAt 0 2 := by
   have hm := (infiniteSlopeSafetyRatio_porePressure_monotonicity
     (c := 1) (phi := 0) (gamma := 2) (z := 3) (beta := Real.pi / 4)
     (by norm_num) (by norm_num) (by linarith [Real.pi_pos])
-    (by linarith [Real.pi_pos]) le_rfl (by linarith [Real.pi_pos])
-    (by norm_num)).2.2 rfl
+    (by linarith [Real.pi_pos]) le_rfl (by linarith [Real.pi_pos])).2.2 rfl
   have h1 : (1 : ℝ) ∈
       Set.Icc 0 (infiniteSlopeNormalStress 2 3 (Real.pi / 4)) := by
     rw [witnessNormal]
@@ -208,8 +207,7 @@ example : ¬ StrictAntiOn
   have hm := (infiniteSlopeSafetyRatio_porePressure_monotonicity
     (c := 1) (phi := 0) (gamma := 2) (z := 3) (beta := Real.pi / 4)
     (by norm_num) (by norm_num) (by linarith [Real.pi_pos])
-    (by linarith [Real.pi_pos]) le_rfl (by linarith [Real.pi_pos])
-    (by norm_num)).2.1
+    (by linarith [Real.pi_pos]) le_rfl (by linarith [Real.pi_pos])).2.1
   exact absurd (hm.mp hst) (by norm_num)
 
 /-- Negative control: at the totalized `phi = π / 2`

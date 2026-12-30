@@ -53,7 +53,7 @@ public theorem spoofLehmer_base_not_modEq_one_prime (x : Multiset ℕ) (k : ℤ)
       omega
     have hmodZ : (a : ℤ) ≡ 1 [ZMOD (p : ℤ)] := by
       simpa using Int.natCast_modEq_iff.mpr hmod
-    exact spoofLehmer_base_not_modEq_one x k hL hnt (p : ℤ) hdvd hunit a ha hmodZ
+    exact spoofLehmer_base_not_modEq_one x k hL (p : ℤ) hdvd hunit a ha hmodZ
   refine ⟨part1, fun hnotOdd a ha => ?_⟩
   simp only [IsOddSpoof] at hnotOdd
   obtain ⟨q, hq⟩ := not_forall.mp hnotOdd

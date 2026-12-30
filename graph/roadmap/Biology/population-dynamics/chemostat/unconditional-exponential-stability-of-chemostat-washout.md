@@ -1,24 +1,22 @@
 # Unconditional exponential stability of chemostat washout
 
 For the chemostat with $D, y, \mu_m, K_s > 0$, feed substrate $S_f > 0$ and $D > D_c = \mu(S_f)$, there are
-$\delta, C, \alpha > 0$ such that every solution whose initial value lies in the closed quadrant $X \ge 0$, $S \ge 0$ and
-within distance $\delta$ of the washout state $(0, S_f)$, in the maximum norm, exists for all $t \ge 0$ and satisfies
+$\delta, C, \alpha > 0$ with the following property. For each initial value $(X_0, S_0)$ in the closed quadrant
+$X \ge 0$, $S \ge 0$ at distance less than $\delta$ from the washout state $(0, S_f)$, in the maximum norm, there is a
+solution on $[0, \infty)$ with $(X(0), S(0)) = (X_0, S_0)$, and every solution on $[0, \infty)$ with this initial value
+satisfies
 
-$$\bigl\lVert (X(t), S(t)) - (0, S_f) \bigr\rVert \le C e^{-\alpha t}\,\bigl\lVert (X(0), S(0)) - (0, S_f) \bigr\rVert
+$$\bigl\lVert (X(t), S(t)) - (0, S_f) \bigr\rVert \le C e^{-\alpha t}\,\bigl\lVert (X_0, S_0) - (0, S_f) \bigr\rVert
 \qquad (t \ge 0).$$
-
-This removes the hypothesis "defined for all $t \ge 0$" from the exponential attraction to washout: the global
-existence result supplies it for every initial value in the quadrant. The Jacobian at washout is triangular with
-eigenvalues $\mu(S_f) - D < 0$ and $-D < 0$, so no general $2 \times 2$ criterion is needed.
-
-## Depends on
-
-- [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md), for the washout state and $D_c$
 
 ## Proof depends on
 
-- [Exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md), for the decay estimate
-- [Forward invariance and global existence for the chemostat](chemostat-invariance-and-global-existence.md), for existence on $[0, \infty)$
+- [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md), for the washout state and $D_c$
+
+## Proof sketch
+
+- Exponential attraction to chemostat washout above the critical dilution rate, for the decay estimate
+- Forward invariance and global existence for the chemostat, for existence on $[0, \infty)$
 
 ## Sources
 

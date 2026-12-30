@@ -4,7 +4,9 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 
 - [Straight segments and a test for flatness](ruled-patches.md)
 - [Envelopes of moving tangent planes](plane-envelopes.md)
-- [Straight coordinates on a rank-one patch](principal-rulings.md)
+- [The principal frame is constant along each zero-curvature line](principal-frame-along-a-ruling.md)
+- [The speed of the rulings is independent of the transverse coordinate](speed-across-principal-rulings.md)
+- [Straight coordinates on a rank-one patch](straight-coordinates-on-a-rank-one-patch.md)
 - [Bending the plane with one axis kept straight](straight-axis.md)
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
 - [The common orthogonal subspace of a moving plane](moving-plane-common-orthogonal.md)

@@ -20,7 +20,8 @@ Two facts about convex sets in normed spaces.
 * Every set squeezed between an open ball and its closure is convex in a strictly convex space,
   in particular in every inner product space; this fails in the Banach space $\mathbb R^2$ with
   the max norm.
-* A closed set is convex as soon as it contains the midpoint of any two of its points.
+* A closed set is convex as soon as it contains the midpoint of any two of its points. This
+  holds in every real topological vector space, normed spaces being the special case.
 -/
 
 public section
@@ -29,6 +30,8 @@ open Metric Set Filter
 open scoped Topology
 
 namespace NormedConvexSets
+
+section Normed
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -78,6 +81,12 @@ theorem exists_not_convex_of_ball_subset_of_subset_closure :
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
     norm_num [mem_ball, Prod.norm_def] at h
 
+end Normed
+
+section TopologicalVectorSpace
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+
 /-- A point of the segment from `x` to `y`, parametrized affinely. -/
 private def seg (x y : E) (t : ℝ) : E := (1 - t) • x + t • y
 
@@ -87,9 +96,12 @@ private theorem seg_midpoint (x y : E) (s t : ℝ) :
   rw [add_add_add_comm, ← add_smul, ← add_smul]
   congr 2 <;> ring
 
+variable [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E]
+
 /-- **A closed set is convex iff it contains the midpoint of any two of its points.** Let $U$
-be a closed subset of a real normed space. Then $U$ is convex if and only if $(f+g)/2\in U$ for
-all $f,g\in U$.
+be a closed subset of a real topological vector space, that is a real vector space with a
+topology for which addition and scalar multiplication are continuous. Then $U$ is convex if and
+only if $(f+g)/2\in U$ for all $f,g\in U$. Real normed spaces are a special case.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem convex_iff_midpoint_mem {U : Set E} (hU : IsClosed U) :
@@ -149,5 +161,7 @@ theorem convex_iff_midpoint_mem {U : Set E} (hU : IsClosed U) :
   have := hU.mem_of_tendsto ((hcont.tendsto b).comp hlim) (Eventually.of_forall hmem)
   have ha' : a = 1 - b := by linarith
   simpa [seg, ha'] using this
+
+end TopologicalVectorSpace
 
 end NormedConvexSets

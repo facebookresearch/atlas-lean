@@ -116,9 +116,12 @@ noncomputable def tokenBucket (r b : ℝ≥0) : ℝ≥0 → ℝ≥0 :=
 def rateLatency (R T : ℝ≥0) : ℝ≥0 → ℝ≥0 :=
   fun t => R * max (t - T) 0
 
-/-- Backlog bound (Thm. 1.4.1): a flow arrival-constrained by `α` in a system
-offering service curve `β` has backlog at most `v α β` at every time.
-Causality is not consumed. -/
+/-- Backlog bound (Thm. 1.4.1): any input/output functions `R`, `R'` with arrival curve `α`
+and service curve `β` have backlog at most `v α β` at every time (neither cumulative-flow
+monotonicity/zero-origin nor causality is consumed).
+
+Le Boudec and Thiran (Theorem 1.4.1) assume `R` and `R'` are cumulative flows; the statement
+without cumulative-flow hypotheses is derived here. -/
 theorem backlog_le_vdev {R R' α β : ℝ≥0 → ℝ≥0}
     (hα : IsArrivalCurve R α) (hβ : IsServiceCurve R R' β) (t : ℝ≥0) :
     backlog R R' t ≤ vdev α β := by
@@ -149,8 +152,12 @@ theorem backlog_le_vdev {R R' α β : ℝ≥0 → ℝ≥0}
   calc (R t : ℝ≥0∞) ≤ minPlusConv R β t + vdev α β := hconv'
     _ ≤ (R' t : ℝ≥0∞) + vdev α β := add_le_add hserv le_rfl
 
-/-- Delay bound (Thm. 1.4.2): under the same hypotheses, virtual delay at
-every time is at most `h α β`. Causality is not consumed. -/
+/-- Delay bound (Thm. 1.4.2): for a cumulative input flow `R` with arrival curve `α` and an
+output function `R'` with service curve `β`, virtual delay at every time is at most `h α β`
+(neither `IsCumulativeFlow R'` nor causality is consumed).
+
+Le Boudec and Thiran (Theorem 1.4.2) assume `R'` is also a cumulative flow; the statement
+without `IsCumulativeFlow R'` is derived here. -/
 theorem delay_le_hdev {R R' α β : ℝ≥0 → ℝ≥0}
     (hR : IsCumulativeFlow R)
     (hα : IsArrivalCurve R α) (hβ : IsServiceCurve R R' β) (t : ℝ≥0) :

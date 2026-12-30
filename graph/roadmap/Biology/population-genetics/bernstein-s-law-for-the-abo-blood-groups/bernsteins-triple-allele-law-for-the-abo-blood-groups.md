@@ -2,15 +2,21 @@
 
 This node covers the following result. Under Hardy–Weinberg proportions with alleles $O, A, B$ of frequencies $r, p, q$ ($p + q + r = 1$), $A$ and $B$ codominant and both dominant over $O$, the phenotype frequencies are $f_O = r^2$, $f_A = p^2 + 2pr$, $f_B = q^2 + 2qr$ and $f_{AB} = 2pq$; hence $r = \sqrt{f_O}$, $p = 1 - \sqrt{f_O + f_B}$ and $q = 1 - \sqrt{f_O + f_A}$. Under the rival hypothesis of two independent dominant loci in Hardy–Weinberg proportions and linkage equilibrium, $(f_A + f_{AB})(f_B + f_{AB}) = f_{AB}$, which the three-allele frequencies do not satisfy in general.
 
-## Expansion
+## Depends on
 
-A good expansion replaces this node by planned pages beside it, each citing the source below:
+- [O phenotype frequency](freq-o.md)
+- [A phenotype frequency](freq-a.md)
+- [B phenotype frequency](freq-b.md)
+- [AB phenotype frequency](freq-ab.md)
+- [A phenotype frequency at two loci](two-locus-a.md)
+- [B phenotype frequency at two loci](two-locus-b.md)
+- [AB phenotype frequency at two loci](two-locus-ab.md)
 
-1. Three-allele Hardy–Weinberg proportions and the four ABO phenotype classes under codominance of $A$ and $B$ over the recessive $O$.
-2. The rival two-locus model with dominant antigens, in Hardy–Weinberg proportions and linkage equilibrium.
-3. The phenotype frequencies, the allele-frequency expressions and the two-locus relation.
+## Proof depends on
 
-Nothing beyond the statement above is claimed here.
+- [Bernstein's square-root estimates](sqrt-estimates.md)
+- [The two-locus constraint](two-locus-constraint.md)
+- [The triple-allele model violates the two-locus constraint](triple-allele-violates-two-locus.md)
 
 ## Sources
 

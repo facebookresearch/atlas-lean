@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/space-and-time-complexity/encard-adj-le-branching-bound.md"}], "id": "af_942d3f008e73af89ba5df119", "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationGraph.encard_adj_le_branchingBound"}}]}

@@ -14,10 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # SINGLE-MACHINE WEIGHTED COMPLETION WITH PRECEDENCE: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.PrecedenceWeightedCompletionWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`. `PrecedenceUnitWeightCompletionDefs`
-and `PrecedenceWeightedCompletionUnitLengthsDefs` build on them.
+These are the definitions that the membership proof
+`PrecedenceWeightedCompletionPrecedenceWeightedCompletionMemNP` and the SAT reduction
+`PrecedenceWeightedCompletionHardness` use. `PrecedenceUnitWeightCompletionDefs` and
+`PrecedenceWeightedCompletionUnitLengthsDefs` build on them.
 
 Jobs with processing times and weights, precedence constraints, and a bound `K`. The question
 is whether some ordering respecting the precedence constraints has weighted sum of completion

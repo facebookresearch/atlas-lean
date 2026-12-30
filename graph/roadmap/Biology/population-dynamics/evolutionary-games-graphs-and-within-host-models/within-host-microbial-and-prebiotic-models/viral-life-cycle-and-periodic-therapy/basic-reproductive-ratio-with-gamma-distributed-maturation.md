@@ -3,37 +3,37 @@
 Consider a within-host model with healthy target cells $x$, produced at rate $\lambda$ and dying at
 per capita rate $d_x$; immature infected cells $w_1, \dots, w_n$, each stage progressing to the
 next at per capita rate $m_n$ and dying at per capita rate $d_w$; and mature infected cells $y$,
-which infect target cells at rate $\beta x y$ and die at per capita rate $d_y$. With equal stage
-rates the maturation time has the Erlang density
+which infect target cells at rate $\beta x y$ and die at per capita rate $d_y$. Each infection
+transfers one target cell to the first immature stage. Take $n \ge 1$, $d_x,d_y,m>0$,
+$\lambda,\beta,d_w\ge 0$ and $m_n=nm$, with $\beta$ constant.
+
+The time to maturity before accounting for deaths is the sum of $n$ independent exponential
+waiting times of rate $m_n$. It has the Erlang density on $\tau \ge 0$
 
 $$p(\tau) = \frac{m_n^{\,n}\, \tau^{\,n-1} e^{-m_n \tau}}{(n-1)!},$$
 
-and setting $m_n = n m$ fixes the mean maturation time at $\langle \tau \rangle = 1/m$ independently
-of $n$, with standard deviation $1/(m\sqrt{n})$. For constant infectivity $\beta$, the basic
-reproductive ratio, the expected number of new infections caused by one infected cell, is
+with mean $1/m$ independently of $n$ and standard deviation $1/(m\sqrt{n})$. The basic
+reproductive ratio is the expected number of new infections caused by one newly infected cell
+at the infection-free target level $\lambda/d_x$. For maturation law $\mu$ this count is
 
-$$R_0 = \frac{\lambda \beta}{d_x d_y} \Bigl(\frac{n m}{n m + d_w}\Bigr)^{\! n},$$
+$$R_0(\mu) = \int e^{-d_w \tau}\,\beta\frac{\lambda}{d_x}\,\frac{1}{d_y}\,d\mu(\tau).$$
 
-and in the fixed-delay limit $n \to \infty$, where the maturation time is the constant
-$\tau = 1/m$,
+For the Erlang law it is
+
+$$R_0 = \frac{\lambda \beta}{d_x d_y} \Bigl(\frac{n m}{n m + d_w}\Bigr)^{\! n}.$$
+
+As $n \to \infty$, the probability of deviating from $1/m$ by at least $\varepsilon$ tends to
+zero for every $\varepsilon>0$, and the ratios converge to the value for the constant delay
+$\tau=1/m$:
 
 $$R_0 = \frac{\lambda \beta}{d_x d_y}\, e^{-d_w / m}.$$
 
-For constant drug levels, $R_0 > 1$ implies the infection persists and reaches an equilibrium and
-$R_0 < 1$ implies it dies out.
-
-## Proof depends on
-
-- [Arrival times of exponential interarrivals are Erlang](../../../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
-- [Compound-interest limit in a Banach algebra](../../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md)
-
-## Proof sketch
-
-The factor $\bigl(nm/(nm + d_w)\bigr)^n$ is the probability of surviving all $n$ maturation
-stages, each a race between progression at rate $nm$ and death at rate $d_w$; it converges to
-$e^{-d_w/m}$ as $n \to \infty$, the survival probability over a deterministic waiting time $1/m$.
-If immature cells cannot die ($d_w = 0$), $R_0$ does not depend on the maturation rate at all;
-otherwise $R_0$ increases with $m$, so slow maturation is costly.
+For the fixed delay, the immature stages are replaced by an influx into $y$ of
+$\beta x(t-\tau)y(t-\tau)e^{-d_w\tau}$. In both models at constant drug levels, consider
+continuous nonnegative solutions for $t\ge 0$, with continuous nonnegative history on
+$[-\tau,0]$ in the delay model. If $R_0>1$ and an infected population is nonzero at some
+$t\ge 0$, the infection persists: the solution tends to an equilibrium with $y>0$.
+If $R_0<1$, all infected populations tend to zero.
 
 ## Sources
 

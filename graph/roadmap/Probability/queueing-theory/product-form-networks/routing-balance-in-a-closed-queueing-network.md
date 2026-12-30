@@ -8,15 +8,13 @@ $$
 
 Equivalently, $\Lambda P=\Lambda$, so a strictly positive solution becomes a stationary probability vector of the routing chain on division by $\sum_j\Lambda_j$. If $P$ is irreducible, there is a strictly positive solution and any two strictly positive solutions differ by a positive scalar. No aperiodicity is needed.
 
-## Depends on
-
-- [Stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
-- [Stationary distribution](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
-
 ## Proof depends on
 
-- [Stationary law from a return cycle](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/stationary-law-from-return-cycle.md): a finite irreducible routing chain has a unique strictly positive stationary probability vector.
+- [Unique stationary distribution of a stochastic matrix with a state reachable from all](../../markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-unique-stationary-of-reachable.md)
+
+## Proof sketch
+
+- Stationary law from a return cycle: a finite irreducible routing chain has a unique strictly positive stationary probability vector.
 
 ## Sources
 

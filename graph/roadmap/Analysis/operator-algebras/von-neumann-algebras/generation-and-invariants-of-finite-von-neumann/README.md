@@ -1,6 +1,13 @@
 # Generation and invariants of finite von Neumann algebras
 
 - [Finite microstates and nonmicrostates free entropies separated by one half, as a statement](finite-free-entropy-separation.md)
+- [Ultraweak topology from trace-class operators](ultraweak-operator-topology.md)
+- [Faithful normal tracial states](faithful-normal-tracial-state.md)
+- [The normalized trace of a finite factor](finite-factor-trace.md)
+- [Trace two-norm topology on the operator-norm unit ball](trace-two-norm-topology.md)
+- [Weak operator closure of the tracial standard representation](tracial-standard-representation.md)
+- [Commutant in the tracial standard representation](tracial-commutant.md)
+- [Trace-preserving conditional expectation as an orthogonal projection](trace-preserving-conditional-expectation.md)
 - [Generic relative generation in finite diffuse factors](generic-relative-generation-in-finite-factors.md)
 - [An invertible group-ring operator with Fuglede–Kadison determinant below one, as a statement](group-ring-fuglede-kadison-determinant-below-one.md)
 - [Normal tracial isomorphisms of interpolated free group factors](isomorphism-of-interpolated-free-group-factors.md)

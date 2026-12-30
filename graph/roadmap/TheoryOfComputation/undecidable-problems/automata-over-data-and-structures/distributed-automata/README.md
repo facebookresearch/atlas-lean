@@ -13,6 +13,8 @@ automata whose state diagram has no cycles except self-loops, while it is decida
 - [Distributed Automata Data](distributed-automata-data.md)
 - [Distributed automata](distributed-automata.md)
 - [Emptiness of distributed automata is undecidable, already on directed paths](emptiness-of-distributed-automata-is-undecidable.md)
+- [A distributed automaton that follows a Turing machine along a directed path](distributed-automata-following-a-turing-machine-along-a-path.md)
+- [Distributed automata whose graph emptiness agrees with their path emptiness](reducing-graph-emptiness-to-path-emptiness.md)
 - [Emptiness of quasi-acyclic distributed automata is undecidable](emptiness-of-quasi-acyclic-distributed-automata.md)
 - [Labeled Graph](labeled-graph.md)
 - [Distributed machine](dist-machine.md)

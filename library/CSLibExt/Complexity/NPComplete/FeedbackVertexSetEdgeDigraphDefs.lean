@@ -15,9 +15,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # FEEDBACK VERTEX SET on edge digraphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphWanted` use, moved here unchanged so
-that their proofs can import them.
+These definitions are shared by the membership proof in `FeedbackVertexSetEdgeDigraphMemNP`
+and the reduction from SAT in `FeedbackVertexSetEdgeDigraphHardness`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

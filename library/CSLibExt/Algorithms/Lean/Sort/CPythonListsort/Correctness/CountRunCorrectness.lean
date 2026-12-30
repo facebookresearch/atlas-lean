@@ -632,15 +632,6 @@ private theorem SortSlice.EqualOutsideRange.next_entry
   rw [sortSliceRangeEntries_one after (start + count) hindexAfter] at hrange
   simpa using congrArg Array.toList hrange.symm
 
-private theorem sortSliceRangeEntries_prefix
-    (slice : SortSlice beta rho) (start prefixCount whole : Nat)
-    (hle : prefixCount ≤ whole) :
-    (sortSliceRangeEntries slice start prefixCount).toList =
-      (sortSliceRangeEntries slice start whole).toList.take prefixCount := by
-  simp only [sortSliceRangeEntries_toList]
-  rw [List.take_take]
-  simp [Nat.min_eq_left hle]
-
 private theorem sortSliceRangeKeys_prefix
     (slice : SortSlice beta rho) (start prefixCount whole : Nat)
     (hle : prefixCount ≤ whole) :

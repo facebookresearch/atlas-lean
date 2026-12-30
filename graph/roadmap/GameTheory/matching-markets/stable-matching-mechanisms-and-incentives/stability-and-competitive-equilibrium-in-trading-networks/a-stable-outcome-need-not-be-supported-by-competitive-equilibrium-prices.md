@@ -9,13 +9,7 @@ Consider the [trading network](trading-networks-with-transferable-utility.md) wi
 
 Then the empty outcome is [stable](stability-and-competitive-equilibrium-in-trading-networks.md), but there is no competitive equilibrium, so no price vector supports it.
 
-## Depends on
-
-- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks.md)
-
-## Proof depends on
-
-- [Competitive equilibria in trading networks are efficient and stable](competitive-equilibria-in-trading-networks-are-efficient-and-stable.md)
+## Proof sketch
 
 *The empty outcome is stable.* It is individually rational. Suppose a nonempty feasible $Z$ blocks it.
 

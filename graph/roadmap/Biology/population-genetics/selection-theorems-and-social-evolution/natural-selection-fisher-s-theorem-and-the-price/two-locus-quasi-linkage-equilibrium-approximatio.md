@@ -20,6 +20,22 @@ Part (b) is the two-locus form of Nagylaki's quasi-linkage-equilibrium regime: a
 
 - [A uniform weak-selection bound on two-locus linkage disequilibrium](two-locus-ld-contraction-under-weak-selection.md)
 - [Diploid two-locus viability selection followed by meiosis](two-locus-viability-selection-with-recombination.md)
+- [Allele frequency at the first locus](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst.md)
+- [Allele frequency at the second locus](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+
+## Proof depends on
+
+- [Pairwise disequilibrium in the biallelic case](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-bool.md)
+- [Classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+- [Recombination preserves first-locus allele frequencies](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-recombine.md)
+- [Recombination preserves second-locus allele frequencies](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd-recombine.md)
+- [Linkage disequilibrium after one generation of recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-recombine.md)
+- [Linkage disequilibrium after $t$ generations](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-iterate.md)
+- [Linkage disequilibrium tends to zero](../../linkage-disequilibrium-and-haldane-s-map-functio/tendsto-linkage-diseq-iterate.md)
+- [Banach's fixed-point theorem: existence](../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-is-fixed-pt.md)
+- [Banach's fixed-point theorem: uniqueness](../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-unique.md)
+- [Distance to a fixed point from one displacement](../../../../Analysis/fixed-point-theory/banach-contraction-principle/distance-to-a-fixed-point-from-one-displacement.md)
 
 ## Expansion
 

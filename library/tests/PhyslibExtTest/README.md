@@ -1,9 +1,9 @@
 # PhyslibExtTest
 
-`PhyslibExtTest` contains tests and diagnostics for public `PhyslibExt` APIs. It
-may import `PhyslibExt`, `CSLibExt`, and `MathlibExt`, but production libraries
-must not import it.
+Tests and diagnostics for the public API of
+[`PhyslibExt`](../../PhyslibExt/README.md). Give each new predicate a witness that
+it isn't vacuous, and cover what a plausible regression would break: boundary
+values, simplification, and code that should fail to elaborate.
 
-Tests should exercise meaningful public behavior, including non-vacuity
-witnesses for new predicates, boundary values, simplification, and expected
-elaboration failures when those protect against plausible regressions.
+From the repository root, `lake build PhyslibExtTest` builds every test here; `lake test`
+builds only `MathlibExtTest`.

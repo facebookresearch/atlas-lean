@@ -317,13 +317,13 @@ private def HasColors (p : SignedOrder (n + 1)) (k : ℕ) : Prop :=
 
 private lemma colors_step {p q : SignedOrder (n + 1)} {k : ℕ} (step : p.ReversalStep q)
     (hq : HasColors q k) : HasColors p (k + 1) := by
-  obtain ⟨r, i, j, l, hij, hj, heq⟩ := step
+  obtain ⟨r, i, j, l, hij, -, heq⟩ := step
   obtain ⟨c, hc, hcard⟩ := hq
   rw [heq, closed_rotate] at hc
   let w := p.word.rotate r
   obtain ⟨a, b, h⟩ := undo_block (c ∘ gap n) (w.take i) ((w.drop i).take (j + 1 - i))
     (w.drop (j + 1)) hc
-  rw [pi_split w i j hij hj] at h
+  rw [pi_split w i j hij] at h
   refine ⟨merge a b ∘ c, (closed_rotate _ _ r).1 h, ?_⟩
   have hc' := colors_merge a b c
   omega

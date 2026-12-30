@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 public import MathlibExt.Algebra.Polynomial.ChebyshevCPartialSum
 
@@ -35,22 +36,36 @@ namespace MetaMathlibExt
 /-- **Leading coefficients of the partial sums of Chebyshev polynomials.** Let
 $F_n = 1 + \sum_{k=1}^{n} \bar T_k \in \mathbb{Z}[X]$ be the partial sums of the monic Chebyshev
 polynomials $\bar T_k$ ($\bar T_0 = 2$, $\bar T_1 = X$, $\bar T_{k+2} = X \bar T_{k+1} - \bar T_k$).
-For every $n \ge 5$, the polynomial
+For every $n \ge 1$, the polynomial
 $$F_n - \Big(X^n + X^{n-1} - (n-1) X^{n-2} - (n-2) X^{n-3} + \binom{n-2}{2} X^{n-4} +
 \binom{n-3}{2} X^{n-5}\Big)$$
 is either zero or has degree less than $n - 5$.
 
-Here $\binom{n-2}{2} = (n-2)(n-3)/2$ and $\binom{n-3}{2} = (n-3)(n-4)/2$.
+Here $\binom{n-2}{2} = (n-2)(n-3)/2$ and $\binom{n-3}{2} = (n-3)(n-4)/2$. All subtractions
+of natural numbers (in the exponents, the coefficients and the binomial coefficients) are
+truncated at $0$. For $1 \le n \le 4$ the bracket is then exactly $F_n$, so the difference
+is zero. The statement fails for $n = 0$, where the difference is the constant $-1$.
 
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
 Journal of Integer Sequences 29 (2026), Article 26.4.4, Corollary 10
-(`jis-2026-26.4.4-cor-10`). -/
-public theorem chebyshevCPartialSum_top_coeffs (n : ℕ) (hn : 5 ≤ n) :
+(`jis-2026-26.4.4-cor-10`). Corollary 10 states the case $n \ge 5$, which is a special case
+of this theorem. -/
+public theorem chebyshevCPartialSum_top_coeffs (n : ℕ) (hn : 1 ≤ n) :
     (chebyshevCPartialSum n -
         (X ^ n + X ^ (n - 1) - ((n - 1 : ℕ) : ℤ[X]) * X ^ (n - 2) -
           ((n - 2 : ℕ) : ℤ[X]) * X ^ (n - 3) + ((n - 2).choose 2 : ℤ[X]) * X ^ (n - 4) +
           ((n - 3).choose 2 : ℤ[X]) * X ^ (n - 5))).degree <
       ((n - 5 : ℕ) : WithBot ℕ) := by
+  rcases lt_or_ge n 5 with h5 | h5
+  · -- For `1 ≤ n ≤ 4` the bracket is exactly `F_n` under truncated subtraction.
+    suffices h0 : chebyshevCPartialSum n -
+        (X ^ n + X ^ (n - 1) - ((n - 1 : ℕ) : ℤ[X]) * X ^ (n - 2) -
+          ((n - 2 : ℕ) : ℤ[X]) * X ^ (n - 3) + ((n - 2).choose 2 : ℤ[X]) * X ^ (n - 4) +
+          ((n - 3).choose 2 : ℤ[X]) * X ^ (n - 5)) = 0 by
+      rw [h0, degree_zero]
+      exact WithBot.bot_lt_coe _
+    rw [chebyshevCPartialSum_eq_binomial_sum n hn]
+    interval_cases n <;> norm_num [Finset.sum_range_succ, Nat.choose] <;> ring
   let term (d j : ℕ) : ℤ[X] := (-1) ^ j * ((d - j).choose j : ℤ[X]) * X ^ (d - 2 * j)
   have hsum : chebyshevCPartialSum n =
       (∑ j ∈ Finset.range (n / 2 + 1), term n j) +

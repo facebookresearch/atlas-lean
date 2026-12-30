@@ -113,7 +113,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2016
 
-- [An individual-based model for the Lenski experiment, and the deceleration of the relative fitness](<https://doi.org/10.1016/j.spa.2016.01.009>). *Stochastic Processes and their Applications*. Cited on the roadmap: [Kingman limit of the neutral serial-transfer Cannings model](../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/kingman-limit-of-the-serial-transfer-cannings-model.md).
+- [An individual-based model for the Lenski experiment, and the deceleration of the relative fitness](<https://doi.org/10.1016/j.spa.2016.01.009>). *Stochastic Processes and their Applications*. Cited on the roadmap: [Serial-transfer ancestral partitions converge to Kingman's coalescent](../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/tendsto-serial-transfer-kingman.md).
 - [Bayesian Inference of Natural Selection from Allele Frequency Time Series](<https://doi.org/10.1534/genetics.116.187278>). *Genetics*.
 - [Inferring the Frequency Spectrum of Derived Variants to Quantify Adaptive Molecular Evolution in Protein-Coding Genes of Drosophila melanogaster](<https://doi.org/10.1534/genetics.116.188102>). *Genetics*.
 - [Stationary Stability for Evolutionary Dynamics in Finite Populations](<https://doi.org/10.3390/e18090316>). *Entropy*.

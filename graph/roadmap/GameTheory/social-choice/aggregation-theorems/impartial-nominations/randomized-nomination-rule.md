@@ -1,6 +1,6 @@
 # Randomized nomination rules and symmetrization
 
-Let $N$ be a finite set of agents with $n = |N| \ge 2$, and let $N^N_-$ be the set of nomination profiles, with scores $s_i(x)$, as in [Nomination rules and their axioms](nomination-rule.md). Let $\Delta(N) = \{\delta \in \mathbb{R}^N : \delta_i \ge 0 \text{ for all } i,\ \sum_{i \in N} \delta_i = 1\}$ be the set of lotteries over $N$. A *randomized nomination rule* is a function $\varphi : N^N_- \to \Delta(N)$; agent $i$ wins at $x$ with probability $\varphi_i(x)$. A nomination rule $\phi$ is identified with the randomized rule that puts probability $1$ on $\phi(x)$.
+Let $N$ be a finite set of agents with $n = |N| \ge 2$, and let $N^N_-$ be the set of [nomination profiles](nomination-profile.md), with [scores](nomination-score.md) $s_i(x)$. Let $\Delta(N) = \{\delta \in \mathbb{R}^N : \delta_i \ge 0 \text{ for all } i,\ \sum_{i \in N} \delta_i = 1\}$ be the set of lotteries over $N$. A *randomized nomination rule* is a function $\varphi : N^N_- \to \Delta(N)$; agent $i$ wins at $x$ with probability $\varphi_i(x)$. A nomination rule $\phi$ is identified with the randomized rule that puts probability $1$ on $\phi(x)$.
 
 - *Impartiality:* for all $i \in N$, all $x_{-i}$ and all $y_i, y'_i \in N \setminus \{i\}$, $\varphi_i(y_i, x_{-i}) = \varphi_i(y'_i, x_{-i})$.
 - *Negative unanimity:* for all $x \in N^N_-$ and $i \in N$, $s_i(x) = 0$ implies $\varphi_i(x) = 0$.
@@ -14,7 +14,10 @@ the sum running over all permutations $\sigma$ of $N$.
 
 ## Depends on
 
-- [Nomination rules and their axioms](nomination-rule.md)
+- [Nomination profiles](nomination-profile.md)
+- [Nomination rules](nomination-rule.md)
+- [Nomination scores](nomination-score.md)
+- [Changing one nomination](ballot-update.md)
 
 ## Proof depends on
 

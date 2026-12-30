@@ -59,3 +59,4 @@ Stochastic population processes, evolutionary dynamics and games, and models of 
 - [Patch landscape with environmental noise](part-03/noisy-patch-model.md)
 - [Invasion rate of a patch-selection strategy](part-03/invasion-rate.md)
 - [Evolutionarily stable patch-selection strategy](part-03/is-ess.md)
+- [Stochastic, evolutionary and interacting population models](part-03/exists-not-ae-tendsto-zero-or-at-top.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/circuit-composition.md"}], "id": "af_314c97ef34ba4410e80d5074", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.applyCircuit_append"}}]}

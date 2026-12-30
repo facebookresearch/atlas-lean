@@ -12,7 +12,9 @@ If a root $k < K(i, j-1)$ were better for $(i, j)$, the quadrangle inequality ap
 
 ## Depends on
 
-- [The quadrangle inequality and monotonicity on intervals](quadrangle-inequality.md)
+- [The quadrangle inequality](quadrangle-inequality-on-intervals.md)
+- [The interval recurrence](interval-recurrence.md)
+- [The largest optimal root of the interval recurrence](largest-optimal-root.md)
 
 ## Proof depends on
 

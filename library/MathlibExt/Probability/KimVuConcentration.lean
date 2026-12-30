@@ -108,11 +108,6 @@ private theorem effectTerm_nonneg (p : Fin n → I) (e A : Finset (Fin n))
   · exact mul_nonneg hx (Finset.prod_nonneg fun i _ => (p i).2.1)
   · exact le_rfl
 
-private theorem effect_nonneg {ι : Type} (p : Fin n → I) (S : Finset ι)
-    (edge : ι → Finset (Fin n)) (w : ι → ℝ) (hw : ∀ a ∈ S, 0 ≤ w a) (A : Finset (Fin n)) :
-    0 ≤ effect p S edge w A :=
-  Finset.sum_nonneg fun a ha => effectTerm_nonneg p _ _ (hw a ha)
-
 private theorem integral_truncatedPoly (p : Fin n → I) (E : Finset (Finset (Fin n)))
     (w : Finset (Fin n) → ℝ) (A : Finset (Fin n)) :
     (∫ ω, truncatedPoly E w A ω ∂(randomSubsetLaw p)) = effect p E id w A := by

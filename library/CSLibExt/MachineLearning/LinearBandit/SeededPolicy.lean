@@ -177,10 +177,6 @@ namespace SeededPolicy
 
 variable {Ω : Type*} [MeasurableSpace Ω] {𝒜 : Set (Fin d → ℝ)} (π : SeededPolicy Ω d 𝒜)
 
-/- For each seed and each round, the action is a measurable function of the history. -/
-theorem measurable_action_apply (r : Ω) (t : ℕ) : Measurable (π.action r t) :=
-  (π.measurable_action t).comp measurable_prodMk_left
-
 /- Every action of a run of the policy of a seed lies in the action set. -/
 theorem run_apply_fst_mem (θ : Fin d → ℝ) (η : ℕ → ℝ) (r : Ω) (n : ℕ) (u : Fin n) :
     (run (π.action r) θ η n u).1 ∈ 𝒜 := by

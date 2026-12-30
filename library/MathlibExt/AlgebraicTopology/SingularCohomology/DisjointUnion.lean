@@ -47,7 +47,8 @@ variable {J : Type u}
 
 private def restrictionFan {C D E : Type*} [Category* C] [Category* D] [Category* E]
     {X : J → C} (c : Cofan X) (hc : IsColimit c) (K : C ⥤ D) (F : Dᵒᵖ ⥤ E)
-    [PreservesColimit (Discrete.functor X) K] [PreservesLimitsOfShape (Discrete J) F] :
+    [PreservesColimit (Discrete.functor X) K]
+    [PreservesLimit (Discrete.functor fun j => op (K.obj (X j))) F] :
     IsLimit (Fan.mk (F.obj (op (K.obj c.pt))) fun j => F.map (K.map (c.inj j)).op) := by
   let s := Cofan.mk (K.obj c.pt) (fun j => K.map (c.inj j))
   let hs : IsColimit s := (Cofan.isColimitMapCoconeEquiv K X c) (isColimitOfPreserves K hc)

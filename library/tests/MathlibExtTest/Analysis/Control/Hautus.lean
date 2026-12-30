@@ -26,7 +26,7 @@ def dblB : Matrix (Fin 2) (Fin 1) ℝ := !![0; 1]
 `[0, 1]`. -/
 example : IsControllableOn (toEuclideanCLM (𝕜 := ℝ) dblA)
     (toEuclideanLin dblB).toContinuousLinearMap 1 := by
-  rw [isControllableOn_iff_hautus _ _ one_pos]
+  rw [isControllableOn_iff_hautus _ _ one_ne_zero]
   intro μ w hA hB
   have hB0 := congrFun hB 0
   have hA1 := congrFun hA 1
@@ -40,7 +40,7 @@ example : IsControllableOn (toEuclideanCLM (𝕜 := ℝ) dblA)
 not controllable on any `[0, T]` with `T > 0`. -/
 example {T : ℝ} (hT : 0 < T) : ¬ IsControllableOn (toEuclideanCLM (𝕜 := ℝ) dblA)
     (toEuclideanLin (0 : Matrix (Fin 2) (Fin 1) ℝ)).toContinuousLinearMap T := by
-  rw [isControllableOn_iff_hautus _ _ hT]
+  rw [isControllableOn_iff_hautus _ _ hT.ne']
   intro h
   have := congrFun (h 0 ![0, 1] (by
     funext j; fin_cases j <;> simp [dblA, vecMul, dotProduct, Fin.sum_univ_two])

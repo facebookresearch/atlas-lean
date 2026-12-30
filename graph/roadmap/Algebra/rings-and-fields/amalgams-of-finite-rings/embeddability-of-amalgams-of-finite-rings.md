@@ -18,13 +18,19 @@ Conventions: rings are associative and are not required to have an identity elem
 
 ## Proof depends on
 
-None.
+
+- [Rank-four extension of a partial group](rank-four-partial-group-extension.md)
+- [The semigroup amalgam of a rank-four extension](rank-four-semigroup-amalgam.md)
+- [Group embeddings give Brandt semigroup embeddings of rank-four amalgams](group-to-brandt-amalgam-embedding.md)
+- [Semigroup rings preserve and reflect amalgam embeddability](semigroup-ring-amalgam-transfer.md)
 
 ## Expansion
 
-The proof first treats semigroups. Given a finite symmetric partial group $G_1$, the source builds, for each extension $G_4$ of rank four of $G_1$, a semigroup amalgam $A(G_1, G_4)$ of a semigroup $S(G_1, G_4)$ of triples $(i, g, j)$ with the upper half of the Brandt semigroup $B_5(\langle 1 \rangle)$, and proves that $G_1$ embeds in a group (respectively a finite group) exactly when, for some extension $G_4$, the amalgam $A(G_1, G_4)$ embeds, or weakly embeds, in a semigroup (respectively a finite semigroup). Embeddability of finite partial groups in groups and in finite groups is undecidable, as recorded in the survey of Kharlampovich and Sapir cited by the source, and the finitely many extensions of rank four can be listed effectively. Finally, the semigroup amalgam $A = [S_i; U]$ gives the ring amalgam $\mathbb{Z}_2[A] = [\mathbb{Z}_2[S_i]; \mathbb{Z}_2[U]]$: if $A$ (weakly) embeds in a semigroup $T$, then $\mathbb{Z}_2[A]$ (weakly) embeds in $\mathbb{Z}_2[T]$, finite when $T$ is; and a (weak) embedding of $\mathbb{Z}_2[A]$ in a ring $R$ restricts to one of $A$ in the multiplicative semigroup of $R$.
+The linked pages define the rank-four extensions $G_4$ of a finite symmetric partial group $G_1$ and the associated amalgams $A(G_1,G_4)$. An embedding of $G_1$ in a group gives a rank-four extension whose amalgam embeds in a Brandt semigroup, finite when the group is finite. This supplies the forward direction for both ordinary and weak amalgam embeddings. The semigroup-ring transfer supplies the final equivalence between the corresponding semigroup and ring problems, preserving the finite-target restriction.
 
-A good expansion adds and links pages for the undecidability of embedding finite partial groups in groups and in finite groups, and for the equivalence between embeddability of $G_1$ and of the amalgams $A(G_1, G_4)$.
+The reverse direction of Theorem 3.1 remains to be expanded: a weak embedding of some $A(G_1,G_4)$ into a semigroup $T$ yields an embedding of $G_1$ into a group, finite if $T$ is finite. Jackson locates the two relevant sets of images in Green $\mathcal H$-classes of $T$ and applies the rank-two split-system criterion in Lemma 2.6, whose proof is cited rather than given there.
+
+The decision reduction also requires the effective enumeration of all rank-four extensions of a given finite symmetric partial group. Its undecidability input is the pair of results that finite partial-group embeddability is undecidable both in arbitrary groups and in finite groups, cited by Jackson from Kharlampovich and Sapir, Connection 2.2. The passage to finite symmetric partial groups uses the effective list of symmetric extensions of each finite partial group and the fact that a group embedding extends to one of those symmetric extensions in the same group. Neither enumeration nor the partial-group undecidability inputs are supplied by the linked pages.
 
 ## Sources
 

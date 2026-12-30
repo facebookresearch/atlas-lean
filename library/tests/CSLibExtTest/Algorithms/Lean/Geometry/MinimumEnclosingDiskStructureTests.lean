@@ -90,8 +90,7 @@ opposite. -/
 example : ∃ p q, p ≠ q ∧ {x ∈ pair | dist x unitDisk.center = unitDisk.radius} = {p, q} ∧
     midpoint ℝ p q = unitDisk.center := by
   have hcard : #pair = 2 := card_pair (point_ne (Or.inl (by norm_num)))
-  rcases pair_isMinimum.boundary_structure (by omega)
-      (fun s hs h4 => by have := card_le_card hs; omega) with h | ⟨h3, -⟩
+  rcases pair_isMinimum.boundary_structure (by omega) with h | ⟨h3, -⟩
   · exact h
   · have := card_filter_le pair (fun x => dist x unitDisk.center = unitDisk.radius)
     omega
@@ -144,8 +143,7 @@ example :
     refine (toIcoMod_eq_iff two_pi_pos).2 ⟨⟨by positivity, by linarith [pi_pos]⟩, -1, ?_⟩
     simp only [Int.reduceNeg, neg_smul, one_smul]
     ring
-  rcases rightTriangle_isMinimum.boundary_structure (by omega)
-      (fun s hs h4 => by have := card_le_card hs; omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
+  rcases rightTriangle_isMinimum.boundary_structure (by omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
   · -- Three boundary points are not two.
     rw [hT] at h3
     have := card_le_two (a := p) (b := q)
@@ -217,8 +215,7 @@ example :
         Complex.arg ⟨(p - unitDisk.center) 0, (p - unitDisk.center) 1⟩)
     ∀ p ∈ T, ∀ q ∈ T, q ≠ p → (∀ t ∈ T, t ≠ p → arc p q ≤ arc p t) → arc p q ≤ π := by
   have hcard := equilateral_card
-  rcases equilateral_isMinimum.boundary_structure (by omega)
-      (fun s hs h4 => by have := card_le_card hs; omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
+  rcases equilateral_isMinimum.boundary_structure (by omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
   · -- The boundary has the three vertices, not two points.
     have h2 := card_le_two (a := p) (b := q)
     rw [← hT, equilateral_boundary, hcard] at h2

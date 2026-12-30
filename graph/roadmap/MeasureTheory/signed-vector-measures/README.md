@@ -25,3 +25,4 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Abstract measures as continuous linear maps](abstract-measures-as-continuous-linear-maps/README.md)
 - [Pointwise order on vector measures](pointwise-order-on-vector-measures/README.md)
 - [Extending a dominated vector content from a generating semiring](extending-a-dominated-vector-content-from-a-gene/README.md)
+- [The Stieltjes vector measure of a function of bounded variation](the-stieltjes-vector-measure-of-a-function-of-bo/README.md)

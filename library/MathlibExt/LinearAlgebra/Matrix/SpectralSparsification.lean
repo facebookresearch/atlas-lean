@@ -138,12 +138,6 @@ private theorem isHermitian_of_posDef_sub {A : Matrix ι ι ℝ} {l : ℝ} (hl :
   have h : (l • (1 : Matrix ι ι ℝ)).IsHermitian := by simp [IsHermitian]
   simpa using hl.isHermitian.add h
 
-omit [Fintype ι] in
-private theorem isHermitian_of_posDef_smul_sub {A : Matrix ι ι ℝ} {u : ℝ}
-    (hu : (u • 1 - A).PosDef) : A.IsHermitian := by
-  have h : (u • (1 : Matrix ι ι ℝ)).IsHermitian := by simp [IsHermitian]
-  simpa using h.sub hu.isHermitian
-
 /-! ### Rank-one updates -/
 
 /-- **Sherman–Morrison formula** for a symmetric rank-one update. This is the rank-one case of the

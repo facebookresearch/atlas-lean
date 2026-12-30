@@ -2,7 +2,20 @@
 
 Growth laws for supercritical branching systems: norming of Galton-Watson processes without moment conditions, urn embeddings, general Crump-Mode-Jagers processes, additive martingales of branching random walks, and the speed of the extremal particle.
 
-- [Athreya-Karlin embedding of generalized Polya urns](athreya-karlin-urn-embedding.md)
+## Generalized Pólya urns
+
+- [Generalized Pólya urn with random additions](generalized-polya-urn.md)
+- [Urn branching process with a split counter](urn-branching-process.md)
+- [Athreya–Karlin embedding at successive splits](urn-at-split-times.md)
+- [Matrix exponential martingale for the counted urn population](urn-branching-martingale.md)
+- [Perron growth of the urn population and its split count](urn-perron-growth.md)
+- [Logarithmic asymptotics of urn split times](urn-split-time-asymptotics.md)
+- [Strong law for generalized Pólya urn proportions](urn-proportions.md)
+- [Gaussian limit off the Perron direction at urn split times](urn-stopped-projection.md)
+- [Gaussian fluctuations of the generalized Pólya urn](urn-composition-clt.md)
+
+## Other growth laws
+
 - [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence.md)
 - [Hammersley-Kingman-Biggins theorem on the speed of branching random walk](hammersley-kingman-biggins-speed.md)
 - [Nerman's theorem for supercritical Crump-Mode-Jagers processes](nerman-crump-mode-jagers-convergence.md)

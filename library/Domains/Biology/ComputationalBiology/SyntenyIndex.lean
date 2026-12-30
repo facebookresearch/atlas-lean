@@ -22,6 +22,7 @@ finding is certifiable only for neighbourhood half-size
 `a > 0`, i.e. `δ = exp(-a²/k)`, the bound reads
 `Pr(SI < 2k(1-p) - a) ≤ exp(-a²/k)`, strictly decreasing in `a`.
 
+
 Source: G. Sevillya, O. Adato, S. Snir, "Detecting horizontal gene transfer:
 a probabilistic approach", BMC Genomics 21(Suppl 1) (2020) 106, Definitions and methods,
 Lemma 1 (Eqs (1)–(5)) and Corollaries 1–2 (Eq (6)),
@@ -127,10 +128,8 @@ exponentially as `SI` decreases: at deficit `a > 0` below the null mean, i.e.
 `δ = exp(-a²/k)`, the threshold is `2k(1-p) - a` and
 `Pr(SI < 2k(1-p) - a) ≤ exp(-a²/k)`, strictly decreasing in `a`.
 
-The `Zᵢ ∈ [0, 1]` and mean-`p` hypotheses generalize the source Bernoulli indicators;
-`k ≥ 1` and `n ≥ 1` make `exp(-a²/k)` and `p` well defined; `2k < n` renders the `k ≪ n`
-circular-genome distinctness of the `2k` neighbours, and `s ≤ 2n` the shared-size bound giving
-`p ∈ [0, 1]`.
+The `Zᵢ ∈ [0, 1]` and mean-`p` hypotheses generalize the source Bernoulli indicators, and
+`k ≥ 1` and `n ≥ 1` make `exp(-a²/k)` and `p = s / (2n)` well defined.
 
 Source: G. Sevillya, O. Adato, S. Snir, "Detecting horizontal gene transfer:
 a probabilistic approach", BMC Genomics 21(Suppl 1) (2020) 106, Definitions and methods,
@@ -138,7 +137,7 @@ Lemma 1 (Eqs (1)–(5)) and Corollaries 1–2 (Eq (6)),
 https://doi.org/10.1186/s12864-019-6395-5. -/
 public theorem synteny_lowTail_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (k n s : ℕ) (δ : ℝ) (Z : Fin (2 * k) → Ω → ℝ)
-    (hk : 0 < k) (hn : 0 < n) (hkn : 2 * k < n) (hs : s ≤ 2 * n)
+    (hk : 0 < k) (hn : 0 < n)
     (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (h_indep : iIndepFun Z μ)
     (hmeas : ∀ i, AEMeasurable (Z i) μ)
@@ -154,8 +153,6 @@ public theorem synteny_lowTail_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
           Real.exp (-(a ^ 2) / (k : ℝ)))) ∧
       (∀ a₁ a₂ : ℝ, 0 < a₁ → a₁ < a₂ →
         Real.exp (-(a₂ ^ 2) / (k : ℝ)) < Real.exp (-(a₁ ^ 2) / (k : ℝ))) := by
-  have _ := hkn
-  have _ := hs
   have hkR : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
   have hk0 : (k : ℝ) ≠ 0 := ne_of_gt hkR
   have hlog : Real.log δ < 0 := by

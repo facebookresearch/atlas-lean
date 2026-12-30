@@ -425,55 +425,11 @@ private theorem intervalIntegrable_dominance_aux (c h θ₁ θ₂ : ℝ)
     (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂) :
     IntervalIntegrable (fun x => dominanceStationaryDensity c h θ₁ θ₂ x)
       volume 0 1 := by
-  have hleft : IntervalIntegrable
-      (fun x : ℝ => 2 * x ^ (θ₁ - 1) * (1 - x) ^ (θ₂ - 1))
-      volume 0 (1 / 2) := by
-    have hrpow : IntervalIntegrable (fun x : ℝ => x ^ (θ₁ - 1))
-        volume 0 (1 / 2) :=
-      intervalIntegral.intervalIntegrable_rpow'
-        (show (-1 : ℝ) < θ₁ - 1 by linarith)
-    have h2 : IntervalIntegrable (fun x : ℝ => 2 * x ^ (θ₁ - 1))
-        volume 0 (1 / 2) :=
-      hrpow.const_mul 2
-    have hcont : ContinuousOn (fun x : ℝ => (1 - x) ^ (θ₂ - 1))
-        (Set.uIcc 0 (1 / 2)) := by
-      refine ContinuousOn.rpow_const
-        (continuousOn_const.sub continuousOn_id) ?_
-      intro x hx
-      rw [Set.uIcc_of_le (show (0 : ℝ) ≤ 1 / 2 by norm_num)] at hx
-      obtain ⟨hx0, hx1⟩ := hx
-      have hne : (1 : ℝ) - x ≠ 0 := ne_of_gt (by linarith)
-      exact Or.inl hne
-    exact h2.mul_continuousOn hcont
-  have hright : IntervalIntegrable
-      (fun x : ℝ => 2 * x ^ (θ₁ - 1) * (1 - x) ^ (θ₂ - 1))
-      volume (1 / 2) 1 := by
-    have hbase : IntervalIntegrable (fun x : ℝ => x ^ (θ₂ - 1))
-        volume 0 (1 / 2) :=
-      intervalIntegral.intervalIntegrable_rpow'
-        (show (-1 : ℝ) < θ₂ - 1 by linarith)
-    have hrefl : IntervalIntegrable (fun x : ℝ => (1 - x) ^ (θ₂ - 1))
-        volume (1 / 2) 1 := by
-      have h := (hbase.comp_sub_left (1 : ℝ)).symm
-      simpa only [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num,
-        show (1 : ℝ) - 0 = 1 by norm_num] using h
-    have hcont : ContinuousOn (fun x : ℝ => 2 * x ^ (θ₁ - 1))
-        (Set.uIcc (1 / 2) 1) := by
-      have hpow : ContinuousOn (fun x : ℝ => x ^ (θ₁ - 1))
-          (Set.uIcc (1 / 2) 1) := by
-        refine ContinuousOn.rpow_const continuousOn_id ?_
-        intro x hx
-        rw [Set.uIcc_of_le (show (1 / 2 : ℝ) ≤ 1 by norm_num)] at hx
-        obtain ⟨hx0, hx1⟩ := hx
-        have hne : (x : ℝ) ≠ 0 := ne_of_gt (by linarith)
-        exact Or.inl hne
-      exact hpow.const_mul 2
-    exact hrefl.continuousOn_mul hcont
-  have hmut0 := hleft.trans hright
   have hm : IntervalIntegrable (fun x => mutationSpeedDensity θ₁ θ₂ x)
       volume 0 1 := by
-    simpa only [mutationSpeedDensity, mul_assoc, mul_comm,
-      mul_left_comm] using hmut0
+    apply intervalIntegral.intervalIntegrable_of_integral_ne_zero
+    rw [integral_mutationSpeedDensity hθ₁ hθ₂]
+    exact (mul_pos zero_lt_two (ProbabilityTheory.beta_pos hθ₁ hθ₂)).ne'
   have hexp : ContinuousOn
       (fun x : ℝ => Real.exp (4 * c * h * x + 2 * c * (1 - 2 * h) * x ^ 2))
       (Set.uIcc 0 1) := by

@@ -162,13 +162,8 @@ private theorem ne_nil_of_length {τ : Type*} {k : ℕ} (hk : 1 ≤ k) {u : List
 -- Over `WithBot`, a pattern starts a text followed by the sentinel `⊥` exactly when it starts the
 -- text.
 private theorem map_coe_prefix_append_bot_iff {α : Type*} (P u : List α) :
-    P.map ((↑) : α → WithBot α) <+: u.map (↑) ++ [⊥] ↔ P <+: u := by
-  induction u generalizing P with
-  | nil => cases P <;> simp
-  | cons a u ih =>
-    cases P with
-    | nil => simp
-    | cons c P => simpa using and_congr Iff.rfl (ih P)
+    P.map ((↑) : α → WithBot α) <+: u.map (↑) ++ [⊥] ↔ P <+: u :=
+  BWT.map_coe_prefix_append_bot_cons_iff P u []
 
 /-! ### Suffix-array intervals and the implicit node record -/
 

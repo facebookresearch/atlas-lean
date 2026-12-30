@@ -8,17 +8,20 @@ that is, with mutation parameters $\theta_1 = \theta_2 = 2$. This is the Q-proce
 
 ## Depends on
 
+- [Backward generator of the Wright–Fisher diffusion with selection](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md)
+- [Transition kernel of the neutral Wright–Fisher diffusion](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/wf-transition-kernel.md)
+- [Wright–Fisher generator with two-way mutation](../wright-fisher-diffusion-with-mutation/mutation-generator.md)
 - [Beta density as Wright's stationary density](../wright-fisher-diffusion-with-mutation/beta-pdfreal-eq-wright-density.md)
 - [The uniform law is quasi-stationary for the neutral Wright–Fisher diffusion](uniform-quasi-stationary-law-of-the-neutral-wright-fisher-diffusion.md)
 - [Yaglom limit of the neutral Wright–Fisher diffusion](yaglom-limit-of-the-neutral-wright-fisher-diffusion.md)
 
-## Expansion
+## Proof depends on
 
-1. The first eigenpair $(h, -1)$ of the neutral killed generator and the space-time $h$-transform.
-2. The Q-process generator $\frac12x(1 - x)\partial_x^2 + (1 - 2x)\partial_x$ and its Beta$(2, 2)$ stationary law.
-3. The uniform Yaglom limit and the product relation between the two invariant laws.
-4. Conditioning on survival to time $T$ and the limit $T \to \infty$, from the spectral gap of the killed process.
-5. Selection: positivity of the first eigenfunction of the killed selected generator and the Yaglom density computed from it.
+- [The first Dirichlet mode and the neutral Wright–Fisher transform](neutral-dirichlet-mode-and-transform.md)
+- [Neutral Wright–Fisher paths conditioned on long survival](neutral-long-survival-path-limit.md)
+- [The stationary law of the neutral Wright–Fisher Q-process](neutral-q-process-stationary-law.md)
+- [Positive first Dirichlet mode under genic selection](positive-dirichlet-mode-under-genic-selection.md)
+- [Yaglom density of the Wright–Fisher diffusion under genic selection](yaglom-density-under-genic-selection.md)
 
 ## Sources
 

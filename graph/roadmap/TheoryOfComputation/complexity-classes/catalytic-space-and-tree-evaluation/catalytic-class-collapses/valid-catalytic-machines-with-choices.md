@@ -13,7 +13,7 @@ A valid machine computes a Boolean function $f$:
 
 ## Depends on
 
-- [Configuration graph of a space-bounded machine](../../space-and-time-complexity/configuration-graph-of-a-space-bounded-machine.md)
+- [Configuration graph at a given space bound](../../space-and-time-complexity/config-graph.md)
 - [Deterministic logarithmic space](../../time-and-space-complexity-classes/log-space.md)
 
 ## Sources

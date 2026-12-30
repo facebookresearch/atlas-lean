@@ -330,8 +330,7 @@ large centralizers, preprint (2026), Kourovka Notebook site, Theorem 1.1: an exp
 centreless finite group of order 120·5^68 whose largest conjugacy class has size 30·5^32, so |G|/n²
 = 250/3 > 1 (built from a class-three Baker-Campbell-Hausdorff group over F₅ and an SL₂(F₅)-action);
 Theorem 6.1: no bound |G| ≤ C n^c holds for all perfect centreless finite groups; Kourovka Notebook
-(21st issue), Problem 20.30: No, not always,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_20_30_solution.pdf.
+(21st issue), Problem 20.30: No, not always.
 -/
 public theorem perfectCentrelessOrderLeMaxClassSq_refuted :
     ¬ perfectCentrelessOrderLeMaxClassSq := by

@@ -23,12 +23,18 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
 - [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
 - [Integer identities transfer to commutative binomial rings](the-binomial-transfer-principle.md)
+- [Binomial terms give integer-valued rational polynomials](binomial-term-polynomial-interpretation.md) — Interpret nested binomial operations by composition of rational polynomials.
+- [Integer tuples detect equality of integer-valued polynomials](integer-tuples-detect-polynomial-equality.md) — Equality on all integer tuples implies equality as rational polynomials.
 
 ## The big Witt construction
 
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
 - [The simultaneous Frobenius fixed ring is right adjoint to binomial-ring inclusion](frobenius-fixed-witt-vectors.md)
+- [Big Witt ghosts determine the vector over a torsion-free ring](big-witt-ghost-injectivity.md) — equal ghosts imply equal Witt coordinates when positive integers act injectively.
+- [Dwork congruences characterize big Witt ghost sequences](dwork-criterion-for-big-witt-ghosts.md) — chosen Frobenius lifts give the congruences that test membership in the ghost image.
+- [Shifted big Witt ghosts lift over the universal polynomial ring](shifted-ghost-image-over-polynomial-rings.md) — the original ghost congruences imply those for the shifted truncation.
 
 ## Related factorial-divisibility results
 

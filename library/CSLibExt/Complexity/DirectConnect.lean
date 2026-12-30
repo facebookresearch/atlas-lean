@@ -147,10 +147,6 @@ The theorem uses constant-depth, exponential-size, direct-connect uniform AND/OR
 input-level negations. The finite row game with an arbitrary polarity list is defined here. -/
 @[no_expose] def rowTruth {n w} (qs : List Bool) (R : (Fin n → Bool) → List (Fin w → Bool) → Bool)
     (x : Fin n → Bool) := game (R x) qs []
-
-private theorem lit_eval {n w} (qs : List Bool) (R : Word n → List (Word w) → Bool)
-    (x : Word n) (g : Address n qs.length w) {i b} (hg : decode g = .lit i b) :
-    holds (compile qs R) x 0 g ↔ x i = b := by simp [holds,compile,hg,kind]
 private theorem minterm {n w} (qs : List Bool) (R : Word n → List (Word w) → Bool)
     (x a : Word n) (g : Address n qs.length w) (hg : decode g = .term a) :
     holds (compile qs R) x 1 g ↔ x = a := by

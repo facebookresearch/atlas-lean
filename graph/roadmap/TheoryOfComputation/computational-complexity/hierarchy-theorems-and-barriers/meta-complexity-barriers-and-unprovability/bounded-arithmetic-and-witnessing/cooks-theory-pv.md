@@ -4,16 +4,13 @@ $\mathsf{PV}$ (written $\mathsf{PV}_1$ for its first-order form) is the bounded-
 
 The language $\mathcal{L}_{\mathsf{PV}}$ contains a function symbol for each polynomial-time function $f \colon \mathbb{N}^k \to \mathbb{N}$; these symbols and their defining equations are introduced inductively following Cobham's characterization of the polynomial-time functions. Cook's original $\mathsf{PV}$ is an equational theory; its first-order conservative extension $\mathsf{PV}_1$ (the theory meant by $\mathsf{PV}$ in current usage) has as axioms universal sentences containing all equations provable in equational $\mathsf{PV}$, together with axioms replacing induction for open formulas (an induction scheme simulating binary search). It proves induction for quantifier-free formulas, that is, for polynomial-time predicates, and it admits an axiomatization in which every axiom has the form $\forall \vec{x}\, \phi(\vec{x})$ with $\phi$ quantifier-free, so $\mathsf{PV}$ is a universal theory. Its intended model is $\mathbb{N}$ with the standard interpretation.
 
-Bounded formulas are classified as follows: $\Sigma^b_0 = \Pi^b_0$ are the formulas with only sharply bounded quantifiers $\exists x \le |t|$, $\forall x \le |t|$, and $\Sigma^b_{i+1}$, $\Pi^b_{i+1}$ close $\Pi^b_i$, $\Sigma^b_i$ under positive Boolean combinations, sharply bounded quantifiers and bounded quantifiers $\exists x \le t$, respectively $\forall x \le t$. For $i \ge 1$ a predicate is in $\Sigma^p_i$ exactly when it is defined over $\mathbb{N}$ by a $\Sigma^b_i$-formula.
-
 ## Context
 
-Despite its weak axioms, $\mathsf{PV}$ formalizes the Cook–Levin theorem, resolution lower bounds and the PCP theorem, and $\mathsf{PV}$ is essentially equivalent to Buss's $\mathsf{T}^0_2$ under a suitable vocabulary. Because it is universal, the Herbrand and KPT witnessing theorems apply to it directly and turn proofs of $\forall\exists$ and $\forall\exists\forall$ sentences into polynomial-time algorithms or interactive student–teacher protocols.
+Despite its weak axioms, $\mathsf{PV}$ formalizes the Cook–Levin theorem, resolution lower bounds and the PCP theorem, and $\mathsf{PV}$ is essentially equivalent to Buss's $\mathsf{T}^0_2$ under a suitable vocabulary. Because it is universal, the Herbrand and KPT witnessing theorems apply to it directly and turn proofs of $\forall\exists$ and $\forall\exists\forall$ sentences into polynomial-time algorithms or interactive student–teacher protocols. The classes $\Sigma^b_i$ of bounded formulas, which define over $\mathbb{N}$ exactly the levels $\Sigma^p_i$ of the polynomial hierarchy, are treated in [Bounded quantifier hierarchy and the polynomial hierarchy](../../../../../Logic/proof-theory/proof-complexity/extended-frege-and-bounded-arithmetic/bounded-arithmetic-foundations/bounded-quantifier-hierarchy-and-ph.md).
 
 ## Depends on
 
 - [Polynomial time on multi-tape machines](../../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
-- [The polynomial hierarchy](../../../../complexity-classes/time-and-space-complexity-classes/ph.md)
 
 ## Proof depends on
 

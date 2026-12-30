@@ -11,6 +11,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.PrimeCounting
 import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantUpperBoundDlVP1899Holds
 
 /-!
 # Optimization Problem 8a: classical zero-free region constant
@@ -28,40 +29,6 @@ separately, with explicit nonemptiness and lower-boundedness guards.
 
 namespace MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantWanted
 
-/-- The classical zero-free boundary `1 - 1 / (R * log t)`. -/
-noncomputable def classicalZeroFreeThreshold (R t : ℝ) : ℝ :=
-  1 - 1 / (R * Real.log t)
-
-/-- A complex number lies in the open region excluded by a candidate `R` when
-its ordinate satisfies `|t| ≥ 2` and its real part satisfies the source's
-strict inequality `σ > 1 - 1 / (R * log |t|)`.
-
-Binder map: `R` is the candidate constant; `s.re` is `σ`; `s.im` is `t`.
-The first conjunct is also the domain guard making `Real.log |t|` positive.
--/
-def InClassicalZeroFreeRegion (R : ℝ) (s : ℂ) : Prop :=
-  2 ≤ |s.im| ∧ classicalZeroFreeThreshold R |s.im| < s.re
-
-/-- A candidate constant is admitted exactly when it is positive and the
-Riemann zeta function has no zero in its associated open region.
-
-Binder map: `R` is the source's constant and `s` ranges over every complex
-number `σ + it`.  Positivity excludes the totalized-division degeneration at
-`R = 0`.
--/
-def IsAdmissibleConstant (R : ℝ) : Prop :=
-  0 < R ∧ ∀ s : ℂ, InClassicalZeroFreeRegion R s → riemannZeta s ≠ 0
-
-/-- The set of all positive constants satisfying the source's zero-free
-condition. -/
-def admissibleConstants : Set ℝ :=
-  {R | IsAdmissibleConstant R}
-
-/-- `C₈ = R`, the optimized object itself: the infimum of all admissible
-classical zero-free-region constants. -/
-noncomputable def classicalZeroFreeRegionConstant : ℝ :=
-  sInf admissibleConstants
-
 /-- The description's assertion that `C₈` is the *least* admissible constant.
 Nonemptiness and boundedness are explicit so the totalized `sInf` API cannot
 silently supply a value for a degenerate family; `IsLeast` additionally states
@@ -71,11 +38,6 @@ def classicalZeroFreeRegionConstant_isLeast : Prop :=
   admissibleConstants.Nonempty ∧
     BddBelow admissibleConstants ∧
       IsLeast admissibleConstants classicalZeroFreeRegionConstant
-
-/-- The statement that `C₈ ≤ 34.82`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def upperBound_dlVP1899 : Prop :=
-  classicalZeroFreeRegionConstant ≤ 34.82
 
 /-- The statement that `C₈ ≤ 19`. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
@@ -246,25 +208,6 @@ https://doi.org/10.26190/unsworks/31825,
 https://unsworks.unsw.edu.au/server/api/core/bitstreams/5a1ee4c0-45d5-46c8-ba39-7d70bc8b72b1/content.
 -/
 theorem_wanted classicalZeroFreeRegionConstant_isLeast_holds : classicalZeroFreeRegionConstant_isLeast
-
-/--
-The statement that `classicalZeroFreeRegionConstant ≤ 34.82` (`upperBound_dlVP1899`).
-
-Mossinghoff and Trudgian (2015, §1) write (reference number omitted) that "de la Vallée Poussin
-established in 1899 that ζ(s) ≠ 0 in a region of the form σ > 1 − 1/(R₀ log|t|), where R₀ is a
-particular constant and |t| is sufficiently large", and list his value as R₀ = 30.4679 (Table 1).
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
-
-Source: C. J. de la Vallée Poussin, Sur la fonction ζ(s) de Riemann et le nombre des nombres
-premiers inférieurs à une limite donnée, Mém. Couronnés Acad. Roy. Belgique 59 (1899), 1–74; M. J.
-Mossinghoff and T. S. Trudgian, Nonnegative trigonometric polynomials and a zero-free region for the
-Riemann zeta-function, J. Number Theory 157 (2015), 329–349,
-https://doi.org/10.1016/j.jnt.2015.05.010, §1 and Table 1 (quoted from arXiv:1410.3926); M. J.
-Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann zeta-function,
-Res. Number Theory 10 (2024), no. 1, paper no. 11, https://doi.org/10.1007/s40993-023-00498-y.
--/
-theorem_wanted upperBound_dlVP1899_holds : upperBound_dlVP1899
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 19` (`upperBound_RS1962`).

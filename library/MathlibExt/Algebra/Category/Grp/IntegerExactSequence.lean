@@ -17,8 +17,9 @@ public import Mathlib.Algebra.Exact.Basic
 
 The index has a source, target and cofiber position at each integer degree.
 After the cofiber position its successor is the source in the preceding
-degree. A sequence retains every group, every differential, its trivial
-two-step composites and its image/kernel equalities. Morphisms retain every
+degree. A sequence retains every group, every differential and its
+image/kernel equalities; its trivial two-step composites follow from
+exactness (`IntegerExactSequence.differential_comp`). Morphisms retain every
 group homomorphism and every differential square.
 
 The trivial group homomorphism is denoted by `1`, as in `GrpCat`; its value
@@ -76,14 +77,13 @@ end GrpCat.IntegerSequence
 
 namespace GrpCat
 
-/-- A full integer graded group sequence, exact after every original differential. -/
+/-- A full integer graded group sequence, exact after every original differential. Its trivial
+two-step composites follow from exactness. -/
 structure IntegerExactSequence where
   /-- The complete original group at every integer degree and position. -/
   term : IntegerSequence.Index → GrpCat.{v}
   /-- The entire group homomorphism to the next position. -/
   differential : ∀ i, term i ⟶ term (IntegerSequence.next i)
-  differential_comp : ∀ i,
-    differential i ≫ differential (IntegerSequence.next i) = 1
   exact : ∀ i,
     Function.MulExact (differential i).hom
       (differential (IntegerSequence.next i)).hom
@@ -91,6 +91,10 @@ structure IntegerExactSequence where
 namespace IntegerExactSequence
 
 open IntegerSequence
+
+theorem differential_comp (S : IntegerExactSequence.{v}) (i : Index) :
+    S.differential i ≫ S.differential (next i) = 1 :=
+  GrpCat.ext fun x => (S.exact i).apply_apply_eq_one x
 
 /-- A map of full integer sequences, with a square for every differential. -/
 structure Hom (S T : IntegerExactSequence.{v}) where

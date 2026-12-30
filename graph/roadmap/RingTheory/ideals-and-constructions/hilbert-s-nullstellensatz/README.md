@@ -6,6 +6,7 @@ Hilbert's Nullstellensatz in its textbook forms: Zariski's lemma on fields finit
 - [Weak Nullstellensatz, kernel form](is-maximal-iff-eq-ker-aeval.md)
 - [Weak Nullstellensatz, quotient form](is-maximal-quotient-iff-exists-common-ze.md)
 - [Hilbert's Nullstellensatz](hilbert-nullstellensatz.md)
+- [Strong Nullstellensatz in infinitely many variables](nullstellensatz-in-infinitely-many-variables.md)
 - [Rational points avoiding finitely many nonzero functions](exists-alg-hom-forall-ne-zero.md)
 - [Zariski's lemma](zariski-lemma.md)
 - [Maximal ideals of a finitely generated algebra over an algebraically closed field](maximal-ideals-of-finitely-generated-algebra-over-alg-closed.md)

@@ -10,10 +10,9 @@ module
 
 public import MathlibExt.NumberTheory.Recurrences.KFibonacciBrousseauSums
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.Recurrences.Internal.BrousseauSum
-import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
+import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 
 /-!
 # Brousseau sums of Fibonacci numbers
@@ -26,27 +25,6 @@ namespace MetaMathlibExt
 open Finset
 
 namespace fibonacci_brousseau_sum_mul_odd
-
-open scoped goldenRatio in
-private lemma fib_step (m : ℕ) (hm : Odd m) (n : ℕ) :
-    (Nat.fib (m * (n + 2)) : ℚ) =
-      (lucasNumber m : ℚ) * Nat.fib (m * (n + 1)) + Nat.fib (m * n) := by
-  have hne : φ ≠ ψ := ne_of_gt (Real.goldenConj_neg.trans Real.goldenRatio_pos)
-  have hL : (lucasNumber m : ℝ) = φ ^ m + ψ ^ m := by
-    have h := ((lucas_binet_formulas_of_field fibonacciLucasParams φ ψ
-      (by simp [fibonacciLucasParams]) (by simp [fibonacciLucasParams])).1 hne m).2
-    simpa [lucasV_fibonacciLucasParams] using h
-  have hprod : φ ^ m * ψ ^ m = -1 := by
-    rw [← mul_pow, Real.goldenRatio_mul_goldenConj, hm.neg_one_pow]
-  have h : (Nat.fib (m * (n + 2)) : ℝ) =
-      (lucasNumber m : ℝ) * Nat.fib (m * (n + 1)) + Nat.fib (m * n) := by
-    simp only [hL, Real.coe_fib_eq, pow_mul, pow_add, pow_one]
-    have hsqrt : (√5 : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
-    field_simp
-    linear_combination ((ψ ^ m) ^ n - (φ ^ m) ^ n) * hprod
-  have hnat : Nat.fib (m * (n + 2)) =
-      lucasNumber m * Nat.fib (m * (n + 1)) + Nat.fib (m * n) := by exact_mod_cast h
-  exact_mod_cast hnat
 
 private lemma lucasNumber_pos (m : ℕ) : 0 < lucasNumber m := by
   induction m using Nat.twoStepInduction with
@@ -88,7 +66,14 @@ public theorem fibonacci_brousseau_sum_mul_odd (m : ℕ) (hm : Odd m) (n p : ℕ
     have hC : k * C ((n : ℚ) + 1) + C ((n : ℚ) + 1 + 1) - C n =
         k * ((n : ℚ) + 1) ^ p := by
       simpa only [C, add_sub_cancel_right] using BrousseauSum.coeff_shift k hk p ((n : ℚ) + 1)
-    have hF : F (n + 2) = k * F (n + 1) + F n := fib_step m hm n
+    have hF : F (n + 2) = k * F (n + 1) + F n := by
+      have h := (subsequence_secondOrderRecurrence fibonacciLucasParams
+        (lucasU fibonacciLucasParams) (lucasU_add_two _) m 0).1 n
+      simp only [lucasU_fibonacciLucasParams, lucasV_fibonacciLucasParams, add_zero,
+        show fibonacciLucasParams.q ^ m = -1 from hm.neg_one_pow, neg_one_mul, sub_neg_eq_add] at h
+      change (Nat.fib (m * (n + 2)) : ℚ) =
+        lucasNumber m * Nat.fib (m * (n + 1)) + Nat.fib (m * n)
+      exact_mod_cast h
     simp only [Nat.cast_add_one]
     rw [hF]
     linear_combination -F (n + 1) * hC

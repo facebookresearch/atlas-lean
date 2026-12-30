@@ -90,32 +90,34 @@ def neighboringEdgesTruncationPsh : Prop :=
       ∃ ε : ℝ, 0 < ε ∧ ∀ x : EuclideanSpace ℂ (Fin 2), ‖x‖ < ε →
         (complexHessian (fun y => (evalZW (truncation P (E₁ ∪ E₂)) y).re) x).PosSemidef
 
-open scoped ComplexConjugate
+open scoped ComplexConjugate Topology
 
 variable {n : ℕ}
 local notation "E" => EuclideanSpace ℂ (Fin n)
 
-private theorem realHessian_norm_sq_complex {f : E → ℂ} (hf : ContDiff ℂ 2 f) (x a b : E) :
+private theorem realHessian_norm_sq_complex {f : E → ℂ} {x : E} (hf : ContDiffAt ℂ 2 f x)
+    (a b : E) :
     realHessian (fun y => ‖f y‖ ^ 2) x a b =
       2 * (inner ℝ (f x) (fderiv ℂ (fderiv ℂ f) x a b) +
         inner ℝ (fderiv ℂ f x a) (fderiv ℂ f x b)) := by
-  have h₁ := hf.differentiable (by norm_num)
-  have h₂ := (hf.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero
+  have h₁ : ∀ᶠ y in 𝓝 x, DifferentiableAt ℂ f y :=
+    (hf.eventually (by simp)).mono fun y hy => hy.differentiableAt (by norm_num)
+  have h₂ := (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hsq := ((hf.restrict_scalars ℝ).norm_sq ℂ).fderiv_right (m := 1) (by norm_num)
-  have happ := ((hsq.differentiable one_ne_zero x).hasFDerivAt.clm_apply
+  have happ := ((hsq.differentiableAt one_ne_zero).hasFDerivAt.clm_apply
     (hasFDerivAt_const b x)).fderiv
-  have hD : (fun y => fderiv ℝ (fun y => ‖f y‖ ^ 2) y b) =
+  have hD : (fun y => fderiv ℝ (fun y => ‖f y‖ ^ 2) y b) =ᶠ[𝓝 x]
       (fun y => 2 * inner ℝ (f y) (fderiv ℂ f y b)) := by
-    funext y
-    rw [((h₁ y).hasFDerivAt.restrictScalars ℝ).norm_sq.fderiv]
+    filter_upwards [h₁] with y hy
+    rw [(hy.hasFDerivAt.restrictScalars ℝ).norm_sq.fderiv]
     simp [two_smul, two_mul]
-  rw [hD] at happ
-  have hinner := (((h₁ x).hasFDerivAt.restrictScalars ℝ).inner ℝ
-    (((h₂ x).hasFDerivAt.clm_apply (hasFDerivAt_const b x)).restrictScalars ℝ)).const_mul 2
+  rw [hD.fderiv_eq] at happ
+  have hinner := ((h₁.self_of_nhds.hasFDerivAt.restrictScalars ℝ).inner ℝ
+    ((h₂.hasFDerivAt.clm_apply (hasFDerivAt_const b x)).restrictScalars ℝ)).const_mul 2
   rw [hinner.fderiv] at happ
   simpa [realHessian, fderivInnerCLM_apply] using (congrArg (fun L : E →L[ℝ] ℝ => L a) happ).symm
 
-private theorem complexHessian_norm_sq {f : E → ℂ} (hf : ContDiff ℂ 2 f) (x : E) :
+private theorem complexHessian_norm_sq {f : E → ℂ} {x : E} (hf : ContDiffAt ℂ 2 f x) :
     complexHessian (fun y => ‖f y‖ ^ 2) x =
       Matrix.vecMulVec (fun j => fderiv ℂ f x (EuclideanSpace.single j 1))
         (star (fun k => fderiv ℂ f x (EuclideanSpace.single k 1))) := by
@@ -124,19 +126,19 @@ private theorem complexHessian_norm_sq {f : E → ℂ} (hf : ContDiff ℂ 2 f) (
     simp [complexHessian_apply, realHessian_norm_sq_complex hf, Complex.inner,
       Matrix.vecMulVec_apply, smul_eq_mul] <;> ring
 
-private theorem complexHessian_add_sub {f g h : E → ℝ} (hf : ContDiff ℝ 2 f)
-    (hg : ContDiff ℝ 2 g) (hh : ContDiff ℝ 2 h) (x : E) :
+private theorem complexHessian_add_sub {f g h : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x)
+    (hg : ContDiffAt ℝ 2 g x) (hh : ContDiffAt ℝ 2 h x) :
     complexHessian (fun y => f y + g y - h y) x =
       complexHessian f x + complexHessian g x - complexHessian h x := by
-  have hD : fderiv ℝ (fun y => f y + g y - h y) =
+  have e {u : E → ℝ} (hu : ContDiffAt ℝ 2 u x) : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ u y :=
+    (hu.eventually (by simp)).mono fun y hy => hy.differentiableAt (by norm_num)
+  have hD : fderiv ℝ (fun y => f y + g y - h y) =ᶠ[𝓝 x]
       fun y => fderiv ℝ f y + fderiv ℝ g y - fderiv ℝ h y := by
-    funext y
-    rw [fderiv_fun_sub ((hf.add hg).differentiable (by norm_num) y)
-      (hh.differentiable (by norm_num) y), fderiv_fun_add (hf.differentiable (by norm_num) y)
-      (hg.differentiable (by norm_num) y)]
-  have d {u : E → ℝ} (hu : ContDiff ℝ 2 u) :=
-    (hu.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero x
-  have hDD := congrArg (fun F => fderiv ℝ F x) hD
+    filter_upwards [e hf, e hg, e hh] with y hfy hgy hhy
+    rw [fderiv_fun_sub (hfy.fun_add hgy) hhy, fderiv_fun_add hfy hgy]
+  have d {u : E → ℝ} (hu : ContDiffAt ℝ 2 u x) :=
+    (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hDD := hD.fderiv_eq (𝕜 := ℝ)
   rw [fderiv_fun_sub ((d hf).fun_add (d hg)) (d hh), fderiv_fun_add (d hf) (d hg)] at hDD
   ext j k : 1
   simp [complexHessian_apply, realHessian, hDD]
@@ -246,12 +248,13 @@ private lemma psh_examplePoly : IsPlurisubharmonic examplePoly := by
     have hd (i : Fin 2) : ContDiff ℂ 2 (fun y : V => y i) :=
       (EuclideanSpace.proj i : V →L[ℂ] ℂ).contDiff
     simp only [eval_examplePoly, Complex.ofReal_re]
-    rw [complexHessian_norm_sq ((((hd 0).mul (hd 1)).add ((hd 0).pow 3)).add ((hd 1).pow 3))]
+    rw [complexHessian_norm_sq
+      ((((hd 0).mul (hd 1)).add ((hd 0).pow 3)).add ((hd 1).pow 3)).contDiffAt]
     exact Matrix.posSemidef_vecMulVec_self_star _
 
 private def linePoint (t : ℝ) : V := WithLp.toLp 2 ![(t : ℂ), -(t : ℂ)]
 
-private lemma truncated_not_psd (t : ℝ) (ht : 0 < t) (ht' : 3 * t < 1) :
+private lemma truncated_not_psd (t : ℝ) (ht : t ≠ 0) (ht' : |3 * t| < 1) :
     ¬ (complexHessian (fun y => (evalZW (truncation examplePoly (leftEdge ∪ rightEdge)) y).re)
       (linePoint t)).PosSemidef := by
   intro hp
@@ -261,9 +264,10 @@ private lemma truncated_not_psd (t : ℝ) (ht : 0 < t) (ht' : 3 * t < 1) :
   have h₁ := h₀.add ((hd 0).pow 3)
   have h₂ := h₀.add ((hd 1).pow 3)
   simp only [eval_truncated] at hp
-  rw [complexHessian_add_sub ((h₁.restrict_scalars ℝ).norm_sq ℂ)
-    ((h₂.restrict_scalars ℝ).norm_sq ℂ) ((h₀.restrict_scalars ℝ).norm_sq ℂ),
-    complexHessian_norm_sq h₁, complexHessian_norm_sq h₂, complexHessian_norm_sq h₀] at hp
+  rw [complexHessian_add_sub ((h₁.restrict_scalars ℝ).norm_sq ℂ).contDiffAt
+    ((h₂.restrict_scalars ℝ).norm_sq ℂ).contDiffAt ((h₀.restrict_scalars ℝ).norm_sq ℂ).contDiffAt,
+    complexHessian_norm_sq h₁.contDiffAt, complexHessian_norm_sq h₂.contDiffAt,
+    complexHessian_norm_sq h₀.contDiffAt] at hp
   have d (i : Fin 2) : HasFDerivAt (fun y : V => y i) (EuclideanSpace.proj i : V →L[ℂ] ℂ)
       (linePoint t) := (EuclideanSpace.proj i : V →L[ℂ] ℂ).hasFDerivAt
   have d₀ := (d 0).fun_mul (d 1)
@@ -271,7 +275,10 @@ private lemma truncated_not_psd (t : ℝ) (ht : 0 < t) (ht' : 3 * t < 1) :
   have h := (Complex.nonneg_iff.mp
     (hp.dotProduct_mulVec_nonneg ![1 + 3 * (t : ℂ), 1 - 3 * (t : ℂ)])).1
   have hneg : 0 < 18 * t ^ 4 * (1 + 3 * t) * (1 - 3 * t) := by
-    have := sub_pos.mpr ht'
+    obtain ⟨hl, hr⟩ := abs_lt.mp ht'
+    have h4 : 0 < t ^ 4 := Even.pow_pos (by decide) ht
+    have h5 : 0 < 1 + 3 * t := by linarith
+    have h6 : 0 < 1 - 3 * t := by linarith
     positivity
   norm_num [dotProduct, Matrix.mulVec, Matrix.vecMulVec_apply, Fin.sum_univ_two,
     EuclideanSpace.coe_proj, PiLp.single_apply, linePoint, smul_eq_mul, sq] at h
@@ -285,7 +292,7 @@ private lemma no_neighborhood :
   let t := min ε 1 / 4
   have ht : 0 < t := by unfold t; positivity
   have ht' : 3 * t < 1 := by unfold t; linarith [min_le_right ε 1]
-  apply truncated_not_psd t ht ht' (h (linePoint t) ?_)
+  apply truncated_not_psd t ht.ne' (abs_lt.mpr ⟨by linarith, ht'⟩) (h (linePoint t) ?_)
   have hlt : 2 * t < ε := by unfold t; linarith [min_le_left ε 1]
   rw [EuclideanSpace.norm_eq, Real.sqrt_lt (by positivity) hε.le]
   simp [Fin.sum_univ_two, linePoint, Real.norm_of_nonneg ht.le]

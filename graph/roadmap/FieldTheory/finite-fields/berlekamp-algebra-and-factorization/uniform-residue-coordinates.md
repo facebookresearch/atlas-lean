@@ -17,6 +17,8 @@ Let $F$ have $q$ elements, let $f\in F[X]$ be monic and square-free of positive 
 - [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 - [Joint law of a finite independent family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [A tuple with product law has independent coordinates](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/i-indep-fun-and-has-law-of-has-law-tuple.md)
+- [Uniform measure on a finite product](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-measure-on-a-finite-product.md)
+- [Probability of an event under the uniform distribution](../../../Probability/distributions/discrete/discrete-uniform-distribution/to-measure-uniform-fintype-apply.md)
 
 ## Expansion
 

@@ -10,7 +10,7 @@
 - [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](sat-dec-poly-many-one-red-parallel-fixed.md)
 - [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](parallel-fixed-machines-weighted-complet-2-2.md)
 - [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](sat-dec-poly-many-one-red-parallel-fixed-2.md)
-- [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](parallel-machines-weighted-late-jobs-mem.md)
+- [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m` of machines](parallel-machines-weighted-late-jobs-mem.md)
 - [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-parallel.md)
 - [PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|pmtn|Σw_iC_i`)](preemptive-parallel-fixed-machines-weigh-2-2.md)
 - [SAT reduces to PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm|pmtn|Σw_iC_i`)](sat-dec-poly-many-one-red-preemptive-par.md)

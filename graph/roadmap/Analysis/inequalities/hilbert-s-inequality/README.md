@@ -20,4 +20,7 @@
 - [Finite Hilbert inequality](hilbert-inequality-finite.md)
 - [Summability of the Hilbert double series](summable-hilbert-terms.md)
 - [Hilbert's inequality](hilbert-inequality.md)
+- [When the circle norm equals the absolute value](circle-norm-eq-abs.md)
+- [Limit of the sine quotient at zero](sine-quotient-limit-at-zero.md)
+- [Operator norm of the Hilbert matrix with local gap weights](weighted-hilbert-matrix-norm.md)
 - [Montgomery–Vaughan weighted Hilbert inequality](montgomery-vaughan-weighted-hilbert-inequality.md)

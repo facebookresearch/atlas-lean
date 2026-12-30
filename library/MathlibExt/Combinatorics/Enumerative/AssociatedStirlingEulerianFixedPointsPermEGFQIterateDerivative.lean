@@ -777,33 +777,6 @@ private theorem deriv_zero {R : Type*} [CommRing R] [Algebra ℚ R] (x q : R) :
     simp only [Algebra.smul_def]
     ring
 
-private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (a f g : PowerSeries R) (hf : PowerSeries.derivative (R := R) f = a * f)
-    (hg : PowerSeries.derivative (R := R) g = a * g)
-    (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
-  apply PowerSeries.ext
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using h0
-    | succ n =>
-      have hp : PowerSeries.coeff n (a * f) = PowerSeries.coeff n (a * g) := by
-        rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hpn := Finset.mem_antidiagonal.mp hp
-        rw [ih p.2 (by omega)]
-      have h := congrArg (PowerSeries.coeff n) hf
-      have h' := congrArg (PowerSeries.coeff n) hg
-      rw [PowerSeries.coeff_derivative] at h h'
-      have he : PowerSeries.coeff (n + 1) f * (n + 1) =
-          PowerSeries.coeff (n + 1) g * (n + 1) := h.trans (hp.trans h'.symm)
-      have hu : IsUnit (n + 1 : R) := by
-        have hq : IsUnit (n + 1 : ℚ) := isUnit_iff_ne_zero.mpr (by positivity)
-        simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
-      exact hu.mul_right_cancel he
-
 private theorem constantCoeff_exp_subst {R : Type*} [CommRing R] [Algebra ℚ R]
     {F : PowerSeries R} (hF : PowerSeries.constantCoeff F = 0) :
     PowerSeries.constantCoeff (PowerSeries.subst F (PowerSeries.exp R)) = 1 := by
@@ -870,7 +843,7 @@ private theorem derivative_log_eq {R : Type*} [CommRing R] [Algebra ℚ R] (x : 
     rw [hE, derivative_exp_subst hE0]
     simp [Derivation.leibniz]
   have hB : A * (PowerSeries.C x - E) - PowerSeries.C (x - 1) = 0 := by
-    apply eq_of_linear_derivative (PowerSeries.C x * A)
+    apply powerSeries_eq_of_derivative_eq_mul (PowerSeries.C x * A)
     · rw [map_sub, Derivation.leibniz, map_sub, hdE, hdA2, PowerSeries.derivative_C,
         PowerSeries.derivative_C]
       simp only [smul_eq_mul]
@@ -894,7 +867,8 @@ private theorem fixedPointFree_eq {R : Type*} [CommRing R] [Algebra ℚ R] (x q 
         PowerSeries.subst (-(PowerSeries.C q * PowerSeries.X)) (PowerSeries.exp R) := by
   have h1 : PowerSeries.constantCoeff (PowerSeries.C q * L) = 0 := by simp [hL0]
   have h2 : PowerSeries.constantCoeff (-(PowerSeries.C q * PowerSeries.X)) = 0 := by simp
-  apply eq_of_linear_derivative (PowerSeries.C q * (PowerSeries.derivative (R := R) L - 1))
+  apply powerSeries_eq_of_derivative_eq_mul
+    (PowerSeries.C q * (PowerSeries.derivative (R := R) L - 1))
   · rw [deriv_zero, hLc]
   · rw [Derivation.leibniz, derivative_exp_subst h1, derivative_exp_subst h2]
     simp only [smul_eq_mul, map_neg, Derivation.leibniz, PowerSeries.derivative_C,

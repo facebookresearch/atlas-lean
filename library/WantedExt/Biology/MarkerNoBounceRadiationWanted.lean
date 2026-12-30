@@ -31,7 +31,7 @@ argument; it does not state the precise separation or shape classification.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.TumourBurdenRadiationWanted
+public import Domains.Biology.PopulationDynamics.TumourBurdenRadiationDefs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Order.Interval.Set.Basic

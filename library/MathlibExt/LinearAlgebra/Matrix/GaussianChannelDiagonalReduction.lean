@@ -288,7 +288,7 @@ theorem detRatio_le_detRatio_diagonalizedCovariance {m n : Type*} [Fintype m] [F
 the eigenvalues of `Hᵀ R⁻¹ H` and `p_i` the diagonal entries of the rotated covariance. -/
 theorem detRatio_diagonalizedCovariance_eq_prod {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
-    {K : Matrix n n ℝ} (hK : K.PosSemidef) :
+    (K : Matrix n n ℝ) :
     detRatio H R (diagonalizedCovariance H hR K) =
       ∏ i, (1 + channelEigenvalues H hR i * powerAllocation H hR K i) := by
   exact detRatio_eq_prod_aux H hR (inputBasis H hR) (channelEigenvalues H hR)
@@ -309,7 +309,7 @@ theorem gaussianChannel_diagonalReduction {m n : Type*} [Fintype m] [Fintype n]
   exact ⟨fun i => channelEigenvalues_nonneg H hR i,
     trace_diagonalizedCovariance H hR K,
     detRatio_le_detRatio_diagonalizedCovariance H hR hK,
-    detRatio_diagonalizedCovariance_eq_prod H hR hK⟩
+    detRatio_diagonalizedCovariance_eq_prod H hR K⟩
 
 /-! ### Basis-generic form -/
 
@@ -337,7 +337,7 @@ theorem detRatio_eq_prod_of_orthogonal_diagonalization {m n : Type*} [Fintype m]
 PSD input covariance. -/
 theorem detRatio_eq_one_of_channelEigenvalues_eq_zero {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
-    {K : Matrix n n ℝ} (hK : K.PosSemidef) (h0 : ∀ i, channelEigenvalues H hR i = 0) :
+    (K : Matrix n n ℝ) (h0 : ∀ i, channelEigenvalues H hR i = 0) :
     detRatio H R K = 1 := by
   have h00 : (channelGram_posSemidef H hR).isHermitian.eigenvalues = 0 := funext h0
   have hG0 : channelGram H R = 0 :=

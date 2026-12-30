@@ -4,21 +4,24 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 
 ## Depends on
 
-- [Pellet’s test after shifting and squaring the roots](graeffe-test.md)
-- [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Pellet’s test after shifting and squaring the roots](graeffe-test.md), for the iteration count and the final coefficient comparison
+- [Substitution of one univariate polynomial into another](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md), for the affine change of variable
+- [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md), for the total root multiplicity of a split polynomial
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md), for the open disks
 
 ## Proof depends on
 
-- [Moving the coefficient test to the unit disk](unit-disk-test.md)
-- [The roots and leading coefficient after Graeffe iteration](roots-after-squaring.md)
-- [A successful Pellet test counts roots with multiplicity](pellet-count.md)
+- [Natural degree is multiplicative under polynomial composition](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/degree.md), for the degree after the affine change of variable
+- [Moving the coefficient test to the unit disk](unit-disk-test.md), for the coefficient form of the unit-disk test
+- [The roots and leading coefficient after Graeffe iteration](roots-after-squaring.md), for the root multiset and leading coefficient of the iterate
+- [A successful Pellet test counts roots with multiplicity](pellet-count.md), for the open-disk root count of a normalized polynomial
 
 ## Expansion
 
-The shifted polynomial after squaring can have an unnormalized leading coefficient. Before applying the normalized criterion, multiply the iterate by a power of two that puts the absolute value of that coefficient in $(1/4,1]$. Both sides of the strict coefficient inequality acquire the same positive factor, and the roots and their multiplicities are unchanged. This uses the normalization remark after equation (1) in v4, p. 4.
-
-One needs the multiplicity-preserving change of variables and preservation of the open unit-disk count under root squaring. The count to which Pellet’s theorem is applied is the one for the transformed polynomial.
+- The multiplicity-preserving correspondence between roots of $F$ in $\Delta$ and roots of $F(m+rX)$ in the open unit disk
+- Invariance of the open unit-disk count under repeated squaring of the roots, including multiplicities when images coincide
+- Normalization of a nonzero leading coefficient to modulus in $(1/4,1]$ by an integer power of two
+- Invariance of the degree, root multiset and strict coefficient comparison under multiplication by a nonzero scalar
 
 ## Sources
 

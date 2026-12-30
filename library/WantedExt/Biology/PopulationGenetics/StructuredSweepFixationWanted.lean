@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.StructuredSweepFixation
+public import Domains.Biology.PopulationGenetics.StructuredSweepFixationFixationTimeAsymptotics
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Exponential
@@ -259,43 +260,5 @@ theorem_wanted fixationTime_tendsto_markedHitTime {Ω Ω₂ : Type*} {mΩ : Meas
         (𝓝 (ν.real (Iic t))) ∧
       Tendsto (fun α => (Q α).real {ω | α / Real.log α * markedHitTime (Z α) ω ≤ t}) atTop
         (𝓝 (ν.real (Iic t)))
-
-/-- **Fixation time of a strongly beneficial allele across colonies** (Theorem 2). Let `b` and
-`ρ` form a migration model, let `ι` be a colony and let `μ(α) > 0` for large `α`. For large `α`,
-let `X α` be a solution of (2.5) with selection `α`, migration `μ(α)` and founder in colony `ι`
-under the probability measure `P α`, with fixation time `T_fix`. Write `a` for the forward rates
-`a(i, j) = ρ_j b(j, i) / ρ_i`. As `α → ∞`:
-
-1. if `μ ∈ Θ(α)`, then `(α / log α) T_fix → 2` in probability;
-2. if `μ ∈ Θ(α^γ)` with `γ ∈ [0, 1]`, then `(α / log α) T_fix → 2 + S_{𝓘^{ι,γ}}` in probability,
-   where `S_{𝓘^{ι,γ}}` is the fixation time of the deterministic epidemic on the graph of `a`
-   (equal to `(1 - γ) Δ_ι` by `deterministicEpidemicTime_eq`);
-3. if `μ(α) = 1 / log α` for large `α`, then for every probability measure `P'` and independent
-   exponential variables `E_j` of rate `1` under `P'`, `(α / log α) T_fix` converges in
-   distribution to `1 + S_{𝓙^ι}`, where `S_{𝓙^ι}` is the fixation time of the random epidemic on
-   the graph of `a` driven by the clocks `E_j`.
-
-Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
-allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
-Definition 2.5 and Theorem 2. -/
-theorem_wanted fixationTime_asymptotics {Ω : Type*} {mΩ : MeasurableSpace Ω} {d : ℕ}
-    {b : Fin d → Fin d → ℝ} {ρ : Fin d → ℝ} (hm : IsMigrationModel b ρ) {ι : Fin d}
-    {μ : ℝ → ℝ} (hμ : ∀ᶠ α in atTop, 0 < μ α) {P : ℝ → Measure Ω}
-    {ℱ : ℝ → Filtration ℝ≥0 mΩ} {X : ℝ → ℝ≥0 → Ω → Fin d → ℝ}
-    (hX : ∀ᶠ α in atTop, IsProbabilityMeasure (P α) ∧
-      IsFounderSolution α (μ α) b ρ ι (ℱ α) (P α) (X α)) :
-    ((μ =Θ[atTop] fun α => α) → ∀ ε > 0,
-      Tendsto (fun α => P α {ω | ε ≤ |α / Real.log α * fixationTime (X α) ω - 2|}) atTop
-        (𝓝 0)) ∧
-    (∀ γ ∈ Set.Icc (0 : ℝ) 1, (μ =Θ[atTop] fun α => α ^ γ) → ∀ ε > 0,
-      Tendsto (fun α => P α {ω | ε ≤ |α / Real.log α * fixationTime (X α) ω -
-        (2 + deterministicEpidemicTime (forwardRate b ρ) ι γ)|}) atTop (𝓝 0)) ∧
-    ((μ =ᶠ[atTop] fun α => 1 / Real.log α) →
-      ∀ (Ω' : Type) (m' : MeasurableSpace Ω') (P' : Measure Ω') (E : Fin d → Ω' → ℝ),
-        IsProbabilityMeasure P' → iIndepFun E P' → (∀ j, P'.map (E j) = expMeasure 1) →
-        ∀ g : BoundedContinuousFunction ℝ ℝ,
-          Tendsto (fun α => ∫ ω, g (α / Real.log α * fixationTime (X α) ω) ∂(P α)) atTop
-            (𝓝 (∫ ω, g (1 + (randomEpidemicTime (forwardRate b ρ) ρ ι
-              (fun j => ENNReal.ofReal (E j ω))).toReal) ∂P')))
 
 end WantedExt.Biology.PopulationGenetics.StructuredSweepFixationWanted

@@ -26,9 +26,9 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS WITH RELEASE DATES belongs to NP
 
 This module proves `unboundedParallelBatchingReleaseWeightedTardiness_mem_NP`, the membership
-half of the NP-completeness statement in
-`WantedExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedTardinessWanted`, and
-three lemmas on the batch sequences of `BoundedParallelBatchingReleaseCompletionDefs`.
+half of the NP-completeness of the problem, whose hardness half is in
+`UnboundedParallelBatchingReleaseWeightedTardinessHardness`, and three lemmas on the batch
+sequences of `BoundedParallelBatchingReleaseCompletionDefs`.
 
 The certificate gives each job its batch, the batch's start and length, and its cost.
 -/

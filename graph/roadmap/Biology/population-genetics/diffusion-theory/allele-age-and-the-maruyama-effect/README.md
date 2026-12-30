@@ -50,7 +50,7 @@
 - [Mutation Potential](mutation-potential.md)
 - [Mutation Age Convolution](mutation-age-convolution.md)
 
-- [Process interpretation of allele age via time reversal](process-interpretation-of-allele-age-via-time-re.md)
+- [Time reversal and allele age](time-reversal-and-allele-age/README.md)
 - [A one-dimensional diffusion conditioned on loss](diffusion-conditioned-on-loss.md)
 - [Age of a neutral allele as its conditional time to loss](neutral-age-as-conditional-loss-time.md)
 - [Mean age before fixation of a neutral allele under recurrent mutation](mean-age-before-fixation-under-mutation.md)

@@ -8,7 +8,7 @@ Using the identity-testing oracle, find a point $\alpha$ where the top-degree ho
 
 ## Depends on
 
-- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](constant-depth-arithmetic-formula.md)
+- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](symbolic-arithmetic-ac0.md)
 
 ## Proof depends on
 

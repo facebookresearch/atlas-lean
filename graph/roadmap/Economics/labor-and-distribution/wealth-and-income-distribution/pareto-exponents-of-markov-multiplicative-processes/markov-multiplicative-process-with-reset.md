@@ -1,7 +1,7 @@
 
 # Markov multiplicative process with reset
 
-Let $\mathcal N = \{1, \dots, N\}$ be a finite set of types. The data are:
+Let $\mathcal N = \{1, \dots, N\}$ be a nonempty finite set of types. The data are:
 
 - a stochastic matrix $\Pi = (\pi_{n n'})$ of type transitions;
 - survival probabilities $\Upsilon = (\upsilon_{n n'})$ with entries in $[0, 1]$;

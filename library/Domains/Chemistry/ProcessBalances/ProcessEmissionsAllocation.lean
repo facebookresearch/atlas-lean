@@ -21,12 +21,14 @@ conservation alone does not determine the share.
 
 namespace Domains.Chemistry.ProcessEmissionsAllocation
 
-/-- For one fixed process activity with nonnegative total emissions `E`, an allocation share
-`p` in `[0, 1]` assigns `p * E` to the first useful output and `(1 - p) * E` to the second.
-These are allocated totals for the same activity, not emissions per output unit.
-The totals sum to `E` for every admissible share. There is an admissible share distinct from
-`p` that also conserves `E`, so conservation alone cannot select the share. The case `E = 0`
-is included; distinct shares need not give distinct allocated totals.
+/-- For one fixed process activity with real total emissions `E`, any real allocation share `p`
+assigns `p * E` to the first useful output and `(1 - p) * E` to the second. These are allocated
+totals for the same activity, not emissions per output unit. Their sum equals `E`, every share
+`q ∈ [0, 1]` conserves `E`, and there exists a distinct `q ∈ [0, 1]` (`q ≠ p`) that also conserves
+`E`, so conservation alone cannot select the share. The physical allocation model assumes `E ≥ 0`
+and `p ∈ [0, 1]`; the algebraic extension to arbitrary real `E, p` (keeping the witness
+`q ∈ [0, 1]`) is derived here. The case `E = 0` is included; distinct shares need not give
+distinct allocated totals.
 
 Source: WRI and WBCSD, *Product Life Cycle Accounting and Reporting Standard* (2011),
 §9.2, Tables 9.1–9.2, and Box 9.1, Figures 9.3–9.4, p. 68,
@@ -34,8 +36,7 @@ https://ghgprotocol.org/sites/default/files/standards/Product-Life-Cycle-Account
 The standard gives the allocation methods and the 60/40 and 30/70 examples. It does not prove
 the identity for every real share in [0, 1] or the existence of a different share with the
 same total. -/
-theorem process_emissions_allocation (E p : ℝ) (_hE : 0 ≤ E)
-    (_hp₀ : 0 ≤ p) (_hp₁ : p ≤ 1) :
+theorem process_emissions_allocation (E p : ℝ) :
     let first : ℝ := p * E
     let second : ℝ := (1 - p) * E
     first + second = E ∧

@@ -4,6 +4,7 @@ Identifiability of population size histories from the expected site frequency sp
 
 - [Tail sums of epoch-length means](epoch-length-tail-sums.md)
 - [Tail sums of epoch means in terms of first-coalescence means](tail-sums-first-coalescence-relation.md)
+- [Mean coalescent epoch lengths from population-size jumps](epoch-means-from-size-jumps.md)
 - [Generalized Descartes rule and sign-change complexity of population size families](generalized-descartes-rule-and-sign-change-complexity.md)
 - [Identifiability of piecewise-exponential demographies from the frequency spectrum](identifiability-of-piecewise-exponential-demographies-from-the-sfs.md)
 - [Expected epoch lengths and first-coalescence means](epoch-lengths-first-coalescence-means.md)

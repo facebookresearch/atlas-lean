@@ -4185,7 +4185,6 @@ private lemma preserve (b : Bool) (g : G) (x y : I) :
 private def pred (b : Bool) (x : I) : I := Fin.ofNat 480 (if b then dPrev x.val else ePrev x.val)
 private def stepG (b : Bool) (x : I) : G := Fin.ofNat 4 (if b then dGen x.val else eGen x.val)
 private def height (b : Bool) (x : I) := if b then dHeight x.val else eHeight x.val
-private def reps (b : Bool) (x : I) : I := Fin.ofNat 480 (if b then dRep x.val else eRep x.val)
 private def star (b : Bool) (x : I) := if b then dStar0 else if x = 0 then eStar0 else eStar112
 private lemma nodeg (b : Bool) (g : G) (x : I) : (neighbors b (move b g x)).card = (neighbors b
     x).card := by

@@ -440,14 +440,6 @@ private lemma lyapDeriv_logField_eq_zero_iff (hmono : StrictMono g) (hcs : 0 < c
     rw [h0]
     ring
 
-private lemma lyap_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
-    (hcs : 0 < cs)
-    (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (x : ℝ × ℝ) :
-    0 ≤ lyap h cs γ α u J x := by
-  unfold lyap
-  have := lyapPhi_nonneg hh hanti hu hJ x.1
-  positivity
-
 private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs)
     (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {x : ℝ × ℝ}

@@ -10,3 +10,5 @@
 - [The Noetherian Equation Property](equationally-noetherian-2.md)
 - [Kourovka Problem 14.19 (hyperbolic groups and the Noetherian Equation Property)](hyperbolic-group-equationally-noetherian.md)
 - [Hyperbolic groups are equationally Noetherian](hyperbolic-group-equationally-noetherian-2.md)
+- [Linear groups over commutative Noetherian rings are equationally Noetherian](equationally-noetherian-of-injective-gen.md)
+- [Free groups are equationally Noetherian](equationally-noetherian-of-is-free-group.md)

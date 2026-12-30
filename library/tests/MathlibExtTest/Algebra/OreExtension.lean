@@ -43,7 +43,7 @@ example (p q : Weyl) (hp : p ≠ 0) (hq : q ≠ 0) :
 -- The multiplication satisfies the commutation rule and is determined by it.
 example (a : Polynomial ℚ) :
     (monomial 1 1 * monomial 0 a : Weyl) = monomial 1 a + monomial 0 (Polynomial.derivative a) :=
-  ((eq_mul_iff (fun p q : Weyl => p * q)).mp rfl).2.2.2.2.2.2 a
+  ((eq_mul_iff (fun p q : Weyl => p * q)).mp rfl).2.2.2.2.2 a
 
 -- Shift operators: `S x = (x + 1) S`.
 example :

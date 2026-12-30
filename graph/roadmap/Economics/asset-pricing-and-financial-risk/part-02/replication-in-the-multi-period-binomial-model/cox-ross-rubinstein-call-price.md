@@ -3,7 +3,7 @@
 In the $n$-period binomial model ($n \ge 0$) with initial stock price $S_0 > 0$, up and down
 factors $u > R > d > 0$ and gross riskless return $R$ per period, let
 $p = (R - d)/(u - d)$ be the [risk-neutral up probability](rn-prob.md) and let $p' = p u / R$.
-For strike $K > 0$, take $a$ to be the least $j$ in $\{0,\ldots,n\}$ such that
+For any real strike $K \in \mathbb{R}$, take $a$ to be the least $j$ in $\{0,\ldots,n\}$ such that
 $S_0 u^j d^{n-j} > K$, or $n+1$ if no such $j$ exists. On $0 \le j \le n$, the
 terminal stock price is strictly above $K$ exactly when $a \le j$. The convention $a = n+1$
 just records an empty tail: no stock prices are evaluated outside the feasible range, and a
@@ -17,6 +17,8 @@ C_n = S_0\, \bar B(a; n, p') - \frac{K}{R^n}\, \bar B(a; n, p),
 $$
 
 When $a=n+1$, both sums are empty and $C_n=0$.
+
+Cox, Ross and Rubinstein (1979) assume $K > 0$; the formula for arbitrary real strike $K$ is proved here.
 
 ## Sources
 

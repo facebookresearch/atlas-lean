@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.AlmostPrimeIndex
 public import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
+public import MathlibExt.NumberTheory.AlmostPrimeIndexPrimesOfSemiprimeIndexCountSubSemiprimesOfPrimeIndex
 
 /-!
 # Almost primes of almost prime index
@@ -45,6 +46,9 @@ paper, `log_2 x = log log x` and `log_3 x = log log log x`, while `log^n x` is a
 Meissel–Mertens constant
 `β = lim_{x → ∞} (∑_{p ≤ x} 1/p - log log x)` is the existing
 `MetaMathlibExt.meisselMertensConstant`.
+
+Proved targets (`primes_of_semiprime_index_count_sub_semiprimes_of_prime_index`) are
+re-exported via the module header above.
 -/
 
 namespace MetaMathlibExt
@@ -142,47 +146,6 @@ public theorem_wanted semiprime_reciprocal_sum_explicit_estimate {x : ℝ} (hx :
           Real.log x)| <
       Real.log x ^ (-(3 / 2 : ℝ))
 
-/-- **Logarithmic expansions of the prime counting function.** Let $\pi(x)$ be the number of
-primes $p \le x$. As $x \to \infty$,
-
-$$
-\log \pi(x) = \log x - \log \log x + \frac{1}{\log x} + \frac{3}{2 (\log x)^2} +
-O\left(\frac{1}{(\log x)^3}\right),
-$$
-
-$$
-\log \log \pi(x) = \log \log x - \frac{\log \log x}{\log x} -
-\frac{(\log \log x)^2}{2 (\log x)^2} + \frac{1}{(\log x)^2} +
-O\left(\frac{(\log \log x)^3}{(\log x)^3}\right),
-$$
-
-and
-
-$$
-\frac{1}{\log \pi(x)} - \frac{1}{\log x}\left(1 + \frac{\log \log x}{\log x} +
-\frac{(\log \log x)^2 - 1}{(\log x)^2} + \frac{(\log \log x)^3}{(\log x)^3}\right) =
-O\left(\frac{\log \log x}{(\log x)^4}\right).
-$$
-
-The last expansion is the paper's form, whose error term $O(\log \log x / (\log x)^3)$ sits
-inside the parentheses, multiplied out by the factor $1/\log x$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Lemma 5 (`integers-2024-A99-lem-5`). -/
-public theorem_wanted log_primeCounting_asymptotics :
-    ((fun x : ℝ => Real.log (Nat.primeCounting ⌊x⌋₊) -
-        (Real.log x - Real.log (Real.log x) + 1 / Real.log x + 3 / (2 * Real.log x ^ 2)))
-      =O[atTop] fun x => 1 / Real.log x ^ 3) ∧
-    ((fun x : ℝ => Real.log (Real.log (Nat.primeCounting ⌊x⌋₊)) -
-        (Real.log (Real.log x) - Real.log (Real.log x) / Real.log x -
-          Real.log (Real.log x) ^ 2 / (2 * Real.log x ^ 2) + 1 / Real.log x ^ 2))
-      =O[atTop] fun x => Real.log (Real.log x) ^ 3 / Real.log x ^ 3) ∧
-    ((fun x : ℝ => 1 / Real.log (Nat.primeCounting ⌊x⌋₊) -
-        1 / Real.log x * (1 + Real.log (Real.log x) / Real.log x +
-          (Real.log (Real.log x) ^ 2 - 1) / Real.log x ^ 2 +
-          Real.log (Real.log x) ^ 3 / Real.log x ^ 3))
-      =O[atTop] fun x => Real.log (Real.log x) / Real.log x ^ 4)
-
 /-- **Expansion of the reciprocal logarithm of the semiprime count.** Let $\pi_2(x)$ be the
 number of integers $n$ with $1 \le n \le x$ that have exactly two prime factors counted with
 multiplicity, and let $\beta$ be the Meissel–Mertens constant. Then, as $x \to \infty$,
@@ -205,31 +168,6 @@ public theorem_wanted inv_log_semiprime_count_asymptotic :
           meisselMertensConstant / (Real.log x * Real.log (Real.log x))))
       =O[atTop] fun x => 1 / (Real.log x ^ 2 * Real.log (Real.log x) ^ 2)
 
-/-- **Counting primes of semiprime index.** A semiprime is a product of exactly two primes counted
-with multiplicity. Let $p_i$ denote the $i$th prime ($p_1 = 2$), and for real $x$ let $N_{1,2}(x)$
-be the number of primes $p_i \le x$ whose index $i$ is a semiprime. Let $\beta$ be the
-Meissel–Mertens constant, $\gamma$ the Euler–Mascheroni constant, $\log$ the natural logarithm, and
-$$
-c_1 = \beta - 1 - \gamma - \sum_{p} \frac{\log p}{p (p - 1)},
-$$
-the sum running over all primes $p$. Then, as $x \to \infty$,
-$$
-N_{1,2}(x) = \frac{x}{\log^2 x} \left( \log \log x + \beta +
-\frac{(\log \log x + \beta)(\log \log x + 1) + c_1}{\log x} \right) +
-O\left( \frac{x (\log \log x)^3}{\log^4 x} \right).
-$$
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 1 (`integers-2024-A99-thm-1`). -/
-public theorem_wanted primes_of_semiprime_index_count_asymptotic :
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x} : ℝ) -
-        x / Real.log x ^ 2 * (Real.log (Real.log x) + meisselMertensConstant +
-          ((Real.log (Real.log x) + meisselMertensConstant) * (Real.log (Real.log x) + 1) +
-            (meisselMertensConstant - 1 - Real.eulerMascheroniConstant -
-              ∑' p : Nat.Primes, Real.log (p : ℕ) / (((p : ℕ) : ℝ) * (((p : ℕ) : ℝ) - 1)))) /
-            Real.log x))
-      =O[atTop] fun x => x * Real.log (Real.log x) ^ 3 / Real.log x ^ 4
-
 /-- **Counting semiprimes of prime index.** A semiprime is a product of exactly two primes counted
 with multiplicity. Let $s_i$ denote the $i$th semiprime ($s_1 = 4$), and for real $x$ let
 $N_{2,1}(x)$ be the number of semiprimes $s_i \le x$ whose index $i$ is prime. Let $\beta$ be the
@@ -249,32 +187,6 @@ public theorem_wanted semiprimes_of_prime_index_count_asymptotic :
             Real.log x))
       =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
 
-/-- **Primes of semiprime index eventually outnumber semiprimes of prime index.** A semiprime is
-a product of exactly two primes counted with multiplicity. Let $p_i$ denote the $i$th prime
-($p_1 = 2$) and $s_i$ the $i$th semiprime ($s_1 = 4$). For real $x$ let $N_{1,2}(x)$ be the number
-of primes $p_i \le x$ whose index $i$ is a semiprime, and $N_{2,1}(x)$ the number of semiprimes
-$s_i \le x$ whose index $i$ is prime. Then $N_{2,1}(x) < N_{1,2}(x)$ for all sufficiently large
-$x$, and, with $\log$ the natural logarithm, as $x \to \infty$
-$$
-N_{1,2}(x) - N_{2,1}(x) = \frac{x \log \log x \, \log \log \log x}{\log^3 x} +
-O\left( \frac{x \log \log x}{\log^3 x} \right).
-$$
-
-This is the form
-$\frac{x \log \log x \, \log \log \log x}{\log^3 x} (1 + O(1 / \log \log \log x))$ with the main
-factor multiplied out.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Corollary 1 (`integers-2024-A99-cor-1`). -/
-public theorem_wanted primes_of_semiprime_index_count_sub_semiprimes_of_prime_index :
-    (∀ᶠ x : ℝ in atTop,
-      Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 2 [1] ∧ (n : ℝ) ≤ x} <
-        Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x}) ∧
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x} : ℝ) -
-        Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 2 [1] ∧ (n : ℝ) ≤ x} -
-        x * Real.log (Real.log x) * Real.log (Real.log (Real.log x)) / Real.log x ^ 3)
-      =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
-
 /-- **Size of the nth almost prime of almost prime index.** Let $j, k \ge 1$ be integers and, for
 $n \ge 1$, let $p_{j,k,n}$ be the $n$th element, in increasing order, of the set $N_{jk}$ of
 $j$-almost primes whose index in the increasing enumeration of the $j$-almost primes, counted
@@ -291,17 +203,6 @@ public theorem_wanted nth_almostPrimeIndexSet_pair_asymptotic {j k : ℕ} (hj : 
           Real.log (Real.log n) ^ (j + k - 2))
       =O[atTop] fun n : ℕ => n * Real.log n ^ 2 * ((j - 1).factorial * (k - 1).factorial) /
           Real.log (Real.log n) ^ (j + k - 2) / Real.log (Real.log n)
-
-/-- **Reciprocal sum of the primes of $k$-almost prime index.** For $k \ge 0$ let $N_{1k}$ be
-the set of primes $p_i$ (indexed from $p_1 = 2$) whose index $i$ is a $k$-almost prime, that is,
-has exactly $k$ prime factors counted with multiplicity. Then
-$\sum_{n \in N_{1k}} 1/n = 1 + O(e^{-k/2})$ as $k \to \infty$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 7 (`integers-2024-A99-thm-7`). -/
-public theorem_wanted tsum_inv_primes_of_almostPrime_index_sub_one_isBigO :
-    (fun k : ℕ => (∑' n : almostPrimeIndexSet 1 [k], (1 : ℝ) / n) - 1)
-      =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2)
 
 end
 

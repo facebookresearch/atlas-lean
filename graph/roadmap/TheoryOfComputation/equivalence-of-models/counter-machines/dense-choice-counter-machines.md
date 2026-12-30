@@ -29,6 +29,8 @@ transitions $(s_0, \mathbf{x}_0) \to \cdots \to (s_l, \mathbf{x}_l)$, $l \ge 0$,
 in $s_{\mathrm{fin}}$; the final state may have outgoing transitions. The *state reachability problem* asks, given a DCM and a control state $s$, whether
 $s$ occurs on some accepting run, at the start, at the end or in between.
 
+How does this question change when the counters must stay in the unit interval? See [state reachability with four bounded dense-choice counters](state-reachability-for-dense-choice-counter-machines-with-four-bounded-counters.md).
+
 ## Sources
 
 - F. Bouchy, A. Finkel and P. San Pietro, "Dense-choice counter machines revisited", in *Proceedings of the International Workshop on Verification of Infinite-State Systems (INFINITY 2009)*, Electronic Proceedings in Theoretical Computer Science 10, pp. 3–22, 2009, doi:10.4204/EPTCS.10.1; journal version *Theoretical Computer Science* 542:17–31, 2014, doi:10.1016/j.tcs.2014.04.029. Read in arXiv:0911.3405v1: Definitions 2.4 and 2.5 in Section 2.2 (DCMs and their semantics, the state reachability problem), the definition of $k$-DCMs in Section 2.2, Definition 2.7 (purely dense-choice counters), and the definition of bounded counters at the start of Section 3.1.

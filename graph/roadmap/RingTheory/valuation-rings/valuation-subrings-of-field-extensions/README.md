@@ -5,6 +5,7 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Residue valuation subrings and additivity of dimension](residue-valuation-subrings-and-additivity-of-dim/README.md)
 - [Normalized discrete valuations determined by their rings](eq-comap-of-valuation-subring-le-comap.md)
 - [Simple residue roots over a valuation subring](exists-unique-is-root-residue-eq-of-root.md)
+- [Pseudo-monotone sequences and valuation extensions](pseudo-monotone-sequence-extensions/README.md)
 - [Galois conjugacy of valuation subrings](exists-alg-equiv-comap-eq-of-is-galois.md)
 - [Values of a valuation on an algebraic extension](exists-pow-valuation-eq-valuation-algebr.md)
 - [Reciprocal rings and branches at infinity](reciprocal-rings-and-branches-at-infinity/README.md)
@@ -28,3 +29,6 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Adjoin Maximality](is-maximal-of-lies-over-adjoin-of-forall.md)
 
 For the order-reversing correspondence between prime ideals and overrings, see [Rank of a Krull valuation and correspondence with convex subgroups](../../../AlgebraicGeometry/nonarchimedean-geometry/valuations-and-milnor-k-theory/krull-valuation-rank-and-convex-subgroups.md).
+- [Extension of a valuation up to equivalence](extension-of-a-valuation-up-to-equivalence/README.md)
+- [Extending a valuation across localization away from its support](extending-a-valuation-across-localization-away-f/README.md)
+- [A nonzero valuation power from a unit's minimal polynomial in a finite field extension](a-nonzero-valuation-power-from-a-unit-s-minimal/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/regular-local-rings/projective-dimension-le-ring-krull-dim.md"}], "id": "af_46332f0c564457d97157b195", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsRegularLocalRing.projectiveDimension_le_ringKrullDim"}}]}

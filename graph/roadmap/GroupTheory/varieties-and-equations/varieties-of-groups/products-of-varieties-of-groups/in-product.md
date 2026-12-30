@@ -1,3 +1,7 @@
 # Membership in a product of varieties
 
-For sets $L_A, L_B$ of laws (elements of the free group $F$ on countably many generators) and a group $G$, $G$ lies in the product $\mathfrak A\mathfrak B$ of the varieties $\mathfrak A$ and $\mathfrak B$ defined by $L_A$ and $L_B$ when $G$ has a normal subgroup $N$ satisfying every law in $L_A$ whose quotient $G/N$ satisfies every law in $L_B$. A group satisfies a law $w$ when $w$ evaluates to $1$ under every assignment of elements of the group to the generators of $F$.
+Let $L_A$ and $L_B$ be sets of words in the free group on countably many generators, defining
+varieties $\mathfrak A$ and $\mathfrak B$ respectively. A group $G$ belongs to
+$\mathfrak A\mathfrak B$ if and only if some normal subgroup $N$ of $G$ satisfies $L_A$ and
+the quotient $G/N$ satisfies $L_B$. A group satisfies a set of words if each word evaluates
+to the identity under every assignment of group elements to the generators.

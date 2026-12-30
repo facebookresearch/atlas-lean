@@ -59,9 +59,20 @@ consequence of the $p$-nilpotent case.
 - [Crystalline nature of the de Rham cohomology of abelian schemes](crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md),
   for the comparison in 1 over every ring of the statement: the de Rham homologies of two lifts are
   both dual to the first crystalline cohomology of $A_0$
+- [Naturality of the Hodge comparison for abelian schemes](naturality-of-the-hodge-comparison.md),
+  for the action of a lifted homomorphism on the filtered modules when $p$ and $I$ are nilpotent
+- [The filtered Dieudonné equivalence for abelian schemes](filtered-dieudonne-equivalence.md),
+  for 1–3 in cohomology when $p$ and $I$ are nilpotent
 
 ## Sources
 
+- A. J. de Jong, *The moduli spaces of principally polarized abelian varieties with
+  $\Gamma_0(p)$-level structure*, Journal of Algebraic Geometry 2 (1993), 667–688,
+  [author's DVI](https://www.math.columbia.edu/~dejong/papers/SGEE.dvi) (5 October 1998),
+  §2, Theorem 2.1, p. 7 (the filtered Dieudonné equivalence).
+- A. Genestier and B. C. Ngô, [*Lectures on Shimura varieties*](https://math.uchicago.edu/~ngo/Shimura.pdf),
+  IHÉS summer school, 2006 (PDF dated 18 December 2008), §2.5, pp. 17–18, setup and
+  Theorem 2.5.1 (the Hodge summand in crystalline cohomology and lifts of a fixed abelian scheme).
 - C.-L. Chai and F. Oort, "Moduli of abelian varieties and p-divisible groups: density of Hecke
   orbits, and a conjecture of Grothendieck", lecture notes, arXiv:math/0701479 (version 1): Theorem
   2.4 (iii)–(iv), Theorem 2.7 and Corollary 2.8.

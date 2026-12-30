@@ -1,7 +1,7 @@
 # Theorem A (5): convergence to the endemic equilibrium without vaccination
 
 For
-`A, β₀, σ + g, T > 0`, `S_c < A` and `p = 0`, every solution `(S, I)` that is nonnegative on
+`β₀, σ + g, T > 0`, `S_c < A` (which already implies `A > 0`), and `p = 0`, every solution `(S, I)` that is nonnegative on
 `[0, ∞)` and has `S(0) > 0` and `I(0) > 0` tends to the endemic equilibrium `(S_c, (A - S_c) / β₀)`
 of Eq. (7).
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/residence-times-multipatch-sis-model/residence-contact.md"}], "id": "af_35150553a7e16e4eccbdf31a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ResidenceTimesSIS.residenceContact"}}]}

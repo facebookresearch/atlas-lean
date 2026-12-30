@@ -12,8 +12,10 @@ public import Domains.Biology.Biochemistry.PCRObservabilityThreshold
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.Order.Floor
 
@@ -23,6 +25,9 @@ import Mathlib.Topology.Algebra.Order.Floor
 Comparison with the constant-probability process at a fixed early generation, followed by
 geometrically summable deviations from the iterated mean map. When `K = (1 + v) ^ m`, the
 rounding correction disappears and convergence in probability gives convergence in distribution.
+At exact powers of `1 + v`, the one-cycle errors vanish almost surely at each fixed offset.
+This extends convergence at the central cycle to convergence in distribution of the whole
+trajectory, including the cycles before the threshold.
 -/
 
 namespace Domains.Biology.Biochemistry.PCRObservabilityThreshold
@@ -493,6 +498,95 @@ public theorem tendstoInMeasure_density_floor_logb {Ω : Type*} [MeasurableSpace
     (integral_process_le hU ⟨hv0.le, hv1⟩ (fun z => (replicationProb_mem_Icc hv0.le hK z).2) z₀ j)
     (integral_abs_process_succ_sub_le hU hp z₀ j)
 
+/-! ### The full trajectory about the threshold -/
+
+-- At each fixed offset the one-cycle errors are summable in L¹ over the thresholds.
+-- The bound uses the first moment at cycle `j`, not the worst-case population `2 ^ j * z₀`.
+private lemma ae_density_step [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {v : ℝ} (hv : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) :
+    ∀ᵐ ω ∂μ, ∀ k : ℤ, Tendsto (fun m : ℕ =>
+      density v ((1 + v) ^ m) U z₀ ((m : ℤ) + (k + 1)).toNat ω -
+        meanMap v (density v ((1 + v) ^ m) U z₀ ((m : ℤ) + k).toNat ω)) atTop (𝓝 0) := by
+  rw [ae_all_iff]
+  intro k
+  let b := 1 + v
+  have hb : 1 < b := by dsimp [b]; linarith
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  let j (m : ℕ) := ((m : ℤ) + k).toNat
+  let X (m : ℕ) := density v (b ^ m) U z₀
+  let D (m : ℕ) (ω : Ω) := X m (j m + 1) ω - meanMap v (X m (j m) ω)
+  have hi (m n : ℕ) : Integrable (X m n) μ :=
+    (integrable_process hU.measurable (replicationProb v (b ^ m)) z₀ n).div_const _
+  have hD (m : ℕ) : Integrable (D m) μ :=
+    (hi m (j m + 1)).sub (meanMap_iterate_integrable hv.le (hi m (j m))
+      (fun ω => by unfold X density; positivity) 1)
+  let C := √((z₀ : ℝ) * b ^ k.toNat / 4)
+  have hbound (m : ℕ) : (∫ ω, ‖D m ω‖ ∂μ) ≤ C * (√b / b) ^ m := by
+    have hK := pow_pos hb0 m
+    have hp (z : ℕ) : replicationProb v (b ^ m) z ∈ Icc (0 : ℝ) 1 :=
+      ⟨(replicationProb_mem_Icc hv.le hK z).1, (replicationProb_mem_Icc hv.le hK z).2.trans hv1⟩
+    have hmean := integral_process_le hU ⟨hv.le, hv1⟩
+      (fun z => (replicationProb_mem_Icc hv.le hK z).2) z₀ (j m)
+    have hj : j m ≤ k.toNat + m := by dsimp [j]; omega
+    simp only [D, X, Real.norm_eq_abs, integral_density_error_eq hK]
+    refine (div_le_div_of_nonneg_right (integral_abs_process_succ_sub_le hU hp z₀ (j m))
+      hK.le).trans ?_
+    rw [div_pow, ← mul_div_assoc, ← sqrt_pow_nonnegative hb0.le]
+    unfold C
+    rw [← Real.sqrt_mul (by positivity), div_mul_eq_mul_div, mul_assoc, ← pow_add]
+    apply div_le_div_of_nonneg_right _ hK.le
+    apply Real.sqrt_le_sqrt
+    exact div_le_div_of_nonneg_right (hmean.trans
+      (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hb.le hj) (Nat.cast_nonneg _))) (by norm_num)
+  have hq : √b / b < 1 := (div_lt_one hb0).2 (Real.sqrt_lt' hb0 |>.2 (by nlinarith))
+  have hs := (summable_geometric_of_lt_one (by positivity) hq).mul_left C
+  have hsum : ∑' m, eLpNorm (D m) 1 μ ≠ ∞ := by
+    apply ne_of_lt
+    refine lt_of_le_of_lt ?_ (ENNReal.ofReal_lt_top (r := ∑' m : ℕ, C * (√b / b) ^ m))
+    rw [ENNReal.ofReal_tsum_of_nonneg (fun m => by unfold C; positivity) hs]
+    refine tsum_le_tsum fun m => ?_
+    rw [eLpNorm_one_eq_lintegral_eNorm (hD m).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hD m)]
+    exact ENNReal.ofReal_le_ofReal (hbound m)
+  filter_upwards [summable_norm_of_tsum_eLpNorm_ne_top le_rfl hsum] with ω hω
+  refine hω.of_norm.tendsto_atTop_zero.congr' ?_
+  filter_upwards [eventually_ge_atTop (-k).toNat] with m hm
+  have he : ((m : ℤ) + (k + 1)).toNat = j m + 1 := by dsimp [j]; omega
+  rw [he]
+
+-- Along any subsequence on which the central value converges, vanishing errors give the
+-- entire orbit. Reflection of convergence by the mean map supplies the negative offsets.
+private lemma tendsto_density_orbit {v W : ℝ} (hv : 0 ≤ v) (hW : 0 ≤ W)
+    (X : ℕ → ℤ → ℝ) (hX : ∀ n k, 0 ≤ X n k)
+    (h0 : Tendsto (fun n => X n 0) atTop (𝓝 (limitFunction v W)))
+    (he : ∀ k, Tendsto (fun n => X n (k + 1) - meanMap v (X n k)) atTop (𝓝 0)) :
+    Tendsto X atTop (𝓝 (fun k : ℤ => limitFunction v ((1 + v) ^ k * W))) := by
+  let L (k : ℤ) := limitFunction v ((1 + v) ^ k * W)
+  have hb : 0 < 1 + v := by positivity
+  let P (k : ℤ) := Tendsto (fun n => X n k) atTop (𝓝 (L k))
+  have hstep (k : ℤ) : P (k + 1) ↔ P k := by
+    unfold P
+    have hL : L (k + 1) = meanMap v (L k) := by
+      unfold L
+      rw [zpow_add₀ hb.ne', zpow_one, mul_comm _ (1 + v), mul_assoc,
+        limitFunction_mul hv (by positivity)]
+    have hpos : 0 ≤ L k := limitFunction_nonnegative hv (by positivity)
+    rw [hL, ← tendsto_meanMap_iff hv (fun n => hX n k) hpos]
+    constructor
+    · intro h
+      simpa only [sub_sub_cancel, sub_zero] using h.sub (he k)
+    · intro h
+      simpa only [sub_add_cancel, zero_add] using (he k).add h
+  apply tendsto_pi_nhds.mpr
+  intro k
+  change P k
+  induction k using Int.induction_on with
+  | zero => simpa [P, L] using h0
+  | succ k ih => exact (hstep k).mpr ih
+  | pred k ih =>
+    rw [← hstep, sub_add_cancel]
+    exact ih
+
 end Domains.Biology.Biochemistry.PCRObservabilityThreshold
 
 namespace WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted
@@ -531,5 +625,52 @@ public theorem tendsto_integral_density_logb {Ω : Type*} [MeasurableSpace Ω] {
   have hd := hlim.tendstoInDistribution hmeas
   exact (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
     hd.forall_aemeasurable hd.aemeasurable_limit).mp hd g
+
+/-- **Convergence of the density sequences around the threshold cycle.** Let `U` be an array of
+independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1`, and
+fix the initial count `z₀`. Along `K = (1 + v) ^ m`, the random sequences
+`k ↦ density v K U z₀ (m + k)`, `k ∈ ℤ` (with cycle index `(m + k).toNat`, so `0` for
+`m + k < 0`), converge in distribution in `ℤ → ℝ` with the product topology to
+`k ↦ limitFunction v ((1 + v) ^ k linearLimit v U z₀)`: for every bounded continuous
+`G : (ℤ → ℝ) → ℝ` the expectations of `G` converge. Where `linearLimit v U z₀ ≥ 0`,
+`limitFunction_pow_mul` identifies the entry `k ≥ 0` of the limit with
+`(meanMap v)^[k] (limitFunction v (linearLimit v U z₀))`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Corollary 1 and
+Eq. (6), https://doi.org/10.1007/s00285-017-1154-1. -/
+public theorem tendsto_integral_density_sequence {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ)
+    {v : ℝ} (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (G : BoundedContinuousFunction (ℤ → ℝ) ℝ) :
+    Tendsto (fun m : ℕ => ∫ ω, G (fun k : ℤ =>
+        density v ((1 + v) ^ m) U z₀ ((m : ℤ) + k).toNat ω) ∂μ) atTop
+      (𝓝 (∫ ω, G (fun k : ℤ => limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω)) ∂μ)) := by
+  have hb : 1 < 1 + v := by linarith
+  have hcenter : TendstoInMeasure μ (fun m : ℕ => density v ((1 + v) ^ m) U z₀ m)
+      atTop (fun ω => limitFunction v (linearLimit v U z₀ ω)) := by
+    have h := tendstoInMeasure_density_floor_logb hU hv0 hv1 z₀
+    rw [tendstoInMeasure_iff_dist] at h ⊢
+    intro ε hε
+    simpa only [Function.comp_def, Real.logb_pow, Real.logb_self_eq_one hb, mul_one,
+      Nat.floor_natCast, sub_self, Real.rpow_zero, Real.dist_eq, sub_zero] using
+      (h ε hε).comp (tendsto_pow_atTop_atTop_of_one_lt hb)
+  refine tendsto_of_subseq_tendsto fun ns hns => ?_
+  obtain ⟨ms, hms, hae⟩ := TendstoInMeasure.exists_seq_tendsto_ae fun ε hε =>
+    (hcenter ε hε).comp hns
+  refine ⟨ms, tendsto_integral_of_dominated_convergence (fun _ => ‖G‖) ?_
+    (integrable_const _) (fun _ => ae_of_all _ fun _ => G.norm_coe_le_norm _) ?_⟩
+  · intro i
+    apply Measurable.aestronglyMeasurable
+    apply G.continuous.measurable.comp
+    apply Measurable.of_eval
+    intro k
+    exact ((measurable_from_nat (f := fun z : ℕ => (z : ℝ))).comp
+      (measurable_process hU.measurable _ _ _)).div_const _
+  · filter_upwards [hae, linearLimit_nonneg hU hv0 hv1 z₀, ae_density_step hU hv0 hv1 z₀]
+      with ω hω hW he
+    apply G.continuous.continuousAt.tendsto.comp
+    refine tendsto_density_orbit hv0.le hW _ (fun n k => by unfold density; positivity) ?_
+      (fun k => (he k).comp (hns.comp hms.tendsto_atTop))
+    simpa only [add_zero, Int.toNat_natCast] using hω
 
 end WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted

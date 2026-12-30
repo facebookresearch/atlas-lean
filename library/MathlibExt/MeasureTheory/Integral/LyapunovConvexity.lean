@@ -55,120 +55,6 @@ noncomputable def lyapunovRange {α : Type*} [MeasurableSpace α] {E : Type*}
     Set E :=
   { y | ∃ (s : Set α), MeasurableSet s ∧ y = ∫ x in s, f x ∂μ }
 
-private theorem isAtomless_exists_pieces_aux {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} [IsFiniteMeasure μ] (hA : IsAtomless μ)
-    {V : Set α} (hV : MeasurableSet V) {n : ℕ} (hn : 0 < n) :
-    ∀ m, m ≤ n →
-      ∃ A : Fin m → Set α, (∀ i, MeasurableSet (A i)) ∧
-        (∀ i, A i ⊆ V) ∧ Pairwise (fun i j => Disjoint (A i) (A j)) ∧
-        (∀ i, μ (A i) = μ V / (n : ENNReal)) := by
-  intro m
-  induction m with
-  | zero =>
-    intro _
-    refine ⟨Fin.elim0, ?_, ?_, ?_, ?_⟩
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-  | succ m ih =>
-    intro hm
-    have hm' : m ≤ n := Nat.le_of_succ_le hm
-    obtain ⟨A, hmeas, hsub, hpair, hmeas_eq⟩ := ih hm'
-    have hUmeas : MeasurableSet (⋃ i, A i) := MeasurableSet.iUnion hmeas
-    have hUsub : (⋃ i, A i) ⊆ V := Set.iUnion_subset hsub
-    have hUsum : μ (⋃ i, A i)
-        = (m : ENNReal) * (μ V / (n : ENNReal)) := by
-      have hd : PairwiseDisjoint
-          ((Finset.univ : Finset (Fin m)) : Set (Fin m)) A := by
-        intro i _ j _ hij
-        exact hpair hij
-      have hbi := measure_biUnion_finset (μ := μ) hd (fun b _ => hmeas b)
-      have hunion : (⋃ b ∈ (Finset.univ : Finset (Fin m)), A b)
-          = ⋃ b, A b := by
-        simp
-      rw [hunion] at hbi
-      rw [hbi]
-      simp only [hmeas_eq]
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul]
-    have hRmeas : MeasurableSet (V \ ⋃ i, A i) := hV.diff hUmeas
-    have hinter : μ (V ∩ (⋃ i, A i)) + μ (V \ ⋃ i, A i) = μ V :=
-      measure_inter_add_sdiff V hUmeas
-    have hcap : V ∩ (⋃ i, A i) = ⋃ i, A i :=
-      Set.inter_eq_self_of_subset_right hUsub
-    rw [hcap] at hinter
-    have hfinU : μ (⋃ i, A i) ≠ ⊤ := (measure_lt_top μ _).ne
-    have hn0 : (n : ENNReal) ≠ 0 := by exact_mod_cast ne_of_gt hn
-    have hntop : (n : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top n
-    have hcancel : (n : ENNReal) * (μ V / (n : ENNReal)) = μ V := by
-      rw [mul_comm]
-      exact ENNReal.div_mul_cancel hn0 hntop
-    have hmul_le : ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-        ≤ μ V := by
-      have hcast : ((m + 1 : ℕ) : ENNReal) ≤ (n : ENNReal) := by
-        exact_mod_cast hm
-      calc ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-          ≤ (n : ENNReal) * (μ V / (n : ENNReal)) :=
-            mul_le_mul_of_nonneg_right hcast zero_le
-        _ = μ V := hcancel
-    have hadd : μ (⋃ i, A i) + μ V / (n : ENNReal) ≤ μ V := by
-      rw [hUsum]
-      have hexpand : ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-          = (m : ENNReal) * (μ V / (n : ENNReal))
-            + μ V / (n : ENNReal) := by
-        rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-      rw [← hexpand]
-      exact hmul_le
-    have hq_le : μ V / (n : ENNReal) ≤ μ (V \ ⋃ i, A i) := by
-      have hadd2 : μ (⋃ i, A i) + μ V / (n : ENNReal)
-          ≤ μ (⋃ i, A i) + μ (V \ ⋃ i, A i) := by
-        rw [hinter]
-        exact hadd
-      exact (ENNReal.add_le_add_iff_left hfinU).mp hadd2
-    obtain ⟨B, hBsub, hBmeas, hBeq⟩ :=
-      isAtomless_exists_subset_measure_eq hA hRmeas hq_le
-    have hBsubV : B ⊆ V := hBsub.trans Set.sdiff_subset
-    have hdisjR : Disjoint (V \ ⋃ i, A i) (⋃ i, A i) :=
-      Set.disjoint_left.mpr (fun x hx => hx.2)
-    have hBdisj : ∀ k : Fin m, Disjoint B (A k) := by
-      intro k
-      exact hdisjR.mono hBsub (Set.subset_iUnion (fun k => A k) k)
-    refine ⟨Fin.cons B A, ?_, ?_, ?_, ?_⟩
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBmeas
-      · rw [Fin.cons_succ]
-        exact hmeas k
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBsubV
-      · rw [Fin.cons_succ]
-        exact hsub k
-    · intro i j hij
-      obtain rfl | ⟨i', rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · obtain rfl | ⟨j', rfl⟩ := Fin.eq_zero_or_eq_succ j
-        · exact absurd rfl hij
-        · rw [Fin.cons_zero, Fin.cons_succ]
-          exact hBdisj j'
-      · obtain rfl | ⟨j', rfl⟩ := Fin.eq_zero_or_eq_succ j
-        · rw [Fin.cons_succ, Fin.cons_zero]
-          exact (hBdisj i').symm
-        · rw [Fin.cons_succ, Fin.cons_succ]
-          exact hpair (fun h => hij (congrArg Fin.succ h))
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBeq
-      · rw [Fin.cons_succ]
-        exact hmeas_eq k
-
 /-- N4 (equipartition): a measurable set splits into `n` disjoint pieces of equal
 real measure. -/
 private theorem isAtomless_exists_equipartition {α : Type*} [MeasurableSpace α]
@@ -177,8 +63,11 @@ private theorem isAtomless_exists_equipartition {α : Type*} [MeasurableSpace α
     ∃ A : Fin n → Set α, (∀ i, MeasurableSet (A i)) ∧
       (∀ i, A i ⊆ V) ∧ Pairwise (fun i j => Disjoint (A i) (A j)) ∧
       (∀ i, μ.real (A i) = μ.real V / (n : ℝ)) := by
-  obtain ⟨A, hmeas, hsub, hpair, hmeas_eq⟩ :=
-    isAtomless_exists_pieces_aux hA hV hn n le_rfl
+  have hn0 : (n : ENNReal) ≠ 0 := by exact_mod_cast ne_of_gt hn
+  have hle : (n : ENNReal) * (μ V / (n : ENNReal)) ≤ μ V := by
+    rw [mul_comm, ENNReal.div_mul_cancel hn0 (ENNReal.natCast_ne_top n)]
+  obtain ⟨A, hsub, hmeas, hmeas_eq, hpair⟩ :=
+    isAtomless_exists_disjoint_subsets hA n hV hle
   refine ⟨A, hmeas, hsub, hpair, ?_⟩
   intro i
   simp only [measureReal_def, hmeas_eq i, ENNReal.toReal_div,

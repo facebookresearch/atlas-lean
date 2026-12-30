@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/groups-of-reversible-turing-machines/reversible-finite-state-automata.md"}], "id": "af_6b1eb93a38f598fd81f2783a", "object": [{"location": {"declaration": "Cslib.ReversibleTuringMachine.finiteStateMachines"}}]}

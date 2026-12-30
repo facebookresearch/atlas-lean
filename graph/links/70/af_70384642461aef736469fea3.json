@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-rings/augmentation-ideals-of-group-rings/fox-derivative-characterization.md"}], "id": "af_70384642461aef736469fea3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.FoxCalculus.eq_deriv_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/is-strong-resolution.md"}], "id": "af_eee490ae1bab789d43fc2dbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BanachGModule.IsStrongResolution"}}]}

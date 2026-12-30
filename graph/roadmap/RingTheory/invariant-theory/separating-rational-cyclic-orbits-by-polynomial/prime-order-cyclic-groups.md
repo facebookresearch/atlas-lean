@@ -28,10 +28,13 @@ These statements separate rational vectors, not just vectors satisfying a generi
 - [Maschke's theorem: invariant complements](../../../RepresentationTheory/representations-of-groups/semisimple-representations/maschke-invariant-complement.md), for the semisimplicity input; its Remarks include the form valid when the group order is nonzero in the coefficient field.
 
 In §4 Domokos extends scalars to $\mathbb Q(\zeta_p)$ and uses the minimal polynomial $1+X+\cdots+X^{p-1}$: a nonconstant rational vector has no vanishing nontrivial character coordinate. Proposition 1 then applies to such vectors; the trivial character and products of coordinates indexed by a character and its inverse handle constant vectors and distinguish the two cases. The proof of Corollary 1 uses the reductions for direct sums of regular representations recalled on p. 5. For odd $p$ it gives two distinct orbits agreeing on all invariants of degrees one and two; for $p=2$ it uses (2) and the regular representation.
+- [Nontrivial character coordinates vanish exactly on constant rational vectors](prime-order-character-coordinate-vanishing.md)
+- [An odd prime cyclic shift pair indistinguishable in degree two](odd-prime-cyclic-shift-quadratic-obstruction.md)
 
 ## Expansion
 
-Formalize Domokos’s Theorem 1 and Corollary 1 (printed pp. 4–5), distinguishing the statement on the regular representation from the maximum over rational representations. Keep the separating polynomial in $\mathbb Q[V]^G$ even though the proof uses a cyclotomic extension.
+
+The proof lemmas identify when a nontrivial character coordinate vanishes and give an explicit witness that degree two is insufficient for odd $p$. Complete the cubic upper bound by passing from rational invariants to the character-coordinate tests and applying the orbit criterion, treating constant vectors separately. For the bound on arbitrary rational representations, justify the reduction from sums of regular representations to one regular representation and the comparison with direct summands. Establish the sharp value for $p=2$ separately.
 
 ## Related results
 

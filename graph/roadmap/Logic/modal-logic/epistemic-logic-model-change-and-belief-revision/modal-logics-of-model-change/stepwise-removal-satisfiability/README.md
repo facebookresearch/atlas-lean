@@ -6,6 +6,7 @@ Satisfiability of the [modal logic of stepwise removal](../modal-logic-of-stepwi
 - [The universal modality of stepwise removal logic](universal-modality.md)
 - [The universal modality of stepwise removal logic holds where its argument holds at every point](universal-modality-holds-everywhere.md)
 - [The stepwise removal tiling formula of a set of tile types](tiling-formula.md)
+- [Computing stepwise removal tiling formulas from quadrant instances](tiling-formula-is-computable.md)
 - [The functionality conjuncts force two successor functions with different values](functionality-conjuncts-force-functions.md)
 - [The confluence conjunct makes two successor functions commute](confluence-conjunct-makes-functions-commute.md)
 - [The stepwise removal tiling formula is satisfiable exactly when its tiles tile the quadrant](tiling-formula-satisfiable-iff-quadrant-tiling.md)

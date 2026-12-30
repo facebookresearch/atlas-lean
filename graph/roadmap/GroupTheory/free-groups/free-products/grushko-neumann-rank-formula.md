@@ -6,17 +6,15 @@ $$r(A \ast B) = r(A) + r(B).$$
 
 ## Depends on
 
+- [Finitely generated group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Rank of a finitely generated group](rank-of-a-finitely-generated-group.md)
 - [Free product of monoids and groups](free-product.md)
-- [Rank of a subgroup](../subgroups-of-free-groups/inert-and-compressed-subgroups-of-free-groups/subgroup-rank.md)
 
 ## Proof depends on
 
-- [Grushko's theorem](grushko-theorem.md)
-
-## Expansion
-
-Link rank invariance of free groups and prove both generator-count inequalities, allowing the trivial factors of rank zero.
+- [Upper bound on the number of generators of a free product](free-product-generator-upper-bound.md)
+- [Lower bound on the size of every finite generating set of a free product](free-product-generator-lower-bound.md)
 
 ## Sources
 
-- Makarand Sarnobat, *Grushko’s Theorem on free products, a Topological Proof*, March 2014, [advisor-hosted thesis](https://sites.iiserpune.ac.in/~tejas/Etc/Makarand.pdf), Introduction, quoting and explaining J. R. Stallings, *A topological proof of Grushko’s theorem on free products*, Math. Z. 90 (1965), 1–8, [doi:10.1007/BF01112046](https://doi.org/10.1007/BF01112046).
+- Makarand Sarnobat, *Grushko’s Theorem on free products, a Topological Proof*, March 2014, [advisor-hosted thesis](https://sites.iiserpune.ac.in/~tejas/Etc/Makarand.pdf), Introduction (not read; unverified), quoting and explaining J. R. Stallings, *A topological proof of Grushko’s theorem on free products*, Math. Z. 90 (1965), 1–8, [doi:10.1007/BF01112046](https://doi.org/10.1007/BF01112046) (not read; unverified).

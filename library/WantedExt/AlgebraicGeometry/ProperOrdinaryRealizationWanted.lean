@@ -87,13 +87,6 @@ def_wanted native_ordinary_module_realization (A : CommAlgCat.{u} B.ring) :
     Σ G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A,
       OrdinaryModuleRealization O L J C D B SB UL T F Q FB A G
 
-/-- The triangle proof concerns the computed same-unit span images and native two-simplex, not arbitrary edge maps. -/
-def_wanted native_ordinary_realization_triangles (A : CommAlgCat.{u} B.ring)
-    (G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A)
-    (R : OrdinaryModuleRealization O L J C D B SB UL T F Q FB A G)
-    (M : ModuliSimplexModuleSources F P A) :
-    OrdinaryRealizationTriangles O L J C D B SB UL T F P Q FB A G R M
-
 /-- Full geometric RHom is compared on the already computed native all-module DG roof, not supplied as an endpoint. -/
 theorem_wanted native_ordinary_geometric_realization_rHom_quasiIso (A : CommAlgCat.{u} B.ring)
     (G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A)

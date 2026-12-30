@@ -72,12 +72,6 @@ private lemma mul_rep (a1 b1 a2 b2 : ℤ) :
   push_cast
   linear_combination ((b1 : ℝ) * (b2 : ℝ)) * hsq
 
-private lemma norm_mul (a1 b1 a2 b2 : ℤ) :
-    (a1 * a2 + b1 * b2) ^ 2 + (a1 * a2 + b1 * b2) * (a1 * b2 + a2 * b1 + b1 * b2)
-      - (a1 * b2 + a2 * b1 + b1 * b2) ^ 2
-    = (a1 ^ 2 + a1 * b1 - b1 ^ 2) * (a2 ^ 2 + a2 * b2 - b2 ^ 2) := by
-  ring
-
 private lemma norm_rep (a b : ℤ) :
     ((a : ℝ) + (b : ℝ) * ((1 + Real.sqrt 5) / 2 : ℝ)) *
     ((a : ℝ) + (b : ℝ) * ((1 - Real.sqrt 5) / 2 : ℝ))

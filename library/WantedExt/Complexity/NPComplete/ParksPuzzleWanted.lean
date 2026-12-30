@@ -21,7 +21,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BattleshipsWanted
+public import CSLibExt.Complexity.NPComplete.BattleshipsDefs
 
 @[expose] public section
 

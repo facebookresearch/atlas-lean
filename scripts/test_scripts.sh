@@ -1259,7 +1259,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagno
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_picker.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
@@ -1272,7 +1272,6 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_docs.py -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/redteam" -p test_redteam_port.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v

@@ -58,7 +58,7 @@ If $\sum 1/\lambda_n$ converges, fix any $a>0$ different from every sensor expon
 ## Related topics
 
 - [Müntz–Szász theorem for integer exponents](../../../../approximation-theory/polynomial-approximation-and-interpolation/muntz-szasz-nat.md): uniform density for integer exponents; the sensor exponents need not be integers.
-- [Müntz–Szász theorem in $L^1[0,1]$: non-density for a convergent reciprocal series](../../../../approximation-theory/polynomial-approximation-and-interpolation/muntz-szasz-non-density-in-l1.md): non-density in the convergent case in a different norm; here the Hilbert residual also preserves the center measurement and separates a specified missing sensor.
+- [Non-density of positive powers in $L^1[0,1]$](../../../../approximation-theory/polynomial-approximation-and-interpolation/non-density-of-positive-powers-in-l1.md): non-density in the convergent case in a different norm; here the Hilbert residual also preserves the center measurement and separates a specified missing sensor.
 
 ## Sources
 

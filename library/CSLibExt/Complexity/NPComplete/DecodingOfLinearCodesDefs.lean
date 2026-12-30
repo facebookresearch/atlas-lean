@@ -17,10 +17,9 @@ public import Mathlib.InformationTheory.Hamming
 /-!
 # DECODING OF LINEAR CODES: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.DecodingOfLinearCodesWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `ExactWeightCodewordDefs`,
-`FiniteFieldSubsetSumDefs` and `MinimumDistanceBinaryLinearCodeDefs` build on them.
+`DecodingOfLinearCodesMemNP` and `DecodingOfLinearCodesHardness` use these definitions for
+NP membership and the reduction from SAT, respectively. `ExactWeightCodewordDefs`,
+`FiniteFieldSubsetSumDefs` and `MinimumDistanceBinaryLinearCodeDefs` build on them too.
 
 INSTANCE: an `n × m` matrix `A = (aᵢⱼ)` of 0's and 1's, a vector `y = (y₁, ..., yₘ)` of 0's
 and 1's, and a positive integer `K`. QUESTION: is there a 0-1 vector `x = (x₁, ..., xₙ)` with

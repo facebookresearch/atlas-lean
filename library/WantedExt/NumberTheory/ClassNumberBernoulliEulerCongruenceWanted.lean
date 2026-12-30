@@ -24,6 +24,7 @@ public import Mathlib.RingTheory.Trace.Defs
 public import MathlibExt.NumberTheory.ArcSlSubstSl
 public import MathlibExt.NumberTheory.SlHurwitzNumbers
 public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceEisensteinRealPeriodEqBetaGamma
+public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceEisensteinPhiPsiProperties
 public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceWeierstrassPEisensteinLattice
 
 namespace MetaMathlibExt
@@ -91,64 +92,6 @@ public theorem_wanted sl_add_formula (S C : PowerSeries ℚ)
         (∀ e, ∃ (a : ℤ) (k : ℕ), MvPowerSeries.coeff e F = a / 3 ^ k) ∧
         (∀ e : Fin 2 →₀ ℕ, e.degree < 4 → MvPowerSeries.coeff e F = 0) ∧
         suv = su + sv + F.subst ![su, sv]
-
-/-- **The Hurwitz-normalized coefficients of 1/Sl.** Let $\mathrm{Sl}, \mathrm{Cl}$ be formal power
-series in $\mathbb{Q}[[u]]$ with $\mathrm{Sl}' = \mathrm{Cl}^2$, $\mathrm{Cl}' = -\mathrm{Sl}^2$,
-$\mathrm{Sl}(0) = 0$ and $\mathrm{Cl}(0) = 1$. Write $\mathrm{Sl}(u) = u\,S_0(u)$ with
-$S_0 \in \mathbb{Q}[[u]]$, and let $D_n$ be the coefficient of $u^{n+1}$ in $S_0^{-1}$, so that
-$1/\mathrm{Sl}(u) = 1/u + \sum_{n \ge 0} D_n u^n$. Then for every $m \ge 0$ the number
-$2\,(6m + 2)!\,D_{6m+2}$ lies in $\mathbb{Z}[1/3]$, that is, it equals $a/3^k$ for some
-$a \in \mathbb{Z}$ and $k \ge 0$.
-
-The four conditions determine $\mathrm{Sl}$ and $\mathrm{Cl}$ uniquely: they are the Taylor series
-at $0$ of the Eisenstein elliptic functions of the source.
-
-Source: Akihiro Goto, *Congruence Relations Connecting Tate-Shafarevich Groups with
-Bernoulli-Hurwitz Numbers by Elliptic Gauss Sums in the Eisenstein Integers Case*, INTEGERS 26
-(2026), Article A112, Lemma 8
-(`integers-2026-A112-lem-8`). -/
-public theorem_wanted two_mul_factorial_coeff_inv_sl_mem_int_inv_three (S C : PowerSeries ℚ)
-    (hS : PowerSeries.derivative (R := ℚ) S = C ^ 2)
-    (hC : PowerSeries.derivative (R := ℚ) C = -(S ^ 2))
-    (hS0 : PowerSeries.constantCoeff S = 0) (hC0 : PowerSeries.constantCoeff C = 1) (m : ℕ) :
-    ∃ (a : ℤ) (k : ℕ), 2 * ((6 * m + 2).factorial : ℚ) *
-      PowerSeries.coeff (6 * m + 3) (PowerSeries.mk fun n => PowerSeries.coeff (n + 1) S)⁻¹ =
-        a / 3 ^ k
-
-/-- **Identities for the Eisenstein elliptic functions $\varphi$ and $\psi$.** Let
-$\rho = e^{2\pi i/3}$, let $\varpi_1 = \int_0^1 (1 - t^3)^{-2/3}\,dt$, and let $\wp$ be the
-Weierstrass function of the lattice spanned by $\varpi_1$ and $\varpi_1\rho$. Put
-$\varphi(u) = 6\wp(\varpi_1 u)/(9 + \wp'(\varpi_1 u))$ and
-$\psi(u) = (\wp'(\varpi_1 u) - 9)/(\wp'(\varpi_1 u) + 9)$. For every $u \in \mathbb{C}$ with
-$\varpi_1 u$ off the lattice and $\wp'(\varpi_1 u) \ne -9$: $\varphi(\rho u) = \rho\varphi(u)$,
-$\psi(\rho u) = \psi(u)$, $\varphi(\bar u) = \overline{\varphi(u)}$,
-$\psi(\bar u) = \overline{\psi(u)}$, the functions $\varphi$ and $\psi$ are complex differentiable
-at $u$ with $\varphi'(u) = -3\varpi_1 \psi(u)^2$ and $\psi'(u) = 3\varpi_1 \varphi(u)^2$, and
-$\varphi(u)^3 + \psi(u)^3 = 1$. As $u \to 0$ with $u \ne 0$, $\varphi(u) \to 0$ and
-$\psi(u) \to 1$. For every $u$ with $\varpi_1 u$ off the lattice and $\wp'(\varpi_1 u)^2 \ne 81$:
-$\varphi(-u) = -\varphi(u)/\psi(u)$ and $\psi(-u) = \psi(u)^{-1}$, and if moreover
-$\wp(\varpi_1 u) \ne 0$, then $\varphi(u)^{-1} + \varphi(-u)^{-1} = 3/\wp(\varpi_1 u)$.
-
-Source: Akihiro Goto, *Congruence Relations Connecting Tate-Shafarevich Groups with
-Bernoulli-Hurwitz Numbers by Elliptic Gauss Sums in the Eisenstein Integers Case*, INTEGERS 26
-(2026), Article A112, Lemma 3 (`integers-2026-A112-lem-3`), parts (d)-(g). -/
-public theorem_wanted eisensteinPhiPsi_properties (L : PeriodPair) (ϖ : ℝ)
-    (hϖ : ϖ = ∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ))
-    (hω₁ : L.ω₁ = ϖ) (hω₂ : L.ω₂ = ϖ * Complex.exp (2 * Real.pi * Complex.I / 3)) :
-    let ρ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
-    let φ : ℂ → ℂ := fun u => 6 * L.weierstrassP (ϖ * u) / (9 + L.derivWeierstrassP (ϖ * u))
-    let ψ : ℂ → ℂ := fun u =>
-      (-9 + L.derivWeierstrassP (ϖ * u)) / (9 + L.derivWeierstrassP (ϖ * u))
-    (∀ u : ℂ, (ϖ : ℂ) * u ∉ L.lattice → 9 + L.derivWeierstrassP (ϖ * u) ≠ 0 →
-      φ (ρ * u) = ρ * φ u ∧ ψ (ρ * u) = ψ u ∧
-      φ (starRingEnd ℂ u) = starRingEnd ℂ (φ u) ∧ ψ (starRingEnd ℂ u) = starRingEnd ℂ (ψ u) ∧
-      HasDerivAt φ (-3 * ϖ * ψ u ^ 2) u ∧ HasDerivAt ψ (3 * ϖ * φ u ^ 2) u ∧
-      φ u ^ 3 + ψ u ^ 3 = 1) ∧
-    Filter.Tendsto φ (nhdsWithin 0 {0}ᶜ) (nhds 0) ∧
-    Filter.Tendsto ψ (nhdsWithin 0 {0}ᶜ) (nhds 1) ∧
-    (∀ u : ℂ, (ϖ : ℂ) * u ∉ L.lattice → 81 - L.derivWeierstrassP (ϖ * u) ^ 2 ≠ 0 →
-      φ (-u) = -φ u / ψ u ∧ ψ (-u) = (ψ u)⁻¹ ∧
-      (L.weierstrassP (ϖ * u) ≠ 0 → (φ u)⁻¹ + (φ (-u))⁻¹ = 3 / L.weierstrassP (ϖ * u)))
 
 /-- **Congruence for the square of $\tilde\lambda$.** Let $\rho = e^{2\pi i/3}$, let
 $\varpi_1 = \int_0^1 (1 - t^3)^{-2/3}\,dt$, let $\wp$ be the Weierstrass function of the lattice

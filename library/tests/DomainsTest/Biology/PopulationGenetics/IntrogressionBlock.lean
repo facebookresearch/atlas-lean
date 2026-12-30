@@ -94,4 +94,49 @@ example : xLinkedParameter 1 1 / xLinkedParameter 1 0 =
     3 / 2 * (autosomalParameter 1 1 / autosomalParameter 1 1) :=
   (xLinkedCoupling_eq 1 one_ne_zero).1
 
+/-- Two loci, with sex-specific rates that give $s=c=m=1$ on the X. Male recombination
+is irrelevant, but the two-to-one split of the carriers is required. -/
+example (cM : ℝ) :
+    IsBlockIntrogression 2 (1 / 2) 2 (3 / 2) cM (5 / 4) (1 / 2)
+      (fun _ => blockEquilibrium 2 1 1 1)
+      (some (fun _ y => 2 * blockEquilibrium 2 1 1 1 y, fun _ => blockEquilibrium 2 1 1 1)) := by
+  refine ⟨by decide, ?_, fun _ _ _ => ⟨rfl, rfl⟩⟩
+  norm_num [xLinkedParameter]
+  exact (isBlockEquilibrium_iff one_pos zero_le_one (by norm_num)).1.mpr
+    ((isBlockEquilibrium_iff_eq one_pos zero_le_one).mpr fun _ _ => rfl)
+
+/-- Swapping the carrier counts preserves their sum but violates X-linked transmission. -/
+example : ¬ IsBlockIntrogression 2 1 1 (3 / 2) 0 1 1 (fun _ => blockEquilibrium 2 1 1 1)
+    (some (fun _ => blockEquilibrium 2 1 1 1, fun _ y => 2 * blockEquilibrium 2 1 1 1 y)) := by
+  intro h
+  have hf := (h.2.2 0 2 (by decide)).1
+  norm_num [blockEquilibrium_two_two] at hf
+
+/-- On an autosome both sexes contribute equally to all three rates. -/
+example : IsBlockIntrogression 2 (1 / 2) (3 / 2) 0 2 (3 / 2) (1 / 2)
+    (fun _ => blockEquilibrium 2 1 1 1) none := by
+  refine ⟨by decide, ?_⟩
+  norm_num [autosomalParameter]
+  exact (isBlockEquilibrium_iff one_pos zero_le_one (by norm_num)).1.mpr
+    ((isBlockEquilibrium_iff_eq one_pos zero_le_one).mpr fun _ _ => rfl)
+
+/-- A zero trajectory cannot absorb a positive whole-block influx. -/
+example : ¬ IsBlockIntrogression 2 1 1 1 1 0 1 (fun _ _ => 0) none := by
+  intro h
+  have hrate := (h.2 0 2 (by decide)).unique (hasDerivAt_const (0 : ℝ) (0 : ℝ))
+  norm_num [blockRate, autosomalParameter] at hrate
+
+/-- At one locus there is no splitting, even if the recombination parameter is positive.
+With no selection or influx the model admits a nonzero constant frequency. -/
+example (c : ℝ) : IsBlockIntrogression 1 0 0 c c 0 0 (fun _ _ => 1 / 4) none := by
+  refine ⟨by decide, ?_⟩
+  intro t y hy
+  have hy' : y = 1 := by simpa using hy
+  subst y
+  simpa [blockRate, autosomalParameter] using hasDerivAt_const t ((1 : ℝ) / 4)
+
+/-- An empty block would make the differential equations vacuous. -/
+example (P : ℝ → ℕ → ℝ) : ¬ IsBlockIntrogression 0 1 1 1 1 1 1 P none :=
+  fun h => Nat.not_succ_le_zero _ h.1
+
 end DomainsTest.Biology.PopulationGenetics.IntrogressionBlock

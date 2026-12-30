@@ -138,12 +138,8 @@ theorem fsm2_dampWeight_pos {p ρ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < 
 
 /-- The log-sum inequality for the influences against the damped influences, over the coordinates of
   positive influence. -/
-theorem fsm2_logSum_gain {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < ρ) (_h1 : ρ ≤ 1)
-    (_hq1 : 1 ≤ q) (_hq2 : q ≤ 2) (_hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
-    (φ : ConfigSpace ι → Bool)
-    (_hpos : 0 < ∑ e ∈ univ.filter (fun e : ι =>
-        0 < OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e),
-      OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) :
+theorem fsm2_logSum_gain {p ρ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < ρ)
+    (φ : ConfigSpace ι → Bool) :
     (∑ e ∈ univ.filter (fun e : ι =>
         0 < OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e),
       OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e)
@@ -243,7 +239,7 @@ theorem fsm2_logGain_capped [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p 
     · intro e' _; exact fsm2_dampWeight_nonneg p ρ φ e'
     · exact ⟨e, by rw [htdef, Finset.mem_filter]; exact ⟨Finset.mem_univ e, he.2⟩,
         fsm2_dampWeight_pos hp0 hp1 hρ φ e he.2⟩
-  have hgain := fsm2_logSum_gain hp0 hp1 hρ h1 hq1 hq2 hρsq φ hTtpos
+  have hgain := fsm2_logSum_gain hp0 hp1 hρ φ
   have hδpow : 0 < δ ^ (2 / q - 1) := Real.rpow_pos_of_pos hδ0 _
   have hlogbound : T * (2 / q - 1) * Real.log (1 / δ)
       ≤ Tt * Real.log (Tt / D) := by

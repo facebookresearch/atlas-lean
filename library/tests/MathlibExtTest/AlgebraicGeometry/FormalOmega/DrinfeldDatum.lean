@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 public import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleExists
+import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleBaseChange
 
 @[expose] public section
 
@@ -63,3 +64,12 @@ example {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π 
     (d : CerednikDrinfeld.FormalOmega.DeligneDatum (K := K) π B) :
     d.map π (g.comp f) = (d.map π f).map π g :=
   CerednikDrinfeld.FormalOmega.DeligneDatum.map_comp π f g d
+
+/-- Descent at the zero ideal gives nondegeneracy at the kernel, even when the target
+is not assumed to be a domain. -/
+example {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π : 𝒪}
+    {B B' : Type} [CommRing B] [Algebra 𝒪 B] [CommRing B'] [Algebra 𝒪 B']
+    (f : B →ₐ[𝒪] B') (d : CerednikDrinfeld.FormalOmega.DeligneDatum (K := K) π B)
+    (M' M : FullLattice 𝒪 K) (h : (d.map π f).EdgeNondegAt π ⊥ M' M) :
+    d.EdgeNondegAt π (RingHom.ker f) M' M :=
+  CerednikDrinfeld.FormalOmega.DrinfeldDatum.QuadAway.edgeNondegAt_of_map f d ⊥ M' M h

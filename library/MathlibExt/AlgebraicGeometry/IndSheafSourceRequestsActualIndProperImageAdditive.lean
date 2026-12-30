@@ -66,7 +66,7 @@ private theorem indCommaFinallySmall {C : Type*} [Category.{0} C] (A : Ind C) :
   have := (Ind.isIndObject_inclusion_obj A).finallySmall
   exact finallySmall_of_final_of_finallySmall e.inverse
 
-private theorem indPointwise {C H : Type*} [Category.{0} C] [Category H]
+theorem indPointwise {C H : Type*} [Category.{0} C] [Category H]
     [HasColimitsOfSize.{0, 0} H] (F : C ⥤ H) :
     (Ind.yoneda (C := C)).HasPointwiseLeftKanExtension F := by
   intro A

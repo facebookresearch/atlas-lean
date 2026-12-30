@@ -117,156 +117,45 @@ theorem exists_traceSetVec_card_eq_growthFunctionVec (C : ConceptClass α β)
 /-- Larger samples realize at least as many traces. -/
 theorem traceSetVec_card_mono {C : ConceptClass α β} {s t : Finset α}
     (hst : s ⊆ t) : (traceSetVec C s).card ≤ (traceSetVec C t).card := by
-  classical
-  have hmem : ∀ g : t → β, g ∈ traceSetVec C t →
-      (fun x : s => g ⟨x.val, hst x.2⟩) ∈ traceSetVec C s := by
-    intro g hg
-    rw [mem_traceSetVec] at hg ⊢
-    obtain ⟨c, hc, hgc⟩ := hg
-    exact ⟨c, hc, fun x => hgc ⟨x.val, hst x.2⟩⟩
-  have hsurj : Function.Surjective
-      (fun g : ↥(traceSetVec C t) =>
-        (⟨fun x : s => g.val ⟨x.val, hst x.2⟩, hmem g.val g.property⟩ :
-          ↥(traceSetVec C s))) := by
-    rintro ⟨u, hu⟩
-    rw [mem_traceSetVec] at hu
-    obtain ⟨c, hc, hcu⟩ := hu
-    refine ⟨⟨fun y : t => c y.val,
-      mem_traceSetVec.mpr ⟨c, hc, fun _ => rfl⟩⟩, ?_⟩
-    refine Subtype.ext ?_
-    change (fun x : s => c x.val) = u
-    funext x
-    exact (hcu x).symm
-  have hcard := Fintype.card_le_of_surjective _ hsurj
-  rwa [Fintype.card_coe, Fintype.card_coe] at hcard
-
-/-- A `k`-set extends to an `m`-set when an `m`-set exists. -/
-private theorem exists_superset_card_eq {α : Type*} (t s0 : Finset α)
-    {k m : ℕ} (ht : t.card = k) (hs0 : s0.card = m) (hkm : k ≤ m) :
-    ∃ s, t ⊆ s ∧ s.card = m := by
-  classical
-  have hdisj : Disjoint (s0 \ t) (s0 ∩ t) := by
-    rw [Finset.disjoint_left]
-    rintro x hx1 hx2
-    rw [Finset.mem_sdiff] at hx1
-    rw [Finset.mem_inter] at hx2
-    exact hx1.2 hx2.2
-  have hunion : s0 \ t ∪ s0 ∩ t = s0 := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hpart : (s0 \ t).card + (s0 ∩ t).card = m := by
-    have h := Finset.card_union_of_disjoint hdisj
-    rw [hunion, hs0] at h
-    exact h.symm
-  have hinter : (s0 ∩ t).card ≤ k := by
-    rw [← ht]
-    exact Finset.card_le_card (fun x hx => (Finset.mem_inter.mp hx).2)
-  have hge : m - k ≤ (s0 \ t).card := by omega
-  obtain ⟨v, hvu, hvcard⟩ := Finset.exists_subset_card_eq hge
-  have hd : Disjoint t v := by
-    rw [Finset.disjoint_left]
-    rintro x hxt hxv
-    have hx := hvu hxv
-    rw [Finset.mem_sdiff] at hx
-    exact hx.2 hxt
-  refine ⟨t ∪ v, fun x hx => Finset.mem_union.mpr (Or.inl hx), ?_⟩
-  have hcard := Finset.card_union_of_disjoint hd
-  rw [ht, hvcard] at hcard
-  rw [hcard]
-  exact Nat.add_sub_cancel' hkm
+  refine Finset.card_le_card_of_surjOn (Finset.restrict₂ (π := fun _ => β) hst) ?_
+  intro u hu
+  obtain ⟨c, hc, hcu⟩ := mem_traceSetVec.mp hu
+  exact ⟨fun y : t => c y, mem_traceSetVec.mpr ⟨c, hc, fun _ => rfl⟩,
+    funext fun x => (hcu x).symm⟩
 
 /-- The growth function is monotone in `m` wherever `m`-samples exist. -/
 theorem growthFunctionVec_mono {C : ConceptClass α β} {k m : ℕ}
     (hkm : k ≤ m) (hex : ∃ s0 : Finset α, s0.card = m) :
     growthFunctionVec C k ≤ growthFunctionVec C m := by
+  classical
   obtain ⟨s0, hs0⟩ := hex
-  unfold growthFunctionVec
   apply csSup_le'
-  rintro j ⟨t, ht, rfl⟩
-  obtain ⟨s, hts, hs⟩ := exists_superset_card_eq t s0 ht hs0 hkm
-  have hmono : (traceSetVec C t).card ≤ (traceSetVec C s).card :=
-    traceSetVec_card_mono hts
-  rw [traceSetVec_card_eq_tracesCard, traceSetVec_card_eq_tracesCard] at hmono
-  refine hmono.trans ?_
-  refine le_csSup ?_ ⟨s, hs, rfl⟩
-  refine ⟨(Fintype.card β) ^ m, ?_⟩
-  rintro k' ⟨u, hu, rfl⟩
-  rw [← hu, ← traceSetVec_card_eq_tracesCard]
-  exact traceSetVec_card_le C u
+  rintro _ ⟨t, ht, rfl⟩
+  have hm : m ≤ (t ∪ s0).card := hs0.ge.trans (Finset.card_le_card Finset.subset_union_right)
+  obtain ⟨s, hts, -, hs⟩ := Finset.exists_subsuperset_card_eq Finset.subset_union_left
+    (ht.le.trans hkm) hm
+  rw [← traceSetVec_card_eq_tracesCard, ← hs]
+  exact (traceSetVec_card_mono hts).trans (traceSetVec_card_le_growthFunctionVec C s)
 
 /-- At `β = Bool` this is the merged `growthFunction`. -/
 theorem growthFunctionVec_bool_eq (C : ConceptClass α Bool) (m : ℕ) :
     growthFunctionVec C m = growthFunction C m := by
   classical
-  have key : ∀ s : Finset α,
-      (traceSetVec C s).card = (traceFamily C s).card := by
-    intro s
-    have hfwd : ∀ t : s → Bool, t ∈ traceSetVec C s →
-        Finset.univ.filter (fun x : s => t x = true) ∈ traceFamily C s := by
-      intro t ht
-      rw [mem_traceSetVec] at ht
-      obtain ⟨c, hc, hcu⟩ := ht
-      rw [mem_traceFamily]
-      exact ⟨c, hc, fun x => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hcu x]⟩
-    have hbwd : ∀ u : Finset s, u ∈ traceFamily C s →
-        (fun x : s => decide (x ∈ u)) ∈ traceSetVec C s := by
-      intro u hu
-      rw [mem_traceFamily] at hu
-      obtain ⟨c, hc, hcu⟩ := hu
-      rw [mem_traceSetVec]
-      exact ⟨c, hc, fun x => by
-        by_cases hx : x ∈ u
-        · have hcx : c x.val = true := (hcu x).mp hx
-          simp [hx, hcx]
-        · cases hcx : c x.val
-          · simp [hx]
-          · exact absurd hcx (fun h => hx ((hcu x).mpr h))⟩
-    have hcard : Fintype.card ↥(traceSetVec C s) =
-        Fintype.card ↥(traceFamily C s) := by
-      refine Fintype.card_congr
-        { toFun := fun a =>
-            ⟨Finset.univ.filter (fun x : s => a.val x = true),
-              hfwd a.val a.property⟩
-          invFun := fun b =>
-            ⟨fun x : s => decide (x ∈ b.val), hbwd b.val b.property⟩
-          left_inv := by
-            rintro ⟨t, ht⟩
-            refine Subtype.ext ?_
-            change (fun x : s => decide
-              (x ∈ Finset.univ.filter (fun x : s => t x = true))) = t
-            funext x
-            by_cases h : t x = true
-            · simp [h]
-            · cases hx : t x
-              · simp [hx]
-              · exact absurd hx h
-          right_inv := by
-            rintro ⟨u, hu⟩
-            refine Subtype.ext ?_
-            change Finset.univ.filter
-              (fun x : s => decide (x ∈ u) = true) = u
-            ext x
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              decide_eq_true_eq] }
-    rwa [Fintype.card_coe, Fintype.card_coe] at hcard
-  have key' : ∀ s : Finset α, tracesCard C s = (traceFamily C s).card := by
-    intro s
+  have key (s : Finset α) : tracesCard C s = (traceFamily C s).card := by
     rw [← traceSetVec_card_eq_tracesCard]
-    exact key s
-  have hset :
-      { tracesCard C s | (s : Finset α) (_ : s.card = m) } =
-        { (traceFamily C s).card | (s : Finset α) (_ : s.card = m) } := by
-    ext k
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨s, hs, (key' s).symm⟩
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨s, hs, key' s⟩
-  unfold growthFunctionVec growthFunction
-  rw [hset]
+    refine Finset.card_nbij (fun t => Finset.univ.filter fun x => t x = true) ?_ ?_ ?_
+    · intro t ht
+      obtain ⟨c, hc, htc⟩ := mem_traceSetVec.mp ht
+      exact mem_traceFamily.mpr ⟨c, hc, fun x => by simp [htc x]⟩
+    · intro t _ u _ h
+      funext x
+      apply Bool.eq_iff_iff.mpr
+      simpa using Finset.ext_iff.mp h x
+    · intro u hu
+      obtain ⟨c, hc, hcu⟩ := mem_traceFamily.mp hu
+      refine ⟨fun x : s => c x, mem_traceSetVec.mpr ⟨c, hc, fun _ => rfl⟩, ?_⟩
+      exact Finset.ext fun x => by simpa using (hcu x).symm
+  simp only [growthFunctionVec, growthFunction, key]
 
 /-- The Cartesian product class (SSBD Exercise 20.3). -/
 def prodClass (C₁ : ConceptClass α β₁) (C₂ : ConceptClass α β₂) :
@@ -283,51 +172,19 @@ theorem growthFunctionVec_prod_le [Fintype β₁] [Fintype β₂]
     (C₁ : ConceptClass α β₁) (C₂ : ConceptClass α β₂) (m : ℕ) :
     growthFunctionVec (prodClass C₁ C₂) m ≤
       growthFunctionVec C₁ m * growthFunctionVec C₂ m := by
-  classical
-  have hcard : ∀ s : Finset α, (traceSetVec (prodClass C₁ C₂) s).card ≤
-      (traceSetVec C₁ s).card * (traceSetVec C₂ s).card := by
-    intro s
-    have hmem₁ : ∀ t : s → β₁ × β₂, t ∈ traceSetVec (prodClass C₁ C₂) s →
-        (fun x : s => (t x).1) ∈ traceSetVec C₁ s := by
-      intro t ht
-      rw [mem_traceSetVec] at ht ⊢
-      obtain ⟨c, hc, hcu⟩ := ht
-      obtain ⟨c₁, hc₁, c₂, hc₂, hcc⟩ := hc
-      exact ⟨c₁, hc₁, fun x => by rw [hcu x, hcc x.val]⟩
-    have hmem₂ : ∀ t : s → β₁ × β₂, t ∈ traceSetVec (prodClass C₁ C₂) s →
-        (fun x : s => (t x).2) ∈ traceSetVec C₂ s := by
-      intro t ht
-      rw [mem_traceSetVec] at ht ⊢
-      obtain ⟨c, hc, hcu⟩ := ht
-      obtain ⟨c₁, hc₁, c₂, hc₂, hcc⟩ := hc
-      exact ⟨c₂, hc₂, fun x => by rw [hcu x, hcc x.val]⟩
-    have hinj : Function.Injective (fun t : ↥(traceSetVec (prodClass C₁ C₂) s) =>
-        ((⟨fun x : s => (t.val x).1, hmem₁ t.val t.property⟩ :
-          ↥(traceSetVec C₁ s)),
-        (⟨fun x : s => (t.val x).2, hmem₂ t.val t.property⟩ :
-          ↥(traceSetVec C₂ s)))) := by
-      rintro ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩ h
-      simp only [Prod.mk.injEq, Subtype.mk.injEq] at h
-      obtain ⟨h1, h2⟩ := h
-      refine Subtype.ext ?_
-      funext x
-      exact Prod.ext (congrFun h1 x) (congrFun h2 x)
-    have hle := Fintype.card_le_of_injective _ hinj
-    rwa [Fintype.card_coe, Fintype.card_prod, Fintype.card_coe,
-      Fintype.card_coe] at hle
-  unfold growthFunctionVec
   apply csSup_le'
-  rintro k ⟨t, ht, rfl⟩
-  have hcard' := hcard t
-  rw [traceSetVec_card_eq_tracesCard, traceSetVec_card_eq_tracesCard,
-    traceSetVec_card_eq_tracesCard] at hcard'
-  refine hcard'.trans ?_
-  have h1 := traceSetVec_card_le_growthFunctionVec C₁ t
-  have h2 := traceSetVec_card_le_growthFunctionVec C₂ t
-  rw [ht] at h1 h2
-  rw [traceSetVec_card_eq_tracesCard] at h1
-  rw [traceSetVec_card_eq_tracesCard] at h2
-  exact Nat.mul_le_mul h1 h2
+  rintro _ ⟨s, hs, rfl⟩
+  rw [← traceSetVec_card_eq_tracesCard, ← hs]
+  refine le_trans ?_ (Nat.mul_le_mul (traceSetVec_card_le_growthFunctionVec C₁ s)
+    (traceSetVec_card_le_growthFunctionVec C₂ s))
+  rw [← Finset.card_product]
+  refine Finset.card_le_card_of_surjOn (fun p x => (p.1 x, p.2 x)) ?_
+  intro t ht
+  obtain ⟨c, ⟨c₁, hc₁, c₂, hc₂, hprod⟩, htc⟩ := mem_traceSetVec.mp ht
+  refine ⟨(fun x : s => c₁ x, fun x : s => c₂ x), Finset.mk_mem_product ?_ ?_, ?_⟩
+  · exact mem_traceSetVec.mpr ⟨c₁, hc₁, fun _ => rfl⟩
+  · exact mem_traceSetVec.mpr ⟨c₂, hc₂, fun _ => rfl⟩
+  · exact funext fun x => ((htc x).trans (hprod x)).symm
 
 /-- Growth function of a composition (SSBD Exercise 20.4). The
 intermediate type needs an `m`-sample: without one its growth value
@@ -338,93 +195,30 @@ theorem growthFunctionVec_comp_le [Fintype γ]
     growthFunctionVec (compClass C₁ C₂) m ≤
       growthFunctionVec C₂ m * growthFunctionVec C₁ m := by
   classical
-  have hcard : ∀ s : Finset α, s.card = m →
-      (traceSetVec (compClass C₁ C₂) s).card ≤
-        growthFunctionVec C₂ m * growthFunctionVec C₁ m := by
-    intro s hs
-    have hwit : ∀ t : ↥(traceSetVec (compClass C₁ C₂) s),
-        ∃ c₁ : α → γ, c₁ ∈ C₁ ∧ ∃ c₂ : γ → β,
-          c₂ ∈ C₂ ∧ ∀ x : s, t.val x = c₂ (c₁ x.val) := by
-      intro t
-      obtain ⟨c, hc, hcu⟩ := mem_traceSetVec.mp t.property
-      obtain ⟨c₁, hc₁, c₂, hc₂, hcc⟩ := hc
-      exact ⟨c₁, hc₁, c₂, hc₂, fun x => by rw [hcu x, hcc x.val]⟩
-    choose c₁ hc₁ using hwit
-    have hwit₂ : ∀ t : ↥(traceSetVec (compClass C₁ C₂) s),
-        ∃ c₂ : γ → β, c₂ ∈ C₂ ∧ ∀ x : s, t.val x = c₂ (c₁ t x.val) :=
-      fun t => (hc₁ t).2
-    choose c₂ hc₂ using hwit₂
-    have hc₁mem : ∀ t, c₁ t ∈ C₁ := fun t => (hc₁ t).1
-    have hc₂mem : ∀ t, c₂ t ∈ C₂ := fun t => (hc₂ t).1
-    have hcu : ∀ t, ∀ x : s, t.val x = c₂ t (c₁ t x.val) :=
-      fun t => (hc₂ t).2
-    have hmemU : ∀ t : ↥(traceSetVec (compClass C₁ C₂) s),
-        (fun x : s => c₁ t x.val) ∈ traceSetVec C₁ s :=
-      fun t => mem_traceSetVec.mpr ⟨c₁ t, hc₁mem t, fun _ => rfl⟩
-    have hmemV : ∀ t : ↥(traceSetVec (compClass C₁ C₂) s),
-        (fun y : ↥(Finset.univ.image (fun x : s => c₁ t x.val)) =>
-          c₂ t y.val) ∈
-          traceSetVec C₂ (Finset.univ.image (fun x : s => c₁ t x.val)) :=
-      fun t => mem_traceSetVec.mpr ⟨c₂ t, hc₂mem t, fun _ => rfl⟩
-    have hdec : ∀ t : ↥(traceSetVec (compClass C₁ C₂) s),
-        ∀ w : Σ u : ↥(traceSetVec C₁ s),
-          ↥(traceSetVec C₂ (Finset.univ.image fun x : s => u.val x)),
-        w = (⟨⟨fun x : s => c₁ t x.val, hmemU t⟩,
-          ⟨fun y : ↥(Finset.univ.image (fun x : s => c₁ t x.val)) =>
-            c₂ t y.val, hmemV t⟩⟩ :
-          Σ u : ↥(traceSetVec C₁ s),
-            ↥(traceSetVec C₂ (Finset.univ.image fun x : s => u.val x))) →
-        (fun x : s => w.2.val ⟨w.1.val x,
-          Finset.mem_image.mpr ⟨x, Finset.mem_univ x, rfl⟩⟩) = t.val := by
-      intro t w hw
-      subst hw
-      funext x
-      exact (hcu t x).symm
-    have hinj : Function.Injective
-        (fun t : ↥(traceSetVec (compClass C₁ C₂) s) =>
-          (⟨⟨fun x : s => c₁ t x.val, hmemU t⟩,
-            ⟨fun y : ↥(Finset.univ.image (fun x : s => c₁ t x.val)) =>
-              c₂ t y.val, hmemV t⟩⟩ :
-            Σ u : ↥(traceSetVec C₁ s),
-              ↥(traceSetVec C₂
-                (Finset.univ.image fun x : s => u.val x)))) := by
-      rintro ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩ h
-      have e1 := hdec ⟨t₁, ht₁⟩ _ rfl
-      have e2 := hdec ⟨t₂, ht₂⟩ _ h
-      exact Subtype.ext (e1.symm.trans e2)
-    have hkm : ∀ u : ↥(traceSetVec C₁ s),
-        Fintype.card ↥(traceSetVec C₂
-          (Finset.univ.image fun x : s => u.val x)) ≤
-          growthFunctionVec C₂ m := by
-      intro u
-      rw [Fintype.card_coe]
-      refine (traceSetVec_card_le_growthFunctionVec C₂ _).trans ?_
-      refine growthFunctionVec_mono ?_ hex
-      calc (Finset.univ.image (fun x : s => u.val x)).card
-          ≤ Finset.univ.card := Finset.card_image_le
-        _ = s.card := by rw [Finset.card_univ, Fintype.card_coe]
-        _ = m := hs
-    have hinj₂ : Function.Injective
-        (fun w : Σ u : ↥(traceSetVec C₁ s),
-          ↥(traceSetVec C₂ (Finset.univ.image fun x : s => u.val x)) =>
-          (Fin.castLE (hkm w.1) ((Fintype.equivFin _) w.2), w.1)) := by
-      rintro ⟨u₁, v₁⟩ ⟨u₂, v₂⟩ h
-      simp only [Prod.mk.injEq] at h
-      obtain ⟨houter, h1⟩ := h
-      subst h1
-      have h3 := Fin.castLE_injective (hkm u₁) houter
-      have hv := (Fintype.equivFin _).injective h3
-      subst hv
-      rfl
-    have hle := Fintype.card_le_of_injective _ (hinj₂.comp hinj)
-    simp only [Fintype.card_coe, Fintype.card_prod, Fintype.card_fin] at hle
-    have h1 := traceSetVec_card_le_growthFunctionVec C₁ s
-    rw [hs] at h1
-    exact hle.trans (Nat.mul_le_mul le_rfl h1)
-  unfold growthFunctionVec
   apply csSup_le'
-  rintro k ⟨t, ht, rfl⟩
-  rw [← traceSetVec_card_eq_tracesCard]
-  exact hcard t ht
+  rintro _ ⟨s, hs, rfl⟩
+  rw [← traceSetVec_card_eq_tracesCard, mul_comm]
+  -- For each inner trace, the outer trace only needs to label its image.
+  let values (u : s → γ) := Finset.univ.image u
+  calc
+    _ ≤ ((traceSetVec C₁ s).sigma fun u => traceSetVec C₂ (values u)).card := by
+        refine Finset.card_le_card_of_surjOn (fun p x =>
+          p.2 ⟨p.1 x, Finset.mem_image_of_mem p.1 (Finset.mem_univ x)⟩) ?_
+        intro t ht
+        obtain ⟨c, ⟨c₁, hc₁, c₂, hc₂, hcomp⟩, htc⟩ := mem_traceSetVec.mp ht
+        let u : s → γ := fun x => c₁ x
+        refine ⟨⟨u, fun y : values u => c₂ y⟩, Finset.mem_sigma.mpr ⟨?_, ?_⟩, ?_⟩
+        · exact mem_traceSetVec.mpr ⟨c₁, hc₁, fun _ => rfl⟩
+        · exact mem_traceSetVec.mpr ⟨c₂, hc₂, fun _ => rfl⟩
+        · exact funext fun x => ((htc x).trans (hcomp x)).symm
+    _ ≤ (traceSetVec C₁ s).card * growthFunctionVec C₂ m := by
+        rw [Finset.card_sigma]
+        refine Finset.sum_le_card_nsmul _ _ _ fun u _ => ?_
+        refine (traceSetVec_card_le_growthFunctionVec C₂ (values u)).trans
+          (growthFunctionVec_mono ?_ hex)
+        exact Finset.card_image_le.trans (by rw [Finset.card_univ, Fintype.card_coe, hs])
+    _ ≤ growthFunctionVec C₁ m * growthFunctionVec C₂ m := by
+        rw [← hs]
+        exact Nat.mul_le_mul_right _ (traceSetVec_card_le_growthFunctionVec C₁ s)
 
 end Cslib.MachineLearning.PACLearning

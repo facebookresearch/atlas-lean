@@ -4,7 +4,7 @@ A finite simple graph $H$ with at least one vertex is *factor-critical* if for e
 
 ## Depends on
 
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
 
 ## Sources
 

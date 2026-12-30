@@ -4,13 +4,16 @@
 - [Riemann mapping theorem](riemann-mapping-normalized.md)
 - [Exterior winding characterizes simply connected plane domains](exterior-winding-characterizes-simply-connected-plane-domains.md)
 - [Polynomial approximation characterizes simply connected plane domains](polynomial-approximation-characterizes-simply-connected-plane-domains.md)
+- [Connectedness of the spherical complement and exterior winding of plane cycles](the-spherical-complement-and-exterior-winding-of-plane-cycles.md)
 - [Open unit disc](unit-disk.md)
 - [A punctured-disc coordinate outside two tangent closed discs](a-punctured-disc-coordinate-outside-two-tangent-closed-discs.md)
 - [Admissible maps into the unit disc](admissible-family.md)
 - [Recovering a domain from two conformal-radius traces](recovering-a-domain-from-two-conformal-radius-traces.md)
+- [Conformal radius of a radially perturbed disk](conformal-radius-of-a-radially-perturbed-disk.md)
 - [Existence of an extremal injective map into the unit disc](exists-mem-admissible-family-norm-deriv.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
 - [Which plane domains admit the complex plane as a universal cover?](which-plane-domains-admit-the-complex-plane-as-a-universal-cover.md)
+- [Normalized Riemann maps for a strip, a quadrant and a half-disc](normalized-riemann-maps-for-a-strip-a-quadrant-and-a-half-disc.md)
 
 ## Extension to the boundary
 

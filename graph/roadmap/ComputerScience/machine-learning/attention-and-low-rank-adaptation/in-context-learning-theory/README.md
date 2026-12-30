@@ -13,6 +13,10 @@ Mathematical models of in-context learning in transformers: formal prompt risk, 
 - [Exact quartic risk on the linear-attention block subspace](linear-attention-restricted-quartic-risk.md)
 - [Exact test risk of the preconditioned predictor under task shift](linear-attention-task-shift-risk.md)
 - [Prediction limit under a change of covariate covariance](linear-attention-covariate-shift-limit.md)
+- [Delimiter-state transition bounds survive conditioning on the observed prefix](icl-delimiter-state-transition-bounds.md)
+- [Likelihood factorization for a delimiter-separated prompt](icl-delimited-prompt-likelihood.md)
+- [A lower bound on the pretraining start law bounds the prompt-start KL cost](icl-prompt-start-kl-bound.md)
+- [Demonstration KL divergence is the sum of expected tokenwise divergences](icl-tokenwise-kl-chain-rule.md)
 
 ## Related topics
 

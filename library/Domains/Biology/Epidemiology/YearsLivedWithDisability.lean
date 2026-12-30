@@ -354,10 +354,6 @@ theorem sum_apportionedDisability (hw : ∀ i ∈ C, 0 ≤ w i) :
     exact (combinedDisability_eq_zero fun i hi => (sum_eq_zero_iff_of_nonneg hw).1 h i hi).symm
   · rw [mul_div_cancel₀ _ h]
 
-theorem apportionedDisability_nonneg (hw : ∀ i ∈ C, w i ∈ Set.Icc (0 : ℝ) 1) {i : ι}
-    (hi : 0 ≤ w i) : 0 ≤ apportionedDisability w C i :=
-  mul_nonneg hi (div_nonneg (combinedDisability_nonneg hw) (sum_nonneg fun j hj => (hw j hj).1))
-
 theorem apportionedDisability_le (hw : ∀ i ∈ C, w i ∈ Set.Icc (0 : ℝ) 1) {i : ι}
     (hi : 0 ≤ w i) : apportionedDisability w C i ≤ w i := by
   refine mul_le_of_le_one_right hi ?_
@@ -407,7 +403,8 @@ theorem apportionedDisability_bounds (hw : ∀ i ∈ C, w i ∈ Set.Icc (0 : ℝ
       ∑ i ∈ C, apportionedDisability w C i = combinedDisability w C ∧
       ((∀ i ∈ C, w i = 0) →
         combinedDisability w C = 0 ∧ ∀ i ∈ C, apportionedDisability w C i = 0) :=
-  ⟨fun i hi => ⟨apportionedDisability_nonneg hw (hw i hi).1,
+  ⟨fun i hi => ⟨mul_nonneg (hw i hi).1 (div_nonneg (combinedDisability_nonneg hw)
+      (sum_nonneg fun j hj => (hw j hj).1)),
       apportionedDisability_le hw (hw i hi).1⟩,
     sum_apportionedDisability fun i hi => (hw i hi).1,
     fun h => ⟨combinedDisability_eq_zero h, fun i hi => by simp [apportionedDisability, h i hi]⟩⟩

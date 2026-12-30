@@ -26,15 +26,6 @@ $$
 
 Hence $\gamma(a)$ is a pre-fixed point of $F$ in $C$. Since $\operatorname{lfp}(F)$ lies below every pre-fixed point of $F$, $\operatorname{lfp}(F) \sqsubseteq \gamma(a)$.
 
-## Depends on
-
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
-- [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
-
-## Proof depends on
-
-- [The least fixed point is the least pre-fixed point](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
-
 ## Sources
 
 - P. Cousot and R. Cousot, "Abstract interpretation frameworks", *Journal of Logic and Computation* 2(4):511–547, 1992, Section 4.3, <https://doi.org/10.1093/logcom/2.4.511>

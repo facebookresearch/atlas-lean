@@ -12,6 +12,7 @@ Coherence controls the relations of finitely generated submodules. For a ring, i
 - [Finitely generated submodules of a coherent module](finite-submodule.md)
 - [Maps from a finite module into a coherent module](finite-source.md)
 - [Kernels and cokernels of maps between coherent modules](coherent-maps.md)
+- [Restricted short exact sequence on a submodule of the middle term](restricted-exact-sequence.md)
 - [Coherence in a short exact sequence of modules](exact-sequence.md)
 - [Coherent modules over a coherent ring are exactly the finitely presented modules](finite-presentation.md)
 

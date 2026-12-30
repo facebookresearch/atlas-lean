@@ -13,7 +13,6 @@ $$E\Bigl[\sup_{k=0,\dots,\lceil T/\Delta t\rceil}\Bigl|y(t_k) - \sin^2\Bigl(\fra
 ## Depends on
 
 - [The coefficient √(x(1 − x)) is 1/2-Hölder on the unit interval](../../wright-fisher-diffusion-with-selection-and-mutat/abs-sqrt-mul-one-sub-sub-le.md)
-- [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md)
 - [Unique strong solution of the Wright–Fisher stochastic differential equation](../../wright-fisher-diffusion-with-mutation/unique-strong-solution-of-the-wf-sde.md)
 
 ## Expansion

@@ -294,6 +294,21 @@ private theorem integral_eq_zero_of_eqOn {φ : ℝ → ℝ} {a b : ℝ} (hab : a
   rw [integral_eq_quadratic (α := 0) (β := 0) (γ := 0) hab (fun x hx => by rw [h x hx]; ring)]
   ring
 
+-- A quadratic up to `b` and zero thereafter contributes only up to `min 0 b` on `[a, 0]`.
+private theorem integral_eq_quadratic_until {φ : ℝ → ℝ} {a b α β γ : ℝ}
+    (hc : Continuous φ) (ha : a ≤ 0) (hab : a ≤ b)
+    (h : ∀ x ∈ Icc a b, φ x = α * x ^ 2 + β * x + γ) (hz : ∀ x, b ≤ x → φ x = 0) :
+    ∫ x in a..0, φ x = α * (min 0 b ^ 3 - a ^ 3) / 3 + β * (min 0 b ^ 2 - a ^ 2) / 2 +
+      γ * (min 0 b - a) := by
+  have htail : ∫ x in min 0 b..0, φ x = 0 := by
+    rcases le_total 0 b with hb | hb
+    · rw [min_eq_left hb, intervalIntegral.integral_same]
+    rw [min_eq_right hb]
+    exact integral_eq_zero_of_eqOn hb fun x hx => hz x hx.1
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable a (min 0 b))
+    (hc.intervalIntegrable _ 0), htail, add_zero]
+  exact integral_eq_quadratic (le_min ha hab) fun x hx => h x ⟨hx.1, hx.2.trans (min_le_right _ _)⟩
+
 /-! ### The Stag Hunt quadrilateral below the line `y = -q` -/
 
 -- The upper and lower boundaries of `D₁ ∩ {y < -q}` over `[-1, 0]`.
@@ -785,18 +800,17 @@ private theorem xI_le_xP : -q ^ 2 / (1 - q) ≤ (q ^ 2 - 3 * q + 1) / q := by
   rw [div_le_div_iff₀ h1 hq]
   nlinarith [sq_nonneg (1 - 2 * q)]
 
--- The PD polygon integral, when `q ^ 2 - 3 q + 1 ≥ 0`.
 include hq hq1 in
-private theorem integral_polygonPD_of_nonneg (h : 0 ≤ q ^ 2 - 3 * q + 1) :
+private theorem integral_polygonPD :
     ∫ x in (-1 : ℝ)..0, max (upperPD q x - lineAC q x) 0 =
       (0 * ((-q ^ 2 / (1 - q)) ^ 3 - (-q) ^ 3) / 3 +
         (1 - 2 * q) / (q * (1 - q)) * ((-q ^ 2 / (1 - q)) ^ 2 - (-q) ^ 2) / 2 +
           (1 - 2 * q) / (1 - q) * (-q ^ 2 / (1 - q) - (-q))) +
-      (0 * (0 ^ 3 - (-q ^ 2 / (1 - q)) ^ 3) / 3 +
-        (-q / (1 - q)) * (0 ^ 2 - (-q ^ 2 / (1 - q)) ^ 2) / 2 +
-          (q ^ 2 - 3 * q + 1) / (1 - q) * (0 - (-q ^ 2 / (1 - q)))) := by
+      (0 * (min 0 ((q ^ 2 - 3 * q + 1) / q) ^ 3 - (-q ^ 2 / (1 - q)) ^ 3) / 3 +
+        (-q / (1 - q)) * (min 0 ((q ^ 2 - 3 * q + 1) / q) ^ 2 - (-q ^ 2 / (1 - q)) ^ 2) / 2 +
+          (q ^ 2 - 3 * q + 1) / (1 - q) *
+            (min 0 ((q ^ 2 - 3 * q + 1) / q) - (-q ^ 2 / (1 - q)))) := by
   obtain ⟨hI1, hI2⟩ := xI_bounds hq hq1
-  have hP : 0 ≤ (q ^ 2 - 3 * q + 1) / q := div_nonneg h hq.le
   have hc : Continuous fun x => max (upperPD q x - lineAC q x) 0 :=
     ((continuous_upperPD q).sub (continuous_lineAC q)).max continuous_const
   have hi : ∀ a b : ℝ, IntervalIntegrable (fun x => max (upperPD q x - lineAC q x) 0) volume a b :=
@@ -812,60 +826,18 @@ private theorem integral_polygonPD_of_nonneg (h : 0 ≤ q ^ 2 - 3 * q + 1) :
       have h2 := lineAC_le_lineCO hq hq1 hx.1
       simp only [upperPD]
       rw [min_eq_right h1, max_eq_left (by linarith), lineCO_sub_lineAC_quad hq hq1])
-  have p3 := integral_eq_quadratic (φ := fun x => max (upperPD q x - lineAC q x) 0) hI2
-    (fun x hx => by
-      have h1 := neg_le_lineCO hq hq1 hx.1
-      have h2 := lineAC_le_neg hq hq1 (hx.2.trans hP)
-      simp only [upperPD]
-      rw [min_eq_left h1, max_eq_left (by linarith), neg_sub_lineAC_quad hq hq1])
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-1) (-q)) (hi _ 0),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi (-q) (-q ^ 2 / (1 - q))) (hi _ 0),
-    p1, p2, p3, zero_add]
-
--- The PD polygon integral, when `q ^ 2 - 3 q + 1 ≤ 0`.
-include hq hq1 in
-private theorem integral_polygonPD_of_nonpos (h : q ^ 2 - 3 * q + 1 ≤ 0) :
-    ∫ x in (-1 : ℝ)..0, max (upperPD q x - lineAC q x) 0 =
-      (0 * ((-q ^ 2 / (1 - q)) ^ 3 - (-q) ^ 3) / 3 +
-        (1 - 2 * q) / (q * (1 - q)) * ((-q ^ 2 / (1 - q)) ^ 2 - (-q) ^ 2) / 2 +
-          (1 - 2 * q) / (1 - q) * (-q ^ 2 / (1 - q) - (-q))) +
-      (0 * (((q ^ 2 - 3 * q + 1) / q) ^ 3 - (-q ^ 2 / (1 - q)) ^ 3) / 3 +
-        (-q / (1 - q)) * (((q ^ 2 - 3 * q + 1) / q) ^ 2 - (-q ^ 2 / (1 - q)) ^ 2) / 2 +
-          (q ^ 2 - 3 * q + 1) / (1 - q) * ((q ^ 2 - 3 * q + 1) / q - (-q ^ 2 / (1 - q)))) := by
-  obtain ⟨hI1, hI2⟩ := xI_bounds hq hq1
-  have hIP := xI_le_xP hq hq1
-  have hP : (q ^ 2 - 3 * q + 1) / q ≤ 0 := div_nonpos_of_nonpos_of_nonneg h hq.le
-  have hc : Continuous fun x => max (upperPD q x - lineAC q x) 0 :=
-    ((continuous_upperPD q).sub (continuous_lineAC q)).max continuous_const
-  have hi : ∀ a b : ℝ, IntervalIntegrable (fun x => max (upperPD q x - lineAC q x) 0) volume a b :=
-    fun a b => hc.intervalIntegrable a b
-  have p1 : ∫ x in (-1 : ℝ)..(-q), max (upperPD q x - lineAC q x) 0 = 0 :=
-    integral_eq_zero_of_eqOn (by linarith) (fun x hx => by
-      have := lineCO_le_lineAC hq hq1 hx.2
-      have : upperPD q x ≤ lineCO q x := min_le_right _ _
-      exact max_eq_right (by linarith))
-  have p2 := integral_eq_quadratic (φ := fun x => max (upperPD q x - lineAC q x) 0) hI1
-    (fun x hx => by
-      have h1 := lineCO_le_neg hq hq1 hx.2
-      have h2 := lineAC_le_lineCO hq hq1 hx.1
-      simp only [upperPD]
-      rw [min_eq_right h1, max_eq_left (by linarith), lineCO_sub_lineAC_quad hq hq1])
-  have p3 := integral_eq_quadratic (φ := fun x => max (upperPD q x - lineAC q x) 0) hIP
+  have p3 := integral_eq_quadratic_until hc hI2 (xI_le_xP hq hq1)
     (fun x hx => by
       have h1 := neg_le_lineCO hq hq1 hx.1
       have h2 := lineAC_le_neg hq hq1 hx.2
       simp only [upperPD]
       rw [min_eq_left h1, max_eq_left (by linarith), neg_sub_lineAC_quad hq hq1])
-  have p4 : ∫ x in ((q ^ 2 - 3 * q + 1) / q)..(0 : ℝ), max (upperPD q x - lineAC q x) 0 = 0 :=
-    integral_eq_zero_of_eqOn hP (fun x hx => by
-      have h1 := neg_le_lineCO hq hq1 (hIP.trans hx.1)
-      have h2 := neg_le_lineAC hq hq1 hx.1
-      have : upperPD q x ≤ -q := min_le_left _ _
-      exact max_eq_right (by linarith))
+    (fun x hx => by
+      have hu : upperPD q x ≤ -q := min_le_left _ _
+      exact max_eq_right (sub_nonpos.mpr (hu.trans (neg_le_lineAC hq hq1 hx))))
   rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-1) (-q)) (hi _ 0),
     ← intervalIntegral.integral_add_adjacent_intervals (hi (-q) (-q ^ 2 / (1 - q))) (hi _ 0),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi (-q ^ 2 / (1 - q))
-      ((q ^ 2 - 3 * q + 1) / q)) (hi _ 0), p1, p2, p3, p4, zero_add, add_zero]
+    p1, p2, p3, zero_add]
 
 end PrisonersDilemmaPolygon
 
@@ -964,55 +936,16 @@ private theorem integral_curvedPD_of_le (h49 : 4 / 9 ≤ q) :
   rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-1) (-q)) (hi _ 0), p1, p2,
     add_zero]
 
-private theorem integral_curvedPD_of_nonneg (h49 : q ≤ 4 / 9) (h : 0 ≤ q ^ 2 - 3 * q + 1) :
+private theorem integral_curvedPD (h49 : q ≤ 4 / 9) :
     ∫ x in (-1 : ℝ)..0, max (min (upperPD q x) (parabola q x) - lineAC q x) 0 =
       (0 * (xF q r ^ 3 - (-q) ^ 3) / 3 +
         (1 - 2 * q) / (q * (1 - q)) * (xF q r ^ 2 - (-q) ^ 2) / 2 +
           (1 - 2 * q) / (1 - q) * (xF q r - (-q))) +
-      ((-1 / (4 * q)) * (0 ^ 3 - xF q r ^ 3) / 3 +
-        (-q / (1 - q)) * (0 ^ 2 - xF q r ^ 2) / 2 +
-          ((1 - 2 * q) / (1 - q) - q) * (0 - xF q r)) := by
-  have hF := neg_le_xF_of_le hq hr hrq h49
-  have hF0 := xF_le_zero hq hq1 hr hrq
-  have hx1 := xOne_le_neg hq hq1 hs hsq
-  have hx2 := xTwo_nonneg_of hq hq1 hs hsq h
-  have hc : Continuous fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0 :=
-    (((continuous_upperPD q).min (continuous_parabola q)).sub (continuous_lineAC q)).max
-      continuous_const
-  have hi : ∀ a b : ℝ, IntervalIntegrable
-      (fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0) volume a b :=
-    fun a b => hc.intervalIntegrable a b
-  have p1 : ∫ x in (-1 : ℝ)..(-q), max (min (upperPD q x) (parabola q x) - lineAC q x) 0 = 0 :=
-    integral_eq_zero_of_eqOn (by linarith) (fun x hx => by
-      have := lineCO_le_lineAC hq hq1 hx.2
-      have : min (upperPD q x) (parabola q x) ≤ lineCO q x :=
-        (min_le_left _ _).trans (min_le_right _ _)
-      exact max_eq_right (by linarith))
-  have p2 := integral_eq_quadratic
-    (φ := fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0) hF (fun x hx => by
-      have := lineAC_le_lineCO hq hq1 hx.1
-      rw [min_upperPD_parabola_eq_lineCO hq hq1 hr hrq hx.1 hx.2, max_eq_left (by linarith),
-        lineCO_sub_lineAC_quad hq hq1])
-  have p3 := integral_eq_quadratic
-    (φ := fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0) hF0 (fun x hx => by
-      have := parabola_sub_lineAC_nonneg hq hq1 hs hsq (by linarith [hx.1]) (hx.2.trans hx2)
-      rw [min_upperPD_parabola_eq_parabola hq hr hrq hx.1, max_eq_left this,
-        parabola_sub_lineAC_quad hq hq1])
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-1) (-q)) (hi _ 0),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi (-q) (xF q r)) (hi _ 0),
-    p1, p2, p3, zero_add]
-
-private theorem integral_curvedPD_of_nonpos (h49 : q ≤ 4 / 9) (h : q ^ 2 - 3 * q + 1 ≤ 0) :
-    ∫ x in (-1 : ℝ)..0, max (min (upperPD q x) (parabola q x) - lineAC q x) 0 =
-      (0 * (xF q r ^ 3 - (-q) ^ 3) / 3 +
-        (1 - 2 * q) / (q * (1 - q)) * (xF q r ^ 2 - (-q) ^ 2) / 2 +
-          (1 - 2 * q) / (1 - q) * (xF q r - (-q))) +
-      ((-1 / (4 * q)) * (xTwo q s ^ 3 - xF q r ^ 3) / 3 +
-        (-q / (1 - q)) * (xTwo q s ^ 2 - xF q r ^ 2) / 2 +
-          ((1 - 2 * q) / (1 - q) - q) * (xTwo q s - xF q r)) := by
+      ((-1 / (4 * q)) * (min 0 (xTwo q s) ^ 3 - xF q r ^ 3) / 3 +
+        (-q / (1 - q)) * (min 0 (xTwo q s) ^ 2 - xF q r ^ 2) / 2 +
+          ((1 - 2 * q) / (1 - q) - q) * (min 0 (xTwo q s) - xF q r)) := by
   have hF := neg_le_xF_of_le hq hr hrq h49
   have hx1 := xOne_le_neg hq hq1 hs hsq
-  have hx2 := xTwo_nonpos_of hq hq1 hs hsq h
   have hF2 := xF_le_xTwo hq hq1 hs hsq hr hrq h49
   have hc : Continuous fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0 :=
     (((continuous_upperPD q).min (continuous_parabola q)).sub (continuous_lineAC q)).max
@@ -1031,20 +964,18 @@ private theorem integral_curvedPD_of_nonpos (h49 : q ≤ 4 / 9) (h : q ^ 2 - 3 *
       have := lineAC_le_lineCO hq hq1 hx.1
       rw [min_upperPD_parabola_eq_lineCO hq hq1 hr hrq hx.1 hx.2, max_eq_left (by linarith),
         lineCO_sub_lineAC_quad hq hq1])
-  have p3 := integral_eq_quadratic
-    (φ := fun x => max (min (upperPD q x) (parabola q x) - lineAC q x) 0) hF2 (fun x hx => by
+  have p3 := integral_eq_quadratic_until hc (xF_le_zero hq hq1 hr hrq) hF2
+    (fun x hx => by
       have := parabola_sub_lineAC_nonneg hq hq1 hs hsq (by linarith [hx.1]) hx.2
       rw [min_upperPD_parabola_eq_parabola hq hr hrq hx.1, max_eq_left this,
         parabola_sub_lineAC_quad hq hq1])
-  have p4 : ∫ x in (xTwo q s)..(0 : ℝ), max (min (upperPD q x) (parabola q x) - lineAC q x) 0 = 0 :=
-    integral_eq_zero_of_eqOn hx2 (fun x hx => by
-      have := parabola_sub_lineAC_nonpos_of_ge hq hq1 hs hsq hx.1
+    (fun x hx => by
+      have := parabola_sub_lineAC_nonpos_of_ge hq hq1 hs hsq hx
       have : min (upperPD q x) (parabola q x) ≤ parabola q x := min_le_right _ _
       exact max_eq_right (by linarith))
   rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-1) (-q)) (hi _ 0),
     ← intervalIntegral.integral_add_adjacent_intervals (hi (-q) (xF q r)) (hi _ 0),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi (xF q r) (xTwo q s)) (hi _ 0),
-    p1, p2, p3, p4, zero_add, add_zero]
+    p1, p2, p3, zero_add]
 
 end PrisonersDilemmaCurved
 
@@ -1060,7 +991,8 @@ private theorem integral_PD_of_nonneg (h : 0 ≤ q ^ 2 - 3 * q + 1) :
       -(2 * (q ^ 3 + 3 * q ^ 2 + (4 * r - 6) * q - 2 * r + 2)) / (3 * q) -
         1 / 2 * (q ^ 3 / (1 - q)) := by
   have h49 : q ≤ 4 / 9 := by nlinarith
-  rw [integral_polygonPD_of_nonneg hq hq1 h, integral_curvedPD_of_nonneg hq hq1 hs hsq hr hrq h49 h]
+  rw [integral_polygonPD hq hq1, integral_curvedPD hq hq1 hs hsq hr hrq h49,
+    min_eq_left (div_nonneg h hq.le), min_eq_left (xTwo_nonneg_of hq hq1 hs hsq h)]
   have h1 : 1 - q ≠ 0 := by linarith
   unfold xF
   field_simp
@@ -1072,7 +1004,9 @@ private theorem integral_PD_of_nonpos (h49 : q ≤ 4 / 9) (h : q ^ 2 - 3 * q + 1
       (1 - 2 * q) * ((-16 * (r - 1) * (q * s) + 2 * (q ^ 2 * s) + 15 * q ^ 3 +
         (8 * r - 25) * q ^ 2 + q - 8 * r + 2 * s * (8 * r - 5) + 5) /
           (6 * (s - 1) ^ 3 * (q * s + q))) := by
-  rw [integral_polygonPD_of_nonpos hq hq1 h, integral_curvedPD_of_nonpos hq hq1 hs hsq hr hrq h49 h]
+  rw [integral_polygonPD hq hq1, integral_curvedPD hq hq1 hs hsq hr hrq h49,
+    min_eq_right (div_nonpos_of_nonpos_of_nonneg h hq.le),
+    min_eq_right (xTwo_nonpos_of hq hq1 hs hsq h)]
   subst hsq
   have h1 : 1 - s ^ 2 ≠ 0 := by nlinarith
   have h2 : s - 1 ≠ 0 := by nlinarith
@@ -1087,7 +1021,8 @@ private theorem integral_PD_of_lt (h49 : 4 / 9 < q) :
         ∫ x in (-1 : ℝ)..0, max (min (upperPD q x) (parabola q x) - lineAC q x) 0 =
       (1 - 2 * q) ^ 3 / (2 * q * (1 - q)) := by
   have h : q ^ 2 - 3 * q + 1 ≤ 0 := by nlinarith
-  rw [integral_polygonPD_of_nonpos hq hq1 h, integral_curvedPD_of_le hq hq1 hs hsq h49.le]
+  rw [integral_polygonPD hq hq1, min_eq_right (div_nonpos_of_nonpos_of_nonneg h hq.le),
+    integral_curvedPD_of_le hq hq1 hs hsq h49.le]
   have h1 : 1 - q ≠ 0 := by linarith
   field_simp
   ring

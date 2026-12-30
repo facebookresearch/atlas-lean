@@ -24,6 +24,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
+import MathlibExt.Probability.RandomMappingLeavesAndCore
 
 /-!
 # Cyclic core and connectivity of bipartite random mappings
@@ -56,6 +57,7 @@ one-type analogue. The rectangular core laws and limits are derived here.
 noncomputable section
 open Finset Function Equiv Filter Topology MeasureTheory
 namespace MathlibExt.Probability.BipartiteRandomMappingCore
+open MathlibExt.Probability.RandomMappingLeavesAndCore (gridIndex integral_gridIndex)
 
 /-- **A two-map outcome.** One function is sampled in each direction.
 
@@ -1052,51 +1054,13 @@ private lemma joint_sum {m n} (k : ℕ) :
 
 private def kernel (m n j : ℕ) := tail m n j * (1 - (j : ℝ) / (m + n : ℝ))
 
-private def grid (s x : ℝ) := ⌊s * x⌋₊
-
 private lemma kernel_zero {m n j} (lt : m < j) : kernel m n j = 0 := by
   simp [kernel, tail, W, Nat.descFactorial_eq_zero_iff_lt.mpr lt]
--- A mesh cell of index j has length 1/s. All sums here have finite support.
-
-private lemma integral_step (s : ℝ) (pos : 0 < s) (M : ℕ) (f : ℕ → ℝ) (cut : ∀ j, M ≤ j → f j = 0) :
-    (∫ y in Set.Ici (0 : ℝ), f (grid s y)) = (∑ j ∈ range M, f j) / s := by
-  let I (j : ℕ) := Set.Ico ((j : ℝ) / s) ((j + 1 : ℝ) / s)
-  let F (j : ℕ) := (I j).indicator (fun _ : ℝ ↦ f j)
-  let μ := volume.restrict (Set.Ici (0 : ℝ))
-  have char (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : y ∈ I j ↔ grid s y = j := by
-    rw [grid, Nat.floor_eq_iff (mul_nonneg pos.le hy)]
-    dsimp [I]
-    rw [Set.mem_Ico, div_le_iff₀ pos, lt_div_iff₀ pos, mul_comm s y]
-  have eq : (fun y : ℝ ↦ f (grid s y)) =ᵐ[μ] (fun y ↦ ∑ j ∈ range M, F j y) := by
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ici] with y hy
-    have row (j : ℕ) : F j y = if j = grid s y then f j else 0 := by
-      simp [F, Set.indicator_apply, char y hy, eq_comm]
-    simp_rw [row]
-    by_cases h : grid s y < M
-    · simp [mem_range, h]
-    · simp [mem_range, h, cut _ (Nat.le_of_not_gt h)]
-  have subset (j : ℕ) : I j ⊆ Set.Ici (0 : ℝ) :=
-      fun _ h ↦ (div_nonneg (Nat.cast_nonneg _) pos.le).trans h.1
-  have int (j : ℕ) : Integrable (F j) μ := by
-    apply Integrable.integrableOn
-    apply (integrableOn_const ?_).integrable_indicator measurableSet_Ico
-    exact measure_Ico_lt_top.ne
-  have val (j : ℕ) : (∫ y, F j y ∂μ) = f j / s := by
-    have le : (j : ℝ) / s ≤ (j + 1 : ℝ) / s := by
-      gcongr; linarith
-    dsimp only [F, μ]
-    rw [integral_indicator_const _ measurableSet_Ico, measureReal_def,
-      Measure.restrict_apply measurableSet_Ico, Set.inter_eq_left.mpr (subset j), Real.volume_Ico,
-      ENNReal.toReal_ofReal (sub_nonneg.mpr le), smul_eq_mul]
-    ring
-  rw [integral_congr_ae eq, integral_finsetSum _ (fun j _ ↦ int j), sum_congr rfl (fun j _ ↦ val j),
-    sum_div]
-
 private lemma joint_integral {m n} (mm : 0 < m) (nn : 0 < n) (k : ℕ) :
-    scale m n * jointTail m n k=∫ y in Set.Ici (0 : ℝ), kernel m n (k + grid (scale m n) y +
+    scale m n * jointTail m n k=∫ y in Set.Ici (0 : ℝ), kernel m n (k + gridIndex (scale m n) y +
     1) := by
   let s := scale m n
-  rw [integral_step (s := scale m n) (spos mm nn) (m + 1) (fun i ↦ kernel m n (k + i +
+  rw [integral_gridIndex (s := scale m n) (spos mm nn) (m + 1) (fun i ↦ kernel m n (k + i +
     1)) (fun i hi ↦ kernel_zero (by omega)), joint_sum]
   have h (i : ℕ) : s ^ 2 * joint m n (k + i + 1) = kernel m n (k + i + 1) := by
     rw [joint_exact mm nn (by omega), kernel]
@@ -1115,7 +1079,7 @@ private lemma joint_integral {m n} (mm : 0 < m) (nn : 0 < n) (k : ℕ) :
   linear_combination e
 
 private lemma floor_scale {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop) (ni : Tendsto N atTop atTop)
-    {x : ℝ} (hx : 0 ≤ x) : Tendsto (fun i ↦ (grid (scale (M i) (N i)) x : ℝ) /
+    {x : ℝ} (hx : 0 ≤ x) : Tendsto (fun i ↦ (gridIndex (scale (M i) (N i)) x : ℝ) /
     scale (M i) (N i)) atTop (𝓝 x) := by
   let s (i) := scale (M i) (N i)
   have inv := tendsto_inv_atTop_zero.comp (scale_inf mi ni)
@@ -1127,13 +1091,13 @@ private lemma floor_scale {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop) (ni :
     have h := Nat.lt_floor_add_one (scale (M i) (N i) * x)
     change (x - (scale (M i) (N i))⁻¹) * scale (M i) (N i) ≤ _
     rw [sub_mul, inv_mul_cancel₀ hi.ne']
-    unfold grid
+    unfold gridIndex
     linarith only [h]
   · apply (div_le_iff₀ hi).mpr
-    simpa [grid, mul_comm] using Nat.floor_le (mul_nonneg hi.le hx)
+    simpa [gridIndex, mul_comm] using Nat.floor_le (mul_nonneg hi.le hx)
 
 private lemma kernel_bound {m n k : ℕ} (mm : 0 < m) (nn : 0 < n) (one : 1 ≤ scale m n) (y : ℝ)
-    (y0 : 0 ≤ y) (ge : grid (scale m n) y < k) :
+    (y0 : 0 ≤ y) (ge : gridIndex (scale m n) y < k) :
     ‖kernel m n k‖≤Real.exp 1 * Real.exp (-(1 / 4 : ℝ) * y ^ 2) := by
   by_cases fit : k ≤ m ∧ k ≤ n
   · let s := scale m n
@@ -1154,11 +1118,11 @@ private lemma kernel_bound {m n k : ℕ} (mm : 0 < m) (nn : 0 < n) (one : 1 ≤ 
     rw [← Real.exp_add, ← neg_add, haz_eq mm nn]
     apply Real.exp_le_exp.mpr
     have gy := Nat.lt_floor_add_one (s * y)
-    have kg : (grid s y : ℝ) + 1 ≤ k := by
+    have kg : (gridIndex s y : ℝ) + 1 ≤ k := by
       exact_mod_cast Nat.succ_le_of_lt ge
     have yk : y ≤ (k : ℝ) / s := by
       apply (le_div_iff₀ sp).mpr
-      change s * y < (grid s y : ℝ) + 1 at gy
+      change s * y < (gridIndex s y : ℝ) + 1 at gy
       linarith
     have sq : y ^ 2 ≤ ((k : ℝ) / s) ^ 2 := by
       gcongr
@@ -1176,10 +1140,10 @@ private lemma kernel_bound {m n k : ℕ} (mm : 0 < m) (nn : 0 < n) (one : 1 ≤ 
 
 private lemma kernel_limit {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop) (ni : Tendsto N atTop atTop)
     {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    Tendsto (fun i ↦ kernel (M i) (N i) (grid (scale (M i) (N i)) x + grid (scale (M i) (N i)) y +
-    1)) atTop (𝓝 (Real.exp (-((x + y) ^ 2 / 2)))) := by
+    Tendsto (fun i ↦ kernel (M i) (N i) (gridIndex (scale (M i) (N i)) x +
+      gridIndex (scale (M i) (N i)) y + 1)) atTop (𝓝 (Real.exp (-((x + y) ^ 2 / 2)))) := by
   let s (i) := scale (M i) (N i)
-  let k (i) := grid (s i) x + grid (s i) y + 1
+  let k (i) := gridIndex (s i) x + gridIndex (s i) y + 1
   have inv := tendsto_inv_atTop_zero.comp (scale_inf mi ni)
   have sc : Tendsto (fun i ↦ (k i : ℝ) / s i) atTop (𝓝 (x + y)) := by
     have h := ((floor_scale mi ni hx).add (floor_scale mi ni hy)).add inv
@@ -1207,10 +1171,10 @@ private lemma kernel_limit {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop) (ni 
 
 private lemma scaled_tail_lim {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop)
     (ni : Tendsto N atTop atTop) (x : ℝ) (hx : 0 ≤ x) :
-    Tendsto (fun i ↦ scale (M i) (N i) * jointTail (M i) (N i) (grid (scale (M i) (N i)) x)) atTop
-    (𝓝 (∫ y in Set.Ici (0 : ℝ), Real.exp (-((x + y) ^ 2 / 2)))) := by
+    Tendsto (fun i ↦ scale (M i) (N i) * jointTail (M i) (N i) (gridIndex (scale (M i) (N i)) x))
+    atTop (𝓝 (∫ y in Set.Ici (0 : ℝ), Real.exp (-((x + y) ^ 2 / 2)))) := by
   let s (i) := scale (M i) (N i)
-  let F (i : ℕ) (y : ℝ) := kernel (M i) (N i) (grid (s i) x + grid (s i) y + 1)
+  let F (i : ℕ) (y : ℝ) := kernel (M i) (N i) (gridIndex (s i) x + gridIndex (s i) y + 1)
   let μ := volume.restrict (Set.Ici (0 : ℝ))
   have pos := (mi.eventually_gt_atTop 0).and (ni.eventually_gt_atTop 0)
   have lim : Tendsto (fun i ↦ ∫ y, F i y ∂μ) atTop (𝓝 (∫ y in Set.Ici (0 : ℝ), Real.exp (-((x +
@@ -1221,7 +1185,7 @@ private lemma scaled_tail_lim {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop)
       intro i
       apply Measurable.aestronglyMeasurable
       apply (measurable_of_countable (kernel (M i) (N i))).comp
-      dsimp only [grid]
+      dsimp only [gridIndex]
       exact (measurable_const.add ((Nat.measurable_floor).comp
           (measurable_const.mul measurable_id))).add_const 1
     · filter_upwards [pos, (scale_inf mi ni).eventually_ge_atTop 1] with i h one
@@ -1454,8 +1418,8 @@ public theorem connectivity_sum {m n} (mm : 0 < m) (nn : 0 < n) :
   exact joint_exact mm nn (by omega)
 
 private lemma event_grid {m n} (mm : 0 < m) (nn : 0 < n) (x : ℝ) (hx : 0 ≤
-    x) (p : Draw (Fin m) (Fin n)) : x < (K p : ℝ) / scale m n ↔ grid (scale m n) x < K p := by
-  rw [lt_div_iff₀ (spos mm nn), grid, Nat.floor_lt (mul_nonneg (spos mm nn).le hx), mul_comm]
+    x) (p : Draw (Fin m) (Fin n)) : x < (K p : ℝ) / scale m n ↔ gridIndex (scale m n) x < K p := by
+  rw [lt_div_iff₀ (spos mm nn), gridIndex, Nat.floor_lt (mul_nonneg (spos mm nn).le hx), mul_comm]
 
 /-- **Rayleigh core-size limit.** When both side sizes diverge, the number of cyclic
 labels on either side divided by the effective scale has survival $e^{-x^2/2}$.
@@ -1469,7 +1433,7 @@ public theorem core_rayleigh (M N : ℕ → ℕ) (mi : Tendsto M atTop atTop) (n
       x < ((leftCore p univ univ).card : ℝ) / scale (M i) (N i))) atTop
       (𝓝 (Real.exp (-(x ^ 2 / 2)))) := by
   let s (i) := scale (M i) (N i)
-  let k (i) := grid (s i) x + 1
+  let k (i) := gridIndex (s i) x + 1
   have lim : Tendsto (fun i ↦ (k i : ℝ) / s i) atTop (𝓝 x) := by
     have z := (floor_scale mi ni hx).add (tendsto_inv_atTop_zero.comp (scale_inf mi ni))
     rw [add_zero] at z
@@ -1513,7 +1477,7 @@ public theorem connectivity_limit (M N : ℕ → ℕ) (mi : Tendsto M atTop atTo
   apply z.congr'
   filter_upwards [mi.eventually_gt_atTop 0] with i mm
   rw [conn0 mm]
-  simp [grid]
+  simp [gridIndex]
 
 /-- **Half-normal core given connectivity.** Conditioning on one weak component
 weights each core size by its reciprocal. The conditional survival limit is the

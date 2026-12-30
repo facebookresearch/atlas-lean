@@ -13,7 +13,10 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 
 ## Minimized roles
 
-- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-in-role-minimizing-alc.md)
+- [The ALC tiling TBox for role-minimizing circumscription](alc-tiling-tbox-for-role-minimizing-circumscription.md)
+- [Total successors with commuting squares give a map from the quadrant grid](commuting-successors-give-a-quadrant-grid-map.md)
+- [Preferred models of the ALC tiling TBox that avoid D at an individual have commuting grid squares](tiling-tbox-preferred-models-have-commuting-squares.md)
+- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-reduces-to-role-minimizing-alc-non-instance.md)
 - [Role-minimizing ALC concept satisfiability is undecidable](role-minimizing-alc-satisfiability.md)
 - [Quadrant tiling reduces to non-instance checking in role-minimizing ALCI with empty TBox](quadrant-tiling-in-role-minimizing-alci.md)
 - [Role-minimizing ALCI concept satisfiability with empty TBox is undecidable](role-minimizing-alci-satisfiability-empty-tbox.md)
@@ -21,6 +24,8 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 ## Fixed roles
 
 - [Thomason’s translation of monadic second-order consequence](thomason-translation.md)
+- [Frame consequence for several roles reduces to frame consequence for one role](frame-consequence-from-several-roles-to-one.md)
+- [Frames of several roles that carry the monadic second-order theory of a binary relation](frames-carrying-a-monadic-second-order-theory.md)
 - [ALC frame consequence reduces to role-fixing instance checking with the universal role](frame-consequence-with-the-universal-role.md)
 - [ALC frame consequence on transitive expansions reduces to role-fixing instance checking](frame-consequence-with-two-fixed-roles.md)
 - [Monadic second-order consequence reduces to role-fixing ALC instance checking](mso-consequence-to-role-fixing-instances.md)

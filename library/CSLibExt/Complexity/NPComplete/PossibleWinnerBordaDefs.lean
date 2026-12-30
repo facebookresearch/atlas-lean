@@ -17,9 +17,9 @@ public import Mathlib.Order.Defs.Unbundled
 /-!
 # POSSIBLE WINNER for Borda: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PossibleWinnerBordaWanted`
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.PossibleWinnerBorda`
 use, moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PossibleWinnerBordaWanted` states the problem and the encoding
+`CSLibExt.Complexity.NPComplete.PossibleWinnerBorda` states the problem and the encoding
 conventions that these definitions follow.
 
 Source:

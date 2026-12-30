@@ -68,7 +68,7 @@ private theorem optCost_linkCost_pos : 0 < optCost linkCost := by
 example : IsPureNash linkCost (fun _ => 0) ∧
     ∀ t, socialCost linkCost (fun _ => 0) ≤ (1 * 1) * socialCost linkCost t := by
   obtain ⟨hfirst, -⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    linkCost (socialCost linkCost) 1 1 one_pos one_pos isExactPotential_linkCost
+    linkCost (socialCost linkCost) 1 1 one_pos isExactPotential_linkCost
     (fun t => by rw [div_one]) (fun t => by rw [one_mul])
   exact hfirst (fun _ => 0) isMin_linkCost
 
@@ -76,7 +76,7 @@ example : IsPureNash linkCost (fun _ => 0) ∧
 example :
     ∃ ρ : ℝ, IsPriceOfStability linkCost (pureNashEquilibria linkCost) ρ ∧ ρ ≤ 1 * 1 := by
   obtain ⟨-, hsecond⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    linkCost (socialCost linkCost) 1 1 one_pos one_pos isExactPotential_linkCost
+    linkCost (socialCost linkCost) 1 1 one_pos isExactPotential_linkCost
     (fun t => by rw [div_one]) (fun t => by rw [one_mul])
   exact hsecond optCost_linkCost_pos
 
@@ -132,7 +132,7 @@ on link `0` costs at most twice every profile. -/
 example : IsPureNash linkCost (fun _ => 0) ∧
     ∀ t, socialCost linkCost (fun _ => 0) ≤ (1 * 2) * socialCost linkCost t := by
   obtain ⟨hfirst, -⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    linkCost shiftedPotential 1 2 one_pos two_pos isExactPotential_shiftedPotential
+    linkCost shiftedPotential 1 2 one_pos isExactPotential_shiftedPotential
     lower_shiftedPotential upper_shiftedPotential
   exact hfirst (fun _ => 0) isMin_shiftedPotential
 
@@ -141,7 +141,7 @@ potential. -/
 example :
     ∃ ρ : ℝ, IsPriceOfStability linkCost (pureNashEquilibria linkCost) ρ ∧ ρ ≤ 1 * 2 := by
   obtain ⟨-, hsecond⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    linkCost shiftedPotential 1 2 one_pos two_pos isExactPotential_shiftedPotential
+    linkCost shiftedPotential 1 2 one_pos isExactPotential_shiftedPotential
     lower_shiftedPotential upper_shiftedPotential
   exact hsecond optCost_linkCost_pos
 
@@ -292,7 +292,7 @@ example : IsPureNash congestedLinks.cost ![0, 1] ∧
     ∀ t, socialCost congestedLinks.cost ![0, 1]
       ≤ (2 * 1) * socialCost congestedLinks.cost t := by
   obtain ⟨hfirst, -⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    congestedLinks.cost congestedLinks.potential 2 1 two_pos one_pos
+    congestedLinks.cost congestedLinks.potential 2 1 two_pos
     congestedLinks.isExactPotential_potential lower_congestedLinks upper_congestedLinks
   exact hfirst ![0, 1] isMin_congestedLinks
 
@@ -301,7 +301,7 @@ example :
     ∃ ρ : ℝ, IsPriceOfStability congestedLinks.cost
       (pureNashEquilibria congestedLinks.cost) ρ ∧ ρ ≤ 2 * 1 := by
   obtain ⟨-, hsecond⟩ := isPureNash_and_priceOfStability_le_of_potential_bounds
-    congestedLinks.cost congestedLinks.potential 2 1 two_pos one_pos
+    congestedLinks.cost congestedLinks.potential 2 1 two_pos
     congestedLinks.isExactPotential_potential lower_congestedLinks upper_congestedLinks
   exact hsecond optCost_congestedLinks_pos
 

@@ -20,6 +20,7 @@ The source's main theorem gives an explicit recursive presentation of Mihailova'
 - [Embedding the square of a rank-two free group in the automorphism group of a rank-three free group](free-square-embedding-in-aut-f3.md)
 - [Membership in a fixed Mihailova subgroup and the word problem in its quotient](fixed-mihailova-subgroup-membership.md)
 - [Peiffer asphericity of a finite presentation](peiffer-aspherical-presentation.md)
+- [Injective homomorphisms preserve and reflect subgroup membership](../../../group-basics/images-and-inverse-images-of-subgroups/mem-map-iff-mem.md)
 
 ## Expansion
 

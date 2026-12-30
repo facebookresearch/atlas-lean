@@ -31,10 +31,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPQExpansion
 import Mathlib.Algebra.CharP.IntermediateField
 import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPQExpansion
 
 /-!
 # Rationality of torsion values of the Weierstrass function
@@ -54,24 +54,11 @@ open Complex Real
 
 namespace AuxR2
 
+open WLight (periodPairOfTau)
+open WeierstrassPQExpansion.Aux (wpTorsion)
+
 section Floor
 open scoped UpperHalfPlane Manifold
-open PeriodPair
-
-private def periodPairOfTau (τ : ℍ) : PeriodPair where
-  ω₁ := (τ : ℂ)
-  ω₂ := 1
-  indep := LinearIndependent.pair_iff.mpr fun s t hst ↦ by
-    have him : s * (τ : ℂ).im = 0 := by
-      have := congrArg Complex.im hst
-      simpa [Complex.add_im, Complex.smul_im, smul_eq_mul] using this
-    have hs : s = 0 :=
-      (mul_eq_zero.mp him).resolve_right (UpperHalfPlane.coe_im τ ▸ τ.im_ne_zero)
-    subst hs
-    simpa using hst
-
-@[scoped simp] private lemma periodPairOfTau_ω₁ (τ : ℍ) : (periodPairOfTau τ).ω₁ = (τ : ℂ) := rfl
-@[scoped simp] private lemma periodPairOfTau_ω₂ (τ : ℍ) : (periodPairOfTau τ).ω₂ = 1 := rfl
 
 private def zetaN (N : ℕ) : ℂ := cexp (2 * π * I / N)
 
@@ -175,9 +162,6 @@ private lemma summable_wpTail_majorant {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) :
   refine (h.mul_left 4).congr fun p ↦ ?_
   simp
 
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
-  PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
-
 private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
   (2 * π * I) ^ 2 *
     (zetaN N ^ a₂ * qN N τ ^ a₁ / (1 - zetaN N ^ a₂ * qN N τ ^ a₁) ^ 2 + 1 / 12 +
@@ -188,30 +172,26 @@ end Floor
 section R1_glue
 
 open scoped UpperHalfPlane Manifold
-open PeriodPair
 
-private lemma periodPair_eq_of_ω (L L' : PeriodPair) (h1 : L.ω₁ = L'.ω₁) (h2 : L.ω₂ = L'.ω₂) :
-    L = L' := by
-  rcases L with ⟨_, _, _⟩; rcases L' with ⟨_, _, _⟩
-  simp only [PeriodPair.mk.injEq]; exact ⟨h1, h2⟩
-
-private lemma L_eq_periodPairOfTau (L : ℍ → PeriodPair)
+public lemma eq_periodPairOfTau (L : ℍ → PeriodPair)
     (hL : ∀ τ, (L τ).ω₁ = (τ : ℂ) ∧ (L τ).ω₂ = 1) : L = periodPairOfTau :=
-  funext fun τ ↦ periodPair_eq_of_ω _ _ (hL τ).1 (hL τ).2
+  funext fun τ ↦ WeierstrassPQExpansion.Aux.PeriodPair.ext_omega (hL τ).1 (hL τ).2
 
-private lemma hL_ppT : ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
+public lemma periodPairOfTau_periods :
+    ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
   fun _ ↦ ⟨rfl, rfl⟩
 
 private lemma wpTorsion_eq_wpTorsionSeries {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (τ : ℍ) :
     wpTorsion N a₁ a₂ τ = wpTorsionSeries N a₁ a₂ τ :=
-  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau hL_ppT N a₁ a₂ ha₁ ha₂ h0).1
-      τ
+  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau
+    periodPairOfTau_periods N a₁ a₂ ha₁ ha₂ h0).1 τ
 
 private theorem mdifferentiable_wpTorsion {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (wpTorsion N a₁ a₂) :=
-  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau hL_ppT N a₁ a₂ ha₁ ha₂ h0).2
+  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau
+    periodPairOfTau_periods N a₁ a₂ ha₁ ha₂ h0).2
 
 end R1_glue
 
@@ -337,7 +317,7 @@ private def wpNormSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
 private lemma wpTorsionSeries_eq (N a₁ a₂ : ℕ) (τ : ℂ) :
     wpTorsionSeries N a₁ a₂ τ = (2 * π * I) ^ 2 * wpNormSeries N a₁ a₂ τ := rfl
 
-private def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
+@[expose] public def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
 
 private lemma wpNorm_eq {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (τ : ℍ) :
     wpNorm N a₁ a₂ τ = wpNormSeries N a₁ a₂ τ := by
@@ -1153,7 +1133,7 @@ private lemma qExpansion_E4E6_coeff_mem_kN {N : ℕ} (hN : N ≠ 0) (n : ℕ) :
       _
   · exact zero_mem _
 
-private def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : ℍ → ℂ) * wpNorm N a₁ a₂
+@[expose] public def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : ℍ → ℂ) * wpNorm N a₁ a₂
 
 private theorem periodic_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨
     a₂ ≠ 0) :
@@ -1267,7 +1247,7 @@ public theorem _root_.ModularForm.weierstrassP_torsion_qExpansion_package (N : �
     ∧ (∀ n, ∃ q : ℚ,
         (qExpansion 1 (ModularForm.discriminant : ℍ → ℂ)).coeff n = (q : ℂ)) := by
   intro ζ k ζk W
-  obtain rfl := L_eq_periodPairOfTau L hL
+  obtain rfl := eq_periodPairOfTau L hL
   have hW : W = wpNorm N := by
     funext a₁ a₂ τ; rfl
   have hk : k = kN N := rfl

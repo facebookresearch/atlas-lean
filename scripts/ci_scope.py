@@ -11,18 +11,18 @@ scheduled and manual runs run every check without asking. It prints one line per
   folder, blueprint/ or graph/, the graph's data files in scripts/ and the card move ledger's
   fragments, the .jsonl files directly in scripts/card-moves.d/), documentation (Markdown outside
   the wiki's folder, scripts/, .github/ and autoform/, and the agent guidance in .agents/ and
-  .claude/), or AutoformBot's tree, autoform/;
+  .claude/), or autoform's tree, autoform/;
 - `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the nine libraries:
-  the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and AutoformBot's tree, autoform/,
+  the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and autoform's tree, autoform/,
   which scripts/graph imports (its cards check asks autoform_cli.moved where a moved address leads), so a change
   there runs them;
 - `site_tests=false` when every changed path is documentation or a Lean source of the nine
   libraries, and none of the files in SITE_TEST_READS: the site-script tests of
-  .github/workflows/blueprint-pages.yml read the graph's data, their own code, AutoformBot and those
+  .github/workflows/blueprint-pages.yml read the graph's data, their own code, autoform and those
   files;
-- `autoform_tests=false` when no changed path is in autoform/ or the workflow that tests it,
-  .github/workflows/ci.yml, whose `repository integrity` runs them: AutoformBot's own tests read
-  only its tree.
+- `autoform_tests=false` when no changed path is in autoform/, the workflow that tests it,
+  .github/workflows/ci.yml, whose `repository integrity` runs them, or a docs page its commands'
+  --help names (ENGINE_TEST_INPUTS): autoform's own tests read only those.
 
 Any other path, or no path at all, prints `true`. The workflow skips a check only on `false`, so a
 failure here, or of its step, runs everything as before. Changed paths are never printed.
@@ -42,10 +42,20 @@ GRAPH_FILES = frozenset({
 })
 
 
-# AutoformBot, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
+# autoform, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
 ENGINE = "autoform"
-# What AutoformBot's tests read or run them: its tree, and the workflow that runs them (`repository integrity`).
-ENGINE_TEST_INPUTS = (".github/workflows/ci.yml",)
+# What autoform's tests read or run them: its tree, the workflow that runs them (`repository integrity`), and the docs
+# pages its contributor commands' --help names, whose existence they check.
+ENGINE_TEST_INPUTS = (
+    ".github/workflows/ci.yml",
+    "docs/contributing/picking-work.md",
+    "docs/contributing/reviewing.md",
+    "docs/contributing/workflow.md",
+    "docs/contributing/working.md",
+    "docs/infra/merging.md",
+    "docs/infra/work-in-progress.md",
+    "web/README.md",  # autoform/autoform_cli/README.md links its `graph-data` section, which the link tests check
+)
 
 
 def engine(path: str) -> bool:
@@ -133,7 +143,7 @@ def main(argv: list[str]) -> int:
     print(f"Changed paths: {len(paths)}. build: {'runs' if build else 'skipped'}; "
           f"tool tests: {'run' if tool_tests else 'skipped'}; "
           f"site-script tests: {'run' if site_tests else 'skipped'}; "
-          f"AutoformBot's tests: {'run' if autoform_tests else 'skipped'}.", file=sys.stderr)
+          f"autoform's tests: {'run' if autoform_tests else 'skipped'}.", file=sys.stderr)
     return 0
 
 

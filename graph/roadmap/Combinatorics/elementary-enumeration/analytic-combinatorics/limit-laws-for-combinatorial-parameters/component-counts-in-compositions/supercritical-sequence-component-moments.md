@@ -12,7 +12,7 @@ $$\operatorname{Var}X_n=\frac{\sigma G''(\sigma)+G'(\sigma)-\sigma G'(\sigma)^2}
 
 ## Depends on
 
-- [Supercritical sequence generating function](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/supercritical-sequence.md)
+- [Supercritical sequence generating function](../../is-supercritical-sequence.md)
 - [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 
 ## Proof depends on

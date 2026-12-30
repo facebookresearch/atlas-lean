@@ -7,13 +7,11 @@ Consider the Classic McEliece KEM with parameters $(m, n, t, \ell)$ where the un
 1. In the classical ROM, $\mathrm{Adv}^{\mathrm{IND\text{-}CCA2}}(\mathcal{A})$ is tightly bounded by the Goppa code indistinguishability advantage plus the OW-CPA advantage against random binary syndrome decoding $\mathrm{SD}(n, n - mt, t)$, up to a negligible term in $q_H / |W_{n, t}|$.
 2. In the QROM, the implicit-rejection KEM transform over a deterministic, perfectly correct PKE achieves IND-CCA2 security from either (a) disjoint simulatability (DS) tightly in the style of Saito–Xagawa–Yamakawa (2018), or (b) OW-CPA of random binary syndrome decoding with a quadratic $q_H$-dependent security loss (Bindel–Hamburg–Hövelmanns–Hülsing–Persichetti, 2019), plus the Goppa code indistinguishability advantage.
 
-## Proof sketch
-
-Replace the systematic Goppa public key $T$ by a uniformly random matrix of the same dimensions via Goppa code indistinguishability. Because the deterministic Niederreiter encryption map is perfectly correct and injective on $W_{n, t}$, apply the implicit-rejection Fujisaki–Okamoto security theorem in the ROM (Hofheinz–Hövelmanns–Kiltz) and the QROM implicit-rejection KEM theorems for deterministic perfectly correct PKE (Bindel et al. from OW-CPA, or Saito–Xagawa–Yamakawa from disjoint simulatability).
-
 ## Expansion
 
-Split into: (1) a lemma proving injectivity (disjointness of syndromes on $W_{n, t}$) for systematic binary Goppa matrices from minimum distance $\ge 2t + 1$; (2) the ROM tight reduction from Classic McEliece IND-CCA2 to Goppa indistinguishability and $\mathrm{SD}(n, n - mt, t)$ via the implicit-rejection FO bound; and (3) the QROM reductions via Bindel et al.'s OW-CPA implicit-rejection theorem and Saito–Xagawa–Yamakawa's tight disjoint-simulatability theorem.
+The proof route: replace the systematic Goppa public key $T$ by a uniformly random matrix of the same dimensions via Goppa code indistinguishability. Because the deterministic Niederreiter encryption map is perfectly correct and injective on $W_{n, t}$, apply the implicit-rejection Fujisaki–Okamoto security theorem in the ROM (Hofheinz–Hövelmanns–Kiltz) and the QROM implicit-rejection KEM theorems for deterministic perfectly correct PKE (Bindel et al. from OW-CPA, or Saito–Xagawa–Yamakawa from disjoint simulatability).
+
+The injectivity on $W_{n, t}$ has a page: [syndromes of low-weight vectors are distinct](syndromes-of-low-weight-vectors-are-distinct.md). It remains to split into: (2) the ROM tight reduction from Classic McEliece IND-CCA2 to Goppa indistinguishability and $\mathrm{SD}(n, n - mt, t)$ via the implicit-rejection FO bound; and (3) the QROM reductions via Bindel et al.'s OW-CPA implicit-rejection theorem and Saito–Xagawa–Yamakawa's tight disjoint-simulatability theorem.
 
 ## Depends on
 
@@ -26,6 +24,7 @@ Split into: (1) a lemma proving injectivity (disjointness of syndromes on $W_{n,
 
 - [Classic McEliece key encapsulation mechanism](classic-mceliece-kem.md)
 - [Minimum distance of separable binary Goppa codes](binary-goppa-minimum-distance.md)
+- [Syndromes of low-weight vectors are distinct](syndromes-of-low-weight-vectors-are-distinct.md), for the injectivity of the encryption map on $W_{n, t}$
 - [Binary syndrome decoding and Goppa code indistinguishability](syndrome-decoding-problem.md)
 - [IND-CCA security of $\mathrm{FO}^{\not\perp}$ in the random oracle model](../../../chosen-ciphertext-security/fujisaki-okamoto-kem-transforms/fo-implicit-rejection-ind-cca.md)
 - [The quantum random oracle model](../../../../security-games/quantum-random-oracle-techniques/quantum-random-oracle-model.md)

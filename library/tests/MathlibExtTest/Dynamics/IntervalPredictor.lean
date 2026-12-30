@@ -54,13 +54,13 @@ example (t : ℕ) : (1 : ℚ) ∈ Set.Icc (lowerRec t) (upperRec t) :=
   scalar_mem_Icc (x := fun _ => 1) (a := fun _ => 1 / 2) (d := fun _ => 1 / 2)
     (aLo := fun _ => 1 / 4) (aHi := fun _ => 3 / 4) (dLo := fun _ => 1 / 4)
     (dHi := fun _ => 3 / 4) (fun _ => by norm_num) (fun _ => zero_le_one)
-    (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num) (by norm_num [lowerRec])
+    (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num)
     (by norm_num [lowerRec, upperRec]) (fun _ => rfl) (fun _ => rfl) t
 
 /-- The same predictor is bounded: `aHi t = 3 / 4 = 1 - 1 / 4`. -/
 example : ∃ C, ∀ t, |lowerRec t| ≤ C ∧ |upperRec t| ≤ C :=
   scalar_bounded (ε := 1 / 4) (M := 3 / 4) (aLo := fun _ => 1 / 4) (aHi := fun _ => 3 / 4)
-    (dLo := fun _ => 1 / 4) (dHi := fun _ => 3 / 4) (by norm_num) (by norm_num)
+    (dLo := fun _ => 1 / 4) (dHi := fun _ => 3 / 4) (by norm_num)
     (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num)
     (fun _ => by norm_num [abs_of_nonneg]) (fun _ => by norm_num [abs_of_nonneg]) (fun _ => rfl)
     (fun _ => rfl)

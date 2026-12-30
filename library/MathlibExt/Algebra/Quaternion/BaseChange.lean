@@ -42,6 +42,31 @@ noncomputable section
 
 namespace QuaternionAlgebra
 
+section BaseChangeInv
+
+variable {R : Type*} [CommRing R] {S : Type*} [AddCommMonoid S] [Module R S]
+variable {c₁ c₂ c₃ : R} {d₁ d₂ d₃ : S}
+
+/-- The inverse of `baseChangeHom` on coordinates. -/
+def baseChangeInv (q : ℍ[S, d₁, d₂, d₃]) : S ⊗[R] ℍ[R, c₁, c₂, c₃] :=
+  q.re ⊗ₜ[R] (1 : ℍ[R, c₁, c₂, c₃]) +
+    q.imI ⊗ₜ[R] (⟨0, 1, 0, 0⟩ : ℍ[R, c₁, c₂, c₃]) +
+    q.imJ ⊗ₜ[R] (⟨0, 0, 1, 0⟩ : ℍ[R, c₁, c₂, c₃]) +
+    q.imK ⊗ₜ[R] (⟨0, 0, 0, 1⟩ : ℍ[R, c₁, c₂, c₃])
+
+theorem baseChangeInv_add (q q' : ℍ[S, d₁, d₂, d₃]) :
+    (baseChangeInv (q + q') : S ⊗[R] ℍ[R, c₁, c₂, c₃]) =
+      baseChangeInv q + baseChangeInv q' := by
+  simp only [baseChangeInv]
+  rw [show (q + q').re = q.re + q'.re from rfl,
+    show (q + q').imI = q.imI + q'.imI from rfl,
+    show (q + q').imJ = q.imJ + q'.imJ from rfl,
+    show (q + q').imK = q.imK + q'.imK from rfl]
+  simp only [TensorProduct.add_tmul]
+  abel
+
+end BaseChangeInv
+
 variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] [Algebra R S]
 variable {c₁ c₂ c₃ : R} {d₁ d₂ d₃ : S}
 
@@ -91,24 +116,6 @@ theorem baseChangeHom_tmul (s : S) (x : ℍ[R, c₁, c₂, c₃]) :
         s * algebraMap R S x.imJ, s * algebraMap R S x.imK⟩ := by
   rw [baseChangeHom, AlgHom.liftEquiv_tmul, mapOfAlgebraMapEq_apply]
   ext <;> simp
-
-/-- The inverse of `baseChangeHom` on coordinates. -/
-def baseChangeInv (q : ℍ[S, d₁, d₂, d₃]) : S ⊗[R] ℍ[R, c₁, c₂, c₃] :=
-  q.re ⊗ₜ[R] (1 : ℍ[R, c₁, c₂, c₃]) +
-    q.imI ⊗ₜ[R] (⟨0, 1, 0, 0⟩ : ℍ[R, c₁, c₂, c₃]) +
-    q.imJ ⊗ₜ[R] (⟨0, 0, 1, 0⟩ : ℍ[R, c₁, c₂, c₃]) +
-    q.imK ⊗ₜ[R] (⟨0, 0, 0, 1⟩ : ℍ[R, c₁, c₂, c₃])
-
-theorem baseChangeInv_add (q q' : ℍ[S, d₁, d₂, d₃]) :
-    (baseChangeInv (q + q') : S ⊗[R] ℍ[R, c₁, c₂, c₃]) =
-      baseChangeInv q + baseChangeInv q' := by
-  simp only [baseChangeInv]
-  rw [show (q + q').re = q.re + q'.re from rfl,
-    show (q + q').imI = q.imI + q'.imI from rfl,
-    show (q + q').imJ = q.imJ + q'.imJ from rfl,
-    show (q + q').imK = q.imK + q'.imK from rfl]
-  simp only [TensorProduct.add_tmul]
-  abel
 
 theorem baseChangeHom_baseChangeInv (q : ℍ[S, d₁, d₂, d₃]) :
     baseChangeHom h₁ h₂ h₃ (baseChangeInv q) = q := by

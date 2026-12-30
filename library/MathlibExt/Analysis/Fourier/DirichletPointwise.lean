@@ -28,23 +28,27 @@ the License. lean-eval ships no `NOTICE` file.
 
 Modification notice (Apache License 2.0, Section 4). ATLAS first converted the benchmark
 statement to a wanted declaration under its current namespace. This module moves the statement
-from `WantedExt/Analysis/FourierConvergenceWanted.lean` and supplies its proof.
+from `WantedExt/Analysis/FourierConvergenceWanted.lean` and supplies its proof. ATLAS has since
+weakened the benchmark hypothesis `ContDiff ℝ 1 f` to continuity of `f` together with bounded
+variation on `[-π, π]`; the benchmark's continuously differentiable statement is a special case.
 -/
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 public import MathlibExt.Analysis.Fourier.Fejer
 
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Order.Filter.AtTopBot.Interval
+import MathlibExt.Analysis.Fourier.DirichletJordan
 
 /-!
-# Dirichlet's pointwise convergence theorem for C¹ functions
+# Dirichlet's pointwise convergence theorem for continuous functions of bounded variation
 
 `dirichlet_pointwise` proves convergence of the symmetric Fourier partial sums of a
-continuously differentiable, `2π`-periodic complex function at every real point. The proof
-uses absolute convergence on the circle and restricts the finite sums to symmetric intervals.
+continuous, `2π`-periodic complex function of bounded variation on `[-π, π]` at every real
+point. The proof specialises the Dirichlet–Jordan theorem
+`MathlibExt.Analysis.Fourier.DirichletTheoremWanted.dirichlet_pointwise_convergence`: for a
+continuous function both one-sided limits equal the value. The classical statement for
+continuously differentiable functions is a special case.
 -/
 
 @[expose] public section
@@ -56,34 +60,38 @@ open Filter Topology
 open Fourier.AddCircle.C1FourierSummable
 
 set_option linter.dupNamespace false in
-/- **Dirichlet's pointwise convergence theorem** (§46). For every `C¹`
-2π-periodic complex function `f`, the symmetric Fourier partial sums `S_N(f)(x)`
-converge to `f(x)` at every point `x ∈ ℝ`. -/
+/- **Dirichlet's pointwise convergence theorem** (§46). For every continuous
+2π-periodic complex function `f` of bounded variation on `[-π, π]`, the symmetric Fourier
+partial sums `S_N(f)(x)` converge to `f(x)` at every point `x ∈ ℝ`. The benchmark's `C¹`
+statement is the special case of a continuously differentiable `f`. -/
 /-- **Dirichlet's theorem on pointwise convergence of Fourier series.** Let
-$f \colon \mathbb{R} \to \mathbb{C}$ be $2\pi$-periodic and continuously differentiable, and for
-$n \in \mathbb{Z}$ let $\hat f_n = \frac{1}{2\pi} \int_0^{2\pi} e^{-int} f(t)\,dt$ be the $n$-th
-Fourier coefficient of $f$ on $[0, 2\pi]$. Then for every $x \in \mathbb{R}$ the symmetric Fourier
-partial sums $S_N(f)(x) = \sum_{n=-N}^{N} \hat f_n e^{inx}$ converge to $f(x)$ as $N \to \infty$.
+$f \colon \mathbb{R} \to \mathbb{C}$ be $2\pi$-periodic, continuous, and of bounded variation on
+$[-\pi, \pi]$, and for $n \in \mathbb{Z}$ let
+$\hat f_n = \frac{1}{2\pi} \int_0^{2\pi} e^{-int} f(t)\,dt$ be the $n$-th Fourier coefficient of
+$f$ on $[0, 2\pi]$. Then for every $x \in \mathbb{R}$ the symmetric Fourier partial sums
+$S_N(f)(x) = \sum_{n=-N}^{N} \hat f_n e^{inx}$ converge to $f(x)$ as $N \to \infty$.
+
+The classical statement for continuously differentiable $f$ (the cited §46 and the lean-eval
+problem) is a special case: a continuously differentiable function is Lipschitz on
+$[-\pi, \pi]$, hence of bounded variation there.
 
 Source: P. G. L. Dirichlet (1829) and L. Fejér (1900). Listed as §46 in O. Knill, Some Fundamental
 Theorems in Mathematics
 (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Via
 leanprover/lean-eval@38361be, problem `fourier_dirichlet_fejer`. -/
 theorem dirichlet_pointwise
-    {f : ℝ → ℂ} (_hperiod : Function.Periodic f (2 * Real.pi)) (_hC1 : ContDiff ℝ 1 f)
-    (x : ℝ) :
+    {f : ℝ → ℂ} (_hperiod : Function.Periodic f (2 * Real.pi)) (hcont : Continuous f)
+    (hbv : BoundedVariationOn f (Set.Icc (-Real.pi) Real.pi)) (x : ℝ) :
     Tendsto (fun N : ℕ => fourierPartialSum f N x) atTop (𝓝 (f x)) := by
-  have : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
-  have hcont := _hC1.continuous
-  have hSum := hasSum_fourier_series_of_hasDerivAt Real.two_pi_pos _hperiod hcont
-    (fun t => (_hC1.differentiable_one t).hasDerivAt) _hC1.continuous_deriv_one
-  have hPointwise := (ContinuousMap.evalCLM ℂ (x : AddCircle (2 * Real.pi))).hasSum hSum
-  simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply,
-    liftPeriodicContinuousMap_coe_two_pi _hperiod hcont x] at hPointwise
-  have hPartial := hPointwise.comp (Finset.tendsto_Icc_neg (R := ℤ))
-  simpa only [Function.comp_def, fourierPartialSum_eq_partialFourierSum _hperiod hcont,
-    AddCircle.partialFourierSum, fourierCoeff_liftPeriodicContinuousMap Real.two_pi_pos]
-    using hPartial
+  obtain ⟨lp, lm, hp, hm, hs⟩ :=
+    MathlibExt.Analysis.Fourier.DirichletTheoremWanted.dirichlet_pointwise_convergence
+      f _hperiod hbv x
+  have hp' : lp = f x := tendsto_nhds_unique hp (hcont.continuousAt.tendsto.mono_left
+    nhdsWithin_le_nhds)
+  have hm' : lm = f x := tendsto_nhds_unique hm (hcont.continuousAt.tendsto.mono_left
+    nhdsWithin_le_nhds)
+  rw [hp', hm', add_self_div_two] at hs
+  exact hs
 
 end Analysis
 

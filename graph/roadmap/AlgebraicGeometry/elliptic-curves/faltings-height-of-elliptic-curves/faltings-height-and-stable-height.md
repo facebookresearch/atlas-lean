@@ -33,8 +33,15 @@ the same constant $\frac{g}{2} \log \pi$.
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../abelian-varieties/neron-model.md), for the Néron mapping
-  property, which gives the morphism from the base change of the Néron model over $\mathcal{O}_L$ to
-  the Néron model over $\mathcal{O}_{L'}$
+  property over a discrete valuation ring
+- [The canonical morphism of Néron models for an extension of number fields](../../arithmetic-geometry/neron-models-under-base-change/exists-unique-base-change-map-ring-of-in.md),
+  for the unique morphism from the base change of the Néron model of $E$ to the Néron model of
+  $E_{L'}$ inducing the identity on $E_{L'}$
+- [The canonical morphism is a homomorphism](../../arithmetic-geometry/neron-models-under-base-change/is-mon-hom-base-change-map-ring-of-integ.md),
+  for compatibility with the zero sections
+- [Pullback of relative one-forms](../../schemes-and-morphisms/sheaves-of-modules-on-schemes/differential-forms-on-schemes/local-differential-pullbacks/pullback-differential.md)
+  and [the induced map on cotangent fibres](../../schemes-and-morphisms/sheaves-of-modules-on-schemes/differential-forms-on-schemes/local-differential-pullbacks/fibre-map.md),
+  for the definition of pullback at the zero section
 - [Néron model of an abelian variety over the ring of integers of a number field](../../abelian-varieties/stable-faltings-height/neron-model-over-a-ring-of-integers.md),
   for good reduction outside finitely many maximal ideals and the localization of the Néron model
 - [Semistable reduction theorem for abelian varieties](../../abelian-varieties/semistable-reduction-theorem.md),
@@ -43,6 +50,21 @@ the same constant $\frac{g}{2} \log \pi$.
   extensions
 - [The stable Faltings height is invariant under finite extension](../../abelian-varieties/stable-faltings-height/faltings-height-field-base-change.md),
   for the independence of $h_F(E)$ from the extension
+- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
+  item 3, for the projection formula for a hermitian line bundle under
+  $\operatorname{Spec} \mathcal{O}_{L'} \to \operatorname{Spec} \mathcal{O}_L$
+- [Indices multiply along a subgroup chain](../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/indices-multiply-along-a-subgroup-chain.md),
+  for the finite indices in the comparison of arithmetic degrees
+- [Degree formula for an isogeny](../../abelian-varieties/stable-faltings-height/raynaud-isogeny-estimate/degree-formula-for-an-isogeny.md),
+  for the degree of a hermitian line in terms of a nonzero integral section and, in item 2, the
+  stable height as the normalized degree of the Néron differentials under everywhere semistable reduction
+- [Minimal Weierstrass models and the identity component of the Néron model](minimal-weierstrass-model-and-neron-model.md),
+  items 1 and 3, for the identification of the smooth locus with the identity component and the
+  local generator of $\varepsilon^* \Omega^1$ at the zero section $\varepsilon$
+- [A minimal equation with its scaling](../reduction-and-integral-models/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md),
+  [the scaling of the invariant differential](../reduction-and-integral-models/minimal-weierstrass-equations/invariant-differential-variable-change-o.md)
+  and [the discriminant order in terms of the scaling and the minimal order](../reduction-and-integral-models/minimal-weierstrass-equations/valuation-eq-exp-minimal-scale-ord.md),
+  for the local converse in item 3
 
 ## Expansion
 
@@ -51,9 +73,6 @@ This node is still to be broken down. A good expansion states and links:
 - the pullback map $\omega_{\mathcal{E}'} \to \omega_{\mathcal{E}} \otimes_{\mathcal{O}_L} \mathcal{O}_{L'}$
   induced by the morphism of Néron models, an isomorphism on generic fibres, and the comparison of
   the arithmetic degrees of two nested lattices with the same metrics (Deligne, p. 27), for item 1;
-- the equality of $\varepsilon^* \Omega^1$ for the Néron model and for its identity component, and
-  the identification of the identity component of a semistable Néron model over $\mathcal{O}_{L'}$
-  with the semi-abelian model of the stable height, for item 2;
 - the compositum of the local extensions given by the semistable reduction theorem at the finitely
   many places of bad reduction, made global, for the existence in item 2;
 - the converse in item 3: if the pullback map is an isomorphism at the places above $\mathfrak{p}$ for

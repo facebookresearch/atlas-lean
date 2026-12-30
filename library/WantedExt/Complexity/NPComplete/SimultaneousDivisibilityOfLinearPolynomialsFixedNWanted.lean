@@ -52,12 +52,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS belongs to NP for every fixed number `n ≥ 5`
-of divisibilities.** A yes-instance has a polynomially bounded certificate checkable in polynomial
-time. -/
-public theorem_wanted simultaneousDivisibilityFixedN_mem_NP (n : ℕ) (hn : 5 ≤ n) :
-    simultaneousDivisibilityFixedNDec n ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS for every fixed number `n ≥
 5` of divisibilities.** The reduction is polynomial-time and preserves the decision on every bit
 string.

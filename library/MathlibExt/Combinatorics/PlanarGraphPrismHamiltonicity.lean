@@ -1576,17 +1576,6 @@ local notation "P" => V × Fin 2
 def Clean (C : SimpleGraph P) (k : Fin 9) : Prop :=
   ∀ u v, 989 ≤ u.1.val → v.1.val / 114 = k.val → ¬C.Adj u v
 
-private theorem window_edge_across {X : Type*} {C : SimpleGraph X} (hc : C.Connected)
-    {s : Set X} {u v : X} (hu : u ∈ s) (hv : v ∉ s) :
-    ∃ a ∈ s, ∃ b ∉ s, C.Adj a b := by
-  obtain ⟨p⟩ := hc.preconnected u v
-  induction p with
-  | nil => exact (hv hu).elim
-  | @cons u w v huw p ih =>
-    by_cases hw : w ∈ s
-    · exact ih hw hv
-    · exact ⟨u, hu, w, hw, huw⟩
-
 /-- A nonempty subset of the nonhub vertices of a clean window must have a nonhub exit. -/
 private theorem clean_cut_absurd (C : SimpleGraph P) (k : Fin 9)
     (hc : C.Connected) (hclean : Clean C k) {s : Set P} {w : P} (hw : w ∈ s)
@@ -1594,7 +1583,7 @@ private theorem clean_cut_absurd (C : SimpleGraph P) (k : Fin 9)
     (hclosed : ∀ u v, u ∈ s → v.1.val < 989 → C.Adj u v → v ∈ s) : False := by
   let hub : P := (989, 0)
   have hhub : hub ∉ s := fun hm ↦ (by decide : ¬ hub.1.val < 989) (hwindow hub hm).1
-  obtain ⟨u, hu, v, hv, hadj⟩ := window_edge_across hc hw hhub
+  obtain ⟨u, hu, v, hv, hadj⟩ := exists_edge_across hc hw hhub
   by_cases hchain : v.1.val < 989
   · exact hv (hclosed u v hu hchain hadj)
   · exact hclean v u (by omega) (hwindow u hu).2 hadj.symm

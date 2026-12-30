@@ -611,9 +611,10 @@ private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
 
 open Polynomial in
 /-- **JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP
-for every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem jobShopFixedJobsWeightedLateJobs_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+for every fixed `k : ℕ`.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time (extending NP membership to arbitrary `k : ℕ`, not only `k ≥ 3`, is derived
+here). -/
+public theorem jobShopFixedJobsWeightedLateJobs_mem_NP (k : ℕ) :
     jobShopFixedJobsWeightedLateJobsDec k ∈ Cslib.Complexity.NP := by
   classical
   refine ⟨C 2 * ((X + 1) * (C 2 * (X + 1) + 1)) + 1 + X * (C 24 * X + C 19),

@@ -6,7 +6,9 @@ The minimizer can lie on a face shared by several orthants; the mean tree can th
 
 ## Depends on
 
-- [Locus of the weighted Fréchet mean in BHV tree space](locus-of-the-weighted-frechet-mean-in-bhv-tree-space.md)
+- [Fréchet mean locus is flat for simple geodesics](fr-chet-mean-locus-is-flat-for-simple-geodesics.md)
+- [Fréchet objective has positive definite Hessian](fr-chet-objective-has-positive-definite-hessian.md)
+- [Dimension of the weighted Fréchet mean locus](dimension-of-the-weighted-fr-chet-mean-locus.md)
 - [The space of phylogenetic trees is CAT(0)](../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 
 ## Sources
@@ -74,7 +76,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Phylogenetic Inference via Sequential Monte Carlo](<https://doi.org/10.1093/sysbio/syr131>). *Systematic Biology*.
 - [Is the General Time-Reversible Model Bad for Molecular Phylogenetics?](<https://doi.org/10.1093/sysbio/sys042>). *Systematic Biology*.
 - [Phylogenetic invariants for group-based models](<https://doi.org/10.18409/jas.v3i1.15>). *Journal of Algebraic Statistics*.
-- [Reconciling taxonomy and phylogenetic inference: formalism and algorithms for describing discord and inferring taxonomic roots](<https://doi.org/10.1186/1748-7188-7-8>). *Algorithms for Molecular Biology*. Cited on the roadmap: [Taxonomic roots via induced arrow trees](../taxonomy-phylogeny-discord-and-taxonomic-rooting/taxonomic-roots-via-induced-arrow-trees.md).
+- [Reconciling taxonomy and phylogenetic inference: formalism and algorithms for describing discord and inferring taxonomic roots](<https://doi.org/10.1186/1748-7188-7-8>). *Algorithms for Molecular Biology*. Cited on the roadmap: [Definition of taxonomic roots](../taxonomy-phylogeny-discord-and-taxonomic-rooting/definition-of-taxonomic-roots.md).
 - [Assessing Parameter Identifiability in Phylogenetic Models Using Data Cloning](<https://doi.org/10.1093/sysbio/sys055>). *Systematic Biology*.
 - [Inferring duplications, losses, transfers and incomplete lineage sorting with nonbinary species trees](<https://doi.org/10.1093/bioinformatics/bts386>). *Bioinformatics*.
 - [Pruning Rogue Taxa Improves Phylogenetic Accuracy: An Efficient Algorithm and Webservice](<https://doi.org/10.1093/sysbio/sys078>). *Systematic Biology*.

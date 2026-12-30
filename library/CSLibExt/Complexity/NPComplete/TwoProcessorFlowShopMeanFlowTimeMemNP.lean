@@ -11,7 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
 import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -59,9 +61,8 @@ The helpers copied from other modules, in the first section, come from these mod
   `normalizeFrames`, its two equations and `countCheck_normalizeFrames` are adapted from its
   `canonRows` and `canon_iff`, and `sumAddEq` with its two lemmas from its `guard`, `guard_iff`
   and `polyGuard`;
-* the decoding and polynomial-time frame of the verifier (`verifier`, its three decoding lemmas,
-  `isPolyTime_verifier`, `mem_NP_of_check`) and `size_decodeNat_le` are adapted from the private
-  declarations of `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`;
+* `size_decodeNat_le` is adapted from the private lemma of the same name in
+  `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`;
 * `length_bitEncode_list_le` is the private `list_encode_le` of
   `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`.
 -/
@@ -77,7 +78,7 @@ open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_count
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open FlowShopScheduling (FlowShopSchedulingInstance len)
 
 /-! ### Helpers copied from other modules -/
@@ -86,22 +87,6 @@ open FlowShopScheduling (FlowShopSchedulingInstance len)
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
--- From `KAnonymityMemNP` (`bitDecode_list_iff`), with the private `blocks_of_decode` of
--- `Cslib.Complexity.PolynomialEncoding.FrameLoop` inlined.
-private theorem bitDecode_list_iff {α : Type} [BitstringEncoding α] (x : List Bool) (l : List α) :
-    bitDecode x = some l ↔ ∃ bs : List (List Bool),
-      x = (bs.map delimit).flatten ∧ List.Forall₂ (fun b a => bitDecode b = some a) bs l := by
-  constructor
-  · intro h
-    have h' : (undelimitBlocks x).bind (List.mapM bitDecode) = some l := h
-    obtain ⟨bs, hb, hf⟩ := Option.bind_eq_some_iff.1 h'
-    exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-      List.mapM_eq_some_iff_forall₂.1 hf⟩
-  · rintro ⟨bs, rfl, hf⟩
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = some l
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr hf
 
 -- From `KAnonymityMemNP` (`natStep`).
 private def normalizeStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
@@ -234,81 +219,6 @@ private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (x :
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
--- Adapted from `ConjunctiveBooleanQueryMemNP` (`verify`).
-private def verifier (α β : Type) [BitstringEncoding α] [BitstringEncoding β]
-    (R : List Bool → List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := α) q.1).isSome && (bitDecode (α := β) q.2).isSome && R q.1 q.2
-
--- Adapted from `ConjunctiveBooleanQueryMemNP` (`verify_of_decode`).
-private theorem verifier_of_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (R : List Bool → List Bool → Bool) {x w : List Bool} {i : α} {c : β}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verifier α β R (x, w) = R x w := by
-  simp [verifier, hx, hw]
-
--- Adapted from `ConjunctiveBooleanQueryMemNP` (`verify_of_decode_none_left`).
-private theorem verifier_of_decode_none_left {α : Type} (β : Type) [BitstringEncoding α]
-    [BitstringEncoding β] (R : List Bool → List Bool → Bool) {x : List Bool}
-    (hx : bitDecode (α := α) x = none) (w : List Bool) : verifier α β R (x, w) = false := by
-  simp [verifier, hx]
-
--- Adapted from `ConjunctiveBooleanQueryMemNP` (`verify_of_decode_none_right`).
-private theorem verifier_of_decode_none_right (α : Type) {β : Type} [BitstringEncoding α]
-    [BitstringEncoding β] (R : List Bool → List Bool → Bool) {w : List Bool}
-    (hw : bitDecode (α := β) w = none) (x : List Bool) : verifier α β R (x, w) = false := by
-  simp [verifier, hw]
-
--- Adapted from `ConjunctiveBooleanQueryMemNP` (`polyVerify`).
-private theorem isPolyTime_verifier {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {R : List Bool → List Bool → Bool} (hα : PolyDecodable α) (hβ : PolyDecodable β)
-    (hR : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => R (X s) (W s)) :
-    IsPolyTime (verifier α β R) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have h := combine Bool.and (combine Bool.and (hα _ hX) (hβ _ hW)) (hR hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verifier]
-
--- Adapted from the proof of `conjunctiveBooleanQuery_mem_NP` (`ConjunctiveBooleanQueryMemNP`).
-private theorem mem_NP_of_check {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {L : DecisionProblem} {P : α → Prop}
-    (hL : ∀ x, L x = true ↔ ∃ i, bitDecode (α := α) x = some i ∧ P i)
-    {check : α → β → Bool} {R : List Bool → List Bool → Bool}
-    (hR : ∀ {x w : List Bool} {i : α} {c : β}, bitDecode x = some i → bitDecode w = some c →
-      R x w = check i c)
-    (hα : PolyDecodable α) (hβ : PolyDecodable β)
-    (hpoly : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => R (X s) (W s))
-    (q : Polynomial ℕ) (hsound : ∀ i c, check i c = true → P i)
-    (hcomplete : ∀ x i, bitDecode x = some i → P i →
-      ∃ c : β, check i c = true ∧ (bitEncode c).length ≤ q.eval x.length) :
-    L ∈ Cslib.Complexity.NP := by
-  refine ⟨q, verifier α β R, isPolyTime_verifier hα hβ hpoly, fun x => ?_⟩
-  rw [hL]
-  constructor
-  · rintro ⟨i, hx, hP⟩
-    obtain ⟨c, hc, hlen⟩ := hcomplete x i hx hP
-    refine ⟨bitEncode c, hlen, ?_⟩
-    rw [verifier_of_decode R hx (bitDecode_bitEncode c), hR hx (bitDecode_bitEncode c)]
-    exact hc
-  · rintro ⟨w, -, hv⟩
-    cases hx : bitDecode (α := α) x with
-    | none =>
-      rw [verifier_of_decode_none_left β R hx] at hv
-      exact absurd hv Bool.false_ne_true
-    | some i =>
-      cases hw : bitDecode (α := β) w with
-      | none =>
-        rw [verifier_of_decode_none_right α R hw] at hv
-        exact absurd hv Bool.false_ne_true
-      | some c =>
-        rw [verifier_of_decode R hx hw, hR hx hw] at hv
-        exact ⟨i, rfl, hsound i c hv⟩
-
 /-! ### The columns of a raw table -/
 
 /-- The first frame of every frame: on `δ(r₁) ⋯ δ(rₙ)` it gives `δ(first r₁) ⋯ δ(first rₙ)`, with
@@ -345,6 +255,7 @@ private theorem afterFrame_flatten (cs : List (List Bool)) :
     afterFrame (cs.map delimit).flatten = (cs.tail.map delimit).flatten := by
   cases cs <;> simp
 
+open KAnonymity (bitDecode_list_iff) in
 /-- A bit string that decodes to a list `l` of numbers is the concatenation of the frames of
 payloads whose values are the entries of `l`. -/
 private theorem frames_of_decode {r : List Bool} {l : List ℕ} (h : bitDecode r = some l) :
@@ -373,6 +284,7 @@ private theorem decodeNat_firstFrame_afterFrame {r : List Bool} {l : List ℕ}
   · simpa using (decodeNat_eq_zero_iff []).2 rfl
   · rfl
 
+open KAnonymity (bitDecode_list_iff) in
 /-- The first column of a table: the first entries of its rows, `0` for an empty row. -/
 private theorem bitDecode_firstEntries {r : List Bool} {S : List (List ℕ)}
     (h : bitDecode r = some S) : bitDecode (firstEntries r) = some (S.map (·.getD 0 0)) := by
@@ -386,6 +298,7 @@ private theorem bitDecode_firstEntries {r : List Bool} {S : List (List ℕ)}
   | cons hb _ ih =>
     rw [List.map_cons, List.map_cons, ih, Function.comp_apply, decodeNat_firstFrame hb]
 
+open KAnonymity (bitDecode_list_iff) in
 /-- The second column of a table: the second entries of its rows, `0` for a shorter row. -/
 private theorem bitDecode_secondEntries {r : List Bool} {S : List (List ℕ)}
     (h : bitDecode r = some S) :
@@ -678,6 +591,7 @@ private theorem polyAcceptsRaw {X W : List Bool → List Bool} (hX : IsPolyTime 
 
 /-! ### Membership in NP -/
 
+open DirectedTwoDisjointConnectingPaths (mem_NP_of_check) in
 /-- **TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 theorem twoProcessorFlowShopMeanFlowTime_mem_NP :

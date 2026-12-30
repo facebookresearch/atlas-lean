@@ -223,9 +223,12 @@ theorem Bialgebra.forall_withConv_pow_eq_one_iff_toConv_id_pow_eq_one
     rw [pow_zero, pow_zero] at h0
     exact h0.symm
 
-/-- A compatibility corollary for the convolution-power criterion on Hopf algebras. -/
+/-- The convolution-power criterion tested on commutative-ring points: for a bialgebra `H` over
+a commutative semiring `R` whose underlying ring is commutative, a convolution power is trivial
+on all points with values in commutative rings iff it is trivial on the universal point. The
+earlier statement for a commutative Hopf algebra over a commutative ring is the special case. -/
 theorem HopfAlgebra.forall_withConv_pow_eq_one_iff_toConv_id_pow_eq_one
-    {R : Type u} [CommRing R] {H : Type v} [CommRing H] [HopfAlgebra R H] (m : ℕ) :
+    {R : Type u} [CommSemiring R] {H : Type v} [CommRing H] [Bialgebra R H] (m : ℕ) :
     (∀ (T : Type v) [CommRing T] [Algebra R T] (f : WithConv (H →ₐ[R] T)), f ^ m = 1) ↔
       (WithConv.toConv (AlgHom.id R H)) ^ m = 1 := by
   constructor

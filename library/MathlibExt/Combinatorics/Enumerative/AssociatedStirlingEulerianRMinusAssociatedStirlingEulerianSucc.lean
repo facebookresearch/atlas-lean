@@ -38,8 +38,12 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- Cycle-length characterization of `IsRMinusAssociatedCyclePerm`. -/
-private theorem isRMinus_iff {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
+/-- **Permutations with all cycles of length at most $r$, by cycle sizes.** A permutation
+$\sigma$ of $\{0, \dots, n-1\}$ is an $r$-minus-associated cycle permutation if and only if, for
+every point $i$, the cycle of $\sigma$ through $i$ (a fixed point counting as a cycle of length
+$1$) has at most $r$ elements:
+$$\#\{\, j : \sigma^k(i) = j \text{ for some } k \in \mathbb{Z} \,\} \le r.$$ -/
+theorem isRMinusAssociatedCyclePerm_iff_card_sameCycle_le {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
     IsRMinusAssociatedCyclePerm r n σ ↔
       ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ≤ r := by
   have key : ∀ i, σ i ≠ i →
@@ -494,7 +498,8 @@ private theorem isRMinus_combine {n j r : ℕ} (S : Finset (Fin (n + 1)))
     (hle : j + 1 ≤ r) :
     IsRMinusAssociatedCyclePerm r (n + 1) (combine S hS hT τ π) ↔
       IsRMinusAssociatedCyclePerm r (n - j) π := by
-  rw [isRMinus_iff, isRMinus_iff]
+  rw [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le,
+    isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
   constructor
   · intro h b
     rw [← card_class_combine_T S hS hT τ π b]
@@ -969,7 +974,8 @@ private theorem image_subset_Idx {r n m : ℕ} :
   obtain ⟨σ, hσL, rfl⟩ := ht
   simp only [Lfin, Finset.mem_filter, Finset.mem_univ, true_and] at hσL
   obtain ⟨hIsR, hexc⟩ := hσL
-  have hcard_le : (classFin σ).card ≤ r := (isRMinus_iff σ).mp hIsR 0
+  have hcard_le : (classFin σ).card ≤ r :=
+    (isRMinusAssociatedCyclePerm_iff_card_sameCycle_le σ).mp hIsR 0
   have hj : classIdx σ ∈ Finset.Icc 0 (r - 1) := by
     rw [Finset.mem_Icc]
     unfold classIdx
@@ -1179,7 +1185,7 @@ private theorem firstPoints_fiber_weight {R : Type*} [Semiring R] (x : R) {n j s
     obtain ⟨⟨hr, hd⟩, he⟩ := hσ
     have hj : j + 1 ≤ r := by
       rw [← hS, ← he]
-      exact (isRMinus_iff σ).mp hr 0
+      exact (isRMinusAssociatedCyclePerm_iff_card_sameCycle_le σ).mp hr 0
     refine ⟨⟨⟨Nat.succ_pos j, forward_circ_S σ S hS hT (hmem σ he)⟩, hj⟩,
       forward_isRMinus σ S hS hT (hmem σ he) hr hj, ?_⟩
     apply (firstPoints_combine hs S hS hT h0 hsep (forwardS σ S hS (hmem σ he)) _).mp

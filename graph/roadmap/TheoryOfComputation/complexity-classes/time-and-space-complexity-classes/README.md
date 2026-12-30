@@ -118,6 +118,8 @@
 - [NP membership pulls back along polynomial many-one reductions](mem-np-of-poly-many-one-red.md)
 - [coNP is closed under polynomial-time preimages](comp-mem-co-np.md)
 - [Polynomial many-one reductions also reduce complements](compl.md)
-- [Unitarity, norm preservation and probabilities in encoded circuit semantics](remaining-clauses-of-circuit-semantics-unitarity-norm-preser.md)
 - [Logspace-uniform Boolean circuits](logspace-uniform-circuit-characterization/README.md)
 - [Deterministic, one-sided and two-sided logarithmic space in a transition-table model](exact-logarithmic-space-derandomization.md)
+
+For the laws of gate and circuit application, see
+[Encoded quantum circuit semantics](../encoded-quantum-circuit-semantics/README.md).

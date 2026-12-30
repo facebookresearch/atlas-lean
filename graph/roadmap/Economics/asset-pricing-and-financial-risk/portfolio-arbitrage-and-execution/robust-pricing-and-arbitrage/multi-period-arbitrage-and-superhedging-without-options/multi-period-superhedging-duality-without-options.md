@@ -1,6 +1,6 @@
 # Superhedging duality without options
 
-In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$, let $\varphi \ge 1$ be a random variable, let $\mathcal Q$ be the set of martingale measures of the market and $\mathcal Q_\varphi = \{Q \in \mathcal Q : E_Q[\varphi] < \infty\}$, and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) with $|f| \le \varphi$. Then
+In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$, let $\varphi \ge 1$ be a random variable, let $\mathcal Q$ be the set of martingale measures of the market and $\mathcal Q_\varphi = \{Q \in \mathcal Q : E_Q[\varphi] < \infty\}$, and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) with $|f| \le \varphi$. Then
 
 $$\sup_{Q \in \mathcal Q_\varphi} E_Q[f] = \pi(f) := \inf\{x \in \mathbb R : x + H \bullet S_T \ge f\ \mathcal P\text{-q.s. for some trading strategy } H\},$$
 
@@ -9,7 +9,7 @@ with $\inf \emptyset = +\infty$.
 ## Depends on
 
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

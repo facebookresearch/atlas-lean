@@ -148,8 +148,7 @@ lemma setOpen_le_of_mem_diffSet {b c : ConfigSpace (Sym2 V)} (hle : b ≤ c) {e 
     rw [hmem.2.2]
   · rw [setOpen_of_ne h]; exact hle e'
 
-lemma diffSet_setOpen {b c : ConfigSpace (Sym2 V)} {e : Sym2 V}
-    (hmem : e ∈ diffSet G b c) :
+lemma diffSet_setOpen {b c : ConfigSpace (Sym2 V)} {e : Sym2 V} :
     diffSet G (setOpen e b) c = (diffSet G b c).erase e := by
   unfold diffSet
   ext e'
@@ -201,7 +200,7 @@ lemma numClusters_add_openCount_mono : ∀ (n : ℕ) (b c : ConfigSpace (Sym2 V)
       have hb'c : b' ≤ c := setOpen_le_of_mem_diffSet G hle hemem
       have hkb : numClusters G b ≤ numClusters G b' + 1 := numClusters_setOpen_succ_of_closed G hbe
       have hob : chOpenCount G b' = chOpenCount G b + 1 := openCount_setOpen_of_closed G heG hbe
-      have hdiff : diffSet G b' c = (diffSet G b c).erase e := diffSet_setOpen G hemem
+      have hdiff : diffSet G b' c = (diffSet G b c).erase e := diffSet_setOpen G
       have hcard' : (diffSet G b' c).card = n - 1 := by
         rw [hdiff, Finset.card_erase_of_mem hemem, hcard]
       have hlt : n - 1 < n := by omega

@@ -18,16 +18,13 @@ public import Mathlib.Probability.ProbabilityMassFunction.Basic
 /-!
 # d-ary cuckoo hashing and its hashing graph
 
-`dAryCuckooHashing_specification`: for a finite key set `X` of `n` keys in any universe,
-a nonempty finite slot table `Y` of `m` slots, load factor `c = n/m`, `d ≥ 2` hash
-functions, a uniform product law `hashLaw` on the hash restrictions and `h` in its
-support, the hashing graph is bipartite between keys and slots with the expected
-adjacency; slot assignments are exactly the matchings saturating the keys; query and
-deletion scan only candidate slots with bounded unit cost and, under a valid assignment
-and slot array, find exactly the stored keys, while deletion sets exactly the slots
-holding `k` to `none` and leaves every other slot unchanged, so when `k ∉ X` the table
-is unchanged. The proof uses neither `keys_card`, `slots_card`, `load_factor`,
-`independent_uniform` nor `sample`.
+`dAryCuckooHashing_specification`: for a finite key set `X` in any universe, a nonempty
+finite slot table `Y`, `d ≥ 2`, and any `d` hash functions `h : Fin d → U → Y`, the hashing
+graph is bipartite between keys and slots with the expected adjacency; slot assignments are
+exactly the matchings saturating the keys; query and deletion scan only candidate slots with
+bounded unit cost and, under a valid assignment and slot array, find exactly the stored keys,
+while deletion sets exactly the slots holding `k` to `none` and leaves every other slot
+unchanged, so when `k ∉ X` the table is unchanged.
 
 Sources: Fotakis, Pagh, Sanders and Spirakis, "Space Efficient Hash Tables with Worst
 Case Constant Access Time", Theory of Computing Systems 38(2), 2005; Pagh and Rodler,
@@ -217,12 +214,10 @@ private theorem scan_found {U Y : Type*} [DecidableEq U]
 
 -- The proof uses neither `keys_card`, `slots_card`, `load_factor`,
 -- `independent_uniform` nor `sample`.
-set_option linter.unusedVariables false in
 /-- **d-ary cuckoo hashing and its hashing graph.** For an arbitrary universe `U`, a finite set `X`
-of `n` keys, a nonempty finite table `Y` of `m` slots, load factor `c = n/m`, and `d ≥ 2`,
-the restrictions of the hash functions to `X` are sampled independently and uniformly
-from all maps `↥X → Y`. The hypothesis `independent_uniform` specifies their product joint
-law; `sample` requires the restriction of `h : Fin d → U → Y` to lie in its support.
+of keys, a nonempty finite table `Y` of slots, `d ≥ 2`, and any tuple `h : Fin d → U → Y` of hash
+functions (no cardinality, load-factor, or random hash-law assumptions are needed for the
+deterministic graph, matching, cost, and correctness specification).
 
 The hashing graph is bipartite on the tagged copies of `X` and `Y`, with an edge from
 `x` to `y` exactly when some `h i x = y`. Valid assignments are precisely matchings
@@ -241,6 +236,10 @@ Only the stored key set must be finite; the ambient universe need not be. Nonemp
 of `Y` ensures `m > 0` and a nonempty finite space of hash restrictions. Decidable equality
 on keys and slots supplies the comparisons and slot update used by the operations.
 
+Fotakis et al. (2005), Pagh and Rodler (2004), and Bell and Frieze (2024) work with random
+independent uniform hash functions and load factor `c = n / m`; the deterministic specification
+for arbitrary hash functions `h` is derived here.
+
 Sources: Fotakis, Pagh, Sanders and Spirakis, "Space Efficient Hash Tables with Worst
 Case Constant Access Time", Theory of Computing Systems 38(2), 2005; Pagh and Rodler,
 "Cuckoo Hashing", Journal of Algorithms 51(2), 2004; Bell and Frieze, "O(1) Insertion
@@ -248,12 +247,7 @@ for Random Walk d-ary Cuckoo Hashing up to the Load Threshold", FOCS 2024,
 arXiv:2401.14394. -/
 public theorem dAryCuckooHashing_specification {U Y : Type*}
     [DecidableEq U] [Fintype Y] [Nonempty Y] [DecidableEq Y]
-    (X : Finset U) (n m : ℕ) (keys_card : X.card = n) (slots_card : Fintype.card Y = m)
-    (c : ℝ) (load_factor : c = (n : ℝ) / m) (d : ℕ) (arity : 2 ≤ d)
-    (hashLaw : PMF (Fin d → ↥X → Y))
-    (independent_uniform : ∀ f, hashLaw f =
-      (Fintype.card (↥X → Y) : ℝ≥0∞)⁻¹ ^ d)
-    (h : Fin d → U → Y) (sample : (fun i (x : ↥X) => h i x) ∈ hashLaw.support) :
+    (X : Finset U) (d : ℕ) (arity : 2 ≤ d) (h : Fin d → U → Y) :
     (hashingGraph X h).IsBipartiteWith (Set.range Sum.inl) (Set.range Sum.inr) ∧
     (∀ (x : ↥X) (y : Y),
       (hashingGraph X h).Adj (.inl x) (.inr y) ↔ ∃ i, h i x = y) ∧

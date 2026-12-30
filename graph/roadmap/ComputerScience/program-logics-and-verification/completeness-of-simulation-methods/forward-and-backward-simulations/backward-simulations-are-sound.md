@@ -10,12 +10,6 @@ Write $A \le_B B$ if there is a backward simulation from $A$ to $B$, and $A \le_
 1. $A \le_B B$ implies $A \le_{\ast T} B$, and
 2. $A \le_{iB} B$ implies $A \le_T B$.
 
-Image-finiteness is needed for infinite traces: the futures of a state can be infinite, while its histories are finite executions.
-
-## Depends on
-
-- [Automata and trace inclusion](automata-and-trace-inclusion.md)
-
 ## Sources
 
 - N. Lynch and F. Vaandrager, "Forward and backward simulations, Part I: Untimed systems", *Information and Computation* 121(2):214–233, 1995; author version of the journal paper, October 31, 1994, <https://groups.csail.mit.edu/tds/papers/Lynch/IC95.pdf>, Section 3.3, the definition of backward simulations, Lemma 3.15 and Theorem 3.17.

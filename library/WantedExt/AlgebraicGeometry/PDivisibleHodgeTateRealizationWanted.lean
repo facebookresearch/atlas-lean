@@ -50,16 +50,6 @@ public def_wanted formalCartierCotangentBridge
     (G : PDivisibleGroup (Spec (.of R)) p) (D : CartierDualTower p R G)
     (L : LieModel p R D.group) : CotangentBridge p R G D L
 
-/-- Finite projections of Tate points extend over $\mathcal{O}_C$: let $p$ be a prime and $C$ an
-algebraically closed complete non-archimedean normed field extension of $\mathbb{Q}_p$ whose norm
-extends that of $\mathbb{Q}_p$, and $G$ a $p$-divisible group over $\mathcal{O}_C$. Then each point
-$x$ of the Tate module of $G$ over $C$ has, for every $n$, an $\mathcal{O}_C$-point of $G[p^n]$
-extending its $n$-th projection, compatibly with the maps $G[p^{n+m}] \to G[p^m]$, with zero and
-with addition (`IntegralProjectionSystem`). -/
-public def_wanted integralTateFiniteProjections
-    (p : ℕ) [Fact p.Prime] (C : FieldTest p)
-    (G : PDivisibleGroup (IntegralScheme p C) p) : IntegralProjectionSystem p C G
-
 /-- The Hodge–Tate map of a $p$-divisible group over $\mathcal{O}_C$: let $p$ be a prime and $C$ an
 algebraically closed complete non-archimedean normed field extension of $\mathbb{Q}_p$ whose norm
 extends that of $\mathbb{Q}_p$, $G$ a $p$-divisible group over $\mathcal{O}_C$ with a Cartier dual

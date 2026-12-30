@@ -1,48 +1,47 @@
 # Linearized sufficient condition for global incentive compatibility
 
-An agent chooses an action
+Let $A \subseteq \mathbb{R}^m$ be a convex set of actions and $X \subseteq \mathbb{R}^n$ a set of signals, where $m,n$ are nonnegative integers. An agent has a cost $c : \mathbb{R}^m \to \mathbb{R}$ convex on $A$, utility of money $v : \mathbb{R} \to \mathbb{R}$ and a wage schedule $w : \mathbb{R}^n \to \mathbb{R}$. For a real function $f(x \mid a)$ of $x \in \mathbb{R}^n$ and $a \in \mathbb{R}^m$, put
 
 $$
-a = (a_1, \dots, a_m) \in A = \prod_{j=1}^m [\underline a_j, \bar a_j],
+EU(a) = \int_X v(w(x))\, f(x \mid a)\, dx - c(a).
 $$
 
-which determines the joint distribution $F(\cdot \mid a)$ of $n \ge 1$ verifiable signals on the box $X = \prod_{i=1}^n [\underline x_i, \bar x_i]$, with strictly positive density $f(x \mid a)$ that is continuously differentiable in $a$. The distribution $F(x \mid a)$ has no mass points, distinct actions induce distributions that differ on a set of positive measure, and $F$ is continuously differentiable in $x$ and $a$ as needed. The agent's utility of money $v$ is strictly increasing, strictly concave and $2n + 1$ times differentiable, and his cost $c$ is differentiable, strictly increasing and convex. Facing a wage schedule $w : X \to \mathbb{R}$, he gets
+When $f$ is the signal density given the action and the integral exists, $EU(a)$ is net expected utility. The theorem does not require $f$ to be a density. Integrals use Lebesgue measure restricted to $X$ and are taken as zero for nonintegrable functions. The empty signal set is allowed, and $\mathbb{R}^0$ is a singleton.
+
+Fix $a^* \in A$ at which $c$ is differentiable. For $j=1,\dots,m$, write $f_{a_j}(x \mid a^*)$ and $c_j(a^*)$ for the partial derivatives in action coordinate $j$ at $a^*$, taking a missing derivative to be zero. Define the linearization (the tangent plane when $f$ is differentiable in the action) by
 
 $$
-EU(a) = \int_X v(w(x))\, f(x \mid a)\, dx - c(a)
+f^L(x \mid a, a^*) = f(x \mid a^*) + \sum_{j=1}^m (a_j - a_j^*)\, f_{a_j}(x \mid a^*).
 $$
 
-(assumed to exist). For $a^* \in \operatorname{int}(A)$, the contract is *globally incentive compatible* for $a^*$ (G-IC$_{a^*}$) if $EU(a^*) \ge EU(a)$ for all $a \in A$, and *locally incentive compatible* (L-IC$_{a^*}$) if $\int v(w(x))\, f_{a_j}(x \mid a^*)\, dx = c_j(a^*)$ for all $j$, where subscripts denote partial derivatives. Let
+The wage schedule is *locally incentive compatible* (L-IC$_{a^*}$) if for each $j$ the integrand below is integrable on $X$ and
 
 $$
-f^L(x \mid a, a^*) = f(x \mid a^*) + \sum_{j=1}^m (a_j - a_j^*)\, f_{a_j}(x \mid a^*)
+\int_X v(w(x))\, f_{a_j}(x \mid a^*)\, dx = c_j(a^*).
 $$
 
-be the tangent plane of the density in $a$ at $a^*$.
+For $m=0$ there are no local conditions and the sum is empty.
 
-**Theorem.** Let $a^* \in \operatorname{int}(A)$ and let $w$ be L-IC$_{a^*}$. If
+**Theorem.** Suppose $v(w(x))\,f(x \mid a^*)$ is integrable on $X$ and $w$ is L-IC$_{a^*}$. If
 
 $$
 \int_X v(w(x))\, f^L(x \mid a, a^*)\, dx \ \ge\ \int_X v(w(x))\, f(x \mid a)\, dx \quad \text{for all } a \in A,
 $$
 
-then $w$ is G-IC$_{a^*}$.
+then $w$ is *globally incentive compatible* (G-IC$_{a^*}$): $EU(a^*) \ge EU(a)$ for every $a \in A$.
 
-## Proof sketch
+**Kirkegaard's model (Section 2 and Proposition 1).** In the box case
 
-Let $c^L(a\mid a^*)$ be the tangent plane of $c$ at $a^*$. Subtract $c^L(a\mid a^*)$ from the left-hand side of the theorem's inequality and $c(a)$ from the right-hand side. Convexity gives $c^L(a\mid a^*)\le c(a)$, so the inequality still holds. On the left, the local incentive conditions make the coefficient of each $a_j-a_j^*$ zero. The left-hand side is therefore $EU(a^*)$, and the right-hand side is $EU(a)$ (Kirkegaard, Section 3.1, equations (3)–(5) and Proposition 1, pp. 33–34).
+$$
+A = \prod_{j=1}^m [\underline a_j, \bar a_j], \qquad
+X = \prod_{i=1}^n [\underline x_i, \bar x_i],
+$$
+
+$a^*$ is interior to $A$ and $n \ge 1$. The action determines the joint distribution $F(\cdot \mid a)$ of the verifiable signals, with strictly positive density $f(x \mid a)$ continuously differentiable in $a$. The distribution has no mass points, distinct actions induce distributions differing on a set of positive measure, and $F$ is continuously differentiable in $x$ and $a$ as needed. Here $v$ is strictly increasing, strictly concave and $2n+1$ times differentiable, and $c$ is differentiable, strictly increasing and convex. The wage schedule is specified on $X$ and $EU(a)$ is assumed to exist for every feasible action.
 
 ## Remarks
 
-The source's claims beyond the statement above. The linear approximation $f^L$ may take negative values, although its total mass over $X$ is one (Kirkegaard, Section 3.1, p. 33). With a scalar signal and a scalar action, the theorem applies to a nondecreasing wage schedule satisfying the local incentive conditions if $a\mapsto F(x\mid a)$ is convex at every signal threshold $x$. Indeed, the difference $F(x\mid a)-F^L(x\mid a,a^*)$, where $F^L$ is the tangent approximation at $a^*$, is then nonnegative. Integration against the nondecreasing utility of the wage gives the theorem's payoff comparison (Kirkegaard, Section 3.2, p. 34, with the signed-density comparison in Section 3.1, equations (5)–(6)).
-
-## Depends on
-
-None: the statement introduces every object it uses.
-
-## Proof depends on
-
-None: the source proof uses only the model and its own computations.
+The source's claims beyond the statement above. The linear approximation $f^L$ may take negative values, although its total mass over $X$ is one (Kirkegaard, Section 3.1, p. 33). With a scalar signal and a scalar action, the theorem applies to a nondecreasing wage schedule satisfying the local incentive conditions if $a\mapsto F(x\mid a)$ is convex at every signal threshold $x$ (Kirkegaard, Section 3.2, p. 34, with the signed-density comparison in Section 3.1, equations (5)–(6)).
 
 ## Sources
 

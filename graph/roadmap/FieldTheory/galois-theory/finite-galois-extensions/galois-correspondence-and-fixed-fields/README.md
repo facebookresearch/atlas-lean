@@ -6,6 +6,7 @@
 - [Normal field extension](normal-field-extension.md)
 - [Finite normal extensions are exactly splitting fields](finite-normal-extensions-and-splitting-fields.md)
 - [The order-reversing Galois correspondence](finite-galois-correspondence.md)
+- [Order of the subgroup fixing an intermediate field](order-of-the-fixing-subgroup.md)
 - [Normal subgroups and Galois fixed fields](normal-subgroups-and-galois-fixed-fields.md)
 - [Galois automorphisms of a compositum are compatible pairs](galois-automorphisms-of-a-compositum.md)
 - [The Galois group acts faithfully on the roots](faithful-permutation-of-roots.md)

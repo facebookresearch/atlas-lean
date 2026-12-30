@@ -17,11 +17,18 @@ states and correct such shifts only approximately.
 
 ## Expansion
 
-A sound expansion adds pages for the canonical commutation relation and Weyl displacement operators on
-$L^2(\mathbb{R})$, the commutation of $S_q$ and $S_p$ from $e^A e^B = e^{[A, B]} e^B e^A$, and the correction of small
-shifts (Gottesman, Kitaev and Preskill, Section IV, from the large-$d$ limit of the shift-resistant qudit codes of
-Section II), and a page showing that the two displacement equations on tempered distributions force support on
-$\alpha\mathbb{Z}$ and coefficients periodic with period $n$, which identifies the ideal code with the span of the combs.
+Show that the position stabilizer equation on tempered distributions forces support on $\alpha\mathbb Z$ and permits only point masses, not their derivatives. Show that the momentum stabilizer equation forces the coefficient at $\alpha k$ to equal the coefficient at $\alpha(k+n)$ for every integer $k$. Prove the converse as well, identifying the joint fixed space with the span of the $n$ position Dirac combs.
+
+## Depends on
+
+- [Heisenberg commutation relations and Fourier intertwining](../../../Analysis/harmonic-analysis/time-frequency-representations/heisenberg-commutation-relations.md)
+- [Weyl displacement operators and phase-space commutation relations](weyl-displacement-operators-and-phase-space-commutation.md)
+- [Position Dirac combs for the GKP code](gkp-position-dirac-combs.md)
+
+## Proof depends on
+
+- [GKP stabilizer commutation and logical Pauli algebra](gkp-stabilizer-commutation-and-logical-paulis.md)
+- [Exact modular decoding of small GKP oscillator shifts](gkp-oscillator-small-shift-decoding.md)
 
 ## Sources
 

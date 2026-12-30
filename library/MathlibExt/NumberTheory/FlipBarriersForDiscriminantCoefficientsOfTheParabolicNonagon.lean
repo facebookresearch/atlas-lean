@@ -1825,9 +1825,6 @@ private def height (k : J) : ℕ :=
 private def root (k : J) (i : I) : I :=
   Fin.ofNat _ (packed (rootData i) k.val)
 
-private def parent (k : J) (i : I) : I :=
-  Fin.ofNat _ (packed (anteData i) k.val)
-
 private def order (k : J) (i : I) : ℕ :=
   packed (orderData i) k.val
 

@@ -18,6 +18,7 @@ Let $\overline{\mathcal{M}}_{g,n}$ be the fibred category over $(\mathrm{Sch}/\m
 
 ## Proof depends on
 
+- [A morphism of schemes is finite if and only if it is proper and affine](../../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-and-universally-closed-morphisms/finite-iff-proper-and-affine.md)
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
 - [Finite automorphism and ampleness criterion for stable curves](finite-automorphism-criterion-for-stable-curves.md)
 - [Deformation theory and dimension $3g - 3 + n$ of $\overline{\mathcal{M}}_{g,n}$](deformation-theory-and-virtual-dimension-of-mbar-gn.md)

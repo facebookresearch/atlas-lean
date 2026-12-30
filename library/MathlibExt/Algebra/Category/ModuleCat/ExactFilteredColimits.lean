@@ -23,10 +23,12 @@ universe v. For a category J, if additive groups in universe v have
 colimits of shape J and these colimits are exact, the corresponding
 R-module colimits are exact.
 
-For filtered J, it suffices that both its object and morphism universes
-are bounded by v, together with existence of the additive-group
-colimits of shape J. The module colimit functor then preserves finite
-limits, equivalently short exact sequences in the module category.
+For filtered J, it suffices that J is small and locally small relative
+to v. The module colimit functor then preserves finite limits,
+equivalently short exact sequences in the module category. The case
+where both the object and morphism universes of J are bounded by v is a
+special case; existence of the additive-group colimits of shape J need
+not be assumed, since it follows from smallness.
 
 -/
 
@@ -42,34 +44,24 @@ namespace ModuleCat
 
 variable (R : Type uScalar) [Ring R]
 
-/-- For a ring R and a category J, assume additive groups
-in carrier universe v have colimits of shape J and that this
-colimit functor preserves finite limits.
-Then ModuleCat^v(R) has exact colimits of shape J.
-The scalar universe of R is independent of v. -/
-theorem hasExactColimitsOfShape_of_addCommGrp
-    (J : Type uShape) [Category.{vShape} J]
-    [HasColimitsOfShape J AddCommGrpCat.{vCarrier}]
-    [HasExactColimitsOfShape J AddCommGrpCat.{vCarrier}] :
-    HasExactColimitsOfShape J (ModuleCat.{vCarrier} R) :=
-  HasExactColimitsOfShape.domain_of_functor J
-    (forget₂ (ModuleCat.{vCarrier} R) AddCommGrpCat.{vCarrier})
-
-/-- For a ring R and a filtered category J, suppose both
-the object and morphism universes of J are bounded by
-the module carrier universe v, and additive-group colimits
-of shape J exist in universe v.
-Then ModuleCat^v(R) has exact colimits of shape J. -/
+/-- For a ring R and a filtered category J that is small and
+locally small relative to the module carrier universe v,
+ModuleCat^v(R) has exact colimits of shape J.
+The case where both the object and morphism universes of J are
+bounded by v is a special case; additive-group colimits of shape J
+in universe v need not be assumed, since they follow from smallness. -/
 theorem hasExactFilteredColimitsOfShape
     (J : Type uShape) [Category.{vShape} J] [IsFiltered J]
-    [UnivLE.{uShape, vCarrier}] [UnivLE.{vShape, vCarrier}]
-    [HasColimitsOfShape J AddCommGrpCat.{vCarrier}] :
+    [Small.{vCarrier} J] [LocallySmall.{vCarrier} J] :
     HasExactColimitsOfShape J (ModuleCat.{vCarrier} R) := by
-  let : HasFilteredColimitsOfSize.{vShape, uShape} AddCommGrpCat.{vCarrier} :=
-    hasFilteredColimitsOfSize_of_univLE.{vShape, uShape, vCarrier, vCarrier}
-      (C := AddCommGrpCat.{vCarrier})
-  let : AB5OfSize.{vShape, uShape} AddCommGrpCat.{vCarrier} :=
-    AB5OfSize_of_univLE.{vShape, uShape, vCarrier, vCarrier} AddCommGrpCat.{vCarrier}
-  exact hasExactColimitsOfShape_of_addCommGrp R J
+  have : EssentiallySmall.{vCarrier} J := essentiallySmall_of_small_of_locallySmall J
+  let e : J ≌ SmallModel.{vCarrier} J := equivSmallModel J
+  have : IsFiltered (SmallModel.{vCarrier} J) := IsFiltered.of_equivalence e
+  let : AB5OfSize.{vCarrier, vCarrier} AddCommGrpCat.{vCarrier} :=
+    AB5OfSize_of_univLE.{vCarrier, vCarrier, vCarrier, vCarrier} AddCommGrpCat.{vCarrier}
+  have : HasExactColimitsOfShape (SmallModel.{vCarrier} J) (ModuleCat.{vCarrier} R) :=
+    HasExactColimitsOfShape.domain_of_functor (SmallModel.{vCarrier} J)
+      (forget₂ (ModuleCat.{vCarrier} R) AddCommGrpCat.{vCarrier})
+  exact HasExactColimitsOfShape.of_domain_equivalence (ModuleCat.{vCarrier} R) e.symm
 
 end ModuleCat

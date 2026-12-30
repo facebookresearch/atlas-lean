@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BTree
+import Mathlib.Data.List.Sort
 
 /-!
 # B-tree deletion by rebuilding
@@ -78,33 +79,14 @@ namespace BTree
 
 variable {α : Type u}
 
-private theorem orderedInsert_eq_cons_of_forall_lt [LinearOrder α] {x : α} :
-    ∀ {keys : List α}, (∀ y ∈ keys, x < y) → orderedInsert x keys = x :: keys := by
-  intro keys
-  cases keys with
-  | nil => intro _; simp [orderedInsert]
-  | cons key keys =>
-      intro hlt
-      have h : x < key := hlt key (by simp)
-      simp [orderedInsert, h]
-
 /-- **Building a B-tree from a strictly increasing list.** Let $t \ge 2$. For every strictly
 increasing list $L$ of keys, the tree built from $L$ by inserting its keys from right to left
 into the empty tree with minimum degree $t$ has flattening exactly $L$. -/
 public theorem flatten_fromList_of_pairwise [LinearOrder α] {t : Nat} (ht : 2 ≤ t) :
     ∀ {keys : List α}, keys.Pairwise (· < ·) → flatten (fromList t keys) = keys := by
-  intro keys
-  induction keys with
-  | nil => intro _; simp [fromList, empty]
-  | cons key keys ih =>
-      intro hpair
-      rw [List.pairwise_cons] at hpair
-      obtain ⟨hall, htail⟩ := hpair
-      have hflat : flatten (fromList t (key :: keys)) =
-          orderedInsert key (flatten (fromList t keys)) := by
-        change flatten (insert t key (fromList t keys)) = _
-        exact flatten_insert ht (IsBTree.fromList ht keys)
-      rw [hflat, ih htail, orderedInsert_eq_cons_of_forall_lt hall]
+  intro keys hpair
+  exact List.Pairwise.eq_of_mem_iff (IsBTree.fromList ht keys).ordered hpair
+    (fun _ => mem_fromList ht)
 
 /-- **B-tree deletion by rebuilding.** For a minimum degree $t$, a key $x$ and a tree $T$, the
 rebuilding deletion of $x$ from $T$ is the tree obtained by inserting the keys of the list $L$,
@@ -134,11 +116,7 @@ No occupancy hypothesis on $T$ is needed. -/
 public theorem flatten_deleteRebuild [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α}
     {tree : BTree α} (h : Ordered tree) :
     flatten (deleteRebuild t x tree) = (flatten tree).erase x := by
-  change flatten (fromList t ((flatten tree).erase x)) = (flatten tree).erase x
-  apply flatten_fromList_of_pairwise ht
-  have hpair : (flatten tree).Pairwise (· < ·) := h
-  have hsub : ((flatten tree).erase x).Sublist (flatten tree) := List.erase_sublist
-  exact hpair.sublist hsub
+  exact flatten_fromList_of_pairwise ht (List.Pairwise.erase x h)
 
 /-- **Rebuilding deletion yields a B-tree.** Let $t \ge 2$. For every key $x$ and every tree $T$,
 whether or not $T$ is itself a B-tree, the rebuilding deletion of $x$ from $T$ with minimum
@@ -176,14 +154,7 @@ public theorem mem_deleteRebuild [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x y 
     {tree : BTree α} (h : IsBTree t tree) :
     y ∈ deleteRebuild t x tree ↔ y ≠ x ∧ y ∈ tree := by
   change y ∈ flatten (deleteRebuild t x tree) ↔ y ≠ x ∧ y ∈ flatten tree
-  rw [flatten_deleteRebuild ht h.ordered]
-  constructor
-  · intro hy
-    refine ⟨fun hyx => ?_, List.mem_of_mem_erase hy⟩
-    subst hyx
-    exact h.ordered.flatten_nodup.not_mem_erase hy
-  · intro hy
-    exact (List.mem_erase_of_ne hy.1).mpr hy.2
+  rw [flatten_deleteRebuild ht h.ordered, h.ordered.flatten_nodup.mem_erase_iff]
 
 /-- **The deleted key is absent after rebuild deletion.** Let $t \ge 2$ and let $T$ be a B-tree of
 minimum degree $t$ with keys in a linearly ordered type. For every key $x$, the tree obtained
@@ -220,10 +191,7 @@ public theorem flatten_length_deleteRebuild [LinearOrder α] {t : Nat} (ht : 2 �
     {tree : BTree α} (h : Ordered tree) :
     (flatten (deleteRebuild t x tree)).length =
       if x ∈ flatten tree then (flatten tree).length - 1 else (flatten tree).length := by
-  rw [flatten_deleteRebuild ht h]
-  by_cases hx : x ∈ flatten tree
-  · rw [ite_eq_left hx, List.length_erase_of_mem hx]
-  · rw [ite_eq_right hx, List.erase_of_not_mem hx]
+  rw [flatten_deleteRebuild ht h, List.length_erase]
 
 /-- **Rebuilding deletion of the same key twice.** Let $t \ge 2$, let $T$ be an ordered tree (its
 flattening is strictly increasing) and let $x$ be a key. Deleting $x$ twice by rebuilding with

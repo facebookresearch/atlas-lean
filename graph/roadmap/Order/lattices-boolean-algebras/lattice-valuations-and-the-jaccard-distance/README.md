@@ -2,6 +2,8 @@
 
 - [Modular valuation](is-modular-valuation.md)
 - [Strictly positive valuation](is-strictly-positive.md)
+- [Height is a modular valuation](height-is-a-modular-valuation.md)
+- [A strictly monotone modular valuation implies modularity](strictly-monotone-modular-valuation-implies-modular.md)
 - [Gilbert condition](gilbert-condition.md)
 - [Generalized Jaccard distance](jaccard-dist.md)
 - [Characterization of the Gilbert condition](gilbert-condition-iff.md)

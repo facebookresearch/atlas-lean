@@ -30,9 +30,9 @@ The classes use the sign convention of `CategoryTheory.SheafTorsor.torsorClass`,
 
 ## References
 
-* The Stacks Project, Lemma 21.4.3 (Tag 03AJ), its proof: the converse construction of a torsor from
-  a short exact sequence, and one of the two verifications it omits,
-  <https://stacks.math.columbia.edu/tag/03AJ>.
+* [The Stacks project authors, *The Stacks Project* (Tag 03AJ)][stacks-project], its proof: the
+  converse construction of a torsor from a short exact sequence, and one of the two verifications
+  it omits.
 -/
 
 @[expose] public section
@@ -138,7 +138,7 @@ global section `1` (`ofShortExact hS (oneSection e)`) has class `(e⁻¹)^* [S]`
 of the sequence composed with `e⁻¹`. In particular every extension class with quotient `R` is a
 torsor class.
 
-Source: the Stacks Project, Lemma 21.4.3 (Tag 03AJ). -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 03AJ)][stacks-project]. -/
 theorem torsorClass_ofShortExact [HasExt.{t} (Sheaf J (ModuleCat.{max u v} R))]
     (hS : S.ShortExact)
     (e : S.X₃ ≅ (constantSheaf J (ModuleCat.{max u v} R)).obj (ModuleCat.of R R)) :
@@ -242,8 +242,8 @@ noncomputable def toOfShortExactExtension (T : SheafTorsor M) :
 an isomorphism from `P` to the torsor of the sections of `E_P` over the global section `1`
 (`ofShortExact`).
 
-Source: the Stacks Project, Lemma 21.4.3 (Tag 03AJ), one of the two verifications its proof
-omits. -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 03AJ)][stacks-project], one of the
+two verifications its proof omits. -/
 noncomputable def isoOfShortExactExtension (T : SheafTorsor M) :
     T ≅ ofShortExact T.extensionSequence_shortExact (oneSection (Iso.refl _)) :=
   have := isIso_of_hom (toOfShortExactExtension T)

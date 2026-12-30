@@ -1,6 +1,6 @@
 # $C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$
 
-Let $n \ge 1$, let
+Let $n \ge 0$, let
 $\bar P_n$ be the Kassel–Reutenauer polynomial, and write $C_n(q)/q^n$ for the Laurent polynomial
 $(q - 2 + q^{-1})\,\bar P_n(q + q^{-1})$ in $\mathbb{Z}[q, q^{-1}]$. Then
 
@@ -11,8 +11,12 @@ and $h(h + 1 + 2a) = 2n$. Moreover, if $h, h'$ are positive integers and $a, a'$
 integers with $h(h + 1 + 2a) = 2n$, $h'(h' + 1 + 2a') = 2n$ and $|a| = |a'|$, then $h = h'$
 and $a = a'$.
 
-Every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies $h \le 2n$
-and $|a| \le n$, so the sum runs over all such pairs.
+For $n \ge 1$, every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies
+$h \le 2n$ and $|a| \le n$, so the sum runs over all such pairs.
+
+The source's Lemma 5.2 is the special case $n \ge 1$. At $n = 0$ both sides of the identity are
+$0$, since $\bar P_0 = 0$ by the library's convention and no $h$ satisfies $1 \le h \le 0$; and
+the uniqueness claim holds because $h \ge 1$ and $h(h + 1 + 2a) = 0$ force $a < 0$.
 
 ## Sources
 

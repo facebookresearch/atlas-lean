@@ -72,14 +72,12 @@ Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Real functions;
 one variable), `benchmark/level1/ma_proofbench_l1_61.lean` at openbmb/ma-proofbench@31bab4c.
 -/
 theorem convexOn_Ioo_of_continuousOn_of_midpoint_le
-    {a b : ℝ} (hab : a < b) (φ : ℝ → ℝ)
+    {a b : ℝ} (φ : ℝ → ℝ)
     (hcont : ContinuousOn φ (Set.Ioo a b))
     (hmiddle :
       ∀ ⦃x⦄, x ∈ Set.Ioo a b → ∀ ⦃y⦄, y ∈ Set.Ioo a b →
         φ ((x + y) / 2) ≤ (φ x + φ y) / 2) :
     ConvexOn ℝ (Set.Ioo a b) φ := by
-  -- The original statement assumes a nonempty interval; the proof also works when it is empty.
-  have _ : a < b := hab
   refine ⟨convex_Ioo a b, ?_⟩
   intro x hx y hy α β hα hβ hsum
   let q (t : ℝ) := (1 - t) * x + t * y

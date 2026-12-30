@@ -36,19 +36,17 @@ public section
 
 namespace EarthScience
 
-/-- **Nutrient budget with harvest export.** Let `N` be the real-valued field nutrient stock,
-with `0 ≤ N 0`. For each season `k < m`, let `input k`, `loss k` and `harvest k` be nonnegative
-amounts in the same units, with `N (k + 1) = N k + input k - loss k - harvest k`. Then the stock
-is nonnegative at every boundary `j ≤ m` if and only if `N 0` plus the inputs from seasons `k < j`
-covers the sum of losses and harvest exports over those same seasons, for every `j ≤ m`.
-Both sums are zero at `j = 0`, the only prefix when `m = 0`. Stock is not truncated at zero.
-The sign assumptions describe the field model; the equivalence uses only the balance equation.
+/-- **Nutrient budget with harvest export.** Let `N` be a real-valued field nutrient stock, and
+for each season `k < m` let `input k`, `loss k`, and `harvest k` be real amounts with
+`N (k + 1) = N k + input k - loss k - harvest k`. Then the stock is nonnegative at every boundary
+`j ≤ m` if and only if `N 0` plus the inputs from seasons `k < j` covers the sum of losses and
+harvest exports over those same seasons, for every `j ≤ m`. Both sums are zero at `j = 0`, the
+only prefix when `m = 0`. Stock is not truncated at zero.
 
 Based on the species balance in Rawlings and Ekerdt, *Chemical Reactor Analysis and Design
 Fundamentals*, 2nd ed., 7th printing (2026), §4.3, Eq. (4.36), p. 127, with seasonal amounts
 in place of instantaneous rates. -/
 theorem nutrient_stock_nonneg_iff_prefix {N input loss harvest : ℕ → ℝ} {m : ℕ}
-    (_h₀ : 0 ≤ N 0) (_hflows : ∀ k < m, 0 ≤ input k ∧ 0 ≤ loss k ∧ 0 ≤ harvest k)
     (hstep : ∀ k < m, N (k + 1) = N k + input k - loss k - harvest k) :
     (∀ j ≤ m, 0 ≤ N j) ↔
       ∀ j ≤ m, (∑ k ∈ Finset.range j, (loss k + harvest k)) ≤

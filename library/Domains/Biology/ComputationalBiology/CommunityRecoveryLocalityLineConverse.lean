@@ -806,15 +806,6 @@ private theorem tsum_Gam_le (X : V → Bool) (h : S0 → Bool) {c : ℝ≥0∞}
     _ = c ^ (Iset G S0 w).card := by
         rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
 
-private theorem tsum_lawW_mul (X : V → Bool) (h : S0 → Bool)
-    (f : ({e // blk G S0 e = none} → SampleList Bool) → ℝ≥0∞) :
-    ∑' y, lawW G lam θ (flipOn S0 X h) y * f (fun e => y e.1) =
-      ∑' w, Phi G S0 lam θ X h w * f w := by
-  simp_rw [lawW_flipOn, mul_right_comm _ _ (f _)]
-  rw [tsum_blocks (blk G S0) (fun w => Phi G S0 lam θ X h w * f w)
-    (fun v _ z => Gv G S0 lam θ X v (h v) z)]
-  simp [tsum_Gv]
-
 private theorem tsum_Mv_add_overlap (X : V → Bool) (v : S0) :
     (∑' z, Mv G S0 lam θ X v z) +
       blockOverlap (lam := lam) θ (fun e : {e // blk G S0 e = some v} => edgeParity X e.1.1) =

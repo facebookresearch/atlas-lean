@@ -19,7 +19,8 @@ This proves the existence part of the conjecture that permanence of the infected
 
 ## Depends on
 
-- [Threshold dynamics of compartmental epidemic models in periodic environments](../../../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/threshold-dynamics-in-periodic-environments.md)
+- [Next-generation operator and reproduction number in a periodic environment](../../../../../../epidemiology/reproduction-numbers/basic-reproduction-number-in-periodic-environments/next-generation-operator-in-a-periodic-environment.md)
+- [The periodic reproduction number and the Floquet multipliers of the infected subsystem](../../../../../../epidemiology/reproduction-numbers/basic-reproduction-number-in-periodic-environments/periodic-reproduction-number-by-floquet-multipliers.md)
 
 ## Expansion
 

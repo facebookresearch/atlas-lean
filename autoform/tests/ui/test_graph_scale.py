@@ -19,9 +19,9 @@ from autoform_cli.graph import (
 from autoform_cli.ui import graph_pages, graph_views, page_links
 from autoform_cli.audit import audit_graph
 from autoform_cli.coverage import load_coverage, validate_coverage_roles
-from autoform_cli.ui.graph_views import chapter_view, group_nodes, project_view, scope_view
-from autoform_cli.ui.render import _book_page_order, render_site
-from autoform_cli.review import ReviewError, ReviewFinding, build_review_bundle
+from autoform_cli.ui.graph_views import full_view, group_nodes
+from autoform_cli.ui.book_order import _reading_walk
+from autoform_cli.ui.render import render_site
 from autoform_cli.runtime import (
     _validate_depths,
     _validate_runtime,
@@ -30,8 +30,6 @@ from autoform_cli.runtime import (
 )
 from autoform_cli.status import derive, topological_order
 from tests.facts_fixture import write_annotated
-from tests.test_review_bundle import _extracted
-from tests.test_review_bundle import _blueprint as _review_blueprint
 
 
 class _CountingDict(dict):
@@ -107,12 +105,13 @@ def test_runtime_depth_validation_is_linear_on_a_deep_hierarchy(tmp_path: Path) 
     assert nodes.lookups < 10 * len(nodes)
 
 
-def test_scope_view_handles_a_1200_level_containment_chain(tmp_path: Path) -> None:
+def test_the_full_view_handles_a_1200_level_containment_chain(tmp_path: Path) -> None:
     graph = _chain_graph(tmp_path, 1_200, containment=True)
 
-    view = scope_view(graph, derive(graph), "n0000", include_external=False)
+    view = full_view(graph, derive(graph))
 
-    assert view.member_ids == ("n1199",)
+    assert len(view.nodes) == 1_200
+    assert next(node for node in view.nodes if node.id == "n0000").kind == "scope"
 
 
 def test_book_order_follows_a_1200_deep_book(tmp_path: Path) -> None:
@@ -136,12 +135,12 @@ def test_book_order_follows_a_1200_deep_book(tmp_path: Path) -> None:
             nodes[note] = Node(note, note, roadmap / f"{note}.md", (), parent=node_id)
     graph = Graph(blueprint, nodes)
 
-    ordered = _book_page_order(blueprint, blueprint, graph)
+    ordered = _reading_walk(blueprint, blueprint, graph)
 
-    assert len(ordered) == 1 + 1_200 + 1_199
-    assert ordered[0] == blueprint / "README.md"
-    assert ordered[1_200] == roadmap / "page1199.md"
-    assert ordered[1_201] == roadmap / "a-note1198.md"
+    assert len(ordered) == 1_200 + 1_199
+    assert ordered[0] == roadmap / "page0000.md"
+    assert ordered[1_199] == roadmap / "page1199.md"
+    assert ordered[1_200] == roadmap / "a-note1198.md"
     assert ordered[-1] == roadmap / "a-note0000.md"
 
 
@@ -164,7 +163,7 @@ def test_book_order_sorts_unlinked_pages_of_a_1200_deep_book(tmp_path: Path) -> 
             nodes[note] = Node(note, note, roadmap / f"{note}.md", depends, parent=node_id)
     graph = Graph(blueprint, nodes)
 
-    ordered = [path.stem for path in _book_page_order(blueprint, blueprint, graph)[1:]]
+    ordered = [path.stem for path in _reading_walk(blueprint, blueprint, graph)]
 
     assert len(ordered) == 3 * 1_200
     assert ordered[:4] == ["page0000", "y-note0000", "z-note0000", "page0001"]
@@ -250,11 +249,9 @@ def _raises_promptly(call: Callable[[], object]) -> BaseException | None:
     "render",
     (
         lambda graph: group_nodes(graph),
-        lambda graph: project_view(graph, derive(graph)),
-        lambda graph: chapter_view(graph, derive(graph), "a"),
-        lambda graph: scope_view(graph, derive(graph), "a"),
+        lambda graph: full_view(graph, derive(graph)),
     ),
-    ids=("group_nodes", "project_view", "chapter_view", "scope_view"),
+    ids=("group_nodes", "full_view"),
 )
 def test_views_reject_hand_built_containment_cycles(tmp_path: Path, render) -> None:
     roadmap = tmp_path / "blueprint" / "roadmap"
@@ -280,17 +277,14 @@ def test_views_index_containment_once_instead_of_scanning_per_node(
 ) -> None:
     graph = _containment_graph(tmp_path, 20, 30)
     statuses = derive(graph)
-    expected_project = project_view(graph, statuses)
-    expected_scope = scope_view(graph, statuses, "c003")
+    expected = full_view(graph, statuses)
 
     def unindexed(self: Graph, node_id: str) -> tuple[str, ...]:
         raise AssertionError(f"view scanned the graph for children of {node_id}")
 
     monkeypatch.setattr(Graph, "children", unindexed)
 
-    assert project_view(graph, statuses) == expected_project
-    assert scope_view(graph, statuses, "c003") == expected_scope
-    assert chapter_view(graph, statuses, "c003") == expected_scope
+    assert full_view(graph, statuses) == expected
     assert len(group_nodes(graph)) == 20
 
 
@@ -325,90 +319,10 @@ def _nested_graph(tmp_path: Path, chapters: int, sections: int, *, seed: int = 0
     return Graph(tmp_path / "blueprint", nodes)
 
 
-@pytest.mark.parametrize("include_external", (True, False))
-def test_bulk_scope_views_equal_the_single_scope_view_of_every_container(
-    tmp_path: Path,
-    include_external: bool,
-) -> None:
-    graph = _nested_graph(tmp_path, 6, 4, seed=60)
-    statuses = derive(graph)
-    containers = [node_id for node_id in graph.nodes if graph.children(node_id)]
-
-    views = graph_views.scope_views(graph, statuses, include_external=include_external)
-
-    assert list(views) == containers
-    for scope in containers:
-        assert views[scope] == scope_view(graph, statuses, scope, include_external=include_external)
-
-
-def test_bulk_scope_views_equal_single_scope_views_on_irregular_forests(tmp_path: Path) -> None:
-    roadmap = tmp_path / "blueprint" / "roadmap"
-    randomizer = random.Random(60)
-    for _ in range(40):
-        # Several roots, leaves beside containers, and edges that end on containers.
-        ids = [f"n{index:02d}" for index in range(randomizer.randint(2, 24))]
-        nodes: dict[str, Node] = {}
-        for index, node_id in enumerate(ids):
-            parent = randomizer.choice([None, *ids[:index]]) if index else None
-            earlier = randomizer.sample(ids[:index], min(index, randomizer.randint(0, 3)))
-            nodes[node_id] = Node(
-                node_id,
-                node_id,
-                roadmap / f"{node_id}.md",
-                tuple(earlier),
-                statement_dependencies=tuple(earlier[:1]),
-                proof_dependencies=tuple(earlier),
-                parent=parent,
-            )
-        graph = Graph(tmp_path / "blueprint", nodes)
-        statuses = derive(graph)
-
-        for include_external in (True, False):
-            views = graph_views.scope_views(graph, statuses, include_external=include_external)
-
-            assert list(views) == [node_id for node_id in ids if graph.children(node_id)]
-            for scope, view in views.items():
-                assert view == scope_view(graph, statuses, scope, include_external=include_external)
-
-
-def test_bulk_scope_views_reject_hand_built_containment_cycles(tmp_path: Path) -> None:
-    roadmap = tmp_path / "blueprint" / "roadmap"
-    graph = Graph(
-        tmp_path / "blueprint",
-        {
-            "a": Node("a", "A", roadmap / "a" / "README.md", (), parent="b"),
-            "b": Node("b", "B", roadmap / "b" / "README.md", (), parent="a"),
-        },
-    )
-
-    error = _raises_promptly(lambda: graph_views.scope_views(graph, derive(graph)))
-
-    assert isinstance(error, ValueError)
-    assert "containment is not a forest" in str(error)
-
-
-def _scope_view_lookups(tmp_path: Path, chapters: int) -> int:
-    graph = _nested_graph(tmp_path / str(chapters), chapters, 10)
-    statuses = derive(graph)
-    nodes = _CountingDict(graph.nodes)
-    graph_views.scope_views(Graph(graph.blueprint_dir, nodes), statuses)
-    return nodes.lookups
-
-
-def test_bulk_scope_views_scale_linearly_with_the_number_of_containers(tmp_path: Path) -> None:
-    small = _scope_view_lookups(tmp_path, 20)
-    large = _scope_view_lookups(tmp_path, 40)
-
-    # Doubling the containers doubles the relations too.  Scanning every
-    # relation once per container therefore quadruples the node lookups.
-    assert large <= 2.5 * small
-
-
 def _index_builds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chapters: int) -> dict[str, int]:
     graph = _nested_graph(tmp_path / str(chapters), chapters, 3)
     nodes = _CountingDict(graph.nodes)
-    builds = {"_containment_children": 0, "_relations": 0}
-    contexts: dict[str, tuple[Path, str]] = {}
+    builds = {"_containment_children": 0}
     destination = tmp_path / str(chapters) / "site"
 
     def counted(name: str):
@@ -423,33 +337,28 @@ def _index_builds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chapters: int
     with monkeypatch.context() as patch:
         for name in builds:
             patch.setattr(graph_views, name, counted(name))
-        graph_pages.write_graph_pages(
+        graph_pages.write_graph_data(
             Graph(graph.blueprint_dir, nodes),
             derive(graph),
             destination,
             node_links=lambda page, node_ids: {
                 node_id: "book.html" for node_id in node_ids
             },
-            contexts_out=contexts,
         )
-    assert set(contexts) == set(graph.nodes)
-    assert contexts["roadmap"] == (destination / "dependencies.json", "roadmap")
-    assert contexts["c0000/s00/t"] == (destination / "dependencies/scopes/c0000/s00.json", "c0000/s00")
-    assert contexts["c0000/s00"][1] == "c0000/s00"
     return {**builds, "graph walks": nodes.values_calls}
 
 
-def test_graph_page_publication_builds_whole_graph_indexes_a_fixed_number_of_times(
+def test_graph_data_publication_builds_whole_graph_indexes_a_fixed_number_of_times(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     small = _index_builds(tmp_path, monkeypatch, 4)
     large = _index_builds(tmp_path, monkeypatch, 8)
 
-    # Every section has its own page. Rebuilding the containers set for each
-    # page's legend made the graph walks grow with the chapters.
+    # Every section has its own scope. Rebuilding the containers set for each
+    # scope made the graph walks grow with the chapters.
     assert large == small
-    assert max(small["_containment_children"], small["_relations"]) <= 4
+    assert small["_containment_children"] <= 4
 
 
 def _written_blueprint(tmp_path: Path, sections: int = 1, chapters: int = 1, dependencies: bool = False) -> Path:
@@ -510,7 +419,7 @@ def test_site_rendering_does_not_scan_for_children_per_node(
 
     render_site(blueprint, tmp_path / "site")
 
-    assert (tmp_path / "site" / "dependencies" / "scopes" / "chapter" / "section0.md").is_file()
+    assert (tmp_path / "site" / "dependencies" / "index.json").is_file()
 
 
 def _render_calls(blueprint: Path, monkeypatch: pytest.MonkeyPatch, owner: object, name: str) -> int:
@@ -574,9 +483,9 @@ def test_site_rendering_resolves_paths_linearly_in_sections_and_chapters(
     small = _path_resolves(tmp_path, monkeypatch, **{axis: 8})
     large = _path_resolves(tmp_path, monkeypatch, **{axis: 16})
 
-    # Every section and chapter has its own scope map page, and every section a
-    # DECOMPOSED coverage row. Linking every node from every page made the
-    # resolves grow with the pages times the nodes.
+    # Every section and chapter is a scope, and every section has a DECOMPOSED
+    # coverage row. Linking every node from every page made the resolves grow
+    # with the pages times the nodes.
     assert large <= 2 * small
 
 
@@ -632,32 +541,6 @@ def test_audit_does_not_scan_for_children_per_node(tmp_path: Path, monkeypatch: 
     _forbid_child_scans(monkeypatch)
 
     assert audit_graph(graph) == expected
-
-
-def _review_refusal(graph: Graph) -> tuple[ReviewFinding, ...]:
-    with pytest.raises(ReviewError) as error:
-        build_review_bundle(graph, _extracted(graph))
-    return tuple(error.value.findings)
-
-
-def test_review_evidence_does_not_scan_for_children_per_article(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    blueprint = _review_blueprint(tmp_path)
-    graph = load_graph(blueprint)
-    report = _extracted(graph)
-    bundle = build_review_bundle(graph, report)
-    write_annotated(
-        blueprint / "roadmap" / "basics" / "README.md",
-        f"---\narticle_id: af_{'c' * 24}\ndeclaration: theorem\nlean: Skel.chapter\n---\n# Basics\n",
-    )
-    container = load_graph(blueprint)
-    refusal = _review_refusal(container)
-    assert ("basics", "review-article-shape") in {(finding.node_id, finding.code) for finding in refusal}
-    _forbid_child_scans(monkeypatch)
-
-    assert build_review_bundle(graph, report) == bundle
-    assert _review_refusal(container) == refusal
 
 
 def test_runtime_projection_indexes_children_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

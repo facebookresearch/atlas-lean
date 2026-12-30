@@ -158,7 +158,7 @@ private lemma mul_multinomial_add_single (y : ι → ℕ) (i : ι) :
 
 /-- **Shift identity.** Weighting by the count of cell `i` removes one throw:
 `∑_{x : ∑ x = N + 1} xᵢ g(x) P_{N+1}(x) = (N + 1) pᵢ ∑_{y : ∑ y = N} g(y + eᵢ) P_N(y)`. -/
-private lemma sum_mul_multinomialReal_succ (N : ℕ) (p : ι → ℝ) (i : ι) (g : (ι → ℕ) → ℝ) :
+theorem sum_mul_multinomialReal_succ (N : ℕ) (p : ι → ℝ) (i : ι) (g : (ι → ℕ) → ℝ) :
     ∑ x ∈ piAntidiag univ (N + 1), (x i : ℝ) * g x * multinomialReal (N + 1) p x =
       (N + 1) * p i * ∑ y ∈ piAntidiag univ N, g (y + Pi.single i 1) * multinomialReal N p y := by
   have hterm : ∀ y ∈ piAntidiag univ N,

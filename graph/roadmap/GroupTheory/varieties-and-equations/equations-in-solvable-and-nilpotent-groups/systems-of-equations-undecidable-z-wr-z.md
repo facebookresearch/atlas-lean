@@ -23,6 +23,8 @@ By contrast, systems of quadratic equations are decidable in $A \wr \mathbb{Z}$ 
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [A fixed system of Laurent divisibility constraints is undecidable](laurent-divisibility-undecidable.md)
+- [Quotient module](../../../Algebra/modules/quotient-module.md), for equality of classes in the module of Theorem 1.1.
+- [Divisibility in a product of semigroups](../../../Algebra/divisibility-and-gcd/divisibility-in-a-product-of-semigroups.md), for the coordinate divisibility conditions in Theorem 1.1.
 
 ## Expansion
 

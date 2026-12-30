@@ -41,19 +41,30 @@ private theorem exists_l2_isometry (E : Type u) [NormedAddCommGroup E] [InnerPro
   let e := Infinite.natEmbedding ι
   exact ⟨(b.orthonormal.comp e e.injective).orthogonalFamily.linearIsometry⟩
 
--- Inserting c before the scaled shift gives the recurrence z₀ = c, zₙ₊₁ = t zₙ.
--- If t c = c, its only square-summable solution is zero.
-private theorem shift_fixed_eq_zero (z : ℓ²(ℕ, ℝ)) (t c : ℝ) (htc : t * c = c)
+-- Inserting c before the scaled shift gives the recurrence z₀ = c, zₙ₊₁ = t zₙ, so zₙ = tⁿ c.
+-- If c = 0 or |t| ≥ 1, its only square-summable solution is zero.
+private theorem shift_fixed_eq_zero (z : ℓ²(ℕ, ℝ)) (t c : ℝ) (htc : c = 0 ∨ 1 ≤ |t|)
     (hz : z = t • shiftCLM z + lp.single 2 0 c) : z = 0 ∧ c = 0 := by
   have coord (n : ℕ) : z n = t * shiftFun (⇑z) n + (Pi.single 0 c : ℕ → ℝ) n :=
     congrArg (fun y : ℓ²(ℕ, ℝ) => y n) hz
-  have h (n : ℕ) : z n = c := by
+  have h (n : ℕ) : z n = t ^ n * c := by
     induction n with
     | zero => simpa using coord 0
-    | succ n ih => simpa [ih, htc] using coord (n + 1)
-  have hs := (lp.memℓp z).summable (by simp : 0 < (2 : ℝ≥0∞).toReal)
-  have hc : c = 0 := by simpa [h, summable_const_iff] using hs
-  exact ⟨lp.ext (funext fun n => (h n).trans hc), hc⟩
+    | succ n ih => simpa [ih, pow_succ, mul_comm, mul_left_comm, mul_assoc] using coord (n + 1)
+  have hc : c = 0 := by
+    rcases htc with hc | ht
+    · exact hc
+    · by_contra hc
+      have hs := (lp.memℓp z).summable (by simp : 0 < (2 : ℝ≥0∞).toReal)
+      have hle (n : ℕ) : |c| ^ (2 : ℝ≥0∞).toReal ≤ ‖z n‖ ^ (2 : ℝ≥0∞).toReal := by
+        apply Real.rpow_le_rpow (abs_nonneg c) _ (by simp)
+        rw [h n, Real.norm_eq_abs, abs_mul, abs_pow]
+        exact le_mul_of_one_le_left (abs_nonneg c) (one_le_pow₀ ht)
+      have h0 := ge_of_tendsto' hs.tendsto_atTop_zero hle
+      have hpos : 0 < |c| ^ (2 : ℝ≥0∞).toReal :=
+        Real.rpow_pos_of_pos (abs_pos.mpr hc) _
+      linarith
+  exact ⟨lp.ext (funext fun n => by simp [h n, hc]), hc⟩
 
 /--
 **Retraction onto the unit sphere of Hilbert space.** Let $E$ be an infinite-dimensional real
@@ -106,7 +117,11 @@ theorem hilbertBallRetractsOntoSphere :
       rcases le_total (s x) 1 with h | h
       · simp [c, max_eq_right (sub_nonpos.mpr h)]
       · simp [t, min_eq_right h]
-    obtain ⟨hz, hc0⟩ := shift_fixed_eq_zero (p x) (t x) (c x) htc hpv
+    have htc' : c x = 0 ∨ 1 ≤ |t x| := by
+      by_cases h0 : c x = 0
+      · exact Or.inl h0
+      · exact Or.inr (by rw [mul_eq_right₀ h0] at htc; simp [htc])
+    obtain ⟨hz, hc0⟩ := shift_fixed_eq_zero (p x) (t x) (c x) htc' hpv
     have hx0 : x = 0 := by simpa [← hpv, hz] using hx
     norm_num [hx0, c, s] at hc0
   refine ⟨fun x => NormedSpace.normalize (g x), ?_, ?_, ?_⟩

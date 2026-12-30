@@ -61,9 +61,6 @@ private noncomputable def mixW : ℕ → ℝ≥0∞ := fun n => (2 : ℝ≥0∞)
 private lemma mixW_ne_zero (n : ℕ) : mixW n ≠ 0 := by
   simp [mixW, ne_eq, ENNReal.inv_eq_zero]
 
-private lemma mixW_ne_top (n : ℕ) : mixW n ≠ ∞ := by
-  simp [mixW]
-
 private lemma mixW_tsum : ∑' n, mixW n = 1 := by
   have h := ENNReal.tsum_geometric_add_one (2 : ℝ≥0∞)⁻¹
   simp only [mixW]

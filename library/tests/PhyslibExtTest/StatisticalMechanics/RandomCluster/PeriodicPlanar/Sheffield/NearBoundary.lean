@@ -75,6 +75,6 @@ example [Infinite V] (E : PeriodicPlaneEmbedding P) (hconn : P.graph.Connected) 
 
 -- The exhaustion events of the empty set increase to its half-plane connection event.
 example (E : PeriodicPlaneEmbedding P) (r : ℝ) :=
-  E.iUnion_leftBoundaryExhaustionEvent r (S := ∅) Set.finite_empty (Set.empty_subset _)
+  E.iUnion_leftBoundaryExhaustionEvent r (S := ∅) Set.finite_empty
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.NearBoundary

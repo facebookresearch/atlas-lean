@@ -13,9 +13,10 @@ import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 /-!
 # Taylor quotients and vanishing derivatives
 
-The existence criterion is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §4.3,
-Exercise 4.3.6, p. 174. The exact Taylor-coefficient value and the absolute blow-up alternative
-are derived here.
+For a real function $f$ of class $C^{n+1}$ on a closed interval and an interior point $c$,
+the criterion for $f(x)/(x-c)^{n+1}$ to have a finite limit as $x\to c$ is posed as an exercise
+in Jiří Lebl, *Basic Analysis I*, v6.3, §4.3, Exercise 4.3.6, p. 174. The exact Taylor-coefficient
+value and the absolute blow-up alternative are derived here.
 -/
 
 public section
@@ -28,9 +29,9 @@ namespace RealAnalysis
 $C^m$ on $[a,b]$. Suppose $a<c<b$ and $f^{(j)}(c)=0$ for $0\le j<m$, where $f^{(0)}=f$.
 Then $f(x)/(x-c)^m$ tends to $f^{(m)}(c)/m!$ as $x\to c$ through $x\ne c$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.3, Exercise 4.3.6, p. 174, asks for the
-finite-limit existence criterion for a positive exponent. The exact Taylor-coefficient value
-and the case $m=0$ are derived here. -/
+Source: the finite-limit criterion for a positive exponent is posed as an exercise in Jiří Lebl,
+*Basic Analysis I*, v6.3, §4.3, Exercise 4.3.6, p. 174. The exact Taylor-coefficient value and
+the case $m=0$ are derived here. -/
 theorem tendsto_taylorQuotient_of_vanishing {a b c : ℝ} {m : ℕ} {f : ℝ → ℝ}
     (hc : c ∈ Ioo a b) (hf : ContDiffOn ℝ m f (Icc a b))
     (hv : ∀ j < m, iteratedDeriv j f c = 0) :
@@ -63,8 +64,8 @@ theorem tendsto_taylorQuotient_of_vanishing {a b c : ℝ} {m : ℕ} {f : ℝ →
 class $C^m$ on $[a,b]$, and let $a<c<b$. If $f^{(j)}(c)\ne 0$ for some $0\le j<m$, counting
 $f$ as its zeroth derivative, then $|f(x)/(x-c)^m|$ tends to infinity as $x\to c$, $x\ne c$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.3, Exercise 4.3.6, p. 174, asks when the
-quotient with positive exponent has a finite limit. Divergence in absolute value when a
+Source: the finite-limit criterion for a positive exponent is posed as an exercise in Jiří Lebl,
+*Basic Analysis I*, v6.3, §4.3, Exercise 4.3.6, p. 174. Divergence in absolute value when a
 lower derivative does not vanish is proved here. -/
 theorem tendsto_abs_taylorQuotient_atTop {a b c : ℝ} {m : ℕ} {f : ℝ → ℝ}
     (hc : c ∈ Ioo a b) (hf : ContDiffOn ℝ m f (Icc a b))

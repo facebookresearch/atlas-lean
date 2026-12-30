@@ -74,4 +74,5 @@ example {y : EuclideanSpace ℝ (Fin 2)} (hy : y ≠ 0) :
     simp only [zero_mul, add_zero, RCLike.re_to_complex]
     rw [← ofReal_pow, show (-1 : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) = ((-‖x‖ ^ 2 : ℝ) : ℂ) by push_cast; ring,
       exp_ofReal_re]
-  exact FourierTransformExercises.norm_fourier_lt_of_pos hint (fun x ↦ Real.exp_pos _) hy
+  exact FourierTransformExercises.norm_fourier_lt_of_pos hint
+    (ae_of_all _ fun x ↦ Real.exp_pos _) hy

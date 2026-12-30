@@ -8,3 +8,4 @@
 - [Small-ball derivatives of Radon measures](small-ball-derivatives-of-radon-measures/README.md)
 - [Distance to a Lipschitz level set at a point of density one](distance-to-a-lipschitz-level-set-at-density-one.md)
 - [Uniformly locally doubling measures](uniformly-locally-doubling-measures/README.md)
+- [Differentiation of measures along a Vitali family](differentiation-of-measures-along-a-vitali-famil/README.md)

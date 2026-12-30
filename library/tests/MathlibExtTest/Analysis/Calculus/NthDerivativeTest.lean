@@ -20,7 +20,8 @@ so the even case gives a strict local minimum there; the second-derivative test 
 since the second derivative vanishes at `0`. -/
 example : IsStrictLocalMin (fun x : ℝ => x ^ 4) 0 := by
   refine isStrictLocalMin_of_iteratedDeriv_pos (a := -1) (b := 1) (n := 4) (by norm_num)
-    (contDiff_id.pow 4).contDiffOn (by norm_num) (by decide) ?_ ?_
+    (fun m hm => ((contDiff_id.pow 4).differentiable_iteratedDeriv m (n := 4)
+      (by exact_mod_cast hm)).differentiableOn) (by norm_num) (by decide) ?_ ?_
   · intro k hk hk4
     simp
     omega
@@ -29,7 +30,8 @@ example : IsStrictLocalMin (fun x : ℝ => x ^ 4) 0 := by
 /-- `x ↦ -x ^ 4` has a strict local maximum at `0` by the even case. -/
 example : IsStrictLocalMax (fun x : ℝ => -x ^ 4) 0 := by
   refine isStrictLocalMax_of_iteratedDeriv_neg (a := -1) (b := 1) (n := 4) (by norm_num)
-    (contDiff_id.pow 4).neg.contDiffOn (by norm_num) (by decide) ?_ ?_
+    (fun m hm => ((contDiff_id.pow 4).neg.differentiable_iteratedDeriv m (n := 4)
+      (by exact_mod_cast hm)).differentiableOn) (by norm_num) (by decide) ?_ ?_
   · intro k hk hk4
     simp
     omega
@@ -39,7 +41,8 @@ example : IsStrictLocalMax (fun x : ℝ => -x ^ 4) 0 := by
 the odd case says `0` is neither a local minimum nor a local maximum. -/
 example : ¬ IsLocalMin (fun x : ℝ => x ^ 3) 0 ∧ ¬ IsLocalMax (fun x : ℝ => x ^ 3) 0 := by
   refine not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_ne_zero (a := -1) (b := 1) (n := 3)
-    (by norm_num) (contDiff_id.pow 3).contDiffOn (by decide) ?_ ?_
+    (by norm_num) (fun m hm => ((contDiff_id.pow 3).differentiable_iteratedDeriv m (n := 3)
+      (by exact_mod_cast hm)).differentiableOn) (by decide) ?_ ?_
   · intro k hk hk3
     simp
     omega
@@ -48,7 +51,8 @@ example : ¬ IsLocalMin (fun x : ℝ => x ^ 3) 0 ∧ ¬ IsLocalMax (fun x : ℝ 
 /-- The case `n = 1` of the odd test: a nonzero first derivative rules out a local extremum. -/
 example : ¬ IsLocalMin (fun x : ℝ => x) 0 ∧ ¬ IsLocalMax (fun x : ℝ => x) 0 := by
   refine not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_ne_zero (a := -1) (b := 1) (n := 1)
-    (by norm_num) contDiff_id.contDiffOn (by decide) (fun k hk hk1 => by omega) ?_
+    (by norm_num) (fun m hm => (contDiff_id.differentiable_iteratedDeriv m (n := 1)
+      (by exact_mod_cast hm)).differentiableOn) (by decide) (fun k hk hk1 => by omega) ?_
   simp
 
 end MetaMathlibExt

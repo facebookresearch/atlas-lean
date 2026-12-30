@@ -12,6 +12,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic
+import MathlibExt.LinearAlgebra.Matrix.SparseSmith
 
 /-!
 # Integral primitive middle forms and their discriminant groups
@@ -19,186 +20,9 @@ import Mathlib.Tactic
 namespace PrimitiveMiddleForms
 variable {m n l : ℕ}
 open Finset Matrix
-private abbrev Vec (n : ℕ) :=
-  Fin n → ℤ
-
-private abbrev Row (n : ℕ) :=
-  List (Fin n × ℤ)
-
-private abbrev Lin (m n : ℕ) :=
-  Fin m → Row n
-
-private def value (x : Vec n) : Row n → ℤ
-  | [] => 0
-  | (j, c) :: t => c * x j + value x t
-
-private def insert (j : Fin n) (v : ℤ) : Row n → Row n
-  | [] => if v = 0 then [] else [(j, v)]
-  | (k, c) :: t =>
-    if j < k then if v = 0 then (k, c) :: t else (j, v) :: (k, c) :: t
-    else
-      if j = k then if v + c = 0 then t else (k, v + c) :: t else (k, c) :: insert j v t
-
-private lemma valueInsert (x : Vec n) (j : Fin n) (v : ℤ) (t : Row n) :
-    value x (insert j v t) = v * x j + value x t := by
-  induction t with
-  | nil => by_cases h : v = 0 <;> simp [insert, value, h]
-  | cons z t ih =>
-    obtain ⟨k, c⟩ := z; by_cases h : j < k
-    · by_cases e : v = 0 <;> simp [insert, value, h, e]
-    · by_cases e : j = k
-      · subst k; by_cases d : v + c = 0
-        · simp [insert, value, d]; linear_combination -(x j) * d
-        · simp [insert, value, d]; ring
-      · simp only [insert, h, ↓reduceIte, e, value, ih]; ring
-
-private def add : Row n → Row n → Row n
-  | [], t => t
-  | (j, c) :: s, t => insert j c (add s t)
-
-private lemma valueAdd (x : Vec n) (s t : Row n) :
-    value x (add s t) = value x s + value x t := by
-  induction s with
-  | nil => simp [add, value]
-  | cons z s ih => obtain ⟨j, c⟩ := z; simp [add, valueInsert, value, ih, add_assoc]
-
-private def scale (v : ℤ) (s : Row n) : Row n :=
-  if v = 0 then [] else s.map fun z => (z.1, v * z.2)
-
-private lemma valueScale (x : Vec n) (v : ℤ) (s : Row n) :
-    value x (scale v s) = v * value x s := by
-  by_cases hv : v = 0
-  · simp [hv, scale, value]
-  · induction s with
-    | nil => simp [scale, hv, value]
-    | cons z s ih =>
-      obtain ⟨j, c⟩ := z; unfold scale at *
-      simp only [hv, ↓reduceIte] at ih
-      simp only [hv, ↓reduceIte, List.map_cons, value, ih]; ring
-
-private def act (A : Lin m n) (x : Vec n) : Vec m := fun j => value x (A j)
-
-private def comb (B : Lin m n) : Row m → Row n
-  | [] => []
-  | (j, c) :: r => add (scale c (B j)) (comb B r)
-
-private lemma valueComb (x : Vec n) (B : Lin m n) (r : Row m) :
-    value x (comb B r) = value (act B x) r := by
-  induction r with
-  | nil => rfl
-  | cons z r ih => obtain ⟨j, c⟩ := z; simp [value, comb, valueAdd, valueScale, ih, act]
-
-private def prod (A : Lin m n) (B : Lin n l) : Lin m l := fun j => comb B (A j)
-
-private def plus (A B : Lin m n) : Lin m n := fun j => add (A j) (B j)
-
-private def times (t : ℤ) (A : Lin m n) : Lin m n := fun j => scale t (A j)
-
-private def ident (n : ℕ) : Lin n n := fun j => [(j, 1)]
-
-private lemma actProd (A : Lin m n) (B : Lin n l) (x : Vec l) :
-    act (prod A B) x = act A (act B x) :=
-  funext fun j => valueComb x B (A j)
-
-private lemma actPlus (A B : Lin m n) (x : Vec n) :
-    act (plus A B) x = act A x + act B x :=
-  funext fun j => valueAdd x (A j) (B j)
-
-private lemma actTimes (t : ℤ) (A : Lin m n) (x : Vec n) :
-    act (times t A) x = t • act A x :=
-  funext fun j => by rw [act, times, valueScale]; rfl
-
-private lemma actId (x : Vec n) : act (ident n) x = x := by
-  funext j
-  simp [act, ident, value]
-
-private lemma calcAdd (A : Lin m n) (x y : Vec n) : act A (x + y) = act A x + act A y := by
-  funext j; change value (x + y) _ = value x _ + value y _
-  induction A j with
-  | nil => simp [value]
-  | cons a l ih => obtain ⟨k, c⟩ := a; simp only [value, Pi.add_apply, ih]; ring
-
-private lemma calcZ (A : Lin m n) (t : ℤ) (x : Vec n) : act A (t • x) = t • act A x := by
-  funext j; change value (t • x) _ = t * value x _
-  induction A j with
-  | nil => simp [value]
-  | cons z xs ih =>
-    obtain ⟨k, c⟩ := z; rw [value, value, ih]
-    change c * (t * x k) + t * value x xs = _; ring
-
-private def toHom (A : Lin m n) : Vec n →+ Vec m
-    where
-  toFun := act A
-  map_zero' := by have eq := calcZ A 0 (0 : Vec n); simpa only [zero_smul] using eq
-  map_add' := calcAdd A
-
-private lemma valueKronecker (c : Fin n) (s : Row n) :
-    value (fun j => if j = c then 1 else 0) s =
-      s.foldr (fun z a => if z.1 = c then z.2 + a else a) 0 := by
-  induction s with
-  | nil => rfl
-  | cons z s ih => obtain ⟨j, g⟩ := z; by_cases h : j = c <;> simp [value, h, ih]
-
-private lemma valueTotal (v : Vec n) (s : Row n) :
-    value v s = ∑ j : Fin n, value (fun k => if k = j then 1 else 0) s * v j := by
-  induction s with
-  | nil => simp [value]
-  | cons z t ih =>
-    obtain ⟨k, c⟩ := z; simp only [value, add_mul, sum_add_distrib]
-    rw [ih]; congr 1; simp [mul_ite, ite_mul]
-
-private def diagonal (d : Fin n → ℕ) : Lin n n := fun j => [(j, (d j : ℤ))]
-
-private lemma actDiag (d : Fin n → ℕ) (x : Vec n) (j : Fin n) :
-    act (diagonal d) x j = (d j : ℤ) * x j := by simp [act, diagonal, value]
-
-private def isSmith (a n : ℕ) (B : Lin n n) (G : Lin n a) (C : Lin n n) (H : Lin n a)
-    (S : Lin a n) (V Vi W Wi : Lin n n) (ds : Fin n → ℕ) : Prop :=
-  G = prod B (prod C H) ∧
-    prod G S = prod B C ∧
-      prod V Vi = ident n ∧
-        prod Vi V = ident n ∧
-          prod W Wi = ident n ∧ prod Wi W = ident n ∧ prod (prod V C) W = diagonal ds
-
-private def diagHom (V : Lin n n) (ds : Fin n → ℕ) : Vec n →+ (∀ j : Fin n, ZMod (ds j))
-    where
-  toFun x := fun j => (act V x j : ZMod (ds j))
-  map_zero' := by
-    funext j; have z := congrFun (toHom V).map_zero j
-    change act V 0 j = 0 at z; change (act V 0 j : ZMod (ds j)) = 0; rw [z, Int.cast_zero]
-  map_add' x
-    y := by
-    funext j; change (act V (x + y) j : ZMod (ds j)) = _
-    rw [calcAdd, Pi.add_apply, Int.cast_add]; rfl
-
-private lemma smithExact {a n : ℕ} (B : Lin n n) (G : Lin n a) (C : Lin n n) (H : Lin n a)
-    (S : Lin a n) (V Vi W Wi : Lin n n) (ds : Fin n → ℕ)
-    (inj : Function.Injective (act B)) (h : isSmith a n B G C H S V Vi W Wi ds) :
-    let f := diagHom V ds
-    Function.Surjective f ∧ ∀ x : Vec n, f x = 0 ↔ ∃ z : Vec a, act G z = act B x := by
-  obtain ⟨g1, g2, v1, v2, w1, _, d⟩ := h; dsimp only; constructor
-  · intro y; let x : Vec n := fun j => ZMod.cast (y j); refine ⟨act Vi x, ?_⟩; funext j
-    change (act V (act Vi x) j : ZMod (ds j)) = y j; rw [← actProd, v1, actId]
-    exact ZMod.intCast_zmod_cast _
-  · intro x; constructor
-    · intro z
-      have div (j : Fin n) : (ds j : ℤ) ∣ act V x j :=
-        (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp (congrFun z j)
-      choose u hu using div
-      have hu' : act V x = act (diagonal ds) u := by funext j; rw [actDiag, hu]
-      rw [← d, actProd, actProd] at hu'; have eq := congrArg (act Vi) hu'
-      rw [← actProd Vi V, ← actProd Vi V, v2, actId, actId] at eq
-      exact ⟨act S (act W u), by rw [← actProd, g2, actProd, ← eq]⟩
-    · rintro ⟨u, hu⟩; rw [g1, actProd, actProd] at hu; have eq := inj hu; rw [← eq]
-      funext j; change (act V (act C (act H u)) j : ZMod (ds j)) = 0
-      let y := act H u; have yy : y = act W (act Wi y) := by rw [← actProd, w1, actId]
-      have e : act V (act C y) = act (diagonal ds) (act Wi y) := by
-        rw [← d, actProd, actProd, ← yy]
-      rw [show act V (act C (act H u)) = act (diagonal ds) (act Wi y) from e, actDiag,
-        Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul]
-
-private def mat (M : Lin m n) : Matrix (Fin m) (Fin n) ℤ := fun r c =>
-  value (fun j => if j = c then 1 else 0) (M r)
+open SparseSmith.Internal (Vec Lin act prod plus times ident actProd actPlus actTimes actId toHom
+  valueTotal mat isSmithWith smithExact)
+open SparseSmith.Internal.KeepZeros (diagonal actDiag isSmith)
 
 private lemma asMatrix (M : Lin m n) (v : Vec n) : mat M *ᵥ v = act M v :=
   funext fun r => (valueTotal v (M r)).symm
@@ -1409,7 +1233,7 @@ private def cert (i : I) : Prop :=
                 (W i) (Wi i) (orders i)
 
 private instance instCert (i : I) : Decidable (cert i) := by
-  unfold cert isSmith
+  unfold cert isSmith isSmithWith
   repeat'
     first
     | exact inferInstance
@@ -2333,7 +2157,7 @@ private lemma disc (i : I) :
         ∀ x, f x = 0 ↔ ∃ y : Vec 42, ((mat (B i))ᵀ * cup * mat (B i)) *ᵥ y = x := by
   have inj : Function.Injective (act (ident 42)) := fun _ _ h => by
     simpa only [actId] using h
-  have z := smithExact _ _ _ _ _ _ _ _ _ _ inj (checked i).2.2.2.2.2.2
+  have z := smithExact (@diagonal) actDiag _ _ _ _ _ _ _ _ _ _ inj (checked i).2.2.2.2.2.2
   refine ⟨_, z.1, ?_⟩; intro x; rw [gramMatrix]; simp only [asMatrix]
   simpa only [actId] using z.2 x
 

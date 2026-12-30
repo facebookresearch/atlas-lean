@@ -59,16 +59,15 @@ private theorem chain_suffix_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c) 
     (chainGenerator a b c hab hbc).suffix (0 : Fin 1) = directGenerator b c hbc :=
   generator_eq_of_vertices (funext fun j => by fin_cases j <;> rfl)
 
-private theorem chain_face_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c)
-    (hac : a < c) :
-    (chainGenerator a b c hab hbc).face (0 : Fin 1) = directGenerator a c hac :=
+private theorem chain_face_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
+    (chainGenerator a b c hab hbc).face (0 : Fin 1) = directGenerator a c (hab.trans hbc) :=
   generator_eq_of_vertices (funext fun j => by fin_cases j <;> rfl)
 
 private theorem chain_cell_eq {k : Type u} [Field k] (R : CoherentIndexModel k GridIndex)
-    (a b c : GridIndex) (hab : a < b) (hbc : b < c) (hac : a < c) :
+    (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
     dgDifferential k (-((1 : ℕ) : ℤ)) (R.cell (chainGenerator a b c hab hbc)) =
       degreeCast (dgHomComplex k (R.objects.symm a) (R.objects.symm c)) (by omega)
-        (R.cell (directGenerator a c hac)) -
+        (R.cell (directGenerator a c (hab.trans hbc))) -
       dgComp k (p := 0) (q := 0) (n := 0)
         (R.cell (directGenerator a b hab)) (R.cell (directGenerator b c hbc)) (zero_add 0) := by
   have hcell : dgDifferential k (-((1 : ℕ) : ℤ)) (R.cell (chainGenerator a b c hab hbc)) =
@@ -88,17 +87,17 @@ private theorem chain_cell_eq {k : Type u} [Field k] (R : CoherentIndexModel k G
     rw [chain_suffix_eq]
     rfl
   have hface : R.cell ((chainGenerator a b c hab hbc).face (0 : Fin 1)) =
-      R.cell (directGenerator a c hac) := by
-    rw [chain_face_eq _ _ _ _ _ hac]
+      R.cell (directGenerator a c (hab.trans hbc)) := by
+    rw [chain_face_eq _ _ _ _ _]
   rw [hface, hpre, hsuf]
   rfl
 
 private theorem cochain_chain_eq {k : Type u} [Field k] (R : CoherentIndexModel k GridIndex)
     (C : DGCat k) (Q : CoherentDiagram R C) (nodes : GridIndex → DGDerivedModules k C)
     (eq : ∀ q : GridIndex, Q.toEnrichedFunctor.obj (R.objects.symm q) = (nodes q).obj)
-    (a b c : GridIndex) (hab : a < b) (hbc : b < c) (hac : a < c) :
+    (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
     dgDifferential k (-1) (cochainAtNodes Q nodes eq (chainGenerator a b c hab hbc)) =
-      moduleCycle (arrowAtNodes Q nodes eq a c hac) -
+      moduleCycle (arrowAtNodes Q nodes eq a c (hab.trans hbc)) -
         moduleCycle (arrowAtNodes Q nodes eq a b hab ≫ arrowAtNodes Q nodes eq b c hbc) := by
   have hcomp : ∀ {M N P : RightModule k C} (f : M ⟶ N) (g : N ⟶ P),
       moduleCycle (f ≫ g) =
@@ -205,7 +204,7 @@ private theorem cochain_chain_eq {k : Type u} [Field k] (R : CoherentIndexModel 
     have hdg := Q.toEnrichedFunctor.dgMap_dgDifferential
       (R.cell (chainGenerator a b c hab hbc))
     simpa only [Int.cast_ofNat_Int, Int.reduceNeg, Int.reduceAdd] using hdg.symm
-  rw [hcochain, chain_cell_eq R a b c hab hbc hac]
+  rw [hcochain, chain_cell_eq R a b c hab hbc]
   have hdeg : ∀ (x : DGHom k 0 (R.objects.symm a) (R.objects.symm c)),
       Q.toEnrichedFunctor.dgMap 0
         (degreeCast (dgHomComplex k (R.objects.symm a) (R.objects.symm c)) (by omega) x) =
@@ -216,7 +215,7 @@ private theorem cochain_chain_eq {k : Type u} [Field k] (R : CoherentIndexModel 
   simp only [EnrichedFunctor.dgMap_dgComp]
   rw [hdeg]
   simp only [sub_eq_add_neg, dgComp_add, dgComp_neg, add_dgComp, neg_dgComp]
-  rw [← harrow a c hac, ← harrow_comp a b c hab hbc]
+  rw [← harrow a c (hab.trans hbc), ← harrow_comp a b c hab hbc]
 
 /-- The square's degree -1 cell is the signed difference of its two native chain cells. -/
 public theorem dg_coherent_grid_square (k : Type u) [Field k]
@@ -227,11 +226,10 @@ public theorem dg_coherent_grid_square (k : Type u) [Field k]
   refine ⟨?_⟩
   unfold squareCell
   rw [map_sub]
-  have hac : s.topLeft < s.bottomRight := lt_trans s.left_lt s.bottom_lt
   rw [cochain_chain_eq R C Q nodes eq s.topLeft s.bottomLeft s.bottomRight
-    s.left_lt s.bottom_lt hac]
+    s.left_lt s.bottom_lt]
   rw [cochain_chain_eq R C Q nodes eq s.topLeft s.topRight s.bottomRight
-    s.top_lt s.right_lt hac]
+    s.top_lt s.right_lt]
   abel
 
 end WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted

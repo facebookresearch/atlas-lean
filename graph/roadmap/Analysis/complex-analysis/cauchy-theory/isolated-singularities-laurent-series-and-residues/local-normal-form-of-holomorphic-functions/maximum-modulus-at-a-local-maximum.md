@@ -9,7 +9,7 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the region.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the modulus is the usual norm on $\mathbb C$.
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): open discs in the complex plane.
-- [Weak and strong relative extrema on a plane region](relative-extrema-on-a-plane-region.md): the weak relative maximum condition.
+- [Weak relative extrema on a plane region](weak-relative-extrema-on-a-plane-region.md): the weak relative maximum condition.
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.4, pp. 127–128; §8.4, Exercise 8.4.35, p. 136; §2.2, Proposition 2.2.5, p. 27.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.4, pp. 127–128; §8.4, Exercise 8.4.35, p. 136; §2.2, Proposition 2.2.5, p. 27 (not read; unverified).
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 3.3.6 and proof, p. 77 (a local maximum forces constancy); proof of Theorem 7.1.11, p. 170 (a nonconstant holomorphic map cannot have its real part maximized at the centre of a disc).
 
 ## Related topics

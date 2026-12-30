@@ -144,8 +144,8 @@ def theta (δ : ℝ) : EReal := sSup (conditionalPointValues δ)
 $u : (\mathbb{R}/2\pi\mathbb{Z})^2 \to \mathbb{R}$, the frequency ratio is the Laplacian energy
 of $u$ divided by the gradient energy of $u$.
 
-Applications assume positive gradient energy; when the gradient energy is $0$, the quotient is
-taken to be $0$. -/
+When the gradient energy is $0$, the quotient is taken to be $0$; so a frequency ratio of at
+least $1$ forces positive gradient energy. -/
 def frequencyRatio (u : C(Torus, ℝ)) : ℝ := laplaceEnergy u / gradientEnergy u
 
 /-- **Logarithmic remainder.** For real $\delta$, the remainder is the extended real number
@@ -177,12 +177,17 @@ def sharpRemainderValue : EReal := sSup sharpRemainderValues
 
 /-- **Uniform logarithmic remainder bound.** For a real constant $L$, the bound with constant $L$
 holds when, for every continuous $u : \mathbb{T}^2 \to \mathbb{R}$ on the torus
-$\mathbb{T}^2 = (\mathbb{R}/2\pi\mathbb{Z})^2$ that has mean zero and lies in $H^2$, has positive
-gradient energy $E(u)$, and, writing $\Delta(u)$ for its Laplace energy, has frequency ratio
+$\mathbb{T}^2 = (\mathbb{R}/2\pi\mathbb{Z})^2$ that has mean zero and, writing $E(u)$ for its
+gradient energy and $\Delta(u)$ for its Laplace energy, has frequency ratio
 $\Lambda(u) = \Delta(u)/E(u) \ge 1$, every point $x$ of the torus satisfies
-$u(x)^2 \le \frac{E(u)}{4\pi}\bigl(\log \Lambda(u) + \log(1 + \log \Lambda(u)) + L\bigr)$. -/
+$u(x)^2 \le \frac{E(u)}{4\pi}\bigl(\log \Lambda(u) + \log(1 + \log \Lambda(u)) + L\bigr)$.
+
+The condition $\Lambda(u) \ge 1$ already forces $E(u) > 0$ and $u \in H^2$, because the ratio is
+taken to be $0$ when $E(u) = 0$ and the Laplace energy is taken to be $0$ when its series
+diverges. So the bound for zero-mean $H^2$ functions with positive gradient energy is this same
+bound, not a weaker one. -/
 def UniformRemainderBound (L : ℝ) : Prop :=
-  ∀ u : C(Torus, ℝ), IsZeroMeanH2 u → 0 < gradientEnergy u → 1 ≤ frequencyRatio u →
+  ∀ u : C(Torus, ℝ), mean u = 0 → 1 ≤ frequencyRatio u →
     ∀ x : Torus, (u x) ^ 2 ≤ gradientEnergy u / (4 * Real.pi) *
       (Real.log (frequencyRatio u) + Real.log (1 + Real.log (frequencyRatio u)) + L)
 

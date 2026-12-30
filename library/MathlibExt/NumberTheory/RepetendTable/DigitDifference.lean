@@ -44,14 +44,17 @@ The order hypothesis excludes $i=0$ and does not require $j>0$.
 namespace MetaMathlibExt
 
 set_option linter.unusedVariables false in
-/-- **Differences of repetend digits.** Let $n \ge 1$ and $b$ be natural numbers with
-$\gcd(b, n) = 1$. For $x, j \ge 0$ put $b_x = b^x \bmod n$ and
+/-- **Differences of repetend digits.** Let $n \ge 1$ and $b$ be natural numbers (no coprimality
+$\gcd(b, n) = 1$ is needed). For $x, j \ge 0$ put $b_x = b^x \bmod n$ and
 $r_{x,j} = \lfloor b_x^{j+1}/n \rfloor \bmod b_x$. Then for all natural numbers $y, m, d, e$,
 $$n (r_{ym,e} - r_{y,d}) = b_{ym} b_{yme} - b_{ym(e+1)} - b_y b_{yd} + b_{y(d+1)}.$$
 
+Booth and Horton (Lemma 7) assume $\gcd(b, n) = 1$; the identity for arbitrary natural $b$ is
+derived here.
+
 Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
 Article A26, Lemma 7 (`integers-2025-A26-lem-7`). -/
-public theorem repetend_digit_sub_eq (n b y m d e : ℕ) (hn : 0 < n) (hb : Nat.Coprime b n) :
+public theorem repetend_digit_sub_eq (n b y m d e : ℕ) (hn : 0 < n) :
     let r : ℕ → ℕ → ℕ := fun x j => (b ^ x % n) ^ (j + 1) / n % (b ^ x % n)
     (n : ℤ) * ((r (y * m) e : ℤ) - r y d) =
       ((b ^ (y * m) % n : ℕ) : ℤ) * (b ^ (y * m * e) % n : ℕ) -
@@ -209,7 +212,7 @@ public theorem repetend_digit_sub_mem_zero_n (p i j B d e : ℕ) (f : ℤ) (hp :
       exact he₀ hmod
     simpa only [Nat.mod_eq_of_lt hlt] using hmod
   have hD : D = B + (B ^ (d + 1) % n : ℕ) - (B ^ (e + 1) % n : ℕ) := by
-    have h := repetend_digit_sub_eq n B 1 1 d e hn ((ZMod.isUnit_iff_coprime B n).1 hBu)
+    have h := repetend_digit_sub_eq n B 1 1 d e hn
     have hBn' : B < n := hBn
     simp only [Nat.mul_one, Nat.one_mul, pow_one, Nat.mod_eq_of_lt hBn', hres, Nat.cast_add,
       Nat.cast_one] at h

@@ -17,6 +17,10 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Concrete von Neumann algebras](../../../concrete-von-neumann-algebras/a-star-subalgebra-equal-to-its-double-commutant.md)
+- [Ultrafilters](../../../../../../Order/filters/filter-bases/ultrafilters/ultrafilters.md) on $\mathbb N$ extending the [cofinite filter](../../../../../../Order/filters/filter-bases/the-cofinite-filter/the-cofinite-filter.md)
+- [Uniform tracial quotient](../../../../traces-finiteness-and-regularity/strict-comparison-and-jiang-su-absorption/uniform-tracial-quotient-and-trace-splitting.md) for the singleton family consisting of the normalized trace of $N$
+- [Finite matrix projections](../../../../projections-and-k-theory/finite-matrix-star-projections/matrix-projection.md) over $N^{\mathcal U}$ and [compression by a projection](../../../isomorphism-of-free-group-factors/compression.md) for the amplification
 
 ## Proof depends on
 
@@ -25,6 +29,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 ## Expansion
 
 Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+Spell out the II$_1$ factor conditions and verify them for the tracial ultrapower with its induced trace. For each $t>0$, specify the trace condition on the matrix projection defining $(N^{\mathcal U})^t$ and the normalization of the corner trace. Prove existence of such a projection and independence of the tracial isomorphism class from the matrix size and projection chosen.
 
 ## Sources
 

@@ -72,7 +72,7 @@ example : ∃ a d : ℤ, 0 < d ∧
     (({-3, -1, 1, 3, 5} : Finset ℤ) : Set ℤ).IsAPOfLengthWith 5 a d := by
   let A : Finset ℤ := {-3, -1, 1, 3, 5}
   have hc : A.card = 5 := by decide
-  have ht := (card_restrictedSumset_ge_and_eq_iff_ap 2 A (by decide) (by decide) (by decide)).2
+  have ht := (card_restrictedSumset_ge_and_eq_iff_ap 2 A (by decide) (by decide)).2
     (by decide) (by decide) (by decide)
   rw [hc] at ht
   apply ht.mp
@@ -91,7 +91,7 @@ example :
   have hc : A.card = 5 := by decide
   calc
     (1 : ℤ) = (5 : ℤ) * A.card - (5 : ℤ) ^ 2 + 1 := by rw [hc]; decide
-    _ ≤ _ := (card_restrictedSumset_ge_and_eq_iff_ap 5 A (by decide) (by decide) (by decide)).1
+    _ ≤ _ := (card_restrictedSumset_ge_and_eq_iff_ap 5 A (by decide) (by decide)).1
 
 -- Independently enumerate triple sums for the same step-two progression.
 example : (({-3, -1, 1, 3, 5} : Finset ℤ).powersetCard 3).image (fun B ↦ ∑ x ∈ B, x) =
@@ -105,7 +105,7 @@ example :
   have hc : A.card = 5 := by decide
   have hap : (A : Set ℤ).IsAPOfLengthWith 5 (-3) 2 :=
     isAPOfLengthWith_of_image_eq A (-3) 2 (by decide)
-  have ht := (card_restrictedSumset_ge_and_eq_iff_ap 3 A (by decide) (by decide) (by decide)).2
+  have ht := (card_restrictedSumset_ge_and_eq_iff_ap 3 A (by decide) (by decide)).2
     (by decide) (by decide) (by decide)
   rw [hc] at ht
   calc

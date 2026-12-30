@@ -44,6 +44,7 @@ Break Milnor's proof into: (1) definition of the dual coaction $\lambda^* \colon
 - [The mod-p Steenrod algebra](steenrod-algebra.md)
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
+- [Natural-number dimension of the dual space](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/natural-number-dimension-of-the-dual.md)
 
 ## Sources
 

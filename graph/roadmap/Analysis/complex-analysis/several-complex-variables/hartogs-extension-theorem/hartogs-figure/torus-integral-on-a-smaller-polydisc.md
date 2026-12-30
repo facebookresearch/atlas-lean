@@ -15,10 +15,12 @@ This function is holomorphic on $(c\mathbb D)^m\times\mathbb D^k$. It equals $f$
 
 - [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../../cauchy-theory/the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md): apply the one-variable formula on successive circles with $w$ fixed in the inner block.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): continue equality from the inner block to the connected overlap.
+- [Conjugate differentiation under a product contour integral](conjugate-differentiation-under-a-product-contour-integral.md): pass conjugate derivatives in the shell and parameter variables through the fixed torus integral.
 
 ## Expansion
 
-Attach the holomorphic dependence under the product contour integral in the shell and parameter variables in the proof of Theorem 2.1.4, pp. 49–50.
+
+The product-contour Leibniz rule gives $C^1$ regularity and passes conjugate derivatives under the fixed torus integral once its hypotheses are verified. For the application in the proof of Theorem 2.1.4, pp. 49–50, check that the full integrand $f(\xi,w)/\prod_{j=1}^m(\xi_j-z_j)$ and its first real partial derivatives in $(z,w)$ are jointly continuous on $\Gamma_c\times((c\mathbb D)^m\times\mathbb D^k)$. Verify that the integrand's conjugate derivatives vanish in both $z$ and $w$, then apply the $C^1$ Cauchy–Riemann criterion to conclude that $F_c$ is holomorphic.
 
 ## Sources
 

@@ -9,6 +9,7 @@
 - [Tame inertia away from three for a representation matching the curve](tame-inertia-away-from-three-for-matching-traces.md)
 - [A nonzero inertia-fixed point forces an inertia image of order two](inertia-image-at-three-from-a-fixed-point.md)
 - [A section of reduction for two-by-two matrices over the field of three elements](explicit-section-of-reduction-modulo-three.md)
+- [The characteristic-zero lift of a surjective mod-three representation](characteristic-zero-lift-of-a-surjective-mod-three-representation.md)
 - [Weight-one traces at a level free of prime cubes away from three](weight-one-traces-at-a-tame-level.md)
 - [Weight-one traces with exactly one factor of three in the level](weight-one-traces-with-one-factor-of-three.md)
 - [Integral Fourier expansions span the weight-two cusp forms](integral-spanning-in-weight-two.md)
@@ -18,4 +19,5 @@
 - [Modularity lifting at three with a conditional inertia constraint](modularity-lifting-at-three-with-an-inertia-condition.md)
 - [Modularity lifting at three or five when the residual level is not divisible by the square of the residual prime](modularity-lifting-at-three-or-five-with-nonsquare-residual-level.md)
 - [Trace-matching modularity of a semistable integral model](trace-matching-modularity-of-semistable-integral-models.md)
+- [Isomorphic torsion and congruences of Frobenius traces](isomorphic-torsion-and-congruences-of-frobenius-traces.md)
 - [A semistable 3–5 switch by congruence of traces](semistable-three-five-switch-by-trace-congruence.md)

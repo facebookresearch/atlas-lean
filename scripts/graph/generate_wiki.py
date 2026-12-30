@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
-# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# The autoform engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
 # installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
 # leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
 # folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.
@@ -2177,7 +2177,7 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
-    # autoform/'s Lean files are AutoformBot's test fixtures, not part of the wiki.
+    # autoform/'s Lean files are autoform's test fixtures, not part of the wiki.
     index = index or index_project(ROOT, exclude_roots=("autoform",))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.

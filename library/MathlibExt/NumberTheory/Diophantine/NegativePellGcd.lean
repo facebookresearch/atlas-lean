@@ -75,18 +75,19 @@ private theorem gcd_eq_one_of_dvd {a b : ℤ} {n : ℕ}
 
 end negPell_gcd_eq_one
 
--- Once `x² - d y² = -1` is solvable, the norm identity gives both equalities for every `d` and
--- every `n`, so the hypotheses `1 < d` and `0 < n` of the statement are not used by the proof.
-set_option linter.unusedVariables false in
-/-- **Coprimality of the negative Pell sequences.** Let $d > 1$ be a natural number such that
+/-- **Coprimality of the negative Pell sequences.** Let $d$ be a natural number such that
 $x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural numbers with
-least positive $Y$, and define integers $f_n, g_n$ by $(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$.
-Then for every $n > 0$, $\gcd(d, f_n) = 1$ and $\gcd(f_n, g_n) = 1$.
+least positive $Y$, and define integers $f_n, g_n$ uniquely by $(X + Yt)^n = f_n + g_n t$ in
+$\mathbb{Z}[t]/(t^2 - d)$ (coinciding with $(X + Y\sqrt{d})^n$ for nonsquare $d$, and unambiguous
+at $d = 1$).
+Then for every natural number $n$, $\gcd(d, f_n) = 1$ and $\gcd(f_n, g_n) = 1$.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(a) (`integers-2024-A111-thm-11`). -/
-theorem negPell_gcd_eq_one (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) (hn : 0 < n) :
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(a) (`integers-2024-A111-thm-11`).
+The source assumes $d > 1$ square-free and $n > 0$; the cases $d \le 1$, $d$ not square-free,
+and $n = 0$ are derived here. -/
+theorem negPell_gcd_eq_one (d : ℕ)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) :
     Int.gcd d (negPellF d n) = 1 ∧ Int.gcd (negPellF d n) (negPellG d n) = 1 := by
   have hnorm := negPell_gcd_eq_one.norm (negPell_gcd_eq_one.fund hneg) n
   refine ⟨negPell_gcd_eq_one.gcd_eq_one_of_dvd (n := n) ?_,

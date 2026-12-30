@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/bottom-up-runs-and-languages/is-run.md"}], "id": "af_d21f0d66e0b57f4b5b03d748", "object": [{"location": {"declaration": "Cslib.Automata.BottomUpTreeAutomaton.IsRun"}}]}

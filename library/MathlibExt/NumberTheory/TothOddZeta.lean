@@ -73,9 +73,9 @@ public theorem bernoulli_eval_quarter_eq_chapter5EulerEven (k : ℕ) :
 
 namespace hurwitzZeta_three_quarters_two_mul_add_one
 
-private noncomputable def term (s n : ℕ) : ℝ := 1 / (n : ℝ) ^ s
+@[expose] public noncomputable def term (s n : ℕ) : ℝ := 1 / (n : ℝ) ^ s
 
-private noncomputable def progression (s r : ℕ) : ℝ := ∑' n, term s (4 * n + r)
+@[expose] public noncomputable def progression (s r : ℕ) : ℝ := ∑' n, term s (4 * n + r)
 
 private lemma summable_progression {s : ℕ} (hs : 1 < s) (r : ℕ) :
     Summable (fun n => term s (4 * n + r)) :=
@@ -128,7 +128,7 @@ private lemma sine_sum {s : ℕ} (hs : 1 < s) :
   simpa only [zero_add, sub_eq_add_neg] using
     (HasSum.even_add_odd (f := f) (hasSum_zero.congr_fun h₀) ho)
 
-private lemma odd_difference (k : ℕ) (hk : 1 ≤ k) :
+public lemma odd_difference (k : ℕ) (hk : 1 ≤ k) :
     progression (2 * k + 1) 1 - progression (2 * k + 1) 3 =
       Real.pi ^ (2 * k + 1) * (|chapter5EulerEven k| : ℤ) /
         (2 * 2 ^ (2 * k + 1) * (2 * k).factorial) := by

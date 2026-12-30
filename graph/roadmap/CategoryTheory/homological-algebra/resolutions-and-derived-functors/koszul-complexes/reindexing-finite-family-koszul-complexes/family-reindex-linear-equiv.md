@@ -1,4 +1,4 @@
 # Family Reindex Linear Equiv
 
-Reindex a finite free coefficient module along an equivalence of its
-index type.
+Over a semiring R, reindex the coordinate module of R-valued families
+along an equivalence of their index types.

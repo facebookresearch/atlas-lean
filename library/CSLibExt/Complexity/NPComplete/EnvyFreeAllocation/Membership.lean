@@ -17,9 +17,9 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import MathlibExt.Computability.BinaryNatEncoding
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -55,6 +55,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.EnvyFreeAllocation
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolynomialEncoding (PolyRaw)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
+  (length_bitEncode_bits polyIsEmpty polyIte polyNotB)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyDecode polyLengthLe)
 open Computability (decodeNat encodeNat)
 open Cslib.Complexity.Karp (encodeSS)
@@ -65,78 +68,21 @@ open Cslib.Complexity.FramedCNF (normalizeNat)
 
 -- The identity map is polynomial-time.
 public theorem polyId : IsPolyTime (fun x : List Bool => x) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private theorem polyPairOf {f g : List Bool → List Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
+  Cslib.Complexity.PolynomialEncoding.polyId
 
 -- The bit-string encoding of an appended bit string.
 public theorem bitEncode_bits_append (x y : List Bool) :
-    bitEncode (x ++ y) = bitEncode x ++ bitEncode y := by
-  change (((x ++ y).map bitEncode).map delimit).flatten =
-    ((x.map bitEncode).map delimit).flatten ++ ((y.map bitEncode).map delimit).flatten
-  simp
-
-private theorem length_bitEncode_bits (x : List Bool) : (bitEncode x).length = 3 * x.length := by
-  change (((x.map bitEncode).map delimit).flatten).length = _
-  induction x with
-  | nil => rfl
-  | cons b x ih =>
-    simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit,
-      List.length_cons] at ih ⊢
-    change 2 * 1 + 1 + _ = _
-    omega
+    bitEncode (x ++ y) = bitEncode x ++ bitEncode y :=
+  PolyRaw.encode_append x y
 
 -- Framing the first part of a pair of bit strings and appending the second is polynomial-time.
-public theorem polyToRaw : IsPolyTime (fun q : List Bool × List Bool => delimit q.1 ++ q.2) := by
-  have hc : IsPolyTime (fun q : List Bool × List Bool => q.1 ++ q.2) := by
-    apply polyEncoded (polyField true true)
-    rintro ⟨x, y⟩
-    change field true true (delimit (bitEncode x) ++ bitEncode y) = bitEncode (x ++ y)
-    rw [field_delimit, bitEncode_bits_append]
-    simp
-  exact polyDelimit.map_fst.comp hc
-
-private def gateStep : Option Bool → Bool → Option Bool × List Bool
-  | none, c => (some c, [])
-  | some g, c => (some g, if g then [c] else [])
-
-/-- The tail of `b :: l` when `b` is true, and the empty string otherwise. -/
-private def gate : List Bool → List Bool := scan gateStep (fun _ => []) none
-
-private theorem gate_cons (b : Bool) (l : List Bool) : gate (b :: l) = if b then l else [] := by
-  have keep : ∀ (g : Bool) (l : List Bool),
-      scan gateStep (fun _ => []) (some g) l = if g then l else [] := by
-    intro g l
-    induction l with
-    | nil => cases g <;> rfl
-    | cons c l ih => cases g <;> simp_all [scan, gateStep]
-  simp [gate, scan, gateStep, keep]
-
-private theorem polyIte {p : List Bool → Bool} {f : List Bool → List Bool}
-    (hp : IsPolyTime p) (hf : IsPolyTime f) :
-    IsPolyTime (fun s => if p s then f s else []) := by
-  convert (polyAppend (hp.comp isPolyTime_singleton) hf).comp
-    (polyScan gateStep (fun _ => []) none) using 1
-  funext s
-  exact (gate_cons (p s) (f s)).symm
+public theorem polyToRaw : IsPolyTime (fun q : List Bool × List Bool => delimit q.1 ++ q.2) :=
+  (PolyRaw.append (PolyRaw.fst.comp (PolyRaw.of_bits polyDelimit)) PolyRaw.snd).isPolyTime
 
 -- The conjunction of two polynomial-time tests is polynomial-time.
 public theorem polyAnd {p q : List Bool → Bool} (hp : IsPolyTime p) (hq : IsPolyTime q) :
     IsPolyTime (fun s => p s && q s) :=
   IsPolyTime.combine Bool.and hp hq
-
-private theorem polyNot {p : List Bool → Bool} (hp : IsPolyTime p) :
-    IsPolyTime (fun s => !p s) :=
-  IsPolyTime.combine (fun a _ => !a) hp hp
-
-private theorem polyIf {p : List Bool → Bool} {f g : List Bool → List Bool}
-    (hp : IsPolyTime p) (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun s => if p s then f s else g s) := by
-  convert polyAppend (polyIte hp hf) (polyIte (polyNot hp) hg) using 1
-  funext s
-  cases p s <;> simp
 
 -- A scan that emits nothing before its end computes a left fold.
 public theorem scan_silent {Q : Type} (step : Q → Bool → Q) (fin : Q → List Bool) :
@@ -152,18 +98,6 @@ public theorem polyFold {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : 
       fun s => bitEncode (out (s.foldl step q₀)) := funext (scan_silent step _ q₀)
   exact h ▸ polyScan _ _ _
 
-private def nonemptyStep (_ _ : Bool) : Bool := true
-
-private theorem polyIsEmpty : IsPolyTime (fun s : List Bool => s.isEmpty) := by
-  have h : ∀ (q : Bool) (s : List Bool), s.foldl nonemptyStep q = (q || !s.isEmpty) := by
-    intro q s
-    induction s generalizing q with
-    | nil => simp
-    | cons b s ih => simp [ih, nonemptyStep]
-  convert polyFold nonemptyStep false (fun q => !q) using 1
-  funext s
-  simp [h]
-
 /-! ### Guarded steps -/
 
 -- Apply `f` when `go` holds and `f` lengthens its input by at most two bits; otherwise keep the
@@ -175,7 +109,7 @@ public def guard (go : List Bool → Bool) (f : List Bool → List Bool) (s : Li
 -- A guarded step of polynomial-time maps is polynomial-time.
 public theorem polyGuard {go : List Bool → Bool} {f : List Bool → List Bool}
     (hgo : IsPolyTime go) (hf : IsPolyTime f) : IsPolyTime (guard go f) :=
-  polyIf (polyAnd hgo ((polyPairOf (polyAppend polyId (polyConst [false, false])) hf).comp
+  polyIte (polyAnd hgo ((polyPair (polyAppend polyId (polyConst [false, false])) hf).comp
     polyLengthLe)) hf polyId
 
 -- A guarded step lengthens its input by at most two bits.
@@ -546,7 +480,7 @@ private def cntOK (mT L : List Bool) : Bool :=
 
 private theorem polyCntOK {a b : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) : IsPolyTime (fun s => cntOK (a s) (b s)) :=
-  (polyPairOf (polyAppend ha (hb.comp (polyBlocks _ _ _))) (hb.comp (polyBlocks _ _ _))).comp
+  (polyPair (polyAppend ha (hb.comp (polyBlocks _ _ _))) (hb.comp (polyBlocks _ _ _))).comp
     Cslib.Complexity.Karp.isPolyTime_ssCheck
 
 private theorem cntOK_frames (m : ℕ) (ps : List (List Bool)) :
@@ -601,7 +535,7 @@ private def qOK (tgt rowN dR T : List Bool) : Bool :=
 private theorem polyQOK {a b c d : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) (hd : IsPolyTime d) :
     IsPolyTime (fun s => qOK (a s) (b s) (c s) (d s)) :=
-  (polyPairOf (polyAppend ha (polyAppend hb
+  (polyPair (polyAppend ha (polyAppend hb
     ((hc.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp
       polyDelimit))) (polyAppend hd (polyConst [true]))).comp
     Cslib.Complexity.Karp.isPolyTime_ssCheck
@@ -655,8 +589,8 @@ private def innerStep : List Bool → List Bool := guard (fun s => !(fld 2 s).is
 private theorem polyInnerStep : IsPolyTime innerStep := by
   have hq := polyQOK (polySuf 4) (polyFld 3) ((polyFld 2).comp (polyCut true false))
     ((polyFld 1).comp polyFirstBits)
-  exact polyGuard ((polyFld 2).comp (polyNot polyIsEmpty))
-    (polyLay4 (polyAppend (polyFld 0) (polyIf hq (polyConst []) (polyConst [true])))
+  exact polyGuard ((polyFld 2).comp (polyNotB polyIsEmpty))
+    (polyLay4 (polyAppend (polyFld 0) (polyIte hq (polyConst []) (polyConst [true])))
       ((polyFld 1).comp polyShift) ((polyFld 2).comp (polyCut false true)) (polyFld 3)
       (polySuf 4))
 
@@ -808,10 +742,10 @@ private theorem polyRowOK {mT O Osh r CB : List Bool → List Bool} (hmT : IsPol
   have hD := hP.comp (polyCut false true)
   have hT := hP.comp polyTgtOf
   have hN := hr.comp polyNormList
-  exact polyAnd (hCB.comp (polyNot polyIsEmpty)) <| polyAnd (polyAnd (polyAnd (polyAnd
+  exact polyAnd (hCB.comp (polyNotB polyIsEmpty)) <| polyAnd (polyAnd (polyAnd (polyAnd
     (polyAnd (hr.comp polyUndelimitBlocksIsSome) (hP.comp polyUndelimitIsSome))
     (hD.comp polyUndelimitBlocksIsSome)) (polyCntOK hmT hr))
-    ((polyPairOf (polyAppend hT hN) (hOsh.comp polyFirstBits)).comp
+    ((polyPair (polyAppend hT hN) (hOsh.comp polyFirstBits)).comp
       Cslib.Complexity.Karp.isPolyTime_ssCheck)) (polyInnerOK hO hD hN hT)
 
 /-- One step of the outer loop on `lay [mT, F, O, Osh, RR] CB`: check the first row of `RR` with
@@ -826,8 +760,8 @@ private def outerStep : List Bool → List Bool := guard (fun s => !(fld 4 s).is
 private theorem polyOuterStep : IsPolyTime outerStep := by
   have hq := polyRowOK (polyFld 0) (polyFld 2) (polyFld 3) ((polyFld 4).comp (polyCut true false))
     (polySuf 5)
-  exact polyGuard ((polyFld 4).comp (polyNot polyIsEmpty))
-    (polyLay5 (polyFld 0) (polyAppend (polyFld 1) (polyIf hq (polyConst []) (polyConst [true])))
+  exact polyGuard ((polyFld 4).comp (polyNotB polyIsEmpty))
+    (polyLay5 (polyFld 0) (polyAppend (polyFld 1) (polyIte hq (polyConst []) (polyConst [true])))
       (polyFld 2) ((polyFld 3).comp polyShift) ((polyFld 4).comp (polyCut false true))
       ((polySuf 5).comp (polyCut false true)))
 
@@ -1218,21 +1152,9 @@ public theorem decode_list_some {α : Type} [BitstringEncoding α] {x : List Boo
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ ps : List (List Bool), x = frames ps ∧
       List.Forall₂ (fun p a => bitDecode (α := α) p = some a) ps as := by
-  obtain ⟨ps, hps, -⟩ := Option.bind_eq_some_iff.mp h
-  have hx : x = frames ps := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps
-  refine ⟨ps, hx, ?_⟩
-  subst hx
-  clear hps
-  induction ps generalizing as with
-  | nil =>
-    change some [] = some as at h
-    cases h
-    exact List.Forall₂.nil
-  | cons p ps ih =>
-    rw [frames_cons, Cslib.Complexity.PolynomialEncoding.decode_list_delimit] at h
-    obtain ⟨a, ha, h'⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨as', has, rfl⟩ := Option.map_eq_some_iff.mp h'
-    exact List.Forall₂.cons ha (ih has)
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
+    List.mapM_eq_some_iff_forall₂.mp hs⟩
 
 private theorem exists_raw {x : List Bool} {i : EnvyFreeAllocationInstance}
     (h : bitDecode x = some i) :

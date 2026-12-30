@@ -11,6 +11,7 @@ public import CSLibExt.Bioinformatics.Phylogenetics.NeighborJoining
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -1081,70 +1082,17 @@ private lemma abs_sum_sum_mul_lt {s t : Finset X} {α β : X → ℝ} {E : X →
     (hβt : ∀ y, y ∉ t → β y = 0) (hα1 : ∑ x, α x = 1) (hβ1 : ∑ y, β y = 1)
     (hE : ∀ x ∈ s, ∀ y ∈ t, |E x y| < r) :
     |∑ x, ∑ y, α x * β y * E x y| < r := by
-  have hw : ∀ x y, 0 ≤ α x * β y := fun x y => mul_nonneg (hα x) (hβ y)
-  have hsum : ∑ x, ∑ y, α x * β y = 1 := by
-    have h := Finset.sum_mul_sum Finset.univ Finset.univ α β
-    rw [hα1, hβ1, one_mul] at h
-    exact h.symm
-  have hpos : ∃ x0 y0, 0 < α x0 * β y0 := by
-    by_contra h
-    push Not at h
-    have h0 : ∀ x y, α x * β y = 0 := fun x y => le_antisymm (h x y) (hw x y)
-    have h1 : ∑ x, ∑ y, α x * β y = 0 :=
-      Finset.sum_eq_zero (fun x _ => Finset.sum_eq_zero (fun y _ => h0 x y))
-    rw [hsum] at h1
-    exact one_ne_zero h1
-  obtain ⟨x0, y0, hpos⟩ := hpos
-  have hα0 : α x0 ≠ 0 := by
-    intro hcon
-    rw [hcon, zero_mul] at hpos
-    exact lt_irrefl 0 hpos
-  have hβ0 : β y0 ≠ 0 := by
-    intro hcon
-    rw [hcon, mul_zero] at hpos
-    exact lt_irrefl 0 hpos
-  have hx0 : x0 ∈ s := by
-    by_contra hcon
-    exact hα0 (hαs x0 hcon)
-  have hy0 : y0 ∈ t := by
-    by_contra hcon
-    exact hβ0 (hβt y0 hcon)
-  have hle : ∀ x y, (α x * β y) * |E x y| ≤ (α x * β y) * r := by
-    intro x y
-    by_cases hx : x ∈ s
-    · by_cases hy : y ∈ t
-      · exact mul_le_mul_of_nonneg_left (le_of_lt (hE x hx y hy)) (hw x y)
-      · have hβy : β y = 0 := hβt y hy
-        simp [hβy]
-    · have hαx : α x = 0 := hαs x hx
-      simp [hαx]
-  have hlt : (α x0 * β y0) * |E x0 y0| < (α x0 * β y0) * r :=
-    mul_lt_mul_of_pos_left (hE x0 hx0 y0 hy0) hpos
-  have hstrict : ∑ x, ∑ y, (α x * β y) * |E x y|
-      < ∑ x, ∑ y, (α x * β y) * r := by
-    apply Finset.sum_lt_sum (fun x _ => Finset.sum_le_sum (fun y _ => hle x y))
-    exact ⟨x0, Finset.mem_univ x0,
-      Finset.sum_lt_sum (fun y _ => hle x0 y) ⟨y0, Finset.mem_univ y0, hlt⟩⟩
-  have hR : ∑ x, ∑ y, (α x * β y) * r = r := by
-    have hmul : ∑ x, ∑ y, (α x * β y) * r
-        = (∑ x, ∑ y, α x * β y) * r := by
-      simp only [Finset.sum_mul]
-    rw [hmul, hsum, one_mul]
-  have habs : |∑ x, ∑ y, α x * β y * E x y|
-      ≤ ∑ x, ∑ y, (α x * β y) * |E x y| := by
-    calc |∑ x, ∑ y, α x * β y * E x y|
-        ≤ ∑ x, |∑ y, α x * β y * E x y| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ x, ∑ y, |(α x * β y) * E x y| :=
-          Finset.sum_le_sum (fun x _ => Finset.abs_sum_le_sum_abs _ _)
-      _ = ∑ x, ∑ y, (α x * β y) * |E x y| := by
-          apply Finset.sum_congr rfl
-          intro x _
-          apply Finset.sum_congr rfl
-          intro y _
-          rw [abs_mul, abs_of_nonneg (hw x y)]
-  rw [hR] at hstrict
-  exact lt_of_le_of_lt habs hstrict
+  have avg {u : Finset X} {w f : X → ℝ} (hw : ∀ i, 0 ≤ w i)
+      (hs : ∀ i, i ∉ u → w i = 0) (h1 : ∑ i, w i = 1) (hf : ∀ i ∈ u, |f i| < r) :
+      |∑ i, w i * f i| < r := by
+    have hu : ∑ i ∈ u, w i = 1 := (sum_subset u.subset_univ fun i _ => hs i).trans h1
+    rw [← sum_subset u.subset_univ]
+    · exact abs_lt.mpr ((convex_Ioo (-r) r).sum_mem (z := f) (fun i _ => hw i) hu
+        fun i hi => abs_lt.mp (hf i hi))
+    · intro i _ hi
+      rw [hs i hi, zero_mul]
+  simp_rw [mul_assoc, ← Finset.mul_sum]
+  exact avg hα hαs hα1 fun x hx => avg hβ hβt hβ1 (hE x hx)
 
 /-- **Atteson's theorem: neighbor joining has `ℓ∞` radius `1/2`** (Atteson 1999). Let `d` be
 the path-length metric of a binary phylogenetic `X`-tree `(G, ι)` with positive edge lengths

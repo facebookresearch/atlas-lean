@@ -101,71 +101,22 @@ private theorem plaquette_sum_zero (L : ℕ) [NeZero L] (hL : 2 ≤ L)
     have ha : a ≠ a - 1 := fun h ↦ one_ne_zero (sub_eq_self.mp h.symm)
     simp [ha, CharTwo.two_eq_zero]
 
-private theorem pure_x_prod (n : ℕ) (l : List (Fin n → ZMod 2)) :
-    (l.map (fun a ↦ (⟨0, a, 0⟩ : PauliGroup n))).prod = ⟨0, l.sum, 0⟩ := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.prod_cons, List.sum_cons, ih]
-    apply PauliGroup.ext
-    · change 0 + 0 + 2 * ((0 ⬝ᵥ l.sum).val : ZMod 4) = 0
-      simp
-    · rfl
-    · change (0 : Fin n → ZMod 2) + 0 = 0
-      simp
-
-private theorem pure_z_prod (n : ℕ) (l : List (Fin n → ZMod 2)) :
-    (l.map (fun a ↦ (⟨0, 0, a⟩ : PauliGroup n))).prod = ⟨0, 0, l.sum⟩ := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.prod_cons, List.sum_cons, ih]
-    apply PauliGroup.ext
-    · change 0 + 0 + 2 * ((a ⬝ᵥ 0).val : ZMod 4) = 0
-      simp
-    · change (0 : Fin n → ZMod 2) + 0 = 0
-      simp
-    · rfl
-
-private theorem vertex_product_one (L : ℕ) [NeZero L] (hL : 2 ≤ L) :
-    ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ vertexCheck s.1 s.2)).prod = 1 := by
-  have hsum : ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ (vertexCheck s.1 s.2).x)).sum = 0 := by
-    rw [Finset.sum_map_toList]
+private theorem pure_check_product_one {n : ℕ} {ι : Type*} [inst : Fintype ι]
+    (P : (Fin n → ZMod 2) → PauliGroup n) (h0 : P 0 = 1)
+    (hmul : ∀ a b, P a * P b = P (a + b))
+    (v : ι → Fin n → ZMod 2) (hv : ∀ i, (∑ s, v s i) = 0) :
+    (Finset.univ.toList.map (fun s ↦ (P (v s)).toMatrix)).prod = 1 := by
+  have hprod (l : List ι) :
+      (l.map (fun s ↦ (P (v s)).toMatrix)).prod = (P (l.map v).sum).toMatrix := by
+    induction l with
+    | nil => simp [h0, PauliGroup.toMatrix_one]
+    | cons s l ih =>
+      rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.sum_cons,
+        ← PauliGroup.toMatrix_mul, hmul]
+  have hsum : ∑ s, v s = 0 := by
     funext i
-    rw [Finset.sum_apply]
-    simpa only [vertexCheck, PauliGroup.x, Pi.zero_apply] using
-      star_sum_zero L hL ((edgeEquiv L).symm i)
-  have hp := pure_x_prod (2 * L ^ 2)
-    ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ (vertexCheck s.1 s.2).x))
-  rw [hsum] at hp
-  change _ = (⟨0, 0, 0⟩ : PauliGroup (2 * L ^ 2))
-  simpa only [List.map_map, Function.comp_def, vertexCheck] using hp
-
-private theorem face_product_one (L : ℕ) [NeZero L] (hL : 2 ≤ L) :
-    ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ faceCheck s.1 s.2)).prod = 1 := by
-  have hsum : ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ (faceCheck s.1 s.2).z)).sum = 0 := by
-    rw [Finset.sum_map_toList]
-    funext i
-    rw [Finset.sum_apply]
-    simpa only [faceCheck, PauliGroup.z, Pi.zero_apply] using
-      plaquette_sum_zero L hL ((edgeEquiv L).symm i)
-  have hp := pure_z_prod (2 * L ^ 2)
-    ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-      (fun s ↦ (faceCheck s.1 s.2).z))
-  rw [hsum] at hp
-  change _ = (⟨0, 0, 0⟩ : PauliGroup (2 * L ^ 2))
-  simpa only [List.map_map, Function.comp_def, faceCheck] using hp
-
-private noncomputable def pauliMatrixHom (n : ℕ) :
-    PauliGroup n →* Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ where
-  toFun := PauliGroup.toMatrix
-  map_one' := PauliGroup.toMatrix_one
-  map_mul' := PauliGroup.toMatrix_mul
+    rw [Finset.sum_apply, hv, Pi.zero_apply]
+  rw [hprod, Finset.sum_map_toList, hsum, h0, PauliGroup.toMatrix_one]
 
 /-- **Toric code check operators commute.** For `2 ≤ L`, every vertex operator
 `A_s` commutes with every face operator `B_p`, vertex operators commute among
@@ -205,16 +156,20 @@ public theorem toricCode_checks_commute (L : ℕ) [NeZero L] (hL : 2 ≤ L) :
   · intro x₁ y₁ x₂ y₂
     rw [PauliGroup.commute_toMatrix_iff, PauliGroup.symplecticForm_apply]
     simp [PauliGroup.vec, faceCheck]
-  · have h := (pauliMatrixHom (2 * L ^ 2)).map_list_prod
-      ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-        (fun s ↦ vertexCheck s.1 s.2))
-    rw [vertex_product_one L hL, map_one] at h
-    simpa [List.map_map, Function.comp_def, pauliMatrixHom] using h.symm
-  · have h := (pauliMatrixHom (2 * L ^ 2)).map_list_prod
-      ((Finset.univ : Finset (ZMod L × ZMod L)).toList.map
-        (fun s ↦ faceCheck s.1 s.2))
-    rw [face_product_one L hL, map_one] at h
-    simpa [List.map_map, Function.comp_def, pauliMatrixHom] using h.symm
+  · refine pure_check_product_one (fun a ↦ ⟨0, a, 0⟩) rfl ?_
+      (fun s : ZMod L × ZMod L ↦ (vertexCheck s.1 s.2).x)
+      (fun i ↦ star_sum_zero L hL ((edgeEquiv L).symm i))
+    intro a b
+    refine PauliGroup.ext ?_ rfl (zero_add _)
+    change 0 + 0 + 2 * ((0 ⬝ᵥ b).val : ZMod 4) = 0
+    simp
+  · refine pure_check_product_one (fun a ↦ ⟨0, 0, a⟩) rfl ?_
+      (fun s : ZMod L × ZMod L ↦ (faceCheck s.1 s.2).z)
+      (fun i ↦ plaquette_sum_zero L hL ((edgeEquiv L).symm i))
+    intro a b
+    refine PauliGroup.ext ?_ (zero_add _) rfl
+    change 0 + 0 + 2 * ((a ⬝ᵥ 0).val : ZMod 4) = 0
+    simp
 
 
 end Cslib.CodingTheory

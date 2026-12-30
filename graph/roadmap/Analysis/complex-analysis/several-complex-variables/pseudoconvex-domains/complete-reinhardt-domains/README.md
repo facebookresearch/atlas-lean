@@ -10,6 +10,11 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 - [Domain of holomorphy in complex coordinate space](domain-of-holomorphy.md)
 - [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md)
 
+## Plurisubharmonic functions and rotations
+
+- [Torus maxima of continuous plurisubharmonic functions](torus-maxima.md)
+- [Convexity in logarithmic radii for invariant plurisubharmonic functions](convexity-in-logarithmic-radii.md)
+
 ## Convergence and holomorphic extension
 
 - [A power-series convergence domain is complete Reinhardt](complete-reinhardt-interior-of-absolute-convergence.md)
@@ -20,3 +25,4 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 - [A complete Reinhardt domain of holomorphy admits a plurisubharmonic exhaustion](holomorphy-implies-exhaustion.md)
 - [Weighted modulus representation of complete Reinhardt domains](weighted-modulus-representation.md)
 - [Convergence of the rounded monomial series](rounded-monomial-series-convergence.md)
+- [A Taylor coefficient bound gives convergence on a polydisc](taylor-coefficient-bound-gives-polydisc-convergence.md)

@@ -54,7 +54,7 @@ The undocumented results, which the main theorem collects:
   `growth_nonneg`: the growth is nonnegative, by `exp u ≥ 1 + u`;
   `equalizing_of_growth_le`: it vanishes only at an equalizing profile, which is a Nash
   equilibrium (`isBimatrixNash_of_equalizing`). A fully mixed equilibrium is equalizing
-  (`rowPay_eq_of_isBimatrixNash`, `colPay_eq_of_isBimatrixNash`).
+  (`IsBimatrixNash.row_payoff_eq_bilinPayoff`, `IsBimatrixNash.col_payoff_eq_bilinPayoff`).
 * `IsRun.tendsto_min`: if the smallest coordinate does not tend to zero, the divergence stays
   bounded, the coordinates stay above a positive bound (`exp_le_of_kl_le`), and a subsequence
   converges to a point with positive coordinates at which the growth vanishes, hence a fully mixed
@@ -147,47 +147,6 @@ private theorem eq_of_kl_le_zero {d : ℕ} {p q : Fin d → ℝ} (hp : ∀ k, 0 
   funext k
   have := (sum_eq_zero_iff_of_nonneg fun l _ => abs_nonneg (p l - q l)).1 h2 k (mem_univ k)
   exact sub_eq_zero.1 (abs_eq_zero.1 this)
-
-/-! ### Equalizing equilibria -/
-
--- At a Nash equilibrium whose row strategy is fully mixed, every row earns the equilibrium payoff.
-private theorem rowPay_eq_of_isBimatrixNash {A B : Fin m → Fin n → ℝ}
-    {xs : StdSimplex ℝ (Fin m)} {ys : StdSimplex ℝ (Fin n)} (hNE : IsBimatrixNash A B xs ys)
-    (hxs : ∀ i, 0 < xs.weights i) (i : Fin m) :
-    rowPay A (fun j => ys.weights j) i = bilinPayoff A xs ys := by
-  classical
-  have hle : ∀ k, rowPay A (fun j => ys.weights j) k ≤ bilinPayoff A xs ys := fun k => by
-    have := ((isBimatrixNash_iff_forall_pure_deviation_le A B xs ys).1 hNE).1 k
-    simpa [bilinPayoff_eq_left, Finsupp.single_apply, ite_mul, rowPay] using this
-  have hsum : ∑ k, xs.weights k * (bilinPayoff A xs ys - rowPay A (fun j => ys.weights j) k) =
-      0 := by
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, xs.total_of_fintype, one_mul]
-    rw [bilinPayoff_eq_left]
-    simp [rowPay]
-  have h0 := (sum_eq_zero_iff_of_nonneg fun k _ => mul_nonneg (xs.nonneg k)
-    (sub_nonneg.2 (hle k))).1 hsum i (mem_univ i)
-  rcases mul_eq_zero.1 h0 with h | h
-  · exact absurd h (hxs i).ne'
-  · linarith
-
-private theorem colPay_eq_of_isBimatrixNash {A B : Fin m → Fin n → ℝ}
-    {xs : StdSimplex ℝ (Fin m)} {ys : StdSimplex ℝ (Fin n)} (hNE : IsBimatrixNash A B xs ys)
-    (hys : ∀ j, 0 < ys.weights j) (j : Fin n) :
-    colPay B (fun i => xs.weights i) j = bilinPayoff B xs ys := by
-  classical
-  have hle : ∀ k, colPay B (fun i => xs.weights i) k ≤ bilinPayoff B xs ys := fun k => by
-    have := ((isBimatrixNash_iff_forall_pure_deviation_le A B xs ys).1 hNE).2 k
-    simpa [bilinPayoff_eq_right, Finsupp.single_apply, mul_ite, colPay] using this
-  have hsum : ∑ k, ys.weights k * (bilinPayoff B xs ys - colPay B (fun i => xs.weights i) k) =
-      0 := by
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, ys.total_of_fintype, one_mul]
-    rw [bilinPayoff_eq_right]
-    simp [colPay]
-  have h0 := (sum_eq_zero_iff_of_nonneg fun k _ => mul_nonneg (ys.nonneg k)
-    (sub_nonneg.2 (hle k))).1 hsum j (mem_univ j)
-  rcases mul_eq_zero.1 h0 with h | h
-  · exact absurd h (hys j).ne'
-  · linarith
 
 /-! ### One step of multiplicative weights -/
 
@@ -780,16 +739,6 @@ private theorem bilinPayoff_single_right (A : Fin m → Fin n → ℝ) (p : StdS
   rw [bilinPayoff_eq_right]
   simp [Finsupp.single_apply]
 
-private theorem bilinPayoff_of_add_eq {A B : Fin m → Fin n → ℝ} {c : ℝ}
-    (hAB : ∀ i j, A i j + B i j = c) (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) :
-    bilinPayoff B p q = c - bilinPayoff A p q := by
-  have : ∀ i j, p.weights i * B i j * q.weights j =
-      p.weights i * c * q.weights j - p.weights i * A i j * q.weights j := fun i j => by
-    rw [← sub_mul, ← mul_sub, ← hAB i j]
-    ring
-  simp only [bilinPayoff, this, sum_sub_distrib, mul_assoc, ← mul_sum, q.total_of_fintype,
-    mul_one, ← sum_mul, p.total_of_fintype, one_mul]
-
 end Averages
 
 /-! ### The theorem -/
@@ -891,12 +840,12 @@ theorem multiplicativeWeights_diverge_zeroSum (A B : Fin m → Fin n → ℝ) (c
   have := hrun.nonempty_n
   have hxss : ∑ i, xs.weights i = 1 := xs.total_of_fintype
   have hyss : ∑ j, ys.weights j = 1 := ys.total_of_fintype
-  have hrowE := rowPay_eq_of_isBimatrixNash hNE hxs
-  have hcolE := colPay_eq_of_isBimatrixNash hNE hys
+  have hrowE (i : Fin m) : rowPay A ys.weights i = bilinPayoff A xs ys :=
+    hNE.row_payoff_eq_bilinPayoff (hxs i).ne'
+  have hcolE (j : Fin n) : colPay B xs.weights j = bilinPayoff B xs ys :=
+    hNE.col_payoff_eq_bilinPayoff (hys j).ne'
   have hvw : bilinPayoff A xs ys + bilinPayoff B xs ys = c := by
-    have h := sum_rowPay_add_sum_colPay (A := A) (B := B) hAB hxss hyss
-    simp only [hrowE, hcolE, ← sum_mul, hxss, hyss, one_mul] at h
-    exact h
+    rw [bilinPayoff_eq_sub_of_add_eq hAB, add_sub_cancel]
   have hmin : ¬ IsBimatrixNash A B (x 0) (y 0) →
       Tendsto (fun t => min (⨅ i, (x t).weights i) (⨅ j, (y t).weights j)) atTop (𝓝 0) := by
     intro hnot
@@ -1150,7 +1099,7 @@ theorem multiplicativeWeights_diverge_zeroSum (A B : Fin m → Fin n → ℝ) (c
       · have := hsaddle (StdSimplex.single i) (avgStrategy hT fun t => y t)
         linarith
       · have := hsaddle (avgStrategy hT fun t => x t) (StdSimplex.single j)
-        rw [bilinPayoff_of_add_eq hAB, bilinPayoff_of_add_eq hAB]
+        simp only [bilinPayoff_eq_sub_of_add_eq hAB]
         linarith
       · -- the value of the game
         set xS := avgStrategy hT fun t => x t

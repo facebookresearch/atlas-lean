@@ -426,7 +426,7 @@ lemma peierls_long_range_order_of_geometryResidue
     (h : ∀ (n ℓ : ℕ), ContourGeometryResidue n ℓ) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       StatMech.Ising.plusMeasure 2 n β 0 ≠ StatMech.Ising.minusMeasure 2 n β 0 :=
-  peierls_long_range_order_of_walkEncoding (by norm_num)
+  peierls_long_range_order_of_walkEncoding
     (fun n ℓ => realisedContourWalkEncoding_of_circuitData
       (peierlsContourCircuitData_of_geometryResidue (h n ℓ)))
 

@@ -9,11 +9,18 @@ There exist a [deterministic two-register Minsky program](two-register-minsky-pr
 
 ## Proof depends on
 
-None.
+- [Recognizability of halting on input $0$](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [Undecidability of halting on input $0$](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Computable enumeration of a recognizable set](../../computability/enumerators/exists-enumerator.md)
+- [A one-input register program for any partial recursive function](../partrec-to-urm.md)
+- [Step-by-step simulation of finitely many counters by two using prime exponents](../../turing-machines/universal-machines/tag-and-counter-universality/minsky-k-counter-to-two-counter-prime-encoding.md)
+- [Preservation of decidability under computable preimages](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
 Wolter and Zakharyaschev recall this fixed-program fact, citing Chagrov and Chagrov–Zakharyaschev. A good expansion records the prerequisites of a proof with the same fixed program, fixed starting configuration and variable target triple. The [universality of two-counter machines](two-counter-machines-are-universal.md) is related, but the variable-program halting problem is not the fixed-program reachability statement.
+
+The remaining result is an exact visit criterion. For some fixed program $P$, starting configuration $\mathfrak a$ and label $s$, the run of $P$ from $\mathfrak a$ reaches $(s,2^{n(c)},0)$ exactly for those partial recursive codes $c$ that halt on input $0$. Here $n(c)$ is the primitive recursive encoding of $c$ as a natural number.
 
 ## Sources
 

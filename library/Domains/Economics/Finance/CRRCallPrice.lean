@@ -113,15 +113,16 @@ private theorem exists_call_cutoff {S₀ u d K : ℝ} (hS₀ : 0 < S₀) (hd : 0
     · intro hKj
       exact (hex ⟨j, hj, hKj⟩).elim
 
-/-- **Cox–Ross–Rubinstein call price** (Cox, Ross and Rubinstein 1979): for positive initial price
-and strike and `0 < d < R < u`, let `p = (R - d) / (u - d)` and `p' = p * u / R`. On the finite
+/-- **Cox–Ross–Rubinstein call price**: for positive initial price `S₀ > 0`, arbitrary real
+strike `K`, and `0 < d < R < u`, let `p = (R - d) / (u - d)` and `p' = p * u / R`. On the finite
 range `0 ≤ j ≤ n`, the terminal price with `j` up moves is strictly above the strike exactly when
 `a ≤ j`. This determines `a` as the first such index, or `n + 1` if none qualifies. The
 backward-induction value of the European call is the initial price times the upper binomial tail
 at `p'`, minus the discounted strike times the same tail at `p`. Both tails are empty, and the
-value is zero, when `a = n + 1`. -/
+value is zero, when `a = n + 1`. Cox, Ross and Rubinstein (1979)
+assume `K > 0`; the formula for arbitrary real strike `K` is proved here. -/
 public theorem claimValue_call_eq_binomialTails {S₀ u d R K : ℝ} (hS₀ : 0 < S₀)
-    (hd : 0 < d) (hdR : d < R) (hRu : R < u) (_hK : 0 < K) (n : ℕ) :
+    (hd : 0 < d) (hdR : d < R) (hRu : R < u) (n : ℕ) :
     let p := rnProb u d R
     let p' := p * u / R
     let tail (a : ℕ) (q : ℝ) :=

@@ -11,22 +11,13 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.DerivedPrestackMapping
 
 /-!
-# Wanted algebra-prestack mapping model choices
+# Wanted injectively fibrant replacement of algebra prestacks
 
-Choose an actual injectively fibrant replacement and establish Kan and
-homotopy-invariance laws for the publicly computed mapping-family functor.
-The sources use the simplicial-algebra model and its derived presheaf
-mapping spaces. The indexing objects and values are both small in u+1;
-replacement is ordinary injective small-diagram replacement in that
-universe. No accessibility or replacement-existence assumption is an
-input. No Artin atlas, cotangent representation, transgression
-nondegeneracy or enhanced categorical descent theorem is an input.
-
-References: PTVV, arXiv:1111.3209v4, conventions and §2.1;
-Toën--Vaquié, arXiv:math/0503269v5, §§2.1 and 3.1.
+For an algebra-indexed diagram of simplicial sets, choose an injectively fibrant model
+and an objectwise weak equivalence into it. Both the indexing objects and the simplicial
+values lie in universe `u + 1`.
 -/
 
-open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 open MathlibExt.AlgebraicGeometry.DerivedPrestackMapping
 
 universe u
@@ -34,8 +25,3 @@ universe u
 /-- Choose the standard actual injective diagram replacement. -/
 def_wanted algebra_prestack_fibrant_replacement (k : Type u) [CommRing k]
     (F : Prestack k) : FibrantReplacement F
-
-/-- Establish the derived-prestack laws of the fixed native mapping functor. -/
-def_wanted derived_mapping_prestack (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) (X F : DerivedPrestack.{u, u + 1} k)
-    (R : FibrantReplacement F.functor) : MappingPrestackModel k Q X F R

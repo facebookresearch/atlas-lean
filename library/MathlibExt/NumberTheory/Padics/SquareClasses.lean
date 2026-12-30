@@ -70,9 +70,6 @@ private theorem norm_unit (u : ℤ_[p]ˣ) : ‖((u : ℤ_[p]) : ℚ_[p])‖ = 1 
   rw [PadicInt.norm_coe]
   exact PadicInt.isUnit_iff.1 u.isUnit
 
-private theorem norm_zpow_p (r : ℤ) : ‖(p : ℚ_[p]) ^ r‖ = (p : ℝ) ^ (-r) := by
-  rw [norm_zpow, Padic.norm_p, inv_zpow']
-
 private theorem valuation_unit (u : ℤ_[p]ˣ) : ((u : ℤ_[p]) : ℚ_[p]).valuation = 0 := by
   have h := Padic.norm_eq_zpow_neg_valuation
     (show ((u : ℤ_[p]) : ℚ_[p]) ≠ 0 by rw [← norm_ne_zero_iff, norm_unit]; exact one_ne_zero)
@@ -97,13 +94,13 @@ theorem isSquare_zpow_mul_iff (r : ℤ) (u : ℤ_[p]ˣ) :
     have hy0 : y ≠ 0 := by
       rintro rfl
       have h := congrArg norm hy
-      rw [mul_zero, norm_zero, norm_mul, norm_unit, mul_one, norm_zpow_p] at h
+      rw [mul_zero, norm_zero, norm_mul, norm_unit, mul_one, Padic.norm_p_zpow] at h
       exact (zpow_pos (by linarith [one_lt_p_real (p := p)]) _).ne' h
     set k := y.valuation with hk
     have hny : ‖y‖ = (p : ℝ) ^ (-k) := Padic.norm_eq_zpow_neg_valuation hy0
     have hr : r = k + k := by
       have h := congrArg norm hy
-      rw [norm_mul, norm_unit, mul_one, norm_zpow_p, norm_mul, hny,
+      rw [norm_mul, norm_unit, mul_one, Padic.norm_p_zpow, norm_mul, hny,
         ← zpow_add₀ p_real_ne_zero] at h
       have := zpow_injective_real (p := p) h
       omega
@@ -192,7 +189,7 @@ private theorem valSign_eq_one_iff (x : ℚ_[p]ˣ) :
 
 private theorem norm_mul_zpow_neg_valuation (x : ℚ_[p]ˣ) :
     ‖(x : ℚ_[p]) * (p : ℚ_[p]) ^ (-(x : ℚ_[p]).valuation)‖ = 1 := by
-  rw [norm_mul, norm_zpow_p, Padic.norm_eq_zpow_neg_valuation x.ne_zero, neg_neg,
+  rw [norm_mul, Padic.norm_p_zpow, Padic.norm_eq_zpow_neg_valuation x.ne_zero, neg_neg,
     ← zpow_add₀ p_real_ne_zero, neg_add_cancel, zpow_zero]
 
 /-- The unit $x p^{-v(x)}$ of $\mathbb{Z}_p$. -/

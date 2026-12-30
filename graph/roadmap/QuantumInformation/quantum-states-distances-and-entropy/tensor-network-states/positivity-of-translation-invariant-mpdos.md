@@ -20,17 +20,13 @@ In particular no algorithm decides, given $A_1, \dots, A_7$, whether $\rho_A^L \
 
 ## Proof depends on
 
-None.
+
+- [Reduction from corner zeros to the MPDO positivity promise](corner-zero-to-mpdo-positivity.md)
+- [Zero-in-the-upper-left-corner problem for matrix semigroups](../../../GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/zero-in-the-upper-left-corner-problem.md)
 
 ## Expansion
 
-A good expansion links a page for the zero-in-the-upper-left-corner problem, which the proof reduces: given five integer $3 \times 3$ matrices $Y_1, \dots, Y_5$, is there a nonempty product $Y_{j_1} \cdots Y_{j_m}$ with $\langle 0 \rvert Y_{j_1} \cdots Y_{j_m} \lvert 0\rangle = 0$? The source quotes Cassaigne, Halava, Harju and Nicolas for its undecidability under the promise that the matrices can be put in upper triangular form simultaneously by one non-singular matrix, naming no field (proof of Lemma 3 of arXiv:1512.05709v2). Their instances satisfy it with one common rational change of basis: their matrices $\Psi(u, v)$ are rational and upper triangular (Lemma 7, Equation (1), and Theorem 1 of arXiv:1404.0644v2), and the reduction to the upper-left corner conjugates them all by one rational matrix (Proposition 2 there). A complex change of basis would not do: the step below needs the eigenvalues of every product to be real. Let $V$ be the $9 \times 6$ integer matrix whose columns are the basis $\lvert jj\rangle$ ($0 \leq j \leq 2$) and $\lvert jk\rangle + \lvert kj\rangle$ ($0 \leq j < k \leq 2$) of the symmetric subspace of $\mathbb{C}^3 \otimes \mathbb{C}^3$, and $V^{+} = (V^{\mathsf{T}} V)^{-1} V^{\mathsf{T}}$, with entries $0$, $1$ and $\tfrac12$. Since $Y \otimes Y$ preserves the symmetric subspace, $S(Y) = V^{+} (Y \otimes Y) V$ is the matrix of its restriction in this basis; it has integer entries, because the coordinate of a symmetric vector at $\lvert jk\rangle + \lvert kj\rangle$ is its $\lvert jk\rangle$ entry. Let $E$ be the $6 \times 6$ matrix unit at the basis vector $\lvert 00\rangle$, the matrix of $\lvert 00\rangle\langle 00\rvert$ in the same basis, and put
-
-$$
-A_i = S(Y_i) \oplus (1) \quad (i \leq 5), \qquad A_6 = E \oplus (1), \qquad A_7 = E \oplus (-1).
-$$
-
-The source writes $S(Y_i)$ with a real isometry onto the symmetric subspace, which is conjugate to $S(Y_i)$ by one fixed matrix and so gives the same traces of products, but whose entries need not be rational. For a word without $6$ or $7$, with product $Y$, the trace is $\tfrac12[(\operatorname{tr} Y)^2 + \operatorname{tr}(Y^2)] + 1 > 0$; here the common real triangular form makes the diagonal of $Y$ real, so $\operatorname{tr}(Y^2) \geq 0$. For a word with $k \geq 1$ letters $6$ or $7$, cut cyclically at these letters into blocks with products $Y^{(1)}, \dots, Y^{(k)}$ (an empty block giving the identity); then the trace is $\prod_{l=1}^{k} \bigl(\langle 0 \rvert Y^{(l)} \lvert 0\rangle\bigr)^2 + (-1)^{\#7}$, where $\#7$ is the number of letters $7$. If some corner entry $\langle 0 \rvert Y_{j_1} \cdots Y_{j_m} \lvert 0\rangle$ vanishes, the word $j_1 \cdots j_m\, 7\, 6^{s}$ has trace $-1$ for every $s \geq 0$, so Case 2 holds. If no corner entry vanishes, every corner entry is a nonzero integer, the product of squares is at least $1$, every trace is nonnegative, and Case 1 holds.
+The remaining prerequisite is undecidability of the zero-in-the-upper-left-corner problem for five $3\times3$ integer matrices that share an invertible rational change of basis to upper triangular form. The proof of Lemma 3 of arXiv:1512.05709v2 cites the input problem without specifying the field of the change of basis. Triangularization over $\mathbb C$ alone does not guarantee real eigenvalues for the products, which the unmarked-word trace argument needs. The rational input argument must account for the upper-triangular matrices $\Psi(u,v)$ in Cassaigne, Halava, Harju and Nicolas, arXiv:1404.0644v2, Lemma 7, Equation (1), and Theorem 1, and for the single rational conjugation used to obtain the upper-left corner in Proposition 2. Multiplying all five matrices by a common positive denominator preserves the triangularization and whether any nonempty product has zero upper-left entry.
 
 ## Sources
 

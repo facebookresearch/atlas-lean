@@ -275,58 +275,25 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
+private lemma conformalGroup_le_of_mem_conformalClass
+    {g g' : Bundle.ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)}
+    (hmem : g' ∈ conformalClass g) : conformalGroup g ≤ conformalGroup g' := by
+  obtain ⟨w, hw, hwpos, hwg⟩ := mem_conformalClass_symm hmem
+  obtain ⟨v, hv, hvpos, hvg⟩ := hmem
+  intro φ hφ
+  obtain ⟨u, hu, hupos, hueq⟩ := (mem_conformalGroup g φ).mp hφ
+  refine ⟨fun x ↦ v (φ x) * u x * w x, ((hv.comp φ.contMDiff).mul hu).mul hw,
+    fun x ↦ mul_pos (mul_pos (hvpos (φ x)) (hupos x)) (hwpos x), ?_⟩
+  intro x a b
+  rw [hvg, hueq, hwg, mul_assoc, mul_assoc]
+
 /-- Conformal transformations depend only on the conformal class. -/
 theorem conformalGroup_eq_of_mem_conformalClass
     {g g' : Bundle.ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)}
     (hmem : g' ∈ conformalClass g) :
     conformalGroup g' = conformalGroup g := by
-  obtain ⟨v, hv, hpos, hvv⟩ := hmem
-  have hv_ne : ∀ x, v x ≠ 0 := fun x ↦ ne_of_gt (hpos x)
-  have h_inv : ∀ x (a b : TangentSpace I x),
-      g.inner x a b = (v x)⁻¹ * g'.inner x a b := by
-    intro x a b
-    rw [hvv x a b, ← mul_assoc, inv_mul_cancel₀ (hv_ne x), one_mul]
-  apply Subgroup.ext
-  intro φ
-  simp only [mem_conformalGroup]
-  constructor
-  · intro hconf
-    obtain ⟨u', hu', hupos, hueq'⟩ := hconf
-    have hvφ_inv : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ (v (φ x))⁻¹) :=
-      (hv.comp φ.contMDiff).inv₀ (fun x ↦ hv_ne (φ x))
-    have hu_new : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ (v (φ x))⁻¹ * u' x * v x) :=
-      (hvφ_inv.mul hu').mul hv
-    have hpos_new : ∀ x, 0 < (v (φ x))⁻¹ * u' x * v x :=
-      fun x ↦ mul_pos (mul_pos (inv_pos.mpr (hpos (φ x))) (hupos x)) (hpos x)
-    refine ⟨_, hu_new, hpos_new, ?_⟩
-    intro x a b
-    have f1 := h_inv (φ x) (mfderiv I I ⇑φ x a) (mfderiv I I ⇑φ x b)
-    have f2 := hueq' x a b
-    have f3 := hvv x a b
-    rw [f1, f2, f3]
-    ring
-  · intro hconf
-    obtain ⟨u, hu, hupos, hueq⟩ := hconf
-    have hv_comp : ContMDiff I 𝓘(ℝ) ∞ (v ∘ ⇑φ) := hv.comp φ.contMDiff
-    have hv_inv : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ (v x)⁻¹) := hv.inv₀ (fun x ↦ hv_ne x)
-    have hu_new : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ v (φ x) * u x * (v x)⁻¹) :=
-      ((hv_comp.mul hu).mul hv_inv)
-    have hpos_new : ∀ x, 0 < v (φ x) * u x * (v x)⁻¹ :=
-      fun x ↦ mul_pos (mul_pos (hpos (φ x)) (hupos x)) (inv_pos.mpr (hpos x))
-    refine ⟨_, hu_new, hpos_new, ?_⟩
-    intro x a b
-    have e1 := hvv (φ x) (mfderiv I I ⇑φ x a) (mfderiv I I ⇑φ x b)
-    have e2 := hueq x a b
-    have e3 := hvv x a b
-    rw [e1, e2, e3]
-    have hx_ne : v x ≠ 0 := hv_ne x
-    have hcalc : (v (φ x) * u x * (v x)⁻¹) * (v x * g.inner x a b) =
-        v (φ x) * (u x * g.inner x a b) := by
-      calc (v (φ x) * u x * (v x)⁻¹) * (v x * g.inner x a b)
-          = v (φ x) * u x * (((v x)⁻¹ * v x) * g.inner x a b) := by ring
-        _ = v (φ x) * u x * g.inner x a b := by rw [inv_mul_cancel₀ hx_ne, one_mul]
-        _ = v (φ x) * (u x * g.inner x a b) := by ring
-    exact hcalc.symm
+  exact le_antisymm (conformalGroup_le_of_mem_conformalClass (mem_conformalClass_symm hmem))
+    (conformalGroup_le_of_mem_conformalClass hmem)
 
 /-- Madani's invariant conformal class: metrics fixed by every map in `G`. -/
 def invariantConformalClass

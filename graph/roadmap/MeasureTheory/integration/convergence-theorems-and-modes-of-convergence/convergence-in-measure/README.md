@@ -23,3 +23,4 @@ set is small, splitting the integral into it and its complement makes $d(f_n, f)
 - [Convergence in the $L^0$ pseudometric is convergence in measure](tendsto-l0-pseudo-metric-zero-iff-tendst.md)
 - [The $L^0$ pseudometric on $[0,1]$](l0-pseudo-metric.md): the metric of the statement.
 - [Measurable functions representing $L^0([0,1])$](l0-unit-interval.md): the functions it is defined on.
+- [An almost everywhere convergent subsequence from convergence in measure](almost-everywhere-subsequence-from-convergence-in-measure.md) (`MeasureTheory.TendstoInMeasure.exists_seq_tendsto_ae`)

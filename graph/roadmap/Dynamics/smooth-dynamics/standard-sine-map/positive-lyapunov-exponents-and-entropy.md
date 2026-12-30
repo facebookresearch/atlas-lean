@@ -10,7 +10,8 @@ Write $P(k)$ for existence of a measurable positive-area set $E$ such that **eve
 
 ## Proof depends on
 
-- [Pesin’s entropy formula for area-preserving torus maps](pesin-formula-for-area-preserving-torus-maps.md)
+- [The Lyapunov pair for a smooth area-preserving torus map](torus-lyapunov-pair.md)
+- [Pesin’s entropy formula for smooth area-preserving torus maps](torus-entropy-formula.md)
 
 ## Expansion
 

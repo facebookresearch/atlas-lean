@@ -77,11 +77,17 @@ private theorem partialSum_analyticAt (p : FormalMultilinearSeries ℂ ℂ ℂ) 
   exact ((p i).analyticAt (x := fun _ : Fin i => w)).comp hdiag
 
 /-- Any holomorphic function on a closed ball is uniformly approximable, on a smaller disk, by an
-entire function (a partial sum of its Taylor series). -/
-private theorem trunc (F : ℂ → ℂ) (R : ℝ) (hR : 0 < R)
+entire function (a partial sum of its Taylor series). For a negative radius `r'` the disk is
+empty and `Q = 0` works. -/
+private theorem trunc (F : ℂ → ℂ) (R : ℝ)
     (hF : DifferentiableOn ℂ F (closedBall 0 R))
-    (r' : ℝ) (hr'0 : 0 ≤ r') (hr' : r' < R) (ε : ℝ) (hε : 0 < ε) :
+    (r' : ℝ) (hr' : r' < R) (ε : ℝ) (hε : 0 < ε) :
     ∃ Q : ℂ → ℂ, (∀ w, AnalyticAt ℂ Q w) ∧ ∀ z ∈ ball (0 : ℂ) r', ‖F z - Q z‖ ≤ ε := by
+  rcases lt_or_ge r' 0 with hneg | hr'0
+  · refine ⟨fun _ => 0, fun _ => analyticAt_const, fun z hz => ?_⟩
+    rw [mem_ball, dist_eq_norm, sub_zero] at hz
+    exact absurd ((norm_nonneg z).trans_lt hz) (not_lt.2 hneg.le)
+  have hR : 0 < R := lt_of_le_of_lt hr'0 hr'
   lift R to ℝ≥0 using hR.le with R'
   lift r' to ℝ≥0 using hr'0 with r''
   have hp := hF.hasFPowerSeriesOnBall (by exact_mod_cast hR)
@@ -107,9 +113,9 @@ private theorem exists_correction (s : ℂ) (coeff : ℕ →₀ ℂ) (weight : �
     rw [mem_ball, dist_eq_norm, sub_zero, ← h0] at hz
     simp only [zero_div] at hz
     exact absurd hz (not_lt.mpr (norm_nonneg z))
-  · exact trunc (principalPart s coeff) (3 * ‖s‖ / 4) (by linarith)
+  · exact trunc (principalPart s coeff) (3 * ‖s‖ / 4)
       (principalPart_differentiableOn_closedBall s coeff (3 * ‖s‖ / 4) (by linarith))
-      (‖s‖ / 2) (by positivity) (by linarith) weight hw
+      (‖s‖ / 2) (by linarith) weight hw
 
 /-- **The principal part is meromorphic.** For every $s \in \mathbb{C}$ and every finitely
 supported sequence $c$ of complex coefficients, the principal part at $s$ with coefficients $c$ is

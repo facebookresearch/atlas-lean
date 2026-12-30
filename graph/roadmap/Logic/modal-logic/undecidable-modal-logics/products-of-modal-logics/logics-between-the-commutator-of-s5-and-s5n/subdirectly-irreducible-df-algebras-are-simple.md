@@ -16,11 +16,9 @@ The source's claims beyond the statement above. Maddux uses the fact for $\mathr
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Neither Maddux nor Kurucz prints a proof. Maddux cites Henkin, Monk and Tarski, *Cylindric Algebras, Part I* (North-Holland, 1971), 2.3.14 and 2.4.43, says that their proofs apply to $\mathrm{Df}_\alpha$ and that the facts also follow from the results of its §§1.2 and 1.7, and cites P. R. Halmos, "Algebraic logic, I. Monadic Boolean algebras" (*Compositio Mathematica* 12, 1956, pp. 217–249) for $\mathrm{Df}_1$; Kurucz cites Henkin, Monk and Tarski, *Cylindric Algebras, Part II* (North-Holland, 1985). A good expansion reads one of these proofs and adds a page for each result it uses, such as the correspondence between the [congruences](../../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/congruences-of-an-algebra.md) of a diagonal-free cylindric algebra and its ideals closed under every cylindrification, and lists them under `## Proof depends on`.
+- [Three identities of diagonal-free cylindric algebras](basic-identities-of-df-algebras.md)
+- [The symmetric difference of two elements is the least element exactly when they are equal](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/symmetric-difference-is-bottom-iff-equal.md)
+- [The kernel of a homomorphism is a congruence](../../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/is-algebra-congruence-ker.md)
 
 ## Sources
 

@@ -1,38 +1,36 @@
 # Calculability of a nested recurrence relation is undecidable
 
-For one explicit nested recurrence built from addition, subtraction and recursion only, no algorithm decides, given finitely many initial values, whether the recurrence then defines a value at every natural number.
-
-**Definitions.** Let a sequence $A$ be given by finitely many *initial conditions*, prescribed values $A(n)$ for finitely many $n$, together with a recurrence for the other arguments. The sequence is *calculable* if for every $n \ge 0$ either $A(n)$ is an initial condition, or the calculation of $A(n)$ by the recurrence invokes $A$ only on arguments in $\{0, 1, \dots, n - 1\}$ (all of them calculable in turn). For example, Hofstadter's sequence $Q(n) = Q(n - Q(n-1)) + Q(n - Q(n-2))$ with $Q(1) = Q(2) = 1$, defined on the positive integers, is not known to be calculable.
-
-**Theorem (Celaya and Ruskey).** For the nested recurrence
+**Theorem (Celaya and Ruskey).** Fix the recurrence
 
 $$
-A(n) = A\bigl(n - 4 - A(A(n-4))\bigr) + 4A\bigl(A(n-2)\bigr) + A\bigl(2A(n - 4 - A(n-2)) + A(n-4)\bigr),
+A(n)=A\bigl(n-4-A(A(n-4))\bigr)+4A\bigl(A(n-2)\bigr)+A\bigl(2A(n-4-A(n-2))+A(n-4)\bigr).
 $$
 
-there is no algorithm that decides, given a finite set of initial conditions for $A$, whether $A$ is calculable.
-
-The recurrence is fixed; only the initial conditions are the input, given as a finite list of pairs $(n, A(n))$ with $n \in \mathbb{N}$ and $A(n) \in \mathbb{Z}$; the reduction uses initial values including $1 - d(s) \in \{1, -1\}$ (equation (5) and Section 6 of the source). Calculability can fail when an argument falls outside $\{0, \dots, n - 1\}$, for instance when it is negative.
+There is no algorithm that takes a finite partial map from $\mathbb N=\{0,1,2,\ldots\}$ to $\mathbb Z$, used as the initial conditions for $A$, and decides whether $A$ is calculable. At a prescribed index the initial value is used instead of the recurrence. At any other index $n$, every invocation of $A$ during evaluation, including a nested invocation, must have its argument in $\{0,\ldots,n-1\}$. The decision problem concerns this evaluation rule, not the existence of an integer sequence satisfying the equations by other means.
 
 ## Depends on
 
+- [Calculability of a nested recurrence](calculability-of-a-nested-recurrence.md)
 - [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Tag systems emulate Turing machines](../../equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
 - [Halting is undecidable](../undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Reverse tag simulation preserves Post 2-tag halting](post-2-tag-steps-by-reverse-tag-systems.md)
+- [A parity-dependent recurrence simulates a reverse tag system](parity-recurrence-simulates-reverse-tag-systems.md)
+- [Four-term blocks preserve calculability](four-term-blocks-preserve-calculability.md)
 
-## Expansion
+## Proof
 
-The proof simulates Post 2-tag systems, whose halting problem is undecidable because tag systems emulate Turing machines. It first replaces a tag system by a *reverse tag system*, a variant that can be simulated by lookups into earlier values, with deletion numbers restricted to $\{0, 2\}$. A simpler recurrence
+Start with the undecidable Post 2-tag halting problem in the nonempty-production setting used in the paper: the initial word is nonempty, every production is nonempty, and the system halts on reaching a one-letter word. The halting-preserving simulation gives an effectively constructed reverse tag system with deletion numbers in $\{0,2\}$ that halts exactly when the original system halts. Its finite production and deletion tables and its initial word determine the finite initial conditions for the parity-dependent recurrence $B$. In turn, the shared lookup table and the initial four-term blocks determine the finite initial conditions for $A$.
 
-$$
-B(n) = \begin{cases} B(n-2) + 2B(B(n-1)), & n \text{ even}, \\ B\bigl(2B(n - 2 - B(n-1)) + B(n-2)\bigr), & n \text{ odd}, \end{cases}
-$$
+The simulation by $B$ shows that $B$ is calculable exactly when the reverse tag system does not halt. The four-term block theorem shows that $A$ is calculable exactly when $B$ is. An algorithm deciding calculability of $A$ would therefore decide Post 2-tag halting by negating the answer on these initial conditions.
 
-with initial conditions that encode the productions and the initial word, computes successive words of the reverse tag system, and becomes non-calculable exactly when the simulated system halts. Finally, initial conditions for $A$ are chosen so that $A(c_0 + 4n + j)$ is $0$ for $j = 0, 2$, equals $B(c_0 + 2n + 1)$ for $j = 1$ and $2B(c_0 + 2n + 2)$ for $j = 3$, and $A$ is calculable if and only if $B$ is. A good expansion links the three steps of the source as pages: the simulation of a tag system by its reverse tag system (Theorem 1), the simulation of the reverse tag system by $B$ (Theorem 2), and the equivalence of the calculability of $A$ and $B$ (Theorem 3).
+## Remarks
+
+The recurrence here is equation (6), the one used in the proof. In the abstract of the same version, the middle term instead uses $n-4$, and the last unnested summand inside the outermost $A$ instead uses $n-2$. The reduction above uses equation (6) as written in Section 6.
 
 ## Sources
 
-- M. Celaya and F. Ruskey, "An undecidable nested recurrence relation", in *How the World Computes: Turing Centenary Conference and 8th Conference on Computability in Europe (CiE 2012)*, Lecture Notes in Computer Science 7318, Springer, 2012, pp. 107–117, doi:10.1007/978-3-642-30870-3_12; read as arXiv:1203.0586v1, <https://arxiv.org/abs/1203.0586v1>: the recurrence and the calculability problem in the abstract and in Section 6 ("Reducing $A$ to $B$"), Theorem 3 there ($A$ is calculable if and only if $B$ is), Theorem 2 ($B$ simulates a reverse tag system) and the concluding remarks, in the numbering of that version. The recurrence stated here is the one displayed and used in Section 6; the abstract of that version prints a variant with the arguments $n - 4$ and $n - 2$ exchanged in two places.
+- Marcel Celaya and Frank Ruskey, [*An Undecidable Nested Recurrence Relation*](https://arxiv.org/html/1203.0586v1), CiE 2012, LNCS 7318, pp. 107–117. The abstract defines calculability; Section 2 states undecidability of 2-tag halting and cites references [3] and [9]; Section 4 works with nonempty productions; Section 5 gives the simulation and its halting criterion; Section 6, equations (6)–(7) and Theorem 6.1, gives the fixed recurrence and the calculability equivalence; Section 7 states the conclusion.

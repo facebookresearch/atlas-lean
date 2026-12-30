@@ -12,7 +12,7 @@ $$\mathbb P_x\bigl((Y_{\tau+t})_{t\ge0}\in\Gamma\bigm|\mathcal F_\tau\bigr)=\mat
 
 ## Proof depends on
 
-- [Uniqueness for martingale problems by duality](uniqueness-of-martingale-problems-by-duality.md)
+- [Uniqueness for martingale problems on a metric space by duality](uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
 
 ## Expansion
 

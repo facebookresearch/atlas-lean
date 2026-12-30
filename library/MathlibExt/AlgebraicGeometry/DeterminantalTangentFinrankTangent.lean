@@ -45,7 +45,7 @@ private def dual {k : Type*} (a b : k) : TrivSqZeroExt k k := (a, b)
 private def dualMatrix {k M N : Type*} (A B : Matrix M N k) :
     Matrix M N (TrivSqZeroExt k k) := fun i j ↦ dual (A i j) (B i j)
 
-private theorem dualMatrix_mul {k M N L : Type*} [Field k] [Fintype N]
+private theorem dualMatrix_mul {k M N L : Type*} [CommRing k] [Fintype N]
     (A B : Matrix M N k) (C D : Matrix N L k) :
     dualMatrix A B * dualMatrix C D = dualMatrix (A * C) (A * D + B * C) := by
   apply Matrix.ext
@@ -64,7 +64,7 @@ private theorem dualMatrix_mul {k M N L : Type*} [Field k] [Fintype N]
     intro t _
     rfl
 
-private theorem dualMatrix_transform {k M N L P : Type*} [Field k] [Fintype M] [Fintype N]
+private theorem dualMatrix_transform {k M N L P : Type*} [CommRing k] [Fintype M] [Fintype N]
     (U : Matrix L M k) (V : Matrix N P k) (A B : Matrix M N k) :
     dualMatrix U 0 * dualMatrix A B * dualMatrix V 0 =
       dualMatrix (U * A * V) (U * B * V) := by
@@ -80,10 +80,10 @@ private theorem dualMatrix_fromBlocks {k M₁ M₂ N₁ N₂ : Type*}
   intro i j
   cases i <;> cases j <;> rfl
 
-private theorem dualMatrix_zero {k M N : Type*} [Field k] :
+private theorem dualMatrix_zero {k M N : Type*} [CommRing k] :
     dualMatrix (0 : Matrix M N k) 0 = 0 := rfl
 
-private theorem dualMatrix_one {k N : Type*} [Field k] [DecidableEq N] :
+private theorem dualMatrix_one {k N : Type*} [CommRing k] [DecidableEq N] :
     dualMatrix (1 : Matrix N N k) 0 = 1 := by
   apply Matrix.ext
   intro i j
@@ -177,7 +177,7 @@ private theorem minorsZero_mul_right {R L M N : Type*} [CommRing R] [Fintype N]
     (minorsZero_mul_left r U.transpose A.transpose (minorsZero_transpose r A hA))
   simpa only [Matrix.transpose_mul, Matrix.transpose_transpose] using h
 
-private theorem inverse_transform {k M N L P : Type*} [Field k]
+private theorem inverse_transform {k M N L P : Type*} [CommRing k]
     [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
     (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
     (hU : Ui * U = 1) (hV : V * Vi = 1) (B : Matrix M N k) :
@@ -186,7 +186,7 @@ private theorem inverse_transform {k M N L P : Type*} [Field k]
     _ = (Ui * U) * B * (V * Vi) := by simp only [Matrix.mul_assoc]
     _ = B := by rw [hU, hV, Matrix.one_mul, Matrix.mul_one]
 
-private theorem minorsZero_transform {k M N L P : Type*} [Field k]
+private theorem minorsZero_transform {k M N L P : Type*} [CommRing k]
     [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
     (r : ℕ) (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
     (hU : Ui * U = 1) (hV : V * Vi = 1) (A B : Matrix M N k) :
@@ -216,7 +216,7 @@ private theorem minorsZero_det {R M N T : Type*} [CommRing R] [Fintype T] [Decid
   rw [← Matrix.det_submatrix_equiv_self e.symm (A.submatrix rows cols)]
   exact hA (rows ∘ e.symm) (cols ∘ e.symm)
 
-private theorem minorsZero_normal {k : Type*} [Field k] (r a b : ℕ)
+private theorem minorsZero_normal {k : Type*} [CommRing k] (r a b : ℕ)
     (B : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin b) k) :
     minorsZero r (dualMatrix (Matrix.fromBlocks 1 0 0 0) B) ↔ B.toBlocks₂₂ = 0 := by
   constructor
@@ -410,10 +410,14 @@ private theorem normalMap_surjective {k : Type*} [Field k] {m n r a b : ℕ}
   rw [inverse_transform Ui U Vi V hU hV]
   exact Matrix.toBlocks_fromBlocks₂₂ _ _ _ _
 
-/-- The rank-exactly-`r` stratum has the expected tangent dimension. -/
+/-- The rank-exactly-`r` stratum has the expected tangent dimension.
+
+No bound `r < m`, `r < n` is needed: in the boundary cases `r = m` or `r = n` (full row or
+column rank) the formula reads `r * (m + n - r) = m * n`. The statement of Harris, Example 14.16,
+for `r < min m n` is the special case. -/
 theorem finrank_tangent {k : Type*} [Field k] {m n r : ℕ}
     (A : Matrix (Fin m) (Fin n) k)
-    (hA : Matrix.rank A = r) (hrm : r < m) (hrn : r < n) :
+    (hA : Matrix.rank A = r) :
     Module.finrank k (tangent r A) = r * (m + n - r) := by
   subst r
   obtain ⟨a, b, U, Ui, V, Vi, hU, hUi, hV, hVi, hn, ha, hb⟩ := rank_normal_form A

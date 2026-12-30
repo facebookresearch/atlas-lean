@@ -43,3 +43,7 @@
 - [Kaufman–Oppenheim elementary bounded-degree local spectral expanders](kaufman-oppenheim-construction.md)
 - [Explicit Ramanujan complexes and their local spectral expansion](ramanujan-complex-existence.md)
 - [Spectral independence implies polynomial mixing of Glauber dynamics](spectral-independence-glauber.md)
+- [Up Operator](up-operator.md)
+- [Down Operator](down-operator.md)
+- [Down Up Walk](down-up-walk.md)
+- [Up Down Walk](up-down-walk.md)

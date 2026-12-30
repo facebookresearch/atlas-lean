@@ -24,6 +24,12 @@ zero kernel depends only on the fixed localization arrow. Higher
 cup/tensor coherence of the purity choices is an additional comparison
 boundary; it is not silently claimed by degree-one orientation.
 Source: Schreieder arXiv1801.05397v5 §2.3; Stacks étale purity.
+
+The generic field `K` is any field with an `R`-algebra structure: no declaration here requires
+`K` to be the fraction field of `R`. The DVR localization, `IsFractionRing R K`, is the intended
+special case (the case of the purity statement `geometricDvrPurity`). When `algebraMap R K` is not
+injective (for instance `K` the residue field), `Uniformizer` is empty and the `uniformizer` field
+of `OrientedResidues` holds vacuously. `closedMap` needs only a local ring.
 -/
 
 set_option backward.isDefEq.respectTransparency false
@@ -62,13 +68,16 @@ def shiftedCoefficientOne {l : ℕ} (S : Data l) (X : Scheme.{0}) :
   ((DerivedCategory.singleFunctors (ModuleCat.{1} Scalar)).shiftIso (-1) 1 0 (by omega)).inv.app
     (ModuleCat.of Scalar Scalar) ≫ (coefficientOne S X)⟦(-1 : ℤ)⟧'
 
-variable {R K : Type} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-  [Field K] [Algebra R K] [IsFractionRing R K]
+variable {R K : Type} [CommRing R]
+
+abbrev closedMap [IsLocalRing R] : Spec (.of (IsLocalRing.ResidueField R)) ⟶ Spec (.of R) :=
+  Spec.map (CommRingCat.ofHom (IsLocalRing.residue R))
+
+variable [IsDomain R] [IsDiscreteValuationRing R]
+  [Field K] [Algebra R K]
   [HasExt.{2} (Coefficients (Spec (.of K)))]
 
 abbrev genericMap : Spec (.of K) ⟶ Spec (.of R) := Spec.algebraMap R K
-abbrev closedMap : Spec (.of (IsLocalRing.ResidueField R)) ⟶ Spec (.of R) :=
-  Spec.map (CommRingCat.ofHom (IsLocalRing.residue R))
 
 def genericUniformizer (u : Uniformizer (R := R) (K := K)) : (Γ(Spec (.of K),⊤))ˣ :=
   Units.map (Scheme.ΓSpecIso (.of K)).inv.hom.toMonoidHom u.genericUnit

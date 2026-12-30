@@ -12,6 +12,8 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Divisors
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -23,7 +25,8 @@ import Mathlib.Tactic.Ring
 
 Eliminating the middle coefficients of two hypothetical factors gives a square represented by
 `125 M⁴ + 50 M² n² + n⁴`. Two successive factorizations of differences of squares descend to
-a representation with a strictly smaller positive `M`.
+a representation with a strictly smaller positive `M`. When `d = 0` the quartic is `a Φ₅`, and
+the prime `Φ₅` of degree four divides neither quadratic factor.
 -/
 
 open Polynomial
@@ -37,16 +40,21 @@ private lemma coprime_of_no_prime {a b : ℕ}
   obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd hn
   exact h p hp (hd.trans (Nat.gcd_dvd_left ..)) (hd.trans (Nat.gcd_dvd_right ..))
 
-private lemma no_common {a b p : ℕ} (h : a.Coprime b) (hp : p.Prime)
+private lemma no_common {a b p : ℕ} (h : a.Coprime b) (hp : p ≠ 1)
     (ha : p ∣ a) (hb : p ∣ b) : False := by
   have hd := Nat.dvd_gcd ha hb
   rw [h.gcd_eq_one] at hd
-  exact hp.ne_one (Nat.dvd_one.mp hd)
+  exact hp (Nat.dvd_one.mp hd)
 
 -- A prime power dividing a product of coprime numbers lies entirely on one side.
-private lemma split_fourth {m a b : ℕ} (hm : 0 < m) (hc : a.Coprime b)
+private lemma split_fourth {m a b : ℕ} (hc : a.Coprime b)
     (hab : a * b = 125 * m ^ 4) : ∃ u v : ℕ, u * v = m ∧
       (a = 125 * u ^ 4 ∧ b = v ^ 4 ∨ b = 125 * u ^ 4 ∧ a = v ^ 4) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · refine ⟨0, 1, by simp, ?_⟩
+    rcases Nat.mul_eq_zero.mp (by simpa using hab) with rfl | rfl
+    · exact Or.inl ⟨by simp, by simpa using Nat.coprime_zero_left _ |>.mp hc⟩
+    · exact Or.inr ⟨by simp, by simpa using Nat.coprime_zero_right _ |>.mp hc⟩
   induction m using Nat.strong_induction_on generalizing a b with
   | ind m ih =>
     by_cases h1 : m = 1
@@ -58,21 +66,23 @@ private lemma split_fourth {m a b : ℕ} (hm : 0 < m) (hc : a.Coprime b)
       simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
       refine ⟨1, 1, rfl, ?_⟩
       rcases hmem with rfl | rfl | rfl | rfl <;> norm_num at hab ⊢
-      all_goals first | omega | exfalso; exact no_common hc Nat.prime_five (by decide) (by omega)
+      all_goals first
+        | omega
+        | exfalso; exact no_common hc Nat.prime_five.ne_one (by decide) (by omega)
     obtain ⟨p, hp, t, rfl⟩ := Nat.exists_prime_and_dvd h1
     have ht : 0 < t := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at hm
     have hlt : t < p * t := by nlinarith [hp.two_le, Nat.mul_le_mul_right t hp.two_le]
     have peel (A B : ℕ) (c : A.Coprime B) (e : A * B = 125 * (p * t) ^ 4) (ha : p ∣ A) :
         ∃ u v : ℕ, u * v = p * t ∧
           (A = 125 * u ^ 4 ∧ B = v ^ 4 ∨ B = 125 * u ^ 4 ∧ A = v ^ 4) := by
-      have cn := (hp.coprime_iff_not_dvd.mpr (no_common c hp ha)).pow_left 4
+      have cn := (hp.coprime_iff_not_dvd.mpr (no_common c hp.ne_one ha)).pow_left 4
       have hd : p ^ 4 ∣ A * B := ⟨125 * t ^ 4, by rw [e]; ring⟩
       obtain ⟨A', hA⟩ := cn.dvd_of_dvd_mul_right hd
       have e' : A' * B = 125 * t ^ 4 := by
         apply Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 4)
         calc p ^ 4 * (A' * B) = A * B := by rw [hA]; ring
           _ = _ := by rw [e]; ring
-      obtain ⟨i, j, hij, hh⟩ := ih t hlt ht (c.coprime_dvd_left (hA ▸ dvd_mul_left _ _)) e'
+      obtain ⟨i, j, hij, hh⟩ := ih t hlt (c.coprime_dvd_left (hA ▸ dvd_mul_left _ _)) e' ht
       rcases hh with ⟨hi, hj⟩ | ⟨hj, hi⟩
       · refine ⟨p * i, j, by rw [mul_assoc, hij], Or.inl ⟨?_, hj⟩⟩
         rw [hA, hi]; ring
@@ -86,7 +96,7 @@ private lemma split_fourth {m a b : ℕ} (hm : 0 < m) (hc : a.Coprime b)
 
 -- Write a difference of squares as a coprime product. The center is congruent to `w²`
 -- modulo `5m`, which makes the same argument apply in both halves of the descent.
-private lemma split_difference {w m y : ℕ} (hm : 0 < m) (c : w.Coprime (5 * m)) (t : ℤ)
+private lemma split_difference {w m y : ℕ} (c : w.Coprime (5 * m)) (t : ℤ)
     (he : ((w : ℤ) ^ 2 + t * (5 * (m : ℤ)) ^ 2) ^ 2 = y ^ 2 + 500 * (m : ℤ) ^ 4) :
     ∃ u v : ℕ, u * v = m ∧ v.Coprime (5 * u) ∧
       |(w : ℤ) ^ 2 + t * (5 * (m : ℤ)) ^ 2| = 125 * (u : ℤ) ^ 4 + (v : ℤ) ^ 4 := by
@@ -121,8 +131,8 @@ private lemma split_difference {w m y : ℕ} (hm : 0 < m) (c : w.Coprime (5 * m)
     have hterm : (p : ℤ) ∣ t * (5 * (m : ℤ)) ^ 2 :=
       dvd_mul_of_dvd_right (hi.trans (dvd_pow_self _ (by decide : 2 ≠ 0))) _
     have hw : (p : ℤ) ∣ (w : ℤ) ^ 2 := by simpa [X] using dvd_sub hpi hterm
-    exact no_common c hp (hp.dvd_of_dvd_pow (by exact_mod_cast hw : p ∣ w ^ 2)) hpm
-  obtain ⟨u, v, huv, h⟩ := split_fourth hm hc hprod
+    exact no_common c hp.ne_one (hp.dvd_of_dvd_pow (by exact_mod_cast hw : p ∣ w ^ 2)) hpm
+  obtain ⟨u, v, huv, h⟩ := split_fourth hc hprod
   refine ⟨u, v, huv, ?_, ?_⟩
   · have hv : v ∣ v ^ 4 := dvd_pow_self _ (by decide : 4 ≠ 0)
     have hu : 5 * u ∣ 125 * u ^ 4 := ⟨25 * u ^ 3, by ring⟩
@@ -137,11 +147,12 @@ private lemma split_difference {w m y : ℕ} (hm : 0 < m) (c : w.Coprime (5 * m)
       rcases h with ⟨hA, hB⟩ | ⟨hB, hA⟩ <;> rw [hA, hB] at hsum <;> omega
     exact_mod_cast hh
 
-private lemma divide_square {p k z : ℕ} (hp : p.Prime) (he : k ^ 2 = p ^ 2 * z) :
+private lemma divide_square {p k z : ℕ} (hp : p ≠ 0) (he : k ^ 2 = p ^ 2 * z) :
     ∃ b : ℕ, b ^ 2 = z := by
-  have hd : p ∣ k ^ 2 := ⟨p * z, by rw [he]; ring⟩
-  obtain ⟨b, rfl⟩ := hp.dvd_of_dvd_pow hd
-  exact ⟨b, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) (by simpa [mul_pow] using he)⟩
+  have hd : p ^ 2 ∣ k ^ 2 := ⟨z, he⟩
+  obtain ⟨b, rfl⟩ := (Nat.pow_dvd_pow_iff two_ne_zero).mp hd
+  exact ⟨b, Nat.eq_of_mul_eq_mul_left (pow_pos (Nat.pos_of_ne_zero hp) 2)
+    (by simpa [mul_pow] using he)⟩
 
 -- The sign after the second factorization is fixed modulo eight: the square root `W`
 -- is either odd or a multiple of four, and in the latter case both factors are odd.
@@ -165,18 +176,19 @@ private lemma sign_of_second_split {i j W : ℕ}
     rw [← Nat.cast_mul, ZMod.val_natCast, ZMod.val_natCast]
     omega
 
-private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M) (hn : 0 < n)
+private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M)
     (he : 125 * M ^ 4 + 50 * M ^ 2 * n ^ 2 + n ^ 4 = k ^ 2) : False := by
   induction M using Nat.strong_induction_on generalizing n k with
   | ind M ih =>
     by_cases hc : n.Coprime M
     · have hn5 : ¬ 5 ∣ n := by
         rintro ⟨b, rfl⟩
-        obtain ⟨l, hl⟩ := divide_square Nat.prime_five (k := k)
+        obtain ⟨l, hl⟩ := divide_square Nat.prime_five.ne_zero (k := k)
           (z := 5 * (M ^ 4 + 10 * M ^ 2 * b ^ 2 + 5 * b ^ 4)) (by rw [← he]; ring)
         obtain ⟨j, rfl⟩ := Nat.prime_five.dvd_of_dvd_pow (show 5 ∣ l ^ 2 from ⟨_, hl⟩)
         have hd : 5 ∣ M ^ 4 := by ring_nf at hl; omega
-        exact no_common hc Nat.prime_five (dvd_mul_right ..) (Nat.prime_five.dvd_of_dvd_pow hd)
+        exact no_common hc Nat.prime_five.ne_one (dvd_mul_right ..)
+          (Nat.prime_five.dvd_of_dvd_pow hd)
       have c : n.Coprime (5 * M) := Nat.coprime_mul_iff_right.mpr
         ⟨(Nat.prime_five.coprime_iff_not_dvd.mpr hn5).symm, hc⟩
       have e8 := congrArg (Nat.cast : ℕ → ZMod 8) he
@@ -187,8 +199,8 @@ private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M) (hn : 0 < n)
         by_contra hn'
         have hh := parity _ _ _ e8
         simp only [ZMod.val_natCast] at hh
-        exact no_common hc Nat.prime_two (by omega) (by omega)
-      obtain ⟨u, v, huv, cv, hfirst⟩ := split_difference hm c 1 (y := k) (by
+        exact no_common hc Nat.prime_two.ne_one (by omega) (by omega)
+      obtain ⟨u, v, huv, cv, hfirst⟩ := split_difference c 1 (y := k) (by
         have hh : 125 * (M : ℤ) ^ 4 + 50 * (M : ℤ) ^ 2 * (n : ℤ) ^ 2 + n ^ 4 = k ^ 2 :=
           by exact_mod_cast he
         linear_combination hh)
@@ -205,7 +217,7 @@ private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M) (hn : 0 < n)
           (hp : W % 2 = 1 ∨ W % 4 = 0 ∧ s % 2 = 1)
           (e : ((W : ℤ) ^ 2 + (-2 : ℤ) * (5 * (s : ℤ)) ^ 2) ^ 2 =
             (Y : ℤ) ^ 2 + 500 * (s : ℤ) ^ 4) : False := by
-        obtain ⟨i, j, hij, _, hsecond⟩ := split_difference hs cw (-2) e
+        obtain ⟨i, j, hij, _, hsecond⟩ := split_difference cw (-2) e
         have hi : 0 < i := Nat.pos_of_mul_pos_right (hij ▸ hs : 0 < i * j)
         have hj : 0 < j := Nat.pos_of_mul_pos_left (hij ▸ hs : 0 < i * j)
         have hc' : |(W : ℤ) ^ 2 - 50 * ((i : ℤ) * j) ^ 2| =
@@ -214,14 +226,14 @@ private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M) (hn : 0 < n)
           push_cast at hsecond
           convert hsecond using 2
           ring
-        exact ih i ((Nat.le_mul_of_pos_right i hj).trans_lt (hij ▸ hlt)) hi hj
+        exact ih i ((Nat.le_mul_of_pos_right i hj).trans_lt (hij ▸ hlt)) hi
           (sign_of_second_split (hij ▸ hp) hc')
       by_cases h2 : 2 ∣ u
       · obtain ⟨s, rfl⟩ := h2
         have hs : 0 < s := by omega
         have hl : s < M := by have := Nat.le_mul_of_pos_right (2 * s) hv; omega
         have cw := cv.coprime_dvd_right (show 5 * s ∣ 5 * (2 * s) from ⟨2, by ring⟩)
-        have cv2 : ¬ 2 ∣ v := fun h => no_common cv Nat.prime_two h ⟨5 * s, by ring⟩
+        have cv2 : ¬ 2 ∣ v := fun h => no_common cv Nat.prime_two.ne_one h ⟨5 * s, by ring⟩
         apply descend s v n hs hl cw (Or.inl (by omega))
         push_cast at e1
         linear_combination -e1
@@ -243,17 +255,16 @@ private lemma no_quartic_square {M n k : ℕ} (hm : 0 < M) (hn : 0 < n)
       obtain ⟨b, hb⟩ := hd.trans (Nat.gcd_dvd_left n M)
       obtain ⟨a, ha⟩ := hd.trans (Nat.gcd_dvd_right n M)
       have ha' : 0 < a := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at ha; omega
-      have hb' : 0 < b := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at hb; omega
       have hl : a < M := by rw [ha]; nlinarith [Nat.mul_le_mul_right a hp.two_le]
       let z := 125 * a ^ 4 + 50 * a ^ 2 * b ^ 2 + b ^ 4
-      obtain ⟨l, h⟩ := divide_square hp (k := k) (z := p ^ 2 * z) (by
+      obtain ⟨l, h⟩ := divide_square hp.ne_zero (k := k) (z := p ^ 2 * z) (by
         rw [← he, ha, hb]; dsimp [z]; ring)
-      obtain ⟨j, hj⟩ := divide_square hp h
-      exact ih a hl ha' hb' hj.symm
+      obtain ⟨j, hj⟩ := divide_square hp.ne_zero h
+      exact ih a hl ha' hj.symm
 
 -- Eliminate the two linear coefficients. Neither information about roots nor a choice of
 -- signs for the factors is needed, since the resulting equation contains only even powers.
-private lemma coefficient_obstruction (a d p q r u v w : ℤ) (hd : 0 < d) (ha : 0 < a)
+private lemma coefficient_obstruction (a d p q r u v w : ℤ) (hd : d ≠ 0) (hx0 : a + 2 * d ≠ 0)
     (e4 : p * u = a) (e3 : p * v + q * u = a + d)
     (e2 : p * w + q * v + r * u = a + 2 * d) (e1 : q * w + r * v = a + 3 * d)
     (e0 : r * w = a + 4 * d) : False := by
@@ -279,16 +290,12 @@ private lemma coefficient_obstruction (a d p q r u v w : ℤ) (hd : 0 < d) (ha :
       _ = _ := by rw [hsum, hpu]; ring
   have h₃ : 5 * (4 * x - 3 * s) * D ^ 2 = s ^ 3 := by
     linear_combination 16 * h₁ + (s + 4 * x) * h₂
-  have hx : 0 < x := by dsimp [x]; omega
   have hs : s ≠ 0 := by
     intro h
     rw [h] at h₃ h₂
-    have hD : D = 0 := by simpa [hx.ne'] using h₃
+    have hD : D = 0 := by simpa [x, hx0] using h₃
     rw [hD] at h₂
-    nlinarith
-  have hD : D ≠ 0 := by
-    intro h
-    exact pow_ne_zero 3 hs (by simpa [h] using h₃.symm)
+    exact hd (pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (by linarith))
   have he : 125 * s ^ 4 + 50 * s ^ 2 * (5 * D) ^ 2 + (5 * D) ^ 4 = (100 * d * D) ^ 2 := by
     linear_combination 125 * (5 * D ^ 2 * h₂ - s * h₃)
   have natEq : 125 * s.natAbs ^ 4 + 50 * s.natAbs ^ 2 * (5 * D).natAbs ^ 2 +
@@ -296,28 +303,43 @@ private lemma coefficient_obstruction (a d p q r u v w : ℤ) (hd : 0 < d) (ha :
     exact_mod_cast (show 125 * (s.natAbs : ℤ) ^ 4 + 50 * (s.natAbs : ℤ) ^ 2 *
         ((5 * D).natAbs : ℤ) ^ 2 + ((5 * D).natAbs : ℤ) ^ 4 = ((100 * d * D).natAbs : ℤ) ^ 2 by
       simpa only [Int.natCast_natAbs, show 4 = 2 * 2 by decide, pow_mul, sq_abs] using he)
-  exact no_quartic_square (Int.natAbs_pos.mpr hs)
-    (Int.natAbs_pos.mpr (mul_ne_zero (by decide) hD)) natEq
+  exact no_quartic_square (Int.natAbs_pos.mpr hs) natEq
 
 /-- **The arithmetic-progression quartic is not a product of two quadratics.** Let $a$, $d$ be
-coprime integers with $0 < d \le a$. Then the polynomial
+nonnegative integers. Then the polynomial
 $a x^4 + (a + d) x^3 + (a + 2d) x^2 + (a + 3d) x + (a + 4d)$ is not the product of two
 polynomials of degree $2$ in $\mathbb{Z}[x]$.
+
+The cited result, for coprime $a$, $d$ with $0 < d \le a$, is the special case. A product of
+two quadratics has $a \ne 0$, the elimination argument uses neither $d \le a$ nor coprimality,
+and for $d = 0$ the polynomial is $a \Phi_5(x)$, where $\Phi_5$ is irreducible of degree $4$.
 
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 4
 (`integers-2026-A92-thm-4`). -/
-public theorem arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 < d) (had : d ≤ a)
-    (hcop : Nat.Coprime a d) :
+public theorem arithProgPoly_four_not_mul_quadratics {a d : ℕ} :
     ¬ ∃ g h : ℤ[X], g.natDegree = 2 ∧ h.natDegree = 2 ∧
       ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * d) * X ^ (4 - i) = g * h := by
-  have ha : 0 < a := by
-    apply Nat.pos_of_ne_zero
-    rintro rfl
-    have hzero : d = 0 := Nat.eq_zero_of_le_zero had
-    subst d
-    exact (by decide : ¬ Nat.Coprime 0 0) hcop
   rintro ⟨g, h, hg, hh, he⟩
+  have hg0 : g ≠ 0 := by rintro rfl; simp at hg
+  have hh0 : h ≠ 0 := by rintro rfl; simp at hh
+  -- `d = 0`: the polynomial is `a * Φ₅`, and `Φ₅` is prime in `ℤ[X]` of degree `4`.
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · let : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+    have hcyc : ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * (0 : ℕ)) * X ^ (4 - i) =
+        C (a : ℤ) * cyclotomic 5 ℤ := by
+      rw [cyclotomic_prime, Finset.mul_sum,
+        ← Finset.sum_range_reflect (fun i ↦ C (a : ℤ) * X ^ i) 5]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp
+    have hprime : Prime (cyclotomic 5 ℤ) :=
+      UniqueFactorizationMonoid.irreducible_iff_prime.mp (cyclotomic.irreducible (by norm_num))
+    have hdvd : cyclotomic 5 ℤ ∣ g * h := he ▸ hcyc ▸ dvd_mul_left _ _
+    have hdeg : (cyclotomic 5 ℤ).natDegree = 4 := by
+      rw [natDegree_cyclotomic, Nat.totient_prime Nat.prime_five]
+    rcases hprime.dvd_or_dvd hdvd with h1 | h1
+    · have := natDegree_le_of_dvd h1 hg0; omega
+    · have := natDegree_le_of_dvd h1 hh0; omega
   have coeff := fun k : ℕ => congrArg (fun f : ℤ[X] => f.coeff k) he
   have g3 := coeff_eq_zero_of_natDegree_lt (p := g) (show g.natDegree < 3 by omega)
   have g4 := coeff_eq_zero_of_natDegree_lt (p := g) (show g.natDegree < 4 by omega)
@@ -339,8 +361,16 @@ public theorem arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 < d) (h
   have H4 : Finset.antidiagonal (4 : ℕ) =
       {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} := by decide
   norm_num [Finset.sum_range_succ, H1, H2, H3, H4, g3, g4, h3, h4] at e0 e1 e2 e3 e4
+  have hpu : g.coeff 2 * h.coeff 2 = (a : ℤ) := by linear_combination -e4
+  have hg2 : g.coeff 2 ≠ 0 := by
+    have := leadingCoeff_ne_zero.mpr hg0; rwa [leadingCoeff, hg] at this
+  have hh2 : h.coeff 2 ≠ 0 := by
+    have := leadingCoeff_ne_zero.mpr hh0; rwa [leadingCoeff, hh] at this
+  have ha : (0 : ℤ) < a := by
+    rw [← hpu]
+    exact lt_of_le_of_ne (by rw [hpu]; positivity) (mul_ne_zero hg2 hh2).symm
   exact coefficient_obstruction a d (g.coeff 2) (g.coeff 1) (g.coeff 0) (h.coeff 2)
-    (h.coeff 1) (h.coeff 0) (by exact_mod_cast hd) (by exact_mod_cast ha)
+    (h.coeff 1) (h.coeff 0) (by exact_mod_cast hd.ne') (by positivity)
     (by linear_combination -e4) (by linear_combination -e3) (by linear_combination -e2)
     (by linear_combination -e1) (by linear_combination -e0)
 

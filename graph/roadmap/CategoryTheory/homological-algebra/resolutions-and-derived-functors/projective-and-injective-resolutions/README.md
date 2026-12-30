@@ -6,6 +6,7 @@ Projective and injective objects and dimensions, projective and injective resolu
 - [Opposites of single complexes and resolutions](opposites-of-single-complexes-and-resolutions/README.md)
 - [Projective resolutions](projective-resolutions/README.md)
 - [Two-term projective resolutions](two-term-projective-resolutions/README.md)
+- [Bounded resolutions of complexes with bounded homology](exists-quasi-iso-of-has-finite-resolutio.md)
 - [Horseshoe endpoint coordinates from degreewise splittings](spec-of-splittings.md)
 - [Comparison maps into exact augmented complexes and left-derived functors](augmented-exact-comparison/README.md)
 - [Augmented Exact Comparison Existence](exists-augmented-exact-comparison.md)

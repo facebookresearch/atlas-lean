@@ -6,17 +6,9 @@ $$\nu(c) \succeq_c \mu^*(c).$$
 
 In particular, the outcome of the [student-optimal stable mechanism](the-student-optimal-stable-mechanism.md) is, for every college, its least preferred stable matching: $\nu(c) \succeq_c \varphi(P, q)(c)$ for every matching $\nu$ stable for $(P, q)$.
 
+## Proof sketch
+
 The argument below is derived on these pages from the definitions, except one step, that the round procedure gives the matching of resident-proposing deferred acceptance, which rests on its Lean proof; it does not rest on the original sources of this fact.
-
-## Depends on
-
-- [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-- [The student-optimal stable mechanism](the-student-optimal-stable-mechanism.md)
-
-## Proof depends on
-
-- [Resident DA stable](../../stable-matching-mechanisms-and-incentives/resident-da-stable.md)
-- [Resident DA optimal](../../stable-matching-mechanisms-and-incentives/resident-da-optimal.md)
 
 Fix a stable $\nu$ and a college $c$, and write $A = \mu^*(c)$ and $B = \nu(c)$. Both have at most $q_c$ students, all acceptable to $c$, because both matchings are stable.
 

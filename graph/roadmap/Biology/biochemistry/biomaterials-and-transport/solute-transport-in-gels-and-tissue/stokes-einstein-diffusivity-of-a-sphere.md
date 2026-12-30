@@ -18,11 +18,8 @@ None.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof needs two ingredients: (1) the Stokes drag law, that a rigid sphere of radius $r_s$ translating at speed $v$ through an unbounded Newtonian liquid in creeping flow with no slip feels the force $6\pi\eta r_s v$, from the creeping-flow (Stokes) solution around a sphere; and (2) the Einstein relation $D = k_BT/\zeta$ for an overdamped Brownian particle with friction coefficient $\zeta$, for example from the balance of diffusive and drift fluxes at Boltzmann equilibrium in an external potential, or from the long-time limit of Langevin dynamics. The Stokes settling-velocity balance takes the drag law as given and does not supply either ingredient.
+- [Stokes flow past a sphere](../../../../Physics/fluid-mechanics/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Einstein relation for Brownian motion](../../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation-for-brownian-motion.md)
 
 ## Sources
 

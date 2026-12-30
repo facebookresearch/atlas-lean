@@ -41,9 +41,10 @@ and use that expansion by `q` is the `q`-th power.
 @[expose] public section
 
 /-- Evaluating `p` at `x ^ q` equals the `q`-th power of evaluating `p` at
-`x`, where `q` is the cardinality of the finite field `F`. -/
+`x`, for `x` in any `F`-algebra `E` (not necessarily commutative), where `q` is the
+cardinality of the finite field `F`. -/
 theorem Polynomial.aeval_pow_card_eq_pow_card (F : Type*) [Field F] [Fintype F]
-    (E : Type*) [CommRing E] [Algebra F E] (p : Polynomial F) (x : E) :
+    (E : Type*) [Semiring E] [Algebra F E] (p : Polynomial F) (x : E) :
     Polynomial.aeval (x ^ Fintype.card F) p = (Polynomial.aeval x p) ^ Fintype.card F := by
   rw [← Polynomial.expand_aeval (Fintype.card F) p x, FiniteField.Polynomial.expand_card,
     map_pow]

@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.SparsePhaseFieldControl
+public import Domains.Biology.CancerGenomics.SparsePhaseFieldControlStrongSolutionExistsUnique
 
 /-!
 # Well-posedness, optimality conditions and quadratic growth for sparse tumour control
@@ -40,22 +41,6 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.SparsePhaseFieldControlWanted
-
-/-- **Existence and uniqueness of strong solutions of the tumour system** (Sprekels and
-Tröltzsch, Theorem 2.2). Let the system data `S` satisfy (A1)–(A5) (`SystemData.Assumptions`),
-and let `u` be a control with both components in `L^∞(Q)`. Then the state system has a strong
-solution `(μ, φ, σ)` for `u` (`IsStrongSolution`), and any two strong solutions for `u` agree
-almost everywhere on `Q` in each component.
-
-Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
-arXiv:2306.06389v1, Section 2, Theorem 2.2 and (2.4)–(2.6). -/
-public theorem_wanted strongSolution_existsUnique {S : SystemData} (hS : S.Assumptions)
-    {u : Control} (hu : ∀ i, MemLp (Function.uncurry (u i)) ⊤ (spaceTimeMeasure S.Ω S.T)) :
-    (∃ μ φ σ, IsStrongSolution S u μ φ σ) ∧
-      ∀ μ φ σ μ' φ' σ', IsStrongSolution S u μ φ σ → IsStrongSolution S u μ' φ' σ' →
-        Function.uncurry μ =ᵐ[spaceTimeMeasure S.Ω S.T] Function.uncurry μ' ∧
-          Function.uncurry φ =ᵐ[spaceTimeMeasure S.Ω S.T] Function.uncurry φ' ∧
-          Function.uncurry σ =ᵐ[spaceTimeMeasure S.Ω S.T] Function.uncurry σ'
 
 /-- **Uniform separation of the tumour fraction from the pure phases** (Sprekels and Tröltzsch,
 Theorem 2.2, separation property (2.8)). Let the system data `S` satisfy (A1)–(A5)

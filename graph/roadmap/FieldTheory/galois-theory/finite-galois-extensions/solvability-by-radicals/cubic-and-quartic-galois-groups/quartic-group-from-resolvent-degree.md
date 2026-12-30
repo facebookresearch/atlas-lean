@@ -29,16 +29,19 @@ These are all the possibilities.
 
 - [The roots of an irreducible polynomial form one Galois orbit](transitivity-on-roots.md)
 - [The splitting field of the resolvent as a fixed field](the-resolvent-fixed-field.md)
+- [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
+- [Transitive subgroups of the symmetric group on four letters](transitive-subgroups-of-s4.md)
+- [A separable polynomial whose roots form one Galois orbit is irreducible](irreducibility-from-transitivity-on-roots.md)
 - [Transitive action](../../../../../GroupTheory/permutation-groups/group-actions/transitive-action.md)
 
 ## Expansion
 
-The proof uses the transitive subgroups on four letters and their intersections with the normal Klein four-group, together with the criterion that a transitive root action forces a separable quartic to be irreducible (Milne, p. 51 and Proposition 4.5, p. 49).
+A good expansion first compares the table and the test in degree two with the pages of the lecture notes cited below. The transitive subgroups on four letters and the criterion for irreducibility have their own pages. It remains to state separately:
 
-## Related results
-
-- [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
+- the Galois group of $f$ over $M$, as a group of permutations of the four roots;
+- the case $m=2$, where irreducibility over $M$ distinguishes the dihedral group from the cyclic one.
 
 ## Sources
 
-- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 4, pp. 50–51, the table for an irreducible separable quartic and the degree-two test immediately following the table.
+- The result is derived here from the pages listed under Proof depends on.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 4, pp. 50–51, the table for an irreducible separable quartic and the degree-two test immediately following the table (not read; unverified).

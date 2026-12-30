@@ -133,11 +133,8 @@ private theorem hasLogCriterion (hy : Function.Injective y) (hcomplexes : Set.ra
   classical
   intro k x₁ x₂ hk h₁ h₂ hs
   obtain ⟨b, hb⟩ := h31 k hk
-  have hκ (c c' : Fin m) : 0 ≤ complexPairRates G y k c c' :=
-    Finset.sum_nonneg fun j _ => ite_nonneg (hk j).le le_rfl
   rw [← pair_field hy hcomplexes] at hs ⊢
-  obtain ⟨h34, h36⟩ := (exists_pos_steadyState_iff y hκ b part hb).mp ⟨x₁, h₁, hs⟩
-  have hparam := (pos_solutions_eq_monomial_image y hκ b part hb h34 h36 A hA hker h₁ hs).1 x₂ h₂
+  have hparam := (pos_solutions_eq_monomial_image y b part hb A hA hker h₁ hs).1 x₂ h₂
   rw [massActionField_eq_sigmaMap, ← LinearMap.mem_ker, ← solvesBinomials_iff_mem_ker y b hb,
     hparam, parameter_iff_log_mem h₁ h₂]
 

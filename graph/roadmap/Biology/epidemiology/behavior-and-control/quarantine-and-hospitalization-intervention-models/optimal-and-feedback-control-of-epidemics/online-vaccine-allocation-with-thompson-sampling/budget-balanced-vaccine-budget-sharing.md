@@ -14,7 +14,7 @@ Ratios with a zero denominator are read as $0$: $R_k(t)=0$ when $\sum_{i\in V_k}
 
 ## Depends on
 
-- [Thompson-sampling knapsack vaccine allocation in a metapopulation SIRD model](thompson-sampling-knapsack-vaccine-allocation-in-a-metapopulation-sird-model.md)
+- [Metapopulation SIRD Thompson-sampling allocation](exists-thompson-sampling-allocation.md)
 
 ## Expansion
 

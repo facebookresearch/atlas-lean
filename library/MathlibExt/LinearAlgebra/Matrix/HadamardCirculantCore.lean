@@ -25,9 +25,9 @@ public import Mathlib.LinearAlgebra.Matrix.HadamardMatrix
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.GroupWithZero.Equiv
 import Mathlib.Data.ZMod.Basic
-import Mathlib.NumberTheory.JacobiSum.Basic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.NumberTheory.LegendreSymbol.ZModChar
+import MathlibExt.NumberTheory.LegendreSymbol.QuadraticPolynomialSum
 
 namespace MetaMathlibExt
 
@@ -219,58 +219,6 @@ private lemma hcChiNegOne (p : ℕ) [Fact p.Prime] (hmod : p % 4 = 3 ∨ p % 4 =
   · rw [ite_eq_right (by omega)]
     exact ZMod.χ₄_nat_one_mod_four h
 
-/-- Shifted quadratic character sum equals `-1` for nonzero shift. -/
-private lemma hcShift {F : Type*} [Field F] [Fintype F] [DecidableEq F]
-    (hF : ringChar F ≠ 2) {d : F} (hd : d ≠ 0) :
-    ∑ y : F, quadraticChar F y * quadraticChar F (y + d) = -1 := by
-  classical
-  have hχ1 : quadraticChar F ≠ 1 := quadraticChar_ne_one hF
-  have hInv : (quadraticChar F)⁻¹ = quadraticChar F :=
-    (quadraticChar_isQuadratic F).inv
-  have hJ : jacobiSum (quadraticChar F) (quadraticChar F)
-      = -(quadraticChar F (-1)) := by
-    have h := jacobiSum_nontrivial_inv hχ1
-    rwa [hInv] at h
-  have hdsq : quadraticChar F d * quadraticChar F d = 1 := by
-    have h := quadraticChar_sq_one hd
-    rwa [pow_two] at h
-  have hterm : ∀ x : F, quadraticChar F ((-d) * x) * quadraticChar F ((-d) * x + d)
-      = quadraticChar F (-1) * (quadraticChar F x * quadraticChar F (1 - x)) := by
-    intro x
-    have e1 : (-d) * x = (-1) * (d * x) := by ring
-    have e2 : (-d) * x + d = d * (1 - x) := by ring
-    have m1 : quadraticChar F ((-1) * (d * x)) =
-        quadraticChar F (-1) * (quadraticChar F d * quadraticChar F x) := by
-      rw [map_mul (quadraticChar F) (-1) (d * x), map_mul (quadraticChar F) d x]
-    have m2 : quadraticChar F (d * (1 - x)) =
-        quadraticChar F d * quadraticChar F (1 - x) :=
-      map_mul (quadraticChar F) d (1 - x)
-    rw [e2, e1, m1, m2]
-    linear_combination
-      (quadraticChar F (-1) * quadraticChar F x * quadraticChar F (1 - x)) * hdsq
-  have hnd : -d ≠ 0 := neg_ne_zero.mpr hd
-  have hsum : ∑ y : F, quadraticChar F y * quadraticChar F (y + d)
-      = quadraticChar F (-1) * jacobiSum (quadraticChar F) (quadraticChar F) := by
-    calc ∑ y : F, quadraticChar F y * quadraticChar F (y + d)
-        = ∑ x : F, quadraticChar F ((-d) * x) * quadraticChar F ((-d) * x + d) :=
-          (Fintype.sum_bijective (fun x : F => (-d) * x) (mulLeft_bijective₀ (-d) hnd)
-            (fun x : F => quadraticChar F ((-d) * x) * quadraticChar F ((-d) * x + d))
-            (fun y : F => quadraticChar F y * quadraticChar F (y + d))
-            (fun x => rfl)).symm
-      _ = ∑ x : F, quadraticChar F (-1) *
-            (quadraticChar F x * quadraticChar F (1 - x)) :=
-          Finset.sum_congr rfl (fun x _ => hterm x)
-      _ = quadraticChar F (-1) *
-            ∑ x : F, quadraticChar F x * quadraticChar F (1 - x) := by
-          rw [Finset.mul_sum]
-      _ = quadraticChar F (-1) * jacobiSum (quadraticChar F) (quadraticChar F) := by
-          rfl
-  have hnsq : quadraticChar F (-1) * quadraticChar F (-1) = 1 := by
-    have hneg : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-    have h := quadraticChar_sq_one hneg
-    rwa [pow_two] at h
-  rw [hsum, hJ, mul_neg, hnsq]
-
 /-- Paley sequence values are `±1`. -/
 private lemma hcPaleyVal (p : ℕ) [Fact p.Prime]
     (ψ : ZMod p → ℤ)
@@ -365,9 +313,13 @@ private lemma hcPaley (p : ℕ) [Fact p.Prime]
     have hneg : quadraticChar (ZMod p) (-d) = -quadraticChar (ZMod p) d := by
       have e : (-d : ZMod p) = (-1) * d := by ring
       rw [e, map_mul (quadraticChar (ZMod p)) (-1) d, hchi, neg_one_mul]
+    have hJ := FiniteField.sum_quadraticChar_quadratic hF one_ne_zero d 0
+    have hpoly (y : ZMod p) : y ^ 2 + d * y = y * (y + d) := by ring
+    simp only [one_mul, add_zero, hpoly, map_mul, mul_zero, sub_zero, sq_eq_zero_iff, map_one,
+      mul_one] at hJ
     rw [Finset.sum_congr rfl (fun y _ => hexpand y)]
     rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
-    rw [hcShift hF hd, hS2, hS3, hS4, hneg]
+    rw [hJ, ite_eq_right hd, hS2, hS3, hS4, hneg]
     ring
   exact ⟨hsum, haut⟩
 
@@ -1017,13 +969,18 @@ private lemma hcTwin (p : ℕ) [Fact p.Prime] [Fact (p + 2).Prime]
           (1 + (if x.1 = 0 then (1 : ℤ) else 0)) -
           (if x.1 = 0 then (1 : ℤ) else 0))
         (fun x => rfl) s t
+    have hJp := FiniteField.sum_quadraticChar_quadratic hFp one_ne_zero s 0
+    have hJq := FiniteField.sum_quadraticChar_quadratic hFq one_ne_zero t 0
+    have hpoly {r : ℕ} (x u : ZMod r) : x ^ 2 + u * x = x * (x + u) := by ring
+    simp only [one_mul, add_zero, hpoly, map_mul, mul_zero, sub_zero, sq_eq_zero_iff, map_one,
+      mul_one] at hJp hJq
     rw [Finset.sum_congr rfl (fun x _ => hexpand x)]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib]
     by_cases hs : s ≠ 0 <;> by_cases ht : t ≠ 0
     · have eAA : (∑ x : ZMod p × ZMod (p + 2),
           (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod (p + 2)) x.2) *
           (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod (p + 2)) (x.2 + t))) = 1 := by
-        rw [hAA, hcShift hFp hs, hcShift hFq ht]
+        rw [hAA, hJp, ite_eq_right hs, hJq, ite_eq_right ht]
         ring
       have eEE : (∑ x : ZMod p × ZMod (p + 2),
           (((if x.2 = 0 then (1 : ℤ) else 0) * (1 + (if x.1 = 0 then (1 : ℤ) else 0))) -
@@ -1050,7 +1007,7 @@ private lemma hcTwin (p : ℕ) [Fact p.Prime] [Fact (p + 2).Prime]
           (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod (p + 2)) x.2) *
           (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod (p + 2)) (x.2 + t)))
           = 1 - ((p : ℤ) + 2) := by
-        rw [hAA, hcShift hFp hs, hJq0]
+        rw [hAA, hJp, ite_eq_right hs, hJq0]
         push_cast
         ring
       have eEE : (∑ x : ZMod p × ZMod (p + 2),
@@ -1078,7 +1035,7 @@ private lemma hcTwin (p : ℕ) [Fact p.Prime] [Fact (p + 2).Prime]
           (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod (p + 2)) x.2) *
           (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod (p + 2)) (x.2 + t)))
           = 1 - (p : ℤ) := by
-        rw [hAA, hJp0, hcShift hFq ht]
+        rw [hAA, hJp0, hJq, ite_eq_right ht]
         ring
       have eEE : (∑ x : ZMod p × ZMod (p + 2),
           (((if x.2 = 0 then (1 : ℤ) else 0) * (1 + (if x.1 = 0 then (1 : ℤ) else 0))) -

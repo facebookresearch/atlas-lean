@@ -406,84 +406,11 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
     have hnp : ¬ pinchAt S (pos d (k + 1)) :=
       not_pinchAt_interiorCells d hclosed hsimple hreflexfree (pos d (k + 1))
     rcases hstep with ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩
-    · simp only [leftCell, hd, Fin.isValue, hp, hdn, zero_add, hn,
-          add_sub_cancel_right,
-          rightCell] at hlk hl1 hrk hr1
-      have hfour : ((x + 1, y - 1) : ℤ × ℤ) ∉ S := by
-        intro hf
-        apply hnp
-        rw [hn]
-        unfold pinchAt
-        try ring_nf at hrk
-        try ring_nf at hr1
-        try ring_nf at hf
-        try ring_nf
-        tauto
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      try ring_nf at hrk
-      try ring_nf at hr1
-      try ring_nf at hfour
-      try ring_nf
-      simp [hl1, hrk, hr1, hfour]
-    · simp only [leftCell, hd, Fin.isValue, hp, hdn, Fin.reduceAdd, hn,
-          add_sub_cancel_right,
-          rightCell] at hlk hl1 hrk hr1
-      have hfour : ((x, y + 1) : ℤ × ℤ) ∉ S := by
-        intro hf
-        apply hnp
-        rw [hn]
-        unfold pinchAt
-        try ring_nf at hl1
-        try ring_nf at hr1
-        try ring_nf at hf
-        try ring_nf
-        tauto
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      try ring_nf at hl1
-      try ring_nf at hr1
-      try ring_nf at hfour
-      try ring_nf
-      simp [hl1, hrk, hr1, hfour]
-    · simp only [leftCell, hd, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
-          rightCell] at hlk hl1 hrk hr1
-      have hfour : ((x - 2, y) : ℤ × ℤ) ∉ S := by
-        intro hf
-        apply hnp
-        rw [hn]
-        unfold pinchAt
-        try ring_nf at hl1
-        try ring_nf at hrk
-        try ring_nf at hr1
-        try ring_nf at hf
-        try ring_nf
-        tauto
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      try ring_nf at hl1
-      try ring_nf at hrk
-      try ring_nf at hr1
-      try ring_nf at hfour
-      try ring_nf
-      simp [hl1, hrk, hr1, hfour]
-    · simp only [leftCell, hd, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
-          rightCell] at hlk hl1 hrk hr1
-      have hfour : ((x - 1, y - 2) : ℤ × ℤ) ∉ S := by
-        intro hf
-        apply hnp
-        rw [hn]
-        unfold pinchAt
-        try ring_nf at hl1
-        try ring_nf at hrk
-        try ring_nf at hr1
-        try ring_nf at hf
-        try ring_nf
-        tauto
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      try ring_nf at hl1
-      try ring_nf at hrk
-      try ring_nf at hr1
-      try ring_nf at hfour
-      try ring_nf
-      simp [hl1, hrk, hr1, hfour]
+    all_goals
+      simp [leftCell, rightCell, hd, hdn, hp, hn] at hl1 hrk hr1
+      -- With both right cells outside, no pinch excludes the cell opposite the left cell.
+      simp [pinchAt, hn, hl1, hrk, hr1] at hnp
+      simp [cornerCount_eq_indicators, hn, hl1, hrk, hr1, hnp]
 
 /-- Points off the walk have corner weight `0` for the bounded face. -/
 theorem cornerWeight_zero_of_not_walkVertex (d : Fin (m + 3) → Fin 4)

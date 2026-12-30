@@ -1,6 +1,6 @@
 # The safe backward image of a backup-invariant set is invariant under the backup law
 
-Let $X$ and $U$ be the state and input sets of the discrete-time system $x(k+1) = F(x(k), u(k))$, where $F : X \times U \to X$. For a backup law $u_b : X \to U$, write $\phi(i; x)$ for the state after $i$ backup steps from $x$, with $\phi(0; x) = x$. Let $C_A \subseteq X$ be a constraint set and $C_b \subseteq C_A$ a set invariant under the backup law: $\phi(1; x) \in C_b$ for every $x \in C_b$. For an integer horizon $N \ge 1$ let
+Let $X$ and $U$ be the state and input sets of the discrete-time system $x(k+1) = F(x(k), u(k))$, where $F : X \times U \to X$. For a backup law $u_b : X \to U$, write $\phi(i; x)$ for the state after $i$ backup steps from $x$, with $\phi(0; x) = x$. Let $C_A \subseteq X$ be a constraint set and $C_b \subseteq C_A$ a set invariant under the backup law: $\phi(1; x) \in C_b$ for every $x \in C_b$. For any natural number horizon $N \ge 0$ let
 
 $$C_S = \{x \in X : \phi(i; x) \in C_A \text{ for } i = 0, \dots, N - 1, \text{ and } \phi(N; x) \in C_b\}.$$
 
@@ -9,6 +9,8 @@ Then:
 1. $C_b \subseteq C_S \subseteq C_A$;
 2. $C_S$ is invariant under the backup law: $\phi(1; x) \in C_S$ for every $x \in C_S$;
 3. for any sequence of desired inputs $u_{\mathrm{des}} : \mathbb N \to U$, the simulation-based simplex filter keeps every trajectory starting in $C_S$ inside $C_S$, and hence inside $C_A$. At time $k$ it applies $u_{\mathrm{des}}(k)$ if $F(x(k), u_{\mathrm{des}}(k)) \in C_S$ and $u_b(x(k))$ otherwise.
+
+Hobbs et al. assume $N \ge 1$; the general case for all $N \ge 0$ (with $C_S = C_b$ at $N = 0$) is proved here.
 
 ## Proof sketch
 

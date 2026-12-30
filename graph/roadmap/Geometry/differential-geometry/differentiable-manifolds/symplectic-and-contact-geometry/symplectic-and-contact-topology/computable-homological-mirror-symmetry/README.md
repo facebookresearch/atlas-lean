@@ -25,3 +25,6 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Morphisms into modules in an affine Gorenstein singularity category](affine-singularity-category-morphisms.md)
 - [Module representatives in an affine Gorenstein singularity category](affine-singularity-representatives.md)
 - [Periodic projective coresolution of a matrix-factorization cokernel](matrix-factorization-periodic-resolution.md)
+- [The graded chain category with zero length-two products](radical-square-zero-graded-chain.md)
+- [An explicit dg resolution of the graded chain category](graded-chain-dg-resolution.md)
+- [Gluing disjoint vertex pairs in graded chains](graded-chain-vertex-gluing.md)

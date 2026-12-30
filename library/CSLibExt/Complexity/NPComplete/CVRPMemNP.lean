@@ -11,6 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.CVRPDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
+import CSLibExt.Complexity.NPComplete.ThreeColorabilityC6FreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -58,14 +61,11 @@ The helpers of the section on general helpers follow private declarations of oth
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` (also in
 `CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP`), and
 `map_eq_of_forall_mem_zip` and `of_mem_zip_map_self` from its `map_eq_of_zip` and
-`mem_zip_map_self`; `verifier`, its three decoding lemmas, `isPolyTime_verifier` and
-`mem_NP_of_check` are adapted from its `verify`, its decoding lemmas, `polyVerify` and the proof of
-`conjunctiveBooleanQuery_mem_NP`. `bitDecode_list_iff` is copied from the private lemma of that
-name in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `unframeBits_flatten_delimit`,
-`normalizeStep`, `normalizeFinish`, `scan_normalizeStep`, `scan_normalize`,
-`isPolyTime_normalizeFrames` and `countCheck_flatten_delimit` from its `unframeBits_frames`,
-`natStep`, `natFinish`, `scan_nat_aux`, `scan_nat`, `polyMap2` and `countCheck_frames` (the two
-steps of the scan are also the private `normStep` and `normFinish` of
+`mem_zip_map_self`. `unframeBits_flatten_delimit`, `normalizeStep`, `normalizeFinish`,
+`scan_normalizeStep`, `scan_normalize`, `isPolyTime_normalizeFrames` and
+`countCheck_flatten_delimit` are copied from `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`'s
+`unframeBits_frames`, `natStep`, `natFinish`, `scan_nat_aux`, `scan_nat`, `polyMap2` and
+`countCheck_frames` (the two steps of the scan are also the private `normStep` and `normFinish` of
 `CSLibExt.Complexity.NPComplete.MatchingWithConflictPairsMemNP`); the sum test `sumAddEq` follows
 its SUBSET-SUM guard `guard`. `length_bitEncode_list_le` follows the private `list_encode_le` of
 `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`, and
@@ -85,7 +85,7 @@ open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_count
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### General helpers
 
@@ -101,35 +101,6 @@ private theorem decodeNat_eq_of_bitDecode {p : List Bool} {n : ℕ}
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-/-- A bit string decodes to a list exactly when it is the concatenation of the self-delimiting
-forms of bit strings that decode, in order, to its entries. -/
-private theorem bitDecode_list_iff {α : Type} [BitstringEncoding α] (x : List Bool) (l : List α) :
-    bitDecode x = some l ↔ ∃ bs : List (List Bool),
-      x = (bs.map delimit).flatten ∧ List.Forall₂ (fun b a => bitDecode b = some a) bs l := by
-  constructor
-  · intro h
-    have h' : (undelimitBlocks x).bind (List.mapM (bitDecode (α := α))) = some l := h
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h'
-    exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-      List.mapM_eq_some_iff_forall₂.mp hm⟩
-  · rintro ⟨bs, rfl, hf⟩
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = some l
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr hf
-
-/-- The frame of a raw list of numbers at a raw index has the value of the decoded list at that
-index, and `0` beyond its end. -/
-private theorem decodeNat_frameAt {r : List Bool} {row : List ℕ} (hr : bitDecode r = some row)
-    (j : List Bool) : decodeNat (frameAt j r) = row.getD (decodeNat j) 0 := by
-  by_cases hj : decodeNat j < row.length
-  · rw [decodeNat_eq_of_bitDecode (frameAt_decode hr hj), List.getD_eq_getElem _ _ hj]
-  · rw [List.getD_eq_default _ _ (by omega)]
-    obtain ⟨bs, hbs, hf⟩ := (bitDecode_list_iff r row).1 hr
-    subst hbs
-    simp only [frameAt, undelimitBlocks_flatten_delimit]
-    rw [List.getD_eq_default _ _ (by rw [hf.length_eq]; omega)]
-    exact (decodeNat_eq_zero_iff []).2 rfl
 
 /-- Unframing the concatenated self-delimiting forms of bit strings gives their concatenation. -/
 private theorem unframeBits_flatten_delimit (zs : List (List Bool)) :
@@ -286,76 +257,6 @@ private theorem length_bitEncode_pair {α β : Type} [BitstringEncoding α] [Bit
     (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
   change (delimit (bitEncode a) ++ bitEncode b).length = _
   rw [List.length_append, length_delimit]
-
-/-- The verifier of a raw check `R`: both components decode, and `R` accepts. -/
-private def verifier (α β : Type) [BitstringEncoding α] [BitstringEncoding β]
-    (R : List Bool → List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := α) q.1).isSome && (bitDecode (α := β) q.2).isSome && R q.1 q.2
-
-private theorem verifier_of_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (R : List Bool → List Bool → Bool) {x w : List Bool} {i : α} {c : β}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verifier α β R (x, w) = R x w := by
-  simp [verifier, hx, hw]
-
-private theorem verifier_of_decode_none_left {α : Type} (β : Type) [BitstringEncoding α]
-    [BitstringEncoding β] (R : List Bool → List Bool → Bool) {x : List Bool}
-    (hx : bitDecode (α := α) x = none) (w : List Bool) : verifier α β R (x, w) = false := by
-  simp [verifier, hx]
-
-private theorem verifier_of_decode_none_right (α : Type) {β : Type} [BitstringEncoding α]
-    [BitstringEncoding β] (R : List Bool → List Bool → Bool) {w : List Bool}
-    (hw : bitDecode (α := β) w = none) (x : List Bool) : verifier α β R (x, w) = false := by
-  simp [verifier, hw]
-
-private theorem isPolyTime_verifier {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {R : List Bool → List Bool → Bool} (hα : PolyDecodable α) (hβ : PolyDecodable β)
-    (hR : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => R (X s) (W s)) :
-    IsPolyTime (verifier α β R) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have h := combine Bool.and (combine Bool.and (hα _ hX) (hβ _ hW)) (hR hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verifier]
-
-private theorem mem_NP_of_check {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {L : DecisionProblem} {P : α → Prop}
-    (hL : ∀ x, L x = true ↔ ∃ i, bitDecode (α := α) x = some i ∧ P i)
-    {check : α → β → Bool} {R : List Bool → List Bool → Bool}
-    (hR : ∀ {x w : List Bool} {i : α} {c : β}, bitDecode x = some i → bitDecode w = some c →
-      R x w = check i c)
-    (hα : PolyDecodable α) (hβ : PolyDecodable β)
-    (hpoly : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => R (X s) (W s))
-    (q : Polynomial ℕ) (hsound : ∀ i c, check i c = true → P i)
-    (hcomplete : ∀ x i, bitDecode x = some i → P i →
-      ∃ c : β, check i c = true ∧ (bitEncode c).length ≤ q.eval x.length) :
-    L ∈ Cslib.Complexity.NP := by
-  refine ⟨q, verifier α β R, isPolyTime_verifier hα hβ hpoly, fun x => ?_⟩
-  rw [hL]
-  constructor
-  · rintro ⟨i, hx, hP⟩
-    obtain ⟨c, hc, hlen⟩ := hcomplete x i hx hP
-    refine ⟨bitEncode c, hlen, ?_⟩
-    rw [verifier_of_decode R hx (bitDecode_bitEncode c), hR hx (bitDecode_bitEncode c)]
-    exact hc
-  · rintro ⟨w, -, hv⟩
-    cases hx : bitDecode (α := α) x with
-    | none =>
-      rw [verifier_of_decode_none_left β R hx] at hv
-      exact absurd hv Bool.false_ne_true
-    | some i =>
-      cases hw : bitDecode (α := β) w with
-      | none =>
-        rw [verifier_of_decode_none_right α R hw] at hv
-        exact absurd hv Bool.false_ne_true
-      | some c =>
-        rw [verifier_of_decode R hx hw, hR hx hw] at hv
-        exact ⟨i, rfl, hsound i c hv⟩
 
 /-! ### The certificate and its check -/
 
@@ -666,6 +567,7 @@ private def checkRaw (x w : List Bool) : Bool :=
 /-! ### The raw check reads the decoded instance -/
 
 -- Decoding a raw list with one more frame at the end.
+open KAnonymity (bitDecode_list_iff) in
 private theorem bitDecode_append_delimit {α : Type} [BitstringEncoding α] {r : List Bool}
     {as : List α} (h : bitDecode (α := List α) r = some as) {p : List Bool} {a : α}
     (hp : bitDecode p = some a) : bitDecode (α := List α) (r ++ delimit p) = some (as ++ [a]) := by
@@ -674,6 +576,7 @@ private theorem bitDecode_append_delimit {α : Type} [BitstringEncoding α] {r :
     List.rel_append hf (List.Forall₂.cons hp List.Forall₂.nil)⟩
 
 -- The row of a raw matrix at a raw index, empty past the last row.
+open KAnonymity (bitDecode_list_iff) in
 private theorem bitDecode_frameAt_row {Dr : List Bool} {D : List (List ℕ)}
     (h : bitDecode Dr = some D) (a : List Bool) :
     bitDecode (α := List ℕ) (frameAt a Dr) = some (D.getD (decodeNat a) []) := by
@@ -685,6 +588,7 @@ private theorem bitDecode_frameAt_row {Dr : List Bool} {D : List (List ℕ)}
     rfl
 
 -- Unframing a raw list of lists of numbers gives the raw concatenation of the lists.
+open KAnonymity (bitDecode_list_iff) in
 private theorem bitDecode_unframeBits {w : List Bool} {R : List (List ℕ)}
     (h : bitDecode (α := List (List ℕ)) w = some R) :
     bitDecode (α := List ℕ) (unframeBits w) = some R.flatten := by
@@ -699,6 +603,7 @@ private theorem bitDecode_unframeBits {w : List Bool} {R : List (List ℕ)}
     rw [List.flatten_cons, List.flatten_cons, hds]
     exact (bitDecode_list_iff _ _).2 ⟨cs ++ ds, by simp, List.rel_append hc hd⟩
 
+open ThreeColorabilityC6Free (decodeNat_frameAt) in
 private theorem routeR_eq {x route rd : List Bool} {i : CVRPInstance} {rt : List ℕ}
     {r : RouteData} (hx : bitDecode x = some i) (hroute : bitDecode route = some rt)
     (hrd : bitDecode rd = some r) : routeR x route rd = routeOk i rt r := by
@@ -1050,6 +955,7 @@ private theorem length_certOf_le {x : List Bool} {i : CVRPInstance} (hx : bitDec
   simp only [certOf, length_bitEncode_pair]
   nlinarith [hRenc, hdat, hlens, hN, hs, hY1]
 
+open DirectedTwoDisjointConnectingPaths (mem_NP_of_check) in
 /-- **CAPACITATED VEHICLE ROUTING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem cvrp_mem_NP :

@@ -15,6 +15,7 @@ Authors: Markus Himmel
 module
 
 public import MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
+public import Mathlib.CategoryTheory.ObjectProperty.EpiMono
 import Mathlib.CategoryTheory.Abelian.Subcategory
 import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.AbelianImages
@@ -41,7 +42,9 @@ namespace WantedExt.AlgebraicGeometry.IndSheafSourceRequests
 open CategoryTheory CategoryTheory.Limits ZeroObject
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 
-private abbrev stalkAt (k : Type) [Field k] {X : TopCat.{0}} (x : X) :=
+/-- For a field `k` and a point `x` of a topological space `X`, send each sheaf of
+`k`-vector spaces on `X` to its stalk at `x`. -/
+public abbrev stalkAt (k : Type) [Field k] {X : TopCat.{0}} (x : X) :=
   TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x
 
 private theorem compact_of_vanishes {k : Type} [Field k] {X : TopCat.{0}}
@@ -59,15 +62,21 @@ private instance compactContainsZero (k : Type) [Field k] (X : TopCat.{0}) :
   exists_zero := ⟨0, isZero_zero _, compact_of_vanishes _ isCompact_empty isClosed_empty
     (fun x _ ↦ (stalkAt k x).map_isZero (isZero_zero _))⟩
 
-private instance compactSubobjects (k : Type) [Field k] (X : TopCat.{0}) :
+/-- Over a field `k` on any topological space `X`, a subsheaf of a compactly supported
+sheaf of `k`-vector spaces has compact support. -/
+public theorem compactSubobjects (k : Type) [Field k] (X : TopCat.{0}) :
     (IsCompactSupported k X).IsClosedUnderSubobjects where
   prop_of_mono {F G} f _ hG := compact_of_vanishes F hG isClosed_closure fun x hx ↦
     IsZero.of_mono ((stalkAt k x).map f) (stalk_zero_off_support G x hx)
 
-private instance compactQuotients (k : Type) [Field k] (X : TopCat.{0}) :
+/-- Over a field `k` on any topological space `X`, a quotient of a compactly supported
+sheaf of `k`-vector spaces has compact support. -/
+public theorem compactQuotients (k : Type) [Field k] (X : TopCat.{0}) :
     (IsCompactSupported k X).IsClosedUnderQuotients where
   prop_of_epi {F G} f _ hF := compact_of_vanishes G hF isClosed_closure fun x hx ↦
     IsZero.of_epi ((stalkAt k x).map f) (stalk_zero_off_support F x hx)
+
+attribute [local instance] compactSubobjects compactQuotients
 
 private instance compactFiniteProducts (k : Type) [Field k] (X : TopCat.{0}) :
     (IsCompactSupported k X).IsClosedUnderFiniteProducts where

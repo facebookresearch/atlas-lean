@@ -41,7 +41,7 @@ points `T⁻¹ 0` and `T⁻¹ ∞` are then two distinct fixed points of `S`.
 * `Moebius.isMultiplier_iff`: (12) holds for some `T` iff it holds for every Möbius map `T`
   sending the two fixed points to `0` and `∞`.
 * `Moebius.sub_div_sub_eq_mul_sub_div_sub`: (12) as an identity of complex numbers when both
-  fixed points are finite.
+  fixed points are finite (with no condition `z ≠ β`).
 * `Moebius.isParabolic_iff_discr_eq_zero`: `S` is parabolic iff `tr g ^ 2 - 4 * det g = 0`.
 * `Moebius.isStrictlyHyperbolic_iff_trace_sq_div_det`: `S` is strictly hyperbolic iff
   `tr g ^ 2 / det g` is a real number `> 4`.
@@ -284,20 +284,30 @@ public theorem isMultiplier_iff {k : ℂ} :
 /-- The normal form (12) as an identity of complex numbers. Let `α ≠ β` be finite and suppose
 every Möbius map `T` with `T α = 0` and `T β = ∞` satisfies `T (g x) = k * T x` (the condition
 of `Moebius.isMultiplier_iff`). Then `(w - α) / (w - β) = k * ((z - α) / (z - β))` whenever
-`z ≠ β` and `w = g z` is finite. -/
+`w = g z` is finite. No condition `z ≠ β` is needed: for `z = β` the hypothesis forces
+`g β = β`, so `w = β` and both sides are `0` (Lean's convention `x / 0 = 0`). The usual
+statement of (12) for `z ≠ β` is the special case. -/
 public theorem sub_div_sub_eq_mul_sub_div_sub {α β k : ℂ} (hne : α ≠ β)
     (hT : ∀ T : GL (Fin 2) ℂ, T • (α : OnePoint ℂ) = ((0 : ℂ) : OnePoint ℂ) →
       T • (β : OnePoint ℂ) = ∞ → ∀ x : OnePoint ℂ, T • g • x = (T • x).map (k * ·))
-    {z w : ℂ} (hz : z ≠ β) (hw : g • (z : OnePoint ℂ) = w) :
+    {z w : ℂ} (hw : g • (z : OnePoint ℂ) = w) :
     (w - α) / (w - β) = k * ((z - α) / (z - β)) := by
   obtain ⟨T, hTβ, hTz⟩ := exists_smul_eq_sub_div_sub hne
-  have h := hT T (by rw [hTz α hne, sub_self, zero_div]) hTβ z
-  rw [hw, hTz z hz, OnePoint.map_some] at h
-  have hwβ : w ≠ β := by
-    rintro rfl
-    rw [hTβ] at h
-    exact OnePoint.infty_ne_coe _ h
-  rwa [hTz w hwβ, OnePoint.coe_eq_coe] at h
+  by_cases hz : z = β
+  · have h := hT T (by rw [hTz α hne, sub_self, zero_div]) hTβ β
+    rw [hTβ, OnePoint.map_infty] at h
+    have hgβ : g • (β : OnePoint ℂ) = β := by
+      rw [← smul_left_cancel_iff T, h, hTβ]
+    rw [hz, hgβ, OnePoint.coe_eq_coe] at hw
+    rw [hz, ← hw]
+    simp
+  · have h := hT T (by rw [hTz α hne, sub_self, zero_div]) hTβ z
+    rw [hw, hTz z hz, OnePoint.map_some] at h
+    have hwβ : w ≠ β := by
+      rintro rfl
+      rw [hTβ] at h
+      exact OnePoint.infty_ne_coe _ h
+    rwa [hTz w hwβ, OnePoint.coe_eq_coe] at h
 
 /-- The multiplier `k` is nonzero and satisfies `tr g ^ 2 * k = det g * (k + 1) ^ 2`, that is,
 `tr g ^ 2 / det g = k + 1 / k + 2`. -/
@@ -373,9 +383,10 @@ private lemma exists_real_of_mul_eq_sq {r : ℝ} {k : ℂ} (h : (r : ℂ) * k = 
     rw [h1] at hre
     linarith
 
-/-- If `r * k = (k + 1) ^ 2` for a real `0 ≤ r < 4`, then `|k| = 1`. -/
+/-- If `r * k = (k + 1) ^ 2` for a real `0 ≤ r ≤ 4`, then `|k| = 1`. (At `r = 4` the only
+solution is `k = 1`.) -/
 private lemma norm_eq_one_of_mul_eq_sq {r : ℝ} {k : ℂ} (h : (r : ℂ) * k = (k + 1) ^ 2)
-    (hr0 : 0 ≤ r) (hr4 : r < 4) : ‖k‖ = 1 := by
+    (hr0 : 0 ≤ r) (hr4 : r ≤ 4) : ‖k‖ = 1 := by
   have hre := congrArg Complex.re h
   have him := congrArg Complex.im h
   simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, sq,
@@ -384,10 +395,11 @@ private lemma norm_eq_one_of_mul_eq_sq {r : ℝ} {k : ℂ} (h : (r : ℂ) * k = 
   have hsq : k.re * k.re + k.im * k.im = 1 := by
     by_cases hy : k.im = 0
     · rw [hy, mul_zero, sub_zero] at hre
-      have hr : r = 0 := by nlinarith [sq_nonneg (2 * k.re + 2 - r)]
-      rw [hr, zero_mul, eq_comm, mul_self_eq_zero] at hre
-      rw [hy, show k.re = -1 by linarith]
-      norm_num
+      have hnn := mul_nonneg hr0 (sub_nonneg.mpr hr4)
+      have h1 : r * (4 - r) = 0 := by nlinarith [sq_nonneg (2 * k.re + 2 - r)]
+      have h2 : 2 * k.re + 2 - r = 0 := by nlinarith [sq_nonneg (2 * k.re + 2 - r)]
+      rw [hy]
+      linear_combination (2 * k.re + 2 - r + 2 * (r - 2)) / 4 * h2 - h1 / 4
     · have hx : r = 2 * (k.re + 1) := mul_right_cancel₀ hy (by linear_combination him)
       rw [hx] at hre
       linear_combination hre
@@ -471,7 +483,7 @@ public theorem isElliptic_iff_trace_sq_div_det (g : GL (Fin 2) ℂ) :
     obtain ⟨α, β, hne, hα, hβ⟩ := exists_ne_fixed_of_discr_ne_zero hd
     obtain ⟨k, hk⟩ := exists_isMultiplier hne hα hβ
     exact ⟨⟨k, hk, norm_eq_one_of_mul_eq_sq (r := r) (k := k)
-      (ht ▸ hk.trace_sq_div_det_mul) hr0 hr4⟩,
+      (ht ▸ hk.trace_sq_div_det_mul) hr0 hr4.le⟩,
       fun hid ↦ hd (discr_eq_zero_of_forall_smul_eq hid)⟩
 
 /-- **Classification by trace.** For `g : GL (Fin 2) ℂ`, with `tr g ^ 2 / det g` the

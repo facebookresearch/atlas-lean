@@ -32,7 +32,7 @@ $n\ge3$; the hypothesis is kept because the source states the example only for $
 
 Source: Keith Conrad, [*Ideal factorization*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/idealfactor.pdf), Example 8.4, pp. 22–23. -/
 public theorem conductor_ideal_minimum_generator_count (K : Type*) [Field K] [NumberField K]
-    (c : ℕ) (hc : 2 ≤ c) (_hn : 3 ≤ finrank ℚ K) :
+    (c : ℕ) (hc : 2 ≤ c) :
     let O := orderOfConductor K c
     let B := integralClosure ℤ K
     let j : O →ₐ[ℤ] B := Subalgebra.inclusion (orderOfConductor_le_integralClosure (K := K) c)

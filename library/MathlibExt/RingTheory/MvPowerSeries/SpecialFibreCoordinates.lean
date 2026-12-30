@@ -374,37 +374,6 @@ private theorem evalAt_surjective (v : ℕ) : Surjective (evalAt 𝓞 p R₀ x h
   obtain ⟨G, hG⟩ := hN (Submodule.mem_top (x := m))
   exact ⟨G, hG⟩
 
-omit [Fact p.Prime] in
-private theorem coeff_eq_zero_of_mem_pow_span_X {k : Type*} [CommRing k] {σ : Type*} :
-    ∀ (K : ℕ) {φ : MvPolynomial σ k},
-      φ ∈ Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ k)) ^ K →
-      ∀ m : σ →₀ ℕ, m.degree < K → φ.coeff m = 0
-  | 0, _, _, _, hm => absurd hm (Nat.not_lt_zero _)
-  | K + 1, φ, hφ, m₀, hm₀ => by
-    classical
-    rw [pow_succ] at hφ
-    refine Submodule.smul_induction_on
-      (p := fun ψ => ∀ m : σ →₀ ℕ, m.degree < K + 1 → ψ.coeff m = 0) hφ ?_ ?_ m₀ hm₀
-    · intro a ha b hb m hm
-      rw [smul_eq_mul, MvPolynomial.coeff_mul]
-      apply Finset.sum_eq_zero
-      rintro ⟨m₁, m₂⟩ hmm
-      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hmm
-      by_cases h₁ : m₁.degree < K
-      · rw [coeff_eq_zero_of_mem_pow_span_X K ha m₁ h₁, zero_mul]
-      · have hdeg : m₁.degree + m₂.degree = m.degree := by rw [← map_add, hmm]
-        have h₂ : m₂ = 0 := (Finsupp.degree_eq_zero_iff _).1 (by omega)
-        subst h₂
-        have hb0 : b.coeff 0 = 0 := by
-          rw [← Set.image_univ] at hb
-          rw [← MvPolynomial.notMem_support_iff]
-          intro h0
-          obtain ⟨i, -, hi⟩ := (MvPolynomial.mem_ideal_span_X_image.1 hb) 0 h0
-          exact hi rfl
-        rw [hb0, mul_zero]
-    · intro a b ha hb m hm
-      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ha m hm, hb m hm, add_zero]
-
 include hxred hker hπs in
 private theorem coeff_mem_span_of_evalAt_eq_zero {K : ℕ} {v : ℕ}
     (hv : RingHom.ker (πbar v) ≤
@@ -455,7 +424,7 @@ private theorem coeff_mem_span_of_evalAt_eq_zero {K : ℕ} {v : ℕ}
     rw [Ideal.comap_map_of_surjective _ (hπs v)] at h3
     have h4 : 𝔛ₚ ^ K ⊔ Ideal.comap (πbar v) ⊥ ≤ 𝔛ₚ ^ K := sup_le le_rfl hv
     exact h4 h3
-  have h5 := coeff_eq_zero_of_mem_pow_span_X K hPbar m hm
+  have h5 := (MvPolynomial.mem_pow_idealOfVars_iff' K _).mp hPbar m hm
   rw [MvPolynomial.coeff_map, ← RingHom.mem_ker, hker] at h5
   have h6 : P.coeff m = MvPowerSeries.coeff m G := by
     rw [hP, MvPowerSeries.coeff_trunc', ite_eq_left (hmbox m hm)]
@@ -548,27 +517,11 @@ section Trunc
 
 variable {R : Type*} [CommRing R] {σ : Type w} [Finite σ]
 
-private noncomputable def truncDeg (K : ℕ) (φ : MvPowerSeries σ R) : MvPolynomial σ R :=
-  ∑ m ∈ (Finsupp.finite_of_degree_lt (σ := σ) K).toFinset,
-    MvPolynomial.monomial m (MvPowerSeries.coeff m φ)
-
-private theorem coeff_truncDeg (K : ℕ) (φ : MvPowerSeries σ R) (m : σ →₀ ℕ) :
-    (truncDeg K φ).coeff m = if m.degree < K then MvPowerSeries.coeff m φ else 0 := by
-  classical
-  rw [truncDeg, MvPolynomial.coeff_sum]
-  simp_rw [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
-  simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
-
-private theorem coeff_sub_truncDeg (K : ℕ) (φ : MvPowerSeries σ R) (m : σ →₀ ℕ)
-    (hm : m.degree < K) :
-    MvPowerSeries.coeff m (φ - (truncDeg K φ : MvPowerSeries σ R)) = 0 := by
-  rw [map_sub, MvPolynomial.coeff_coe, coeff_truncDeg, ite_eq_left hm, sub_self]
-
 private theorem sub_truncDeg_mem (K : ℕ) (φ : MvPowerSeries σ R) :
-    φ - (truncDeg K φ : MvPowerSeries σ R) ∈
-      Ideal.span (Set.range (MvPowerSeries.X : σ → MvPowerSeries σ R)) ^ K :=
-  MvPowerSeries.mem_pow_span_X_of_coeff_eq_zero K _ (coeff_sub_truncDeg K φ)
+    φ - (φ.truncTotal K : MvPowerSeries σ R) ∈
+      Ideal.span (Set.range (MvPowerSeries.X : σ → MvPowerSeries σ R)) ^ K := by
+  refine MvPowerSeries.mem_pow_span_X_of_coeff_eq_zero K _ fun m hm => ?_
+  rw [map_sub, MvPolynomial.coeff_coe, MvPowerSeries.coeff_truncTotal _ hm, sub_self]
 
 end Trunc
 
@@ -669,7 +622,7 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
     intro K w hw m hm
     have hu : v₀ (m.degree + 1) ≤ w := (hv₀mono hm).trans hw
     have hdiff := htel hu
-    have hzero := coeff_eq_zero_of_mem_pow_span_X (m.degree + 1)
+    have hzero := (MvPolynomial.mem_pow_idealOfVars_iff' (m.degree + 1) _).mp
       ((hv₀ (m.degree + 1)) hdiff) m (Nat.lt_succ_self _)
     rw [MvPolynomial.coeff_sub, sub_eq_zero] at hzero
     exact hzero
@@ -687,14 +640,16 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
   have h2 : evalAt 𝓞 p R₀ x hxr v ↑(P w) - evalAt 𝓞 p R₀ x hxr v G₀ ∈ Ideal.span {(p : R₀ v)} := by
     rw [← red_eq_red_iff hk hker, eq_comm, ← sub_eq_zero, ← map_sub, ← map_sub]
     set D : MvPowerSeries σ 𝓞 := G₀ - ↑(P w) with hD
-    have hsplit : D = (truncDeg K D : MvPowerSeries σ 𝓞) +
-        (D - (truncDeg K D : MvPowerSeries σ 𝓞)) := by ring
+    have hsplit : D = (D.truncTotal K : MvPowerSeries σ 𝓞) +
+        (D - (D.truncTotal K : MvPowerSeries σ 𝓞)) := by ring
     rw [hsplit, map_add, map_add]
-    have hlow : red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v (truncDeg K D : MvPowerSeries σ 𝓞)) = 0 := by
+    have hlow :
+        red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v (D.truncTotal K : MvPowerSeries σ 𝓞)) = 0 := by
       rw [red_evalAt_coe p R₀ x hxr πbar hxred]
-      have : MvPolynomial.map (algebraMap 𝓞 (ZMod p)) (truncDeg K D) = 0 := by
+      have : MvPolynomial.map (algebraMap 𝓞 (ZMod p)) (D.truncTotal K) = 0 := by
         ext m
-        rw [MvPolynomial.coeff_map, coeff_truncDeg, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+        rw [MvPolynomial.coeff_map, MvPowerSeries.coeff_truncTotal_eq_ite,
+          AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
         split_ifs with hm
         · rw [hD, map_sub, MvPolynomial.coeff_coe, map_sub,
             show MvPowerSeries.coeff m G₀ = g m from rfl,
@@ -704,8 +659,8 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
         · rw [map_zero]
       rw [this, map_zero]
     have hhigh :
-        red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v (D - (truncDeg K D : MvPowerSeries σ 𝓞))) = 0 := by
-      have hmem : evalAt 𝓞 p R₀ x hxr v (D - (truncDeg K D : MvPowerSeries σ 𝓞)) ∈
+        red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v (D - (D.truncTotal K : MvPowerSeries σ 𝓞))) = 0 := by
+      have hmem : evalAt 𝓞 p R₀ x hxr v (D - (D.truncTotal K : MvPowerSeries σ 𝓞)) ∈
           (Ideal.span (Set.range (x v))) ^ K := by
         have h1 := Ideal.mem_map_of_mem (evalAt 𝓞 p R₀ x hxr v) (sub_truncDeg_mem K D)
         rw [Ideal.map_pow, Ideal.map_span, ← Set.range_comp] at h1

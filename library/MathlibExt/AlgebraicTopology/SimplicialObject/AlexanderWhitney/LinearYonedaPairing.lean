@@ -41,8 +41,6 @@ set_option backward.isDefEq.respectTransparency false
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable [MonoidalCategory C] [MonoidalPreadditive C]
-variable [(curriedTensor C).Additive]
-variable [∀ Z : C, ((curriedTensor C).obj Z).Additive]
 variable (X Y : SimplicialObject C)
 variable [HomologicalComplex.HasTensor
   ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
@@ -50,9 +48,7 @@ variable [HomologicalComplex.HasTensor
 variable {M N P : C}
 
 set_option backward.isDefEq.respectTransparency false in
-omit [Preadditive C] [MonoidalCategory C] [MonoidalPreadditive C]
-  [(curriedTensor C).Additive]
-  [∀ Z : C, ((curriedTensor C).obj Z).Additive] in
+omit [Preadditive C] [MonoidalCategory C] [MonoidalPreadditive C] in
 /-- Let C be a category and X a simplicial object. For p,q ∈ ℕ, the front face X_{p+q} → X_p
 computed with complement (p+q)−p equals the front face computed with complement q. Both are
 induced by the inclusion of the first p+1 vertices. -/
@@ -64,8 +60,7 @@ theorem frontFace_add_sub (p q : ℕ) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option linter.style.multiGoal false in
-omit [MonoidalCategory C] [MonoidalPreadditive C] [(curriedTensor C).Additive]
-  [∀ Z : C, ((curriedTensor C).obj Z).Additive] in
+omit [MonoidalCategory C] [MonoidalPreadditive C] in
 /-- For a simplicial object Y in a preadditive category C and p,q ∈ ℕ, the back face Y_{p+q} →
 Y_{(p+q)−p}, followed by the alternating-complex term isomorphism for (p+q)−p=q, equals the
 back face Y_{p+q} → Y_q. It retains the last q+1 vertices. -/

@@ -600,7 +600,7 @@ theorem frame {P Q R : HAssertion} {c : HeapCmd}
       HSteps.decompose_of_safe hd hsafeSmall hstepsBig
     rcases hsafeMid _ .refl with hsk | hex
     · exact Or.inl hsk
-    · obtain ⟨cfg''', hstepBig⟩ := HStep.exists_step_frame hd₂ hex
+    · obtain ⟨cfg''', hstepBig⟩ := HStep.exists_step_frame hex
       refine Or.inr ⟨cfg''', ?_⟩
       rw [hEq]
       exact hstepBig

@@ -47,7 +47,7 @@ open Equiv.Perm
 private abbrev IsAvoider {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
   ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123
 
-private abbrev Avoiders (n : ℕ) := {σ : Equiv.Perm (Fin n) // IsAvoider σ}
+private abbrev Avoiders := PairAvoiders pat321 pat4123
 
 -- Invert to insert a specified value at a specified position, and reverse the values
 -- before and after the insertion to switch from inserting zero to inserting the maximum.
@@ -245,38 +245,6 @@ private theorem card_avoiders_recurrence (n : ℕ) :
   rw [Nat.card_sum, card_descending_end] at hsplit
   omega
 
-private theorem card_avoiders_small (n : ℕ) (hn : n < 3) : Nat.card (Avoiders n) = n.factorial := by
-  have avoids {k : ℕ} (hk : n < k) (σ : Equiv.Perm (Fin n)) (π : Fin k → Fin k) :
-      ¬ HasPattern σ π := by
-    rw [hasPattern_iff_exists_orderEmbedding]
-    rintro ⟨e, -⟩
-    have h := Nat.card_le_card_of_injective e e.injective
-    simp only [Nat.card_fin] at h
-    omega
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun σ => ⟨avoids hn σ _, avoids (by omega) σ _⟩),
-    Nat.card_perm, Nat.card_fin]
-
-private theorem card_avoiders_fib (n : ℕ) : Nat.card (Avoiders (n + 1)) = Nat.fib (2 * n + 1) := by
-  induction n using Nat.twoStepInduction with
-  | zero => rw [card_avoiders_small 1 (by decide)]; decide
-  | one => rw [card_avoiders_small 2 (by decide)]; decide
-  | more n h₁ h₂ =>
-    have e₂ : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
-    have e₃ : 2 * (n + 2) + 1 = 2 * n + 5 := by omega
-    rw [e₂] at h₂
-    change Nat.card (Avoiders (n + 2)) = Nat.fib (2 * n + 3) at h₂
-    change Nat.card (Avoiders (n + 3)) = Nat.fib (2 * (n + 2) + 1)
-    rw [e₃]
-    have hr := card_avoiders_recurrence n
-    rw [h₁, h₂] at hr
-    have hf₂ : Nat.fib (2 * n + 3) = Nat.fib (2 * n + 1) + Nat.fib (2 * n + 2) :=
-      Nat.fib_add_two
-    have hf₃ : Nat.fib (2 * n + 4) = Nat.fib (2 * n + 2) + Nat.fib (2 * n + 3) :=
-      Nat.fib_add_two
-    have hf₄ : Nat.fib (2 * n + 5) = Nat.fib (2 * n + 3) + Nat.fib (2 * n + 4) :=
-      Nat.fib_add_two
-    omega
-
 /-- **$(321, 4123)$-avoiding permutations are counted by odd-indexed Fibonacci numbers.** For
 every $n \ge 1$, the number of permutations of $\{0, 1, \dots, n-1\}$ that avoid both patterns
 $321$ and $4123$, that is, contain neither of them, is the Fibonacci number $F_{2n-1}$, where
@@ -289,8 +257,7 @@ public theorem card_avoid_321_4123 (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123} =
       Nat.fib (2 * n - 1) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  simpa only [show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using card_avoiders_fib m
+  exact card_avoiders_fib pat321 pat4123 card_avoiders_recurrence n hn
 
 
 @[expose] public section
@@ -546,7 +513,7 @@ public theorem avoid_321_4123_equiv_dyck_height_le_three (n : ℕ) :
   cases n with
   | zero =>
     change Nat.card (Avoiders 0) = _
-    rw [card_avoiders_small 0 (by decide), Nat.factorial_zero]
+    rw [card_avoiders_small pat321 pat4123 0 (by decide), Nat.factorial_zero]
     symm
     apply Nat.card_eq_one_iff_exists.mpr
     refine ⟨⟨0, rfl, isDyckHeightAtMostThree_zero⟩, fun p ↦ Subtype.ext ?_⟩

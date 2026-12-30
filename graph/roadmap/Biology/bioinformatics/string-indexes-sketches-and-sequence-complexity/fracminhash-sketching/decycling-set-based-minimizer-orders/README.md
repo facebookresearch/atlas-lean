@@ -1,7 +1,37 @@
 # Decycling-set-based minimizer orders
 
-Minimum decycling sets of the de Bruijn graph, their equivalence with sketching methods that have a window guarantee, and local moves between them.
+Let $k \ge 1$ and let $\Sigma$ be a finite alphabet of size $\sigma$. A sketch that selects $k$-mers by membership in a fixed set $M$ has a [window guarantee](../../moves-between-minimum-decycling-sets/is-decycling-set-iff-exists-hits-walks.md) exactly when $M$ meets every directed cycle of the de Bruijn graph. Such a set is called a [decycling set](../is-decycling-set.md).
 
-- [F-moves between minimum decycling sets of the de Bruijn graph](f-moves-between-minimum-decycling-sets-of-the-de-bruijn-graph.md)
+- [Half-length bound for I-moves over arbitrary alphabets](i-move-half-length-bound.md)
 - [Mykkeltveit minimum decycling set and its linear-time membership test](mykkeltveit-minimum-decycling-set-and-its-linear-time-membership-test.md)
 - [Remaining path partition after removing a minimum decycling set](remaining-path-partition-after-removing-a-minimum-decycling-set.md)
+
+## F-moves between minimum decycling sets of the de Bruijn graph
+
+There is an arc from one $k$-mer to another exactly when the first word's suffix of length $k-1$ [equals the second word's prefix](../../moves-between-minimum-decycling-sets/de-bruijn-adj-iff-tail-eq-init.md). Every decycling set [meets each rotation class](../exists-mem-orbit.md) (pure cycling register, or PCR). A [minimum decycling set](../is-minimum-decycling-set.md) (MDS) contains [exactly one word per class](../../moves-between-minimum-decycling-sets/exists-unique-mem-tuple-rotation-orbit.md) and has size equal to the [number of necklaces](../../moves-between-minimum-decycling-sets/ncard-eq.md).
+
+For $f \in \Sigma^{k-1}$, the [left companions](../../moves-between-minimum-decycling-sets/left-companions.md) are $\mathrm{lc}(f)=\{af:a\in\Sigma\}$ and the [right companions](../../moves-between-minimum-decycling-sets/right-companions.md) are $\mathrm{rc}(f)=\{fa:a\in\Sigma\}$. Each left companion [has an arc to every right companion](../../moves-between-minimum-decycling-sets/de-bruijn-adj-cons-snoc.md). The [F-move](../../moves-between-minimum-decycling-sets/f-move.md) gives $fM=(M\setminus\mathrm{lc}(f))\cup\mathrm{rc}(f)$, removing the left companions before adding the right ones. This keeps the [homopolymers](../../moves-between-minimum-decycling-sets/cons-eq-snoc-iff.md) common to both sets. The [RF-move](../../moves-between-minimum-decycling-sets/rf-move.md) exchanges the roles of left and right. Each move is valid when $M$ contains the whole set to be removed.
+The source writes $fM \triangleq M \cup \mathrm{rc}(f) \setminus \mathrm{lc}(f)$; for $f=a^{k-1}$, adding before removing would drop the homopolymer $a^k$ and leave its loop (derived here).
+
+If $\sigma>0$, every MDS [admits both kinds of move](../../moves-between-minimum-decycling-sets/exists-left-companions-subset-and-right.md), possibly at different words. Valid [F-moves](../../moves-between-minimum-decycling-sets/f-move-3.md) and [RF-moves](../../moves-between-minimum-decycling-sets/rf-move-3.md) preserve minimum decycling sets. Two F-moves valid in the same MDS at distinct words [remain valid after each other and commute](../../moves-between-minimum-decycling-sets/f-move-comm.md).
+The hypothesis $f_1 \ne f_2$ cannot be dropped: an F-move need not remain valid after itself (derived here).
+
+## Effect on the window
+
+For a decycling set $M$, the [remaining path length](../../moves-between-minimum-decycling-sets/remaining-path-length.md) $L(M)$ counts vertices in a longest path avoiding $M$, or zero if none remain. Every window of $w$ consecutive $k$-mers meets $M$ [exactly when](../../moves-between-minimum-decycling-sets/hits-walks-iff-remaining-path-length-lt.md) $w>L(M)$. An [F-move](../../moves-between-minimum-decycling-sets/remaining-path-length-f-move-le.md) or [RF-move](../../moves-between-minimum-decycling-sets/remaining-path-length-rf-move-le.md) raises the length by at most one. A valid [F-move](../../moves-between-minimum-decycling-sets/remaining-path-length-le-f-move.md) or [RF-move](../../moves-between-minimum-decycling-sets/remaining-path-length-le-rf-move.md) lowers it by at most one.
+An invalid F-move on a decycling set that is not an MDS can lower the remaining path length by more than one (derived here).
+
+A [valid I-move](../../moves-between-minimum-decycling-sets/is-valid-imove.md) gives the same $fM$ when $M$ contains $af$ or $fa$ for each letter $a$, but neither whole companion set. It [preserves minimum decycling sets](../../moves-between-minimum-decycling-sets/f-move-of-is-valid-imove.md). For any decycling set $M$ and any $f$, the [increase is at most one](../../moves-between-minimum-decycling-sets/remaining-path-length-f-move-le.md). For $r\in\mathbb N$ with $|\mathrm{rc}(f)\setminus M|\le r$, the [general bound](../../moves-between-minimum-decycling-sets/remaining-path-length-le-f-move-of-ncard.md) is $L(M)\le (r+1)L(fM)+r$. Over a binary alphabet a valid I-move [adds at most one right companion](../../moves-between-minimum-decycling-sets/ncard-right-companions-sdiff-le-one.md) and satisfies [the binary bound](../../moves-between-minimum-decycling-sets/remaining-path-length-le-two-mul-f-move.md) $L(M)\le 2L(fM)+1$. The [half-length claim for arbitrary alphabets](i-move-half-length-bound.md) concerns an MDS.
+
+## Remarks
+
+Marçais, DeBlasio and Kingsford state the lemma as their Lemma 1 (Commutative property): for an MDS $M$ and two valid F-moves $f_{1},f_{2}\in\Sigma^{k-1}$ in $M$, $f_{1}$ remains a valid F-move in $f_{2}M$, $f_{2}$ is valid in $f_{1}M$, and $f_{1}f_{2}M=f_{2}f_{1}M$. Its proof begins by observing that $f_{1}$ and $f_{2}$ have their left companions lying in distinct PCRs (Section 8.1); the source leaves $f_1 \ne f_2$ implicit in its phrase about two valid F-moves and in this sentence.
+
+They state the effect on the window as their Proposition 7: an F-move or an RF-move alters by no more than $1$, in either direction, the remaining path length, and an I-move can raise it by at most $1$ or lower it by at most half (Section 5.2). There the remaining path length is that of an MDS $M$ (Section 5.2), $fM$ denotes the set that the valid F-move $f$ produces from $M$, an operation that is valid only if $M$ contains $\mathrm{lc}(f)$ (Section 4.1), and the proof argues for a valid F-move and for a valid I-move; the source leaves validity and the MDS implicit in Proposition 7.
+
+Sets reachable from the Mykkeltveit MDS by F-moves and I-moves form a graph on MDSs, and the paper conjectures that this graph is connected, so all MDSs can be enumerated by these local moves. Local search over the moves finds MDSs with short remaining path length, and computational evidence suggests that the Mykkeltveit set is already close to the minimum.
+
+## Sources
+
+- Guillaume Marçais, Dan DeBlasio and Carl Kingsford, "Sketching Methods with Small Window Guarantee Using Minimum Decycling Sets", Journal of Computational Biology 31(7) (2024), 597–615, <https://doi.org/10.1089/cmb.2024.0544>: Section 1 (window guarantee and decycling sets), Section 4 (pure cycling registers and minimum decycling sets; Section 4.1, F-moves and Propositions 1 and 2; Section 4.2, I-moves; Section 4.3, Conjectures 1 and 2), Section 5.2 (remaining path length, Proposition 7), Section 8.1 (Lemma 1 and its proof); open copy: <https://par.nsf.gov/servlets/purl/10572285>. Preprint version: arXiv:2311.03592v1 (2023), with Lemma 1 in its Supplementary Material, Section 2, <https://doi.org/10.48550/arXiv.2311.03592>.
+- J. Mykkeltveit, "A proof of Golomb's conjecture for the de Bruijn graph", Journal of Combinatorial Theory, Series B 13 (1972), 40–45, <https://doi.org/10.1016/0095-8956(72)90006-8>.

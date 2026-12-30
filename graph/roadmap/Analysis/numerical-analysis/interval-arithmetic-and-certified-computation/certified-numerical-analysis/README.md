@@ -64,3 +64,9 @@
 - [Equilibrium strict Mono](equilibrium-strict-mono.md)
 - [Sign Certified equilibrium](sign-certified-equilibrium.md)
 - [Certified enclosure of the equilibrium root](bisect-run-equilibrium-decisions.md)
+
+## H. Fixed-point bounds for the exponential
+
+- [Fixed-point upper bound for the exponential](exp-le-to-real-exp-ub.md)
+- [Fixed-point lower bound for the exponential](to-real-exp-lb-le-exp.md)
+- [Fixed-point upper bound for (exp x − 1)/x](expm1-div-le-to-real-expm1-div-ub.md)

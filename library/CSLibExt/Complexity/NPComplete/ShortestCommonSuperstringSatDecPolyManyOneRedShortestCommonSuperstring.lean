@@ -14,9 +14,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
+import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -573,21 +574,6 @@ private theorem unaryField_eq (keep : Bool) (n : ℕ) (r : Bits) :
 
 private theorem polyUnaryField (keep : Bool) : IsPolyTime (unaryField keep) := polyScan _ _ _
 
-private theorem polyBinaryCount : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  have framed : IsPolyTime (fun x : Bits => delimit (encodeNat x.length) ++ []) := by
-    apply Host.isPolyTime_reduction (c := UnaryNat.component true)
-      (cX := EmitSS.K.A) (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U)
-      (start := .emit .hv) (done := .done) (Equiv.refl Bool) _
-      (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-    intro x
-    let initTapes := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k)))
-      EmitSS.K.A (x.map (fun _ => EmitSS.U))
-    obtain ⟨s, run, result, _⟩ := UnaryNat.run_framed x.length [] false initTapes
-      (by simp [initTapes, MetaMathlibExt.TM2Program.cnt, List.map_const'])
-      (by simp [initTapes]) (by simp [initTapes]) (by simp [initTapes])
-    exact ⟨false, s, by simpa [initTapes] using run, by simpa using result⟩
-  simpa only [Function.comp_def, firstFrame_delimit] using framed.comp polyFirstFrame
-
 private theorem decode_encode (n : ℕ) : decodeNat (encodeNat n) = n := by
   have h := bitDecode_bitEncode n
   change some (decodeNat (encodeNat n)) = some n at h
@@ -625,9 +611,9 @@ private def emitEdge (ns is js : Bits) : Bits :=
 private theorem polyEmitEdge {ns is js : Bits → Bits}
     (hn : IsPolyTime ns) (hi : IsPolyTime is) (hj : IsPolyTime js) :
     IsPolyTime (fun x => emitEdge (ns x) (is x) (js x)) := by
-  have hn' := hn.comp polyBinaryCount
-  have hi' := hi.comp polyBinaryCount
-  have hj' := hj.comp polyBinaryCount
+  have hn' := hn.comp polyLength
+  have hi' := hi.comp polyLength
+  have hj' := hj.comp polyLength
   have hp := polyEncodeMul hi' hn'
   have hp' : IsPolyTime (fun x => encodeNat ((is x).length * (ns x).length)) := by
     simpa only [Function.comp_apply, decode_encode] using hp
@@ -955,7 +941,7 @@ private def mapGraph (x : Bits) : Bits :=
   if (graphK x).length ≤ n then delimit (encodeNat (n + n * n)) ++ payload else []
 
 private theorem polyMapGraph : IsPolyTime mapGraph := by
-  have hn := polyGraphN.comp polyBinaryCount
+  have hn := polyGraphN.comp polyLength
   have hs : IsPolyTime (fun x => encodeNat ((graphN x).length * (graphN x).length)) := by
     simpa only [Function.comp_apply, decode_encode] using polyEncodeMul hn hn
   have ha : IsPolyTime (fun x => encodeNat
@@ -966,7 +952,7 @@ private theorem polyMapGraph : IsPolyTime mapGraph := by
     polyIte ((polyPair polyGraphN polyGraphK).comp polyLengthLe)
     (polyPack ha (polyPack (polyTape.comp polyEmitted)
       (polyIte (polyBudgetBits.comp polyIsEmpty) (polyConst [true])
-        (polyBudgetBits.comp polyBinaryCount)))) (polyConst [])
+        (polyBudgetBits.comp polyLength)))) (polyConst [])
 
 private theorem budgetBits_length (k n : ℕ) (f : ℕ × ℕ → Bool) :
     (budgetBits (encodeKG k n ((pairs n).map f))).length = 8 * (edges n f).length + k := by

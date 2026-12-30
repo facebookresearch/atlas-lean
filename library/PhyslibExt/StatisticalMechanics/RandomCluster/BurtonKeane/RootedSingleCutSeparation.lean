@@ -334,7 +334,6 @@ lemma fcc_threeArmCover_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
 
 lemma fcc_threeArmCover_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (lx : Site d → Fin 3) (ly : Fin 3 → Site d → Fin 3)
-    (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
     (hydata : ∀ i, y i ∈ box d n ∧ IsTrifurcation d ω (y i) ∧ x₀ ≠ y i ∧
       Connected d ω x₀ (y i))
     (hyinj : Function.Injective y)

@@ -51,12 +51,6 @@ theorem localIndepPMF_coord_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [PMF.integral_eq_sum] at h
   simpa [smul_eq_mul] using h
 
-theorem twoPLPMF_coord_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (a b : ι → ℝ) (θ : ℝ) (j : ι) :
-    (∑ Y : ι → Bool, (twoPLPMF a b θ Y).toReal * (if Y j then (1 : ℝ) else 0))
-      = Real.sigmoid (a j * (θ - b j)) := by
-  exact localIndepPMF_coord_sum _ _ _ _
-
 /-- The 2PL probability of response `y` to item `j` at ability `θ`, namely
 `σ(a j * (θ - b j))` if `y` is true and `1 - σ(a j * (θ - b j))` otherwise, is nonzero. -/
 private theorem item_prob_ne_zero {ι : Type*} (a b : ι → ℝ) (θ : ℝ) (y : Bool) (j : ι) :
@@ -197,7 +191,7 @@ theorem integral_vector_score_twoPL {ι : Type*} [Fintype ι] [DecidableEq ι]
     apply Finset.sum_congr rfl
     intro Y _
     ring
-  simp only [twoPLPMF_coord_sum a b θ j, hconst, pmf_sum_toReal_eq_one (twoPLPMF a b θ),
-    mul_one, sub_self, mul_zero]
+  rw [hconst, pmf_sum_toReal_eq_one (twoPLPMF a b θ), mul_one, twoPLPMF, localIndepPMF_coord_sum,
+    sub_self, mul_zero]
 
 end MathlibExt.Probability.Statistics.Measurement

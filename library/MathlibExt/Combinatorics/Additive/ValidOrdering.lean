@@ -292,9 +292,6 @@ private lemma prefixCost_append_singleton (w : ℤ → ℝ) (l : List ℤ) (a : 
 private lemma positive_sum_nonneg (l : List ℤ) (hl : ∀ x ∈ l, 0 < x) : 0 ≤ l.sum :=
   List.sum_nonneg (fun x hx => (hl x hx).le)
 
-private lemma positive_sum_pos (l : List ℤ) (hl : ∀ x ∈ l, 0 < x) (hne : l ≠ []) :
-    0 < l.sum := List.sum_pos l hl hne
-
 private lemma positive_take_sum_le (l : List ℤ) (hl : ∀ x ∈ l, 0 < x) (k : ℕ) :
     (l.take k).sum ≤ l.sum := by
   have h := positive_sum_nonneg (l.drop k) (fun x hx => hl x (List.mem_of_mem_drop hx))
@@ -308,7 +305,7 @@ private lemma positive_take_sum_lt (l : List ℤ) (hl : ∀ x ∈ l, 0 < x)
     have := congrArg List.length h
     simp only [List.length_drop, List.length_nil] at this
     omega
-  have h := positive_sum_pos (l.drop k) (fun x hx => hl x (List.mem_of_mem_drop hx)) hne
+  have h := List.sum_pos (l.drop k) (fun x hx => hl x (List.mem_of_mem_drop hx)) hne
   have := List.sum_take_add_sum_drop l k
   linarith
 

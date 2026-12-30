@@ -1,4 +1,5 @@
 # Finite-rank approximation of compact operators
+- [Best finite-rank approximation of an eccentric circle trace](singular-values-of-an-eccentric-harmonic-trace.md)
 
 - [The essential norm from orthonormal coordinate tails](essential-norm-from-orthonormal-coordinate-tails.md)
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)

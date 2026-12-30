@@ -190,11 +190,6 @@ theorem forall_mul_le_iff [Finite Ω] (P Q : StdSimplex ℝ Ω) (t : ℝ) :
     · rw [← hω, mul_zero]
       exact P.weights_nonneg ω
 
-theorem iInf_div_nonneg (P Q : StdSimplex ℝ Ω) :
-    0 ≤ ⨅ ω : {ω // 0 < Q.weights ω}, P.weights ω / Q.weights ω := by
-  have := nonempty_pos_weights Q
-  exact le_ciInf fun ω => div_nonneg (P.weights_nonneg _) ω.2.le
-
 /-- For a distribution `Q` on a finite type, `t * Q ω ≤ f ω` for all `ω` gives `t ≤ ∑ ω, f ω`. -/
 private theorem le_sum_of_mul_weights_le [Fintype Ω] {Q : StdSimplex ℝ Ω} {f : Ω → ℝ} {t : ℝ}
     (h : ∀ ω, t * Q.weights ω ≤ f ω) : t ≤ ∑ ω, f ω := by
@@ -270,7 +265,9 @@ theorem latentWeight_of_isClosed [Finite Ω] (hne : 𝒬.Nonempty) (hcl : IsClos
     (isCompact_setOf_mul_le hcl P).sSup_mem ⟨0, zero_mem_setOf_mul_le hne⟩
   have hr : ∀ Q ∈ 𝒬, ⨅ ω : {ω // 0 < Q.weights ω}, P.weights ω / Q.weights ω ≤
       latentWeight 𝒬 P := fun Q hQ =>
-    le_latentWeight ⟨iInf_div_nonneg P Q, iInf_div_le_one P Q⟩ hQ
+    have := nonempty_pos_weights Q
+    le_latentWeight
+      ⟨le_ciInf fun ω => div_nonneg (P.weights_nonneg _) ω.2.le, iInf_div_le_one P Q⟩ hQ
       ((forall_mul_le_iff P Q _).2 le_rfl)
   obtain ⟨-, Q₀, hQ₀, h₀⟩ := hmem
   have hmax : IsGreatest ((fun Q => ⨅ ω : {ω // 0 < Q.weights ω}, P.weights ω / Q.weights ω) '' 𝒬)

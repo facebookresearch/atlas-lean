@@ -3,7 +3,7 @@
 In a [nondominated discrete-time market](nondominated-discrete-time-market.md) with model set $\mathcal P$, options $g = (g^1, \dots, g^e)$ and consistent martingale measures $\mathcal Q$, let $\varphi \ge 1$ be a random variable with $|g^i| \le \varphi$ for $i = 1, \dots, e$, and let $\mathcal Q_\varphi = \{Q \in \mathcal Q : E_Q[\varphi] < \infty\}$.
 
 1. $\mathrm{NA}(\mathcal P)$ holds if and only if for every $P \in \mathcal P$ there is $Q \in \mathcal Q_\varphi$ with $P \ll Q$.
-2. Let $\mathrm{NA}(\mathcal P)$ hold and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) with $|f| \le \varphi$. Then the superhedging price
+2. Let $\mathrm{NA}(\mathcal P)$ hold and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) with $|f| \le \varphi$. Then the superhedging price
 
     $$\pi(f) := \inf\{x \in \mathbb R : x + H \bullet S_T + h g \ge f\ \mathcal P\text{-q.s. for some semistatic } (H, h)\}, \qquad \inf \emptyset = +\infty,$$
 
@@ -14,7 +14,7 @@ In a [nondominated discrete-time market](nondominated-discrete-time-market.md) w
 ## Depends on
 
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](nondominated-discrete-time-market.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

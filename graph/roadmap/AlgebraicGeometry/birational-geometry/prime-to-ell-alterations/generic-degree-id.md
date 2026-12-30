@@ -1,3 +1,3 @@
 # Generic Degree id
 
-The identity has generic degree one.
+The identity of an irreducible scheme has generic degree one.

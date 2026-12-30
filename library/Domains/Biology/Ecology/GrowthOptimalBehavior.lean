@@ -226,6 +226,14 @@ private lemma abs_log_mix_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 �
   · rcases min_choice a b with h | h <;> rw [h] at hlo <;> linarith
   · rcases max_choice a b with h | h <;> rw [h] at hhi <;> linarith
 
+-- The relative change in fitness is the change in choice times the marginal ratio.
+private lemma mix_div_mix_sub_one {a b c : ℝ} (c' : ℝ) (h : c * a + (1 - c) * b ≠ 0) :
+    (c' * a + (1 - c') * b) / (c * a + (1 - c) * b) - 1 =
+      (c' - c) * ((a - b) / (c * a + (1 - c) * b)) := by
+  rw [div_sub_one h, mul_div_assoc']
+  congr 1
+  ring
+
 -- The tangent-line inequality of `c ↦ log (c * a + (1 - c) * b)` at `c`, for `a, b > 0` and
 -- `c, c' ∈ [0, 1]`.
 private lemma log_mix_le_tangent {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c)
@@ -235,13 +243,8 @@ private lemma log_mix_le_tangent {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0
   have hL : 0 < c * a + (1 - c) * b := mix_pos ha hb hc0 hc1
   have hL' : 0 < c' * a + (1 - c') * b := mix_pos ha hb hc0' hc1'
   have h := Real.log_le_sub_one_of_pos (div_pos hL' hL)
-  rw [Real.log_div hL'.ne' hL.ne'] at h
-  have key : (c' * a + (1 - c') * b) / (c * a + (1 - c) * b) - 1 =
-      (c' - c) * ((a - b) / (c * a + (1 - c) * b)) := by
-    rw [div_sub_one hL.ne', mul_div_assoc']
-    congr 1
-    ring
-  linarith
+  rw [Real.log_div hL'.ne' hL.ne', mix_div_mix_sub_one c' hL.ne'] at h
+  linarith only [h]
 
 -- The tangent-line inequality is strict when `c' ≠ c` and `a ≠ b` (same hypotheses otherwise).
 private lemma log_mix_lt_tangent {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c)
@@ -256,13 +259,8 @@ private lemma log_mix_lt_tangent {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0
     have : (c' - c) * (a - b) = 0 := by linarith
     exact mul_ne_zero (sub_ne_zero.2 hcc) (sub_ne_zero.2 hab) this
   have h := Real.log_lt_sub_one_of_pos (div_pos hL' hL) hne
-  rw [Real.log_div hL'.ne' hL.ne'] at h
-  have key : (c' * a + (1 - c') * b) / (c * a + (1 - c) * b) - 1 =
-      (c' - c) * ((a - b) / (c * a + (1 - c) * b)) := by
-    rw [div_sub_one hL.ne', mul_div_assoc']
-    congr 1
-    ring
-  linarith
+  rw [Real.log_div hL'.ne' hL.ne', mix_div_mix_sub_one c' hL.ne'] at h
+  linarith only [h]
 
 -- `|(a - b) / (c * a + (1 - c) * b)| ≤ 1 / c + 1 / (1 - c)` for `a, b > 0` and `c ∈ (0, 1)`.
 private lemma abs_mix_ratio_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 < c) (hc1 : c < 1) :
@@ -379,6 +377,36 @@ private lemma integrable_ratio_of_lintegral_ne_top {u v : ℝ × ℝ → ℝ} (h
   filter_upwards [hnn] with y hy
   exact ENNReal.toReal_ofReal hy
 
+-- At either endpoint the mean marginal ratio is a signed difference from 1.
+private lemma integral_mix_ratio_one [IsProbabilityMeasure κ]
+    (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (hfin : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ ≠ ⊤) :
+    Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) κ ∧
+      ∫ y, (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2) ∂κ =
+        1 - (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ).toReal := by
+  obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top measurable_fst measurable_snd hpos hfin
+  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) =ᵐ[κ]
+      fun y => 1 - y.2 / y.1 := by
+    filter_upwards [hpos] with y hy
+    simp [sub_div, hy.1.ne']
+  refine ⟨((integrable_const 1).sub hint).congr hd.symm, ?_⟩
+  rw [integral_congr_ae hd, integral_sub (integrable_const 1) hint, heq]
+  simp
+
+private lemma integral_mix_ratio_zero [IsProbabilityMeasure κ]
+    (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (hfin : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ ≠ ⊤) :
+    Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) κ ∧
+      ∫ y, (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2) ∂κ =
+        (∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ).toReal - 1 := by
+  obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top measurable_snd measurable_fst
+    (hpos.mono fun _ hy => ⟨hy.2, hy.1⟩) hfin
+  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) =ᵐ[κ]
+      fun y => y.1 / y.2 - 1 := by
+    filter_upwards [hpos] with y hy
+    simp [sub_div, hy.2.ne']
+  refine ⟨(hint.sub (integrable_const 1)).congr hd.symm, ?_⟩
+  rw [integral_congr_ae hd, integral_sub hint (integrable_const 1), heq]
+  simp
+
 -- When `∫⁻ ofReal (y.2 / y.1) < 1`, the choice `1` beats every other choice in `[0, 1]`
 -- (probability measure with coordinates positive a.e. and integrable logarithms).
 private lemma logFitnessIntegral_lt_one [IsProbabilityMeasure κ]
@@ -386,27 +414,14 @@ private lemma logFitnessIntegral_lt_one [IsProbabilityMeasure κ]
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hA : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
     (hc1 : c ≠ 1) : logFitnessIntegral κ c < logFitnessIntegral κ 1 := by
-  obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y => y.1)
-    (v := fun y => y.2) measurable_fst measurable_snd hpos
-    (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
-  have hlt : ∫ y, y.2 / y.1 ∂κ < 1 := by
-    rw [heq]
-    simpa using (ENNReal.toReal_lt_toReal (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
-      ENNReal.one_ne_top).2 hA
-  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) =ᵐ[κ]
-      fun y => 1 - y.2 / y.1 := by
-    filter_upwards [hpos] with y hy
-    rw [show (1 : ℝ) * y.1 + (1 - 1) * y.2 = y.1 by ring, sub_div, div_self hy.1.ne']
-  have hdint : Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) κ :=
-    ((integrable_const 1).sub hint).congr hd.symm
-  have hdpos : 0 < ∫ y, (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2) ∂κ := by
-    rw [integral_congr_ae hd, integral_sub (integrable_const 1) hint]
-    simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
-    linarith
-  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 1) (c' := c)
-    ⟨zero_le_one, le_rfl⟩ hc hdint
-  have hc1' : c - 1 < 0 := sub_neg.2 (lt_of_le_of_ne hc.2 hc1)
-  nlinarith
+  have hfin := ne_top_of_lt (hA.trans ENNReal.one_lt_top)
+  obtain ⟨hint, heq⟩ := integral_mix_ratio_one hpos hfin
+  have hlt := (ENNReal.toReal_lt_toReal hfin ENNReal.one_ne_top).2 hA
+  rw [ENNReal.toReal_one] at hlt
+  refine (logFitnessIntegral_le_tangent hpos h1 h2 ⟨zero_le_one, le_rfl⟩ hc hint).trans_lt ?_
+  rw [heq]
+  exact add_lt_of_neg_right _
+    (mul_neg_of_neg_of_pos (sub_neg.2 (hc.2.lt_of_ne hc1)) (sub_pos.2 hlt))
 
 -- When `∫⁻ ofReal (y.1 / y.2) < 1`, the choice `0` beats every other choice in `[0, 1]`
 -- (hypotheses of `logFitnessIntegral_lt_one`).
@@ -415,27 +430,13 @@ private lemma logFitnessIntegral_lt_zero [IsProbabilityMeasure κ]
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hC : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
     (hc0 : c ≠ 0) : logFitnessIntegral κ c < logFitnessIntegral κ 0 := by
-  obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y => y.2)
-    (v := fun y => y.1) measurable_snd measurable_fst (hpos.mono fun y hy => ⟨hy.2, hy.1⟩)
-    (ne_top_of_lt (hC.trans ENNReal.one_lt_top))
-  have hlt : ∫ y, y.1 / y.2 ∂κ < 1 := by
-    rw [heq]
-    simpa using (ENNReal.toReal_lt_toReal (ne_top_of_lt (hC.trans ENNReal.one_lt_top))
-      ENNReal.one_ne_top).2 hC
-  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) =ᵐ[κ]
-      fun y => y.1 / y.2 - 1 := by
-    filter_upwards [hpos] with y hy
-    rw [show (0 : ℝ) * y.1 + (1 - 0) * y.2 = y.2 by ring, sub_div, div_self hy.2.ne']
-  have hdint : Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) κ :=
-    (hint.sub (integrable_const 1)).congr hd.symm
-  have hdneg : ∫ y, (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2) ∂κ < 0 := by
-    rw [integral_congr_ae hd, integral_sub hint (integrable_const 1)]
-    simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
-    linarith
-  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 0) (c' := c)
-    ⟨le_rfl, zero_le_one⟩ hc hdint
-  have hc0' : 0 < c - 0 := by rw [sub_zero]; exact lt_of_le_of_ne hc.1 (Ne.symm hc0)
-  nlinarith
+  have hfin := ne_top_of_lt (hC.trans ENNReal.one_lt_top)
+  obtain ⟨hint, heq⟩ := integral_mix_ratio_zero hpos hfin
+  have hlt := (ENNReal.toReal_lt_toReal hfin ENNReal.one_ne_top).2 hC
+  rw [ENNReal.toReal_one] at hlt
+  refine (logFitnessIntegral_le_tangent hpos h1 h2 ⟨le_rfl, zero_le_one⟩ hc hint).trans_lt ?_
+  rw [heq, sub_zero]
+  exact add_lt_of_neg_right _ (mul_neg_of_pos_of_neg (hc.1.lt_of_ne hc0.symm) (sub_neg.2 hlt))
 
 -- The log-fitness integral is continuous on `[0, 1]` (hypotheses of `integrable_log_mix`).
 private lemma continuousOn_logFitnessIntegral (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
@@ -480,6 +481,16 @@ private lemma continuousAt_integral_mix_ratio [IsFiniteMeasure κ]
   · filter_upwards [hpos] with y hy
     exact continuousAt_const.div (by fun_prop) (mix_pos hy.1 hy.2 hc.1.le hc.2.le).ne'
 
+-- From any interior choice, the tangent slope towards a maximizer is nonnegative.
+private lemma mul_integral_mix_ratio_nonneg [IsFiniteMeasure κ]
+    (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
+    (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) {m : ℝ} (hm : m ∈ Icc (0 : ℝ) 1)
+    (hmax : IsMaxOn (logFitnessIntegral κ) (Icc 0 1) m) {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) :
+    0 ≤ (m - c) * ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ := by
+  have hcc := Ioo_subset_Icc_self hc
+  simpa only [le_add_iff_nonneg_right] using (isMaxOn_iff.1 hmax c hcc).trans
+    (logFitnessIntegral_le_tangent hpos h1 h2 hcc hm (integrable_mix_ratio hpos hc))
+
 -- At a maximizer `c ∈ (0, 1)` of the log-fitness integral over `[0, 1]`, the integral of the
 -- marginal ratio vanishes (finite measure, hypotheses of `integrable_log_mix`).
 private lemma integral_mix_ratio_eq_zero_of_isMaxOn [IsFiniteMeasure κ]
@@ -488,31 +499,15 @@ private lemma integral_mix_ratio_eq_zero_of_isMaxOn [IsFiniteMeasure κ]
     (hmax : IsMaxOn (logFitnessIntegral κ) (Icc 0 1) c) :
     ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0 := by
   have hcont := continuousAt_integral_mix_ratio hpos hc
-  have hright : ∀ c' ∈ Ioo c 1, ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ ≤ 0 := by
-    intro c' hc'
-    have hc'01 : c' ∈ Ioo (0 : ℝ) 1 := ⟨hc.1.trans hc'.1, hc'.2⟩
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c') (c' := c)
-      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mix_ratio hpos hc'01)
-    have hm := isMaxOn_iff.1 hmax c' (Ioo_subset_Icc_self hc'01)
-    have hlt : c - c' < 0 := sub_neg.2 hc'.1
-    nlinarith
-  have hleft : ∀ c' ∈ Ioo 0 c, 0 ≤ ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ := by
-    intro c' hc'
-    have hc'01 : c' ∈ Ioo (0 : ℝ) 1 := ⟨hc'.1, hc'.2.trans hc.2⟩
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c') (c' := c)
-      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mix_ratio hpos hc'01)
-    have hm := isMaxOn_iff.1 hmax c' (Ioo_subset_Icc_self hc'01)
-    have hlt : 0 < c - c' := sub_pos.2 hc'.2
-    nlinarith
+  have hsign {c' : ℝ} (hc' : c' ∈ Ioo (0 : ℝ) 1) :=
+    mul_integral_mix_ratio_nonneg hpos h1 h2 (Ioo_subset_Icc_self hc) hmax hc'
   apply le_antisymm
-  · have hev : ∀ᶠ c' in 𝓝[>] c,
-        ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ ≤ 0 :=
-      Filter.mem_of_superset (Ioo_mem_nhdsGT hc.2) hright
-    exact le_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds) hev
-  · have hev : ∀ᶠ c' in 𝓝[<] c,
-        0 ≤ ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ :=
-      Filter.mem_of_superset (Ioo_mem_nhdsLT hc.1) hleft
-    exact ge_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds) hev
+  · refine le_of_tendsto (hcont.continuousWithinAt (s := Ioi c)) ?_
+    filter_upwards [Ioo_mem_nhdsGT hc.2] with c' hc'
+    exact nonpos_of_mul_nonneg_right (hsign ⟨hc.1.trans hc'.1, hc'.2⟩) (sub_neg.2 hc'.1)
+  · refine ge_of_tendsto (hcont.continuousWithinAt (s := Iio c)) ?_
+    filter_upwards [Ioo_mem_nhdsLT hc.1] with c' hc'
+    exact nonneg_of_mul_nonneg_right (hsign ⟨hc'.1, hc'.2.trans hc.2⟩) (sub_pos.2 hc'.2)
 
 -- Fatou's lemma at an endpoint: if `∫ v / ((1 - h) * u + h * v) ≤ 1` for every `h ∈ (0, 1)`,
 -- for measurable `u, v` positive almost everywhere under a finite measure, then
@@ -571,6 +566,19 @@ private lemma lintegral_ratio_le_one [IsFiniteMeasure κ] {u v : ℝ × ℝ → 
     _ ≤ liminf (fun n => ∫⁻ y, f n y ∂κ) atTop := lintegral_liminf_le hf_meas
     _ ≤ 1 := liminf_le_of_frequently_le' (Frequently.of_forall hf_int)
 
+-- Moving from an interior choice against the tangent slope gives mean relative fitness at most 1.
+private lemma integral_mix_div_mix_le_one [IsProbabilityMeasure κ]
+    (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) (c' : ℝ)
+    (hsign : (c' - c) * (∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ) ≤ 0) :
+    ∫ y, (c' * y.1 + (1 - c') * y.2) / (c * y.1 + (1 - c) * y.2) ∂κ ≤ 1 := by
+  have heq : (fun y : ℝ × ℝ => (c' * y.1 + (1 - c') * y.2) / (c * y.1 + (1 - c) * y.2)) =ᵐ[κ]
+      fun y => (c' - c) * ((y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) + 1 := by
+    filter_upwards [hpos] with y hy
+    exact sub_eq_iff_eq_add.mp (mix_div_mix_sub_one c' (mix_pos hy.1 hy.2 hc.1.le hc.2.le).ne')
+  rw [integral_congr_ae heq, integral_add ((integrable_mix_ratio hpos hc).const_mul _)
+    (integrable_const _), integral_const_mul, integral_const, probReal_univ, one_smul]
+  exact add_le_of_nonpos_left hsign
+
 -- In the case of the roots, a maximizer at `1` satisfies the first-order condition there
 -- (probability measure, hypotheses of `integrable_log_mix`).
 private lemma foc_one_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
@@ -583,51 +591,16 @@ private lemma foc_one_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂�
   have hstep : ∀ h ∈ Ioo (0 : ℝ) 1, ∫ y, y.2 / ((1 - h) * y.1 + h * y.2) ∂κ ≤ 1 := by
     intro h hh
     have hc : 1 - h ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hh.2], by linarith [hh.1]⟩
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 1 - h) (c' := 1)
-      (Ioo_subset_Icc_self hc) ⟨zero_le_one, le_rfl⟩ (integrable_mix_ratio hpos hc)
-    have hm := isMaxOn_iff.1 hmax (1 - h) (Ioo_subset_Icc_self hc)
-    have hcoef : 0 < 1 - (1 - h) := by linarith [hh.1]
-    have hD : 0 ≤ ∫ y, (y.1 - y.2) / ((1 - h) * y.1 + (1 - (1 - h)) * y.2) ∂κ := by
-      by_contra hneg
-      have := mul_neg_of_pos_of_neg hcoef (not_le.1 hneg)
-      linarith
-    have hL : ∀ y : ℝ × ℝ, 0 < y.1 ∧ 0 < y.2 → 0 < (1 - h) * y.1 + h * y.2 := fun y hy =>
-      add_pos (mul_pos (sub_pos.2 hh.2) hy.1) (mul_pos hh.1 hy.2)
-    have hint : Integrable (fun y : ℝ × ℝ => y.2 / ((1 - h) * y.1 + h * y.2)) κ := by
-      refine Integrable.of_bound (by fun_prop : Measurable fun y : ℝ × ℝ =>
-        y.2 / ((1 - h) * y.1 + h * y.2)).aestronglyMeasurable (1 / h) ?_
-      filter_upwards [hpos] with y hy
-      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hy.2.le (hL y hy).le),
-        div_le_div_iff₀ (hL y hy) hh.1]
-      nlinarith [mul_pos (sub_pos.2 hh.2) hy.1]
-    have hpt : (fun y : ℝ × ℝ => (y.1 - y.2) / ((1 - h) * y.1 + (1 - (1 - h)) * y.2)) =ᵐ[κ]
-        fun y => (1 - y.2 / ((1 - h) * y.1 + h * y.2)) / (1 - h) := by
-      filter_upwards [hpos] with y hy
-      have hLne : (1 - h) * y.1 + h * y.2 ≠ 0 := (hL y hy).ne'
-      have h1h : (1 : ℝ) - h ≠ 0 := (sub_pos.2 hh.2).ne'
-      rw [show (1 : ℝ) - (1 - h) = h by ring, eq_div_iff h1h, one_sub_div hLne,
-        div_mul_eq_mul_div]
-      congr 1
-      ring
-    rw [integral_congr_ae hpt, integral_div, integral_sub (integrable_const 1) hint] at hD
-    simp only [integral_const, probReal_univ, smul_eq_mul, one_mul] at hD
-    have h1h : 0 < 1 - h := sub_pos.2 hh.2
-    rcases div_nonneg_iff.1 hD with ⟨h3, _⟩ | ⟨_, h4⟩
-    · linarith
-    · linarith
+    have hD := nonneg_of_mul_nonneg_right
+      (mul_integral_mix_ratio_nonneg hpos h1 h2 ⟨zero_le_one, le_rfl⟩ hmax hc) (sub_pos.2 hc.2)
+    simpa only [zero_mul, sub_zero, one_mul, zero_add, sub_sub_cancel] using
+      integral_mix_div_mix_le_one hpos hc 0
+        (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hc.1.le) hD)
   have hle := lintegral_ratio_le_one (u := fun y : ℝ × ℝ => y.1) (v := fun y => y.2)
     measurable_fst measurable_snd hpos hstep
   have heq : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ = 1 := le_antisymm hle hB
-  obtain ⟨hint, hval⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y : ℝ × ℝ => y.1)
-    (v := fun y => y.2) measurable_fst measurable_snd hpos (by rw [heq]; exact ENNReal.one_ne_top)
-  rw [heq, ENNReal.toReal_one] at hval
-  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) =ᵐ[κ]
-      fun y => 1 - y.2 / y.1 := by
-    filter_upwards [hpos] with y hy
-    rw [show (1 : ℝ) * y.1 + (1 - 1) * y.2 = y.1 by ring, sub_div, div_self hy.1.ne']
-  refine ⟨((integrable_const 1).sub hint).congr hd.symm, ?_⟩
-  rw [integral_congr_ae hd, integral_sub (integrable_const 1) hint, hval]
-  simp
+  simpa only [heq, ENNReal.toReal_one, sub_self] using
+    integral_mix_ratio_one hpos (ne_top_of_le_ne_top ENNReal.one_ne_top hle)
 
 -- In the case of the roots, a maximizer at `0` satisfies the first-order condition there
 -- (hypotheses of `foc_one_of_isMaxOn`).
@@ -641,48 +614,16 @@ private lemma foc_zero_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂
   have hpos' : ∀ᵐ y ∂κ, 0 < y.2 ∧ 0 < y.1 := hpos.mono fun y hy => ⟨hy.2, hy.1⟩
   have hstep : ∀ h ∈ Ioo (0 : ℝ) 1, ∫ y, y.1 / ((1 - h) * y.2 + h * y.1) ∂κ ≤ 1 := by
     intro h hh
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := h) (c' := 0)
-      (Ioo_subset_Icc_self hh) ⟨le_rfl, zero_le_one⟩ (integrable_mix_ratio hpos hh)
-    have hm := isMaxOn_iff.1 hmax h (Ioo_subset_Icc_self hh)
-    have hD : ∫ y, (y.1 - y.2) / (h * y.1 + (1 - h) * y.2) ∂κ ≤ 0 := by
-      nlinarith [hh.1]
-    have hL : ∀ y : ℝ × ℝ, 0 < y.2 ∧ 0 < y.1 → 0 < (1 - h) * y.2 + h * y.1 := fun y hy =>
-      add_pos (mul_pos (sub_pos.2 hh.2) hy.1) (mul_pos hh.1 hy.2)
-    have hint : Integrable (fun y : ℝ × ℝ => y.1 / ((1 - h) * y.2 + h * y.1)) κ := by
-      refine Integrable.of_bound (by fun_prop : Measurable fun y : ℝ × ℝ =>
-        y.1 / ((1 - h) * y.2 + h * y.1)).aestronglyMeasurable (1 / h) ?_
-      filter_upwards [hpos'] with y hy
-      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hy.2.le (hL y hy).le),
-        div_le_div_iff₀ (hL y hy) hh.1]
-      nlinarith [mul_pos (sub_pos.2 hh.2) hy.1]
-    have hpt : (fun y : ℝ × ℝ => (y.1 - y.2) / (h * y.1 + (1 - h) * y.2)) =ᵐ[κ]
-        fun y => (y.1 / ((1 - h) * y.2 + h * y.1) - 1) / (1 - h) := by
-      filter_upwards [hpos'] with y hy
-      have hLne : (1 - h) * y.2 + h * y.1 ≠ 0 := (hL y hy).ne'
-      have h1h : (1 : ℝ) - h ≠ 0 := (sub_pos.2 hh.2).ne'
-      rw [show h * y.1 + (1 - h) * y.2 = (1 - h) * y.2 + h * y.1 by ring, eq_div_iff h1h,
-        div_sub_one hLne, div_mul_eq_mul_div]
-      congr 1
-      ring
-    rw [integral_congr_ae hpt, integral_div, integral_sub hint (integrable_const 1)] at hD
-    simp only [integral_const, probReal_univ, smul_eq_mul, one_mul] at hD
-    have h1h : 0 < 1 - h := sub_pos.2 hh.2
-    rcases div_nonpos_iff.1 hD with ⟨_, h4⟩ | ⟨h3, _⟩
-    · linarith
-    · linarith
+    have hD := nonpos_of_mul_nonneg_right
+      (mul_integral_mix_ratio_nonneg hpos h1 h2 ⟨le_rfl, zero_le_one⟩ hmax hh) (sub_neg.2 hh.1)
+    simpa only [one_mul, sub_self, zero_mul, add_zero, add_comm] using
+      integral_mix_div_mix_le_one hpos hh 1
+        (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hh.2.le) hD)
   have hle := lintegral_ratio_le_one (u := fun y : ℝ × ℝ => y.2) (v := fun y => y.1)
     measurable_snd measurable_fst hpos' hstep
   have heq : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ = 1 := le_antisymm hle hB
-  obtain ⟨hint, hval⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y : ℝ × ℝ => y.2)
-    (v := fun y => y.1) measurable_snd measurable_fst hpos' (by rw [heq]; exact ENNReal.one_ne_top)
-  rw [heq, ENNReal.toReal_one] at hval
-  have hd : (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) =ᵐ[κ]
-      fun y => y.1 / y.2 - 1 := by
-    filter_upwards [hpos] with y hy
-    rw [show (0 : ℝ) * y.1 + (1 - 0) * y.2 = y.2 by ring, sub_div, div_self hy.2.ne']
-  refine ⟨(hint.sub (integrable_const 1)).congr hd.symm, ?_⟩
-  rw [integral_congr_ae hd, integral_sub hint (integrable_const 1), hval]
-  simp
+  simpa only [heq, ENNReal.toReal_one, sub_self] using
+    integral_mix_ratio_zero hpos (ne_top_of_le_ne_top ENNReal.one_ne_top hle)
 
 -- For a probability measure with coordinates positive almost everywhere and integrable
 -- logarithms, the maximizers of the log-fitness integral over `[0, 1]` are the choices of
@@ -701,40 +642,31 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     have h01 := logFitnessIntegral_lt_one hpos h1 h2 hA ⟨le_rfl, zero_le_one⟩ zero_ne_one
     have h10 := logFitnessIntegral_lt_zero hpos h1 h2 hC ⟨zero_le_one, le_rfl⟩ one_ne_zero
     linarith
+  have maximizers_singleton {m : ℝ} (hm : m ∈ Icc (0 : ℝ) 1)
+      (hlt : ∀ {c}, c ∈ Icc (0 : ℝ) 1 → c ≠ m → logFitnessIntegral κ c < logFitnessIntegral κ m) :
+      {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral κ) (Icc 0 1) c} = {m} := by
+    ext c
+    simp only [mem_ofPred_eq, mem_singleton_iff]
+    constructor
+    · rintro ⟨hc, hmax⟩
+      by_contra hne
+      exact (hlt hc hne).not_ge (isMaxOn_iff.1 hmax m hm)
+    · intro heq
+      subst c
+      refine ⟨hm, isMaxOn_iff.2 fun c hc => ?_⟩
+      rcases eq_or_ne c m with rfl | hne
+      · exact le_rfl
+      · exact (hlt hc hne).le
   unfold growthOptimalChoices
   by_cases hA : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1
   · rw [ite_eq_left hA]
-    refine ⟨?_, singleton_nonempty 1, fun _ => subsingleton_singleton, hexcl⟩
-    ext c
-    simp only [mem_ofPred_eq, mem_singleton_iff]
-    constructor
-    · rintro ⟨hc, hmax⟩
-      by_contra hc1
-      have h3 := logFitnessIntegral_lt_one hpos h1 h2 hA hc hc1
-      have h4 := isMaxOn_iff.1 hmax 1 ⟨zero_le_one, le_rfl⟩
-      linarith
-    · rintro rfl
-      refine ⟨⟨zero_le_one, le_rfl⟩, isMaxOn_iff.2 fun c hc => ?_⟩
-      rcases eq_or_ne c 1 with rfl | hc1
-      · exact le_rfl
-      · exact (logFitnessIntegral_lt_one hpos h1 h2 hA hc hc1).le
+    exact ⟨maximizers_singleton ⟨zero_le_one, le_rfl⟩ (logFitnessIntegral_lt_one hpos h1 h2 hA),
+      singleton_nonempty 1, fun _ => subsingleton_singleton, hexcl⟩
   rw [ite_eq_right hA]
   by_cases hC : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1
   · rw [ite_eq_left hC]
-    refine ⟨?_, singleton_nonempty 0, fun _ => subsingleton_singleton, hexcl⟩
-    ext c
-    simp only [mem_ofPred_eq, mem_singleton_iff]
-    constructor
-    · rintro ⟨hc, hmax⟩
-      by_contra hc0
-      have h3 := logFitnessIntegral_lt_zero hpos h1 h2 hC hc hc0
-      have h4 := isMaxOn_iff.1 hmax 0 ⟨le_rfl, zero_le_one⟩
-      linarith
-    · rintro rfl
-      refine ⟨⟨le_rfl, zero_le_one⟩, isMaxOn_iff.2 fun c hc => ?_⟩
-      rcases eq_or_ne c 0 with rfl | hc0
-      · exact le_rfl
-      · exact (logFitnessIntegral_lt_zero hpos h1 h2 hC hc hc0).le
+    exact ⟨maximizers_singleton ⟨le_rfl, zero_le_one⟩ (logFitnessIntegral_lt_zero hpos h1 h2 hC),
+      singleton_nonempty 0, fun _ => subsingleton_singleton, hexcl⟩
   rw [ite_eq_right hC]
   have hB2 : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ := not_lt.1 hA
   have hB1 : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ := not_lt.1 hC
@@ -771,6 +703,20 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     rw [hc.2.2, mul_zero, add_zero] at h3
     rw [hc'.2.2, mul_zero, add_zero] at h4
     linarith
+
+-- Approach `a` by a rational strictly between `a` and `b`, from either direction.
+private lemma exists_rat_between_near {a b δ : ℝ} (hne : a ≠ b) (hδ : 0 < δ) :
+    ∃ q : ℚ, (q : ℝ) ∈ uIoo a b ∧ dist (q : ℝ) a < δ := by
+  have hlo := sub_lt_self a hδ
+  have hhi := lt_add_of_pos_right a hδ
+  obtain ⟨q, hq, hq'⟩ := exists_rat_btwn (max_lt
+    (lt_min (min_lt_max.mpr hne) ((min_le_left a b).trans_lt hhi))
+    (lt_min (hlo.trans_le (le_max_left a b)) (hlo.trans hhi)))
+  obtain ⟨hmin, hsub⟩ := max_lt_iff.mp hq
+  obtain ⟨hmax, hadd⟩ := lt_min_iff.mp hq'
+  refine ⟨q, ⟨hmin, hmax⟩, ?_⟩
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
 
 -- The supremum of the rationals `q ∈ (0, 1)` at which the integral of the marginal ratio is
 -- positive (`0` if there is none) maximizes the log-fitness integral over `[0, 1]` (probability
@@ -815,78 +761,24 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
     · have htq : t q' = 0 := ite_eq_right hcond
       rw [htq] at hq'
       linarith
-  have hE := continuousOn_logFitnessIntegral hpos h1 h2
+  -- A better choice would also beat a nearby rational between it and `c₀`.
+  -- The tangent at that rational rules this out, even when `c₀` is an endpoint.
+  have hc₀01 : c₀ ∈ Icc (0 : ℝ) 1 := ⟨hc0, hc1⟩
   refine isMaxOn_iff.2 fun c hc => ?_
-  rcases eq_or_lt_of_le hc0 with h0 | h0
-  · -- `c₀ = 0`: the choice `0` is a maximizer.
-    rw [← h0]
-    rcases eq_or_lt_of_le hc.1 with hc' | hc'
-    · rw [← hc']
-    by_contra hlt
-    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1
-      ((hE 0 ⟨le_rfl, zero_le_one⟩).eventually (gt_mem_nhds (not_le.1 hlt)))
-    obtain ⟨q, hq0, hq⟩ := exists_rat_btwn (lt_min hδ hc')
-    have hq1 : (q : ℝ) < 1 := (hq.trans_le (min_le_right _ _)).trans_le hc.2
-    have hqD := hii q (h0 ▸ hq0) hq1
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0.le, hq1.le⟩ hc
-      (integrable_mix_ratio hpos ⟨hq0, hq1⟩)
-    have hqc : 0 < c - q := sub_pos.2 (hq.trans_le (min_le_right _ _))
-    have hmem : (q : ℝ) ∈ Metric.ball 0 δ ∩ Icc 0 1 := by
-      refine ⟨?_, hq0.le, hq1.le⟩
-      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hq0]
-      exact hq.trans_le (min_le_left _ _)
-    have hlt' := hball hmem
-    simp only [mem_ofPred_eq] at hlt'
-    nlinarith
-  rcases eq_or_lt_of_le hc1 with h1' | h1'
-  · -- `c₀ = 1`: the choice `1` is a maximizer.
-    rw [h1']
-    rcases eq_or_lt_of_le hc.2 with hc' | hc'
-    · rw [hc']
-    by_contra hlt
-    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1
-      ((hE 1 ⟨zero_le_one, le_rfl⟩).eventually (gt_mem_nhds (not_le.1 hlt)))
-    obtain ⟨q, hq0, hq⟩ := exists_rat_btwn (max_lt hc' (sub_lt_self 1 hδ))
-    have hqc : c < q := (le_max_left _ _).trans_lt hq0
-    have hq0' : 0 < (q : ℝ) := hc.1.trans_lt hqc
-    have hqD := hiii q hq0' (h1' ▸ hq)
-    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0'.le, hq.le⟩ hc
-      (integrable_mix_ratio hpos ⟨hq0', hq⟩)
-    have hmem : (q : ℝ) ∈ Metric.ball 1 δ ∩ Icc 0 1 := by
-      refine ⟨?_, hq0'.le, hq.le⟩
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [le_max_right c (1 - δ)]
-    have hlt' := hball hmem
-    simp only [mem_ofPred_eq] at hlt'
-    have : (c - q) * D q < 0 := mul_neg_of_neg_of_pos (sub_neg.2 hqc) hqD
-    linarith
-  -- `0 < c₀ < 1`: the first-order condition holds at `c₀`.
-  have hcont := continuousAt_integral_mix_ratio hpos ⟨h0, h1'⟩
-  have hDc : D c₀ = 0 := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hneg | hpos'
-    · obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hcont.eventually (gt_mem_nhds hneg))
-      obtain ⟨q, hq0, hq⟩ := exists_rat_btwn (max_lt (sub_lt_self c₀ hδ) h0)
-      have hq0' : 0 < (q : ℝ) := (le_max_right _ _).trans_lt hq0
-      have h3 := hiii q hq0' hq
-      have h4 : D q < 0 := by
-        refine hball ?_
-        rw [Real.dist_eq, abs_lt]
-        constructor <;> linarith [le_max_left (c₀ - δ) 0]
-      linarith
-    · obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hcont.eventually (lt_mem_nhds hpos'))
-      obtain ⟨q, hq0, hq⟩ := exists_rat_btwn (lt_min (lt_add_of_pos_right c₀ hδ) h1')
-      have h3 := hii q hq0 (hq.trans_le (min_le_right _ _))
-      have h4 : 0 < D q := by
-        refine hball ?_
-        rw [Real.dist_eq, abs_lt]
-        constructor <;> linarith [min_le_left (c₀ + δ) 1]
-      linarith
-  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c₀) (c' := c) ⟨hc0, hc1⟩ hc
-    (integrable_mix_ratio hpos ⟨h0, h1'⟩)
-  have : ∫ y, (y.1 - y.2) / (c₀ * y.1 + (1 - c₀) * y.2) ∂κ = 0 := hDc
-  rw [this, mul_zero, add_zero] at htan
-  exact htan
+  by_contra! hlt
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1
+    ((continuousOn_logFitnessIntegral hpos h1 h2 c₀ hc₀01).eventually (gt_mem_nhds hlt))
+  obtain ⟨q, hq, hdist⟩ := exists_rat_between_near (ne_of_apply_ne _ hlt.ne) hδ
+  have hq01 := uIoo_subset_Ioo hc₀01 hc hq
+  have hsign : (c - q) * D q ≤ 0 := by
+    rw [uIoo_eq_union] at hq
+    rcases hq with ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
+    · exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hhi.le) (hii q hlo hq01.2)
+    · exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hlo.le) (hiii q hq01.1 hhi).le
+  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (Ioo_subset_Icc_self hq01) hc
+    (integrable_mix_ratio hpos hq01)
+  exact (not_lt_of_ge (htan.trans (add_le_of_nonpos_right hsign)))
+    (hball ⟨Metric.mem_ball.2 hdist, Ioo_subset_Icc_self hq01⟩)
 
 end LogOptimal
 
@@ -991,20 +883,6 @@ private lemma growthRate_le_of_ae_isMaxOn (hS : Measurable S) (hxa : Measurable 
   filter_upwards [hmax] with s hs
   exact isMaxOn_iff.1 hs (g s) (hg01 s)
 
--- Some rational in `[0, 1]` lies within `δ > 0` of each point of `[0, 1]`.
-private lemma exists_rat_mem_Icc_dist_lt {c δ : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) (hδ : 0 < δ) :
-    ∃ q : ℚ, (q : ℝ) ∈ Icc (0 : ℝ) 1 ∧ dist (q : ℝ) c < δ := by
-  rcases lt_or_eq_of_le hc.2 with hc1 | hc1
-  · obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_min (lt_add_of_pos_right c hδ) hc1)
-    refine ⟨q, ⟨hc.1.trans hq1.le, (hq2.trans_le (min_le_right _ _)).le⟩, ?_⟩
-    rw [Real.dist_eq, abs_lt]
-    constructor <;> linarith [min_le_left (c + δ) 1]
-  · have h0 : (0 : ℝ) < c := hc1 ▸ zero_lt_one
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (max_lt (sub_lt_self c hδ) h0)
-    refine ⟨q, ⟨((le_max_right _ _).trans_lt hq1).le, hq2.le.trans hc.2⟩, ?_⟩
-    rw [Real.dist_eq, abs_lt]
-    constructor <;> linarith [le_max_left (c - δ) 0]
-
 -- A growth-optimal behavior maximizes the conditional expected log fitness for almost every
 -- information (hypotheses of `growthRate_eq_integral`).
 private lemma ae_isMaxOn_of_forall_growthRate_le (hS : Measurable S) (hxa : Measurable xa)
@@ -1037,38 +915,30 @@ private lemma ae_isMaxOn_of_forall_growthRate_le (hS : Measurable S) (hxa : Meas
     obtain ⟨hig, hg'⟩ := growthRate_eq_integral hS hxa hxb hpos h1 h2 hg hg01
     have hle := hopt g hg hg01
     rw [hf', hg'] at hle
-    have hnn : 0 ≤ᵐ[μ.map S] fun s =>
-        logFitnessIntegral (κ s) (g s) - logFitnessIntegral (κ s) (f s) := by
+    have hfg : (fun s => logFitnessIntegral (κ s) (f s)) ≤ᵐ[μ.map S]
+        fun s => logFitnessIntegral (κ s) (g s) := by
       refine Eventually.of_forall fun s => ?_
       simp only [hg_def]
       split_ifs with h
-      · exact sub_nonneg.2 h.le
-      · simp
-    have hzero : ∫ s, (logFitnessIntegral (κ s) (g s) - logFitnessIntegral (κ s) (f s))
-        ∂(μ.map S) = 0 := by
-      rw [integral_sub hig hif]
-      have := integral_nonneg_of_ae hnn
-      rw [integral_sub hig hif] at this
-      linarith
-    have hae := (integral_eq_zero_iff_of_nonneg_ae hnn (hig.sub hif)).1 hzero
+      · exact h.le
+      · exact le_rfl
+    have hae := (integral_eq_iff_of_ae_le hif hig hfg).mp
+      (le_antisymm (integral_mono_ae hif hig hfg) hle)
     filter_upwards [hae] with s hs _
-    by_contra hlt
-    have hlt' := not_le.1 hlt
-    have hgs : g s = q := ite_eq_left hlt'
-    simp only [Pi.zero_apply, hgs] at hs
-    linarith
+    by_contra! hlt
+    have hgs : g s = q := ite_eq_left hlt
+    rw [hgs] at hs
+    exact hlt.ne hs
   rw [← ae_all_iff] at hq
   filter_upwards [ae_condDistrib_good hS hxa hxb hpos h1 h2, hq] with s hs hqs
   refine isMaxOn_iff.2 fun c hc => ?_
-  by_contra hlt
+  by_contra! hlt
   have hcont := continuousOn_logFitnessIntegral hs.1 hs.2.1 hs.2.2
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1
-    ((hcont c hc).eventually (lt_mem_nhds (not_le.1 hlt)))
-  obtain ⟨q, hq01, hqc⟩ := exists_rat_mem_Icc_dist_lt hc hδ
-  have h3 := hball ⟨Metric.mem_ball.2 hqc, hq01⟩
-  have h4 := hqs q hq01
-  simp only [mem_ofPred_eq] at h3
-  linarith
+    ((hcont c hc).eventually (lt_mem_nhds hlt))
+  obtain ⟨q, hq, hqc⟩ := exists_rat_between_near (ne_of_apply_ne _ hlt.ne') hδ
+  have hq01 := Ioo_subset_Icc_self (uIoo_subset_Ioo hc (hf01 s) hq)
+  exact (hqs q hq01).not_gt (hball ⟨Metric.mem_ball.2 hqc, hq01⟩)
 
 -- Some measurable behavior maximizes the conditional expected log fitness for almost every
 -- information (hypotheses of `ae_condDistrib_good`).

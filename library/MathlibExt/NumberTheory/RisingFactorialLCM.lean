@@ -70,10 +70,6 @@ theorem tailLCM_eq_intervalLCM {r N : ℕ} (hN : 0 < N) :
 def columnChooseLCM (r M : ℕ) : ℕ :=
   (Finset.Icc r M).lcm fun m => m.choose r
 
-private lemma finset_lcm_ne_zero {α : Type*} {s : Finset α} {f : α → ℕ}
-    (h : ∀ x ∈ s, f x ≠ 0) : s.lcm f ≠ 0 := by
-  simpa [Finset.lcm_ne_zero_iff] using h
-
 private lemma factorization_tailLCM (p r m : ℕ) (hr : 0 < r) :
     ((Finset.Icc r m).lcm id).factorization p =
       (Finset.Icc r m).sup fun x => x.factorization p := by
@@ -321,7 +317,7 @@ theorem ascFactorial_dvd_factorial_mul_intervalLCM (s r : ℕ)
   have hfact_ne : (r - 1).factorial ≠ 0 := Nat.factorial_ne_zero _
   have hinterval_ne : intervalLCM s (s + r - 1) ≠ 0 := by
     dsimp [intervalLCM]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro x hx
     exact Nat.ne_of_gt (hs.trans_le (Finset.mem_Icc.mp hx).1)
   refine (Nat.factorization_le_iff_dvd hblock_ne
@@ -526,7 +522,7 @@ theorem risingLCM_eq_factorial_mul_tailLCM (r N : ℕ)
   classical
   have hblocks_ne : risingLCM r N ≠ 0 := by
     dsimp [risingLCM]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro k hk
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
     have hkpos : 0 < k := lt_of_lt_of_le zero_lt_one hk1
@@ -536,7 +532,7 @@ theorem risingLCM_eq_factorial_mul_tailLCM (r N : ℕ)
   have htail_ne : tailLCM r N ≠ 0 := by
     rw [tailLCM_eq_intervalLCM hN]
     dsimp [intervalLCM]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro x hx
     exact Nat.ne_of_gt (hr.trans_le (Finset.mem_Icc.mp hx).1)
   refine Nat.eq_of_factorization_eq hblocks_ne (mul_ne_zero hfact_ne htail_ne) fun p => ?_
@@ -554,7 +550,7 @@ theorem shiftedRisingLCM_eq_factorial_mul_intervalLCM (a r N : ℕ)
   classical
   have hblocks_ne : shiftedRisingLCM a r N ≠ 0 := by
     rw [shiftedRisingLCM_eq_Icc hN]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro k hk
     have hkpos : 0 < k := ha.trans_le (Finset.mem_Icc.mp hk).1
     rw [← Nat.succ_pred_eq_of_pos hkpos]
@@ -562,7 +558,7 @@ theorem shiftedRisingLCM_eq_factorial_mul_intervalLCM (a r N : ℕ)
   have hfact_ne : (r - 1).factorial ≠ 0 := Nat.factorial_ne_zero _
   have hinterval_ne : intervalLCM a (a + N + r - 2) ≠ 0 := by
     dsimp [intervalLCM]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro x hx
     exact Nat.ne_of_gt (ha.trans_le (Finset.mem_Icc.mp hx).1)
   refine Nat.eq_of_factorization_eq hblocks_ne (mul_ne_zero hfact_ne hinterval_ne) fun p => ?_
@@ -585,10 +581,10 @@ theorem r_mul_columnChooseLCM_eq_intervalLCM (r M : ℕ)
     exact Nat.choose_ne_zero (Finset.mem_Icc.mp hm).1
   have hcol_ne : columnChooseLCM r M ≠ 0 := by
     dsimp [columnChooseLCM, S] at hchoose_ne ⊢
-    exact finset_lcm_ne_zero hchoose_ne
+    exact Finset.lcm_ne_zero_iff.mpr hchoose_ne
   have hinterval_ne : intervalLCM r M ≠ 0 := by
     dsimp [intervalLCM]
-    refine finset_lcm_ne_zero ?_
+    refine Finset.lcm_ne_zero_iff.mpr ?_
     intro x hx
     exact Nat.ne_of_gt (hr.trans_le (Finset.mem_Icc.mp hx).1)
   refine Nat.eq_of_factorization_eq (mul_ne_zero hr.ne' hcol_ne) hinterval_ne fun p => ?_

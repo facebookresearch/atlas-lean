@@ -23,3 +23,5 @@ Automorphic forms and automorphic representations of reductive groups over numbe
 - [Level and Hecke data for adelic GL(2)](production-pins-compact/README.md)
 - [Galois action on adelic GL(2)](sigma-adelic-action/README.md)
 - [Integrability of the Weyl intertwining integrand](weyl-intertwining-integrand-integrable-o.md)
+- [Normalized local orbital integral](normalized-local-orbital-integral.md)
+- [Regular elements of the relative Weyl set for twisted general linear groups](twisted-regular-weyl-elements.md)

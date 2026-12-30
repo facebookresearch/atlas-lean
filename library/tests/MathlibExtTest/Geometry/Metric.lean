@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 
 /-
-Ported from fairinternal/formal-math `MathlibExtTest/Geometry/Metric.lean`
-at commit 5971cd008f11196e18b863495ddad4501d3e5585.
 The test statements and proofs are retained; only the Atlas adapter
 import prefix is removed for the native ATLAS module identities.
 -/

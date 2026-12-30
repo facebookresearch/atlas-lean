@@ -13,9 +13,9 @@ public import Mathlib.Algebra.Module.Submodule.Bilinear
 /-!
 # Bilinear maps whose images of submodule pairs are symmetric
 
-For a bilinear map `f : V →ₗ[K] V →ₗ[K] V` over a field, `Submodule.map₂ f P Q =
-Submodule.map₂ f Q P` for all submodules `P`, `Q` if and only if every `f u v` is a scalar multiple
-of `f v u`.
+For a bilinear map `f : V →ₗ[K] V →ₗ[K] V` over a commutative semiring `K` (for example, over a
+field), `Submodule.map₂ f P Q = Submodule.map₂ f Q P` for all submodules `P`, `Q` if and only if
+every `f u v` is a scalar multiple of `f v u`.
 
 Taking `P = K ∙ u` and `Q = K ∙ v` gives `f u v ∈ K ∙ f v u`; conversely, the image of the
 generators of one side lies in the other.
@@ -29,9 +29,10 @@ generators of one side lies in the other.
 
 namespace Submodule
 
-/-- For a bilinear map `f`, `map₂ f P Q = map₂ f Q P` for all submodules `P`, `Q` if and only if
-for all `u`, `v` there is `α` with `f u v = α • f v u`. -/
-theorem forall_map₂_comm_iff {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+/-- For a bilinear map `f` over a commutative semiring `K`, `map₂ f P Q = map₂ f Q P` for all
+submodules `P`, `Q` if and only if for all `u`, `v` there is `α` with `f u v = α • f v u`.
+The case of a vector space over a field is a special case. -/
+theorem forall_map₂_comm_iff {K V : Type*} [CommSemiring K] [AddCommMonoid V] [Module K V]
     (f : V →ₗ[K] V →ₗ[K] V) :
     (∀ (P Q : Submodule K V), Submodule.map₂ f P Q = Submodule.map₂ f Q P) ↔
     (∀ u v : V, ∃ α : K, f u v = α • f v u) := by

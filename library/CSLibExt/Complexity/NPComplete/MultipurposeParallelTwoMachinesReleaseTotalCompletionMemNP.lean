@@ -10,15 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.List
 
@@ -32,12 +29,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesRe
 
 open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength eligible MPMWellFormed
   IsMPMJobShopSchedule)
-open BitstringEncoding Computability ComplexityTheory
+open BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
-open ResourceConstrainedScheduling (decodeNat_eq_of_decode polyAddEq)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open MinimumEquivalentDigraph (size_decodeNat_le)
+open DecodedInputTests
 
 private abbrev Inst := MultipurposeParallelTwoMachinesReleaseTotalCompletionInstance
 
@@ -74,11 +70,20 @@ private def overlap (a b : Row) : Bool :=
 private def apart (a b : Row) : Bool :=
   decide (a.2.2 = b.2.2) || !decide (a.1.1 = b.1.1) || !overlap a b
 
+-- `List.all₂` does not reduce across the module boundary in the executable examples.
+private def lockstep {α β : Type} (f : α → β → Bool) (as : List α) (bs : List β) : Bool :=
+  decide (as.length = bs.length) && (as.zip bs).all fun p => f p.1 p.2
+
+private theorem lockstep_eq {α β : Type} (f : α → β → Bool) (as : List α) (bs : List β) :
+    lockstep f as bs = List.all₂ f as bs := by
+  rw [Bool.eq_iff_iff, List.all₂_eq_true, List.forall₂_iff_zip]
+  simp [lockstep, List.all_eq_true]
+
 /-- The verifier's test on a decoded instance and a decoded list of rows. -/
 private def test (i : Inst) (rs : List Row) : Bool :=
-  decide (i.1.1 = 2) && List.all₂ (jobFits i.1.1 i.1.2.2) i.1.2.1 rs &&
-    List.all₂ (fun q b => !decide (b.1.2 < q)) i.2 rs &&
-    List.all₂ adds (stop :: rs) (rs ++ [stop]) && rs.all fun a => rs.all (apart a)
+  decide (i.1.1 = 2) && lockstep (jobFits i.1.1 i.1.2.2) i.1.2.1 rs &&
+    lockstep (fun q b => !decide (b.1.2 < q)) i.2 rs &&
+    lockstep adds (stop :: rs) (rs ++ [stop]) && rs.all fun a => rs.all (apart a)
 
 /-! ### The test on decoded rows -/
 
@@ -153,7 +158,7 @@ private theorem total_lt {n : ℕ} (r : Fin n → Row) (hm : ∀ j, (r j).1.1 �
 private theorem feasible_of_test (i : Inst) (r : Fin i.1.2.1.length → Row)
     (hc : test i (List.ofFn r) = true) :
     WellFormed i ∧ MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i := by
-  simp only [test, Bool.and_eq_true, decide_eq_true_eq] at hc
+  simp only [test, lockstep_eq, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨hm, hjobs⟩, hrel⟩, hchain⟩, hpairs⟩ := hc
   have hlen : i.2.length = i.1.2.1.length := by
     simpa using (List.forall₂_iff_get.mp ((List.all₂_eq_true _ _).mp hrel)).1
@@ -303,196 +308,60 @@ private theorem test_of_feasible {i : Inst} (hw : WellFormed i)
         · omega
       · omega
     · exact Or.inl (Or.inr hmac)
-  unfold test
-  rw [hjobs, hrels, hchain, hpairs]
+  simp only [test, lockstep_eq, hjobs, hrels, hchain, hpairs]
   simp [hm]
 
-/-! ### Verification on the given encodings -/
+/-! ### Polynomial-time checks on decoded rows -/
 
-/-- The two parts of the encoding of a pair: its first frame and the rest. -/
-private def halves (p : List Bool) : List Bool × List Bool := (firstFrame p, afterFrame p)
-
-/-- Two numbers read from the encoding of a pair. -/
-private def readPair : List Bool → ℕ × ℕ := Prod.map decodeNat decodeNat ∘ halves
-
-/-- A row read from its encoding, a pair of pairs. -/
-private def readRow : List Bool → Row := Prod.map readPair readPair ∘ halves
-
-private theorem readPair_eq {p : List Bool} {m n : ℕ} (h : bitDecode p = some (m, n)) :
-    readPair p = (m, n) :=
-  Prod.ext (decodeNat_eq_of_decode (decode_pair_fields h).1)
-    (decodeNat_eq_of_decode (decode_pair_fields h).2)
-
-private theorem readRow_eq {p : List Bool} {r : Row} (h : bitDecode p = some r) :
-    readRow p = r :=
-  Prod.ext (readPair_eq (decode_pair_fields (a := r.1) (b := r.2) h).1)
-    (readPair_eq (decode_pair_fields (a := r.1) (b := r.2) h).2)
-
-/-- `opFits` on encodings; the context holds the number of machines, then the row. -/
-private def rawOp (c o : List Bool) : Bool :=
-  allF (fun m M => decide (0 < decodeNat M) && !decide (decodeNat m < decodeNat M))
-      (firstFrame c) (afterFrame o) &&
-    anyF (fun row M => decide (decodeNat M = (readRow row).1.1)) (afterFrame c) (afterFrame o) &&
-    decide ((readRow (afterFrame c)).1.2 + decodeNat (firstFrame o) =
-      (readRow (afterFrame c)).2.1)
-
-/-- `jobFits` on encodings; the context holds the number of machines, then the bound. -/
-private def rawJob (c job row : List Bool) : Bool :=
-  frameCountEq [true] job && allF rawOp (delimit (firstFrame c) ++ row) job &&
-    !decide (decodeNat (afterFrame c) < (readRow row).2.2)
-
-private def rawRel (x w : List Bool) : Bool :=
-  all2 (fun _ q b => !decide ((readRow b).1.2 < decodeNat q)) [] (afterFrame x) w
-
-private def rawPairs (w : List Bool) : Bool :=
-  allF (fun rows a => allF (fun u v => apart (readRow u) (readRow v)) a rows) w w
-
-private def rawTest (x w : List Bool) : Bool :=
-  decide (decodeNat (firstFrame (firstFrame x)) = 2) &&
-    all2 rawJob (delimit (firstFrame (firstFrame x)) ++ afterFrame (afterFrame (firstFrame x)))
-      (firstFrame (afterFrame (firstFrame x))) w &&
-    rawRel x w &&
-    -- `adds` along the rows, with the frame of `stop` before the first row and after the last.
-    all2 (fun _ a b => adds (readRow a) (readRow b)) [] (delimit (bitEncode stop) ++ w)
-      (w ++ delimit (bitEncode stop)) && rawPairs w
-
-private theorem rawOp_eq {c o : List Bool} {m : ℕ} {r : Row} {op : ℕ × List ℕ}
-    (hm : bitDecode (firstFrame c) = some m) (hr : bitDecode (afterFrame c) = some r)
-    (ho : bitDecode o = some op) : rawOp c o = opFits m r op := by
-  obtain ⟨hp, hμ⟩ := decode_pair_fields (a := op.1) (b := op.2) ho
-  rw [rawOp, opFits, readRow_eq hr, decodeNat_eq_of_decode hp,
-    allF_decode (Q := fun M => decide (0 < M) && !decide (m < M)) hμ fun b M hb => by
-      rw [decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hm],
-    anyF_decode (Q := fun M => decide (M = r.1.1)) hμ fun b M hb => by
-      rw [decodeNat_eq_of_decode hb, readRow_eq hr]]
-
-private theorem rawJob_eq {c job row : List Bool} {m K : ℕ} {js : List (ℕ × List ℕ)} {r : Row}
-    (hm : bitDecode (firstFrame c) = some m) (hK : bitDecode (afterFrame c) = some K)
-    (hj : bitDecode job = some js) (hr : bitDecode row = some r) :
-    rawJob c job row = jobFits m K js r := by
-  rw [rawJob, jobFits, frameCountEq_decode hj, readRow_eq hr, decodeNat_eq_of_decode hK,
-    allF_decode (Q := opFits m r) hj fun o op ho =>
-      rawOp_eq (by rwa [firstFrame_delimit]) (by rwa [afterFrame_delimit]) ho]
-  rfl
-
-private theorem rawTest_eq {x w : List Bool} {i : Inst} {rs : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some rs) : rawTest x w = test i rs := by
-  obtain ⟨hi, hrel⟩ := decode_pair_fields hx
-  obtain ⟨hm, hjK⟩ := decode_pair_fields hi
-  obtain ⟨hjobs, hK⟩ := decode_pair_fields hjK
-  have hstop : bitDecode (delimit (bitEncode stop) ++ w) = some (stop :: rs) := by
-    rw [decode_list_delimit, bitDecode_bitEncode, hw]
-    rfl
-  have hsnoc : bitDecode (w ++ delimit (bitEncode stop)) = some (rs ++ [stop]) := by
-    simpa using MaximumLeafSpanningTree.decode_shift hstop (bitDecode_bitEncode stop)
-  have hpairs : rawPairs w = rs.all fun a => rs.all (apart a) :=
-    allF_decode hw fun u a hu => allF_decode hw fun v b hv => by rw [readRow_eq hu, readRow_eq hv]
-  -- `all2_decode` gives the lockstep form, which is `List.all₂`.
-  have lockstep {α β : Type} (f : α → β → Bool) (as : List α) (bs : List β) :
-      (decide (as.length = bs.length) && (as.zip bs).all fun p => f p.1 p.2) =
-        List.all₂ f as bs := by
-    rw [Bool.eq_iff_iff, List.all₂_eq_true, List.forall₂_iff_zip]
-    simp [List.all_eq_true]
-  simp only [rawTest, test, rawRel, ← lockstep]
-  rw [decodeNat_eq_of_decode hm,
-    all2_decode (Q := jobFits i.1.1 i.1.2.2) hjobs hw fun job row js r hj hr =>
-      rawJob_eq (by rwa [firstFrame_delimit]) (by rwa [afterFrame_delimit]) hj hr,
-    all2_decode (Q := fun q b => !decide (b.1.2 < q)) hrel hw fun q b n r hq hb => by
-      rw [readRow_eq hb, decodeNat_eq_of_decode hq],
-    all2_decode (Q := adds) hstop hsnoc fun a b u v ha hb => by
-      rw [readRow_eq ha, readRow_eq hb], hpairs]
-
-/-- The verifier: both parts decode, and the rows pass the test. -/
+-- Executable form of the test for examples on encoded inputs.
 private def verifier (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Inst) q.1).isSome && (bitDecode (α := List Row) q.2).isSome && rawTest q.1 q.2
+  match bitDecode (α := Inst) q.1, bitDecode (α := List Row) q.2 with
+  | some i, some rs => test i rs
+  | _, _ => false
 
-open Cslib.Complexity
-
--- `f.comp g` reads `f`, then `g`: `snd.comp fst` is `fun s => firstFrame (afterFrame s)`.
-private theorem polyRawOp : IsPolyTime fun s => rawOp (firstFrame s) (afterFrame s) := by
-  have fst := polyFirstFrame
-  have snd := polyAfterFrame
-  -- The context is the number of machines, then the row; the item is the operation `(p, μ)`.
-  have range : IsPolyTime fun s => decide (0 < decodeNat (afterFrame s)) &&
-      !decide (decodeNat (firstFrame s) < decodeNat (afterFrame s)) :=
-    combine Bool.and (polyNatLt (polyConst []) snd) (polyNotB (polyNatLt fst snd))
-  have onMachine : IsPolyTime fun s =>
-      decide (decodeNat (afterFrame s) = (readRow (firstFrame s)).1.1) :=
-    polyNatEq snd (fst.comp (fst.comp fst))
-  exact combine Bool.and (combine Bool.and (polyAllF range (fst.comp fst) (snd.comp snd))
-    (polyAnyF onMachine (fst.comp snd) (snd.comp snd)))
-    (polyAddEq (((fst.comp snd).comp fst).comp snd) (snd.comp fst)
-      (((fst.comp snd).comp snd).comp fst))
-
--- In an `all2` step the context comes first, then the job and the row.
-private theorem polyRawJob :
-    IsPolyTime fun s => rawJob (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-  have fst := polyFirstFrame
-  have snd := polyAfterFrame
-  exact combine Bool.and (combine Bool.and (polyFrameCountEq (polyConst [true]) (snd.comp fst))
-    (polyAllF polyRawOp (polyPack (fst.comp fst) (snd.comp snd)) (snd.comp fst)))
-    (polyNotB (polyNatLt (fst.comp snd) (((snd.comp snd).comp snd).comp snd)))
-
-private theorem polyRawTest {x w : List Bool → List Bool} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => rawTest (x s) (w s) := by
-  have fst := polyFirstFrame
-  have snd := polyAfterFrame
-  have stopBits := polyConst (bitEncode stop)
-  have rel : IsPolyTime fun s =>
-      !decide ((readRow (afterFrame (afterFrame s))).1.2 <
-        decodeNat (firstFrame (afterFrame s))) :=
-    polyNotB (polyNatLt (((snd.comp snd).comp fst).comp snd) (snd.comp fst))
-  have step : IsPolyTime fun s =>
-      adds (readRow (firstFrame (afterFrame s))) (readRow (afterFrame (afterFrame s))) :=
-    combine Bool.or (polyNatEq (((snd.comp snd).comp fst).comp fst) (polyConst []))
-      (polyAddEq (((snd.comp fst).comp snd).comp snd) (((snd.comp snd).comp snd).comp fst)
-        (((snd.comp snd).comp snd).comp snd))
-  -- The two rows of a pair step are `firstFrame s` and `afterFrame s`.
-  have meet : IsPolyTime fun s => overlap (readRow (firstFrame s)) (readRow (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNatLt ((fst.comp fst).comp snd) ((fst.comp snd).comp fst))
-      (polyNatLt ((snd.comp fst).comp snd) ((snd.comp snd).comp fst)))
-      (polyNatLt ((snd.comp fst).comp snd) ((fst.comp snd).comp fst)))
-      (polyNatLt ((fst.comp fst).comp snd) ((snd.comp snd).comp fst))
-  have pair : IsPolyTime fun s => apart (readRow (firstFrame s)) (readRow (afterFrame s)) :=
-    combine Bool.or (combine Bool.or
-      (polyNatEq ((fst.comp snd).comp snd) ((snd.comp snd).comp snd))
-      (polyNotB (polyNatEq (fst.comp (fst.comp fst)) ((snd.comp fst).comp fst))))
-      (polyNotB meet)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNatEq (hx.comp (fst.comp fst)) (polyConst [false, true]))
-    (polyAll2 polyRawJob (polyPack (hx.comp (fst.comp fst)) (hx.comp ((fst.comp snd).comp snd)))
-      (hx.comp ((fst.comp snd).comp fst)) hw))
-    (polyAll2 (P := fun _ q b => !decide ((readRow b).1.2 < decodeNat q)) rel (polyConst [])
-      (hx.comp snd) hw))
-    (polyAll2 (P := fun _ a b => adds (readRow a) (readRow b)) step (polyConst [])
-      (polyPack stopBits hw) (StreamScan.polyAppend hw (stopBits.comp StreamScan.polyDelimit))))
-    (polyAllF (P := fun rows a => allF (fun u v => apart (readRow u) (readRow v)) a rows)
-      (polyAllF (P := fun u v => apart (readRow u) (readRow v)) pair snd fst) hw hw)
-
-/-- The verifier on the encoding of a pair of bit strings. -/
-private def verifierBits (s : List Bool) : Bool :=
-  verifier (StreamScan.unframeBits (firstFrame s), StreamScan.unframeBits (afterFrame s))
-
-private theorem polyVerifierBits : IsPolyTime verifierBits := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp unframe
-  have hw := polyAfterFrame.comp unframe
-  have nat := polyDecodable_nat
-  have two := polyDecodable_prod nat nat
-  have job := polyDecodable_list (polyDecodable_prod nat (polyDecodable_list nat))
-  have hInst : PolyDecodable Inst := polyDecodable_prod
-    (polyDecodable_prod nat (polyDecodable_prod (polyDecodable_list job) nat))
-    (polyDecodable_list nat)
-  exact combine Bool.and (combine Bool.and (hInst _ hx)
-    (polyDecodable_list (polyDecodable_prod two two) _ hw)) (polyRawTest hx hw)
-
-private theorem polyVerifier : IsPolyTime verifier :=
-  polyFromRaw polyVerifierBits fun ⟨x, w⟩ => by
-    rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl, verifierBits,
-      firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-      StreamScan.unframeBits_encode]
+private theorem testPoly : Checks (fun z : Inst × List Row => test z.1 z.2 = true) := by
+  have h : Reads (fun z : Inst × List Row => z) := Reads.self
+  have hi := h.fst
+  have hr := h.snd
+  simp only [test, lockstep_eq, Bool.and_eq_true, decide_eq_true_eq, List.all₂_eq_true,
+    List.all_eq_true]
+  refine Checks.and (Checks.and (Checks.and (Checks.and (Checks.eq hi.fst.fst (Reads.const 2))
+    ?_) ?_) ?_) ?_
+  · apply BusRouting.Reads.zip hi.fst.snd.fst hr
+    simp only [jobFits, opFits, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+      decide_eq_false_iff_not, List.all_eq_true, List.any_eq_true, exists_eq_right]
+    have pair := (Reads.self (α := (Inst × List Row) × List (ℕ × List ℕ) × Row)).snd
+    have row := pair.snd
+    apply Checks.and
+    · apply Checks.and (Checks.lengthEq pair.fst (Reads.const 1))
+      apply Checks.all pair.fst
+      apply Checks.and
+      · apply Checks.and
+        · apply Checks.all Reads.self.snd.snd
+          exact (Checks.lt (Reads.const 0) Reads.self.snd).and
+            (Checks.lt hi.fst.fst.lift.lift.lift Reads.self.snd).not
+        · exact Checks.mem row.fst.fst.lift Reads.self.snd.snd
+      · exact Checks.eq (Decoded.Readable.add row.fst.snd.lift Reads.self.snd.fst)
+          row.snd.fst.lift
+    · exact (Checks.lt hi.fst.snd.snd.lift row.snd.snd).not
+  · apply BusRouting.Reads.zip hi.snd hr
+    simp only [Bool.not_eq_true', decide_eq_false_iff_not]
+    exact (Checks.lt Reads.self.snd.snd.fst.snd Reads.self.snd.fst).not
+  · apply BusRouting.Reads.zip (BusRouting.Reads.cons (Reads.const stop) hr)
+      (BusRouting.Reads.snoc hr (Reads.const stop))
+    simp only [adds, Bool.or_eq_true, decide_eq_true_eq]
+    have pair := (Reads.self (α := (Inst × List Row) × Row × Row)).snd
+    exact (Checks.eq pair.snd.fst.fst (Reads.const 0)).or
+      (Checks.eq (Decoded.Readable.add pair.fst.snd.snd pair.snd.snd.fst) pair.snd.snd.snd)
+  · apply Checks.all hr
+    apply Checks.all hr.lift
+    simp only [apart, overlap, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+      Bool.and_eq_true, decide_eq_true_eq]
+    have a := (Reads.self (α := ((Inst × List Row) × Row) × Row)).fst.snd
+    have b := (Reads.self (α := ((Inst × List Row) × Row) × Row)).snd
+    exact ((Checks.eq a.snd.snd b.snd.snd).or (Checks.eq a.fst.fst b.fst.fst).not).or
+      ((((Checks.lt a.fst.snd a.snd.fst).and (Checks.lt b.fst.snd b.snd.fst)).and
+        (Checks.lt b.fst.snd a.snd.fst)).and (Checks.lt a.fst.snd b.snd.fst)).not
 
 /-! ### The size of the certificate -/
 
@@ -501,7 +370,7 @@ totals at most `K`. -/
 private theorem row_le {i : Inst} {r : Fin i.1.2.1.length → Row} (hc : test i (List.ofFn r) = true)
     (j : Fin i.1.2.1.length) :
     (r j).1.1 ≤ 2 ∧ (r j).1.2 ≤ i.1.2.2 ∧ (r j).2.1 ≤ i.1.2.2 ∧ (r j).2.2 ≤ i.1.2.2 := by
-  simp only [test, Bool.and_eq_true, decide_eq_true_eq] at hc
+  simp only [test, lockstep_eq, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨hm, hjobs⟩, -⟩, hchain⟩, -⟩ := hc
   have hfit (k : Fin i.1.2.1.length) : jobFits i.1.1 i.1.2.2 i.1.2.1[k.val] (r k) = true := by
     simpa using (List.forall₂_iff_get.mp ((List.all₂_eq_true _ _).mp hjobs)).2 k k.isLt (by simp)
@@ -522,7 +391,7 @@ private theorem row_le {i : Inst} {r : Fin i.1.2.1.length → Row} (hc : test i 
 
 private theorem encode_rows_le {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
     (r : Fin i.1.2.1.length → Row) (hc : test i (List.ofFn r) = true) :
-    (bitEncode (List.ofFn r)).length ≤ x.length * (18 * (x.length + 3) + 9) := by
+    (bitEncode (List.ofFn r)).length ≤ x.length * (18 * (x.length + 1) + 9) := by
   obtain ⟨hi, -⟩ := decode_pair_fields hx
   obtain ⟨-, hjK⟩ := decode_pair_fields hi
   obtain ⟨-, hK⟩ := decode_pair_fields hjK
@@ -530,57 +399,46 @@ private theorem encode_rows_le {x : List Bool} {i : Inst} (hx : bitDecode x = so
   have hx₂ := length_afterFrame_le (firstFrame x)
   have hx₃ := length_afterFrame_le (afterFrame (firstFrame x))
   have hn : i.1.2.1.length ≤ x.length := (decoded_middle_list_length_le hi).trans (by omega)
-  have hKs : i.1.2.2 < 2 ^ (x.length + 1) := by
-    rw [← decodeNat_eq_of_decode hK, ← Nat.size_le]
+  have hsize : i.1.2.2.size ≤ x.length + 1 := by
+    rw [← show decodeNat _ = i.1.2.2 from Option.some.inj hK]
     exact (size_decodeNat_le _).trans (by omega)
-  -- Every field is below `K + 3 < 2 ^ (|x| + 3)`, so it has at most `|x| + 3` bits.
-  have hbits {e : ℕ} (he : e ≤ i.1.2.2 + 2) : e.size ≤ x.length + 3 := by
-    rw [Nat.size_le, pow_add]
-    rw [pow_succ] at hKs
-    have := Nat.one_le_two_pow (n := x.length)
-    omega
-  refine (length_encode_list_le _ (9 * (x.length + 3) + 4) fun a ha => ?_).trans
-    (Nat.mul_le_mul (by simpa using hn) (by omega))
+  refine (length_bitEncode_list_le (l := List.ofFn r) (m := 9 * (x.length + 1) + 4)
+    fun a ha => ?_).trans (Nat.mul_le_mul (by simpa using hn) (by omega))
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
   obtain ⟨h₁, h₂, h₃, h₄⟩ := row_le hc j
-  have b₁ := hbits (e := (r j).1.1) (by omega)
-  have b₂ := hbits (e := (r j).1.2) (by omega)
-  have b₃ := hbits (e := (r j).2.1) (by omega)
-  have b₄ := hbits (e := (r j).2.2) (by omega)
-  change (delimit (delimit (bitEncode (r j).1.1) ++ bitEncode (r j).1.2) ++
-    (delimit (bitEncode (r j).2.1) ++ bitEncode (r j).2.2)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  have hpos := j.isLt.trans_le hn
+  have b₁ : (r j).1.1.size ≤ 2 := (Nat.size_le_size h₁).trans (by decide)
+  have b₂ := (Nat.size_le_size h₂).trans hsize
+  have b₃ := (Nat.size_le_size h₃).trans hsize
+  have b₄ := (Nat.size_le_size h₄).trans hsize
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
 /-- **MPM PARALLEL MACHINES `PMPM2|rᵢ|ΣCᵢ` belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem multipurposeParallelTwoMachinesReleaseTotalCompletion_mem_NP :
     multipurposeParallelTwoMachinesReleaseTotalCompletionDec ∈ Cslib.Complexity.NP := by
-  -- The certificate gives each job its machine, start, completion time and the running total of
-  -- the completion times.
-  classical
+  have nat := polyDecodable_nat
+  have two := polyDecodable_prod nat nat
+  have job := polyDecodable_list (polyDecodable_prod nat (polyDecodable_list nat))
+  have hi : PolyDecodable Inst := polyDecodable_prod
+    (polyDecodable_prod nat (polyDecodable_prod (polyDecodable_list job) nat))
+    (polyDecodable_list nat)
+  have hc := polyDecodable_list (polyDecodable_prod two two)
   open Polynomial in
-    refine ⟨X * (C 18 * (X + C 3) + C 9), verifier, polyVerifier, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [multipurposeParallelTwoMachinesReleaseTotalCompletionDec, hx, verifier]
-  | some i =>
-    simp only [multipurposeParallelTwoMachinesReleaseTotalCompletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨r, hr⟩ := test_of_feasible hw hf
-      refine ⟨bitEncode (List.ofFn r), by simpa using encode_rows_le hx r hr, ?_⟩
-      simp [verifier, hx, rawTest_eq hx (bitDecode_bitEncode (List.ofFn r)), hr]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [verifier, hw] at hv
-      | some rs =>
-        have hc : test i rs = true := by simpa [verifier, hx, hw, rawTest_eq hx hw] using hv
-        have hn : i.1.2.1.length = rs.length := by
-          simp only [test, Bool.and_eq_true, decide_eq_true_eq] at hc
-          exact (List.forall₂_iff_get.mp ((List.all₂_eq_true _ _).mp hc.1.1.1.2)).1
-        obtain ⟨r, rfl⟩ : ∃ r : Fin i.1.2.1.length → Row, rs = List.ofFn r :=
-          ⟨fun j => rs.get (Fin.cast hn j),
-            List.ext_getElem (by simpa using hn.symm) (by intros; simp)⟩
-        exact feasible_of_test i r hc
+    refine mem_NP_of_checks
+      (good := fun i =>
+        WellFormed i ∧ MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i)
+      (check := fun i rs => test i rs = true) hi hc (X * (C 18 * (X + 1) + C 9))
+      (fun x => ?_) testPoly (fun i rs h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := Inst) x <;>
+      simp [multipurposeParallelTwoMachinesReleaseTotalCompletionDec, hx]
+  · have hn : rs.length = i.1.2.1.length := by
+      simp only [test, lockstep_eq, Bool.and_eq_true, List.all₂_eq_true] at h
+      exact h.1.1.1.2.length_eq.symm
+    rw [← List.ofFn_get rs, List.ofFn_congr hn] at h
+    exact feasible_of_test i _ h
+  · obtain ⟨r, hr⟩ := test_of_feasible hg.1 hg.2
+    exact ⟨List.ofFn r, hr, by simpa using encode_rows_le hx r hr⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletion

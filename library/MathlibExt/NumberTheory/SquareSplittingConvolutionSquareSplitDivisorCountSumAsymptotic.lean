@@ -448,14 +448,6 @@ private lemma rpow_natCast_pow (p k : ℕ) (s : ℝ) :
   rw [Nat.cast_pow, ← Real.rpow_natCast (p : ℝ) k, ← Real.rpow_mul (Nat.cast_nonneg _),
     ← Real.rpow_natCast ((p : ℝ) ^ s) k, ← Real.rpow_mul (Nat.cast_nonneg _), mul_comm]
 
-private lemma abs_gLoc_le (k : ℕ) : |gLoc k| ≤ k + 1 := by
-  rw [gLoc, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · norm_num
-  · have : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    rw [abs_of_nonneg (by linarith)]
-    linarith
-
 private lemma abs_gLoc_succ (k : ℕ) : |gLoc (k + 1)| = k := by
   rw [gLoc, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   push_cast

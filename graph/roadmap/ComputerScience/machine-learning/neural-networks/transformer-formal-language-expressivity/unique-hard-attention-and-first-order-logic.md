@@ -11,11 +11,17 @@ In particular, without positional encodings, masked unique-hard-attention transf
 
 ## Depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Masked hard-attention transformer with an output layer](../transformer-recognizers/masked-hard-attention-transformers/masked-hard-attention-transformer.md)
+- [Strict attention mask](../transformer-recognizers/masked-hard-attention-transformers/strict-mask.md)
+- [Tie-breaking rule](../transformer-recognizers/tie-break.md)
+- [Masked hard attention](../transformer-recognizers/masked-hard-attention-transformers/attention.md)
+- [Acceptance by a masked hard-attention transformer](../transformer-recognizers/masked-hard-attention-transformers/accepts-3.md)
+- [Language recognized by a masked hard-attention transformer](../transformer-recognizers/masked-hard-attention-transformers/language-3.md)
 
 ## Proof depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Masked hard-attention transformer layer](../transformer-recognizers/masked-hard-attention-transformers/apply.md)
+- [Final activations](../transformer-recognizers/masked-hard-attention-transformers/output.md)
 
 ## Expansion
 

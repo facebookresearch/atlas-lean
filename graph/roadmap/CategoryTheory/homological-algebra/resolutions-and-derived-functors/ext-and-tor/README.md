@@ -21,4 +21,5 @@ Ext groups of abelian categories, from the derived category and by resolutions, 
 - [Six consecutive terms of covariant Ext](six-consecutive-terms-of-covariant-ext/README.md)
 - [Small Ext groups in Grothendieck categories](small-ext-groups-in-grothendieck-categories/README.md)
 - [The class of a short exact sequence](the-class-of-a-short-exact-sequence/README.md)
+- [Tor by deriving the first tensor factor](category-theory-tor-prime.md)
 - [Tor by deriving the second tensor factor](tor-by-deriving-the-second-tensor-factor/README.md)

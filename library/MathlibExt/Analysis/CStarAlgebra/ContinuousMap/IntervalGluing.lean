@@ -37,9 +37,14 @@ namespace ContinuousMap.IntervalGluing
 
 universe uB
 
-variable (B : Type uB) [NonUnitalCStarAlgebra B]
+section Weak
 
-/-- Let `B` be a possibly nonunital complex C*-algebra. The functions are continuous `B`-valued
+variable (B : Type uB) [NonUnitalNonAssocSemiring B] [TopologicalSpace B]
+  [IsTopologicalSemiring B] [Module ℂ B] [ContinuousConstSMul ℂ B] [Star B] [ContinuousStar B]
+
+/-- Let `B` be a topological semiring that is a complex module in which multiplication by each fixed
+complex scalar is continuous, with a continuous star operation; a possibly nonunital complex
+C*-algebra is the special case used for `MatchingPaths`. The functions are continuous `B`-valued
 paths on the closed real interval `[0,1]`.
 
 nonunital evaluation at an interval point. -/
@@ -56,7 +61,9 @@ theorem evalAt_apply (s : unitInterval) (f : C(unitInterval, B)) :
     evalAt B s f = f s := by
   rfl
 
-/-- Let `B` be a possibly nonunital complex C*-algebra. The functions are continuous `B`-valued
+/-- Let `B` be a topological semiring that is a complex module in which multiplication by each fixed
+complex scalar is continuous, with a continuous star operation; a possibly nonunital complex
+C*-algebra is the special case used for `MatchingPaths`. The functions are continuous `B`-valued
 paths on the closed real interval `[0,1]`.
 
 Constant paths, without a unit in the coefficient algebra. -/
@@ -73,7 +80,9 @@ theorem constantHom_apply (b : B) (s : unitInterval) :
     constantHom B b s = b := by
   rfl
 
-/-- Let `B` be a possibly nonunital complex C*-algebra. The functions are continuous `B`-valued
+/-- Let `B` be a topological semiring that is a complex module in which multiplication by each fixed
+complex scalar is continuous, with a continuous star operation; a possibly nonunital complex
+C*-algebra is the special case used for `MatchingPaths`. The functions are continuous `B`-valued
 paths on the closed real interval `[0,1]`.
 
 Precomposition by the interval reversal. -/
@@ -97,6 +106,10 @@ theorem reverseHom_zero (f : C(unitInterval, B)) :
 theorem reverseHom_one (f : C(unitInterval, B)) :
     reverseHom B f 1 = f 0 := by
   rw [reverseHom_apply, unitInterval.symm_one]
+
+end Weak
+
+variable (B : Type uB) [NonUnitalCStarAlgebra B]
 
 /-- Let `B` be a possibly nonunital complex C*-algebra. The paths take values in `B` on the closed
 interval `[0,1]`; a matching pair has equal meeting endpoints.

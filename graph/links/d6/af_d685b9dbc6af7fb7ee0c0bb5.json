@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/space-and-time-complexity/accept-configuration.md"}], "id": "af_d685b9dbc6af7fb7ee0c0bb5", "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationGraph.acceptConfiguration"}}]}

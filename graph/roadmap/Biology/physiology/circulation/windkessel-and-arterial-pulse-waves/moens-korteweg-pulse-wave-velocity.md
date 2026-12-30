@@ -18,14 +18,6 @@ $$c_0 = \sqrt{\frac{E h}{2 \rho r_0}}.$$
 
 **Proof sketch.** Linearizing $Q^2/A$ around $(A_0, 0)$ gives zero at first order and linearizing $(A/\rho) p'(A) A_x$ gives $(A_0 p'(A_0)/\rho) a_x = c_0^2 a_x$. Cross-differentiating $a_t + q_x = 0$ and $q_t + c_0^2 a_x = 0$ yields $a_{tt} = c_0^2 a_{xx}$. For the thin-walled tube law, $dA/dr = 2\pi r$, so $p'(A_0) = (dp/dr)|_{r_0} / (2\pi r_0) = E h / (2\pi r_0^3)$, and substituting $A_0 = \pi r_0^2$ into $\sqrt{A_0 p'(A_0)/\rho}$ gives $\sqrt{E h / (2\rho r_0)}$.
 
-## Depends on
-
-- [One-dimensional blood-flow model with viscous damping and a power-law tube law](../mathematical-hemodynamics/reduced-arterial-models/damped-one-dimensional-blood-flow-model.md)
-
-## Proof depends on
-
-- [One-dimensional blood-flow model with viscous damping and a power-law tube law](../mathematical-hemodynamics/reduced-arterial-models/damped-one-dimensional-blood-flow-model.md)
-
 ## Sources
 
 - A. Quarteroni and L. Formaggia, "Mathematical modelling and numerical simulation of the cardiovascular system", in *Handbook of Numerical Analysis*, Vol. XII, Elsevier (2004), Section 4 (linearized 1D arterial wave speed and Moens–Korteweg formula), <https://doi.org/10.1016/S1570-8659(03)12001-7>.

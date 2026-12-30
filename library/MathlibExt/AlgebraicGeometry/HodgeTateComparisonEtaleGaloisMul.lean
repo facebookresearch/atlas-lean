@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.HodgeTateComparison
+import MathlibExt.CategoryTheory.Adjunction.RightIsoComparison
 
 /-!
 # Composition law for étale Galois operators
@@ -95,16 +96,6 @@ private theorem coefficientPushforward_comp (R : Type) [CommRing R]
   exact congrArg (fun h : pullback U.unop.hom (f ≫ g) ⟶ U.unop.left ↦
     a' (h.base.hom x)) (baseChangeComp_fst Y f g U.unop)
 
-private theorem pullbackComp_homEquiv (R : Type) [CommRing R]
-    (Y : Scheme.{0}) (f g : Y ⟶ Y) (F G : CoefficientSheaf Y R)
-    (c : (pullback R g ⋙ pullback R f).obj F ⟶ G) :
-    (pullbackAdjunction R (f ≫ g)).homEquiv _ _
-        ((pullbackComp R Y f g).hom.app F ≫ c) =
-      (pullbackCompAdj R Y f g).homEquiv _ _ c := by
-  dsimp only [pullbackComp]
-  rw [Adjunction.homEquiv_naturality_right,
-    Adjunction.homEquiv_leftAdjointUniq_hom_app, Adjunction.homEquiv_unit]
-
 private theorem coefficientPullback_comp (R : Type) [CommRing R]
     (M : Type 1) [TopologicalSpace M] [AddCommGroup M] [Module R M]
     [IsTopologicalAddGroup M] [ContinuousConstSMul R M]
@@ -113,7 +104,7 @@ private theorem coefficientPullback_comp (R : Type) [CommRing R]
       (pullback R f).map (coefficientPullback R M g) ≫ coefficientPullback R M f =
         coefficientPullback R M (f ≫ g) := by
   apply ((pullbackAdjunction R (f ≫ g)).homEquiv _ _).injective
-  rw [pullbackComp_homEquiv, pullbackCompAdj,
+  rw [pullbackComp, Adjunction.RightIsoComparison.common_forward, pullbackCompAdj,
     Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv]
   change (pullbackAdjunction R g).homEquiv _ _
       ((pullbackAdjunction R f).homEquiv _ _
@@ -122,40 +113,6 @@ private theorem coefficientPullback_comp (R : Type) [CommRing R]
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
   simp only [coefficientPullback, Equiv.apply_symm_apply]
   exact coefficientPushforward_comp R M Y f g
-
-private theorem constantPullbackIso_homEquiv (R : Type) [CommRing R]
-    (Y : Scheme.{0}) (f : Y ⟶ Y) :
-    (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
-      (terminalIsTerminal (C := Y.ProEt))).homEquiv _ _
-      ((pullbackAdjunction R f).homEquiv _ _ (constantPullbackIso R f).hom) =
-    (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
-      (IsTerminal.isTerminalObj (baseChange f) _ terminalIsTerminal)).unit.app
-        (ModuleCat.of R (ULift.{1} R)) := by
-  simpa only [Adjunction.comp_homEquiv, Equiv.trans_apply] using!
-    Adjunction.homEquiv_leftAdjointUniq_hom_app
-      ((constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
-        (terminalIsTerminal (C := Y.ProEt))).comp (pullbackAdjunction R f))
-      (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
-        (IsTerminal.isTerminalObj (baseChange f) _ terminalIsTerminal))
-      (ModuleCat.of R (ULift.{1} R))
-
-private theorem constantSheafAdj_unit (R : Type) [CommRing R]
-    (Y : Scheme.{0}) (U : Y.ProEt) (hU : IsTerminal U) :
-    (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R) hU).unit.app
-        (ModuleCat.of R (ULift.{1} R)) =
-      (toSheafify (Scheme.ProEt.topology Y)
-        ((Functor.const Y.ProEtᵒᵖ).obj (ModuleCat.of R (ULift.{1} R)))).app (op U) := by
-  simp [constantSheafAdj, Adjunction.comp_unit_app, constantPresheafAdj]
-
-private theorem constantSheafAdj_homEquiv (R : Type) [CommRing R]
-    (Y : Scheme.{0}) (U : Y.ProEt) (hU : IsTerminal U) (F : CoefficientSheaf Y R)
-    (c : constantUnit R Y ⟶ F) :
-    (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R) hU).homEquiv _ _ c =
-      (toSheafify (Scheme.ProEt.topology Y)
-        ((Functor.const Y.ProEtᵒᵖ).obj (ModuleCat.of R (ULift.{1} R)))).app (op U) ≫
-          c.hom.app (op U) := by
-  rw [Adjunction.homEquiv_unit, constantSheafAdj_unit]
-  rfl
 
 private theorem constantPullbackIso_generators (R : Type) [CommRing R]
     (Y : Scheme.{0}) (f : Y ⟶ Y) (U : Y.ProEtᵒᵖ) :
@@ -168,8 +125,15 @@ private theorem constantPullbackIso_generators (R : Type) [CommRing R]
   let η := toSheafify (Scheme.ProEt.topology Y)
     ((Functor.const Y.ProEtᵒᵖ).obj (ModuleCat.of R (ULift.{1} R)))
   let c := (pullbackAdjunction R f).homEquiv _ _ (constantPullbackIso R f).hom
-  have ht := constantPullbackIso_homEquiv R Y f
-  rw [constantSheafAdj_homEquiv, constantSheafAdj_unit] at ht
+  have ht := Adjunction.homEquiv_leftAdjointUniq_hom_app
+    ((constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
+      (terminalIsTerminal (C := Y.ProEt))).comp (pullbackAdjunction R f))
+    (constantSheafAdj (Scheme.ProEt.topology Y) (ModuleCat.{1} R)
+      (IsTerminal.isTerminalObj (baseChange f) _ terminalIsTerminal))
+    (ModuleCat.of R (ULift.{1} R))
+  erw [Adjunction.comp_homEquiv, Equiv.trans_apply, Adjunction.homEquiv_unit] at ht
+  simp only [constantSheafAdj, Adjunction.comp_unit_app, constantPresheafAdj_unit_app,
+    Category.id_comp] at ht
   have hn := (η ≫ c.hom).naturality
     (IsTerminal.from (terminalIsTerminal (C := Y.ProEt)) U.unop).op
   have hm := η.naturality
@@ -184,7 +148,7 @@ private theorem constantPullbackIso_comp (R : Type) [CommRing R]
       (pullback R f).map (constantPullbackIso R g).hom ≫ (constantPullbackIso R f).hom =
         (constantPullbackIso R (f ≫ g)).hom := by
   apply ((pullbackAdjunction R (f ≫ g)).homEquiv _ _).injective
-  rw [pullbackComp_homEquiv, pullbackCompAdj,
+  rw [pullbackComp, Adjunction.RightIsoComparison.common_forward, pullbackCompAdj,
     Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv]
   change (pullbackAdjunction R g).homEquiv _ _
       ((pullbackAdjunction R f).homEquiv _ _

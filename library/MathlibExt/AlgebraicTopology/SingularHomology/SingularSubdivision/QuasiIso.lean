@@ -422,6 +422,35 @@ private theorem chainSpan_realizeIn_factorsULift
   apply mem_subordinateCover_of_range_sub (i := i)
   exact hi
 
+private lemma hullSimplices_liftedStdAffine_mem {n m : ℕ}
+    {τ : Fin (m + 1) → ULift.{w} (Fin (n + 1) → ℝ)}
+    (hτ : τ ∈ hullSimplices (liftedStdAffine.{w} n)) (i : Fin (m + 1)) :
+    τ i ∈ liftedStdSimplex.{w} n :=
+  convexHull_min (Set.range_subset_iff.mpr (liftedStdAffine_mem_liftedStdSimplex.{w} n))
+    (convex_liftedStdSimplex.{w} n) (hτ (Set.mem_range_self i))
+
+private lemma iterate_factors_of_subordinate_images
+    {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
+    (R : C) {X : TopCat.{w}} {ι : Type*} (U : ι → Set X) {n : ℕ} (k : ℕ)
+    (σ : (TopCat.toSSet.obj X).obj (Opposite.op ⦋n⦌))
+    (hImage : ∀ τ (hτ : τ ∈ subdivIterSimplices k (liftedStdAffine.{w} n)), ∃ i,
+      Set.range (((TopCat.toSSetTopHom X (Opposite.op ⦋n⦌) σ).hom.comp
+        (liftedStdSimplexTopHom.{w} n).hom).comp
+        (affineRealizeIn (liftedStdSimplex.{w} n) (convex_liftedStdSimplex.{w} n)
+          τ (hullSimplices_liftedStdAffine_mem hτ.1))) ⊆ U i) :
+    FactorsThroughSmallChainInclusion R U n
+      (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
+        (genericSingSubdivIterHomULift R X k).f n) := by
+  let f := TopCat.toSSetTopHom X (Opposite.op ⦋n⦌) σ
+  have hc := subdivIter_mem_chainSpan (C := C) R n k (liftedStdAffine.{w} n)
+  have hChain := chainSpan_realizeIn_factorsULift R X U f
+    (Y := subdivIterSimplices k (liftedStdAffine.{w} n))
+    (fun _ hτ => hullSimplices_liftedStdAffine_mem hτ.1) hImage hc
+  erw [sigma_ι_genericSingSubdivIterULift R n k X σ, univIterChainULift_eq]
+  repeat erw [Category.assoc]
+  erw [Category.assoc] at hChain
+  exact hChain
+
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Every singular simplex becomes subordinate after sufficiently many
@@ -453,31 +482,9 @@ theorem exists_iterate_simplex_factorsULift
       ((n : ℝ) / ((n : ℝ) + 1))
       (Metric.diam (Set.univ : Set (liftedStdSimplex.{w} n)))
       hq0 hq1 hC g U hUopen hUcover
-  refine ⟨k, ?_⟩
-  have hσ : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      (genericSingSubdivIterHomULift R X k).f n =
-      univIterChainULift (C := C) R n k ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map f)).f n :=
-    sigma_ι_genericSingSubdivIterULift R n k X σ
-  have huniv := univIterChainULift_eq (C := C) R n k
-  let c : R ⟶ (freemod (C := C) R
-        (ULift.{w} (Fin (n + 1) → ℝ))).obj (Opposite.op ⦋n⦌) :=
-    Sigma.ι
-        (fun _ : Fin (n + 1) → ULift.{w} (Fin (n + 1) → ℝ) => R)
-        (liftedStdAffine.{w} n) ≫
-      subdivIter (C := C) (W := ULift.{w} (Fin (n + 1) → ℝ)) R n k
-  have hc : c ∈ chainSpan (C := C) R n
-      (subdivIterSimplices k (liftedStdAffine.{w} n)) :=
-    subdivIter_mem_chainSpan (C := C) R n k (liftedStdAffine.{w} n)
   have hY : ∀ τ ∈ subdivIterSimplices k (liftedStdAffine.{w} n),
-      ∀ i, τ i ∈ liftedStdSimplex.{w} n := by
-    intro τ hτ i
-    exact (convexHull_min
-      (Set.range_subset_iff.mpr
-        (liftedStdAffine_mem_liftedStdSimplex.{w} n))
-      (convex_liftedStdSimplex.{w} n))
-        (hτ.1 (Set.mem_range_self i))
+      ∀ i, τ i ∈ liftedStdSimplex.{w} n :=
+    fun _ hτ => hullSimplices_liftedStdAffine_mem hτ.1
   have hKcompact : IsCompact (liftedStdSimplex.{w} n) :=
     isCompact_iff_compactSpace.mpr inferInstance
   have hImage : ∀ τ (hτ : τ ∈ subdivIterSimplices k (liftedStdAffine.{w} n)), ∃ i,
@@ -512,23 +519,20 @@ theorem exists_iterate_simplex_factorsULift
           rw [diam_univ_subtype]
     obtain ⟨i, hi⟩ := hk _ (Set.range_nonempty _) hDiam
     exact ⟨i, by simpa [ContinuousMap.coe_comp, Set.range_comp] using hi⟩
-  have hChain := chainSpan_realizeIn_factorsULift
-    (C := C) R X U f hY hImage hc
-  have hAssoc : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      (genericSingSubdivIterHomULift R X k).f n =
-      c ≫ liftIn (R := R) (liftedStdSimplex.{w} n) n ≫
-        (realizeInChain (R := R) (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map f)).f n := by
-    rw [hσ, huniv]
-    dsimp [c]
-    simp only [Category.assoc]
-    rfl
-  rw [hAssoc]
-  exact hChain
+  exact ⟨k, iterate_factors_of_subordinate_images R U k σ hImage⟩
+
+private lemma liftedSimplex_comp_subordinate
+    {X : TopCat.{w}} {ι : Type*} {U : ι → Set X} {n : ℕ}
+    {σ : (TopCat.toSSet.obj X).obj (Opposite.op ⦋n⦌)}
+    (hσ : σ ∈ (subordinateCover U).obj (Opposite.op ⦋n⦌))
+    {Y : Type*} [TopologicalSpace Y] (p : C(Y, liftedStdSimplex.{w} n)) :
+    ∃ i, Set.range (((TopCat.toSSetTopHom X (Opposite.op ⦋n⦌) σ).hom.comp
+      (liftedStdSimplexTopHom.{w} n).hom).comp p) ⊆ U i := by
+  rw [subordinateCover, Subfunctor.iSup_obj, Set.mem_iUnion] at hσ
+  obtain ⟨i, hi⟩ := hσ
+  refine ⟨i, ?_⟩
+  rintro _ ⟨x, rfl⟩
+  exact hi ⟨(liftedStdSimplexHomeo.{w} n (p x)).down, rfl⟩
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -542,73 +546,9 @@ theorem smallChain_iterate_factorsULift {C : Type u} [Category.{v} C]
     FactorsThroughSmallChainInclusion (C := C) R U n
       (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
         (genericSingSubdivIterHomULift R X k).f n) := by
-  let f : SimplexCategory.toTop.{w}.obj ⦋n⦌ ⟶ X :=
-    TopCat.toSSetTopHom X (Opposite.op ⦋n⦌) σ
-  let g : C(liftedStdSimplex.{w} n, X) :=
-    f.hom.comp (liftedStdSimplexTopHom.{w} n).hom
-  have hσEq : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      (genericSingSubdivIterHomULift R X k).f n =
-      univIterChainULift (C := C) R n k ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map f)).f n :=
-    sigma_ι_genericSingSubdivIterULift R n k X σ
-  have huniv := univIterChainULift_eq (C := C) R n k
-  let c : R ⟶ (freemod (C := C) R
-        (ULift.{w} (Fin (n + 1) → ℝ))).obj (Opposite.op ⦋n⦌) :=
-    Sigma.ι
-        (fun _ : Fin (n + 1) → ULift.{w} (Fin (n + 1) → ℝ) => R)
-        (liftedStdAffine.{w} n) ≫
-      subdivIter (C := C) (W := ULift.{w} (Fin (n + 1) → ℝ)) R n k
-  have hc : c ∈ chainSpan (C := C) R n
-      (subdivIterSimplices k (liftedStdAffine.{w} n)) :=
-    subdivIter_mem_chainSpan (C := C) R n k (liftedStdAffine.{w} n)
-  have hY : ∀ τ ∈ subdivIterSimplices k (liftedStdAffine.{w} n),
-      ∀ i, τ i ∈ liftedStdSimplex.{w} n := by
-    intro τ hτ i
-    exact (convexHull_min
-      (Set.range_subset_iff.mpr
-        (liftedStdAffine_mem_liftedStdSimplex.{w} n))
-      (convex_liftedStdSimplex.{w} n))
-        (hτ.1 (Set.mem_range_self i))
-  have hCover : ∃ i, Set.range g ⊆ U i := by
-    have hEq : (subordinateCover (X := X) U).obj (Opposite.op ⦋n⦌) =
-        ⋃ i, (subordinateSet (U i)).obj (Opposite.op ⦋n⦌) := by
-      ext x
-      simp [subordinateCover]
-    rw [hEq] at hσ
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hσ
-    refine ⟨i, ?_⟩
-    intro y hy
-    obtain ⟨x, rfl⟩ := hy
-    apply hi
-    exact ⟨(liftedStdSimplexHomeo.{w} n x).down, rfl⟩
-  have hImage : ∀ τ (hτ : τ ∈ subdivIterSimplices k (liftedStdAffine.{w} n)), ∃ i,
-      Set.range (g.comp
-        (affineRealizeIn (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n) τ (hY τ hτ))) ⊆ U i := by
-    intro τ hτ
-    obtain ⟨i, hi⟩ := hCover
-    refine ⟨i, ?_⟩
-    rw [ContinuousMap.coe_comp, Set.range_comp]
-    exact Set.image_mono (Set.subset_univ _) |>.trans
-      (by simpa [Set.image_univ, Set.range] using hi)
-  have hChain := chainSpan_realizeIn_factorsULift
-    (C := C) R X U f hY hImage hc
-  have hAssoc : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      (genericSingSubdivIterHomULift R X k).f n =
-      c ≫ liftIn (R := R) (liftedStdSimplex.{w} n) n ≫
-        (realizeInChain (R := R) (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map f)).f n := by
-    rw [hσEq, huniv]
-    dsimp [c]
-    simp only [Category.assoc]
-    rfl
-  rw [hAssoc]
-  exact hChain
+  apply iterate_factors_of_subordinate_images R U k σ
+  intro τ hτ
+  exact liftedSimplex_comp_subordinate hσ _
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -624,8 +564,6 @@ theorem smallChain_homotopy_factorsULift {C : Type u} [Category.{v} C]
         genericSingHomotopyULift R X n) := by
   let f : SimplexCategory.toTop.{w}.obj ⦋n⦌ ⟶ X :=
     TopCat.toSSetTopHom X (Opposite.op ⦋n⦌) σ
-  let g : C(liftedStdSimplex.{w} n, X) :=
-    f.hom.comp (liftedStdSimplexTopHom.{w} n).hom
   have hσEq : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
       genericSingHomotopyULift R X n =
       univHomotopyULift (C := C) R n ≫
@@ -651,39 +589,10 @@ theorem smallChain_homotopy_factorsULift {C : Type u} [Category.{v} C]
   have hc : c ∈ chainSpan (C := C) R (n + 1)
       (hullSimplices (m := n + 1) (liftedStdAffine.{w} n)) :=
     homotopyOp_mem_chainSpan (C := C) R n (liftedStdAffine.{w} n)
-  have hY : ∀ τ ∈ hullSimplices (m := n + 1) (liftedStdAffine.{w} n),
-      ∀ i, τ i ∈ liftedStdSimplex.{w} n := by
-    intro τ hτ i
-    exact (convexHull_min
-      (Set.range_subset_iff.mpr
-        (liftedStdAffine_mem_liftedStdSimplex.{w} n))
-      (convex_liftedStdSimplex.{w} n))
-        (hτ (Set.mem_range_self i))
-  have hCover : ∃ i, Set.range g ⊆ U i := by
-    have hEq : (subordinateCover (X := X) U).obj (Opposite.op ⦋n⦌) =
-        ⋃ i, (subordinateSet (U i)).obj (Opposite.op ⦋n⦌) := by
-      ext x
-      simp [subordinateCover]
-    rw [hEq] at hσ
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hσ
-    refine ⟨i, ?_⟩
-    intro y hy
-    obtain ⟨x, rfl⟩ := hy
-    apply hi
-    exact ⟨(liftedStdSimplexHomeo.{w} n x).down, rfl⟩
-  have hImage :
-      ∀ τ (hτ : τ ∈ hullSimplices (m := n + 1) (liftedStdAffine.{w} n)), ∃ i,
-        Set.range (g.comp
-          (affineRealizeIn (liftedStdSimplex.{w} n)
-            (convex_liftedStdSimplex.{w} n) τ (hY τ hτ))) ⊆ U i := by
-    intro τ hτ
-    obtain ⟨i, hi⟩ := hCover
-    refine ⟨i, ?_⟩
-    rw [ContinuousMap.coe_comp, Set.range_comp]
-    exact Set.image_mono (Set.subset_univ _) |>.trans
-      (by simpa [Set.image_univ, Set.range] using hi)
-  have hChain := chainSpan_realizeIn_factorsULift
-    (C := C) R X U f hY hImage hc
+  have hChain := chainSpan_realizeIn_factorsULift R X U f
+    (Y := hullSimplices (m := n + 1) (liftedStdAffine.{w} n))
+    (fun _ hτ => hullSimplices_liftedStdAffine_mem hτ)
+    (fun _ _ => liftedSimplex_comp_subordinate hσ _) hc
   have hAssoc : SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
       genericSingHomotopyULift R X n =
       c ≫ liftIn (R := R) (liftedStdSimplex.{w} n) (n + 1) ≫

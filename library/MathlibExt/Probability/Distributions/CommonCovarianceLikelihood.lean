@@ -85,12 +85,12 @@ theorem multivariateGaussianPDFReal_div_eq_exp {ι : Type} [Fintype ι] [Decidab
   linear_combination (1 / 2 : ℝ) * hsym (ofLp y) (ofLp s1) -
     (1 / 2 : ℝ) * hsym (ofLp y) (ofLp s0)
 
-/-- Generic Radon-Nikodym quotient: over a σ-finite base `ν`, for measurable strictly
-positive real densities `f` and `g`, `d(ν.withDensity f)/d(ν.withDensity g) = f / g`
-`ν`-almost everywhere. -/
+/-- Generic Radon-Nikodym quotient: over a σ-finite base `ν`, for measurable real functions `f`
+and strictly positive `g`, `d(ν.withDensity (ofReal ∘ f))/d(ν.withDensity (ofReal ∘ g)) =
+ofReal ∘ (f / g)` `ν`-almost everywhere (no positivity assumption on `f` is needed). -/
 theorem rnDeriv_withDensity_ofReal_eq_div {α : Type} [MeasurableSpace α] (ν : Measure α)
     [SigmaFinite ν] (f g : α → ℝ) (hf : Measurable f) (hg : Measurable g)
-    (hfpos : ∀ x, 0 < f x) (hgpos : ∀ x, 0 < g x) :
+    (hgpos : ∀ x, 0 < g x) :
     (ν.withDensity fun x => ENNReal.ofReal (f x)).rnDeriv
         (ν.withDensity fun x => ENNReal.ofReal (g x)) =ᵐ[ν]
       fun x => ENNReal.ofReal (f x / g x) := by
@@ -145,7 +145,7 @@ private theorem rnDeriv_multivariateGaussian_common_covariance_of_density {ι : 
   rw [hd1, hd0]
   have h := rnDeriv_withDensity_ofReal_eq_div volume _ _
     (pdf_measurable s1 R) (pdf_measurable s0 R)
-    (fun x => pdf_pos s1 R hR x) (fun x => pdf_pos s0 R hR x)
+    (fun x => pdf_pos s0 R hR x)
   refine h.trans ?_
   filter_upwards with y
   congr 1

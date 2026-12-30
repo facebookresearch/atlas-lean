@@ -2,6 +2,7 @@
 
 - [Bessel’s differential equation](bessel-differential-equation.md)
 - [Bessel function of the first kind](bessel-j.md)
+- [Angular average for the Bessel function of order zero](angular-average-for-the-bessel-function-of-order-zero.md)
 - [Differentiation shifts the order of the first-kind Bessel series](two-order-shifts-of-the-complex-bessel-series.md)
 - [Raising the order of a radial Hankel transform by differentiation](order-raising-for-the-modified-hankel-transform.md)
 - [Independent Bessel solutions of opposite noninteger orders](noninteger-order-solution-pair.md)
@@ -13,3 +14,4 @@
 - [Resonant coefficients of Bessel solutions](resonant-coefficients-of-bessel-solutions/README.md)
 - [Bessel kernels of free spectral cutoffs](bessel-kernels-of-free-spectral-cutoffs/README.md)
 - [Spherical Bessel modes in a ball](spherical-bessel-modes-in-a-ball/README.md)
+- [Nodal circles and diameters of a separated Dirichlet disk mode](nodal-circles-and-diameters-of-a-disk-mode.md)

@@ -143,8 +143,8 @@ Source: [A. E. S. Almocera, G. Quiroz and E. A. Hernandez-Vargas, *Stability ana
 COVID-19 within-host model with immune response* (Section 2, Eqs. (1)–(18), Theorems 1–3,
 Lemmas 1–3) (not read; unverified)][almocera2021stability]. Exponential estimates derived here. -/
 public theorem threshold_and_stability_of_infected (p K c cT s δ r : ℝ) (G : ℝ → ℝ)
-    (hp : 0 < p) (hK : 0 < K) (_hc : 0 < c) (hcT : 0 < cT) (hs : 0 < s)
-    (hδ : 0 < δ) (hr : 0 < r) (_hb : ∃ B : ℝ, ∀ v ≥ 0, |G v| ≤ B)
+    (hp : 0 < p) (hK : 0 < K) (hcT : 0 < cT) (hs : 0 < s)
+    (hδ : 0 < δ) (hr : 0 < r)
     (hG : G 0 = 0) (hd : DifferentiableAt ℝ G 0) (hG' : ∀ v > 0, 0 < deriv G v) :
     let F := fun z : ℝ × ℝ => (z.1 * (p * (1 - z.1 / K) - cT * z.2 - c),
       s + z.2 * (r * G z.1 - δ))

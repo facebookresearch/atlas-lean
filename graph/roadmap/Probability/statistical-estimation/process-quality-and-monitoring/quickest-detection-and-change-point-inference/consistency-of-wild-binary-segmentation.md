@@ -28,7 +28,7 @@ Here $C_1$ is required to be sufficiently large and $C_2$ sufficiently small (th
 
 ## Expansion
 
-The node needs: the population CUSUM contrast of a piecewise-constant signal on an interval containing exactly one change point, which is maximized at that change point and is bounded below by a constant times $\min(\text{distances to the interval ends})^{1/2}$ times the jump; the noise contrasts $\tilde\varepsilon^b_{s,e}$, which are standard Gaussian since the CUSUM weights form a unit vector, and the union bound over the at most $T^3$ triples $(s, b, e)$ giving $\max|\tilde\varepsilon^b_{s,e}| \le \sqrt{8\log T}$ with probability at least $1 - 2T^3e^{-4\log T} = 1 - 2T^{-1}$ (so the lower threshold constant is chosen with $C_1 > \sqrt 8$); an isolation lemma: for each change point, at least one of the $M$ random intervals contains it and no other change point, with both ends at distance at least $\delta_T/3$, except with probability at most $T\delta_T^{-1}(1 - \delta_T^2/(9T^2))^M$; and an induction over the recursion showing that on these events every detection lies within $C_3\log T/f_T^2$ of an undetected true change point (using $\zeta_T \le C_2\delta_T^{1/2}f_T$ for detection and $\zeta_T \ge C_1\log^{1/2}T$ to exclude spurious splits on segments without change points). The $N = 0$ statement is the last step alone.
+The remaining step is to localize the winning split when $N\ge1$. For jump sizes $\Delta_i=|f_{\eta_i+1}-f_{\eta_i}|$, seek radii $r_i=K\log T/\Delta_i^2$ with a common constant $K>0$. Rule out the local obstruction below on the isolation and noise events, or bound the probability of their intersection with that obstruction by a constant times $T^{-1}$. Account for winning intervals that span multiple jumps, using the standardized interval sums as well as the CUSUM errors as in Appendix A. Check that the signal and threshold constants give $\delta_T\ge2$, $r_i<\delta_T/3$ and the two threshold inequalities of the recursion criterion with $\lambda=\sqrt{8\log T}$.
 
 ## Depends on
 
@@ -37,7 +37,13 @@ None.
 ## Proof depends on
 
 - [Gaussian concentration for linear functions](../../../concentration-inequalities/gaussian-concentration-for-linear-functions/gaussian-linear-tail.md)
+- [CUSUM and the two-block least-squares fit](wild-binary-segmentation/cusum-projection.md)
+- [CUSUM loss away from a single change point](wild-binary-segmentation/single-jump-cusum.md)
+- [Uniform Gaussian bounds for CUSUMs and interval sums](wild-binary-segmentation/uniform-gaussian-noise.md)
+- [Isolation of change points by random intervals](wild-binary-segmentation/middle-third-isolation.md)
+- [A local obstruction to recovery by wild binary segmentation](wild-binary-segmentation/recursion-obstruction.md)
 
 ## Sources
 
 - P. Fryzlewicz, "Wild binary segmentation for multiple change-point detection", *The Annals of Statistics*, 2014, Section 3.3 and Theorem 3.2, <https://doi.org/10.1214/14-aos1245>.
+- P. Fryzlewicz, *Wild binary segmentation for multiple change-point detection*, Appendix A, (10), Lemma A.1 and proof of Theorem 3.2, especially (17)–(24), reprint pp. 25–26 and 31–34, for the noise events, isolation and localization argument. The [arXiv:1411.0858v1 listing](https://arxiv.org/abs/1411.0858v1) records publication in *The Annals of Statistics* 42 (2014), 2243–2281 (listing read 2026-12-22).

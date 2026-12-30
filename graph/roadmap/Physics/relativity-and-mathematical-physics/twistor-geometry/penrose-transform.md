@@ -20,16 +20,17 @@ taken over a contour in $L_x$ separating the singularities of $f$; for $h \le 0$
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
+- [First Čech cohomology on a two-set cover](first-cech-cohomology-on-a-two-set-cover.md)
 
 ## Proof depends on
 
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
+- [Laurent normal form for cohomology on a twistor line](laurent-normal-form-on-a-twistor-line.md)
+- [Serre duality by contour integration on a twistor line](serre-duality-by-contour-on-a-twistor-line.md)
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: Čech cohomology of a complex manifold with values in a holomorphic line bundle, and Leray covers; the line bundles $\mathcal{O}(k)$ on $\mathbb{CP}^3$ and their cohomology on the lines $L_x \cong \mathbb{CP}^1$, where $H^1(\mathbb{CP}^1, \mathcal{O}(k))$ vanishes for $k \ge -1$; the correspondence space $\mathbb{F} = \{(x, [Z]) : Z \text{ incident with } x\}$ with its two projections; the pull-back and push-forward (the relative de Rham resolution) along that double fibration; the massless field equations as above; and the contour-integral formula as the explicit form of the isomorphism.
-
-A separate page can treat the forward-tube analogue. Let the forward tube $\mathbb{CM}^{+}$ be the set of $x \in \mathbb{CM}$ whose line lies in $\mathbb{PT}^{+}$ ([real points and light rays](null-twistors-and-light-rays.md) describes it). The question is which cohomology group and which boundary-value conditions realize the forward-tube correspondence. Atiyah, Dunajski and Mason (Section 2.3) describe wave-equation solutions extending to a future tube, but write their cohomology group on $\mathbb{PT}=\mathbb{CP}^3-\mathbb{CP}^1$, not on $\mathbb{PT}^{+}$. Neither a transform on $\mathbb{PT}^{+}$ nor a positive-frequency boundary-value theorem is asserted here.
+The [two-set Čech quotient](first-cech-cohomology-on-a-two-set-cover.md) describes representatives modulo coboundaries, and the [Leray criterion](leray-criterion-for-a-two-set-cover.md) explains when one cover computes sheaf cohomology. On a twistor line, the [Laurent normal form](laurent-normal-form-on-a-twistor-line.md) computes $H^1$, and the [contour pairing](serre-duality-by-contour-on-a-twistor-line.md) explains the linewise integral for nonnegative helicity. To prove the full isomorphism, the remaining steps are to develop the correspondence-space double fibration and its relative de Rham resolution, then identify the direct-image operators with the massless field equations and prove that the resulting transform is bijective, including the differentiated formula for negative helicity. The forward-tube question is separate: Atiyah, Dunajski and Mason (§2.3) discuss extension to a future tube but write the cohomology group on $\mathbb{PT}\setminus I$. No transform on $\mathbb{PT}^{+}$ or positive-frequency boundary-value theorem is asserted here.
 
 ## Sources
 

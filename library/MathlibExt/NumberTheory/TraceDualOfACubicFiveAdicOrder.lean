@@ -25,7 +25,6 @@ private abbrev Z := ℤ_[5]
 private abbrev K := ℚ_[5]
 private noncomputable abbrev P (R : Type*) [CommRing R] : R[X] := X^3-X-2
 private abbrev E := AdjoinRoot (P K)
-private lemma coeNum (n : ℕ) [n.AtLeastTwo] : ((OfNat.ofNat n:Z):K)=(OfNat.ofNat n:K) := rfl
 private noncomputable abbrev t : E := AdjoinRoot.root (P K)
 private noncomputable abbrev cK := AdjoinRoot.of (P K)
 private noncomputable abbrev v (a b c : K) : E := cK a+cK b*t+cK c*(3*t^2-2)

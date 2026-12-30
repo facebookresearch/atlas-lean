@@ -34,21 +34,6 @@ open MathlibExt.AlgebraicGeometry.SemiperfectCrystallineEvaluationMaps
 open MathlibExt.AlgebraicGeometry.PDivisibleGroupSchemes
 open MathlibExt.AlgebraicGeometry.PDivisibleCartierTowerModels
 
-/-- PD tests over the universal hull factor through the finite stages of $A_{\mathrm{cris}}$: let
-$p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal PD hull of
-$W(R^\flat) \to R$ with its identification of residue ring with $R$, with divided powers on the
-finite stages of $A_{\mathrm{cris}}$ (`PDStages`), and $B$ a full PD test over $A$ with
-$p^{n+1} = 0$ in $B$. Then there is a morphism of PD tests from $B$ to the stage
-$A_{\mathrm{cris}}/p^{n+1}$ whose ring map $A_{\mathrm{cris}}/p^{n+1} \to B$ is the one induced by
-the structure map $A \to B$ (`TargetFactorization`). -/
-public def_wanted universalCrystallinePDTargetFactorization
-    (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
-    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) (E : ResidueIdentification A)
-    (P : PDStages p R A E)
-    (B : MathlibExt.AlgebraicGeometry.FullPDCrystallineTests.Obj p
-      (hullPDBase p R A) (baseScheme p R A E))
-    (n : ℕ) (hn : (p : B.ring) ^ (n + 1) = 0) : TargetFactorization p R A E P B n hn
-
 /-- The crystalline Dieudonné module of a $p$-divisible group over a semiperfect ring, evaluated on
 $A_{\mathrm{cris}}$: let $p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the
 universal PD hull of $W(R^\flat) \to R$ with its identification of residue ring with $R$, with

@@ -10,8 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.BandwidthDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -75,7 +75,8 @@ open MaximumWeightConnectedSubgraph (polyNatAdd)
 
 /-! ### Two colorings give a partial bijection -/
 
-private abbrev Pairs := List (ℕ × ℕ)
+/-- Lists of ordered pairs of natural numbers, used for edges and for endpoint positions. -/
+abbrev Pairs := List (ℕ × ℕ)
 
 -- A passing coloring certificate is obtained by applying one function to all endpoints.
 private theorem map_of_ok {n : ℕ} {es cs : Pairs} (h : ok n n es cs = true) :
@@ -90,8 +91,10 @@ private theorem map_of_ok {n : ℕ} {es cs : Pairs} (h : ok n n es cs = true) :
   rw [List.getElem_map]
   exact Prod.ext he.1.symm he.2.symm
 
--- A permutation gives both certificates, with the roles of vertices and colors exchanged.
-private theorem ok_of_layout {n K : ℕ} {es : Pairs} (hw : Bandwidth.WellFormed (n, es, K))
+/-- For a well-formed BANDWIDTH instance `(n, es, K)` and a permutation of `0, …, n - 1`,
+the endpoint positions in edge order pass the GRAPH COLORING check with `n` colors against
+`es`, both as colors and with the roles of positions and vertices exchanged. -/
+theorem ok_of_layout {n K : ℕ} {es : Pairs} (hw : Bandwidth.WellFormed (n, es, K))
     {l : List ℕ} (hl : l.Perm (List.range n)) :
     let cs := es.map (Prod.map l.idxOf l.idxOf)
     ok n n es cs = true ∧ ok n n cs es = true := by
@@ -135,10 +138,12 @@ private theorem ok_of_layout {n K : ℕ} {es : Pairs} (hw : Bandwidth.WellFormed
       simp only [List.idxOf_inj (mem (hw e he).1), List.idxOf_inj (mem (hw e he).2.1)]
       exact ⟨h₁, h₂, id, id, id, id⟩
 
--- Complete the partial injection on the vertices where the second coloring inverts the first.
-private theorem layout_of_ok {n K : ℕ} {es cs : Pairs} (h : ok n n es cs = true)
-    (hr : ok n n cs es = true) (hd : ∀ c ∈ cs, cyclicDist n c.1 c.2 ≤ K) :
-    CyclicBandwidthFeasible (n, es, K) := by
+/-- If `es` and `cs` each pass the GRAPH COLORING check with `n` vertices and `n` colors
+using the other list as colors, some permutation of `0, …, n - 1` gives exactly the endpoint
+positions `cs` for the edges `es`, in order. -/
+theorem exists_layout_of_ok {n : ℕ} {es cs : Pairs} (h : ok n n es cs = true)
+    (hr : ok n n cs es = true) :
+    ∃ l : List ℕ, l.Perm (List.range n) ∧ cs = es.map (Prod.map l.idxOf l.idxOf) := by
   obtain ⟨f, hf⟩ := map_of_ok h
   obtain ⟨g, hg⟩ := map_of_ok hr
   have inv : ∀ e ∈ es, (g (f e.1), g (f e.2)) = e := by
@@ -167,13 +172,18 @@ private theorem layout_of_ok {n K : ℕ} {es cs : Pairs} (h : ok n n es cs = tru
       simp only [l, List.getElem_ofFn, Function.comp_apply]
       exact congrArg Fin.val (σ.symm_apply_eq.mpr he.symm)
     simpa only [ha] using (hl.nodup_iff.mpr List.nodup_range).idxOf_getElem (f v) hj
-  refine ⟨l, hl, fun e he => ?_⟩
+  refine ⟨l, hl, hf.trans (List.map_congr_left fun e he => ?_)⟩
   have hc : (f e.1, f e.2) ∈ cs := hf.symm ▸ List.mem_map_of_mem (f := Prod.map f f) he
   have hv := (sound h).1.2 e he
   have hp := (sound hr).1.2 _ hc
-  rw [pos _ hv.1 hp.1 (congrArg Prod.fst (inv e he)),
-    pos _ hv.2.1 hp.2.1 (congrArg Prod.snd (inv e he))]
-  exact hd _ hc
+  exact Prod.ext (pos _ hv.1 hp.1 (congrArg Prod.fst (inv e he))).symm
+    (pos _ hv.2.1 hp.2.1 (congrArg Prod.snd (inv e he))).symm
+
+private theorem layout_of_ok {n K : ℕ} {es cs : Pairs} (h : ok n n es cs = true)
+    (hr : ok n n cs es = true) (hd : ∀ c ∈ cs, cyclicDist n c.1 c.2 ≤ K) :
+    CyclicBandwidthFeasible (n, es, K) := by
+  obtain ⟨l, hl, rfl⟩ := exists_layout_of_ok h hr
+  exact ⟨l, hl, fun e he => hd _ (List.mem_map_of_mem he)⟩
 
 /-! ### The two arc lengths -/
 
@@ -230,7 +240,9 @@ private theorem check_complete {n K : ℕ} {es : Pairs} (hw : WellFormed (n, es,
 
 /-! ### Verification on the actual encodings -/
 
-private def gcInput (n es : List Bool) : List Bool := delimit n ++ (delimit es ++ n)
+/-- Frame the raw vertex count and edge list as a GRAPH COLORING input, using the same
+vertex count as the number of colors. -/
+def gcInput (n es : List Bool) : List Bool := delimit n ++ (delimit es ++ n)
 
 private def arcRaw (x c d : List Bool) : Bool :=
   arcTest (decodeNat (firstFrame x)) (decodeNat (afterFrame (afterFrame x)))
@@ -249,7 +261,9 @@ private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := BandwidthInstance) q.1).isSome &&
     (bitDecode (α := Pairs × Pairs) q.2).isSome && raw q.1 q.2
 
-private theorem gcInput_eq {a b c : List Bool} {n : ℕ} {es cs : Pairs}
+/-- When the three payloads decode to `n`, `es` and `cs`, the raw GRAPH COLORING test of
+`gcInput` with certificate `cs` agrees with the decoded test on `n` vertices and `n` colors. -/
+theorem gcInput_eq {a b c : List Bool} {n : ℕ} {es cs : Pairs}
     (ha : bitDecode a = some n) (hb : bitDecode b = some es) (hc : bitDecode c = some cs) :
     gcCheck (gcInput a b) c = ok n n es cs := by
   simp only [gcCheck, gcInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
@@ -314,7 +328,9 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### Certificate length and NP membership -/
 
-private theorem pairs_bound {n : ℕ} {ps : Pairs} (h : ∀ p ∈ ps, p.1 ≤ n ∧ p.2 ≤ n) :
+/-- If both entries of every pair in `ps` are at most `n`, the framed binary encoding of `ps`
+uses at most `6 * n.size + 3` bits per pair. -/
+theorem pairs_bound {n : ℕ} {ps : Pairs} (h : ∀ p ∈ ps, p.1 ≤ n ∧ p.2 ≤ n) :
     (bitEncode ps).length ≤ ps.length * (6 * n.size + 3) := by
   rw [encoded_pairs_length]
   have hs := List.sum_le_length_nsmul (ps.map fun p => 4 * p.1.size + 2 * p.2.size + 3)

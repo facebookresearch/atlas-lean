@@ -513,6 +513,108 @@ theorem cut_cone_minimum (pos : ∃ i, N.source i ≠ N.target i ∧ 0 < N.deman
         exact mul_le_mul_right (bound T) _
 
 
+/-! ## Multicommodity flows and sparsest cuts
+
+`MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow` checks conservation of a
+single flow on directed arcs. Here `Routable` enforces conservation through simple paths and
+shares each undirected edge's capacity across commodities and orientations.
+-/
+
+/-- **Maximum concurrent flow.** The supremum of nonnegative throughputs achievable by sending
+that multiple of each demand along simple paths within the shared edge capacities. If the
+throughputs are unbounded, the nonnegative real supremum defaults to zero.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def maximumConcurrentFlow : ℝ≥0 := sSup {lam | Routable N lam}
+
+/-- **Separated demand.** Sum the demands of commodities with exactly one terminal in `S`.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+def separatedDemand (S : Finset V) : ℝ≥0 := demandCost N (cutDistance S)
+
+/-- **Sparsest cut ratio.** The minimum crossing capacity per unit of separated demand over
+cuts separating positive demand, or zero if there are no such cuts.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def sparsestCutRatio : ℝ≥0 := sInf {r | ∃ S, 0 < separatedDemand N S ∧
+  r = edgeCost N (cutDistance S) / separatedDemand N S}
+
+/-- **Flow–cut gap.** Divide the sparsest cut ratio by the maximum concurrent flow, restricting
+this definition to instances with positive throughput.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+noncomputable def flowCutGap (_h : 0 < maximumConcurrentFlow N) : ℝ≥0 :=
+  sparsestCutRatio N / maximumConcurrentFlow N
+
+/-- **Uniform demand.** Each unordered pair of distinct vertices has total demand one.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+def IsUniformDemand : Prop := ∀ u v : V, u ≠ v →
+  (∑ i with s(N.source i, N.target i) = s(u, v), N.demand i) = 1
+
+omit [DecidableEq I] [DecidableRel G.Adj] in
+/-- **Uniform cut demand.** With unit demand on every unordered pair of distinct vertices,
+the demand across a cut is the product of the two shore sizes, including for empty shores.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+theorem separatedDemand_of_uniform (h : IsUniformDemand N) (S : Finset V) :
+    separatedDemand N S = (S.card : ℝ≥0) * Sᶜ.card := by
+  let ends := fun i ↦ s(N.source i, N.target i)
+  let pairs := (S ×ˢ Sᶜ).image (fun p ↦ s(p.1, p.2))
+  have mem (u v : V) : s(u, v) ∈ pairs ↔ ¬ (u ∈ S ↔ v ∈ S) := by
+    simp only [pairs, Finset.mem_image, Prod.exists, mem_product, Finset.mem_compl, Sym2.eq_iff]
+    grind
+  calc
+    _ = ∑ i with ends i ∈ pairs, N.demand i := by
+      simp [separatedDemand, demandCost, ends, sum_filter, mem, cutDistance, mul_ite]
+    _ = ∑ e ∈ pairs, ∑ i with ends i = e, N.demand i :=
+      (sum_fiberwise_eq_sum_filter _ _ _ _).symm
+    _ = ∑ _ ∈ S ×ˢ Sᶜ, (1 : ℝ≥0) := by
+      unfold pairs
+      rw [sum_image]
+      · refine sum_congr rfl ?_
+        rintro ⟨u, v⟩ huv
+        apply h u v
+        simp only [mem_product, Finset.mem_compl] at huv
+        grind
+      · rintro ⟨u, v⟩ huv ⟨x, y⟩ hxy eq
+        simp only [mem_coe, mem_product, Finset.mem_compl, Sym2.eq_iff] at *
+        grind
+    _ = _ := by simp
+
+/-- **Weak duality for multicommodity flows.** On a finite undirected network with distinct
+terminals for each commodity and positive total demand, the maximum concurrent flow times the
+demand separated by any positive-demand cut is at most its crossing capacity. Positivity of
+the separated demand is needed only to divide by it. Both the sparsest cut ratio and the
+normalized semimetric optimum bound the throughput from above.
+
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(Exercise 8.6, §15.1 and §15.4)][williamson2011design] (not read; unverified). -/
+theorem flow_cut_weak_duality (hne : ∀ i, N.source i ≠ N.target i) (hd : 0 < ∑ i, N.demand i) :
+    (∀ S, 0 < separatedDemand N S →
+      maximumConcurrentFlow N * separatedDemand N S ≤ edgeCost N (cutDistance S)) ∧
+    maximumConcurrentFlow N ≤ sparsestCutRatio N ∧
+    maximumConcurrentFlow N ≤ sInf (metricValues N) := by
+  obtain ⟨i, _, hi⟩ := Finset.sum_pos_iff.mp hd
+  have pos : ∃ j, N.source j ≠ N.target j ∧ 0 < N.demand j := ⟨i, hne i, hi⟩
+  obtain ⟨best, eq⟩ := concurrent_metric_duality N pos
+  have feasible : Routable N (maximumConcurrentFlow N) := by
+    rw [maximumConcurrentFlow, eq]
+    exact best.1
+  have bound (S : Finset V) : maximumConcurrentFlow N * separatedDemand N S ≤
+      edgeCost N (cutDistance S) := (semimetric_feasible N _).mp feasible _ (cut_metric S)
+  refine ⟨fun S _ ↦ bound S, ?_, eq.le⟩
+  obtain ⟨S, hs, least, _⟩ := cut_cone_minimum N pos
+  unfold sparsestCutRatio separatedDemand
+  rw [least.csInf_eq]
+  exact (le_div_iff₀ hs).mpr (bound S)
+
 /-- **A minimizing semimetric exists even on a disconnected supply graph.** With some positive
 demand between distinct vertices, one normalized vertex semimetric has capacity cost equal
 to the maximum achievable throughput. All its pair distances may be bounded by the sum of

@@ -6,3 +6,4 @@ These pages cover the restriction of the complex Hessian to boundary tangent vec
 - [The inertia does not depend on the defining function for the chosen side](defining-function-invariance.md)
 - [Complex Hessian of a defining function under a biholomorphic change](complex-hessian-pullback.md)
 - [A local biholomorphism preserving the interior preserves Levi inertia](boundary-biholomorphism-preserves-inertia.md)
+- [Same-side defining functions differ by a positive smooth factor](same-side-defining-functions-positive-factor.md)

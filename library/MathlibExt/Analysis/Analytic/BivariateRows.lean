@@ -237,11 +237,13 @@ private theorem row_numerators (D : Polynomial ℂ)
 /-- The rows of an absolutely convergent bivariate series with separated
 polynomial denominators have polynomial numerators. The second denominator
 must be nonzero at zero; there is no nonvanishing condition on the first.
-The second-variable radius is uniform over all complex first coordinates. -/
+The second-variable radius is uniform over all complex first coordinates.
+The radius $r$ need not be positive: for $r\le0$ the row conclusions are
+vacuous, and the statement for a positive radius is the special case $r>0$. -/
 public theorem MvPolynomial.exists_polynomial_rows
     (A : ℕ × ℕ → ℂ) (D₁ D₂ : Polynomial ℂ)
     (P : MvPolynomial (Fin 2) ℂ) (r : ℝ)
-    (hD₂ : D₂.eval 0 ≠ 0) (hr : 0 < r)
+    (hD₂ : D₂.eval 0 ≠ 0)
     (h : ∀ X Y : ℂ, ‖X‖ < r → ‖Y‖ < r →
       Summable (fun m : ℕ × ℕ => ‖A m * X ^ m.1 * Y ^ m.2‖) ∧
       (∑' m : ℕ × ℕ, A m * X ^ m.1 * Y ^ m.2) *
@@ -257,6 +259,7 @@ public theorem MvPolynomial.exists_polynomial_rows
   obtain ⟨q, R, hR, hD₂ne, hII⟩ := row_numerators D₂ P hD₂
   refine ⟨q, R, hR, ?_, hII⟩
   intro j X hX
+  have hr : 0 < r := (norm_nonneg X).trans_lt hX
   have hY₀ : ‖((r / 2 : ℝ) : ℂ)‖ < r := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (half_pos hr)]
     linarith

@@ -214,11 +214,6 @@ private theorem derivT_C (p : Polynomial ℚ) :
   | zero => simp [coeff_derivT]
   | succ n => simp [coeff_derivT]
 
-private theorem derivT_smul_C (p : Polynomial ℚ) (F : PowerSeries (Polynomial ℚ)) :
-    derivT (PowerSeries.C p * F) =
-      PowerSeries.C (Polynomial.derivative p) * F + PowerSeries.C p * derivT F := by
-  rw [derivT_mul, derivT_C]
-
 private theorem derivT_dyckGFPoly {k : ℕ} :
     derivT (dyckGFPoly k) = 0 := by
   ext n

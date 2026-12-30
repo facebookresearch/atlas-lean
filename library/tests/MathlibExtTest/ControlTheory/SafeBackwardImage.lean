@@ -41,7 +41,7 @@ example (x : ℤ) (hx : x ≤ 0) :
     (∀ i < 3, (fun y : ℤ => y + ub y)^[i] x ≤ 5) ∧ (fun y : ℤ => y + ub y)^[3] x ≤ 0 :=
   (safeBackwardImage_backupInvariant (fun x u : ℤ => x + u) ub {x | x ≤ 5} {x | x ≤ 0} 3
     (fun x (hx : x ≤ 0) => show x ≤ 5 by linarith)
-    (fun x (hx : x ≤ 0) => show x + ub x ≤ 0 by simp [ub, not_lt.mpr hx, hx]) (by norm_num)).1.1
+    (fun x (hx : x ≤ 0) => show x + ub x ≤ 0 by simp [ub, not_lt.mpr hx, hx])).1.1
     hx
 
 -- Every trajectory of the filter that starts at `0` stays at most `5`, whatever the desired
@@ -55,7 +55,7 @@ example (u : ℕ → ℤ) (x : ℕ → ℤ) (hx0 : x 0 = 0)
     (k : ℕ) : x k ≤ 5 := by
   have h := (safeBackwardImage_backupInvariant (fun x u : ℤ => x + u) ub {x | x ≤ 5} {x | x ≤ 0} 3
     (fun x (hx : x ≤ 0) => show x ≤ 5 by linarith)
-    (fun x (hx : x ≤ 0) => show x + ub x ≤ 0 by simp [ub, not_lt.mpr hx, hx]) (by norm_num)).2.2
+    (fun x (hx : x ≤ 0) => show x + ub x ≤ 0 by simp [ub, not_lt.mpr hx, hx])).2.2
     u x (by rw [hx0]; decide) hfilter k
   exact h.2
 

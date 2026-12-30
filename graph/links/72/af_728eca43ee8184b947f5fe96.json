@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/orthogonal-polynomials/dickson-polynomials/second-kind-zero-permutation.md"}], "id": "af_728eca43ee8184b947f5fe96", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/orthogonal-polynomials/dickson-polynomials/second-kind-zero-permutation.md"}], "id": "af_728eca43ee8184b947f5fe96", "object": [{"location": {"declaration": "MetaMathlibExt.isPermutationPolynomial_dickson_two_zero_iff_coprime"}}]}

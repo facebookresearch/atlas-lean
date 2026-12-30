@@ -23,10 +23,10 @@ According to the source, an exponential-time reduction then shows that for this 
 - [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
 - [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
 - [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
+- [Polynomial-time decision for independent sets of fixed size](fixed-size-independent-set-in-polynomial-time.md)
 
 ## Expansion
 
-- Prove that, for each fixed positive integer $t$, whether a finite simple graph has an independent set of size $t$ is decidable in time polynomial in its number of vertices (Mančinska, Spaas, Spirig and Vernooij, 2025, arXiv:2505.05253v2, Section 1, paragraph after Corollary B).
 - Prove that, for the constant $s$ of the theorem, the $(1,s)$-gap$^*$ problem is undecidable for explicitly given $t$-independent set games (stated without proof in Mančinska, Spaas, Spirig and Vernooij, 2025, arXiv:2505.05253v2, Section 1, paragraph after Corollary B).
 
 ## Sources

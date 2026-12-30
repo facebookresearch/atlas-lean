@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/regular-local-rings/global-dimension-le-ring-krull-dim.md"}], "id": "af_09962e7f542b3af2807d4fc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsRegularLocalRing.globalDimension_le_ringKrullDim"}}]}

@@ -12,6 +12,8 @@
 - [Holomorphy of the Laplace transform under exponential growth](differentiable-on-laplace-of-is-big-o-ex.md)
 
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Sums of k exponentials are determined by 2k equally spaced values](exponential-sums-determined-by-equally-spaced-values.md)
+- [Mixtures of exponentials with disjoint rates and close Laplace transforms](mixtures-of-exponentials-with-disjoint-rates-and-close-laplace-transforms.md)
 - [Laplace transform of a causal convolution](laplace-transform-of-a-causal-convolution.md)
 - [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
 - [Initial jets in the unilateral Laplace transform](initial-jets-in-the-unilateral-laplace-transform.md)
@@ -22,5 +24,5 @@
 ## Volterra convolution equations
 
 - [Volterra integral equation with a convolution kernel](volterra-equation-with-a-convolution-kernel.md)
-- [Laplace transform of a Volterra convolution equation](laplace-transform-of-a-volterra-equation.md)
+- [Laplace transform of a Volterra convolution equation](volterra-transform-with-an-eventual-exponential-bound.md)
 - [Volterra equation with a hyperbolic sine kernel](volterra-equation-with-a-hyperbolic-sine-kernel.md)

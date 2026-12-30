@@ -23,3 +23,7 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Reinsurance and risk sharing](reinsurance-and-risk-sharing/README.md)
 - [Reserving and mortality models](reserving-and-mortality-models/README.md)
 - [Curtate lifetime as a tail sum, for any measure](lintegral-curtate-eq-tsum.md)
+- [Conditional prediction-error decomposition for a chain-ladder reserve](mack-reserve-prediction-error-decomposition.md)
+- [Exact conditional process variance under Mack's assumptions](mack-conditional-process-variance.md)
+- [Conditional unbiasedness of a Mack development factor](mack-development-factor-conditional-unbiasedness.md)
+- [Mack's approximation to squared chain-ladder parameter error](mack-squared-parameter-error-approximation.md)

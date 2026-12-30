@@ -47,48 +47,9 @@ private def cS (n : ℕ) : R :=
     (-a 0) ^ (n - c.length) *
       Finset.univ.prod (fun r : Fin c.length => a (c.blocksFun r)))
 
-/-- Forward map for `splitEquiv`: values `< iv` go left, the rest go right. -/
-private def splitTo (N iv : ℕ) (r : Fin N) : Fin iv ⊕ Fin (N - iv) :=
-  if hr : r.val < iv then Sum.inl ⟨r.val, hr⟩
-  else Sum.inr ⟨r.val - iv, by have h1 := r.isLt; omega⟩
-
-/-- Backward map for `splitEquiv`. -/
-private def splitInv (N iv : ℕ) (h : iv ≤ N) : Fin iv ⊕ Fin (N - iv) → Fin N :=
-  Sum.elim (fun r => ⟨r.val, by have h1 := r.isLt; omega⟩)
-    (fun r => ⟨r.val + iv, by have h1 := r.isLt; omega⟩)
-
 /-- Splitting `Fin N` into values `< iv` and values `≥ iv`. -/
-private def splitEquiv (N iv : ℕ) (h : iv ≤ N) : Fin N ≃ Fin iv ⊕ Fin (N - iv) where
-  toFun := splitTo N iv
-  invFun := splitInv N iv h
-  left_inv := fun r => by
-    simp only [splitTo]
-    split
-    · next hr =>
-      have e : splitInv N iv h (Sum.inl ⟨r.val, hr⟩)
-          = (⟨r.val, by have h1 := r.isLt; omega⟩ : Fin N) := rfl
-      rw [e]
-    · next hr =>
-      have e : splitInv N iv h (Sum.inr ⟨r.val - iv, by have h1 := r.isLt; omega⟩)
-          = (⟨r.val - iv + iv, by have h1 := r.isLt; omega⟩ : Fin N) := rfl
-      rw [e]
-      ext
-      dsimp only
-      omega
-  right_inv := fun x => by
-    rcases x with r | c
-    · have e1 : splitInv N iv h (Sum.inl r)
-          = (⟨r.val, by have h1 := r.isLt; omega⟩ : Fin N) := rfl
-      rw [e1]
-      simp only [splitTo, dite_eq_left r.isLt]
-    · have e2 : splitInv N iv h (Sum.inr c)
-          = (⟨c.val + iv, by have h1 := c.isLt; omega⟩ : Fin N) := rfl
-      rw [e2]
-      simp only [splitTo, dite_eq_right (show ¬ c.val + iv < iv by omega)]
-      congr 1
-      ext
-      dsimp only
-      omega
+private def splitEquiv (N iv : ℕ) (h : iv ≤ N) : Fin N ≃ Fin iv ⊕ Fin (N - iv) :=
+  (finSumFinEquiv.trans (finCongr (Nat.add_sub_of_le h))).symm
 
 private lemma splitEquiv_symm_inl {N iv : ℕ} (h : iv ≤ N) (r : Fin iv) :
     (splitEquiv N iv h).symm (Sum.inl r)
@@ -96,25 +57,8 @@ private lemma splitEquiv_symm_inl {N iv : ℕ} (h : iv ≤ N) (r : Fin iv) :
 
 private lemma splitEquiv_symm_inr {N iv : ℕ} (h : iv ≤ N) (c : Fin (N - iv)) :
     (splitEquiv N iv h).symm (Sum.inr c)
-      = (⟨c.val + iv, by have h1 := c.isLt; omega⟩ : Fin N) := rfl
-
-private lemma succAbove_val_lt {N : ℕ} (i : Fin (N + 1)) {rv : ℕ} (hrv : rv < N)
-    (hr : rv < i.val) : (i.succAbove (⟨rv, hrv⟩ : Fin N)).val = rv := by
-  have hlt : (⟨rv, hrv⟩ : Fin N).castSucc < i := by
-    rw [Fin.lt_def]
-    change rv < i.val
-    exact hr
-  unfold Fin.succAbove
-  rw [ite_eq_left hlt, Fin.val_castSucc]
-
-private lemma succAbove_val_ge {N : ℕ} (i : Fin (N + 1)) {rv : ℕ} (hrv : rv < N)
-    (hr : i.val ≤ rv) : (i.succAbove (⟨rv, hrv⟩ : Fin N)).val = rv + 1 := by
-  have hlt : ¬ (⟨rv, hrv⟩ : Fin N).castSucc < i := by
-    rw [Fin.lt_def]
-    change ¬ rv < i.val
-    omega
-  unfold Fin.succAbove
-  rw [ite_eq_right hlt, Fin.val_succ]
+      = (⟨c.val + iv, by have h1 := c.isLt; omega⟩ : Fin N) :=
+  Fin.ext (Nat.add_comm iv c.val)
 
 /-- Forward map: a composition of `n + 1` gives its first block and the rest. -/
 private def compConsTo (n : ℕ) (c : Composition (n + 1))
@@ -221,13 +165,9 @@ private lemma minor_inl_inl (N : ℕ) (i : Fin (N + 1)) (r c : Fin i.val) :
         (splitEquiv N i.val (Nat.le_of_lt_succ i.isLt))
         ((tH a (N + 1)).submatrix i.succAbove Fin.succ)) (Sum.inl r) (Sum.inl c)
       = if c.val ≤ r.val then a (r.val - c.val) else 0 := by
-  have hiv : i.val ≤ N := Nat.le_of_lt_succ i.isLt
-  have hR : (i.succAbove (⟨r.val, by have h1 := r.isLt; omega⟩ : Fin N)).val = r.val :=
-    succAbove_val_lt i _ r.isLt
-  have hC : (Fin.succ (⟨c.val, by have h1 := c.isLt; omega⟩ : Fin N)).val = c.val + 1 := rfl
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, splitEquiv_symm_inl]
-  unfold tH
-  rw [hR, hC]
+  rw [Fin.succAbove_of_castSucc_lt i _ (by exact r.isLt)]
+  simp only [tH, Fin.val_castSucc, Fin.val_succ]
   by_cases h : c.val ≤ r.val
   · rw [ite_eq_left h, ite_eq_left (by omega)]
     congr 1
@@ -240,15 +180,11 @@ private lemma minor_inl_inr (N : ℕ) (i : Fin (N + 1)) (r : Fin i.val) (c : Fin
         (splitEquiv N i.val (Nat.le_of_lt_succ i.isLt))
         ((tH a (N + 1)).submatrix i.succAbove Fin.succ)) (Sum.inl r) (Sum.inr c)
       = 0 := by
-  have hiv : i.val ≤ N := Nat.le_of_lt_succ i.isLt
-  have hR : (i.succAbove (⟨r.val, by have h1 := r.isLt; omega⟩ : Fin N)).val = r.val :=
-    succAbove_val_lt i _ r.isLt
-  have hC : (Fin.succ (⟨c.val + i.val, by have h1 := c.isLt; omega⟩ : Fin N)).val
-      = c.val + i.val + 1 := rfl
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, splitEquiv_symm_inl,
     splitEquiv_symm_inr]
-  unfold tH
-  rw [hR, hC, ite_eq_right (by have h1 := r.isLt; omega)]
+  rw [Fin.succAbove_of_castSucc_lt i _ (by exact r.isLt)]
+  simp only [tH, Fin.val_castSucc, Fin.val_succ]
+  rw [ite_eq_right (by have h1 := r.isLt; omega)]
 
 /-- Entries of the reindexed minor, bottom-right block: the smaller matrix. -/
 private lemma minor_inr_inr (N : ℕ) (i : Fin (N + 1)) (r c : Fin (N - i.val)) :
@@ -256,17 +192,9 @@ private lemma minor_inr_inr (N : ℕ) (i : Fin (N + 1)) (r c : Fin (N - i.val)) 
         (splitEquiv N i.val (Nat.le_of_lt_succ i.isLt))
         ((tH a (N + 1)).submatrix i.succAbove Fin.succ)) (Sum.inr r) (Sum.inr c)
       = tH a (N - i.val) r c := by
-  have hiv : i.val ≤ N := Nat.le_of_lt_succ i.isLt
-  have hR : (i.succAbove (⟨r.val + i.val, by have h1 := r.isLt; omega⟩ : Fin N)).val
-      = r.val + i.val + 1 := by
-    apply succAbove_val_ge i _ _
-    have h1 := r.isLt
-    omega
-  have hC : (Fin.succ (⟨c.val + i.val, by have h1 := c.isLt; omega⟩ : Fin N)).val
-      = c.val + i.val + 1 := rfl
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, splitEquiv_symm_inr]
-  unfold tH
-  rw [hR, hC]
+  rw [Fin.succAbove_of_le_castSucc i _ (by exact Nat.le_add_left _ _)]
+  simp only [tH, Fin.val_succ]
   by_cases h : c.val ≤ r.val + 1
   · rw [ite_eq_left h, ite_eq_left (by omega)]
     congr 1

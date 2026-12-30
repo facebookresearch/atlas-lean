@@ -14,7 +14,7 @@ import Mathlib.Data.List.Chain
 /-!
 # Accepted words in Dumont–Thomas numeration
 
-Each defined transition selects a letter of a substitution image. The prefix before that
+Each defined transition selects a letter of the image of a letter. The prefix before that
 letter has length equal to the digit read. Reversing the transition pairs gives an admissible
 sequence indexed from the least significant digit.
 
@@ -71,18 +71,19 @@ private theorem admissible_of_steps {A : Type*} (η : A → List A) (x : A)
   simpa only [show steps.length - 1 + 1 = steps.length by omega, hseed, Option.getD_some]
     using hstep (steps.length - 1) (by omega)
 
--- An accepted run supplies the transitions without a non-erasing or growth assumption.
-set_option linter.unusedVariables false in
-/-- **Accepted digit words come from admissible sequences.** Let $\eta$ be a substitution on an
-alphabet $A$, let $x \in A$, let $k \ge 1$, and let $v_0, v_1, \dots, v_{k-1}$ be natural
-numbers. If the digit word $v_{k-1} v_{k-2} \cdots v_0$ is accepted by the automaton
-$\mathcal{A}_{\eta,x}$ (that is, its run from $x$ is defined), then there is an $x$-admissible
-sequence $(m_i, a_i)_{0 \le i \le k-1}$ with $|m_i| = v_i$ for every $i < k$.
+/-- **Accepted digit words come from admissible sequences.** Let $\eta : A \to A^*$ be any
+morphism on an alphabet $A$ (possibly erasing), let $x \in A$, let $k \ge 1$, and let
+$v_0, v_1, \dots, v_{k-1}$ be natural numbers. If the digit word $v_{k-1} v_{k-2} \cdots v_0$ is
+accepted by the automaton $\mathcal{A}_{\eta,x}$ (that is, its run from $x$ is defined), then
+there is an $x$-admissible sequence $(m_i, a_i)_{0 \le i \le k-1}$ with $|m_i| = v_i$ for every
+$i < k$.
 
 Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.8. -/
+ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.8.
+The source assumes $\eta$ is a substitution (nonerasing, with a growing letter); the general
+morphism case is derived here. -/
 public theorem exists_letterAdmissibleSequence_of_accepted {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (k : ℕ) (hk : 1 ≤ k) (x : A) (v : ℕ → ℕ)
+    (η : A → List A) (k : ℕ) (hk : 1 ≤ k) (x : A) (v : ℕ → ℕ)
     (hv : (substitutionAutomaton η x ((List.range k).map fun t => v (k - 1 - t))).isSome) :
     ∃ s, IsLetterAdmissibleSequence η x s (k - 1) ∧ ∀ i < k, (s i).1.length = v i := by
   obtain ⟨steps, hdigits, hchain⟩ := steps_of_accepted η ([], x) _ hv

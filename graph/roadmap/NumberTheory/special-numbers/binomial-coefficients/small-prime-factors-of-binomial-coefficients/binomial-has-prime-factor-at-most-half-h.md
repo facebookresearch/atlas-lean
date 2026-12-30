@@ -1,12 +1,10 @@
 # Binomial coefficients have a prime factor at most n/2 (non-strict bound)
 
-For all natural numbers $n$ and $k$ with $1 < k < n - 1$ and $(n, k) \ne (7, 3), (7, 4)$, the binomial coefficient $\binom{n}{k}$ has a prime factor $p$ with $2p \le n$.
+For natural numbers $n$ and $k$ with $1 < k < n - 1$, suppose that $(n,k)$ is neither $(7,3)$ nor $(7,4)$. Then $\binom{n}{k}$ has a prime factor $p$ with $2p \le n$.
 
-Problem 384 as printed asks for a prime factor $p < n/2$. With the strict bound the statement fails, for instance $\binom{4}{2} = 6 = 2 \cdot 3$, so this is the corrected statement with the non-strict bound $p \le n/2$, as in Ecklund's theorem.
-
-This resolves [Erdős Problem 384 with the non-strict bound p ≤ n/2 (small prime factors of binomial coefficients)](binomial-has-prime-factor-at-most-half.md), the statement recorded as a proposition, in the affirmative; the resolution is due to Ecklund (1969), cited under Sources.
+This proves [Erdős Problem 384 with the non-strict bound](binomial-has-prime-factor-at-most-half.md). The theorem excludes the two coefficients $\binom{7}{3}=\binom{7}{4}=35$; it does not assert that they lack such a prime factor.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #384, https://www.erdosproblems.com/384.
-- E. F. Ecklund, Jr., On prime divisors of the binomial coefficient, Pacific J. Math. 29 (1969), 267–270, Theorem.
+- T. F. Bloom, Erdős Problems, Problem #384, https://www.erdosproblems.com/384 (not read; unverified).
+- For $2k \le n$: E. F. Ecklund, Jr., [*On prime divisors of the binomial coefficient*](https://msp.org/pjm/1969/29-2/p04.xhtml), Pacific J. Math. 29 (1969), 267–270, Theorem (not read; unverified). The case $2k > n$ follows by symmetry.

@@ -250,7 +250,7 @@ term is computed from the differentiability hypotheses, and the
 displayed derivative value follows by linear combination of the
 two state laws. -/
 theorem buckStoredEnergy_hasDerivAt_eq_supplied_sub_loss (L C R Vin : ℝ)
-    (hL : 0 < L) (hC : 0 < C) (hR : 0 < R) (s i v : ℝ → ℝ) (t : ℝ)
+    (hR : 0 < R) (s i v : ℝ → ℝ) (t : ℝ)
     (hLlaw : L * deriv i t = s t * Vin - v t)
     (hClaw : C * deriv v t = i t - v t / R)
     (hi : DifferentiableAt ℝ i t) (hv : DifferentiableAt ℝ v t) :
@@ -280,8 +280,7 @@ theorem buckStoredEnergy_hasDerivAt_eq_supplied_sub_loss (L C R Vin : ℝ)
 
 /-- Headline integrated balance: across finitely many switching
 intervals witnessed by consecutive breakpoints, with the state
-continuous on the whole horizon, the switching function constant
-with a binary value (`0` or `1`) on each open interval, and both
+continuous on the whole horizon and both
 state laws with differentiability on each open interval, the
 stored energy change equals the
 integral of switched input power minus resistive loss. Continuity
@@ -291,13 +290,11 @@ the fundamental theorem of calculus gives the energy difference,
 and the subinterval contributions sum to the whole integral and
 telescope to the total energy change. -/
 theorem buckStoredEnergy_sub_eq_integral_supplied_sub_loss (L C R Vin : ℝ)
-    (hL : 0 < L) (hC : 0 < C) (hR : 0 < R) (s i v : ℝ → ℝ) (a b : ℝ)
+    (hR : 0 < R) (s i v : ℝ → ℝ) (a b : ℝ)
     (hab : a ≤ b) (n : ℕ) (τ : ℕ → ℝ) (hτ0 : τ 0 = a) (hτn : τ n = b)
     (hτinc : ∀ k : ℕ, k < n → τ k < τ (k + 1))
     (hicont : ContinuousOn i (Set.Icc a b))
     (hvcont : ContinuousOn v (Set.Icc a b))
-    (hsconst : ∀ k : ℕ, k < n → ∃ c : ℝ, (c = 0 ∨ c = 1) ∧
-      ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) → s t = c)
     (hlaw : ∀ k : ℕ, k < n → ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) →
       L * deriv i t = s t * Vin - v t ∧ C * deriv v t = i t - v t / R)
     (hdiff : ∀ k : ℕ, k < n → ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) →
@@ -342,7 +339,7 @@ theorem buckStoredEnergy_sub_eq_integral_supplied_sub_loss (L C R Vin : ℝ)
       intro x hx
       have hl := hlaw k hk x hx
       have hd := hdiff k hk x hx
-      exact buckStoredEnergy_hasDerivAt_eq_supplied_sub_loss L C R Vin hL hC hR
+      exact buckStoredEnergy_hasDerivAt_eq_supplied_sub_loss L C R Vin hR
         s i v x hl.1 hl.2 hd.1 hd.2
     exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hkk hcont hderiv
       (hsubint k hk)
@@ -379,13 +376,11 @@ instance; periodicity of `s`, `i` or `v` is not assumed beyond
 the endpoint equality, and the degenerate horizon `T = 0`, with no
 switching interval, is admitted. -/
 theorem buckStoredEnergy_periodic_net_change_eq_zero (L C R Vin : ℝ)
-    (hL : 0 < L) (hC : 0 < C) (hR : 0 < R) (s i v : ℝ → ℝ) (T : ℝ)
+    (hR : 0 < R) (s i v : ℝ → ℝ) (T : ℝ)
     (hT : 0 ≤ T) (n : ℕ) (τ : ℕ → ℝ) (hτ0 : τ 0 = 0) (hτn : τ n = T)
     (hτinc : ∀ k : ℕ, k < n → τ k < τ (k + 1))
     (hicont : ContinuousOn i (Set.Icc 0 T))
     (hvcont : ContinuousOn v (Set.Icc 0 T))
-    (hsconst : ∀ k : ℕ, k < n → ∃ c : ℝ, (c = 0 ∨ c = 1) ∧
-      ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) → s t = c)
     (hlaw : ∀ k : ℕ, k < n → ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) →
       L * deriv i t = s t * Vin - v t ∧ C * deriv v t = i t - v t / R)
     (hdiff : ∀ k : ℕ, k < n → ∀ t : ℝ, t ∈ Set.Ioo (τ k) (τ (k + 1)) →
@@ -396,8 +391,8 @@ theorem buckStoredEnergy_periodic_net_change_eq_zero (L C R Vin : ℝ)
     (hiT : i T = i 0) (hvT : v T = v 0) :
     buckStoredEnergy L C i v T - buckStoredEnergy L C i v 0 = 0 ∧
       (∫ t in (0:ℝ)..T, s t * Vin * i t - (v t) ^ 2 / R) = 0 := by
-  have hbal := buckStoredEnergy_sub_eq_integral_supplied_sub_loss L C R Vin hL
-    hC hR s i v 0 T hT n τ hτ0 hτn hτinc hicont hvcont hsconst hlaw hdiff
+  have hbal := buckStoredEnergy_sub_eq_integral_supplied_sub_loss L C R Vin
+    hR s i v 0 T hT n τ hτ0 hτn hτinc hicont hvcont hlaw hdiff
     hintegrable
   have hE0 : buckStoredEnergy L C i v T - buckStoredEnergy L C i v 0 = 0 := by
     have heq : buckStoredEnergy L C i v T = buckStoredEnergy L C i v 0 := by

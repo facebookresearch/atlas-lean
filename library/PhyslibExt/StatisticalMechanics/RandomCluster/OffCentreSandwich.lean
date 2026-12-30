@@ -564,10 +564,6 @@ noncomputable def ocs_freeDelta (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ) (
   ∑ p : Fin d × Bool,
     |freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) - ocs_unitMarg d n p t|
 
-lemma ocs_freeDelta_nonneg (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ) (n : ℕ) :
-    0 ≤ ocs_freeDelta N e' t n :=
-  Finset.sum_nonneg (fun _ _ => abs_nonneg _)
-
 lemma ocs_perDir_tendsto_zero (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ)
     (hres : ocs_FreeRotationResidue (d := d) N e' t) (p : Fin d × Bool) :
     Tendsto (fun n => |freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t)
@@ -660,7 +656,7 @@ lemma ocs_freeOffCentreSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ)
     rw [ocs_bulkSet, Finset.mem_image] at he
     obtain ⟨eb, heb, rfl⟩ := he
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
-  · exact fun n => ocs_freeDelta_nonneg N e' t n
+  · exact fun _ => Finset.sum_nonneg (fun _ _ => abs_nonneg _)
   · exact ocs_freeDelta_tendsto_zero N e' t (hres e' t)
   · intro n e he
     rw [ocs_bulkSet, Finset.mem_image] at he

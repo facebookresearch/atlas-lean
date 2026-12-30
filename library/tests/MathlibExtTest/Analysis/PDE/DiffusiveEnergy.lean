@@ -125,15 +125,13 @@ example (t : ℝ) :
   ring
 
 /-- Dissipation sign at `D = 0`: `0 * ∫ c_x^2 = 0 ≤ 0` is the boundary case. -/
-example {L : ℝ} (hL : 0 < L) (cx : ℝ → ℝ → ℝ) (t : ℝ)
-    (hInt_cx2 : IntervalIntegrable (fun x => (cx t x) ^ 2) volume 0 L) :
+example {L : ℝ} (hL : 0 < L) (cx : ℝ → ℝ → ℝ) (t : ℝ) :
     -(0 : ℝ) * ∫ x in (0 : ℝ)..L, (cx t x) ^ 2 ≤ 0 :=
-  dissipation_nonpos hL (by norm_num) cx t hInt_cx2
+  dissipation_nonpos hL (by norm_num) cx t
 
 /-- Dissipation sign at positive diffusion, for the decaying mode's `c_x = exp (-t) * cos x`. -/
 example (t : ℝ) : -(1 : ℝ) * ∫ x in (0 : ℝ)..2 * π, (exp (-t) * cos x) ^ 2 ≤ 0 :=
   dissipation_nonpos (by positivity) zero_le_one (fun t x => exp (-t) * cos x) t
-    (Continuous.intervalIntegrable (by fun_prop) _ _)
 
 #print axioms energy_deriv
 #print axioms dissipation_nonpos

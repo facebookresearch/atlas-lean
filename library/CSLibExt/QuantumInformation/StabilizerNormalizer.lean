@@ -119,67 +119,20 @@ public theorem stabilizer_normalizer_eq_centralizer {n : ℕ} (S : Subgroup (Pau
         Subgroup.centralizer (S : Set (PauliGroup n))
       ∧ S ≤ Subgroup.normalizer (S : Set (PauliGroup n))
       ∧ (S.subgroupOf (Subgroup.normalizer (S : Set (PauliGroup n)))).Normal := by
-  have key : ∀ A M : PauliGroup n, M ∈ S → (A * M * A⁻¹ ∈ S ↔ Commute A M) := by
-    intro A M hM
-    constructor
-    · intro hmem
-      rcases conj_cases A M with h | h
-      · exact mul_inv_eq_iff_eq_mul.mp h
-      · exfalso
-        have hmem2 : (⟨2, 0, 0⟩ : PauliGroup n) * M ∈ S := by
-          rw [← h]
-          exact hmem
-        have h3 := S.mul_mem hmem2 (S.inv_mem hM)
-        rw [mul_inv_cancel_right] at h3
-        exact hS.2 h3
-    · intro hcomm
-      rw [hcomm.mul_inv_cancel]
-      exact hM
-  have h1 : ∀ A : PauliGroup n,
-      A ∈ Subgroup.normalizer (S : Set (PauliGroup n)) ↔ ∀ M ∈ S, Commute A M := by
-    intro A
-    constructor
-    · intro hA M hM
-      have hM' : M ∈ (S : Set (PauliGroup n)) := hM
-      have hmem : A * M * A⁻¹ ∈ (S : Set (PauliGroup n)) :=
-        (Subgroup.mem_normalizer_iff.mp hA M).mp hM'
-      have hmem' : A * M * A⁻¹ ∈ S := hmem
-      exact (key A M hM).mp hmem'
-    · intro hcomm
-      rw [Subgroup.mem_normalizer_iff]
-      intro N
-      constructor
-      · intro hN
-        have hN' : N ∈ S := hN
-        rw [(hcomm N hN').mul_inv_cancel]
-        exact hN
-      · intro hconj
-        have hconj' : A * N * A⁻¹ ∈ S := hconj
-        have hcomm2 : A * (A * N * A⁻¹) = (A * N * A⁻¹) * A := hcomm _ hconj'
-        have e1 : A * N * A⁻¹ * A = A * N := by simp [mul_assoc]
-        have hEq : A * N * A⁻¹ = N := by
-          apply mul_left_cancel (a := A)
-          rw [hcomm2]
-          exact e1
-        rw [← hEq]
-        exact hconj
-  have h2 : Subgroup.normalizer (S : Set (PauliGroup n)) =
+  have hEq : Subgroup.normalizer (S : Set (PauliGroup n)) =
       Subgroup.centralizer (S : Set (PauliGroup n)) := by
-    ext A
-    rw [h1 A, Subgroup.mem_centralizer_iff]
-    constructor
-    · intro h M hM
-      exact (h M hM).symm
-    · intro h M hM
-      exact (h M hM).symm
-  have h3 : S ≤ Subgroup.normalizer (S : Set (PauliGroup n)) := by
-    rw [Subgroup.le_set_normalizer_iff]
-    intro h hh k hk
-    have hk' : k ∈ S := hk
-    rw [Commute.mul_inv_cancel (hS.1 h k hh hk')]
-    exact hk
-  have h4 : (S.subgroupOf (Subgroup.normalizer (S : Set (PauliGroup n)))).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer le_rfl
-  exact ⟨h1, h2, h3, h4⟩
+    refine le_antisymm ?_ (Subgroup.centralizer_le_normalizer _)
+    intro A hA
+    rw [Subgroup.mem_centralizer_iff]
+    intro M hM
+    rcases conj_cases A M with h | h
+    · exact (mul_inv_eq_iff_eq_mul.mp h).symm
+    · have hconj := (Subgroup.mem_normalizer_iff.mp hA M).mp hM
+      rw [h, S.mul_mem_cancel_right hM] at hconj
+      exact (hS.2 hconj).elim
+  refine ⟨?_, hEq, Subgroup.le_normalizer, Subgroup.normal_in_normalizer⟩
+  intro A
+  rw [hEq, Subgroup.mem_centralizer_iff]
+  exact forall₂_congr fun _ _ => eq_comm
 
 end Cslib.StabilizerNormalizerWanted

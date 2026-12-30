@@ -3,6 +3,7 @@
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
 - [The arithmetical class $\Pi_n$](is-pi.md)
 - [The class Δₙ of the arithmetical hierarchy](is-delta.md)
+- [A Π₂ set that is not Δ₂](a-pi-two-set-that-is-not-delta-two.md)
 - [Computable predicates are closed under computable precomposition](computable-pred-comp.md)
 - [The first projection of the pairing function is computable](computable-unpair-fst.md)
 - [The second projection of the pairing function is computable](computable-unpair-snd.md)

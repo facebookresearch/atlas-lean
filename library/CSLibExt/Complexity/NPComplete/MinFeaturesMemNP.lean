@@ -10,11 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinFeaturesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 
 /-!
 # MIN-FEATURES belongs to NP
@@ -32,9 +31,8 @@ whose numbers `f` and `n` need not be small, passes the empty certificate when `
   no examples. That certificate has at most `|x| (2 |x| + 1)` bits on an encoding `x`
   (`length_certificateOf_le`): with an example, `n ≤ f ≤ |x|`, since every example has `f`
   feature values.
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
+* `checkPoly`: polynomial-time tests on decoded lists compare the feature values, using `false`
+  for a missing entry just as in `agree`.
 * `minFeatures_mem_NP`: MIN-FEATURES belongs to NP.
 -/
 
@@ -43,7 +41,8 @@ whose numbers `f` and `n` need not be small, passes the empty certificate when `
 namespace MetaMathlibExt.Complexity.NPComplete.MinFeatures
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open DecodedInputTests
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
@@ -116,153 +115,36 @@ private theorem check_complete {i : MinFeaturesInstance} (hw : WellFormed i)
         simp only [agree, List.all_eq_true, beq_iff_eq] at hag
         exact hag k (List.mem_map_of_mem (Finset.mem_toList.mpr hk))
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time check -/
 
-/-- Two vectors `xv` and `yv` that take the same value at the feature `j`, a missing value
-counting as false, read on `delimit (delimit xv ++ yv) ++ j`. -/
-private def agreeAtRaw (c j : List Bool) : Bool :=
-  (frameAt j (firstFrame c)).headD false == (frameAt j (afterFrame c)).headD false
-
-/-- Two examples `x` and `y` that have the same target value if they agree on every feature of
-the certificate `L`, read on `delimit (delimit L ++ x) ++ y`. -/
-private def pairOkRaw (c y : List Bool) : Bool :=
-  !allF agreeAtRaw (delimit (firstFrame (afterFrame c)) ++ firstFrame y) (firstFrame c) ||
-    ((afterFrame (afterFrame c)).headD false == (afterFrame y).headD false)
-
-/-- An example `x` that passes `pairOkRaw` with every example of `X`, read on
-`delimit (delimit L ++ X) ++ x`. -/
-private def rowOkRaw (c x : List Bool) : Bool :=
-  allF pairOkRaw (delimit (firstFrame c) ++ x) (afterFrame c)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF (fun F e => frameCountEq F (firstFrame e)) (firstFrame x)
-      (firstFrame (afterFrame x)) &&
-    !decide (decodeNat (firstFrame x) < decodeNat (afterFrame (afterFrame x))) &&
-    !frameLt (afterFrame (afterFrame x)) w &&
-    allF (fun F j => decide (decodeNat j < decodeNat F)) (firstFrame x) w &&
-    allF rowOkRaw (delimit w ++ firstFrame (afterFrame x)) (firstFrame (afterFrame x))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MinFeaturesInstance) q.1).isSome &&
-    (bitDecode (α := List ℕ) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-/-- The first bit of the frame at index `j` of a decoded vector is its value at `j`, a missing
-value counting as false. -/
-private theorem headD_frameAt {p v : List Bool} (h : bitDecode (α := List Bool) p = some v)
-    (j : List Bool) : (frameAt j p).headD false = v.getD (decodeNat j) false := by
-  by_cases hj : decodeNat j < v.length
-  · rw [bool_eq_of_decode (frameAt_decode h hj), List.getD_eq_getElem _ _ hj]
-    rfl
-  · rw [List.getD_eq_default _ _ (by omega)]
-    change (undelimitBlocks p).bind (List.mapM bitDecode) = some v at h
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
-    simp only [frameAt, hb, List.getD_eq_default _ _ (show bs.length ≤ decodeNat j by omega)]
-    rfl
-
-private theorem agreeAtRaw_eq {Xv Yv jb xv yv : List Bool} {j : ℕ}
-    (hx : bitDecode (α := List Bool) Xv = some xv) (hy : bitDecode (α := List Bool) Yv = some yv)
-    (hj : bitDecode (α := ℕ) jb = some j) :
-    agreeAtRaw (delimit Xv ++ Yv) jb = (xv.getD j false == yv.getD j false) := by
-  have ej : decodeNat jb = j := Option.some.inj hj
-  simp only [agreeAtRaw, firstFrame_delimit, afterFrame_delimit, headD_frameAt hx,
-    headD_frameAt hy, ej]
-
-private theorem pairOkRaw_eq {w b b' : List Bool} {L : List ℕ} {x y : List Bool × Bool}
-    (hw : bitDecode w = some L) (hb : bitDecode b = some x) (hb' : bitDecode b' = some y) :
-    pairOkRaw (delimit w ++ b) b' = (!agree L x y || x.2 == y.2) := by
-  obtain ⟨xv, xt⟩ := x
-  obtain ⟨yv, yt⟩ := y
-  obtain ⟨hxv, hxt⟩ := decode_pair_fields hb
-  obtain ⟨hyv, hyt⟩ := decode_pair_fields hb'
-  simp only [pairOkRaw, firstFrame_delimit, afterFrame_delimit, bool_eq_of_decode hxt,
-    bool_eq_of_decode hyt, List.headD_cons]
-  rw [allF_decode hw (fun jb j hj => agreeAtRaw_eq hxv hyv hj)]
-  rfl
-
-private theorem rowOkRaw_eq {w Xp b : List Bool} {L : List ℕ} {X : List (List Bool × Bool)}
-    {x : List Bool × Bool} (hw : bitDecode w = some L) (hX : bitDecode Xp = some X)
-    (hb : bitDecode b = some x) :
-    rowOkRaw (delimit w ++ Xp) b = X.all fun y => !agree L x y || x.2 == y.2 := by
-  simp only [rowOkRaw, firstFrame_delimit, afterFrame_delimit]
-  exact allF_decode hX fun b' y hb' => pairOkRaw_eq hw hb hb'
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : MinFeaturesInstance} {L : List ℕ}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some L) : checkRaw x w = check i L := by
-  obtain ⟨f, X, n⟩ := i
-  obtain ⟨hF, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hX, hN⟩ := decode_pair_fields hx₁
-  have ef : decodeNat (firstFrame x) = f := Option.some.inj hF
-  have en : decodeNat (afterFrame (afterFrame x)) = n := Option.some.inj hN
-  simp only [checkRaw, check]
-  rw [allF_decode hX (fun e ex he => by
-      rw [frameCountEq_decode (decode_pair_fields he).1, ef]),
-    allF_decode hw (fun jb j hj => by rw [show decodeNat jb = j from Option.some.inj hj, ef]),
-    allF_decode hX (fun b x hb => rowOkRaw_eq hw hX hb), frameLt_decode hw, ef, en]
-
-private theorem verify_of_decode {x w : List Bool} {i : MinFeaturesInstance} {L : List ℕ}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some L) :
-    verify (x, w) = check i L := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := MinFeaturesInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := List ℕ) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hAgree : IsPolyTime fun s => agreeAtRaw (firstFrame s) (afterFrame s) :=
-    combine (fun a b => a == b) (polyHead (polyFrameAt hA (hF.comp hF)))
-      (polyHead (polyFrameAt hA (hF.comp hA)))
-  have hPair : IsPolyTime fun s => pairOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (polyNotB (polyAllF hAgree (polyPack ((hF.comp hA).comp hF) (hA.comp hF)) (hF.comp hF)))
-      (combine (fun a b => a == b) (polyHead ((hF.comp hA).comp hA)) (polyHead (hA.comp hA)))
-  have hRow : IsPolyTime fun s => rowOkRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hPair (polyPack (hF.comp hF) hA) (hF.comp hA)
-  have hFp := hX.comp hF
-  have hXp := (hX.comp hA).comp hF
-  have hNp := (hX.comp hA).comp hA
-  have hwf := polyAllF (P := fun F e => frameCountEq F (firstFrame e))
-    (polyFrameCountEq hF (hA.comp hF)) hFp hXp
-  have hnf := polyNotB (polyNatLt hFp hNp)
-  have hLn := polyNotB (polyFrameLt hNp hW)
-  have hLf := polyAllF (P := fun F j => decide (decodeNat j < decodeNat F)) (polyNatLt hA hF)
-    hFp hW
-  have hag := polyAllF hRow (polyPack hW hXp) hXp
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and hwf hnf) hLn)
-    hLf) hag
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable MinFeaturesInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod (polyDecodable_list polyDecodable_bool)
-        polyDecodable_bool)) polyDecodable_nat)
-  have hcert : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly :
+    Checks (fun z : MinFeaturesInstance × List ℕ => check z.1 z.2 = true) := by
+  have eqBits {A : Type} [enc : BitstringEncoding A] {f g : A → Bool}
+      (hf : Reads f) (hg : Reads g) : Checks (fun x => f x = g x) := by
+    obtain ⟨_, hF, eF⟩ := hf
+    obtain ⟨_, hG, eG⟩ := hg
+    refine ⟨_, combine (fun a b => a == b) (polyHead hF) (polyHead hG), fun h => ?_⟩
+    simp only [bool_eq_of_decode (eF h), bool_eq_of_decode (eG h), List.headD_cons, beq_iff_eq]
+  have h : Reads (fun z : MinFeaturesInstance × List ℕ => z) := Reads.self
+  have rows := h.fst.snd.fst
+  have features := h.snd
+  simp only [check, agree, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    ← Bool.not_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq, not_lt]
+  apply Checks.and
+  · apply Checks.and
+    · apply Checks.and _ (Checks.lengthLe features h.fst.snd.snd)
+      apply Checks.and _ (Decoded.Reads.le h.fst.snd.snd h.fst.fst)
+      apply Checks.all rows
+      exact Checks.lengthEq Reads.self.snd.fst h.fst.fst.lift
+    · apply Checks.all features
+      exact Checks.lt Reads.self.snd h.fst.fst.lift
+  · apply Checks.all rows
+    apply Checks.all rows.lift
+    apply Checks.or _ (eqBits Reads.self.fst.snd.snd Reads.self.snd.snd)
+    apply Checks.not
+    apply Checks.all features.lift.lift
+    exact eqBits (Decoded.source.left.left.right.left.getD Decoded.source.right false)
+      (Decoded.source.left.right.left.getD Decoded.source.right false)
 
 /-! ### The certificate is short -/
 
@@ -301,23 +183,16 @@ checkable in polynomial time. -/
 public theorem minFeatures_mem_NP :
     minFeaturesDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinFeaturesInstance) x with
-  | none =>
-    simp [minFeaturesDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [minFeaturesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, S, hS, hsuff⟩
-      refine ⟨bitEncode (certificateOf i S), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw hS
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hS hsuff
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List ℕ) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some L =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hrow := polyDecodable_prod (polyDecodable_list polyDecodable_bool) polyDecodable_bool
+  have hi : PolyDecodable MinFeaturesInstance :=
+    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hrow) hn)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinFeaturesFeasible i)
+    (check := fun i L => check i L = true) hi (polyDecodable_list hn)
+    (Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1)) (fun x => ?_) checkPoly
+    (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := MinFeaturesInstance) x <;> simp [minFeaturesDec, hx]
+  · rintro x i hx ⟨hw, S, hS, hsuff⟩
+    exact ⟨_, check_complete hw hS hsuff, by simpa using length_certificateOf_le hx hw hS⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinFeatures

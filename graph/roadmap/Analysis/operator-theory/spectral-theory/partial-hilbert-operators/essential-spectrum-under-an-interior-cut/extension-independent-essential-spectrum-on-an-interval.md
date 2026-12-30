@@ -13,10 +13,12 @@ On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\r
 
 - [Defect indices count limit-circle ends](defect-indices-count-limit-circle-ends.md): the common index is finite even when one or both endpoints are singular.
 - [Finite-rank operators are compact](../../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): at $z=i$ write $R_A=(A-iI)^{-1}$ and $R_B=(B-iI)^{-1}$. As $A,B\subseteq A_0^*$, both $(A_0^*-iI)R_A$ and $(A_0^*-iI)R_B$ are the identity. The bounded difference $R_A-R_B$ therefore has range in the finite-dimensional defect space $\ker(A_0^*-iI)$, so it is compact.
+- [Compact resolvent differences preserve the essential spectrum](compact-resolvent-differences-preserve-the-essential-spectrum.md)
 
 ## Expansion
 
-Attach Weyl’s implication from compact resolvent difference at a common resolvent point to equality of the essential spectra of two possibly unbounded self-adjoint operators (Theorem 6.19, pp. 171–172, as used in Theorem 6.20).
+
+Weyl’s theorem supplies the final implication at $z=i$: compactness of the resolvent difference gives equality of the essential spectra. The remaining prerequisite is the endpoint defect-index argument that makes $\ker(A_0^*-iI)$ finite dimensional even when one or both endpoints are singular.
 
 ## Sources
 

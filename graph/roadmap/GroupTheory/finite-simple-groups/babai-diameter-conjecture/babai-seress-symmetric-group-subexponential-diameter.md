@@ -11,17 +11,25 @@ Equivalently, $\mathrm{diam}(S_n) \le \exp\bigl((1 + o(1))\sqrt{n \ln n}\bigr)$ 
 ## Depends on
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
+- [Symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 
 ## Proof depends on
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
-- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/simplicity-of-alternating-groups/alternating-group-simple.md)
+- [Permutation carrying one finite embedding to another](../../permutation-groups/symmetric-groups/embedding-extension/align-finite-embeddings-apply.md)
+- [Sign of a transposition](../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-transposition.md)
+- [Chebyshev's lower bound for the theta function](../../../NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/chebyshev-theta-gt-one-third.md)
+- [Landau's function](../../../Combinatorics/integer-partitions/counting-partitions/landau-s-function/landau-function.md)
 
 ## Expansion
 
-Decompose the Babai–Seress (1988) proof into: (1) constructing a non-identity element of small support via short commutators and Schreier-tree coset representatives, (2) powering a permutation of $S_n$ using Landau's element-order bound $g(n) = \exp((1+o(1))\sqrt{n \ln n})$ to isolate a $3$-cycle (or transposition) as a word of length at most $\exp((1+o(1))\sqrt{n \ln n})$, and (3) conjugating that $3$-cycle across a spanning Schreier tree on ordered triples to express every permutation in $A_n$ (or $S_n$) as a short product of conjugate $3$-cycles.
+Record the following inputs for permutation groups of degree $n$ with a symmetric identity-free generating set:
+
+- For groups transitive on ordered tuples of sufficiently many distinct points, a bound on the radius of a word ball containing a prime-order element moving fewer than $n/6$ points.
+- For triply transitive groups, a criterion for containment of $A_n$ and a polynomial bound on the Cayley diameter in terms of $n$ and the length of a word representing a nonidentity permutation moving at most $n/6$ points.
+- The sharp asymptotic $g(n)=\exp((1+o(1))\sqrt{n\ln n})$ for Landau's function $g$ as $n\to\infty$.
 
 ## Sources
 

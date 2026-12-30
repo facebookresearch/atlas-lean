@@ -102,4 +102,37 @@ has total weight `5/3`. -/
 example : ∑ K ∈ range (4 + 1), hypergeometricReal 4 K 2 1 = 5 / 3 := by
   rw [sum_hypergeometricReal_marked (by norm_num) (by norm_num)]; norm_num
 
+open MeasureTheory
+
+/-- With no population and no draws the sample is empty and the marked count has law
+`hypergeometric 0 0 0`. -/
+example : HasLaw (fun s : Finset (Fin 0) ↦ (s ∩ ∅).card)
+    (hypergeometric 0 0 0 le_rfl le_rfl).toMeasure
+    (Measure.uniformOfFinset (univ.powersetCard 0)) := by
+  simpa only [Fintype.card_fin, card_empty, id_eq] using
+    HasLaw.card_inter_hypergeometric (n := 0) HasLaw.id (∅ : Finset (Fin 0)) (by simp)
+
+/-- Under any uniform two-item sampling design on five items with two marks, exactly one
+mark appears with probability `3/5`. -/
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {S : Ω → Finset (Fin 5)}
+    (hS : HasLaw S (Measure.uniformOfFinset (univ.powersetCard 2)) P)
+    (M : Finset (Fin 5)) (hM : M.card = 2) :
+    P.real {ω | (S ω ∩ M).card = 1} = 3 / 5 := by
+  have h := hS.card_inter_hypergeometric M (by simp)
+  rw [h.measureReal_eq (p := fun k ↦ k = 1) (measurableSet_singleton 1),
+    Set.ofPred_eq_eq_singleton, measureReal_def,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), hypergeometric_apply,
+    ENNReal.toReal_ofReal (hypergeometricReal_nonneg _ _ _ _)]
+  norm_num [hypergeometricReal, hM, Nat.choose]
+
+/-- With three of five items marked, a sample of size four cannot contain just one mark. -/
+example (M : Finset (Fin 5)) (hM : M.card = 3) :
+    (Measure.uniformOfFinset (univ.powersetCard 4)).map (fun s ↦ (s ∩ M).card) {1} = 0 := by
+  have h := HasLaw.card_inter_hypergeometric (n := 4) HasLaw.id M (by simp)
+  simp only [id_eq] at h
+  rw [h.map_eq, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), hypergeometric_apply]
+  norm_num [hypergeometricReal, hM, Nat.choose]
+
+#print axioms HasLaw.card_inter_hypergeometric
+
 end MathlibExtTest.Probability.Distributions.Hypergeometric

@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.NumberTheory.AbelSummation
+import MathlibExt.Analysis.ScalarCalculus
 import MathlibExt.NumberTheory.PrimeCounting.WallisPrimeFactor
 import MathlibExt.NumberTheory.PrimeCounting.WeakPNTArithmeticProgression
 
@@ -126,21 +127,6 @@ private lemma exists_prime_reciprocal_sum_le {q : ℕ} [NeZero q] {a : ZMod q} (
     ring
   linarith
 
-/-- A lower bound for the logarithm of a factor close to `1`. -/
-private lemma log_one_sub_lower {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1 / 2) :
-    -u - 2 * u ^ 2 ≤ Real.log (1 - u) := by
-  have hu1 : u < 1 := by linarith
-  have h := Real.abs_log_sub_add_sum_range_le (x := u) (by simpa [abs_of_nonneg hu] using hu1) 1
-  simp only [Finset.sum_range_one, pow_one, Nat.cast_zero, zero_add, div_one, abs_of_nonneg hu] at h
-  change |u + Real.log (1 - u)| ≤ u ^ 2 / (1 - u) at h
-  have hle : u ^ 2 / (1 - u) ≤ 2 * u ^ 2 := by
-    rw [div_le_iff₀ (sub_pos.mpr hu1)]
-    calc
-      u ^ 2 = u ^ 2 * 1 := by rw [mul_one]
-      _ ≤ u ^ 2 * (2 * (1 - u)) := mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
-      _ = _ := by ring
-  linarith [(abs_le.mp (h.trans hle)).1]
-
 private lemma prime_factor_pos {p : ℕ} (hp : p.Prime) :
     0 < 1 - 1 / (p : ℝ) ∧ 0 < 1 - 1 / (p : ℝ) ^ 2 := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
@@ -157,7 +143,11 @@ private lemma exp_neg_le_prod_one_sub {ι : Type*} {s : Finset ι} {u : ι → �
   rw [← Real.exp_log (Finset.prod_pos hpos), Real.exp_le_exp,
     Real.log_prod fun i hi => (hpos i hi).ne']
   simpa only [Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum] using
-    Finset.sum_le_sum fun i hi => log_one_sub_lower (h0 i hi) (h1 i hi)
+    Finset.sum_le_sum fun i hi => show -u i - 2 * u i ^ 2 ≤ Real.log (1 - u i) by
+      have h := (abs_le.mp (ScalarCalculus.abs_log_one_add_sub_linear_le (x := -u i)
+        (by simpa [abs_of_nonneg (h0 i hi)] using h1 i hi))).1
+      rw [← sub_eq_add_neg, neg_sq] at h
+      linarith [sq_nonneg (u i)]
 
 /-- Any limit of the normalized first-power product over a reduced class is positive. -/
 private lemma class_first_limit_pos {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a) {C : ℝ}

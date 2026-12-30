@@ -103,7 +103,39 @@ theorem hasPattern_pat4123_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     exact hasPattern_of_lt_succ σ pat4123 ![a, b, c, d] (by intro i; fin_cases i <;> assumption)
       (by intro i j; fin_cases i <;> fin_cases j <;> simp [pat4123] <;> omega)
 
+abbrev PairAvoiders (π : Fin 3 → Fin 3) (ρ : Fin 4 → Fin 4) (n : ℕ) :=
+  {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ π ∧ ¬ HasPattern σ ρ}
+
 end
+
+public theorem card_avoiders_small (π : Fin 3 → Fin 3) (ρ : Fin 4 → Fin 4) (n : ℕ) (hn : n < 3) :
+    Nat.card (PairAvoiders π ρ n) = n.factorial := by
+  have avoids {k : ℕ} (hk : n < k) (σ : Equiv.Perm (Fin n)) (τ : Fin k → Fin k) :
+      ¬ HasPattern σ τ := by
+    rw [hasPattern_iff_exists_orderEmbedding]
+    rintro ⟨e, -⟩
+    exact hk.not_ge (by simpa only [Nat.card_fin] using Nat.card_le_card_of_injective e e.injective)
+  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun σ => ⟨avoids hn σ _, avoids (by omega) σ _⟩),
+    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+
+public theorem card_avoiders_fib (π : Fin 3 → Fin 3) (ρ : Fin 4 → Fin 4)
+    (hrec : ∀ n, Nat.card (PairAvoiders π ρ (n + 3)) + Nat.card (PairAvoiders π ρ (n + 1)) =
+      3 * Nat.card (PairAvoiders π ρ (n + 2))) (n : ℕ) (hn : 1 ≤ n) :
+    Nat.card (PairAvoiders π ρ n) = Nat.fib (2 * n - 1) := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  clear hn
+  rw [show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
+  induction n using Nat.twoStepInduction with
+  | zero => rw [card_avoiders_small π ρ 1 (by decide)]; decide
+  | one => rw [card_avoiders_small π ρ 2 (by decide)]; decide
+  | more n h₀ h₁ =>
+    have hr := hrec n
+    have h₂ := Nat.fib_add_two (n := 2 * n + 1)
+    have h₃ := Nat.fib_add_two (n := 2 * n + 2)
+    have h₄ := Nat.fib_add_two (n := 2 * n + 3)
+    simp only [Nat.succ_eq_add_one, Nat.mul_add, Nat.add_assoc, Nat.reduceMul, Nat.reduceAdd]
+      at h₀ h₁ h₂ h₃ h₄ ⊢
+    omega
 
 namespace card_avoid_231_3124_pos_zero
 
@@ -486,7 +518,7 @@ private theorem card_last (n : ℕ) :
   · intro i
     exact i.elim0
 
-private abbrev Avoider (n : ℕ) := {σ : Perm n // Avoids σ}
+private abbrev Avoider := PairAvoiders pat231 pat3124
 
 -- Index the count by one less than the number of entries.
 private noncomputable def count (n : ℕ) : ℕ := Nat.card (Avoider (n + 1))
@@ -537,21 +569,11 @@ private theorem count_succ (n : ℕ) :
   have := count_eq_sum n
   omega
 
-private theorem count_fib : ∀ n : ℕ, count n = Nat.fib (2 * n + 1) := by
-  refine Nat.twoStepInduction ?_ ?_ fun n h₀ h₁ => ?_
-  · simp [count_eq_sum 0]
-  · simp [count_succ 0, count_eq_sum 0, show Nat.fib 3 = 2 by decide]
-  · have ha := count_succ n
-    have hb : count (n + 2) = 2 * count (n + 1) + ∑ k ∈ Finset.range (n + 1), count k :=
-      count_succ (n + 1)
-    rw [Finset.sum_range_succ] at hb
-    have hf := Nat.fib_add (2 * n + 1) 3
-    change Nat.fib (2 * n + 1 + 3 + 1) = Nat.fib (2 * n + 1) * 2 +
-      Nat.fib (2 * n + 1 + 1) * 3 at hf
-    have hg := Nat.fib_add_two (n := 2 * n + 1)
-    rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by omega] at h₁
-    rw [show 2 * (n + 2) + 1 = 2 * n + 1 + 3 + 1 by omega]
-    omega
+private theorem count_recurrence (n : ℕ) : count (n + 2) + count n = 3 * count (n + 1) := by
+  have ha := count_succ n
+  have hb := count_succ (n + 1)
+  rw [Finset.sum_range_succ, show n + 1 + 1 = n + 2 from rfl] at hb
+  omega
 
 end card_avoid_231_3124
 
@@ -567,8 +589,6 @@ public theorem card_avoid_231_3124 (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat231 ∧ ¬ HasPattern σ pat3124} =
       Nat.fib (2 * n - 1) := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  rw [show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
-  exact card_avoid_231_3124.count_fib n
+  exact card_avoiders_fib pat231 pat3124 card_avoid_231_3124.count_recurrence n hn
 
 end MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted

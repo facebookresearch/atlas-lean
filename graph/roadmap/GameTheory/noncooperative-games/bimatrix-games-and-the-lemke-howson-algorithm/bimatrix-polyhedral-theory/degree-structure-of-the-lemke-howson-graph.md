@@ -12,7 +12,13 @@ A completely labelled pair has exactly one way to drop label $k$. A $k$-almost c
 
 ## Proof depends on
 
-- [Abstract labeled-vertex graph for complementary pivoting](../abstract-labeled-vertex-graph-for-complementary-pivoting.md)
+- [Pivoting at a vertex of a simple polytope](../pivoting-at-a-simple-polytope-vertex.md)
+- [The vertex set of a polytope is finite](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/extreme-points-finite.md)
+
+## Related topics
+
+- [Degree one in the abstract configuration graph](../the-labelled-vertex-interface-of-the-lemke-howso/degree-config-graph-eq-one-iff.md)
+- [Degree two in the abstract configuration graph](../the-labelled-vertex-interface-of-the-lemke-howso/degree-config-graph-eq-two-iff.md)
 
 ## Sources
 

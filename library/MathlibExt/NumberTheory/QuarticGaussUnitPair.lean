@@ -30,14 +30,26 @@ private lemma fixes {L : Type*} [Field L] [Algebra ℚ L] (s : Set L) (σ : L �
     | inv x _ ex => rw [map_inv₀, ex]
     | mul x y _ _ ex ey => rw [map_mul, ex, ey]
 
-namespace Key13
-private instance prime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
-private abbrev F := ZMod 13
-private def ix : F → ℕ := ![0, 0, 1, 0, 2, 1, 1, 3, 3, 0, 2, 3, 2]
-private def value (w : K) (a : F) := if a = 0 then 0 else w ^ ix a
-private def chi {w : K} (hw : IsPrimitiveRoot w 4) : MulChar F K where
-  toFun := value w
-  map_one' := by change w ^ 0 = 1; exact pow_zero _
+private lemma fourthRoot_sq {w : K} (hw : IsPrimitiveRoot w 4) : w ^ 2 = -1 := by
+  have h : IsPrimitiveRoot (w ^ 2) 2 := hw.pow_of_dvd (p := 2) (by decide) (by decide)
+  exact h.eq_neg_one_of_two_right
+
+-- The index of a nonzero residue is its character exponent modulo four.
+private structure QuarticTable (p : ℕ) where
+  ix : ZMod p → ℕ
+  bound : ∀ x, ix x < 4
+  one : ix 1 = 0
+  add : ∀ a b, a ≠ 0 → b ≠ 0 → ix (a * b) % 4 = (ix a + ix b) % 4
+  generator : ∃ a, a ≠ 0 ∧ ix a = 1
+
+namespace QuarticTable
+variable {p : ℕ} [hp : Fact p.Prime] (T : QuarticTable p)
+
+private def value (w : K) (a : ZMod p) := if a = 0 then 0 else w ^ T.ix a
+
+private def chi {w : K} (hw : IsPrimitiveRoot w 4) : MulChar (ZMod p) K where
+  toFun := T.value w
+  map_one' := by simp [value, T.one]
   map_mul' := by
     intro a b
     by_cases ha : a = 0
@@ -45,99 +57,127 @@ private def chi {w : K} (hw : IsPrimitiveRoot w 4) : MulChar F K where
     by_cases hb : b = 0
     · simp [hb, value]
     simp only [value, ite_eq_right ha, ite_eq_right hb, ite_eq_right (mul_ne_zero ha hb), ← pow_add]
-    have r := (by decide : ∀ u v : F, u ≠ 0 → v ≠ 0 →
-      ix (u * v) % 4 = (ix u + ix v) % 4) a b ha hb
-    rw [pow_eq_pow_mod _ hw.pow_eq_one, pow_eq_pow_mod (ix a + ix b) hw.pow_eq_one, r]
+    rw [pow_eq_pow_mod _ hw.pow_eq_one, pow_eq_pow_mod (T.ix a + T.ix b) hw.pow_eq_one,
+      T.add a b ha hb]
   map_nonunit' := by
     intro a ha
     rw [(by simpa only [isUnit_iff_ne_zero, not_not] using ha : a = 0)]
     simp [value]
-private lemma order {w : K} (hw : IsPrimitiveRoot w 4) : orderOf (chi hw) = 4 := by
+
+private lemma order {w : K} (hw : IsPrimitiveRoot w 4) : orderOf (T.chi hw) = 4 := by
   apply Nat.dvd_antisymm
   · apply orderOf_dvd_of_pow_eq_one; apply MulChar.ext; intro a
     rw [MulChar.pow_apply_coe, MulChar.one_apply_coe]
-    change (if (a : F) = 0 then 0 else w ^ ix a) ^ 4 = 1
-    rw [ite_eq_right a.ne_zero, pow_right_comm, hw.pow_eq_one, one_pow]
+    change (T.value w a) ^ 4 = 1
+    rw [value, ite_eq_right a.ne_zero, pow_right_comm, hw.pow_eq_one, one_pow]
   · apply hw.dvd_of_pow_eq_one
-    have h := DFunLike.congr_fun (pow_orderOf_eq_one (chi hw)) (2 : F)
-    rw [MulChar.pow_apply' _ (chi hw).orderOf_pos.ne', MulChar.one_apply
-        (isUnit_iff_ne_zero.mpr (by decide : (2 : F) ≠ 0))] at h
-    change (w ^ 1) ^ _ = 1 at h; simpa only [pow_one] using h
-private def classify (k : ℕ) (a : F) : Option (Fin 4) :=
-  if a = 0 ∨ a = 1 then none else some ⟨(k * ix a + ix (1 - a)) % 4, Nat.mod_lt _ (by decide)⟩
-private lemma values {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) (a : F) :
-    (chi hw ^ k) a * chi hw (1 - a) =
-    ∑ i : Fin 4, if classify k a = some i then w ^ i.val else 0 := by
-  rw [MulChar.pow_apply' _ hk]; change value w a ^ k * value w (1 - a) = _
+    obtain ⟨a, ha, hix⟩ := T.generator
+    have h := DFunLike.congr_fun (pow_orderOf_eq_one (T.chi hw)) a
+    rw [MulChar.pow_apply' _ (T.chi hw).orderOf_pos.ne', MulChar.one_apply
+      (isUnit_iff_ne_zero.mpr ha)] at h
+    change T.value w a ^ _ = 1 at h
+    rwa [value, ite_eq_right ha, hix, pow_one] at h
+
+private def classify (k : ℕ) (a : ZMod p) : Option (Fin 4) :=
+  if a = 0 ∨ a = 1 then none
+  else some ⟨(k * T.ix a + T.ix (1 - a)) % 4, Nat.mod_lt _ (by decide)⟩
+
+private lemma jacobiTerm {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) (a : ZMod p) :
+    (T.chi hw ^ k) a * T.chi hw (1 - a) =
+      ∑ i : Fin 4, if T.classify k a = some i then w ^ i.val else 0 := by
+  rw [MulChar.pow_apply' _ hk]
+  change T.value w a ^ k * T.value w (1 - a) = _
   by_cases ha : a = 0
   · simp [ha, classify, value, hk]
   by_cases hb : a = 1
   · simp [hb, classify, value]
   have h1 : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hb)
-  let j : Fin 4 := ⟨(k * ix a + ix (1 - a))%4, Nat.mod_lt _ (by decide)⟩
-  have c : classify k a = some j := by simp [classify, ha, hb, j]
+  let j : Fin 4 := ⟨(k * T.ix a + T.ix (1 - a)) % 4, Nat.mod_lt _ (by decide)⟩
+  have c : T.classify k a = some j := by simp [classify, ha, hb, j]
   simp only [value, ite_eq_right ha, ite_eq_right h1, c, Option.some.injEq, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, ←pow_mul, ←pow_add]
-  rw [pow_eq_pow_mod _ hw.pow_eq_one]; simp only [j, Nat.mul_comm (ix a) k]
-private def cnt (k : ℕ) (i : Fin 4) := (Finset.univ.filter (fun a : F => classify k a =
-    some i)).card
-private lemma jac {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) :
-    jacobiSum (chi hw ^ k) (chi hw) = ∑ i : Fin 4, (cnt k i : K) * w ^ i.val := by
-  simp only [jacobiSum, values hw hk]; rw [Finset.sum_comm]
+    Finset.mem_univ, ite_true, ← pow_mul, ← pow_add]
+  rw [pow_eq_pow_mod _ hw.pow_eq_one]; simp only [j, Nat.mul_comm (T.ix a) k]
+
+private def cnt (k : ℕ) (i : Fin 4) :=
+  (Finset.univ.filter (fun a : ZMod p => T.classify k a = some i)).card
+
+private lemma jacobi_eq {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) :
+    jacobiSum (T.chi hw) (T.chi hw ^ k) = ∑ i : Fin 4, (T.cnt k i : K) * w ^ i.val := by
+  rw [jacobiSum_comm]
+  simp only [jacobiSum, T.jacobiTerm hw hk]; rw [Finset.sum_comm]
   apply Finset.sum_congr rfl; intro i _; rw [← Finset.sum_filter]; simp [cnt, nsmul_eq_mul]
+
+private lemma gauss_fourth {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar (ZMod p) K}
+    (hψ : ψ.IsPrimitive) :
+    gaussSum (T.chi hw) ψ ^ 4 = T.chi hw (-1) * p *
+      ((∑ i : Fin 4, (T.cnt 1 i : K) * w ^ i.val) * ∑ i : Fin 4, (T.cnt 2 i : K) * w ^ i.val) := by
+  have h := gaussSum_pow_eq_prod_jacobiSum (χ := T.chi hw) (by rw [T.order]; decide) hψ
+  rw [T.order, ZMod.card, show 4 - 1 = 3 from rfl, Finset.prod_Ico_succ_top (by decide),
+    Finset.prod_Ico_succ_top (by decide), Finset.Ico_self, Finset.prod_empty, one_mul,
+    T.jacobi_eq hw (by decide), T.jacobi_eq hw (by decide)] at h
+  exact h
+
+private lemma fixed_gauss_iff [alg : Algebra ℚ K] [charK : CharZero K] {w z : K}
+    (hw : IsPrimitiveRoot w 4) (hz : IsPrimitiveRoot z p) (σ : K ≃ₐ[ℚ] K) (h : σ w = w)
+    {v : ℕ} (nz : (v : ZMod p) ≠ 0) (cz : σ z = z ^ v) :
+    let G := gaussSum (T.chi hw) (AddChar.zmodChar p hz.pow_eq_one)
+    σ G = G ↔ T.ix (v : ZMod p) = 0 := by
+  let χ := T.chi hw
+  let ψ := AddChar.zmodChar p hz.pow_eq_one
+  let G := gaussSum χ ψ
+  let a := Units.mk0 (v : ZMod p) nz
+  have hc (x : ZMod p) : σ (χ x) = χ x := by
+    change σ (T.value w x) = T.value w x
+    unfold value
+    split_ifs <;> simp only [map_zero, map_pow, h]
+  have he (x : ZMod p) : σ (ψ x) = ψ.mulShift a x := by
+    rw [AddChar.mulShift_apply, AddChar.zmodChar_apply, AddChar.zmodChar_apply, map_pow,
+      cz, ← pow_mul]
+    change z ^ (v * x.val) = z ^ (((v : ZMod p) * x).val)
+    rw [pow_eq_pow_mod (v * x.val) hz.pow_eq_one, ZMod.val_mul, ZMod.val_natCast, Nat.mod_mul_mod]
+  have action : σ G = gaussSum χ (ψ.mulShift a) := by
+    change σ (∑ x : ZMod p, χ x * ψ x) = _; rw [map_sum]; simp only [map_mul, hc, he, gaussSum]
+  have neχ : χ ≠ 1 := by
+    intro eq; have e : orderOf χ = 4 := T.order hw; rw [eq, orderOf_one] at e; omega
+  have ng : G ≠ 0 := gaussSum_ne_zero_of_nontrivial
+    (by rw [ZMod.card]; exact_mod_cast hp.out.ne_zero) neχ
+    (AddChar.zmodChar_primitive_of_primitive_root _ hz)
+  have law := gaussSum_mulShift χ ψ a
+  rw [← action, show χ a = w ^ T.ix (v : ZMod p) from ite_eq_right nz] at law
+  change σ G = G ↔ T.ix (v : ZMod p) = 0
+  constructor
+  · intro eq; rw [eq] at law
+    have one := mul_right_cancel₀ ng (law.trans (one_mul G).symm)
+    exact Nat.eq_zero_of_dvd_of_lt (hw.dvd_of_pow_eq_one _ one) (T.bound _)
+  · intro eq; simpa only [eq, pow_zero, one_mul] using law
+
+end QuarticTable
+
+namespace Key13
+private instance prime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
+private abbrev F := ZMod 13
+private def ix : F → ℕ := ![0, 0, 1, 0, 2, 1, 1, 3, 3, 0, 2, 3, 2]
+private def table : QuarticTable 13 where
+  ix := ix
+  bound := by decide
+  one := by decide
+  add := by decide
+  generator := ⟨2, by decide, by decide⟩
+
 private lemma idx (a : F) (ha : a ≠ 0) : (5 : F) ^ ix a = (a ^ ((13 - 1) / 4))⁻¹ :=
   (by decide +kernel : ∀ a : F, a ≠ 0 → (5 : F) ^ ix a = (a ^ ((13 - 1) / 4))⁻¹) a ha
 private lemma radical {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
     : ψ.IsPrimitive) :
-    gaussSum (chi hw) ψ ^ 4 = (3 + 2 * w) * (3 - 2 * w) ^ 3 ∧ (3 + 2 * w) * (3 - 2 * w) ^ 3
+    gaussSum (table.chi hw) ψ ^ 4 = (3 + 2 * w) * (3 - 2 * w) ^ 3 ∧ (3 + 2 * w) * (3 - 2 * w) ^ 3
         = 65 - 156 * w := by
-  let χ := chi hw
-  have ne (j : ℕ) (h : ¬ 4 ∣ j) : χ ^ j ≠ 1 := by
-    intro eq; exact h ((order hw) ▸ orderOf_dvd_of_pow_eq_one eq)
-  have ne1 : χ ≠ 1 := by simpa using ne 1 (by decide)
-  have last := gaussSum_mul_gaussSum_pow_orderOf_sub_one ne1 hp
-  change gaussSum χ ψ * gaussSum (χ ^ (orderOf (chi hw) - 1)) ψ = _ at last
-  rw [order, ZMod.card] at last
-  have sign : χ (-1) = -1 := by
-    change w ^ 2 = _
-    exact ((hw.pow_of_dvd (p := 2) (by decide) (by decide) : IsPrimitiveRoot (w ^ 2)
-        2).eq_neg_one_of_two_right)
-  rw [sign] at last
-  have c1 := (by decide : ∀ i : Fin 4, cnt 1 i = ![4, 2, 1, 4] i)
-  have j1 : jacobiSum (χ ^ 1) χ = 4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3 := by
-    rw [jac hw (by decide)]
-    simp only [c1, Fin.sum_univ_succ]; norm_num; ring
-  have a1 := jacobiSum_mul_nontrivial (χ := χ ^ 1) (φ := χ)
-    (by rw [←pow_succ]; exact ne _ (by decide)) ψ
-  rw [←pow_succ, j1] at a1
-  have c2 := (by decide : ∀ i : Fin 4, cnt 2 i = ![1, 4, 4, 2] i)
-  have j2 : jacobiSum (χ ^ 2) χ = 1 + 4 * w + 4 * w ^ 2 + 2 * w ^ 3 := by
-    rw [jac hw (by decide)]
-    simp only [c2, Fin.sum_univ_succ]; norm_num; ring
-  have a2 := jacobiSum_mul_nontrivial (χ := χ ^ 2) (φ := χ)
-    (by rw [←pow_succ]; exact ne _ (by decide)) ψ
-  rw [←pow_succ, j2] at a2
-  have phi := hw.geom_sum_eq_zero (by decide)
-  norm_num [Finset.sum_range_succ] at phi
-  have f : w ^ 2 + 1 = 0 := by
-    have h := ((hw.pow_of_dvd (p := 2) (by decide) (by decide) : IsPrimitiveRoot (w ^ 2)
-        2).eq_neg_one_of_two_right)
-    linear_combination h
-  have g2 : (gaussSum χ ψ) ^ 2 = gaussSum (χ ^ 2) ψ * (4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3) := by
-    calc
-      (gaussSum χ ψ) ^ 2 = gaussSum χ ψ * gaussSum χ ψ := pow_two _
-      _ = _ := by simpa only [pow_one] using a1.symm
-  have g3 : (gaussSum χ ψ) ^ 3 = gaussSum (χ ^ 3) ψ * (4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3) *
-      (1 + 4 * w + 4 * w ^ 2 + 2 * w ^ 3) := by
-    rw [pow_succ, g2]; linear_combination -(1 * (4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3)) * a2
-  have raw : (gaussSum χ ψ) ^ 4 = -13 * (4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3) * (1 + 4 * w +
-      4 * w ^ 2 + 2 * w ^ 3) := by
-    rw [pow_succ, g3]
-    norm_num at last
-    linear_combination (1 * (4 + 2 * w + 1 * w ^ 2 + 4 * w ^ 3) * (1 + 4 * w + 4 * w ^ 2 +
-        2 * w ^ 3)) * last
+  have sign : table.chi hw (-1) = -1 := fourthRoot_sq hw
+  have c1 := (by decide : ∀ i : Fin 4, table.cnt 1 i = ![4, 2, 1, 4] i)
+  have c2 := (by decide : ∀ i : Fin 4, table.cnt 2 i = ![1, 4, 4, 2] i)
+  have f : w ^ 2 + 1 = 0 := by rw [fourthRoot_sq hw, neg_add_cancel]
   constructor
-  · rw [raw]
+  · rw [table.gauss_fourth hw hp, sign]
+    simp only [c1, c2, Fin.sum_univ_succ]
+    norm_num
     linear_combination ((-133) + (-126) * w ^ 1 + (-192) * w ^ 2 + (-234) * w ^ 3 + (-104)
         * w ^ 4) * f
   · linear_combination ((16) + (48) * w ^ 1 + (-16) * w ^ 2) * f
@@ -156,7 +196,7 @@ private lemma zPrim : IsPrimitiveRoot z 13 := (zeta_spec 52 ℚ L).pow_of_dvd (b
     ≠ 0) (by decide)
 private noncomputable abbrev ψ : AddChar F L := AddChar.zmodChar 13 zPrim.pow_eq_one
 private noncomputable abbrev E := autEquivPow L (cyclotomic.irreducible_rat (by decide : 0 < 52))
-private noncomputable abbrev χ := chi wPrim
+private noncomputable abbrev χ := table.chi wPrim
 private noncomputable abbrev G := gaussSum χ ψ
 private noncomputable abbrev B := adjoin ℚ ({w} : Set L)
 private noncomputable abbrev H := adjoin B ({G} : Set L)
@@ -175,35 +215,12 @@ private lemma fixedG (σ : L ≃ₐ[ℚ] L) (h : σ w = w) :
   let u := E σ
   let v := (u : ZMod 52).val
   have nz : (v : F) ≠ 0 := (by decide +kernel : ∀ a : (ZMod 52)ˣ, ((((a : ZMod 52).val) : F)) ≠ 0) u
-  let a : Fˣ := Units.mk0 (v : F) nz
   have cz : σ z = z ^ v := by
     change σ (t ^ 4) = (t ^ 4) ^ v
     rw [map_pow, autEquivPow_spec L (cyclotomic.irreducible_rat (by decide : 0 < 52)),
         pow_right_comm]
-  have hc (x : F) : σ (χ x) = χ x := by
-    change σ (if x = 0 then 0 else w ^ ix x) = (if x = 0 then 0 else w ^ ix x)
-    split_ifs <;> simp only [map_zero, map_pow, h]
-  have he (x : F) : σ (ψ x) = ψ.mulShift a x := by
-    rw [AddChar.mulShift_apply, AddChar.zmodChar_apply, AddChar.zmodChar_apply, map_pow,
-        cz, ←pow_mul]
-    change z ^ (v * x.val) = z ^ (((v : F) * x).val)
-    rw [pow_eq_pow_mod (v * x.val) zPrim.pow_eq_one, ZMod.val_mul, ZMod.val_natCast,
-        Nat.mod_mul_mod]
-  have action : σ G = gaussSum χ (ψ.mulShift a) := by
-    change σ (∑ x : F, χ x * ψ x) = _; rw [map_sum]; simp only [map_mul, hc, he, gaussSum]
-  have neχ : χ ≠ 1 := by
-    intro eq; have e := order wPrim; change orderOf χ = 4 at e; rw [eq, orderOf_one] at e; omega
-  have ng : G ≠ 0 := gaussSum_ne_zero_of_nontrivial (by rw [ZMod.card]; norm_num) neχ
-    (AddChar.zmodChar_primitive_of_primitive_root _ zPrim)
-  have law := gaussSum_mulShift χ ψ a; rw [←action] at law
-  have cv : χ a = w ^ (ix (v : F)) := ite_eq_right nz
-  rw [cv] at law
-  have lb : ix (v : F) < 4 := (by decide : ∀ x, ix x < 4) _
-  constructor
-  · intro eq; rw [eq] at law
-    have one : w ^ ix (v : F) = 1 := (mul_right_cancel₀ ng) (law.trans (one_mul G).symm)
-    exact Nat.eq_zero_of_dvd_of_lt (wPrim.dvd_of_pow_eq_one _ one) lb
-  · intro eq; change ix (v : F) = 0 at eq; simpa only [eq, pow_zero, one_mul] using law
+  exact table.fixed_gauss_iff wPrim zPrim σ h nz cz
+
 private lemma fieldData : Module.finrank B H = 4 ∧
     ∀ σ : L ≃ₐ[ℚ] L, σ ∈ (H.restrictScalars ℚ).fixingSubgroup ↔
       (E σ : ZMod 52).val % 4 = 1 ∧ (∃ a : F, a ^ 4 = (((E σ : ZMod 52).val) : F)) := by
@@ -234,107 +251,27 @@ namespace Key17
 private instance prime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
 private abbrev F := ZMod 17
 private def ix : F → ℕ := ![0, 0, 2, 3, 0, 3, 1, 1, 2, 2, 1, 1, 3, 0, 3, 2, 0]
-private def value (w : K) (a : F) := if a = 0 then 0 else w ^ ix a
-private def chi {w : K} (hw : IsPrimitiveRoot w 4) : MulChar F K where
-  toFun := value w
-  map_one' := by change w ^ 0 = 1; exact pow_zero _
-  map_mul' := by
-    intro a b
-    by_cases ha : a = 0
-    · simp [ha, value]
-    by_cases hb : b = 0
-    · simp [hb, value]
-    simp only [value, ite_eq_right ha, ite_eq_right hb, ite_eq_right (mul_ne_zero ha hb), ← pow_add]
-    have r := (by decide : ∀ u v : F, u ≠ 0 → v ≠ 0 →
-      ix (u * v) % 4 = (ix u + ix v) % 4) a b ha hb
-    rw [pow_eq_pow_mod _ hw.pow_eq_one, pow_eq_pow_mod (ix a + ix b) hw.pow_eq_one, r]
-  map_nonunit' := by
-    intro a ha
-    rw [(by simpa only [isUnit_iff_ne_zero, not_not] using ha : a = 0)]
-    simp [value]
-private lemma order {w : K} (hw : IsPrimitiveRoot w 4) : orderOf (chi hw) = 4 := by
-  apply Nat.dvd_antisymm
-  · apply orderOf_dvd_of_pow_eq_one; apply MulChar.ext; intro a
-    rw [MulChar.pow_apply_coe, MulChar.one_apply_coe]
-    change (if (a : F) = 0 then 0 else w ^ ix a) ^ 4 = 1
-    rw [ite_eq_right a.ne_zero, pow_right_comm, hw.pow_eq_one, one_pow]
-  · apply hw.dvd_of_pow_eq_one
-    have h := DFunLike.congr_fun (pow_orderOf_eq_one (chi hw)) (6 : F)
-    rw [MulChar.pow_apply' _ (chi hw).orderOf_pos.ne', MulChar.one_apply
-        (isUnit_iff_ne_zero.mpr (by decide : (6 : F) ≠ 0))] at h
-    change (w ^ 1) ^ _ = 1 at h; simpa only [pow_one] using h
-private def classify (k : ℕ) (a : F) : Option (Fin 4) :=
-  if a = 0 ∨ a = 1 then none else some ⟨(k * ix a + ix (1 - a)) % 4, Nat.mod_lt _ (by decide)⟩
-private lemma values {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) (a : F) :
-    (chi hw ^ k) a * chi hw (1 - a) =
-    ∑ i : Fin 4, if classify k a = some i then w ^ i.val else 0 := by
-  rw [MulChar.pow_apply' _ hk]; change value w a ^ k * value w (1 - a) = _
-  by_cases ha : a = 0
-  · simp [ha, classify, value, hk]
-  by_cases hb : a = 1
-  · simp [hb, classify, value]
-  have h1 : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hb)
-  let j : Fin 4 := ⟨(k * ix a + ix (1 - a))%4, Nat.mod_lt _ (by decide)⟩
-  have c : classify k a = some j := by simp [classify, ha, hb, j]
-  simp only [value, ite_eq_right ha, ite_eq_right h1, c, Option.some.injEq, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, ←pow_mul, ←pow_add]
-  rw [pow_eq_pow_mod _ hw.pow_eq_one]; simp only [j, Nat.mul_comm (ix a) k]
-private def cnt (k : ℕ) (i : Fin 4) := (Finset.univ.filter (fun a : F => classify k a =
-    some i)).card
-private lemma jac {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) :
-    jacobiSum (chi hw ^ k) (chi hw) = ∑ i : Fin 4, (cnt k i : K) * w ^ i.val := by
-  simp only [jacobiSum, values hw hk]; rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl; intro i _; rw [← Finset.sum_filter]; simp [cnt, nsmul_eq_mul]
+private def table : QuarticTable 17 where
+  ix := ix
+  bound := by decide
+  one := by decide
+  add := by decide
+  generator := ⟨6, by decide, by decide⟩
+
 private lemma idx (a : F) (ha : a ≠ 0) : (13 : F) ^ ix a = (a ^ ((17 - 1) / 4))⁻¹ :=
   (by decide +kernel : ∀ a : F, a ≠ 0 → (13 : F) ^ ix a = (a ^ ((17 - 1) / 4))⁻¹) a ha
 private lemma radical {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
     : ψ.IsPrimitive) :
-    gaussSum (chi hw) ψ ^ 4 = -((4 + w) * (4 - w) ^ 3) ∧ -((4 + w) * (4 - w) ^ 3) = -255 +
+    gaussSum (table.chi hw) ψ ^ 4 = -((4 + w) * (4 - w) ^ 3) ∧ -((4 + w) * (4 - w) ^ 3) = -255 +
         136 * w := by
-  let χ := chi hw
-  have ne (j : ℕ) (h : ¬ 4 ∣ j) : χ ^ j ≠ 1 := by
-    intro eq; exact h ((order hw) ▸ orderOf_dvd_of_pow_eq_one eq)
-  have ne1 : χ ≠ 1 := by simpa using ne 1 (by decide)
-  have last := gaussSum_mul_gaussSum_pow_orderOf_sub_one ne1 hp
-  change gaussSum χ ψ * gaussSum (χ ^ (orderOf (chi hw) - 1)) ψ = _ at last
-  rw [order, ZMod.card] at last
-  have sign : χ (-1) = 1 := by change w ^ 0 = _; simp
-  rw [sign] at last
-  have c1 := (by decide : ∀ i : Fin 4, cnt 1 i = ![3, 2, 4, 6] i)
-  have j1 : jacobiSum (χ ^ 1) χ = 3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3 := by
-    rw [jac hw (by decide)]
-    simp only [c1, Fin.sum_univ_succ]; norm_num; ring
-  have a1 := jacobiSum_mul_nontrivial (χ := χ ^ 1) (φ := χ)
-    (by rw [←pow_succ]; exact ne _ (by decide)) ψ
-  rw [←pow_succ, j1] at a1
-  have c2 := (by decide : ∀ i : Fin 4, cnt 2 i = ![3, 2, 4, 6] i)
-  have j2 : jacobiSum (χ ^ 2) χ = 3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3 := by
-    rw [jac hw (by decide)]
-    simp only [c2, Fin.sum_univ_succ]; norm_num; ring
-  have a2 := jacobiSum_mul_nontrivial (χ := χ ^ 2) (φ := χ)
-    (by rw [←pow_succ]; exact ne _ (by decide)) ψ
-  rw [←pow_succ, j2] at a2
-  have phi := hw.geom_sum_eq_zero (by decide)
-  norm_num [Finset.sum_range_succ] at phi
-  have f : w ^ 2 + 1 = 0 := by
-    have h := ((hw.pow_of_dvd (p := 2) (by decide) (by decide) : IsPrimitiveRoot (w ^ 2)
-        2).eq_neg_one_of_two_right)
-    linear_combination h
-  have g2 : (gaussSum χ ψ) ^ 2 = gaussSum (χ ^ 2) ψ * (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3) := by
-    calc
-      (gaussSum χ ψ) ^ 2 = gaussSum χ ψ * gaussSum χ ψ := pow_two _
-      _ = _ := by simpa only [pow_one] using a1.symm
-  have g3 : (gaussSum χ ψ) ^ 3 = gaussSum (χ ^ 3) ψ * (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3) *
-      (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3) := by
-    rw [pow_succ, g2]; linear_combination -(1 * (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3)) * a2
-  have raw : (gaussSum χ ψ) ^ 4 = 17 * (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3) * (3 + 2 * w + 4
-      * w ^ 2 + 6 * w ^ 3) := by
-    rw [pow_succ, g3]
-    norm_num at last
-    linear_combination (1 * (3 + 2 * w + 4 * w ^ 2 + 6 * w ^ 3) * (3 + 2 * w + 4 * w ^ 2 +
-        6 * w ^ 3)) * last
+  have sign : table.chi hw (-1) = 1 := by change w ^ 0 = _; exact pow_zero _
+  have c1 := (by decide : ∀ i : Fin 4, table.cnt 1 i = ![3, 2, 4, 6] i)
+  have c2 := (by decide : ∀ i : Fin 4, table.cnt 2 i = ![3, 2, 4, 6] i)
+  have f : w ^ 2 + 1 = 0 := by rw [fourthRoot_sq hw, neg_add_cancel]
   constructor
-  · rw [raw]
+  · rw [table.gauss_fourth hw hp, sign]
+    simp only [c1, c2, Fin.sum_univ_succ]
+    norm_num
     linear_combination ((409) + (76) * w ^ 1 + (67) * w ^ 2 + (816) * w ^ 3 + (612) * w ^ 4) * f
   · linear_combination ((-1) + (-8) * w ^ 1 + (1) * w ^ 2) * f
 
@@ -352,7 +289,7 @@ private lemma zPrim : IsPrimitiveRoot z 17 := (zeta_spec 68 ℚ L).pow_of_dvd (b
     ≠ 0) (by decide)
 private noncomputable abbrev ψ : AddChar F L := AddChar.zmodChar 17 zPrim.pow_eq_one
 private noncomputable abbrev E := autEquivPow L (cyclotomic.irreducible_rat (by decide : 0 < 68))
-private noncomputable abbrev χ := chi wPrim
+private noncomputable abbrev χ := table.chi wPrim
 private noncomputable abbrev G := gaussSum χ ψ
 private noncomputable abbrev B := adjoin ℚ ({w} : Set L)
 private noncomputable abbrev H := adjoin B ({G} : Set L)
@@ -371,35 +308,12 @@ private lemma fixedG (σ : L ≃ₐ[ℚ] L) (h : σ w = w) :
   let u := E σ
   let v := (u : ZMod 68).val
   have nz : (v : F) ≠ 0 := (by decide +kernel : ∀ a : (ZMod 68)ˣ, ((((a : ZMod 68).val) : F)) ≠ 0) u
-  let a : Fˣ := Units.mk0 (v : F) nz
   have cz : σ z = z ^ v := by
     change σ (t ^ 4) = (t ^ 4) ^ v
     rw [map_pow, autEquivPow_spec L (cyclotomic.irreducible_rat (by decide : 0 < 68)),
         pow_right_comm]
-  have hc (x : F) : σ (χ x) = χ x := by
-    change σ (if x = 0 then 0 else w ^ ix x) = (if x = 0 then 0 else w ^ ix x)
-    split_ifs <;> simp only [map_zero, map_pow, h]
-  have he (x : F) : σ (ψ x) = ψ.mulShift a x := by
-    rw [AddChar.mulShift_apply, AddChar.zmodChar_apply, AddChar.zmodChar_apply, map_pow,
-        cz, ←pow_mul]
-    change z ^ (v * x.val) = z ^ (((v : F) * x).val)
-    rw [pow_eq_pow_mod (v * x.val) zPrim.pow_eq_one, ZMod.val_mul, ZMod.val_natCast,
-        Nat.mod_mul_mod]
-  have action : σ G = gaussSum χ (ψ.mulShift a) := by
-    change σ (∑ x : F, χ x * ψ x) = _; rw [map_sum]; simp only [map_mul, hc, he, gaussSum]
-  have neχ : χ ≠ 1 := by
-    intro eq; have e := order wPrim; change orderOf χ = 4 at e; rw [eq, orderOf_one] at e; omega
-  have ng : G ≠ 0 := gaussSum_ne_zero_of_nontrivial (by rw [ZMod.card]; norm_num) neχ
-    (AddChar.zmodChar_primitive_of_primitive_root _ zPrim)
-  have law := gaussSum_mulShift χ ψ a; rw [←action] at law
-  have cv : χ a = w ^ (ix (v : F)) := ite_eq_right nz
-  rw [cv] at law
-  have lb : ix (v : F) < 4 := (by decide : ∀ x, ix x < 4) _
-  constructor
-  · intro eq; rw [eq] at law
-    have one : w ^ ix (v : F) = 1 := (mul_right_cancel₀ ng) (law.trans (one_mul G).symm)
-    exact Nat.eq_zero_of_dvd_of_lt (wPrim.dvd_of_pow_eq_one _ one) lb
-  · intro eq; change ix (v : F) = 0 at eq; simpa only [eq, pow_zero, one_mul] using law
+  exact table.fixed_gauss_iff wPrim zPrim σ h nz cz
+
 private lemma fieldData : Module.finrank B H = 4 ∧
     ∀ σ : L ≃ₐ[ℚ] L, σ ∈ (H.restrictScalars ℚ).fixingSubgroup ↔
       (E σ : ZMod 68).val % 4 = 1 ∧ (∃ a : F, a ^ 4 = (((E σ : ZMod 68).val) : F)) := by
@@ -473,17 +387,17 @@ public theorem opposite_unit_factors_in_the_quartic_gauss_sums_at_thirteen_and_s
          v%4 = 1 ∧ (∃ a : ZMod 17, a ^ 4 = (v : ZMod 17))) := by
   constructor
   · let L := Key13.L
-    refine ⟨Key13.χ, Key13.ψ, ?_, ?_, Key13.order Key13.wPrim, ?_⟩
+    refine ⟨Key13.χ, Key13.ψ, ?_, ?_, Key13.table.order Key13.wPrim, ?_⟩
     · intro x hx
-      exact ⟨⟨Key13.ix x, (by decide : ∀ a, Key13.ix a < 4) x⟩, ite_eq_right hx, Key13.idx x hx⟩
+      exact ⟨⟨Key13.ix x, Key13.table.bound x⟩, ite_eq_right hx, Key13.idx x hx⟩
     · rw [AddChar.zmodChar_apply]; change Key13.z ^ 1 = _; exact pow_one _
     · have r := Key13.radical Key13.wPrim (AddChar.zmodChar_primitive_of_primitive_root _
         Key13.zPrim)
       exact ⟨r.1, r.2, Key13.fieldData⟩
   · let L := Key17.L
-    refine ⟨Key17.χ, Key17.ψ, ?_, ?_, Key17.order Key17.wPrim, ?_⟩
+    refine ⟨Key17.χ, Key17.ψ, ?_, ?_, Key17.table.order Key17.wPrim, ?_⟩
     · intro x hx
-      exact ⟨⟨Key17.ix x, (by decide : ∀ a, Key17.ix a < 4) x⟩, ite_eq_right hx, Key17.idx x hx⟩
+      exact ⟨⟨Key17.ix x, Key17.table.bound x⟩, ite_eq_right hx, Key17.idx x hx⟩
     · rw [AddChar.zmodChar_apply]; change Key17.z ^ 1 = _; exact pow_one _
     · have r := Key17.radical Key17.wPrim (AddChar.zmodChar_primitive_of_primitive_root _
         Key17.zPrim)

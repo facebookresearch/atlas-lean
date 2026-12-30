@@ -25,3 +25,15 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Prime-exponent coding of three-counter configurations](three-counter-configuration-code.md)
 - [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
 - [The successor chain from a single End fact](end-seed-chase-chain.md)
+- [The first universal level of the analytical hierarchy](analytical-hierarchy-pi11.md) — defines lightface Π¹₁ and completeness under computable many-one reductions.
+- [Well-foundedness of computable ω-trees is Π¹₁-complete](computable-omega-tree-well-foundedness.md) — provides the hardness source for non-recurrence on the empty word.
+- [Non-recurrence of computable marked b-trees is Π¹₁-complete](computable-marked-b-tree-nonrecurrence.md) — classifies the absence of a branch with infinitely many marked prefixes.
+- [Non-recurrence of a Turing machine on the empty word is Π¹₁-complete](empty-word-machine-nonrecurrence.md) — links universal restricted chase termination to computable trees.
+- [Relational signature for the chase computation grid](chase-grid-signature.md)
+- [The chase grid initialization rule fires exactly once](chase-grid-seed-fires-once.md)
+- [The observer rule for a designated machine transition](chase-transition-observer-rule.md)
+- [Tape-copy rules for the chase computation grid](chase-grid-tape-copy-rules.md)
+- [One critical instance suffices for oblivious chase termination](oblivious-chase-critical-instance.md)
+- [Deterministic three-counter machines with an unread step counter](three-counter-machine-model.md)
+- [The third counter is bounded exactly when the machine halts](third-counter-halting-criterion.md)
+- [Residue-class multipliers encode three-counter machine steps](three-counter-conway-encoding.md)

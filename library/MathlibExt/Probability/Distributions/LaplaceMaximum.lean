@@ -231,11 +231,6 @@ private theorem maxAbsDensity_nonneg (hb : 0 < b) (n : ℕ) (x : ℝ) : 0 ≤ ma
     positivity
   · exact le_rfl
 
-private theorem measurable_maxAbsDensity (b : ℝ) (n : ℕ) : Measurable (maxAbsDensity b n) := by
-  unfold maxAbsDensity
-  refine Measurable.ite (measurableSet_le measurable_const measurable_id) ?_ measurable_const
-  fun_prop
-
 -- The mass the candidate density gives to `(-∞, t]`.
 private theorem withDensity_maxAbsDensity_Iic (hb : 0 < b) {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
     (volume.withDensity fun x => ENNReal.ofReal (maxAbsDensity b n x)) (Iic t) =

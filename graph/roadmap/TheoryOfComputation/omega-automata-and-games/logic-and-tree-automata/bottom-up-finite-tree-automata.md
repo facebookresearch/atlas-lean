@@ -1,11 +1,26 @@
 # Bottom-up finite tree automata
 
-A *ranked alphabet* $\mathcal{F}$ is a finite set of function symbols, each with an arity $n \ge 0$, and $T(\mathcal{F})$ is the set of ground terms (finite trees) over $\mathcal{F}$. A nondeterministic finite tree automaton (NFTA) over $\mathcal{F}$ is a tuple $A = (Q, \mathcal{F}, Q_f, \Delta)$, where $Q$ is a finite set of states, $Q_f \subseteq Q$ is the set of final states and $\Delta$ is a finite set of transition rules $f(q_1, \dots, q_n) \to q$ with $f \in \mathcal{F}$ of arity $n$ and $q_1, \dots, q_n, q \in Q$.
+A *ranked alphabet* $\mathcal{F}$ is a finite set of [function symbols tagged with their arities](../../../Logic/first-order-logic/first-order-unification/symbol.md).
+A symbol of arity $n \ge 0$ takes $n$ ordered arguments. Write $T(\mathcal{F})$ for the ground terms:
+finite trees in which each node has as many children as the arity of its label. If there are no
+nullary symbols, there are no ground terms.
 
-A *run* of $A$ on a ground term $t$ is a map $r$ from the positions of $t$ to $Q$ such that, at every position $p$ labelled by a symbol $f$ of arity $n$, the rule $f(r(p1), \dots, r(pn)) \to r(p)$ is in $\Delta$. The run is successful if it assigns a final state to the root, and $t$ is accepted by $A$ if some run of $A$ on $t$ is successful. The language $L(A)$ is the set of accepted ground terms, and a set of ground terms is *recognizable*, or a regular tree language, if it is $L(A)$ for some NFTA $A$.
+A *nondeterministic finite tree automaton* (NFTA) is a tuple $A = (Q, \mathcal{F}, Q_f, \Delta)$.
+The state set $Q$ is finite and may be empty, and $Q_f \subseteq Q$ is the set of final states.
+The transition rules in $\Delta$ have the form
 
-The automaton is *deterministic* (DFTA) if no two rules have the same left-hand side. A DFTA has at most one run on every ground term.
+$$
+f(q_0, \ldots, q_{n-1}) \to q,
+$$
+
+where $f \in \mathcal{F}$ has arity $n$ and $q_0, \ldots, q_{n-1}, q \in Q$. For $n = 0$ the tuple of
+child states is empty. The rule set is finite since both $\mathcal{F}$ and $Q$ are finite.
+For a given symbol and tuple of child states, there may be no rule, one rule or several rules.
+
+See [runs](bottom-up-runs-and-languages/is-run.md), [acceptance and the language of an automaton](bottom-up-runs-and-languages/language.md),
+[recognizable tree languages](bottom-up-runs-and-languages/is-recognizable.md) and
+[deterministic automata](bottom-up-runs-and-languages/deterministic.md).
 
 ## Sources
 
-- H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and M. Tommasi, *Tree Automata Techniques and Applications*, 2008, <https://inria.hal.science/hal-03367725>, Section 1.1: the definition of NFTA, runs, successful runs and recognizable languages, and of DFTA.
+- H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and M. Tommasi, *Tree Automata Techniques and Applications*, 2008, <https://inria.hal.science/hal-03367725>, Section 1.1 (not read; unverified).

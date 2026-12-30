@@ -1253,12 +1253,6 @@ private lemma eq_leaf {u : Unit} {cs : List PlaneTree} (h : cs = []) :
     (.node u cs : PlaneTree) = leaf := by
   subst h; rfl
 
-private lemma vertexSum_size (t : PlaneTree) :
-    vertexSum (fun j => 1 + 0 * (j : ℤ) + 0 * (if j = 0 then 1 else 0) +
-      0 * (if j = 1 then 1 else 0) + 0 * (if j = 2 then 1 else 0) +
-      0 * (if j = 3 then 1 else 0)) t = t.size := by
-  rw [vertexSum_combo]; ring
-
 /-- **The all-hairpin tree is unique** (Hower–Heitsch, Section 3.3.1). For every $n$, the only
 plane tree with $n$ edges and count vector $(n, n, 0)$ is `starTree n`, whose root has $n$
 leaf children.

@@ -20,11 +20,20 @@ The subgroup $H$ is closed: every element of $F$ that, on each of finitely many 
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Diagram group of a string rewriting system](diagram-group.md)
+- [Tree rewriting diagram groups embed in $DG(\langle x\mid xx\to x\rangle,x)$](tree-rewriting-diagram-embedding.md)
+- [Edge-label criterion for membership in a tree rewriting diagram subgroup](tree-diagram-membership-labeling.md)
+- [A finite tree rewriting presentation of a group with undecidable word problem](tree-rewriting-undecidable-word-problem.md)
 
 ## Expansion
 
-Closed subgroups of $F$ are the diagram groups $DG(\mathcal{P}, a)$ of tree rewriting systems $\mathcal{P}$, embedded in $F$ (Definition 2.7 in the version read). There is a finite tree rewriting system defining a semigroup that is a group with undecidable word problem (Lemma 3.1); the corresponding diagram group has undecidable conjugacy problem, since conjugacy of certain spherical diagrams encodes equality of words in that group, while membership in the diagram group of a finite tree rewriting system, viewed inside $F$, is decidable by a procedure that uses the finite rewriting system to test whether a reduced diagram belongs to the group (Theorem 2.13); closedness alone does not give it.
+The diagram-group definition and the edge-label erasing embedding into $DG(\langle x\mid xx\to x\rangle,x)$ are recorded. The identification of this ambient diagram group with Thompson's group $F$, including its piecewise-linear realization, remains a separate step (Definition 2.3 and Section 6.1.1). The closedness characterization also remains: a subgroup of $F$ contains every element of $F$ that agrees piecewise, on a finite partition with dyadic endpoints, with elements of that subgroup if and only if it is the image of $DG(\mathcal P,a)$ for some tree rewriting system $\mathcal P$ and base letter $a$ (Definition 2.7 and Lemma 2.8).
+
+The existence of a finite tree rewriting system with undecidable word equality is recorded in the page for Lemma 3.1. Its construction uses the positive semigroup presentation of a group in Campbell, Mitchell and Ruškuc, Proposition 2.1, before breaking the relations into binary rules. The conjugacy reduction remains: obtain a nontrivial spherical diagram at the chosen base letter, use it to construct spherical diagrams effectively from input words, and prove that the resulting diagrams are conjugate exactly when the words are equal in the presented group. Lemma 3.2 uses absolutely reduced diagrams and the conjugacy criterion for their ordered components.
+
+The edge-label criterion is recorded, but the full decision procedure of Theorem 2.13 remains: convert a word in the generators of $F$ into a reduced diagram, propagate labels from the base letter through both expanding halves, and compare the resulting labels along their common path. This decision procedure uses the finite rewriting system, not closedness alone.
 
 ## Sources
 

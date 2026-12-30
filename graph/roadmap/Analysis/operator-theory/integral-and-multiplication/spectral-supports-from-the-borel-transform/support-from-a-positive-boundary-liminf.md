@@ -11,12 +11,21 @@ Then $\sigma(\mu)=\overline M$, with ordinary closure in $\mathbb R$. Here $\sig
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): finite means finite total mass.
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the underlying measurable sets are the Borel sets of the real line.
 - [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the same integral and sign convention apply here without probability normalization.
+- [Limit inferior along a filter basis](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/small-ball-derivatives-of-radon-measures/filter-basis-liminf.md): the height ranges over $(0,\delta)$ for $\delta>0$, with the lower limit taken in $[0,+\infty]$.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): take the usual closure, including all limit points of the displayed set.
+- [Positive mass in every neighbourhood](../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/positive-mass-in-every-neighbourhood.md): the support test uses centered open intervals as a neighbourhood basis.
 - [Essential range](../multiplication-operators-on-l/essential-range.md): for the coordinate function the essential-range test is that every interval about the point has positive measure.
+- [Maximal multiplication operator on $L^2$](../free-laplacian/maximal-multiplication-operator.md): use the coordinate function on the line with its full square-integrability domain.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent requires an everywhere-defined bounded inverse of $A-zI$.
 
 ## Proof depends on
 
+- [Two-sided continuation of a Borel transform detects gaps in the support](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/two-sided-continuation-across-a-gap-in-the-support.md): off the support, one holomorphic extension agrees with the integral in both half-planes.
+- [Almost-everywhere density from the boundary imaginary part](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/pointwise-density-tests-at-the-real-boundary/almost-everywhere-density-from-the-boundary-imaginary-part.md): for $\mu\ne0$, use the extended vertical limit, the density formula for the absolutely continuous part and the infinite limit on a carrier of the singular part.
+- [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md): the absolutely continuous part assigns each Borel set the integral of its density over that set with respect to Lebesgue measure.
 - [A point lies in the closure of a subset of a topological space iff every open set containing the point meets the subset](../../../../Topology/topological-spaces/closure-neighbourhood-characterization.md): off the closed support, the transform extends holomorphically and is real on the real axis, so its imaginary boundary value is zero. Conversely $M$ carries $\mu$ by the boundary-value theorem. Every interval of positive $\mu$-mass thus meets $M$, which is precisely the closure condition.
+- [Coefficient measures of coordinate multiplication](../../spectral-theory/spectrum-of-self-adjoint-operators/coefficient-measures-of-coordinate-multiplication.md): self-adjointness of $A$ and the integral formula for the matrix elements of its interval projections.
+- [The spectrum of a self-adjoint operator from its interval projections](../../spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md): the test at a real $x$ requires a nonzero projection on every open interval centered at $x$.
 
 ## Expansion
 

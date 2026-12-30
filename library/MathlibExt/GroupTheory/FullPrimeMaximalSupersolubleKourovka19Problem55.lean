@@ -9,15 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.Solvable
+public import Mathlib.RepresentationTheory.Maschke
 public import MathlibExt.GroupTheory.FittingHeight
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
-import Mathlib.RepresentationTheory.Maschke
 
 /-!
 # Unbounded Fitting height under Monakhov's condition
@@ -68,14 +68,14 @@ open SemidirectProduct
 
 noncomputable section
 
-private def algebraAction (p : ℕ) (G V : Type) [Group G] [AddCommGroup V]
+public def algebraAction (p : ℕ) (G V : Type) [Group G] [AddCommGroup V]
     [Module (ZMod p)[G] V] : G →* MulAut (Multiplicative V) :=
   letI : DistribMulAction G V := DistribMulAction.compHom V (MonoidAlgebra.of (ZMod p) G)
   (MulAutMultiplicative V).symm.toMonoidHom.comp (DistribMulAction.toAddAut G V)
 
 -- A simple summand of the regular module moves the common nonidentity element.
 -- Any nontrivial kernel would contain that element.
-private lemma exists_faithful_simple {G : Type} [Group G] {p : ℕ}
+public lemma exists_faithful_simple {G : Type} [Group G] {p : ℕ}
     [Fact p.Prime] (hp : ¬ p ∣ Nat.card G) (a : G) (ha : a ≠ 1)
     (ha_mem : ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → a ∈ N) :
     ∃ S : Submodule (ZMod p)[G] (ZMod p)[G],
@@ -186,7 +186,7 @@ private lemma ker_le_of_stable {T : Subgroup E} [Fact (Nat.Prime p)]
   rw [htop]
   exact Submodule.mem_top
 
-private lemma ker_le_of_normal {T : Subgroup E} [Fact (Nat.Prime p)]
+public lemma ker_le_of_normal {T : Subgroup E} [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] [T.Normal]
     (hfaith : Function.Injective (algebraAction p G V)) (hne : T ≠ ⊥) : K ≤ T := by
   apply ker_le_of_stable (fun g ↦ ⟨inr g, rfl, by simp [Subgroup.normalizer_eq_top]⟩)
@@ -254,7 +254,7 @@ private lemma fittingHeight_of_extension [Fact (Nat.Prime p)]
     exact ⟨hn.map _ rightHom_surjective, Subgroup.map_mono hle, d,
       by rw [← Subgroup.map_lowerCentralSeries]; exact Subgroup.map_mono hd⟩
 
-private def FullPrimeForcesTop (G : Type) [Group G] : Prop :=
+@[expose] public def FullPrimeForcesTop (G : Type) [Group G] : Prop :=
   ∀ T : Subgroup G, (Nat.card T).primeFactors = (Nat.card G).primeFactors → T = ⊤
 
 /-- If `x` has prime order `r`, then its image under a group homomorphism `f` is either `1`
@@ -264,7 +264,7 @@ private lemma map_eq_one_or_orderOf_eq {A B : Type*} [Group A] [Group B] (f : A 
   ((Nat.dvd_prime hr).mp (hx ▸ orderOf_map_dvd f x)).imp_left orderOf_eq_one_iff.mp
 
 -- Elements of prime order detect which primes must occur in the projection and in its kernel.
-private lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prime p)]
+public lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] (hp : ¬ p ∣ Nat.card G)
     (hG : FullPrimeForcesTop G) : FullPrimeForcesTop E := by
   have hpprime : p.Prime := Fact.out
@@ -317,7 +317,7 @@ private lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prim
     exact ⟨x, hproj, T.le_normalizer hx⟩) hint
   rw [← Subgroup.comap_map_eq_self hKT, hmap, Subgroup.comap_top]
 
-private lemma extension_solvable [Group.IsSolvable G] : Group.IsSolvable E :=
+public lemma extension_solvable [Group.IsSolvable G] : Group.IsSolvable E :=
   Group.isSolvable_of_ker_le_range ι π range_inl_eq_ker_rightHom.ge
 
 private lemma extension_has_common_element [Fact (Nat.Prime p)]

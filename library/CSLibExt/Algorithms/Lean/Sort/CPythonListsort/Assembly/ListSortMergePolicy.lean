@@ -173,11 +173,6 @@ theorem PolicyForestMatches.get?
   rw [hmatch, hpendingMapped] at hforestMapped
   exact (Option.some.inj hforestMapped).symm
 
-private theorem runSpan_ofPendingRun_setPower
-    (run : PendingRun) (power : Option Nat) :
-    RunSpan.ofPendingRun { run with power := power } =
-      RunSpan.ofPendingRun run := rfl
-
 /-- Changing only stored powers does not affect the replay relation. -/
 theorem PolicyForestMatches.of_pending_spans_eq
     {forest : List SpannedMergeTree} {before after : MergeState κ ν}

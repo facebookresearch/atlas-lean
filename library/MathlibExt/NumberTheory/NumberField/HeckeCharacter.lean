@@ -260,23 +260,20 @@ end HeckeCharacter
 
 open NumberField IsDedekindDomain
 
+private theorem algebraMap_completion_apply {K : Type*} [Field K] (w : InfinitePlace K) (x : K) :
+    algebraMap K w.Completion x = ((WithAbs.equiv w.1).symm x : w.Completion) := by
+  rw [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
+    Algebra.algebraMap_self_apply, WithAbs.equiv_symm_apply]
+
 private theorem norm_algebraMap_completion {K : Type*} [Field K] (w : InfinitePlace K) (x : K) :
     ‖algebraMap K w.Completion x‖ = w x := by
-  have hco : algebraMap K w.Completion x = (((WithAbs.equiv w.1).symm x : WithAbs w.1) :
-      w.Completion) := by
-    rw [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
-      Algebra.algebraMap_self_apply, WithAbs.equiv_symm_apply]
-  rw [hco, NumberField.InfinitePlace.Completion.norm_coe]
-  simp
+  rw [algebraMap_completion_apply, AbsoluteValue.Completion.norm_coe]
+  rfl
 
 private theorem denseRange_algebraMap_completion {K : Type*} [Field K] (w : InfinitePlace K) :
     DenseRange (algebraMap K w.Completion) := by
-  have h : ⇑(algebraMap K w.Completion) =
-      ((↑) : WithAbs w.1 → w.Completion) ∘ (WithAbs.equiv w.1).symm := by
-    funext x
-    rw [Function.comp_apply, AbsoluteValue.Completion.algebraMap_def,
-      WithAbs.algebraMap_right_apply, Algebra.algebraMap_self_apply, WithAbs.equiv_symm_apply]
-  exact h ▸ (AbsoluteValue.Completion.denseRange_coe w.1).comp
+  rw [funext (algebraMap_completion_apply w)]
+  exact (AbsoluteValue.Completion.denseRange_coe w.1).comp
     (WithAbs.equiv w.1).symm.surjective.denseRange (AbsoluteValue.Completion.continuous_coe w.1)
 
 
@@ -346,6 +343,12 @@ private theorem isNontrivial_and_pairwise_not_isEquiv {K : Type*} [Field K] [Num
       exact hww (NumberField.InfinitePlace.eq_iff_isEquiv.2 heq)
 
 
+private lemma dist_lt_of_map_sub_lt {K L : Type*} [Ring K] [SeminormedRing L]
+    {f : K →+* L} {x k : K} {z : L} {ε : ℝ}
+    (hk : dist z (f k) < ε / 2) (hx : ‖f (x - k)‖ < ε / 2) : dist (f x) z < ε := by
+  rw [map_sub, ← dist_eq_norm] at hx
+  exact (dist_triangle_right _ _ _).trans_lt ((add_lt_add hx hk).trans_eq (add_halves ε))
+
 private theorem denseRange_algebraMap_adicCompletion_pi_prod_infinitePlace_pi {K : Type*} [Field K]
   [NumberField K]
     (S : Finset (IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K))) :
@@ -360,43 +363,24 @@ private theorem denseRange_algebraMap_adicCompletion_pi_prod_infinitePlace_pi {K
   obtain ⟨t₁, ht₁, t₂, ht₂, hsub⟩ := mem_nhds_prod_iff.1 ht
   obtain ⟨ε₁, hε₁, hb₁⟩ := Metric.mem_nhds_iff.1 ht₁
   obtain ⟨ε₂, hε₂, hb₂⟩ := Metric.mem_nhds_iff.1 ht₂
-  have hd₁ : ∀ v : S, ∃ k : K, dist (algebraMap K (v.1.adicCompletion K) k) (z.1 v) < ε₁ / 2 := by
-    intro v
-    obtain ⟨k, hk⟩ := (IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap (K := K) (v :=
-      v.1)).exists_dist_lt (z.1 v) (half_pos
-      hε₁)
-    exact ⟨k, by rw [dist_comm]; exact hk⟩
-  have hd₂ : ∀ w : NumberField.InfinitePlace K, ∃ k : K, dist (algebraMap K w.Completion k) (z.2 w)
-    < ε₂ / 2 := by
-    intro w
-    obtain ⟨k, hk⟩ := (denseRange_algebraMap_completion w).exists_dist_lt (z.2 w) (half_pos hε₂)
-    exact ⟨k, by rw [dist_comm]; exact hk⟩
-  choose k₁ hk₁ using hd₁
-  choose k₂ hk₂ using hd₂
+  choose k₁ hk₁ using fun v : S =>
+    (HeightOneSpectrum.denseRange_algebraMap (K := K) (v := v.1)).exists_dist_lt
+      (z.1 v) (half_pos hε₁)
+  choose k₂ hk₂ using fun w : InfinitePlace K =>
+    (denseRange_algebraMap_completion w).exists_dist_lt (z.2 w) (half_pos hε₂)
   obtain ⟨x, hx⟩ := AbsoluteValue.exists_forall_sub_lt_of_pairwise_not_isEquiv hV hne
     (Sum.elim k₁ k₂) (lt_min (half_pos hε₁) (half_pos hε₂))
   refine ⟨_, hsub ⟨hb₁ ?_, hb₂ ?_⟩, Set.mem_range_self x⟩
   · rw [Metric.mem_ball, dist_pi_lt_iff hε₁]
     intro v
-    have h1 : dist (algebraMap K (v.1.adicCompletion K) x) (algebraMap K (v.1.adicCompletion K) (k₁
-      v)) < ε₁ / 2 := by
-      rw [dist_eq_norm, ← map_sub, ← NumberField.place_apply]
-      exact (hx (Sum.inl v)).trans_le (min_le_left _ _)
-    calc dist (algebraMap K (v.1.adicCompletion K) x) (z.1 v)
-        ≤ dist (algebraMap K (v.1.adicCompletion K) x) (algebraMap K (v.1.adicCompletion K) (k₁ v))
-          + dist (algebraMap K (v.1.adicCompletion K) (k₁ v)) (z.1 v) := dist_triangle _ _ _
-      _ < ε₁ / 2 + ε₁ / 2 := add_lt_add h1 (hk₁ v)
-      _ = ε₁ := add_halves ε₁
+    refine dist_lt_of_map_sub_lt (hk₁ v) ?_
+    rw [← NumberField.place_apply]
+    exact (hx (Sum.inl v)).trans_le (min_le_left _ _)
   · rw [Metric.mem_ball, dist_pi_lt_iff hε₂]
     intro w
-    have h1 : dist (algebraMap K w.Completion x) (algebraMap K w.Completion (k₂ w)) < ε₂ / 2 := by
-      rw [dist_eq_norm, ← map_sub, norm_algebraMap_completion]
-      exact (hx (Sum.inr w)).trans_le (min_le_right _ _)
-    calc dist (algebraMap K w.Completion x) (z.2 w)
-        ≤ dist (algebraMap K w.Completion x) (algebraMap K w.Completion (k₂ w))
-          + dist (algebraMap K w.Completion (k₂ w)) (z.2 w) := dist_triangle _ _ _
-      _ < ε₂ / 2 + ε₂ / 2 := add_lt_add h1 (hk₂ w)
-      _ = ε₂ := add_halves ε₂
+    refine dist_lt_of_map_sub_lt (hk₂ w) ?_
+    rw [norm_algebraMap_completion]
+    exact (hx (Sum.inr w)).trans_le (min_le_right _ _)
 
 namespace HeckeCharacter
 
@@ -462,21 +446,20 @@ private theorem ideleChar_component_localUnit_of_ne {v w : HeightOneSpectrum (�
   Units.ext (localUnit_apply_of_ne (𝓞 F) F w t h)
 
 omit [NumberField F] in
+private theorem ideleChar_arch_mul_inv (z : (InfiniteAdeleRing F)ˣ) (w : InfinitePlace F) :
+    (z : InfiniteAdeleRing F) w * ((z⁻¹ : (InfiniteAdeleRing F)ˣ) : InfiniteAdeleRing F) w = 1 :=
+  congrArg (fun a : InfiniteAdeleRing F => a w) z.mul_inv
+
+omit [NumberField F] in
 private theorem ideleChar_arch_apply_ne_zero (z : (InfiniteAdeleRing F)ˣ) (w : InfinitePlace F) :
     (z : InfiniteAdeleRing F) w ≠ 0 :=
-  left_ne_zero_of_mul_eq_one
-    (congrFun (congrArg (fun a : InfiniteAdeleRing F => (a : (w' : InfinitePlace F) →
-      w'.Completion))
-      z.mul_inv) w)
+  left_ne_zero_of_mul_eq_one (ideleChar_arch_mul_inv z w)
 
 omit [NumberField F] in
 private theorem ideleChar_arch_val_inv (z : (InfiniteAdeleRing F)ˣ) :
     ((z⁻¹ : (InfiniteAdeleRing F)ˣ) : InfiniteAdeleRing F) = ideleChar_archInv F (z :
       InfiniteAdeleRing F) :=
-  funext fun w => eq_inv_of_mul_eq_one_right
-    (congrFun (congrArg (fun a : InfiniteAdeleRing F => (a : (w' : InfinitePlace F) →
-      w'.Completion))
-      z.mul_inv) w)
+  funext fun w => eq_inv_of_mul_eq_one_right (ideleChar_arch_mul_inv z w)
 
 omit [NumberField F] in
 private theorem ideleChar_continuousAt_archInv (p : InfiniteAdeleRing F) (hp : ∀ w, p w ≠ 0) :
@@ -770,72 +753,15 @@ private theorem ideleChar_eq_one_of_denseRange_core (F : Type*) [Field F] [Numbe
   rw [hθz]
   exact hQsub hzQ
 
-private theorem ideleChar_eq_one_of_continuous (F : Type*) [Field F] [NumberField F]
-    (θ : (AdeleRing (𝓞 F) F)ˣ →* ℂˣ) (hcont : Continuous θ)
-    (hclass : NumberField.IsIdeleClassChar (𝓞 F) F θ)
-    (𝔣 : Ideal (𝓞 F)) (h𝔣 : 𝔣 ≠ ⊥) (hmod : HeckeCharacter.AdmitsModulus F θ 𝔣)
-    (S : Finset (HeightOneSpectrum (𝓞 F)))
-    (hS : ∀ v ∉ S, θ (Units.map (NumberField.AdelicLevel.finIncl (𝓞 F) F)
-        (NumberField.AdelicLevel.localUnit (𝓞 F) F v (NumberField.AdelicLevel.uniformizerUnit (𝓞 F)
-          F v))) = 1) :
-    θ = 1 :=
-  ideleChar_eq_one_of_denseRange_core F
-    denseRange_algebraMap_adicCompletion_pi_prod_infinitePlace_pi θ
-    (fun y => (hcont.comp (Continuous.units_map _ (ideleChar_continuous_archIncl F))).comp
-      (continuous_const.mul continuous_inv))
-    hclass 𝔣 h𝔣 hmod S hS
-
-/-- The archimedean idele determined by a unit of the infinite adele ring. -/
-private def ideleChar_archIdele (w : (InfiniteAdeleRing F)ˣ) :
-    NumberField.TopologicalIdeleGroup (𝓞 F) F :=
-  (MulEquiv.piUnits w, 1)
-
-private theorem ideleChar_unitsEquiv_archIncl (w : (InfiniteAdeleRing F)ˣ) :
-    NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F
-        (Units.map (ideleChar_archIncl F) w) =
-      ideleChar_archIdele w := rfl
-
-private theorem ideleChar_continuous_archIdele (y : (InfiniteAdeleRing F)ˣ) :
-    Continuous fun z : (InfiniteAdeleRing F)ˣ => ideleChar_archIdele (y * z⁻¹) := by
-  show Continuous fun z : (InfiniteAdeleRing F)ˣ =>
-    ((MulEquiv.piUnits (y * z⁻¹),
-      (1 : NumberField.FiniteIdeleGroup (𝓞 F) F)) :
-      NumberField.TopologicalIdeleGroup (𝓞 F) F)
-  exact Continuous.prodMk
-    (ContinuousMulEquiv.piUnits.continuous_toFun.comp
-      (continuous_const.mul continuous_inv)) continuous_const
-
-private theorem ideleChar_eq_one_of_ideleContinuous (F : Type*) [Field F] [NumberField F]
-    (θ : (AdeleRing (𝓞 F) F)ˣ →* ℂˣ)
-    (hcont : Continuous (θ.comp
-      (NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).symm.toMonoidHom))
-    (hclass : NumberField.IsIdeleClassChar (𝓞 F) F θ)
-    (𝔣 : Ideal (𝓞 F)) (h𝔣 : 𝔣 ≠ ⊥) (hmod : HeckeCharacter.AdmitsModulus F θ 𝔣)
-    (S : Finset (HeightOneSpectrum (𝓞 F)))
-    (hS : ∀ v ∉ S, θ (Units.map (NumberField.AdelicLevel.finIncl (𝓞 F) F)
-        (NumberField.AdelicLevel.localUnit (𝓞 F) F v (NumberField.AdelicLevel.uniformizerUnit (𝓞 F)
-          F v))) = 1) :
-    θ = 1 :=
-  ideleChar_eq_one_of_denseRange_core F
-    denseRange_algebraMap_adicCompletion_pi_prod_infinitePlace_pi θ
-    (fun y => by
-      have hfun : (fun z : (InfiniteAdeleRing F)ˣ =>
-            θ (Units.map (ideleChar_archIncl F) (y * z⁻¹))) =
-          (θ.comp (NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).symm.toMonoidHom) ∘
-            (fun z : (InfiniteAdeleRing F)ˣ => ideleChar_archIdele (y * z⁻¹)) := by
-        funext z
-        have harg : (NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).symm
-              (ideleChar_archIdele (y * z⁻¹)) =
-            Units.map (ideleChar_archIncl F) (y * z⁻¹) := by
-          apply (NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).injective
-          rw [MulEquiv.apply_symm_apply, ideleChar_unitsEquiv_archIncl]
-        change θ (Units.map (ideleChar_archIncl F) (y * z⁻¹)) =
-          θ ((NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).symm
-            (ideleChar_archIdele (y * z⁻¹)))
-        rw [harg]
-      rw [hfun]
-      exact hcont.comp (ideleChar_continuous_archIdele y))
-    hclass 𝔣 h𝔣 hmod S hS
+private theorem continuous_arch_of_ideleContinuous {χ : (AdeleRing (𝓞 F) F)ˣ →* ℂˣ}
+    (hc : Continuous (χ.comp (TopologicalIdeleGroup.unitsEquiv (𝓞 F) F).symm.toMonoidHom)) :
+    Continuous fun z => χ (Units.map (ideleChar_archIncl F) z) := by
+  let e := TopologicalIdeleGroup.unitsEquiv (𝓞 F) F
+  have h : Continuous fun z => e (Units.map (ideleChar_archIncl F) z) := by
+    change Continuous fun z : (InfiniteAdeleRing F)ˣ =>
+      (MulEquiv.piUnits z, (1 : FiniteIdeleGroup (𝓞 F) F))
+    exact ContinuousMulEquiv.piUnits.continuous_toFun.prodMk continuous_const
+  exact (hc.comp h).congr fun z => congrArg χ (e.symm_apply_apply _)
 
 end IdeleCharacter
 
@@ -874,6 +800,28 @@ private theorem exists_common_modulus {χ₁ χ₂ : (AdeleRing (𝓞 K) K)ˣ �
   · exact admitsModulus_of_forall_le h₂ hmul
       (idealMultiplicity_le_of_dvd hmul (dvd_mul_left 𝔣₂ 𝔣₁))
 
+-- Only the restriction of the quotient to the infinite places needs to be continuous.
+private theorem eq_of_continuous_arch_quotient {χ₁ χ₂ : (AdeleRing (𝓞 K) K)ˣ →* ℂˣ}
+    {𝔣₁ 𝔣₂ : Ideal (𝓞 K)} {S : Finset (HeightOneSpectrum (𝓞 K))}
+    (hχ₁ : IsIdeleClassChar (𝓞 K) K χ₁) (hχ₂ : IsIdeleClassChar (𝓞 K) K χ₂)
+    (hmod₁ : AdmitsModulus K χ₁ 𝔣₁) (hmod₂ : AdmitsModulus K χ₂ 𝔣₂)
+    (hS : ∀ v ∉ S,
+      χ₁ (Units.map (finIncl (𝓞 K) K) (localUnit (𝓞 K) K v (uniformizerUnit (𝓞 K) K v))) =
+      χ₂ (Units.map (finIncl (𝓞 K) K) (localUnit (𝓞 K) K v (uniformizerUnit (𝓞 K) K v))))
+    (hc : Continuous fun z => (χ₁ * χ₂⁻¹) (Units.map (ideleChar_archIncl K) z)) :
+    χ₁ = χ₂ := by
+  obtain ⟨𝔪, hm, h₁, h₂⟩ := exists_common_modulus hmod₁ hmod₂
+  apply mul_inv_eq_one.mp
+  refine ideleChar_eq_one_of_denseRange_core K
+    denseRange_algebraMap_adicCompletion_pi_prod_infinitePlace_pi (χ₁ * χ₂⁻¹)
+    (fun _ => hc.comp (continuous_const.mul continuous_inv)) ?_ 𝔪 hm ?_ S ?_
+  · intro u
+    rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hχ₁ u, hχ₂ u, inv_one, mul_one]
+  · refine ⟨hm, fun u h1 h2 => ?_⟩
+    rw [MonoidHom.mul_apply, MonoidHom.inv_apply, h₁.2 u h1 h2, h₂.2 u h1 h2, inv_one, mul_one]
+  · intro v hv
+    rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hS v hv, mul_inv_cancel]
+
 end Reduction
 
 end
@@ -899,22 +847,8 @@ theorem eq_of_forall_apply_localUnit_uniformizerUnit_eq
           (NumberField.AdelicLevel.localUnit (𝓞 K) K v (NumberField.AdelicLevel.uniformizerUnit (𝓞
             K) K v)))) :
     χ₁ = χ₂ := by
-  obtain ⟨𝔪, hm, hmod₁', hmod₂'⟩ := exists_common_modulus hmod₁ hmod₂
-  have hcθ : Continuous ((χ₁ * χ₂⁻¹).comp
-      (NumberField.TopologicalIdeleGroup.unitsEquiv (𝓞 K) K).symm.toMonoidHom) := by
-    refine Continuous.congr (hc₁.mul hc₂.inv) (fun b => ?_)
-    simp only [Pi.mul_apply, Pi.inv_apply, MonoidHom.comp_apply, MonoidHom.mul_apply,
-      MonoidHom.inv_apply]
-  have hθ : χ₁ * χ₂⁻¹ = 1 := by
-    refine ideleChar_eq_one_of_ideleContinuous K (χ₁ * χ₂⁻¹) hcθ ?_ 𝔪 hm ?_ S ?_
-    · intro u
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hχ₁ u, hχ₂ u, inv_one, mul_one]
-    · refine ⟨hm, fun u h1 h2 => ?_⟩
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hmod₁'.2 u h1 h2, hmod₂'.2 u h1 h2,
-        inv_one, mul_one]
-    · intro v hv
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hS v hv, mul_inv_cancel]
-  exact mul_inv_eq_one.mp hθ
+  apply eq_of_continuous_arch_quotient hχ₁ hχ₂ hmod₁ hmod₂ hS
+  exact (continuous_arch_of_ideleContinuous hc₁).mul (continuous_arch_of_ideleContinuous hc₂).inv
 
 /-- The adele-units form of `eq_of_forall_apply_localUnit_uniformizerUnit_eq`:
 the same conclusion for characters continuous in the topology inherited by
@@ -939,16 +873,7 @@ theorem eq_of_forall_apply_localUnit_uniformizerUnit_eq_of_continuous
           (NumberField.AdelicLevel.localUnit (𝓞 K) K v (NumberField.AdelicLevel.uniformizerUnit (𝓞
             K) K v)))) :
     χ₁ = χ₂ := by
-  obtain ⟨𝔪, hm, hmod₁', hmod₂'⟩ := exists_common_modulus hmod₁ hmod₂
-  have hθ : χ₁ * χ₂⁻¹ = 1 := by
-    refine ideleChar_eq_one_of_continuous K (χ₁ * χ₂⁻¹) (hc₁.mul hc₂.inv) ?_ 𝔪 hm ?_ S ?_
-    · intro u
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hχ₁ u, hχ₂ u, inv_one, mul_one]
-    · refine ⟨hm, fun u h1 h2 => ?_⟩
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hmod₁'.2 u h1 h2, hmod₂'.2 u h1 h2,
-        inv_one, mul_one]
-    · intro v hv
-      rw [MonoidHom.mul_apply, MonoidHom.inv_apply, hS v hv, mul_inv_cancel]
-  exact mul_inv_eq_one.mp hθ
+  apply eq_of_continuous_arch_quotient hχ₁ hχ₂ hmod₁ hmod₂ hS
+  exact (hc₁.mul hc₂.inv).comp (Continuous.units_map _ (ideleChar_continuous_archIncl K))
 
 end HeckeCharacter

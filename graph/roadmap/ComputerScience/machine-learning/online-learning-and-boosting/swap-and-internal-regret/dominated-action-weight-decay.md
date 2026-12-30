@@ -10,12 +10,6 @@ Let $X$ be a finite action set, $\eta, \varepsilon > 0$ and losses $\ell_t \in \
 
 For Hedge, the ratio of $j$'s weight to the $y$-weighted geometric mean of the weights decays by $e^{-\eta\varepsilon}$ per round, and that geometric mean is at most the total weight, so $p_t(j) \le e^{-\eta\varepsilon t}$; sum the geometric series. For polynomial weights compare $j$ with $k$ directly using $(1-\eta a)/(1 - \eta b) \le 1 - \eta(a - b)$. The counterexample alternates rounds so that action $2$ is played half the time while losses are arranged so no fixed action beats the play.
 
-## Depends on
-
-- [Multiplicative weights (polynomial weights) algorithm](../prediction-with-expert-advice/regret-in-the-experts-setting/polynomial-weights-algorithm.md)
-- [The Hedge loss bound](../prediction-with-expert-advice/hedge-algorithm/alg-loss-le.md)
-- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
-
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4.

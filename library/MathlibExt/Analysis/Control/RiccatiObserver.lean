@@ -37,18 +37,21 @@ where `J, L ∈ ℝ^{n_x × n_y}` and `K ∈ ℝ^{k × n_y}` are gains, `M = A -
 
 Suppose `‖f(H x(t)) - f(v(t))‖_V² ≤ ‖(H - K C) e(t)‖_W²` for all `t ≥ 0`, where
 `‖a‖_V² = aᵀ V a` and `‖b‖_W² = bᵀ W b`, the weight `V` is positive definite and `W` is any square
-matrix. If `P` is positive definite and the algebraic Riccati inequality
+matrix. If `P` is positive semidefinite and the algebraic Riccati inequality
 
   `Mᵀ P + P M + P N G V⁻¹ Gᵀ Nᵀ P + (H - K C)ᵀ W (H - K C) ≺ 0`
 
 holds (`riccatiMatrix`), then `e(t) → 0` (`tendsto_error_of_riccatiMatrix`, the source's
 Theorem 3; with `V = 1` and `W = ℓ² 1` it is Theorem 1, `tendsto_error_of_lipschitz`). The proof
 is a quadratic Lyapunov argument for a linear system driven by a quadratically constrained input
-(`tendsto_zero_of_quadratic_constraint`). For positive definite `P`, `V` and `W`, with `J = P⁻¹ S`
-and `L = P⁻¹ R`, the Riccati inequality holds iff some positive definite `Q` satisfies two linear
-matrix inequalities in `P`, `Q`, `K`, `R`, `S` (`neg_riccatiMatrix_inv_mul_posDef_iff`,
-Corollary 3.1); with `V = 1`, `W = ℓ² 1` and `ℓ > 0` this is Corollary 1.1
-(`neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff`). The source's bound (13),
+(`tendsto_zero_of_quadratic_constraint`). The source assumes `P` positive definite (and, in
+Theorem 3, `W` positive definite); its Theorems 1 and 3 are the special cases. For positive
+definite `V` and `W` and a symmetric invertible `P`, with `J = P⁻¹ S` and `L = P⁻¹ R`, the Riccati
+inequality holds iff some positive definite `Q` satisfies two linear matrix inequalities in `P`,
+`Q`, `K`, `R`, `S` (`neg_riccatiMatrix_inv_mul_posDef_iff`; the source's Corollary 3.1, for
+positive definite `P`, is the special case); with `V = 1`, `W = ℓ² 1` and `ℓ ≠ 0` this generalizes
+Corollary 1.1, stated for `ℓ > 0` (`neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff`). The
+source's bound (13),
 `‖f(H x(t)) - f(v(t))‖² ≤ ℓ² ‖(H - K C) e(t)‖²`, holds at time `t` when
 `‖f(H a) - f(H b)‖² ≤ ℓ² ‖H (a - b)‖²` for all `a, b ∈ X`, `x(t) ∈ X` and `v(t) ∈ H(X)`
 (`lipschitz_bound_of_mem`); its weighted form above holds at time `t` when
@@ -301,19 +304,78 @@ private theorem dotProduct_deriv_le {n p q : Type*} [Fintype n] [Fintype p] [Fin
 
 -- Quadratic Lyapunov decay for a linear system with a quadratically constrained input: if `e`
 -- solves `ė = M e + B w(t)` on `[0, ∞)` (right derivative at `0`), where the input satisfies
--- `w(t)ᵀ V w(t) ≤ (Γ e(t))ᵀ W (Γ e(t))` for all `t ≥ 0`, and if `P` and `V` are positive
--- definite and `Mᵀ P + P M + P B V⁻¹ Bᵀ P + Γᵀ W Γ` is negative definite, then `e(t) → 0` as
--- `t → ∞`. This is the argument of Niazi and Johansson (CDC 2022, proofs of Theorems 1 and 3)
--- with the Lyapunov function `eᵀ P e`. It has a comment rather than a docstring so that
--- `riccati_inequality_observer` stays the one documented theorem of the module.
+-- `w(t)ᵀ V w(t) ≤ (Γ e(t))ᵀ W (Γ e(t))` for all `t ≥ 0`, and if `P` is positive semidefinite,
+-- `V` is positive definite and `Mᵀ P + P M + P B V⁻¹ Bᵀ P + Γᵀ W Γ` is negative definite, then
+-- `e(t) → 0` as `t → ∞`. This is the argument of Niazi and Johansson (CDC 2022, proofs of
+-- Theorems 1 and 3) with the Lyapunov function `eᵀ P e`, for positive definite `P`, which is the
+-- special case. A positive semidefinite `P` reduces to it: the strict Riccati inequality is
+-- open, so it still holds for the positive definite `P + ε 1` with `ε > 0` small. It has a
+-- comment rather than a docstring so that `riccati_inequality_observer` stays the one documented
+-- theorem of the module.
 theorem tendsto_zero_of_quadratic_constraint {n p q : Type*} [Fintype n] [Fintype p] [Fintype q]
     [DecidableEq p] {e : ℝ → n → ℝ} {w : ℝ → p → ℝ} (M : Matrix n n ℝ) (B : Matrix n p ℝ)
     (Γ : Matrix q n ℝ) {P : Matrix n n ℝ} {V : Matrix p p ℝ} (W : Matrix q q ℝ)
-    (hP : P.PosDef) (hV : V.PosDef)
+    (hP : P.PosSemidef) (hV : V.PosDef)
     (hR : (-(Mᵀ * P + P * M + P * B * V⁻¹ * Bᵀ * P + Γᵀ * W * Γ)).PosDef)
     (he : ∀ t, 0 ≤ t → HasDerivWithinAt e (M *ᵥ e t + B *ᵥ w t) (Ici 0) t)
     (hw : ∀ t, 0 ≤ t → w t ⬝ᵥ (V *ᵥ w t) ≤ (Γ *ᵥ e t) ⬝ᵥ (W *ᵥ (Γ *ᵥ e t))) :
     Tendsto e atTop (𝓝 0) := by
+  -- Replace `P` by the positive definite `P + ε 1`, `ε > 0` small: the Riccati matrix becomes
+  -- `R + ε S₁ + ε² S₂`, which stays negative definite.
+  obtain ⟨P, hP, hR⟩ : ∃ P' : Matrix n n ℝ, P'.PosDef ∧
+      (-(Mᵀ * P' + P' * M + P' * B * V⁻¹ * Bᵀ * P' + Γᵀ * W * Γ)).PosDef := by
+    classical
+    set R := Mᵀ * P + P * M + P * B * V⁻¹ * Bᵀ * P + Γᵀ * W * Γ with hRdef
+    set S₁ : Matrix n n ℝ := Mᵀ + M + (P * B * V⁻¹ * Bᵀ + B * V⁻¹ * Bᵀ * P) with hS₁
+    set S₂ : Matrix n n ℝ := B * V⁻¹ * Bᵀ with hS₂
+    have hexp : ∀ ε : ℝ, Mᵀ * (P + ε • 1) + (P + ε • 1) * M +
+        (P + ε • 1) * B * V⁻¹ * Bᵀ * (P + ε • 1) + Γᵀ * W * Γ = R + ε • S₁ + (ε ^ 2) • S₂ := by
+      intro ε
+      simp only [hRdef, hS₁, hS₂, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
+        Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, smul_add, smul_smul, pow_two]
+      abel
+    have hPs : Pᵀ = P := by
+      simpa [conjTranspose_eq_transpose_of_trivial] using hP.isHermitian.eq
+    have hVi : (V⁻¹)ᵀ = V⁻¹ := by rw [transpose_nonsing_inv, PosDef.transpose_eq hV]
+    have hRs : Rᵀ = R := by
+      have h := hR.isHermitian.eq
+      rw [conjTranspose_eq_transpose_of_trivial, transpose_neg] at h
+      exact neg_injective h
+    have hS₂s : S₂ᵀ = S₂ := by
+      simp only [hS₂, transpose_mul, transpose_transpose, hVi, Matrix.mul_assoc]
+    have hS₁s : S₁ᵀ = S₁ := by
+      simp only [hS₁, hS₂, transpose_add, transpose_mul, transpose_transpose, hPs, hVi,
+        Matrix.mul_assoc]
+      abel
+    obtain ⟨c₃, hc₃, hneg⟩ := exists_pos_mul_norm_sq_le hR
+    obtain ⟨C₁, hC₁, h₁⟩ := exists_dotProduct_mulVec_le S₁
+    obtain ⟨C₂, hC₂, h₂⟩ := exists_dotProduct_mulVec_le S₂
+    set ε : ℝ := min 1 (c₃ / (2 * (C₁ + C₂))) with hεdef
+    have hε : 0 < ε := lt_min one_pos (by positivity)
+    have hε1 : ε ≤ 1 := min_le_left _ _
+    have hεc : ε * (C₁ + C₂) ≤ c₃ / 2 := by
+      have : ε ≤ c₃ / (2 * (C₁ + C₂)) := min_le_right _ _
+      calc ε * (C₁ + C₂) ≤ c₃ / (2 * (C₁ + C₂)) * (C₁ + C₂) := by gcongr
+        _ = c₃ / 2 := by field_simp
+    refine ⟨P + ε • 1, PosDef.posSemidef_add hP (PosDef.one.smul hε), ?_⟩
+    rw [hexp ε]
+    refine PosDef.of_dotProduct_mulVec_pos ?_ fun v hv => ?_
+    · rw [IsHermitian, conjTranspose_eq_transpose_of_trivial, transpose_neg, transpose_add,
+        transpose_add, transpose_smul, transpose_smul, hRs, hS₁s, hS₂s]
+    · simp only [star_trivial, neg_mulVec, add_mulVec, smul_mulVec, dotProduct_neg,
+        dotProduct_add, dotProduct_smul, smul_eq_mul]
+      have hn : 0 < ‖v‖ := norm_pos_iff.2 hv
+      have a := hneg v
+      rw [neg_mulVec, dotProduct_neg] at a
+      have b := h₁ v
+      have c := h₂ v
+      have hε2 : ε ^ 2 ≤ ε := by nlinarith
+      have hb : ε * (v ⬝ᵥ (S₁ *ᵥ v)) ≤ ε * (C₁ * ‖v‖ ^ 2) := by gcongr
+      have hc : ε ^ 2 * (v ⬝ᵥ (S₂ *ᵥ v)) ≤ ε * (C₂ * ‖v‖ ^ 2) := by
+        calc ε ^ 2 * (v ⬝ᵥ (S₂ *ᵥ v)) ≤ ε ^ 2 * (C₂ * ‖v‖ ^ 2) := by gcongr
+          _ ≤ ε * (C₂ * ‖v‖ ^ 2) := by gcongr
+      have hv2 : 0 < ‖v‖ ^ 2 := by positivity
+      nlinarith
   obtain ⟨c₁, hc₁, hlow⟩ := exists_pos_mul_norm_sq_le hP
   obtain ⟨c₂, hc₂, hup⟩ := exists_dotProduct_mulVec_le P
   obtain ⟨c₃, hc₃, hneg⟩ := exists_pos_mul_norm_sq_le hR
@@ -357,13 +419,14 @@ theorem tendsto_zero_of_quadratic_constraint {n p q : Type*} [Fintype n] [Fintyp
 
 /-! ### Convergence of the observer -/
 
--- The source's Theorem 3: under the weighted bound on `f` along the solution, the Riccati
--- inequality with weights `V` and `W` gives `e(t) → 0`.
+-- The source's Theorem 3, for positive semidefinite `P` (the source's positive definite `P`,
+-- and positive definite `W`, are the special case): under the weighted bound on `f` along the
+-- solution, the Riccati inequality with weights `V` and `W` gives `e(t) → 0`.
 theorem tendsto_error_of_riccatiMatrix [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] {A : Matrix nx nx ℝ} {G : Matrix nx nf ℝ}
     {H : Matrix nk nx ℝ} {C : Matrix ny nx ℝ} {J L : Matrix nx ny ℝ} {K : Matrix nk ny ℝ}
     {f : (nk → ℝ) → nf → ℝ} {P : Matrix nx nx ℝ} {V : Matrix nf nf ℝ} {W : Matrix nk nk ℝ}
-    {x z : ℝ → nx → ℝ} (hP : P.PosDef) (hV : V.PosDef)
+    {x z : ℝ → nx → ℝ} (hP : P.PosSemidef) (hV : V.PosDef)
     (hR : (-riccatiMatrix A G H C J L K P V W).PosDef)
     (hx : IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0))
     (hz : IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0))
@@ -381,12 +444,13 @@ theorem tendsto_error_of_riccatiMatrix [Fintype nx] [Fintype ny] [Fintype nf] [F
   exact tendsto_zero_of_quadratic_constraint _ _ _ W hP hV hR
     (fun t ht => hasDerivWithinAt_error A G H C J L K f (hx t ht) (hz t ht)) hf
 
--- The source's Theorem 1: under the bound (13) along the solution, the Riccati inequality (17)
+-- The source's Theorem 1, for positive semidefinite `P` (the source's positive definite `P` is
+-- the special case): under the bound (13) along the solution, the Riccati inequality (17)
 -- gives `e(t) → 0`.
 theorem tendsto_error_of_lipschitz [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] [DecidableEq nk] {A : Matrix nx nx ℝ} {G : Matrix nx nf ℝ}
     {H : Matrix nk nx ℝ} {C : Matrix ny nx ℝ} {J L : Matrix nx ny ℝ} {K : Matrix nk ny ℝ}
-    {f : (nk → ℝ) → nf → ℝ} {P : Matrix nx nx ℝ} {ℓ : ℝ} {x z : ℝ → nx → ℝ} (hP : P.PosDef)
+    {f : (nk → ℝ) → nf → ℝ} {P : Matrix nx nx ℝ} {ℓ : ℝ} {x z : ℝ → nx → ℝ} (hP : P.PosSemidef)
     (hR : (-riccatiMatrix A G H C J L K P 1 (ℓ ^ 2 • 1)).PosDef)
     (hx : IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0))
     (hz : IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0))
@@ -473,17 +537,17 @@ private theorem posDef_fromBlocks_of_schur {m p : Type*} [Finite m] [Fintype p] 
       exact hS.dotProduct_mulVec_pos h₁
     linarith
 
--- With `J = P⁻¹ S` and `L = P⁻¹ R`, the Riccati matrix is `X + Xᵀ + T V⁻¹ Tᵀ + Γᵀ W Γ` with
--- `X = P A - R C A - S C`, `T = (P - R C) G` and `Γ = H - K C`.
+-- With `J = P⁻¹ S` and `L = P⁻¹ R` for a symmetric invertible `P`, the Riccati matrix is
+-- `X + Xᵀ + T V⁻¹ Tᵀ + Γᵀ W Γ` with `X = P A - R C A - S C`, `T = (P - R C) G` and `Γ = H - K C`.
 theorem riccatiMatrix_inv_mul [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] (A : Matrix nx nx ℝ) (G : Matrix nx nf ℝ)
     (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) (K : Matrix nk ny ℝ) (R S : Matrix nx ny ℝ)
-    {P : Matrix nx nx ℝ} (V : Matrix nf nf ℝ) (W : Matrix nk nk ℝ) (hP : P.PosDef) :
+    {P : Matrix nx nx ℝ} (V : Matrix nf nf ℝ) (W : Matrix nk nk ℝ) (hPs : Pᵀ = P)
+    (hPu : IsUnit P) :
     riccatiMatrix A G H C (P⁻¹ * S) (P⁻¹ * R) K P V W =
       P * A - R * C * A - S * C + (P * A - R * C * A - S * C)ᵀ +
         (P - R * C) * G * V⁻¹ * (Gᵀ * (P - R * C)ᵀ) + (H - K * C)ᵀ * W * (H - K * C) := by
-  have hPs : Pᵀ = P := PosDef.transpose_eq hP
-  have hPP : P * P⁻¹ = 1 := mul_nonsing_inv P ((isUnit_iff_isUnit_det P).1 hP.isUnit)
+  have hPP : P * P⁻¹ = 1 := mul_nonsing_inv P ((isUnit_iff_isUnit_det P).1 hPu)
   have hPM : P * (A - P⁻¹ * R * C * A - P⁻¹ * S * C) = P * A - R * C * A - S * C := by
     simp only [Matrix.mul_sub, ← Matrix.mul_assoc, hPP, Matrix.one_mul]
   have hPN : P * (1 - P⁻¹ * R * C) = P - R * C := by
@@ -498,19 +562,20 @@ theorem riccatiMatrix_inv_mul [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk
   rw [riccatiMatrix, hMP, hPM, hassoc, hNP, hPN]
   abel
 
--- The source's Corollary 3.1: with `J = P⁻¹ S` and `L = P⁻¹ R`, the Riccati inequality with weights
+-- The source's Corollary 3.1, for a symmetric invertible `P` (the source's positive definite `P`
+-- is the special case): with `J = P⁻¹ S` and `L = P⁻¹ R`, the Riccati inequality with weights
 -- `V` and `W` holds iff the two linear matrix inequalities have a positive definite solution `Q`.
 theorem neg_riccatiMatrix_inv_mul_posDef_iff [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] [DecidableEq nk] (A : Matrix nx nx ℝ) (G : Matrix nx nf ℝ)
     (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) (K : Matrix nk ny ℝ) (R S : Matrix nx ny ℝ)
-    {P : Matrix nx nx ℝ} {V : Matrix nf nf ℝ} {W : Matrix nk nk ℝ} (hP : P.PosDef)
-    (hV : V.PosDef) (hW : W.PosDef) :
+    {P : Matrix nx nx ℝ} {V : Matrix nf nf ℝ} {W : Matrix nk nk ℝ} (hPs : Pᵀ = P)
+    (hPu : IsUnit P) (hV : V.PosDef) (hW : W.PosDef) :
     (-riccatiMatrix A G H C (P⁻¹ * S) (P⁻¹ * R) K P V W).PosDef ↔
       ∃ Q : Matrix nx nx ℝ, Q.PosDef ∧
         (-fromBlocks (P * A - R * C * A - S * C + (P * A - R * C * A - S * C)ᵀ + Q)
           ((P - R * C) * G) (Gᵀ * (P - R * C)ᵀ) (-V)).PosDef ∧
         (-fromBlocks (-Q) (H - K * C)ᵀ (H - K * C) (-W⁻¹)).PosSemidef := by
-  rw [riccatiMatrix_inv_mul A G H C K R S V W hP]
+  rw [riccatiMatrix_inv_mul A G H C K R S V W hPs hPu]
   set X := P * A - R * C * A - S * C with hX
   set T := (P - R * C) * G with hT
   set Γ := H - K * C with hΓ
@@ -574,38 +639,44 @@ theorem exists_neg_riccatiMatrix_posDef_iff [Fintype nx] [Fintype ny] [Fintype n
     have hJ : P⁻¹ * (P * J) = J := by rw [← Matrix.mul_assoc, hPP, Matrix.one_mul]
     have hL : P⁻¹ * (P * L) = L := by rw [← Matrix.mul_assoc, hPP, Matrix.one_mul]
     obtain ⟨Q, hQ, h₁, h₂⟩ :=
-      (neg_riccatiMatrix_inv_mul_posDef_iff A G H C K (P * L) (P * J) hP hV hW).1
+      (neg_riccatiMatrix_inv_mul_posDef_iff A G H C K (P * L) (P * J) (PosDef.transpose_eq hP)
+        hP.isUnit hV hW).1
         (by rwa [hJ, hL])
     exact ⟨P, Q, K, P * L, P * J, hP, hQ, h₁, h₂⟩
   · rintro ⟨P, Q, K, R, S, hP, hQ, h₁, h₂⟩
     exact ⟨P, P⁻¹ * S, P⁻¹ * R, K, hP,
-      (neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S hP hV hW).2 ⟨Q, hQ, h₁, h₂⟩⟩
+      (neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S (PosDef.transpose_eq hP) hP.isUnit hV
+        hW).2 ⟨Q, hQ, h₁, h₂⟩⟩
 
--- `(ℓ² 1)⁻¹ = ℓ⁻² 1` for `ℓ ≠ 0`.
-private theorem inv_sq_smul_one {n : Type*} [Fintype n] [DecidableEq n] {ℓ : ℝ} (hℓ : ℓ ≠ 0) :
+-- `(ℓ² 1)⁻¹ = ℓ⁻² 1` (at `ℓ = 0` both sides are `0`).
+private theorem inv_sq_smul_one {n : Type*} [Fintype n] [DecidableEq n] {ℓ : ℝ} :
     (ℓ ^ 2 • (1 : Matrix n n ℝ))⁻¹ = (ℓ ^ 2)⁻¹ • 1 := by
+  rcases eq_or_ne ℓ 0 with rfl | hℓ
+  · simp
   apply Matrix.inv_eq_left_inv
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
     inv_mul_cancel₀ (pow_ne_zero 2 hℓ), one_smul]
 
--- The source's Corollary 1.1: Corollary 3.1 with `V = 1` and `W = ℓ² 1`.
+-- The source's Corollary 1.1, for `ℓ ≠ 0` and a symmetric invertible `P` (the source's `ℓ > 0`
+-- and positive definite `P` are the special case): Corollary 3.1 with `V = 1` and `W = ℓ² 1`.
 theorem neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff [Fintype nx] [Fintype ny] [Fintype nf]
     [Fintype nk] [DecidableEq nx] [DecidableEq nf] [DecidableEq nk] (A : Matrix nx nx ℝ)
     (G : Matrix nx nf ℝ) (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) (K : Matrix nk ny ℝ)
-    (R S : Matrix nx ny ℝ) {P : Matrix nx nx ℝ} {ℓ : ℝ} (hP : P.PosDef) (hℓ : 0 < ℓ) :
+    (R S : Matrix nx ny ℝ) {P : Matrix nx nx ℝ} {ℓ : ℝ} (hPs : Pᵀ = P) (hPu : IsUnit P)
+    (hℓ : ℓ ≠ 0) :
     (-riccatiMatrix A G H C (P⁻¹ * S) (P⁻¹ * R) K P 1 (ℓ ^ 2 • 1)).PosDef ↔
       ∃ Q : Matrix nx nx ℝ, Q.PosDef ∧
         (-fromBlocks (P * A - R * C * A - S * C + (P * A - R * C * A - S * C)ᵀ + Q)
           ((P - R * C) * G) (Gᵀ * (P - R * C)ᵀ) (-1)).PosDef ∧
         (-fromBlocks (-Q) (H - K * C)ᵀ (H - K * C) (-((ℓ ^ 2)⁻¹ • 1))).PosSemidef := by
-  have h := neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S hP PosDef.one
-    (PosDef.one.smul (pow_pos hℓ 2))
-  rwa [inv_sq_smul_one hℓ.ne'] at h
+  have h := neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S hPs hPu PosDef.one
+    (PosDef.one.smul ((pow_pos (abs_pos.2 hℓ) 2).trans_eq (sq_abs ℓ)))
+  rwa [inv_sq_smul_one] at h
 
--- The feasibility form of Corollary 1.1.
+-- The feasibility form of Corollary 1.1, for `ℓ ≠ 0` (the source's `ℓ > 0` is the special case).
 theorem exists_neg_riccatiMatrix_one_smul_one_posDef_iff [Fintype nx] [Fintype ny] [Fintype nf]
     [Fintype nk] [DecidableEq nx] [DecidableEq nf] [DecidableEq nk] (A : Matrix nx nx ℝ)
-    (G : Matrix nx nf ℝ) (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) :
+    (G : Matrix nx nf ℝ) (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) {ℓ : ℝ} (hℓ : ℓ ≠ 0) :
     (∃ (P : Matrix nx nx ℝ) (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ),
         P.PosDef ∧ (-riccatiMatrix A G H C J L K P 1 (ℓ ^ 2 • 1)).PosDef) ↔
       ∃ (P Q : Matrix nx nx ℝ) (K : Matrix nk ny ℝ) (R S : Matrix nx ny ℝ), P.PosDef ∧ Q.PosDef ∧
@@ -613,8 +684,9 @@ theorem exists_neg_riccatiMatrix_one_smul_one_posDef_iff [Fintype nx] [Fintype n
           ((P - R * C) * G) (Gᵀ * (P - R * C)ᵀ) (-1)).PosDef ∧
         (-fromBlocks (-Q) (H - K * C)ᵀ (H - K * C) (-((ℓ ^ 2)⁻¹ • 1))).PosSemidef := by
   have h := exists_neg_riccatiMatrix_posDef_iff A G H C (V := 1) PosDef.one
-    (PosDef.one.smul (pow_pos hℓ 2) : (ℓ ^ 2 • (1 : Matrix nk nk ℝ)).PosDef)
-  rwa [inv_sq_smul_one hℓ.ne'] at h
+    (PosDef.one.smul ((pow_pos (abs_pos.2 hℓ) 2).trans_eq (sq_abs ℓ)) :
+      (ℓ ^ 2 • (1 : Matrix nk nk ℝ)).PosDef)
+  rwa [inv_sq_smul_one] at h
 
 /-! ### The observer theorem -/
 
@@ -633,25 +705,31 @@ measured output `y = C x`, and `z` a solution on `[0, ∞)` of the observer
    `ξ ∈ X`, then `‖f(H x) - f(v)‖² ≤ ℓ² ‖(H - K C) (x - x̂)‖²`, the source's bound (13).
 4. `riccatiMatrix A G H C J L K P 1 (ℓ² 1)` is
    `Mᵀ P + P M + P N G Gᵀ Nᵀ P + ℓ² (H - K C)ᵀ (H - K C)`.
-5. (Theorem 1) If `P` is positive definite, this matrix is negative definite and
-   `‖f(H x(t)) - f(v(t))‖² ≤ ℓ² ‖(H - K C) e(t)‖²` for all `t ≥ 0`, then `e(t) → 0`.
-6. (Corollary 1.1) For `ℓ > 0`, positive definite `P` and any `K`, `R`, `S`, the matrix of 4 with
-   `J = P⁻¹ S` and `L = P⁻¹ R` is negative definite iff some positive definite `Q` satisfies
+5. (Theorem 1) If `P` is positive semidefinite, this matrix is negative definite and
+   `‖f(H x(t)) - f(v(t))‖² ≤ ℓ² ‖(H - K C) e(t)‖²` for all `t ≥ 0`, then `e(t) → 0`. The source
+   takes `P` positive definite, a special case.
+6. (Corollary 1.1) For `ℓ ≠ 0`, symmetric invertible `P` and any `K`, `R`, `S`, the matrix of 4
+   with `J = P⁻¹ S` and `L = P⁻¹ R` is negative definite iff some positive definite `Q` satisfies
    `[[sym(P A - R C A - S C) + Q, (P - R C) G], [Gᵀ (P - R C)ᵀ, -1]] ≺ 0` and
-   `[[-Q, (H - K C)ᵀ], [H - K C, -ℓ⁻² 1]] ⪯ 0`, where `sym(Z) = Z + Zᵀ`.
-7. (Corollary 1.1) For `ℓ > 0`, some positive definite `P` and gains `J`, `L`, `K` make the matrix
+   `[[-Q, (H - K C)ᵀ], [H - K C, -ℓ⁻² 1]] ⪯ 0`, where `sym(Z) = Z + Zᵀ`. The source takes `ℓ > 0`
+   and `P` positive definite, a special case.
+7. (Corollary 1.1) For `ℓ ≠ 0`, some positive definite `P` and gains `J`, `L`, `K` make the matrix
    of 4 negative definite iff some `P`, `Q` positive definite and `K`, `R`, `S` satisfy the two
-   inequalities of 6.
+   inequalities of 6. The source takes `ℓ > 0`, a special case.
 8. If `‖f(H a) - f(H b)‖_V² ≤ ‖H (a - b)‖_W²` for all `a, b ∈ X`, `x ∈ X` and `v = H ξ` with
    `ξ ∈ X`, then `‖f(H x) - f(v)‖_V² ≤ ‖(H - K C) (x - x̂)‖_W²`.
-9. (Theorem 3) If `V`, `W` and `P` are positive definite, `riccatiMatrix A G H C J L K P V W`,
-   that is `Mᵀ P + P M + P N G V⁻¹ Gᵀ Nᵀ P + (H - K C)ᵀ W (H - K C)`, is negative definite and
-   `‖f(H x(t)) - f(v(t))‖_V² ≤ ‖(H - K C) e(t)‖_W²` for all `t ≥ 0`, then `e(t) → 0`.
-10. (Corollary 3.1) For positive definite `V`, `W`, `P` and any `K`, `R`, `S`, the matrix of 9
-    with `J = P⁻¹ S` and `L = P⁻¹ R` is negative definite iff some positive definite `Q` satisfies
-    the inequalities of 6 with `-1` replaced by `-V` and `-ℓ⁻² 1` by `-W⁻¹`.
+9. (Theorem 3) If `V` is positive definite, `P` is positive semidefinite,
+   `riccatiMatrix A G H C J L K P V W`, that is
+   `Mᵀ P + P M + P N G V⁻¹ Gᵀ Nᵀ P + (H - K C)ᵀ W (H - K C)`, is negative definite and
+   `‖f(H x(t)) - f(v(t))‖_V² ≤ ‖(H - K C) e(t)‖_W²` for all `t ≥ 0`, then `e(t) → 0`; `W` is any
+   square matrix. The source takes `V`, `W` and `P` positive definite, a special case.
+10. (Corollary 3.1) For positive definite `V`, `W`, symmetric invertible `P` and any `K`, `R`,
+    `S`, the matrix of 9 with `J = P⁻¹ S` and `L = P⁻¹ R` is negative definite iff some positive
+    definite `Q` satisfies the inequalities of 6 with `-1` replaced by `-V` and `-ℓ⁻² 1` by
+    `-W⁻¹`. The source takes `P` positive definite, a special case.
 11. (Corollary 3.1) For positive definite `V` and `W`, some positive definite `P` and gains make
-    the matrix of 9 negative definite iff the inequalities of 10 are feasible. -/
+    the matrix of 9 negative definite iff the inequalities of 10 are feasible with positive
+    definite `P` and `Q`. -/
 theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] [DecidableEq nk] (A : Matrix nx nx ℝ) (G : Matrix nx nf ℝ)
     (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) (f : (nk → ℝ) → nf → ℝ) :
@@ -678,7 +756,7 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
           P * (1 - L * C) * G * Gᵀ * (1 - L * C)ᵀ * P + ℓ ^ 2 • ((H - K * C)ᵀ * (H - K * C))) ∧
     (∀ (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ) (P : Matrix nx nx ℝ) (ℓ : ℝ)
         (x z : ℝ → nx → ℝ),
-      P.PosDef → (-riccatiMatrix A G H C J L K P 1 (ℓ ^ 2 • 1)).PosDef →
+      P.PosSemidef → (-riccatiMatrix A G H C J L K P 1 (ℓ ^ 2 • 1)).PosDef →
       IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0) →
       IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0) →
       (∀ t, 0 ≤ t →
@@ -688,13 +766,13 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
             ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))))) →
       Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0)) ∧
     (∀ (ℓ : ℝ) (P : Matrix nx nx ℝ) (K : Matrix nk ny ℝ) (R S : Matrix nx ny ℝ),
-      0 < ℓ → P.PosDef →
+      ℓ ≠ 0 → Pᵀ = P → IsUnit P →
       ((-riccatiMatrix A G H C (P⁻¹ * S) (P⁻¹ * R) K P 1 (ℓ ^ 2 • 1)).PosDef ↔
         ∃ Q : Matrix nx nx ℝ, Q.PosDef ∧
           (-fromBlocks (P * A - R * C * A - S * C + (P * A - R * C * A - S * C)ᵀ + Q)
             ((P - R * C) * G) (Gᵀ * (P - R * C)ᵀ) (-1)).PosDef ∧
           (-fromBlocks (-Q) (H - K * C)ᵀ (H - K * C) (-((ℓ ^ 2)⁻¹ • 1))).PosSemidef)) ∧
-    (∀ ℓ : ℝ, 0 < ℓ →
+    (∀ ℓ : ℝ, ℓ ≠ 0 →
       ((∃ (P : Matrix nx nx ℝ) (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ),
           P.PosDef ∧ (-riccatiMatrix A G H C J L K P 1 (ℓ ^ 2 • 1)).PosDef) ↔
         ∃ (P Q : Matrix nx nx ℝ) (K : Matrix nk ny ℝ) (R S : Matrix nx ny ℝ),
@@ -713,7 +791,7 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
           (W *ᵥ ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))))) ∧
     (∀ (V : Matrix nf nf ℝ) (W : Matrix nk nk ℝ) (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ)
         (P : Matrix nx nx ℝ) (x z : ℝ → nx → ℝ),
-      V.PosDef → W.PosDef → P.PosDef → (-riccatiMatrix A G H C J L K P V W).PosDef →
+      V.PosDef → P.PosSemidef → (-riccatiMatrix A G H C J L K P V W).PosDef →
       IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0) →
       IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0) →
       (∀ t, 0 ≤ t →
@@ -724,7 +802,7 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
       Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0)) ∧
     (∀ (V : Matrix nf nf ℝ) (W : Matrix nk nk ℝ) (P : Matrix nx nx ℝ) (K : Matrix nk ny ℝ)
         (R S : Matrix nx ny ℝ),
-      V.PosDef → W.PosDef → P.PosDef →
+      V.PosDef → W.PosDef → Pᵀ = P → IsUnit P →
       ((-riccatiMatrix A G H C (P⁻¹ * S) (P⁻¹ * R) K P V W).PosDef ↔
         ∃ Q : Matrix nx nx ℝ, Q.PosDef ∧
           (-fromBlocks (P * A - R * C * A - S * C + (P * A - R * C * A - S * C)ᵀ + Q)
@@ -743,11 +821,13 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
     fun _ _ _ _ _ _ _ hLip hx hξ hv => lipschitz_bound_of_mem hLip hx hξ hv,
     fun J L K P ℓ => riccatiMatrix_one_smul_one A G H C J L K P ℓ,
     fun _ _ _ _ _ _ _ hP hR hx hz hf => tendsto_error_of_lipschitz hP hR hx hz hf,
-    fun _ _ K R S hℓ hP => neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff A G H C K R S hP hℓ,
+    fun _ _ K R S hℓ hPs hPu =>
+      neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff A G H C K R S hPs hPu hℓ,
     fun _ hℓ => exists_neg_riccatiMatrix_one_smul_one_posDef_iff A G H C hℓ,
     fun _ _ _ _ _ _ _ _ hLip hx hξ hv => weighted_bound_of_mem hLip hx hξ hv,
-    fun _ _ _ _ _ _ _ _ hV _ hP hR hx hz hf => tendsto_error_of_riccatiMatrix hP hV hR hx hz hf,
-    fun _ _ _ K R S hV hW hP => neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S hP hV hW,
+    fun _ _ _ _ _ _ _ _ hV hP hR hx hz hf => tendsto_error_of_riccatiMatrix hP hV hR hx hz hf,
+    fun _ _ _ K R S hV hW hPs hPu =>
+      neg_riccatiMatrix_inv_mul_posDef_iff A G H C K R S hPs hPu hV hW,
     fun _ _ hV hW => exists_neg_riccatiMatrix_posDef_iff A G H C hV hW⟩
 
 end MathlibExt.Analysis.Control.RiccatiObserver

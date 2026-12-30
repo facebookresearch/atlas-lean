@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.MinimumCoverSetSizeAtMostThreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -45,8 +46,7 @@ numbers below `n`.
 * `minimumCoverSetSizeAtMostThree_mem_NP`: MINIMUM COVER with sets of size at most 3 belongs to
   NP.
 
-The normalizing scan (`natStep`, `natFinish`, `scan_nat_aux` and `scan_nat`),
-`bitDecode_list_iff` and `countCheck_frames` are copied from the private declarations of the same
+`bitDecode_list_iff` and `countCheck_frames` are copied from the declarations of the same
 names in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `countCheck_natMap` is adapted
 from its `canon_iff`. The decoding and polynomial-time frame of the verifier (`verify` and its
 three decoding lemmas, `polyVerify`, `decodeNat_eq_of_decode`, `size_decodeNat_le` and the proof
@@ -62,8 +62,8 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
 open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyPair)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair)
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open SetCover (SetCoverInstance SetCoverFeasible)
@@ -181,26 +181,7 @@ private theorem check_complete {i : SetCoverInstance} (hw : WellFormed i)
 
 /-! ### Scans that normalize numbers -/
 
-/-- Copies the bits of a payload, remembering the last one. -/
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-/-- Appends `true` after a final `false`, which normalizes a binary payload. -/
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
+open KAnonymity (natStep natFinish) in
 /-- The numbers of a raw list of numbers, normalized. -/
 private def natMap : List Bool → List Bool := frameMap natStep natFinish none
 
@@ -228,7 +209,7 @@ private theorem natMap_eq {R : List Bool} {as : List ℕ} (h : bitDecode R = som
   obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.1 h
   rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs, natMap, frameMap_frames,
     Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
-  simp only [scan_nat]
+  simp only [KAnonymity.scan_nat]
 
 private theorem countCheck_frames (dir : Bool) (L : List (List Bool)) (u : List Bool) :
     countCheck dir (L.map delimit).flatten u =

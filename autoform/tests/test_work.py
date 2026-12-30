@@ -779,24 +779,6 @@ def test_open_work_list_names_the_policy_even_when_nothing_is_ready(tmp_path: Pa
     )
 
 
-def test_informal_links_leave_the_assumption_contract_unchanged(tmp_path: Path) -> None:
-    project = _policy_project(tmp_path, "allowed")
-    before = work_module.assumption_contract(project).as_dict()
-    # Counted, prove's link would let it reach the open theorem; base's closes a
-    # cycle through the open theorem, which check only warns about.
-    for name, target in (("prove.md", "open.md"), ("corollary.md", "open.md"), ("base.md", "uses.md")):
-        path = project / "blueprint/roadmap/chapter" / name
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text + f"\n## Informally uses\n\n- [link]({target})\n", encoding="utf-8")
-
-    after = work_module.assumption_contract(project).as_dict()
-
-    assert after["source_revision"] != before["source_revision"]
-    assert {**after, "source_revision": None} == {**before, "source_revision": None}
-    _edit(project, "prove.md", "## Informally uses", "## Proof depends on")
-    assert work_module.assumption_contract(project).as_dict()["articles"] != before["articles"]
-
-
 def test_work_flags_a_retracted_article_as_a_revision(tmp_path: Path, capsys) -> None:
     project = _policy_project(tmp_path, "allowed")
     _edit(project, "open.md", "statement: formalized\n", "statement: retracted\n")
@@ -819,3 +801,14 @@ def test_work_flags_a_retracted_article_as_a_revision(tmp_path: Path, capsys) ->
         assert cli.main(["work", "context", selector, str(project)]) == 0
         context = capsys.readouterr().out.splitlines()
         assert ("Revision: the statement was retracted" in context) is flagged
+
+
+def test_task_is_the_work_commands_new_name(tmp_path: Path, capsys) -> None:
+    # `autoform task list|nodes|context` are `work`'s commands, which ci.yml still runs by their old name.
+    project = _project(tmp_path)
+    for action in (["list"], ["nodes"], ["context", "chapter/prove"]):
+        for flags in ([], ["--json"]):
+            assert cli.main(["work", *action, str(project), *flags]) == 0
+            old = capsys.readouterr()
+            assert cli.main(["task", *action, str(project), *flags]) == 0
+            assert capsys.readouterr() == old

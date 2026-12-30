@@ -10,6 +10,8 @@ module
 
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 
+import MathlibExt.NumberTheory.Padics.PrimeDivisorsOfValues
+
 import Mathlib.Algebra.AlgebraicCard
 import Mathlib.Algebra.Group.Commute.Defs
 import Mathlib.Algebra.MvPolynomial.Cardinal
@@ -538,133 +540,6 @@ private theorem cassels_integral_model {K : Type*} [Field K] [CharZero K]
   refine ⟨q, hq, G, hGmonic, ?_, A, B, Delta, hDelta, hBezout, hdenZ⟩
   simpa only [f] using hGmap
 
-/-- Schur's prime-divisor argument: a nonconstant integer polynomial takes
-a value divisible by a prime `≥ 3` not dividing a given nonzero integer. -/
-private theorem cassels_schur (g : Polynomial ℤ) (M₀ : ℤ)
-    (hdeg : 1 ≤ g.natDegree) (hM : M₀ ≠ 0) :
-    ∃ (p : ℕ) (b : ℤ), p.Prime ∧ 3 ≤ p ∧ ¬ ((p : ℤ) ∣ M₀) ∧ ((p : ℤ) ∣ g.eval b) := by
-  classical
-  set L : ℕ := max 3 M₀.natAbs with hL
-  have hL3 : 3 ≤ L := le_max_left _ _
-  have hLM : M₀.natAbs ≤ L := le_max_right _ _
-  have hMpos : 0 < M₀.natAbs := Int.natAbs_pos.mpr hM
-  have hbig : ∀ q : ℕ, q.Prime → L < q → ¬ ((q : ℤ) ∣ M₀) := by
-    intro q hq hqL hdvd
-    have h2 : ((q : ℤ)) ∣ ((M₀.natAbs : ℕ) : ℤ) := Int.dvd_natAbs.mpr hdvd
-    have h1 : q ∣ M₀.natAbs := Int.natCast_dvd_natCast.mp h2
-    have hle : q ≤ M₀.natAbs := Nat.le_of_dvd hMpos h1
-    omega
-  have hbig3 : ∀ q : ℕ, q.Prime → L < q → 3 ≤ q := by
-    intro q _ hqL
-    exact le_trans hL3 (le_of_lt hqL)
-  by_cases h0 : g.eval 0 = 0
-  · obtain ⟨q, hqL, hqP⟩ := Nat.exists_infinite_primes (L + 1)
-    have hLt : L < q := by omega
-    refine ⟨q, 0, hqP, hbig3 q hqP hLt, hbig q hqP hLt, ?_⟩
-    rw [h0]
-    exact dvd_zero _
-  · set c : ℤ := g.eval 0 with hc
-    set M : ℕ := Nat.factorial L with hMdef
-    have hMne : (M : ℤ) ≠ 0 := by
-      rw [hMdef]
-      exact_mod_cast Nat.factorial_ne_zero L
-    have hcM : c * (M : ℤ) ≠ 0 := mul_ne_zero h0 hMne
-    set ℓ : Polynomial ℤ := Polynomial.C (c * (M : ℤ)) * Polynomial.X with hℓ
-    have hℓdeg : ℓ.natDegree = 1 := by
-      rw [hℓ, ← pow_one Polynomial.X]
-      exact Polynomial.natDegree_C_mul_X_pow 1 _ hcM
-    set h : Polynomial ℤ := g.comp ℓ with hh
-    have hhdeg : h.natDegree = g.natDegree := by
-      rw [hh, Polynomial.natDegree_comp, hℓdeg, mul_one]
-    have hne1 : h - Polynomial.C c ≠ 0 := by
-      intro hcon
-      have heq : h = Polynomial.C c := sub_eq_zero.mp hcon
-      rw [heq, Polynomial.natDegree_C] at hhdeg
-      omega
-    have hne2 : h - Polynomial.C (-c) ≠ 0 := by
-      intro hcon
-      have heq : h = Polynomial.C (-c) := sub_eq_zero.mp hcon
-      rw [heq, Polynomial.natDegree_C] at hhdeg
-      omega
-    have hfin : Set.Finite ({y | (h - Polynomial.C c).eval y = 0} ∪
-        {y | (h - Polynomial.C (-c)).eval y = 0}) :=
-      (Polynomial.finite_setOfPred_isRoot hne1).union
-        (Polynomial.finite_setOfPred_isRoot hne2)
-    obtain ⟨y, -, hyS⟩ := Set.infinite_univ.exists_notMem_finset hfin.toFinset
-    rw [Set.Finite.mem_toFinset] at hyS
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or] at hyS
-    obtain ⟨hy1, hy2⟩ := hyS
-    have hhy : h.eval y = g.eval (c * (M : ℤ) * y) := by
-      rw [hh, Polynomial.eval_comp]
-      congr 1
-      simp [hℓ]
-    have hv1 : g.eval (c * (M : ℤ) * y) ≠ c := by
-      intro hcon
-      apply hy1
-      rw [Polynomial.eval_sub, Polynomial.eval_C, hhy, hcon, sub_self]
-    have hv2 : g.eval (c * (M : ℤ) * y) ≠ -c := by
-      intro hcon
-      apply hy2
-      rw [Polynomial.eval_sub, Polynomial.eval_C, hhy, hcon, sub_self]
-    have hdvd : c * (M : ℤ) * y ∣ g.eval (c * (M : ℤ) * y) - c := by
-      have hd := Polynomial.sub_dvd_eval_sub (c * (M : ℤ) * y) 0 g
-      rwa [sub_zero, ← hc] at hd
-    obtain ⟨k, hk⟩ := hdvd
-    set v : ℤ := g.eval (c * (M : ℤ) * y) with hv
-    set w : ℤ := 1 + (M : ℤ) * (y * k) with hw
-    have hvw : v = c * w := by
-      rw [hv, hw]
-      linear_combination hk
-    by_cases hv0 : v = 0
-    · obtain ⟨q, hqL, hqP⟩ := Nat.exists_infinite_primes (L + 1)
-      have hLt : L < q := by omega
-      refine ⟨q, c * (M : ℤ) * y, hqP, hbig3 q hqP hLt, hbig q hqP hLt, ?_⟩
-      rw [← hv, hv0]
-      exact dvd_zero _
-    · have hw0 : w ≠ 0 := by
-        intro hcon
-        apply hv0
-        rw [hvw, hcon, mul_zero]
-      have hw1 : w ≠ 1 := by
-        intro hcon
-        apply hv1
-        rw [hvw, hcon, mul_one]
-      have hwm1 : w ≠ -1 := by
-        intro hcon
-        apply hv2
-        rw [hvw, hcon, mul_neg, mul_one]
-      have hwabs1 : w.natAbs ≠ 1 := by
-        rintro hcon
-        have hcast : ((w.natAbs : ℕ) : ℤ) = 1 := by exact_mod_cast hcon
-        rw [Int.natCast_natAbs] at hcast
-        have hsq : w ^ 2 = 1 := by
-          have h2 := congrArg (· ^ 2) hcast
-          rwa [sq_abs, one_pow] at h2
-        rw [sq_eq_one_iff] at hsq
-        rcases hsq with h | h
-        · exact absurd h hw1
-        · exact absurd h hwm1
-      obtain ⟨q, hqP, hqdvd⟩ := Nat.exists_prime_and_dvd hwabs1
-      have hqw : ((q : ℤ)) ∣ w :=
-        Int.natAbs_dvd_natAbs.mp (by rwa [Int.natAbs_natCast])
-      have hqv : ((q : ℤ)) ∣ v := by
-        rw [hvw]
-        exact dvd_mul_of_dvd_right hqw c
-      have hqL : L < q := by
-        by_contra hcon
-        have hcon' : q ≤ L := le_of_not_gt hcon
-        have hq0 : 0 < q := hqP.pos
-        have hqM : q ∣ M := by
-          rw [hMdef]
-          exact Nat.dvd_factorial hq0 hcon'
-        have hqdvdM : ((q : ℤ)) ∣ (M : ℤ) := Int.natCast_dvd_natCast.mpr hqM
-        have hsub := dvd_sub hqw (dvd_mul_of_dvd_left hqdvdM (y * k))
-        rw [hw, add_sub_cancel_right] at hsub
-        have hq1 : q ∣ 1 := Int.natCast_dvd_natCast.mp (by exact_mod_cast hsub)
-        exact hqP.ne_one (Nat.dvd_one.mp hq1)
-      refine ⟨q, c * (M : ℤ) * y, hqP, hbig3 q hqP hqL, hbig q hqP hqL, ?_⟩
-      rwa [← hv]
-
 /-- The subalgebra generated by finitely many `p`-adic numbers is countable. -/
 private theorem cassels_adjoin_countable (p : ℕ) [Fact p.Prime] (d : ℕ)
     (τ : Fin d → ℚ_[p]) :
@@ -1084,8 +959,10 @@ public theorem exists_injective_ringHom_closure_padicInt {K : Type*} [Field K] [
     exact minpoly.natDegree_pos htheta
   have hM : evZ Delta * evZ q ≠ 0 := by
     simpa only [map_mul] using ha
-  obtain ⟨p, b, hp, hp3, hpM, hpg⟩ :=
-    cassels_schur g (evZ Delta * evZ q) hgpos hM
+  obtain ⟨p, b, hp, havoid, hpg⟩ := g.exists_prime_dvd_eval_avoiding
+    (Nat.ne_of_gt hgpos) (2 * (evZ Delta * evZ q)) (mul_ne_zero two_ne_zero hM)
+  have hpM : ¬ (p : ℤ) ∣ evZ Delta * evZ q := fun h => havoid (h.mul_left 2)
+  have hp3 : 3 ≤ p := hp.two_le.lt_of_ne' fun h => havoid (by simp [h])
   let _ : Fact p.Prime := ⟨hp⟩
   obtain ⟨tau, htau, htauClose⟩ := cassels_transcendental_tuple p d a
   have htauNorm : ∀ i, ‖tau i‖ ≤ 1 := by

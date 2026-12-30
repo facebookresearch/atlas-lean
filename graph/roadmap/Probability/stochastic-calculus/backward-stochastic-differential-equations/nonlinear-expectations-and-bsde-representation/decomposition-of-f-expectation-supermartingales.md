@@ -14,7 +14,7 @@ Let $B$ be a Brownian motion with augmented filtration $(\mathcal{F}_t)_{0 \le t
 ## Proof depends on
 
 - [Conditional F-expectations are time-consistent and monotone](conditional-f-expectations-are-time-consistent-and-monotone.md): time consistency and monotonicity of conditional $\mathcal{E}$-expectations.
-- [Backward equations for F-expectations](backward-equations-for-f-expectations.md): existence, uniqueness and continuity of the penalized equations.
+- [Existence and uniqueness for backward equations under F-expectations](existence-and-uniqueness-for-backward-equations-under-f-expectations.md): existence, uniqueness and continuity of the penalized solutions.
 - [Penalized equations stay below a supermartingale and increase](penalized-equations-stay-below-a-supermartingale-and-increase.md): $y^{(n)} \le y^{(n+1)} \le Y$.
 - [F-expectation martingales solve dominated backward equations](f-expectation-martingales-solve-dominated-backward-equations.md): the pairs $(g^{(n)}, z^{(n)})$ with $|g^{(n)} - g^{(m)}| \le \mu |z^{(n)} - z^{(m)}|$.
 - [Uniform bounds for penalized equations](uniform-bounds-for-penalized-equations.md): the $L^2$ bounds uniform in $n$.

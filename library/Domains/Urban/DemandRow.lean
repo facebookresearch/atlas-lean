@@ -62,10 +62,8 @@ theorem normalizedDemand_nonneg {ι : Type*} (O : ℝ) (w : ι → ℝ) (s : Fin
 /-- With `O ≥ 0` and nonnegative weights of positive sum on `s`, the normalized row has exact total
 `O`. -/
 theorem normalizedDemand_sum {ι : Type*} (O : ℝ) (w : ι → ℝ) (s : Finset ι)
-    (hO : 0 ≤ O) (hw : ∀ i : ι, i ∈ s → 0 ≤ w i) (hsum : 0 < ∑ j ∈ s, w j) :
+    (hsum : 0 < ∑ j ∈ s, w j) :
     ∑ i ∈ s, normalizedDemand O w s i = O := by
-  have _ : 0 ≤ O := hO
-  have _ : ∀ i : ι, i ∈ s → 0 ≤ w i := hw
   have hS : (∑ j ∈ s, w j) ≠ 0 := ne_of_gt hsum
   unfold normalizedDemand
   rw [← Finset.sum_div, ← Finset.mul_sum]

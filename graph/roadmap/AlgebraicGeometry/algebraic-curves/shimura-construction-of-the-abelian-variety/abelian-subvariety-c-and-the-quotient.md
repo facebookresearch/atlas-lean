@@ -53,3 +53,7 @@ This node is still to be broken down. A good expansion states and links:
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1 (the abelian subvariety $C$, the stability of $C$ under
   $\mathfrak{K}_1 \cap \mathrm{End}(J)$, the homomorphism $\theta$ with $\nu \circ \rho'(a) = \theta(a) \circ \nu$, and
   $\nu \circ \xi_n = \theta(a_n) \circ \nu$); Theorem 1 (ii), p. 526 ("This implies especially $\theta(1) = id_A$").
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.7, from its start to the
+  remarks after Definition 1.44 (the abelian subvariety, its stability and rationality, the quotient and its
+  endomorphisms); §1.5, paragraph "Hecke operators" (the Hecke endomorphisms over $\mathbb{Q}$).

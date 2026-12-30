@@ -8,11 +8,14 @@ Let $S$ and $T$ be disjoint modal signatures, $\beta$ a formula in the $S$-langu
 
 ## Proof depends on
 
-None.
+- [Fusion of normal modal logics](fusion-of-normal-modal-logics.md)
+- [Axioms for a fusion of normal modal logics](axioms-for-a-fusion.md)
+- [Conservativity of the fusion of two consistent modal logics](conservativity-of-a-fusion.md)
 
 ## Expansion
 
-Link the independent-extension argument. For this assertion Thomason refers to his work on independent propositional modal logics.
+- Single-axiom presentation by $\beta\land\gamma$
+- The case of an inconsistent $\mathbf K_T\oplus\{\gamma\}$
 
 ## Sources
 

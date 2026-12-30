@@ -299,13 +299,13 @@ lemma trace_conjugate (M Q : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Qᵀ * Q = 1) :
 
 /-- `I₁` is invariant under orthogonal conjugation. -/
 lemma stressInvariant1_conjugate (σ Q : Matrix (Fin 3) (Fin 3) ℝ)
-    (h1Q : Qᵀ * Q = 1) (_h2Q : Q * Qᵀ = 1) :
+    (h1Q : Qᵀ * Q = 1) :
     stressInvariant1 (Q * σ * Qᵀ) = stressInvariant1 σ :=
   trace_conjugate σ Q h1Q
 
 /-- `I₂` is invariant under orthogonal conjugation. -/
 lemma stressInvariant2_conjugate (σ Q : Matrix (Fin 3) (Fin 3) ℝ)
-    (h1Q : Qᵀ * Q = 1) (_h2Q : Q * Qᵀ = 1) :
+    (h1Q : Qᵀ * Q = 1) :
     stressInvariant2 (Q * σ * Qᵀ) = stressInvariant2 σ := by
   have hQQ : (Q * σ * Qᵀ) * (Q * σ * Qᵀ) = Q * (σ * σ) * Qᵀ := by
     have e : ∀ X : Matrix (Fin 3) (Fin 3) ℝ, Qᵀ * (Q * X) = X := fun X => by
@@ -317,7 +317,7 @@ lemma stressInvariant2_conjugate (σ Q : Matrix (Fin 3) (Fin 3) ℝ)
 
 /-- `I₃` is invariant under orthogonal conjugation. -/
 lemma stressInvariant3_conjugate (σ Q : Matrix (Fin 3) (Fin 3) ℝ)
-    (h1Q : Qᵀ * Q = 1) (_h2Q : Q * Qᵀ = 1) :
+    (h1Q : Qᵀ * Q = 1) :
     stressInvariant3 (Q * σ * Qᵀ) = stressInvariant3 σ := by
   have hd : Q.det * Q.det = 1 := by
     have h := congrArg Matrix.det h1Q

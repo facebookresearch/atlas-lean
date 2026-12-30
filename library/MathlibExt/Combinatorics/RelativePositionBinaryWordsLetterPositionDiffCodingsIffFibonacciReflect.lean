@@ -99,360 +99,167 @@ private theorem coding_values {w : ℕ → Bool} (hw : BothLettersInfinite w)
   have h₁ := coding_head hw h₀ σb (fun n hn => (h n hn).2)
   have hb := coding_false_ne_one hw h₀ σb (fun n hn => (h n hn).2)
   have ha := coding_true_not_both_one hw h₀ σa (fun n hn => (h n hn).1)
-  have p₀ : letterPosition w false 1 = 0 := letterPosition_one_of_head h₀
-  have p₁ : letterPosition w true 1 = 1 := by
-    simpa [letterPosition, Nat.count_succ, *] using
-      Nat.nth_count (p := fun i => w i = true) h₁
+  -- The gap between occurrences of α with prefix counts n and n + 1 codes the letter w n.
+  have gap {α β : Bool} {i j n : ℕ} (hi : w i = α) (hj : w j = α) (hn : w n = β)
+      (hc : Nat.count (fun k => w k = α) i = n ∧ Nat.count (fun k => w k = α) j = n + 1) :
+      (if α then σa else σb) β = j - i := by
+    have hg : letterPosition w α (n + 1 + 1) - letterPosition w α (n + 1) =
+        (if α then σa else σb) (w n) := by
+      cases α
+      · exact (h (n + 1) (Nat.succ_pos n)).2
+      · exact (h (n + 1) (Nat.succ_pos n)).1
+    rw [← hn, ← hg, letterPosition_succ, letterPosition_succ, ← hc.2, ← hc.1,
+      Nat.nth_count hj, Nat.nth_count hi]
   cases h2 : w 2 with
   | false =>
-    have p2 : letterPosition w false 2 = 2 := by
-      simpa [letterPosition, Nat.count_succ, *] using
-        Nat.nth_count (p := fun i => w i = false) h2
-    have c2 : σb false = 2 := by
-      simpa [p₀, p2, h₀] using ((h 1 (by decide)).2).symm
+    have c2 : σb false = 2 := gap h₀ h2 h₀ (by simp [Nat.count_succ, *])
     cases h3 : w 3 with
     | false =>
-      have p3 : letterPosition w false 3 = 3 := by
-        simpa [letterPosition, Nat.count_succ, *] using
-          Nat.nth_count (p := fun i => w i = false) h3
-      have c3 : σb true = 1 := by
-        simpa [p2, p3, h₁] using ((h 2 (by decide)).2).symm
+      have c3 : σb true = 1 := gap h2 h3 h₁ (by simp [Nat.count_succ, *])
       cases h4 : w 4 with
       | false =>
-        have p4 : letterPosition w false 4 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = false) h4
-        have c4 : σb false = 1 := by
-          simpa [p3, p4, h2] using ((h 3 (by decide)).2).symm
+        have c4 : σb false = 1 := gap h3 h4 h2 (by simp [Nat.count_succ, *])
         omega
       | true =>
-        have p4 : letterPosition w true 2 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = true) h4
-        have c4 : σa false = 3 := by
-          simpa [p₁, p4, h₀] using ((h 1 (by decide)).1).symm
+        have c4 : σa false = 3 := gap h₁ h4 h₀ (by simp [Nat.count_succ, *])
         cases h5 : w 5 with
         | false =>
-          have p5 : letterPosition w false 4 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = false) h5
-          have c5 : σb false = 2 := by
-            simpa [p3, p5, h2] using ((h 3 (by decide)).2).symm
+          have c5 : σb false = 2 := gap h3 h5 h2 (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 5 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb false = 1 := by
-              simpa [p5, p6, h3] using ((h 4 (by decide)).2).symm
+            have c6 : σb false = 1 := gap h5 h6 h3 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 3 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa true = 2 := by
-              simpa [p4, p6, h₁] using ((h 2 (by decide)).1).symm
+            have c6 : σa true = 2 := gap h4 h6 h₁ (by simp [Nat.count_succ, *])
             omega
         | true =>
-          have p5 : letterPosition w true 3 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = true) h5
-          have c5 : σa true = 1 := by
-            simpa [p4, p5, h₁] using ((h 2 (by decide)).1).symm
+          have c5 : σa true = 1 := gap h4 h5 h₁ (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb false = 3 := by
-              simpa [p3, p6, h2] using ((h 3 (by decide)).2).symm
+            have c6 : σb false = 3 := gap h3 h6 h2 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa false = 1 := by
-              simpa [p5, p6, h2] using ((h 3 (by decide)).1).symm
+            have c6 : σa false = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
             omega
     | true =>
-      have p3 : letterPosition w true 2 = 3 := by
-        simpa [letterPosition, Nat.count_succ, *] using
-          Nat.nth_count (p := fun i => w i = true) h3
-      have c3 : σa false = 2 := by
-        simpa [p₁, p3, h₀] using ((h 1 (by decide)).1).symm
+      have c3 : σa false = 2 := gap h₁ h3 h₀ (by simp [Nat.count_succ, *])
       cases h4 : w 4 with
       | false =>
-        have p4 : letterPosition w false 3 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = false) h4
-        have c4 : σb true = 2 := by
-          simpa [p2, p4, h₁] using ((h 2 (by decide)).2).symm
+        have c4 : σb true = 2 := gap h2 h4 h₁ (by simp [Nat.count_succ, *])
         cases h5 : w 5 with
         | false =>
-          have p5 : letterPosition w false 4 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = false) h5
-          have c5 : σb false = 1 := by
-            simpa [p4, p5, h2] using ((h 3 (by decide)).2).symm
+          have c5 : σb false = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
           omega
         | true =>
-          have p5 : letterPosition w true 3 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = true) h5
-          have c5 : σa true = 2 := by
-            simpa [p3, p5, h₁] using ((h 2 (by decide)).1).symm
+          have c5 : σa true = 2 := gap h3 h5 h₁ (by simp [Nat.count_succ, *])
           omega
       | true =>
-        have p4 : letterPosition w true 3 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = true) h4
-        have c4 : σa true = 1 := by
-          simpa [p3, p4, h₁] using ((h 2 (by decide)).1).symm
+        have c4 : σa true = 1 := gap h3 h4 h₁ (by simp [Nat.count_succ, *])
         cases h5 : w 5 with
         | false =>
-          have p5 : letterPosition w false 3 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = false) h5
-          have c5 : σb true = 3 := by
-            simpa [p2, p5, h₁] using ((h 2 (by decide)).2).symm
+          have c5 : σb true = 3 := gap h2 h5 h₁ (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb false = 1 := by
-              simpa [p5, p6, h2] using ((h 3 (by decide)).2).symm
+            have c6 : σb false = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa false = 2 := by
-              simpa [p4, p6, h2] using ((h 3 (by decide)).1).symm
+            have c6 : σa false = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
             cases h7 : w 7 with
             | false =>
-              have p7 : letterPosition w false 4 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = false) h7
-              have c7 : σb false = 2 := by
-                simpa [p5, p7, h2] using ((h 3 (by decide)).2).symm
+              have c7 : σb false = 2 := gap h5 h7 h2 (by simp [Nat.count_succ, *])
               cases h8 : w 8 with
               | false =>
-                have p8 : letterPosition w false 5 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = false) h8
-                have c8 : σb true = 1 := by
-                  simpa [p7, p8, h3] using ((h 4 (by decide)).2).symm
+                have c8 : σb true = 1 := gap h7 h8 h3 (by simp [Nat.count_succ, *])
                 omega
               | true =>
-                have p8 : letterPosition w true 5 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = true) h8
-                have c8 : σa true = 2 := by
-                  simpa [p6, p8, h3] using ((h 4 (by decide)).1).symm
+                have c8 : σa true = 2 := gap h6 h8 h3 (by simp [Nat.count_succ, *])
                 omega
             | true =>
-              have p7 : letterPosition w true 5 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = true) h7
-              have c7 : σa true = 1 := by
-                simpa [p6, p7, h3] using ((h 4 (by decide)).1).symm
+              have c7 : σa true = 1 := gap h6 h7 h3 (by simp [Nat.count_succ, *])
               cases h8 : w 8 with
               | false =>
-                have p8 : letterPosition w false 4 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = false) h8
-                have c8 : σb false = 3 := by
-                  simpa [p5, p8, h2] using ((h 3 (by decide)).2).symm
+                have c8 : σb false = 3 := gap h5 h8 h2 (by simp [Nat.count_succ, *])
                 omega
               | true =>
-                have p8 : letterPosition w true 6 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = true) h8
-                have c8 : σa true = 1 := by
-                  simpa [p7, p8, h4] using ((h 5 (by decide)).1).symm
+                have c8 : σa true = 1 := gap h7 h8 h4 (by simp [Nat.count_succ, *])
                 cases h9 : w 9 with
                 | false =>
-                  have p9 : letterPosition w false 4 = 9 := by
-                    simpa [letterPosition, Nat.count_succ, *] using
-                      Nat.nth_count (p := fun i => w i = false) h9
-                  have c9 : σb false = 4 := by
-                    simpa [p5, p9, h2] using ((h 3 (by decide)).2).symm
+                  have c9 : σb false = 4 := gap h5 h9 h2 (by simp [Nat.count_succ, *])
                   omega
                 | true =>
-                  have p9 : letterPosition w true 7 = 9 := by
-                    simpa [letterPosition, Nat.count_succ, *] using
-                      Nat.nth_count (p := fun i => w i = true) h9
-                  have c9 : σa false = 1 := by
-                    simpa [p8, p9, h5] using ((h 6 (by decide)).1).symm
+                  have c9 : σa false = 1 := gap h8 h9 h5 (by simp [Nat.count_succ, *])
                   omega
         | true =>
-          have p5 : letterPosition w true 4 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = true) h5
-          have c5 : σa false = 1 := by
-            simpa [p4, p5, h2] using ((h 3 (by decide)).1).symm
+          have c5 : σa false = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
           omega
   | true =>
-    have p2 : letterPosition w true 2 = 2 := by
-      simpa [letterPosition, Nat.count_succ, *] using
-        Nat.nth_count (p := fun i => w i = true) h2
-    have c2 : σa false = 1 := by
-      simpa [p₁, p2, h₀] using ((h 1 (by decide)).1).symm
+    have c2 : σa false = 1 := gap h₁ h2 h₀ (by simp [Nat.count_succ, *])
     cases h3 : w 3 with
     | false =>
-      have p3 : letterPosition w false 2 = 3 := by
-        simpa [letterPosition, Nat.count_succ, *] using
-          Nat.nth_count (p := fun i => w i = false) h3
-      have c3 : σb false = 3 := by
-        simpa [p₀, p3, h₀] using ((h 1 (by decide)).2).symm
+      have c3 : σb false = 3 := gap h₀ h3 h₀ (by simp [Nat.count_succ, *])
       cases h4 : w 4 with
       | false =>
-        have p4 : letterPosition w false 3 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = false) h4
-        have c4 : σb true = 1 := by
-          simpa [p3, p4, h₁] using ((h 2 (by decide)).2).symm
+        have c4 : σb true = 1 := gap h3 h4 h₁ (by simp [Nat.count_succ, *])
         cases h5 : w 5 with
         | false =>
-          have p5 : letterPosition w false 4 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = false) h5
-          have c5 : σb true = 1 := by
-            simpa [p4, p5, h2] using ((h 3 (by decide)).2).symm
+          have c5 : σb true = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 5 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb false = 1 := by
-              simpa [p5, p6, h3] using ((h 4 (by decide)).2).symm
+            have c6 : σb false = 1 := gap h5 h6 h3 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 3 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa true = 4 := by
-              simpa [p2, p6, h₁] using ((h 2 (by decide)).1).symm
+            have c6 : σa true = 4 := gap h2 h6 h₁ (by simp [Nat.count_succ, *])
             cases h7 : w 7 with
             | false =>
-              have p7 : letterPosition w false 5 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = false) h7
-              have c7 : σb false = 2 := by
-                simpa [p5, p7, h3] using ((h 4 (by decide)).2).symm
+              have c7 : σb false = 2 := gap h5 h7 h3 (by simp [Nat.count_succ, *])
               omega
             | true =>
-              have p7 : letterPosition w true 4 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = true) h7
-              have c7 : σa true = 1 := by
-                simpa [p6, p7, h2] using ((h 3 (by decide)).1).symm
+              have c7 : σa true = 1 := gap h6 h7 h2 (by simp [Nat.count_succ, *])
               omega
         | true =>
-          have p5 : letterPosition w true 3 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = true) h5
-          have c5 : σa true = 3 := by
-            simpa [p2, p5, h₁] using ((h 2 (by decide)).1).symm
+          have c5 : σa true = 3 := gap h2 h5 h₁ (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb true = 2 := by
-              simpa [p4, p6, h2] using ((h 3 (by decide)).2).symm
+            have c6 : σb true = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa true = 1 := by
-              simpa [p5, p6, h2] using ((h 3 (by decide)).1).symm
+            have c6 : σa true = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
             omega
       | true =>
-        have p4 : letterPosition w true 3 = 4 := by
-          simpa [letterPosition, Nat.count_succ, *] using
-            Nat.nth_count (p := fun i => w i = true) h4
-        have c4 : σa true = 2 := by
-          simpa [p2, p4, h₁] using ((h 2 (by decide)).1).symm
+        have c4 : σa true = 2 := gap h2 h4 h₁ (by simp [Nat.count_succ, *])
         cases h5 : w 5 with
         | false =>
-          have p5 : letterPosition w false 3 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = false) h5
-          have c5 : σb true = 2 := by
-            simpa [p3, p5, h₁] using ((h 2 (by decide)).2).symm
+          have c5 : σb true = 2 := gap h3 h5 h₁ (by simp [Nat.count_succ, *])
           cases h6 : w 6 with
           | false =>
-            have p6 : letterPosition w false 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = false) h6
-            have c6 : σb true = 1 := by
-              simpa [p5, p6, h2] using ((h 3 (by decide)).2).symm
+            have c6 : σb true = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
             omega
           | true =>
-            have p6 : letterPosition w true 4 = 6 := by
-              simpa [letterPosition, Nat.count_succ, *] using
-                Nat.nth_count (p := fun i => w i = true) h6
-            have c6 : σa true = 2 := by
-              simpa [p4, p6, h2] using ((h 3 (by decide)).1).symm
+            have c6 : σa true = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
             cases h7 : w 7 with
             | false =>
-              have p7 : letterPosition w false 4 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = false) h7
-              have c7 : σb true = 2 := by
-                simpa [p5, p7, h2] using ((h 3 (by decide)).2).symm
+              have c7 : σb true = 2 := gap h5 h7 h2 (by simp [Nat.count_succ, *])
               cases h8 : w 8 with
               | false =>
-                have p8 : letterPosition w false 5 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = false) h8
-                have c8 : σb false = 1 := by
-                  simpa [p7, p8, h3] using ((h 4 (by decide)).2).symm
+                have c8 : σb false = 1 := gap h7 h8 h3 (by simp [Nat.count_succ, *])
                 omega
               | true =>
-                have p8 : letterPosition w true 5 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = true) h8
-                have c8 : σa false = 2 := by
-                  simpa [p6, p8, h3] using ((h 4 (by decide)).1).symm
+                have c8 : σa false = 2 := gap h6 h8 h3 (by simp [Nat.count_succ, *])
                 omega
             | true =>
-              have p7 : letterPosition w true 5 = 7 := by
-                simpa [letterPosition, Nat.count_succ, *] using
-                  Nat.nth_count (p := fun i => w i = true) h7
-              have c7 : σa false = 1 := by
-                simpa [p6, p7, h3] using ((h 4 (by decide)).1).symm
+              have c7 : σa false = 1 := gap h6 h7 h3 (by simp [Nat.count_succ, *])
               cases h8 : w 8 with
               | false =>
-                have p8 : letterPosition w false 4 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = false) h8
-                have c8 : σb true = 3 := by
-                  simpa [p5, p8, h2] using ((h 3 (by decide)).2).symm
+                have c8 : σb true = 3 := gap h5 h8 h2 (by simp [Nat.count_succ, *])
                 omega
               | true =>
-                have p8 : letterPosition w true 6 = 8 := by
-                  simpa [letterPosition, Nat.count_succ, *] using
-                    Nat.nth_count (p := fun i => w i = true) h8
-                have c8 : σa true = 1 := by
-                  simpa [p7, p8, h4] using ((h 5 (by decide)).1).symm
+                have c8 : σa true = 1 := gap h7 h8 h4 (by simp [Nat.count_succ, *])
                 omega
         | true =>
-          have p5 : letterPosition w true 4 = 5 := by
-            simpa [letterPosition, Nat.count_succ, *] using
-              Nat.nth_count (p := fun i => w i = true) h5
-          have c5 : σa true = 1 := by
-            simpa [p4, p5, h2] using ((h 3 (by decide)).1).symm
+          have c5 : σa true = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
           omega
     | true =>
-      have p3 : letterPosition w true 3 = 3 := by
-        simpa [letterPosition, Nat.count_succ, *] using
-          Nat.nth_count (p := fun i => w i = true) h3
-      have c3 : σa true = 1 := by
-        simpa [p2, p3, h₁] using ((h 2 (by decide)).1).symm
+      have c3 : σa true = 1 := gap h2 h3 h₁ (by simp [Nat.count_succ, *])
       exact (ha ⟨c2, c3⟩).elim
 
 private theorem infinite_of_positive_gaps (w : ℕ → Bool) (α : Bool)

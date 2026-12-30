@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from `fairinternal/formal-math/MathlibExtTest/GroupTheory/Permutation/Order.lean`
-at commit `5edfb3b6f668f04b907ff6ca3a98cb0ce1c2eb64`.
 Original source SHA-256: f4000deef9797f0f0218a89d0247b17c27b7af01d478e42c424f9d45e717328d
 -/
 

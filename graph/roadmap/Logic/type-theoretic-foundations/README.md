@@ -26,3 +26,6 @@
 - [Quotients of polynomial functors](quotients-of-polynomial-functors/README.md)
 - [Well-founded trees with specified branching](well-founded-trees-with-specified-branching/README.md)
 - [Coinductive trees from compatible approximations](coinductive-trees-from-compatible-approximations/README.md)
+- [Restricted two-sorted binding signature](restricted-two-sorted-binding-signature.md)
+- [Raw sequents of dependent type theory](raw-sequents-of-dependent-type-theory.md)
+- [Context identification by type equality](context-identification-by-type-equality.md)

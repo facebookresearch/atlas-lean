@@ -52,12 +52,6 @@ attribute [local instance] HasDerivedCategory.standard
 public def_wanted dualizingComplex (X : ComplexScheme) [IsComplexVariety X] :
     DualizingComplex (space X)
 
-/-- A proper algebraic map supplies the support-preserving inverse-image
-section map and its enhancement fixed by the actual right-derived units. -/
-public def_wanted properPullback (X Y : ComplexScheme)
-    [IsComplexVariety X] [IsComplexVariety Y] (f : X ⟶ Y) [IsProper f.left] :
-    ProperPullback (spaceMap f)
-
 /-- Smooth pure-dimensional complex varieties have the indicated dualizing
 complex; the real degree is twice the algebraic relative dimension. -/
 public theorem_wanted smooth_purity (X : ComplexScheme) [IsComplexVariety X]

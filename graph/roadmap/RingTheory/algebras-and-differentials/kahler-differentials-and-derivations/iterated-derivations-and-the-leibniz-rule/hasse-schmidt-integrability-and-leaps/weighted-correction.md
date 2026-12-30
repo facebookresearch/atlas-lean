@@ -20,10 +20,7 @@ The binomial coefficient acts through $k$.
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Semirings and formal power series on a free monoid](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
-
-## Expansion
-
-The bivariate construction substitutes the sum of the two parameters into $D$ and composes with the inverse external product of $D$ with itself. Substitute powers $q+1$ and $q$ of one parameter and truncate. Lemmas 1.47–1.50 supply the axis vanishings and the binomial-coefficient test; the bivariate parameter substitution still needs to be formalized.
+- [Bivariate substitution and the mixed coefficients of a Hasse–Schmidt correction](bivariate-correction.md)
 
 ## Sources
 

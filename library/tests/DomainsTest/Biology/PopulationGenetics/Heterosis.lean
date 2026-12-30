@@ -28,8 +28,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] (hP : ∀ᵐ q ∂P, q ∈ Se
     ⟨measurable_id.aemeasurable, measurable_snd.aemeasurable, by simp⟩
   have hi : IndepFun Prod.fst Prod.snd (P.prod P) :=
     indepFun_prod (X := id) (Y := id) measurable_id measurable_id
-  have H := heterosis_eq_variance (s := 1) (h := 1 / 2) hP h₁ h₂ hi
-    (by norm_num) (by norm_num)
+  have H := heterosis_eq_variance (s := 1) (h := 1 / 2) hP h₁ h₂ hi (by norm_num)
   have hz := (H.2 zero_lt_one).2.1 (Or.inl rfl)
   simpa only [mul_one, sub_self, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] using
     sub_eq_zero.mp hz

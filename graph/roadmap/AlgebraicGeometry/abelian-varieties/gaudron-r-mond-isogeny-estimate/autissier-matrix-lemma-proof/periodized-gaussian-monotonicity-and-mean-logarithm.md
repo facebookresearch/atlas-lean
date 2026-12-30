@@ -2,7 +2,7 @@
 
 Let $g$ be a nonnegative integer, $Y$ a real symmetric positive definite $g \times g$ matrix,
 $\psi_Y$ the distance to $\mathbb{Z}^g$ for the norm $\lVert \cdot \rVert_Y$
-([Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)),
+([Distance to the integer lattice for a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/int-lattice-dist.md)),
 and $f_Y$ the [periodized Gaussian](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md). Let $\nu$ be the Lebesgue measure on
 $\mathbb{R}^g$ and $F = [0, 1]^g$.
 

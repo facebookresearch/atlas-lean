@@ -31,3 +31,5 @@ equivalence test for regular expressions.
 - [Regular expressions and their languages](regular-expressions-and-their-languages/README.md)
 - [Testing equality of length counts for two sets of final states](dfa-final-set-length-census-test/README.md)
 - [Černý conjecture on reset words](cerny-reset-word-bound/README.md)
+- [NFA evaluation on concatenated words](nfa-evaluation-on-concatenated-words.md)
+- [NFA reachability from a set of states](nfa-reachability-from-a-set-of-states.md)

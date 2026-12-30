@@ -28,7 +28,7 @@ The maximal groupoidal core of a complete transformation object is its all-zero 
 - [Symmetric monoidal targets for strong, lax and oplax transformations](gamma-transformation-targets.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 
 ## References
 

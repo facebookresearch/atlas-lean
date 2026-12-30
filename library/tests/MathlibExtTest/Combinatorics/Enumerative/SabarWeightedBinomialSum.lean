@@ -17,9 +17,9 @@ open MetaMathlibExt
 private def rowSum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), (n + k).choose k * 2 ^ k
 
-private theorem rowSum_add_succ (n : ℕ) (hn : 1 ≤ n) :
+private theorem rowSum_add_succ (n : ℕ) :
     rowSum n + rowSum (n + 1) = 3 * 2 ^ n * (2 * n + 2).choose (n + 1) :=
-  sum_choose_mul_two_pow_add_succ n hn
+  sum_choose_mul_two_pow_add_succ n
 
 -- Independently evaluate the sums at the lower endpoint and the next two rows.
 example : rowSum 1 = 5 ∧ rowSum 2 = 31 ∧ rowSum 3 = 209 ∧ rowSum 4 = 1471 := by

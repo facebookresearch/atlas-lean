@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/quotient-module-map-zero.md"}], "id": "af_390543e86b2ec07c09214668", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule.mapQ_zero", "module": "Mathlib.LinearAlgebra.Quotient.Basic"}}]}

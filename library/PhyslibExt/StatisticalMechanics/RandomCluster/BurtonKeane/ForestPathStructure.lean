@@ -164,7 +164,7 @@ lemma fps_twoSidedPrivateFar_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d))) (n
     (daepf_privateArm_of_uniqueTrif ω n hx0box htri0 habox haconn hainf huniq)
 
 lemma fps_twoSidedPrivateFar_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x₀ y₀ : Site d} (b : Site d → Site d) (hx0y0 : x₀ ≠ y₀)
+    {x₀ y₀ : Site d} (b : Site d → Site d)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
     (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)
@@ -172,8 +172,7 @@ lemma fps_twoSidedPrivateFar_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : 
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b y₀)).Infinite)
     (hpriv_xy : ¬ Connected d (removeSite x₀ ω) (b x₀) y₀)
     (hpriv_yx : ¬ Connected d (removeSite y₀ ω) (b y₀) x₀)
-    (hfar_xy : Connected d (removeSite x₀ ω) (b y₀) y₀)
-    (hfar_yx : Connected d (removeSite y₀ ω) (b x₀) x₀) :
+    (hfar_xy : Connected d (removeSite x₀ ω) (b y₀) y₀) :
     fps_TwoSidedPrivateFar ω n := by
   classical
   refine ⟨b, ?_, ?_⟩

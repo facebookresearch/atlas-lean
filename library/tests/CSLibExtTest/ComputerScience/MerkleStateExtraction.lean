@@ -96,7 +96,7 @@ theorem injective_extraction {K R : ℕ → Type*} [∀ s, Nonempty (R s)]
       exact collAdvantage_eq_zero_of_injective (H s) (hinj s) (A s)
     rw [hz]
     exact negligibleAdv_zero
-  obtain ⟨ha, hb, hn⟩ := stateExtraction H size queries default coins run hqueries
+  obtain ⟨ha, hb, hn⟩ := stateExtraction H size default coins run
     (fun _ => True) hCR trivial
   refine ⟨?_, ?_, hn⟩
   · intro s k ρ

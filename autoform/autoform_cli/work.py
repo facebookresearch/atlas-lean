@@ -18,12 +18,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .runtime import RuntimeGraph, RuntimeNode, load_runtime_graph
-from .status import is_definition
 
 
 WORK_SCHEMA = "autoform-work/v2"
 WORK_NODES_SCHEMA = "autoform-work-nodes/v1"
-ASSUMPTIONS_SCHEMA = "autoform-assumptions/v1"
 
 
 class WorkError(ValueError):
@@ -280,110 +278,12 @@ def select_work_item(runtime: RuntimeGraph, selector: str) -> WorkItem:
     return _item(matches[0], open_statements=runtime.open_statements)
 
 
-@dataclass(frozen=True, slots=True)
-class AssumptionArticle:
-    id: str
-    article_id: str | None
-    state: str
-    declarations: tuple[str, ...]
-    open: bool
-    assumes: tuple[str, ...]
-    allowed_open_declarations: tuple[str, ...]
-
-    def as_dict(self) -> dict[str, object]:
-        return {
-            "allowed_open_declarations": list(self.allowed_open_declarations),
-            "article_id": self.article_id,
-            "assumes": list(self.assumes),
-            "declarations": list(self.declarations),
-            "id": self.id,
-            "open": self.open,
-            "state": self.state,
-        }
-
-
-@dataclass(frozen=True, slots=True)
-class AssumptionContract:
-    open_statements: bool
-    source_revision: str
-    articles: tuple[AssumptionArticle, ...]
-
-    def as_dict(self) -> dict[str, object]:
-        return {
-            "schema": ASSUMPTIONS_SCHEMA,
-            "open_statements": self.open_statements,
-            "source_revision": self.source_revision,
-            "articles": [article.as_dict() for article in self.articles],
-        }
-
-    def to_json(self) -> str:
-        return json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"))
-
-
-def assumption_contract(project_or_blueprint: str | Path) -> AssumptionContract:
-    """Record which open statements each article's Lean code may reach.
-
-    CI audits the Lean build against this: an open article's own declarations
-    may keep a ``sorry`` proof, and every other article may reach only the open
-    statements its Markdown dependencies declare. A theorem recording
-    ``statement: retracted`` stays open while its ``lean:`` names the old
-    declaration; a theorem that was never stated is not open, even with a
-    ``lean:`` name, so CI rejects its ``sorry``. Mathlib articles are listed too,
-    never open and allowed nothing, so CI can check that their names exist and
-    reach no open statement. Under the strict policy no article is open and
-    nothing is allowed. A module catalog is never open, so CI rejects a
-    ``sorry`` in a declaration only it lists. Under the open policy, one that
-    is not proved drops every name a non-catalog article's ``lean:`` also
-    lists: that article owns the declaration, so its state decides whether the
-    name is open.
-    """
-    runtime = load_runtime_graph(project_or_blueprint)
-    declarations = {
-        node.id: tuple(target.declaration for target in node.lean_targets)
-        for node in runtime.nodes
-    }
-    owned = {name for node in runtime.nodes if node.catalog is None for name in declarations[node.id]}
-    for node in runtime.nodes:
-        if runtime.open_statements and node.catalog is not None and not node.status.proved:
-            declarations[node.id] = tuple(name for name in declarations[node.id] if name not in owned)
-    articles: list[AssumptionArticle] = []
-    for node in sorted(runtime.nodes, key=lambda candidate: candidate.id):
-        if not declarations[node.id]:
-            continue
-        is_open = (
-            runtime.open_statements
-            and node.catalog is None
-            and not node.status.proved
-            and not is_definition(node)
-            and (node.status.stated or node.assertions.statement_retracted)
-        )
-        allowed = {name for assumed in node.status.assumes for name in declarations.get(assumed, ())}
-        if is_open:
-            allowed.update(declarations[node.id])
-        articles.append(
-            AssumptionArticle(
-                id=node.id,
-                article_id=node.article_id,
-                state=node.status.state,
-                declarations=declarations[node.id],
-                open=is_open,
-                assumes=node.status.assumes,
-                allowed_open_declarations=tuple(sorted(allowed)),
-            )
-        )
-    return AssumptionContract(runtime.open_statements, runtime.source_revision, tuple(articles))
-
-
 __all__ = [
-    "ASSUMPTIONS_SCHEMA",
     "WORK_SCHEMA",
-    "AssumptionArticle",
-    "AssumptionContract",
     "WorkError",
     "WorkFrontier",
     "WorkItem",
     "WorkLeanTarget",
-    "assumption_contract",
     "list_ready_work",
     "select_work_item",
     "work_context",

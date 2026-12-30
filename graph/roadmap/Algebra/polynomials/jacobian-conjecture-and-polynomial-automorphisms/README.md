@@ -1,5 +1,6 @@
 # Jacobian conjecture and polynomial automorphisms
 
+- [Jacobian minors and square-free elements](jacobian-minors-and-square-free-elements/README.md)
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Polynomial quasi-translations](polynomial-quasi-translations/README.md)
 - [Stabilizers of Shamsuddin derivations](stabilizers-of-shamsuddin-derivations/README.md)
@@ -8,6 +9,7 @@
 - [Vénéreau's Question 1 (reduction of special automorphisms modulo t^m)](special-automorphism-reduction-surjectiv.md)
 - [Intermediate subgroups of the tame group in three variables](intermediate-subgroups-of-the-tame-group/README.md)
 - [Reduction of polynomial coefficients modulo t squared](reduce-mod-tsq.md)
+- [Strong nilpotency of polynomial Jacobians](strong-nilpotency-of-polynomial-jacobians/README.md)
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
 - [Coordinates of Vénéreau type](coordinates-of-v-n-reau-type/README.md)
 - [Multidegrees realized only by wild automorphisms](multidegrees-realized-only-by-wild-automorphisms/README.md)
@@ -15,3 +17,4 @@
 - [Multidegrees of tame automorphisms](multidegrees-of-tame-automorphisms/README.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
 - [Permutations induced by tame automorphisms](permutations-induced-by-tame-automorphisms/README.md)
+- [Polynomial conjugacy of affine maps](polynomial-conjugacy-of-affine-maps/README.md)

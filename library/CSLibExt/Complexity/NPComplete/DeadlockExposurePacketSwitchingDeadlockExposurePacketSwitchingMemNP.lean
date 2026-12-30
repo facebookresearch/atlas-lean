@@ -61,9 +61,6 @@ private def frames (ps : List Bits) : Bits := (ps.map delimit).flatten
 @[simp] private theorem frames_cons (p : Bits) (ps : List Bits) :
     frames (p :: ps) = pack p (frames ps) := rfl
 
-private theorem frames_ne_nil (p : Bits) (ps : List Bits) : frames (p :: ps) ≠ [] := by
-  simp [pack, ← List.length_eq_zero_iff]
-
 private def suffixMap {A B : Type} (f : A → List A → B) : List A → List B
   | [] => []
   | a :: as => f a as :: suffixMap f as

@@ -391,13 +391,6 @@ private lemma hasBoundedPartition (D : Routing G limit lanes) {b : ℕ} {depth :
 
 end Routing
 
-private lemma eq_of_div_mod {x y b : ℕ} (hdiv : x / b = y / b) (hmod : x % b = y % b) :
-    x = y := by
-  calc
-    x = x % b + b * (x / b) := (Nat.mod_add_div _ _).symm
-    _ = y % b + b * (y / b) := by rw [hdiv, hmod]
-    _ = y := Nat.mod_add_div _ _
-
 private lemma slot_lt {d i j k : ℕ} (hk : k < d) (hij : i < j) :
     d * i + k < d * j := by
   have h := Nat.mul_le_mul_left d hij
@@ -477,7 +470,7 @@ private lemma strict_partition {s d b : ℕ} {G : Digraph (Fin s)}
     | inr z => exact D.internal_arrival z
   have hdigit {x y : D.Vertex} (hl : D.label x = D.label y) (hp : digit x % b = digit y % b) :
       digit x = digit y :=
-    eq_of_div_mod ((digit_div x).symm.trans (hl ▸ digit_div y)) hp
+    Nat.ext_div_mod ((digit_div x).symm.trans (hl ▸ digit_div y)) hp
   refine D.hasBoundedPartition (fun x => ⟨digit x % b, Nat.mod_lt _ hb⟩) ?_ ?_
   · intro x y hl hp
     have he := hdigit hl (congrArg Fin.val hp)
@@ -541,7 +534,7 @@ private lemma refined_partition {s d b : ℕ} {G : Digraph (Fin s)}
   · intro x y he hp
     have hmod : (rank (target x)).val % b = (rank (target y)).val % b := congrArg Fin.val hp
     have htarget (h : level (target x) = level (target y)) : target x = target y :=
-      rank.injective (Fin.ext (eq_of_div_mod h hmod))
+      rank.injective (Fin.ext (Nat.ext_div_mod h hmod))
     cases x with
     | inl x =>
       cases y with

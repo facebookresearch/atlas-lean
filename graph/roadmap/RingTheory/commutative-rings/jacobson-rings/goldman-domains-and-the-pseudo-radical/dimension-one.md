@@ -21,10 +21,12 @@ $$P^*(D)=J(D).$$
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
-
-## Expansion
-
-The remaining prerequisite is that the nonzero prime ideals in a one-dimensional domain are exactly its maximal ideals.
+- [A Krull dimension bound on the prime spectrum](krull-dimension-bound.md)
+- [Nonzero prime ideals in dimension at most one](nonzero-primes-maximal.md)
+- [A field has Krull dimension zero](field-dimension-zero.md)
+- [Maximal ideals in a semiring that is not a semifield](maximal-ideals-nonzero.md)
+- [Every maximal ideal of a commutative ring is prime](../../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
+- [The Jacobson radical is the intersection of the maximal left ideals](../../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/jacobson-radical-as-intersection-of-maximal-left-ideals.md)
 
 ## Sources
 

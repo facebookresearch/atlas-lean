@@ -366,14 +366,12 @@ theorem gameteRate_nonneg {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} (hf
     0 ≤ gameteRate f p x c :=
   Finset.sum_nonneg fun g _ => mul_nonneg (mul_nonneg (hp0 g c) (hf g)) (hx g)
 
-theorem zygoteRate_nonneg {F : α → ℝ} (hF : ∀ c, 0 ≤ F c) (g : Sym2 α) : 0 ≤ zygoteRate F g :=
-  Finset.sum_nonneg fun ab _ => mul_nonneg (hF ab.1) (hF ab.2)
-
 theorem field_nonneg_of_eq_zero {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} (hf : ∀ g, 0 ≤ f g)
     (hp0 : ∀ g c, 0 ≤ p g c) {y : Sym2 α → ℝ} (hy : ∀ g, 0 ≤ y g) {g : Sym2 α} (hg : y g = 0) :
     0 ≤ field f p y g := by
   simp only [field, hg, mul_zero, sub_zero]
-  exact zygoteRate_nonneg (gameteRate_nonneg hf hp0 hy) g
+  exact Finset.sum_nonneg fun ab _ =>
+    mul_nonneg (gameteRate_nonneg hf hp0 hy ab.1) (gameteRate_nonneg hf hp0 hy ab.2)
 
 /-! ### Smoothness -/
 

@@ -288,25 +288,10 @@ private theorem greedy_half {α : Type*} [DecidableEq α] {L : List (List α)} {
 
 /-! ### A finished string does not occur in a later merge -/
 
-private theorem drop_per {α : Type*} [DecidableEq α] (t : List α) :
-    t.drop (per t) = t.take (overlap t t) :=
-  drop_overlap t t
-
-/-- Shifting a window of a string by its least period does not change it. -/
-private theorem take_drop_add_per {α : Type*} [DecidableEq α] (t : List α) {a k : ℕ}
-    (h : a + per t + k ≤ t.length) :
-    (t.drop (a + per t)).take k = (t.drop a).take k := by
-  have hp := per_add_overlap t
-  have e : t.drop (a + per t) = (t.drop (per t)).drop a := by
-    rw [List.drop_drop, Nat.add_comm]
-  rw [e, drop_per, List.drop_take, List.take_take]
-  congr 1
-  omega
-
 /-- **A finished string does not occur in a later merge.** If `t` lies in neither `x` nor `y`,
 contains neither of them, and `ov(x, t)` and `ov(t, y)` are at most `ov(t, t)`, then `t` does not
-occur in the merge of `x` and `y`: an occurrence across the junction would, through the period of
-`t`, give `x` and `y` an overlap larger than `ov(x, y)`. -/
+occur in the merge of `x` and `y`: by the Monge property, an occurrence across the junction would
+force the proper self-overlap `ov(t, t)` to be at least `|t|`. -/
 private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List α}
     (htx : ¬ t <:+: x) (hty : ¬ t <:+: y) (hxt : ¬ x <:+: t) (hyt : ¬ y <:+: t)
     (hxo : overlap x t ≤ overlap t t) (hyo : overlap t y ≤ overlap t t) :
@@ -354,13 +339,11 @@ private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List �
       simp
     conv_lhs => rw [← List.take_append_drop o y]
     rw [h1, he, ht, List.drop_append_of_le_length (by omega), List.append_assoc]
-  have hlt : t.length = u.length + ds.length := by rw [ht, List.length_append]
   have hQ0 : Q ≠ [] := by
     rintro rfl
     rw [List.append_nil] at hy
     exact hyt (hy ▸ (List.drop_suffix _ _).isInfix)
-  have hpo := per_add_overlap t
-  have hp1 := one_le_per (t := t) (by rw [ht]; simp [hds])
+  have ht0 : t ≠ [] := by rw [ht]; simp [hds]
   -- `ov(x, t) ≥ |u|`
   have k1 : u.length ≤ overlap x t := by
     have := le_overlap_append (v := u) hP0 hds
@@ -369,41 +352,13 @@ private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List �
   have k2 : (t.drop (u.length - o)).length ≤ overlap t y := by
     have hne : t.take (u.length - o) ≠ [] := by
       simp only [ne_eq, List.take_eq_nil_iff, not_or]
-      exact ⟨by omega, by rw [ht]; simp [hds]⟩
+      exact ⟨by omega, ht0⟩
     have := le_overlap_append (v := t.drop (u.length - o)) hne hQ0
     rwa [List.take_append_drop, ← hy] at this
   simp only [List.length_drop] at k2
-  -- the period of `t` gives `x` and `y` an overlap of `o + per t`
-  have hv : y.take (o + per t) = u.drop (u.length - (o + per t)) := by
-    have s1 : y.take (o + per t) = (t.drop (u.length - o)).take (o + per t) := by
-      rw [hy, List.take_append_of_le_length (by simp only [List.length_drop]; omega)]
-    have s2 : (t.drop (u.length - o)).take (o + per t) =
-        (t.drop (u.length - (o + per t))).take (o + per t) := by
-      rw [show u.length - o = u.length - (o + per t) + per t by omega]
-      exact take_drop_add_per t (by omega)
-    have s3 : t.drop (u.length - (o + per t)) = u.drop (u.length - (o + per t)) ++ ds := by
-      have := List.drop_append_of_le_length (l₁ := u) (l₂ := ds)
-        (i := u.length - (o + per t)) (by omega)
-      rwa [← ht] at this
-    rw [s1, s2, s3, List.take_append_of_le_length (by simp only [List.length_drop]; omega),
-      List.take_of_length_le (by simp only [List.length_drop]; omega)]
-  have k3 : o + per t ≤ overlap x y := by
-    have hb : y.drop (o + per t) ≠ [] := by
-      have := congrArg List.length hy
-      simp only [List.length_append, List.length_drop] at this
-      have := List.length_pos_of_ne_nil hQ0
-      simp only [ne_eq, List.drop_eq_nil_iff, not_le]
-      omega
-    have ha : P ++ u.take (u.length - (o + per t)) ≠ [] := by simp [hP0]
-    have := le_overlap_append (v := u.drop (u.length - (o + per t))) ha hb
-    have hl : (u.drop (u.length - (o + per t))).length = o + per t := by
-      simp only [List.length_drop]
-      omega
-    have hX' : P ++ u.take (u.length - (o + per t)) ++ u.drop (u.length - (o + per t)) = x := by
-      rw [List.append_assoc, List.take_append_drop, ← hx]
-    have hY' : u.drop (u.length - (o + per t)) ++ y.drop (o + per t) = y := by
-      rw [← hv, List.take_append_drop]
-    rwa [hl, hX', hY'] at this
+  -- Together the two overlaps cover `t` and count the `o` shared letters twice.
+  have hm := monge t t x y hyo hxo
+  have hself := overlap_lt_left t ht0
   omega
 
 /-! ### The invariant of the finished strings -/

@@ -177,8 +177,25 @@ def genericScalar : GenericResidue m I →+* Γ(genericFibre P m I phi, ⊤) :=
 structure GenericallyFinite : Prop where
   dense : DenseRange phi.left
   finite : IsFinite (genericProjection P m I phi)
-  finiteVector : letI := (genericScalar P m I phi).toAlgebra
-    Module.Finite (GenericResidue m I) Γ(genericFibre P m I phi, ⊤)
+
+/-- The functions on the generic fibre of a generically finite map form a finite-dimensional
+vector space over the residue field of the generic point: a finite morphism to the affine
+`Spec κ(η)` has module-finite global sections. -/
+theorem GenericallyFinite.finiteVector (h : GenericallyFinite P m I phi) :
+    letI := (genericScalar P m I phi).toAlgebra
+    Module.Finite (GenericResidue m I) Γ(genericFibre P m I phi, ⊤) := by
+  let := (genericScalar P m I phi).toAlgebra
+  have hA : (genericProjection P m I phi).appTop.hom.Finite :=
+    haveI := h.finite
+    Scheme.Hom.finite_appTop (genericProjection P m I phi)
+  have hB : (Scheme.ΓSpecIso (CommRingCat.of (GenericResidue m I))).inv.hom.Finite :=
+    RingHom.Finite.of_surjective _ (ConcreteCategory.bijective_of_isIso
+      (Scheme.ΓSpecIso (CommRingCat.of (GenericResidue m I))).inv).2
+  have : (genericScalar P m I phi).Finite := by
+    unfold genericScalar
+    rw [CommRingCat.hom_comp]
+    exact hA.comp hB
+  exact this
 
 /-- The generic degree of a generically finite map: the dimension of the functions on the generic
 fibre over the residue field of the generic point. Without the finiteness witness this `finrank`

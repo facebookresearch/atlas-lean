@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Ramanujan.Chudnovsky.Schwarzian
+public import MathlibExt.Analysis.Ramanujan.Chudnovsky.Weber41
 public import MathlibExt.Analysis.Ramanujan.Chudnovsky.Weber41K
 import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -30,31 +31,6 @@ open Complex
 noncomputable section
 
 open Filter Topology MathlibExt.Analysis.Ramanujan.ReciprocalPi1103 PolyCert
-
-/-- **Chain rule for a monomial list along a complex curve.** If $A' = a$ and $B' = b$ at $z$,
-then $\frac{d}{dz} L(A, B) = L_u(A, B)\,a + L_v(A, B)\,b$ at $z$. -/
-theorem hasDerivAt_evalM_comp (L : List Mono) {A B : ℂ → ℂ} {a b z : ℂ}
-    (hA : HasDerivAt A a z) (hB : HasDerivAt B b z) :
-    HasDerivAt (fun x => evalM L (A x) (B x))
-      (evalM (dU L) (A z) (B z) * a + evalM (dV L) (A z) (B z) * b) z := by
-  induction L with
-  | nil => simpa [evalM, dU, dV] using hasDerivAt_const z (0 : ℂ)
-  | cons m L ih =>
-    obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun x => (c : ℂ) * A x ^ i * B x ^ j)
-        ((c : ℂ) * (i * A z ^ (i - 1) * a) * B z ^ j +
-          (c : ℂ) * A z ^ i * (j * B z ^ (j - 1) * b)) z :=
-      ((hA.pow i).const_mul (c : ℂ)).mul (hB.pow j)
-    have hf : (fun x => evalM ((c, i, j) :: L) (A x) (B x)) =
-        (fun x => (c : ℂ) * A x ^ i * B x ^ j) + fun x => evalM L (A x) (B x) := by
-      funext x; simp [evalM_cons]
-    rw [hf]
-    convert h1.add ih using 1
-    have hU : dU ((c, i, j) :: L) = (c * i, i - 1, j) :: dU L := rfl
-    have hV : dV ((c, i, j) :: L) = (c * j, i, j - 1) :: dV L := rfl
-    rw [hU, hV, evalM_cons, evalM_cons]
-    push_cast
-    ring
 
 /-- **The tangent derivation evaluated.** $D f = f_u P_v - f_v P_u$. -/
 theorem evalM_Dl {R : Type*} [CommRing R] (f : List Mono) (u v : R) :

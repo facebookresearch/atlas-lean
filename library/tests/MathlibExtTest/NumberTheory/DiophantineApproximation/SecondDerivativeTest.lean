@@ -33,3 +33,16 @@ example {a b : ℤ} (hab : a < b) {c : ℝ} (hc : c ≠ 0) :
       · right; intro t _; rw [deriv_const_mul_id, abs_of_nonpos h, neg_neg])
   rw [he] at h
   exact h
+
+-- The slope lies exactly halfway between -1 and 0.
+example {a b : ℤ} (hab : a ≤ b) :
+    ‖∑ n ∈ Finset.Icc a b, Complex.exp (2 * Real.pi * Complex.I *
+      ((-1 / 2 * (n : ℝ) : ℝ) : ℂ))‖ ≤ 5 := by
+  have h : deriv (fun x : ℝ => -1 / 2 * x) = fun _ => -1 / 2 := by
+    ext
+    rw [deriv_const_mul_id]
+  have ht := norm_sum_away (k := -1) hab (by norm_num : (0 : ℝ) < 1 / 2)
+    (f := fun x : ℝ => -1 / 2 * x) (by fun_prop) (by rw [h]; exact monotoneOn_const)
+    (by rw [h]; norm_num) (by rw [h]; norm_num)
+  norm_num at ht ⊢
+  exact ht

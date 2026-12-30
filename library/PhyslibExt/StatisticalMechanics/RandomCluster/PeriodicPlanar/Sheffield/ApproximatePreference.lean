@@ -369,6 +369,14 @@ lemma PeriodicPlaneEmbedding.preference_max_bottom_left_add_epsilon_ge_fourthRoo
   dsimp only [B, T, L, R] at hfour hsqrt hmax ⊢
   linarith
 
+/-- For `A ≥ 0`, substitute the lower bound `H * A - M - epsilon ≤ B` on the opposite side
+into the crossing bound `A * B - M ≤ C`. -/
+private lemma approxPreferredSide_transfer_le {A H M B C epsilon : Real}
+    (hA : 0 ≤ A) (hside : H * A - M ≤ B + epsilon) (hcross : A * B - M ≤ C) :
+    A * (H * A - M - epsilon) - M ≤ C := by
+  have hB := sub_le_iff_le_add.mpr hside
+  exact (sub_le_sub (mul_le_mul_of_nonneg_left hB hA) le_rfl).trans hcross
+
 lemma PeriodicPlaneEmbedding.verticalCrossing_ge_approxPreferredSide_transfer
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -385,24 +393,10 @@ lemma PeriodicPlaneEmbedding.verticalCrossing_ge_approxPreferredSide_transfer
     let M := mu.real (E.rectanglePairMergeErrorUnion a b c d L R)
     A * (H * A - M - epsilon) - M ≤
       mu.real (E.verticalCrossingEvent a b c d) := by
-  dsimp only
   have htransfer := E.rectSide_measureReal_ge_hits_mul_side_sub_mergeError
     mu hFKG a b c d L R (E.rectBottomBoundaryVertices a b c d)
-  have htop :
-      mu.real (P.setHitsInfinite (R : Set V)) *
-          mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-            (E.rectBottomBoundaryVertices a b c d)) -
-          mu.real (E.rectanglePairMergeErrorUnion a b c d L R) - epsilon ≤
-        mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-          (E.rectTopBoundaryVertices a b c d)) := by
-    linarith
-  have hAnonneg : 0 ≤
-      mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d)) := measureReal_nonneg
-  have hmul := mul_le_mul_of_nonneg_left htop hAnonneg
-  have hcross := E.verticalCrossing_measureReal_ge_side_mul_sub_mergeError
-    mu hFKG a b c d L R
-  nlinarith
+  exact approxPreferredSide_transfer_le measureReal_nonneg (htransfer.trans hOpposite)
+    (E.verticalCrossing_measureReal_ge_side_mul_sub_mergeError mu hFKG a b c d L R)
 
 lemma PeriodicPlaneEmbedding.horizontalCrossing_ge_approxPreferredSide_transfer
     (E : PeriodicPlaneEmbedding P)
@@ -420,24 +414,10 @@ lemma PeriodicPlaneEmbedding.horizontalCrossing_ge_approxPreferredSide_transfer
     let M := mu.real (E.rectanglePairMergeErrorUnion a b c d L R)
     A * (H * A - M - epsilon) - M ≤
       mu.real (E.horizontalCrossingEvent a b c d) := by
-  dsimp only
   have htransfer := E.rectSide_measureReal_ge_hits_mul_side_sub_mergeError
     mu hFKG a b c d L R (E.rectLeftBoundaryVertices a b c d)
-  have hright :
-      mu.real (P.setHitsInfinite (R : Set V)) *
-          mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-            (E.rectLeftBoundaryVertices a b c d)) -
-          mu.real (E.rectanglePairMergeErrorUnion a b c d L R) - epsilon ≤
-        mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-          (E.rectRightBoundaryVertices a b c d)) := by
-    linarith
-  have hAnonneg : 0 ≤
-      mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-        (E.rectLeftBoundaryVertices a b c d)) := measureReal_nonneg
-  have hmul := mul_le_mul_of_nonneg_left hright hAnonneg
-  have hcross := E.horizontalCrossing_measureReal_ge_side_mul_sub_mergeError
-    mu hFKG a b c d L R
-  nlinarith
+  exact approxPreferredSide_transfer_le measureReal_nonneg (htransfer.trans hOpposite)
+    (E.horizontalCrossing_measureReal_ge_side_mul_sub_mergeError mu hFKG a b c d L R)
 
 lemma PeriodicPlaneEmbedding.exists_approxPreferredSide_crossing_branch
     (E : PeriodicPlaneEmbedding P)
@@ -589,6 +569,13 @@ lemma PeriodicPlaneEmbedding.exists_intrinsicEndpointError_crossing_branch
 
 /-! ## D. Crossing probabilities tending to one -/
 
+/-- If `A, H → 1` and `M, epsilon → 0`, the transfer bound `A * (H * A - M - epsilon) - M → 1`. -/
+private lemma tendsto_approxPreferredSide_bound {A H M epsilon : Nat → Real}
+    (hA : Tendsto A atTop (nhds 1)) (hH : Tendsto H atTop (nhds 1))
+    (hM : Tendsto M atTop (nhds 0)) (hepsilon : Tendsto epsilon atTop (nhds 0)) :
+    Tendsto (fun N => A N * (H N * A N - M N - epsilon N) - M N) atTop (nhds 1) := by
+  simpa using (hA.mul (((hH.mul hA).sub hM).sub hepsilon)).sub hM
+
 lemma crossing_max_tendsto_one_of_approxPreferredSide_branches
     (A Hv Hh Mv Mh epsilon Cv Ch : Nat → Real)
     (hA : Tendsto A atTop (nhds 1))
@@ -602,18 +589,10 @@ lemma crossing_max_tendsto_one_of_approxPreferredSide_branches
       A N * (Hh N * A N - Mh N - epsilon N) - Mh N ≤ Ch N)
     (hCv : ∀ N, Cv N ≤ 1) (hCh : ∀ N, Ch N ≤ 1) :
     Tendsto (fun N => max (Cv N) (Ch N)) atTop (nhds 1) := by
-  let Lv := fun N => A N * (Hv N * A N - Mv N - epsilon N) - Mv N
-  let Lh := fun N => A N * (Hh N * A N - Mh N - epsilon N) - Mh N
-  have hLv : Tendsto Lv atTop (nhds 1) := by
-    dsimp only [Lv]
-    convert hA.mul (((hHv.mul hA).sub hMv).sub hepsilon) |>.sub hMv using 1
-    norm_num
-  have hLh : Tendsto Lh atTop (nhds 1) := by
-    dsimp only [Lh]
-    convert hA.mul (((hHh.mul hA).sub hMh).sub hepsilon) |>.sub hMh using 1
-    norm_num
-  have hmin : Tendsto (fun N => min (Lv N) (Lh N)) atTop (nhds 1) := by
-    simpa using hLv.min hLh
+  have hLv := tendsto_approxPreferredSide_bound hA hHv hMv hepsilon
+  have hLh := tendsto_approxPreferredSide_bound hA hHh hMh hepsilon
+  have hmin := hLv.min hLh
+  rw [min_self] at hmin
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le hmin tendsto_const_nhds
   · intro N
     rcases hbranch N with hV | hH
@@ -638,33 +617,28 @@ lemma crossing_selected_tendsto_one_of_approxPreferredSide_branches
     (hCv : forall N, Cv N <= 1) (hCh : forall N, Ch N <= 1) :
     Tendsto (fun N => if branch N then Cv N else Ch N)
       atTop (nhds 1) := by
-  let Lv := fun N => A N * (Hv N * A N - Mv N - epsilon N) - Mv N
-  let Lh := fun N => A N * (Hh N * A N - Mh N - epsilon N) - Mh N
-  have hLv : Tendsto Lv atTop (nhds 1) := by
-    dsimp only [Lv]
-    convert hA.mul (((hHv.mul hA).sub hMv).sub hepsilon) |>.sub hMv
-      using 1
-    norm_num
-  have hLh : Tendsto Lh atTop (nhds 1) := by
-    dsimp only [Lh]
-    convert hA.mul (((hHh.mul hA).sub hMh).sub hepsilon) |>.sub hMh
-      using 1
-    norm_num
-  have hmin : Tendsto (fun N => min (Lv N) (Lh N)) atTop (nhds 1) := by
-    simpa using hLv.min hLh
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le hmin tendsto_const_nhds
+  have hLv := tendsto_approxPreferredSide_bound hA hHv hMv hepsilon
+  have hLh := tendsto_approxPreferredSide_bound hA hHh hMh hepsilon
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (hLv.if' (p := fun N => branch N = true) hLh) tendsto_const_nhds
   · intro N
     cases hbranch : branch N
-    · simpa [hbranch] using
-        (min_le_right (Lv N) (Lh N)).trans
-          (hhorizontal N hbranch)
-    · simpa [hbranch] using
-        (min_le_left (Lv N) (Lh N)).trans
-          (hvertical N hbranch)
+    · simpa [hbranch] using hhorizontal N hbranch
+    · simpa [hbranch] using hvertical N hbranch
   · intro N
     cases hbranch : branch N
     · simpa [hbranch] using hCh N
     · simpa [hbranch] using hCv N
+
+/-- If `root → 1` and `epsilon → 0`, the bounds `root - epsilon ≤ A ≤ 1` force `A → 1`. -/
+private lemma tendsto_one_of_root_bound {root A epsilon : Nat → Real}
+    (hroot : Tendsto root atTop (nhds 1)) (hepsilon : Tendsto epsilon atTop (nhds 0))
+    (hrootA : ∀ N, root N ≤ A N + epsilon N) (hAupper : ∀ N, A N ≤ 1) :
+    Tendsto A atTop (nhds 1) := by
+  have hlower : Tendsto (fun N => root N - epsilon N) atTop (nhds 1) := by
+    simpa using hroot.sub hepsilon
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
+    (fun N => sub_le_iff_le_add.mpr (hrootA N)) hAupper
 
 /-- If the crossing lower bounds hold branchwise and the root bound tends to `1`, the larger
 crossing probability tends to `1`. -/
@@ -683,15 +657,7 @@ lemma crossing_max_tendsto_one_of_approxPreferredSide_root_branches
       A N * (Hh N * A N - Mh N - epsilon N) - Mh N ≤ Ch N)
     (hCv : ∀ N, Cv N ≤ 1) (hCh : ∀ N, Ch N ≤ 1) :
     Tendsto (fun N => max (Cv N) (Ch N)) atTop (nhds 1) := by
-  have hlower : Tendsto (fun N => root N - epsilon N) atTop (nhds 1) := by
-    convert hroot.sub hepsilon using 1
-    norm_num
-  have hA : Tendsto A atTop (nhds 1) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le
-      hlower tendsto_const_nhds
-    · intro N
-      linarith [hrootA N]
-    · exact hAupper
+  have hA := tendsto_one_of_root_bound hroot hepsilon hrootA hAupper
   exact crossing_max_tendsto_one_of_approxPreferredSide_branches
     A Hv Hh Mv Mh epsilon Cv Ch hA hHv hHh hMv hMh hepsilon
     hbranch hCv hCh
@@ -714,15 +680,7 @@ lemma crossing_selected_tendsto_one_of_approxPreferredSide_root_branches
     (hCv : forall N, Cv N <= 1) (hCh : forall N, Ch N <= 1) :
     Tendsto (fun N => if branch N then Cv N else Ch N)
       atTop (nhds 1) := by
-  have hlower : Tendsto (fun N => root N - epsilon N) atTop (nhds 1) := by
-    convert hroot.sub hepsilon using 1
-    norm_num
-  have hA : Tendsto A atTop (nhds 1) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le
-      hlower tendsto_const_nhds
-    · intro N
-      linarith [hrootA N]
-    · exact hAupper
+  have hA := tendsto_one_of_root_bound hroot hepsilon hrootA hAupper
   exact crossing_selected_tendsto_one_of_approxPreferredSide_branches
     branch A Hv Hh Mv Mh epsilon Cv Ch hA hHv hHh hMv hMh hepsilon
     hvertical hhorizontal hCv hCh

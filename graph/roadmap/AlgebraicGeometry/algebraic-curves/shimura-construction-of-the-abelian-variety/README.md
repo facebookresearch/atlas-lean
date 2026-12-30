@@ -8,7 +8,11 @@ comparison of Hecke operators with Hecke endomorphisms, the Hecke algebra $\math
 the homomorphism $\rho$ attached to an eigenform, the abelian subvariety $C$ and the quotient $(A, \nu, \theta)$ of $J$
 by it, its nontriviality, multiplicity one with the dimension $[K : \mathbb{Q}]$, and uniqueness.
 
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
+- [Holomorphic $1$-forms and tangent space of a complex abelian variety](forms-and-differentials-at-the-origin.md)
+- [Translation invariance and evaluation of holomorphic $1$-forms](invariant-forms-and-evaluation.md)
+- [Pullback of holomorphic $1$-forms and the dual of the differential](pullback-and-composition.md)
+- [Naturality of the exponential of a complex abelian variety](naturality-of-the-exponential.md)
+- [Differentials and pullbacks of surjective homomorphisms](surjections-and-pullback.md)
 - [Tangent space of the kernel of a quotient of abelian varieties](tangent-space-of-the-kernel-of-a-quotient.md)
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md)
@@ -22,3 +26,4 @@ by it, its nontriviality, multiplicity one with the dimension $[K : \mathbb{Q}]$
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
 - [Multiplicity one and the dimension of Shimura's quotient](multiplicity-one-and-the-dimension.md)
 - [Uniqueness of Shimura's quotient](uniqueness-of-the-quotient.md)
+- [A simple Hecke factor maps isomorphically onto the eigenform coefficient field](simple-hecke-factor-maps-onto-the-eigenform-coefficient-field.md)

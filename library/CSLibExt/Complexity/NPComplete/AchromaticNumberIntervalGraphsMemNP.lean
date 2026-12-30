@@ -10,16 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Order.Interval.Set.Basic
 
 /-!
@@ -35,8 +31,6 @@ open AchromaticNumber (AchromaticNumberInstance AchromaticNumberFeasible)
 open IntervalGraphCompletion (IsIntervalGraph)
 open GraphColoring.Verification (Rec recs single pairOk allPairs ok colorOf)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 -- A certificate for an instance `(n, E, K)` is a triple `(C, P, L)`: for each edge of `E`, in
 -- order, the colors of its two endpoints (`C`, in the format of the GRAPH COLORING certificate
@@ -570,260 +564,84 @@ private theorem complete_math {n K : ℕ} {E : List Pair} (hw : WellFormed (n, E
     have h₂ := Finset.card_filter_le V (· < rv u)
     exact ⟨hends hu, by simp only [row, rk]; omega, by simp only [row, rk]; omega⟩
 
-/-! ### The check on bit strings -/
+/-! ### Polynomial time on decoded inputs -/
 
-private abbrev Bits := List Bool
+open DecodedInputTests (Reads Checks mem_NP_of_checks)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
 
-private def pairOf (b : Bits) : Pair := (decodeNat (firstFrame b), decodeNat (afterFrame b))
+-- Executable entry point for the bit-string examples, using the same decoded check.
+private def verify (q : List Bool × List Bool) : Bool :=
+  match bitDecode (α := AchromaticNumberInstance) q.1, bitDecode (α := Cert) q.2 with
+  | some (n, E, K), some (C, P, L) => check n K E C P L
+  | _, _ => false
 
-private def rowOf (b : Bits) : Row :=
-  (decodeNat (firstFrame b), decodeNat (firstFrame (afterFrame b)),
-    decodeNat (afterFrame (afterFrame b)))
+private theorem checkLinked {α : Type} [enc : BitstringEncoding α] {C : α → List Pair}
+    {c d : α → Pair} (hc : Reads C) (hu : Reads c) (hv : Reads d) :
+    Checks (fun x => linked (C x) (c x) (d x) = true) := by
+  have pair {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
+      Checks (fun x => joined (C x) (a x) (b x) = true) := by
+    simp only [joined, Bool.or_eq_true, decide_eq_true_eq, any_joins, Listed]
+    exact (Checks.eq ha hb).or ((Checks.edge hc ha hb).or (Checks.edge hc hb ha))
+  simp only [linked, Bool.and_eq_true, and_assoc]
+  apply Checks.and (pair hu.fst hv.fst)
+  apply Checks.and (pair hu.fst hv.snd)
+  exact (pair hu.snd hv.fst).and (pair hu.snd hv.snd)
 
--- The context is `delimit u ++ v` for two numbers `u` and `v`.
-private def joinsRaw (c e : Bits) : Bool :=
-  joins (decodeNat (firstFrame c)) (decodeNat (afterFrame c)) (pairOf e)
+private theorem checkRows {α : Type} [enc : BitstringEncoding α] {E : α → List Pair}
+    {L : α → List Row} (he : Reads E) (hl : Reads L) :
+    Checks (fun z => ∀ x ∈ L z, rowOk (E z) (L z) x = true) := by
+  have eq (a b : Bool) : (a == b) = true ↔ ((a = true → b = true) ∧ (b = true → a = true)) := by
+    rw [beq_iff_eq, Bool.eq_iff_iff]
+    exact iff_iff_implies_and_implies
+  simp only [rowOk, List.all_eq_true, Bool.or_eq_true, eq, meets, Bool.and_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, any_joins, Listed]
+  apply Checks.all hl
+  apply Checks.and (Checks.lt Reads.self.snd.snd.snd Reads.self.snd.snd.fst).not
+  apply Checks.all hl.lift
+  have h : Reads (fun z : (α × Row) × Row => z) := Reads.self
+  have hx := h.fst.snd
+  have hy := h.snd
+  have meet := (Checks.lt hy.snd.snd hx.snd.fst).not.and (Checks.lt hx.snd.snd hy.snd.fst).not
+  have edge := (Checks.edge he.lift.lift hx.fst hy.fst).or (Checks.edge he.lift.lift hy.fst hx.fst)
+  exact (Checks.eq hx.fst hy.fst).or ((meet.imp edge).and (edge.imp meet))
 
-private def joinedRaw (C a b : Bits) : Bool :=
-  decide (decodeNat a = decodeNat b) || anyF joinsRaw (delimit a ++ b) C
-
--- The context is `delimit c ++ C` for a color pair `c` and the color list `C`.
-private def linkedRaw (c d : Bits) : Bool :=
-  joinedRaw (afterFrame c) (firstFrame (firstFrame c)) (firstFrame d) &&
-    joinedRaw (afterFrame c) (firstFrame (firstFrame c)) (afterFrame d) &&
-    joinedRaw (afterFrame c) (afterFrame (firstFrame c)) (firstFrame d) &&
-    joinedRaw (afterFrame c) (afterFrame (firstFrame c)) (afterFrame d)
-
-private def linkedAllRaw (C c : Bits) : Bool := allF linkedRaw (delimit c ++ C) C
-
-private def usesRaw (p c : Bits) : Bool :=
-  decide (decodeNat (firstFrame c) = decodeNat p) || decide (decodeNat (afterFrame c) = decodeNat p)
-
-private def usesAllRaw (C p : Bits) : Bool := anyF usesRaw p C
-
-private def keyRaw (v x : Bits) : Bool := decide (decodeNat (firstFrame x) = decodeNat v)
-
-private def coversRaw (L e : Bits) : Bool :=
-  anyF keyRaw (firstFrame e) L && anyF keyRaw (afterFrame e) L
-
--- The context is `delimit E ++ x` for the edge list `E` and a row `x`.
-private def pairRowsRaw (c y : Bits) : Bool :=
-  decide ((rowOf (afterFrame c)).1 = (rowOf y).1) ||
-    (meets (rowOf (afterFrame c)) (rowOf y) ==
-      anyF joinsRaw (delimit (firstFrame (afterFrame c)) ++ firstFrame y) (firstFrame c))
-
--- The context is `delimit E ++ L`.
-private def rowRaw (c x : Bits) : Bool :=
-  !decide ((rowOf x).2.2 < (rowOf x).2.1) &&
-    allF pairRowsRaw (delimit (firstFrame c) ++ x) (afterFrame c)
-
-private def fields (N E K C P L : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (delimit N ++ (delimit E ++ N)) C && !K.isEmpty &&
-    (frameLt K (delimit [] ++ P) || decide (decodeNat K = decodeNat [true]) && !N.isEmpty) &&
-    (bitDecode (α := List ℕ) P).any (fun l => decide l.Nodup) && allF usesAllRaw C P &&
-    allF linkedAllRaw C C && allF coversRaw L E && allF rowRaw (delimit E ++ L) L
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := AchromaticNumberInstance) q.1).isSome && (bitDecode (α := Cert) q.2).isSome &&
-    fields (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1))
-      (firstFrame q.2) (firstFrame (afterFrame q.2)) (afterFrame (afterFrame q.2))
-
-/-! ### The check on bit strings agrees with the decoded check -/
-
-private theorem nat_of {b : Bits} {a : ℕ} (h : bitDecode b = some a) : decodeNat b = a :=
-  Option.some.inj h
-
-private theorem pairOf_eq {b : Bits} {p : Pair} (h : bitDecode b = some p) : pairOf b = p := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact Prod.ext (nat_of h₁) (nat_of h₂)
-
-private theorem rowOf_eq {b : Bits} {x : Row} (h : bitDecode b = some x) : rowOf b = x := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  exact Prod.ext (nat_of h₁) (Prod.ext (nat_of h₃) (nat_of h₄))
-
-private theorem joinedRaw_eq {C a b : Bits} {cs : List Pair} (hC : bitDecode C = some cs) :
-    joinedRaw C a b = joined cs (decodeNat a) (decodeNat b) := by
-  unfold joinedRaw joined
-  congr 1
-  exact anyF_decode hC fun e p he => by
-    simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, pairOf_eq he]
-
-private theorem linkedAllRaw_eq {C c : Bits} {cs : List Pair} {cp : Pair}
-    (hC : bitDecode C = some cs) (hc : bitDecode c = some cp) :
-    linkedAllRaw C c = cs.all (linked cs cp) := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hc
-  refine allF_decode hC fun d dp hd => ?_
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields hd
-  simp only [linkedRaw, firstFrame_delimit, afterFrame_delimit, joinedRaw_eq hC, nat_of h₁,
-    nat_of h₂, nat_of h₃, nat_of h₄, linked]
-
-private theorem usesAllRaw_eq {C p : Bits} {cs : List Pair} {a : ℕ}
-    (hC : bitDecode C = some cs) (hp : bitDecode p = some a) : usesAllRaw C p = uses cs a := by
-  refine anyF_decode hC fun c cp hc => ?_
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hc
-  simp only [usesRaw, nat_of h₁, nat_of h₂, nat_of hp]
-
-private theorem coversRaw_eq {L e : Bits} {rows : List Row} {p : Pair}
-    (hL : bitDecode L = some rows) (he : bitDecode e = some p) : coversRaw L e = covers rows p := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-  unfold coversRaw covers
-  congr 1
-  · exact anyF_decode hL fun x a hx => by
-      simp only [keyRaw, nat_of h₁, nat_of (decode_pair_fields hx).1]
-  · exact anyF_decode hL fun x a hx => by
-      simp only [keyRaw, nat_of h₂, nat_of (decode_pair_fields hx).1]
-
-private theorem rowRaw_eq {E L x : Bits} {es : List Pair} {rows : List Row} {a : Row}
-    (hE : bitDecode E = some es) (hL : bitDecode L = some rows) (hx : bitDecode x = some a) :
-    rowRaw (delimit E ++ L) x = rowOk es rows a := by
-  simp only [rowRaw, rowOk, firstFrame_delimit, afterFrame_delimit, rowOf_eq hx]
-  congr 1
-  refine allF_decode hL fun y b hy => ?_
-  have hj : anyF joinsRaw (delimit (firstFrame x) ++ firstFrame y) E = es.any (joins a.1 b.1) :=
-    anyF_decode hE fun e p he => by
-      simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, pairOf_eq he,
-        nat_of (decode_pair_fields hx).1, nat_of (decode_pair_fields hy).1]
-  simp only [pairRowsRaw, firstFrame_delimit, afterFrame_delimit, rowOf_eq hx, rowOf_eq hy, hj]
-
-private theorem frameLt_cons {P : Bits} {ps : List ℕ} (hP : bitDecode P = some ps) (K : Bits) :
-    frameLt K (delimit [] ++ P) = decide (decodeNat K < ps.length + 1) := by
-  have h : bitDecode (α := List ℕ) (delimit [] ++ P) = some (0 :: ps) := by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    change (undelimitBlocks P).bind (List.mapM bitDecode) = _ at hP
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hP
-    have hPe := blocks_decode_sound hb
-    rw [hPe, show delimit [] ++ (bs.map delimit).flatten = ((([] : Bits) :: bs).map delimit).flatten
-      from rfl, undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_cons, hm]
-    rfl
-  rw [frameLt_decode h]
-  simp
-
-private theorem verify_eq {x w : Bits} {n K : ℕ} {E C : List Pair} {P : List ℕ} {L : List Row}
-    (hx : bitDecode x = some (n, E, K)) (hw : bitDecode w = some (C, P, L)) :
-    verify (x, w) = check n K E C P L := by
-  have hN := (decode_pair_fields hx).1
-  have hE := (decode_pair_fields (decode_pair_fields hx).2).1
-  have hK := (decode_pair_fields (decode_pair_fields hx).2).2
-  have hC := (decode_pair_fields hw).1
-  have hP := (decode_pair_fields (decode_pair_fields hw).2).1
-  have hL := (decode_pair_fields (decode_pair_fields hw).2).2
-  have empty_iff {b : Bits} {m : ℕ} (h : bitDecode b = some m) : b.isEmpty = decide (m = 0) := by
-    rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← nat_of h, decodeNat_eq_zero_iff]
-  -- The GRAPH COLORING instance with `n` colors on the same edges.
-  have hinst : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) =
-        some (n, E, n) := by
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hN, Option.bind_some,
-      Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hE, hN]
-    rfl
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, fields, check,
-    GraphColoring.Verification.gcCheck, hinst, hC, empty_iff hK, empty_iff hN, frameLt_cons hP,
-    nat_of hK, show decodeNat [true] = 1 from rfl, hP, Option.any_some]
-  rw [allF_decode hP fun _ _ h => usesAllRaw_eq hC h,
-    allF_decode hC fun _ _ h => linkedAllRaw_eq hC h, allF_decode hE fun _ _ h => coversRaw_eq hL h,
-    allF_decode hL fun _ _ h => rowRaw_eq hE hL h]
-
-/-! ### Polynomial time -/
-
-private theorem polyJoinsRaw : IsPolyTime fun s => joinsRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have u := f.comp f
-  have v := f.comp g
-  have e₁ := g.comp f
-  have e₂ := g.comp g
-  exact combine Bool.or (combine Bool.and (polyNatEq e₁ u) (polyNatEq e₂ v))
-    (combine Bool.and (polyNatEq e₁ v) (polyNatEq e₂ u))
-
-private theorem polyJoinedRaw {C a b : Bits → Bits} (hC : IsPolyTime C) (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => joinedRaw (C s) (a s) (b s) :=
-  combine Bool.or (polyNatEq ha hb) (polyAnyF polyJoinsRaw (polyPack ha hb) hC)
-
-private theorem polyLinkedAllRaw :
-    IsPolyTime fun s => linkedAllRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hcs := f.comp g
-  have c₁ := (f.comp f).comp f
-  have c₂ := (f.comp f).comp g
-  have hl : IsPolyTime fun s => linkedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and
-      (polyJoinedRaw hcs c₁ (g.comp f)) (polyJoinedRaw hcs c₁ (g.comp g)))
-      (polyJoinedRaw hcs c₂ (g.comp f))) (polyJoinedRaw hcs c₂ (g.comp g))
-  exact polyAllF hl (polyPack g f) f
-
-private theorem polyUsesAllRaw : IsPolyTime fun s => usesAllRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hu : IsPolyTime fun s => usesRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (g.comp f) f) (polyNatEq (g.comp g) f)
-  exact polyAnyF hu g f
-
-private theorem polyCoversRaw : IsPolyTime fun s => coversRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hk : IsPolyTime fun s => keyRaw (firstFrame s) (afterFrame s) := polyNatEq (g.comp f) f
-  exact combine Bool.and (polyAnyF hk (g.comp f) f) (polyAnyF hk (g.comp g) f)
-
-private theorem polyRowRaw : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  -- Fields of the row in the context and of the compared row.
-  have x := f.comp g
-  have x₁ := x.comp f
-  have x₂ := (x.comp g).comp f
-  have x₃ := (x.comp g).comp g
-  have y₁ := g.comp f
-  have y₂ := (g.comp g).comp f
-  have y₃ := (g.comp g).comp g
-  have hm := combine Bool.and (polyNotB (polyNatLt y₃ x₂)) (polyNotB (polyNatLt x₃ y₂))
-  have hj := polyAnyF polyJoinsRaw (polyPack x₁ y₁) (f.comp f)
-  have hp : IsPolyTime fun s => pairRowsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq x₁ y₁) (combine (· == ·) hm hj)
-  exact combine Bool.and (polyNotB (polyNatLt y₃ y₂))
-    (polyAllF hp (polyPack (f.comp f) g) (f.comp g))
-
-private theorem polyFields {N E K C P L : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E)
-    (hk : IsPolyTime K) (hc : IsPolyTime C) (hp : IsPolyTime P) (hl : IsPolyTime L) :
-    IsPolyTime fun s => fields (N s) (E s) (K s) (C s) (P s) (L s) := by
-  have graph := (StreamScan.polyPair (polyPack hn (polyPack he hn)) hc).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have bound := combine Bool.or (polyFrameLt hk (polyPack (polyConst []) hp))
-    (combine Bool.and (polyNatEq hk (polyConst [true]))
-      (polyNotB (hn.comp polyIsEmpty)))
-  have head := combine Bool.and (combine Bool.and (combine Bool.and graph
-    (polyNotB (hk.comp polyIsEmpty))) bound) (BanksWinner.polyNodupNat hp)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and head
-    (polyAllF polyUsesAllRaw hc hp)) (polyAllF polyLinkedAllRaw hc hc))
-    (polyAllF polyCoversRaw hl he)) (polyAllF polyRowRaw (polyPack he hl) hl)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have dN := polyDecodable_nat
-  have dPairs := polyDecodable_list (polyDecodable_prod dN dN)
-  have dInst : PolyDecodable AchromaticNumberInstance :=
-    polyDecodable_prod dN (polyDecodable_prod dPairs dN)
-  have dCert : PolyDecodable Cert := polyDecodable_prod dPairs (polyDecodable_prod
-    (polyDecodable_list dN) (polyDecodable_list (polyDecodable_prod dN (polyDecodable_prod dN dN))))
-  -- The pair `(x, w)` arrives framed; split it into its two bit strings.
-  have hraw : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have px := polyFirstFrame.comp hraw
-  have pw := polyAfterFrame.comp hraw
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hcheck := polyFields (px.comp F) ((px.comp A).comp F) ((px.comp A).comp A) (pw.comp F)
-    ((pw.comp A).comp F) ((pw.comp A).comp A)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (combine Bool.and (combine Bool.and (dInst _ px) (dCert _ pw)) hcheck) fun ⟨u, v⟩ => ?_
-  change verify (StreamScan.unframeBits (firstFrame (delimit (bitEncode u) ++ bitEncode v)),
-    StreamScan.unframeBits (afterFrame (delimit (bitEncode u) ++ bitEncode v))) = _
-  simp only [firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode]
+private theorem checkPoly : Checks (fun z : AchromaticNumberInstance × Cert =>
+    check z.1.1 z.1.2.2 z.1.2.1 z.2.1 z.2.2.1 z.2.2.2 = true) := by
+  have h : Reads (fun z : AchromaticNumberInstance × Cert => z) := Reads.self
+  have hn := h.fst.fst
+  have he := h.fst.snd.fst
+  have hk := h.fst.snd.snd
+  have hc := h.snd.fst
+  have hp := h.snd.snd.fst
+  have hl := h.snd.snd.snd
+  simp only [check_iff, uses, covers, List.any_eq_true, Bool.and_eq_true,
+    Bool.or_eq_true, decide_eq_true_eq]
+  apply Checks.and (Checks.colour hn he hc)
+  apply Checks.and (Checks.lt (Reads.const 0) hk)
+  apply Checks.and
+  · exact Checks.or (Decoded.Test.le hk (Decoded.Readable.len hp))
+      ((Checks.eq hk (Reads.const 1)).and (Checks.lt (Reads.const 0) hn))
+  apply Checks.and
+  · obtain ⟨_, hF, hdec⟩ := hp
+    exact ⟨_, BanksWinner.polyNodupNat hF, fun hx => by simp [hdec hx]⟩
+  apply Checks.and
+  · apply Checks.all hp
+    apply Checks.any hc.lift
+    exact (Checks.eq Reads.self.snd.fst Reads.self.fst.snd).or
+      (Checks.eq Reads.self.snd.snd Reads.self.fst.snd)
+  apply Checks.and
+  · apply Checks.all hc
+    apply Checks.all hc.lift
+    exact checkLinked hc.lift.lift Reads.self.fst.snd Reads.self.snd
+  apply Checks.and
+  · apply Checks.all he
+    exact (Checks.any hl.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst)).and
+      (Checks.any hl.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd))
+  exact checkRows he hl
 
 /-! ### The certificate is short -/
 
-private theorem short {x : Bits} {n K : ℕ} {E : List Pair}
+private theorem short {x : List Bool} {n K : ℕ} {E : List Pair}
     (hx : bitDecode x = some (n, E, K)) {C : List Pair} {P : List ℕ} {L : List Row}
     (hc : C.length = E.length) (hc' : ∀ c ∈ C, c.1 < 2 * E.length + 1 ∧ c.2 < 2 * E.length + 1)
     (hp : P.length ≤ 2 * E.length + 1) (hp' : ∀ p ∈ P, p < 2 * E.length + 1)
@@ -837,32 +655,22 @@ private theorem short {x : Bits} {n K : ℕ} {E : List Pair}
     have h₁ := Cslib.Complexity.FramedCNF.length_normalizeNat_le pre
     have h₂ : x.length = 2 * pre.length + 1 + rest.length := by
       rw [hxe, List.length_append, length_delimit]
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, nat_of hpre,
+    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, Option.some.inj hpre,
       BinaryNatEncoding.length_encodeNat] at h₁
     omega
-  have hsize {a m : ℕ} (ha : a < m) : a.size ≤ m :=
-    Nat.size_le.mpr (ha.trans Nat.lt_two_pow_self)
   have hC := GraphColoring.Verification.witness_length_le C _ hc'
-  have hP := list_nat_encode_length_le P (2 * E.length + 1) fun a ha => hsize (hp' a ha)
+  have hP := bounded_nat_list_encode_length_le P (2 * E.length + 1) hp hp'
   have hL : (bitEncode L).length ≤ L.length * (2 * (2 * (x.length + 1) + 3 * (4 * E.length + 1) + 2)
       + 1) := by
-    -- One row `(v, a, b)` costs `2 (2 |v| + 1 + 2 |a| + 1 + |b|) + 1` bits.
-    clear hl
-    induction L with
-    | nil => simp only [List.length_nil, Nat.zero_mul]; exact Nat.zero_le _
-    | cons z L ih =>
-      obtain ⟨hv, ha, hb⟩ := hl' z (List.mem_cons_self ..)
-      have hrest := ih fun y hy => hl' y (List.mem_cons_of_mem _ hy)
-      have h₁ := Nat.size_le_size hv.le
-      have h₂ := hsize ha
-      have h₃ := hsize hb
-      change (delimit (delimit (bitEncode z.1) ++ (delimit (bitEncode z.2.1) ++ bitEncode z.2.2)) ++
-        bitEncode L).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-      rw [List.length_cons, Nat.add_mul, Nat.one_mul]
-      omega
-  change (delimit (bitEncode C) ++ (delimit (bitEncode P) ++ bitEncode L)).length ≤ _
-  simp only [List.length_append, length_delimit]
+    apply length_bitEncode_list_le
+    intro z hz
+    obtain ⟨hv, ha, hb⟩ := hl' z hz
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := Nat.size_le_size hv.le
+    have := size_le_self z.2.1
+    have := size_le_self z.2.2
+    omega
+  simp only [length_bitEncode_prod]
   rw [hc] at hC
   rw [hl] at hL
   have h₁ : (bitEncode C).length ≤ x.length * (12 * x.length + 9) :=
@@ -878,17 +686,20 @@ bounded certificate checkable in polynomial time. -/
 public theorem achromaticNumberIntervalGraphs_mem_NP :
     achromaticNumberIntervalGraphsDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 512 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  unfold achromaticNumberIntervalGraphsDec
-  rcases hx : bitDecode (α := AchromaticNumberInstance) x with _ | ⟨n, E, K⟩
-  · simp [verify, hx]
-  simp only [decide_eq_true_eq]
-  refine ⟨fun ⟨hwf, hfeas⟩ => ?_, fun ⟨cert, _, hcheck⟩ => ?_⟩
-  · obtain ⟨C, P, L, hok, h₁, h₂, h₃, h₄, h₅, h₆⟩ := complete_math hwf hfeas
-    have hlen := short hx h₁ h₂ h₃ h₄ h₅ h₆
-    exact ⟨_, by simpa using hlen, (verify_eq hx (bitDecode_bitEncode (C, P, L))).trans hok⟩
-  · rcases hcert : bitDecode (α := Cert) cert with _ | ⟨C, P, L⟩
-    · simp [verify, hcert] at hcheck
-    · exact sound ((verify_eq hx hcert).symm.trans hcheck)
+  have dN := polyDecodable_nat
+  have dPairs := polyDecodable_list (polyDecodable_prod dN dN)
+  have dInst : PolyDecodable AchromaticNumberInstance :=
+    polyDecodable_prod dN (polyDecodable_prod dPairs dN)
+  have dCert : PolyDecodable Cert := polyDecodable_prod dPairs (polyDecodable_prod
+    (polyDecodable_list dN) (polyDecodable_list (polyDecodable_prod dN (polyDecodable_prod dN dN))))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ AchromaticNumberFeasible i)
+    (check := fun i c => check i.1 i.2.2 i.2.1 c.1 c.2.1 c.2.2 = true)
+    dInst dCert (Polynomial.C 512 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    checkPoly (fun i c h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := AchromaticNumberInstance) x <;>
+      simp [achromaticNumberIntervalGraphsDec, hx]
+  · obtain ⟨n, E, K⟩ := i
+    obtain ⟨C, P, L, hok, h₁, h₂, h₃, h₄, h₅, h₆⟩ := complete_math hg.1 hg.2
+    exact ⟨(C, P, L), hok, by simpa using short hx h₁ h₂ h₃ h₄ h₅ h₆⟩
 
 end MetaMathlibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphs

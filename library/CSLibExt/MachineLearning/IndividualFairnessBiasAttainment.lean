@@ -13,12 +13,10 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Individual fairness: attainment of maximal binary bias
 
-Attainment of the Dwork et al. (2012), Definition 3.2, eq. (8) maximum over binary
-individually fair classifiers: for finite individuals `V`, genuine probability weights
-`S T : V → ℝ` (`IsDist`), and nonnegative task cost `d`, some classifier `M` satisfying
-exactly the native `IsLipschitzFair d M` achieves exactly the native `maximalBias d S T`
-at its signed output-`0` gap. Companion to the upper dual certificate. The argument works
-over any broader nonnegative-cost domain, not only metrics.
+For a finite set of individuals `V`, a probability distribution `S`, arbitrary real weights
+`T` and a nonnegative task cost `d`, a fair binary classifier attains `maximalBias d S T`.
+This extends the two-distribution setting of Dwork et al. (2012), Definition 3.2, equation (8).
+The cost need not be a metric.
 -/
 
 open scoped BigOperators Matrix
@@ -31,14 +29,20 @@ noncomputable section
 
 open MathlibExt.Probability.FiniteTransport
 
-/-- **Maximal bias is attained.** For finite individuals, probability weights `S T`, and
-nonnegative `d`, one fair binary classifier achieves `maximalBias d S T` at its signed
-output-`0` gap. See Dwork, Hardt, Pitassi, Reingold and Zemel, Fairness Through
-Awareness (ITCS 2012), Definition 3.2, equation (8); the classifier achieves the signed
-output-zero gap for nonnegative cost without a diameter bound. -/
+/-- **Maximal bias is attained.** On a finite set $V$, let $S$ be a probability distribution,
+$T:V\to\mathbb R$ arbitrary real weights and $d:V\times V\to\mathbb R$ nonnegative.
+A fair binary classifier assigns each $x\in V$ a probability distribution $M_x$ on $\{0,1\}$
+such that the total variation distance between $M_x$ and $M_y$ is at most $d(x,y)$ for all
+$x,y\in V$. Some such classifier attains the supremum of the signed gap
+$\sum_{x\in V} S(x)M_x(0)-\sum_{x\in V} T(x)M_x(0)$ over all fair binary classifiers.
+
+Source: Dwork, Hardt, Pitassi, Reingold and Zemel, *Fairness Through Awareness* (ITCS 2012),
+[arXiv:1104.3913v2](https://arxiv.org/abs/1104.3913v2), Definition 3.2, equation (8).
+The authors take both $S$ and $T$ to be probability distributions. Attainment for arbitrary
+$T$ and nonnegative costs without a diameter bound is proved here. -/
 public theorem exists_isLipschitzFair_gap_eq_maximalBias {V : Type*} [Fintype V]
     {d : V → V → ℝ} (hd : ∀ x y, 0 ≤ d x y)
-    {S T : V → ℝ} (hS : IsDist S) (_hT : IsDist T) :
+    {S T : V → ℝ} (hS : IsDist S) :
     ∃ M : V → Fin 2 → ℝ, IsLipschitzFair d M ∧
       (S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0 = maximalBias d S T := by
   classical

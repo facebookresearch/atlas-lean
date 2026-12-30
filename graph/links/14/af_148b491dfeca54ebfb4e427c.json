@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/decision-problems-for-finite-automata/short-accepted-palindrome.md"}], "id": "af_148b491dfeca54ebfb4e427c", "object": [{"location": {"declaration": "NFA.exists_short_accepted_palindrome"}}]}

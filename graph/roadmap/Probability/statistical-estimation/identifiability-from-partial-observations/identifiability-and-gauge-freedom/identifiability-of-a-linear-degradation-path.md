@@ -1,16 +1,23 @@
 # Identifiability of a linear degradation path
 
-Let $Y_j = \theta_0 + \theta_1 t_j + \varepsilon_j$ for $j = 1, 2$, with known design times $t_1, t_2$, parameter
-$\theta = (\theta_0, \theta_1) \in \mathbb{R}^2$, and noise $(\varepsilon_1, \varepsilon_2)$ with a known joint law that does not
-depend on $\theta$ and has mean zero and finite second moments, for example independent normal with variance $\sigma^2 > 0$. Then
-$\theta$ is identified by the law of $(Y_1, Y_2)$ if and only if $t_1 \ne t_2$. If $t_1 \ne t_2$, equal laws give equal means
-$\theta_0 + \theta_1 t_j$, so $\theta_1 = (E Y_2 - E Y_1)/(t_2 - t_1)$ and $\theta_0 = E Y_1 - t_1 \theta_1$. If $t_1 = t_2$, the
-distinct parameters $(0, 0)$ and $(-t_1, 1)$ give the same law. An unknown bias in the noise mean would not be identified.
-Nonlinear degradation and the use of a prognosis are outside this result.
+Let $Y_j = \theta_0 + \theta_1 t_j + \varepsilon_j$ for $j = 1, 2$, with known design times $t_1, t_2 \in \mathbb{R}$ and
+parameter $\theta = (\theta_0, \theta_1) \in \mathbb{R}^2$. The noise $(\varepsilon_1, \varepsilon_2)$ has a known joint law
+that does not depend on $\theta$. Each coordinate has mean zero and finite second moment. The errors need not be independent;
+independent normal errors with mean zero and variance $\sigma^2 > 0$ are one example.
 
-## Depends on
+The map from $\theta$ to the [joint law of the readings](linear-degradation-law.md) $(Y_1, Y_2)$ is injective if and only if
+$t_1 \ne t_2$.
 
-## Proof depends on
+- At distinct times, for every $\theta$, the means $m_j = \mathbb{E}[Y_j]$ determine the slope and intercept by
+
+    $$
+    \theta_1 = \frac{m_2 - m_1}{t_2 - t_1}, \qquad
+    \theta_0 = m_1 - t_1 \frac{m_2 - m_1}{t_2 - t_1}.
+    $$
+
+- At a repeated time $t_1 = t_2 = t$, the parameters $(0, 0)$ and $(-t, 1)$ give the same joint law.
+
+An unknown bias in the noise mean, nonlinear degradation and prognosis are outside this result.
 
 ## Sources
 

@@ -76,7 +76,7 @@ Single-component and mixture adsorption isotherms, isosteric enthalpies and stor
 - [Freundlich Uptake zero](freundlich-uptake-zero.md)
 - [Freundlich Uptake strict Mono On](freundlich-uptake-strict-mono-on.md)
 - [Freundlich Uptake pos](freundlich-uptake-pos.md)
-- [Tendsto freundlich Uptake at Top](tendsto-freundlich-uptake-at-top.md)
+- [Positive real power tends to infinity at infinity](tendsto-freundlich-uptake-at-top.md)
 - [Freundlich Uptake one](freundlich-uptake-one.md)
 - [Log freundlich Uptake](log-freundlich-uptake.md)
 - [Has Deriv At freundlich Uptake](has-deriv-at-freundlich-uptake.md)

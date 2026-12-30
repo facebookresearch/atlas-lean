@@ -65,6 +65,6 @@ example : deriv (fun t : ℝ => Real.exp (-3 * Real.pi ^ 2 * t)) 0 ≠ -3 * Real
 -- A client can extract each clause for the explicit non-unit mode.
 example : deriv (fun t => u₂ t 1) 0 = 3 * iteratedDeriv 2 (u₂ 0) 1 ∧
     (u₂ 1 0 = 0 ∧ u₂ 1 2 = 0) ∧ u₂ 0 1 = Real.sin (Real.pi * 1 / 2) := by
-  have h := dirichlet_heat_single_mode 3 2 (by norm_num) (by norm_num)
+  have h := dirichlet_heat_single_mode 3 2 (by norm_num)
   have hx : (1 : ℝ) ∈ Set.Icc 0 2 := by norm_num [Set.mem_Icc]
   exact ⟨h.1 0 le_rfl 1 hx, h.2.1 1 zero_le_one, h.2.2 1 hx⟩

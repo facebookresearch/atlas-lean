@@ -9,3 +9,4 @@ For forward time, passing to later tails removes transient visits. Taking the cl
 ## Statements
 
 - [Limits along a time filter](limits-along-a-time-filter.md) (`omegaLimit`)
+- [Eventual entry into open sets containing the omega-limit](eventual-entry-into-open-sets-containing-the-omega-limit.md)

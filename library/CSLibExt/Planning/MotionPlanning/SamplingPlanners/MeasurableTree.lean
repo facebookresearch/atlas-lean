@@ -114,72 +114,26 @@ private theorem rrtAux_eq_foldl {C : Type} [DecidableEq C] (O : Oracles C)
 private theorem measurable_rrtStep {C : Type} [DecidableEq C] [MeasurableSpace C]
     [MeasurableEq C] {O : Oracles C} (hO : OraclesMeasurable O) (start : C) :
     Measurable (rrtStep O start) := by
-  have hU : Measurable (fun p : (List C × List (C × C)) × C =>
-      nearest O p.1.1 start p.2) :=
-    (measurable_nearest hO).comp
-      ((measurable_const.prodMk measurable_snd).prodMk measurable_fst.fst)
-  have hX : Measurable (fun p : (List C × List (C × C)) × C =>
-      O.steer (nearest O p.1.1 start p.2) p.2) :=
-    hO.steer.comp (hU.prodMk measurable_snd)
-  have hS1 : MeasurableSet
-      {p : (List C × List (C × C)) × C | O.free p.2 = true} :=
-    (hO.free.comp measurable_snd) (measurableSet_singleton true)
-  have hXfree : Measurable (fun p : (List C × List (C × C)) × C =>
-      O.free (O.steer (nearest O p.1.1 start p.2) p.2)) :=
-    hO.free.comp hX
-  have hS2 : MeasurableSet {p : (List C × List (C × C)) × C |
-      O.free (O.steer (nearest O p.1.1 start p.2) p.2) = true} :=
-    hXfree (measurableSet_singleton true)
-  have hlink : Measurable (fun p : (List C × List (C × C)) × C =>
-      O.link (nearest O p.1.1 start p.2)
-        (O.steer (nearest O p.1.1 start p.2) p.2)) :=
-    hO.link.comp (hU.prodMk hX)
-  have hS3 : MeasurableSet {p : (List C × List (C × C)) × C |
-      O.link (nearest O p.1.1 start p.2)
-          (O.steer (nearest O p.1.1 start p.2) p.2) = true} :=
-    hlink (measurableSet_singleton true)
-  have hmem : Measurable (fun p : (List C × List (C × C)) × C =>
-      decide (O.steer (nearest O p.1.1 start p.2) p.2 ∈ p.1.1)) :=
-    measurable_list_mem.comp (hX.prodMk measurable_fst.fst)
-  have hS4' : MeasurableSet {p : (List C × List (C × C)) × C |
-      decide (O.steer (nearest O p.1.1 start p.2) p.2 ∈ p.1.1) = true} :=
-    hmem (measurableSet_singleton true)
-  have hS4 : MeasurableSet {p : (List C × List (C × C)) × C |
-      O.steer (nearest O p.1.1 start p.2) p.2 ∉ p.1.1} := by
-    have heq : {p : (List C × List (C × C)) × C |
-          O.steer (nearest O p.1.1 start p.2) p.2 ∉ p.1.1}
-        = {p : (List C × List (C × C)) × C |
-          decide (O.steer (nearest O p.1.1 start p.2) p.2 ∈ p.1.1) = true}ᶜ := by
-      ext p
-      simp [decide_eq_true_eq]
-    rw [heq]
-    exact hS4'.compl
-  have hgate : MeasurableSet {p : (List C × List (C × C)) × C |
-      O.free p.2 = true ∧
-        O.free (O.steer (nearest O p.1.1 start p.2) p.2) = true ∧
-        O.link (nearest O p.1.1 start p.2)
-            (O.steer (nearest O p.1.1 start p.2) p.2) = true ∧
-        O.steer (nearest O p.1.1 start p.2) p.2 ∉ p.1.1} :=
-    hS1.inter (hS2.inter (hS3.inter hS4))
-  have hthen1 : Measurable (fun p : (List C × List (C × C)) × C =>
-      O.steer (nearest O p.1.1 start p.2) p.2 :: p.1.1) :=
-    measurable_list_cons.comp (hX.prodMk measurable_fst.fst)
-  have hpair : Measurable (fun p : (List C × List (C × C)) × C =>
-      (nearest O p.1.1 start p.2,
-        O.steer (nearest O p.1.1 start p.2) p.2)) :=
-    hU.prodMk hX
-  have hthen2 : Measurable (fun p : (List C × List (C × C)) × C =>
-      (nearest O p.1.1 start p.2,
-          O.steer (nearest O p.1.1 start p.2) p.2) :: p.1.2) :=
-    measurable_list_cons.comp (hpair.prodMk measurable_fst.snd)
-  have hthen : Measurable (fun p : (List C × List (C × C)) × C =>
-      (O.steer (nearest O p.1.1 start p.2) p.2 :: p.1.1,
-        (nearest O p.1.1 start p.2,
-            O.steer (nearest O p.1.1 start p.2) p.2) :: p.1.2)) :=
-    hthen1.prodMk hthen2
-  have helse : Measurable (fun p : (List C × List (C × C)) × C => p.1) :=
+  let u (p : (List C × List (C × C)) × C) := nearest O p.1.1 start p.2
+  let x (p : (List C × List (C × C)) × C) := O.steer (u p) p.2
+  have hu : Measurable u := (measurable_nearest hO).comp
+    ((measurable_const.prodMk measurable_snd).prodMk measurable_fst.fst)
+  have hx : Measurable x := hO.steer.comp (hu.prodMk measurable_snd)
+  have hedge := hu.prodMk hx
+  have hvertex := hx.prodMk measurable_fst.fst
+  have htrue : Measurable (fun _ : (List C × List (C × C)) × C => true) := measurable_const
+  have hmem : MeasurableSet {p | x p ∈ p.1.1} := by
+    simpa only [Function.comp_apply, decide_eq_true_eq] using
+      measurableSet_eq_fun (measurable_list_mem.comp hvertex) htrue
+  have hgate : MeasurableSet {p | O.free p.2 = true ∧ O.free (x p) = true ∧
+      O.link (u p) (x p) = true ∧ x p ∉ p.1.1} :=
+    (measurableSet_eq_fun (hO.free.comp measurable_snd) htrue).inter
+      ((measurableSet_eq_fun (hO.free.comp hx) htrue).inter
+        ((measurableSet_eq_fun (hO.link.comp hedge) htrue).inter hmem.compl))
+  exact Measurable.ite hgate
+    ((measurable_list_cons.comp hvertex).prodMk
+      (measurable_list_cons.comp (hedge.prodMk measurable_fst.snd)))
     measurable_fst
-  exact Measurable.ite hgate hthen helse
 
 /-- The RRT output (vertices and edges) is a measurable function of the sample list. -/
 theorem measurable_rrt {C : Type} [DecidableEq C] [MeasurableSpace C] [MeasurableEq C]

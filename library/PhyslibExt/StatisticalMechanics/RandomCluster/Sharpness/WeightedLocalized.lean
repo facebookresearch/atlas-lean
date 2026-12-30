@@ -146,7 +146,7 @@ lemma weighted_outer_inner_hcov
       (betaParams_lt_one _ beta) hq)
     iota (boxActiveEdgeLE_injective d (n_le_two_mul n))
     (boxActiveEdge_injective d n) (boxActiveEdge_eq_endpoints d n)
-    (boxActiveEnd_adj d n) 0 l hl disc0 hdisc0sub n hn
+    (boxActiveEnd_adj d n) 0 l disc0 hdisc0sub n hn
     (innerCrossInd d n) (innerCrossInd_monotone d n)
     (innerCrossInd_idem d n) hcompute D hD
     (by simpa [mu, iota] using hsum)

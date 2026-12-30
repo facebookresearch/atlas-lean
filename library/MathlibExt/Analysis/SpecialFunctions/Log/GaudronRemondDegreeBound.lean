@@ -46,10 +46,9 @@ $\log u + v$ by $c_2(b) \max(M, \log D)$.
 In Gaudron and Rémond's proof of their Proposition 8.2, $x = (\deg H)^{1/h}$, $D = [k : \mathbb{Q}]$
 and $M = \max(1, h_F(A), h_F(B))$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, the proof of Proposition 8.2, pp. 2096–2097
-(the inequality for $x$, the application of Lemme 8.5 with these $u$ and $v$, and the
-simplification by $\log M \le M - 1$). -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (the proof of Proposition 8.2,
+pp. 2096–2097 (the inequality for $x$, the application of Lemme 8.5 with these $u$ and $v$, and
+the simplification by $\log M \le M - 1$))][gaudronremond2014polarisations]. -/
 theorem le_c₁_mul_c₂_mul_of_le_mul_add_log (b : ℕ) (hb : 1 ≤ b) {D M x : ℝ} (hD : 1 ≤ D)
     (hM : 1 ≤ M) (hx : 0 < x)
     (h : x ≤ 50 * exp 12.5 * (4 * b : ℝ) ^ (64 * b ^ 2 + 12) * (b : ℝ) ^ 6 * D * M *
@@ -128,9 +127,8 @@ subvariety $H$ of dimension $h$ given by the period theorem, $D = [k : \mathbb{Q
 $M = \max(1, h_F(A), h_F(B))$, and this is their bound
 $(\deg H)^{1/h} \le (8b)^{64 b^2} [k : \mathbb{Q}] M \max(M, \log [k : \mathbb{Q}])$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, the proof of Proposition 8.2,
-pp. 2096–2097. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (the proof of Proposition 8.2,
+pp. 2096–2097)][gaudronremond2014polarisations]. -/
 theorem le_of_le_mul_add_log (b : ℕ) (hb : 1 ≤ b) {D M x : ℝ} (hD : 1 ≤ D) (hM : 1 ≤ M)
     (hx : 0 < x)
     (h : x ≤ 50 * exp 12.5 * (4 * b : ℝ) ^ (64 * b ^ 2 + 12) * (b : ℝ) ^ 6 * D * M *

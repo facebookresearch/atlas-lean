@@ -6,17 +6,17 @@ $$\dot A_J=-\beta_JA_J+\alpha_JF_J(B_J)S_J,\qquad \dot R_J=-\gamma_JR_J+\beta_JA
 
 a $2n$-dimensional system on $\mathcal D_n=\{(A_J,R_J)_J: A_J,R_J\ge 0,\ A_J+R_J\le 1\}$.
 
-**Proposition 1.** $\mathcal D_n$ is invariant under the flow.
+**[Proposition 1](domain-invariant.md).** $\mathcal D_n$ is invariant under the flow.
 
-**Wilson–Cowan reduction.** Fixing each refractory fraction at its equilibrium value $R_J=\frac{\beta_J}{\gamma_J}A_J$ gives the $n$-dimensional subsystem
+**[Wilson–Cowan reduction](reduced.md).** Fixing each refractory fraction at its equilibrium value $R_J=\frac{\beta_J}{\gamma_J}A_J$ gives the $n$-dimensional subsystem
 
 $$\dot A_J=-\beta_JA_J+\alpha_JF_J(B_J)\Bigl(1-\bigl(1+\tfrac{\beta_J}{\gamma_J}\bigr)A_J\Bigr),$$
 
-which is Wilson and Cowan's equation with $\tau_J=1/\beta_J$, refractory period $r_J=1/\beta_J+1/\gamma_J$, $f_J=\alpha_JF_J$ and $w_{JK}=c_{JK}/\beta_K$ written for the firing rate $\beta_JA_J$. Both systems have the same fixed points.
+which is [Wilson and Cowan's equation](firing-rate-equation.md) with $\tau_J=1/\beta_J$, refractory period $r_J=1/\beta_J+1/\gamma_J$, $f_J=\alpha_JF_J$ and $w_{JK}=c_{JK}/\beta_K$ written for the firing rate $\beta_JA_J$. Both systems have the [same fixed points](field-eq-zero-iff.md).
 
-**Proposition 2.** The Wilson–Cowan domain $\mathcal D_n^{\mathrm{WC}}=\{R_J=\tfrac{\beta_J}{\gamma_J}A_J\ \forall J\}$ is not invariant under the full flow; hence it is not an attracting set and the Wilson–Cowan subsystem is not stable inside the full system.
+**[Proposition 2](wilson-cowan-escape.md).** The Wilson–Cowan domain $\mathcal D_n^{\mathrm{WC}}=\{R_J=\tfrac{\beta_J}{\gamma_J}A_J\ \forall J\}$ is not invariant under the full flow and is not an attracting set. The Wilson–Cowan subsystem is not stable inside the full system.
 
-**Proposition 3.** For one population with self-coupling $c$, if $\beta+\gamma>\alpha c\sup F'$ the system has no periodic orbits in $\mathcal D_1$; in particular a single inhibitory population ($c<0$) never oscillates, while a single excitatory population can.
+**[Proposition 3](../single-population-cycles.md).** For one population with self-coupling $c$, if $\beta+\gamma>\alpha c\sup F'$ the system has no periodic orbits in $\mathcal D_1$; in particular a single inhibitory population ($c<0$) never oscillates, while a single excitatory population can.
 
 ## Expansion
 

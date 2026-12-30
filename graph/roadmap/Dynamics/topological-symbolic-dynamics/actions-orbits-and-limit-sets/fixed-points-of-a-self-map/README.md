@@ -9,6 +9,7 @@ An orbit starting in this set is constant at every subsequent iterate. A periodi
 ## Statements
 
 - [The points left unchanged](the-points-left-unchanged.md) (`Function.fixedPoints`)
+- [Semiconjugacies preserve fixed points](semiconjugacies-preserve-fixed-points.md) (`Function.Semiconj.mapsTo_fixedPoints`)
 
 ## In Mathlib
 

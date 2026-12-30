@@ -19,6 +19,8 @@ Zhang's proof extends Ullmo's equidistribution argument from curves to arbitrary
 
 ## Depends on
 
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md), for abelian subvarieties and the quotient by the connected stabilizer
 - [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 - [Essential minimum and absolute minimum of a subvariety](../neron-tate-heights-and-faltings-theory/essential-minimum-of-a-subvariety.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
@@ -27,6 +29,14 @@ Zhang's proof extends Ullmo's equidistribution argument from curves to arbitrary
 
 ## Proof depends on
 
+- [Points of order dividing n over a separably closed field](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/points-of-order-dividing-n-over-a-separably-closed-field.md), for the torsion count in the density argument
+- [Reduced identity component of a closed subgroup of an abelian variety](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/reduced-identity-component-of-a-subgroup.md), for the stabilizer and the closure of the torsion subgroup
+- [Multiplication by n is finite, flat and surjective](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md), for lifting torsion points from the quotient
+- [A symmetric very ample line bundle on an abelian variety](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/symmetric-very-ample-line-bundle.md), for the choice of height on the quotient
+- [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for the torsion criterion and the parallelogram law over finite extensions of $K$
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md), for the restriction of the difference morphism over an open subset of its image
+- [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+- [Equidistribution of small points at every place (Yuan)](equidistribution-of-small-points-at-every-place.md), for the archimedean limit with semipositive adelic metrics
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 

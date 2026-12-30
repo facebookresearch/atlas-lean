@@ -382,9 +382,6 @@ def rebalanceWithCost (tree : Tree) : Tree × Cost :=
       else
         (tree, {})
 
-private def rebalance (tree : Tree) : Tree :=
-  (rebalanceWithCost tree).1
-
 /-- **Keyed insertion with cost.** Inserting an entry $x$ into a tree returns a new tree together
 with an operation cost; keys (low endpoint, then identifier) are compared lexicographically. Into
 the empty tree, $x$ is inserted as a single node, at a cost of one node visit and one cache write.

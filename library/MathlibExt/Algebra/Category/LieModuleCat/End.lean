@@ -15,12 +15,14 @@ public import Mathlib.Algebra.Algebra.Hom
 /-!
 # Coefficient actions by Lie-module endomorphisms
 
-Let `R` be a commutative ring, `L` an `R`-Lie algebra, and `X` a left `L`-module. A ring
-representation `ρ : S → End_R(X)` satisfying `ρ(s)([x,m]) = [x,ρ(s)(m)]` takes values in the
-ring of Lie-module endomorphisms of `X`.
+Let `R` be a commutative ring, `L` an `R`-Lie algebra, and `X` a left `L`-module. A
+representation `ρ : S → End_R(X)` of a not necessarily associative semiring `S`, satisfying
+`ρ(s)([x,m]) = [x,ρ(s)(m)]`, takes values in the ring of Lie-module endomorphisms of `X`; ring
+representations are the special case where `S` is a ring.
 
-If `S` is also an `R`-algebra and `ρ` is an `R`-algebra homomorphism, the induced endomorphism
-representation is an `R`-algebra homomorphism. Both constructions act on `m ∈ X` by `ρ(s)(m)`.
+If `S` is moreover a semiring and an `R`-algebra, and `ρ` is an `R`-algebra homomorphism, the
+induced endomorphism representation is an `R`-algebra homomorphism. Both constructions act on
+`m ∈ X` by `ρ(s)(m)`.
 -/
 
 @[expose] public section
@@ -34,12 +36,17 @@ universe u v w z
 namespace LieModuleCat
 
 variable (R : Type u) [CommRing R] (L : Type v) [LieRing L] [LieAlgebra R L]
-  (X : LieModuleCat.{w} R L) {S : Type z} [Ring S]
+  (X : LieModuleCat.{w} R L) {S : Type z}
+
+section NonAssocSemiring
+
+variable [NonAssocSemiring S]
 
 /-- A commuting ring action by Lie-module endomorphisms.
 
-For `ρ : S →+* End_R(X)` with `ρ(s)([x,m]) = [x,ρ(s)(m)]`, this is the induced ring
-homomorphism `S →+* End(X)` in the category of left `L`-modules. -/
+For a not necessarily associative semiring `S` and `ρ : S →+* End_R(X)` with
+`ρ(s)([x,m]) = [x,ρ(s)(m)]`, this is the induced ring homomorphism `S →+* End(X)` in the category
+of left `L`-modules; a ring `S` is the special case. -/
 def endRingHomOfLinearAction (ρ : S →+* Module.End R X)
     (hρ : ∀ (s : S) (x : L) (m : X), ρ s ⁅x, m⁆ = ⁅x, ρ s m⁆) : S →+* End X where
   toFun s := End.of { ρ s with map_lie' := fun {x m} => hρ s x m }
@@ -81,13 +88,15 @@ theorem endRingHomOfLinearAction_apply (ρ : S →+* Module.End R X)
     (hρ : ∀ (s : S) (x : L) (m : X), ρ s ⁅x, m⁆ = ⁅x, ρ s m⁆) (s : S) (m : X) :
     ((endRingHomOfLinearAction R L X ρ hρ s).asHom) m = ρ s m := rfl
 
-variable [Algebra R S]
+end NonAssocSemiring
+
+variable [Semiring S] [Algebra R S]
 
 /-- A commuting scalar-algebra action by Lie-module endomorphisms.
 
-For an `R`-algebra `S` and an `R`-algebra representation `ρ : S →ₐ[R] End_R(X)` commuting with
-the `L`-action, this is the induced `R`-algebra homomorphism to the categorical endomorphism
-algebra of `X`. -/
+For a semiring `S` that is an `R`-algebra and an `R`-algebra representation
+`ρ : S →ₐ[R] End_R(X)` commuting with the `L`-action, this is the induced `R`-algebra
+homomorphism to the categorical endomorphism algebra of `X`; a ring `S` is the special case. -/
 def endAlgHomOfLinearAction (ρ : S →ₐ[R] Module.End R X)
     (hρ : ∀ (s : S) (x : L) (m : X), ρ s ⁅x, m⁆ = ⁅x, ρ s m⁆) : S →ₐ[R] End X :=
   { endRingHomOfLinearAction R L X ρ.toRingHom hρ with

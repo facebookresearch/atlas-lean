@@ -18,7 +18,9 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 In an abelian category E, an augmented simplicial object has a map X → const(A). Dold–Kan
 normalization maps it to N(X) → N(const(A)); degree-n homology then maps both sides of this
 augmentation. A coaugmented cosimplicial object const(A) → X similarly gives a map of
-alternating-coface cochain complexes and of their degree-n cohomology.
+alternating-coface cochain complexes and of their degree-n cohomology. The cosimplicial side
+needs only a preadditive category E (with homology, for cohomology); the abelian case is a
+special case.
 
 Families use the native Functor.isoWhiskerRight API to transport these four functors along
 natural isomorphisms.
@@ -76,13 +78,13 @@ end CategoryTheory.SimplicialObject.Augmented
 
 namespace CategoryTheory.CosimplicialObject.Augmented
 
-variable {E : Type*} [Category* E] [Abelian E]
+variable {E : Type*} [Category* E] [Preadditive E]
 
 /-- The alternating-coface complex of a coaugmented presentation.
 
-For an abelian category E, apply the alternating-coface complex functor to const(A) → X,
+For a preadditive category E, apply the alternating-coface complex functor to const(A) → X,
 obtaining a map from the
-constant-object cochain complex to that of X. -/
+constant-object cochain complex to that of X. The abelian case is a special case. -/
 def cochainCoaugmentationFunctor : Augmented E ⥤
     Comma (CosimplicialObject.const E ⋙ AlgebraicTopology.alternatingCofaceMapComplex E)
       (𝟭 (CochainComplex E ℕ)) :=
@@ -91,10 +93,10 @@ def cochainCoaugmentationFunctor : Augmented E ⥤
 
 /-- Degreewise cohomology of a coaugmented presentation.
 
-For an abelian category E, apply degree-n cohomology to both sides of the alternating-coface
-complex map determined by
-the coaugmentation. -/
-def cohomologyCoaugmentationFunctor (n : ℕ) : Augmented E ⥤
+For a preadditive category E with homology, apply degree-n cohomology to both sides of the
+alternating-coface complex map determined by
+the coaugmentation. The abelian case is a special case. -/
+def cohomologyCoaugmentationFunctor [CategoryWithHomology E] (n : ℕ) : Augmented E ⥤
     Comma (CosimplicialObject.const E ⋙ AlgebraicTopology.alternatingCofaceMapComplex E ⋙
       HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n) (𝟭 E) :=
   let H := AlgebraicTopology.alternatingCofaceMapComplex E ⋙

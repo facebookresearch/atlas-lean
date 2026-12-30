@@ -21,21 +21,19 @@ idealization, not total variance across pedigrees or genomes.
 
 - [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md)
 - [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md)
+- [Taylor remainder of the real exponential at zero](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/exponential-taylor-remainder-at-zero.md)
 
-## Expansion
+## Remarks
 
-Taylor expansion at zero gives the first
-limit; division by $TL$ gives the large-exposure behavior. In particular
-the normalized factor is in $(0,1]$, also seen by averaging a covariance
-kernel bounded above by its value at zero.
+The source's claims beyond the statement above.
+
 Gravel distinguishes genealogical variance, assortment variance and
 drift effects. Those additional sources of variation and correlations
 between chromosomes are not represented by this fixed-$\alpha$ process.
 The exposure convention in the model is not silently identified with a
 calendar-generation count.
 
-- Find a source for the limit $2(TL-1+e^{-TL})/(TL)^2\to1$ as $TL\to0$; Gravel (2012, Appendix 3) states only the regime $TL\gg0$.
-
 ## Sources
 
+- Mathlib, `Real.exp_sub_sum_range_succ_isLittleO_pow` with $n=2$ (second-order remainder for the limit as $TL\to0$).
 - S. Gravel, *Population genetics models of local ancestry* (2012), <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, assortment-variance discussion and equation (8), pp. 15–16. The exact covariance integral above belongs to the specified Poisson-relabeling model, not to all terms of equation (8).

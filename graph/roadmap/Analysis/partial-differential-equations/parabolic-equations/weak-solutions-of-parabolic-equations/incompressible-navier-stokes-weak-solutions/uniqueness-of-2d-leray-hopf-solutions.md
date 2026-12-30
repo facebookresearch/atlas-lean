@@ -19,13 +19,13 @@ The dimensional dichotomy between $n = 2$ and $n = 3$ arises from Ladyzhenskaya'
 ## Proof depends on
 
 - [Global existence of Leray–Hopf weak solutions of the Navier–Stokes equations](existence-of-leray-hopf-weak-solutions-3d.md)
-- [Lions–Magenes continuity and energy identity for Bochner–Sobolev spaces](../parabolic-galerkin-regularity-and-semigroups/bochner-sobolev-lions-magenes-continuity.md)
-- [Weighted Ladyzhenskaya inequality in the plane](../../../../function-spaces/exists-const-integral-pow-four-mul-weigh.md)
-- [Gronwall inequality in integral form](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [The no-slip Navier–Stokes trilinear form in two dimensions](no-slip-trilinear-form.md)
+- [Solenoidal Lions–Magenes continuity and energy identity](solenoidal-lions-magenes.md)
+- [Stability of planar Leray–Hopf solutions under changes of data](stability-of-2d-leray-hopf-solutions.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) the two-dimensional Ladyzhenskaya inequality $\|v\|_{L^4(U)} \le 2^{1/4} \|v\|_{L^2(U)}^{1/2} \|\nabla v\|_{L^2(U)}^{1/2}$ on $H^1_0(U)$; (2) the trilinear estimate $|b(u, v, w)| \le C \|u\|_{L^2}^{1/2} \|u\|_V^{1/2} \|v\|_V \|w\|_{L^2}^{1/2} \|w\|_V^{1/2}$ implying $u' \in L^2(0, T; V')$; (3) Lions–Magenes continuity $u \in C([0, T]; H)$ and exact energy equality; and (4) Gronwall stability $\|u_1(t) - u_2(t)\|_H^2 \le \|u_1(0) - u_2(0)\|_H^2 \exp\bigl(C \nu^{-1} \int_0^t \|u_2(s)\|_V^2\,ds\bigr)$.
+The remaining result is the momentum balance in $L^2(0,T;V')$ for every planar Leray–Hopf solution, including its integral form against every $v\in V$ and the kinetic energy balance on each closed subinterval of $[0,T]$.
 
 ## Sources
 

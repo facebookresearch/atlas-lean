@@ -1659,10 +1659,6 @@ omit [Fintype G] [DecidableEq G] in
 private theorem psi_sub_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (t - x) = 1 := by
   rw [map_sub, hx, ht]; decide
 
-omit [Fintype G] [DecidableEq G] in
-private theorem psi_sub_odd' {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (x - t) = 1 := by
-  rw [map_sub, hx, ht, sub_zero]
-
 /-- The nonzero translation set `(T ∪ -T) \ {0}`. -/
 private def transSet (T : Finset G) : Finset G := (T ∪ T.image Neg.neg).erase 0
 

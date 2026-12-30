@@ -196,8 +196,10 @@ private theorem blend_in_channel {d : ℝ} {p q : Pose} {K : Set ℂ} (hrot : p.
     by nlinarith [mul_nonneg ht' hy.1, mul_nonneg ht.1 hy'.1],
     by nlinarith [mul_nonneg ht' (sub_nonneg.mpr hy.2), mul_nonneg ht.1 (sub_nonneg.mpr hy'.2)]⟩
 
--- Join the ordinary path to its reversed half-turn by translating in the middle channel.
-private theorem canPassZ_of_symmetry {K : Set ℂ} (hc : IsCompact K)
+/-- A compact set symmetric about the origin that passes the ordinary corridor also passes
+all sufficiently long Z corridors. Join the ordinary path to its reversed half-turn by a
+translation in the middle channel. -/
+public theorem canPassZ_of_symmetry {K : Set ℂ} (hc : IsCompact K)
     (hn : ∀ z ∈ K, -z ∈ K) (hp : CanPass K) : CanPassZ K := by
   obtain ⟨m, hs, he, hm⟩ := hp
   let p (t : unitInterval) : Pose := (m.rotation t, m.translation t)

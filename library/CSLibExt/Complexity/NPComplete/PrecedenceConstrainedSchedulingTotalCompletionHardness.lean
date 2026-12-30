@@ -46,8 +46,9 @@ open MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling
 
 /-! ### The instance map -/
 
--- The deadline, capped at the number of tasks.
-private def cap (i : PrecedenceConstrainedSchedulingInstance) : ℕ := min i.2.2.2 i.1.length
+/-- The deadline of a precedence-constrained scheduling instance, capped at its number of tasks. -/
+@[expose] public def cap (i : PrecedenceConstrainedSchedulingInstance) : ℕ :=
+  min i.2.2.2 i.1.length
 
 -- The length of the added chain.
 private def chain (i : PrecedenceConstrainedSchedulingInstance) : ℕ := i.1.length * cap i + 1
@@ -177,9 +178,9 @@ private theorem wellFormed_toTotal_iff (i : PrecedenceConstrainedSchedulingInsta
 
 /-! ### Compressing a schedule -/
 
--- Ranking the start times of a feasible schedule keeps its capacity and precedence constraints
--- and makes it end by `min D n`.
-private theorem compress {i : PrecedenceConstrainedSchedulingInstance}
+/-- If a precedence-constrained instance with unit tasks is feasible, it admits a schedule
+respecting the processor and precedence constraints and finishing by the capped deadline. -/
+public theorem compress {i : PrecedenceConstrainedSchedulingInstance}
     (hl : ∀ l ∈ i.1, l = 1) (hf : PrecedenceConstrainedSchedulingFeasible i) :
     ∃ σ : Task i → ℕ, (∀ u, (running i σ u).card ≤ i.2.1) ∧ (∀ t, σ t + 1 ≤ cap i) ∧
       ∀ t t', Prec i t t' → σ t + 1 ≤ σ t' := by

@@ -26,7 +26,7 @@ adjoint identity gives the restricted star-algebra representation.
 The basic closed span and restriction require only the algebraic nonunital
 star-homomorphism carrier, with no topology or C-star structure on the source.
 The restriction has the same zero kernel and is nondegenerate on this actual
-essential subspace. Injectivity uses only the source additive group; the
+essential subspace. Injectivity also needs only this algebraic carrier; the
 norm statement retains the original source C-star hypothesis.
 -/
 
@@ -210,27 +210,34 @@ theorem nondegenerate_essentialRepresentation (ρ : A →⋆ₙₐ[ℂ] (H →L[
   have hinner : ⟪(v : H), (v : H)⟫_ℂ = 0 := hspace v.property
   exact inner_self_eq_zero.mp hinner
 
-
-end Algebraic
-
-section AdditiveGroup
-
-variable {A : Type uA} [NonUnitalNonAssocRing A] [DistribMulAction ℂ A] [Star A]
-
-/-- **Faithfulness of the essential restriction.** Let `A` be a nonunital, possibly nonassociative ring
-with a distributive complex scalar action and a star operation, and let `H` be a complete complex
-Hilbert space. An injective complex star representation `ρ : A → B(H)` remains injective when
-restricted to its closed essential subspace. -/
+/-- **Faithfulness of the essential restriction.** Let `A` be a nonunital, possibly nonassociative
+semiring with a distributive complex scalar action and a star operation, and let `H` be a complete
+complex Hilbert space. An injective complex star representation `ρ : A → B(H)` remains injective
+when restricted to its closed essential subspace. The case of a nonunital, possibly nonassociative
+ring is a special case. -/
 theorem injective_essentialRepresentation (ρ : A →⋆ₙₐ[ℂ] (H →L[ℂ] H))
     (hρ : Function.Injective ρ) : Function.Injective ρ.essentialRepresentation := by
   intro a b hab
   apply hρ
-  have hz : ρ.essentialRepresentation (a - b) = 0 := by
-    rw [map_sub, hab, sub_self]
-  have hzero : ρ (a - b) = 0 := (ρ.essentialRepresentation_eq_zero_iff (a - b)).mp hz
-  exact sub_eq_zero.mp (by simpa only [map_sub] using hzero)
+  have hfix : ∀ η ∈ ρ.essentialSpace, ρ a η = ρ b η := by
+    intro η hη
+    exact congrArg
+      (fun T : ρ.essentialSpace →L[ℂ] ρ.essentialSpace =>
+        ((T ⟨η, hη⟩ : ρ.essentialSpace) : H)) hab
+  have hp : (ρ a - ρ b) * star (ρ a - ρ b) = 0 := by
+    apply ContinuousLinearMap.ext
+    intro ξ
+    have hmem : (star (ρ a - ρ b)) ξ ∈ ρ.essentialSpace := by
+      rw [star_sub, ← map_star, ← map_star, _root_.sub_apply]
+      exact Submodule.sub_mem _ (ρ.range_mem_essentialSpace _ ξ)
+        (ρ.range_mem_essentialSpace _ ξ)
+    change (ρ a - ρ b) ((star (ρ a - ρ b)) ξ) = 0
+    rw [_root_.sub_apply, hfix _ hmem, sub_self]
+  have hn : ‖ρ a - ρ b‖ * ‖ρ a - ρ b‖ = 0 := by
+    rw [← CStarRing.norm_self_mul_star, hp, norm_zero]
+  exact sub_eq_zero.mp (norm_eq_zero.mp (mul_self_eq_zero.mp hn))
 
-end AdditiveGroup
+end Algebraic
 
 section CStarNorm
 

@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.NeutralMonotoneClass
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Analysis.SpecificLimits.Basic
 import MathlibExt.Probability.Process.DyadicStoppingTime
 
 /-!
@@ -77,18 +75,16 @@ approximation `τₙ = ⌈2ⁿ τ⌉ / 2ⁿ` of `NeutralStrongMarkov`, using onl
   `map_ordered_pathMeasure` (`MathlibExt.Probability.MarkovSemigroupProjective`),
   `IsWrightFisherSolution` (`Diffusion.KimuraFixationProcess`),
   `isWrightFisherSolution_zero_modifiedProcess`, `condExp_modifiedProcess_eq_wfSemigroup`
-  (`NeutralMartingaleProblem.Markov`), and the dyadic approximation of stopping times
-  (`MathlibExt.Probability.Process.DyadicStoppingTime`).
-* Copied and generalized from `neutralKernel` to a kernel family `κ`, about 370 lines:
+  (`NeutralMartingaleProblem.Markov`), `lintegral_finite_succ` (`Diffusion.NeutralMonotoneClass`)
+  and `setIntegral_stoppedValue_add_eq_op` (`Diffusion.NeutralStrongMarkov`).
+* Generalized from `neutralKernel` to a kernel family `κ`:
   - from `Diffusion.NeutralMonotoneClass`, the public `rawMeasure_cylinder`,
     `measurable_rawMeasure`, `wfPathKernel` (here `pathMeasure_cylinder`,
     `measurable_pathMeasure`, `pathKernel`) and the public
     `IsNeutralMarkovFamily.map_restrict_eq_comp`, `.lintegral_step`,
     `.map_restrict_prod_eq_compProd`, `.map_restrict_finite_eq_comp`,
     `.map_restrict_path_eq_comp` (here on `IsKernelMarkovFamily`), copied because they are fixed
-    to `neutralKernel`, together with their private helpers;
-  - from `Diffusion.NeutralStrongMarkov`, the integrated identity at a dyadic approximation of a
-    stopping time, with `wfSemigroup t g` replaced by an arbitrary continuous `P t g`.
+    to `neutralKernel`.
   The post-`τ` Markov family and the three strong Markov theorems follow the proofs of
   `Diffusion.NeutralMonotoneClass` step for step. Re-deriving the neutral API as the
   `κ = neutralKernel` case of this file is a filed follow-up.
@@ -118,7 +114,9 @@ open MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem
     condExp_modifiedProcess_eq_wfSemigroup)
 open MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralMonotoneClass
   (cylinder_eq_preimage condExp_indicator_ae_eq_of_map_restrict isStoppingTime_add_const
-    postFiltration measurableSpace_le_postFiltration_zero)
+    postFiltration measurableSpace_le_postFiltration_zero lintegral_finite_succ)
+open MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralStrongMarkov
+  (setIntegral_stoppedValue_add_eq_op)
 open MathlibExt.Probability.DyadicStoppingTime
 
 noncomputable section
@@ -294,93 +292,6 @@ theorem map_restrict_prod_eq_compProd [IsFiniteMeasure μ] (hY : IsKernelMarkovF
   · rw [← univ_prod_univ]
     exact hrect _ MeasurableSet.univ _ MeasurableSet.univ
 
-private theorem measurable_snoc {n : ℕ} :
-    Measurable fun p : (Fin (n + 1) → I) × I => (Fin.snoc p.1 p.2 : Fin (n + 2) → I) := by
-  refine Measurable.of_eval fun i => ?_
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [Fin.snoc_last]
-    exact measurable_snd
-  · simp only [Fin.snoc_castSucc]
-    exact (measurable_pi_apply j).comp measurable_fst
-
-/-- The one-time chain law is one kernel step. This is the `n = 0` case of the private
-`MarkovSemigroupProjective.lintegral_finiteChainLaw_cons`; delete it once that lemma is
-public. -/
-private theorem lintegral_finiteChainKernel_one (s : ℝ≥0) (t : Fin 1 → ℝ≥0) (x : I)
-    {F : (Fin 1 → I) → ℝ≥0∞} (hF : Measurable F) :
-    ∫⁻ z, F z ∂finiteChainKernel κ s t x = ∫⁻ y, F (fun _ => y) ∂κ (t 0 - s) x := by
-  rw [finiteChainKernel, Kernel.map_apply _ (MeasurableEquiv.measurable _),
-    lintegral_map hF (MeasurableEquiv.measurable _),
-    Kernel.lintegral_compProd _ _ _
-      (f := fun p => F ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 1 => I) 0).symm p))
-      (hF.comp (MeasurableEquiv.measurable _))]
-  refine lintegral_congr fun y => ?_
-  rw [Kernel.prodMkLeft_apply, finiteChainKernel, Kernel.deterministic_apply,
-    lintegral_dirac]
-  congr 1
-  funext i
-  fin_cases i
-  rfl
-
-/-- The multi-time law for at least one time, in integrated form. -/
-private theorem lintegral_finite_succ [IsFiniteMeasure μ] (hY : IsKernelMarkovFamily κ μ 𝒢 Y) :
-    ∀ (n : ℕ) (t : Fin (n + 1) → ℝ≥0), Monotone t → ∀ s, (∀ i, s ≤ t i) →
-      ∀ A, MeasurableSet[𝒢 s] A → ∀ F : (Fin (n + 1) → I) → ℝ≥0∞, Measurable F →
-        ∫⁻ ω in A, F (fun i => Y (t i) ω) ∂μ =
-          ∫⁻ ω in A, ∫⁻ z, F z ∂finiteChainKernel κ s t (Y s ω) ∂μ
-  | 0, t, _, s, hs, A, hA, F, hF => by
-    have hfun : ∀ ω, (fun i => Y (t i) ω) = fun _ => Y (t 0) ω := fun ω => by
-      funext i
-      fin_cases i
-      rfl
-    simp_rw [hfun, lintegral_finiteChainKernel_one _ _ _ hF]
-    exact hY.lintegral_step (hs 0) hA (hF.comp (Measurable.of_eval fun _ => measurable_id))
-  | n + 1, t, ht, s, hs, A, hA, F, hF => by
-    set τ : Fin (n + 1) → ℝ≥0 := Fin.init t with hτdef
-    set b : ℝ≥0 := t (Fin.last (n + 1)) with hbdef
-    set u : ℝ≥0 := τ (Fin.last n) with hudef
-    have hτm : Monotone τ := ht.comp Fin.strictMono_castSucc.monotone
-    have hub : u ≤ b := ht (Fin.le_last _)
-    have hsu : s ≤ u := hs _
-    have hZ : Measurable[𝒢 u] fun ω (i : Fin (n + 1)) => Y (τ i) ω := by
-      let _ := 𝒢 u
-      exact Measurable.of_eval fun i =>
-        (hY.measurable (τ i)).mono (𝒢.mono (hτm (Fin.le_last i))) le_rfl
-    have hZ' : Measurable fun ω (i : Fin (n + 1)) => Y (τ i) ω :=
-      hZ.mono (𝒢.le u) le_rfl
-    let G : (Fin (n + 1) → I) × I → ℝ≥0∞ := fun p => F (Fin.snoc p.1 p.2)
-    have hG : Measurable G := hF.comp measurable_snoc
-    let H : (Fin (n + 1) → I) → ℝ≥0∞ := fun w =>
-      ∫⁻ y, G (w, y) ∂κ (b - u) (w (Fin.last n))
-    have hH : Measurable H :=
-      Measurable.lintegral_kernel_prod_right'
-        (κ := (κ (b - u)).comap (fun w : Fin (n + 1) → I => w (Fin.last n))
-          (measurable_pi_apply _)) hG
-    have hsnoc : ∀ z : Fin (n + 2) → I, F z = G (Fin.init z, z (Fin.last (n + 1))) := fun z => by
-      simp only [G, Fin.snoc_init_self]
-    have hsplit : ∀ ω, F (fun i => Y (t i) ω) = G ((fun i => Y (τ i) ω), Y b ω) := fun ω => by
-      rw [hsnoc]
-      rfl
-    have hchain : ∀ x, ∫⁻ z, F z ∂finiteChainKernel κ s t x =
-        ∫⁻ w, H w ∂finiteChainKernel κ s τ x := fun x => by
-      have ht' : t = Fin.snoc τ b := (Fin.snoc_init_self t).symm
-      have hmap := map_init_last_finiteChainLaw_snoc κ x s τ b
-      simp_rw [hsnoc]
-      have hinit : Measurable fun z : Fin (n + 2) → I => (Fin.init z, z (Fin.last (n + 1))) :=
-        (Measurable.of_eval fun i => measurable_pi_apply (Fin.castSucc i)).prodMk
-          (measurable_pi_apply _)
-      rw [ht', ← lintegral_map hG hinit]
-      unfold finiteChainLaw at hmap
-      rw [hmap, Measure.lintegral_compProd hG]
-      rfl
-    simp_rw [hsplit, hchain]
-    rw [← lintegral_map hG (hZ'.prodMk (hY.measurable' b)),
-      hY.map_restrict_prod_eq_compProd hub hZ (measurable_pi_apply (Fin.last n))
-        (fun _ => rfl) (𝒢.mono hsu _ hA),
-      Measure.lintegral_compProd hG]
-    exact (lintegral_map hH hZ').trans
-      (lintegral_finite_succ hY n τ hτm s (fun i => hs _) A hA H hH)
-
 /-- **Multi-time law of a Markov family.** Let the `κ t` be Markov kernels, `μ` a finite measure and
 `Y` a Markov family for `κ` with respect to `𝒢`: each `Y u` is `𝒢 u`-measurable and
 `∫_A g (Y v) dμ = ∫_A ∫ g dκ_{v - u}(Y u) dμ` for `u ≤ v`, `A ∈ 𝒢 u` and continuous `g`. For times
@@ -402,7 +313,11 @@ theorem map_restrict_finite_eq_comp [IsFiniteMeasure μ] (hY : IsKernelMarkovFam
     refine lintegral_congr fun ω => ?_
     rw [finiteChainKernel, Kernel.deterministic_apply, lintegral_dirac' _ hF]
     exact congrArg F (Subsingleton.elim _ _)
-  | succ n => exact lintegral_finite_succ hY n t ht s hs A hA F hF
+  | succ n =>
+    exact lintegral_finite_succ (κ := κ) hY.measurable hY.lintegral_step
+      (fun {m u v} huv {Z} hZ => hY.map_restrict_prod_eq_compProd huv hZ
+        (measurable_pi_apply (Fin.last m)))
+      n t ht s hs A hA F hF
 
 /-- **Path law of a Markov family.** Let the `κ t` be Markov kernels, `μ` a finite measure and `Y` a
 Markov family for `κ` with respect to `𝒢`: each `Y u` is `𝒢 u`-measurable and
@@ -443,102 +358,13 @@ theorem map_restrict_path_eq_comp [IsFiniteMeasure μ] (hκ : ∀ s t, κ (s + t
 
 end IsKernelMarkovFamily
 
-/-! ### Dyadic approximation of a stopping time
-
-Adapted from `Diffusion.NeutralStrongMarkov`, whose argument does not use any property of the
-semigroup beyond continuity of `P_t g`. -/
+/-! ### The strong Markov property for continuous test functions -/
 
 variable {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0}
-
-/-- The integrated identity at a dyadic approximation of `τ`, for an arbitrary family of
-operators `P` on continuous functions for which `X` is Markov. -/
-private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, ℝ) → C(I, ℝ)}
-    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
-    (hmarkov : ∀ s t : ℝ≥0, s ≤ t → ∀ g : C(I, ℝ),
-      μ[fun ω => g (toI (X t ω)) | ℱ s] =ᵐ[μ] fun ω => P (t - s) g (toI (X s ω)))
-    (hτ : IsStoppingTime ℱ τ) {A : Set Ω} (hA : MeasurableSet[hτ.measurableSpace] A)
-    (t : ℝ≥0) (g : C(I, ℝ)) (n : ℕ) :
-    ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ =
-      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
-  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
-  have hρ : Measurable fun ω => dyadicUp n (τ ω).untopA :=
-    (measurable_dyadicUp n).comp hτ.measurable'.untopA
-  have hS : ∀ k, MeasurableSet (A ∩ dyadicSet τ n k) := fun k =>
-    ℱ.le _ _ (measurableSet_inter_dyadicSet hτ hA n k)
-  have hU : A ∩ {ω | τ ω ≠ ⊤} = ⋃ k, A ∩ dyadicSet τ n k := by
-    ext ω
-    simp [dyadicSet]
-  have hD : Pairwise (Function.onFun Disjoint fun k => A ∩ dyadicSet τ n k) := by
-    intro i j hij
-    rw [Function.onFun, Set.disjoint_left]
-    rintro ω ⟨-, -, hi⟩ ⟨-, -, hj⟩
-    exact hij (hi.symm.trans hj)
-  rw [hU, integral_iUnion hS hD (integrable_comp_projIcc_time hX (hρ.add_const t) g).integrableOn,
-    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (P t g)).integrableOn]
-  refine tsum_congr fun k => ?_
-  have hm := hmarkov (grid n k) (grid n k + t) le_self_add g
-  have hgap : grid n k + t - grid n k = t := add_tsub_cancel_left _ _
-  calc ∫ ω in A ∩ dyadicSet τ n k, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ
-      = ∫ ω in A ∩ dyadicSet τ n k, g (toI (X (grid n k + t) ω)) ∂μ :=
-        setIntegral_congr_fun (hS k) fun ω hω => by
-          simp only [dyadicUp_of_mem_dyadicSet hω.2]
-    _ = ∫ ω in A ∩ dyadicSet τ n k,
-          (μ[fun ω => g (toI (X (grid n k + t) ω)) | ℱ (grid n k)]) ω ∂μ :=
-        (setIntegral_condExp (ℱ.le _)
-          (integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g)
-          (measurableSet_inter_dyadicSet hτ hA n k)).symm
-    _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (grid n k) ω)) ∂μ :=
-        setIntegral_congr_ae (hS k) (hm.mono fun ω hω _ => by rw [hω, hgap])
-    _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ :=
-        (setIntegral_congr_fun (hS k) fun ω hω => by
-          simp only [dyadicUp_of_mem_dyadicSet hω.2]).symm
-
-/-- Let `μ` be a finite measure, `X` a process with continuous paths that is strongly adapted
-to `ℱ`, `τ` an `ℱ`-stopping time, `B` an arbitrary set, `c ≥ 0` a shift and `h` a continuous
-real-valued function on `[0, 1]`. Then, as `n → ∞`, the integral over `B` of
-`h (toI (X (dyadicUp n (τ ω).untopA + c) ω))` tends to that of
-`h (toI (X ((τ ω).untopA + c) ω))`; both times apply `untopA` to `τ ω` before adding `c`. -/
-private theorem tendsto_setIntegral_dyadicUp [IsFiniteMeasure μ]
-    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
-    (hτ : IsStoppingTime ℱ τ) (B : Set Ω) (c : ℝ≥0) (h : C(I, ℝ)) :
-    Tendsto (fun n => ∫ ω in B, h (toI (X (dyadicUp n (τ ω).untopA + c) ω)) ∂μ) atTop
-      (𝓝 (∫ ω in B, h (toI (X ((τ ω).untopA + c) ω)) ∂μ)) :=
-  tendsto_integral_of_dominated_convergence (fun _ => ‖h‖)
-    (fun n => (measurable_comp_projIcc_time
-      (measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt)
-      (((measurable_dyadicUp n).comp hτ.measurable'.untopA).add_const c) h).aestronglyMeasurable)
-    (integrable_const _) (fun _ => Eventually.of_forall fun _ => h.norm_coe_le_norm _)
-    (Eventually.of_forall fun ω => ((h.continuous.comp continuous_projIcc).tendsto _).comp
-      (((hcont ω).tendsto _).comp ((tendsto_dyadicUp _).add_const c)))
-
-/-- The integrated strong Markov identity for an arbitrary operator family `P`. -/
-private theorem setIntegral_stoppedValue_add_eq_op [IsFiniteMeasure μ]
-    {P : ℝ≥0 → C(I, ℝ) → C(I, ℝ)}
-    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
-    (hmarkov : ∀ s t : ℝ≥0, s ≤ t → ∀ g : C(I, ℝ),
-      μ[fun ω => g (toI (X t ω)) | ℱ s] =ᵐ[μ] fun ω => P (t - s) g (toI (X s ω)))
-    (hτ : IsStoppingTime ℱ τ) (t : ℝ≥0) (g : C(I, ℝ)) {A : Set Ω}
-    (hA : MeasurableSet[hτ.measurableSpace] A) :
-    ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
-      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (stoppedValue X τ ω)) ∂μ := by
-  have hB : MeasurableSet (A ∩ {ω | τ ω ≠ ⊤}) :=
-    (hτ.measurableSpace_le _ hA).inter hτ.measurableSet_eq_top.compl
-  have hcongr : ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
-      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ :=
-    setIntegral_congr_fun hB fun ω hω => by simp only [stoppedValue_add_of_ne_top hω.2]
-  rw [hcongr]
-  simp only [stoppedValue]
-  have hL := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) t g
-  have hR := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) 0 (P t g)
-  simp only [add_zero] at hR
-  exact tendsto_nhds_unique
-    (hL.congr fun n => setIntegral_dyadic hcont hadapt hmarkov hτ hA t g n) hR
 
 /-- The operator `g ↦ (x ↦ ∫ g dκ_t(x))` of a Feller family, on continuous functions. -/
 private def kernelOp (hfeller : IsFellerFamily κ) (t : ℝ≥0) (g : C(I, ℝ)) : C(I, ℝ) :=
   ⟨fun x => ∫ y, g y ∂κ t x, hfeller t g⟩
-
-/-! ### The strong Markov property for continuous test functions -/
 
 omit [∀ t, IsMarkovKernel (κ t)] in
 /-- **Strong Markov property for a Feller kernel family, integrated form.** Let `κ` be a Feller

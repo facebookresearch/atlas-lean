@@ -80,11 +80,10 @@ theorem concrete_day :
   refine ⟨P, inferInstance, ?_⟩
   have hlaw : ∀ i : Fin 2 ⊕ Fin 2, HasLaw (fun ω => ω i) (law i) P :=
     fun i => (measurePreserving_eval law i).hasLaw
-  have hi : iIndepFun (fun i ω => ω i) P := iIndepFun_pi (fun _ => aemeasurable_id)
   have h := step_and_mean_correspondence 3 2 2 1 8 (by norm_num) (by norm_num)
     3 2 1 (by norm_num) (by norm_num) (by norm_num)
     (probability 1 (by norm_num)) (probability 2 (by norm_num)) rfl rfl
-    (fun x => (round x).toNat) P (fun i ω => ω i) hi
+    (fun x => (round x).toNat) P (fun i ω => ω i)
     (by simpa [law] using hlaw (.inl 0))
     (by simpa [law] using hlaw (.inl 1)) (fun m => hlaw (.inr m))
   rcases h with ⟨hn, _, _, _, hR, hI, hU, hd, _, hf, hR0, _, hround, hthin, ht, hu⟩

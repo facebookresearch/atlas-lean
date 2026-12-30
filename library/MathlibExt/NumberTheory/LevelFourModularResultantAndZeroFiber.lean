@@ -93,9 +93,6 @@ private lemma natural {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (x
 private lemma degTwo {R : Type*} [CommRing R] (x : R) : (phi x).natDegree ≤ 3 := by
   dsimp [phi]; compute_degree!
 
-private lemma symmetricValue {R : Type*} [CommRing R] (x y : R) :
-    (phi x).eval y = (phi y).eval x := by simp [phi]; ring
-
 private lemma swapEval {K : Type*} [CommRing K] (z : K) :
     (phi (X : K[X])).eval (C z) = phi z := by
   dsimp [phi]

@@ -6,6 +6,7 @@ Kazhdan constants, spectral gaps, and uniform expansion on finite Cayley graphs:
 - [Two-sided equivalence between Kazhdan constant and Cayley spectral gap](kazhdan-constant-spectral-gap-equivalence.md)
 - [Logarithmic degree lower bound for expanding abelian Cayley graphs](abelian-cayley-non-expansion.md)
 - [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md)
+- [Words with prescribed reduced prefix lengths](free-word-prefix-length-count.md)
 - [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
 - [Alon–Roichman trace-method reduction](alon-roichman-trace-method-reduction.md)
 - [Alon–Roichman short reduced-word bound](alon-roichman-short-reduced-word-bound.md)

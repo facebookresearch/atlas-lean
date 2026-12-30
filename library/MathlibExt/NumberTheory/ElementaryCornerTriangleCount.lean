@@ -118,10 +118,6 @@ private lemma cell {n b : ℕ} (hn : 1 < n) (hb : b < n) (neg : Bool) :
       change b*v=n*w+1 at ee; subst v
       exact Prod.ext rfl (Nat.eq_of_mul_eq_mul_left (by omega : 0 < n)
         (Nat.add_right_cancel (ee.symm.trans hd)))
-
-private def encode (n : ℕ) (m : Mat) : Fin 4 × ℕ :=
-  if m.1.1=n then (0,m.1.2) else if m.1.2=n then (1,m.1.1)
-  else if m.2.1=n then (2,m.2.2) else (3,m.2.1)
 private def decode (n : ℕ) (i : Fin 4) (b c d : ℕ) : Mat :=
   ![((n,b),(c,d)),((b,n),(d,c)),((c,d),(n,b)),((d,c),(b,n))] i
 private abbrev Payload := Fin 4 × ℕ × ℕ × ℕ

@@ -741,12 +741,6 @@ private theorem con_eq (p : Params) (x : State) (k : Fin 9) :
     con p x k = conL k x + con p 0 k := by
   fin_cases k <;> simp [con, conL, pr] <;> ring
 
-private theorem con_cases (p : Params) (x : State) :
-    con p x 0 = x 0 ∧ con p x 1 = x 1 ∧ con p x 2 = x 2 ∧ con p x 3 = x 3 ∧ con p x 4 = x 4 ∧
-      con p x 5 = p.kCD - (x 0 + x 1) ∧ con p x 6 = p.phageBound - x 2 ∧ con p x 7 = 1 - x 3 ∧
-      con p x 8 = p.phageBound - x 4 := by
-  simp [con]
-
 private theorem conL_cases (y : State) :
     conL 0 y = y 0 ∧ conL 1 y = y 1 ∧ conL 2 y = y 2 ∧ conL 3 y = y 3 ∧ conL 4 y = y 4 ∧
       conL 5 y = -(y 0 + y 1) ∧ conL 6 y = -y 2 ∧ conL 7 y = -y 3 ∧ conL 8 y = -y 4 := by

@@ -310,8 +310,6 @@ theorem networkCost_eq (t : game.Profile) :
   simp only [game]
   ring
 
-private theorem harmonic_zero' : (harmonic 0 : ℝ) = 0 := by simp
-
 private theorem harmonic_one' : (harmonic 1 : ℝ) = 1 := by simp [harmonic]
 
 -- The potential with `k` players on the trunk: `2 H(k) + (6/5)(3 - k)`.

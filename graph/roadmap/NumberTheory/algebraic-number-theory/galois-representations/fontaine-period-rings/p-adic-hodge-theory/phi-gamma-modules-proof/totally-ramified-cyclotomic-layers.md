@@ -8,16 +8,20 @@ This node is still to be broken down. Let $k$, $K_0 = W(k)[1/p]$, $\bar K$ and $
 
 ## Proof depends on
 
+- [A finite extension is algebraic and finitely generated](../../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finite-extension-algebraic-and-finitely-generated.md), for generators of $M$ over $K_0^{\mathrm{cyc}}$
+- [Finitely many algebraic elements generate a finite extension](../../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md), for the initial choice of $L$ inside $M$
+- [Stabilization of residue fields in the cyclotomic tower](stabilization-of-residue-fields-in-the-cyclotomic-tower.md), for the finite residue extension cited as item 1 under Sources
 - the steps listed under Expansion
 - [Finite unramified extensions with a prescribed residue field](../../../../discriminants-ramification/maximal-unramified-subextension/exists-is-finite-unramified-residue-fiel.md)
 - [Maximal unramified subextension](../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md)
+- [The fundamental identity for an extension of discrete valuation rings](../../../../../../RingTheory/ramification/totally-ramified-extensions-and-eisenstein-polyn/finrank-eq-ramification-idx-mul-finrank.md), for the criterion for total ramification in each finite layer
 
 ## Expansion
 
-A good expansion states and links:
-
-1. for a finite extension $L$ of $K_0$, the residue field of $L K_0^{\mathrm{cyc}}$ is a finite extension of that of $L$;
-2. the finite unramified extension with a given finite residue field extension, as in [Finite unramified extensions with a prescribed residue field](../../../../discriminants-ramification/maximal-unramified-subextension/exists-is-finite-unramified-residue-fiel.md), and the [Maximal unramified subextension](../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md) of a finite extension, which enlarge $L$ inside $M$ until the residue fields agree.
+State and link the step that places the unramified lift inside $M$.
+Let $L/K_0$ be finite with $L K_0^{\mathrm{cyc}} = M$, and let $L_n = L(\varepsilon^{(n)})$ be a layer with the same
+residue field as $M$. Show that the inclusion of the maximal unramified subextension of $L_n/L$ into $L_n$ induces
+an isomorphism on residue fields.
 
 ## Sources
 

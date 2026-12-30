@@ -9,7 +9,7 @@ A *timed transition table* is a tuple $(\Sigma, S, S_0, C, E)$ of a finite alpha
 $S_0 \subseteq S$ of start states, a finite set $C$ of clocks and a finite set
 $E \subseteq S \times S \times \Sigma \times 2^C \times \Phi(C)$ of edges, where $\Phi(C)$ is the set of clock constraints; an edge
 $(s, s', a, \lambda, \delta)$ goes from $s$ to $s'$ on the letter $a$, is enabled when the clocks satisfy $\delta$, and resets
-the clocks in $\lambda$. A *run* over a [timed word](timed-words-and-timed-languages.md) $(\sigma, \tau)$ is an infinite sequence
+the clocks in $\lambda$. A *run* over a [timed word](timed-words/timed-word.md) $(\sigma, \tau)$ is an infinite sequence
 $(s_0, \nu_0) (s_1, \nu_1) \cdots$ with $s_0 \in S_0$, $\nu_0(x) = 0$ for every clock and, with $\tau_0 = 0$, for every
 $i \ge 1$ an edge $(s_{i-1}, s_i, \sigma_i, \lambda_i, \delta_i) \in E$ such that $\nu_{i-1} + \tau_i - \tau_{i-1}$ satisfies $\delta_i$
 and $\nu_i = [\lambda_i \mapsto 0](\nu_{i-1} + \tau_i - \tau_{i-1})$. Its set $\inf(r)$ consists of the states $s$ with $s = s_i$ for
@@ -21,7 +21,8 @@ over which it has an accepting run. A timed language is *timed regular* if it is
 
 ## Depends on
 
-- [Timed words and timed languages](timed-words-and-timed-languages.md)
+- [Timed word](timed-words/timed-word.md)
+- [Timed language](timed-words/timed-language.md)
 
 ## Sources
 

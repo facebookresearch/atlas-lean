@@ -27,7 +27,7 @@ example (A V : PowerSeries (ZMod 2)) : qCollatz A A (1 + X * V) = A * V := by
 example (n : ℕ) (V : PowerSeries (ZMod 2)) (hV : constantCoeff V ≠ 0) :
     constantCoeff ((qCollatz 1 1)^[n + 1] (X ^ (n + 1) * V)) ≠ 0 := by
   obtain ⟨W, hW, heq⟩ :=
-    qCollatz_iterate_add_X_pow_mul 1 1 (by simp) (by simp) n 0 V hV (n + 1) le_rfl
+    qCollatz_iterate_add_X_pow_mul 1 1 (by simp) n 0 V hV (n + 1) le_rfl
   have h : (qCollatz 1 1)^[n + 1] (X ^ (n + 1) * V) = W := by
     simpa [Function.iterate_fixed (qCollatz_zero 1 1)] using heq
   rwa [h]

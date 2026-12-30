@@ -1,4 +1,4 @@
-# Dropout probability is positive
+# The logistic sigmoid function is strictly positive
 
-For all real `γ₀`, `γ₁` and every count `x`,
-`0 < σ(γ₀ + γ₁ x)`.
+For every real number $x \in \mathbb{R}$, the logistic sigmoid $\sigma(x) = (1 + e^{-x})^{-1}$
+satisfies $0 < \sigma(x)$.

@@ -11,6 +11,6 @@ i \int_{\operatorname{Im} z}^{\operatorname{Im} w} f(\operatorname{Re} z + iy)\,
 
 where each integral is an oriented Bochner interval integral, so $\int_a^b = -\int_b^a$.
 
-The corner order determines the sign; when $\operatorname{Re} z \le \operatorname{Re} w$ and
+When $\operatorname{Re} z \le \operatorname{Re} w$ and
 $\operatorname{Im} z \le \operatorname{Im} w$ this is the integral of $f$ over the positively
 oriented boundary of the rectangle.

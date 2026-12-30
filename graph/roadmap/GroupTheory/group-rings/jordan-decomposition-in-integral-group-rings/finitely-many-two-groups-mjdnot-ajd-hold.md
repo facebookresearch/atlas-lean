@@ -7,4 +7,4 @@ at most $B$.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.104 (A. W. Hales, I. B. S. Passi); resolution: A. W. Hales, I. B. S. Passi and L. E. Wilson, The multiplicative Jordan decomposition in group rings, II, J. Algebra 316 (2007), no. 1, 109-132; corrigendum, J. Algebra 371 (2012), 665-666, Kourovka Archive, Problem 16.104 (answer: Yes, it is true).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 16.104 (A. W. Hales, I. B. S. Passi) (not read; unverified); resolution, in the affirmative: A. W. Hales, I. B. S. Passi and L. E. Wilson, The multiplicative Jordan decomposition in group rings, II, J. Algebra 316 (2007), no. 1, 109-132; corrigendum, J. Algebra 371 (2012), 665-666.

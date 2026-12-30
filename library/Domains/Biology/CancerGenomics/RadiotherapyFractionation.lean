@@ -574,9 +574,6 @@ private lemma feasible_equalDose {N : ℕ} (hN : 1 ≤ N) (h1 : (N : ℝ) * P.ph
     rw [P.oarEffect_const]; exact P.mul_phi0_equalDose hN
   exact ⟨⟨hN, fun _ => P.equalDose_mem hN h1 h2, heq.le⟩, heq⟩
 
-private lemma sum_const_equalDose (N : ℕ) :
-    ∑ _i : Fin N, P.equalDose N = N * P.equalDose N := sum_const_fin N _
-
 /-- Facts on `n = ⌊ρ₀⌋` when `⌊λ₀⌋ < ⌊ρ₀⌋`: `1 ≤ n`, `n φ₀ d_min ≤ γ_OAR < n φ₀ d_max`. -/
 private lemma floor_rho0_facts (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊) :
     1 ≤ ⌊P.rho0⌋₊ ∧ (⌊P.rho0⌋₊ : ℝ) * P.phi0 P.dmin ≤ P.γ ∧

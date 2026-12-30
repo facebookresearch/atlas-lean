@@ -42,11 +42,6 @@ public theorem generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (d : ℕ
     exact (Nat.div_mul_cancel hd).symm
   have hq : 1 < q := (Nat.mul_lt_mul_left hd_pos).mp (by
     simpa only [Nat.mul_one, ← hK] using hdk)
-  -- `|k| = d q` with `d ≥ 1` and `q ≥ 2`.
-  have hk : 2 ≤ |k| := by
-    have h2 : 2 ≤ k.natAbs := by rw [hK]; nlinarith
-    rw [Int.abs_eq_natAbs]
-    exact_mod_cast h2
   have hr_pos : 0 < r := by
     refine Nat.pos_of_ne_zero ?_
     intro hr_zero
@@ -56,7 +51,7 @@ public theorem generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (d : ℕ
   have hn : n = d * (q * m + r) := by
     dsimp only [n]
     rw [hK, mul_assoc, ← mul_add]
-  have h := mul_generalizedTau_succ_modEq_zero n hn_pos k hk
+  have h := mul_generalizedTau_succ_modEq_zero n hn_pos k
   rw [Int.modEq_zero_iff_dvd, ← Int.natCast_natAbs] at h
   change (k.natAbs : ℤ) ∣ (n : ℤ) * t at h
   have hmul : (d : ℤ) * q ∣ (d : ℤ) * (((q : ℤ) * m + r) * t) := by

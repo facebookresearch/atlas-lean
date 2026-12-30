@@ -146,13 +146,6 @@ private theorem hoffmanDualRev_nil : hoffmanDualRev [] = [] := by
   unfold hoffmanDualRev
   rfl
 
-private theorem hoffmanDualRev_cons_zero (rs : List ℕ) :
-    hoffmanDualRev (0 :: rs) = [] := by
-  unfold hoffmanDualRev
-  cases h : (0 :: rs).sum
-  · rfl
-  · rfl
-
 private theorem hoffmanDualRev_singleton_one : hoffmanDualRev [1] = [1] := by
   unfold hoffmanDualRev
   rfl

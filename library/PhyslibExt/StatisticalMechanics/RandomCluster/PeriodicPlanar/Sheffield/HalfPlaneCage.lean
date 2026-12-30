@@ -501,6 +501,35 @@ lemma leftCrosscut_intersects_leftRightPath_of_left_between
     change escape t 1 = (1 - (u : Real)) * hi 1 + (u : Real) * d at hyEq
     nlinarith
 
+private lemma exists_right_extension_of_disjoint_horizontalPrefix
+    {a b c d : Real} {start finish : Fin 2 → Real} (escape : Path start finish)
+    (hescapeRect : Set.range escape ⊆
+      {p | ContinuousRectangleCrossing.InRectangle a b c d p})
+    (hfinishX : a < finish 0) {S : Set (Fin 2 → Real)}
+    (hdisj : Disjoint (Set.range (horizontalPrefix b finish)) S) :
+    ∃ extended : Path start ![b, finish 1],
+      Set.range extended ⊆ {p | ContinuousRectangleCrossing.InRectangle a b c d p} ∧
+      (∀ p ∈ Set.range extended, p 0 = a → p ∈ Set.range escape) ∧
+      Set.range extended ∩ S = Set.range escape ∩ S := by
+  have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish :=
+    hescapeRect escape.target_mem_range
+  have htail : ∀ p ∈ Set.range (horizontalPrefix b finish),
+      a < p 0 ∧ p 0 ≤ b ∧ p 1 = finish 1 := by
+    rintro p ⟨t, rfl⟩
+    have hx : horizontalPrefix b finish t 0 ∈ Set.Icc (finish 0) b :=
+      convex_Icc (𝕜 := Real) (finish 0) b (right_mem_Icc.mpr hfinishRect.2.1)
+        (left_mem_Icc.mpr hfinishRect.2.1) (sub_nonneg.mpr t.2.2) t.2.1 (sub_add_cancel _ _)
+    exact ⟨hfinishX.trans_le hx.1, hx.2, horizontalPrefix_apply_one b finish t⟩
+  refine ⟨escape.trans (horizontalPrefix b finish).symm, ?_⟩
+  rw [Path.trans_range, Path.symm_range]
+  refine ⟨union_subset hescapeRect ?_, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨hx, hb, hy⟩ := htail p hp
+    exact ⟨hx.le, hb, by rw [hy]; exact hfinishRect.2.2⟩
+  · intro p hp hpa
+    exact hp.resolve_right fun hpTail => (htail p hpTail).1.ne' hpa
+  · rw [Set.union_inter_distrib_right, hdisj.inter_eq, Set.union_empty]
+
 /-- Crosscut lemma for a path from the left side to the top side, when the crosscut stays below
 the top. -/
 lemma leftCrosscut_intersects_leftTopPath_of_left_between
@@ -519,77 +548,16 @@ lemma leftCrosscut_intersects_leftTopPath_of_left_between
       lo 1 < p 1 ∧ p 1 < hi 1)
     (hcrossBelowTop : ∀ t : unitInterval, crosscut t 1 < d) :
     (Set.range escape ∩ Set.range crosscut).Nonempty := by
-  let topRight : Fin 2 → Real := ![b, d]
-  let tail : Path finish topRight := affinePath finish topRight
-  let extended : Path start topRight := escape.trans tail
-  have htailRect : Set.range tail ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
+  have hdisj := horizontalPrefix_disjoint_of_range_below (root := finish) b crosscut (by
     rintro p ⟨t, rfl⟩
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish := by
-      simpa using hescapeRect (Set.mem_range_self (1 : unitInterval))
-    change a ≤ tail t 0 ∧ tail t 0 ≤ b ∧
-      c ≤ tail t 1 ∧ tail t 1 ≤ d
-    dsimp only [tail, topRight]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    constructor
-    · nlinarith [hfinishRect.1]
-    constructor
-    · nlinarith [hfinishRect.2.1]
-    constructor
-    · rw [hfinishY]
-      ring_nf
-      exact hcd.le
-    · rw [hfinishY]
-      ring_nf
-      exact le_rfl
-  have hextendedRect : Set.range extended ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]]
-    exact union_subset hescapeRect htailRect
-  have hextendedLeftBetween : ∀ p ∈ Set.range extended, p 0 = a →
-      lo 1 < p 1 ∧ p 1 < hi 1 := by
-    intro p hp hpLeft
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]] at hp
-    rcases hp with hpEscape | hpTail
-    · exact hescapeLeftBetween p hpEscape hpLeft
-    · obtain ⟨t, rfl⟩ := hpTail
-      have ht0 := t.2.1
-      have ht1 := t.2.2
-      dsimp only [tail, topRight] at hpLeft
-      simp only [affinePath_apply, Matrix.cons_val_zero] at hpLeft
-      exfalso
-      by_cases htOne : (t : Real) = 1
-      · rw [htOne] at hpLeft
-        norm_num at hpLeft
-        linarith
-      · have htLt : (t : Real) < 1 := lt_of_le_of_ne ht1 htOne
-        have hfirst := mul_lt_mul_of_pos_left hfinishX (sub_pos.mpr htLt)
-        have hsecond := mul_le_mul_of_nonneg_left hab.le ht0
-        have ha : (1 - (t : Real)) * a + (t : Real) * a = a := by ring
-        linarith
-  have hinter := leftCrosscut_intersects_leftRightPath_of_left_between
-    hab hcd crosscut extended hcrossRect hextendedRect hloX hhiX hstartX
-      (by simp [topRight]) hloY hhiY hextendedLeftBetween
-  obtain ⟨p, hpExtended, hpCrosscut⟩ := hinter
-  rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-    simp [extended, Path.trans_range]] at hpExtended
-  rcases hpExtended with hpEscape | hpTail
-  · exact ⟨p, hpEscape, hpCrosscut⟩
-  · obtain ⟨t, rfl⟩ := hpTail
-    obtain ⟨s, hs⟩ := hpCrosscut
-    have htailY : tail t 1 = d := by
-      dsimp only [tail, topRight]
-      change (1 - (t : Real)) * finish 1 + (t : Real) * d = d
-      rw [hfinishY]
-      ring
-    have := hcrossBelowTop s
-    have hsCoord := congrFun hs 1
-    rw [htailY] at hsCoord
-    linarith
+    rw [hfinishY]
+    exact hcrossBelowTop t)
+  obtain ⟨extended, hextendedRect, hleft, hinter⟩ :=
+    exists_right_extension_of_disjoint_horizontalPrefix escape hescapeRect hfinishX hdisj
+  rw [← hinter]
+  exact leftCrosscut_intersects_leftRightPath_of_left_between hab hcd crosscut extended
+    hcrossRect hextendedRect hloX hhiX hstartX rfl hloY hhiY
+    fun p hp hpa => hescapeLeftBetween p (hleft p hp hpa) hpa
 
 /-- Crosscut lemma for a path from the left side to the bottom side, when the crosscut stays
 above the bottom. -/
@@ -609,77 +577,16 @@ lemma leftCrosscut_intersects_leftBottomPath_of_left_between
       lo 1 < p 1 ∧ p 1 < hi 1)
     (hcrossAboveBottom : ∀ t : unitInterval, c < crosscut t 1) :
     (Set.range escape ∩ Set.range crosscut).Nonempty := by
-  let bottomRight : Fin 2 → Real := ![b, c]
-  let tail : Path finish bottomRight := affinePath finish bottomRight
-  let extended : Path start bottomRight := escape.trans tail
-  have htailRect : Set.range tail ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
+  have hdisj := horizontalPrefix_disjoint_of_range_above (root := finish) b crosscut (by
     rintro p ⟨t, rfl⟩
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish := by
-      simpa using hescapeRect (Set.mem_range_self (1 : unitInterval))
-    change a ≤ tail t 0 ∧ tail t 0 ≤ b ∧
-      c ≤ tail t 1 ∧ tail t 1 ≤ d
-    dsimp only [tail, bottomRight]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    constructor
-    · nlinarith [hfinishRect.1]
-    constructor
-    · nlinarith [hfinishRect.2.1]
-    constructor
-    · rw [hfinishY]
-      ring_nf
-      exact le_rfl
-    · rw [hfinishY]
-      ring_nf
-      exact hcd.le
-  have hextendedRect : Set.range extended ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]]
-    exact union_subset hescapeRect htailRect
-  have hextendedLeftBetween : ∀ p ∈ Set.range extended, p 0 = a →
-      lo 1 < p 1 ∧ p 1 < hi 1 := by
-    intro p hp hpLeft
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]] at hp
-    rcases hp with hpEscape | hpTail
-    · exact hescapeLeftBetween p hpEscape hpLeft
-    · obtain ⟨t, rfl⟩ := hpTail
-      have ht0 := t.2.1
-      have ht1 := t.2.2
-      dsimp only [tail, bottomRight] at hpLeft
-      simp only [affinePath_apply, Matrix.cons_val_zero] at hpLeft
-      exfalso
-      by_cases htOne : (t : Real) = 1
-      · rw [htOne] at hpLeft
-        norm_num at hpLeft
-        linarith
-      · have htLt : (t : Real) < 1 := lt_of_le_of_ne ht1 htOne
-        have hfirst := mul_lt_mul_of_pos_left hfinishX (sub_pos.mpr htLt)
-        have hsecond := mul_le_mul_of_nonneg_left hab.le ht0
-        have ha : (1 - (t : Real)) * a + (t : Real) * a = a := by ring
-        linarith
-  have hinter := leftCrosscut_intersects_leftRightPath_of_left_between
-    hab hcd crosscut extended hcrossRect hextendedRect hloX hhiX hstartX
-      (by simp [bottomRight]) hloY hhiY hextendedLeftBetween
-  obtain ⟨p, hpExtended, hpCrosscut⟩ := hinter
-  rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-    simp [extended, Path.trans_range]] at hpExtended
-  rcases hpExtended with hpEscape | hpTail
-  · exact ⟨p, hpEscape, hpCrosscut⟩
-  · obtain ⟨t, rfl⟩ := hpTail
-    obtain ⟨s, hs⟩ := hpCrosscut
-    have htailY : tail t 1 = c := by
-      dsimp only [tail, bottomRight]
-      change (1 - (t : Real)) * finish 1 + (t : Real) * c = c
-      rw [hfinishY]
-      ring
-    have := hcrossAboveBottom s
-    have hsCoord := congrFun hs 1
-    rw [htailY] at hsCoord
-    linarith
+    rw [hfinishY]
+    exact hcrossAboveBottom t)
+  obtain ⟨extended, hextendedRect, hleft, hinter⟩ :=
+    exists_right_extension_of_disjoint_horizontalPrefix escape hescapeRect hfinishX hdisj
+  rw [← hinter]
+  exact leftCrosscut_intersects_leftRightPath_of_left_between hab hcd crosscut extended
+    hcrossRect hextendedRect hloX hhiX hstartX rfl hloY hhiY
+    fun p hp hpa => hescapeLeftBetween p (hleft p hp hpa) hpa
 
 /-- If a path meets an attached crosscut `lower · core · upper` but not `lower` or `upper`, it
 meets `core`. -/

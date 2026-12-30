@@ -21,18 +21,11 @@ $$
 
 ## Proof depends on
 
-- [Multidimensional Itô formula and covariation](../../../../stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
-- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Itô formula for the empirical measure of Dyson Brownian motion](ito-formula-for-dyson-empirical-measures.md)
+- [Almost sure relative compactness of the empirical measures of Dyson Brownian motion](relative-compactness-of-dyson-empirical-measures.md)
+- [Uniqueness for the complex Burgers equation among Cauchy transforms](uniqueness-for-the-burgers-equation-of-cauchy-transforms.md)
 - [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
-- [Strong well-posedness and non-collision of Dyson Brownian motion](dyson-non-collision-and-matrix-brownian-motion.md)
-
-## Expansion
-
-Decompose the hydrodynamic limit into three steps following Anderson–Guionnet–Zeitouni Section 4.3:
-1. **Itô formula for empirical Cauchy transforms:** apply Itô's formula to $G_t^{(N)}(z) = N^{-1} \sum_i (z - \lambda_i(t))^{-1}$ to isolate the Burgers drift $-G_t^{(N)}(z) \partial_z G_t^{(N)}(z)$, the $O(N^{-1})$ vanishing correction, and an $O(N^{-1/2})$ martingale.
-2. **Tightness in $C([0, T], \mathcal{P}(\mathbb{R}))$:** bound the martingale via BDG/Doob and control high-energy tails of $\mu_t^{(N)}$ using the Lyapunov function $\sum \lambda_i^2$.
-3. **Uniqueness:** show that the integral equation for $G_t$ with $G_0$ given has at most one solution among Cauchy transforms of measure-valued processes.
+- [First Borel–Cantelli lemma for outer measures](../../../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Sources
 

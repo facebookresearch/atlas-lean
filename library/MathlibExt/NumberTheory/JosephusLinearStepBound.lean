@@ -37,7 +37,7 @@ public theorem shift_le_iff_le_div (k n : ℕ) (hk : 2 ≤ k)
       m ≤ (n - (MetaMathlibExt.josephus k (n + 1) - 1)) / (k - 1)) ∧
     (k - 2 + MetaMathlibExt.josephus k (n + 1) ≤ n →
       1 ≤ (n - (MetaMathlibExt.josephus k (n + 1) - 1)) / (k - 1)) := by
-  obtain ⟨hj_one, hj_size⟩ := MetaMathlibExt.josephus_range k (n + 1) hk (Nat.succ_pos n)
+  obtain ⟨hj_one, hj_size⟩ := MetaMathlibExt.josephus_range k (n + 1) (Nat.succ_pos n)
   have hk_pos : 0 < k - 1 := Nat.le_trans hj_one hj
   constructor
   · intro m

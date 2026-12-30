@@ -24,29 +24,19 @@ namespace MathlibExt.Probability.EfronStein
 # Efron–Stein inequality (finite iid specialization)
 -/
 
-/-- Variance about the mean equals mean of squares minus square of mean. -/
-private theorem var_eq_mean_sq_sub
-    (ι : Type*) [Fintype ι]
-    (w z : ι → ℝ)
-    (hw_sum : ∑ a : ι, w a = 1) :
-    ∑ a : ι, w a * (z a - (∑ b : ι, w b * z b)) ^ 2
-      = (∑ a : ι, w a * (z a) ^ 2) - (∑ a : ι, w a * z a) ^ 2 := by
-  have expand : ∀ a : ι, w a * (z a - (∑ b : ι, w b * z b)) ^ 2
-      = w a * (z a) ^ 2 - (2 * (∑ b : ι, w b * z b)) * (w a * z a)
-        + ((∑ b : ι, w b * z b) ^ 2) * w a := by
-    intro a
-    ring
-  rw [Finset.sum_congr rfl (fun a _ => expand a)]
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  have h1 : (∑ a : ι, (2 * (∑ b : ι, w b * z b)) * (w a * z a))
-      = 2 * (∑ a : ι, w a * z a) ^ 2 := by
-    rw [← Finset.mul_sum]
-    ring
-  have h2 : (∑ a : ι, (∑ b : ι, w b * z b) ^ 2 * w a)
-      = (∑ a : ι, w a * z a) ^ 2 := by
-    rw [← Finset.mul_sum]
-    rw [hw_sum, mul_one]
-  rw [h1, h2]
+/-- For weights summing to one, moving the center from the weighted mean adds the squared shift. -/
+private theorem weighted_sum_sub_sq {ι : Type*} [inst : Fintype ι]
+    (w z : ι → ℝ) (hw : ∑ a, w a = 1) (c : ℝ) :
+    ∑ a, w a * (z a - c) ^ 2 =
+      (∑ a, w a * (z a - ∑ b, w b * z b) ^ 2) + ((∑ b, w b * z b) - c) ^ 2 := by
+  let m := ∑ b, w b * z b
+  have expand (t : ℝ) : ∑ a, w a * (z a - t) ^ 2 =
+      (∑ a, w a * z a ^ 2) - 2 * t * m + t ^ 2 := by
+    have h (a : ι) : w a * (z a - t) ^ 2 =
+        w a * z a ^ 2 - 2 * t * (w a * z a) + t ^ 2 * w a := by ring
+    simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, hw, mul_one, m]
+  rw [expand c, expand m]
+  dsimp only [m]
   ring
 
 /-- Finite Jensen for the square: (E Z)^2 ≤ E Z^2. -/
@@ -56,13 +46,10 @@ private theorem sq_mean_le_mean_sq
     (hw_nonneg : ∀ a : ι, 0 ≤ w a)
     (hw_sum : ∑ a : ι, w a = 1) :
     (∑ a : ι, w a * z a) ^ 2 ≤ ∑ a : ι, w a * (z a) ^ 2 := by
-  have hnn : 0 ≤ ∑ a : ι, w a * (z a - (∑ b : ι, w b * z b)) ^ 2 := by
-    apply Finset.sum_nonneg
-    intro a _
-    apply mul_nonneg (hw_nonneg a)
-    exact sq_nonneg _
-  rw [var_eq_mean_sq_sub ι w z hw_sum] at hnn
-  linarith
+  have h := weighted_sum_sub_sq w z hw_sum 0
+  simp only [sub_zero] at h
+  rw [h]
+  exact le_add_of_nonneg_left (sum_nonneg fun a _ => mul_nonneg (hw_nonneg a) (sq_nonneg _))
 
 /-- Variance equals half the expected squared pairwise difference. -/
 private theorem var_eq_half_pair
@@ -71,49 +58,12 @@ private theorem var_eq_half_pair
     (hw_sum : ∑ a : ι, w a = 1) :
     ∑ a : ι, w a * (z a - (∑ b : ι, w b * z b)) ^ 2
       = (1 / 2 : ℝ) * ∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2 := by
-  have expand : ∀ a b : ι, w a * w b * (z a - z b) ^ 2
-      = (w a * (z a) ^ 2 * w b) - ((2 * (w a * z a)) * (w b * z b))
-        + (w a * (w b * (z b) ^ 2)) := by
-    intros a b
-    ring
-  have e1 : (∑ a : ι, ∑ b : ι, w a * (z a) ^ 2 * w b)
-      = ∑ a : ι, w a * (z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, w a * (z a) ^ 2 * w b) = w a * (z a) ^ 2 := by
-      intro a
-      rw [← Finset.mul_sum, hw_sum, mul_one]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-  have e2 : (∑ a : ι, ∑ b : ι, (2 * (w a * z a)) * (w b * z b))
-      = 2 * (∑ a : ι, w a * z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, (2 * (w a * z a)) * (w b * z b))
-        = (2 * (w a * z a)) * (∑ b : ι, w b * z b) := by
-      intro a
-      rw [← Finset.mul_sum]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-    rw [← Finset.sum_mul, ← Finset.mul_sum]
-    ring
-  have e3 : (∑ a : ι, ∑ b : ι, w a * (w b * (z b) ^ 2))
-      = ∑ a : ι, w a * (z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, w a * (w b * (z b) ^ 2))
-        = w a * (∑ b : ι, w b * (z b) ^ 2) := by
-      intro a
-      rw [← Finset.mul_sum]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-    rw [← Finset.sum_mul, hw_sum, one_mul]
-  have step : (∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2)
-      = (∑ a : ι, ∑ b : ι, ((w a * (z a) ^ 2 * w b) - ((2 * (w a * z a)) * (w b * z b))
-          + (w a * (w b * (z b) ^ 2)))) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    apply Finset.sum_congr rfl
-    intros b _
-    exact expand a b
-  have hpair : (∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2)
-      = 2 * (∑ a : ι, w a * (z a) ^ 2) - 2 * (∑ a : ι, w a * z a) ^ 2 := by
-    rw [step]
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    rw [e1, e2, e3]
-    ring
-  rw [var_eq_mean_sq_sub ι w z hw_sum, hpair]
+  let m := ∑ b, w b * z b
+  have pair (a : ι) : ∑ b, w a * w b * (z a - z b) ^ 2 =
+      w a * ((∑ b, w b * (z b - m) ^ 2) + (z a - m) ^ 2) := by
+    rw [sub_sq_comm (z a) m, ← weighted_sum_sub_sq w z hw_sum (z a), mul_sum]
+    exact sum_congr rfl fun b _ => by rw [sub_sq_comm, mul_assoc]
+  simp only [pair, mul_add, sum_add_distrib, ← sum_mul, hw_sum, one_mul, m]
   ring
 
 /-- The product weight sums to one. -/
@@ -126,139 +76,14 @@ private theorem sum_eweight_eq_one
   rw [← Fintype.prod_sum]
   simp [hp_sum]
 
--- E-versions by defeq
-private theorem update_consEquiv_zero
-    (α : Type*) [Nonempty α]
-    (n : ℕ)
-    (a b : α) (y : Fin n → α) :
-    Function.update (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) 0 b
-      = Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y) :=
-  Fin.update_cons_zero (α := fun _ => α) a y b
-
-private theorem update_consEquiv_succ
-    (α : Type*) [Nonempty α]
-    (n : ℕ)
-    (k : Fin n) (a b : α) (y : Fin n → α) :
-    Function.update (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) k.succ b
-      = Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y k b) :=
-  (Fin.cons_update (α := fun _ => α) a y k b).symm
-
-private theorem weight_consEquiv
-    (α : Type*) [Nonempty α]
-    (n : ℕ)
-    (p : α → ℝ)
-    (a : α) (y : Fin n → α) :
-    (∏ i : Fin (n + 1), p ((Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) i))
-      = p a * (∏ i : Fin n, p (y i)) := by
-  rw [Fin.prod_univ_succ]
-  simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-
-/-- Law of total variance for finite product weights (nested form). -/
-private theorem total_variance_nested
-    (β γ : Type*) [Fintype β] [Fintype γ]
-    (u : β → ℝ) (v : γ → ℝ) (F : β → γ → ℝ)
-    (hv : ∑ c : γ, v c = 1) :
-    (∑ b : β, ∑ c : γ, (u b * v c) * (F b c - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c)) ^ 2)
-    = (∑ b : β, u b * (∑ c : γ, v c * (F b c - ∑ c' : γ, v c' * F b c') ^ 2))
-      + (∑ b : β, u b * ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' *
-          (∑ c : γ, v c * F b' c)) ^ 2) := by
-  have expand : ∀ b : β, ∀ c : γ, (u b * v c) * (F b c - ∑ b' : β, u b' *
-      (∑ c : γ, v c * F b' c)) ^ 2 = (u b * (v c * (F b c - ∑ c' : γ, v c' * F b c') ^ 2)) +
-      (u b * (v c * (2 * (F b c - ∑ c' : γ, v c' * F b c') *
-      (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c))))) +
-      (u b * (v c * (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c)) ^ 2)) := by
-    intros b c
-    ring
-  have step : (∑ b : β, ∑ c : γ, (u b * v c) * (F b c - ∑ b' : β, u b' *
-      (∑ c : γ, v c * F b' c)) ^ 2)
-      = (∑ b : β, ∑ c : γ, ((u b * (v c * (F b c - ∑ c' : γ, v c' * F b c') ^ 2)) +
-          (u b * (v c * (2 * (F b c - ∑ c' : γ, v c' * F b c') *
-          (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c))))) +
-          (u b * (v c * (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' *
-          (∑ c : γ, v c * F b' c)) ^ 2)))) := by
-    apply Finset.sum_congr rfl
-    intro b _
-    apply Finset.sum_congr rfl
-    intros c _
-    exact expand b c
-  have hT1 : (∑ b : β, ∑ c : γ, (u b * (v c * (F b c - ∑ c' : γ, v c' * F b c') ^ 2)))
-      = (∑ b : β, u b * (∑ c : γ, v c * (F b c - ∑ c' : γ, v c' * F b c') ^ 2)) := by
-    apply Finset.sum_congr rfl
-    intro b _
-    rw [← Finset.mul_sum]
-  have hzero : ∀ b : β, (∑ c : γ, (v c * (F b c - ∑ c' : γ, v c' * F b c'))) = 0 := by
-    intro b
-    have hexpand : ∀ c : γ, (v c * (F b c - ∑ c' : γ, v c' * F b c')) = v c * F b c -
-        (∑ c' : γ, v c' * F b c') * v c := by
-      intro c
-      ring
-    rw [Finset.sum_congr rfl (fun c _ => hexpand c)]
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hv, mul_one, sub_self]
-  have hT2 : (∑ b : β, ∑ c : γ, (u b * (v c * (2 * (F b c - ∑ c' : γ, v c' * F b c') *
-      (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c)))))) = 0 := by
-    have hinner : ∀ b : β, (∑ c : γ, (u b * (v c * (2 * (F b c - ∑ c' : γ, v c' * F b c') *
-        (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c)))))) = 0 := by
-      intro b
-      rw [← Finset.mul_sum]
-      have hsum : (∑ c : γ, v c * (2 * (F b c - ∑ c' : γ, v c' * F b c') *
-          ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c))))
-          = (2 * ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' * (∑ c : γ, v c * F b' c))) *
-              (∑ c : γ, (v c * (F b c - ∑ c' : γ, v c' * F b c'))) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro c _
-        ring
-      rw [hsum, hzero b, mul_zero, mul_zero]
-    rw [Finset.sum_congr rfl (fun b _ => hinner b)]
-    simp
-  have hT3 : (∑ b : β, ∑ c : γ, (u b * (v c * (∑ c' : γ, v c' * F b c' - ∑ b' : β, u b' *
-      (∑ c : γ, v c * F b' c)) ^ 2)))
-      = (∑ b : β, u b * ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' *
-          (∑ c : γ, v c * F b' c)) ^ 2) := by
-    apply Finset.sum_congr rfl
-    intro b _
-    rw [← Finset.mul_sum]
-    have hinner : (∑ c : γ, v c * ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' *
-        (∑ c : γ, v c * F b' c)) ^ 2) = ((∑ c' : γ, v c' * F b c') - ∑ b' : β, u b' *
-        (∑ c : γ, v c * F b' c)) ^ 2 := by
-      rw [← Finset.sum_mul, hv, one_mul]
-    rw [hinner]
-  rw [step]
-  simp only [Finset.sum_add_distrib]
-  rw [hT1, hT2, hT3, add_zero]
-
-/-- Fiber form of total variance, with explicit cons expressions. -/
-private theorem fiber_total_variance
-    (α : Type*) [Fintype α] [Nonempty α]
-    (n : ℕ)
-    (p : α → ℝ)
-    (f : (Fin (n + 1) → α) → ℝ)
-    (hv : (∑ y : Fin n → α, (∏ i : Fin n, p (y i))) = 1) :
-    ∑ a : α, ∑ y : Fin n → α, (p a * (∏ i : Fin n, p (y i))) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2 = ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2) +
-        ∑ a : α, p a * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2 := by
-  exact total_variance_nested α (Fin n → α) p
-    (fun y : Fin n → α => ∏ i : Fin n, p (y i))
-    (fun a y => f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) hv
-
-/-- For a finite type `α`, a natural number `n`, and a real-valued function `g` on
-`Fin (n + 1) → α`, the sum of `g` over all tuples equals the nested sum over heads `a : α` and
-tails `y : Fin n → α`, evaluating `g` at the tuple assembled by `Fin.consEquiv`. -/
-private theorem sum_consEquiv
-    (α : Type*) [Fintype α]
-    (n : ℕ)
-    (g : (Fin (n + 1) → α) → ℝ) :
-    ∑ x : Fin (n + 1) → α, g x
-      = ∑ a : α, ∑ y : Fin n → α, g (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) := by
-  rw [← Equiv.sum_comp (Fin.consEquiv _) g, Fintype.sum_prod_type]
+/-- Split a product-weighted sum into the first coordinate and the remaining coordinates. -/
+private theorem sum_weight_cons {α : Type*} [inst : Fintype α] {n : ℕ}
+    (p : α → ℝ) (g : (Fin (n + 1) → α) → ℝ) :
+    ∑ x, (∏ i, p (x i)) * g x =
+      ∑ a, p a * ∑ y : Fin n → α, (∏ i, p (y i)) * g (Fin.cons (α := fun _ => α) a y) := by
+  rw [← Equiv.sum_comp (Fin.consEquiv _) (fun x => (∏ i, p (x i)) * g x), Fintype.sum_prod_type]
+  simp only [Fin.prod_univ_succ, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ, mul_assoc,
+    mul_sum]
 
 /-- Inductive core of the Efron–Stein inequality. -/
 private theorem efron_stein_aux
@@ -276,302 +101,59 @@ private theorem efron_stein_aux
   induction n with
   | zero =>
     intro f
-    have hRHS : ((1 / 2 : ℝ) * ∑ i : Fin 0, ∑ x : Fin 0 → α, ∑ a : α, (∏ j : Fin 0, p (x j)) * p a *
-        (f x - f (Function.update x i a)) ^ 2) = 0 := by
-      simp
-    have hmu : (∑ y : Fin 0 → α, (∏ i : Fin 0, p (y i)) * f y) = f default := by
-      rw [Fintype.sum_unique]
-      simp
-    have hvar : (∑ x : Fin 0 → α, (∏ i : Fin 0, p (x i)) *
-        (f x - ∑ y : Fin 0 → α, (∏ i : Fin 0, p (y i)) * f y) ^ 2) = 0 := by
-      apply Finset.sum_eq_zero
-      intro x _
-      have hx : x = default := Unique.eq_default x
-      rw [hx, hmu]
-      simp
-    rw [hRHS, hvar]
+    simp
   | succ n ih =>
     intro f
-    show ∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) *
-        (f x - ∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) * f x) ^ 2 ≤ (1 / 2 : ℝ) *
-        ∑ j : Fin (n + 1), ∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x j c)) ^ 2
-    have hW1 : (∑ y : Fin n → α, (∏ i : Fin n, p (y i))) = 1 :=
-      sum_eweight_eq_one α n p hp_sum
-    have hWnn : ∀ y : Fin n → α, 0 ≤ (∏ i : Fin n, p (y i)) := by
-      intro y
-      apply Finset.prod_nonneg
-      intro i _
-      exact hp_nonneg _
-    have hM : (∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) * f x) =
-        (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) := by
-      rw [sum_consEquiv α n]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro y _
-      rw [weight_consEquiv α n p a y]
-      ring
-    have hV : (∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) *
-        (f x - ∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) * f x) ^ 2) =
-        (∑ a : α, ∑ y : Fin n → α, (p a * (∏ i : Fin n, p (y i))) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) := by
-      rw [hM, sum_consEquiv α n]
-      apply Finset.sum_congr rfl
-      intro a _
-      apply Finset.sum_congr rfl
-      intro y _
-      rw [weight_consEquiv α n p a y]
-    have hTV : (∑ a : α, ∑ y : Fin n → α, (p a * (∏ i : Fin n, p (y i))) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) =
-        (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2)) +
-        (∑ a : α, p a * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) :=
-      fiber_total_variance α n p f hW1
-    have hA1 : (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2)) ≤
-        ∑ a : α, p a * ((1 / 2 : ℝ) * (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α,
-        (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) := by
-      apply Finset.sum_le_sum
-      intro a _
-      exact mul_le_mul_of_nonneg_left (ih (fun y : Fin n → α =>
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) (hp_nonneg a)
-    have eA : ∀ a : α, p a * ((1 / 2 : ℝ) * (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α,
-        (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) =
-        (1 / 2 : ℝ) * (∑ i : Fin n, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) := by
-      intro a
-      have h : (∑ i : Fin n, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) = p a *
-          (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2) := by
-        rw [← Finset.mul_sum]
-      rw [h]
-      ring
-    have hA2 : (∑ a : α, p a * ((1 / 2 : ℝ) * (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α,
-        (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2))) =
-        (1 / 2 : ℝ) * (∑ i : Fin n, ∑ a : α, p a * (∑ y : Fin n → α, ∑ b : α,
-        (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) := by
-      have e1 : (∑ a : α, p a * ((1 / 2 : ℝ) * (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α,
-          (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2))) = ∑ a : α,
-          (1 / 2 : ℝ) * (∑ i : Fin n, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) *
-          p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) :=
-        Finset.sum_congr rfl (fun a _ => eA a)
-      have hcomm : (∑ a : α, ∑ i : Fin n, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) *
-          p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) =
-          (∑ i : Fin n, ∑ a : α, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) :=
-        Finset.sum_comm (f := fun a i => p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) *
-            p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-            f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2))
-      rw [e1, ← Finset.mul_sum, hcomm]
-    have hslice : ∀ i : Fin n, (∑ a : α, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) *
-        p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) =
-        (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x i.succ c)) ^ 2) := by
-      intro i
-      have hund : (∑ a : α, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) =
-          (∑ a : α, ∑ y : Fin n → α, ∑ b : α, (p a * (∏ i : Fin n, p (y i))) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2) := by
-        apply Finset.sum_congr rfl
-        intro a _
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro y _
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro b _
-        ring
-      have hre : (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-          (f x - f (Function.update x i.succ c)) ^ 2) =
-          (∑ a : α, ∑ y : Fin n → α, ∑ b : α, (p a * (∏ i : Fin n, p (y i))) * p b *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2) := by
-        rw [sum_consEquiv α n]
-        apply Finset.sum_congr rfl
-        intro a _
-        apply Finset.sum_congr rfl
-        intro y _
-        apply Finset.sum_congr rfl
-        intro c _
-        rw [weight_consEquiv α n p a y, update_consEquiv_succ α n i a c y]
-      exact hund.trans hre.symm
-    have hBoundA : (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2)) ≤
-        (1 / 2 : ℝ) * (∑ i : Fin n, (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) *
-        p c * (f x - f (Function.update x i.succ c)) ^ 2)) := by
-      have hle : (∑ i : Fin n, ∑ a : α, p a * (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) *
-          p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) ≤
-          (∑ i : Fin n, (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-          (f x - f (Function.update x i.succ c)) ^ 2)) := by
-        apply Finset.sum_le_sum
-        intro i _
-        exact le_of_eq (hslice i)
-      calc (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-          (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2))
-          ≤ ∑ a : α, p a * ((1 / 2 : ℝ) * (∑ i : Fin n, ∑ y : Fin n → α, ∑ b : α,
-              (∏ i : Fin n, p (y i)) * p b * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-              f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) := hA1
-        _ = (1 / 2 : ℝ) * (∑ i : Fin n, ∑ a : α, p a *
-            (∑ y : Fin n → α, ∑ b : α, (∏ i : Fin n, p (y i)) * p b *
-            (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-            f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2)) := hA2
-        _ ≤ (1 / 2 : ℝ) * (∑ i : Fin n, (∑ x : Fin (n + 1) → α, ∑ c : α,
-            (∏ i : Fin (n + 1), p (x i)) * p c * (f x - f (Function.update x i.succ c)) ^ 2)) :=
-          mul_le_mul_of_nonneg_left hle (by norm_num)
-    have hB1 : (∑ a : α, p a * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) = (1 / 2 : ℝ) *
-        (∑ a : α, ∑ b : α, p a * p b * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) -
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y)))) ^ 2) :=
-      var_eq_half_pair α p (fun b : α => ∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) hp_sum
-    have hmd : ∀ a b : α, ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) -
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y)))) = ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * ((f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) -
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y)))) := by
-      intro a b
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro y _
-      ring
-    have hdiff : ∀ a b : α, ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) -
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y)))) ^ 2 ≤ ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2 := by
-      intro a b
-      rw [hmd a b]
-      exact sq_mean_le_mean_sq _ _ _ hWnn hW1
-    have hBle : (∑ a : α, ∑ b : α, p a * p b * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) -
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y)))) ^ 2) ≤
-        (∑ a : α, ∑ b : α, p a * p b * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2)) := by
-      apply Finset.sum_le_sum
-      intro a _
-      apply Finset.sum_le_sum
-      intro b _
-      exact mul_le_mul_of_nonneg_left (hdiff a b) (mul_nonneg (hp_nonneg a) (hp_nonneg b))
-    have hRe : (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2) = (∑ a : α, ∑ y : Fin n → α, ∑ c : α,
-        (p a * (∏ i : Fin n, p (y i))) * p c *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (c, y))) ^ 2) := by
-      rw [sum_consEquiv α n]
-      apply Finset.sum_congr rfl
-      intro a _
-      apply Finset.sum_congr rfl
-      intro y _
-      apply Finset.sum_congr rfl
-      intro c _
-      rw [weight_consEquiv α n p a y, update_consEquiv_zero α n a c y]
-    have hSwap : (∑ a : α, ∑ y : Fin n → α, ∑ c : α, (p a * (∏ i : Fin n, p (y i))) * p c *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (c, y))) ^ 2) =
-        (∑ a : α, ∑ b : α, ∑ y : Fin n → α, (p a * (∏ i : Fin n, p (y i))) * p b *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      exact Finset.sum_comm (f := fun y c => (p a * (∏ i : Fin n, p (y i))) * p c *
-          (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (c, y))) ^ 2)
-    have hUnd : (∑ a : α, ∑ b : α, ∑ y : Fin n → α, (p a * (∏ i : Fin n, p (y i))) * p b *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2) =
-        (∑ a : α, ∑ b : α, p a * p b * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2)) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      apply Finset.sum_congr rfl
-      intro b _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro y _
-      ring
-    have hS0 : (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2) = (∑ a : α, ∑ b : α, p a * p b *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (b, y))) ^ 2)) := hRe.trans (hSwap.trans hUnd)
-    have hBoundB : (∑ a : α, p a * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) ≤ (1 / 2 : ℝ) *
-        (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2) := by
-      rw [hB1, hS0]
-      exact mul_le_mul_of_nonneg_left hBle (by norm_num)
-    have hRHS : (∑ j : Fin (n + 1), ∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) *
-        p c * (f x - f (Function.update x j c)) ^ 2) =
-        (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2) + (∑ i : Fin n,
-        (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x i.succ c)) ^ 2)) :=
-      Fin.sum_univ_succ _
-    rw [hV, hTV, hRHS]
-    have hfin : (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ y : Fin n → α,
-        (∏ i : Fin n, p (y i)) * f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) ^ 2)) +
-        (∑ a : α, p a * ((∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) - ∑ a : α, p a *
-        (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
-        f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) ≤
-        ((1 / 2 : ℝ) * (∑ i : Fin n, (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) *
-        p c * (f x - f (Function.update x i.succ c)) ^ 2))) +
-        ((1 / 2 : ℝ) * (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2)) :=
-      add_le_add hBoundA hBoundB
-    have heq : (1 / 2 : ℝ) * ((∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2) + (∑ i : Fin n,
-        (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x i.succ c)) ^ 2))) =
-        ((1 / 2 : ℝ) * (∑ i : Fin n, (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) *
-        p c * (f x - f (Function.update x i.succ c)) ^ 2))) +
-        ((1 / 2 : ℝ) * (∑ x : Fin (n + 1) → α, ∑ c : α, (∏ i : Fin (n + 1), p (x i)) * p c *
-        (f x - f (Function.update x 0 c)) ^ 2)) := by
-      ring
-    rw [heq]
-    exact hfin
+    let w (y : Fin n → α) := ∏ i, p (y i)
+    let g (a : α) (y : Fin n → α) := f (Fin.cons (α := fun _ => α) a y)
+    let m (a : α) := ∑ y, w y * g a y
+    let cost (i : Fin (n + 1)) := ∑ x : Fin (n + 1) → α, ∑ b,
+      (∏ j, p (x j)) * p b * (f x - f (Function.update x i b)) ^ 2
+    have hW1 : ∑ y, w y = 1 := sum_eweight_eq_one α n p hp_sum
+    have hWnn (y) : 0 ≤ w y := prod_nonneg fun _ _ => hp_nonneg _
+    -- Split the resampling cost before distinguishing the head and tail coordinates.
+    have resample (i : Fin (n + 1)) : cost i = ∑ a, p a * ∑ y, ∑ b, w y * p b *
+        (g a y - f (Function.update (Fin.cons (α := fun _ => α) a y) i b)) ^ 2 := by
+      simp only [cost, mul_assoc, ← mul_sum]
+      rw [sum_weight_cons p]
+    -- For a tail coordinate, condition on the head and apply the induction hypothesis.
+    have hBoundA : (∑ a, p a * ∑ y, w y * (g a y - m a) ^ 2) ≤
+        (1 / 2 : ℝ) * ∑ i : Fin n, cost i.succ := by
+      conv_rhs =>
+        arg 2
+        simp only [resample, ← Fin.cons_update]
+        rw [sum_comm]
+      rw [mul_sum]
+      refine sum_le_sum fun a _ => ?_
+      rw [← mul_sum, mul_left_comm]
+      exact mul_le_mul_of_nonneg_left (ih (g a)) (hp_nonneg a)
+    -- For the head coordinate, compare two conditional means over the same tail.
+    have hBoundB : (∑ a, p a * (m a - ∑ b, p b * m b) ^ 2) ≤
+        (1 / 2 : ℝ) * cost 0 := by
+      rw [var_eq_half_pair α p m hp_sum, resample]
+      simp only [Fin.update_cons_zero]
+      refine mul_le_mul_of_nonneg_left (sum_le_sum fun a _ => ?_) (by norm_num)
+      conv_rhs => rw [sum_comm, mul_sum]
+      refine sum_le_sum fun b _ => ?_
+      calc
+        _ ≤ p a * p b * (∑ y, w y * (g a y - g b y) ^ 2) := by
+          apply mul_le_mul_of_nonneg_left _ (mul_nonneg (hp_nonneg a) (hp_nonneg b))
+          simp only [m, ← sum_sub_distrib, ← mul_sub]
+          exact sq_mean_le_mean_sq _ _ _ hWnn hW1
+        _ = _ := by
+          simp only [mul_sum, g]
+          exact sum_congr rfl fun y _ => by ring
+    -- Total variance is the mean conditional variance plus the variance of the means.
+    rw [sum_weight_cons p f, sum_weight_cons p]
+    change (∑ a, p a * ∑ y, w y * (g a y - ∑ b, p b * m b) ^ 2) ≤
+      (1 / 2 : ℝ) * ∑ i, cost i
+    conv_rhs => rw [Fin.sum_univ_succ cost, mul_add, add_comm]
+    refine le_of_eq_of_le ?_ (add_le_add hBoundA hBoundB)
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun a _ => ?_
+    rw [← mul_add]
+    exact congrArg (p a * ·) (weighted_sum_sub_sq w (g a) hW1 _)
+
 /-- **Efron–Stein inequality for a finite product weight.** Let $\alpha$ be a finite nonempty set,
 let $p : \alpha \to \mathbb{R}$ satisfy $p(a) \ge 0$ for every $a \in \alpha$ and
 $\sum_{a \in \alpha} p(a) = 1$, let $n \in \mathbb{N}$ and let $f : \alpha^n \to \mathbb{R}$. For

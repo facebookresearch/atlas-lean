@@ -32,12 +32,12 @@ open GraphColoring (GraphColoringInstance Graph)
 open FixedKColorability (fixedKColorabilityDec fixedKColorabilityDec_mem_NP)
 
 -- Test both orders of the endpoints of each listed edge.
-private def someArc (es : List Bool) (P : List Bool → List Bool → Bool) : Bool :=
+public def someArc (es : List Bool) (P : List Bool → List Bool → Bool) : Bool :=
   anyF (fun _ e => P (firstFrame e) (afterFrame e) || P (afterFrame e) (firstFrame e)) [] es
 
 -- Pass the current input as the context of the frame loop. In a nested scan this gives the
 -- inner test access to the edges chosen by the outer scans.
-private theorem polySomeArc {es : List Bool → List Bool}
+public theorem polySomeArc {es : List Bool → List Bool}
     {P : List Bool → List Bool → List Bool → Bool} (hes : IsPolyTime es)
     (hP : ∀ (s u v : List Bool → List Bool), IsPolyTime s → IsPolyTime u → IsPolyTime v →
       IsPolyTime fun x => P (s x) (u x) (v x)) :
@@ -50,7 +50,7 @@ private theorem polySomeArc {es : List Bool → List Bool}
     (c := id) ⟨Turing.idComputableInPolyTime bitEncode⟩ hes
   simpa only [someArc, anyF, id_eq] using h
 
-private theorem someArc_iff {es : List Bool} {E : List (ℕ × ℕ)}
+public theorem someArc_iff {es : List Bool} {E : List (ℕ × ℕ)}
     {P : List Bool → List Bool → Bool} {Q : ℕ → ℕ → Prop} (hd : bitDecode es = some E)
     (hP : ∀ u v, P u v = true ↔ Q (decodeNat u) (decodeNat v)) :
     someArc es P = true ↔ ∃ a b, ((a, b) ∈ E ∨ (b, a) ∈ E) ∧ Q a b := by
@@ -70,12 +70,12 @@ private theorem someArc_iff {es : List Bool} {E : List (ℕ × ℕ)}
     rw [Bool.eq_iff_iff, Bool.or_eq_true, hP, hP, decide_eq_true_eq,
       Option.some.inj ha, Option.some.inj hb]
 
-private def hasTriangle (es : List Bool) : Bool :=
+public def hasTriangle (es : List Bool) : Bool :=
   someArc es fun a b => someArc es fun c d =>
     decide (decodeNat a = decodeNat c) && someArc es fun e f =>
       decide (decodeNat b = decodeNat e) && decide (decodeNat d = decodeNat f)
 
-private theorem polyHasTriangle : IsPolyTime hasTriangle := by
+public theorem polyHasTriangle : IsPolyTime hasTriangle := by
   unfold hasTriangle
   refine polySomeArc (es := id) ⟨Turing.idComputableInPolyTime bitEncode⟩ ?_
   intro s a b hs ha hb
@@ -86,7 +86,7 @@ private theorem polyHasTriangle : IsPolyTime hasTriangle := by
   exact IsPolyTime.combine Bool.and (polyNatEq (hr.comp (ht.comp hb)) he)
     (polyNatEq (hr.comp hd) hf)
 
-private theorem noTriangle_iff {i : GraphColoringInstance} {es : List Bool}
+public theorem noTriangle_iff {i : GraphColoringInstance} {es : List Bool}
     (hd : bitDecode es = some i.2.1) (hw : GraphColoring.WellFormed i) :
     (!hasTriangle es) = true ↔ (Graph i).CliqueFree 3 := by
   let edge (a b : ℕ) := (a, b) ∈ i.2.1 ∨ (b, a) ∈ i.2.1
@@ -140,11 +140,9 @@ private theorem triangleFreeKColorabilityDec_mem_NP (k : ℕ) :
   rw [accept_iff, spec]
   simp only [Function.comp_apply, Bool.and_eq_true, ← and_assoc, exists_and_right]
 
--- The bound is part of the problem statement, but the verifier works for every number of colors.
-set_option linter.unusedVariables false in
-/-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `K ≥ 3`.** A
+/-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `k : ℕ`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem triangleFreeKColorability_mem_NP (k : ℕ) (hk : 3 ≤ k) :
+public theorem triangleFreeKColorability_mem_NP (k : ℕ) :
     triangleFreeKColorabilityDec k ∈ Cslib.Complexity.NP :=
   triangleFreeKColorabilityDec_mem_NP k
 

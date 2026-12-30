@@ -12,21 +12,22 @@ import MathlibExt.Analysis.Calculus.OscillatingEndpoint
 open Real Set
 
 example : HasDerivAt (fun t : ℝ => t * sin (log t)) 1 1 := by
-  simpa using hasDerivAt_mul_sin_log (x := 1) zero_lt_one
+  simpa using hasDerivAt_mul_sin_log (x := 1) one_ne_zero
 
 example : |deriv (fun t : ℝ => t * sin (log t)) (1 / 2)| ≤ 2 :=
-  abs_deriv_mul_sin_log_le_two (by constructor <;> norm_num)
+  abs_deriv_mul_sin_log_le_two
 
 example : ContinuousWithinAt (fun t : ℝ => t * sin (log t)) (Ico 0 1) 0 :=
   continuousOn_mul_sin_log_Ico 0 (by simp)
 
 example : ¬ DifferentiableWithinAt ℝ (fun t : ℝ => t * sin (log t)) (Ico 0 1) 0 :=
-  not_differentiableWithinAt_extension_mul_sin_log (fun _ _ => rfl)
+  not_differentiableWithinAt_extension_mul_sin_log Filter.EventuallyEq.rfl
 
 -- Even if we are free to choose the endpoint value, there is no differentiable extension.
 example : ¬ ∃ g : ℝ → ℝ, EqOn g (fun t => t * sin (log t)) (Ioo 0 1) ∧
     DifferentiableWithinAt ℝ g (Ico 0 1) 0 :=
-  fun ⟨_, h, hd⟩ => not_differentiableWithinAt_extension_mul_sin_log h hd
+  fun ⟨_, h, hd⟩ => not_differentiableWithinAt_extension_mul_sin_log
+    (Filter.eventually_of_mem (Ioo_mem_nhdsGT zero_lt_one) h) hd
 
 -- Recover the textbook's existential bound from the concrete bound in the counterexample.
 example : ∃ f : ℝ → ℝ, DifferentiableOn ℝ f (Ioo 0 1) ∧

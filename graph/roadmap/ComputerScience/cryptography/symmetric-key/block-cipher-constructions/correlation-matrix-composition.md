@@ -2,7 +2,7 @@
 
 The signed correlation matrix of a composite binary map is a matrix product.
 
-Let $n,m,\ell\ge1$, $V_j=\mathbb F_2^j$, $S:V_n\to V_m$, and $T:V_m\to V_\ell$ be any fixed maps. For every $u\in V_n$ and $w\in V_\ell$,
+Let $n,m,\ell\ge0$ (dropping $n,m,\ell\ge1$ is derived here), $V_j=\mathbb F_2^j$, $S:V_n\to V_m$, and $T:V_m\to V_\ell$ be any fixed maps. For every $u\in V_n$ and $w\in V_\ell$,
 
 $$
 C_{T\circ S}(u,w)=\sum_{v\in V_m}C_S(u,v)C_T(v,w).

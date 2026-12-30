@@ -105,37 +105,69 @@ private lemma exists_negative_deriv {r : ℝ} (hr : 0 < r) :
       rw [show (n : ℝ)*(2*Real.pi) = ((2*n : ℕ) : ℝ)*Real.pi by push_cast; ring, sin_nat_mul_pi]
     rw [hsin, show cos A = 1 from cos_nat_mul_two_pi n]; norm_num
 
-/-- **The oscillating map is not injective on any neighbourhood of an axis point.**
-For every $y\in\mathbb R$ and every neighbourhood $U$ of $(0,y)$ there are distinct points of
-$U$ with the same image under $F(x,y)=(x^2\sin(1/x)+x/2,y)$, extended at $x=0$ by $(0,y)$.
+/-- **The oscillating map is not injective on any right-sided neighbourhood of an axis point.**
+For every $y\in\mathbb R$ and every set $U$ containing all points $(x,y')$ near $(0,y)$ with
+$x>0$ (a neighbourhood of $(0,y)$ within the half-plane $x>0$) there are distinct points of $U$
+with the same image under $F(x,y)=(x^2\sin(1/x)+x/2,y)$, extended at $x=0$ by $(0,y)$. A
+neighbourhood of $(0,y)$, the setting of the source, is the special case.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.5, Exercise 8.5.7(c), p. 58. The extension from the origin to the whole vertical axis is derived
-here. -/
-theorem not_injOn_nhds_axis (y : ℝ) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 (0, y)) :
+§8.5, Exercise 8.5.7(c), p. 58. The extension from the origin to the whole vertical axis, and from
+neighbourhoods to right-sided ones, is derived here. -/
+theorem not_injOn_nhds_axis (y : ℝ) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝[{p | 0 < p.1}] (0, y)) :
     ¬InjOn oscillatingMap U := by
   intro hi
-  have h : (fun t : ℝ => (t,y)) ⁻¹' U ∈ 𝓝 0 :=
-    (continuous_id.prodMk continuous_const).continuousAt.preimage_mem_nhds hU
-  obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.mp h
-  let s := Icc (-(r/2)) (r/2)
-  have hsub {t : ℝ} (ht : t ∈ s) : (t,y) ∈ U := by
-    apply hrU
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_lt]
-    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have h : (fun t : ℝ => (t, y)) ⁻¹' U ∈ 𝓝[>] (0 : ℝ) := by
+    have hc : Tendsto (fun t : ℝ => (t, y)) (𝓝[>] 0) (𝓝[{p : ℝ × ℝ | 0 < p.1}] (0, y)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+        (eventually_nhdsWithin_of_forall fun t ht => ht)
+      exact ((continuous_id.prodMk continuous_const).tendsto (0 : ℝ)).mono_left
+        nhdsWithin_le_nhds
+    exact hc hU
+  obtain ⟨r, hr, hrU⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).mp h
+  have hr : (0 : ℝ) < r := hr
+  -- `coord` has derivative `3/2` at each point `1/((2n+1)π)`.
+  have exists_positive_deriv {r : ℝ} (hr : 0 < r) : ∃ x ∈ Ioo (0 : ℝ) r, 0 < deriv coord x := by
+    have hπ : 0 < 2 * Real.pi := by positivity
+    obtain ⟨n, hn⟩ := exists_nat_gt ((1 / r) / (2 * Real.pi))
+    let B := ((2 * n + 1 : ℕ) : ℝ) * Real.pi
+    have hA : 1 / r < (n : ℝ) * (2 * Real.pi) := (div_lt_iff₀ hπ).mp hn
+    have hB : 1 / r < B := by
+      have : (n : ℝ) * (2 * Real.pi) ≤ B := by
+        change _ ≤ ((2 * n + 1 : ℕ) : ℝ) * Real.pi
+        push_cast; nlinarith [Real.pi_pos]
+      linarith
+    have hB₀ : 0 < B := lt_trans (by positivity : 0 < 1/r) hB
+    have hBr := (div_lt_iff₀ hr).mp hB
+    refine ⟨B⁻¹, ⟨inv_pos.mpr hB₀, ?_⟩, ?_⟩
+    · rw [inv_eq_one_div, div_lt_iff₀ hB₀]; linarith [mul_comm r B]
+    · rw [(deriv_off (inv_ne_zero hB₀.ne')).deriv, inv_inv]
+      have hsin : sin B = 0 := sin_nat_mul_pi _
+      have hcos : cos B = -1 := by
+        change cos (((2 * n + 1 : ℕ) : ℝ) * Real.pi) = -1
+        rw [cos_nat_mul_pi, Odd.neg_one_pow ⟨n, rfl⟩]
+      rw [hsin, hcos]; norm_num
+  -- On an interval inside `(0, r)`, `coord` has a negative and a positive derivative at
+  -- interior points, so it is neither strictly increasing nor strictly decreasing there.
+  obtain ⟨xm, hxm, hneg⟩ := exists_negative_deriv (show 0 < r / 2 by linarith)
+  obtain ⟨xp, hxp, hpos⟩ := exists_positive_deriv hxm.1
+  let s := Icc (xp / 2) (r / 2)
+  have hsub {t : ℝ} (ht : t ∈ s) : (t, y) ∈ U :=
+    hrU ⟨by linarith [ht.1, hxp.1], by linarith [ht.2]⟩
   have hi' : InjOn coord s := fun x hx z hz he => congrArg Prod.fst (hi (hsub hx) (hsub hz)
-    (show oscillatingMap (x,y) = oscillatingMap (z,y) from Prod.ext he rfl))
+    (show oscillatingMap (x, y) = oscillatingMap (z, y) from Prod.ext he rfl))
   have hc : Continuous coord := continuous_fst.comp
     (differentiable_and_invertible_on_axis.1.continuous.comp
       (continuous_id.prodMk (continuous_const (y := y))))
-  rcases hc.continuousOn.strictMonoOn_of_injOn_Icc' (show -(r/2) ≤ r/2 by linarith) hi' with hm | hm
-  · obtain ⟨x, hx, hneg⟩ := exists_negative_deriv (show 0 < r/2 by linarith)
-    have H := hm.monotoneOn.derivWithin_nonneg (x := x)
-    rw [derivWithin_of_mem_nhds (Icc_mem_nhds (by linarith [hx.1]) hx.2)] at H
+  rcases hc.continuousOn.strictMonoOn_of_injOn_Icc' (show xp / 2 ≤ r / 2 by linarith [hxp.2, hxm.2])
+    hi' with hm | hm
+  · have H := hm.monotoneOn.derivWithin_nonneg (x := xm)
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds (by linarith [hxp.1, hxp.2]) hxm.2)] at H
     exact hneg.not_ge H
-  · have H := hm.antitoneOn.derivWithin_nonpos (x := 0)
-    rw [derivWithin_of_mem_nhds (Icc_mem_nhds (by linarith) (by linarith)), deriv_zero.deriv] at H
-    norm_num at H
+  · have H := hm.antitoneOn.derivWithin_nonpos (x := xp)
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds (by linarith [hxp.1]) (by linarith [hxp.2, hxm.2]))]
+      at H
+    exact hpos.not_ge H
 
 /-- **Failure of continuous differentiability despite an invertible pointwise derivative.**
 For each real $y$, the oscillating map is not $C^1$ at $(0,y)$.
@@ -148,6 +180,6 @@ theorem not_contDiffAt_axis (y : ℝ) : ¬ContDiffAt ℝ 1 oscillatingMap (0, y)
   obtain ⟨e, he, -⟩ := differentiable_and_invertible_on_axis.2 y
   let P := hc.toOpenPartialHomeomorph oscillatingMap he one_ne_zero
   have hp : (0, y) ∈ P.source := hc.mem_toOpenPartialHomeomorph_source he one_ne_zero
-  exact not_injOn_nhds_axis y (P.open_source.mem_nhds hp) P.injOn
+  exact not_injOn_nhds_axis y (mem_nhdsWithin_of_mem_nhds (P.open_source.mem_nhds hp)) P.injOn
 
 end PointwiseInverseExample

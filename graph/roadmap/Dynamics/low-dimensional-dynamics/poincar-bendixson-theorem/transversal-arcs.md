@@ -8,14 +8,6 @@ $$
 
 The order along $\Sigma$ is the one induced by the interval parameter.
 
-## Depends on
-
-- [The Euclidean plane](plane.md)
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
-- [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, definition of an arc and transversality, pp. 220–221.

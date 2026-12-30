@@ -92,15 +92,6 @@ private lemma integrable_bounded {W : ℝ → ℝ} (hWm : Measurable W)
   exact (integrable_const C).mono' hWm.aestronglyMeasurable
     (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using hC x)
 
-private lemma integrable_sub_mul_bounded {W : ℝ → ℝ} (hWm : Measurable W)
-    (hWb : ∃ C, ∀ z, |W z| ≤ C) (μ : ℝ) (v : ℝ≥0) :
-    Integrable (fun x => (x - μ) * W x) (gaussianReal μ v) := by
-  obtain ⟨C, hC⟩ := hWb
-  have hi : Integrable (fun x : ℝ => x) (gaussianReal μ v) :=
-    (memLp_id_gaussianReal 1).integrable (by norm_num)
-  exact (hi.sub (integrable_const μ)).mul_bdd hWm.aestronglyMeasurable
-    (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using hC x)
-
 /-- For `v ≠ 0`, if `-(x - m) ^ 2 ≤ -(x - c) ^ 2 + 1`, then the `N(m, v)` density at `x` is
 at most `exp (1 / (2 v))` times the `N(c, v)` density at `x`. -/
 private lemma pdf_le_exp_mul_pdf {v : ℝ≥0} (hv : v ≠ 0) {m c x : ℝ}

@@ -6,7 +6,13 @@ Combined with the existence of a lottery inducing any given random matching, whi
 
 ## Depends on
 
-- [Random matchings and ex ante stability in school choice](random-matchings-and-ex-ante-stability.md)
+- [School-choice problem](problem.md)
+- [Random matching](is-random-matching.md)
+- [Ex ante stability](is-ex-ante-stable.md)
+- [Matching](is-matching.md)
+- [Lottery over matchings](is-lottery.md)
+- [Matrix induced by weights on assignments](induced.md)
+- [Stable matching](is-stable.md)
 
 ## Proof depends on
 

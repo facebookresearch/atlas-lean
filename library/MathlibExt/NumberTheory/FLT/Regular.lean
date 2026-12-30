@@ -2778,7 +2778,7 @@ lemma isUnramified (L) [Field L] [Algebra K L] [IsSplittingField K L (X ^ p - C 
       haveI : Algebra.FormallyUnramified K L :=
         Algebra.FormallyUnramified.of_isSeparable K L
       exact .comp (𝓞 K) K L
-    · refine Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P hPbot α
+    · refine Algebra.isUnramifiedAt_of_separable_minpoly_of_isIntegral K L P α
         (IsIntegral.tower_top α.prop) hα ?_
       rw [minpoly_polyRoot' hp hζ u hcong hu]
       have hPbot' : P.under (𝓞 K) ≠ ⊥ := Ideal.under_ne_bot (𝓞 K) hPbot

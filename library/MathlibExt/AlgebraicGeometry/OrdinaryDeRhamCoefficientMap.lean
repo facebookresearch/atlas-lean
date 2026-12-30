@@ -37,7 +37,9 @@ universe u
 variable {R S B C : Type u} [CommRing R] [CommRing S] [CommRing B] [CommRing C]
   [Algebra R S] [Algebra R B] [Algebra S C] [Algebra R C] [IsScalarTower R S C]
 
-private lemma coefficientSquare (f : B →ₐ[R] C) :
+private lemma coefficientSquare {R S B C : Type*} [CommSemiring R] [CommSemiring S]
+    [Semiring B] [Semiring C] [Algebra R S] [Algebra R B] [Algebra S C] [Algebra R C]
+    [IsScalarTower R S C] (f : B →ₐ[R] C) :
     f.toRingHom.comp (algebraMap R B) = (algebraMap S C).comp (algebraMap R S) :=
   RingHom.ext fun r ↦ (f.commutes r).trans (IsScalarTower.algebraMap_apply R S C r)
 

@@ -4,4 +4,4 @@
 - [Two-regime drying with an equilibrium floor](two-regime-drying-with-an-equilibrium-floor.md)
 - [Single-effect evaporator](single-effect-evaporator.md)
 - [Two-regime drying with an equilibrium floor](two-regime-drying-with-equilibrium-floor.md)
-- [Multiple-effect evaporators](multiple-effect-evaporators.md)
+- [Minimum heating area of a multiple-effect evaporator](minimum-area-of-a-multiple-effect-evaporator.md)

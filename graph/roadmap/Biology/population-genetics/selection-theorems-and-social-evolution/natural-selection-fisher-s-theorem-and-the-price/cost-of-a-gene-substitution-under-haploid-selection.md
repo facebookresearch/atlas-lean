@@ -34,14 +34,6 @@ $$\int_{q_{n+1}}^{q_n}\bigl[\bigl(1-\tfrac12k-\tfrac1{12}k^2\bigr)(1-q)^{-1}+\tf
 
 and sums over $n$, which gives (4).
 
-## Depends on
-
-- [One generation of haploid selection](select.md)
-
-## Proof depends on
-
-- [Closed form for repeated haploid selection](../../haploid-selection-and-multiplicative-fitnesses/iterate-select.md)
-
 ## Sources
 
 - J. B. S. Haldane, "The cost of natural selection", *Journal of Genetics* 55 (1957), 511–524, <https://doi.org/10.1007/BF02984069>, read in the scan of the Indian Academy of Sciences, <https://www.ias.ac.in/article/fulltext/jgen/055/03/0511-0524>: section "Selection in haploid, clonal, or self-fertilizing organisms, or for maternally inherited cytoplasmic characters", pp. 514–516, (1)–(4) and the paragraphs after (4) on p. 516.

@@ -11,6 +11,6 @@ three lemmas, which use local duality and the Poitou–Tate sequence, and the tw
 - [Local classes orthogonal to the Selmer group](local-classes-orthogonal-to-the-selmer-group.md)
 - [Elements of the Shafarevich–Tate group divisible by m over G_S](elements-divisible-by-m-over-g-s.md)
 - [The key lemma: divisibility by m in the Shafarevich–Tate group](key-lemma-on-divisibility-by-m.md)
-- [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-and-poitou-tate-pairings.md)
+- [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-comparison-with-the-poitou-tate-pairing.md)
 - [The left kernel of the Cassels–Tate pairing is the divisible subgroup](left-kernel-of-the-cassels-tate-pairing.md)
 - [The right kernel of the Cassels–Tate pairing is the divisible subgroup](right-kernel-of-the-cassels-tate-pairing.md)

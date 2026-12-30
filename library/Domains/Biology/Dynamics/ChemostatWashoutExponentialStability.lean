@@ -115,7 +115,7 @@ theorem washout_exponentially_stable {μm Ks D Sf y : ℝ} (hμm : 0 < μm) (hKs
   obtain ⟨-, -, hdecay, -⟩ := washout_linearization_and_exponential_decay hμm hKs hD hSf hy
   obtain ⟨-, -, -, -, δ, C, α, hδ, hC, hα, hbound⟩ := hdecay hDc
   refine ⟨δ, C, α, hδ, hC, hα, fun x₀ h₀ hx₀ ↦ ⟨?_, fun x hx0 hx t ht ↦ ?_⟩⟩
-  · obtain ⟨x, hx0, hx, -⟩ := (exists_forward_monod_solution hD hy hμm hKs hSf.le h₀).1
+  · obtain ⟨x, hx0, hx, -⟩ := (exists_forward_monod_solution hD hy hKs hSf.le h₀).1
     exact ⟨x, hx0, hx⟩
   · subst hx0
     exact decay_of_isIntegralCurveOn_Ici hbound hx hx₀ ht

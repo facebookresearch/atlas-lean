@@ -26,6 +26,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
+import MathlibExt.Analysis.ScalarCalculus
 
 /-!
 # Series and analyticity facts for Gamma and digamma
@@ -50,43 +51,6 @@ noncomputable section
 
 namespace Real
 
-/-- Auxiliary: `|log (1 + u) - u| ≤ 2 u ^ 2` for `|u| ≤ 1 / 2`. -/
-private lemma aux_log_one_add_bound {u : ℝ} (hu : |u| ≤ 1 / 2) :
-    |Real.log (1 + u) - u| ≤ 2 * u ^ 2 := by
-  have hneg : (-1 / 2 : ℝ) ≤ u := by
-    have := neg_le_of_abs_le hu
-    linarith
-  have h1 : (0 : ℝ) < 1 + u := by linarith
-  have hup : Real.log (1 + u) ≤ u := by
-    have := Real.log_le_sub_one_of_pos h1
-    linarith
-  have hlow : u - 2 * u ^ 2 ≤ Real.log (1 + u) := by
-    have hinv : (0 : ℝ) < 1 / (1 + u) := by positivity
-    have h2 := Real.log_le_sub_one_of_pos hinv
-    have h2' : Real.log (1 / (1 + u)) = -Real.log (1 + u) := by
-      rw [one_div, Real.log_inv]
-    rw [h2'] at h2
-    have h3 : (1 : ℝ) / (1 + u) - 1 = -u / (1 + u) := by
-      field_simp
-      ring
-    rw [h3] at h2
-    have h4 : u / (1 + u) ≤ Real.log (1 + u) := by
-      rw [neg_div] at h2
-      linarith
-    have h5 : u - u / (1 + u) ≤ 2 * u ^ 2 := by
-      have h6 : u - u / (1 + u) = u ^ 2 / (1 + u) := by
-        field_simp
-        ring
-      rw [h6]
-      have h7 : u ^ 2 / (1 + u) ≤ u ^ 2 / (1 / 2) := by
-        apply div_le_div_of_nonneg_left (sq_nonneg u) (by norm_num) _
-        linarith
-      have h8 : u ^ 2 / (1 / 2 : ℝ) = 2 * u ^ 2 := by ring
-      linarith
-    linarith
-  rw [abs_le]
-  constructor <;> linarith
-
 /-- Auxiliary: difference quotient of `log` is close to `1 / a`. -/
 private lemma aux_log_diff_bound {a h : ℝ} (ha : 0 < a) (hh : |h| ≤ a / 2) (h0 : h ≠ 0) :
     |(Real.log (a + h) - Real.log a) / h - 1 / a| ≤ 2 * |h| / a ^ 2 := by
@@ -110,7 +74,8 @@ private lemma aux_log_diff_bound {a h : ℝ} (ha : 0 < a) (hh : |h| ≤ a / 2) (
       = (Real.log (1 + h / a) - h / a) / h := by
     rw [hlog, ← hu_eq]
     field_simp
-  have hbound := aux_log_one_add_bound hau
+  have hbound := (ScalarCalculus.abs_log_one_add_sub_linear_le hau).trans
+    (le_mul_of_one_le_left (sq_nonneg _) one_le_two)
   have hu2 : (h / a) ^ 2 = h ^ 2 / a ^ 2 := div_pow h a 2
   have hpos : (0 : ℝ) < |h| := abs_pos.mpr h0
   rw [hdecomp, abs_div]

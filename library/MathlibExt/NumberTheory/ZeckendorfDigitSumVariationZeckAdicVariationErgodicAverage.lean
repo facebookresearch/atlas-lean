@@ -73,28 +73,6 @@ section Helpers
 open MeasureTheory Filter Topology
 open scoped Finset BoundedContinuousFunction
 
-private lemma continuous_odometer : Continuous zeckOdometer := by
-  have bit (i : ℕ) (b : Bool) : IsClopen {x : ℕ → Bool | x i = b} :=
-    (isClopen_discrete {b}).preimage (continuous_apply i)
-  have stop (i : ℕ) : IsClopen {x : ℕ → Bool | 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    by_cases h : 2 ≤ i
-    · simpa [h, Set.ofPred_and] using (bit i false).inter (bit (i + 1) false)
-    · simpa [h] using (isClopen_empty : IsClopen (∅ : Set (ℕ → Bool)))
-  apply continuous_pi
-  intro k
-  rw [continuous_bool_rng true]
-  change IsClopen {x : ℕ → Bool | zeckOdometer x k = true}
-  simp_rw [zeckOdometer_apply_eq_true_iff]
-  have hn : IsClopen {x : ℕ → Bool | ∀ i < k, ¬(2 ≤ i ∧ x i = false ∧ x (i + 1) = false)} := by
-    convert (isClopen_biInter_finset (s := Finset.range k) fun i _ => (stop i).compl) using 1
-    ext x
-    simp
-  have he : IsClopen {x : ℕ → Bool | ∃ i < k, 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    convert (isClopen_biUnion_finset (s := Finset.range k) fun i _ => stop i) using 1
-    ext x
-    simp [and_assoc, and_left_comm, and_comm]
-  exact ((stop k).inter hn).union ((bit k true).inter he)
-
 /-- Digit `k` of `T x` depends only on the digits of `x` up to index `k + 1`. -/
 private lemma odometer_local {x y : ℕ → Bool} {k : ℕ} (h : ∀ j ≤ k + 1, x j = y j) :
     zeckOdometer x k = zeckOdometer y k := by
@@ -166,56 +144,6 @@ private lemma variation_eq_trunc {r ℓ m : ℕ} {x : ℕ → Bool} (hx : x ∈ 
   apply zeckAdicVariation_eq_of_eventually
   rw [Filter.eventually_atTop]
   exact ⟨m, fun k hk => (hstab k (by omega)).trans (hstab m hm).symm⟩
-
-private lemma measurable_variation (r : ℕ) : Measurable (zeckAdicVariation r) := by
-  refine measurable_to_countable' fun d => ?_
-  have hev (e : ℤ) :
-      MeasurableSet {x : ℕ → Bool | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-    have : {x : ℕ → Bool | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} =
-        ⋃ K : ℕ, ⋂ k : ℕ, ⋂ (_ : K ≤ k), {x | zeckAdicTruncVariation r k x = e} := by
-      ext x
-      simp [Filter.eventually_atTop]
-    rw [this]
-    exact MeasurableSet.iUnion fun K => MeasurableSet.iInter fun k =>
-      MeasurableSet.iInter fun _ => (isClopen_trunc r k e).isOpen.measurableSet
-  have hex : MeasurableSet
-      {x : ℕ → Bool | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-    have : {x : ℕ → Bool | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} =
-        ⋃ e : ℤ, {x | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-      ext x
-      simp
-    rw [this]
-    exact MeasurableSet.iUnion hev
-  have heq : zeckAdicVariation r ⁻¹' {d} =
-      {x | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = d} ∪
-        ({x | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e}ᶜ ∩ {_x | d = 0}) := by
-    ext x
-    change zeckAdicVariation r x = d ↔ (∀ᶠ k in atTop, zeckAdicTruncVariation r k x = d) ∨
-      ((¬∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e) ∧ d = 0)
-    by_cases h : ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e
-    · obtain ⟨e, he⟩ := h
-      rw [zeckAdicVariation_eq_of_eventually he]
-      constructor
-      · rintro rfl
-        exact Or.inl he
-      · rintro (h' | ⟨h', -⟩)
-        · obtain ⟨k, hk1, hk2⟩ := (he.and h').exists
-          exact hk1.symm.trans hk2
-        · exact absurd ⟨e, he⟩ h'
-    · have h0 : zeckAdicVariation r x = 0 := by
-        unfold zeckAdicVariation
-        split
-        · next h' => exact absurd h' h
-        · rfl
-      rw [h0]
-      constructor
-      · rintro rfl
-        exact Or.inr ⟨h, rfl⟩
-      · rintro (h' | ⟨-, h'⟩)
-        · exact absurd ⟨d, h'⟩ h
-        · exact h'.symm
-  rw [heq]
-  exact (hev d).union (hex.compl.inter (MeasurableSet.const _))
 
 /-- The digit sequences without two zeros at indices `ℓ + 2`, `ℓ + 3` for `ℓ₀ ≤ ℓ ≤ m`. -/
 private def bad (ℓ₀ m : ℕ) : Set (ℕ → Bool) :=
@@ -295,7 +223,7 @@ private lemma tendsto_freq (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure �
     {C : Set (ℕ → Bool)} [DecidablePred (· ∈ C)] (hC : IsClopen C) :
     Tendsto (fun N : ℕ => (#{n ∈ Finset.range N | zeckAdicOfNat n ∈ C} : ℝ) / N) atTop
       (𝓝 (μ.real C)) := by
-  have hcont := continuous_odometer
+  have hcont := continuous_zeckOdometer
   let u : ℕ → ProbabilityMeasure (ℕ → Bool) := fun n =>
     ⟨empiricalMeasure zeckOdometer (zeckAdicOfNat 0) n, inferInstance⟩
   let P : ProbabilityMeasure (ℕ → Bool) := ⟨μ, inferInstance⟩
@@ -510,7 +438,7 @@ public theorem zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
         f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
       Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
     := by
-  have hΔ := measurable_variation r
+  have hΔ := measurable_zeckAdicVariation r
   have hfm : AEStronglyMeasurable f (μ.map (zeckAdicVariation r)) :=
     (measurable_of_countable f).aestronglyMeasurable
   have hfν : Integrable f (μ.map (zeckAdicVariation r)) :=

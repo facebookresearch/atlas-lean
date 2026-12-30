@@ -30,7 +30,15 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Two-way transducers and MSO-definable string transductions](part-01/two-way-transducers-and-mso-transductions.md)
 - [MSO-definable string transductions are exactly the deterministic two-way transductions](part-01/mso-transductions-are-two-way-transductions.md)
 - [Subsequentiality of a rational function is decidable](part-01/subsequentiality-of-a-rational-function-is-decidable.md)
-- [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](part-01/whether-a-finite-valued-transducer-has-an-equiva.md)
+- [Finite-valued, functional and unambiguous transducers](part-01/finite-valued-transducers.md)
+- [Deterministic two-tape automata on finite words](part-01/deterministic-two-tape-automata.md)
+- [Bounded trailing of a transducer](part-01/bounded-trailing.md)
+- [Bounded trailing characterizes deterministic two-tape verification](part-01/bounded-trailing-criterion.md)
+- [Configuration length for a machine that writes only nonblank symbols](part-01/blank-tape-configuration-length.md)
+- [Unbounded configuration length on the blank tape is undecidable](part-01/unbounded-configuration-length-undecidable.md)
+- [From configuration length to trailing by copying or stepping](part-01/copy-or-step-reduction.md)
+- [Bounded trailing is undecidable even for unambiguous transducers](part-01/bounded-trailing-undecidable.md)
+- [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](part-01/equivalent-two-tape-automaton-undecidable.md)
 
 ## [Part 2 of 2](part-02/README.md)
 

@@ -5,6 +5,7 @@
 - [The first finite-radius correction to the plane Radon profile of a three-dimensional wave](first-correction-to-the-wave-radiation-field.md)
 - [Sectional volumes of a set](sectional-volume.md)
 - [Radon transform on the plane](radon.md)
+- [Which polynomial moments do selected planar Radon directions determine?](moments-determined-by-selected-planar-radon-directions.md)
 - [One-dimensional Fourier transform](fourier1.md)
 - [Two-dimensional Fourier transform](fourier2.md)
 - [Fourier slice theorem and injectivity of the Radon transform on Schwartz functions](radon-can-be-diagonalized-and-pseudo-inv.md)

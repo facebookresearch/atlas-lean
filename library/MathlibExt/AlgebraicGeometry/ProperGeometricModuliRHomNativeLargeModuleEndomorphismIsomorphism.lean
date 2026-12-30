@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.ProperGeometricModuliRHomModels
-import MathlibExt.AlgebraicGeometry.NativeLargeModuleLifts
+public import MathlibExt.AlgebraicGeometry.NativeLargeModuleLifts
 
 /-!
 # The native large-module endomorphism map is an isomorphism

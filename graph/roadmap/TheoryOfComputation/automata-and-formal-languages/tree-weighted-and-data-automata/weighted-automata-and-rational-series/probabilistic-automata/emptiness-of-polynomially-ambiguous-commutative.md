@@ -7,7 +7,7 @@ The cut-point emptiness problem for probabilistic automata stays undecidable whe
 1. both problems are undecidable for polynomially ambiguous commutative PFA (with rational entries), and therefore for PFA whose inputs are restricted to letter monotonic languages $L \subseteq a_1^* \cdots a_m^*$;
 2. both problems remain undecidable for polynomially ambiguous PFA over a binary alphabet whose inputs are restricted to a bounded language $L \subseteq w_1^* \cdots w_m^*$.
 
-For general PFA, emptiness is the classical undecidable [emptiness problem for probabilistic automata](../part-01/emptiness-problem-for-probabilistic-automata.md). The [Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/pcp.md), the usual source of such reductions, is decidable over letter monotonic languages, and commuting matrices make many matrix problems decidable, which is why the reduction goes through [Hilbert's tenth problem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) instead.
+For general PFA, emptiness is the classical undecidable [emptiness problem for probabilistic automata](../part-01/undecidability-of-emptiness-for-probabilistic-automata.md). The [Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/pcp.md), the usual source of such reductions, is decidable over letter monotonic languages, and commuting matrices make many matrix problems decidable, which is why the reduction goes through [Hilbert's tenth problem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) instead.
 
 ## Depends on
 
@@ -18,10 +18,10 @@ For general PFA, emptiness is the classical undecidable [emptiness problem for p
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-The proof reduces Hilbert's tenth problem: whether an integer polynomial $P(n_1, \dots, n_k)$ has a zero is reduced to whether a $\mathbb Z$-rational formal power series vanishes on some word. Since the matrices commute, only the Parikh vector of the input matters, so a word over $\{a_1, \dots, a_k\}$ stands for the tuple of letter counts. The values of $P$ are encoded with upper-triangular matrices built from Kronecker products, which are polynomially ambiguous (Lemma 6), instead of Turakainen's general conversion of weighted to stochastic matrices, which would make every entry positive and the automaton exponentially ambiguous. Further encodings pass from non-strict to strict cut-points and to a binary alphabet.
+- [Polynomials as acceptance probabilities of commutative probabilistic automata](polynomials-as-acceptance-probabilities-of-commutative-automata.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

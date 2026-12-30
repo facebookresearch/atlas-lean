@@ -15,13 +15,6 @@ queries in $\mathcal C$. The following are equivalent:
 2. $\mathcal C$-Evaluation, parameterized by the size of $q$, is fixed-parameter tractable;
 3. $\mathcal C_{\mathrm{core}}$ has bounded treewidth.
 
-## Expansion
-
-This node states a precise result whose proof the cited textbook only outlines. A good expansion adds pages for the
-ingredients of the original proof: minor maps, the encoding of $k$-Clique into a query whose core has a large grid
-minor (Grohe, Section 4), and the polynomial-time evaluation of queries of bounded treewidth modulo homomorphic
-equivalence (Grohe, Theorem 3.1, credited there to Dalmau, Kolaitis and Vardi).
-
 ## Depends on
 
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
@@ -34,10 +27,15 @@ equivalence (Grohe, Theorem 3.1, credited there to Dalmau, Kolaitis and Vardi).
 
 - [Conjunctive queries whose core has bounded generalized hypertreewidth](cqs-whose-core-has-bounded-ghw-are-tractable.md)
 - [Bounded arity makes treewidth and generalized hypertreewidth equivalent for Boolean queries](bounded-arity-treewidth-and-generalized-hypertreewidth.md)
-- [Conjunctive-query evaluation parameterized by query size is W[1]-complete](../conjunctive-queries/cq-evaluation-parameterized-by-query-size-is-w1-complete.md)
 - [Grid theorem (Robertson–Seymour)](../../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
+- [Minor via branch sets](../../../../GraphTheory/planar-graphs-and-minors/two-regular-minors/has-minor.md)
+- [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md), for the equivalence of a query with its core
+- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md), for the evaluation of a Boolean query by maps that fix constants
+- [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
+- [FPT-reductions](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fptreduces.md)
 
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Theorem 23.2 and the outline of its proof (pp. 193–198).
 - M. Grohe, "The complexity of homomorphism and constraint satisfaction problems seen from the other side", *Journal of the ACM* 54(1), Article 1, 2007, Theorem 1.1 and Corollary 6.3.
+- The proof given with this page, from the linked pages, is derived here.

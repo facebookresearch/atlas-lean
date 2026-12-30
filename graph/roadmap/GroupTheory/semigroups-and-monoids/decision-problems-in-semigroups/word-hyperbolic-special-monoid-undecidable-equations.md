@@ -19,6 +19,9 @@ The monoid is fixed and the system of equations is the input. Since the trivial 
 - [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Unit: an element with a two-sided inverse](../ring-unit.md)
+- [Quotient of the word monoid by defining relations](../monoids-presented-by-generators-and-relations/quotient-of-the-word-monoid-by-defining-relations.md)
+- [Word map to a presented monoid](../monoids-presented-by-generators-and-relations/word-map-to-a-presented-monoid.md)
+- [Defining relations hold in the presented monoid](../monoids-presented-by-generators-and-relations/defining-relations-hold-in-the-presented-monoid.md)
 
 ## Proof depends on
 

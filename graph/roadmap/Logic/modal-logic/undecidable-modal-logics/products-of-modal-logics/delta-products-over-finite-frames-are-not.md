@@ -19,12 +19,10 @@ The frames $\mathfrak{H}_k$ (successor chain on $k$ with a spy point) and $k$-fa
 
 ## Proof depends on
 
+- [Satisfiability in δ-products with a finite component expresses the reachability of a terminal state](reachability-by-satisfiability-in-finite-delta-products.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [K ×δ L is undecidable for every Kripke complete logic L with an ω-fan among its frames](delta-products-with-a-k-component/k-delta-l-is-undecidable.md)
-
-## Expansion
-
-The proof modifies the grid-and-faulty-runs encoding of the $\mathbf{K}$-component theorem into a reduction of counter machine reachability (whether a run reaches a given state; $\Sigma^0_1$-hard) to satisfiability in $\mathcal{C}_h \times^\delta \mathcal{C}_v$: a fresh variable marks where the vertical grid generation may stop, so the grid can be finite. Hence satisfiability is $\Sigma^0_1$-hard, so validity, which is non-satisfiability of the negation, is $\Pi^0_1$-hard and the logic is not recursively enumerable.
+- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

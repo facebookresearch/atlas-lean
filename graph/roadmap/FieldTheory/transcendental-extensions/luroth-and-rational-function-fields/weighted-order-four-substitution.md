@@ -30,14 +30,11 @@ Both conditions are identities in the rational function field $K(x)$.
 
 ## Proof depends on
 
+- [Iterates of the substitution x ↦ 1/(2 − 2x)](iterates-of-the-order-four-substitution.md), for the orbit sum $N/D$ and the transformation of $D^n$.
 - [Fixed subfield of a monoid action](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md), for invariance of a rational function under the four iterates.
 - [The extension degree given by a reduced rational function](extension-degree.md), for the degree of $K(x)$ over $K(N/D)$.
 - [Artin's degree formula for a fixed field](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md) and [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md), for identifying the fixed field of the cyclic action.
 - [Every field has an algebraic closure](../../extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the finite-pole argument that makes the representing function a polynomial.
-
-## Expansion
-
-Adapt the fixed-field and pole arguments of Lemma 11 to the four iterates. The inputs specific to this substitution are the orbit sum $N/D$ and the transformation of $D^n$ giving the displayed scalar and weight.
 
 ## Related results
 

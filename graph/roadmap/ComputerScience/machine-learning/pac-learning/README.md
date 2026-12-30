@@ -27,3 +27,4 @@ Valiant's model of learning from random examples (error, learners, version space
 - [Replicable, Private and Universal Learning](replicable-private-and-universal-learning/README.md)
 - [Efficient PAC learning under random classification noise](pac-learning-with-classification-noise.md)
 - [Recovering a clean query probability from noisy labels](recover-clean-query-probability.md)
+- [Nonuniform learnability for binary classification](nonuniform-learnability.md)

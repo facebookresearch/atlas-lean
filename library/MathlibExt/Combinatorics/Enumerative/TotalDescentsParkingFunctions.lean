@@ -635,11 +635,6 @@ private theorem two_mul_choose_two (n : ℕ) : 2 * Nat.choose n 2 = n * (n - 1) 
   rw [Nat.choose_two_right]
   exact Nat.mul_div_cancel' (even_iff_two_dvd.mp (Nat.even_mul_pred_self n))
 
--- membership in pfSet, unfolded
-private theorem mem_pfFinset (n : ℕ) (f : Fin n → Fin n) :
-    f ∈ pfSet n ↔ IsParkingFunction n f :=
-  mem_pfSet n f
-
 -- the base fiber is the strict-descent set at (0, 1)
 private theorem fiber_base_eq_Gt (n : ℕ) (hn : 2 ≤ n) :
     fiber n ((⟨0, by omega⟩ : Fin n), (⟨1, by omega⟩ : Fin n))

@@ -27,14 +27,6 @@ $$
 
 is globally well-defined and bounded on $\mathbb{T}^m$, trading bounded directional torque error along $u$ for bounded gimbal rates.
 
-## Expansion
-
-Breaking this umbrella frontier result into ready concept pages requires:
-
-1. **Singular-surface geometry lemma.** Prove that $u^\top (\hat g_i \times \hat h_i) = 0$ with $\hat h_i \perp \hat g_i$ and $\|\hat h_i\| = 1$ holds if and only if $u^\top \hat h_i = \pm\sqrt{1 - (u^\top \hat g_i)^2}$ (and handle the degenerate case $u = \pm \hat g_i$, where the $i$-th CMG is orthogonal to $u$ for all $\delta_i$).
-2. **Second-order null-motion Hessian expansion.** Differentiate $u^\top h_{\mathrm{cmg}}(\delta(s))$ twice along a null curve $C(\delta(0))\delta'(0) = 0$ using $\frac{d\hat t_i}{d\delta_i} = -\hat h_i$ to derive $Q(\delta, u) = N^\top P(\delta, u) N$ and prove local escapability (hyperbolic) versus local trapping (elliptic) via the Morse lemma.
-3. **Singularity-robust inverse torque-error and gimbal-rate bounds.** Express the torque residual $\tau_{\mathrm{cmd}} - C\dot\delta$ and gimbal norm $\|\dot\delta\|$ in terms of the singular values $\sigma_1 \ge \sigma_2 \ge \sigma_3 \ge 0$ of $C(\delta)$ and damping $\lambda(\delta) > 0$, plus off-diagonal generalized SR steering (Wie 2005) to avoid pure-elliptic deadlock.
-
 ## Depends on
 
 - [Single-gimbal control moment gyroscope dynamics and torque Jacobian](single-gimbal-cmg-dynamics-and-torque-jacobian.md)
@@ -42,6 +34,19 @@ Breaking this umbrella frontier result into ready concept pages requires:
 ## Proof depends on
 
 - [Single-gimbal control moment gyroscope dynamics and torque Jacobian](single-gimbal-cmg-dynamics-and-torque-jacobian.md)
+- [Singular directions and extremal rotor projections](../control-moment-gyroscopes/singular-direction-deficit.md)
+- [Projected momentum Hessian and second variation along initially null curves](../control-moment-gyroscopes/projected-momentum-increments.md)
+- [Implicit function theorem for real maps](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
+- [Morse normal form at a nondegenerate critical point](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
+- [Torque residual and gimbal-rate bounds under scalar damping](../control-moment-gyroscopes/damped-steering-residual.md)
+
+## Expansion
+
+Breaking this umbrella frontier result into ready concept pages requires:
+
+1. The external envelope and internal singular sheets for the different signs of the rotor projections, including coincidences at axial directions.
+2. Local trapping and escape along constant-momentum curves at rank two, including the distinction between degenerate and nondegenerate singularities.
+3. Uniform rate bounds for configuration-dependent damping and off-diagonal generalized SR steering (Wie 2005) to avoid pure-elliptic deadlock.
 
 ## Sources
 

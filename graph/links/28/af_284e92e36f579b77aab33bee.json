@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/groups-of-reversible-turing-machines/classical-turing-machines.md"}], "id": "af_284e92e36f579b77aab33bee", "object": [{"location": {"declaration": "Cslib.ReversibleTuringMachine.IsClassical"}}]}

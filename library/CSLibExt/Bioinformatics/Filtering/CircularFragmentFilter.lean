@@ -523,26 +523,10 @@ private theorem card_isPrefix_ofFn (w : List α) (n : ℕ) :
     cases n with
     | zero => simp
     | succ n =>
-      have hcard : #{t : Fin (n + 1) → α | a :: w <+: List.ofFn t} =
-          #{f : Fin n → α | w <+: List.ofFn f} := by
-        apply card_nbij' (fun t => Fin.tail t) (fun f => Fin.cons a f)
-        · intro t ht
-          rw [mem_coe, mem_filter, List.ofFn_succ, List.cons_prefix_cons] at ht
-          rw [mem_coe, mem_filter]
-          exact ⟨mem_univ _, ht.2.2⟩
-        · intro f hf
-          rw [mem_coe, mem_filter] at hf
-          rw [mem_coe, mem_filter, List.ofFn_cons, List.cons_prefix_cons]
-          exact ⟨mem_univ _, rfl, hf.2⟩
-        · intro t ht
-          rw [mem_coe, mem_filter, List.ofFn_succ, List.cons_prefix_cons] at ht
-          dsimp only
-          rw [ht.2.1]
-          exact Fin.cons_self_tail t
-        · intro f _
-          exact Fin.tail_cons _ _
-      rw [hcard, ih, List.length_cons]
-      split_ifs <;> first | rfl | omega | (congr 1; omega)
+      -- Sum over heads first: only `a` can contribute for each tail.
+      rw [card_filter, ← (Fin.consEquiv fun _ : Fin (n + 1) => α).sum_comp,
+        Fintype.sum_prod_type_right]
+      simp [List.cons_prefix_cons, ite_and, ih]
 
 -- Exactly `σ^(n - |w|)` of the `σ^n` texts of length `n` have the word `w` at position `q ≤ n`,
 -- when `q + |w| ≤ n`, and none do otherwise.
@@ -553,29 +537,14 @@ private theorem card_isPrefix_drop_ofFn (w : List α) {q n : ℕ} (hq : q ≤ n)
   | zero => simpa using card_isPrefix_ofFn w n
   | succ q ih =>
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-    have hcard : #{t : Fin (n + 1) → α | w <+: (List.ofFn t).drop (q + 1)} =
-        Fintype.card α * #{f : Fin n → α | w <+: (List.ofFn f).drop q} := by
-      rw [← card_univ, ← card_product]
-      apply card_nbij' (fun t => (t 0, Fin.tail t)) (fun p => Fin.cons p.1 p.2)
-      · intro t ht
-        rw [mem_coe, mem_filter, List.ofFn_succ, List.drop_succ_cons] at ht
-        rw [mem_coe, mem_product, mem_filter]
-        exact ⟨mem_univ _, mem_univ _, ht.2⟩
-      · intro p hp
-        rw [mem_coe, mem_product, mem_filter] at hp
-        rw [mem_coe, mem_filter, List.ofFn_cons, List.drop_succ_cons]
-        exact ⟨mem_univ _, hp.2.2⟩
-      · intro t _
-        exact Fin.cons_self_tail t
-      · intro p _
-        simp
-    rw [hcard, ih (by omega)]
-    split_ifs with h₁ h₂ h₂
-    · rw [← pow_succ']
-      congr 1
-      omega
-    · omega
-    · omega
+    -- Dropping the head gives the same count of tails for every head.
+    rw [card_filter, ← (Fin.consEquiv fun _ : Fin (n + 1) => α).sum_comp,
+      Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, List.ofFn_cons, List.drop_succ_cons, ← card_filter,
+      sum_const, card_univ, smul_eq_mul, ih (Nat.le_of_succ_le_succ hq), Nat.succ_add,
+      Nat.succ_le_succ_iff, mul_ite, mul_zero]
+    split
+    · rw [← pow_succ', Nat.succ_sub (by omega)]
     · rfl
 
 -- Summed over all `σ^n` texts of length `n`, the fragment hits number

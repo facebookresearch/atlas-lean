@@ -12,7 +12,7 @@ passes from the fibres to $S$.
 - [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-for-group-schemes.md)
 - [Fibrewise criterion of flatness for local rings, finite presentation case](fibrewise-criterion-of-flatness-finite-presentation-case.md)
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md)
-- [Fibrewise criterion of flatness over a locally Noetherian base](fibrewise-criterion-of-flatness-over-a-locally-noetherian-base.md)
+- [Fibrewise criterion of flatness for locally Noetherian schemes](fibrewise-criterion-of-flatness-over-a-locally-noetherian-base.md)
 - [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
 - [Has Group Law On Points](has-group-law-on-points.md)
 - [Preserves Multiplication](preserves-multiplication.md)

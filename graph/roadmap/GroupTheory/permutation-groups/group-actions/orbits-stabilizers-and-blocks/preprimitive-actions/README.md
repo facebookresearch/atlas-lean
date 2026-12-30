@@ -11,3 +11,4 @@ Source: Mathlib, [`MulAction.IsPreprimitive`](https://github.com/leanprover-comm
 ## Statements
 
 - [Pretransitivity with only trivial blocks](definition.md)
+- [Primitivity and connected orbital graphs](primitivity-and-connected-orbital-graphs.md)

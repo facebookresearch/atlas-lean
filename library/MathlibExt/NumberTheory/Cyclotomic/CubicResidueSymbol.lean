@@ -48,6 +48,18 @@ public lemma omegaQuotient_isPrimitiveRoot
   have _ : P ≠ ⊥ := hNeBot
   exact hZeta.toInteger_isPrimitiveRoot.idealQuotient_mk hAbsNeOne hNormCoprime
 
+omit [NumberField K] [IsCyclotomicExtension {3} ℚ K] in
+private lemma mem_cubicRoots_iff_pow {zeta : K} (hZeta : IsPrimitiveRoot zeta 3)
+    {c : NumberField.RingOfIntegers K} :
+    c ∈ ({1, omega hZeta, omega hZeta ^ 2} : Set _) ↔ ∃ i < 3, omega hZeta ^ i = c := by
+  constructor
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨0, by decide, pow_zero _⟩
+    · exact ⟨1, by decide, pow_one _⟩
+    · exact ⟨2, by decide, rfl⟩
+  · rintro ⟨i, hi, rfl⟩
+    interval_cases i <;> simp
+
 omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma exists_cubic_root_eq_pow
     {zeta : K} [IsCyclotomicExtension {3} ℚ K]
@@ -72,87 +84,19 @@ public lemma exists_cubic_root_eq_pow
   let _ : Fintype (NumberField.RingOfIntegers K ⧸ P) :=
     Fintype.ofFinite _
   have hPrim := omegaQuotient_isPrimitiveRoot hZeta P hPprime hPbot hNormCoprime
-  have hCardEq :
-      Fintype.card (NumberField.RingOfIntegers K ⧸ P) =
-        Ideal.absNorm P := by
-    calc Fintype.card (NumberField.RingOfIntegers K ⧸ P)
-        = Nat.card (NumberField.RingOfIntegers K ⧸ P) :=
-          Fintype.card_eq_nat_card
-      _ = Submodule.cardQuot P := (Submodule.cardQuot_apply (S := P)).symm
-      _ = Ideal.absNorm P := (Ideal.absNorm_apply (I := P)).symm
-  have hMkOmegaNeZero : Ideal.Quotient.mk P (omega hZeta) ≠ 0 :=
-    hPrim.ne_zero three_ne_zero
-  have hMkANeZero : Ideal.Quotient.mk P a ≠ 0 := by
-    intro hEq
-    rw [Ideal.Quotient.eq_zero_iff_mem] at hEq
-    exact ha hEq
-  have hPowCardOmega :
-      (Ideal.Quotient.mk P (omega hZeta)) ^
-        (Fintype.card (NumberField.RingOfIntegers K ⧸ P) - 1) = 1 :=
-    FiniteField.pow_card_sub_one_eq_one
-      (Ideal.Quotient.mk P (omega hZeta)) hMkOmegaNeZero
-  have hDvd :
-      3 ∣ Fintype.card (NumberField.RingOfIntegers K ⧸ P) - 1 :=
-    hPrim.dvd_of_pow_eq_one _ hPowCardOmega
-  rw [hCardEq] at hDvd
-  have hPowA :
-      (Ideal.Quotient.mk P a) ^
-        (Fintype.card (NumberField.RingOfIntegers K ⧸ P) - 1) = 1 :=
-    FiniteField.pow_card_sub_one_eq_one
-      (Ideal.Quotient.mk P a) hMkANeZero
-  rw [hCardEq] at hPowA
-  have hThreeDvd : 3 ∣ Ideal.absNorm P - 1 := hDvd
-  have hExp :
-      3 * ((Ideal.absNorm P - 1) / 3) = Ideal.absNorm P - 1 :=
-    Nat.mul_div_cancel' hThreeDvd
+  have pow_norm_sub_one {x : NumberField.RingOfIntegers K ⧸ P} (hx : x ≠ 0) :
+      x ^ (Ideal.absNorm P - 1) = 1 := by
+    rw [Ideal.absNorm_eq_natCard, ← Fintype.card_eq_nat_card]
+    exact FiniteField.pow_card_sub_one_eq_one x hx
+  have hDvd : 3 ∣ Ideal.absNorm P - 1 :=
+    hPrim.dvd_of_pow_eq_one _ (pow_norm_sub_one (hPrim.ne_zero three_ne_zero))
   have hEulerCube :
       (Ideal.Quotient.mk P a ^ ((Ideal.absNorm P - 1) / 3)) ^ 3 = 1 := by
-    calc (Ideal.Quotient.mk P a ^ ((Ideal.absNorm P - 1) / 3)) ^ 3
-        = (Ideal.Quotient.mk P a) ^
-            (((Ideal.absNorm P - 1) / 3) * 3) := by rw [← pow_mul]
-      _ = (Ideal.Quotient.mk P a) ^ (3 * ((Ideal.absNorm P - 1) / 3)) := by
-          rw [Nat.mul_comm]
-      _ = (Ideal.Quotient.mk P a) ^ (Ideal.absNorm P - 1) := by rw [hExp]
-      _ = 1 := hPowA
-  obtain ⟨b, hb⟩ :=
-    Ideal.Quotient.mk_surjective
-      (I := P) (Ideal.Quotient.mk P a ^ ((Ideal.absNorm P - 1) / 3))
-  have hbCube : Ideal.Quotient.mk P (b ^ 3 - 1) = 0 := by
-    rw [map_sub, map_pow, hb, map_one, sub_eq_zero.mpr hEulerCube]
-  have hCubeEq :
-      b ^ 3 - 1 = (b - 1) * (b - omega hZeta) * (b - omega hZeta ^ 2) :=
-    IsCyclotomicExtension.Rat.Three.cube_sub_one_eq_mul hZeta b
-  have hMkProdZero :
-      Ideal.Quotient.mk P ((b - 1) * (b - omega hZeta) *
-        (b - omega hZeta ^ 2)) = 0 := by
-    rw [← hCubeEq, hbCube]
-  rw [map_mul, map_mul] at hMkProdZero
-  have hOr :
-      Ideal.Quotient.mk P (b - 1) = 0 ∨
-        Ideal.Quotient.mk P (b - omega hZeta) = 0 ∨
-          Ideal.Quotient.mk P (b - omega hZeta ^ 2) = 0 := by
-    have h1 :
-        Ideal.Quotient.mk P (b - 1) *
-            Ideal.Quotient.mk P (b - omega hZeta) *
-              Ideal.Quotient.mk P (b - omega hZeta ^ 2) = 0 := hMkProdZero
-    rcases mul_eq_zero.mp h1 with h12 | h3
-    · rcases mul_eq_zero.mp h12 with h1' | h2'
-      · left; exact h1'
-      · right; left; exact h2'
-    · right; right; exact h3
-  rcases hOr with h1 | h2 | h3
-  · refine ⟨1, by simp, ?_⟩
-    have hmk1 : Ideal.Quotient.mk P (b - 1) = 0 := h1
-    rw [map_sub, sub_eq_zero] at hmk1
-    rw [← hb, hmk1]
-  · refine ⟨omega hZeta, by simp, ?_⟩
-    have hmk2 : Ideal.Quotient.mk P (b - omega hZeta) = 0 := h2
-    rw [map_sub, sub_eq_zero] at hmk2
-    rw [← hb, hmk2]
-  · refine ⟨omega hZeta ^ 2, by simp, ?_⟩
-    have hmk3 : Ideal.Quotient.mk P (b - omega hZeta ^ 2) = 0 := h3
-    rw [map_sub, sub_eq_zero] at hmk3
-    rw [← hb, hmk3]
+    rw [← pow_mul, Nat.div_mul_cancel hDvd]
+    exact pow_norm_sub_one (mt Ideal.Quotient.eq_zero_iff_mem.mp ha)
+  obtain ⟨i, hi, hpow⟩ := hPrim.eq_pow_of_pow_eq_one hEulerCube
+  refine ⟨omega hZeta ^ i, (mem_cubicRoots_iff_pow hZeta).2 ⟨i, hi, rfl⟩, ?_⟩
+  rw [map_pow, hpow]
 
 open Classical in
 public noncomputable def primeIdealValidCubicSymbol
@@ -202,6 +146,15 @@ public lemma primeIdealValidCubicSymbol_spec
 -- Characterization: primitive-root distinctness and uniqueness.
 
 omit [IsCyclotomicExtension {3} ℚ K] in
+private lemma mk_omega_pow_inj {zeta : K} (hZeta : IsPrimitiveRoot zeta 3)
+    (P : Ideal (NumberField.RingOfIntegers K)) (hPprime : P.IsPrime) (hPbot : P ≠ ⊥)
+    (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) (i j : ℕ) (hi : i < 3) (hj : j < 3) :
+    Ideal.Quotient.mk P (omega hZeta ^ i) = Ideal.Quotient.mk P (omega hZeta ^ j) ↔ i = j := by
+  rw [map_pow, map_pow]
+  have hPrim := omegaQuotient_isPrimitiveRoot hZeta P hPprime hPbot hNormCoprime
+  exact ⟨hPrim.pow_inj hi hj, fun h => by rw [h]⟩
+
+omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma mk_one_ne_mk_omega
     {zeta : K}
     (hZeta : IsPrimitiveRoot zeta 3)
@@ -211,12 +164,7 @@ public lemma mk_one_ne_mk_omega
     (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) :
     Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) ≠
       Ideal.Quotient.mk P (omega (K := K) hZeta) := by
-  intro hEq
-  have hPrim :=
-    omegaQuotient_isPrimitiveRoot (K := K) hZeta P hPprime hPbot hNormCoprime
-  have hOne : Ideal.Quotient.mk P (omega (K := K) hZeta) = 1 := by
-    rw [← hEq, map_one]
-  exact hPrim.ne_one (by norm_num) hOne
+  simpa using mk_omega_pow_inj hZeta P hPprime hPbot hNormCoprime 0 1 (by decide) (by decide)
 
 omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma mk_one_ne_mk_omega_sq
@@ -228,16 +176,7 @@ public lemma mk_one_ne_mk_omega_sq
     (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) :
     Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) ≠
       Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) := by
-  intro hEq
-  have hPrim :=
-    omegaQuotient_isPrimitiveRoot (K := K) hZeta P hPprime hPbot hNormCoprime
-  have hPow2 :
-      (Ideal.Quotient.mk P (omega (K := K) hZeta)) ^ 2 = 1 := by
-    rw [← map_pow, ← hEq, map_one]
-  have hNe :
-      (Ideal.Quotient.mk P (omega (K := K) hZeta)) ^ 2 ≠ 1 :=
-    hPrim.pow_ne_one_of_pos_of_lt (by norm_num) (by norm_num)
-  exact hNe hPow2
+  simpa using mk_omega_pow_inj hZeta P hPprime hPbot hNormCoprime 0 2 (by decide) (by decide)
 
 omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma mk_omega_ne_mk_omega_sq
@@ -249,45 +188,7 @@ public lemma mk_omega_ne_mk_omega_sq
     (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) :
     Ideal.Quotient.mk P (omega (K := K) hZeta) ≠
       Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) := by
-  intro hEq
-  have hPrim :=
-    omegaQuotient_isPrimitiveRoot (K := K) hZeta P hPprime hPbot hNormCoprime
-  have hMkNeZero :
-      Ideal.Quotient.mk P (omega (K := K) hZeta) ≠ 0 :=
-    hPrim.ne_zero three_ne_zero
-  have hPowEq :
-      Ideal.Quotient.mk P (omega (K := K) hZeta) =
-        Ideal.Quotient.mk P (omega (K := K) hZeta) ^ 2 := by
-    rw [← map_pow, hEq]
-  have hIsMax : P.IsMaximal := Ideal.IsPrime.isMaximal hPprime hPbot
-  let _ : Field (NumberField.RingOfIntegers K ⧸ P) :=
-    Ideal.Quotient.field P
-  have hMul :
-      Ideal.Quotient.mk P (omega (K := K) hZeta) *
-        (1 - Ideal.Quotient.mk P (omega (K := K) hZeta)) = 0 := by
-    have hSub :
-        Ideal.Quotient.mk P (omega (K := K) hZeta) -
-          Ideal.Quotient.mk P (omega (K := K) hZeta) ^ 2 = 0 := by
-      rw [← hPowEq, sub_self]
-    have h1 :
-        Ideal.Quotient.mk P (omega (K := K) hZeta) *
-            (1 - Ideal.Quotient.mk P (omega (K := K) hZeta)) =
-          Ideal.Quotient.mk P (omega (K := K) hZeta) -
-            Ideal.Quotient.mk P (omega (K := K) hZeta) ^ 2 := by
-      ring
-    rw [h1, hSub]
-  rcases mul_eq_zero.mp hMul with hZero | hOne
-  · exact hMkNeZero hZero
-  · have hEqOne :
-        Ideal.Quotient.mk P (omega (K := K) hZeta) = 1 := by
-      have hSubZero :
-          1 - Ideal.Quotient.mk P (omega (K := K) hZeta) = 0 := hOne
-      have h2 :
-          Ideal.Quotient.mk P (omega (K := K) hZeta) =
-            1 - (1 - Ideal.Quotient.mk P (omega (K := K) hZeta)) := by
-        ring
-      rw [h2, hSubZero, sub_zero]
-    exact hPrim.ne_one (by norm_num) hEqOne
+  simpa using mk_omega_pow_inj hZeta P hPprime hPbot hNormCoprime 1 2 (by decide) (by decide)
 
 omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma cubicRoot_quotient_pairwise_distinct
@@ -326,62 +227,12 @@ public lemma primeIdealValidCubicSymbol_unique
     primeIdealValidCubicSymbol_mem hZeta P a hPprime hPbot hNormCoprime ha
   have hValidSpec :=
     primeIdealValidCubicSymbol_spec hZeta P a hPprime hPbot hNormCoprime ha
-  have hEq :
-      Ideal.Quotient.mk P c =
-        Ideal.Quotient.mk P
-          (primeIdealValidCubicSymbol hZeta P a hPprime hPbot
-            hNormCoprime ha) := by
-    rw [hcSpec, hValidSpec]
-  have hPair :=
-    cubicRoot_quotient_pairwise_distinct (K := K) hZeta P hPprime hPbot
-      hNormCoprime
-  have h1neW := hPair.1
-  have h1neW2 := hPair.2.1
-  have hWneW2 := hPair.2.2
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hcMem hValidMem
-  rcases hcMem with rfl | rfl | rfl
-  · rcases hValidMem with hV | hV | hV
-    · exact hV.symm
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) =
-            Ideal.Quotient.mk P (omega (K := K) hZeta) := by
-        rw [hEq, hV]
-      exact h1neW this
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) =
-            Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) := by
-        rw [hEq, hV]
-      exact h1neW2 this
-  · rcases hValidMem with hV | hV | hV
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (omega (K := K) hZeta) =
-            Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) := by
-        rw [hEq, hV]
-      exact h1neW this.symm
-    · exact hV.symm
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (omega (K := K) hZeta) =
-            Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) := by
-        rw [hEq, hV]
-      exact hWneW2 this
-  · rcases hValidMem with hV | hV | hV
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) =
-            Ideal.Quotient.mk P (1 : NumberField.RingOfIntegers K) := by
-        rw [hEq, hV]
-      exact h1neW2 this.symm
-    · exfalso
-      have :
-          Ideal.Quotient.mk P (omega (K := K) hZeta ^ 2) =
-            Ideal.Quotient.mk P (omega (K := K) hZeta) := by
-        rw [hEq, hV]
-      exact hWneW2 this.symm
-    · exact hV.symm
+  obtain ⟨i, hi, hci⟩ := (mem_cubicRoots_iff_pow hZeta).1 hcMem
+  obtain ⟨j, hj, hvj⟩ := (mem_cubicRoots_iff_pow hZeta).1 hValidMem
+  have hij : i = j := by
+    apply (mk_omega_pow_inj hZeta P hPprime hPbot hNormCoprime i j hi hj).1
+    rw [hci, hvj, hcSpec, hValidSpec]
+  rw [← hci, ← hvj, hij]
 
 public lemma primeIdealValidCubicSymbol_characterization
     {zeta : K}
@@ -520,12 +371,8 @@ public lemma cubicResidueSymbolRaw_mul
       Ideal.span ({m * n} : Set (NumberField.RingOfIntegers K)) =
         Ideal.span ({m} : Set _) * Ideal.span ({n} : Set _) := by
     rw [Ideal.span_singleton_mul_span_singleton]
-  have hmBot :
-      Ideal.span ({m} : Set (NumberField.RingOfIntegers K)) ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hm
-  have hnBot :
-      Ideal.span ({n} : Set (NumberField.RingOfIntegers K)) ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hn
+  have hmBot := Ideal.span_singleton_eq_bot.not.mpr hm
+  have hnBot := Ideal.span_singleton_eq_bot.not.mpr hn
   have hFacMul :
       UniqueFactorizationMonoid.normalizedFactors
           (Ideal.span ({m * n} : Set _)) =
@@ -547,24 +394,27 @@ public lemma cubicResidueSymbolRaw_prime
       primeIdealCubicSymbolFactorRaw hZeta (Ideal.span {p}) a := by
   unfold cubicResidueSymbolRaw
   simp only [hpNeZero, ↓reduceIte]
-  have hSpanPrime :
-      (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))).IsPrime :=
-    Ideal.isPrime_span_singleton_of_prime hpPrime
-  have hSpanNeBot :
-      Ideal.span ({p} : Set (NumberField.RingOfIntegers K)) ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hpNeZero
-  have hPrimeIdeal :
-      Prime (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))) :=
-    Ideal.prime_of_isPrime hSpanNeBot hSpanPrime
-  have hIrred :
-      Irreducible (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))) :=
-    hPrimeIdeal.irreducible
+  have hIrred := (Ideal.prime_span_singleton_iff.mpr hpPrime).irreducible
   have hFac :
       UniqueFactorizationMonoid.normalizedFactors
           (Ideal.span ({p} : Set _)) = {Ideal.span {p}} := by
     rw [UniqueFactorizationMonoid.normalizedFactors_irreducible hIrred,
       normalize_eq]
   simp [hFac]
+
+open Classical in
+private lemma cubicResidueSymbolRaw_prime_eq_ite {zeta : K} (hZeta : IsPrimitiveRoot zeta 3)
+    (a p : NumberField.RingOfIntegers K) (hpPrime : Prime p) (hpNeZero : p ≠ 0)
+    (hNormCop : Nat.Coprime (Ideal.absNorm (Ideal.span {p})) 3) :
+    cubicResidueSymbolRaw hZeta a p =
+      if ha : a ∈ Ideal.span {p} then 0
+      else primeIdealValidCubicSymbol hZeta (Ideal.span {p}) a
+        (Ideal.isPrime_span_singleton_of_prime hpPrime)
+        (Ideal.span_singleton_eq_bot.not.mpr hpNeZero) hNormCop ha := by
+  rw [cubicResidueSymbolRaw_prime hZeta a p hpPrime hpNeZero]
+  simp only [primeIdealCubicSymbolFactorRaw,
+    dite_eq_left (Ideal.isPrime_span_singleton_of_prime hpPrime),
+    dite_eq_left (Ideal.span_singleton_eq_bot.not.mpr hpNeZero), dite_eq_left hNormCop]
 
 public lemma cubicResidueSymbolRaw_prime_dvd
     {zeta : K}
@@ -577,18 +427,8 @@ public lemma cubicResidueSymbolRaw_prime_dvd
         (Ideal.absNorm (Ideal.span ({p} : Set (NumberField.RingOfIntegers K)))) 3)
     (hdvd : p ∣ a) :
     cubicResidueSymbolRaw hZeta a p = 0 := by
-  rw [cubicResidueSymbolRaw_prime hZeta a p hpPrime hpNeZero]
-  have hSpanPrime :
-      (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))).IsPrime :=
-    Ideal.isPrime_span_singleton_of_prime hpPrime
-  have hSpanNeBot :
-      Ideal.span ({p} : Set (NumberField.RingOfIntegers K)) ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hpNeZero
-  have hMem :
-      a ∈ Ideal.span ({p} : Set (NumberField.RingOfIntegers K)) :=
-    Ideal.mem_span_singleton.mpr hdvd
-  simp only [primeIdealCubicSymbolFactorRaw,
-    dite_eq_left hSpanPrime, dite_eq_left hSpanNeBot, dite_eq_left hNormCop, dite_eq_left hMem]
+  rw [cubicResidueSymbolRaw_prime_eq_ite hZeta a p hpPrime hpNeZero hNormCop,
+    dite_eq_left (Ideal.mem_span_singleton.mpr hdvd)]
 
 public lemma cubicResidueSymbolRaw_prime_not_dvd
     {zeta : K}
@@ -607,29 +447,12 @@ public lemma cubicResidueSymbolRaw_prime_not_dvd
           (cubicResidueSymbolRaw hZeta a p) =
         Ideal.Quotient.mk (Ideal.span {p}) a ^
           ((Ideal.absNorm (Ideal.span {p}) - 1) / 3) := by
-  have hNotMem :
-      a ∉ Ideal.span ({p} : Set (NumberField.RingOfIntegers K)) := by
-    rwa [Ideal.mem_span_singleton]
-  rw [cubicResidueSymbolRaw_prime hZeta a p hpPrime hpNeZero]
-  have hSpanPrime :
-      (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))).IsPrime :=
-    Ideal.isPrime_span_singleton_of_prime hpPrime
-  have hSpanNeBot :
-      Ideal.span ({p} : Set (NumberField.RingOfIntegers K)) ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hpNeZero
-  have hEq :
-      primeIdealCubicSymbolFactorRaw hZeta (Ideal.span {p}) a =
-        primeIdealValidCubicSymbol hZeta (Ideal.span {p}) a
-          hSpanPrime hSpanNeBot hNormCop hNotMem := by
-    simp only [primeIdealCubicSymbolFactorRaw,
-      dite_eq_left hSpanPrime, dite_eq_left hSpanNeBot, dite_eq_left hNormCop,
-      dite_eq_right hNotMem]
-  rw [hEq]
-  constructor
-  · exact primeIdealValidCubicSymbol_mem hZeta _ _
-      hSpanPrime hSpanNeBot hNormCop hNotMem
-  · exact primeIdealValidCubicSymbol_spec hZeta _ _
-      hSpanPrime hSpanNeBot hNormCop hNotMem
+  have hNotMem := Ideal.mem_span_singleton.not.mpr hndvd
+  rw [cubicResidueSymbolRaw_prime_eq_ite hZeta a p hpPrime hpNeZero hNormCop,
+    dite_eq_right hNotMem]
+  exact (primeIdealValidCubicSymbol_characterization hZeta _ a
+    (Ideal.isPrime_span_singleton_of_prime hpPrime)
+    (Ideal.span_singleton_eq_bot.not.mpr hpNeZero) hNormCop hNotMem _).mp rfl
 
 /-- **Cubic residue symbol at a prime ideal.** Let $K$ be a number field that is the third
 cyclotomic extension of $\mathbb{Q}$, with ring of integers $\mathcal{O}_K$, let $\zeta \in K$ be

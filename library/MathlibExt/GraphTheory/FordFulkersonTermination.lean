@@ -110,63 +110,44 @@ def IsFFRun {V : Type*} [Fintype V] [DecidableEq V]
     ∀ i, ((¬∃ n vv, IsResidualPath cap s t (fs i) n vv) ∧ fs (i + 1) = fs i) ∨
       IsFFStep cap s t (fs i) (fs (i + 1))
 
+-- A simple path traverses the ordered pair of step i exactly once and never in reverse.
+private theorem augment_step_sums {V : Type*} [decEq : DecidableEq V] {n i : ℕ}
+    {vv : ℕ → V} {dir : ℕ → Bool} {d : Bool} (δ : ℝ)
+    (hinj : ∀ j k, j ≤ n → k ≤ n → vv j = vv k → j = k) (hi : i < n) (hd : dir i = d) :
+    (∑ j ∈ Finset.range n,
+      if dir j = d ∧ vv j = vv i ∧ vv (j + 1) = vv (i + 1) then δ else 0) = δ ∧
+    ∀ d' : Bool, (∑ j ∈ Finset.range n,
+      if dir j = d' ∧ vv j = vv (i + 1) ∧ vv (j + 1) = vv i then δ else 0) = 0 := by
+  constructor
+  · rw [Finset.sum_eq_single_of_mem i (Finset.mem_range.mpr hi)]
+    · simp [hd]
+    · intro j hj hji
+      exact ite_eq_right fun h => hji (hinj j i (Finset.mem_range.mp hj).le hi.le h.2.1)
+  · intro d'
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hjn := Finset.mem_range.mp hj
+    apply ite_eq_right
+    rintro ⟨_, h₁, h₂⟩
+    have hji := hinj j (i + 1) hjn.le hi h₁
+    have hij := hinj (j + 1) i hjn hi.le h₂
+    omega
+
 private theorem augment_forward {V : Type*} [DecidableEq V]
     (cap f : V → V → ℝ) (s t : V) (n : ℕ) (vv : ℕ → V) (dir : ℕ → Bool) (δ : ℝ)
     (hp : IsDirectedResidualPath cap s t f n vv dir)
     (i : ℕ) (hi : i < n) (hd : dir i = true) :
     augment f n vv dir δ (vv i) (vv (i + 1)) = f (vv i) (vv (i + 1)) + δ := by
-  classical
-  have hinj := hp.2.2.2.2
-  have hf : (∑ j ∈ Finset.range n,
-      if dir j = true ∧ vv j = vv i ∧ vv (j + 1) = vv (i + 1) then δ else 0) = δ := by
-    rw [Finset.sum_eq_single i]
-    · simp [hd]
-    · intro j hj hji
-      have hne : vv j ≠ vv i := fun h =>
-        hji (hinj j i (Nat.le_of_lt (Finset.mem_range.mp hj)) (by omega) h)
-      simp [hne]
-    · simp [hi]
-  have hb : (∑ j ∈ Finset.range n,
-      if dir j = false ∧ vv j = vv (i + 1) ∧ vv (j + 1) = vv i then δ else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hjn : j < n := Finset.mem_range.mp hj
-    have hnot : ¬(dir j = false ∧ vv j = vv (i + 1) ∧ vv (j + 1) = vv i) := by
-      rintro ⟨_, h1, h2⟩
-      have hji := hinj j (i + 1) (by omega) (by omega) h1
-      have hij := hinj (j + 1) i (by omega) (by omega) h2
-      omega
-    simp [hnot]
-  simp only [augment, hf, hb, sub_zero]
+  obtain ⟨hf, hb⟩ := augment_step_sums δ hp.2.2.2.2 hi hd
+  rw [augment, hf, hb false, sub_zero]
 
 private theorem augment_backward {V : Type*} [DecidableEq V]
     (cap f : V → V → ℝ) (s t : V) (n : ℕ) (vv : ℕ → V) (dir : ℕ → Bool) (δ : ℝ)
     (hp : IsDirectedResidualPath cap s t f n vv dir)
     (i : ℕ) (hi : i < n) (hd : dir i = false) :
     augment f n vv dir δ (vv (i + 1)) (vv i) = f (vv (i + 1)) (vv i) - δ := by
-  classical
-  have hinj := hp.2.2.2.2
-  have hb : (∑ j ∈ Finset.range n,
-      if dir j = false ∧ vv j = vv i ∧ vv (j + 1) = vv (i + 1) then δ else 0) = δ := by
-    rw [Finset.sum_eq_single i]
-    · simp [hd]
-    · intro j hj hji
-      have hne : vv j ≠ vv i := fun h =>
-        hji (hinj j i (Nat.le_of_lt (Finset.mem_range.mp hj)) (by omega) h)
-      simp [hne]
-    · simp [hi]
-  have hf : (∑ j ∈ Finset.range n,
-      if dir j = true ∧ vv j = vv (i + 1) ∧ vv (j + 1) = vv i then δ else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hjn : j < n := Finset.mem_range.mp hj
-    have hnot : ¬(dir j = true ∧ vv j = vv (i + 1) ∧ vv (j + 1) = vv i) := by
-      rintro ⟨_, h1, h2⟩
-      have hji := hinj j (i + 1) (by omega) (by omega) h1
-      have hij := hinj (j + 1) i (by omega) (by omega) h2
-      omega
-    simp [hnot]
-  simp only [augment, hf, hb, add_zero]
+  obtain ⟨hb, hf⟩ := augment_step_sums δ hp.2.2.2.2 hi hd
+  rw [augment, hf true, hb, add_zero]
 
 private theorem augment_untouched {V : Type*} [DecidableEq V]
     (f : V → V → ℝ) (n : ℕ) (vv : ℕ → V) (dir : ℕ → Bool) (δ : ℝ) (a b : V)
@@ -244,63 +225,19 @@ private theorem augmentation_balance {V : Type*} [Fintype V] [DecidableEq V]
     (f : V → V → ℝ) (n : ℕ) (vv : ℕ → V) (dir : ℕ → Bool) (δ : ℝ) (a : V) :
     flowValue a (augment f n vv dir δ) = flowValue a f +
       (if vv 0 = a then δ else 0) - (if vv n = a then δ else 0) := by
-  classical
-  let A := fun i => if dir i = true ∧ vv i = a then δ else (0 : ℝ)
-  let B := fun i => if dir i = false ∧ vv (i + 1) = a then δ else (0 : ℝ)
-  let C := fun i => if dir i = true ∧ vv (i + 1) = a then δ else (0 : ℝ)
-  let D := fun i => if dir i = false ∧ vv i = a then δ else (0 : ℝ)
-  have hA : ∀ i, (∑ b : V,
-      if dir i = true ∧ vv i = a ∧ vv (i + 1) = b then δ else 0) = A i := by
-    intro i
-    by_cases h : dir i = true ∧ vv i = a
-    · simp [A, h.1, h.2]
-    · have hh : ∀ b, ¬(dir i = true ∧ vv i = a ∧ vv (i + 1) = b) := fun _ h' => h ⟨h'.1, h'.2.1⟩
-      simp [A, h, hh]
-  have hB : ∀ i, (∑ b : V,
-      if dir i = false ∧ vv i = b ∧ vv (i + 1) = a then δ else 0) = B i := by
-    intro i
-    by_cases h : dir i = false ∧ vv (i + 1) = a
-    · simp [B, h.1, h.2]
-    · have hh : ∀ b, ¬(dir i = false ∧ vv i = b ∧ vv (i + 1) = a) := fun _ h' => h ⟨h'.1, h'.2.2⟩
-      simp [B, h, hh]
-  have hC : ∀ i, (∑ b : V,
-      if dir i = true ∧ vv i = b ∧ vv (i + 1) = a then δ else 0) = C i := by
-    intro i
-    by_cases h : dir i = true ∧ vv (i + 1) = a
-    · simp [C, h.1, h.2]
-    · have hh : ∀ b, ¬(dir i = true ∧ vv i = b ∧ vv (i + 1) = a) := fun _ h' => h ⟨h'.1, h'.2.2⟩
-      simp [C, h, hh]
-  have hD : ∀ i, (∑ b : V,
-      if dir i = false ∧ vv i = a ∧ vv (i + 1) = b then δ else 0) = D i := by
-    intro i
-    by_cases h : dir i = false ∧ vv i = a
-    · simp [D, h.1, h.2]
-    · have hh : ∀ b, ¬(dir i = false ∧ vv i = a ∧ vv (i + 1) = b) := fun _ h' => h ⟨h'.1, h'.2.1⟩
-      simp [D, h, hh]
-  have hout : (∑ b : V, augment f n vv dir δ a b) = (∑ b : V, f a b) +
-      (∑ i ∈ Finset.range n, A i) - ∑ i ∈ Finset.range n, B i := by
-    simp only [augment, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.range n)]
-    simp_rw [hA, hB]
-  have hin : (∑ b : V, augment f n vv dir δ b a) = (∑ b : V, f b a) +
-      (∑ i ∈ Finset.range n, C i) - ∑ i ∈ Finset.range n, D i := by
-    simp only [augment, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.range n)]
-    simp_rw [hC, hD]
-  have hterm : ∀ i, A i - B i - C i + D i =
-      (if vv i = a then δ else 0) - (if vv (i + 1) = a then δ else 0) := by
-    intro i
-    cases hd : dir i <;> by_cases h0 : vv i = a <;> by_cases h1 : vv (i + 1) = a <;>
-      simp [A, B, C, D, hd, h0, h1]
-  have htel : (∑ i ∈ Finset.range n, (A i - B i - C i + D i)) =
-      (if vv 0 = a then δ else 0) - (if vv n = a then δ else 0) := by
-    simp_rw [hterm]
-    have h := Finset.sum_range_sub (fun i => if vv i = a then δ else (0 : ℝ)) n
-    simp only [Finset.sum_sub_distrib] at h ⊢
-    linarith
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib] at htel
-  unfold flowValue
-  rw [hout, hin]
+  let value (j : ℕ) := if vv j = a then δ else 0
+  let weight (d : Bool) (i j : ℕ) := if dir i = d then value j else 0
+  -- Either direction contributes the same difference between consecutive vertices.
+  have htel : (∑ i ∈ Finset.range n,
+      ((weight true i i + weight false i i) -
+        (weight true i (i + 1) + weight false i (i + 1)))) = value 0 - value n := by
+    rw [← Finset.sum_range_sub' value n]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    cases hd : dir i <;> simp [weight, hd]
+  simp only [flowValue, augment, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.range n)]
+  simp only [ite_and, Finset.sum_ite_irrel, Fintype.sum_ite_eq, Finset.sum_const_zero]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, weight, value] at htel
   linarith
 
 private theorem ffstep_invariants {V : Type*} [Fintype V] [DecidableEq V]

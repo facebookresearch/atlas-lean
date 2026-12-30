@@ -8,7 +8,10 @@ Suppose $\phi$ had all three properties and let $\varphi = \phi^{\mathrm{sym}}$ 
 
 ## Depends on
 
-- [Nomination rules and their axioms](nomination-rule.md)
+- [Nomination rules](nomination-rule.md)
+- [Impartiality of a nomination rule](impartiality.md)
+- [Positive unanimity of a nomination rule](positive-unanimity.md)
+- [Negative unanimity of a nomination rule](negative-unanimity.md)
 
 ## Proof depends on
 

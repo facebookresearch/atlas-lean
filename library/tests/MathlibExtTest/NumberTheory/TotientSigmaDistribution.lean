@@ -89,4 +89,22 @@ example : ∃ C : ℝ, ∀ᶠ x : ℝ in atTop,
         Real.log (Real.log (Real.log (Real.log x)))‖ :=
   MetaMathlibExt.card_totient_sigma_gt_div_log_five_isBigO.bound
 
+-- The same constant works at the inclusive cutoff for 2 and throughout the range for 5.
+example : ∃ C : ℝ, 0 < C ∧
+    (((Finset.Icc 1 ⌊Real.exp 2⌋₊).filter fun n => ¬ 2 ∣ ArithmeticFunction.sigma 1 n).card : ℝ) ≤
+      C * Real.exp 2 * (Real.log 2 / 2) ∧
+    ∀ x : ℝ, Real.exp 5 ≤ x →
+      (((Finset.Icc 1 ⌊x⌋₊).filter fun n => ¬ 5 ∣ ArithmeticFunction.sigma 1 n).card : ℝ) ≤
+        C * x * (Real.log (Real.log x) / Real.log x) ^ (1 / 4 : ℝ) := by
+  obtain ⟨C, hC, h⟩ := MetaMathlibExt.card_not_dvd_sigma_le
+  refine ⟨C, hC, ?_, fun x hx => ?_⟩
+  · simpa only [Nat.cast_ofNat, Real.log_exp, show (1 : ℝ) / (2 - 1) = 1 by norm_num,
+      Real.rpow_one] using h 2 Nat.prime_two (Real.exp 2) (by norm_num)
+  · convert h 5 (by decide) x (by simpa using hx) using 1
+    norm_num
+
+-- A prime in the residue class dividing n exactly once suffices: 3 divides σ(2), but not σ(4).
+example : ((Finset.Icc 1 4).filter fun n : ℕ => ¬ 3 ∣ ArithmeticFunction.sigma 1 n) =
+    {1, 3, 4} := by decide +kernel
+
 end MathlibExtTest.NumberTheory.TotientSigmaDistribution

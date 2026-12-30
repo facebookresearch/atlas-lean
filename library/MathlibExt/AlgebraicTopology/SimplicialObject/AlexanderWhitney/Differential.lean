@@ -182,6 +182,13 @@ private lemma vertical_term_congr (n p qh ql qh' ql' : ℕ)
   subst ql'
   rfl
 
+private lemma sum_eq_of_zero_at {A : Type w} [inst : AddCommMonoid A] {m : ℕ}
+    {f : Fin (m + 1) → A} {g : Fin m → A} (i : Fin (m + 1))
+    (hi : f i = 0) (h : ∀ p, f (i.succAbove p) = g p) :
+    ∑ p, f p = ∑ p, g p := by
+  rw [Fin.sum_univ_succAbove f i, hi, zero_add]
+  exact Finset.sum_congr rfl (fun p _ ↦ h p)
+
 private lemma horizontal_outer_normalize (n : ℕ) :
     let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
     let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
@@ -203,29 +210,10 @@ private lemma horizontal_outer_normalize (n : ℕ) :
       (frontFace (C := C) X h ⊗ₘ backFace (C := C) Y h) ≫
         ((KX.d (p.val + 1) p.val ⊗ₘ 𝟙 (KY.X q)) ≫
           HomologicalComplex.ιTensorObj KX KY p.val q n hLow) := by
-  let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
-  let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
-  let f := fun p : Fin (n + 2) =>
-    let q := n + 1 - p.val
-    have h : p.val + q = n + 1 := by omega
-    (frontFace (C := C) X h ⊗ₘ backFace (C := C) Y h) ≫
-      (if hp : p.val = 0 then
-        (0 : KX.X p.val ⊗ KY.X q ⟶
-          (HomologicalComplex.tensorObj KX KY).X n)
-      else
-        (KX.d p.val (p.val - 1) ⊗ₘ 𝟙 (KY.X q)) ≫
-          HomologicalComplex.ιTensorObj KX KY
-            (p.val - 1) q n (by omega))
-  change (∑ p, f p) = _
-  rw [Fin.sum_univ_succ]
-  have hf0 : f 0 = 0 := by
-    dsimp [f]
-    simp only [CategoryTheory.Limits.comp_zero]
-  rw [hf0, zero_add]
-  apply Finset.sum_congr rfl
-  intro p _
-  have hp : (Fin.succ p).val ≠ 0 := by simp
-  dsimp [f]
+  apply sum_eq_of_zero_at 0
+  · simp only [Fin.val_zero, dite_eq_left, CategoryTheory.Limits.comp_zero]
+  intro p
+  dsimp [Fin.succAbove_zero]
   apply horizontal_term_congr (C := C) X Y n p.val
       (n + 1 - (p.val + 1)) (n - p.val)
   omega
@@ -253,31 +241,12 @@ private lemma vertical_outer_normalize (n : ℕ) :
         ((frontFace (C := C) X h ⊗ₘ backFace (C := C) Y h) ≫
           ((𝟙 (KX.X p.val) ⊗ₘ KY.d (q + 1) q) ≫
             HomologicalComplex.ιTensorObj KX KY p.val q n hLow)) := by
-  let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
-  let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
-  let g := fun p : Fin (n + 2) =>
-    let q := n + 1 - p.val
-    have h : p.val + q = n + 1 := by omega
-    (frontFace (C := C) X h ⊗ₘ backFace (C := C) Y h) ≫
-      (if hq : q = 0 then
-        (0 : KX.X p.val ⊗ KY.X q ⟶
-          (HomologicalComplex.tensorObj KX KY).X n)
-      else
-        ((-1 : ℤ) ^ p.val) •
-          ((𝟙 (KX.X p.val) ⊗ₘ KY.d q (q - 1)) ≫
-            HomologicalComplex.ιTensorObj KX KY
-              p.val (q - 1) n (by omega)))
-  change (∑ p, g p) = _
-  rw [Fin.sum_univ_castSucc]
-  have hglast : g (Fin.last (n + 1)) = 0 := by
-    dsimp [g]
-    simp only [Nat.sub_self, dite_eq_left, CategoryTheory.Limits.comp_zero]
-  rw [hglast, add_zero]
-  apply Finset.sum_congr rfl
-  intro p _
+  apply sum_eq_of_zero_at (Fin.last (n + 1))
+  · simp only [Fin.val_last, Nat.sub_self, dite_eq_left, CategoryTheory.Limits.comp_zero]
+  rw [Fin.succAbove_last]
+  intro p
   have hq : n + 1 - p.val ≠ 0 := by omega
-  dsimp [g]
-  rw [dite_eq_right hq, Preadditive.comp_zsmul]
+  simp only [Fin.val_castSucc, dite_eq_right hq, Preadditive.comp_zsmul]
   apply vertical_term_congr (C := C) X Y n p.val
       (n + 1 - p.val) (n + 1 - p.val - 1)
       (n - p.val + 1) (n - p.val)

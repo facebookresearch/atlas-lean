@@ -212,10 +212,11 @@ and apply KING's degree intervals and duplicate/monozygotic-twin bound.
 Each chromosome has a nonempty sequence of full windows and a nondecreasing genetic map;
 the genotyped genome has positive total cM length.
 All 64 sites per window enter the mismatch-fraction denominator, including missing sites.
-Lengths use the first and last retained marker. Threshold and marker minimums remain user
-parameters. The decimal correction is rounded from one quarter of the sixth-degree interval
-width, not an exact equality. `Pedigree.ibdModel_kinship` identifies the existing pedigree-model
-kinship target; no equality between detected coverage and true pedigree kinship is asserted.
+Lengths use the first and last retained marker. The threshold and the marker minimums are user
+parameters; the threshold and both minimum genetic lengths are nonnegative. The decimal
+correction is rounded from one quarter of the sixth-degree interval width, not an exact equality.
+`Pedigree.ibdModel_kinship` identifies the existing pedigree-model kinship target; no equality
+between detected coverage and true pedigree kinship is asserted.
 
 Sources: D. N. Seidman et al., "Rapid, phase-free detection of long identity-by-descent segments
 enables effective relationship classification", American Journal of Human Genetics 106 (2020),

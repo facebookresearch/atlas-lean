@@ -21,7 +21,7 @@ The source's claims beyond the statement above. Clarkson and Schneider attribute
 
 ## Depends on
 
-- [Hyperproperties, hypersafety and k-safety](../../../../Logic/temporal-logic/temporal-specification/hyperproperties-hypersafety-and-k-safety.md)
+- [Hyperproperty](../../../../Logic/temporal-logic/temporal-specification/hyperproperty.md), [$k$-safety](../../../../Logic/temporal-logic/temporal-specification/is-ksafety.md) and [hyperliveness](../../../../Logic/temporal-logic/temporal-specification/is-hyperliveness.md)
 - [Commands of IMP](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/cmd.md)
 - [IMP program states](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/state.md)
 - [Big-step semantics of IMP](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/big-step.md)

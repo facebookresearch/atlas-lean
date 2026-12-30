@@ -82,12 +82,13 @@ theorem parityRowPerm_apply_castLE (N : ℕ) (ε : Fin 2) (i : Fin N) :
   simp only [parityRowPerm, Equiv.coe_fn_mk, Fin.val_castLE,
     dite_eq_left i.is_lt, Fin.val_mk, parityRowEmbedding_val]
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `N`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`. Actual
-parity row insertion is row-only reindexing of the zero padding.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a complex module
+structure and an additive star involution; a possibly nonunital ring is a special case. For natural
+numbers `N`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`. Actual parity row insertion is
+row-only reindexing of the zero padding.
 -/
 theorem parityRowInsertLinear_eq_reindex
-    {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+    {A : Type u} [NonUnitalNonAssocSemiring A] [Module ℂ A] [StarAddMonoid A]
     (N : ℕ) (ε : Fin 2) (X : CStarMatrix (Fin N) (Fin N) A) :
     parityRowInsertLinear N ε X =
       reindexₗ ℂ A (parityRowPerm N ε) (Equiv.refl (Fin (2 * N)))

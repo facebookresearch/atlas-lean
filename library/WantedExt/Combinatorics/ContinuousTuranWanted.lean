@@ -14,11 +14,12 @@ Statements from Sections 2-6 of Jesse Geneson, *Continuous Turán Numbers*, INTE
 
 `S ⊆ ℝ²` contains `P ⊆ ℝ²` when coordinate maps expanding all distances (slope at least one)
 send `P` into `S`; `opx(n, P)` is the supremum of the Lebesgue measure of open `P`-free subsets
-of `[0, n]²`.
+of `[0, n]²`. The upper bound for stacked horizontal segments is proved in `MathlibExt`.
 -/
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.ContinuousTuranOpenPatterns
 public import MathlibExt.Combinatorics.ContinuousTuranGrid
 public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -37,11 +38,14 @@ public import MathlibExt.Combinatorics.ContinuousTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDStackTwo
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
 public import MathlibExt.Combinatorics.ContinuousTuranExistsOpxIsBigORpow
 public import MathlibExt.Combinatorics.ContinuousTuranOpxRationalPointsIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxStackedSegmentsIsBigO
+
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -58,22 +62,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
     (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
       (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
-
-/-- **Upper bound for stacked horizontal segments.** Let $t \ge 2$ be a natural number, let
-$s, c > 0$ be real numbers, and let $P_{s,t,c} = [0, s] \times \{c, 2c, \dots, tc\}$ be the union
-of the $t$ horizontal segments of length $s$ at heights $c, 2c, \dots, tc$. Then
-$\operatorname{opx}(n, P_{s,t,c}) = O(s^{1/t} n^{2 - 1/t})$ as the real number $n$ tends to
-infinity, with $s$, $t$ and $c$ fixed.
-
-Since $s$ is fixed, the factor $s^{1/t}$ only changes the implied constant.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.9
-(`integers-2024-A1-thm-4-9`); `P_{s,t,c}` as defined before Theorem 4.7. -/
-public theorem_wanted opx_stacked_segments_isBigO {t : ℕ} (ht : 2 ≤ t) {s c : ℝ} (hs : 0 < s)
-    (hc : 0 < c) :
-    (fun n : ℝ => opx n {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 s ∧
-        ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ p.2 = i * c}) =O[Filter.atTop]
-      (fun n : ℝ => s ^ (1 / t : ℝ) * n ^ (2 - 1 / t : ℝ))
 
 /-- **Linear bound for separated horizontal segments.** Let $k$ be a natural number and let
 $a_i \le b_i$ and $y_i$ be real numbers for $i = 1, \dots, k$, such that the intervals
@@ -207,23 +195,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
 
-/-- **Nonempty open patterns in dimension at least two.** Let $d \ge 2$, let
-$P \subseteq \mathbb{R}^d$ be a nonempty open set, and let $Q_P$ be the set of points of $P$ all
-of whose coordinates are rational. Then, as the real number $n \to \infty$,
-$\mathrm{opx}(n, P, d) = \Theta(n^d)$ and $\mathrm{opx}(n, Q_P, d) = \Theta(n^d)$.
-
-The paper states this without the hypotheses $P \neq \emptyset$ and $d \ge 2$; both are needed:
-$\mathrm{opx}(n, \emptyset, d) = 0$, and for $d = 1$ the interval $P = (0, 1)$ has
-$\mathrm{opx}(n, P, 1) \le 1$, since a $P$-free open set $S$ has Lebesgue measure at most $1$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.8
-(`integers-2024-A1-cor-5-8`). -/
-public theorem_wanted opxD_open_isTheta {d : ℕ} (hd : 2 ≤ d) {P : Set (Fin d → ℝ)}
-    (hP : IsOpen P) (hne : P.Nonempty) :
-    (fun n : ℝ => opxD d n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ d) ∧
-      (fun n : ℝ => opxD d n {p ∈ P | ∀ i, ∃ q : ℚ, p i = q}) =Θ[Filter.atTop]
-        (fun n : ℝ => n ^ d)
-
 /-- **Higher-dimensional continuous Turán numbers versus extremal functions.** Let $d$ be a
 natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then the $d$-dimensional continuous
 Turán number $\mathrm{opx}(n, P, d)$ and the $d$-dimensional 0-1 matrix extremal function
@@ -297,19 +268,6 @@ public theorem_wanted opxD_stack_le (d t : ℕ) (hd : 2 ≤ d) (ht : 2 ≤ t) {c
     ∃ K : ℝ, ∀ (P : Set (Fin d → ℝ)) (n : ℝ), 0 < n →
       opxD (d + 1) n {v | Fin.init v ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v (Fin.last d) = i * c} ≤
         K * (opxD d n P ^ (1 / t : ℝ) * n ^ ((d : ℝ) + 1 - d / t) + n ^ d)
-
-/-- **Two-layer stacks of patterns with linear continuous Turán number.** Let
-$P \subseteq \mathbb{R}^2$ have at least two points, and suppose that
-$\mathrm{opx}(n, P) = O(n)$ as the real number $n$ tends to infinity. Let $c > 0$ and
-$Q_{P,2,c} = \{(x, y, z) : (x, y) \in P,\ z \in \{c, 2c\}\} \subseteq \mathbb{R}^3$. Then
-$\mathrm{opx}(n, Q_{P,2,c}, 3) = \Theta(n^{5/2})$ as the real number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.17
-(`integers-2024-A1-cor-5-17`), first sentence. -/
-public theorem_wanted opxD_stack_two_isTheta {P : Set (ℝ × ℝ)} (hP : P.Nontrivial)
-    (hlin : (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n)) {c : ℝ} (hc : 0 < c) :
-    (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 2 ∧ v 2 = i * c})
-      =Θ[Filter.atTop] (fun n : ℝ => n ^ (5 / 2 : ℝ))
 
 end
 

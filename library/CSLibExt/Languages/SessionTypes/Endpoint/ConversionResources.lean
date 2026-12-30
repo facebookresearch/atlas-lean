@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Languages.SessionTypes.Endpoint.ConversionInversion
 public import CSLibExt.Languages.SessionTypes.Endpoint.ContextAlgebra
+import CSLibExt.Languages.SessionTypes.Endpoint.EndWeakening
+import CSLibExt.Languages.SessionTypes.Endpoint.Strengthening
 
 /-!
 # Completed conversion ownership and all-position absence
@@ -23,44 +25,6 @@ actual owned payload capabilities and their semantic advertised comparison.
 namespace Cslib.SessionTypes.Endpoint.Conversion
 
 open PiCalculus
-
-private theorem weaken_outName {n : Nat} {Δ : Context} {e d : Key}
-    {c u : Capability} {s : Protocol} {b : Name} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendName s)
-    (ha : e.name.ClosedAt n) (hb : b.ClosedAt n) (hd : d ∉ Δ)
-    (hp : HasType n ((Δ.insert e ⟨c.rank, s⟩).insert d u) p) :
-    HasType n (Δ.insert d u) (.out e.name b p) := by
-  have hne : e ≠ d := by
-    intro h
-    exact hd (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  apply HasType.outName
-  · rw [Finmap.lookup_insert_of_ne _ hne]
-    exact hc
-  · exact hs
-  · exact ha
-  · exact hb
-  · rw [Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := d) hne] at hp
-    exact hp
-
-private theorem weaken_inpName {n : Nat} {Δ : Context} {e d : Key}
-    {c u : Capability} {s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvName s)
-    (ha : e.name.ClosedAt n) (hd : d ∉ Δ)
-    (hp : HasType (n + 1)
-      ((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert
-        (Key.mapName (liftName 0) d) u) p) :
-    HasType n (Δ.insert d u) (.inp e.name p) := by
-  have hne : e ≠ d := by
-    intro h
-    exact hd (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  apply HasType.inpName
-  · rw [Finmap.lookup_insert_of_ne _ hne]
-    exact hc
-  · exact hs
-  · exact ha
-  · rw [← Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := d) hne,
-      Context.lift_insert]
-    exact hp
 
 private theorem weaken_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
     {c u v : Capability} {t s : Protocol} {p : Proc}
@@ -84,28 +48,6 @@ private theorem weaken_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
       ← Finmap.insert_insert_of_ne (s := Δ.erase d) (a := e) (a' := z) hez]
     exact hp
 
-private theorem weaken_inpEndpoint {n k : Nat} {Δ : Context} {e z : Key}
-    {c u : Capability} {r : Role} {t s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvEndpoint r k t s)
-    (ha : e.name.ClosedAt n) (hz : z ∉ Δ)
-    (hp : HasType (n + 1)
-      (((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩).insert
-        (Key.mapName (liftName 0) z) u) p) :
-    HasType n (Δ.insert z u) (.inp e.name p) := by
-  have hez : e ≠ z := by
-    intro h
-    exact hz (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  refine HasType.inpEndpoint ?_ hs ha ?_
-  · rw [Finmap.lookup_insert_of_ne _ hez]
-    exact hc
-  · rw [← Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := z) hez,
-      Context.lift_insert]
-    rw [Finmap.insert_insert_of_ne
-      (s := Context.lift 0 (Δ.insert e ⟨c.rank, s⟩))
-      (a := (⟨.var 0, r⟩ : Key)) (a' := Key.mapName (liftName 0) z)
-      (Key.lift_ne_bound z r).symm] at hp
-    exact hp
-
 /-- An unused completed endpoint may be added through every current typing
 constructor. Scope and freshness are explicit; active weakening is not admitted. -/
 theorem HasType.weaken_completed {n : Nat} {Δ : Context} {p : Proc}
@@ -115,14 +57,16 @@ theorem HasType.weaken_completed {n : Nat} {Δ : Context} {p : Proc}
   induction h generalizing z u with
   | nil hc hs => exact HasType.nil_insert (.nil hc hs) hu hscope
   | outName hc hs ha hb hp ih =>
-    exact weaken_outName hc hs ha hb hz
+    obtain ⟨hc', hp'⟩ := weaken_outName hc hz
       (ih (Context.fresh_insert_owned hz (Finmap.mem_of_lookup_eq_some hc)) hu hscope)
+    exact HasType.outName hc' hs ha hb hp'
   | @inpName n Δ e c s p hc hs ha hp ih =>
     have hz' := Context.fresh_lift_of_fresh
       (Context.fresh_insert_owned (c := (⟨c.rank, s⟩ : Capability))
         hz (Finmap.mem_of_lookup_eq_some hc))
     have hscope' := (closedAt_liftName_iff _ 0 (Nat.zero_le _) z.name).mpr hscope
-    exact weaken_inpName hc hs ha hz (ih hz' hu hscope')
+    obtain ⟨hc', hp'⟩ := weaken_inpName hc hz (ih hz' hu hscope')
+    exact HasType.inpName hc' hs ha hp'
   | @outEndpoint n Δ e d c v k t s p hc hs ht hv hne ha hb hp ih =>
     have hzE : z ∉ Δ.erase d := fun hm => hz (Finmap.mem_erase.mp hm).2
     have heE := Finmap.mem_erase.mpr ⟨hne, Finmap.mem_of_lookup_eq_some hc⟩
@@ -140,7 +84,8 @@ theorem HasType.weaken_completed {n : Nat} {Δ : Context} {p : Proc}
       · exact Key.lift_ne_bound z r hm
       · exact hzL hm
     have hscope' := (closedAt_liftName_iff _ 0 (Nat.zero_le _) z.name).mpr hscope
-    exact weaken_inpEndpoint hc hs ha hz (ih hzI hu hscope')
+    obtain ⟨hc', hp'⟩ := weaken_inpEndpoint hc hz (ih hzI hu hscope')
+    exact HasType.inpEndpoint hc' hs ha hp'
   | par hd hp hq ihp ihq =>
     have hzL : z ∉ _ := fun hm => hz (Finmap.mem_union.mpr (Or.inl hm))
     have hzR : z ∉ _ := fun hm => hz (Finmap.mem_union.mpr (Or.inr hm))
@@ -212,36 +157,6 @@ theorem HasType.par_nil_elim {n : Nat} {Δ : Context} {p : Proc}
   exact hp.weaken_completed_union hd hnil.nil_inv.1 hnil.nil_inv.2
 
 
-private theorem erase_outName {n : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {s : Protocol} {b : Name} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendName s)
-    (ha : e.name.ClosedAt n) (hb : b.ClosedAt n)
-    (hz : z.name ≠ e.name)
-    (hp : HasType n ((Δ.insert e ⟨c.rank, s⟩).erase z) p) :
-    HasType n (Δ.erase z) (.out e.name b p) := by
-  have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.outName ?_ hs ha hb ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [Context.erase_insert_ne hez] at hp
-    exact hp
-
-private theorem erase_inpName {n : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvName s)
-    (ha : e.name.ClosedAt n) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
-    (hp : HasType (n + 1)
-      ((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).erase
-        (Key.mapName (liftName 0) z)) p) :
-    HasType n (Δ.erase z) (.inp e.name p) := by
-  have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.inpName ?_ hs ha ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [← Context.lift_erase 0 (Finmap.mem_insert.mpr (Or.inr hm)),
-      Context.erase_insert_ne hez] at hp
-    exact hp
-
 private theorem erase_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
     {c v : Capability} {t s : Protocol} {p : Proc}
     (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendEndpoint d.role k t s)
@@ -260,23 +175,6 @@ private theorem erase_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
   · rw [Context.erase_insert_ne hez, Finmap.erase_erase] at hp
     exact hp
 
-private theorem erase_inpEndpoint {n k : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {r : Role} {t s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvEndpoint r k t s)
-    (ha : e.name.ClosedAt n) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
-    (hp : HasType (n + 1)
-      (((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩).erase
-        (Key.mapName (liftName 0) z)) p) :
-    HasType n (Δ.erase z) (.inp e.name p) := by
-  have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.inpEndpoint ?_ hs ha ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [Context.erase_insert_ne (Key.lift_ne_bound z r).symm,
-      ← Context.lift_erase 0 (Finmap.mem_insert.mpr (Or.inr hm)),
-      Context.erase_insert_ne hez] at hp
-    exact hp
-
 /-- A role can be erased when its physical name is absent from every
 subject, payload and binder-adjusted continuation position of the typed term. -/
 theorem HasType.erase_nameAbsent {n : Nat} {Δ : Context} {p : Proc}
@@ -286,17 +184,20 @@ theorem HasType.erase_nameAbsent {n : Nat} {Δ : Context} {p : Proc}
   | nil hc hs =>
     exact HasType.nil hc.erase (fun e he => hs e (Finmap.mem_erase.mp he).2)
   | outName hc hs ha hb hp ih =>
-    exact erase_outName hc hs ha hb hab.1 (ih hab.2.2)
+    obtain ⟨hc', hp'⟩ := erase_outName hc hab.1 (ih hab.2.2)
+    exact HasType.outName hc' hs ha hb hp'
   | @inpName n Δ e c s p hc hs ha hp ih =>
     by_cases hm : z ∈ Δ
-    · exact erase_inpName hc hs ha hab.1 hm (ih hab.2)
+    · obtain ⟨hc', hp'⟩ := erase_inpName hc hab.1 hm (ih hab.2)
+      exact HasType.inpName hc' hs ha hp'
     · rw [Context.erase_of_notMem hm]
       exact HasType.inpName hc hs ha hp
   | outEndpoint hc hs hd hv hne ha hb hp ih =>
     exact erase_outEndpoint hc hs hd hv hne ha hb hab.1 hab.2.1 (ih hab.2.2)
   | @inpEndpoint n Δ e c r k t s p hc hs ha hp ih =>
     by_cases hm : z ∈ Δ
-    · exact erase_inpEndpoint hc hs ha hab.1 hm (ih hab.2)
+    · obtain ⟨hc', hp'⟩ := erase_inpEndpoint hc hab.1 hm (ih hab.2)
+      exact HasType.inpEndpoint hc' hs ha hp'
     · rw [Context.erase_of_notMem hm]
       exact HasType.inpEndpoint hc hs ha hp
   | @par n Δ Θ p q hd hp hq ihp ihq =>

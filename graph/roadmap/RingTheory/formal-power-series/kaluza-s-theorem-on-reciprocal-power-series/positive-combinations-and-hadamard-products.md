@@ -17,18 +17,17 @@ That is, writing $1/h(x)=\sum_{n\ge0}c_nx^n$, one has $c_0>0$ and $c_n\le0$ for 
 
 - [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md), for convergence of the real series at each point of an interval about zero.
 - [Positive log-convex coefficients](has-positive-log-convex-coefficients.md), for positivity and the inequalities between three consecutive coefficients.
-- [Hadamard product of power series](../../../Analysis/complex-analysis/geometric-function-theory/univalent-functions/classical-problems-on-univalent-functions/hadamard-product.md), for multiplication of coefficients of the same degree.
+- [Hadamard product of power series](../../../Analysis/complex-analysis/geometric-function-theory/univalent-functions/classical-problems-on-univalent-functions/hadamard-product.md), for the convention of pairing coefficients of equal degree.
 
 ## Proof depends on
 
-- [Log-convexity of the coefficients](sq-coeff-succ-le.md), for the adjacent-coefficient inequalities used on the transformed sequences.
-- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), in two real coordinates, for the log-convexity inequality for a positive sum.
-- [Kaluza's bounds for the coefficients of a reciprocal power series](kaluza-coeff-inv-bounds.md), applied to each transformed series.
-
-## Expansion
-
-Supply preservation of strict coefficient positivity and of log-convexity under the four operations in Theorem 2.11(1)–(4).
+- [Positive scaling of a log-convex sequence](positive-scaling-of-a-log-convex-sequence.md), for the scaled coefficients in (1) and (3).
+- [Sums of positive log-convex sequences](sums-of-positive-log-convex-sequences.md), for the coefficient sums in (2) and (3).
+- [Pointwise products of positive log-convex sequences](pointwise-products-of-positive-log-convex-sequences.md), for the coefficient products in (4).
+- [Kaluza's bounds for the coefficients of a reciprocal power series](kaluza-coeff-inv-bounds.md), for the signs of the reciprocal coefficients.
 
 ## Sources
 
-- Árpád Baricz, Jetro Vesti and Matti Vuorinen, [*On Kaluza’s sign criterion for reciprocal power series*](https://doi.org/10.2478/v10062-011-0009-2), *Annales UMCS, Sectio A (Mathematica)* **65** (2011), no. 2, 1–16, Theorem 2.11, parts (1)–(4), printed p. 9.
+- Árpád Baricz, Jetro Vesti and Matti Vuorinen, [*On Kaluza’s sign criterion for reciprocal power series*][bariczVestiVuorinen2011], *Annales UMCS, Sectio A (Mathematica)* **65** (2011), no. 2, Theorem 2.11(1)–(4), p. 9; Theorem 1.3 and the sign convention immediately following it, p. 2.
+
+[bariczVestiVuorinen2011]: https://journals.umcs.pl/a/article/download/3944/2853

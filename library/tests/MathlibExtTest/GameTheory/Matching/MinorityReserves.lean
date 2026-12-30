@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.Matching.MinorityReserves
+import MathlibExt.GameTheory.Matching.MinorityReservesStability
 import MathlibExt.GameTheory.Matching.StableMechanism
 import Mathlib.Data.Fintype.Option
 import Mathlib.Tactic.FinCases
@@ -113,6 +113,20 @@ example : ¬ wanted.IsStableReserves ![1, 0] majorityAtZero := by
   · rw [hR] at h; exact absurd h (by decide)
   · exact h hm
   · exact h hm
+
+-- In contrast, the printed condition (i) only compares the two students' priorities.
+example : wanted.IsStableReservesAsPrinted ⟨![1, 0], by intro c; fin_cases c <;> decide⟩
+    majorityAtZero := by
+  refine ⟨isStable_majorityAtZero.1, fun s c hpref => ?_⟩
+  fin_cases s <;> fin_cases c
+  · exact absurd hpref (by decide)
+  · exact absurd hpref (by decide)
+  · refine ⟨congrArg Finset.card roster_majorityAtZero, Or.inl ⟨by decide, fun t ht => ?_⟩⟩
+    have ht' : t ∈ roster majorityAtZero.assign 0 := ht
+    rw [roster_majorityAtZero, mem_singleton] at ht'
+    subst t
+    decide
+  · exact absurd hpref (by decide)
 
 -- The majority student, who wants school `0`, is unmatched under the majority quota `0` there.
 private theorem isStableQuotas_nobody : onlyMajority.IsStableQuotas ![0, 1] nobody := by

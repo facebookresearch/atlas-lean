@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PopulationGenetics.MoranChannels
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
@@ -28,17 +29,6 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
 abbrev Configuration (N : ℕ) := Fin N → Fin 2
-
-/-- A graphical channel on `N` individuals: a neutral arrow from a tail to a tip, a selective
-arrow from a tail to a tip, or a mutation mark at an individual with a destination type `0` or
-`1`. Arrows from an individual to itself are included. -/
-inductive Channel (N : ℕ)
-  | neutral (tail tip : Fin N)
-  | selective (tail tip : Fin N)
-  | mutation (individual : Fin N) (type : Fin 2)
-  deriving DecidableEq, Fintype
-
-instance (N : ℕ) : MeasurableSpace (Channel N) := ⊤
 
 abbrev EventStream (N : ℕ) := ℕ → ℝ≥0 × Channel N
 

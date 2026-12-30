@@ -8,13 +8,25 @@ An $n$-connected CW pair is homotopy equivalent rel the subcomplex to a pair who
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Connected space; Subcomplex of a CW complex: a closed subspace that is a union of cells, containing the closure of each of its cells, itself a CW complex; a CW pair $(X, A)$; Group isomorphism: a bijective group homomorphism; Map $f_*\colon \pi_n(X, A, x_0) \to \pi_n(Y, B, f(x_0))$ induced on relative homotopy groups by a map of pairs $f\colon (X, A) \to (Y, B)$, $[g] \mapsto [f \circ g]$, a homomorphism for $n \ge 2$; Lemma for cellular approximation: if $Y$ is obtained from $W$ by attaching a cell $e^n$, every map $f\colon I^k \to Y$ is homotopic rel $f^{-1}(Y - e^n)$ to a map $f_1$ for which some simplex $\Delta^n \subset e^n$ has $f_1^{-1}(\Delta^n)$ a finite union of convex polyhedra, on each of which $f_1$ is the restriction of a linear surjection $\mathbb{R}^k \to \mathbb{R}^n$; Every compact subset of a CW complex meets only finitely many cells, and hence lies in a finite subcomplex; Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A; An $n$-connected CW pair $(X, A)$ with $A$ nonempty and path-connected is homotopy equivalent rel $A$ to a CW pair $(Z, A)$ whose relative cells all have dimension greater than $n$.
+Two proof prerequisites remain to be linked:
+
+- The piecewise linear approximation lemma for a single cell: if $Y$ is obtained from $W$ by attaching a cell $e^n$, every map $f\colon I^k \to Y$ is homotopic rel $f^{-1}(Y - e^n)$ to a map $f_1$ for which some simplex $\Delta^n \subset e^n$ has $f_1^{-1}(\Delta^n)$ a finite union of convex polyhedra, on each of which $f_1$ is the restriction of a linear surjection $\mathbb{R}^k \to \mathbb{R}^n$.
+- Every compact subset of a CW complex meets only finitely many cells and lies in a finite subcomplex.
 
 ## Depends on
 
 - [CW complexes](../cw-complex.md)
+- [CW subcomplexes and CW pairs](../cw-subcomplex.md)
+- [Connected space](../../../general-topology/connectedness/connected-space.md)
 - [n-connected pair of spaces](n-connected-pair.md)
 - [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
+- [Maps induced on relative homotopy groups](relative-homotopy-induced-map.md)
+- [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+
+## Proof depends on
+
+- [CW replacement relative to a subcomplex](../mapping-cylinders/n-connected-cw-pair-high-cells-replacement.md)
+- [Compression criterion for relative homotopy groups](homotopy-compression-criterion.md)
 
 ## Sources
 

@@ -82,8 +82,6 @@ private theorem toB_eq_toBoff (L : List ℕ) : toB L = toBoff 0 L := by
 private theorem toB_fromB (b : List ℕ) : toB (fromB b) = b := by
   rw [toB_eq_toBoff, fromB_eq_Qof, toBoff_Qof]
 
-private theorem sum_range_odd (m : ℕ) : ∑ i ∈ Finset.range m, (2*i+1) = m^2 := by
-  simpa using sum_range_odd_off 0 m
 
 private theorem sum_fromB (b : List ℕ) : (fromB b).sum = b.sum + b.length^2 := by
   simpa [fromB_eq_Qof] using sum_Qof 0 b

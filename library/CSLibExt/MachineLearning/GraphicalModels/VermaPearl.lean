@@ -288,10 +288,6 @@ private theorem map_symm_map {V W : Type*} (e : V ≃ W) (p : List W) :
     (p.map e.symm).map e = p := by
   simp
 
-private theorem map_map_symm {V W : Type*} (e : V ≃ W) (q : List V) :
-    (q.map e).map e.symm = q := by
-  simp
-
 /-- d-separation is invariant under relabeling. -/
 theorem dSeparatedPa_relabel {V W : Type*} {Pa : V → Finset V} {X Y Z : Set V} (e : V ≃ W) :
     DSeparatedPa (relabel e Pa) (e '' X) (e '' Y) (e '' Z) ↔ DSeparatedPa Pa X Y Z := by

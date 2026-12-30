@@ -5,5 +5,6 @@ These pages concern the canonical Green kernel of a separated Sturm–Liouville 
 - [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md)
 - [Resolvent identity for endpoint Green kernels](resolvent-identity-for-endpoint-green-kernels.md)
 - [Imaginary diagonal as a weighted row norm](imaginary-diagonal-as-a-weighted-row-norm.md)
+- [Kernel of a multiplied Green resolvent](kernel-of-a-multiplied-green-resolvent.md)
 - [Hilbert–Schmidt test for a multiplied resolvent](hilbert-schmidt-test-for-a-multiplied-resolvent.md)
 - [Square integrability with two limit-circle ends](square-integrability-with-two-limit-circle-ends.md)

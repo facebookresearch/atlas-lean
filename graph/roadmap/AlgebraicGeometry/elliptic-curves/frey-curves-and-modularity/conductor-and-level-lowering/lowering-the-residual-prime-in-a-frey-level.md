@@ -7,9 +7,15 @@ Let a Frey package have residual prime $p$. Suppose $N$ is an admissible Frey co
 - [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 - [Trace matching and levels](../trace-modularity-and-lifting/trace-matching-modularity-and-levels.md)
 
+## Proof depends on
+
+- [Semistability of the integral Frey curve](../frey-curves/frey-is-semistable-model.md), for multiplicative reduction at $p$ if $p\mid N$
+- [The Frey curve is peu ramifiée at odd primes](../frey-curves/is-peu-ramifiee-at-odd-of-integral-form.md), for the valuation of the discriminant at $p$
+- [The p-torsion of a Tate curve whose parameter has valuation divisible by p](../../reduction-and-integral-models/tate-curve/torsion-of-a-tate-curve-with-parameter-valuation-divisible-by-p.md), for the condition at $p$
+
 ## Expansion
 
-Isolate the at-$p$ finite local condition and the level-lowering argument; do not replace the witness $M$ by the specific quotient $N/p$.
+The three pages under Proof depends on give the local condition at $p$: the $p$-torsion over $\mathbb Q_p$ comes from a finite flat group scheme over $\mathbb Z_p$. What remains is the level-lowering argument, which has to be taken from a source. Do not replace the witness $M$ by the specific quotient $N/p$.
 
 ## Conventions
 

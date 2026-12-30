@@ -24,8 +24,9 @@ from .._tree_snapshot import (
     bind_directory_tree,
 )
 from ..graph import Graph, GraphValidationError, PublicationError, load_graph, unpublished_content, unpublished_node_ids
-from ..markdown import markdown_anchors
-from .site_files import _GENERATED_FILES, _GENERATED_PATHS
+from ..lean import PUBLICATION_MANIFEST
+from ..markdown import GENERATED_VIEWS, markdown_anchors
+from .graph_pages import PROJECT_PAYLOAD
 
 
 _LOCAL_ONLY_NAMES = frozenset(
@@ -44,6 +45,9 @@ _LOCAL_ONLY_NAMES = frozenset(
 
 #: The reasons capture leaves out a whole folder for, keeping it on record as one entry.
 _FOLDER_REASONS = frozenset({"unpublished", "mkdocs-excluded"})
+#: The files at the vault's root render never reads: the views it once generated there, the explorer's payload, and
+#: an output's manifest.
+_GENERATED_FILES = GENERATED_VIEWS | {PROJECT_PAYLOAD, PUBLICATION_MANIFEST}
 #: Render reads no hidden, local-only, or root generated file. Omitted entries are
 #: still recorded, and .autoform is entered, so sensitive files are refused by name.
 _PUBLICATION_SELECTION = TreeSelection(
@@ -139,14 +143,14 @@ def _capture_blueprint(blueprint: Path) -> tuple[TreeSnapshot, frozenset[str]]:
         ),
         **{
             field: tuple(entry for entry in getattr(snapshot, field) if kept(entry[0]))
-            for field in ("files", "symlinks", "special", "identities")
+            for field in ("files", "symlinks", "special")
         },
     )
     omitted, symlinks = dict(snapshot.omitted), dict(snapshot.symlinks)
     unsupported = dict(snapshot.unsupported_entries())
-    # Published names that differ only in case or Unicode form would merge on a
-    # case-insensitive filesystem. The generated paths claim theirs first.
-    spellings = {name.casefold(): name for name in _GENERATED_PATHS}
+    # Names that differ only in case or Unicode form would merge on a
+    # case-insensitive filesystem.
+    spellings: dict[str, str] = {}
     issues: list[str] = []
     for raw in sorted({*snapshot.directories, *dict(snapshot.files), *unsupported, *omitted} - {""}):
         relative = PurePosixPath(raw)
@@ -161,11 +165,6 @@ def _capture_blueprint(blueprint: Path) -> tuple[TreeSnapshot, frozenset[str]]:
             issues.append(f"refusing non-regular blueprint publication input: {raw}: {unsupported[raw]}")
         elif (prior := spellings.setdefault(folded, raw)) == raw:
             continue
-        elif prior in _GENERATED_PATHS:
-            issues.append(
-                f"refusing blueprint path {raw}: it differs only in case from the generated "
-                f"{prior}, and the two would collide; rename it"
-            )
         else:
             issues.append(
                 f"refusing blueprint paths {prior} and {raw}: they differ only in case or Unicode "

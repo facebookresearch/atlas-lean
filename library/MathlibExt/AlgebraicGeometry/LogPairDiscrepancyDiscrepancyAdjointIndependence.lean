@@ -256,7 +256,7 @@ private theorem affine_unit (k : Type u) [Field k] (n : ℕ) (V : NormalVariety 
     rw [map_mul, map_one, ha, hb, mul_inv_cancel₀ hf])
   exact ⟨a, isUnit_iff_exists_inv.mpr ⟨b, hab⟩, ha⟩
 
-private theorem local_unit_of_ord_eq_zero (k : Type u) [Field k] (n : ℕ)
+theorem local_unit_of_ord_eq_zero (k : Type u) [Field k] (n : ℕ)
     (V : NormalVariety k n) (U : V.X.left.Opens) (x : V.X.left) (hx : x ∈ U)
     (f : FunctionField V) (hf : f ≠ 0)
     (h : ∀ q : PrimePoint V, q.val ∈ U → V.X.left.ord f q.val = 0) :
@@ -308,7 +308,7 @@ private theorem integer_relations (k : Type u) [Field k] (n : ℕ) (P : LogPair 
   simpa [M.variety.X.left.ord_zpow, pulledCartierCoefficient,
     Finsupp.linearCombination_apply, Finsupp.sum_fintype, c, x] using hzero
 
-private theorem real_relations (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
+theorem real_relations (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
     (ι : Type) [Fintype ι] (a : ι → IntegerWeil V) (b : ι → ℤ)
     (h : ∀ z : ι →₀ ℤ, Finsupp.linearCombination ℤ a z = 0 →
       Finsupp.linearCombination ℤ b z = 0)

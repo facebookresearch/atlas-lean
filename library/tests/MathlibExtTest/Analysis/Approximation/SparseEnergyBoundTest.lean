@@ -46,7 +46,7 @@ private lemma sensingRow_upper {S : Finset (Fin 2)} (hS : S.card ≤ 1)
 private theorem denseSignal_energy_bound :
     ‖Matrix.toEuclideanLin sensingRow denseSignal‖ ≤ ‖denseSignal‖ + 2 := by
   simpa [denseSignal, Fin.sum_univ_two] using
-    Matrix.norm_toEuclideanLin_le_of_sparse sensingRow 1 (by decide) 0 le_rfl
+    Matrix.norm_toEuclideanLin_le_of_sparse sensingRow 1 (by decide) 0
       (fun S hS z hz => by simpa using sensingRow_upper hS z hz) denseSignal
 
 private lemma norm_sensingRow_dense : ‖Matrix.toEuclideanLin sensingRow denseSignal‖ = 2 := by

@@ -18,6 +18,10 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 - [Closed-form LCMV beamformer weights and spatial output variance](lcmv-closed-form-filter-and-output-power.md)
 - [Signal cancellation of perfectly correlated sources in LCMV beamforming](lcmv-correlated-source-signal-cancellation.md)
 - [Symmetric Galerkin boundary-element convergence for EEG/MEG](eeg-meg-bem-discretization-and-convergence.md)
+- [Legendre expansion of a current dipole in a homogeneous medium](dipole-legendre-expansion-in-a-homogeneous-medium.md)
+- [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md)
+- [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md)
+- [Uniform truncation error for the spherical EEG series](spherical-eeg-uniform-truncation-error.md)
 - [Multi-shell concentric-sphere Legendre expansion of the EEG forward potential](spherical-eeg-multilayer-legendre-expansion.md)
 
 ## Related topics

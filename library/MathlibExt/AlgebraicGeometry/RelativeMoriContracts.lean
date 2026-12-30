@@ -13,6 +13,8 @@ public import MathlibExt.AlgebraicGeometry.LogPairs
 public import MathlibExt.AlgebraicGeometry.MoriContractionModels
 public import MathlibExt.AlgebraicGeometry.ProjectiveSpace
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
+import MathlibExt.AlgebraicGeometry.ProjSpace
 
 /-!
 # Relative numerical and log contraction contracts
@@ -23,6 +25,8 @@ nonnegative combinations. Log adjoint degrees use the actual Cartier-line
 representative from `LogPairs`, with no smooth or absolute-proper assumption
 on the source. Contractions and flips retain their actual maps over the base,
 structure-sheaf unit, connected fibres and normalized codimension-one boundary.
+Properness of a contraction or flip map is derived from its H-projectivity over the
+target, not assumed separately.
 
 These are minimal reusable contracts; existence and representative/model
 comparison proofs are separate Wanted obligations. No general termination,
@@ -46,6 +50,23 @@ open MathlibExt.AlgebraicGeometry.RelativeProjectivity
 open scoped BigOperators
 
 universe u
+
+section HProjectiveProper
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+/-- An H-projective morphism over a field is proper. -/
+private theorem isProper_of_isHProjectiveOver {k : Type u} [Field k]
+    {X B : Over (Spec (.of k))} {f : X ⟶ B} (h : IsHProjectiveOver f) : IsProper f.left := by
+  obtain ⟨N, i, hi, rfl⟩ := h
+  have : IsProper (ProjectiveSpace.projectiveSpace k N).hom := ProjSpace.isProper_π k N
+  have hsnd : (prod.snd : ProjectiveSpace.projectiveSpace k N ⨯ B ⟶ B).left =
+      (Over.prodLeftIsoPullback _ _).hom ≫ pullback.snd _ _ := by
+    simp
+  rw [Over.comp_left, hsnd]
+  infer_instance
+
+end HProjectiveProper
 
 variable {k : Type u} [Field k]
 variable {X S : Over (Spec (.of k))}
@@ -90,11 +111,15 @@ def IsRelativelyAmpleR {V : NormalVariety k n} (q : V.X ⟶ S) (D : CartierCombi
   ∃ E : CartierCombination V, E.divisor = D.divisor ∧ 0 < E.size ∧
     ∀ i, 0 < E.coefficients i ∧ IsRelativelyAmple q (E.components i).line
 
-/-- Relative generation is the actual pullback/direct-image evaluation map. -/
-def IsRelativelyGenerated (q : X ⟶ S) (M : X.left.Modules) : Prop :=
+/-- Relative generation is the actual pullback/direct-image evaluation map. It is stated over
+an arbitrary commutative base ring `k`; the setting over a field of Kollár--Mori, Chapter 3,
+is the special case. -/
+def IsRelativelyGenerated {k : Type u} [CommRing k] {X S : Over (Spec (.of k))}
+    (q : X ⟶ S) (M : X.left.Modules) : Prop :=
   Epi ((Scheme.Modules.pullbackPushforwardAdjunction q.left).counit.app M)
 
-def IsRelativelySemiample (q : X ⟶ S) (L : LineBundle X.left) : Prop :=
+def IsRelativelySemiample {k : Type u} [CommRing k] {X S : Over (Spec (.of k))}
+    (q : X ⟶ S) (L : LineBundle X.left) : Prop :=
   ∃ m : ℕ, 0 < m ∧ IsRelativelyGenerated q (power L.val m)
 
 structure RelativeContraction (P : LogPair k n) (q : P.variety.X ⟶ S) (v : RelativeN1 q) where
@@ -105,7 +130,6 @@ structure RelativeContraction (P : LogPair k n) (q : P.variety.X ⟶ S) (v : Rel
   toBase : target ⟶ S
   projectiveBase : IsHProjectiveOver toBase
   map : P.variety.X ⟶ target
-  [proper : IsProper map.left]
   projective : IsHProjectiveOver map
   [connected : GeometricallyConnected map.left]
   unit : IsIso (structureUnit map.left)
@@ -114,7 +138,12 @@ structure RelativeContraction (P : LogPair k n) (q : P.variety.X ⟶ S) (v : Rel
     IsContracted map C ↔ relativeClass q C h ∈ relativeRay v
 
 attribute [instance] RelativeContraction.integral RelativeContraction.noetherian
-  RelativeContraction.proper RelativeContraction.connected
+  RelativeContraction.connected
+
+/-- The map of a relative contraction is proper, since it is H-projective. -/
+instance RelativeContraction.proper {P : LogPair k n} {q : P.variety.X ⟶ S} {v : RelativeN1 q}
+    (C : RelativeContraction P q v) : IsProper C.map.left :=
+  isProper_of_isHProjectiveOver C.projective
 
 structure RelativeFlip {P : LogPair k n} {q : P.variety.X ⟶ S} {v : RelativeN1 q}
     (C : RelativeContraction P q v) where
@@ -123,7 +152,6 @@ structure RelativeFlip {P : LogPair k n} {q : P.variety.X ⟶ S} {v : RelativeN1
   klt : IsKlt source
   qfactorial : IsQFactorial source.variety
   map : source.variety.X ⟶ C.target
-  [proper : IsProper map.left]
   projective : IsHProjectiveOver map
   unit : IsIso (structureUnit map.left)
   small : IsSmall map.left n
@@ -138,5 +166,10 @@ structure RelativeFlip {P : LogPair k n} {q : P.variety.X ⟶ S} {v : RelativeN1
       (identification.iso.hom ⟨p.val, sourceBig p⟩)
   boundary : ∀ p, source.boundary (primeEquiv p) = P.boundary p
   adjointAmple : IsRelativelyAmpleR map source.adjoint
+
+/-- The map of a relative flip is proper, since it is H-projective. -/
+instance RelativeFlip.proper {P : LogPair k n} {q : P.variety.X ⟶ S} {v : RelativeN1 q}
+    {C : RelativeContraction P q v} (F : RelativeFlip C) : IsProper F.map.left :=
+  isProper_of_isHProjectiveOver F.projective
 
 end MathlibExt.AlgebraicGeometry.RelativeMoriContracts

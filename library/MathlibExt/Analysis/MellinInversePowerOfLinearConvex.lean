@@ -114,9 +114,8 @@ Here `I(x)` is Mathlib's `mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x`, a compl
 `0 ≤ I(x)` is the order of `ComplexOrder`: `I(x)` is real and nonnegative. Monotonicity and
 convexity are stated for the real part, which is `I(x)` by the first conjunct.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and its proof (p. 315), where
-"positive" means nonnegative. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and its
+proof, p. 315)][oesterle1985nombres], where positivity is meant in the wide sense (nonnegative). -/
 theorem mellinInv_inv_sub_pow_nonneg_antitoneOn_convexOn {m : ℕ} (hm : 2 ≤ m) {a σ : ℝ}
     (ha : a < σ) :
     (∀ x : ℝ, 0 < x → 0 ≤ mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x) ∧

@@ -6,6 +6,10 @@
 - [The vector Laplacian of the field is the second x-derivative](laplacian-vec-scalar-wave-field.md)
 - [The iterated time derivative of the field is the second t-derivative](deriv-deriv-scalar-wave-field.md)
 
+## Transport of local densities
+
+- [The energy and momentum densities of a line wave are themselves waves](travelling-energy-and-momentum-densities.md)
+
 ## The travelling cosine wave
 
 - [Time derivative of the travelling wave A cos(kx − ckt)](wave-first-deriv-time.md)

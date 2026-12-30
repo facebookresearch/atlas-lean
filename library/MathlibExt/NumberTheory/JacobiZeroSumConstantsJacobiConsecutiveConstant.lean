@@ -47,6 +47,14 @@ local notation "consecutiveSet" n:max A:max => {k : ℕ | 0 < k ∧ ∀ x : Fin 
     ∃ a : Fin k → ZMod n, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧
       ∑ i ∈ Finset.Icc s t, a i * x i = 0}
 
+private theorem jacobi_of_unit_square {n a : ℕ} [hn : NeZero n] {y : ZMod n}
+    (hy : IsUnit y) (ha : (a : ZMod n) = y ^ 2) : jacobiSym (a : ℤ) n = 1 := by
+  have hc : (y.val : ℤ).gcd n = 1 := by
+    simpa only [Int.gcd_natCast_natCast, IsUnit.unit_spec] using ZMod.val_coe_unit_coprime hy.unit
+  apply (jacobiSym.mod_left' ?_).trans (jacobiSym.sq_one' hc)
+  apply (ZMod.intCast_eq_intCast_iff _ _ n).mp
+  simpa only [Int.cast_pow, Int.cast_natCast, ZMod.natCast_zmod_val] using ha
+
 private theorem jacobi_one_eq_unit_squares (p : ℕ) (hp : p.Prime) :
     jacobiOneSet p = {x : ZMod p | ∃ y : ZMod p, IsUnit y ∧ y ^ 2 = x} := by
   have : Fact p.Prime := ⟨hp⟩
@@ -61,15 +69,7 @@ private theorem jacobi_one_eq_unit_squares (p : ℕ) (hp : p.Prime) :
     · exact isUnit_iff_ne_zero.mpr (fun h => hx.ne_zero (by simp [hy, h]))
     · simpa only [pow_two] using hy.symm
   · rintro ⟨y, hy, rfl⟩
-    refine ⟨hy.pow 2, ?_⟩
-    have hc : (y.val : ℤ).gcd p = 1 := by
-      simpa only [Int.gcd_natCast_natCast, IsUnit.unit_spec] using
-        ZMod.val_coe_unit_coprime hy.unit
-    have heq : jacobiSym ((y ^ 2).val : ℤ) p = jacobiSym ((y.val : ℤ) ^ 2) p := by
-      apply jacobiSym.mod_left'
-      apply (ZMod.intCast_eq_intCast_iff _ _ p).mp
-      simp
-    exact heq.trans (jacobiSym.sq_one' hc)
+    exact ⟨hy.pow 2, jacobi_of_unit_square hy (ZMod.natCast_zmod_val _)⟩
 
 private noncomputable def squarefree_crt (n : ℕ) (hsf : Squarefree n) :
     ZMod n ≃+* ∀ p : n.primeFactors, ZMod (p : ℕ) := by
@@ -138,13 +138,10 @@ private theorem kernel_weight_same_product (n p : ℕ) (hn : Odd n) (hsf : Squar
     ∃ a ∈ jacobiOneSet n, a * x = b * x := by
   obtain ⟨m, rfl⟩ := hpn
   have hcop := Nat.coprime_of_squarefree_mul hsf
-  have hpnsq : ¬ IsSquare p := by
-    rintro ⟨t, ht⟩
-    have ht1 : t = 1 := Nat.isUnit_iff.mp (hp.squarefree t (by rw [ht]))
-    exact hp.ne_one (by simpa only [ht1, one_mul] using ht)
   let f := ZMod.castHom (dvd_mul_right p m) (ZMod p)
   let g := ZMod.castHom (dvd_mul_left m p) (ZMod m)
-  obtain ⟨a, ha, hab⟩ := units_subset_image_jacobi_kernel p m hn hpnsq hcop (g b) (hb.map g)
+  obtain ⟨a, ha, hab⟩ := units_subset_image_jacobi_kernel p m hn hp.prime.not_isSquare hcop
+    (g b) (hb.map g)
   refine ⟨a, ha, (ZMod.chineseRemainder hcop).injective ?_⟩
   have he : (ZMod.chineseRemainder hcop).toRingHom = f.prod g := Subsingleton.elim _ _
   change (ZMod.chineseRemainder hcop).toRingHom (a * x) =
@@ -198,6 +195,17 @@ private theorem jacobi_zero_sum_of_few_units (n k : ℕ) (hn : Odd n) (hsf : Squ
   choose a ha heq using hrep
   exact ⟨a, ha, (Finset.sum_congr rfl (fun i _ => heq i)).trans hz⟩
 
+private theorem crt_symm_coordinates {p m : ℕ} (hcop : p.Coprime m) (a : ZMod p) (b : ZMod m) :
+    let v := (ZMod.chineseRemainder hcop).symm (a, b)
+    ZMod.castHom (dvd_mul_right p m) (ZMod p) v = a ∧
+      ZMod.castHom (dvd_mul_left m p) (ZMod m) v = b := by
+  let e := ZMod.chineseRemainder hcop
+  have he : e.toRingHom = (ZMod.castHom (dvd_mul_right p m) (ZMod p)).prod
+      (ZMod.castHom (dvd_mul_left m p) (ZMod m)) := Subsingleton.elim _ _
+  have h : e.toRingHom (e.symm (a, b)) = (a, b) := e.apply_symm_apply _
+  rw [he] at h
+  exact Prod.mk.inj h
+
 private theorem square_crt_kernel (p m : ℕ) (hn : Odd (p * m)) (hp : p.Prime)
     (hcop : p.Coprime m) (r : ZMod p) (hr : IsUnit r) :
     (ZMod.chineseRemainder hcop).symm (r ^ 2, 1) ∈ jacobiOneSet (p * m) := by
@@ -205,33 +213,19 @@ private theorem square_crt_kernel (p m : ℕ) (hn : Odd (p * m)) (hp : p.Prime)
   have : NeZero (p * m) := ⟨hn.pos.ne'⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   let e := ZMod.chineseRemainder hcop
-  let f := ZMod.castHom (dvd_mul_right p m) (ZMod p)
-  let g := ZMod.castHom (dvd_mul_left m p) (ZMod m)
   let v := e.symm (r ^ 2, 1)
-  have he : e.toRingHom = f.prod g := Subsingleton.elim _ _
-  have hv : f v = r ^ 2 ∧ g v = 1 := by
-    have h := e.apply_symm_apply (r ^ 2, 1)
-    change e.toRingHom v = _ at h
-    rw [he] at h
-    exact Prod.mk.inj h
+  have hv := crt_symm_coordinates hcop (r ^ 2) 1
   refine ⟨?_, ?_⟩
   · exact (Prod.isUnit_iff.mpr ⟨hr.pow 2, isUnit_one⟩).map e.symm
   · change jacobiSym (v.val : ℤ) (p * m) = 1
     rw [jacobiSym.mul_right' _ hp.ne_zero hm0]
     have hJp : jacobiSym (v.val : ℤ) p = 1 := by
-      have hc : (r.val : ℤ).gcd p = 1 := by
-        simpa only [Int.gcd_natCast_natCast, IsUnit.unit_spec] using
-          ZMod.val_coe_unit_coprime hr.unit
-      apply (jacobiSym.mod_left' ?_).trans (jacobiSym.sq_one' hc)
-      apply (ZMod.intCast_eq_intCast_iff _ _ p).mp
-      have hfv : (v.val : ZMod p) = r ^ 2 :=
-        (ZMod.cast_eq_val v).symm.trans ((ZMod.castHom_apply v).symm.trans hv.1)
-      simpa only [Int.cast_pow, Int.cast_natCast, ZMod.natCast_zmod_val] using hfv
+      apply jacobi_of_unit_square hr
+      simpa only [ZMod.castHom_apply, ZMod.cast_eq_val] using hv.1
     have hJm : jacobiSym (v.val : ℤ) m = 1 := by
       apply (jacobiSym.mod_left' ?_).trans (jacobiSym.one_left m)
       apply (ZMod.intCast_eq_intCast_iff _ _ m).mp
-      simpa only [g, ZMod.castHom_apply, ZMod.cast_eq_val, Int.cast_natCast, Int.cast_one] using
-        hv.2
+      simpa only [ZMod.castHom_apply, ZMod.cast_eq_val, Int.cast_natCast, Int.cast_one] using hv.2
     rw [hJp, hJm, one_mul]
 
 open scoped Classical in
@@ -258,16 +252,12 @@ private theorem jacobi_zero_sum_of_three_coprime (n k : ℕ) (hn : Odd n) (hsf :
   obtain ⟨m, hm⟩ := hpn
   subst n
   have hcop := Nat.coprime_of_squarefree_mul hsf
-  have hqnsq : ¬ IsSquare q := by
-    rintro ⟨t, ht⟩
-    have ht1 : t = 1 := Nat.isUnit_iff.mp (hp.squarefree t (by rw [ht]))
-    exact hp.ne_one (by simpa only [ht1, one_mul] using ht)
   let e := ZMod.chineseRemainder hcop
   let f := ZMod.castHom (dvd_mul_right q m) (ZMod q)
   let g := ZMod.castHom (dvd_mul_left m q) (ZMod m)
   have he : e.toRingHom = f.prod g := Subsingleton.elim _ _
   have hlift (i : Fin k) : ∃ a ∈ jacobiOneSet (q * m), g a = g (b i) :=
-    units_subset_image_jacobi_kernel q m hn hqnsq hcop (g (b i)) ((hb i).map g)
+    units_subset_image_jacobi_kernel q m hn hp.prime.not_isSquare hcop (g (b i)) ((hb i).map g)
   choose a ha hag using hlift
   let d := ZMod.ringEquivCongr (pow_one q)
   have hc : 3 ≤ (Finset.univ.filter fun i => IsUnit (d.symm (f (a i) * f (x i)))).card := by
@@ -284,16 +274,8 @@ private theorem jacobi_zero_sum_of_three_coprime (n k : ℕ) (hn : Odd n) (hsf :
   choose r hr hr2 using hr
   let v (i : Fin k) := e.symm ((r i) ^ 2, 1)
   have hv (i : Fin k) : v i ∈ jacobiOneSet (q * m) := square_crt_kernel q m hn hp hcop (r i) (hr i)
-  have hvg (i : Fin k) : g (v i) = 1 := by
-    have h := e.apply_symm_apply ((r i) ^ 2, 1)
-    change e.toRingHom (v i) = _ at h
-    rw [he] at h
-    exact congrArg Prod.snd h
-  have hvf (i : Fin k) : f (v i) = (r i) ^ 2 := by
-    have h := e.apply_symm_apply ((r i) ^ 2, 1)
-    change e.toRingHom (v i) = _ at h
-    rw [he] at h
-    exact congrArg Prod.fst h
+  have hvg (i : Fin k) : g (v i) = 1 := (crt_symm_coordinates hcop ((r i) ^ 2) 1).2
+  have hvf (i : Fin k) : f (v i) = (r i) ^ 2 := (crt_symm_coordinates hcop ((r i) ^ 2) 1).1
   refine ⟨fun i => a i * v i, ?_, e.injective ?_⟩
   · intro i
     refine ⟨(ha i).1.mul (hv i).1, ?_⟩
@@ -332,7 +314,7 @@ private theorem consecutive_lift_of_zero_coordinate (p m k : ℕ) (hn : p * m �
   have : NeZero (p * m) := ⟨hn⟩
   obtain ⟨J, hJ, hI, b, hb, hz⟩ := h
   let e : Fin J.card ≃ J := J.equivFin.symm
-  have hreindex (f : Fin k → ZMod m) : ∑ i, f (e i) = ∑ i ∈ J, f i :=
+  have hreindex {d : ℕ} (f : Fin k → ZMod d) : ∑ i, f (e i) = ∑ i ∈ J, f i :=
     (e.sum_comp (fun j => f j)).trans (Finset.sum_coe_sort J f)
   have hdiv (i : Fin J.card) : (p : ZMod (p * m)) ∣ x (e i) := by
     have hxi := hx (e i)
@@ -348,9 +330,7 @@ private theorem consecutive_lift_of_zero_coordinate (p m k : ℕ) (hn : p * m �
   refine ⟨J, hJ, hI, w, ?_, ?_⟩
   · intro i hi
     simpa only [w, dite_eq_left hi] using ha (e.symm ⟨i, hi⟩)
-  · have hreindex' (f : Fin k → ZMod (p * m)) : ∑ i, f (e i) = ∑ i ∈ J, f i :=
-      (e.sum_comp (fun j => f j)).trans (Finset.sum_coe_sort J f)
-    rw [← hreindex']
+  · rw [← hreindex]
     simpa only [hw] using hsum
 
 private theorem consecutive_of_embedding (n k l : ℕ) (A : Set (ZMod n))
@@ -395,6 +375,46 @@ private theorem half_without_nonzero (p l : ℕ) (y : Fin (l + l) → ZMod p)
     have := i.isLt
     omega
 
+private theorem two_pow_cardFactors_prime_mul {p m : ℕ} (hp : p.Prime) (hm : m ≠ 0) :
+    2 ^ Ω (p * m) = 2 * 2 ^ Ω m := by
+  rw [ArithmeticFunction.cardFactors_mul hp.ne_zero hm,
+    ArithmeticFunction.cardFactors_apply_prime hp, pow_add, pow_one]
+
+open scoped Classical in
+private theorem consecutive_of_sparse_coordinate (n : ℕ) (hn : Odd n) (hsf : Squarefree n)
+    (x : Fin (2 ^ Ω n) → ZMod n)
+    (h2 : ¬ ∀ p : n.primeFactors,
+      2 ≤ (Finset.univ.filter fun i => IsUnit (squarefree_crt n hsf (x i) p)).card)
+    (ih : ∀ m < n, Odd m → Squarefree m →
+      2 ^ Ω m ∈ weightedConsecutiveDefiningSet m {z : ZMod m | IsUnit z}) :
+    HasConsecutiveWeightedZeroSumSubseq (jacobiOneSet n) x := by
+  classical
+  push Not at h2
+  obtain ⟨p, hp⟩ := h2
+  have hP := Nat.prime_of_mem_primeFactors p.property
+  have hpn := Nat.dvd_of_mem_primeFactors p.property
+  have hs : (Finset.univ.filter fun i => ZMod.castHom hpn (ZMod p) (x i) ≠ 0).card ≤ 1 := by
+    have : Fact (p : ℕ).Prime := ⟨hP⟩
+    apply le_trans (Finset.card_le_card ?_) (Nat.le_of_lt_succ hp)
+    intro i hi
+    simpa only [Finset.mem_filter, squarefree_crt_apply, isUnit_iff_ne_zero] using hi
+  generalize hpv : (p : ℕ) = q at hP hpn hs
+  clear p hp hpv
+  obtain ⟨m, rfl⟩ := hpn
+  have hmo := (Nat.odd_mul.mp hn).2
+  have hcop := Nat.coprime_of_squarefree_mul hsf
+  have hU := ih m (by nlinarith [hP.two_le, hmo.pos]) hmo
+    (hsf.squarefree_of_dvd (dvd_mul_left m q))
+  revert hs x
+  rw [two_pow_cardFactors_prime_mul hP hmo.pos.ne', two_mul]
+  intro x hs
+  obtain ⟨e, he, hI, hex⟩ := half_without_nonzero q (2 ^ Ω m)
+    (fun i => ZMod.castHom (dvd_mul_right q m) (ZMod q) (x i)) hs
+  apply consecutive_of_embedding (q * m) _ _ _ x e he hI
+  exact consecutive_lift_of_zero_coordinate q m _ hn.pos.ne' hcop (fun i => x (e i)) hex _
+    (fun y hy => units_subset_image_jacobi_kernel q m hn hP.prime.not_isSquare hcop y hy)
+    (hU.2 _)
+
 private theorem unit_consecutive_upper (n : ℕ) (hn : Odd n) (hsf : Squarefree n) :
     2 ^ Ω n ∈ weightedConsecutiveDefiningSet n {z : ZMod n | IsUnit z} := by
   classical
@@ -409,53 +429,8 @@ private theorem unit_consecutive_upper (n : ℕ) (hn : Odd n) (hsf : Squarefree 
           2 ≤ (Finset.univ.filter fun i => IsUnit (squarefree_crt n hsf (x i) p)).card
       · exact consecutive_of_full_zero_sum n _ (pow_pos (by decide) _) _ x
           (unit_zero_sum_of_counts n _ hn hsf x h2)
-      · push Not at h2
-        obtain ⟨p, hp⟩ := h2
-        have hP := Nat.prime_of_mem_primeFactors p.property
-        have hpn := Nat.dvd_of_mem_primeFactors p.property
-        have hs : (Finset.univ.filter fun i =>
-            IsUnit (ZMod.castHom hpn (ZMod p) (x i))).card ≤ 1 := by
-          have hle : (Finset.univ.filter fun i =>
-              IsUnit (squarefree_crt n hsf (x i) p)).card ≤ 1 := by omega
-          convert hle using 1
-          congr 1
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, squarefree_crt_apply]
-        generalize hpv : (p : ℕ) = q at hP hpn hs
-        clear p hp hpv
-        obtain ⟨m, rfl⟩ := hpn
-        have hmo := (Nat.odd_mul.mp hn).2
-        have hmsf := hsf.squarefree_of_dvd (dvd_mul_left m q)
-        have hcop := Nat.coprime_of_squarefree_mul hsf
-        have hmLt : m < q * m := by nlinarith [hP.two_le, hmo.pos]
-        have hU := ih m hmLt hmo hmsf
-        have hlen : 2 ^ Ω (q * m) = 2 ^ Ω m + 2 ^ Ω m := by
-          rw [ArithmeticFunction.cardFactors_mul hP.ne_zero hmo.pos.ne',
-            ArithmeticFunction.cardFactors_apply_prime hP, pow_add, pow_one]
-          omega
-        revert hs x
-        rw [hlen]
-        intro x hs
-        let l := 2 ^ Ω m
-        let f := ZMod.castHom (dvd_mul_right q m) (ZMod q)
-        let g := ZMod.castHom (dvd_mul_left m q) (ZMod m)
-        have : Fact q.Prime := ⟨hP⟩
-        have hs' : (Finset.univ.filter fun i => f (x i) ≠ 0).card ≤ 1 := by
-          convert hs using 1
-          congr 1
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, isUnit_iff_ne_zero, f]
-        obtain ⟨e, he, hI, hex⟩ := half_without_nonzero q l (fun i => f (x i)) hs'
-        have hA : {z : ZMod m | IsUnit z} ⊆ g '' {z : ZMod (q * m) | IsUnit z} := by
-          rintro y hy
-          have : NeZero (q * m) := ⟨hn.pos.ne'⟩
-          obtain ⟨v, hv⟩ := ZMod.unitsMap_surjective (dvd_mul_left m q) hy.unit
-          refine ⟨v, v.isUnit, ?_⟩
-          dsimp only [g]
-          rw [ZMod.castHom_apply, ← ZMod.unitsMap_val (dvd_mul_left m q), hv, hy.unit_spec]
-        apply consecutive_of_embedding (q * m) _ l _ x e he hI
-        exact consecutive_lift_of_zero_coordinate q m l hn.pos.ne' hcop (fun i => x (e i)) hex _ hA
-          (hU.2 (fun i => g (x (e i))))
+      · obtain ⟨J, hJ, hI, a, ha, hz⟩ := consecutive_of_sparse_coordinate n hn hsf x h2 ih
+        exact ⟨J, hJ, hI, a, fun i hi => (ha i hi).1, hz⟩
 
 open scoped Classical in
 private theorem zero_term_of_two_units (n k : ℕ) (hsf : Squarefree n) (hk : 3 ≤ k)
@@ -479,16 +454,11 @@ private theorem zero_term_of_two_units (n k : ℕ) (hsf : Squarefree n) (hk : 3 
   apply not_ne_iff.mp
   intro hwp
   let J := Finset.univ.filter fun i => IsUnit (squarefree_crt n hsf (x i) p)
-  have hsub : {u, v} ⊆ J := by
-    intro i hi
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-    rcases hi with rfl | rfl
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-        ((Finset.mem_filter.mp hu).2.map (squarefree_crt n hsf)).map
-          (Pi.evalRingHom (fun p : n.primeFactors => ZMod (p : ℕ)) p)⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-        ((Finset.mem_filter.mp hv).2.map (squarefree_crt n hsf)).map
-          (Pi.evalRingHom (fun p : n.primeFactors => ZMod (p : ℕ)) p)⟩
+  have unit_mem {i : Fin k} (hi : IsUnit (x i)) : i ∈ J :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, Pi.isUnit_iff.mp (hi.map (squarefree_crt n hsf)) p⟩
+  have hsub : {u, v} ⊆ J :=
+    Finset.insert_subset (unit_mem (Finset.mem_filter.mp hu).2)
+      (Finset.singleton_subset_iff.mpr (unit_mem (Finset.mem_filter.mp hv).2))
   have hlt : J.card < 3 := by
     convert h3 p using 1
     congr 1
@@ -527,52 +497,7 @@ private theorem jacobi_consecutive_upper (n : ℕ) (hn : Odd n) (hsf : Squarefre
           obtain ⟨i, hi⟩ := zero_term_of_two_units n _ hsf hk x h1 h3
           exact hasConsecutiveWeightedZeroSumSubseq_iff.mpr
             ⟨i, i, le_rfl, fun _ => 1, fun _ _ => jacobi_one_mem n hn, by simp [hi]⟩
-    · push Not at h2
-      obtain ⟨p, hp⟩ := h2
-      have hP := Nat.prime_of_mem_primeFactors p.property
-      have hpn := Nat.dvd_of_mem_primeFactors p.property
-      have hs : (Finset.univ.filter fun i =>
-          IsUnit (ZMod.castHom hpn (ZMod p) (x i))).card ≤ 1 := by
-        have hle : (Finset.univ.filter fun i =>
-            IsUnit (squarefree_crt n hsf (x i) p)).card ≤ 1 := by omega
-        convert hle using 1
-        congr 1
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, squarefree_crt_apply]
-      generalize hpv : (p : ℕ) = q at hP hpn hs
-      clear p hp hpv h7
-      obtain ⟨m, rfl⟩ := hpn
-      have hmo := (Nat.odd_mul.mp hn).2
-      have hmsf := hsf.squarefree_of_dvd (dvd_mul_left m q)
-      have hcop := Nat.coprime_of_squarefree_mul hsf
-      have hU := unit_consecutive_upper m hmo hmsf
-      have hlen : 2 ^ Ω (q * m) = 2 ^ Ω m + 2 ^ Ω m := by
-        rw [ArithmeticFunction.cardFactors_mul hP.ne_zero hmo.pos.ne',
-          ArithmeticFunction.cardFactors_apply_prime hP, pow_add, pow_one]
-        omega
-      revert hs x
-      rw [hlen]
-      intro x hs
-      let l := 2 ^ Ω m
-      let f := ZMod.castHom (dvd_mul_right q m) (ZMod q)
-      let g := ZMod.castHom (dvd_mul_left m q) (ZMod m)
-      have : Fact q.Prime := ⟨hP⟩
-      have hs' : (Finset.univ.filter fun i => f (x i) ≠ 0).card ≤ 1 := by
-        convert hs using 1
-        congr 1
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, isUnit_iff_ne_zero, f]
-      obtain ⟨e, he, hI, hex⟩ := half_without_nonzero q l (fun i => f (x i)) hs'
-      have hqnsq : ¬ IsSquare q := by
-        rintro ⟨t, ht⟩
-        have ht1 : t = 1 := Nat.isUnit_iff.mp (hP.squarefree t (by rw [ht]))
-        exact hP.ne_one (by simpa only [ht1, one_mul] using ht)
-      have hA : {z : ZMod m | IsUnit z} ⊆ g '' jacobiOneSet (q * m) := by
-        rintro y hy
-        exact units_subset_image_jacobi_kernel q m hn hqnsq hcop y hy
-      apply consecutive_of_embedding (q * m) _ l _ x e he hI
-      exact consecutive_lift_of_zero_coordinate q m l hn.pos.ne' hcop (fun i => x (e i)) hex _ hA
-        (hU.2 (fun i => g (x (e i))))
+    · exact consecutive_of_sparse_coordinate n hn hsf x h2 (fun m _ => unit_consecutive_upper m)
 
 private theorem unit_consecutive_prime (p : ℕ) (hp : p.Prime) (ho : Odd p) :
     IsLeast (weightedConsecutiveDefiningSet p {z : ZMod p | IsUnit z}) 2 := by
@@ -641,10 +566,7 @@ private theorem unit_consecutive_constant (n : ℕ) (hn : Odd n) (hsf : Squarefr
             exact (Prod.isUnit_iff.mpr (hb i hi)).map e.symm
           · change ∑ i ∈ Finset.Icc s t, b i * e (y i) = 0 at hz
             simpa only [map_sum, map_mul, e.symm_apply_apply, map_zero] using congrArg e.symm hz
-      have hpow : 2 ^ Ω (p * m) = 2 * 2 ^ Ω m := by
-        rw [ArithmeticFunction.cardFactors_mul hp.ne_zero hmo.pos.ne',
-          ArithmeticFunction.cardFactors_apply_prime hp, pow_add, pow_one]
-      rw [hpow]
+      rw [two_pow_cardFactors_prime_mul hp hmo.pos.ne']
       exact hprod.trans (hmin.2 hk)
 
 /-- **Consecutive constant for the weights of Jacobi symbol one.** For a

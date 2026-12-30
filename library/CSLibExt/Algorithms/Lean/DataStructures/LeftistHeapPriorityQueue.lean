@@ -58,10 +58,6 @@ def extractMin {α : Type u} [LinearOrder α] : LHeap α → Option (α × LHeap
 theorem findMin?_eq_none_iff {α : Type u} {h : LHeap α} : findMin? h = none ↔ h = .E := by
   cases h <;> simp [findMin?]
 
-theorem insert_mset {α : Type u} [LinearOrder α] (h : LHeap α) (x : α) :
-    mset_tree (insert h x) = {x} + mset_tree h := by
-  simp only [insert, mset_merge, mset_singleton]
-
 theorem heap_insert {α : Type u} [LinearOrder α] {h : LHeap α} (hh : heap h) (x : α) :
     heap (insert h x) := by
   simp only [insert]

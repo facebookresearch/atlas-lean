@@ -1,29 +1,32 @@
 # Littlewood–Paley dyadic projections and square function
 
-The Littlewood–Paley decomposition resolves a function on $\mathbb{R}^d$ into smooth dyadic frequency shells $\dot{P}_j f$ supported in annuli of radius $2^j$, together with its associated quadratic square function $Sf$.
+The Littlewood–Paley decomposition separates a Schwartz function $f$ into pieces $\dot{P}_j f$ whose Fourier transforms are supported in dyadic annuli. The square function combines their magnitudes pointwise.
 
-Fix a dimension $d \ge 1$ and the Fourier transform convention
+Fix an integer $d \ge 1$ and use the Fourier transform convention
 
 $$\widehat{f}(\xi) = \int_{\mathbb{R}^d} f(x) e^{-2\pi i x \cdot \xi}\,dx$$
 
-for Schwartz functions $f \in \mathcal{S}(\mathbb{R}^d)$. Choose a radial smooth function $\varphi \in C_c^\infty(\mathbb{R}^d; [0, 1])$ supported in the closed annulus $\{\xi \in \mathbb{R}^d : 1/2 \le |\xi| \le 2\}$ such that
+for complex-valued Schwartz functions $f \in \mathcal{S}(\mathbb{R}^d)$, with Lebesgue measure. Choose a radial smooth function $\varphi \in C_c^\infty(\mathbb{R}^d; [0, 1])$ supported in the closed annulus $\{\xi \in \mathbb{R}^d : 1/2 \le |\xi| \le 2\}$ such that
 
 $$\sum_{j \in \mathbb{Z}} \varphi(2^{-j}\xi) = 1 \qquad \text{for every } \xi \in \mathbb{R}^d \setminus \{0\}.$$
 
-For each integer $j \in \mathbb{Z}$, the homogeneous Littlewood–Paley projection $\dot{P}_j : \mathcal{S}(\mathbb{R}^d) \to \mathcal{S}(\mathbb{R}^d)$ is defined by $\widehat{\dot{P}_j f}(\xi) = \varphi(2^{-j}\xi)\widehat{f}(\xi)$. Setting $\psi(\xi) = 1 - \sum_{j \ge 1} \varphi(2^{-j}\xi)$ (with $\psi(0) = 1$, supported in $|\xi| \le 2$) defines the inhomogeneous low-frequency projection $P_{\le 0}$ via $\widehat{P_{\le 0} f} = \psi \widehat{f}$, yielding the identity $f = P_{\le 0} f + \sum_{j \ge 1} \dot{P}_j f$ in $\mathcal{S}(\mathbb{R}^d)$.
+Set
 
-The homogeneous Littlewood–Paley square function of $f \in \mathcal{S}(\mathbb{R}^d)$ is the measurable nonnegative function
+$$\psi(\xi) = 1 - \sum_{j \ge 1} \varphi(2^{-j}\xi).$$
 
-$$Sf(x) = \left( \sum_{j \in \mathbb{Z}} |\dot{P}_j f(x)|^2 \right)^{1/2}, \qquad x \in \mathbb{R}^d.$$
+Then $\psi(0) = 1$ and $\psi$ vanishes for $|\xi| > 2$. There are homogeneous projections $\dot{P}_j$ for $j \in \mathbb{Z}$ and a low-frequency projection $P_{\le 0}$, all mapping $\mathcal{S}(\mathbb{R}^d)$ to itself, given by
 
-## Depends on
+$$\widehat{\dot{P}_j f}(\xi) = \varphi(2^{-j}\xi)\widehat{f}(\xi), \qquad \widehat{P_{\le 0} f}(\xi) = \psi(\xi)\widehat{f}(\xi).$$
 
-- [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md)
-- [Fourier inversion formula](../fourier-transform/fourier-inv-fourier-eq.md)
+For every such $f$, the partial sums converge in the Schwartz topology:
 
-## Proof depends on
+$$P_{\le 0} f + \sum_{j=1}^N \dot{P}_j f \longrightarrow f \qquad (N \to \infty).$$
 
-None.
+The series under the square root converges at every $x \in \mathbb{R}^d$, and the homogeneous Littlewood–Paley square function
+
+$$Sf(x) = \left( \sum_{j \in \mathbb{Z}} |\dot{P}_j f(x)|^2 \right)^{1/2}$$
+
+is measurable and nonnegative.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/modular-iff-upper-and-lower-semimodular.md"}], "id": "af_818a0a84d050a0b5d6c29af7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isModularLattice_iff_upper_and_lower"}}]}

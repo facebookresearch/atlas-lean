@@ -225,42 +225,30 @@ private theorem evalM_mswap {R : Type*} [CommRing R] (L : List Mono) (u v : R) :
     rw [evalM_cons, evalM_cons, ih]
     ring
 
--- Formal partials are complex derivatives.
-private theorem hasDerivAt_evalM_fst (L : List Mono) (u v : ℂ) :
-    HasDerivAt (fun x => evalM L x v) (evalM (dU L) u v) u := by
+/-- **Chain rule for a monomial list along a complex curve.** If $A' = a$ and $B' = b$ at $z$,
+then $\frac{d}{dz} L(A, B) = L_u(A, B)\,a + L_v(A, B)\,b$ at $z$. -/
+theorem hasDerivAt_evalM_comp (L : List Mono) {A B : ℂ → ℂ} {a b z : ℂ}
+    (hA : HasDerivAt A a z) (hB : HasDerivAt B b z) :
+    HasDerivAt (fun x => evalM L (A x) (B x))
+      (evalM (dU L) (A z) (B z) * a + evalM (dV L) (A z) (B z) * b) z := by
   induction L with
-  | nil => simpa [evalM, dU] using hasDerivAt_const u (0 : ℂ)
+  | nil => simpa [evalM, dU, dV] using hasDerivAt_const z (0 : ℂ)
   | cons m L ih =>
     obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun x => (c : ℂ) * x ^ i * v ^ j)
-        ((c : ℂ) * (i * u ^ (i - 1)) * v ^ j) u :=
-      ((hasDerivAt_pow i u).const_mul (c : ℂ)).mul_const _
-    have hf : (fun x => evalM ((c, i, j) :: L) x v) =
-        (fun x => (c : ℂ) * x ^ i * v ^ j) + fun x => evalM L x v := by
+    have h1 : HasDerivAt (fun x => (c : ℂ) * A x ^ i * B x ^ j)
+        ((c : ℂ) * (i * A z ^ (i - 1) * a) * B z ^ j +
+          (c : ℂ) * A z ^ i * (j * B z ^ (j - 1) * b)) z :=
+      ((hA.pow i).const_mul (c : ℂ)).mul (hB.pow j)
+    have hf : (fun x => evalM ((c, i, j) :: L) (A x) (B x)) =
+        (fun x => (c : ℂ) * A x ^ i * B x ^ j) + fun x => evalM L (A x) (B x) := by
       funext x; simp [evalM_cons]
     rw [hf]
     convert h1.add ih using 1
     have hU : dU ((c, i, j) :: L) = (c * i, i - 1, j) :: dU L := rfl
-    rw [hU, evalM_cons]
-    push_cast; ring
-
-private theorem hasDerivAt_evalM_snd (L : List Mono) (u v : ℂ) :
-    HasDerivAt (fun y => evalM L u y) (evalM (dV L) u v) v := by
-  induction L with
-  | nil => simpa [evalM, dV] using hasDerivAt_const v (0 : ℂ)
-  | cons m L ih =>
-    obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun y => (c : ℂ) * u ^ i * y ^ j)
-        ((c : ℂ) * u ^ i * (j * v ^ (j - 1))) v :=
-      (hasDerivAt_pow j v).const_mul _
-    have hf : (fun y => evalM ((c, i, j) :: L) u y) =
-        (fun y => (c : ℂ) * u ^ i * y ^ j) + fun y => evalM L u y := by
-      funext y; simp [evalM_cons]
-    rw [hf]
-    convert h1.add ih using 1
     have hV : dV ((c, i, j) :: L) = (c * j, i, j - 1) :: dV L := rfl
-    rw [hV, evalM_cons]
-    push_cast; ring
+    rw [hU, hV, evalM_cons, evalM_cons]
+    push_cast
+    ring
 
 /-! ### Main statements -/
 
@@ -289,12 +277,12 @@ theorem P41_neg {R : Type*} [CommRing R] (u v : R) : P41 (-u) (-v) = P41 u v := 
 
 /-- **The partial derivative of `P` in $u$.** `P41u` is the complex partial derivative
 $\partial P/\partial u$. -/
-theorem hasDerivAt_P41_fst (u v : ℂ) : HasDerivAt (fun x => P41 x v) (P41u u v) u :=
-  hasDerivAt_evalM_fst Pmonos u v
+theorem hasDerivAt_P41_fst (u v : ℂ) : HasDerivAt (fun x => P41 x v) (P41u u v) u := by
+  simpa [P41, P41u] using hasDerivAt_evalM_comp Pmonos (hasDerivAt_id u) (hasDerivAt_const u v)
 
 /-- **The partial derivative of `P` in $v$.** `P41v` is the complex partial derivative
 $\partial P/\partial v$. -/
-theorem hasDerivAt_P41_snd (u v : ℂ) : HasDerivAt (fun y => P41 u y) (P41v u v) v :=
-  hasDerivAt_evalM_snd Pmonos u v
+theorem hasDerivAt_P41_snd (u v : ℂ) : HasDerivAt (fun y => P41 u y) (P41v u v) v := by
+  simpa [P41, P41v] using hasDerivAt_evalM_comp Pmonos (hasDerivAt_const v u) (hasDerivAt_id v)
 
 end MathlibExt.Analysis.Ramanujan.Chudnovsky

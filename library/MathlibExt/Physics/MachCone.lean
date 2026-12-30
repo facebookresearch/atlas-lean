@@ -138,78 +138,17 @@ private lemma isClosed_cone (t : ℝ) :
   rw [heq]
   exact h1.inter h2
 
-private lemma exists_outside_of_vertex (ε : ℝ) (hε : 0 < ε) :
-    ∃ q : EuclideanSpace ℝ (Fin 3), 0 < q 0 ∧ dist q 0 < ε := by
-  refine ⟨WithLp.toLp 2 ![ε / 2, 0, 0], ?_, ?_⟩
-  · have hq : (WithLp.toLp 2 ![ε / 2, 0, 0] : EuclideanSpace ℝ (Fin 3)) 0 = ε / 2 := rfl
-    rw [hq]
-    linarith
-  · rw [← Metric.mem_ball]
-    have hmem : (WithLp.toLp 2 ![ε / 2, 0, 0] : EuclideanSpace ℝ (Fin 3)) ∈ Metric.ball 0 ε ↔
-        ∑ i, ((WithLp.toLp 2 ![ε / 2, 0, 0] : EuclideanSpace ℝ (Fin 3)) i) ^ 2 < ε ^ 2 := by
-      rw [EuclideanSpace.ball_zero_eq _ hε.le]
-      rfl
-    rw [hmem, Fin.sum_univ_three]
-    simp only [show (![ε / 2, 0, 0] : Fin 3 → ℝ) 0 = ε / 2 from rfl,
-      show (![ε / 2, 0, 0] : Fin 3 → ℝ) 1 = 0 from rfl,
-      show (![ε / 2, 0, 0] : Fin 3 → ℝ) 2 = 0 from rfl]
-    nlinarith [hε, sq_nonneg ε]
-
 private lemma exists_outside_of_cone (p : EuclideanSpace ℝ (Fin 3)) (t : ℝ) (ht : 0 < t)
-    (hx : p 0 < 0) (hρ : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * t)
-    (ε : ℝ) (hε : 0 < ε) :
+    (hρ : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * t) (ε : ℝ) (hε : 0 < ε) :
     ∃ q : EuclideanSpace ℝ (Fin 3),
       -q 0 * t < Real.sqrt (q 1 ^ 2 + q 2 ^ 2) ∧ dist q p < ε := by
-  have hρpos : 0 < Real.sqrt (p 1 ^ 2 + p 2 ^ 2) := by
-    rw [hρ]
-    apply mul_pos (by linarith) ht
-  set ρ := Real.sqrt (p 1 ^ 2 + p 2 ^ 2) with hρdef
-  set δ := ε / (2 * ρ) with hδdef
-  have hδ : 0 < δ := by
-    rw [hδdef]
-    apply div_pos hε
-    apply mul_pos (by norm_num) hρpos
-  refine ⟨WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2], ?_, ?_⟩
-  · have hq0 : (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) 0 = p 0 := rfl
-    have hq1 : (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) 1 = (1 + δ) * p 1 := rfl
-    have hq2 : (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) 2 = (1 + δ) * p 2 := rfl
-    rw [hq0, hq1, hq2]
-    have hscale : ((1 + δ) * p 1) ^ 2 + ((1 + δ) * p 2) ^ 2
-        = (1 + δ) ^ 2 * (p 1 ^ 2 + p 2 ^ 2) := by ring
-    rw [hscale, Real.sqrt_mul (sq_nonneg (1 + δ)), Real.sqrt_sq_eq_abs,
-      abs_of_pos (by linarith : 0 < 1 + δ)]
-    rw [← hρdef, hρ]
-    nlinarith [hδ, hρpos]
-  · have hρ2 : ρ ^ 2 = p 1 ^ 2 + p 2 ^ 2 := by
-      rw [hρdef, Real.sq_sqrt (show 0 ≤ p 1 ^ 2 + p 2 ^ 2 by positivity)]
-    have hdist2 : dist (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) p ^ 2 = (δ * ρ) ^ 2 := by
-      rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
-      simp only [dist_eq_norm, Real.norm_eq_abs, sq_abs]
-      have e0 : (![p 0, (1 + δ) * p 1, (1 + δ) * p 2] : Fin 3 → ℝ) 0 - p 0 = 0 := by simp
-      have e1 : (![p 0, (1 + δ) * p 1, (1 + δ) * p 2] : Fin 3 → ℝ) 1 - p 1 = δ * p 1 := by
-        simp
-        ring
-      have e2 : (![p 0, (1 + δ) * p 1, (1 + δ) * p 2] : Fin 3 → ℝ) 2 - p 2 = δ * p 2 := by
-        simp
-        ring
-      rw [e0, e1, e2]
-      have hrw : (δ * ρ) ^ 2 = δ ^ 2 * (p 1 ^ 2 + p 2 ^ 2) := by rw [mul_pow, hρ2]
-      rw [hrw]
-      ring
-    have hdist : 0 ≤ dist (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) p := dist_nonneg
-    have hr : 0 ≤ δ * ρ := by positivity
-    have heq : dist (WithLp.toLp 2 ![p 0, (1 + δ) * p 1, (1 + δ) * p 2] :
-        EuclideanSpace ℝ (Fin 3)) p = δ * ρ :=
-      (pow_left_inj₀ hdist hr two_ne_zero).mp hdist2
-    rw [heq, hδdef]
-    have hρne : ρ ≠ 0 := ne_of_gt hρpos
-    field_simp
-    linarith [hε, hρpos]
+  -- Increasing only the x-coordinate keeps the radius fixed, even at the vertex.
+  refine ⟨p + PiLp.single 2 0 (ε / 2), ?_, ?_⟩
+  · simpa [PiLp.single_apply, hρ] using
+      mul_lt_mul_of_pos_right (neg_lt_neg (lt_add_of_pos_right (p 0) (half_pos hε))) ht
+  · rw [dist_eq_norm, add_sub_cancel_left, PiLp.norm_single, Real.norm_eq_abs,
+      abs_of_pos (half_pos hε)]
+    exact half_lt_self hε
 
 private lemma frontier_cone (t : ℝ) (ht : 0 < t) :
     frontier {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t}
@@ -264,27 +203,8 @@ private lemma frontier_cone (t : ℝ) (ht : 0 < t) :
     · exact ⟨hp0le, le_of_eq hpρeq⟩
     · rw [Metric.mem_closure_iff]
       intro ε hε
-      by_cases hx0 : p 0 = 0
-      · have hρ0 : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = 0 := by
-          rw [hpρeq, hx0, neg_zero, zero_mul]
-        have hp0 : p = 0 := eq_zero_of_rho p hx0 hρ0
-        obtain ⟨q, hq0pos, hqdist⟩ := exists_outside_of_vertex ε hε
-        refine ⟨q, ?_, ?_⟩
-        · rw [mem_compl_iff]
-          intro hqmem
-          obtain ⟨hqle, -⟩ := hqmem
-          linarith [hqle, hq0pos]
-        · rw [hp0, dist_comm]
-          exact hqdist
-      · have hlt0 : p 0 < 0 := lt_of_le_of_ne hp0le hx0
-        obtain ⟨q, hqlt, hqdist⟩ := exists_outside_of_cone p t ht hlt0 hpρeq ε hε
-        refine ⟨q, ?_, ?_⟩
-        · rw [mem_compl_iff]
-          intro hqmem
-          obtain ⟨-, hqle⟩ := hqmem
-          linarith [hqle, hqlt]
-        · rw [dist_comm]
-          exact hqdist
+      obtain ⟨q, hqlt, hqdist⟩ := exists_outside_of_cone p t ht hpρeq ε hε
+      exact ⟨q, fun hq => hqlt.not_ge hq.2, (dist_comm p q).trans_lt hqdist⟩
 
 private lemma sphere_subset_cone (c v s t : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
     (hs : 0 < s) (ht : 0 < t) (ht2 : t ^ 2 = c ^ 2 / (v ^ 2 - c ^ 2))

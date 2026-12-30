@@ -397,14 +397,10 @@ private noncomputable def kapSotSub (S : StarSubalgebra ℂ (H →L[ℂ] H)) :
     (ContinuousLinearMap.toUniformConvergenceCLM (RingHom.id ℂ) H
       {s : Set H | Finite s}).symm.toLinearMap
 
-private theorem kapSotSub_mem {S : StarSubalgebra ℂ (H →L[ℂ] H)}
-    {p : H →Lₚₜ[ℂ] H} : p ∈ kapSotSub S ↔ toBounded p ∈ ↑S :=
-  Submodule.mem_comap
-
 private theorem kapSotSub_coe (S : StarSubalgebra ℂ (H →L[ℂ] H)) :
     ↑(kapSotSub S) = {p : H →Lₚₜ[ℂ] H | toBounded p ∈ ↑S} := by
   ext p
-  exact kapSotSub_mem
+  exact Submodule.mem_comap
 
 /-- The preimage set is convex. -/
 private theorem kapSotConvex (S : StarSubalgebra ℂ (H →L[ℂ] H)) :

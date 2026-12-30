@@ -292,20 +292,20 @@ end Singleton
 
 section CriticalLimit
 
+omit [DecidableEq V] in
+private theorem degree_ne_zero_of_card (hG : G.Connected) (hV : 2 ≤ Fintype.card V) (v : V) :
+    G.degree v ≠ 0 := by
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hV
+  exact (hG.preconnected.degree_pos_of_nontrivial v).ne'
+
 -- On a connected graph with at least two vertices, a single mutant under Bernoulli proliferation
 -- with `p < 1` fixes less often than under the Moran process, for every large `r`.
 private theorem eventually_meanFixationProb_bernoulli_lt (hG : G.Connected)
     (hV : 2 ≤ Fintype.card V) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
     ∀ᶠ r in atTop, meanFixationProb (bernoulliMatrix G r p) <
       Domains.Biology.Ecology.BirthDeathMoran.fixationProb G (fun _ => r) (fun _ => 1) := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨u, w, huw⟩ : ∃ u w : V, u ≠ w := by
-    by_contra hc
-    push Not at hc
-    have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr hc
-    omega
-  have : Nontrivial V := nontrivial_of_ne u w huw
-  have hdeg0 : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
+  have : Nonempty V := hG.nonempty
+  have hdeg0 := degree_ne_zero_of_card hG hV
   set c : ℝ := (Fintype.card V : ℝ) with hc
   have hc0 : 0 < c := by rw [hc]; exact_mod_cast Fintype.card_pos
   have hdeg : ∀ x y, G.Adj x y → (G.degree y : ℝ) ≤ c * G.degree x := fun x y _ => by
@@ -371,16 +371,12 @@ private theorem eventually_meanFixationProb_bernoulli_lt (hG : G.Connected)
 private theorem meanFixationProb_bernoulli_le (hG : G.Connected) (hV : 2 ≤ Fintype.card V) {r : ℝ}
     (hr : 0 < r) {p p' : ℝ} (hp' : 0 ≤ p') (hpp : p' ≤ p) (hp : p ≤ 1) :
     meanFixationProb (bernoulliMatrix G r p') ≤ meanFixationProb (bernoulliMatrix G r p) := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hV
   rcases hpp.lt_or_eq with hlt | heq
-  · have hsingle : ∀ v : V, ({v} : Finset V) ≠ univ := fun v h => by
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega
-    have hN : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
+  · have hN : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
     unfold meanFixationProb
     exact div_le_div_of_nonneg_right (sum_le_sum fun v _ =>
-      (fixationProbFrom_bernoulli_lt hG hr (hsingle v) hp' hlt hp).le) hN.le
+      (fixationProbFrom_bernoulli_lt hG hr (singleton_ne_univ v) hp' hlt hp).le) hN.le
   · rw [heq]
 
 /-- **The critical proliferation parameter tends to `1`.** Let `G` be a connected finite simple
@@ -430,15 +426,13 @@ private theorem continuous_bernoulliKernel (v : V) (A : Finset V) :
 -- The mean absorption time of a good chain is at least `1`.
 private theorem one_le_meanAbsorptionTime [Nonempty V] (hV : 2 ≤ Fintype.card V)
     {P : Matrix (Finset V) (Finset V) ℝ} (hP : IsGood P) : 1 ≤ meanAbsorptionTime P := by
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hV
   have hN : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
   unfold meanAbsorptionTime
   rw [le_div_iff₀ hN, one_mul]
   calc (Fintype.card V : ℝ) = ∑ _v : V, (1 : ℝ) := by simp
     _ ≤ ∑ v, absorptionTime P {v} := sum_le_sum fun v _ => one_le_absorptionTime hP
-        (singleton_ne_empty v) (fun h => by
-          have := congrArg card h
-          rw [card_singleton, card_univ] at this
-          omega)
+        (singleton_ne_empty v) (singleton_ne_univ v)
 
 -- As `r → ∞` with `p(r) → 1`, the ratios of the mean absorption times and of the mean fixation
 -- times of the Moran process and Bernoulli proliferation with parameter `p(r)` converge to the
@@ -455,14 +449,8 @@ private theorem tendsto_ratio_atTop (hG : G.Connected) (hV : 2 ≤ Fintype.card 
         meanFixationTime (bernoulliMatrix G r (pc r))) atTop
       (𝓝 (meanAbsorptionTime (redMatrix G (moranKernel G)) /
         meanAbsorptionTime (redMatrix G (bernoulliKernel G 1)))) := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨u, w, huw⟩ : ∃ u w : V, u ≠ w := by
-    by_contra hc
-    push Not at hc
-    have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr hc
-    omega
-  have : Nontrivial V := nontrivial_of_ne u w huw
-  have hdeg0 : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
+  have : Nonempty V := hG.nonempty
+  have hdeg0 := degree_ne_zero_of_card hG hV
   have hM : ∀ r, Domains.Biology.Ecology.BirthDeathMoran.transitionMatrix G (fun _ => r)
       (fun _ => 1) = transitionMatrix G (moranKernel G) r := fun r =>
     (transitionMatrix_moranKernel hdeg0 r).symm
@@ -538,6 +526,57 @@ private theorem sum_redMatrix_bernoulli_one_mul {S : Finset V} (hS : S ≠ ∅) 
   rw [sum_bernoulliKernel_mul (h := fun A => g (S ∪ A))]
   ring
 
+-- On all nonabsorbing states, the first-step equation determines the time from a singleton.
+private theorem absorptionTime_singleton_of_recurrence {P : Matrix (Finset V) (Finset V) ℝ}
+    (hP : IsGood P) (hV : 2 ≤ Fintype.card V) (v : V) {u : Finset V → ℝ}
+    (hu0 : u ∅ = 0) (huV : u univ = 0)
+    (hu : ∀ S, S ≠ ∅ → S ≠ univ → u S = 1 + ∑ T, P S T * u T) :
+    absorptionTime P {v} = u {v} := by
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hV
+  exact absorptionTime_eq_of_closed hP (C := {S | ¬(S = ∅ ∨ S = univ)})
+    (fun _ h => h) (fun _ _ _ _ => (em _).symm) hu0 huV
+    (fun S h => hu S (not_or.mp h).1 (not_or.mp h).2)
+    (fun h => h.elim (singleton_ne_empty v) (singleton_ne_univ v))
+
+private theorem meanAbsorptionTime_of_const {P : Matrix (Finset V) (Finset V) ℝ} {t : ℝ}
+    (hV : 0 < Fintype.card V) (ht : ∀ v : V, absorptionTime P {v} = t) :
+    meanAbsorptionTime P = t := by
+  have hN : (Fintype.card V : ℝ) ≠ 0 := by positivity
+  simp only [meanAbsorptionTime, ht, sum_const, card_univ, nsmul_eq_mul]
+  field_simp
+
+-- A nonisolated vertex replaces a uniformly chosen neighbour.
+private theorem sum_dispersal_mul {v : V} (hv : G.degree v ≠ 0) (g : V → ℝ) :
+    ∑ x, dispersal G v x * g x = (∑ x ∈ G.neighborFinset v, g x) / G.degree v := by
+  simp only [dispersal, hv, ↓reduceIte, ← SimpleGraph.mem_neighborFinset, ite_mul, zero_mul,
+    sum_ite_mem, univ_inter, div_eq_inv_mul, mul_sum]
+
+-- A universal vertex in S has #S - 1 neighbours in S and all remaining vertices outside S.
+private theorem sum_dispersal_universal {v : V} {S : Finset V} (hv : G.IsUniversal v)
+    (hV : 2 ≤ Fintype.card V) (hvS : v ∈ S) (a b : ℝ) :
+    ∑ x, dispersal G v x * (if x ∈ S then a else b) = ((Fintype.card V : ℝ) - 1)⁻¹ *
+      (((#S : ℝ) - 1) * a + ((Fintype.card V : ℝ) - #S) * b) := by
+  have hd := (G.degree_eq_card_sub_one v).mpr hv
+  have hd0 : G.degree v ≠ 0 := by omega
+  rw [sum_dispersal_mul hd0, (G.neighborFinset_eq_erase_univ v).mpr hv, hd,
+    sum_erase_eq_sub (mem_univ v), ite_eq_left hvS, sum_ite, filter_mem_eq_inter, univ_inter,
+    filter_notMem_eq_sdiff, ← compl_eq_univ_sdiff, sum_const, sum_const, nsmul_eq_mul,
+    nsmul_eq_mul, card_compl, Nat.cast_sub (card_le_univ S),
+    Nat.cast_sub (by omega : 1 ≤ Fintype.card V)]
+  push_cast
+  ring
+
+private theorem union_neighborFinset_of_universal {v : V} {S : Finset V} (hv : G.IsUniversal v)
+    (hvS : v ∈ S) : S ∪ G.neighborFinset v = univ := by
+  rw [(G.neighborFinset_eq_erase_univ v).mpr hv, union_erase_of_mem hvS]
+  simp
+
+omit [Fintype V] in
+-- Adding the target of a Moran step increases the count exactly when it lies outside S.
+private theorem time_after_insert (f : ℕ → ℝ) (S : Finset V) (x : V) :
+    (if S ∪ {x} = ∅ then 0 else f #(S ∪ {x})) = if x ∈ S then f #S else f (#S + 1) := by
+  rw [union_comm, ← insert_eq, ite_eq_right (insert_ne_empty _ _), card_insert_eq_ite, apply_ite f]
+
 end Red
 
 /-! ### Complete graphs -/
@@ -579,31 +618,15 @@ private theorem absorptionTime_red_moran_complete (hV : 2 ≤ Fintype.card V) (v
       ((Fintype.card V : ℝ) - 1) * (harmonic (Fintype.card V - 1) : ℝ) := by
   have : Nonempty V := ⟨v⟩
   set N := Fintype.card V with hN
-  have hdeg0 : ∀ x : V, (⊤ : SimpleGraph V).degree x ≠ 0 := fun x => by
-    rw [SimpleGraph.complete_graph_degree]
-    omega
+  have hdeg0 := degree_ne_zero_of_card (SimpleGraph.connected_top (V := V)) hV
   have hgood := redMatrix_isGood (SimpleGraph.connected_top (V := V)) (moranKernel_isKernel hdeg0)
     moranKernel_spreads
   rw [← completeTime_one N (by omega)]
-  have hmain := absorptionTime_eq_of_closed hgood (C := {T | ¬(T = ∅ ∨ T = univ)})
-    (fun S hS => hS) (fun S _ T _ => by
-      by_cases hT : T = ∅ ∨ T = univ
-      · rcases hT with h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-      · exact Or.inl hT)
+  have hmain := absorptionTime_singleton_of_recurrence hgood hV v
     (u := fun T => if T = ∅ then 0 else completeTime N #T) (by simp)
-    (by simp [completeTime, ← hN, (univ_nonempty (α := V)).ne_empty]) (fun S hS => ?_)
-    (S := {v}) (by
-      simp only [Set.mem_ofPred_eq, singleton_ne_empty, false_or]
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega)
+    (by simp [completeTime, ← hN, (univ_nonempty (α := V)).ne_empty]) (fun S hS0 hSU => ?_)
   · simpa using hmain
-  · have hS0 : S ≠ ∅ := fun h => hS (Or.inl h)
-    have hSU : S ≠ univ := fun h => hS (Or.inr h)
-    set k := #S with hk
+  · set k := #S with hk
     have hk1 : 1 ≤ k := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
     have hkN : k < N := by
       have := (card_lt_iff_ne_univ S).mpr hSU
@@ -616,54 +639,8 @@ private theorem absorptionTime_red_moran_complete (hV : 2 ≤ Fintype.card V) (v
         ((N : ℝ) - 1)⁻¹ * (((k : ℝ) - 1) * completeTime N k +
           ((N : ℝ) - k) * completeTime N (k + 1)) := by
       intro w hw
-      have hdisp : ∀ u, dispersal (⊤ : SimpleGraph V) w u =
-          if u = w then 0 else ((N : ℝ) - 1)⁻¹ := fun u => by
-        by_cases huw : u = w
-        · subst huw
-          have h0 := hdeg0 u
-          unfold dispersal
-          split_ifs <;> simp_all
-        · rw [dispersal_of_adj (G := ⊤) (by simpa using Ne.symm huw),
-            SimpleGraph.complete_graph_degree]
-          simp only [huw, ↓reduceIte]
-          rw [Nat.cast_sub (by omega)]
-          simp only [Nat.cast_one]
-          rfl
-      have hval : ∀ u, (if S ∪ {u} = ∅ then 0 else completeTime N #(S ∪ {u})) =
-          if u ∈ S then completeTime N k else completeTime N (k + 1) := fun u => by
-        have hne : S ∪ {u} ≠ ∅ := fun h => hS0 (subset_empty.mp (h ▸ subset_union_left))
-        simp only [hne, ↓reduceIte]
-        split_ifs with hu
-        · rw [union_eq_left.mpr (singleton_subset_iff.mpr hu)]
-        · rw [union_comm, ← insert_eq, card_insert_of_notMem hu]
-      simp only [hdisp, hval]
-      rw [← sum_add_sum_compl S]
-      have h1 : ∑ u ∈ S, (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-          (if u ∈ S then completeTime N k else completeTime N (k + 1)) =
-          ((k : ℝ) - 1) * (((N : ℝ) - 1)⁻¹ * completeTime N k) := by
-        have e1 : ∀ u ∈ S, (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-            (if u ∈ S then completeTime N k else completeTime N (k + 1)) =
-            (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) * completeTime N k := fun u hu => by
-          simp only [hu, ↓reduceIte]
-        rw [sum_congr rfl e1, ← sum_mul, ← add_sum_erase S _ hw]
-        simp only [↓reduceIte, zero_add]
-        have e2 : ∀ u ∈ S.erase w, (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) =
-            ((N : ℝ) - 1)⁻¹ := fun u hu => by simp only [ne_of_mem_erase hu, ↓reduceIte]
-        rw [sum_congr rfl e2, sum_const, card_erase_of_mem hw, nsmul_eq_mul, Nat.cast_sub hk1]
-        push_cast
-        ring
-      have h2 : ∑ u ∈ Sᶜ, (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-          (if u ∈ S then completeTime N k else completeTime N (k + 1)) =
-          ((N : ℝ) - k) * (((N : ℝ) - 1)⁻¹ * completeTime N (k + 1)) := by
-        have : ∀ u ∈ Sᶜ, (if u = w then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-            (if u ∈ S then completeTime N k else completeTime N (k + 1)) =
-            ((N : ℝ) - 1)⁻¹ * completeTime N (k + 1) := fun u hu => by
-          have huS : u ∉ S := mem_compl.mp hu
-          have huw : u ≠ w := fun h => huS (h ▸ hw)
-          simp [huS, huw]
-        rw [sum_congr rfl this, sum_const, card_compl, nsmul_eq_mul, Nat.cast_sub hkN.le]
-      rw [h1, h2]
-      ring
+      simp only [time_after_insert]
+      exact sum_dispersal_universal SimpleGraph.IsUniversal.top hV hw _ _
     rw [sum_congr rfl fun w hw => by rw [hinner w hw], sum_const, nsmul_eq_mul, ← hk]
     have hkpos : (0 : ℝ) < k := by exact_mod_cast hk1
     have hNk : (0 : ℝ) < (N : ℝ) - k := by
@@ -680,61 +657,27 @@ private theorem absorptionTime_red_moran_complete (hV : 2 ≤ Fintype.card V) (v
 -- one step from a single mutant.
 private theorem absorptionTime_red_bernoulli_complete (hV : 2 ≤ Fintype.card V) (v : V) :
     absorptionTime (redMatrix (⊤ : SimpleGraph V) (bernoulliKernel ⊤ 1)) {v} = 1 := by
-  have : Nonempty V := ⟨v⟩
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hV
   have hgood := redMatrix_isGood (SimpleGraph.connected_top (V := V))
     (bernoulliKernel_isKernel zero_le_one le_rfl) (bernoulliKernel_spreads one_pos)
-  have hmain := absorptionTime_eq_of_closed hgood (C := {T | ¬(T = ∅ ∨ T = univ)})
-    (fun S hS => hS) (fun S _ T _ => by
-      by_cases hT : T = ∅ ∨ T = univ
-      · rcases hT with h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-      · exact Or.inl hT)
+  have hmain := absorptionTime_singleton_of_recurrence hgood hV v
     (u := fun T => if T = ∅ ∨ T = univ then 0 else 1) (by simp) (by simp)
-    (fun S hS => ?_) (S := {v}) (by
-      simp only [Set.mem_ofPred_eq, singleton_ne_empty, false_or]
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega)
-  · have hvU : ({v} : Finset V) ≠ univ := by
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega
-    simpa [hvU] using hmain
-  · have hS0 : S ≠ ∅ := fun h => hS (Or.inl h)
-    simp only [Set.mem_ofPred_eq] at hS
-    simp only [hS, ↓reduceIte]
+    (fun S hS0 hSU => ?_)
+  · simpa using hmain
+  · simp only [hS0, hSU, or_self, ↓reduceIte]
     rw [sum_redMatrix_bernoulli_one_mul hS0]
-    have : ∀ w ∈ S, S ∪ (⊤ : SimpleGraph V).neighborFinset w = univ := fun w hw => by
-      rw [SimpleGraph.neighborFinset_top]
-      exact eq_univ_of_forall fun x => by
-        by_cases hx : x = w
-        · exact mem_union_left _ (hx ▸ hw)
-        · exact mem_union_right _ (by simpa using hx)
-    rw [sum_congr rfl fun w hw => by rw [this w hw]]
+    rw [sum_congr rfl fun w hw => by
+      rw [union_neighborFinset_of_universal SimpleGraph.IsUniversal.top hw]]
     simp
 
 private theorem meanAbsorptionTime_red_moran_complete (hV : 2 ≤ Fintype.card V) :
     meanAbsorptionTime (redMatrix (⊤ : SimpleGraph V) (moranKernel ⊤)) =
       ((Fintype.card V : ℝ) - 1) * (harmonic (Fintype.card V - 1) : ℝ) := by
-  have hN : (Fintype.card V : ℝ) ≠ 0 := by
-    have : 0 < Fintype.card V := by omega
-    positivity
-  unfold meanAbsorptionTime
-  simp only [absorptionTime_red_moran_complete V hV, sum_const, card_univ, nsmul_eq_mul]
-  field_simp
+  exact meanAbsorptionTime_of_const (by omega) (absorptionTime_red_moran_complete V hV)
 
 private theorem meanAbsorptionTime_red_bernoulli_complete (hV : 2 ≤ Fintype.card V) :
     meanAbsorptionTime (redMatrix (⊤ : SimpleGraph V) (bernoulliKernel ⊤ 1)) = 1 := by
-  have hN : (Fintype.card V : ℝ) ≠ 0 := by
-    have : 0 < Fintype.card V := by omega
-    positivity
-  unfold meanAbsorptionTime
-  simp only [absorptionTime_red_bernoulli_complete V hV, sum_const, card_univ, nsmul_eq_mul,
-    mul_one]
-  exact div_self hN
+  exact meanAbsorptionTime_of_const (by omega) (absorptionTime_red_bernoulli_complete V hV)
 
 variable {V}
 
@@ -993,31 +936,11 @@ private theorem cycleTimeB_one {N : ℕ} (hN : 3 ≤ N) :
   unfold cycleTimeB
   simp only [↓reduceIte]
   rw [← sum_div, sum_Ico_eq_sub _ hN]
-  have h := Finset.sum_range_id_mul_two N
-  have h' : ((∑ i ∈ range N, i : ℕ) : ℝ) * 2 = (N : ℝ) * ((N : ℝ) - 1) := by
-    rw [← Nat.cast_ofNat, ← Nat.cast_mul, h, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ N),
-      Nat.cast_one]
-  push_cast at h'
+  have h := cycleTime_one (N := N) (by omega)
+  rw [cycleTime, sum_Ico_eq_sub _ (by omega : 1 ≤ N), sum_range_one, Nat.cast_zero, sub_zero] at h
   simp only [sum_range_succ, sum_range_zero]
   push_cast
   nlinarith
-
--- The average over the two neighbours of `v`.
-private theorem sum_dispersal_mul_regular (hreg : ∀ v, G.degree v = 2) {v : V} (g : V → ℝ) :
-    ∑ x, dispersal G v x * g x = (∑ x ∈ G.neighborFinset v, g x) / 2 := by
-  have hdisp : ∀ x, dispersal G v x * g x = if x ∈ G.neighborFinset v then g x / 2 else 0 := by
-    intro x
-    by_cases hx : G.Adj v x
-    · rw [dispersal_of_adj (G := G) hx, hreg v]
-      simp [(G.mem_neighborFinset v x).mpr hx]
-      ring
-    · by_cases hvx : v = x
-      · subst hvx
-        have h0 : G.degree v ≠ 0 := by rw [hreg v]; norm_num
-        simp [dispersal, h0, SimpleGraph.mem_neighborFinset]
-      · rw [dispersal_eq_zero (G := G) hvx hx]
-        simp [SimpleGraph.mem_neighborFinset, hx]
-  rw [sum_congr rfl fun x _ => hdisp x, sum_ite_mem, univ_inter, sum_div]
 
 omit [DecidableEq V] in
 -- A connected `2`-regular graph has at least three vertices.
@@ -1047,11 +970,26 @@ private theorem closed_cutTwo (hG : G.Connected) (hreg : ∀ v, G.degree v = 2)
 
 private theorem singleton_mem_cutTwo (hG : G.Connected) (hreg : ∀ v, G.degree v = 2) (v : V) :
     ({v} : Finset V) ∈ {T : Finset V | T ≠ ∅ ∧ T ≠ univ ∧ cutCount G T = 2} := by
-  refine ⟨singleton_ne_empty v, fun h => ?_, cutCount_singleton hreg v⟩
-  have := congrArg card h
-  rw [card_singleton, card_univ] at this
-  have := three_le_card hG hreg
-  omega
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp
+    (lt_of_lt_of_le (by decide : 1 < 3) (three_le_card hG hreg))
+  exact ⟨singleton_ne_empty v, singleton_ne_univ v, cutCount_singleton hreg v⟩
+
+-- On a cycle it suffices to solve the count recurrence on the closed two-edge cuts.
+private theorem absorptionTime_cycle_of_recurrence (hG : G.Connected)
+    (hreg : ∀ v, G.degree v = 2) {q : V → Finset V → ℝ} (hgood : IsGood (redMatrix G q))
+    (v : V) (f : ℕ → ℝ) (hf : f (Fintype.card V) = 0)
+    (hstep : ∀ S : Finset V, S ≠ ∅ → #S < Fintype.card V → cutCount G S = 2 →
+      f #S = 1 + ∑ T, redMatrix G q S T * (if T = ∅ then 0 else f #T)) :
+    absorptionTime (redMatrix G q) {v} = f 1 := by
+  have : Nonempty V := hG.nonempty
+  have hmain := absorptionTime_eq_of_closed hgood
+    (C := {T : Finset V | T ≠ ∅ ∧ T ≠ univ ∧ cutCount G T = 2})
+    (fun _ hS => not_or.mpr ⟨hS.1, hS.2.1⟩) (closed_cutTwo hG hreg)
+    (u := fun T => if T = ∅ then 0 else f #T) (by simp) (by simp [hf])
+    (fun S hS => ?_) (singleton_mem_cutTwo hG hreg v)
+  · simpa using hmain
+  · rw [ite_eq_right hS.1]
+    exact hstep S hS.1 ((card_lt_iff_ne_univ S).mpr hS.2.1) hS.2.2
 
 -- The number of edges leaving a set, as a sum over its vertices.
 private theorem sum_card_sdiff {S : Finset V} (h : cutCount G S = 2) :
@@ -1074,35 +1012,19 @@ private theorem absorptionTime_red_moran_cycle (hG : G.Connected) (hreg : ∀ v,
   have hdeg0 : ∀ x, G.degree x ≠ 0 := fun x => by rw [hreg x]; norm_num
   have hgood := redMatrix_isGood hG (moranKernel_isKernel hdeg0) moranKernel_spreads
   rw [← cycleTime_one (by omega : 1 ≤ N)]
-  have hmain := absorptionTime_eq_of_closed hgood
-    (C := {T : Finset V | T ≠ ∅ ∧ T ≠ univ ∧ cutCount G T = 2})
-    (fun S hS h => h.elim (fun h' => hS.1 h') (fun h' => hS.2.1 h'))
-    (closed_cutTwo hG hreg) (u := fun T => if T = ∅ then 0 else cycleTime N #T) (by simp)
-    (by simp [cycleTime, ← hN, (univ_nonempty (α := V)).ne_empty]) (fun S hS => ?_)
-    (singleton_mem_cutTwo hG hreg v)
-  · simpa using hmain
-  · obtain ⟨hS0, hSU, hS2⟩ := hS
+  apply absorptionTime_cycle_of_recurrence hG hreg hgood v (cycleTime N)
+  · simp [cycleTime, ← hN]
+  · intro S hS0 hℓN hS2
     set ℓ := #S with hℓ
     have hℓ1 : 1 ≤ ℓ := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
-    have hℓN : ℓ < N := by
-      have := (card_lt_iff_ne_univ S).mpr hSU
-      rwa [← hN] at this
-    simp only [hS0, ↓reduceIte]
     rw [sum_redMatrix_moran_mul hdeg0 hS0]
     have hinner : ∀ w ∈ S, ∑ x, dispersal G w x *
         (if S ∪ {x} = ∅ then 0 else cycleTime N #(S ∪ {x})) =
         cycleTime N ℓ + (#(G.neighborFinset w \ S) : ℝ) *
           (cycleTime N (ℓ + 1) - cycleTime N ℓ) / 2 := by
       intro w hw
-      rw [sum_dispersal_mul_regular hreg]
-      have hval : ∀ x, (if S ∪ {x} = ∅ then 0 else cycleTime N #(S ∪ {x})) =
-          if x ∈ S then cycleTime N ℓ else cycleTime N (ℓ + 1) := fun x => by
-        have hne : S ∪ {x} ≠ ∅ := fun h => hS0 (subset_empty.mp (h ▸ subset_union_left))
-        simp only [hne, ↓reduceIte]
-        split_ifs with hx
-        · rw [union_eq_left.mpr (singleton_subset_iff.mpr hx)]
-        · rw [union_comm, ← insert_eq, card_insert_of_notMem hx]
-      simp only [hval]
+      rw [sum_dispersal_mul (hdeg0 w), hreg w, Nat.cast_ofNat]
+      simp only [time_after_insert, ← hℓ]
       rw [sum_ite, filter_mem_eq_inter, filter_notMem_eq_sdiff, sum_const, sum_const,
         nsmul_eq_mul, nsmul_eq_mul]
       have hcard : (#(G.neighborFinset w ∩ S) : ℝ) + #(G.neighborFinset w \ S) = 2 := by
@@ -1135,20 +1057,11 @@ private theorem absorptionTime_red_bernoulli_cycle (hG : G.Connected) (hreg : �
   have hgood := redMatrix_isGood hG (bernoulliKernel_isKernel zero_le_one le_rfl)
     (bernoulliKernel_spreads one_pos)
   rw [← cycleTimeB_one hN3]
-  have hmain := absorptionTime_eq_of_closed hgood
-    (C := {T : Finset V | T ≠ ∅ ∧ T ≠ univ ∧ cutCount G T = 2})
-    (fun S hS h => h.elim (fun h' => hS.1 h') (fun h' => hS.2.1 h'))
-    (closed_cutTwo hG hreg) (u := fun T => if T = ∅ then 0 else cycleTimeB N #T) (by simp)
-    (by simp [cycleTimeB, ← hN, (univ_nonempty (α := V)).ne_empty]; omega) (fun S hS => ?_)
-    (singleton_mem_cutTwo hG hreg v)
-  · simpa using hmain
-  · obtain ⟨hS0, hSU, hS2⟩ := hS
+  apply absorptionTime_cycle_of_recurrence hG hreg hgood v (cycleTimeB N)
+  · simp [cycleTimeB, ← hN]; omega
+  · intro S hS0 hℓN hS2
     set ℓ := #S with hℓ
     have hℓ1 : 1 ≤ ℓ := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
-    have hℓN : ℓ < N := by
-      have := (card_lt_iff_ne_univ S).mpr hSU
-      rwa [← hN] at this
-    simp only [hS0, ↓reduceIte]
     rw [sum_redMatrix_bernoulli_one_mul hS0]
     have hcardU : ∀ w, #(S ∪ G.neighborFinset w) = ℓ + #(G.neighborFinset w \ S) := fun w => by
       rw [← union_sdiff_self_eq_union, card_union_of_disjoint disjoint_sdiff]
@@ -1184,27 +1097,18 @@ private theorem absorptionTime_red_bernoulli_cycle (hG : G.Connected) (hreg : �
       field_simp
       ring
 
-omit [DecidableEq V] in
-private theorem card_pos_ne_zero_real [Nonempty V] : (Fintype.card V : ℝ) ≠ 0 := by
-  have : 0 < Fintype.card V := Fintype.card_pos
-  positivity
-
 private theorem meanAbsorptionTime_red_moran_cycle (hG : G.Connected) (hreg : ∀ v, G.degree v = 2) :
     meanAbsorptionTime (redMatrix G (moranKernel G)) =
       (Fintype.card V : ℝ) * ((Fintype.card V : ℝ) - 1) / 2 := by
-  have : Nonempty V := hG.nonempty
-  unfold meanAbsorptionTime
-  simp only [absorptionTime_red_moran_cycle hG hreg, sum_const, card_univ, nsmul_eq_mul]
-  field_simp [card_pos_ne_zero_real (V := V)]
+  exact meanAbsorptionTime_of_const (Fintype.card_pos_iff.mpr hG.nonempty)
+    (absorptionTime_red_moran_cycle hG hreg)
 
 private theorem meanAbsorptionTime_red_bernoulli_cycle (hG : G.Connected)
     (hreg : ∀ v, G.degree v = 2) :
     meanAbsorptionTime (redMatrix G (bernoulliKernel G 1)) =
       ((Fintype.card V : ℝ) - 2) * ((Fintype.card V : ℝ) + 1) / 4 := by
-  have : Nonempty V := hG.nonempty
-  unfold meanAbsorptionTime
-  simp only [absorptionTime_red_bernoulli_cycle hG hreg, sum_const, card_univ, nsmul_eq_mul]
-  field_simp [card_pos_ne_zero_real (V := V)]
+  exact meanAbsorptionTime_of_const (Fintype.card_pos_iff.mpr hG.nonempty)
+    (absorptionTime_red_bernoulli_cycle hG hreg)
 
 end Cycle
 
@@ -1315,58 +1219,17 @@ private theorem starTime_zero {N : ℕ} (hN : 2 ≤ N) :
 
 variable (c : V)
 
-private theorem neighborFinset_starGraph_center :
-    (SimpleGraph.starGraph c).neighborFinset c = univ.erase c := by
-  ext x
-  simp [SimpleGraph.starGraph_adj, eq_comm]
-
 private theorem neighborFinset_starGraph_leaf {v : V} (hv : v ≠ c) :
     (SimpleGraph.starGraph c).neighborFinset v = {c} := by
   ext x
-  simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.starGraph_adj, mem_singleton]
-  constructor
-  · rintro ⟨hvx, h | h⟩
-    · exact absurd h hv
-    · exact h
-  · rintro rfl
-    exact ⟨hv, Or.inr rfl⟩
+  rw [SimpleGraph.mem_neighborFinset, SimpleGraph.starGraph_adj, mem_singleton]
+  exact ⟨fun h => h.2.resolve_left hv, by rintro rfl; exact ⟨hv, Or.inr rfl⟩⟩
 
-private theorem degree_starGraph_ne_zero (hV : 2 ≤ Fintype.card V) (v : V) :
-    (SimpleGraph.starGraph c).degree v ≠ 0 := by
-  by_cases hv : v = c
-  · subst hv
-    rw [SimpleGraph.degree_starGraph_center]
-    omega
-  · rw [SimpleGraph.degree_starGraph_of_ne_center hv]
-    norm_num
-
-private theorem dispersal_starGraph_center (hV : 2 ≤ Fintype.card V) (x : V) :
-    dispersal (SimpleGraph.starGraph c) c x =
-      if x = c then 0 else ((Fintype.card V : ℝ) - 1)⁻¹ := by
-  have h0 := degree_starGraph_ne_zero c hV c
-  by_cases hx : x = c
-  · rw [hx]
-    unfold dispersal
-    simp [h0]
-  · rw [dispersal_of_adj (G := SimpleGraph.starGraph c)
-      (by simp [SimpleGraph.starGraph_adj, Ne.symm hx]), SimpleGraph.degree_starGraph_center]
-    simp only [hx, ↓reduceIte]
-    rw [Nat.cast_sub (by omega), Nat.cast_one]
-
-private theorem dispersal_starGraph_leaf (hV : 2 ≤ Fintype.card V) {w : V} (hw : w ≠ c) (x : V) :
-    dispersal (SimpleGraph.starGraph c) w x = if x = c then 1 else 0 := by
-  by_cases hx : x = c
-  · rw [hx, dispersal_of_adj (G := SimpleGraph.starGraph c)
-      (by simp [SimpleGraph.starGraph_adj, hw]), SimpleGraph.degree_starGraph_of_ne_center hw]
-    simp
-  · by_cases hwx : w = x
-    · rw [← hwx]
-      have h0 := degree_starGraph_ne_zero c hV w
-      unfold dispersal
-      simp [h0, hw]
-    · rw [dispersal_eq_zero (G := SimpleGraph.starGraph c) hwx
-        (by simp [SimpleGraph.starGraph_adj, hw, hx])]
-      simp [hx]
+private theorem sum_dispersal_leaf {w : V} (hw : w ≠ c) (g : V → ℝ) :
+    ∑ x, dispersal (SimpleGraph.starGraph c) w x * g x = g c := by
+  have hd := SimpleGraph.degree_starGraph_of_ne_center hw
+  rw [sum_dispersal_mul (by omega : (SimpleGraph.starGraph c).degree w ≠ 0),
+    neighborFinset_starGraph_leaf c hw, hd, sum_singleton, Nat.cast_one, div_one]
 
 -- The Moran process on a star with `N ≥ 3` vertices in which only mutants reproduce takes
 -- `(N - 1) ∑_{i = 1}^{N - 1} H_i` steps on average from a single mutant, at the centre or at a
@@ -1376,29 +1239,16 @@ private theorem absorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) (v : V
       {v} = starTime (Fintype.card V) 0 := by
   have : Nonempty V := ⟨v⟩
   set N := Fintype.card V with hN
-  have hdeg0 := degree_starGraph_ne_zero c (by omega)
+  have hdeg0 := degree_ne_zero_of_card (SimpleGraph.connected_starGraph c) (by omega)
   have hgood := redMatrix_isGood (SimpleGraph.connected_starGraph c) (moranKernel_isKernel hdeg0)
     moranKernel_spreads
-  have hdc := dispersal_starGraph_center c (by omega : 2 ≤ N)
-  have hdl : ∀ w, w ≠ c → ∀ x, _ := fun w hw => dispersal_starGraph_leaf c (by omega : 2 ≤ N) hw
   set u : Finset V → ℝ := fun T => if T = ∅ then 0 else if c ∈ T then starTime N (#T - 1)
     else 1 + starTime N #T with hu
   have huV : u univ = 0 := by
     simp only [hu, (univ_nonempty (α := V)).ne_empty, mem_univ, ↓reduceIte, card_univ, ← hN]
     simp [starTime]
-  have hmain := absorptionTime_eq_of_closed hgood (C := {T | ¬(T = ∅ ∨ T = univ)})
-    (fun S hS => hS) (fun S _ T _ => by
-      by_cases hT : T = ∅ ∨ T = univ
-      · rcases hT with h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-      · exact Or.inl hT)
-    (u := u) (by simp [hu]) huV (fun S hS => ?_) (S := {v}) (by
-      simp only [Set.mem_ofPred_eq, singleton_ne_empty, false_or]
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega)
+  have hmain := absorptionTime_singleton_of_recurrence hgood (by omega) v
+    (u := u) (by simp [hu]) huV (fun S hS0 hSU => ?_)
   · rw [hmain]
     by_cases hvc : v = c
     · subst hvc
@@ -1410,9 +1260,7 @@ private theorem absorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) (v : V
         have : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
         linarith
       rw [div_self this]
-  · have hS0 : S ≠ ∅ := fun h => hS (Or.inl h)
-    have hSU : S ≠ univ := fun h => hS (Or.inr h)
-    rw [sum_redMatrix_moran_mul hdeg0 hS0]
+  · rw [sum_redMatrix_moran_mul hdeg0 hS0]
     have hne : ∀ x, S ∪ {x} ≠ ∅ := fun x h => hS0 (subset_empty.mp (h ▸ subset_union_left))
     by_cases hcS : c ∈ S
     · -- a mutant centre with `k` mutant leaves
@@ -1425,53 +1273,17 @@ private theorem absorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) (v : V
       have hleaf : ∀ w ∈ S, w ≠ c →
           ∑ x, dispersal (SimpleGraph.starGraph c) w x * u (S ∪ {x}) = starTime N k := by
         intro w _ hw
-        rw [sum_congr rfl fun x _ => by rw [hdl w hw x]]
-        simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
-        rw [union_eq_left.mpr (singleton_subset_iff.mpr hcS)]
+        rw [sum_dispersal_leaf c hw, union_eq_left.mpr (singleton_subset_iff.mpr hcS)]
         simp [hu, hS0, hcS, hk]
       have hcentre : ∑ x, dispersal (SimpleGraph.starGraph c) c x * u (S ∪ {x}) = ((N : ℝ) - 1)⁻¹ *
           ((k : ℝ) * starTime N k + ((N : ℝ) - 1 - k) * starTime N (k + 1)) := by
-        rw [sum_congr rfl fun x _ => by rw [hdc x]]
         have hval : ∀ x, u (S ∪ {x}) = if x ∈ S then starTime N k else starTime N (k + 1) :=
           fun x => by
-            simp only [hu, hne x, ↓reduceIte, mem_union, hcS, true_or]
-            split_ifs with hx
-            · rw [union_eq_left.mpr (singleton_subset_iff.mpr hx)]
-            · rw [union_comm, ← insert_eq, card_insert_of_notMem hx, hk]
-              congr 1
-              omega
+            simpa only [hu, mem_union, hcS, true_or, ↓reduceIte, hk, Nat.add_sub_cancel,
+              Nat.sub_add_cancel hS1] using time_after_insert (fun i => starTime N (i - 1)) S x
         simp only [hval]
-        rw [← sum_add_sum_compl S]
-        have h1 : ∑ x ∈ S, (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-            (if x ∈ S then starTime N k else starTime N (k + 1)) =
-            (k : ℝ) * (((N : ℝ) - 1)⁻¹ * starTime N k) := by
-          have e1 : ∀ x ∈ S, (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-              (if x ∈ S then starTime N k else starTime N (k + 1)) =
-              (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) * starTime N k := fun x hx => by
-            simp only [hx, ↓reduceIte]
-          rw [sum_congr rfl e1, ← sum_mul, ← add_sum_erase S _ hcS]
-          simp only [↓reduceIte, zero_add]
-          have e2 : ∀ x ∈ S.erase c, (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) =
-              ((N : ℝ) - 1)⁻¹ := fun x hx => by simp only [ne_of_mem_erase hx, ↓reduceIte]
-          rw [sum_congr rfl e2, sum_const, card_erase_of_mem hcS, nsmul_eq_mul, ← hk]
-          ring
-        have h2 : ∑ x ∈ Sᶜ, (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-            (if x ∈ S then starTime N k else starTime N (k + 1)) =
-            ((N : ℝ) - 1 - k) * (((N : ℝ) - 1)⁻¹ * starTime N (k + 1)) := by
-          have : ∀ x ∈ Sᶜ, (if x = c then (0 : ℝ) else ((N : ℝ) - 1)⁻¹) *
-              (if x ∈ S then starTime N k else starTime N (k + 1)) =
-              ((N : ℝ) - 1)⁻¹ * starTime N (k + 1) := fun x hx => by
-            have hxS : x ∉ S := mem_compl.mp hx
-            have hxc : x ≠ c := fun h => hxS (h ▸ hcS)
-            simp [hxS, hxc]
-          rw [sum_congr rfl this, sum_const, card_compl, nsmul_eq_mul, Nat.cast_sub
-            (card_le_univ S), ← hN]
-          have : (#S : ℝ) = k + 1 := by
-            rw [hk, Nat.cast_sub hS1]
-            ring
-          rw [this]
-          ring
-        rw [h1, h2]
+        rw [sum_dispersal_universal SimpleGraph.isUniversal_starGraph_self (by omega) hcS,
+          ← hN, hk, Nat.cast_sub hS1, Nat.cast_one]
         ring
       rw [← add_sum_erase S _ hcS, hcentre, sum_congr rfl fun w hw => by
         rw [hleaf w (mem_of_mem_erase hw) (ne_of_mem_erase hw)]]
@@ -1494,8 +1306,7 @@ private theorem absorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) (v : V
           ∑ x, dispersal (SimpleGraph.starGraph c) w x * u (S ∪ {x}) = starTime N #S := by
         intro w hw
         have hwc : w ≠ c := fun h => hcS (h ▸ hw)
-        rw [sum_congr rfl fun x _ => by rw [hdl w hwc x]]
-        simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+        rw [sum_dispersal_leaf c hwc]
         simp only [hu, hne c, ↓reduceIte, mem_union, mem_singleton, or_true]
         rw [union_comm, ← insert_eq, card_insert_of_notMem hcS, Nat.add_sub_cancel]
       rw [sum_congr rfl fun w hw => by rw [hleaf w hw]]
@@ -1511,41 +1322,19 @@ private theorem absorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) (v : V
 private theorem absorptionTime_red_bernoulli_star (hV : 3 ≤ Fintype.card V) (v : V) :
     absorptionTime (redMatrix (SimpleGraph.starGraph c)
       (bernoulliKernel (SimpleGraph.starGraph c) 1)) {v} = if v = c then 1 else 3 := by
-  have : Nonempty V := ⟨v⟩
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   set N := Fintype.card V with hN
   have hgood := redMatrix_isGood (SimpleGraph.connected_starGraph c)
     (bernoulliKernel_isKernel zero_le_one le_rfl) (bernoulliKernel_spreads one_pos)
   set u : Finset V → ℝ := fun T => if T = ∅ ∨ T = univ then 0 else if c ∈ T then (#T : ℝ)
     else if insert c T = univ then 1 else (#T : ℝ) + 2 with hu
-  have hNc : ∀ T : Finset V, c ∈ T → T ∪ (SimpleGraph.starGraph c).neighborFinset c = univ :=
-    fun T hc => by
-      rw [neighborFinset_starGraph_center]
-      exact eq_univ_of_forall fun x => by
-        by_cases hx : x = c
-        · exact mem_union_left _ (hx ▸ hc)
-        · exact mem_union_right _ (mem_erase.mpr ⟨hx, mem_univ x⟩)
   have hNl : ∀ (T : Finset V) (w : V), w ≠ c →
       T ∪ (SimpleGraph.starGraph c).neighborFinset w = insert c T := fun T w hw => by
     rw [neighborFinset_starGraph_leaf c hw, union_comm, ← insert_eq]
-  have hmain := absorptionTime_eq_of_closed hgood (C := {T | ¬(T = ∅ ∨ T = univ)})
-    (fun S hS => hS) (fun S _ T _ => by
-      by_cases hT : T = ∅ ∨ T = univ
-      · rcases hT with h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-      · exact Or.inl hT)
-    (u := u) (by simp [hu]) (by simp [hu]) (fun S hS => ?_) (S := {v}) (by
-      simp only [Set.mem_ofPred_eq, singleton_ne_empty, false_or]
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega)
+  have hmain := absorptionTime_singleton_of_recurrence hgood (by omega) v
+    (u := u) (by simp [hu]) (by simp [hu]) (fun S hS0 hSU => ?_)
   · rw [hmain]
-    have hvU : ({v} : Finset V) ≠ univ := by
-      intro h
-      have := congrArg card h
-      rw [card_singleton, card_univ] at this
-      omega
+    have hvU := singleton_ne_univ v
     by_cases hvc : v = c
     · rw [hvc] at hvU ⊢
       simp [hu, hvU]
@@ -1557,12 +1346,11 @@ private theorem absorptionTime_red_bernoulli_star (hV : 3 ≤ Fintype.card V) (v
       simp only [hu, singleton_ne_empty, hvU, or_self, ↓reduceIte, mem_singleton, Ne.symm hvc,
         hins, card_singleton, hvc]
       norm_num
-  · have hS0 : S ≠ ∅ := fun h => hS (Or.inl h)
-    have hSU : S ≠ univ := fun h => hS (Or.inr h)
-    simp only [Set.mem_ofPred_eq] at hS
+  · have hS := not_or.mpr ⟨hS0, hSU⟩
     rw [sum_redMatrix_bernoulli_one_mul hS0]
     by_cases hcS : c ∈ S
-    · rw [← add_sum_erase S _ hcS, hNc S hcS]
+    · rw [← add_sum_erase S _ hcS,
+        union_neighborFinset_of_universal SimpleGraph.isUniversal_starGraph_self hcS]
       have hleaf : ∀ w ∈ S.erase c, u (S ∪ (SimpleGraph.starGraph c).neighborFinset w) = #S :=
         fun w hw => by
           rw [hNl S w (ne_of_mem_erase hw), insert_eq_of_mem hcS]
@@ -1606,11 +1394,8 @@ private theorem meanAbsorptionTime_red_moran_star (hV : 3 ≤ Fintype.card V) :
     meanAbsorptionTime (redMatrix (SimpleGraph.starGraph c)
       (moranKernel (SimpleGraph.starGraph c))) =
       ((Fintype.card V : ℝ) - 1) * ∑ i ∈ range (Fintype.card V - 1), (harmonic (i + 1) : ℝ) := by
-  have : Nonempty V := ⟨c⟩
-  unfold meanAbsorptionTime
-  simp only [absorptionTime_red_moran_star c hV, sum_const, card_univ, nsmul_eq_mul]
-  rw [starTime_zero (by omega)]
-  field_simp [card_pos_ne_zero_real (V := V)]
+  rw [meanAbsorptionTime_of_const (by omega) (absorptionTime_red_moran_star c hV),
+    starTime_zero (by omega)]
 
 private theorem meanAbsorptionTime_red_bernoulli_star (hV : 3 ≤ Fintype.card V) :
     meanAbsorptionTime (redMatrix (SimpleGraph.starGraph c)
@@ -1669,7 +1454,7 @@ theorem tendsto_ratio_star (hV : 3 ≤ Fintype.card V) {pc : ℝ → ℝ}
   have hlim := tendsto_ratio_atTop hG hV2 (tendsto_critical_atTop hG hV2 hpc)
     (hpc.mono fun r hr => ⟨hr.1.1.le, hr.1.2⟩)
   rw [meanAbsorptionTime_red_moran_star c hV, meanAbsorptionTime_red_bernoulli_star c hV] at hlim
-  have hN : (Fintype.card V : ℝ) ≠ 0 := card_pos_ne_zero_real
+  have hN : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   have h3 : 3 * (Fintype.card V : ℝ) - 2 ≠ 0 := by
     have : (3 : ℝ) ≤ Fintype.card V := by exact_mod_cast hV
     linarith

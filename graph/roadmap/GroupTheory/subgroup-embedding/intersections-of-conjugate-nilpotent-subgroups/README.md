@@ -1,5 +1,6 @@
 # Intersections of conjugate nilpotent subgroups
 
+- [Brodkey's theorem on abelian Sylow subgroups](two-abelian-sylow-subgroups-meet-in-the-p-core.md)
 - [Kourovka Problem 15.40](nilpotent-subgroups-trivial-conjugate-in.md)
 - [Nilpotent subgroups of a finite simple group have conjugates meeting trivially](nilpotent-subgroups-trivial-conjugate-in-2.md)
 - [Fitting subgroup](fitting-subgroup.md)

@@ -10,17 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumSumOfAlphaPowersDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.Karp.PartitionSizes
+import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.SSVerifierSum
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # MINIMUM SUM OF `α`-TH POWERS belongs to NP for every fixed integer `α ≥ 2`
@@ -39,18 +36,15 @@ gives:
 * `powers : List ℕ`, listing `binSum ^ α` for each bin;
 * `total : ℕ`, the sum of `powers`, checked against `total ≤ J`.
 
-The additions and subset sums of the trace are verified by
-`Cslib.Complexity.Karp.SSVerify.ssCheck` on normalized binary payloads; the remaining equalities
-and comparisons, such as `l < K` and `J < total`, are decided directly on decoded numbers. The
-checks are combined with the polynomial-time frame loops of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop` and stream scans of
-`Cslib.Complexity.PolynomialEncoding.StreamScan`. For a yes-instance encoded by `x`, the
+The verifier canonicalizes decoded numbers before checking the certificate. It pairs each
+trace with its tail to test consecutive steps, and filters the sizes by the bin mask to check
+the bin sum. For a yes-instance encoded by `x`, the
 canonical certificate built from a feasible partition has at most
 `900 * (α + 1) ^ 2 * (|x| + 1) ^ 3` bits.
 
 * `check_sound`, `check_complete`: soundness and completeness of the decoded check.
 * `length_certificateOf_le`: cubic bit-length bound on the certificate for fixed `α`.
-* `verify`, `polyVerify`, `checkRaw_eq`: the polynomial-time verifier on raw bit strings.
+* `checkPoly`: polynomial time for the check on canonical encodings.
 * `minimumSumOfAlphaPowers_mem_NP`: MINIMUM SUM OF `α`-TH POWERS belongs to NP for every fixed
   integer `α ≥ 2`.
 
@@ -63,12 +57,10 @@ definition in `MinimumSumOfAlphaPowersDefs`).
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumSumOfAlphaPowers
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.Karp (encodeSS)
-open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.Karp.SSVerify (pick)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open DecodedInputTests
 
 /-! ### Certificate types and the check on decoded instances -/
 
@@ -545,662 +537,86 @@ private theorem check_complete {α : ℕ} (hα : 2 ≤ α) {i : MinimumSumOfAlph
   · rw [List.sum_ofFn]
     exact hfeas
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time check -/
 
-/-- Normalize every binary natural payload in a raw sequence of frames. -/
-private def normFrames : List Bool → List Bool :=
-  blocks [] (fun b => [true, b]) (fun o => if o = some false then [true, true, false] else [false])
+-- Pair a nonempty trace with its tail. The zip omits just the last state, whose test is separate.
+private theorem polyChainFrom {A X : Type} [encA : BitstringEncoding A] [encX : BitstringEncoding X]
+    (d : X) {l : A → List X} {first last : A → X → Bool} {step : X → X → Bool}
+    (hl : PolyRaw l) (hf : PolyRaw (fun z : A × X => first z.1 z.2))
+    (hs : PolyRaw (fun z : X × X => step z.1 z.2))
+    (he : PolyRaw (fun z : A × X => last z.1 z.2)) :
+    PolyRaw (fun a => chainFrom (first a) step (last a) (l a)) := by
+  have links (a : A) (x : X) (xs : List X) :
+      chainCheck step (last a) (x :: xs) =
+        (((x :: xs).zip xs).all (fun p => step p.1 p.2) &&
+          last a ((x :: xs).getD xs.length d)) := by
+    induction xs generalizing x with
+    | nil => simp [chainCheck]
+    | cons y ys ih => simp [chainCheck, ih, Bool.and_assoc]
+  have pairs := (hl.pair (hl.drop_comp (PolyRaw.const 1))).comp PolyRaw.zip
+  have hfirst := (PolyRaw.id.pair (hl.headD_comp d)).comp hf
+  have hsteps := pairs.all_comp (p := fun _ p => step p.1 p.2) (PolyRaw.snd.comp hs)
+  have hlast := (PolyRaw.id.pair (hl.getD_comp (hl.length_comp.natSub (PolyRaw.const 1)) d)).comp he
+  refine (hl.isEmpty_comp.not_comp.and_comp
+    (hfirst.and_comp (hsteps.and_comp hlast))).congr fun a => ?_
+  cases l a with
+  | nil => rfl
+  | cons x xs => simp [chainFrom, links]
 
-/-- Check `decodeNat a + decodeNat b = decodeNat c` via the SUBSET-SUM verifier. -/
-private def natAddRaw (a b c : List Bool) : Bool :=
-  ssCheck
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat b)))
-    [true, true]
+private theorem polyMulOk : PolyRaw (fun z : ℕ × PowStep => mulOk z.1 z.2) := by
+  unfold mulOk
+  apply polyChainFrom default
+  · fun_prop
+  · fun_prop
+  · unfold mulTransition
+    fun_prop
+  · fun_prop
 
-/-- Check `decodeNat a + decodeNat b + 1 = decodeNat c` via the SUBSET-SUM verifier. -/
-private def natAddOneRaw (a b c : List Bool) : Bool :=
-  ssCheck
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat b) ++ delimit (encodeNat 1))))
-    [true, true, true]
+-- Read the sum and normalize its binary output to use it in further raw maps.
+private theorem polySum : PolyRaw (fun l : List ℕ => l.sum) := by
+  obtain ⟨_, hS, hs⟩ := (Decoded.source (α := List ℕ)).total
+  obtain ⟨_, hN, hn⟩ := polyCanonical_nat
+  exact ⟨_, hS.comp hN, fun l => hn _ _ (hs _ _ (bitDecode_bitEncode l))⟩
 
-/-- Check `(pick as mv).sum = decodeNat target` on raw framed numbers `nums` and raw mask `mask`. -/
-private def maskedSumRaw (nums target mask : List Bool) : Bool :=
-  ssCheck (delimit (Cslib.Complexity.FramedCNF.normalizeNat target) ++ normFrames nums)
-    (unframeBits mask)
+private theorem polyPick : PolyRaw (fun z : List ℕ × List Bool => pick z.1 z.2) := by
+  refine (PolyRaw.zip.listFlatMap (f := fun _ p => if p.2 then [p.1] else [])
+    (by fun_prop)).congr ?_
+  rintro ⟨a, m⟩
+  induction a generalizing m with
+  | nil => simp [pick]
+  | cons x xs ih =>
+    cases m with
+    | nil => simpa [pick] using ih []
+    | cons b bs => cases b <;> simp [pick, ih]
 
-/-- Check `as.sum = decodeNat target` on raw framed numbers `nums`. -/
-private def listSumRaw (nums target : List Bool) : Bool :=
-  ssCheck (delimit (Cslib.Complexity.FramedCNF.normalizeNat target) ++ normFrames nums)
-    (marks [true] nums)
+private theorem polyBinOk (α : ℕ) : PolyRaw (fun z : (List ℕ × List ℕ) × BinCert × ℕ =>
+    binOk α z.1.1 z.1.2 z.2.1 z.2.2) := by
+  have hz : PolyRaw (fun z : (List ℕ × List ℕ) × BinCert × ℕ => z.1.2.zip z.2.1.2.1) :=
+    (PolyRaw.pair (by fun_prop) (by fun_prop)).comp PolyRaw.zip
+  have hsum : PolyRaw (fun z : (List ℕ × List ℕ) × BinCert × ℕ => (pick z.1.1 z.2.1.2.1).sum) :=
+    (PolyRaw.pair (by fun_prop) (by fun_prop)).comp (polyPick.comp polySum)
+  unfold binOk
+  apply PolyRaw.and_comp
+  · apply PolyRaw.and_comp
+    · simp only [Bool.beq_eq_decide_eq]
+      fun_prop
+    · apply polyChainFrom default <;> fun_prop
+  · exact PolyRaw.all_comp (by fun_prop) ((PolyRaw.pair (by fun_prop) PolyRaw.snd).comp polyMulOk)
 
-/-- Consecutive and terminal check for a multiplication trace on `delimit w ++ delimit t ++ t'`. -/
-private def mulLinkRaw (w t t' : List Bool) : Bool :=
-  let t0 := firstFrame t
-  let t1 := firstFrame (afterFrame t)
-  let t2 := afterFrame (afterFrame t)
-  let u0 := firstFrame t'
-  let u1 := firstFrame (afterFrame t')
-  let u2 := afterFrame (afterFrame t')
-  if t'.isEmpty then
-    t0.isEmpty && decide (decodeNat t2 = decodeNat w)
-  else
-    natAddRaw t1 t1 u1 &&
-      ((natAddRaw u0 u0 t0 && decide (decodeNat u2 = decodeNat t2)) ||
-        (natAddOneRaw u0 u0 t0 && natAddRaw t2 t1 u2))
-
-/-- Check a power step `st = ((u, w), tr)` against base `s`, read on `delimit s ++ st`. -/
-private def mulOkRaw (s st : List Bool) : Bool :=
-  let u := firstFrame (firstFrame st)
-  let w := afterFrame (firstFrame st)
-  let tr := afterFrame st
-  let t0 := firstFrame tr
-  decide (decodeNat (firstFrame t0) = decodeNat s) &&
-    decide (decodeNat (firstFrame (afterFrame t0)) = decodeNat u) &&
-    (afterFrame (afterFrame t0)).isEmpty &&
-    all2 mulLinkRaw w tr (afterFrame tr ++ delimit [])
-
-/-- Consecutive and terminal check for a power chain, read on `delimit pw ++ delimit st ++ st'`. -/
-private def powLinkRaw (pw st st' : List Bool) : Bool :=
-  let stw := afterFrame (firstFrame st)
-  let st'u := firstFrame (firstFrame st')
-  if st'.isEmpty then decide (decodeNat stw = decodeNat pw)
-  else decide (decodeNat stw = decodeNat st'u)
-
-/-- A mask bit `b` at an item labelled `l` matches bin index `j`. -/
-private def bitOkRaw (j l b : List Bool) : Bool :=
-  b.headD false == decide (decodeNat l = decodeNat j)
-
-/-- Check one bin record `b` paired with `pw`, with context `ctx = delimit a ++ g`. -/
-private def binOkRaw (α : ℕ) (ctx b pw : List Bool) : Bool :=
-  let a := firstFrame ctx
-  let g := afterFrame ctx
-  let idx := firstFrame b
-  let mask := firstFrame (afterFrame b)
-  let binSum := firstFrame (afterFrame (afterFrame b))
-  let steps := afterFrame (afterFrame (afterFrame b))
-  all2 bitOkRaw idx g mask &&
-    maskedSumRaw a binSum mask &&
-    frameCountEq (encodeNat α) steps &&
-    decide (decodeNat (firstFrame (firstFrame (firstFrame steps))) = decodeNat (encodeNat 1)) &&
-    all2 powLinkRaw pw steps (afterFrame steps ++ delimit []) &&
-    allF mulOkRaw binSum steps
-
-/-- Consecutive bin-index check, read on `delimit _ ++ delimit b ++ b'`. -/
-private def binIdxLinkRaw (_ b b' : List Bool) : Bool :=
-  if b'.isEmpty then true
-  else natAddRaw (firstFrame b) (encodeNat 1) (firstFrame b')
-
-/-- The check on raw bit strings `x` (instance) and `w` (certificate). -/
-private def checkRaw (α : ℕ) (x w : List Bool) : Bool :=
-  let a := firstFrame x
-  let K := firstFrame (afterFrame x)
-  let J := afterFrame (afterFrame x)
-  let g := firstFrame w
-  let bins := firstFrame (afterFrame w)
-  let powers := firstFrame (afterFrame (afterFrame w))
-  let total := afterFrame (afterFrame (afterFrame w))
-  allF (fun _ e => !e.isEmpty) [] a &&
-    !K.isEmpty &&
-    (frameLt K a || frameCountEq K a) &&
-    !J.isEmpty &&
-    all2 (fun _ _ _ => true) [] a g &&
-    allF (fun K l => decide (decodeNat l < decodeNat K)) K g &&
-    frameCountEq K bins &&
-    (firstFrame (firstFrame bins)).isEmpty &&
-    all2 binIdxLinkRaw [] bins (afterFrame bins ++ delimit []) &&
-    all2 (binOkRaw α) (delimit a ++ g) bins powers &&
-    listSumRaw powers total &&
-    !decide (decodeNat J < decodeNat total)
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (α : ℕ) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MinimumSumOfAlphaPowersInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw α q.1 q.2
-
-/-! ### The raw check reads the decoded instance and certificate -/
-
-private theorem natAddRaw_eq (a b c : List Bool) :
-    natAddRaw a b c = decide (decodeNat a + decodeNat b = decodeNat c) := by
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat b)) =
-      encodeSS [decodeNat a, decodeNat b] (decodeNat c) := by
-    simp [encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  rw [natAddRaw, he, Bool.eq_iff_iff, decide_eq_true_iff,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [pick]
-
-private theorem natAddOneRaw_eq (a b c : List Bool) :
-    natAddOneRaw a b c = decide (decodeNat a + decodeNat b + 1 = decodeNat c) := by
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat b) ++ delimit (encodeNat 1))) =
-      encodeSS [decodeNat a, decodeNat b, 1] (decodeNat c) := by
-    simp [encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  rw [natAddOneRaw, he, Bool.eq_iff_iff, decide_eq_true_iff,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [pick, Nat.add_assoc]
-
-private theorem normFrames_frames (bs : List (List Bool)) :
-    normFrames (bs.map delimit).flatten =
-      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
-  induction bs with
-  | nil => simp [normFrames]
-  | cons p bs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
-      Cslib.Complexity.FramedCNF.normalizeNat]
-    congr 1
-    split
-    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
-    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-
-private theorem normFrames_of_decode {xs : List Bool} {as : List ℕ}
-    (h : bitDecode (α := List ℕ) xs = some as) :
-    normFrames xs = bitEncode as := by
-  rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h
-  obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.mp h
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs, normFrames_frames,
-    Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
-
-private theorem unframeBits_of_decode {m v : List Bool}
-    (h : bitDecode (α := List Bool) m = some v) : unframeBits m = v := by
-  change (undelimitBlocks m).bind (List.mapM bitDecode) = some v at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
-  clear h hb hm
-  induction hf with
-  | nil => simp [unframeBits]
-  | cons hba _ ih =>
-    rw [bool_eq_of_decode hba]
-    simp only [List.map_cons, List.flatten_cons]
-    simp only [unframeBits] at ih ⊢
-    rw [blocks_frame, ih]
-    rfl
-
-private theorem maskedSumRaw_eq {nums target mask : List Bool} {as : List ℕ} {t : ℕ}
-    {mv : List Bool} (ha : bitDecode (α := List ℕ) nums = some as)
-    (ht : bitDecode (α := ℕ) target = some t)
-    (hm : bitDecode (α := List Bool) mask = some mv) :
-    maskedSumRaw nums target mask = decide ((pick as mv).sum = t) := by
-  have et : decodeNat target = t := Option.some.inj ht
-  have he : delimit (encodeNat t) ++ bitEncode as = encodeSS as t := by
-    rw [encodeSS, Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
-    rfl
-  rw [maskedSumRaw, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, et,
-    normFrames_of_decode ha, he, unframeBits_of_decode hm, Bool.eq_iff_iff,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode, decide_eq_true_iff]
-
-private theorem listSumRaw_eq {nums target : List Bool} {as : List ℕ} {t : ℕ}
-    (ha : bitDecode (α := List ℕ) nums = some as)
-    (ht : bitDecode (α := ℕ) target = some t) :
-    listSumRaw nums target = decide (as.sum = t) := by
-  have et : decodeNat target = t := Option.some.inj ht
-  have he : delimit (encodeNat t) ++ bitEncode as = encodeSS as t := by
-    rw [encodeSS, Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
-    rfl
-  have hmarks : marks [true] nums = List.replicate as.length true := by
-    rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at ha
-    obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.mp ha
-    rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs, marks_frames,
-      List.length_map, List.flatten_replicate_singleton]
-  rw [listSumRaw, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, et,
-    normFrames_of_decode ha, he, hmarks, Bool.eq_iff_iff,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode,
-    Cslib.Complexity.SSVerifierSum.pick_all as as.length le_rfl, decide_eq_true_iff]
-
-/-- Every bit string that decodes as a pair is nonempty. -/
-private theorem prod_decode_ne_nil {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {b : List Bool} {x : α × β} (h : bitDecode b = some x) : b ≠ [] := by
-  rintro rfl
-  simp [bitDecode, BitstringEncoding.toEncoding, undelimit] at h
-
-/-- Lockstep comparison of a decoded list with itself shifted by one frame (with an empty sentinel
-at the end) evaluates `chainCheck`. -/
-private theorem all2_shift_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {P : List Bool → List Bool → List Bool → Bool} {c xs : List Bool} {L : List (α × β)}
-    {step : α × β → α × β → Bool} {last : α × β → Bool}
-    (hxs : bitDecode (α := List (α × β)) xs = some L)
-    (hlast : ∀ b a, bitDecode b = some a → P c b [] = last a)
-    (hstep : ∀ b b' a a', bitDecode b = some a → bitDecode b' = some a' → P c b b' = step a a') :
-    all2 P c xs (afterFrame xs ++ delimit []) = chainCheck step last L := by
-  change (undelimitBlocks xs).bind (List.mapM bitDecode) = some L at hxs
-  obtain ⟨bs, hbs, hm⟩ := Option.bind_eq_some_iff.mp hxs
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs]
-  clear hbs hm
-  cases hf with
-  | nil =>
-    have h0 : (([[]] : List (List Bool)).map delimit).flatten = delimit [] := by simp
-    have h1 := all2_frames P c [] [[]]
-    simpa [h0, chainCheck] using h1
-  | @cons b a bs L' hba hf' =>
-    have hafter :
-        afterFrame ((b :: bs).map delimit).flatten ++ delimit [] =
-          ((bs ++ [[]]).map delimit).flatten := by
-      simp
-    rw [hafter, all2_frames]
-    have hlen : decide ((b :: bs).length = (bs ++ [[]]).length) = true := by simp
-    rw [hlen, Bool.true_and]
-    clear hafter hlen hxs
-    induction hf' generalizing b a with
-    | nil =>
-      simp [chainCheck, hlast b a hba]
-    | @cons b' a' bs' L'' hba' hf'' ih =>
-      simp only [List.cons_append, List.zip_cons_cons, List.all_cons, chainCheck]
-      rw [hstep b b' a a' hba hba', ih hba']
-
-/-- First-frame test combined with `all2_shift_decode` evaluates `chainFrom`. -/
-private theorem chainFrom_raw_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {F : List Bool → Bool} {P : List Bool → List Bool → List Bool → Bool}
-    {c xs : List Bool} {L : List (α × β)}
-    {first : α × β → Bool} {step : α × β → α × β → Bool} {last : α × β → Bool}
-    (hxs : bitDecode (α := List (α × β)) xs = some L)
-    (hfirst : ∀ b a, bitDecode b = some a → F b = first a)
-    (hlast : ∀ b a, bitDecode b = some a → P c b [] = last a)
-    (hstep : ∀ b b' a a', bitDecode b = some a → bitDecode b' = some a' → P c b b' = step a a') :
-    (F (firstFrame xs) && all2 P c xs (afterFrame xs ++ delimit [])) =
-      chainFrom first step last L := by
-  rw [all2_shift_decode hxs hlast hstep]
-  cases L with
-  | nil => simp [chainCheck, chainFrom]
-  | cons a L' =>
-    change (undelimitBlocks xs).bind (List.mapM bitDecode) = some (a :: L') at hxs
-    obtain ⟨bs, hbs, hm⟩ := Option.bind_eq_some_iff.mp hxs
-    have hf := List.mapM_eq_some_iff_forall₂.mp hm
-    cases hf with
-    | @cons b _ bs' _ hba _ =>
-      rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs]
-      simp only [List.map_cons, List.flatten_cons, firstFrame_delimit, chainFrom, hfirst b a hba]
-
-private theorem isEmpty_eq_decide_zero (p : List Bool) :
-    p.isEmpty = decide (decodeNat p = 0) := by
-  rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff]
-  exact (decodeNat_eq_zero_iff p).symm
-
-private theorem not_isEmpty_eq_decide_pos (p : List Bool) :
-    (!p.isEmpty) = decide (0 < decodeNat p) := by
-  rw [isEmpty_eq_decide_zero, ← decide_not]
-  simp [Nat.pos_iff_ne_zero]
-
-private theorem mulOkRaw_eq {sw stb : List Bool} {s : ℕ} {st : PowStep}
-    (hs : bitDecode (α := ℕ) sw = some s) (hst : bitDecode (α := PowStep) stb = some st) :
-    mulOkRaw sw stb = mulOk s st := by
-  obtain ⟨⟨u, w⟩, tr⟩ := st
-  obtain ⟨huw, htr⟩ := decode_pair_fields hst
-  obtain ⟨hu, hw⟩ := decode_pair_fields huw
-  have es : decodeNat sw = s := Option.some.inj hs
-  have eu : decodeNat (firstFrame (firstFrame stb)) = u := Option.some.inj hu
-  have ew : decodeNat (afterFrame (firstFrame stb)) = w := Option.some.inj hw
-  rw [mulOkRaw, mulOk]
-  have hchain := chainFrom_raw_eq
-    (F := fun t0 => decide (decodeNat (firstFrame t0) = decodeNat sw) &&
-      decide (decodeNat (firstFrame (afterFrame t0)) = decodeNat (firstFrame (firstFrame stb))) &&
-      (afterFrame (afterFrame t0)).isEmpty)
-    (P := mulLinkRaw) (c := afterFrame (firstFrame stb)) (xs := afterFrame stb)
-    (first := fun t : MulStep => decide (t.1 = s) && decide (t.2.1 = u) && decide (t.2.2 = 0))
-    (step := mulTransition)
-    (last := fun t : MulStep => decide (t.1 = 0) && decide (t.2.2 = w))
-    htr
-    (fun tb t ht => by
-      obtain ⟨y, p, acc⟩ := t
-      obtain ⟨hy, ht₁⟩ := decode_pair_fields ht
-      obtain ⟨hp, hacc⟩ := decode_pair_fields ht₁
-      simp [Option.some.inj hy, Option.some.inj hp, Option.some.inj hacc, es, eu,
-        isEmpty_eq_decide_zero])
-    (fun tb t ht => by
-      obtain ⟨y, p, acc⟩ := t
-      obtain ⟨hy, ht₁⟩ := decode_pair_fields ht
-      obtain ⟨-, hacc⟩ := decode_pair_fields ht₁
-      simp [mulLinkRaw, Option.some.inj hy, Option.some.inj hacc, ew, isEmpty_eq_decide_zero])
-    (fun tb tb' t t' ht ht' => by
-      obtain ⟨y, p, acc⟩ := t
-      obtain ⟨y', p', acc'⟩ := t'
-      obtain ⟨hy, ht₁⟩ := decode_pair_fields ht
-      obtain ⟨hp, hacc⟩ := decode_pair_fields ht₁
-      obtain ⟨hy', ht'₁⟩ := decode_pair_fields ht'
-      obtain ⟨hp', hacc'⟩ := decode_pair_fields ht'₁
-      have hne : tb'.isEmpty = false := List.isEmpty_eq_false_iff.mpr (prod_decode_ne_nil ht')
-      simp [mulLinkRaw, mulTransition, hne, natAddRaw_eq, natAddOneRaw_eq,
-        Option.some.inj hy, Option.some.inj hp, Option.some.inj hacc,
-        Option.some.inj hy', Option.some.inj hp', Option.some.inj hacc'])
-  simpa [Bool.and_assoc] using hchain
-
-private theorem binOkRaw_eq {α : ℕ} {ab gb bb pwb : List Bool} {a g : List ℕ} {b : BinCert}
-    {pw : ℕ} (ha : bitDecode (α := List ℕ) ab = some a) (hg : bitDecode (α := List ℕ) gb = some g)
-    (hb : bitDecode (α := BinCert) bb = some b) (hpw : bitDecode (α := ℕ) pwb = some pw) :
-    binOkRaw α (delimit ab ++ gb) bb pwb = binOk α a g b pw := by
-  obtain ⟨idx, mask, binSum, steps⟩ := b
-  obtain ⟨hidx, hb₁⟩ := decode_pair_fields hb
-  obtain ⟨hmask, hb₂⟩ := decode_pair_fields hb₁
-  obtain ⟨hbinSum, hsteps⟩ := decode_pair_fields hb₂
-  have eidx : decodeNat (firstFrame bb) = idx := Option.some.inj hidx
-  have epw : decodeNat pwb = pw := Option.some.inj hpw
-  have hbits : all2 bitOkRaw (firstFrame bb) gb (firstFrame (afterFrame bb)) =
-      (decide (g.length = mask.length) && (g.zip mask).all fun q => q.2 == decide (q.1 = idx)) :=
-    all2_decode (Q := fun l bv => bv == decide (l = idx)) hg hmask fun lb mb l bv hl hm => by
-      rw [bitOkRaw, bool_eq_of_decode hm, Option.some.inj hl, eidx]
-      rfl
-  have hpow := chainFrom_raw_eq
-    (F := fun st0 => decide (decodeNat (firstFrame (firstFrame st0)) = decodeNat (encodeNat 1)))
-    (P := powLinkRaw) (c := pwb) (xs := afterFrame (afterFrame (afterFrame bb)))
-    (first := fun st : PowStep => decide (st.1.1 = 1))
-    (step := fun st st' : PowStep => decide (st.1.2 = st'.1.1))
-    (last := fun st : PowStep => decide (st.1.2 = pw))
-    hsteps
-    (fun stb st hst => by
-      obtain ⟨⟨u, w⟩, tr⟩ := st
-      obtain ⟨huw, -⟩ := decode_pair_fields hst
-      obtain ⟨hu, -⟩ := decode_pair_fields huw
-      simp [Option.some.inj hu, decode_encodeNat])
-    (fun stb st hst => by
-      obtain ⟨⟨u, w⟩, tr⟩ := st
-      obtain ⟨huw, -⟩ := decode_pair_fields hst
-      obtain ⟨-, hw⟩ := decode_pair_fields huw
-      simp [powLinkRaw, Option.some.inj hw, epw])
-    (fun stb stb' st st' hst hst' => by
-      obtain ⟨⟨u, w⟩, tr⟩ := st
-      obtain ⟨⟨u', w'⟩, tr'⟩ := st'
-      obtain ⟨huw, -⟩ := decode_pair_fields hst
-      obtain ⟨-, hw⟩ := decode_pair_fields huw
-      obtain ⟨huw', -⟩ := decode_pair_fields hst'
-      obtain ⟨hu', -⟩ := decode_pair_fields huw'
-      have hne : stb'.isEmpty = false := List.isEmpty_eq_false_iff.mpr (prod_decode_ne_nil hst')
-      simp [powLinkRaw, hne, Option.some.inj hw, Option.some.inj hu'])
-  simp only [binOkRaw, binOk, firstFrame_delimit, afterFrame_delimit]
-  rw [hbits, maskedSumRaw_eq ha hbinSum hmask, frameCountEq_decode hsteps, decode_encodeNat,
-    allF_decode hsteps (fun stb st hst => mulOkRaw_eq hbinSum hst)]
-  simpa [Bool.and_assoc] using congrArg
-    (fun z =>
-      (decide (g.length = mask.length) &&
-          (g.zip mask).all fun q => q.2 == decide (q.1 = idx)) &&
-        decide ((pick a mask).sum = binSum) &&
-        decide (steps.length = α) && z && steps.all (mulOk binSum))
-    hpow
-
-/-- On a decoded instance and certificate, the raw check equals the decoded check. -/
-private theorem checkRaw_eq {α : ℕ} {x w : List Bool} {i : MinimumSumOfAlphaPowersInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw α x w = check α i c := by
-  obtain ⟨a, K, J⟩ := i
-  obtain ⟨g, bins, powers, total⟩ := c
-  obtain ⟨ha, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hK, hJ⟩ := decode_pair_fields hx₁
-  obtain ⟨hg, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hbins, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hpowers, htotal⟩ := decode_pair_fields hw₂
-  have eK : decodeNat (firstFrame (afterFrame x)) = K := Option.some.inj hK
-  have eJ : decodeNat (afterFrame (afterFrame x)) = J := Option.some.inj hJ
-  have etot : decodeNat (afterFrame (afterFrame (afterFrame w))) = total := Option.some.inj htotal
-  have hposA : allF (fun _ e => !e.isEmpty) [] (firstFrame x) = a.all (fun s => decide (0 < s)) :=
-    allF_decode ha fun e s he => by
-      rw [not_isEmpty_eq_decide_pos, Option.some.inj he]
-  have hlenAG : all2 (fun _ _ _ => true) [] (firstFrame x) (firstFrame w) =
-      decide (a.length = g.length) := by
-    rw [all2_decode (Q := fun _ _ => true) ha hg fun _ _ _ _ _ _ => rfl]
-    simp
-  have hglt : allF (fun K l => decide (decodeNat l < decodeNat K))
-      (firstFrame (afterFrame x)) (firstFrame w) = g.all (fun l => decide (l < K)) :=
-    allF_decode hg fun lb l hl => by rw [Option.some.inj hl, eK]
-  have hidx := chainFrom_raw_eq
-    (F := fun b => (firstFrame b).isEmpty)
-    (P := binIdxLinkRaw) (c := []) (xs := firstFrame (afterFrame w))
-    (first := fun b : BinCert => decide (b.1 = 0))
-    (step := fun b b' : BinCert => decide (b.1 + 1 = b'.1))
-    (last := fun _ : BinCert => true)
-    hbins
-    (fun bb b hb => by
-      obtain ⟨hidxb, -⟩ := decode_pair_fields hb
-      rw [isEmpty_eq_decide_zero, Option.some.inj hidxb])
-    (fun _ _ _ => rfl)
-    (fun bb bb' b b' hb hb' => by
-      obtain ⟨hidxb, -⟩ := decode_pair_fields hb
-      obtain ⟨hidxb', -⟩ := decode_pair_fields hb'
-      have hne : bb'.isEmpty = false := List.isEmpty_eq_false_iff.mpr (prod_decode_ne_nil hb')
-      simp [binIdxLinkRaw, hne, natAddRaw_eq, Option.some.inj hidxb, Option.some.inj hidxb',
-        decode_encodeNat])
-  have hbp : all2 (binOkRaw α) (delimit (firstFrame x) ++ firstFrame w)
-      (firstFrame (afterFrame w)) (firstFrame (afterFrame (afterFrame w))) =
-      (decide (bins.length = powers.length) &&
-        (bins.zip powers).all fun p => binOk α a g p.1 p.2) :=
-    all2_decode hbins hpowers fun bb pwb b pw hb hpw => binOkRaw_eq ha hg hb hpw
-  simp only [checkRaw, check]
-  rw [hposA, not_isEmpty_eq_decide_pos, not_isEmpty_eq_decide_pos,
-    frameLt_decode ha, frameCountEq_decode ha, hlenAG, hglt, frameCountEq_decode hbins,
-    hbp, listSumRaw_eq hpowers htotal, eK, eJ, etot]
-  simpa [Bool.and_assoc] using congrArg
-    (fun z =>
-      a.all (fun s => decide (0 < s)) &&
-        decide (0 < K) &&
-        (decide (K < a.length) || decide (a.length = K)) &&
-        decide (0 < J) &&
-        decide (a.length = g.length) &&
-        g.all (fun l => decide (l < K)) &&
-        decide (bins.length = K) &&
-        z &&
-        (decide (bins.length = powers.length) &&
-          (bins.zip powers).all fun p => binOk α a g p.1 p.2) &&
-        decide (powers.sum = total) &&
-        !decide (J < total))
-    hidx
-
-private theorem verify_of_decode {α : ℕ} {x w : List Bool} {i : MinimumSumOfAlphaPowersInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify α (x, w) = check α i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left (α : ℕ) {x : List Bool}
-    (hx : bitDecode (α := MinimumSumOfAlphaPowersInstance) x = none) (w : List Bool) :
-    verify α (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right (α : ℕ) {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) :
-    verify α (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) : IsPolyTime fun s => natAddRaw (a s) (b s) (c s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s =>
-      delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-          delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn) ((hb.comp hn).comp polyDelimit))
-  exact (polyPair hin (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-private theorem polyNatAddOne {a b c : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => natAddOneRaw (a s) (b s) (c s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s =>
-      delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-          (delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s)) ++ delimit (encodeNat 1))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      (polyPack (hb.comp hn) (polyConst (delimit (encodeNat 1)))))
-  exact (polyPair hin (polyConst [true, true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-private theorem polyMaskedSum {nums target mask : List Bool → List Bool}
-    (hnums : IsPolyTime nums) (htarget : IsPolyTime target) (hmask : IsPolyTime mask) :
-    IsPolyTime fun s => maskedSumRaw (nums s) (target s) (mask s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hnf : IsPolyTime normFrames := polyBlocks _ _ _
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  exact (polyPair (polyPack (htarget.comp hn) (hnums.comp hnf)) (hmask.comp hu)).comp
-    Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-private theorem polyListSum {nums target : List Bool → List Bool}
-    (hnums : IsPolyTime nums) (htarget : IsPolyTime target) :
-    IsPolyTime fun s => listSumRaw (nums s) (target s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hnf : IsPolyTime normFrames := polyBlocks _ _ _
-  have hm : IsPolyTime (marks [true]) := polyBlocks _ _ _
-  exact (polyPair (polyPack (htarget.comp hn) (hnums.comp hnf)) (hnums.comp hm)).comp
-    Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-private theorem polyCheckRaw (α : ℕ) {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw α (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  -- `mulLinkRaw` on `delimit w ++ delimit t ++ t'`.
-  have hMulLink : IsPolyTime fun s =>
-      mulLinkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have hw := hF
-    have ht := hA.comp hF
-    have ht' := hA.comp hA
-    have ht0 := ht.comp hF
-    have ht1 := (ht.comp hA).comp hF
-    have ht2 := (ht.comp hA).comp hA
-    have hu0 := ht'.comp hF
-    have hu1 := (ht'.comp hA).comp hF
-    have hu2 := (ht'.comp hA).comp hA
-    exact polyIteB (ht'.comp polyIsEmpty)
-      (combine Bool.and (ht0.comp polyIsEmpty) (polyNatEq ht2 hw))
-      (combine Bool.and (polyNatAdd ht1 ht1 hu1)
-        (combine Bool.or
-          (combine Bool.and (polyNatAdd hu0 hu0 ht0) (polyNatEq hu2 ht2))
-          (combine Bool.and (polyNatAddOne hu0 hu0 ht0) (polyNatAdd ht2 ht1 hu2))))
-  -- `mulOkRaw` on `delimit s ++ st`.
-  have hMulOk : IsPolyTime fun s => mulOkRaw (firstFrame s) (afterFrame s) := by
-    have hs := hF
-    have hst := hA
-    have hu := (hst.comp hF).comp hF
-    have hw := (hst.comp hF).comp hA
-    have htr := hst.comp hA
-    have ht0 := htr.comp hF
-    exact combine Bool.and
-      (combine Bool.and
-        (combine Bool.and (polyNatEq (ht0.comp hF) hs) (polyNatEq ((ht0.comp hA).comp hF) hu))
-        (((ht0.comp hA).comp hA).comp polyIsEmpty))
-      (polyAll2 hMulLink hw htr (polyAppend (htr.comp hA) (polyConst (delimit []))))
-  -- `powLinkRaw` on `delimit pw ++ delimit st ++ st'`.
-  have hPowLink : IsPolyTime fun s =>
-      powLinkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have hpw := hF
-    have hst := hA.comp hF
-    have hst' := hA.comp hA
-    have hstw := (hst.comp hF).comp hA
-    have hst'u := (hst'.comp hF).comp hF
-    exact polyIteB (hst'.comp polyIsEmpty) (polyNatEq hstw hpw) (polyNatEq hstw hst'u)
-  -- `bitOkRaw` on `delimit j ++ delimit l ++ b`.
-  have hBit : IsPolyTime fun s =>
-      bitOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine (fun x y => x == y) (polyHead (hA.comp hA)) (polyNatEq (hA.comp hF) hF)
-  -- `binOkRaw α` on `delimit ctx ++ delimit b ++ pw`.
-  have hBinOk : IsPolyTime fun s =>
-      binOkRaw α (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have hctx := hF
-    have ha := hctx.comp hF
-    have hg := hctx.comp hA
-    have hb := hA.comp hF
-    have hpw := hA.comp hA
-    have hidx := hb.comp hF
-    have hmask := (hb.comp hA).comp hF
-    have hbinSum := ((hb.comp hA).comp hA).comp hF
-    have hsteps := ((hb.comp hA).comp hA).comp hA
-    exact combine Bool.and
-      (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and
-            (combine Bool.and (polyAll2 hBit hidx hg hmask) (polyMaskedSum ha hbinSum hmask))
-            (polyFrameCountEq (polyConst (encodeNat α)) hsteps))
-          (polyNatEq (((hsteps.comp hF).comp hF).comp hF) (polyConst (encodeNat 1))))
-        (polyAll2 hPowLink hpw hsteps (polyAppend (hsteps.comp hA) (polyConst (delimit [])))))
-      (polyAllF hMulOk hbinSum hsteps)
-  -- `binIdxLinkRaw` on `delimit _ ++ delimit b ++ b'`.
-  have hBinIdx : IsPolyTime fun s =>
-      binIdxLinkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyIteB ((hA.comp hA).comp polyIsEmpty)
-      (polyHead (polyConst [true]))
-      (polyNatAdd ((hA.comp hF).comp hF) (polyConst (encodeNat 1)) ((hA.comp hA).comp hF))
-  have hTrue : IsPolyTime fun s =>
-      (fun _ _ _ : List Bool => true) (firstFrame s) (firstFrame (afterFrame s))
-        (afterFrame (afterFrame s)) :=
-    polyHead (polyConst [true])
-  have ha := hX.comp hF
-  have hK := (hX.comp hA).comp hF
-  have hJ := (hX.comp hA).comp hA
-  have hg := hW.comp hF
-  have hbins := (hW.comp hA).comp hF
-  have hpowers := ((hW.comp hA).comp hA).comp hF
-  have htotal := ((hW.comp hA).comp hA).comp hA
-  exact combine Bool.and
-    (combine Bool.and
-      (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and
-            (combine Bool.and
-              (combine Bool.and
-                (combine Bool.and
-                  (combine Bool.and
-                    (combine Bool.and
-                      (combine Bool.and
-                        (polyAllF (polyNotB (hA.comp polyIsEmpty)) (polyConst []) ha)
-                        (polyNotB (hK.comp polyIsEmpty)))
-                      (combine Bool.or (polyFrameLt hK ha) (polyFrameCountEq hK ha)))
-                    (polyNotB (hJ.comp polyIsEmpty)))
-                  (polyAll2 hTrue (polyConst []) ha hg))
-                (polyAllF (polyNatLt hA hF) hK hg))
-              (polyFrameCountEq hK hbins))
-            ((hbins.comp hF).comp hF |>.comp polyIsEmpty))
-          (polyAll2 hBinIdx (polyConst []) hbins
-            (polyAppend (hbins.comp hA) (polyConst (delimit [])))))
-        (polyAll2 hBinOk (polyPack ha hg) hbins hpowers))
-      (polyListSum hpowers htotal))
-    (polyNotB (polyNatLt hJ htotal))
-
-private theorem polyVerify (α : ℕ) : IsPolyTime (verify α) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable MinimumSumOfAlphaPowersInstance :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hmul : PolyDecodable MulStep :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hpow : PolyDecodable PowStep :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-      (polyDecodable_list hmul)
-  have hbin : PolyDecodable BinCert :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list polyDecodable_bool)
-        (polyDecodable_prod polyDecodable_nat (polyDecodable_list hpow)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod (polyDecodable_list hbin)
-        (polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw α hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+private theorem checkPoly (α : ℕ) :
+    PolyRaw (fun z : MinimumSumOfAlphaPowersInstance × Certificate => check α z.1 z.2) := by
+  unfold check
+  refine PolyRaw.and_comp ?_ (by fun_prop)
+  refine PolyRaw.and_comp ?_ (PolyRaw.decide_eq (PolyRaw.comp (by fun_prop) polySum) (by fun_prop))
+  apply PolyRaw.and_comp
+  · refine PolyRaw.and_comp (by fun_prop) ?_
+    apply polyChainFrom default <;> fun_prop
+  · refine PolyRaw.and_comp (by fun_prop) ?_
+    apply PolyRaw.all_comp
+    · exact (PolyRaw.pair (by fun_prop) (by fun_prop)).comp PolyRaw.zip
+    · exact ((PolyRaw.pair (by fun_prop) (by fun_prop)).pair PolyRaw.snd).comp (polyBinOk α)
 
 /-! ### The certificate is short -/
-
-/-- A list whose entries each encode to at most `U` bits encodes to at most `|xs| * (2 U + 1)`
-bits. -/
-private theorem length_bitEncode_list_le {β : Type} [BitstringEncoding β] (xs : List β) (U : ℕ)
-    (h : ∀ x ∈ xs, (bitEncode x).length ≤ U) :
-    (bitEncode xs).length ≤ xs.length * (2 * U + 1) := by
-  induction xs with
-  | nil =>
-    simp only [List.length_nil, Nat.zero_mul]
-    rfl
-  | cons x xs ih =>
-    have hx := h x (by simp)
-    have hxs := ih fun y hy => h y (by simp [hy])
-    change (delimit (bitEncode x) ++ bitEncode xs).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
 
 /-- Length and entry bounds for `mulTraceFrom y p acc` when `y < 2 ^ k`. -/
 private theorem mulTraceFrom_bound :
@@ -1242,21 +658,6 @@ private theorem mulTraceFrom_bound :
         calc t.2.1 ≤ (p + p) * 2 ^ k := ht2
           _ = p * 2 ^ (k + 1) := by rw [pow_succ']; ring
 
-/-- Every entry of a decoded list of naturals has binary size at most `|x| + 1`. -/
-private theorem nat_size_le_of_mem_decode {xs : List Bool} {as : List ℕ}
-    (h : bitDecode (α := List ℕ) xs = some as) {e : ℕ} (he : e ∈ as) :
-    e.size ≤ xs.length + 1 := by
-  have hsum := sum_le_of_decode (fun a : ℕ => a.size - 1) (fun p a hp => by
-    have hs : (decodeNat p).size ≤ p.length + 1 := by
-      rw [← BinaryNatEncoding.length_encodeNat,
-        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-      exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    rw [show decodeNat p = a from Option.some.inj hp] at hs
-    omega) h
-  have hle : e.size - 1 ≤ (as.map fun a => a.size - 1).sum :=
-    List.le_sum_of_mem (List.mem_map_of_mem he)
-  omega
-
 /-- **The certificate is short.** On an encoding `x` of a well-formed instance, the certificate
 built from any partition has at most `900 * (α + 1) ^ 2 * (|x| + 1) ^ 3` bits. -/
 private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
@@ -1292,21 +693,13 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
     intro j
     have hle : s j ≤ (Finset.univ : Finset (Fin a.length)).sum fun idx => a.get idx :=
       Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-    have hterm : ∀ idx : Fin a.length, a.get idx ≤ 2 ^ (L + 1) := fun idx => by
-      have hsize : (a.get idx).size ≤ L + 1 :=
-        (nat_size_le_of_mem_decode ha (List.get_mem a idx)).trans (by omega)
-      exact (Nat.size_le.mp hsize).le
-    have hsum_le :
-        (Finset.univ : Finset (Fin a.length)).sum (fun idx => a.get idx) ≤
-          a.length * 2 ^ (L + 1) := by
-      calc (Finset.univ : Finset (Fin a.length)).sum (fun idx => a.get idx)
-          ≤ (Finset.univ : Finset (Fin a.length)).sum (fun _ => 2 ^ (L + 1)) :=
-            Finset.sum_le_sum fun idx _ => hterm idx
-        _ = a.length * 2 ^ (L + 1) := by simp
-    have ha_lt : a.length < 2 ^ L := hNL.trans_lt Nat.lt_two_pow_self
-    calc s j ≤ a.length * 2 ^ (L + 1) := hle.trans hsum_le
-      _ < 2 ^ L * 2 ^ (L + 1) := Nat.mul_lt_mul_of_pos_right ha_lt (Nat.two_pow_pos _)
-      _ = 2 ^ B := by rw [← pow_add]; congr 1; omega
+    rw [← List.sum_ofFn, List.ofFn_get] at hle
+    refine hle.trans_lt (Nat.size_le.mp ?_)
+    rw [← BinaryNatEncoding.length_encodeNat]
+    refine (Partition.sum_encoding_length_le a).trans
+      ((decoded_list_nat_encode_length_le ha).trans ?_)
+    simp only [B, L, List.length_append, length_delimit]
+    omega
   have hpow_lt : ∀ (j : Fin K) (t : ℕ), t ≤ α → (s j) ^ t < 2 ^ M := by
     intro j t ht
     calc (s j) ^ t ≤ (2 ^ B) ^ t := Nat.pow_le_pow_left (hs_lt j).le t
@@ -1344,26 +737,18 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
         have hs3 : step.2.2.size ≤ M := Nat.size_le.mpr <| by
           have : step.2.2 ≤ (s j) ^ (t + 1) := by simpa [pow_succ'] using h3
           exact this.trans_lt (hpow_lt j (t + 1) (by omega))
-        change (delimit (encodeNat step.1) ++
-          (delimit (encodeNat step.2.1) ++ encodeNat step.2.2)).length ≤ _
-        simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
+        simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
         omega
       have htr_enc : (bitEncode (mulTraceFrom (s j) ((s j) ^ t) 0)).length ≤
           (B + 1) * (10 * M + 5) := by
-        have h := length_bitEncode_list_le _ (5 * M + 2) htr_each
+        have h := length_bitEncode_list_le htr_each
         rw [show 2 * (5 * M + 2) + 1 = 10 * M + 5 by omega] at h
         exact h.trans (Nat.mul_le_mul_right _ htr_len)
       have hpair : (bitEncode (((s j) ^ t, (s j) ^ (t + 1)) : ℕ × ℕ)).length ≤ 3 * M + 1 := by
-        change (delimit (encodeNat ((s j) ^ t)) ++ encodeNat ((s j) ^ (t + 1))).length ≤ _
-        simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
+        simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
         omega
-      have hst_enc :
-          (bitEncode (((s j) ^ t, (s j) ^ (t + 1)), mulTraceFrom (s j) ((s j) ^ t) 0)).length =
-            2 * (bitEncode (((s j) ^ t, (s j) ^ (t + 1)) : ℕ × ℕ)).length + 1 +
-              (bitEncode (mulTraceFrom (s j) ((s j) ^ t) 0)).length := by
-        change (delimit _ ++ _).length = _
-        simp [List.length_append, length_delimit]
-      rw [hst_enc]
+      rw [length_bitEncode_prod]
+      dsimp only
       have hAX1 : 1 ≤ A * X := Nat.mul_pos hA1 hX1
       have hAX2 : A * X ≤ A * X ^ 2 := by
         calc A * X = A * (X * 1) := by ring
@@ -1378,7 +763,7 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
       have h6M : 6 * M + 3 ≤ 15 * (A * X ^ 2) := by omega
       omega
     have hlen : (powStepsOf α (s j)).length = α := by simp [powStepsOf]
-    have h1 := length_bitEncode_list_le (powStepsOf α (s j)) (90 * (A * X ^ 2)) hstep_each
+    have h1 := length_bitEncode_list_le hstep_each
     rw [hlen] at h1
     have hAX2_1 : 1 ≤ A * X ^ 2 := Nat.mul_pos hA1 (Nat.one_le_pow 2 X hX1)
     have h2 : α * (2 * (90 * (A * X ^ 2)) + 1) ≤ A * (181 * (A * X ^ 2)) :=
@@ -1422,12 +807,9 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
         rw [length_bitEncode_bits, List.length_map]
         simp [g]
       have hst_len := hsteps_le j
-      change (delimit (encodeNat (j : ℕ)) ++
-        (delimit (bitEncode (g.map fun l => decide (l = (j : ℕ)))) ++
-          (delimit (encodeNat (s j)) ++ bitEncode (powStepsOf α (s j))))).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat, hmask_len]
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, hmask_len]
       omega
-    have h1 := length_bitEncode_list_le bins (200 * (A ^ 2 * X ^ 2)) hbin_each
+    have h1 := length_bitEncode_list_le hbin_each
     simp only [bins, List.length_ofFn] at h1
     have h2 : K * (2 * (200 * (A ^ 2 * X ^ 2)) + 1) ≤ X * (401 * (A ^ 2 * X ^ 2)) :=
       Nat.mul_le_mul (by omega) (by omega)
@@ -1448,26 +830,11 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
         ≤ K * (2 * M + 1) := h1
       _ ≤ X * (5 * (A * X)) := h2
       _ = 5 * (A * X ^ 2) := by ring
-  have htotal_le : (encodeNat powers.sum).length ≤ 3 * (A * X) := by
-    rw [BinaryNatEncoding.length_encodeNat]
-    have hsum_lt : powers.sum < 2 ^ (L + M) := by
-      have h1 : powers.sum ≤ K * 2 ^ M := by
-        rw [List.sum_ofFn]
-        calc ∑ j : Fin K, (s j) ^ α ≤ ∑ _j : Fin K, 2 ^ M :=
-              Finset.sum_le_sum fun j _ => (hpow_lt j α le_rfl).le
-          _ = K * 2 ^ M := by simp
-      have hK_lt : K < 2 ^ L := hKL.trans_lt Nat.lt_two_pow_self
-      calc powers.sum ≤ K * 2 ^ M := h1
-        _ < 2 ^ L * 2 ^ M := Nat.mul_lt_mul_of_pos_right hK_lt (Nat.two_pow_pos M)
-        _ = 2 ^ (L + M) := (pow_add 2 L M).symm
-    have hsz : powers.sum.size ≤ L + M := Nat.size_le.mpr hsum_lt
-    have hX_le_AX : X ≤ A * X := Nat.le_mul_of_pos_left X hA1
-    omega
-  change (delimit (bitEncode g) ++
-    (delimit (bitEncode bins) ++
-      (delimit (bitEncode powers) ++ encodeNat powers.sum))).length ≤ 900 * A ^ 2 * X ^ 3
+  have htotal_le : (bitEncode powers.sum).length ≤ (bitEncode powers).length :=
+    Partition.sum_encoding_length_le powers
+  change (bitEncode (g, bins, powers, powers.sum)).length ≤ 900 * A ^ 2 * X ^ 3
   rw [mul_assoc 900]
-  simp only [List.length_append, length_delimit]
+  simp only [length_bitEncode_prod]
   have hX23 : X ^ 2 ≤ A ^ 2 * X ^ 3 := by
     calc X ^ 2 = 1 * (X ^ 2 * 1) := by ring
       _ ≤ A ^ 2 * (X ^ 2 * X) := Nat.mul_le_mul hA2_1 (Nat.mul_le_mul_left _ hX1)
@@ -1477,11 +844,6 @@ private theorem length_certificateOf_le {α : ℕ} {x : List Bool}
       _ ≤ A * A * (X ^ 2 * X) := Nat.mul_le_mul (Nat.mul_le_mul_left A hA1)
           (Nat.mul_le_mul_left _ hX1)
       _ = A ^ 2 * X ^ 3 := by ring
-  have hAX13 : A * X ≤ A ^ 2 * X ^ 3 := by
-    calc A * X = A * (X * 1) := by ring
-      _ ≤ A * (X * X) := Nat.mul_le_mul_left A (Nat.mul_le_mul_left X hX1)
-      _ = A * X ^ 2 := by ring
-      _ ≤ A ^ 2 * X ^ 3 := hAX23
   have h13 : 1 ≤ A ^ 2 * X ^ 3 := hX2_1.trans hX23
   omega
 
@@ -1492,24 +854,24 @@ has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem minimumSumOfAlphaPowers_mem_NP (α : ℕ) (hα : 2 ≤ α) :
     minimumSumOfAlphaPowersDec α ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C (900 * (α + 1) ^ 2) * (Polynomial.X + 1) ^ 3, verify α, polyVerify α,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumSumOfAlphaPowersInstance) x with
-  | none =>
-    simp [minimumSumOfAlphaPowersDec, hx, verify_of_decode_none_left α hx]
-  | some i =>
-    simp only [minimumSumOfAlphaPowersDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, f, hfeas⟩
-      refine ⟨bitEncode (certificateOf α i.1 i.2.1 f), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw f
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hα hw hfeas
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right α hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hi : PolyDecodable MinimumSumOfAlphaPowersInstance :=
+    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have hc : PolyDecodable Certificate := by
+    repeat' first | exact polyDecodable_nat | exact polyDecodable_bool
+                  | apply polyDecodable_prod | apply polyDecodable_list
+  have canon : PolyCanonical (MinimumSumOfAlphaPowersInstance × Certificate) := by
+    repeat' first | exact polyCanonical_nat | exact polyCanonical_bool
+                  | apply polyCanonical_prod | apply polyCanonical_list
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinimumSumOfAlphaPowersFeasible α i)
+    (check := fun i c => check α i c = true) hi hc
+    (Polynomial.C (900 * (α + 1) ^ 2) * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    ⟨_, (checkPoly α).decodeElim canon (polyDecodable_prod hi hc) false, fun h => ?_⟩
+    (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := MinimumSumOfAlphaPowersInstance) x <;>
+      simp [minimumSumOfAlphaPowersDec, hx]
+  · simp [h]
+  · rintro x i hx ⟨hw, f, hfeas⟩
+    exact ⟨_, check_complete hα hw hfeas, by simpa using length_certificateOf_le hx hw f⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumSumOfAlphaPowers

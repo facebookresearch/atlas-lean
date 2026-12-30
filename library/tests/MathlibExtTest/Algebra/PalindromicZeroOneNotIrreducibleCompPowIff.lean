@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.Cyclotomic.Basic
 These tests exercise a prime obstruction at exponent six and a fourth-power obstruction
 at exponent eight with no prime obstruction. At exponent twelve, the forward implication
 proves irreducibility from separately established irreducibility at exponents two, three,
-and four. All three starting integer polynomials are irreducible.
+and four. The theorem needs no irreducibility hypothesis on the starting polynomial.
 
 Source: Pradipto Banerjee and Amit Kundu, "On
 an Irreducibility Question Concerning Palindromic
@@ -44,7 +44,7 @@ private theorem square_reducible : ¬ Irreducible ((X - C (4 : ℤ)).comp (X ^ 2
   exact (hi.isUnit_or_isUnit hfactor).elim ha hb
 
 example : ¬ Irreducible ((X - C (4 : ℤ)).comp (X ^ 6)) := by
-  exact (not_irreducible_comp_pow_iff _ 6 (irreducible_X_sub_C 4) (by decide)).mpr
+  exact (not_irreducible_comp_pow_iff _ 6 (by decide)).mpr
     (Or.inl ⟨2, Nat.prime_two, by decide, square_reducible⟩)
 
 private theorem square_irreducible : Irreducible (X ^ 2 + C (4 : ℤ)) := by
@@ -74,11 +74,8 @@ private theorem fourth_reducible : ¬ Irreducible ((X + C (4 : ℤ)).comp (X ^ 4
     omega
   exact (hi.isUnit_or_isUnit hfactor).elim ha hb
 
-private theorem linear_plus_four_irreducible : Irreducible (X + C (4 : ℤ)) := by
-  simpa using irreducible_X_sub_C (-4 : ℤ)
-
 example : ¬ Irreducible ((X + C (4 : ℤ)).comp (X ^ 8)) := by
-  exact (not_irreducible_comp_pow_iff _ 8 linear_plus_four_irreducible (by decide)).mpr
+  exact (not_irreducible_comp_pow_iff _ 8 (by decide)).mpr
     (Or.inr ⟨by decide, fourth_reducible⟩)
 
 example : ¬ ∃ p : ℕ, p.Prime ∧ p ∣ 8 ∧
@@ -117,7 +114,7 @@ example : Irreducible ((X - C (2 : ℤ)).comp (X ^ 12)) := by
   have h4 : Irreducible ((X - C (2 : ℤ)).comp (X ^ 4)) := by
     simpa only [sub_comp, X_comp, C_comp] using small_binomial_irreducible 4 (by decide)
   by_contra hred
-  rcases (not_irreducible_comp_pow_iff _ 12 (irreducible_X_sub_C 2) (by decide)).mp hred
+  rcases (not_irreducible_comp_pow_iff _ 12 (by decide)).mp hred
       with ⟨p, hp, hpd, h⟩ | ⟨_, h⟩
   · rcases hp.dvd_mul.mp (by simpa using hpd : p ∣ 2 ^ 2 * 3) with hp2 | hp3
     · have heq : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp

@@ -14,7 +14,8 @@ The map $x \mapsto x^{\mathsf T}A$ is a universal hash family keyed by $A$; by t
 
 ## Depends on
 
-- [Regev's public-key encryption from learning with errors](../../hardness-assumptions/regev-s-public-key-encryption-from-learning.md)
+- [Regev's LWE public-key cryptosystem](../../hardness-assumptions/regev-lwe-cryptosystem.md)
+- [Decision learning-with-errors assumption](../../hardness-assumptions/learning-with-errors.md)
 - [The CPA experiment](../../../symmetric-key/pseudorandom-functions/cpa-game.md)
 
 ## Proof depends on

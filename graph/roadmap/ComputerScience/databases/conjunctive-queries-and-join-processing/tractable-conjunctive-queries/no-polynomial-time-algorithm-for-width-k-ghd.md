@@ -2,7 +2,7 @@
 
 Fix an integer $k \ge 2$. Assuming $\mathrm{P} \ne \mathrm{NP}$, there is no polynomial-time algorithm that, given an
 input conjunctive query $q$, outputs a
-[generalized hypertree decomposition](generalized-hypertree-decompositions-and-width.md) of $q$ of width at most $k$
+[generalized hypertree decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md) of $q$ of width at most $k$
 whenever $q \in \mathrm{GHW}(k)$.
 
 ## Remarks
@@ -14,7 +14,10 @@ join tree (equivalently a generalized hypertree decomposition of width at most $
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Generalized Hypertree Decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md)
+- [Width](../generalized-hypertree-decompositions/width.md)
+- [Hypergraph](../generalized-hypertree-decompositions/hypergraph.md)
+- [GHW](../generalized-hypertree-decompositions/ghw.md)
 - [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 - [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
 

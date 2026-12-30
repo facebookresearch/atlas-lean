@@ -1,8 +1,8 @@
 # Beta-function evaluation of hyperharmonic Euler sums
 
 Let $k, p \ge 0$ be integers and
-let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$ and $\operatorname{Re}(a) > -k$,
-such that $r$ is not a positive integer and $a$ is not a nonpositive integer. Write
+let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$,
+such that $r$ is not a positive integer and $a$ is not a nonpositive integer (Young assumes $\operatorname{Re}(a) > -k$; the identity for all $a \notin -\mathbb{N}$ is derived here). Write
 $H_n^{[r]}(k)$ for the generalized hyperharmonic number and let
 $S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$. Then
 

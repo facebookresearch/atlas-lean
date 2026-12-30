@@ -21,7 +21,8 @@ $$
 
 ## Proof depends on
 
-- [The multiplier of the top-form integral](top-degree-pullback-and-integration.md): addition over source components accounts for cancellation in the two-circle example.
+- [The multiplier of the top-form integral](degree-as-integral-multiplier.md)
+- [Degree of a map from a disjoint union](degree-of-a-disjoint-union.md) for the two-circle example.
 - The angular coordinate on the circle and the outward-normal-first orientation of a sphere fix the signs. In the polynomial example use the fundamental theorem of algebra with root multiplicities, the simple-root criterion, and the real determinant of complex multiplication.
 
 ## Sources

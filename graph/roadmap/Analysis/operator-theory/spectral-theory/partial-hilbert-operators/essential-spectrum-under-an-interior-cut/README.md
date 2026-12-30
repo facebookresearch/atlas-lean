@@ -6,3 +6,4 @@ For a scalar second-order differential expression, endpoint defect spaces contro
 - [Extension-independent essential spectrum on an interval](extension-independent-essential-spectrum-on-an-interval.md)
 - [Common symmetric restriction at an interior cut](common-symmetric-restriction-at-an-interior-cut.md)
 - [Union of the two essential spectra after cutting](union-of-the-two-essential-spectra-after-cutting.md)
+- [Compact resolvent differences preserve the essential spectrum](compact-resolvent-differences-preserve-the-essential-spectrum.md)

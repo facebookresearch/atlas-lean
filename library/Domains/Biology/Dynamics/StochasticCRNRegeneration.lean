@@ -14,6 +14,7 @@ public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Normed.Group.Tannery
+import all Domains.Biology.Dynamics.StochasticCRNErgodicity
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
@@ -100,9 +101,7 @@ For stochastic reaction networks:
 
 ## Implementation notes
 
-Only `tendsto_div_of_eq_add_sum'` remains a verbatim copy of a private lemma
-(`StochasticCRNErgodicity.tendsto_div_of_eq_add_sum`); making that original public would let
-the copy be deleted. `propensity_eq_zero_of_not_le` and `propensity_nonneg_of_nonneg` restate
+`propensity_eq_zero_of_not_le` and `propensity_nonneg_of_nonneg` restate
 the shared `ReactionNetwork.propensity_eq_zero_of_not_le` and `ReactionNetwork.propensity_nonneg`
 of `MathlibExt.Dynamics.PolynomialNetworks.StochasticMassAction` for the alias
 `SystemsBiology.propensity`. The step-sequence lemmas (`ProbabilityTheory.measurable_ctmcShift`,
@@ -1845,11 +1844,8 @@ theorem reward_visit_eq (q g : σ → ℝ) (x₀ x : σ) (ω : ℕ → (σ → �
 theorem tendsto_div_of_eq_add_sum' {a d : ℕ → ℝ} {c μ : ℝ}
     (h : ∀ n, a n = c + ∑ k ∈ range n, d k)
     (hd : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ • ∑ k ∈ range n, d k) atTop (𝓝 μ)) :
-    Tendsto (fun n : ℕ => a n / n) atTop (𝓝 μ) := by
-  have := (tendsto_const_div_atTop_nhds_zero_nat c).add hd
-  rw [zero_add] at this
-  refine this.congr fun n => ?_
-  rw [h, smul_eq_mul, add_div, div_eq_inv_mul (∑ k ∈ range n, d k)]
+    Tendsto (fun n : ℕ => a n / n) atTop (𝓝 μ) :=
+  tendsto_div_of_eq_add_sum h hd
 
 /-- **Renewal–reward along the regeneration cycles.** Let the rates be positive and the chain
 started at `x` be non-explosive. If almost surely all visits to `x₀` of the chain started at `x`

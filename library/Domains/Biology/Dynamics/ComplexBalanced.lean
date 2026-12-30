@@ -19,8 +19,9 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.Topology.Order.Compact
 
 /-!
@@ -310,26 +311,6 @@ theorem positiveEquilibria_eq [Fintype S] [Fintype ρ] {k : ρ → ℝ} (hk : �
 
 end ReactionNetwork
 
-/-- In finite dimension a subspace of `S → ℝ` is its own double orthogonal complement for the
-dot product. -/
-private theorem mem_of_forall_dotProduct_eq_zero [Fintype S] (W : Submodule ℝ (S → ℝ))
-    {w : S → ℝ} (h : ∀ μ : S → ℝ, (∀ v ∈ W, μ ⬝ᵥ v = 0) → w ⬝ᵥ μ = 0) : w ∈ W := by
-  let W' : Submodule ℝ (EuclideanSpace ℝ S) :=
-    W.comap (WithLp.linearEquiv 2 ℝ (S → ℝ)).toLinearMap
-  have hw : WithLp.toLp 2 w ∈ W'ᗮᗮ := by
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    rw [Submodule.mem_orthogonal] at hu
-    have hu' : ∀ v ∈ W, WithLp.ofLp u ⬝ᵥ v = 0 := by
-      intro v hv
-      have := hu (WithLp.toLp 2 v) hv
-      rw [EuclideanSpace.inner_eq_star_dotProduct] at this
-      simpa [dotProduct_comm] using this
-    rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simpa using h _ hu'
-  rw [Submodule.orthogonal_orthogonal] at hw
-  exact hw
-
 /-- A coercivity bound: `a e^t - b t ≥ m |t| - (b + 1)^2 / (2a)` for `0 < a`, `0 < m ≤ b`,
 `m ≤ 1`. -/
 private theorem coercive_bound {a b m : ℝ} (ha : 0 < a) (hmb : m ≤ b) (hm1 : m ≤ 1) (t : ℝ) :
@@ -353,12 +334,9 @@ theorem exists_pos_sub_mem_log_orthogonal [Fintype S] (W : Submodule ℝ (S → 
     {a b : S → ℝ} (ha : ∀ s, 0 < a s) (hb : ∀ s, 0 < b s) :
     ∃ c : S → ℝ, (∀ s, 0 < c s) ∧ c - b ∈ W ∧
       ∀ v ∈ W, (fun s => Real.log (c s) - Real.log (a s)) ⬝ᵥ v = 0 := by
+  classical
   -- The orthogonal complement `V` of `W` and the strictly convex, coercive `F` on it.
-  let V : Submodule ℝ (S → ℝ) :=
-    { carrier := {μ | ∀ v ∈ W, μ ⬝ᵥ v = 0}
-      add_mem' := fun hμ hν v hv => by rw [add_dotProduct, hμ v hv, hν v hv, add_zero]
-      zero_mem' := fun v _ => zero_dotProduct v
-      smul_mem' := fun r μ hμ v hv => by rw [smul_dotProduct, hμ v hv, smul_zero] }
+  let V := W.dualAnnihilator.comap (dotProductEquiv ℝ S).toLinearMap
   let F : (S → ℝ) → ℝ := fun μ => ∑ s, (a s * Real.exp (μ s) - b s * μ s)
   have hFc : Continuous F := by fun_prop
   -- A uniform slope `m ≤ min_s (b s) ∧ m ≤ 1`.
@@ -413,14 +391,17 @@ theorem exists_pos_sub_mem_log_orthogonal [Fintype S] (W : Submodule ℝ (S → 
       (Filter.Eventually.of_forall fun t => by
         simpa using hmin ⟨μ + t • v, V.add_mem hμV (V.smul_mem t hv)⟩) hderiv
   refine ⟨fun s => a s * Real.exp (μ s), fun s => mul_pos (ha s) (Real.exp_pos _), ?_, ?_⟩
-  · exact mem_of_forall_dotProduct_eq_zero W fun ν hν => hw ν hν
+  · rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff,
+      (dotProductEquiv ℝ S).surjective.forall]
+    intro ν hν
+    exact (dotProduct_comm ν w).trans (hw ν hν)
   · intro v hv
     have hlog : (fun s => Real.log (a s * Real.exp (μ s)) - Real.log (a s)) = μ := by
       funext s
       rw [Real.log_mul (ha s).ne' (Real.exp_pos _).ne', Real.log_exp]
       ring
     rw [hlog]
-    exact hμV v hv
+    exact (W.mem_dualAnnihilator (dotProductEquiv ℝ S μ)).mp hμV v hv
 
 /-- **Birch's theorem, uniqueness.** Two positive vectors whose difference lies in a subspace
 `W` and whose logarithms differ by a vector orthogonal to `W` are equal.

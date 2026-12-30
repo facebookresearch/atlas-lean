@@ -11,7 +11,8 @@ Here $\varepsilon$ is fixed and only the queries are input. Non-triviality is ne
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md), stated there for queries without constants; here the input fact multiplicities are zero and one, and assignments fix the constants.
+- [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md), for the pointwise comparison of output multiplicities.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

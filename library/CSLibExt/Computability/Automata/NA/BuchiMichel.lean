@@ -483,11 +483,12 @@ theorem factorial_le_card_of_complement {Q : Type*} [Fintype Q]
     exact no_shared_recurring_state hB hne (hs σ) (hs τ) (ha σ) (hq σ) (he ▸ hq τ)
   simpa only [Fintype.card_perm, Fintype.card_fin] using Fintype.card_le_of_injective q hinj
 
-/-- **Michel's factorial lower bound.** For every `n ≥ 1`, there is a nondeterministic Büchi
+/-- **Michel's factorial lower bound.** For every `n : ℕ`, there is a nondeterministic Büchi
 language over the `n` numbered letters and one delimiter, recognized with exactly `n + 2`
 states, whose complement requires at least `n!` states in every finite nondeterministic Büchi
-automaton. See Thomas, *Languages, automata, and logic*, Theorem 5.8. -/
-theorem michel_lower_bound (n : ℕ) (_hn : 1 ≤ n) :
+automaton. Thomas, *Languages, automata, and logic*, Theorem 5.8, states the bound for `n ≥ 1`;
+the statement for every `n : ℕ` (including `n = 0`) is proved here. -/
+theorem michel_lower_bound (n : ℕ) :
     ∃ A : Buchi (State n) (Option (Fin n)), Fintype.card (State n) = n + 2 ∧
       ∀ (Q : Type*) [Fintype Q] (B : Buchi Q (Option (Fin n))),
         language B = (language A)ᶜ → n.factorial ≤ Fintype.card Q :=

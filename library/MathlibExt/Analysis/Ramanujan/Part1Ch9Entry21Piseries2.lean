@@ -735,9 +735,6 @@ private lemma aux_deriv_norm_le (b x : ℝ) (j : ℕ) (hb0 : 0 ≤ b)
       _ = (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1) := by
           ring
 
-private lemma aux_tan_pow_split (b : ℝ) (j : ℕ) :
-    Real.tan b ^ (2 * j + 1) = Real.tan b * (Real.tan b ^ 2) ^ j := by
-  rw [pow_add, pow_one, pow_mul, mul_comm]
 
 private lemma aux_majorant_summable (b : ℝ) (hb0 : 0 ≤ b) (hb : b < Real.pi / 4) :
     Summable (fun j => (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1)) := by

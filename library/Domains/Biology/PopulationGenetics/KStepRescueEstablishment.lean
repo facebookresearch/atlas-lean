@@ -262,15 +262,6 @@ private lemma rateInt_nonneg {r : ℝ → ℝ} (hr0 : ∀ x, 0 ≤ r x) {t : ℝ
   intervalIntegral.integral_nonneg ht fun _ _ => hr0 _
 
 omit [MeasurableSpace Ω] in
-private lemma rateInt_le {r : ℝ → ℝ} {R : ℝ} (hrR : ∀ x, r x ≤ R) (hr : Continuous r)
-    (hc : ∀ w, Continuous fun t => Z t w) {t : ℝ} (ht : 0 ≤ t) (w : Ω) :
-    rateInt r Z t w ≤ R * t := by
-  have := intervalIntegral.integral_mono_on (μ := volume) ht
-    ((hr.comp (continuous_pathAt hc w)).intervalIntegrable 0 t)
-    (intervalIntegrable_const (c := R)) (fun u _ => hrR _)
-  simpa [rateInt, mul_comm] using this
-
-omit [MeasurableSpace Ω] in
 private lemma rateExp_mem {r : ℝ → ℝ} (hr0 : ∀ x, 0 ≤ r x) {t : ℝ} (ht : 0 ≤ t) (w : Ω) :
     0 < rateExp r Z t w ∧ rateExp r Z t w ≤ 1 :=
   ⟨Real.exp_pos _, Real.exp_le_one_iff.2 (neg_nonpos.2 (rateInt_nonneg hr0 ht w))⟩

@@ -16,13 +16,6 @@ therefore gives zero in the absolute chain complex, which is why no
 boundary remains in the target. Both pairings come from the same
 front-face and back-face formula as the absolute cap product.
 
-## Depends on
-
-- [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
-- [Cap product](../homology-cohomology/cap-product.md)
-- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
-- [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md)
-
 ## Sources
 
 - [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.3, the relative cap product used in Theorem 3.43.

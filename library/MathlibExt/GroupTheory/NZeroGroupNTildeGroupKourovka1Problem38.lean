@@ -31,7 +31,7 @@ subgroup. Elements whose first coordinate is divisible by three form a nonnormal
 * E. I. Khukhro and V. D. Mazurov (eds.),
   *Unsolved Problems in Group Theory: The Kourovka Notebook*, 21st issue,
   arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.38
-  (Sh. S. Kemkhadze), https://arxiv.org/html/1401.0300v49#p1402. The archive attributes the
+  (Sh. S. Kemkhadze). The archive attributes the
   negative answer to Yu. I. Merzlyakov (1973) and gives a free-group example; here we use
   a Klein bottle group instead.
 * M. I. Kargapolov and Ju. I. Merzljakov, *Fundamentals of the Theory of Groups*, Graduate Texts
@@ -489,7 +489,7 @@ system of a group $G$ is a set of subgroups of $G$ that is a chain under inclusi
 join and the intersection of each of its subsets (in particular $1$ and $G$), and in which, for
 every jump $A < B$ of members with no member strictly between, $A$ is normal in $B$. The negative
 answer of Yu. I. Merzlyakov (1973) is recorded under Sh. S. Kemkhadze's Problem 1.38 in the Archive
-of Solved Problems, https://arxiv.org/html/1401.0300v49#p1402. Here the counterexample is the Klein
+of Solved Problems. Here the counterexample is the Klein
 bottle group. For the `Ñ`-group convention, see Kargapolov and Merzljakov,
 *Fundamentals of the Theory of Groups*, §22.1 (the Notebook's reference for `Ñ` in Problem 8.15).
 -/

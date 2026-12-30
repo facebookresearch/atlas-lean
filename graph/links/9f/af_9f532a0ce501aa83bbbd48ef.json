@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/consecutive-locations-of-a-quantum-circuit.md"}], "id": "af_9f532a0ce501aa83bbbd48ef", "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.Consecutive"}}]}

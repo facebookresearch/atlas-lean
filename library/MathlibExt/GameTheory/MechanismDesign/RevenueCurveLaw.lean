@@ -140,20 +140,16 @@ lemma sellQuantile_mem (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) (p : ℝ
     sellQuantile r p ∈ sellSet r p :=
   (isClosed_sellSet hc p).csSup_mem ⟨0, zero_mem_sellSet h0 p⟩ (bddAbove_sellSet p)
 
-/-- For a curve continuous on `[0, 1]`, its price per quantile is measurable almost everywhere
-under the uniform quantile law; that law ignores zero. -/
-lemma aemeasurable_price (hc : ContinuousOn r (Icc 0 1)) :
-    AEMeasurable (fun u => r u / u) quantileLaw :=
-  ContinuousOn.aemeasurable ((hc.mono Ioc_subset_Icc_self).div continuousOn_id
-    (fun _ hu => hu.1.ne')) measurableSet_Ioc
-
 /-- JQ Fact 5.1: for a continuous concave curve on `[0, 1]` with `0 ≤ r(0)`, the probability
 that the value `r(U)/U` reaches a real price `p` is `max {q ∈ [0, 1] : p q ≤ r(q)}`. -/
 theorem valueLaw_real_Ici (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (p : ℝ) :
     (valueLaw r).real (Ici p) = sellQuantile r p := by
   have hs := sellQuantile_mem hc h0 p
-  rw [measureReal_def, valueLaw, Measure.map_apply_of_aemeasurable (aemeasurable_price hc)
+  have hae : AEMeasurable (fun u => r u / u) quantileLaw :=
+    ContinuousOn.aemeasurable ((hc.mono Ioc_subset_Icc_self).div continuousOn_id
+      (fun _ hu => hu.1.ne')) measurableSet_Ioc
+  rw [measureReal_def, valueLaw, Measure.map_apply_of_aemeasurable hae
     measurableSet_Ici, quantileLaw, Measure.restrict_apply' measurableSet_Ioc]
   refine quantileLaw_real_eq_of_between hs.1.1 ?_ ?_
   · intro u hu

@@ -873,103 +873,24 @@ private theorem exists_interp_sum_one {Outcome : Type*} [Fintype Outcome]
     (hlo_sum : ∑ w, lo w ≤ 1) (hhi_sum : 1 ≤ ∑ w, hi w) :
     ∃ r' : Outcome → ℝ, (∀ w, lo w ≤ r' w) ∧ (∀ w, r' w ≤ hi w) ∧
       (∑ w, r' w = 1) ∧ (∑ w, |r w - r' w| = |1 - ∑ w, r w|) := by
-  by_cases h1 : ∑ w, r w = 1
-  · refine ⟨r, hlo, hhi, h1, ?_⟩
-    simp only [sub_self, abs_zero, Finset.sum_const_zero]
-    rw [h1, sub_self, abs_zero]
-  · by_cases hlt : ∑ w, r w < 1
-    · -- Push up toward `hi`.
-      have hD : (0:ℝ) < (∑ w, hi w) - ∑ w, r w := by linarith [hhi_sum, hlt]
-      have hD0 : (∑ w, hi w) - ∑ w, r w ≠ 0 := ne_of_gt hD
-      set lam : ℝ := (1 - ∑ w, r w) / ((∑ w, hi w) - ∑ w, r w) with hlam
-      have hlam0 : (0:ℝ) ≤ lam := by
-        rw [hlam]
-        exact div_nonneg (by linarith [hlt]) (le_of_lt hD)
-      have hlam1 : lam ≤ 1 := by
-        rw [hlam, div_le_one hD]
-        linarith [hhi_sum]
-      have hcancel : lam * ((∑ w, hi w) - ∑ w, r w) = 1 - ∑ w, r w := by
-        rw [hlam, div_mul_cancel₀ _ hD0]
-      have hsum1 : (∑ w, (r w + lam * (hi w - r w))) = 1 := by
-        have hsum : (∑ w, (r w + lam * (hi w - r w))) =
-            (∑ w, r w) + lam * ((∑ w, hi w) - ∑ w, r w) := by
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_sub_distrib]
-        rw [hsum, hcancel]
-        ring
-      refine ⟨fun w => r w + lam * (hi w - r w), ?_, ?_, hsum1, ?_⟩
-      · intro w
-        show lo w ≤ r w + lam * (hi w - r w)
-        have hnn : (0:ℝ) ≤ lam * (hi w - r w) :=
-          mul_nonneg hlam0 (sub_nonneg.mpr (hhi w))
-        linarith [hlo w, hnn]
-      · intro w
-        show r w + lam * (hi w - r w) ≤ hi w
-        have hle : lam * (hi w - r w) ≤ hi w - r w := by
-          have h := mul_le_mul_of_nonneg_right hlam1 (sub_nonneg.mpr (hhi w))
-          simpa using h
-        linarith [hle]
-      · show (∑ w, |r w - (r w + lam * (hi w - r w))|) = |1 - ∑ w, r w|
-        have hpt : ∀ w ∈ (Finset.univ : Finset Outcome),
-            |r w - (r w + lam * (hi w - r w))| =
-              ((r w + lam * (hi w - r w)) - r w) := by
-          intro w _
-          have hle : r w - (r w + lam * (hi w - r w)) ≤ 0 := by
-            have hnn : (0:ℝ) ≤ lam * (hi w - r w) :=
-              mul_nonneg hlam0 (sub_nonneg.mpr (hhi w))
-            linarith [hnn]
-          rw [abs_of_nonpos hle]
-          ring
-        rw [Finset.sum_congr rfl hpt, Finset.sum_sub_distrib, hsum1,
-          abs_of_pos (by linarith [hlt] : (0:ℝ) < 1 - ∑ w, r w)]
-    · -- Push down toward `lo`.
-      have hgt : (1:ℝ) < ∑ w, r w :=
-        lt_of_le_of_ne' (le_of_not_gt hlt) h1
-      have hD : (0:ℝ) < (∑ w, r w) - ∑ w, lo w := by linarith [hlo_sum, hgt]
-      have hD0 : (∑ w, r w) - ∑ w, lo w ≠ 0 := ne_of_gt hD
-      set lam : ℝ := ((∑ w, r w) - 1) / ((∑ w, r w) - ∑ w, lo w) with hlam
-      have hlam0 : (0:ℝ) ≤ lam := by
-        rw [hlam]
-        exact div_nonneg (by linarith [hgt]) (le_of_lt hD)
-      have hlam1 : lam ≤ 1 := by
-        rw [hlam, div_le_one hD]
-        linarith [hlo_sum]
-      have hcancel : lam * ((∑ w, lo w) - ∑ w, r w) = -((∑ w, r w) - 1) := by
-        have hpos : lam * ((∑ w, r w) - ∑ w, lo w) = (∑ w, r w) - 1 := by
-          rw [hlam, div_mul_cancel₀ _ hD0]
-        have hneg : lam * ((∑ w, lo w) - ∑ w, r w) =
-            -(lam * ((∑ w, r w) - ∑ w, lo w)) := by ring
-        rw [hneg, hpos]
-      have hsum1 : (∑ w, (r w + lam * (lo w - r w))) = 1 := by
-        have hsum : (∑ w, (r w + lam * (lo w - r w))) =
-            (∑ w, r w) + lam * ((∑ w, lo w) - ∑ w, r w) := by
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_sub_distrib]
-        rw [hsum, hcancel]
-        ring
-      refine ⟨fun w => r w + lam * (lo w - r w), ?_, ?_, hsum1, ?_⟩
-      · intro w
-        show lo w ≤ r w + lam * (lo w - r w)
-        have hle : lam * (r w - lo w) ≤ 1 * (r w - lo w) :=
-          mul_le_mul_of_nonneg_right hlam1 (sub_nonneg.mpr (hlo w))
-        linarith [hle]
-      · intro w
-        show r w + lam * (lo w - r w) ≤ hi w
-        have hle : lam * (lo w - r w) ≤ lam * 0 :=
-          mul_le_mul_of_nonneg_left (sub_nonpos.mpr (hlo w)) hlam0
-        simp only [mul_zero] at hle
-        linarith [hle, hhi w]
-      · show (∑ w, |r w - (r w + lam * (lo w - r w))|) = |1 - ∑ w, r w|
-        have hpt : ∀ w ∈ (Finset.univ : Finset Outcome),
-            |r w - (r w + lam * (lo w - r w))| =
-              (r w - (r w + lam * (lo w - r w))) := by
-          intro w _
-          apply abs_of_nonneg
-          have hle : lam * (lo w - r w) ≤ lam * 0 :=
-            mul_le_mul_of_nonneg_left (sub_nonpos.mpr (hlo w)) hlam0
-          simp only [mul_zero] at hle
-          linarith [hle]
-        rw [Finset.sum_congr rfl hpt, Finset.sum_sub_distrib, hsum1,
-          abs_of_neg (by linarith [hgt] : (1:ℝ) - ∑ w, r w < 0)]
-        ring
+  have between (a b : Outcome → ℝ) (hab : a ≤ b)
+      (ha : ∑ w, a w ≤ 1) (hb : 1 ≤ ∑ w, b w) :
+      ∃ x ∈ Set.Icc a b, ∑ w, x w = 1 := by
+    have hsum : Continuous (fun x : Outcome → ℝ => ∑ w, x w) :=
+      continuous_finsetSum _ fun w _ => continuous_apply w
+    exact (convex_Icc a b).isPreconnected.intermediate_value
+      (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab) hsum.continuousOn ⟨ha, hb⟩
+  -- Use `r` as one endpoint so that all coordinate changes have the same sign.
+  rcases le_total (∑ w, r w) 1 with hr | hr
+  · obtain ⟨x, ⟨hrx, hxh⟩, hx⟩ := between r hi hhi hr hhi_sum
+    refine ⟨x, fun w => (hlo w).trans (hrx w), hxh, hx, ?_⟩
+    rw [abs_of_nonneg (sub_nonneg.mpr hr), ← hx, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (hrx w))]
+  · obtain ⟨x, ⟨hlx, hxr⟩, hx⟩ := between lo r hlo hlo_sum hr
+    refine ⟨x, hlx, fun w => (hxr w).trans (hhi w), hx, ?_⟩
+    rw [abs_sub_comm 1, abs_of_nonneg (sub_nonneg.mpr hr), ← hx, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun w _ => abs_of_nonneg (sub_nonneg.mpr (hxr w))
 
 private theorem tvDist_symm {Outcome : Type*} [Fintype Outcome]
     (P Q : PMF Outcome) : tvDist P Q = tvDist Q P :=

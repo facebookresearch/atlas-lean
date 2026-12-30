@@ -1,8 +1,8 @@
 # Eq zero of forall germ mem maximal Ideal pow smul top
 
-Let `X` be an integral locally noetherian scheme, `x` a point of `X` with local ring
-`𝒪_{X,x}` and maximal ideal `𝔪_x`, and `E` a sheaf of modules on `X` that is locally free of rank
-`r`. Let `s` be a global section of `E` whose germ `s_x` lies in `𝔪_x^{n+1} E_x` for every `n`:
+Let `X` be an integral scheme, `x` a point of `X` whose local ring `𝒪_{X,x}` is noetherian,
+with maximal ideal `𝔪_x`, and `E` a sheaf of modules on `X` that is locally free of rank `r`.
+Let `s` be a global section of `E` whose germ `s_x` lies in `𝔪_x^{n+1} E_x` for every `n`:
 its restriction to every infinitesimal neighbourhood `Spec 𝒪_{X,x}/𝔪_x^{n+1}` of `x`, the image
 of `s_x` in `E_x / 𝔪_x^{n+1} E_x`, is zero. Then `s = 0`.
 

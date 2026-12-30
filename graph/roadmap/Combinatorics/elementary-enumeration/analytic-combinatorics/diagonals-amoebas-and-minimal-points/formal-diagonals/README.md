@@ -6,6 +6,7 @@ Coefficient extractions along directions and along coordinate pairs, and relatio
 - [Residue sum for a rational bivariate diagonal](diagonal-as-a-residue-sum.md)
 - [Algebraicity of a rational bivariate diagonal](bivariate-rational-diagonal-algebraic.md)
 - [Elementary diagonal representation at a separated algebraic branch](multivariate-elementary-diagonal-formula.md)
+- [Rational formal power series at the origin](rational-formal-power-series.md)
 - [Rational diagonal representation of algebraic series (Denef–Lipshitz)](denef-lipshitz-algebraic-diagonal.md)
 - [Generalized diagonal specified by a unimodular matrix](matrix-diagonal.md)
 - [Safonov’s generalized rational diagonal representation](safonov-generalized-diagonal.md)

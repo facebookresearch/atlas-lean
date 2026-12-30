@@ -55,9 +55,8 @@ for the sizes of hyperplane sections and of the three-by-three arrays that pairs
 independent functionals cut out, the certificate checks and their soundness, the bounds up to
 dimension four, the lower-bound witness, and the dimension-five certificate itself.
 
-These declarations implement `capSet_dim_five` and are not meant for other uses. The ones
-that the other `CapSetDimFive` modules use are public, in `CapSetDimFive.Internal`; the
-rest are private.
+The dimension-five and dimension-six cap-set proofs share the public declarations in
+`CapSetDimFive.Internal`; the remaining helpers are private.
 -/
 
 @[expose] public section
@@ -163,7 +162,7 @@ private theorem cubic_3ap_factorization (a0 a1 a2 : ℤ) :
   unfold phi3
   ring
 
-private def crossCubic3x3 (c00 c01 c02 c10 c11 c12 c20 c21 c22 : ℤ) : ℤ :=
+def crossCubic3x3 (c00 c01 c02 c10 c11 c12 c20 c21 c22 : ℤ) : ℤ :=
   c00 * (c10 * c20 + c11 * c22 + c12 * c21) +
   c01 * (c10 * c22 + c11 * c21 + c12 * c20) +
   c02 * (c10 * c21 + c11 * c20 + c12 * c22)
@@ -176,10 +175,10 @@ def dot {m : ℕ} (α x : Point m) : ZMod 3 :=
 def fiber {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : Finset (Point m) :=
   s.filter (fun x => dot α x = t)
 
-private def fiberZ {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : ℤ :=
+def fiberZ {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : ℤ :=
   (fiber s α t).card
 
-private lemma dot_add_right {m : ℕ} (α x y : Point m) :
+lemma dot_add_right {m : ℕ} (α x y : Point m) :
     dot α (x + y) = dot α x + dot α y := by
   simp only [dot, Pi.add_apply, mul_add, sum_add_distrib]
 
@@ -390,7 +389,7 @@ private lemma card_same_fiber_pairs {m : ℕ} (s : Finset (Point m)) (α : Point
   unfold fiberZ
   exact_mod_cast hnat
 
-private theorem hyperplane_quadratic_sum {n : ℕ} (s : Finset (Point (n + 1))) :
+theorem hyperplane_quadratic_sum {n : ℕ} (s : Finset (Point (n + 1))) :
     ∑ α ∈ univ.erase (0 : Point (n + 1)),
       (fiberZ s α 0 ^ 2 + fiberZ s α 1 ^ 2 + fiberZ s α 2 ^ 2) =
       (3 ^ n - 1 : ℤ) * (s.card : ℤ) ^ 2 + 2 * (3 ^ n : ℤ) * (s.card : ℤ) := by
@@ -495,7 +494,7 @@ private lemma card_zero_dot_triples {m : ℕ} (s : Finset (Point m)) (α : Point
   rw [hnat]
   exact sum_zmod3_zero_triples (fiberZ s α)
 
-private theorem hyperplane_cubic_sum {n : ℕ} {s : Finset (Point (n + 1))} (hs : IsCap s) :
+theorem hyperplane_cubic_sum {n : ℕ} {s : Finset (Point (n + 1))} (hs : IsCap s) :
     ∑ α ∈ univ.erase (0 : Point (n + 1)),
       phi3 (fiberZ s α 0) (fiberZ s α 1) (fiberZ s α 2) =
       2 * ((3 ^ (n + 1) : ℤ) * (s.card : ℤ) - (s.card : ℤ) ^ 3) := by
@@ -588,7 +587,7 @@ private lemma dot_add_left {m : ℕ} (α β x : Point m) :
     dot (α + β) x = dot α x + dot β x := by
   simp only [dot, Pi.add_apply, add_mul, sum_add_distrib]
 
-private def IsIndepPair {m : ℕ} (α β : Point m) : Prop :=
+def IsIndepPair {m : ℕ} (α β : Point m) : Prop :=
   α ≠ 0 ∧ β ≠ 0 ∧ β ≠ α ∧ β ≠ α + α
 
 private instance instDecidableIsIndepPair {m : ℕ} (α β : Point m) : Decidable (IsIndepPair α β) :=
@@ -596,13 +595,13 @@ private instance instDecidableIsIndepPair {m : ℕ} (α β : Point m) : Decidabl
   unfold IsIndepPair
   infer_instance
 
-private def extDuals {m : ℕ} (α : Point m) : Finset (Point m) :=
+def extDuals {m : ℕ} (α : Point m) : Finset (Point m) :=
   ((univ.erase 0).erase α).erase (α + α)
 
 private def indepPairs (m : ℕ) : Finset (Point m × Point m) :=
   (univ ×ˢ univ).filter (fun p => IsIndepPair p.1 p.2)
 
-private def cell {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : Finset (Point m) :=
+def cell {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : Finset (Point m) :=
   s.filter (fun x => dot α x = i ∧ dot β x = j)
 
 private def cellZ {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : ℤ :=
@@ -617,7 +616,7 @@ private lemma point_double_eq_neg {m : ℕ} (α : Point m) : α + α = -α := by
   simp only [Pi.add_apply, Pi.neg_apply]
   exact (by decide : ∀ a : ZMod 3, a + a = -a) (α i)
 
-private lemma point_double_ne_zero {m : ℕ} {α : Point m} (hα : α ≠ 0) : α + α ≠ 0 := by
+lemma point_double_ne_zero {m : ℕ} {α : Point m} (hα : α ≠ 0) : α + α ≠ 0 := by
   intro h
   apply hα
   rw [point_double_eq_neg, neg_eq_zero] at h
@@ -629,7 +628,7 @@ private lemma point_double_ne_self {m : ℕ} {α : Point m} (hα : α ≠ 0) : �
   rw [h] at h0
   exact point_double_ne_zero hα h0
 
-private lemma mem_extDuals {m : ℕ} {α β : Point m} :
+lemma mem_extDuals {m : ℕ} {α β : Point m} :
     β ∈ extDuals α ↔ β ≠ 0 ∧ β ≠ α ∧ β ≠ α + α := by
   simp only [extDuals, mem_erase, mem_univ, and_true]
   tauto
@@ -711,7 +710,7 @@ private lemma sum_indepPairs {m : ℕ} {M : Type*} [AddCommMonoid M] (f : Point 
     obtain ⟨β2, _, heq⟩ := mem_image.mp hp2
     exact hne (Prod.mk.inj heq).1.symm
 
-private lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair β α := by
   rcases h with ⟨hα, hβ, h1, h2⟩
   refine ⟨hβ, hα, h1.symm, ?_⟩
@@ -719,7 +718,7 @@ private lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α �
   apply h2
   rw [ha, point_double_eq_neg, point_double_eq_neg, neg_neg]
 
-private lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair (α + β) β := by
   rcases h with ⟨hα, hβ, h1, h2⟩
   refine ⟨?_, hβ, ?_, ?_⟩
@@ -742,7 +741,7 @@ private lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α 
     simp only [Pi.add_apply] at hi ⊢
     exact (by decide : ∀ a b : ZMod 3, b = (a + b) + (a + b) → b = a) (α i) (β i) hi
 
-private lemma isIndepPair_shear2 {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_shear2 {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair (α + (β + β)) β := by
   have h' := isIndepPair_shear (isIndepPair_shear h)
   have heq : α + β + β = α + (β + β) := by funext i; simp only [Pi.add_apply]; ring
@@ -795,11 +794,11 @@ private lemma sum_indepPairs_shear2 {m : ℕ} {M : Type*} [AddCommMonoid M]
     _ = ∑ p ∈ indepPairs m, F p.1 p.2 :=
           sum_indepPairs_shear F
 
-private lemma cell_swap {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_swap {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s β α i j = cell s α β j i := by
   ext x; simp only [cell, mem_filter]; tauto
 
-private lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s (α + β) β i j = cell s α β (i - j) j := by
   ext x
   simp only [cell, mem_filter, dot_add_left]
@@ -811,7 +810,7 @@ private lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j
     refine ⟨hx, ?_, h2⟩
     rw [h1, h2]; ring
 
-private lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s (α + (β + β)) β i j = cell s α β (i + j) j := by
   ext x
   simp only [cell, mem_filter, dot_add_left]
@@ -825,7 +824,7 @@ private lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i 
     rw [h1, h2]
     exact (by decide : ∀ b i : ZMod 3, (i + b) + (b + b) = i) j i
 
-private lemma cell_row_sum {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i : ZMod 3) :
+lemma cell_row_sum {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i : ZMod 3) :
     (cell s α β i 0).card + (cell s α β i 1).card + (cell s α β i 2).card =
       (fiber s α i).card := by
   have h := sum_card_fiberwise_eq_card_filter (fiber s α i) (univ : Finset (ZMod 3)) (fun x => dot
@@ -1089,7 +1088,7 @@ private theorem cross_cubic_sum {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsC
           push_cast
           ring
 
-private theorem row_inherits_subcap_predicate {n : ℕ}
+theorem row_inherits_subcap_predicate {n : ℕ}
     (validLine : ℕ → ℕ → ℕ → Bool)
     (hsym : ∀ a b c : ℕ,
       validLine a b c = validLine a c b ∧
@@ -1216,7 +1215,7 @@ def sort3 (a b c : ℕ) : ℕ × ℕ × ℕ :=
   else
     if a ≤ c then (b, a, c) else if b ≤ c then (b, c, a) else (c, b, a)
 
-private def pencilDualVal (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
+def pencilDualVal (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     (r00 r01 r02 r10 r11 r12 r20 r21 r22 : ℕ) : ℤ :=
   let a0 := r00 + r01 + r02
   let a1 := r10 + r11 + r12
@@ -1259,7 +1258,7 @@ private def all12LinesValid (validLine : ℕ → ℕ → ℕ → Bool)
   validLine c00 c21 c12 && validLine c10 c01 c22 && validLine c20 c11 c02 &&
   validLine c00 c11 c22 && validLine c10 c21 c02 && validLine c20 c01 c12
 
-private lemma sum_extDuals_pencilDualVal {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsCap s)
+lemma sum_extDuals_pencilDualVal {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsCap s)
     (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     {α : Point (n + 2)} (hα : α ≠ 0) :
     ∑ β ∈ extDuals α,
@@ -1314,6 +1313,48 @@ private lemma sum_extDuals_pencilDualVal {n : ℕ} {s : Finset (Point (n + 2))} 
     row_quadratic_sum s hα 1, row_cubic_sum hs hα 1,
     row_quadratic_sum s hα 2, row_cubic_sum hs hα 2]
   unfold fiberZ a0 a1 a2 T
+  ring
+
+private lemma all12LinesValid_of_rows {m : ℕ} {s : Finset (Point m)}
+    {validLine : ℕ → ℕ → ℕ → Bool}
+    (hrow : ∀ {γ δ : Point m}, IsIndepPair γ δ → ∀ i : ZMod 3,
+      validLine (cell s γ δ i 0).card (cell s γ δ i 1).card (cell s γ δ i 2).card = true)
+    {α β : Point m} (hind : IsIndepPair α β) :
+    all12LinesValid validLine
+      (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
+      (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
+      (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card = true := by
+  have hc := hrow (isIndepPair_swap hind)
+  have hd := hrow (isIndepPair_shear hind)
+  have hg := hrow (isIndepPair_shear2 hind)
+  simp only [cell_swap s α β] at hc
+  simp only [cell_shear] at hd
+  simp only [cell_shear2] at hg
+  simp only [all12LinesValid, Bool.and_eq_true, and_assoc]
+  exact ⟨hrow hind 0, hrow hind 1, hrow hind 2, hc 0, hc 1, hc 2,
+    hd 0, hd 1, hd 2, hg 0, hg 1, hg 2⟩
+
+private lemma sum_indepPairs_gridDualVal {m : ℕ} (s : Finset (Point m))
+    (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ) :
+    let P (α β : Point m) := pencilDualVal wCnt wPC wQ wC
+      (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
+      (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
+      (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card
+    ∑ p ∈ indepPairs m, gridDualVal wCnt wPC wQ wC
+      (cell s p.1 p.2 0 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 0 2).card
+      (cell s p.1 p.2 1 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 1 2).card
+      (cell s p.1 p.2 2 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 2 2).card =
+      4 * ∑ α ∈ univ.erase (0 : Point m), ∑ β ∈ extDuals α, P α β := by
+  intro P
+  have hgrid (α β : Point m) : gridDualVal wCnt wPC wQ wC
+      (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
+      (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
+      (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card =
+      P α β + P β α + P (α + β) β + P (α + (β + β)) β := by
+    simp only [gridDualVal, P, cell_swap s α β, cell_shear, cell_shear2]
+    rfl
+  simp only [hgrid, sum_add_distrib]
+  rw [sum_indepPairs_swap P, sum_indepPairs_shear P, sum_indepPairs_shear2 P, sum_indepPairs P]
   ring
 
 private theorem codim2_flag_farkas_upperBound {n R₁ R₂ M : ℕ} (hM : 1 ≤ M)
@@ -1395,39 +1436,8 @@ private theorem codim2_flag_farkas_upperBound {n R₁ R₂ M : ℕ} (hM : 1 ≤ 
     have hind : IsIndepPair α β := (mem_filter.mp hp).2
     let mkC (i j : ZMod 3) : Fin (R₂ + 1) := ⟨(cell s α β i j).card, Nat.lt_succ_of_le (hcell_le
       hind i j)⟩
-    have h12 : all12LinesValid validLine
-        (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
-        (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
-        (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card = true := by
-      unfold all12LinesValid
-      have r0 := row_inherits_subcap_predicate validLine hsym hsub hs hind 0
-      have r1 := row_inherits_subcap_predicate validLine hsym hsub hs hind 1
-      have r2 := row_inherits_subcap_predicate validLine hsym hsub hs hind 2
-      have c0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 0
-      have c1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 1
-      have c2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 2
-      simp only [cell_swap] at c0 c1 c2
-      have d0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 0
-      have d1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 1
-      have d2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 2
-      simp only [cell_shear,
-        show (0 : ZMod 3) - 0 = 0 by decide, show (0 : ZMod 3) - 1 = 2 by decide, show (0 : ZMod 3)
-          - 2 = 1 by decide,
-        show (1 : ZMod 3) - 0 = 1 by decide, show (1 : ZMod 3) - 1 = 0 by decide, show (1 : ZMod 3)
-          - 2 = 2 by decide,
-        show (2 : ZMod 3) - 0 = 2 by decide, show (2 : ZMod 3) - 1 = 1 by decide, show (2 : ZMod 3)
-          - 2 = 0 by decide] at d0 d1 d2
-      have g0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 0
-      have g1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 1
-      have g2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 2
-      simp only [cell_shear2,
-        show (0 : ZMod 3) + 0 = 0 by decide, show (0 : ZMod 3) + 1 = 1 by decide, show (0 : ZMod 3)
-          + 2 = 2 by decide,
-        show (1 : ZMod 3) + 0 = 1 by decide, show (1 : ZMod 3) + 1 = 2 by decide, show (1 : ZMod 3)
-          + 2 = 0 by decide,
-        show (2 : ZMod 3) + 0 = 2 by decide, show (2 : ZMod 3) + 1 = 0 by decide, show (2 : ZMod 3)
-          + 2 = 1 by decide] at g0 g1 g2
-      simp [r0, r1, r2, c0, c1, c2, d0, d1, d2, g0, g1, g2]
+    have h12 := all12LinesValid_of_rows
+      (row_inherits_subcap_predicate validLine hsym hsub hs) hind
     exact hZ (mkC 0 0) (mkC 0 1) (mkC 0 2) (mkC 1 0) (mkC 1 1) (mkC 1 2) (mkC 2 0) (mkC 2 1) (mkC 2
       2)
       ((cell_grid_sum s α β).trans hcard) h12
@@ -1436,54 +1446,6 @@ private theorem codim2_flag_farkas_upperBound {n R₁ R₂ M : ℕ} (hM : 1 ≤ 
       (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
       (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
       (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card
-  have hp1_eq : ∀ p ∈ D₂,
-      pencilDualVal wCnt wPC wQ wC
-        (cell s p.1 p.2 0 0).card (cell s p.1 p.2 1 0).card (cell s p.1 p.2 2 0).card
-        (cell s p.1 p.2 0 1).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 2 1).card
-        (cell s p.1 p.2 0 2).card (cell s p.1 p.2 1 2).card (cell s p.1 p.2 2 2).card =
-      P0 p.2 p.1 := by
-    intro ⟨α, β⟩ _; dsimp [P0]; simp only [cell_swap]
-  have hp2_eq : ∀ p ∈ D₂,
-      pencilDualVal wCnt wPC wQ wC
-        (cell s p.1 p.2 0 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 1 2).card
-        (cell s p.1 p.2 1 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 2 2).card
-        (cell s p.1 p.2 2 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 0 2).card =
-      P0 (p.1 + p.2) p.2 := by
-    intro ⟨α, β⟩ _; dsimp [P0]
-    simp only [cell_shear,
-      show (0 : ZMod 3) - 0 = 0 by decide, show (0 : ZMod 3) - 1 = 2 by decide, show (0 : ZMod 3) -
-        2 = 1 by decide,
-      show (1 : ZMod 3) - 0 = 1 by decide, show (1 : ZMod 3) - 1 = 0 by decide, show (1 : ZMod 3) -
-        2 = 2 by decide,
-      show (2 : ZMod 3) - 0 = 2 by decide, show (2 : ZMod 3) - 1 = 1 by decide, show (2 : ZMod 3) -
-        2 = 0 by decide]
-  have hp3_eq : ∀ p ∈ D₂,
-      pencilDualVal wCnt wPC wQ wC
-        (cell s p.1 p.2 0 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 2 2).card
-        (cell s p.1 p.2 1 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 0 2).card
-        (cell s p.1 p.2 2 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 1 2).card =
-      P0 (p.1 + (p.2 + p.2)) p.2 := by
-    intro ⟨α, β⟩ _; dsimp [P0]
-    simp only [cell_shear2,
-      show (0 : ZMod 3) + 0 = 0 by decide, show (0 : ZMod 3) + 1 = 1 by decide, show (0 : ZMod 3) +
-        2 = 2 by decide,
-      show (1 : ZMod 3) + 0 = 1 by decide, show (1 : ZMod 3) + 1 = 2 by decide, show (1 : ZMod 3) +
-        2 = 0 by decide,
-      show (2 : ZMod 3) + 0 = 2 by decide, show (2 : ZMod 3) + 1 = 0 by decide, show (2 : ZMod 3) +
-        2 = 1 by decide]
-  have hZ_total : ∑ p ∈ D₂, gridDualVal wCnt wPC wQ wC
-        (cell s p.1 p.2 0 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 0 2).card
-        (cell s p.1 p.2 1 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 1 2).card
-        (cell s p.1 p.2 2 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 2 2).card =
-      4 * ∑ α ∈ D₁, ∑ β ∈ extDuals α, P0 α β := by
-    unfold gridDualVal
-    simp only [sum_add_distrib]
-    rw [sum_congr rfl hp1_eq, sum_congr rfl hp2_eq, sum_congr rfl hp3_eq]
-    dsimp [D₂]
-    rw [sum_indepPairs_swap P0, sum_indepPairs_shear P0, sum_indepPairs_shear2 P0]
-    rw [sum_indepPairs P0]
-    dsimp [D₁]
-    ring
   have hcancel :
       (∑ α ∈ D₁, coupledHyperplaneVal n yQ yC wCnt wPC wQ wC
         (fiber s α 0).card (fiber s α 1).card (fiber s α 2).card) +
@@ -1506,28 +1468,28 @@ private theorem codim2_flag_farkas_upperBound {n R₁ R₂ M : ℕ} (hM : 1 ≤ 
     dsimp [D₁]
     rw [hyperplane_quadratic_sum s, hyperplane_cubic_sum hs, hcard]
   have hcomb := add_le_add hsumX hsumZ
-  rw [hZ_total, hcancel] at hcomb
+  rw [sum_indepPairs_gridDualVal s wCnt wPC wQ wC, hcancel] at hcomb
   dsimp [D₁, D₂] at hcomb
   rw [cast_card_nonZeroDuals (n + 1), cast_card_indepPairs n] at hcomb
   change ((3 ^ (n + 2) - 1 : ℤ) * muX +
     (3 ^ (n + 2) - 1 : ℤ) * (3 ^ (n + 2) - 3 : ℤ) * muZ ≤ _) at hcomb
   omega
 
-private lemma fiber_double_zero {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_zero {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 0 = fiber s α 0 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
   · rintro ⟨hx, h⟩; exact ⟨hx, (by decide : ∀ a : ZMod 3, a + a = 0 → a = 0) (dot α x) h⟩
   · rintro ⟨hx, h⟩; exact ⟨hx, by rw [h]; decide⟩
 
-private lemma fiber_double_one {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_one {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 1 = fiber s α 2 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
   · rintro ⟨hx, h⟩; exact ⟨hx, (by decide : ∀ a : ZMod 3, a + a = 1 → a = 2) (dot α x) h⟩
   · rintro ⟨hx, h⟩; exact ⟨hx, by rw [h]; decide⟩
 
-private lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 2 = fiber s α 1 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
@@ -1536,10 +1498,10 @@ private lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
 
 -- Permuting parallel pencils and checking admissible arrays.
 
-private lemma sort3_comm12 (a b c : ℕ) : sort3 b a c = sort3 a b c := by
+lemma sort3_comm12 (a b c : ℕ) : sort3 b a c = sort3 a b c := by
   unfold sort3; repeat split_ifs <;> simp_all <;> omega
 
-private lemma sort3_comm23 (a b c : ℕ) : sort3 a c b = sort3 a b c := by
+lemma sort3_comm23 (a b c : ℕ) : sort3 a c b = sort3 a b c := by
   unfold sort3; repeat split_ifs <;> simp_all <;> omega
 
 private lemma sort3_comm13 (a b c : ℕ) : sort3 c b a = sort3 a b c := by
@@ -1751,7 +1713,7 @@ def pencilDualValFast (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ
       (Int.add (Int.mul (wQ T a1) q1) (Int.mul (wC T a1) (phi3Fast r10 r11 r12)))
       (Int.add (Int.mul (wQ T a2) q2) (Int.mul (wC T a2) (phi3Fast r20 r21 r22))))
 
-private lemma pencilDualValFast_eq (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
+lemma pencilDualValFast_eq (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     (r00 r01 r02 r10 r11 r12 r20 r21 r22 : ℕ) :
     pencilDualValFast wCnt wPC wQ wC r00 r01 r02 r10 r11 r12 r20 r21 r22 =
     pencilDualVal wCnt wPC wQ wC r00 r01 r02 r10 r11 r12 r20 r21 r22 := by
@@ -2106,7 +2068,7 @@ lemma nat_beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
   · rfl
   · exact absurd (Nat.beq_eq.mp h') h
 
-private def thirdBase3 : ℕ → ℕ → ℕ → ℕ
+def thirdBase3 : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | m + 1, a, b => (6 - a % 3 - b % 3) % 3 + 3 * thirdBase3 m (a / 3) (b / 3)
 
@@ -2132,7 +2094,7 @@ private lemma encode_neg_add : ∀ {m : ℕ} (x y : Point m),
         -((fun i : Fin m => x i.succ) + (fun i : Fin m => y i.succ)) := rfl
     rw [h0, htail, encode_neg_add (fun i : Fin m => x i.succ) (fun i : Fin m => y i.succ)]
 
-private def isStrictSorted : List ℕ → Bool
+def isStrictSorted : List ℕ → Bool
   | [] => true
   | [_] => true
   | a :: b :: rest => Nat.ble (a + 1) b && isStrictSorted (b :: rest)
@@ -2154,7 +2116,7 @@ private lemma strictSorted_nodup : ∀ {l : List ℕ}, isStrictSorted l = true �
     simp only [isStrictSorted, Bool.and_eq_true, Nat.ble_eq] at hs
     refine List.nodup_cons.mpr ⟨fun hmem => Nat.lt_irrefl a (hgt a hmem), strictSorted_nodup hs.2⟩
 
-private theorem lowerBound_of_pts (m L : ℕ) (inSet : ℕ → Bool) (pts : List ℕ)
+theorem lowerBound_of_pts (m L : ℕ) (inSet : ℕ → Bool) (pts : List ℕ)
     (hlen : pts.length = L)
     (hsort : isStrictSorted pts = true)
     (hvalid : (pts.all fun k => Nat.ble (k + 1) (3 ^ m) && inSet k) = true)
@@ -2932,39 +2894,8 @@ lemma exclude_via_sym {n R₁ R₂ M : ℕ}
     rw [← nsmul_eq_mul, ← sum_const]
     refine sum_le_sum fun ⟨α, β⟩ hp => ?_
     have hind : IsIndepPair α β := (mem_filter.mp hp).2
-    have h12 : all12LinesValid validLine
-        (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
-        (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
-        (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card = true := by
-      unfold all12LinesValid
-      have r0 := row_inherits_subcap_predicate validLine hsym hsub hs hind 0
-      have r1 := row_inherits_subcap_predicate validLine hsym hsub hs hind 1
-      have r2 := row_inherits_subcap_predicate validLine hsym hsub hs hind 2
-      have k0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 0
-      have k1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 1
-      have k2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_swap hind) 2
-      simp only [cell_swap] at k0 k1 k2
-      have d0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 0
-      have d1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 1
-      have d2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear hind) 2
-      simp only [cell_shear,
-        show (0 : ZMod 3) - 0 = 0 by decide, show (0 : ZMod 3) - 1 = 2 by decide, show (0 : ZMod 3)
-          - 2 = 1 by decide,
-        show (1 : ZMod 3) - 0 = 1 by decide, show (1 : ZMod 3) - 1 = 0 by decide, show (1 : ZMod 3)
-          - 2 = 2 by decide,
-        show (2 : ZMod 3) - 0 = 2 by decide, show (2 : ZMod 3) - 1 = 1 by decide, show (2 : ZMod 3)
-          - 2 = 0 by decide] at d0 d1 d2
-      have g0 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 0
-      have g1 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 1
-      have g2 := row_inherits_subcap_predicate validLine hsym hsub hs (isIndepPair_shear2 hind) 2
-      simp only [cell_shear2,
-        show (0 : ZMod 3) + 0 = 0 by decide, show (0 : ZMod 3) + 1 = 1 by decide, show (0 : ZMod 3)
-          + 2 = 2 by decide,
-        show (1 : ZMod 3) + 0 = 1 by decide, show (1 : ZMod 3) + 1 = 2 by decide, show (1 : ZMod 3)
-          + 2 = 0 by decide,
-        show (2 : ZMod 3) + 0 = 2 by decide, show (2 : ZMod 3) + 1 = 0 by decide, show (2 : ZMod 3)
-          + 2 = 1 by decide] at g0 g1 g2
-      simp [r0, r1, r2, k0, k1, k2, d0, d1, d2, g0, g1, g2]
+    have h12 := all12LinesValid_of_rows
+      (row_inherits_subcap_predicate validLine hsym hsub hs) hind
     exact hZ_pt ⟨_, Nat.lt_succ_of_le (hcell_le hind 0 0)⟩ ⟨_, Nat.lt_succ_of_le (hcell_le hind 0
       1)⟩
       ⟨_, Nat.lt_succ_of_le (hcell_le hind 0 2)⟩ ⟨_, Nat.lt_succ_of_le (hcell_le hind 1 0)⟩
@@ -2976,48 +2907,6 @@ lemma exclude_via_sym {n R₁ R₂ M : ℕ}
       (cell s α β 0 0).card (cell s α β 0 1).card (cell s α β 0 2).card
       (cell s α β 1 0).card (cell s α β 1 1).card (cell s α β 1 2).card
       (cell s α β 2 0).card (cell s α β 2 1).card (cell s α β 2 2).card
-  have hp1_eq : ∀ p ∈ D₂, pencilDualVal wCnt wPC wQ wC
-      (cell s p.1 p.2 0 0).card (cell s p.1 p.2 1 0).card (cell s p.1 p.2 2 0).card
-      (cell s p.1 p.2 0 1).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 2 1).card
-      (cell s p.1 p.2 0 2).card (cell s p.1 p.2 1 2).card (cell s p.1 p.2 2 2).card = P0 p.2 p.1 :=
-        by
-    intro ⟨α, β⟩ _; dsimp [P0]; simp only [cell_swap]
-  have hp2_eq : ∀ p ∈ D₂, pencilDualVal wCnt wPC wQ wC
-      (cell s p.1 p.2 0 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 1 2).card
-      (cell s p.1 p.2 1 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 2 2).card
-      (cell s p.1 p.2 2 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 0 2).card = P0 (p.1 +
-        p.2) p.2 := by
-    intro ⟨α, β⟩ _; dsimp [P0]
-    simp only [cell_shear,
-      show (0 : ZMod 3) - 0 = 0 by decide, show (0 : ZMod 3) - 1 = 2 by decide, show (0 : ZMod 3) -
-        2 = 1 by decide,
-      show (1 : ZMod 3) - 0 = 1 by decide, show (1 : ZMod 3) - 1 = 0 by decide, show (1 : ZMod 3) -
-        2 = 2 by decide,
-      show (2 : ZMod 3) - 0 = 2 by decide, show (2 : ZMod 3) - 1 = 1 by decide, show (2 : ZMod 3) -
-        2 = 0 by decide]
-  have hp3_eq : ∀ p ∈ D₂, pencilDualVal wCnt wPC wQ wC
-      (cell s p.1 p.2 0 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 2 2).card
-      (cell s p.1 p.2 1 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 0 2).card
-      (cell s p.1 p.2 2 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 1 2).card = P0 (p.1 +
-        (p.2 + p.2)) p.2 := by
-    intro ⟨α, β⟩ _; dsimp [P0]
-    simp only [cell_shear2,
-      show (0 : ZMod 3) + 0 = 0 by decide, show (0 : ZMod 3) + 1 = 1 by decide, show (0 : ZMod 3) +
-        2 = 2 by decide,
-      show (1 : ZMod 3) + 0 = 1 by decide, show (1 : ZMod 3) + 1 = 2 by decide, show (1 : ZMod 3) +
-        2 = 0 by decide,
-      show (2 : ZMod 3) + 0 = 2 by decide, show (2 : ZMod 3) + 1 = 0 by decide, show (2 : ZMod 3) +
-        2 = 1 by decide]
-  have hZ_total : ∑ p ∈ D₂, gridDualVal wCnt wPC wQ wC
-      (cell s p.1 p.2 0 0).card (cell s p.1 p.2 0 1).card (cell s p.1 p.2 0 2).card
-      (cell s p.1 p.2 1 0).card (cell s p.1 p.2 1 1).card (cell s p.1 p.2 1 2).card
-      (cell s p.1 p.2 2 0).card (cell s p.1 p.2 2 1).card (cell s p.1 p.2 2 2).card =
-      4 * ∑ α ∈ D₁, ∑ β ∈ extDuals α, P0 α β := by
-    unfold gridDualVal; simp only [sum_add_distrib]
-    rw [sum_congr rfl hp1_eq, sum_congr rfl hp2_eq, sum_congr rfl hp3_eq]
-    dsimp [D₂]; rw [sum_indepPairs_swap P0, sum_indepPairs_shear P0, sum_indepPairs_shear2 P0,
-      sum_indepPairs P0]
-    dsimp [D₁]; ring
   have hcancel : (∑ α ∈ D₁, V α) + (4 * ∑ α ∈ D₁, ∑ β ∈ extDuals α, P0 α β) =
       yQ * ((3 ^ (n + 1) - 1 : ℤ) * (M : ℤ) ^ 2 + 2 * (3 ^ (n + 1) : ℤ) * (M : ℤ)) +
       yC * (2 * ((3 ^ (n + 2) : ℤ) * (M : ℤ) - (M : ℤ) ^ 3)) := by
@@ -3031,7 +2920,7 @@ lemma exclude_via_sym {n R₁ R₂ M : ℕ}
     rw [sum_congr rfl hterm, sum_add_distrib, ← mul_sum, ← mul_sum]
     dsimp [D₁]; rw [hyperplane_quadratic_sum s, hyperplane_cubic_sum hs, hcard]
   have hcomb := add_le_add hsumX hsumZ
-  rw [hZ_total, hcancel] at hcomb
+  rw [sum_indepPairs_gridDualVal s wCnt wPC wQ wC, hcancel] at hcomb
   dsimp [D₂] at hcomb
   rw [cast_card_indepPairs n] at hcomb
   omega

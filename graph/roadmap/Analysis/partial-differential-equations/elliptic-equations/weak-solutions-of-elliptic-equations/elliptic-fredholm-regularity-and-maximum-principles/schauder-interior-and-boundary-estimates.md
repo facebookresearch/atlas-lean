@@ -26,10 +26,12 @@ $$
 
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-holder.md)
+- [Interior Schauder estimate on balls](interior-schauder-estimate-on-balls.md), from which item 1 follows by covering $V$ with balls
+- [The Dirichlet problem for an elliptic operator by continuity from the Laplacian](dirichlet-problem-by-continuity-from-the-laplacian.md), which reduces item 2 to the global estimate and the solvability for $-\Delta$ named below
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) Newtonian potential $C^{2,\alpha}$ estimates for the constant-coefficient Poisson equation on balls and half-balls; (2) freezing-of-coefficients perturbation and interpolation inequalities for Hölder seminorms yielding the interior Schauder estimate; (3) boundary flattening and the global Schauder estimate on $C^{2,\alpha}$ domains; (4) the method of continuity in Banach spaces; and (5) deducing classical Dirichlet solvability for general $L$ by connecting $L$ linearly to $-\Delta$ using the global estimate and weak maximum principle.
+The interior estimate and the passage from the Laplacian to a general operator have pages of their own. What remains is separate pages for: (1) $C^{2,\alpha}$ estimates for the Poisson equation up to the flat part of the boundary of a half-ball; (2) boundary flattening and the global estimate $\|u\|_{C^{2,\alpha}(\overline U)} \le C (\|u\|_{C^0(\overline U)} + \|Lu\|_{C^{0,\alpha}(\overline U)})$ on $C^{2,\alpha}$ domains for functions that vanish on $\partial U$, with $C = C(n, \alpha, \theta, \Lambda, U)$; and (3) the solvability of the Dirichlet problem for $-\Delta$ in $C^{2,\alpha}(\overline U)$ on such domains.
 
 ## Sources
 

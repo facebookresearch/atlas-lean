@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Graph.MaxFlowMinCut
 public meta import CSLibExt.Algorithms.Lean.Graph.MaxFlowMinCut
+import Mathlib.Tactic.Linarith
 
 /-!
 # Edmonds-Karp / max-flow min-cut bridge tests
@@ -80,5 +81,50 @@ example (cap : Fin 4 → Fin 4 → ℕ) : ∃ f : Fin 4 → Fin 4 → ℕ,
 
 #print axioms edmondsKarp_max_flow_min_cut
 #print axioms exists_nat_max_flow
+
+-- The two terminal groups are {0,1} and {3,4}. Vertex 2 sees weights 2+3 to the left and
+-- 1+2 to the right. A direct terminal edge costs 2, a loop costs nothing, and a zero-weight
+-- label is allowed. Hence the unique minimum terminal side is {0,1,2}, of weight 5.
+#eval show IO Unit from do
+  let a : Fin 7 → Fin 5 := fun i ↦ ([0, 2, 2, 3, 1, 2, 0] : List (Fin 5))[i.val]!
+  let b : Fin 7 → Fin 5 := fun i ↦ ([2, 0, 4, 2, 3, 2, 4] : List (Fin 5))[i.val]!
+  let w : Fin 7 → ℕ := fun i ↦ ([2, 3, 1, 2, 2, 13, 0] : List ℕ)[i.val]!
+  let side := TerminalCut.oracle a b w {0, 1} {3, 4} (by decide) (by decide)
+  unless side == {0, 1, 2} do throw (IO.userError "wrong set-terminal cut")
+  -- Cross-check all 180 ordered pairs of disjoint nonempty terminal sets, not just
+  -- singletons. The reference sums original edge weights, without contracting vertices.
+  let sets := (List.range 32).map fun mask ↦
+    (Finset.univ : Finset (Fin 5)).filter fun v ↦ mask / 2 ^ v.val % 2 = 1
+  let weight (X : Finset (Fin 5)) := (List.finRange 7).foldl
+    (fun acc e ↦ if decide (a e ∈ X) != decide (b e ∈ X) then acc + w e else acc) 0
+  unless weight side == 5 do throw (IO.userError "parallel labels were not counted separately")
+  let mut count := 0
+  for (A : Finset (Fin 5)) in sets do
+    for (B : Finset (Fin 5)) in sets do
+      if hA : A.Nonempty then
+        if hB : B.Nonempty then
+          if Disjoint A B then
+            count := count + 1
+            let X := TerminalCut.oracle a b w A B hA hB
+            unless A ⊆ X ∧ Disjoint X B do throw (IO.userError "terminal constraint violated")
+            for (Y : Finset (Fin 5)) in sets do
+              if A ⊆ Y ∧ Disjoint Y B ∧ weight Y < weight X then
+                throw (IO.userError "another separating side has smaller weight")
+  unless count == 180 do throw (IO.userError "incomplete terminal-pair sweep")
+  IO.println "180 terminal-set queries: all obey separation and minimize original boundary weight"
+
+-- A nonlinear backend cost satisfies the model; the quadratic scaling factor is c².
+private def quadraticCost : TerminalCut.CallCost where
+  work n m := (n + m) ^ 2
+  read_edges n m := by nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) (n + m)]
+  combine n m v e := by nlinarith [Nat.zero_le ((n + m) * (v + e))]
+  scale c _ := ⟨c ^ 2, fun n m ↦ by simp [← Nat.mul_add, Nat.mul_pow]⟩
+
+example : ∃ K : ℕ, ∀ {k n m : ℕ} (calls : Fin k → List (ℕ × ℕ)),
+    (∀ i, ((calls i).map Prod.fst).sum ≤ 2 * n) →
+    (∀ i, ((calls i).map Prod.snd).sum ≤ 2 * m) →
+    (∑ i, ((calls i).map (fun p ↦ (p.1 + p.2) ^ 2)).sum) ≤ k * (K * (n + m) ^ 2) := by
+  obtain ⟨K, hK⟩ := TerminalCut.batched_oracle_time quadraticCost 2 (by decide)
+  exact ⟨K, fun calls hn hm ↦ (hK calls hn hm).2⟩
 
 end Cslib.Algorithms.Lean.Graph.MaxFlowMinCut

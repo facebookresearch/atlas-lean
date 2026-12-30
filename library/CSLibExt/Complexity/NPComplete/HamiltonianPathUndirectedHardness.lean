@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirected.Internal.Paths
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -35,6 +36,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathUndirected
 
 open Cslib.Complexity Cslib.Complexity.Karp Cslib.Logic.LegacyPL
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
+open HamiltonianPathUndirected.Internal (near nodup_split_edges expand_blocks_feasible
+  deg2_forced contract_step contract_blocks ham_range scan_run scan_skip scan_edgeBits
+  edgeBits_replicate_zero)
 
 private abbrev Edges := List (ℕ × ℕ)
 
@@ -72,128 +76,43 @@ private theorem split_wf {s t n : ℕ} {es : Edges} (hs : s < n) (ht : t < n)
       refine ⟨by omega, by omega, by omega, ?_⟩
       rintro (⟨k, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨k, l, _, _, _⟩) <;> omega
   refine ⟨Nat.zero_lt_succ _, ?_, fun e he => hm he⟩
-  apply List.nodup_append.mpr
-  refine ⟨List.nodup_flatMap.mpr ⟨?_, ?_⟩, ?_, ?_⟩
-  · intro i _
-    simp [links, entry, exitV]
-  · apply List.nodup_range.pairwise_of_forall_ne
-    intro i _ j _ h
-    apply List.disjoint_left.mpr
-    rintro ⟨u, v⟩ hi hj
+  refine nodup_split_edges hd (fun i _ => by simp [links, entry, exitV]) ?_ ?_ ?_ ?_ ?_
+  · rintro i _ j _ h ⟨u, v⟩ hi hj
     simp [links, mid] at hi hj
     omega
-  · have hmap := hd.map_on (f := fun e => (exitV e.1, entry e.2)) (by
-      rintro ⟨a, b⟩ _ ⟨c, d⟩ _ h
-      simp only [Prod.mk.injEq, exitV, entry] at h ⊢
-      omega)
-    rw [joins, List.nodup_cons, List.nodup_cons]
-    refine ⟨?_, ?_, hmap⟩ <;> simp [exitV]
-  · rintro ⟨u, v⟩ hi _ hj rfl
-    obtain ⟨i, _, hi⟩ := List.mem_flatMap.mp hi
-    simp only [links, joins, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-      List.mem_map, Prod.exists, mid, entry, exitV] at hi hj
-    rcases hj with _ | _ | ⟨a, b, _, _⟩ <;> omega
+  · rintro ⟨a, b⟩ _ ⟨c, d⟩ _ h
+    simp only [Prod.mk.injEq, exitV, entry] at h ⊢
+    omega
+  · exact ⟨by simp, fun e _ => by simp [exitV]⟩
+  · exact fun e _ => by simp [exitV]
+  · rintro i _ ⟨u, v⟩ hi
+    simp only [links, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, mid, entry,
+      exitV] at hi
+    refine ⟨?_, ?_, fun e _ => ?_⟩ <;> simp only [ne_eq, Prod.mk.injEq, entry, exitV] <;> omega
 
 /-! ### Paths on natural-number labels -/
 
-private def near (E : Edges) (u v : ℕ) := (u, v) ∈ E ∨ (v, u) ∈ E
-
-private theorem feasible_iff {g : HamiltonianPathUndirectedInstance} (hw : WellFormed g) :
-    HamiltonianPathUndirectedFeasible g ↔ ∃ p : List ℕ, p.Nodup ∧ p.length = g.1 ∧
-      (∀ v < g.1, v ∈ p) ∧ p.IsChain (near g.2) := by
-  constructor
-  · rintro ⟨p, hd, hl, hm, ha⟩
-    refine ⟨p.map Fin.val, hd.map Fin.val_injective, by simpa, fun v h =>
-      List.mem_map.mpr ⟨⟨v, h⟩, hm _, rfl⟩, ?_⟩
-    rw [List.isChain_map, List.isChain_iff_getElem]
-    exact fun i hi => ((SimpleGraph.fromRel_adj _ _ _).mp (ha i hi)).2
-  · rintro ⟨p, hd, hl, hm, ha⟩
-    have hp := ((List.nodup_range (n := g.1)).subperm (l₂ := p)
-      (fun _ h => hm _ (List.mem_range.mp h))).perm_of_length_le (by simp [hl])
-    have hb (x) (h : x ∈ p) : x < g.1 := List.mem_range.mp (hp.mem_iff.mpr h)
-    let q : List (Fin g.1) := (p.attachWith (· < g.1) hb).map fun x => ⟨x.1, x.2⟩
-    have hq : q.map Fin.val = p := by
-      simp only [q, List.map_map, Function.comp_def]
-      exact (List.attachWith_map_val (f := id) hb).trans (List.map_id _)
-    rw [← hq] at hd hl hm ha
-    refine ⟨q, List.Nodup.of_map _ hd, by simpa using hl, fun v => ?_, ?_⟩
-    · obtain ⟨w, hw', he⟩ := List.mem_map.mp (hm v v.isLt)
-      exact Fin.ext he ▸ hw'
-    · rw [List.isChain_map, List.isChain_iff_getElem] at ha
-      intro j hj
-      apply (SimpleGraph.fromRel_adj _ _ _).mpr
-      refine ⟨fun h => ?_, ha j hj⟩
-      have h' := ha j hj
-      rw [h] at h'
-      exact (hw.2.2 _ (h'.elim id id)).2.2.1 rfl
-
 private def block (i : ℕ) := [entry i, mid i, exitV i]
-
-private theorem blocks_length (p : List ℕ) : (p.flatMap block).length = 3 * p.length := by
-  induction p with
-  | nil => rfl
-  | cons i p ih =>
-    rw [List.flatMap_cons, List.length_append, ih, List.length_cons]
-    simp [block, Nat.mul_succ, Nat.add_comm]
-
-private theorem expand_chain {t n : ℕ} {es : Edges} (s : ℕ) (u : ℕ) (l : List ℕ)
-    (hb : ∀ v ∈ u :: l, v < n) (ht : (u :: l).getLast? = some t)
-    (ha : (u :: l).IsChain (Path.arc n es)) :
-    (((u :: l).flatMap block) ++ [1]).IsChain (near (splitGraph s t n es).2) := by
-  induction l generalizing u
-  all_goals
-    have hu := hb u (by simp)
-    rw [List.flatMap_cons, block, List.append_assoc, List.cons_append, List.cons_append,
-      List.cons_append, List.nil_append, List.isChain_cons_cons, List.isChain_cons_cons]
-    refine ⟨Or.inl (mem_split.mpr (.inl ⟨u, hu, .inl rfl, rfl⟩)),
-      Or.inr (mem_split.mpr (.inl ⟨u, hu, .inr rfl, rfl⟩)), ?_⟩
-  case nil =>
-    obtain rfl := Option.some.inj ht
-    exact List.isChain_pair.mpr (.inr (mem_split.mpr (.inr (.inr (.inl ⟨rfl, rfl⟩)))))
-  case cons v l ih =>
-    obtain ⟨huv, htail⟩ := List.isChain_cons_cons.mp ha
-    apply List.isChain_cons_cons.mpr
-    exact ⟨.inl (mem_split.mpr (.inr (.inr (.inr ⟨u, v, huv.1, rfl, rfl⟩)))),
-      ih v (fun w h => hb w (List.mem_cons_of_mem _ h)) ht htail⟩
 
 private theorem expand {s t n : ℕ} {es : Edges} (hw : WellFormed (splitGraph s t n es))
     {p : List ℕ} (h : IsHamPath n es s t p) :
-    HamiltonianPathUndirectedFeasible (splitGraph s t n es) := by
-  let q := 0 :: (p.flatMap block ++ [1])
-  have hl : q.length = 3 * n + 2 := by
-    simp only [q, List.length_cons, List.length_append, blocks_length, h.2.1, List.length_nil]
-  have hm (v : ℕ) (hv : v < 3 * n + 2) : v ∈ q := by
-    simp only [q, List.mem_cons, List.mem_append, List.mem_flatMap]
-    by_cases hv' : v < 2
-    · omega
-    refine .inr (.inl ⟨(v - 2) / 3, mem_of_isHamPath h (by omega), ?_⟩)
-    simp only [block, entry, mid, exitV, List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  have hd := ((List.nodup_range (n := 3 * n + 2)).subperm (l₂ := q)
-    (fun _ hv => hm _ (List.mem_range.mp hv))).perm_of_length_le (by simp [hl])
-  refine (feasible_iff hw).mpr ⟨q, hd.nodup List.nodup_range, hl, hm, ?_⟩
-  obtain ⟨l, rfl⟩ := List.head?_eq_some_iff.mp h.2.2.2.1
-  exact List.isChain_cons_cons.mpr ⟨.inl (mem_split.mpr (.inr (.inl ⟨rfl, rfl⟩))),
-    expand_chain s s l h.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2⟩
+    HamiltonianPathUndirectedFeasible (splitGraph s t n es) :=
+  expand_blocks_feasible (block := block) (first := entry) (last := exitV) hw rfl (fun _ => rfl)
+    (fun u hu => ⟨by
+      simp only [block, List.isChain_cons_cons, List.isChain_singleton, and_true]
+      exact ⟨Or.inl (mem_split.mpr (.inl ⟨u, hu, .inl rfl, rfl⟩)),
+        Or.inr (mem_split.mpr (.inl ⟨u, hu, .inr rfl, rfl⟩))⟩, rfl, rfl⟩)
+    (.inl (mem_split.mpr (.inr (.inl ⟨rfl, rfl⟩))))
+    (fun u v huv => .inl (mem_split.mpr (.inr (.inr (.inr ⟨u, v, huv.1, rfl, rfl⟩)))))
+    (.inr (mem_split.mpr (.inr (.inr (.inl ⟨rfl, rfl⟩)))))
+    (fun v hv => by
+      by_cases hv' : v < 2
+      · omega
+      refine .inr (.inr ⟨(v - 2) / 3, by omega, ?_⟩)
+      simp only [block, entry, mid, exitV, List.mem_cons, List.not_mem_nil, or_false]
+      omega) h
 
 /-! ### Recovering the directed path -/
-
-private theorem neighbours {p : List ℕ} {E : Edges} {v : ℕ} (hd : p.Nodup)
-    (ha : p.IsChain (near E)) (hv : v ∈ p) (hh : p.head? ≠ some v)
-    (hl : p.getLast? ≠ some v) :
-    ∃ x y, [x, v] <:+: p ∧ [v, y] <:+: p ∧ x ≠ y ∧ near E v x ∧ near E v y := by
-  obtain ⟨x, hx⟩ := exists_pair_infix_right (List.mem_reverse.mpr hv) (by simpa using hh)
-  have hx' : [x, v] <:+: p := by simpa using hx.reverse
-  obtain ⟨y, hy⟩ := exists_pair_infix_right hv hl
-  exact ⟨x, y, hx', hy, fun h => not_pair_infix_swap hd hx' (h.symm ▸ hy),
-    (List.isChain_pair.mp (ha.infix hx')).symm, List.isChain_pair.mp (ha.infix hy)⟩
-
-private theorem leaf_ends {p : List ℕ} {E : Edges} {v w : ℕ} (hd : p.Nodup)
-    (ha : p.IsChain (near E)) (hv : v ∈ p) (h : ∀ u, near E v u → u = w) :
-    p.head? = some v ∨ p.getLast? = some v := by
-  by_contra! he
-  obtain ⟨x, y, _, _, hne, hx, hy⟩ := neighbours hd ha hv he.1 he.2
-  exact hne ((h _ hx).trans (h _ hy).symm)
 
 private theorem leaf_zero {s t n u : ℕ} {es : Edges}
     (h : near (splitGraph s t n es).2 0 u) : u = entry s := by
@@ -222,21 +141,6 @@ private theorem exit_near {s t n u i : ℕ} {es : Edges}
   obtain rfl : k = i := by omega
   exact .inr ⟨j, hkj, hu⟩
 
--- At a middle vertex both neighbours must be used. A path arriving at the entry
--- from outside the triple must therefore traverse the triple in the forward direction.
-private theorem forced {p : List ℕ} {s t n : ℕ} {es : Edges} (hd : p.Nodup)
-    (ha : p.IsChain (near (splitGraph s t n es).2)) (hh : p.head? = some 0)
-    (hl : p.getLast? = some 1) (hm : ∀ v < 3 * n + 2, v ∈ p)
-    {i z : ℕ} (hi : i < n) (hz : z ≠ mid i) (he : [z, entry i] <:+: p) :
-    [entry i, mid i] <:+: p ∧ [mid i, exitV i] <:+: p := by
-  obtain ⟨x, y, hx, hy, hxy, ax, ay⟩ := neighbours hd ha (hm (mid i) (by unfold mid; omega))
-    (by simp [hh, mid]) (by simp [hl, mid])
-  rcases middle_near ax with rfl | rfl <;> rcases middle_near ay with rfl | rfl
-  · exact (hxy rfl).elim
-  · exact ⟨hx, hy⟩
-  · exact (hz (pair_infix_left_unique hd he hy)).elim
-  · exact (hxy rfl).elim
-
 -- Peel triples from a suffix, keeping the preceding label `z` to exclude a backward step.
 private theorem contract_tail {p : List ℕ} {s t n : ℕ} {es : Edges} (hd : p.Nodup)
     (ha : p.IsChain (near (splitGraph s t n es).2)) (hh : p.head? = some 0)
@@ -250,7 +154,8 @@ private theorem contract_tail {p : List ℕ} {s t n : ℕ} {es : Edges} (hd : p.
   | ind k ih =>
     have first : [z, entry i] <:+: p := (show [z, entry i] <+: z :: entry i :: l from
       ⟨l, rfl⟩).isInfix.trans hs.isInfix
-    obtain ⟨h₁, h₂⟩ := forced hd ha hh hl hm hi hz first
+    obtain ⟨h₁, h₂⟩ := deg2_forced hd ha (hm (mid i) (by unfold mid; omega))
+      (by simp [hh, mid]) (by simp [hl, mid]) (fun _ h => middle_near h) hz first
     obtain _ | ⟨x, l⟩ := l
     · simp [entry] at ht
     have hx : [entry i, x] <:+: p := (show [entry i, x] <:+: z :: entry i :: x :: l from
@@ -269,143 +174,22 @@ private theorem contract_tail {p : List ℕ} {s t n : ℕ} {es : Edges} (hd : p.
     have hw : [exitV i, w] <:+: p := (show [exitV i, w] <+: exitV i :: w :: l from
       ⟨l, rfl⟩).isInfix.trans hs'.isInfix
     have hne : w ≠ mid i := fun he => not_pair_infix_swap hd h₂ (he ▸ hw)
-    rcases exit_near (List.isChain_pair.mp (ha.infix hw)) hne with ⟨rfl, rfl⟩ | ⟨j, hij, rfl⟩
-    · have hn := (List.nodup_cons.mp (List.nodup_cons.mp (hs'.nodup hd)).2).1
-      have he : l = [] := by
-        cases l with
-        | nil => rfl
-        | cons a l =>
-          have hlast : (a :: l).getLast? = some 1 := ht
-          obtain ⟨r, hr⟩ := List.getLast?_eq_some_iff.mp hlast
-          exact (hn (by simp [hr])).elim
-      subst l
-      exact ⟨[i], rfl, rfl, rfl, by simpa, by simp⟩
-    · have hj : j < n := (hb _ hij).2
-      obtain ⟨q, hq, hhead, hlast, hbound, hchain⟩ := ih l.length (by simp at hk; omega)
-        j (exitV i) l le_rfl hj (by unfold exitV mid; omega) hs' ht
-      refine ⟨i :: q, ?_, rfl, ?_, ?_, ?_⟩
-      · rw [List.flatMap_cons, List.append_assoc, ← hq]; rfl
-      · obtain ⟨r, rfl⟩ := List.head?_eq_some_iff.mp hhead
-        exact hlast
-      · simpa using And.intro hi hbound
-      · obtain ⟨r, rfl⟩ := List.head?_eq_some_iff.mp hhead
-        exact List.isChain_cons_cons.mpr ⟨⟨hij, hi, hj⟩, hchain⟩
+    exact contract_step hi (List.nodup_cons.mp (hs'.nodup hd)).2 ht
+      (exit_near (List.isChain_pair.mp (ha.infix hw)) hne)
+      (fun j hij hwf => by
+        subst hwf
+        exact ih l.length (by simp at hk; omega) j (exitV i) l le_rfl (hb _ hij).2
+          (by unfold exitV mid; omega) hs' ht)
 
 private theorem contract {s t n : ℕ} {es : Edges} (hs : s < n)
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) (hw : WellFormed (splitGraph s t n es))
     (h : HamiltonianPathUndirectedFeasible (splitGraph s t n es)) :
-    ∃ p, IsHamPath n es s t p := by
-  obtain ⟨p, hd, hl, hm, ha⟩ := (feasible_iff hw).mp h
-  change p.length = 3 * n + 2 at hl
-  change ∀ v < 3 * n + 2, v ∈ p at hm
-  have h₀ := leaf_ends hd ha (hm 0 (by omega)) (fun _ h => leaf_zero h)
-  have h₁ := leaf_ends hd ha (hm 1 (by omega)) (fun _ h => leaf_one h)
-  obtain ⟨q, hd', hl', hm', ha', hh, ht⟩ : ∃ q : List ℕ, q.Nodup ∧ q.length = 3 * n + 2 ∧
-      (∀ v < 3 * n + 2, v ∈ q) ∧ q.IsChain (near (splitGraph s t n es).2) ∧
-      q.head? = some 0 ∧ q.getLast? = some 1 := by
-    rcases h₀ with h₀ | h₀
-    · exact ⟨p, hd, hl, hm, ha, h₀, h₁.resolve_left (by simp [h₀])⟩
-    · refine ⟨p.reverse, by simpa, by simpa, fun v hv => List.mem_reverse.mpr (hm v hv),
-        List.isChain_reverse.mpr (ha.imp fun _ _ h => h.symm), by simpa, ?_⟩
-      rw [List.getLast?_reverse]
-      exact h₁.resolve_right (by simp [h₀])
-  obtain ⟨l, rfl⟩ := List.head?_eq_some_iff.mp hh
-  obtain _ | ⟨x, l⟩ := l
-  · simp at ht
-  obtain rfl := leaf_zero (List.isChain_cons_cons.mp ha').1
-  obtain ⟨r, hr, hrh, hrt, hrb, hra⟩ := contract_tail hd' ha' rfl ht hm' hb l.length s 0 l
-    le_rfl hs (by simp [mid]) ⟨[], rfl⟩ ht
-  refine ⟨r, ?_, ?_, hrb, hrh, hrt, hra⟩
-  · have hn := (List.nodup_cons.mp hd').2
-    rw [hr] at hn
-    have hdis := (List.nodup_flatMap.mp (List.nodup_append.mp hn).1).2
-    apply List.Pairwise.imp _ hdis
-    intro a b hdis' he
-    subst b
-    exact (List.disjoint_left.mp hdis' (show entry a ∈ block a by simp [block])) (by simp [block])
-  · rw [List.length_cons, hr, List.length_append, blocks_length] at hl'
-    simp only [List.length_cons, List.length_nil] at hl'
-    omega
-
-/-! ### The directed instances produced from SAT have no repeated arcs -/
-
--- Even at a top shared by successive diamonds, the larger endpoint identifies the diamond.
-private theorem diamond_interval {φ : CNF} {x i u v : ℕ} (h : (u, v) ∈ diamondEdges φ i x) :
-    hpT φ.length i < max u v ∧ max u v ≤ hpT φ.length (i + 1) := by
-  have := le_hpT φ.length i
-  rw [hpT_succ]
-  simp only [diamondEdges, hpR, hpT_succ, List.mem_append, List.mem_flatMap, List.mem_range,
-    List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, List.mem_ite_nil_right] at h
-  rcases h with (h | ⟨l, hl, h⟩) | ⟨j, hj, h⟩ <;> omega
-
-private theorem diamond_nodup (φ : CNF) (i x : ℕ) (hm : 0 < φ.length) :
-    (diamondEdges φ i x).Nodup := by
-  have := le_hpT φ.length i
-  unfold diamondEdges
-  dsimp only
-  refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · simp only [hpR, hpT_succ, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
-      Prod.mk.injEq, List.nodup_nil, not_false_eq_true, and_true]
-    omega
-  · apply List.nodup_flatMap.mpr
-    refine ⟨fun l _ => by simp [hpR], List.nodup_range.pairwise_of_forall_ne ?_⟩
-    intro j _ k _ hjk
-    apply List.disjoint_left.mpr
-    rintro ⟨u, v⟩ hj hk
-    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, hpR] at hj hk
-    omega
-  · rintro ⟨u, v⟩ hu _ hv rfl
-    obtain ⟨l, hl, hv⟩ := List.mem_flatMap.mp hv
-    simp only [List.mem_range, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-      hpR, hpT_succ] at hu hv hl
-    omega
-  · apply List.nodup_flatMap.mpr
-    refine ⟨?_, List.nodup_range.pairwise_of_forall_ne ?_⟩
-    · intro j hj
-      rw [List.mem_range] at hj
-      split <;> split <;> simp only [hpR, List.cons_append, List.nil_append,
-        List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq,
-        List.nodup_nil, not_false_eq_true, and_true] <;> omega
-    · intro j hj k hk hjk
-      apply List.disjoint_left.mpr
-      rintro ⟨u, v⟩ hu hv
-      simp only [List.mem_range, List.mem_append, List.mem_ite_nil_right, List.mem_cons,
-        List.not_mem_nil, or_false, Prod.mk.injEq, hpR] at hj hk hu hv
-      omega
-  · rintro ⟨u, v⟩ hu _ hv rfl
-    obtain ⟨j, hj, hv⟩ := List.mem_flatMap.mp hv
-    simp only [List.mem_range, List.mem_append, List.mem_flatMap, List.mem_ite_nil_right,
-      List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, hpR, hpT_succ] at hu hj hv
-    rcases hu with hu | ⟨l, hl, hu⟩ <;> omega
-
-private theorem hamEdges_nodup (φ : CNF) : (hamEdges φ).Nodup := by
-  apply List.nodup_flatMap.mpr
-  constructor
-  · intro i hi
-    apply diamond_nodup
-    cases φ with
-    | nil => simp [hamVars, Cslib.CookLevin.varsOf] at hi
-    | cons => simp
-  · apply List.pairwise_lt_range.imp_of_mem
-    intro i j _ _ hij
-    apply List.disjoint_left.mpr
-    rintro ⟨u, v⟩ hi hj
-    exact (diamond_interval hj).1.not_ge ((diamond_interval hi).2.trans (hpT_mono hij))
-
-private theorem ham_range (x : List Bool) :
-    ∃ s t n es, reduceHam x = Path.encodeP s t n es ∧ s < n ∧ t < n ∧ es.Nodup ∧
-      ∀ e ∈ es, e.1 < n ∧ e.2 < n := by
-  unfold reduceHam
-  split
-  · rename_i φ _
-    refine ⟨_, _, _, _, show toHam φ = _ from rfl, Nat.lt_succ_of_le (hpT_mono (Nat.zero_le _)),
-      Nat.lt_succ_self _, hamEdges_nodup φ, ?_⟩
-    rintro ⟨u, v⟩ h
-    obtain ⟨i, hi, he⟩ := List.mem_flatMap.mp h
-    have hb := (diamond_interval he).2.trans (hpT_mono (List.mem_range.mp hi))
-    exact ⟨Nat.lt_succ_of_le (le_trans (le_max_left _ _) hb),
-      Nat.lt_succ_of_le (le_trans (le_max_right _ _) hb)⟩
-  · exact ⟨0, 0, 2, [], rfl, by decide, by decide, List.nodup_nil, by simp⟩
+    ∃ p, IsHamPath n es s t p :=
+  contract_blocks (by decide) (by decide) (by omega) (by omega) hw rfl (fun _ => rfl)
+    (fun _ h => leaf_zero h) (fun _ h => leaf_one h)
+    (fun hq hd ha hm ht => by
+      subst hq
+      exact contract_tail hd ha rfl ht hm hb _ s 0 _ le_rfl hs (by simp [mid]) ⟨[], rfl⟩ ht) h
 
 /-! ### Two unary inputs to the graph-coloring transducer -/
 
@@ -440,60 +224,24 @@ private def unary (internal : Bool) (x : Word) : Word :=
 private theorem unary_poly (b : Bool) : IsPolyTime (unary b) :=
   polyAppend (polyConst _) (polyScan _ _ _)
 
-private theorem scan_run {b : Bool} {q q' : Fin 5} {k : ℕ} {a : Bool} {w : Word}
-    (h : unaryStep b q true = (q, List.replicate k a)) (h' : unaryStep b q false = (q', w))
-    (n : ℕ) (r : Word) : scan (unaryStep b) (fun _ => []) q
-      (List.replicate n true ++ false :: r) = List.replicate (k * n) a ++ w ++
-        scan (unaryStep b) (fun _ => []) q' r := by
-  induction n with
-  | zero => simp [scan, h']
-  | succ n ih =>
-    rw [List.replicate_succ, List.cons_append, scan, h, Nat.mul_succ, Nat.add_comm,
-      List.replicate_add]
-    simp only [ih, List.append_assoc]
-
-private theorem scan_arcs (es : Edges) :
-    scan (unaryStep false) (fun _ => []) 3 (edgeBits es) =
-      edgeBits (es.map fun e => (exitV e.1, entry e.2)) := by
-  induction es with
-  | nil => rfl
-  | cons e es ih =>
-    have cons (a b : ℕ) (l : Edges) : edgeBits ((a, b) :: l) =
-        List.replicate a true ++ false :: (List.replicate b true ++ false :: edgeBits l) := by
-      simp [edgeBits, List.append_assoc]
-    obtain ⟨a, b⟩ := e
-    rw [cons, scan_run (k := 3) (a := true) (q' := 4) (w := [true, true, true, true, false])
-      rfl rfl, scan_run (k := 3) (a := true) (q' := 3) (w := [true, true, false]) rfl rfl, ih,
-      List.map_cons, cons]
-    simp only [exitV, entry, List.replicate_add, List.append_assoc]
-    rfl
-
 private theorem unary_joins (s t n : ℕ) (es : Edges) :
     unary false (Path.encodeP s t n es) = encodeE 0 (joins s t es) := by
   rw [unary, Path.encodeP, encodeE_eq, encodeE_eq,
     scan_run (k := 3) (a := true) (q' := 1) (w := [true, true, false, true, false]) rfl rfl,
     scan_run (k := 3) (a := true) (q' := 2) (w := [true, true, true, true, false]) rfl rfl,
-    scan_run (k := 0) (a := true) (q' := 3) (w := []) rfl rfl, scan_arcs]
+    scan_run (k := 0) (a := true) (q' := 3) (w := []) rfl rfl,
+    scan_edgeBits (k := 3) (c₁ := 4) (c₂ := 2) (q₂ := 4) rfl rfl rfl rfl]
   simp only [joins, edgeBits, List.flatMap_cons, Nat.zero_mul, List.replicate_zero,
     List.nil_append, entry, exitV, List.replicate_add, List.append_assoc, List.cons_append]
   rfl
 
 private theorem unary_links (s t n : ℕ) (es : Edges) :
     unary true (Path.encodeP s t n es) = encodeE 2 (List.replicate n (0, 0)) := by
-  have skip (r : Word) : scan (unaryStep true) (fun _ => []) 3 r = [] := by
-    induction r with
-    | nil => rfl
-    | cons b r ih => cases b <;> exact ih
-  have rep (m : ℕ) : edgeBits (List.replicate m (0, 0)) = List.replicate (2 * m) false := by
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [List.replicate_succ, Nat.mul_succ, Nat.add_comm, List.replicate_add, ← ih]
-      rfl
   rw [unary, Path.encodeP, encodeE_eq, encodeE_eq,
     scan_run (k := 0) (a := true) (q' := 1) (w := []) rfl rfl,
     scan_run (k := 0) (a := true) (q' := 2) (w := []) rfl rfl,
-    scan_run (k := 2) (a := false) (q' := 3) (w := []) rfl rfl, skip, rep]
+    scan_run (k := 2) (a := false) (q' := 3) (w := []) rfl rfl,
+    scan_skip (fun b => by cases b <;> rfl), edgeBits_replicate_zero]
   simp only [Nat.zero_mul, List.replicate_zero, List.nil_append, List.append_nil]
   rfl
 

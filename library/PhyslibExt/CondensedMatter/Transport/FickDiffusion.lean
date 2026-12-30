@@ -1459,7 +1459,7 @@ lemma similarity_pde_at (D lam : ℝ) (c cx cxx ct : ℝ → ℝ → ℝ) (x t :
 /-- **Parabolic scaling.** If `c` solves `∂ₜc = D ∂ₓₓc` on all of `ℝ × ℝ`, with the derivatives
 `cx`, `cxx`, `ct` given at every point, then so does its rescaling `scaledSol c λ`. For a
 solution on part of the plane, such as the Gaussian for `t > 0`, use `similarity_pde_at`. -/
-theorem similarity_pde (D lam : ℝ) (_hlam : 0 < lam) (c cx cxx ct : ℝ → ℝ → ℝ)
+theorem similarity_pde (D lam : ℝ) (c cx cxx ct : ℝ → ℝ → ℝ)
     (ht : ∀ X T, HasDerivAt (fun σ => c X σ) (ct X T) T)
     (hx : ∀ X T, HasDerivAt (fun u => c u T) (cx X T) X)
     (hxx : ∀ X T, HasDerivAt (fun u => cx u T) (cxx X T) X)

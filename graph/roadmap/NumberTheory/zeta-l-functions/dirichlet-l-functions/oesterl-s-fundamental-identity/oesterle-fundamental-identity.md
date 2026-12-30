@@ -2,9 +2,8 @@
 
 **Oesterlé's fundamental identity `J(U) = -J(U*)`.**
 Let $d > 0$ and $M > 0$ be real numbers and put $\gamma(s) = M^s \Gamma(s)^2$. Let
-$\Psi(s) = \sum_{n \ge 1} \psi_n n^{-s}$ be a Dirichlet series converging absolutely for
-$\operatorname{Re} s > 1$, and let $G(s) = \sum_{n \ge 1} g_n n^{-s}$ be a Dirichlet series
-converging absolutely for $\operatorname{Re} s > 3/2$ that is an Euler product
+$\Psi(s) = \sum_{n \ge 1} \psi_n n^{-s}$ and $G(s) = \sum_{n \ge 1} g_n n^{-s}$ be Dirichlet
+series (Oesterlé assumes absolute convergence on $\operatorname{Re} s > 1$ and $\operatorname{Re} s > 3/2$ and separate entirety of $F$; omitting these hypotheses is derived here, since entirety of $F$ already follows from $F(s) = (s - 1)^3 F_1(s)$) such that $G$ is an Euler product
 $G = \prod_p G_p$ in which, for each prime $p$,
 
 $$G_p(s) = \frac{(1 + \alpha_p p^{-s})(1 + \beta_p p^{-s})}

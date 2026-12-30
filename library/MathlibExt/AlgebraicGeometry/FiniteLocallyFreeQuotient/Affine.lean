@@ -62,10 +62,11 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-private theorem aff_finite_projective_appTop {X R : Scheme.{u}} [IsAffine X] [IsAffine R]
+private theorem aff_finite_projective_appTop {X R : Scheme.{u}} [IsAffine X]
     (s : R ⟶ X) [IsFinite s] [Flat s] [LocallyOfFinitePresentation s] :
     (letI := s.appTop.hom.toAlgebra; Module.Finite Γ(X, ⊤) Γ(R, ⊤)) ∧
     (letI := s.appTop.hom.toAlgebra; Module.Projective Γ(X, ⊤) Γ(R, ⊤)) := by
+  have : IsAffine R := isAffine_of_isAffineHom s
   have h₁ : RingHom.Finite s.appTop.hom :=
     s.finite_app ⊤ (isAffineOpen_top X)
   have h₂ : RingHom.Flat s.appTop.hom := HasRingHomProperty.appTop (P := @Flat) s inferInstance
@@ -77,10 +78,11 @@ private theorem aff_finite_projective_appTop {X R : Scheme.{u}} [IsAffine X] [Is
     Module.FinitePresentation.of_finite_of_finitePresentation _ _
   exact Module.Flat.projective_of_finitePresentation
 
-private theorem aff_range_sup_range_eq_top {X R : Scheme.{u}} [IsAffine X] [IsAffine R]
+private theorem aff_range_sup_range_eq_top {X R : Scheme.{u}} [IsAffine X]
     (s t : R ⟶ X) [IsFinite s]
     (hmono : ∀ {T : Scheme.{u}} (a b : T ⟶ R), a ≫ s = b ≫ s → a ≫ t = b ≫ t → a = b) :
     s.appTop.hom.range ⊔ t.appTop.hom.range = ⊤ := by
+  have : IsAffine R := isAffine_of_isAffineHom s
   classical
   set B₀ : Subring Γ(R, ⊤) := s.appTop.hom.range ⊔ t.appTop.hom.range with hB₀
   let s₀ : Γ(X, ⊤) →+* B₀ := s.appTop.hom.codRestrict B₀ (fun a => by
@@ -155,11 +157,14 @@ private theorem aff_equivalence_ringPoints {X R : Scheme.{u}} [IsAffine X] [IsAf
 /-- An affine scheme `X` with a finite, flat, finitely presented equivalence relation
 `s t : R ⟶ X` has an affine quotient `p : X ⟶ Y`: `p` is finite, flat, of finite
 presentation and surjective, `R` is the kernel pair of `p`, and `p` is the coequalizer
-of `s` and `t`. -/
+of `s` and `t`.
+
+Only `s` is assumed finite, flat and of finite presentation: the symmetry of the relation
+gives an automorphism `φ` of `R` with `t = φ ≫ s`, so `t` inherits these properties. The
+cited source also assumes them for `t`; that statement is a special case. -/
 public theorem exists_affine_quotient_of_finiteLocallyFree_equivalenceRelation
     {X R : Scheme.{u}} [IsAffine X] (s t : R ⟶ X)
     [IsFinite s] [Flat s] [LocallyOfFinitePresentation s]
-    [IsFinite t] [Flat t] [LocallyOfFinitePresentation t]
     (hmono : ∀ {T : Scheme.{u}} (a b : T ⟶ R), a ≫ s = b ≫ s → a ≫ t = b ≫ t → a = b)
     (hequiv : ∀ T : Scheme.{u},
       _root_.Equivalence fun x y : T ⟶ X => ∃ φ : T ⟶ R, φ ≫ s = x ∧ φ ≫ t = y) :
@@ -167,6 +172,15 @@ public theorem exists_affine_quotient_of_finiteLocallyFree_equivalenceRelation
       IsFinite p ∧ Flat p ∧ LocallyOfFinitePresentation p ∧ Surjective p ∧
       IsPullback s t p p ∧ Nonempty (IsColimit (Cofork.ofπ p w)) := by
   have : IsAffine R := isAffine_of_isAffineHom s
+  -- `t` is `s` precomposed with the symmetry involution of the relation.
+  obtain ⟨φ, hφs, hφt⟩ := (hequiv R).symm ⟨𝟙 R, Category.id_comp s, Category.id_comp t⟩
+  have hφφ : φ ≫ φ = 𝟙 R :=
+    hmono _ _ (by rw [Category.assoc, hφs, hφt, Category.id_comp])
+      (by rw [Category.assoc, hφt, hφs, Category.id_comp])
+  have : IsIso φ := ⟨φ, hφφ, hφφ⟩
+  have : IsFinite t := hφs ▸ inferInstance
+  have : Flat t := hφs ▸ inferInstance
+  have : LocallyOfFinitePresentation t := hφs ▸ inferInstance
   set A : Type u := ↥Γ(X, ⊤) with hA
   set B : Type u := ↥Γ(R, ⊤) with hB
   let sr : A →+* B := s.appTop.hom

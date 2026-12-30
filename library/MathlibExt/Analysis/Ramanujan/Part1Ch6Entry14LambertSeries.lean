@@ -1645,10 +1645,6 @@ open Entry10Centralbinomialfull
 
 noncomputable section
 
-private noncomputable def ch6Entry14_minusMain (n : ℕ) (x : ℝ) : ℝ :=
-  Real.eulerMascheroniConstant / x - Real.log x / x + 1 / 4 -
-    chapter6Entry14MinusCorrection n x
-
 private lemma ch6Entry14_plusTerm_eq_minusTerm_sub (x : ℝ) (hx : 0 < x) (j : ℕ) :
     chapter6Entry14PlusTerm x j =
       chapter6Entry14MinusTerm x j - 2 * chapter6Entry14MinusTerm (2 * x) j := by

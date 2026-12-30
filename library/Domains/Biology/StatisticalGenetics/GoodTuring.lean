@@ -187,20 +187,18 @@ private theorem expect_freqOfFreq_one {α : Type*} [Fintype α] [DecidableEq α]
   simp_rw [countWeight_one, one_mul, mul_assoc]
 
 /-- **The Good–Turing identity for the missing mass** (Good 1953, eq. 15 with `r = 0`, in
-total-mass form; its approximation is eq. 9): let `p` be a probability distribution on a finite
-set of species (every `p(a) ≥ 0`, `∑ p(a) = 1`) and `N` a sample size. Then the expected total
-probability of the species not seen in a sample of size `N` equals the expected number of species
-seen exactly once in a sample of size `N + 1`, divided by `N + 1`:
-`E[M₀(N)] = E[n₁(N + 1)] / (N + 1)`.
+total-mass form; its approximation is eq. 9): let `p : α → ℝ` be any real weight function on a
+finite set of species (no nonnegativity or unit-sum assumption is needed for this algebraic
+identity) and `N` a sample size. Then the weighted sum of `massSeen p ω 0` over samples of size `N`
+equals the weighted sum of `freqOfFreq ω 1` over samples of size `N + 1`, divided by `N + 1`; when
+`p` is a probability distribution, this is the identity `E[M₀(N)] = E[n₁(N + 1)] / (N + 1)`.
 
 Source: Good (1953), eqs. 15 and 9. -/
 public theorem expect_missingMass {α : Type*} [Fintype α] [DecidableEq α] (p : α → ℝ)
-    (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1) (N : ℕ) :
+    (N : ℕ) :
     expect N p (fun ω => massSeen p ω 0) =
       expect (N + 1) p (fun ω => (freqOfFreq ω 1 : ℝ)) / (N + 1)
     := by
-  have _ := hp
-  have _ := hp₁
   rw [expect_massSeen_zero, expect_freqOfFreq_one]
   have hN : (N + 1 : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
   exact (mul_div_cancel_left₀ _ hN).symm

@@ -540,122 +540,25 @@ private def AllOverflow (p : α → Prop) : {h : Nat} → Overflow α h → Prop
   | _, .ok t => All p t
   | _, .split l k r => All p l ∧ p k ∧ All p r
 
-private theorem all_ins [LinearOrder α] {p : α → Prop} {x : α} (hx : p x) :
-    ∀ {h : Nat} (t : Tree α h), All p t → AllOverflow p (ins x t) := by
-  intro hidx t
-  induction t with
-  | leaf =>
-    intro _
-    exact ⟨trivial, hx, trivial⟩
-  | node2 a l r ihl ihr =>
-    intro hAll
-    obtain ⟨hAl, hpa, hAr⟩ := hAll
-    by_cases hxa : x < a
-    · have ih := ihl hAl
-      cases hins : ins x l with
-      | ok l' =>
-        rw [hins] at ih
-        have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l' r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        exact ⟨ih, hpa, hAr⟩
-      | split l₁ k l₂ =>
-        rw [hins] at ih
-        obtain ⟨h1, h2, h3⟩ := ih
-        have hEq : ins x (Tree.node2 a l r) =
-            Overflow.ok (Tree.node3 k a l₁ l₂ r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        exact ⟨h1, h2, h3, hpa, hAr⟩
-    · by_cases hax : a < x
-      · have ih := ihr hAr
-        cases hins : ins x r with
-        | ok r' =>
-          rw [hins] at ih
-          have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l r') := by
-            simp [ins, hxa, hax, hins]
-          rw [hEq]
-          exact ⟨hAl, hpa, ih⟩
-        | split r₁ k r₂ =>
-          rw [hins] at ih
-          obtain ⟨h1, h2, h3⟩ := ih
-          have hEq : ins x (Tree.node2 a l r) =
-              Overflow.ok (Tree.node3 a k l r₁ r₂) := by
-            simp [ins, hxa, hax, hins]
-          rw [hEq]
-          exact ⟨hAl, hpa, h1, h2, h3⟩
-      · have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l r) := by
-          simp [ins, hxa, hax]
-        rw [hEq]
-        exact ⟨hAl, hpa, hAr⟩
-  | node3 a b l m r ihl ihm ihr =>
-    intro hAll
-    obtain ⟨hAl, hpa, hAm, hpb, hAr⟩ := hAll
-    by_cases hxa : x < a
-    · have ih := ihl hAl
-      cases hins : ins x l with
-      | ok l' =>
-        rw [hins] at ih
-        have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.ok (Tree.node3 a b l' m r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        exact ⟨ih, hpa, hAm, hpb, hAr⟩
-      | split l₁ k l₂ =>
-        rw [hins] at ih
-        obtain ⟨h1, h2, h3⟩ := ih
-        have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.split (Tree.node2 k l₁ l₂) a (Tree.node2 b m r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        exact ⟨⟨h1, h2, h3⟩, hpa, ⟨hAm, hpb, hAr⟩⟩
-    · by_cases hax : a < x
-      · by_cases hxb : x < b
-        · have ih := ihm hAm
-          cases hins : ins x m with
-          | ok m' =>
-            rw [hins] at ih
-            have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.ok (Tree.node3 a b l m' r) := by
-              simp [ins, hxa, hax, hxb, hins]
-            rw [hEq]
-            exact ⟨hAl, hpa, ih, hpb, hAr⟩
-          | split m₁ k m₂ =>
-            rw [hins] at ih
-            obtain ⟨h1, h2, h3⟩ := ih
-            have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.split (Tree.node2 a l m₁) k (Tree.node2 b m₂ r) := by
-              simp [ins, hxa, hax, hxb, hins]
-            rw [hEq]
-            exact ⟨⟨hAl, hpa, h1⟩, h2, ⟨h3, hpb, hAr⟩⟩
-        · by_cases hbx : b < x
-          · have ih := ihr hAr
-            cases hins : ins x r with
-            | ok r' =>
-              rw [hins] at ih
-              have hEq : ins x (Tree.node3 a b l m r) =
-                  Overflow.ok (Tree.node3 a b l m r') := by
-                simp [ins, hxa, hax, hxb, hbx, hins]
-              rw [hEq]
-              exact ⟨hAl, hpa, hAm, hpb, ih⟩
-            | split r₁ k r₂ =>
-              rw [hins] at ih
-              obtain ⟨h1, h2, h3⟩ := ih
-              have hEq : ins x (Tree.node3 a b l m r) =
-                  Overflow.split (Tree.node2 a l m) b (Tree.node2 k r₁ r₂) := by
-                simp [ins, hxa, hax, hxb, hbx, hins]
-              rw [hEq]
-              exact ⟨⟨hAl, hpa, hAm⟩, hpb, ⟨h1, h2, h3⟩⟩
-          · have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.ok (Tree.node3 a b l m r) := by
-              simp [ins, hxa, hax, hxb, hbx]
-            rw [hEq]
-            exact ⟨hAl, hpa, hAm, hpb, hAr⟩
-      · have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.ok (Tree.node3 a b l m r) := by
-          simp [ins, hxa, hax]
-        rw [hEq]
-        exact ⟨hAl, hpa, hAm, hpb, hAr⟩
+-- The recursive specification already gives all the keys, including any promoted key.
+private theorem all_ins [LinearOrder α] {p : α → Prop} {x : α} {h : Nat}
+    {t : Tree α h} {out : Overflow α h} (hSpec : InsSpec x t out) (ht : All p t) (hx : p x) :
+    AllOverflow p out := by
+  have hkeys : ∀ y ∈ orderedInsert x (flatten t), p y := by
+    intro y hy
+    rcases mem_orderedInsert.mp hy with rfl | hy
+    · exact hx
+    · exact all_iff_forall_flatten.mp ht y hy
+  cases out with
+  | ok t' =>
+    obtain ⟨-, hf⟩ := hSpec
+    rw [← hf] at hkeys
+    exact all_iff_forall_flatten.mpr hkeys
+  | split l k r =>
+    obtain ⟨-, -, -, -, hf⟩ := hSpec
+    rw [← hf, List.forall_mem_append, List.forall_mem_cons] at hkeys
+    exact ⟨all_iff_forall_flatten.mpr hkeys.1, hkeys.2.1,
+      all_iff_forall_flatten.mpr hkeys.2.2⟩
 
 /-- **Correctness of 2-3 tree insertion.** Let $\alpha$ be linearly ordered, let $x \in \alpha$,
 and let $t$ be an ordered 2-3 tree of height $h$. Then inserting $x$ into $t$ meets the insertion
@@ -681,30 +584,18 @@ public theorem ins_spec [LinearOrder α] (x : α) :
     have hBl : ∀ y ∈ flatten l, y < a := all_iff_forall_flatten.mp hAl
     by_cases hxa : x < a
     · have ih := ihl hOl
-      cases hins : ins x l with
+      have hAll := all_ins ih hAl hxa
+      rw [ins, ite_eq_left hxa]
+      generalize ins x l = result at ih hAll ⊢
+      cases result with
       | ok l' =>
-        rw [hins] at ih
         obtain ⟨hOl', hf⟩ := ih
-        have hAll' : All (· < a) l' := by
-          have hAll := all_ins (p := (· < a)) hxa l hAl
-          rw [hins] at hAll
-          exact hAll
-        have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l' r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        refine ⟨⟨hOl', hOr, hAll', hAr⟩, ?_⟩
+        refine ⟨⟨hOl', hOr, hAll, hAr⟩, ?_⟩
         simp only [flatten_node2]
         rw [hf, orderedInsert_append_left hxa _ _ hBl]
       | split l₁ k l₂ =>
-        rw [hins] at ih
         obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-        have hAllSplit := all_ins (p := (· < a)) hxa l hAl
-        rw [hins] at hAllSplit
-        obtain ⟨-, hka, hAa₂⟩ := hAllSplit
-        have hEq : ins x (Tree.node2 a l r) =
-            Overflow.ok (Tree.node3 k a l₁ l₂ r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
+        obtain ⟨-, hka, hAa₂⟩ := hAll
         refine ⟨⟨hO₁, hO₂, hOr, hka, hA₁, hA₂, hAa₂, hAr⟩, ?_⟩
         simp only [flatten_node3, flatten_node2]
         rw [orderedInsert_append_left hxa _ _ hBl, ← hf]
@@ -713,37 +604,22 @@ public theorem ins_spec [LinearOrder α] (x : α) :
       · have hBlx : ∀ y ∈ flatten l, y < x :=
           fun y hy => lt_trans (hBl y hy) hax
         have ih := ihr hOr
-        cases hins : ins x r with
+        have hAll := all_ins ih hAr hax
+        rw [ins, ite_eq_right hxa, ite_eq_left hax]
+        generalize ins x r = result at ih hAll ⊢
+        cases result with
         | ok r' =>
-          rw [hins] at ih
           obtain ⟨hOr', hf⟩ := ih
-          have hAll' : All (a < ·) r' := by
-            have hAll := all_ins (p := (a < ·)) hax r hAr
-            rw [hins] at hAll
-            exact hAll
-          have hEq : ins x (Tree.node2 a l r) =
-              Overflow.ok (Tree.node2 a l r') := by
-            simp [ins, hxa, hax, hins]
-          rw [hEq]
-          refine ⟨⟨hOl, hOr', hAl, hAll'⟩, ?_⟩
+          refine ⟨⟨hOl, hOr', hAl, hAll⟩, ?_⟩
           simp only [flatten_node2]
           rw [hf, orderedInsert_append_right hax _ _ hBlx]
         | split r₁ k r₂ =>
-          rw [hins] at ih
           obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-          have hAllSplit := all_ins (p := (a < ·)) hax r hAr
-          rw [hins] at hAllSplit
-          obtain ⟨hAa₁, hak, -⟩ := hAllSplit
-          have hEq : ins x (Tree.node2 a l r) =
-              Overflow.ok (Tree.node3 a k l r₁ r₂) := by
-            simp [ins, hxa, hax, hins]
-          rw [hEq]
+          obtain ⟨hAa₁, hak, -⟩ := hAll
           refine ⟨⟨hOl, hO₁, hO₂, hak, hAl, hAa₁, hA₁, hA₂⟩, ?_⟩
           simp only [flatten_node3, flatten_node2]
           rw [orderedInsert_append_right hax _ _ hBlx, ← hf]
-      · have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l r) := by
-          simp [ins, hxa, hax]
-        rw [hEq]
+      · rw [ins, ite_eq_right hxa, ite_eq_right hax]
         obtain rfl : x = a := le_antisymm (le_of_not_gt hax) (le_of_not_gt hxa)
         refine ⟨⟨hOl, hOr, hAl, hAr⟩, ?_⟩
         simp only [flatten_node2]
@@ -755,32 +631,18 @@ public theorem ins_spec [LinearOrder α] (x : α) :
     have hBmlt : ∀ y ∈ flatten m, y < b := all_iff_forall_flatten.mp hAmlt
     by_cases hxa : x < a
     · have ih := ihl hOl
-      cases hins : ins x l with
+      have hAll := all_ins ih hAl hxa
+      rw [ins, ite_eq_left hxa]
+      generalize ins x l = result at ih hAll ⊢
+      cases result with
       | ok l' =>
-        rw [hins] at ih
         obtain ⟨hOl', hf⟩ := ih
-        have hAll' : All (· < a) l' := by
-          have hAll := all_ins (p := (· < a)) hxa l hAl
-          rw [hins] at hAll
-          exact hAll
-        have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.ok (Tree.node3 a b l' m r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        refine ⟨⟨hOl', hOm, hOr, hab, hAll', hAmgt, hAmlt, hAr⟩, ?_⟩
+        refine ⟨⟨hOl', hOm, hOr, hab, hAll, hAmgt, hAmlt, hAr⟩, ?_⟩
         simp only [flatten_node3]
         rw [hf, orderedInsert_append_left hxa _ _ hBl]
       | split l₁ k l₂ =>
-        rw [hins] at ih
         obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-        have hAllSplit := all_ins (p := (· < a)) hxa l hAl
-        rw [hins] at hAllSplit
-        obtain ⟨hAa₁, hka, hAa₂⟩ := hAllSplit
-        have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.split (Tree.node2 k l₁ l₂) a (Tree.node2 b m r) := by
-          simp [ins, hxa, hins]
-        rw [hEq]
-        refine ⟨⟨hO₁, hO₂, hA₁, hA₂⟩, ⟨hOm, hOr, hAmlt, hAr⟩, ⟨hAa₁, hka, hAa₂⟩,
+        refine ⟨⟨hO₁, hO₂, hA₁, hA₂⟩, ⟨hOm, hOr, hAmlt, hAr⟩, hAll,
           ⟨hAmgt, hab, all_mono (fun y hy => lt_trans hab hy) r hAr⟩, ?_⟩
         simp only [flatten_node2, flatten_node3]
         rw [orderedInsert_append_left hxa _ _ hBl, ← hf]
@@ -789,39 +651,21 @@ public theorem ins_spec [LinearOrder α] (x : α) :
           fun y hy => lt_trans (hBl y hy) hax
         by_cases hxb : x < b
         · have ih := ihm hOm
-          cases hins : ins x m with
+          have hAllGt := all_ins ih hAmgt hax
+          have hAllLt := all_ins ih hAmlt hxb
+          rw [ins, ite_eq_right hxa, ite_eq_left hax, ite_eq_left hxb]
+          generalize ins x m = result at ih hAllGt hAllLt ⊢
+          cases result with
           | ok m' =>
-            rw [hins] at ih
             obtain ⟨hOm', hf⟩ := ih
-            have hAllGt : All (a < ·) m' := by
-              have hAll := all_ins (p := (a < ·)) hax m hAmgt
-              rw [hins] at hAll
-              exact hAll
-            have hAllLt : All (· < b) m' := by
-              have hAll := all_ins (p := (· < b)) hxb m hAmlt
-              rw [hins] at hAll
-              exact hAll
-            have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.ok (Tree.node3 a b l m' r) := by
-              simp [ins, hxa, hax, hxb, hins]
-            rw [hEq]
             refine ⟨⟨hOl, hOm', hOr, hab, hAl, hAllGt, hAllLt, hAr⟩, ?_⟩
             simp only [flatten_node3]
             rw [hf, orderedInsert_append_right hax _ _ hBlx,
               orderedInsert_append_left hxb _ _ hBmlt]
           | split m₁ k m₂ =>
-            rw [hins] at ih
             obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-            have hAllGt := all_ins (p := (a < ·)) hax m hAmgt
-            rw [hins] at hAllGt
             obtain ⟨hAm₁gt, hak, -⟩ := hAllGt
-            have hAllLt := all_ins (p := (· < b)) hxb m hAmlt
-            rw [hins] at hAllLt
             obtain ⟨-, hkb, hAm₂lt⟩ := hAllLt
-            have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.split (Tree.node2 a l m₁) k (Tree.node2 b m₂ r) := by
-              simp [ins, hxa, hax, hxb, hins]
-            rw [hEq]
             refine ⟨⟨hOl, hO₁, hAl, hAm₁gt⟩, ⟨hO₂, hOr, hAm₂lt, hAr⟩,
               ⟨all_mono (fun y hy => lt_trans hy hak) l hAl, hak, hA₁⟩,
               ⟨hA₂, hkb, all_mono (fun y hy => lt_trans hkb hy) r hAr⟩, ?_⟩
@@ -833,52 +677,32 @@ public theorem ins_spec [LinearOrder α] (x : α) :
           · have hBmx : ∀ y ∈ flatten m, y < x :=
               fun y hy => lt_trans (hBmlt y hy) hbx
             have ih := ihr hOr
-            cases hins : ins x r with
+            have hAll := all_ins ih hAr hbx
+            rw [ins, ite_eq_right hxa, ite_eq_left hax, ite_eq_right hxb, ite_eq_left hbx]
+            generalize ins x r = result at ih hAll ⊢
+            cases result with
             | ok r' =>
-              rw [hins] at ih
               obtain ⟨hOr', hf⟩ := ih
-              have hAll' : All (b < ·) r' := by
-                have hAll := all_ins (p := (b < ·)) hbx r hAr
-                rw [hins] at hAll
-                exact hAll
-              have hEq : ins x (Tree.node3 a b l m r) =
-                  Overflow.ok (Tree.node3 a b l m r') := by
-                simp [ins, hxa, hax, hxb, hbx, hins]
-              rw [hEq]
-              refine ⟨⟨hOl, hOm, hOr', hab, hAl, hAmgt, hAmlt, hAll'⟩, ?_⟩
+              refine ⟨⟨hOl, hOm, hOr', hab, hAl, hAmgt, hAmlt, hAll⟩, ?_⟩
               simp only [flatten_node3]
               rw [hf, orderedInsert_append_right hax _ _ hBlx,
                 orderedInsert_append_right hbx _ _ hBmx]
             | split r₁ k r₂ =>
-              rw [hins] at ih
               obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-              have hAllSplit := all_ins (p := (b < ·)) hbx r hAr
-              rw [hins] at hAllSplit
-              obtain ⟨hAr₁, hbk, hAr₂⟩ := hAllSplit
-              have hEq : ins x (Tree.node3 a b l m r) =
-                  Overflow.split (Tree.node2 a l m) b (Tree.node2 k r₁ r₂) := by
-                simp [ins, hxa, hax, hxb, hbx, hins]
-              rw [hEq]
               refine ⟨⟨hOl, hOm, hAl, hAmgt⟩, ⟨hO₁, hO₂, hA₁, hA₂⟩,
                 ⟨all_mono (fun y hy => lt_trans hy hab) l hAl, hab, hAmlt⟩,
-                ⟨hAr₁, hbk, hAr₂⟩, ?_⟩
+                hAll, ?_⟩
               simp only [flatten_node2, flatten_node3]
               rw [orderedInsert_append_right hax _ _ hBlx,
                 orderedInsert_append_right hbx _ _ hBmx, ← hf]
               simp [List.append_assoc]
-          · have hEq : ins x (Tree.node3 a b l m r) =
-                Overflow.ok (Tree.node3 a b l m r) := by
-              simp [ins, hxa, hax, hxb, hbx]
-            rw [hEq]
+          · rw [ins, ite_eq_right hxa, ite_eq_left hax, ite_eq_right hxb, ite_eq_right hbx]
             obtain rfl : x = b := le_antisymm (le_of_not_gt hbx) (le_of_not_gt hxb)
             refine ⟨⟨hOl, hOm, hOr, hab, hAl, hAmgt, hAmlt, hAr⟩, ?_⟩
             simp only [flatten_node3]
             rw [orderedInsert_append_right hax _ _ hBlx,
               orderedInsert_append_eq _ _ _ hBmlt]
-      · have hEq : ins x (Tree.node3 a b l m r) =
-            Overflow.ok (Tree.node3 a b l m r) := by
-          simp [ins, hxa, hax]
-        rw [hEq]
+      · rw [ins, ite_eq_right hxa, ite_eq_right hax]
         obtain rfl : x = a := le_antisymm (le_of_not_gt hax) (le_of_not_gt hxa)
         refine ⟨⟨hOl, hOm, hOr, hab, hAl, hAmgt, hAmlt, hAr⟩, ?_⟩
         simp only [flatten_node3]

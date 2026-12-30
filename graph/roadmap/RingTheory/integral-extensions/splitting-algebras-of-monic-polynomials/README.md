@@ -21,6 +21,9 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 
 ## Adjoining the roots one at a time
 
+- [When adjoining a root of a monic polynomial gives a nonzero ring](nonzero-root-adjunction.md)
+- [Evaluating polynomial classes at a prescribed root](evaluating-polynomial-classes.md)
+- [Maps from a root adjunction are determined by the coefficients and the root](maps-from-a-root-adjunction.md)
 - [The splitting algebra by successive adjunction of roots](successive-adjunction.md)
 - [Splitting the residual polynomial after the last labeled root](residual-splitting-algebra.md)
 - [A free basis of bounded monomials in the universal roots](bounded-exponent-basis.md)

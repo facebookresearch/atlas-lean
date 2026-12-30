@@ -101,7 +101,7 @@ example :
     have := hpos z hz
     obtain ⟨k, rfl⟩ := hev z hz
     omega
-  obtain ⟨h1, h2⟩ := generalized_euler_partition_theorem S hS hdouble hhalf 2
+  obtain ⟨h1, h2⟩ := generalized_euler_partition_theorem S hdouble hhalf 2
   rw [← h1, ← h2]
   constructor
   · have hset :

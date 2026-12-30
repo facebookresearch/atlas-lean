@@ -1,8 +1,8 @@
 # Plays below a suboptimal node by HOO
 
-Let $\nu_1 > 0$ and $\rho \in (0, 1)$ be real numbers, let $(P_{h,i})$ be a
+Let $\nu_1, \rho \in \mathbb{R}$, let $(P_{h,i})$ be a
 [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
-[dissimilarity](dissimilarity.md) such that, for some $\nu_2 > 0$, the regions
+[dissimilarity](dissimilarity.md) such that, for some $\nu_2 \in \mathbb{R}$ (Bubeck, Munos, Stoltz, and Szepesvári assume $\nu_1 > 0$, $\rho \in (0, 1)$, and $\nu_2 > 0$; the statement for arbitrary real $\nu_1, \rho, \nu_2$ is derived here), the regions
 [shrink geometrically](geometrically-shrinking-regions.md) with constants $\nu_1$, $\rho$, $\nu_2$, and let the
 mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to $[0, 1]$ be
 [weakly Lipschitz](weakly-lipschitz-function.md) with respect to $\ell$, with $f^* = \sup_{\mathcal X} f$. Consider a

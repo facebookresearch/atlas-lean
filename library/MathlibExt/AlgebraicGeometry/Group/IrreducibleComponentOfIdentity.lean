@@ -58,12 +58,13 @@ private theorem unit_comp_mulRight_hom {C : Type*} [Category C] [CartesianMonoid
     rw [toUnit_unique (toUnit _) (𝟙 _), Category.id_comp]
   rw [h, lift_comp_one_left]
 
--- The identity of a base change `G ×_k S` of a group scheme lies over the identity of `G`.
-private theorem unit_left_comp_pullback_fst {k : Type u} [Field k] {G S : Scheme.{u}}
-    (f : G ⟶ Spec (CommRingCat.of k)) (g : S ⟶ Spec (CommRingCat.of k)) [GrpObj (Over.mk f)] :
-    letI := Over.grpObjMkPullbackSnd (f := f) (g := g)
+-- The identity of a base change `G ×_k S` of a monoid scheme over a ring `k` lies over the
+-- identity of `G`.
+private theorem unit_left_comp_pullback_fst {k : Type u} [CommRing k] {G S : Scheme.{u}}
+    (f : G ⟶ Spec (CommRingCat.of k)) (g : S ⟶ Spec (CommRingCat.of k)) [MonObj (Over.mk f)] :
+    letI := Over.monObjMkPullbackSnd (f := f) (g := g)
     η[Over.mk (pullback.snd f g)].left ≫ pullback.fst f g = g ≫ η[Over.mk f].left := by
-  let _ := Over.grpObjMkPullbackSnd (f := f) (g := g)
+  let _ := Over.monObjMkPullbackSnd (f := f) (g := g)
   have h1 : η[Over.mk (pullback.snd f g)] = Functor.LaxMonoidal.ε (Over.pullback g) ≫
       (Over.pullback g).map η[Over.mk f] := rfl
   have hw := Over.w (Functor.LaxMonoidal.ε (Over.pullback g))
@@ -81,8 +82,8 @@ private theorem unit_left_comp_pullback_fst {k : Type u} [Field k] {G S : Scheme
   rw [hw']
   exact Category.id_comp g
 
--- Over a rational point `s` of `X`, the base change `X ×_k Spec K` has exactly one point.
-private theorem eq_of_pullback_fst_mem_range {k K : Type u} [Field k] [Field K] {X : Scheme.{u}}
+-- Over a `k`-point `s` of `X` (`k` any ring), the base change `X ×_k Spec K` has exactly one point.
+private theorem eq_of_pullback_fst_mem_range {k K : Type u} [CommRing k] [Field K] {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of k)) (g : Spec (CommRingCat.of K) ⟶ Spec (CommRingCat.of k))
     (s : Spec (CommRingCat.of k) ⟶ X) (hs : s ≫ f = 𝟙 _) {x y : ↥(pullback f g)}
     (hx : pullback.fst f g x ∈ Set.range s) (hy : pullback.fst f g y ∈ Set.range s) : x = y := by
@@ -96,12 +97,13 @@ private theorem eq_of_pullback_fst_mem_range {k K : Type u} [Field k] [Field K] 
   obtain ⟨b, rfl⟩ := hy
   rw [Subsingleton.elim a b]
 
--- A flat morphism carries the uniqueness of the minimal prime of a stalk down to the image point.
-private theorem existsUnique_minimalPrimes_stalk_of_flat {X Y : Scheme.{u}} (φ : X ⟶ Y) [Flat φ]
-    (x : X) (h : ∃! q, q ∈ minimalPrimes (X.presheaf.stalk x)) :
+-- A morphism that is flat at `x` (its stalk map at `x` is flat) carries the uniqueness of the
+-- minimal prime of the stalk at `x` down to the image point.
+private theorem existsUnique_minimalPrimes_stalk_of_flat {X Y : Scheme.{u}} (φ : X ⟶ Y)
+    (x : X) (hφ : (φ.stalkMap x).hom.Flat) (h : ∃! q, q ∈ minimalPrimes (X.presheaf.stalk x)) :
     ∃! p, p ∈ minimalPrimes (Y.presheaf.stalk (φ x)) := by
   let _ := (φ.stalkMap x).hom.toAlgebra
-  have : Module.Flat _ _ := Flat.stalkMap φ x
+  have : Module.Flat _ _ := hφ
   have : IsLocalHom (algebraMap (Y.presheaf.stalk (φ x)) (X.presheaf.stalk x)) :=
     inferInstanceAs (IsLocalHom (φ.stalkMap x).hom)
   exact existsUnique_mem_minimalPrimes_of_flat_of_isLocalHom h
@@ -123,7 +125,8 @@ private theorem existsUnique_mem_irreducibleComponents_unit_mem_of_field {k : Ty
     (pullback.snd f gK)
   set eK := η[Over.mk (pullback.snd f gK)].left (IsLocalRing.closedPoint K)
   have hpe : pullback.fst f gK eK = e := by
-    have h := unit_left_comp_pullback_fst f gK
+    have h : η[Over.mk (pullback.snd f gK)].left ≫ pullback.fst f gK = gK ≫ η[Over.mk f].left :=
+      unit_left_comp_pullback_fst f gK
     change (η[Over.mk (pullback.snd f gK)].left ≫ pullback.fst f gK)
       (IsLocalRing.closedPoint K) = e
     rw [h]
@@ -177,9 +180,9 @@ theorem existsUnique_minimalPrimes_stalk_and_irreducibleComponent_unit :
   have h₁ := ((Scheme.exists_equiv_minimalPrimes_stalk_and_existsUnique_iff _ eK).2).1
     (existsUnique_mem_irreducibleComponents_unit_mem_of_field (pullback.snd f u)).1
   have : IsIso T.hom.left := inferInstance
-  have h₂ := existsUnique_minimalPrimes_stalk_of_flat T.hom.left eK h₁
+  have h₂ := existsUnique_minimalPrimes_stalk_of_flat T.hom.left eK (Flat.stalkMap _ _) h₁
   rw [hT] at h₂
-  have h₃ := existsUnique_minimalPrimes_stalk_of_flat (pullback.fst f u) _ h₂
+  have h₃ := existsUnique_minimalPrimes_stalk_of_flat (pullback.fst f u) _ (Flat.stalkMap _ _) h₂
   rwa [hg'] at h₃
 
 end AlgebraicGeometry

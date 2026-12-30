@@ -14,10 +14,6 @@ public import CSLibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphDefs
 /-!
 # DEGREE-BOUNDED CONNECTED SUBGRAPH with a fixed degree bound `d ≥ 2`: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphFixedDWanted` use, moved here so that
-their proofs can import them.
-
 For a fixed constant `d ≥ 2`: INSTANCE: a graph `G = (V, E)` and a positive integer
 `K ≤ |E|`. QUESTION: is there a subset `E' ⊆ E` with `|E'| ≥ K` such that the subgraph
 `G' = (V, E')` is connected and has no vertex with degree exceeding `d`?

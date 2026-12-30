@@ -25,3 +25,4 @@ Poisson laws: sums and group totals, moments, kernels and identifiability, split
 - [Lower bound for a tie of two Poisson counts](le-poisson-tie.md)
 - [Group totals of independent Poisson counts](map-sums-pi-poisson-measure.md)
 - [Poisson sampling splits cell counts](poisson-measure-bind-histogram.md)
+- [Fixed-point upper bound for Poisson tails](poisson-measure-real-ici-le-to-real-pois-tail-ub.md)

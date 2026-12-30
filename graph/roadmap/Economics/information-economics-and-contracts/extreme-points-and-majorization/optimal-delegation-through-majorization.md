@@ -6,7 +6,7 @@ $$
 \underline a = -\sqrt{2\operatorname{Var}(\gamma(\theta)) + 2\Lambda^2},
 $$
 
-$\bar a = 1 + \sqrt{2\operatorname{Var}(\gamma(\theta)) + 2\Lambda^2}$, $a^\ast$ the identity on $[\underline a, \bar a]$, and $\mathrm{MPC}(a^\ast)$ as in [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md) with $[0, 1]$ replaced by $[\underline a, \bar a]$. Then:
+$\bar a = 1 + \sqrt{2\operatorname{Var}(\gamma(\theta)) + 2\Lambda^2}$, $a^\ast$ the identity on $[\underline a, \bar a]$, and $\mathrm{MPC}(a^\ast)$ the set of [mean-preserving contractions](mean-preserving-contractions.md) of $a^\ast$, with $[0, 1]$ replaced by $[\underline a, \bar a]$. Then:
 
 1. an undominated mechanism $M$ is incentive compatible if and only if $(\mu_M, \sigma_M^2)$ extends to $(\tilde\mu, \tilde\sigma^2)$ on $[\underline a, \bar a]$ with $\tilde\mu(\underline a) = \underline a$, $\tilde\mu(\bar a) = \bar a$, $\tilde\sigma^2(\underline a) = \tilde\sigma^2(\bar a) = 0$, $\tilde\mu \in \mathrm{MPC}(a^\ast)$ and
 
@@ -37,7 +37,7 @@ $\bar a = 1 + \sqrt{2\operatorname{Var}(\gamma(\theta)) + 2\Lambda^2}$, $a^\ast$
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [The mean-preserving contractions of a non-decreasing function](mean-preserving-contractions.md)
 - [Extreme points of the mean-preserving contractions of a function](extreme-points-of-the-mean-preserving-contractions-of-a-function.md)
 
 ## Proof depends on

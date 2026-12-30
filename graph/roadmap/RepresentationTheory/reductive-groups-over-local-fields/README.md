@@ -14,3 +14,6 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Arch Datum RLinear Combination](exists-lincomb.md)
 - [Arch Datum RDerivative](exists-w-eq-fderiv-within-mul.md)
 - [Absolute Jacquet integral on the principal series of `GL₂(ℚ_p)`](absolute-jacquet-integral-lt-top-and-uni.md)
+- [Local Arthur parameters for quasi-split unitary groups](local-arthur-parameters-for-quasi-split-unitary-groups.md)
+- [Induction of local Arthur packets for unitary groups](induction-of-local-arthur-packets-for-unitary-groups.md)
+- [Pairing for induced local Arthur packets of unitary groups](pairing-for-induced-local-arthur-packets-of-unitary-groups.md)

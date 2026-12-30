@@ -2,13 +2,13 @@
 
 Does there exist a congruence rule format for coalgebraic trace equivalence that arises from [abstract GSOS](abstract-gsos-bisimilarity-is-a-congruence.md) laws over the Eilenberg–Moore category $\mathrm{EM}(P)$ via generalized determinization?
 
-Given a [set endofunctor](coalgebra-of-a-set-endofunctor.md) and a monad $P$ (for instance the powerset monad for nondeterministic transition systems), *generalized determinization* turns a coalgebra $X \to P(L \times X)$ into a determinized coalgebra $PX \to (PX)^L$ in the Eilenberg–Moore category $\mathrm{EM}(P)$, where final-coalgebra behavioural equivalence coincides with trace equivalence. Applying Turi and Plotkin's [GSOS distributive-law](gsos-rules-as-natural-transformations.md) framework directly in $\mathrm{EM}(P)$ requires the operational rules to define morphisms in $\mathrm{EM}(P)$ (for the powerset monad, join-semilattice homomorphisms). Jourde, Urbat, Goncharov, Tsampas, and Forster prove that the classical De Simone rule format fails this condition and leave open whether any nontrivial congruence format for trace equivalence fits generalized determinization.
+Given a [set endofunctor](coalgebra-of-a-set-endofunctor.md) and a monad $P$ (for instance the powerset monad for nondeterministic transition systems), *generalized determinization* turns a coalgebra $X \to P(L \times X)$ into a determinized coalgebra $PX \to (PX)^L$ in the Eilenberg–Moore category $\mathrm{EM}(P)$, where final-coalgebra behavioural equivalence coincides with trace equivalence. Applying Turi and Plotkin's [GSOS distributive-law](abstract-gsos-rule.md) framework directly in $\mathrm{EM}(P)$ requires the operational rules to define morphisms in $\mathrm{EM}(P)$ (for the powerset monad, join-semilattice homomorphisms). Jourde, Urbat, Goncharov, Tsampas, and Forster prove that the classical De Simone rule format fails this condition and leave open whether any nontrivial congruence format for trace equivalence fits generalized determinization.
 
 ## Depends on
 
 
 - [Coalgebra of a set endofunctor and behavioural equivalence](coalgebra-of-a-set-endofunctor.md)
-- [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
+- [Abstract GSOS rule](abstract-gsos-rule.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
 - [Completed traces in the powerset Kleisli category](completed-traces-in-kleisli-powerset.md)
 

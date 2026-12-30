@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionHeightOneDefs
+public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionHeightOneSatDecPolyManyOneRedPartialOrderDimensionHeightOne
 
 @[expose] public section
 
@@ -63,18 +64,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted partialOrderDimensionHeightOne_mem_NP (K : ℕ) (_hK : 4 ≤ K) :
     partialOrderDimensionHeightOneDec K ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PARTIAL ORDER DIMENSION for height-one orders (fixed $K \ge 4$).** For every
-fixed integer $K \ge 4$, an instance is the order matrix of a partial order on $n$ elements with
-$K \le n^2$ and no chain of three elements (height at most one, counting arcs; orders with no arc
-are allowed), and the question is whether the order has dimension at most $K$; a bit string that
-does not encode such an instance, for example an order with $n^2 < K$, is a no-instance. The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Yannakakis (1982), as recorded by Felsner, Mustaţă and Pergel
-(2017), abstract and §1 (their height 2 counts the elements of a longest chain). -/
-public theorem_wanted satDec_polyManyOneRed_partialOrderDimensionHeightOne (K : ℕ) (_hK : 4 ≤ K) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (partialOrderDimensionHeightOneDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.PartialOrderDimensionHeightOne

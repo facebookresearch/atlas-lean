@@ -8,3 +8,4 @@ These pages cover zero counts on vertical slices, contour formulas for their pow
 - [A geometrically unique zero varies holomorphically](geometrically-unique-zero.md)
 - [Local holomorphic labels at a constant number of distinct slice zeros](local-labels-at-constant-geometric-count.md)
 - [Recovering the unique root of a monic complex polynomial](unique-root-of-a-monic-complex-polynomial.md)
+- [One distinct zero per isolating disc at constant geometric count](one-distinct-zero-per-isolating-disc.md)

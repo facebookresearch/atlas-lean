@@ -164,31 +164,18 @@ privacy budgets of those notions is asserted here. -/
 abbrev ReplaceOneChain {n : ℕ} {X : Type*} (k : ℕ) (d d' : Fin n → X) : Prop :=
   Relation.RelatesInSteps ReplaceOne d d' k
 
-/-- A `ReplaceOneChain` yields a step-indexed neighbour chain. -/
-private theorem ReplaceOneChain.to_chain {n : ℕ} {X : Type*} {k : ℕ}
-    {d d' : Fin n → X} (h : ReplaceOneChain k d d') :
-    ∃ z : ℕ → (Fin n → X), z 0 = d ∧ z k = d' ∧
-      ∀ i < k, ReplaceOne (z i) (z (i + 1)) := by
-  induction h with
-  | refl => exact ⟨fun _ => d, rfl, rfl, fun i hi => (Nat.not_lt_zero i hi).elim⟩
-  | tail mid fin j _ hstep ih =>
-    obtain ⟨z, hz0, hzj, hz⟩ := ih
-    refine ⟨fun i => if i ≤ j then z i else fin, ?_, ?_, ?_⟩
-    · show (if (0 : ℕ) ≤ j then z 0 else fin) = d
-      rw [ite_eq_left (Nat.zero_le j), hz0]
-    · show (if j + 1 ≤ j then z (j + 1) else fin) = fin
-      rw [ite_eq_right (by omega)]
-    · intro i hi
-      have h1 : i ≤ j := by omega
-      show ReplaceOne (if i ≤ j then z i else fin) (if i + 1 ≤ j then z (i + 1) else fin)
-      rw [ite_eq_left h1]
-      by_cases h2 : i + 1 ≤ j
-      · rw [ite_eq_left h2]
-        exact hz i (by omega)
-      · have hij : i = j := by omega
-        subst hij
-        rw [ite_eq_right h2, hzj]
-        exact hstep
+/-- A path of exactly `k` steps yields a step-indexed neighbour chain. -/
+private theorem exists_chain_of_relatesInSteps {D : Type*} {adj : D → D → Prop}
+    {d d' : D} {k : ℕ} (h : Relation.RelatesInSteps adj d d' k) :
+    ∃ z : ℕ → D, z 0 = d ∧ z k = d' ∧ ∀ i < k, adj (z i) (z (i + 1)) := by
+  induction h using Relation.RelatesInSteps.head_induction_on with
+  | hrefl => exact ⟨fun _ => d', rfl, rfl, by simp⟩
+  | @hhead a b n hab _ ih =>
+    obtain ⟨z, rfl, hzn, hz⟩ := ih
+    refine ⟨(fun | 0 => a | i + 1 => z i), rfl, hzn, ?_⟩
+    rintro (_ | i) hi
+    · exact hab
+    · exact hz i (Nat.lt_of_succ_lt_succ hi)
 
 /-- PMF approximate DP gives measure DP on the induced measures. -/
 private theorem isApproxDP_toDifferentiallyPrivate {D Output : Type*}
@@ -203,6 +190,15 @@ private theorem isApproxDP_toDifferentiallyPrivate {D Output : Type*}
     PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS]
   exact hM.2.2 x y hxy S
 
+theorem isApproxDP_chain {D Ω : Type*} {M : D → PMF Ω} {adj : D → D → Prop} {ε δ : ℝ} (hM : IsApproxDP M adj ε δ) {k : ℕ} {d d' : D} (hchain : Relation.RelatesInSteps adj d d' k) (s : Set Ω) : (M d).toOuterMeasure s ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * (M d').toOuterMeasure s + ENNReal.ofReal (δ * ∑ j ∈ Finset.range k, Real.exp ((j : ℝ) * ε)) := by
+  let : MeasurableSpace Ω := ⊤
+  obtain ⟨z, rfl, rfl, hz⟩ := exists_chain_of_relatesInSteps hchain
+  have hs : MeasurableSet s := MeasurableSpace.measurableSet_top
+  rw [← PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hs,
+    ← PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hs, ENNReal.ofReal_mul hM.2.1,
+    ENNReal.ofReal_sum_of_nonneg (fun _ _ => (Real.exp_pos _).le), mul_comm (ENNReal.ofReal δ)]
+  exact (isApproxDP_toDifferentiallyPrivate hM).group_sum hz hs
+
 /-- Approximate group privacy in sum form over exactly-`k` chains.
 Error is `δ * ∑ j<k, exp (j * ε)`; no quotient form is used, so `ε = 0` is fine. -/
 theorem isApproxDP_groupPrivacy {n : ℕ} {X Output : Type*}
@@ -213,25 +209,7 @@ theorem isApproxDP_groupPrivacy {n : ℕ} {X Output : Type*}
       ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * (M d').toOuterMeasure s +
         ENNReal.ofReal (δ * Finset.sum (Finset.range k)
           (fun j => Real.exp ((j : ℝ) * ε))) := by
-  let : MeasurableSpace Output := ⊤
-  obtain ⟨z, hz0, hzk, hz⟩ := ReplaceOneChain.to_chain hchain
-  have hDP := isApproxDP_toDifferentiallyPrivate hM
-  have hS : MeasurableSet s := MeasurableSpace.measurableSet_top
-  have h := hDP.group_sum hz hS
-  rw [hz0, hzk] at h
-  rw [PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS,
-    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS] at h
-  have herr : Finset.sum (Finset.range k)
-        (fun i => ENNReal.ofReal (Real.exp ((i : ℝ) * ε))) * ENNReal.ofReal δ =
-      ENNReal.ofReal (δ * Finset.sum (Finset.range k)
-        (fun j => Real.exp ((j : ℝ) * ε))) := by
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => (Real.exp_pos _).le)]
-    rw [← ENNReal.ofReal_mul
-      (Finset.sum_nonneg fun i _ => (Real.exp_pos _).le)]
-    congr 1
-    ring
-  rw [herr] at h
-  exact h
+  exact isApproxDP_chain hM hchain s
 
 /-- PMF pure DP gives measure DP with `δ = 0` on the induced measures. -/
 private theorem isDP_toDifferentiallyPrivate {D Output : Type*} [MeasurableSpace Output]

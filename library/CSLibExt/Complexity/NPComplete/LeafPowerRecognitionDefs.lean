@@ -18,10 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # LEAF POWER RECOGNITION: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.LeafPowerRecognitionWanted`
-use, moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.LeafPowerRecognitionWanted` states the problem and the encoding
-conventions that these definitions follow.
+A well-formed instance specifies a simple graph by its vertex count and edge list. A leaf root
+identifies the vertices with all leaves of a tree, allowing the empty tree for the empty graph.
+Distinct vertices are adjacent exactly when the distance between their leaves is at most a
+common threshold. The decision problem rejects undecodable bitstrings and malformed instances.
 
 Source:
 M. Dupré la Tour, M. Lafond and N. Ndiaye, "Recognizing leaf powers and pairwise compatibility

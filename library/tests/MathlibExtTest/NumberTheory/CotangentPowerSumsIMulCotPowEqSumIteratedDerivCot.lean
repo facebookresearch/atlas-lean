@@ -21,7 +21,7 @@ open MetaMathlibExt
 -- At `r = 1` the sum has a single term with `c_{1,1} = 1`.
 example (x : ℝ) (hx : Real.sin x ≠ 0) :
     (Complex.I * (Real.cot x : ℂ)) ^ 1 = Complex.I * (Real.cot x : ℂ) := by
-  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 1 le_rfl x hx
+  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 1 x hx
   rw [Finset.Icc_self, Finset.sum_singleton, show (1 : ℕ) - 1 = 0 by decide,
     iteratedDeriv_zero, cotangentPowerCoeff_one_one] at h
   linear_combination h
@@ -33,7 +33,7 @@ example (x : ℝ) (hx : Real.sin x ≠ 0) :
   have hc21 : cotangentPowerCoeff 2 1 = 0 :=
     cotangentPowerCoeff_eq_zero_of_mod_two_ne (by decide) (by decide) (by decide)
   have hc22 : cotangentPowerCoeff 2 2 = -1 := cotangentPowerCoeff_two_two
-  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 2 (by decide) x hx
+  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 2 x hx
   rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2),
     show (1 : ℕ) - 1 = 0 by decide, show (2 : ℕ) - 1 = 1 by decide,
     iteratedDeriv_zero, iteratedDeriv_one, hc21, hc22] at h
@@ -55,7 +55,7 @@ example (x : ℝ) (hx : Real.sin x ≠ 0) :
     simp [cotangentPowerCoeff, Nat.stirlingFirst]
   have hd2 : iteratedDeriv 2 Real.cot x = deriv (deriv Real.cot) x := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
-  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 3 (by decide) x hx
+  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 3 x hx
   rw [show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.sum_insert (by decide),
     Finset.sum_pair (by decide : (2 : ℕ) ≠ 3),
     show (1 : ℕ) - 1 = 0 by decide, show (2 : ℕ) - 1 = 1 by decide,
@@ -64,3 +64,10 @@ example (x : ℝ) (hx : Real.sin x ≠ 0) :
   linear_combination h + Complex.I * ((deriv (deriv Real.cot) x : ℝ) : ℂ) / 2 * Complex.I_sq
 
 end MathlibExtTest.NumberTheory.CotangentPowerSumsIMulCotPowEqSumIteratedDerivCot
+
+-- Extended boundary `r = 0`: directly applies the theorem without `1 ≤ r` (empty sum).
+example (x : ℝ) (hx : Real.sin x ≠ 0) :
+    (Complex.I * Real.cot x) ^ 0 = ((-1) ^ 0 + 1) / 2 +
+      ∑ j ∈ Finset.Icc 1 0, (MetaMathlibExt.cotangentPowerCoeff 0 j : ℂ) * Complex.I ^ j *
+        ((iteratedDeriv (j - 1) Real.cot x : ℝ) : ℂ) :=
+  MetaMathlibExt.I_mul_cot_pow_eq_sum_iteratedDeriv_cot 0 x hx

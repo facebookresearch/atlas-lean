@@ -107,44 +107,6 @@ noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Ad
               ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2 }
 
 
-private lemma pathGraph_five_isTree : (pathGraph 5).IsTree := by
-  classical
-  rw [isTree_iff_connected_and_card]
-  refine ⟨connected_pathGraph_add_one 4, ?_⟩
-  let f : Fin 4 → (pathGraph 5).edgeSet := fun i =>
-    ⟨s(i.castSucc, i.succ), by
-      rw [mem_edgeSet]
-      simp [pathGraph_adj]⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · intro i j hij
-      simp only [f, Subtype.mk.injEq, Sym2.eq_iff] at hij
-      rcases hij with h | h
-      · apply Fin.ext
-        exact congrArg (fun x : Fin 5 => x.val) h.1
-      · have h1 := congrArg Fin.val h.1
-        have h2 := congrArg Fin.val h.2
-        simp at h1 h2
-        omega
-    · rintro ⟨e, he⟩
-      induction e using Sym2.inductionOn with | _ u v =>
-        rw [mem_edgeSet, pathGraph_adj] at he
-        rcases he with huv | hvu
-        · let i : Fin 4 := ⟨u.val, by omega⟩
-          refine ⟨i, ?_⟩
-          apply Subtype.ext
-          rw [Sym2.eq_iff]
-          left
-          constructor <;> apply Fin.ext <;> simp [f, i, huv]
-        · let i : Fin 4 := ⟨v.val, by omega⟩
-          refine ⟨i, ?_⟩
-          apply Subtype.ext
-          rw [Sym2.eq_iff]
-          right
-          constructor <;> apply Fin.ext <;> simp [f, i, hvu]
-  rw [← Nat.card_congr (Equiv.ofBijective f hf)]
-  simp [Nat.card_eq_fintype_card]
-
 private lemma pathGraph_five_degree (i : Fin 5)
     [Fintype ↑((pathGraph 5).neighborSet i)] : (pathGraph 5).degree i ≤ 2 := by
   have hs : (pathGraph 5).neighborFinset i ⊆ (cycleGraph 5).neighborFinset i := by
@@ -203,7 +165,7 @@ private lemma inducedP5_witness (G : SimpleGraph α) [DecidableRel G.Adj]
         intro i j
         simpa [ef, f] using
           (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
-  refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
+  refine ⟨s, hcard, gi.isTree_iff.mp (isTree_pathGraph_add_one 4), ?_⟩
   intro v
   letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
   calc

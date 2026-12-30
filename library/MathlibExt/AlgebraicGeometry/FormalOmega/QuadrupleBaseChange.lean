@@ -653,7 +653,12 @@ private theorem tmul_mem_map_line_sup (f : B →ₐ[𝒪] B') (d : DeligneDatum 
     · rw [map_add]
       exact Submodule.add_mem _ hx hy
 
-private theorem edgeNondegAt_of_map (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B)
+/-- Let $K$ be a field over a commutative ring $\mathcal O$, $\pi \in \mathcal O$, and
+$f : B \to B'$ a homomorphism of commutative $\mathcal O$-algebras. Let $d$ be a Deligne datum
+for $\pi$ over $B$ and $M', M$ full $\mathcal O$-lattices in $K^2$. If the base change of $d$
+along $f$ is edge nondegenerate at $(M', M)$ modulo an ideal $\mathfrak q$ of $B'$, then $d$
+is edge nondegenerate at the same pair modulo $f^{-1}(\mathfrak q)$. -/
+theorem edgeNondegAt_of_map (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B)
     (𝔮 : Ideal B') (M' M : FullLattice 𝒪 K) (h : (d.map π f).EdgeNondegAt π 𝔮 M' M) :
     d.EdgeNondegAt π (Ideal.comap f 𝔮) M' M := by
   obtain ⟨hle, hπ, h1, h2⟩ := h

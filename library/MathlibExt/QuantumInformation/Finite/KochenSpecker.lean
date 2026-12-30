@@ -124,221 +124,98 @@ theorem kochen_specker_finite_real_three :
               (∑ r : Fin 3, (c (b r)).val) = 1 := by
   refine ⟨35, v, hunit, ?_⟩
   rintro ⟨c, hO, hC⟩
-  have q0 : (c 0).val + (c 3).val ≤ 1 :=
-    hO 0 3 (inner_v_zero 0 3 (by decide))
-  have q1 : (c 0).val + (c 8).val ≤ 1 :=
-    hO 0 8 (inner_v_zero 0 8 (by decide))
-  have q2 : (c 0).val + (c 12).val ≤ 1 :=
-    hO 0 12 (inner_v_zero 0 12 (by decide))
-  have q3 : (c 0).val + (c 16).val ≤ 1 :=
-    hO 0 16 (inner_v_zero 0 16 (by decide))
-  have q4 : (c 0).val + (c 20).val ≤ 1 :=
-    hO 0 20 (inner_v_zero 0 20 (by decide))
-  have q5 : (c 0).val + (c 24).val ≤ 1 :=
-    hO 0 24 (inner_v_zero 0 24 (by decide))
-  have q6 : (c 0).val + (c 28).val ≤ 1 :=
-    hO 0 28 (inner_v_zero 0 28 (by decide))
-  have q7 : (c 0).val + (c 32).val ≤ 1 :=
-    hO 0 32 (inner_v_zero 0 32 (by decide))
-  have q8 : (c 1).val + (c 16).val ≤ 1 :=
-    hO 1 16 (inner_v_zero 1 16 (by decide))
-  have q9 : (c 1).val + (c 26).val ≤ 1 :=
-    hO 1 26 (inner_v_zero 1 26 (by decide))
-  have q10 : (c 2).val + (c 4).val ≤ 1 :=
-    hO 2 4 (inner_v_zero 2 4 (by decide))
-  have q11 : (c 2).val + (c 11).val ≤ 1 :=
-    hO 2 11 (inner_v_zero 2 11 (by decide))
-  have q12 : (c 2).val + (c 16).val ≤ 1 :=
-    hO 2 16 (inner_v_zero 2 16 (by decide))
-  have q13 : (c 2).val + (c 21).val ≤ 1 :=
-    hO 2 21 (inner_v_zero 2 21 (by decide))
-  have q14 : (c 2).val + (c 25).val ≤ 1 :=
-    hO 2 25 (inner_v_zero 2 25 (by decide))
-  have q15 : (c 2).val + (c 33).val ≤ 1 :=
-    hO 2 33 (inner_v_zero 2 33 (by decide))
-  have q16 : (c 3).val + (c 14).val ≤ 1 :=
-    hO 3 14 (inner_v_zero 3 14 (by decide))
-  have q17 : (c 3).val + (c 15).val ≤ 1 :=
-    hO 3 15 (inner_v_zero 3 15 (by decide))
-  have q18 : (c 3).val + (c 16).val ≤ 1 :=
-    hO 3 16 (inner_v_zero 3 16 (by decide))
-  have q19 : (c 3).val + (c 17).val ≤ 1 :=
-    hO 3 17 (inner_v_zero 3 17 (by decide))
-  have q20 : (c 3).val + (c 30).val ≤ 1 :=
-    hO 3 30 (inner_v_zero 3 30 (by decide))
-  have q21 : (c 4).val + (c 13).val ≤ 1 :=
-    hO 4 13 (inner_v_zero 4 13 (by decide))
-  have q22 : (c 4).val + (c 16).val ≤ 1 :=
-    hO 4 16 (inner_v_zero 4 16 (by decide))
-  have q23 : (c 4).val + (c 19).val ≤ 1 :=
-    hO 4 19 (inner_v_zero 4 19 (by decide))
-  have q24 : (c 4).val + (c 22).val ≤ 1 :=
-    hO 4 22 (inner_v_zero 4 22 (by decide))
-  have q25 : (c 4).val + (c 29).val ≤ 1 :=
-    hO 4 29 (inner_v_zero 4 29 (by decide))
-  have q26 : (c 5).val + (c 9).val ≤ 1 :=
-    hO 5 9 (inner_v_zero 5 9 (by decide))
-  have q27 : (c 5).val + (c 16).val ≤ 1 :=
-    hO 5 16 (inner_v_zero 5 16 (by decide))
-  have q28 : (c 5).val + (c 23).val ≤ 1 :=
-    hO 5 23 (inner_v_zero 5 23 (by decide))
-  have q29 : (c 5).val + (c 27).val ≤ 1 :=
-    hO 5 27 (inner_v_zero 5 27 (by decide))
-  have q30 : (c 6).val + (c 10).val ≤ 1 :=
-    hO 6 10 (inner_v_zero 6 10 (by decide))
-  have q31 : (c 6).val + (c 16).val ≤ 1 :=
-    hO 6 16 (inner_v_zero 6 16 (by decide))
-  have q32 : (c 6).val + (c 34).val ≤ 1 :=
-    hO 6 34 (inner_v_zero 6 34 (by decide))
-  have q33 : (c 7).val + (c 16).val ≤ 1 :=
-    hO 7 16 (inner_v_zero 7 16 (by decide))
-  have q34 : (c 7).val + (c 18).val ≤ 1 :=
-    hO 7 18 (inner_v_zero 7 18 (by decide))
-  have q35 : (c 8).val + (c 31).val ≤ 1 :=
-    hO 8 31 (inner_v_zero 8 31 (by decide))
-  have q36 : (c 8).val + (c 33).val ≤ 1 :=
-    hO 8 33 (inner_v_zero 8 33 (by decide))
-  have q37 : (c 8).val + (c 34).val ≤ 1 :=
-    hO 8 34 (inner_v_zero 8 34 (by decide))
-  have q38 : (c 9).val + (c 15).val ≤ 1 :=
-    hO 9 15 (inner_v_zero 9 15 (by decide))
-  have q39 : (c 9).val + (c 32).val ≤ 1 :=
-    hO 9 32 (inner_v_zero 9 32 (by decide))
-  have q40 : (c 10).val + (c 20).val ≤ 1 :=
-    hO 10 20 (inner_v_zero 10 20 (by decide))
-  have q41 : (c 10).val + (c 30).val ≤ 1 :=
-    hO 10 30 (inner_v_zero 10 30 (by decide))
-  have q42 : (c 11).val + (c 17).val ≤ 1 :=
-    hO 11 17 (inner_v_zero 11 17 (by decide))
-  have q43 : (c 11).val + (c 20).val ≤ 1 :=
-    hO 11 20 (inner_v_zero 11 20 (by decide))
-  have q44 : (c 12).val + (c 18).val ≤ 1 :=
-    hO 12 18 (inner_v_zero 12 18 (by decide))
-  have q45 : (c 12).val + (c 19).val ≤ 1 :=
-    hO 12 19 (inner_v_zero 12 19 (by decide))
-  have q46 : (c 12).val + (c 20).val ≤ 1 :=
-    hO 12 20 (inner_v_zero 12 20 (by decide))
-  have q47 : (c 12).val + (c 21).val ≤ 1 :=
-    hO 12 21 (inner_v_zero 12 21 (by decide))
-  have q48 : (c 13).val + (c 15).val ≤ 1 :=
-    hO 13 15 (inner_v_zero 13 15 (by decide))
-  have q49 : (c 13).val + (c 20).val ≤ 1 :=
-    hO 13 20 (inner_v_zero 13 20 (by decide))
-  have q50 : (c 14).val + (c 27).val ≤ 1 :=
-    hO 14 27 (inner_v_zero 14 27 (by decide))
-  have q51 : (c 14).val + (c 29).val ≤ 1 :=
-    hO 14 29 (inner_v_zero 14 29 (by decide))
-  have q52 : (c 14).val + (c 33).val ≤ 1 :=
-    hO 14 33 (inner_v_zero 14 33 (by decide))
-  have q53 : (c 15).val + (c 21).val ≤ 1 :=
-    hO 15 21 (inner_v_zero 15 21 (by decide))
-  have q54 : (c 15).val + (c 34).val ≤ 1 :=
-    hO 15 34 (inner_v_zero 15 34 (by decide))
-  have q55 : (c 17).val + (c 19).val ≤ 1 :=
-    hO 17 19 (inner_v_zero 17 19 (by decide))
-  have q56 : (c 17).val + (c 23).val ≤ 1 :=
-    hO 17 23 (inner_v_zero 17 23 (by decide))
-  have q57 : (c 17).val + (c 31).val ≤ 1 :=
-    hO 17 31 (inner_v_zero 17 31 (by decide))
-  have q58 : (c 18).val + (c 30).val ≤ 1 :=
-    hO 18 30 (inner_v_zero 18 30 (by decide))
-  have q59 : (c 20).val + (c 26).val ≤ 1 :=
-    hO 20 26 (inner_v_zero 20 26 (by decide))
-  have q60 : (c 20).val + (c 27).val ≤ 1 :=
-    hO 20 27 (inner_v_zero 20 27 (by decide))
-  have q61 : (c 22).val + (c 30).val ≤ 1 :=
-    hO 22 30 (inner_v_zero 22 30 (by decide))
-  have q62 : (c 23).val + (c 28).val ≤ 1 :=
-    hO 23 28 (inner_v_zero 23 28 (by decide))
-  have q63 : (c 24).val + (c 29).val ≤ 1 :=
-    hO 24 29 (inner_v_zero 24 29 (by decide))
-  have q64 : (c 25).val + (c 28).val ≤ 1 :=
-    hO 25 28 (inner_v_zero 25 28 (by decide))
-  have s0 : (c 0).val + (c 3).val + (c 16).val = 1 := by
-    have o := orthonorm_of (t := ![0, 3, 16]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
+  have pair_bound (i j : Fin 35) (hij : dotProduct (w i) (w j) = 0) :
+      (c i).val + (c j).val ≤ 1 :=
+    hO i j (inner_v_zero i j hij)
+  have triple_sum (i j k : Fin 35)
+      (hij : dotProduct (w i) (w j) = 0)
+      (hik : dotProduct (w i) (w k) = 0)
+      (hjk : dotProduct (w j) (w k) = 0) :
+      (c i).val + (c j).val + (c k).val = 1 := by
+    have h := hC _ (orthonorm_of (t := ![i, j, k]) hij hik hjk hunit)
     rwa [Fin.sum_univ_three] at h
-  have s1 : (c 0).val + (c 8).val + (c 32).val = 1 := by
-    have o := orthonorm_of (t := ![0, 8, 32]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s2 : (c 0).val + (c 12).val + (c 20).val = 1 := by
-    have o := orthonorm_of (t := ![0, 12, 20]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s3 : (c 0).val + (c 24).val + (c 28).val = 1 := by
-    have o := orthonorm_of (t := ![0, 24, 28]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s4 : (c 1).val + (c 7).val + (c 16).val = 1 := by
-    have o := orthonorm_of (t := ![1, 7, 16]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s5 : (c 2).val + (c 4).val + (c 16).val = 1 := by
-    have o := orthonorm_of (t := ![2, 4, 16]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s6 : (c 2).val + (c 11).val + (c 33).val = 1 := by
-    have o := orthonorm_of (t := ![2, 11, 33]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s7 : (c 3).val + (c 14).val + (c 30).val = 1 := by
-    have o := orthonorm_of (t := ![3, 14, 30]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s8 : (c 3).val + (c 15).val + (c 17).val = 1 := by
-    have o := orthonorm_of (t := ![3, 15, 17]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s9 : (c 4).val + (c 19).val + (c 29).val = 1 := by
-    have o := orthonorm_of (t := ![4, 19, 29]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s10 : (c 5).val + (c 6).val + (c 16).val = 1 := by
-    have o := orthonorm_of (t := ![5, 6, 16]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s11 : (c 9).val + (c 15).val + (c 21).val = 1 := by
-    have o := orthonorm_of (t := ![9, 15, 21]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s12 : (c 10).val + (c 13).val + (c 20).val = 1 := by
-    have o := orthonorm_of (t := ![10, 13, 20]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s13 : (c 11).val + (c 17).val + (c 23).val = 1 := by
-    have o := orthonorm_of (t := ![11, 17, 23]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s14 : (c 12).val + (c 18).val + (c 21).val = 1 := by
-    have o := orthonorm_of (t := ![12, 18, 21]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s15 : (c 22).val + (c 26).val + (c 34).val = 1 := by
-    have o := orthonorm_of (t := ![22, 26, 34]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
-  have s16 : (c 25).val + (c 27).val + (c 31).val = 1 := by
-    have o := orthonorm_of (t := ![25, 27, 31]) (by decide) (by decide)
-      (by decide) hunit
-    have h := hC _ o
-    rwa [Fin.sum_univ_three] at h
+  have q0 := pair_bound 0 3 (by decide)
+  have q1 := pair_bound 0 8 (by decide)
+  have q2 := pair_bound 0 12 (by decide)
+  have q3 := pair_bound 0 16 (by decide)
+  have q4 := pair_bound 0 20 (by decide)
+  have q5 := pair_bound 0 24 (by decide)
+  have q6 := pair_bound 0 28 (by decide)
+  have q7 := pair_bound 0 32 (by decide)
+  have q8 := pair_bound 1 16 (by decide)
+  have q9 := pair_bound 1 26 (by decide)
+  have q10 := pair_bound 2 4 (by decide)
+  have q11 := pair_bound 2 11 (by decide)
+  have q12 := pair_bound 2 16 (by decide)
+  have q13 := pair_bound 2 21 (by decide)
+  have q14 := pair_bound 2 25 (by decide)
+  have q15 := pair_bound 2 33 (by decide)
+  have q16 := pair_bound 3 14 (by decide)
+  have q17 := pair_bound 3 15 (by decide)
+  have q18 := pair_bound 3 16 (by decide)
+  have q19 := pair_bound 3 17 (by decide)
+  have q20 := pair_bound 3 30 (by decide)
+  have q21 := pair_bound 4 13 (by decide)
+  have q22 := pair_bound 4 16 (by decide)
+  have q23 := pair_bound 4 19 (by decide)
+  have q24 := pair_bound 4 22 (by decide)
+  have q25 := pair_bound 4 29 (by decide)
+  have q26 := pair_bound 5 9 (by decide)
+  have q27 := pair_bound 5 16 (by decide)
+  have q28 := pair_bound 5 23 (by decide)
+  have q29 := pair_bound 5 27 (by decide)
+  have q30 := pair_bound 6 10 (by decide)
+  have q31 := pair_bound 6 16 (by decide)
+  have q32 := pair_bound 6 34 (by decide)
+  have q33 := pair_bound 7 16 (by decide)
+  have q34 := pair_bound 7 18 (by decide)
+  have q35 := pair_bound 8 31 (by decide)
+  have q36 := pair_bound 8 33 (by decide)
+  have q37 := pair_bound 8 34 (by decide)
+  have q38 := pair_bound 9 15 (by decide)
+  have q39 := pair_bound 9 32 (by decide)
+  have q40 := pair_bound 10 20 (by decide)
+  have q41 := pair_bound 10 30 (by decide)
+  have q42 := pair_bound 11 17 (by decide)
+  have q43 := pair_bound 11 20 (by decide)
+  have q44 := pair_bound 12 18 (by decide)
+  have q45 := pair_bound 12 19 (by decide)
+  have q46 := pair_bound 12 20 (by decide)
+  have q47 := pair_bound 12 21 (by decide)
+  have q48 := pair_bound 13 15 (by decide)
+  have q49 := pair_bound 13 20 (by decide)
+  have q50 := pair_bound 14 27 (by decide)
+  have q51 := pair_bound 14 29 (by decide)
+  have q52 := pair_bound 14 33 (by decide)
+  have q53 := pair_bound 15 21 (by decide)
+  have q54 := pair_bound 15 34 (by decide)
+  have q55 := pair_bound 17 19 (by decide)
+  have q56 := pair_bound 17 23 (by decide)
+  have q57 := pair_bound 17 31 (by decide)
+  have q58 := pair_bound 18 30 (by decide)
+  have q59 := pair_bound 20 26 (by decide)
+  have q60 := pair_bound 20 27 (by decide)
+  have q61 := pair_bound 22 30 (by decide)
+  have q62 := pair_bound 23 28 (by decide)
+  have q63 := pair_bound 24 29 (by decide)
+  have q64 := pair_bound 25 28 (by decide)
+  have s0 := triple_sum 0 3 16 (by decide) (by decide) (by decide)
+  have s1 := triple_sum 0 8 32 (by decide) (by decide) (by decide)
+  have s2 := triple_sum 0 12 20 (by decide) (by decide) (by decide)
+  have s3 := triple_sum 0 24 28 (by decide) (by decide) (by decide)
+  have s4 := triple_sum 1 7 16 (by decide) (by decide) (by decide)
+  have s5 := triple_sum 2 4 16 (by decide) (by decide) (by decide)
+  have s6 := triple_sum 2 11 33 (by decide) (by decide) (by decide)
+  have s7 := triple_sum 3 14 30 (by decide) (by decide) (by decide)
+  have s8 := triple_sum 3 15 17 (by decide) (by decide) (by decide)
+  have s9 := triple_sum 4 19 29 (by decide) (by decide) (by decide)
+  have s10 := triple_sum 5 6 16 (by decide) (by decide) (by decide)
+  have s11 := triple_sum 9 15 21 (by decide) (by decide) (by decide)
+  have s12 := triple_sum 10 13 20 (by decide) (by decide) (by decide)
+  have s13 := triple_sum 11 17 23 (by decide) (by decide) (by decide)
+  have s14 := triple_sum 12 18 21 (by decide) (by decide) (by decide)
+  have s15 := triple_sum 22 26 34 (by decide) (by decide) (by decide)
+  have s16 := triple_sum 25 27 31 (by decide) (by decide) (by decide)
   have e1 : (c 0).val = 0 ∨ (c 0).val = 1 := split2 (c 0)
   rcases e1 with e1|e1
   · have e2 : (c 16).val = 0 ∨ (c 16).val = 1 := split2 (c 16)

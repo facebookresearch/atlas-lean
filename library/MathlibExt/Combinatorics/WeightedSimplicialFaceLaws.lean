@@ -223,6 +223,123 @@ noncomputable abbrev uniform {K : Finset (Finset ℕ)} {d : ℕ} (hK : IsSimplic
     (hne : (facesOfCard K (d + 1)).Nonempty) : PureWeightedComplex K d :=
   PureWeightedComplexOfRank.uniform hK hc hne
 
+variable {K : Finset (Finset ℕ)} {d k : ℕ}
+
+-- The top faces of the link correspond to the top faces containing τ by adjoining τ.
+def linkAmbientFacet (τ : facesOfCard K k) (hk : k < d)
+    (s : facesOfCard (link K τ.val) (d - k + 1)) : facesOfCard K (d + 1) :=
+  ⟨s.val ∪ τ.val, by
+    obtain ⟨hs, hcard⟩ := Finset.mem_filter.mp s.property
+    obtain ⟨_, hdis, hu⟩ := Finset.mem_filter.mp hs
+    refine Finset.mem_filter.mpr ⟨hu, ?_⟩
+    rw [Finset.card_union_of_disjoint hdis, hcard, (Finset.mem_filter.mp τ.property).2]
+    omega⟩
+
+noncomputable def linkComplex (X : PureWeightedComplex K d) (τ : facesOfCard K k)
+    (hk : k < d) : PureWeightedComplex (link K τ.val) (d - k) := by
+  have covers : ∀ s ∈ link K τ.val, ∃ t : facesOfCard (link K τ.val) (d - k + 1), s ⊆ t.val := by
+    intro s hs
+    obtain ⟨_, hdis, hu⟩ := Finset.mem_filter.mp hs
+    obtain ⟨σ, hσ⟩ := X.covers _ hu
+    obtain ⟨hsσ, hτσ⟩ := Finset.union_subset_iff.mp hσ
+    obtain ⟨hmem, hcard⟩ := Finset.mem_filter.mp σ.property
+    refine ⟨⟨σ.val \ τ.val, Finset.mem_filter.mpr ⟨?_, ?_⟩⟩, Finset.subset_sdiff.mpr ⟨hsσ, hdis⟩⟩
+    · exact Finset.mem_filter.mpr ⟨X.simplicial _ hmem _ Finset.sdiff_subset,
+        Finset.sdiff_disjoint, (Finset.sdiff_union_of_subset hτσ).symm ▸ hmem⟩
+    · rw [Finset.card_sdiff_of_subset hτσ, hcard, (Finset.mem_filter.mp τ.property).2]
+      omega
+  let w := fun s => X.topLaw (linkAmbientFacet τ hk s)
+  have hw : ∑' s, w s ≠ 0 := by
+    have hτ := (Finset.mem_filter.mp τ.property).1
+    obtain ⟨s, _⟩ := covers ∅ (by simp [link, hτ, X.simplicial _ hτ ∅ (Finset.empty_subset _)])
+    exact fun h => (X.top_pos _).ne' (tsum_eq_zero_iff.mp h s)
+  have hfin : ∑' s, w s ≠ ∞ := by
+    rw [tsum_fintype, ENNReal.sum_ne_top]
+    exact fun _ _ => X.topLaw.apply_ne_top _
+  refine ⟨?_, covers, PMF.normalize w hw hfin, fun s => ?_⟩
+  · intro s hs t ht
+    obtain ⟨hm, hd, hu⟩ := Finset.mem_filter.mp hs
+    exact Finset.mem_filter.mpr ⟨X.simplicial _ hm _ ht, hd.mono_left ht,
+      X.simplicial _ hu _ (Finset.union_subset_union_left ht)⟩
+  · exact pos_iff_ne_zero.mpr ((PMF.mem_support_normalize_iff hw hfin s).mpr (X.top_pos _).ne')
+
+-- The graph is its weighted adjacency matrix on singleton faces. The rows of the walk
+-- are probability distributions on those same vertices.
+structure LinkData (L : Finset (Finset ℕ)) (n : ℕ) where
+  complex : PureWeightedComplex L n
+  graph : Matrix (facesOfCard L 1) (facesOfCard L 1) ℝ≥0∞
+  walk : facesOfCard L 1 → PMF (facesOfCard L 1)
+
+/-- For a pure weighted complex `X` of dimension `d` and a face `τ` of dimension
+`-1 ≤ i ≤ d - 2` (cardinality `k = i + 1`, so `k < d`), the link is pure of dimension
+`d - i - 1 = d - k`. Its faces are the differences `σ ∖ τ` for faces `σ` containing `τ`.
+Its top law assigns `σ ∖ τ` the mass of the top face `σ` divided by the total mass of
+all top faces containing `τ`. The empty face has link `X` itself.
+
+The underlying graph is the 1-skeleton: its vertices are the singleton faces and its
+edges the two-vertex faces, weighted by the link's induced edge law. The random-walk
+operator `M_τ` has row at `u` given by the incident edge weights normalised to sum to
+one, with zero probability of moving to a non-neighbour.
+
+Source: [I. Dinur and T. Kaufman, *High dimensional expanders imply agreement expanders*
+(ECCC TR17-089, §2.2, p. 15 and §3.1, pp. 16–17)][dinur2017agreement] (not read; unverified). -/
+noncomputable def link (X : PureWeightedComplex K d) (τ : facesOfCard K k) (hk : k < d) :
+    LinkData (RationalSimplicialHomologyShared.link K τ.val) (d - k) := by
+  let L := RationalSimplicialHomologyShared.link K τ.val
+  let Y := linkComplex X τ hk
+  have h₂ : 2 ≤ d - k + 1 := by omega
+  let G := Matrix.of fun u v : facesOfCard L 1 =>
+    if he : u.val ∪ v.val ∈ facesOfCard L 2 then Y.faceLaw h₂ ⟨_, he⟩ else 0
+  refine ⟨Y, G, fun u => PMF.normalize (G u) ?_ ?_⟩
+  · obtain ⟨hu, hcard⟩ := Finset.mem_filter.mp u.property
+    obtain ⟨s, hs⟩ := Y.covers _ hu
+    obtain ⟨hm, hc⟩ := Finset.mem_filter.mp s.property
+    obtain ⟨a, ha, hnot⟩ := Finset.exists_mem_notMem_of_card_lt_card
+      (show u.val.card < s.val.card by omega)
+    let v : facesOfCard L 1 := ⟨{a}, Finset.mem_filter.mpr
+      ⟨Y.simplicial _ hm _ (Finset.singleton_subset_iff.mpr ha), Finset.card_singleton _⟩⟩
+    have he : u.val ∪ v.val ∈ facesOfCard L 2 := by
+      refine Finset.mem_filter.mpr ⟨Y.simplicial _ hm _ (Finset.union_subset hs
+        (Finset.singleton_subset_iff.mpr ha)), ?_⟩
+      simp [v, Finset.card_insert_of_notMem hnot, hcard]
+    intro h
+    have hz := tsum_eq_zero_iff.mp h v
+    simp only [Matrix.of_apply, dite_eq_left he] at hz
+    exact (ENNReal.toReal_pos_iff.mp (Y.faceLaw_toReal_pos h₂ _)).1.ne' hz
+  · rw [tsum_fintype, ENNReal.sum_ne_top]
+    intro v _
+    simp only [Matrix.of_apply]
+    split
+    · exact (Y.faceLaw h₂).apply_ne_top _
+    · exact ENNReal.zero_ne_top
+
+-- The real transition matrix of the walk, with the current vertex indexing rows.
+noncomputable def LinkData.operator {L : Finset (Finset ℕ)} {n : ℕ} (Z : LinkData L n) :
+    Matrix (facesOfCard L 1) (facesOfCard L 1) ℝ :=
+  Matrix.of fun u v => (Z.walk u v).toReal
+
+-- Equality of weighted complexes, allowing for the different family indices `link K ∅` and `K`.
+theorem link_empty (X : PureWeightedComplex K d) (hd : 0 < d) :
+    (X.link X.emptyFace hd).complex ≍ X := by
+  have aux {L : Finset (Finset ℕ)} (hL : L = K) (Y : PureWeightedComplex L d)
+      (f : facesOfCard L (d + 1) → facesOfCard K (d + 1)) (hf : ∀ s, (f s).val = s.val)
+      (hw : ∀ s, Y.topLaw s = X.topLaw (f s) * (∑' t, X.topLaw (f t))⁻¹) : Y ≍ X := by
+    subst L
+    have he : f = id := funext fun s => Subtype.ext (hf s)
+    have law : Y.topLaw = X.topLaw := by
+      ext s : 1
+      rw [hw, he]
+      simp only [id_eq, X.topLaw.tsum_coe, inv_one, mul_one]
+    cases X
+    cases Y
+    cases law
+    rfl
+  apply aux (show RationalSimplicialHomologyShared.link K ∅ = K by
+    ext s
+    simp [RationalSimplicialHomologyShared.link]) _ (linkAmbientFacet X.emptyFace hd)
+  · exact fun s => Finset.union_empty s.val
+  · exact fun _ => rfl
+
 end PureWeightedComplex
 
 end MathlibExt.Combinatorics

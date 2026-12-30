@@ -8,17 +8,16 @@ Here $\Sigma\sim\Sigma_0$ ranges over seeds related to $\Sigma_0$ by mutation, n
 
 ## Depends on
 
-- [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
+- [The BFZ seed and its ambient field](one-step-exchanges.md)
+- [Mutation equivalence of BFZ seeds](mutation-of-a-bfz-seed.md)
 - [The upper bound from the adjacent Laurent rings](seed-laurent-intersection.md)
 - [Total mutability of a BFZ seed](total-mutability.md)
+- [The Laurent ring of a cluster over the coefficient group ring](cluster-laurent-ring.md)
+- [Membership in an indexed intersection of subalgebras](../../algebras-and-differentials/generators-and-presentations-of-algebras/membership-in-a-subalgebra-intersection.md)
 
 ## Proof depends on
 
 None; this page defines the object.
-
-## Expansion
-
-The intersection uses all reachable clusters over the same coefficient group ring, not just the Laurent rings around a single seed.
 
 ## Sources
 

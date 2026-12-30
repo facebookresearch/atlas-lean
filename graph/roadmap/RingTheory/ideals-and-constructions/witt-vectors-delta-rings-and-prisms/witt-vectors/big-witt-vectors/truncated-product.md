@@ -10,6 +10,7 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 - [Units of the power series ring](../../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md), for the ring $W_S(A)$ and its coordinates
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [The Euler-product map on big Witt vectors](euler-product-map.md)
 - [Abelian group](../../../../../GroupTheory/group-basics/abelian-group.md)
@@ -18,6 +19,7 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 ## Proof depends on
 
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md), for the zero of $W_S(A)$, all of whose coordinates are zero
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
 - [Kernel of a homomorphism from a group](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
@@ -25,7 +27,7 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 ## Expansion
 
-The missing local prerequisite for the quotient argument is the definition of a big Witt ring on a truncation set.
+All steps of the quotient argument have pages. What remains is to check the statement and the argument against the cited source.
 
 ## Sources
 

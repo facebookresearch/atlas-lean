@@ -70,7 +70,7 @@ example : Function.IsPeriodicPt (⇑((2 : ℂ) • backwardCLM)) 1 geometric := 
 /-- `periodicApprox 2 3 y` is periodic of period `3`. -/
 example (y : ℓ²(ℕ, ℂ)) :
     Function.IsPeriodicPt (⇑((2 : ℂ) • backwardCLM)) 3 (periodicApprox (2 : ℂ) 3 y) :=
-  periodicApprox_isPeriodicPoint (by rw [Complex.norm_two]; norm_num) (by norm_num) y
+  periodicApprox_isPeriodicPoint (by rw [Complex.norm_two]; norm_num) y
 
 /-- A periodic point of `2 • B` approximates `e₀` within `1/2`. -/
 example : ∃ x : ℓ²(ℕ, ℂ),
@@ -132,9 +132,9 @@ example : ¬ Function.IsPeriodicPt (⇑((2 : ℂ) • backwardCLM)) 1 twoCycle :
 
 /-- The canonical periodic-approximant API is generic in the scalar field and period. -/
 example {𝕜 : Type*} [RCLike 𝕜] {μ : 𝕜} (hμ : 1 < ‖μ‖)
-    {N : ℕ} (hN : 0 < N) (y : ℓ²(ℕ, 𝕜)) :
+    {N : ℕ} (y : ℓ²(ℕ, 𝕜)) :
     Function.IsPeriodicPt (⇑(μ • backwardCLM)) N (periodicApprox μ N y) :=
-  periodicApprox_isPeriodicPoint hμ hN y
+  periodicApprox_isPeriodicPoint hμ y
 
 example {𝕜 : Type*} [RCLike 𝕜] (μ : 𝕜) :
     Dense (Function.periodicPts (⇑(μ • backwardCLM (𝕜 := 𝕜)))) ↔ 1 < ‖μ‖ :=
@@ -148,11 +148,11 @@ example {𝕜 : Type*} [RCLike 𝕜] (n : ℕ) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) 
 
 /-- The public geometric bound composes with the canonical Schauder projection. -/
 example {𝕜 : Type*} [RCLike 𝕜] {μ : 𝕜} (hμ : 1 < ‖μ‖)
-    {N : ℕ} (hN : 0 < N) (y : ℓ²(ℕ, 𝕜)) :
+    {N : ℕ} (y : ℓ²(ℕ, 𝕜)) :
     ‖periodicApprox μ N y - (lpSchauderBasis (𝕜 := 𝕜) (p := 2) (by simp)).proj N y‖ ≤
       (‖μ‖⁻¹ ^ N / (1 - ‖μ‖⁻¹ ^ N)) * ‖y‖ := by
   rw [← lpTrunc_eq_lpSchauderBasis_proj (p := 2) (by simp)]
-  exact norm_periodicApprox_sub_trunc hμ hN y
+  exact norm_periodicApprox_sub_trunc hμ y
 
 #print axioms MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.dense_periodicPoints_iff
 

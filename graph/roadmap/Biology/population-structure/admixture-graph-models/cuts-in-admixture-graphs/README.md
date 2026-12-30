@@ -6,4 +6,6 @@
 - [Vertex count and finiteness of general phylogenetic networks](general-phylogenetic-network-vertex-count.md)
 - [Vertex-labelled general networks with one reticulation vertex](vertex-labelled-general-networks-with-one-reticulation.md)
 - [Leaf-labelled general networks with one reticulation vertex](leaf-labelled-general-networks-with-one-reticulation.md)
-- [Best-scoring admixture graphs and the tree lower bound](best-scoring-admixture-graphs-and-the-tree-lower-bound.md)
+- [Tree vertices in an admixture graph](tree-vertices-in-an-admixture-graph.md)
+- [Tree lower bound for admixture graphs](tree-lower-bound-for-admixture-graphs.md)
+- [Existence of a best-scoring admixture graph](existence-of-a-best-scoring-admixture-graph.md)

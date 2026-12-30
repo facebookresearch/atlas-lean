@@ -7,7 +7,8 @@ The configuration graph $\mathcal{G}_{M,x}$ is the directed graph on all configu
 ## Depends on
 
 - [Valid catalytic machines with nondeterministic or random choices](valid-catalytic-machines-with-choices.md)
-- [Configuration graph of a space-bounded machine](../../space-and-time-complexity/configuration-graph-of-a-space-bounded-machine.md)
+- [Configuration graph at a given space bound](../../space-and-time-complexity/config-graph.md)
+- [Out-degree bound for a nondeterministic machine](../../space-and-time-complexity/encard-adj-le-branching-bound.md)
 
 ## Sources
 

@@ -16,16 +16,6 @@ In particular:
 
 **Derivation.** Setting $dV/dt = 0$ in $-g_L(V - E_L) - g_E(V - E_E) - g_I(V - E_L) = 0$ and writing $V - E_E = (V - E_L) - (E_E - E_L)$ yields $(g_L + g_E + g_I)(V_\infty - E_L) = g_E(E_E - E_L)$. Because $g_L + g_E + g_I \ge g_L > 0$, the denominator never vanishes, giving the stated identity and strict monotonicity. Holt and Koch (1997) emphasize that above firing threshold, when the time-averaged voltage is clamped near a reset-to-threshold mean $\bar{V} > E_L$, the same conductance term $g_I(\bar{V} - E_L)$ acts predominantly as a subtractive outward current on the f–I curve rather than a purely divisive factor.
 
-## Depends on
-
-- [Membrane Field](membrane-field.md)
-- [Shunting Inhibitory](shunting-inhibitory.md)
-- [Total Conductance](total-conductance.md)
-
-## Proof depends on
-
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
-
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 5, §5.8. <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>

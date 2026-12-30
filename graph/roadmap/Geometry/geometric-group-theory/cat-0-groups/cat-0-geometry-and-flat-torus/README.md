@@ -3,6 +3,7 @@
 The pages cover metric convexity, circumcentres, fixed points and flat tori in the study of groups acting on CAT(0) spaces.
 
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
+- [Cartan–Hadamard theorem for locally CAT(0) spaces](cartan-hadamard-theorem-for-locally-cat0-spaces.md)
 - [Bruhat–Tits circumcenter lemma](bruhat-tits-circumcenter-lemma.md)
 - [Cartan fixed-point theorem in complete CAT(0) spaces](cartan-fixed-point-theorem-cat0.md)
 - [CAT(0) groups](cat0-group-definition.md)

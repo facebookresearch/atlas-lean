@@ -36,6 +36,8 @@ This file records the standard upper bound for primes in one residue class.
 
 namespace MathlibExt.NumberTheory.PrimeCounting.BrunTitchmarshWanted
 
+open BrunTitchmarsh
+
 private theorem btLogSevenUpper :
     Real.log 7 < (8 * Real.log 2 + 4 * Real.log 3) / 5 := by
   have hpow : (7 : ℝ) ^ 5 < 2 ^ 8 * 3 ^ 4 := by norm_num
@@ -333,56 +335,6 @@ private theorem btCardRangeModEq_le (X m a : ℕ) (hm : 0 < m) :
       simpa only [add_comm] using
         (add_le_add_right (Nat.cast_div_le (α := ℝ) (m := X) (n := m)) 1)
 
-private theorem btCardRangeModSubDivAbsLe (N m b : ℕ)
-    (hm : 0 < m) (hb : b < m) :
-    |(((Finset.range N).filter (fun n ↦ n % m = b)).card : ℝ) - (N : ℝ) / m| ≤ 1 := by
-  have hcount := Nat.count_modEq_card N hm b
-  have hmod : b % m = b := Nat.mod_eq_of_lt hb
-  have hcard : Nat.count (fun n ↦ n ≡ b [MOD m]) N =
-      ((Finset.range N).filter (fun n ↦ n % m = b)).card := by
-    rw [Nat.count_eq_card_filter_range]
-    congr 1
-    ext n
-    simp only [Finset.mem_filter, Finset.mem_range]
-    constructor
-    · rintro ⟨hn, hnb⟩
-      exact ⟨hn, by simpa only [Nat.ModEq, hmod] using hnb⟩
-    · rintro ⟨hn, hnb⟩
-      exact ⟨hn, by simpa only [Nat.ModEq, hmod] using hnb⟩
-  rw [hcard, hmod] at hcount
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hdecomp : (N : ℝ) = m * (N / m : ℕ) + (N % m : ℕ) := by
-    have h := Nat.div_add_mod N m
-    exact_mod_cast h.symm
-  have hlt : ((N % m : ℕ) : ℝ) < m := by
-    exact_mod_cast Nat.mod_lt N hm
-  have hdiv : (N : ℝ) / m = (N / m : ℕ) + (N % m : ℕ) / (m : ℝ) := by
-    field_simp
-    linarith
-  have hfracNonneg : (0 : ℝ) ≤ (N % m : ℕ) / (m : ℝ) := by positivity
-  have hfracLeOne : ((N % m : ℕ) : ℝ) / m ≤ 1 := by
-    rw [div_le_one hmR]
-    exact hlt.le
-  by_cases hif : b < N % m
-  · simp only [hif, ite_true] at hcount
-    have hcast : ((((Finset.range N).filter (fun n ↦ n % m = b)).card : ℕ) : ℝ) =
-        (N / m : ℕ) + 1 := by exact_mod_cast hcount
-    rw [hcast, hdiv]
-    rw [show ((N / m : ℕ) : ℝ) + 1 -
-      ((N / m : ℕ) + (N % m : ℕ) / (m : ℝ)) =
-        1 - (N % m : ℕ) / (m : ℝ) by ring]
-    rw [abs_sub_le_iff]
-    constructor <;> linarith
-  · simp only [hif, ite_false] at hcount
-    have hcast : ((((Finset.range N).filter (fun n ↦ n % m = b)).card : ℕ) : ℝ) =
-        (N / m : ℕ) := by exact_mod_cast hcount
-    rw [hcast, hdiv]
-    rw [show ((N / m : ℕ) : ℝ) -
-      ((N / m : ℕ) + (N % m : ℕ) / (m : ℝ)) =
-        -((N % m : ℕ) / (m : ℝ)) by ring, abs_neg,
-      abs_of_nonneg hfracNonneg]
-    exact hfracLeOne
-
 private theorem btModEq_succ_iff (m c n : ℕ) (hm : 0 < m) :
     n + 1 ≡ c [MOD m] ↔ n ≡ (c + m - 1) % m [MOD m] := by
   have hshift : n + 1 ≡ c [MOD m] ↔ n ≡ c + m - 1 [MOD m] := by
@@ -435,7 +387,7 @@ private theorem btCardIocModSubDivAbsLe (X m c : ℕ) (hm : 0 < m) :
     ext n
     simp only [Finset.mem_filter, Nat.ModEq, Nat.mod_eq_of_lt hb]
   rw [hcard, hfilter]
-  exact btCardRangeModSubDivAbsLe X m b hm hb
+  exact abs_card_filter_range_mod_sub_div_le X m b hm hb
 
 private theorem btCardIocModEqDvdSubDivAbsLe (X q a d : ℕ)
     (hq : 0 < q) (hd : 0 < d) (hcop : d.Coprime q) :
@@ -465,30 +417,14 @@ private theorem btCardIocModEqDvdSubDivAbsLe (X q a d : ℕ)
   simpa only [Nat.cast_mul] using
     btCardIocModSubDivAbsLe X (d * q) c (Nat.mul_pos hd hq)
 
-private noncomputable def btInvNat : ℕ →* ℝ where
-  toFun n := (n : ℝ)⁻¹
-  map_one' := by simp
-  map_mul' m n := by simp only [Nat.cast_mul, mul_inv]
-
-private noncomputable def btInv : ArithmeticFunction ℝ :=
-  ⟨btInvNat, by simp [btInvNat]⟩
-
-@[simp] private theorem btInv_apply (n : ℕ) : btInv n = (n : ℝ)⁻¹ := rfl
-
-private theorem btInv_mult : btInv.IsMultiplicative := by
-  constructor
-  · simp
-  · intro m n _
-    simp only [btInv_apply, Nat.cast_mul, mul_inv]
-
 private theorem btMobiusDivisorMain {P : ℕ} (hP : Squarefree P) :
     (∑ d ∈ P.divisors,
         ((ArithmeticFunction.moebius d : ℤ) : ℝ) / d) =
       ∏ p ∈ P.primeFactors, (1 - 1 / (p : ℝ)) := by
-  have h := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub_of_squarefree
-    btInv btInv_mult hP
+  have h := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub
+    sieveDensity sieveDensity_isMultiplicative hP.ne_zero
   symm
-  simpa only [btInv_apply, div_eq_mul_inv, one_mul] using h
+  simpa only [sieveDensity_apply, div_eq_mul_inv, one_mul] using h
 
 private theorem btCardDivisorsOfSquarefree {P : ℕ} (hP0 : P ≠ 0)
     (hP : Squarefree P) : P.divisors.card = 2 ^ P.primeFactors.card := by
@@ -608,78 +544,17 @@ private theorem btEratosthenesSiftedBound (X q a P : ℕ) (hq : 0 < q)
       rw [btCardDivisorsOfSquarefree hP0 hPsq]
       norm_num
 
-private def btPrimes (z q : ℕ) : Finset ℕ :=
-  (Finset.range (z + 1)).filter fun p ↦ p.Prime ∧ ¬p ∣ q
-
-private def btPrimeProduct (z q : ℕ) : ℕ :=
-  ∏ p ∈ btPrimes z q, p
-
 private theorem btPrimes_eq_filter (z q : ℕ) :
-    btPrimes z q = z.primesLE.filter (fun p ↦ ¬p ∣ q) := by
+    sievePrimes z q = z.primesLE.filter (fun p ↦ ¬p ∣ q) := by
   ext p
-  simp only [btPrimes, Finset.mem_filter, Finset.mem_range, Nat.mem_primesLE,
+  simp only [sievePrimes, Finset.mem_filter, Finset.mem_range, Nat.mem_primesLE,
     Nat.lt_succ_iff]
   tauto
-
-private theorem btPrimeProduct_squarefree (z q : ℕ) :
-    Squarefree (btPrimeProduct z q) := by
-  unfold btPrimeProduct btPrimes
-  apply Finset.squarefree_prod_of_pairwise_isCoprime
-  · intro p hp r hr hpr
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hp hr
-    exact (Nat.coprime_iff_isRelPrime.mp
-      ((Nat.coprime_primes hp.2.1 hr.2.1).mpr hpr))
-  · intro p hp
-    simp only [Finset.mem_filter, Finset.mem_range] at hp
-    exact hp.2.1.prime.squarefree
-
-private theorem btPrimeProduct_ne_zero (z q : ℕ) : btPrimeProduct z q ≠ 0 := by
-  unfold btPrimeProduct
-  rw [Finset.prod_ne_zero_iff]
-  intro p hp
-  simp only [btPrimes, Finset.mem_filter, Finset.mem_range] at hp
-  exact hp.2.1.ne_zero
-
-private theorem btPrime_dvd_product (z q p : ℕ) (hp : p.Prime) :
-    p ∣ btPrimeProduct z q ↔ p ≤ z ∧ ¬p ∣ q := by
-  constructor
-  · intro hdiv
-    rw [btPrimeProduct, Prime.dvd_finsetProd_iff hp.prime] at hdiv
-    obtain ⟨r, hr, hpr⟩ := hdiv
-    simp only [btPrimes, Finset.mem_filter, Finset.mem_range] at hr
-    have hpr' : p = r := (Nat.prime_dvd_prime_iff_eq hp hr.2.1).mp hpr
-    subst r
-    exact ⟨Nat.lt_succ_iff.mp hr.1, hr.2.2⟩
-  · rintro ⟨hpz, hpq⟩
-    unfold btPrimeProduct
-    apply Finset.dvd_prod_of_mem
-    simp only [btPrimes, Finset.mem_filter, Finset.mem_range]
-    exact ⟨Nat.lt_succ_iff.mpr hpz, hp, hpq⟩
-
-private theorem btPrimeProduct_coprime (z q : ℕ) : (btPrimeProduct z q).Coprime q := by
-  apply Nat.coprime_of_dvd
-  intro p hp hpP hpq
-  exact (btPrime_dvd_product z q p hp).mp hpP |>.2 hpq
-
-private theorem btPrimeFactors_product (z q : ℕ) :
-    (btPrimeProduct z q).primeFactors = btPrimes z q := by
-  ext p
-  simp only [Nat.mem_primeFactors]
-  constructor
-  · rintro ⟨hp, hpP, -⟩
-    exact (btPrime_dvd_product z q p hp).mp hpP |>
-      fun h ↦ by
-        simp only [btPrimes, Finset.mem_filter, Finset.mem_range]
-        exact ⟨Nat.lt_succ_iff.mpr h.1, hp, h.2⟩
-  · intro hp
-    simp only [btPrimes, Finset.mem_filter, Finset.mem_range] at hp
-    exact ⟨hp.2.1, (btPrime_dvd_product z q p hp.2.1).mpr
-      ⟨Nat.lt_succ_iff.mp hp.1, hp.2.2⟩, btPrimeProduct_ne_zero z q⟩
 
 private theorem btPrimeCount_le_small_add_sifted (X q a z : ℕ) :
     (Nat.primeCountingMod X q a : ℝ) ≤ (Nat.primeCounting z : ℝ) +
       ((((Finset.Ioc 0 X).filter (fun n ↦ n ≡ a [MOD q])).filter
-        (Nat.Coprime (btPrimeProduct z q))).card : ℝ) := by
+        (Nat.Coprime (sievePrimeProduct z q))).card : ℝ) := by
   let T := (Finset.range (X + 1)).filter fun p ↦ p.Prime ∧ p ≡ a [MOD q]
   have hTcard : T.card = Nat.primeCountingMod X q a := by
     simpa only [T] using (Nat.primeCountingMod_eq_card_filter_range X q a).symm
@@ -695,18 +570,18 @@ private theorem btPrimeCount_le_small_add_sifted (X q a z : ℕ) :
       _ = Nat.primeCounting z := by rw [Nat.primesLE_card_eq_primeCounting]
   have hlargeSub : T.filter (fun p ↦ ¬p ≤ z) ⊆
       ((Finset.Ioc 0 X).filter (fun n ↦ n ≡ a [MOD q])).filter
-        (Nat.Coprime (btPrimeProduct z q)) := by
+        (Nat.Coprime (sievePrimeProduct z q)) := by
     intro p hp
     simp only [T, Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc] at hp ⊢
     refine ⟨⟨⟨hp.1.2.1.pos, Nat.lt_succ_iff.mp hp.1.1⟩, hp.1.2.2⟩, ?_⟩
     apply Nat.coprime_of_dvd
     intro r hr hrP hrp
-    have hrz := (btPrime_dvd_product z q r hr).mp hrP |>.1
+    have hrz := (prime_dvd_sievePrimeProduct z q r hr).mp hrP |>.1
     have hrpEq := (Nat.prime_dvd_prime_iff_eq hr hp.1.2.1).mp hrp
     omega
   have hlarge : ((T.filter fun p ↦ ¬p ≤ z).card : ℝ) ≤
       ((((Finset.Ioc 0 X).filter (fun n ↦ n ≡ a [MOD q])).filter
-        (Nat.Coprime (btPrimeProduct z q))).card : ℝ) := by
+        (Nat.Coprime (sievePrimeProduct z q))).card : ℝ) := by
     exact_mod_cast Finset.card_le_card hlargeSub
   have hcast : ((T.filter (fun p ↦ p ≤ z)).card : ℝ) +
       ((T.filter fun p ↦ ¬p ≤ z).card : ℝ) = T.card := by
@@ -716,39 +591,39 @@ private theorem btPrimeCount_le_small_add_sifted (X q a z : ℕ) :
 
 private theorem btEratosthenesBound (X q a z : ℕ) (hq : 0 < q) :
     (Nat.primeCountingMod X q a : ℝ) ≤
-      (X : ℝ) / q * ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ)) +
+      (X : ℝ) / q * ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ)) +
         (2 : ℝ) ^ Nat.primeCounting z + Nat.primeCounting z := by
   have hsmall := btPrimeCount_le_small_add_sifted X q a z
-  have hsift := btEratosthenesSiftedBound X q a (btPrimeProduct z q) hq
-    (btPrimeProduct_ne_zero z q) (btPrimeProduct_coprime z q)
-    (btPrimeProduct_squarefree z q)
-  rw [btPrimeFactors_product] at hsift
-  have hcard : (btPrimes z q).card ≤ Nat.primeCounting z := by
-    have hsub : btPrimes z q ⊆ z.primesLE := by
+  have hsq := sievePrimeProduct_squarefree z q
+  have hsift := btEratosthenesSiftedBound X q a (sievePrimeProduct z q) hq
+    hsq.ne_zero (sievePrimeProduct_coprime z q) hsq
+  rw [primeFactors_sievePrimeProduct] at hsift
+  have hcard : (sievePrimes z q).card ≤ Nat.primeCounting z := by
+    have hsub : sievePrimes z q ⊆ z.primesLE := by
       intro p hp
-      simp only [btPrimes, Finset.mem_filter, Finset.mem_range] at hp
+      simp only [sievePrimes, Finset.mem_filter, Finset.mem_range] at hp
       exact Nat.mem_primesLE.mpr ⟨Nat.lt_succ_iff.mp hp.1, hp.2.1⟩
     rw [← Nat.primesLE_card_eq_primeCounting]
     exact Finset.card_le_card hsub
-  have hpow : (2 : ℝ) ^ (btPrimes z q).card ≤
+  have hpow : (2 : ℝ) ^ (sievePrimes z q).card ≤
       (2 : ℝ) ^ Nat.primeCounting z :=
     pow_le_pow_right₀ (by norm_num) hcard
   calc
     (Nat.primeCountingMod X q a : ℝ) ≤ Nat.primeCounting z +
         ((((Finset.Ioc 0 X).filter (fun n ↦ n ≡ a [MOD q])).filter
-          (Nat.Coprime (btPrimeProduct z q))).card : ℝ) := hsmall
+          (Nat.Coprime (sievePrimeProduct z q))).card : ℝ) := hsmall
     _ ≤ Nat.primeCounting z +
-        ((X : ℝ) / q * ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ)) +
-          (2 : ℝ) ^ (btPrimes z q).card) := add_le_add (le_refl _) hsift
+        ((X : ℝ) / q * ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ)) +
+          (2 : ℝ) ^ (sievePrimes z q).card) := add_le_add (le_refl _) hsift
     _ ≤ Nat.primeCounting z +
-        ((X : ℝ) / q * ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ)) +
+        ((X : ℝ) / q * ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ)) +
           (2 : ℝ) ^ Nat.primeCounting z) := by gcongr
-    _ = (X : ℝ) / q * ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ)) +
+    _ = (X : ℝ) / q * ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ)) +
         (2 : ℝ) ^ Nat.primeCounting z + Nat.primeCounting z := by ring
 
 private theorem btTotientMulSieveProduct_le (q z : ℕ) (hq : 0 < q) :
     (Nat.totient q : ℝ) / q *
-        ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ)) ≤
+        ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ)) ≤
       ∏ p ∈ z.primesLE, (1 - 1 / (p : ℝ)) := by
   let D := z.primesLE.filter (fun p ↦ p ∣ q)
   let f : ℕ → ℝ := fun p ↦ 1 - 1 / (p : ℝ)
@@ -773,10 +648,10 @@ private theorem btTotientMulSieveProduct_le (q z : ℕ) (hq : 0 < q) :
   have hprodQ : (∏ p ∈ q.primeFactors, f p) ≤ ∏ p ∈ D, f p :=
     Finset.prod_le_prod_of_subset_of_le_one₀ hDsub hfNonneg
       (fun p hp _ ↦ hfLeOne p hp)
-  have hawayNonneg : 0 ≤ ∏ p ∈ btPrimes z q, f p := by
+  have hawayNonneg : 0 ≤ ∏ p ∈ sievePrimes z q, f p := by
     apply Finset.prod_nonneg
     intro p hp
-    simp only [btPrimes, Finset.mem_filter, Finset.mem_range] at hp
+    simp only [sievePrimes, Finset.mem_filter, Finset.mem_range] at hp
     have hinv : (p : ℝ)⁻¹ < 1 :=
       inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.2.1.one_lt)
     dsimp only [f]
@@ -792,8 +667,8 @@ private theorem btTotientMulSieveProduct_le (q z : ℕ) (hq : 0 < q) :
     field_simp [hq.ne']
   rw [hratio]
   calc
-    (∏ p ∈ q.primeFactors, f p) * ∏ p ∈ btPrimes z q, f p ≤
-        (∏ p ∈ D, f p) * ∏ p ∈ btPrimes z q, f p :=
+    (∏ p ∈ q.primeFactors, f p) * ∏ p ∈ sievePrimes z q, f p ≤
+        (∏ p ∈ D, f p) * ∏ p ∈ sievePrimes z q, f p :=
       mul_le_mul_of_nonneg_right hprodQ hawayNonneg
     _ = ∏ p ∈ z.primesLE, f p := by
       rw [btPrimes_eq_filter]
@@ -809,7 +684,7 @@ private theorem btSmallRangeFromSieve (X q a z : ℕ) (α β : ℝ)
         ((Nat.totient q : ℝ) * Real.log ((X : ℝ) / q)) := by
   let v := (X : ℝ) / q
   let C := (Nat.primeCountingMod X q a : ℝ)
-  let A := ∏ p ∈ btPrimes z q, (1 - 1 / (p : ℝ))
+  let A := ∏ p ∈ sievePrimes z q, (1 - 1 / (p : ℝ))
   let B := ∏ p ∈ z.primesLE, (1 - 1 / (p : ℝ))
   let E := (2 : ℝ) ^ Nat.primeCounting z + Nat.primeCounting z
   let ρ := (Nat.totient q : ℝ) / q

@@ -150,7 +150,8 @@ def presheafSpan {E F Z : RawPresheaf C} (f : E ⟶ F) (t : E ⟶ Z) :
     indexNerve.{1} WalkingSpan ⟶ P.category.toSSet :=
   liftedNerveMap (span f t) ≫ P.source
 
-/-- The apex belongs to the same actual presheaf span, including its full nullhomotopy. -/
+/-- A coherent cocone on the given presheaf span, with all its homotopies, whose apex is the image
+of a raw presheaf. That `Z` is zero in the localization is asked only by `PresheafCofiber`. -/
 structure PresheafCocone {E F Z : RawPresheaf C} (f : E ⟶ F) (t : E ⟶ Z) where
   presheaf : RawPresheaf C
   cocone : (rightCones P.category.toSSet (presheafSpan P f t)) _⦋0⦌

@@ -27,6 +27,7 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import CSLibExt.Complexity.NPComplete.TopologicalMinorTestingDefs
 
 @[expose] public section
 
@@ -74,55 +75,9 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the vertex count `n` and edge list of `G`, and the vertex count `m` and edge
-list of `H`. -/
-abbrev TopologicalMinorTestingInstance := ℕ × List (ℕ × ℕ) × ℕ × List (ℕ × ℕ)
-
-/-- The host graph `G` of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : TopologicalMinorTestingInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: both edge lists are simple (endpoints in range, no
-self-loops, no repeated or reversed edges). -/
-def WellFormed (i : TopologicalMinorTestingInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (i.2.2.2.Nodup ∧
-      ∀ e ∈ i.2.2.2, e.1 < i.2.2.1 ∧ e.2 < i.2.2.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.2.2)
-
-/-- `G` contains a subdivision of `H`: a one-to-one map `φ` from the vertices of `H` to those of
-`G`, and for each edge `(a, b)` of `H` (the `j`-th list entry) a path in `G` from `φ a` to
-`φ b`, such that every branch vertex `φ c` on path `j` is one of its two ends, and every vertex
-common to two different paths is a branch vertex. -/
-def TopologicalMinorTestingFeasible (i : TopologicalMinorTestingInstance) : Prop :=
-  ∃ (φ : Fin i.2.2.1 → Fin i.1)
-    (paths : Fin i.2.2.2.length → (u : Fin i.1) × (v : Fin i.1) × (Graph i).Walk u v),
-    Function.Injective φ ∧
-    (∀ j, ∃ a b : Fin i.2.2.1, (a : ℕ) = (i.2.2.2.get j).1 ∧ (b : ℕ) = (i.2.2.2.get j).2 ∧
-      (paths j).1 = φ a ∧ (paths j).2.1 = φ b ∧ (paths j).2.2.IsPath) ∧
-    (∀ j, ∀ w ∈ (paths j).2.2.support, ∀ c, φ c = w → w = (paths j).1 ∨ w = (paths j).2.1) ∧
-    ∀ j l, j ≠ l → ∀ w ∈ (paths j).2.2.support, w ∈ (paths l).2.2.support → ∃ c, φ c = w
-
-open Classical in
-/-- TOPOLOGICAL MINOR TESTING as a decision problem over bitstrings. -/
-noncomputable def topologicalMinorTestingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TopologicalMinorTestingInstance) x with
-  | some i => decide (WellFormed i ∧ TopologicalMinorTestingFeasible i)
-  | none => false
-
 /-- **TOPOLOGICAL MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted topologicalMinorTesting_mem_NP :
     topologicalMinorTestingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TOPOLOGICAL MINOR TESTING.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-Grohe, Kawarabayashi, Marx and Wollan (2011), §1, first paragraph, for the variable-pattern decision
-problem and its Hamiltonian-cycle special case; Karp (1972) for Hamiltonian circuit. -/
-public theorem_wanted satDec_polyManyOneRed_topologicalMinorTesting :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec topologicalMinorTestingDec
 
 end MetaMathlibExt.Complexity.NPComplete.TopologicalMinorTesting

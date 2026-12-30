@@ -1,13 +1,9 @@
 # Just infinite groups of intermediate growth need not be branch groups
 
 It is not the case
-that every finitely generated just infinite group of intermediate growth is a branch group: the
-Kourovka Archive answers Problem 15.17 "No, not every".
+that every finitely generated just infinite group of intermediate growth is a branch group.
 
-Nekrashevych constructed infinite finitely generated simple groups of intermediate growth. Such a
-group is just infinite, and it is not a branch group: its rigid level stabilizers, nontrivial normal
-subgroups of finite index, would be the whole group, which they split as a direct product of at
-least two nontrivial factors.
+Nekrashevych constructed infinite finitely generated simple groups of intermediate growth.
 
 ## Sources
 

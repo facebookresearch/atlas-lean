@@ -250,13 +250,17 @@ private noncomputable def bdDeriv (b c : ℝ) (s : V → ℝ) (u v : V) : ℝ :=
     (Fintype.card V : ℝ) ^ 2 * (A u v / k)
 
 variable (A k) in
--- The derivative of the fixation probability under death-birth updating, as a pair function.
+-- The derivative at `w = 0` of the fixation probability under death-birth updating, as a pair
+-- function, on a connected `k`-regular graph with adjacency matrix `A`, `k ≥ 1`, `s` the indicator
+-- of the set of cooperators.
 private noncomputable def phiDB (b c : ℝ) (s : V → ℝ) : ℝ :=
   ((b - c * k) * pairSum (fun _ _ => 1) s - (b - c) * pairSum A s - b / k * pairSum (A * A) s) /
     (2 * Fintype.card V)
 
 variable (A k) in
--- The derivative of the fixation probability under birth-death updating, as a pair function.
+-- The derivative at `w = 0` of the fixation probability under birth-death updating, as a pair
+-- function, on a connected `k`-regular graph with adjacency matrix `A`, `k ≥ 1`, `s` the indicator
+-- of the set of cooperators.
 private noncomputable def phiBD (b c : ℝ) (s : V → ℝ) : ℝ :=
   -(b * pairSum A s + c * k * pairSum (fun _ _ => 1) s) / (2 * Fintype.card V)
 
@@ -577,10 +581,10 @@ graph. -/
 noncomputable def defectFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, G.adjMatrix ℝ x y * (if y ∈ S then 0 else 1)) / G.degree x
 
-/-- **Local frequency of cooperator-defector paths.** $f_{10}(x, S)$, the number of paths
-$x \sim y \sim z$ with $y$ a cooperator and $z$ a defector when the cooperators are the vertices of
-$S$, $\sum_{y,z} A_{xy} A_{yz} [y \in S] [z \notin S]$, divided by the square of the degree of
-$x$, with $x / 0$ read as $0$ at a vertex without neighbours.
+/-- **Local frequency of cooperator-defector paths.** $f_{10}(x, S)$, the number of walks
+$x \sim y \sim z$ ($z = x$ allowed) with $y$ a cooperator and $z$ a defector when the cooperators
+are the vertices of $S$, $\sum_{y,z} A_{xy} A_{yz} [y \in S] [z \notin S]$, divided by the square of
+the degree of $x$, with $x / 0$ read as $0$ at a vertex without neighbours.
 
 Source: introduced here, for the local frequency $f_{10}$ of Y.-T. Chen, A. McAvoy and
 M. A. Nowak, "Fixation probabilities for any configuration of two strategies on regular graphs",
@@ -2064,8 +2068,8 @@ def readDefect (ξ : Fin N → Bool) (z : Fin N) : TimeM ℕ ℕ := do
   ✓[1] pure (if ξ z then 0 else 1)
 
 -- For a vertex `x`, reads the list of `x` and the lists of its neighbours, and returns the number
--- of cooperating neighbours of `x` and the number of paths `x ~ y ~ z` with `y` cooperating and
--- `z` defecting.
+-- of cooperating neighbours of `x` and the number of walks `x ~ y ~ z` (`z = x` allowed) with `y`
+-- cooperating and `z` defecting.
 def vertexCounts (adj : Fin N → List (Fin N)) (ξ : Fin N → Bool) (x : Fin N) :
     TimeM ℕ (ℕ × ℕ) := do
   let c ← sumListM (readCoop ξ) (adj x)
@@ -2099,12 +2103,12 @@ open scoped ENNReal in
 /-- **An algorithm for the critical ratio.** For a graph on the vertices `Fin N` given by
 adjacency lists `adj`, a number $k$ and a configuration $\xi$ (with `ξ x` true for a cooperator),
 the computation in `TimeM ℕ` that reads the list of every vertex $x$, counting its cooperating
-neighbours $c_x$, and the list of every neighbour $y$ of $x$, counting the paths $x \sim y \sim z$
-with $y$ cooperating and $z$ defecting; adds up $c_x$, these path counts and the natural numbers
-$c_x (k - c_x)$ over the vertices, where $k - c_x$ is $0$ when $c_x > k$; and returns
-$k (N \bar f_1 \bar f_0 - \bar f_{10}) / D$ if $D > 0$ and $\infty$ otherwise, with
+neighbours $c_x$, and the list of every neighbour $y$ of $x$, counting the walks $x \sim y \sim z$
+($z = x$ allowed) with $y$ cooperating and $z$ defecting; adds up $c_x$, these walk counts and the
+natural numbers $c_x (k - c_x)$ over the vertices, where $k - c_x$ is $0$ when $c_x > k$; and
+returns $k (N \bar f_1 \bar f_0 - \bar f_{10}) / D$ if $D > 0$ and $\infty$ otherwise, with
 $\bar f_1 = \sum_x c_x / (kN)$, $\bar f_0 = (Nk - \sum_x c_x) / (kN)$, $\bar f_{10}$ the total
-path count over $k^2 N$, $\overline{f_1 f_0} = \sum_x c_x (k - c_x) / (k^2 N)$ and
+walk count over $k^2 N$, $\overline{f_1 f_0} = \sum_x c_x (k - c_x) / (k^2 N)$ and
 $D = N \bar f_1 \bar f_0 - k \bar f_{10} - k \overline{f_1 f_0}$, the divisions by $kN$ and
 $k^2 N$ reading $x / 0$ as $0$. Cost model: reading one entry of an adjacency list costs one unit,
 and nothing else costs anything (the arithmetic, the recursion and building the results are free).

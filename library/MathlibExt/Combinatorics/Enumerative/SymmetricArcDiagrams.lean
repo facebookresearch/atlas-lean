@@ -582,182 +582,98 @@ private theorem iso_ends (σ : Fin (m + 1 + 1) → Fin (m + 1 + 1)) :
         (if σ (Fin.last (m + 1)) = Fin.last (m + 1) then 1 else 0) := by
   rw [iso_eq, sum_ends]
 
-/- If `σ` maps every inner node to an inner node, its fixed inner nodes are those of the
-restriction. -/
-private theorem sum_inner_eq {σ : Fin (m + 1 + 1) → Fin (m + 1 + 1)}
-    (hin : ∀ i, 0 < (σ (inn i) : ℕ) ∧ (σ (inn i) : ℕ) < m + 1) :
-    (∑ i : Fin m, if σ (inn i) = inn i then 1 else 0) = isolatedNodes (restrict2 σ) := by
-  rw [iso_eq]
-  refine sum_congr rfl fun i _ => ?_
-  rw [← inn_restrict2 (hin i)]
-  simp only [inn_inj]
+/- Extend a diagram by two isolated nodes or, when `paired`, by a single outer arc. -/
+private def extEnds (paired : Bool) (τ : Fin m → Fin m) (x : Fin (m + 1 + 1)) : Fin (m + 1 + 1) :=
+  if h : 0 < (x : ℕ) ∧ (x : ℕ) < m + 1 then inn (τ (out x h))
+  else if paired then Fin.rev x else x
 
-private def extFree2 (τ : Fin m → Fin m) (x : Fin (m + 1 + 1)) : Fin (m + 1 + 1) :=
-  if h : 0 < (x : ℕ) ∧ (x : ℕ) < m + 1 then inn (τ (out x h)) else x
+@[simp] private theorem extEnds_inn (paired : Bool) (τ : Fin m → Fin m) (i : Fin m) :
+    extEnds paired τ (inn i) = inn (τ i) := by
+  rw [extEnds, dite_eq_left (inner_inn i), out_inn]
 
-private def extPair2 (τ : Fin m → Fin m) (x : Fin (m + 1 + 1)) : Fin (m + 1 + 1) :=
-  if h : 0 < (x : ℕ) ∧ (x : ℕ) < m + 1 then inn (τ (out x h)) else Fin.rev x
+@[simp] private theorem extEnds_zero (paired : Bool) (τ : Fin m → Fin m) :
+    extEnds paired τ 0 = if paired then Fin.last (m + 1) else 0 := by
+  rw [extEnds, dite_eq_right not_inner_zero, Fin.rev_zero]
 
-@[simp] private theorem extFree2_inn (τ : Fin m → Fin m) (i : Fin m) :
-    extFree2 τ (inn i) = inn (τ i) := by
-  rw [extFree2, dite_eq_left_of_eq_true (eq_true (inner_inn i)), out_inn]
+@[simp] private theorem extEnds_last (paired : Bool) (τ : Fin m → Fin m) :
+    extEnds paired τ (Fin.last (m + 1)) = if paired then 0 else Fin.last (m + 1) := by
+  rw [extEnds, dite_eq_right not_inner_last, Fin.rev_last]
 
-@[simp] private theorem extFree2_zero (τ : Fin m → Fin m) : extFree2 τ 0 = 0 := by
-  rw [extFree2, dite_eq_right_of_eq_false (eq_false not_inner_zero)]
-
-@[simp] private theorem extFree2_last (τ : Fin m → Fin m) :
-    extFree2 τ (Fin.last (m + 1)) = Fin.last (m + 1) := by
-  rw [extFree2, dite_eq_right_of_eq_false (eq_false not_inner_last)]
-
-@[simp] private theorem extPair2_inn (τ : Fin m → Fin m) (i : Fin m) :
-    extPair2 τ (inn i) = inn (τ i) := by
-  rw [extPair2, dite_eq_left_of_eq_true (eq_true (inner_inn i)), out_inn]
-
-@[simp] private theorem extPair2_zero (τ : Fin m → Fin m) :
-    extPair2 τ 0 = Fin.last (m + 1) := by
-  rw [extPair2, dite_eq_right_of_eq_false (eq_false not_inner_zero), Fin.rev_zero]
-
-@[simp] private theorem extPair2_last (τ : Fin m → Fin m) :
-    extPair2 τ (Fin.last (m + 1)) = 0 := by
-  rw [extPair2, dite_eq_right_of_eq_false (eq_false not_inner_last), Fin.rev_last]
-
-private theorem good_extFree2 {τ : Fin m → Fin m} (hτ : Good τ) : Good (extFree2 τ) := by
+private theorem good_extEnds {paired : Bool} (hm : paired = true → 0 < m)
+    {τ : Fin m → Fin m} (hτ : Good τ) : Good (extEnds paired τ) := by
   obtain ⟨hinv, hadj, hsym⟩ := hτ
   refine ⟨fun x => ?_, fun x => ?_, fun x => ?_⟩
-  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩ <;> simp [hinv]
+  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩ <;> cases paired <;> simp [hinv]
   · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp
-    · simp
-    · have := hadj i; simp only [extFree2_inn, val_inn]; omega
-  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp
-    · simp
-    · simp [rev_inn, hsym]
+    · cases paired with
+      | false => simp
+      | true => simp [(hm rfl).ne']
+    · cases paired <;> simp
+    · have := hadj i; simp only [extEnds_inn, val_inn]; omega
+  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩ <;> cases paired <;> simp [rev_inn, hsym]
 
-private theorem good_extPair2 (hm : 0 < m) {τ : Fin m → Fin m} (hτ : Good τ) :
-    Good (extPair2 τ) := by
-  obtain ⟨hinv, hadj, hsym⟩ := hτ
-  refine ⟨fun x => ?_, fun x => ?_, fun x => ?_⟩
-  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩ <;> simp [hinv]
-  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp only [extPair2_zero, Fin.val_last, Fin.val_zero]; omega
-    · simp
-    · have := hadj i; simp only [extPair2_inn, val_inn]; omega
-  · rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp
-    · simp
-    · simp [rev_inn, hsym]
-
-private theorem iso_extFree2 (τ : Fin m → Fin m) :
-    isolatedNodes (extFree2 τ) = isolatedNodes τ + 2 := by
+private theorem iso_extEnds (paired : Bool) (τ : Fin m → Fin m) :
+    (isolatedNodes (extEnds paired τ) : ℤ) = isolatedNodes τ + (if paired then 0 else 2) := by
+  have hne : Fin.last (m + 1) ≠ 0 := Fin.last_pos'.ne'
   rw [iso_ends, iso_eq τ]
-  simp only [extFree2_zero, extFree2_last, extFree2_inn, inn_inj]
-  simp
+  cases paired <;> simp [hne, hne.symm]
   omega
 
-private theorem iso_extPair2 (τ : Fin m → Fin m) :
-    isolatedNodes (extPair2 τ) = isolatedNodes τ := by
-  rw [iso_ends, iso_eq τ]
-  simp only [extPair2_zero, extPair2_last, extPair2_inn, inn_inj]
-  have h1 : (Fin.last (m + 1) : Fin (m + 1 + 1)) ≠ 0 := by simp [Fin.ext_iff]
-  simp [h1, h1.symm]
+/- The action on inner nodes determines the original diagram. Conversely, restriction gives
+a preimage because neither endpoint can be the image of an inner node. -/
+private theorem card_ends (paired : Bool) (hm : paired = true → 0 < m) (k : ℤ) :
+    ((symmetricCrossingDiagrams (m + 1 + 1)).filter fun σ =>
+      (isolatedNodes σ : ℤ) = k ∧ σ 0 = (if paired then Fin.last (m + 1) else 0)).card =
+      symmetricCrossingCount m (k - if paired then 0 else 2) := by
+  rw [symmetricCrossingCount]
+  symm
+  refine card_nbij (extEnds paired) ?_ ?_ ?_
+  · intro τ hτ
+    simp only [mem_coe, mem_filter, mem_symmetric] at hτ ⊢
+    exact ⟨good_extEnds hm hτ.1, by rw [iso_extEnds, hτ.2, sub_add_cancel], extEnds_zero _ _⟩
+  · intro τ _ υ _ h
+    funext i
+    simpa using congrFun h (inn i)
+  · intro σ hσ
+    simp only [mem_coe, mem_filter, mem_symmetric] at hσ
+    obtain ⟨hG, hk, h0⟩ := hσ
+    have hl : σ (Fin.last (m + 1)) = (if paired then 0 else Fin.last (m + 1)) := by
+      rw [← Fin.rev_zero, hG.2.2, h0]
+      cases paired <;> simp
+    have hext : extEnds paired (restrict2 σ) = σ := by
+      funext x
+      rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
+      · exact (extEnds_zero _ _).trans h0.symm
+      · exact (extEnds_last _ _).trans hl.symm
+      rw [extEnds_inn]
+      apply inn_restrict2
+      rw [inner_iff]
+      obtain ⟨hne0, hnel⟩ := (inner_iff _).mp (inner_inn i)
+      have h := hG.1 (inn i)
+      constructor <;> intro he
+      · rw [he, h0] at h
+        cases paired <;> simp [hne0.symm, hnel.symm] at h
+      · rw [he, hl] at h
+        cases paired <;> simp [hne0.symm, hnel.symm] at h
+    refine ⟨restrict2 σ, ?_, hext⟩
+    simp only [mem_coe, mem_filter, mem_symmetric]
+    exact ⟨good_restrict2 hG, by rw [eq_sub_iff_add_eq, ← iso_extEnds, hext, hk]⟩
 
 /- The symmetric diagrams whose first node is isolated. -/
 private theorem card_endsFree (m : ℕ) (k : ℤ) :
     ((symmetricCrossingDiagrams (m + 1 + 1)).filter
       fun σ => (isolatedNodes σ : ℤ) = k ∧ σ 0 = 0).card =
       symmetricCrossingCount m (k - 2) := by
-  rw [symmetricCrossingCount]
-  refine card_bij' (fun σ _ => restrict2 σ) (fun τ _ => extFree2 τ) ?_ ?_ ?_ ?_
-  · intro σ hσ
-    simp only [mem_filter, mem_symmetric] at hσ ⊢
-    obtain ⟨hG, hk, h0⟩ := hσ
-    have hl : σ (Fin.last (m + 1)) = Fin.last (m + 1) := by
-      rw [← Fin.rev_zero, hG.2.2, h0]
-    have hin : ∀ i, 0 < (σ (inn i) : ℕ) ∧ (σ (inn i) : ℕ) < m + 1 := fun i => by
-      rw [inner_iff]
-      refine ⟨fun h => ?_, fun h => ?_⟩
-      · have := hG.1 (inn i); rw [h, h0] at this
-        exact (inner_iff _).mp (inner_inn i) |>.1 this.symm
-      · have := hG.1 (inn i); rw [h, hl] at this
-        exact (inner_iff _).mp (inner_inn i) |>.2 this.symm
-    refine ⟨good_restrict2 hG, ?_⟩
-    have : isolatedNodes σ = isolatedNodes (restrict2 σ) + 2 := by
-      rw [iso_ends, sum_inner_eq hin, h0, hl]; simp; omega
-    rw [← hk, this]; push_cast; ring
-  · intro τ hτ
-    simp only [mem_filter, mem_symmetric] at hτ ⊢
-    refine ⟨good_extFree2 hτ.1, ?_, extFree2_zero τ⟩
-    rw [iso_extFree2]; push_cast; rw [hτ.2]; ring
-  · intro σ hσ
-    simp only [mem_filter, mem_symmetric] at hσ
-    obtain ⟨hG, -, h0⟩ := hσ
-    have hl : σ (Fin.last (m + 1)) = Fin.last (m + 1) := by
-      rw [← Fin.rev_zero, hG.2.2, h0]
-    funext x
-    rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp [h0]
-    · simp [hl]
-    · have hin : 0 < (σ (inn i) : ℕ) ∧ (σ (inn i) : ℕ) < m + 1 := by
-        rw [inner_iff]
-        refine ⟨fun h => ?_, fun h => ?_⟩
-        · have := hG.1 (inn i); rw [h, h0] at this
-          exact (inner_iff _).mp (inner_inn i) |>.1 this.symm
-        · have := hG.1 (inn i); rw [h, hl] at this
-          exact (inner_iff _).mp (inner_inn i) |>.2 this.symm
-      simp only [extFree2_inn]
-      exact inn_restrict2 hin
-  · intro τ _
-    funext i
-    rw [← inn_inj, inn_restrict2 (by rw [extFree2_inn]; exact inner_inn _), extFree2_inn]
+  exact card_ends false (by simp) k
 
 /- The symmetric diagrams whose end nodes are joined by an arc. -/
 private theorem card_endsPair (m : ℕ) (hm : 0 < m) (k : ℤ) :
     ((symmetricCrossingDiagrams (m + 1 + 1)).filter
       fun σ => ((isolatedNodes σ : ℤ) = k ∧ ¬σ 0 = 0) ∧ σ 0 = Fin.last (m + 1)).card =
       symmetricCrossingCount m k := by
-  rw [symmetricCrossingCount]
-  have hne : (Fin.last (m + 1) : Fin (m + 1 + 1)) ≠ 0 := by simp [Fin.ext_iff]
-  refine card_bij' (fun σ _ => restrict2 σ) (fun τ _ => extPair2 τ) ?_ ?_ ?_ ?_
-  · intro σ hσ
-    simp only [mem_filter, mem_symmetric] at hσ ⊢
-    obtain ⟨hG, ⟨hk, -⟩, h0⟩ := hσ
-    have hl : σ (Fin.last (m + 1)) = 0 := by rw [← h0, hG.1]
-    have hin : ∀ i, 0 < (σ (inn i) : ℕ) ∧ (σ (inn i) : ℕ) < m + 1 := fun i => by
-      rw [inner_iff]
-      refine ⟨fun h => ?_, fun h => ?_⟩
-      · have := hG.1 (inn i); rw [h, h0] at this
-        exact (inner_iff _).mp (inner_inn i) |>.2 this.symm
-      · have := hG.1 (inn i); rw [h, hl] at this
-        exact (inner_iff _).mp (inner_inn i) |>.1 this.symm
-    refine ⟨good_restrict2 hG, ?_⟩
-    have : isolatedNodes σ = isolatedNodes (restrict2 σ) := by
-      rw [iso_ends, sum_inner_eq hin, h0, hl]; simp [hne, hne.symm]
-    rw [← hk, this]
-  · intro τ hτ
-    simp only [mem_filter, mem_symmetric] at hτ ⊢
-    refine ⟨good_extPair2 hm hτ.1, ⟨?_, by simp [hne]⟩, extPair2_zero τ⟩
-    rw [iso_extPair2]; exact hτ.2
-  · intro σ hσ
-    simp only [mem_filter, mem_symmetric] at hσ
-    obtain ⟨hG, -, h0⟩ := hσ
-    have hl : σ (Fin.last (m + 1)) = 0 := by rw [← h0, hG.1]
-    funext x
-    rcases cases_ends x with rfl | rfl | ⟨i, rfl⟩
-    · simp [h0]
-    · simp [hl]
-    · have hin : 0 < (σ (inn i) : ℕ) ∧ (σ (inn i) : ℕ) < m + 1 := by
-        rw [inner_iff]
-        refine ⟨fun h => ?_, fun h => ?_⟩
-        · have := hG.1 (inn i); rw [h, h0] at this
-          exact (inner_iff _).mp (inner_inn i) |>.2 this.symm
-        · have := hG.1 (inn i); rw [h, hl] at this
-          exact (inner_iff _).mp (inner_inn i) |>.1 this.symm
-      simp only [extPair2_inn]
-      exact inn_restrict2 hin
-  · intro τ _
-    funext i
-    rw [← inn_inj, inn_restrict2 (by rw [extPair2_inn]; exact inner_inn _), extPair2_inn]
+  have h (x : Fin (m + 1 + 1)) : (¬x = 0 ∧ x = Fin.last (m + 1)) ↔ x = Fin.last (m + 1) := by
+    exact ⟨And.right, fun hx => ⟨by simp [hx, Fin.ext_iff], hx⟩⟩
+  simpa only [and_assoc, h, ↓reduceIte, sub_zero] using card_ends true (fun _ => hm) k
 
 end Ends
 

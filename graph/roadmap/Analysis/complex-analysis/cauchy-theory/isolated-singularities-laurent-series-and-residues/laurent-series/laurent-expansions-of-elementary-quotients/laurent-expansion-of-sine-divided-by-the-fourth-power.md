@@ -17,10 +17,9 @@ Its principal part (the negative-power terms) is $z^{-3}-1/(3!\,z)$. The remaini
 ## Proof depends on
 
 - [Uniqueness of Laurent coefficients](../ext-of-tsum-eq.md): on the punctured unit disc the identity of sums identifies the Laurent coefficients at zero; the sine expansion supplies the formula on the larger domain.
-
-## Expansion
-
-Attach the full complex sine Maclaurin series and its termwise division by the fourth power in chapter 5, “Laurent Series,” Example 1.
+- [Maclaurin series of the complex sine](../../../../../sequences-and-series/trigonometric-and-harmonic-series/maclaurin-series-of-the-complex-sine.md)
+- [Multiplying a sum by a fixed left factor](../../../../../../Topology/infinite-sums/left-multiplication-preserves-sums/multiplying-a-sum-by-a-fixed-left-factor.md)
+- [Sum of a series after removing its initial terms](../../../../../../Topology/infinite-sums/sum-of-a-series-after-removing-its-initial-terms.md)
 
 ## Sources
 

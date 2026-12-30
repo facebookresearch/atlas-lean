@@ -112,7 +112,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [A Spatial Framework for Understanding Population Structure and Admixture](<https://doi.org/10.1371/journal.pgen.1005703>). *PLoS Genetics*.
 - [Length Distribution of Ancestral Tracks under a General Admixture Model and Its Applications in Population History Inference](<https://doi.org/10.1038/srep20048>). *Scientific Reports*.
-- [Admixture, Population Structure, and F -Statistics](<https://doi.org/10.1534/genetics.115.183913>). *Genetics*. Cited on the roadmap: [Donor-edge ancestry under repeated pulses and its constant-rate limit](../admixture-graph-models/admixture-graphs/continuous-gene-flow-as-limits-of-pulse-graphs.md).
+- [Admixture, Population Structure, and F-Statistics](<https://doi.org/10.1534/genetics.115.183913>). *Genetics*. Background for [Exact donor ancestry and its constant-rate limit](../admixture-graph-models/admixture-graphs/donor-weight-eq-and-tendsto.md).
 - [Inference and Analysis of Population Structure Using Genetic Data and Network Theory](<https://doi.org/10.1534/genetics.115.182626>). *Genetics*.
 - [Directional genetic differentiation and relative migration](<https://doi.org/10.1002/ece3.2096>). *Ecology and Evolution*.
 

@@ -135,10 +135,6 @@ private abbrev dot (p : ℕ × ℕ) : GridSegment := (p, p)
 private theorem straight_dot (p : ℕ × ℕ) : Straight (dot p) :=
   ⟨le_rfl, le_rfl, Or.inl rfl⟩
 
-private theorem overlap_comm {σ τ : GridSegment} : Overlap σ τ ↔ Overlap τ σ := by
-  simp only [Overlap]
-  tauto
-
 private theorem overlap_dot_iff (p : ℕ × ℕ) (σ : GridSegment) :
     Overlap (dot p) σ ↔ p ∈ gridPoints σ := by
   simp only [Overlap, gridPoints, Finset.mem_product, Finset.mem_Icc]

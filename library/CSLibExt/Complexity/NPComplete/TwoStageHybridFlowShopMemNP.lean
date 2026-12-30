@@ -10,15 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoStageHybridFlowShopDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.OfFn
 
@@ -28,16 +25,15 @@ import Mathlib.Data.List.OfFn
 The verifier reads one row per job, in input order, with a positive tag, a machine number
 and the two occupied intervals. Tags increase strictly: a lockstep scan of the certificate
 against a shifted copy checks this. Thus the all-pairs scan can skip exactly the diagonal,
-even when several jobs have identical processing times. Endpoints are binary, and checking
-each interval's length uses the SUBSET-SUM verifier with both summands selected.
+even when several jobs have identical processing times. The decoded arithmetic checks
+compare each binary finish time with the sum of the start time and processing time.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoStageHybridFlowShop
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding Decoded FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 /-- `((tag, machine), (start₁, finish₁), (start₂, finish₂))`. -/
 private abbrev Row := (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)
@@ -171,153 +167,61 @@ private theorem check_complete {i : TwoStageHybridFlowShopInstance} (hw : WellFo
     · exact Or.inl (by rw [he])
     · exact Or.inr ⟨fun hm => h₁ j k he (Fin.ext hm), h₂ j k he⟩
 
-/-! ### From decoded rows to bit strings -/
+/-! ### Polynomial-time checks on decoded rows -/
 
-private def readPair (x : List Bool) : ℕ × ℕ :=
-  (decodeNat (firstFrame x), decodeNat (afterFrame x))
-
-private def readRow (x : List Bool) : Row :=
-  (readPair (firstFrame x), readPair (firstFrame (afterFrame x)),
-    readPair (afterFrame (afterFrame x)))
-
-private theorem readPair_eq {x : List Bool} {p : ℕ × ℕ} (h : bitDecode x = some p) :
-    readPair x = p := by
-  obtain ⟨ha, hb⟩ := decode_pair_fields h
-  exact Prod.ext (Option.some.inj ha) (Option.some.inj hb)
-
-private theorem readRow_eq {x : List Bool} {r : Row} (h : bitDecode x = some r) :
-    readRow x = r := by
-  obtain ⟨ha, hbc⟩ := decode_pair_fields h
-  obtain ⟨hb, hc⟩ := decode_pair_fields hbc
-  exact Prod.ext (readPair_eq ha) (Prod.ext (readPair_eq hb) (readPair_eq hc))
-
+-- Executable form of the decoded check for bit-string examples.
 private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := TwoStageHybridFlowShopInstance) q.1).isSome &&
-  (bitDecode (α := List Row) q.2).isSome &&
-  all2 (fun d j r => fits (decodeNat d) (readPair j) (readRow r))
-    (afterFrame q.1) (firstFrame q.1) q.2 &&
-  all2 (fun _ a b => step (readRow a) (readRow b)) []
-    (delimit (bitEncode boundary) ++ q.2) (q.2 ++ delimit (bitEncode boundary)) &&
-  allF (fun w a => allF (fun p b => compatible (readRow p) (readRow b)) a w) q.2 q.2
-
-private theorem append_boundary {w : List Bool} {rs : List Row} (hw : bitDecode w = some rs) :
-    bitDecode (w ++ delimit (bitEncode boundary)) = some (rs ++ [boundary]) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = _ at hw
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
-  have he : w ++ delimit (bitEncode boundary) =
-      ((bs ++ [bitEncode boundary]).map delimit).flatten := by
-    rw [blocks_decode_sound hb]
-    simp
-  rw [he]
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_append, hm]
-  simp [List.mapM_cons, bitDecode_bitEncode]
+  match bitDecode q.1, bitDecode q.2 with
+  | some i, some rs => check i rs
+  | _, _ => false
 
 private theorem verify_eq {x w : List Bool} {i : TwoStageHybridFlowShopInstance} {rs : List Row}
     (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
     verify (x, w) = check i rs := by
-  obtain ⟨hj, hd⟩ := decode_pair_fields hx
-  have hd' : decodeNat (afterFrame x) = i.2 := Option.some.inj hd
-  have hb : bitDecode (delimit (bitEncode boundary) ++ w) = some (boundary :: rs) := by
-    simp [decode_list_delimit, bitDecode_bitEncode, hw]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, check]
-  rw [all2_decode (Q := fits i.2) hj hw (by
-        intro a b j r ha hb
-        rw [hd', readPair_eq ha, readRow_eq hb]),
-      all2_decode (Q := step) hb (append_boundary hw) (by
-        intro a b p q ha hb
-        rw [readRow_eq ha, readRow_eq hb]),
-      allF_decode (Q := fun p => rs.all (compatible p)) hw (by
-        intro a p ha
-        apply allF_decode hw
-        intro b q hb
-        rw [readRow_eq ha, readRow_eq hb])]
-  simp
+  simp [verify, hx, hw]
 
-/-! ### Polynomial running time -/
-
-open Cslib.Complexity in
-private theorem polyDuration {s a e : List Bool → List Bool} (hs : IsPolyTime s)
-    (ha : IsPolyTime a) (he : IsPolyTime e) :
-    IsPolyTime fun x => decide (decodeNat (s x) + decodeNat (a x) = decodeNat (e x)) := by
-  have norm : IsPolyTime fun p => encodeNat (decodeNat p) := by
-    simpa only [← FramedCNF.normalizeNat_eq_encode_decode] using
-      (show IsPolyTime (fun p => FramedCNF.normalizeNat p) from
-        FramedCNF.NormalizeMachine.isPolyTime_normalizeNat)
-  have instanceTime : IsPolyTime fun x =>
-      Karp.encodeSS [decodeNat (s x), decodeNat (a x)] (decodeNat (e x)) := by
-    simp only [Karp.encodeSS, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    exact polyPack (he.comp norm) (polyPack (hs.comp norm) ((ha.comp norm).comp polyDelimit))
-  have h := (polyPair instanceTime (polyConst [true, true])).comp Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext x
-  rw [Bool.eq_iff_iff]
-  simp [Karp.SSVerify.ssCheck_encode, Karp.SSVerify.pick]
-
-private theorem polyFits : IsPolyTime fun x => fits (decodeNat (firstFrame x))
-    (readPair (firstFrame (afterFrame x))) (readRow (afterFrame (afterFrame x))) := by
-  have job := polyAfterFrame.comp polyFirstFrame
-  have row := polyAfterFrame.comp polyAfterFrame
-  have tagMachine := row.comp polyFirstFrame
-  have first := (row.comp polyAfterFrame).comp polyFirstFrame
-  have second := (row.comp polyAfterFrame).comp polyAfterFrame
-  have zero := polyConst []
-  have times := combine Bool.and (polyNatLt zero (job.comp polyFirstFrame))
-    (polyNatLt zero (job.comp polyAfterFrame))
-  have tag := combine Bool.and times (polyNatLt zero (tagMachine.comp polyFirstFrame))
-  have machine := combine Bool.and tag (polyNatLt (tagMachine.comp polyAfterFrame)
-    (polyConst (encodeNat 2)))
-  have h₁ := polyDuration (first.comp polyFirstFrame) (job.comp polyFirstFrame)
-    (first.comp polyAfterFrame)
-  have h₂ := polyDuration (second.comp polyFirstFrame) (job.comp polyAfterFrame)
-    (second.comp polyAfterFrame)
-  have prec := polyNotB (polyNatLt (second.comp polyFirstFrame) (first.comp polyAfterFrame))
-  have due := polyNotB (polyNatLt polyFirstFrame (second.comp polyAfterFrame))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and machine h₁) h₂)
-    prec) due
-
-private theorem polyCompatible : IsPolyTime fun x =>
-    compatible (readRow (firstFrame x)) (readRow (afterFrame x)) := by
-  have disjoint {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-      IsPolyTime fun x => apart (readPair (a x)) (readPair (b x)) :=
-    combine Bool.or (polyNotB (polyNatLt (hb.comp polyFirstFrame) (ha.comp polyAfterFrame)))
-      (polyNotB (polyNatLt (ha.comp polyFirstFrame) (hb.comp polyAfterFrame)))
-  have left := polyFirstFrame.comp polyFirstFrame
-  have right := polyAfterFrame.comp polyFirstFrame
-  have tags := polyNatEq (left.comp polyFirstFrame) (right.comp polyFirstFrame)
-  have machines := polyNatEq (left.comp polyAfterFrame) (right.comp polyAfterFrame)
-  have l := polyFirstFrame.comp polyAfterFrame
-  have r := polyAfterFrame.comp polyAfterFrame
-  exact combine Bool.or tags (combine Bool.and (combine Bool.or (polyNotB machines)
-    (disjoint (l.comp polyFirstFrame) (r.comp polyFirstFrame)))
-    (disjoint (l.comp polyAfterFrame) (r.comp polyAfterFrame)))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have inst := polyDecodable_prod (polyDecodable_list pair) polyDecodable_nat
-  have cert := polyDecodable_list (polyDecodable_prod pair (polyDecodable_prod pair pair))
-  have valid := combine Bool.and (inst _ x) (cert _ w)
-  have localChecks := polyAll2 (P := fun d j r => fits (decodeNat d) (readPair j) (readRow r))
-    polyFits (x.comp polyAfterFrame) (x.comp polyFirstFrame) w
-  have a := ((polyAfterFrame.comp polyFirstFrame).comp polyFirstFrame).comp polyFirstFrame
-  have b := ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame).comp polyFirstFrame
-  have adjacent := polyAll2 (P := fun _ p q => step (readRow p) (readRow q))
-    (combine Bool.or (polyNatEq b (polyConst [])) (polyNatLt a b)) (polyConst [])
-    (polyPack (polyConst (bitEncode boundary)) w)
-    (polyAppend w (polyConst (delimit (bitEncode boundary))))
-  have inner := polyAllF (P := fun p q => compatible (readRow p) (readRow q))
-    polyCompatible polyAfterFrame polyFirstFrame
-  have pairs := polyAllF (P := fun v p => allF (fun a q => compatible (readRow a) (readRow q)) p v)
-    inner w w
-  apply polyFromRaw (combine Bool.and (combine Bool.and (combine Bool.and valid localChecks)
-    adjacent) pairs)
-  rintro ⟨u, v⟩
-  have enc : bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v := rfl
-  simp only [verify, enc, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    Function.comp_apply]
+private theorem checkPoly : DecodedInputTests.Checks
+    (fun z : TwoStageHybridFlowShopInstance × List Row => check z.1 z.2 = true) := by
+  have h : Readable (fun z : TwoStageHybridFlowShopInstance × List Row => z) := .input
+  have jobs : Test (fun z : TwoStageHybridFlowShopInstance × List Row =>
+      List.Forall₂ (fun j r => fits z.1.2 j r = true) z.1.1 z.2) := by
+    apply BusRouting.Reads.zip h.fst.fst h.snd
+    simp only [fits_iff]
+    have row : Readable (fun z : (TwoStageHybridFlowShopInstance × List Row) ×
+        (ℕ × ℕ) × Row => z.2.2) := Readable.input.snd.snd
+    have job : Readable (fun z : (TwoStageHybridFlowShopInstance × List Row) ×
+        (ℕ × ℕ) × Row => z.2.1) := Readable.input.snd.fst
+    have a := row.snd.fst
+    have b := row.snd.snd
+    apply Test.and ((Test.lt (.const 0) job.fst).and (Test.lt (.const 0) job.snd))
+    apply Test.and (Test.lt (.const 0) row.fst.fst)
+    apply Test.and (Test.lt row.fst.snd (.const 2))
+    exact ((Test.eq (a.fst.add job.fst) a.snd).and (Test.eq (b.fst.add job.snd) b.snd)).and
+      ((Test.le a.snd b.fst).and (Test.le b.snd h.fst.snd.lift))
+  have adjacent : Test (fun z : TwoStageHybridFlowShopInstance × List Row =>
+      List.Forall₂ (fun p q => step p q = true) (boundary :: z.2) (z.2 ++ [boundary])) := by
+    apply BusRouting.Reads.zip (BusRouting.Reads.cons (BusRouting.fixed boundary) h.snd)
+      (BusRouting.Reads.snoc h.snd (BusRouting.fixed boundary))
+    simp only [step, Bool.or_eq_true, decide_eq_true_eq]
+    exact Test.or (Test.eq Readable.input.snd.snd.fst.fst (.const 0))
+      (Test.lt Readable.input.snd.fst.fst.fst Readable.input.snd.snd.fst.fst)
+  have pairs : Test (fun z : TwoStageHybridFlowShopInstance × List Row =>
+      ∀ p ∈ z.2, ∀ q ∈ z.2, compatible p q = true) := by
+    apply Test.all h.snd
+    apply Test.all h.snd.lift
+    simp only [compatible_iff]
+    have pq : Readable (fun z : ((TwoStageHybridFlowShopInstance × List Row) × Row) × Row => z) :=
+      .input
+    have p := pq.fst.snd
+    have q := pq.snd
+    apply Test.or (Test.eq p.fst.fst q.fst.fst)
+    apply Test.and
+    · apply Test.imp (Test.eq p.fst.snd q.fst.snd)
+      exact (Test.le p.snd.fst.snd q.snd.fst.fst).or (Test.le q.snd.fst.snd p.snd.fst.fst)
+    · exact (Test.le p.snd.snd.snd q.snd.snd.fst).or (Test.le q.snd.snd.snd p.snd.snd.fst)
+  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Prod.forall,
+    List.forall₂_iff_zip, List.length_cons, List.length_append, List.length_nil,
+    true_and, eq_self] using! (jobs.and adjacent).and pairs
 
 /-! ### Certificate size -/
 
@@ -336,52 +240,39 @@ private theorem certificate_length {x : List Bool} {i : TwoStageHybridFlowShopIn
     simp [m, he]
   have time {a : ℕ} (ha : a ≤ i.2) : a.size ≤ m := (Nat.size_le_size ha).trans hdsize
   have short (r : Row) (hr : r ∈ List.ofFn (entry i μ s t)) :
-      (delimit (bitEncode r)).length ≤ 30 * m + 15 := by
+      (bitEncode r).length ≤ 15 * m + 7 := by
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    have htag : (j.val + 1).size ≤ m := Nat.size_le.mpr
-      (lt_of_le_of_lt (by unfold m; omega) Nat.lt_two_pow_self)
-    have hm : (μ j).val.size ≤ m := Nat.size_le.mpr
-      (lt_of_le_of_lt (by unfold m; omega) Nat.lt_two_pow_self)
+    have htag := size_le_self (j.val + 1)
+    have hm := size_le_self (μ j).val
     have h₁ := time ((hf j).trans (Nat.le_add_right _ _ |>.trans (hd j)))
     have h₂ := time (hd j)
     have hs := time ((Nat.le_add_right _ _).trans ((hf j).trans
       ((Nat.le_add_right _ _).trans (hd j))))
     have ht := time ((Nat.le_add_right _ _).trans (hd j))
-    change (delimit (delimit (bitEncode (j.val + 1, (μ j).val)) ++
-      (delimit (bitEncode (s j, s j + (i.1.get j).1)) ++
-        bitEncode (t j, t j + (i.1.get j).2)))).length ≤ _
-    simp only [length_delimit, List.length_append, BinaryNatEncoding.bitEncode_pair_nat_length]
+    simp only [entry, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    unfold m at *
     omega
-  have bound (rs : List Row) (h : ∀ r ∈ rs, (delimit (bitEncode r)).length ≤ 30 * m + 15) :
-      (bitEncode rs).length ≤ rs.length * (30 * m + 15) := by
-    induction rs with
-    | nil => exact Nat.zero_le _
-    | cons r rs ih =>
-      change (delimit (bitEncode r) ++ bitEncode rs).length ≤ _
-      rw [List.length_append, List.length_cons, Nat.succ_mul, Nat.add_comm]
-      exact Nat.add_le_add (ih fun a ha => h a (List.mem_cons_of_mem _ ha)) (h _ List.mem_cons_self)
-  exact (bound _ short).trans (Nat.mul_le_mul_right _ (by simpa using hn))
+  have bound := length_bitEncode_list_le short
+  rw [List.length_ofFn] at bound
+  exact bound.trans (Nat.mul_le_mul hn (by unfold m; omega))
 
 /-- **TWO-STAGE HYBRID FLOW SHOP belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem twoStageHybridFlowShop_mem_NP :
     twoStageHybridFlowShopDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.X * (Polynomial.C 30 * (Polynomial.X + 1) + Polynomial.C 15),
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := TwoStageHybridFlowShopInstance) x with
-  | none => simp [twoStageHybridFlowShopDec, hx, verify]
-  | some i =>
-    simp only [twoStageHybridFlowShopDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, μ, s, t, h₁, h₂, hf, hd⟩
-      refine ⟨bitEncode (List.ofFn (entry i μ s t)), ?_, ?_⟩
-      · simpa using certificate_length hx μ hf hd
-      · rw [verify_eq hx (bitDecode_bitEncode _)]
-        exact check_complete hw h₁ h₂ hf hd
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [verify, hw] at hv
-      | some rs => exact check_sound ((verify_eq hx hw).symm.trans hv)
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ TwoStageHybridFlowShopFeasible i)
+    (check := fun i rs => check i rs = true) (polyDecodable_prod (polyDecodable_list hp) hn)
+    (polyDecodable_list (polyDecodable_prod hp (polyDecodable_prod hp hp)))
+    (Polynomial.X * (Polynomial.C 30 * (Polynomial.X + 1) + Polynomial.C 15))
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := TwoStageHybridFlowShopInstance) x <;>
+      simp [twoStageHybridFlowShopDec, hx]
+  · rintro x i hx ⟨hw, μ, s, t, h₁, h₂, hf, hd⟩
+    exact ⟨List.ofFn (entry i μ s t), check_complete hw h₁ h₂ hf hd,
+      by simpa using certificate_length hx μ hf hd⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoStageHybridFlowShop

@@ -93,12 +93,6 @@ theorem cubeMul_comm {n : ℕ} (x ξ : Fin n → ({-1, 1} : Set ℤ)) : cubeMul 
   funext j
   exact Subtype.ext (mul_comm _ _)
 
--- Translating by a point of the cube permutes the cube.
-theorem sum_cubeMul {n : ℕ} {M : Type*} [AddCommMonoid M] (x : Fin n → ({-1, 1} : Set ℤ))
-    (g : (Fin n → ({-1, 1} : Set ℤ)) → M) :
-    ∑ ξ, g (cubeMul x ξ) = ∑ ξ, g ξ :=
-  Fintype.sum_bijective (cubeMul x) (Involutive.bijective (cubeMul_cubeMul x)) _ _ fun _ ↦ rfl
-
 instance instIsProbabilityMeasureRademacherDistribution :
     IsProbabilityMeasure rademacherDistribution := by
   rw [rademacherDistribution]

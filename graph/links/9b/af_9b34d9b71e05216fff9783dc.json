@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/constructible-universe/well-order-on-formula-codes.md"}], "id": "af_9b34d9b71e05216fff9783dc", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "FirstOrder.Language.BoundedFormula.card_le", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

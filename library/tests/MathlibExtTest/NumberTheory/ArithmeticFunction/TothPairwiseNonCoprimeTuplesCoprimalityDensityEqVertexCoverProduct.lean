@@ -150,4 +150,12 @@ example : Summable fun p : Nat.Primes => ‖(-(((p : ℕ) : ℂ) ^ (-1 : ℂ)) ^
   simp only [single_edge_factor, sub_sub_cancel_left, pow_two] at h ⊢
   exact h
 
+-- With no edges the empty set is a vertex cover, and all weights sum to `1`.
+example (z : Fin 2 → ℤ) :
+    ∑ S ∈ univ.filter (fun S : Finset (Fin 2) =>
+        ∀ e ∈ (∅ : Finset (Fin 2 × Fin 2)), ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+      (∏ i ∈ S, z i) * ∏ i ∈ univ \ S, (1 - z i) = 1 := by
+  rw [sum_independent_weight_eq_sum_vertex_cover ∅ ∅ (by simp)]
+  simp
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct

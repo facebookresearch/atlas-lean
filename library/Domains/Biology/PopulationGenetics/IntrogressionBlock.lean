@@ -206,6 +206,35 @@ deleterious allele, the migration rates of females and males, and the recombinat
 the block not recombining in males. -/
 noncomputable def xLinkedParameter (xF xM : ℝ) : ℝ := (2 * xF + xM) / 3
 
+/-- **Introgression of a multilocus deleterious block.** For $L \in \mathbb N$, let $P(y,t)$
+be a real fragment frequency for each natural length $y$ and real time $t$. Take real selection
+coefficients $s_F,s_M$, adjacent recombination rates $c_F,c_M$ and migration rates $m_F,m_M$ in
+females and males. The leading-order model requires $L \ge 1$ and, for all $t$ and $1 \le y \le L$,
+
+$$\frac{\partial P(y,t)}{\partial t} = -[s y + c(y-1)] P(y,t)
+  + 2c \sum_{j=y+1}^L P(j,t) + m \mathbf{1}_{y=L}.$$
+
+With no sex-specific trajectories the block is autosomal: $s,c,m$ are the arithmetic means of
+the female and male parameters. With a pair of real trajectories $(P_F,P_M)$ the block is X-linked:
+$s=(2s_F+s_M)/3$, $c=2c_F/3$ (no male recombination) and $m=(2m_F+m_M)/3$. At the same lengths and
+times we require $P_F=2P$ and $P_M=P$, so $P=(P_F+P_M)/3$. Rarity and weak rates motivate the
+approximation; this predicate imposes the equations, not bounds on the rates or frequencies.
+
+Source: ATLAS roadmap, *Introgression of a multilocus deleterious block*, paragraphs
+*Autosomal block* and *X-linked block*, for the two parameter choices and carrier split.
+[C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange
+between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021), iyaa025
+(Model and methods, equations (1) and (3a)–(3b), Table 2)][fraisse2021introgression]
+(not read; unverified). -/
+def IsBlockIntrogression (L : ℕ) (sF sM cF cM mF mM : ℝ) (P : ℝ → ℕ → ℝ)
+    (sexSpecific : Option ((ℝ → ℕ → ℝ) × (ℝ → ℕ → ℝ))) : Prop :=
+  1 ≤ L ∧ match sexSpecific with
+    | none => IsBlockSolution L (autosomalParameter sF sM) (autosomalParameter cF cM)
+        (autosomalParameter mF mM) P
+    | some (PF, PM) => IsBlockSolution L (xLinkedParameter sF sM) (xLinkedParameter cF 0)
+        (xLinkedParameter mF mM) P ∧
+        ∀ t : ℝ, ∀ y ∈ Icc 1 L, PF t y = 2 * P t y ∧ PM t y = P t y
+
 variable {L : ℕ} {s c : ℝ}
 
 private theorem lossRate_pos (hs : 0 < s) (hc : 0 ≤ c) {k : ℕ} (hk : 1 ≤ k) :

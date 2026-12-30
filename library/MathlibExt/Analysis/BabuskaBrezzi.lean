@@ -193,8 +193,16 @@ private theorem exists_solution_estimates (a : V →L[ℝ] V →L[ℝ] ℝ) (b :
       _ = β⁻¹ * (1 + ‖a‖ / α) * ‖f‖ + (‖a‖ / β ^ 2) * (1 + ‖a‖ / α) * ‖g‖ := by ring
   exact ⟨u, p, hsol, hun, hpn'⟩
 
+end Helpers
+
+section OpenMapping
+
+variable {V Q : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
+  [NormedAddCommGroup Q] [NormedSpace ℝ Q] [CompleteSpace Q]
+
 /-- Well-posedness gives a bounded inverse of the block operator
-`(u, p) ↦ (a u + b.flip p, b u)`, by the open mapping theorem. -/
+`(u, p) ↦ (a u + b.flip p, b u)`, by the open mapping theorem. Only the Banach-space
+structure of `V` and `Q` is used. -/
 private theorem exists_norm_le_of_wellPosed (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ)
     (hW : ∀ (f : V →L[ℝ] ℝ) (g : Q →L[ℝ] ℝ), ∃! z : V × Q, IsSolution a b f g z.1 z.2) :
     ∃ C > 0, ∀ (u : V) (p : Q), ‖u‖ ≤ C * max ‖a u + b.flip p‖ ‖b u‖ ∧
@@ -226,7 +234,7 @@ private theorem exists_norm_le_of_wellPosed (a : V →L[ℝ] V →L[ℝ] ℝ) (b
   rw [hz', hAup, Prod.norm_mk, Prod.norm_mk] at hzn
   exact max_le_iff.mp hzn
 
-end Helpers
+end OpenMapping
 
 /-- **Babuška–Brezzi theorem for saddle-point problems.** On real Hilbert spaces `V` and `Q`,
 let `a` and `b` be bounded bilinear forms on `V × V` and `V × Q`. The mixed equations

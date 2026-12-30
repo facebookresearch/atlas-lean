@@ -14,6 +14,7 @@ Normal laws on the line and multivariate normal laws: the distribution function 
 - [Multivariate normal distribution](multivariate-normal-distribution/README.md)
 - [Normal distribution on the real line](normal-distribution-on-the-real-line/README.md)
 - [Translates and affine images of the standard Gaussian](translates-and-affine-images-of-the-standard-gau/README.md)
+- [Adding a constant to a real Gaussian random variable](gaussian-real-add-const.md)
 - [Finite sums of independent centred Gaussian variables](has-law-partial-sum.md)
 - [Series of independent centered Gaussians](exists-tendsto-e-lp-norm-sum-has-law-gau.md)
 - [The conditional mean of a Gaussian signal observed in Gaussian noise](cond-exp-ae-eq-of-affine-add-gaussian-re.md)

@@ -11,7 +11,8 @@ A group $G$ is residually finite if, for each nonidentity element $g$ of $G$, th
 
 ## Proof depends on
 
-None.
+- [Homomorphisms out of a presented group (von Dyck's theorem)](../../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
+- [Free groups of finite rank have solvable word problem](../../../free-groups/reduced-words-and-normal-forms/word-problem-for-free-groups.md), for deciding equality in the free group
 
 ## Sources
 

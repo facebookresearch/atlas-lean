@@ -49,16 +49,14 @@ noncomputable def defaultProbability {Ω : Type*} [MeasurableSpace Ω] (μ : Mea
   μ.real D
 
 /-- Factorization step (FI16.T04): on a probability space, for a measurable default event `D`
-with `μ D ≠ 0` and `EAD * LGD` and `LGD` integrable on `D`, when exposure at default is the
+with `μ D ≠ 0`, when exposure at default is the
 constant `ead` on the default event, expected loss factors as PD times the conditional
 expectation of LGD times `ead`. This is the separately stated factorization
 assumption: EAD constant on `D` (no independence of LGD from anything is used). -/
 theorem expectedLoss_eq_defaultProbability_mul_condExpectedLGD_mul_ead
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {D : Set Ω} (hD : MeasurableSet D) (hμD : μ D ≠ 0)
-    {EAD LGD : Ω → ℝ} {ead : ℝ} (hEAD : ∀ ω ∈ D, EAD ω = ead)
-    (hInt : IntegrableOn (fun ω => EAD ω * LGD ω) D μ)
-    (hIntLGD : IntegrableOn LGD D μ) :
+    {EAD LGD : Ω → ℝ} {ead : ℝ} (hEAD : ∀ ω ∈ D, EAD ω = ead) :
     expectedLoss μ D EAD LGD =
       defaultProbability μ D * (∫ ω, LGD ω ∂(ProbabilityTheory.cond μ D)) * ead := by
   unfold expectedLoss defaultProbability
@@ -80,19 +78,17 @@ theorem expectedLoss_eq_defaultProbability_mul_condExpectedLGD_mul_ead
     _ = μ.real D * (((μ D)⁻¹).toReal * (∫ ω in D, LGD ω ∂μ)) * ead := by ring
 
 /-- PD x LGD x EAD (FI16.T04): on a probability space, for a measurable default event `D`
-with `μ D ≠ 0` and `EAD * LGD` and `LGD` integrable on `D`, when exposure at default is the
+with `μ D ≠ 0`, when exposure at default is the
 constant `ead` on `D` and loss-given-default is the constant `lgd` on `D`, expected loss
 reduces to PD * LGD * EAD. -/
 theorem expectedLoss_eq_pd_mul_lgd_mul_ead
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {D : Set Ω} (hD : MeasurableSet D) (hμD : μ D ≠ 0)
     {EAD LGD : Ω → ℝ} {ead lgd : ℝ} (hEAD : ∀ ω ∈ D, EAD ω = ead)
-    (hLGD : ∀ ω ∈ D, LGD ω = lgd)
-    (hInt : IntegrableOn (fun ω => EAD ω * LGD ω) D μ)
-    (hIntLGD : IntegrableOn LGD D μ) :
+    (hLGD : ∀ ω ∈ D, LGD ω = lgd) :
     expectedLoss μ D EAD LGD = defaultProbability μ D * lgd * ead := by
   have hstep :=
-    expectedLoss_eq_defaultProbability_mul_condExpectedLGD_mul_ead μ hD hμD hEAD hInt hIntLGD
+    expectedLoss_eq_defaultProbability_mul_condExpectedLGD_mul_ead μ hD hμD (LGD := LGD) hEAD
   rw [hstep]
   have hcondLGD : (∫ ω, LGD ω ∂(ProbabilityTheory.cond μ D)) = lgd := by
     have htop : μ D ≠ ⊤ := measure_ne_top μ D

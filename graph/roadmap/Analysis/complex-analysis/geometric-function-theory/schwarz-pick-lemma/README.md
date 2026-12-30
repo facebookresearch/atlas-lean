@@ -1,4 +1,5 @@
 # Schwarz–Pick lemma
+- [Second derivatives of normalized Herglotz integrals](second-derivative-disk-for-two-point-schur-data.md)
 
 - [Higher-order Schwarz bound on the complex unit ball](schwarz-bound-from-vanishing-jets-on-the-complex-unit-ball.md)
 - [Schwarz–Pick lemma](schwarz-pick.md)

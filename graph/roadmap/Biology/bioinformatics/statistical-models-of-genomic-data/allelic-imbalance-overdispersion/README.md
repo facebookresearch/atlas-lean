@@ -32,7 +32,7 @@ Calibration of allelic imbalance estimates from RNA sequencing against technical
 - [Art Q strict Anti On](art-q-strict-anti-on.md)
 - [Art Q inv pow ten](art-q-inv-pow-ten.md)
 - [Thirty lt art Q iff](thirty-lt-art-q-iff.md)
-- [Sample Art Q gt thirty iff](sample-art-q-gt-thirty-iff.md)
+- [When the sample ArtQ score exceeds 30](sample-art-q-gt-thirty-iff.md)
 - [Has Law null Count](has-law-null-count.md)
 - [Null Count Law mass](null-count-law-mass.md)
 - [Null Count Law symm](null-count-law-symm.md)

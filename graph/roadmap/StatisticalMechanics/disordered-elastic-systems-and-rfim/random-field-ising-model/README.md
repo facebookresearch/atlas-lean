@@ -6,6 +6,7 @@ Ferromagnetic Ising spins on integer lattices coupled to i.i.d. quenched random 
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md)
 - [Aizenman–Wehr free-energy fluctuation lower bound](aizenman-wehr-free-energy-fluctuation-bound.md)
 - [Aizenman–Wehr uniqueness of Gibbs states in two dimensions](aizenman-wehr-uniqueness-in-two-dimensions.md)
+- [Flipping the spins and the random fields on a finite set](flipping-spins-and-random-fields-on-a-set.md)
 
 ## Ground states in three dimensions
 

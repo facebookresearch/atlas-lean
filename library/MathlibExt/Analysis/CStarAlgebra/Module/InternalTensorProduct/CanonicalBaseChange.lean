@@ -169,19 +169,6 @@ private theorem canonicalFunction_norm_le
       NonUnitalStarAlgHom.norm_apply_le g _
     _ = ‖x‖ ^ 2 := CStarModule.norm_rightInner_self (B := A) x
 
-private theorem canonicalFunction_add
-    (hF : IsModel ((AdjointableOperator.leftRegular (B := B)).comp g) pure)
-    (x y : E) :
-    canonicalFunction g pure (x + y) =
-      canonicalFunction g pure x + canonicalFunction g pure y := by
-  have ht : Tendsto (fun u : B => pure (x + y) u)
-      (CStarAlgebra.approximateUnit B)
-      (𝓝 (canonicalFunction g pure x + canonicalFunction g pure y)) := by
-    refine ((canonicalFunction_tendsto hF x).add
-      (canonicalFunction_tendsto hF y)).congr' ?_
-    exact Eventually.of_forall fun u => (hF.1 x y u).symm
-  exact tendsto_nhds_unique (canonicalFunction_tendsto hF (x + y)) ht
-
 private theorem canonicalFunction_smul
     (hF : IsModel ((AdjointableOperator.leftRegular (B := B)).comp g) pure)
     (c : ℂ) (x : E) :

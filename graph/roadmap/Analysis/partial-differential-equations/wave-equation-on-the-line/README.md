@@ -2,14 +2,23 @@
 
 The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\mathbb{R}$: classical solutions, d'Alembert's formula with its existence and uniqueness, Duhamel's formula for the forced equation $u_{tt} = u_{xx} + h$, and the variable-speed equation $u_{tt} = c\, \partial_x (c\, u_x)$ solved along the flow of $c(x)\, \partial_x$.
 
+## Solitary waves of semilinear equations
+
+- [Decaying travelling waves for two cubic wave equations](decaying-travelling-waves-for-two-cubic-equations.md)
+
+## Linear wave equations
+
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [Energy conservation for a half-line wave with an imaginary boundary coefficient](energy-conservation-for-a-wave-with-imaginary-boundary-law.md)
+- [Wave speed and directional energies from three frames](wave-speed-and-directional-energies-from-three-frames.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Neumann reflection of sine displacement on a half-line](neumann-reflection-of-sine-displacement-on-a-half-line.md)
 - [Reflected profiles for a Robin half-line wave](reflected-profiles-for-a-robin-half-line-wave.md)
 - [Time integration exchanges displacement and velocity data for a line wave](time-integration-exchanges-the-two-wave-data.md)
+- [Where wave data on a parabolic arc determine the solution](determination-region-for-wave-data-on-a-parabolic-arc.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Whole-line wave driven by an exponentially decaying cosine profile](wave-response-to-an-exponentially-decaying-drive.md)
+- [A speed-three wave with rational forcing and local Cauchy data](rational-forcing-and-local-data-for-a-speed-three-wave.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
 ## Nonlinear waves
@@ -22,6 +31,10 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Wave Energy](../riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-energy.md)
 - [Duhamel's formula (variation of constants)](../../ordinary-differential-equations/duhamel-variation-of-constants.md): the same principle for linear ordinary differential equations.
 - [The travelling wave $A \cos(kx - ckt)$ solves the wave equation](../../../Physics/waves-and-acoustics/travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md)
+
+## Explicit forcing terms
+
+- [Forced Cauchy problems](forced-cauchy-problems/README.md)
 
 ## Sources
 

@@ -15,3 +15,5 @@
 - [Equivalence of the isogeny path and endomorphism ring problems](path-endring-equivalence.md)
 - [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
 - [Collisions and preimages of the endpoint walk give isogenies between supersingular curves](cgl-endpoint-collisions-and-preimages-give-isogenies.md)
+- [Step labelings for the Charles–Goren–Lauter walk](cgl-step-labelings.md) — Assigns digits to first edges and to continuations after excluding the reverse edge.
+- [Digits encode admissible nonbacktracking CGL walks](cgl-digits-and-nonbacktracking-walks.md) — Gives the bijection between fixed-length digit words and admissible edge walks.

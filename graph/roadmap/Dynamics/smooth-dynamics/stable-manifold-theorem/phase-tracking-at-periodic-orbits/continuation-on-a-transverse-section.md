@@ -23,7 +23,7 @@ Thus $x_0(\lambda)$ lies on a periodic orbit of the perturbed field. The return 
 
 - [Smooth dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): include the parameter as a state variable with $\dot\lambda=0$.
 - [Return time to a transversal hypersurface](../../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
-- [Implicit function theorem on open product neighbourhoods](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/exists-unique-implicit-graph.md)
+- [Implicit function theorem on open product neighbourhoods](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

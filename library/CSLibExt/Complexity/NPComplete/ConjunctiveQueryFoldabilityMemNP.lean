@@ -10,14 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ConjunctiveQueryFoldabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Conjunctive query foldability belongs to NP
@@ -33,11 +31,11 @@ of its argument, so the nested list scans need not canonicalise their inputs.
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryFoldability
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
+open DecodedInputTests
+open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
 
 private abbrev Input := ConjunctiveQueryFoldabilityInstance
 private abbrev Term := ℕ × ℕ
@@ -131,7 +129,7 @@ private theorem trace_complete {i : Input} (hw : WellFormed i) {σ : ℕ → Ter
 
 /-! ## Size on arbitrary decodable inputs -/
 
-private theorem trace_bound {i : Input} {x : Bits} (hx : bitDecode x = some i)
+private theorem trace_bound {i : Input} {x : List Bool} (hx : bitDecode x = some i)
     (hw : WellFormed i) {σ : ℕ → Term}
     (hσ : ∀ k < i.2.2.2.1, IsTerm i.1 i.2.2.1 i.2.2.2.1 (σ k)) :
     (bitEncode (traceTable i σ)).length ≤ x.length * (6 * x.length + 39) := by
@@ -141,7 +139,7 @@ private theorem trace_bound {i : Input} {x : Bits} (hx : bitDecode x = some i)
   obtain ⟨hy, h₄⟩ := decode_pair_fields h₃
   obtain ⟨hq, _⟩ := decode_pair_fields h₄
   obtain ⟨_, ha⟩ := decode_pair_fields hq
-  have len (s : Bits) : (firstFrame s).length ≤ s.length := by
+  have len (s : List Bool) : (firstFrame s).length ≤ s.length := by
     have := length_frames s
     omega
   have l₁ := length_afterFrame_le x
@@ -153,13 +151,10 @@ private theorem trace_bound {i : Input} {x : Bits} (hx : bitDecode x = some i)
     exact (sum_le_of_decode (fun a : Atom => a.2.length)
       (fun _ _ h => decoded_snd_list_length_le h) ha).trans
         ((length_afterFrame_le _).trans ((len _).trans l₄))
-  have bound {s : Bits} {n : ℕ} (h : bitDecode s = some n) (hs : s.length ≤ x.length) :
+  have bound {s : List Bool} {n : ℕ} (h : bitDecode s = some n) (hs : s.length ≤ x.length) :
       n.size ≤ x.length + 1 := by
-    have e : decodeNat s = n := Option.some.inj h
-    have hn := Cslib.Complexity.FramedCNF.length_normalizeNat_le s
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, e,
-      BinaryNatEncoding.length_encodeNat] at hn
-    exact hn.trans (Nat.succ_le_succ hs)
+    rw [← (Option.some.inj h : decodeNat s = n)]
+    exact (size_decodeNat_le s).trans (Nat.succ_le_succ hs)
   have term {u : Term} (hu : IsTerm i.1 i.2.2.1 i.2.2.2.1 u) :
       (bitEncode u).length ≤ x.length + 6 := by
     have htag : u.1.size ≤ 2 := Nat.size_le.mpr (by unfold IsTerm at hu; omega)
@@ -170,289 +165,120 @@ private theorem trace_bound {i : Input} {x : Bits} (hx : bitDecode x = some i)
       · exact (Nat.size_le_size h.2.le).trans (bound hy ((len _).trans l₃))
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
-  have sizes : ∀ p ∈ traceTable i σ, (delimit (bitEncode p)).length ≤ 6 * x.length + 39 := by
+  have sizes : ∀ p ∈ traceTable i σ, (bitEncode p).length ≤ 3 * x.length + 19 := by
     intro p hp
     have hs := term ((trace_valid hw hσ p hp).1)
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hp
     obtain ⟨a, ha', hu'⟩ := List.mem_flatMap.mp hu
     have hu := term (((hw.2.1.2 a ha').2.2 u hu').1)
-    change (bitEncode (subst σ u)).length ≤ _ at hs
-    change (delimit (delimit (bitEncode u) ++ bitEncode (subst σ u))).length ≤ _
-    rw [length_delimit, List.length_append, length_delimit]
+    rw [length_bitEncode_prod]
+    dsimp only at hs ⊢
     omega
-  refine le_trans ?_ (Nat.mul_le_mul_right (6 * x.length + 39) count)
-  generalize traceTable i σ = t at sizes ⊢
-  induction t with
-  | nil => exact Nat.zero_le _
-  | cons p t ih =>
-    change (delimit (bitEncode p) ++ bitEncode t).length ≤ _
-    rw [List.length_append, List.length_cons, Nat.succ_mul, Nat.add_comm (t.length * _)]
-    exact Nat.add_le_add (sizes p (by simp)) (ih fun q hq => sizes q (by simp [hq]))
+  refine (length_encode_list_le _ _ sizes).trans ?_
+  exact Nat.mul_le_mul count (by omega)
 
-/-! ## Polynomial tests under nested quantifiers
-
-The context `X` contains the original input and the currently bound variables. Quantifying over
-one list extends it to `X × A`; comparing two argument lists extends it to `X × A × B`.
--/
+/-! ## Polynomial-time checks on queries and table entries -/
 
 section Tests
 
-variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
+variable {X : Type} [BitstringEncoding X]
 
-private def Reads (f : X → A) : Prop :=
-  ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → bitDecode (r s) = some (f x)
+private theorem checksTermEq {f g : X → Term} (hf : Reads f) (hg : Reads g) :
+    Checks (fun x => f x = g x) := by
+  simp only [Prod.ext_iff]
+  exact (Checks.eq hf.fst hg.fst).and (Checks.eq hf.snd hg.snd)
 
-private def Tests (P : X → Prop) : Prop :=
-  ∃ r : Bits → Bool, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → (r s = true ↔ P x)
+private theorem checksTerm {i : X → Input} {u : X → Term} (hi : Reads i) (hu : Reads u) :
+    Checks (fun x => IsTerm (i x).1 (i x).2.2.1 (i x).2.2.2.1 (u x)) := by
+  unfold IsTerm
+  apply Checks.or ((Checks.eq hu.fst (Reads.const 0)).and (Checks.lt hu.snd hi.fst))
+  apply Checks.or ((Checks.eq hu.fst (Reads.const 1)).and (Checks.lt hu.snd hi.snd.snd.fst))
+  exact (Checks.eq hu.fst (Reads.const 2)).and (Checks.lt hu.snd hi.snd.snd.snd.fst)
 
-private theorem contextReads : Reads (fun x : X => x) :=
-  ⟨id, ⟨Turing.idComputableInPolyTime _⟩, fun _ _ h => h⟩
-
-private theorem Reads.left {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).1) := by
-  obtain ⟨r, hr, e⟩ := hf
-  exact ⟨_, hr.comp polyFirstFrame, fun s x h => (decode_pair_fields (e s x h)).1⟩
-
-private theorem Reads.right {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).2) := by
-  obtain ⟨r, hr, e⟩ := hf
-  exact ⟨_, hr.comp polyAfterFrame, fun s x h => (decode_pair_fields (e s x h)).2⟩
-
-private theorem Reads.under {f : X → A} (hf : Reads f) : Reads (fun x : X × B => f x.1) := by
-  obtain ⟨r, hr, e⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hr, fun _ _ h => e _ _ (decode_pair_fields h).1⟩
-
-private theorem Tests.congr {P Q : X → Prop} (hp : Tests P) (e : ∀ x, P x ↔ Q x) : Tests Q := by
-  rwa [show Q = P from funext fun x => propext (e x).symm]
-
-private theorem Tests.both {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun x => P x ∧ Q x) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, combine Bool.and hp hq, fun s x h => by simp [ep s x h, eq s x h]⟩
-
-private theorem Tests.either {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun x => P x ∨ Q x) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, combine Bool.or hp hq, fun s x h => by simp [ep s x h, eq s x h]⟩
-
-private theorem Tests.implies {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun x => P x → Q x) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  refine ⟨_, combine (fun a b => !a || b) hp hq, fun s x h => ?_⟩
-  simp only [← ep s x h, ← eq s x h]
-  cases p s <;> simp
-
-private theorem Reads.natEq {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x = g x) := by
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨t, ht, et⟩ := hg
-  refine ⟨_, polyNatEq hr ht, fun s x h => ?_⟩
-  rw [decide_eq_true_eq, show decodeNat (r s) = f x from Option.some.inj (er s x h),
-    show decodeNat (t s) = g x from Option.some.inj (et s x h)]
-
-private theorem Reads.lt {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x < g x) := by
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨t, ht, et⟩ := hg
-  refine ⟨_, polyNatLt hr ht, fun s x h => ?_⟩
-  rw [decide_eq_true_eq, show decodeNat (r s) = f x from Option.some.inj (er s x h),
-    show decodeNat (t s) = g x from Option.some.inj (et s x h)]
-
-private theorem Reads.tag {f : X → ℕ} (hf : Reads f) (k : ℕ) : Tests (fun x => f x = k) :=
-  hf.natEq ⟨_, polyConst (bitEncode k), fun _ _ _ => bitDecode_bitEncode k⟩
-
-private theorem Reads.termEq {f g : X → Term} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x = g x) :=
-  ((hf.left.natEq hg.left).both (hf.right.natEq hg.right)).congr fun _ => Prod.ext_iff.symm
-
-private theorem Reads.count {f : X → List A} {g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => (f x).length = g x) := by
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨t, ht, et⟩ := hg
-  refine ⟨_, polyFrameCountEq ht hr, fun s x h => ?_⟩
-  rw [frameCountEq_decode (er s x h), decide_eq_true_eq,
-    show decodeNat (t s) = g x from Option.some.inj (et s x h)]
-
-private theorem Reads.every {f : X → List A} {P : X → A → Prop} (hf : Reads f)
-    (hp : Tests (fun z : X × A => P z.1 z.2)) : Tests (fun x => ∀ a ∈ f x, P x a) := by
-  classical
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨p, hp, ep⟩ := hp
-  have hid : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime _⟩
-  refine ⟨_, polyAllF (P := fun c b => p (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp hp) hid hr, fun s x h => ?_⟩
-  rw [allF_decode (er s x h) (Q := fun a => decide (P x a)) ?_]
-  · simp
-  · intro b a hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact ep _ (x, a) (by simp [bitDecode_prod_eq, undelimit_delimit, h, hb])
-
-private theorem Reads.someMem {f : X → List A} {P : X → A → Prop} (hf : Reads f)
-    (hp : Tests (fun z : X × A => P z.1 z.2)) : Tests (fun x => ∃ a ∈ f x, P x a) := by
-  classical
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨p, hp, ep⟩ := hp
-  have hid : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime _⟩
-  refine ⟨_, polyAnyF (P := fun c b => p (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp hp) hid hr, fun s x h => ?_⟩
-  rw [anyF_decode (er s x h) (Q := fun a => decide (P x a)) ?_]
-  · simp
-  · intro b a hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact ep _ (x, a) (by simp [bitDecode_prod_eq, undelimit_delimit, h, hb])
-
-private theorem Reads.along {f : X → List A} {g : X → List B} {P : X → A → B → Prop}
-    (hf : Reads f) (hg : Reads g) (hp : Tests (fun z : X × A × B => P z.1 z.2.1 z.2.2)) :
-    Tests (fun x => List.Forall₂ (P x) (f x) (g x)) := by
-  classical
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨t, ht, et⟩ := hg
-  obtain ⟨p, hp, ep⟩ := hp
-  have hid : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime _⟩
-  refine ⟨_, polyAll2 (P := fun c a b => p (delimit c ++ (delimit a ++ b)))
-    ((polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame)
-      (polyAfterFrame.comp polyAfterFrame))).comp hp) hid hr ht, fun s x h => ?_⟩
-  rw [all2_decode (er s x h) (et s x h) (Q := fun a b => decide (P x a b)) ?_]
-  · simp [List.forall₂_iff_zip, Prod.forall]
-  · intro u v a b hu hv
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact ep _ (x, a, b) (by simp [bitDecode_prod_eq, undelimit_delimit, h, hu, hv])
-
-/-! ## Applying the tests to queries and table entries -/
-
-private theorem Reads.arity {r : X → List (ℕ × List (List ℕ))} {a : X → Atom}
-    (hr : Reads r) (ha : Reads a) : Tests (fun x => (a x).1 < (r x).length ∧
-      (a x).2.length = ((r x).getD (a x).1 (0, [])).1) := by
-  obtain ⟨rels, hrels, er⟩ := hr
-  obtain ⟨idx, hidx, ej⟩ := ha.left
-  obtain ⟨args, hargs, ea⟩ := ha.right
-  refine ⟨_, combine Bool.and (polyFrameLt hidx hrels)
-    (polyFrameCountEq ((polyFrameAt hidx hrels).comp polyFirstFrame) hargs), fun s x h => ?_⟩
-  have e : decodeNat (idx s) = (a x).1 := Option.some.inj (ej s x h)
-  simp only [Bool.and_eq_true, frameLt_decode (er s x h), frameCountEq_decode (ea s x h),
-    decide_eq_true_eq, Function.comp_apply, ← e]
-  apply and_congr_right
-  intro hlt
-  rw [List.getD_eq_getElem _ _ hlt]
-  have hd := (decode_pair_fields (frameAt_decode (er s x h) hlt)).1
-  rw [show decodeNat (firstFrame (frameAt (idx s) (rels s))) = _ from Option.some.inj hd]
-  rfl
-
-private theorem Reads.term {i : X → Input} {u : X → Term} (hi : Reads i) (hu : Reads u) :
-    Tests (fun x => IsTerm (i x).1 (i x).2.2.1 (i x).2.2.2.1 (u x)) :=
-  ((hu.left.tag 0).both (hu.right.lt hi.left)).either
-    (((hu.left.tag 1).both (hu.right.lt hi.right.right.left)).either
-      ((hu.left.tag 2).both (hu.right.lt hi.right.right.right.left)))
-
-private theorem Reads.query {i : X → Input} {q : X → ConjunctiveQuery}
+private theorem checksQuery {i : X → Input} {q : X → ConjunctiveQuery}
     (hi : Reads i) (hq : Reads q) :
-    Tests (fun x => IsQuery (i x).1 (i x).2.1 (i x).2.2.1 (i x).2.2.2.1 (q x)) := by
+    Checks (fun x => IsQuery (i x).1 (i x).2.1 (i x).2.2.1 (i x).2.2.2.1 (q x)) := by
   unfold IsQuery
-  refine Tests.both (hq.left.every ?_) (hq.right.every ?_)
-  · exact contextReads.right.lt hi.right.right.left.under
-  · simp only [← and_assoc]
-    refine Tests.both (hi.right.left.under.arity contextReads.right)
-      (contextReads.right.right.every ?_)
-    refine Tests.both (hi.under.under.term contextReads.right)
-      ((contextReads.right.left.tag 1).implies ?_)
-    exact (hq.left.under.under.someMem (P := fun z k => z.2.2 = k)
-      (contextReads.left.right.right.natEq contextReads.right)).congr fun _ => by simp
+  apply Checks.and (Checks.all hq.fst (Checks.lt Reads.self.snd hi.snd.snd.fst.lift))
+  apply Checks.all hq.snd
+  have ha := (Reads.self (α := X × Atom)).snd
+  have hr := hi.snd.fst.lift (γ := Atom)
+  apply Checks.and (Decoded.Reads.ltLen ha.fst hr)
+  apply Checks.and (Checks.lengthEq ha.snd (Decoded.Reads.getD hr ha.fst (0, [])).left)
+  apply Checks.all ha.snd
+  apply Checks.and (checksTerm hi.lift.lift Reads.self.snd)
+  exact (Checks.eq Reads.self.snd.fst (Reads.const 1)).imp
+    (Checks.mem Reads.self.snd.snd hq.fst.lift.lift)
 
-private theorem Reads.wellFormed {i : X → Input} (hi : Reads i) :
-    Tests (fun x => WellFormed (i x)) := by
+private theorem checksWellFormed {i : X → Input} (hi : Reads i) :
+    Checks (fun x => WellFormed (i x)) := by
   unfold WellFormed
-  refine Tests.both (hi.right.left.every ?_) ((hi.query hi.right.right.right.right.left).both
-    (hi.query hi.right.right.right.right.right))
-  refine contextReads.right.right.every (Tests.both
-    (contextReads.right.count contextReads.left.right.left) (contextReads.right.every ?_))
-  exact contextReads.right.lt hi.left.under.under.under
+  apply Checks.and
+  · apply Checks.all hi.snd.fst
+    apply Checks.all Reads.self.snd.snd
+    apply Checks.and (Checks.lengthEq Reads.self.snd Reads.self.fst.snd.fst)
+    exact Checks.all Reads.self.snd (Checks.lt Reads.self.snd hi.fst.lift.lift.lift)
+  exact (checksQuery hi hi.snd.snd.snd.snd.fst).and (checksQuery hi hi.snd.snd.snd.snd.snd)
 
-private theorem Reads.valid {i : X → Input} {t : X → Table} (hi : Reads i) (ht : Reads t) :
-    Tests (fun x => Valid (i x) (t x)) := by
+private theorem checksValid {i : X → Input} {t : X → Table} (hi : Reads i) (ht : Reads t) :
+    Checks (fun x => Valid (i x) (t x)) := by
   unfold Valid
-  refine ht.every (Tests.both (hi.under.term contextReads.right.right) (ht.under.every ?_))
-  exact (contextReads.left.right.left.termEq contextReads.right.left).implies
-    (contextReads.left.right.right.termEq contextReads.right.right)
+  apply Checks.all ht
+  apply Checks.and (checksTerm hi.lift Reads.self.snd.snd)
+  apply Checks.all ht.lift
+  exact (checksTermEq Reads.self.fst.snd.fst Reads.self.snd.fst).imp
+    (checksTermEq Reads.self.fst.snd.snd Reads.self.snd.snd)
 
-private theorem Reads.sends {t : X → Table} {a b : X → Atom} (ht : Reads t) (ha : Reads a)
-    (hb : Reads b) : Tests (fun x => Sends (t x) (a x) (b x)) := by
+private theorem checksSends {t : X → Table} {a b : X → Atom} (ht : Reads t) (ha : Reads a)
+    (hb : Reads b) : Checks (fun x => Sends (t x) (a x) (b x)) := by
   unfold Sends
-  refine Tests.both (ha.left.natEq hb.left) (ha.right.along hb.right ?_)
-  refine Tests.both ((contextReads.right.left.left.tag 2).either
-    (contextReads.right.left.termEq contextReads.right.right)) ?_
-  refine (ht.under.someMem (P := fun z p => z.2.1 = p.1 ∧ z.2.2 = p.2)
-    ((contextReads.left.right.left.termEq contextReads.right.left).both
-      (contextReads.left.right.right.termEq contextReads.right.right))).congr ?_
-  intro z
-  simp only [← Prod.ext_iff, Prod.mk.eta]
-  simp
+  apply Checks.and (Checks.eq ha.fst hb.fst)
+  apply BusRouting.Reads.zip ha.snd hb.snd
+  apply Checks.and ((Checks.eq Reads.self.snd.fst.fst (Reads.const 2)).or
+    (checksTermEq Reads.self.snd.fst Reads.self.snd.snd))
+  have h := Checks.any (p := fun z p => z.2.1 = p.1 ∧ z.2.2 = p.2)
+    (ht.lift (γ := Term × Term))
+    ((checksTermEq Reads.self.fst.snd.fst Reads.self.snd.fst).and
+      (checksTermEq Reads.self.fst.snd.snd Reads.self.snd.snd))
+  simpa [← Prod.ext_iff] using h
 
 end Tests
 
-private theorem testAcceptance : Tests (fun z : Input × Table => Accepts z.1 z.2) := by
-  have hi := (contextReads (X := Input × Table)).left
-  have ht := (contextReads (X := Input × Table)).right
-  have ha := hi.right.right.right.right.left
-  have hb := hi.right.right.right.right.right
+private theorem testAcceptance : Checks (fun z : Input × Table => Accepts z.1 z.2) := by
+  have hi := (Reads.self (α := Input × Table)).fst
+  have ht := (Reads.self (α := Input × Table)).snd
+  have ha := hi.snd.snd.snd.snd.fst
+  have hb := hi.snd.snd.snd.snd.snd
   unfold Accepts
-  refine hi.wellFormed.both ((hi.valid ht).both (Tests.both ?_
-    (Tests.both (ha.right.every (hb.right.under.someMem ?_))
-      (hb.right.every (ha.right.under.someMem ?_)))))
+  apply Checks.and (checksWellFormed hi)
+  apply Checks.and (checksValid hi ht)
+  apply Checks.and
   · rw [← List.forall₂_eq_eq_eq (α := ℕ)]
-    exact ha.left.along hb.left (contextReads.right.left.natEq contextReads.right.right)
-  · exact ht.under.under.sends contextReads.left.right contextReads.right
-  · exact ht.under.under.sends contextReads.right contextReads.left.right
-
-/-! ## Verifying the pair of raw bit strings -/
-
-private theorem verifier_exists :
-    ∃ v : Bits × Bits → Bool, IsPolyTime v ∧ ∀ x w, v (x, w) = true ↔
-      ∃ i t, bitDecode x = some i ∧ bitDecode w = some t ∧ Accepts i t := by
-  obtain ⟨test, ht, et⟩ := testAcceptance
-  have dec : PolyDecodable (Input × Table) := by
-    unfold Input Table ConjunctiveQueryFoldabilityInstance ConjunctiveQuery Term
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  let run (s : Bits) := (bitDecode (α := Input × Table) s).isSome && test s
-  have hrun : IsPolyTime run := combine Bool.and (dec id ⟨Turing.idComputableInPolyTime _⟩) ht
-  refine ⟨fun q => run (delimit q.1 ++ q.2), ?_, fun x w => ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hpack := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-    refine polyFromRaw (hpack.comp hrun) fun ⟨x, w⟩ => ?_
-    change run (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-    rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
-  · have pair : bitDecode (α := Input × Table) (delimit x ++ w) =
-        (bitDecode x).bind fun i => (bitDecode w).map fun t => (i, t) := by
-      rw [bitDecode_prod_eq, undelimit_delimit]
-      rfl
-    cases hx : bitDecode (α := Input) x with
-    | none => simp [run, pair, hx]
-    | some i =>
-      cases hw : bitDecode (α := Table) w with
-      | none => simp [run, pair, hx, hw]
-      | some t =>
-        have e := et (delimit x ++ w) (i, t) (by rw [pair, hx, hw]; rfl)
-        simp [run, pair, hx, hw, e]
+    apply BusRouting.Reads.zip ha.fst hb.fst
+    exact Checks.eq Reads.self.snd.fst Reads.self.snd.snd
+  apply Checks.and
+  · apply Checks.all ha.snd
+    apply Checks.any hb.snd.lift
+    exact checksSends ht.lift.lift Reads.self.fst.snd Reads.self.snd
+  · apply Checks.all hb.snd
+    apply Checks.any ha.snd.lift
+    exact checksSends ht.lift.lift Reads.self.snd Reads.self.fst.snd
 
 /-- **CONJUNCTIVE QUERY FOLDABILITY belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem conjunctiveQueryFoldability_mem_NP :
     conjunctiveQueryFoldabilityDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨v, hv, ev⟩ := verifier_exists
-  refine ⟨Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 39), v, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [conjunctiveQueryFoldabilityDec, hx, ev]
-  | some i =>
-    simp only [conjunctiveQueryFoldabilityDec, hx, decide_eq_true_eq, ev]
-    constructor
-    · rintro ⟨hw, σ, hσ, hd, he⟩
-      refine ⟨bitEncode (traceTable i σ), ?_, i, traceTable i σ, rfl, bitDecode_bitEncode _,
-        trace_complete hw hσ hd he⟩
-      simpa using trace_bound hx hw hσ
-    · rintro ⟨_, _, j, t, hj, _, ha⟩
-      obtain rfl := Option.some.inj hj
-      exact ha.sound
+  have hi : PolyDecodable Input := by
+    unfold Input ConjunctiveQueryFoldabilityInstance ConjunctiveQuery
+    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  have ht := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_checks (check := Accepts)
+    (good := fun i => WellFormed i ∧ ConjunctiveQueryFoldabilityFeasible i)
+    hi (polyDecodable_list (polyDecodable_prod ht ht))
+    (Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 39)) (fun x => ?_)
+    testAcceptance (fun _ _ h => h.sound) ?_
+  · cases hx : bitDecode (α := Input) x <;> simp [conjunctiveQueryFoldabilityDec, hx]
+  · rintro x i hx ⟨hw, σ, hσ, hd, he⟩
+    exact ⟨traceTable i σ, trace_complete hw hσ hd he, by simpa using trace_bound hx hw hσ⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryFoldability

@@ -27,6 +27,7 @@ Decompose into modular results following Bridson–Haefliger:
 
 ## Proof depends on
 
+- [Properly discontinuous actions have finite point stabilizers](../../../../Topology/topological-groups/continuous-monoid-and-group-actions/finite-stabilizers-of-properly-discontinuous-actions.md), for item 1 (elliptic implies finite order).
 - [Cartan fixed-point theorem in complete CAT(0) spaces](cartan-fixed-point-theorem-cat0.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
 - [Švarc–Milnor as a quasi-isometry](../../actions-and-coarse-geometry/orbit-maps/is-quasi-isometry.md)

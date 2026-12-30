@@ -3,7 +3,9 @@
 Sylow $p$-subgroups and the parts of the Sylow theorems that the results on groups of small order use: conjugacy, the number of Sylow subgroups and its divisibility, normal Sylow subgroups, and the decomposition of a group whose Sylow subgroups are all normal. Sylow existence is the page in the parent folder; containment of $p$-subgroups in Sylow subgroups, transfer and Burnside's normal $p$-complement theorem are proved in Mathlib and linked below. Frattini's argument and the self-normalizing property of subgroups containing the normalizer of a Sylow subgroup are in the folder on [finite nilpotent groups](../../commutators-and-engel-conditions/criteria-for-nilpotency/finite-nilpotent-groups/README.md).
 
 - [Sylow p-subgroup: a maximal p-subgroup](sylow-subgroup.md)
+- [The order of a Sylow subgroup is coprime to its index](order-coprime-to-index.md)
 - [Sylow p-subgroups are conjugate](sylow-subgroups-are-conjugate.md)
+- [Sylow normalizers are abnormal](sylow-normalizers-are-abnormal.md)
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](number-of-sylow-subgroups-is-congruent-to-one.md)
 - [The number of Sylow p-subgroups is the index of the normalizer of one of them](number-of-sylow-subgroups-is-the-index-of-a-normalizer.md)
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](number-of-sylow-subgroups-divides-the-index.md)

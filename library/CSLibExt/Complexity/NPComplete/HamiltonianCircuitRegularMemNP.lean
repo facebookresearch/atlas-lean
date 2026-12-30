@@ -12,7 +12,7 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.NatFrames
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
@@ -113,7 +113,8 @@ private theorem distinctFrames_iff {α : Type} [BitstringEncoding α]
       · rw [step, ite_eq_right hmem, ih r as has (by simpa using hl)]
         simp [hmem]
 
-private def sameNat (a b : Bits) : Bool := decide (decodeNat a = decodeNat b)
+/-- Equality of the numbers decoded from two binary payloads, canonical or not. -/
+@[expose] public def sameNat (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
 
 private def sameEdge (a b : Bits) : Bool :=
   sameNat (firstFrame a) (firstFrame b) && sameNat (afterFrame a) (afterFrame b)
@@ -133,10 +134,12 @@ private theorem polySameEdge : IsPolyTime fun s => sameEdge (firstFrame s) (afte
 
 /-! ### Adjacency and degree -/
 
-private def linked (E : Edges) (a b : ℕ) : Bool :=
+/-- Distinct endpoints linked by the edge list in either orientation. -/
+@[expose] public def linked (E : List (ℕ × ℕ)) (a b : ℕ) : Bool :=
   decide (a ≠ b) && (E.contains (a, b) || E.contains (b, a))
 
-private theorem linked_iff {i : HamiltonianCycleUndirectedInstance} (a b : Fin i.1) :
+/-- On vertices of the instance, `linked` tests adjacency in its simple graph. -/
+public theorem linked_iff {i : HamiltonianCycleUndirectedInstance} (a b : Fin i.1) :
     linked i.2 a b = true ↔ (Graph i).Adj a b := by
   change _ ↔ a ≠ b ∧ ((a.val, b.val) ∈ i.2 ∨ (b.val, a.val) ∈ i.2)
   simp [linked, Fin.ext_iff]
@@ -204,6 +207,13 @@ private theorem degree_iff {i : HamiltonianCycleUndirectedInstance} {V : List �
 
 /-! ### Passing orders and Hamiltonian walks -/
 
+/-- A duplicate-free list of `n` numbers below `n` contains the value of every vertex. -/
+public theorem covers_vertices {n : ℕ} {V : List ℕ} (hd : V.Nodup) (hl : V.length = n)
+    (hb : ∀ a ∈ V, a < n) (y : Fin n) : y.val ∈ V := by
+  have hsub : V.Subperm (List.range n) := hd.subperm fun a ha => List.mem_range.mpr (hb a ha)
+  exact (hsub.perm_of_length_le (by rw [List.length_range]; exact hl.ge)).mem_iff.mpr
+    (List.mem_range.mpr y.isLt)
+
 private def Passes (k : ℕ) (i : HamiltonianCycleUndirectedInstance) (U : List ℕ) : Prop :=
   let V := U ++ [0]
   3 ≤ i.1 ∧ i.2.Nodup ∧
@@ -217,11 +227,7 @@ private theorem sound {k : ℕ} {i : HamiltonianCycleUndirectedInstance} {U : Li
   classical
   obtain ⟨hn, hE, he, hd, hl, hb, hc, hr⟩ := h
   let V := U ++ [0]
-  have hall (y : Fin i.1) : y.val ∈ V := by
-    have hsub : V.Subperm (List.range i.1) :=
-      hd.subperm (fun a ha => List.mem_range.mpr (hb a ha))
-    exact (hsub.perm_of_length_le (by rw [List.length_range]; exact hl.ge)).mem_iff.mpr
-      (List.mem_range.mpr y.isLt)
+  have hall := covers_vertices hd hl hb
   refine ⟨⟨⟨by omega, hE, he⟩, (degree_iff hb hall k).mp hr⟩, hn, ?_⟩
   let z : Fin i.1 := ⟨0, by omega⟩
   let L : List (Fin i.1) := V.pmap (fun a ha => ⟨a, ha⟩) hb
@@ -278,7 +284,8 @@ private theorem complete {k : ℕ} {i : HamiltonianCycleUndirectedInstance} (hw 
 
 private def hasEdge (E a b : Bits) : Bool := anyF sameEdge (delimit a ++ b) E
 
-private def linkedRaw (E a b : Bits) : Bool :=
+/-- Adjacency test on raw endpoint payloads and a framed undirected edge list. -/
+public def linkedRaw (E a b : List Bool) : Bool :=
   !sameNat a b && (hasEdge E a b || hasEdge E b a)
 
 private def proper (x e : Bits) : Bool :=
@@ -304,14 +311,19 @@ private def regularAt (k : ℕ) (c v : Bits) : Bool :=
   let V := afterFrame c
   search k (afterFrame x) V v (firstFrame x) && !search (k + 1) (afterFrame x) V v (firstFrame x)
 
-private def checkRaw (k : ℕ) (x w : Bits) : Bool :=
+/-- Given a decodable instance `x` and list `V`, check that the graph is simple and
+`k`-regular and `V` enumerates its vertices without repetition. The vertex count may be zero. -/
+public def checkRegular (k : ℕ) (x V : List Bool) : Bool :=
   let N := firstFrame x
   let E := afterFrame x
-  let V := w ++ delimit []
-  decide (decodeNat (bitEncode 2) < decodeNat N) && distinctFrames sameEdge E &&
-    allF proper x E && distinctFrames sameNat V && frameCountEq N V &&
+  distinctFrames sameEdge E && allF proper x E && distinctFrames sameNat V && frameCountEq N V &&
     allF (fun b y => decide (decodeNat y < decodeNat b)) N V &&
-    all2 linkedRaw E (delimit [] ++ w) V && allF (regularAt k) (delimit x ++ V) V
+    allF (regularAt k) (delimit x ++ V) V
+
+private def checkRaw (k : ℕ) (x w : Bits) : Bool :=
+  let V := w ++ delimit []
+  decide (decodeNat (bitEncode 2) < decodeNat (firstFrame x)) && checkRegular k x V &&
+    all2 linkedRaw (afterFrame x) (delimit [] ++ w) V
 
 private def verify (k : ℕ) (q : Bits × Bits) : Bool :=
   (bitDecode (α := HamiltonianCycleUndirectedInstance) q.1).isSome &&
@@ -327,7 +339,9 @@ private theorem hasEdge_eq {r : Bits} {E : Edges} (hE : bitDecode r = some E) (a
     Option.some.inj hb, Bool.and_eq_true, decide_eq_true_eq, Prod.ext_iff]
   exact and_congr eq_comm eq_comm
 
-private theorem linkedRaw_eq {r : Bits} {E : Edges} (hE : bitDecode r = some E) (a b : Bits) :
+/-- On a decodable edge list the raw test compares decoded vertex numbers. -/
+public theorem linkedRaw_eq {r : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode r = some E)
+    (a b : List Bool) :
     linkedRaw r a b = linked E (decodeNat a) (decodeNat b) := by
   simp [linkedRaw, linked, sameNat, hasEdge_eq hE]
 
@@ -341,26 +355,13 @@ private theorem search_eq {r s : Bits} {E : Edges} {V : List ℕ} (hE : bitDecod
     intro y a ha
     simp only [firstFrame_delimit, afterFrame_delimit, linkedRaw_eq hE, ih, Option.some.inj ha]
 
-private theorem decode_zero_ends {w : Bits} {U : List ℕ} (hw : bitDecode w = some U) :
-    bitDecode (delimit [] ++ w) = some (0 :: U) ∧
-    bitDecode (w ++ delimit []) = some (U ++ [0]) := by
-  rw [decode_list_nat] at hw
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp hw
-  have h (qs : List Bits) : bitDecode (α := List ℕ) (qs.map delimit).flatten =
-      some (qs.map decodeNat) := by rw [decode_list_nat, undelimitBlocks_flatten_delimit]; rfl
-  rw [blocks_decode_sound hp]
-  refine ⟨h ([] :: ps), ?_⟩
-  have ha := h (ps ++ [[]])
-  rw [List.map_append, List.flatten_append, List.map_append] at ha
-  simpa only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
-    List.append_nil, show decodeNat [] = 0 from rfl] using ha
-
-private theorem checkRaw_iff {x w : Bits} {i : HamiltonianCycleUndirectedInstance} {U : List ℕ}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some U) (k : ℕ) :
-    checkRaw k x w = true ↔ Passes k i U := by
+private theorem checkRegular_spec {x w : Bits} {i : HamiltonianCycleUndirectedInstance}
+    {V : List ℕ} (hx : bitDecode x = some i) (hV : bitDecode w = some V) (k : ℕ) :
+    checkRegular k x w = true ↔ i.2.Nodup ∧
+      (∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
+      V.Nodup ∧ V.length = i.1 ∧ (∀ a ∈ V, a < i.1) ∧
+      (V.all fun v => neighbours i.2 V v k i.1 && !neighbours i.2 V v (k + 1) i.1) = true := by
   obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  obtain ⟨hL, hV⟩ := decode_zero_ends hw
-  have h2 : decodeNat (bitEncode 2) = 2 := Option.some.inj (bitDecode_bitEncode (2 : ℕ))
   have hn := Option.some.inj hN
   have proper_iff : allF proper x (afterFrame x) = true ↔
       ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2 := by
@@ -372,15 +373,46 @@ private theorem checkRaw_iff {x w : Bits} {i : HamiltonianCycleUndirectedInstanc
       rw [Bool.eq_iff_iff, decide_eq_true_iff]
       simp [proper, sameNat, hasEdge_eq hE, hn, Option.some.inj ha,
         Option.some.inj hb, and_assoc]
-  have hd : distinctFrames sameNat (w ++ delimit []) = true ↔ (U ++ [0]).Nodup := by
+  have hd : distinctFrames sameNat w = true ↔ V.Nodup := by
     apply distinctFrames_iff _ hV
     intro p q a b hp hq
     simp [sameNat, Option.some.inj hp, Option.some.inj hq]
   have hlt : allF (fun b y => decide (decodeNat y < decodeNat b)) (firstFrame x)
-      (w ++ delimit []) = (U ++ [0]).all (fun y => decide (y < i.1)) := by
+      w = V.all (fun y => decide (y < i.1)) := by
     apply allF_decode hV
     intro y a ha
     rw [Option.some.inj ha, hn]
+  have hr : allF (regularAt k) (delimit x ++ w) w =
+      V.all fun v => neighbours i.2 V v k i.1 && !neighbours i.2 V v (k + 1) i.1 := by
+    apply allF_decode hV
+    intro v a ha
+    simp only [regularAt, firstFrame_delimit, afterFrame_delimit, search_eq hE hV,
+      Option.some.inj ha, hn]
+  simp only [checkRegular, Bool.and_eq_true, decide_eq_true_eq, hn,
+    distinctFrames_iff sameEdge_iff hE, proper_iff, hd, frameCountEq_decode hV, hlt, hr,
+    List.all_eq_true, and_assoc]
+
+open Classical in
+/-- For decodable inputs, the regular graph check accepts exactly a simple edge list on the
+specified vertices, an enumeration of those vertices, and degree `k` at every vertex. -/
+public theorem checkRegular_iff {x w : List Bool} {i : HamiltonianCycleUndirectedInstance}
+    {V : List ℕ} (hx : bitDecode x = some i) (hw : bitDecode w = some V) (k : ℕ) :
+    checkRegular k x w = true ↔ i.2.Nodup ∧
+      (∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
+      V.Nodup ∧ V.length = i.1 ∧ (∀ a ∈ V, a < i.1) ∧ (Graph i).IsRegularOfDegree k := by
+  rw [checkRegular_spec hx hw]
+  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun hd =>
+    and_congr_right fun hl => and_congr_right fun hb => ?_
+  exact degree_iff (i := i) hb (covers_vertices hd hl hb) k
+
+private theorem checkRaw_iff {x w : Bits} {i : HamiltonianCycleUndirectedInstance} {U : List ℕ}
+    (hx : bitDecode x = some i) (hw : bitDecode w = some U) (k : ℕ) :
+    checkRaw k x w = true ↔ Passes k i U := by
+  obtain ⟨hN, hE⟩ := decode_pair_fields hx
+  have hL : bitDecode (delimit [] ++ w) = some (0 :: U) := (decode_nat_ends hw []).1
+  have hV : bitDecode (w ++ delimit []) = some (U ++ [0]) := (decode_nat_ends hw []).2
+  have h2 : decodeNat (bitEncode 2) = 2 := Option.some.inj (bitDecode_bitEncode (2 : ℕ))
+  have hn := Option.some.inj hN
   have hc : all2 linkedRaw (afterFrame x) (delimit [] ++ w) (w ++ delimit []) = true ↔
       (0 :: (U ++ [0])).IsChain (fun a b => linked i.2 a b = true) := by
     rw [all2_decode (Q := linked i.2) hL hV (fun a b v u ha hb => by
@@ -388,17 +420,11 @@ private theorem checkRaw_iff {x w : Bits} {i : HamiltonianCycleUndirectedInstanc
       ← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip,
       Bool.and_eq_true, decide_eq_true_iff, List.all_eq_true]
     exact and_congr_right fun _ => ⟨fun h _ _ hmem => h _ hmem, fun h ⟨_, _⟩ hmem => h hmem⟩
-  have hr : allF (regularAt k) (delimit x ++ (w ++ delimit [])) (w ++ delimit []) =
-      (U ++ [0]).all fun v => neighbours i.2 (U ++ [0]) v k i.1 &&
-        !neighbours i.2 (U ++ [0]) v (k + 1) i.1 := by
-    apply allF_decode hV
-    intro v a ha
-    simp only [regularAt, firstFrame_delimit, afterFrame_delimit, search_eq hE hV,
-      Option.some.inj ha, hn]
   simp only [checkRaw, Passes, Bool.and_eq_true, decide_eq_true_eq, h2, hn,
-    distinctFrames_iff sameEdge_iff hE, proper_iff, hd, frameCountEq_decode hV, hlt, hc, hr,
-    List.all_eq_true, and_assoc]
-  rfl
+    checkRegular_spec hx hV, hc, and_assoc]
+  -- The common verifier checks regularity before the problem-specific chain test.
+  iterate 6 refine and_congr_right fun _ => ?_
+  exact and_comm
 
 /-! ### Polynomial time -/
 
@@ -406,7 +432,8 @@ private theorem polyHasEdge {E a b : Bits → Bits} (hE : IsPolyTime E) (ha : Is
     (hb : IsPolyTime b) : IsPolyTime fun s => hasEdge (E s) (a s) (b s) :=
   polyAnyF polySameEdge (polyPack ha hb) hE
 
-private theorem polyLinked {E a b : Bits → Bits} (hE : IsPolyTime E) (ha : IsPolyTime a)
+/-- Adjacency on a raw edge list is polynomial-time when all three payload maps are. -/
+public theorem polyLinked {E a b : List Bool → List Bool} (hE : IsPolyTime E) (ha : IsPolyTime a)
     (hb : IsPolyTime b) : IsPolyTime fun s => linkedRaw (E s) (a s) (b s) :=
   combine Bool.and (polyNotB (polyNatEq ha hb))
     (combine Bool.or (polyHasEdge hE ha hb) (polyHasEdge hE hb ha))
@@ -426,13 +453,14 @@ private theorem polySearch (j : ℕ) {E V v b : Bits → Bits} (hE : IsPolyTime 
       (polyLinked (ht.comp hF) (hd.comp hF) hA)) (ih (ht.comp hF) (ht.comp hA) (hd.comp hF) hA))
       (polyPack hb (polyPack hv (polyPack hE hV))) hV
 
-private theorem polyCheck (k : ℕ) {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => checkRaw k (X s) (W s) := by
+/-- For fixed `k`, checking the edge list, vertex enumeration and degrees takes polynomial
+time on polynomial-time payloads, even when they do not decode. -/
+public theorem polyCheckRegular (k : ℕ) {X V : List Bool → List Bool} (hx : IsPolyTime X)
+    (hV : IsPolyTime V) : IsPolyTime fun s => checkRegular k (X s) (V s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hN := hx.comp hF
   have hE := hx.comp hA
-  have hV := polyAppend hw (polyConst (delimit []))
   have hp : IsPolyTime fun s => proper (firstFrame s) (afterFrame s) :=
     combine Bool.and (combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) (hF.comp hF))
       (polyNatLt (hA.comp hA) (hF.comp hF))) (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA))))
@@ -441,15 +469,22 @@ private theorem polyCheck (k : ℕ) {X W : Bits → Bits} (hx : IsPolyTime X) (h
   have hr : IsPolyTime fun s => regularAt k (firstFrame s) (afterFrame s) := by
     have h := fun j => polySearch j ((hF.comp hF).comp hA) (hF.comp hA) hA ((hF.comp hF).comp hF)
     exact combine Bool.and (h k) (polyNotB (h (k + 1)))
-  have h₁ := combine Bool.and (polyNatLt (polyConst (bitEncode 2)) hN)
-    (hE.comp (polyDistinct polySameEdge))
+  have h₁ := hE.comp (polyDistinct polySameEdge)
   have h₂ := combine Bool.and (combine Bool.and h₁ (polyAllF hp hx hE))
     (hV.comp (polyDistinct heq))
   have h₃ := combine Bool.and (combine Bool.and h₂ (polyFrameCountEq hN hV))
     (polyAllF (P := fun b y => decide (decodeNat y < decodeNat b)) (polyNatLt hA hF) hN hV)
-  have h₄ := polyAll2 (P := linkedRaw) (polyLinked hF (hA.comp hF) (hA.comp hA)) hE
+  exact combine Bool.and h₃ (polyAllF hr (polyPack hx hV) hV)
+
+private theorem polyCheck (k : ℕ) {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
+    IsPolyTime fun s => checkRaw k (X s) (W s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hV := polyAppend hw (polyConst (delimit []))
+  have hc := polyAll2 (P := linkedRaw) (polyLinked hF (hA.comp hF) (hA.comp hA)) (hx.comp hA)
     (polyPack (polyConst []) hw) hV
-  exact combine Bool.and (combine Bool.and h₃ h₄) (polyAllF hr (polyPack hx hV) hV)
+  exact combine Bool.and (combine Bool.and (polyNatLt (polyConst (bitEncode 2)) (hx.comp hF))
+    (polyCheckRegular k hx hV)) hc
 
 private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
   have hbits : IsPolyTime unframeBits := polyBlocks _ _ _
@@ -468,16 +503,17 @@ private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
 
 /-! ### Witness length and NP membership -/
 
--- The endpoints cover all vertices. This is where a positive lower bound on `k` is used.
-private theorem short {k : ℕ} (hk : 0 < k) {x : Bits} {i : HamiltonianCycleUndirectedInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed k i) {U : List ℕ} (h : Passes k i U) :
-    (bitEncode U).length ≤ 10 * (x.length + 1) ^ 2 := by
-  classical
+open Classical in
+/-- If the graph of a decoded instance is regular of positive degree, its vertex count is at
+most twice the length of the input: every vertex occurs in the edge list. -/
+public theorem vertexCount_le {k : ℕ} (hk : 0 < k) {x : List Bool}
+    {i : HamiltonianCycleUndirectedInstance} (hx : bitDecode x = some i)
+    (hr : (Graph i).IsRegularOfDegree k) : i.1 ≤ 2 * x.length := by
   let ends := i.2.map Prod.fst ++ i.2.map Prod.snd
   have hsub : List.range i.1 ⊆ ends := by
     intro a ha
     let v : Fin i.1 := ⟨a, List.mem_range.mp ha⟩
-    have hpos : 0 < (Graph i).degree v := by rw [hw.2 v]; exact hk
+    have hpos : 0 < (Graph i).degree v := by rw [hr v]; exact hk
     obtain ⟨u, hu⟩ := ((Graph i).degree_pos_iff_exists_adj v).mp hpos
     change v ≠ u ∧ ((a, u.val) ∈ i.2 ∨ (u.val, a) ∈ i.2) at hu
     rcases hu.2 with h₁ | h₂
@@ -486,6 +522,12 @@ private theorem short {k : ℕ} (hk : 0 < k) {x : Bits} {i : HamiltonianCycleUnd
   have hn := (List.nodup_range.subperm hsub).length_le
   simp only [List.length_range, ends, List.length_append, List.length_map] at hn
   have he := decoded_snd_list_length_le hx
+  omega
+
+private theorem short {k : ℕ} (hk : 0 < k) {x : Bits} {i : HamiltonianCycleUndirectedInstance}
+    (hx : bitDecode x = some i) (hw : WellFormed k i) {U : List ℕ} (h : Passes k i U) :
+    (bitEncode U).length ≤ 10 * (x.length + 1) ^ 2 := by
+  have hn := vertexCount_le hk hx hw.2
   obtain ⟨-, -, -, -, hl, hb, -⟩ := h
   simp only [List.length_append, List.length_cons, List.length_nil] at hl
   apply (bounded_nat_list_encode_length_le U i.1 (by omega)

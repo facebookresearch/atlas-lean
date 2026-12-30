@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/k-mer-completeness.md"}], "id": "af_bcc2f38ceace5e55fe5047c1", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.completeness"}}]}

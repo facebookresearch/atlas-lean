@@ -40,7 +40,7 @@ $$
 
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
-- [Gaussian expansion at a complex stationary saddle](complex-stationary-saddle-expansion.md)
+- [Gaussian expansion at a complex stationary saddle](stationary-saddle-gaussian-expansion.md)
 - [Residue polynomial for a pole under coefficient extraction](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/pole-residue-polynomial.md)
 
 ## Sources

@@ -16,7 +16,8 @@ The source also proves that the knapsack problem for $\mathrm{BS}(1, q)$ is NP-c
 
 ## Depends on
 
-- [Knapsack problem for a finitely generated group](knapsack-problem-for-a-group.md)
+- [Solvable system of exponent equations](solvable-system-of-exponent-equations.md)
+- [Solvable knapsack instance with natural exponents](knapsack-instance-with-natural-exponents.md)
 - [Group](../../../group-basics/group.md)
 - [The Baumslag–Solitar group BS(1, n)](../../../profinite-and-topological-groups/subgroup-separability-of-baumslag-solitar-groups/bs1.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -28,6 +29,7 @@ The source also proves that the knapsack problem for $\mathrm{BS}(1, q)$ is NP-c
 - [Addition encoded by powers in a Baumslag–Solitar group](bs1q-addition-encoding.md)
 - [Strict order encoded by an exponent equation in a Baumslag–Solitar group](bs1q-strict-order-encoding.md)
 - [Multiplication by a power of the base encoded by conjugation](bs1q-exponential-scaling-encoding.md)
+- [Truth of a finite conjunction of first-order formulas](../../../../Logic/first-order-logic/truth-of-a-finite-conjunction.md)
 
 ## Expansion
 

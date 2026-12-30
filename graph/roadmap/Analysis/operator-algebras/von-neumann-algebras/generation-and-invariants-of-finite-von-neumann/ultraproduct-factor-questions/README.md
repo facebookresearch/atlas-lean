@@ -4,7 +4,9 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 
 ## Reading order
 
+- [Traces, ultraproducts and corners](traces-quotients-and-corners/README.md)
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
+- [Tracial ultrapower of a von Neumann algebra](tracial-ultrapower.md)
 - [Existential embeddings and existential closure](existential-embedding-conventions.md)
 - [Finite-set property Gamma](property-gamma.md)
 - [Finite-set McDuffness](finite-set-mcduffness.md)
@@ -21,6 +23,8 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 - [Independence of unitaries](independence-of-unitaries.md)
 - [Unitary lifts in a tracial ultraproduct](unitary-lifts.md)
 - [Coordinatewise independent lifts](coordinatewise-independent-lifts.md)
+- [Ultraproducts of amplifications of a factor](ultraproducts-of-amplifications.md)
+- [The amplifications that are elementarily equivalent to a factor form a closed subgroup](amplifications-elementarily-equivalent-to-a-factor.md)
 - [Matrix ultraproducts](matrix-ultraproducts/README.md)
 - [Existential embeddings](existential-embeddings/README.md)
 - [Central sequences, Gamma and McDuff factors](central-sequences-and-theories/README.md)

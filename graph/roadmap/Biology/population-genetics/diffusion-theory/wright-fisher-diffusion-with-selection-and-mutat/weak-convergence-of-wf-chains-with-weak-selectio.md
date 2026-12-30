@@ -11,10 +11,9 @@ The proof assembles, by [the diffusion-approximation framework](../../../../Prob
 - [Diffusion-approximation framework (process-level convergence)](../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md)
 - [Uniqueness for the selection–mutation martingale problem by an inverse tilt](../wright-fisher-diffusion-with-mutation/uniqueness-for-the-selection-mutation-martingale.md)
 
-## Expansion
+## Proof depends on
 
-1. The assembly from the pages cited.
-2. The tightness bound, uniform in $(\alpha, \theta)$ on compact sets.
+- [C-tightness of rescaled Wright–Fisher chains with selection and mutation](../wright-fisher-diffusion-with-mutation/c-tightness-of-rescaled-wf-chains-with-selection.md)
 
 ## Sources
 

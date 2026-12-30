@@ -245,13 +245,6 @@ theorem isProbabilityMeasure_mendelLaw {g₁ g₂ : ℕ} (h₁ : g₁ ≤ 2) (h�
   ring
 
 
-private lemma integrable_mendelLaw (f : ℝ → ℝ) (g₁ g₂ : ℕ) : Integrable f (mendelLaw g₁ g₂) := by
-  unfold mendelLaw
-  refine ((Integrable.smul_measure ?_ ENNReal.ofReal_ne_top).add_measure
-    (Integrable.smul_measure ?_ ENNReal.ofReal_ne_top)).add_measure
-    (Integrable.smul_measure ?_ ENNReal.ofReal_ne_top) <;>
-  exact integrable_dirac eNorm_lt_top
-
 /-- Integrals against the Mendelian offspring law: for `g₁, g₂ ≤ 2`, `pᵢ = gᵢ / 2` and every
 `f : ℝ → ℝ`, `∫ f = (1 - p₁) (1 - p₂) f 0 + (p₁ (1 - p₂) + (1 - p₁) p₂) f 1 + p₁ p₂ f 2`. -/
 theorem integral_mendelLaw (f : ℝ → ℝ) {g₁ g₂ : ℕ} (h₁ : g₁ ≤ 2) (h₂ : g₂ ≤ 2) :

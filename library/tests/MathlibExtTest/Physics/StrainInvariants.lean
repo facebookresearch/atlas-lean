@@ -80,7 +80,7 @@ private theorem sheared_deformation :
   obtain ⟨C, B, Fbar, Cbar, I₁, I₂, I₄, I₅, Ibar₁, I₄family, Ibar₄family,
     hC, hB, hI₁, hI₂, hI₄, hI₅, hfamily, hFbar, hFdet, hCbar, hscale,
     hIbar, hIbarScale, hbarFamily, hfamilyScale⟩ :=
-    WantedExt.Biology.StrainInvariantsWanted.strain_invariants F M a₀ hJ hM
+    WantedExt.Biology.StrainInvariantsWanted.strain_invariants F M a₀ hJ
   have hCvalue : C = !![4, 2, 0; 2, 2, 0; 0, 0, 16] := by
     rw [hC]
     ext i j

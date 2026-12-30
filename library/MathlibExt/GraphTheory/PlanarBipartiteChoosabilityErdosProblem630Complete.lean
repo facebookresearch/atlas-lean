@@ -610,12 +610,6 @@ private noncomputable def facePerm {G : SimpleGraph V} [DecidableRel G.Adj] (D :
       have hfst : d₁.fst = d₂.fst := cwNext_inj D d₁.adj.symm (hsnd ▸ d₂.adj.symm) hcw
       exact SimpleGraph.Dart.ext _ _ (Prod.ext hfst hsnd))
 
-omit [DecidableEq V] in
-private lemma facePerm_apply {G : SimpleGraph V} [DecidableRel G.Adj] (D : Drawing G)
-    (d : G.Dart) :
-    (facePerm D d).fst = d.snd ∧ (facePerm D d).snd = cwNext D d.snd d.fst :=
-  ⟨rfl, rfl⟩
-
 /-- Mod-2 vertical ray crossing count for a single edge `(p, q)` strictly above `(t, y)`. -/
 private noncomputable def rayEdge2 {G : SimpleGraph V} (D : Drawing G) (p q : V) (t y : ℝ) :
     ZMod 2 :=

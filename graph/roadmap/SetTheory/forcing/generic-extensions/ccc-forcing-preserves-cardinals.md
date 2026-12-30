@@ -16,7 +16,7 @@ for partial orders, read for the preorder $Q$ and relativized to $M$.
 
 - [Countable chain condition](../martin-s-axiom/is-ccc.md)
 - [The generic model theorem](generic-model-theorem.md)
-- [Names and the generic extension M[G]](generic-extension.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 
 ## Proof depends on
 

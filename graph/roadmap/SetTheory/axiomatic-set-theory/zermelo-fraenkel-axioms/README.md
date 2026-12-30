@@ -8,6 +8,7 @@ equivalence of Foundation with $\in$-induction.
 - [The continuum hypothesis as a sentence of the language of set theory](ch-and-gch-sentences.md)
 - [The continuum hypothesis in a model](continuum-hypothesis-in-a-model.md)
 - [The generalized continuum hypothesis as a sentence of the language of set theory](gch-sentence.md)
+- [Transitive closure in ZF without Foundation](transitive-closure-without-foundation.md)
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](foundation-equivalent-to-epsilon-induction.md)
 - [Semantic characterization of ZF](model-zf-theory-iff.md)
 - [Choice](choice.md)

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/proper-ideal-has-a-zero.md"}], "id": "af_16758026ab7fab54e5f73c05", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/proper-ideal-has-a-zero.md"}], "id": "af_16758026ab7fab54e5f73c05", "object": [{"location": {"declaration": "HilbertNullstellensatz.exists_common_zero_of_ne_top"}}]}

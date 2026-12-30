@@ -709,8 +709,8 @@ private theorem union_insert_right {X Y : Context Atom} {k : PiCalculus.Name}
     · rw [Finmap.lookup_union_right hxX, Finmap.lookup_union_right hxX,
         Finmap.lookup_insert_of_ne _ hx]
 
-/-- Inversion of the cut rule at an arbitrary environment. -/
-private theorem HasType.cut_inv {C : Context Atom} {a : Logic.CLL.Proposition Atom}
+-- Inversion of the cut rule at an arbitrary environment.
+theorem HasType.cut_inv {C : Context Atom} {a : Logic.CLL.Proposition Atom}
     {p q : Proc Atom} (h : HasType C (.cut a p q)) :
     ∃ X Y : Context Atom, C = X ∪ Y ∧ HasType (X.lift.insert (.var 0) a) p ∧
       HasType (Y.lift.insert (.var 0) a.dual) q ∧ Finmap.Disjoint X Y := by
@@ -931,9 +931,9 @@ private theorem exists_liftName_of_not_mem {x : PiCalculus.Name} {c d e : ℕ} (
         PiCalculus.Name.var.injEq]
       omega
 
-/-- A process in which the variable at a lifting cutoff is not free is a
-lift at that cutoff. -/
-private theorem exists_liftAt_of_not_mem (p : Proc Atom) (c : ℕ) :
+-- A process in which the variable at a lifting cutoff is not free is a
+-- lift at that cutoff.
+theorem exists_liftAt_of_not_mem (p : Proc Atom) (c : ℕ) :
     ∀ {d e : ℕ}, e = c + d → PiCalculus.Name.var c ∉ p.freeNamesAt d →
       ∃ p₀ : Proc Atom, p = p₀.liftAt e := by
   induction p with
@@ -1698,16 +1698,16 @@ inductive Step : Proc Atom → Proc Atom → Prop where
 def Steps : Proc Atom → Proc Atom → Prop :=
   Relation.ReflTransGen Step
 
-/-- Inversion of the axiom rule. -/
-private theorem HasType.link_inv {C : Context Atom} {w x : PiCalculus.Name}
+-- Inversion of the axiom rule.
+theorem HasType.link_inv {C : Context Atom} {w x : PiCalculus.Name}
     (h : HasType C (.link w x)) :
     ∃ a : Logic.CLL.Proposition Atom, w ≠ x ∧
       C = ((∅ : Context Atom).insert w a.dual).insert x a := by
   cases h with
   | ax hwx => exact ⟨_, hwx, rfl⟩
 
-/-- Inversion of the `1` rule. -/
-private theorem HasType.emptyOutput_inv {C : Context Atom} {x : PiCalculus.Name}
+-- Inversion of the `1` rule.
+theorem HasType.emptyOutput_inv {C : Context Atom} {x : PiCalculus.Name}
     (h : HasType C (.emptyOutput x)) : C = (∅ : Context Atom).insert x .one := by
   cases h
   rfl
@@ -1756,8 +1756,8 @@ private theorem HasType.choice_inv {C : Context Atom} {x : PiCalculus.Name}
   cases h with
   | «with» hp hq hxΓ => exact ⟨_, _, _, rfl, hp, hq, hxΓ⟩
 
-/-- Inversion of the `⊥` rule. -/
-private theorem HasType.emptyInput_inv {C : Context Atom} {x : PiCalculus.Name}
+-- Inversion of the `⊥` rule.
+theorem HasType.emptyInput_inv {C : Context Atom} {x : PiCalculus.Name}
     {p : Proc Atom} (h : HasType C (.emptyInput x p)) :
     ∃ Γ : Context Atom, C = Γ.insert x .bot ∧ HasType Γ p ∧ x ∉ Γ := by
   cases h with

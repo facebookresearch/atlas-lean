@@ -869,10 +869,6 @@ private lemma abelLogLog_tendsto_rpow_neg_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 < 
         congr 2
         ring
 
-private lemma abelLogLog_integrableAtFilter_rpow {a : ℝ} (ha : a < -1) :
-    IntegrableAtFilter (fun t : ℝ => t ^ a) atTop :=
-  ⟨Set.Ioi 1, Ioi_mem_atTop 1, integrableOn_Ioi_rpow_of_lt ha one_pos⟩
-
 private lemma abelLogLog_integrableOn_rpow_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun t : ℝ => t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k) (Set.Ioi 1) := by
   have hloc : LocallyIntegrableOn (fun t : ℝ => t ^ (-1 - ε)) (Set.Ici 1) := by
@@ -880,7 +876,7 @@ private lemma abelLogLog_integrableOn_rpow_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 <
     exact continuousOn_id.rpow_const fun t ht => Or.inl (lt_of_lt_of_le one_pos ht).ne'
   have := (locallyIntegrableOn_mul_sum_Icc tmW (m := 0) zero_le_one
     hloc).integrableOn_of_isBigO_atTop (abelLogLog_isBigO_rpow_mul_sum_Icc_tmW hε)
-    (abelLogLog_integrableAtFilter_rpow (by linarith))
+    (integrableAtFilter_rpow_atTop_iff.mpr (by linarith))
   exact this.mono_set Set.Ioi_subset_Ici_self
 
 private lemma abelLogLog_hasSum_tmW_div_rpow {ε : ℝ} (hε : 0 < ε) :
@@ -908,7 +904,7 @@ private lemma abelLogLog_hasSum_tmW_div_rpow {ε : ℝ} (hε : 0 < ε) :
     rw [hderiv t ht, mul_assoc]
   have key := tendsto_sum_mul_atTop_nhds_one_sub_integral₀ (c := tmW) abelLogLog_tmW_zero hdiff hloc
     (abelLogLog_tendsto_rpow_neg_mul_sum_Icc_tmW hε) hO
-    (abelLogLog_integrableAtFilter_rpow (by linarith))
+    (integrableAtFilter_rpow_atTop_iff.mpr (by linarith))
   have hI : ∫ t in Set.Ioi 1, deriv (fun x : ℝ => x ^ (-ε)) t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k
       = -ε * ∫ t in Set.Ioi 1, t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k := by
     rw [← integral_const_mul]

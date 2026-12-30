@@ -157,108 +157,36 @@ theorem left_right_append_ne (u b₁ b₂ : List Bool) :
     (u ++ [false]) ++ b₁ ≠ (u ++ [true]) ++ b₂ :=
   left_right_append_ne_of_ne false true (by decide) u b₁ b₂
 
+-- Keep the starting address v arbitrary so the induction applies at both child addresses.
+private theorem addresses_append (t : CGTree) (u v : List Bool) :
+    t.branchAddresses (u ++ v) = (t.branchAddresses v).image (u ++ ·) ∧
+      t.leafAddresses (u ++ v) = (t.leafAddresses v).image (u ++ ·) ∧
+      t.activeAddresses (u ++ v) = (t.activeAddresses v).image (u ++ ·) := by
+  induction t generalizing v with
+  | leaf => simp [CGTree.branchAddresses, CGTree.leafAddresses, CGTree.activeAddresses]
+  | node l r ihl ihr =>
+    obtain ⟨lb, ll, la⟩ := ihl (v ++ [false])
+    obtain ⟨rb, rl, ra⟩ := ihr (v ++ [true])
+    simp only [CGTree.branchAddresses_node, CGTree.leafAddresses_node, CGTree.activeAddresses_node,
+      List.append_assoc, Finset.image_insert, Finset.image_union, lb, ll, la, rb, rl, ra, and_self]
+
 /-- Branch addresses translate along the root prefix. -/
 theorem mem_branchAddresses_iff (t : CGTree) (u a : List Bool) :
     a ∈ t.branchAddresses u ↔ ∃ b ∈ t.branchAddresses [], a = u ++ b := by
-  revert u a
-  induction t with
-  | leaf =>
-      intro u a
-      simp only [CGTree.branchAddresses_leaf]
-      constructor
-      · intro h
-        exact absurd h (Finset.notMem_empty a)
-      · rintro ⟨b, hb, -⟩
-        exact absurd hb (Finset.notMem_empty b)
-  | node l r ihl ihr =>
-      intro u a
-      simp only [CGTree.branchAddresses_node, Finset.mem_insert, Finset.mem_union]
-      constructor
-      · rintro (rfl | hl | hr)
-        · exact ⟨[], by simp [CGTree.branchAddresses_node], by simp⟩
-        · obtain ⟨c, hc, hac⟩ := (ihl (u ++ [false]) a).mp hl
-          refine ⟨[false] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inr (Or.inl ((ihl ([] ++ [false]) ([false] ++ c)).mpr ⟨c, hc, by simp⟩))
-        · obtain ⟨c, hc, hac⟩ := (ihr (u ++ [true]) a).mp hr
-          refine ⟨[true] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inr (Or.inr ((ihr ([] ++ [true]) ([true] ++ c)).mpr ⟨c, hc, by simp⟩))
-      · rintro ⟨b, hb, rfl⟩
-        rcases hb with (rfl | hb | hb)
-        · exact Or.inl (by simp)
-        · obtain ⟨c, hc, hbc⟩ := (ihl ([] ++ [false]) b).mp hb
-          exact Or.inr (Or.inl ((ihl (u ++ [false]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩))
-        · obtain ⟨c, hc, hbc⟩ := (ihr ([] ++ [true]) b).mp hb
-          exact Or.inr (Or.inr ((ihr (u ++ [true]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩))
+  simpa only [List.append_nil, Finset.mem_image, eq_comm] using
+    Finset.ext_iff.mp (addresses_append t u []).1 a
 
 /-- Leaf addresses translate along the root prefix. -/
 theorem mem_leafAddresses_iff (t : CGTree) (u a : List Bool) :
     a ∈ t.leafAddresses u ↔ ∃ b ∈ t.leafAddresses [], a = u ++ b := by
-  revert u a
-  induction t with
-  | leaf =>
-      intro u a
-      simp only [CGTree.leafAddresses_leaf, Finset.mem_singleton]
-      constructor
-      · intro h
-        exact ⟨[], rfl, by simp [h]⟩
-      · rintro ⟨b, rfl, ha⟩
-        simpa using ha
-  | node l r ihl ihr =>
-      intro u a
-      simp only [CGTree.leafAddresses_node, Finset.mem_union]
-      constructor
-      · rintro (hl | hr)
-        · obtain ⟨c, hc, hac⟩ := (ihl (u ++ [false]) a).mp hl
-          refine ⟨[false] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inl ((ihl ([] ++ [false]) ([false] ++ c)).mpr ⟨c, hc, by simp⟩)
-        · obtain ⟨c, hc, hac⟩ := (ihr (u ++ [true]) a).mp hr
-          refine ⟨[true] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inr ((ihr ([] ++ [true]) ([true] ++ c)).mpr ⟨c, hc, by simp⟩)
-      · rintro ⟨b, hb, rfl⟩
-        rcases hb with (hb | hb)
-        · obtain ⟨c, hc, hbc⟩ := (ihl ([] ++ [false]) b).mp hb
-          exact Or.inl ((ihl (u ++ [false]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩)
-        · obtain ⟨c, hc, hbc⟩ := (ihr ([] ++ [true]) b).mp hb
-          exact Or.inr ((ihr (u ++ [true]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩)
+  simpa only [List.append_nil, Finset.mem_image, eq_comm] using
+    Finset.ext_iff.mp (addresses_append t u []).2.1 a
 
 /-- Active addresses translate along the root prefix. -/
 theorem mem_activeAddresses_iff (t : CGTree) (u a : List Bool) :
     a ∈ t.activeAddresses u ↔ ∃ b ∈ t.activeAddresses [], a = u ++ b := by
-  revert u a
-  induction t with
-  | leaf =>
-      intro u a
-      simp only [CGTree.activeAddresses_leaf, Finset.mem_singleton]
-      constructor
-      · intro h
-        exact ⟨[], rfl, by simp [h]⟩
-      · rintro ⟨b, rfl, ha⟩
-        simpa using ha
-  | node l r ihl ihr =>
-      intro u a
-      simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-      constructor
-      · rintro (rfl | hl | hr)
-        · exact ⟨[], by simp [CGTree.activeAddresses_node], by simp⟩
-        · obtain ⟨c, hc, hac⟩ := (ihl (u ++ [false]) a).mp hl
-          refine ⟨[false] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inr (Or.inl ((ihl ([] ++ [false]) ([false] ++ c)).mpr ⟨c, hc, by simp⟩))
-        · obtain ⟨c, hc, hac⟩ := (ihr (u ++ [true]) a).mp hr
-          refine ⟨[true] ++ c, ?_, by rw [hac, List.append_assoc]⟩
-          exact Or.inr (Or.inr ((ihr ([] ++ [true]) ([true] ++ c)).mpr ⟨c, hc, by simp⟩))
-      · rintro ⟨b, hb, rfl⟩
-        rcases hb with (rfl | hb | hb)
-        · exact Or.inl (by simp)
-        · obtain ⟨c, hc, hbc⟩ := (ihl ([] ++ [false]) b).mp hb
-          exact Or.inr (Or.inl ((ihl (u ++ [false]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩))
-        · obtain ⟨c, hc, hbc⟩ := (ihr ([] ++ [true]) b).mp hb
-          exact Or.inr (Or.inr ((ihr (u ++ [true]) (u ++ b)).mpr
-            ⟨c, hc, by simp [hbc, List.append_assoc]⟩))
+  simpa only [List.append_nil, Finset.mem_image, eq_comm] using
+    Finset.ext_iff.mp (addresses_append t u []).2.2 a
 
 /-- The parent prefix is never a branch address of a child subtree. -/
 theorem not_mem_branch_child (t : CGTree) (u : List Bool) (d : Bool) :
@@ -361,76 +289,7 @@ theorem branchAssignment_node_right (l r : CGTree) (u a : List Bool)
 /-- The branch assignment translates along the root prefix. -/
 theorem branchAssignment_append (t : CGTree) (u b : List Bool) :
     t.branchAssignment u (u ++ b) = t.branchAssignment [] b := by
-  have hiff : (u ++ b ∈ t.branchAddresses u) ↔ (b ∈ t.branchAddresses []) := by
-    constructor
-    · intro h
-      obtain ⟨c, hc, hcb⟩ := (mem_branchAddresses_iff t u (u ++ b)).mp h
-      have hbc : b = c := List.append_cancel_left hcb
-      rw [hbc]
-      exact hc
-    · intro h
-      exact (mem_branchAddresses_iff t u (u ++ b)).mpr ⟨b, h, rfl⟩
-  show decide (u ++ b ∈ t.branchAddresses u) = decide (b ∈ t.branchAddresses [])
-  simp only [hiff]
-
-/-- No non-empty continuation of a leaf address is active. -/
-private theorem not_mem_active_of_leaf_helper (t : CGTree) :
-    ∀ (a b : List Bool), a ∈ t.leafAddresses [] → b ≠ [] → a ++ b ∉ t.activeAddresses [] := by
-  induction t with
-  | leaf =>
-      intro a b ha hb
-      simp only [CGTree.leafAddresses_leaf, Finset.mem_singleton] at ha
-      subst ha
-      simp only [CGTree.activeAddresses_leaf, Finset.mem_singleton]
-      intro hcon
-      simp only [List.nil_append] at hcon
-      exact hb hcon
-  | node l r ihl ihr =>
-      intro a b ha hb
-      simp only [CGTree.leafAddresses_node, Finset.mem_union] at ha
-      simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-      intro hcon
-      rcases ha with ha | ha
-      · obtain ⟨c, hc, hac⟩ := (mem_leafAddresses_iff l ([] ++ [false]) a).mp ha
-        rcases hcon with hcon | hcon | hcon
-        · simp [hac, List.append_assoc] at hcon
-        · obtain ⟨d, hd, had⟩ := (mem_activeAddresses_iff l ([] ++ [false]) (a ++ b)).mp hcon
-          rw [hac] at had
-          have had2 : ([] ++ [false]) ++ (c ++ b) = ([] ++ [false]) ++ d := by
-            rw [← List.append_assoc]
-            exact had
-          have hcb : c ++ b = d :=
-            List.append_cancel_left had2
-          have hd' : c ++ b ∈ l.activeAddresses [] := by
-            rw [hcb]
-            exact hd
-          exact ihl c b hc hb hd'
-        · obtain ⟨d, hd, had⟩ := (mem_activeAddresses_iff r ([] ++ [true]) (a ++ b)).mp hcon
-          rw [hac] at had
-          have had2 : ([] ++ [false]) ++ (c ++ b) = ([] ++ [true]) ++ d := by
-            rw [← List.append_assoc]
-            exact had
-          exact left_right_append_ne [] (c ++ b) d had2
-      · obtain ⟨c, hc, hac⟩ := (mem_leafAddresses_iff r ([] ++ [true]) a).mp ha
-        rcases hcon with hcon | hcon | hcon
-        · simp [hac, List.append_assoc] at hcon
-        · obtain ⟨d, hd, had⟩ := (mem_activeAddresses_iff l ([] ++ [false]) (a ++ b)).mp hcon
-          rw [hac] at had
-          have had2 : ([] ++ [true]) ++ (c ++ b) = ([] ++ [false]) ++ d := by
-            rw [← List.append_assoc]
-            exact had
-          exact left_right_append_ne_of_ne true false (by decide) [] (c ++ b) d had2
-        · obtain ⟨d, hd, had⟩ := (mem_activeAddresses_iff r ([] ++ [true]) (a ++ b)).mp hcon
-          rw [hac] at had
-          have had2 : ([] ++ [true]) ++ (c ++ b) = ([] ++ [true]) ++ d := by
-            rw [← List.append_assoc]
-            exact had
-          have hcb : c ++ b = d :=
-            List.append_cancel_left had2
-          have hd' : c ++ b ∈ r.activeAddresses [] := by
-            rw [hcb]
-            exact hd
-          exact ihr c b hc hb hd'
+  simp [CGTree.branchAssignment, mem_branchAddresses_iff t u (u ++ b)]
 
 /-- the active addresses are exactly the branch and leaf
 addresses, and the two kinds are disjoint. -/
@@ -511,26 +370,24 @@ theorem CGTree.mem_activeAddresses_node_iff (l r : CGTree) (u a : List Bool) :
     a ∈ (CGTree.node l r).activeAddresses u ↔
       a = u ∨ (∃ b, a = (u ++ [false]) ++ b ∧ b ∈ l.activeAddresses []) ∨
         ∃ b, a = (u ++ [true]) ++ b ∧ b ∈ r.activeAddresses [] := by
-  rw [CGTree.activeAddresses_node]
-  simp only [Finset.mem_insert, Finset.mem_union]
-  constructor
-  · rintro (rfl | hl | hr)
-    · exact Or.inl rfl
-    · obtain ⟨b, hb, hab⟩ := (mem_activeAddresses_iff l (u ++ [false]) a).mp hl
-      exact Or.inr (Or.inl ⟨b, hab, hb⟩)
-    · obtain ⟨b, hb, hab⟩ := (mem_activeAddresses_iff r (u ++ [true]) a).mp hr
-      exact Or.inr (Or.inr ⟨b, hab, hb⟩)
-  · rintro (rfl | ⟨b, hab, hb⟩ | ⟨b, hab, hb⟩)
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl ((mem_activeAddresses_iff l (u ++ [false]) a).mpr ⟨b, hb, hab⟩))
-    · exact Or.inr (Or.inr ((mem_activeAddresses_iff r (u ++ [true]) a).mpr ⟨b, hb, hab⟩))
+  rw [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union,
+    mem_activeAddresses_iff l, mem_activeAddresses_iff r]
+  simp only [and_comm]
 
 /-- no descendant of a leaf is active. A non-empty continuation
 `b` of a leaf address `a` is never constrained by the tree. -/
 theorem CGTree.not_mem_activeAddresses_of_leaf (t : CGTree) {a : List Bool}
     (ha : a ∈ t.leafAddresses []) {b : List Bool} (hb : b ≠ []) :
     a ++ b ∉ t.activeAddresses [] := by
-  exact not_mem_active_of_leaf_helper t a b ha hb
+  induction t generalizing a with
+  | leaf => simp [CGTree.activeAddresses_leaf, hb]
+  | node l r ihl ihr =>
+    rw [CGTree.leafAddresses_node, Finset.mem_union, mem_leafAddresses_iff l,
+      mem_leafAddresses_iff r] at ha
+    rw [CGTree.mem_activeAddresses_node_iff]
+    rcases ha with ⟨c, hc, rfl⟩ | ⟨c, hc, rfl⟩
+    · simp [ihl hc]
+    · simp [ihr hc]
 
 /-- The finite product over the active addresses at any prefix is the existing weight. -/
 theorem cylinder_mass_active {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (t : CGTree) (u : List Bool) :

@@ -1,7 +1,7 @@
 # The CRC frame parser accepts exactly the well-formed frames
 
-Run the [fixed-length frame parser](fixed-length-crc-frame-parser-recovers-encoded-payloads.md) for a monic $g$ over
-$\mathbb F_2$ of degree $r \ge 1$ and payload length $l$ on a finite token sequence, starting in $\mathsf{Idle}$. Then it outputs
+Run the [fixed-length frame parser](parser.md) for a monic $g$ over $\mathbb F_2$ of degree $r \ge 1$ and payload length $l$,
+with the low $r$ coefficients of $g$ as feedback taps, on a finite token sequence, starting in $\mathsf{Idle}$. Then it outputs
 $\mathsf{accept}(w_0 \dots w_{l-1})$ exactly once for each occurrence of a block $\mathsf{Start}$, $\mathsf{Bit}(w_0), \dots,
 \mathsf{Bit}(w_{l+r-1})$, $\mathsf{End}$ of consecutive tokens whose body polynomial $\sum_j w_j X^{l+r-1-j}$ is divisible by
 $g$, and at no other time. In particular every other kind of segment is rejected or dropped:
@@ -11,12 +11,24 @@ $g$, and at no other time. In particular every other kind of segment is rejected
 - a $\mathsf{Start}$ inside a frame rejects the unfinished frame and opens a new candidate frame;
 - a frame still open at the end of the input produces no payload.
 
-The proof is a case analysis of the transitions: an $\mathsf{accept}$ is emitted only by an $\mathsf{End}$ in state
-$\mathsf{In}(l + r, 0, w)$, which is reached only through a $\mathsf{Start}$ followed by exactly $l + r$ bits and no other token.
-
 ## Depends on
 
-- [A fixed-length CRC frame parser recovers every encoded payload](fixed-length-crc-frame-parser-recovers-encoded-payloads.md)
+- [Parser](parser.md)
+- [State](state.md)
+- [Output](output.md)
+- [Frame Token](../cyclic-redundancy-checks/frame-token.md)
+- [Message polynomial of an MSB-first bit sequence](../cyclic-redundancy-checks/message-poly.md)
+- [Bitvector of the low coefficients of a binary polynomial](../../../ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/to-bit-vec.md)
+- [Run of a sequential transducer](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-from.md)
+
+## Proof depends on
+
+- [A bit-serial CRC register computes the remainder](serial-crc-register-computes-the-remainder.md)
+- [Recovering a monic binary polynomial from its low-coefficient word](../../../ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/monic-modulus-to-bit-vec.md)
+- [Bitvector encoding recovers the original word](../../../ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/to-bit-vec-to-polynomial.md)
+- [Binary polynomial of the zero bitvector](../../../ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/to-polynomial-zero.md)
+- [Final state of a sequential transducer on a concatenation](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-state-append.md)
+- [Output of a sequential transducer on a concatenation](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-out-append.md)
 
 ## Sources
 

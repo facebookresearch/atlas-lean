@@ -15,6 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeTGraphRamseyThreeIsTheta
 
 /-!
 # The Ramsey number `R(3, t)` has order `t² / log t`
@@ -31,6 +32,8 @@ graph on `N` vertices contains a triangle or an independent set of size `t`.
 Reference: J. H. Kim, "The Ramsey number R(3,t) has order of magnitude t²/log t", *Random
 Structures & Algorithms* 7 (1995), 173–207, Theorem 1.1, Corollary 1.2 and the discussion
 following it (including equation (1)).
+
+Proved targets (`graphRamsey_three_isTheta`) are re-exported via the module header above.
 -/
 
 @[expose] public section
@@ -60,12 +63,5 @@ theorem_wanted exists_cliqueFree_three_chromaticNumber_ge :
 of Theorem 1.1 stated after Corollary 1.2). -/
 theorem_wanted graphRamsey_three_lower (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ t : ℕ in atTop, (1 - ε) * ((t : ℝ) ^ 2 / (162 * Real.log t)) ≤ (graphRamsey 3 t : ℝ)
-
-/-- **`R(3, t)` has order of magnitude `t² / log t`.** `R(3, t) = Θ(t² / log t)` as `t → ∞`
-(J. H. Kim, "The Ramsey number R(3,t) has order of magnitude t²/log t", *Random Structures &
-Algorithms* 7 (1995), abstract and Section 1: the lower bound after Corollary 1.2 together with
-the upper bound (1)). -/
-theorem_wanted graphRamsey_three_isTheta :
-    (fun t : ℕ => (graphRamsey 3 t : ℝ)) =Θ[atTop] (fun t : ℕ => (t : ℝ) ^ 2 / Real.log t)
 
 end MathlibExt.Combinatorics.RamseyThreeTWanted

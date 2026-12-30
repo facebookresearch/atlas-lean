@@ -20,8 +20,10 @@ import all Mathlib.Algebra.Homology.SpectralObject.SpectralSequence
 # Coefficient transport of spectral objects
 
 The general object and morphism constructions require only preservation of zero
-morphisms, kernels and cokernels. The existing exact additive API specializes this
+morphisms, kernels and cokernels. The existing exact API specializes this
 same construction, retaining its public names and finite-(co)limit hypotheses.
+It assumes no separate additivity: a functor between abelian categories that
+preserves finite limits is additive, so exact additive functors are a special case.
 The comparisons use the existing
 kernel, cokernel and short-complex homology preservation APIs. The weak interval
 cycles, opcycles and E comparisons use this same construction; the original exact
@@ -262,11 +264,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 section Objects
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   {ι : Type t} [Category.{vι} ι]
 
-/-- Apply an exact additive functor to every interval and connecting map.
+/-- Apply an exact functor (one preserving finite limits and finite colimits) to
+every interval and connecting map; no additivity hypothesis is needed, so exact
+additive functors are a special case.
 All three exactness laws are obtained from those of the source. -/
 def mapSpectralObject (X : SpectralObject C ι) : SpectralObject D ι :=
   X.mapFunctor F
@@ -330,7 +334,7 @@ end Objects
 
 section Comparisons
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 private lemma mapHomologyIso_π (S : ShortComplex C) :
     (S.map (F)).homologyπ ≫
@@ -715,7 +719,7 @@ end Comparisons
 
 section Pages
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
 variable {ι : Type t} [Preorder ι] {κ : Type k}
@@ -839,7 +843,7 @@ end Pages
 
 section SupportedPages
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
 variable {ι : Type t} [Preorder ι] {κ : Type k}
@@ -907,7 +911,7 @@ end SupportedPages
 
 section FixedPageNaturality
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   {ι : Type t} [Preorder ι] {κ : Type k}
   {c : ℤ → ComplexShape κ} {r₀ : ℤ}
@@ -995,7 +999,7 @@ end PageHomologyData
 
 section SupportedSuccessors
 
-variable (F : C ⥤ D) [F.Additive]
+variable (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
 variable {ι : Type t} [Preorder ι] {κ : Type k}

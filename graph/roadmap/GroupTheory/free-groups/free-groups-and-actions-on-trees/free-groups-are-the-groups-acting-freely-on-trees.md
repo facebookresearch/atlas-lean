@@ -6,11 +6,18 @@ Proof sketch: a free group acts freely on its Cayley graph with respect to a fre
 
 ## Depends on
 
+- [Tree (undirected simple graph)](../../../GraphTheory/paths-cycles-connectivity/trees/tree.md)
+- [Group action by graph automorphisms](../../../GraphTheory/algebraic-graph-theory/cayley-graphs-and-graph-symmetry/schottky-groups-acting-on-trees/graph-action.md)
 - [Free action of a group on a graph](free-action-on-a-graph.md)
 - [Free group](../free-group.md)
 
 ## Proof depends on
 
+- [Indexed free basis of a group](../indexed-free-bases-of-groups/basis-data.md)
+- [Uniqueness of roots in a free group](unique-roots-in-a-free-group.md)
+- [Freeness on vertices and absence of inversions](is-free-graph-action-iff.md)
+- [Orbit of a vertex under a group action](../../permutation-groups/group-actions/orbit.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [The Cayley graph of a free group with respect to a free basis is a tree](cayley-graph-of-a-free-group-is-a-tree.md)
 - [A generating set whose Cayley graph is a tree is a free basis](cayley-tree-criterion-for-free-generation.md)
 

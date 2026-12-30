@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tbr-neighbourhood-size-of-unrooted-trees/greedy-join-singletons.md"}], "id": "af_d08e0c9dfe87e6033171e63d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Phylogenetics.TBR.greedyJoin_singletons"}}]}

@@ -17,15 +17,6 @@ with $p \in P$ and $a \in A$; an *arrow update* $U$ is a nonempty finite set of 
 
 A formula is satisfiable if it is true at some state of some model, and valid if it is true at every state of every model.
 
-## Depends on
-
-- [Kripke model](../../kripke-semantics/kripke-model.md)
-- [Satisfaction in an epistemic model](../epistemic-logic/sat.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A clause $(\varphi, a, \varphi')$ reads: if the current state satisfies $\varphi$, then the information given to agent $a$ is compatible with $\varphi'$. Like public announcements, arrow updates give the agents new information; unlike them, the information can differ per agent and depend on the current state. Restricting $[\Uparrow]$ to updates without $[\Uparrow]$ avoids circularity.

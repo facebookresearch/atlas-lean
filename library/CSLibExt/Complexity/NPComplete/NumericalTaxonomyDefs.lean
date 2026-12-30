@@ -15,9 +15,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.TreeMetric
 /-!
 # NUMERICAL TAXONOMY: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.NumericalTaxonomyWanted` uses, moved here from that module so that
-its proof can import them from `CSLibExt`.
+`numericalTaxonomyDec` is the language of well-formed instances with a feasible tree metric.
 
 INSTANCE: a distance matrix `D : S² → ℝ≥0` on a set `S = {1, …, n}` of points, and a threshold
 `Δ ≥ 0`. QUESTION: is there a tree metric `T` which spans `S` and for which `‖T - D‖∞ ≤ Δ`?

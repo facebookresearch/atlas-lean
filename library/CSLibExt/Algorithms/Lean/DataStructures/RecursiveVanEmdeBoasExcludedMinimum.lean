@@ -412,27 +412,11 @@ private theorem key_ext_iff {d : Nat} {x y : Key (d + 1)} :
   refine ⟨fun h => h ▸ ⟨rfl, rfl⟩, fun ⟨h1, h2⟩ => ?_⟩
   rw [← combine_divNat_modNat x, ← combine_divNat_modNat y, h1, h2]
 
-private theorem lex_lt_iff {u a b c e : Nat} (hb : b < u) (he : e < u) :
-    a * u + b < c * u + e ↔ a < c ∨ (a = c ∧ b < e) := by
-  constructor
-  · intro h
-    rcases lt_trichotomy a c with hac | rfl | hca
-    · exact Or.inl hac
-    · exact Or.inr ⟨rfl, by omega⟩
-    · have := Nat.mul_le_mul_right u (Nat.succ_le_of_lt hca)
-      rw [Nat.succ_mul] at this
-      omega
-  · rintro (hac | ⟨rfl, hbe⟩)
-    · have := Nat.mul_le_mul_right u (Nat.succ_le_of_lt hac)
-      rw [Nat.succ_mul] at this
-      omega
-    · omega
-
 private theorem lt_iff_lex {d : Nat} {x y : Key (d + 1)} :
     x < y ↔ x.divNat < y.divNat ∨ (x.divNat = y.divNat ∧ x.modNat < y.modNat) := by
   simp only [Fin.lt_def, Fin.ext_iff]
   rw [val_eq_divNat_mul_add_modNat x, val_eq_divNat_mul_add_modNat y]
-  exact lex_lt_iff x.modNat.isLt y.modNat.isLt
+  exact Nat.mul_add_lt_iff_of_lt x.modNat.isLt y.modNat.isLt
 
 private theorem le_iff_lex {d : Nat} {x y : Key (d + 1)} :
     x ≤ y ↔ x.divNat < y.divNat ∨ (x.divNat = y.divNat ∧ x.modNat ≤ y.modNat) := by

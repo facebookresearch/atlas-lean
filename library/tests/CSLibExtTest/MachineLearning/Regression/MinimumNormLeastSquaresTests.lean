@@ -44,7 +44,7 @@ example :
       ‖(WithLp.toLp 2 firstMinimizer : EuclideanSpace ℝ (Fin 2))‖ := by
   have hfirst : firstMinimizer ∈ rssMinimizers design response :=
     rss_le_of_normal firstMinimizer_normal
-  exact (minimumNormEstimator_spec (by omega) (by omega) design response).1.2 _ hfirst
+  exact (minimumNormEstimator_spec design response).1.2 _ hfirst
 
 -- For the rank-deficient design, the Moore–Penrose estimator splits the fitted coefficient equally
 -- between the two identical columns.
