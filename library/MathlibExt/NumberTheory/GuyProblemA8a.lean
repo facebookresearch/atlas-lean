@@ -13,7 +13,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.NumberTheory.PrimeGap
-public import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.GapCover.GapComparison
+import MathlibExt.NumberTheory.GapCover.GapFromCover
+import MathlibExt.NumberTheory.GapCover.LargeCover
+import Mathlib.Tactic
 
 @[expose] public section
 
@@ -48,6 +51,25 @@ Tao, Large gaps between consecutive prime numbers, Ann. of Math. 183 (2016) 935-
 arXiv:1408.4505, https://arxiv.org/abs/1408.4505; Erdos Problems #4,
 https://www.erdosproblems.com/4. Moved from `OpenConjectures/NumberTheory/GuyProblemA8a`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  intro c hc
+  apply Set.infinite_of_forall_exists_gt
+  intro m
+  have ht := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have ht' := Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp ht)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
+    ((ht.eventually_gt_atTop 1).and (ht'.eventually_ge_atTop 2))
+  obtain ⟨R, hR, hcov, hcmp, hcount, hm⟩ :=
+    ((Filter.eventually_ge_atTop 2).and
+      ((GapCover.eventually_intervalCover (by positivity : 0 < 16000000 * c)).and
+        ((GapCover.eventually_gapComparison hc).and
+          ((Nat.tendsto_primeCounting.eventually_ge_atTop N).and
+            (Nat.tendsto_primeCounting.eventually_gt_atTop m))))).exists
+  have hl : R ≤ 10000 * R ^ 100 :=
+    (Nat.le_self_pow (by decide) R).trans (Nat.le_mul_of_pos_left _ (by decide))
+  obtain ⟨n, hn, hπ, hu, hg⟩ := hcov.exists_gap (hR.trans hl)
+  have h := (Nat.monotone_primeCounting hl).trans hπ
+  obtain ⟨h₁, h₂⟩ := hN n (hcount.trans h)
+  exact ⟨n, ⟨hn, (hcmp n h₁ h₂ hu).trans_lt (Nat.cast_lt.mpr hg)⟩, hm.trans_le h⟩
 
 end MathlibExt.NumberTheory.GuyProblemA8aWanted
