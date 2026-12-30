@@ -11,12 +11,10 @@ No algorithm decides whether a given finite set of tiles, all copies of the regu
 
 ## Proof depends on
 
-- [Halting of a Turing machine reduces to tiling the heptagrid](turing-machines-in-heptagrid-tilings.md)
-- [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-
-## Expansion
-
-A good expansion adds a page stating that halting is undecidable for Turing machines on a semi-infinite tape, the machines of the reduction lemma, which the source uses as well known (Section 3.3, p. 35).
+- [Halting of a Turing machine reduces to tiling the heptagrid](turing-machines-in-heptagrid-tilings.md): applied to the machine $N$ of the halting page below, with its input words as data
+- [Halting is undecidable for Turing machines on a semi-infinite tape](halting-on-a-semi-infinite-tape-is-undecidable.md): with the accepting state of $N$ as its halting state
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): along the computable map from input words to prototile sets
 
 ## Sources
 
