@@ -720,165 +720,123 @@ private lemma p787486253 : Nat.Prime 787486253 := by
 private lemma p788920001 : Nat.Prime 788920001 := by
   primality (cert := .witnesses [.lucas { root := 6, primeFactors := [2, 5, 11, 163] }])
 private def big0 : List ℕ := [1049, 1063, 1091, 1093, 1123, 1163, 1229, 1259]
-private lemma certified0 : ∀ q ∈ big0, q.Prime := by
-  unfold big0
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p1049, p1063, p1091, p1093, p1123, p1163, p1229, p1259⟩
+private lemma certified0 : ∀ q ∈ big0, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p1049, p1063, p1091, p1093, p1123, p1163, p1229, p1259⟩
 private def big1 : List ℕ := [1399, 1423, 1481, 1489, 1669, 1889, 2003, 2179]
-private lemma certified1 : ∀ q ∈ big1, q.Prime := by
-  unfold big1
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p1399, p1423, p1481, p1489, p1669, p1889, p2003, p2179⟩
+private lemma certified1 : ∀ q ∈ big1, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p1399, p1423, p1481, p1489, p1669, p1889, p2003, p2179⟩
 private def big2 : List ℕ := [2437, 2467, 2633, 2677, 2689, 2719, 2777, 2897]
-private lemma certified2 : ∀ q ∈ big2, q.Prime := by
-  unfold big2
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p2437, p2467, p2633, p2677, p2689, p2719, p2777, p2897⟩
+private lemma certified2 : ∀ q ∈ big2, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p2437, p2467, p2633, p2677, p2689, p2719, p2777, p2897⟩
 private def big3 : List ℕ := [2917, 3049, 3121, 3181, 3343, 3373, 3449, 3511]
-private lemma certified3 : ∀ q ∈ big3, q.Prime := by
-  unfold big3
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p2917, p3049, p3121, p3181, p3343, p3373, p3449, p3511⟩
+private lemma certified3 : ∀ q ∈ big3, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p2917, p3049, p3121, p3181, p3343, p3373, p3449, p3511⟩
 private def big4 : List ℕ := [3527, 3673, 4007, 4111, 4219, 4787, 5209, 5479]
-private lemma certified4 : ∀ q ∈ big4, q.Prime := by
-  unfold big4
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p3527, p3673, p4007, p4111, p4219, p4787, p5209, p5479⟩
+private lemma certified4 : ∀ q ∈ big4, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p3527, p3673, p4007, p4111, p4219, p4787, p5209, p5479⟩
 private def big5 : List ℕ := [5563, 5591, 5953, 6037, 6337, 6361, 6397, 7127]
-private lemma certified5 : ∀ q ∈ big5, q.Prime := by
-  unfold big5
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p5563, p5591, p5953, p6037, p6337, p6361, p6397, p7127⟩
+private lemma certified5 : ∀ q ∈ big5, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p5563, p5591, p5953, p6037, p6337, p6361, p6397, p7127⟩
 private def big6 : List ℕ := [7211, 7591, 7877, 8087, 8171, 8537, 8699, 9431]
-private lemma certified6 : ∀ q ∈ big6, q.Prime := by
-  unfold big6
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p7211, p7591, p7877, p8087, p8171, p8537, p8699, p9431⟩
+private lemma certified6 : ∀ q ∈ big6, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p7211, p7591, p7877, p8087, p8171, p8537, p8699, p9431⟩
 private def big7 : List ℕ := [9767, 10891, 11117, 11273, 11933, 12281, 13159, 13217]
-private lemma certified7 : ∀ q ∈ big7, q.Prime := by
-  unfold big7
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p9767, p10891, p11117, p11273, p11933, p12281, p13159, p13217⟩
+private lemma certified7 : ∀ q ∈ big7, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p9767, p10891, p11117, p11273, p11933, p12281, p13159, p13217⟩
 private def big8 : List ℕ := [13999, 14221, 15541, 15767, 16007, 16301, 17737, 17981]
-private lemma certified8 : ∀ q ∈ big8, q.Prime := by
-  unfold big8
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p13999, p14221, p15541, p15767, p16007, p16301, p17737, p17981⟩
+private lemma certified8 : ∀ q ∈ big8, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p13999, p14221, p15541, p15767, p16007, p16301, p17737, p17981⟩
 private def big9 : List ℕ := [18253, 18289, 19289, 22093, 22303, 24889, 24953, 31543]
-private lemma certified9 : ∀ q ∈ big9, q.Prime := by
-  unfold big9
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p18253, p18289, p19289, p22093, p22303, p24889, p24953, p31543⟩
+private lemma certified9 : ∀ q ∈ big9, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p18253, p18289, p19289, p22093, p22303, p24889, p24953, p31543⟩
 private def big10 : List ℕ := [32797, 34127, 34361, 34589, 34897, 35993, 36467, 37907]
-private lemma certified10 : ∀ q ∈ big10, q.Prime := by
-  unfold big10
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p32797, p34127, p34361, p34589, p34897, p35993, p36467, p37907⟩
+private lemma certified10 : ∀ q ∈ big10, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p32797, p34127, p34361, p34589, p34897, p35993, p36467, p37907⟩
 private def big11 : List ℕ := [39161, 39233, 41729, 45691, 49697, 49919, 59981, 64489]
-private lemma certified11 : ∀ q ∈ big11, q.Prime := by
-  unfold big11
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p39161, p39233, p41729, p45691, p49697, p49919, p59981, p64489⟩
+private lemma certified11 : ∀ q ∈ big11, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p39161, p39233, p41729, p45691, p49697, p49919, p59981, p64489⟩
 private def big12 : List ℕ := [67307, 75041, 75553, 76913, 78059, 79631, 83471, 91121]
-private lemma certified12 : ∀ q ∈ big12, q.Prime := by
-  unfold big12
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p67307, p75041, p75553, p76913, p78059, p79631, p83471, p91121⟩
+private lemma certified12 : ∀ q ∈ big12, q.Prime :=
+  List.forall_iff_forall_mem.mp ⟨p67307, p75041, p75553, p76913, p78059, p79631, p83471, p91121⟩
 private def big13 : List ℕ := [114073, 114467, 119429, 134837, 139511, 144289, 148147, 148727]
-private lemma certified13 : ∀ q ∈ big13, q.Prime := by
-  unfold big13
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p114073, p114467, p119429, p134837, p139511, p144289, p148147, p148727⟩
+private lemma certified13 : ∀ q ∈ big13, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p114073, p114467, p119429, p134837, p139511, p144289, p148147, p148727⟩
 private def big14 : List ℕ := [151631, 152029, 172169, 186793, 206083, 208673, 217157, 219433]
-private lemma certified14 : ∀ q ∈ big14, q.Prime := by
-  unfold big14
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p151631, p152029, p172169, p186793, p206083, p208673, p217157, p219433⟩
+private lemma certified14 : ∀ q ∈ big14, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p151631, p152029, p172169, p186793, p206083, p208673, p217157, p219433⟩
 private def big15 : List ℕ := [222059, 230081, 234683, 245591, 271483, 310829, 315569, 321757]
-private lemma certified15 : ∀ q ∈ big15, q.Prime := by
-  unfold big15
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p222059, p230081, p234683, p245591, p271483, p310829, p315569, p321757⟩
+private lemma certified15 : ∀ q ∈ big15, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p222059, p230081, p234683, p245591, p271483, p310829, p315569, p321757⟩
 private def big16 : List ℕ := [331841, 342527, 388117, 432317, 484151, 504523, 624541, 752251]
-private lemma certified16 : ∀ q ∈ big16, q.Prime := by
-  unfold big16
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p331841, p342527, p388117, p432317, p484151, p504523, p624541, p752251⟩
+private lemma certified16 : ∀ q ∈ big16, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p331841, p342527, p388117, p432317, p484151, p504523, p624541, p752251⟩
 private def big17 : List ℕ := [793069, 883807, 992891, 1072387, 1227983, 1394669, 1432957, 1679267]
-private lemma certified17 : ∀ q ∈ big17, q.Prime := by
-  unfold big17
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p793069, p883807, p992891, p1072387, p1227983, p1394669, p1432957, p1679267⟩
+private lemma certified17 : ∀ q ∈ big17, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p793069, p883807, p992891, p1072387, p1227983, p1394669, p1432957, p1679267⟩
 private def big18 : List ℕ := [1693429, 1712519, 1738067, 2044673, 2186627, 2212277, 2395747,
     2426731]
-private lemma certified18 : ∀ q ∈ big18, q.Prime := by
-  unfold big18
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p1693429, p1712519, p1738067, p2044673, p2186627, p2212277, p2395747, p2426731⟩
+private lemma certified18 : ∀ q ∈ big18, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p1693429, p1712519, p1738067, p2044673, p2186627, p2212277, p2395747, p2426731⟩
 private def big19 : List ℕ := [2540743, 2769343, 2948711, 3358501, 3406873, 3531559, 3845497,
     4094927]
-private lemma certified19 : ∀ q ∈ big19, q.Prime := by
-  unfold big19
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p2540743, p2769343, p2948711, p3358501, p3406873, p3531559, p3845497, p4094927⟩
+private lemma certified19 : ∀ q ∈ big19, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p2540743, p2769343, p2948711, p3358501, p3406873, p3531559, p3845497, p4094927⟩
 private def big20 : List ℕ := [4615979, 4710701, 4738451, 4794197, 4822193, 5418883, 9116957,
     11188973]
-private lemma certified20 : ∀ q ∈ big20, q.Prime := by
-  unfold big20
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p4615979, p4710701, p4738451, p4794197, p4822193, p5418883, p9116957, p11188973⟩
+private lemma certified20 : ∀ q ∈ big20, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p4615979, p4710701, p4738451, p4794197, p4822193, p5418883, p9116957, p11188973⟩
 private def big21 : List ℕ := [13286171, 13566857, 13708301, 15212831, 17058317, 17804531,
     18183629, 19457351]
-private lemma certified21 : ∀ q ∈ big21, q.Prime := by
-  unfold big21
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p13286171, p13566857, p13708301, p15212831, p17058317, p17804531, p18183629, p19457351⟩
+private lemma certified21 : ∀ q ∈ big21, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p13286171, p13566857, p13708301, p15212831, p17058317, p17804531, p18183629, p19457351⟩
 private def big22 : List ℕ := [21360173, 22799789, 23537201, 24475469, 24855911, 31199219,
     33522947, 39136301]
-private lemma certified22 : ∀ q ∈ big22, q.Prime := by
-  unfold big22
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p21360173, p22799789, p23537201, p24475469, p24855911, p31199219, p33522947, p39136301⟩
+private lemma certified22 : ∀ q ∈ big22, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p21360173, p22799789, p23537201, p24475469, p24855911, p31199219, p33522947, p39136301⟩
 private def big23 : List ℕ := [42812969, 45355769, 57415487, 77042969, 79870001, 86862701,
     95267021, 97523267]
-private lemma certified23 : ∀ q ∈ big23, q.Prime := by
-  unfold big23
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p42812969, p45355769, p57415487, p77042969, p79870001, p86862701, p95267021, p97523267⟩
+private lemma certified23 : ∀ q ∈ big23, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p42812969, p45355769, p57415487, p77042969, p79870001, p86862701, p95267021, p97523267⟩
 private def big24 : List ℕ := [100572671, 103149701, 111615269, 119435969, 131297519,
     142194029, 142651121, 147107501]
-private lemma certified24 : ∀ q ∈ big24, q.Prime := by
-  unfold big24
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p100572671, p103149701, p111615269, p119435969, p131297519, p142194029, p142651121,
+private lemma certified24 : ∀ q ∈ big24, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p100572671, p103149701, p111615269, p119435969, p131297519, p142194029, p142651121,
     p147107501⟩
 private def big25 : List ℕ := [153366701, 161536301, 176300801, 181595081, 206113541,
     206480291, 208318931, 216505769]
-private lemma certified25 : ∀ q ∈ big25, q.Prime := by
-  unfold big25
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p153366701, p161536301, p176300801, p181595081, p206113541, p206480291, p208318931,
+private lemma certified25 : ∀ q ∈ big25, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p153366701, p161536301, p176300801, p181595081, p206113541, p206480291, p208318931,
     p216505769⟩
 private def big26 : List ℕ := [220658357, 221607629, 231600833, 257957933, 272090033,
     293557133, 364796609, 395660333]
-private lemma certified26 : ∀ q ∈ big26, q.Prime := by
-  unfold big26
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p220658357, p221607629, p231600833, p257957933, p272090033, p293557133, p364796609,
+private lemma certified26 : ∀ q ∈ big26, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p220658357, p221607629, p231600833, p257957933, p272090033, p293557133, p364796609,
     p395660333⟩
 private def big27 : List ℕ := [398713649, 407944013, 422512301, 428834093, 429892289,
     499187501, 532824833, 537550529]
-private lemma certified27 : ∀ q ∈ big27, q.Prime := by
-  unfold big27
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p398713649, p407944013, p422512301, p428834093, p429892289, p499187501, p532824833,
+private lemma certified27 : ∀ q ∈ big27, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p398713649, p407944013, p422512301, p428834093, p429892289, p499187501, p532824833,
     p537550529⟩
 private def big28 : List ℕ := [584719469, 637734893, 655917869, 689023169, 766136513,
     787486253, 788920001]
-private lemma certified28 : ∀ q ∈ big28, q.Prime := by
-  unfold big28
-  simp only [List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  exact ⟨p584719469, p637734893, p655917869, p689023169, p766136513, p787486253, p788920001⟩
+private lemma certified28 : ∀ q ∈ big28, q.Prime :=
+  List.forall_iff_forall_mem.mp
+    ⟨p584719469, p637734893, p655917869, p689023169, p766136513, p787486253, p788920001⟩
 private def big : List ℕ := [big0, big1, big2, big3, big4, big5, big6, big7, big8, big9,
     big10, big11, big12, big13, big14, big15, big16, big17, big18, big19, big20, big21, big22,
       big23, big24, big25, big26, big27, big28].flatten
@@ -888,39 +846,12 @@ private lemma checkedPrime_sound {q : ℕ} (v : checkedPrime q = true) : q.Prime
   · exact of_decide_eq_true v
   · have h : q ∈ big := List.contains_iff_mem.mp v
     obtain ⟨l,hl,hq⟩ := List.mem_flatten.mp h
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hl
-    rcases hl with
-      rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-      |rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact certified0 q hq
-    · exact certified1 q hq
-    · exact certified2 q hq
-    · exact certified3 q hq
-    · exact certified4 q hq
-    · exact certified5 q hq
-    · exact certified6 q hq
-    · exact certified7 q hq
-    · exact certified8 q hq
-    · exact certified9 q hq
-    · exact certified10 q hq
-    · exact certified11 q hq
-    · exact certified12 q hq
-    · exact certified13 q hq
-    · exact certified14 q hq
-    · exact certified15 q hq
-    · exact certified16 q hq
-    · exact certified17 q hq
-    · exact certified18 q hq
-    · exact certified19 q hq
-    · exact certified20 q hq
-    · exact certified21 q hq
-    · exact certified22 q hq
-    · exact certified23 q hq
-    · exact certified24 q hq
-    · exact certified25 q hq
-    · exact certified26 q hq
-    · exact certified27 q hq
-    · exact certified28 q hq
+    refine (List.forall_iff_forall_mem (p := fun l => ∀ q ∈ l, q.Prime)).mp ?_ l hl q hq
+    exact ⟨certified0, certified1, certified2, certified3, certified4, certified5, certified6,
+      certified7, certified8, certified9, certified10, certified11, certified12, certified13,
+      certified14, certified15, certified16, certified17, certified18, certified19, certified20,
+      certified21, certified22, certified23, certified24, certified25, certified26, certified27,
+      certified28⟩
 private def proofRow0 : Array (ℕ × List ℕ) :=
   #[(0,[2, 3]), (0,[2, 2, 2, 2]), (0,[2, 23]), (0,[2, 2, 2, 2, 2, 3]), (0,[2, 83]),
     (0,[2, 2, 2, 2, 2, 2, 2, 2]), (0,[2, 3, 61]), (7,[]), (0,[2, 17, 19]), (19,[]), (19,[]),
@@ -1773,10 +1704,9 @@ private lemma classified (k : ℕ) (hk : k ≤ 2403) :
     have cp : ∀ q ∈ qs,q.Prime := fun q m => checkedPrime_sound (v.2.1 q m)
     have ord := cert hp qs v.1 cp ⟨v.2.2.1,List.all_eq_true.mpr (fun q m => bne_iff_ne.mpr
       (v.2.2.2 q m))⟩
-    have hprime := lucas_primality p (witness k) ((powerOne _ _ _ hp).mp v.2.2.1) (by
-      intro q h dv pow; obtain ⟨a,ha,vd⟩ := h.prime.dvd_prod_iff.mp (v.1.symm ▸ dv)
-      obtain rfl := (Nat.prime_dvd_prime_iff_eq h (cp _ ha)).mp vd
-      exact v.2.2.2 _ ha ((powerOne _ _ _ hp).mpr pow))
+    have hprime := lucas_primality p (witness k) ((powerOne _ _ _ hp).mp v.2.2.1) fun q h dv =>
+      pow_ne_one_of_lt_orderOf (Nat.div_pos (Nat.le_of_dvd (by omega) dv) h.pos).ne'
+        (ord ▸ Nat.div_lt_self (by omega) h.one_lt)
     exact ⟨⟨fun _ => hd,fun _ => hprime⟩,fun _ => ord⟩
   · have h : (proofRow k).1≠0 := hd
     have v : 1<d ∧ d<p ∧ p%d=0 := by simpa [h,d,p,and_assoc] using e
