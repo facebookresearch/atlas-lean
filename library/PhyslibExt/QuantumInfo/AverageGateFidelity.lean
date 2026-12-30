@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.QuantumInfo.Channels
+import MathlibExt.LinearAlgebra.Matrix.OrthogonalCompact
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.Topology.Algebra.Star.Unitary
@@ -66,22 +67,9 @@ private abbrev G (ι : Type*) [Fintype ι] [DecidableEq ι] := Matrix.unitaryGro
 private abbrev M (ι : Type*) := Matrix ι ι ℂ
 
 private lemma col_norm (U : G ι) (o : ι) : ∑ i, Complex.normSq (U.val i o) = 1 := by
-  have h := congrArg (fun X : M ι ↦ (X o o).re) (Matrix.UnitaryGroup.star_mul_self U)
-  simpa only [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Complex.star_def, Complex.re_sum, mul_comm ((starRingEnd ℂ) _) _, Complex.mul_conj,
-    Complex.ofReal_re, Matrix.one_apply_eq, Complex.one_re] using h
+  simpa only [Complex.normSq_eq_norm_sq] using Matrix.unitaryGroup_row_norm U o
 
-private instance compactG : CompactSpace (G ι) := by
-  change CompactSpace (↑(unitary (M ι)) : Set (M ι)); apply isCompact_iff_compactSpace.mp
-  refine (isCompact_closedBall (0 : ℂ) 1).matrix.of_isClosed_subset isClosed_unitary ?_
-  intro U hU i j
-  change U i j ∈ Metric.closedBall (0 : ℂ) 1
-  rw [Metric.mem_closedBall, dist_zero_right]
-  have hh := col_norm (⟨U, hU⟩ : G ι) j
-  have hi := Finset.single_le_sum (f := fun i ↦ Complex.normSq (U i j))
-    (fun x _ ↦ Complex.normSq_nonneg _)
-    (Finset.mem_univ i)
-  exact le_of_not_gt fun h ↦ (not_lt_of_ge (hi.trans hh.le)) (Complex.one_lt_normSq_iff.mpr h)
+private instance compactG : CompactSpace (G ι) := inferInstance
 
 private def entry (o i : ι) : C(G ι, ℂ) :=
   ⟨fun U ↦ U.val i o, (continuous_apply o).comp ((continuous_apply i).comp continuous_subtype_val)⟩
@@ -150,19 +138,10 @@ private lemma off (o i j k l : ι) (hn : ¬ ((i = k ∧ j = l) ∨ (i = l ∧ j 
       mom μ o i j k l = 0 := by
     have hh := ph_eq μ o i j k l t
     by_contra hz; apply h; exact mul_right_cancel₀ hz (by simpa using hh.symm)
-  by_cases h1 : i = k
-  · subst k; have hj : j ≠ l := by aesop
-    apply force j; by_cases he : j = i
-    · subst i; norm_num [phase, hj, Complex.ext_iff]
-    · norm_num [phase, he, hj, Complex.ext_iff]
-  · by_cases h2 : i = l
-    · subst l; have hj : j ≠ k := by aesop
-      apply force j; by_cases he : j = i
-      · subst i; norm_num [phase, hj, Complex.ext_iff]
-      · norm_num [phase, he, hj, Complex.ext_iff]
-    · apply force i; by_cases he : i = j
-      · subst j; norm_num [phase, h1, h2, Complex.ext_iff]
-      · norm_num [phase, he, h1, h2, Complex.ext_iff]
+  -- If a conjugated factor matches i, phase the other index j; otherwise phase i.
+  apply force (if i = k ∨ i = l then j else i)
+  split <;> simp only [phase, ↓reduceIte] <;> split_ifs <;>
+    norm_num [Complex.ext_iff] <;> grind
 
 private def permU (p : Equiv.Perm ι) : G ι := ⟨p.permMatrix ℂ, by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
@@ -195,19 +174,22 @@ private def α : ℂ := (1+I)/2
 
 private def β : ℂ := (1-I)/2
 
+/-- The splitter coefficients $(1+i)/2$ and $(1-i)/2$ are conjugates with product $1/2$. -/
+private lemma splitter_coeffs : star α = β ∧ star β = α ∧ α * β = 1 / 2 := by
+  norm_num [α, β, Complex.ext_iff]
+
 private def splitter (i j : ι) : G ι := by
   let S := ((Equiv.swap i j).permMatrix ℂ : M ι)
   have hS : Sᴴ = S := by simp [S, Matrix.conjTranspose_permMatrix]
   have hSS : S*S = 1 := by simp [S, ← Matrix.permMatrix_mul]
   let T := α • (1 : M ι) + β • S
   refine ⟨T, Matrix.mem_unitaryGroup_iff.mpr ?_⟩
-  have hα : star α = β := by simp [α, β, RCLike.star_def, sub_eq_add_neg]
-  have hβ : star β = α := by simp [α, β, RCLike.star_def, sub_eq_add_neg]
+  obtain ⟨hα, hβ, hαβ⟩ := splitter_coeffs
   change T*Tᴴ = 1
   simp only [T, Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
     hS, hα, hβ, add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, hSS,
     smul_smul]
-  have h₁ : α*β+β*α=1 := by norm_num [α, β, Complex.ext_iff]
+  have h₁ : α * β + β * α = 1 := by rw [mul_comm β, hαβ]; norm_num
   have h₂ : α*α+β*β=0 := by norm_num [α, β, Complex.ext_iff]
   linear_combination (norm := module) h₁ • (1 : M ι) + h₂ • S
 
@@ -246,29 +228,15 @@ private lemma rotate (o i j : ι) :
 
 private lemma ratio (o i j : ι) (hij : i ≠ j) : mom μ o i i i i = 2 * mom μ o i j i j := by
   -- In the fourth power, ten monomials vanish by phases; each remaining coefficient is 1/4.
+  obtain ⟨hα, hβ, hαβ⟩ := splitter_coeffs
   have h := rotate μ o i j
-  dsimp only at h; simp only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false] at h
-  have hiiii : α*α*star α*star α = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  have ziiij : mom μ o i i i j = 0 := off μ o _ _ _ _ (by simp [hij])
-  have ziiji : mom μ o i i j i = 0 := off μ o _ _ _ _ (by simp [hij])
-  have ziijj : mom μ o i i j j = 0 := off μ o _ _ _ _ (by simp [hij])
-  have zijii : mom μ o i j i i = 0 := off μ o _ _ _ _ (by simp [Ne.symm hij])
-  have hijij : α*β*star α*star β = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  have hijji : α*β*star β*star α = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  have zijjj : mom μ o i j j j = 0 := off μ o _ _ _ _ (by simp [hij])
-  have zjiii : mom μ o j i i i = 0 := off μ o _ _ _ _ (by simp [Ne.symm hij])
-  have hjiij : β*α*star α*star β = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  have hjiji : β*α*star β*star α = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  have zjijj : mom μ o j i j j = 0 := off μ o _ _ _ _ (by simp [hij])
-  have zjjii : mom μ o j j i i = 0 := off μ o _ _ _ _ (by simp [Ne.symm hij])
-  have zjjij : mom μ o j j i j = 0 := off μ o _ _ _ _ (by simp [Ne.symm hij])
-  have zjjji : mom μ o j j j i = 0 := off μ o _ _ _ _ (by simp [Ne.symm hij])
-  have hjjjj : β*β*star β*star β = 1/4 := by norm_num [α, β, Complex.ext_iff, map_ofNat]
-  simp only [ziiij, ziiji, ziijj, zijii, zijjj, zjiii, zjijj, zjjii, zjjij, zjjji, hiiii, hijij,
-    hijji, hjiij, hjiji, hjjjj, mul_zero, zero_add, add_zero] at h
-  rw [← same μ o i j] at h
-  have e₁ := sym1 μ o j i i j; have e₂ := sym2 μ o i j j i; have e₃ := (sym1 μ o j i j i).trans e₂
-  simp only [e₁, e₂, e₃] at h; linear_combination 2*h
+  simp (disch := simp [hij, hij.symm]) only [Fintype.sum_bool, ite_true, Bool.false_eq_true,
+    ite_false, off, mul_zero, zero_add, add_zero, hα, hβ, ← same μ o i j, sym1 μ o j i,
+    sym2 μ o i j j i] at h
+  have h' : mom μ o i i i i = (α * β) ^ 2 *
+      (2 * mom μ o i i i i + 4 * mom μ o i j i j) := by linear_combination h
+  rw [hαβ] at h'
+  linear_combination 2 * h'
 
 variable [IsProbabilityMeasure μ]
 

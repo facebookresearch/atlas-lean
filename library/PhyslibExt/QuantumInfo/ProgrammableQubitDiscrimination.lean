@@ -12,6 +12,7 @@ public import QuantumInfo.Measurements.POVM
 public import QuantumInfo.States.Pure.Qubit
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.Algebra.Star.Unitary
+import MathlibExt.LinearAlgebra.Matrix.OrthogonalCompact
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -206,20 +207,9 @@ private abbrev G :=
 
 /-- Unit ket consisting of the first column of a qubit unitary. -/
 private def col (u : G) : Ket Q :=
-  ⟨fun i ↦ u.val i 0,
-    by
-    have h := congrArg (fun X : Mat Q Q ↦ (X 0 0).re) (Matrix.UnitaryGroup.star_mul_self u)
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Complex.star_def, Complex.re_sum, mul_comm ((starRingEnd ℂ) _) _, Complex.mul_conj,
-      Complex.normSq_eq_norm_sq, Complex.ofReal_re, Matrix.one_apply_eq, Complex.one_re] using
-      h⟩
+  ⟨fun i ↦ u.val i 0, Matrix.unitaryGroup_row_norm u 0⟩
 
-private instance compG : CompactSpace G := by
-  change CompactSpace (↑(unitary (Mat Q Q)) : Set (Mat Q Q))
-  apply isCompact_iff_compactSpace.mp
-  refine (isCompact_closedBall (0 : ℂ) 1).matrix.of_isClosed_subset isClosed_unitary ?_
-  intro U hU i j; rw [Metric.mem_closedBall, dist_zero_right]
-  exact entry_norm_bound_of_unitary hU i j
+private instance compG : CompactSpace G := inferInstance
 
 private instance measurableG : MeasurableSpace G :=
   borel G
@@ -316,15 +306,6 @@ private def Dmat (p : Q → ℂ) : Mat Q Q :=
 private lemma det_quad (q p : Q → ℂ) : (Complex.normSq (det2 q p) : ℂ) = quad (Dmat p) q := by
   rw [Complex.normSq_eq_conj_mul_self]
   simp [quad, Dmat, vecMulVec, dotProduct, mulVec, Fin.sum_univ_two, det2]; ring
-
-private lemma det_avg (p : Ket Q) : (∫ u, (Complex.normSq (det2 (col u) p) : ℂ) ∂μ) = 1 / 2 := by
-  simp_rw [det_quad, haarQuad]; congr 1
-  simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Dmat, vecMulVec_apply,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  have h := congrArg Complex.ofReal p.normalized
-  simp only [Fin.sum_univ_two, Complex.ofReal_add, Complex.normSq_eq_conj_mul_self,
-    Complex.ofReal_one] at h
-  simp only [Complex.star_def]; linear_combination h
 
 /-! ## C. Feasibility and compression of arbitrary effects -/
 
@@ -507,14 +488,9 @@ private lemma real_quad_avg (F : Mat Q Q) : (∫ u, (quad F (col u)).re ∂μ) =
     _ = _ := by rw [haarQuad]; norm_num [Complex.div_re]
 
 private lemma real_det_avg (p : Ket Q) : (∫ u, Complex.normSq (det2 (col u) p) ∂μ) = 1 / 2 := by
-  have hc (i : Q) : Continuous fun u : G ↦ col u i := (e i).continuous
-  have hi : Continuous fun u : G ↦ ((Complex.normSq (det2 (col u) p)) : ℂ) := by
-    unfold det2
-    fun_prop
-  have hI := hi.integrable_of_hasCompactSupport (μ := μ) (HasCompactSupport.of_compactSpace _)
-  calc
-    _ = (∫ u, ((Complex.normSq (det2 (col u) p)) : ℂ) ∂μ).re := integral_re hI
-    _ = _ := by rw [det_avg]; norm_num
+  have htr : (Dmat p).trace = 1 := by
+    simpa [Dmat, Matrix.trace, Fin.sum_univ_two, add_comm] using normalized p
+  simpa only [← det_quad, Complex.ofReal_re, htr, Complex.one_re] using real_quad_avg (Dmat p)
 
 /-- Fair-label mean with independent normalized Haar draws for the two unknown programs. -/
 private def mean (P : POVM (Fin 3) T) :=
