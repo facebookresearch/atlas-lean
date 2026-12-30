@@ -10,11 +10,8 @@ If a finitely generated group $G$ has unsolvable word problem, no algorithm deci
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Give a uniform construction on input words that tests equality to the identity using finite coloring constraints. Check both answers, including the case of a nonidentity element of finite order.
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 
 ## Sources
 
