@@ -2,6 +2,9 @@
 
 - [Sensor spacing for recovering a point heat source history](sensor-spacing-for-recovering-a-point-heat-source-history.md)
 - [The heat solution at positive times](heat-solution-of-pos.md)
+- [The reflected extension of data on an interval](reflected-extension-of-interval-data.md)
+- [Heat solutions on the line with odd or even data](symmetric-heat-solutions-on-the-line.md)
+- [The method of images on an interval](method-of-images-on-an-interval.md)
 - [Reflected heat kernels for three interval boundary pairs](reflected-heat-kernels-for-three-interval-boundary-pairs.md)
 - [The even and odd heat images do not impose a Robin condition](one-reflected-gaussian-cannot-impose-a-robin-condition.md)
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
