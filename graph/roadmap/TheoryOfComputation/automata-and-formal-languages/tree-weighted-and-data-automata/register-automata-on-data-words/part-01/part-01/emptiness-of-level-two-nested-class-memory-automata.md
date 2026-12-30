@@ -5,6 +5,8 @@ No algorithm decides, given a
 level $2$, whether $\mathcal{A}$ accepts some data word. This holds already for automata over an alphabet with one
 letter.
 
+What changes if every state is locally accepting? Compare the [emptiness problem for the weak model](emptiness-of-weak-nested-class-memory-automata.md).
+
 ## Expansion
 
 A good expansion adds a page for the automaton that simulates a two-counter machine, with the invariant that relates
