@@ -149,7 +149,9 @@ public theorem coprimalityDensity_eq_prime_power_product {k : ℕ} (hk : 2 ≤ k
           ((p : ℕ) : ℝ) ^ (∑ i, ν i)
     := by
   classical
-  rw [coprimalityDensity_eq_vertex_cover_product hk E hE univ (by simp)]
+  have _ := hk
+  have _ := hE
+  rw [coprimalityDensity_eq_vertex_cover_product E univ (by simp)]
   apply tprod_congr
   intro p
   have hs (S : Finset (Fin k)) : S \ univ = ∅ :=

@@ -114,19 +114,18 @@ private theorem unique_sequence {l s : ℕ} (hcoprime : Nat.Coprime (2 * s + 1) 
 
 end existsUnique_gobelBSequence
 
-set_option linter.unusedVariables false in
 /-- **Existence and uniqueness of the sequence $b_{l,s}$.** Let $l$ be an even natural number and
-$s$ a natural number with $s \le l$ such that $2s + 1$ and $l + 1$ are coprime. Then exactly one
-function $b : \mathbb{Z} \to \mathbb{Z}$ satisfies the defining conditions of $b_{l,s}$:
+$s$ a natural number such that $2s + 1$ and $l + 1$ are coprime. Then exactly one function
+$b : \mathbb{Z} \to \mathbb{Z}$ satisfies the defining conditions of $b_{l,s}$:
 $b(n) = \pm 1$ for every integer $n$, $b(n + l + 1) = b(n)$ for every $n$, $b(1) = 1$,
 $b(n) = -b(l + 1 - n)$ for every $n$ not divisible by $l + 1$, and $b(s - n) = b(s + 1 + n)$ for
 every $n$.
 
 Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on
 Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article
-26.3.8, Proposition 20. -/
+26.3.8, Proposition 20. The source assumes $s \le l$; the general case is derived here. -/
 public theorem existsUnique_gobelBSequence
-    (l s : ℕ) (hleven : Even l) (hs : s ≤ l) (hcoprime : Nat.Coprime (2 * s + 1) (l + 1)) :
+    (l s : ℕ) (hleven : Even l) (hcoprime : Nat.Coprime (2 * s + 1) (l + 1)) :
     ∃! b : ℤ → ℤ, IsGobelBSequence l s b := by
   obtain ⟨b, hb⟩ := existsUnique_gobelBSequence.exists_sequence l s hleven hcoprime
   exact ⟨b, hb, fun c hc => existsUnique_gobelBSequence.unique_sequence hcoprime hc hb⟩
@@ -183,28 +182,25 @@ public theorem gobelBSequence_complement
         omega
       rw [hleft, hright, hp, hp] at h
       exact congrArg Neg.neg h.symm
-  have hbc : b₁ = c := (existsUnique_gobelBSequence l s hleven hs hcoprime).unique hb₁ hc
+  have hbc : b₁ = c := (existsUnique_gobelBSequence l s hleven hcoprime).unique hb₁ hc
   subst b₁
   intro n
   refine ⟨hneg n, fun hn => congrArg Neg.neg ?_⟩
   exact existsUnique_gobelBSequence.neg_eq_of_dvd hp (Int.dvd_iff_emod_eq_zero.mpr hn)
 
--- The bounds and coprimality are retained from the source statement.
-set_option linter.unusedVariables false in
-/-- **Translation and reflection identities for $b_{l,s}$.** Let $l \ge 2$ be an even natural
-number and $s \le l$ a natural number such that $2s + 1$ and $l + 1$ are coprime, let
-$b : \mathbb{Z} \to \mathbb{Z}$ satisfy the defining conditions of $b_{l,s}$, and write
-$t = l/2 - s$. Then the following hold. (a) For every integer $n$ such that neither $n$ nor
-$n + 2s + 1$ is divisible by $l + 1$, $b(n) = -b(n + 2s + 1)$. (b) If $s < l/2$, then for every
-integer $n$ such that neither $n$ nor $n + 2t$ is divisible by $l + 1$, $b(n) = -b(n + 2t)$.
-(c) If $s < l/2$, then for every integer $n$ such that neither $t - n$ nor $t + n$ is divisible
-by $l + 1$, $b(t - n) = b(t + n)$.
+/-- **Translation and reflection identities for $b_{l,s}$.** Let $l$ be an even natural number
+and $s$ a natural number, let $b : \mathbb{Z} \to \mathbb{Z}$ satisfy the defining conditions of
+$b_{l,s}$, and write $t = l/2 - s$. Then the following hold. (a) For every integer $n$ such that
+neither $n$ nor $n + 2s + 1$ is divisible by $l + 1$, $b(n) = -b(n + 2s + 1)$. (b) If $s < l/2$,
+then for every integer $n$ such that neither $n$ nor $n + 2t$ is divisible by $l + 1$,
+$b(n) = -b(n + 2t)$. (c) If $s < l/2$, then for every integer $n$ such that neither $t - n$ nor
+$t + n$ is divisible by $l + 1$, $b(t - n) = b(t + n)$.
 
 Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Lemma 23. -/
+Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Lemma 23. The source assumes
+$l \ge 2$, $s \le l$, and $\gcd(2s + 1, l + 1) = 1$; the general case is derived here. -/
 public theorem gobelBSequence_translation_identities
-    (l s : ℕ) (hleven : Even l) (hs : s ≤ l) (hl2 : 2 ≤ l)
-    (hcoprime : Nat.Coprime (2 * s + 1) (l + 1))
+    (l s : ℕ) (hleven : Even l)
     (b : ℤ → ℤ) (hb : IsGobelBSequence l s b) :
     (∀ n : ℤ, Int.emod n (l + 1 : ℤ) ≠ 0 →
       Int.emod (n + (2 * s + 1 : ℕ)) (l + 1 : ℤ) ≠ 0 →

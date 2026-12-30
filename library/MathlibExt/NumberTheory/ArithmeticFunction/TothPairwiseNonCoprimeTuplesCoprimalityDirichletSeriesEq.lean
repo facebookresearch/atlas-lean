@@ -291,6 +291,7 @@ public theorem coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
               (1 - ((p : ℕ) : ℂ) ^ (-s i))
     := by
   classical
+  have _ := hk
   let D (p : Nat.Primes) : ℂ :=
     ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
       (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
@@ -303,7 +304,7 @@ public theorem coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
       CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent_weighted,
       sum_independent_weight_eq_sum_vertex_cover E J hJ]
   have hDnorm : Summable fun p : Nat.Primes => ‖D p - 1‖ := by
-    apply coprimality_euler_factor_summable hk E hE J hJ s
+    apply coprimality_euler_factor_summable E hE J hJ s
     intro T _ hT
     have hne : T.Nonempty := card_pos.mp (by omega)
     have hsum := sum_lt_sum_of_nonempty hne (fun i (_ : i ∈ T) => hs i)

@@ -14,14 +14,14 @@ open MetaMathlibExt
 
 -- With period one, normalization determines even the value on the zero residue.
 example {b : ℤ → ℤ} (hb : IsGobelBSequence 0 0 b) : b = fun _ => 1 := by
-  have h := existsUnique_gobelBSequence 0 0 (by decide) (by decide) (by decide)
+  have h := existsUnique_gobelBSequence 0 0 (by decide) (by decide)
   apply h.unique hb
   refine ⟨fun _ => Or.inl rfl, fun _ => rfl, rfl, fun n hn => ?_, fun _ => rfl⟩
   exact (hn (Int.emod_one n)).elim
 
--- At the upper endpoint s = l = 2, both the zero and negative-one indices carry a minus sign.
+-- For s = l = 2, both the zero and negative-one indices carry a minus sign.
 example : ∃! b : ℤ → ℤ, IsGobelBSequence 2 2 b ∧ b 0 = -1 ∧ b (-1) = -1 := by
-  obtain ⟨b, hb, hu⟩ := existsUnique_gobelBSequence 2 2 (by decide) (by decide) (by decide)
+  obtain ⟨b, hb, hu⟩ := existsUnique_gobelBSequence 2 2 (by decide) (by decide)
   have h₂ : b 2 = -1 := by
     have h := hb.2.2.2.1 1 (by decide)
     rw [hb.2.2.1] at h
@@ -77,6 +77,6 @@ example : b41 0 ≠ -b41 3 ∧ b41 3 ≠ -b41 5 ∧ b41 0 ≠ b41 2 := by
 -- Exercise the public theorem at indices that include negative arguments.
 example : b41 (-4) = -b41 (-1) ∧ b41 (-3) = -b41 (-1) ∧ b41 (-1) = b41 3 := by
   obtain ⟨h₁, h₂, h₃⟩ := gobelBSequence_translation_identities 4 1
-    (by decide) (by decide) (by decide) (by decide) b41 b41_spec
+    (by decide) b41 b41_spec
   exact ⟨h₁ (-4) (by decide) (by decide), h₂ (by decide) (-3) (by decide) (by decide),
     h₃ (by decide) 2 (by decide) (by decide)⟩

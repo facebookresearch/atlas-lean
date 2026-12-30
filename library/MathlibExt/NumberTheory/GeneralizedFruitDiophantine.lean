@@ -116,13 +116,12 @@ private theorem residue_obstruction (t y z : ZMod 4) :
 
 end generalizedFruit_no_solution_two_dvd
 
-set_option linter.unusedVariables false in
 /-- **No solutions of the generalized fruit equation with even $x$.** Let $K$ be a number field
 with ring of integers $\mathcal{O}_K$ such that some prime ideal of $\mathcal{O}_K$ lying over $2$
-has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$. Let $a, b \in \mathcal{O}_K$
-be nonzero, let $r \ge 2$ and $d \ge 3$ be odd natural numbers, and let $c = 2^d b - 3^r$. Then
-the equation $a x^d - y^2 - z^2 + x y z - c = 0$ has no solution $(x, y, z) \in \mathcal{O}_K^3$
-with $2 \mid x$ in $\mathcal{O}_K$.
+has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$. Let $a, b \in \mathcal{O}_K$,
+let $r$ be an odd natural number, let $d \ge 3$ be a natural number, and let $c = 2^d b - 3^r$.
+Then the equation $a x^d - y^2 - z^2 + x y z - c = 0$ has no solution
+$(x, y, z) \in \mathcal{O}_K^3$ with $2 \mid x$ in $\mathcal{O}_K$.
 
 The hypothesis that $r$ is odd cannot be dropped: over $K = \mathbb{Q}$ with $a = b = 1$, $d = 3$
 and $r = 2$ (so $c = -1$), $(x, y, z) = (2, 3, 0)$ is a solution. The source states "integers
@@ -130,11 +129,13 @@ $r \ge 2$ and $d \ge 3$ odd"; its proof (arXiv:2408.12278, proof of Theorem 1) u
 odd, so oddness is read as applying to both $r$ and $d$.
 
 Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 1 (`integers-2026-A21-thm-1`). -/
+Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 1 (`integers-2026-A21-thm-1`).
+Under that reading, the source assumes $a, b \ne 0$, $r \ge 2$ odd, and $d \ge 3$ odd; here
+$a, b \ne 0$, $r \ge 2$, and oddness of $d$ are dropped (keeping $r$ odd and $d \ge 3$). -/
 theorem generalizedFruit_no_solution_two_dvd (K : Type*) [Field K]
     [NumberField K] (hT : (twoUnramifiedDegreeOnePrimes K).Nonempty) (a b : 𝓞 K)
-    (ha : a ≠ 0) (hb : b ≠ 0) (r d : ℕ) (hr : 2 ≤ r) (hr' : Odd r) (hd : 3 ≤ d)
-    (hd' : Odd d) (x y z : 𝓞 K) (hx : 2 ∣ x) :
+    (r d : ℕ) (hr' : Odd r) (hd : 3 ≤ d)
+    (x y z : 𝓞 K) (hx : 2 ∣ x) :
     a * x ^ d - y ^ 2 - z ^ 2 + x * y * z - (2 ^ d * b - 3 ^ r) ≠ 0 := by
   obtain ⟨P, hP⟩ := hT
   obtain ⟨e⟩ := ringOfIntegers_quotient_pow_ringEquiv_zmod_two_pow K P hP 2 (by decide)
@@ -242,20 +243,20 @@ public theorem fruitWeierstrassCurve_rat_not_equation_of_two_dvd_num (α : ℤ) 
   apply residue_obstruction (α : ZMod 4) ((t : ZMod 4) * d) ((y.num : ZMod 4) * e)
   simpa only [ht, Int.cast_mul, Int.cast_ofNat, mul_assoc] using hnormalized
 
-set_option linter.unusedVariables false in
 /-- **Points of $E_\alpha(\mathbb{Q})$ with even numerator have infinite order.** Let $\alpha$ be an
-integer with $\alpha^8 + 5\alpha^6 - 432\alpha^4 - 4320\alpha^2 - 10800 \neq 0$, and let $E_\alpha$
-be the curve $y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $\mathbb{Q}$. If
-$P = (x_0, y_0) \in E_\alpha(\mathbb{Q})$ is a point such that $x_0$, written in lowest terms, has
-even numerator, then $P$ has infinite order.
+integer, and let $E_\alpha$ be the curve $y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over
+$\mathbb{Q}$. If $P = (x_0, y_0) \in E_\alpha(\mathbb{Q})$ is a nonsingular point such that $x_0$,
+written in lowest terms, has even numerator, then $P$ has infinite order.
 
-This holds because $E_\alpha(\mathbb{Q})$ has no affine point whose $x$-coordinate has even
-numerator in lowest terms.
+This holds vacuously because $E_\alpha(\mathbb{Q})$ has no affine point whose $x$-coordinate has
+even numerator in lowest terms.
 
 Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Corollary 3 (`integers-2026-A21-cor-3`). -/
+Number Fields*, INTEGERS 26 (2026), Article A21, Corollary 3 (`integers-2026-A21-cor-3`). The
+source assumes the discriminant $\alpha^8 + 5\alpha^6 - 432\alpha^4 - 4320\alpha^2 - 10800 \ne 0$;
+the unrestricted case is derived here. -/
 public theorem fruitWeierstrassCurve_rat_not_isOfFinOrder_of_two_dvd_num (α : ℤ)
-    (hα : α ^ 8 + 5 * α ^ 6 - 432 * α ^ 4 - 4320 * α ^ 2 - 10800 ≠ 0) (x y : ℚ)
+    (x y : ℚ)
     (h : (fruitWeierstrassCurve (α : ℚ)).toAffine.Nonsingular x y) (hx : 2 ∣ x.num) :
     ¬ IsOfFinAddOrder (WeierstrassCurve.Affine.Point.some x y h) :=
   False.elim (fruitWeierstrassCurve_rat_not_equation_of_two_dvd_num α x y hx h.1)

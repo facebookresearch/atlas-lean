@@ -89,9 +89,8 @@ public theorem fruitWeierstrassCurve_not_isOfFinOrder_of_two_dvd (K : Type*) [Fi
     have he := (WeierstrassCurve.Affine.equation_iff _ _).mp h.1
     simp only [fruitWeierstrassCurve, WeierstrassCurve.toAffine] at he
     linear_combination -he
-  exact False.elim (generalizedFruit_no_solution_two_dvd K hT 1 4 (by norm_num)
-    (by norm_num) 3 3 (by decide) (by decide) (by decide) (by decide) x z α hx
-    (by simpa only [one_mul] using he))
+  exact False.elim (generalizedFruit_no_solution_two_dvd K hT 1 4 3 3 (by decide) (by decide)
+    x z α hx (by simpa only [one_mul] using he))
 
 end
 
