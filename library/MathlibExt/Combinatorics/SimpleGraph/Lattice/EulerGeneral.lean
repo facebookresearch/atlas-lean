@@ -10,7 +10,6 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Euler's formula for finite graphs with several components
@@ -89,42 +88,7 @@ Reference: L. Euler, *Elementa doctrinae solidorum* (1758). -/
 theorem euler_general (G : SimpleGraph V) :
     (Nat.card V : ℤ) - G.edgeSet.ncard + faceCount G
       = 1 + Nat.card G.ConnectedComponent := by
-  classical
-  generalize hn : G.edgeSet.ncard = n
-  induction n using Nat.strong_induction_on generalizing G with
-  | _ n ih =>
-    rcases Nat.eq_zero_or_pos n with hz | hpos
-    · subst hz
-      have hempty : G.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite G.edgeSet)).mp hn
-      have hbot : G = ⊥ := by rw [← edgeSet_eq_empty]; exact hempty
-      subst hbot
-      have hfc : faceCount (⊥ : SimpleGraph V) = 1 := by
-        unfold faceCount nullity; rw [card_components_bot]; simp [edgeSet_bot]
-      rw [hfc, card_components_bot]; push_cast; ring
-    · have hnonempty : G.edgeSet.Nonempty := by
-        rw [← Set.ncard_pos (Set.toFinite _), hn]; exact hpos
-      obtain ⟨e, he⟩ := hnonempty
-      obtain ⟨a, b⟩ := e
-      set G' := G.deleteEdges {s(a, b)} with hG'
-      have hdrop : G'.edgeSet.ncard + 1 = G.edgeSet.ncard :=
-        card_edgeSet_deleteEdges_add_one G a b he
-      have hn' : G'.edgeSet.ncard = n - 1 := by omega
-      have ihG' : (Nat.card V : ℤ) - G'.edgeSet.ncard + faceCount G'
-          = 1 + Nat.card G'.ConnectedComponent := by
-        have := ih (n - 1) (by omega) G' hn'; rwa [hn']
-      have hncast : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by omega
-      rw [hn', hncast] at ihG'
-      by_cases hr : G'.Reachable a b
-      · obtain ⟨hface, hcomp⟩ := faceCount_deleteEdges_of_not_isBridge G he hr
-        have hface' : (faceCount G' : ℤ) + 1 = faceCount G := by exact_mod_cast hface
-        have hcomp' : (Nat.card G'.ConnectedComponent : ℤ)
-            = Nat.card G.ConnectedComponent := by exact_mod_cast hcomp
-        linarith
-      · obtain ⟨hface, hcomp⟩ := faceCount_deleteEdges_of_isBridge G he hr
-        have hface' : (faceCount G' : ℤ) = faceCount G := by exact_mod_cast hface
-        have hcomp' : (Nat.card G'.ConnectedComponent : ℤ)
-            = Nat.card G.ConnectedComponent + 1 := by exact_mod_cast hcomp
-        linarith
+  rw [add_comm 1, euler_relation_sub]
 
 omit [DecidableEq V] in
 /-- Euler's formula solved for the number of components: `c = |V| - |E| + F - 1`. -/
