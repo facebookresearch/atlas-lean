@@ -6,3 +6,4 @@ A weak perturbation changes the amplitude and phase of an oscillator over many c
 - [Oscillatory Liouville–Green approximation on a finite interval](oscillatory-wkb.md)
 - [Real-axis estimates for the Airy functions](airy-real-axis-estimates.md)
 - [Uniform Airy approximation across a simple turning point](airy-turning-point.md)
+- [Uniform estimate $\mathrm{Ai}(D+r/\sqrt D)=\frac{D^{-1/4}}{2\sqrt\pi}e^{-2D^{3/2}/3-r}\bigl(1+O(D^{-3/2}(1+r^2))\bigr)$ for $D\ge1$, $r\ge0$](uniform-airy-estimate-near-a-large-argument.md)

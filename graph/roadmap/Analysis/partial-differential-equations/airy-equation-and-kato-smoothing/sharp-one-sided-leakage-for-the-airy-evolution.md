@@ -24,21 +24,17 @@ with an absolute $C$ and inner product linear in the second argument. The limiti
 
 ## Proof depends on
 
-- [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
-- [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
-- [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
-- [Smooth partitions of unity subordinate to a finite open cover](../../distributions/test-function-partition-of-unity.md)
+- [The Airy evolution from the right half-line to the left half-line has kernel $\ell^{-1}\mathrm{Ai}((y-x)/\ell)$, $\ell=(3t)^{1/3}$](kernel-of-the-airy-evolution-between-half-lines.md): the unshifted right-to-left kernel.
+- [Uniform estimate $\mathrm{Ai}(D+r/\sqrt D)=\frac{D^{-1/4}}{2\sqrt\pi}e^{-2D^{3/2}/3-r}\bigl(1+O(D^{-3/2}(1+r^2))\bigr)$ for $D\ge1$, $r\ge0$](../../asymptotic-analysis/oscillator-averaging-and-turning-points/uniform-airy-estimate-near-a-large-argument.md): the estimate of $\mathrm{Ai}$ at shifted large arguments.
+- [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md): the operator norm is at most the $L^2$ norm of the kernel, the Hilbert–Schmidt norm.
+- [Integral of a decaying exponential on a half-line](../../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-exponential-on-a-half-line.md): for $\|g\|^2$.
+- The rank-one operator $h\mapsto g\langle g,h\rangle$ has norm $\|g\|^2$ (Mathlib, `InnerProductSpace.norm_rankOne`).
+- Unitary changes of variables preserve operator and Hilbert–Schmidt norms (plain text).
 
 ## Expansion
 
 A good expansion links:
 
-- The Airy function as the contour integral $\mathrm{Ai}(s)=\frac1{2\pi}\int_{\mathbb R}e^{i((v+ia)^3/3+s(v+ia))}\,dv$, independent of $a>0$; no page yet. Related: [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md).
-- The kernel of $U(t)$ restricted from $[0,\infty)$ to $(-\infty,-d]$ is $\ell^{-1}\mathrm{Ai}((y-x)/\ell)$; no page yet. Related: [Fourier solution of the Airy equation](airy-solution.md) and [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md).
-- The uniform estimate $\mathrm{Ai}(D+r/\sqrt D)=\frac{D^{-1/4}}{2\sqrt\pi}e^{-2D^{3/2}/3-r}\big(1+O(D^{-3/2}(1+r^2))\big)$ for $r\ge0$; no page yet.
-- [Operator norm is at most the Hilbert–Schmidt norm](../../operator-theory/compact-and-fredholm/hilbert-schmidt-operators/norm-hs-operator-le.md), with [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md).
 - For the mirrored configuration, wave packets at high frequency travel to the right with norm close to $1$, so that operator has norm $1$; no page yet.
 
 ## Sources
