@@ -23,6 +23,8 @@ Weyl equidistribution, three-gap theorem, Duffin–Schaeffer, normal numbers, Be
 - [Three-gap theorem](three-gap-theorem/README.md)
 - [Weyl's equidistribution criterion](weyl-criterion.md)
 - [Minkowski's convex body theorem](minkowski-convex-body-theorem.md)
+- [Blichfeldt's theorem on lattice translates in a set of finite measure](points-with-many-lattice-translates-in-a-set.md)
+- [Van der Corput's theorem on lattice points in symmetric convex sets](pairs-of-lattice-points-in-symmetric-convex-sets.md)
 - [Counting form of Minkowski's convex body theorem](counting-form-of-minkowskis-theorem.md)
 - [Exponential sums of sequences in the unit interval (Erdős Problem 987)](erdos-problem987-question1/README.md)
 - [The planar Hermite constant](is-greatest-planar-hermite-invariant.md)

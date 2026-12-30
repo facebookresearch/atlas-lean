@@ -19,12 +19,11 @@ $\log \#\{x \in M : \lVert x \rVert < 1\} \ge \log\bigl(\mu(K)/\operatorname{cov
 
 ## Proof depends on
 
-- [Haar measure of a dilate](../../../MeasureTheory/haar-measure/haar-measure-of-a-dilate.md)
+- [Van der Corput's theorem on lattice points in symmetric convex sets](pairs-of-lattice-points-in-symmetric-convex-sets.md), which gives the sharper bound $2\lceil\mu(K)/(2^m\operatorname{covol}(L))\rceil-1$
 
 ## Expansion
 
-A good expansion states the averaging step, a point of $E/L$ with many preimages in a set of finite measure, as a page of its own, and adds the sharper
-bound $2\lceil \mu(K)/(2^m \operatorname{covol}(L)) \rceil - 1$ that the same argument gives, and the bound $2\lfloor \mu(K)/(2^m \operatorname{covol}(L)) \rfloor + 1$ for compact $K$.
+The averaging step and the sharper bounds have pages: [Blichfeldt's theorem](points-with-many-lattice-translates-in-a-set.md) and [van der Corput's theorem](pairs-of-lattice-points-in-symmetric-convex-sets.md), with the bound for compact $K$. It remains to compare the inequality with the place in the article cited below.
 
 ## Related topics
 
