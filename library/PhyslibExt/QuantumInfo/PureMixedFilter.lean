@@ -70,23 +70,22 @@ private lemma ksupport (ρ : MState d) : (K ρ).support = ρ.M.ker := by
 private lemma proj_sq (ρ : MState d) : (K ρ).mat * (K ρ).mat = (K ρ).mat := by
   have z : (P ρ).mat * (K ρ).mat = 0 := pair_zero (K ρ) (P ρ) (by rw [ksupport, supportProj_ker])
   nth_rw 1 [nk ρ]; rw [mat_sub, mat_one, Matrix.sub_mul, Matrix.one_mul, z, sub_zero]
+omit [DecidableEq d] in
+/-- For Hermitian matrices $A,E,F$ on a finite-dimensional complex space with $EA=0$,
+conjugating $A$ by $F-E$ is the same as conjugating it by $F$. -/
+private lemma fix_comp {A E : H d} (F : H d) (h : E.mat * A.mat = 0) :
+    A.conj (F - E).mat = A.conj F.mat := by
+  ext1
+  rw [conj_apply_mat, conj_apply_mat, (F - E).H.eq, F.H.eq, mat_sub, Matrix.sub_mul, h,
+    sub_zero, Matrix.mul_assoc, Matrix.mul_sub, adjzero h, sub_zero, Matrix.mul_assoc]
 private lemma kbound (ρ : MState d) (A : H d) (ha : 0 ≤ A) (hb : A ≤ 1)
     (zero : inner ℝ A ρ.M = 0) : A ≤ K ρ := by
   have z : (P ρ).mat * A.mat = 0 :=
     pair_zero A (P ρ) (by rw [supportProj_ker]; exact (inner_zero_iff ha ρ.nonneg).mp zero)
-  have ka : (K ρ).mat * A.mat = A.mat := by
-    rw [nk, mat_sub, mat_one, Matrix.sub_mul, z, Matrix.one_mul, sub_zero]
-  have ak : A.mat * (K ρ).mat = A.mat := by
-    simpa only [conjTranspose_mul, A.H.eq, (K ρ).H.eq] using
-      congrArg Matrix.conjTranspose ka
-  have eq : A.conj (K ρ).mat = A := by
-    ext1
-    change (K ρ).mat * A.mat * (K ρ).matᴴ = A.mat
-    rw [(K ρ).H.eq, ka, ak]
+  have eq : A.conj (K ρ).mat = A := by rw [nk, fix_comp 1 z, mat_one, conj_one]
   have one : (1 : H d).conj (K ρ).mat = K ρ := by
     ext1
-    change (K ρ).mat * 1 * (K ρ).matᴴ = _
-    rw [Matrix.mul_one, (K ρ).H.eq, proj_sq]
+    rw [conj_apply_mat, mat_one, Matrix.mul_one, (K ρ).H.eq, proj_sq]
   simpa only [eq, one] using HermitianMat.conj_mono (M := (K ρ).mat) hb
 omit [DecidableEq d] in
 /-- Squaring the positive root transports a rank-one trace bound back to the original effect. -/
@@ -102,13 +101,10 @@ private lemma sandwich_le (A F : H d) (ha : 0 ≤ A) (hf : 0 ≤ F) :
     rfl
   have ub := HermitianMat.conj_mono (M := R)
     (HermitianMat.le_trace_smul_one (HermitianMat.conj_nonneg R ha))
-  rw [conj_conj, tr, sq] at ub
-  have eq : (inner ℝ F A • (1 : H d)).conj R = inner ℝ F A • F := by
+  have one : (1 : H d).conj R = F := by
     ext1
-    change R * (inner ℝ F A • (1 : Matrix d d ℂ)) * Rᴴ = _
-    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, herm, sq]
-    rfl
-  rwa [eq] at ub
+    rw [conj_apply_mat, mat_one, Matrix.mul_one, herm, sq]
+  rwa [conj_conj, tr, sq, ← conjLinear_apply _ ℝ R, map_smul, conjLinear_apply, one] at ub
 omit [DecidableEq d] in
 private lemma slide (A B F : H d) : inner ℝ (A.conj F.mat) B = inner ℝ A (B.conj F.mat) := by
   rw [HermitianMat.inner_eq_re_trace, HermitianMat.inner_eq_re_trace]
@@ -124,19 +120,13 @@ private lemma compress_pure (ψ : Ket d) (F : H d) :
   change (inner ℝ F (V ψ) : ℂ) = (F.mat * vecMulVec ψ.vec (star ψ.vec)).trace at e
   rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm, dotProduct_mulVec] at e
   rw [← e]
-  ext i j
-  change ψ.vec i * ((inner ℝ F (V ψ) : ℂ) * star (ψ.vec j)) = _
-  change _ = (inner ℝ F (V ψ) : ℂ) * (ψ.vec i * star (ψ.vec j))
-  ring
+  exact vecMulVec_smul _ _ _
 private lemma pure_sq (ψ : Ket d) (F : H d) :
     inner ℝ ((V ψ).conj F.mat) (V ψ) = (inner ℝ F (V ψ)) ^ 2 := by
-  have id := compress_pure ψ F
-  rw [HermitianMat.inner_eq_re_trace]; change (F.mat * (V ψ).mat * F.matᴴ * (V ψ).mat).trace.re = _
-  rw [F.H.eq, Matrix.mul_assoc F.mat (V ψ).mat F.mat, Matrix.mul_assoc F.mat, id, Matrix.mul_smul,
-    Matrix.trace_smul]
-  have e := HermitianMat.inner_eq_trace_rc F (V ψ)
-  change (inner ℝ F (V ψ) : ℂ) = (F.mat * (V ψ).mat).trace at e
-  rw [← e]; simp [sq]
+  rw [HermitianMat.inner_eq_re_trace, conj_apply_mat, F.H.eq,
+    Matrix.mul_assoc F.mat (V ψ).mat F.mat, Matrix.mul_assoc F.mat, compress_pure,
+    Matrix.mul_smul, Matrix.trace_smul, ← HermitianMat.inner_eq_trace_rc]
+  simp [sq]
 
 /-- **Attainable failure probabilities.** The two hypotheses are the known ket $\psi$ and
 the density state $\rho$, with priors $\eta,1-\eta$. Outcomes zero and one declare the
@@ -169,12 +159,6 @@ private lemma range_r (ρ : MState d) (ψ : Ket d) :
   have h := inner_ge_zero (kn ρ) (MState.pure ψ).nonneg
   rw [nk, inner_sub_left, unitmean] at h
   linarith
-private lemma fix_comp (A E : H d) (h : E.mat * A.mat = 0) : A.conj (1 - E).mat = A := by
-  have z := adjzero h
-  ext1
-  change (1 - E.mat) * A.mat * (1 - E.mat)ᴴ = A.mat
-  rw [Matrix.sub_mul, Matrix.one_mul, h, sub_zero, conjTranspose_sub, conjTranspose_one, E.H.eq,
-    Matrix.mul_sub, Matrix.mul_one, z, sub_zero]
 private lemma lower (ψ : Ket d) (ρ : MState d) (E : POVM (Fin 3) d)
     (za : E.measure ρ 0 = 0) (zb : E.measure (MState.pure ψ) 1 = 0) :
     inner ℝ (P ρ) (V ψ) ≤ (E.measure (MState.pure ψ) 2 : ℝ) ∧
@@ -186,33 +170,21 @@ private lemma lower (ψ : Ket d) (ρ : MState d) (E : POVM (Fin 3) d)
   have ale : A ≤ 1 := by
     rw [← sum]
     exact (le_add_of_nonneg_right (E.nonneg 1)).trans (le_add_of_nonneg_right (E.nonneg 2))
-  have ak := kbound ρ A (E.nonneg 0) ale a0
-  have qeq : inner ℝ Hh (V ψ) = 1 - inner ℝ A (V ψ) := by
-    have e := congrArg (fun X : H d ↦ inner ℝ X (V ψ)) sum
-    simp only [inner_add_left, unitmean, b0] at e; linarith
-  have mono := HermitianMat.inner_mono (MState.pure ψ).nonneg ak
-  rw [nk, inner_sub_right, HermitianMat.inner_one, (MState.pure ψ).tr, ← real_inner_comm (V ψ) A,
-    ← real_inner_comm (V ψ) (P ρ)] at mono
+  have hEq : Hh = F - B := by dsimp [F]; rw [← sum]; abel
   change inner ℝ (P ρ) (V ψ) ≤ inner ℝ Hh (V ψ) ∧
     inner ℝ (V ψ) ρ.M ≤ inner ℝ Hh (V ψ) * inner ℝ Hh ρ.M
-  refine ⟨by linarith, ?_⟩
-  have ar := adjzero (kill A ρ.M (E.nonneg 0) ρ.nonneg a0)
-  have bv := adjzero (kill B (V ψ) (E.nonneg 1) (MState.pure ψ).nonneg b0)
-  have hEq : Hh = F - B := by dsimp [F]; rw [← sum]; abel
-  have lhs : Hh.mat * (V ψ).mat = F.mat * (V ψ).mat := by
-    rw [hEq, mat_sub, Matrix.sub_mul, bv, sub_zero]
-  have rhs : (V ψ).mat * Hh.mat = (V ψ).mat * F.mat := by
-    simpa only [conjTranspose_mul, (V ψ).H.eq, Hh.H.eq, F.H.eq] using
-      congrArg Matrix.conjTranspose lhs
-  have same : (V ψ).conj Hh.mat = (V ψ).conj F.mat := by
-    ext1
-    change Hh.mat * (V ψ).mat * Hh.matᴴ = F.mat * (V ψ).mat * F.matᴴ
-    rw [Hh.H.eq, F.H.eq, lhs, Matrix.mul_assoc, rhs, Matrix.mul_assoc]
-  have c := HermitianMat.inner_mono ρ.nonneg
-    (sandwich_le (V ψ) Hh (MState.pure ψ).nonneg (E.nonneg 2))
-  rw [same, ← real_inner_comm ρ.M ((V ψ).conj F.mat), slide, fix_comp ρ.M A ar,
-    HermitianMat.inner_smul_right, ← real_inner_comm ρ.M Hh] at c
-  exact c
+  constructor
+  · have ak := kbound ρ A (E.nonneg 0) ale a0
+    have mono := HermitianMat.inner_mono' (MState.pure ψ).nonneg (sub_le_sub_left ak 1)
+    rw [nk, sub_sub_cancel] at mono
+    rw [hEq, inner_sub_left, b0, sub_zero]
+    exact mono
+  · have ar := adjzero (kill A ρ.M (E.nonneg 0) ρ.nonneg a0)
+    have bv := adjzero (kill B (V ψ) (E.nonneg 1) (MState.pure ψ).nonneg b0)
+    have same : (V ψ).conj Hh.mat = (V ψ).conj F.mat := by rw [hEq, fix_comp F bv]
+    have c := HermitianMat.inner_mono' ρ.nonneg
+      (sandwich_le (V ψ) Hh (MState.pure ψ).nonneg (E.nonneg 2))
+    rwa [same, slide, fix_comp 1 ar, mat_one, conj_one, HermitianMat.inner_smul_left] at c
 
 /-- A three-outcome measurement made from a conclusive pure effect and an inconclusive effect. -/
 private def mkTest (A F J : H d) (ha : 0 ≤ A) (hj : 0 ≤ J)
@@ -230,8 +202,8 @@ private lemma endpoint_residual (ψ : Ket d) (A F : H d) (sqA : A.mat * A.mat = 
     (F - J).mat * (F - J).mat = (F - J).mat ∧ J.mat * J.mat = J.mat := by
   let C := F.mat * (V ψ).mat * F.mat
   have ff : F.mat * F.mat = F.mat := by
-    rw [hF, mat_sub, mat_one, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
-      Matrix.one_mul, Matrix.mul_one, sqA, sub_self, sub_zero]
+    rw [hF, mat_sub, mat_one]
+    exact IsIdempotentElem.one_sub sqA
   have fc : F.mat * C = C := by dsimp [C]; rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ff]
   have cf : C * F.mat = C := by dsimp [C]; rw [Matrix.mul_assoc (F.mat * (V ψ).mat), ff]
   have cc : C * C = (q : ℂ) • C := by
@@ -248,9 +220,7 @@ private lemma endpoint_residual (ψ : Ket d) (A F : H d) (sqA : A.mat * A.mat = 
   have jj : J.mat * J.mat = J.mat := by
     rw [j, Matrix.smul_mul, Matrix.mul_smul, cc, smul_smul, smul_smul, mul_assoc,
       inv_mul_cancel₀ (by exact_mod_cast qp.ne'), mul_one]
-  refine ⟨?_, jj⟩
-  change (F.mat - J.mat) * (F.mat - J.mat) = F.mat - J.mat
-  rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, ff, fj, jf, jj, sub_self, sub_zero]
+  exact ⟨IsIdempotentElem.sub jj ff jf fj, jj⟩
 
 /-- **Sharp conditional failure tradeoff.** For $r\le q\le 1$ with $q>0$, an unambiguous
 measurement has conditional failures $q$ and $S/q$ on the pure and mixed inputs. At $q=r$
@@ -270,25 +240,18 @@ public theorem conditional_filter (ψ : Ket d) (ρ : MState d) (q : ℝ)
       (q = 1 ∨ q = inner ℝ ρ.M.supportProj (MState.pure ψ).M →
         ∀ i, (E.mats i).mat * (E.mats i).mat = (E.mats i).mat) := by
   let r := inner ℝ (P ρ) (V ψ)
-  let t := if r = 1 then 0 else (1 - q) / (1 - r)
+  let t := (1 - q) / (1 - r)
   let A := t • K ρ
   let F := 1 - A
-  obtain ⟨_, ru⟩ := range_r ρ ψ; change r ≤ 1 at ru; change r ≤ q at qr
-  have tn : 0 ≤ t := by
-    dsimp [t]; split_ifs
-    · exact le_rfl
-    · exact div_nonneg (by linarith) (by linarith)
-  have tu : t ≤ 1 := by
-    by_cases e : r = 1
-    · simp [t, e]
-    · rw [show t = (1 - q) / (1 - r) from ite_eq_right e]
-      exact (div_le_one (sub_pos.mpr (lt_of_le_of_ne ru e))).mpr (by linarith)
+  change r ≤ q at qr
+  have rn := sub_nonneg.mpr (qr.trans qu)
+  have tn : 0 ≤ t := div_nonneg (sub_nonneg.mpr qu) rn
+  have tu : t ≤ 1 := div_le_one_of_le₀ (sub_le_sub_left qr 1) rn
   have prod : t * (1 - r) = 1 - q := by
     by_cases e : r = 1
-    · have z : q = 1 := by linarith
+    · have z : q = 1 := qu.antisymm (e ▸ qr)
       simp [e, z]
-    · rw [show t = (1 - q) / (1 - r) from ite_eq_right e]
-      exact div_mul_cancel₀ _ (sub_ne_zero.mpr (Ne.symm e))
+    · exact div_mul_cancel₀ _ (sub_ne_zero.mpr (Ne.symm e))
   have ha : 0 ≤ A := smul_nonneg tn (kn ρ)
   have ak : A ≤ K ρ := (smul_le_smul_of_nonneg_right tu (kn ρ)).trans_eq (one_smul ℝ _)
   have ku : K ρ ≤ 1 := by rw [nk]; exact sub_le_self _ (pn ρ)
@@ -314,8 +277,7 @@ public theorem conditional_filter (ψ : Ket d) (ρ : MState d) (q : ℝ)
     field_simp
   have jr : inner ℝ J ρ.M = inner ℝ (V ψ) ρ.M / q := by
     change inner ℝ (q⁻¹ • _) _ = _
-    rw [HermitianMat.inner_smul_left, slide, fix_comp ρ.M A ar]
-    ring
+    rw [HermitianMat.inner_smul_left, slide, fix_comp 1 ar, mat_one, conj_one, div_eq_inv_mul]
   use mkTest A F J ha jn jl rfl
   refine ⟨Subtype.ext (fromkill A ρ.M ar), Subtype.ext ?_, jv, jr, ?_⟩
   · change inner ℝ (F - J) (V ψ) = 0; rw [inner_sub_left, fv, jv, sub_self]
@@ -323,9 +285,10 @@ public theorem conditional_filter (ψ : Ket d) (ρ : MState d) (q : ℝ)
     have edgeT : t = 0 ∨ t = 1 := by
       rcases edge with e|e
       · left; simp [t, e]
-      · change q = r at e; by_cases k : r = 1
+      · change q = r at e
+        by_cases k : 1 - r = 0
         · left; simp [t, k]
-        · right; simp [t, e, k, sub_ne_zero.mpr (Ne.symm k)]
+        · right; simp [t, e, k]
     have aa : A.mat * A.mat = A.mat := by
       rcases edgeT with t0 | t1
       · simp [A, t0]
