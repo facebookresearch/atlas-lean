@@ -68,13 +68,11 @@ private theorem unit_minpoly_constant {K A : Type*} [Field K] [CommRing A] [Alge
     {x : A} (hu : IsUnit x) (hi : IsIntegral K x) : (minpoly K x).coeff 0 ≠ 0 := by
   intro hz
   obtain ⟨g, hg⟩ := X_dvd_iff.mpr hz
+  have hm := monic_X.of_mul_monic_left (hg ▸ minpoly.monic hi)
   have he := minpoly.aeval K x
-  rw [hg, map_mul, aeval_X] at he
-  have hdiv : minpoly K x ∣ g := minpoly.dvd K x (hu.mul_right_inj.mp (he.trans (mul_zero x).symm))
-  have hg0 : g ≠ 0 := fun h ↦ (minpoly.ne_zero hi) (by simp [hg, h])
-  have hd := natDegree_le_of_dvd hdiv hg0
-  rw [hg, natDegree_mul X_ne_zero hg0, natDegree_X] at hd
-  omega
+  rw [hg, map_mul, aeval_X, hu.mul_right_eq_zero] at he
+  exact minpoly.aeval_ne_zero_of_dvdNotUnit_minpoly hi hm
+    ⟨hm.ne_zero, X, not_isUnit_X, hg.trans (mul_comm _ _)⟩ he
 
 private theorem torus_contraction (K : Type*) [Field K] (I : Ideal (AddMonoidAlgebra K (ℤ × ℤ)))
     {n : ℕ} (hn : 0 < n) (hI : Module.finrank K (AddMonoidAlgebra K (ℤ × ℤ) ⧸ I) = n)
@@ -112,8 +110,8 @@ private noncomputable instance axisPrimeFin (K : Type*) [Field K] [Finite K] (n 
 private noncomputable def envelope (K : Type*) [Field K] [Finite K] (n : ℕ) : K[X] :=
   ∏ p : AxisPrime K n, p.1 ^ n
 
-private theorem axis_pairwise (K : Type*) [Field K] (n : ℕ) :
-    Pairwise (fun p q : AxisPrime K n ↦ IsCoprime (p.val ^ n) (q.val ^ n)) := by
+private theorem axis_pairwise (K : Type*) [Field K] (n e : ℕ) :
+    Pairwise (fun p q : AxisPrime K n ↦ IsCoprime (p.val ^ e) (q.val ^ e)) := by
   intro p q hpq
   apply IsCoprime.pow
   apply p.2.2.1.coprime_iff_not_dvd.mpr
@@ -121,8 +119,25 @@ private theorem axis_pairwise (K : Type*) [Field K] (n : ℕ) :
   exact hpq (Subtype.ext (eq_of_monic_of_associated p.2.1 q.2.1 (p.2.2.1.associated_of_dvd q.2.2.1
       h)))
 
-set_option maxHeartbeats 900000 in
--- Normalizing factor multisets and products over the bounded subtype needs extra reductions.
+/-- A normalized irreducible factor `p` of a polynomial `f` over a field, where `f` has nonzero
+constant coefficient, is monic and irreducible, has nonzero constant coefficient, and divides `f`.
+Equality in the field is assumed decidable, to define normalized factors. -/
+private theorem normalized_factor {K : Type*} [Field K] [DecidableEq K] {f p : K[X]}
+    (hc : f.coeff 0 ≠ 0) (hp : p ∈ UniqueFactorizationMonoid.normalizedFactors f) :
+    (p.Monic ∧ Irreducible p ∧ p.coeff 0 ≠ 0) ∧ p ∣ f := by
+  have hi := UniqueFactorizationMonoid.irreducible_of_normalized_factor p hp
+  have hdiv := UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hp
+  exact ⟨⟨(normalize_eq_self_iff_monic hi.ne_zero).mp
+    (UniqueFactorizationMonoid.normalize_normalized_factor p hp), hi, fun hz ↦
+      hc (X_dvd_iff.mp ((X_dvd_iff.mpr hz).trans hdiv))⟩, hdiv⟩
+
+/-- If every member of a multiset of polynomials over a field is irreducible, then the number of
+members, counted with multiplicity, is at most the sum of their degrees. -/
+private theorem card_le_sum_natDegree {K : Type*} [Field K] {s : Multiset K[X]}
+    (hs : ∀ p ∈ s, Irreducible p) : s.card ≤ (s.map natDegree).sum := by
+  simpa using Multiset.card_nsmul_le_sum (s := s.map natDegree) (a := 1)
+    (Multiset.forall_mem_map_iff.mpr fun p hp ↦ (hs p hp).natDegree_pos)
+
 private theorem dvd_envelope {K : Type*} [Field K] [Finite K] (n : ℕ) (f : K[X])
     (hm : f.Monic) (hc : f.coeff 0 ≠ 0) (hd : f.natDegree ≤ n) : f ∣ envelope K n := by
   classical
@@ -130,36 +145,17 @@ private theorem dvd_envelope {K : Type*} [Field K] [Finite K] (n : ℕ) (f : K[X
   let u := ∏ p : AxisPrime K n, p.val
   have hprod : s.prod = f :=
       (UniqueFactorizationMonoid.prod_normalizedFactors_eq hm.ne_zero).trans hm.normalize_eq_self
-  have normalFactor (p) (hp : p ∈ s) : p.Monic ∧ Irreducible p ∧ p.coeff 0 ≠ 0 ∧
-      p.natDegree ≤ n := by
-    have hi := UniqueFactorizationMonoid.irreducible_of_normalized_factor p hp
-    have hdiv : p ∣ f := hprod ▸ Multiset.dvd_prod hp
-    refine ⟨(normalize_eq_self_iff_monic hi.ne_zero).mp
-        (UniqueFactorizationMonoid.normalize_normalized_factor p hp), hi, ?_,
-      (natDegree_le_of_dvd hdiv hm.ne_zero).trans hd⟩
-    intro hz
-    obtain ⟨g, rfl⟩ := hdiv
-    exact hc (by simp [coeff_mul, hz])
-  have allDiv (p) (hp : p ∈ s) : p ∣ u :=
-    Finset.dvd_prod_of_mem (fun t : AxisPrime K n ↦ t.val) (Finset.mem_univ ⟨p, normalFactor p hp⟩)
-  have haux (t : Multiset K[X]) (ht : t ≤ s) :
-      t.prod ∣ u ^ t.card ∧ t.card ≤ (t.map natDegree).sum := by
-    induction t using Multiset.induction with
-    | empty => simp
-    | cons a t ih =>
-      have hat : a ∈ s := Multiset.mem_of_le ht (Multiset.mem_cons_self a t)
-      obtain ⟨dv, dc⟩ := ih ((Multiset.le_cons_self t a).trans ht)
-      have hpos : 0 < a.natDegree :=
-          natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible (normalFactor a hat).2.1)
-      simp only [Multiset.prod_cons, Multiset.card_cons, Multiset.map_cons, Multiset.sum_cons,
-          pow_succ']
-      exact ⟨mul_dvd_mul (allDiv a hat) dv, by omega⟩
-  obtain ⟨dv, dc⟩ := haux s le_rfl
-  have hdeg : (s.map natDegree).sum = f.natDegree := by
-    rw [← natDegree_multiset_prod_of_monic _ (fun p hp ↦ (normalFactor p hp).1), hprod]
-  rw [hprod] at dv
+  have hf (p) (hp : p ∈ s) := normalized_factor hc hp
+  have dv : (s.map id).prod ∣ (s.map fun _ ↦ u).prod :=
+    Multiset.prod_dvd_prod_of_dvd _ _ fun p hp ↦
+      Finset.dvd_prod_of_mem (fun t : AxisPrime K n ↦ t.val) (Finset.mem_univ
+        ⟨p, (hf p hp).1.1, (hf p hp).1.2.1, (hf p hp).1.2.2,
+          (natDegree_le_of_dvd (hf p hp).2 hm.ne_zero).trans hd⟩)
+  have dc := card_le_sum_natDegree fun p hp ↦ (hf p hp).1.2.1
+  rw [← natDegree_multiset_prod_of_monic _ (fun p hp ↦ (hf p hp).1.1), hprod] at dc
+  rw [Multiset.map_id, hprod, Multiset.map_const', Multiset.prod_replicate] at dv
   rw [envelope, Finset.prod_pow]
-  exact dv.trans (pow_dvd_pow u (dc.trans (hdeg ▸ hd)))
+  exact dv.trans (pow_dvd_pow u (dc.trans hd))
 
 end Contraction
 
@@ -205,23 +201,15 @@ private theorem eval_ker (p : A[X]) (hp) (f : LaurentPolynomial A) :
 
 private theorem const_dvd {A : Type*} [CommRing A] (c : A) (f : LaurentPolynomial A) :
     LaurentPolynomial.C c ∣ f ↔ ∀ i, c ∣ f.coeff i := by
-  classical
   constructor
   · rintro ⟨g, rfl⟩ i
     exact ⟨g.coeff i, by rw [← LaurentPolynomial.smul_eq_C_mul]; rfl⟩
   · intro h
-    let g : LaurentPolynomial A := AddMonoidAlgebra.ofCoeff <| Finsupp.onFinset f.coeff.support
-      (fun i ↦ if i ∈ f.coeff.support then (h i).choose else 0) (by
-        intro i hi
-        by_contra hn
-        exact hi (ite_eq_right hn))
-    refine ⟨g, ?_⟩
-    rw [← LaurentPolynomial.smul_eq_C_mul]
-    ext i
-    change f.coeff i = c * (if i ∈ f.coeff.support then (h i).choose else 0)
-    split_ifs with hi
-    · exact (h i).choose_spec
-    · simp [Finsupp.notMem_support_iff.mp hi]
+    rw [← AddMonoidAlgebra.sum_coeff_single f]
+    refine Finset.dvd_sum fun i _ ↦ ?_
+    obtain ⟨a, ha⟩ := h i
+    exact ⟨.single i a, by
+      rw [ha, ← LaurentPolynomial.smul_eq_C_mul, AddMonoidAlgebra.smul_single, smul_eq_mul]⟩
 
 private noncomputable def torusEval (p : A[X]) (hp : IsUnit (p.coeff 0)) : AddMonoidAlgebra A
     (ℤ × ℤ) →+* LaurentPolynomial (AdjoinRoot p) :=
@@ -253,13 +241,8 @@ private theorem torus_ker (p : A[X]) (hp) : RingHom.ker (torusEval p hp) = Ideal
   ext f
   rw [Ideal.mem_span_singleton, ← map_dvd_iff c, hgen, const_dvd, RingHom.mem_ker]
   change AddMonoidAlgebra.mapRingHom ℤ (evalLaurent p hp) (c f) = 0 ↔ _
-  constructor
-  · intro h i
-    have hi := congrArg (fun z : LaurentPolynomial (AdjoinRoot p) ↦ z.coeff i) h
-    simpa only [AddMonoidAlgebra.coeff_mapRingHom, AddMonoidAlgebra.coeff_zero,
-        Finsupp.zero_apply, eval_ker] using hi
-  · intro h; ext i; simpa only [AddMonoidAlgebra.coeff_mapRingHom, AddMonoidAlgebra.coeff_zero,
-        Finsupp.zero_apply, eval_ker] using h i
+  simp only [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff, AddMonoidAlgebra.coeff_mapRingHom,
+    AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, eval_ker]
 
 end LaurentQuotients
 
@@ -321,13 +304,7 @@ private noncomputable def jetEquiv [Finite K] (n : ℕ) :
   have co (f : K[X]) : translateRoot p f ∈ J ↔ f ∈ I := by
     simp only [J, I, Ideal.mem_span_singleton, jet_dvd p hs]
   let F := Ideal.quotientMap J (translateRoot p) (fun _ hx ↦ (co _).mpr hx)
-  have inj : Function.Injective F := by
-    apply (injective_iff_map_eq_zero F).mpr
-    intro x
-    obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective (I := I) x
-    change Ideal.Quotient.mk J (translateRoot p f) = 0 → Ideal.Quotient.mk I f = 0
-    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.Quotient.eq_zero_iff_mem, co]
-    exact id
+  have inj : Function.Injective F := Ideal.quotientMap_injective' fun f hf ↦ (co f).mp hf
   have hL : Nat.card (AdjoinRoot p) = Nat.card K ^ p.natDegree := quotient_poly_card p hp.ne_zero
   have hJ : Nat.card ((AdjoinRoot p)[X] ⧸ J) = (Nat.card K ^ p.natDegree) ^ n := by
     rw [quotient_poly_card _ (pow_ne_zero _ X_ne_zero), natDegree_X_pow, hL]
@@ -395,18 +372,11 @@ private theorem card_pullTuple {R ι : Type*} [CommRing R] [Fintype ι] {A : ι 
     (φ : R →+* ∀ i, A i) (hφ : Function.Surjective φ) (J : ∀ i, Ideal (A i)) :
     Nat.card (R ⧸ pullTuple φ J) = ∏ i, Nat.card (A i ⧸ J i) := by
   let F := RingHom.pi (fun i ↦ (Ideal.Quotient.mk (J i)).comp ((Pi.evalRingHom A i).comp φ))
-  have hs : Function.Surjective F := by
-    intro y
-    choose x hx using fun i ↦ Ideal.Quotient.mk_surjective (I := J i) (y i)
-    obtain ⟨z, hz⟩ := hφ x
-    refine ⟨z, funext fun i ↦ ?_⟩
-    change Ideal.Quotient.mk (J i) (φ z i) = y i
-    rw [hz, hx]
+  have hs : Function.Surjective F :=
+    (Function.Surjective.piMap fun _ ↦ Ideal.Quotient.mk_surjective).comp hφ
   have hk : RingHom.ker F = pullTuple φ J := by
     ext x
-    simp only [RingHom.mem_ker, funext_iff, F, RingHom.pi_apply, RingHom.comp_apply,
-        Pi.evalRingHom_apply,
-      Pi.zero_apply, Ideal.Quotient.eq_zero_iff_mem, pullTuple, Ideal.mem_comap, Ideal.mem_pi]
+    simp [F, pullTuple, funext_iff, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_pi]
   rw [← hk, Nat.card_congr (RingHom.quotientKerEquivOfSurjective hs).toEquiv, Nat.card_pi]
 
 private noncomputable def cardCRT {R ι : Type*} [CommRing R] [Fintype ι] {A : ι → Type*} [∀ i,
@@ -464,16 +434,8 @@ private theorem ker_pi_span {R ι : Type*} [CommRing R] [Fintype ι] {B : ι →
     (f : ∀ i, R →+* B i) (g : ι → R) (hc : Pairwise fun i j ↦ IsCoprime (g i) (g j))
     (hk : ∀ i, RingHom.ker (f i) = Ideal.span {g i}) :
     RingHom.ker (RingHom.pi f) = Ideal.span {∏ i, g i} := by
-  classical
-  let J (i : ι) := Ideal.span {g i}
-  have hker : RingHom.ker (RingHom.pi f) = ⨅ i, J i := by
-    ext x
-    simp only [RingHom.mem_ker, funext_iff, RingHom.pi_apply, Pi.zero_apply, Ideal.mem_iInf, J,
-        ← hk]
-  rw [hker, ← Ideal.prod_span_singleton]
-  symm
-  simpa [J] using Ideal.prod_eq_iInf_of_pairwise_isCoprime (s := Finset.univ) (J := J)
-    (fun i _ j _ hij ↦ (Ideal.isCoprime_span_singleton_iff _ _).mpr (hc hij))
+  simp only [Pi.ker_ringHom, hk]
+  exact Ideal.iInf_span_singleton hc
 
 private abbrev A₁ {K : Type*} [Field K] {n : ℕ} (p : AxisPrime K n) := AdjoinRoot (p.val ^ n)
 
@@ -499,7 +461,7 @@ private theorem phi₁_surj (K : Type*) [Field K] [Finite K] (n : ℕ) : Functio
   refine surj_pi _ (fun _ ↦ torusEval_surj _ _) ?_
   intro i j hij
   simp only [torus_ker, Ideal.isCoprime_span_singleton_iff]
-  exact (axis_pairwise K n hij).map (axisMap K)
+  exact (axis_pairwise K n n hij).map (axisMap K)
 
 private theorem phi₁_covered (K : Type*) [Field K] [Finite K] {n : ℕ} (hn : 0 < n)
     (I : Ideal (AddMonoidAlgebra K (ℤ × ℤ))) (hI : Nat.card (AddMonoidAlgebra K (ℤ × ℤ) ⧸ I) =
@@ -507,7 +469,7 @@ private theorem phi₁_covered (K : Type*) [Field K] [Finite K] {n : ℕ} (hn : 
     RingHom.ker (phi₁ n) ≤ I := by
   obtain ⟨f, hm, hc, hd, hker⟩ := torus_contraction K I hn ((rank_iff_card K _ I hn).mpr hI) (0, 1)
   rw [phi₁, ker_pi_span _ (fun p : AxisPrime K n ↦ axisMap K (p.val ^ n))
-    (fun _ _ hij ↦ (axis_pairwise K n hij).map (axisMap K)) (fun _ ↦ torus_ker ..), Ideal.span_le,
+    (fun _ _ hij ↦ (axis_pairwise K n n hij).map (axisMap K)) (fun _ ↦ torus_ker ..), Ideal.span_le,
         Set.singleton_subset_iff,
     ← map_prod]
   change axisMap K (envelope K n) ∈ I
@@ -543,11 +505,8 @@ private noncomputable def phi₂ (p : AxisPrime K n) : LaurentPolynomial (A₁ p
   RingHom.pi fun q ↦ evalLaurent _ (lifted_const_unit p q)
 
 private theorem cop₂ (p : AxisPrime K n) : Pairwise (fun i j : Second p ↦
-    IsCoprime (chi p (i.val ^ n)) (chi p (j.val ^ n))) := by
-  intro i j hij
-  apply IsCoprime.map
-  exact IsCoprime.pow ((i.2.2.1.coprime_iff_not_dvd).mpr fun hd ↦ hij (Subtype.ext
-    (eq_of_monic_of_associated i.2.1 j.2.1 (i.2.2.1.associated_of_dvd j.2.2.1 hd))))
+    IsCoprime (chi p (i.val ^ n)) (chi p (j.val ^ n))) :=
+  fun _ _ hij ↦ (axis_pairwise (L₁ p) _ n hij).map (chi p)
 
 private theorem ker₂_each (p : AxisPrime K n) (q : Second p) :
     RingHom.ker (evalLaurent _ (lifted_const_unit p q)) = Ideal.span {chi p (q.val ^ n)} := by
@@ -566,7 +525,7 @@ private theorem phi₂_covered (p : AxisPrime K n) (J : Ideal (LaurentPolynomial
   let instAlg : Algebra (L₁ p) S := (h.comp Polynomial.C).toAlgebra
   let instFin : Finite S := Nat.finite_of_card_ne_zero hpos.ne'
   let d := p.val.natDegree
-  have hd : 0 < d := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible p.2.2.1)
+  have hd : 0 < d := p.2.2.1.natDegree_pos
   have hb : Module.finrank (L₁ p) S ≤ n / d := by
     apply (Nat.le_div_iff_mul_le hd).mpr
     apply (Nat.pow_le_pow_iff_right (Finite.one_lt_card (α := K))).mp
@@ -762,35 +721,48 @@ private noncomputable def liftsEquiv [IsDomain R] [IsDomain S] (π : R →+* S) 
     refine ⟨d, Subtype.ext (step_unique π hπ hker hI hgenI ?_)⟩
     rw [hpi, hImage]
 
-private theorem params_card (π : R →+* S) (hπ : Function.Surjective π)
-    (v : R) (hvπ : π v = 0) (hker : ∀ t, π t = 0 → v ∣ t) (J : Ideal R) [Finite (R ⧸ J)] :
-    Nat.card (Params J v) = Nat.card (S ⧸ J.map π) := by
-  let μ := AddMonoidHom.mulLeft (Ideal.Quotient.mk J v)
-  let f : (R ⧸ J) →+* (S ⧸ J.map π) := Ideal.quotientMap _ π Ideal.le_comap_map
-  have hspan : μ.range = f.toAddMonoidHom.ker := by
+/-- In a commutative ring `R` with an ideal `I`, the multiples of the class of `v` in `R ⧸ I` are as
+many as the elements of the quotient of `R` by the colon ideal of `I` by `v`. -/
+private theorem card_range_mul (v : R) (I : Ideal R) :
+    Nat.card (AddMonoidHom.mulLeft (Ideal.Quotient.mk I v)).range = Nat.card (R ⧸ colonAt I v) := by
+  let μ := (AddMonoidHom.mulLeft (Ideal.Quotient.mk I v)).comp (Ideal.Quotient.mk I).toAddMonoidHom
+  have hμ : μ.ker = (colonAt I v).toAddSubgroup := by
+    ext t
+    exact Ideal.Quotient.eq_zero_iff_mem.trans mem_colonAt.symm
+  have h := Nat.card_congr (QuotientAddGroup.quotientKerEquivRange μ).toEquiv
+  rw [hμ, AddMonoidHom.range_comp, AddMonoidHom.range_eq_top.mpr Ideal.Quotient.mk_surjective,
+    ← AddMonoidHom.range_eq_map] at h
+  exact h.symm
+
+private theorem quotient_card_step (π : R →+* S) (hπ : Function.Surjective π)
+    (v : R) (hvπ : π v = 0) (hker : ∀ t, π t = 0 → v ∣ t) (I : Ideal R) :
+    Nat.card (R ⧸ I) = Nat.card (R ⧸ colonAt I v) * Nat.card (S ⧸ I.map π) := by
+  let f : (R ⧸ I) →+* (S ⧸ I.map π) := Ideal.quotientMap _ π Ideal.le_comap_map
+  have hspan : (AddMonoidHom.mulLeft (Ideal.Quotient.mk I v)).range = f.toAddMonoidHom.ker := by
     ext x
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
     constructor
     · rintro ⟨y, hy⟩
-      obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective y
-      change Ideal.Quotient.mk J v * Ideal.Quotient.mk J s = Ideal.Quotient.mk J r at hy
-      rw [← map_mul] at hy
-      change f (Ideal.Quotient.mk J r) = 0
+      change f (Ideal.Quotient.mk I r) = 0
       rw [← hy]; simp [f, hvπ]
     · intro hx
-      change Ideal.Quotient.mk (J.map π) (π r) = 0 at hx
+      change Ideal.Quotient.mk (I.map π) (π r) = 0 at hx
       obtain ⟨z, hz, hez⟩ :=
           (Ideal.mem_map_iff_of_surjective π hπ).mp (Ideal.Quotient.eq_zero_iff_mem.mp hx)
       obtain ⟨w, hw⟩ := hker (r - z) (by rw [map_sub, hez, sub_self])
-      refine ⟨Ideal.Quotient.mk J w, ?_⟩
-      change Ideal.Quotient.mk J v * _ = _
+      refine ⟨Ideal.Quotient.mk I w, ?_⟩
+      change Ideal.Quotient.mk I v * _ = _
       rw [← map_mul, ← hw, map_sub, Ideal.Quotient.eq_zero_iff_mem.mpr hz, sub_zero]
-  have h₁ := AddSubgroup.card_ker_mul_card_range μ
-  have h₂ := AddSubgroup.card_ker_mul_card_of_surjective (f := f.toAddMonoidHom)
-      (Ideal.quotientMap_surjective (H := Ideal.le_comap_map) hπ)
-  change Nat.card μ.ker = _
-  apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := f.toAddMonoidHom.ker))
-  rw [← hspan, h₁, hspan, mul_comm, h₂]
+  rw [← card_range_mul, hspan]
+  exact (AddSubgroup.card_ker_mul_card_of_surjective (f := f.toAddMonoidHom)
+    (Ideal.quotientMap_surjective (H := Ideal.le_comap_map) hπ)).symm
+
+private theorem params_card (π : R →+* S) (hπ : Function.Surjective π)
+    (v : R) (hvπ : π v = 0) (hker : ∀ t, π t = 0 → v ∣ t) (J : Ideal R) [Finite (R ⧸ J)] :
+    Nat.card (Params J v) = Nat.card (S ⧸ J.map π) := by
+  have h := AddSubgroup.card_ker_mul_card_range (AddMonoidHom.mulLeft (Ideal.Quotient.mk J v))
+  rw [quotient_card_step π hπ v hvπ hker J, ← card_range_mul, mul_comm] at h
+  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
 
 private theorem lifts_card [IsDomain R] [IsDomain S] (π : R →+* S) (hπ : Function.Surjective π)
     (v : R) (hv : v ≠ 0) (hvπ : π v = 0) (hker : ∀ t, π t = 0 → v ∣ t)
@@ -817,33 +789,12 @@ private theorem punctual_lifts (K : Type*) [Field K] (J : Ideal (Polynomial K[X]
   simpa only [he, hJ, card_quot_Xpow] using (lifts_card constantCoeff hπ X X_ne_zero (by simp)
     (fun t ht ↦ X_dvd_iff.mpr ht) J g hg hk)
 
-private theorem quotient_card_step (π : R →+* S) (hπ : Function.Surjective π)
-    (v : R) (hvπ : π v = 0) (hker : ∀ t, π t = 0 → v ∣ t) (I : Ideal R) :
-    Nat.card (R ⧸ I) = Nat.card (R ⧸ colonAt I v) * Nat.card (S ⧸ I.map π) := by
-  let μ : R →+ R ⧸ I := (Ideal.Quotient.mk I).toAddMonoidHom.comp (AddMonoidHom.mulLeft v)
-  let f : (R ⧸ I) →+* (S ⧸ I.map π) := Ideal.quotientMap _ π Ideal.le_comap_map
-  have hμ : μ.ker = (colonAt I v).toAddSubgroup := by
-    ext t
-    exact Ideal.Quotient.eq_zero_iff_mem.trans mem_colonAt.symm
-  have hspan : μ.range = f.toAddMonoidHom.ker := by
-    ext x
-    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    constructor
-    · rintro ⟨s, hs⟩
-      change f (Ideal.Quotient.mk I r) = 0
-      rw [← hs]; change Ideal.Quotient.mk _ (π (v * s)) = 0; simp [hvπ]
-    · intro hx
-      change Ideal.Quotient.mk (I.map π) (π r) = 0 at hx
-      obtain ⟨z, hz, hez⟩ :=
-          (Ideal.mem_map_iff_of_surjective π hπ).mp (Ideal.Quotient.eq_zero_iff_mem.mp hx)
-      obtain ⟨w, hw⟩ := hker (r - z) (by rw [map_sub, hez, sub_self])
-      refine ⟨w, ?_⟩
-      change Ideal.Quotient.mk I (v * w) = _
-      rw [← hw, map_sub, Ideal.Quotient.eq_zero_iff_mem.mpr hz, sub_zero]
-  have h := Nat.card_congr (QuotientAddGroup.quotientKerEquivRange μ).toEquiv
-  rw [hμ, hspan] at h
-  rw [← AddSubgroup.card_ker_mul_card_of_surjective (f := f.toAddMonoidHom)
-    (Ideal.quotientMap_surjective (H := Ideal.le_comap_map) hπ), ← h]; rfl
+/-- For a natural number `k` and a list `ks` of natural numbers, `k :: ks` is weakly decreasing
+exactly when `ks` is weakly decreasing and its first entry (zero if `ks` is empty) is at
+most `k`. -/
+private theorem sorted_cons_iff {k : ℕ} {ks : List ℕ} :
+    (k :: ks).Pairwise (· ≥ ·) ↔ ks.headD 0 ≤ k ∧ ks.Pairwise (· ≥ ·) := by
+  cases ks <;> simp [← List.isChain_iff_pairwise]
 
 private def staircase (K : Type*) [Field K] : List ℕ → Ideal (Polynomial K[X]) → Prop
   | [], I => I = ⊤
@@ -883,13 +834,10 @@ private theorem staircase_count (K : Type*) [Field K] [Finite K] (ks : List ℕ)
     rw [pow_zero, Nat.card_eq_one_iff_exists]
     exact ⟨⟨⊤, rfl⟩, fun x ↦ Subtype.ext x.property⟩
   | cons k ks ih =>
-    have htail := ih (List.pairwise_cons.mp hs).2
+    obtain ⟨hle, hs⟩ := sorted_cons_iff.mp hs
+    have htail := ih hs
     let B := {J // staircase K ks J}
     let F (J : B) := Fiber constantCoeff (X : Polynomial K[X]) J.val ((X : K[X]) ^ k)
-    have hle : ks.headD 0 ≤ k := by
-      cases ks with
-      | nil => exact Nat.zero_le _
-      | cons j ts => exact (List.pairwise_cons.mp hs).1 j (by simp)
     have hpos : Nat.card K ≠ 0 := Nat.card_pos.ne'
     have hf (J : B) : Nat.card (F J) = Nat.card K ^ ks.headD 0 := by
       let instFiniteQuot :=
@@ -934,14 +882,7 @@ private theorem staircase_exists {K : Type*} [Field K] (I : Ideal (Polynomial K[
     have hle : I.map constantCoeff ≤ J.map constantCoeff := Ideal.map_mono hIJ
     rw [hk, staircase_image hJs, Ideal.span_singleton_le_span_singleton] at hle
     have hhead : ks.headD 0 ≤ k := by simpa using natDegree_le_of_dvd hle (pow_ne_zero _ X_ne_zero)
-    refine ⟨k::ks, by simp [hlen], List.pairwise_cons.mpr ⟨?_, hs⟩, hk, hJs⟩
-    intro i hi
-    cases ks with
-    | nil => simp at hi
-    | cons j js =>
-      rcases List.mem_cons.mp hi with rfl | h
-      · exact hhead
-      · exact ((List.pairwise_cons.mp hs).1 _ h).trans hhead
+    exact ⟨k::ks, by simp [hlen], sorted_cons_iff.mpr ⟨hhead, hs⟩, hk, hJs⟩
 
 private theorem staircase_unique {K : Type*} [Field K] (I : Ideal (Polynomial K[X])) {ks ls :
     List ℕ}
@@ -953,11 +894,9 @@ private theorem staircase_unique {K : Type*} [Field K] (I : Ideal (Polynomial K[
     | nil => simp at hlen
     | cons l ls =>
       have heq := hk.1.symm.trans hl.1
-      have h₁ := natDegree_le_of_dvd (Ideal.span_singleton_le_span_singleton.mp heq.le)
-          (pow_ne_zero _ X_ne_zero)
-      have h₂ := natDegree_le_of_dvd (Ideal.span_singleton_le_span_singleton.mp heq.ge)
-          (pow_ne_zero _ X_ne_zero)
-      have hkl : k = l := by simpa using le_antisymm h₂ h₁
+      have hkl : k = l := by
+        simpa using natDegree_eq_of_degree_eq
+          (degree_eq_degree_of_associated (Ideal.span_singleton_eq_span_singleton.mp heq))
       exact congrArg₂ List.cons hkl (ih _ (by simpa using hlen) hk.2 hl.2)
 
 private theorem staircase_powers {K : Type*} [Field K] (ks : List ℕ) (I : Ideal (Polynomial K[X]))
@@ -1087,19 +1026,8 @@ private theorem stair_sorted (n) (v) : (stairVec n v).Pairwise (· ≥ ·) := by
   induction n with
   | zero => exact .nil
   | succ n ih =>
-    simp only [stairVec, List.pairwise_cons]; refine ⟨?_, ih _⟩
-    intro a ha
-    have h := ih (fun i ↦ v i.succ)
-    have hh := stair_head n (fun i ↦ v i.succ)
-    have hle : a ≤ (∑ i : Fin n, v i.succ) := by
-      generalize stairVec n (fun i ↦ v i.succ) = s at ha h hh
-      cases s with
-      | nil => simp at ha
-      | cons j s =>
-        change j = _ at hh; rw [← hh]; rcases List.mem_cons.mp ha with rfl | hm
-        · exact le_rfl
-        · exact (List.pairwise_cons.mp h).1 _ hm
-    rw [Fin.sum_univ_succ]; omega
+    refine sorted_cons_iff.mpr ⟨?_, ih _⟩
+    rw [stair_head, Fin.sum_univ_succ v]; omega
 
 private def vweight {n : ℕ} (v : Fin n → ℕ) : ℕ := ∑ i, (i.val + 1) * v i
 
@@ -1140,12 +1068,10 @@ private theorem stair_surj (n : ℕ) (s : List ℕ) (hn : s.length = n) (hs : s.
     cases s with
     | nil => simp at hn
     | cons j js =>
-      obtain ⟨w, hw⟩ := ih js (by simpa using hn) (List.pairwise_cons.mp hs).2
+      obtain ⟨hle, hs⟩ := sorted_cons_iff.mp hs
+      obtain ⟨w, hw⟩ := ih js (by simpa using hn) hs
       have hh : (∑ i, w i) = js.headD 0 :=
           (stair_head n w).symm.trans (congrArg (fun z ↦ z.headD 0) hw)
-      have hle : js.headD 0 ≤ j := by cases js with
-        | nil => exact Nat.zero_le _
-        | cons k ks => exact (List.pairwise_cons.mp hs).1 k (by simp)
       refine ⟨Fin.cons (j - js.headD 0) w, ?_⟩
       simp only [stairVec, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hw, List.cons.injEq,
           and_true, hh]
@@ -1166,8 +1092,7 @@ private abbrev Residue (j : Place K n) := AdjoinRoot j.2.val
 private noncomputable def placeDeg (j : Place K n) := j.1.val.natDegree * j.2.val.natDegree
 
 private theorem place_pos (j : Place K n) : 0 < placeDeg j :=
-  Nat.mul_pos (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible j.1.2.2.1))
-    (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible j.2.2.2.1))
+  Nat.mul_pos j.1.2.2.1.natDegree_pos j.2.2.2.1.natDegree_pos
 
 private theorem residue_card (j : Place K n) : Nat.card (Residue j) = Nat.card K ^ placeDeg j := by
   change Nat.card (L₁ j.2) = _
@@ -1333,14 +1258,7 @@ private noncomputable def factorMultisetEquiv (K : Type*) [Field K] (d : ℕ) :
     have hprod : s.prod = f :=
         (UniqueFactorizationMonoid.prod_normalizedFactors_eq hmon.ne_zero).trans
         hmon.normalize_eq_self
-    have hm (p) (hp : p ∈ s) : p.Monic ∧ Irreducible p ∧ p.coeff 0 ≠ 0 := by
-      have hi := UniqueFactorizationMonoid.irreducible_of_normalized_factor p hp
-      refine ⟨(normalize_eq_self_iff_monic hi.ne_zero).mp
-          (UniqueFactorizationMonoid.normalize_normalized_factor p hp), hi, ?_⟩
-      have hdiv : p ∣ f := hprod ▸ Multiset.dvd_prod hp
-      intro h
-      obtain ⟨g, rfl⟩ := hdiv
-      exact hc (by simp [coeff_mul, h])
+    have hm (p) (hp : p ∈ s) := (normalized_factor hc hp).1
     refine ⟨⟨s, hm, ?_⟩, Subtype.ext hprod⟩
     rw [← natDegree_multiset_prod_of_monic _ (fun p hp ↦ (hm p hp).1), hprod, hd]
 
@@ -1393,16 +1311,9 @@ private noncomputable def multiplicitiesEquiv (d : ℕ) (hb : d ≤ b) (hB : d �
     exact ((primeBag_count a.1 p).symm.trans (congrArg (Multiset.count p.val) (congrArg (fun z :
         DivisorsAt K d ↦ z.val) h))).trans (primeBag_count c.1 p)
   · rintro ⟨s, hp, hs⟩
-    have bound (t : Multiset K[X]) (ht : t ≤ s) : t.card ≤ (t.map natDegree).sum := by
-      induction t using Multiset.induction with
-      | empty => simp
-      | cons p t ih =>
-        have h := (hp p (Multiset.mem_of_le ht (Multiset.mem_cons_self p t))).2.1
-        have hd := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible h)
-        have hi := ih ((Multiset.le_cons_self t p).trans ht)
-        simp only [Multiset.card_cons, Multiset.map_cons, Multiset.sum_cons]; omega
+    have bound := card_le_sum_natDegree fun p h ↦ (hp p h).2.1
     let a (p : AxisPrime K b) : Fin (B + 1) := ⟨s.count p.val, Nat.lt_succ_of_le <|
-      (Multiset.count_le_card _ _).trans ((bound _ le_rfl).trans (hs.le.trans hB))⟩
+      (Multiset.count_le_card _ _).trans (bound.trans (hs.le.trans hB))⟩
     have he : primeBag a = s := by
       ext f
       by_cases h : f.Monic ∧ Irreducible f ∧ f.coeff 0 ≠ 0 ∧ f.natDegree ≤ b
@@ -1505,7 +1416,7 @@ private theorem place_eval (K : Type*) [Field K] [Finite K] (n : ℕ) (z : R) (h
       (∏ q : Second p, geomF n (z ^ (p.val.natDegree * q.val.natDegree))) * geomF n
           (z ^ p.val.natDegree) = geomF n ((Q * z) ^ p.val.natDegree) := by
     let d := p.val.natDegree
-    have hd : 0 < d := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible p.2.2.1)
+    have hd : 0 < d := p.2.2.1.natDegree_pos
     have hb : n < d * (n / d + 1) := by rw [mul_comm, ← Nat.div_lt_iff_lt_mul hd]; omega
     have hn : (z ^ d) ^ (n / d + 1) = 0 := by rw [← pow_mul]; exact pow_eq_zero_of_le hb hz
     have H := axis_eval (L₁ p) (n / d) n (Nat.div_le_self _ _) (z ^ d) hn
@@ -1919,15 +1830,12 @@ private theorem product_recurrence (m : ℕ) {B : P} (hB : nonnegP B) (hσ : σ 
   let A := B * block (m + 1) m 1 1 * block m m 2 (-1)
   let D := B * block m m 2 1 * block (m + 1) m 1 (-1)
   let C := B * block m m 2 1 * block m m 1 (-1)
-  have hA : nonnegP A :=
-      nonneg_mul (nonneg_mul hB (block_nonneg _ _ _ _ (by decide))) (block_nonneg _ _ _ _ (by
-      decide))
-  have hD : nonnegP D :=
-      nonneg_mul (nonneg_mul hB (block_nonneg _ _ _ _ (by decide))) (block_nonneg _ _ _ _ (by
-      decide))
-  have hC : nonnegP C :=
-      nonneg_mul (nonneg_mul hB (block_nonneg _ _ _ _ (by decide))) (block_nonneg _ _ _ _ (by
-      decide))
+  have hP {a b : ℕ} {k l e f : ℤ} (hk : 0 ≤ k) (hl : 0 ≤ l) :
+      nonnegP (B * block a m k e * block b m l f) :=
+    nonneg_mul (nonneg_mul hB (block_nonneg _ _ _ _ hk)) (block_nonneg _ _ _ _ hl)
+  have hA : nonnegP A := hP (by decide) (by decide)
+  have hD : nonnegP D := hP (by decide) (by decide)
+  have hC : nonnegP C := hP (by decide) (by decide)
   have hF₁ : approximant m B = geo 1 (-1) m * A := by
     rw [approximant, block_front m m 1 (-1)]; dsimp [A]; ring
   have hF₂ : approximant m B = geo 1 1 m * D := by
@@ -1972,12 +1880,7 @@ private theorem euler_recurrence (m : ℕ) (n r : ℤ) (hn : n ≤ m) (hr : 0 < 
     f n r = f (n - 1) (r - 1) + f (n - r) r - f (n - r - 1) (r + 1) :=
         product_recurrence _ (base_nonneg m) (shear_base m) _ _ hn hr
 
-private def mirror : (ℤ × ℤ) ≃+ (ℤ × ℤ) where
-  toFun p := (p.1, -p.2)
-  invFun p := (p.1, -p.2)
-  left_inv p := by simp
-  right_inv p := by simp
-  map_add' p t := Prod.ext rfl (by change - (p.2 + t.2) = -p.2 + -t.2; omega)
+private def mirror : (ℤ × ℤ) ≃+ (ℤ × ℤ) := (AddEquiv.refl ℤ).prodCongr (AddEquiv.neg ℤ)
 
 private noncomputable def mir := AddMonoidAlgebra.domCongr ℤ ℤ mirror
 
@@ -2126,12 +2029,8 @@ section Specialization
 
 open Polynomial LaurentPolynomial Finset
 
-private def chargeScale : (ℤ × ℤ) ≃+ (ℤ × ℤ) where
-  toFun p := (p.1, p.2 + p.1)
-  invFun p := (p.1, p.2 - p.1)
-  left_inv p := by simp
-  right_inv p := by simp
-  map_add' p q := Prod.ext rfl (by change p.2 + q.2 + (p.1 + q.1) = p.2 + p.1 + (q.2 + q.1); omega)
+private def chargeScale : (ℤ × ℤ) ≃+ (ℤ × ℤ) :=
+  (AddEquiv.prodComm.trans shear).trans AddEquiv.prodComm
 
 private noncomputable def evaluateQ (Q : ℚ) (hQ : Q ≠ 0) :=
     LaurentPolynomial.eval₂ (Int.castRingHom ℚ) (Units.mk0 Q hQ)
@@ -2273,32 +2172,30 @@ private def radius (n d : ℕ) : ℤ := ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : �
 private noncomputable def pointPolynomial (n : ℕ) (x : ℚ) : ℚ :=
   (x - 1) ^ 2 * x ^ (n - 1) * aeval (x + x⁻¹) (kasselReutenauerPoly n)
 
+/-- For `n ≥ 1` and a nonzero rational `x`, the value at `x` of the Laurent polynomial `row n`,
+times `x ^ n`, is the point polynomial at `x`. -/
+private theorem mul_evaluateQ_row {n : ℕ} (hn : 1 ≤ n) {x : ℚ} (hx : x ≠ 0) :
+    x ^ n * evaluateQ x hx (row n) = pointPolynomial n x := by
+  have hf : (x - 1) ^ 2 * x ^ (n - 1) = x ^ n * (x - 2 + x⁻¹) := by
+    rw [show n = (n - 1) + 1 by omega, Nat.add_sub_cancel, pow_succ]; field_simp; ring
+  rw [pointPolynomial, hf, mul_assoc, row, map_mul, aeval_def, Polynomial.hom_eval₂,
+    RingHom.ext_int ((evaluateQ x hx).comp _) (algebraMap ℤ ℚ), ← aeval_def]
+  simp only [map_sub, map_add, map_ofNat, evaluate_t, zpow_one, zpow_neg_one]
+
 private theorem pointPolynomial_sum {n : ℕ} (hn : 1 ≤ n) {x : ℚ} (hx : x ≠ 0) :
     pointPolynomial n x = ∑ d ∈ n.divisors.filter Odd,
       (x ^ ((n : ℤ) + radius n d + 1) + x ^ ((n : ℤ) - radius n d - 1) -
         x ^ ((n : ℤ) + radius n d) - x ^ ((n : ℤ) - radius n d)) := by
-  let F := LaurentPolynomial.eval₂ (Int.castRingHom ℚ) (Units.mk0 x hx)
-  have hT (j : ℤ) : F (T j) = x ^ j := by
-    change LaurentPolynomial.eval₂ _ _ _ = _
-    rw [eval₂_T, Units.val_zpow_eq_zpow_val]; rfl
-  have h := congrArg F (kasselReutenauer_C_div_pow_increasingSequences n hn).2.2.1
-  rw [map_mul, aeval_def, Polynomial.hom_eval₂] at h
-  rw [RingHom.ext_int (F.comp _) (algebraMap ℤ ℚ), ← aeval_def] at h
-  simp only [map_add, map_sub, map_ofNat, map_sum, hT,
-    zpow_one, zpow_neg_one] at h
-  have hf : (x - 1) ^ 2 * x ^ (n - 1) = x ^ n * (x - 2 + x⁻¹) := by
-    rw [show n = (n - 1) + 1 by omega, Nat.add_sub_cancel, pow_succ]
-    field_simp
-    ring
-  rw [pointPolynomial, hf, mul_assoc, h, Finset.mul_sum]
+  rw [← mul_evaluateQ_row hn hx, row,
+    (kasselReutenauer_C_div_pow_increasingSequences n hn).2.2.1, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd ↦ ?_
   have hd1 := Nat.pos_of_mem_divisors (Finset.mem_filter.mp hd).1
   have h1 : ((n / d : ℕ) : ℤ) - ((d - 1) / 2 : ℕ) = radius n d + 1 := by unfold radius; omega
   have h2 : -((n / d : ℕ) : ℤ) + ((d - 1) / 2 : ℕ) = -radius n d - 1 := by unfold radius; omega
-  rw [h1, h2, show - ((n / d : ℕ) : ℤ) + ((d + 1) / 2 : ℕ) = -radius n d by unfold radius; ring]
-  change x ^ n * (x ^ (radius n d + 1) + x ^ (-radius n d - 1) - x ^ (radius n d) -
-    x ^ (-radius n d)) = _
-  simp only [← zpow_natCast x n, sub_eq_add_neg, zpow_add₀ hx, zpow_neg, zpow_one]
+  rw [h1, h2, show ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) = radius n d from rfl,
+    show - ((n / d : ℕ) : ℤ) + ((d + 1) / 2 : ℕ) = -radius n d by unfold radius; ring]
+  simp only [sub_eq_add_neg, map_add, map_neg, evaluate_t, ← zpow_natCast x n,
+    zpow_add₀ hx, zpow_neg, zpow_one]
   ring
 
 private abbrev PointIdeals (K : Type) [Field K] (n : ℕ) :=
@@ -2340,11 +2237,7 @@ private theorem count_eval (K : Type) [Field K] [Finite K] (n : ℕ) (hn : 0 < n
       Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective _ n
   change F.coeff n = _
   rw [← hcoef, ← spec_closed _ hx, spec_coeff _ hx _ hn]
-  have hf : (Q - 1) ^ 2 * Q ^ (n - 1) = Q ^ n * (Q - 2 + Q⁻¹) := by
-    rw [show n = (n - 1) + 1 by omega, Nat.add_sub_cancel, pow_succ]; field_simp; ring
-  rw [pointPolynomial, hf, mul_assoc, row, map_mul, aeval_def, Polynomial.hom_eval₂,
-    RingHom.ext_int ((evaluateQ Q hx).comp _) (algebraMap ℤ ℚ), ← aeval_def]
-  simp only [map_sub, map_add, map_ofNat, evaluate_t, zpow_one, zpow_neg_one]
+  exact mul_evaluateQ_row hn hx
 
 end PointCount
 
