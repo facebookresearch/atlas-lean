@@ -22,20 +22,14 @@ The series is understood in the weak-star topology: for every Schwartz test $\va
 
 ## Proof depends on
 
-- [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md), for a nonnegative bump equal to one on a period interval
-- [Summing translates gives a periodic function](../../../Topology/function-spaces/periodization-of-continuous-functions/summing-translates-gives-a-periodic-function.md)
-- [A summable bound on the derivatives](../../calculus-in-normed-spaces/smooth-maps/termwise-differentiation-of-series/a-summable-bound-on-the-derivatives.md), for the translates after multiplication by a fixed local cutoff
-- [Translation, modulation, and time-frequency shift operators](../../harmonic-analysis/time-frequency-representations/time-frequency-shift-operators.md)
-- [The Schwartz space is complete](../tempered-distributions/definitions-and-examples/schwartz-space-is-complete.md), for convergence in the Schwartz seminorms
+- [A smooth cutoff whose translates sum to one](cutoff-whose-translates-sum-to-one.md), for $L=2\pi$
+- [Pairing of a periodic tempered distribution with a periodization](pairing-of-a-periodic-tempered-distribution-with-a-periodization.md), for the pairing and the bound of finite order
+- [The Fourier series of a smooth periodic function converges with all derivatives](../../harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/fourier-series-of-a-smooth-periodic-function.md)
 - [Fourier coefficients of a sum of integer translates](fourier-coefficients-of-an-integer-periodization.md), with $f(t)=\varphi(2\pi t)$
-- [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
-- [Uniform convergence of the Fourier series of a $C^1$ periodic function](../../harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/has-sum-fourier-series-of-has-deriv-at.md)
-- [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 
 ## Expansion
 
-- Construct a smooth compactly supported cutoff whose translates by multiples of $2\pi$ sum to one. Justify periodization of each Schwartz test, including convergence of the differentiated series on compact sets, and show that multiplying the periodized test by the cutoff recovers the original pairing with $T$.
-- Establish the finite-order bound for the localized pairing, convergence of the Fourier sums in the required derivative norms and conversion of the unit-period coefficients to the symmetric normalization.
+The steps of the proof have pages, listed above: the cutoff, the periodization of the tests, the bound of finite order and the convergence of the Fourier sums with all derivatives. It remains to compare the statement and the normalization with Example 11.16 and the text after (11.46) of the cited book.
 
 ## Sources
 
