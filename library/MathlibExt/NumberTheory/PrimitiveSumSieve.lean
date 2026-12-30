@@ -10,8 +10,8 @@ module
 
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.NumberTheory.MulChar.Duality
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.NumberTheory.MulChar.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
@@ -144,7 +144,10 @@ private lemma jacobi_bound (hq : 2 ≤ Real.sqrt (Fintype.card F)) (ρ ψ : MulC
     split <;> linarith
 
 open Classical in
-private lemma pair_bound (hq : 2 ≤ Real.sqrt (Fintype.card F)) (χ ψ : MulChar F ℂ) :
+/-- For complex multiplicative characters `χ, ψ` of a finite field of size `Q` with `2 ≤ √Q`,
+the sum of `χ x * ψ (x + x⁻¹)` over the field differs by at most `2 * √Q` from `Q` when both
+characters are trivial and from zero otherwise. -/
+public lemma pair_bound (hq : 2 ≤ Real.sqrt (Fintype.card F)) (χ ψ : MulChar F ℂ) :
     ‖(∑ x : F, χ x * ψ (x + x⁻¹)) -
       (if χ = 1 ∧ ψ = 1 then (Fintype.card F : ℂ) else 0)‖ ≤
         2 * Real.sqrt (Fintype.card F) := by
@@ -170,16 +173,21 @@ private lemma pair_bound (hq : 2 ≤ Real.sqrt (Fintype.card F)) (χ ψ : MulCha
 
 /-! ### A normalized sieve on one coordinate -/
 
--- For a character of prime order p this is p/(p-1) off its kernel and zero on it.
-private noncomputable def factor (p : ℕ) (η : MulChar F ℂ) (x : F) : ℝ :=
+/-- For a character `η` on a field `F : Type` and natural index `p`, assign zero when `η x = 1`
+and `1 + 1 / (p - 1)` otherwise, using natural subtraction before casting. -/
+@[expose] public noncomputable def factor (p : ℕ) (η : MulChar F ℂ) (x : F) : ℝ :=
   if η x = 1 then 0 else 1 + 1 / ((p - 1 : ℕ) : ℝ)
 
 open Classical in
-private noncomputable def weight (η : ℕ → MulChar F ℂ) (S : Finset ℕ) (x : F) : ℝ :=
+/-- For a family of characters on a field `F : Type`, multiply the local sieve factors over
+the finite index set `S`. The weight at zero is zero even for an empty set. -/
+@[expose] public noncomputable def weight (η : ℕ → MulChar F ℂ) (S : Finset ℕ) (x : F) : ℝ :=
   if x = 0 then 0 else ∏ p ∈ S, factor p (η p) x
 
 omit [Fintype F] in
-private lemma weight_nonneg (η : ℕ → MulChar F ℂ) (S : Finset ℕ) (x : F) :
+/-- For any family of characters on a field `F : Type` and any finite set of natural
+indices, the sieve weight is nonnegative at every field element. -/
+public lemma weight_nonneg (η : ℕ → MulChar F ℂ) (S : Finset ℕ) (x : F) :
     0 ≤ weight η S x := by
   unfold weight
   split
@@ -219,10 +227,13 @@ private lemma factor_eq {p : ℕ} (hp : p.Prime) {η : MulChar F ℂ} (hη : ord
   push_cast
   rfl
 
--- The primes already present in the order of the twist must be outside S. Each new
--- prime then costs a factor two in the error and does not change the main term.
 open Classical in
-private lemma sieve (η : ℕ → MulChar F ℂ) (f : F → ℂ) (g : F → F) (M : ℂ) (E : ℝ)
+/-- Let `f : F → ℂ` and `g : F → F` on a finite field. Suppose that for every multiplicative
+character `χ` the sum of `f x * χ (g x)` differs by at most `E` from `M` for the trivial
+character and from zero otherwise. Let `S` be a finite set of primes with `η p` of order `p`
+for each `p ∈ S`. If no prime in `S` divides the order of `χ`, weighting each term by
+`weight η S (g x)` gives the same main term with error at most `2 ^ S.card * E`. -/
+public lemma sieve (η : ℕ → MulChar F ℂ) (f : F → ℂ) (g : F → F) (M : ℂ) (E : ℝ)
     (h : ∀ χ : MulChar F ℂ, ‖(∑ x, f x * χ (g x)) - (if χ = 1 then M else 0)‖ ≤ E)
     (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime ∧ orderOf (η p) = p)
     (χ : MulChar F ℂ) (hχ : ∀ p ∈ S, ¬p ∣ orderOf χ) :

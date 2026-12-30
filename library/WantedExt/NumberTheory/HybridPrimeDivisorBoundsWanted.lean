@@ -215,20 +215,6 @@ public theorem_wanted mem_primitiveSum_of_sixteen_pow_lt {q n : ℕ} (hcop : q.C
     ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
       IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
 
-/-- **Finite fields with a primitive element sum.** For every natural number $q$, we have
-$q \notin \{2, 3, 4, 5, 7, 9, 13, 25, 121\}$ if and only if every finite field $L$ with $q$
-elements contains an element $\alpha$ such that both $\alpha$ and $\alpha + \alpha^{-1}$ generate
-the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 11 (`integers-2026-A95-prop-11`), quoting Cohen, Oliveira e Silva,
-Sutherland and Trudgian, Corollary 2. -/
-public theorem_wanted mem_primitiveSum_one_iff {q : ℕ} :
-    q ∉ ({2, 3, 4, 5, 7, 9, 13, 25, 121} : Finset ℕ) ↔
-      ∀ (L : Type) [Field L] [Fintype L], Fintype.card L = q →
-        ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
-          IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
-
 /-- **Primitive element sums away from exceptional pairs.** Let $q$ and $n > 1$ be coprime natural
 numbers, and let $\omega$ be the number of distinct prime factors of $q^n - 1$. Suppose that the
 pair $(n, \omega)$ is none of the following $33$ pairs: $(2, w)$ for $1 \le w \le 11$; $(3, w)$ for
