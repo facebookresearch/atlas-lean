@@ -10,20 +10,27 @@ For real harmonic polynomials of degree at most $n\ge1$ with the same noncritica
 
 ## Proof depends on
 
-- [Harmonic functions on simply connected domains are real parts](../../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): the holomorphic lift $f$ with $u=u(0)+\operatorname{Re}f$ and $f(0)=0$.
-- [Harmonic conjugate](../../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md): the imaginary part of that lift.
-- [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): Parseval's identity on each interior circle, which turns the laws into integral means of $\exp(tf)$.
-- [Cauchy's estimate for Taylor coefficients](../../../several-complex-variables/hartogs-theorem-on-separate-analyticity/norm-cauchy-coefficient-le.md): the coefficient bounds that justify extracting Taylor coefficients in $r^2$.
-- [Identity theorem for agreement on a sequence](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): each moment curve is determined by its values at radii with an accumulation point.
-- [Lagrange interpolant](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md): polynomial moment curves are recovered from finitely many radii.
+- [Harmonic functions on simply connected domains are real parts](../../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): a harmonic function on the disc is the real part of a holomorphic function, unique up to an additive imaginary constant.
+- [Complex differentiability implies the Cauchy–Riemann equations](../../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md): the Cauchy–Riemann equations, giving $f'(0)=u_x(0)-i\,u_y(0)$.
+- [Mean value property of holomorphic functions](../../../cauchy-theory/cauchy-integral-theorem-and-formula/mean-value-property-on-circles.md): the mean value of a holomorphic function over a circle is its value at the centre.
+- [Taylor series of a holomorphic function on an open disc](../../../cauchy-theory/cauchy-integral-theorem-and-formula/taylor-series-on-open-disc.md): a holomorphic function on an open disc is the sum of its Taylor series there.
+- [Cauchy's estimate for derivatives](../../../cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-estimate-for-derivatives.md): Cauchy's estimate for the derivatives of a bounded holomorphic function on a disc.
+- [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): Parseval's identity on the circle.
+- [Parseval’s identity for a Hilbert basis](../../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md): Parseval's identity for a Hilbert basis, for the mixed means $\int f^j\,\overline{f^{k-j}}$.
+- [Binomial theorem in a commutative semiring](../../../../../Combinatorics/binomial-coefficients/binomial-sums/binomial-theorem.md): the binomial theorem.
+- [The convolution sum gives the product of two sums](../../../../sequences-and-series/convergence/convergence-tests/cauchy-product-of-absolutely-summable-series/the-convolution-sum-gives-the-product-of-two-sum.md): the Cauchy product of absolutely summable series, for the Taylor coefficients of $f^j$.
+- [Termwise differentiation of a complex power series on a disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/termwise-differentiation-on-a-disc.md): a convergent power series is holomorphic on its disc, with termwise derivatives.
+- The integral against an image measure is the integral of the composite (Mathlib, `MeasureTheory.integral_map`).
+- [Normalized Haar measure on the additive circle](../../../../harmonic-analysis/fourier-series/fourier-basis-of-the-circle/normalized-haar.md): the normalized circle measure is invariant under translation, so rotations preserve the record.
+- [Haar measure of a dilate](../../../../../MeasureTheory/haar-measure/haar-measure-of-a-dilate.md): at scale $-1$, Lebesgue measure on the angle line is invariant under $\theta\mapsto-\theta$, which with periodicity gives reflection invariance of the circle measure.
+- [Identity theorem for agreement on a sequence](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): holomorphic functions agreeing on a sequence with an accumulation point agree.
+- [Functions that agree near a point have the same power series there](../../../analytic-function-spaces/analytic-continuation-and-monodromy/power-series-of-agreeing-functions-are-equal.md): functions agreeing near a point have the same power series there.
+- [Lagrange interpolation over a field](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): a polynomial of degree less than $|S|$ is determined by its values at $|S|$ distinct nodes.
+- A real polynomial of degree at most $n$ in $(x,y)$, restricted to a circle centred at the origin, is a trigonometric polynomial of degree at most $n$ (plain text).
 
 ## Expansion
 
-- A holomorphic lift on the disc normalized at the origin.
-- Parseval’s identity for the angular values on an interior circle.
-- Cauchy bounds for extracting the Taylor coefficients of the exponential means.
-- Uniqueness of the analytic moment curves from radii with an accumulation point.
-- Interpolation of polynomial moment curves at distinct squared radii.
+- Check the polar harmonic equation, the separated angular modes and the regular disc expansion against Victor Ivrii, *Partial Differential Equations*, §6.4.1, (6.4.1), (6.4.3)–(6.4.10), pp. 226–227.
 
 ## Sources
 
