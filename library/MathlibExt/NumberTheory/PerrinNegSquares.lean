@@ -16,19 +16,19 @@ import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.FieldTheory.Minpoly.Field
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.LinearAlgebra.Matrix.Nonsingular
@@ -44,7 +44,7 @@ import Mathlib.Tactic
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.NumberTheory.DiophantineApproximation.BakerDavenportAbsolute
 import MathlibExt.NumberTheory.DiophantineApproximation.DistToNearestInt
-import MathlibExt.NumberTheory.Height.Absolute
+public import MathlibExt.NumberTheory.Height.Absolute
 import MathlibExt.NumberTheory.Height.LogHeightAlgebraMap
 
 /-!
@@ -69,16 +69,20 @@ private theorem exists_root : ∃ a : ℝ, 13247 / 10000 < a ∧ a < 13248 / 100
   refine ⟨a, lt_of_le_of_ne ha.1 ?_, lt_of_le_of_ne ha.2 ?_, by linarith⟩ <;>
     rintro rfl <;> norm_num at hz
 
--- The real root of `X ^ 3 - X - 1`.
-private noncomputable def ra : ℝ := Classical.choose exists_root
+/-- The positive real root of $X^3-X-1$. -/
+public noncomputable def ra : ℝ := Classical.choose exists_root
 
-private theorem ra_gt : 13247 / 10000 < ra := (Classical.choose_spec exists_root).1
+/-- The real Perrin root exceeds $13247/10000$. -/
+public theorem ra_gt : 13247 / 10000 < ra := (Classical.choose_spec exists_root).1
 
-private theorem ra_cube : ra ^ 3 = ra + 1 := (Classical.choose_spec exists_root).2.2
+/-- The real Perrin root satisfies $x^3=x+1$. -/
+public theorem ra_cube : ra ^ 3 = ra + 1 := (Classical.choose_spec exists_root).2.2
 
-private theorem one_lt_ra : 1 < ra := by linarith [ra_gt]
+/-- The real Perrin root exceeds one. -/
+public theorem one_lt_ra : 1 < ra := by linarith [ra_gt]
 
-private theorem ra_pos : 0 < ra := by linarith [ra_gt]
+/-- The real Perrin root is positive. -/
+public theorem ra_pos : 0 < ra := by linarith [ra_gt]
 
 -- Rational brackets for the real root are certified by the sign of the cubic.
 private theorem ra_bracket {lo hi : ℝ} (hlo1 : 1 ≤ lo) (hlo : lo ^ 3 - lo - 1 < 0) (hhi1 : 1 ≤ hi)
@@ -114,11 +118,11 @@ private theorem ry_pos : 0 < ry := by
   have := Real.sqrt_pos.2 three_ra_sq_sub_four_pos
   positivity
 
--- The complex root with positive imaginary part.
-private noncomputable def rb : ℂ := ⟨-ra / 2, ry⟩
+/-- The root of $X^3-X-1$ with positive imaginary part. -/
+public noncomputable def rb : ℂ := ⟨-ra / 2, ry⟩
 
--- The complex root with negative imaginary part.
-private noncomputable def rc : ℂ := ⟨-ra / 2, -ry⟩
+/-- The root of $X^3-X-1$ with negative imaginary part. -/
+public noncomputable def rc : ℂ := ⟨-ra / 2, -ry⟩
 
 private theorem rb_def : rb = ⟨-ra / 2, ry⟩ := rfl
 
@@ -129,7 +133,8 @@ private theorem ry_def : ry = Real.sqrt (3 * ra ^ 2 - 4) / 2 := rfl
 private theorem rc_eq_conj : rc = (starRingEnd ℂ) rb := by
   apply Complex.ext <;> simp [rb, rc]
 
-private theorem sum_roots : (ra : ℂ) + rb + rc = 0 := by
+/-- The three Perrin roots sum to zero. -/
+public theorem sum_roots : (ra : ℂ) + rb + rc = 0 := by
   apply Complex.ext
   · simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re, rb, rc]
     ring
@@ -142,22 +147,26 @@ private theorem rb_mul_rc : rb * rc = ((ra ^ 2 - 1 : ℝ) : ℂ) := by
   · simp only [Complex.mul_im, Complex.ofReal_im, rb, rc]
     ring
 
-private theorem pair_roots : (ra : ℂ) * rb + rb * rc + rc * ra = -1 := by
+/-- The sum of the three pairwise products of the Perrin roots is $-1$. -/
+public theorem pair_roots : (ra : ℂ) * rb + rb * rc + rc * ra = -1 := by
   have h : (ra : ℂ) * rb + rb * rc + rc * ra = ra * (rb + rc) + rb * rc := by ring
   rw [h, rb_mul_rc, show rb + rc = -(ra : ℂ) by linear_combination sum_roots]
   push_cast
   ring
 
-private theorem prod_roots : (ra : ℂ) * rb * rc = 1 := by
+/-- The three Perrin roots have product one. -/
+public theorem prod_roots : (ra : ℂ) * rb * rc = 1 := by
   rw [mul_assoc, rb_mul_rc, ← Complex.ofReal_mul, ← Complex.ofReal_one]
   congr 1
   nlinarith [ra_cube]
 
 private theorem ra_ne_zero' : (ra : ℂ) ≠ 0 := by exact_mod_cast ra_pos.ne'
 
-private theorem rb_ne_zero : rb ≠ 0 := fun h => ry_pos.ne' (congrArg Complex.im h)
+/-- The Perrin root with positive imaginary part is nonzero. -/
+public theorem rb_ne_zero : rb ≠ 0 := fun h => ry_pos.ne' (congrArg Complex.im h)
 
-private theorem rc_ne_zero : rc ≠ 0 :=
+/-- The Perrin root with negative imaginary part is nonzero. -/
+public theorem rc_ne_zero : rc ≠ 0 :=
   rc_eq_conj.trans_ne ((map_ne_zero (starRingEnd ℂ)).mpr rb_ne_zero)
 
 private theorem root_cube_of_vieta {x y z : ℂ} (s : x + y + z = 0) (t : x * y + y * z + z * x = -1)
@@ -176,47 +185,56 @@ private theorem normSq_rb : Complex.normSq rb = ra ^ 2 - 1 := by
   simp [Complex.normSq_apply, rb]
   nlinarith [ry_sq]
 
--- `√ra`, the modulus of the inverse complex roots.
-private noncomputable def sa : ℝ := Real.sqrt ra
+/-- The positive square root of the real Perrin root. -/
+public noncomputable def sa : ℝ := Real.sqrt ra
 
-private theorem sa_pos : 0 < sa := Real.sqrt_pos.2 ra_pos
+/-- The square root of the real Perrin root is positive. -/
+public theorem sa_pos : 0 < sa := Real.sqrt_pos.2 ra_pos
 
 private theorem sa_sq : sa ^ 2 = ra := Real.sq_sqrt ra_pos.le
 
-private theorem one_lt_sa : 1 < sa := by
+/-- The square root of the real Perrin root exceeds one. -/
+public theorem one_lt_sa : 1 < sa := by
   exact lt_of_not_ge fun h => one_lt_ra.not_ge (sa_sq ▸ pow_le_one₀ sa_pos.le h : ra ≤ 1)
 
-private theorem norm_rb : ‖rb‖ = sa⁻¹ := by
+/-- The Perrin root with positive imaginary part has modulus $1/\sqrt{\mathrm{ra}}$. -/
+public theorem norm_rb : ‖rb‖ = sa⁻¹ := by
   have h : ‖rb‖ ^ 2 = (sa⁻¹) ^ 2 := by
     rw [Complex.sq_norm, normSq_rb, ra_sq_sub_one, inv_pow, sa_sq]
   have := sa_pos
   exact (sq_eq_sq₀ (norm_nonneg _) (inv_pos.2 sa_pos).le).1 h
 
-private theorem norm_rc : ‖rc‖ = sa⁻¹ := by
+/-- The Perrin root with negative imaginary part has modulus $1/\sqrt{\mathrm{ra}}$. -/
+public theorem norm_rc : ‖rc‖ = sa⁻¹ := by
   rw [rc_eq_conj, Complex.norm_conj, norm_rb]
 
--- `δ = rb⁻¹`, whose powers carry the size of the backward sequence.
-private noncomputable def dl : ℂ := rb⁻¹
+/-- The reciprocal of the Perrin root with positive imaginary part. -/
+@[expose] public noncomputable def dl : ℂ := rb⁻¹
 
--- `ξ = rc / rb`, a point of the unit circle.
-private noncomputable def xi : ℂ := rc / rb
+/-- The quotient `rc / rb` of the two nonreal Perrin roots. -/
+@[expose] public noncomputable def xi : ℂ := rc / rb
 
-private theorem dl_def : dl = rb⁻¹ := rfl
+/-- The number `dl` equals the reciprocal of `rb`. -/
+public theorem dl_def : dl = rb⁻¹ := rfl
 
-private theorem xi_def : xi = rc / rb := rfl
+/-- The number `xi` equals `rc / rb`. -/
+public theorem xi_def : xi = rc / rb := rfl
 
 private theorem dl_ne_zero : dl ≠ 0 := inv_ne_zero rb_ne_zero
 
-private theorem conj_dl : (starRingEnd ℂ) dl = rc⁻¹ := by
+/-- The complex conjugate of `dl` equals the reciprocal of `rc`. -/
+public theorem conj_dl : (starRingEnd ℂ) dl = rc⁻¹ := by
   rw [dl, map_inv₀, ← rc_eq_conj]
 
 private theorem norm_dl : ‖dl‖ = sa := by
   rw [dl, norm_inv, norm_rb, inv_inv]
 
-private theorem norm_conj_dl : ‖(starRingEnd ℂ) dl‖ = sa := by
+/-- The complex conjugate of `dl` has modulus `sa`. -/
+public theorem norm_conj_dl : ‖(starRingEnd ℂ) dl‖ = sa := by
   rw [Complex.norm_conj, norm_dl]
 
-private theorem norm_xi : ‖xi‖ = 1 := by
+/-- The quotient `xi` of the nonreal Perrin roots has modulus one. -/
+public theorem norm_xi : ‖xi‖ = 1 := by
   rw [xi, norm_div, norm_rb, norm_rc, div_self (inv_ne_zero sa_pos.ne')]
 
 private theorem xi_ne_zero : xi ≠ 0 := div_ne_zero rc_ne_zero rb_ne_zero
@@ -251,7 +269,9 @@ private theorem perrinSequence_eq (k : ℕ) :
       push_cast
       ring
 
-private theorem perrinNeg_eq (k : ℕ) :
+/-- For natural $k$, the Perrin term at index $-k$ is the sum of the $k$th powers of the three
+reciprocal roots. -/
+public theorem perrinNeg_eq (k : ℕ) :
     (perrinNeg k : ℂ) = ((ra : ℂ)⁻¹) ^ k + dl ^ k + ((starRingEnd ℂ) dl) ^ k := by
   rw [conj_dl, dl]
   have h0 := ra_ne_zero'
@@ -289,8 +309,9 @@ private theorem perrinNeg_eq (k : ℕ) :
       push_cast
       ring
 
--- The backward sequence as a real number.
-private theorem perrinNeg_sub (k : ℕ) :
+/-- For natural $k$, subtracting the $k$th power of the reciprocal real root from the Perrin term
+at index $-k$ gives $\overline{\mathrm{dl}}^k(\mathrm{xi}^k+1)$. -/
+public theorem perrinNeg_sub (k : ℕ) :
     (perrinNeg k : ℂ) - ((ra : ℂ)⁻¹) ^ k = ((starRingEnd ℂ) dl) ^ k * (xi ^ k + 1) := by
   rw [perrinNeg_eq]
   have h : dl ^ k = xi ^ k * ((starRingEnd ℂ) dl) ^ k := by
@@ -379,12 +400,16 @@ private theorem absLogHeight₁_eq (x : K) :
   rw [h1, h2, Height.logHeight₁_eq_log_mulHeight₁]
   field_simp
 
-private theorem absLogHeight₁_mul_le (x y : K) :
+/-- In a number field the absolute logarithmic height of a product is at most the sum of the two
+heights. -/
+public theorem absLogHeight₁_mul_le (x y : K) :
     absLogHeight₁ (x * y) ≤ absLogHeight₁ x + absLogHeight₁ y := by
   rw [absLogHeight₁_eq, absLogHeight₁_eq, absLogHeight₁_eq, ← add_div]
   exact div_le_div_of_nonneg_right (Height.logHeight₁_mul_le x y) finrank_pos_real.le
 
-private theorem absLogHeight₁_add_le (x y : K) :
+/-- In a number field the absolute logarithmic height of a sum is at most the sum of the two
+heights plus $\log 2$. -/
+public theorem absLogHeight₁_add_le (x y : K) :
     absLogHeight₁ (x + y) ≤ absLogHeight₁ x + absLogHeight₁ y + Real.log 2 := by
   rw [absLogHeight₁_eq, absLogHeight₁_eq, absLogHeight₁_eq]
   have h := Height.logHeight₁_add_le x y
@@ -397,7 +422,9 @@ private theorem absLogHeight₁_add_le (x y : K) :
 private theorem absLogHeight₁_neg (x : K) : absLogHeight₁ (-x) = absLogHeight₁ x := by
   rw [absLogHeight₁_eq, absLogHeight₁_eq, Height.logHeight₁_neg]
 
-private theorem absLogHeight₁_sub_le (x y : K) :
+/-- In a number field the absolute logarithmic height of a difference is at most the sum of the
+two heights plus $\log 2$. -/
+public theorem absLogHeight₁_sub_le (x y : K) :
     absLogHeight₁ (x - y) ≤ absLogHeight₁ x + absLogHeight₁ y + Real.log 2 := by
   rw [sub_eq_add_neg, ← absLogHeight₁_neg y]
   exact absLogHeight₁_add_le x (-y)
@@ -410,15 +437,20 @@ private theorem absLogHeight₁_div_le (x y : K) :
   rw [div_eq_mul_inv, ← absLogHeight₁_inv y]
   exact absLogHeight₁_mul_le x y⁻¹
 
-private theorem absLogHeight₁_pow (x : K) (n : ℕ) :
+/-- In a number field the absolute logarithmic height of a natural power is the exponent times the
+height of its base. -/
+public theorem absLogHeight₁_pow (x : K) (n : ℕ) :
     absLogHeight₁ (x ^ n) = n * absLogHeight₁ x := by
   rw [absLogHeight₁_eq, absLogHeight₁_eq, Height.logHeight₁_pow, mul_div_assoc]
 
-private theorem absLogHeight₁_zpow (x : K) (n : ℤ) :
+/-- In a number field the absolute logarithmic height of an integer power is the absolute value of
+the exponent times the height of its base. -/
+public theorem absLogHeight₁_zpow (x : K) (n : ℤ) :
     absLogHeight₁ (x ^ n) = n.natAbs * absLogHeight₁ x := by
   rw [absLogHeight₁_eq, absLogHeight₁_eq, Height.logHeight₁_zpow, mul_div_assoc]
 
-private theorem absLogHeight₁_one : absLogHeight₁ (1 : K) = 0 := by
+/-- In a number field the absolute logarithmic height of one is zero. -/
+public theorem absLogHeight₁_one : absLogHeight₁ (1 : K) = 0 := by
   rw [absLogHeight₁_eq, Height.logHeight₁_one, zero_div]
 
 private theorem absLogHeight₁_neg_one : absLogHeight₁ (-1 : K) = 0 := by
@@ -432,9 +464,9 @@ private theorem norm_le_of_cube {z : ℂ} (hz : z ^ 3 = z + 1) : ‖z‖ ≤ 132
   have hp : 0 < ‖z‖ ^ 2 + 13248 / 10000 * ‖z‖ + (13248 / 10000) ^ 2 - 1 := by nlinarith
   nlinarith [mul_pos (sub_pos.2 h) hp]
 
--- An element of a number field that is a root of `X ^ 3 - X - 1` has height below
--- `log 1.3248`.
-private theorem absLogHeight₁_le_of_cube {x : K} (hx : x ^ 3 = x + 1) :
+/-- In any number field a root of $X^3-X-1$ has absolute logarithmic height at most
+$\log(13248/10000)$. -/
+public theorem absLogHeight₁_le_of_cube {x : K} (hx : x ^ 3 = x + 1) :
     absLogHeight₁ x ≤ Real.log (13248 / 10000) := by
   have hint : IsIntegral ℤ x := by
     refine ⟨Polynomial.X ^ 3 - Polynomial.X - 1, ?_, ?_⟩
@@ -488,20 +520,28 @@ open IntermediateField Polynomial
 
 section
 
--- Adjoining to a subfield `K` of `ℂ` one root of a monic polynomial over `K`.
-private noncomputable def adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : IntermediateField ℚ ℂ :=
+/-- The field obtained by adjoining a complex number to an intermediate field of
+$\mathbb C/\mathbb Q$, viewed over $\mathbb Q$. -/
+public noncomputable def adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : IntermediateField ℚ ℂ :=
   (IntermediateField.adjoin K {z}).restrictScalars ℚ
 
-private theorem le_adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : K ≤ adjoinTop K z := by
+/-- Adjoining any complex number gives a field containing the original intermediate field of
+$\mathbb C/\mathbb Q$. -/
+public theorem le_adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : K ≤ adjoinTop K z := by
   intro x hx
   change x ∈ IntermediateField.adjoin K {z}
   exact (IntermediateField.adjoin K {z}).algebraMap_mem ⟨x, hx⟩
 
-private theorem mem_adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : z ∈ adjoinTop K z := by
+/-- A complex number belongs to the field obtained by adjoining it to an intermediate field of
+$\mathbb C/\mathbb Q$. -/
+public theorem mem_adjoinTop (K : IntermediateField ℚ ℂ) (z : ℂ) : z ∈ adjoinTop K z := by
   change z ∈ IntermediateField.adjoin K {z}
   exact IntermediateField.subset_adjoin K {z} rfl
 
-private theorem finrank_adjoinTop_le (K : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K] (z : ℂ)
+/-- For an intermediate field $K$ of $\mathbb C/\mathbb Q$ finite over $\mathbb Q$, adjoining a
+root of a monic polynomial over $K$ multiplies the degree over $\mathbb Q$ by at most the degree
+of the polynomial. -/
+public theorem finrank_adjoinTop_le (K : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K] (z : ℂ)
     (p : K[X]) (hp : p.Monic) (hz : aeval z p = 0) :
     Module.finrank ℚ (adjoinTop K z) ≤ Module.finrank ℚ K * p.natDegree := by
   have hint : IsIntegral K z := ⟨p, hp, hz⟩
@@ -514,7 +554,9 @@ private theorem finrank_adjoinTop_le (K : IntermediateField ℚ ℂ) [FiniteDime
   rw [h3, ← h2]
   exact Nat.mul_le_mul_left _ h1
 
-private theorem finiteDimensional_adjoinTop
+/-- Adjoining a complex root of a monic polynomial over an intermediate field of
+$\mathbb C/\mathbb Q$ finite over $\mathbb Q$ gives a finite extension of $\mathbb Q$. -/
+public theorem finiteDimensional_adjoinTop
     (K : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K] (z : ℂ)
     (p : K[X]) (hp : p.Monic) (hz : aeval z p = 0) : FiniteDimensional ℚ (adjoinTop K z) := by
   have hint : IsIntegral K z := ⟨p, hp, hz⟩
@@ -543,8 +585,8 @@ section
 -- `ℚ(rb)`.
 private noncomputable def K0 : IntermediateField ℚ ℂ := adjoinTop ⊥ rb
 
--- `ℚ(rb, rc)`.
-private noncomputable def K1 : IntermediateField ℚ ℂ := adjoinTop K0 rc
+/-- The subfield of $\mathbb C$ generated over $\mathbb Q$ by the two nonreal Perrin roots. -/
+public noncomputable def K1 : IntermediateField ℚ ℂ := adjoinTop K0 rc
 
 -- `X ^ 3 - X - 1` over `ℚ`.
 private noncomputable def pCube : (⊥ : IntermediateField ℚ ℂ)[X] := X ^ 3 - (X + 1)
@@ -594,19 +636,23 @@ private theorem aeval_rc_pQuad : aeval rc pQuad = 0 := by
     IntermediateField.algebraMap_apply]
   linear_combination rc_quad
 
-private instance instFiniteDimensionalK1 : FiniteDimensional ℚ K1 :=
+/-- The field generated by the nonreal Perrin roots is finite dimensional over $\mathbb Q$. -/
+public instance instFiniteDimensionalK1 : FiniteDimensional ℚ K1 :=
   finiteDimensional_adjoinTop K0 rc pQuad pQuad_monic aeval_rc_pQuad
 
-private theorem finrank_K1 : Module.finrank ℚ K1 ≤ 6 := by
+/-- The field generated by the nonreal Perrin roots has degree at most six over $\mathbb Q$. -/
+public theorem finrank_K1 : Module.finrank ℚ K1 ≤ 6 := by
   have h := finrank_adjoinTop_le K0 rc pQuad pQuad_monic aeval_rc_pQuad
   rw [pQuad_natDegree] at h
   have := finrank_K0
   change Module.finrank ℚ (adjoinTop K0 rc) ≤ 6
   omega
 
-private theorem rb_mem_K1 : rb ∈ K1 := le_adjoinTop K0 rc rb_mem_K0
+/-- The Perrin root with positive imaginary part belongs to `K1`. -/
+public theorem rb_mem_K1 : rb ∈ K1 := le_adjoinTop K0 rc rb_mem_K0
 
-private theorem rc_mem_K1 : rc ∈ K1 := mem_adjoinTop _ _
+/-- The Perrin root with negative imaginary part belongs to `K1`. -/
+public theorem rc_mem_K1 : rc ∈ K1 := mem_adjoinTop _ _
 
 private theorem xi_mem_K1 : xi ∈ K1 := by
   rw [xi_def]
@@ -620,7 +666,8 @@ private theorem conj_dl_mem_K1 : (starRingEnd ℂ) dl ∈ K1 := by
   rw [conj_dl]
   exact inv_mem rc_mem_K1
 
-private theorem log_root_bound_le : Real.log (13248 / 10000) ≤ 3248 / 10000 := by
+/-- The logarithm of $13248/10000$ is at most $3248/10000$. -/
+public theorem log_root_bound_le : Real.log (13248 / 10000) ≤ 3248 / 10000 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   exact le_trans (by norm_num) (Real.add_one_le_exp _)
 
@@ -669,13 +716,18 @@ private theorem log_six_le : Real.log 6 ≤ 189 / 100 := by
   norm_num at h2 h15 ⊢
   linarith
 
-private def XiSeparation : Prop :=
+/-- For any intermediate field of $\mathbb C/\mathbb Q$ finite of degree at most 12 containing
+`K1`, any natural $k\ge 10^{95}$ and any element $z$ of absolute logarithmic height at most $H$, a
+nonzero $\mathrm{xi}^k z-1$ has modulus greater than $\exp(-\sqrt{k}(H+1)/1000)$. -/
+@[expose] public def XiSeparation : Prop :=
   ∀ (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L], K1 ≤ L →
     Module.finrank ℚ L ≤ 12 → ∀ (k : ℕ), 10 ^ 95 ≤ k → ∀ (z : ℂ) (hz : z ∈ L) (H : ℝ),
     absLogHeight₁ (⟨z, hz⟩ : L) ≤ H → xi ^ k * z - 1 ≠ 0 →
     Real.exp (-(Real.sqrt k * (H + 1) / 1000)) < ‖xi ^ k * z - 1‖
 
-private theorem I1 (hM : XiSeparation) {k : ℕ} (hk : 10 ^ 95 ≤ k) :
+/-- Under `XiSeparation`, for natural $k\ge 10^{95}$ the modulus of $\mathrm{xi}^k+1$ exceeds
+$\exp(-\sqrt{k}/1000)$. -/
+public theorem I1 (hM : XiSeparation) {k : ℕ} (hk : 10 ^ 95 ≤ k) :
     Real.exp (-(Real.sqrt k / 1000)) < ‖xi ^ k + 1‖ := by
   have hm1 : (-1 : ℂ) ∈ K1 := neg_mem (one_mem K1)
   have hH : absLogHeight₁ (⟨-1, hm1⟩ : K1) ≤ 0 := by
@@ -751,7 +803,9 @@ private theorem minpoly_ra : minpoly ℚ (ra : ℂ) = X ^ 3 - X - 1 := by
   push_cast at h
   simpa using h
 
-private theorem aeval_conj_eq_zero {P : ℚ[X]} (h : aeval (ra : ℂ) P = 0) :
+/-- A rational polynomial vanishing at the real Perrin root also vanishes at both nonreal Perrin
+roots. -/
+public theorem aeval_conj_eq_zero {P : ℚ[X]} (h : aeval (ra : ℂ) P = 0) :
     aeval rb P = 0 ∧ aeval rc P = 0 := by
   obtain ⟨Q, hQ⟩ := minpoly.dvd ℚ (ra : ℂ) h
   rw [minpoly_ra] at hQ
@@ -903,7 +957,9 @@ private theorem quad_identity {n m : ℕ} {d : ℤ} (hd : (n : ℤ) = 2 * m + d)
 private theorem norm_ra_inv_pow (k : ℕ) : ‖((ra : ℂ)⁻¹) ^ k‖ = ra⁻¹ ^ k := by
   rw [norm_pow, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ra_pos]
 
-private theorem ra_inv_mul_sa_le (k : ℕ) : ra⁻¹ ^ k * sa ^ k ≤ 1 := by
+/-- For natural $k$, the product of the $k$th powers of $1/\mathrm{ra}$ and $\mathrm{sa}$ is at
+most one. -/
+public theorem ra_inv_mul_sa_le (k : ℕ) : ra⁻¹ ^ k * sa ^ k ≤ 1 := by
   rw [← mul_pow]
   apply pow_le_one₀ (by have := sa_pos; have := ra_pos; positivity)
   rw [← sa_sq, inv_mul_le_iff₀ (by have := sa_pos; positivity)]
@@ -1104,17 +1160,23 @@ open Complex
 
 section
 
-private theorem one_le_sa_pow (k : ℕ) : 1 ≤ sa ^ k := one_le_pow₀ one_lt_sa.le
+/-- Every natural power of the square root of the real Perrin root is at least one. -/
+public theorem one_le_sa_pow (k : ℕ) : 1 ≤ sa ^ k := one_le_pow₀ one_lt_sa.le
 
-private theorem ra_inv_pow_le_one (k : ℕ) : ra⁻¹ ^ k ≤ 1 :=
+/-- Every natural power of the reciprocal real Perrin root is at most one. -/
+public theorem ra_inv_pow_le_one (k : ℕ) : ra⁻¹ ^ k ≤ 1 :=
   pow_le_one₀ (inv_nonneg.2 ra_pos.le) (inv_le_one_of_one_le₀ one_lt_ra.le)
 
 private theorem ra_inv_pow_pos (k : ℕ) : 0 < ra⁻¹ ^ k := pow_pos (inv_pos.2 ra_pos) k
 
-private theorem abs_perrinNeg_le' (k : ℕ) : |(perrinNeg k : ℝ)| ≤ 2 * sa ^ k + 1 :=
+/-- For natural $k$, the absolute value of the Perrin term at index $-k$ is at most
+$2\,\mathrm{sa}^k+1$. -/
+public theorem abs_perrinNeg_le' (k : ℕ) : |(perrinNeg k : ℝ)| ≤ 2 * sa ^ k + 1 :=
   (abs_perrinNeg_le k).trans (by linarith [ra_inv_pow_le_one k])
 
-private theorem abs_perrinNeg_ge' (k : ℕ) : sa ^ k * ‖xi ^ k + 1‖ - 1 ≤ |(perrinNeg k : ℝ)| :=
+/-- For natural $k$, the absolute value of the Perrin term at index $-k$ is at least
+$\mathrm{sa}^k |\mathrm{xi}^k+1|-1$. -/
+public theorem abs_perrinNeg_ge' (k : ℕ) : sa ^ k * ‖xi ^ k + 1‖ - 1 ≤ |(perrinNeg k : ℝ)| :=
   le_trans (by linarith [ra_inv_pow_le_one k]) (abs_perrinNeg_ge k)
 
 private theorem abs_eq_sq_of_sol {n m : ℕ}
@@ -1831,8 +1893,8 @@ namespace MetaMathlibExt.PerrinNegSq
 
 section
 
--- The fixed-point scale `2 ^ 1024`.
-@[irreducible] private def scale : ℕ := 2 ^ 1024
+/-- The denominator $2^{1024}$ used to enclose complex numbers by rational balls. -/
+@[irreducible, expose] public def scale : ℕ := 2 ^ 1024
 
 private theorem scale_pos_nat : 0 < scale := by
   unfold scale
@@ -2334,7 +2396,8 @@ private theorem log_ra_ge : (28 : ℝ) / 100 ≤ Real.log ra := by
   norm_num at this ⊢
   linarith
 
-private theorem log_sa_ge' : (14 : ℝ) / 100 ≤ Real.log sa := by
+/-- The natural logarithm of the square root of the real Perrin root is at least $14/100$. -/
+public theorem log_sa_ge' : (14 : ℝ) / 100 ≤ Real.log sa := by
   have e : Real.log sa = Real.log ra / 2 := by
     rw [← sa_sq, Real.log_pow]
     push_cast
@@ -2349,7 +2412,8 @@ private theorem log_div_log_lt {Y B : ℝ} {W : ℕ} (hY : 0 < Y) (hB : 1 < B) (
   rw [div_lt_iff₀ hlogB, ← Real.log_pow]
   exact Real.log_lt_log hY h
 
-private theorem sa_pow_even (k : ℕ) : sa ^ (2 * k) = ra ^ k := by rw [pow_mul, sa_sq]
+/-- For natural $k$, raising `sa` to $2k$ gives the $k$th power of the real Perrin root. -/
+public theorem sa_pow_even (k : ℕ) : sa ^ (2 * k) = ra ^ k := by rw [pow_mul, sa_sq]
 
 -- `√sa`, so that `sb ^ 4 = ra`.
 private noncomputable def sb : ℝ := Real.sqrt sa
@@ -2422,24 +2486,27 @@ private theorem form_neg {n m : ℕ} (hnm : n < 2 * m)
 
 /- ### Round 1 -/
 
--- An odd convergent denominator of `κ`.
-private def q1 : ℕ :=
+/-- An integer denominator used to approximate a power of `xi` by one. -/
+@[expose] public def q1 : ℕ :=
   377270083710520189668730064118060775842292547148800003695358669763057491 * 10 ^ 26 +
     65461836791956979726682939
 
-private theorem q1_odd : Odd q1 := by decide
+/-- The denominator `q1` is odd. -/
+public theorem q1_odd : Odd q1 := by decide
 
 set_option exponentiation.threshold 1000 in
 private theorem q1_lt : q1 < 2 ^ 400 := by decide
 
 private theorem xi_q1_check : (xiBall.pow q1).distOneUpper ≤ 4 * 10 ^ 210 := by decide +kernel
 
-private theorem xi_q1 : ‖xi ^ q1 - 1‖ ≤ 4 * 10 ^ 210 / scale := by
+/-- The distance from `xi ^ q1` to one is at most $4\cdot 10^{210}/\mathrm{scale}$. -/
+public theorem xi_q1 : ‖xi ^ q1 - 1‖ ≤ 4 * 10 ^ 210 / scale := by
   have h := CBall.norm_sub_one_le (CBall.pow_mem xiBall_mem q1 q1_lt)
   have h2 : ((xiBall.pow q1).distOneUpper : ℝ) ≤ 4 * 10 ^ 210 := by exact_mod_cast xi_q1_check
   exact h.trans (div_le_div_of_nonneg_right h2 scale_pos.le)
 
-private theorem norm_neg_one_pow_odd_sub_one {q : ℕ} (hq : Odd q) : ‖(-1 : ℂ) ^ q - 1‖ = 2 := by
+/-- For odd natural $q$, the distance between $(-1)^q$ and one in $\mathbb C$ is two. -/
+public theorem norm_neg_one_pow_odd_sub_one {q : ℕ} (hq : Odd q) : ‖(-1 : ℂ) ^ q - 1‖ = 2 := by
   rw [hq.neg_one_pow]
   norm_num
 
@@ -2538,7 +2605,9 @@ end MetaMathlibExt.PerrinNegSq
 
 namespace MetaMathlibExt.PerrinNegSq
 
-private theorem gap_arith {k D : ℝ} (hk : 10 ^ 95 ≤ k) (hD : 0 ≤ D)
+/-- For real $k\ge 10^{95}$ and $D\ge0$, if $D\log(\mathrm{sa})<\log 12+2\sqrt{k}/1000$, then
+$10D\le\sqrt{k}$. -/
+public theorem gap_arith {k D : ℝ} (hk : 10 ^ 95 ≤ k) (hD : 0 ≤ D)
     (h : D * Real.log sa < Real.log 12 + 2 * (Real.sqrt k / 1000)) : 10 * D ≤ Real.sqrt k := by
   have h1 : 1000 ≤ Real.sqrt k := (Real.le_sqrt (by norm_num) (by linarith)).mpr (by linarith)
   have h2 := mul_le_mul_of_nonneg_left log_sa_ge' hD
@@ -4766,7 +4835,8 @@ private theorem perrin_unit_separation : UnitSeparation := by
     · simp only [hab]
       exact q.narrow_rank (fun i => (f i).u n) a b
 
-private theorem perrin_separation : XiSeparation := xiSeparation_of_unit perrin_unit_separation
+/-- The quotient `xi` of the nonreal Perrin roots satisfies `XiSeparation`. -/
+public theorem perrin_separation : XiSeparation := xiSeparation_of_unit perrin_unit_separation
 
 end MetaMathlibExt.PerrinNegSq
 
@@ -4776,24 +4846,34 @@ end MetaMathlibExt.PerrinNegSq
 
 namespace MetaMathlibExt.PerrinNegSq
 
-private def state : ℕ → ℤ × ℤ × ℤ
+/-- The consecutive triples of the backward Perrin recurrence starting at $(5,5,2)$, with update
+$(x,y,z)\mapsto(y,z,x-z)$. -/
+@[expose] public def state : ℕ → ℤ × ℤ × ℤ
   | 0 => (5, 5, 2)
   | n + 1 => let x := state n; (x.2.1, x.2.2, x.1 - x.2.2)
 
-private def value (i : ℕ) := (state i).1
+/-- The first entry after $i$ updates of the recurrence `state`. -/
+@[expose] public def value (i : ℕ) := (state i).1
 
-private def Rec (f : ℕ → ℤ) : Prop := ∀ i, f (i + 3) = f i - f (i + 2)
+/-- The backward Perrin recurrence $f(i+3)=f(i)-f(i+2)$ on an integer sequence indexed by the
+naturals. -/
+@[expose] public def Rec (f : ℕ → ℤ) : Prop := ∀ i, f (i + 3) = f i - f (i + 2)
 
-private def jump (f : ℕ → ℤ) (i : ℕ) : ℤ := 10 * f i + 13 * f (i + 1) + 8 * f (i + 2)
+/-- The integer linear combination $10f(i)+13f(i+1)+8f(i+2)$ for a sequence on the naturals. -/
+@[expose] public def jump (f : ℕ → ℤ) (i : ℕ) : ℤ := 10 * f i + 13 * f (i + 1) + 8 * f (i + 2)
 
-private abbrev Good (a b : ℕ) (e : ℤ) : Prop :=
+/-- The indices $a,b$ are at most 35, their values satisfy $V(a)=eV(b)^2$, and either
+$2(JV(a)-eV(b)JV(b))$ is nonzero modulo 25 or $a=b$, $eV(b)=1$, and $J^2V(a)-e(JV(b))^2$ is
+nonzero modulo 25, where $V$ is `value` and $J$ is `jump`. -/
+public abbrev Good (a b : ℕ) (e : ℤ) : Prop :=
   a ≤ 35 ∧ b ≤ 35 ∧ value a = e * value b ^ 2 ∧
   ((2 * (jump value a - e * value b * jump value b)) % 25 ≠ 0 ∨
     (a = b ∧ e * value b = 1 ∧ (jump (jump value) a - e * jump value b ^ 2) % 25 ≠ 0))
 
 private theorem value_rec : Rec value := fun _ => rfl
 
-private theorem value_eq (n : ℕ) : value (n + 6) = perrinNeg n := by
+/-- For natural $n$, `value` at $n+6$ gives the Perrin term at index $-n$. -/
+public theorem value_eq (n : ℕ) : value (n + 6) = perrinNeg n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
@@ -4804,7 +4884,9 @@ private theorem value_eq (n : ℕ) : value (n + 6) = perrinNeg n := by
       rw [show k + 3 + 6 = k + 6 + 3 by omega, value_rec _, perrinNeg.eq_4,
         show k + 6 + 2 = k + 2 + 6 by omega, ih k (by omega), ih (k + 2) (by omega)]
 
-private theorem period (p : ℕ) (g : ℤ) (h : ∀ i : Fin 3, value (i + p) ≡ value i [ZMOD g])
+/-- If the first three entries of `value` agree modulo $g$ with their translates by $p$, then
+every entry agrees modulo $g$ with its translate by $p$. -/
+public theorem period (p : ℕ) (g : ℤ) (h : ∀ i : Fin 3, value (i + p) ≡ value i [ZMOD g])
     (n : ℕ) : value (n + p) ≡ value n [ZMOD g] := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -4817,7 +4899,9 @@ private theorem period (p : ℕ) (g : ℤ) (h : ∀ i : Fin 3, value (i + p) ≡
         show k + p + 2 = k + 2 + p by omega]
       exact (ih k (by omega)).sub (ih (k + 2) (by omega))
 
-private theorem reduce (p : ℕ) (g : ℤ) (hp : 0 < p)
+/-- If the first three entries of `value` agree modulo $g$ with their translates by a positive
+$p$, reducing any natural index modulo $p$ preserves its value modulo $g$. -/
+public theorem reduce (p : ℕ) (g : ℤ) (hp : 0 < p)
     (h : ∀ i : Fin 3, value (i + p) ≡ value i [ZMOD g]) (n : ℕ) :
     value (n % p) ≡ value n [ZMOD g] := by
   induction n using Nat.strong_induction_on with
@@ -4828,7 +4912,8 @@ private theorem reduce (p : ℕ) (g : ℤ) (hp : 0 < p)
     rw [Nat.add_mod_right]
     exact (ih k (by omega)).trans (period p g h k).symm
 
-private def test (a b : ℕ) (e g : ℤ) := value a % g == e * value b ^ 2 % g
+/-- The test for $V(a) \equiv eV(b)^2 \pmod g$, where $V$ is `value`. -/
+@[expose] public def test (a b : ℕ) (e g : ℤ) := value a % g == e * value b ^ 2 % g
 
 private def last (a b : ℕ) (e : ℤ) :=
   !test a b e 274603492609600 || decide (Good a b e)
@@ -4861,21 +4946,33 @@ private theorem test_true {a b : ℕ} {e : ℤ} (h : value a = e * value b ^ 2)
   exact (reduce p g hp h0 a).trans ((congrArg (fun z => z % g) h).trans
     (((reduce p g hp h0 b).pow 2).mul_left e).symm)
 
-private theorem sieve {a b : ℕ} {e : ℤ} (he : e = 1 ∨ e = -1)
-    (h : value a = e * value b ^ 2) : Good (a % 3360) (b % 3360) e := by
+/-- For $e=1$ or $-1$, if the signed square tests modulo 35, 1925, and 274603492609600
+hold at the indices reduced modulo 48, 240, and 3360 respectively, the residues modulo
+3360 satisfy `Good`. -/
+public theorem sieve_of_tests {a b : ℕ} {e : ℤ} (he : e = 1 ∨ e = -1)
+    (h₁ : test (a % 48) (b % 48) e 35 = true)
+    (h₂ : test (a % 240) (b % 240) e 1925 = true)
+    (h₃ : test (a % 3360) (b % 3360) e 274603492609600 = true) :
+    Good (a % 3360) (b % 3360) e := by
   have h1 := pair (sieve_check e he) (a % 48) (b % 48) (by omega) (by omega)
-  rw [firstTest, test_true h 48 35 (by decide) (by decide +kernel), Bool.not_true,
-    Bool.false_or] at h1
+  rw [firstTest, h₁, Bool.not_true, Bool.false_or] at h1
   have h2 := pair h1 (a % 240 / 48) (b % 240 / 48) (by omega) (by omega)
   rw [show a % 48 + 48 * (a % 240 / 48) = a % 240 by omega,
     show b % 48 + 48 * (b % 240 / 48) = b % 240 by omega, middle,
-    test_true h 240 1925 (by decide) (by decide +kernel), Bool.not_true, Bool.false_or] at h2
+    h₂, Bool.not_true, Bool.false_or] at h2
   have h3 := pair h2 (a % 3360 / 240) (b % 3360 / 240) (by omega) (by omega)
   rw [show a % 240 + 240 * (a % 3360 / 240) = a % 3360 by omega,
     show b % 240 + 240 * (b % 3360 / 240) = b % 3360 by omega, last,
-    test_true h 3360 274603492609600 (by decide) (by decide +kernel), Bool.not_true, Bool.false_or,
+    h₃, Bool.not_true, Bool.false_or,
     decide_eq_true_eq] at h3
   exact h3
+
+private theorem sieve {a b : ℕ} {e : ℤ} (he : e = 1 ∨ e = -1)
+    (h : value a = e * value b ^ 2) : Good (a % 3360) (b % 3360) e :=
+  sieve_of_tests he
+    (test_true h 48 35 (by decide) (by decide +kernel))
+    (test_true h 240 1925 (by decide) (by decide +kernel))
+    (test_true h 3360 274603492609600 (by decide) (by decide +kernel))
 
 private def coeff : ℕ → ℤ × ℤ × ℤ
   | 0 => (1, 0, 0)
@@ -4890,7 +4987,9 @@ private theorem linear {f : ℕ → ℤ} (hf : Rec f) (i n : ℕ) :
     simp only [coeff]
     ring
 
-private def Motion (p : ℕ) (d u : ℤ) : Prop := ∀ f, Rec f →
+/-- For every integer sequence $f$ satisfying `Rec` there is a sequence $g$ satisfying `Rec` with
+$f(i+p)=f(i)+d g(i)$ and $g(i)\equiv u\,(\mathrm{jump}\ f)(i)\pmod{25}$ at every natural index. -/
+@[expose] public def Motion (p : ℕ) (d u : ℤ) : Prop := ∀ f, Rec f →
   ∃ g, Rec g ∧ ∀ i, f (i + p) = f i + d * g i ∧ g i ≡ u * jump f i [ZMOD 25]
 
 private theorem motion_of {p : ℕ} {d u : ℤ} (hd : d ≠ 0)
@@ -4959,7 +5058,9 @@ private theorem motion_five {p : ℕ} {d u : ℤ} (hd : d ≠ 0) (hd' : 25 ∣ d
   · rw [Int.ModEq, Int.add_mul_emod_self_left]
     exact (hg' i).2
 
-private theorem lift_jump {t : ℕ} (ht : 0 < t) :
+/-- For every positive natural $t$, the shift by $1680t$ satisfies `Motion` for some nonzero step
+divisible by 25 and a multiplier coprime to 25. -/
+public theorem lift_jump {t : ℕ} (ht : 0 < t) :
     ∃ d u : ℤ, d ≠ 0 ∧ 25 ∣ d ∧ IsCoprime u 25 ∧ Motion (1680 * t) d u := by
   induction t using Nat.strong_induction_on with
   | ind t ih =>

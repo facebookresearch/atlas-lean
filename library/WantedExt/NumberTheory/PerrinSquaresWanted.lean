@@ -37,16 +37,6 @@ public theorem_wanted perrinNeg_eq_pm_perrinSequence_sq :
         perrinNeg nm.1 = -((perrinSequence nm.2 : ℤ) ^ 2))} =
       {(5, 2), (5, 4), (18, 5), (18, 6)}
 
-/-- **No positive-index Perrin number is the square of a negative-index one.** Let $R_n$ denote
-the $n$-th term of the Perrin sequence and $R_{-m}$ the term at index $-m$ of its backward
-extension to negative indices. For all positive integers $n$ and $m$, $R_n \ne R_{-m}^2$.
-
-Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
-Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Theorem 3
-(`integers-2025-A70-thm-3`). -/
-public theorem_wanted perrinSequence_ne_perrinNeg_sq {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
-    (perrinSequence n : ℤ) ≠ perrinNeg m ^ 2
-
 /-- **Size of the Perrin numbers at negative indices.** Let $\alpha$ be a real number with
 $\alpha^3 = \alpha + 1$ (the real root of $X^3 - X - 1$), and let $R_{-k}$ denote the Perrin
 sequence extended to negative indices. For every integer $k \ge 6$,
