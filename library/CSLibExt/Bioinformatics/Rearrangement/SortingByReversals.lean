@@ -925,110 +925,36 @@ Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting.
 theorem between_gap (p q : Int) (hp : 1 ≤ p.natAbs) (hq : 1 ≤ q.natAbs)
     (hne : p.natAbs ≠ q.natAbs) :
     isGap (dblLast p) (dblFirst q) = isDirGap p q := by
-  by_cases hp0 : 0 ≤ p <;> by_cases hq0 : 0 ≤ q
-  · rw [dblLast_of_nonneg p hp0, dblFirst_of_nonneg q hq0]
-    have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
-    have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hqlt : q < 0 := by omega
-    rw [dblLast_of_nonneg p hp0, dblFirst_of_neg q hqlt]
-    have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
-    have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hplt : p < 0 := by omega
-    rw [dblLast_of_neg p hplt, dblFirst_of_nonneg q hq0]
-    have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
-    have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hplt : p < 0 := by omega
-    have hqlt : q < 0 := by omega
-    rw [dblLast_of_neg p hplt, dblFirst_of_neg q hqlt]
-    have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
-    have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  unfold isGap isDirGap dblLast dblFirst
+  refine if_congr ?_ rfl rfl
+  cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hp) <;>
+    cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hq) <;> omega
 
 /-- At the left sentinel the absolute gap matches the directed gap, for a nonzero entry `x`.
 Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting. -/
 theorem left_gap (x : Int) (hx : 1 ≤ x.natAbs) :
     isGap 0 (dblFirst x) = isDirGap 0 x := by
-  by_cases h0 : 0 ≤ x
-  · rw [dblFirst_of_nonneg x h0]
-    have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hlt : x < 0 := by omega
-    rw [dblFirst_of_neg x hlt]
-    have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  unfold isGap isDirGap dblFirst
+  refine if_congr ?_ rfl rfl
+  cases Int.lt_or_gt_of_ne (Int.natAbs_pos.mp hx) <;> omega
 
 /-- At the right sentinel the absolute gap matches the directed gap, for an entry with
 `x.natAbs ≤ n`.
 Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting. -/
 theorem right_gap (x : Int) (n : Nat) (hxle : x.natAbs ≤ n) :
     isGap (dblLast x) (Int.ofNat (2 * n + 1)) = isDirGap x (Int.ofNat (n + 1)) := by
-  have e1 : Int.ofNat (2 * n + 1) = 2 * (((n : Nat)) : Int) + 1 := by simp
-  have e2 : Int.ofNat (n + 1) = (((n : Nat)) : Int) + 1 := by simp
-  by_cases h0 : 0 ≤ x
-  · rw [dblLast_of_nonneg x h0, e1, e2]
-    have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
-  · have hlt : x < 0 := by omega
-    rw [dblLast_of_neg x hlt, e1, e2]
-    have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+  simp only [isGap, isDirGap, dblLast, Int.ofNat_eq_natCast]
+  refine if_congr ?_ rfl rfl
+  split <;> omega
 
 /-- Empty signed and doubled framings agree. -/
 theorem empty_gap (n : Nat) :
     isDirGap 0 (Int.ofNat (n + 1)) = isGap 0 (Int.ofNat (2 * n + 1)) := by
-  have e1 : Int.ofNat (n + 1) = (((n : Nat)) : Int) + 1 := by simp
-  have e2 : Int.ofNat (2 * n + 1) = 2 * (((n : Nat)) : Int) + 1 := by simp
-  rw [e1, e2]
-  symm
-  unfold isGap isDirGap
-  refine if_congr ?_ rfl rfl
-  rw [natAbs_eq_one_iff]
-  omega
+  exact (right_gap 0 n (Nat.zero_le n)).symm
 
 /-- Membership in the identity interval is bounded. -/
 theorem mem_Icc_bounds (n k : Nat) (h : k ∈ List.Icc 1 n) : 1 ≤ k ∧ k ≤ n := by
-  induction n generalizing k with
-  | zero =>
-    have hT0 : List.Icc 1 0 = [] := rfl
-    rw [hT0] at h
-    simp at h
-  | succ n ih =>
-    rw [Icc_one_succ, List.mem_append] at h
-    cases h with
-    | inl hmem =>
-      obtain ⟨h1, hle⟩ := ih k hmem
-      exact ⟨h1, by omega⟩
-    | inr hsing =>
-      have heq : k = n + 1 := List.mem_singleton.mp hsing
-      subst heq
-      constructor <;> omega
+  simpa [Nat.add_comm 1, Nat.lt_succ_iff] using List.mem_range'_1.mp h
 
 /-- The identity interval has no duplicates. -/
 theorem Icc_nodup (n : Nat) : (List.Icc 1 n).Nodup := by
