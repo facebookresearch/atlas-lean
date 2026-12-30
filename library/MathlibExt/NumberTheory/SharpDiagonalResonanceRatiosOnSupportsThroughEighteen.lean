@@ -111,12 +111,10 @@ private theorem delta (i : Fin 4) (l u : Finset ℕ) :
   ring
 
 private theorem interC {l u : Finset ℕ} (hl : l ⊆ lo) (hu : u ⊆ hi) : (l ∪ u) ∩ lo = l := by
-  ext n; simp only [Finset.mem_inter, Finset.mem_union]; constructor
-  · rintro ⟨h, h0⟩; rcases h with h | h
-    · exact h
-    · have h1 := hu h; change n ∈ Finset.Icc 10 18 at h1; change n ∈ Finset.Icc 1 9 at h0
-      simp only [Finset.mem_Icc] at h0 h1; omega
-  · intro h; exact ⟨Or.inl h, hl h⟩
+  have hd : Disjoint u lo := Finset.disjoint_left.mpr fun _ hn hn' ↦
+    not_lt_of_ge (Finset.mem_Icc.mp hn').2 (Finset.mem_Icc.mp (hu hn)).1
+  rw [Finset.union_inter_distrib_right, Finset.inter_eq_left.mpr hl,
+    Finset.disjoint_iff_inter_eq_empty.mp hd, Finset.union_empty]
 
 private def threshG0 : Array ℤ :=
   #[-13069056, -35881560, -46181520, -22462440, 7147140, 7539840, 1750320, -942480, 6126120,
@@ -825,76 +823,29 @@ private theorem boundAllC63 : ∀ t : Fin 8, boundOK (504 + t.val) := by
   unfold boundOK
   decide +kernel
 
+/-- If `P` holds at every offset in each of `count` consecutive blocks of length `width`
+starting at zero, then it holds at any `n < count * width`. -/
+private theorem ofFinBlocks (count width : ℕ) {P : ℕ → Prop} {n : ℕ} (hn : n < count * width)
+    (blocks : ∀ b : Fin count, ∀ t : Fin width, P (width * b.val + t.val)) : P n := by
+  obtain ⟨⟨b, t⟩, h⟩ := finProdFinEquiv.surjective (⟨n, hn⟩ : Fin (count * width))
+  have e : t.val + width * b.val = n := congrArg Fin.val h
+  rw [← e, Nat.add_comm]
+  exact blocks b t
+
 private theorem boundAll (n : ℕ) (hn : n ≤ 511) : boundOK n := by
-  let b : Fin 64 := ⟨n / 8, by omega⟩; let t : Fin 8 := Fin.ofNat 8 n;
-  have h : ∀ b : Fin 64, boundOK (8 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact boundAllC0 t
-    · exact boundAllC1 t
-    · exact boundAllC2 t
-    · exact boundAllC3 t
-    · exact boundAllC4 t
-    · exact boundAllC5 t
-    · exact boundAllC6 t
-    · exact boundAllC7 t
-    · exact boundAllC8 t
-    · exact boundAllC9 t
-    · exact boundAllC10 t
-    · exact boundAllC11 t
-    · exact boundAllC12 t
-    · exact boundAllC13 t
-    · exact boundAllC14 t
-    · exact boundAllC15 t
-    · exact boundAllC16 t
-    · exact boundAllC17 t
-    · exact boundAllC18 t
-    · exact boundAllC19 t
-    · exact boundAllC20 t
-    · exact boundAllC21 t
-    · exact boundAllC22 t
-    · exact boundAllC23 t
-    · exact boundAllC24 t
-    · exact boundAllC25 t
-    · exact boundAllC26 t
-    · exact boundAllC27 t
-    · exact boundAllC28 t
-    · exact boundAllC29 t
-    · exact boundAllC30 t
-    · exact boundAllC31 t
-    · exact boundAllC32 t
-    · exact boundAllC33 t
-    · exact boundAllC34 t
-    · exact boundAllC35 t
-    · exact boundAllC36 t
-    · exact boundAllC37 t
-    · exact boundAllC38 t
-    · exact boundAllC39 t
-    · exact boundAllC40 t
-    · exact boundAllC41 t
-    · exact boundAllC42 t
-    · exact boundAllC43 t
-    · exact boundAllC44 t
-    · exact boundAllC45 t
-    · exact boundAllC46 t
-    · exact boundAllC47 t
-    · exact boundAllC48 t
-    · exact boundAllC49 t
-    · exact boundAllC50 t
-    · exact boundAllC51 t
-    · exact boundAllC52 t
-    · exact boundAllC53 t
-    · exact boundAllC54 t
-    · exact boundAllC55 t
-    · exact boundAllC56 t
-    · exact boundAllC57 t
-    · exact boundAllC58 t
-    · exact boundAllC59 t
-    · exact boundAllC60 t
-    · exact boundAllC61 t
-    · exact boundAllC62 t
-    · exact boundAllC63 t
-  have e : 8 * b.val + t.val = n := by change 8 * (n / 8) + n % 8 = n; omega
-  exact e ▸ h b
+  refine ofFinBlocks 64 8 (Nat.lt_succ_of_le hn) ?_
+  intro b
+  fin_cases b
+  exacts [boundAllC0, boundAllC1, boundAllC2, boundAllC3, boundAllC4, boundAllC5, boundAllC6,
+    boundAllC7, boundAllC8, boundAllC9, boundAllC10, boundAllC11, boundAllC12, boundAllC13,
+    boundAllC14, boundAllC15, boundAllC16, boundAllC17, boundAllC18, boundAllC19, boundAllC20,
+    boundAllC21, boundAllC22, boundAllC23, boundAllC24, boundAllC25, boundAllC26, boundAllC27,
+    boundAllC28, boundAllC29, boundAllC30, boundAllC31, boundAllC32, boundAllC33, boundAllC34,
+    boundAllC35, boundAllC36, boundAllC37, boundAllC38, boundAllC39, boundAllC40, boundAllC41,
+    boundAllC42, boundAllC43, boundAllC44, boundAllC45, boundAllC46, boundAllC47, boundAllC48,
+    boundAllC49, boundAllC50, boundAllC51, boundAllC52, boundAllC53, boundAllC54, boundAllC55,
+    boundAllC56, boundAllC57, boundAllC58, boundAllC59, boundAllC60, boundAllC61, boundAllC62,
+    boundAllC63]
 
 private theorem light (z : ℕ) (hz : z ≤ 511) (i : Fin 4) (u : Finset ℕ) (hu : u ⊆ hi)
     (size : (lowSet z).card + u.card = 4 + i.val) (he : exc i (lowSet z) = false) :
@@ -1151,62 +1102,16 @@ private theorem special (n : ℕ) (hn : n ≤ 511) : exceptional n := by
   by_cases high : 510 ≤ n
   · let t : Fin 2 := ⟨n - 510, by omega⟩; have e : 510 + t.val = n := by dsimp [t]; omega
     exact e ▸ specialC51 t
-  let b : Fin 51 := ⟨n / 10, by omega⟩; let t : Fin 10 := Fin.ofNat 10 n;
-  have h : ∀ b : Fin 51, exceptional (10 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact specialC0 t
-    · exact specialC1 t
-    · exact specialC2 t
-    · exact specialC3 t
-    · exact specialC4 t
-    · exact specialC5 t
-    · exact specialC6 t
-    · exact specialC7 t
-    · exact specialC8 t
-    · exact specialC9 t
-    · exact specialC10 t
-    · exact specialC11 t
-    · exact specialC12 t
-    · exact specialC13 t
-    · exact specialC14 t
-    · exact specialC15 t
-    · exact specialC16 t
-    · exact specialC17 t
-    · exact specialC18 t
-    · exact specialC19 t
-    · exact specialC20 t
-    · exact specialC21 t
-    · exact specialC22 t
-    · exact specialC23 t
-    · exact specialC24 t
-    · exact specialC25 t
-    · exact specialC26 t
-    · exact specialC27 t
-    · exact specialC28 t
-    · exact specialC29 t
-    · exact specialC30 t
-    · exact specialC31 t
-    · exact specialC32 t
-    · exact specialC33 t
-    · exact specialC34 t
-    · exact specialC35 t
-    · exact specialC36 t
-    · exact specialC37 t
-    · exact specialC38 t
-    · exact specialC39 t
-    · exact specialC40 t
-    · exact specialC41 t
-    · exact specialC42 t
-    · exact specialC43 t
-    · exact specialC44 t
-    · exact specialC45 t
-    · exact specialC46 t
-    · exact specialC47 t
-    · exact specialC48 t
-    · exact specialC49 t
-    · exact specialC50 t
-  have e : 10 * b.val + t.val = n := by change 10 * (n / 10) + n % 10 = n; omega
-  exact e ▸ h b
+  refine ofFinBlocks 51 10 (Nat.lt_of_not_ge high) ?_
+  intro b
+  fin_cases b
+  exacts [specialC0, specialC1, specialC2, specialC3, specialC4, specialC5, specialC6, specialC7,
+    specialC8, specialC9, specialC10, specialC11, specialC12, specialC13, specialC14, specialC15,
+    specialC16, specialC17, specialC18, specialC19, specialC20, specialC21, specialC22, specialC23,
+    specialC24, specialC25, specialC26, specialC27, specialC28, specialC29, specialC30, specialC31,
+    specialC32, specialC33, specialC34, specialC35, specialC36, specialC37, specialC38, specialC39,
+    specialC40, specialC41, specialC42, specialC43, specialC44, specialC45, specialC46, specialC47,
+    specialC48, specialC49, specialC50]
 
 private def excIds (n : ℕ) : Prop :=
   ∀ i : Fin 4,
@@ -1266,47 +1171,20 @@ private theorem idsC15 : ∀ t : Fin 32, excIds (480 + t.val) := by
   decide +kernel
 
 private theorem ids (n : ℕ) (hn : n ≤ 511) : excIds n := by
-  let b : Fin 16 := ⟨n / 32, by omega⟩; let t : Fin 32 := Fin.ofNat 32 n;
-  have h : ∀ b : Fin 16, excIds (32 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact idsC0 t
-    · exact idsC1 t
-    · exact idsC2 t
-    · exact idsC3 t
-    · exact idsC4 t
-    · exact idsC5 t
-    · exact idsC6 t
-    · exact idsC7 t
-    · exact idsC8 t
-    · exact idsC9 t
-    · exact idsC10 t
-    · exact idsC11 t
-    · exact idsC12 t
-    · exact idsC13 t
-    · exact idsC14 t
-    · exact idsC15 t
-  have e : 32 * b.val + t.val = n := by change 32 * (n / 32) + n % 32 = n; omega
-  exact e ▸ h b
+  refine ofFinBlocks 16 32 (Nat.lt_succ_of_le hn) ?_
+  intro b
+  fin_cases b
+  exacts [idsC0, idsC1, idsC2, idsC3, idsC4, idsC5, idsC6, idsC7,
+    idsC8, idsC9, idsC10, idsC11, idsC12, idsC13, idsC14, idsC15]
 
 private theorem heavy (z : ℕ) (hz : z ≤ 511) (i : Fin 4) (t : ℕ) (ht : t ≤ 511)
     (size : (lowSet z).card + (highSet t).card = 4 + i.val) (yes : exc i (lowSet z) = true) :
     agree i (lowSet z) (highSet t) := by
-  rcases ids z hz i yes with e | e | e | e | e | e | e | e | e | e | e
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp; exact (special t ht).2.2.2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp;
-    exact (special t ht).2.2.2.2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp;
-    exact (special t ht).2.2.2.2.2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp;
-    exact (special t ht).2.2.2.2.2.2.2.2.2.1 size
-  · rcases e with ⟨rfl, rfl⟩; apply (flagEq _ _ _).mp;
-    exact (special t ht).2.2.2.2.2.2.2.2.2.2 size
+  apply (flagEq _ _ _).mp
+  revert size
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _⟩ := special t ht
+  rcases ids z hz i yes with e | e | e | e | e | e | e | e | e | e | e <;>
+    rcases e with ⟨rfl, rfl⟩ <;> assumption
 
 private theorem coverL (l : Finset ℕ) (hl : l ⊆ lo) : ∃ x : Fin 512, lowSet x.val = l := by
   let idC (s : Finset ℕ) : ℕ := ∑ n ∈ s, 2 ^ (n - 1)
@@ -1341,24 +1219,19 @@ private theorem cardSplit (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 18) (n : ℕ
     ((S.filter (· ∣ n)).card : ℤ) = c (S.filter (· ≤ 9)) n + if n ≤ 9 then 0 else 1 := by
   have h1 := (Finset.card_filter_add_card_filter_not (s := S.filter (· ∣ n))
     (fun m ↦ m ≤ 9)).symm
-  have h2 : (S.filter (· ∣ n)).filter (fun m ↦ m ≤ 9) = (S.filter (· ≤ 9)).filter (· ∣ n) := by
-    ext m; simp only [Finset.mem_filter]; tauto
   have hn' := Finset.mem_Icc.mp (hS hn)
-  have h3 : ((S.filter (· ∣ n)).filter (fun m ↦ ¬ m ≤ 9)).card = if n ≤ 9 then 0 else 1 := by
-    split_ifs with h
-    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro m hm; rw [Finset.mem_filter] at hm
-      have := Nat.le_of_dvd (by omega) hm.2; omega
-    · rw [Finset.card_eq_one]; refine ⟨n, ?_⟩; ext m
-      simp only [Finset.mem_filter, Finset.mem_singleton]; constructor
-      · rintro ⟨⟨hmS, k, hk⟩, hm9⟩
-        have hm := Finset.mem_Icc.mp (hS hmS)
-        rcases k with _ | _ | k
-        · omega
-        · omega
-        · nlinarith
-      · rintro rfl; exact ⟨⟨hn, dvd_refl _⟩, h⟩
-  unfold c; rw [h1, h2, h3]; push_cast; ring
+  have hlarge : (S.filter (· ∣ n)).filter (fun m ↦ ¬ m ≤ 9) =
+      ({n} : Finset ℕ).filter (fun m ↦ ¬ m ≤ 9) := by
+    ext m
+    simp only [Finset.mem_filter, Finset.mem_singleton, and_congr_left_iff]
+    intro hm
+    constructor
+    · exact fun h ↦ (Nat.eq_of_dvd_of_lt_two_mul (by omega) h.2 (by omega)).symm
+    · rintro rfl
+      exact ⟨hn, dvd_refl _⟩
+  unfold c
+  rw [h1, Finset.filter_comm (· ∣ n) (· ≤ 9), hlarge, Finset.filter_singleton, ite_not]
+  by_cases h : n ≤ 9 <;> simp [h]
 
 private theorem numQ (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 18) :
     (num (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) : ℚ) =
