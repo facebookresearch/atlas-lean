@@ -149,20 +149,6 @@ private theorem one_add_X_mul_derivative_logPoly (M : ℕ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_pow, map_neg, map_one, neg_pow (Polynomial.X : Polynomial 𝔸ₚ) i]
 
-/-- `1 + XV` is invertible modulo `X^M`: if `X^M ∣ (1 + XV) F`, then `X^M ∣ F`. -/
-private theorem X_pow_dvd_of_X_pow_dvd_one_add_X_mul {R : Type*} [CommRing R] (M : ℕ)
-    (V F : Polynomial R) (h : Polynomial.X ^ M ∣ (1 + Polynomial.X * V) * F) :
-    Polynomial.X ^ M ∣ F := by
-  have hg := mul_neg_geom_sum (-(Polynomial.X * V)) M
-  rw [sub_neg_eq_add] at hg
-  have hF : F = ((1 + Polynomial.X * V) * F) * ∑ i ∈ Finset.range M, (-(Polynomial.X * V)) ^ i +
-      F * (-(Polynomial.X * V)) ^ M := by
-    linear_combination (-F) * hg
-  rw [hF]
-  refine dvd_add (Dvd.dvd.mul_right h _) (Dvd.dvd.mul_left ?_ _)
-  rw [neg_pow, mul_pow]
-  exact Dvd.dvd.mul_left (Dvd.dvd.mul_right dvd_rfl _) _
-
 /-- The truncated logarithm has no constant term. -/
 private theorem coeff_zero_logPoly (N : ℕ) : (logPoly p N).coeff 0 = 0 := by
   rw [coeff_trunc]
@@ -215,7 +201,9 @@ private theorem X_pow_dvd_logPoly (N : ℕ) (y z : 𝔸ₚ) :
     linear_combination (Polynomial.derivative W) * h1 - (1 + Z) * Polynomial.derivative Y * h2 -
       (1 + Y) * Polynomial.derivative Z * h3 + hDW
   have hdvd : Polynomial.X ^ M ∣ Polynomial.derivative Q := by
-    apply X_pow_dvd_of_X_pow_dvd_one_add_X_mul M V
+    have hc : IsCoprime Polynomial.X (1 + Polynomial.X * V) :=
+      isCoprime_one_right.add_mul_left_right V
+    apply hc.pow_left.dvd_of_dvd_mul_left
     have hXW : Polynomial.X ∣ -W := by rw [hW]; exact (dvd_mul_right Polynomial.X V).neg_right
     have hXY : Polynomial.X ∣ -Y := (dvd_mul_left Polynomial.X (Polynomial.C y)).neg_right
     have hXZ : Polynomial.X ∣ -Z := (dvd_mul_left Polynomial.X (Polynomial.C z)).neg_right
@@ -247,16 +235,6 @@ private theorem eval_one_mem_of_mem_reesAlgebra {R : Type*} [CommRing R] (I : Id
     exact Ideal.zero_mem _
   · exact Ideal.pow_le_pow_right (by omega) ((mem_reesAlgebra_iff I Q).mp hQ k)
 
-/-- For `y ∈ I`, the polynomial `yX` lies in the Rees algebra of `I`. -/
-private theorem C_mul_X_mem_reesAlgebra {R : Type*} [CommRing R] (I : Ideal R) {y : R}
-    (hy : y ∈ I) : Polynomial.C y * Polynomial.X ∈ reesAlgebra I := by
-  rw [mem_reesAlgebra_iff]
-  intro i
-  rw [Polynomial.coeff_C_mul_X]
-  split_ifs with h
-  · subst h; rwa [pow_one]
-  · exact Ideal.zero_mem _
-
 /-- The Rees algebra of `I` is stable under composition `P ↦ P(W)`. -/
 private theorem comp_mem_reesAlgebra {R : Type*} [CommRing R] (I : Ideal R) (P : Polynomial R)
     {W : Polynomial R} (hW : W ∈ reesAlgebra I) : P.comp W ∈ reesAlgebra I := by
@@ -276,8 +254,10 @@ theorem logOneAdd_add {y z : 𝔸ₚ} (hy : y ∈ 𝕀) (hz : z ∈ 𝕀) (hyz :
   rw [map_add]
   simp only [AdicCompletion.evalₐ_evalPowerSeries]
   rw [← map_add, Ideal.Quotient.eq]
-  have hY := C_mul_X_mem_reesAlgebra 𝕀 hy
-  have hZ := C_mul_X_mem_reesAlgebra 𝕀 hz
+  have hY : Polynomial.C y * Polynomial.X ∈ reesAlgebra 𝕀 := by
+    rwa [Polynomial.C_mul_X_eq_monomial, reesAlgebra.monomial_mem, pow_one]
+  have hZ : Polynomial.C z * Polynomial.X ∈ reesAlgebra 𝕀 := by
+    rwa [Polynomial.C_mul_X_eq_monomial, reesAlgebra.monomial_mem, pow_one]
   have hW : Polynomial.C y * Polynomial.X + Polynomial.C z * Polynomial.X +
       Polynomial.C y * Polynomial.X * (Polynomial.C z * Polynomial.X) ∈ reesAlgebra 𝕀 :=
     Subalgebra.add_mem _ (Subalgebra.add_mem _ hY hZ) (Subalgebra.mul_mem _ hY hZ)
@@ -355,30 +335,6 @@ private theorem exists_notMem_span_xi_pow {x : 𝔸} (hx : x ≠ 0) :
   rw [← WittVector.constantCoeff_apply, ← this, neg_pow]
   ring
 
-/-- Every nonzero `x ∈ W(𝓞_ℂ_[p]♭)` is `ξ^s w` with `θ(w) ≠ 0`. -/
-private theorem exists_eq_xi_pow_mul {x : 𝔸} (hx : x ≠ 0) :
-    ∃ (s : ℕ) (w : 𝔸), x = xi p ^ s * w ∧ fontaineTheta 𝓞_ℂ_[p] p w ≠ 0 := by
-  classical
-  have hex := exists_notMem_span_xi_pow p hx
-  have hN : x ∉ span {xi p ^ Nat.find hex} := Nat.find_spec hex
-  obtain ⟨M, hM⟩ : ∃ M, Nat.find hex = M + 1 := by
-    refine ⟨Nat.find hex - 1, ?_⟩
-    have hN0 : Nat.find hex ≠ 0 := by
-      intro h0
-      apply hN
-      rw [h0, pow_zero, Ideal.span_singleton_one]
-      trivial
-    omega
-  have hxM : x ∈ span {xi p ^ M} := not_not.mp (Nat.find_min hex (by omega))
-  obtain ⟨w, hw⟩ := Ideal.mem_span_singleton'.mp hxM
-  refine ⟨M, w, by rw [← hw, mul_comm], fun hθ => hN ?_⟩
-  have : w ∈ span {xi p} := by
-    rw [← ker_fontaineTheta_eq_span_xi]
-    exact hθ
-  obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp this
-  rw [hM, ← hw]
-  exact Ideal.mem_span_singleton'.mpr ⟨c, by rw [pow_succ]; ring⟩
-
 /-- For `ε ≠ 1`, `[ε] - 1 ≠ 0`. -/
 private theorem teichmuller_sub_one_ne_zero {ε : PreTilt 𝓞_ℂ_[p] p} (hne : ε ≠ 1) :
     teichmuller p ε - 1 ≠ 0 := by
@@ -407,12 +363,15 @@ private theorem exists_trunc_logSeries_sub_X (N : ℕ) :
 theorem logTeichmuller_ne_zero {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 1) (hne : ε ≠ 1) :
     logTeichmuller p h ≠ 0 := by
   intro h0
-  obtain ⟨s, w, hx, hw⟩ := exists_eq_xi_pow_mul p (teichmuller_sub_one_ne_zero p hne)
-  have hs : s ≠ 0 := by
-    rintro rfl
-    apply hw
-    rw [pow_zero, one_mul] at hx
-    rw [← hx, map_sub, fontaineTheta_teichmuller, h, map_one, sub_self]
+  have hfin : FiniteMultiplicity (xi p) (teichmuller p ε - 1) := by
+    obtain ⟨n, hn⟩ := exists_notMem_span_xi_pow p (teichmuller_sub_one_ne_zero p hne)
+    exact ⟨n, fun hd => hn (Ideal.mem_span_singleton.mpr ((pow_dvd_pow _ n.le_succ).trans hd))⟩
+  have hs : multiplicity (xi p) (teichmuller p ε - 1) ≠ 0 := by
+    rw [multiplicity_ne_zero hfin, ← Ideal.mem_span_singleton, ← ker_fontaineTheta_eq_span_xi,
+      RingHom.mem_ker, map_sub, fontaineTheta_teichmuller, h, map_one, sub_self]
+  obtain ⟨w, hx⟩ := pow_multiplicity_dvd (xi p) (teichmuller p ε - 1)
+  have hndvd := hfin.not_pow_dvd_of_multiplicity_lt (Nat.lt_succ_self _)
+  generalize multiplicity (xi p) (teichmuller p ε - 1) = s at hs hx hndvd
   obtain ⟨R, hR⟩ := exists_trunc_logSeries_sub_X p (s - 1)
   rw [show s - 1 + 2 = s + 1 by omega] at hR
   have h0' : AdicCompletion.evalPowerSeries 𝕀 (algebraMap_teichmuller_sub_one_mem_ker p h)
@@ -439,15 +398,7 @@ theorem logTeichmuller_ne_zero {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 1)
     rw [he]
     exact Ideal.sub_mem _ hev hsq
   rw [hI] at hyI
-  have hmem := mem_span_xi_pow_of_algebraMap_mem p (s + 1) _ hyI
-  rw [hx] at hmem
-  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hmem
-  have hw' : w = xi p * c := by
-    apply mul_left_cancel₀ (pow_ne_zero s (xi_ne_zero p))
-    rw [← hc]
-    ring
-  apply hw
-  rw [hw', map_mul, fontaineTheta_xi, zero_mul]
+  exact hndvd (Ideal.mem_span_singleton.mp (mem_span_xi_pow_of_algebraMap_mem p (s + 1) _ hyI))
 
 /-- **`log [p̃]`**, for a prime `p`: the element
 `log([p̃]/p) = Σ_{n ≥ 1} (-1)^(n+1) ([p̃]/p - 1)^n / n ∈ B_dR^+`, which is Fontaine's `log [p̃]` for
