@@ -24,16 +24,15 @@ For points over one fixed number field this is
 
 - [Exists rep apply eq one of ne zero](projective-northcott/exists-rep-apply-eq-one-of-ne-zero.md), for
   homogeneous coordinates of which one is $1$
-- [Logarithmic height from the roots of the minimal polynomial](absolute-height-and-mahler-measure/abs-log-height-eq-log-leading-coeff-add-3.md),
-  for the Mahler measure of the primitive integral minimal polynomial of a coordinate
-- [Finitely many integer polynomials of bounded degree and Mahler measure](absolute-height-and-mahler-measure/finitely-many-polynomials-of-bounded-mahler-measure.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../Algebra/zeros-of-polynomials/card-roots-le-degree.md),
-  for the finitely many roots of a nonzero polynomial (in Mathlib `Polynomial.finite_setOfPred_isRoot`)
+- [The height of a projective point bounds the heights of its normalized coordinates](heights-of-normalized-coordinates.md)
+- [Northcott's theorem for algebraic numbers of bounded degree](northcott-for-algebraic-numbers.md), for
+  the finitely many values of each coordinate
 
 ## Expansion
 
-First compare the statement with the two books below. A good expansion separates the reduction to the
-coordinates of a normalized representative of $P$ from the count of the possible minimal polynomials.
+The reduction to the coordinates of a normalized representative of $P$ and the count of the algebraic
+numbers of bounded degree and height have pages of their own, listed above. It remains to compare the
+statement with the two books below.
 
 ## Sources
 
