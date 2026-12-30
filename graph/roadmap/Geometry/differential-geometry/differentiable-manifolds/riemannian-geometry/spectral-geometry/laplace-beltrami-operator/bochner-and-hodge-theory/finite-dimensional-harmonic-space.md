@@ -20,16 +20,12 @@ $$
 
 ## Proof depends on
 
-- [Coordinate invariance and pseudodifferential operators on manifolds](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/pseudodifferential-operators-on-manifolds.md), for the Sobolev spaces in local trivializations.
-- [Smoothness of distributional solutions for the Hodge Laplacian](regularity-of-the-hodge-laplacian.md)
+- [Compactness of the unit ball of harmonic forms](compact-unit-ball-of-harmonic-forms.md)
 - [A compact closed ball of positive radius implies finite dimension](../../../../../../../Analysis/banach-spaces/normed-spaces/finite-dimensional-normed-spaces/finite-dimension-from-a-compact-closed-ball.md)
-- Sobolev estimates and compactness for sections of the bundle of $k$-forms.
 
 ## Expansion
 
-The statements to separate are Gårding’s elliptic inequality for $\Delta_H$, the Rellich compact embedding
-for Sobolev spaces of forms on $M$, and compactness of the closed $L^2$ unit ball in the harmonic space
-with its induced norm.
+Check the cited statements for finite dimensionality in each degree on a compact manifold without boundary.
 
 ## Sources
 
