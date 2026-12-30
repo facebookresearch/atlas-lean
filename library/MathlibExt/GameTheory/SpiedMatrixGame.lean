@@ -137,6 +137,33 @@ private lemma g2_swap (a b c d π t : ℝ) : g2 b a d c π t = g2 a b c d π t :
   simp only [g2, min_comm b a, min_comm d c]
   rw [min_comm (t * b + (1 - t) * d)]
 
+-- One affine side of the guarantee. If `r ≤ w`, `0 < x`, `K = r + x * σ` and `0 ≤ u ≤ x`, then
+-- `r + u * σ` is at most `max K w`; it equals `max K w` only at `u = x` when `w < K`, and only at
+-- `u = 0` with `r = w` when `K < w`; and it is `w` when `K = w` and `r = w`.
+private lemma affine_segment {r u x σ K w : ℝ} (hr : r ≤ w) (hx : 0 < x)
+    (hK : K = r + x * σ) (hu : 0 ≤ u) (hux : u ≤ x) :
+    r + u * σ ≤ max K w ∧
+    (w < K → r + u * σ = max K w → u = x) ∧
+    (K < w → r + u * σ = max K w → u = 0 ∧ r = w) ∧
+    (K = w → r = w → r + u * σ = w) := by
+  rcases lt_trichotomy σ 0 with hn | hz | hp
+  · have hneg := mul_neg_of_pos_of_neg hx hn
+    have hle := mul_nonpos_of_nonneg_of_nonpos hu hn.le
+    rw [max_eq_right (by linarith : K ≤ w)]
+    refine ⟨by linarith, by intros; linarith, fun _ he => ?_, by intros; linarith⟩
+    exact ⟨(mul_eq_zero.mp (by linarith : u * σ = 0)).resolve_right hn.ne, by linarith⟩
+  · subst σ
+    simp only [mul_zero, add_zero] at *
+    grind
+  · have hle := mul_le_mul_of_nonneg_right hux hp.le
+    refine ⟨le_max_of_le_left (by linarith), fun h he => ?_, fun h he => ?_, ?_⟩
+    · rw [max_eq_left h.le] at he
+      exact mul_right_cancel₀ hp.ne' (by linarith : u * σ = x * σ)
+    · rw [max_eq_right h.le] at he
+      linarith
+    · intros
+      linarith [mul_pos hx hp]
+
 -- The case `b < a`, `c < d`, `c < a`, `b < d` of the 2 × 2 analysis.
 private lemma case_one {a b c d π xs v ms w : ℝ} (hab : b < a) (hcd : c < d) (hca : c < a)
     (hbd : b < d) (hxs : xs = (d - c) / (a - b - c + d))
@@ -161,13 +188,9 @@ private lemma case_one {a b c d π xs v ms w : ℝ} (hab : b < a) (hcd : c < d) 
   have hx0 : 0 < xs := by rw [hxs]; exact div_pos (by linarith) hD
   have hx1 : xs < 1 := by rw [hxs]; exact (div_lt_one hD).2 (by linarith)
   have hv1 : v = c + xs * (a - c) := by
-    have : v * (a - b - c + d) = a * d - b * c := by rw [hv]; exact div_mul_cancel₀ _ hD.ne'
-    have h' : (c + xs * (a - c)) * (a - b - c + d) = a * d - b * c := by
-      have : (c + xs * (a - c)) * (a - b - c + d) =
-          c * (a - b - c + d) + (xs * (a - b - c + d)) * (a - c) := by ring
-      rw [this, hxsD]
-      ring
-    exact mul_right_cancel₀ hD.ne' (this.trans h'.symm)
+    rw [hv, hxs]
+    field_simp
+    ring
   have hv2 : v = b + (1 - xs) * (d - b) := by
     rw [hv1]
     linear_combination hxsD
@@ -200,39 +223,21 @@ private lemma case_one {a b c d π xs v ms w : ℝ} (hab : b < a) (hcd : c < d) 
     rw [hms]
     linarith [mul_le_mul_of_nonneg_left hbw hx0.le,
       mul_le_mul_of_nonneg_left hcw (sub_nonneg.2 hx1.le)]
+  have left (t : ℝ) (ht : 0 ≤ t) (h : t ≤ xs) := affine_segment hcw hx0 hK1 ht h
+  have right (t : ℝ) (h : xs ≤ t) (ht : t ≤ 1) :=
+    affine_segment hbw (sub_pos.mpr hx1) hK2 (sub_nonneg.mpr ht) (sub_le_sub_left h 1)
   refine ⟨hx0, hx1, by rw [hv1, hms]; linarith [mul_pos hx0 (sub_pos.2 hab)], hwv, hmsw, ?_, ?_,
     ?_, ?_, ?_⟩
   · intro t ht0 ht1
     rcases le_total t xs with h | h
-    · rw [lin1 t h]
-      rcases le_total 0 σ₁ with hs | hs
-      · exact le_max_of_le_left (by rw [hK1]; linarith [mul_le_mul_of_nonneg_right h hs])
-      · exact le_max_of_le_right (by linarith [mul_nonpos_of_nonneg_of_nonpos ht0 hs])
-    · rw [lin2 t h]
-      rcases le_total 0 σ₂ with hs | hs
-      · exact le_max_of_le_left (by
-          rw [hK2]; linarith [mul_le_mul_of_nonneg_right (by linarith : 1 - t ≤ 1 - xs) hs])
-      · exact le_max_of_le_right (by
-          linarith [mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℝ) ≤ 1 - t) hs])
+    · rw [lin1 t h]; exact (left t ht0 h).1
+    · rw [lin2 t h]; exact (right t h ht1).1
   · exact (lin1 xs le_rfl).trans hK1.symm
   · intro hlt t ht0 ht1 ht
-    rw [max_eq_left hlt.le] at ht
-    have hs1 : 0 < σ₁ := by
-      by_contra hc
-      push Not at hc
-      linarith [mul_nonpos_of_nonneg_of_nonpos hx0.le hc]
-    have hs2 : 0 < σ₂ := by
-      by_contra hc
-      push Not at hc
-      linarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hx1.le) hc]
-    rcases lt_trichotomy t xs with h | h | h
-    · rw [lin1 t h.le, hK1] at ht
-      linarith [mul_lt_mul_of_pos_right h hs1]
-    · exact h
-    · rw [lin2 t h.le, hK2] at ht
-      linarith [mul_lt_mul_of_pos_right (by linarith : 1 - t < 1 - xs) hs2]
+    rcases le_total t xs with h | h
+    · rw [lin1 t h] at ht; exact (left t ht0 h).2.1 hlt ht
+    · rw [lin2 t h] at ht; linarith [(right t h ht1).2.1 hlt ht]
   · intro h1 hlt t ht0 ht1 ht
-    rw [max_eq_right hlt.le] at ht
     rw [hmab, hmcd]
     have hbc : b ≠ c := by
       intro e
@@ -243,56 +248,18 @@ private lemma case_one {a b c d π xs v ms w : ℝ} (hab : b < a) (hcd : c < d) 
       linarith
     rcases le_total t xs with h | h
     · rw [lin1 t h] at ht
-      have hs : σ₁ < 0 := by
-        by_contra hc
-        push Not at hc
-        linarith [mul_le_mul_of_nonneg_right h hc]
-      have htz : t * σ₁ = 0 := by
-        linarith [mul_nonpos_of_nonneg_of_nonpos ht0 hs.le]
-      rcases mul_eq_zero.1 htz with e | e
-      · right
-        refine ⟨e, ?_⟩
-        have : c = w := by rw [e] at ht; linarith
-        rcases lt_or_gt_of_ne hbc with h' | h'
-        · exact h'
-        · rw [hw, max_eq_left h'.le] at this
-          exact absurd this h'.ne
-      · exact absurd e hs.ne
+      obtain ⟨hz, he⟩ := (left t ht0 h).2.2.1 hlt ht
+      exact Or.inr ⟨hz, lt_of_le_of_ne (hbw.trans_eq he.symm) hbc⟩
     · rw [lin2 t h] at ht
-      have hs : σ₂ < 0 := by
-        by_contra hc
-        push Not at hc
-        linarith [mul_le_mul_of_nonneg_right (by linarith : 1 - t ≤ 1 - xs) hc]
-      have htz : (1 - t) * σ₂ = 0 := by
-        linarith [mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℝ) ≤ 1 - t) hs.le]
-      rcases mul_eq_zero.1 htz with e | e
-      · left
-        refine ⟨by linarith, ?_⟩
-        have : b = w := by rw [e] at ht; linarith
-        rcases lt_or_gt_of_ne hbc with h' | h'
-        · rw [hw, max_eq_right h'.le] at this
-          exact absurd this h'.ne
-        · exact h'
-      · exact absurd e hs.ne
+      obtain ⟨hz, he⟩ := (right t h ht1).2.2.1 hlt ht
+      exact Or.inl ⟨by linarith, lt_of_le_of_ne (hcw.trans_eq he.symm) hbc.symm⟩
   · intro hKw
     rw [hmab, hmcd]
     refine ⟨fun hcb t ht ht1 => ?_, fun hbc t ht0 ht => ?_⟩
-    · have hwb : w = b := by rw [hw]; exact max_eq_left hcb
-      have hs : σ₂ = 0 := by
-        have : (1 - xs) * σ₂ = 0 := by linarith
-        rcases mul_eq_zero.1 this with e | e
-        · linarith
-        · exact e
-      rw [lin2 t ht, hs, hwb]
-      ring
-    · have hwc : w = c := by rw [hw]; exact max_eq_right hbc
-      have hs : σ₁ = 0 := by
-        have : xs * σ₁ = 0 := by linarith
-        rcases mul_eq_zero.1 this with e | e
-        · linarith
-        · exact e
-      rw [lin1 t ht, hs, hwc]
-      ring
+    · rw [lin2 t ht]
+      exact (right t ht ht1).2.2.2 hKw (by rw [hw, max_eq_left hcb])
+    · rw [lin1 t ht]
+      exact (left t ht0 ht).2.2.2 hKw (by rw [hw, max_eq_right hbc])
 
 -- Both cases of a 2 × 2 game without a saddle point.
 private lemma two_by_two {a b c d π xs v ms w : ℝ} (h1 : 0 < (a - b) * (d - c))
