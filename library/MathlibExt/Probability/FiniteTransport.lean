@@ -162,89 +162,14 @@ theorem abs_event_sub_le_tvDist {α : Type*} [Fintype α] (p q : α → ℝ)
     (hsum : ∑ i, p i = ∑ i, q i) (E : Finset α) :
     |∑ i ∈ E, p i - ∑ i ∈ E, q i| ≤ tvDist p q := by
   classical
-  have hsum0 : ∑ i, (p i - q i) = 0 := by
-    rw [Finset.sum_sub_distrib, hsum, sub_self]
-  have e1 : (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), |p i - q i|)
-      = ∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), (p i - q i) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    exact abs_of_pos hi
-  have e2 : (∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i), |p i - q i|)
-      = -(∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i),
-        (p i - q i)) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    exact abs_of_nonpos (le_of_not_gt hi)
-  have hS : (∑ i, |p i - q i|)
-      = (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), (p i - q i))
-        - (∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i),
-          (p i - q i)) := by
-    have h : (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), |p i - q i|)
-        + (∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i), |p i - q i|)
-        = ∑ i, |p i - q i| :=
-      Finset.sum_filter_add_sum_filter_not _ _ _
-    rw [e1, e2] at h
-    exact h.symm.trans (sub_eq_add_neg _ _).symm
-  have h0 : (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), (p i - q i))
-      + (∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i), (p i - q i))
-      = 0 := by
-    have hsplit : (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i),
-        (p i - q i))
-        + (∑ i ∈ Finset.univ.filter (fun i => ¬ 0 < p i - q i), (p i - q i))
-        = ∑ i, (p i - q i) :=
-      Finset.sum_filter_add_sum_filter_not _ _ _
-    rw [hsum0] at hsplit
-    exact hsplit
-  have hkey : (∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i), (p i - q i))
-      = tvDist p q := by
-    unfold tvDist
-    linarith [h0, hS]
-  have hle : ∀ F : Finset α, ∑ i ∈ F, (p i - q i) ≤ tvDist p q := by
-    intro F
-    have hsplitF : (∑ i ∈ F.filter (fun i => 0 < p i - q i), (p i - q i))
-        + (∑ i ∈ F.filter (fun i => ¬ 0 < p i - q i), (p i - q i))
-        = ∑ i ∈ F, (p i - q i) :=
-      Finset.sum_filter_add_sum_filter_not _ _ _
-    have hnonpos : (∑ i ∈ F.filter (fun i => ¬ 0 < p i - q i), (p i - q i))
-        ≤ 0 := by
-      apply Finset.sum_nonpos
-      intro i hi
-      simp only [Finset.mem_filter] at hi
-      exact le_of_not_gt hi.2
-    have hsub : F.filter (fun i => 0 < p i - q i)
-        ⊆ Finset.univ.filter (fun i => 0 < p i - q i) := by
-      intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-      exact hi.2
-    have hmono : (∑ i ∈ F.filter (fun i => 0 < p i - q i), (p i - q i))
-        ≤ ∑ i ∈ Finset.univ.filter (fun i => 0 < p i - q i),
-          (p i - q i) := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg hsub
-      intro i hi _
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-      exact le_of_lt hi
-    rw [hkey] at hmono
-    calc ∑ i ∈ F, (p i - q i)
-        = (∑ i ∈ F.filter (fun i => 0 < p i - q i), (p i - q i))
-          + (∑ i ∈ F.filter (fun i => ¬ 0 < p i - q i), (p i - q i)) :=
-          hsplitF.symm
-      _ ≤ tvDist p q + 0 := add_le_add hmono hnonpos
-      _ = tvDist p q := add_zero _
-  have hE : (∑ i ∈ E, p i) - (∑ i ∈ E, q i) = ∑ i ∈ E, (p i - q i) := by
-    rw [Finset.sum_sub_distrib]
-  rw [hE]
-  apply abs_le.mpr
-  constructor
-  · have hcompl : (∑ i ∈ Eᶜ, (p i - q i)) + (∑ i ∈ E, (p i - q i))
-        = ∑ i, (p i - q i) :=
-      Finset.sum_compl_add_sum _ _
-    rw [hsum0] at hcompl
-    have hleC := hle Eᶜ
-    linarith [hcompl, hleC]
-  · exact hle E
+  have hE := Finset.abs_sum_le_sum_abs (fun i => p i - q i) E
+  have hEc := Finset.abs_sum_le_sum_abs (fun i => p i - q i) Eᶜ
+  have hc : ∑ i ∈ Eᶜ, p i - ∑ i ∈ Eᶜ, q i = -(∑ i ∈ E, p i - ∑ i ∈ E, q i) := by
+    linarith only [Finset.sum_add_sum_compl E p, Finset.sum_add_sum_compl E q, hsum]
+  rw [Finset.sum_sub_distrib] at hE hEc
+  rw [hc, abs_neg] at hEc
+  unfold tvDist
+  linarith only [hE, hEc, Finset.sum_add_sum_compl E fun i => |p i - q i|]
 
 /-- **Total variation distance between probability vectors is at most `1`.** For
 probability vectors `p` and `q` on a finite type (nonnegative entries summing to `1`),
