@@ -383,122 +383,50 @@ private lemma step_le (a b : Vtx) (hadj : VisAdj (coord a) (coord b)) :
 -- Bonus bookkeeping along walks.
 
 private lemma outTotal_nonneg (l : List Vtx) : 0 ≤ outTotal l := by
-  induction l with
-  | nil =>
-    show (0:ℝ) ≤ 0
-    exact le_rfl
-  | cons a tl ih =>
-    cases tl with
-    | nil =>
-      show (0:ℝ) ≤ 0
-      exact le_rfl
-    | cons b rest =>
-      have he : 0 ≤ outExtra a b := by
-        simp only [outExtra]
-        by_cases h : a = .s ∧ a ≠ b
-        · rw [ite_eq_left h]
-          exact c_nonneg
-        · rw [ite_eq_right h]
-      show 0 ≤ outExtra a b + outTotal (b :: rest)
-      exact add_nonneg he ih
+  induction l using List.twoStepInduction with
+  | nil | singleton => exact le_rfl
+  | cons_cons a b _ _ ih =>
+    refine add_nonneg ?_ (ih b)
+    unfold outExtra
+    split_ifs <;> simp [c_nonneg]
 
 private lemma inTotal_nonneg (l : List Vtx) : 0 ≤ inTotal l := by
-  induction l with
-  | nil =>
-    show (0:ℝ) ≤ 0
-    exact le_rfl
-  | cons a tl ih =>
-    cases tl with
-    | nil =>
-      show (0:ℝ) ≤ 0
-      exact le_rfl
-    | cons b rest =>
-      have he : 0 ≤ inExtra a b := by
-        simp only [inExtra]
-        by_cases h : b = .t ∧ a ≠ b
-        · rw [ite_eq_left h]
-          exact c_nonneg
-        · rw [ite_eq_right h]
-      show 0 ≤ inExtra a b + inTotal (b :: rest)
-      exact add_nonneg he ih
+  induction l using List.twoStepInduction with
+  | nil | singleton => exact le_rfl
+  | cons_cons a b _ _ ih =>
+    refine add_nonneg ?_ (ih b)
+    unfold inExtra
+    split_ifs <;> simp [c_nonneg]
 
 private lemma bonusTotal_eq (l : List Vtx) : bonusTotal l = outTotal l + inTotal l := by
-  induction l with
-  | nil => simp only [bonusTotal, outTotal, inTotal, add_zero]
-  | cons a tl ih =>
-    cases tl with
-    | nil => simp only [bonusTotal, outTotal, inTotal, add_zero]
-    | cons b rest =>
-      simp only [bonusTotal, outTotal, inTotal, extra]
-      rw [ih]
-      ring
+  induction l using List.twoStepInduction with
+  | nil | singleton => simp [bonusTotal, outTotal, inTotal]
+  | cons_cons a b _ _ ih =>
+    simp only [bonusTotal, outTotal, inTotal, extra, ih b]
+    ring
 
 private lemma outTotal_ge (l : List Vtx) :
     l.head? = some .s → last? l = some .t → c ≤ outTotal l := by
-  induction l with
-  | nil =>
-    intro hhead _
-    cases hhead
-  | cons a tl ih =>
-    intro hhead hlast
-    cases tl with
-    | nil =>
-      cases hhead
-      cases hlast
-    | cons b rest =>
-      cases hhead
-      by_cases hb : b = .s
-      · subst hb
-        have ho : outExtra .s .s = 0 := by
-          simp only [outExtra]
-          exact ite_eq_right (by decide)
-        have hrest : c ≤ outTotal (.s :: rest) := ih rfl hlast
-        show c ≤ outExtra .s .s + outTotal (.s :: rest)
-        rw [ho, zero_add]
-        exact hrest
-      · have ho : outExtra .s b = c := by
-          simp only [outExtra]
-          exact ite_eq_left ⟨trivial, fun h => hb h.symm⟩
-        have hn : 0 ≤ outTotal (b :: rest) := outTotal_nonneg _
-        show c ≤ outExtra .s b + outTotal (b :: rest)
-        rw [ho]
-        linarith
+  induction l using List.twoStepInduction with
+  | nil => simp
+  | singleton => simp +contextual [last?]
+  | cons_cons a b rest _ ih =>
+    rintro ⟨⟩ hlast
+    by_cases hb : b = .s
+    · simpa [outTotal, outExtra, hb] using ih .s rfl (hb ▸ hlast)
+    · simpa [outTotal, outExtra, Ne.symm hb] using outTotal_nonneg (b :: rest)
 
 private lemma inTotal_ge (l : List Vtx) :
     last? l = some .t → ∀ (x : Vtx), l.head? = some x → x ≠ .t →
     c ≤ inTotal l := by
-  induction l with
-  | nil =>
-    intro _ x hhead _
-    cases hhead
-  | cons a tl ih =>
-    intro hlast x hhead hxt
-    cases tl with
-    | nil =>
-      cases hlast
-      cases hhead
-      exact False.elim (hxt rfl)
-    | cons b rest =>
-      cases hhead
-      by_cases h : b = .t ∧ a ≠ b
-      · have hi : inExtra a b = c := by
-          simp only [inExtra]
-          exact ite_eq_left h
-        have hn : 0 ≤ inTotal (b :: rest) := inTotal_nonneg _
-        show c ≤ inExtra a b + inTotal (b :: rest)
-        rw [hi]
-        linarith
-      · have hb : b ≠ .t := by
-          intro hbt
-          subst hbt
-          exact h ⟨rfl, hxt⟩
-        have hi0 : inExtra a b = 0 := by
-          simp only [inExtra]
-          exact ite_eq_right h
-        have hrest : c ≤ inTotal (b :: rest) := ih hlast b rfl hb
-        show c ≤ inExtra a b + inTotal (b :: rest)
-        rw [hi0, zero_add]
-        exact hrest
+  induction l using List.twoStepInduction with
+  | nil => simp
+  | singleton => simp +contextual [last?]
+  | cons_cons a b rest _ ih =>
+    rintro hlast _ ⟨⟩ ha
+    by_cases hb : b = .t
+    · simpa [inTotal, inExtra, hb, ha] using inTotal_nonneg (.t :: rest)
+    · simpa [inTotal, inExtra, hb] using ih b hlast b rfl hb
 
 private lemma walk_lower_aux (l : List Vtx) :
     ChainAdj l → last? l = some .t → ∀ (x : Vtx), l.head? = some x →
