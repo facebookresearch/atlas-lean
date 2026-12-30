@@ -32,6 +32,12 @@ state `s` and path cost `g` by `g + h s` for a heuristic `h : State → ℝ≥0`
 
 ## Main results
 
+* `aStarTree_cost_le_mul_add`: let a deterministic search problem have decidable equality of
+  states, finitely many applicable actions at each state, listed in a fixed order, steps that all
+  cost at least some `ε > 0`, and an initial state with a solution and optimal cost `C*`, and let
+  `h s ≤ w * Problem.optimalCost s + δ` for every state `s`, with `w ≥ 1` and `δ ≥ 0`. Then with
+  enough fuel A* tree search returns a solution of cost at most `w * C* + δ`, and every node it
+  selects from a frontier it reaches has `g + h s ≤ w * C* + δ`.
 * `aStarTree_optimal`: let a deterministic search problem have decidable equality of states,
   finitely many applicable actions at each state, listed in a fixed order, steps that all cost at
   least some `ε > 0`, and an initial state with a solution, and let `h s ≤ Problem.optimalCost s`
@@ -41,18 +47,28 @@ state `s` and path cost `g` by `g + h s` for a heuristic `h : State → ℝ≥0`
 
 ## Implementation notes
 
-The proof follows Hart, Nilsson and Raphael. Every frontier the search reaches holds a node on an
-optimal path (their Lemma 1 and its corollary), so the node of least score has score at most
-`C*`, and a goal selected that way has cost at most `C*`. Termination uses a potential: the sum,
-over the open nodes, of the number of plans from the node's state whose cost added to the node's
-cost is at most `C*`. Expanding a node of cost at most `C*` lowers it by exactly one. Cost-bounded
-plans are finite because a plan with `k` steps costs at least `k * ε` and, with finitely many
-actions at each state, the plans with at most `k` steps are finitely many.
+The proof of `aStarTree_cost_le_mul_add` follows Hart, Nilsson and Raphael, with the budget
+`w * C* + δ` in place of `C*`. Every frontier the search reaches holds a node on an optimal path
+(their Lemma 1 and its corollary), of cost `g` and with a remaining plan of cost `q`, so
+`g + q = C*`. Its score is `g + h s ≤ g + (w * q + δ) ≤ w * (g + q) + δ = w * C* + δ`, so the node
+of least score has score at most the budget, and a goal selected that way has cost at most the
+budget. Termination uses a potential: the sum, over the open nodes, of the number of plans from the
+node's state whose cost added to the node's cost is at most the budget. Expanding a node of cost at
+most the budget lowers it by exactly one. Cost-bounded plans are finite because a plan with `k`
+steps costs at least `k * ε` and, with finitely many actions at each state, the plans with at most
+`k` steps are finitely many.
+
+`aStarTree_optimal` takes `w = 1` and `δ = 0`: the solution returned costs at most `C*`, hence
+exactly `C*`, as no solution costs less.
 
 ## References
 
 * [P. E. Hart, N. J. Nilsson and B. Raphael, *A formal basis for the heuristic determination of
   minimum cost paths*][hart1968formal]
+* I. Pohl, *Heuristic search viewed as path finding in a graph*, Artificial Intelligence 1, 1970
+  (not read; unverified)
+* L. R. Harris, *The heuristic search under conditions of error*, Artificial Intelligence 5, 1974
+  (not read; unverified)
 -/
 
 set_option autoImplicit false
@@ -232,27 +248,33 @@ private abbrev OnPath (C : ℝ≥0) (n : Node P) : Prop :=
 private abbrev Inv (C : ℝ≥0) (nodes : List (Node P)) : Prop :=
   (∀ n ∈ nodes, WF n) ∧ ∃ n ∈ nodes, OnPath C n
 
--- Scores are at most `C` on a path of cost `C` to a goal, under an admissible heuristic.
-private theorem score_le_of_onPath {h : State → ℝ≥0}
-    (hadm : ∀ s, (h s : ℝ≥0∞) ≤ P.optimalCost s) {C : ℝ≥0} {n : Node P} (hn : OnPath C n) :
-    n.cost + h n.state ≤ C := by
+-- If `w ≥ 1` and `h s ≤ w h*(s) + δ` for every state `s`, with `h*(s)` the optimal cost from `s`,
+-- a node on a path of cost `C` to a goal has score at most `w C + δ`.
+private theorem score_le_of_onPath {h : State → ℝ≥0} {w δ : ℝ≥0} (hw : 1 ≤ w)
+    (hh : ∀ s, (h s : ℝ≥0∞) ≤ w * P.optimalCost s + δ) {C : ℝ≥0} {n : Node P}
+    (hn : OnPath C n) : n.cost + h n.state ≤ w * C + δ := by
   obtain ⟨q, hq, hC⟩ := hn
-  have hh : h n.state ≤ q.cost :=
-    ENNReal.coe_le_coe.1 ((hadm n.state).trans (Problem.optimalCost_le ⟨q, hq⟩))
-  rw [← hC]
-  exact add_le_add le_rfl hh
+  have hh' : h n.state ≤ w * q.cost + δ := by
+    have hq' := Problem.optimalCost_le (P := P) ⟨q, hq⟩
+    have := (hh n.state).trans (by gcongr : w * P.optimalCost n.state + δ ≤ w * q.cost + δ)
+    exact_mod_cast this
+  have hg : n.cost ≤ w * n.cost := le_mul_of_one_le_left bot_le hw
+  rw [← hC, mul_add]
+  calc n.cost + h n.state ≤ w * n.cost + (w * q.cost + δ) := add_le_add hg hh'
+    _ = w * n.cost + w * q.cost + δ := (add_assoc _ _ _).symm
 
--- The node selected from a frontier satisfying the invariant has score at most `C`.
-private theorem selected_score_le {h : State → ℝ≥0}
-    (hadm : ∀ s, (h s : ℝ≥0∞) ≤ P.optimalCost s) {C : ℝ≥0} {nodes : List (Node P)}
+-- If `w ≥ 1` and `h s ≤ w h*(s) + δ` for every state `s`, with `h*(s)` the optimal cost from `s`,
+-- the node selected from open nodes satisfying the invariant for `C` has score at most `w C + δ`.
+private theorem selected_score_le {h : State → ℝ≥0} {w δ : ℝ≥0} (hw : 1 ≤ w)
+    (hh : ∀ s, (h s : ℝ≥0∞) ≤ w * P.optimalCost s + δ) {C : ℝ≥0} {nodes : List (Node P)}
     (hinv : Inv C nodes) {i : ℕ} {m : Node P}
     (hi : Frontier.select P (fun s _ g => g + h s) nodes = some i) (hm : nodes[i]? = some m) :
-    m.cost + h m.state ≤ C := by
+    m.cost + h m.state ≤ w * C + δ := by
   obtain ⟨n, hn, hmin⟩ := select_spec (fun s _ g => g + h s) hi
   have hnm : n = m := Option.some.inj (hn.symm.trans hm)
   subst hnm
   obtain ⟨-, k, hk, hpath⟩ := hinv
-  exact (hmin k hk).trans (score_le_of_onPath hadm hpath)
+  exact (hmin k hk).trans (score_le_of_onPath hw hh hpath)
 
 -- Removing a non-goal node and appending its children keeps the invariant.
 private theorem inv_step [∀ s, FinEnum (P.Action s)] {C : ℝ≥0} {nodes : List (Node P)}
@@ -412,25 +434,27 @@ private theorem run_of_le_of_success {Score : Type*} [LinearOrder Score]
   | base => exact h
   | succ fuel _ ih => exact run_succ_of_success score mode fuel F ih
 
--- With the potential below the fuel, the search succeeds with a goal of cost exactly `C`.
+-- Let every step cost at least `ε > 0`, let `w ≥ 1`, and let `h s ≤ w h*(s) + δ` for every state
+-- `s`, with `h*(s)` the optimal cost from `s`. From a frontier satisfying the invariant for `C`,
+-- with the potential for the budget `w C + δ` below the fuel, the search succeeds with a goal of
+-- cost at most `w C + δ`.
 private theorem run_success {ε : ℝ≥0} (hε : 0 < ε)
-    (hcost : ∀ s (a : P.Action s), ε ≤ P.stepCost s a) {h : State → ℝ≥0}
-    (hadm : ∀ s, (h s : ℝ≥0∞) ≤ P.optimalCost s) {C : ℝ≥0}
-    (hC : ∀ sol : P.Solution P.initial, C ≤ sol.1.cost) :
-    ∀ (fuel : ℕ) (F : Frontier P), Inv C F.openNodes → potential C F.openNodes < fuel →
-      ∃ p : P.Plan P.initial, P.goal p.endState ∧ p.cost = C ∧
+    (hcost : ∀ s (a : P.Action s), ε ≤ P.stepCost s a) {h : State → ℝ≥0} {w δ : ℝ≥0}
+    (hw : 1 ≤ w) (hh : ∀ s, (h s : ℝ≥0∞) ≤ w * P.optimalCost s + δ) {C : ℝ≥0} :
+    ∀ (fuel : ℕ) (F : Frontier P), Inv C F.openNodes → potential (w * C + δ) F.openNodes < fuel →
+      ∃ p : P.Plan P.initial, P.goal p.endState ∧ p.cost ≤ w * C + δ ∧
         run P (fun s _ g => g + h s) .tree fuel F = .success p p.cost
   | 0, _, _, hpot => absurd hpot (Nat.not_lt_zero _)
   | fuel + 1, ⟨nodes, reached⟩, hinv, hpot => by
     change Inv C nodes at hinv
-    change potential C nodes < fuel + 1 at hpot
+    change potential (w * C + δ) nodes < fuel + 1 at hpot
     have hne : nodes ≠ [] := by
       obtain ⟨-, n, hn, -⟩ := hinv
       exact List.ne_nil_of_mem hn
     obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.1
       (mt (select_eq_none_iff (fun s _ g => g + h s) nodes).1 hne)
     obtain ⟨m, hm, -⟩ := select_spec (fun s _ g => g + h s) hi
-    have hmC : m.cost ≤ C := le_trans le_self_add (selected_score_le hadm hinv hi hm)
+    have hmB : m.cost ≤ w * C + δ := le_trans le_self_add (selected_score_le hw hh hinv hi hm)
     rw [run_succ]
     by_cases hgoal : P.goal m.state
     · rw [advance_of_goal _ reached hi hm hgoal]
@@ -440,15 +464,14 @@ private theorem run_success {ε : ℝ≥0} (hε : 0 < ε)
       have hgoal' : P.goal (m.prefixPlan (.nil m.state)).endState := by
         rw [hend]
         exact hgoal
-      refine ⟨m.prefixPlan (.nil m.state), hgoal', ?_, by rw [hcm]⟩
-      exact le_antisymm (hcm ▸ hmC) (hC ⟨_, hgoal'⟩)
+      exact ⟨m.prefixPlan (.nil m.state), hgoal', hcm ▸ hmB, by rw [hcm]⟩
     · rw [advance_of_not_goal _ reached hi hm hgoal]
-      have hpot' := potential_step hε hcost hm hmC
-      refine run_success hε hcost hadm hC fuel _ ?_ ?_
+      have hpot' := potential_step hε hcost hm hmB
+      refine run_success hε hcost hw hh fuel _ ?_ ?_
       · rw [expand_tree_openNodes]
         exact inv_step hinv hm hgoal
       · rw [expand_tree_openNodes]
-        change potential C (nodes.eraseIdx i ++ children m) < fuel
+        change potential (w * C + δ) (nodes.eraseIdx i ++ children m) < fuel
         omega
 
 -- Every frontier the search reaches satisfies the invariant.
@@ -488,6 +511,76 @@ namespace Cslib.Planning.DeterministicSearch
 open BestFirst AStarTree
 
 variable {State : Type*} (P : Problem State)
+
+/-- **On a problem with a solution and step costs at least some $\varepsilon > 0$, if a heuristic
+never exceeds $w \ge 1$ times the optimal remaining cost plus $\delta \ge 0$, tree search in the
+order of cost plus heuristic returns a solution of cost at most $w$ times the optimal cost plus
+$\delta$.** Let $P$ be a deterministic search problem with decidable equality of states and, at each
+state, a fixed finite list of its applicable actions in a fixed order. Suppose that every step costs
+at least some $\varepsilon > 0$, and that the initial state $s_0$ has a solution: a plan from $s_0$,
+that is, a finite sequence of applicable actions, that ends at a goal. A plan costs the sum of its
+step costs. Let $C^*$ be the optimal cost from $s_0$, the infimum of the costs of its solutions, and
+for each state $s$ let $h^*(s)$ be the optimal cost from $s$, which is infinite when $s$ has no
+solution. Let $w \ge 1$ and $\delta \ge 0$ be real numbers, and let $h$ assign to each state $s$ a
+nonnegative real number with $h(s) \le w\,h^*(s) + \delta$, a condition that holds whenever $h^*(s)$
+is infinite. A\* tree search with a heuristic $H$, which assigns a nonnegative real number $H(s)$ to
+each state $s$, works on a frontier: a list of open nodes in insertion order, each with a state $s$,
+a plan from $s_0$ to $s$ and the cost $g$ of that plan, scored by $g + H(s)$. It starts with a
+frontier holding only $s_0$, with the empty plan and cost $0$. Each step removes a node of least
+score, ties broken by earliest insertion, and returns its plan if its state is a goal; otherwise it
+appends one child per applicable action, in the order of the actions, whose plan extends the node's
+plan by that action and whose cost adds the cost of the action. Consider the search with the
+heuristic $h$. Then:
+
+1. there are a solution from $s_0$ of cost at most $w C^* + \delta$ and a natural number $N$
+   such that, whenever the search may perform at least $N$ removals, it returns that solution
+   with its cost;
+2. in every frontier obtained from the initial one by search steps, each removing a node whose
+   state is not a goal and appending its children, the node that the next search step removes
+   has $g + h(s) \le w C^* + \delta$.
+
+Source: for $w = 1$ and $\delta = 0$, [P. E. Hart, N. J. Nilsson and B. Raphael, *A formal basis for
+the heuristic determination of minimum cost paths* (Lemma 1, its corollary, and Theorem 1 with its
+proof, pp. 102–103)][hart1968formal] (not read; unverified); for $\delta = 0$, the bound $w C^*$ for
+a heuristic at most $w$ times the optimal cost to the goal is the bound of weighted heuristic search
+of I. Pohl, *Heuristic search viewed as path finding in a graph*, Artificial Intelligence 1, 1970
+(not read; unverified); for $w = 1$, the bound $C^* + \delta$ for a heuristic at most $\delta$ above
+the optimal cost to the goal is in L. R. Harris, *The heuristic search under conditions of error*,
+Artificial Intelligence 5, 1974 (not read; unverified). Derived here: the bound and item 2 for $w$
+and $\delta$ together, with their proofs. -/
+theorem aStarTree_cost_le_mul_add [DecidableEq State] [∀ s, FinEnum (P.Action s)] {ε : ℝ≥0}
+    (hε : 0 < ε) (hcost : ∀ s (a : P.Action s), ε ≤ P.stepCost s a)
+    (hsol : Nonempty (P.Solution P.initial)) (h : State → ℝ≥0) {w δ : ℝ≥0} (hw : 1 ≤ w)
+    (hh : ∀ s, (h s : ℝ≥0∞) ≤ w * P.optimalCost s + δ) :
+    (∃ sol : P.Solution P.initial, (sol.1.cost : ℝ≥0∞) ≤ w * P.optimalCost P.initial + δ ∧
+      ∃ N : ℕ, ∀ fuel ≥ N, aStarTree P h fuel = .success sol.1 sol.1.cost) ∧
+    ∀ F : Frontier P,
+      Relation.ReflTransGen
+        (fun F F' => Frontier.advance P (fun s _ g => g + h s) .tree F = .ok F')
+        (Frontier.initial P .tree) F →
+      ∀ (i : ℕ) (n : Node P), Frontier.select P (fun s _ g => g + h s) F.openNodes = some i →
+        F.openNodes[i]? = some n →
+          ((n.cost + h n.state : ℝ≥0) : ℝ≥0∞) ≤ w * P.optimalCost P.initial + δ := by
+  obtain ⟨sol₀⟩ := hsol
+  obtain ⟨opt, hopt⟩ := exists_optimal hε hcost sol₀
+  have hCeq := optimalCost_eq hopt
+  have hinit : Inv opt.1.cost (Frontier.initial P .tree).openNodes := by
+    rw [Frontier.initial_tree]
+    refine ⟨fun n hn => ?_, ⟨P.initial, id, 0⟩, List.mem_singleton_self _, opt.1, opt.2,
+      zero_add _⟩
+    rw [List.mem_singleton] at hn
+    subst hn
+    exact wf_root
+  refine ⟨?_, ?_⟩
+  · obtain ⟨p, hp, hpc, hrun⟩ := run_success hε hcost hw hh
+      (potential (w * opt.1.cost + δ) (Frontier.initial P .tree).openNodes + 1) _ hinit
+      (Nat.lt_succ_self _)
+    refine ⟨⟨p, hp⟩, ?_, _, fun fuel hfuel => run_of_le_of_success _ _ hrun hfuel⟩
+    rw [hCeq]
+    exact_mod_cast hpc
+  · intro F hF i n hi hn
+    rw [hCeq]
+    exact_mod_cast selected_score_le hw hh (inv_of_reach hF hinit) hi hn
 
 /-- **Optimality of A\* tree search under an admissible heuristic.** Let $P$ be a deterministic
 search problem with decidable equality of states and, at each state, a fixed finite list of its
@@ -533,25 +626,13 @@ theorem aStarTree_optimal [DecidableEq State] [∀ s, FinEnum (P.Action s)] {ε 
           ((n.cost + h n.state : ℝ≥0) : ℝ≥0∞) ≤ P.optimalCost P.initial) ∧
     {p : P.Plan P.initial | (p.cost : ℝ≥0∞) ≤ P.optimalCost P.initial}.Finite ∧
     ∀ s, P.goal s → h s = 0 := by
-  obtain ⟨sol₀⟩ := hsol
-  obtain ⟨opt, hopt⟩ := exists_optimal hε hcost sol₀
-  have hCeq := optimalCost_eq hopt
-  have hinit : Inv opt.1.cost (Frontier.initial P .tree).openNodes := by
-    rw [Frontier.initial_tree]
-    refine ⟨fun n hn => ?_, ⟨P.initial, id, 0⟩, List.mem_singleton_self _, opt.1, opt.2,
-      zero_add _⟩
-    rw [List.mem_singleton] at hn
-    subst hn
-    exact wf_root
-  refine ⟨?_, ?_, ?_, fun s hs => ?_⟩
-  · obtain ⟨p, hp, hpc, hrun⟩ := run_success hε hcost hadm hopt
-      (potential opt.1.cost (Frontier.initial P .tree).openNodes + 1) _ hinit (Nat.lt_succ_self _)
-    exact ⟨⟨p, hp⟩, by rw [hCeq, hpc], _, fun fuel hfuel => run_of_le_of_success _ _ hrun hfuel⟩
-  · intro F hF i n hi hn
-    rw [hCeq]
-    exact ENNReal.coe_le_coe.2 (selected_score_le hadm (inv_of_reach hF hinit) hi hn)
-  · rw [hCeq]
-    simp only [ENNReal.coe_le_coe]
+  -- the general bound with `w = 1` and `δ = 0`; no solution costs less than the optimal cost
+  obtain ⟨⟨sol, hle, hrun⟩, hsel⟩ := aStarTree_cost_le_mul_add P hε hcost hsol h (δ := 0) le_rfl
+    fun s => by simpa using hadm s
+  simp only [ENNReal.coe_one, one_mul, ENNReal.coe_zero, add_zero] at hle hsel
+  have hC := hle.antisymm (Problem.optimalCost_le sol)
+  refine ⟨⟨sol, hC, hrun⟩, hsel, ?_, fun s hs => ?_⟩
+  · simp only [← hC, ENNReal.coe_le_coe]
     exact finite_cost_le hε hcost _ _
   · have h0 := (hadm s).trans_eq (Problem.optimalCost_eq_zero_of_goal hs)
     exact_mod_cast nonpos_iff_eq_zero.1 h0
