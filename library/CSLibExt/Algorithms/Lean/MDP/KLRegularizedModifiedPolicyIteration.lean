@@ -10,9 +10,11 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.QBellman
 public import CSLibExt.Algorithms.Lean.MDP.QBellmanFixedPoint
-public import CSLibExt.Algorithms.Lean.MDP.NaturalPolicyGradient
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 
 /-!
 # Errors in KL-regularized modified policy iteration
@@ -43,7 +45,7 @@ the new policy from the previous one, or an exact evaluation, followed by an err
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
-open Finset Simplex StochasticPolicy
+open Finset Simplex
 
 variable {S A : Type*}
 
@@ -69,31 +71,29 @@ noncomputable def klRegularizedBellman [Fintype S] [Fintype A] (M : MDP S A ℝ)
 
 -- Averages under a policy lie between the bounds of the averaged function.
 private lemma le_expect [Fintype A] (π : StochasticPolicy S A) {f : S × A → ℝ} {m : ℝ} {s : S}
-    (h : ∀ a, m ≤ f (s, a)) : m ≤ π.expect f s := by
-  unfold StochasticPolicy.expect
-  calc m = ∑ a, π.prob s a * m := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
-    _ ≤ _ := Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (h a) (π.prob_nonneg s a)
+    (h : ∀ a, m ≤ f (s, a)) : m ≤ π.expect f s :=
+  (convex_Ici m).sum_mem (fun a _ => π.prob_nonneg s a) (π.sum_prob s) fun a _ => h a
 
 private lemma expect_le [Fintype A] (π : StochasticPolicy S A) {f : S × A → ℝ} {m : ℝ} {s : S}
-    (h : ∀ a, f (s, a) ≤ m) : π.expect f s ≤ m := by
-  unfold StochasticPolicy.expect
-  calc ∑ a, π.prob s a * f (s, a) ≤ ∑ a, π.prob s a * m :=
-        Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (h a) (π.prob_nonneg s a)
-    _ = m := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
+    (h : ∀ a, f (s, a) ≤ m) : π.expect f s ≤ m :=
+  (convex_Iic m).sum_mem (fun a _ => π.prob_nonneg s a) (π.sum_prob s) fun a _ => h a
 
 -- Averages under a stochastic transition row lie between the bounds of the averaged function.
 private lemma le_sum_prob [Fintype S] {M : MDP S A ℝ} (hM : M.Stochastic) {g : S → ℝ} {m : ℝ}
-    (h : ∀ s', m ≤ g s') (s : S) (a : A) : m ≤ ∑ s', M.prob s a s' * g s' := by
-  calc m = ∑ s', M.prob s a s' * m := by rw [← Finset.sum_mul, hM.2 s a, one_mul]
-    _ ≤ _ := Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (h s') (hM.1 s a s')
+    (h : ∀ s', m ≤ g s') (s : S) (a : A) : m ≤ ∑ s', M.prob s a s' * g s' :=
+  (convex_Ici m).sum_mem (fun s' _ => hM.1 s a s') (hM.2 s a) fun s' _ => h s'
 
 private lemma sum_prob_le [Fintype S] {M : MDP S A ℝ} (hM : M.Stochastic) {g : S → ℝ} {m : ℝ}
-    (h : ∀ s', g s' ≤ m) (s : S) (a : A) : ∑ s', M.prob s a s' * g s' ≤ m := by
-  calc ∑ s', M.prob s a s' * g s' ≤ ∑ s', M.prob s a s' * m :=
-        Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (h s') (hM.1 s a s')
-    _ = m := by rw [← Finset.sum_mul, hM.2 s a, one_mul]
+    (h : ∀ s', g s' ≤ m) (s : S) (a : A) : ∑ s', M.prob s a s' * g s' ≤ m :=
+  (convex_Iic m).sum_mem (fun s' _ => hM.1 s a s') (hM.2 s a) fun s' _ => h s'
 
--- Averages under a policy are additive.
+-- Averages under a stochastic transition row are monotone.
+private lemma sum_prob_mono [Fintype S] {M : MDP S A ℝ} (hM : M.Stochastic) {g h : S → ℝ}
+    (hgh : ∀ s', g s' ≤ h s') (s : S) (a : A) :
+    ∑ s', M.prob s a s' * g s' ≤ ∑ s', M.prob s a s' * h s' :=
+  Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hgh s') (hM.1 s a s')
+
+-- Averages under a policy are linear.
 private lemma expect_sub [Fintype A] (π : StochasticPolicy S A) (f g : S × A → ℝ) (s : S) :
     π.expect (f - g) s = π.expect f s - π.expect g s := by
   simp only [StochasticPolicy.expect, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
@@ -102,21 +102,27 @@ private lemma expect_add [Fintype A] (π : StochasticPolicy S A) (f g : S × A �
     π.expect (f + g) s = π.expect f s + π.expect g s := by
   simp only [StochasticPolicy.expect, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
--- Transition averages are additive.
+private lemma expect_const_mul [Fintype A] (π : StochasticPolicy S A) (c : ℝ) (f : S × A → ℝ)
+    (s : S) : π.expect (fun z => c * f z) s = c * π.expect f s := by
+  simp only [StochasticPolicy.expect, Finset.mul_sum, mul_left_comm]
+
+-- Transition averages are linear.
 private lemma sum_prob_sub [Fintype S] (M : MDP S A ℝ) (g h : S → ℝ) (s : S) (a : A) :
     ∑ s', M.prob s a s' * (g s' - h s') =
       ∑ s', M.prob s a s' * g s' - ∑ s', M.prob s a s' * h s' := by
   simp only [mul_sub, Finset.sum_sub_distrib]
+
+private lemma sum_prob_const_mul [Fintype S] (M : MDP S A ℝ) (c : ℝ) (g : S → ℝ) (s : S) (a : A) :
+    ∑ s', M.prob s a s' * (c * g s') = c * ∑ s', M.prob s a s' * g s' := by
+  simp only [Finset.mul_sum, mul_left_comm]
 
 -- The difference of two values of the operator is the discounted average of the difference.
 private lemma klRegularizedBellman_sub [Fintype S] [Fintype A] (M : MDP S A ℝ) (γ lam : ℝ)
     (π' π : StochasticPolicy S A) (f g : S × A → ℝ) (z : S × A) :
     klRegularizedBellman M γ lam π' π f z - klRegularizedBellman M γ lam π' π g z =
       γ * ∑ s', M.prob z.1 z.2 s' * π'.expect (f - g) s' := by
-  simp only [klRegularizedBellman, expect_sub]
-  rw [add_sub_add_left_eq_sub, ← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  exact Finset.sum_congr rfl fun s' _ => by ring
+  simp only [klRegularizedBellman, expect_sub, sum_prob_sub]
+  ring
 
 -- A function bounded below by a discounted average of a function above its minimum, minus `B`,
 -- is at least `-B / (1 - γ)`.
@@ -125,115 +131,90 @@ private lemma ge_of_ge_avg [Fintype S] [Finite A] {M : MDP S A ℝ} (hM : M.Stoc
     (hg : ∀ m, (∀ z, m ≤ f z) → ∀ s, m ≤ g s)
     (h : ∀ z, γ * ∑ s', M.prob z.1 z.2 s' * g s' - B ≤ f z) : ∀ z, -B / (1 - γ) ≤ f z := by
   intro z
-  have := Fintype.ofFinite A
-  have hne : (Finset.univ : Finset (S × A)).Nonempty := ⟨z, Finset.mem_univ _⟩
-  set m := Finset.univ.inf' hne f
-  have hm : ∀ z, m ≤ f z := fun z => Finset.inf'_le _ (Finset.mem_univ z)
-  obtain ⟨z0, -, hz0⟩ := Finset.exists_mem_eq_inf' hne f
-  have h1 : m ≤ ∑ s', M.prob z0.1 z0.2 s' * g s' := le_sum_prob hM (hg m hm) z0.1 z0.2
-  have h2 := h z0
-  rw [← hz0] at h2
-  have h3 : γ * m - B ≤ m := le_trans (by nlinarith) h2
-  have h4 : -B / (1 - γ) ≤ m := by
-    rw [div_le_iff₀ (by linarith)]
-    linarith
-  exact h4.trans (hm z)
+  have := Nonempty.intro z
+  obtain ⟨z0, hz0⟩ := Finite.exists_min f
+  refine le_trans ?_ (hz0 z)
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [le_sum_prob hM (hg _ hz0) z0.1 z0.2, h z0]
 
 -- The same from above.
 private lemma le_of_le_avg [Fintype S] [Finite A] {M : MDP S A ℝ} (hM : M.Stochastic) {γ : ℝ}
     (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {f : S × A → ℝ} {g : S → ℝ} {B : ℝ}
     (hg : ∀ m, (∀ z, f z ≤ m) → ∀ s, g s ≤ m)
     (h : ∀ z, f z ≤ γ * ∑ s', M.prob z.1 z.2 s' * g s' + B) : ∀ z, f z ≤ B / (1 - γ) := by
-  have := ge_of_ge_avg hM hγ0 hγ1 (f := fun z => -f z) (g := fun s => -g s) (B := B)
-    (fun m hm s => by
-      have := hg (-m) (fun z => by linarith [hm z])
-      linarith [this s])
-    (fun z => by
-      have h1 := h z
-      have h2 : ∑ s', M.prob z.1 z.2 s' * -g s' = -∑ s', M.prob z.1 z.2 s' * g s' := by
-        simp only [mul_neg, Finset.sum_neg_distrib]
-      rw [h2]
-      linarith)
   intro z
-  have h3 := this z
-  rw [neg_div] at h3
-  linarith
+  have := Nonempty.intro z
+  obtain ⟨z0, hz0⟩ := Finite.exists_max f
+  refine (hz0 z).trans ?_
+  rw [le_div_iff₀ (by linarith)]
+  nlinarith [sum_prob_le hM (hg _ hz0) z0.1 z0.2, h z0]
 
--- A policy that is positive at a state is there the softmax policy of its log-probabilities.
-private lemma softmax_log_prob [Fintype A] [Nonempty A] (π : StochasticPolicy S A) (s : S)
-    (hπ : ∀ a, 0 < π.prob s a) (a : A) :
-    (softmax fun s a => Real.log (π.prob s a)).prob s a = π.prob s a := by
-  have h : ∀ b, Real.exp (Real.log (π.prob s b)) = π.prob s b := fun b => Real.exp_log (hπ b)
-  rw [softmax_prob]
-  simp only [h, π.sum_prob, div_one]
+-- A value of a function is at most its maximum norm in absolute value.
+private lemma abs_apply_le_norm [Fintype S] [Fintype A] (f : S × A → ℝ) (z : S × A) :
+    |f z| ≤ ‖f‖ :=
+  norm_le_pi_norm f z
 
--- Jensen's inequality for the exponential, from the convexity of the log-partition function: an
--- average under a positive policy is at most `λ` times the logarithm of the average of
--- `exp (f / λ)`.
-private lemma expect_le_mul_log [Fintype A] [Nonempty A] (π : StochasticPolicy S A) {lam : ℝ}
-    (hlam : 0 < lam) (f : S × A → ℝ) (s : S) (hπ : ∀ a, 0 < π.prob s a) :
-    π.expect f s ≤ lam * Real.log (∑ a, π.prob s a * Real.exp (f (s, a) / lam)) := by
-  have h := sum_softmax_prob_mul_sub_le_lse_sub (fun s a => Real.log (π.prob s a))
-    (fun s a => Real.log (π.prob s a) + f (s, a) / lam) s
-  have hexp : ∀ b, Real.exp (Real.log (π.prob s b)) = π.prob s b := fun b => Real.exp_log (hπ b)
-  simp only [softmax_log_prob π s hπ, add_sub_cancel_left, lse, Real.exp_add, hexp,
-    π.sum_prob, Real.log_one, sub_zero] at h
-  have hsum : ∑ b, π.prob s b * (f (s, b) / lam) = π.expect f s / lam := by
-    simp only [StochasticPolicy.expect, Finset.sum_div, mul_div_assoc]
-  rw [hsum, div_le_iff₀ hlam] at h
-  linarith
+-- Jensen's inequality for the exponential: for `λ > 0`, the average of `exp (f / λ)` under a
+-- policy is positive, and the average of `f` is at most `λ` times its logarithm.
+private lemma expect_le_mul_log [Fintype A] (π : StochasticPolicy S A) {lam : ℝ}
+    (hlam : 0 < lam) (f : S × A → ℝ) (s : S) :
+    0 < ∑ a, π.prob s a * Real.exp (f (s, a) / lam) ∧
+      π.expect f s ≤ lam * Real.log (∑ a, π.prob s a * Real.exp (f (s, a) / lam)) := by
+  have h : Real.exp (∑ a, π.prob s a * (f (s, a) / lam)) ≤ _ :=
+    convexOn_exp.map_sum_le (fun a _ => π.prob_nonneg s a) (π.sum_prob s)
+      (p := fun a => f (s, a) / lam) fun _ _ => Set.mem_univ _
+  have hpos := (Real.exp_pos _).trans_le h
+  refine ⟨hpos, ?_⟩
+  rw [← div_le_iff₀' hlam]
+  refine le_trans (le_of_eq ?_) ((Real.le_log_iff_exp_le hpos).2 h)
+  simp only [StochasticPolicy.expect, Finset.sum_div, mul_div_assoc]
 
--- Gibbs' inequality: the Kullback–Leibler divergence between two positive policies is
--- nonnegative.
-private lemma kl_nonneg [Fintype A] [Nonempty A] (π' π : StochasticPolicy S A) (s : S)
-    (hπ' : ∀ a, 0 < π'.prob s a) (hπ : ∀ a, 0 < π.prob s a) :
-    0 ≤ ∑ a, π'.prob s a * Real.log (π'.prob s a / π.prob s a) := by
-  have h := sum_softmax_mul_log_sub_nonneg (fun s a => Real.log (π.prob s a))
-    (fun s a => Real.log (π'.prob s a)) s
-  simp only [softmax_log_prob π s hπ, softmax_log_prob π' s hπ'] at h
-  refine h.trans_eq (Finset.sum_congr rfl fun a _ => ?_)
-  rw [Real.log_div (hπ' a).ne' (hπ a).ne']
+-- Gibbs' inequality: the Kullback–Leibler divergence of a policy from a policy that is positive at
+-- the state is nonnegative.
+private lemma kl_nonneg [Fintype A] (π' π : StochasticPolicy S A) (s : S)
+    (hπ : ∀ a, 0 < π.prob s a) :
+    0 ≤ ∑ a, π'.prob s a * Real.log (π'.prob s a / π.prob s a) :=
+  (Real.sum_mul_log_div_nonneg_eq_zero_iff _ _ (π'.prob_nonneg s) (π.prob_nonneg s)
+    (fun a h => absurd h (hπ a).ne') ((π'.sum_prob s).trans (π.sum_prob s).symm)).1
+
+-- For stochastic transitions, `γ ≥ 0`, `λ > 0` and a positive previous policy, the operator is at
+-- most the Bellman operator of the new policy, because the divergences are nonnegative.
+private lemma klRegularizedBellman_le [Fintype S] [Fintype A] {M : MDP S A ℝ}
+    (hM : M.Stochastic) {γ lam : ℝ} (hγ0 : 0 ≤ γ) (hlam : 0 < lam) (π' : StochasticPolicy S A)
+    {π : StochasticPolicy S A} (hπ : ∀ s a, 0 < π.prob s a) (f : S × A → ℝ) (z : S × A) :
+    klRegularizedBellman M γ lam π' π f z ≤
+      M.reward z.1 z.2 + γ * ∑ s', M.prob z.1 z.2 s' * π'.expect f s' := by
+  have := sum_prob_mono hM (fun s' => sub_le_self (π'.expect f s')
+    (mul_nonneg hlam.le (kl_nonneg π' π s' (hπ s')))) z.1 z.2
+  simp only [klRegularizedBellman]
+  gcongr
+
+-- Let `λ > 0`. If `π` is positive at a state and `π' = π exp ((f - c) / λ)` there, then the
+-- average of `f` under `π'` minus `λ` times the divergence of `π'` from `π` is `c`.
+private lemma expect_sub_kl_eq [Fintype A] {lam : ℝ} (hlam : 0 < lam) {π' π : StochasticPolicy S A}
+    {f : S × A → ℝ} {s : S} {c : ℝ} (hπ : ∀ a, 0 < π.prob s a)
+    (h : ∀ a, π'.prob s a = π.prob s a * Real.exp ((f (s, a) - c) / lam)) :
+    π'.expect f s - lam * ∑ a, π'.prob s a * Real.log (π'.prob s a / π.prob s a) = c := by
+  have hlog (a : A) : lam * Real.log (π'.prob s a / π.prob s a) = f (s, a) - c := by
+    rw [h, mul_div_cancel_left₀ _ (hπ a).ne', Real.log_exp, mul_div_cancel₀ _ hlam.ne']
+  simp only [StochasticPolicy.expect, Finset.mul_sum, mul_left_comm lam, hlog, mul_sub,
+    Finset.sum_sub_distrib, ← Finset.sum_mul, π'.sum_prob, one_mul, sub_sub_cancel]
 
 /-! ### The loss bound for every number of evaluation steps -/
 
--- The policies of the run are the exponential weights of the partial sums of the estimates.
-private lemma policy_eq [Fintype A] [Nonempty A] {lam : ℝ} (q : ℕ → S × A → ℝ)
-    (π : ℕ → StochasticPolicy S A) (hπ0 : ∀ s a, 0 < (π 0).prob s a)
+-- For `λ > 0`, one update multiplies the policy by `exp ((q_k - l_k) / λ)`, where `l_k` is `λ`
+-- times the logarithm of the normalizer.
+private lemma policy_succ_eq [Fintype A] {lam : ℝ} (hlam : 0 < lam) (q : ℕ → S × A → ℝ)
+    (π : ℕ → StochasticPolicy S A)
     (hπ : ∀ k s a, (π (k + 1)).prob s a = (π k).prob s a * Real.exp (q k (s, a) / lam) /
       ∑ a', (π k).prob s a' * Real.exp (q k (s, a') / lam)) (k : ℕ) (s : S) (a : A) :
-    (π k).prob s a = (π 0).prob s a * Real.exp ((∑ j ∈ range k, q j (s, a)) / lam) /
-      ∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) := by
-  induction k generalizing a with
-  | zero => simp [(π 0).sum_prob]
-  | succ k ih =>
-    have hW : 0 < ∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) :=
-      Finset.sum_pos (fun a' _ => mul_pos (hπ0 s a') (Real.exp_pos _)) Finset.univ_nonempty
-    have hW' : 0 < ∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range (k + 1), q j (s, a')) / lam) :=
-      Finset.sum_pos (fun a' _ => mul_pos (hπ0 s a') (Real.exp_pos _)) Finset.univ_nonempty
-    have hexp : ∀ a', Real.exp ((∑ j ∈ range (k + 1), q j (s, a')) / lam) =
-        Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) * Real.exp (q k (s, a') / lam) := by
-      intro a'
-      rw [Finset.sum_range_succ, add_div, Real.exp_add]
-    rw [hπ k s a]
-    simp only [ih]
-    rw [hexp a]
-    simp only [hexp]
-    have hsum : ∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) /
-          (∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range k, q j (s, a')) / lam)) *
-          Real.exp (q k (s, a') / lam) =
-        (∑ a', (π 0).prob s a' * (Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) *
-          Real.exp (q k (s, a') / lam))) /
-          ∑ a', (π 0).prob s a' * Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) := by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl fun a' _ => by ring
-    rw [hsum]
-    have hW'' : 0 < ∑ a', (π 0).prob s a' * (Real.exp ((∑ j ∈ range k, q j (s, a')) / lam) *
-        Real.exp (q k (s, a') / lam)) := by
-      simpa only [hexp] using hW'
-    field_simp
+    (π (k + 1)).prob s a = (π k).prob s a * Real.exp ((q k (s, a) -
+      lam * Real.log (∑ a', (π k).prob s a' * Real.exp (q k (s, a') / lam))) / lam) := by
+  rw [hπ, sub_div, mul_div_cancel_left₀ _ hlam.ne', Real.exp_sub,
+    Real.exp_log (expect_le_mul_log (π k) hlam (q k) s).1, mul_div_assoc]
 
--- The policies of the run are positive.
-private lemma policy_pos [Fintype A] [Nonempty A] {lam : ℝ} (q : ℕ → S × A → ℝ)
+-- For `λ > 0`, the policies of a run from a positive policy are positive.
+private lemma policy_pos [Fintype A] {lam : ℝ} (hlam : 0 < lam) (q : ℕ → S × A → ℝ)
     (π : ℕ → StochasticPolicy S A) (hπ0 : ∀ s a, 0 < (π 0).prob s a)
     (hπ : ∀ k s a, (π (k + 1)).prob s a = (π k).prob s a * Real.exp (q k (s, a) / lam) /
       ∑ a', (π k).prob s a' * Real.exp (q k (s, a') / lam)) :
@@ -243,14 +224,13 @@ private lemma policy_pos [Fintype A] [Nonempty A] {lam : ℝ} (q : ℕ → S × 
   | zero => exact hπ0
   | succ k ih =>
     intro s a
-    rw [hπ]
-    exact div_pos (mul_pos (ih s a) (Real.exp_pos _))
-      (Finset.sum_pos (fun a' _ => mul_pos (ih s a') (Real.exp_pos _)) Finset.univ_nonempty)
+    rw [policy_succ_eq hlam q π hπ]
+    exact mul_pos (ih s a) (Real.exp_pos _)
 
 -- The estimates of the run are at most `max (‖q₀‖, ‖r‖ / (1 - γ))` plus the sum of the norms of
 -- the errors so far: the operators map the functions below such a level into themselves, because
 -- the divergences are nonnegative, and their fixed points are at most `‖r‖ / (1 - γ)`.
-private lemma estimate_le [Fintype S] [Fintype A] [Nonempty A] {M : MDP S A ℝ}
+private lemma estimate_le [Fintype S] [Fintype A] {M : MDP S A ℝ}
     (hM : M.Stochastic) {γ lam : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hlam : 0 < lam)
     (q y ε : ℕ → S × A → ℝ) (π : ℕ → StochasticPolicy S A)
     (hπ0 : ∀ s a, 0 < (π 0).prob s a)
@@ -261,75 +241,38 @@ private lemma estimate_le [Fintype S] [Fintype A] [Nonempty A] {M : MDP S A ℝ}
       klRegularizedBellman M γ lam (π (k + 1)) (π k) (y k) = y k) (k : ℕ) (z : S × A) :
     q k z ≤ max ‖q 0‖ (‖Function.uncurry M.reward‖ / (1 - γ)) +
       ∑ j ∈ range k, ‖ε (j + 1)‖ := by
-  have hpos := policy_pos q π hπ0 hπ
-  have hnorm : ∀ (f : S × A → ℝ) (z : S × A), |f z| ≤ ‖f‖ := fun f z => by
-    rw [← Real.norm_eq_abs]
-    exact norm_le_pi_norm f z
+  have hpos := policy_pos hlam q π hπ0 hπ
   have h1γ : 0 < 1 - γ := by linarith
-  set R := ‖Function.uncurry M.reward‖ with hR
+  set R := ‖Function.uncurry M.reward‖
   have hr : ∀ z : S × A, M.reward z.1 z.2 ≤ R := fun z =>
-    (abs_le.mp (hnorm (Function.uncurry M.reward) z)).2
-  -- the regularized average at a state is at most the plain average
-  have hreg : ∀ k (f : S × A → ℝ) (s' : S), (π (k + 1)).expect f s' - lam *
-      ∑ a', (π (k + 1)).prob s' a' * Real.log ((π (k + 1)).prob s' a' / (π k).prob s' a') ≤
-      (π (k + 1)).expect f s' := fun k f s' => by
-    have := kl_nonneg (π (k + 1)) (π k) s' (hpos (k + 1) s') (hpos k s')
-    nlinarith
-  -- the operator maps the functions below a level `B ≥ ‖r‖ / (1 - γ)` into themselves
-  have hT : ∀ k (f : S × A → ℝ) (B : ℝ), R / (1 - γ) ≤ B → (∀ z, f z ≤ B) →
-      ∀ z, klRegularizedBellman M γ lam (π (k + 1)) (π k) f z ≤ B := by
-    intro k f B hB hf z
-    simp only [klRegularizedBellman]
-    have h1 : ∀ s', (π (k + 1)).expect f s' - lam * ∑ a', (π (k + 1)).prob s' a' *
-        Real.log ((π (k + 1)).prob s' a' / (π k).prob s' a') ≤ B := fun s' =>
-      (hreg k f s').trans (expect_le _ fun a => hf (s', a))
-    have h2 := sum_prob_le hM h1 z.1 z.2
-    have h3 := hr z
-    have h4 : R ≤ (1 - γ) * B := by
-      rw [div_le_iff₀ h1γ] at hB
-      linarith
-    nlinarith
-  -- a fixed point of the operator is at most `‖r‖ / (1 - γ)`
-  have hfixle : ∀ k (f : S × A → ℝ), klRegularizedBellman M γ lam (π (k + 1)) (π k) f = f →
-      ∀ z, f z ≤ R / (1 - γ) := by
-    intro k f hf
-    refine le_of_le_avg hM hγ0 hγ1 (g := fun s' => (π (k + 1)).expect f s')
-      (fun m hm s => expect_le _ fun a => hm (s, a)) (fun z => ?_)
-    have h2 : ∑ s', M.prob z.1 z.2 s' * ((π (k + 1)).expect f s' - lam *
-        ∑ a', (π (k + 1)).prob s' a' * Real.log ((π (k + 1)).prob s' a' / (π k).prob s' a')) ≤
-        ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect f s' :=
-      Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hreg k f s') (hM.1 _ _ _)
-    have h3 := hr z
-    calc f z = klRegularizedBellman M γ lam (π (k + 1)) (π k) f z := (congrFun hf z).symm
-      _ ≤ _ := by
-        simp only [klRegularizedBellman]
-        nlinarith
+    le_of_abs_le (abs_apply_le_norm (Function.uncurry M.reward) z)
+  have hT := fun k => klRegularizedBellman_le hM hγ0 hlam (π (k + 1)) (hpos k)
   induction k generalizing z with
-  | zero =>
-    simp only [Finset.range_zero, Finset.sum_empty, add_zero]
-    exact (abs_le.mp (hnorm (q 0) z)).2.trans (le_max_left _ _)
+  | zero => simpa using Or.inl (le_of_abs_le (abs_apply_le_norm (q 0) z))
   | succ k ih =>
-    set Bk := max ‖q 0‖ (R / (1 - γ)) + ∑ j ∈ range k, ‖ε (j + 1)‖ with hBk
+    set Bk := max ‖q 0‖ (R / (1 - γ)) + ∑ j ∈ range k, ‖ε (j + 1)‖
     have hB : R / (1 - γ) ≤ Bk := (le_max_right _ _).trans
       (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => norm_nonneg _))
     have hyk : ∀ z, y k z ≤ Bk := by
       rcases hy k with ⟨m, -, hym⟩ | hfix
-      · have hit : ∀ j z, ((klRegularizedBellman M γ lam (π (k + 1)) (π k))^[j] (q k)) z ≤ Bk := by
-          intro j
-          induction j with
-          | zero => exact ih
-          | succ j ihj =>
-            intro z
-            rw [Function.iterate_succ_apply']
-            exact hT k _ _ hB ihj z
-        intro z
+      · -- the operator maps the functions below `Bk` into themselves
         rw [hym]
-        exact hit m z
-      · intro z
-        exact (hfixle k _ hfix z).trans hB
+        clear hym
+        induction m with
+        | zero => exact ih
+        | succ m ihm =>
+          intro z
+          rw [Function.iterate_succ_apply']
+          have h1 := sum_prob_le hM (fun s' => expect_le (π (k + 1)) fun a => ihm (s', a)) z.1 z.2
+          rw [div_le_iff₀ h1γ] at hB
+          nlinarith [hT k ((klRegularizedBellman M γ lam (π (k + 1)) (π k))^[m] (q k)) z, hr z]
+      · refine fun z => (le_of_le_avg hM hγ0 hγ1 (g := (π (k + 1)).expect (y k)) (B := R)
+          (fun m hm s => expect_le _ fun a => hm (s, a)) (fun z => ?_) z).trans hB
+        have := hT k (y k) z
+        rw [hfix] at this
+        linarith [hr z]
     rw [hq k, Pi.add_apply, Finset.sum_range_succ]
-    have := (abs_le.mp (hnorm (ε (k + 1)) z)).2
-    linarith [hyk z]
+    linarith [hyk z, le_of_abs_le (abs_apply_le_norm (ε (k + 1)) z)]
 
 -- The loss bound, with the optimal action values and the action values of the last policy given
 -- by their fixed-point equations, and with any upper bound `QK` on the last estimate.
@@ -354,423 +297,237 @@ private theorem loss_le_core [Fintype S] [Fintype A] [Nonempty A] {M : MDP S A �
     0 ≤ qstar z - qK z ∧ qstar z - qK z ≤ (‖q 0‖ + QK + γ * lam * C +
       ‖∑ k ∈ range K, ε (k + 1)‖ + (β₀ + (1 + γ) * ∑ k ∈ range (K - 1), ‖ε (k + 1)‖) /
         (1 - γ)) / ((1 - γ) * K) := by
-  classical
   have h1γ : 0 < 1 - γ := by linarith
-  have hnorm : ∀ (f : S × A → ℝ) (z : S × A), |f z| ≤ ‖f‖ := fun f z => by
-    rw [← Real.norm_eq_abs]
-    exact norm_le_pi_norm f z
-  -- the partial sums, their exponential weights and the logarithms of the normalizers
+  have hpos := policy_pos hlam q π hπ0 hπ
+  -- the partial sums of the estimates and of `λ` times the logarithms of the normalizers; by `hpol`
+  -- and as `π k` sums to `1`, `L k s` is `λ log (∑ a, π₀(a | s) exp (Sg k (s, a) / λ))`
+  set l : ℕ → S → ℝ := fun k s =>
+    lam * Real.log (∑ a, (π k).prob s a * Real.exp (q k (s, a) / lam)) with hl
   set Sg : ℕ → S × A → ℝ := fun k z => ∑ j ∈ range k, q j z with hSg
-  set W : ℕ → S → ℝ := fun k s => ∑ a, (π 0).prob s a * Real.exp (Sg k (s, a) / lam) with hW
-  set L : ℕ → S → ℝ := fun k s => lam * Real.log (W k s) with hL
-  have hWpos : ∀ k s, 0 < W k s := fun k s =>
-    Finset.sum_pos (fun a _ => mul_pos (hπ0 s a) (Real.exp_pos _)) Finset.univ_nonempty
-  have hpol : ∀ k s a, (π k).prob s a = (π 0).prob s a * Real.exp (Sg k (s, a) / lam) / W k s :=
-    fun k s a => policy_eq q π hπ0 hπ k s a
-  have hpos : ∀ k s a, 0 < (π k).prob s a := policy_pos q π hπ0 hπ
-  have hL0 : ∀ s, L 0 s = 0 := fun s => by
-    simp [hL, hW, hSg, (π 0).sum_prob]
-  -- the normalizer of the update is the ratio of consecutive weights
-  have hZ : ∀ k s, ∑ a, (π k).prob s a * Real.exp (q k (s, a) / lam) = W (k + 1) s / W k s := by
-    intro k s
-    simp only [hpol k s, hW, hSg, Finset.sum_range_succ, Real.exp_add, Finset.sum_div]
-    exact Finset.sum_congr rfl fun a _ => by ring
-  have hlogZ : ∀ k s, lam * Real.log (∑ a, (π k).prob s a * Real.exp (q k (s, a) / lam)) =
-      L (k + 1) s - L k s := fun k s => by
-    rw [hZ, Real.log_div (hWpos _ s).ne' (hWpos k s).ne']
-    simp only [hL]
-    ring
-  -- the regularized average of an estimate is the increment of `L`
-  have hinc : ∀ k s, (π (k + 1)).expect (q k) s - lam * ∑ a, (π (k + 1)).prob s a *
-      Real.log ((π (k + 1)).prob s a / (π k).prob s a) = L (k + 1) s - L k s := by
-    intro k s
-    have hZpos : 0 < ∑ a, (π k).prob s a * Real.exp (q k (s, a) / lam) :=
-      Finset.sum_pos (fun a _ => mul_pos (hpos k s a) (Real.exp_pos _)) Finset.univ_nonempty
-    have hlog : ∀ a, Real.log ((π (k + 1)).prob s a / (π k).prob s a) =
-        q k (s, a) / lam - Real.log (∑ a', (π k).prob s a' * Real.exp (q k (s, a') / lam)) := by
-      intro a
-      have : (π (k + 1)).prob s a / (π k).prob s a =
-          Real.exp (q k (s, a) / lam) / ∑ a', (π k).prob s a' * Real.exp (q k (s, a') / lam) := by
-        rw [hπ k s a]
-        field_simp [(hpos k s a).ne']
-      rw [this, Real.log_div (Real.exp_pos _).ne' hZpos.ne', Real.log_exp]
-    rw [← hlogZ]
-    simp only [StochasticPolicy.expect, hlog, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
-      (π (k + 1)).sum_prob, one_mul]
-    rw [Finset.mul_sum]
-    rw [show ∑ i, lam * ((π (k + 1)).prob s i * (q k (s, i) / lam)) =
-        ∑ i, (π (k + 1)).prob s i * q k (s, i) from
-      Finset.sum_congr rfl fun i _ => by field_simp]
-    ring
-  -- Jensen's inequality: the average of an estimate under the current policy is at most the
-  -- increment of `L`
-  have hjen : ∀ k s, (π k).expect (q k) s ≤ L (k + 1) s - L k s := fun k s => by
-    rw [← hlogZ]
-    exact expect_le_mul_log (π k) hlam (q k) s (hpos k s)
+  set L : ℕ → S → ℝ := fun k s => ∑ j ∈ range k, l j s with hL
+  have hsucc : ∀ k s a, (π (k + 1)).prob s a =
+      (π k).prob s a * Real.exp ((q k (s, a) - l k s) / lam) := policy_succ_eq hlam q π hπ
+  have hpol : ∀ k s a, (π k).prob s a =
+      (π 0).prob s a * Real.exp ((Sg k (s, a) - L k s) / lam) := by
+    intro k s a
+    induction k with
+    | zero => simp [hSg, hL]
+    | succ k ih =>
+      rw [hsucc, ih, mul_assoc, ← Real.exp_add]
+      simp only [hSg, hL, Finset.sum_range_succ]
+      congr 2
+      ring
   -- the operator at the current estimate
   have hTq : ∀ k z, klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z =
-      M.reward z.1 z.2 + γ * ∑ s', M.prob z.1 z.2 s' * (L (k + 1) s' - L k s') := by
+      M.reward z.1 z.2 + γ * ∑ s', M.prob z.1 z.2 s' * l k s' := by
     intro k z
-    simp only [klRegularizedBellman, hinc]
-  -- the operator is at most the Bellman operator of the new policy
-  have hTle : ∀ k (f : S × A → ℝ) z, klRegularizedBellman M γ lam (π (k + 1)) (π k) f z ≤
-      M.reward z.1 z.2 + γ * ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect f s' := by
-    intro k f z
-    simp only [klRegularizedBellman]
-    have : ∑ s', M.prob z.1 z.2 s' * ((π (k + 1)).expect f s' - lam * ∑ a', (π (k + 1)).prob s' a' *
-        Real.log ((π (k + 1)).prob s' a' / (π k).prob s' a')) ≤
-        ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect f s' :=
-      Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (by
-        have := kl_nonneg (π (k + 1)) (π k) s' (hpos (k + 1) s') (hpos k s')
-        nlinarith) (hM.1 _ _ _)
-    nlinarith
+    simp only [klRegularizedBellman, expect_sub_kl_eq hlam (hpos k _) (hsucc k _)]
   -- the coefficient `θ k` of each iteration: `γ ^ m` for `m` steps, `0` for exact evaluation
-  have hθ : ∀ k, ∃ θ, 0 ≤ θ ∧ θ ≤ γ ∧ ∀ β, 0 ≤ β →
+  have hθ : ∀ k, ∃ θ, 0 ≤ θ ∧ ∀ β, 0 ≤ β →
       (∀ z, -β ≤ klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z) →
       (∀ z, -(θ * β) ≤ klRegularizedBellman M γ lam (π (k + 1)) (π k) (y k) z - y k z) ∧
         ∀ z, -(β * (γ - θ) / (1 - γ)) ≤
           y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z := by
     intro k
+    have hsub := klRegularizedBellman_sub M γ lam (π (k + 1)) (π k)
     set F := klRegularizedBellman M γ lam (π (k + 1)) (π k) with hF
-    -- a lower bound on a difference passes through the operator with a factor `γ`
-    have hstep : ∀ (f g : S × A → ℝ) (c : ℝ), (∀ z, -c ≤ f z - g z) →
-        ∀ z, -(γ * c) ≤ F f z - F g z := by
-      intro f g c hc z
-      rw [hF, klRegularizedBellman_sub]
-      have h1 : ∀ s', -c ≤ (π (k + 1)).expect (f - g) s' := fun s' =>
-        le_expect _ fun a => by simpa using hc (s', a)
-      have h2 := le_sum_prob hM h1 z.1 z.2
-      nlinarith
     rcases hy k with ⟨m, hm1, hym⟩ | hfix
-    · refine ⟨γ ^ m, pow_nonneg hγ0 m, pow_le_of_le_one hγ0 hγ1.le (by omega), fun β hβ hb => ?_⟩
-      have hit : ∀ j z, -(γ ^ j * β) ≤ F^[j] (F (q k)) z - F^[j] (q k) z := by
+    · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm1
+      refine ⟨γ ^ (n + 1), pow_nonneg hγ0 _, fun β hβ hb => ?_⟩
+      have hit : ∀ j z, -(γ ^ j * β) ≤ F^[j + 1] (q k) z - F^[j] (q k) z := by
         intro j
         induction j with
-        | zero => intro z; simpa using hb z
+        | zero => simpa using hb
         | succ j ih =>
           intro z
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-          have := hstep _ _ _ ih z
-          rw [pow_succ]
-          linarith [mul_comm γ (γ ^ j * β), mul_assoc (γ ^ j) γ β, mul_comm (γ ^ j) γ]
+          simp only [Function.iterate_succ_apply'] at ih ⊢
+          rw [hsub]
+          have := le_sum_prob hM (fun s' => le_expect (π (k + 1))
+            (f := F (F^[j] (q k)) - F^[j] (q k)) fun a => ih (s', a)) z.1 z.2
+          have := mul_le_mul_of_nonneg_left this hγ0
+          rw [pow_succ']
+          linarith
+      rw [hym]
       refine ⟨fun z => ?_, fun z => ?_⟩
-      · rw [hym, ← Function.iterate_succ_apply' F m (q k), Function.iterate_succ_apply]
-        exact hit m z
-      · rw [hym]
-        obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-        clear hm1 hym
+      · rw [← Function.iterate_succ_apply' F]
+        exact hit (n + 1) z
+      · clear hym hm1
         induction n with
         | zero => simp [hF]
         | succ n ih =>
-          have h1 := hit (n + 1) z
-          rw [← Function.iterate_succ_apply F (n + 1) (q k)] at h1
-          have h2 : F^[n + 1 + 1] (q k) z - F (q k) z =
-              (F^[n + 1] (q k) z - F (q k) z) + (F^[(n + 1).succ] (q k) z - F^[n + 1] (q k) z) := by
-            ring
-          rw [h2]
           have h3 : -(β * (γ - γ ^ (n + 1 + 1)) / (1 - γ)) =
               -(β * (γ - γ ^ (n + 1)) / (1 - γ)) - γ ^ (n + 1) * β := by
             field_simp
             ring
-          rw [h3]
-          exact add_le_add ih h1
-    · have hfix' : F (y k) = y k := hfix
-      refine ⟨0, le_rfl, hγ0, fun β hβ hb => ⟨fun z => ?_, fun z => ?_⟩⟩
-      · rw [hfix']
-        simp
-      · -- the error of exact evaluation solves a discounted equation
-        set X : S × A → ℝ := fun z => y k z - F (q k) z with hX
-        have hrec : ∀ z, γ * ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect X s' - γ * β ≤ X z := by
-          intro z
-          have h0 : X z = γ * ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect (y k - q k) s' := by
-            simp only [hX]
-            nth_rewrite 1 [← hfix']
-            exact klRegularizedBellman_sub M γ lam _ _ _ _ z
-          have hyq : y k - q k = X + fun z => F (q k) z - q k z := by
-            funext z
-            simp only [hX, Pi.add_apply, Pi.sub_apply]
-            ring
-          rw [h0, hyq]
-          simp only [expect_add]
-          have h1 : ∀ s', -β ≤ (π (k + 1)).expect (fun z => F (q k) z - q k z) s' := fun s' =>
-            le_expect _ fun a => hb (s', a)
-          have h2 := le_sum_prob hM h1 z.1 z.2
-          have h3 : ∑ s', M.prob z.1 z.2 s' * ((π (k + 1)).expect X s' +
-              (π (k + 1)).expect (fun z => F (q k) z - q k z) s') =
-              ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect X s' +
-              ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect (fun z => F (q k) z - q k z) s' := by
-            simp only [mul_add, Finset.sum_add_distrib]
-          rw [h3]
-          nlinarith
-        have := ge_of_ge_avg hM hγ0 hγ1 (f := X) (g := fun s => (π (k + 1)).expect X s)
-          (B := γ * β) (fun m hm s => le_expect _ fun a => hm (s, a)) hrec z
-        simp only [hX] at this
-        rw [sub_zero]
-        calc -(β * γ / (1 - γ)) = -(γ * β) / (1 - γ) := by ring
-          _ ≤ _ := this
-  choose θ hθ0 hθγ hθb using hθ
+          linarith [hit (n + 1) z]
+    · refine ⟨0, le_rfl, fun β hβ hb => ⟨fun z => by simp [show F (y k) = y k from hfix], ?_⟩⟩
+      -- the error of exact evaluation solves a discounted equation
+      have := ge_of_ge_avg hM hγ0 hγ1 (f := y k - F (q k)) (B := γ * β)
+        (g := (π (k + 1)).expect (y k - F (q k))) (fun m hm s => le_expect _ fun a => hm (s, a))
+        (fun z => ?_)
+      · intro z
+        rw [sub_zero, mul_comm β, ← neg_div]
+        exact this z
+      · have h0 := hsub (y k) (q k) z
+        rw [show F (y k) = y k from hfix] at h0
+        have h2 := sum_prob_mono hM (h := (π (k + 1)).expect (y k - q k))
+          (g := fun s' => (π (k + 1)).expect (y k - F (q k)) s' - β) (fun s' => by
+            have := le_expect (π (k + 1)) (f := F (q k) - q k) fun a => hb (s', a)
+            rw [expect_sub] at this ⊢
+            rw [expect_sub]
+            linarith) z.1 z.2
+        rw [sum_prob_sub, ← Finset.sum_mul, hM.2, one_mul] at h2
+        rw [Pi.sub_apply, h0]
+        nlinarith
+  choose θ hθ0 hθb using hθ
   -- the bounds `β k` on the Bellman residuals
-  let β : ℕ → ℝ := fun k => Nat.rec β₀ (fun j b => θ j * b + (1 + γ) * ‖ε (j + 1)‖) k
-  have hβ0 : β 0 = β₀ := rfl
-  have hβs : ∀ k, β (k + 1) = θ k * β k + (1 + γ) * ‖ε (k + 1)‖ := fun k => rfl
+  obtain ⟨β, hβ0, hβs⟩ : ∃ β : ℕ → ℝ, β 0 = β₀ ∧
+      ∀ k, β (k + 1) = θ k * β k + (1 + γ) * ‖ε (k + 1)‖ :=
+    ⟨fun k => Nat.rec β₀ (fun j b => θ j * b + (1 + γ) * ‖ε (j + 1)‖) k, rfl, fun _ => rfl⟩
   have hβnn : ∀ k, 0 ≤ β k := by
     intro k
     induction k with
-    | zero => exact hβ₀
+    | zero => exact hβ0 ▸ hβ₀
     | succ k ih =>
+      have := hθ0 k
       rw [hβs]
-      exact add_nonneg (mul_nonneg (hθ0 k) ih) (mul_nonneg (by linarith) (norm_nonneg _))
+      positivity
   have hb : ∀ k z, -β k ≤ klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z := by
     intro k
     induction k with
-    | zero => intro z; have := hβ₀' z; rw [hβ0]; linarith
+    | zero => intro z; linarith [hβ₀' z]
     | succ k ih =>
       intro z
-      have hA := (hθb k (β k) (hβnn k) ih).1 z
-      have hT1 := hTq (k + 1) z
-      have hT2 := hTle k (y k) z
-      have hj : ∀ s', (π (k + 1)).expect (y k) s' + (π (k + 1)).expect (ε (k + 1)) s' ≤
-          L (k + 1 + 1) s' - L (k + 1) s' := fun s' => by
-        have := hjen (k + 1) s'
-        rw [hq k, expect_add] at this
-        exact this
-      have hP : ∑ s', M.prob z.1 z.2 s' * ((π (k + 1)).expect (y k) s' +
-            (π (k + 1)).expect (ε (k + 1)) s') ≤
-          ∑ s', M.prob z.1 z.2 s' * (L (k + 1 + 1) s' - L (k + 1) s') :=
-        Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hj s') (hM.1 _ _ _)
-      have hE : ∀ s', -‖ε (k + 1)‖ ≤ (π (k + 1)).expect (ε (k + 1)) s' := fun s' =>
-        le_expect _ fun a => by linarith [(abs_le.mp (hnorm (ε (k + 1)) (s', a))).1]
-      have hPE := le_sum_prob hM hE z.1 z.2
-      have hsplit : ∑ s', M.prob z.1 z.2 s' * ((π (k + 1)).expect (y k) s' +
-            (π (k + 1)).expect (ε (k + 1)) s') =
-          ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect (y k) s' +
-          ∑ s', M.prob z.1 z.2 s' * (π (k + 1)).expect (ε (k + 1)) s' := by
-        simp only [mul_add, Finset.sum_add_distrib]
-      have hεz : ε (k + 1) z ≤ ‖ε (k + 1)‖ := (abs_le.mp (hnorm (ε (k + 1)) z)).2
-      have hγP := mul_le_mul_of_nonneg_left hP hγ0
-      have hγE := mul_le_mul_of_nonneg_left hPE hγ0
-      rw [hsplit] at hγP
-      rw [hT1, hq k, Pi.add_apply, hβs]
-      nlinarith [hθ0 k, hβnn k]
-  have hX : ∀ k z, -(β k * (γ - θ k) / (1 - γ)) ≤
-      y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z := fun k z =>
-    (hθb k (β k) (hβnn k) (hb k)).2 z
+      -- Jensen's inequality bounds the average of the new estimate under its policy
+      have hP := sum_prob_mono hM (h := l (k + 1))
+        (g := fun s' => (π (k + 1)).expect (y k) s' - ‖ε (k + 1)‖) (fun s' => by
+          have h1 := (expect_le_mul_log (π (k + 1)) hlam (q (k + 1)) s').2
+          have h2 := le_expect (π (k + 1)) (f := ε (k + 1)) (s := s') fun a =>
+            neg_le_of_abs_le (abs_apply_le_norm (ε (k + 1)) (s', a))
+          rw [hq k, expect_add] at h1
+          simp only [hl, hq k]
+          linarith) z.1 z.2
+      rw [sum_prob_sub, ← Finset.sum_mul, hM.2, one_mul] at hP
+      rw [hTq (k + 1) z, hq k, Pi.add_apply, hβs]
+      nlinarith [(hθb k (β k) (hβnn k) ih).1 z, mul_le_mul_of_nonneg_left hP hγ0,
+        klRegularizedBellman_le hM hγ0 hlam (π (k + 1)) (hpos k) (y k) z,
+        le_of_abs_le (abs_apply_le_norm (ε (k + 1)) z)]
+  -- the sum of the residual bounds telescopes
+  have htel : ∑ k ∈ range K, β k - ∑ k ∈ range K, β k * θ k ≤
+      β₀ + (1 + γ) * ∑ k ∈ range (K - 1), ‖ε (k + 1)‖ := by
+    obtain ⟨K', rfl⟩ := Nat.exists_eq_add_of_le' hK
+    rw [Finset.sum_range_succ', Finset.sum_range_succ (fun k => β k * θ k), Nat.add_sub_cancel]
+    simp only [hβs, Finset.sum_add_distrib, ← Finset.mul_sum, hβ0, mul_comm (θ _)]
+    linarith [mul_nonneg (hβnn K') (hθ0 K')]
   -- the partial sums of the estimates as discounted averages of `L`
   have hsumS : ∀ n z, Sg n z = n * M.reward z.1 z.2 + γ * ∑ s', M.prob z.1 z.2 s' * L n s' -
       ∑ k ∈ range n, (klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z) := by
-    intro n
+    intro n z
     induction n with
-    | zero => intro z; simp [hSg, hL0]
+    | zero => simp [hSg, hL]
     | succ n ih =>
-      intro z
-      have h1 : Sg (n + 1) z = Sg n z + q n z := by simp [hSg, Finset.sum_range_succ]
-      rw [h1, ih z, Finset.sum_range_succ, hTq n z, sum_prob_sub]
+      simp only [hSg, hL, hTq, Finset.sum_range_succ, mul_add, Finset.sum_add_distrib] at ih ⊢
       push_cast
-      ring
+      linarith
   -- the Bellman residuals in terms of the evaluation errors
   have hsumb : ∀ n z, ∑ k ∈ range n,
       (klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z) =
       q n z - q 0 z - (∑ k ∈ range n, ε (k + 1)) z - ∑ k ∈ range n,
         (y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z) := by
     intro n z
-    rw [Finset.sum_apply]
-    have h : ∀ k, klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z =
-        (q (k + 1) z - q k z) - ε (k + 1) z -
-          (y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z) := by
-      intro k
-      rw [hq k, Pi.add_apply]
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      simp only [Finset.sum_range_succ, ih, hq n, Pi.add_apply]
       ring
-    simp only [h, Finset.sum_sub_distrib, Finset.sum_range_sub (fun k => q k z)]
   -- bounds on `L K` from both sides
   choose astar hastar hπa using hC
   have hLlow : ∀ s, Sg K (s, astar s) - lam * C ≤ L K s := by
     intro s
-    have h1 : (π 0).prob s (astar s) * Real.exp (Sg K (s, astar s) / lam) ≤ W K s :=
-      Finset.single_le_sum (f := fun a => (π 0).prob s a * Real.exp (Sg K (s, a) / lam))
-        (fun a _ => (mul_pos (hπ0 s a) (Real.exp_pos _)).le) (Finset.mem_univ _)
-    have h2 : Real.exp (-C + Sg K (s, astar s) / lam) ≤ W K s := by
+    have h : Real.exp (-C + (Sg K (s, astar s) - L K s) / lam) ≤ 1 := by
       rw [Real.exp_add]
-      exact le_trans (mul_le_mul_of_nonneg_right (hπa s) (Real.exp_pos _).le) h1
-    have h3 := Real.log_le_log (Real.exp_pos _) h2
-    rw [Real.log_exp] at h3
-    have h4 := mul_le_mul_of_nonneg_left h3 hlam.le
-    rw [mul_add, mul_div_cancel₀ _ hlam.ne'] at h4
-    simp only [hL]
+      calc _ ≤ (π 0).prob s (astar s) * Real.exp ((Sg K (s, astar s) - L K s) / lam) := by
+            gcongr
+            exact hπa s
+        _ = (π K).prob s (astar s) := (hpol K s _).symm
+        _ ≤ ∑ a, (π K).prob s a :=
+            Finset.single_le_sum (fun a _ => (hpos K s a).le) (Finset.mem_univ _)
+        _ = 1 := (π K).sum_prob s
+    have h' : (Sg K (s, astar s) - L K s) / lam ≤ C := by linarith [Real.exp_le_one_iff.1 h]
+    rw [div_le_iff₀ hlam] at h'
     linarith
-  have hLup : ∀ s, L K s ≤ (π K).expect (Sg K) s := by
-    intro s
-    have h1 : ∀ a, Sg K (s, a) = lam * Real.log ((π K).prob s a / (π 0).prob s a) + L K s := by
-      intro a
-      have : (π K).prob s a / (π 0).prob s a = Real.exp (Sg K (s, a) / lam) / W K s := by
-        rw [hpol K s a]
-        field_simp [(hπ0 s a).ne']
-      rw [this, Real.log_div (Real.exp_pos _).ne' (hWpos K s).ne', Real.log_exp]
-      simp only [hL]
-      field_simp
-      ring
-    have hkl := kl_nonneg (π K) (π 0) s (hpos K s) (hπ0 s)
-    simp only [StochasticPolicy.expect, h1, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
-      (π K).sum_prob, one_mul]
-    have : ∑ x, (π K).prob s x * (lam * Real.log ((π K).prob s x / (π 0).prob s x)) =
-        lam * ∑ x, (π K).prob s x * Real.log ((π K).prob s x / (π 0).prob s x) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun x _ => by ring
-    rw [this]
-    nlinarith
+  have hLup : ∀ s, L K s ≤ (π K).expect (Sg K) s := fun s => by
+    linarith [expect_sub_kl_eq hlam (hπ0 s) (hpol K s),
+      mul_nonneg hlam.le (kl_nonneg (π K) (π 0) s (hπ0 s))]
   -- the optimal action values through the chosen optimal actions
-  have hsup : ∀ s', Finset.univ.sup' Finset.univ_nonempty (fun b => qstar (s', b)) =
-      qstar (s', astar s') := fun s' =>
-    le_antisymm (Finset.sup'_le _ _ fun b _ => hastar s' b)
-      (Finset.le_sup' (fun b => qstar (s', b)) (Finset.mem_univ _))
   have hstar' : ∀ z, qstar z = M.reward z.1 z.2 +
       γ * ∑ s', M.prob z.1 z.2 s' * qstar (s', astar s') := fun z => by
+    have hsup : ∀ s', Finset.univ.sup' Finset.univ_nonempty (fun b => qstar (s', b)) =
+        qstar (s', astar s') := fun s' =>
+      le_antisymm (Finset.sup'_le _ _ fun b _ => hastar s' b)
+        (Finset.le_sup' (fun b => qstar (s', b)) (Finset.mem_univ _))
     rw [hstar z]
     simp only [hsup]
   -- the last policy is not better than the optimal values
-  have hlow0 : ∀ z, 0 ≤ qstar z - qK z := by
-    have key := ge_of_ge_avg hM hγ0 hγ1 (f := fun z => qstar z - qK z)
-      (g := fun s' => (π K).expect (fun z => qstar z - qK z) s') (B := 0)
+  have hlow0 : 0 ≤ qstar z - qK z := by
+    have key := ge_of_ge_avg hM hγ0 hγ1 (f := qstar - qK) (g := (π K).expect (qstar - qK)) (B := 0)
       (fun m hm s => le_expect _ fun a => hm (s, a)) (fun z => by
-        have h1 : ∀ s', (π K).expect (fun z => qstar z - qK z) s' ≤
-            qstar (s', astar s') - (π K).expect qK s' := fun s' => by
-          have e : (π K).expect (fun z => qstar z - qK z) s' =
-              (π K).expect qstar s' - (π K).expect qK s' := expect_sub _ qstar qK s'
-          rw [e]
-          have := expect_le (π K) (f := qstar) (m := qstar (s', astar s')) (s := s')
-            fun a => hastar s' a
-          linarith
-        have h2 : ∑ s', M.prob z.1 z.2 s' * (π K).expect (fun z => qstar z - qK z) s' ≤
-            ∑ s', M.prob z.1 z.2 s' * qstar (s', astar s') -
-              ∑ s', M.prob z.1 z.2 s' * (π K).expect qK s' := by
-          rw [← sum_prob_sub]
-          exact Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (h1 s') (hM.1 _ _ _)
-        have h3 := mul_le_mul_of_nonneg_left h2 hγ0
-        rw [hstar' z, hqK z]
-        linarith)
-    intro z
-    simpa using key z
+        have h2 := sum_prob_mono hM (g := (π K).expect (qstar - qK))
+          (h := fun s' => qstar (s', astar s') - (π K).expect qK s') (fun s' => by
+            rw [expect_sub]
+            linarith [expect_le (π K) (f := qstar) fun a => hastar s' a]) z.1 z.2
+        rw [sum_prob_sub] at h2
+        rw [Pi.sub_apply, hstar' z, hqK z]
+        nlinarith) z
+    simpa using key
   -- lower bound on the sum of the first `K + 1` estimates
   set Eg : S × A → ℝ := ∑ k ∈ range K, ε (k + 1) with hEg
   set SX : ℝ := ∑ k ∈ range K, β k * (γ - θ k) / (1 - γ) with hSX
   set Sβ : ℝ := ∑ k ∈ range K, β k with hSβ
-  set D : S × A → ℝ := fun z => Sg (K + 1) z - K * qstar z with hD
-  have hS1 : ∀ z, Sg (K + 1) z = Sg K z + q K z := fun z => by
-    simp [hSg, Finset.sum_range_succ]
-  have hDlow : ∀ z, -(‖q 0‖ + γ * QK + γ * lam * C + ‖Eg‖ + SX) / (1 - γ) ≤ D z := by
-    refine ge_of_ge_avg hM hγ0 hγ1 (g := fun s' => D (s', astar s')) (fun m hm s => hm _)
-      (fun z => ?_)
-    have e1 : ∑ s', M.prob z.1 z.2 s' * (L K s' - K * qstar (s', astar s')) =
-        ∑ s', M.prob z.1 z.2 s' * L K s' - K * ∑ s', M.prob z.1 z.2 s' * qstar (s', astar s') := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun s' _ => by ring
-    have hDz : D z = γ * ∑ s', M.prob z.1 z.2 s' * (L K s' - K * qstar (s', astar s')) +
-        q 0 z + Eg z + ∑ k ∈ range K,
-          (y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z) := by
-      simp only [hD]
-      rw [e1, hS1, hsumS K z, hsumb K z, hstar' z]
-      ring
-    have hX' : -SX ≤ ∑ k ∈ range K,
+  have hD1 : -(‖q 0‖ + γ * QK + γ * lam * C + ‖Eg‖ + SX) / (1 - γ) ≤
+      Sg K z + q K z - K * qstar z := by
+    refine ge_of_ge_avg hM hγ0 hγ1 (f := fun z => Sg K z + q K z - K * qstar z)
+      (g := fun s' => Sg K (s', astar s') + q K (s', astar s') - K * qstar (s', astar s'))
+      (fun m hm s => hm _) (fun z => ?_) z
+    have hX : -SX ≤ ∑ k ∈ range K,
         (y k z - klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z) := by
-      calc -SX = ∑ k ∈ range K, -(β k * (γ - θ k) / (1 - γ)) := by
-            rw [hSX, Finset.sum_neg_distrib]
-        _ ≤ _ := Finset.sum_le_sum fun k _ => hX k z
-    have hL' : ∀ s', D (s', astar s') - (QK + lam * C) ≤ L K s' - K * qstar (s', astar s') := by
-      intro s'
-      have h1 := hLlow s'
-      have h2 : Sg K (s', astar s') =
-          D (s', astar s') + K * qstar (s', astar s') - q K (s', astar s') := by
-        simp only [hD, hS1]
-        ring
-      have h3 := hQK (s', astar s')
-      linarith
-    have hP : ∑ s', M.prob z.1 z.2 s' * D (s', astar s') - (QK + lam * C) ≤
-        ∑ s', M.prob z.1 z.2 s' * (L K s' - K * qstar (s', astar s')) := by
-      have e2 : ∑ s', M.prob z.1 z.2 s' * (D (s', astar s') - (QK + lam * C)) =
-          ∑ s', M.prob z.1 z.2 s' * D (s', astar s') - (QK + lam * C) := by
-        rw [sum_prob_sub M (fun s' => D (s', astar s')) (fun _ => QK + lam * C),
-          ← Finset.sum_mul, hM.2, one_mul]
-      rw [← e2]
-      exact Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hL' s') (hM.1 _ _ _)
-    have hγP := mul_le_mul_of_nonneg_left hP hγ0
-    have h0 := (abs_le.mp (hnorm (q 0) z)).1
-    have hE := (abs_le.mp (hnorm Eg z)).1
-    rw [hDz]
-    nlinarith
+      rw [hSX, ← Finset.sum_neg_distrib]
+      exact Finset.sum_le_sum fun k _ => (hθb k (β k) (hβnn k) (hb k)).2 z
+    have hP := sum_prob_mono hM (h := fun s' => L K s' - K * qstar (s', astar s'))
+      (g := fun s' => Sg K (s', astar s') + q K (s', astar s') - K * qstar (s', astar s') -
+        (QK + lam * C)) (fun s' => by linarith [hLlow s', hQK (s', astar s')]) z.1 z.2
+    rw [sum_prob_sub _ _ (fun _ => QK + lam * C), sum_prob_sub _ (L K), sum_prob_const_mul,
+      ← Finset.sum_mul, hM.2, one_mul] at hP
+    rw [hsumS K z, hsumb K z, hstar' z]
+    nlinarith [mul_le_mul_of_nonneg_left hP hγ0, neg_le_of_abs_le (abs_apply_le_norm (q 0) z),
+      neg_le_of_abs_le (abs_apply_le_norm Eg z)]
   -- upper bound on the sum of the first `K` estimates
-  set U : S × A → ℝ := fun z => Sg K z - K * qK z with hU
-  have hUup : ∀ z, U z ≤ Sβ / (1 - γ) := by
-    refine le_of_le_avg hM hγ0 hγ1 (g := fun s' => (π K).expect U s')
-      (fun m hm s => expect_le _ fun a => hm (s, a)) (fun z => ?_)
+  have hU1 : Sg K z - K * qK z ≤ Sβ / (1 - γ) := by
+    refine le_of_le_avg hM hγ0 hγ1 (f := Sg K - fun z => K * qK z)
+      (g := (π K).expect (Sg K - fun z => K * qK z))
+      (fun m hm s => expect_le _ fun a => hm (s, a)) (fun z => ?_) z
     have hbsum : -Sβ ≤ ∑ k ∈ range K,
         (klRegularizedBellman M γ lam (π (k + 1)) (π k) (q k) z - q k z) := by
-      calc -Sβ = ∑ k ∈ range K, -β k := by rw [hSβ, Finset.sum_neg_distrib]
-        _ ≤ _ := Finset.sum_le_sum fun k _ => hb k z
-    have hexpU : ∀ s', (π K).expect U s' = (π K).expect (Sg K) s' - K * (π K).expect qK s' := by
-      intro s'
-      simp only [StochasticPolicy.expect, hU]
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun a _ => by ring
-    have hP : ∑ s', M.prob z.1 z.2 s' * L K s' ≤
-        ∑ s', M.prob z.1 z.2 s' * (π K).expect (Sg K) s' :=
-      Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hLup s') (hM.1 _ _ _)
-    have e : ∑ s', M.prob z.1 z.2 s' * (π K).expect U s' =
-        ∑ s', M.prob z.1 z.2 s' * (π K).expect (Sg K) s' -
-          K * ∑ s', M.prob z.1 z.2 s' * (π K).expect qK s' := by
-      simp only [hexpU]
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun s' _ => by ring
-    have hγP := mul_le_mul_of_nonneg_left hP hγ0
-    rw [e]
-    simp only [hU]
+      rw [hSβ, ← Finset.sum_neg_distrib]
+      exact Finset.sum_le_sum fun k _ => hb k z
+    simp only [expect_sub, expect_const_mul, sum_prob_sub, sum_prob_const_mul, Pi.sub_apply]
     rw [hsumS K z, hqK z]
-    nlinarith
-  -- the telescoping sum of the residual bounds
-  have htel : Sβ - ∑ k ∈ range K, β k * θ k ≤
-      β₀ + (1 + γ) * ∑ k ∈ range (K - 1), ‖ε (k + 1)‖ := by
-    have h1 : ∀ k, β k * θ k = β (k + 1) - (1 + γ) * ‖ε (k + 1)‖ := fun k => by
-      rw [hβs]
-      ring
-    have e : Sβ - ∑ k ∈ range K, β k * θ k =
-        β 0 - β K + (1 + γ) * ∑ k ∈ range K, ‖ε (k + 1)‖ := by
-      rw [Finset.sum_congr rfl (fun k _ => h1 k), Finset.sum_sub_distrib, ← Finset.mul_sum]
-      have := Finset.sum_range_sub β K
-      rw [Finset.sum_sub_distrib] at this
-      rw [hSβ]
-      linarith
-    rw [e]
-    obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-    rw [Finset.sum_range_succ, hβs K', Nat.add_sub_cancel, hβ0]
-    nlinarith [hθ0 K', hβnn K', norm_nonneg (ε (K' + 1))]
+    nlinarith [mul_le_mul_of_nonneg_left (sum_prob_mono hM hLup z.1 z.2) hγ0]
   -- the final bound
-  refine ⟨hlow0 z, ?_⟩
+  refine ⟨hlow0, ?_⟩
   have hKpos : (0 : ℝ) < K := by exact_mod_cast hK
-  have hkey : (K : ℝ) * (qstar z - qK z) = q K z - D z + U z := by
-    simp only [hD, hU, hS1]
+  have e3 : SX + Sβ = (Sβ - ∑ k ∈ range K, β k * θ k) / (1 - γ) := by
+    rw [eq_div_iff h1γ.ne', hSX, ← Finset.sum_div, add_mul, div_mul_cancel₀ _ h1γ.ne']
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
     ring
-  have hD1 := hDlow z
-  have hU1 := hUup z
   rw [div_le_iff₀ h1γ] at hD1
   rw [le_div_iff₀ h1γ] at hU1
-  have hqKn := hQK z
-  have hSXe : SX * (1 - γ) = γ * Sβ - ∑ k ∈ range K, β k * θ k := by
-    rw [hSX, hSβ, ← Finset.sum_div, div_mul_cancel₀ _ h1γ.ne', Finset.mul_sum,
-      ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun k _ => by ring
-  have e3 : (Sβ - ∑ k ∈ range K, β k * θ k) / (1 - γ) = SX + Sβ := by
-    rw [div_eq_iff h1γ.ne', add_mul, hSXe]
-    ring
   rw [le_div_iff₀ (by positivity)]
-  have e1 : (qstar z - qK z) * ((1 - γ) * K) =
-      (1 - γ) * q K z - D z * (1 - γ) + U z * (1 - γ) := by
-    rw [show (qstar z - qK z) * ((1 - γ) * K) = (1 - γ) * (K * (qstar z - qK z)) by ring, hkey]
-    ring
-  have e2 : (1 - γ) * q K z ≤ (1 - γ) * QK := mul_le_mul_of_nonneg_left hqKn h1γ.le
-  rw [e1]
-  calc (1 - γ) * q K z - D z * (1 - γ) + U z * (1 - γ) ≤
-      ‖q 0‖ + QK + γ * lam * C + ‖Eg‖ + (SX + Sβ) := by nlinarith
-    _ = ‖q 0‖ + QK + γ * lam * C + ‖Eg‖ + (Sβ - ∑ k ∈ range K, β k * θ k) / (1 - γ) := by
-        rw [e3]
-    _ ≤ _ := by gcongr
+  calc (qstar z - qK z) * ((1 - γ) * K) ≤
+      ‖q 0‖ + QK + γ * lam * C + ‖Eg‖ + (SX + Sβ) := by nlinarith [hQK z]
+    _ ≤ _ := by
+      rw [e3]
+      gcongr
 
 /-- **Last-policy loss bound for KL-regularized modified policy iteration from a positive policy,
 with at least one evaluation step or exact evaluation per update.** Let $M$ be a Markov decision
@@ -916,6 +673,15 @@ private lemma sup'_fin_two (f : Fin 2 → ℝ) :
   le_antisymm (Finset.sup'_le _ _ fun b _ => by fin_cases b <;> simp)
     (max_le (Finset.le_sup' f (Finset.mem_univ 0)) (Finset.le_sup' f (Finset.mem_univ 1)))
 
+-- For `γ < 1`, numbers that all equal `γ` times their average under a policy at a state vanish.
+private lemma eq_zero_of_eq_mul_sum {s : S} [Fintype A] {γ : ℝ} (hγ1 : γ < 1)
+    (π : StochasticPolicy S A) {v : A → ℝ} (h : ∀ b, v b = γ * ∑ b', π.prob s b' * v b') :
+    ∀ b, v b = 0 := by
+  generalize hu : ∑ b', π.prob s b' * v b' = u at h
+  simp only [h, ← Finset.sum_mul, π.sum_prob, one_mul] at hu ⊢
+  intro b
+  nlinarith
+
 -- One iteration of a run on the example with at least two evaluation steps: if the estimate
 -- vanishes at the absorbing state and the policy does not move there, the evaluation gives `0`
 -- there, `c / γ` at state `2`, `c - δ` for action `1` at state `1`, and `c` minus the discounted
@@ -927,39 +693,31 @@ private lemma example_step {c γ δ lam : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
       klRegularizedBellman (exampleMDP c γ δ) γ lam π' π yk = yk) :
     (∀ b, yk (3, b) = 0) ∧ (∀ b, yk (2, b) = c / γ) ∧ yk (1, 1) = c - δ ∧
       yk (1, 0) = c - γ * lam * ∑ b, π'.prob 2 b * Real.log (π'.prob 2 b / π.prob 2 b) := by
-  set G := klRegularizedBellman (exampleMDP c γ δ) γ lam π' π with hG
-  set κ2 := ∑ b, π'.prob 2 b * Real.log (π'.prob 2 b / π.prob 2 b) with hκ2
   have hkl3 : ∑ b, π'.prob 3 b * Real.log (π'.prob 3 b / π.prob 3 b) = 0 := by
     refine Finset.sum_eq_zero fun b _ => ?_
     rw [hπ3 b]
-    rcases eq_or_ne (π.prob 3 b) 0 with h | h
-    · simp [h]
-    · simp [div_self h]
-  have hexp3 : ∀ f : Fin 4 × Fin 2 → ℝ, (∀ b, f (3, b) = 0) → π'.expect f 3 = 0 :=
-    fun f hf => by simp [StochasticPolicy.expect, hf]
-  have hexp2 : ∀ f : Fin 4 × Fin 2 → ℝ, (∀ b, f (2, b) = c / γ) → π'.expect f 2 = c / γ :=
-    fun f hf => by
-      simp only [StochasticPolicy.expect, hf, ← Finset.sum_mul, π'.sum_prob, one_mul]
+    by_cases h : π.prob 3 b = 0 <;> simp [h]
+  set G := klRegularizedBellman (exampleMDP c γ δ) γ lam π' π with hG
   -- one application of the operator
   have hP : ∀ f : Fin 4 × Fin 2 → ℝ, (∀ b, f (3, b) = 0) →
       (∀ b, G f (3, b) = 0) ∧ (∀ b, G f (2, b) = c / γ) ∧ G f (1, 1) = c - δ ∧
-        ((∀ b, f (2, b) = c / γ) → G f (1, 0) = c - γ * lam * κ2) := by
+        ((∀ b, f (2, b) = c / γ) → G f (1, 0) =
+          c - γ * lam * ∑ b, π'.prob 2 b * Real.log (π'.prob 2 b / π.prob 2 b)) := by
     intro f hf
-    have e3 := hexp3 f hf
+    have e3 : π'.expect f 3 = 0 := by simp [StochasticPolicy.expect, hf]
     refine ⟨fun b => ?_, fun b => ?_, ?_, fun hf2 => ?_⟩
-    · rw [hG, example_T]
-      simp [exampleNext, exampleReward, e3, hkl3]
-    · rw [hG, example_T]
-      simp [exampleNext, exampleReward, e3, hkl3]
-    · rw [hG, example_T]
-      simp [exampleNext, exampleReward, e3, hkl3]
-    · rw [hG, example_T]
-      simp only [exampleNext, exampleReward]
-      norm_num
-      rw [hexp2 f hf2, hκ2, Fin.sum_univ_two]
+    on_goal 4 =>
+      have e2 : π'.expect f 2 = c / γ := by
+        simp only [StochasticPolicy.expect, hf2, ← Finset.sum_mul, π'.sum_prob, one_mul]
+      rw [hG, example_T, show exampleNext 1 0 = 2 from rfl, e2,
+        show exampleReward c γ δ 1 0 = 0 by simp [exampleReward]]
       field_simp
+      ring
+    all_goals
+      rw [hG, example_T]
+      simp [exampleNext, exampleReward, e3, hkl3]
   rcases hy with ⟨m, hm, rfl⟩ | hfix
-  · obtain ⟨n, rfl⟩ : ∃ n, m = n + 2 := ⟨m - 2, by omega⟩
+  · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
     have h3 : ∀ j, ∀ b, (G^[j] qk) (3, b) = 0 := by
       intro j
       induction j with
@@ -968,31 +726,17 @@ private lemma example_step {c γ δ lam : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
         rw [Function.iterate_succ_apply']
         exact (hP _ ih).1
     have h1 := hP _ (h3 (n + 1))
-    have h0 := hP _ (h3 n)
     rw [Function.iterate_succ_apply' G (n + 1)]
-    exact ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2 (by rw [Function.iterate_succ_apply']; exact h0.2.1)⟩
+    exact ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2 (Function.iterate_succ_apply' G n qk ▸
+      (hP _ (h3 n)).2.1)⟩
   · -- the fixed point vanishes at the absorbing state
-    have hfix' : G yk = yk := hfix
-    set u := π'.expect yk 3 with hu
-    have h3 : ∀ b, yk (3, b) = γ * u := fun b => by
-      conv_lhs => rw [← hfix']
+    have h3 : ∀ b, yk (3, b) = γ * π'.expect yk 3 := fun b => by
+      conv_lhs => rw [← hfix]
       rw [hG, example_T]
-      simp [exampleNext, exampleReward, hkl3, hu]
-    have hu0 : u = 0 := by
-      have e2 : π'.expect yk 3 = ∑ b, π'.prob 3 b * (γ * u) := by
-        change ∑ b, π'.prob 3 b * yk (3, b) = _
-        exact Finset.sum_congr rfl fun b _ => by rw [h3 b]
-      have e : u = γ * u := by
-        calc u = π'.expect yk 3 := hu
-          _ = ∑ b, π'.prob 3 b * (γ * u) := e2
-          _ = γ * u := by rw [← Finset.sum_mul, π'.sum_prob, one_mul]
-      have : (1 - γ) * u = 0 := by linarith
-      rcases mul_eq_zero.mp this with h | h
-      · linarith
-      · exact h
-    have hy3 : ∀ b, yk (3, b) = 0 := fun b => by rw [h3, hu0, mul_zero]
+      simp [exampleNext, exampleReward, hkl3]
+    have hy3 := eq_zero_of_eq_mul_sum hγ1 π' h3
     obtain ⟨_, h2, h11, h10⟩ := hP yk hy3
-    rw [hfix'] at h2 h11 h10
+    rw [show G yk = yk from hfix] at h2 h11 h10
     exact ⟨hy3, h2, h11, h10 h2⟩
 
 /-- **With two or more evaluation steps the average of the errors does not control the loss.**
@@ -1077,7 +821,7 @@ theorem kl_modified_policy_iteration_average_error_insufficient {γ lam c p δ :
   intro q y π h0 hπ0 hπ hq hy
   -- every policy of the run is positive
   have hpos : ∀ k i b, 0 < (π k).prob i b :=
-    policy_pos q π (fun i b => by rw [hπ0]; norm_num) hπ
+    policy_pos hlam q π (fun i b => by rw [hπ0]; norm_num) hπ
   have h01 : ∀ k i, (π k).prob i 1 = 1 - (π k).prob i 0 := fun k i => by
     have := (π k).sum_prob i
     rw [Fin.sum_univ_two] at this
@@ -1157,7 +901,7 @@ theorem kl_modified_policy_iteration_average_error_insufficient {γ lam c p δ :
     rw [hκexpr, h1, hπ0]
     norm_num
   have hκnn : ∀ k, 0 ≤ κ k := fun k =>
-    kl_nonneg (π (k + 1)) (π k) 2 (hpos (k + 1) 2) (hpos k 2)
+    kl_nonneg (π (k + 1)) (π k) 2 (hpos k 2)
   have hsum2 := kl_two_sum (c := c) (lam := lam) hp
   have hκpair : ∀ k, 1 ≤ k → γ * lam * (κ k + κ (k + 1)) = 4 * δ := by
     intro k hk
@@ -1271,19 +1015,11 @@ theorem kl_modified_policy_iteration_average_error_insufficient {γ lam c p δ :
   have hr10 : exampleReward c γ δ 1 0 = 0 := by simp [exampleReward]
   have hr11 : exampleReward c γ δ 1 1 = c - δ := by simp [exampleReward]
   have hQ3 : ∀ b, Q (3, b) = 0 := by
-    set m := max (Q (3, 0)) (Q (3, 1)) with hm
-    have h3 : ∀ b, Q (3, b) = γ * m := fun b => by
+    have h3 : ∀ b, Q (3, b) = γ * max (Q (3, 0)) (Q (3, 1)) := fun b => by
       rw [hQ 3 b, hn3, hr3, zero_add]
-    have hm0 : m = 0 := by
-      have e : m = γ * m := by
-        conv_lhs => rw [hm]
-        rw [h3 0, h3 1, max_self]
-      have : (1 - γ) * m = 0 := by linarith
-      rcases mul_eq_zero.mp this with h | h
-      · linarith
-      · exact h
-    intro b
-    rw [h3 b, hm0, mul_zero]
+    have hm : max (Q (3, 0)) (Q (3, 1)) = 0 := by
+      rcases max_choice (Q (3, 0)) (Q (3, 1)) with h | h <;> nlinarith [h3 0, h3 1]
+    exact fun b => by rw [h3 b, hm, mul_zero]
   have hQ2 : ∀ b, Q (2, b) = c / γ := fun b => by
     rw [hQ 2 b, hn2, hr2, hQ3, hQ3, max_self, mul_zero, add_zero]
   have hQ00 : Q (0, 0) = γ * c := by
@@ -1309,21 +1045,8 @@ theorem kl_modified_policy_iteration_average_error_insufficient {γ lam c p δ :
   have hloss : ∀ k, Q (0, 0) - stochQValue hM hγ0.le hγ1 (π k) 0 0 =
       γ * δ * (1 - (π k).prob 1 0) := by
     intro k
-    have hV3 : ∀ b, stochQValue hM hγ0.le hγ1 (π k) 3 b = 0 := by
-      set u := ∑ b', (π k).prob 3 b' * stochQValue hM hγ0.le hγ1 (π k) 3 b' with hu
-      have h3 : ∀ b, stochQValue hM hγ0.le hγ1 (π k) 3 b = γ * u := fun b => by
-        rw [hV k 3 b, hn3, hr3, zero_add]
-      have hu0 : u = 0 := by
-        have e : u = γ * u := by
-          calc u = ∑ b', (π k).prob 3 b' * (γ * u) := Finset.sum_congr rfl fun b' _ => by
-                rw [h3 b']
-            _ = γ * u := by rw [← Finset.sum_mul, (π k).sum_prob, one_mul]
-        have : (1 - γ) * u = 0 := by linarith
-        rcases mul_eq_zero.mp this with h | h
-        · linarith
-        · exact h
-      intro b
-      rw [h3 b, hu0, mul_zero]
+    have hV3 : ∀ b, stochQValue hM hγ0.le hγ1 (π k) 3 b = 0 :=
+      eq_zero_of_eq_mul_sum hγ1 (π k) (s := 3) fun b => by rw [hV k 3 b, hn3, hr3, zero_add]
     have hV2 : ∀ b, stochQValue hM hγ0.le hγ1 (π k) 2 b = c / γ := fun b => by
       rw [hV k 2 b, hn2, hr2]
       simp [hV3]
