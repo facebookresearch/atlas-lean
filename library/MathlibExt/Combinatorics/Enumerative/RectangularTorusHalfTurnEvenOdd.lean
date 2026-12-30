@@ -25,10 +25,7 @@ opposite parity.
 * Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
   Journal of Integer Sequences 27 (2024), Article 24.6.1, Lemma 25 (pp. 16–17) and Theorem 35,
   equation (32c) (p. 23). <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
-* The cardinality argument adapts `fixedTilingCount_shiftedHalfTurn` in
-  `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven` and the representative-count and
-  distinct-root arguments in `fixedTilingCount_torusHalfTurn` and
-  `card_reflection_shift_solutions_even` in
+* The distinct-root argument adapts `card_reflection_shift_solutions_even` in
   `MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven`
   (<https://github.com/facebookresearch/atlas-lean/pull/13633>).
 -/
@@ -83,52 +80,17 @@ private theorem card_shiftedHalfTurn_fixed_even_odd (n m : ℕ) [NeZero n] [NeZe
 
 private theorem fixedTilingCount_shiftedHalfTurn_even_odd {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (hn : Even n) (hm : Odd m) (a : ZMod n) (b : ZMod m)
-    (σ : Equiv.Perm T) (hσ : Function.Involutive σ) :
+    (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
     fixedTilingCount (fun c => cellR2 n m (c.1 + a, c.2 + b)) σ =
       if Odd a.val then Fintype.card T ^ (n * m / 2 - 1) * tileFixedCount σ 1 ^ 2
       else Fintype.card T ^ (n * m / 2) := by
-  classical
-  let α := ZMod n × ZMod m
-  let φ (c : α) := cellR2 n m (c.1 + a, c.2 + b)
-  have hφ : Function.Involutive φ := fun c => Prod.ext
-    (by dsimp [φ, cellR2]; ring) (by dsimp [φ, cellR2]; ring)
-  let label := Fintype.equivFin α
-  let p (c : α) : Prop := label c < label (φ c)
-  let q (c : α) : Prop := label (φ c) < label c
-  have hfixed (c) (h : φ c = c) : ¬p c := by simp [p, h]
-  have hflip (c) (h : φ c ≠ c) : p (φ c) ↔ ¬p c := by
-    simp only [p, hφ c, not_lt]
-    exact lt_iff_le_and_ne.trans (and_iff_left fun he => h (label.injective he))
-  -- The half-turn pairs the two halves of the nonfixed cells.
-  have hq : Fintype.card (Subtype q) = Fintype.card (Subtype p) :=
-    Fintype.card_congr ((hφ.toPerm φ).subtypeEquiv fun c => by
-      change label (φ c) < label c ↔ label (φ c) < label (φ (φ c))
-      rw [hφ c])
-  have hpq : Disjoint p q := fun _ hp hq c hc => (lt_asymm (hp c hc) (hq c hc)).elim
-  let e : {c // φ c ≠ c} ≃ {c // p c ∨ q c} := Equiv.subtypeEquivRight fun c => by
-    dsimp [p, q]
-    rw [or_comm, ← ne_iff_lt_or_gt]
-    exact not_congr label.injective.eq_iff.symm
-  have hcard := Fintype.card_subtype_compl (fun c => φ c = c)
-  rw [Fintype.card_congr e, Fintype.card_subtype_or_disjoint p q hpq, hq] at hcard
-  have hα : Fintype.card α = n * m := by simp [α, Fintype.card_prod, ZMod.card]
-  have hreps : Fintype.card (Subtype p) = (n * m - Fintype.card {c // φ c = c}) / 2 := by
-    calc
-      Fintype.card (Subtype p) = (Fintype.card α - Fintype.card {c // φ c = c}) / 2 := by
-        rw [← hcard, ← two_mul]
-        simp
-      _ = _ := congrArg (fun k => (k - Fintype.card {c // φ c = c}) / 2) hα
-  have htile : Fintype.card {d : T // σ d = d} = tileFixedCount σ 1 := by
-    rw [tileFixedCount]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun d => by rw [pow_one])
-  have hcell : Fintype.card {c // φ c = c} = if Odd a.val then 2 else 0 :=
-    card_shiftedHalfTurn_fixed_even_odd n m hn hm a b
-  change fixedTilingCount φ σ = _
-  rw [fixedTilingCount, Fintype.card_congr (fixedTilingsEquiv φ hφ p hfixed hflip σ hσ),
-    Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hreps, htile, hcell]
-  by_cases ha : Odd a.val
-  · simp only [ite_eq_left ha, show (n * m - 2) / 2 = n * m / 2 - 1 by omega]
-  · simp only [ite_eq_right ha, Nat.sub_zero, pow_zero, mul_one]
+  have hφ : Function.Involutive fun c : ZMod n × ZMod m => cellR2 n m (c.1 + a, c.2 + b) :=
+    fun c => Prod.ext (by dsimp [cellR2]; ring) (by dsimp [cellR2]; ring)
+  rw [fixedTilingCount_of_involution _ hφ σ hσ, card_shiftedHalfTurn_fixed_even_odd n m hn hm a b,
+    Fintype.card_prod, ZMod.card, ZMod.card]
+  split_ifs
+  · rw [show (n * m - 2) / 2 = n * m / 2 - 1 by omega]
+  · rw [Nat.sub_zero, pow_zero, mul_one]
 
 /-- **Half-turn fixed points on the rectangular torus, $n$ even and $m$ odd.** Let $T$ be a
 finite set of tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, $n$ a positive
@@ -148,7 +110,6 @@ public theorem rectangularTorus_r2_even_odd {T : Type*} [Fintype T] [DecidableEq
     2 * torusShiftSum n m (cellR2 n m) σ =
       n * m * (Fintype.card T ^ (n * m / 2) +
         Fintype.card T ^ (n * m / 2 - 1) * tileFixedCount σ 1 ^ 2) := by
-  have htiles : Function.Involutive σ := fun t => by simpa [sq] using DFunLike.congr_fun hσ t
   let A := Fintype.card T ^ (n * m / 2)
   let B := Fintype.card T ^ (n * m / 2 - 1) * tileFixedCount σ 1 ^ 2
   let f (a : ZMod n) := if Odd a.val then B else A
@@ -159,7 +120,7 @@ public theorem rectangularTorus_r2_even_odd {T : Type*} [Fintype T] [DecidableEq
       Nat.mod_mod_of_dvd _ (even_iff_two_dvd.mp hn)]
     omega
   rw [torusShiftSum]
-  simp_rw [fixedTilingCount_shiftedHalfTurn_even_odd n m hn hm _ _ σ htiles]
+  simp_rw [fixedTilingCount_shiftedHalfTurn_even_odd n m hn hm _ _ σ hσ]
   change 2 * (∑ a : ZMod n, ∑ _b : ZMod m, f a) = n * m * (A + B)
   simp only [Finset.sum_const, Finset.card_univ, ZMod.card, Nat.nsmul_eq_mul]
   have hsum : (∑ a : ZMod n, m * f (a + 1)) = ∑ a : ZMod n, m * f a :=
