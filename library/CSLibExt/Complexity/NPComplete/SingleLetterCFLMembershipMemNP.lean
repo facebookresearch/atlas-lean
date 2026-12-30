@@ -10,14 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SingleLetterCFLMembershipDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquationsNonnegativeIntegerSolutionLinearEquationsMemNP
 import CSLibExt.Computability.Complexity.CookLevin.SATComplete
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.LevinReduction
+import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.Preimage
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Languages.ContextFree.Yields
 
 /-!
@@ -420,264 +420,99 @@ private theorem exists_accepted {i : SingleLetterCFLMembershipInstance}
     exact Finset.sum_congr (Finset.ext fun r => by simp [hm]) fun _ _ => rfl
   rwa [hu, ← Multiset.coe_replicate]
 
-/-! ### Polynomial-time checks on encoded data -/
-
-open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding
-
-section Checks
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-open scoped Classical in
-/-- The property `P` of encoded data is decided in polynomial time. -/
-private def Checkable (P : α → Prop) : Prop := PolyRaw fun a => decide (P a)
-
-private theorem Checkable.congr {P Q : α → Prop} (hP : Checkable P) (h : ∀ a, P a ↔ Q a) :
-    Checkable Q :=
-  PolyRaw.congr hP fun a => decide_eq_decide.mpr (h a)
-
-private theorem Checkable.not {P : α → Prop} (hP : Checkable P) : Checkable fun a => ¬P a :=
-  (PolyRaw.boolOp (fun b _ => !b) hP hP).congr fun a => by simp
-
-private theorem Checkable.and {P Q : α → Prop} (hP : Checkable P) (hQ : Checkable Q) :
-    Checkable fun a => P a ∧ Q a :=
-  (PolyRaw.boolOp Bool.and hP hQ).congr fun a => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem Checkable.or {P Q : α → Prop} (hP : Checkable P) (hQ : Checkable Q) :
-    Checkable fun a => P a ∨ Q a :=
-  (PolyRaw.boolOp Bool.or hP hQ).congr fun a => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem Checkable.ite {P : α → Prop} [DecidablePred P] (hP : Checkable P) {f g : α → β}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw fun a => if P a then f a else g a :=
-  (PolyRaw.ite hP hf hg).congr fun a => by simp
-
-private theorem checkable_lt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a < g a :=
-  ((hf.pair hg).comp PolyRaw.natLt).congr fun a => by simp
-
-private theorem checkable_eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a = g a :=
-  ((hf.pair hg).comp PolyRaw.natEq).congr fun a => by simp
-
-private theorem checkable_sym_eq {f g : α → Sym} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checkable fun a => f a = g a := by
-  have h : Checkable fun a => (f a).1 = (g a).1 :=
-    (PolyRaw.boolOp (· == ·) (hf.comp PolyRaw.fst) (hg.comp PolyRaw.fst)).congr fun a =>
-      Bool.eq_iff_iff.mpr (by simp)
-  exact (h.and (checkable_eq (hf.comp PolyRaw.snd) (hg.comp PolyRaw.snd))).congr fun a =>
-    Prod.ext_iff.symm
-
-private theorem checkable_forall {l : α → List β} {P : α → β → Prop} (hl : PolyRaw l)
-    (hP : Checkable fun z : α × β => P z.1 z.2) : Checkable fun a => ∀ b ∈ l a, P a b := by
-  classical
-  -- List a mark for each failure and test that there is none.
-  refine (checkable_eq ((PolyRaw.listFlatMap (f := fun a b => if P a b then [] else [true]) hl
-    (hP.ite .nil (.const [true]))).comp PolyRaw.length) (.const 0)).congr fun a => ?_
-  rw [List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp
-
-private theorem checkable_exists {l : α → List β} {P : α → β → Prop} (hl : PolyRaw l)
-    (hP : Checkable fun z : α × β => P z.1 z.2) : Checkable fun a => ∃ b ∈ l a, P a b :=
-  (checkable_forall (P := fun a b => ¬P a b) hl hP.not).not.congr fun a => by simp
-
-private theorem checkable_mem {f : α → Sym} {l : α → List Sym} (hf : PolyRaw f)
-    (hl : PolyRaw l) : Checkable fun a => f a ∈ l a :=
-  (checkable_exists (P := fun a s => f a = s) hl
-    (checkable_sym_eq (PolyRaw.fst.comp hf) PolyRaw.snd)).congr fun a => by simp
-
-private theorem polyCount {f : α → Sym} {l : α → List Sym} (hf : PolyRaw f) (hl : PolyRaw l) :
-    PolyRaw fun a => Multiset.count (f a) (l a) := by
-  -- List a mark for each occurrence and count the marks.
-  refine ((PolyRaw.listFlatMap (f := fun a s => if f a = s then [true] else []) hl
-    ((checkable_sym_eq (PolyRaw.fst.comp hf) PolyRaw.snd).ite (.const [true]) .nil)).comp
-      PolyRaw.length).congr fun a => ?_
-  induction l a with
-  | nil => rfl
-  | cons s l ih =>
-    rw [← Multiset.cons_coe, Multiset.count_cons, ← ih, List.flatMap_cons, List.length_append]
-    split <;> simp [Nat.add_comm]
-
-private theorem polyLhs : PolyRaw lhs := (PolyRaw.const false).pair PolyRaw.fst
-
-private theorem polyEquations {S K : α → ℕ} {e : α → List Production} (hS : PolyRaw S)
-    (hK : PolyRaw K) (he : PolyRaw e) : PolyRaw fun a => equations (S a) (K a) (e a) := by
-  have hS' : PolyRaw fun a => ((false, S a) : Sym) := (PolyRaw.const false).pair hS
-  have he' : PolyRaw fun z : α × Sym => e z.1 := PolyRaw.fst.comp he
-  have hs : PolyRaw fun z : (α × Sym) × Production => z.1.2 := PolyRaw.fst.comp PolyRaw.snd
-  have hc := (polyCount hs (PolyRaw.snd.comp PolyRaw.snd)).pair
-    (polyCount hs (PolyRaw.snd.comp polyLhs).singleton)
-  have hb := PolyRaw.natAdd ((checkable_sym_eq PolyRaw.snd (.const (true, 0))).ite
-      (PolyRaw.fst.comp hK) (.const 0))
-    (polyCount PolyRaw.snd (PolyRaw.listMap (f := fun _ => lhs) he' (PolyRaw.snd.comp polyLhs)))
-  have hb' := polyCount PolyRaw.snd ((PolyRaw.fst.comp hS').cons
-    (PolyRaw.listFlatMap (f := fun _ => Prod.snd) he' (PolyRaw.snd.comp PolyRaw.snd)))
-  have hrow : PolyRaw fun z : α × Sym => equation (S z.1) (K z.1) (e z.1) z.2 :=
-    (PolyRaw.listMap (f := fun (z : α × Sym) (r : Production) =>
-      (Multiset.count z.2 r.2, Multiset.count z.2 [lhs r])) he' hc).pair (hb.pair hb')
-  exact (he.comp PolyRaw.length).pair (PolyRaw.listMap (f := fun a => equation (S a) (K a) (e a))
-    (.cons (.const (true, 0)) (.cons hS' (PolyRaw.listFlatMap (f := fun _ r => lhs r :: r.2) he
-      ((PolyRaw.snd.comp polyLhs).cons (PolyRaw.snd.comp PolyRaw.snd))))) hrow)
-
-private theorem checkable_ordered {u : α → List Sym} {e : α → List (Production × ℕ)}
-    (hu : PolyRaw u) (he : PolyRaw e) : Checkable fun a => Ordered (u a) (e a) := by
-  have hl : PolyRaw fun z : α × Production × ℕ => lhs z.2.1 :=
-    (PolyRaw.snd.comp PolyRaw.fst).comp polyLhs
-  exact checkable_forall he ((checkable_mem hl (PolyRaw.fst.comp hu)).or
-    (checkable_exists (PolyRaw.fst.comp he) ((checkable_lt (PolyRaw.snd.comp PolyRaw.snd)
-      ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd)).and
-        (checkable_mem (PolyRaw.fst.comp hl) ((PolyRaw.snd.comp PolyRaw.fst).comp PolyRaw.snd)))))
-
-end Checks
-
-private theorem checkable_wellFormed : Checkable WellFormed := by
-  have hg : PolyRaw fun i : SingleLetterCFLMembershipInstance => i.1 := PolyRaw.fst
-  have hn := hg.comp PolyRaw.fst
-  have hs : Checkable fun z : (SingleLetterCFLMembershipInstance × Production) × Sym =>
-      if z.2.1 then z.2.2 < 1 else z.2.2 < z.1.1.1.1 := by
-    have hx : PolyRaw fun z : (SingleLetterCFLMembershipInstance × Production) × Sym => z.2.2 :=
-      PolyRaw.snd.comp PolyRaw.snd
-    refine (PolyRaw.ite (PolyRaw.snd.comp PolyRaw.fst) (checkable_lt hx (.const 1))
-      (checkable_lt hx ((PolyRaw.fst.comp PolyRaw.fst).comp hn))).congr fun z => ?_
-    split <;> simp_all
-  exact ((checkable_lt ((hg.comp PolyRaw.snd).comp PolyRaw.fst) hn).and
-    (checkable_forall ((hg.comp PolyRaw.snd).comp PolyRaw.snd)
-      ((checkable_lt (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp hn)).and
-        (checkable_forall (PolyRaw.snd.comp PolyRaw.snd) hs)))).and
-    (checkable_lt (.const 0) PolyRaw.snd)
-
 /-! ### Membership in NP -/
 
-open scoped Classical in
-/-- The equations for an instance and positions of productions, as a bit string. If the instance is
-malformed or the productions are not ordered, this is a string that encodes no equations. -/
-private noncomputable def toEquations (z : SingleLetterCFLMembershipInstance × List ℕ) :
-    List Bool :=
-  let e := chosen z.1.1.2.2 z.2
-  if WellFormed z.1 ∧ Ordered [(false, z.1.1.2.1)] e.zipIdx then
-    bitEncode (equations z.1.1.2.1 z.1.2 e)
-  else [true]
+open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
 
-private theorem polyToEquations : PolyRaw toEquations := by
-  classical
-  have hg : PolyRaw fun z : SingleLetterCFLMembershipInstance × List ℕ => z.1.1 :=
-    PolyRaw.fst.comp PolyRaw.fst
-  have hS := (hg.comp PolyRaw.snd).comp PolyRaw.fst
-  have he : PolyRaw fun z : SingleLetterCFLMembershipInstance × List ℕ =>
-      chosen z.1.1.2.2 z.2 :=
-    PolyRaw.listFlatMap (α := SingleLetterCFLMembershipInstance × List ℕ)
-      (f := fun z j => (z.1.1.2.2.drop j).take 1) PolyRaw.snd
-      (((PolyRaw.fst.comp ((hg.comp PolyRaw.snd).comp PolyRaw.snd)).pair PolyRaw.snd).comp
-        PolyRaw.dropTakeOne)
-  have henc : PolyRaw fun c : NonnegativeIntegerSolutionLinearEquationsInstance => bitEncode c :=
-    ⟨bitEncode, polyEncode, fun _ => rfl⟩
-  have hw : Checkable fun z : SingleLetterCFLMembershipInstance × List ℕ => WellFormed z.1 :=
-    PolyRaw.fst.comp checkable_wellFormed
-  exact ((hw.and (checkable_ordered ((PolyRaw.const false).pair hS).singleton
-    (he.comp PolyRaw.zipIdx))).ite ((polyEquations hS (PolyRaw.fst.comp PolyRaw.snd) he).comp henc)
-      (.const [true])).congr fun z => by simp [toEquations]
+/-- The map from an instance and positions of productions to the equations of the productions there
+is raw polynomial-time. -/
+private theorem polyEquations : PolyRaw fun z : SingleLetterCFLMembershipInstance × List ℕ =>
+    equations z.1.1.2.1 z.1.2 (chosen z.1.1.2.2 z.2) := by
+  unfold equations equation chosen
+  simp only [Multiset.coe_count, List.count_eq_length_filter, beq_eq_decide]
+  fun_prop
 
-private theorem equationsDec_undecodable :
-    nonnegativeIntegerSolutionLinearEquationsDec [true] = false := rfl
+/-- Some raw polynomial-time test accepts an instance and positions of productions exactly when the
+instance is well-formed and the productions there are ordered from its start symbol. -/
+private theorem exists_test : ∃ T : SingleLetterCFLMembershipInstance × List ℕ → Bool,
+    PolyRaw T ∧ ∀ i I, T (i, I) = true ↔
+      WellFormed i ∧ Ordered [(false, i.1.2.1)] (chosen i.1.2.2 I).zipIdx := by
+  refine ⟨fun z => let e := (chosen z.1.1.2.2 z.2).zipIdx
+    decide (z.1.1.2.1 < z.1.1.1) && (z.1.1.2.2.all fun r => decide (r.1 < z.1.1.1) &&
+      r.2.all fun s => decide (s.2 < if s.1 then 1 else z.1.1.1)) && decide (0 < z.1.2) &&
+        e.all fun p => decide (lhs p.1 = (false, z.1.1.2.1)) ||
+          e.any fun q => decide (q.2 < p.2) && decide (lhs p.1 ∈ q.1.2),
+    by unfold chosen; fun_prop, fun i I => ?_⟩
+  have hs (s : Sym) (n : ℕ) :
+      (s.2 < if s.1 then 1 else n) ↔ if s.1 then s.2 < 1 else s.2 < n := by split <;> rfl
+  simp [WellFormed, QuasiRealTimeLanguageMembership.GrammarWellFormed, Ordered, hs, and_assoc]
 
-private theorem equationsDec_toEquations {i : SingleLetterCFLMembershipInstance} {I : List ℕ} :
-    nonnegativeIntegerSolutionLinearEquationsDec (toEquations (i, I)) = true ↔
-      WellFormed i ∧ Accepted i I := by
-  have hw (S K : ℕ) (e : List Production) :
-      NonnegativeIntegerSolutionLinearEquations.WellFormed (equations S K e) := by
-    simp only [NonnegativeIntegerSolutionLinearEquations.WellFormed, equations, equation,
-      List.forall_mem_map, List.length_map, implies_true]
-  rw [toEquations, Accepted, ← and_assoc]
-  split
-  · rename_i h
-    simp [nonnegativeIntegerSolutionLinearEquationsDec, hw, h]
-  · rename_i h
-    simp [equationsDec_undecodable, h]
-
-open Cslib.CookLevin (satVerifier satVerifier_verifies) in
+open Cslib.CookLevin (satDec satVerifier satVerifier_verifies) in
 open FrameLoop StreamScan in
-/-- **NP is closed under guessing.** Let `L` be in NP. If `x` is in `D` whenever `L` holds of `x`
-paired with some string, and for each `x` in `D` there is such a string of polynomial length, then
-`D` is in NP. -/
-private theorem mem_NP_of_guess {D L : DecisionProblem} (hL : L ∈ NP) (q : Polynomial ℕ)
-    (hsound : ∀ x y, L (delimit x ++ y) = true → D x = true)
-    (hcomplete : ∀ x, D x = true →
-      ∃ y, y.length ≤ q.eval x.length ∧ L (delimit x ++ y) = true) : D ∈ NP := by
-  -- Reduce `L` to SAT, whose verifier is sound for certificates of any length.
-  obtain ⟨g, hg, hred⟩ := cook_levin_SAT_np_complete.2 L hL
-  obtain ⟨p, hp⟩ := hg.length_bound
-  refine ⟨2 * q + 1 + p.comp (2 * Polynomial.X + 1 + q), fun z =>
-    (satVerifier (g (delimit z.1 ++ firstFrame z.2), afterFrame z.2)).ret, ?_,
-    fun x => ⟨fun hx => ?_, fun ⟨w, _, hw⟩ => hsound x (firstFrame w) ?_⟩⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hw := polyAfterFrame.comp hu
-    refine polyFromRaw
-      ((polyPair ((polyPack (polyFirstFrame.comp hu) (hw.comp polyFirstFrame)).comp hg)
-        (hw.comp polyAfterFrame)).comp
-          Cslib.Complexity.SatVerifier.Machine.isPolyTime_satVerifier) fun z => ?_
-    simp [PolyRaw.encode_prod, unframeBits_encode]
-  · obtain ⟨y, hy, h⟩ := hcomplete x hx
-    obtain ⟨u, hu, hv⟩ := (satVerifier_verifies _).mp (hred _ ▸ h)
-    refine ⟨delimit y ++ u, ?_, by simpa using hv⟩
-    have h₁ := hp (delimit x ++ y)
-    have h₂ := MetaMathlibExt.TM2Composition.eval_mono p (show (delimit x ++ y).length ≤
-      2 * x.length + 1 + q.eval x.length by simp only [List.length_append, length_delimit]; omega)
-    simp only [Polynomial.eval_X] at hu
-    simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_comp, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
-    omega
-  · rw [hred, ← Cslib.Complexity.language_satRel]
-    exact Cslib.SearchProblemsWanted.SearchRel.language_eq_true_iff.mpr ⟨_, hw⟩
-
-open FrameLoop in
 /-- **SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem singleLetterCFLMembership_mem_NP :
     singleLetterCFLMembershipDec ∈ Cslib.Complexity.NP := by
-  have hc : PolyCanonical (SingleLetterCFLMembershipInstance × List ℕ) :=
-    polyCanonical_prod (polyCanonical_prod (polyCanonical_prod polyCanonical_nat
-      (polyCanonical_prod polyCanonical_nat (polyCanonical_list (polyCanonical_prod
-        polyCanonical_nat (polyCanonical_list (polyCanonical_prod polyCanonical_bool
-          polyCanonical_nat)))))) polyCanonical_nat) (polyCanonical_list polyCanonical_nat)
-  have hd : PolyDecodable (SingleLetterCFLMembershipInstance × List ℕ) :=
-    polyDecodable_prod (polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod
-        polyDecodable_nat (polyDecodable_list (polyDecodable_prod polyDecodable_bool
-          polyDecodable_nat)))))) polyDecodable_nat) (polyDecodable_list polyDecodable_nat)
-  refine mem_NP_of_guess (comp_mem_NP
+  have hc := polyCanonical_prod (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
+    polyCanonical_nat (polyCanonical_list (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_bool polyCanonical_nat))))))
+        polyCanonical_nat
+  have hd := polyDecodable_prod (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+    polyDecodable_nat (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_bool polyDecodable_nat))))))
+        polyDecodable_nat
+  -- Reduce the equations to SAT, whose verifier is sound for certificates of any length.
+  obtain ⟨g, hg, hred⟩ := cook_levin_SAT_np_complete.2 _
     NonnegativeIntegerSolutionLinearEquations.nonnegativeIntegerSolutionLinearEquations_mem_NP
-    (PolyRaw.decodeElim hc hd polyToEquations [true])) (Polynomial.X * (2 * Polynomial.X + 1))
-    (fun x y h => ?_) fun x hx => ?_
-  · rw [Function.comp_apply, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some] at h
-    cases hi : bitDecode (α := SingleLetterCFLMembershipInstance) x with
-    | none => simp [hi, equationsDec_undecodable] at h
-    | some i =>
-      cases hI : bitDecode (α := List ℕ) y with
-      | none => simp [hi, hI, equationsDec_undecodable] at h
-      | some I =>
-        rw [hi, hI] at h
-        obtain ⟨hw, ha⟩ := equationsDec_toEquations.mp h
-        simpa [singleLetterCFLMembershipDec, hi] using ⟨hw, feasible_of_accepted ha⟩
-  · cases hi : bitDecode (α := SingleLetterCFLMembershipInstance) x with
-    | none => simp [singleLetterCFLMembershipDec, hi] at hx
-    | some i =>
-      simp only [singleLetterCFLMembershipDec, hi, decide_eq_true_eq] at hx
-      obtain ⟨I, h₁, h₂, ha⟩ := exists_accepted hx.2
-      refine ⟨bitEncode I, (bounded_nat_list_encode_length_le I _ h₁ h₂).trans ?_, ?_⟩
-      · obtain ⟨⟨n, S, P⟩, K⟩ := i
-        obtain ⟨g, r, rfl, hg, -⟩ := decoded_pair_parts hi
-        obtain ⟨m, s, rfl, -, hs⟩ := decoded_pair_parts hg
-        have hP : P.length ≤ (delimit (delimit m ++ s) ++ r).length := by
-          have := decoded_snd_list_length_le hs
-          simp only [List.length_append, length_delimit]
-          omega
-        simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X,
-          Polynomial.eval_one, Polynomial.eval_ofNat]
-        gcongr
-      · rw [Function.comp_apply, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-          undelimit_delimit, Option.bind_some, hi, bitDecode_bitEncode]
-        exact equationsDec_toEquations.mpr ⟨hx.1, ha⟩
+  have hsat (S K : ℕ) (e : List Production) : satDec (g (bitEncode (equations S K e))) = true ↔
+      NonnegativeIntegerSolutionLinearEquationsFeasible (equations S K e) := by
+    have hw : NonnegativeIntegerSolutionLinearEquations.WellFormed (equations S K e) := by
+      simp only [NonnegativeIntegerSolutionLinearEquations.WellFormed, equations, equation,
+        List.forall_mem_map, List.length_map, implies_true]
+    simp [← hred, nonnegativeIntegerSolutionLinearEquationsDec, hw]
+  have hv : PolyRaw fun c : NonnegativeIntegerSolutionLinearEquationsInstance × List Bool =>
+      (satVerifier (g (bitEncode c.1), c.2)).ret :=
+    ⟨fun s => [(satVerifier (g (firstFrame s), unframeBits (afterFrame s))).ret],
+      polyBit ((polyPair (polyFirstFrame.comp hg) (polyAfterFrame.comp (polyBlocks _ _ _))).comp
+        Cslib.Complexity.SatVerifier.Machine.isPolyTime_satVerifier),
+      fun c => by simp [PolyRaw.encode_prod, PolyRaw.encode_bool, unframeBits_encode]⟩
+  obtain ⟨T, hT, hTe⟩ := exists_test
+  have hz : PolyRaw fun z : SingleLetterCFLMembershipInstance × List ℕ × List Bool =>
+    (z.1, z.2.1) := by fun_prop
+  obtain ⟨F, hF, hFe⟩ := polyEquations
+  obtain ⟨p, hp⟩ := (hF.comp hg).length_bound
+  -- A certificate pairs positions of productions with a certificate for the SAT verifier.
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SingleLetterCFLMembershipFeasible i)
+    hc hd (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_list polyCanonical_bool)) (polyDecodable_prod
+        (polyDecodable_list polyDecodable_nat) (polyDecodable_list polyDecodable_bool))
+    (fun x => ?_) ((hz.comp hT).and_comp
+      (((hz.comp polyEquations).pair PolyRaw.snd_snd).comp hv)) (fun i ⟨I, u⟩ h => ?_)
+    (2 * (Polynomial.X * (2 * Polynomial.X + 1)) + 1 + 3 * p.comp
+      (2 * Polynomial.X + 1 + Polynomial.X * (2 * Polynomial.X + 1))) fun i hi => ?_
+  · cases h : bitDecode (α := SingleLetterCFLMembershipInstance) x <;>
+      simp [singleLetterCFLMembershipDec, h]
+  · obtain ⟨h, hu⟩ := Bool.and_eq_true_iff.mp h
+    obtain ⟨hw, ho⟩ := (hTe i I).mp h
+    exact ⟨hw, feasible_of_accepted ⟨ho, (hsat ..).mp <| Cslib.Complexity.language_satRel ▸
+      Cslib.SearchProblemsWanted.SearchRel.language_eq_true_iff.mpr ⟨u, hu⟩⟩⟩
+  · obtain ⟨I, h₁, h₂, ho, he⟩ := exists_accepted hi.2
+    obtain ⟨u, hu, hv⟩ := (satVerifier_verifies _).mp ((hsat ..).mpr he)
+    refine ⟨(I, u), by simp [(hTe i I).mpr ⟨hi.1, ho⟩, hv], ?_⟩
+    have hP : i.1.2.2.length ≤ (bitEncode i).length := by
+      have h := length_le_length_bitEncode i.1.2.2
+      simp only [length_bitEncode_prod]
+      omega
+    have hI := bounded_nat_list_encode_length_le I _ (h₁.trans hP) fun j hj =>
+      (h₂ j hj).trans_le hP
+    have hu := (hu.trans (by simpa [hFe] using hp (bitEncode (i, I)))).trans
+      (MetaMathlibExt.TM2Composition.eval_mono p
+        ((length_bitEncode_prod _).trans_le (Nat.add_le_add_left hI _)))
+    have hu' := length_bitEncode_list_le (l := u) (m := 1) fun _ _ => le_rfl
+    rw [length_bitEncode_prod]
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_comp, Polynomial.eval_X,
+      Polynomial.eval_one, Polynomial.eval_ofNat] at hu ⊢
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.SingleLetterCFLMembership
