@@ -64,10 +64,6 @@ public def_wanted fullKoszulAffine {X Y : Scheme.{0}} (f : X ⟶ Y) (m : ℕ)
     (R : CommRingCat.{0}) (a : Spec R ⟶ Y) (P : Presentations f L R a) :
     FullKoszulAffineSource f L s K R a P
 
-/-- Native open mates and tensor/cochain comparisons are constructed on the original source. -/
-public def_wanted openSources {X Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ)
-    (scope : RelativeScope f n) (L : Fin (n+1) → X.Modules) (U : Y.Opens) : OpenSources f L U
-
 /-- Construct the full canonical regular section, allowing its actual Cartier zeros
 and a finite nonflat final flag. Dense normalization uses the SAME P and native δ.
 The sections are regular in every order (`allOrders`, with the same sections): the
