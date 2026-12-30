@@ -112,34 +112,6 @@ public theorem tsum_mul_eval_eq_zpow_mul_eval_of_recurrence
   rw [eval_mul, eval_C, eval_pow, eval_X, zpow_add₀ hX, zpow_natCast]
   ring
 
-private theorem hasSum_finsum_fiber {ι κ : Type*} (ℓ : ι → κ)
-    {f : ι → ℂ} {a : ℂ} (ha : HasSum f a)
-    (hfin : ∀ t : κ,
-      (Function.support fun m : {i // ℓ i = t} => f m).Finite) :
-    HasSum (fun t : κ => ∑ᶠ m : {i // ℓ i = t}, f m) a := by
-  have ha' : HasSum (f ∘ Equiv.sigmaFiberEquiv ℓ) a :=
-    (Equiv.hasSum_iff (Equiv.sigmaFiberEquiv ℓ)).mpr ha
-  refine ha'.sigma fun t => ?_
-  have h1 : HasSum (fun m : {i // ℓ i = t} => f m)
-      (∑ᶠ m : {i // ℓ i = t}, f m) := by
-    rw [finsum_eq_sum_of_support_subset _
-      (s := (hfin t).toFinset) (by simp)]
-    exact hasSum_sum_of_ne_finset_zero (fun m hm => by simpa using hm)
-  refine h1.congr_fun fun m => ?_
-  simp only [Function.comp_apply, Equiv.sigmaFiberEquiv_apply]
-
-private theorem finsum_subtype_eq_finsum_ite {α : Type*}
-    (p : α → Prop) [DecidablePred p] (f : α → ℂ) :
-    ∑ᶠ x : {a // p a}, f x = ∑ᶠ a, if p a then f a else 0 := by
-  have h1 : (∑ᶠ a, if p a then f a else 0) = ∑ᶠ a ∈ {a | p a}, f a := by
-    rw [finsum_mem_def]
-    refine finsum_congr fun a => ?_
-    by_cases hp : p a
-    · rw [ite_eq_left hp, Set.indicator_of_mem (by simpa using hp)]
-    · rw [ite_eq_right hp, Set.indicator_of_notMem (by simpa using hp)]
-  rw [h1, ← finsum_set_coe_eq_finsum_mem]
-  rfl
-
 private theorem finite_weighted_fiber (N : ℤ) (e₁ e₂ : ℕ)
     (he₁ : 0 < e₁) (he₂ : 0 < e₂) (t : ℤ) :
     {n : ℤ × ℤ | N ≤ n.1 ∧ N ≤ n.2 ∧
@@ -236,14 +208,16 @@ public theorem exists_laurent_of_recurrence_weighted_line
     exact fun h0 => hm (by rw [h0, zero_mul])
   have hreg : HasSum (fun t : ℤ => ∑ᶠ m : {i // ℓ i = t}, w m * X ^ ℓ m)
       (∑' n : ℤ × ℤ, w n * X ^ ℓ n) :=
-    hasSum_finsum_fiber ℓ hs.hasSum hfin
+    (hs.hasSum.tsum_fiberwise ℓ).congr_fun fun t =>
+      (tsum_eq_finsum (L := .unconditional {i // ℓ i = t}) (hfin t)).symm
   have hfib : ∀ t : ℤ,
       (∑ᶠ m : {i // ℓ i = t}, w m * X ^ ℓ m) = c t * X ^ t := by
     intro t
     have h1 : (∑ᶠ m : {i // ℓ i = t}, w m * X ^ ℓ m) =
         ∑ᶠ m : {i // ℓ i = t}, w m * X ^ t :=
       finsum_congr fun m => by rw [m.2]
-    rw [h1, ← finsum_mul, finsum_subtype_eq_finsum_ite]
+    rw [h1, ← finsum_mul, finsum_subtype_eq_finsum_cond]
+    simp only [finsum_eq_if, c, ℓ]
   have hreg' : HasSum (fun t : ℤ => c t * X ^ t)
       (∑' n : ℤ × ℤ, w n * X ^ ℓ n) := by
     simpa only [hfib] using hreg
