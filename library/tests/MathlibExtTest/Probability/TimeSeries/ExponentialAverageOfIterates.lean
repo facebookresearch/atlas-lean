@@ -27,7 +27,8 @@ to `1` and to `-1`, on the real sequences. Every hypothesis of the theorems is p
 * The factor bounds at `a = b = 1/2` (`1/3 ≤ 5/9 ≤ 2/3 ≤ 1`), and at the edges `a = 0`, `a = 1`
   and `b = 1`.
 * A stochastic gradient step `1/2` on `x²/2` with noises of second moment `1`: the limit is `1/3`;
-  the step `1` and the batch doubled from `1/2` to `1` give the limit `1 = (2/3) · (3/2)/1`.
+  the step `1` and the formal scale `B` doubled from `1/2` to `1` give the limit
+  `1 = (2/3) · (3/2)/1`.
 -/
 
 open Filter Topology MeasureTheory ProbabilityTheory unitInterval
@@ -165,8 +166,8 @@ example : Tendsto (fun t ↦ ∫ ω, xg t ω ^ 2 ∂P) atTop (𝓝 (1 / 3)) := b
   norm_num at h
   exact h
 
--- The batch `1/2` and the step `1/2` both doubled: the step `1` with noises of second moment
--- `1 / (2 · 1/2) = 1` gives the limit `(2/3) · (3/2) / 1 = 1`.
+-- The formal scale `B = 1/2` and the step `1/2` both doubled: the step `1` with noises of second
+-- moment `1 / (2 · 1/2) = 1` gives the limit `(2/3) · (3/2) / 1 = 1`.
 private noncomputable def xg2 : ℕ → (ℕ → ℝ) → ℝ
   | 0 => fun _ ↦ 0
   | t + 1 => fun ω ↦ xg2 t ω - 2 * (1 / 2) * (1 * xg2 t ω + ξ t ω)

@@ -15,7 +15,8 @@ open MobiusMaximal
 /-- The conjugate flow sends each image point to the translated image, with either time sign. -/
 example (f : ℝ ≃o ℝ) (t x : ℝ) : flow f t (f x) = f (x + t) := by simp [flow]
 
-/-- Such an action fixing the origin and the unit must be the identity. -/
+/-- An increasing bijection that satisfies `EndSupports`, as does its inverse, and fixes `0` and `1`
+is the identity. -/
 example (f : ℝ ≃o ℝ) (hf : EndSupports f) (hi : EndSupports f.symm)
     (h0 : f 0 = 0) (h1 : f 1 = 1) : ∀ x, f x = x := by
   obtain ⟨a, b, _, he⟩ := affine_of_endSupports hf hi

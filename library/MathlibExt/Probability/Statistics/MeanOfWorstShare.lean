@@ -96,8 +96,8 @@ open MeasureTheory ProbabilityTheory Finset Set
 
 variable {n : ℕ}
 
-/-- **For real numbers $x_1, \dots, x_n$ and a natural number $m$, the mean of the $m$ smallest
-values is the least mean $\frac{1}{m} \sum_{i \in S} x_i$ over the sets $S$ of $m$ indices.**
+/-- **For real numbers $x_1, \dots, x_n$ and $1 \le m \le n$, the mean of the $m$ smallest values is
+the least mean $\frac{1}{m} \sum_{i \in S} x_i$ over the sets $S$ of $m$ indices.**
 
 For $1 \le m \le n$ it is the mean of the $m$ smallest values, ties broken in any way. For $m = 0$
 the value is $0$ by the convention for a division by $0$, and for $m > n$ there is no such set and

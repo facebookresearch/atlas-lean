@@ -18,8 +18,8 @@ public import Mathlib.Probability.Independence.Basic
 Let `X₁, …, Xₘ` be pairwise independent real random variables with law `P`, and `P̂` their
 empirical law. The expected squared Cramér distance from `P̂` to a law `Q` is the squared Cramér
 distance from `P` to `Q` plus `(1/m) ∫ F_P (1 - F_P)`, a term that does not depend on `Q` and is
-finite when `P` has a finite first moment. So the expected sample loss and the true loss have the
-same minimizers over any family of laws, for every sample size.
+finite when `P` has a finite first moment. So, for `P` with a finite first moment and `m ≥ 1`, the
+expected sample loss and the true loss have the same minimizers over any family of laws.
 
 The 1-Wasserstein distance has no such property: for Bernoulli laws `P` with parameter `p` and
 `Q_q` with parameter `q`, `W₁(P, Q_q) = |p - q|`, while the expected distance `E W₁(δ_X, Q_q)`
@@ -29,7 +29,7 @@ at `q = 1` when `p > 1/2`.
 ## Main statements
 
 * `lintegral_cramerDistance_empirical_sq`: the expected squared Cramér distance to the empirical
-  law, and the equality of the minimizers.
+  law, and, for `P` with a finite first moment, the equality of the minimizers.
 * `wasserstein_one_bernoulli_sample`: the Bernoulli counterexample for the 1-Wasserstein
   distance (`wasserstein 1` of `MathlibExt.MeasureTheory.OptimalTransport.Wasserstein`, the
   coupling definition on the real line with its usual distance).

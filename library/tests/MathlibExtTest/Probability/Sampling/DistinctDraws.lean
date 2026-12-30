@@ -17,7 +17,7 @@ Three units with probabilities `1/2, 3/10, 1/5` and values `1, 0, 1`, so that th
 
 * The units are drawn with probabilities `3/4, 51/100, 9/25`, and the first and the third are both
   drawn with probability `1/5`.
-* The covered part misses `253/1000` of the target on average, and never exceeds it.
+* The covered part falls short of the target by `253/1000` on average, and never exceeds it.
 * The reweighted estimate has mean `7/10` and variance at most `139/900`; the mean of the two
   values has variance `21/200`.
 * With values all equal to one, the mean of the values is always `1`, and the reweighted estimate
@@ -68,8 +68,8 @@ theorem inclusion :
   rw [((drawn_probabilities law_sum 2 0 2).2 (by decide))]
   norm_num [law]
 
-/-- **The covered part.** On average it misses `253/1000` of the target, and it never exceeds the
-target. -/
+/-- **The covered part.** On average it falls short of the target by `253/1000`, and it never
+exceeds the target. -/
 theorem covered :
     (∀ ω : Fin 2 → Fin 3, coveredPart law val ω ≤ 7 / 10) ∧
       7 / 10 - expectation (fun ω : Fin 2 → Fin 3 => ∏ i, law (ω i)) (coveredPart law val) =

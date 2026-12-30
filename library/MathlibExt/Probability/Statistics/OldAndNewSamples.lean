@@ -141,14 +141,14 @@ read; unverified). For $b = 0$, $v > 0$ and $u > 0$, items 2 and 3 are the case 
 estimates of the theorem that generalized least squares gives the unique minimum-variance linear
 unbiased weights: A. C. Aitken, *On least squares and linear combination of observations*,
 Proceedings of the Royal Society of Edinburgh 55 (1936), 42–48 (not read; unverified). For $b = 0$,
-$v > 0$, $u > 0$ and independent $F$ and $O$, items 2 and 3 are also the case of two estimates of
-the theorem `variance_inverseVariance_le`, the smallest variance of a weighted average of unbiased
-estimates with weights summing to one, whose source is W. G. Cochran, *The combination of estimates
-from different experiments*, Biometrics 10 (1954), 101–129 (not read; unverified). Item 4 is the
-identity by which precisions add, for the variances $v$ and $u + b^2$: K. P. Murphy, *Probabilistic
-Machine Learning: An Introduction*, MIT Press, 2022, Chapter 3 (Bayes' rule for Gaussians) (not
-read; unverified); C. M. Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006, §2.3.6
-(not read; unverified). -/
+$v > 0$, $u > 0$ and independent $F$ and $O$, item 2 and the attainment at $w^*$ in item 3 also
+follow from the case of two estimates of the theorem `variance_inverseVariance_le`, the smallest
+variance of a weighted average of unbiased estimates with weights summing to one, whose source is W.
+G. Cochran, *The combination of estimates from different experiments*, Biometrics 10 (1954), 101–129
+(not read; unverified). Item 4 is the identity by which precisions add, for the variances $v$ and
+$u + b^2$: K. P. Murphy, *Probabilistic Machine Learning: An Introduction*, MIT Press, 2022, Chapter
+3 (Bayes' rule for Gaussians) (not read; unverified); C. M. Bishop, *Pattern Recognition and Machine
+Learning*, Springer, 2006, §2.3.6 (not read; unverified). -/
 theorem best_weight {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {F O : Ω → ℝ} (hF : MemLp F 2 P) (hO : MemLp O 2 P) (hcov : cov[F, O; P] = 0)
     {v u b : ℝ} (hv : variance F P = v) (hu : variance O P = u) (hb : P[O] - P[F] = b)

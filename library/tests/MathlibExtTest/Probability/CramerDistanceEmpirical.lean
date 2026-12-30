@@ -96,8 +96,8 @@ theorem extra_bern_half :
   rw [lintegral_indicator_const measurableSet_Ico, Real.volume_Ico]
   norm_num
 
--- With one sample of the Bernoulli law with parameter `1/2`, the expected squared Cramér
--- distance to any law `Q` exceeds the squared Cramér distance from the law to `Q` by `1/4`.
+-- With one sample of the Bernoulli law with parameter `1/2`, the expected squared Cramér distance
+-- to any law `Q` equals the squared Cramér distance from the law to `Q` plus `1/4`, in `[0, ∞]`.
 example (Q : ProbabilityMeasure ℝ) :
     ∫⁻ x, cramerDistance ⟨Measure.dirac x, inferInstance⟩ Q ^ 2 ∂(bern (1 / 2) : Measure ℝ) =
       cramerDistance (bern (1 / 2)) Q ^ 2 + ENNReal.ofReal (1 / 4) := by

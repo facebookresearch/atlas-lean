@@ -20,10 +20,10 @@ import MathlibExt.Probability.Reliability.FiniteSystemReliability
 An answer usually comes soon, but sometimes it takes very long. One can start a second, independent
 copy of the same request when the first has not answered after a time $d$, and take the answer that
 comes first; both copies are then stopped at no cost. How much time does this save, and what does it
-cost? Let $T \ge 0$ be the time that one attempt needs, with survival function $S(t) = P(T > t)$,
-and let $T_1, T_2$ be two independent copies of $T$. The answer comes at $N = \min(T_1, d + T_2)$,
-and the two copies use the work $W = N + \max(N - d, 0)$. Then $P(N > t) = S(t)\, S(t - d)$, the
-second copy is started with probability $S(d)$, and
+cost? Fix $d \ge 0$ and let $T$ be the time that one attempt needs, nonnegative and integrable, with
+survival function $S(t) = P(T > t)$, and let $T_1, T_2$ be two independent copies of $T$. The answer
+comes at $N = \min(T_1, d + T_2)$, and the two copies use the work $W = N + \max(N - d, 0)$. Then
+$P(N > t) = S(t)\, S(t - d)$, the second copy is started with probability $S(d)$, and
 $E\,W = E\,T + \int_d^\infty S(t)\,(2 S(t - d) - 1)\, dt$. When the failure rate does not increase,
 the second copy pays for itself for every delay: $E\,W \le E\,T$, and the answer comes no later than
 with one copy. When it does not decrease and $T > 0$ almost surely, the copy saves no work on

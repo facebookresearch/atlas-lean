@@ -45,9 +45,9 @@ term above $y$, which costs at most $\sum_i P(X_i > y)$. For $1000$ independent 
 $0$ and variance at most $1$, so that $V = 1000$, $t = 200$ and $y = 50$, the second term is
 $\exp(-60/13) < 0.01$ and the first is the sum of the probabilities that a term exceeds $50$. The
 theorems apply, for instance, to rewards that are averages over few successes, to latencies or to
-token counts, centred at their means, when these are independent with finite variance. With moments
-of order $p$, the bound is $M_p u^p/t^p + e^{-t^2/(4V)}$ when $V \ge t^2/(3u)$, a Gaussian regime,
-and $M_p u^p/t^p + e^{-3u/4}$ otherwise.
+token counts, centred at their means, when these are independent with finite variance. For $V > 0$
+and moments of order $p$, the bound is $M_p u^p/t^p + e^{-t^2/(4V)}$ when $V \ge t^2/(3u)$, a
+Gaussian regime, and $M_p u^p/t^p + e^{-3u/4}$ otherwise.
 
 **Not claimed:** best constants, a lower bound for variables that are not symmetric, and dependent
 variables.
@@ -318,8 +318,8 @@ private theorem abs_cut_le (y x : ℝ) : |cut y x| ≤ |x| := by
 moments and $\sum_i E X_i^2 \le V$, every $y > 0$ and every $t > 0$ have
 $P(\sum_i X_i \ge t) \le \sum_i P(X_i > y) + \exp\bigl(-t^2 / (2 (V + y t / 3))\bigr)$.**
 
-No bound on the variables is assumed. The first term is the probability of a single large term,
-the second that of many small ones.
+No bound on the variables is assumed. The first term bounds the probability of at least one
+exceedance by a union bound; the second bounds the truncated tail.
 
 Source: D. Kh. Fuk and S. V. Nagaev, *Probability inequalities for sums of independent random
 variables*, Theory of Probability and its Applications 16 (1971) (not read; unverified), for

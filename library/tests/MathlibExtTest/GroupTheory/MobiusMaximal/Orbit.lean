@@ -12,7 +12,8 @@ import MathlibExt.GroupTheory.MobiusMaximal.Orbit
 
 open MobiusMaximal
 
-/-- A family containing a non-affine bijection can approximate a triple with unequal gaps,
+/-- A composition-closed family of strictly increasing real maps that contains all positive affine
+maps, a non-affine increasing bijection and its inverse can approximate a triple with unequal gaps,
 here sampled at `0`, `1` and `2`. -/
 example (H : Set (ℝ → ℝ)) (f : ℝ ≃o ℝ) (hm : ∀ g ∈ H, StrictMono g)
     (hc : ∀ g ∈ H, ∀ h ∈ H, g ∘ h ∈ H) (ha : ∀ a b : ℝ, 0 < a → (fun x => a * x + b) ∈ H)

@@ -40,20 +40,22 @@ second moments; they are variances and covariances when the means are zero. Writ
   `E[x_t²] → ηv/(Bh(2 - ηh))`; for `c > 0` with `cηh < 2`, the recursion with the step `cη` and
   noises of second moment `v/(cB)` has the limit `ηv/(Bh(2 - ηh)) · (2 - ηh)/(2 - cηh)`.
 
-**Reading: an exponential average of the weights.** Training with a constant step never settles:
-near an optimum, in one direction of a quadratic loss and with a gradient noise that does not
-depend on the weights, the deviation `x_t` of the weights from the optimum follows the first
-recursion, with `a` the step times the curvature, and keeps a second moment near `V`. One can
-evaluate the slowly moving average `y_t` instead, with a small weight `b`; its limiting second
-moment is `V F`, at most `V b/(a + b - ab)` when `b ≤ 1`. As `a` and `b` tend to `0`, `F (a + b)/b`
-tends to `1` (not formalized): the average keeps about the fraction `b/(a + b)` of the noise. For a
-stochastic gradient step `η` on the loss `h x²/2`, with gradient noises of variance `v` per example
-averaged over batches of `B` examples, `a = ηh` and `s = η² v/B`; multiplying the step and the
-batch size by the same `c` changes the limit only by the factor `(2 - ηh)/(2 - cηh)`, which is
-close to `1` when `ηh` and `cηh` are small. Without noise and for `0 < a ≤ 1`, `0 < b ≤ 1` and
-`y_0 = x_0`, `y_t` is a weighted mean of `x_0, …, x_t`, which are at least as far from the optimum
-as `x_t`: the average does not follow a change of the optimum faster than the weights (not
-formalized).
+**Reading: an exponential average of the weights.** Training with a constant step can retain a
+nonzero limiting second moment, for `s > 0` and `0 < a < 2`: near an optimum, in one direction of a
+quadratic loss and with a gradient noise that does not depend on the weights, the deviation `x_t` of
+the weights from the optimum follows the first recursion, with `a` the step times the curvature, and
+its second moment tends to `V`. One can evaluate the slowly moving average `y_t` instead, with a
+small weight `b`; under the hypotheses of the first theorem with `0 < a < 2` and `0 < b ≤ 1`, its
+limiting second moment is `V F`, at most `V b/(a + b - ab)`. As `a` and `b` tend to `0`,
+`F (a + b)/b` tends to `1` (not formalized): the average keeps about the fraction `b/(a + b)` of the
+noise. For a stochastic gradient step `η > 0` on the loss `h x²/2`, `h > 0`, on a probability space,
+with batches of `B` examples and independent centred noises of variance `v` per example, independent
+of the starts, `a = ηh` and `s = η² v/B`; multiplying the step and the batch size by the same
+`c > 0`, with `cB` a whole number and `ηh, cηh < 2`, changes the limit only by the factor
+`(2 - ηh)/(2 - cηh)`, which is close to `1` when `ηh` and `cηh` are small. Without noise and for
+`0 < a ≤ 1`, `0 < b ≤ 1` and `y_0 = x_0`, `y_t` is a weighted mean of `x_0, …, x_t`, which are at
+least as far from the optimum as `x_t`: the average does not follow a change of the optimum faster
+than the weights (not formalized).
 
 The second moments follow `X_{t+1} = (1 - a)² X_t + s`, `C_{t+1} = ρ C_t + b X_{t+1}` and
 `Y_{t+1} = (1 - b)² Y_t + 2b(1 - b)(1 - a) C_t + b² X_{t+1}`, because each noise is orthogonal to
@@ -357,19 +359,20 @@ theorem tendsto_integral_exponentialAverage {a b s : ℝ} {ξ x y : ℕ → Ω �
     field_simp
     ring
 
-/-- **The factor $F = b(1 + \rho)/((2 - b)(1 - \rho))$ by which an exponential average of weight
-$b \le 1$ multiplies the limiting second moment is at most $b/(a + b - ab) \le 1$, and at least
-half of this bound for steps $a \le 1$.** Let $a \ge 0$ and $0 < b \le 1$ be real numbers,
-$\rho = (1 - a)(1 - b)$, so that $1 - \rho = a + b - ab$, and
+/-- **The factor $F = b(1 + \rho)/((2 - b)(1 - \rho))$ by which, for $0 < a < 2$, an exponential
+average of weight $b \le 1$ multiplies the limiting second moment is at most $b/(a + b - ab) \le 1$,
+and at least half of this bound for steps $a \le 1$.** Let $a \ge 0$ and $0 < b \le 1$ be real
+numbers, $\rho = (1 - a)(1 - b)$, so that $1 - \rho = a + b - ab$, and
 $F = b(1 + \rho)/((2 - b)(1 - \rho))$.
 
 1. $F \le b/(a + b - ab)$.
 2. $b/(a + b - ab) \le 1$.
 3. If moreover $a \le 1$, then $b/(2(a + b - ab)) \le F$.
 
-For an exponential average with weight $b$ of the iterates of a training with a constant step $a$
-(times the curvature), $F$ is the factor by which the average multiplies the limiting second moment
-of the weights.
+Under the hypotheses of `tendsto_integral_exponentialAverage` with $0 < a < 2$ and $0 < b \le 1$,
+$F$ is the factor by which the exponential average with weight $b$ multiplies the limiting second
+moment of the iterates, for instance of the weights in a training with the constant step $a$ (times
+the curvature).
 
 Source: derived here. Background: B. T. Polyak and A. B. Juditsky, *Acceleration of Stochastic
 Approximation by Averaging*, SIAM Journal on Control and Optimization 30, 1992 (not read;
@@ -446,9 +449,10 @@ with $0 < \eta h < 2$.
    except that $\mathbb{E}[\zeta_t^2] = v/(cB)$, with $x_{t+1} = x_t - c\eta(h x_t + \zeta_t)$. Then
    $\mathbb{E}[x_t^2]$ tends to $\eta v/(Bh(2 - \eta h)) \cdot (2 - \eta h)/(2 - c\eta h)$.
 
-Here $x_t$ is the deviation of a weight from the optimum of the loss $h x^2/2$, $\eta$ is the step
-and $\zeta_t$ the noise of a gradient averaged over a batch of $B$ examples, each with a noise of
-variance $v$.
+On a probability space, for $\eta, h > 0$ and whole numbers $B, cB \ge 1$, $x_t$ can be the
+deviation of a weight from the optimum of the loss $h x^2/2$, $\eta$ the step and $\zeta_t$ the
+noise of a gradient averaged over a batch of $B$ examples ($cB$ in item 2), whose noises are
+independent, centred, of variance $v$ and independent of the start.
 
 Source: derived here. Background: B. T. Polyak and A. B. Juditsky, *Acceleration of Stochastic
 Approximation by Averaging*, SIAM Journal on Control and Optimization 30, 1992 (not read;
