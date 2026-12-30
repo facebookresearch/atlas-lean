@@ -395,124 +395,76 @@ private theorem complementaryInputs_not_isStable_one_three (q : Fin 4 → ℝ) :
   refine complementaryInputs_not_isStable_of_buy_both (7 / 8) (1 / 16) (by simp) (by norm_num)
     ?_ ?_ hst <;> simp <;> linarith
 
--- Agent `0` buys `ψ` alone, so at a price of at most `0`: it buys `ω` from `3` at `7/8`.
-private theorem complementaryInputs_not_isStable_zero (q : Fin 4 → ℝ) :
-    ¬ complementaryInputs.IsStable (outcomeOf ({0} : Finset (Fin 4)) q) := by
+-- Agent `0` buys only `ψ`: it can buy `ω` at `7/8` whether or not `1` buys `ω̂`.
+private theorem complementaryInputs_not_isStable_only_psi (q : Fin 4 → ℝ) {Ψ : Finset (Fin 4)}
+    (hΨ : Ψ = {0} ∨ Ψ = {0, 3}) : ¬ complementaryInputs.IsStable (outcomeOf Ψ q) := by
   intro hst
-  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0)
-    (W := ∅) (by simp)
-  simp_utility_at hir0
   refine hst.2.2 {((2 : Fin 4), (7 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
-  intro a ha
-  simp_agents_at ha
-  rcases ha with rfl | rfl
-  · exact prefers_singleton hst.1 hst.2.1 (z := (2, 7 / 8)) (by simp) (by norm_num)
-  · exact complementaryInputs_prefers_both (q 0) (7 / 8) (by ext_contracts)
-      (by linarith) (by norm_num) (by linarith)
-
--- Agent `0` buys `ψ` and agent `1` buys `ω̂`: agent `0` buys `ω` from `3` at `7/8`.
-private theorem complementaryInputs_not_isStable_zero_three (q : Fin 4 → ℝ) :
-    ¬ complementaryInputs.IsStable (outcomeOf ({0, 3} : Finset (Fin 4)) q) := by
-  intro hst
-  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0)
-    (W := ∅) (by simp)
-  simp_utility_at hir0
-  have hir1 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 1)
-    (W := ∅) (by simp)
-  simp_utility_at hir1
-  refine hst.2.2 {((2 : Fin 4), (7 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
+    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _)
+      (disjoint_outcomeOf (by rcases hΨ with rfl | rfl <;> simp)) ?_)
   intro a ha
   simp_agents_at ha
   rcases ha with rfl | rfl
   · refine prefers_singleton hst.1 hst.2.1 (z := (2, 7 / 8)) (by simp) ?_
-    simp
-    linarith
-  · exact complementaryInputs_prefers_both (q 0) (7 / 8) (by ext_contracts)
-      (by linarith) (by norm_num) (by linarith)
+    rcases hΨ with rfl | rfl
+    · norm_num
+    · have hir1 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 1) (empty_subset _)
+      simp_utility_at hir1
+      simp
+      linarith
+  · have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0) (empty_subset _)
+    have hprice : q 0 ≤ 0 := by rcases hΨ with rfl | rfl <;> simp_utility_at hir0
+    exact complementaryInputs_prefers_both (q 0) (7 / 8)
+      (by rcases hΨ with rfl | rfl <;> ext_contracts) (by linarith) (by norm_num) (by linarith)
 
--- Agent `0` buys `ω` alone, so at a price of at most `0`: it buys `ψ` from `2` at `7/8`.
-private theorem complementaryInputs_not_isStable_two (q : Fin 4 → ℝ) :
-    ¬ complementaryInputs.IsStable (outcomeOf ({2} : Finset (Fin 4)) q) := by
+-- Agent `0` buys only `ω`: it can buy `ψ` at `7/8` whether or not `1` buys `ψ̂`.
+private theorem complementaryInputs_not_isStable_only_omega (q : Fin 4 → ℝ) {Ψ : Finset (Fin 4)}
+    (hΨ : Ψ = {2} ∨ Ψ = {1, 2}) : ¬ complementaryInputs.IsStable (outcomeOf Ψ q) := by
   intro hst
-  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0)
-    (W := ∅) (by simp)
-  simp_utility_at hir0
   refine hst.2.2 {((0 : Fin 4), (7 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
-  intro a ha
-  simp_agents_at ha
-  rcases ha with rfl | rfl
-  · exact prefers_singleton hst.1 hst.2.1 (z := (0, 7 / 8)) (by simp) (by norm_num)
-  · exact complementaryInputs_prefers_both (7 / 8) (q 2) (by ext_contracts)
-      (by norm_num) (by linarith) (by linarith)
-
--- Agent `0` buys `ω` and agent `1` buys `ψ̂`: agent `0` buys `ψ` from `2` at `7/8`.
-private theorem complementaryInputs_not_isStable_one_two (q : Fin 4 → ℝ) :
-    ¬ complementaryInputs.IsStable (outcomeOf ({1, 2} : Finset (Fin 4)) q) := by
-  intro hst
-  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0)
-    (W := ∅) (by simp)
-  simp_utility_at hir0
-  have hir1 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 1)
-    (W := ∅) (by simp)
-  simp_utility_at hir1
-  refine hst.2.2 {((0 : Fin 4), (7 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
+    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _)
+      (disjoint_outcomeOf (by rcases hΨ with rfl | rfl <;> simp)) ?_)
   intro a ha
   simp_agents_at ha
   rcases ha with rfl | rfl
   · refine prefers_singleton hst.1 hst.2.1 (z := (0, 7 / 8)) (by simp) ?_
-    simp
-    linarith
-  · exact complementaryInputs_prefers_both (7 / 8) (q 2) (by ext_contracts)
-      (by norm_num) (by linarith) (by linarith)
+    rcases hΨ with rfl | rfl
+    · norm_num
+    · have hir1 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 1) (empty_subset _)
+      simp_utility_at hir1
+      simp
+      linarith
+  · have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0) (empty_subset _)
+    have hprice : q 2 ≤ 0 := by rcases hΨ with rfl | rfl <;> simp_utility_at hir0
+    exact complementaryInputs_prefers_both (7 / 8) (q 2)
+      (by rcases hΨ with rfl | rfl <;> ext_contracts) (by norm_num) (by linarith) (by linarith)
 
--- Agent `0` buys both inputs, `ω` at a price of at most `1/2`: `3` sells `ω̂` to `1` at `5/8`.
-private theorem complementaryInputs_not_isStable_zero_two_of_le (q : Fin 4 → ℝ) (hq : q 2 ≤ 1 / 2) :
+-- If `0` buys both inputs, individual rationality caps one price at `1/2`: `1` can offer `5/8`.
+private theorem complementaryInputs_not_isStable_zero_two (q : Fin 4 → ℝ) :
     ¬ complementaryInputs.IsStable (outcomeOf ({0, 2} : Finset (Fin 4)) q) := by
   intro hst
-  refine hst.2.2 {((3 : Fin 4), (5 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
-  intro a ha
-  simp_agents_at ha
-  rcases ha with rfl | rfl
-  · refine prefers_singleton hst.1 hst.2.1 (z := (3, 5 / 8)) (by simp) ?_
-    simp
-    linarith
-  · refine prefers_singleton hst.1 hst.2.1 (z := (3, 5 / 8)) (by simp) ?_
-    simp
-    norm_cast
-    norm_num
-
--- Agent `0` buys both inputs, `ω` at a price above `1/2`: `2` sells `ψ̂` to `1` at `5/8`.
-private theorem complementaryInputs_not_isStable_zero_two_of_lt (q : Fin 4 → ℝ) (hq : 1 / 2 < q 2) :
-    ¬ complementaryInputs.IsStable (outcomeOf ({0, 2} : Finset (Fin 4)) q) := by
-  intro hst
-  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0)
-    (W := ∅) (by simp)
+  have hir0 := utility_le_of_isIndividuallyRational hst.1 hst.2.1 (i := 0) (empty_subset _)
   simp_utility_at hir0
-  refine hst.2.2 {((1 : Fin 4), (5 / 8 : ℝ))}
-    (isBlock_of_forall_subset (by simp) (isFeasible_singleton _) (disjoint_outcomeOf (by simp)) ?_)
+  obtain ⟨t, ht⟩ : ∃ t : Fin 4, (t = 3 ∧ q 2 ≤ 1 / 2) ∨ (t = 1 ∧ q 0 ≤ 1 / 2) := by
+    rcases le_or_gt (q 2) (1 / 2) with h | h
+    · exact ⟨3, .inl ⟨rfl, h⟩⟩
+    · exact ⟨1, .inr ⟨rfl, by linarith⟩⟩
+  refine hst.2.2 {(t, (5 / 8 : ℝ))} (isBlock_of_forall_subset (by simp) (isFeasible_singleton _)
+    (disjoint_outcomeOf (by rcases ht with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> simp)) ?_)
   intro a ha
-  simp_agents_at ha
-  rcases ha with rfl | rfl
-  · refine prefers_singleton hst.1 hst.2.1 (z := (1, 5 / 8)) (by simp) ?_
-    simp
-    linarith
-  · refine prefers_singleton hst.1 hst.2.1 (z := (1, 5 / 8)) (by simp) ?_
-    simp
-    norm_cast
-    norm_num
+  refine prefers_singleton hst.1 hst.2.1 (z := (t, 5 / 8)) ?_ ?_
+  · apply filter_true_of_mem
+    simpa only [mem_agents, mem_singleton, exists_eq_left, forall_eq] using ha
+  · rcases ht with ⟨rfl, hq⟩ | ⟨rfl, hq⟩ <;> simp_agents_at ha <;> rcases ha with rfl | rfl <;>
+      simp <;> norm_cast <;> linarith
 
 end ComplementaryInputsCases
 
 -- The sets of trades of `complementaryInputs` in which no seller sells both of its trades.
 private theorem complementaryInputs_cases :
     ∀ Ψ : Finset (Fin 4), ¬ ((0 ∈ Ψ ∧ 1 ∈ Ψ) ∨ (2 ∈ Ψ ∧ 3 ∈ Ψ)) →
-      Ψ = ∅ ∨ Ψ = {0} ∨ Ψ = {1} ∨ Ψ = {2} ∨ Ψ = {3} ∨ Ψ = {0, 2} ∨ Ψ = {0, 3} ∨ Ψ = {1, 2} ∨
-        Ψ = {1, 3} := by
+      Ψ = ∅ ∨ Ψ = {1} ∨ Ψ = {3} ∨ Ψ = {1, 3} ∨
+        (Ψ = {0} ∨ Ψ = {0, 3}) ∨ (Ψ = {2} ∨ Ψ = {1, 2}) ∨ Ψ = {0, 2} := by
   decide
 
 /-- **Complementary inputs can rule out stable outcomes in a trading network.** In the trading
@@ -535,19 +487,14 @@ theorem complementaryInputs_not_exists_isStable :
     generalize A.image Prod.fst = Ψ at hA
     by_cases hboth : (0 ∈ Ψ ∧ 1 ∈ Ψ) ∨ (2 ∈ Ψ ∧ 3 ∈ Ψ)
     · exact complementaryInputs_not_isStable_of_both q hboth hA
-    rcases complementaryInputs_cases Ψ hboth with
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases complementaryInputs_cases Ψ hboth with rfl | rfl | rfl | rfl | hψ | hω | rfl
     · exact complementaryInputs_not_isStable_empty q hA
-    · exact complementaryInputs_not_isStable_zero q hA
     · exact complementaryInputs_not_isStable_one q hA
-    · exact complementaryInputs_not_isStable_two q hA
     · exact complementaryInputs_not_isStable_three q hA
-    · rcases le_or_gt (q 2) (1 / 2) with h | h
-      · exact complementaryInputs_not_isStable_zero_two_of_le q h hA
-      · exact complementaryInputs_not_isStable_zero_two_of_lt q h hA
-    · exact complementaryInputs_not_isStable_zero_three q hA
-    · exact complementaryInputs_not_isStable_one_two q hA
     · exact complementaryInputs_not_isStable_one_three q hA
+    · exact complementaryInputs_not_isStable_only_psi q hψ hA
+    · exact complementaryInputs_not_isStable_only_omega q hω hA
+    · exact complementaryInputs_not_isStable_zero_two q hA
   exact ⟨hns, fun ⟨_, _, h⟩ => hns ⟨_, (isEfficient_and_isStable_of_isCompetitiveEquilibrium h).2⟩⟩
 
 end Examples
