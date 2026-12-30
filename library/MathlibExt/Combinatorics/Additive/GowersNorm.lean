@@ -48,7 +48,7 @@ Averages are expectations `𝔼` over `G`. The repository's Fourier transform is
 `|G|⁻¹ * dftFun f ψ`; reindexing by `ψ ↦ ψ⁻¹` does not change any sum over the dual group.
 The `U³` inverse theorem over `𝔽₅ⁿ` is proved in
 `MathlibExt.Combinatorics.Additive.GowersInverseF5`; Gowers's bound for Szemerédi's theorem is
-a wanted theorem in `WantedExt.Combinatorics.Additive.GowersUniformityWanted`.
+proved in `MathlibExt.Combinatorics.Additive.SzemerediGowersBound`.
 -/
 
 @[expose] public section
