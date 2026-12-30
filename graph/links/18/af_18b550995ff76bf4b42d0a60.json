@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/not-yet-classified/part-17/tree-bh/family-weight.md"}], "id": "af_18b550995ff76bf4b42d0a60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.HypothesisTree.familyWeight"}}]}

@@ -17,7 +17,17 @@ A hierarchical procedure is **consonant** if whenever a parent hypothesis is rej
 
 ## Depends on
 
-- [Selective false discovery rate and the TreeBH procedure](selective-fdr-and-the-treebh-procedure.md)
+- [TreeBH procedure](selective-fdr-and-the-treebh-procedure.md)
+- [Hypothesis tree](../../../../Probability/not-yet-classified/part-17/tree-bh/hypothesis-tree.md)
+- [Family of children](../../../../Probability/not-yet-classified/part-17/tree-bh/family.md)
+- [Hierarchical rejection set](../../../../Probability/not-yet-classified/part-17/tree-bh/is-hierarchical.md)
+- [Selective error](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error.md)
+- [Selective false discovery rate](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-fdr.md)
+- [Simes parent p-value](../../../../Probability/not-yet-classified/part-17/tree-bh/simes-pvalue.md)
+- [Strict ancestors](../../../../Probability/not-yet-classified/part-17/tree-bh/ancestors.md)
+- [Selected hypotheses at a level](../../../../Probability/not-yet-classified/part-17/tree-bh/selected.md)
+- [TreeBH working level](../../../../Probability/not-yet-classified/part-17/tree-bh/working-level.md)
+- [Positive regression dependence on a subset](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/is-prdson.md)
 - [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 - [Valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
@@ -27,4 +37,4 @@ Part 4 follows from parts 1–3: part 3 bounds the finest level, part 2 gives co
 
 ## Sources
 
-- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), section 4.2, Definition 1, Assumptions 1–4, Proposition 1, Lemma 1, Theorem 1 and Remark 2.
+- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), section 4.2, Definition 1, Assumptions 1–4, Proposition 1, Lemma 1, Theorem 1 and Remark 2 (not read; unverified).

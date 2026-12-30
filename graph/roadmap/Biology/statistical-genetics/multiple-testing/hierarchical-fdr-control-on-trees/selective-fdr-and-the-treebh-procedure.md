@@ -1,32 +1,22 @@
 # Selective false discovery rate and the TreeBH procedure
 
-Let hypotheses be arranged in a rooted tree with levels $0, \dots, L$, each hypothesis having one parent, so that if a null hypothesis is true all its descendants are true. Children of the same parent $H_i$ at level $\ell - 1$ form the family $\mathcal{F}_i^{\ell}$. Testing is hierarchical: a family is tested only if its parent was rejected (the root is tested at level $q^{(0)}$, or regarded as always rejected). For a rejected hypothesis $H_j$ let $\mathcal{S}_j$ be the set of rejected hypotheses in the family it indexes, and $A(i)$ the set of ancestors of $H_i$.
+TreeBH returns the set of hypotheses rejected through level $L \ge 0$ of a finite [hypothesis tree](../../../../Probability/not-yet-classified/part-17/tree-bh/hypothesis-tree.md). The root is at level zero. Give each vertex $i$ a real $p$-value $p_i$, each level $n$ a real target $q^{(n)}$, and choose whether to test the root.
 
-**Selective error rate.** For a target level $\ell$, assign to each hypothesis rejected at level $\ell$ the error $\mathcal{E}_i(\ell) = 1$ if $H_i$ is a true null and $0$ otherwise, and recursively to each rejected hypothesis $H_j$ at a coarser level the average error of its rejected children, $\mathcal{E}_j(\ell) = \sum_{r \in \mathcal{S}_j}\mathcal{E}_r(\ell)/|\mathcal{S}_j|$ (with $0/0 = 0$). The selective false discovery rate at level $\ell$ is
+1. Start with the root alone if it is not tested or if $p_{\mathrm{root}} \le q^{(0)}$. Otherwise start with the empty set.
+2. For $n = 0, \ldots, L-1$, keep all previous rejections. For each [rejected vertex at level $n$](../../../../Probability/not-yet-classified/part-17/tree-bh/selected.md) $i$, add the [Benjamini–Hochberg rejections](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md) among its [children](../../../../Probability/not-yet-classified/part-17/tree-bh/family.md), using the [working level](../../../../Probability/not-yet-classified/part-17/tree-bh/working-level.md)
 
-$$\mathrm{sFDR}_\ell = \mathbb{E}\{\mathcal{E}_0(\ell)\}.$$
+$$q^{(n+1)} \prod_{j \in A(i)} \frac{|R_n \cap \mathcal F_j|}{|\mathcal F_j|}.$$
 
-Equivalently $\mathcal{E}_0(\ell) = \sum_{i \in \mathcal{S}^{\ell-1}} w_i^{\ell}\,\mathrm{FDP}(\mathcal{F}_i^{\ell})$, a weighted average of the false discovery proportions of the selected level-$\ell$ families with random weights $w_i^{\ell} = 1/\prod_{j \in A(i)}|\mathcal{S}_j|$ for $\ell > 1$ and $w_0^1 = 1$. If the root is always rejected, $\mathrm{sFDR}_1$ is the ordinary false discovery rate of the first level.
+Here $R_n$ is the rejection set through level $n$, $A(i)$ consists of the [strict ancestors](../../../../Probability/not-yet-classified/part-17/tree-bh/ancestors.md) of $i$, and $\mathcal F_j$ is the set of children of $j$. The empty product is one, so the root's children are tested at $q^{(1)}$ if the root is rejected and $L \ge 1$. An empty family adds nothing. If a level has no rejections, no later level adds any either.
 
-**TreeBH procedure.** Given targets $q^{(1)}, \dots, q^{(L)}$:
+## Remarks
 
-1. Apply the [Benjamini–Hochberg procedure](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md) at level $q^{(1)}$ to the family $\mathcal{F}_0^{1}$; stop if nothing is rejected.
-2. For $\ell = 2, \dots, L$: for every family $\mathcal{F}_i^{\ell}$ whose parent $H_i$ was rejected, apply the Benjamini–Hochberg procedure with working level
+The source's claims beyond the statement above. For the error criterion and optional parent $p$-values in Bogomolov et al., sections 2–4.1, equations (1)–(2) (not read; unverified), see the following statements:
 
-$$q_i = \Bigg\{\prod_{j \in A(i)}\frac{|\mathcal{S}_j|}{|\mathcal{F}_j|}\Bigg\}\,q^{(\ell)},$$
-
-where $\mathcal{F}_j$ is the family containing the children of $H_j$; stop when no rejections are made or $\ell = L$.
-
-Parent $p$-values are typically obtained by Simes' rule from their children, $p_i = \min_j p_{(j)}\,k/j$ over the $k$ sorted $p$-values of the family.
-
-## Depends on
-
-- [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
-
-## Expansion
-
-The weight of a family's false discovery proportion is small when many rejections were made along the branch that selected it, and large when the branch was selected narrowly; the working levels $q_i$ of TreeBH mirror exactly these weights, extending the Benjamini–Bogomolov adjustment for two levels to arbitrarily many. Unlike the global false discovery rate at level $\ell$, $\mathrm{sFDR}_\ell$ cannot be kept small by many true discoveries in one rich family masking false discoveries scattered over many sparse families.
+- [TreeBH produces hierarchical rejection sets](../../../../Probability/not-yet-classified/part-17/tree-bh/is-hierarchical-tree-bh.md). A probability law on [hierarchical rejection sets](../../../../Probability/not-yet-classified/part-17/tree-bh/is-hierarchical.md) determines the [selective false discovery rate](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-fdr.md) via the [recursive selective error](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error.md).
+- The [one-generation error](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error-one.md) gives the [level-one FDR identity when the root is rejected almost surely](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-fdr-one.md). The [weighted sum identity](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error-eq-sum.md) uses [family weights](../../../../Probability/not-yet-classified/part-17/tree-bh/family-weight.md), not the working levels.
+- [Simes' rule](../../../../Probability/not-yet-classified/part-17/tree-bh/simes-pvalue.md) is one way to choose parent $p$-values, not a requirement of TreeBH.
 
 ## Sources
 
-- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), sections 2–4.1, Equations (1)–(2).
+- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), sections 2–4.1, Equations (1)–(2) (not read; unverified).

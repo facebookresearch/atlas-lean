@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/not-yet-classified/part-17/tree-bh/is-hierarchical.md"}], "id": "af_59447cbc76ea80f5213d0ea4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.HypothesisTree.IsHierarchical"}}]}
