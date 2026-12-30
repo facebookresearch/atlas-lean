@@ -287,9 +287,8 @@ private lemma pkeys :
     (∀ k : Fin 120, pid (pm k) = k) ∧ ∀ k : Fin 120, Function.Injective (pm k) := by
   decide +kernel
 
-private lemma pmInj : Function.Injective pm := by
-  intro p q h
-  rw [← pkeys.1 p, ← pkeys.1 q, h]
+private lemma pmInj : Function.Injective pm :=
+  Function.LeftInverse.injective (g := pid) pkeys.1
 
 private lemma agree (a b c d e : J) :
     Function.Injective (![a, b, c, d, e] : J → J) →
@@ -1191,9 +1190,14 @@ private instance instFivePointClass (i : I) (c : C i) : Decidable (clTest i c) :
 
 private lemma ct0x0 : clTest 0 0 := by decide +kernel
 
-private lemma classes0 (c : C 0) : clTest 0 c := by
-  change Fin 1 at c; fin_cases c
-  · exact ct0x0
+/-- If `P` holds at every entry of `finRange n`, it holds at any index in `Fin n`.
+`List.Forall` lets us supply the individual proofs as a conjunction in index order. -/
+private lemma forall_of_finRange {n : ℕ} (P : Fin n → Prop)
+    (h : List.Forall P (List.finRange n)) (a : Fin n) : P a :=
+  List.forall_iff_forall_mem.mp h a (List.mem_finRange a)
+
+private lemma classes0 (c : C 0) : clTest 0 c :=
+  forall_of_finRange (clTest 0) ct0x0 c
 
 private lemma ct1x0 : clTest 1 0 := by decide +kernel
 
@@ -1201,11 +1205,8 @@ private lemma ct1x1 : clTest 1 1 := by decide +kernel
 
 private lemma ct1x2 : clTest 1 2 := by decide +kernel
 
-private lemma classes1 (c : C 1) : clTest 1 c := by
-  change Fin 3 at c; fin_cases c
-  · exact ct1x0
-  · exact ct1x1
-  · exact ct1x2
+private lemma classes1 (c : C 1) : clTest 1 c :=
+  forall_of_finRange (clTest 1) ⟨ct1x0, ct1x1, ct1x2⟩ c
 
 private lemma ct2x0 : clTest 2 0 := by decide +kernel
 
@@ -1283,52 +1284,15 @@ private lemma ct2x36 : clTest 2 36 := by decide +kernel
 
 private lemma ct2x37 : clTest 2 37 := by decide +kernel
 
-private lemma classes2 (c : C 2) : clTest 2 c := by
-  change Fin 38 at c; fin_cases c
-  · exact ct2x0
-  · exact ct2x1
-  · exact ct2x2
-  · exact ct2x3
-  · exact ct2x4
-  · exact ct2x5
-  · exact ct2x6
-  · exact ct2x7
-  · exact ct2x8
-  · exact ct2x9
-  · exact ct2x10
-  · exact ct2x11
-  · exact ct2x12
-  · exact ct2x13
-  · exact ct2x14
-  · exact ct2x15
-  · exact ct2x16
-  · exact ct2x17
-  · exact ct2x18
-  · exact ct2x19
-  · exact ct2x20
-  · exact ct2x21
-  · exact ct2x22
-  · exact ct2x23
-  · exact ct2x24
-  · exact ct2x25
-  · exact ct2x26
-  · exact ct2x27
-  · exact ct2x28
-  · exact ct2x29
-  · exact ct2x30
-  · exact ct2x31
-  · exact ct2x32
-  · exact ct2x33
-  · exact ct2x34
-  · exact ct2x35
-  · exact ct2x36
-  · exact ct2x37
+private lemma classes2 (c : C 2) : clTest 2 c :=
+  forall_of_finRange (clTest 2)
+    ⟨ct2x0, ct2x1, ct2x2, ct2x3, ct2x4, ct2x5, ct2x6, ct2x7, ct2x8, ct2x9,
+      ct2x10, ct2x11, ct2x12, ct2x13, ct2x14, ct2x15, ct2x16, ct2x17, ct2x18, ct2x19,
+      ct2x20, ct2x21, ct2x22, ct2x23, ct2x24, ct2x25, ct2x26, ct2x27, ct2x28, ct2x29,
+      ct2x30, ct2x31, ct2x32, ct2x33, ct2x34, ct2x35, ct2x36, ct2x37⟩ c
 
-private lemma classes (i : I) : ∀ c : C i, clTest i c := by
-  fin_cases i
-  · exact classes0
-  · exact classes1
-  · exact classes2
+private lemma classes (i : I) : ∀ c : C i, clTest i c :=
+  forall_of_finRange (fun i => ∀ c, clTest i c) ⟨classes0, classes1, classes2⟩ i
 
 private def coverTest (i : I) (a b : Fin (N i)) : Prop :=
   let v : Vec i := ((a.val : ℕ), (b.val : ℕ))
@@ -1347,13 +1311,8 @@ private lemma cv0x3 : ∀ b : Fin (N 0), coverTest 0 3 b := by decide +kernel
 
 private lemma cv0x4 : ∀ b : Fin (N 0), coverTest 0 4 b := by decide +kernel
 
-private lemma covers0 (a : Fin 5) : ∀ b : Fin 5, coverTest 0 a b := by
-  fin_cases a
-  · exact cv0x0
-  · exact cv0x1
-  · exact cv0x2
-  · exact cv0x3
-  · exact cv0x4
+private lemma covers0 (a : Fin 5) : ∀ b : Fin 5, coverTest 0 a b :=
+  forall_of_finRange (fun a => ∀ b, coverTest 0 a b) ⟨cv0x0, cv0x1, cv0x2, cv0x3, cv0x4⟩ a
 
 private lemma cv1x0 : ∀ b : Fin (N 1), coverTest 1 0 b := by decide +kernel
 
@@ -1405,33 +1364,11 @@ private lemma cv1x23 : ∀ b : Fin (N 1), coverTest 1 23 b := by decide +kernel
 
 private lemma cv1x24 : ∀ b : Fin (N 1), coverTest 1 24 b := by decide +kernel
 
-private lemma covers1 (a : Fin 25) : ∀ b : Fin 25, coverTest 1 a b := by
-  fin_cases a
-  · exact cv1x0
-  · exact cv1x1
-  · exact cv1x2
-  · exact cv1x3
-  · exact cv1x4
-  · exact cv1x5
-  · exact cv1x6
-  · exact cv1x7
-  · exact cv1x8
-  · exact cv1x9
-  · exact cv1x10
-  · exact cv1x11
-  · exact cv1x12
-  · exact cv1x13
-  · exact cv1x14
-  · exact cv1x15
-  · exact cv1x16
-  · exact cv1x17
-  · exact cv1x18
-  · exact cv1x19
-  · exact cv1x20
-  · exact cv1x21
-  · exact cv1x22
-  · exact cv1x23
-  · exact cv1x24
+private lemma covers1 (a : Fin 25) : ∀ b : Fin 25, coverTest 1 a b :=
+  forall_of_finRange (fun a => ∀ b, coverTest 1 a b)
+    ⟨cv1x0, cv1x1, cv1x2, cv1x3, cv1x4, cv1x5, cv1x6, cv1x7, cv1x8, cv1x9,
+      cv1x10, cv1x11, cv1x12, cv1x13, cv1x14, cv1x15, cv1x16, cv1x17, cv1x18, cv1x19,
+      cv1x20, cv1x21, cv1x22, cv1x23, cv1x24⟩ a
 
 private lemma cv2x0 : ∀ b : Fin (N 2), coverTest 2 0 b := by decide +kernel
 
@@ -1683,139 +1620,24 @@ private lemma cv2x123 : ∀ b : Fin (N 2), coverTest 2 123 b := by decide +kerne
 
 private lemma cv2x124 : ∀ b : Fin (N 2), coverTest 2 124 b := by decide +kernel
 
-private lemma covers2 (a : Fin 125) : ∀ b : Fin 125, coverTest 2 a b := by
-  fin_cases a
-  · exact cv2x0
-  · exact cv2x1
-  · exact cv2x2
-  · exact cv2x3
-  · exact cv2x4
-  · exact cv2x5
-  · exact cv2x6
-  · exact cv2x7
-  · exact cv2x8
-  · exact cv2x9
-  · exact cv2x10
-  · exact cv2x11
-  · exact cv2x12
-  · exact cv2x13
-  · exact cv2x14
-  · exact cv2x15
-  · exact cv2x16
-  · exact cv2x17
-  · exact cv2x18
-  · exact cv2x19
-  · exact cv2x20
-  · exact cv2x21
-  · exact cv2x22
-  · exact cv2x23
-  · exact cv2x24
-  · exact cv2x25
-  · exact cv2x26
-  · exact cv2x27
-  · exact cv2x28
-  · exact cv2x29
-  · exact cv2x30
-  · exact cv2x31
-  · exact cv2x32
-  · exact cv2x33
-  · exact cv2x34
-  · exact cv2x35
-  · exact cv2x36
-  · exact cv2x37
-  · exact cv2x38
-  · exact cv2x39
-  · exact cv2x40
-  · exact cv2x41
-  · exact cv2x42
-  · exact cv2x43
-  · exact cv2x44
-  · exact cv2x45
-  · exact cv2x46
-  · exact cv2x47
-  · exact cv2x48
-  · exact cv2x49
-  · exact cv2x50
-  · exact cv2x51
-  · exact cv2x52
-  · exact cv2x53
-  · exact cv2x54
-  · exact cv2x55
-  · exact cv2x56
-  · exact cv2x57
-  · exact cv2x58
-  · exact cv2x59
-  · exact cv2x60
-  · exact cv2x61
-  · exact cv2x62
-  · exact cv2x63
-  · exact cv2x64
-  · exact cv2x65
-  · exact cv2x66
-  · exact cv2x67
-  · exact cv2x68
-  · exact cv2x69
-  · exact cv2x70
-  · exact cv2x71
-  · exact cv2x72
-  · exact cv2x73
-  · exact cv2x74
-  · exact cv2x75
-  · exact cv2x76
-  · exact cv2x77
-  · exact cv2x78
-  · exact cv2x79
-  · exact cv2x80
-  · exact cv2x81
-  · exact cv2x82
-  · exact cv2x83
-  · exact cv2x84
-  · exact cv2x85
-  · exact cv2x86
-  · exact cv2x87
-  · exact cv2x88
-  · exact cv2x89
-  · exact cv2x90
-  · exact cv2x91
-  · exact cv2x92
-  · exact cv2x93
-  · exact cv2x94
-  · exact cv2x95
-  · exact cv2x96
-  · exact cv2x97
-  · exact cv2x98
-  · exact cv2x99
-  · exact cv2x100
-  · exact cv2x101
-  · exact cv2x102
-  · exact cv2x103
-  · exact cv2x104
-  · exact cv2x105
-  · exact cv2x106
-  · exact cv2x107
-  · exact cv2x108
-  · exact cv2x109
-  · exact cv2x110
-  · exact cv2x111
-  · exact cv2x112
-  · exact cv2x113
-  · exact cv2x114
-  · exact cv2x115
-  · exact cv2x116
-  · exact cv2x117
-  · exact cv2x118
-  · exact cv2x119
-  · exact cv2x120
-  · exact cv2x121
-  · exact cv2x122
-  · exact cv2x123
-  · exact cv2x124
+private lemma covers2 (a : Fin 125) : ∀ b : Fin 125, coverTest 2 a b :=
+  forall_of_finRange (fun a => ∀ b, coverTest 2 a b)
+    ⟨cv2x0, cv2x1, cv2x2, cv2x3, cv2x4, cv2x5, cv2x6, cv2x7, cv2x8, cv2x9,
+      cv2x10, cv2x11, cv2x12, cv2x13, cv2x14, cv2x15, cv2x16, cv2x17, cv2x18, cv2x19,
+      cv2x20, cv2x21, cv2x22, cv2x23, cv2x24, cv2x25, cv2x26, cv2x27, cv2x28, cv2x29,
+      cv2x30, cv2x31, cv2x32, cv2x33, cv2x34, cv2x35, cv2x36, cv2x37, cv2x38, cv2x39,
+      cv2x40, cv2x41, cv2x42, cv2x43, cv2x44, cv2x45, cv2x46, cv2x47, cv2x48, cv2x49,
+      cv2x50, cv2x51, cv2x52, cv2x53, cv2x54, cv2x55, cv2x56, cv2x57, cv2x58, cv2x59,
+      cv2x60, cv2x61, cv2x62, cv2x63, cv2x64, cv2x65, cv2x66, cv2x67, cv2x68, cv2x69,
+      cv2x70, cv2x71, cv2x72, cv2x73, cv2x74, cv2x75, cv2x76, cv2x77, cv2x78, cv2x79,
+      cv2x80, cv2x81, cv2x82, cv2x83, cv2x84, cv2x85, cv2x86, cv2x87, cv2x88, cv2x89,
+      cv2x90, cv2x91, cv2x92, cv2x93, cv2x94, cv2x95, cv2x96, cv2x97, cv2x98, cv2x99,
+      cv2x100, cv2x101, cv2x102, cv2x103, cv2x104, cv2x105, cv2x106, cv2x107, cv2x108, cv2x109,
+      cv2x110, cv2x111, cv2x112, cv2x113, cv2x114, cv2x115, cv2x116, cv2x117, cv2x118, cv2x119,
+      cv2x120, cv2x121, cv2x122, cv2x123, cv2x124⟩ a
 
-private lemma coverTested (i : I) : ∀ a b : Fin (N i), coverTest i a b := by
-  fin_cases i
-  · exact covers0
-  · exact covers1
-  · exact covers2
+private lemma coverTested (i : I) : ∀ a b : Fin (N i), coverTest i a b :=
+  forall_of_finRange (fun i => ∀ a b, coverTest i a b) ⟨covers0, covers1, covers2⟩ i
 
 private lemma covered {i : I} (v : Vec i) (h : need v) :
     moved i (owner v) (witness v) = v := by
@@ -1837,18 +1659,27 @@ private lemma fromRep (i : I) (c : C i) (p : Fin 120) :
     hom (normed (rep i c) ∘ pm p) (normed (moved i c p)) :=
   framing _ (sepPre (sepRep i c) (pkeys.2 p))
 
+private lemma owns {i : I} (v : Vec i) (hv : need v) :
+    equiv (normed (rep i (owner v))) (normed v) := by
+  refine ⟨reord (witness v), ?_⟩
+  have h := fromRep i (owner v) (witness v); rw [covered _ hv] at h; exact h
+
+/-- If `p` is injective and the representative reordered by `p` maps projectively to
+`normed v`, the permutation code of `p` gives moved coordinates `v`. -/
+private lemma moved_eq_of_hom {i : I} {c : C i} {p : J → J} {v : Vec i}
+    (hp : Function.Injective p) (h : hom (normed (rep i c) ∘ p) (normed v)) :
+    moved i c (pid p) = v := by
+  rw [moved, psolve p hp]
+  exact (frameUnique (sepPre (sepRep i c) hp) v).mp h
+
 private lemma classify (i : I) (x : Cfg i) (h : sep x) :
     ∃! c : C i, equiv (normed (rep i c)) x := by
-  let v := coords x; let c := owner v; let p := witness v; have hx := framing x h
-  have hv : sep (normed v) := sepHom h hx; have e := covered v (needed hv)
-  refine ⟨c, ⟨reord p, ?_⟩, ?_⟩
-  · have q := fromRep i c p; change moved i c p = v at e; rw [e] at q; exact ht q (hs hx)
-  · rintro j ⟨perm, hp⟩
-    have eq : coords (normed (rep i j) ∘ perm) = v :=
-      (frameUnique (sepPre (sepRep i j) perm.injective) v).mp (ht hp hx)
-    have qm := psolve perm perm.injective
-    have vj : moved i j (pid perm) = v := by unfold moved; rw [qm]; exact eq
-    exact ((classes i j).2.1 (pid perm)).symm.trans (congrArg owner vj)
+  have hx := framing x h
+  obtain ⟨p, hp⟩ := owns (coords x) (needed (sepHom h hx))
+  refine ⟨owner (coords x), ⟨p, ht hp (hs hx)⟩, ?_⟩
+  rintro j ⟨perm, hj⟩
+  have e := moved_eq_of_hom perm.injective (ht hj hx)
+  exact ((classes i j).2.1 (pid perm)).symm.trans (congrArg owner e)
 
 private def stabilizers (i : I) (c : C i) : Finset (J → J) :=
   (univ.filter fun p : Fin 120 => moved i c p = rep i c).image pm
@@ -1862,9 +1693,9 @@ private lemma stabSpec (i : I) (c : C i) (p : J → J) :
   constructor
   · intro h; obtain ⟨k, hk, rfl⟩ := mem_image.mp h; have b := (mem_filter.mp hk).2
     refine ⟨(reord k).bijective, ?_⟩; have z := fromRep i c k; rw [b] at z; exact z
-  · rintro ⟨hp, h⟩; apply mem_image.mpr
-    refine ⟨pid p, mem_filter.mpr ⟨mem_univ _, ?_⟩, psolve p hp.1⟩; unfold moved
-    rw [psolve p hp.1]; exact (frameUnique (sepPre (sepRep i c) hp.1) _).mp h
+  · rintro ⟨hp, h⟩
+    exact mem_image.mpr
+      ⟨pid p, mem_filter.mpr ⟨mem_univ _, moved_eq_of_hom hp.1 h⟩, psolve p hp.1⟩
 
 private def down1 (c : C 1) : Vec 0 :=
   ((repNat 1 c).1, (repNat 1 c).2)
@@ -1875,16 +1706,9 @@ private def down2 (c : C 2) : Vec 1 :=
 private def fiber (c : C 2) : C 1 :=
   owner (down2 c)
 
-private lemma owns {i : I} (v : Vec i) (hv : need v) :
-    equiv (normed (rep i (owner v))) (normed v) := by
-  refine ⟨reord (witness v), ?_⟩
-  have h := fromRep i (owner v) (witness v); rw [covered _ hv] at h; exact h
-
 private lemma reduceOne (c : C 1) : equiv (normed (rep 0 0)) (normed (down1 c)) := by
   have h := owns (down1 c) ((by decide +kernel : ∀ c : C 1, need (down1 c)) c)
-  have ho : owner (down1 c) = 0 := by
-    apply Fin.ext; have z := (owner (down1 c)).isLt
-    change _ < 1 at z; change _ = 0; omega
+  have ho : owner (down1 c) = 0 := Fin.eq_zero _
   rwa [ho] at h
 
 private lemma reduceTwo (c : C 2) : equiv (normed (rep 1 (fiber c))) (normed (down2 c)) :=
