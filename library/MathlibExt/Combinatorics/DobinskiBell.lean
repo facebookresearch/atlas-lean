@@ -12,7 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Combinatorics.Enumerative.Bell
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Probability.Distributions.Poisson.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -69,140 +68,24 @@ theorem dobinski_formula_hasSum (n : Nat) :
       · exact ihN m hle
       · have hmeq : m = N + 1 := by omega
         subst hmeq
-        set F : ℕ → ℝ := fun k : ℕ => (k : ℝ) ^ (N + 1) / (k.factorial : ℝ) with hFdef
-        have bell_eq : ((Nat.bell (N + 1) : ℕ) : ℝ) =
-            ∑ i ∈ Finset.range (N + 1), ((N.choose i : ℕ) : ℝ) * ((Nat.bell i : ℕ) : ℝ) := by
-          have h := Nat.bell_succ N
-          have hIic : Finset.Iic N = Finset.range (N + 1) := by
-            ext i
-            simp only [Finset.mem_Iic, Finset.mem_range]
-            omega
-          have hR : ((Nat.bell (N + 1) : ℕ) : ℝ) =
-              ∑ i ∈ Finset.Iic N, ((N.choose i : ℕ) : ℝ) * ((Nat.bell (N - i) : ℕ) : ℝ) := by
-            exact_mod_cast h
-          rw [hIic] at hR
-          rw [hR]
-          have e1 : ∀ j : ℕ, N + 1 - 1 - j = N - j := fun j => by omega
-          have step1 : (∑ i ∈ Finset.range (N + 1),
-                ((N.choose i : ℕ) : ℝ) * ((Nat.bell (N - i) : ℕ) : ℝ))
-              = ∑ j ∈ Finset.range (N + 1),
-                (fun j : ℕ => ((N.choose (N - j) : ℕ) : ℝ) *
-                  ((Nat.bell (N - (N - j)) : ℕ) : ℝ)) (N + 1 - 1 - j) := by
-            apply Finset.sum_congr rfl
-            intro j hj
-            have hjN : j ≤ N := by
-              rw [Finset.mem_range] at hj
-              omega
-            have e2 : N - (N - j) = j := by omega
-            change ((N.choose j : ℕ) : ℝ) * ((Nat.bell (N - j) : ℕ) : ℝ) =
-              ((N.choose (N - (N + 1 - 1 - j)) : ℕ) : ℝ) *
-                ((Nat.bell (N - (N - (N + 1 - 1 - j))) : ℕ) : ℝ)
-            rw [e1 j, e2]
-          rw [step1]
-          have hrefl := Finset.sum_range_reflect
-            (fun j : ℕ => ((N.choose (N - j) : ℕ) : ℝ) *
-              ((Nat.bell (N - (N - j)) : ℕ) : ℝ)) (N + 1)
-          rw [hrefl]
-          apply Finset.sum_congr rfl
-          intro j hj
-          have hjN : j ≤ N := by
-            rw [Finset.mem_range] at hj
-            omega
-          have e2 : N - (N - j) = j := by omega
-          change ((N.choose (N - j) : ℕ) : ℝ) * ((Nat.bell (N - (N - j)) : ℕ) : ℝ) = _
-          rw [e2, Nat.choose_symm hjN]
-        have hEach : ∀ i ∈ Finset.range (N + 1),
-            HasSum (fun j : ℕ => ((N.choose i : ℕ) : ℝ) * ((j : ℝ) ^ i / (j.factorial : ℝ)))
-              (((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ))) := by
-          intro i hi
-          have hiN : i ≤ N := by
-            rw [Finset.mem_range] at hi
-            omega
-          exact HasSum.mul_left _ (ihN i hiN)
-        have hSum : ∀ (s : Finset ℕ), s ⊆ Finset.range (N + 1) → HasSum
-            (fun j : ℕ => ∑ i ∈ s, ((N.choose i : ℕ) : ℝ) * ((j : ℝ) ^ i / (j.factorial : ℝ)))
-            (∑ i ∈ s, ((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ))) := by
-          intro s
-          refine Finset.induction_on s ?_ ?_
-          · intro _
-            simp only [Finset.sum_empty]
-            exact hasSum_zero
-          · intro a t hat ihsub hsub
-            have ha : a ∈ Finset.range (N + 1) := hsub (Finset.mem_insert_self a t)
-            have hsub' : t ⊆ Finset.range (N + 1) :=
-              fun x hx => hsub (Finset.mem_insert_of_mem hx)
-            have h1 := hEach a ha
-            have h2 := ihsub hsub'
-            simp only [Finset.sum_insert hat]
-            exact h1.add h2
-        have hSum' := hSum (Finset.range (N + 1)) (Finset.Subset.refl _)
-        have hmix : ∀ j : ℕ, ((j : ℝ) + 1) ^ N / (j.factorial : ℝ)
-            = ∑ i ∈ Finset.range (N + 1),
-              ((N.choose i : ℕ) : ℝ) * ((j : ℝ) ^ i / (j.factorial : ℝ)) := by
-          intro j
-          have hpow := add_pow (j : ℝ) 1 N
-          rw [hpow, Finset.sum_div]
-          apply Finset.sum_congr rfl
-          intro i _
-          simp only [one_pow, mul_one]
-          ring
-        have hmixS : Summable (fun j : ℕ => ((j : ℝ) + 1) ^ N / (j.factorial : ℝ)) :=
-          Summable.congr hSum'.summable (fun j => (hmix j).symm)
-        have hts : (∑' j : ℕ, ∑ i ∈ Finset.range (N + 1),
-              ((N.choose i : ℕ) : ℝ) * ((j : ℝ) ^ i / (j.factorial : ℝ)))
-            = ∑ i ∈ Finset.range (N + 1),
-              ((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ)) :=
-          hSum'.tsum_eq
-        have hmixT : (∑' j : ℕ, ((j : ℝ) + 1) ^ N / (j.factorial : ℝ))
-            = ∑ i ∈ Finset.range (N + 1),
-              ((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ)) := by
-          rw [← hts]
-          exact tsum_congr (fun j => hmix j)
-        have hV : (∑ i ∈ Finset.range (N + 1),
-              ((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ)))
-            = Real.exp 1 * ((Nat.bell (N + 1) : ℕ) : ℝ) := by
-          calc (∑ i ∈ Finset.range (N + 1),
-                ((N.choose i : ℕ) : ℝ) * (Real.exp 1 * ((Nat.bell i : ℕ) : ℝ)))
-              = Real.exp 1 * (∑ i ∈ Finset.range (N + 1),
-                ((N.choose i : ℕ) : ℝ) * ((Nat.bell i : ℕ) : ℝ)) := by
-                rw [Finset.mul_sum]
-                apply Finset.sum_congr rfl
-                intro i _
-                ring
-            _ = Real.exp 1 * ((Nat.bell (N + 1) : ℕ) : ℝ) := by rw [bell_eq]
-        have hgHas : HasSum (fun j : ℕ => ((j : ℝ) + 1) ^ N / (j.factorial : ℝ))
-            (Real.exp 1 * ((Nat.bell (N + 1) : ℕ) : ℝ)) := by
-          rw [← hV, ← hmixT]
-          exact hmixS.hasSum
-        have hcomp : ∀ j : ℕ, F (j + 1) = ((j : ℝ) + 1) ^ N / (j.factorial : ℝ) := by
-          intro j
-          have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-          have hjF : ((j.factorial : ℕ) : ℝ) ≠ 0 := by
-            exact_mod_cast Nat.factorial_ne_zero j
-          have hN1 : N + 1 ≠ 0 := by omega
-          simp only [hFdef]
-          rw [Nat.factorial_succ]
-          push_cast
-          rw [pow_succ]
-          field_simp
-        have h1 : Summable (fun j : ℕ => F (j + 1)) :=
-          Summable.congr hmixS (fun j => (hcomp j).symm)
-        have hfSumm : Summable F := (summable_nat_add_iff 1).mp h1
-        have hF0 : F 0 = 0 := by
-          have hN1 : N + 1 ≠ 0 := by omega
-          simp only [hFdef]
-          rw [Nat.cast_zero, Nat.factorial_zero, Nat.cast_one,
-            zero_pow hN1, zero_div]
-        have htsum : (∑' k : ℕ, F k) = Real.exp 1 * ((Nat.bell (N + 1) : ℕ) : ℝ) := by
-          have h0 := hfSumm.tsum_eq_zero_add
-          rw [hF0, zero_add] at h0
-          have hts2 : (∑' b : ℕ, F (b + 1))
-              = ∑' j : ℕ, ((j : ℝ) + 1) ^ N / (j.factorial : ℝ) :=
-            tsum_congr (fun b => hcomp b)
-          rw [hts2, hgHas.tsum_eq] at h0
-          exact h0
-        rw [← htsum]
-        exact hfSumm.hasSum
+        -- Reverse the Bell recurrence so the index matches the exponent in the binomial sum.
+        have bell_eq : (Nat.bell (N + 1) : ℝ) =
+            ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * Nat.bell i := by
+          rw [Nat.bell_succ, ← Nat.range_succ_eq_Iic, Nat.cast_sum,
+            ← Finset.sum_flip (fun i => (N.choose i : ℝ) * Nat.bell i)]
+          refine Finset.sum_congr rfl fun i hi => ?_
+          rw [Nat.cast_mul, Nat.choose_symm (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
+        -- Dropping the zero term leaves (j + 1)^N / j! after cancellation.
+        rw [← hasSum_nat_add_iff' 1, Finset.sum_range_one, Nat.cast_zero,
+          zero_pow (Nat.succ_ne_zero N), zero_div, sub_zero, bell_eq, Finset.mul_sum]
+        simp_rw [mul_left_comm (Real.exp 1)]
+        refine (hasSum_sum fun i hi =>
+          (ihN i (Nat.le_of_lt_succ (Finset.mem_range.mp hi))).mul_left (N.choose i : ℝ)).congr_fun
+          fun j => ?_
+        rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one, pow_succ',
+          mul_div_mul_left _ _ (by positivity : (j : ℝ) + 1 ≠ 0), add_pow, Finset.sum_div]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [one_pow, mul_one, ← mul_div_assoc, mul_comm]
   exact key n n le_rfl
 
 end MetaMathlibExt
