@@ -52,6 +52,7 @@ import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import Mathlib.RingTheory.Ideal.IsPrimary
+import Mathlib.RingTheory.Valuation.Algebraic
 import Mathlib.RingTheory.Valuation.RamificationGroup
 import MathlibExt.NumberTheory.FrobeniusDensity
 import MathlibExt.NumberTheory.Padics.DecompositionSubgroup
@@ -271,21 +272,15 @@ private theorem exists_sq_eq_mul_apply_of_commute {K K' : Type*} [Field K] [Fiel
     [Algebra K K'] [IsSepClosure K K'] [CharZero K] {τ : K' ≃+* K'}
     (hτ : ∀ (g : Gal(K'/K)) (x : K'), τ (g x) = g (τ x)) (N : IntermediateField K K')
     {a : K'} (ha : a ∈ N) : ∃ y ∈ N, a * τ a = y ^ 2 := by
-  have hτ' : ∀ (g : Gal(K'/K)) (x : K'), τ.symm (g x) = g (τ.symm x) := by
-    intro g x
-    apply τ.injective
-    rw [hτ g, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
+  have hτ' (g : Gal(K'/K)) : Function.Commute τ.symm g :=
+    Function.Semiconj.inverse_left (hτ g) τ.symm_apply_apply τ.apply_symm_apply
   have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
   have : IsAlgClosed K' := IsAlgClosure.isAlgClosed K
   obtain ⟨β, hβ⟩ := IsAlgClosed.exists_pow_nat_eq a two_pos
   -- `τ β` is fixed by every automorphism fixing `N⟮β⟯`
-  have hγ : τ β ∈ (IntermediateField.adjoin N {β}).restrictScalars K := by
-    rw [← InfiniteGalois.fixedField_fixingSubgroup
-      ((IntermediateField.adjoin N {β}).restrictScalars K), IntermediateField.mem_fixedField_iff]
-    intro g hg
-    have hgβ : g β = β := (IntermediateField.mem_fixingSubgroup_iff _ _).mp hg β
-      ((IntermediateField.mem_restrictScalars K).mpr (IntermediateField.mem_adjoin_simple_self N β))
-    rw [← hτ g β, hgβ]
+  have hγ : τ β ∈ (IntermediateField.adjoin N {β}).restrictScalars K :=
+    apply_mem_of_commute hτ ((IntermediateField.mem_restrictScalars K).mpr
+      (IntermediateField.mem_adjoin_simple_self N β))
   rw [IntermediateField.mem_restrictScalars] at hγ
   obtain ⟨u, v, huv⟩ := exists_eq_add_mul_of_mem_adjoin (c := ⟨a, ha⟩) hβ.symm hγ
   have hτa : τ a = (τ β) ^ 2 := by rw [← hβ, map_pow]
@@ -329,10 +324,8 @@ private theorem eq_refl_of_commute {K K' : Type*} [Field K] [Field K'] [NumberFi
   obtain ⟨x, hx⟩ : ∃ x, τ x ≠ x := by
     by_contra! h
     exact hne (RingEquiv.ext h)
-  have hτ' : ∀ (g : Gal(K'/K)) (x : K'), τ.symm (g x) = g (τ.symm x) := by
-    intro g x
-    apply τ.injective
-    rw [hτ g, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
+  have hτ' (g : Gal(K'/K)) : Function.Commute τ.symm g :=
+    Function.Semiconj.inverse_left (hτ g) τ.symm_apply_apply τ.apply_symm_apply
   let N : IntermediateField K K' := K⟮x⟯
   have : FiniteDimensional K N :=
     IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
@@ -356,6 +349,17 @@ section Existence
 
 variable {K₁ K₂ K₁' K₂' : Type*} [Field K₁] [Field K₂] [Field K₁'] [Field K₂']
   [Algebra K₁ K₁'] [Algebra K₂ K₂'] [IsSepClosure K₁ K₁'] [IsSepClosure K₂ K₂']
+
+private theorem valuation_natAbs {L : Type*} [Field L] (A : ValuationSubring L) (m : ℤ) :
+    A.valuation (m.natAbs : L) = A.valuation (m : L) := by
+  rcases Int.eq_nat_or_neg m with ⟨n, rfl | rfl⟩ <;> simp [Valuation.map_neg]
+
+private theorem valuation_num_lt_one {L : Type*} [Field L] [CharZero L] {A : ValuationSubring L}
+    {r : ℚ} (hr : A.valuation (r : L) < 1) : A.valuation (r.num : L) < 1 := by
+  have h : (r.num : L) = (r : L) * (r.den : L) := by
+    rw [Rat.cast_def, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr r.den_nz)]
+  rw [h, map_mul]
+  exact lt_of_le_of_lt (mul_le_of_le_one_right' ((A.valuation_le_one_iff _).mpr (by simp))) hr
 
 -- A nontrivial valuation subring of a field algebraic over `ℚ` lies over a rational prime.
 private theorem exists_liesOverPrime {L : Type*} [Field L] [CharZero L]
@@ -383,33 +387,12 @@ private theorem exists_liesOverPrime {L : Type*} [Field L] [CharZero L]
   have hr0 : r ≠ 0 := by rintro rfl; exact hr (by simp)
   set s : ℚ := r⁻¹
   have hs : A.valuation (s : L) < 1 := by
-    rcases A.mem_or_inv_mem (r : L) with h | h
-    · exact absurd h hr
-    · have hsA : (s : L) ∈ A := by simpa [s] using h
-      refine lt_of_le_of_ne ((A.valuation_le_one_iff _).mpr hsA) fun h1 => hr ?_
-      have hr' : (r : L) = ((s : L))⁻¹ := by simp [s]
-      rw [hr']
-      have : A.valuation ((s : L)⁻¹) = 1 := by rw [map_inv₀, h1, inv_one]
-      exact (A.valuation_le_one_iff _).mp this.le
+    rw [show s = r⁻¹ from rfl, Rat.cast_inv, map_inv₀]
+    exact inv_lt_one_of_one_lt₀ (by rwa [← not_le, A.valuation_le_one_iff])
   -- the numerator of `s` has valuation `< 1`
   have hnum : A.valuation ((s.num.natAbs : ℕ) : L) < 1 := by
-    have h1 : ((s.num : ℤ) : L) = (s : L) * (s.den : L) := by
-      rw [Rat.cast_def, div_mul_cancel₀]
-      exact_mod_cast s.den_nz
-    have h2 : A.valuation ((s.num : ℤ) : L) < 1 := by
-      rw [h1, map_mul]
-      calc A.valuation (s : L) * A.valuation (s.den : L) ≤ A.valuation (s : L) * 1 := by
-            gcongr
-            exact (A.valuation_le_one_iff _).mpr (by simp)
-        _ < 1 := by rw [mul_one]; exact hs
-    have h3 : A.valuation ((s.num.natAbs : ℕ) : L) = A.valuation ((s.num : ℤ) : L) := by
-      rcases Int.natAbs_eq s.num with h | h
-      · conv_rhs => rw [h]
-        simp
-      · conv_rhs => rw [h]
-        simp [Valuation.map_neg]
-    rw [h3]
-    exact h2
+    rw [valuation_natAbs]
+    exact valuation_num_lt_one hs
   have hn0 : s.num.natAbs ≠ 0 := by
     simp [s, hr0]
   -- some prime factor of the numerator has valuation `< 1`
@@ -437,138 +420,40 @@ section Archimedean
 private theorem valuation_intCast_lt_one_iff {L : Type*} [Field L] {A : ValuationSubring L}
     {q : ℕ} (hq : q.Prime) (hA : A.LiesOverPrime q) (m : ℤ) :
     A.valuation (m : L) < 1 ↔ (q : ℤ) ∣ m := by
-  have hq1 : A.valuation (q : L) < 1 := (A.mem_nonunits_iff).mp hA
-  constructor
-  · intro hm
-    by_contra hdvd
-    have hcop : IsCoprime (q : ℤ) m :=
-      (Irreducible.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hq).irreducible).mpr hdvd
-    obtain ⟨a, b, hab⟩ := hcop
-    have h1 : ((a * q + b * m : ℤ) : L) = 1 := by rw [hab]; simp
-    have ha : A.valuation (a : L) ≤ 1 := (A.valuation_le_one_iff _).mpr (by simp)
-    have hb : A.valuation (b : L) ≤ 1 := (A.valuation_le_one_iff _).mpr (by simp)
-    have h2 : A.valuation ((a * q + b * m : ℤ) : L) < 1 := by
-      push_cast
-      refine lt_of_le_of_lt (A.valuation.map_add _ _) (max_lt ?_ ?_)
-      · rw [map_mul]
-        calc A.valuation (a : L) * A.valuation (q : L) ≤ 1 * A.valuation (q : L) := by gcongr
-          _ < 1 := by rw [one_mul]; exact_mod_cast hq1
-      · rw [map_mul]
-        calc A.valuation (b : L) * A.valuation (m : L) ≤ 1 * A.valuation (m : L) := by gcongr
-          _ < 1 := by rw [one_mul]; exact hm
-    rw [h1, map_one] at h2
-    exact lt_irrefl _ h2
-  · rintro ⟨k, rfl⟩
-    push_cast
-    rw [map_mul]
-    calc A.valuation (q : L) * A.valuation (k : L) ≤ A.valuation (q : L) * 1 := by
-          gcongr
-          exact (A.valuation_le_one_iff _).mpr (by simp)
-      _ < 1 := by rw [mul_one]; exact hq1
+  have : Fact q.Prime := ⟨hq⟩
+  have : CharP (IsLocalRing.ResidueField A) q := A.charP_residueField_of_liesOverPrime q hA
+  rw [← show ((m : A) : L) = (m : L) by simp, ← A.valuation_lt_one_iff,
+    ← IsLocalRing.residue_eq_zero_iff, map_intCast, CharP.intCast_eq_zero_iff _ q]
+
+private theorem valuation_natCast_eq_one_of_not_dvd {L : Type*} [Field L] {A : ValuationSubring L}
+    {q n : ℕ} (hq : q.Prime) (hA : A.LiesOverPrime q) (hn : ¬ q ∣ n) :
+    A.valuation (n : L) = 1 := by
+  refine le_antisymm ((A.valuation_le_one_iff _).mpr (by simp)) (not_lt.mp fun h => hn ?_)
+  exact_mod_cast (valuation_intCast_lt_one_iff hq hA (n : ℤ)).mp (by exact_mod_cast h)
 
 -- A rational number of valuation `< 1` has valuation at most that of `q`.
 private theorem valuation_ratCast_le {L : Type*} [Field L] [CharZero L] {A : ValuationSubring L}
     {q : ℕ} (hq : q.Prime) (hA : A.LiesOverPrime q)
     {r : ℚ} (hr : A.valuation (r : L) < 1) : A.valuation (r : L) ≤ A.valuation (q : L) := by
-  have hden0 : (r.den : L) ≠ 0 := by exact_mod_cast r.den_nz
-  have hvden0 : A.valuation (r.den : L) ≠ 0 := (Valuation.ne_zero_iff _).mpr hden0
-  have hvden : A.valuation (r.den : L) ≤ 1 := (A.valuation_le_one_iff _).mpr (by simp)
-  have hvnum : A.valuation (r.num : L) ≤ 1 := (A.valuation_le_one_iff _).mpr (by simp)
-  have hrv : A.valuation (r : L) * A.valuation (r.den : L) = A.valuation (r.num : L) := by
-    rw [← map_mul, Rat.cast_def, div_mul_cancel₀ _ hden0]
-  have hden : ¬ (q : ℤ) ∣ (r.den : ℤ) := by
-    intro hd
-    have hnum : ¬ (q : ℤ) ∣ r.num := by
-      intro hn
-      have h1 : q ∣ r.num.natAbs := Int.natCast_dvd.mp hn
-      have h2 : q ∣ r.den := Int.natCast_dvd_natCast.mp hd
-      exact hq.one_lt.ne' (Nat.eq_one_of_dvd_one (r.reduced ▸ Nat.dvd_gcd h1 h2))
-    have h3 : A.valuation (r.num : L) = 1 :=
-      le_antisymm hvnum (not_lt.mp ((valuation_intCast_lt_one_iff hq hA _).not.mpr hnum))
-    rw [h3] at hrv
-    have : A.valuation (r : L) * A.valuation (r.den : L) < 1 := by
-      calc A.valuation (r : L) * A.valuation (r.den : L) ≤ A.valuation (r : L) * 1 := by gcongr
-        _ < 1 := by rw [mul_one]; exact hr
-    rw [hrv] at this
-    exact lt_irrefl _ this
-  have h4 : A.valuation (r.den : L) = 1 := by
-    refine le_antisymm hvden (not_lt.mp fun h => hden ?_)
-    exact (valuation_intCast_lt_one_iff hq hA _).mp (by exact_mod_cast h)
-  rw [h4, mul_one] at hrv
-  rw [hrv] at hr ⊢
-  obtain ⟨k, hk⟩ := (valuation_intCast_lt_one_iff hq hA _).mp hr
-  rw [hk]
-  push_cast
-  rw [map_mul]
-  calc A.valuation (q : L) * A.valuation (k : L) ≤ A.valuation (q : L) * 1 := by
-        gcongr
-        exact (A.valuation_le_one_iff _).mpr (by simp)
-    _ = A.valuation (q : L) := mul_one _
+  have hn := (valuation_intCast_lt_one_iff hq hA _).mp (valuation_num_lt_one hr)
+  have hden : ¬ q ∣ r.den := fun hd =>
+    hq.one_lt.ne' (Nat.eq_one_of_dvd_one (r.reduced ▸ Nat.dvd_gcd (Int.natCast_dvd.mp hn) hd))
+  have hvden := valuation_natCast_eq_one_of_not_dvd hq hA hden
+  obtain ⟨k, hk⟩ := hn
+  rw [Rat.cast_def, map_div₀, hvden, div_one, hk, Int.cast_mul, Int.cast_natCast, map_mul]
+  exact mul_le_of_le_one_right' ((A.valuation_le_one_iff _).mpr (by simp))
 
 -- Archimedean property: for `v t < 1`, some power of `v t` is at most `v q`.
 private theorem exists_pow_le_of_lt_one {L : Type*} [Field L] [CharZero L]
     [Algebra.IsAlgebraic ℚ L] {A : ValuationSubring L} {q : ℕ} (hq : q.Prime)
     (hA : A.LiesOverPrime q) {t : L} (ht : A.valuation t < 1) :
     ∃ k : ℕ, 0 < k ∧ A.valuation t ^ k ≤ A.valuation (q : L) := by
-  classical
-  by_contra! H
-  have ht0 : t ≠ 0 := by
-    rintro rfl
-    have := H 1 one_pos
-    rw [map_zero, pow_one] at this
-    exact (lt_irrefl _ (lt_of_le_of_lt zero_le this))
-  have hvt0 : A.valuation t ≠ 0 := (Valuation.ne_zero_iff _).mpr ht0
-  set P := minpoly ℚ t
-  have hint : IsIntegral ℚ t := (Algebra.IsAlgebraic.isAlgebraic t).isIntegral
-  have hP : Polynomial.aeval t P = 0 := minpoly.aeval ℚ t
-  rw [Polynomial.aeval_eq_sum_range] at hP
-  simp only [Rat.smul_def] at hP
-  set f : ℕ → L := fun i => (P.coeff i : L) * t ^ i
-  have hlead : P.coeff P.natDegree ≠ 0 := by
-    rw [(minpoly.monic hint).coeff_natDegree]; exact one_ne_zero
-  have hvf : ∀ i, A.valuation (f i) = A.valuation (P.coeff i : L) * A.valuation t ^ i := by
-    intro i; simp only [f, map_mul, map_pow]
-  have hk : A.valuation (f P.natDegree) ≠ 0 := by
-    rw [hvf]
-    refine mul_ne_zero ?_ (pow_ne_zero _ hvt0)
-    rw [Valuation.ne_zero_iff]
-    exact_mod_cast hlead
-  obtain ⟨i, hi, j, hj, hij, hi0, hj0, hvij⟩ := A.valuation.exists_map_eq_of_map_sum_eq_zero
-    (Finset.self_mem_range_succ P.natDegree) hk (by rw [hP, map_zero])
-  have hci : (P.coeff i : L) ≠ 0 := by
-    intro h; apply hi0; rw [hvf, h, map_zero, zero_mul]
-  have hcj : (P.coeff j : L) ≠ 0 := by
-    intro h; apply hj0; rw [hvf, h, map_zero, zero_mul]
-  have hvi := hvf i
-  have hvj := hvf j
-  -- WLOG `i < j`
-  have key : ∀ a b : ℕ, a < b → (P.coeff a : L) ≠ 0 → (P.coeff b : L) ≠ 0 →
-      A.valuation (P.coeff a : L) * A.valuation t ^ a =
-        A.valuation (P.coeff b : L) * A.valuation t ^ b → False := by
-    intro a b hab ha hb he
-    set r : ℚ := P.coeff a / P.coeff b
-    have hrv : A.valuation (r : L) = A.valuation t ^ (b - a) := by
-      have hvb : A.valuation (P.coeff b : L) ≠ 0 := (Valuation.ne_zero_iff _).mpr hb
-      have hpa : A.valuation t ^ a ≠ 0 := pow_ne_zero _ hvt0
-      have h1 : A.valuation t ^ b = A.valuation t ^ a * A.valuation t ^ (b - a) := by
-        rw [← pow_add, Nat.add_sub_cancel' hab.le]
-      simp only [r, Rat.cast_div, map_div₀]
-      rw [div_eq_iff hvb]
-      rw [h1] at he
-      apply mul_right_cancel₀ hpa
-      calc A.valuation (P.coeff a : L) * A.valuation t ^ a
-          = A.valuation (P.coeff b : L) * (A.valuation t ^ a * A.valuation t ^ (b - a)) := he
-        _ = A.valuation t ^ (b - a) * A.valuation (P.coeff b : L) * A.valuation t ^ a := by
-          ac_rfl
-    have hlt : A.valuation (r : L) < 1 := by
-      rw [hrv]; exact pow_lt_one₀ zero_le ht (Nat.sub_pos_of_lt hab).ne'
-    have := valuation_ratCast_le hq hA hlt
-    rw [hrv] at this
-    exact absurd this (not_le.mpr (H _ (Nat.sub_pos_of_lt hab)))
-  rw [hvi, hvj] at hvij
-  rcases lt_or_gt_of_ne hij with h | h
-  · exact key i j h hci hcj hvij
-  · exact key j i h hcj hci hvij.symm
+  obtain ⟨k, r, hk, -, he⟩ := A.valuation.exists_map_pow_eq_map_algebraMap_of_isAlgebraic
+    (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) t)
+  change A.valuation t ^ k = A.valuation (r : L) at he
+  refine ⟨k, hk, he.trans_le (valuation_ratCast_le hq hA ?_)⟩
+  rw [← he]
+  exact pow_lt_one₀ zero_le ht hk.ne'
 
 -- For `v t < 1` and `z ≠ 0`, some power of `v t` is smaller than `v z`.
 private theorem exists_pow_lt_valuation {L : Type*} [Field L] [CharZero L]
@@ -600,18 +485,9 @@ private theorem exists_pow_lt_valuation {L : Type*} [Field L] [CharZero L]
         _ = A.valuation z := one_mul _
     obtain ⟨a, w, hw, hyw⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hy0) q
       hq.one_lt.ne'
-    have hvw : A.valuation (w : L) = 1 := by
-      refine le_antisymm ((A.valuation_le_one_iff _).mpr (by simp)) (not_lt.mp fun h => hw ?_)
-      have := (valuation_intCast_lt_one_iff hq hA (w : ℤ)).mp (by exact_mod_cast h)
-      exact_mod_cast this
+    have hvw := valuation_natCast_eq_one_of_not_dvd hq hA hw
     have hvy : A.valuation (y : L) = A.valuation (q : L) ^ a := by
-      have h3 : A.valuation (y : L) = A.valuation ((y.natAbs : ℕ) : L) := by
-        rcases Int.natAbs_eq y with h | h
-        · conv_lhs => rw [h]
-          simp
-        · conv_lhs => rw [h]
-          simp [Valuation.map_neg]
-      rw [h3, hyw]
+      rw [← valuation_natAbs, hyw]
       push_cast
       rw [map_mul, map_pow, hvw, mul_one]
     refine ⟨a + 1, lt_of_lt_of_le ?_ (hvy ▸ hyz)⟩
@@ -1322,6 +1198,10 @@ end DirectedValuations
 open scoped Topology
 open FrobeniusDensity Filter NumberField
 
+private theorem tendsto_log_sub_one : Tendsto (fun s : ℝ => Real.log (s - 1)) (𝓝[>] 1) atBot := by
+  apply Real.tendsto_log_nhdsGT_zero.comp (f := fun s : ℝ => s - 1)
+  simp [Tendsto, map_subRight_nhdsGT]
+
 section Split
 variable (L : Type*) [Field L] [NumberField L]
 
@@ -1330,13 +1210,7 @@ private theorem exists_degree_one_prime (N : ℕ) :
     ∃ p : ℕ, p.Prime ∧ N < p ∧ degOneCount L p ≠ 0 := by
   by_contra! h
   obtain ⟨C, -, hC⟩ := (degOneSum_add_log_isBigO L (Finset.range (N + 1))).exists_pos
-  have ht : Tendsto (fun s : ℝ => s - 1) (𝓝[>] 1) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-    · simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (1 : ℝ))
-        ((continuousAt_id (x := (1 : ℝ))).sub_const (1 : ℝ)))
-    · filter_upwards [self_mem_nhdsWithin] with s hs
-      exact Set.mem_Ioi.mpr (sub_pos.mpr (Set.mem_Ioi.mp hs))
-  obtain ⟨s, hs, hs'⟩ := (hC.bound.and ((Real.tendsto_log_nhdsGT_zero.comp ht).eventually
+  obtain ⟨s, hs, hs'⟩ := (hC.bound.and (tendsto_log_sub_one.eventually
     (eventually_lt_atBot (-C)))).exists
   have hz (p : ℕ) : (if p ∈ Finset.range (N + 1) then 0 else (degOneCount L p : ℝ)) = 0 := by
     by_cases hp : p.Prime
@@ -1807,15 +1681,9 @@ private theorem deg_one_strict (M : Type*) [Field M] [NumberField M] [IsGalois �
   have hlt : l < m := by unfold l m; exact_mod_cast hdeg
   obtain ⟨C, -, hc⟩ := (degOneSum_add_log_isBigO L S).exists_pos
   obtain ⟨D, -, hd⟩ := (degOneSum_add_log_isBigO M S).exists_pos
-  have ht : Tendsto (fun s : ℝ => s - 1) (𝓝[>] 1) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-    · simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (1 : ℝ))
-        ((continuousAt_id (x := (1 : ℝ))).sub_const (1 : ℝ)))
-    · filter_upwards [self_mem_nhdsWithin] with s hs
-      exact Set.mem_Ioi.mpr (sub_pos.mpr (Set.mem_Ioi.mp hs))
   obtain ⟨s, hs, hC, hD, hlog⟩ :=
     ((show ∀ᶠ s : ℝ in 𝓝[>] 1, 1 < s from self_mem_nhdsWithin).and (hc.bound.and (hd.bound.and
-      ((Real.tendsto_log_nhdsGT_zero.comp ht).eventually
+      (tendsto_log_sub_one.eventually
       (eventually_lt_atBot (-(m * C + l * D) / (m - l))))))).exists
   change 1 < s at hs
   change Real.log (s - 1) < _ at hlog
@@ -1961,20 +1829,18 @@ section Wild
 open IsLocalRing
 variable {K E : Type*} [Field K] [Field E] [Algebra K E] [IsSepClosure K E] [NumberField K]
 
--- The action on any finite subfield of the residue field is cyclic.
-private theorem residue_commute {p : ℕ} (hp : p.Prime) {A : ValuationSubring E}
-    (ha : A.LiesOverPrime p) (g h : A.decompositionSubgroup K) (x : ResidueField A) :
-    g • h • x = h • g • x := by
-  have : Fact p.Prime := ⟨hp⟩
+private theorem finite_residue_restriction (p : ℕ) [Fact p.Prime] {A : ValuationSubring E}
+    [Algebra (ZMod p) (ResidueField A)] (S : Finset (ResidueField A)) :
+    ∃ (L : IntermediateField (ZMod p) (ResidueField A))
+      (ρ : A.decompositionSubgroup K →* Gal(L/ZMod p)), Finite L ∧ (∀ x ∈ S, x ∈ L) ∧
+      ∀ g (a : L), (ρ g a : ResidueField A) = g • (a : ResidueField A) := by
   have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
   have : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.trans ℚ K E
-  have : CharP (ResidueField A) p := A.charP_residueField_of_liesOverPrime p ha
-  let : Algebra (ZMod p) (ResidueField A) := (ZMod.castHom (dvd_refl p) (ResidueField A)).toAlgebra
   have : Algebra.IsAlgebraic (ZMod p) (ResidueField A) :=
     ValuationSubring.algebra_isAlgebraic_zmod_residueField_of_isAlgebraic_rat E A p
-  let L := (ZMod p)⟮x⟯
-  have : FiniteDimensional (ZMod p) L := IntermediateField.adjoin.finiteDimensional
-    (Algebra.IsIntegral.isIntegral x)
+  let L := IntermediateField.adjoin (ZMod p) (S : Set (ResidueField A))
+  have : FiniteDimensional (ZMod p) L := IntermediateField.finiteDimensional_adjoin
+    fun _ _ => Algebra.IsIntegral.isIntegral _
   have : Finite L := Module.finite_of_finite (ZMod p)
   let r (u : A.decompositionSubgroup K) : Gal(ResidueField A/ZMod p) :=
     AlgEquiv.ofRingEquiv (f := MulSemiringAction.toRingAut _ _ u) (by
@@ -1984,15 +1850,25 @@ private theorem residue_commute {p : ℕ} (hp : p.Prime) {A : ValuationSubring E
   have hc (u : A.decompositionSubgroup K) (a : L) :
     (s u a : ResidueField A) = u • (a : ResidueField A) :=
     AlgEquiv.restrictNormal_apply L (r u) a
-  let a : L := ⟨x, IntermediateField.mem_adjoin_simple_self (ZMod p) x⟩
-  have he : s g * s h = s h * s g := by
-    obtain ⟨u, hu⟩ := IsCyclic.exists_generator (α := Gal(L/ZMod p))
-    obtain ⟨i, hi⟩ := hu (s g)
-    obtain ⟨j, hj⟩ := hu (s h)
-    exact (hi ▸ hj ▸ (Commute.refl u).zpow_zpow i j : Commute (s g) (s h)).eq
-  have he' := congrArg (fun f : Gal(L/ZMod p) => (f a : ResidueField A)) he
-  simp only [AlgEquiv.mul_apply, hc] at he'
-  exact he'
+  let ρ : A.decompositionSubgroup K →* Gal(L/ZMod p) :=
+    { toFun := s
+      map_one' := by ext a; rw [hc, one_smul]; rfl
+      map_mul' := by intro u v; ext a; rw [hc, mul_smul, AlgEquiv.mul_apply, hc, hc] }
+  exact ⟨L, ρ, inferInstance, fun _ hx => IntermediateField.subset_adjoin _ _ hx, hc⟩
+
+-- The action on any finite subfield of the residue field is cyclic.
+private theorem residue_commute {p : ℕ} (hp : p.Prime) {A : ValuationSubring E}
+    (ha : A.LiesOverPrime p) (g h : A.decompositionSubgroup K) (x : ResidueField A) :
+    g • h • x = h • g • x := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : CharP (ResidueField A) p := A.charP_residueField_of_liesOverPrime p ha
+  let : Algebra (ZMod p) (ResidueField A) := (ZMod.castHom (dvd_refl p) (ResidueField A)).toAlgebra
+  obtain ⟨L, ρ, hL, hx, hc⟩ := finite_residue_restriction (K := K) (A := A) p {x}
+  let a : L := ⟨x, hx x (Finset.mem_singleton_self _)⟩
+  let : CommGroup Gal(L/ZMod p) := IsCyclic.commGroup
+  have he := congrArg (fun f : Gal(L/ZMod p) => (f a : ResidueField A)) (mul_comm (ρ g) (ρ h))
+  simp only [AlgEquiv.mul_apply, hc] at he
+  exact he
 
 private theorem commutator_small {p : ℕ} (hp : p.Prime) {A : ValuationSubring E}
     (ha : A.LiesOverPrime p) {g h : Gal(E/K)} (hg : g ∈ A.decompositionSubgroup K)
@@ -2235,6 +2111,19 @@ private theorem exists_subfield_uniformizer {p : ℕ} (hp : p.Prime) {A : Valuat
     rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hm)]
     exact hmin.trans hh
   exact (Nat.find_min hex (Nat.sub_lt (Nat.pos_of_ne_zero hm) one_pos)) hsm
+
+private theorem frobenius_pow_on_roots {p n : ℕ} (hp : p.Prime) {A : ValuationSubring Qbar}
+    (ha : A.LiesOverPrime p) {f : GQ} (hf : A.IsFrobeniusAt f p) (hn : ¬ p ∣ n)
+    {ζ : Qbar} (hζ : ζ ^ n = 1) (k : ℕ) : (f ^ k) ζ = ζ ^ (p ^ k) := by
+  have hnA : (n : Qbar) ∉ A.nonunits := by
+    rw [A.mem_nonunits_iff, valuation_natCast_eq_one_of_not_dvd hp ha hn]
+    exact lt_irrefl _
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ, AlgEquiv.mul_apply, hf.apply_of_pow_eq_one hnA hζ, map_pow, ih, ← pow_mul,
+      pow_succ]
+
 -- The commutator of a Frobenius power with tame inertia moves a tame radical.
 private theorem tame_rotation {p : ℕ} (hp : p.Prime) {A : ValuationSubring Qbar}
     (ha : A.LiesOverPrime p) (M : IntermediateField ℚ Qbar) [FiniteDimensional ℚ M]
@@ -2264,19 +2153,10 @@ private theorem tame_rotation {p : ℕ} (hp : p.Prime) {A : ValuationSubring Qba
   obtain ⟨n, hn, hn'⟩ := Nat.exists_infinite_primes (p ^ m + p + 1)
   have hnp : ¬ p ∣ n := by
     rw [Nat.prime_dvd_prime_iff_eq hp hn']; omega
-  have hnA : (n : Qbar) ∉ A.nonunits := by
-    rw [ValuationSubring.mem_nonunits_iff]
-    have hnv := (valuation_intCast_lt_one_iff hp ha (n : ℤ)).not.mpr (by exact_mod_cast hnp)
-    simpa using hnv
   have hI (u : GQ) (hu : u ∈ A.inertiaSubgroupIn ℚ) (ζ : Qbar) (hζ : ζ ^ n = 1) : u ζ = ζ :=
     A.apply_eq_self_of_pow_eq_one_of_mem_inertiaSubgroupIn hp ha hu hnp hζ
-  have hfζ (ζ : Qbar) (hζ : ζ ^ n = 1) : f ζ = ζ ^ (p ^ m) := by
-    have h₀ := (show A.IsFrobeniusAt F p from ⟨hF, hf⟩).apply_of_pow_eq_one hnA hζ
-    have hpow (k : ℕ) : (F ^ k) ζ = ζ ^ (p ^ k) := by
-      induction k with
-      | zero => simp
-      | succ k ih => rw [pow_succ, AlgEquiv.mul_apply, h₀, map_pow, ih, ← pow_mul, pow_succ]
-    exact hpow m
+  have hfζ (ζ : Qbar) (hζ : ζ ^ n = 1) : f ζ = ζ ^ (p ^ m) :=
+    frobenius_pow_on_roots hp ha (f := F) ⟨hF, hf⟩ hnp hζ m
   obtain ⟨β, hβ⟩ := IsAlgClosed.exists_pow_nat_eq π hn'.pos
   have hβ0 : β ≠ 0 := fun he => hπ0 (by rw [← hβ, he, zero_pow hn'.ne_zero])
   have hval : A.valuation β < 1 := lt_of_not_ge fun h => hπ1.not_ge
@@ -2625,6 +2505,16 @@ end Characteristic
 section TameQuotients
 open IsLocalRing
 
+private theorem eventually_galois_apply_eq {K E : Type*} [Field K] [Field E] [Algebra K E]
+    [Algebra.IsIntegral K E] (g : Gal(E/K)) (x : E) :
+    ∀ᶠ v : Gal(E/K) in nhds g, v x = g x := by
+  have hopen : IsOpen (MulAction.stabilizer Gal(E/K) x : Set Gal(E/K)) :=
+    stabilizer_isOpen_of_isIntegral x
+  have hloc : ∀ᶠ v : Gal(E/K) in nhds g, g⁻¹ * v ∈ MulAction.stabilizer Gal(E/K) x :=
+    (hopen.preimage (continuous_const.mul continuous_id)).mem_nhds (by simp)
+  filter_upwards [hloc] with v hv
+  exact g.symm_apply_eq.mp (MulAction.mem_stabilizer_iff.mp hv)
+
 -- Compactness reduces a pointwise implication with open conclusion to finitely many tests.
 private theorem finite_test {K E : Type*} [Field K] [Field E] [Algebra K E] [IsSepClosure K E]
     (S : Set Gal(E/K)) (hs : IsClosed S) (U : Set Gal(E/K)) (hu : IsOpen U)
@@ -2634,14 +2524,9 @@ private theorem finite_test {K E : Type*} [Field K] [Field E] [Algebra K E] [IsS
   have ho (x : E) : IsOpen (W x) := by
     rw [isOpen_iff_mem_nhds]
     intro g hg
-    have hopen : IsOpen (MulAction.stabilizer Gal(E/K) x : Set Gal(E/K)) :=
-      stabilizer_isOpen_of_isIntegral x
-    have hloc : ∀ᶠ v : Gal(E/K) in nhds g, g⁻¹ * v ∈ MulAction.stabilizer Gal(E/K) x :=
-      (hopen.preimage (continuous_const.mul continuous_id)).mem_nhds (by simp)
-    filter_upwards [hloc] with v hv
-    have he : g⁻¹ (v x) = x := MulAction.mem_stabilizer_iff.mp hv
+    filter_upwards [eventually_galois_apply_eq g x] with v hv
     change ¬ P x (v x)
-    rwa [g.symm_apply_eq.mp he]
+    rwa [hv]
   have hc : S ∩ Uᶜ ⊆ ⋃ x, W x := by
     rintro g ⟨hgs, hgu⟩
     by_contra hn
@@ -2666,15 +2551,10 @@ private theorem closed_decomposition (A : ValuationSubring E) :
     ext x
     rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, AlgEquiv.smul_def, he (g⁻¹ x),
       ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
-  have hopen : IsOpen (MulAction.stabilizer Gal(E/K) x : Set Gal(E/K)) :=
-    stabilizer_isOpen_of_isIntegral x
-  have hloc : ∀ᶠ v : Gal(E/K) in nhds g, g⁻¹ * v ∈ MulAction.stabilizer Gal(E/K) x :=
-    (hopen.preimage (continuous_const.mul continuous_id)).mem_nhds (by simp)
-  filter_upwards [hloc] with v hv
+  filter_upwards [eventually_galois_apply_eq g x] with v hv
   intro he
-  have hv' : g⁻¹ (v x) = x := MulAction.mem_stabilizer_iff.mp hv
   apply hx
-  rw [← g.symm_apply_eq.mp hv', ← ValuationSubring.smul_mem_pointwise_smul_iff (g := v),
+  rw [← hv, ← ValuationSubring.smul_mem_pointwise_smul_iff (g := v),
     MulAction.mem_stabilizer_iff.mp he, AlgEquiv.smul_def]
 
 private theorem wild_powers_on_set {A : ValuationSubring E} {u : Gal(E/K)}
@@ -2739,37 +2619,17 @@ private theorem conjugate_ratio {A : ValuationSubring E} {u g : Gal(E/K)}
 private theorem finite_residue_action {p : ℕ} (hp : p.Prime) {A : ValuationSubring E}
     (ha : A.LiesOverPrime p) (S : Finset (ResidueField A)) (g : A.decompositionSubgroup K) :
     ∃ n : ℕ, ∀ x ∈ S, g • x = x ^ (p ^ n) := by
-  classical
   have : Fact p.Prime := ⟨hp⟩
-  have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  have : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.trans ℚ K E
   have : CharP (ResidueField A) p := A.charP_residueField_of_liesOverPrime p ha
   let : Algebra (ZMod p) (ResidueField A) := (ZMod.castHom (dvd_refl p) (ResidueField A)).toAlgebra
-  have : Algebra.IsAlgebraic (ZMod p) (ResidueField A) :=
-    ValuationSubring.algebra_isAlgebraic_zmod_residueField_of_isAlgebraic_rat E A p
-  let L := IntermediateField.adjoin (ZMod p) (S : Set (ResidueField A))
-  have : FiniteDimensional (ZMod p) L := IntermediateField.finiteDimensional_adjoin
-    fun _ _ => Algebra.IsIntegral.isIntegral _
-  have : Finite L := Module.finite_of_finite (ZMod p)
-  let r : Gal(ResidueField A/ZMod p) :=
-    AlgEquiv.ofRingEquiv (f := MulSemiringAction.toRingAut _ _ g) (by
-      intro a
-      rw [← ZMod.natCast_zmod_val a, map_natCast, map_natCast])
-  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod p) L).2
-    (r.restrictNormal L)
-  let f := FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod p) L
-  have hpow (m : ℕ) (a : L) : (f ^ m) a = a ^ (p ^ m) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [pow_succ', AlgEquiv.mul_apply, ih]
-      change (a ^ (p ^ m)) ^ (Fintype.card (ZMod p)) = _
-      rw [ZMod.card, ← pow_mul, pow_succ]
+  obtain ⟨L, ρ, hL, hS, hc⟩ := finite_residue_restriction (K := K) (A := A) p S
+  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod p) L).2 (ρ g)
   refine ⟨n, fun x hx => ?_⟩
-  let a : L := ⟨x, IntermediateField.subset_adjoin (ZMod p) _ hx⟩
-  have ht : (r.restrictNormal L a : ResidueField A) = g • x := AlgEquiv.restrictNormal_apply L r a
-  change f ^ (n : ℕ) = r.restrictNormal L at hn
-  rw [← ht, ← hn, hpow, IntermediateField.coe_pow]
+  let a : L := ⟨x, hS x hx⟩
+  have ht : (ρ g a : ResidueField A) = g • x := hc g a
+  change FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod p) L ^ (n : ℕ) = ρ g at hn
+  rw [← ht, ← hn, AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate,
+    ZMod.card, IntermediateField.coe_pow]
 
 private theorem four_residue_action {p : ℕ} (hp : p.Prime) (hp2 : 2 < p) {A : ValuationSubring E}
     (ha : A.LiesOverPrime p) (S : Finset (ResidueField A)) (g : A.decompositionSubgroup K)
@@ -2880,30 +2740,12 @@ private theorem finite_residue_generator {p : ℕ} (hp : p.Prime) {A : Valuation
       A.valuation ((u * (τ ^ n)⁻¹) x - x) < 1 := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  have : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.trans ℚ K E
   have : CharP (ResidueField A) p := A.charP_residueField_of_liesOverPrime p ha
   let : Algebra (ZMod p) (ResidueField A) := (ZMod.castHom (dvd_refl p) (ResidueField A)).toAlgebra
-  have : Algebra.IsAlgebraic (ZMod p) (ResidueField A) :=
-    ValuationSubring.algebra_isAlgebraic_zmod_residueField_of_isAlgebraic_rat E A p
   let r (x : E) : ResidueField A := if hx : x ∈ A then residue A ⟨x, hx⟩ else 0
-  let L := IntermediateField.adjoin (ZMod p) (S.image r : Set (ResidueField A))
-  have : FiniteDimensional (ZMod p) L := IntermediateField.finiteDimensional_adjoin
-    fun _ _ => Algebra.IsIntegral.isIntegral _
-  have : Finite L := Module.finite_of_finite (ZMod p)
+  obtain ⟨L, ρ, hL, hS, hc⟩ := finite_residue_restriction (K := K) (A := A) p (S.image r)
   let ι := Subgroup.inclusion hD
-  let f (u : J) : Gal(ResidueField A/ZMod p) :=
-    AlgEquiv.ofRingEquiv (f := MulSemiringAction.toRingAut _ _ (ι u)) (by
-      intro a
-      rw [← ZMod.natCast_zmod_val a, map_natCast, map_natCast])
-  have hc (u : J) (a : L) :
-    ((f u).restrictNormal L a : ResidueField A) = ι u • (a : ResidueField A) :=
-    AlgEquiv.restrictNormal_apply L (f u) a
-  let P : J →* Gal(L/ZMod p) :=
-    { toFun := fun u => (f u).restrictNormal L
-      map_one' := by ext a; rw [hc, map_one, one_smul]; rfl
-      map_mul' := by
-        intro u v; ext a; rw [hc, map_mul, mul_smul, AlgEquiv.mul_apply, hc, hc] }
+  let P := ρ.comp ι
   obtain ⟨w, hw⟩ := IsCyclic.exists_generator (α := P.range)
   obtain ⟨τ, ht⟩ := w.property
   refine ⟨τ, τ.property, fun u hu => ?_⟩
@@ -2914,11 +2756,11 @@ private theorem finite_residue_generator {p : ℕ} (hp : p.Prime) {A : Valuation
   refine ⟨n, fun x hx hxA => ?_⟩
   let a : A := ⟨x, hxA⟩
   have haL : residue A a ∈ L := by
-    have hh : r x ∈ L := IntermediateField.subset_adjoin (ZMod p) _ (Finset.mem_image_of_mem r hx)
+    have hh := hS (r x) (Finset.mem_image_of_mem r hx)
     simpa [r, hxA, a] using hh
   let b : L := ⟨residue A a, haL⟩
   have hfix : ι (v * (τ ^ n)⁻¹) • residue A a = residue A a := by
-    have h := hc (v * (τ ^ n)⁻¹) b
+    have h := hc (ι (v * (τ ^ n)⁻¹)) b
     change (P (v * (τ ^ n)⁻¹) b : ResidueField A) = _ at h
     rw [he', AlgEquiv.one_apply] at h
     exact h.symm
@@ -3317,20 +3159,12 @@ private theorem top_two_power {p : ℕ} (hp : p.Prime) (hp2 : 2 < p) {A : Valuat
   intro n
   have hn : ¬ p ∣ 2 ^ (n + 1) :=
     fun he => Nat.not_dvd_of_pos_of_lt two_pos hp2 (hp.dvd_of_dvd_pow he)
-  have hnA : ((2 ^ (n + 1) : ℕ) : Qbar) ∉ A.nonunits := by
-    rw [ValuationSubring.mem_nonunits_iff]
-    exact_mod_cast (valuation_intCast_lt_one_iff hp ha ((2 ^ (n + 1) : ℕ) : ℤ)).not.mpr
-      (by exact_mod_cast hn)
   have he : (u n : Qbar) ^ (2 ^ (n + 1)) = 1 := by
     rw [pow_succ, pow_mul, ← IntermediateField.coe_pow, hu]; simp
-  have h1 := (show A.IsFrobeniusAt f p from ⟨hfD, hf⟩).apply_of_pow_eq_one hnA he
-  have hh (k : ℕ) : (f ^ k) (u n : Qbar) = (u n : Qbar) ^ (p ^ k) := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, AlgEquiv.mul_apply, h1, map_pow, ih, ← pow_mul, pow_succ]
+  have hh := frobenius_pow_on_roots hp ha (f := f) ⟨hfD, hf⟩ hn he m
   rw [Polynomial.mem_rootSet]
   refine ⟨Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hm.ne' hp.one_lt), ?_⟩
-  simp [← hh m, hfix]
+  simp [← hh, hfix]
 
 private theorem many_in_subfield {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
     {A : ValuationSubring Qbar} (ha : A.LiesOverPrime p)
@@ -3777,22 +3611,14 @@ private theorem exists_intertwiner_of_finite [NumberField K₁]
     intro S T
     exact ⟨S ∪ T, fun _ h g a ha => h g a (Finset.mem_union_left _ ha),
       fun _ h g a ha => h g a (Finset.mem_union_right _ ha)⟩
-  have hloc (u : Gal(K₁'/ℚ)) (a : K₁') :
-      ∀ᶠ v : Gal(K₁'/ℚ) in nhds u, v a = u a := by
-    have ho : IsOpen (MulAction.stabilizer Gal(K₁'/ℚ) a : Set Gal(K₁'/ℚ)) :=
-      stabilizer_isOpen_of_isIntegral a
-    have he : ∀ᶠ v : Gal(K₁'/ℚ) in nhds u, u⁻¹ * v ∈ MulAction.stabilizer Gal(K₁'/ℚ) a :=
-      (ho.preimage (continuous_const.mul continuous_id)).mem_nhds (by simp)
-    filter_upwards [he] with v hv
-    have h : u⁻¹ (v a) = a := MulAction.mem_stabilizer_iff.mp hv
-    exact (u.symm_apply_eq.mp h)
   have hclosed (S : Finset K₁') : IsClosed (C S) := by
     rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
     intro u hu
     change ¬ ∀ g : Gal(K₁'/K₁), ∀ a ∈ S, e (u (g a)) = ϕ g (e (u a)) at hu
     push Not at hu
     obtain ⟨g, a, ha, hne'⟩ := hu
-    filter_upwards [hloc u a, hloc u (g a)] with v hv hv'
+    filter_upwards [eventually_galois_apply_eq u a, eventually_galois_apply_eq u (g a)]
+      with v hv hv'
     exact fun h => hne' (by rw [← hv', ← hv]; exact h g a ha)
   obtain ⟨u, hu⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed C
     hdir hne (fun S => (hclosed S).isCompact) hclosed
