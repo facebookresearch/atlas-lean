@@ -18,9 +18,16 @@ Consequently the pairs $(u_1,v_1),\dots,(u_k,v_k)$ form a solvable instance of t
 - [The Post correspondence problem](../../post-correspondence-problem/pcp.md)
 - [The matrix mortality problem](the-matrix-mortality-problem.md)
 
+## Proof depends on
+
+- [Uniqueness of quotient and remainder](../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-08/row-pos-inj.md), with $W=p$, for the injectivity of $\sigma$ through the last digit.
+- [Free monoid of finite words](../../../../GroupTheory/semigroups-and-monoids/free-monoids-and-words/free-monoid-of-finite-words.md), for associative concatenation with the empty word as identity; with $|xy|=|x|+|y|$ (plain text; Mathlib, `List.length_append`).
+- [A finite product vanishes exactly when a factor vanishes](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/a-finite-product-vanishes-exactly-when-a-factor/statement.md), over $\mathbb Z$, for a vanishing product of the scalars $\lambda_w$.
+- Entrywise matrix products and rank-one matrices, with scalars extracted from products (plain text; Mathlib, `Matrix.mul_apply`, `Matrix.vecMulVec_apply`, `Matrix.smul_mul`, `Matrix.mul_smul`, `Matrix.mul_assoc`), the digit calculation $\sigma(ux)=\sigma(u)p^{|x|}+\sigma(x)$ (plain text; Mathlib, `Finset.sum_range_add`, `pow_add`), and $p^{|x|}\ne0$ (plain text; Mathlib, `pow_ne_zero`).
+
 ## Expansion
 
-A good expansion proves that $(x,y)\mapsto$ the matrix with diagonal $p^{|x|},p^{|y|},1$ and last row $(\sigma(x),\sigma(y),1)$ is multiplicative, that $\sigma$ is injective, and that every matrix $B_jW_{i_1}\cdots W_{i_t}B_j$ is an integer multiple of $B_j$.
+- Formalize the statement.
 
 ## Related results
 
