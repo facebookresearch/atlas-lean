@@ -134,17 +134,16 @@ private def active (x : I n → ℝ) : I n :=
 private lemma select (x : I n → ℝ) (non : ∀ j, 0 ≤ x j) (ord : Antitone x) (norm
     : ∑ j, x j ^ 2 = 1) :
     let i := active x; let q := threshold x i
-    q < x i ∧ (∀ j, i < j → x j ≤ q) ∧ poly x i q = 0 ∧ 0 ≤ q := by
-  let A := Finset.univ.filter (fun i ↦ threshold x i < x i)
-  have sp := prefix_pos x non (first_pos x non ord norm)
-  have mem0 : 0 ∈ A := Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-    first_good x norm (first_pos x non ord norm)⟩
-  let i := A.max' ⟨0, mem0⟩; have hi := A.max'_mem ⟨0, mem0⟩
-  have defI : active x = i := by
-    change (if h : A.Nonempty then A.max' h else 0) = _
-    rw [dite_eq_left ⟨0, mem0⟩]
-  dsimp only; rw [defI]; have rt := roots x i (sp i)
-  refine ⟨(Finset.mem_filter.mp hi).2, ?_, rt.2.1, rt.1⟩; intro j ij
+    IsGreatest {l | threshold x l < x l} i ∧ (∀ j, i < j → x j ≤ q) ∧ poly x i q = 0 ∧ 0 ≤ q := by
+  let i := active x
+  have h0 := first_pos x non ord norm
+  have best : IsGreatest {l | threshold x l < x l} i := by
+    let A := Finset.univ.filter (fun l ↦ threshold x l < x l)
+    have hA : A.Nonempty := ⟨0, mem_filter.mpr ⟨mem_univ _, first_good x norm h0⟩⟩
+    simpa only [i, active, dite_eq_left hA, A, coe_filter_univ] using A.isGreatest_max' hA
+  have sp := prefix_pos x non h0
+  have rt := roots x i (sp i)
+  refine ⟨best, ?_, rt.2.1, rt.1⟩; intro j ij
   let l : I n := ⟨i.val + 1, by have a := j.isLt; change i.val < j.val at ij; omega⟩
   have il : i < l := by change i.val < i.val + 1; omega
   have lj : l ≤ j := by change i.val + 1 ≤ j.val; exact ij
@@ -153,7 +152,7 @@ private lemma select (x : I n → ℝ) (non : ∀ j, 0 ≤ x j) (ord : Antitone 
   -- At the next amplitude the two successive quadratic polynomials agree.
   have jump := step x i l rfl
   have good := ((roots x l (sp l)).2.2 _ zp).1 (jump ▸ (rt.2.2 _ zp).2 fail)
-  exact (not_lt_of_ge (A.le_max' _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, good⟩))) il
+  exact il.not_ge (best.2 good)
 
 /-- Diagonal density state of an ordinary probability distribution. -/
 private abbrev diag (d : ProbDistribution (I n)) := MState.ofClassical d
@@ -161,10 +160,6 @@ private abbrev diag (d : ProbDistribution (I n)) := MState.ofClassical d
 private abbrev T (ψ : Ket (I n)) (d : ProbDistribution (I n)) := (MState.pure ψ).M - (diag d).M
 /-- Largest ordered eigenvalue of the difference. -/
 private abbrev top (ψ : Ket (I n)) (d : ProbDistribution (I n)) := (T ψ d).H.eigenvalues₀ 0
-private lemma unitnorm (ψ : Ket (I n)) : star ψ.vec ⬝ᵥ ψ.vec = 1 := by
-  have h := (MState.pure ψ).tr'
-  change (vecMulVec ψ.vec (star ψ.vec)).trace = 1 at h
-  rwa [trace_vecMulVec, dotProduct_comm] at h
 open MathlibExt.Analysis.InnerProductSpace.CourantFischer in
 /-- The ket complement has codimension one and all Rayleigh quotients there are nonpositive. -/
 private lemma tail_nonpos (ψ : Ket (I n)) (d : ProbDistribution (I n)) (j
@@ -176,12 +171,8 @@ private lemma tail_nonpos (ψ : Ket (I n)) (d : ProbDistribution (I n)) (j
   have hk : 1 < Fintype.card (I n) := by have j0 : j.val ≠ 0 := fun e ↦ hj (Fin.ext e); omega
   let U := (Submodule.span ℂ {V})ᗮ
   have vn : V ≠ 0 := by
-    intro z
-    have h := congrArg WithLp.ofLp z
-    change ψ.vec = 0 at h
-    have p := unitnorm ψ
-    rw [h] at p
-    simp at p
+    obtain ⟨i, hi⟩ := ψ.exists_ne_zero
+    exact fun h ↦ hi (congrArg (fun v : E ↦ v i) h)
   have uDim : Module.finrank ℂ U = Fintype.card (I n) - 1 := by
     have w := (Submodule.span ℂ {V}).finrank_add_finrank_orthogonal
     rw [finrank_span_singleton vn, hdim] at w
@@ -210,26 +201,22 @@ private lemma tail_nonpos (ψ : Ket (I n)) (d : ProbDistribution (I n)) (j
   exact (A.H.eigenvalues₀_antitone idx).trans (ub.trans le)
 private lemma norm_top (ψ : Ket (I n)) (d : ProbDistribution (I n))
     : (T ψ d).mat.traceNorm = 2 * top ψ d := by
-  classical
   let A := T ψ d
   let e : Fin (Fintype.card (I n)) ≃ I n := Fintype.equivOfCardEq (Fintype.card_fin _)
-  let i := e 0; let f := A.H.eigenvalues
-  have at0 : f i = top ψ d := by dsimp [f, i, IsHermitian.eigenvalues, e]; simp
-  have tail (j) (h : j ≠ i) : f j ≤ 0 := tail_nonpos ψ d _
-    (by intro eq; apply h; exact e.apply_symm_apply j ▸ congrArg e eq)
-  have tr : ∑ j, f j = 0 := by
-    rw [show (∑ j, f j) = A.trace from A.sum_eigenvalues_eq_trace]
-    change (_ - _ : HermitianMat (I n) ℂ).trace = 0
-    rw [HermitianMat.trace_sub, (MState.pure ψ).tr, (diag d).tr, sub_self]
-  have head := Finset.add_sum_erase Finset.univ f (Finset.mem_univ i); rw [tr] at head
-  have tn := Finset.sum_nonpos (s := Finset.univ.erase i) (fun j hj ↦ tail j
-    (Finset.ne_of_mem_erase hj))
-  have pos : 0 ≤ f i := by linarith
-  rw [Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H]; change ∑ j, |f j|=_
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), abs_of_nonneg pos]
-  rw [Finset.sum_congr rfl (fun j hj ↦ abs_of_nonpos (tail j (Finset.ne_of_mem_erase hj))),
-    Finset.sum_neg_distrib, ← at0]
-  linarith
+  let f := A.H.eigenvalues₀
+  have tr := A.sum_eigenvalues_eq_trace
+  change (∑ j, f (e.symm j)) = ((MState.pure ψ).M - (diag d).M).trace at tr
+  rw [Equiv.sum_comp, HermitianMat.trace_sub, (MState.pure ψ).tr, (diag d).tr, sub_self] at tr
+  have pos : 0 ≤ f 0 := by
+    simpa only [tr, sum_singleton] using sum_le_sum_of_subset_of_nonpos (f := f)
+      (subset_univ {0}) (fun j _ hj ↦ tail_nonpos ψ d j (by simpa using hj))
+  -- Adding the zero trace cancels every nonpositive eigenvalue in the norm sum.
+  rw [Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H]
+  change (∑ j, |f (e.symm j)|) = 2 * f 0
+  rw [Equiv.sum_comp e.symm (fun j ↦ |f j|), ← add_zero (∑ j, |f j|), ← tr,
+    ← sum_add_distrib, Fintype.sum_eq_single 0]
+  · rw [abs_of_nonneg pos, two_mul]
+  · intro j hj; rw [abs_of_nonpos (tail_nonpos ψ d j hj), neg_add_cancel]
 private lemma top_bounds (ψ : Ket (I n)) (d : ProbDistribution (I n)) : T ψ d ≤ top ψ d • 1 := by
   apply HermitianMat.eigenvalues_le_imp_le_smul_one; intro i
   exact (T ψ d).H.eigenvalues₀_antitone (Fin.zero_le _)
@@ -260,7 +247,7 @@ private lemma clipping (x : I n → ℝ) (non : ∀ j, 0 ≤ x j) (ord : Antiton
     0 < L ∧ μ * L = q ∧ (∑ j, weight x i j) = 1 ∧ (∑ j, x j * min (x j) q) = μ ∧
     ∀ j, weight x i j * min (x j) q = μ * (x j - min (x j) q) := by
   let i := active x; let q := threshold x i; let L := s x i - len i * q; let μ := q * s x i + m x i
-  obtain ⟨gt, tail, root, qn⟩ := select x non ord norm
+  obtain ⟨⟨gt, _⟩, tail, root, _⟩ := select x non ord norm
   change q < x i at gt; change ∀ j, i < j → x j ≤ q at tail
   have pref j (h : j ≤ i) : q < x j := gt.trans_le (ord h)
   have card : ((Finset.Iic i).card : ℝ) = len i := by rw [Fin.card_Iic]; simp [len]
@@ -436,7 +423,7 @@ private lemma sorted_solution (x : I n → ℝ) (non : ∀ j, 0 ≤ x j) (ord : 
   let w j := min (x j) q
   obtain ⟨lp, bal, sw, xy, eig⟩ := clipping x non ord norm
   change 0 < L at lp; change μ * L = q at bal; change ∑ j, x j * w j = μ at xy
-  obtain ⟨gt, tail, root, qn⟩ := select x non ord norm; change q < x i at gt; change 0 ≤ q at qn
+  obtain ⟨⟨gt, _⟩, _, _, qn⟩ := select x non ord norm; change q < x i at gt; change 0 ≤ q at qn
   let D := ProbDistribution.mk' (weight x i) (fun j ↦ div_nonneg (le_max_right ..) lp.le) sw
   have dval j : (D j : ℝ) = max (x j - q) 0 / L := rfl
   refine ⟨D, fun _ ↦ rfl, ?_⟩
@@ -514,24 +501,18 @@ of pure quantum states*, Phys. Rev. A 94 (2016), 042313,
 @[expose] public def diagonalError (ψ : Ket (Fin (n + 1))) (d : ProbDistribution (Fin (n + 1)))
     : ℝ :=
   ((MState.pure ψ).m - (MState.ofClassical d).m).traceNorm
-/-- Phase equal to one on a zero coordinate. -/
-private def phase (z : ℂ) : ℂ := if z = 0 then 1 else z / (‖z‖ : ℂ)
-private lemma polar (z : ℂ) : phase z * (‖z‖ : ℂ) = z ∧ ‖phase z‖ = 1 := by
-  by_cases h : z = 0
-  · simp [phase, h]
-  · simp [phase, h, norm_ne_zero_iff.mpr h]
 private lemma phase_perm (ψ : Ket (I n)) (e : Equiv.Perm (I n)) :
     let x := fun j ↦ ‖ψ.vec (e j)‖
     ∃ norm : ∑ j, x j ^ 2 = 1, ∀ d : ProbDistribution (I n),
       diagonalError ψ d = diagonalError (realKet x norm) (d.relabel e) := by
-  let x := fun j ↦ ‖ψ.vec (e j)‖; let u := fun j ↦ phase (ψ.vec (e j))
-  have norm : ∑ j, x j ^ 2 = 1 := (Equiv.sum_comp e (fun j ↦ ‖ψ.vec j‖ ^ 2)).trans ψ.normalized'
+  let x := fun j ↦ ‖ψ.vec (e j)‖
+  choose u hu z using fun j ↦ Complex.exists_norm_mul_eq_self (ψ.vec (e j))
+  have norm : ∑ j, x j ^ 2 = 1 := (ψ.relabel e).normalized'
   refine ⟨norm, ?_⟩
   -- A monomial unitary restores the phases and the original order in a single conjugation.
   let U : Matrix (I n) (I n) ℂ := Matrix.of fun i j ↦ if e j = i then u j else 0
   have uu (j) : u j * star (u j) = 1 := by
-    rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, (polar _).2]
-    norm_num
+    simp [RCLike.star_def, Complex.mul_conj', hu]
   have applyU (A : Matrix (I n) (I n) ℂ) (i j) : (U * A * Uᴴ) (e i) (e j) = u i * A i j
     * star (u j) := by
     simp [U, Matrix.mul_apply, Matrix.conjTranspose_apply, apply_ite, ite_mul]
@@ -550,7 +531,6 @@ private lemma phase_perm (ψ : Ket (I n)) (e : Equiv.Perm (I n)) :
     change ψ.vec (e i) * star (ψ.vec (e j)) - Matrix.diagonal
       (fun a ↦ ((d a : ℝ) : ℂ)) (e i) (e j) = u i * ((x i : ℂ)
       * star (x j : ℂ) - Matrix.diagonal (fun a ↦ ((D a : ℝ) : ℂ)) i j) * star (u j)
-    have z (k) : u k * (x k : ℂ) = ψ.vec (e k) := (polar _).1
     rw [← z i, ← z j, star_mul']; by_cases h : i = j
     · subst j
       rw [Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]
@@ -558,13 +538,7 @@ private lemma phase_perm (ψ : Ket (I n)) (e : Equiv.Perm (I n)) :
       linear_combination ((d (e i) : ℝ) : ℂ) * (uu i)
     · simp [h]; ring
   change (T ψ d).mat.traceNorm = (T φ D).mat.traceNorm; rw [eq]
-  have iso : U.Isometry := Matrix.mem_unitaryGroup_iff'.mp un
-  have iso' : @Matrix.Isometry _ _ ℂ _ (fun a b ↦ Classical.propDecidable (a = b)) _ _ U := by
-    unfold Matrix.Isometry at *
-    rw [iso]
-    ext i j
-    by_cases h : i = j <;> simp [Matrix.one_apply, h]
-  rw [Matrix.traceNorm_isometry_right iso', Matrix.traceNorm_isometry_left iso']
+  exact Matrix.traceNorm_unitary_conj (U := ⟨U, by convert! un⟩)
 
 /-- **Unique closest incoherent state to a pure state.** Write $x_1\ge\dots\ge x_{n+1}$ for
 the magnitudes of the ket's amplitudes, put in decreasing order by the permutation $e$ (by
@@ -598,14 +572,8 @@ public theorem closest_diagonal (ψ : Ket (Fin (n + 1)))
         ∀ d : ProbDistribution (Fin (n + 1)), 2 * (q * s + m) ≤ diagonalError ψ d ∧
           (diagonalError ψ d = 2 * (q * s + m) ↔ d = D) := by
   let x := fun j ↦ ‖ψ.vec (e j)‖; obtain ⟨norm, transfer⟩ := phase_perm ψ e
-  let i := active x; have good := (select x (fun j ↦ norm_nonneg _) ord norm).1
-  have best : IsGreatest {l | threshold x l < x l} i := by
-    refine ⟨good, ?_⟩; intro j hj; let A := Finset.univ.filter (fun l ↦ threshold x l < x l)
-    have non : A.Nonempty := ⟨i, Finset.mem_filter.mpr ⟨mem_univ _, good⟩⟩
-    change j ≤ (if h : A.Nonempty then A.max' h else 0)
-    rw [dite_eq_left non]
-    exact A.le_max' _ (Finset.mem_filter.mpr ⟨mem_univ _, hj⟩)
-  refine ⟨i, best, ?_⟩
+  let i := active x
+  refine ⟨i, (select x (fun j ↦ norm_nonneg _) ord norm).1, ?_⟩
   obtain ⟨D, dw, hit, all⟩ := sorted_solution x (fun j ↦ norm_nonneg _) ord norm
   let dstar := D.relabel e.symm
   have back : dstar.relabel e = D := by

@@ -67,10 +67,6 @@ Source: Hayashi, Hashimoto and Horibe, Phys. Rev. A 78 (2008), 012333,
 /-- A ket as a vector in the complex Euclidean input space. -/
 private abbrev V (x : Ket d) : EuclideanSpace ℂ d := WithLp.toLp 2 x.vec
 omit [DecidableEq d] in
-private lemma vnorm (x : Ket d) : ‖V x‖ = 1 := by
-  have h : ‖V x‖ ^ 2 = 1 := by rw [PiLp.norm_sq_eq_of_L2]; exact x.normalized'
-  nlinarith [norm_nonneg (V x)]
-omit [DecidableEq d] in
 private lemma dot_eq (x y : Ket d) : inner ℂ (V x) (V y) = Braket.dot x y := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]; rfl
 private lemma prob_nonneg (M : POVM (Fin 3) d) (x : Ket d) (i) : 0 ≤ p M x i :=
@@ -259,48 +255,30 @@ private lemma frame (x y : Ket d) (c a b : ℝ) (hc : c = ‖Braket.dot x y‖)
     ∃ u v : EuclideanSpace ℂ d, ∃ k : ℂ, inner ℂ u u = 1 ∧ inner ℂ v v = 1 ∧
       inner ℂ u v = 0 ∧ ‖k‖ = 1 ∧ V x = (a : ℂ) • u + (b : ℂ) • v ∧
       k • V y = (a : ℂ) • u - (b : ℂ) • v := by
-  classical
-  let z := Braket.dot x y
-  let k : ℂ := if z = 0 then 1 else (star z) / (c : ℂ)
-  have kn : ‖k‖ = 1 := by
-    by_cases h : z = 0
-    · simp [k, h]
-    · simp [k, h, hc, z, norm_ne_zero_iff.mpr h]
-  have kz : k * z = (c : ℂ) := by
-    by_cases h : z = 0
-    · change c = ‖z‖ at hc; simp [k, h, hc]
-    · have nn : c ≠ 0 := hc ▸ norm_ne_zero_iff.mpr h
-      rw [show k = star z / (c : ℂ) by simp [k, h], div_mul_eq_mul_div, mul_comm (star z),
-        RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, ← hc]
-      push_cast; field_simp
+  obtain ⟨k, kn, kz⟩ := Complex.exists_norm_eq_mul_self (Braket.dot x y)
   let X := V x; let Y := k • V y
-  have xx : inner ℂ X X = 1 := by rw [inner_self_eq_norm_sq_to_K, vnorm]; norm_num
+  have xx : inner ℂ X X = 1 := (dot_eq x x).trans (Braket.dot_self_eq_one x)
   have yy : inner ℂ Y Y = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, show ‖Y‖ = 1 by simp [Y, norm_smul, kn, vnorm]]; norm_num
-  have xy : inner ℂ X Y = (c : ℂ) := by rw [inner_smul_right, dot_eq]; exact kz
+    rw [inner_smul_left, inner_smul_right, dot_eq, Braket.dot_self_eq_one, mul_one,
+      Complex.conj_mul', kn]; norm_num
+  have xy : inner ℂ X Y = (c : ℂ) := by rw [inner_smul_right, dot_eq, hc, kz]
   have yx : inner ℂ Y X = (c : ℂ) := by rw [← inner_conj_symm Y X, xy, Complex.conj_ofReal]
   let A : ℂ := ((2 * a : ℝ) : ℂ)⁻¹; let B : ℂ := ((2 * b : ℝ) : ℂ)⁻¹
   let u := A • (X + Y); let v := B • (X - Y)
-  have a0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  have b0 : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-  have halfA : (a : ℂ) * A = 1 / 2 := by dsimp [A]; push_cast; field_simp
-  have halfB : (b : ℂ) * B = 1 / 2 := by dsimp [B]; push_cast; field_simp
-  have plus : inner ℂ (X + Y) (X + Y) = ((4 * a ^ 2 : ℝ) : ℂ) := by
-    rw [inner_add_left, inner_add_right, inner_add_right, xx, xy, yx, yy,
-      show 4 * a ^ 2 = 1 + c + (c + 1) by linarith only [aa]]; push_cast; ring
-  have minus : inner ℂ (X - Y) (X - Y) = ((4 * b ^ 2 : ℝ) : ℂ) := by
-    rw [inner_sub_left, inner_sub_right, inner_sub_right, xx, xy, yx, yy,
-      show 4 * b ^ 2 = 1 - c - (c - 1) by linarith only [bb]]; push_cast; ring
-  have zero : inner ℂ (X + Y) (X - Y) = 0 := by
-    rw [inner_add_left, inner_sub_right, inner_sub_right, xx, xy, yx, yy]; ring
+  have half (r : ℝ) (hr : 0 < r) : (r : ℂ) * ((2 * r : ℝ) : ℂ)⁻¹ = 1 / 2 := by
+    push_cast; field_simp
   refine ⟨u, v, k, ?_, ?_, ?_, kn, ?_, ?_⟩
-  · simp only [u, inner_smul_left, inner_smul_right, plus, A, map_inv₀, Complex.conj_ofReal]
-    push_cast; field_simp; ring
-  · simp only [v, inner_smul_left, inner_smul_right, minus, B, map_inv₀, Complex.conj_ofReal]
-    push_cast; field_simp; ring
-  · simp only [u, v, inner_smul_left, inner_smul_right, zero, mul_zero]
-  · change X = _; dsimp only [u, v]; rw [smul_smul, smul_smul, halfA, halfB, ← smul_add]; module
-  · change Y = _; dsimp only [u, v]; rw [smul_smul, smul_smul, halfA, halfB, ← smul_sub]; module
+  · simp only [u, inner_smul_left, inner_smul_right, inner_add_add_self, xx, xy, yx, yy,
+      A, map_inv₀, Complex.conj_ofReal]
+    norm_cast; field_simp; linarith only [aa]
+  · simp only [v, inner_smul_left, inner_smul_right, inner_sub_sub_self, xx, xy, yx, yy,
+      B, map_inv₀, Complex.conj_ofReal]
+    norm_cast; field_simp; linarith only [bb]
+  · rw [inner_smul_left, inner_smul_right, inner_add_left, inner_sub_right, inner_sub_right,
+      xx, xy, yx, yy]; ring
+  all_goals
+    simp only [u, v, A, B, smul_smul, half a ha, half b hb]
+    module
 
 /-- A state-independent random guess, used when the two input rays coincide. -/
 private lemma coin (x y : Ket d) (k : ℝ) (hk : 0 ≤ k) (hk' : k ≤ 1 / 2) :
@@ -322,9 +300,7 @@ private lemma attain (x y : Ket d) (m : ℝ) (hm : 0 ≤ m) :
     ∃ M : POVM (Fin 3) d, (rates M x y).2 ≤ m ∧ (rates M x y).1 = value ‖Braket.dot x y‖ m := by
   let c := ‖Braket.dot x y‖
   have cn : 0 ≤ c := norm_nonneg _
-  have cu : c ≤ 1 := by
-    rw [show c = ‖inner ℂ (V x) (V y)‖ from congrArg norm (dot_eq x y).symm]
-    simpa only [vnorm, one_mul] using norm_inner_le_norm (𝕜 := ℂ) (V x) (V y)
+  have cu : c ≤ 1 := Braket.norm_dot_le_one x y
   change ∃ M, _ ∧ _ = value c m
   by_cases same : c = 1
   · obtain ⟨M, h⟩ := coin x y (min m (1 / 2)) (le_min hm (by norm_num)) (min_le_right ..)
