@@ -692,47 +692,6 @@ private noncomputable def clocks (j : ℕ) : Scales := by
 
 /-! ### Topological conjugacy -/
 
-private lemma map_add_int_of_periodic {h : ℝ → ℝ} (hper : ∀ x, h (x + 1) = h x + 1) (x : ℝ)
-    (n : ℤ) : h (x + n) = h x + n := by
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ n ih =>
-    have h1 := hper (x + ((n : ℤ) : ℝ))
-    rw [ih] at h1
-    push_cast at h1 ⊢
-    rw [← add_assoc, h1]
-    ring
-  | pred n ih =>
-    have h1 := hper (x + ((-(n : ℤ) - 1 : ℤ) : ℝ))
-    have e : x + ((-(n : ℤ) - 1 : ℤ) : ℝ) + 1 = x + ((-(n : ℤ) : ℤ) : ℝ) := by push_cast; ring
-    rw [e, ih] at h1
-    push_cast at h1 ⊢
-    linarith
-
-private lemma surjective_of_periodic {h : ℝ → ℝ} (hc : Continuous h) (hmono : Monotone h)
-    (hper : ∀ x, h (x + 1) = h x + 1) : Function.Surjective h := by
-  have hlow : ∀ x, x + (h 0 - 1) ≤ h x := by
-    intro x
-    have h1 := hmono (Int.floor_le x)
-    have h2 := map_add_int_of_periodic hper 0 ⌊x⌋
-    rw [zero_add] at h2
-    rw [h2] at h1
-    have := Int.lt_floor_add_one x
-    linarith
-  have hupp : ∀ x, h x ≤ x + (h 0 + 1) := by
-    intro x
-    have h1 := hmono (Int.le_ceil x)
-    have h2 := map_add_int_of_periodic hper 0 ⌈x⌉
-    rw [zero_add] at h2
-    rw [h2] at h1
-    have := Int.ceil_lt_add_one x
-    linarith
-  refine hc.surjective ?_ ?_
-  · exact Filter.tendsto_atTop_mono hlow
-      (Filter.tendsto_atTop_add_const_right _ _ Filter.tendsto_id)
-  · exact Filter.tendsto_atBot_mono hupp
-      (Filter.tendsto_atBot_add_const_right _ _ Filter.tendsto_id)
-
 section Denjoy
 
 variable (F : AnalyticCircleDiffeo)
@@ -942,28 +901,14 @@ private lemma exists_semiconj {α : ℝ} (hF : HasRotationNumber F.toLift α) :
   rw [show toDeg1 F x = F.toLift x from rfl] at this
   linarith
 
-private lemma iterate_add_int (n : ℕ) (x : ℝ) (m : ℤ) :
-    F.toLift^[n] (x + m) = F.toLift^[n] x + m := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih,
-      map_add_int_of_periodic F.lift_periodic]
-
-private lemma deriv_toLift_add_int (x : ℝ) (m : ℤ) :
-    deriv F.toLift (x + m) = deriv F.toLift x := by
-  have h1 : deriv (fun y => F.toLift (y + m)) x = deriv F.toLift (x + m) :=
-    deriv_comp_add_const _ _ _
-  have h2 : (fun y => F.toLift (y + m)) = fun y => F.toLift y + m :=
-    funext fun y => map_add_int_of_periodic F.lift_periodic y m
-  rw [h2, deriv_add_const] at h1
-  exact h1.symm
-
 private lemma prod_deriv_add_int (q : ℕ) (x : ℝ) (m : ℤ) :
     ∏ i ∈ Finset.range q, deriv F.toLift (F.toLift^[i] (x + m)) =
       ∏ i ∈ Finset.range q, deriv F.toLift (F.toLift^[i] x) := by
+  have hd : Function.Periodic (deriv F.toLift) 1 := deriv_toLift_periodic F
+  have hc : Function.Commute F.toLift (· + (m : ℝ)) := (toDeg1 F).commute_add_int m
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [iterate_add_int, deriv_toLift_add_int]
+  rw [hc.iterate_left i x]
+  simpa only [mul_one] using hd.int_mul m (F.toLift^[i] x)
 
 private lemma semiconj_iterate {α : ℝ} {h : ℝ → ℝ} (hh : ∀ x, h (F.toLift x) = h x + α)
     (n : ℕ) (x : ℝ) : h (F.toLift^[n] x) = h x + n * α := by
@@ -1022,10 +967,7 @@ private lemma sum_abs_iterate_wandering {α : ℝ} (hα : Irrational α) (h : Ci
       hval i (z - m) ((hlo i).trans (by linarith [hz1.1])) (by linarith [hz1.2, hhi i])
     have hj : h z = h a + j * α :=
       hval j z ((hlo j).trans hz2.1.le) (hz2.2.le.trans (hhi j))
-    have hshift : h (z - m) = h z - m := by
-      have := map_add_int_of_periodic h.map_add_one (z - m) m
-      rw [sub_add_cancel] at this
-      linarith
+    rw [h.map_sub_int] at hi
     obtain ⟨hk, hm⟩ := irrational_aux hα ((i : ℤ) - j) (-m) (by push_cast; linarith)
     exact ⟨by omega, by omega⟩
 
@@ -1044,8 +986,7 @@ private lemma sum_abs_iterate_record {α : ℝ} (h : CircleDeg1Lift)
   have hfx : ∀ i : ℕ, h (F.toLift^[i] x) = h x + i * α := fun i => semiconj_iterate F hh i x
   have hfy : ∀ i : ℕ, h (F.toLift^[i] y) = h x + i * α - δ := by
     intro i
-    rw [hy, iterate_add_int, map_add_int_of_periodic h.map_add_one, semiconj_iterate F hh,
-      semiconj_inv_iterate F hh, hδdef]
+    rw [semiconj_iterate F hh, hy, h.map_add_int, semiconj_inv_iterate F hh, hδdef]
     ring
   have hpiece : ∀ i : ℕ, ∀ z, min (F.toLift^[i] x) (F.toLift^[i] y) ≤ z →
       z ≤ max (F.toLift^[i] x) (F.toLift^[i] y) →
@@ -1064,11 +1005,7 @@ private lemma sum_abs_iterate_record {α : ℝ} (h : CircleDeg1Lift)
     simp only [Finset.mem_range] at hi hj
     have hzi := hpiece i (z - m) (by linarith [hz1.1]) (by linarith [hz1.2])
     have hzj := hpiece j z hz2.1.le hz2.2.le
-    have hshift : h (z - m) = h z - m := by
-      have := map_add_int_of_periodic h.map_add_one (z - m) m
-      rw [sub_add_cancel] at this
-      linarith
-    rw [hshift] at hzi
+    rw [h.map_sub_int] at hzi
     have hbound : |((i : ℝ) - j) * α + m| ≤ |δ| := by
       rcases le_total 0 δ with hδ0 | hδ0
       · rw [min_eq_right (by linarith), max_eq_left (by linarith)] at hzi hzj
@@ -1265,10 +1202,7 @@ private lemma denjoy_injective {α : ℝ} (hα : Irrational α) {h : CircleDeg1L
   · intro i hi j hj m z hz1 hz2
     have hzi := hval i (z - m) (by linarith [hz1.1]) (by linarith [hz1.2])
     have hzj := hval j z hz2.1.le hz2.2.le
-    have hshift : h (z - m) = h z - m := by
-      have := map_add_int_of_periodic h.map_add_one (z - m) m
-      rw [sub_add_cancel] at this
-      linarith
+    rw [h.map_sub_int] at hzi
     have hvij : v i + m = v j := by linarith
     have hi1 := hmemR i hi
     have hj1 := hmemR j hj
@@ -1489,12 +1423,9 @@ private lemma exists_uniform_local_extension (F : AnalyticCircleDiffeo) :
       refine hGreal x _ (hhalf ?_)
       rw [show ((s - n : ℝ) : ℂ) = (s : ℂ) - n by push_cast; ring]
       exact hs'
-    have h2 := map_add_int_of_periodic F.lift_periodic (s - n) n
-    rw [sub_add_cancel] at h2
+    have h2 : F.toLift (s - n) = F.toLift s - n := (toDeg1 F).map_sub_int s n
     change G x ((s : ℂ) - n) + n = (F.toLift s : ℂ)
-    rw [h1, h2]
-    push_cast
-    ring
+    simp [h1, h2]
   · intro w hw
     have h1 : deriv (fun z => G x (z - n) + n) = fun z => deriv (G x) (z - n) := by
       funext z
@@ -1603,10 +1534,8 @@ private lemma sum_return_gap (F : AnalyticCircleDiffeo) {h : ℝ → ℝ}
       exact ⟨e1, e2⟩
     have hzi := hpiece i (z - m) (by linarith [hz1.1]) (by linarith [hz1.2])
     have hzj := hpiece j z hz2.1 hz2.2
-    have hshift : h (z - m) = h z - m := by
-      have := map_add_int_of_periodic hper (z - m) m
-      rw [sub_add_cancel] at this
-      linarith
+    have hshift : h (z - m) = h z - m :=
+      CircleDeg1Lift.map_sub_int ⟨⟨h, hmono.monotone⟩, hper⟩ z m
     rw [hshift] at hzi
     have hbound : |((i : ℝ) - j) * hermanAlpha + m| < |δ| := by
       rcases le_total 0 δ with hδ0 | hδ0
@@ -2497,8 +2426,10 @@ private noncomputable def ret (F : AnalyticCircleDiffeo) (n : ℕ) (x : ℝ) : �
 private lemma coord_ret (F : AnalyticCircleDiffeo) {h : ℝ → ℝ}
     (hper : ∀ x, h (x + 1) = h x + 1) (hconj : ∀ x, h (F.toLift x) = h x + hermanAlpha)
     (n : ℕ) (x : ℝ) : h (ret F n x) = h x + tau n := by
-  have he := map_add_int_of_periodic hper (ret F n x) (cp n)
-  rw [Int.cast_natCast, ret, sub_add_cancel, semiconj_iterate F hconj] at he
+  have hd : Function.Periodic (fun y => h y - y) 1 := fun y => by
+    simp only [hper, add_sub_add_right_eq_sub]
+  have he := hd.sub_nat_mul_eq (x := F.toLift^[cq n] x) (cp n)
+  simp only [mul_one, semiconj_iterate F hconj] at he
   unfold ret tau; linarith
 
 private lemma uniform_gap {h : ℝ → ℝ} (hc : Continuous h) (hmono : StrictMono h)
@@ -2527,9 +2458,8 @@ private lemma min_return (F : AnalyticCircleDiffeo) {h : ℝ → ℝ} (hmono : S
   let f := fun y => ret F n y - y
   have hp : Function.Periodic f 1 := by
     intro y
-    have he := iterate_add_int F (cq n) y 1
-    rw [Int.cast_one] at he
-    dsimp [f, ret]; rw [he]; ring
+    have hc : Function.Commute F.toLift (· + 1) := F.lift_periodic
+    dsimp [f, ret]; rw [hc.iterate_left (cq n) y]; ring
   have hd : ∀ x, HasDerivAt f (jac F x (cq n) - 1) x := fun x =>
     ((hasDerivAt_iterate F (cq n) x).sub_const _).sub (hasDerivAt_id' x)
   have hc : Continuous f := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
@@ -2758,7 +2688,8 @@ private lemma two_discs (F : AnalyticCircleDiffeo) {h : ℝ → ℝ} (hmono : St
 private lemma local_chart {h : ℝ → ℝ} (hc : Continuous h) (hmono : StrictMono h)
     (hper : ∀ x, h (x + 1) = h x + 1) (x : ℝ) {c b : ℝ} (hc' : 0 < c) (hb : 0 < b) :
     ∃ g : ℝ ≃o ℝ, g 0 = 0 ∧ ∀ y, h (x + c * g y) = h x + b * y := by
-  let H := StrictMono.orderIsoOfSurjective h hmono (surjective_of_periodic hc hmono.monotone hper)
+  let H := StrictMono.orderIsoOfSurjective h hmono
+    ((CircleDeg1Lift.continuous_iff_surjective ⟨⟨h, hmono.monotone⟩, hper⟩).mp hc)
   let f := fun y => (H.symm (h x + b * y) - x) / c
   have hf : StrictMono f := by
     intro y z hyz
@@ -2875,7 +2806,8 @@ private lemma isAnalyticallyConjugate_of_analyticOn (F : AnalyticCircleDiffeo) {
   have hGA : ∀ x, AnalyticAt ℝ F.invLift x :=
     fun x => analyticOn_univ.mp F.analytic_inv x (Set.mem_univ x)
   have hcont : Continuous h := continuous_iff_continuousAt.mpr fun x => (hA x).continuousAt
-  have hsurj := surjective_of_periodic hcont hmono.monotone hper
+  let H : CircleDeg1Lift := ⟨⟨h, hmono.monotone⟩, hper⟩
+  have hsurj : Function.Surjective h := H.continuous_iff_surjective.mp hcont
   have hsa : ∀ x, (StrictMono.orderIsoOfSurjective h hmono hsurj).symm (h x) = x :=
     StrictMono.orderIsoOfSurjective_symm_apply_self h hmono hsurj
   have has : ∀ y, h ((StrictMono.orderIsoOfSurjective h hmono hsurj).symm y) = y :=
@@ -2897,7 +2829,7 @@ private lemma isAnalyticallyConjugate_of_analyticOn (F : AnalyticCircleDiffeo) {
     have h2 : h ∘ F.toLift = fun y => h y + α := funext hconj
     rw [h2, deriv_add_const] at h1
     exact h1.symm
-  have hdper : ∀ x, deriv h (x + 1) = deriv h x := by
+  have hdper : Function.Periodic (deriv h) 1 := by
     intro x
     have h1 : deriv (fun y => h (y + 1)) x = deriv h (x + 1) := deriv_comp_add_const _ _ _
     have h2 : (fun y => h (y + 1)) = fun y => h y + 1 := funext hper
@@ -2916,27 +2848,10 @@ private lemma isAnalyticallyConjugate_of_analyticOn (F : AnalyticCircleDiffeo) {
       have := hdconj (F.invLift z)
       rw [F.right_inv, show deriv h z = 0 from hz, zero_mul] at this
       exact this.symm
-    have hZp : ∀ z ∈ Z, z + 1 ∈ Z := by
-      intro z hz
-      change deriv h (z + 1) = 0
-      rw [hdper]; exact hz
-    have hZm : ∀ z ∈ Z, z - 1 ∈ Z := by
-      intro z hz
-      change deriv h (z - 1) = 0
-      rw [← hdper, sub_add_cancel]; exact hz
     have hZint : ∀ z ∈ Z, ∀ m : ℤ, z + m ∈ Z := by
       intro z hz m
-      induction m using Int.induction_on with
-      | zero => simpa using hz
-      | succ n ih =>
-        have := hZp _ ih
-        push_cast at this ⊢
-        rwa [← add_assoc]
-      | pred n ih =>
-        have := hZm _ ih
-        push_cast at this ⊢
-        convert this using 1
-        ring
+      change deriv h (z + m) = 0
+      simpa only [mul_one] using (hdper.int_mul m z).trans (show deriv h z = 0 from hz)
     have hhG : ∀ z, h (F.invLift z) = h z - α := by
       intro z
       have := hconj (F.invLift z)
@@ -2962,8 +2877,8 @@ private lemma isAnalyticallyConjugate_of_analyticOn (F : AnalyticCircleDiffeo) {
       intro n m
       obtain ⟨z, hz, hzh⟩ := horbitα n
       refine ⟨z + m, hZint z hz m, ?_⟩
-      rw [map_add_int_of_periodic hper, hzh, zsmul_eq_mul, zsmul_eq_mul, mul_one]
-      ring
+      have hshift : h (z + m) = h z + m := H.map_add_int z m
+      rw [hshift, hzh, zsmul_eq_mul, zsmul_eq_mul, mul_one, add_assoc]
     have hD : Dense ((AddSubgroup.closure ({α, 1} : Set ℝ) : Set ℝ)) :=
       dense_addSubgroupClosure_pair_iff.mpr (by simpa using hα)
     have hS : Dense ((fun t => h x0 + t) '' (AddSubgroup.closure ({α, 1} : Set ℝ) : Set ℝ)) := by
@@ -3064,7 +2979,8 @@ private lemma analyticOn_of_analyticAt (F : AnalyticCircleDiffeo) {α : ℝ} (h�
     by_contra hcon
     obtain ⟨z0, hz0⟩ := not_forall.mp hcon
     set Z := Wᶜ with hZ
-    have hsurj := surjective_of_periodic hc hmono.monotone hper
+    have hsurj : Function.Surjective h :=
+      (CircleDeg1Lift.continuous_iff_surjective ⟨⟨h, hmono.monotone⟩, hper⟩).mp hc
     set e := StrictMono.orderIsoOfSurjective h hmono hsurj with he
     have hsa : ∀ x, e.symm (h x) = x :=
       StrictMono.orderIsoOfSurjective_symm_apply_self h hmono hsurj
