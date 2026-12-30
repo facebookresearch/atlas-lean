@@ -36,18 +36,13 @@ isomorphic over $\overline{K}$ and fall into infinitely many isomorphism classes
 - [Tower formula for discriminant ideals](../../RingTheory/ramification/different-and-discriminant-ideals/discriminant-ideal-tower.md)
 - [Absolute norm of the discriminant ideal of a number field](../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-number-fields/abs-norm-discriminant-ideal.md)
 - [Hermite's theorem on number fields of bounded discriminant](../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-number-fields/finitely-many-number-fields-of-bounded-discriminant.md)
+- [Specialization of semi-abelian homomorphisms](specialization-of-semi-abelian-homomorphisms.md)
+- [An unramified field of polarized isomorphisms](unramified-field-of-polarized-isomorphisms.md)
+- [Counting polarized forms over one Galois extension](counting-polarized-forms-over-one-galois-extension.md)
 
 ## Expansion
 
-A good expansion has pages for:
-
-- the rigidity statement that a homomorphism between semi-abelian schemes over a discrete valuation ring is
-  zero if it is zero on the special fibre;
-- its consequence that an isomorphism over $\overline{K}$ between two polarized abelian varieties over $K$
-  with semistable reduction at every finite place is defined over an extension of $K$ that is unramified at
-  every finite place;
-- the count of the forms that become isomorphic over one finite Galois extension of $K$, by maps from the
-  Galois group to the finite automorphism group.
+If a semistable form over $K$ exists, fix one as a reference. For each other form use the unramified field of polarized isomorphisms. The degree bound depends only on the geometric automorphism group of the reference form. The relative discriminant is the unit ideal, so the absolute discriminants are bounded by the tower formula. Hermite's theorem gives finitely many such fields inside $\overline K$. Apply the count over each field separately. Check that only finite places enter the discriminant argument.
 
 ## Sources
 
