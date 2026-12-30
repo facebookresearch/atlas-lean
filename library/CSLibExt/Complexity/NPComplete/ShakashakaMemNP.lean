@@ -9,832 +9,649 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ShakashakaDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Finset.Max
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Convex.Topology
+import Mathlib.Topology.Algebra.Module.Cardinality
 
 /-!
 # Membership of Shakashaka in NP
 
-The verifier uses a table of cell options and a list of indices. Its geometric tests
-allow real quantifiers over affine inequalities and bounded searches over those indices.
+The certificate is a table of cell options. The lines on which `x`, `y`, `x + y` or `x - y` is an
+integer cut the plane into faces, and a point is in the white interior exactly when every face
+with that point in its closure is white. Points with coordinates in quarters meet every face near
+the board, and the sides of a white component that is a rectangle lie on the lines. So the
+verifier tests the geometric condition by bounded searches over natural numbers.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Shakashaka
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open DecodedInputTests
-open Decoded.Reads (getD ltLen)
+open scoped Topology
 
-private abbrev Bits := List Bool
+private abbrev Board := ShakashakaInstance
+private abbrev Plane := ℝ × ℝ
+private abbrev Pos := ℕ × ℕ
 
-/-! ### Computations on arbitrary successful decodings -/
+/-! ### Faces of the arrangement of lines -/
 
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-variable {P Q : A → Prop} {j k : A → ℕ}
+-- Every integer weakly on one side of `x` is weakly on that side of `y`.
+private def Near (x y : ℝ) : Prop := ∀ n : ℤ, (n ≤ x → n ≤ y) ∧ (x ≤ n → y ≤ n)
 
-private theorem checksComp {P : B → Prop} {f : A → B} (hP : Checks P) (hf : Reads f) :
-    Checks (fun a => P (f a)) := by
-  obtain ⟨_, h, e⟩ := hf
-  obtain ⟨_, k, d⟩ := hP
-  exact ⟨_, h.comp k, fun ha => d (e ha)⟩
+private theorem Near.lt {x y : ℝ} (h : Near x y) (n : ℤ) : (n < y → n < x) ∧ (y < n → x < n) :=
+  ⟨fun k => not_le.mp fun e => k.not_ge ((h n).2 e),
+    fun k => not_le.mp fun e => k.not_ge ((h n).1 e)⟩
 
-private theorem checksCongr (h : Checks P) (e : ∀ a, P a ↔ Q a) : Checks Q :=
-  (show P = Q from funext fun a => propext (e a)) ▸ h
+private theorem Near.symm {x y : ℝ} (h : Near x y) (hy : ∀ n : ℤ, y ≠ n) : Near y x := fun n =>
+  ⟨fun e => ((h.lt n).1 (e.lt_of_ne' (hy n))).le, fun e => ((h.lt n).2 (e.lt_of_ne (hy n))).le⟩
 
-private theorem readsTimes (hj : Reads j) (m : ℕ) : Reads (fun a => j a * m) := by
-  induction m with
-  | zero => simpa using (Reads.const (α := A) (0 : ℕ))
-  | succ m ih => simp only [Nat.mul_succ]; exact Decoded.Reads.add ih hj
+private theorem Near.segment {x y a b : ℝ} (h : Near x y) (ha : 0 < a) (hb : 0 < b)
+    (hab : a + b = 1) : Near (a * y + b * x) x := by
+  obtain rfl : a = 1 - b := by linarith
+  intro n
+  constructor <;> intro e <;> by_contra! k
+  · nlinarith [(h n).2 k.le]
+  · nlinarith [(h n).1 k.le]
 
-/-! ### Affine expressions in a fixed number of real variables -/
+-- `q` is in the closure of the face of `z`.
+private def Adj (z q : Plane) : Prop :=
+  Near z.1 q.1 ∧ Near z.2 q.2 ∧ Near (z.1 + z.2) (q.1 + q.2) ∧ Near (z.1 - z.2) (q.1 - q.2)
 
-private def Env : ℕ → Type
-  | 0 => Unit
-  | n + 1 => Env n × ℝ
+private theorem Adj.refl (z : Plane) : Adj z z := by simp [Adj, Near]
 
--- A difference of two computed naturals in units of `1/d`.
-private def Offset (f : A → ℝ) : Prop :=
-  ∃ (p m : A → ℕ) (d : ℕ), Reads p ∧ Reads m ∧ 0 < d ∧
-    ∀ a, f a = ((p a : ℝ) - m a) / d
+private theorem Adj.trans {z q w : Plane} (h : Adj z q) (k : Adj q w) : Adj z w :=
+  have e {x y z : ℝ} (h : Near x y) (k : Near y z) : Near x z :=
+    fun n => ⟨(k n).1 ∘ (h n).1, (k n).2 ∘ (h n).2⟩
+  ⟨e h.1 k.1, e h.2.1 k.2.1, e h.2.2.1 k.2.2.1, e h.2.2.2 k.2.2.2⟩
 
-private def Lin : (n : ℕ) → (A → Env n → ℝ) → Prop
-  | 0, f => Offset fun a => f a ()
-  | n + 1, f => ∃ (g : A → Env n → ℝ) (k : ℚ), Lin n g ∧
-      ∀ a v x, f a (v, x) = g a v + (k : ℝ) * x
+private theorem adj_nhds (q : Plane) : ∀ᶠ z in 𝓝 q, Adj z q := by
+  have h (f : Plane → ℝ) (hf : Continuous f) : ∀ᶠ z in 𝓝 q, Near (f z) (f q) := by
+    filter_upwards [hf.continuousAt.eventually_lt continuousAt_const (Int.lt_floor_add_one (f q)),
+      continuousAt_const.eventually_lt hf.continuousAt
+        (sub_lt_iff_lt_add.mpr (Int.ceil_lt_add_one (f q)))] with z h k n
+    refine ⟨fun e => Int.le_floor.mp ?_, fun e => Int.ceil_le.mp ?_⟩
+    · exact Int.lt_add_one_iff.mp (by exact_mod_cast e.trans_lt h)
+    · exact Int.sub_one_lt_iff.mp (by exact_mod_cast k.trans_le e)
+  exact (h _ continuous_fst).and ((h _ continuous_snd).and
+    ((h _ (by fun_prop)).and (h _ (by fun_prop))))
 
-variable {n : ℕ} {u v : A → Env n → ℝ}
+private theorem mem_interior_iff {W : Set Plane} (hW : ∀ z q, Adj z q → z ∈ W → q ∈ W) {q : Plane} :
+    q ∈ interior W ↔ ∀ z, Adj z q → z ∈ W := by
+  refine ⟨fun hq z hz => ?_, fun h => mem_interior_iff_mem_nhds.mpr ((adj_nhds q).mono h)⟩
+  by_contra hn
+  have h : openSegment ℝ q z ⊆ Wᶜ := by
+    rintro _ ⟨a, b, ha, hb, hab, rfl⟩ hy
+    refine hn (hW _ _ ⟨hz.1.segment ha hb hab, hz.2.1.segment ha hb hab, ?_, ?_⟩ hy)
+    · convert hz.2.2.1.segment ha hb hab using 1
+      simp; ring
+    · convert hz.2.2.2.segment ha hb hab using 1
+      simp; ring
+  have := closure_mono h (segment_subset_closure_openSegment (left_mem_segment ℝ q z))
+  rw [closure_compl] at this
+  exact this hq
 
-private theorem Offset.add {f g : A → ℝ} (hf : Offset f) (hg : Offset g) :
-    Offset (fun a => f a + g a) := by
-  obtain ⟨p, m, d, hp, hm, hd, e⟩ := hf
-  obtain ⟨q, r, b, hq, hr, hb, h⟩ := hg
-  refine ⟨_, _, d * b, Decoded.Reads.add (readsTimes hp b) (readsTimes hq d),
-    Decoded.Reads.add (readsTimes hm b) (readsTimes hr d),
-    Nat.mul_pos hd hb, ?_⟩
-  intro a
-  dsimp only
-  rw [e, h]
-  push_cast
-  field_simp
-  ring
+/-! ### Sample points -/
 
-private theorem Offset.scale {f : A → ℝ} (hf : Offset f) (q : ℚ) :
-    Offset (fun a => (q : ℝ) * f a) := by
-  obtain ⟨p, m, d, hp, hm, hd, e⟩ := hf
-  let b := q.num.toNat
-  let c := (-q.num).toNat
-  have hq : (q : ℝ) = ((b : ℝ) - c) / q.den := by
-    have h : q.num = (b : ℤ) - c := by unfold b c; omega
-    rw [Rat.cast_def, h]
-    push_cast
-    rfl
-  have hden := q.den_pos
-  refine ⟨_, _, d * q.den, Decoded.Reads.add (readsTimes hp b) (readsTimes hm c),
-    Decoded.Reads.add (readsTimes hm b) (readsTimes hp c),
-    Nat.mul_pos hd hden, ?_⟩
-  intro a
-  dsimp only
-  rw [hq, e]
-  push_cast
-  field_simp
-  ring
+private def square (l r : ℝ) : Set Plane := {z | l ≤ z.1 ∧ z.1 ≤ r ∧ l ≤ z.2 ∧ z.2 ≤ r}
 
-private theorem Lin.base (hj : Reads j) : Lin n (fun a _ => (j a : ℝ)) := by
-  induction n with
-  | zero => exact ⟨j, fun _ => 0, 1, hj, Reads.const _, by decide, by simp⟩
-  | succ n ih => exact ⟨_, 0, ih, by simp⟩
+private theorem Adj.mem_square {S : ℕ} (hS : 0 < S) {z q : Plane} (h : Adj z q)
+    (hq : q ∈ square 0 S) : z ∈ square (-S) (2 * S) := by
+  have hS : (1 : ℝ) ≤ S := by exact_mod_cast hS
+  have k (n : ℤ) := And.intro (h.1.lt n) (h.2.1.lt n)
+  have k₁ := k (-1)
+  have k₂ := k (S + 1)
+  push_cast at k₁ k₂
+  simp only [square, Set.mem_ofPred_eq] at hq ⊢
+  grind
 
-private theorem zeroLin : Lin n (fun _ : A => fun _ => (0 : ℝ)) := by
-  simpa using Lin.base (n := n) (Reads.const (α := A) (0 : ℕ))
+-- The sample points have coordinates in quarters, shifted by `S`.
+private def grid (S : ℕ) : List Pos := List.range (12 * S + 4) ×ˢ List.range (12 * S + 4)
 
-private theorem oneLin : Lin n (fun _ : A => fun _ => (1 : ℝ)) := by
-  simpa using Lin.base (n := n) (Reads.const (α := A) (1 : ℕ))
+private theorem mem_grid {S : ℕ} {q : Pos} :
+    q ∈ grid S ↔ q.1 < 12 * S + 4 ∧ q.2 < 12 * S + 4 := by
+  cases q; simp [grid]
 
-private theorem Lin.up (hu : Lin n u) : Lin (n + 1) (fun a z => u a z.1) :=
-  ⟨_, 0, hu, by simp⟩
+private noncomputable def pt (S : ℕ) (q : Pos) : Plane := ((q.1 : ℝ) / 4 - S, (q.2 : ℝ) / 4 - S)
 
-private theorem lastLin : Lin (n + 1) (fun _ : A => fun z => z.2) :=
-  ⟨_, 1, zeroLin, by simp⟩
+private theorem sample {S : ℕ} {z : Plane} (h : z ∈ square (-S) (2 * S)) :
+    ∃ q ∈ grid S, Adj z (pt S q) ∧ Adj (pt S q) z := by
+  have base {x : ℝ} (h : -S ≤ x) (k : x ≤ 2 * S) :
+      ∃ (a : ℕ) (u : ℝ), a ≤ 3 * S ∧ x = a - S + u ∧ 0 ≤ u ∧ u < 1 := by
+    have h' := Nat.floor_le (show 0 ≤ x + S by linarith)
+    exact ⟨⌊x + S⌋₊, x + S - ⌊x + S⌋₊, by exact_mod_cast h'.trans (show x + S ≤ 3 * S by linarith),
+      by ring, by linarith, by linarith [Nat.lt_floor_add_one (x + S)]⟩
+  obtain ⟨a, u, ha, hx, hu, hu'⟩ := base h.1 h.2.1
+  obtain ⟨b, v, hb, hy, hv, hv'⟩ := base h.2.2.1 h.2.2.2
+  obtain ⟨s, t, hs, ht, h⟩ : ∃ s t : ℕ, s < 4 ∧ t < 4 ∧ (u = 0 ∧ s = 0 ∨ 0 < u ∧ 0 < s) ∧
+      (v = 0 ∧ t = 0 ∨ 0 < v ∧ 0 < t) ∧
+      (u + v < 1 ∧ s + t < 4 ∨ u + v = 1 ∧ s + t = 4 ∨ 1 < u + v ∧ 4 < s + t) ∧
+      (u < v ∧ s < t ∨ u = v ∧ s = t ∨ v < u ∧ t < s) := by
+    rcases hu.eq_or_lt with rfl | h₁ <;> rcases hv.eq_or_lt with rfl | h₂
+    · exact ⟨0, 0, by simp⟩
+    · exact ⟨0, 2, by simp [*]⟩
+    · exact ⟨2, 0, by simp [*]⟩
+    · rcases lt_trichotomy (u + v) 1 with h | h | h <;> rcases lt_trichotomy u v with k | rfl | k
+      exacts [⟨1, 2, by simp [*]⟩, ⟨1, 1, by simp [*]⟩, ⟨2, 1, by simp [*]⟩,
+        ⟨1, 3, by simp [*]⟩, ⟨2, 2, by simp [*]⟩, ⟨3, 1, by simp [*]⟩,
+        ⟨2, 3, by simp [*]⟩, ⟨3, 3, by simp [*]⟩, ⟨3, 2, by simp [*]⟩]
+  refine ⟨(4 * a + s, 4 * b + t), mem_grid.mpr ⟨by omega, by omega⟩, ?_⟩
+  simp only [← Nat.cast_lt (α := ℝ), ← Nat.cast_inj (R := ℝ)] at hs ht h
+  simp only [Adj, pt, hx, hy]
+  push_cast at hs ht h ⊢
+  obtain ⟨hx', hy', hp, hm⟩ := h
+  -- Equal numbers and two points of an open unit interval with integer ends.
+  have mid (n : ℤ) {x y : ℝ} (h : x = y ∨ (n < x ∧ x < n + 1) ∧ n < y ∧ y < n + 1) :
+      Near x y ∧ Near y x := by
+    have e {x y : ℝ} (h : n < x ∧ x < n + 1) (k : n < y ∧ y < n + 1) : Near x y := by
+      refine fun m => ⟨fun e => le_trans ?_ k.1.le, fun e => k.2.le.trans ?_⟩
+      · exact_mod_cast Int.lt_add_one_iff.mp (by exact_mod_cast e.trans_lt h.2)
+      · exact_mod_cast Int.add_one_le_iff.mpr (by exact_mod_cast h.1.trans_le e)
+    obtain rfl | h := h
+    · exact ⟨fun _ => ⟨id, id⟩, fun _ => ⟨id, id⟩⟩
+    · exact ⟨e h.1 h.2, e h.2 h.1⟩
+  suffices h : (_ ∧ _) ∧ (_ ∧ _) ∧ (_ ∧ _) ∧ (_ ∧ _) from
+    ⟨⟨h.1.1, h.2.1.1, h.2.2.1.1, h.2.2.2.1⟩, h.1.2, h.2.1.2, h.2.2.1.2, h.2.2.2.2⟩
+  refine ⟨mid (a - S) (by push_cast; grind), mid (b - S) (by push_cast; grind), ?_, ?_⟩
+  · rcases hp with h | h | h
+    · exact mid (a + b - 2 * S) (by push_cast; grind)
+    · exact mid 0 (.inl (by linarith))
+    · exact mid (a + b - 2 * S + 1) (by push_cast; grind)
+  · rcases hm with h | h | h
+    · exact mid (a - b - 1) (by push_cast; grind)
+    · exact mid 0 (.inl (by linarith))
+    · exact mid (a - b) (by push_cast; grind)
 
-private theorem Lin.comp {f : B → A} (hu : Lin n u) (hf : Reads f) :
-    Lin n (fun b => u (f b)) := by
-  induction n with
-  | zero =>
-    obtain ⟨_, _, d, hp, hm, hd, e⟩ := hu
-    exact ⟨_, _, d, Decoded.Reads.comp hf hp, Decoded.Reads.comp hf hm, hd, fun b => e (f b)⟩
-  | succ n ih =>
-    obtain ⟨g, r, h, e⟩ := hu
-    exact ⟨_, r, ih h, fun b => e (f b)⟩
+/-! ### Open rectangles as connected components -/
 
-private theorem Lin.add (hu : Lin n u) (hv : Lin n v) : Lin n (fun a z => u a z + v a z) := by
-  induction n with
-  | zero => exact Offset.add hu hv
-  | succ n ih =>
-    obtain ⟨_, r, h, e⟩ := hu
-    obtain ⟨_, s, k, b⟩ := hv
-    refine ⟨_, r + s, ih h k, ?_⟩
-    intro a z t
-    dsimp only
-    rw [e, b, Rat.cast_add]
-    ring
+private def box (f g : Plane →L[ℝ] ℝ) (l r b t : ℝ) : Set Plane :=
+  {q | l < f q ∧ f q < r ∧ b < g q ∧ g q < t}
 
-private theorem Lin.scale (hu : Lin n u) (q : ℚ) : Lin n (fun a z => (q : ℝ) * u a z) := by
-  induction n with
-  | zero => exact Offset.scale hu q
-  | succ n ih =>
-    obtain ⟨_, r, h, e⟩ := hu
-    refine ⟨_, q * r, ih h, ?_⟩
-    intro a z t
-    dsimp only
-    rw [e, Rat.cast_mul]
-    ring
+private def closedBox (f g : Plane →L[ℝ] ℝ) (l r b t : ℝ) : Set Plane :=
+  {q | l ≤ f q ∧ f q ≤ r ∧ b ≤ g q ∧ g q ≤ t}
 
-private theorem Lin.sub (hu : Lin n u) (hv : Lin n v) : Lin n (fun a z => u a z - v a z) := by
-  simpa only [Rat.cast_neg, Rat.cast_one, neg_one_mul, sub_eq_add_neg] using hu.add (hv.scale (-1))
+variable {f g : Plane →L[ℝ] ℝ} {l r b t : ℝ} {U : Set Plane} {p : Plane}
 
-/-! ### Boolean combinations and bounded index searches -/
+private theorem box_subset : box f g l r b t ⊆ closedBox f g l r b t :=
+  fun _ h => ⟨h.1.le, h.2.1.le, h.2.2.1.le, h.2.2.2.le⟩
 
-private inductive Formula (n : ℕ) : {A : Type} → [BitstringEncoding A] →
-    (A → Env n → Prop) → Prop where
-  | bit {A : Type} [BitstringEncoding A] {P : A → Prop} (h : Checks P) :
-      Formula n (fun a _ => P a)
-  | sign {A : Type} [BitstringEncoding A] {u : A → Env n → ℝ} (h : Lin n u) :
-      Formula n (fun a z => u a z < 0)
-  | neg {A : Type} [BitstringEncoding A] {P : A → Env n → Prop} (h : Formula n P) :
-      Formula n (fun a z => ¬ P a z)
-  | either {A : Type} [BitstringEncoding A] {P Q : A → Env n → Prop}
-      (h : Formula n P) (k : Formula n Q) : Formula n (fun a z => P a z ∨ Q a z)
-  | search {A : Type} [BitstringEncoding A] {l : A → List ℕ} {P : A → ℕ → Env n → Prop}
-      (hl : Reads l) (h : Formula n (fun a : A × ℕ => P a.1 a.2)) :
-      Formula n (fun a z => ∃ j ∈ l a, P a j z)
+private theorem isClosed_closedBox : IsClosed (closedBox f g l r b t) :=
+  (isClosed_le continuous_const f.continuous).inter
+    ((isClosed_le f.continuous continuous_const).inter
+      ((isClosed_le continuous_const g.continuous).inter
+        (isClosed_le g.continuous continuous_const)))
+
+private theorem closedBox_subset (hp : p ∈ box f g l r b t) :
+    closedBox f g l r b t ⊆ closure (box f g l r b t) := by
+  intro q hq
+  refine closure_mono ?_ (segment_subset_closure_openSegment (left_mem_segment ℝ q p))
+  rintro _ ⟨c, d, hc, hd, hcd, rfl⟩
+  obtain rfl : c = 1 - d := by linarith
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := hp
+  obtain ⟨k₁, k₂, k₃, k₄⟩ := hq
+  simp only [box, Set.mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+
+private theorem component_iff (hp : p ∈ U) :
+    connectedComponentIn U p = box f g l r b t ↔ p ∈ box f g l r b t ∧
+      ∀ q, (q ∈ box f g l r b t → q ∈ U) ∧
+        (q ∈ U → q ∈ closedBox f g l r b t → q ∈ box f g l r b t) := by
+  have hc : IsPreconnected (box f g l r b t) :=
+    ((convex_halfSpace_gt f.isLinear l).inter ((convex_halfSpace_lt f.isLinear r).inter
+      ((convex_halfSpace_gt g.isLinear b).inter (convex_halfSpace_lt g.isLinear t)))).isPreconnected
+  have ho : IsOpen (box f g l r b t) :=
+    (isOpen_lt continuous_const f.continuous).inter ((isOpen_lt f.continuous continuous_const).inter
+      ((isOpen_lt continuous_const g.continuous).inter (isOpen_lt g.continuous continuous_const)))
+  constructor
+  · intro he
+    have h : p ∈ box f g l r b t := he ▸ mem_connectedComponentIn hp
+    have k : box f g l r b t ⊆ U := he ▸ connectedComponentIn_subset U p
+    refine ⟨h, fun q => ⟨@k q, fun hq hb => ?_⟩⟩
+    have hs := (hc.subset_closure (Set.subset_inter subset_closure k)
+      Set.inter_subset_left).subset_connectedComponentIn ⟨subset_closure h, hp⟩
+        Set.inter_subset_right
+    exact he ▸ hs ⟨closedBox_subset h hb, hq⟩
+  · rintro ⟨h, k⟩
+    refine Set.Subset.antisymm ?_ (hc.subset_connectedComponentIn h fun q => (k q).1)
+    exact isPreconnected_connectedComponentIn.subset_of_closure_inter_subset ho
+      ⟨p, mem_connectedComponentIn hp, h⟩ fun q hq =>
+        (k q).2 (connectedComponentIn_subset U p hq.2)
+          (closure_minimal box_subset isClosed_closedBox hq.1)
+
+-- If every `w` in a nonempty open interval makes one of `s`, `w`, `s + w`, `s - w` an integer,
+-- then `s` is an integer. The bounds make `s + γ` a natural number at most `2 * S`.
+private theorem exists_nat {s lo hi : ℝ} {S γ : ℕ} (hlt : lo < hi) (h : ∀ w, lo < w → w < hi →
+    (∃ n : ℤ, s = n ∨ w = n ∨ s + w = n ∨ s - w = n) ∧ -γ ≤ s ∧ s ≤ 2 * S - γ) :
+    ∃ a ≤ 2 * S, s = a - γ := by
+  have hc : (Set.range (fun n : ℤ => (n : ℝ)) ∪ Set.range (fun n : ℤ => n - s) ∪
+      Set.range (fun n : ℤ => s - n)).Countable :=
+    ((Set.countable_range _).union (Set.countable_range _)).union (Set.countable_range _)
+  obtain ⟨w, hw, hl, hh⟩ := (hc.dense_compl ℝ).exists_between hlt
+  obtain ⟨⟨n, hn | rfl | hn | hn⟩, h₁, h₂⟩ := h w hl hh
+  · subst hn
+    have h₁ : -(γ : ℤ) ≤ n := by exact_mod_cast h₁
+    have h₂ : n ≤ 2 * S - γ := by exact_mod_cast h₂
+    obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ n + γ by omega)
+    exact ⟨a, by omega, by rw [eq_sub_iff_add_eq]; exact_mod_cast ha⟩
+  · exact (hw (.inl (.inl ⟨n, rfl⟩))).elim
+  · exact (hw (.inl (.inr ⟨n, by simp [← hn]⟩))).elim
+  · exact (hw (.inr ⟨n, by simp [← hn]⟩)).elim
+
+/-! ### Searching for a rectangle on the sample points -/
+
+private def strict (k l r a : ℕ) : Bool := decide (4 * (k + l) < a) && decide (a < 4 * (k + r))
+
+private def weak (k l r a : ℕ) : Bool := decide (4 * (k + l) ≤ a) && decide (a ≤ 4 * (k + r))
+
+-- `o` tests whether a sample point is in the white interior. Some open rectangle with sides on
+-- integer level lines of `u` and `v` contains `p`, all its sample points are in the interior, and
+-- no sample point on its boundary is.
+private def search (S k m : ℕ) (o : Pos → Bool) (u v : Pos → ℕ) (p : Pos) : Bool :=
+  (List.range (2 * S + 1)).any fun l => (List.range (2 * S + 1)).any fun r =>
+    (List.range (2 * S + 1)).any fun b => (List.range (2 * S + 1)).any fun t =>
+      strict k l r (u p) && strict m b t (v p) && (grid S).all fun q =>
+        (!(strict k l r (u q) && strict m b t (v q)) || o q) &&
+          (!o q || !(weak k l r (u q) && weak m b t (v q)) ||
+            strict k l r (u q) && strict m b t (v q))
+
+-- On the sample points, `u` and `v` are the functionals `f` and `g` in quarters, shifted by `k`
+-- and `m + β`. `f` and `g` are `x` and `y`, or `x + y` and `x - y`.
+private structure Axes (S : ℕ) (f g : Plane →L[ℝ] ℝ) (u v : Pos → ℕ) (k m β : ℕ) : Prop where
+  left : ∀ q ∈ grid S, f (pt S q) = u q / 4 - k
+  right : ∀ q ∈ grid S, g (pt S q) = v q / 4 - (m + β)
+  near : ∀ {z q}, Adj z q → Near (f z) (f q) ∧ Near (g z) (g q)
+  inside : square 0 S ⊆ closedBox f g 0 (2 * S) (-β) (2 * S - β)
+  bounds : closedBox f g 0 (2 * S) (-β) (2 * S - β) ⊆ square (-S) (2 * S)
+  point : ∀ s w, ∃ z, f z = s ∧ g z = w
+  int : ∀ (z : Plane) (n : ℤ), z.1 = n ∨ z.2 = n ∨ z.1 + z.2 = n ∨ z.1 - z.2 = n →
+    ∃ n : ℤ, f z = n ∨ g z = n ∨ f z + g z = n ∨ f z - g z = n
+
+private noncomputable abbrev X : Plane →L[ℝ] ℝ := .fst ℝ ℝ ℝ
+private noncomputable abbrev Y : Plane →L[ℝ] ℝ := .snd ℝ ℝ ℝ
+
+private theorem axes_straight (S : ℕ) : Axes S X Y Prod.fst Prod.snd S S 0 where
+  left q _ := rfl
+  right q _ := by simp [pt]
+  near h := ⟨h.1, h.2.1⟩
+  inside z := by simp [closedBox, square]; grind
+  bounds z := by simp [closedBox, square]; grind
+  point s w := ⟨(s, w), rfl, rfl⟩
+  int _ n h := ⟨n, h⟩
+
+private theorem axes_tilted (S : ℕ) : Axes S (X + Y) (X - Y) (fun q => q.1 + q.2)
+    (fun q => q.1 + (16 * S + 4) - q.2) (2 * S) (3 * S + 1) S where
+  left q _ := by simp [pt]; ring
+  right q h := by
+    have := (mem_grid.mp h).2
+    simp [pt, Nat.cast_sub (show q.2 ≤ q.1 + (16 * S + 4) by omega)]; ring
+  near h := h.2.2
+  inside z := by simp [closedBox, square]; grind
+  bounds z := by simp [closedBox, square]; grind
+  point s w := ⟨((s + w) / 2, (s - w) / 2), by simp; ring, by simp; ring⟩
+  int z n h := by
+    rcases h with h | h | h | h
+    · exact ⟨2 * n, .inr (.inr (.inl (by simp [← h]; ring)))⟩
+    · exact ⟨2 * n, .inr (.inr (.inr (by simp [← h]; ring)))⟩
+    · exact ⟨n, .inl h⟩
+    · exact ⟨n, .inr (.inl h)⟩
 
 section
 
-variable {F G : A → Env n → Prop}
+variable {S k m β : ℕ} {u v : Pos → ℕ} {o : Pos → Bool}
 
-private theorem Formula.change (h : Formula n F) (e : ∀ a z, F a z ↔ G a z) : Formula n G :=
-  (show F = G from funext fun a => funext fun z => propext (e a z)) ▸ h
+private theorem Axes.search_iff (A : Axes S f g u v k m β)
+    (ho : ∀ q ∈ grid S, o q = true ↔ pt S q ∈ U) {p : Pos} (hp : p ∈ grid S) :
+    search S k m o u v p = true ↔ ∃ l ≤ 2 * S, ∃ r ≤ 2 * S, ∃ b ≤ 2 * S, ∃ t ≤ 2 * S,
+      pt S p ∈ box f g l r (b - β) (t - β) ∧ ∀ q ∈ grid S,
+        (pt S q ∈ box f g l r (b - β) (t - β) → pt S q ∈ U) ∧
+        (pt S q ∈ U → pt S q ∈ closedBox f g l r (b - β) (t - β) →
+          pt S q ∈ box f g l r (b - β) (t - β)) := by
+  have hs {q : Pos} (hq : q ∈ grid S) (l r b t : ℕ) :
+      (strict k l r (u q) && strict m b t (v q)) = true ↔
+        pt S q ∈ box f g l r (b - β) (t - β) := by
+    simp only [strict, box, Set.mem_ofPred_eq, A.left q hq, A.right q hq, Bool.and_eq_true,
+      decide_eq_true_eq, ← Nat.cast_lt (α := ℝ)]
+    push_cast
+    grind
+  have hw {q : Pos} (hq : q ∈ grid S) (l r b t : ℕ) :
+      (weak k l r (u q) && weak m b t (v q)) = true ↔
+        pt S q ∈ closedBox f g l r (b - β) (t - β) := by
+    simp only [weak, closedBox, Set.mem_ofPred_eq, A.left q hq, A.right q hq, Bool.and_eq_true,
+      decide_eq_true_eq, ← Nat.cast_le (α := ℝ)]
+    push_cast
+    grind
+  have e (x y z : Bool) : ((!x || z) && (!z || !y || x)) = true ↔
+      (x = true → z = true) ∧ (z = true → y = true → x = true) := by revert x y z; decide
+  simp +contextual only [search, List.any_eq_true, List.mem_range, Nat.lt_succ_iff,
+    List.all_eq_true, e, Bool.and_eq_true (_ && _) (List.all _ _), hs, hw, ho, hp]
 
-private theorem Formula.both (h : Formula n F) (k : Formula n G) :
-    Formula n (fun a z => F a z ∧ G a z) :=
-  (h.neg.either k.neg).neg.change fun _ _ => by tauto
+private theorem Axes.sound (A : Axes S f g u v k m β)
+    (ho : ∀ q ∈ grid S, o q = true ↔ pt S q ∈ U) (hU : ∀ z q, Adj z q → q ∈ U → z ∈ U)
+    {p : Plane} {p' : Pos} (hp : p ∈ U) (hp' : p' ∈ grid S) (h : Adj p (pt S p'))
+    (hb : search S k m o u v p' = true) :
+    ∃ l r b t : ℝ, connectedComponentIn U p = box f g l r b t := by
+  obtain ⟨l, hl, r, hr, b, hb, t, ht, hb', hall⟩ := (A.search_iff ho hp').mp hb
+  have mono {z q : Plane} (h : Adj z q) :
+      (q ∈ box f g l r (b - β) (t - β) → z ∈ box f g l r (b - β) (t - β)) ∧
+        (z ∈ closedBox f g l r (b - β) (t - β) → q ∈ closedBox f g l r (b - β) (t - β)) := by
+    obtain ⟨hf, hg⟩ := A.near h
+    have h₁ (n : ℕ) := hf n
+    have h₂ (n : ℕ) := hg (n - β)
+    have k₁ (n : ℕ) := hf.lt n
+    have k₂ (n : ℕ) := hg.lt (n - β)
+    push_cast at *
+    exact ⟨fun h => ⟨(k₁ l).1 h.1, (k₁ r).2 h.2.1, (k₂ b).1 h.2.2.1, (k₂ t).2 h.2.2.2⟩,
+      fun h => ⟨(h₁ l).1 h.1, (h₁ r).2 h.2.1, (h₂ b).1 h.2.2.1, (h₂ t).2 h.2.2.2⟩⟩
+  have near {q} (hq : q ∈ closedBox f g l r (b - β) (t - β)) :
+      ∃ q' ∈ grid S, Adj q (pt S q') ∧ Adj (pt S q') q := by
+    have hr' : (r : ℝ) ≤ 2 * S := by exact_mod_cast hr
+    have ht' : (t : ℝ) ≤ 2 * S := by exact_mod_cast ht
+    exact sample (A.bounds ⟨l.cast_nonneg.trans hq.1, hq.2.1.trans hr',
+      by linarith [hq.2.2.1, b.cast_nonneg (α := ℝ)], by linarith [hq.2.2.2]⟩)
+  refine ⟨l, r, b - β, t - β, (component_iff hp).mpr ⟨(mono h).1 hb', fun q => ⟨fun hq => ?_,
+    fun hq hq'' => ?_⟩⟩⟩
+  · obtain ⟨q', hq', e, e'⟩ := near (box_subset hq)
+    exact hU _ _ e ((hall q' hq').1 ((mono e').1 hq))
+  · obtain ⟨q', hq', e, e'⟩ := near hq''
+    exact (mono e).1 ((hall q' hq').2 (hU _ _ e' hq) ((mono e).2 hq''))
 
-private theorem Formula.imp (h : Formula n F) (k : Formula n G) :
-    Formula n (fun a z => F a z → G a z) :=
-  (h.neg.either k).change fun _ _ => imp_iff_not_or.symm
-
-private theorem Lin.lt (hu : Lin n u) (hv : Lin n v) : Formula n (fun a z => u a z < v a z) :=
-  (Formula.sign (hu.sub hv)).change fun _ _ => sub_neg
-
-private theorem Lin.le (hu : Lin n u) (hv : Lin n v) : Formula n (fun a z => u a z ≤ v a z) :=
-  (hv.lt hu).neg.change fun _ _ => not_lt
-
-private theorem Formula.decide {F : A → Env 0 → Prop} (h : Formula 0 F) :
-    Checks (fun a => F a ()) := by
-  induction h with
-  | bit h => exact h
-  | sign hu =>
-    obtain ⟨_, _, d, hp, hm, hd, e⟩ := hu
-    apply checksCongr (Checks.lt hp hm)
-    intro a
-    dsimp only at e ⊢
-    rw [e, div_lt_iff₀ (by positivity : (0 : ℝ) < d), zero_mul, sub_neg, Nat.cast_lt]
-  | neg _ ih => exact ih.not
-  | either _ _ ih ik => exact ih.or ik
-  | search hl _ ih => exact Checks.any hl ih
-
-private theorem Formula.subst {F : A → Env (n + 1) → Prop} (h : Formula (n + 1) F)
-    {f : B → A} (hf : Reads f) {t : B → Env n → ℝ} (ht : Lin n t) :
-    Formula n (fun b z => F (f b) (z, t b z)) := by
-  induction h generalizing B with
-  | bit h => exact .bit (checksComp h hf)
-  | sign hu =>
-    obtain ⟨_, r, h, e⟩ := hu
-    simp only [e]
-    exact .sign ((h.comp hf).add (ht.scale r))
-  | neg _ ih => exact (ih hf ht).neg
-  | either _ _ ih ik => exact (ih hf ht).either (ik hf ht)
-  | search hl _ ih =>
-    apply Formula.search (Decoded.Reads.comp hf hl)
-    exact ih (hf.lift.pair Reads.self.snd) (ht.comp Reads.self.fst)
+private theorem Axes.complete (A : Axes S f g u v k m β)
+    (ho : ∀ q ∈ grid S, o q = true ↔ pt S q ∈ U) (hU : ∀ z q, Adj z q → q ∈ U → z ∈ U)
+    (hK : U ⊆ square 0 S) {p : Pos} (hp : pt S p ∈ U) (hp' : p ∈ grid S)
+    (h : connectedComponentIn U (pt S p) = box f g l r b t) : search S k m o u v p = true := by
+  obtain ⟨hb, hall⟩ := (component_iff hp).mp h
+  have range {z} (hz : z ∈ closedBox f g l r b t) : z ∈ closedBox f g 0 (2 * S) (-β) (2 * S - β) :=
+    closure_minimal (fun q hq => A.inside (hK ((hall q).1 hq))) isClosed_closedBox
+      (closedBox_subset hb hz)
+  -- On the boundary of the rectangle one of the four functionals is an integer.
+  have edge {z} (hz : z ∈ closedBox f g l r b t) (hz' : z ∉ box f g l r b t) :
+      ∃ n : ℤ, f z = n ∨ g z = n ∨ f z + g z = n ∨ f z - g z = n := by
+    by_contra hn
+    have hn' (n : ℤ) : ¬(z.1 = n ∨ z.2 = n ∨ z.1 + z.2 = n ∨ z.1 - z.2 = n) :=
+      fun h => hn (A.int z n h)
+    push Not at hn'
+    obtain ⟨q, hq, hq'⟩ := ((mem_closure_iff_frequently.mp (closedBox_subset hb hz)).and_eventually
+      (adj_nhds z)).exists
+    exact hz' ((hall z).2 (hU _ _ ⟨hq'.1.symm fun n => (hn' n).1, hq'.2.1.symm fun n => (hn' n).2.1,
+      hq'.2.2.1.symm fun n => (hn' n).2.2.1, hq'.2.2.2.symm fun n => (hn' n).2.2.2⟩
+        ((hall q).1 hq)) hz)
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := id hb
+  have F {s : ℝ} (hs : s = l ∨ s = r) : ∃ a ≤ 2 * S, s = a := by
+    simpa using exists_nat (S := S) (γ := 0) (h₃.trans h₄) fun w hw hw' => by
+      obtain ⟨z, rfl, rfl⟩ := A.point s w
+      have hz : z ∈ closedBox f g l r b t := by
+        rcases hs with h | h <;> exact ⟨by linarith, by linarith, hw.le, hw'.le⟩
+      exact ⟨edge hz fun e => by rcases hs with h | h <;> linarith [e.1, e.2.1],
+        by simpa using (range hz).1, by simpa using (range hz).2.1⟩
+  have G {s : ℝ} (hs : s = b ∨ s = t) : ∃ a ≤ 2 * S, s = a - β := by
+    refine exists_nat (h₁.trans h₂) fun w hw hw' => ?_
+    obtain ⟨z, rfl, rfl⟩ := A.point w s
+    have hz : z ∈ closedBox f g l r b t := by
+      rcases hs with h | h <;> exact ⟨hw.le, hw'.le, by linarith, by linarith⟩
+    refine ⟨?_, (range hz).2.2.1, (range hz).2.2.2⟩
+    obtain ⟨n, h | h | h | h⟩ := edge hz fun e => by
+      rcases hs with h | h <;> linarith [e.2.2.1, e.2.2.2]
+    · exact ⟨n, .inr (.inl h)⟩
+    · exact ⟨n, .inl h⟩
+    · exact ⟨n, .inr (.inr (.inl (by rw [add_comm, h])))⟩
+    · exact ⟨-n, .inr (.inr (.inr (by rw [← neg_sub, h]; simp)))⟩
+  obtain ⟨l', hl, rfl⟩ := F (.inl rfl)
+  obtain ⟨r', hr, rfl⟩ := F (.inr rfl)
+  obtain ⟨b', hb', rfl⟩ := G (.inl rfl)
+  obtain ⟨t', ht, rfl⟩ := G (.inr rfl)
+  exact (A.search_iff ho hp').mpr ⟨l', hl, r', hr, b', hb', t', ht, hb, fun q _ => hall _⟩
 
 end
 
-/-! ### Eliminating a real quantifier by sampling cells on the line -/
+/-! ### The check -/
 
--- Searchable cuts support a uniform bounded search after any change of discrete parameters.
-private def Sweep (n : ℕ) (S : A → Env n → Finset ℝ) : Prop :=
-  ∀ ⦃B : Type⦄ [BitstringEncoding B] ⦃f : B → A⦄, Reads f →
-    ∀ {R : B → Env n → ℝ → Prop},
-      (∀ {C : Type} [BitstringEncoding C] {g : C → B}, Reads g →
-        ∀ {t : C → Env n → ℝ}, Lin n t → Formula n (fun c z => R (g c) z (t c z))) →
-      Formula n (fun b z => ∃ x ∈ S (f b) z, R b z x)
+private def size (i : Board) : ℕ := i.length + (i.getD 0 []).length + 1
 
-variable {S T : A → Env n → Finset ℝ}
+-- `Near` and `Adj` on the sample points.
+private def near (a b : ℕ) : Bool := decide (a / 4 * 4 ≤ b) && decide (b ≤ (a + 3) / 4 * 4)
 
-private theorem Lin.sweep (hu : Lin n u) : Sweep n (fun a z => {u a z}) := by
-  intro B _ f hf R hr
-  exact (hr Reads.self (hu.comp hf)).change fun _ _ => by simp
+private def adj (S : ℕ) (z q : Pos) : Bool :=
+  near z.1 q.1 && near z.2 q.2 && near (z.1 + z.2) (q.1 + q.2) &&
+    near (z.1 + (16 * S + 4) - z.2) (q.1 + (16 * S + 4) - q.2)
 
-private theorem Sweep.merge (h : Sweep n S) (k : Sweep n T) :
-    Sweep n (fun a z => S a z ∪ T a z) := by
-  intro B _ f hf R hr
-  apply ((h hf hr).either (k hf hr)).change
-  intro a z
-  simp only [Finset.mem_union, or_and_right, exists_or]
+-- `whitePart` for the table entry `k` on the sample points.
+private def part (S r c k : ℕ) (z : Pos) : Bool :=
+  decide (4 * (r + S) ≤ z.1) && decide (z.1 ≤ 4 * (r + S) + 4) &&
+    decide (4 * (c + S) ≤ z.2) && decide (z.2 ≤ 4 * (c + S) + 4) &&
+    (decide (k = 0) || decide (k = 1) && decide (4 * (r + c + 2 * S + 1) ≤ z.1 + z.2) ||
+      decide (k = 2) && decide (z.2 + 4 * r ≤ z.1 + 4 * c) ||
+      decide (k = 3) && decide (z.1 + 4 * c ≤ z.2 + 4 * r) ||
+      decide (4 ≤ k) && decide (z.1 + z.2 ≤ 4 * (r + c + 2 * S + 1)))
 
-private theorem Sweep.collect {l : A → List ℕ} {S : A × ℕ → Env n → Finset ℝ}
-    (hl : Reads l) (h : Sweep n S) :
-    Sweep n (fun a z => (l a).toFinset.biUnion fun j => S (a, j) z) := by
-  intro B _ f hf R hr
-  apply Formula.change (F := fun b z => ∃ j ∈ l (f b), ∃ x ∈ S (f b, j) z, R b z x)
-  · apply Formula.search (Decoded.Reads.comp hf hl)
-    apply h (hf.lift.pair Reads.self.snd) (R := fun b => R b.1)
-    intro C _ g hg t ht
-    exact hr hg.fst ht
-  · intro b z
-    simp only [Finset.mem_biUnion, List.mem_toFinset]
-    exact ⟨fun ⟨j, hj, x, hx, hr⟩ => ⟨x, ⟨j, hj, hx⟩, hr⟩,
-      fun ⟨x, ⟨j, hj, hx⟩, hr⟩ => ⟨j, hj, x, hx, hr⟩⟩
+private def white (a : Board × Board) (z : Pos) : Bool :=
+  (List.range a.1.length).any fun r => (List.range (a.1.getD 0 []).length).any fun c =>
+    decide (cell a.1 r c = 0) && part (size a.1) r c (cell a.2 r c) z
 
-private def SameCell (s : Finset ℝ) (x y : ℝ) : Prop :=
-  ∀ r ∈ s, (x < r ↔ y < r) ∧ (r < x ↔ r < y)
+-- The sample point `q` is in the white interior.
+private def opened (a : Board × Board) (q : Pos) : Bool :=
+  (grid (size a.1)).all fun z => !adj (size a.1) z q || white a z
 
-private theorem linear_sign (a k x y : ℝ)
-    (h : (x < -a / k ↔ y < -a / k) ∧ (-a / k < x ↔ -a / k < y)) :
-    a + k * x < 0 ↔ a + k * y < 0 := by
-  have e (w : ℝ) : a + w < 0 ↔ w < -a := by constructor <;> intro <;> linarith
-  rw [e, e]
-  rcases lt_trichotomy k 0 with hk | rfl | hk
-  · simpa only [div_lt_iff_of_neg' hk] using h.2
-  · simp
-  · simpa only [lt_div_iff₀' hk] using h.1
+private def rectangles (a : Board × Board) : Bool :=
+  (grid (size a.1)).all fun p => !opened a p ||
+    (search (size a.1) (size a.1) (size a.1) (opened a) Prod.fst Prod.snd p ||
+      search (size a.1) (2 * size a.1) (3 * size a.1 + 1) (opened a) (fun q => q.1 + q.2)
+        (fun q => q.1 + (16 * size a.1 + 4) - q.2) p)
 
-private theorem Formula.cuts {F : A → Env (n + 1) → Prop} (h : Formula (n + 1) F) :
-    ∃ S : A → Env n → Finset ℝ, Sweep n S ∧ ∀ a z x y, SameCell (S a z) x y →
-      (F a (z, x) ↔ F a (z, y)) := by
-  induction h with
-  | bit _ => exact ⟨_, zeroLin.sweep, fun _ _ _ _ _ => Iff.rfl⟩
-  | sign hu =>
-    obtain ⟨u, k, h, e⟩ := hu
-    refine ⟨_, (h.scale (-(k⁻¹))).sweep, ?_⟩
-    intro a z x y he
-    dsimp only
-    rw [e, e]
-    apply linear_sign
-    apply he
-    rw [Finset.mem_singleton, Rat.cast_neg, Rat.cast_inv, div_eq_mul_inv]
-    ring
-  | neg _ ih =>
-    obtain ⟨S, hS, e⟩ := ih
-    exact ⟨S, hS, fun a z x y he => not_congr (e a z x y he)⟩
-  | either _ _ ih ik =>
-    obtain ⟨S, hS, e⟩ := ih
-    obtain ⟨T, hT, d⟩ := ik
-    refine ⟨_, hS.merge hT, fun a z x y he => or_congr (e a z x y ?_) (d a z x y ?_)⟩
-    · exact fun r hr => he r (Finset.mem_union_left _ hr)
-    · exact fun r hr => he r (Finset.mem_union_right _ hr)
-  | search hl _ ih =>
-    obtain ⟨S, hS, e⟩ := ih
-    refine ⟨_, Sweep.collect hl hS, ?_⟩
-    intro a z x y he
-    refine exists_congr fun j => and_congr_right fun hj => e (a, j) z x y ?_
-    exact fun r hr => he r (Finset.mem_biUnion.mpr ⟨j, List.mem_toFinset.mpr hj, hr⟩)
+private def clues (a : Board × Board) : Bool :=
+  (List.range a.1.length).all fun r => (List.range (a.1.getD 0 []).length).all fun c =>
+    !decide (2 ≤ cell a.1 r c) || decide (((List.range a.1.length ×ˢ
+      List.range (a.1.getD 0 []).length).filter fun q =>
+        (decide (q.1 + 1 = r) && decide (q.2 = c) || (decide (q.1 = r + 1) && decide (q.2 = c) ||
+          (decide (q.1 = r) && decide (q.2 + 1 = c) ||
+            decide (q.1 = r) && decide (q.2 = c + 1)))) &&
+          (decide (cell a.1 q.1 q.2 = 0) && !decide (cell a.2 q.1 q.2 = 0))).length =
+      cell a.1 r c - 2)
 
-private theorem sample_line (s : Finset ℝ) (P : ℝ → Prop)
-    (h : ∀ x y, SameCell s x y → (P x ↔ P y)) :
-    (∃ x, P x) ↔ P 0 ∨ ∃ a ∈ s, P (a-1) ∨ P (a+1) ∨ ∃ b ∈ s, P ((a+b)/2) := by
-  constructor
-  · rintro ⟨x, hx⟩
-    by_cases he : x ∈ s
-    · right
-      exact ⟨x, he, .inr (.inr ⟨x, he, by rwa [show (x+x)/2 = x by ring]⟩)⟩
-    let l := s.filter (· < x)
-    let u := s.filter (x < ·)
-    have split (r) (hr : r ∈ s) : r ∈ l ∨ r ∈ u := by
-      simpa [l, u, hr, or_comm] using lt_or_gt_of_ne (show r ≠ x by rintro rfl; contradiction)
-    by_cases hl : l.Nonempty
-    · obtain ⟨a, ha, hmax⟩ := l.exists_max_image id hl
-      obtain ⟨ha', hax⟩ := Finset.mem_filter.mp ha
-      right
-      refine ⟨a, ha', .inr ?_⟩
-      by_cases hu : u.Nonempty
-      · obtain ⟨b, hb, hmin⟩ := u.exists_min_image id hu
-        obtain ⟨hb', hxb⟩ := Finset.mem_filter.mp hb
-        right
-        refine ⟨b, hb', (h _ _ ?_).mp hx⟩
-        intro r hr
-        rcases split r hr with hr' | hr'
-        · have : r ≤ a := hmax _ hr'
-          constructor <;> constructor <;> intro <;> linarith
-        · have : b ≤ r := hmin _ hr'
-          constructor <;> constructor <;> intro <;> linarith
-      · left
-        refine (h _ _ ?_).mp hx
-        intro r hr
-        have : r ≤ a := hmax _ ((split r hr).resolve_right fun h => hu ⟨_, h⟩)
-        constructor <;> constructor <;> intro <;> linarith
-    · by_cases hu : u.Nonempty
-      · obtain ⟨b, hb, hmin⟩ := u.exists_min_image id hu
-        obtain ⟨hb', hxb⟩ := Finset.mem_filter.mp hb
-        right
-        refine ⟨b, hb', .inl ((h _ _ ?_).mp hx)⟩
-        intro r hr
-        have : b ≤ r := hmin _ ((split r hr).resolve_left fun h => hl ⟨_, h⟩)
-        constructor <;> constructor <;> intro <;> linarith
-      · left
-        refine (h _ _ ?_).mp hx
-        intro r hr
-        exact ((split r hr).elim (fun h => hl ⟨_, h⟩) (fun h => hu ⟨_, h⟩)).elim
-  · rintro (h | ⟨_, _, h | h | ⟨_, _, h⟩⟩) <;> exact ⟨_, h⟩
+private def check (a : Board × Board) : Bool :=
+  (a.1.all fun row => decide (row.length = (a.1.getD 0 []).length)) &&
+    (a.1.all fun row => row.all fun x => decide (x ≤ 6)) && (clues a && rectangles a)
 
-private theorem existsReal {P : A → Env n → ℝ → Prop}
-    (h : Formula (n + 1) (fun a v => P a v.1 v.2)) : Formula n (fun a z => ∃ x, P a z x) := by
-  obtain ⟨S, hs, e⟩ := h.cuts
-  apply Formula.change (F := fun a z => P a z 0 ∨ ∃ x ∈ S a z,
-    P a z (x-1) ∨ P a z (x+1) ∨ ∃ y ∈ S a z, P a z ((x+y)/2))
-  · refine (h.subst Reads.self zeroLin).either ?_
-    apply hs Reads.self (R := fun a z x => P a z (x-1) ∨ P a z (x+1) ∨ ∃ y ∈ S a z, P a z ((x+y)/2))
-    intro B _ f hf u hu
-    refine (h.subst hf (hu.sub oneLin)).either ((h.subst hf (hu.add oneLin)).either ?_)
-    apply hs hf (R := fun b z y => P (f b) z ((u b z + y)/2))
-    intro C _ g hg v hv
-    apply h.subst (Decoded.Reads.comp hg hf)
-    simpa only [Rat.cast_inv, Rat.cast_ofNat, div_eq_inv_mul] using
-      ((hu.comp hg).add hv).scale (2⁻¹)
-  · exact fun a z => (sample_line _ _ (e a z)).symm
+/-! ### The check runs in polynomial time -/
 
-private theorem forallReal {P : A → Env n → ℝ → Prop}
-    (h : Formula (n + 1) (fun a v => P a v.1 v.2)) : Formula n (fun a z => ∀ x, P a z x) :=
-  (existsReal (P := fun a z x => ¬ P a z x) h.neg).neg.change fun _ _ => by simp
+attribute [local fun_prop] PolyRaw.le
 
-/-! ### Connected components of the white interior -/
+private theorem size_le (i : Board) : i.length + (i.getD 0 []).length ≤ (bitEncode i).length := by
+  cases i with
+  | nil => simp
+  | cons row rows =>
+    have h₁ := PolyRaw.length_le_encode_list row
+    have h₂ := PolyRaw.length_le_encode_list rows
+    simp only [PolyRaw.encode_cons, List.length_append, length_delimit, List.length_cons,
+      List.getD_cons_zero]
+    omega
 
-private abbrev Plane := ℝ × ℝ
+variable {α : Type} [BitstringEncoding α]
 
-private theorem allPoints {P : A → Env n → Plane → Prop}
-    (h : Formula (n + 2) (fun a z => P a z.1.1 (z.1.2, z.2))) :
-    Formula n (fun a z => ∀ p, P a z p) := by
-  simp only [Prod.forall]
-  apply forallReal
-  apply forallReal
-  exact h
+@[local fun_prop]
+private theorem raw_size {i : α → Board} (hi : PolyRaw i) : PolyRaw fun a => size (i a) := by
+  unfold size
+  fun_prop
 
-private theorem somePoint {P : A → Env n → Plane → Prop}
-    (h : Formula (n + 2) (fun a z => P a z.1.1 (z.1.2, z.2))) :
-    Formula n (fun a z => ∃ p, P a z p) := by
-  simp only [Prod.exists]
-  apply existsReal
-  apply existsReal
-  exact h
+@[local fun_prop]
+private theorem raw_range {i : α → Board} (hi : PolyRaw i) (m n : ℕ) :
+    PolyRaw fun a => List.range (m * size (i a) + n) :=
+  hi.comp (.range (g := fun i => m * size i + n) (by fun_prop) (.C m * (.X + 1) + .C n) fun i => by
+    simpa [size] using Nat.mul_le_mul_left m (Nat.succ_le_succ (size_le i)))
 
-private theorem closeTest {x y r s d : A → Env n → ℝ} (hx : Lin n x) (hy : Lin n y)
-    (hr : Lin n r) (hs : Lin n s) (hd : Lin n d) :
-    Formula n (fun a z => dist (x a z, y a z) (r a z, s a z) < d a z) := by
-  have lower (a b c : ℝ) : -c < a - b ↔ b - a < c := by constructor <;> intro <;> linarith
-  simp only [Prod.dist_eq, Real.dist_eq, max_lt_iff, abs_lt, lower]
-  exact (((hr.sub hx).lt hd).both ((hx.sub hr).lt hd)).both
-    (((hs.sub hy).lt hd).both ((hy.sub hs).lt hd))
+@[local fun_prop]
+private theorem raw_product {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ]
+    {l : α → List β} {m : α → List γ} (hl : PolyRaw l) (hm : PolyRaw m) :
+    PolyRaw fun a => l a ×ˢ m a :=
+  .listFlatMap (f := fun a x => (m a).map (Prod.mk x)) hl (by fun_prop)
 
-private theorem closureTest {x y : A → Env n → ℝ} {U : A → Env n → Set Plane}
-    (hx : Lin n x) (hy : Lin n y)
-    (h : Formula (n + 3) (fun a z => (z.1.2, z.2) ∈ U a z.1.1.1)) :
-    Formula n (fun a z => (x a z, y a z) ∈ closure (U a z)) := by
-  simp only [Metric.mem_closure_iff]
-  apply forallReal
-  refine (zeroLin.lt lastLin).imp ?_
-  apply somePoint
-  exact h.both (closeTest hx.up.up.up hy.up.up.up lastLin.up lastLin lastLin.up.up)
+private theorem raw_check : PolyRaw check := by
+  unfold check clues rectangles search strict weak opened adj near white part grid cell
+  fun_prop
 
-private def CheckSet (U : A → Set Plane) : Prop :=
-  ∀ ⦃n : ℕ⦄ ⦃x y : A → Env n → ℝ⦄, Lin n x → Lin n y →
-    Formula n (fun a z => (x a z, y a z) ∈ U a)
-
-private theorem CheckSet.inside {U : A → Set Plane} (hu : CheckSet U) :
-    CheckSet (fun a => interior (U a)) := by
-  intro n x y hx hy
-  apply Formula.change (closureTest (U := fun a _ => (U a)ᶜ) hx hy (hu lastLin.up lastLin).neg).neg
-  intro a z
-  rw [closure_compl, Set.mem_compl_iff, not_not]
-
-private def Component (U : Set Plane) (p : Plane) (R : Set Plane) : Prop :=
-  p ∈ R ∧ (∀ q, q ∈ R → q ∈ U) ∧ ∀ q, q ∈ U → q ∈ closure R → q ∈ R
-
-private theorem component_iff {U R : Set Plane} {p : Plane} (hp : p ∈ U)
-    (ho : IsOpen R) (hc : IsPreconnected R) : connectedComponentIn U p = R ↔ Component U p R := by
-  constructor
-  · intro he
-    have h : p ∈ R := he ▸ mem_connectedComponentIn hp
-    have k : R ⊆ U := he ▸ connectedComponentIn_subset U p
-    refine ⟨h, fun _ => @k _, ?_⟩
-    have ht : IsPreconnected (closure R ∩ U) :=
-      hc.subset_closure (Set.subset_inter subset_closure k) Set.inter_subset_left
-    have hs := ht.subset_connectedComponentIn ⟨subset_closure h, hp⟩ Set.inter_subset_right
-    rw [he] at hs
-    exact fun _ a b => hs ⟨b, a⟩
-  · rintro ⟨h, k, e⟩
-    refine Set.Subset.antisymm ?_ (hc.subset_connectedComponentIn h fun _ => k _)
-    exact isPreconnected_connectedComponentIn.subset_of_closure_inter_subset ho
-      ⟨p, mem_connectedComponentIn hp, h⟩ fun _ hq =>
-        e _ (connectedComponentIn_subset U p hq.2) hq.1
-
-private def box (f g : Plane → ℝ) (l r b t : ℝ) : Set Plane :=
-  {q | l < f q ∧ f q < r ∧ b < g q ∧ g q < t}
-
-private def Rectangles (U : Set Plane) : Prop :=
-  ∀ p ∈ U, ∃ l r b t : ℝ,
-    connectedComponentIn U p = box Prod.fst Prod.snd l r b t ∨
-    connectedComponentIn U p = box (fun q => q.1 + q.2) (fun q => q.1 - q.2) l r b t
-
-private theorem box_iff {p : Plane} {U : Set Plane} (hp : p ∈ U)
-    (f g : Plane →L[ℝ] ℝ) (l r b t : ℝ) :
-    connectedComponentIn U p = box f g l r b t ↔ Component U p (box f g l r b t) := by
-  apply component_iff hp
-  · exact (isOpen_lt continuous_const f.continuous).inter
-      ((isOpen_lt f.continuous continuous_const).inter
-        ((isOpen_lt continuous_const g.continuous).inter (isOpen_lt g.continuous continuous_const)))
-  · exact ((convex_halfSpace_gt f.isLinear l).inter ((convex_halfSpace_lt f.isLinear r).inter
-      ((convex_halfSpace_gt g.isLinear b).inter (convex_halfSpace_lt g.isLinear t)))).isPreconnected
-
-private def CheckAxis (f : Plane → ℝ) : Prop :=
-  ∀ ⦃n : ℕ⦄ ⦃x y : A → Env n → ℝ⦄, Lin n x → Lin n y → Lin n (fun a z => f (x a z, y a z))
-
-private theorem boxTest {x y l r b t : A → Env n → ℝ} {f g : Plane → ℝ}
-    (hf : CheckAxis (A := A) f) (hg : CheckAxis (A := A) g)
-    (hx : Lin n x) (hy : Lin n y) (hl : Lin n l) (hr : Lin n r) (hb : Lin n b) (ht : Lin n t) :
-    Formula n (fun a z => (x a z, y a z) ∈ box f g (l a z) (r a z) (b a z) (t a z)) :=
-  (hl.lt (hf hx hy)).both (((hf hx hy).lt hr).both ((hb.lt (hg hx hy)).both ((hg hx hy).lt ht)))
-
-private theorem componentTest {U : A → Set Plane} (hu : CheckSet U)
-    {x y l r b t : A → Env n → ℝ} {f g : Plane → ℝ}
-    (hf : CheckAxis (A := A) f) (hg : CheckAxis (A := A) g)
-    (hx : Lin n x) (hy : Lin n y) (hl : Lin n l) (hr : Lin n r) (hb : Lin n b) (ht : Lin n t) :
-    Formula n (fun a z => Component (U a) (x a z, y a z)
-      (box f g (l a z) (r a z) (b a z) (t a z))) := by
-  unfold Component
-  have h := boxTest hf hg lastLin.up lastLin hl.up.up hr.up.up hb.up.up ht.up.up
-  refine (boxTest hf hg hx hy hl hr hb ht).both (.both ?_ ?_)
-  · apply allPoints
-    exact h.imp (hu lastLin.up lastLin)
-  · apply allPoints
-    refine (hu lastLin.up lastLin).imp (.imp ?_ h)
-    apply closureTest lastLin.up lastLin
-    exact boxTest hf hg lastLin.up lastLin hl.up.up.up.up.up hr.up.up.up.up.up
-      hb.up.up.up.up.up ht.up.up.up.up.up
-
-private theorem rectanglesTest {U : A → Set Plane} (hu : CheckSet U) :
-    Checks (fun a => Rectangles (U a)) := by
-  let f := ContinuousLinearMap.fst ℝ ℝ ℝ
-  let g := ContinuousLinearMap.snd ℝ ℝ ℝ
-  let P (a : A) (p : Plane) := ∃ l r b t : ℝ,
-    Component (U a) p (box f g l r b t) ∨ Component (U a) p (box (f + g) (f - g) l r b t)
-  have h : Formula 0 (fun a _ => ∀ p ∈ U a, P a p) := by
-    apply allPoints
-    refine (hu lastLin.up lastLin).imp ?_
-    unfold P
-    apply existsReal
-    apply existsReal
-    apply existsReal
-    apply existsReal
-    have test (F G : Plane → ℝ) (hF : CheckAxis (A := A) F) (hG : CheckAxis (A := A) G) :=
-      componentTest (n := 6) hu hF hG lastLin.up.up.up.up.up lastLin.up.up.up.up
-        lastLin.up.up.up lastLin.up.up lastLin.up lastLin
-    exact (test f g (fun _ _ _ hx _ => hx) (fun _ _ _ _ hy => hy)).either
-      (test (f + g) (f - g) (fun _ _ _ hx hy => hx.add hy) (fun _ _ _ hx hy => hx.sub hy))
-  apply checksCongr h.decide
-  intro a
-  refine forall_congr' fun p => forall_congr' fun hp => ?_
-  refine exists_congr fun l => exists_congr fun r => exists_congr fun b => exists_congr fun t => ?_
-  exact or_congr (box_iff hp f g l r b t).symm (box_iff hp (f + g) (f - g) l r b t).symm
-
-/-! ### The table of options and the white set -/
-
-private abbrev Board := ShakashakaInstance
-private abbrev Cert := List ℕ × Board
-private abbrev Data := Board × Cert
-private abbrev Pos := ℕ × ℕ
+/-! ### Correctness of the check -/
 
 private def optionOf (k : ℕ) : Fin 5 := ⟨min k 4, by omega⟩
 
 private def options (w : Board) (r c : ℕ) : Fin 5 := optionOf (cell w r c)
 
-private def white (a : Data) : Set Plane :=
-  {p | ∃ r ∈ a.2.1, ∃ c ∈ a.2.1, r < a.1.length ∧ c < (a.1.getD 0 []).length ∧
-    cell a.1 r c = 0 ∧ p ∈ whitePart r c (options a.2.2 r c)}
+private theorem near_iff (a b n : ℕ) :
+    near a b = true ↔ Near ((a : ℝ) / 4 - n) ((b : ℝ) / 4 - n) := by
+  have e (a : ℕ) (m : ℤ) : ((m : ℝ) ≤ a / 4 - n ↔ 4 * (m + n) ≤ a) ∧
+      ((a : ℝ) / 4 - n ≤ m ↔ a ≤ 4 * (m + n)) := by
+    simp only [← Int.cast_le (R := ℝ)]
+    push_cast
+    constructor <;> constructor <;> intro <;> linarith
+  simp only [near, Near, Bool.and_eq_true, decide_eq_true_eq, e]
+  refine ⟨fun h m => ⟨fun _ => by omega, fun _ => by omega⟩, fun h => ?_⟩
+  have h₁ := (h (a / 4 - n : ℤ)).1
+  have h₂ := (h ((a + 3) / 4 - n : ℤ)).2
+  omega
 
-private theorem readsCell {i : A → Board} (hi : Reads i) (hj : Reads j) (hk : Reads k) :
-    Reads (fun a => cell (i a) (j a) (k a)) := getD (getD hi hj []) hk 1
+private theorem adj_iff {S : ℕ} {z q : Pos} (hz : z ∈ grid S) (hq : q ∈ grid S) :
+    adj S z q = true ↔ Adj (pt S z) (pt S q) := by
+  have hz' := (mem_grid.mp hz).2
+  have hq' := (mem_grid.mp hq).2
+  rw [adj, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, near_iff _ _ S, near_iff _ _ S,
+    near_iff _ _ (2 * S), near_iff _ _ (4 * S + 1), and_assoc, and_assoc, Adj,
+    Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+  refine and_congr_right fun _ => and_congr_right fun _ => ?_
+  push_cast [pt]
+  ring_nf
 
-private theorem partTest {d : A → ℕ} (hj : Reads j) (hk : Reads k) (hd : Reads d)
-    (hu : Lin n u) (hv : Lin n v) :
-    Formula n (fun a z => (u a z, v a z) ∈ whitePart (j a) (k a) (optionOf (d a))) := by
-  have r := Lin.base (n := n) hj
-  have c := Lin.base (n := n) hk
-  have x := hu.sub r
-  have y := hv.sub c
-  have eq (m : ℕ) := Formula.bit (n := n) (Checks.eq hd (Reads.const m))
-  have guard := (eq 0).either (((eq 1).both (oneLin.le (x.add y))).either
-    (((eq 2).both (y.le x)).either (((eq 3).both (x.le y)).either
-      ((Formula.bit (Decoded.Reads.le (Reads.const 4) hd)).both ((x.add y).le oneLin)))))
-  apply ((r.le hu).both ((hu.le (r.add oneLin)).both
-    ((c.le hv).both ((hv.le (c.add oneLin)).both guard)))).change
-  intro a z
-  dsimp only [whitePart, Set.mem_ofPred_eq, optionOf]
-  generalize d a = m
-  rcases m with _ | _ | _ | _ | m <;> simp [Nat.succ_le_succ_iff]
+private theorem white_iff (a : Board × Board) (z : Pos) :
+    white a z = true ↔ pt (size a.1) z ∈ whiteSet a.1 (options a.2) := by
+  have e (S r c k : ℕ) (z : Pos) :
+      part S r c k z = true ↔ pt S z ∈ whitePart r c (optionOf k) := by
+    simp only [part, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, whitePart,
+      Set.mem_ofPred_eq, pt, optionOf, ← Nat.cast_le (α := ℝ)]
+    push_cast
+    rcases k with _ | _ | _ | _ | k <;> simp <;> grind
+  simp [white, whiteSet, options, e]
 
-private theorem whiteTest : CheckSet white := by
-  intro n x y hx hy
-  have js := (Reads.self (α := Data)).snd.fst
-  unfold white
-  simp only [Set.mem_ofPred_eq]
-  apply Formula.search js
-  apply Formula.search js.lift
-  have z := Reads.self (α := (Data × ℕ) × ℕ)
-  have r := z.fst.snd
-  have c := z.snd
-  have a := z.fst.fst
-  have b := a.fst
-  exact (Formula.bit (ltLen r b)).both
-    ((Formula.bit (ltLen c (getD b (Reads.const 0) []))).both
-      ((Formula.bit (Checks.eq (readsCell b r c) (Reads.const 0))).both
-        (partTest r c (readsCell a.snd.snd r c) (hx.comp a) (hy.comp a))))
+private theorem whiteSet_adj (i : Board) (s : ℕ → ℕ → Fin 5) (z q : Plane) (h : Adj z q)
+    (hz : z ∈ whiteSet i s) : q ∈ whiteSet i s := by
+  obtain ⟨r, hr, c, hc, h₀, h₁, h₂, h₃, h₄, h₅⟩ := hz
+  obtain ⟨hx, hy, hp, hm⟩ := h
+  have k₁ := hx r
+  have k₂ := hx (r + 1)
+  have k₃ := hy c
+  have k₄ := hy (c + 1)
+  have k₅ := hp (r + c + 1)
+  have k₆ := hm (r - c)
+  push_cast at k₁ k₂ k₃ k₄ k₅ k₆
+  refine ⟨r, hr, c, hc, h₀, k₁.1 h₁, k₂.2 h₂, k₃.1 h₃, k₄.2 h₄, ?_⟩
+  split at h₅ <;> grind
 
-private def Indices (i : Board) (js : List ℕ) : Prop :=
-  0 ∈ js ∧ ∀ j ∈ js, j < i.length ∨ j < (i.getD 0 []).length → j+1 ∈ js
+private theorem whiteSet_subset (i : Board) (s : ℕ → ℕ → Fin 5) :
+    whiteSet i s ⊆ square 0 (size i) := by
+  rintro z ⟨r, hr, c, hc, -, h₁, h₂, h₃, h₄, -⟩
+  have hr' : (r + 1 : ℝ) ≤ size i := by exact_mod_cast (show r + 1 ≤ size i by unfold size; omega)
+  have hc' : (c + 1 : ℝ) ≤ size i := by exact_mod_cast (show c + 1 ≤ size i by unfold size; omega)
+  exact ⟨r.cast_nonneg.trans h₁, h₂.trans hr', c.cast_nonneg.trans h₃, h₄.trans hc'⟩
 
-private theorem Indices.contains {i : Board} {js : List ℕ} (h : Indices i js) {r : ℕ}
-    (hr : r < i.length ∨ r < (i.getD 0 []).length) : r ∈ js := by
-  induction r with
-  | zero => exact h.1
-  | succ r ih => exact h.2 r (ih (by omega)) (by omega)
+private theorem opened_iff (a : Board × Board) (q : Pos) (hq : q ∈ grid (size a.1)) :
+    opened a q = true ↔ pt (size a.1) q ∈ interior (whiteSet a.1 (options a.2)) := by
+  have e : opened a q = true ↔ ∀ z ∈ grid (size a.1), Adj (pt (size a.1) z) (pt (size a.1) q) →
+      pt (size a.1) z ∈ whiteSet a.1 (options a.2) := by
+    simp only [opened, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+      ← imp_iff_not_or, white_iff]
+    exact forall₂_congr fun z hz => by rw [adj_iff hz hq]
+  rw [e, mem_interior_iff (whiteSet_adj _ _)]
+  refine ⟨fun h z hz => ?_, fun h z _ => h _⟩
+  obtain ⟨z', hz', -, e⟩ := sample (hz.mem_square (Nat.succ_pos _)
+    (whiteSet_subset _ _ (h q hq (.refl _))))
+  exact whiteSet_adj _ _ _ _ e (h z' hz' (e.trans hz))
 
-private theorem white_eq (a : Data) (h : Indices a.1 a.2.1) :
-    white a = whiteSet a.1 (options a.2.2) := by
-  ext p
-  constructor
-  · rintro ⟨r, _, c, _, hr, hc, e⟩
-    exact ⟨r, hr, c, hc, e⟩
-  · rintro ⟨r, hr, c, hc, e⟩
-    exact ⟨r, h.contains (.inl hr), c, h.contains (.inr hc), hr, hc, e⟩
+private def Rectangles (U : Set Plane) : Prop :=
+  ∀ p ∈ U, ∃ l r b t : ℝ, connectedComponentIn U p = box X Y l r b t ∨
+    connectedComponentIn U p = box (X + Y) (X - Y) l r b t
 
-private theorem indexTest : Checks (fun a : Data => Indices a.1 a.2.1) := by
-  have i := (Reads.self (α := Data)).fst
-  have js := (Reads.self (α := Data)).snd.fst
-  have j := (Reads.self (α := Data × ℕ)).snd
-  refine (Checks.mem (Reads.const 0) js).and ?_
-  apply Checks.all js
-  exact (Checks.or (ltLen j i.lift) (ltLen j (getD i.lift (Reads.const 0) []))).imp
-    (Checks.mem (Decoded.Reads.add j (Reads.const 1)) js.lift)
-
-private theorem formTest : Checks WellFormed := by
-  unfold WellFormed
-  refine Checks.and ?_ ?_
-  · apply Checks.all Reads.self
-    exact Checks.lengthEq Reads.self.snd
-      (Decoded.Readable.len (getD Reads.self.fst (Reads.const 0) []))
-  · apply Checks.all Reads.self
-    apply Checks.all Reads.self.snd
-    exact Decoded.Reads.le Reads.self.snd (Reads.const 6)
-
-/-! ### Clues and fixed cardinality tests -/
-
-private theorem testCount (d : ℕ) {l : A → List ℕ} {F : A → Finset Pos} (hl : Reads l)
-    (hs : ∀ a q, q ∈ F a → q.1 ∈ l a ∧ q.2 ∈ l a)
-    (ht : ∀ {B : Type} [BitstringEncoding B] {f : B → A} {x y : B → ℕ},
-      Reads f → Reads x → Reads y → Checks (fun b => (x b, y b) ∈ F (f b))) :
-    Checks (fun a => d ≤ (F a).card) := by
-  induction d generalizing A with
-  | zero => exact checksCongr (Checks.eq (Reads.const 0) (Reads.const 0)) fun _ => by simp
-  | succ d ih =>
-    apply checksCongr (P := fun a => ∃ r ∈ l a, ∃ c ∈ l a,
-      (r, c) ∈ F a ∧ d ≤ ((F a).erase (r, c)).card)
-    · apply Checks.any hl
-      apply Checks.any hl.lift
-      have z := Reads.self (α := (A × ℕ) × ℕ)
-      have a := z.fst.fst
-      have x := z.fst.snd
-      have y := z.snd
-      refine (ht a x y).and ?_
-      apply ih hl.lift.lift (F := fun b => (F b.1.1).erase (b.1.2, b.2))
-      · exact fun b q hq => hs _ _ (Finset.mem_of_mem_erase hq)
-      · intro B _ f i j hf hi hj
-        have h := (Checks.eq hi hf.fst.snd).and (Checks.eq hj hf.snd)
-        apply checksCongr (h.not.and (ht hf.fst.fst hi hj))
-        intro b
-        simp only [Finset.mem_erase, ne_eq, Prod.mk.injEq]
-    · intro a
-      constructor
-      · rintro ⟨r, _, c, _, hc, h⟩
-        have := Finset.card_erase_add_one hc
-        omega
-      · intro h
-        obtain ⟨⟨r, c⟩, hc⟩ := Finset.card_pos.mp (Nat.zero_lt_of_lt h)
-        refine ⟨r, (hs a _ hc).1, c, (hs a _ hc).2, hc, ?_⟩
-        rw [Finset.card_erase_of_mem hc]
-        omega
-
-private def marks (i : Board) (s : ℕ → ℕ → Fin 5) (r c : ℕ) : Finset Pos :=
-  (Finset.range i.length ×ˢ Finset.range (i.getD 0 []).length).filter fun q =>
-    (q.1 + 1 = r ∧ q.2 = c ∨ q.1 = r + 1 ∧ q.2 = c ∨
-      q.1 = r ∧ q.2 + 1 = c ∨ q.1 = r ∧ q.2 = c + 1) ∧
-    cell i q.1 q.2 = 0 ∧ s q.1 q.2 ≠ 0
-
-private def visible (a : Data) (r c : ℕ) :=
-  (marks a.1 (options a.2.2) r c).filter fun q => q.1 ∈ a.2.1 ∧ q.2 ∈ a.2.1
-
-private theorem visible_eq (a : Data) (h : Indices a.1 a.2.1) (r c : ℕ) :
-    visible a r c = marks a.1 (options a.2.2) r c := by
-  apply Finset.filter_true_of_mem
-  intro q hq
-  have e := Finset.mem_product.mp (Finset.mem_filter.mp hq).1
-  exact ⟨h.contains (.inl (Finset.mem_range.mp e.1)), h.contains (.inr (Finset.mem_range.mp e.2))⟩
-
-private theorem visibleTest {a : A → Data} {r c : A → ℕ} (ha : Reads a) (hr : Reads r)
-    (hc : Reads c) (d : ℕ) : Checks (fun b => d ≤ (visible (a b) (r b) (c b)).card) := by
-  apply testCount d ha.snd.fst
-  · exact fun _ _ h => (Finset.mem_filter.mp h).2
-  · intro B _ f x y hf hx hy
-    have board := Decoded.Reads.comp hf ha.fst
-    have indices := Decoded.Reads.comp hf ha.snd.fst
-    have table := Decoded.Reads.comp hf ha.snd.snd
-    have i := Decoded.Reads.comp hf hr
-    have j := Decoded.Reads.comp hf hc
-    have one := Reads.const (α := B) (1 : ℕ)
-    have vertical := ((Checks.eq (Decoded.Reads.add hx one) i).and (Checks.eq hy j)).or
-      ((Checks.eq hx (Decoded.Reads.add i one)).and (Checks.eq hy j))
-    have horizontal := ((Checks.eq hx i).and (Checks.eq (Decoded.Reads.add hy one) j)).or
-      ((Checks.eq hx i).and (Checks.eq hy (Decoded.Reads.add j one)))
-    have bounds := Checks.and (ltLen hx board) (ltLen hy (getD board (Reads.const 0) []))
-    have mark := (Checks.eq (readsCell board hx hy) (Reads.const 0)).and
-      (Checks.eq (readsCell table hx hy) (Reads.const 0)).not
-    apply checksCongr ((bounds.and ((vertical.or horizontal).and mark)).and
-      ((Checks.mem hx indices).and (Checks.mem hy indices)))
-    intro b
-    have hn (t : ℕ) : optionOf t = 0 ↔ t = 0 := by
-      rw [Fin.ext_iff]
-      change min t 4 = 0 ↔ t = 0
-      omega
-    simp only [visible, marks, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
-      options, ne_eq, hn, or_assoc]
-
-private def Matches (s : Finset Pos) (m : ℕ) : Prop :=
-  ∃ d : ℕ, d < 5 ∧ m = d + 2 ∧ d ≤ s.card ∧ ¬ d + 1 ≤ s.card
-
-private theorem matchesTest {a : A → Data} {r c : A → ℕ} (ha : Reads a) (hr : Reads r)
-    (hc : Reads c) :
-    Checks (fun b => Matches (visible (a b) (r b) (c b)) (cell (a b).1 (r b) (c b))) := by
-  have m := readsCell ha.fst hr hc
-  suffices h : ∀ n : ℕ, Checks (fun b => ∃ d : ℕ, d < n ∧ cell (a b).1 (r b) (c b) = d + 2 ∧
-      d ≤ (visible (a b) (r b) (c b)).card ∧ ¬ d + 1 ≤ (visible (a b) (r b) (c b)).card) from h 5
-  intro n
-  induction n with
-  | zero => exact checksCongr (Checks.eq m m).not fun b => by simp
-  | succ n ih =>
-    apply checksCongr (ih.or ((Checks.eq m (Reads.const (n + 2))).and
-      ((visibleTest ha hr hc n).and (visibleTest ha hr hc (n + 1)).not)))
-    intro b
-    simp only [Nat.lt_succ_iff, Nat.le_iff_lt_or_eq, or_and_right, exists_or, exists_eq_left]
-
-private def CheckedClues (a : Data) : Prop :=
-  ∀ r ∈ a.2.1, ∀ c ∈ a.2.1, r < a.1.length → c < (a.1.getD 0 []).length →
-    2 ≤ cell a.1 r c → Matches (visible a r c) (cell a.1 r c)
-
-private theorem cluesTest : Checks CheckedClues := by
-  have js := (Reads.self (α := Data)).snd.fst
-  unfold CheckedClues
-  apply Checks.all js
-  apply Checks.all js.lift
-  have z := Reads.self (α := (Data × ℕ) × ℕ)
-  have r := z.fst.snd
-  have c := z.snd
-  have a := z.fst.fst
-  have i := a.fst
-  exact Checks.imp (ltLen r i) (Checks.imp (ltLen c (getD i (Reads.const 0) []))
-    (Checks.imp (Decoded.Reads.le (Reads.const 2) (readsCell i r c)) (matchesTest a r c)))
+private theorem rectangles_iff (a : Board × Board) :
+    rectangles a = true ↔ Rectangles (interior (whiteSet a.1 (options a.2))) := by
+  have ho := opened_iff a
+  have hU (z q : Plane) (h : Adj z q) (hq : q ∈ interior (whiteSet a.1 (options a.2))) :
+      z ∈ interior (whiteSet a.1 (options a.2)) := by
+    rw [mem_interior_iff (whiteSet_adj _ _)] at hq ⊢
+    exact fun w hw => hq w (hw.trans h)
+  have hK := interior_subset.trans (whiteSet_subset a.1 (options a.2))
+  simp only [rectangles, List.all_eq_true, Bool.or_eq_true (!_), Bool.not_eq_true',
+    ← Bool.not_eq_true, ← imp_iff_not_or]
+  rw [forall₂_congr fun p hp => imp_congr_left (ho p hp)]
+  refine ⟨fun h p hp => ?_, fun h p hp hp' => ?_⟩
+  · obtain ⟨p', hp', e₁, e₂⟩ := sample ((Adj.refl p).mem_square (Nat.succ_pos _) (hK hp))
+    rcases Bool.or_eq_true _ _ ▸ h p' hp' (hU _ _ e₂ hp) with h | h
+    · obtain ⟨l, r, b, t, h⟩ := (axes_straight _).sound ho hU hp hp' e₁ h
+      exact ⟨l, r, b, t, .inl h⟩
+    · obtain ⟨l, r, b, t, h⟩ := (axes_tilted _).sound ho hU hp hp' e₁ h
+      exact ⟨l, r, b, t, .inr h⟩
+  · obtain ⟨l, r, b, t, h | h⟩ := h _ hp'
+    · exact Bool.or_eq_true _ _ ▸ .inl ((axes_straight _).complete ho hU hK hp' hp h)
+    · exact Bool.or_eq_true _ _ ▸ .inr ((axes_tilted _).complete ho hU hK hp' hp h)
 
 private def Clues (i : Board) (s : ℕ → ℕ → Fin 5) : Prop :=
   ∀ r < i.length, ∀ c < (i.getD 0 []).length, 2 ≤ cell i r c →
-    (marks i s r c).card = cell i r c - 2
+    ((Finset.range i.length ×ˢ Finset.range (i.getD 0 []).length).filter fun q =>
+        (q.1 + 1 = r ∧ q.2 = c ∨ q.1 = r + 1 ∧ q.2 = c ∨
+          q.1 = r ∧ q.2 + 1 = c ∨ q.1 = r ∧ q.2 = c + 1) ∧
+        cell i q.1 q.2 = 0 ∧ s q.1 q.2 ≠ 0).card = cell i r c - 2
 
-private theorem clues_iff (a : Data) (hw : WellFormed a.1) (h : Indices a.1 a.2.1) :
-    CheckedClues a ↔ Clues a.1 (options a.2.2) := by
-  constructor
-  · intro he r hr c hc h₂
-    obtain ⟨d, _, e, f, g⟩ := he r (h.contains (.inl hr)) c (h.contains (.inr hc)) hr hc h₂
-    rw [visible_eq a h] at f g
+private theorem check_iff (a : Board × Board) : check a = true ↔ WellFormed a.1 ∧
+    Clues a.1 (options a.2) ∧ Rectangles (interior (whiteSet a.1 (options a.2))) := by
+  have hn (r c : ℕ) : options a.2 r c = 0 ↔ cell a.2 r c = 0 := by
+    rw [options, Fin.ext_iff]
+    change min _ 4 = 0 ↔ _
     omega
-  · intro he r _ c _ hr hc h₂
-    have h₆ : cell a.1 r c ≤ 6 := by
-      simp only [cell, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
-      have hmem := List.getElem_mem hr
-      have hcol : c < (a.1[r]).length := by rwa [hw.1 _ hmem]
-      rw [List.getElem?_eq_getElem hcol, Option.getD_some]
-      exact hw.2 _ hmem _ (List.getElem_mem _)
-    rw [visible_eq a h]
-    have hd := he r hr c hc h₂
-    exact ⟨cell a.1 r c - 2, by omega, by omega, by omega, by omega⟩
+  have hc : clues a = true ↔ Clues a.1 (options a.2) := by
+    simp only [clues, Clues, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, ← imp_iff_not_or, decide_eq_true_eq, ne_eq, hn]
+    simp only [Finset.card_def, Finset.filter_val, Finset.product_val, Finset.range_val,
+      Multiset.range, Multiset.coe_product, Multiset.filter_coe, Multiset.coe_card,
+      Bool.decide_and, Bool.decide_or, decide_not]
+  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, hc, rectangles_iff,
+    WellFormed]
 
-private def Accept (a : Data) : Prop :=
-  WellFormed a.1 ∧ Indices a.1 a.2.1 ∧ CheckedClues a ∧ Rectangles (interior (white a))
-
-private theorem acceptTest : Checks Accept :=
-  (checksComp formTest Reads.self.fst).and
-    (indexTest.and (cluesTest.and (rectanglesTest whiteTest.inside)))
-
-/-! ### Soundness and short certificates -/
-
-private theorem sound {i : Board} {w : Cert} (h : Accept (i, w)) :
-    WellFormed i ∧ ShakashakaFeasible i := by
-  obtain ⟨hw, hj, hc, hg⟩ := h
-  rw [white_eq _ hj] at hg
-  exact ⟨hw, options w.2, (clues_iff _ hw hj).mp hc, hg⟩
-
-private def witness (n : ℕ) (s : ℕ → ℕ → Fin 5) : Cert :=
-  (List.range n, (List.range n).map fun r => (List.range n).map fun c => (s r c).val)
-
-private theorem table_eq {r c n : ℕ} (s : ℕ → ℕ → Fin 5) (hr : r < n) (hc : c < n) :
-    options (witness n s).2 r c = s r c := by
-  apply Fin.ext
-  simp [options, witness, cell, List.getD_eq_getElem?_getD, hr, hc, optionOf,
-    min_eq_left (show (s r c).val ≤ 4 by omega)]
-
-private theorem complete {i : Board} {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed i)
-    {s : ℕ → ℕ → Fin 5} (hc : Clues i s) (hg : Rectangles (interior (whiteSet i s))) :
-    Accept (i, witness (x.length + 1) s) := by
-  have rows := decoded_list_length_le hx
-  have cols : (i.getD 0 []).length ≤ x.length := by
-    have h := sum_le_of_decode List.length (fun _ _ ha => decoded_list_length_le ha) hx
-    cases i with
-    | nil => exact Nat.zero_le _
-    | cons a l =>
-      change a.length ≤ _
-      simp only [List.map_cons, List.sum_cons] at h
-      omega
-  let w := witness (x.length + 1) s
-  have hj : Indices i w.1 := by
-    simp only [Indices, w, witness, List.mem_range]
-    constructor
-    · omega
-    · intro j _ hj
-      omega
-  have e (r c) (hr : r < i.length) (hc : c < (i.getD 0 []).length) : options w.2 r c = s r c :=
-    table_eq s (by omega) (by omega)
-  refine ⟨hw, hj, (clues_iff (i, w) hw hj).mpr ?_, ?_⟩
-  · intro r hr c hc' h₂
-    have hm : marks i (options w.2) r c = marks i s r c := by
-      apply Finset.filter_congr
-      intro q hq
-      obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hq
-      rw [e _ _ (Finset.mem_range.mp h₁) (Finset.mem_range.mp h₂)]
-    rw [hm]
-    exact hc r hr c hc' h₂
-  · have he : whiteSet i (options w.2) = whiteSet i s := by
-      ext p
-      exact exists_congr fun r => and_congr_right fun hr => exists_congr fun c =>
-        and_congr_right fun hc => by rw [e r c hr hc]
-    rw [white_eq (i, w) hj]
-    change Rectangles (interior (whiteSet i (options w.2)))
-    rwa [he]
-
-private theorem short (n : ℕ) (s : ℕ → ℕ → Fin 5) :
-    (bitEncode (witness n s)).length ≤ 32 * n ^ 2 + 4 * n + 1 := by
-  have h := bounded_nat_list_encode_length_le (List.range n) n (by simp) (by simp)
-  have t : (bitEncode (witness n s).2).length ≤ n * (2 * (n * (2 * 3 + 1)) + 1) := by
-    refine Decoded.list_bound (m := n) (a := n * (2 * 3 + 1)) (by simp [witness]) ?_
-    intro row hrow
-    obtain ⟨r, _, rfl⟩ := List.mem_map.mp hrow
-    apply le_trans (list_nat_encode_length_le _ 3 ?_)
-    · simp
-    intro x hx
-    obtain ⟨c, _, rfl⟩ := List.mem_map.mp hx
-    exact Nat.size_le.mpr (by omega)
-  change (delimit (bitEncode (List.range n)) ++ bitEncode (witness n s).2).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith
+-- The table of a solution is accepted, and its encoding is quadratically bounded.
+private theorem exists_check {i : Board} (hw : WellFormed i) (h : ShakashakaFeasible i) :
+    ∃ w : Board, check (i, w) = true ∧
+      (bitEncode w).length ≤ (bitEncode i).length * (14 * (bitEncode i).length + 1) := by
+  obtain ⟨s, hc, hg⟩ := h
+  let w : Board := (List.range i.length).map fun r =>
+    (List.range (i.getD 0 []).length).map fun c => (s r c).val
+  have hs (r) (hr : r < i.length) (c) (hc : c < (i.getD 0 []).length) : options w r c = s r c := by
+    apply Fin.ext
+    simp only [List.getD_eq_getElem?_getD] at hc
+    simp [options, optionOf, w, cell, List.getD_eq_getElem?_getD, hr, hc,
+      Nat.le_of_lt_succ (s r c).isLt]
+  refine ⟨w, (check_iff _).mpr ⟨hw, fun r hr c hc' h₂ => ?_, ?_⟩, ?_⟩
+  · rw [← hc r hr c hc' h₂]
+    refine congrArg _ (Finset.filter_congr fun q hq => ?_)
+    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hq
+    rw [hs _ (Finset.mem_range.mp h₁) _ (Finset.mem_range.mp h₂)]
+  · rwa [show whiteSet i (options w) = whiteSet i s from
+      Set.ext fun p => exists_congr fun r => and_congr_right fun hr => exists_congr fun c =>
+        and_congr_right fun hc => by rw [hs r hr c hc]]
+  · have hi := size_le i
+    refine (PolyRaw.length_encode_list_le w ((i.getD 0 []).length * (2 * 3 + 1)) ?_).trans ?_
+    · intro row hrow
+      obtain ⟨r, -, rfl⟩ := List.mem_map.mp hrow
+      refine (PolyRaw.length_encode_list_le _ 3 fun x hx => ?_).trans (by simp)
+      obtain ⟨c, -, rfl⟩ := List.mem_map.mp hx
+      exact (BinaryNatEncoding.length_bitEncode _).trans_le (Nat.size_le.mpr (by omega))
+    · simp only [w, List.length_map, List.length_range]
+      exact Nat.mul_le_mul (by omega) (by omega)
 
 /-- **SHAKASHAKA belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem shakashaka_mem_NP : shakashakaDec ∈ Cslib.Complexity.NP := by
-  have rows := polyDecodable_list polyDecodable_nat
-  have board := polyDecodable_list rows
-  have cert := polyDecodable_prod rows board
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ ShakashakaFeasible i)
-    (check := fun i c => Accept (i, c)) board cert
-    (Polynomial.C 32 * (Polynomial.X + 1) ^ 2 + Polynomial.C 4 * (Polynomial.X + 1) + 1)
-    (fun x => ?_) acceptTest (fun _ _ h => sound h) ?_
+  have hc := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_polyRaw hc hd hc hd (P := fun i => WellFormed i ∧ ShakashakaFeasible i)
+    (fun x => ?_) raw_check (fun i w h => ?_) (.X * (.C 14 * .X + 1)) fun i h => ?_
   · cases hx : bitDecode (α := Board) x <;> simp [shakashakaDec, hx]
-  · rintro x i hx ⟨hw, s, hc, hg⟩
-    exact ⟨_, complete hx hw (s := s) hc hg, by simpa using short (x.length + 1) s⟩
+  · obtain ⟨hw, h⟩ := (check_iff _).mp h
+    exact ⟨hw, options w, h⟩
+  · simpa using exists_check h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.Shakashaka
