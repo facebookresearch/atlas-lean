@@ -10,9 +10,7 @@ module
 
 public import QuantumInfo.Operators.Unitary
 public import QuantumInfo.ForMathlib.HermitianMat.Inner
-import Mathlib.Analysis.Convex.Birkhoff
 import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -95,21 +93,28 @@ private def frame (V : G n) (s : I n → ℝ) :=
 private lemma groupLaw (U V : G n) (A : H n) : rotate U (rotate V A) = rotate (U * V) A :=
   HermitianMat.conj_conj ..
 
-private lemma cancel (U V : G n) (A : H n) :
-    rotate (U * star V) (rotate V A) = rotate U A := by
-  rw [groupLaw, mul_assoc, Unitary.star_mul_self, mul_one]
+private lemma unframe (V : G n) (e : I n → ℝ) : rotate (star V) (frame V e) = diag e := by
+  rw [frame, groupLaw, Unitary.star_mul_self]
+  exact HermitianMat.conj_one _
 
-private lemma diag_ip (a b : I n → ℝ) : inner ℝ (diag a) (diag b) = ∑ j, a j * b j := by
-  rw [HermitianMat.inner_eq_re_trace]
-  change
-    ((Matrix.diagonal (fun i ↦ (a i : ℂ)) * Matrix.diagonal (fun i ↦ (b i : ℂ))).trace).re =
-      _
-  simp [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
+private lemma frame_weight (V : G n) (e : I n → ℝ) (A : H n) :
+    inner ℝ (frame V e) A = ∑ i, e i * ((rotate (star V) A).mat i i).re := by
+  rw [← HermitianMat.inner_conj_unitary _ _ (star V)]
+  change inner ℝ (rotate (star V) (frame V e)) (rotate (star V) A) = _
+  rw [unframe, HermitianMat.inner_eq_re_trace]
+  change ((Matrix.diagonal (fun i ↦ (e i : ℂ)) * (rotate (star V) A).mat).trace).re = _
+  simp [Matrix.trace, Matrix.diagonal_mul, Complex.re_sum]
 
 private lemma framed_ip (V : G n) (a b : I n → ℝ) :
     inner ℝ (frame V a) (frame V b) = ∑ j, a j * b j := by
-  unfold frame rotate
-  rw [HermitianMat.inner_conj_unitary, diag_ip]
+  rw [frame_weight, unframe]
+  simp [diag, HermitianMat.diagonal]
+
+private lemma frame_sum (V : G n) (a : I n → ℝ) :
+    ∑ i, ((frame V a).mat i i).re = ∑ i, a i := by
+  rw [← Complex.re_sum]
+  change (frame V a).trace = _
+  rw [frame, rotate, HermitianMat.trace_conj_unitary, diag, HermitianMat.trace_diagonal]
 
 /-- Identify the decreasing order indices with the native spectral-theorem labels. -/
 private def order (n : ℕ) : I n ≃ I n :=
@@ -132,22 +137,14 @@ private lemma decreasing (A : H n) : Antitone (spectrum A) := by
 
 /-- Unitary implementing a relabeling of diagonal coordinates. -/
 private def permU (p : Equiv.Perm (I n)) : G n :=
-  ⟨p.permMatrix ℂ, by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul]
-    simp⟩
+  ⟨p.permMatrix ℂ, p.permMatrix_mem_unitaryGroup⟩
 
 private lemma permDiag (p : Equiv.Perm (I n)) (a : I n → ℝ) :
     rotate (permU p) (diag a) = diag (a ∘ p) := by
-  ext1; ext i j
-  change (p.permMatrix ℂ * Matrix.diagonal (fun l ↦ (a l : ℂ)) * (p.permMatrix ℂ)ᴴ) i j = _
-  rw [Matrix.mul_apply, Finset.sum_eq_single (p i)]
-  · by_cases h : i = j <;>
-      simp [Matrix.mul_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
-        Matrix.diagonal_apply, diag, HermitianMat.diagonal, h, eq_comm]
-  · intro k _ hk
-    simp [Matrix.mul_diagonal, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hk]
-  · simp
+  ext1
+  change p.permMatrix ℂ * Matrix.diagonal (fun l ↦ (a l : ℂ)) * (p.permMatrix ℂ)ᴴ = _
+  rw [Matrix.conjTranspose_permMatrix, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
+  exact Matrix.submatrix_diagonal_equiv (fun l ↦ (a l : ℂ)) p
 
 /-- Eigenvector unitary reordered by a prescribed permutation. -/
 private def eig (A : H n) (p : Equiv.Perm (I n)) : G n :=
@@ -169,11 +166,6 @@ private def cut (j : Fin n) (i : I n) : ℝ :=
 private def mass (r : I n → ℝ) (j : Fin n) :=
   ∑ i, cut j i * r i
 
-private lemma cutSum (j : Fin n) : ∑ i, cut j i = (j.val + 1 : ℝ) := by
-  change (∑ i : I n, if i ≤ j.castSucc then (1 : ℝ) else 0) = _; rw [← Finset.sum_filter]
-  simp [show (univ.filter fun i : I n ↦ i ≤ j.castSucc) = Iic j.castSucc by ext; simp,
-    Fin.card_Iic]
-
 -- Subtract the population at the cut. Each term to its left has nonnegative excess,
 -- and each term to its right has nonpositive excess. The constant terms cancel.
 private lemma capped (r : I n → ℝ) (hr : Antitone r) (c : I n → ℝ) (j : Fin n)
@@ -190,68 +182,31 @@ private lemma capped (r : I n → ℝ) (hr : Antitone r) (c : I n → ℝ) (j : 
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw] at hh; unfold mass
   linarith
 
-private lemma vals_frame (V : G n) (r : I n → ℝ) :
-    ∃ p : Equiv.Perm (I n), (frame V r).H.eigenvalues ∘ p = r :=
-  (frame V r).H.eigenvalues_eq_of_unitary_similarity_diagonal V.prop rfl
-
--- Apply the complex overlap expansion, then split the overlap matrix into permutations.
--- For each permutation the projector weights have the correct total and stay in [0,1].
-private lemma fan_bound (R F : H n) (r : I n → ℝ) (hr : Antitone r) (j : Fin n)
-    (pr pf : Equiv.Perm (I n)) (har : R.H.eigenvalues ∘ pr = r)
-    (haf : F.H.eigenvalues ∘ pf = cut j) : inner ℝ R F ≤ mass r j := by
-  let C := star R.H.eigenvectorUnitary * F.H.eigenvectorUnitary
-  let P : Matrix (I n) (I n) ℝ := .of fun i l ↦ ‖C.val i l‖ ^ 2
-  have hp : P ∈ doublyStochastic ℝ (I n) := by
-    rw [mem_doublyStochastic_iff_sum]
-    exact
-      ⟨fun _ _ ↦ sq_nonneg _, Matrix.unitary_row_sum_norm_sq C.val C.prop.2,
-        Matrix.unitary_col_sum_norm_sq C.val C.prop.1⟩
-  obtain ⟨w, hw, hw1, hP⟩ := exists_eq_sum_perm_of_mem_doublyStochastic hp
-  have expand : inner ℝ R F = ∑ i, ∑ l, (R.H.eigenvalues i * F.H.eigenvalues l) * P i l :=
-    HermitianMat.inner_eq_doubly_stochastic_sum ..
-  have per (σ : Equiv.Perm (I n)) :
-    (∑ i, R.H.eigenvalues i * F.H.eigenvalues (σ i)) ≤ mass r j := by
-    let c := fun i ↦ F.H.eigenvalues (σ (pr i))
-    have hc (i : I n) : c i = cut j (pf.symm (σ (pr i))) := by rw [← haf]; simp [c]
-    have sumc : ∑ i, c i = ∑ i, cut j i := by
-      simp_rw [hc]
-      exact Equiv.sum_comp ((pr.trans σ).trans pf.symm) _
-    rw [← Equiv.sum_comp pr]
-    refine
-      le_trans (le_of_eq ?_)
-        (capped r hr c j (fun i ↦ by rw [hc]; unfold cut; split <;> norm_num) sumc)
-    apply Finset.sum_congr rfl; intro i _; rw [mul_comm, ← congrFun har i]; rfl
-  rw [expand, ← hP]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-  conv_lhs => enter [2, i]; rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  apply
-    le_trans _ (show ∑ σ, w σ * mass r j ≤ mass r j by rw [← Finset.sum_mul, hw1, one_mul])
-  apply Finset.sum_le_sum; intro σ _; have hh := mul_le_mul_of_nonneg_left (per σ) (hw σ)
-  rw [Finset.mul_sum] at hh; refine le_trans (le_of_eq ?_) hh; apply Finset.sum_congr rfl
-  intro i _
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, mul_ite, eq_comm, mul_comm]
+-- In the state eigenbasis the cut projector has diagonal weights in [0,1]
+-- whose sum is its trace, unchanged by the change of basis.
+private lemma fan_bound (W V : G n) (r : I n → ℝ) (hr : Antitone r) (j : Fin n) :
+    inner ℝ (frame W r) (frame V (cut j)) ≤ mass r j := by
+  let U := star W * V
+  have hc (i : I n) : 0 ≤ cut j i ∧ cut j i ≤ 1 := by unfold cut; split <;> simp
+  have h₀ : 0 ≤ frame U (cut j) :=
+    HermitianMat.conj_nonneg U.val (HermitianMat.diagonal_nonneg.mpr fun i ↦ (hc i).1)
+  have h₁ : frame U (cut j) ≤ 1 := by
+    rw [frame, rotate, ← HermitianMat.conj_one_unitary U]
+    apply HermitianMat.conj_mono
+    rw [diag, ← HermitianMat.diagonal_one, HermitianMat.diagonal_le_diagonal]
+    exact fun i ↦ (hc i).2
+  rw [frame_weight, frame, groupLaw]
+  simp_rw [mul_comm (r _)]
+  refine capped r hr (fun i ↦ ((frame U (cut j)).mat i i).re) j (fun i ↦ ⟨?_, ?_⟩)
+    (frame_sum U (cut j))
+  · exact (Complex.nonneg_iff.mp (HermitianMat.zero_le_iff.mp h₀).diag_nonneg).1
+  · simpa only [HermitianMat.mat_sub, HermitianMat.mat_one, Matrix.sub_apply,
+      Matrix.one_apply_eq, Complex.sub_re, Complex.one_re, sub_nonneg] using
+      (Complex.nonneg_iff.mp ((HermitianMat.le_iff.mp h₁).diag_nonneg (i := i))).1
 
 /-- Diagonal populations of a state expressed in the supplied frame. -/
 private def pop (V : G n) (ρ : MState (I n)) (i : I n) :=
   ((ρ.uConj (star V)).m i i).re
-
-private lemma pop_sum (V : G n) (ρ : MState (I n)) : ∑ i, pop V ρ i = 1 := by
-  have h := (ρ.uConj (star V)).tr'; have he := congrArg Complex.re h
-  simpa only [pop, Matrix.trace, Matrix.diag, Complex.re_sum, Complex.one_re] using he
-
-private lemma frame_weight (V : G n) (e : I n → ℝ) (ρ : MState (I n)) :
-    inner ℝ (frame V e) ρ.M = ∑ i, e i * pop V ρ i := by
-  have inv : rotate V (ρ.uConj (star V)).M = ρ.M := by
-    change rotate V (rotate (star V) ρ.M) = _; rw [groupLaw, Unitary.mul_star_self]
-    simp [rotate]
-  calc
-    _ = inner ℝ (rotate V (diag e)) (rotate V (ρ.uConj (star V)).M) := by rw [inv]; rfl
-    _ = inner ℝ (diag e) (ρ.uConj (star V)).M := HermitianMat.inner_conj_unitary ..
-    _ = _ := by
-      rw [HermitianMat.inner_eq_re_trace]
-      change ((Matrix.diagonal (fun i ↦ (e i : ℂ)) * (ρ.uConj (star V)).m).trace).re = _
-      simp [pop, Matrix.trace, Matrix.diagonal_mul, Complex.re_sum]
 
 /-! ## C. Summation by parts and attaining rotations -/
 
@@ -313,50 +268,47 @@ private lemma certificate (H₀ : H n) (ρ : MState (I n)) (R V : G n) (r e : I 
   have hR : frame (U * R) r = σ.M := by
     unfold frame; rw [← groupLaw]
     change rotate U (frame R r) = _; rw [hρ]; rfl
-  obtain ⟨s, hs⟩ := vals_frame (U * R) r; rw [hR] at hs
-  have sumr : ∑ i, r i = 1 := by
-    rw [← hs]; simp only [Function.comp_apply, Equiv.sum_comp]
-    rw [HermitianMat.sum_eigenvalues_eq_trace, σ.tr]
   constructor
-  · intro k; obtain ⟨t, ht⟩ := vals_frame V (cut k); apply sub_nonneg.mpr
-    rw [real_inner_comm]; exact fan_bound σ.M _ r hr k s t hs ht
-  · have h := abel_gap e r (pop V σ) ((pop_sum V σ).trans sumr.symm)
-    change inner ℝ σ.M H₀ - _ = _; rw [real_inner_comm, ← hH, frame_weight]; rw [h]
-    apply Finset.sum_congr rfl; intro k _; rw [deficit, frame_weight]; rfl
+  · intro k; apply sub_nonneg.mpr
+    rw [real_inner_comm, ← hR]
+    exact fan_bound (U * R) V r hr k
+  · change inner ℝ σ.M H₀ - _ = _
+    rw [real_inner_comm, ← hH]
+    simp only [deficit, frame_weight]
+    refine abel_gap e r (pop V σ) ?_
+    change ∑ i, ((rotate (star V) σ.M).mat i i).re = _
+    rw [← hR, frame, groupLaw]
+    exact frame_sum ..
 
 private lemma reach (H₀ : H n) (ρ : MState (I n)) (R V : G n) (r e : I n → ℝ)
     (hρ : frame R r = ρ.M) (hH : frame V e = H₀) :
     (ρ.uConj (V * star R)).M = frame V r ∧ work H₀ ρ (V * star R) = excess H₀ ρ r e := by
   have hout : (ρ.uConj (V * star R)).M = frame V r := by
     change rotate (V * star R) ρ.M = _
-    rw [← hρ]; exact cancel ..
+    rw [← hρ, ← groupLaw, unframe]; rfl
   refine ⟨hout, ?_⟩; unfold work excess; congr 1; change inner ℝ _ H₀ = _
   rw [real_inner_comm, hout, ← hH, framed_ip]
+
+private lemma gap_mul_nonneg {e : I n → ℝ} {d : Fin n → ℝ} (he : Monotone e)
+    (hd : ∀ k, 0 ≤ d k) (k : Fin n) : 0 ≤ gap e k * d k :=
+  mul_nonneg (sub_nonneg.mpr (he (Fin.castSucc_le_succ k))) (hd k)
 
 private lemma maximum (H₀ : H n) (ρ : MState (I n)) (R V : G n) (r e : I n → ℝ)
     (hr : Antitone r) (he : Monotone e) (hρ : frame R r = ρ.M) (hH : frame V e = H₀) :
     IsGreatest (Set.range (work H₀ ρ)) (excess H₀ ρ r e) := by
   refine ⟨⟨V * star R, (reach H₀ ρ R V r e hρ hH).2⟩, ?_⟩; rintro _ ⟨U, rfl⟩
   have h := certificate H₀ ρ R V r e hr hρ hH U
-  have nn : 0 ≤ ∑ i, gap e i * deficit V r (ρ.uConj U) i :=
-    Finset.sum_nonneg (s := univ) fun k _ ↦
-      mul_nonneg (show 0 ≤ gap e k from sub_nonneg.mpr (he (Fin.castSucc_le_succ k)))
-        (h.1 k)
-  change en H₀ ρ - en H₀ (ρ.uConj U) ≤ en H₀ ρ - ∑ i, e i * r i; linarith [h.2]
+  apply sub_le_sub_left
+  rw [← sub_nonneg, h.2]
+  exact Finset.sum_nonneg fun k _ ↦ gap_mul_nonneg he h.1 k
 
 private lemma passive (H₀ : H n) (ρ : MState (I n)) (R V : G n) (r e : I n → ℝ)
     (hr : Antitone r) (he : Monotone e) (hρ : frame R r = ρ.M) (hH : frame V e = H₀) :
     excess H₀ ρ r e = 0 ↔ ∀ k : Fin n, e k.castSucc < e k.succ → deficit V r ρ k = 0 := by
-  have hid : ρ.uConj (1 : G n) = ρ := by
-    ext1
-    change ρ.M.conj (1 : Matrix (I n) (I n) ℂ) = ρ.M; simp
+  have hid : ρ.uConj 1 = ρ := by ext1; exact HermitianMat.conj_one _
   have h := certificate H₀ ρ R V r e hr hρ hH 1; rw [hid] at h
   change en H₀ ρ - _ = 0 ↔ _
-  rw [h.2,
-    Finset.sum_eq_zero_iff_of_nonneg
-      (fun k (_ : k ∈ univ) ↦
-        mul_nonneg (show 0 ≤ gap e k from sub_nonneg.mpr (he (Fin.castSucc_le_succ k)))
-          (h.1 k))]
+  rw [h.2, Finset.sum_eq_zero_iff_of_nonneg (fun k _ ↦ gap_mul_nonneg he h.1 k)]
   constructor
   · intro hz k hk
     exact (mul_eq_zero.mp (hz k (mem_univ k))).resolve_left (sub_pos.mpr hk).ne'
