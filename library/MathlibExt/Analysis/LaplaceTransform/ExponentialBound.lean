@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Asymptotics
 import Mathlib.MeasureTheory.Integral.ExpDecay
 public import MathlibExt.Analysis.LaplaceTransform.Basic
@@ -75,44 +76,6 @@ provides its exponential-bound/holomorphy input.
 open MeasureTheory Set Real Filter Topology Asymptotics
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-private lemma integrableOn_mul_exp_neg_Ioi' {r : ℝ} (hr : 0 < r) :
-    IntegrableOn (fun t : ℝ => t * Real.exp (-r * t))
-      (Set.Ioi (0 : ℝ)) := by
-  have hr2 : (0 : ℝ) < r / 2 := by linarith
-  apply integrable_of_isBigO_exp_neg hr2
-  · exact (continuous_id.mul
-      (Real.continuous_exp.comp
-        (continuous_const.mul continuous_id'))).continuousOn
-  · rw [Asymptotics.isBigO_iff]
-    use 2 / r
-    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
-    rw [Real.norm_eq_abs,
-      abs_of_nonneg (mul_nonneg ht (Real.exp_nonneg _))]
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    have hle : t ≤ (2 / r) * Real.exp (r / 2 * t) :=
-      calc t = (2 / r) * (r / 2 * t) := by field_simp
-        _ ≤ (2 / r) * Real.exp (r / 2 * t) := by
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            linarith [Real.add_one_le_exp (r / 2 * t)]
-    calc t * Real.exp (-r * t)
-        = t * (Real.exp (-(r / 2) * t) *
-          Real.exp (-(r / 2) * t)) := by
-          rw [← Real.exp_add]
-          congr 1
-          ring_nf
-      _ ≤ (2 / r) * Real.exp (r / 2 * t) *
-            (Real.exp (-(r / 2) * t) *
-              Real.exp (-(r / 2) * t)) := by
-          apply mul_le_mul_of_nonneg_right hle
-          exact mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)
-      _ = (2 / r) * (Real.exp (r / 2 * t) *
-            Real.exp (-(r / 2) * t)) *
-            Real.exp (-(r / 2) * t) := by ring
-      _ = 2 / r * Real.exp (-(r / 2) * t) := by
-          rw [← Real.exp_add]
-          simp only [neg_mul, add_neg_cancel, Real.exp_zero]
-          ring
 
 /-- For real $x, a, C, t, y$: if $y \le C e^{a t}$, then $e^{-x t} y \le C e^{-(x - a) t}$. -/
 private lemma exp_neg_mul_mul_le {x a C t y : ℝ} (h : y ≤ C * Real.exp (a * t)) :
@@ -302,8 +265,10 @@ theorem differentiableOn_laplace_of_norm_le_exp
     linarith
   have h1 : IntegrableOn
       (fun t : ℝ => C * (t * Real.exp (-(b - a) * t)))
-      (Set.Ioi (0 : ℝ)) :=
-    (integrableOn_mul_exp_neg_Ioi' hba).const_mul C
+      (Set.Ioi (0 : ℝ)) := by
+    simpa only [IntegrableOn, Real.rpow_one] using
+      (integrableOn_rpow_mul_exp_neg_mul_rpow (s := 1) (p := 1)
+        (by norm_num) zero_lt_one hba).const_mul C
   have hcont : Continuous (fun t : ℝ => |t| * Real.exp (-b * t)) := by fun_prop
   have hB : IntegrableOn (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
       (Set.Ioi (0 : ℝ)) := by
