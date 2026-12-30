@@ -24,10 +24,9 @@ so the [Fourier transform](../../../harmonic-analysis/continuous-character-fouri
 ## Proof depends on
 
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the limit of the Taylor partial sums of $e^{itx}$ is taken inside the integral.
-
-## Expansion
-
-- Prove that for each real $t$ the integrals $\int_{\mathbb R}\overline{u(x)}\,e^{-x^2/2}\sum_{j=0}^{k}\frac{(itx)^j}{j!}\,dx$, which are $0$ by the hypothesis, converge as $k\to\infty$ to $\int_{\mathbb R}\overline{u(x)}\,e^{-x^2/2}e^{itx}\,dx$ by [dominated convergence](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md) (stated without proof in Teschl, 2014, §8.2, proof of Lemma 8.3, p. 211, with the sum from $j=0$ as corrected in Teschl's errata, p. 6).
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 
 ## Sources
 
