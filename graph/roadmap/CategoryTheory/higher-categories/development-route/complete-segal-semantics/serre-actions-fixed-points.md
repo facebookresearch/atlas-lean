@@ -13,7 +13,6 @@ The all-dimensional O(n)-action and tangential classification below are conditio
 - [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Higher symmetric monoidal transformations with fixed boundaries](gamma-higher-transformations.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 - [Adjoint equivalence in a bicategory](../bicategorical-prerequisites/adjoint-equivalences.md)
 - [Strong transformation between pseudofunctors](../bicategorical-prerequisites/transformations/strong-between-pseudo.md)
 - [Modifications of strong transformations between pseudofunctors](../bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
@@ -34,6 +33,8 @@ The all-dimensional O(n)-action and tangential classification below are conditio
 - [Compatibility of the inverse trivialization with the inverse of the unit](../../coherent-loops-in-bicategories/coherence-of-the-two-chosen-inverse-caps-of-a-lo/inverse-trivialization-forward-cap.md)
 - [Compatibility of the inverse trivialization with the counit](../../coherent-loops-in-bicategories/coherence-of-the-two-chosen-inverse-caps-of-a-lo/inverse-trivialization-inverse-cap.md)
 - [Multiplication law for trivializations of signed loop words](../../coherent-loops-in-bicategories/trivializations-of-coherent-signed-loop-words/signed-word-trivialization-composition.md)
+- [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md), for the height-two presentation maps
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md), for the monoidal structure on the groupoidal truncation
 
 ## Expansion
 

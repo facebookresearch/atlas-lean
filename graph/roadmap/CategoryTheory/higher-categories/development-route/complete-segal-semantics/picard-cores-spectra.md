@@ -14,7 +14,6 @@ Pic(C) is already grouplike, so group completion of this core is equivalent to i
 - [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 - [Connected-component subcomplexes of a simplicial set](../../../../Topology/not-yet-classified/connected-components/component.md)
 - [Coends of set-valued bifunctors](../../../examples-of-categories/the-category-of-sets/coends-of-set-valued-bifunctors/statement.md)
 - [The diagonal of a bisimplicial object](../../../../Topology/not-yet-classified/diagonal/diagonal-functor.md)
@@ -35,6 +34,7 @@ Pic(C) is already grouplike, so group completion of this core is equivalent to i
 - [The empty smash power](../../../../Topology/not-yet-classified/power/smash-pow-unit-iso.md)
 - [Concatenation of smash powers](../../../../Topology/not-yet-classified/power/smash-pow-append-iso.md)
 - [The simplicial suspension–loop adjunction](../../../../Topology/not-yet-classified/suspension/suspension-loop-adjunction.md)
+- [Completion preserves special Γ diagrams](gamma-completion.md), for a presentation change by Segal completion, not group completion
 
 ## Expansion
 

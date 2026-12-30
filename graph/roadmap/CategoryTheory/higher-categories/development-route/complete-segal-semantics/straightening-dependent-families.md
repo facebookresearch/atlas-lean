@@ -5,7 +5,7 @@ Construct one-fold straightening and unstraightening for the marked Cartesian fi
 ## Depends on
 
 - [Cocartesian fibration](../../../../Topology/not-yet-classified/categorical-cocartesian-sections/cocartesian-fibration.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
+- [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Coherent change of indexing and base](../../../../Topology/homotopical-algebra/model-category-development/indexed-base-change.md)
 - [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)
@@ -29,6 +29,8 @@ Construct one-fold straightening and unstraightening for the marked Cartesian fi
 - [Conjugation of a natural isomorphism of left adjoints](../../../adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/iterated-mates-and-uniqueness-of-composite-right/conjugate-equiv-eq-right-adjoint-uniq-of.md)
 - [Composition of enriched restriction functors](../../../../Topology/not-yet-classified/enriched-left-kan-composition/enriched-diagram-restrict-comp.md)
 - [Marking of a pullback](../../../../Topology/not-yet-classified/pullback-marking-iff.md)
+- [Evaluation under a cosmological biequivalence](one-fold-presentation-comparisons/cosmological-evaluation.md), for comparison of internal functor objects across presentations
+- [Quillen presentation comparisons and coherence](../../../../Topology/homotopical-algebra/model-category-development/presentation-comparisons.md), for the derived adjunction and its composition constraints
 
 ## Source-specific criteria
 

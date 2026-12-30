@@ -54,7 +54,28 @@ At positive height $N$, distinguish three uses of dualizability:
 
 - [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
 - [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
+- [One-fold presentation comparisons](one-fold-presentation-comparisons/README.md)
+
+## Structured comparisons at finite height
+
+Complete before extracting the core: [truncation](gamma-truncation-extension.md)
+need not commute with [completion](gamma-completion.md)
+(Calaque–Scheimbauer, §2.4.1). For the
+[finite-height models](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md),
+Calaque–Scheimbauer's §2.3.1 compares complete $n$-fold Segal spaces with
+levelwise weak equivalences to $n$-fold Segal spaces with Dwyer–Kan
+equivalences via the inclusion on classification diagrams. The latter test
+uses the [recursive hom objects](recursive-hom-objects.md) (Definitions
+2.11–2.12). For the inclusion of Reedy-fibrant complete objects, the inverse
+on classification diagrams is induced by Reedy fibrant replacement (Remark
+2.13). These comparisons concern the indicated weak classes, not a choice of
+monoidal structure.
+
+For duality keep the [monoidal functor](gamma-strong-functors.md) in
+the localized diagram category (Calaque–Scheimbauer, Definition 3.6), the
+[bicategorical constraints](functorial-bicategories.md) on units and counits,
+and the ambient height of the [fully dualizable core](fully-dualizable-core.md).
+Lurie's Warning 2.3.22 explains why that height matters.
 
 ## Families and structured variants
 
@@ -65,3 +86,8 @@ At positive height $N$, distinguish three uses of dualizability:
 ## Model and coherence boundaries
 
 Scalar enrichment, cartesian functor closure and a symmetric monoidal functor presentation are distinct constructions. A presentation change carries its designated weak class and actual comparison maps. Individual one-morphisms remain objects of hom categories. Finite adjunction witnesses retain both triangles; coherent walking extensions state their fixed-boundary hypotheses. Recursive dualizability retains all four unit/counit branches, and relative lifting keeps the fixed object and every earlier witness stage. Picard objects require tensor invertibility. Categorical tangential actions carry their full coherence before comparison with geometric framing changes.
+
+## Sources for the comparisons
+
+- Damien Calaque and Claudia Scheimbauer, [*A note on the (∞,n)-category of cobordisms*](https://msp.org/agt/2019/19-2/agt-v19-n2-p01-p.pdf), *Algebraic & Geometric Topology* 19 (2019), 533–655, Remark 1.26, §2.3.1, Remark 2.13, §2.4.1, Definition 3.6, Lemma 3.7 and Example 3.9.
+- Jacob Lurie, [*On the Classification of Topological Field Theories*](https://intlpress.com/site/pub/files/_fulltext/journals/cdm/2008/2008/0001/CDM-2008-2008-0001-a003.pdf), *Current Developments in Mathematics, 2008*, International Press, 2009, 129–280, Definition 2.3.21 and Warning 2.3.22 (p. 186).
