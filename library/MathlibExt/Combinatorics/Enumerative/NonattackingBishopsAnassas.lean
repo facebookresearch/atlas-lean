@@ -331,6 +331,154 @@ public theorem stirlingSecond_sub_eq_sum_associated (m k : ℕ) (hk : k ≤ m) :
 
 end
 
+namespace AnassaRooks
+
+open Finset
+
+variable {α β : Type*} [DecidableEq α] [DecidableEq β]
+
+open scoped Classical in
+private noncomputable def rooks (b : Finset (α × β)) (mark : α × β → Prop) (k p : ℕ) :
+    Finset (Finset (α × β)) :=
+  (b.powersetCard k).filter fun s =>
+    Set.InjOn Prod.fst (s : Set (α × β)) ∧ Set.InjOn Prod.snd (s : Set (α × β)) ∧
+      (s.filter mark).card = p
+
+open scoped Classical in
+private theorem mem_rooks {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ} :
+    s ∈ rooks b mark k p ↔ s ⊆ b ∧ s.card = k ∧ Set.InjOn Prod.fst (s : Set (α × β)) ∧
+      Set.InjOn Prod.snd (s : Set (α × β)) ∧ (s.filter mark).card = p := by
+  simp only [rooks, mem_filter, mem_powersetCard, and_assoc]
+
+open scoped Classical in
+private theorem card_filter_insert_rook (mark : α × β → Prop) {s : Finset (α × β)}
+    {x : α × β} (hx : x ∉ s) :
+    ((insert x s).filter mark).card = (s.filter mark).card + (if mark x then 1 else 0) := by
+  by_cases hm : mark x <;> simp [filter_insert, hm, hx]
+
+private theorem injOn_insert_rook {γ : Type*} {f : α × β → γ} {s : Finset (α × β)}
+    {x : α × β} (hi : Set.InjOn f (s : Set (α × β)))
+    (hf : ∀ y ∈ s, f y ≠ f x) : Set.InjOn f (↑(insert x s) : Set (α × β)) := by
+  intro a ha b hb h
+  change a ∈ insert x s at ha
+  change b ∈ insert x s at hb
+  rcases mem_insert.mp ha with rfl | ha' <;> rcases mem_insert.mp hb with rfl | hb'
+  · rfl
+  · exact (hf _ hb' h.symm).elim
+  · exact (hf _ ha' h).elim
+  · exact hi ha' hb' h
+
+-- A placement either avoids the new row or comes from inserting a rook in a free column.
+open scoped Classical in
+private theorem rook_step (b : Finset (α × β)) (mark : α × β → Prop) (r : α)
+    (cols : Finset β) (k p d c : ℕ) (fresh : ∀ x ∈ b, x.1 ≠ r)
+    (hmark : ∀ y ∈ cols, (if mark (r, y) then 1 else 0) = d)
+    (havail : ∀ s ∈ rooks b mark k p, (cols \ s.image Prod.snd).card = c) :
+    (rooks (b ∪ cols.image (Prod.mk r)) mark (k + 1) (p + d)).card =
+      (rooks b mark (k + 1) (p + d)).card + c * (rooks b mark k p).card := by
+  let old := rooks b mark (k + 1) (p + d)
+  let choices := (rooks b mark k p).sigma fun s => cols \ s.image Prod.snd
+  let assemble : Finset (α × β) ⊕ (Σ _ : Finset (α × β), β) → Finset (α × β) :=
+    Sum.elim id fun x => insert (r, x.2) x.1
+  have hrow {s : Finset (α × β)} {j q : ℕ} (hs : s ∈ rooks b mark j q) {x : α × β}
+      (hx : x ∈ s) : x.1 ≠ r := fresh x ((mem_rooks.mp hs).1 hx)
+  have hcol {x : α × β} (hx : x ∈ cols.image (Prod.mk r)) : x.1 = r ∧ x.2 ∈ cols := by
+    obtain ⟨t, ht, rfl⟩ := mem_image.mp hx
+    exact ⟨rfl, ht⟩
+  have hbij : (old.disjSum choices).card =
+      (rooks (b ∪ cols.image (Prod.mk r)) mark (k + 1) (p + d)).card := by
+    apply card_nbij assemble
+    · intro a ha
+      cases a with
+      | inl s =>
+        obtain ⟨hb, hs, hr, hc, hp⟩ := mem_rooks.mp (inl_mem_disjSum.mp ha)
+        exact mem_rooks.mpr ⟨fun x hx => mem_union_left _ (hb hx), hs, hr, hc, hp⟩
+      | inr a =>
+        obtain ⟨s, t⟩ := a
+        obtain ⟨hs, ht⟩ := mem_sigma.mp (inr_mem_disjSum.mp ha)
+        obtain ⟨hb, hk, hr, hc, hp⟩ := mem_rooks.mp hs
+        obtain ⟨ht, hf⟩ := mem_sdiff.mp ht
+        have hn : (r, t) ∉ s := fun h => hrow hs h rfl
+        refine mem_rooks.mpr ⟨?_, by simp [assemble, hn, hk],
+          injOn_insert_rook hr (fun _ hx => hrow hs hx),
+          injOn_insert_rook hc (fun x hx he => hf (mem_image.mpr ⟨x, hx, he⟩)), ?_⟩
+        · intro x hx
+          rcases mem_insert.mp hx with rfl | hx
+          · exact mem_union_right _ (mem_image.mpr ⟨t, ht, rfl⟩)
+          · exact mem_union_left _ (hb hx)
+        · change ((insert (r, t) s).filter mark).card = p + d
+          rw [card_filter_insert_rook mark hn, hp, hmark _ ht]
+    · intro a ha e he h
+      cases a with
+      | inl s =>
+        cases e with
+        | inl z => exact congrArg Sum.inl h
+        | inr z =>
+          change s = insert (r, z.2) z.1 at h
+          have hx : (r, z.2) ∈ s := h.symm ▸ mem_insert_self ..
+          exact (hrow (inl_mem_disjSum.mp ha) hx rfl).elim
+      | inr a =>
+        cases e with
+        | inl z =>
+          change insert (r, a.2) a.1 = z at h
+          have hx : (r, a.2) ∈ z := h ▸ mem_insert_self ..
+          exact (hrow (inl_mem_disjSum.mp he) hx rfl).elim
+        | inr e =>
+          obtain ⟨s, t⟩ := a
+          obtain ⟨z, u⟩ := e
+          change insert (r, t) s = insert (r, u) z at h
+          have hs := (mem_sigma.mp (inr_mem_disjSum.mp ha)).1
+          have hz := (mem_sigma.mp (inr_mem_disjSum.mp he)).1
+          have hx : (r, t) ∈ insert (r, u) z := h ▸ mem_insert_self ..
+          rcases mem_insert.mp hx with heq | hx
+          · obtain rfl : t = u := congrArg Prod.snd heq
+            have hn : (r, t) ∉ s := fun hx => hrow hs hx rfl
+            have hn' : (r, t) ∉ z := fun hx => hrow hz hx rfl
+            have herase := congrArg (fun v : Finset (α × β) => v.erase (r, t)) h
+            have : s = z := by simpa [hn, hn'] using herase
+            subst z
+            rfl
+          · exact (hrow hz hx rfl).elim
+    · intro s hs
+      obtain ⟨hb, hk, hr, hc, hp⟩ := mem_rooks.mp hs
+      by_cases h : ∃ t, (r, t) ∈ s
+      · obtain ⟨t, ht⟩ := h
+        let z := s.erase (r, t)
+        have htcol : t ∈ cols := by
+          rcases mem_union.mp (hb ht) with ht' | ht'
+          · exact (fresh _ ht' rfl).elim
+          · exact (hcol ht').2
+        have hz : z ∈ rooks b mark k p := by
+          refine mem_rooks.mpr ⟨?_, by simp [z, card_erase_of_mem ht, hk],
+            hr.mono (erase_subset ..), hc.mono (erase_subset ..), ?_⟩
+          · intro x hx
+            obtain ⟨hne, hx⟩ := mem_erase.mp hx
+            rcases mem_union.mp (hb hx) with hx' | hx'
+            · exact hx'
+            · exact (hne (hr hx ht (hcol hx').1)).elim
+          · have hn : (r, t) ∉ z := fun hx => (mem_erase.mp hx).1 rfl
+            have hcount := card_filter_insert_rook mark hn
+            rw [show insert (r, t) z = s from insert_erase ht, hp, hmark _ htcol] at hcount
+            exact Nat.add_right_cancel hcount.symm
+        have hf : t ∉ z.image Prod.snd := by
+          intro hf
+          obtain ⟨x, hx, he⟩ := mem_image.mp hf
+          exact (mem_erase.mp hx).1 (hc (mem_erase.mp hx).2 ht he)
+        exact ⟨.inr ⟨z, t⟩, inr_mem_disjSum.mpr
+          (mem_sigma.mpr ⟨hz, mem_sdiff.mpr ⟨htcol, hf⟩⟩), insert_erase ht⟩
+      · refine ⟨.inl s, inl_mem_disjSum.mpr (mem_rooks.mpr ⟨?_, hk, hr, hc, hp⟩), rfl⟩
+        rintro ⟨x, t⟩ hx
+        rcases mem_union.mp (hb hx) with hx' | hx'
+        · exact hx'
+        · have he : x = r := (hcol hx').1
+          exact (h ⟨t, he ▸ hx⟩).elim
+  rw [← hbij, card_disjSum, card_sigma]
+  congr 1
+  rw [sum_congr rfl fun s hs => havail s hs]
+  simp [mul_comm]
+
+end AnassaRooks
+
 namespace bishopsSquare_eq_sum
 
 open Finset
@@ -374,115 +522,21 @@ private theorem available_card {s : Finset (ℕ × ℤ)} {c m k : ℕ} (hs : s �
   obtain ⟨hr, ht⟩ := mem_rows.mp (h hp)
   exact columns_mono _ hr.le ht
 
-private theorem insert_rook {s : Finset (ℕ × ℤ)} {c m k : ℕ} {t : ℤ}
-    (hs : s ∈ rooks c m k) (ht : t ∈ columns c m \ s.image Prod.snd) :
-    insert (m, t) s ∈ rooks c (m + 1) (k + 1) := by
-  obtain ⟨hb, hk, hr, hd⟩ := mem_rooks.mp hs
-  obtain ⟨hc, hf⟩ := mem_sdiff.mp ht
-  have hm (p) (hp : p ∈ s) : p.1 < m := (mem_rows.mp (hb hp)).1
-  have hn : (m, t) ∉ s := fun h => (Nat.lt_irrefl m) (hm _ h)
-  refine mem_rooks.mpr ⟨?_, by simp [hn, hk], ?_, ?_⟩
-  · intro p hp
-    rcases mem_insert.mp hp with rfl | hs'
-    · exact mem_rows.mpr ⟨by omega, hc⟩
-    obtain ⟨h₁, h₂⟩ := mem_rows.mp (hb hs')
-    exact mem_rows.mpr ⟨by omega, h₂⟩
-  · intro p hp q hq he
-    rcases mem_insert.mp hp with rfl | hp <;> rcases mem_insert.mp hq with rfl | hq
-    · rfl
-    · exact False.elim ((hm _ hq).ne he.symm)
-    · exact False.elim ((hm _ hp).ne he)
-    · exact hr hp hq he
-  · intro p hp q hq he
-    rcases mem_insert.mp hp with rfl | hp <;> rcases mem_insert.mp hq with rfl | hq
-    · rfl
-    · exact False.elim (hf (mem_image.mpr ⟨q, hq, he.symm⟩))
-    · exact False.elim (hf (mem_image.mpr ⟨p, hp, he⟩))
-    · exact hd hp hq he
-
--- Erasing the unique rook in the last row recovers the old placement and its free column.
+-- With no marked squares, the marked rook recurrence counts all placements.
 private theorem rooks_step (c m k : ℕ) :
     (rooks c (m + 1) (k + 1)).card = (rooks c m (k + 1)).card +
       ((columns c m).card - k) * (rooks c m k).card := by
-  classical
-  let old := rooks c m (k + 1)
-  let choices := (rooks c m k).sigma fun s => columns c m \ s.image Prod.snd
-  have hm {s p} {j : ℕ} (hs : s ∈ rooks c m j) (hp : p ∈ s) : p.1 < m :=
-    (mem_rows.mp ((mem_rooks.mp hs).1 hp)).1
-  let assemble : Finset (ℕ × ℤ) ⊕ (Σ _ : Finset (ℕ × ℤ), ℤ) → Finset (ℕ × ℤ) :=
-    Sum.elim id fun x => insert (m, x.2) x.1
-  have hbij : (old.disjSum choices).card = (rooks c (m + 1) (k + 1)).card := by
-    apply card_nbij assemble
-    · intro a ha
-      cases a with
-      | inl s =>
-        obtain ⟨hb, hk, hr, hd⟩ := mem_rooks.mp (inl_mem_disjSum.mp ha)
-        refine mem_rooks.mpr ⟨?_, hk, hr, hd⟩
-        intro p hp
-        obtain ⟨h₁, h₂⟩ := mem_rows.mp (hb hp)
-        exact mem_rows.mpr ⟨by omega, h₂⟩
-      | inr a =>
-        obtain ⟨hs, ht⟩ := mem_sigma.mp (inr_mem_disjSum.mp ha)
-        exact insert_rook hs ht
-    · intro a ha b hb he
-      cases a with
-      | inl s =>
-        cases b with
-        | inl z => exact congrArg Sum.inl he
-        | inr z =>
-          change s = insert (m, z.2) z.1 at he
-          have hp : (m, z.2) ∈ s := he.symm ▸ mem_insert_self ..
-          exact False.elim ((Nat.lt_irrefl m) (hm (inl_mem_disjSum.mp ha) hp))
-      | inr x =>
-        cases b with
-        | inl s =>
-          change insert (m, x.2) x.1 = s at he
-          have hp : (m, x.2) ∈ s := he ▸ mem_insert_self ..
-          exact False.elim ((Nat.lt_irrefl m) (hm (inl_mem_disjSum.mp hb) hp))
-        | inr y =>
-          obtain ⟨s, t⟩ := x
-          obtain ⟨z, u⟩ := y
-          change insert (m, t) s = insert (m, u) z at he
-          have hs := (mem_sigma.mp (inr_mem_disjSum.mp ha)).1
-          have hz := (mem_sigma.mp (inr_mem_disjSum.mp hb)).1
-          have hp : (m, t) ∈ insert (m, u) z := he ▸ mem_insert_self ..
-          rcases mem_insert.mp hp with h | hz'
-          · obtain rfl : t = u := congrArg Prod.snd h
-            have hn : (m, t) ∉ s := fun h => (Nat.lt_irrefl m) (hm hs h)
-            have hn' : (m, t) ∉ z := fun h => (Nat.lt_irrefl m) (hm hz h)
-            have := congrArg (fun v : Finset (ℕ × ℤ) => v.erase (m, t)) he
-            have : s = z := by simpa [hn, hn'] using this
-            subst z
-            rfl
-          · exact False.elim ((Nat.lt_irrefl m) (hm hz hz'))
-    · intro s hs
-      obtain ⟨hsub, hk, hr, hd⟩ := mem_rooks.mp hs
-      by_cases h : ∃ t, (m, t) ∈ s
-      · obtain ⟨t, ht⟩ := h
-        let z := s.erase (m, t)
-        have hz : z ∈ rooks c m k := by
-          refine mem_rooks.mpr ⟨?_, by simp [z, card_erase_of_mem ht, hk],
-            hr.mono (erase_subset ..), hd.mono (erase_subset ..)⟩
-          intro p hp
-          obtain ⟨hne, hp⟩ := mem_erase.mp hp
-          obtain ⟨h₁, h₂⟩ := mem_rows.mp (hsub hp)
-          have : p.1 ≠ m := fun h => hne (hr hp ht h)
-          exact mem_rows.mpr ⟨by omega, h₂⟩
-        have hf : t ∉ z.image Prod.snd := by
-          intro h
-          obtain ⟨p, hp, he⟩ := mem_image.mp h
-          exact (mem_erase.mp hp).1 (hd (mem_erase.mp hp).2 ht he)
-        refine ⟨.inr ⟨z, t⟩, inr_mem_disjSum.mpr (mem_sigma.mpr ⟨hz, mem_sdiff.mpr
-          ⟨(mem_rows.mp (hsub ht)).2, hf⟩⟩), insert_erase ht⟩
-      · refine ⟨.inl s, inl_mem_disjSum.mpr (mem_rooks.mpr ⟨?_, hk, hr, hd⟩), rfl⟩
-        rintro ⟨r, t⟩ hp
-        obtain ⟨h₁, h₂⟩ := mem_rows.mp (hsub hp)
-        have : r ≠ m := fun e => h ⟨t, e ▸ hp⟩
-        exact mem_rows.mpr ⟨by change r < m + 1 at h₁; omega, h₂⟩
-  rw [← hbij, card_disjSum, card_sigma]
-  congr 1
-  rw [sum_congr rfl fun s hs => available_card hs]
-  simp [mul_comm]
+  have unmarked (n j : ℕ) :
+      rooks c n j = AnassaRooks.rooks (rows c n) (fun _ => False) j 0 := by
+    ext s
+    simp [mem_rooks, AnassaRooks.mem_rooks]
+  have hrows : rows c (m + 1) = rows c m ∪ (columns c m).image (Prod.mk m) := by
+    rw [rows, rows, range_add_one, biUnion_insert, union_comm]
+  simp only [unmarked, hrows]
+  refine AnassaRooks.rook_step (rows c m) (fun _ => False) m (columns c m) k 0 0 _
+    (fun _ hx => (mem_rows.mp hx).1.ne) (by simp) ?_
+  rw [← unmarked]
+  exact fun _ hs => available_card hs
 
 -- Shift the second argument to an integer so that the recurrence also covers
 -- placements using more than the available number of rows.
@@ -1005,148 +1059,7 @@ public theorem bishopsWhite_recurrence (m k : ℕ) :
 
 namespace AnassaRooks
 
-
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
-
-open scoped Classical in
-private noncomputable def rooks (b : Finset (α × β)) (mark : α × β → Prop) (k p : ℕ) :
-    Finset (Finset (α × β)) :=
-  (b.powersetCard k).filter fun s =>
-    Set.InjOn Prod.fst (s : Set (α × β)) ∧ Set.InjOn Prod.snd (s : Set (α × β)) ∧
-      (s.filter mark).card = p
-
-open scoped Classical in
-private theorem mem_rooks {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ} :
-    s ∈ rooks b mark k p ↔ s ⊆ b ∧ s.card = k ∧ Set.InjOn Prod.fst (s : Set (α × β)) ∧
-      Set.InjOn Prod.snd (s : Set (α × β)) ∧ (s.filter mark).card = p := by
-  simp only [rooks, mem_filter, mem_powersetCard, and_assoc]
-
-open scoped Classical in
-private theorem card_filter_insert_rook (mark : α × β → Prop) {s : Finset (α × β)}
-    {x : α × β} (hx : x ∉ s) :
-    ((insert x s).filter mark).card = (s.filter mark).card + (if mark x then 1 else 0) := by
-  by_cases hm : mark x <;> simp [filter_insert, hm, hx]
-
-private theorem injOn_insert_rook {γ : Type*} {f : α × β → γ} {s : Finset (α × β)}
-    {x : α × β} (hi : Set.InjOn f (s : Set (α × β)))
-    (hf : ∀ y ∈ s, f y ≠ f x) : Set.InjOn f (↑(insert x s) : Set (α × β)) := by
-  intro a ha b hb h
-  change a ∈ insert x s at ha
-  change b ∈ insert x s at hb
-  rcases mem_insert.mp ha with rfl | ha' <;> rcases mem_insert.mp hb with rfl | hb'
-  · rfl
-  · exact (hf _ hb' h.symm).elim
-  · exact (hf _ ha' h).elim
-  · exact hi ha' hb' h
-
--- A placement either avoids the new row or comes from inserting a rook in a free column.
-open scoped Classical in
-private theorem rook_step (b : Finset (α × β)) (mark : α × β → Prop) (r : α)
-    (cols : Finset β) (k p d c : ℕ) (fresh : ∀ x ∈ b, x.1 ≠ r)
-    (hmark : ∀ y ∈ cols, (if mark (r, y) then 1 else 0) = d)
-    (havail : ∀ s ∈ rooks b mark k p, (cols \ s.image Prod.snd).card = c) :
-    (rooks (b ∪ cols.image (Prod.mk r)) mark (k + 1) (p + d)).card =
-      (rooks b mark (k + 1) (p + d)).card + c * (rooks b mark k p).card := by
-  let old := rooks b mark (k + 1) (p + d)
-  let choices := (rooks b mark k p).sigma fun s => cols \ s.image Prod.snd
-  let assemble : Finset (α × β) ⊕ (Σ _ : Finset (α × β), β) → Finset (α × β) :=
-    Sum.elim id fun x => insert (r, x.2) x.1
-  have hrow {s : Finset (α × β)} {j q : ℕ} (hs : s ∈ rooks b mark j q) {x : α × β}
-      (hx : x ∈ s) : x.1 ≠ r := fresh x ((mem_rooks.mp hs).1 hx)
-  have hcol {x : α × β} (hx : x ∈ cols.image (Prod.mk r)) : x.1 = r ∧ x.2 ∈ cols := by
-    obtain ⟨t, ht, rfl⟩ := mem_image.mp hx
-    exact ⟨rfl, ht⟩
-  have hbij : (old.disjSum choices).card =
-      (rooks (b ∪ cols.image (Prod.mk r)) mark (k + 1) (p + d)).card := by
-    apply card_nbij assemble
-    · intro a ha
-      cases a with
-      | inl s =>
-        obtain ⟨hb, hs, hr, hc, hp⟩ := mem_rooks.mp (inl_mem_disjSum.mp ha)
-        exact mem_rooks.mpr ⟨fun x hx => mem_union_left _ (hb hx), hs, hr, hc, hp⟩
-      | inr a =>
-        obtain ⟨s, t⟩ := a
-        obtain ⟨hs, ht⟩ := mem_sigma.mp (inr_mem_disjSum.mp ha)
-        obtain ⟨hb, hk, hr, hc, hp⟩ := mem_rooks.mp hs
-        obtain ⟨ht, hf⟩ := mem_sdiff.mp ht
-        have hn : (r, t) ∉ s := fun h => hrow hs h rfl
-        refine mem_rooks.mpr ⟨?_, by simp [assemble, hn, hk],
-          injOn_insert_rook hr (fun _ hx => hrow hs hx),
-          injOn_insert_rook hc (fun x hx he => hf (mem_image.mpr ⟨x, hx, he⟩)), ?_⟩
-        · intro x hx
-          rcases mem_insert.mp hx with rfl | hx
-          · exact mem_union_right _ (mem_image.mpr ⟨t, ht, rfl⟩)
-          · exact mem_union_left _ (hb hx)
-        · change ((insert (r, t) s).filter mark).card = p + d
-          rw [card_filter_insert_rook mark hn, hp, hmark _ ht]
-    · intro a ha e he h
-      cases a with
-      | inl s =>
-        cases e with
-        | inl z => exact congrArg Sum.inl h
-        | inr z =>
-          change s = insert (r, z.2) z.1 at h
-          have hx : (r, z.2) ∈ s := h.symm ▸ mem_insert_self ..
-          exact (hrow (inl_mem_disjSum.mp ha) hx rfl).elim
-      | inr a =>
-        cases e with
-        | inl z =>
-          change insert (r, a.2) a.1 = z at h
-          have hx : (r, a.2) ∈ z := h ▸ mem_insert_self ..
-          exact (hrow (inl_mem_disjSum.mp he) hx rfl).elim
-        | inr e =>
-          obtain ⟨s, t⟩ := a
-          obtain ⟨z, u⟩ := e
-          change insert (r, t) s = insert (r, u) z at h
-          have hs := (mem_sigma.mp (inr_mem_disjSum.mp ha)).1
-          have hz := (mem_sigma.mp (inr_mem_disjSum.mp he)).1
-          have hx : (r, t) ∈ insert (r, u) z := h ▸ mem_insert_self ..
-          rcases mem_insert.mp hx with heq | hx
-          · obtain rfl : t = u := congrArg Prod.snd heq
-            have hn : (r, t) ∉ s := fun hx => hrow hs hx rfl
-            have hn' : (r, t) ∉ z := fun hx => hrow hz hx rfl
-            have herase := congrArg (fun v : Finset (α × β) => v.erase (r, t)) h
-            have : s = z := by simpa [hn, hn'] using herase
-            subst z
-            rfl
-          · exact (hrow hz hx rfl).elim
-    · intro s hs
-      obtain ⟨hb, hk, hr, hc, hp⟩ := mem_rooks.mp hs
-      by_cases h : ∃ t, (r, t) ∈ s
-      · obtain ⟨t, ht⟩ := h
-        let z := s.erase (r, t)
-        have htcol : t ∈ cols := by
-          rcases mem_union.mp (hb ht) with ht' | ht'
-          · exact (fresh _ ht' rfl).elim
-          · exact (hcol ht').2
-        have hz : z ∈ rooks b mark k p := by
-          refine mem_rooks.mpr ⟨?_, by simp [z, card_erase_of_mem ht, hk],
-            hr.mono (erase_subset ..), hc.mono (erase_subset ..), ?_⟩
-          · intro x hx
-            obtain ⟨hne, hx⟩ := mem_erase.mp hx
-            rcases mem_union.mp (hb hx) with hx' | hx'
-            · exact hx'
-            · exact (hne (hr hx ht (hcol hx').1)).elim
-          · have hn : (r, t) ∉ z := fun hx => (mem_erase.mp hx).1 rfl
-            have hcount := card_filter_insert_rook mark hn
-            rw [show insert (r, t) z = s from insert_erase ht, hp, hmark _ htcol] at hcount
-            exact Nat.add_right_cancel hcount.symm
-        have hf : t ∉ z.image Prod.snd := by
-          intro hf
-          obtain ⟨x, hx, he⟩ := mem_image.mp hf
-          exact (mem_erase.mp hx).1 (hc (mem_erase.mp hx).2 ht he)
-        exact ⟨.inr ⟨z, t⟩, inr_mem_disjSum.mpr
-          (mem_sigma.mpr ⟨hz, mem_sdiff.mpr ⟨htcol, hf⟩⟩), insert_erase ht⟩
-      · refine ⟨.inl s, inl_mem_disjSum.mpr (mem_rooks.mpr ⟨?_, hk, hr, hc, hp⟩), rfl⟩
-        rintro ⟨x, t⟩ hx
-        rcases mem_union.mp (hb hx) with hx' | hx'
-        · exact hx'
-        · have he : x = r := (hcol hx').1
-          exact (h ⟨t, he ▸ hx⟩).elim
-  rw [← hbij, card_disjSum, card_sigma]
-  congr 1
-  rw [sum_congr rfl fun s hs => havail s hs]
-  simp [mul_comm]
 
 private theorem image_swap_image (s : Finset (α × β)) :
     (s.image Prod.swap).image Prod.swap = s := by
