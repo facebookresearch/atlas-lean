@@ -84,31 +84,16 @@ private lemma norm_sub_eq_of_angle {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)
 
 private lemma factor_of_ne_zero (h : Fin 3 → ℤ) (h0 : h ≠ 0) :
     ∃ (h₀ : Fin 3 → ℤ) (n : ℤ), Finset.univ.gcd h₀ = 1 ∧ 1 ≤ n ∧ h = n • h₀ := by
-  have hne_univ : (Finset.univ : Finset (Fin 3)).Nonempty := ⟨0, Finset.mem_univ 0⟩
-  obtain ⟨g, hg_eq, hg_gcd⟩ := Finset.extract_gcd h hne_univ
-  refine ⟨g, Finset.univ.gcd h, hg_gcd, ?_, ?_⟩
-  · have hn0 : 0 ≤ Finset.univ.gcd h := Finset.Int.finsetGcd_nonneg
-    have hex : ∃ x ∈ (Finset.univ : Finset (Fin 3)), h x ≠ 0 := by
-      obtain ⟨i, hi⟩ := Function.ne_iff.mp h0
-      exact ⟨i, Finset.mem_univ i, by simpa using hi⟩
-    have hne_n : Finset.univ.gcd h ≠ 0 := Finset.gcd_ne_zero_iff.mpr hex
-    have hpos : 0 < Finset.univ.gcd h := lt_of_le_of_ne hn0 (Ne.symm hne_n)
-    have h1 := Int.add_one_le_of_lt hpos
-    simpa using h1
-  · funext i
-    have hi := hg_eq i (Finset.mem_univ i)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    linarith [hi]
+  obtain ⟨g, hg_eq, hg_gcd⟩ := Finset.extract_gcd h Finset.univ_nonempty
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp h0
+  exact ⟨g, Finset.univ.gcd h, hg_gcd, Finset.Int.finsetGcd_nonneg.lt_of_ne'
+    (Finset.gcd_ne_zero_iff.mpr ⟨i, Finset.mem_univ i, hi⟩),
+    funext fun i => hg_eq i (Finset.mem_univ i)⟩
+
 private lemma nonzero_of_gcd_eq_one (h₀ : Fin 3 → ℤ) (hgcd : Finset.univ.gcd h₀ = 1) :
-    h₀ ≠ 0 := by
-  intro hcon
-  have hzero : Finset.univ.gcd h₀ = 0 := by
-    rw [Finset.gcd_eq_zero_iff]
-    intro x _
-    rw [hcon]
-    rfl
-  rw [hgcd] at hzero
-  exact one_ne_zero hzero
+    h₀ ≠ 0 := fun h =>
+  one_ne_zero (hgcd.symm.trans (Finset.gcd_eq_zero_iff.mpr fun i _ => congrFun h i))
+
 open scoped RealInnerProductSpace in
 private lemma reflection_eq_of_sub_smul {k k' G : EuclideanSpace ℝ (Fin 3)} {c : ℝ}
     (hc : 0 < c) (hsub : k' - k = c • G) (hkk : ‖k‖ = ‖k'‖) :
@@ -207,6 +192,23 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
   have hnorm_sub' : ‖k' - k‖ = 4 * π * sin θ / lam := by rw [hnorm_sub, hk]; ring
   have h2pi_pos : 0 < (2 * π : ℝ) := by positivity
   have h2pi0 : (2 * π : ℝ) ≠ 0 := ne_of_gt h2pi_pos
+  intro laue bragg
+  -- Comparing two expressions for `‖k' - k‖` identifies the transfer from the Bragg data.
+  have laue_of_bragg : ∀ (h₀ : Fin 3 → ℤ) (n : ℤ), bragg h₀ n → laue (n • h₀) := by
+    rintro h₀ n ⟨hgcd, hn1, ⟨c, hc, hsub⟩, hbragg⟩
+    have h0_ne : h₀ ≠ 0 := nonzero_of_gcd_eq_one h₀ hgcd
+    have hd0_pos : 0 < Λ.interplanarSpacing h₀ :=
+      Crystallography.BravaisLattice.interplanarSpacing_pos Λ h₀ h0_ne
+    have hnorm_cd : ‖k' - k‖ = c / Λ.interplanarSpacing h₀ := by
+      rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos hc, eq_div_iff hd0_pos.ne', mul_assoc,
+        norm_mul_spacing_eq_one Λ h₀ h0_ne, mul_one]
+    have hc_eq : c = 2 * π * (n : ℝ) := by
+      have heq1 := hnorm_cd.symm.trans hnorm_sub'
+      field_simp at heq1
+      field_simp
+      nlinarith [heq1, hbragg]
+    refine ⟨smul_ne_zero (zero_lt_one.trans_le hn1).ne' h0_ne, ?_⟩
+    rw [hsub, hc_eq, Crystallography.BravaisLattice.reciprocalVector_smul, smul_smul]
   constructor
   · constructor
     · rintro ⟨h, hh0, hlaue⟩
@@ -248,36 +250,10 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
         rw [hsp] at hbragg_h
         field_simp at hbragg_h ⊢
         linarith [hbragg_h]
-    · rintro ⟨h₀, n, hgcd, hn1, ⟨c, hc, hsub⟩, hbragg⟩
-      have h0_ne : h₀ ≠ 0 := nonzero_of_gcd_eq_one h₀ hgcd
-      have hn_pos : 0 < n := lt_of_lt_of_le zero_lt_one hn1
-      have hn0 : n ≠ 0 := ne_of_gt hn_pos
-      have hnR_pos : 0 < (n : ℝ) := Int.cast_pos.mpr hn_pos
-      have hnR0 : (n : ℝ) ≠ 0 := ne_of_gt hnR_pos
-      have hd0_pos : 0 < Λ.interplanarSpacing h₀ :=
-        Crystallography.BravaisLattice.interplanarSpacing_pos Λ h₀ h0_ne
-      have hd0_0 : Λ.interplanarSpacing h₀ ≠ 0 := ne_of_gt hd0_pos
-      have hnh0 : n • h₀ ≠ 0 := smul_ne_zero hn0 h0_ne
-      refine ⟨n • h₀, hnh0, ?_⟩
-      have hnorm_c : ‖k' - k‖ = c * ‖Λ.reciprocalVector h₀‖ := by
-        rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
-      have hGnorm : ‖Λ.reciprocalVector h₀‖ * Λ.interplanarSpacing h₀ = 1 :=
-        norm_mul_spacing_eq_one Λ h₀ h0_ne
-      have hnorm_cd : ‖k' - k‖ = c / Λ.interplanarSpacing h₀ := by
-        rw [hnorm_c]
-        field_simp
-        linarith [hGnorm]
-      have hc_eq : c = 2 * π * (n : ℝ) := by
-        have heq1 : c / Λ.interplanarSpacing h₀ = 4 * π * sin θ / lam := by
-          rw [← hnorm_cd, hnorm_sub']
-        field_simp at heq1
-        field_simp
-        nlinarith [heq1, hbragg]
-      rw [hsub, hc_eq]
-      conv_lhs => rw [← smul_smul]
-      rw [← Crystallography.BravaisLattice.reciprocalVector_smul]
+    · rintro ⟨h₀, n, hbragg⟩
+      exact ⟨n • h₀, laue_of_bragg h₀ n hbragg⟩
   · intro h h₀ n hlaue hbragg
-    obtain ⟨hh0, hlaue_eq⟩ := hlaue
+    obtain ⟨hnh0, hlaue_nh⟩ := laue_of_bragg h₀ n hbragg
     obtain ⟨hgcd, hn1, ⟨c, hc, hsub⟩, hbragg_eq⟩ := hbragg
     have h0_ne : h₀ ≠ 0 := nonzero_of_gcd_eq_one h₀ hgcd
     have hn_pos : 0 < n := lt_of_lt_of_le zero_lt_one hn1
@@ -287,37 +263,8 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
     have hd0_pos : 0 < Λ.interplanarSpacing h₀ :=
       Crystallography.BravaisLattice.interplanarSpacing_pos Λ h₀ h0_ne
     have hd0_0 : Λ.interplanarSpacing h₀ ≠ 0 := ne_of_gt hd0_pos
-    have hnh0 : n • h₀ ≠ 0 := smul_ne_zero hn0 h0_ne
-    have hnorm_c : ‖k' - k‖ = c * ‖Λ.reciprocalVector h₀‖ := by
-      rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
-    have hGnorm : ‖Λ.reciprocalVector h₀‖ * Λ.interplanarSpacing h₀ = 1 :=
-      norm_mul_spacing_eq_one Λ h₀ h0_ne
-    have hnorm_cd : ‖k' - k‖ = c / Λ.interplanarSpacing h₀ := by
-      rw [hnorm_c]
-      field_simp
-      linarith [hGnorm]
-    have hc_eq : c = 2 * π * (n : ℝ) := by
-      have heq1 : c / Λ.interplanarSpacing h₀ = 4 * π * sin θ / lam := by
-        rw [← hnorm_cd, hnorm_sub']
-      field_simp at heq1
-      field_simp
-      nlinarith [heq1, hbragg_eq]
-    have hG_eq : Λ.reciprocalVector h = Λ.reciprocalVector (n • h₀) := by
-      have heq : (2 * π : ℝ) • Λ.reciprocalVector h =
-          (2 * π : ℝ) • Λ.reciprocalVector (n • h₀) := by
-        have h1 : (2 * π : ℝ) • Λ.reciprocalVector h = k' - k := hlaue_eq.symm
-        have h2 : k' - k = (2 * π : ℝ) • Λ.reciprocalVector (n • h₀) := by
-          rw [hsub, hc_eq]
-          conv_lhs => rw [← smul_smul]
-          rw [← Crystallography.BravaisLattice.reciprocalVector_smul]
-        exact h1.trans h2
-      exact (smul_right_inj h2pi0).mp heq
-    have hh_eq : h = n • h₀ :=
-      Crystallography.BravaisLattice.reciprocalVector_injective Λ hG_eq
-    have hlaue_nh : k' - k = (2 * π : ℝ) • Λ.reciprocalVector (n • h₀) := by
-      rw [hsub, hc_eq]
-      conv_lhs => rw [← smul_smul]
-      rw [← Crystallography.BravaisLattice.reciprocalVector_smul]
+    have hh_eq : h = n • h₀ := Crystallography.BravaisLattice.reciprocalVector_injective Λ
+      ((smul_right_inj h2pi0).mp (hlaue.2.symm.trans hlaue_nh))
     refine ⟨hh_eq, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · have hang : angle (-k) (k' - k) = π / 2 - θ :=
         angle_neg_left_eq hk_eq hkpos hθ hangle
