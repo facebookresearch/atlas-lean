@@ -36,11 +36,13 @@ If $\Gamma$ is symmetric, then $V$ is skew-symmetric and the equations in item 3
 
 ## Proof depends on
 
-None.
+- [Mixed curvature controls the canonical frame system](mixed-curvature-controls-the-canonical-frame-system.md)
+- [Two moments of the canonical frame residuals](two-moments-of-the-canonical-frame-residuals.md)
+- A connection in commuting coordinates is flat exactly when all its coordinate covariant derivatives commute. Transposition reverses a matrix product.
 
 ## Expansion
 
-A good expansion compares the coefficients of the powers of $z$ in the equations for the vanishing of the curvature, and then the entries of the matrices.
+Check the signs of the coordinate operators against the source. Mixed curvature gives the matrix equations, which also force the remaining curvature to vanish. For each off-diagonal entry apply the two moment identities to recover the scalar equations in both directions. Symmetry enters only in the final interpretation: transposing the commutator of the two symmetric matrices $\Gamma$ and $U$ gives its negative.
 
 ## Sources
 
