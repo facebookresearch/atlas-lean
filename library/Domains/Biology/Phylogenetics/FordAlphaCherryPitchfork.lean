@@ -1042,8 +1042,12 @@ private theorem Drift.bm_mean (h : Drift α Y a) (G : Good P U α) (n : ℕ) :
 
 variable [IsProbabilityMeasure P]
 
-/-- The noise of step `n` is orthogonal to every function of the tree `Tₙ`: if `a` is the
-expected one-step change of `Y`, then `E[Θ(Tₙ) (Y(Tₙ₊₁) - Y(Tₙ) - a(Tₙ))] = 0`. -/
+/-- The noise of step `n` is orthogonal to every function `Θ` of the tree `Tₙ` of at most linear
+growth. Assume that `P` is a probability measure, that the noise `U` is measurable, independent and
+uniform on `[0, 1]` with `0 ≤ α ≤ 1` (`Good P U α`), that `Y` has at most linear growth, changes by
+at most `1` in one attachment and has expected one-step change `a` (`Drift α Y a`), and that
+`|Θ T| ≤ cΘ * lv T` for every tree `T`, where `lv T` is its number of leaves. Then
+`E[Θ(Tₙ) (Y(Tₙ₊₁) - Y(Tₙ) - a(Tₙ))] = 0`. -/
 private theorem orth (G : Good P U α) (n : ℕ) (h : Drift α Y a) {Θ : PlaneTree ℕ → ℝ} {cΘ : ℝ}
     (hΘ : ∀ T, |Θ T| ≤ cΘ * lv T) :
     ∫ ω, Θ (fordTreeAux α U n ω) *
@@ -1055,7 +1059,11 @@ private theorem orth (G : Good P U α) (n : ℕ) (h : Drift α Y a) {Θ : PlaneT
   rw [integral_sub (bΘ.mul ((h.bm G (n + 1)).sub (h.bm G n))).integrable
     (bΘ.mul (h.bm_mean G n)).integrable, step_expect G n h Θ _ hK, sub_self]
 
-/-- One step of a second moment: if `Y(Tₙ) + a(Tₙ) - m = Θ(Tₙ)`, then
+/-- One step of a second moment. Assume that `P` is a probability measure, that the noise `U` is
+measurable, independent and uniform on `[0, 1]` with `0 ≤ α ≤ 1` (`Good P U α`), that `Y` has at
+most linear growth, changes by at most `1` in one attachment and has expected one-step change `a`
+(`Drift α Y a`), and that `|Θ T| ≤ cΘ * lv T` for every tree `T`, where `lv T` is its number of
+leaves. If `Y(Tₙ) + a(Tₙ) - m = Θ(Tₙ)` for every outcome, then
 `E[(Y(Tₙ₊₁) - m)²] ≤ E[Θ(Tₙ)²] + 4`. -/
 private theorem second_moment_step (G : Good P U α) (n : ℕ) (h : Drift α Y a)
     {Θ : PlaneTree ℕ → ℝ} {cΘ m : ℝ} (hΘ : ∀ T, |Θ T| ≤ cΘ * lv T)
@@ -1244,7 +1252,9 @@ section Variance3
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Young's inequality for the second moment of `φ DA + ψ DC`. -/
+/-- Young's inequality for the second moment of `φ DA + ψ DC`: if `P` is a probability measure,
+`DA` and `DC` are bounded measurable real random variables (`BM DA` and `BM DC`) and `t > 0`, then
+`E[(φ DA + ψ DC)²] ≤ (1 + t) φ² E[DA²] + (1 + 1 / t) ψ² E[DC²]`. -/
 private theorem integral_young {DA DC : Ω → ℝ} (bDA : BM DA) (bDC : BM DC) (φ ψ : ℝ) {t : ℝ}
     (ht : 0 < t) :
     ∫ ω, (φ * DA ω + ψ * DC ω) ^ 2 ∂P ≤
@@ -1257,7 +1267,9 @@ private theorem integral_young {DA DC : Ω → ℝ} (bDA : BM DA) (bDC : BM DC) 
   refine integral_mono (bE.mul bE).integrable (iA.add iC) fun ω => ?_
   linarith [young_aux (φ * DA ω) (ψ * DC ω) t ht]
 
-/-- The coefficients of the pitchfork variance recursion. -/
+/-- The coefficients of the pitchfork variance recursion: if `0 ≤ α ≤ 1`, `n` is a natural number,
+`0 ≤ IA` and `0 ≤ IC ≤ 4 n`, then with `M = n + 2 - α` and `t = (3 - 2 α) / M`,
+`(1 + t) (1 - t)² IA + (1 + 1 / t) ((2 - α) / M)² IC ≤ IA + 32`. -/
 private theorem var_coeffs {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) (IA IC : ℝ) (hIA : 0 ≤ IA)
     (hIC : 0 ≤ IC) (hIC4 : IC ≤ 4 * n) :
     (1 + (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) ^ 2 * IA +
