@@ -13,12 +13,17 @@ Encode polynomials with integer coefficients as natural numbers by a structural 
 
 ## Proof depends on
 
-None.
+- [Bertini's theorem with base points: almost every divisor in a linear system is smooth off the base locus](../../birational-geometry/bertini-theorem-away-from-the-base-locus.md)
+- [Jacobian criterion for smoothness over a field](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
 
 ## Expansion
 
-The source's proof (p. 3) uses Bertini's theorem, which it cites from Hartshorne's book. A good expansion adds a page for that form of Bertini's theorem, from a source that settles it.
+The source's proof is on p. 3. A good expansion adds pages for three facts that it uses without proof:
+
+1. that a multi-stack machine decides, from the code of a polynomial $F \in \mathbb Z[x_1, \dots, x_{n+1}]$, whether $\operatorname{Spec} \mathbb Q[x_1, \dots, x_{n+1}]/(F)$ is smooth over $\mathbb Q$;
+2. that a scheme of finite type over $\mathbb Q$ is smooth over $\mathbb Q$ exactly when its base change to $\mathbb C$ is smooth over $\mathbb C$;
+3. that the map sending $f$ to $F = c\,(x_{n+1}^2 - x_{n+1}) + f^2$ is computable, where $c$ is the least positive integer for which this $F$ passes the test of item 1.
 
 ## Sources
 
-- B. Poonen, *Automorphisms mapping a point into a subvariety*, Journal of Algebraic Geometry 20(4):785–794, 2011, doi:10.1090/S1056-3911-2011-00543-2; read as arXiv:0902.3571v1, <https://arxiv.org/abs/0902.3571v1>, whose numbering and page numbers are used: §4, Lemma 4.1 and its proof (p. 3).
+- B. Poonen, *Automorphisms mapping a point into a subvariety*, Journal of Algebraic Geometry 20(4):785–794, 2011, doi:10.1090/S1056-3911-2011-00543-2 (not read; unverified); read in arXiv:0902.3571v1, <https://arxiv.org/abs/0902.3571v1>, whose numbering and page numbers are used: §4, Lemma 4.1 and its proof (p. 3).

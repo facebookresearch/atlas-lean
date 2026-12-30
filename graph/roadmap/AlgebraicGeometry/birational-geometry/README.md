@@ -6,6 +6,7 @@ Resolution of singularities and principalization of ideals in characteristic zer
 - [Resolution of singularities](resolution-of-singularities/README.md)
 - [Standard results of coherent cohomology on projective varieties](standard-results-of-coherent-cohomology.md)
 - [Bertini’s theorem for linear systems without base points in characteristic zero](bertini-theorem-for-base-point-free-linear-systems.md)
+- [Bertini's theorem with base points: almost every divisor in a linear system is smooth off the base locus](bertini-theorem-away-from-the-base-locus.md)
 - [Positivity of line bundles](positivity-of-line-bundles/README.md)
 - [Vanishing theorems and multiplier ideals](vanishing-theorems-and-multiplier-ideals/README.md)
 - [L² extension and currents of integration](l2-extension-and-currents/README.md)
