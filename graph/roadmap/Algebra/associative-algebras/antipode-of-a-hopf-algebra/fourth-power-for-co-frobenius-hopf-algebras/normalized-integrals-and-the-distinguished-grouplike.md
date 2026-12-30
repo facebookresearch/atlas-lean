@@ -13,22 +13,29 @@ $$
 \sum h_1\Lambda(h_2)=\Lambda(h)g.
 $$
 
+In particular, the expression formed directly from $a$ is $b=g^{-1}$. Both $b$ and $g$
+are independent of the choice of the nonzero left integral $\lambda$ and the element $a$
+subject to $\lambda(a)=1$. No finite-dimensionality assumption is made.
+
 ## Depends on
 
+- [Field](../../../rings-and-fields/field.md)
+- [Linear map](../../../modules/linear-map.md)
+- [Hopf algebra over a commutative semiring](../unipotence-from-commuting-degree-one-elements/hopf-algebra.md)
 - [The co-Frobenius condition in terms of integrals in the dual](integrals-in-the-linear-dual.md)
-- The counit and coproduct equations for `IsGroupLikeElem`.
+- [Grouplike elements of a coalgebra](grouplike-elements-of-a-coalgebra.md)
 
 ## Proof depends on
 
-- The one-dimensional integral spaces and the construction in §1.1, p. 3, leading to (1.8).
-- The two antipode identities giving the inverse of a grouplike element.
+- [Separation in the second argument of a left integral pairing](left-integral-pairing.md)
+- [Comparing left and right integrals in the full dual](comparing-dual-integrals.md)
 
-## Expansion
+## Related results
 
-Establish the grouplike equations for $b$ and both integral identities in (1.8). Track the normalization $\lambda(a)=1$ and the independence of the result from $a$ and $\lambda$. The element obtained directly from $a$ is $g^{-1}$, not $g$.
+- [The Nakayama automorphism in terms of the inverse antipode](nakayama-automorphism-via-inverse-antipode.md)
 
 ## Sources
 
-- Margaret Beattie, Daniel Bulacu and Blas Torrecillas, [*Radford’s $S^4$ formula for co-Frobenius Hopf algebras*](https://arxiv.org/pdf/math/0511535v2), arXiv:math/0511535v2 (2 June 2006), §1.1, p. 3, the construction preceding (1.8), both identities in (1.8) and the convention following them.
-- The [arXiv listing](https://arxiv.org/abs/math/0511535) states that the paper was accepted for publication in the *Journal of Algebra* (v2 dated 2 June 2006; listing read 19 December 2026). Journal edition: [*Journal of Algebra* **307** (2007), no. 1, 330–342](https://doi.org/10.1016/j.jalgebra.2006.06.004), Zbl 1115.16016 (not read; unverified).
+- Margaret Beattie, Daniel Bulacu and Blas Torrecillas, [*Radford’s $S^4$ formula for co-Frobenius Hopf algebras*](https://arxiv.org/pdf/math/0511535v2), arXiv:math/0511535v2 (2 June 2006), §1.1, p. 3, the construction preceding (1.8), both identities in (1.8) and the convention following them (not read; unverified).
+- The earlier citation records a 19 December 2026 reading of the [arXiv listing](https://arxiv.org/abs/math/0511535) reporting acceptance for publication in the *Journal of Algebra* (v2 dated 2 June 2006) (not read; unverified). Journal edition: [*Journal of Algebra* **307** (2007), no. 1, 330–342](https://doi.org/10.1016/j.jalgebra.2006.06.004), Zbl 1115.16016 (not read; unverified).
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`IsGroupLikeElem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Coalgebra/GroupLike.lean#L37-L41 "IsGroupLikeElem"), [`IsGroupLikeElem.antipode_mul_cancel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HopfAlgebra/GroupLike.lean#L26-L28 "IsGroupLikeElem.antipode_mul_cancel"), [`IsGroupLikeElem.mul_antipode_cancel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HopfAlgebra/GroupLike.lean#L30-L32 "IsGroupLikeElem.mul_antipode_cancel").

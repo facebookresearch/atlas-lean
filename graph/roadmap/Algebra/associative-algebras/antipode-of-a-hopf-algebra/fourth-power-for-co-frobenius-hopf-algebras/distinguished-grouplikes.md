@@ -22,7 +22,7 @@ Here $S^4$ is composition four times. In the iterated coproduct notation $\sum h
 - [Field](../../../rings-and-fields/field.md)
 - [Linear map](../../../modules/linear-map.md)
 - [The co-Frobenius condition in terms of integrals in the dual](integrals-in-the-linear-dual.md)
-- [The distinguished grouplike from a normalized integral value](distinguished-grouplike-from-an-integral.md)
+- [The distinguished grouplike from a normalized integral value](normalized-integrals-and-the-distinguished-grouplike.md)
 - [Generalized Nakayama automorphism for a left integral](generalized-nakayama-automorphism.md)
 - [The distinguished character of a co-Frobenius Hopf algebra](distinguished-character.md)
 - The winding actions (1.2) and convolution on $H^*$, with $(\varphi*\psi)(h)=\sum\varphi(h_1)\psi(h_2)$ and unit $\varepsilon$.
