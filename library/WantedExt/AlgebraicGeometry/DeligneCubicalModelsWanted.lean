@@ -82,13 +82,6 @@ public def_wanted regularSection {X Y : Scheme.{0}} (I : DeterminantSources)
     (sameSections : allOrders.sectionValue = s.sectionValue) :
     CanonicalRegularSection I f n L P D s
 
-/-- The full source regular section is independent on the original normal integral base. -/
-public theorem_wanted regularSection_independent {X Y : Scheme.{0}} (I : DeterminantSources)
-    (f : X ⟶ Y) (n : ℕ) (scope : FiniteTorRelativeScope f n) (L : Fin (n+1) → X.Modules)
-    (P : ∀ (R : CommRingCat.{0}) (a : Spec R ⟶ Y), Presentations f L R a)
-    (D : DeligneLine I f n L P) (s : StrongRegularTuple f n L)
-    (S T : CanonicalRegularSection I f n L P D s) : S.sectionValue = T.sectionValue
-
 /-- The canonical tensor comparator has literal shared-cube/exterior coefficient normalization. -/
 public def_wanted tensorComparison {X Y : Scheme.{0}} (I : DeterminantSources)
     (f : X ⟶ Y) (n : ℕ) (C : CubicalSources I f n) (N : Fin (n+1) → X.Modules)

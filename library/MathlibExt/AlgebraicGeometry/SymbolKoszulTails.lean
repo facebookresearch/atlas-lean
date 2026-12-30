@@ -42,7 +42,9 @@ variable [HasDerivedPullbacks.{0}] [HasDerivedPushforwards.{0}]
   (S : FilteredKoszulSource f N s A R a P M)
   (T : FilteredKoszulSource f N s B R a P M') (p : ℤ)
 
-private theorem retained (i : ℤ) (h : p ≤ i) :
+/-- For a filtered Koszul source and a degree `i` at least `p`, the map from step `p` of its
+filtration to the Koszul complex is the identification of the terms of degree `i`. -/
+theorem retained (i : ℤ) (h : p ≤ i) :
     (S.sheafInFull p).f i = eqToHom (S.sheafTerms p i h) :=
   eq_of_heq ((S.sheafInFull_normalized p i h).trans (eqToHom_heq_id_cod _ _ _).symm)
 
@@ -90,7 +92,10 @@ private theorem tail_inclusion :
   rw [← cancel_mono (T.sheafInFull p), assoc, T.sheafInclusion_normalized,
     tailMap_inFull, assoc, tailMap_inFull, ← assoc, S.sheafInclusion_normalized]
 
-private theorem quotient_f :
+/-- For a filtered Koszul source, the quotient map of step `p` of its filtration is, in degree `p`,
+the map to the Koszul complex followed by the identification of the term of degree `p` with that of
+the complex concentrated in this degree. -/
+theorem quotient_f :
     (S.sheafQuotient p).f p = (S.sheafInFull p).f p ≫
       (singleObjXSelf (.up ℤ) p (A.cochain.X p)).inv := by
   rw [S.retained p p le_rfl]

@@ -42,7 +42,10 @@ private theorem sectionTensor_congr (U : X.Opens) (l : List (Fin m))
     rw [sectionTensor, sectionTensor, h i (by simp), ih (fun j hj ↦ h j (by simp [hj]))]
 
 open CategoryTheory.MonoidalCategory in
-private theorem sectionTensor_generates (l : List (Fin m)) (hl : l.Nodup) :
+/-- For the tensor product `L` of the module sheaves indexed by a duplicate-free list, there is a
+local isomorphism `u : P ⟶ L` from a presheaf of modules such that, on every open `U`, linear maps
+out of `Γ(L, U)` which agree on pure tensors agree on the image of `u` over `U`. -/
+theorem sectionTensor_generates (l : List (Fin m)) (hl : l.Nodup) :
     let L := l.foldr (fun i M ↦ moduleTensor X (N i) M) (structureModule X)
     ∃ (P : ModulePresheaves X) (u : P ⟶ (forgetModules X).obj L), localIso X u ∧
       ∀ (U : X.Opens) (M : ModuleCat.{0} Γ(X, U)) (f g : Γ(L, U) →ₗ[Γ(X, U)] M),
