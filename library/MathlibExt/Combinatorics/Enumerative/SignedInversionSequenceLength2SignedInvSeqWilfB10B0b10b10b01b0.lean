@@ -739,6 +739,35 @@ private theorem first_zero {n : ℕ} {f : Fin n → Entry} (hf : Bounded f) (h :
     (f ⟨0, h⟩).1 = 0 :=
   Nat.le_zero.1 (hf _)
 
+-- One appending step when all barred letters have magnitude zero: the last letter is an arbitrary
+-- unbarred one, or it is a barred zero and every earlier letter is `(0, c)`.
+private theorem zero_step {R : Entry → Entry → Prop} {c : Bool}
+    (hz : ∀ x y : Entry, x.1 = 0 → y.2 = true → R x y → y.1 = 0)
+    (hu : ∀ (x : Entry) (v : ℕ), (x.2 = true → x.1 = 0) → R x (v, false))
+    (hb : ∀ x : Entry, (x.2 = true → x.1 = 0) → (R x (0, true) ↔ x = (0, c)))
+    (n : ℕ) (f : Fin n → Entry) (x : Entry) :
+    (Bounded f ∧ x.1 ≤ n) ∧ (AllPairs R f ∧ ∀ i, R (f i) x) ↔
+      ((Bounded f ∧ AllPairs R f) ∧ (x.2 = false ∧ x.1 ∈ Finset.range (n + 1))) ∨
+        (f = (fun _ => (0, c)) ∧ x = (0, true)) := by
+  obtain ⟨v, b⟩ := x
+  constructor
+  · rintro ⟨⟨hf, hv⟩, hp, hR⟩
+    cases b
+    · exact Or.inl ⟨⟨hf, hp⟩, rfl, Finset.mem_range.2 (Nat.lt_succ_of_le hv)⟩
+    · obtain rfl : v = 0 := by
+        rcases Nat.eq_zero_or_pos n with rfl | hn
+        · exact Nat.le_zero.1 hv
+        · exact hz _ _ (first_zero hf hn) rfl (hR ⟨0, hn⟩)
+      exact Or.inr ⟨funext fun i => (hb _ (barred_zero hf hp hz i)).1 (hR i), rfl⟩
+  · rintro (⟨⟨hf, hp⟩, rfl, hv⟩ | ⟨rfl, hx⟩)
+    · exact ⟨⟨hf, Nat.le_of_lt_succ (Finset.mem_range.1 hv)⟩, hp, fun i =>
+        hu _ _ (barred_zero hf hp hz i)⟩
+    · cases hx
+      have h : R (0, c) (0, true) := (hb _ fun _ => rfl).2 rfl
+      refine ⟨⟨fun _ => Nat.zero_le _, Nat.zero_le _⟩, fun _ _ _ => ?_, fun _ => h⟩
+      cases c
+      exacts [hu _ _ fun _ => rfl, h]
+
 private def R1 (x y : Entry) : Prop :=
   (x.2 = false → y.2 = false) ∧ (x.2 = true → y.2 = false → x.1 ≤ y.1) ∧
     (x.2 = true → y.2 = true → y.1 ≤ x.1)
@@ -765,36 +794,8 @@ private theorem zero1 : ∀ x y : Entry, x.1 = 0 → y.2 = true → R1 x y → y
 private theorem step1 (n : ℕ) (f : Fin n → Entry) (x : Entry) :
     (Bounded f ∧ x.1 ≤ n) ∧ (AllPairs R1 f ∧ ∀ i, R1 (f i) x) ↔
       ((Bounded f ∧ AllPairs R1 f) ∧ (x.2 = false ∧ x.1 ∈ Finset.range (n + 1))) ∨
-        (f = (fun _ => (0, true)) ∧ x = (0, true)) := by
-  constructor
-  · obtain ⟨v, b⟩ := x
-    rintro ⟨⟨hf, hv⟩, hp, hR⟩
-    cases b
-    · exact Or.inl ⟨⟨hf, hp⟩, rfl, Finset.mem_range.2 (Nat.lt_succ_of_le hv)⟩
-    · right
-      have hbar : ∀ i, (f i).2 = true := fun i => by
-        cases h : (f i).2
-        · exact absurd ((hR i).1 h) (by simp)
-        · rfl
-      refine ⟨funext fun i => Prod.ext (barred_zero hf hp zero1 i (hbar i)) (hbar i), ?_⟩
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp only at hv
-        simp [Nat.le_zero.1 hv]
-      · have h1 := (hR ⟨0, hn⟩).2.2 (hbar _) rfl
-        have h2 := first_zero hf hn
-        simp only at h1
-        simp only [Prod.mk.injEq, and_true]
-        omega
-  · rintro (⟨⟨hf, hp⟩, hb, hv⟩ | ⟨rfl, rfl⟩)
-    · obtain ⟨v, b⟩ := x
-      simp only at hb
-      subst hb
-      refine ⟨⟨hf, Nat.le_of_lt_succ (Finset.mem_range.1 hv)⟩, hp, fun i =>
-        ⟨fun _ => rfl, fun hi _ => ?_, fun _ h => absurd h (by simp)⟩⟩
-      rw [barred_zero hf hp zero1 i hi]
-      exact Nat.zero_le _
-    · exact ⟨⟨fun _ => Nat.zero_le _, Nat.zero_le _⟩, fun _ _ _ => by simp [R1],
-        fun _ => by simp [R1]⟩
+        (f = (fun _ => (0, true)) ∧ x = (0, true)) :=
+  zero_step zero1 (by simp +contextual [R1]) (by simp +contextual [R1, Prod.forall]) n f x
 
 private def R2 (x y : Entry) : Prop :=
   (x.2 = false → y.2 = false) ∧ (x.2 = true → y.2 = true → x.1 = y.1)
@@ -810,33 +811,9 @@ private theorem pair2 (x y : Entry) :
 private theorem step2 (n : ℕ) (f : Fin n → Entry) (x : Entry) :
     (Bounded f ∧ x.1 ≤ n) ∧ (AllPairs R2 f ∧ ∀ i, R2 (f i) x) ↔
       ((Bounded f ∧ AllPairs R2 f) ∧ (x.2 = false ∧ x.1 ∈ Finset.range (n + 1))) ∨
-        (f = (fun _ => (0, true)) ∧ x = (0, true)) := by
-  constructor
-  · obtain ⟨v, b⟩ := x
-    rintro ⟨⟨hf, hv⟩, hp, hR⟩
-    cases b
-    · exact Or.inl ⟨⟨hf, hp⟩, rfl, Finset.mem_range.2 (Nat.lt_succ_of_le hv)⟩
-    · right
-      have hbar : ∀ i, (f i).2 = true := fun i => by
-        cases h : (f i).2
-        · exact absurd ((hR i).1 h) (by simp)
-        · rfl
-      have hval : ∀ i, (f i).1 = v := fun i => (hR i).2 (hbar i) rfl
-      have hv0 : v = 0 := by
-        rcases Nat.eq_zero_or_pos n with rfl | hn
-        · simpa using hv
-        · rw [← hval ⟨0, hn⟩]
-          exact first_zero hf hn
-      subst hv0
-      exact ⟨funext fun i => Prod.ext (hval i) (hbar i), rfl⟩
-  · rintro (⟨⟨hf, hp⟩, hb, hv⟩ | ⟨rfl, rfl⟩)
-    · obtain ⟨v, b⟩ := x
-      simp only at hb
-      subst hb
-      exact ⟨⟨hf, Nat.le_of_lt_succ (Finset.mem_range.1 hv)⟩, hp, fun _ =>
-        ⟨fun _ => rfl, fun _ h => absurd h (by simp)⟩⟩
-    · exact ⟨⟨fun _ => Nat.zero_le _, Nat.zero_le _⟩, fun _ _ _ => by simp [R2],
-        fun _ => by simp [R2]⟩
+        (f = (fun _ => (0, true)) ∧ x = (0, true)) :=
+  zero_step (by simp +contextual [R2]) (by simp [R2])
+    (by simp +contextual [R2, Prod.forall]) n f x
 
 private def R4 (x y : Entry) : Prop :=
   (x.2 = false → y.2 = false) ∧ (x.2 = true → y.2 = true → x.1 < y.1)
@@ -906,29 +883,8 @@ private theorem pair5 (x y : Entry) :
 private theorem step5 (n : ℕ) (f : Fin n → Entry) (x : Entry) :
     (Bounded f ∧ x.1 ≤ n) ∧ (AllPairs R5 f ∧ ∀ i, R5 (f i) x) ↔
       ((Bounded f ∧ AllPairs R5 f) ∧ (x.2 = false ∧ x.1 ∈ Finset.range (n + 1))) ∨
-        (f = (fun _ => (0, false)) ∧ x = (0, true)) := by
-  constructor
-  · obtain ⟨v, b⟩ := x
-    rintro ⟨⟨hf, hv⟩, hp, hR⟩
-    cases b
-    · exact Or.inl ⟨⟨hf, hp⟩, rfl, Finset.mem_range.2 (Nat.lt_succ_of_le hv)⟩
-    · right
-      have hv0 : v = 0 := by
-        rcases Nat.eq_zero_or_pos n with rfl | hn
-        · simpa using hv
-        · have h1 := ((hR ⟨0, hn⟩) rfl).2
-          have h2 := first_zero hf hn
-          simp only at h1
-          omega
-      subst hv0
-      exact ⟨funext fun i => Prod.ext ((hR i) rfl).2 ((hR i) rfl).1, rfl⟩
-  · rintro (⟨⟨hf, hp⟩, hb, hv⟩ | ⟨rfl, rfl⟩)
-    · obtain ⟨v, b⟩ := x
-      simp only at hb
-      subst hb
-      exact ⟨⟨hf, Nat.le_of_lt_succ (Finset.mem_range.1 hv)⟩, hp, fun _ h => absurd h (by simp)⟩
-    · exact ⟨⟨fun _ => Nat.zero_le _, Nat.zero_le _⟩, fun _ _ _ => by simp [R5],
-        fun _ => by simp [R5]⟩
+        (f = (fun _ => (0, false)) ∧ x = (0, true)) :=
+  zero_step (by simp +contextual [R5]) (by simp [R5]) (by simp [R5, Prod.forall]) n f x
 
 private def R6 (x y : Entry) : Prop :=
   (x.2 = true → y.2 = false → x.1 ≤ y.1) ∧ (x.2 = true → y.2 = true → y.1 < x.1) ∧
@@ -958,37 +914,8 @@ private theorem zero6 : ∀ x y : Entry, x.1 = 0 → y.2 = true → R6 x y → y
 private theorem step6 (n : ℕ) (f : Fin n → Entry) (x : Entry) :
     (Bounded f ∧ x.1 ≤ n) ∧ (AllPairs R6 f ∧ ∀ i, R6 (f i) x) ↔
       ((Bounded f ∧ AllPairs R6 f) ∧ (x.2 = false ∧ x.1 ∈ Finset.range (n + 1))) ∨
-        (f = (fun _ => (0, false)) ∧ x = (0, true)) := by
-  constructor
-  · obtain ⟨v, b⟩ := x
-    rintro ⟨⟨hf, hv⟩, hp, hR⟩
-    cases b
-    · exact Or.inl ⟨⟨hf, hp⟩, rfl, Finset.mem_range.2 (Nat.lt_succ_of_le hv)⟩
-    · right
-      have hunbar : ∀ i, (f i).2 = false := fun i => by
-        cases h : (f i).2
-        · rfl
-        · have := (hR i).2.1 h rfl
-          rw [barred_zero hf hp zero6 i h] at this
-          exact absurd this (Nat.not_lt_zero _)
-      have hval : ∀ i, (f i).1 = v := fun i => (hR i).2.2 (hunbar i) rfl
-      have hv0 : v = 0 := by
-        rcases Nat.eq_zero_or_pos n with rfl | hn
-        · simpa using hv
-        · rw [← hval ⟨0, hn⟩]
-          exact first_zero hf hn
-      subst hv0
-      exact ⟨funext fun i => Prod.ext (hval i) (hunbar i), rfl⟩
-  · rintro (⟨⟨hf, hp⟩, hb, hv⟩ | ⟨rfl, rfl⟩)
-    · obtain ⟨v, b⟩ := x
-      simp only at hb
-      subst hb
-      refine ⟨⟨hf, Nat.le_of_lt_succ (Finset.mem_range.1 hv)⟩, hp, fun i =>
-        ⟨fun hi _ => ?_, fun _ h => absurd h (by simp), fun _ h => absurd h (by simp)⟩⟩
-      rw [barred_zero hf hp zero6 i hi]
-      exact Nat.zero_le _
-    · exact ⟨⟨fun _ => Nat.zero_le _, Nat.zero_le _⟩, fun _ _ _ => by simp [R6],
-        fun _ => by simp [R6]⟩
+        (f = (fun _ => (0, false)) ∧ x = (0, true)) :=
+  zero_step zero6 (by simp +contextual [R6]) (by simp +contextual [R6, Prod.forall]) n f x
 
 /-! ### The seven counts -/
 
