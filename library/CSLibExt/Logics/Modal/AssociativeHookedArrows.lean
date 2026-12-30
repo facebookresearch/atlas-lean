@@ -52,21 +52,26 @@ variable {V : Type u}
 /-- **The right hooked arrow.** Consider the formulas built from propositional variables in $V$
 by falsehood $\bot$, negation $\neg$, disjunction $\vee$ and the binary diamond $\circ$. For
 formulas $\varphi$ and $\psi$, the right hooked arrow is the formula
+
 $$\varphi \hookrightarrow \psi = \neg(\varphi \circ \neg\psi).$$
 
 Source: [S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics* (Section 2, Definition 2.1, p. 3) (not read; unverified)][knudstorp2026diamonds]. -/
+logics* (Section 2, Definition 2.1, p. 3; Section 4, Remark 4.2, p. 14)
+(not read; unverified)][knudstorp2026diamonds]. -/
 def hookRight (φ ψ : Formula V) : Formula V :=
   Proposition.not (binaryDiamond φ (Proposition.not ψ))
 
 /-- **The left hooked arrow.** Consider the formulas built from propositional variables in $V$
 by falsehood $\bot$, negation $\neg$, disjunction $\vee$ and the binary diamond $\circ$. For
 formulas $\psi$ and $\varphi$, the left hooked arrow is the formula
+
 $$\psi \hookleftarrow \varphi = \neg(\neg\psi \circ \varphi),$$
+
 with $\psi$ as the first argument of `hookLeft` and $\varphi$ as the second.
 
 Source: [S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics* (Section 2, Definition 2.1, p. 3) (not read; unverified)][knudstorp2026diamonds]. -/
+logics* (Section 2, Definition 2.1, p. 3; Section 4, Remark 4.2, p. 14)
+(not read; unverified)][knudstorp2026diamonds]. -/
 def hookLeft (ψ φ : Formula V) : Formula V :=
   Proposition.not (binaryDiamond (Proposition.not ψ) φ)
 
@@ -77,6 +82,7 @@ $\varphi \hookrightarrow \psi = \neg(\varphi \circ \neg\psi)$ and
 $\psi \hookleftarrow \varphi = \neg(\neg\psi \circ \varphi)$. Write $\top = \neg\bot$ and
 $\chi \wedge \theta = \neg(\neg\chi \vee \neg\theta)$. For a formula $\varphi$, the box is the
 formula
+
 $$\Box\varphi = (\top \hookrightarrow \varphi) \wedge
 \big((\varphi \hookleftarrow \top) \wedge
 ([\top \hookrightarrow \varphi] \hookleftarrow \top)\big).$$
