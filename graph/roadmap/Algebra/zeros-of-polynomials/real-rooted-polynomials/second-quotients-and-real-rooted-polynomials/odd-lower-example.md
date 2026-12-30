@@ -9,7 +9,7 @@ The comparison here uses $b_{2n}$, not the sufficient odd-degree threshold $b_{2
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on

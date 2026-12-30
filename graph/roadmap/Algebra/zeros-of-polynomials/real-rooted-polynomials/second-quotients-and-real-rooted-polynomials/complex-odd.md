@@ -9,7 +9,7 @@ then every zero of $P$ is simple, and distinct zeros have distinct absolute valu
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on

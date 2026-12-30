@@ -10,7 +10,7 @@ then all roots of $P$ are real. This is a sufficient bound for this degree, not 
 
 - [Real-rooted polynomials](../is-real-rooted.md)
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 
 ## Proof depends on
 

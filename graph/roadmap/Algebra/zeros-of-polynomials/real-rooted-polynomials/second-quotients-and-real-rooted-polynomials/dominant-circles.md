@@ -18,13 +18,13 @@ Consequently $Q$ has exactly $k$ zeros in the open disk $|z|<R_k$, counted with 
 ## Depends on
 
 - [Normalizing the first two coefficients](normalize.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 
 ## Proof depends on
 
 - [Normalizing the first two coefficients](normalize.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Expansion

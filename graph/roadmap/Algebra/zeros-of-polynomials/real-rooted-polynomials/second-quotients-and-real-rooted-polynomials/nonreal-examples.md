@@ -8,7 +8,7 @@ These are separate existence assertions. The first shows that the even-degree re
 
 - [Real-rooted polynomials](../is-real-rooted.md)
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 
 ## Proof depends on
 

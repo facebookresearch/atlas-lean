@@ -9,12 +9,12 @@ It has a multiple root at $1$. Thus the strict inequality in the even-degree com
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on
 
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 

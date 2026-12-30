@@ -10,7 +10,7 @@ then all roots of $P$ are real. There is no common-sign hypothesis on the coeffi
 
 - [Real-rooted polynomials](../is-real-rooted.md)
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 
 ## Proof depends on
 
