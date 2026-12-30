@@ -2,7 +2,7 @@
 
 The Marcus reorganization energy is modelled as an inner-sphere part from bond-length changes, $\lambda_i=\tfrac12\sum_jk_j(\Delta x_j)^2$, plus an outer-sphere part from solvent repolarization, $\lambda_o=e^2\big(\frac1{2r_A}+\frac1{2r_B}-\frac1d\big)\big(\frac1{D_{op}}-\frac1{D_s}\big)$ for two spheres in a dielectric continuum.
 
-In Marcus theory the [reorganization energy](marcus-two-parabola-model.md) is modelled as $\lambda=\lambda_i+\lambda_o$ with
+In Marcus theory the [reorganization energy](marcus-reorganization-energy.md) is modelled as $\lambda=\lambda_i+\lambda_o$ with
 
 $$\lambda_i=\frac12\sum_jk_j(\Delta x_j)^2,\qquad
 \lambda_o=e^2\Big(\frac1{2r_A}+\frac1{2r_B}-\frac1d\Big)\Big(\frac1{D_{op}}-\frac1{D_s}\Big),$$
@@ -24,7 +24,7 @@ Graduate inorganic and physical chemistry. The reorganization energy is the inpu
 
 ## Depends on
 
-- [Marcus two-parabola model and the reorganization energy](marcus-two-parabola-model.md)
+- [Marcus reorganization energy](marcus-reorganization-energy.md)
 
 ## Proof depends on
 

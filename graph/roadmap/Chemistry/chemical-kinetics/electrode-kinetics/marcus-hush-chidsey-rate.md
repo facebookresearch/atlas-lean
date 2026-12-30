@@ -19,7 +19,7 @@ Research-level electrode kinetics. The model reproduced Chidsey's curved Tafel p
 
 ## Depends on
 
-- [Marcus two-parabola model and the reorganization energy](../rate-laws/marcus-theory-of-electron-transfer/marcus-two-parabola-model.md)
+- [Marcus reorganization energy](../rate-laws/marcus-theory-of-electron-transfer/marcus-reorganization-energy.md)
 
 ## Proof depends on
 

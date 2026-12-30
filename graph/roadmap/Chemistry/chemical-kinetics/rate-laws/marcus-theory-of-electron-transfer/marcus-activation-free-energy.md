@@ -2,8 +2,9 @@
 
 In the two-parabola model the free-energy curves cross at a single configuration, and the activation free energy measured from the donor minimum is $\Delta G^\ddagger=(\Delta G^\circ+\lambda)^2/(4\lambda)$.
 
-In the [Marcus two-parabola model](marcus-two-parabola-model.md) with $\lambda>0$, the equation $G_D(q)=G_A(q)$ has exactly one
-solution,
+In the Marcus two-parabola model with [reorganization energy](marcus-reorganization-energy.md)
+$\lambda>0$, the equation $G_D(q)=G_A(q)$ for the [donor](marcus-donor-free-energy.md) and
+[acceptor](marcus-acceptor-free-energy.md) free energies has exactly one solution,
 
 $$d_C=\frac{\Delta G^\circ}{2\lambda}(d_A-d_D)+\frac{d_A+d_D}{2},$$
 
@@ -20,7 +21,9 @@ Graduate physical chemistry; the central formula of Marcus theory. With electros
 
 ## Depends on
 
-- [Marcus two-parabola model and the reorganization energy](marcus-two-parabola-model.md)
+- [Donor free energy in the Marcus model](marcus-donor-free-energy.md)
+- [Acceptor free energy in the Marcus model](marcus-acceptor-free-energy.md)
+- [Marcus reorganization energy](marcus-reorganization-energy.md)
 
 ## Proof depends on
 

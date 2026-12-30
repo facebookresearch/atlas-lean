@@ -2,8 +2,9 @@
 
 For weakly coupled donor and acceptor states and a classical, short-time treatment of the nuclear modes, the golden-rule electron-transfer rate is approximated by $w_{\mathrm{ET}}=\frac{|J_{AD}|^2}{\hbar}\sqrt{\frac{\pi}{\lambda k_BT}}\exp\!\big(-\frac{(\Delta G^\circ+\lambda)^2}{4\lambda k_BT}\big)$.
 
-Model. Donor and acceptor diabatic states with displaced harmonic potentials along a nuclear coordinate of
-frequency $\omega_0$ (the [two-parabola model](marcus-two-parabola-model.md) with reorganization energy $\lambda=\hbar\omega_0S_{AD}>0$,
+Model. [Donor](marcus-donor-free-energy.md) and [acceptor](marcus-acceptor-free-energy.md)
+diabatic states with displaced harmonic potentials along a nuclear coordinate of frequency $\omega_0$
+(the two-parabola model with [reorganization energy](marcus-reorganization-energy.md) $\lambda=\hbar\omega_0S_{AD}>0$,
 $S_{AD}$ the squared dimensionless displacement) are coupled by a constant electronic matrix element $J_{AD}$
 (Condon approximation), weak enough for Fermi's golden rule. Tokmakoff evaluates the golden-rule rate in the
 classical limit $\hbar\omega_0\ll k_BT$, neglects the imaginary part of the lineshape function, and replaces
@@ -24,7 +25,9 @@ Graduate chemical physics. This is the form used to estimate hopping rates betwe
 
 ## Depends on
 
-- [Marcus two-parabola model and the reorganization energy](marcus-two-parabola-model.md)
+- [Donor free energy in the Marcus model](marcus-donor-free-energy.md)
+- [Acceptor free energy in the Marcus model](marcus-acceptor-free-energy.md)
+- [Marcus reorganization energy](marcus-reorganization-energy.md)
 - [Marcus rate and the inverted region](marcus-inverted-region.md)
 
 ## Proof depends on
