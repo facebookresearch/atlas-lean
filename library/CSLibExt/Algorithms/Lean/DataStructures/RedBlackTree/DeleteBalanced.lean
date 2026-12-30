@@ -14,44 +14,30 @@ public import Mathlib.Data.List.Sort
 /-!
 # Red-black tree deletion by double-black bubbles
 
-Logarithmic deletion for the red-black trees of
-`CSLibExt.Algorithms.Lean.DataStructures.RedBlackTree`, by the classic
-double-black (Kahrs) method. Unlike `RedBlackTree.delete`, which
-rebuilds the whole tree from its inorder traversal, `deleteBal` here repairs
-the black-height invariant locally along the search path.
+For linearly ordered keys, `deleteBal` uses the double-black (Kahrs) method.
+Unlike `RedBlackTree.delete`, which rebuilds from the inorder traversal, it
+repairs the tree locally along the search path.
 
-A deletion that removes a black node leaves its subtree one black node short
-on every root-to-leaf path. The shortfall is represented by a *double-black*
-root: the auxiliary type `BBTree` is either a genuine tree (`.regular`), a
-double-black empty tree (`.emptyBB`, the result of deleting a black leaf), or
-a double-black node (`.nodeBB`) whose children are genuine trees. Only the
-root of a `BBTree` can be double black; this bubble invariant is built into
-the type, since the children of `.nodeBB` have the parent module's type
-`Tree`. The extended root color is `BColor`, with `.doubleBlack` counting as
-two black nodes for `bhBB`, so a balanced tree and its double-black
-counterpart have the same `bhBB` as the original `blackHeight`.
+When `del` removes a black node with at most one nonempty child, `incrBlack`
+turns a red replacement black or marks a black replacement (including the
+empty tree) *double black*. Only the root of a `BBTree` can carry this mark:
+`bhBB` counts it as two black nodes. To remove a node with two nonempty
+children, `del` looks up the leftmost key of the right subtree, promotes it,
+and recursively deletes it from that subtree.
 
-The core `del` descends once from the root. When the recursive result is
-double black, `balLeft`/`balRight` (through `fixLeft`/`fixRight`) repair it
-against its sibling: a red far nephew is repaired by a single rotation, a red
-near nephew by a double rotation, and two black nephews by reddening the
-sibling and bubbling the double black to the parent (a red sibling is first
-rotated to the parent's place, reducing to the black-sibling cases under a
-red parent). Deleting a node with two children promotes its successor, the
-minimum key of the right subtree. The public `deleteBal` finishes with
-`blacken`, which absorbs a remaining double black at the root. Every step
-except the single descent touches O(1) nodes, so `deleteBal` visits
-O(height) nodes.
+On the way back up, `balLeft` and `balRight` rebuild the parent. For a
+double-black child they call `fixLeft` or `fixRight` to repair the deficit
+against the sibling. For example, if the sibling is a black node with two
+black children, the repair reddens it. A red parent then turns black; a black
+parent becomes double black. Finally `blacken` makes the root black, absorbing
+any remaining double black.
 
-The specifications match `RedBlackTree.Delete`, with their preconditions
-kept distinct: for an ordered tree (`Ordered tree`),
-`inorder_deleteBal` erases the key from the inorder traversal and
-`mem_deleteBal` removes exactly the deleted key; for a tree satisfying
-the three structural invariants `Ordered`, `RedOk`, and `Balanced`,
-`valid_deleteBal_of_invariants` concludes that the result again
-satisfies the red-black invariants (the input root need not be black),
-and `valid_deleteBal` wraps it for `Valid tree`. Deleting from a tree
-without the structural invariants need not produce a valid one.
+For an ordered input, `inorder_deleteBal` gives the original inorder traversal
+with the key erased, and `mem_deleteBal` characterizes the remaining keys.
+If the input is also balanced and has no red node with a red child,
+`valid_deleteBal_of_invariants` gives a valid result even if the input root
+is red. For a valid input (in particular, a black root), `blackHeight_deleteBal`
+shows that the black height stays the same or decreases by one.
 -/
 
 set_option autoImplicit false
@@ -448,13 +434,6 @@ public def deleteBal {α : Type u} [LinearOrder α] (x : α) (tree : Tree α) :
     incrBlack (.node .black left key right) = .nodeBB left key right :=
   rfl
 
-private theorem blackHeight_pos {α : Type u} (tree : Tree α) :
-    1 ≤ blackHeight tree := by
-  induction tree with
-  | empty => simp [blackHeight]
-  | node color left _ _ ihLeft _ =>
-      cases color <;> simp [blackHeight, ihLeft]
-
 public theorem colorBB_regular_ne_red {α : Type u} {tree : Tree α} :
     colorBB (.regular tree) ≠ .red ↔ colorOf tree = .black := by
   cases tree with
@@ -546,240 +525,51 @@ private theorem inorder_fixLeft {α : Type u} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
     inorderBB (fixLeft color left key right) =
       inorder left ++ key :: inorder right := by
-  cases color <;> cases right with
-  | empty => simp [fixLeft]
-  | node cr rl rk rr =>
-      cases cr with
-      | black =>
-          cases rl <;> cases rr <;> (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [fixLeft, List.append_assoc]
-      | red =>
-          cases rl with
-          | empty => simp [fixLeft]
-          | node cl rll rlk rlr =>
-              cases cl <;> cases rll <;> cases rlr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixLeft, List.append_assoc]
+  fun_cases fixLeft color left key right <;> simp
 
 private theorem inorder_fixRight {α : Type u} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
     inorderBB (fixRight color left key right) =
       inorder left ++ key :: inorder right := by
-  cases color <;> cases left with
-  | empty => simp [fixRight]
-  | node cl ll lk lr =>
-      cases cl with
-      | black =>
-          cases ll <;> cases lr <;> (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [fixRight, List.append_assoc]
-      | red =>
-          cases lr with
-          | empty => simp [fixRight]
-          | node cl2 ml mk mr =>
-              cases cl2 <;> cases ml <;> cases mr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixRight, List.append_assoc]
+  fun_cases fixRight color left key right <;> simp
 
-private theorem bhBB_fixLeft {α : Type u} {color : Color} {left right : Tree α}
-    {key : α} (hBh : blackHeight left + 1 = blackHeight right)
-    (hRedR : RedOk right) (hCol : color = .red → colorOf right = .black) :
-    bhBB (fixLeft color left key right) =
-      blackHeight (.node color left key right) + 1 := by
-  have hpos : 1 ≤ blackHeight left := blackHeight_pos left
-  cases color with
-  | red =>
-      have hr : colorOf right = .black := hCol rfl
-      cases right with
-      | empty => simp [blackHeight] at hBh; omega
-      | node cr rl rk rr =>
-          cases cr with
-          | red => simp [colorOf] at hr
-          | black =>
-              cases rl <;> cases rr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixLeft, blackHeight]
-  | black =>
-      cases right with
-      | empty => simp [blackHeight] at hBh; omega
-      | node cr rl rk rr =>
-          cases cr with
-          | black =>
-              cases rl <;> cases rr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixLeft, blackHeight]
-          | red =>
-              cases rl with
-              | empty => simp [blackHeight] at hBh; omega
-              | node cl rll rlk rlr =>
-                  cases cl <;> cases rll <;> cases rlr <;> (try cases ‹Color›) <;>
-                    (try cases ‹Color›) <;>
-                    simp_all [fixLeft, blackHeight, RedOk, colorOf]
+private theorem colorOf_eq_black {α : Type u} {tree : Tree α} :
+    colorOf tree = .black ↔ ∀ l k r, tree ≠ .node .red l k r := by
+  rcases tree with _ | ⟨_ | _, _, _, _⟩ <;> simp [colorOf]
 
-private theorem bhBB_fixRight {α : Type u} {color : Color} {left right : Tree α}
-    {key : α} (hRedL : RedOk left)
-    (hCol : color = .red → colorOf left = .black) :
-    bhBB (fixRight color left key right) =
-      blackHeight (.node color left key right) := by
-  cases color with
-  | red =>
-      have hl : colorOf left = .black := hCol rfl
-      cases left with
-      | empty => simp [fixRight, blackHeight]
-      | node cl ll lk lr =>
-          cases cl with
-          | red => simp [colorOf] at hl
-          | black =>
-              cases ll <;> cases lr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixRight, blackHeight]
-  | black =>
-      cases left with
-      | empty => simp [fixRight, blackHeight]
-      | node cl ll lk lr =>
-          cases cl with
-          | black =>
-              cases ll <;> cases lr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixRight, blackHeight]
-          | red =>
-              cases lr with
-              | empty => simp [fixRight, blackHeight]
-              | node cl2 ml mk mr =>
-                  cases cl2 <;> cases ml <;> cases mr <;> (try cases ‹Color›) <;>
-                    (try cases ‹Color›) <;>
-                    simp_all [fixRight, blackHeight, RedOk, colorOf]
+-- Compare the result with the original subtree, counting any double black at the root.
+private def RepairSpec {α : Type u} (tree : Tree α) (result : BBTree α) : Prop :=
+  BalancedBB result ∧ bhBB result = blackHeight tree ∧ RedOkBB result ∧
+    (colorOf tree = .black → colorBB result ≠ .red)
 
-private theorem balanced_fixLeft {α : Type u} {color : Color}
-    {left right : Tree α} {key : α} (hBalL : Balanced left)
-    (hBalR : Balanced right) (hBh : blackHeight left + 1 = blackHeight right)
-    (hRedR : RedOk right) : BalancedBB (fixLeft color left key right) := by
-  have hpos : 1 ≤ blackHeight left := blackHeight_pos left
-  cases color <;> cases right with
-  | empty => simp_all [fixLeft, Balanced, blackHeight]
-  | node cr rl rk rr =>
-      cases cr with
-      | black =>
-          cases rl <;> cases rr <;> (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [fixLeft, Balanced, blackHeight] <;> omega
-      | red =>
-          cases rl with
-          | empty => simp_all [fixLeft, Balanced, blackHeight]
-          | node cl rll rlk rlr =>
-              cases cl <;> cases rll <;> cases rlr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;>
-                simp_all [fixLeft, Balanced, blackHeight, RedOk, colorOf] <;> omega
+-- In both repairs the fallback case is impossible: the sibling has black height at least two.
+-- If it is red, its near child is black and has that same black height.
+private theorem fixLeft_spec {α : Type u} {color : Color} {left right short : Tree α} {key : α}
+    (hBal : Balanced (.node color left key right)) (hRed : RedOk (.node color left key right))
+    (hb : Balanced short) (hr : RedOk short) (hBh : blackHeight short + 1 = blackHeight left) :
+    RepairSpec (.node color left key right) (fixLeft color short key right) := by
+  have hpos := one_le_blackHeight short
+  unfold RepairSpec
+  fun_cases fixLeft color short key right
+  case case8 =>
+    cases color <;> rcases right with _ | ⟨_ | _, _ | ⟨_ | _, _, _, _⟩, _, _⟩ <;>
+      grind [Balanced, blackHeight, RedOk, colorOf]
+  all_goals
+    (try cases color) <;> simp_all [Balanced, blackHeight, RedOk, colorOf_eq_black] <;> omega
 
-private theorem balanced_fixRight {α : Type u} {color : Color}
-    {left right : Tree α} {key : α} (hBalL : Balanced left)
-    (hBalR : Balanced right) (hBh : blackHeight right + 1 = blackHeight left)
-    (hRedL : RedOk left) : BalancedBB (fixRight color left key right) := by
-  have hpos : 1 ≤ blackHeight right := blackHeight_pos right
-  cases color <;> cases left with
-  | empty => simp_all [fixRight, Balanced, blackHeight]
-  | node cl ll lk lr =>
-      cases cl with
-      | black =>
-          cases ll <;> cases lr <;> (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [fixRight, Balanced, blackHeight] <;> omega
-      | red =>
-          cases lr with
-          | empty => simp_all [fixRight, Balanced, blackHeight]
-          | node cl2 ml mk mr =>
-              cases cl2 <;> cases ml <;> cases mr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;>
-                simp_all [fixRight, Balanced, blackHeight, RedOk, colorOf] <;> omega
-
-private theorem redOk_fixLeft {α : Type u} {color : Color} {left right : Tree α}
-    {key : α} (hRedL : RedOk left) (hRedR : RedOk right)
-    (hColL : colorOf left = .black)
-    (hCol : color = .red → colorOf right = .black) :
-    RedOkBB (fixLeft color left key right) := by
-  cases color with
-  | red =>
-      have hr : colorOf right = .black := hCol rfl
-      cases right with
-      | empty => simp_all [fixLeft, RedOk, colorOf]
-      | node cr rl rk rr =>
-          cases cr with
-          | red => simp [colorOf] at hr
-          | black =>
-              cases rl <;> cases rr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp_all [fixLeft, RedOk, colorOf]
-  | black =>
-      cases right with
-      | empty => simp_all [fixLeft, RedOk, colorOf]
-      | node cr rl rk rr =>
-          cases cr with
-          | black =>
-              cases rl <;> cases rr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp_all [fixLeft, RedOk, colorOf]
-          | red =>
-              cases rl with
-              | empty => simp_all [fixLeft, RedOk, colorOf]
-              | node cl rll rlk rlr =>
-                  cases cl <;> cases rll <;> cases rlr <;> (try cases ‹Color›) <;>
-                    (try cases ‹Color›) <;> simp_all [fixLeft, RedOk, colorOf]
-
-private theorem redOk_fixRight {α : Type u} {color : Color} {left right : Tree α}
-    {key : α} (hRedL : RedOk left) (hRedR : RedOk right)
-    (hColR : colorOf right = .black)
-    (hCol : color = .red → colorOf left = .black) :
-    RedOkBB (fixRight color left key right) := by
-  cases color with
-  | red =>
-      have hl : colorOf left = .black := hCol rfl
-      cases left with
-      | empty => simp_all [fixRight, RedOk, colorOf]
-      | node cl ll lk lr =>
-          cases cl with
-          | red => simp [colorOf] at hl
-          | black =>
-              cases ll <;> cases lr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp_all [fixRight, RedOk, colorOf]
-  | black =>
-      cases left with
-      | empty => simp_all [fixRight, RedOk, colorOf]
-      | node cl ll lk lr =>
-          cases cl with
-          | black =>
-              cases ll <;> cases lr <;> (try cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp_all [fixRight, RedOk, colorOf]
-          | red =>
-              cases lr with
-              | empty => simp_all [fixRight, RedOk, colorOf]
-              | node cl2 ml mk mr =>
-                  cases cl2 <;> cases ml <;> cases mr <;> (try cases ‹Color›) <;>
-                    (try cases ‹Color›) <;> simp_all [fixRight, RedOk, colorOf]
-
-private theorem colorBB_fixLeft_ne_red {α : Type u} {color : Color}
-    {left right : Tree α} {key : α} (hc : color = .black) :
-    colorBB (fixLeft color left key right) ≠ .red := by
-  rw [hc]
-  cases right with
-  | empty => simp [fixLeft, colorBB, colorOf]
-  | node cr rl rk rr =>
-      cases cr with
-      | black =>
-          cases rl <;> cases rr <;> (cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [fixLeft, colorBB, colorOf]
-      | red =>
-          cases rl with
-          | empty => simp [fixLeft, colorBB, colorOf]
-          | node cl rll rlk rlr =>
-              cases cl <;> cases rll <;> cases rlr <;> (cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixLeft, colorBB, colorOf]
-
-private theorem colorBB_fixRight_ne_red {α : Type u} {color : Color}
-    {left right : Tree α} {key : α} (hc : color = .black) :
-    colorBB (fixRight color left key right) ≠ .red := by
-  rw [hc]
-  cases left with
-  | empty => simp [fixRight, colorBB, colorOf]
-  | node cl ll lk lr =>
-      cases cl with
-      | black =>
-          cases ll <;> cases lr <;> (cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [fixRight, colorBB, colorOf]
-      | red =>
-          cases lr with
-          | empty => simp [fixRight, colorBB, colorOf]
-          | node cl2 ml mk mr =>
-              cases cl2 <;> cases ml <;> cases mr <;> (cases ‹Color›) <;>
-                (try cases ‹Color›) <;> simp [fixRight, colorBB, colorOf]
+private theorem fixRight_spec {α : Type u} {color : Color} {left right short : Tree α}
+    {key newKey : α} (hBal : Balanced (.node color left key right))
+    (hRed : RedOk (.node color left key right)) (hb : Balanced short) (hr : RedOk short)
+    (hBh : blackHeight short + 1 = blackHeight right) :
+    RepairSpec (.node color left key right) (fixRight color left newKey short) := by
+  have hpos := one_le_blackHeight short
+  unfold RepairSpec
+  fun_cases fixRight color left newKey short
+  case case8 =>
+    cases color <;> rcases left with _ | ⟨_ | _, _, _, _ | ⟨_ | _, _, _, _⟩⟩ <;>
+      grind [Balanced, blackHeight, RedOk, colorOf]
+  all_goals
+    (try cases color) <;> simp_all [Balanced, blackHeight, RedOk, colorOf_eq_black] <;> omega
 
 private theorem inorder_balLeft {α : Type u} {color : Color} {left : BBTree α}
     {key : α} {right : Tree α} :
@@ -787,78 +577,17 @@ private theorem inorder_balLeft {α : Type u} {color : Color} {left : BBTree α}
       inorderBB left ++ key :: inorder right := by
   cases left <;> simp [balLeft, inorder_fixLeft]
 
-private theorem bhBB_balLeft {α : Type u} {color : Color} {left : BBTree α}
-    {key : α} {right : Tree α} (hBh : bhBB left = blackHeight right)
-    (hRedR : RedOk right)
-    (hCol : color = .red → colorOf right = .black) :
-    (color = .red → bhBB (balLeft color left key right) = bhBB left) ∧
-      (color = .black → bhBB (balLeft color left key right) = bhBB left + 1) := by
-  constructor <;> intro hc <;> cases left with
-  | regular tree => rw [hc]; simp [balLeft, blackHeight]
-  | emptyBB =>
-      have hBh' : blackHeight (.empty : Tree α) + 1 = blackHeight right := by
-        have h1 : blackHeight (.empty : Tree α) = 1 := rfl
-        have h2 : bhBB (.emptyBB : BBTree α) = 2 := rfl
-        omega
-      have hfix := bhBB_fixLeft hBh' hRedR hCol (key := key)
-      show bhBB (fixLeft color .empty key right) = _
-      rw [hfix, hc]; simp [blackHeight]
-  | nodeBB l k r =>
-      have hBh' : blackHeight (.node .black l k r) + 1 = blackHeight right := by
-        have h1 : blackHeight (.node .black l k r) = blackHeight l + 1 := rfl
-        have h2 : bhBB (.nodeBB l k r) = blackHeight l + 2 := rfl
-        omega
-      have hfix := bhBB_fixLeft hBh' hRedR hCol (key := key)
-      show bhBB (fixLeft color (.node .black l k r) key right) = _
-      rw [hfix, hc]; simp [blackHeight]
-
-private theorem balanced_balLeft {α : Type u} {color : Color} {left : BBTree α}
-    {key : α} {right : Tree α} (hBalL : BalancedBB left)
-    (hBalR : Balanced right) (hBh : bhBB left = blackHeight right)
-    (hRedR : RedOk right) : BalancedBB (balLeft color left key right) := by
-  cases left with
+private theorem balLeft_spec {α : Type u} {color : Color} {left right : Tree α} {key : α}
+    {result : BBTree α} (hBal : Balanced (.node color left key right))
+    (hRed : RedOk (.node color left key right)) (ih : RepairSpec left result) :
+    RepairSpec (.node color left key right) (balLeft color result key right) := by
+  obtain ⟨hb, hBh, hr, hCol⟩ := ih
+  cases result with
   | regular tree =>
-      show Balanced (.node color tree key right)
-      exact ⟨hBalL, hBalR, hBh⟩
-  | emptyBB =>
-      have hBh' : blackHeight (.empty : Tree α) + 1 = blackHeight right := by
-        have h1 : blackHeight (.empty : Tree α) = 1 := rfl
-        have h2 : bhBB (.emptyBB : BBTree α) = 2 := rfl
-        omega
-      exact balanced_fixLeft trivial hBalR hBh' hRedR
-  | nodeBB l k r =>
-      have hBh' : blackHeight (.node .black l k r) + 1 = blackHeight right := by
-        have h1 : blackHeight (.node .black l k r) = blackHeight l + 1 := rfl
-        have h2 : bhBB (.nodeBB l k r) = blackHeight l + 2 := rfl
-        omega
-      exact balanced_fixLeft hBalL hBalR hBh' hRedR
-
-private theorem redOk_balLeft {α : Type u} {color : Color} {left : BBTree α}
-    {key : α} {right : Tree α} (hRedL : RedOkBB left) (hRedR : RedOk right)
-    (hCol : color = .red → colorBB left ≠ .red ∧ colorOf right = .black) :
-    RedOkBB (balLeft color left key right) := by
-  cases left with
-  | regular tree =>
-      cases color with
-      | black =>
-          show RedOk (.node .black tree key right)
-          exact ⟨hRedL, hRedR⟩
-      | red =>
-          show RedOk (.node .red tree key right)
-          exact ⟨hRedL, hRedR, colorBB_regular_ne_red.mp (hCol rfl).1,
-            (hCol rfl).2⟩
-  | emptyBB =>
-      exact redOk_fixLeft trivial hRedR rfl (fun h => (hCol h).2)
-  | nodeBB l k r =>
-      exact redOk_fixLeft hRedL hRedR rfl (fun h => (hCol h).2)
-
-private theorem colorBB_balLeft_ne_red {α : Type u} {color : Color}
-    {left : BBTree α} {key : α} {right : Tree α} (hc : color = .black) :
-    colorBB (balLeft color left key right) ≠ .red := by
-  cases left with
-  | regular tree => rw [hc]; simp [balLeft, colorBB, colorOf]
-  | emptyBB => exact colorBB_fixLeft_ne_red hc
-  | nodeBB _ _ _ => exact colorBB_fixLeft_ne_red hc
+      rw [colorBB_regular_ne_red] at hCol
+      cases color <;> simp_all [RepairSpec, balLeft, Balanced, blackHeight, RedOk, colorOf]
+  | emptyBB => exact fixLeft_spec hBal hRed trivial trivial hBh
+  | nodeBB l k r => exact fixLeft_spec hBal hRed hb hr hBh
 
 private theorem inorder_balRight {α : Type u} {color : Color} {left : Tree α}
     {key : α} {right : BBTree α} :
@@ -866,76 +595,18 @@ private theorem inorder_balRight {α : Type u} {color : Color} {left : Tree α}
       inorder left ++ key :: inorderBB right := by
   cases right <;> simp [balRight, inorder_fixRight]
 
-private theorem bhBB_balRight {α : Type u} {color : Color} {left : Tree α}
-    {key : α} {right : BBTree α} (hBh : blackHeight left = bhBB right)
-    (hRedL : RedOk left)
-    (hCol : color = .red → colorOf left = .black) :
-    (color = .red → bhBB (balRight color left key right) = bhBB right) ∧
-      (color = .black → bhBB (balRight color left key right) = bhBB right + 1) := by
-  constructor <;> intro hc <;> cases right with
+-- The parent key may stay the same or be replaced by its successor.
+private theorem balRight_spec {α : Type u} {color : Color} {left right : Tree α} {key newKey : α}
+    {result : BBTree α} (hBal : Balanced (.node color left key right))
+    (hRed : RedOk (.node color left key right)) (ih : RepairSpec right result) :
+    RepairSpec (.node color left key right) (balRight color left newKey result) := by
+  obtain ⟨hb, hBh, hr, hCol⟩ := ih
+  cases result with
   | regular tree =>
-      have e3 : bhBB (.regular tree) = blackHeight tree := rfl
-      rw [hc]; simp [balRight, blackHeight]; omega
-  | emptyBB =>
-      have hfix := bhBB_fixRight hRedL hCol (key := key) (right := .empty)
-      have e3 : bhBB (.emptyBB : BBTree α) = 2 := rfl
-      show bhBB (fixRight color left key .empty) = _
-      rw [hfix, hc]; simp [blackHeight]; omega
-  | nodeBB l k r =>
-      have hfix := bhBB_fixRight hRedL hCol (key := key)
-        (right := .node .black l k r)
-      have e3 : bhBB (.nodeBB l k r) = blackHeight l + 2 := rfl
-      have e4 : blackHeight (.node .black l k r) = blackHeight l + 1 := rfl
-      show bhBB (fixRight color left key (.node .black l k r)) = _
-      rw [hfix, hc]; simp [blackHeight]; omega
-
-private theorem balanced_balRight {α : Type u} {color : Color} {left : Tree α}
-    {key : α} {right : BBTree α} (hBalL : Balanced left)
-    (hBalR : BalancedBB right) (hBh : blackHeight left = bhBB right)
-    (hRedL : RedOk left) : BalancedBB (balRight color left key right) := by
-  cases right with
-  | regular tree =>
-      show Balanced (.node color left key tree)
-      exact ⟨hBalL, hBalR, hBh⟩
-  | emptyBB =>
-      have hBh' : blackHeight (.empty : Tree α) + 1 = blackHeight left := by
-        have h1 : blackHeight (.empty : Tree α) = 1 := rfl
-        have h2 : bhBB (.emptyBB : BBTree α) = 2 := rfl
-        omega
-      exact balanced_fixRight hBalL trivial hBh' hRedL
-  | nodeBB l k r =>
-      have hBh' : blackHeight (.node .black l k r) + 1 = blackHeight left := by
-        have h1 : blackHeight (.node .black l k r) = blackHeight l + 1 := rfl
-        have h2 : bhBB (.nodeBB l k r) = blackHeight l + 2 := rfl
-        omega
-      exact balanced_fixRight hBalL hBalR hBh' hRedL
-
-private theorem redOk_balRight {α : Type u} {color : Color} {left : Tree α}
-    {key : α} {right : BBTree α} (hRedL : RedOk left) (hRedR : RedOkBB right)
-    (hCol : color = .red → colorOf left = .black ∧ colorBB right ≠ .red) :
-    RedOkBB (balRight color left key right) := by
-  cases right with
-  | regular tree =>
-      cases color with
-      | black =>
-          show RedOk (.node .black left key tree)
-          exact ⟨hRedL, hRedR⟩
-      | red =>
-          show RedOk (.node .red left key tree)
-          exact ⟨hRedL, hRedR, (hCol rfl).1,
-            colorBB_regular_ne_red.mp (hCol rfl).2⟩
-  | emptyBB =>
-      exact redOk_fixRight hRedL trivial rfl (fun h => (hCol h).1)
-  | nodeBB l k r =>
-      exact redOk_fixRight hRedL hRedR rfl (fun h => (hCol h).1)
-
-private theorem colorBB_balRight_ne_red {α : Type u} {color : Color}
-    {left : Tree α} {key : α} {right : BBTree α} (hc : color = .black) :
-    colorBB (balRight color left key right) ≠ .red := by
-  cases right with
-  | regular tree => rw [hc]; simp [balRight, colorBB, colorOf]
-  | emptyBB => exact colorBB_fixRight_ne_red hc
-  | nodeBB _ _ _ => exact colorBB_fixRight_ne_red hc
+      rw [colorBB_regular_ne_red] at hCol
+      cases color <;> simp_all [RepairSpec, balRight, Balanced, blackHeight, RedOk, colorOf]
+  | emptyBB => exact fixRight_spec hBal hRed trivial trivial hBh
+  | nodeBB l k r => exact fixRight_spec hBal hRed hb hr hBh
 
 private theorem minKey_eq_none {α : Type u} {tree : Tree α} :
     minKey tree = none ↔ tree = .empty := by
@@ -960,254 +631,76 @@ private theorem inorder_eq_cons_of_minKey {α : Type u} {tree : Tree α} {s : α
           have hs : k = s := by simpa [minKey] using h
           exact ⟨inorder r, by rw [inorder_node, hs]; simp⟩
 
-private theorem inorderBB_del {α : Type u} [LinearOrder α] (tree : Tree α) :
-    Ordered tree → ∀ (x : α), inorderBB (del x tree) = (inorder tree).erase x := by
-  induction tree with
-  | empty => intro _ x; simp [del]
-  | node color left key right ihL ihR =>
-      intro hOrd x
-      rcases hOrd with ⟨hOrdL, hOrdR, hAllL, hAllR⟩
-      by_cases hlt : x < key
-      · have hdelEq : del x (.node color left key right) =
-            balLeft color (del x left) key right := by
-          simp [del, hlt]
-        rw [hdelEq, inorder_balLeft, ihL hOrdL x, inorder_node]
-        by_cases hxL : x ∈ inorder left
-        · rw [List.erase_append_left _ hxL]
-        · have hnot : x ∉ key :: inorder right :=
-            List.not_mem_cons_of_ne_of_not_mem (ne_of_lt hlt) fun hx =>
-              lt_asymm hlt ((all_iff_forall_mem.mp hAllR) x (mem_inorder.mp hx))
-          rw [List.erase_append_right _ hxL, List.erase_of_not_mem hxL, List.erase_of_not_mem hnot]
-      · by_cases hgt : key < x
-        · have hdelEq : del x (.node color left key right) =
-              balRight color left key (del x right) := by
-            simp [del, hlt, hgt]
-          have hxL : x ∉ inorder left := by
-            rw [mem_inorder]
-            intro hx
-            exact lt_asymm hgt ((all_iff_forall_mem.mp hAllL) x hx)
-          rw [hdelEq, inorder_balRight, ihR hOrdR x, inorder_node,
-            List.erase_append_right _ hxL,
-            List.erase_cons_tail (not_beq_of_ne (ne_of_lt hgt))]
-        · have hxEq : key = x :=
-            (le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)).symm
-          subst hxEq
-          cases left with
-          | empty =>
-              cases color with
-              | red =>
-                  have hdelEq : del key (.node .red .empty key right) =
-                      .regular right := by
-                    simp [del]
-                  rw [hdelEq, inorderBB_regular, inorder_node]
-                  simp [List.erase_cons_head]
-              | black =>
-                  have hdelEq : del key (.node .black .empty key right) =
-                      incrBlack right := by
-                    simp [del]
-                  rw [hdelEq, inorderBB_incrBlack, inorder_node]
-                  simp [List.erase_cons_head]
-          | node cl ll lk lr =>
-              have hkL : key ∉ inorder (.node cl ll lk lr) := by
-                rw [mem_inorder]
-                intro hx
-                exact lt_irrefl key ((all_iff_forall_mem.mp hAllL) key hx)
-              cases right with
-              | empty =>
-                  cases color with
-                  | red =>
-                      have hdelEq : del key (.node .red (.node cl ll lk lr) key .empty) =
-                          .regular (.node cl ll lk lr) := by
-                        simp [del]
-                      have hnode : inorder (.node .red (.node cl ll lk lr) key .empty) =
-                          inorder (.node cl ll lk lr) ++ key ::
-                            inorder (.empty : Tree α) :=
-                        inorder_node _ _ _
-                      rw [hdelEq, inorderBB_regular, hnode, inorder_empty,
-                        List.erase_append_right _ hkL]
-                      simp [List.erase_cons_head]
-                  | black =>
-                      have hdelEq : del key (.node .black (.node cl ll lk lr) key .empty) =
-                          incrBlack (.node cl ll lk lr) := by
-                        simp [del]
-                      have hnode : inorder (.node .black (.node cl ll lk lr) key .empty) =
-                          inorder (.node cl ll lk lr) ++ key ::
-                            inorder (.empty : Tree α) :=
-                        inorder_node _ _ _
-                      rw [hdelEq, inorderBB_incrBlack, hnode, inorder_empty,
-                        List.erase_append_right _ hkL]
-                      simp [List.erase_cons_head]
-              | node cr rl rk rr =>
-                  obtain ⟨s, hs⟩ : ∃ s, minKey (.node cr rl rk rr : Tree α) = some s := by
-                    cases hmk : minKey (.node cr rl rk rr : Tree α) with
-                    | none =>
-                        have hcontra := minKey_eq_none.mp hmk
-                        simp at hcontra
-                    | some s => exact ⟨s, rfl⟩
-                  have hdelEq : del key
-                      (.node color (.node cl ll lk lr) key (.node cr rl rk rr)) =
-                      balRight color (.node cl ll lk lr) s
-                        (del s (.node cr rl rk rr)) := by
-                    simp [del, hs]
-                  obtain ⟨rest, hrest⟩ := inorder_eq_cons_of_minKey hs
-                  have hnode : inorder
-                      (.node color (.node cl ll lk lr) key (.node cr rl rk rr)) =
-                      inorder (.node cl ll lk lr) ++ key ::
-                        inorder (.node cr rl rk rr) :=
-                    inorder_node _ _ _
-                  rw [hdelEq, inorder_balRight, ihR hOrdR s, hnode,
-                    List.erase_append_right _ hkL, List.erase_cons_head,
-                    hrest, List.erase_cons_head]
+private theorem not_mem_inorder_left {α : Type u} [LinearOrder α] {color : Color} {key : α}
+    {left right : Tree α} (h : Ordered (.node color left key right)) : key ∉ inorder left :=
+  fun hx => lt_irrefl key ((all_iff_forall_mem.mp h.2.2.1) key (mem_inorder.mp hx))
+
+private theorem redOk_node {α : Type u} {color : Color} {key : α} {left right : Tree α} :
+    RedOk (.node color left key right) ↔ RedOk left ∧ RedOk right ∧
+      (color = .red → colorOf left = .black ∧ colorOf right = .black) := by
+  cases color <;> simp [RedOk]
+
+private theorem inorderBB_del {α : Type u} [LinearOrder α] (tree : Tree α) (hOrd : Ordered tree)
+    (x : α) : inorderBB (del x tree) = (inorder tree).erase x := by
+  fun_induction del x tree with
+  | case1 => rfl
+  | case2 x color left key right hlt ih =>
+      obtain ⟨hOrdL, -, -, hAllR⟩ := hOrd
+      have hnot : x ∉ key :: inorder right :=
+        List.not_mem_cons_of_ne_of_not_mem (ne_of_lt hlt) fun hx =>
+          lt_asymm hlt ((all_iff_forall_mem.mp hAllR) x (mem_inorder.mp hx))
+      rw [inorder_balLeft, ih hOrdL, inorder_node, List.erase_append, List.erase_of_not_mem hnot]
+      split_ifs with h
+      · rfl
+      · rw [List.erase_of_not_mem h]
+  | case3 x color left key right hlt hgt ih =>
+      obtain ⟨-, hOrdR, hAllL, -⟩ := hOrd
+      have hxL : x ∉ inorder left := fun hx =>
+        lt_asymm hgt ((all_iff_forall_mem.mp hAllL) x (mem_inorder.mp hx))
+      rw [inorder_balRight, ih hOrdR, inorder_node, List.erase_append_right _ hxL,
+        List.erase_cons_tail (not_beq_of_ne (ne_of_lt hgt))]
+  | case4 x key right h1 h2 => simp [le_antisymm (not_lt.mp h2) (not_lt.mp h1)]
+  | case5 x key right h1 h2 =>
+      simp [le_antisymm (not_lt.mp h2) (not_lt.mp h1), inorderBB_incrBlack]
+  | case6 x left key h1 h2 =>
+      obtain rfl := le_antisymm (not_lt.mp h2) (not_lt.mp h1)
+      simp [List.erase_append_right _ (not_mem_inorder_left hOrd)]
+  | case7 x left key h1 h2 =>
+      obtain rfl := le_antisymm (not_lt.mp h2) (not_lt.mp h1)
+      simp [inorderBB_incrBlack, List.erase_append_right _ (not_mem_inorder_left hOrd)]
+  | case8 x color left key right h1 h2 s hs _ _ ih =>
+      obtain rfl := le_antisymm (not_lt.mp h2) (not_lt.mp h1)
+      obtain ⟨rest, hrest⟩ := inorder_eq_cons_of_minKey hs
+      simp only [hs]
+      rw [inorder_balRight, ih hOrd.2.1, inorder_node,
+        List.erase_append_right _ (not_mem_inorder_left hOrd), hrest]
+      simp
+  | case9 x color left key right _ _ hs _ hr => exact (hr (minKey_eq_none.mp hs)).elim
 
 private theorem del_spec {α : Type u} [LinearOrder α] (tree : Tree α) :
     Ordered tree → Balanced tree → RedOk tree → ∀ (x : α),
-    inorderBB (del x tree) = (inorder tree).erase x ∧
-      BalancedBB (del x tree) ∧ bhBB (del x tree) = blackHeight tree ∧
-      RedOkBB (del x tree) ∧
-      (colorOf tree = .black → colorBB (del x tree) ≠ .red) := by
-  induction tree with
-  | empty =>
-      intro _ _ _ x
-      refine ⟨by simp [del], trivial, rfl, trivial, fun _ => ?_⟩
-      simp [del, colorBB, colorOf]
-  | node color left key right ihL ihR =>
-      intro hOrd hBal hRed x
-      refine ⟨inorderBB_del _ hOrd x, ?_⟩
-      rcases hOrd with ⟨hOrdL, hOrdR, -, -⟩
-      rcases hBal with ⟨hBalL, hBalR, hBhEq⟩
-      have hRedL : RedOk left := by
-        cases color with
-        | red => exact hRed.1
-        | black => exact hRed.1
-      have hRedR : RedOk right := by
-        cases color with
-        | red => exact hRed.2.1
-        | black => exact hRed.2
-      have hColL : color = .red → colorOf left = .black := by
-        intro hc
-        subst hc
-        exact hRed.2.2.1
-      have hColR : color = .red → colorOf right = .black := by
-        intro hc
-        subst hc
-        exact hRed.2.2.2
-      by_cases hlt : x < key
-      · obtain ⟨-, ihBal, ihBh, ihRed, ihCol⟩ := ihL hOrdL hBalL hRedL x
-        have hdelEq : del x (.node color left key right) =
-            balLeft color (del x left) key right := by
-          simp [del, hlt]
-        have hb := bhBB_balLeft (ihBh.trans hBhEq) hRedR hColR
-          (key := key) (left := del x left)
-        rw [hdelEq]
-        refine ⟨balanced_balLeft ihBal hBalR (ihBh.trans hBhEq) hRedR, ?_,
-          redOk_balLeft ihRed hRedR (fun hc => ⟨ihCol (hColL hc), hColR hc⟩),
-          fun hroot => colorBB_balLeft_ne_red hroot⟩
-        cases color with
-        | red =>
-            have e : blackHeight (.node .red left key right) =
-                blackHeight left := rfl
-            rw [e, hb.1 rfl, ihBh]
-        | black =>
-            have e : blackHeight (.node .black left key right) =
-                blackHeight left + 1 := rfl
-            rw [e, hb.2 rfl, ihBh]
-      · by_cases hgt : key < x
-        · obtain ⟨-, ihBal, ihBh, ihRed, ihCol⟩ := ihR hOrdR hBalR hRedR x
-          have hdelEq : del x (.node color left key right) =
-              balRight color left key (del x right) := by
-            simp [del, hlt, hgt]
-          have hb := bhBB_balRight (hBhEq.trans ihBh.symm) hRedL hColL
-            (key := key) (right := del x right)
-          rw [hdelEq]
-          refine ⟨balanced_balRight hBalL ihBal (hBhEq.trans ihBh.symm) hRedL, ?_,
-            redOk_balRight hRedL ihRed (fun hc => ⟨hColL hc, ihCol (hColR hc)⟩),
-            fun hroot => colorBB_balRight_ne_red hroot⟩
-          cases color with
-          | red =>
-              have e : blackHeight (.node .red left key right) =
-                  blackHeight left := rfl
-              rw [e, hb.1 rfl, ihBh, hBhEq]
-          | black =>
-              have e : blackHeight (.node .black left key right) =
-                  blackHeight left + 1 := rfl
-              rw [e, hb.2 rfl, ihBh, hBhEq]
-        · have hxEq : key = x :=
-            (le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)).symm
-          subst hxEq
-          cases left with
-          | empty =>
-              cases color with
-              | red =>
-                  have hdelEq : del key (.node .red .empty key right) =
-                      .regular right := by
-                    simp [del]
-                  rw [hdelEq]
-                  refine ⟨hBalR, hBhEq.symm, hRedR, fun hroot => ?_⟩
-                  simp [colorOf] at hroot
-              | black =>
-                  have hdelEq : del key (.node .black .empty key right) =
-                      incrBlack right := by
-                    simp [del]
-                  rw [hdelEq]
-                  refine ⟨balancedBB_incrBlack hBalR, ?_,
-                    redOkBB_incrBlack hRedR, fun _ => colorBB_incrBlack_ne_red⟩
-                  rw [bhBB_incrBlack,
-                    show blackHeight (.node .black .empty key right) =
-                      blackHeight .empty + 1 from rfl, hBhEq]
-          | node cl ll lk lr =>
-              cases right with
-              | empty =>
-                  cases color with
-                  | red =>
-                      have hdelEq : del key (.node .red (.node cl ll lk lr) key .empty) =
-                          .regular (.node cl ll lk lr) := by
-                        simp [del]
-                      rw [hdelEq]
-                      refine ⟨hBalL, rfl, hRedL, fun hroot => ?_⟩
-                      simp [colorOf] at hroot
-                  | black =>
-                      have hdelEq : del key (.node .black (.node cl ll lk lr) key .empty) =
-                          incrBlack (.node cl ll lk lr) := by
-                        simp [del]
-                      rw [hdelEq]
-                      refine ⟨balancedBB_incrBlack hBalL, ?_,
-                        redOkBB_incrBlack hRedL, fun _ => colorBB_incrBlack_ne_red⟩
-                      have e : blackHeight
-                          (.node .black (.node cl ll lk lr) key .empty) =
-                          blackHeight (.node cl ll lk lr) + 1 := rfl
-                      rw [bhBB_incrBlack, e]
-              | node cr rl rk rr =>
-                  obtain ⟨s, hs⟩ : ∃ s, minKey (.node cr rl rk rr : Tree α) = some s := by
-                    cases hmk : minKey (.node cr rl rk rr : Tree α) with
-                    | none =>
-                        have hcontra := minKey_eq_none.mp hmk
-                        simp at hcontra
-                    | some s => exact ⟨s, rfl⟩
-                  have hdelEq : del key
-                      (.node color (.node cl ll lk lr) key (.node cr rl rk rr)) =
-                      balRight color (.node cl ll lk lr) s
-                        (del s (.node cr rl rk rr)) := by
-                    simp [del, hs]
-                  obtain ⟨-, ihBal, ihBh, ihRed, ihCol⟩ :=
-                    ihR hOrdR hBalR hRedR s
-                  have hb := bhBB_balRight (hBhEq.trans ihBh.symm) hRedL hColL
-                    (key := s) (right := del s (.node cr rl rk rr))
-                  rw [hdelEq]
-                  refine ⟨balanced_balRight hBalL ihBal (hBhEq.trans ihBh.symm) hRedL, ?_,
-                    redOk_balRight hRedL ihRed
-                      (fun hc => ⟨hColL hc, ihCol (hColR hc)⟩),
-                    fun hroot => colorBB_balRight_ne_red hroot⟩
-                  cases color with
-                  | red =>
-                      have e : blackHeight
-                          (.node .red (.node cl ll lk lr) key (.node cr rl rk rr)) =
-                          blackHeight (.node cl ll lk lr) := rfl
-                      rw [e, hb.1 rfl, ihBh, hBhEq]
-                  | black =>
-                      have e : blackHeight
-                          (.node .black (.node cl ll lk lr) key (.node cr rl rk rr)) =
-                          blackHeight (.node cl ll lk lr) + 1 := rfl
-                      rw [e, hb.2 rfl, ihBh, hBhEq]
+    inorderBB (del x tree) = (inorder tree).erase x ∧ RepairSpec tree (del x tree) := by
+  intro hOrd hBal hRed x
+  refine ⟨inorderBB_del tree hOrd x, ?_⟩
+  clear hOrd
+  fun_induction del x tree with
+  | case1 => exact ⟨trivial, rfl, trivial, by simp⟩
+  | case2 x color left key right hlt ih =>
+      exact balLeft_spec hBal hRed (ih hBal.1 (redOk_node.mp hRed).1)
+  | case3 x color left key right hlt hgt ih =>
+      exact balRight_spec hBal hRed (ih hBal.2.1 (redOk_node.mp hRed).2.1)
+  | case4 x key right => exact ⟨hBal.2.1, hBal.2.2.symm, hRed.2.1, by simp [colorOf]⟩
+  | case5 x key right =>
+      exact ⟨balancedBB_incrBlack hBal.2.1, by rw [bhBB_incrBlack, ← hBal.2.2]; rfl,
+        redOkBB_incrBlack hRed.2, fun _ => colorBB_incrBlack_ne_red⟩
+  | case6 x left key => exact ⟨hBal.1, rfl, hRed.1, by simp [colorOf]⟩
+  | case7 x left key =>
+      exact ⟨balancedBB_incrBlack hBal.1, bhBB_incrBlack, redOkBB_incrBlack hRed.1,
+        fun _ => colorBB_incrBlack_ne_red⟩
+  | case8 x color left key right _ _ s hs _ _ ih =>
+      simp only [hs]
+      exact balRight_spec hBal hRed (ih hBal.2.1 (redOk_node.mp hRed).2.1)
+  | case9 x color left key right _ _ hs _ hr => exact (hr (minKey_eq_none.mp hs)).elim
 
 /-- **Double-black deletion erases the key from the inorder traversal.** For a key $x$ of a
 linearly ordered type and an ordered red-black tree $t$, the inorder traversal of the tree
