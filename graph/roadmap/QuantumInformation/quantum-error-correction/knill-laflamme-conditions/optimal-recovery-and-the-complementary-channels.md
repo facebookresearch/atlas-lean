@@ -22,11 +22,16 @@ where $\mathcal R$ ranges over the quantum channels from operators on $B$ to ope
 - [Finite-dimensional Stinespring dilation of a quantum channel](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/finite-dimensional-stinespring-dilation.md)
 - [Exists unitary mul eq of isometry](../../../LinearAlgebra/matrix-algebra/unitary-between/exists-unitary-mul-eq-of-isometry.md)
 - [Trace norm and trace distance](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
+- [Trace pairing with a contraction](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-pairing-with-a-contraction.md): optimizing a purification overlap over the operator norm unit ball.
+- [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md): the unsquared convention for positive operators of trace at most one.
+- [Strong concavity of root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/strong-concavity-of-root-fidelity.md): completing a trace-nonincreasing operation to a channel.
+- [Spectral theorem for Hermitian matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md): the positive defect of a contraction.
+- [Partial trace over the first factor](../../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-left.md) and [over the second factor](../../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md): discarding the auxiliary space on either side of the comparison.
+- [Trace of a product in either order](../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md), for the trace lost by a contraction
+- [Orthonormal bases in finite dimensions](../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md), for a common auxiliary space for the recovery channels
+- [Heine–Borel theorem](../../../Topology/metric-spaces/heine-borel.md): compactness of the density matrices and contraction balls in fixed finite dimensions.
+- [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md), for attainment of the outer maximum
 - [A saddle point for a semicontinuous payoff](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/sion-s-minimax-theorem/a-saddle-point-for-a-semicontinuous-payoff.md)
-
-## Expansion
-
-A good expansion adds pages, with the source's locators, for the inequality the source calls strong concavity of the fidelity (p. 2) and for the bound $|\operatorname{Tr}(XA)|\le\|X\|_1$ for complex square matrices $X$ and $A$ with $A$ of operator norm at most $1$ (p. 2), and links them here.
 
 ## Sources
 
