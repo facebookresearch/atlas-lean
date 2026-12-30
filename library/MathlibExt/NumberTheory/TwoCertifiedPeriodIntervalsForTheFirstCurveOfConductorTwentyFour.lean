@@ -60,16 +60,21 @@ private theorem bracket {a b : ℝ} (hb : 0 ≤ b) (h : b ≤ a) (n : ℕ) :
     ⟨le_csInf (Set.range_nonempty _) (by rintro _ ⟨k, rfl⟩; exact lo n k),
       csInf_le ⟨(pair a b 0).2, by rintro _ ⟨k, rfl⟩; exact lo 0 k⟩ ⟨n, rfl⟩⟩
 
-private theorem boxStep {a b al ah bl bh A B C D : ℝ} (s : al ≤ a ∧ a ≤ ah ∧ bl ≤ b ∧ b ≤ bh)
-    (hp : 0 ≤ al ∧ 0 ≤ bl) (arith : A ≤ (al + bl) / 2 ∧ (ah + bh) / 2 ≤ B)
-    (geom : C ^ 2 ≤ al * bl ∧ ah * bh ≤ D ^ 2 ∧ 0 ≤ D) :
-    A ≤ (a + b) / 2 ∧ (a + b) / 2 ≤ B ∧ C ≤ Real.sqrt (a * b) ∧ Real.sqrt (a * b) ≤ D := by
-  obtain ⟨l, u, l', u'⟩ := s;
-  refine
-    ⟨by linarith [arith.1], by linarith [arith.2], Real.le_sqrt_of_sq_le (geom.1.trans ?_),
-      Real.sqrt_le_iff.mpr ⟨geom.2.2, le_trans ?_ geom.2.1⟩⟩
-  · exact mul_le_mul l l' hp.2 (hp.1.trans l)
-  · exact mul_le_mul u u' (hp.2.trans l') (hp.1.trans (l.trans u))
+private theorem boxStep {a b al ah bl bh : ℝ} {n : ℕ}
+    (s : al ≤ (pair a b n).1 ∧ (pair a b n).1 ≤ ah ∧
+      bl ≤ (pair a b n).2 ∧ (pair a b n).2 ≤ bh)
+    (A B C D : ℝ) (hp : 0 ≤ al ∧ 0 ≤ bl := by norm_num)
+    (arith : A / 10 ^ 18 ≤ (al + bl) / 2 ∧ (ah + bh) / 2 ≤ B / 10 ^ 18 := by norm_num)
+    (geom : (C / 10 ^ 18) ^ 2 ≤ al * bl ∧ ah * bh ≤ (D / 10 ^ 18) ^ 2 ∧
+      0 ≤ D / 10 ^ 18 := by norm_num) :
+    A / 10 ^ 18 ≤ (pair a b (n + 1)).1 ∧ (pair a b (n + 1)).1 ≤ B / 10 ^ 18 ∧
+      C / 10 ^ 18 ≤ (pair a b (n + 1)).2 ∧ (pair a b (n + 1)).2 ≤ D / 10 ^ 18 := by
+  obtain ⟨l, u, l', u'⟩ := s
+  exact ⟨arith.1.trans (div_le_div_of_nonneg_right (add_le_add l l') zero_le_two),
+    (div_le_div_of_nonneg_right (add_le_add u u') zero_le_two).trans arith.2,
+    Real.le_sqrt_of_sq_le (geom.1.trans (mul_le_mul l l' hp.2 (hp.1.trans l))),
+    Real.sqrt_le_iff.mpr ⟨geom.2.2,
+      (mul_le_mul u u' (hp.2.trans l') (hp.1.trans (l.trans u))).trans geom.2.1⟩⟩
 
 private theorem bound0 :
     2156515647499 / 10 ^ 12 < Real.pi / agm 2 1 ∧
@@ -81,36 +86,16 @@ private theorem bound0 :
           (pair 2 1 0).2 ≤ 1000000000000000000 / 1000000000000000000 := by
     change _ ≤ (2 : ℝ) ∧ (2 : ℝ) ≤ _ ∧ _ ≤ 1 ∧ 1 ≤ _
     norm_num
-  have z1 :
-    1500000000000000000 / 1000000000000000000 ≤ (pair 2 1 1).1 ∧
-      (pair 2 1 1).1 ≤ 1500000000000000000 / 1000000000000000000 ∧
-        1414213562373095048 / 1000000000000000000 ≤ (pair 2 1 1).2 ∧
-          (pair 2 1 1).2 ≤ 1414213562373095049 / 1000000000000000000 :=
-    boxStep z0 (by norm_num) (by norm_num) (by norm_num)
-  have z2 :
-    1457106781186547524 / 1000000000000000000 ≤ (pair 2 1 2).1 ∧
-      (pair 2 1 2).1 ≤ 1457106781186547525 / 1000000000000000000 ∧
-        1456475315121970260 / 1000000000000000000 ≤ (pair 2 1 2).2 ∧
-          (pair 2 1 2).2 ≤ 1456475315121970261 / 1000000000000000000 :=
-    boxStep z1 (by norm_num) (by norm_num) (by norm_num)
-  have z3 :
-    1456791048154258892 / 1000000000000000000 ≤ (pair 2 1 3).1 ∧
-      (pair 2 1 3).1 ≤ 1456791048154258893 / 1000000000000000000 ∧
-        1456791013939554945 / 1000000000000000000 ≤ (pair 2 1 3).2 ∧
-          (pair 2 1 3).2 ≤ 1456791013939554947 / 1000000000000000000 :=
-    boxStep z2 (by norm_num) (by norm_num) (by norm_num)
-  have z4 :
-    1456791031046906918 / 1000000000000000000 ≤ (pair 2 1 4).1 ∧
-      (pair 2 1 4).1 ≤ 1456791031046906920 / 1000000000000000000 ∧
-        1456791031046906818 / 1000000000000000000 ≤ (pair 2 1 4).2 ∧
-          (pair 2 1 4).2 ≤ 1456791031046906820 / 1000000000000000000 :=
-    boxStep z3 (by norm_num) (by norm_num) (by norm_num)
-  have z5 :
-    1456791031046906868 / 1000000000000000000 ≤ (pair 2 1 5).1 ∧
-      (pair 2 1 5).1 ≤ 1456791031046906870 / 1000000000000000000 ∧
-        1456791031046906867 / 1000000000000000000 ≤ (pair 2 1 5).2 ∧
-          (pair 2 1 5).2 ≤ 1456791031046906870 / 1000000000000000000 :=
-    boxStep z4 (by norm_num) (by norm_num) (by norm_num)
+  have z1 := boxStep z0
+    1500000000000000000 1500000000000000000 1414213562373095048 1414213562373095049
+  have z2 := boxStep z1
+    1457106781186547524 1457106781186547525 1456475315121970260 1456475315121970261
+  have z3 := boxStep z2
+    1456791048154258892 1456791048154258893 1456791013939554945 1456791013939554947
+  have z4 := boxStep z3
+    1456791031046906918 1456791031046906920 1456791031046906818 1456791031046906820
+  have z5 := boxStep z4
+    1456791031046906868 1456791031046906870 1456791031046906867 1456791031046906870
   have z := bracket (a := 2) (b := 1) (by positivity) (by norm_num) 5
   have l := z5.2.2.1.trans z.1; have u := z.2.trans z5.2.1;
   have h : 0 < agm 2 1 := lt_of_lt_of_le (by norm_num) l
@@ -130,36 +115,16 @@ private theorem bound1 :
     refine
       ⟨by norm_num, by norm_num, Real.le_sqrt_of_sq_le (by norm_num),
         Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩⟩
-  have z1 :
-    1866025403784438646 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 1).1 ∧
-      (pair 2 (Real.sqrt 3) 1).1 ≤ 1866025403784438647 / 1000000000000000000 ∧
-        1861209718204199197 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 1).2 ∧
-          (pair 2 (Real.sqrt 3) 1).2 ≤ 1861209718204199199 / 1000000000000000000 :=
-    boxStep z0 (by norm_num) (by norm_num) (by norm_num)
-  have z2 :
-    1863617560994318921 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 2).1 ∧
-      (pair 2 (Real.sqrt 3) 2).1 ≤ 1863617560994318923 / 1000000000000000000 ∧
-        1863616005495636451 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 2).2 ∧
-          (pair 2 (Real.sqrt 3) 2).2 ≤ 1863616005495636454 / 1000000000000000000 :=
-    boxStep z1 (by norm_num) (by norm_num) (by norm_num)
-  have z3 :
-    1863616783244977686 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 3).1 ∧
-      (pair 2 (Real.sqrt 3) 3).1 ≤ 1863616783244977689 / 1000000000000000000 ∧
-        1863616783244815395 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 3).2 ∧
-          (pair 2 (Real.sqrt 3) 3).2 ≤ 1863616783244815399 / 1000000000000000000 :=
-    boxStep z2 (by norm_num) (by norm_num) (by norm_num)
-  have z4 :
-    1863616783244896540 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 4).1 ∧
-      (pair 2 (Real.sqrt 3) 4).1 ≤ 1863616783244896544 / 1000000000000000000 ∧
-        1863616783244896540 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 4).2 ∧
-          (pair 2 (Real.sqrt 3) 4).2 ≤ 1863616783244896544 / 1000000000000000000 :=
-    boxStep z3 (by norm_num) (by norm_num) (by norm_num)
-  have z5 :
-    1863616783244896540 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 5).1 ∧
-      (pair 2 (Real.sqrt 3) 5).1 ≤ 1863616783244896544 / 1000000000000000000 ∧
-        1863616783244896540 / 1000000000000000000 ≤ (pair 2 (Real.sqrt 3) 5).2 ∧
-          (pair 2 (Real.sqrt 3) 5).2 ≤ 1863616783244896544 / 1000000000000000000 :=
-    boxStep z4 (by norm_num) (by norm_num) (by norm_num)
+  have z1 := boxStep z0
+    1866025403784438646 1866025403784438647 1861209718204199197 1861209718204199199
+  have z2 := boxStep z1
+    1863617560994318921 1863617560994318923 1863616005495636451 1863616005495636454
+  have z3 := boxStep z2
+    1863616783244977686 1863616783244977689 1863616783244815395 1863616783244815399
+  have z4 := boxStep z3
+    1863616783244896540 1863616783244896544 1863616783244896540 1863616783244896544
+  have z5 := boxStep z4
+    1863616783244896540 1863616783244896544 1863616783244896540 1863616783244896544
   have z :=
     bracket (a := 2) (b := (Real.sqrt 3)) (by positivity)
       (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩) 5
