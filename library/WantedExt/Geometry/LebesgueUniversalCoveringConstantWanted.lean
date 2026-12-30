@@ -22,6 +22,7 @@ public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920Hexago
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantBrassSharifi2005LowerBoundHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantGibbs2018UpperBoundHolds
 
 /-!
 # Lebesgue universal covering constant
@@ -53,6 +54,10 @@ which this module imports.
 Proved and moved to
 `MathlibExt.Geometry.LebesgueUniversalCoveringConstantBrassSharifi2005LowerBoundHolds`:
 `brassSharifi2005LowerBound_holds`.
+
+Proved and moved to
+`MathlibExt.Geometry.LebesgueUniversalCoveringConstantGibbs2018UpperBoundHolds`:
+`gibbs2018UpperBound` (the statement) and `gibbs2018UpperBound_holds` (its proof).
 -/
 
 namespace MathlibExt.Geometry.LebesgueUniversalCoveringConstantWanted
@@ -70,13 +75,6 @@ def bbg2015ApproximateUpperBound : Prop :=
     0.844115297128419059 ≤ b ∧
       b < 0.844115297128419060 ∧
         lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal b
-
-/-- **Statement of Gibbs's upper bound.** This proposition states that the Lebesgue universal
-covering constant, the infimum of the areas of the nonempty convex sets in the Euclidean plane that
-contain a congruent copy of every nonempty convex planar set of diameter $1$, is at most
-$0.8440935944$. -/
-def gibbs2018UpperBound : Prop :=
-  lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal 0.8440935944
 
 /-- **Statement of Elekes's disk-and-triangle lower bound.** This is the proposition that the
 Lebesgue universal covering constant (the infimum of the areas of universal convex covers) is at
@@ -101,13 +99,6 @@ constant (the infimum of the areas of universal convex covers) is at most $b$.
 
 Source: Baez, Bagdasaryan and Gibbs, The Lebesgue universal covering problem (2015). -/
 theorem_wanted bbg2015ApproximateUpperBound_holds : bbg2015ApproximateUpperBound
-
-/-- **Gibbs's upper bound for Lebesgue's covering problem.** The Lebesgue universal covering
-constant, the infimum of the areas of the nonempty convex sets in the Euclidean plane that contain a
-congruent copy of every nonempty convex planar set of diameter $1$, is at most $0.8440935944$.
-
-Source: Gibbs, An Upper Bound for Lebesgue's Covering Problem (2018). -/
-theorem_wanted gibbs2018UpperBound_holds : gibbs2018UpperBound
 
 /-- **Elekes's disk-and-triangle lower bound.** The Lebesgue universal covering constant (the
 infimum of the areas of universal convex covers) is at least $0.8257$.
