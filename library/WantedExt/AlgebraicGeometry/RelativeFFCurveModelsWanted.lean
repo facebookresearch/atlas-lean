@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GlobalFFCurveModels
 public import MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction
 public import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
+public import MathlibExt.AlgebraicGeometry.RelativePeriodCompletion
 public import MathlibExt.AlgebraicGeometry.GlobalUntiltingDivisorModels
 public import MathlibExt.AlgebraicGeometry.AnalyticBundleModifications
 public import MathlibExt.AlgebraicGeometry.UntiltingScalarLift
@@ -24,6 +25,8 @@ reuse the completed generic rational and ringed-gluing primitives.
 No v-stack or B(G) classification is supplied as an input.
 That restriction preserves torsors, `torsorRestriction`, is proved in
 `MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction`.
+`MathlibExt.AlgebraicGeometry.RelativePeriodCompletion` implements the comparison of the
+relative theta-adic completion with the native positive de Rham period ring.
 Source: Fargues--Scholze, arXiv:2102.13459v4, Sections I.2, III.1 and VI.1.
 -/
 
@@ -97,10 +100,6 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 /-- The actual perfectoid diamond comparison fixes the original marked Kan-unit point. -/
 public def_wanted untiltTiltComparison :
     MathlibExt.AlgebraicGeometry.UntiltingCartierModels.TiltComparison p C R T
-
-/-- Compare the actual relative theta-kernel completion to native B_dR-plus at every level. -/
-public def_wanted relativePeriodCompletion (L : ScalarLift p C S T) :
-    MathlibExt.AlgebraicGeometry.MarkedUntiltingPeriodModels.CompletionComparison p C T L
 
 /-- The modification parameter generates the actual first filtration ideal and is regular. -/
 public def_wanted filtrationParameter (L : ScalarLift p C S T) : Parameter p C T L
