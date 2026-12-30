@@ -1,6 +1,6 @@
 # Upper numbering of the ramification groups of a finite Galois extension
 
-Let a finite group $G$ act faithfully by ring automorphisms on a discrete valuation ring $B$ with maximal ideal $\mathfrak{m}_B$, let $G_u$ be the ramification group of $G$ at $\mathfrak{m}_B$ of index $\lceil u \rceil$ for real $u$, $\varphi$ the Herbrand function of $G$ at $\mathfrak{m}_B$ and $\psi$ its inverse, as on [Properties of the Herbrand function](properties-of-the-herbrand-function.md). The **ramification groups in the upper numbering** are
+Let a finite group $G$ act faithfully by ring automorphisms on a discrete valuation ring $B$ with maximal ideal $\mathfrak{m}_B$, let $G_u$ be the ramification group of $G$ at $\mathfrak{m}_B$ of index $\lceil u \rceil$ for real $u$, $\varphi$ the Herbrand function of $G$ at $\mathfrak{m}_B$ and $\psi$ its inverse, as in [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md) and [The inverse Herbrand function `ψ`](herbrand-psi.md). The **ramification groups in the upper numbering** are
 
 $$G^v = G_{\psi(v)}.$$
 

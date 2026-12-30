@@ -12,7 +12,7 @@ and $H$ a closed normal subgroup of $G$ with fixed field $L' = L^H$. Then:
 ## Depends on
 
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md), for $G^v$, $H^w$ and $(G/H)^v$
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\psi_{L'/K}$
+- [The inverse Herbrand function `ψ`](herbrand-psi.md), for $\psi_{L'/K}$
 
 ## Proof depends on
 

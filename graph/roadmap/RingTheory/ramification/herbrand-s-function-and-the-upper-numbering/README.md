@@ -14,7 +14,7 @@ $$\varphi_{L/K}(u) = \int_0^u \frac{dt}{(G_0 : G_t)},$$
 
 where $(G_0 : G_t)$ is read as $(G_{-1} : G_0)^{-1}$ for $t = -1$ and as $1$ for $-1 < t \le 0$, so that
 $\varphi_{L/K}(u) = u$ for $-1 \le u \le 0$. The function $\varphi_{L/K}$ is a continuous, piecewise linear,
-increasing and concave homeomorphism of $[-1, \infty)$ onto itself; write $\psi_{L/K}$ for its inverse. The
+strictly increasing and concave homeomorphism of $[-1, \infty)$ onto itself; write $\psi_{L/K}$ for its inverse. The
 **ramification groups in the upper numbering** are
 
 $$G^v = G_{\psi_{L/K}(v)} \qquad (v \ge -1),$$
@@ -45,9 +45,29 @@ pp. 25–28, and §1.3.4, pp. 28–29; H. Darmon, F. Diamond and R. Taylor, "Fer
 Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–51 of the authors' text at
 [Fermat's Last Theorem](https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf).
 
+**Properties of the Herbrand function.** For the finite extension $L/K$ above, write $\varphi=\varphi_{L/K}$.
+It fixes $-1$ and $0$. The formula (1.40) in
+[The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
+describes its affine pieces on $[m,m+1]$ for integers $m\ge 0$. For the inclusions $G_{i+1}\subseteq G_i$
+and the eventual triviality of $G_i$, see
+[Ramification groups form a decreasing filtration by normal subgroups](../ramification-groups-in-the-lower-numbering/ramification-groups-form-a-decreasing-filtration.md).
+
+The one-sided derivatives on $[-1,+\infty)$ are:
+
+- [The left derivative of `φ`](has-deriv-within-at-herbrand-function-ii.md) at $u>-1$ is $1/(G_0:G_u)$.
+- [The right derivative of `φ`](has-deriv-within-at-herbrand-function-ic.md) at $u\ge -1$ is $1/(G_0:G_u)$
+  off the integers and $1/(G_0:G_{u+1})$ at integers, including $u=-1$.
+
+For uniqueness, see [`φ` is characterized by its right derivative](eq-on-herbrand-function-of-has-deriv-wit.md):
+among continuous piecewise linear functions on $[-1,+\infty)$, only $\varphi$ fixes $-1$ and $0$ and has
+these one-sided derivatives. The inverse on this closed ray is the restriction of $\psi_{L/K}$; see
+[Symm herbrand Homeomorph apply](symm-herbrand-homeomorph-apply.md).
+
+Source: J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+§1.3.3, pp. 26–27, Proposition 1.69; p. 27, after Theorem 1.71.
+
 - [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
 - [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 - [Transitivity of the Herbrand functions](transitivity-of-the-herbrand-functions.md)
 - [Upper numbering of the ramification groups of a finite Galois extension](upper-numbering-of-a-finite-galois-extension.md)

@@ -14,7 +14,7 @@ Fontaine–Ouyang print the right-hand side of (1.60) with $u_{G/G[p]}$; their p
 
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for $v_G$
 - [The Herbrand function of a finite Galois extension of local fields](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for $G_u$
-- [Properties of the Herbrand function](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/properties-of-the-herbrand-function.md), for $\psi_{L/K}$
+- [The inverse Herbrand function `ψ`](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/herbrand-psi.md), for $\psi_{L/K}$
 
 ## Proof depends on
 
