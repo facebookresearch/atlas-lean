@@ -5,6 +5,7 @@ Given an integral inclusion $A\subseteq B$ and a prime $\mathfrak p$ of $A$, inv
 - [Localizing an integral extension with one prime above the base prime](unique-prime-above.md)
 - [A monic equation for a reciprocal](a-monic-equation-for-a-reciprocal.md)
 - [A second prime above the base prime obstructs integrality after localization](two-primes-above.md)
+- [Primes above $(X^2-1)$ for the inclusion of the square-variable polynomial subring](primes-above-x-squared-minus-one.md)
 - [Local integrality for the inclusion of the square-variable polynomial subring](square-subring.md)
 
 ## Related results
