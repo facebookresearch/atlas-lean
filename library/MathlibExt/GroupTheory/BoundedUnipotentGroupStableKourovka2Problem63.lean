@@ -735,4 +735,35 @@ public theorem boundedUnipotentGroupFinitelyStable_holds :
   intro K _ _ V _ _ G m hG
   exact Internal.boundedUnipotentGroupFinitelyStable_of G m hG
 
+/-!
+## Local finite stability
+
+UnsolvedMath record UM-00700133 (`KOU-2.63`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+-/
+
+/-- Kourovka 2.63 (B. I. Plotkin): a group `G` of automorphisms of a vector space over a field of
+characteristic `0` all of whose elements are unipotent with uniformly bounded index
+(`(g - 1)ᵐ = 0` for all `g ∈ G`, `m` fixed) is locally finitely stable: every finitely generated
+subgroup of `G` has a finite stable series. -/
+@[expose] public def boundedUnipotentGroupLocallyFinitelyStable : Prop :=
+  ∀ (K : Type) [Field K] [CharZero K] (V : Type) [AddCommGroup V] [Module K V]
+    (G : Subgroup (V ≃ₗ[K] V)) (m : ℕ), (∀ g ∈ G, ((g : V →ₗ[K] V) - 1) ^ m = 0) →
+      ∀ s : Finset (V ≃ₗ[K] V), (s : Set (V ≃ₗ[K] V)) ⊆ G →
+        HasStableSeries (Subgroup.closure (s : Set (V ≃ₗ[K] V)) : Set (V ≃ₗ[K] V))
+
+/--
+Over a field of characteristic zero, every finitely generated subgroup of a group of linear
+automorphisms with uniformly bounded unipotency index has a finite stable series.
+
+Source: The Kourovka Notebook, 21st issue, Problem 2.63 (not read; unverified).
+Resolution: H. Heineken, Arch. Math. (Basel) 13 (1962), 29-37 (not read; unverified).
+For finite stability of the whole group, E. I. Zel'manov, Math. USSR-Sb. 66 (1990), no. 1,
+159-168 (not read; unverified).
+-/
+public theorem boundedUnipotentGroupLocallyFinitelyStable_holds :
+    boundedUnipotentGroupLocallyFinitelyStable := by
+  intro K _ _ V _ _ G m hG s hs
+  exact boundedUnipotentGroupFinitelyStable_holds K V (Subgroup.closure ↑s) m
+    fun g hg => hG g ((Subgroup.closure_le G).mpr hs hg)
+
 end MathlibExt.GroupTheory.BoundedUnipotentGroupStableKourovka2Problem63Wanted
