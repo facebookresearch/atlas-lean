@@ -24,6 +24,8 @@ import CSLibExt.MachineLearning.Bandit.KernelUCB
 open Finset Matrix Cslib.MachineLearning.GaussianProcessRegression
   Cslib.MachineLearning.Bandit.KernelUCB
 
+attribute [local simp] InfiniteWord.initial
+
 namespace CSLibExtTest.MachineLearning.Bandit.KernelUCB
 
 -- The width from a solution `w` of `(K_t + λ I) w = k_t(y)`.
@@ -55,7 +57,8 @@ theorem one_action {X : Type*} {k : X → X → ℝ} {lam c : ℝ} (hlam : 0 < l
     field_simp
     ring
   · ext i
-    simp only [mulVec, dotProduct, Matrix.add_apply, kernelMatrix, points, of_apply, hk,
+    simp only [mulVec, dotProduct, Matrix.add_apply, kernelMatrix, points, InfiniteWord.initial,
+      InfiniteWord.factor, of_apply, hk,
       Matrix.smul_apply, smul_eq_mul, add_mul, sum_add_distrib, sum_const, card_univ,
       Fintype.card_fin, nsmul_eq_mul, Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul,
       zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
@@ -88,8 +91,9 @@ theorem indicator_kernel {A : Type*} [Fintype A] [DecidableEq A] {lam : ℝ} (hl
     field_simp
     ring
   · ext i
-    simp only [mulVec, dotProduct, Matrix.add_apply, kernelMatrix, points, of_apply, hk,
-      Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, add_mul]
+    simp only [mulVec, dotProduct, Matrix.add_apply, kernelMatrix, points, InfiniteWord.initial,
+      InfiniteWord.factor, zero_add, of_apply, hk, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
+      add_mul]
     rw [sum_add_distrib]
     have h2 : ∑ j : Fin t, (lam * if i = j then (1 : ℝ) else 0) *
         (if x j = a then 1 / (lam + n) else 0) = lam * if x i = a then 1 / (lam + n) else 0 := by

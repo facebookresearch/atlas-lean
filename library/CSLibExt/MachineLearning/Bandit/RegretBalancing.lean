@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.Bandit.KnownModels
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
@@ -59,8 +60,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 0, 1, \dots$. For a learner $i$ and $t \in \mathbb{N}$, $n_i(t)$ is the number of rounds $s < t$
 with $i_s = i$.
 
-Source: introduced here as notation. -/
-def count (I : ℕ → ι) (i : ι) (t : ℕ) : ℕ := ((range t).filter (I · = i)).card
+Source: notation for `KnownModels.plays`. -/
+abbrev count (I : ℕ → ι) (i : ι) (t : ℕ) : ℕ := KnownModels.plays I t i
 
 /-- **Total reward of the first plays of a learner.** Let $\rho_i(k)$ be the real reward of the
 $(k+1)$-th play of learner $i$. The total reward of the first $n$ plays of $i$ is $S_i(n) = \sum_{k
@@ -126,19 +127,20 @@ def IsRun (d : ι → ℝ) (c : ℝ) (ρ : ι → ℕ → ℝ) (I : ℕ → ι) 
 /-! ### Elementary facts -/
 
 omit [Fintype ι] in
-private theorem count_zero (I : ℕ → ι) (i : ι) : count I i 0 = 0 := by simp [count]
+private theorem count_zero (I : ℕ → ι) (i : ι) : count I i 0 = 0 := by
+  simp [count, KnownModels.plays]
 
 omit [Fintype ι] in
 private theorem count_succ (I : ℕ → ι) (i : ι) (t : ℕ) :
     count I i (t + 1) = count I i t + if I t = i then 1 else 0 := by
-  simp only [count, range_add_one, filter_insert]
+  simp only [count, KnownModels.plays, range_add_one, filter_insert]
   split_ifs with h
   · rw [card_insert_of_notMem (by simp)]
   · rfl
 
 omit [Fintype ι] in
 private theorem count_le (I : ℕ → ι) (i : ι) (t : ℕ) : count I i t ≤ t := by
-  simpa [count] using card_filter_le (range t) (I · = i)
+  simpa [count, KnownModels.plays] using card_filter_le (range t) (I · = i)
 
 omit [Fintype ι] in
 private theorem count_mono (I : ℕ → ι) (i : ι) {t u : ℕ} (h : t ≤ u) :
@@ -258,13 +260,13 @@ omit [Fintype ι] in
 private theorem exists_last_play (I : ℕ → ι) (i : ι) {T : ℕ} (h : 1 ≤ count I i T) :
     ∃ s < T, I s = i ∧ count I i T = count I i s + 1 := by
   have hne : ((range T).filter (I · = i)).Nonempty := by
-    rw [← card_pos]; simpa [count] using h
+    rw [← card_pos]; simpa [count, KnownModels.plays] using h
   set s := ((range T).filter (I · = i)).max' hne
   have hs : s ∈ (range T).filter (I · = i) := max'_mem _ hne
   rw [mem_filter, mem_range] at hs
   refine ⟨s, hs.1, hs.2, ?_⟩
   rw [← show count I i (s + 1) = count I i s + 1 by simp only [count_succ, hs.2, ↓reduceIte]]
-  simp only [count]
+  simp only [count, KnownModels.plays]
   congr 1
   ext x
   simp only [mem_filter, mem_range]

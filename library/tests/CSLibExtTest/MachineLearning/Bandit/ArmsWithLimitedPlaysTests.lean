@@ -20,21 +20,17 @@ at least $2n/3 - 1/3$. For $L = 1$ the rate is the mean $1/2$. For rewards unifo
 rate is $2/3$ for $L = 4$. No play earns nothing: the total of $0$ plays is $0$.
 -/
 
-@[expose] public section
-
 namespace CSLibExtTest.MachineLearning.Bandit.ArmsWithLimitedPlays
 
 open MeasureTheory ProbabilityTheory Cslib.MachineLearning.Bandit.ArmsWithLimitedPlays
 open scoped ENNReal
 
 -- The law of a reward that is `0` or `1` with probability one half each.
-@[nolint docBlame]
-noncomputable def coin : Measure ℝ :=
+private noncomputable def coin : Measure ℝ :=
   (2⁻¹ : ℝ≥0∞) • Measure.dirac 0 + (2⁻¹ : ℝ≥0∞) • Measure.dirac 1
 
 -- The law of the coin is a probability measure.
-@[nolint docBlame]
-instance coin.instIsProbabilityMeasure : IsProbabilityMeasure coin :=
+local instance coin.instIsProbabilityMeasure : IsProbabilityMeasure coin :=
   ⟨by simp [coin, ENNReal.inv_two_add_inv_two]⟩
 
 -- Every function is integrable for the coin.

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.GaussianProcessMarginalLikelihood
+public import MathlibExt.Combinatorics.InfiniteWord.Factor
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -66,14 +67,16 @@ namespace Cslib.MachineLearning.Bandit.KernelUCB
 
 open Finset Matrix Cslib.MachineLearning.GaussianProcessRegression
 
+attribute [local simp] InfiniteWord.initial
+
 variable {X : Type*}
 
 /-- **The first points of a sequence.** For a set $X$, points $x_0, x_1, \dots$ of $X$ and a natural
 number $t$, the first $t$ points are the family $(x_j)_{j < t}$, indexed by $\{0, \dots, t - 1\}$;
 it is empty for $t = 0$.
 
-Source: introduced here as notation. -/
-def points (x : ℕ → X) (t : ℕ) : Fin t → X := fun j => x j
+Source: notation for `InfiniteWord.initial`. -/
+abbrev points (x : ℕ → X) (t : ℕ) : Fin t → X := InfiniteWord.initial x t
 
 /-- **Width of an action after the first points.** Let $X$ be a set, $k : X \times X \to
 \mathbb{R}$, $\lambda$ a real, and $x_0, x_1, \dots$ points of $X$. With $K_t = (k(x_i, x_j))_{i, j

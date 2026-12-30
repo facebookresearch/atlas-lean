@@ -30,13 +30,13 @@ namespace CSLibExtTest.Algorithms.Lean.MDP.BernsteinBonusMonotone
 open Finset Cslib.Algorithms.Lean.MarkovDecision
 
 /-- The weights `(1/2, 1/2)` on two points. -/
-noncomputable def half : Fin 2 → ℝ := fun _ ↦ 1 / 2
+private noncomputable def half : Fin 2 → ℝ := fun _ ↦ 1 / 2
 
 /-- The function `(0, 1)`. -/
 def v₀ : Fin 2 → ℝ := ![0, 1]
 
 /-- The function `(1, 1)`. -/
-def w₀ : Fin 2 → ℝ := ![1, 1]
+private def w₀ : Fin 2 → ℝ := ![1, 1]
 
 theorem sqrt_var_v₀ : √(∑ s, half s * v₀ s ^ 2 - (∑ s, half s * v₀ s) ^ 2) = 1 / 2 := by
   rw [show ∑ s, half s * v₀ s ^ 2 - (∑ s, half s * v₀ s) ^ 2 = (1 / 2) ^ 2 by

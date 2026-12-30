@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.PreferenceGames.CopiesOfAnswers
 public import CSLibExt.MachineLearning.PreferenceGames.UnregularizedGame
 import MathlibExt.Probability.FiniteProbability
 import MathlibExt.Probability.ProbabilityMassFunction.Expectation
@@ -45,13 +46,14 @@ A probability on some of the answers is a von Neumann winner among all of them w
 these and beats or ties every other answer: so answers that a winner does not use can be removed,
 and answers that it beats or ties can be added, and it stays a winner. A ranking by mean win rates
 depends on the whole pool of answers: adding an answer that loses to every other one can change
-which answer is first. When $P(y, y') + P(y', y) = 1$, the Bradley–Terry model fitted to these
-preferences under a policy $\pi$ gives every answer of the support of $\pi$ the probability of being
-preferred to $\pi$ that $P$ gives it: R. Munos et al., *Nash Learning from Human Feedback*, ICML
-2024 (arXiv:2312.00886v4), Appendix B, Proposition 2, p. 15 (not read; unverified). For the uniform
-law $\pi$ it is the mean win rate, the score studied here. Nothing is claimed on the game with a
-penalty of relative entropy to a reference: when $P(y, y') + P(y', y) = 1$, the penalty is positive
-and the reference charges every answer, its equilibrium charges every answer.
+which answer is first. When a finite population Bradley–Terry fit exists and $P$ is complementary,
+that is, $P(y, y') + P(y', y) = 1$, the Bradley–Terry model fitted to these preferences under a
+policy $\pi$ gives every answer of the support of $\pi$ the probability of being preferred to $\pi$
+that $P$ gives it: R. Munos et al., *Nash Learning from Human Feedback*, ICML 2024
+(arXiv:2312.00886v4), Appendix B, Proposition 2, p. 15 (not read; unverified). For the uniform law
+$\pi$ it is the mean win rate, the score studied here. Nothing is claimed on the game with a penalty
+of relative entropy to a reference: when $P(y, y') + P(y', y) = 1$, the penalty is positive and the
+reference charges every answer, its equilibrium charges every answer.
 
 ## Implementation notes
 
@@ -90,9 +92,10 @@ is by $0$, with $u/0 = 0$.
 
 Source: the probability $P(y \succ \pi') = \sum_{y'} \pi'(y')\, P(y, y')$ that an answer $y$ is
 preferred to a policy $\pi'$, of R. Munos et al., *Nash Learning from Human Feedback*, ICML 2024
-(arXiv:2312.00886v4), Section 3, p. 3 (not read; unverified), at the uniform law $\pi'$ on $Y$. -/
-noncomputable def meanWinRate (P : Y → Y → ℝ) (y : Y) : ℝ :=
-  (∑ y', P y y') / Fintype.card Y
+(arXiv:2312.00886v4), Section 3, p. 3 (not read; unverified), at the uniform law $\pi'$ on $Y$. It
+is the mean win rate of a text when every text is its own meaning. -/
+noncomputable abbrev meanWinRate (P : Y → Y → ℝ) (y : Y) : ℝ :=
+  CopiesOfAnswers.meanWinRate P id y
 
 omit [Fintype Y] in
 -- The law on `Y` of a law on a set of answers, at an answer of the set.
@@ -145,15 +148,15 @@ private theorem eq_zero_of_strict {P : Y → Y → ℝ} (hP : ∀ y y', P y y' +
     by_cases hy : y' ∈ S
     · exact isVonNeumannWinner_iff_forall_pure.1 hσ ⟨y', hy⟩
     · exact (hstrict y' hy).le
-  have hpref : preference P (σ.map Subtype.val) ρ =
+  have hpref : Unregularized.preference P (σ.map Subtype.val) ρ =
       ∑ y', (ρ y').toReal * ∑ a : S, (σ a).toReal * P a y' := by
-    unfold preference
+    unfold Unregularized.preference
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun y' _ => ?_
     rw [sum_map_val σ (fun y => (ρ y').toReal * P y y')]
     exact Finset.sum_congr rfl fun a _ => by ring
-  have hgt : 1 / 2 < preference P (σ.map Subtype.val) ρ := by
+  have hgt : 1 / 2 < Unregularized.preference P (σ.map Subtype.val) ρ := by
     rw [hpref]
     calc (1 / 2 : ℝ) = ∑ y', (ρ y').toReal * (1 / 2) := by
           rw [← Finset.sum_mul, sum_toReal_eq_one, one_mul]
@@ -162,7 +165,7 @@ private theorem eq_zero_of_strict {P : Y → Y → ℝ} (hP : ∀ y y', P y y' +
           ⟨z, Finset.mem_univ _, mul_lt_mul_of_pos_left (hstrict z hz)
             (ENNReal.toReal_pos hρz (ρ.apply_ne_top z))⟩
   have h1 := hρ (σ.map Subtype.val)
-  have h2 := preference_add_preference_swap hP (σ.map Subtype.val) ρ
+  have h2 := Unregularized.preference_add_preference_swap hP (σ.map Subtype.val) ρ
   linarith
 
 omit [Fintype Y] in
@@ -270,11 +273,14 @@ theorem meanWinRate_changes {P : Fin 3 → Fin 3 → ℝ} (hP : ∀ y y', P y y'
   have hcard : Fintype.card ({0, 1} : Finset (Fin 3)) = 2 := by
     rw [Fintype.card_coe]; rfl
   refine ⟨h20, h21, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [meanWinRate, hS, hcard, hd, hab]; norm_num
-  · simp only [meanWinRate, hS, hcard, hd, h10]; norm_num
-  · simp only [meanWinRate, Fin.sum_univ_three, Fintype.card_fin, hd, hab, hac]; norm_num
-  · simp only [meanWinRate, Fin.sum_univ_three, Fintype.card_fin, hd, h10, hbc]; norm_num
-  · simp only [meanWinRate, Fin.sum_univ_three, Fintype.card_fin, hd, h20, h21]; norm_num
+  · simp only [meanWinRate, CopiesOfAnswers.meanWinRate, id_eq, hS, hcard, hd, hab]; norm_num
+  · simp only [meanWinRate, CopiesOfAnswers.meanWinRate, id_eq, hS, hcard, hd, h10]; norm_num
+  · simp only [meanWinRate, CopiesOfAnswers.meanWinRate, id_eq, Fin.sum_univ_three,
+      Fintype.card_fin, hd, hab, hac]; norm_num
+  · simp only [meanWinRate, CopiesOfAnswers.meanWinRate, id_eq, Fin.sum_univ_three,
+      Fintype.card_fin, hd, h10, hbc]; norm_num
+  · simp only [meanWinRate, CopiesOfAnswers.meanWinRate, id_eq, Fin.sum_univ_three,
+      Fintype.card_fin, hd, h20, h21]; norm_num
   · intro π
     refine isVonNeumannWinner_iff_eq_pure (P := fun a b : ({0, 1} : Finset (Fin 3)) => P a b)
       (fun a b => hP a b) fun y' hy' => ?_

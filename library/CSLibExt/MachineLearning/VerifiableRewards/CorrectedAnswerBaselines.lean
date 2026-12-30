@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.VerifiableRewards.LeaveOneOutBaseline
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Baselines for corrected answers
@@ -102,8 +103,8 @@ noncomputable def estimate {N : ℕ} (π : Y → ℝ) (μ : Z → Y → ℝ) (r 
 /-- **Mean of the first reward.** For a finite set $Z$, real weights $q(z)$ and a reward $r^0(z)$,
 $m_0 = \sum_z q(z)\, r^0(z)$, the mean of the first reward when $q$ is a probability law.
 
-Source: introduced here as notation. -/
-def meanFirst (q : Z → ℝ) (r₀ : Z → ℝ) : ℝ := ∑ z, q z * r₀ z
+Source: notation for the dot product `dotProduct`. -/
+abbrev meanFirst (q : Z → ℝ) (r₀ : Z → ℝ) : ℝ := dotProduct q r₀
 
 /-- **Mean of the second reward.** Let $Z$ and $Y$ be finite sets, $q(z)$ real weights on $Z$ and,
 for each $z$, real weights $\mu(y \mid z)$ on $Y$; when they are probability weights, $z$ is the

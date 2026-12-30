@@ -20,15 +20,13 @@ public import CSLibExt.MachineLearning.SeveralTeachers
   probability `0`, the mixture does not.
 -/
 
-public section
-
 namespace CSLibExtTest.MachineLearning.SeveralTeachersTests
 
 open MeasureTheory InformationTheory Cslib.MachineLearning.SeveralTeachers
 open scoped ENNReal
 
 /-- A distribution on two answers with probabilities `a` and `1 - a`. -/
-noncomputable def two (a : ℝ) (h0 : 0 ≤ a) (h1 : a ≤ 1) : PMF (Fin 2) :=
+private noncomputable def two (a : ℝ) (h0 : 0 ≤ a) (h1 : a ≤ 1) : PMF (Fin 2) :=
   PMF.ofFintype (fun y ↦ ENNReal.ofReal (![a, 1 - a] y)) (by
     rw [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
       ← ENNReal.ofReal_add h0 (by linarith)]
@@ -44,7 +42,7 @@ theorem two_toReal (a : ℝ) (h0 : 0 ≤ a) (h1 : a ≤ 1) (y : Fin 2) :
     linarith
 
 /-- Equal weights on two teachers. -/
-noncomputable def half : PMF (Fin 2) := two (1 / 2) (by norm_num) (by norm_num)
+private noncomputable def half : PMF (Fin 2) := two (1 / 2) (by norm_num) (by norm_num)
 
 -- The weights of `half` are `1/2`.
 theorem half_toReal (i : Fin 2) : (half i).toReal = 1 / 2 := by
