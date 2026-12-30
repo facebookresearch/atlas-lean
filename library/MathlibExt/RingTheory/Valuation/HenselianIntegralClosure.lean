@@ -33,10 +33,9 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 
-import Mathlib.RingTheory.Idempotents
 import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.Valuation.LocalSubring
-import MathlibExt.RingTheory.Henselian.IdempotentLifting
+import MathlibExt.AlgebraicGeometry.ProEtaleVanishing.IdempotentNbhd
 
 @[expose] public section
 
@@ -49,105 +48,17 @@ namespace S17Hens
 private theorem isLocalRing_of_isDomain_of_moduleFinite
     {R : Type u} [CommRing R] [HenselianLocalRing R]
     {S : Type v} [CommRing S] [IsDomain S] [Algebra R S] [Module.Finite R S] : IsLocalRing S := by
-  classical
-  by_contra hS
-
-  have h1 : ∃ a : S, ¬ IsUnit a ∧ ¬ IsUnit (1 - a) := by
-    by_contra h
-    push Not at h
-    exact hS (IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun a => by
-      by_cases ha : IsUnit a
-      · exact Or.inl ha
-      · exact Or.inr (h a ha))
-  obtain ⟨a, ha, ha'⟩ := h1
-  obtain ⟨m₁, hm₁, ham₁⟩ := exists_max_ideal_of_mem_nonunits ha
-  obtain ⟨m₂, hm₂, ham₂⟩ := exists_max_ideal_of_mem_nonunits ha'
-  have hne : m₁ ≠ m₂ := by
-    intro h
-    subst h
-    have : (1 : S) ∈ m₁ := by
-      have := m₁.add_mem ham₁ ham₂
-      rwa [add_sub_cancel] at this
-    exact hm₁.ne_top ((Ideal.eq_top_iff_one _).mpr this)
-
-  set J : Ideal S := (IsLocalRing.maximalIdeal R).map (algebraMap R S) with hJ
-  have hJle : ∀ m : Ideal S, m.IsMaximal → J ≤ m := by
-    intro m hm
-    rw [hJ, Ideal.map_le_iff_le_comap]
-    haveI := hm
-    have hmax : (m.comap (algebraMap R S)).IsMaximal :=
-      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m
-    rw [IsLocalRing.eq_maximalIdeal hmax]
-
-  have : IsArtinianRing (S ⧸ J) := by
-    let := Ideal.Quotient.field (IsLocalRing.maximalIdeal R)
-    have : Module.Finite (R ⧸ IsLocalRing.maximalIdeal R) (S ⧸ J) :=
-      .of_restrictScalars_finite R _ _
-    exact .of_finite (R ⧸ IsLocalRing.maximalIdeal R) _
-  have hsurj : Function.Surjective (Ideal.Quotient.mk J) := Ideal.Quotient.mk_surjective
-  have hmaxq : ∀ m : Ideal S, m.IsMaximal → (m.map (Ideal.Quotient.mk J)).IsMaximal := by
-    intro m hm
-    rcases Ideal.map_eq_top_or_isMaximal_of_surjective _ hsurj hm with h | h
-    · exfalso
-      have h2 := Ideal.comap_map_mk (hJle m hm)
-      rw [h, Ideal.comap_top] at h2
-      exact hm.ne_top h2.symm
-    · exact h
-  let M₁ : MaximalSpectrum (S ⧸ J) := ⟨m₁.map (Ideal.Quotient.mk J), hmaxq m₁ hm₁⟩
-  let M₂ : MaximalSpectrum (S ⧸ J) := ⟨m₂.map (Ideal.Quotient.mk J), hmaxq m₂ hm₂⟩
-  have hM : M₁ ≠ M₂ := by
-    intro h
-    apply hne
-    have h2 : m₁.map (Ideal.Quotient.mk J) = m₂.map (Ideal.Quotient.mk J) :=
-      congrArg MaximalSpectrum.asIdeal h
-    rw [← Ideal.comap_map_mk (hJle m₁ hm₁), h2, Ideal.comap_map_mk (hJle m₂ hm₂)]
-
-  let π := IsArtinianRing.quotNilradicalEquivPi (S ⧸ J)
-  let f₀ : ∀ I : MaximalSpectrum (S ⧸ J), (S ⧸ J) ⧸ I.asIdeal := Pi.single M₁ 1
-  have hf₀ : IsIdempotentElem f₀ := by
-    show f₀ * f₀ = f₀
-    ext I
-    by_cases hI : I = M₁
-    · subst hI; simp [f₀]
-    · simp [f₀, hI]
-  have hf₀0 : f₀ ≠ 0 := by
-    intro h
-    have := congrFun h M₁
-    simp [f₀] at this
-    exact M₁.isMaximal.ne_top (Ideal.Quotient.zero_eq_one_iff.mp this.symm)
-  have hf₀1 : f₀ ≠ 1 := by
-    intro h
-    have := congrFun h M₂
-    have h0 : f₀ M₂ = 0 := Pi.single_eq_of_ne hM.symm _
-    rw [h0, Pi.one_apply] at this
-    exact M₂.isMaximal.ne_top (Ideal.Quotient.zero_eq_one_iff.mp this)
-  let ē₀ := π.symm f₀
-  have hē₀ : IsIdempotentElem ē₀ := by
-    show π.symm f₀ * π.symm f₀ = π.symm f₀
-    rw [← map_mul, hf₀.eq]
-
-  have hnil : ∀ y ∈ RingHom.ker (Ideal.Quotient.mk (nilradical (S ⧸ J))), IsNilpotent y := by
-    intro y hy
-    rw [Ideal.mk_ker] at hy
-    exact hy
-  obtain ⟨ē, hē, hēē₀⟩ := exists_isIdempotentElem_eq_of_ker_isNilpotent
-    (Ideal.Quotient.mk (nilradical (S ⧸ J))) hnil ē₀
-    (Ideal.Quotient.mk_surjective ē₀) hē₀
-
-  obtain ⟨e, ⟨he, hemk⟩, -⟩ :=
-    HenselianLocalRing.existsUnique_isIdempotentElem_mk_eq_of_moduleFinite ē hē
-
-  rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with h0 | h1
-  · apply hf₀0
-    have : ē = 0 := by rw [← hemk, h0, map_zero]
-    have : ē₀ = 0 := by rw [← hēē₀, this, map_zero]
-    have : f₀ = π 0 := by rw [← this]; exact (π.apply_symm_apply f₀).symm
-    rw [this, map_zero]
-  · apply hf₀1
-    have : ē = 1 := by rw [← hemk, h1, map_one]
-    have : ē₀ = 1 := by rw [← hēē₀, this, map_one]
-    have : f₀ = π 1 := by rw [← this]; exact (π.apply_symm_apply f₀).symm
-    rw [this, map_one]
+  have : Algebra.IsIntegral R S := .of_finite R S
+  obtain ⟨M, hM⟩ := Ideal.exists_maximal S
+  refine .of_unique_max_ideal ⟨M, hM, fun N hN => ?_⟩
+  by_contra hne
+  obtain ⟨s, hsN, hsM⟩ :=
+    IsConcreteLE.not_le_iff_exists.mp fun h => hne (hN.eq_of_le hM.ne_top h)
+  obtain ⟨e, b, he, heM, hsb⟩ :=
+    MathlibExt.AlgebraicGeometry.ProEtaleVanishing.exists_mul_eq_isIdempotentElem R M s hsM
+  rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with rfl | rfl
+  · exact heM M.zero_mem
+  · exact hN.ne_top (N.eq_top_of_isUnit_mem hsN (.of_mul_eq_one b hsb))
 
 end S17Hens
 
