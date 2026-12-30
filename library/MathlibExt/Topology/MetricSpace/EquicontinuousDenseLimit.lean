@@ -49,52 +49,17 @@ theorem exists_continuous_tendsto_of_dense
       Continuous φ ∧
       (∀ x, Tendsto (fun n => F n x) atTop (𝓝 (φ x))) ∧
       (∀ a : A, φ a = g a) := by
-  replace hF : ∀ x : X, ∀ ε : ℝ, ε > 0 →
-      ∃ δ : ℝ, δ > 0 ∧ ∀ n y, δ > dist y x → ε > dist (F n y) (F n x) := fun x ε hε => by
-    obtain ⟨δ, hδ, h⟩ := Metric.equicontinuousAt_iff.mp (hF x) ε hε
-    exact ⟨δ, hδ, fun n y hy => by rw [dist_comm]; exact h y hy n⟩
-  have hcauchy : ∀ x, CauchySeq (fun n => F n x) := by
-    intro x
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨δ, hδ, hclose⟩ := hF x (ε / 4) (by positivity)
+  have hcauchy (x : X) : CauchySeq (F · x) := by
+    refine Metric.cauchySeq_iff.mpr fun ε hε => ?_
+    obtain ⟨δ, hδ, hclose⟩ := Metric.equicontinuousAt_iff.mp (hF x) (ε / 3) (by positivity)
     obtain ⟨a, ha, hxa⟩ := hA.exists_dist_lt x hδ
-    have ha_cauchy : CauchySeq (fun n => F n a) := (hconv ⟨a, ha⟩).cauchySeq
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp ha_cauchy (ε / 4) (by positivity)
-    refine ⟨N, ?_⟩
-    intro m hm n hn
-    have hma : ε / 4 > dist (F m x) (F m a) := by
-      rw [dist_comm]
-      exact hclose m a (by simpa [dist_comm] using hxa)
-    have hna : ε / 4 > dist (F n a) (F n x) :=
-      hclose n a (by simpa [dist_comm] using hxa)
-    apply lt_of_le_of_lt
-    · calc
-        dist (F m x) (F n x) ≤
-            dist (F m x) (F m a) + dist (F m a) (F n x) := dist_triangle _ _ _
-        _ ≤ dist (F m x) (F m a) +
-            (dist (F m a) (F n a) + dist (F n a) (F n x)) := by
-              gcongr
-              exact dist_triangle _ _ _
-        _ = dist (F m x) (F m a) + dist (F m a) (F n a) +
-            dist (F n a) (F n x) := by ring
-    · have hmn := hN m hm n hn
-      linarith
+    rw [dist_comm] at hxa
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp (hconv ⟨a, ha⟩).cauchySeq (ε / 3) (by positivity)
+    refine ⟨N, fun m hm n hn => ?_⟩
+    linarith [dist_triangle4_right (F m x) (F n x) (F m a) (F n a), hclose a hxa m,
+      hclose a hxa n, hN m hm n hn]
   choose φ hφ using fun x => cauchySeq_tendsto_of_complete (hcauchy x)
-  refine ⟨φ, ?_, hφ, ?_⟩
-  · rw [Metric.continuous_iff]
-    intro x ε hε
-    obtain ⟨δ, hδ, hclose⟩ := hF x (ε / 2) (by positivity)
-    refine ⟨δ, hδ, ?_⟩
-    intro y hy
-    have hdist : Tendsto (fun n => dist (F n y) (F n x)) atTop
-        (𝓝 (dist (φ y) (φ x))) := (hφ y).dist (hφ x)
-    have hle : dist (φ y) (φ x) ≤ ε / 2 := by
-      apply le_of_tendsto hdist
-      filter_upwards with n
-      exact le_of_lt (hclose n y hy)
-    linarith
-  · intro a
-    exact tendsto_nhds_unique (hφ a) (hconv a)
+  exact ⟨φ, (tendsto_pi_nhds.mpr hφ).continuous_of_equicontinuous hF, hφ,
+    fun a => tendsto_nhds_unique (hφ a) (hconv a)⟩
 
 end Equicontinuous
