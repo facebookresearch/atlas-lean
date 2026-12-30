@@ -235,6 +235,18 @@ theorem card_strictSurjections_succ_eq_sum_minimal (s : Finset β) (z : ℕ) :
     · obtain ⟨x, hx⟩ := hsurj 0
       exact ⟨x.1, (mem_fibre_iff σ 0 x).2 hx⟩
 
+/-- Reversing the ranks pairs each strict surjection with one on the dual preorder. -/
+private theorem card_strictSurjections_dual (α : Type*) [fin : Fintype α] [ord : Preorder α]
+    (z : ℕ) : #(strictSurjections αᵒᵈ z) = #(strictSurjections α z) := by
+  refine card_bij' (fun σ _ => Fin.rev ∘ σ) (fun σ _ => Fin.rev ∘ σ) ?_ ?_
+    (fun σ _ => funext fun x => Fin.rev_involutive (σ x))
+    (fun σ _ => funext fun x => Fin.rev_involutive (σ x))
+  all_goals
+    intro σ hσ
+    obtain ⟨hs, hm⟩ := (mem_strictSurjections _ σ).1 hσ
+    exact (mem_strictSurjections _ _).2
+      ⟨Fin.rev_surjective.comp hs, Fin.rev_strictAnti.comp hm.dual_left⟩
+
 /-- **Peeling the elements of top rank.** Let $s$ be a finite subset of a partially ordered set
 and $z$ a natural number. The strictly monotone surjections $s \to \{0, 1, \dots, z\}$ correspond
 to the pairs of a nonempty set $E$ of maximal elements of $s$ (the elements of rank $z$) and a
@@ -245,78 +257,9 @@ theorem card_strictSurjections_succ_eq_sum_maximal (s : Finset β) (z : ℕ) :
     #(strictSurjections s (z + 1)) =
       ∑ E ∈ (maximalElements s).powerset with E.Nonempty,
         #(strictSurjections (s \ E : Finset β) z) := by
-  classical
-  rw [card_eq_sum_card_fiberwise (f := fun σ => fibre σ (Fin.last z))]
-  · refine sum_congr rfl fun E hE => ?_
-    rw [mem_filter, mem_powerset] at hE
-    obtain ⟨hEmax, hEne⟩ := hE
-    have hEs : E ⊆ s := hEmax.trans (maximalElements_subset s)
-    refine card_bij'
-      (fun σ hσ x => (σ ⟨x.1, (mem_sdiff.1 x.2).1⟩).castPred (by
-        intro h0
-        have h1 := (mem_fibre_iff σ _ ⟨x.1, (mem_sdiff.1 x.2).1⟩).2 h0
-        rw [(mem_filter.1 hσ).2] at h1
-        exact (mem_sdiff.1 x.2).2 h1))
-      (fun g _ x => if h : x.1 ∈ E then Fin.last z
-        else (g ⟨x.1, mem_sdiff.2 ⟨x.2, h⟩⟩).castSucc)
-      ?_ ?_ ?_ ?_
-    · intro σ hσ
-      obtain ⟨⟨hsurj, hmono⟩, hfib⟩ := (mem_filter.1 hσ).imp_left (mem_strictSurjections _ σ).1
-      rw [mem_strictSurjections]
-      refine ⟨fun k => ?_, fun x y hxy => ?_⟩
-      · obtain ⟨x, hx⟩ := hsurj k.castSucc
-        have hxE : (x : β) ∉ E := by
-          rw [← hfib, mem_fibre_iff, hx]
-          exact Fin.castSucc_ne_last k
-        refine ⟨⟨x.1, mem_sdiff.2 ⟨x.2, hxE⟩⟩, ?_⟩
-        simp [hx]
-      · exact Fin.castPred_lt_castPred_iff.2
-          (hmono (show (⟨x.1, _⟩ : s) < ⟨y.1, _⟩ from hxy))
-    · intro g hg
-      obtain ⟨hsurj, hmono⟩ := (mem_strictSurjections _ g).1 hg
-      refine mem_filter.2 ⟨(mem_strictSurjections _ _).2 ⟨fun k => ?_, fun x y hxy => ?_⟩, ?_⟩
-      · refine Fin.lastCases ?_ (fun k => ?_) k
-        · obtain ⟨e, he⟩ := hEne
-          exact ⟨⟨e, hEs he⟩, by simp [he]⟩
-        · obtain ⟨x, hx⟩ := hsurj k
-          refine ⟨⟨x.1, (mem_sdiff.1 x.2).1⟩, ?_⟩
-          simp [(mem_sdiff.1 x.2).2, hx]
-      · by_cases hx : x.1 ∈ E
-        · have hxMax := ((mem_maximalElements s x.1).1 (hEmax hx)).2 y.1 y.2 hxy.le
-          exact absurd (Subtype.ext hxMax).symm hxy.ne
-        · by_cases hy : y.1 ∈ E
-          · simp [hx, hy, Fin.castSucc_lt_last]
-          · simp only [hx, hy, dite_false, Fin.castSucc_lt_castSucc_iff]
-            exact hmono (show (⟨x.1, _⟩ : (s \ E : Finset β)) < ⟨y.1, _⟩ from hxy)
-      · ext x
-        rw [mem_fibre]
-        constructor
-        · rintro ⟨hx, h⟩
-          by_contra hxE
-          simp [hxE] at h
-        · intro hxE
-          exact ⟨hEs hxE, by simp [hxE]⟩
-    · intro σ hσ
-      funext x
-      by_cases hx : x.1 ∈ E
-      · rw [← (mem_filter.1 hσ).2, mem_fibre_iff] at hx
-        simp [hx]
-      · simp [hx]
-    · intro g hg
-      funext x
-      simp [(mem_sdiff.1 x.2).2]
-  · intro σ hσ
-    obtain ⟨hsurj, hmono⟩ := (mem_strictSurjections _ σ).1 hσ
-    refine mem_filter.2 ⟨mem_powerset.2 fun x hx => ?_, ?_⟩
-    · obtain ⟨hxs, hx0⟩ := (mem_fibre σ _ x).1 hx
-      refine (mem_maximalElements s x).2 ⟨hxs, fun y hy hxy => ?_⟩
-      by_contra hne
-      have := hmono (show (⟨x, hxs⟩ : s) < ⟨y, hy⟩ from
-        lt_of_le_of_ne hxy fun h => hne (congrArg Subtype.val h).symm)
-      rw [hx0] at this
-      exact absurd this (not_lt.2 (Fin.le_last _))
-    · obtain ⟨x, hx⟩ := hsurj (Fin.last z)
-      exact ⟨x.1, (mem_fibre_iff σ _ x).2 hx⟩
+  rw [← card_strictSurjections_dual s]
+  refine (card_strictSurjections_succ_eq_sum_minimal (β := βᵒᵈ) s z).trans ?_
+  exact sum_congr rfl fun E _ => card_strictSurjections_dual (s \ E : Finset β) z
 
 /-- **Sums over nonempty subsets that see only singletons.** Let $A$ be a finite set, $M$ an
 additive commutative monoid and $f$ a function from the finite subsets of $A$ to $M$ that vanishes
