@@ -15,6 +15,7 @@ public import PhyslibExt.Units.EngineeringFrames
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -101,10 +102,11 @@ collision (`√(x² + y²) > 0`), position derivatives the velocity components a
 derivatives the Newtonian central acceleration `-μ (x, y) / √(x² + y²)³`, for a gravitational
 parameter `μ > 0` (`IsPlanarKeplerArc`). The Physlib arcs take any real `μ`; here `μ = 0`, which
 admits a body at rest, and a repulsive `μ < 0` are excluded. These are premises: this module
-constructs no trajectory and proves no planar conservation law.
+constructs no trajectory. From them alone, `IsPlanarKeplerArc.energy_angularMomentum_const`
+proves that the planar specific energy and signed angular momentum are constant on the arc.
 That Physlib module states the conservation of its planar energy `vx² + vy² - 2 μ / √(x² + y²)`,
 twice the specific energy, and of its signed angular momentum `x vy - y vx` as equalities of their
-values at `t₀` and `t₁`; here those two endpoint equalities are hypotheses, in that
+values at `t₀` and `t₁`; in section K those two endpoint equalities are hypotheses, in that
 normalization. That Physlib module is not part of the Physlib version this repository depends on.
 
 The planar state embeds by the passive frame map `Q (x, y, 0)` of `spatialState`, `Q ∈ SO(3)`:
@@ -158,6 +160,8 @@ Each result assumes only the hypotheses its proof uses.
   component.
 - `OrbitalPorts.IsPlanarKeplerArc.hasDerivAt_spatialVelocity`: the inverse-square law for the
   embedded arc.
+- `OrbitalPorts.IsPlanarKeplerArc.energy_angularMomentum_const`: the specific energy and the
+  signed angular momentum are constant on a planar Kepler arc.
 - `OrbitalPorts.impulseMagnitude_planeChange`: one equal-speed plane change by the angle `i`
   costs `2 v sin(i / 2)`.
 
@@ -1154,6 +1158,43 @@ lemma IsPlanarKeplerArc.hasDerivAt_spatialVelocity {μ t₀ t₁ : ℝ} {x y vx 
   rw [hacc, bodyToInertialVec_planarToBody_smul] at hbase
   rw [radius_spatialState_planarPath]
   exact hbase
+
+/-- **Energy and angular momentum of a planar Kepler arc.** On a planar Kepler arc over
+`[t₀, t₁]`, with `μ > 0` and no collision, the specific energy
+`(vx² + vy²) / 2 - μ / √(x² + y²)` and the signed specific angular momentum `x vy - y vx` are
+constant: at every time of the arc they equal their values at `t₀`. The sign of the angular
+momentum depends on the chosen orientation of the plane, and no sign condition on either
+invariant is assumed.
+
+Sources: M. Avendaño, V. Martín-Molina, J. Martín-Morales and J. Ortigas-Galindo, *An algebraic
+approach to the minimum-cost multi-impulse orbit transfer problem*, J. Guidance, Control, and
+Dynamics 39 (2016), 1734–1743, §2, (1)–(3); L. Xie, Y. Zhang and J. Xu, *Hohmann Transfer via
+Constrained Optimization*, Frontiers of Information Technology & Electronic Engineering 19
+(2018), 1444–1458, §II, (1) (both not read; unverified). -/
+theorem IsPlanarKeplerArc.energy_angularMomentum_const {μ t₀ t₁ : ℝ} {x y vx vy : ℝ → ℝ}
+    (h : IsPlanarKeplerArc μ t₀ t₁ x y vx vy) {t : ℝ} (ht : t ∈ Set.Icc t₀ t₁) :
+    (vx t ^ 2 + vy t ^ 2) / 2 - μ / Real.sqrt (x t ^ 2 + y t ^ 2) =
+        (vx t₀ ^ 2 + vy t₀ ^ 2) / 2 - μ / Real.sqrt (x t₀ ^ 2 + y t₀ ^ 2) ∧
+      x t * vy t - y t * vx t = x t₀ * vy t₀ - y t₀ * vx t₀ := by
+  -- A function with zero derivative on `[t₀, t₁]` is constant there.
+  have const (f : ℝ → ℝ) (hf : ∀ s ∈ Set.Icc t₀ t₁, HasDerivAt f 0 s) : f t = f t₀ :=
+    constant_of_has_deriv_right_zero (fun s hs ↦ (hf s hs).continuousAt.continuousWithinAt)
+      (fun s hs ↦ (hf s (Set.Ico_subset_Icc_self hs)).hasDerivWithinAt) t ht
+  refine ⟨const (fun s ↦ (vx s ^ 2 + vy s ^ 2) / 2 - μ / Real.sqrt (x s ^ 2 + y s ^ 2))
+    fun s hs ↦ ?_, const (fun s ↦ x s * vy s - y s * vx s) fun s hs ↦ ?_⟩
+  · have hr := h.radius_pos s hs
+    have hq : x s ^ 2 + y s ^ 2 ≠ 0 := fun h0 ↦ by
+      rw [h0, Real.sqrt_zero] at hr
+      exact lt_irrefl 0 hr
+    have hsum : HasDerivAt (fun u ↦ x u ^ 2 + y u ^ 2) (2 * x s * vx s + 2 * y s * vy s) s :=
+      (((h.dx s hs).pow 2).add ((h.dy s hs).pow 2)).congr_deriv (by norm_num)
+    have hE := ((((h.dvx s hs).pow 2).add ((h.dvy s hs).pow 2)).div_const 2).sub
+      ((hasDerivAt_const s μ).div (hsum.sqrt hq) hr.ne')
+    convert hE using 1
+    field_simp [hr.ne']
+    ring
+  · convert ((h.dx s hs).mul (h.dvy s hs)).sub ((h.dy s hs).mul (h.dvx s hs)) using 1
+    ring
 
 /-! ## M. One equal-speed plane change -/
 
