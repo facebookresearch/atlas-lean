@@ -26,12 +26,17 @@ In particular, for $u''=Au$ the energy is constant and a solution with zero init
 
 ## Proof depends on
 
-- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
-- [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [Strict derivative of the squared norm](../../../../hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [For a tested solution of an abstract forced wave equation, each spectral truncation below a level $n$ has a continuously differentiable energy whose increase is the work of the truncated force](energy-identity-for-spectral-truncations-of-a-tested-wave.md), for the energy identity of the truncations $P_nu$ with $P_n=\mathbf 1_{[0,n]}(B)$.
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md), for the maximal spectral domain and construction by bounded truncations.
+- [Unital star homomorphism of bounded spectral integration](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/integral-representation/spectral-integral-star-alg-hom.md) and [Scalar coefficient identity of the spectral integral](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/integral/inner-spectral-integral-apply.md), for the cutoff norm formulas $\|P_nx\|^2=\mu_x([0,n])$ and $\|BP_nx\|^2=\int_{[0,n]}\lambda^2\,d\mu_x$.
+- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md), for the spectral measure $\mu_x$, its countable additivity, and the intersection rule giving zero projection to negative bands and the tail identity $\|x-P_nx\|^2=\mu_x((n,\infty))$.
+- [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md), for the unbounded norm formula $\|By\|^2=\int\lambda^2\,d\mu_y$ from the defining truncations, and for $\|BP_nx\|^2\uparrow\int\lambda^2\,d\mu_x$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the limit of the work integrals.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), for the bound $|\langle P_nu',f\rangle|\le\|u'\|\|f\|$.
+- [Monotone pointwise limits on a compact domain](../../../../../Topology/uniform-spaces/dini-s-uniform-convergence-theorem/monotone-pointwise-limits-on-a-compact-domain.md), for uniform convergence of the truncated energies on compact subintervals.
+- [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md), for continuity of the work integral in its upper endpoint.
+- A uniform limit of continuous functions on an interval is continuous (plain text; Mathlib, `TendstoUniformlyOn.continuousOn`).
+- [Constancy from a zero right derivative](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/constancy-from-a-zero-right-derivative.md), for constancy of a difference of solutions with zero velocity.
 
 ## Related topics
 
@@ -39,14 +44,8 @@ In particular, for $u''=Au$ the energy is constant and a solution with zero init
 
 ## Expansion
 
-A good expansion links:
-
-- the spectral domain and norm formula: $x\in D(B)$ exactly when $\int\lambda^2\,d\mu_x(\lambda)<\infty$, and then $\|Bx\|^2=\int\lambda^2\,d\mu_x$, where $\mu_x$ is the spectral measure of $B$ at $x$ (Teschl, Theorem 3.2, (3.29)–(3.30), printed p. 104);
-- the fundamental theorem of calculus for a continuously differentiable scalar function on an interval;
-- the integral of a continuous Hilbert-valued function on a compact interval commutes with bounded linear functionals;
-- [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md);
-- Dini's theorem: a nondecreasing sequence of continuous real functions converging pointwise to a continuous function on a compact set converges uniformly;
-- a continuously differentiable function from an interval into a normed space with zero derivative is constant.
+- Settle the lemma page on spectral truncations linked under `## Proof depends on`, then formalize the statement.
+- Check the spectral domain and norm formula against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., Theorem 3.2, (3.29)–(3.30), printed p. 104.
 
 ## Sources
 
