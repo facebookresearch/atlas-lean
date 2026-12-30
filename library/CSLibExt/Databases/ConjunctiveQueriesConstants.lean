@@ -247,60 +247,6 @@ private theorem subst_readBack_of_eval_eq {N : ℕ} {τ : Assign} {t' t : Term} 
       congr 1
       omega
 
-/-- Reading back a list of terms: if the evaluations agree pointwise and every constant of both
-lists is below `N`, then substituting the read-back map recovers the frozen list. -/
-private theorem map_subst_readBack_of_map_eval_eq {N : ℕ} {τ : Assign} :
-    ∀ (l' l : List Term),
-    (∀ c ∈ l'.flatMap Term.consts, c < N) →
-    (∀ c ∈ l.flatMap Term.consts, c < N) →
-    l'.map (Term.eval τ) = l.map (Term.eval (freeze N)) →
-    l'.map (Term.subst (readBack N τ)) = l := by
-  intro l'
-  induction l' with
-  | nil =>
-    intro l
-    cases l with
-    | nil => intro _ _ _; rfl
-    | cons _ _ => intro _ _ heq; simp at heq
-  | cons t' l' ih =>
-    intro l
-    cases l with
-    | nil => intro _ _ heq; simp at heq
-    | cons t l =>
-      intro hc' hc heq
-      simp only [List.map_cons] at heq ⊢
-      obtain ⟨hhead, htail⟩ := List.cons_eq_cons.mp heq
-      rw [List.flatMap_cons, List.forall_mem_append] at hc' hc
-      obtain ⟨h1, h3⟩ := hc'
-      obtain ⟨h2, h4⟩ := hc
-      have e1 : t'.subst (readBack N τ) = t := subst_readBack_of_eval_eq h1 h2 hhead
-      have e2 : l'.map (Term.subst (readBack N τ)) = l := ih l h3 h4 htail
-      rw [e1, e2]
-
-/-- The constants of the head occur in the query. -/
-private theorem mem_consts_of_mem_head (Q : Query) (c : ℕ)
-    (h : c ∈ Q.head.flatMap Term.consts) : c ∈ Q.consts := by
-  unfold Query.consts
-  exact List.mem_append_left _ h
-
-/-- The constants of a body atom occur in the query. -/
-private theorem mem_consts_of_mem_body (Q : Query) (a : ℕ × List Term) (c : ℕ)
-    (ha : a ∈ Q.body) (h : c ∈ a.2.flatMap Term.consts) : c ∈ Q.consts := by
-  unfold Query.consts
-  apply List.mem_append_right
-  rw [List.mem_flatMap]
-  exact ⟨a, ha, h⟩
-
-/-- A constant of the first query is below the freezing bound. -/
-private theorem const_lt_of_mem_left {Q Q' : Query} {N c : ℕ}
-    (hN : ∀ c ∈ Q.consts ++ Q'.consts, c < N) (h : c ∈ Q.consts) : c < N :=
-  hN c (List.mem_append_left _ h)
-
-/-- A constant of the second query is below the freezing bound. -/
-private theorem const_lt_of_mem_right {Q Q' : Query} {N c : ℕ}
-    (hN : ∀ c ∈ Q.consts ++ Q'.consts, c < N) (h : c ∈ Q'.consts) : c < N :=
-  hN c (List.mem_append_right _ h)
-
 /-- A homomorphism yields containment, via `τ v := (h v).eval σ`. -/
 private theorem contained_of_hom {Q Q' : Query} {h : ℕ → Term} (hh : Hom Q' Q h) :
     Contained Q Q' := by
@@ -320,22 +266,20 @@ private theorem hom_of_mem_answers_canonDB {Q Q' : Query} {N : ℕ} {τ : Assign
     (hτ : Satisfies (canonDB N Q) Q' τ)
     (hhead : Q'.head.map (Term.eval τ) = Q.head.map (Term.eval (freeze N))) :
     Hom Q' Q (readBack N τ) := by
-  constructor
-  · exact map_subst_readBack_of_map_eval_eq Q'.head Q.head
-      (fun c hc0 => const_lt_of_mem_right hN (mem_consts_of_mem_head Q' c hc0))
-      (fun c hc0 => const_lt_of_mem_left hN (mem_consts_of_mem_head Q c hc0))
-      hhead
-  · intro a ha
-    obtain ⟨b, hbQ, hbeq, hb2⟩ := mem_canonDB.1 (hτ a ha)
-    have hmap : a.2.map (Term.subst (readBack N τ)) = b.2 :=
-      map_subst_readBack_of_map_eval_eq a.2 b.2
-        (fun c hc0 => const_lt_of_mem_right hN (mem_consts_of_mem_body Q' a c ha hc0))
-        (fun c hc0 => const_lt_of_mem_left hN (mem_consts_of_mem_body Q b c hbQ hc0))
-        hb2.symm
-    have heq : (a.1, a.2.map (Term.subst (readBack N τ))) = b :=
-      Prod.ext_iff.mpr ⟨hbeq.symm, hmap⟩
-    rw [heq]
-    exact hbQ
+  simp only [Query.consts, List.forall_mem_append, List.forall_mem_flatMap] at hN
+  have hmap : ∀ l' l : List Term, (∀ t ∈ l', ∀ c ∈ t.consts, c < N) →
+      (∀ t ∈ l, ∀ c ∈ t.consts, c < N) → l'.map (Term.eval τ) = l.map (Term.eval (freeze N)) →
+      l'.map (Term.subst (readBack N τ)) = l := by
+    intro l' l hl' hl he
+    refine List.ext_getElem (by simpa using congrArg List.length he) fun i hi hj => ?_
+    have e := List.getElem_of_eq he (i := i) (by simpa using hi)
+    rw [List.getElem_map, List.getElem_map] at e
+    rw [List.getElem_map]
+    exact subst_readBack_of_eval_eq (hl' _ (List.getElem_mem _)) (hl _ (List.getElem_mem _)) e
+  refine ⟨hmap _ _ hN.2.1 hN.1.1 hhead, fun a ha => ?_⟩
+  obtain ⟨b, hbQ, hbeq, hb2⟩ := mem_canonDB.1 (hτ a ha)
+  rw [← hbeq, hmap _ _ (hN.2.2 a ha) (hN.1.2 b hbQ) hb2.symm]
+  exact hbQ
 
 /-- **Frozen-body criterion.** Let `N` exceed every constant of `Q` and of `Q'`. Then `Q` is
 contained in `Q'` exactly when the frozen head of `Q` is an answer of `Q'` on the canonical
