@@ -52,6 +52,15 @@ the history is serializable in the order $T_1, T_2, T_3$.
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
 - [Topological orders of an acyclic multiversion serialization graph give one-copy serial equivalents](../acyclic-mvsg-topological-order-gives-one-copy-serial-history.md)
 
+## Expansion
+
+Take the version order above. Show that each edge of the multiversion serialization graph gives a directed
+path in $\mathrm{DSG}(H)$: a wr-dependency, a chain of ww-dependencies, or an rw-antidependency to the writer of
+the next version, followed by ww-dependencies if needed. If the transaction that reads is itself that writer,
+the path is the chain of ww-dependencies from it. Hence, if $\mathrm{DSG}(H)$ is acyclic, so is the multiversion
+serialization graph, every topological order of the first is one of the second, and $H$ is one-copy
+serializable.
+
 ## Sources
 
 - D. R. K. Ports and K. Grittner, "Serializable Snapshot Isolation in PostgreSQL", *Proceedings of the VLDB
