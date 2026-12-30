@@ -24,26 +24,28 @@ With the phase sign in the initial datum above, positive $b$ means that the pack
 
 - [Quadratic-phase formula for free evolution](../../../operator-theory/integral-and-multiplication/free-laplacian/quadratic-phase-formula-for-free-evolution.md), for the free group $e^{it\partial_x^2}=e^{-itH_0}$ with $H_0=-\partial_x^2$.
 - [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md), for the $L^2$ Fourier transform; in terms of that page's $\mathcal F$, the transform used here is $\widehat f(p)=(2\pi)^{-1/2}(\mathcal Ff)(p/(2\pi))$.
+- [Mean and variance of a probability density on the real line](mean-and-variance-of-a-probability-density-on-the-real-line.md): for $V_x(t)$ and $V_p(t)$.
 
 ## Proof depends on
 
 - [Quadratic-phase formula for free evolution](../../../operator-theory/integral-and-multiplication/free-laplacian/quadratic-phase-formula-for-free-evolution.md)
-- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Unitary angular-frequency Fourier transform of a Gaussian with complex coefficient](fourier-transform-of-a-gaussian-with-complex-coefficient-in-angular-frequency.md): for $\widehat\psi_0$, and, with coefficient $w_t$, for the transform of the explicit Gaussian that is identified with $\psi_t$.
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): after rescaling to the unitary convention, the $L^2$ transforms of $\psi_0$ and of that explicit Gaussian are their Fourier integrals.
+- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md): the transform preserves norms, so it is injective on $L^2$, which identifies $\psi_t$ with the explicit Gaussian, and $\|\psi_t\|=\|\widehat\psi_t\|=1$.
+- [Modulus of the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|e^{-itp^2}|=1$ and $|e^{-wx^2/2}|=e^{-(\operatorname{Re}w)x^2/2}$.
+- [Mean zero and variance $1/(2h)$ of the normalized density proportional to $e^{-hx^2}$](variance-of-the-normalized-gaussian-density.md): with $h=\operatorname{Re}w_t$ for the spatial density and $h=a/c$ for the frequency density.
+- The arithmetic of $1/w_t=1/(a+ib)+2it$, the identity $w_t^{1/2}w_t^{-1/2}=1$ for principal powers, the modulus of a principal power, and the minimum of a quadratic polynomial with positive leading coefficient (plain text).
 
 ## Related topics
 
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md): the general lower bound for the uncertainty product.
+- [Fourier inversion formula](../fourier-inv-fourier-eq.md): stated with the frequency convention $e^{-2\pi i\langle v,w\rangle}$, of which the unitary angular-frequency transform used here is a rescaling.
 - [Minimum uncertainty and free spreading of a Gaussian packet](../../../../Physics/quantum-theory-and-statistics/uncertainty-and-exchange/minimum-uncertainty-and-free-gaussian-spreading.md): treats the initially unchirped packet, with the time origin at minimum width.
 
 ## Expansion
 
-A good expansion links:
-
-- the mean and variance of a probability density on $\mathbb R$ with finite second moment (a definition page);
-- the Fourier transform of a Gaussian with complex quadratic coefficient of positive real part, $e^{-wx^2/2}$ with $\operatorname{Re}w>0$ (Teschl, §7.1, Lemma 7.3, (7.8), printed pp. 188–189);
-- [Fourier inversion formula](../fourier-inv-fourier-eq.md), in the unitary angular-frequency convention used here, for a function in $L^1\cap L^2$ whose transform is integrable;
-- the variance $1/(2h)$ of the normalized density proportional to $e^{-hx^2}$, $h>0$.
+- Check the free evolution as a Fourier multiplier against Teschl, §7.4, (7.38), printed p. 199, and the position variance, focusing time, minimum uncertainty product and direction of narrowing against Ozawa, §2.1, (9), (12), (15)–(18), in the variables given below.
 
 ## Sources
 
