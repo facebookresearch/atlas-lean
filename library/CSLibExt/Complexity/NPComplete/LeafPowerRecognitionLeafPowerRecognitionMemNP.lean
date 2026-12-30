@@ -13,10 +13,10 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.LeafPowerRecognitionDefs
 import MathlibExt.Combinatorics.SimpleGraph.TreeMetric
 import MathlibExt.Analysis.Convex.RationalLinearFeasibilityBound
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.List.Dedup
 import Mathlib.Data.Rat.Lemmas
@@ -656,114 +656,6 @@ private theorem short_orders {ι : Type} [Fintype ι] (x : ι → ℕ) :
       rw [← hcast l, ← hcast r] at he
       exact_mod_cast he
 
-/-- The list contains exactly the indices below `len`, in any order and with repeats allowed. -/
-private def GoodIndex (len : ℕ) (js : List ℕ) : Prop :=
-  (0 < len → 0 ∈ js) ∧ ∀ j ∈ js, j < len ∧ (j + 1 < len → j + 1 ∈ js)
-
-private theorem goodIndex_iff {len : ℕ} {js : List ℕ} :
-    GoodIndex len js ↔ ∀ j, j ∈ js ↔ j < len := by
-  constructor
-  · rintro ⟨h0, hs⟩ j
-    refine ⟨fun h => (hs j h).1, ?_⟩
-    induction j with
-    | zero => exact h0
-    | succ j ih => exact fun h => (hs j (ih (by omega))).2 h
-  · intro h
-    exact ⟨(h 0).mpr, fun j hj => ⟨(h j).mp hj, (h (j + 1)).mpr⟩⟩
-
-/-- Edge indices, vertex labels, label indices, a threshold and common ancestor depths. -/
-private abbrev Certificate := List ℕ × List ℕ × List ℕ × ℕ × List (List ℕ)
-
-private abbrev VerifierInput := LeafPowerRecognitionInstance × Certificate
-
-private def label (c : Certificate) (j : ℕ) := c.2.1.getD j 0
-
-private def entry (c : Certificate) (j k : ℕ) := (c.2.2.2.2.getD j []).getD k 0
-
-private def edge (i : LeafPowerRecognitionInstance) (j : ℕ) := i.2.getD j (0, 0)
-
-private def EdgePresent (es : List (ℕ × ℕ)) (a b : ℕ) : Prop :=
-  ∃ e ∈ es, (e.1 = a ∧ e.2 = b) ∨ (e.1 = b ∧ e.2 = a)
-
-private theorem edgePresent_iff (es : List (ℕ × ℕ)) (a b : ℕ) :
-    EdgePresent es a b ↔ (a, b) ∈ es ∨ (b, a) ∈ es := by
-  constructor
-  · rintro ⟨⟨u, v⟩, he, h | h⟩
-    · rcases h with ⟨rfl, rfl⟩; exact Or.inl he
-    · rcases h with ⟨rfl, rfl⟩; exact Or.inr he
-  · rintro (h | h)
-    · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
-
-private theorem graph_adj {i : LeafPowerRecognitionInstance} {u v : Fin i.1} (h : u ≠ v) :
-    (Graph i).Adj u v ↔ EdgePresent i.2 u v := by
-  rw [edgePresent_iff]
-  exact (SimpleGraph.fromRel_adj (fun x y : Fin i.1 =>
-    ((x : ℕ), (y : ℕ)) ∈ i.2) u v).trans (and_iff_right h)
-
-private def Covers (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
-  ∀ e ∈ i.2, (∃ j ∈ c.2.2.1, label c j = e.1) ∧ (∃ j ∈ c.2.2.1, label c j = e.2)
-
-private def ValidEdges (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
-  (∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2) ∧
-    ∀ j ∈ c.1, ∀ k ∈ c.1, j ≠ k →
-      edge i j ≠ edge i k ∧ edge i j ≠ (edge i k).swap
-
-private def ValidLabels (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
-  (∀ j ∈ c.2.2.1, label c j < i.1 ∧ 0 < entry c j j) ∧
-    ∀ j ∈ c.2.2.1, ∀ k ∈ c.2.2.1, j ≠ k → label c j ≠ label c k
-
-private def ValidLevels (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
-  ∀ j ∈ c.2.2.1, ∀ k ∈ c.2.2.1,
-    entry c j k = entry c k j ∧
-      (j ≠ k → entry c j k < entry c j j ∧
-        (EdgePresent i.2 (label c j) (label c k) ↔
-          entry c j j + entry c k k ≤ entry c j k + entry c j k + c.2.2.2.1)) ∧
-      ∀ l ∈ c.2.2.1, entry c j k ≤ entry c j l ∨ entry c k l ≤ entry c j l
-
-private def Valid (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
-  GoodIndex i.2.length c.1 ∧ GoodIndex c.2.1.length c.2.2.1 ∧
-    ValidEdges i c ∧ Covers i c ∧ ValidLabels i c ∧ ValidLevels i c
-
-private theorem ValidEdges.iff_wellFormed {i : LeafPowerRecognitionInstance} {c : Certificate}
-    (hc : GoodIndex i.2.length c.1) : ValidEdges i c ↔ WellFormed i := by
-  rw [goodIndex_iff] at hc
-  have get (j : Fin i.2.length) : edge i j = i.2[j] := List.getD_eq_getElem _ _ _
-  have occurs (e : (ℕ × ℕ)) (he : e ∈ i.2) : ∃ j : Fin i.2.length, edge i j = e := by
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
-    exact ⟨⟨j, hj⟩, get ⟨j, hj⟩⟩
-  constructor
-  · rintro ⟨hr, h⟩
-    refine ⟨List.nodup_iff_injective_get.mpr ?_, fun e he => ?_⟩
-    · intro j k he
-      by_contra hne
-      have hne' : (j : ℕ) ≠ k := fun e => hne (Fin.ext e)
-      exact (h j ((hc j).mpr j.isLt) k ((hc k).mpr k.isLt) hne').1
-        ((get j).trans (he.trans (get k).symm))
-    · obtain ⟨ha, hb, hne⟩ := hr e he
-      refine ⟨ha, hb, hne, fun hv => ?_⟩
-      obtain ⟨j, hj⟩ := occurs e he
-      obtain ⟨k, hk⟩ := occurs e.swap hv
-      have hne' : (j : ℕ) ≠ k := by
-        intro eq
-        have hjk := Fin.ext (a := j) (b := k) eq
-        rw [hjk, hk] at hj
-        exact hne (congrArg Prod.snd hj)
-      exact (h j ((hc j).mpr j.isLt) k ((hc k).mpr k.isLt) hne').2
-        (by rw [hj, hk]; simp)
-  · rintro ⟨hn, hr⟩
-    refine ⟨fun e he => ⟨(hr e he).1, (hr e he).2.1, (hr e he).2.2.1⟩, ?_⟩
-    intro j hj k hk hne
-    let a : Fin i.2.length := ⟨j, (hc j).mp hj⟩
-    let b : Fin i.2.length := ⟨k, (hc k).mp hk⟩
-    have he := get a
-    have hf := get b
-    have hm : edge i j ∈ i.2 := he.symm ▸ List.getElem_mem a.isLt
-    have hm' : edge i k ∈ i.2 := hf.symm ▸ List.getElem_mem b.isLt
-    exact ⟨fun e => hne (congrArg Fin.val (List.nodup_iff_injective_get.mp hn
-      (he.symm.trans (e.trans hf)))), fun e =>
-        (hr _ hm').2.2.2 (by rw [e] at hm; exact hm)⟩
-
 private theorem complete_from_labels {i : LeafPowerRecognitionInstance}
     {X : Type} (f : X ↪ Fin i.1)
     (hc : ∀ u v, (Graph i).Adj u v → u ∈ Set.range f ∧ v ∈ Set.range f)
@@ -837,36 +729,6 @@ private theorem complete_from_labels {i : LeafPowerRecognitionInstance}
     have hxy : x ≠ y := fun e => hne (congrArg f e)
     simpa [d, hx, hy, hu, hv] using h x y hxy
 
-private theorem valid_sound {i : LeafPowerRecognitionInstance} {c : Certificate}
-    (h : Valid i c) : WellFormed i ∧ LeafPowerRecognitionFeasible i := by
-  obtain ⟨hi, hj, he, hc, hl, hd⟩ := h
-  refine ⟨(ValidEdges.iff_wellFormed hi).mp he, ?_⟩
-  have hm (j : Fin c.2.1.length) : (j : ℕ) ∈ c.2.2.1 :=
-    ((goodIndex_iff.mp hj) j).mpr j.isLt
-  let f : Fin c.2.1.length ↪ Fin i.1 :=
-    ⟨fun j => ⟨label c j, (hl.1 j (hm j)).1⟩, by
-      intro j k h
-      by_contra hn
-      exact hl.2 j (hm j) k (hm k) (fun h => hn (Fin.ext h)) (congrArg Fin.val h)⟩
-  let D : Levels (Fin c.2.1.length) :=
-    ⟨fun j k => entry c j k, fun j k => (hd j (hm j) k (hm k)).1,
-      fun j k l => ((hd j (hm j) k (hm k)).2.2 l (hm l)).elim
-        (fun h => (min_le_left _ _).trans h) (fun h => (min_le_right _ _).trans h),
-      fun j k h => ((hd j (hm j) k (hm k)).2.1 (fun e => h (Fin.ext e))).1⟩
-  refine complete_from_labels f ?_ D (fun j => (hl.1 j (hm j)).2) c.2.2.2.1 ?_
-  · intro u v huv
-    have h' := (edgePresent_iff _ _ _).mp ((graph_adj huv.ne).mp huv)
-    have aux (a : Fin i.1) : (∃ j ∈ c.2.2.1, label c j = a) → a ∈ Set.range f := by
-      rintro ⟨j, hj', e⟩
-      exact ⟨⟨j, (goodIndex_iff.mp hj j).mp hj'⟩, Fin.ext e⟩
-    rcases h' with h' | h'
-    · exact ⟨aux u (hc _ h').1, aux v (hc _ h').2⟩
-    · exact ⟨aux u (hc _ h').2, aux v (hc _ h').1⟩
-  · intro j k hne
-    have hf := graph_adj (i := i) (f.injective.ne hne)
-    rw [two_mul]
-    exact hf.trans (((hd j (hm j) k (hm k)).2.1 (fun e => hne (Fin.ext e))).2)
-
 private theorem short_levels {X : Type} [Fintype X] (D : Levels X) (θ : ℕ)
     (hD : ∀ x, 0 < D.depth x x) :
     ∃ (E : Levels X) (τ : ℕ), (∀ x, 0 < E.depth x x) ∧
@@ -919,30 +781,84 @@ private theorem endpointLabels_length (es : List (ℕ × ℕ)) :
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil]
     omega
 
-private theorem short_valid {i : LeafPowerRecognitionInstance} (hi : WellFormed i)
+private def endpointEmbedding {i : LeafPowerRecognitionInstance} (hi : WellFormed i) :
+    Fin (endpointLabels i.2).length ↪ Fin i.1 := by
+  refine ⟨fun j => ⟨(endpointLabels i.2).get j, ?_⟩, ?_⟩
+  · obtain ⟨e, he, h | h⟩ := (endpoints_mem _ _).mp (List.get_mem _ j)
+    · exact h ▸ (hi.2 e he).1
+    · exact h ▸ (hi.2 e he).2.1
+  · intro j k h
+    exact List.nodup_iff_injective_get.mp (List.nodup_dedup _) (congrArg Fin.val h)
+
+private theorem graph_adj {i : LeafPowerRecognitionInstance} {u v : Fin i.1} (h : u ≠ v) :
+    (Graph i).Adj u v ↔ (u.val, v.val) ∈ i.2 ∨ (v.val, u.val) ∈ i.2 :=
+  (SimpleGraph.fromRel_adj (fun x y : Fin i.1 =>
+    ((x : ℕ), (y : ℕ)) ∈ i.2) u v).trans (and_iff_right h)
+
+/-- A natural number for the threshold and a list of rows of natural-number depths. -/
+private abbrev Certificate := ℕ × List (List ℕ)
+
+private def entry (c : Certificate) (j k : ℕ) := (c.2.getD j []).getD k 0
+
+private def Valid (i : LeafPowerRecognitionInstance) (c : Certificate) : Prop :=
+  let labels := endpointLabels i.2
+  let js := List.range labels.length
+  let d := entry c
+  WellFormed i ∧ ∀ j ∈ js, 0 < d j j ∧ ∀ k ∈ js,
+    d j k = d k j ∧
+      (j ≠ k → d j k < d j j ∧
+        ((labels.getD j 0, labels.getD k 0) ∈ i.2 ∨ (labels.getD k 0, labels.getD j 0) ∈ i.2 ↔
+          d j j + d k k ≤ 2 * d j k + c.1)) ∧
+      ∀ l ∈ js, d j k ≤ d j l ∨ d k l ≤ d j l
+
+private theorem valid_sound {i : LeafPowerRecognitionInstance} {c : Certificate}
+    (h : Valid i c) : WellFormed i ∧ LeafPowerRecognitionFeasible i := by
+  obtain ⟨hi, hd⟩ := h
+  refine ⟨hi, ?_⟩
+  let X := Fin (endpointLabels i.2).length
+  let f := endpointEmbedding hi
+  have hm (j : X) : j.val ∈ List.range (endpointLabels i.2).length := List.mem_range.mpr j.isLt
+  have pair (j k : X) := (hd j (hm j)).2 k (hm k)
+  let D : Levels X :=
+    ⟨fun j k => entry c j k, fun j k => (pair j k).1,
+      fun j k l => min_le_iff.mpr ((pair j k).2.2 l (hm l)),
+      fun j k h => ((pair j k).2.1 (fun e => h (Fin.ext e))).1⟩
+  refine complete_from_labels f ?_ D (fun j => (hd j (hm j)).1) c.1 ?_
+  · intro u v huv
+    have aux (a : Fin i.1) (ha : a.val ∈ endpointLabels i.2) : a ∈ Set.range f := by
+      obtain ⟨j, hj⟩ := List.mem_iff_get.mp ha
+      exact ⟨j, Fin.ext hj⟩
+    have both (a b : Fin i.1) (he : (a.val, b.val) ∈ i.2) : a ∈ Set.range f ∧ b ∈ Set.range f :=
+      ⟨aux a ((endpoints_mem _ _).mpr ⟨_, he, Or.inl rfl⟩),
+        aux b ((endpoints_mem _ _).mpr ⟨_, he, Or.inr rfl⟩)⟩
+    exact ((graph_adj huv.ne).mp huv).elim (both u v) (fun he => (both v u he).symm)
+  · intro j k hne
+    have ht := ((pair j k).2.1 (fun e => hne (Fin.ext e))).2
+    rw [List.getD_eq_get _ _ j, List.getD_eq_get _ _ k] at ht
+    exact (graph_adj (f.injective.ne hne)).trans ht
+
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+
+private def certificateBound {R : Type} [Semiring R] (n : R) : R :=
+  let k := 2 * n
+  let b := bitBound (k ^ 2 + 1)
+  pairSize b (listSize k (listSize k b))
+
+private theorem certificate_short {i : LeafPowerRecognitionInstance} (hi : WellFormed i)
     (hf : LeafPowerRecognitionFeasible i) :
-    ∃ c : Certificate, Valid i c ∧ c.1 = List.range i.2.length ∧ c.2.1 = endpointLabels i.2 ∧
-      c.2.2.1 = List.range c.2.1.length ∧ c.2.2.2.2.length = c.2.1.length ∧
-      (∀ row ∈ c.2.2.2.2, row.length = c.2.1.length ∧
-        ∀ a ∈ row, a.size ≤ bitBound (c.2.1.length ^ 2 + 1)) ∧
-      c.2.2.2.1.size ≤ bitBound (c.2.1.length ^ 2 + 1) := by
+    ∃ c : Certificate, Valid i c ∧
+      (bitEncode c).length ≤ certificateBound (bitEncode i).length := by
   classical
   obtain ⟨m, T, f, θ, hac, hpre, _, _, hf⟩ := hf
   let labels := endpointLabels i.2
   let X := Fin labels.length
-  have hbounds (x : X) : labels[x.val] < i.1 := by
-    obtain ⟨e, he, h | h⟩ := (endpoints_mem _ _).mp (List.getElem_mem x.isLt)
-    · exact h ▸ (hi.2 e he).1
-    · exact h ▸ (hi.2 e he).2.1
-  let g : X → Fin i.1 := fun j => ⟨labels[j.val], hbounds j⟩
-  have hg : Function.Injective g := by
-    intro a b h
-    exact List.nodup_iff_injective_get.mp (List.nodup_dedup _) (congrArg Fin.val h)
+  let g := endpointEmbedding hi
   have build : ∃ (E : Levels X) (τ : ℕ), (∀ x, 0 < E.depth x x) ∧
       (∀ x y, (E.depth x y).size ≤ bitBound (labels.length ^ 2 + 1)) ∧
       τ.size ≤ bitBound (labels.length ^ 2 + 1) ∧
       ∀ x y, x ≠ y → ((Graph i).Adj (g x) (g y) ↔
-        E.depth x x + E.depth y y ≤ E.depth x y + E.depth x y + τ) := by
+        E.depth x x + E.depth y y ≤ 2 * E.depth x y + τ) := by
     cases isEmpty_or_nonempty X with
     | inl hX =>
       exact ⟨⟨fun _ _ => 0, fun x => isEmptyElim x, fun x => isEmptyElim x,
@@ -956,202 +872,67 @@ private theorem short_valid {i : LeafPowerRecognitionInstance} (hi : WellFormed 
       obtain ⟨E, τ, he, hs, hτ, ha⟩ := short_levels D (2 * θ + 2) hp
       refine ⟨E, τ, he, by simpa [X] using hs, by simpa [X] using hτ,
         fun x y hne => ?_⟩
-      refine (hf (g x) (g y) (hg.ne hne)).trans ?_
+      refine (hf (g x) (g y) (g.injective.ne hne)).trans ?_
       refine (Levels.ofTree_threshold hT r (f ∘ g) θ hne).symm.trans ?_
-      simpa only [D, two_mul] using (ha x y).symm
+      exact (ha x y).symm
   obtain ⟨E, τ, hp, hs, hτ, hadj⟩ := build
   let rows : List (List ℕ) := List.ofFn fun j : X => List.ofFn (E.depth j)
-  let c : Certificate := (List.range i.2.length, labels, List.range labels.length, τ, rows)
-  refine ⟨c, ?_, rfl, rfl, rfl, by simp [c, rows, X], ?_, hτ⟩
-  · have hj : GoodIndex labels.length (List.range labels.length) :=
-      goodIndex_iff.mpr (fun _ => List.mem_range)
-    have he : GoodIndex i.2.length (List.range i.2.length) :=
-      goodIndex_iff.mpr (fun _ => List.mem_range)
-    have hlabel (j : X) : label c j = (g j).val := List.getD_eq_getElem _ _ _
-    have hentry (j k : X) : entry c j k = E.depth j k := by
+  let c : Certificate := (τ, rows)
+  refine ⟨c, ⟨hi, ?_⟩, ?_⟩
+  · have hentry (j k : X) : entry c j k = E.depth j k := by
       simp [entry, c, rows, j.isLt, k.isLt]
-    refine ⟨he, hj, (ValidEdges.iff_wellFormed he).mpr hi, ?_, ⟨?_, ?_⟩, ?_⟩
-    · intro e he'
-      have hh (a : ℕ) (ha : a ∈ labels) : ∃ j ∈ c.2.2.1, label c j = a := by
-        obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ha
-        exact ⟨j, List.mem_range.mpr hj, hlabel ⟨j, hj⟩⟩
-      exact ⟨hh e.1 ((endpoints_mem _ _).mpr ⟨e, he', Or.inl rfl⟩),
-        hh e.2 ((endpoints_mem _ _).mpr ⟨e, he', Or.inr rfl⟩)⟩
-    · intro j hj
-      let x : X := ⟨j, List.mem_range.mp hj⟩
-      exact ⟨hlabel x ▸ (g x).isLt, hentry x x ▸ hp x⟩
-    · intro j hj k hk hne
-      let x : X := ⟨j, List.mem_range.mp hj⟩
-      let y : X := ⟨k, List.mem_range.mp hk⟩
-      rw [hlabel x, hlabel y]
-      exact fun h => hne (congrArg Fin.val (hg (Fin.ext h)))
-    · intro j hj k hk
-      let x : X := ⟨j, List.mem_range.mp hj⟩
-      let y : X := ⟨k, List.mem_range.mp hk⟩
-      change entry c x y = entry c y x ∧ _
-      rw [hentry x y, hentry y x]
-      refine ⟨E.symm x y, ?_, ?_⟩
-      · intro hne
-        have hxy : x ≠ y := fun e => hne (congrArg Fin.val e)
-        rw [hentry x x, hentry y y, hlabel x, hlabel y]
-        exact ⟨E.terminal x y hxy, (graph_adj (hg.ne hxy)).symm.trans (hadj x y hxy)⟩
-      · intro l hl
-        let z : X := ⟨l, List.mem_range.mp hl⟩
-        rw [hentry y z, hentry x z]
-        exact min_le_iff.mp (E.branch x y z)
-  · intro row hr
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    refine ⟨List.length_ofFn, fun a ha => ?_⟩
-    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha
-    exact hs j k
+    intro j hj
+    let x : X := ⟨j, List.mem_range.mp hj⟩
+    refine ⟨hentry x x ▸ hp x, ?_⟩
+    intro k hk
+    let y : X := ⟨k, List.mem_range.mp hk⟩
+    change entry c x y = entry c y x ∧ _
+    rw [hentry x y, hentry y x]
+    refine ⟨E.symm x y, ?_, ?_⟩
+    · intro hne
+      have hxy : x ≠ y := fun e => hne (congrArg Fin.val e)
+      rw [hentry x x, hentry y y, List.getD_eq_get _ _ x, List.getD_eq_get _ _ y]
+      exact ⟨E.terminal x y hxy, (graph_adj (g.injective.ne hxy)).symm.trans (hadj x y hxy)⟩
+    · intro l hl
+      let z : X := ⟨l, List.mem_range.mp hl⟩
+      rw [hentry y z, hentry x z]
+      exact min_le_iff.mp (E.branch x y z)
+  · let k := 2 * (bitEncode i).length
+    have hl : labels.length ≤ k := (endpointLabels_length _).trans (Nat.mul_le_mul_left _
+      ((PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_snd_le i)))
+    have hB : bitBound (labels.length ^ 2 + 1) ≤ bitBound (k ^ 2 + 1) := by
+      unfold bitBound
+      gcongr
+    refine pair_bound ?_ (list_bound (List.length_ofFn.le.trans hl) ?_)
+    · rw [BinaryNatEncoding.length_bitEncode]
+      exact hτ.trans hB
+    · intro row hr
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
+      apply list_bound (List.length_ofFn.le.trans hl)
+      intro a ha
+      obtain ⟨l, rfl⟩ := List.mem_ofFn.mp ha
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact (hs j l).trans hB
 
-open MetaMathlibExt BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
+private instance instDecidableValid (i : LeafPowerRecognitionInstance) (c : Certificate) :
+    Decidable (Valid i c) := by
+  unfold Valid WellFormed
+  dsimp only
+  infer_instance
 
-private theorem check_index {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → List β} {g : α → List ℕ} (xs : Readable f) (js : Readable g) :
-    Test (fun a => GoodIndex (f a).length (g a)) := by
-  have j : Readable (fun z : α × ℕ => z.2) := Readable.input.snd
-  have next := j.add (.const 1)
-  unfold GoodIndex
-  apply Test.and ((Test.lt (.const 0) xs.len).imp (Test.mem (.const 0) js))
-  apply Test.all js
-  exact (Test.lt j xs.len.lift).and ((Test.lt next xs.len.lift).imp (Test.mem next js.lift))
+attribute [local fun_prop] PolyRaw.le
 
-private theorem readEntry {α : Type} [BitstringEncoding α] {f : α → Certificate} {g h : α → ℕ}
-    (c : Readable f) (j : Readable g) (k : Readable h) :
-    Readable (fun a => entry (f a) (g a) (h a)) :=
-  (c.snd.snd.snd.snd.get j []).get k 0
-
-private theorem check_edges : Test (fun a : VerifierInput => ValidEdges a.1 a.2) := by
-  have s := Readable.input (Γ := VerifierInput)
-  simp only [ValidEdges, ne_eq, Prod.ext_iff]
-  apply Test.and
-  · apply Test.all s.fst.snd
-    have e := (Readable.input (Γ := VerifierInput × (ℕ × ℕ))).snd
-    exact (Test.lt e.fst s.fst.fst.lift).and
-      ((Test.lt e.snd s.fst.fst.lift).and (Test.eq e.fst e.snd).not)
-  apply Test.all s.snd.fst
-  apply Test.all s.snd.fst.lift
-  have b := Readable.input (Γ := (VerifierInput × ℕ) × ℕ)
-  have x := b.fst.fst.fst.snd.get b.fst.snd (0, 0)
-  have y := b.fst.fst.fst.snd.get b.snd (0, 0)
-  apply Test.imp (Test.eq b.fst.snd b.snd).not
-  exact ((Test.eq x.fst y.fst).and (Test.eq x.snd y.snd)).not.and
-    ((Test.eq x.fst y.snd).and (Test.eq x.snd y.fst)).not
-
-private theorem check_cover : Test (fun a : VerifierInput => Covers a.1 a.2) := by
-  have s := Readable.input (Γ := VerifierInput)
-  have b := Readable.input (Γ := (VerifierInput × (ℕ × ℕ)) × ℕ)
-  have key := b.fst.fst.snd.snd.fst.get b.snd 0
-  unfold Covers
-  apply Test.all s.fst.snd
-  exact (Test.ex s.snd.snd.snd.fst.lift (Test.eq key b.fst.snd.fst)).and
-    (Test.ex s.snd.snd.snd.fst.lift (Test.eq key b.fst.snd.snd))
-
-private theorem check_labels : Test (fun a : VerifierInput => ValidLabels a.1 a.2) := by
-  have s := Readable.input (Γ := VerifierInput)
-  have js := s.snd.snd.snd.fst
-  have j := (Readable.input (Γ := VerifierInput × ℕ)).snd
-  have key := s.snd.snd.fst.lift.get j 0
-  unfold ValidLabels
-  apply Test.and
-  · apply Test.all js
-    exact (Test.lt key s.fst.fst.lift).and (Test.lt (.const 0) (readEntry s.snd.lift j j))
-  · apply Test.all js
-    apply Test.all js.lift
-    have k := (Readable.input (Γ := (VerifierInput × ℕ) × ℕ)).snd
-    exact (Test.eq j.lift k).not.imp (Test.eq key.lift (s.snd.snd.fst.lift.lift.get k 0)).not
-
-private theorem check_levels : Test (fun a : VerifierInput => ValidLevels a.1 a.2) := by
-  have js := (Readable.input (Γ := VerifierInput)).snd.snd.snd.fst
-  have b := Readable.input (Γ := (VerifierInput × ℕ) × ℕ)
-  have c := b.fst.fst.snd
-  have j := b.fst.snd
-  have k := b.snd
-  have v := readEntry c j k
-  have uj := readEntry c j j
-  have uk := readEntry c k k
-  have θ := c.snd.snd.snd.fst
-  have es := b.fst.fst.fst.snd
-  have labelJ := c.snd.fst.get j 0
-  have labelK := c.snd.fst.get k 0
-  have adj := (Checks.edge es labelJ labelK).or (Checks.edge es labelK labelJ)
-  have close := Test.le (uj.add uk) ((v.add v).add θ)
-  simp only [ValidLevels, edgePresent_iff, iff_iff_implies_and_implies]
-  apply Test.all js
-  apply Test.all js.lift
-  apply Test.and (Test.eq v (readEntry c k j))
-  apply Test.and
-  · apply Test.imp (Test.eq j k).not
-    exact (Test.lt v uj).and ((adj.imp close).and (close.imp adj))
-  · apply Test.all js.lift.lift
-    have l := (Readable.input (Γ := ((VerifierInput × ℕ) × ℕ) × ℕ)).snd
-    have w := readEntry c.lift j.lift l
-    exact (Test.le v.lift w).or (Test.le (readEntry c.lift k.lift l) w)
-
-private theorem certCheck : Checks (fun a : VerifierInput => Valid a.1 a.2) := by
-  have s := Readable.input (Γ := VerifierInput)
-  exact (check_index s.fst.snd s.snd.fst).and
-    ((check_index s.snd.snd.fst s.snd.snd.snd.fst).and
-      (check_edges.and (check_cover.and (check_labels.and check_levels))))
-
-private def certificateBound {R : Type} [Semiring R] (n : R) : R :=
-  let k := 2 * n
-  let b := bitBound (k ^ 2 + 1)
-  pairSize (listSize n n) (pairSize (listSize k (n + 1))
-    (pairSize (listSize k k) (pairSize b (listSize k (listSize k b)))))
-
-private theorem certificate_short {x : (List Bool)} {i : LeafPowerRecognitionInstance}
-    (hx : bitDecode x = some i) (hi : WellFormed i) (hf : LeafPowerRecognitionFeasible i) :
-    ∃ c : Certificate, Valid i c ∧ (bitEncode c).length ≤ certificateBound x.length := by
-  obtain ⟨c, hc, hI, hLabels, hJ, hRows, hrow, hθ⟩ := short_valid hi hf
-  refine ⟨c, hc, ?_⟩
-  let n := x.length
-  let k := 2 * n
-  let b := bitBound (k ^ 2 + 1)
-  have he : i.2.length ≤ n := decoded_snd_list_length_le hx
-  have hl : c.2.1.length ≤ k := by
-    rw [hLabels]
-    exact (endpointLabels_length _).trans (Nat.mul_le_mul_left _ he)
-  have hB : bitBound (c.2.1.length ^ 2 + 1) ≤ b := by
-    have hN := Nat.add_le_add_right (Nat.pow_le_pow_left hl 2) 1
-    dsimp [bitBound, b]
-    gcongr
-  have hn : i.1.size ≤ n + 1 := by
-    rw [← (Option.some.inj (decode_pair_fields hx).1 : decodeNat (firstFrame x) = i.1),
-      ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by
-      have := length_frames x; unfold n; omega)
-  have hL : (bitEncode c.2.1).length ≤ listSize k (n + 1) := by
-    apply list_bound hl
-    intro a ha
-    rw [BinaryNatEncoding.length_bitEncode]
-    rw [hLabels] at ha
-    obtain ⟨e, he, h | h⟩ := (endpoints_mem _ _).mp ha
-    · subst a
-      exact (Nat.size_le_size (hi.2 e he).1.le).trans hn
-    · subst a
-      exact (Nat.size_le_size (hi.2 e he).2.1.le).trans hn
-  have hR : (bitEncode c.2.2.2.2).length ≤ listSize k (listSize k b) := by
-    apply list_bound (hRows.le.trans hl)
-    intro row hr
-    have h := hrow row hr
-    apply list_bound (h.1.le.trans hl)
-    intro a ha
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (h.2 a ha).trans hB
-  have indices {m N : ℕ} (h : m ≤ N) : (bitEncode (List.range m)).length ≤ listSize N N :=
-    bounded_nat_list_encode_length_le _ _ (by simpa using h)
-      (fun _ hj => (List.mem_range.mp hj).trans_le h)
-  have hIe : (bitEncode c.1).length ≤ listSize n n := hI ▸ indices he
-  have hJe : (bitEncode c.2.2.1).length ≤ listSize k k := hJ ▸ indices hl
-  have ht : (bitEncode c.2.2.2.1).length ≤ b := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact hθ.trans hB
-  exact pair_bound hIe (pair_bound hL (pair_bound hJe (pair_bound ht hR)))
+private theorem certCheck :
+    PolyRaw (fun z : LeafPowerRecognitionInstance × Certificate => decide (Valid z.1 z.2)) := by
+  have nd (l : List (ℕ × ℕ)) : decide l.Nodup = decide (l.dedup = l) :=
+    decide_eq_decide.mpr List.dedup_eq_self.symm
+  have imp (p q : Prop) [Decidable p] [Decidable q] :
+      decide (p → q) = decide (¬p ∨ q) := decide_eq_decide.mpr imp_iff_not_or
+  unfold instDecidableValid Valid WellFormed entry endpointLabels
+  dsimp only [ne_eq]
+  simp only [List.decide_forall_mem, Bool.decide_and, Bool.decide_or, decide_not, nd, imp,
+    Bool.decide_iff_dist, Bool.beq_eq_decide_eq]
+  fun_prop
 
 /-- **LEAF POWER RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
@@ -1159,16 +940,19 @@ public theorem leafPowerRecognition_mem_NP :
     leafPowerRecognitionDec ∈ Cslib.Complexity.NP
     := by
   classical
-  have hn := polyDecodable_nat
-  have ns := polyDecodable_list hn
-  have hi := polyDecodable_prod hn (polyDecodable_list (polyDecodable_prod hn hn))
-  have hc : PolyDecodable Certificate := polyDecodable_prod ns (polyDecodable_prod ns
-    (polyDecodable_prod ns (polyDecodable_prod hn (polyDecodable_list ns))))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ LeafPowerRecognitionFeasible i)
-    (check := Valid) hi hc (certificateBound Polynomial.X) (fun x => ?_) certCheck
-    (fun _ _ h => valid_sound h) (fun x i hx hg => ?_)
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have hi := polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn hn))
+  have di := polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn))
+  have hc : PolyCanonical Certificate :=
+    polyCanonical_prod hn (polyCanonical_list (polyCanonical_list hn))
+  have dc : PolyDecodable Certificate :=
+    polyDecodable_prod dn (polyDecodable_list (polyDecodable_list dn))
+  refine mem_NP_of_polyRaw hi di hc dc (P := fun i => WellFormed i ∧ LeafPowerRecognitionFeasible i)
+    (fun x => ?_) certCheck (fun _ _ h => valid_sound (of_decide_eq_true h))
+    (certificateBound Polynomial.X) (fun i hg => ?_)
   · cases hx : bitDecode (α := LeafPowerRecognitionInstance) x <;>
       simp [leafPowerRecognitionDec, hx]
-  · simpa [certificateBound, bitBound, pairSize, listSize] using certificate_short hx hg.1 hg.2
+  · simpa [certificateBound, bitBound, pairSize, listSize] using certificate_short hg.1 hg.2
 
 end MetaMathlibExt.Complexity.NPComplete.LeafPowerRecognition
