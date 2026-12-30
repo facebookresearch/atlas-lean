@@ -15,6 +15,7 @@ import Mathlib.Probability.ProductMeasure
 import Mathlib.Tactic
 import MathlibExt.Probability.RandomMatrix.TracyWidom.EdgeLimit
 import MathlibExt.Probability.RandomMatrix.TracyWidom.EdgeNormalization
+import MathlibExt.Probability.Statistics.UStatistic
 
 /-!
 # The Tracy–Widom limit for Gaussian matrices of all shapes
@@ -63,23 +64,6 @@ private lemma measurableSet_opNormSqLE (t : ℝ) : MeasurableSet (opNormSqLE α 
     exact isClosed_iInter fun w => isClosed_le (by fun_prop) continuous_const
   exact h2.measurableSet
 
--- Composing with an injection preserves the Gaussian product measure.
-private lemma measurePreserving_comp_injective {ι ι' : Type*} [Fintype ι] [Fintype ι']
-    (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] {f : ι' → ι} (hf : Function.Injective f) :
-    MeasurePreserving (fun (X : ι → ℝ) i' => X (f i')) (Measure.pi fun _ => μ)
-      (Measure.pi fun _ => μ) := by
-  have h1 : iIndepFun (fun (i : ι) (X : ι → ℝ) => X i) (Measure.pi fun _ : ι => μ) :=
-    iIndepFun_pi (X := fun _ x => x) fun _ => aemeasurable_id
-  have h2 := h1.precomp hf
-  refine ⟨by fun_prop, ?_⟩
-  have h3 := (iIndepFun_iff_map_fun_eq_pi_map (f := fun i' (X : ι → ℝ) => X (f i'))
-    (μ := Measure.pi fun _ : ι => μ) (fun i' => (measurable_pi_apply (f i')).aemeasurable)).1 h2
-  rw [h3]
-  congr 1
-  funext i'
-  exact (measurePreserving_eval (fun _ : ι => μ) (f i')).map_eq
-
 private lemma opNormSqCdf_mono (α β : Type*) [Fintype α] [Fintype β] :
     Monotone (opNormSqCdf α β) := by
   intro s t hst
@@ -90,12 +74,9 @@ private lemma opNormSqCdf_mono (α β : Type*) [Fintype α] [Fintype β] :
 private lemma opNormSqCdf_le_of_injective {f : α' → α} {g : β' → β} (hf : Function.Injective f)
     (hg : Function.Injective g) (t : ℝ) : opNormSqCdf α β t ≤ opNormSqCdf α' β' t := by
   classical
-  have h1 := measurePreserving_comp_injective (gaussianReal 0 1) (f := Prod.map f g) (hf.prodMap hg)
-  have h2 : opNormSqCdf α' β' t = (Measure.pi fun _ : α × β => gaussianReal 0 1).real
-      ((fun (X : α × β → ℝ) i' => X (Prod.map f g i')) ⁻¹' opNormSqLE α' β' t) := by
-    rw [opNormSqCdf, measureReal_def, measureReal_def, h1.measure_preimage
-      (measurableSet_opNormSqLE t).nullMeasurableSet]
-  rw [h2]
+  have hmap := measurePreserving_coordinates (gaussianReal 0 1) ⟨Prod.map f g, hf.prodMap hg⟩
+  unfold opNormSqCdf
+  rw [← hmap.measureReal_preimage (measurableSet_opNormSqLE t).nullMeasurableSet]
   refine measureReal_mono fun X hX w => ?_
   -- extend the test vector by zero
   set w' : β → ℝ := fun b => ∑ b', if g b' = b then w b' else 0 with hw'
@@ -119,7 +100,6 @@ private lemma opNormSqCdf_le_of_injective {f : α' → α} {g : β' → β} (hf 
   have h3 := hX w'
   rw [e3] at h3
   refine le_trans ?_ h3
-  simp only [Prod.map]
   calc ∑ a', (∑ b', X (f a', g b') * w b') ^ 2 = ∑ a', (∑ b, X (f a', b) * w' b) ^ 2 := by
         refine Finset.sum_congr rfl fun a' _ => ?_
         rw [e1 fun b => X (f a', b)]
@@ -154,13 +134,8 @@ private lemma transpose_mem_opNormSqLE {t : ℝ} (ht : 0 ≤ t) {X : α × β �
   · nlinarith
 
 private lemma opNormSqCdf_swap {t : ℝ} (ht : 0 ≤ t) : opNormSqCdf α β t = opNormSqCdf β α t := by
-  have h1 := measurePreserving_comp_injective (ι := α × β) (ι' := β × α) (gaussianReal 0 1)
-    (f := Prod.swap) Prod.swap_injective
-  have h2 : opNormSqCdf β α t = (Measure.pi fun _ : α × β => gaussianReal 0 1).real
-      ((fun (X : α × β → ℝ) i' => X (Prod.swap i')) ⁻¹' opNormSqLE β α t) := by
-    rw [opNormSqCdf, measureReal_def, measureReal_def, h1.measure_preimage
-      (measurableSet_opNormSqLE t).nullMeasurableSet]
-  have h3 : (fun (X : α × β → ℝ) i' => X (Prod.swap i')) ⁻¹' opNormSqLE β α t
+  have hswap := measurePreserving_coordinates (gaussianReal 0 1) (Equiv.prodComm β α).toEmbedding
+  have hpre : (fun (X : α × β → ℝ) i' => X (Prod.swap i')) ⁻¹' opNormSqLE β α t
       = opNormSqLE α β t := by
     refine Subset.antisymm (fun X hX => ?_) fun X hX => transpose_mem_opNormSqLE ht hX
     have h4 := transpose_mem_opNormSqLE ht (mem_preimage.1 hX)
@@ -168,7 +143,8 @@ private lemma opNormSqCdf_swap {t : ℝ} (ht : 0 ≤ t) : opNormSqCdf α β t = 
       funext i; simp only [Prod.swap_swap]
     rw [h5] at h4
     exact h4
-  rw [h2, h3, opNormSqCdf]
+  rw [opNormSqCdf, ← hpre]
+  exact hswap.measureReal_preimage (measurableSet_opNormSqLE t).nullMeasurableSet
 
 private lemma mem_quadFormLE_iff {n p : ℕ} (t : ℝ) (c : Fin p → Fin n → ℝ) :
     ∑ j, vecMulVec (c j) (c j) ∈ quadFormLE n t

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.UnbiasedMMD
 public import Mathlib.Probability.Moments.SubGaussian
+import MathlibExt.Probability.Statistics.UStatistic
 
 /-!
 # Comparing all pairs of answers of two models
@@ -80,20 +81,6 @@ $\frac1n \sum_{i=1}^{n} h(x_i, y_i)$; it is $0$ when $n = 0$.
 Source: introduced here. -/
 noncomputable def oneToOneMean {n : ℕ} (h : α → β → ℝ) (x : Fin n → α) (y : Fin n → β) : ℝ :=
   (∑ i, h (x i) (y i)) / n
-
--- Restricting an i.i.d. sample to the coordinates of an embedding gives an i.i.d. sample.
-private theorem mp_coordinates {I J : Type*} [Fintype I] [Fintype J] (Q : Measure β)
-    [IsProbabilityMeasure Q] (f : I ↪ J) :
-    MeasurePreserving (fun y : J → β => y ∘ f)
-      (Measure.pi fun _ => Q) (Measure.pi fun _ => Q) := by
-  classical
-  refine ⟨Measurable.of_eval (fun j => measurable_pi_apply (f j)), ?_⟩
-  have hind : iIndepFun (fun j (y : J → β) => y j) (Measure.pi fun _ => Q) :=
-    iIndepFun_pi (fun _ => measurable_id.aemeasurable)
-  have hmap := (hind.precomp f.injective).map_fun_eq_pi_map
-    (fun j => (measurable_pi_apply (f j)).aemeasurable)
-  simpa only [Function.comp_def, (measurePreserving_eval (fun _ : J => Q) _).map_eq]
-    using hmap
 
 -- The integral of a square-integrable function of two variables in the second one is
 -- square-integrable in the first one.
@@ -540,7 +527,7 @@ private theorem mgf_le {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) (P : Measure �
         (Measure.pi fun _ : Fin m => P.prod Q) :=
       (MeasurePreserving.symm _ (measurePreserving_arrowProdEquivProdArrow α β (Fin m)
         (fun _ => P) (fun _ => Q))).comp
-        ((MeasurePreserving.id _).prod (mp_coordinates Q (σ s)))
+        ((MeasurePreserving.id _).prod (measurePreserving_coordinates Q (σ s)))
     let f : α × β → ℝ := fun w => Real.exp (t / m * (h w.1 w.2 - θ))
     have hprod : ∀ z, Real.exp (t * (V s z - θ)) =
         ∏ i, f ((fun i => (z.1 i, z.2 (σ s i))) i) := by
