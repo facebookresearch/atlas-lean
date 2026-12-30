@@ -73,25 +73,35 @@ private theorem energy_deriv {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D₀ 
     p.y_pos.ne', p.K_pos.ne', p.m_pos.ne']
   ring
 
+private theorem periodic_iterate {E : Type*} {z : ℝ → E} {T : ℝ} (hT : 0 < T)
+    (hp : ∀ t, 0 ≤ t → z (t + T) = z t) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) : z (t + n * T) = z t := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
+      hp _ (add_nonneg ht (mul_nonneg n.cast_nonneg hT.le)), ih]
+
 -- A monotone periodic observable is constant. Applied to the energy, this forces prey on a cycle
 -- to reach the far side of the reflected break-even density.
 private theorem eq_initial_of_monotone_return {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
     (hper : ∀ t, 0 ≤ t → f (t + T) = f t) (hmono : MonotoneOn f (Ici 0))
     {s : ℝ} (hs : 0 ≤ s) : f s = f 0 := by
-  have returns (n : ℕ) : f (n * T) = f 0 := by
-    induction n with
-    | zero => simp
-    | succ n ih => simpa [Nat.cast_succ, add_mul, hper _ (mul_nonneg n.cast_nonneg hT.le)] using ih
+  have returns (n : ℕ) : f (n * T) = f 0 := by simpa using periodic_iterate hT hper le_rfl n
   obtain ⟨n, hn⟩ := exists_nat_ge (s / T)
   have hsT : s ≤ n * T := (div_le_iff₀ hT).mp hn
   exact le_antisymm ((hmono hs (hs.trans hsT) hsT).trans_eq (returns n)) (hmono le_rfl hs hs)
 
-private theorem deriv_zero_of_constant_forward {f : ℝ → ℝ} {t v : ℝ} (ht : 0 ≤ t)
+private theorem deriv_zero_of_constant_forward {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f : ℝ → E} {t : ℝ} {v : E} (ht : 0 ≤ t)
     (h : HasDerivAt f v t) (hc : ∀ s, 0 ≤ s → f s = f 0) : v = 0 := by
   have hz : HasDerivWithinAt f 0 (Ici 0) t :=
     (hasDerivWithinAt_const t (Ici 0) (f 0)).congr hc (hc t ht)
   exact (h.hasDerivWithinAt.derivWithin (uniqueDiffOn_Ici 0 t ht)).symm.trans
     (hz.derivWithin (uniqueDiffOn_Ici 0 t ht))
+
+private theorem loss_rate_pos (p : Params) {s : ℝ} (hs : 0 < s) :
+    0 < p.m / p.y * s / (p.a + s) :=
+  div_pos (mul_pos (div_pos p.m_pos p.y_pos) hs) (add_pos p.a_pos hs)
 
 private theorem constant_of_prey_constant {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolution z)
     (hS₀ : 0 < (z 0).1) (hS : ∀ t, 0 ≤ t → (z t).1 = (z 0).1) :
@@ -101,9 +111,7 @@ private theorem constant_of_prey_constant {p : Params} {z : ℝ → ℝ × ℝ} 
   have h₀ := deriv_zero_of_constant_forward le_rfl (hz.hasDerivAt_fst le_rfl) hS
   rw [hS t ht] at h₁
   apply Prod.ext (hS t ht)
-  have hcoef : 0 < p.m / p.y * (z 0).1 / (p.a + (z 0).1) :=
-    div_pos (mul_pos (div_pos p.m_pos p.y_pos) hS₀) (add_pos p.a_pos hS₀)
-  apply (mul_left_cancel₀ hcoef.ne' : _ * (z t).2 = _ * (z 0).2 → _)
+  apply (mul_left_cancel₀ (loss_rate_pos p hS₀).ne' : _ * (z t).2 = _ * (z 0).2 → _)
   linear_combination h₀ - h₁
 
 private theorem periodic_prey_exceeds_reflection {p : Params} {z : ℝ → ℝ × ℝ} {T : ℝ}
@@ -249,6 +257,11 @@ private theorem field_eq (p : Params) {q : ℝ × ℝ} (hm : p.D₀ < p.m) (hq :
   · dsimp [gainCoeff]
     ring
 
+private theorem field_coexistenceEq {p : Params} (hm : p.D₀ < p.m) :
+    p.field p.coexistenceEq = 0 := by
+  rw [field_eq p hm (add_pos p.a_pos (p.lam_pos hm))]
+  simp [show p.coexistenceEq.1 = p.lam from rfl]
+
 open Filter Topology Metric
 
 -- The mixed term in this local quadratic controls the predator displacement even on the line
@@ -301,7 +314,7 @@ private theorem near_source {p : Params} (hm : p.D₀ < p.m) (hK : p.a + 2 * p.l
   have hA : 0 < A e :=
     div_pos (mul_pos (mul_pos p.γ_pos hl) (by change 0 < _ - _ - _ - p.lam; linarith))
     (mul_pos p.K_pos ha)
-  have hB : 0 < B e := div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) ha
+  have hB : 0 < B e := loss_rate_pos p hl
   have hC : 0 < C e := div_pos (mul_pos (mul_pos hx p.m_pos) p.a_pos) (mul_pos ha ha)
   let η := A e / C e
   let d := (2 * B e + η * A e) / (2 * C e)
@@ -528,7 +541,6 @@ private theorem zero_iff {p : Params} (hm : p.D₀ < p.m) {q : ℝ × ℝ} (hs :
     (hx : 0 < q.2) (hz : p.field q = 0) : q = p.coexistenceEq := by
   have hC : 0 < gainCoeff p q := div_pos (mul_pos (mul_pos hx p.m_pos) p.a_pos)
     (mul_pos (add_pos p.a_pos hs) (add_pos p.a_pos (p.lam_pos hm)))
-  have hB : 0 < lossCoeff p q := div_pos (mul_pos (div_pos p.m_pos p.y_pos) hs) (add_pos p.a_pos hs)
   rw [field_eq p hm (add_pos p.a_pos hs)] at hz
   have h₁ := congrArg Prod.fst hz
   have h₂ := congrArg Prod.snd hz
@@ -536,7 +548,8 @@ private theorem zero_iff {p : Params} (hm : p.D₀ < p.m) {q : ℝ × ℝ} (hs :
   have hf := (mul_eq_zero.mp h₂).resolve_left hC.ne'
   change preyCoeff p q * (q.1 - p.lam) - lossCoeff p q * (q.2 - p.coexistenceEq.2) = 0 at h₁
   rw [hf, mul_zero, zero_sub, neg_eq_zero] at h₁
-  exact Prod.ext (sub_eq_zero.mp hf) (sub_eq_zero.mp ((mul_eq_zero.mp h₁).resolve_left hB.ne'))
+  exact Prod.ext (sub_eq_zero.mp hf) (sub_eq_zero.mp ((mul_eq_zero.mp h₁).resolve_left
+    (loss_rate_pos p hs).ne'))
 
 private theorem regular_compact {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D₀ < p.m)
     (hK : p.a + 2 * p.lam < p.K) (hz : p.IsSolution z) (hS : 0 < (z 0).1) (hx : 0 < (z 0).2)
@@ -549,13 +562,11 @@ private theorem regular_compact {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D�
   let B := D ∩ Prod.fst ⁻¹' Ici (p.K - p.a - p.lam)
   have hB : IsCompact B := hD.inter_right (isClosed_Ici.preimage continuous_fst)
   have hc : ContinuousOn (energy p) D := by
-    intro q hq
-    have h₁ := (hasDerivAt_volterra hl.ne' (hpos q hq).1.ne').continuousAt.comp
-      (x := q) continuousAt_fst
-    have h₂ :=
-      (hasDerivAt_volterra (p.coexistenceEq_snd_pos hm hlK).ne' (hpos q hq).2.ne').continuousAt.comp
-      (x := q) continuousAt_snd
-    exact ((h₁.const_mul _).add (h₂.div_const _)).continuousWithinAt
+    have he := p.coexistenceEq_snd_pos hm hlK
+    unfold energy volterra
+    fun_prop (disch := first | exact fun _ _ => hl.ne' | exact fun _ _ => he.ne' |
+      exact fun _ _ => p.y_pos.ne' | exact fun q hq => (div_pos (hpos q hq).1 hl).ne' |
+      exact fun q hq => (div_pos (hpos q hq).2 he).ne')
   have hV (q : ℝ × ℝ) (hq : q ∈ B) : 0 < energy p q :=
     (energy_pos_iff hm hlK (hpos q hq.1).1 (hpos q hq.1).2).mpr fun he => by
       have h : p.K - p.a - p.lam ≤ q.1 := hq.2
@@ -578,6 +589,11 @@ open MathlibExt.Dynamics.PoincareBendixsonWanted.Dynamics
 private noncomputable def logField (p : Params) (w : ℝ × ℝ) : ℝ × ℝ :=
   (p.γ * (1 - Real.exp w.1 / p.K) - p.m / p.y * Real.exp w.2 / (p.a + Real.exp w.1),
     p.m * Real.exp w.1 / (p.a + Real.exp w.1) - p.D₀)
+
+private theorem contDiff_logField (p : Params) : ContDiff ℝ 1 (logField p) := by
+  unfold logField
+  fun_prop (disch := first | exact p.K_pos.ne' | exact p.y_pos.ne' |
+    exact fun _ => (add_pos p.a_pos (Real.exp_pos _)).ne')
 
 private noncomputable def logPair (q : ℝ × ℝ) : ℝ × ℝ := (Real.log q.1, Real.log q.2)
 private noncomputable def expPair (w : ℝ × ℝ) : ℝ × ℝ := (Real.exp w.1, Real.exp w.2)
@@ -622,6 +638,11 @@ private theorem unchart_chart {q : ℝ × ℝ} (hs : 0 < q.1) (hx : 0 < q.2) : u
     by
   simp [chart, unchart, expPair, logPair, Real.exp_log hs, Real.exp_log hx]
 
+private theorem continuousOn_chart {K : Set (ℝ × ℝ)} (hK : ∀ q ∈ K, 0 < q.1 ∧ 0 < q.2) :
+    ContinuousOn chart K :=
+  toPlane.continuous.comp_continuousOn ((continuousOn_fst.log fun q hq => (hK q hq).1.ne').prodMk
+    (continuousOn_snd.log fun q hq => (hK q hq).2.ne'))
+
 private theorem omega_cycle {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolution z)
     {K : Set (ℝ × ℝ)} (hK : IsCompact K) (hmem : MapsTo z (Ici 0) K)
     (hreg : ∀ q ∈ K, 0 < q.1 ∧ 0 < q.2 ∧ p.field q ≠ 0) :
@@ -630,22 +651,15 @@ private theorem omega_cycle {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolu
         (∀ t, p.field (unchart (β t)) ≠ 0) ∧
       (⋂ s : ℝ, closure ((chart ∘ z) '' Ici s)) = range β := by
   let F : Plane → Plane := fun w => toPlane (logField p (toPlane.symm w))
-  have hlog : ContDiff ℝ 1 (logField p) := by
-    unfold logField
-    fun_prop (disch := first | exact p.K_pos.ne' | exact p.y_pos.ne' |
-      exact fun _ => (add_pos p.a_pos (Real.exp_pos _)).ne')
-  have hF : ContDiff ℝ 1 F := toPlane.contDiff.comp (hlog.comp toPlane.symm.contDiff)
+  have hF : ContDiff ℝ 1 F :=
+    toPlane.contDiff.comp ((contDiff_logField p).comp toPlane.symm.contDiff)
   have hγ : IsIntegralCurveOn (chart ∘ z) (fun _ => F) (Ici 0) := by
     intro t ht
     have h := hreg _ (hmem ht)
     have h' := toPlane.hasFDerivAt.comp_hasDerivAt t (log_deriv hz ht h.1 h.2.1)
     simpa [F, chart, Function.comp_def] using h'.hasDerivWithinAt (s := Ici 0)
-  have hChart : ContinuousOn chart K := by
-    intro q hq
-    exact (toPlane.continuousAt.comp (((Real.continuousAt_log (hreg q hq).1.ne').comp
-      continuousAt_fst).prodMk ((Real.continuousAt_log (hreg q hq).2.1.ne').comp
-      continuousAt_snd))).continuousWithinAt
-  have hK' := hK.image_of_continuousOn hChart
+  have hK' := hK.image_of_continuousOn
+    (continuousOn_chart fun q hq => ⟨(hreg q hq).1, (hreg q hq).2.1⟩)
   have hsub : (chart ∘ z) '' Ici 0 ⊆ chart '' K := by
     rintro _ ⟨t, ht, rfl⟩; exact mem_image_of_mem _ (hmem ht)
   have hω : (⋂ s : ℝ, closure ((chart ∘ z) '' Ici s)) ⊆ chart '' K :=
@@ -677,10 +691,7 @@ private theorem cycles_of_omega {p : Params} {β : ℝ → Plane} {T : ℝ} (hT 
   refine ⟨hT, fun t _ => hd t, Real.exp_pos _, Real.exp_pos _,
     fun t _ => congrArg unchart (hp t), ?_⟩
   by_contra! hc
-  apply hn
-  have hzero := (hasDerivWithinAt_const (0 : ℝ) (Ici 0) (unchart (β 0))).congr hc (hc 0 le_rfl)
-  exact ((hd 0).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ici 0 0 le_rfl)).symm.trans
-    (hzero.derivWithin (uniqueDiffOn_Ici 0 0 le_rfl))
+  exact hn (deriv_zero_of_constant_forward le_rfl (hd 0) hc)
 
 private theorem range_image_forward {E : Type*} {w : ℝ → E} {T : ℝ} (hT : 0 < T)
     (hp : Function.Periodic w T) : range w = w '' Ici 0 :=
@@ -707,11 +718,9 @@ private theorem near_cycle {p : Params} {c : ℝ → ℝ × ℝ} {T : ℝ} (hm :
     have hpos := div_pos (mul_pos (mul_pos (div_pos p.m_pos p.y_pos) (hr t).2.1) (hr t).1)
       (add_pos p.a_pos (hr t).1)
     linarith
-  have heq : p.field p.coexistenceEq = 0 := by
-    rw [field_eq p hm (add_pos p.a_pos (p.lam_pos hm))]
-    simp [show p.coexistenceEq.1 = p.lam from rfl]
   obtain ⟨r, hr₀, hrle⟩ := hR.exists_forall_le' (f := fun q => dist q p.coexistenceEq)
-    (by fun_prop) fun q ⟨s, hh⟩ => dist_pos.mpr fun eq => (hr s).2.2 ((hh.trans eq) ▸ heq)
+    (by fun_prop) fun q ⟨s, hh⟩ => dist_pos.mpr fun eq =>
+      (hr s).2.2 ((hh.trans eq) ▸ field_coexistenceEq hm)
   refine ⟨min (p.K - (c t).1) r, lt_min (sub_pos.mpr htop) hr₀, fun q hq => ?_⟩
   rw [← range_image_forward hT hp] at hq
   obtain ⟨w, ⟨s, rfl⟩, hdist⟩ := (infDist_lt_iff (range_nonempty c)).mp hq
@@ -731,10 +740,7 @@ private theorem approaches_some_cycle {p : Params} {z : ℝ → ℝ × ℝ} (hm 
   let w := unchart ∘ β
   let O := w '' Ici 0
   refine ⟨w, T, cycles_of_omega hT hp hd (hf 0), ?_⟩
-  have hChart : ContinuousOn chart K := fun q hq =>
-    (toPlane.continuousAt.comp (((Real.continuousAt_log (hreg q hq).1.ne').comp
-      continuousAt_fst).prodMk ((Real.continuousAt_log (hreg q hq).2.1.ne').comp
-      continuousAt_snd))).continuousWithinAt
+  have hChart := continuousOn_chart fun q hq => ⟨(hreg q hq).1, (hreg q hq).2.1⟩
   have hnear : Tendsto (chart ∘ z) atTop (𝓝ˢ (range β)) := by
     apply (hk.image_of_continuousOn hChart).tendsto_nhdsSet_of_mapClusterPt
     · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
@@ -796,6 +802,14 @@ private theorem divField_eq (p : Params) {q : ℝ × ℝ} (hS : 0 < q.1) :
 private noncomputable def divRemainder (p : Params) (q : ℝ × ℝ) : ℝ :=
   p.γ * q.1 / (p.K * (p.a + q.1)) * (p.K - p.a - 2 * q.1)
 
+private theorem continuousOn_divRemainder {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolution z)
+    (hS : 0 < (z 0).1) : ContinuousOn (fun t => divRemainder p (z t)) (Ici 0) := by
+  have h₁ := hz.continuousOn_fst
+  have hn (t : ℝ) (ht : t ∈ Ici 0) : p.K * (p.a + (z t).1) ≠ 0 :=
+    mul_ne_zero p.K_pos.ne' (add_pos p.a_pos (hz.fst_pos hS ht)).ne'
+  unfold divRemainder
+  fun_prop (disch := exact hn)
+
 private noncomputable def logFactor (p : Params) (q : ℝ × ℝ) : ℝ :=
   Real.log q.1 - Real.log (p.a + q.1) + Real.log q.2
 
@@ -826,9 +840,7 @@ private theorem cycle_divergence_eq {p : Params} {z : ℝ → ℝ × ℝ} {T : �
     · fun_prop (disch := first | exact fun _ h => hn h | exact fun _ h => pow_ne_zero 2 (hn h) |
         exact fun _ _ => p.K_pos.ne')
     · intro t ht; exact divField_eq _ (hS t ht)
-  have hB : ContinuousOn (fun t => divRemainder p (z t)) I := by
-    unfold divRemainder
-    fun_prop (disch := exact fun _ h => mul_ne_zero p.K_pos.ne' (hn h))
+  have hB := (continuousOn_divRemainder hz hs).mono (show I ⊆ Ici 0 from Icc_subset_Ici_self)
   rw [← sub_eq_zero, ← intervalIntegral.integral_sub (hA.intervalIntegrable_of_Icc hT.le)
     (hB.intervalIntegrable_of_Icc hT.le)]
   have hh := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => logFactor p (z t))
@@ -837,16 +849,6 @@ private theorem cycle_divergence_eq {p : Params} {z : ℝ → ℝ × ℝ} {T : �
       exact logFactor_deriv hz ht.1 (hS t ht) (hX t ht))
     ((hA.sub hB).intervalIntegrable_of_Icc hT.le)
   simpa [show z T = z 0 by simpa using hper 0 le_rfl] using hh
-
-private noncomputable def psi (p : Params) (S : ℝ) : ℝ :=
-  1 - p.D₀ / p.m * ((p.a + S) / S)
-
-private theorem psi_eq (p : Params) (hm : p.D₀ < p.m) {S : ℝ} (hs : S ≠ 0) :
-    psi p S = (p.m - p.D₀) / p.m * ((S - p.lam) / S) := by
-  unfold psi Domains.Biology.Ecology.RosenzweigMacArthur.Params.lam
-  rw [div_sub_one p.D₀_pos.ne']
-  field_simp [p.m_pos.ne', p.D₀_pos.ne', (sub_pos.mpr hm).ne', hs]
-  ring
 
 -- The two outer arcs can be compared at the same predator density using a decreasing ratio on
 -- each side of the break-even density.
@@ -937,6 +939,15 @@ private theorem central_integral_neg (p : Params) {a b : ℝ} (ha : a = (p.K - p
           (sub_pos.mpr (one_div_lt_one_div_of_lt (hpos _ (Ioo_subset_Icc_self hs)) hlt))⟩)
   simpa [f] using hh
 
+private theorem continuousOn_width_rate {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolution z)
+    (hs : 0 < (z 0).1) (hx : 0 < (z 0).2) : ContinuousOn
+      (fun t => isoclineSlope p (z t).1 * (p.field (z t)).1 * Real.log (z t).2) (Ici 0) := by
+  have h₁ := hz.continuousOn_fst
+  have h₂ := hz.continuousOn_snd
+  unfold isoclineSlope Domains.Biology.Ecology.RosenzweigMacArthur.Params.field
+  fun_prop (disch := first | exact fun t ht => (hz.snd_pos hs hx ht).ne' |
+    exact fun t ht => (add_pos p.a_pos (hz.fst_pos hs ht)).ne' | exact fun _ _ => p.K_pos.ne')
+
 private theorem cycle_log_width_eq_zero {p : Params} {z : ℝ → ℝ × ℝ} {T : ℝ} (hc : Cycles p z T)
     (hm : p.D₀ < p.m) (hlK : p.lam < p.K) :
     (∫ t in 0..T, isoclineSlope p (z t).1 * (p.field (z t)).1 * Real.log (z t).2) = 0 := by
@@ -956,12 +967,8 @@ private theorem cycle_log_width_eq_zero {p : Params} {z : ℝ → ℝ × ℝ} {T
     field_simp [hX.ne', (add_pos p.a_pos hS).ne', (add_pos p.a_pos (p.lam_pos hm)).ne',
       p.K_pos.ne', p.m_pos.ne', p.y_pos.ne']
     ring
-  have hcon : ContinuousOn V (Icc 0 T) := by
-    have h₁ := hz.continuousOn_fst.mono (show Icc 0 T ⊆ Ici 0 from Icc_subset_Ici_self)
-    have h₂ := hz.continuousOn_snd.mono (show Icc 0 T ⊆ Ici 0 from Icc_subset_Ici_self)
-    unfold V isoclineSlope Domains.Biology.Ecology.RosenzweigMacArthur.Params.field
-    fun_prop (disch := first | exact fun t ht => (hz.snd_pos hs hx ht.1).ne' |
-      exact fun t ht => (add_pos p.a_pos (hz.fst_pos hs ht.1)).ne' | exact fun _ _ => p.K_pos.ne')
+  have hcon : ContinuousOn V (Icc 0 T) :=
+    (continuousOn_width_rate hz hs hx).mono Icc_subset_Ici_self
   have hv := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := W) (f' := V) (fun t ht => by
     rw [uIcc_of_le hT.le] at ht; exact hV t ht.1) (hcon.intervalIntegrable_of_Icc hT.le)
   simpa [W, V, show z T = z 0 by simpa using hper 0 le_rfl] using hv
@@ -1017,11 +1024,10 @@ private theorem periodic_prey_below_lam {p : Params} {z : ℝ → ℝ × ℝ} {T
 
 private theorem pred_rate_factored {p : Params} (hm : p.D₀ < p.m) {s : ℝ} (hs : 0 < s) :
     p.m * s / (p.a + s) - p.D₀ = (p.m - p.D₀) * (s - p.lam) / (p.a + s) := by
-  have h := psi_eq p hm hs.ne'
-  unfold psi at h
-  have h' := congrArg (fun v => p.m * s / (p.a + s) * v) h
-  field_simp [hs.ne', (add_pos p.a_pos hs).ne', p.m_pos.ne'] at h' ⊢
-  linear_combination h'
+  unfold Domains.Biology.Ecology.RosenzweigMacArthur.Params.lam
+  rw [div_sub_one p.D₀_pos.ne']
+  field_simp [p.D₀_pos.ne', (sub_pos.mpr hm).ne', (add_pos p.a_pos hs).ne']
+  ring
 
 private theorem outer_arc_bound {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D₀ < p.m)
     (hK : p.a + 2 * p.lam < p.K) (hz : p.IsSolution z) (hs₀ : 0 < (z 0).1) (hx₀ : 0 < (z 0).2)
@@ -1039,9 +1045,8 @@ private theorem outer_arc_bound {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D�
   have hX (t : ℝ) (ht : t ∈ Icc a b) := hz.snd_pos hs₀ hx₀ (ha.trans ht.1)
   have hrc : ContinuousOn rate (Icc a b) := by
     unfold rate; fun_prop (disch := exact fun t ht => (add_pos p.a_pos (hS t ht)).ne')
-  have hdc : ContinuousOn (fun t => divRemainder p (z t)) (Icc a b) := by
-    unfold divRemainder
-    fun_prop (disch := exact fun t ht => mul_ne_zero p.K_pos.ne' (add_pos p.a_pos (hS t ht)).ne')
+  have hdc := (continuousOn_divRemainder hz hs₀).mono
+    (show Icc a b ⊆ Ici 0 from fun t ht => ha.trans ht.1)
   have hpt (t : ℝ) (ht : t ∈ Icc a b) : divRemainder p (z t) ≤ k * wingRatio p l * rate t := by
     have hrat := pred_rate_factored hm (hS t ht)
     have hn : (z t).1 ≠ p.lam := (hwing t ht).elim (fun h => (h.trans_lt hl).ne)
@@ -1194,6 +1199,11 @@ private theorem prey_velocity (p : Params) {q : ℝ × ℝ} (hs : 0 < q.1) :
   dsimp
   field_simp [p.m_pos.ne', p.y_pos.ne', p.K_pos.ne', (add_pos p.a_pos hs).ne']
 
+private theorem prey_velocity_neg {p : Params} (hm : p.D₀ < p.m) {q : ℝ × ℝ} (hs : q.1 = p.lam)
+    (hx : p.coexistenceEq.2 < q.2) : (p.field q).1 < 0 := by
+  rw [prey_velocity p (hs ▸ p.lam_pos hm), hs]
+  exact mul_neg_of_pos_of_neg (loss_rate_pos p (p.lam_pos hm)) (sub_neg.mpr hx)
+
 private theorem substitute_prey {p : Params} {z : ℝ → ℝ × ℝ} {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
     (hz : p.IsSolution z) (hs₀ : 0 < (z 0).1) {g : ℝ → ℝ}
     (hgc : ContinuousOn g ((fun t => (z t).1) '' Icc a b)) :
@@ -1256,12 +1266,8 @@ private theorem forward_eq_of_initial {p : Params} {z w : ℝ → ℝ × ℝ} (h
     EqOn z w (Ici 0) := by
   have hSw := h₀ ▸ hS
   have hxw := h₀ ▸ hx
-  have hlog : ContDiff ℝ 1 (logField p) := by
-    unfold logField
-    fun_prop (disch := first | exact p.K_pos.ne' | exact p.y_pos.ne' |
-      exact fun _ => (add_pos p.a_pos (Real.exp_pos _)).ne')
   have he : EqOn (logPair ∘ z) (logPair ∘ w) (Ici 0) :=
-    eqOn_Ici_of_isIntegralCurveOn hlog.locallyLipschitz
+    eqOn_Ici_of_isIntegralCurveOn (contDiff_logField p).locallyLipschitz
       (fun t ht => (log_deriv hz ht (hz.fst_pos hS ht) (hz.snd_pos hS hx ht)).hasDerivWithinAt)
       (fun t ht => (log_deriv hw ht (hw.fst_pos hSw ht) (hw.snd_pos hSw hxw ht)).hasDerivWithinAt)
       (congrArg logPair h₀)
@@ -1272,19 +1278,28 @@ private theorem forward_eq_of_initial {p : Params} {z w : ℝ → ℝ × ℝ} (h
 
 private theorem shift_preserves_orbit {z : ℝ → ℝ × ℝ} {T a : ℝ} (ha : 0 ≤ a) (hT : 0 < T)
     (hp : ∀ t, 0 ≤ t → z (t + T) = z t) : (fun t => z (a + t)) '' Ici 0 = z '' Ici 0 := by
-  have hperiod (t : ℝ) (ht : 0 ≤ t) (n : ℕ) : z (t + n * T) = z t := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
-        hp _ (add_nonneg ht (mul_nonneg n.cast_nonneg hT.le)), ih]
   apply Subset.antisymm
   · rintro _ ⟨s, hs, rfl⟩; exact mem_image_of_mem _ (add_nonneg ha hs)
   · rintro _ ⟨s, hs, rfl⟩
     obtain ⟨n, hn⟩ := exists_nat_ge (a / T)
     have hn' := (div_le_iff₀ hT).mp hn
     refine ⟨s + n * T - a, by change 0 ≤ _; linarith [show 0 ≤ s from hs], ?_⟩
-    simpa using hperiod s hs n
+    simpa using periodic_iterate hT hp hs n
+
+private theorem image_window {z : ℝ → ℝ × ℝ} {a T : ℝ} (ha : 0 ≤ a) (hT : 0 < T)
+    (hp : ∀ s, 0 ≤ s → z (s + T) = z s) : z '' Ici 0 = z '' Icc a (T + a) := by
+  apply Subset.antisymm _ (image_mono (show Icc a (T + a) ⊆ Ici 0 from fun t ht => ha.trans ht.1))
+  intro q hq
+  obtain ⟨s, hs, rfl⟩ := (shift_preserves_orbit ha hT hp).symm.subset hq
+  let n := ⌊s / T⌋₊
+  have h₁ : (n : ℝ) * T ≤ s := (le_div_iff₀ hT).mp (Nat.floor_le (div_nonneg hs hT.le))
+  have h₂ : s < ((n : ℝ) + 1) * T := (div_lt_iff₀ hT).mp (Nat.lt_floor_add_one _)
+  refine ⟨a + s - n * T, ⟨by linarith, by linarith⟩, ?_⟩
+  simpa using (periodic_iterate hT hp (by linarith : 0 ≤ a + s - n * T) n).symm
+
+private theorem shift_solution {p : Params} {z : ℝ → ℝ × ℝ} (hz : p.IsSolution z) {a : ℝ}
+    (ha : 0 ≤ a) : p.IsSolution (fun t => z (a + t)) :=
+  fun t ht => HasDerivAt.comp_const_add a t (hz _ (add_nonneg ha ht))
 
 private theorem orbit_eq_of_meeting {p : Params} {z w : ℝ → ℝ × ℝ} {T T' a b : ℝ}
     (hzC : Cycles p z T) (hwC : Cycles p w T') (ha : 0 ≤ a) (hb : 0 ≤ b) (he : z a = w b) :
@@ -1294,8 +1309,8 @@ private theorem orbit_eq_of_meeting {p : Params} {z w : ℝ → ℝ × ℝ} {T T
   rw [← shift_preserves_orbit ha hT hzp, ← shift_preserves_orbit hb hT' hwp]
   apply image_congr
   apply forward_eq_of_initial (p := p)
-  · exact fun t ht => HasDerivAt.comp_const_add a t (hz _ (add_nonneg ha ht))
-  · exact fun t ht => HasDerivAt.comp_const_add b t (hw _ (add_nonneg hb ht))
+  · exact shift_solution hz ha
+  · exact shift_solution hw hb
   · simpa using hz.fst_pos hS ha
   · simpa using hz.snd_pos hS hx ha
   · simpa using he
@@ -1332,6 +1347,19 @@ private theorem downward_crossing {F : ℝ → ℝ} {a b l : ℝ} (hab : a ≤ b
   rw [slope_def_field, hFt]
   exact div_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (hpre s hs).le) (sub_nonpos.mpr hs.2.le)
 
+private theorem slope_sides {f : ℝ → ℝ} {c d : ℝ} (h : HasDerivAt f d c) (hd : 0 < d) :
+    (∀ᶠ s in 𝓝[<] c, f s < f c) ∧ ∀ᶠ s in 𝓝[>] c, f c < f s := by
+  have hh := hasDerivAt_iff_tendsto_slope_left_right.mp h
+  constructor
+  · filter_upwards [hh.1.eventually_const_lt hd, self_mem_nhdsWithin] with s hs hsc
+    rw [slope_def_field] at hs
+    obtain h | h := div_pos_iff.mp hs
+    · exact (sub_pos.mp h.2).not_gt hsc |>.elim
+    · exact sub_neg.mp h.1
+  · filter_upwards [hh.2.eventually_const_lt hd, self_mem_nhdsWithin] with s hs hsc
+    rw [slope_def_field] at hs
+    exact sub_pos.mp ((div_pos_iff.mp hs).resolve_right (fun h => (sub_pos.mpr hsc).not_gt h.2)).1
+
 private theorem upper_ray_late {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D₀ < p.m)
     (hK : p.a + 2 * p.lam < p.K) (hz : p.IsSolution z) (hS : 0 < (z 0).1) (hx : 0 < (z 0).2)
     (hSK : (z 0).1 ≤ p.K) (hn : z 0 ≠ p.coexistenceEq) (a : ℝ) (ha : 0 ≤ a) :
@@ -1352,12 +1380,10 @@ private theorem upper_ray_late {p : Params} {z : ℝ → ℝ × ℝ} (hm : p.D�
   have hpos := hz.fst_pos hS ht₀
   have h₁ : HasDerivAt (fun s => (z s).1) (p.field (z t)).1 t := hz.hasDerivAt_fst ht₀
   rw [h₁.deriv, prey_velocity p hpos, hs] at hle
-  have hcoef :=
-    div_pos (mul_pos (div_pos p.m_pos p.y_pos) (p.lam_pos hm)) (add_pos p.a_pos (p.lam_pos hm))
-  have hxs : p.coexistenceEq.2 ≤ (z t).2 := sub_nonpos.mp (nonpos_of_mul_nonpos_right hle hcoef)
-  refine ⟨t, hu.trans_lt ht.1, hs, lt_of_le_of_ne hxs fun hh => (hreg _ (hmz ht₀)).2.2 ?_⟩
-  rw [field_eq p hm (add_pos p.a_pos hpos), hs, hh]
-  simp
+  have hxs : p.coexistenceEq.2 ≤ (z t).2 :=
+    sub_nonpos.mp (nonpos_of_mul_nonpos_right hle (loss_rate_pos p (p.lam_pos hm)))
+  exact ⟨t, hu.trans_lt ht.1, hs, lt_of_le_of_ne hxs fun hh => (hreg _ (hmz ht₀)).2.2
+    ((congrArg p.field (Prod.ext hs hh.symm)).trans (field_coexistenceEq hm))⟩
 
 private def hitsUpper (p : Params) (z : ℝ → ℝ × ℝ) (t : ℝ) : Prop :=
   (z t).1 = p.lam ∧ p.coexistenceEq.2 < (z t).2
@@ -1375,18 +1401,10 @@ private theorem exists_first_upper_return {p : Params} {z : ℝ → ℝ × ℝ} 
   have hx := (p.coexistenceEq_snd_pos hm hlK).trans hhi
   have hsk : (z 0).1 ≤ p.K := hs ▸ hlK.le
   have hn : z 0 ≠ p.coexistenceEq := fun h => hhi.ne (congrArg Prod.snd h).symm
-  have hsign : (p.field (z 0)).1 < 0 := by
-    rw [prey_velocity p hS, hs]
-    apply mul_neg_of_pos_of_neg
-      (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) (add_pos p.a_pos hl))
-    exact sub_neg.mpr hhi
   have hd : HasDerivAt (fun t => (z t).1) (p.field (z 0)).1 0 := hz.hasDerivAt_fst le_rfl
-  have hlt : ∀ᶠ t in 𝓝[>] (0 : ℝ), (z t).1 < p.lam := by
-    filter_upwards [(hasDerivAt_iff_tendsto_slope_left_right.mp hd).2.eventually_lt_const hsign,
-      self_mem_nhdsWithin] with t ht htpos
-    rw [slope_def_field, hs, sub_zero] at ht
-    have hneg := (div_lt_iff₀ (show 0 < t from htpos)).mp ht
-    linarith
+  have hlt : ∀ᶠ t in 𝓝[>] (0 : ℝ), (z t).1 < p.lam :=
+    (slope_sides hd.neg (neg_pos.mpr (prey_velocity_neg hm hs hhi))).2.mono
+      fun t ht => (neg_lt_neg_iff.mp ht).trans_eq hs
   obtain ⟨d, hd₀, hsep⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.mp hlt
   let T := Ici d ∩ z ⁻¹' (({p.lam} : Set ℝ) ×ˢ Ici p.coexistenceEq.2)
   have hc : IsClosed T := (show ContinuousOn z (Ici d) from fun t ht =>
@@ -1400,8 +1418,8 @@ private theorem exists_first_upper_return {p : Params} {z : ℝ → ℝ × ℝ} 
   have he : (z (sInf T)).1 = p.lam := hmemb.2.1
   have hxle : p.coexistenceEq.2 ≤ (z (sInf T)).2 := hmemb.2.2
   obtain ⟨K, -, hmz, hreg⟩ := regular_compact hm hK hz hS hx hsk hn
-  have hxn : p.coexistenceEq.2 ≠ (z (sInf T)).2 := fun hh => (hreg _ (hmz ht₀.le)).2.2 (by
-    rw [field_eq p hm (add_pos p.a_pos (hz.fst_pos hS ht₀.le)), he, hh]; simp)
+  have hxn : p.coexistenceEq.2 ≠ (z (sInf T)).2 := fun hh => (hreg _ (hmz ht₀.le)).2.2
+    ((congrArg p.field (Prod.ext he hh.symm)).trans (field_coexistenceEq hm))
   refine ⟨sInf T, ht₀,
     ⟨he, lt_of_le_of_ne hxle hxn⟩, fun s hpos hhit => csInf_le hb ⟨?_, hhit.1, hhit.2.le⟩⟩
   exact le_of_not_gt fun hu => (hsep ⟨hpos, hu⟩).ne hhit.1
@@ -1449,17 +1467,12 @@ private theorem fixed_point_gives_cycle {p : Params} (hm : p.D₀ < p.m) (hK : p
   have hS : 0 < (z 0).1 := hz₀ ▸ hl
   have hX : 0 < (z 0).2 := hz₀ ▸ hx'
   have hret : z τ = z 0 := (Prod.ext hτ.2.1.1 (he.trans hfix)).trans hz₀.symm
-  have hshift : p.IsSolution (fun t => z (τ + t)) :=
-    fun t ht => HasDerivAt.comp_const_add τ t (hz _ (add_nonneg hτ.1.le ht))
-  have hper := forward_eq_of_initial hz hshift hS hX (by simpa using hret.symm)
+  have hper := forward_eq_of_initial hz (shift_solution hz hτ.1.le) hS hX (by simpa using hret.symm)
   refine ⟨z, τ, hz₀, hτ.1, hz, hS, hX, fun t ht => by simpa [add_comm] using (hper ht).symm, ?_⟩
   by_contra! hc
   have hzero := deriv_zero_of_constant_forward (t := 0) le_rfl (hz.hasDerivAt_fst le_rfl)
     (fun t ht => congrArg Prod.fst (hc t ht))
-  change (p.field (z 0)).1 = 0 at hzero
-  rw [prey_velocity p hS, hz₀] at hzero
-  have hcoef := div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) (add_pos p.a_pos hl)
-  exact (mul_neg_of_pos_of_neg hcoef (sub_neg.mpr (show isocline p p.lam < x from hx))).ne hzero
+  exact (prey_velocity_neg (q := z 0) hm (by rw [hz₀]) (by rwa [hz₀])).ne hzero
 
 -- A smooth cutoff agrees with the field on a neighborhood of every forward trajectory for nearby
 -- initial heights.
@@ -1557,19 +1570,11 @@ private theorem implicit_time {f : ℝ × ℝ → ℝ} {a b d : ℝ} (hf : ContD
   let L := fderiv ℝ f (a, b)
   have hL : HasStrictFDerivAt f L (a, b) := hf.hasStrictFDerivAt one_ne_zero
   let B := L.comp (ContinuousLinearMap.inr ℝ ℝ ℝ)
-  have hB : HasFDerivAt (fun t => f (a, t)) B b := by
-    have h := hL.hasFDerivAt.comp b ((hasFDerivAt_const a b).prodMk (hasFDerivAt_id b))
-    apply h.congr_fderiv
-    apply ContinuousLinearMap.ext
-    intro s
-    simp [B]
-  have hBe : B 1 = d := hB.hasDerivAt.unique hd
+  have hBe : B 1 = d :=
+    (hL.hasFDerivAt.comp b (hasFDerivAt_prodMk_right a b)).hasDerivAt.unique hd
   have hBi : B.IsInvertible := by
     refine ContinuousLinearMap.IsInvertible.of_inverse (g := d⁻¹ • ContinuousLinearMap.id ℝ ℝ) ?_ ?_
-    · apply ContinuousLinearMap.ext_ring
-      simp [hBe, hn]
-    · apply ContinuousLinearMap.ext_ring
-      simp [hBe, hn]
+      <;> exact ContinuousLinearMap.ext_ring (by simp [hBe, hn])
   have hi := hL.eventually_apply_eq_iff_implicitFunctionOfProdDomain hBi
   exact ⟨_, hi.self_of_nhds.mp rfl,
     (hL.hasStrictFDerivAt_implicitFunctionOfProdDomain hBi).differentiableAt,
@@ -1590,18 +1595,12 @@ private theorem SectionFlow.local_hit {p : Params} {x t : ℝ} (D : SectionFlow 
       (∀ᶠ y in 𝓝 x, (D.trajectory y (τ y)).1 = p.lam) ∧
       ∀ᶠ q : ℝ × ℝ in 𝓝 (x, t), (D.trajectory q.1 q.2).1 = p.lam ↔ τ q.1 = q.2 := by
   have hsol := D.solution.self_of_nhds
-  have hS : 0 < (D.trajectory x t).1 := hh.1 ▸ p.lam_pos hm
   have hfst : HasDerivAt (fun s => (D.trajectory x s).1) (p.field (D.trajectory x t)).1 t :=
     hsol.hasDerivAt_fst ht
-  have hneg : (p.field (D.trajectory x t)).1 < 0 := by
-    rw [prey_velocity p hS]
-    exact mul_neg_of_pos_of_neg
-      (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hS) (add_pos p.a_pos hS))
-      (sub_neg.mpr (hh.1 ▸ hh.2))
   let f (q : ℝ × ℝ) := (D.trajectory q.1 q.2).1
   have hfc : ContDiff ℝ 1 f := by
     dsimp [f, trajectory]; exact contDiff_fst.comp (D.smoothF.comp (by fun_prop))
-  simpa only [f, hh.1] using implicit_time hfc hfst hneg.ne
+  simpa only [f, hh.1] using implicit_time hfc hfst (prey_velocity_neg hm hh.1 hh.2).ne
 
 private theorem SectionFlow.return_germ {p : Params} {x : ℝ} (D : SectionFlow p x)
     (hm : p.D₀ < p.m) (hK : p.a + 2 * p.lam < p.K) (hx : p.coexistenceEq.2 < x) :
@@ -1657,8 +1656,8 @@ private theorem SectionFlow.return_germ {p : Params} {x : ℝ} (D : SectionFlow 
         have hX : p.coexistenceEq.2 ≤ (z x (u * T)).2 := he.2
         rcases hX.lt_or_eq with h | h
         · exact hlt.not_ge (hT.2.2 _ htu ⟨hS, h⟩)
-        · apply (hreg _ (hmz htu.le)).2.2
-          rw [field_eq p hm (hS ▸ add_pos p.a_pos hl), hS, h]; simp
+        · exact (hreg _ (hmz htu.le)).2.2
+            ((congrArg p.field (Prod.ext hS h.symm)).trans (field_coexistenceEq hm))
       have hv := (htra.continuousAt.comp (htm u)).tendsto.eventually (hSc.isOpen_compl.mem_nhds
         (show z x (u * τ x) ∈ Sᶜ by simpa [hτ] using hnot))
       filter_upwards [hv] with q hq hh'
@@ -1740,23 +1739,11 @@ private theorem SectionFlow.wronskian {p : Params} {x T : ℝ} (D : SectionFlow 
 private theorem trace_field {p : Params} {G : State → State} {q : State}
     (hs : DifferentiableAt ℝ G q)
     (he : G =ᶠ[𝓝 q] p.field) : trace₂ (fderiv ℝ G q) = divField p q := by
-  have h₁ :=
-    hs.hasFDerivAt.comp_hasDerivAt q.1 ((hasDerivAt_id' q.1).prodMk (hasDerivAt_const q.1 q.2))
-  have h₂ :=
-    hs.hasFDerivAt.comp_hasDerivAt q.2 ((hasDerivAt_const q.2 q.1).prodMk (hasDerivAt_id' q.2))
-  have hx := (hasFDerivAt_fst (𝕜 := ℝ) (p := G q)).comp_hasDerivAt q.1 h₁
-  have hy := (hasFDerivAt_snd (𝕜 := ℝ) (p := G q)).comp_hasDerivAt q.2 h₂
-  have he₁ : (fun s => (p.field (s, q.2)).1) =ᶠ[𝓝 q.1] (fun s => (G (s, q.2)).1) := by
-    filter_upwards [(continuousAt_id.prodMk (continuousAt_const (y :=
-      q.2))).tendsto.eventually he] with s h
-    exact congrArg Prod.fst h.symm
-  have he₂ : (fun v => (p.field (q.1, v)).2) =ᶠ[𝓝 q.2] (fun v => (G (q.1, v)).2) := by
-    filter_upwards [((continuousAt_const (y :=
-      q.1)).prodMk continuousAt_id).tendsto.eventually he] with s h
-    exact congrArg Prod.snd h.symm
-  unfold trace₂ divField
-  rw [(hx.congr_of_eventuallyEq he₁).deriv, (hy.congr_of_eventuallyEq he₂).deriv]
-  rfl
+  have hF := hs.hasFDerivAt.congr_of_eventuallyEq he.symm
+  have h₁ := hF.comp_hasDerivAt q.1 ((hasDerivAt_id' q.1).prodMk (hasDerivAt_const q.1 q.2))
+  have h₂ := hF.comp_hasDerivAt q.2 ((hasDerivAt_const q.2 q.1).prodMk (hasDerivAt_id' q.2))
+  exact (congrArg₂ (· + ·) (hasFDerivAt_fst.comp_hasDerivAt q.1 h₁).deriv
+    (hasFDerivAt_snd.comp_hasDerivAt q.2 h₂).deriv).symm
 
 private theorem SectionFlow.variable_time {p : Params} {x : ℝ} (D : SectionFlow p x)
     {τ : ℝ → ℝ} (hd : DifferentiableAt ℝ τ x) : HasDerivAt (fun y => D.trajectory y (τ y))
@@ -1795,12 +1782,7 @@ private theorem upper_return_multiplier {p : Params} (hm : p.D₀ < p.m) (hK : p
   have hG₂ : (D.G (z T)).2 = 0 := by
     rw [hf T hfirst.1.le, he]
     exact predator_velocity_on_section p hm _
-  have hG₁ : (p.field (z T)).1 < 0 := by
-    have hl := p.lam_pos hm
-    rw [he, prey_velocity p hl]
-    apply mul_neg_of_pos_of_neg
-      (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) (add_pos p.a_pos hl))
-    exact sub_neg.mpr (upperReturn_spec hm hK hx).2
+  have hG₁ : (p.field (z T)).1 < 0 := prey_velocity_neg hm hfirst.2.1.1 hfirst.2.1.2
   have heI : (∫ t in 0..T, trace₂ (fderiv ℝ D.G (z t))) = ∫ t in 0..T, divField p (z t) :=
     intervalIntegral.integral_congr fun t ht => trace_field (D.smoothG.differentiable one_ne_zero _)
       (D.agrees.self_of_nhds _ (by rw [uIcc_of_le hfirst.1.le] at ht; exact ht.1))
@@ -1815,14 +1797,6 @@ private theorem upper_return_multiplier {p : Params} (hm : p.D₀ < p.m) (hK : p
   rw [hτ, hG₂, mul_zero, zero_add, div_mul_eq_mul_div, eq_div_iff hG₁.ne, mul_comm]
   exact hW
 
-private theorem first_speed_neg {p : Params} (hm : p.D₀ < p.m)
-    {x : ℝ} (hx : p.coexistenceEq.2 < x) :
-    (p.field (p.lam, x)).1 < 0 := by
-  have hl := p.lam_pos hm
-  rw [prey_velocity p hl]
-  exact mul_neg_of_pos_of_neg (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) (add_pos p.a_pos hl))
-    (sub_neg.mpr hx)
-
 private theorem upperReturn_inc {p : Params} (hm : p.D₀ < p.m) (hK : p.a + 2 * p.lam < p.K) :
     StrictMonoOn (upperReturnMap p) (Ioi p.coexistenceEq.2) ∧
     ∀ x ∈ Ioi p.coexistenceEq.2, DifferentiableAt ℝ (upperReturnMap p) x := by
@@ -1831,8 +1805,8 @@ private theorem upperReturn_inc {p : Params} (hm : p.D₀ < p.m) (hK : p.a + 2 *
     obtain ⟨z, T, -, h₀, -, he, h⟩ := upper_return_multiplier hm hK hx
     refine ⟨h.differentiableAt, ?_⟩
     rw [h.deriv, h₀, he]
-    exact mul_pos (div_pos_of_neg_of_neg (first_speed_neg hm hx)
-      (first_speed_neg hm (upperReturn_spec hm hK hx).2)) (Real.exp_pos _)
+    exact mul_pos (div_pos_of_neg_of_neg (prey_velocity_neg hm rfl hx)
+      (prey_velocity_neg hm rfl (upperReturn_spec hm hK hx).2)) (Real.exp_pos _)
   exact ⟨strictMonoOn_of_deriv_pos (convex_Ioi _) (fun x hx =>
     (hd x hx).1.continuousAt.continuousWithinAt)
     (fun x hx => (hd x (interior_subset hx)).2), fun x hx => (hd x hx).1⟩
@@ -1840,21 +1814,7 @@ private theorem upperReturn_inc {p : Params} (hm : p.D₀ < p.m) (hK : p.a + 2 *
 private theorem forward_orbit_compact {p : Params} {z : ℝ → State} {T : ℝ} (hc : Cycles p z T) :
     IsCompact (z '' Ici 0) := by
   obtain ⟨hT, hz, -, -, hp, -⟩ := hc
-  have iter (s : ℝ) (hs : 0 ≤ s) (n : ℕ) : z (s + n * T) = z s := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
-          hp _ (add_nonneg hs (mul_nonneg n.cast_nonneg hT.le)), ih]
-  have hEq : z '' Ici 0 = z '' Icc 0 T := by
-    apply Subset.antisymm _ (image_mono Icc_subset_Ici_self)
-    rintro _ ⟨t, ht, rfl⟩
-    let n := ⌊t / T⌋₊
-    have h₁ : (n : ℝ) * T ≤ t := (le_div_iff₀ hT).mp (Nat.floor_le (div_nonneg ht hT.le))
-    have h₂ : t < ((n : ℝ) + 1) * T := (div_lt_iff₀ hT).mp (Nat.lt_floor_add_one _)
-    refine ⟨t - n * T, ⟨sub_nonneg.mpr h₁, by linarith⟩, ?_⟩
-    simpa using (iter _ (sub_nonneg.mpr h₁) n).symm
-  rw [hEq]
+  rw [image_window le_rfl hT hp]
   exact isCompact_Icc.image_of_continuousOn (fun t ht =>
     (hz t ht.1).continuousAt.continuousWithinAt)
 
@@ -1862,14 +1822,9 @@ private theorem no_eq_on_cycle {p : Params} {z : ℝ → State} {T : ℝ} (hc : 
     (hm : p.D₀ < p.m) : p.coexistenceEq ∉ z '' Ici 0 := by
   obtain ⟨hT, hz, hs, hx, hp, hn⟩ := hc
   rintro ⟨t, ht, he⟩
-  have hzero : p.field p.coexistenceEq = 0 := by
-    rw [field_eq p hm (add_pos p.a_pos (p.lam_pos hm))]
-    simp [show p.coexistenceEq.1 = p.lam from rfl]
-  have hs' : p.IsSolution (fun s => z (t + s)) :=
-    fun s h => HasDerivAt.comp_const_add t s (hz _ (add_nonneg ht h))
   have hconst : p.IsSolution (fun _ => p.coexistenceEq) :=
-    fun s _ => hzero ▸ hasDerivAt_const s p.coexistenceEq
-  have hE := forward_eq_of_initial hs' hconst (by simpa using hz.fst_pos hs ht)
+    fun s _ => field_coexistenceEq hm ▸ hasDerivAt_const s p.coexistenceEq
+  have hE := forward_eq_of_initial (shift_solution hz ht) hconst (by simpa using hz.fst_pos hs ht)
     (by simpa using hz.snd_pos hs hx ht) (by simpa using he)
   have hr := shift_preserves_orbit ht hT hp
   have hsame (s : ℝ) (hs : 0 ≤ s) : z s = p.coexistenceEq := by
@@ -1916,7 +1871,7 @@ private theorem cycle_has_fixed_height {p : Params} {z : ℝ → State} {T : ℝ
   obtain ⟨s, hs, hsl⟩ := periodic_prey_below_lam hc hm
   have hsol := hc.2.1
   let u := fun t => z (s + t)
-  have hu : p.IsSolution u := fun t ht => HasDerivAt.comp_const_add s t (hsol _ (add_nonneg hs ht))
+  have hu : p.IsSolution u := shift_solution hsol hs
   have hu₀ : u 0 = z s := by simp [u]
   have hne : u 0 ≠ p.coexistenceEq := fun h => hno ⟨s, hs, hu₀.symm.trans h⟩
   obtain ⟨t, ht, hS, hx⟩ := upper_ray_late hm hK hu (hu₀ ▸ hsol.fst_pos hc.2.2.1 hs)
@@ -1927,10 +1882,8 @@ private theorem cycle_has_fixed_height {p : Params} {z : ℝ → State} {T : ℝ
     intro v hv
     obtain ⟨w, τ, hw, hw₀, hτ, he⟩ := (upperReturn_spec hm hK (hgt v hv)).1
     obtain ⟨t₀, ht₀, htV⟩ := ((hmem v).mp hv).1
-    have hsw : p.IsSolution (fun r => z (t₀ + r)) :=
-      fun t ht => HasDerivAt.comp_const_add t₀ t (hsol _ (add_nonneg ht₀ ht))
     have hE :=
-      forward_eq_of_initial hw hsw (hw₀ ▸ hl)
+      forward_eq_of_initial hw (shift_solution hsol ht₀) (hw₀ ▸ hl)
         (hw₀ ▸ (p.coexistenceEq_snd_pos hm hlK).trans (hgt v hv))
       (by simpa only [add_zero] using hw₀.trans htV.symm) hτ.1.le
     exact (hmem _).mpr ⟨⟨t₀ + τ, add_nonneg ht₀ hτ.1.le, hE.symm.trans (Prod.ext hτ.2.1.1 he)⟩,
@@ -1950,15 +1903,13 @@ private theorem fixed_return_deriv {p : Params} (hm : p.D₀ < p.m) (hK : p.a + 
   have hX := hw.2.2.2.1
   have he := forward_eq_of_initial hw.2.1 hz hS hX (hw₀.trans hz₀.symm)
   have hstart : z T = z 0 := by rw [hzT, hz₀, hfix]
-  have hav : p.IsSolution (fun t => z (T + t)) :=
-    fun t ht => HasDerivAt.comp_const_add T t (hz _ (add_nonneg hT.1.le ht))
-  have hp :=
-    forward_eq_of_initial hz hav (he le_rfl ▸ hS) (he le_rfl ▸ hX) (by simpa using hstart.symm)
+  have hp := forward_eq_of_initial hz (shift_solution hz hT.1.le) (he le_rfl ▸ hS)
+    (he le_rfl ▸ hX) (by simpa using hstart.symm)
   obtain ⟨s, hs, hn⟩ := hw.2.2.2.2.2
   refine ⟨z, T, ⟨hT.1, hz, he le_rfl ▸ hS, he le_rfl ▸ hX,
     fun t ht => by simpa [add_comm] using (hp ht).symm, s, hs,
       (he hs ▸ he le_rfl ▸ hn)⟩, hz₀, hT, ?_⟩
-  rw [hd.deriv, hstart, hz₀, div_self (first_speed_neg hm hx).ne, one_mul]
+  rw [hd.deriv, hstart, hz₀, div_self (prey_velocity_neg hm rfl hx).ne, one_mul]
 
 private theorem orbit_uniqueness_of_negative {p : Params} (hm : p.D₀ < p.m)
     (hK : p.a + 2 * p.lam < p.K)
@@ -1980,19 +1931,6 @@ private theorem orbit_uniqueness_of_negative {p : Params} (hm : p.D₀ < p.m)
   obtain ⟨b, hb, hbw⟩ := hwY
   apply orbit_eq_of_meeting hw hc hb ha
   rw [hbw, haz, heq]
-
-private theorem slope_sides {f : ℝ → ℝ} {c d : ℝ} (h : HasDerivAt f d c) (hd : 0 < d) :
-    (∀ᶠ s in 𝓝[<] c, f s < f c) ∧ ∀ᶠ s in 𝓝[>] c, f c < f s := by
-  have hh := hasDerivAt_iff_tendsto_slope_left_right.mp h
-  constructor
-  · filter_upwards [hh.1.eventually_const_lt hd, self_mem_nhdsWithin] with s hs hsc
-    rw [slope_def_field] at hs
-    obtain h | h := div_pos_iff.mp hs
-    · exact (sub_pos.mp h.2).not_gt hsc |>.elim
-    · exact sub_neg.mp h.1
-  · filter_upwards [hh.2.eventually_const_lt hd, self_mem_nhdsWithin] with s hs hsc
-    rw [slope_def_field] at hs
-    exact sub_pos.mp ((div_pos_iff.mp hs).resolve_right (fun h => (sub_pos.mpr hsc).not_gt h.2)).1
 
 private theorem upcross_signs {a b c : ℝ} {f : ℝ → ℝ} (hcont : ContinuousOn f (Icc a b))
     (hd : ∀ s ∈ Ioo a b, DifferentiableAt ℝ f s) (hsg : ∀ s ∈ Ioo a b, f s = 0 → 0 < deriv f s)
@@ -2039,11 +1977,10 @@ private theorem lower_cross_once {p : Params} {z : ℝ → State} {T : ℝ} (hc 
   let S (t : ℝ) := (z t).1
   have hsol := hc.2.1
   have hl := p.lam_pos hm
-  have h0 : z 0 = (p.lam, (z 0).2) := Prod.ext hu.1 rfl
   have hT := hc.1
   have hT₀ : z T = z 0 := by simpa using hc.2.2.2.2.1 0 le_rfl
   have hd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt S (p.field (z t)).1 t := hsol.hasDerivAt_fst ht
-  have hn : (p.field (z 0)).1 < 0 := h0 ▸ first_speed_neg hm hu.2
+  have hn : (p.field (z 0)).1 < 0 := prey_velocity_neg hm hu.1 hu.2
   have he (t : ℝ) (ht : t ∈ Ioo 0 T) (hs : S t = p.lam) : (z t).2 < p.coexistenceEq.2 := by
     by_contra! h
     rcases h.eq_or_lt with h | h
@@ -2070,8 +2007,7 @@ private theorem lower_cross_once {p : Params} {z : ℝ → State} {T : ℝ} (hc 
     have hgt := he t ht hs
     change (z t).1 = p.lam at hs
     rw [(hdf t ht).deriv, prey_velocity p (hs ▸ hl), hs]
-    exact mul_pos (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hl) (add_pos p.a_pos hl))
-      (sub_pos.mpr hgt)
+    exact mul_pos (loss_rate_pos p hl) (sub_pos.mpr hgt)
   obtain ⟨h₁, h₂⟩ := upcross_signs (f := f) (hSc.sub continuousOn_const) (fun t ht =>
     (hdf t ht).differentiableAt)
     hsign hj (sub_eq_zero.mpr heq)
@@ -2195,8 +2131,7 @@ private theorem Branch.pred_deriv {p : Params} {z : ℝ → State}
   have hve := prey_velocity p h₁
   rw [h] at hve
   have hn : (p.field (z t)).1 ≠ 0 :=
-    hve ▸ mul_ne_zero (div_pos (mul_pos (div_pos p.m_pos p.y_pos) hss)
-    (add_pos p.a_pos hss)).ne' (sub_ne_zero.mpr he.symm)
+    hve ▸ mul_ne_zero (loss_rate_pos p hss).ne' (sub_ne_zero.mpr he.symm)
   have htime := HasDerivAt.of_local_left_inverse (f := fun t => (z t).1) B.continuous.continuousAt
     (show HasDerivAt (fun u => (z u).1) (p.field (z t)).1 t from hz.hasDerivAt_fst ht) hn
     (mem_of_superset (Icc_mem_nhds hs.1 hs.2) (fun y hy => B.right_inv y hy))
@@ -2207,23 +2142,6 @@ private theorem Branch.pred_deriv {p : Params} {z : ℝ → State}
   rw [← neg_sub (isocline p s) (z (B.time s)).2]
   change (z (B.time s)).2 ≠ isocline p s at he
   field_simp [hss.ne', (add_pos p.a_pos hss).ne', p.y_pos.ne', p.m_pos.ne', sub_ne_zero.mpr he.symm]
-
-private theorem image_window {z : ℝ → State} {a T : ℝ} (ha : 0 ≤ a) (hT : 0 < T)
-    (hp : ∀ s, 0 ≤ s → z (s + T) = z s) : z '' Ici 0 = z '' Icc a (T + a) := by
-  have hiter (s : ℝ) (hs : 0 ≤ s) (n : ℕ) : z (s + n * T) = z s := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
-          hp _ (add_nonneg hs (mul_nonneg n.cast_nonneg hT.le)), ih]
-  apply Subset.antisymm _ (image_mono (show Icc a (T + a) ⊆ Ici 0 from fun t ht => ha.trans ht.1))
-  intro q hq
-  obtain ⟨s, hs, rfl⟩ := (shift_preserves_orbit ha hT hp).symm.subset hq
-  let n := ⌊s / T⌋₊
-  have h₁ : (n : ℝ) * T ≤ s := (le_div_iff₀ hT).mp (Nat.floor_le (div_nonneg hs hT.le))
-  have h₂ : s < ((n : ℝ) + 1) * T := (div_lt_iff₀ hT).mp (Nat.lt_floor_add_one _)
-  refine ⟨a + s - n * T, ⟨by linarith, by linarith⟩, ?_⟩
-  simpa using (hiter _ (by linarith : 0 ≤ a + s - n * T) n).symm
 
 private structure Oval (p : Params) (z : ℝ → State) (T : ℝ) where
   L : ℝ
@@ -2261,9 +2179,7 @@ private theorem oval_exists {p : Params} {z : ℝ → State} {T : ℝ} (hc : Cyc
     have hh := prey_velocity p (hc.2.1.fst_pos hc.2.2.1 ht)
     change (p.field (z t)).1 = _
     rw [hh]; dsimp [S, nullGap]; ring
-  have hcoef (t : ℝ) (ht : 0 ≤ t) := div_pos
-    (mul_pos (div_pos p.m_pos p.y_pos) (hc.2.1.fst_pos hc.2.2.1 ht))
-      (add_pos p.a_pos (hc.2.1.fst_pos hc.2.2.1 ht))
+  have hcoef (t : ℝ) (ht : 0 ≤ t) := loss_rate_pos p (hc.2.1.fst_pos hc.2.2.1 ht)
   have hi : StrictMonoOn S (Icc L R) := by
     apply strictMonoOn_of_deriv_pos (convex_Icc ..) (lc.mono (fun t ht => hL.le.trans ht.1))
     intro t ht; rw [interior_Icc] at ht
@@ -2382,15 +2298,9 @@ private theorem Oval.width_balance {p : Params} {z : ℝ → State} {T : ℝ} (O
     (∫ s in (z O.L).1..(z O.R).1,
       isoclineSlope p s * (Real.log (O.upper.pred s) - Real.log (O.lower.pred s))) = 0 := by
   let V := fun t => isoclineSlope p (z t).1 * (p.field (z t)).1 * Real.log (z t).2
-  have hz₁ := hc.2.1.continuousOn_fst
-  have hz₂ := hc.2.1.continuousOn_snd
   have hs₀ := hc.2.2.1
   have hx₀ := hc.2.2.2.1
-  have hvc : ContinuousOn V (Ici 0) := by
-    unfold V isoclineSlope Domains.Biology.Ecology.RosenzweigMacArthur.Params.field
-    fun_prop (disch := first | exact fun t ht => (hc.2.1.snd_pos hs₀ hx₀ ht).ne' |
-      exact fun t ht =>
-        (add_pos p.a_pos (hc.2.1.fst_pos hs₀ ht)).ne' | exact fun _ _ => p.K_pos.ne')
+  have hvc : ContinuousOn V (Ici 0) := continuousOn_width_rate hc.2.1 hs₀ hx₀
   have hI :=
     shifted_integral (u := V) O.hL.le hc.1 hvc (fun t ht => by simp only [V, hc.2.2.2.2.1 t ht])
   rw [cycle_log_width_eq_zero hc hm hlK] at hI
@@ -2741,8 +2651,6 @@ private theorem Match.coords {p : Params} {l r σ : ℝ} {A : Profile p l r σ} 
 private theorem oval_negative {p : Params} {z : ℝ → State} {T : ℝ} (O : Oval p z T)
     (hc : Cycles p z T) (hm : p.D₀ < p.m) (hK : p.a + 2 * p.lam < p.K) :
     (∫ t in 0..T, divField p (z t)) < 0 := by
-  let l := (z O.L).1
-  let r := (z O.R).1
   obtain ⟨A, B, hA, hB⟩ := O.profiles hc hm
   have hbal := O.width_balance hc hm (by linarith [p.a_pos, p.lam_pos hm])
   rw [← hA, ← hB] at hbal
@@ -2776,26 +2684,22 @@ private theorem oval_negative {p : Params} {z : ℝ → State} {T : ℝ} (O : Ov
   have hd₀ := hc₀.trans hcd
   let V := fun t => divRemainder p (z t)
   have hbot : (∫ t in a..b, V t) < 0 := by
-    have hEq := central_arc_substitution (X := B.X) ha₀.le hab.le hc.2.1 hc.2.2.1
-      (fun t ht => by rw [hB]; unfold Branch.pred; rw [O.lower.left_inv t
-        ⟨ha.1.le.trans ht.1, ht.2.trans hb.2.le⟩])
+    have hEq := central_arc_substitution (X := O.lower.pred) ha₀.le hab.le hc.2.1 hc.2.2.1
+      (fun t ht => congrArg (fun s => (z s).2)
+        (O.lower.left_inv t ⟨ha.1.le.trans ht.1, ht.2.trans hb.2.le⟩))
       (fun t ht => (O.lowGap t ⟨ha.1.trans_le ht.1, ht.2.trans_lt hb.2⟩).ne')
-      (B.hc.mono
-        (show _ ⊆ Icc l r from
-          (image_mono (Icc_subset_Icc ha.1.le hb.2.le)).trans O.lower.range_eq.subset))
+      (O.lower.pred_cont O.hL.le hc.2.1).continuousOn
     change (∫ t in a..b, V t) = _ at hEq
-    rw [hEq, hSa, hSb]
+    rw [hEq, hSa, hSb, ← hB]
     simpa only [neg_one_mul, neg_sub] using P.paired_neg hr
   have htop : (∫ t in c..d, V t) < 0 := by
-    have hEq := central_arc_substitution (X := A.X) hc₀.le hcd.le hc.2.1 hc.2.2.1
-      (fun t ht => by rw [hA]; unfold Branch.pred; rw [O.upper.left_inv t
-        ⟨hc'.1.le.trans ht.1, ht.2.trans hd.2.le⟩])
+    have hEq := central_arc_substitution (X := O.upper.pred) hc₀.le hcd.le hc.2.1 hc.2.2.1
+      (fun t ht => congrArg (fun s => (z s).2)
+        (O.upper.left_inv t ⟨hc'.1.le.trans ht.1, ht.2.trans hd.2.le⟩))
       (fun t ht => (O.upGap t ⟨hc'.1.trans_le ht.1, ht.2.trans_lt hd.2⟩).ne)
-      (A.hc.mono
-        (show _ ⊆ Icc l r from
-          (image_mono (Icc_subset_Icc hc'.1.le hd.2.le)).trans O.upper.range_eq.subset))
+      (O.upper.pred_cont (O.hL.trans O.hLR).le hc.2.1).continuousOn
     change (∫ t in c..d, V t) = _ at hEq
-    rw [hEq, hSc, hSd, intervalIntegral.integral_symm]
+    rw [hEq, hSc, hSd, intervalIntegral.integral_symm, ← hA]
     have hh := Q.paired_neg hr
     simp only [one_mul] at hh
     convert hh using 1
@@ -2837,10 +2741,7 @@ private theorem oval_negative {p : Params} {z : ℝ → State} {T : ℝ} (O : Ov
       · have h := O.dec.antitoneOn ⟨hh.le, ht.2.trans hc'.2.le⟩ (Ioo_subset_Icc_self hc') ht.2
         have hk₂ := le_max_right (mir p P.s) (mir p Q.s)
         exact le_trans (by dsimp [k, mir] at *; linarith) (hSc ▸ h)) hmatchQ (by rwa [hTa])
-  have hvc : ContinuousOn V (Ici 0) := by
-    have hS := hc.2.1.continuousOn_fst; unfold V divRemainder
-    fun_prop (disch :=
-      exact fun s hs => mul_ne_zero p.K_pos.ne' (add_pos p.a_pos (hc.2.1.fst_pos hc.2.2.1 hs)).ne')
+  have hvc : ContinuousOn V (Ici 0) := continuousOn_divRemainder hc.2.1 hc.2.2.1
   have hI (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) :=
     (hvc.mono (show Icc x y ⊆ Ici 0 from fun _ h => hx.trans h.1)).intervalIntegrable_of_Icc (μ :=
       MeasureTheory.volume) hxy
