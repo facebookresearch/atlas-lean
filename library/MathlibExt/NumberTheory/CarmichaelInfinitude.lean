@@ -109,6 +109,11 @@ private lemma support_bound {M E : ℕ} [NeZero M] (hE : 0 < E)
     exact (add_le_add hih (div_le_div_of_nonneg_right (hih.trans hle) he.le)).trans
       (by linarith)
 
+private lemma card_characters_le (n : ℕ) [hn : NeZero n] :
+    Fintype.card (DirichletCharacter ℂ n) ≤ n := by
+  rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+  exact Nat.totient_le n
+
 /-- A set of at least `E * r` residues killed by `E` contains a nonempty product equal to
 one if there are fewer than `2 ^ r` residues in the whole ring. -/
 private lemma product_one {M E r : ℕ} (hM : 0 < M) (hr : M < 2 ^ r) (he : 0 < E)
@@ -120,20 +125,21 @@ private lemma product_one {M E r : ℕ} (hM : 0 < M) (hr : M < 2 ^ r) (he : 0 < 
   have hh := support_bound he P hp (fun _ => 1) (by simp) (by
     intro T ht hne
     simp only [one_mul, DirichletCharacter.sum_characters_eq, ite_eq_right (h T ht hne)])
-  have hcard : Fintype.card (DirichletCharacter ℂ M) = M.totient := by
-    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
-  simp only [ne_eq, one_ne_zero, not_false_eq_true, filter_true, card_univ, hcard] at hh
+  simp only [ne_eq, one_ne_zero, not_false_eq_true, filter_true, card_univ] at hh
   have hE : (0 : ℝ) < E := by exact_mod_cast he
   have htwo : (2 : ℝ) ≤ (1 + 1 / (E : ℝ)) ^ E := by
     apply le_trans _ (one_add_mul_le_pow (by linarith [one_div_pos.mpr hE]) E)
     field_simp
     norm_num
-  have hlt : (M.totient : ℝ) < 2 ^ r := by exact_mod_cast (Nat.totient_le M).trans_lt hr
-  apply hlt.not_ge
+  apply (show (M : ℝ) < 2 ^ r by exact_mod_cast hr).not_ge
+  refine le_trans ?_ (Nat.cast_le.mpr (card_characters_le M))
   refine (pow_le_pow_left₀ (by norm_num) htwo r).trans ?_
   rw [← pow_mul]
   exact (pow_le_pow_right₀ (by simp [hE.le]) hc).trans hh
 
+private lemma cast_eq_one_iff_dvd_pred {n m : ℕ} (hn : 0 < n) :
+    (n : ZMod m) = 1 ↔ m ∣ n - 1 := by
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hn, Nat.cast_one, sub_eq_zero]
 
 /-- A nonempty product of distinct primes is Carmichael if it is one modulo `M`,
 each prime is one modulo `k`, and each predecessor properly divides `k * M`, with
@@ -149,16 +155,11 @@ private lemma carmichael_of_product_one {k M : ℕ} (hcop : k.Coprime M)
   have han : a ∣ n := dvd_prod_of_mem _ ha
   have hn : 1 < n := (hpr a ha).one_lt.trans_le
     (Nat.le_of_dvd (prod_pos fun p h => (hpr p h).pos) han)
-  have hkn : n ≡ 1 [MOD k] := by
-    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-    rw [Nat.cast_one, show n = ∏ p ∈ T, p from rfl, Nat.cast_prod]
-    refine prod_eq_one fun p h => ?_
-    simpa using (ZMod.natCast_eq_natCast_iff p 1 k).mpr
-      ((Nat.modEq_iff_dvd' (hpr p h).pos).mpr (hp p h).2.1).symm
-  have hMn : n ≡ 1 [MOD M] := by
-    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-    simpa only [n, Nat.cast_prod, Nat.cast_one] using hprod
-  have hd : k * M ∣ n - 1 := hcop.mul_dvd_of_dvd_of_dvd hkn.symm.dvd' hMn.symm.dvd'
+  have hd : k * M ∣ n - 1 := by
+    apply hcop.mul_dvd_of_dvd_of_dvd <;>
+      rw [← cast_eq_one_iff_dvd_pred (zero_lt_one.trans hn), Nat.cast_prod]
+    · exact prod_eq_one fun p h => (cast_eq_one_iff_dvd_pred (hpr p h).pos).mpr (hp p h).2.1
+    · exact hprod
   have hf : n.primeFactors = T := Nat.primeFactors_prod hpr
   apply (Nat.isCarmichaelNumber_iff_korselt n hn).mpr
   refine ⟨?_, ?_, ?_⟩
@@ -192,8 +193,7 @@ private lemma exponent_bound (Q : Finset ℕ) {E p : ℕ}
     (p : ZMod (∏ q ∈ Q, q)) ^ E = 1 := by
   let M := ∏ q ∈ Q, q
   have hm : 0 < M := prod_pos fun q hq => (hQ q hq).1.pos
-  have hcop := hp.coprime_iff_not_dvd.mpr (show ¬p ∣ M from
-    fun h => hlt.not_ge (Nat.le_of_dvd hm h))
+  have hcop := Nat.coprime_of_lt_prime hm.ne' hlt hp
   have hdiv : ArithmeticFunction.carmichael M ∣ E := by
     have hpair : Set.Pairwise (Q : Set ℕ) (Nat.Coprime.onFun fun q : ℕ => q) :=
       fun a ha b hb hab => (Nat.coprime_primes (hQ a ha).1 (hQ b hb).1).mpr hab
@@ -226,12 +226,10 @@ private lemma char_bound (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1) (n : �
       unfold abelPartialSum at ih ⊢
       rw [sum_Icc_succ_top (by omega), ih, Nat.cast_succ, ← χ.partialSum_sub hc]
       simp
-  refine le_min ?_ ?_
-  · unfold abelPartialSum
-    exact (norm_sum_le _ _).trans ((sum_le_sum fun i _ => χ.norm_le_one _).trans (by simp))
   rw [eq, DirichletCharacter.partialSum]
-  exact (norm_sum_le _ _).trans ((sum_le_sum fun i _ => χ.norm_le_one _).trans (by
-    simpa using (ZMod.val_lt (n : ZMod q)).le))
+  refine (norm_sum_le_of_le _ fun i _ => χ.norm_le_one _).trans ?_
+  simp only [sum_const, card_range, nsmul_eq_mul, mul_one, ZMod.val_natCast]
+  exact_mod_cast le_min (Nat.mod_le n q) (Nat.mod_lt n (NeZero.pos q)).le
 
 private lemma char_bigO (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1) :
     (fun n => abelPartialSum (fun j : ℕ => χ j) n) =O[atTop] fun n => (n : ℝ) ^ (0 : ℝ) :=
@@ -243,6 +241,13 @@ private lemma series_eq (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1) {s : ℝ
   abelContinuation_eq_LSeries _ le_rfl (by simpa using zero_lt_one.trans hs)
     (χ.LSeriesSummable_of_one_lt_re (by simpa)) (char_bigO χ hc)
 
+private lemma re_lower_of_dist_one {z : ℂ} {R : ℝ} (hz : dist z 1 ≤ R) : 1 - R ≤ z.re := by
+  rw [dist_comm, dist_eq_norm] at hz
+  simpa only [sub_re, one_re, sub_le_comm] using (re_le_norm (1 - z)).trans hz
+
+private lemma dist_ofReal_one {x : ℝ} (hx : 1 ≤ x) : dist (x : ℂ) 1 = x - 1 := by
+  rw [dist_eq_norm, ← ofReal_one, ← ofReal_sub, norm_real, Real.norm_of_nonneg (sub_nonneg.mpr hx)]
+
 /-- Interpolate the two bounds for a character sum to estimate the Abel integral. -/
 private lemma disc_bound {r : ℝ} (hr : 64 ≤ r) (hq : (q : ℝ) ≤ 2 ^ (2 * r))
     (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1) (z : ℂ) (hz : dist z 1 ≤ r⁻¹) :
@@ -250,16 +255,11 @@ private lemma disc_bound {r : ℝ} (hr : 64 ≤ r) (hq : (q : ℝ) ≤ 2 ^ (2 * 
   have hr0 : 0 < r := by linarith
   have ha : 0 < r⁻¹ := by positivity
   have hb : r⁻¹ ≤ 1 / 2 := by rw [inv_eq_one_div]; gcongr; linarith
-  rw [dist_eq_norm] at hz
-  have hre : 1 - r⁻¹ ≤ z.re := by
-    have h := (abs_le.mp ((abs_re_le_norm (z - 1)).trans hz)).1
-    rw [sub_re, one_re] at h
-    linarith
+  have hre := re_lower_of_dist_one hz
   refine ⟨differentiableAt_abelContinuation _ (by linarith : 0 < z.re) (char_bigO χ hc), ?_⟩
   have hnorm : ‖z‖ ≤ 2 := by
-    have := norm_sub_norm_le z (1 : ℂ)
-    rw [norm_one] at this
-    linarith
+    rw [dist_eq_norm] at hz
+    linarith [norm_sub_norm_le z (1 : ℂ), norm_one (α := ℂ)]
   have hp (x : ℝ) (hx : 1 < x) :
       ‖abelSummatory (fun j : ℕ => χ j) x * (x : ℂ) ^ (-(z + 1))‖ ≤
         16 * x ^ (-1 - r⁻¹) := by
@@ -327,10 +327,7 @@ private lemma diff_estimate {h : ℝ} (hh : 0 < h) {s : ℝ} (hs : 1 < s) (m : �
     |diff h m f s - diff h m (fun _ => c) s| ≤ A / 16 ^ m := by
   induction m generalizing F A f c with
   | zero =>
-    have hb := (hf s (by
-      rw [dist_eq_norm, ← Complex.ofReal_one, ← ofReal_sub, norm_real,
-        Real.norm_of_nonneg (by linarith)]
-      simp)).2
+    have hb := (hf s (by simp [dist_ofReal_one hs.le])).2
     simp only [diff, he s le_rfl (by simp), add_sub_cancel_right, pow_zero, div_one]
     exact (abs_re_le_norm _).trans hb
   | succ m ih =>
@@ -405,12 +402,8 @@ private lemma sum_logTerm (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1)
     (x : ℝ) (hx : 1 < x) :
     HasSum (fun p => (logTerm χ p x).re) (Real.log ‖series χ x‖) := by
   have h : 1 < (x : ℂ).re := hx
-  have hs : Summable (fun p => logTerm χ p x) := χ.summable_neg_log_one_sub_mul_prime_cpow h
   rw [series_eq χ hc hx, ← χ.LSeries_eulerProduct_exp_log h, norm_exp, Real.log_exp]
-  rw [re_tsum hs]
-  exact (Summable.of_norm_bounded hs.norm fun p => by
-    rw [Real.norm_eq_abs]
-    exact abs_re_le_norm _).hasSum
+  exact Complex.hasSum_re (χ.summable_neg_log_one_sub_mul_prime_cpow h).hasSum
 
 omit [NeZero q] in
 private lemma log_err (χ : DirichletCharacter ℂ q) (p : Nat.Primes) {R : ℝ} (hr : R ≤ 1 / 4) :
@@ -422,9 +415,7 @@ private lemma log_err (χ : DirichletCharacter ℂ q) (p : Nat.Primes) {R : ℝ}
   have ht : ‖term χ p z‖ ≤ (p.val : ℝ) ^ (-3 / 4 : ℝ) := by
     unfold term
     rw [norm_mul, Complex.norm_natCast_cpow_of_pos p.prop.pos, neg_re]
-    rw [dist_eq_norm] at hz
-    have hh := (abs_le.mp ((abs_re_le_norm (z - 1)).trans hz)).1
-    rw [sub_re, one_re] at hh
+    have hh := re_lower_of_dist_one hz
     exact (mul_le_of_le_one_left (by positivity) (χ.norm_le_one _)).trans
       (Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith))
   have hh : ‖term χ p z‖ ≤ 3 / 4 := by
@@ -547,13 +538,12 @@ private lemma weighted_bound (χ : DirichletCharacter ℂ q) (hc : χ ≠ 1)
       ‖diff h m (e p) s‖ ≤ 2 * (p.val : ℝ) ^ (-3 / 2 : ℝ) / 16 ^ m := by
     have hb := diff_estimate hh hs m (log_err χ p hr) (e p) 0 (fun x _ _ => he' p x)
     simpa only [diff_zero, sub_zero, Real.norm_eq_abs] using hb
-  have hsub := (norm_tsum_le_tsum_norm H.summable.norm).trans
-    (H.summable.norm.tsum_le_tsum Hle H'.summable)
-  rw [H.tsum_eq, Real.norm_eq_abs, diff_linear, H'.tsum_eq] at hsub
-  change |_ - _| ≤ 2 * errSum / 16 ^ m at hsub
+  have hsub := H.norm_le_of_bounded H' Hle
+  rw [Real.norm_eq_abs, diff_linear] at hsub
   rw [(psi_diff χ hs hh m).tsum_eq, add_div]
-  exact (abs_le.mpr (by constructor <;> linarith [(abs_le.mp hl).1, (abs_le.mp hl).2,
-    (abs_le.mp hsub).1, (abs_le.mp hsub).2]))
+  refine le_trans ?_ (add_le_add hl hsub)
+  simpa using abs_sub_le 0 (diff h m (fun x => Real.log ‖series χ x‖) s)
+    (diff h m (fun x => ∑' p, ψ χ p x) s)
 
 open DirichletCharacter
 
@@ -582,14 +572,9 @@ private lemma joint (hd : d.Coprime q) (f : DirichletCharacter ℂ d)
     congr 1
     · simpa using f.changeLevel_eq_cast_of_dvd' a hi
     · simpa using g.changeLevel_eq_cast_of_dvd' b hi
-  have hn {m : ℕ} (h : ¬p.val.Coprime m) : ¬IsUnit (p.val : ZMod m) :=
-    by simpa [ZMod.isUnit_iff_coprime] using h
-  rw [MulChar.map_nonunit _ (hn hp), zero_mul]
-  by_contra he
-  apply hp
-  exact Nat.coprime_mul_iff_right.mpr ⟨Classical.byContradiction fun h =>
-    he (by rw [MulChar.map_nonunit f (hn h), zero_mul]), Classical.byContradiction fun h =>
-    he (by rw [MulChar.map_nonunit g (hn h), mul_zero])⟩
+  rw [MulChar.map_nonunit _ (mt (ZMod.isUnit_iff_coprime _ _).mp hp), zero_mul, eq_comm]
+  simpa only [mul_eq_zero, MulChar.apply_eq_zero_iff, ZMod.isUnit_iff_coprime] using
+    not_and_or.mp (mt Nat.coprime_mul_iff_right.mpr hp)
 
 private abbrev eulerErr := ∑' p : Nat.Primes, (p.val : ℝ) ^ (-2 : ℝ)
 
@@ -600,11 +585,18 @@ private lemma mass_le (χ : DirichletCharacter ℂ q) {s : ℝ} (hs : 1 < s)
     {B : ℝ} (hb : ‖LSeries (fun n : ℕ => χ n) s‖ ≤ B) :
     mass χ s ≤ Real.log B + eulerErr := by
   have he := (abs_le.mp (prime_char_sum_approx χ hs)).2
-  have hn : LSeries (fun n : ℕ => χ n) s ≠ 0 := by
-    rw [← χ.LSeries_eulerProduct_exp_log (show 1 < (s : ℂ).re from hs)]
-    exact Complex.exp_ne_zero _
+  have hn := χ.LSeries_ne_zero_of_one_lt_re (s := s) hs
   exact (sub_le_iff_le_add'.mp he).trans
     (add_le_add_left (Real.log_le_log (norm_pos_iff.mpr hn) hb) _)
+
+omit [NeZero q] in
+private lemma mass_le_log_pow (χ : DirichletCharacter ℂ q) {r : ℝ} (hr : 2 ≤ r) (n : ℕ) :
+    mass χ (1 + 1 / r ^ n) ≤ Real.log (r ^ (n + 1)) + eulerErr := by
+  have hs : 1 < 1 + 1 / r ^ n := lt_add_of_pos_right _ (by positivity)
+  apply mass_le _ hs
+  refine (norm_series_le_zeta_sum _ hs).trans ((zeta_sum_bounds hs).2.trans ?_)
+  rw [add_sub_cancel_left, one_div, inv_inv, pow_succ]
+  nlinarith [one_le_pow₀ (show 1 ≤ r by linarith) (n := n)]
 
 private def Good (q : ℕ) (r : ℝ) : Prop :=
   ∀ f : DirichletCharacter ℂ q, f ≠ 1 → 1 / r ^ 36 ≤ ‖series f ((1 + 1 / r ^ 40 : ℝ) : ℂ)‖
@@ -625,8 +617,7 @@ private lemma either_good {r : ℝ} (hr : 64 ≤ r) (he : eulerErr < Real.log r)
     have H := ((psi_sum a hs).hasSum.mul_left (3 : ℝ)).add
       ((((psi_sum f hs).hasSum.add (psi_sum g hs).hasSum).add
         (psi_sum u hs).hasSum).mul_left 2)
-    rw [← show _ = 3 * mass a s + 2 * (mass f s + mass g s + mass u s) from H.tsum_eq]
-    apply tsum_nonneg
+    apply H.nonneg
     intro p
     simp only [ψ, huf, show a p.val = 1 from MulChar.one_apply (isUnit_of_subsingleton _),
       one_re, ← add_mul, ← mul_assoc, mul_re]
@@ -637,12 +628,8 @@ private lemma either_good {r : ℝ} (hr : 64 ≤ r) (he : eulerErr < Real.log r)
       simpa only [sq] using h
     nlinarith [hnorm _ (f.norm_le_one p.val), hnorm _ (g.norm_le_one p.val),
       sq_nonneg (1 + (f p.val).re + (g p.val).re), sq_nonneg ((f p.val).im - (g p.val).im)]
-  have hz : mass a s ≤ Real.log (r ^ 41) + eulerErr := by
-    apply mass_le _ hs
-    refine (norm_series_le_zeta_sum _ hs).trans ((zeta_sum_bounds hs).2.trans ?_)
-    simp only [s, add_sub_cancel_left, one_div, inv_inv]
-    rw [pow_succ]
-    nlinarith [one_le_pow₀ (show 1 ≤ r by linarith) (n := 40)]
+  have hz : mass a s ≤ Real.log (r ^ 41) + eulerErr :=
+    mass_le_log_pow a (by linarith) 40
   rw [series_eq f hf hs] at hf'
   rw [series_eq g hg hs] at hg'
   have h1 := mass_le f hs hf'.le
@@ -651,9 +638,7 @@ private lemma either_good {r : ℝ} (hr : 64 ≤ r) (he : eulerErr < Real.log r)
     apply mass_le _ hs
     rw [← series_eq u hu hs]
     refine (disc_bound hr hb u hu _ ?_).2
-    rw [dist_eq_norm, ← ofReal_one, ← ofReal_sub, norm_real, Real.norm_of_nonneg
-      (by linarith : 0 ≤ s - 1)]
-    simp only [s, add_sub_cancel_left, one_div]
+    rw [dist_ofReal_one hs.le, show s - 1 = 1 / r ^ 40 by simp [s], one_div]
     exact inv_anti₀ hr0 (le_self_pow₀ (by linarith) (by decide))
   simp only [one_div, Real.log_inv, Real.log_pow, Nat.cast_ofNat] at hz h1 h2 h3
   linarith [Real.log_pos (show 1 < r by linarith)]
@@ -671,7 +656,6 @@ private lemma total_mass {r : ℝ} (hr : 64 ≤ r) {n : ℕ} (_hn : 1 ≤ n) :
   let s := 1 + 1 / r ^ n
   have hs : 1 < s := by unfold s; rw [lt_add_iff_pos_right]; positivity
   have hsc : 1 < (s : ℂ).re := hs
-  have hn1 : 1 ≤ r ^ n := one_le_pow₀ (by linarith)
   constructor
   · have H : (s - 1)⁻¹ ≤ ‖LSeries (fun k : ℕ => unitChar k) s‖ := by
       have he : LSeries (fun k : ℕ => unitChar k) s =
@@ -689,11 +673,8 @@ private lemma total_mass {r : ℝ} (hr : 64 ≤ r) {n : ℕ} (_hn : 1 ≤ n) :
     have hb := Real.log_le_log (by positivity) H
     simp only [s, add_sub_cancel_left, one_div, inv_inv, Real.log_pow] at hb h ⊢
     linarith
-  · rw [← Nat.cast_add_one, ← Real.log_pow]
-    apply mass_le _ hs
-    refine (norm_series_le_zeta_sum _ hs).trans ((zeta_sum_bounds hs).2.trans ?_)
-    simp only [s, add_sub_cancel_left, one_div, inv_inv, pow_succ]
-    nlinarith
+  · simpa only [Real.log_pow, Nat.cast_add_one] using
+      mass_le_log_pow unitChar (by linarith : 2 ≤ r) n
 
 private lemma loss_bound {m : ℕ} (hm : 2 ≤ m) {y : ℝ} (hy : 0 ≤ y) (hy' : y ≤ 1) :
     1 ≤ (1 - y ^ m) ^ m + 2 * y := by
@@ -734,11 +715,9 @@ private lemma principal {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
   have H : mass unitChar (base m) ≤
       (∑' p : Nat.Primes, (a p.val).re * weight (base m) (gap m) m p) +
         2 * mass unitChar (flank m) := by
-    unfold mass
-    rw [← tsum_mul_left, ← Summable.tsum_add (psi_diff a hs
-      (by unfold gap; positivity : 0 < gap m) m).summable ((psi_sum unitChar hu).mul_left 2)]
-    refine (psi_sum unitChar hs).tsum_le_tsum ?_ ((psi_diff a hs
-      (by unfold gap; positivity : 0 < gap m) m).summable.add ((psi_sum unitChar hu).mul_left 2))
+    have hw := psi_diff a hs (by unfold gap; positivity : 0 < gap m) m
+    refine hasSum_le ?_ (psi_sum unitChar hs).hasSum
+      (hw.summable.hasSum.add ((psi_sum unitChar hu).hasSum.mul_left 2))
     intro p
     rw [unit_psi, unit_psi]
     let y := (p.val : ℝ) ^ (-(1 / (m : ℝ) ^ 45))
@@ -752,25 +731,19 @@ private lemma principal {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
       field_simp
     have hlow : 1 ≤ (a p.val).re * (1 - y ^ m) ^ m + 2 * y := by
       by_cases h : p.val.Coprime q
-      · rw [MulChar.one_apply (show IsUnit (p.val : ZMod q) by
-          simpa [ZMod.isUnit_iff_coprime] using h), one_re, one_mul]
+      · rw [MulChar.one_apply ((ZMod.isUnit_iff_coprime _ _).mpr h), one_re, one_mul]
         exact loss_bound (by omega) (damp (by positivity)).1 (damp (by positivity)).2
-      rw [MulChar.map_nonunit _ (show ¬ IsUnit (p.val : ZMod q) by
-        simpa [ZMod.isUnit_iff_coprime] using h), zero_re, zero_mul, zero_add]
-      have hle := (Nat.le_of_dvd (NeZero.pos q)
-        (not_not.mp (mt p.prop.coprime_iff_not_dvd.mpr h))).trans hq
+      rw [MulChar.map_nonunit _ (mt (ZMod.isUnit_iff_coprime _ _).mp h), zero_re, zero_mul,
+        zero_add]
+      have hle := (Nat.le_of_dvd (NeZero.pos q) (p.prop.dvd_iff_not_coprime.mpr h)).trans hq
       have h2 : 1 / 2 ≤ y := by
         unfold y
-        rw [Real.rpow_neg hp.le, one_div]
+        rw [Real.rpow_neg hp.le, one_div, one_div]
         apply inv_anti₀ (by positivity)
-        calc
-          _ ≤ ((2 : ℝ) ^ m) ^ (1 / (m : ℝ) ^ 45) :=
-            Real.rpow_le_rpow hp.le (by exact_mod_cast hle) (by positivity)
-          _ ≤ 2 := by
-            rw [← Real.rpow_natCast_mul (by norm_num)]
-            apply Real.rpow_le_self_of_one_le (by norm_num)
-            rw [← mul_div_assoc, mul_one, div_le_iff₀ (by positivity), one_mul]
-            exact le_self_pow₀ (by linarith) (by decide)
+        refine (Real.rpow_le_rpow_of_exponent_le hp1 (inv_anti₀ hr0
+          (le_self_pow₀ (by linarith) (by decide)))).trans ?_
+        exact (Real.rpow_le_rpow hp.le (by exact_mod_cast hle : (p.val : ℝ) ≤ 2 ^ m)
+          (by positivity)).trans (Real.pow_rpow_inv_natCast (by norm_num) (by omega)).le
       linarith
     have hl : (p.val : ℝ) ^ (-base m) * y ≤ (p.val : ℝ) ^ (-flank m) := by
       unfold y
@@ -816,8 +789,7 @@ private lemma lower_sum {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
     have hD : BoundedOnDisc (series χ) (m : ℝ)⁻¹ ((m : ℝ) ^ 2) :=
       disc_bound hr hq'' χ h
     obtain ⟨G, hG, hG'⟩ := log_disc hr hD (by
-      rw [dist_eq_norm, ← ofReal_one, ← ofReal_sub, norm_real, add_sub_cancel_left,
-        Real.norm_of_nonneg (by positivity)]) (hg χ h)
+      rw [dist_ofReal_one (le_add_of_nonneg_right (by positivity)), add_sub_cancel_left]) (hg χ h)
     have hR : base m - 1 + m * (17 * gap m) ≤ 1 / (m : ℝ) ^ 40 := by
       unfold base gap
       rw [add_sub_cancel_left]
@@ -829,8 +801,7 @@ private lemma lower_sum {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
       apply one_div_le_one_div_of_le (by norm_num)
       exact (by linarith : (4 : ℝ) ≤ m).trans (le_self_pow₀ hr1 (by decide))))
       (G := G) (fun z hz => hG z (hz.trans hR)) (fun x hx hx' => hG' x (by
-        rw [dist_eq_norm, ← ofReal_one, ← ofReal_sub, norm_real, Real.norm_of_nonneg
-          (by linarith : 0 ≤ x - 1)]
+        rw [dist_ofReal_one (hs.le.trans hx)]
         nlinarith))
     have hsmall : (1 + 2 * errSum) / 16 ^ m ≤ 1 / 2 ^ m := by
       rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
@@ -841,11 +812,9 @@ private lemma lower_sum {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
     rw [zero_sub]
     exact (neg_le_neg hsmall).trans (abs_le.mp hw).1
   refine le_trans ?_ (sum_le_sum fun χ _ => hc χ)
-  have hcard : Fintype.card (DirichletCharacter ℂ q) = q.totient := by
-    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
-  rw [sum_sub_distrib, sum_ite_eq', ite_eq_left (mem_univ _), sum_const, card_univ, hcard,
+  rw [sum_sub_distrib, sum_ite_eq', ite_eq_left (mem_univ _), sum_const, card_univ,
     nsmul_eq_mul, ← mul_div_assoc, mul_one]
-  have ht := (Nat.cast_le.mpr (Nat.totient_le q)).trans hq'
+  have ht := (Nat.cast_le.mpr (card_characters_le q)).trans hq'
   linarith [(div_le_one (by positivity : 0 < (2 : ℝ) ^ m)).mpr ht]
 
 private abbrev tailExp (r : ℝ) := 1 + 1 / r ^ 201
@@ -969,11 +938,7 @@ private lemma truncate {m : ℕ} (hm : 64 ≤ m) (hq : q ≤ 2 ^ m)
       · exact le_add_of_le_of_nonneg
           (mul_le_mul_of_nonneg_left (hp.2.2 H) (by positivity)) ha'
       push Not at H
-      have hd : q ∣ p.val - 1 := by
-        have hmod : p.val ≡ 1 [MOD q] :=
-          (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa using h)
-        exact hmod.symm.dvd'
-      obtain ⟨k, hk⟩ := hd
+      obtain ⟨k, hk⟩ := (cast_eq_one_iff_dvd_pred p.prop.pos).mp h
       have eq : p.val = k * q + 1 := by rw [mul_comm, ← hk, Nat.sub_add_cancel p.prop.one_le]
       have hkm : 2 ^ m < k := by
         by_contra! hle
@@ -1045,10 +1010,8 @@ private lemma multiples_bound {W : ℕ} (hw : 0 < W) {q : ℕ} (hq : 0 < q)
     (K : Finset ℕ) (hk : K ⊆ Ioc 0 (2 ^ W)) :
     ∑ k ∈ K with q ∣ k, 1 / (k : ℝ) ≤ 2 * W / q := by
   let A := K.filter fun k => q ∣ k
-  have hmul (k) (h : k ∈ A) : k / q * q = k := Nat.div_mul_cancel (mem_filter.mp h).2
-  have hinj : Set.InjOn (fun k => k / q) (A : Set ℕ) := by
-    intro k hk l hl he
-    exact (hmul k hk).symm.trans ((congrArg (· * q) he).trans (hmul l hl))
+  have hmul : Set.LeftInvOn (· * q) (· / q) (A : Set ℕ) :=
+    fun _ h => Nat.div_mul_cancel (mem_filter.mp h).2
   have hu : A.image (· / q) ⊆ Ioc 0 (2 ^ W) := by
     intro n hn
     obtain ⟨k, h, rfl⟩ := mem_image.mp hn
@@ -1056,9 +1019,9 @@ private lemma multiples_bound {W : ℕ} (hw : 0 < W) {q : ℕ} (hq : 0 < q)
     exact mem_Ioc.mpr ⟨Nat.div_pos (Nat.le_of_dvd h1 (mem_filter.mp h).2) hq,
       (Nat.div_le_self _ _).trans h2⟩
   apply le_trans _ (div_le_div_of_nonneg_right (harmonic_bound hw _ hu) (Nat.cast_nonneg q))
-  rw [sum_image hinj, sum_div]
+  rw [sum_image hmul.injOn, sum_div]
   exact sum_le_sum fun k h => by
-    rw [div_div, ← Nat.cast_mul, hmul k h]
+    rw [div_div, ← Nat.cast_mul, show k / q * q = k from hmul h]
 
 private lemma clean_bound {W : ℕ} (hw : 0 < W) (Q : Finset ℕ)
     (hq : ∀ q ∈ Q, 2 * W * Q.card ≤ q ∧ Nat.Prime q)
@@ -1081,9 +1044,7 @@ private lemma clean_bound {W : ℕ} (hw : 0 < W) (Q : Finset ℕ)
           rw [Nat.coprime_prod_right_iff] at hc
           push Not at hc
           obtain ⟨q, hq', hc⟩ := hc
-          have hd : q ∣ k := by
-            by_contra hn
-            exact hc ((hq q hq').2.coprime_iff_not_dvd.mpr hn).symm
+          have hd := (hq q hq').2.dvd_iff_not_coprime.mpr (mt Nat.Coprime.symm hc)
           exact le_trans (by rw [ite_eq_left hd]) (single_le_sum h0 hq')
       _ ≤ ∑ _q ∈ Q, 1 / (Q.card : ℝ) := by
         rw [sum_comm]
@@ -1171,11 +1132,10 @@ private lemma many_divisors {r W t : ℕ} (h : Supply r W)
   obtain ⟨U, hu, hc, hU⟩ := selection h Q hq ht hm
   let f := fun T : Finset ℕ => ∏ q ∈ T, q
   have hs {T} (h : T ∈ U.powerset) : T ⊆ Q := (mem_powerset.mp h).trans hu
-  have hfac {T} (h : T ∈ U.powerset) : (f T).primeFactors = T :=
-    Nat.primeFactors_prod fun p hp => hq p (hs h hp)
+  have hfac : Set.LeftInvOn Nat.primeFactors f ↑U.powerset :=
+    fun _ h => Nat.primeFactors_prod fun p hp => hq p (hs h hp)
   refine ⟨U.powerset.image f, ?_, ?_⟩
-  · rw [card_image_of_injOn, card_powerset, hc]
-    exact fun T ht S hS h => (hfac ht).symm.trans ((congrArg Nat.primeFactors h).trans (hfac hS))
+  · rw [card_image_of_injOn hfac.injOn, card_powerset, hc]
   intro d hd
   obtain ⟨T, hT, rfl⟩ := mem_image.mp hd
   have hp : 0 < f T := prod_pos fun q h => (hq q (hs hT h)).pos
