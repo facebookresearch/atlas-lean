@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Topology
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -108,14 +109,11 @@ private lemma geometricLune_measurableSet (n m : V3) : MeasurableSet (geometricL
 
 private lemma triangleRegion_measurableSet (T : SphericalTriangle) : MeasurableSet
     (triangleRegion T) := by
-  have hs : IsClosed {p : V3 | ‖p‖ = 1} := isClosed_eq continuous_norm continuous_const
-  have h₁ : IsClosed {p : V3 | 0 ≤ ⟪p, cross T.x T.y⟫} :=
-    isClosed_le continuous_const (by fun_prop)
-  have h₂ : IsClosed {p : V3 | 0 ≤ ⟪p, cross T.y T.z⟫} :=
-    isClosed_le continuous_const (by fun_prop)
-  have h₃ : IsClosed {p : V3 | 0 ≤ ⟪p, cross T.z T.x⟫} :=
-    isClosed_le continuous_const (by fun_prop)
-  exact (hs.inter (h₁.inter (h₂.inter h₃))).measurableSet
+  convert (geometricLune_measurableSet (cross T.x T.y) (cross T.y T.z)).inter
+    (hemisphere_isClosed (cross T.z T.x)).measurableSet using 1
+  ext p
+  simp only [triangleRegion, geometricLune, hemisphere, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  tauto
 
 private lemma triangle_lune_angles (T : SphericalTriangle) :
     geometricLuneAngle (cross T.z T.x) (cross T.x T.y) = T.alpha ∧
@@ -364,18 +362,8 @@ private lemma sphericalArea_eq_source_integral (region : Set V3) (hr : Measurabl
 private lemma analytic_ae_ne_zero (f : ℝ → ℝ) (hf : AnalyticOnNhd ℝ f Set.univ)
     (x : ℝ) (hx : f x ≠ 0) : ∀ᵐ t : ℝ ∂volume, f t ≠ 0 := by
   have hcod := hf.preimage_zero_mem_codiscreteWithin hx (Set.mem_univ x) isConnected_univ
-  have hd : IsDiscrete (f ⁻¹' ({0} : Set ℝ)) := by
-    simpa only [Set.inter_univ] using
-      isDiscrete_of_codiscreteWithin (U := Set.univ) (s := f ⁻¹' ({0} : Set ℝ))
-        (by simpa only [Set.preimage_compl] using hcod)
-  have := hd.to_subtype
-  have : Countable (f ⁻¹' ({0} : Set ℝ)) :=
-    TopologicalSpace.separableSpace_iff_countable.mp inferInstance
-  rw [ae_iff]
-  simp only [not_not]
-  have hset : f ⁻¹' ({0} : Set ℝ) = {a : ℝ | f a = 0} := by ext a; simp
-  rw [← hset]
-  exact (Set.to_countable (f ⁻¹' ({0} : Set ℝ))).measure_zero (volume : Measure ℝ)
+  rw [← Measure.restrict_univ (μ := volume)]
+  exact ae_restrict_le_codiscreteWithin MeasurableSet.univ hcod
 
 private lemma inner_sphereCoordinates (phi theta : ℝ) (n : V3) :
     ⟪sphereCoordinates phi theta, n⟫ =
@@ -391,6 +379,15 @@ private lemma normal_boundary_ae (n : V3) (hn : n ≠ 0) :
         continuous_const).measurableSet.compl
   unfold areaSourceMeasure
   apply (Measure.ae_prod_iff_ae_ae hm).mpr
+  have hphi (theta : ℝ)
+      (h : n 0 ≠ 0 ∨ n 1 * Real.cos theta + n 2 * Real.sin theta ≠ 0) :
+      ∀ᵐ phi : ℝ ∂volume.restrict (Set.Ioc (0 : ℝ) Real.pi),
+        ⟪sphereCoordinates phi theta, n⟫ ≠ 0 := by
+    simp only [inner_sphereCoordinates]
+    apply ae_restrict_of_ae
+    rcases h with h | h
+    · exact analytic_ae_ne_zero _ (by intro phi _; fun_prop) 0 (by simpa using h)
+    · exact analytic_ae_ne_zero _ (by intro phi _; fun_prop) (Real.pi / 2) (by simpa using h)
   by_cases h0 : n 0 = 0
   · have hnonzero : n 1 ≠ 0 ∨ n 2 ≠ 0 := by
       by_contra h
@@ -407,20 +404,8 @@ private lemma normal_boundary_ae (n : V3) (hn : n ≠ 0) :
       · exact analytic_ae_ne_zero _ ha 0 (by simpa using h1)
       · exact analytic_ae_ne_zero _ ha (Real.pi / 2) (by simpa using h2)
     filter_upwards [ae_restrict_of_ae hcoeff] with theta ht
-    have hphi : ∀ᵐ phi : ℝ ∂volume,
-        n 0 * Real.cos phi + (n 1 * Real.cos theta + n 2 * Real.sin theta) * Real.sin phi ≠ 0 := by
-      refine analytic_ae_ne_zero _ (by intro phi _; fun_prop) (Real.pi / 2) ?_
-      simpa using ht
-    filter_upwards [ae_restrict_of_ae hphi] with phi hp
-    simpa only [inner_sphereCoordinates] using hp
-  · apply Filter.Eventually.of_forall
-    intro theta
-    have hphi : ∀ᵐ phi : ℝ ∂volume,
-        n 0 * Real.cos phi + (n 1 * Real.cos theta + n 2 * Real.sin theta) * Real.sin phi ≠ 0 := by
-      refine analytic_ae_ne_zero _ (by intro phi _; fun_prop) 0 ?_
-      simpa using h0
-    filter_upwards [ae_restrict_of_ae hphi] with phi hp
-    simpa only [inner_sphereCoordinates] using hp
+    exact hphi theta (Or.inr ht)
+  · exact Filter.Eventually.of_forall fun theta => hphi theta (Or.inl h0)
 
 private lemma triangleBoundary_ae (T : SphericalTriangle) :
     ∀ᵐ p : ℝ × ℝ ∂areaSourceMeasure, sphereCoordinates p.2 p.1 ∉ triangleBoundary T := by
@@ -445,75 +430,37 @@ private theorem triangle_lune_area_decomposition (T : SphericalTriangle) :
   let a := geometricLune (cross T.z T.x) (cross T.x T.y)
   let b := geometricLune (cross T.x T.y) (cross T.y T.z)
   let c := geometricLune (cross T.y T.z) (cross T.z T.x)
-  have ha : MeasurableSet a := geometricLune_measurableSet _ _
-  have hb : MeasurableSet b := geometricLune_measurableSet _ _
-  have hc : MeasurableSet c := geometricLune_measurableSet _ _
-  have haa := antipodalRegion_measurableSet a ha
-  have hba := antipodalRegion_measurableSet b hb
-  have hca := antipodalRegion_measurableSet c hc
-  have ht := triangleRegion_measurableSet T
-  have hta := antipodalRegion_measurableSet _ ht
-  have hs : MeasurableSet unitSphereSet :=
-    (isClosed_eq continuous_norm continuous_const).measurableSet
-  have hfun :
-      (fun p => areaDensity a p + areaDensity b p + areaDensity c p +
-        areaDensity (antipodalRegion a) p + areaDensity (antipodalRegion b) p +
-        areaDensity (antipodalRegion c) p) =ᵐ[areaSourceMeasure]
-      (fun p => areaDensity unitSphereSet p + 2 * areaDensity (triangleRegion T) p +
-        2 * areaDensity (antipodalRegion (triangleRegion T)) p) := by
+  let t := triangleRegion T
+  let R : Fin 9 → Set V3 := ![a, b, c, antipodalRegion a, antipodalRegion b, antipodalRegion c,
+    unitSphereSet, t, antipodalRegion t]
+  let w : Fin 9 → ℝ := ![1, 1, 1, 1, 1, 1, -1, -2, -2]
+  have hR (i : Fin 9) : MeasurableSet (R i) := by
+    have hl (n m : V3) := geometricLune_measurableSet n m
+    have ht := triangleRegion_measurableSet T
+    have hs : MeasurableSet unitSphereSet :=
+      (isClosed_eq continuous_norm continuous_const).measurableSet
+    fin_cases i
+    exacts [hl _ _, hl _ _, hl _ _, antipodalRegion_measurableSet _ (hl _ _),
+      antipodalRegion_measurableSet _ (hl _ _), antipodalRegion_measurableSet _ (hl _ _), hs, ht,
+      antipodalRegion_measurableSet _ ht]
+  have hsum : ∑ i, w i * sphericalArea (R i) = 0 := by
+    simp only [sphericalArea_eq_source_integral _ (hR _), ← integral_const_mul]
+    rw [← integral_finsetSum _ fun i _ => (areaDensity_integrable _ (hR i)).const_mul (w i)]
+    apply integral_eq_zero_of_ae
     filter_upwards [triangleBoundary_ae T] with p hp
     have h := congrArg (fun r : ℝ => r * Real.sin p.2)
       (triangle_lune_indicator_identity T (sphereCoordinates p.2 p.1) hp)
-    simpa only [areaDensity, a, b, c, add_mul, mul_assoc, ite_mul, one_mul, zero_mul] using h
-  have h₁ := areaDensity_integrable a ha
-  have h₂ := areaDensity_integrable b hb
-  have h₃ := areaDensity_integrable c hc
-  have h₄ := areaDensity_integrable (antipodalRegion a) haa
-  have h₅ := areaDensity_integrable (antipodalRegion b) hba
-  have h₆ := areaDensity_integrable (antipodalRegion c) hca
-  have hS := areaDensity_integrable unitSphereSet hs
-  have hT := areaDensity_integrable (triangleRegion T) ht
-  have hA := areaDensity_integrable (antipodalRegion (triangleRegion T)) hta
-  have h12 := h₁.add h₂
-  have h123 := h12.add h₃
-  have h1234 := h123.add h₄
-  have h12345 := h1234.add h₅
-  simp only [Pi.add_def] at h12 h123 h1234 h12345
-  have h2T := hT.const_mul 2
-  have h2A := hA.const_mul 2
-  have hST := hS.add h2T
-  simp only [Pi.add_def] at hST
-  have hint := integral_congr_ae hfun
-  rw [integral_add h12345 h₆, integral_add h1234 h₅,
-    integral_add h123 h₄, integral_add h12 h₃, integral_add h₁ h₂,
-    integral_add hST h2A, integral_add hS h2T,
-    integral_const_mul, integral_const_mul] at hint
-  rw [← sphericalArea_eq_source_integral a ha, ← sphericalArea_eq_source_integral b hb,
-    ← sphericalArea_eq_source_integral c hc,
-    ← sphericalArea_eq_source_integral (antipodalRegion a) haa,
-    ← sphericalArea_eq_source_integral (antipodalRegion b) hba,
-    ← sphericalArea_eq_source_integral (antipodalRegion c) hca,
-    ← sphericalArea_eq_source_integral unitSphereSet hs,
-    ← sphericalArea_eq_source_integral (triangleRegion T) ht,
-    ← sphericalArea_eq_source_integral (antipodalRegion (triangleRegion T)) hta,
-    sphericalArea_antipodal, sphericalArea_antipodal, sphericalArea_antipodal,
-    sphericalArea_antipodal, sphereRegion_area] at hint
-  change sphericalArea a + sphericalArea b + sphericalArea c =
-    2 * Real.pi + 2 * sphericalArea (triangleRegion T)
-  linarith [hint]
+    simp only [add_mul, mul_assoc, ite_mul, one_mul, zero_mul] at h
+    simp [Fin.sum_univ_succ, R, w]
+    simp only [areaDensity, a, b, c, t]
+    linarith
+  simp [Fin.sum_univ_succ, R, w, sphericalArea_antipodal, sphereRegion_area] at hsum
+  linarith
 
 private lemma hemisphere_pos_smul (r : ℝ) (n : V3) (hr : 0 < r) :
     hemisphere (r • n) = hemisphere n := by
   ext p
-  simp only [hemisphere, Set.mem_ofPred_eq, real_inner_smul_right]
-  constructor
-  · rintro ⟨hp, h⟩
-    refine ⟨hp, ?_⟩
-    by_contra hn
-    have := mul_neg_of_pos_of_neg hr (lt_of_not_ge hn)
-    linarith
-  · rintro ⟨hp, h⟩
-    exact ⟨hp, mul_nonneg hr.le h⟩
+  simp only [hemisphere, Set.mem_ofPred_eq, real_inner_smul_right, mul_nonneg_iff_of_pos_left hr]
 
 private lemma hemisphere_normalize (n : V3) (hn : n ≠ 0) :
     hemisphere (NormedSpace.normalize n) = hemisphere n := by
@@ -521,15 +468,9 @@ private lemma hemisphere_normalize (n : V3) (hn : n ≠ 0) :
 
 private lemma hemisphere_isometry_image (f : V3 ≃ₗᵢ[ℝ] V3) (n : V3) :
     f '' hemisphere n = hemisphere (f n) := by
+  rw [f.image_eq_preimage_symm]
   ext p
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    simpa only [hemisphere, Set.mem_ofPred_eq, f.norm_map, f.inner_map_map] using hq
-  · intro hp
-    refine ⟨f.symm p, ?_, f.apply_symm_apply p⟩
-    have h : ‖f (f.symm p)‖ = 1 ∧ 0 ≤ ⟪f (f.symm p), f n⟫ := by
-      simpa only [hemisphere, Set.mem_ofPred_eq, f.apply_symm_apply] using hp
-    simpa only [hemisphere, Set.mem_ofPred_eq, f.norm_map, f.inner_map_map] using h
+  simp [hemisphere, ← f.inner_map_map (f.symm p)]
 
 private lemma geometricLune_isometry_image (f : V3 ≃ₗᵢ[ℝ] V3) (n m : V3) :
     f '' geometricLune n m = geometricLune (f n) (f m) := by
@@ -571,39 +512,27 @@ private theorem unit_pairs_matching_isometry (n m n' m' : V3)
     intro hz
     have hzero : ⟪cross n m, cross n m⟫ = 0 := by simpa only [hz, inner_zero_left] using hdiag
     exact hcross (inner_self_eq_zero.mp hzero)
-  have hnc : ⟪cross n m, n⟫ = 0 := (real_inner_comm _ _).trans (EuclideanSpace.inner_self_cross n m)
-  have hmc : ⟪cross n m, m⟫ = 0 := (real_inner_comm _ _).trans (EuclideanSpace.inner_cross_self n m)
-  have hnc' : ⟪cross n' m',
-      n'⟫ = 0 := (real_inner_comm _ _).trans (EuclideanSpace.inner_self_cross n' m')
-  have hmc' : ⟪cross n' m',
-      m'⟫ = 0 := (real_inner_comm _ _).trans (EuclideanSpace.inner_cross_self n' m')
+  have hleft (x y : V3) : ⟪cross x y, x⟫ = 0 :=
+    (real_inner_comm _ _).trans (EuclideanSpace.inner_self_cross x y)
+  have hright (x y : V3) : ⟪cross x y, y⟫ = 0 :=
+    (real_inner_comm _ _).trans (EuclideanSpace.inner_cross_self x y)
   obtain ⟨f, hf⟩ := Module.Basis.exists_linearIsometryEquiv_of_inner_eq
     (pairFrameBasis n m hcross) (pairFrameBasis n' m' hcross') (by
       intro i j
       simp only [pairFrameBasis_apply]
       fin_cases i <;> fin_cases j <;>
         simp [hn, hm, hn', hm', hinner, hreverse,
-          EuclideanSpace.inner_self_cross, EuclideanSpace.inner_cross_self, hnc, hmc, hnc', hmc',
+          EuclideanSpace.inner_self_cross, EuclideanSpace.inner_cross_self, hleft, hright,
           hnormCross])
   exact ⟨f, by simpa [pairFrameBasis_apply] using hf 0,
     by simpa [pairFrameBasis_apply] using hf 1⟩
 
 private lemma angle_mem_Ioo_of_cross_ne_zero (n m : V3) (hcross : cross n m ≠ 0) :
     angle n m ∈ Set.Ioo (0 : ℝ) Real.pi := by
-  have hpositive := norm_pos_iff.mpr hcross
-  rw [EuclideanSpace.norm_cross] at hpositive
-  have hnonneg := mul_nonneg (norm_nonneg n) (norm_nonneg m)
-  have hsin : 0 < Real.sin (angle n m) :=
-    ((mul_pos_iff.mp hpositive).resolve_right (by rintro ⟨h, _⟩; linarith)).2
-  constructor
-  · by_contra h
-    have hz : angle n m = 0 := le_antisymm (not_lt.mp h) (angle_nonneg n m)
-    rw [hz, Real.sin_zero] at hsin
-    linarith
-  · by_contra h
-    have hz : angle n m = Real.pi := le_antisymm (angle_le_pi n m) (not_lt.mp h)
-    rw [hz, Real.sin_pi] at hsin
-    linarith
+  have hsin : Real.sin (angle n m) ≠ 0 :=
+    right_ne_zero_of_mul (EuclideanSpace.norm_cross n m ▸ norm_ne_zero_iff.mpr hcross)
+  rw [Ne, sin_eq_zero_iff_angle_eq_zero_or_angle_eq_pi, not_or] at hsin
+  exact ⟨(angle_nonneg n m).lt_of_ne' hsin.1, (angle_le_pi n m).lt_of_ne hsin.2⟩
 
 private lemma geometricLuneAngle_mem_Ioo (n m : V3) (hcross : cross n m ≠ 0) :
     geometricLuneAngle n m ∈ Set.Ioo (0 : ℝ) Real.pi := by
@@ -674,31 +603,13 @@ private lemma truncatedCone_radial_membership (region : Set V3) (p : V3) (hp : �
   simp only [truncatedCone, Set.mem_ofPred_eq, norm_smul, Real.norm_eq_abs,
     abs_of_pos hr, hp, mul_one, normalize_smul_of_pos_of_norm_eq_one r p hr hp, hr, true_and]
 
-private lemma truncatedCone_isometry_image (f : V3 ≃ₗᵢ[ℝ] V3) (region : Set V3) :
-    f '' truncatedCone region = truncatedCone (f '' region) := by
-  ext p
-  constructor
-  · rintro ⟨q, ⟨hq0, hq1, hqR⟩, rfl⟩
-    refine ⟨by simpa only [f.norm_map] using hq0,
-      by simpa only [f.norm_map] using hq1, ?_⟩
-    exact ⟨NormedSpace.normalize q, hqR, isometry_normalize f q⟩
-  · rintro ⟨hp0, hp1, q, hq, heq⟩
-    refine ⟨f.symm p, ⟨by simpa only [f.symm.norm_map] using hp0,
-      by simpa only [f.symm.norm_map] using hp1, ?_⟩, f.apply_symm_apply p⟩
-    rw [← isometry_normalize f.symm p, ← heq, f.symm_apply_apply]
-    exact hq
-
 private theorem truncatedCone_volume_isometry (f : V3 ≃ₗᵢ[ℝ] V3) (region : Set V3)
     (hr : MeasurableSet region) :
     (volume : Measure V3) (truncatedCone (f '' region)) = volume (truncatedCone region) := by
-  rw [← truncatedCone_isometry_image f region]
-  have heq : f '' truncatedCone region = f.symm ⁻¹' truncatedCone region := by
+  have heq : truncatedCone (f '' region) = f.symm ⁻¹' truncatedCone region := by
+    rw [f.image_eq_preimage_symm]
     ext p
-    constructor
-    · rintro ⟨q, hq, rfl⟩
-      simpa only [Set.mem_preimage, f.symm_apply_apply] using hq
-    · intro hp
-      exact ⟨f.symm p, hp, f.apply_symm_apply p⟩
+    simp [truncatedCone, isometry_normalize]
   rw [heq]
   exact f.symm.measurePreserving.measure_preimage (truncatedCone_measurableSet region
       hr).nullMeasurableSet
@@ -745,12 +656,7 @@ private theorem cylindricalCoordinates_lintegral (f : V3 → ℝ≥0∞) (hf : M
       apply lintegral_congr
       intro x
       rw [polarCoord_target]
-      apply setLIntegral_prod
-      have hm : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal p.1 * f (cylindricalCoordinates x p))
-          := by
-        unfold cylindricalCoordinates
-        fun_prop
-      exact hm.aemeasurable
+      exact setLIntegral_prod _ (by unfold cylindricalCoordinates; fun_prop)
 
 private theorem cylindricalCoordinates_lintegral_angles_first (f : V3 → ℝ≥0∞) (hf : Measurable f) :
     (∫⁻ v : V3, f v) =
@@ -762,12 +668,7 @@ private theorem cylindricalCoordinates_lintegral_angles_first (f : V3 → ℝ≥
         ENNReal.ofReal r * f (cylindricalCoordinates x (r, theta)) := by
       apply lintegral_congr
       intro x
-      apply lintegral_lintegral_swap
-      have hm : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal p.1 * f (cylindricalCoordinates x
-          (p.1, p.2))) := by
-        unfold cylindricalCoordinates
-        fun_prop
-      exact hm.aemeasurable
+      exact lintegral_lintegral_swap (by unfold Function.uncurry cylindricalCoordinates; fun_prop)
     _ = _ := by
       apply lintegral_lintegral_swap
       have hm : Measurable (fun p : (ℝ × ℝ) × ℝ =>
@@ -811,13 +712,7 @@ private theorem height_radius_polar_lintegral (f : V3 → ℝ≥0∞) (hf : Meas
           f (cylindricalCoordinates (rho * Real.cos phi) (rho * Real.sin phi, theta)) := by
       rw [polarCoord_target]
       simp only [g, polarCoord_symm_apply, mul_assoc]
-      apply setLIntegral_prod
-      have hm : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal p.1 *
-          (ENNReal.ofReal (p.1 * Real.sin p.2) *
-            f (cylindricalCoordinates (p.1 * Real.cos p.2) (p.1 * Real.sin p.2, theta)))) := by
-        unfold cylindricalCoordinates
-        fun_prop
-      exact hm.aemeasurable
+      exact setLIntegral_prod _ (by unfold cylindricalCoordinates; fun_prop)
     _ = _ := by simp only [cylindricalCoordinates_radial]
 
 private theorem sphericalCoordinates_lintegral (f : V3 → ℝ≥0∞) (hf : Measurable f) :
@@ -864,17 +759,6 @@ private theorem sphericalCoordinates_lintegral (f : V3 → ℝ≥0∞) (hf : Mea
       congr 2
       ring
 
-private lemma openInterval_ae_halfOpen (a b : ℝ) :
-    Set.Ioo a b =ᵐ[(volume : Measure ℝ)] Set.Ioc a b := by
-  have hne : ∀ᵐ x : ℝ ∂volume, x ≠ b := by rw [ae_iff]; simp
-  filter_upwards [hne] with x hx
-  simp only [Set.mem_Ioo, Set.mem_Ioc]
-  constructor
-  · rintro ⟨ha, hb⟩
-    exact ⟨ha, hb.le⟩
-  · rintro ⟨ha, hb⟩
-    exact ⟨ha, lt_of_le_of_ne hb hx⟩
-
 open Classical in
 private theorem sphericalArea_lintegral_longitude (region : Set V3) (hr : MeasurableSet region)
     (t : ℝ) :
@@ -900,10 +784,10 @@ private theorem sphericalArea_lintegral_longitude (region : Set V3) (hr : Measur
   calc
     _ = ∫⁻ theta in Set.Ioc t (t + 2 * Real.pi), ∫⁻ phi in Set.Ioc (0 : ℝ) Real.pi,
         ENNReal.ofReal (areaDensity region (theta, phi)) := by
-      rw [setLIntegral_congr (openInterval_ae_halfOpen t (t + 2 * Real.pi))]
+      rw [setLIntegral_congr Ioo_ae_eq_Ioc]
       apply lintegral_congr
       intro theta
-      exact setLIntegral_congr (openInterval_ae_halfOpen 0 Real.pi)
+      exact setLIntegral_congr Ioo_ae_eq_Ioc
     _ = ∫⁻ p, ENNReal.ofReal (areaDensity region p) ∂mu :=
       (lintegral_prod _
         (ENNReal.measurable_ofReal.comp (areaDensity_measurable region hr)).aemeasurable).symm
@@ -923,10 +807,7 @@ private lemma radial_square_lintegral :
       change (∫⁻ r in Set.Ioi (0 : ℝ),
         (Set.Iic (1 : ℝ)).indicator (fun r => ENNReal.ofReal (r ^ 2)) r) = _
       rw [lintegral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic]
-      have hset : Set.Iic (1 : ℝ) ∩ Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) 1 := by
-        ext r
-        constructor <;> rintro ⟨ha, hb⟩ <;> exact ⟨hb, ha⟩
-      rw [hset]
+      rw [Set.inter_comm, Set.Ioi_inter_Iic]
     _ = _ := by
       rw [← hlin, ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
       norm_num
@@ -991,13 +872,8 @@ private theorem truncatedCone_volume_eq_coordinateArea (region : Set V3) (hr : M
             coneIndicator region (rho • sphereCoordinates phi theta) := by
       apply lintegral_congr
       intro theta
-      apply lintegral_lintegral_swap
       have hc := coneIndicator_measurable region hr
-      have hm : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (p.1 ^ 2 * Real.sin p.2) *
-          coneIndicator region (p.1 • sphereCoordinates p.2 theta)) := by
-        unfold sphereCoordinates
-        fun_prop
-      exact hm.aemeasurable
+      exact lintegral_lintegral_swap (by unfold Function.uncurry sphereCoordinates; fun_prop)
     _ = ∫⁻ theta in Set.Ioo (-Real.pi) Real.pi, ∫⁻ phi in Set.Ioo (0 : ℝ) Real.pi,
         ENNReal.ofReal ((1 : ℝ) / 3) * ENNReal.ofReal (areaDensity region (theta, phi)) := by
       apply lintegral_congr
@@ -1037,22 +913,20 @@ private theorem geometricLune_area (n m : V3) (hcross : cross n m ≠ 0) :
     _ = sphericalArea (standardLune (geometricLuneAngle n m)) := by rw [hf]
     _ = _ := standardLune_area _ (geometricLuneAngle_mem_Ioo n m hcross)
 
+/-- For a spherical triangle `T`, whose vertices are unit vectors with positive triple product, the
+two side normals meeting at the vertex `T.x` are not parallel. -/
+private lemma cross_side_normals_ne_zero (T : SphericalTriangle) :
+    cross (cross T.z T.x) (cross T.x T.y) ≠ 0 := by
+  rw [EuclideanSpace.cross_cross_cross_eq_inner_smul]
+  exact smul_ne_zero (ne_of_gt T.positive) (norm_ne_zero_iff.mp (by rw [T.norm_x]; norm_num))
+
 private theorem sphericalArea_triangleRegion (T : SphericalTriangle) :
     sphericalArea (triangleRegion T) = T.alpha + T.beta + T.gamma - Real.pi := by
-  have hx : T.x ≠ 0 := norm_ne_zero_iff.mp (by rw [T.norm_x]; norm_num)
-  have hy : T.y ≠ 0 := norm_ne_zero_iff.mp (by rw [T.norm_y]; norm_num)
-  have hz : T.z ≠ 0 := norm_ne_zero_iff.mp (by rw [T.norm_z]; norm_num)
-  have hα : cross (cross T.z T.x) (cross T.x T.y) ≠ 0 := by
-    rw [EuclideanSpace.cross_cross_cross_eq_inner_smul]
-    exact smul_ne_zero (ne_of_gt T.positive) hx
-  have hβ : cross (cross T.x T.y) (cross T.y T.z) ≠ 0 := by
-    rw [EuclideanSpace.cross_cross_cross_eq_inner_smul]
-    exact smul_ne_zero (ne_of_gt T.cycle.positive) hy
-  have hγ : cross (cross T.y T.z) (cross T.z T.x) ≠ 0 := by
-    rw [EuclideanSpace.cross_cross_cross_eq_inner_smul]
-    exact smul_ne_zero (ne_of_gt T.cycle.cycle.positive) hz
   have h := triangle_lune_area_decomposition T
-  rw [geometricLune_area _ _ hα, geometricLune_area _ _ hβ, geometricLune_area _ _ hγ,
+  have hβ : cross (cross T.x T.y) (cross T.y T.z) ≠ 0 := cross_side_normals_ne_zero T.cycle
+  have hγ : cross (cross T.y T.z) (cross T.z T.x) ≠ 0 := cross_side_normals_ne_zero T.cycle.cycle
+  rw [geometricLune_area _ _ (cross_side_normals_ne_zero T), geometricLune_area _ _ hβ,
+    geometricLune_area _ _ hγ,
     (triangle_lune_angles T).1, (triangle_lune_angles T).2.1, (triangle_lune_angles T).2.2] at h
   linarith
 
@@ -1083,24 +957,17 @@ private lemma smul_image_ae_eq_truncatedCone {s : Set (sphere (0 : V3) 1)} :
       _ = (volume : Measure V3) (Set.Ioo (0 : ℝ) 1 • ((↑) '' s)) := by
           rw [Measure.addHaar_sphere, add_zero]
 
-private lemma toSphere_eq_ofReal_sphericalArea {s : Set (sphere (0 : V3) 1)}
-    (hs : MeasurableSet s) :
-    (volume : Measure V3).toSphere s = ENNReal.ofReal (sphericalArea ((↑) '' s)) := by
-  have hm : MeasurableSet ((↑) '' s : Set V3) :=
-    (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).measurableSet_image' hs
-  rw [Measure.toSphere_apply' _ hs, smul_image_ae_eq_truncatedCone,
-    truncatedCone_volume_eq_coordinateArea _ hm, finrank_euclideanSpace_fin, ← mul_assoc,
+/-- For a measurable set `s` of unit vectors, the `Measure.toSphere` area of the part of the unit
+sphere lying in `s` is the area of `s` computed in spherical coordinates. -/
+private lemma toSphere_preimage_coe {s : Set V3} (hs : MeasurableSet s) (h1 : ∀ v ∈ s, ‖v‖ = 1) :
+    (volume : Measure V3).toSphere ((↑) ⁻¹' s) = ENNReal.ofReal (sphericalArea s) := by
+  have himage : ((↑) '' ((↑) ⁻¹' s : Set (sphere (0 : V3) 1)) : Set V3) = s := by
+    rw [Subtype.image_preimage_coe, Set.inter_eq_right]
+    exact fun v hv => mem_sphere_zero_iff_norm.mpr (h1 v hv)
+  rw [Measure.toSphere_apply' _ (measurable_subtype_coe hs), smul_image_ae_eq_truncatedCone,
+    himage, truncatedCone_volume_eq_coordinateArea _ hs, finrank_euclideanSpace_fin, ← mul_assoc,
     ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by norm_num)]
   norm_num
-
-private lemma image_coe_setOf {P : V3 → Prop} :
-    ((↑) '' {p : sphere (0 : V3) 1 | P (p : V3)} : Set V3) = {v | ‖v‖ = 1 ∧ P v} := by
-  ext v
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact ⟨norm_eq_of_mem_sphere p, hp⟩
-  · rintro ⟨hv, hp⟩
-    exact ⟨⟨v, by simpa using hv⟩, hp, rfl⟩
 
 /-- **Area of a lune.** For non-parallel `n m : EuclideanSpace ℝ (Fin 3)` (that is, `n × m ≠ 0`),
 the lune `{p | 0 ≤ ⟪p, n⟫ ∧ 0 ≤ ⟪p, m⟫}` on the unit sphere has area `2 (π - angle n m)` for the
@@ -1108,18 +975,12 @@ measure `Measure.toSphere` of the Lebesgue measure. -/
 theorem toSphere_lune {n m : V3} (h : cross n m ≠ 0) :
     (volume : Measure V3).toSphere {p : sphere (0 : V3) 1 | 0 ≤ ⟪(p : V3), n⟫ ∧ 0 ≤ ⟪(p : V3), m⟫} =
       ENNReal.ofReal (2 * (Real.pi - angle n m)) := by
-  have hs : MeasurableSet {p : sphere (0 : V3) 1 | 0 ≤ ⟪(p : V3), n⟫ ∧ 0 ≤ ⟪(p : V3), m⟫} := by
-    rw [Set.ofPred_and]
-    exact ((isClosed_le continuous_const (continuous_subtype_val.inner continuous_const)).inter
-        (isClosed_le continuous_const
-          (continuous_subtype_val.inner continuous_const))).measurableSet
-  rw [toSphere_eq_ofReal_sphericalArea hs,
-    image_coe_setOf (P := fun v : V3 ↦ 0 ≤ ⟪v, n⟫ ∧ 0 ≤ ⟪v, m⟫)]
-  have e : {v : V3 | ‖v‖ = 1 ∧ 0 ≤ ⟪v, n⟫ ∧ 0 ≤ ⟪v, m⟫} = geometricLune n m := by
-    ext v
-    simp only [geometricLune, hemisphere, Set.mem_inter_iff, Set.mem_ofPred_eq]
-    tauto
-  rw [e, geometricLune_area n m h, geometricLuneAngle]
+  have e : {p : sphere (0 : V3) 1 | 0 ≤ ⟪(p : V3), n⟫ ∧ 0 ≤ ⟪(p : V3), m⟫} =
+      (↑) ⁻¹' geometricLune n m := by
+    ext p
+    simp [geometricLune, hemisphere]
+  rw [e, toSphere_preimage_coe (geometricLune_measurableSet n m) fun _ hv => hv.1.1,
+    geometricLune_area n m h, geometricLuneAngle]
 
 namespace SphericalTriangle
 
@@ -1136,17 +997,11 @@ def region (T : SphericalTriangle) : Set (sphere (0 : V3) 1) :=
 theorem toSphere_region (T : SphericalTriangle) :
     (volume : Measure V3).toSphere T.region =
       ENNReal.ofReal (T.alpha + T.beta + T.gamma - Real.pi) := by
-  have hc : ∀ w : V3, Continuous fun p : sphere (0 : V3) 1 ↦ ⟪(p : V3), w⟫ := fun w ↦
-    continuous_subtype_val.inner continuous_const
-  have hs : MeasurableSet T.region := by
-    rw [region, Set.ofPred_and, Set.ofPred_and]
-    exact ((isClosed_le continuous_const (hc _)).inter
-      ((isClosed_le continuous_const (hc _)).inter
-        (isClosed_le continuous_const (hc _)))).measurableSet
-  rw [toSphere_eq_ofReal_sphericalArea hs, region,
-    image_coe_setOf (P := fun v : V3 ↦ 0 ≤ ⟪v, cross T.x T.y⟫ ∧ 0 ≤ ⟪v, cross T.y T.z⟫ ∧
-      0 ≤ ⟪v, cross T.z T.x⟫)]
-  exact congrArg ENNReal.ofReal (sphericalArea_triangleRegion T)
+  have e : T.region = (↑) ⁻¹' triangleRegion T := by
+    ext p
+    simp [region, triangleRegion]
+  rw [e, toSphere_preimage_coe (triangleRegion_measurableSet T) fun _ hv => hv.1,
+    sphericalArea_triangleRegion T]
 
 end SphericalTriangle
 
@@ -1229,10 +1084,11 @@ theorem sphere_height_area_map (u : V3) (hu : ‖u‖ = 1) :
   ext s hs
   have mh : Measurable (fun x : S2 => inner ℝ (x : V3) u) :=
     (continuous_subtype_val.inner continuous_const).measurable
-  rw [Measure.map_apply mh hs, toSphere_eq_ofReal_sphericalArea (mh hs)]
-  change ENNReal.ofReal (sphericalArea ((↑) '' {x : S2 | inner ℝ (x : V3) u ∈ s})) = _
-  rw [image_coe_setOf (P := fun v : V3 => inner ℝ v u ∈ s),
-    show {v : V3 | ‖v‖ = 1 ∧ inner ℝ v u ∈ s} = heightRegion u s from rfl,
+  have e : (fun x : S2 => inner ℝ (x : V3) u) ⁻¹' s = (↑) ⁻¹' heightRegion u s := by
+    ext x
+    simp [heightRegion]
+  rw [Measure.map_apply mh hs, e,
+    toSphere_preimage_coe (heightRegion_measurable u hs) fun _ hv => hv.1,
     area_height u hu s hs, ENNReal.ofReal_mul (by positivity)]
   change _ * ENNReal.ofReal ((volume.restrict (Icc (-1 : ℝ) 1)) s).toReal =
     _ * (volume.restrict (Icc (-1 : ℝ) 1)) s
