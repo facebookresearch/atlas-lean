@@ -60,22 +60,11 @@ lemma bijective_of_isBaseChange {A B : CommRingCat.{u}} (φ : A ⟶ B) (N : Modu
   let _ := φ.hom.toAlgebra
   let _ := Module.compHom M φ.hom
   have : IsScalarTower A B M := ⟨fun r s m => mul_smul (φ r) s m⟩
-  let E : B ⊗[A] N → M := hl.equiv
-  let g' : B ⊗[A] N → M := g
-  have hg : g' = E := by
-    funext x
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      exact (map_add g.hom x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add hl.equiv x y).symm)
-    | tmul s m =>
-      refine Eq.trans ?_ (hl.equiv_tmul s m).symm
-      have h2 : (s • oneT φ N m :) =
-          (show (ModuleCat.extendScalars φ.hom).obj N from (s ⊗ₜ[A] m : B ⊗[A] N)) := by
-        refine (ModuleCat.ExtendScalars.smul_tmul φ.hom s (1 : B) m).trans ?_
-        rw [mul_one]
-      refine (congrArg g h2).symm.trans ?_
-      exact (map_smul g.hom s _).trans (congrArg (s • ·) (h m))
-  change Function.Bijective g'
+  have hg : g = ModuleCat.ofHom (X := (ModuleCat.extendScalars φ.hom).obj N) (Y := M)
+      hl.equiv.toLinearMap := by
+    apply ModuleCat.ExtendScalars.hom_ext
+    intro m
+    exact (h m).trans (hl.equiv.symm_apply_eq.mp (hl.equiv_symm_apply m))
   rw [hg]
   exact hl.equiv.bijective
 
@@ -128,32 +117,14 @@ theorem isIso_bcMap (H : IsPushout a b c d) : IsIso (bcMap H.w) := by
     have t3 : IsScalarTower A B M := ⟨fun r s m => by
       change (b r * s) • m = b r • s • m
       rw [mul_smul]⟩
-    let E := (Algebra.IsPushout.cancelBaseChange A A' B B' M).symm
-    let g : A' ⊗[A] M → B' ⊗[B] M := (bcMap H.w).app M
-    have hg : g = E := by
-      funext x
-      induction x using TensorProduct.inductionOn with
-      | add x y hx hy =>
-        exact (map_add ((bcMap H.w).app M).hom x y).trans
-          ((congrArg₂ (· + ·) hx hy).trans (map_add E x y).symm)
-      | tmul s m =>
-        refine Eq.trans ?_ (Algebra.IsPushout.cancelBaseChange_symm_tmul A A' B B' M s m).symm
-        have h2 : (s • oneT a ((ModuleCat.restrictScalars b.hom).obj M) m :) =
-            (show (ModuleCat.extendScalars a.hom).obj ((ModuleCat.restrictScalars b.hom).obj M) from
-              (s ⊗ₜ[A] m : A' ⊗[A] M)) := by
-          refine (ModuleCat.ExtendScalars.smul_tmul (M := (ModuleCat.restrictScalars b.hom).obj M)
-            a.hom s (1 : A') m).trans ?_
-          rw [mul_one]
-          rfl
-        refine (congrArg ((bcMap H.w).app M) h2).symm.trans ?_
-        refine (map_smul ((bcMap H.w).app M).hom s _).trans ?_
-        refine (congrArg (s • ·) (bcMap_oneT H.w M m)).trans ?_
-        refine (ModuleCat.ExtendScalars.smul_tmul d.hom (c s) (1 : B') m).trans ?_
-        rw [mul_one]
-        rfl
-    change Function.Bijective g
-    rw [hg]
-    exact E.bijective
+    let Y := (ModuleCat.restrictScalars c.hom).obj ((ModuleCat.extendScalars d.hom).obj M)
+    refine bijective_of_isBaseChange a ((ModuleCat.restrictScalars b.hom).obj M) Y
+      ((bcMap H.w).app M) (l := (bcAux H.w M).hom) ?_ (bcMap_oneT H.w M)
+    let _ := Module.compHom Y a.hom
+    have : IsScalarTower A A' Y := ⟨fun r s y => mul_smul (a r) s y⟩
+    let e := Algebra.IsPushout.cancelBaseChange A A' B B' M
+    refine IsBaseChange.of_equiv e.symm fun m => e.symm_apply_eq.mpr ?_
+    exact (Algebra.IsPushout.cancelBaseChange_tmul A A' B B' M m).symm
   exact NatIso.isIso_of_isIso_app _
 
 end ScalarExtension
@@ -276,21 +247,11 @@ private lemma pull_eq_restrict {W : Y.Opens} {V : X.Opens} (h : W ≤ j ⁻¹ᵁ
 /-- Pullback of sections along an open immersion `j` is bijective from `j(W)` to `W`. -/
 lemma pull_bijective_openImmersion {W : Y.Opens} {V : X.Opens} (h : W ≤ j ⁻¹ᵁ V)
     (hW : j ''ᵁ W = V) (F : X.Modules) : Function.Bijective (pull j h F) := by
-  have h1 : IsIso (((Scheme.Modules.restrictFunctorIsoPullback j).hom.app F).app W) :=
-    inferInstance
-  have h2 : IsIso (homOfLE hW.le) := ⟨homOfLE hW.ge, rfl, rfl⟩
-  have h3 : IsIso (F.presheaf.map (homOfLE hW.le).op) := inferInstance
-  have h4 := ConcreteCategory.bijective_of_isIso
-    (((Scheme.Modules.restrictFunctorIsoPullback j).hom.app F).app W)
-  have h5 := ConcreteCategory.bijective_of_isIso (F.presheaf.map (homOfLE hW.le).op)
-  constructor
-  · intro x y hxy
-    rw [pull_eq_restrict j h hW.le, pull_eq_restrict j h hW.le] at hxy
-    exact h5.1 (h4.1 hxy)
-  · intro z
-    obtain ⟨y, hy⟩ := h4.2 z
-    obtain ⟨x, hx⟩ := h5.2 y
-    exact ⟨x, by rw [pull_eq_restrict j h hW.le, hx, hy]⟩
+  have : IsIso (homOfLE hW.le) := ⟨homOfLE hW.ge, rfl, rfl⟩
+  rw [funext (pull_eq_restrict j h hW.le F)]
+  exact (ConcreteCategory.bijective_of_isIso
+    (((Scheme.Modules.restrictFunctorIsoPullback j).hom.app F).app W)).comp
+      (ConcreteCategory.bijective_of_isIso (F.presheaf.map (homOfLE hW.le).op))
 
 end OpenImmersion
 
@@ -428,27 +389,21 @@ theorem IsModel.comp_left {m : K ⟶ (secMC V).obj F} (hm : IsModel hV m) (u : K
 theorem IsModel.quasiIso {m : K ⟶ (secMC V).obj F} (hm : IsModel hV m) {m' : K' ⟶ (secMC V).obj G}
     (hm' : IsModel hV m') (u : K ⟶ K') (a : F ⟶ G) [QuasiIso a]
     (h : u ≫ m' = m ≫ (secMC V).map a) : QuasiIso u := by
-  have h1 : QuasiIso (theta hV m) := hm
-  have h2 : QuasiIso (theta hV m') := hm'
-  have h3 : (tildeC _).map u ≫ theta hV m' = theta hV m ≫ (chartC hV).map a := by
-    rw [← theta_comp_left, h, theta_comp_right]
-  have h4 : QuasiIso ((tildeC _).map u ≫ theta hV m') := by
-    rw [h3]
-    infer_instance
-  have h5 : QuasiIso ((tildeC _).map u) := quasiIso_of_comp_right _ (theta hV m')
-  exact (HomologicalComplex.quasiIso_map_iff_of_preservesHomology u (tilde.functor _)).1 h5
+  have : QuasiIso (theta hV m') := hm'
+  have : QuasiIso ((tildeC _).map u ≫ theta hV m') := by
+    rw [← theta_comp_left, h]
+    exact hm.comp_right a
+  apply (HomologicalComplex.quasiIso_map_iff_of_preservesHomology u (tilde.functor _)).1
+  exact quasiIso_of_comp_right _ (theta hV m')
 
 /-- If a quasi-isomorphism of models covers `a`, then `a` is a quasi-isomorphism on the chart. -/
 theorem IsModel.quasiIso_chart {m : K ⟶ (secMC V).obj F} (hm : IsModel hV m)
     {m' : K' ⟶ (secMC V).obj G} (hm' : IsModel hV m') (u : K ⟶ K') [QuasiIso u] (a : F ⟶ G)
     (h : u ≫ m' = m ≫ (secMC V).map a) : QuasiIso ((chartC hV).map a) := by
-  have h1 : QuasiIso (theta hV m) := hm
-  have h2 : QuasiIso (theta hV m') := hm'
-  have h3 : (tildeC _).map u ≫ theta hV m' = theta hV m ≫ (chartC hV).map a := by
-    rw [← theta_comp_left, h, theta_comp_right]
-  have h4 : QuasiIso (theta hV m ≫ (chartC hV).map a) := by
-    rw [← h3]
-    infer_instance
+  have : QuasiIso (theta hV m) := hm
+  have : QuasiIso (theta hV m ≫ (chartC hV).map a) := by
+    rw [← theta_comp_right, ← h]
+    exact hm'.comp_left u
   exact quasiIso_of_comp_left (theta hV m) _
 
 end Complex
@@ -780,17 +735,9 @@ private theorem isModel_of_homology (hF : QCoh F)
   rw [quasiIsoAt_iff_isIso_homologyMap]
   have hsπ : Function.Surjective (K.homologyπ n) :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
-  have hcyc : ∀ x : K.X n, K.d n (n + 1) x = 0 → ∃ z : K.cycles n, K.iCycles n z = x := by
-    intro x hx
-    let l : ModuleCat.of Γ(X, V) Γ(X, V) ⟶ K.X n :=
-      ModuleCat.ofHom (LinearMap.toSpanSingleton _ _ x)
-    have hl : l ≫ K.d n (n + 1) = 0 := by
-      ext
-      change K.d n (n + 1) ((1 : Γ(X, V)) • x) = 0
-      rw [one_smul, hx]
-    refine ⟨K.liftCycles l (n + 1) (by simp) hl (1 : Γ(X, V)), ?_⟩
-    refine (congr($(K.liftCycles_i l (n + 1) (by simp) hl) (1 : Γ(X, V)))).trans ?_
-    exact one_smul _ x
+  have hcyc : ∀ x : K.X n, K.d n (n + 1) x = 0 → ∃ z : K.cycles n, K.iCycles n z = x :=
+    (ShortComplex.moduleCat_exact_iff (ShortComplex.mk _ _ (K.iCycles_d n (n + 1)))).mp
+      (ShortComplex.exact_of_f_is_kernel _ (K.cyclesIsKernel n (n + 1) (by simp)))
   have hlift : ∀ z : K.cycles n, ∃ a : Γ(F.cycles n, V),
       (F.iCycles n).app V a = m.f n (K.iCycles n z) := by
     intro z
