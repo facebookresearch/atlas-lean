@@ -25,7 +25,7 @@ complexity of a protocol is the worst-case number of queries.
 ## Expansion
 
 - A protocol whose only access to valuations is through evaluation and cut queries, with worst-case query count as its complexity.
-- [Rational answers to Robertson–Webb queries](cake-cutting-and-the-robertson-webb-model/rational-answers-to-robertson-webb-queries.md) for rational piecewise-constant densities.
+- Exact rational answers to [evaluation](cake-cutting-and-the-robertson-webb-model/exact-evaluation-queries-for-rational-densities.md) and [cut](cake-cutting-and-the-robertson-webb-model/exact-cut-queries-for-rational-densities.md) queries for rational piecewise-constant densities.
 
 ## Sources
 
