@@ -10,7 +10,8 @@ Here $a$ ranges near zero in the corresponding reference spectral subspace at pa
 
 - [Return time to a transversal hypersurface](../../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
-- [Fixed-phase and whole-orbit exponential tracking sets](exponential-tracking-at-a-fixed-phase.md)
+- [Fixed-phase exponential tracking set](fixed-phase-tracking-set.md)
+- [Whole-orbit exponential tracking set](whole-orbit-tracking-set.md)
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Linear Solution Operator](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-solution-operator.md)

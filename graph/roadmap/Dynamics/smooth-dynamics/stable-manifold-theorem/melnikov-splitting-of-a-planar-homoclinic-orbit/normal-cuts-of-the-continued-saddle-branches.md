@@ -24,7 +24,7 @@ The stable cut $x^+(t_0,\varepsilon)$ and unstable cut $x^-(t_0,\varepsilon)$ ar
 - [Hyperbolic saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
 - [Maximal flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Local stable and unstable sets at a fixed point](../stable-unstable-manifolds-exist.md)
-- [Fixed-phase exponential tracking](../phase-tracking-at-periodic-orbits/exponential-tracking-at-a-fixed-phase.md)
+- [Fixed-phase exponential tracking](../phase-tracking-at-periodic-orbits/fixed-phase-tracking-set.md)
 
 ## Proof depends on
 
