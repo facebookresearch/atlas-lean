@@ -12,17 +12,22 @@ the languages of finitely many counter nets of dimension at most $1$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [A $\ge0$ or $>0$ cycle on one letter contains a pumpable simple cycle](non-negative-cycles-contain-pumpable-simple-cycles.md):
+  pumping cycles inside the blocks of accepting runs.
+- [Pumping a one-letter run of a one-counter net by multiples of $|Q|!$](pumping-one-letter-runs-by-multiples-of-the-state-factorial.md):
+  lengthening blocks of accepted words by multiples of one factorial.
+
+Its proof also uses the inputs listed under Expansion.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the pumping lemmas for
-one-counter nets (Lemmas 1–3 and Corollary 1, Section 4.2, pp. 7–9; the proof of Lemma 1 is in
-Appendix A.2, pp. 20–21), the good and bad segments of
-a supposed decomposition into one-counter nets (Definition 2, p. 9), Lemma 4, which pumps a bad
-segment along with the $b$ and $c$ blocks, and Lemma 5, by which one of any two
-segments is bad in a given component (p. 10). It then derives the contradiction outlined in
-Section 4.1 (p. 7).
+This node is still to be broken down. A good expansion states and links the good and bad
+segments of a supposed decomposition of $\mathcal P$ into one-counter nets
+$\mathcal V_1,\dots,\mathcal V_k$ (Definition 2, p. 9); Lemma 4, which pumps a bad segment
+together with the $b$ and $c$ blocks by positive multiples of $\alpha$, the factorial of the
+largest number of states of the $\mathcal V_j$ (p. 10); and Lemma 5, by which one of any two
+segments is bad in a given $\mathcal V_j$ (pp. 10–12). It then derives the contradiction of Section 4.4
+(pp. 12–13).
 
 ## Sources
 
