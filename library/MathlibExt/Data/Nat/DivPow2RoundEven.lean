@@ -190,72 +190,32 @@ theorem divPow2RoundEven_eq_iff_of_pos (a k q : Nat) (hk : 0 < k) :
   generalize 2 ^ (k - 1) = h at hstep hhalf ⊢
   -- Only the two multiples adjacent to the numerator can be within half a divisor.
   have adjacent (hb : ((a : Int) - ↑(q * d : Nat)).natAbs ≤ h) : q = n ∨ q = n + 1 := by
-    have hlo : n ≤ q := by
-      by_cases hq : q < n
-      · have hmul := Nat.mul_le_mul_right d (show q + 1 ≤ n by omega)
-        simp only [Nat.add_mul, Nat.one_mul] at hmul
-        omega
-      · omega
-    have hhi : q ≤ n + 1 := by
-      by_cases hq : n + 1 < q
-      · have hmul := Nat.mul_le_mul_right d (show n + 1 + 1 ≤ q by omega)
-        simp only [Nat.add_mul, Nat.one_mul] at hmul
-        omega
-      · omega
+    have gap {i j : Nat} (hij : i < j) : i * d + d ≤ j * d := by
+      rw [← Nat.succ_mul]
+      exact Nat.mul_le_mul_right d hij
+    by_cases hlo : q < n
+    · have := gap hlo
+      omega
+    by_cases hhi : n + 1 < q
+    · have hmul := gap hhi
+      rw [Nat.add_mul, Nat.one_mul] at hmul
+      omega
     omega
+  -- An odd candidate must be strictly closer than half a step.
+  have withinHalf (x m : Nat) :
+      (x ≤ h ∧ (x = h → m % 2 = 0)) ↔ x + m % 2 ≤ h := by omega
   by_cases hlow : q = n
   · subst q
     have hdist : ((a : Int) - ↑(n * d : Nat)).natAbs = r := by omega
-    rw [hdist]
-    split
-    next hup =>
-      constructor
-      · intro heq
-        exact False.elim (by omega)
-      · rintro ⟨hbound, htie⟩
-        rcases hup with hgt | ⟨heq, hodd⟩
-        · omega
-        · have heven := htie heq
-          omega
-    next hdown =>
-      constructor
-      · intro _
-        refine ⟨Nat.le_of_not_gt (fun hgt => hdown (Or.inl hgt)), ?_⟩
-        intro heq
-        have hnotOdd : n % 2 ≠ 1 := fun hodd => hdown (Or.inr ⟨heq, hodd⟩)
-        omega
-      · intro _
-        rfl
+    rw [hdist, withinHalf]
+    split <;> omega
   by_cases hhigh : q = n + 1
   · subst q
     have hdist : ((a : Int) - ↑((n + 1) * d : Nat)).natAbs = d - r := by
       simp only [Nat.add_mul, Nat.one_mul]
       omega
-    rw [hdist]
-    split
-    next hup =>
-      constructor
-      · intro _
-        rcases hup with hgt | ⟨heq, hodd⟩
-        · exact ⟨by omega, fun htie => False.elim (by omega)⟩
-        · exact ⟨by omega, fun _ => by omega⟩
-      · intro _
-        rfl
-    next hdown =>
-      constructor
-      · intro heq
-        exact False.elim (by omega)
-      · rintro ⟨hbound, htie⟩
-        have hle : r ≤ h := Nat.le_of_not_gt (fun hgt => hdown (Or.inl hgt))
-        have heq : r = h := by
-          clear hdown htie
-          omega
-        have hdistEq : d - r = h := by
-          clear hdown htie
-          omega
-        have heven := htie hdistEq
-        have hodd : n % 2 = 1 := by omega
-        exact (hdown (Or.inr ⟨heq, hodd⟩)).elim
+    rw [hdist, withinHalf]
+    split <;> omega
   constructor
   · intro heq
     split at heq
