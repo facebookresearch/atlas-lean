@@ -131,11 +131,11 @@ inductive ControlKind
 -- of control; at a submatching that is not a matching, every unmatched house is controlled by an
 -- unmatched agent.
 structure ControlRights (I H : Type*) where
-  -- The agent `controller σ h` who controls house `h` at `σ`.
+  /-- The agent `controller σ h` who controls house `h` at `σ`. -/
   controller : (I → Option H) → H → I
-  -- The kind of control `kind σ h` of house `h` at `σ`.
+  /-- The kind of control `kind σ h` of house `h` at `σ`. -/
   kind : (I → Option H) → H → ControlKind
-  -- At a submatching that is not a matching, unmatched houses have unmatched controllers.
+  /-- At a submatching that is not a matching, unmatched houses have unmatched controllers. -/
   controller_unmatched : ∀ σ, IsSubmatching σ → (∃ i, σ i = none) → ∀ h, HouseUnmatched σ h →
     σ (controller σ h) = none
 
