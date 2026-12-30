@@ -1,5 +1,8 @@
 # Best approximation in normed spaces
 - [Best scalar approximation and maximal vector variance](operator-variance-and-best-scalar-approximation.md)
+- [Squared deviation from a scalar at a unit vector is the vector variance plus the squared distance to the expectation](deviation-from-a-scalar-at-a-unit-vector.md)
+- [If no scalar shift of the inclusion lowers the norm of a map from a nonzero finite-dimensional subspace, some norming unit vector is orthogonal to its image](norming-vector-orthogonal-to-its-image-in-finite-dimension.md)
+- [The commutator map of an operator on a nonzero Hilbert space is bounded by twice its distance to each scalar, and reflections in lines are unitary test operators](commutator-norm-bounded-by-twice-the-scalar-distance.md)
 
 - [Best approximation by integer translates of one function](best-approximation-by-integer-translates.md)
 - [The operator-norm distance from a self-adjoint operator to the orthogonal projections](nearest-projections-to-a-self-adjoint-operator.md)
