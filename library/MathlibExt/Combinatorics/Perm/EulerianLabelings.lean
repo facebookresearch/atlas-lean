@@ -63,59 +63,11 @@ theorem descentPrefix_zero {n : ℕ} (σ : Perm (Fin (n + 1))) : descentPrefix �
 theorem descentPrefix_succ {n : ℕ} (σ : Perm (Fin (n + 1))) (i : Fin n) :
     descentPrefix σ i.succ = descentPrefix σ i.castSucc +
       if i.castSucc ∈ descentPositions σ then 1 else 0 := by
-  classical
-  have hnot : i.castSucc ∉ (descentPositions σ).filter (fun j => j.val < i.val) := by
-    intro hi
-    have hlt := (Finset.mem_filter.mp hi).2
-    change i.val < i.val at hlt
-    exact (Nat.lt_irrefl _) hlt
-  have hf : (descentPositions σ).filter (fun j => j.val < i.val + 1) =
-      if i.castSucc ∈ descentPositions σ then
-        insert i.castSucc ((descentPositions σ).filter (fun j => j.val < i.val))
-      else (descentPositions σ).filter (fun j => j.val < i.val) := by
-    apply Finset.ext
-    intro j
-    by_cases hi : i.castSucc ∈ descentPositions σ
-    · rw [ite_eq_left hi]
-      constructor
-      · intro hj
-        obtain ⟨hj, hlt⟩ := Finset.mem_filter.mp hj
-        by_cases heq : j = i.castSucc
-        · exact Finset.mem_insert.mpr (Or.inl heq)
-        · apply Finset.mem_insert.mpr
-          apply Or.inr
-          apply Finset.mem_filter.mpr
-          refine ⟨hj, ?_⟩
-          have hne : j.val ≠ i.val := fun h => heq (Fin.ext h)
-          omega
-      · intro hj
-        obtain heq | hj := Finset.mem_insert.mp hj
-        · subst j
-          apply Finset.mem_filter.mpr
-          refine ⟨hi, ?_⟩
-          change i.val < i.val + 1
-          exact Nat.lt_succ_self _
-        · obtain ⟨hj, hlt⟩ := Finset.mem_filter.mp hj
-          exact Finset.mem_filter.mpr ⟨hj, lt_trans hlt (Nat.lt_succ_self _)⟩
-    · rw [ite_eq_right hi]
-      constructor
-      · intro hj
-        obtain ⟨hj, hlt⟩ := Finset.mem_filter.mp hj
-        apply Finset.mem_filter.mpr
-        refine ⟨hj, ?_⟩
-        have hne : j.val ≠ i.val := by
-          intro he
-          have heq : j = i.castSucc := Fin.ext he
-          exact hi (heq ▸ hj)
-        omega
-      · intro hj
-        obtain ⟨hj, hlt⟩ := Finset.mem_filter.mp hj
-        exact Finset.mem_filter.mpr ⟨hj, lt_trans hlt (Nat.lt_succ_self _)⟩
-  simp only [descentPrefix, Fin.val_succ, Fin.val_castSucc]
-  rw [hf]
-  by_cases hi : i.castSucc ∈ descentPositions σ
-  · simp only [ite_eq_left hi, Finset.card_insert_of_notMem hnot]
-  · simp only [ite_eq_right hi, Nat.add_zero]
+  rw [← Finset.sum_ite_eq (descentPositions σ) i.castSucc fun _ => 1]
+  simp only [descentPrefix, Finset.card_filter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
+  split_ifs <;> omega
 
 /-- Let `N : ℕ`, `σ ∈ S_N`, and `Des(σ)` be its adjacent descent positions. Put `d = descentNumber
 σ` and `r_i = |{j ∈ Des(σ) | j<i}|`. A descent labeling in alphabet `Fin m` is a nondecreasing
