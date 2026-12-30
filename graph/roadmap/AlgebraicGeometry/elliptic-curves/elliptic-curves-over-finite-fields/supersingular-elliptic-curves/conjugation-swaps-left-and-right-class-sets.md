@@ -21,7 +21,11 @@ Now fix an order $\mathcal O\subset B$. Call a lattice $I$ invertible when there
 
 ## Proof depends on
 
-- [Quaternion conjugation identifies the algebra with its opposite](../../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/conjugation-to-the-opposite-algebra.md): conjugation reverses the order of products.
+Dependencies not recorded.
+
+## Expansion
+
+The source states the class-level statement without proof (§17.1, p. 269). Its Lemma 16.6.7 and the paragraph after Corollary 16.6.8 (p. 261) give only the matching statement for lattices with a given left or right order.
 
 ## Sources
 

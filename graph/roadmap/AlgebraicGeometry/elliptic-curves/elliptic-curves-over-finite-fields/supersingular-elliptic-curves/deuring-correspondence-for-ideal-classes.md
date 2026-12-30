@@ -28,7 +28,7 @@ Let $p$ be prime, let $k$ be an algebraic closure of $\mathbb F_p$, and let $E_0
 
 ## Remarks
 
-The source's claims beyond the statement above. A left ideal of $\mathcal O_0$ in the sense of a lattice $I\subset B_0$ with $\mathcal O_0I\subseteq I$ lies in $\mathcal O_0$ after multiplication by a suitable positive integer (proof of Theorem 42.3.2, p. 778), and over the maximal order $\mathcal O_0$ every such ideal is invertible (Voight, Proposition 16.1.2, p. 251). So the equivalence classes in item 1 are the elements of the left class set of $\mathcal O_0$, as defined on [Conjugation exchanges the left and right ideal classes of a quaternion order](conjugation-swaps-left-and-right-class-sets.md).
+The source's claims beyond the statement above. A left ideal of $\mathcal O_0$ in the sense of a lattice $I\subset B_0$ with $\mathcal O_0I\subseteq I$ lies in $\mathcal O_0$ after multiplication by a suitable positive integer (proof of Theorem 42.3.2, p. 778), and over the maximal order $\mathcal O_0$ every such ideal is invertible (Voight, Proposition 16.1.2, p. 251).
 
 ## Sources
 

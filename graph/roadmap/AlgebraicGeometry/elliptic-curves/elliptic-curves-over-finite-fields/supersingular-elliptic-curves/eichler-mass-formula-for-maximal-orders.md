@@ -27,14 +27,12 @@ The prerequisites still to be written are listed under Expansion.
 
 ## Expansion
 
-Voight proves the formula by comparing two computations of the residue at $s=1$ of the zeta function $\zeta_{\mathcal O}(s)=\sum_I[\mathcal O:I]^{-s}$, the sum running over the nonzero integral right $\mathcal O$-ideals $I\subseteq\mathcal O$. A good expansion adds a page for each of the following steps.
+A good expansion adds a page for each of the following, where $\zeta_{\mathcal O}(s)=\sum_I[\mathcal O:I]^{-s}$, the sum running over the nonzero integral right $\mathcal O$-ideals $I\subseteq\mathcal O$.
 
-- The Euler product of $\zeta_{\mathcal O}(s)$ and its local factors, obtained by counting the right ideals of each prime-power reduced norm in a local maximal order. For a maximal order they give $\zeta_{\mathcal O}(s)=\zeta(2s)\,\zeta(2s-1)\prod_{\ell\mid D}(1-\ell^{1-2s})$.
-- The residue of this product at $s=1$, namely $(\pi^2/12)\prod_{\ell\mid D}(1-1/\ell)$, which uses $\zeta(2)=\pi^2/6$.
+- The Euler product of $\zeta_{\mathcal O}(s)$ and its local factors; for a maximal order, $\zeta_{\mathcal O}(s)=\zeta(2s)\,\zeta(2s-1)\prod_{\ell\mid D}(1-\ell^{1-2s})$.
+- The residue of this product at $s=1$, namely $(\pi^2/12)\prod_{\ell\mid D}(1-1/\ell)$.
 - The splitting of $\zeta_{\mathcal O}(s)$ into partial zeta functions, one for each class in $\operatorname{Cls}\mathcal O$, each expressed through the nonzero elements of $J^{-1}$, counted up to the units of $\mathcal O_L(J)$.
-- The residue $\pi^2/(w_JD)$ of the partial zeta function of the class of $J$. It comes from counting the points of $J$, viewed as a lattice in $B\otimes_{\mathbb Q}\mathbb R\cong\mathbb R^4$, in large balls, together with the covolume $D/4$ of $\mathcal O$.
-
-Comparing the two residues gives the formula.
+- The residue $\pi^2/(w_JD)$ of the partial zeta function of the class of $J$.
 
 ## Sources
 
