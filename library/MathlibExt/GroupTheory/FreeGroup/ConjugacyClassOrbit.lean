@@ -8,6 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Data.Matrix.Basis
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.Index
 import Mathlib.Analysis.Complex.Circle
@@ -17,6 +21,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 import Mathlib.Topology.Algebra.Group.SubmonoidClosure
 import MathlibExt.GroupTheory.FreeGroup.ConjugacySeparable
+import MathlibExt.GroupTheory.ZassenhausConjecture.ClassSums
 
 /-!
 # Orbits of conjugacy classes under an automorphism of a free group
@@ -196,19 +201,21 @@ public theorem FreeGroup.exists_normal_dvd_sub {d : ℕ} {f : FreeGroup ι → �
 
 end Finiteness
 
+namespace MathlibExt.GroupTheory.PolynomialTrace.Internal
+
 section Traces
 
 open Polynomial
 
 variable {R : Type*} [Ring R]
 
-/- The evaluation of a polynomial at `1`, a ring homomorphism for every ring of coefficients. -/
-private noncomputable def evalOne (R : Type*) [Ring R] : R[X] →+* R :=
+-- The evaluation of a polynomial at `1`, a ring homomorphism for every ring of coefficients.
+@[expose, nolint docBlame] public noncomputable def evalOne (R : Type*) [Ring R] : R[X] →+* R :=
   eval₂RingHom' (RingHom.id _) 1 fun _ => Commute.one_right _
 
-/- The coefficients of degree `k` of a representation by polynomials with constant term `1` have
-degree at most `k`. -/
-private theorem isPolynomialMap_coeff {G : Type*} [Group G] (ρ : G →* R[X])
+-- Let `ρ` be a representation by polynomials with constant term `1`, `L` an additive map to `ℤ` and
+-- `B` a fixed polynomial. Then `x ↦ L ((ρ x * B).coeff k)` is polynomial of degree at most `k`.
+public theorem isPolynomialMap_coeff {G : Type*} [Group G] (ρ : G →* R[X])
     (h0 : ∀ x, constantCoeff (ρ x) = 1) (L : R →+ ℤ) (k : ℕ) (B : R[X]) :
     IsPolynomialMap (k + 1) fun x => L ((ρ x * B).coeff k) := by
   induction k generalizing B with
@@ -228,6 +235,12 @@ private theorem isPolynomialMap_coeff {G : Type*} [Group G] (ρ : G →* R[X])
     rw [he]
     exact ih D
 
+-- A trace on the coefficient ring is cyclic on each coefficient of a product.
+public theorem trace_coeff_mul_comm {L : R →+ ℤ} (hL : ∀ a b, L (a * b) = L (b * a))
+    (P Q : R[X]) (k : ℕ) : L ((P * Q).coeff k) = L ((Q * P).coeff k) := by
+  rw [coeff_mul, coeff_mul, map_sum, map_sum, ← Finset.Nat.sum_antidiagonal_swap]
+  exact Finset.sum_congr rfl fun _ _ => hL _ _
+
 /- If a trace separates the values at `1` of two elements under such a representation, some
 polynomial class function separates the elements. -/
 private theorem exists_isPolynomialMap_of_trace {G : Type*} [Group G] (ρ : G →* R[X])
@@ -242,13 +255,10 @@ private theorem exists_isPolynomialMap_of_trace {G : Type*} [Group G] (ρ : G �
     exact Finset.sum_eq_zero fun k _ => by simp [hn k]
   refine ⟨k + 1, fun x => L ((ρ x).coeff k),
     by simpa using isPolynomialMap_coeff ρ h0 L k 1, ?_, hk⟩
-  have ht : ∀ P Q : R[X], L ((P * Q).coeff k) = L ((Q * P).coeff k) := fun P Q => by
-    rw [coeff_mul, coeff_mul, map_sum, map_sum, ← Finset.Nat.sum_antidiagonal_swap]
-    exact Finset.sum_congr rfl fun _ _ => hL _ _
   intro a b hc
   obtain ⟨g, rfl⟩ := isConj_iff.mp hc
   dsimp only
-  rw [map_mul, ht (ρ (g * a)), ← map_mul, inv_mul_cancel_left]
+  rw [map_mul, trace_coeff_mul_comm hL, ← map_mul, inv_mul_cancel_left]
 
 end Traces
 
@@ -258,8 +268,10 @@ open Polynomial
 
 variable {R I : Type*} [Ring R] [DecidableEq I] [Fintype I]
 
-/- The polynomial `1 + a X` for an elementary matrix `a` outside the diagonal. -/
-private noncomputable def shear (i j : I) (h : i ≠ j) (a : R) : (Matrix I I R)[X]ˣ where
+-- The unit `1 + E X` of the polynomials over matrices, where `E` is the matrix with the entry `a`
+-- at the place `(i, j)`, for `i ≠ j`, and zero elsewhere.
+@[expose, nolint docBlame]
+public noncomputable def shear (i j : I) (h : i ≠ j) (a : R) : (Matrix I I R)[X]ˣ where
   val := 1 + C (Matrix.single i j a) * X
   inv := 1 - C (Matrix.single i j a) * X
   val_inv := by
@@ -278,16 +290,19 @@ private theorem evalOne_shear (i j : I) (h : i ≠ j) (a : R) :
   change evalOne _ (1 + C (Matrix.single i j a) * X) = _
   simp [evalOne, eval₂RingHom'_apply]
 
-/- A product of four shears. -/
-private noncomputable def diagPath (i j : I) (h : i ≠ j) (a b : R) : (Matrix I I R)[X]ˣ :=
+-- A product of four shears.
+@[expose, nolint docBlame]
+public noncomputable def diagPath (i j : I) (h : i ≠ j) (a b : R) : (Matrix I I R)[X]ˣ :=
   shear i j h (a - 1) * (shear j i h.symm 1 * (shear i j h (b - 1) * shear j i h.symm (-a)))
 
-private theorem constantCoeff_diagPath (i j : I) (h : i ≠ j) (a b : R) :
+-- The constant term of the product of four shears is the identity.
+public theorem constantCoeff_diagPath (i j : I) (h : i ≠ j) (a b : R) :
     constantCoeff (diagPath i j h a b).val = 1 := by
   simp [diagPath, shear]
 
-/- At `X = 1` the product is a diagonal matrix with the inverse entries `a` and `b`. -/
-private theorem evalOne_diagPath (i j : I) (h : i ≠ j) (a b : R) (hab : a * b = 1)
+-- If `a` and `b` are mutually inverse, the product at `X = 1` is the diagonal matrix with the
+-- entries `a` at `i`, `b` at `j` and `1` elsewhere.
+public theorem evalOne_diagPath (i j : I) (h : i ≠ j) (a b : R) (hab : a * b = 1)
     (hba : b * a = 1) : evalOne _ (diagPath i j h a b).val =
       Matrix.diagonal (fun l => if l = i then a else if l = j then b else 1) := by
   have h1 : ∀ (i j : I) (a : R) (P : Matrix I I R) (k : I),
@@ -320,37 +335,37 @@ private theorem evalOne_diagPath (i j : I) (h : i ≠ j) (a b : R) (hab : a * b 
 
 end Matrices
 
-section Separation
+section Classes
 
-open Polynomial
-
-/- The sum of the coefficients over the conjugacy class of `x`. -/
-private noncomputable def classCoeff {G : Type*} [Group G] (x : G) : MonoidAlgebra ℤ G →+ ℤ :=
+-- The sum of the coefficients over the conjugacy class of `x`.
+@[nolint docBlame]
+public noncomputable def classCoeff {G : Type*} [Group G] (x : G) : MonoidAlgebra ℤ G →+ ℤ :=
   (Finsupp.applyAddHom (ConjClasses.mk x)).comp
     ((Finsupp.mapDomain.addMonoidHom ConjClasses.mk).comp
       MonoidAlgebra.coeffAddEquiv.toAddMonoidHom)
 
 open scoped Classical in
-private theorem classCoeff_of {G : Type*} [Group G] (x g : G) :
+-- The class coefficients of a group element.
+public theorem classCoeff_of {G : Type*} [Group G] (x g : G) :
     classCoeff x (MonoidAlgebra.of ℤ G g) = if IsConj g x then 1 else 0 := by
   change Finsupp.mapDomain ConjClasses.mk (Finsupp.single g (1 : ℤ)) (ConjClasses.mk x) = _
   simp only [Finsupp.mapDomain_single, Finsupp.single_apply, ConjClasses.mk_eq_mk_iff_isConj]
 
-private theorem classCoeff_mul_comm {G : Type*} [Group G] (x : G) (a b : MonoidAlgebra ℤ G) :
-    classCoeff x (a * b) = classCoeff x (b * a) := by
-  classical
-  induction a using MonoidAlgebra.induction_on with
-  | add a a' ha ha' => rw [add_mul, mul_add, map_add, map_add, ha, ha']
-  | smul r a ha => rw [smul_mul_assoc, mul_smul_comm, map_zsmul, map_zsmul, ha]
-  | of a =>
-    induction b using MonoidAlgebra.induction_on with
-    | add b b' hb hb' => rw [add_mul, mul_add, map_add, map_add, hb, hb']
-    | smul r b hb => rw [smul_mul_assoc, mul_smul_comm, map_zsmul, map_zsmul, hb]
-    | of b =>
-      have h : IsConj (a * b) (b * a) := isConj_iff.mpr ⟨b, by group⟩
-      have hi : IsConj (a * b) x ↔ IsConj (b * a) x :=
-        ⟨fun he => h.symm.trans he, fun he => h.trans he⟩
-      simp only [← map_mul, classCoeff_of, hi]
+-- Interchanging the two factors of a product does not change its class coefficient.
+public theorem classCoeff_mul_comm {G : Type*} [Group G] (x : G) (a b : MonoidAlgebra ℤ G) :
+    classCoeff x (a * b) = classCoeff x (b * a) :=
+  congrArg (fun z => z.coeff (ConjClasses.mk x))
+    (MathlibExt.GroupTheory.ZassenhausConjecture.classSums_mul_comm a b)
+
+end Classes
+
+end MathlibExt.GroupTheory.PolynomialTrace.Internal
+
+open MathlibExt.GroupTheory.PolynomialTrace.Internal
+
+section Separation
+
+open Polynomial
 
 variable {ι : Type*} [DecidableEq ι]
 

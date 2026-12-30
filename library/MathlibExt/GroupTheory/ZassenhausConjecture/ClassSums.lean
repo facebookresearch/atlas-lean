@@ -21,7 +21,7 @@ namespace MathlibExt.GroupTheory.ZassenhausConjecture
 
 open MonoidAlgebra
 
-private theorem classSums_mul_comm {R G : Type*} [CommSemiring R] [Group G]
+public theorem classSums_mul_comm {R G : Type*} [CommSemiring R] [Group G]
     (x y : MonoidAlgebra R G) :
     mapDomain ConjClasses.mk (x * y) = mapDomain ConjClasses.mk (y * x) := by
   induction x using induction_linear with
