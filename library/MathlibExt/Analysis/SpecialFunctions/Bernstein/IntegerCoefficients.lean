@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Choose
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.LinearAlgebra.Lagrange
@@ -77,12 +78,8 @@ private lemma unique_interval : UniqueDiffOn ℝ J := uniqueDiffOn_Icc zero_lt_o
 
 private lemma zero_mem_interval : (0 : ℝ) ∈ J := ⟨le_rfl, zero_le_one⟩
 
-private lemma poly_smooth (p : Polynomial ℝ) (r : ℕ) : ContDiff ℝ r (fun x => p.eval x) := by
-  have heval : (fun x : ℝ => p.aeval x) = fun x => p.eval x := by
-    funext x
-    exact congrFun (coe_aeval_eq_eval x) p
-  rw [← heval]
-  exact p.contDiff_aeval r
+private lemma poly_smooth (p : Polynomial ℝ) (r : ℕ) : ContDiff ℝ r (fun x => p.eval x) :=
+  p.contDiff_aeval r
 
 private lemma poly_deriv (p : Polynomial ℝ) (r : ℕ) :
     iteratedDeriv r (fun x => p.eval x) = fun x => (derivative^[r] p).eval x := by
@@ -496,35 +493,14 @@ private lemma grid_tends_within (k : ℕ) :
   filter_upwards [eventually_ge_atTop (max k 1)] with n hn
   exact grid_mem (le_trans (le_max_right _ _) hn) (le_trans (le_max_left _ _) hn)
 
-private lemma desc_ratio_limit (k : ℕ) :
-    Tendsto (fun n : ℕ => (n.descFactorial k : ℝ) / (n : ℝ) ^ k) atTop (𝓝 1) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hsub : Tendsto (fun n : ℕ => ((n - k : ℕ) : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
-      have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_div_atTop_nhds_zero_nat (k : ℝ))
-      have he : ∀ᶠ n : ℕ in atTop, ((n - k : ℕ) : ℝ) / (n : ℝ) = 1 - (k : ℝ) / n := by
-        filter_upwards [eventually_ge_atTop (max k 1)] with n hn
-        rw [Nat.cast_sub ((le_max_left _ _).trans hn), sub_div,
-          div_self (by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one ((le_max_right _ _).trans hn)).ne')]
-      have hh : Tendsto (fun n : ℕ => 1 - (k : ℝ) / n) atTop (𝓝 1) := by
-        simpa only [sub_zero] using h
-      exact hh.congr' (he.mono fun _ h => h.symm)
-    convert (hsub.mul ih) using 1
-    · ext n
-      rw [Nat.descFactorial_succ, Nat.cast_mul, pow_succ']
-      ring
-    · simp
-
 private lemma choose_ratio_limit (k : ℕ) :
     Tendsto (fun n : ℕ => (n.choose k : ℝ) / (n : ℝ) ^ k) atTop
       (𝓝 ((k.factorial : ℝ)⁻¹)) := by
-  have h := (desc_ratio_limit k).div_const (k.factorial : ℝ)
-  have he (n : ℕ) : (n.descFactorial k : ℝ) / (n : ℝ) ^ k / (k.factorial : ℝ) =
-      (n.choose k : ℝ) / (n : ℝ) ^ k := by
-    rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-    field_simp
-  simpa only [he, one_div] using h
+  have h := (isEquivalent_choose k).div
+    (Asymptotics.IsEquivalent.refl (u := fun n : ℕ => (n : ℝ) ^ k))
+  refine h.symm.tendsto_nhds (tendsto_const_nhds.congr' ?_)
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  exact (div_div_cancel_left₀ (by positivity : (n : ℝ) ^ k ≠ 0)).symm
 
 private lemma jetPoly_monomial {s : ℕ} {f : ℝ → ℝ} (h : ∀ i < s, jet f i = 0) :
     jetPoly f s = C (jet f s) * X ^ s := by
@@ -714,29 +690,13 @@ private lemma ratio_pow_le {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
   rw [he2]
   exact inv_anti₀ (by positivity) hpow
 
-private lemma square_over_factorial (k : ℕ) :
-    (k : ℝ) ^ 2 / (k.factorial : ℝ) =
-      (if 2 ≤ k then ((k - 2).factorial : ℝ)⁻¹ else 0) +
-      (if 1 ≤ k then ((k - 1).factorial : ℝ)⁻¹ else 0) := by
-  rcases k with _ | _ | k
-  · norm_num
-  · norm_num
-  · simp only [Nat.add_sub_cancel,
-      show 2 ≤ k + 1 + 1 by omega, show 1 ≤ k + 1 + 1 by omega, ↓reduceIte]
-    rw [show k + 1 + 1 - 2 = k by omega]
-    simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    field_simp
-
-private lemma summable_square_factorial : Summable (fun k : ℕ => (k : ℝ) ^ 2 / (k.factorial : ℝ)) := by
-  have h : Summable (fun k : ℕ => (k.factorial : ℝ)⁻¹) := by
-    simpa using Real.summable_pow_div_factorial 1
-  apply (summable_nat_add_iff 2).mp
-  have h1 := h
-  have h2 := (summable_nat_add_iff 1).mpr h
-  convert h1.add h2 using 1
-  ext k
-  rw [square_over_factorial]
-  simp
+private lemma summable_square_factorial :
+    Summable (fun k : ℕ => (k : ℝ) ^ 2 / (k.factorial : ℝ)) := by
+  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_)
+    (Real.summable_pow_div_factorial 4)
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, pow_right_comm]
+  exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast k.lt_two_pow_self.le) 2
 
 private lemma scaled_poly_limit {s : ℕ} (hs : 0 < s) {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ s f J)
@@ -1037,21 +997,7 @@ private lemma reflected_mem {x : ℝ} (hx : x ∈ J) : 1 - x ∈ J := by
 private lemma reflected_deriv (f : ℝ → ℝ) (i : ℕ) (x : ℝ) :
     iteratedDerivWithin i (fun x => f (1 - x)) J x =
       (-1 : ℝ) ^ i * iteratedDerivWithin i f J (1 - x) := by
-  rw [iteratedDerivWithin_comp_const_sub]
-  have he : (1 : ℝ) +ᵥ -J = J := by
-    ext t
-    simp only [Set.mem_vadd_set, Set.mem_neg, Set.mem_Icc]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      change 0 ≤ 1 + y ∧ 1 + y ≤ 1
-      constructor <;> linarith [hy.1, hy.2]
-    · intro ht
-      refine ⟨t - 1, ?_, ?_⟩
-      · constructor <;> linarith [ht.1, ht.2]
-      · change 1 + (t - 1) = t
-        ring
-  rw [he]
-  rfl
+  simp [iteratedDerivWithin_comp_const_sub, ← Set.image_vadd, smul_eq_mul]
 
 private lemma integerBernstein_reflect {n : ℕ} (hn : 0 < n) (f : ℝ → ℝ) :
     integerBernstein n (fun x => f (1 - x)) = (integerBernstein n f).comp (1 - X) := by
