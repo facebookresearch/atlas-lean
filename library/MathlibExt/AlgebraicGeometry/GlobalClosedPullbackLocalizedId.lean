@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
 import MathlibExt.AlgebraicGeometry.DerivedPullbackCylinder
 import MathlibExt.AlgebraicGeometry.SimplicialWeakCobase
-import MathlibExt.Topology.Homotopy.BasepointChange
+import MathlibExt.Topology.Homotopy.WeakHomotopyEquivalenceLaws
 
 /-!
 # Identity pullback on global closed forms
@@ -94,25 +94,8 @@ private def realizesEquiv {A B : SSet.{v}} (i : A ⟶ B) : Prop :=
 private theorem realizesEquiv.weak {A B : SSet.{v}} {i : A ⟶ B}
     (h : realizesEquiv i) : WeakEquivalence i := by
   obtain ⟨e, he⟩ := h
-  rw [WeakEquivalence, isWeakHomotopyEquivalence_iff_bijective]
-  constructor
-  · constructor
-    · rintro ⟨x⟩ ⟨y⟩ h
-      apply Quotient.sound
-      have hxy : Joined (e x) (e y) := by
-        rw [he]
-        exact Quotient.exact h
-      have hj (a : SSet.toTop.obj A) : Joined (e.invFun (e a)) a :=
-        ⟨e.left_inv.some.evalAt a⟩
-      exact (hj x).symm.trans ((hxy.map e.invFun.continuous).trans (hj y))
-    · rintro ⟨y⟩
-      refine ⟨Quotient.mk _ (e.invFun y), Quotient.sound ?_⟩
-      change Joined ((SSet.toTop.map i).hom (e.invFun y)) y
-      rw [← he]
-      exact ⟨e.right_inv.some.evalAt y⟩
-  · intro x n
-    rw [← he]
-    exact HomotopyGroup.mapOfEqMonoidHom_bijective_of_homotopyEquiv e n x
+  rw [WeakEquivalence, ← TopCat.ofHom_hom (SSet.toTop.map i), ← he]
+  exact IsWeakHomotopyEquivalence.ofEquiv e
 
 private theorem cylinder_weak (A : SSet.{v}) : WeakEquivalence (SSet.ι₀ (X := A)) :=
   realizesEquiv.weak (cylinder_equiv A)

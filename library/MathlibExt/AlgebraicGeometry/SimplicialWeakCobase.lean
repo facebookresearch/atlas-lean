@@ -13,8 +13,8 @@ import MathlibExt.Topology.Homotopy.RelativeCubeDisk
 import MathlibExt.Topology.Homotopy.DiskCylinderRetraction
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
-import Mathlib.Analysis.Convex.GaugeRescale
-import MathlibExt.Geometry.Convex.CenteredSimplex
+import MathlibExt.Topology.Homotopy.CubeSimplex
+import MathlibExt.Topology.CWComplex.DiskAttachmentChart
 import MathlibExt.Topology.Convenient.StdSimplexMinimalFace
 
 /-!
@@ -332,114 +332,27 @@ private theorem lift_disk_strict (hf : IsWeakHomotopyEquivalence f)
   exact fun z ↦ Subtype.ext (Prod.ext (hb z) (ContinuousMap.ext fun t ↦
     (hK _ z.2 t).trans (hr z t)))
 
-open MathlibExt.Geometry.CenteredSimplex Convexity
+open Convexity
 
 private abbrev Simplex (n : ℕ) := StdSimplex ℝ (Fin (n + 1))
 private def edges (n : ℕ) : Set (Simplex n) := {p | ∃ i, p.weights i = 0}
 
-private def centered (p : Simplex n) : Fin n → ℝ := dilation n (fun i ↦ p.weights i.succ)
-
-private theorem centered_sum (p : Simplex n) :
-    ∑ i, centered p i = 1 - ((n:ℝ) + 1) * p.weights 0 := by
-  have h := p.total_of_fintype
-  rw [Fin.sum_univ_succ] at h
-  simp only [centered, dilation_apply, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-  rw [show ∑ i : Fin n, p.weights i.succ = 1 - p.weights 0 by linarith]; ring
-
-private theorem center_mem (p : Simplex n) : centered p ∈ centeredSimplex n := by
-  refine ⟨fun i ↦ p.weights i.succ, ⟨fun i ↦ p.weights_nonneg _, ?_⟩, rfl⟩
-  have h := p.total_of_fintype
-  rw [Fin.sum_univ_succ] at h
-  change ∑ i : Fin n, p.weights i.succ ≤ 1
-  linarith [p.weights_nonneg 0]
-
-private def centerHomeo (n : ℕ) : Simplex n ≃ₜ centeredSimplex n := by
-  let e := fun p : Simplex n ↦ (⟨centered p, center_mem p⟩ : centeredSimplex n)
-  have cont : Continuous e := by
-    refine Continuous.subtype_mk (continuous_pi fun i ↦ ?_) _
-    simp only [centered, dilation_apply]
-    exact (continuous_const.mul
-      (StdSimplex.continuous_weights_apply (R := ℝ) i.succ)).sub continuous_const
-  refine Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective e ⟨?_, ?_⟩) cont
-  · intro p q he
-    have h := (dilation n).injective (congrArg Subtype.val he)
-    change (fun i : Fin n ↦ p.weights i.succ) = (fun i : Fin n ↦ q.weights i.succ) at h
-    apply StdSimplex.ext; ext i
-    cases i using Fin.cases with
-    | zero =>
-      have hp := p.total_of_fintype
-      have hq := q.total_of_fintype
-      rw [Fin.sum_univ_succ, h] at hp
-      rw [Fin.sum_univ_succ] at hq
-      exact add_right_cancel (hp.trans hq.symm)
-    | succ j => exact congrFun h j
-  · rintro ⟨_,z,hz,rfl⟩
-    let w : Fin (n + 1) → ℝ := Fin.cons (1 - ∑ i, z i) z
-    have hw : ∀ i, 0 ≤ w i := by
-      intro i; cases i using Fin.cases with
-      | zero => simpa [w] using sub_nonneg.mpr hz.2
-      | succ j => simpa [w] using (show 0 ≤ z j from hz.1 j)
-    have hsum : ∑ i, w i = 1 := by simp [w, Fin.sum_univ_succ]
-    let p : Simplex n := {
-      weights := Finsupp.equivFunOnFinite.symm w
-      nonneg i := by simpa using hw i
-      total := by simpa [Finsupp.sum_fintype] using hsum }
-    refine ⟨p, Subtype.ext (congrArg (dilation n) ?_)⟩
-    funext j; simp [p,w]
-
-private theorem centered_rim (p : Simplex n) :
-    centered p ∈ frontier (centeredSimplex n) ↔ p ∈ edges n := by
-  have hp : 0 < (n : ℝ) + 1 := by positivity
-  rw [frontier, Set.mem_sdiff, (isCompact_centeredSimplex n).isClosed.closure_eq,
-    and_iff_right (center_mem p)]
-  constructor
-  · intro h
-    by_contra hn
-    have hpos : ∀ j, 0 < p.weights j := fun j ↦ (p.weights_nonneg j).lt_of_ne
-      (fun e ↦ hn ⟨j, e.symm⟩)
-    apply h
-    apply mem_interior_centeredSimplex_of_lt
-    · intro i; rw [centered, dilation_apply]; linarith [mul_pos hp (hpos i.succ)]
-    · rw [centered_sum]; linarith [mul_pos hp (hpos 0)]
-  · rintro ⟨i,hi⟩ h
-    have ht : Filter.Tendsto (fun t : ℝ ↦ t • centered p) (𝓝 1) (𝓝 (centered p)) := by
-      simpa using (show Continuous (fun t : ℝ ↦ t • centered p) by fun_prop).tendsto 1
-    obtain ⟨t,ht,hmem⟩ := (ht.eventually (mem_interior_iff_mem_nhds.mp h)).exists_gt
-    obtain ⟨hco,hs⟩ := mem_centeredSimplex_iff.mp hmem
-    cases i using Fin.cases with
-    | zero =>
-      simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, centered_sum, hi, mul_zero,
-        sub_zero, mul_one] at hs
-      exact (not_lt_of_ge hs) ht
-    | succ j =>
-      specialize hco j
-      simp only [Pi.smul_apply, smul_eq_mul, centered, dilation_apply, hi] at hco
-      linarith
-
+open Cube.RelativeDisk in
 private theorem simplex_pair (n : ℕ) : ∃ e : Simplex n ≃ₜ Ball n,
     ∀ p, p ∈ edges n ↔ e p ∈ rim n := by
-  let L : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
-    ContinuousLinearEquiv.ofFinrankEq (by simp)
-  let S := L.toHomeomorph '' centeredSimplex n
-  have hs : Convex ℝ S := (convex_centeredSimplex n).linear_image L.toLinearMap
-  have hc : IsCompact S := (isCompact_centeredSimplex n).image L.continuous
-  have hi : (interior S).Nonempty := by
-    rw [show S = _ from rfl, ← L.toHomeomorph.image_interior]
-    exact (interior_centeredSimplex_nonempty n).image _
-  obtain ⟨h,_,hb,hf⟩ := exists_homeomorph_image_interior_closure_frontier_eq_unitBall hs hi
-    hc.isBounded
-  rw [hc.isClosed.closure_eq] at hb
-  let H := L.toHomeomorph.trans h
-  have hB : H '' centeredSimplex n = closedBall 0 1 := by
-    change (h ∘ L.toHomeomorph) '' _ = _
-    rw [Set.image_comp]; exact hb
-  have hF : H '' frontier (centeredSimplex n) = sphere 0 1 := by
-    change (h ∘ L.toHomeomorph) '' _ = _
-    rw [Set.image_comp, L.toHomeomorph.image_frontier]; exact hf
-  refine ⟨(centerHomeo n).trans ((H.image _).trans (.setCongr hB)), fun p ↦ ?_⟩
-  change p ∈ edges n ↔ ‖H (centered p)‖ = 1
-  rw [← centered_rim, ← mem_sphere_zero_iff_norm, ← hF, H.injective.mem_set_image]
+  obtain ⟨e, he⟩ := Cube.exists_homeomorph_stdSimplex n
+  obtain ⟨H, _, hB, hS⟩ := TopCat.CellAttachmentChart.exists_round_chart n
+  have hc : Continuous (center (n := n)) := by unfold center; fun_prop
+  let c := (hc.isClosedEmbedding center_inj).isEmbedding.toHomeomorph
+  have hr : Set.range (center (n := n)) = closedBall 0 1 := by
+    ext w
+    rw [mem_closedBall_zero_iff]
+    exact ⟨by rintro ⟨u, rfl⟩; exact center_le u, center_onto w⟩
+  rw [← hr] at hB
+  refine ⟨e.symm.trans (c.trans ((H.image _).trans (.setCongr hB))), fun p ↦ ?_⟩
+  change (∃ i, p.weights i = 0) ↔ ‖H (center (e.symm p))‖ = 1
+  rw [← mem_sphere_zero_iff_norm, ← hS, H.injective.mem_set_image, mem_sphere_zero_iff_norm,
+    center_eq_one, he, e.apply_symm_apply]
 
 private theorem lift_simplex (hf : IsWeakHomotopyEquivalence f)
     (a : C(edges n, PathTotal f)) (g : C(Simplex n, Y))
