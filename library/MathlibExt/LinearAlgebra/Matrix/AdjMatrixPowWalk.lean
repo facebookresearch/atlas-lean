@@ -18,38 +18,6 @@ namespace MetaMathlibExt
 
 open scoped BigOperators
 
-private theorem cons_prod_aux {k : ℕ} {R : Type*} [CommSemiring R]
-    (A : Matrix (Fin k) (Fin k) R) (n : ℕ) (a : Fin k) (q : Fin (n + 1) → Fin k) :
-    ∏ t : Fin (n + 1), A ((Fin.cons (α := fun _ => Fin k) a q) t.castSucc) ((Fin.cons (α := fun _ => Fin k) a q) t.succ)
-      = A a (q 0) * ∏ t : Fin n, A (q t.castSucc) (q t.succ) := by
-  rw [Fin.prod_univ_succ]
-  have h0 : (Fin.cons (α := fun _ => Fin k) a q) (Fin.castSucc (0 : Fin (n+1)))
-      = a := by
-    rw [Fin.castSucc_zero]
-    exact Fin.cons_zero (α := fun _ => Fin k) a q
-  have h1 : (Fin.cons (α := fun _ => Fin k) a q) (Fin.succ (0 : Fin (n+1)))
-      = q 0 := by
-    exact Fin.cons_succ (α := fun _ => Fin k) a q 0
-  have h2 : ∀ i : Fin n,
-      (Fin.cons (α := fun _ => Fin k) a q) ((i.succ).castSucc)
-      = q (i.castSucc) := by
-    intro i
-    rw [Fin.castSucc_succ]
-    exact Fin.cons_succ (α := fun _ => Fin k) a q (i.castSucc)
-  have h3 : ∀ i : Fin n,
-      (Fin.cons (α := fun _ => Fin k) a q) ((i.succ).succ)
-      = q (i.succ) := by
-    intro i
-    exact Fin.cons_succ (α := fun _ => Fin k) a q (i.succ)
-  rw [h0, h1]
-  have hprod : (∏ i : Fin n, A ((Fin.cons (α := fun _ => Fin k) a q) (i.succ.castSucc))
-      ((Fin.cons (α := fun _ => Fin k) a q) (i.succ.succ)))
-      = (∏ t : Fin n, A (q t.castSucc) (q t.succ)) := by
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [h2 i, h3 i]
-  rw [hprod]
-
 /--
 **Powers of a weighted adjacency matrix sum the weights of walks.** Let $R$ be a commutative
 semiring, let $k$ and $n$ be natural numbers, and let $A$ be a $k \times k$ matrix over $R$ with
@@ -155,10 +123,9 @@ theorem adjMatrix_pow_weighted_walk_sum
             Fin.cons_self_tail (α := fun _ => Fin k) p
           rw [hp0] at hCons
           exact hCons
-      · intro q hq
-        simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_univ,
-          forall_const, true_and] at hq
-        rw [cons_prod_aux]
+      · intro q _
+        rw [Fin.prod_univ_succ]
+        simp [Fin.castSucc_succ]
     have hFiber : (∑ q ∈ (Fintype.piFinset (fun _ : Fin (n + 1) => (Finset.univ : Finset (Fin k)))).filter
         (fun q => q (Fin.last n) = j), A i (q 0) * ∏ t : Fin n, A (q t.castSucc) (q t.succ))
         = ∑ x : Fin k, ∑ q ∈ (Fintype.piFinset (fun _ : Fin (n + 1) => (Finset.univ : Finset (Fin k)))).filter
