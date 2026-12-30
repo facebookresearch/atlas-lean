@@ -15,11 +15,8 @@ Here $\varphi$ is Euler’s totient and $\omega(s)$ counts distinct prime factor
 ## Proof depends on
 
 - [Uniform count of coprime integers in a symmetric interval](uniform-count-of-coprime-integers-in-a-symmetric-interval.md)
+- [Positive multiples up to a bound](positive-multiples-up-to-a-bound.md)
 - [Number of functions agreeing with a given one on a set](../../../../Combinatorics/elementary-enumeration/functions-with-prescribed-values/card-filter-univ-eq-on.md), with no prescribed positions, for independent choices for a fixed set of coefficient positions.
-
-## Expansion
-
-Use divisibility for the intermediate coefficients and the two coprime counts for the end coefficients. In multiplying the estimates the source uses the range from one to the height for the modulus.
 
 ## Sources
 
