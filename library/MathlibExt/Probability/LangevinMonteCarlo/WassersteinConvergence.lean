@@ -919,6 +919,19 @@ private lemma enorm_sq_eq_ofReal {E : Type*} [NormedAddCommGroup E] (x : E) :
     ‖x‖ₑ ^ 2 = ENNReal.ofReal (‖x‖ ^ 2) := by
   rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
 
+/-- Strong convexity gives a quadratic lower bound centered at the origin. -/
+private lemma quadratic_lower_bound_of_strong_convexity {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [CompleteSpace E] {f : E → ℝ} {m : ℝ} (hm : 0 < m)
+    (hconv : ∀ θ θ' : E, m / 2 * ‖θ - θ'‖ ^ 2 ≤ f θ - f θ' - inner ℝ (gradient f θ') (θ - θ'))
+    (x : E) : f 0 - ‖gradient f 0‖ ^ 2 / m + m / 4 * ‖x‖ ^ 2 ≤ f x := by
+  have h1 := hconv x 0
+  rw [sub_zero] at h1
+  have h2 := (neg_le_abs _).trans (abs_real_inner_le_norm (gradient f 0) x)
+  have h3 : ‖gradient f 0‖ * ‖x‖ ≤ ‖gradient f 0‖ ^ 2 / m + m / 4 * ‖x‖ ^ 2 := by
+    rw [div_add' _ _ _ hm.ne', le_div_iff₀ hm]
+    nlinarith [sq_nonneg (‖gradient f 0‖ - m / 2 * ‖x‖)]
+  linarith
+
 /-- A density proportional to `e^{-f}` with `f` strongly convex has a finite second moment. -/
 private lemma lintegral_enorm_sq_lt_top_of_density {p : ℕ} {f : EuclideanSpace ℝ (Fin p) → ℝ}
     {m : ℝ}
@@ -931,23 +944,16 @@ private lemma lintegral_enorm_sq_lt_top_of_density {p : ℕ} {f : EuclideanSpace
     ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ₀ < ∞ := by
   set Z := ∫ u, Real.exp (-f u) with hZ
   have hZ0 : 0 ≤ Z := integral_nonneg fun u => (Real.exp_pos _).le
-  set g0 := gradient f 0 with hg0
-  set K := -f 0 + ‖g0‖ ^ 2 / m with hK
+  set K := -f 0 + ‖gradient f 0‖ ^ 2 / m with hK
   have hfm : Measurable f := hdiff.continuous.measurable
   have hdm : Measurable fun θ => ENNReal.ofReal (Real.exp (-f θ) / Z) := by fun_prop
   rw [hμ₀, lintegral_withDensity_eq_lintegral_mul _ hdm (by fun_prop)]
   have hbound : ∀ x : EuclideanSpace ℝ (Fin p), Real.exp (-f x) / Z * ‖x‖ ^ 2 ≤
       Z⁻¹ * Real.exp K * (8 / m) * Real.exp (-(m / 8) * ‖x‖ ^ 2) := by
     intro x
-    have h1 := hconv x 0
-    simp only [sub_zero] at h1
-    have h2 : -inner ℝ g0 x ≤ ‖g0‖ * ‖x‖ := by
-      have := abs_real_inner_le_norm g0 x
-      linarith [neg_abs_le (inner ℝ g0 x)]
-    have h3 : ‖g0‖ * ‖x‖ ≤ ‖g0‖ ^ 2 / m + m / 4 * ‖x‖ ^ 2 := by
-      rw [div_add' _ _ _ hm.ne', le_div_iff₀ hm]
-      nlinarith [sq_nonneg (‖g0‖ - m / 2 * ‖x‖)]
-    have h4 : -f x ≤ K - m / 4 * ‖x‖ ^ 2 := by rw [hK]; linarith
+    have h4 : -f x ≤ K - m / 4 * ‖x‖ ^ 2 := by
+      rw [hK]
+      linarith [quadratic_lower_bound_of_strong_convexity hm hconv x]
     have h5 : ‖x‖ ^ 2 ≤ 8 / m * Real.exp (m / 8 * ‖x‖ ^ 2) := by
       have := Real.add_one_le_exp (m / 8 * ‖x‖ ^ 2)
       rw [div_mul_eq_mul_div, le_div_iff₀ hm]
@@ -971,35 +977,23 @@ private lemma lintegral_enorm_sq_lt_top_of_density {p : ℕ} {f : EuclideanSpace
         exact ENNReal.ofReal_le_ofReal (hbound x)
     _ < ∞ := ((integrable_exp_neg_mul_sq_norm p (by positivity)).const_mul _).lintegral_lt_top
 
-/-- The gradient of an `M`-smooth function has a finite second moment under a probability
-measure with finite second moment. -/
-private lemma lintegral_enorm_gradient_sq_lt_top {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E] [BorelSpace E]
-    {f : E → ℝ} {M : ℝ}
-    (hsmooth : ∀ θ θ' : E, ‖gradient f θ - gradient f θ'‖ ≤ M * ‖θ - θ'‖)
-    (μ₀ : Measure E) [IsProbabilityMeasure μ₀] (h2 : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ₀ < ∞) :
-    ∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ₀ < ∞ := by
-  have hb : ∀ x, ‖gradient f x‖ₑ ^ 2 ≤
-      ENNReal.ofReal (2 * ‖gradient f 0‖ ^ 2) + ENNReal.ofReal (2 * M ^ 2) * ‖x‖ₑ ^ 2 := by
-    intro x
-    rw [enorm_sq_eq_ofReal, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h1 := hsmooth x 0
-    rw [sub_zero] at h1
-    have h3 := norm_le_insert' (gradient f x) (gradient f 0)
-    have h4 : ‖gradient f x‖ ≤ ‖gradient f 0‖ + M * ‖x‖ := by linarith
-    have h5 : 0 ≤ ‖gradient f x‖ := norm_nonneg _
-    nlinarith [sq_nonneg (‖gradient f 0‖ - M * ‖x‖)]
-  calc ∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ₀
-      ≤ ∫⁻ x, (ENNReal.ofReal (2 * ‖gradient f 0‖ ^ 2) +
-          ENNReal.ofReal (2 * M ^ 2) * ‖x‖ₑ ^ 2) ∂μ₀ := lintegral_mono hb
-    _ = ENNReal.ofReal (2 * ‖gradient f 0‖ ^ 2) + ENNReal.ofReal (2 * M ^ 2) *
-          ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ₀ := by
-        rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,
-          lintegral_const_mul _ (by fun_prop)]
-    _ < ∞ := ENNReal.add_lt_top.2 ⟨ENNReal.ofReal_lt_top,
-          ENNReal.mul_lt_top ENNReal.ofReal_lt_top h2⟩
+/-- On a finite measure space, a Lipschitz map preserves finiteness of the second moment. -/
+private lemma lintegral_enorm_sq_lt_top_of_lipschitz {E : Type*} [NormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] {g : E → E} {K : NNReal}
+    (hg : LipschitzWith K g) (μ : Measure E) [IsFiniteMeasure μ] (h₂ : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ < ∞) :
+    ∫⁻ x, ‖g x‖ₑ ^ 2 ∂μ < ∞ := by
+  have hid : MemLp id 2 μ := by
+    rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
+      measurable_id.aestronglyMeasurable]
+    simpa only [id_eq, ENNReal.toReal_ofNat, ENNReal.rpow_two] using h₂
+  have hsub : LipschitzWith K (g - fun _ => g 0) := fun x y => by
+    rw [Pi.sub_apply, Pi.sub_apply, edist_sub_right]
+    exact hg x y
+  have hmem : MemLp g 2 μ := by
+    simpa only [Function.comp_id, sub_add_cancel] using
+      (hsub.comp_memLp (sub_self _) hid).add (memLp_const (g 0))
+  simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using
+    lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num) (by norm_num) hmem.eLpNorm_lt_top
 
 /-- `∫ ‖ξ‖² d𝒩(0, I) = p`, as a lower Lebesgue integral. -/
 private lemma lintegral_enorm_sq_stdGaussian (p : ℕ) :
@@ -1143,6 +1137,20 @@ private lemma one_sub_min_one_exp_le (u : ℝ) : 1 - min 1 (Real.exp u) ≤ |u| 
   have h3 : 1 - |u| ≤ min 1 (Real.exp u) := le_min (by linarith [abs_nonneg u]) (by linarith)
   linarith
 
+/-- The weighted second moments of the gradient and independent standard Gaussian noise. -/
+private lemma lintegral_gradient_noise_sq {p : ℕ} (f : EuclideanSpace ℝ (Fin p) → ℝ)
+    (μ : Measure (EuclideanSpace ℝ (Fin p))) [IsProbabilityMeasure μ] (a b : ℝ≥0∞) :
+    ∫⁻ z, a * ‖gradient f z.1‖ₑ ^ 2 + b * ‖z.2‖ₑ ^ 2
+      ∂(μ.prod (stdGaussian (EuclideanSpace ℝ (Fin p)))) =
+    a * (∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ) + b * p := by
+  have hg := measurable_gradient f
+  rw [lintegral_add_left (by fun_prop), lintegral_const_mul _ (by fun_prop),
+    lintegral_const_mul _ (by fun_prop),
+    (measurePreserving_fst (μ := μ) (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
+      (hg.eNorm.pow_const 2),
+    (measurePreserving_snd (μ := μ) (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
+      (f := fun v => ‖v‖ₑ ^ 2) (by fun_prop), lintegral_enorm_sq_stdGaussian]
+
 /-- **A-priori bound for one Langevin step at the target**, via Metropolis-adjusted Hamiltonian
 Monte Carlo: `W₂(P_δ π, π)² ≤ ∫ ((3/2) M t³ (2 ‖v‖ + 3 t ‖∇f(x)‖))² dπ(x) d𝒩(0, I)(v)` with
 `t = √(2δ)`, for `8 M δ ≤ 1`. -/
@@ -1258,22 +1266,10 @@ private lemma transportCost_lmcStep_target_le {p : ℕ} {f : EuclideanSpace ℝ 
             pow_le_pow_left₀ (norm_nonneg _) h1 2
         _ ≤ _ := by rw [h3] at h2; nlinarith
     have hπ2 := lintegral_enorm_sq_lt_top_of_density hm hdiff hconv hπ
-    have hg2 := lintegral_enorm_gradient_sq_lt_top hsmooth μ₀ hπ2
+    have hg2 := lintegral_enorm_sq_lt_top_of_lipschitz
+      (lipschitzWith_gradient hM.le hsmooth) μ₀ hπ2
     refine (lt_of_le_of_lt (lintegral_mono hpt) ?_).ne
-    have hmg : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-        ‖gradient f z.1‖ₑ ^ 2 := ((measurable_gradient f).comp measurable_fst).eNorm.pow_const 2
-    have hmv : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-        ‖z.2‖ₑ ^ 2 := measurable_snd.eNorm.pow_const 2
-    have hmg' : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-        ENNReal.ofReal (2 * δ ^ 2) * ‖gradient f z.1‖ₑ ^ 2 := measurable_const.mul hmg
-    rw [lintegral_add_left hmg', lintegral_const_mul _ hmg, lintegral_const_mul _ hmv]
-    have e1 : ∫⁻ z, ‖gradient f z.1‖ₑ ^ 2 ∂μt = ∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ₀ :=
-      (measurePreserving_fst (μ := μ₀) (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
-        ((measurable_gradient f).eNorm.pow_const 2)
-    have e2 : ∫⁻ z, ‖z.2‖ₑ ^ 2 ∂μt = ∫⁻ v, ‖v‖ₑ ^ 2 ∂(stdGaussian (EuclideanSpace ℝ (Fin p))) :=
-      (measurePreserving_snd (μ := μ₀) (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
-        (measurable_id.eNorm.pow_const 2)
-    rw [e1, e2, lintegral_enorm_sq_stdGaussian]
+    rw [hμt, lintegral_gradient_noise_sq]
     exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg2,
       ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.natCast_lt_top p)⟩
   have hlim : Tendsto I₂ atTop (𝓝 0) := by
@@ -1319,7 +1315,7 @@ private lemma exists_wasserstein_lmcStep_target_le {p : ℕ} {f : EuclideanSpace
   set μ₀ : Measure (EuclideanSpace ℝ (Fin p)) := (π : Measure (EuclideanSpace ℝ (Fin p)))
     with hμ₀
   have hπ2 := lintegral_enorm_sq_lt_top_of_density hm hdiff hconv hπ
-  have hg2 := lintegral_enorm_gradient_sq_lt_top hsmooth μ₀ hπ2
+  have hg2 := lintegral_enorm_sq_lt_top_of_lipschitz (lipschitzWith_gradient hM.le hsmooth) μ₀ hπ2
   set G := ∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ₀ with hG
   set D := 144 * M ^ 2 * p + 81 * M * G.toReal with hD
   have hD0 : 0 ≤ D := by positivity
@@ -1330,8 +1326,8 @@ private lemma exists_wasserstein_lmcStep_target_le {p : ℕ} {f : EuclideanSpace
   have ht2 : t ^ 2 = 2 * δ := Real.sq_sqrt (by positivity)
   have hpt : ∀ z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p),
       ENNReal.ofReal ((3 / 2 * M * t ^ 3 * (2 * ‖z.2‖ + 3 * t * ‖gradient f z.1‖)) ^ 2) ≤
-        ENNReal.ofReal (18 * M ^ 2 * t ^ 6) * ‖z.2‖ₑ ^ 2 +
-          ENNReal.ofReal (81 / 2 * M ^ 2 * t ^ 8) * ‖gradient f z.1‖ₑ ^ 2 := by
+        ENNReal.ofReal (81 / 2 * M ^ 2 * t ^ 8) * ‖gradient f z.1‖ₑ ^ 2 +
+          ENNReal.ofReal (18 * M ^ 2 * t ^ 6) * ‖z.2‖ₑ ^ 2 := by
     intro z
     rw [enorm_sq_eq_ofReal, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -1345,30 +1341,13 @@ private lemma exists_wasserstein_lmcStep_target_le {p : ℕ} {f : EuclideanSpace
       _ ≤ 9 / 4 * (M ^ 2 * t ^ 6) * (8 * ‖z.2‖ ^ 2 + 18 * t ^ 2 * ‖gradient f z.1‖ ^ 2) :=
           mul_le_mul_of_nonneg_left this (by positivity)
       _ = _ := by ring
-  have hmv : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-      ‖z.2‖ₑ ^ 2 := measurable_snd.eNorm.pow_const 2
-  have hmg : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-      ‖gradient f z.1‖ₑ ^ 2 := ((measurable_gradient f).comp measurable_fst).eNorm.pow_const 2
   have hint : ∫⁻ z, ENNReal.ofReal ((3 / 2 * M * t ^ 3 *
         (2 * ‖z.2‖ + 3 * t * ‖gradient f z.1‖)) ^ 2)
         ∂(μ₀.prod (stdGaussian (EuclideanSpace ℝ (Fin p)))) ≤
       ENNReal.ofReal (18 * M ^ 2 * t ^ 6) * p +
         ENNReal.ofReal (81 / 2 * M ^ 2 * t ^ 8) * G := by
-    refine (lintegral_mono hpt).trans (le_of_eq ?_)
-    have hmv' : Measurable fun z : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin p) =>
-        ENNReal.ofReal (18 * M ^ 2 * t ^ 6) * ‖z.2‖ₑ ^ 2 := measurable_const.mul hmv
-    rw [lintegral_add_left hmv', lintegral_const_mul _ hmv,
-      lintegral_const_mul _ hmg]
-    have e1 : ∫⁻ z, ‖gradient f z.1‖ₑ ^ 2 ∂(μ₀.prod (stdGaussian (EuclideanSpace ℝ (Fin p)))) =
-        G := (measurePreserving_fst (μ := μ₀)
-          (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
-          ((measurable_gradient f).eNorm.pow_const 2)
-    have e2 : ∫⁻ z, ‖z.2‖ₑ ^ 2 ∂(μ₀.prod (stdGaussian (EuclideanSpace ℝ (Fin p)))) =
-        ∫⁻ v, ‖v‖ₑ ^ 2 ∂(stdGaussian (EuclideanSpace ℝ (Fin p))) :=
-      (measurePreserving_snd (μ := μ₀)
-        (ν := stdGaussian (EuclideanSpace ℝ (Fin p)))).lintegral_comp
-        (measurable_id.eNorm.pow_const 2)
-    rw [e1, e2, lintegral_enorm_sq_stdGaussian]
+    refine (lintegral_mono hpt).trans_eq ?_
+    rw [lintegral_gradient_noise_sq, add_comm]
   have hfinal : ENNReal.ofReal (18 * M ^ 2 * t ^ 6) * p +
       ENNReal.ofReal (81 / 2 * M ^ 2 * t ^ 8) * G ≤ ENNReal.ofReal (D * δ ^ 3) := by
     have hGr : G = ENNReal.ofReal G.toReal := (ENNReal.ofReal_toReal hg2.ne).symm
@@ -1629,35 +1608,34 @@ private lemma wasserstein_lmcStep_lmcIter_le {E : Type*} [NormedAddCommGroup E]
     eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   simp only [ENNReal.toReal_ofNat, hT, eDist_eq_eNorm_sub]
 
-/-- The `L²` norm of an `M`-Lipschitz gradient moves by at most `M W₂`. -/
-private lemma eLpNorm_gradient_le_add_wasserstein {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {f : E → ℝ} {M : ℝ}
-    (hsmooth : ∀ θ θ' : E, ‖gradient f θ - gradient f θ'‖ ≤ M * ‖θ - θ'‖)
-    (ν μ : ProbabilityMeasure E) :
-    eLpNorm (gradient f) 2 (ν : Measure E) ≤
-      eLpNorm (gradient f) 2 (μ : Measure E) + ENNReal.ofReal M * wasserstein 2 ν μ := by
-  have hg := measurable_gradient f
+/-- The `L²` norm of a `K`-Lipschitz map moves by at most `K W₂` under a change of law. -/
+private lemma eLpNorm_le_add_wasserstein_of_lipschitz {E : Type*} [NormedAddCommGroup E]
+    [PolishSpace E] [MeasurableSpace E] [BorelSpace E] {g : E → E} {K : NNReal}
+    (hg : LipschitzWith K g) (ν μ : ProbabilityMeasure E) :
+    eLpNorm g 2 (ν : Measure E) ≤
+      eLpNorm g 2 (μ : Measure E) + ENNReal.ofReal K * wasserstein 2 ν μ := by
+  have hm := hg.continuous.measurable
   obtain ⟨κ, ⟨h1, h2⟩, hcost⟩ :=
     MathlibExt.MeasureTheory.OptimalTransport.Existence.exists_isCoupling_lintegral_eq_transportCost
       2 ν μ
-  have hν : eLpNorm (gradient f) 2 (ν : Measure E) =
-      eLpNorm (fun z : E × E => gradient f z.1) 2 (κ : Measure (E × E)) := by
-    rw [h1, eLpNorm_map_measure hg.aestronglyMeasurable measurable_fst.aemeasurable]; rfl
-  have hμ : eLpNorm (gradient f) 2 (μ : Measure E) =
-      eLpNorm (fun z : E × E => gradient f z.2) 2 (κ : Measure (E × E)) := by
-    rw [h2, eLpNorm_map_measure hg.aestronglyMeasurable measurable_snd.aemeasurable]; rfl
+  have hν : eLpNorm g 2 (ν : Measure E) =
+      eLpNorm (fun z : E × E => g z.1) 2 (κ : Measure (E × E)) := by
+    rw [h1, eLpNorm_map_measure hm.aestronglyMeasurable measurable_fst.aemeasurable]; rfl
+  have hμ : eLpNorm g 2 (μ : Measure E) =
+      eLpNorm (fun z : E × E => g z.2) 2 (κ : Measure (E × E)) := by
+    rw [h2, eLpNorm_map_measure hm.aestronglyMeasurable measurable_snd.aemeasurable]; rfl
   have hW : eLpNorm (fun z : E × E => z.1 - z.2) 2 (κ : Measure (E × E)) = wasserstein 2 ν μ := by
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop),
       wasserstein, ← hcost]
     simp only [ENNReal.toReal_ofNat, eDist_eq_eNorm_sub]
   rw [hν, hμ, ← hW]
-  have e : (fun z : E × E => gradient f z.1) =
-      (fun z : E × E => gradient f z.2) + (fun z : E × E => gradient f z.1 - gradient f z.2) := by
+  have e : (fun z : E × E => g z.1) =
+      (fun z : E × E => g z.2) + (fun z : E × E => g z.1 - g z.2) := by
     funext z; simp
   rw [e]
   refine (eLpNorm_add_le (by norm_num)).trans (add_le_add le_rfl ?_)
-  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (ae_of_all _ fun z => hsmooth _ _) 2
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
+    (ae_of_all _ fun z => hg.norm_sub_le _ _) 2
 
 /-- If one step does not expand `W₂`, then `W₂(P_δ^j μ, μ) ≤ j W₂(P_δ μ, μ)`. -/
 private lemma wasserstein_lmcIter_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -1740,7 +1718,8 @@ private lemma wasserstein_lmcStep_target_le_fine_n {E : Type*} [NormedAddCommGro
   have hgj : ∀ j ≤ n, eLpNorm (gradient f) 2 (lmcIter f δ μ j : Measure E) ≤
       ENNReal.ofReal γ₁ := by
     intro j hj
-    refine (eLpNorm_gradient_le_add_wasserstein hsmooth (lmcIter f δ μ j) μ).trans ?_
+    refine (eLpNorm_le_add_wasserstein_of_lipschitz (lipschitzWith_gradient hM hsmooth)
+      (lmcIter f δ μ j) μ).trans ?_
     have hW := (wasserstein_lmcIter_le f δ hcontr μ j).trans
       (mul_le_mul_right hB (j : ℝ≥0∞))
     have hjn : (j : ℝ≥0∞) * ENNReal.ofReal b ≤ ENNReal.ofReal (n * b) := by
@@ -1909,20 +1888,8 @@ private lemma exists_gradient_eq_zero {p : ℕ} {f : EuclideanSpace ℝ (Fin p) 
     (hconv : ∀ θ θ' : EuclideanSpace ℝ (Fin p),
       m / 2 * ‖θ - θ'‖ ^ 2 ≤ f θ - f θ' - inner ℝ (gradient f θ') (θ - θ')) :
     ∃ a, gradient f a = 0 := by
-  set g0 := gradient f 0 with hg0
-  have hlow : ∀ x, f 0 - ‖g0‖ ^ 2 / m + m / 4 * ‖x‖ ^ 2 ≤ f x := by
-    intro x
-    have h1 := hconv x 0
-    simp only [sub_zero] at h1
-    have h2 : -inner ℝ g0 x ≤ ‖g0‖ * ‖x‖ := by
-      have := abs_real_inner_le_norm g0 x
-      linarith [neg_abs_le (inner ℝ g0 x)]
-    have h3 : ‖g0‖ * ‖x‖ ≤ ‖g0‖ ^ 2 / m + m / 4 * ‖x‖ ^ 2 := by
-      rw [div_add' _ _ _ hm.ne', le_div_iff₀ hm]
-      nlinarith [sq_nonneg (‖g0‖ - m / 2 * ‖x‖)]
-    linarith
   have htend : Tendsto f (cocompact (EuclideanSpace ℝ (Fin p))) atTop := by
-    refine tendsto_atTop_mono hlow ?_
+    refine tendsto_atTop_mono (quadratic_lower_bound_of_strong_convexity hm hconv) ?_
     have h1 : Tendsto (fun x : EuclideanSpace ℝ (Fin p) => m / 4 * ‖x‖ ^ 2)
         (cocompact (EuclideanSpace ℝ (Fin p))) atTop :=
       ((tendsto_pow_atTop two_ne_zero).comp tendsto_norm_cocompact_atTop).const_mul_atTop
@@ -2038,36 +2005,6 @@ private lemma lintegral_lmcStep_sq_add {p : ℕ} (f : EuclideanSpace ℝ (Fin p)
     real_inner_comm]
   ring
 
-/-- Minkowski's inequality through an optimal coupling: `‖X - a‖_{L²(ν)}` is at most
-`‖Y - a‖_{L²(μ)} + W₂(μ, ν)`. -/
-private lemma eLpNorm_sub_const_le_add_wasserstein {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (μ ν : ProbabilityMeasure E) (a : E) :
-    eLpNorm (fun x => x - a) 2 (ν : Measure E) ≤
-      eLpNorm (fun x => x - a) 2 (μ : Measure E) + wasserstein 2 μ ν := by
-  obtain ⟨κ, ⟨h1, h2⟩, hcost⟩ :=
-    MathlibExt.MeasureTheory.OptimalTransport.Existence.exists_isCoupling_lintegral_eq_transportCost
-      2 μ ν
-  have hν : eLpNorm (fun x => x - a) 2 (ν : Measure E) =
-      eLpNorm (fun z : E × E => z.2 - a) 2 (κ : Measure (E × E)) := by
-    rw [h2, eLpNorm_map_measure (by fun_prop) measurable_snd.aemeasurable]; rfl
-  have hμ : eLpNorm (fun x => x - a) 2 (μ : Measure E) =
-      eLpNorm (fun z : E × E => z.1 - a) 2 (κ : Measure (E × E)) := by
-    rw [h1, eLpNorm_map_measure (by fun_prop) measurable_fst.aemeasurable]; rfl
-  have hW : eLpNorm (fun z : E × E => z.2 - z.1) 2 (κ : Measure (E × E)) = wasserstein 2 μ ν := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop),
-      wasserstein, ← hcost]
-    simp only [ENNReal.toReal_ofNat]
-    congr 1
-    refine lintegral_congr fun z => ?_
-    rw [edist_comm, eDist_eq_eNorm_sub]
-  rw [hν, hμ, ← hW]
-  have e : (fun z : E × E => z.2 - a) =
-      (fun z : E × E => z.1 - a) + (fun z : E × E => z.2 - z.1) := by
-    funext z; simp
-  rw [e]
-  exact eLpNorm_add_le (by norm_num)
-
 private lemma eLpNorm_two_sq {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] {F : α → E}
     {μ : Measure α} (hF : AEStronglyMeasurable F μ) :
     eLpNorm F 2 μ ^ 2 = ∫⁻ x, ‖F x‖ₑ ^ 2 ∂μ := by
@@ -2099,22 +2036,10 @@ private lemma lintegral_inner_gradient_le {p : ℕ} {f : EuclideanSpace ℝ (Fin
     nlinarith
   obtain ⟨K, hK, hKb⟩ := exists_wasserstein_lmcStep_target_le hm hM hdiff hconv hsmooth π hπ
   have hπ2 := lintegral_enorm_sq_lt_top_of_density hm hdiff hconv hπ
-  have hG := lintegral_enorm_gradient_sq_lt_top hsmooth μ₀ hπ2
+  have hG := lintegral_enorm_sq_lt_top_of_lipschitz (lipschitzWith_gradient hM.le hsmooth) μ₀ hπ2
+  have hsub : LipschitzWith 1 (fun x => x - a) := (IsometryEquiv.subRight a).isometry.lipschitzWith
   set Φ := ∫⁻ x, ‖x - a‖ₑ ^ 2 ∂μ₀ with hΦ
-  have hΦ : Φ < ∞ := by
-    have hb : ∀ x : EuclideanSpace ℝ (Fin p), ‖x - a‖ₑ ^ 2 ≤
-        ENNReal.ofReal 2 * ‖x‖ₑ ^ 2 + ENNReal.ofReal (2 * ‖a‖ ^ 2) := by
-      intro x
-      rw [enorm_sq_eq_ofReal, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by norm_num),
-        ← ENNReal.ofReal_add (by positivity) (by positivity)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have := norm_sub_le x a
-      nlinarith [sq_nonneg (‖x‖ - ‖a‖), norm_nonneg (x - a), norm_nonneg x, norm_nonneg a]
-    refine (lintegral_mono hb).trans_lt ?_
-    rw [lintegral_add_right _ measurable_const, lintegral_const_mul _ (by fun_prop),
-      lintegral_const, measure_univ, mul_one]
-    exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hπ2,
-      ENNReal.ofReal_lt_top⟩
+  have hΦ : Φ < ∞ := lintegral_enorm_sq_lt_top_of_lipschitz hsub μ₀ hπ2
   set G := ∫⁻ x, ‖gradient f x‖ₑ ^ 2 ∂μ₀ with hGdef
   set V := ∫⁻ x, ENNReal.ofReal (inner ℝ (gradient f x) (x - a)) ∂μ₀ with hV
   -- the key inequality for each small `δ`
@@ -2126,7 +2051,8 @@ private lemma lintegral_inner_gradient_le {p : ℕ} {f : EuclideanSpace ℝ (Fin
     set Pπ : ProbabilityMeasure (EuclideanSpace ℝ (Fin p)) := ⟨lmcStep f δ μ₀, inferInstance⟩
     have hid := lintegral_lmcStep_sq_add f hδ.le μ₀ a hpos
     set Φ' := ∫⁻ y, ‖y - a‖ₑ ^ 2 ∂(lmcStep f δ μ₀) with hΦ'
-    have hmin := eLpNorm_sub_const_le_add_wasserstein Pπ π a
+    have hmin := eLpNorm_le_add_wasserstein_of_lipschitz hsub π Pπ
+    rw [NNReal.coe_one, ENNReal.ofReal_one, one_mul, wasserstein_comm] at hmin
     have hB := hKb δ hδ hδM
     set B := wasserstein 2 Pπ π with hBdef
     set e' := eLpNorm (fun x => x - a) 2 (lmcStep f δ μ₀) with he'
