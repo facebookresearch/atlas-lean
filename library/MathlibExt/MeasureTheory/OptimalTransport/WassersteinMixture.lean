@@ -169,18 +169,6 @@ section Partition
 
 variable {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableSpace Ω]
 
--- If the measurable sets `A i` partition `Ω`, then `P t = ∑ i, P (t ∩ A i)` for every set `t`, as
--- `P` is the sum of its restrictions to the `A i`.
-private theorem measure_eq_sum_inter (P : Measure Ω) {A : ι → Set Ω}
-    (hAm : ∀ i, MeasurableSet (A i)) (hAd : Pairwise (Disjoint on A))
-    (hAu : ⋃ i, A i = Set.univ) (t : Set Ω) :
-    P t = ∑ i, P (t ∩ A i) := by
-  have h : P = ∑ i, P.restrict (A i) := by
-    rw [← Measure.sum_fintype, ← Measure.restrict_iUnion hAd hAm, hAu, Measure.restrict_univ]
-  conv_lhs => rw [h]
-  simp only [FunLike.coe_sum, Finset.sum_apply]
-  exact Finset.sum_congr rfl fun i _ ↦ Measure.restrict_apply' (hAm i)
-
 -- Law of total probability for laws: if the measurable sets `A i` partition `Ω`, `P` is a finite
 -- measure and `U` is almost everywhere measurable, then `P.map U = ∑ i, P (A i) • (P[|A i]).map U`.
 theorem map_eq_sum_smul_map_cond {X : Type*} [MeasurableSpace X] (P : Measure Ω)
@@ -189,7 +177,10 @@ theorem map_eq_sum_smul_map_cond {X : Type*} [MeasurableSpace X] (P : Measure Ω
     (hU : AEMeasurable U P) :
     P.map U = ∑ i, P (A i) • (P[|A i]).map U := by
   ext s hs
-  rw [Measure.map_apply_of_aemeasurable hU hs, measure_eq_sum_inter P hAm hAd hAu]
+  have h := congrArg (· (U ⁻¹' s)) (Measure.restrict_iUnion (μ := P) hAd hAm)
+  simp only [hAu, Measure.restrict_univ, Measure.sum_apply_of_countable, tsum_fintype,
+    Measure.restrict_apply' (hAm _)] at h
+  rw [Measure.map_apply_of_aemeasurable hU hs, h]
   simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Measure.map_apply_of_aemeasurable (hU.mono_ac cond_absolutelyContinuous) hs, mul_comm,
@@ -211,8 +202,8 @@ theorem wasserstein_rpow_map_le_sum_cond {p : ℝ} (hp : 0 < p) (P : Probability
     wasserstein p (P.map U) (P.map V) ^ p ≤
       ∑ i, (P (A i) : ℝ≥0∞) * wasserstein p (νA i) (μA i) ^ p := by
   have hw : ∑ i, P (A i) = 1 := by
-    have h := measure_eq_sum_inter (P : Measure Ω) hAm hAd hAu Set.univ
-    simp only [Set.univ_inter, measure_univ] at h
+    have h := measure_iUnion (μ := (P : Measure Ω)) hAd hAm
+    rw [hAu, measure_univ, tsum_fintype] at h
     apply ENNReal.coe_injective
     rw [ENNReal.ofNNReal_finsetSum]
     simp_rw [ProbabilityMeasure.ennreal_coeFn_eq_coeFn_toMeasure]

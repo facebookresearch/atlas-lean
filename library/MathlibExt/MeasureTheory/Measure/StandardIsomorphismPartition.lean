@@ -62,34 +62,6 @@ private lemma exists_cell_equiv [StandardBorelSpace X] (μ : Measure X) [IsFinit
   have h' := congrArg (fun m => c⁻¹ • m) h
   simpa only [smul_smul, ENNReal.inv_mul_cancel hc0 hctop, one_smul] using h'
 
--- A map is measurable once its restriction to each cell of a countable measurable cover is.
-private lemma measurable_of_cover {ι : Type*} [Countable ι] {A : ι → Set X}
-    (hA : ∀ i, MeasurableSet (A i)) (hAu : ⋃ i, A i = univ) {h : X → X}
-    (hh : ∀ i, Measurable fun x : A i => h x) : Measurable h := by
-  intro B hB
-  have e : h ⁻¹' B = ⋃ i, Subtype.val '' ((fun x : A i => h x) ⁻¹' B) := by
-    ext x
-    simp only [mem_preimage, mem_iUnion, mem_image, Subtype.exists, exists_and_right,
-      exists_eq_right]
-    constructor
-    · intro hx
-      obtain ⟨i, hi⟩ := mem_iUnion.1 (hAu.symm ▸ mem_univ x)
-      exact ⟨i, hi, hx⟩
-    · rintro ⟨i, _, hx⟩
-      exact hx
-  rw [e]
-  exact MeasurableSet.iUnion fun i =>
-    (MeasurableEmbedding.subtype_coe (hA i)).measurableSet_image.2 (hh i hB)
-
--- The measure of a measurable set is the sum of its measures on the cells of a partition.
-private lemma measure_eq_tsum_inter {ι : Type*} [Countable ι] (μ : Measure X) {P : ι → Set X}
-    (hP : ∀ i, MeasurableSet (P i)) (hPd : Pairwise (Function.onFun Disjoint P))
-    (hPu : ⋃ i, P i = univ) {s : Set X} (hs : MeasurableSet s) :
-    μ s = ∑' i, μ (s ∩ P i) := by
-  conv_lhs => rw [← inter_univ s, ← hPu, inter_iUnion]
-  exact measure_iUnion (fun i j hij => Disjoint.mono inter_subset_right inter_subset_right
-    (hPd hij : Disjoint (P i) (P j))) fun i => hs.inter (hP i)
-
 /-- **Rearranging a partition by a measure-preserving bijection.** Let $X$ be a standard Borel
 space and $\mu$ a finite measure on $X$ under which every singleton has measure $0$. Let
 $(P_i)_{i \in \iota}$ and $(Q_i)_{i \in \iota}$ be partitions of $X$ into finitely many
@@ -138,25 +110,28 @@ theorem exists_measurableEquiv_of_partition [StandardBorelSpace X] (μ : Measure
     intro y
     rw [hg (b y) y (hb y), hf (b y) _ ((φ (b y)).symm ⟨y, hb y⟩).2]
     simp
-  have hfm : Measurable f := measurable_of_cover hP hPu fun i => by
+  have hfm : Measurable f := measurable_liftCover P hP (fun i x => f x) (fun i => by
     have e : (fun x : P i => f x) = fun x => ((φ i x : Q i) : X) := by
       funext x
       exact hf i x x.2
     rw [e]
-    exact measurable_subtype_coe.comp (φ i).measurable
-  have hgm : Measurable g := measurable_of_cover hQ hQu fun i => by
+    exact measurable_subtype_coe.comp (φ i).measurable) (fun _ _ _ _ _ => rfl) hPu
+  have hgm : Measurable g := measurable_liftCover Q hQ (fun i y => g y) (fun i => by
     have e : (fun y : Q i => g y) = fun y => (((φ i).symm y : P i) : X) := by
       funext y
       exact hg i y y.2
     rw [e]
-    exact measurable_subtype_coe.comp (φ i).symm.measurable
+    exact measurable_subtype_coe.comp (φ i).symm.measurable) (fun _ _ _ _ _ => rfl) hQu
   let R : X ≃ᵐ X :=
     { toFun := f, invFun := g, left_inv := hgf, right_inv := hfg,
       measurable_toFun := hfm, measurable_invFun := hgm }
   refine ⟨R, ⟨R.measurable, ?_⟩, ?_⟩
   · ext B hB
-    rw [R.map_apply, measure_eq_tsum_inter μ hP hPd hPu (R.measurable hB),
-      measure_eq_tsum_inter μ hQ hQd hQu hB]
+    have hPB := Measure.restrict_iUnion_apply (μ := μ) hPd hP (R.measurable hB)
+    have hQB := Measure.restrict_iUnion_apply (μ := μ) hQd hQ hB
+    simp only [hPu, hQu, Measure.restrict_univ, Measure.restrict_apply (R.measurable hB),
+      Measure.restrict_apply hB] at hPB hQB
+    rw [R.map_apply, hPB, hQB]
     congr 1
     funext i
     have e1 : R ⁻¹' B ∩ P i = Subtype.val '' (φ i ⁻¹' (Subtype.val ⁻¹' B)) := by
