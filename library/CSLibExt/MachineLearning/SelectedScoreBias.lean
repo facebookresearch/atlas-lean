@@ -13,6 +13,7 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
+import MathlibExt.Algebra.BigOperators.ProductWeights
 
 /-!
 # The score of a selected candidate
@@ -60,6 +61,7 @@ treated.
 @[expose] public section
 
 open Finset
+open MetaMathlibExt (sum_prod_mul_eq_zero_of_sum_mul_eq_zero)
 
 namespace Cslib.MachineLearning.SelectedScoreBias
 
@@ -132,36 +134,6 @@ end Selection
 section Tuples
 
 variable {T : Type*} [Fintype T]
-
--- If a function of the draws depends on the draw `i` only through a factor of mean `0`, its
--- expectation is `0`.
-private theorem sum_prod_mul_eq_zero (π : T → ℝ) {n : ℕ} (i : Fin n) (G : T → (Fin n → T) → ℝ)
-    (hG : ∀ z, ∑ u, π u * G u z = 0)
-    (hind : ∀ u y z, (∀ k, k ≠ i → y k = z k) → G u y = G u z) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * G (y i) y = 0 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.isLt; omega⟩
-  rw [← (Fin.insertNthEquiv (fun _ ↦ T) i).sum_comp, Fintype.sum_prod_type]
-  simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_same]
-  have hprod : ∀ (u : T) (y : Fin m → T),
-      ∏ k, π (Fin.insertNth (α := fun _ ↦ T) i u y k) = π u * ∏ k, π (y k) :=
-    fun u y ↦ by rw [Fin.prod_univ_succAbove _ i]; simp
-  simp only [hprod]
-  rcases isEmpty_or_nonempty T with hT | ⟨⟨w⟩⟩
-  · simp
-  have hrw : ∀ (u : T) (y : Fin m → T), G u (Fin.insertNth (α := fun _ ↦ T) i u y) =
-      G u (Fin.insertNth (α := fun _ ↦ T) i w y) :=
-    fun u y ↦ hind u _ _ fun k hk ↦ by
-      obtain ⟨k', rfl⟩ := Fin.exists_succAbove_eq hk
-      simp
-  simp only [hrw]
-  rw [sum_comm]
-  refine sum_eq_zero fun y _ ↦ ?_
-  have := hG (Fin.insertNth (α := fun _ ↦ T) i w y)
-  calc ∑ u, π u * (∏ k, π (y k)) * G u (Fin.insertNth (α := fun _ ↦ T) i w y)
-      = (∏ k, π (y k)) * ∑ u, π u * G u (Fin.insertNth (α := fun _ ↦ T) i w y) := by
-        rw [mul_sum]
-        exact sum_congr rfl fun u _ ↦ by ring
-    _ = 0 := by rw [this, mul_zero]
 
 -- If a function of the draws depends on the draw `i` only through a factor of nonnegative mean,
 -- its expectation under nonnegative weights is nonnegative.
@@ -291,7 +263,7 @@ theorem sum_prod_mul_pick {n : ℕ} [NeZero n] (p S V : Ω → ℝ) :
     intro g hg
     rw [← sub_eq_zero, hdiff V (fun x ↦ g (S x))]
     refine sum_eq_zero fun i _ ↦ ?_
-    exact sum_prod_mul_eq_zero p i (fun u ω ↦ (V u - g (S u)) * K ω i (S u))
+    exact sum_prod_mul_eq_zero_of_sum_mul_eq_zero p i (fun u ω ↦ (V u - g (S u)) * K ω i (S u))
       (fun z ↦ sum_mul_sub_mul_eq_zero p S V g hg (K z i))
       (fun u y z h ↦ by rw [hKind i _ y z h])
   refine ⟨fun ω ↦ le_antisymm ?_ ?_, hitem2, fun h ↦ hitem2 id h, fun hp0 hu ↦ ?_⟩

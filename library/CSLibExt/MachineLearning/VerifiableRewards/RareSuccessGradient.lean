@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.VerifiableRewards.LeaveOneOutBaseline
+import CSLibExt.MachineLearning.VerifiableRewards.RolloutsPerQuestion
 
 /-!
 # The variance of a policy gradient estimated from rare successes
@@ -60,115 +61,6 @@ namespace Cslib.MachineLearning.VerifiableRewards.RareSuccessGradient
 variable {Y E : Type*} [Fintype Y] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 open LeaveOneOutBaseline
-
-/-! ### Expectations over independent draws -/
-
-section Tuples
-
-variable {T : Type*} [Fintype T]
-
--- If a function of the draws depends on the draw `i` only through a factor of mean `0`, its
--- expectation is `0`.
-private theorem sum_prod_mul_eq_zero (π : T → ℝ) {n : ℕ} (i : Fin n) (G : T → (Fin n → T) → ℝ)
-    (hG : ∀ z, ∑ u, π u * G u z = 0)
-    (hind : ∀ u y z, (∀ k, k ≠ i → y k = z k) → G u y = G u z) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * G (y i) y = 0 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.isLt; omega⟩
-  rw [← (Fin.insertNthEquiv (fun _ ↦ T) i).sum_comp, Fintype.sum_prod_type]
-  simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_same]
-  have hprod : ∀ (u : T) (y : Fin m → T),
-      ∏ k, π (Fin.insertNth (α := fun _ ↦ T) i u y k) = π u * ∏ k, π (y k) :=
-    fun u y ↦ by rw [Fin.prod_univ_succAbove _ i]; simp
-  simp only [hprod]
-  rcases isEmpty_or_nonempty T with hT | ⟨⟨w⟩⟩
-  · simp
-  have hrw : ∀ (u : T) (y : Fin m → T), G u (Fin.insertNth (α := fun _ ↦ T) i u y) =
-      G u (Fin.insertNth (α := fun _ ↦ T) i w y) :=
-    fun u y ↦ hind u _ _ fun k hk ↦ by
-      obtain ⟨k', rfl⟩ := Fin.exists_succAbove_eq hk
-      simp
-  simp only [hrw]
-  rw [sum_comm]
-  refine sum_eq_zero fun y _ ↦ ?_
-  have := hG (Fin.insertNth (α := fun _ ↦ T) i w y)
-  calc ∑ u, π u * (∏ k, π (y k)) * G u (Fin.insertNth (α := fun _ ↦ T) i w y)
-      = (∏ k, π (y k)) * ∑ u, π u * G u (Fin.insertNth (α := fun _ ↦ T) i w y) := by
-        rw [mul_sum]
-        exact sum_congr rfl fun u _ ↦ by ring
-    _ = 0 := by rw [this, mul_zero]
-
--- For two different draws `j ≠ l`, the expectation of `⟪F(y_j), G(y_l)⟫` is the inner product of
--- the expectations.
-private theorem sum_prod_mul_inner (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : ℕ} (F G : T → E)
-    {j l : Fin n} (hjl : j ≠ l) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * ⟪F (y j), G (y l)⟫_ℝ =
-      ⟪∑ z, π z • F z, ∑ z, π z • G z⟫_ℝ := by
-  set m := ∑ z, π z • F z
-  have h0 : ∑ y : Fin n → T, (∏ k, π (y k)) * ⟪F (y j) - m, G (y l)⟫_ℝ = 0 := by
-    refine sum_prod_mul_eq_zero π j (fun u y ↦ ⟪F u - m, G (y l)⟫_ℝ) (fun z ↦ ?_)
-      (fun u y z h ↦ by simp only [h l (Ne.symm hjl)])
-    simp only [← real_inner_smul_left, ← sum_inner, smul_sub, sum_sub_distrib, ← sum_smul, hπ,
-      one_smul, m, sub_self, inner_zero_left]
-  have h1 : ∑ y : Fin n → T, (∏ k, π (y k)) * ⟪m, G (y l)⟫_ℝ = ⟪m, ∑ z, π z • G z⟫_ℝ := by
-    simp only [← real_inner_smul_right, ← inner_sum]
-    rw [sum_prod_smul_apply π hπ G l]
-  rw [← h1, ← sub_eq_zero, ← sum_sub_distrib, ← h0]
-  refine sum_congr rfl fun y _ ↦ ?_
-  rw [inner_sub_left]
-  ring
-
--- For draws with mean-zero values `D`, `E ‖∑_j D(y_j)‖² = n E ‖D‖²`.
-private theorem sum_prod_mul_norm_sq_sum (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : ℕ} (D : T → E)
-    (hD : ∑ u, π u • D u = 0) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * ‖∑ j, D (y j)‖ ^ 2 = n * ∑ u, π u * ‖D u‖ ^ 2 := by
-  have hexp : ∀ y : Fin n → T, ‖∑ j, D (y j)‖ ^ 2 = ∑ j, ∑ k, ⟪D (y j), D (y k)⟫_ℝ := fun y ↦ by
-    rw [← real_inner_self_eq_norm_sq, sum_inner]
-    exact sum_congr rfl fun j _ ↦ by rw [inner_sum]
-  simp only [hexp, mul_sum]
-  rw [sum_comm]
-  have hdiag : ∀ j : Fin n, ∑ y : Fin n → T, ∑ k, (∏ i, π (y i)) * ⟪D (y j), D (y k)⟫_ℝ =
-      ∑ u, π u * ‖D u‖ ^ 2 := by
-    intro j
-    rw [sum_comm, ← add_sum_erase _ _ (mem_univ j)]
-    have hj : ∑ y : Fin n → T, (∏ i, π (y i)) * ⟪D (y j), D (y j)⟫_ℝ = ∑ u, π u * ‖D u‖ ^ 2 := by
-      have := sum_prod_smul_apply π hπ (fun u ↦ ‖D u‖ ^ 2) j
-      simp only [smul_eq_mul] at this
-      simp only [real_inner_self_eq_norm_sq]
-      exact this
-    have hoff : ∑ k ∈ univ.erase j, ∑ y : Fin n → T, (∏ i, π (y i)) * ⟪D (y j), D (y k)⟫_ℝ = 0 :=
-      sum_eq_zero fun k hk ↦ by
-        rw [sum_prod_mul_inner π hπ D D (Ne.symm (ne_of_mem_erase hk)), hD, inner_zero_left]
-    rw [hj, hoff, add_zero]
-  rw [sum_congr rfl fun j _ ↦ hdiag j, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-    mul_sum]
-
--- The variance of the mean of `n` independent draws is the variance of one draw divided by `n`.
-private theorem sum_prod_mul_norm_sq_average (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : ℕ}
-    (hn : 1 ≤ n) (F : T → E) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * ‖(1 / (n : ℝ)) • ∑ j, F (y j) - ∑ z, π z • F z‖ ^ 2 =
-      (∑ u, π u * ‖F u - ∑ z, π z • F z‖ ^ 2) / n := by
-  set m := ∑ z, π z • F z
-  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have hD : ∑ u, π u • (F u - m) = 0 := by
-    simp only [smul_sub, sum_sub_distrib, ← sum_smul, hπ, one_smul, m, sub_self]
-  have hrw : ∀ y : Fin n → T, (1 / (n : ℝ)) • ∑ j, F (y j) - m =
-      (1 / (n : ℝ)) • ∑ j, (F (y j) - m) := fun y ↦ by
-    rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, smul_sub,
-      ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, one_div, inv_mul_cancel₀ hn0, one_smul]
-  have hnorm : ∀ y : Fin n → T, ‖(1 / (n : ℝ)) • ∑ j, (F (y j) - m)‖ ^ 2 =
-      (1 / (n : ℝ)) ^ 2 * ‖∑ j, (F (y j) - m)‖ ^ 2 := fun y ↦ by
-    rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-  simp only [hrw, hnorm]
-  have h := sum_prod_mul_norm_sq_sum π hπ (n := n) (fun u ↦ F u - m) hD
-  calc ∑ y : Fin n → T, (∏ k, π (y k)) * ((1 / (n : ℝ)) ^ 2 * ‖∑ j, (F (y j) - m)‖ ^ 2)
-      = (1 / (n : ℝ)) ^ 2 * ∑ y : Fin n → T, (∏ k, π (y k)) * ‖∑ j, (F (y j) - m)‖ ^ 2 := by
-        rw [mul_sum]
-        exact sum_congr rfl fun y _ ↦ by ring
-    _ = _ := by
-        rw [h]
-        field_simp
-
-end Tuples
 
 -- The mean of the estimate, and the variance as the bound plus the variance inside the two
 -- cells.
@@ -407,9 +299,14 @@ theorem variance_mean_rare_success {N : ℕ} (hN : 1 ≤ N) (π : StdSimplex ℝ
   have hvar : ∀ b : ℝ, ∑ y : Fin N → Y, (∏ i, π.weights (y i)) *
       ‖(1 / (N : ℝ)) • ∑ i, (r (y i) - b) • s (y i) - G‖ ^ 2 =
         (∑ y, π.weights y * ‖(r y - b) • s y - G‖ ^ 2) / N := fun b ↦ by
-    have h := sum_prod_mul_norm_sq_average π.weights hw1 hN (fun y ↦ (r y - b) • s y)
-    rw [(variance_aux π r hr hp hp0 hp1 s hs hG b).1] at h
-    exact h
+    -- one question, so the variance between questions is `0`
+    have h := (RolloutsPerQuestion.sum_sampleWeight_mul_norm_sq_sub le_rfl hN (fun _ : Unit ↦ 1)
+      (by simp) (fun _ ↦ π.weights) (fun _ ↦ hw1) (fun _ y ↦ (r y - b) • s y)).1
+    rw [← (Equiv.funUnique (Fin 1) (Unit × (Fin N → Y))).symm.sum_comp,
+      Fintype.sum_prod_type] at h
+    simpa [RolloutsPerQuestion.sampleWeight, RolloutsPerQuestion.totalMean,
+      RolloutsPerQuestion.betweenVar, RolloutsPerQuestion.withinVar,
+      RolloutsPerQuestion.condMean, (variance_aux π r hr hp hp0 hp1 s hs hG b).1] using h
   have hlow : ∀ b : ℝ, ‖G‖ ^ 2 * (1 - p - b) ^ 2 / (N * p * (1 - p)) ≤
       ∑ y : Fin N → Y, (∏ i, π.weights (y i)) *
         ‖(1 / (N : ℝ)) • ∑ i, (r (y i) - b) • s (y i) - G‖ ^ 2 := fun b ↦ by

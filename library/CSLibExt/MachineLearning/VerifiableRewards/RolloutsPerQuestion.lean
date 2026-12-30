@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.VerifiableRewards.LeaveOneOutBaseline
+import MathlibExt.Algebra.BigOperators.ProductWeights
 
 /-!
 # Rollouts per question
@@ -60,6 +61,7 @@ open Finset InnerProductSpace
 namespace Cslib.MachineLearning.VerifiableRewards.RolloutsPerQuestion
 
 open LeaveOneOutBaseline
+open MetaMathlibExt (sum_prod_mul_eq_zero_of_sum_mul_eq_zero)
 
 variable {X Y E : Type*} [Fintype X] [Fintype Y] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -180,36 +182,6 @@ private theorem sum_prod_eq_one (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : �
   rw [← Fintype.prod_sum (fun _ ↦ π)]
   simp [hπ]
 
--- If a function of the draws depends on the draw `i` only through a factor of mean `0`, its
--- expectation is `0`.
-private theorem sum_prod_mul_eq_zero (π : T → ℝ) {n : ℕ} (i : Fin n) (G : T → (Fin n → T) → ℝ)
-    (hG : ∀ z, ∑ u, π u * G u z = 0)
-    (hind : ∀ u y z, (∀ k, k ≠ i → y k = z k) → G u y = G u z) :
-    ∑ y : Fin n → T, (∏ k, π (y k)) * G (y i) y = 0 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.isLt; omega⟩
-  rw [← (Fin.insertNthEquiv (fun _ ↦ T) i).sum_comp, Fintype.sum_prod_type]
-  simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_same]
-  have hprod : ∀ (u : T) (y : Fin m → T),
-      ∏ k, π (Fin.insertNth (α := fun _ ↦ T) i u y k) = π u * ∏ k, π (y k) :=
-    fun u y ↦ by rw [Fin.prod_univ_succAbove _ i]; simp
-  simp only [hprod]
-  rcases isEmpty_or_nonempty T with hT | ⟨⟨w⟩⟩
-  · simp
-  have hrw : ∀ (u : T) (y : Fin m → T), G u (Fin.insertNth (α := fun _ ↦ T) i u y) =
-      G u (Fin.insertNth (α := fun _ ↦ T) i w y) :=
-    fun u y ↦ hind u _ _ fun k hk ↦ by
-      obtain ⟨k', rfl⟩ := Fin.exists_succAbove_eq hk
-      simp
-  simp only [hrw]
-  rw [sum_comm]
-  refine sum_eq_zero fun y _ ↦ ?_
-  have := hG (Fin.insertNth (α := fun _ ↦ T) i w y)
-  calc ∑ u, π u * (∏ k, π (y k)) * G u (Fin.insertNth (α := fun _ ↦ T) i w y)
-      = (∏ k, π (y k)) * ∑ u, π u * G u (Fin.insertNth (α := fun _ ↦ T) i w y) := by
-        rw [mul_sum]
-        exact sum_congr rfl fun u _ ↦ by ring
-    _ = 0 := by rw [this, mul_zero]
-
 -- For two different draws `j ≠ l`, the expectation of `⟪F(y_j), G(y_l)⟫` is the inner product of
 -- the expectations.
 private theorem sum_prod_mul_inner (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : ℕ} (F G : T → E)
@@ -218,7 +190,7 @@ private theorem sum_prod_mul_inner (π : T → ℝ) (hπ : ∑ z, π z = 1) {n :
       ⟪∑ z, π z • F z, ∑ z, π z • G z⟫_ℝ := by
   set m := ∑ z, π z • F z
   have h0 : ∑ y : Fin n → T, (∏ k, π (y k)) * ⟪F (y j) - m, G (y l)⟫_ℝ = 0 := by
-    refine sum_prod_mul_eq_zero π j (fun u y ↦ ⟪F u - m, G (y l)⟫_ℝ) (fun z ↦ ?_)
+    refine sum_prod_mul_eq_zero_of_sum_mul_eq_zero π j (fun u y ↦ ⟪F u - m, G (y l)⟫_ℝ) (fun z ↦ ?_)
       (fun u y z h ↦ by simp only [h l (Ne.symm hjl)])
     simp only [← real_inner_smul_left, ← sum_inner, smul_sub, sum_sub_distrib, ← sum_smul, hπ,
       one_smul, m, sub_self, inner_zero_left]
@@ -413,7 +385,7 @@ private theorem sum_prod_mul_norm_sq_baselineEstimate_sub {n : ℕ} (hn : 2 ≤ 
     have hlj : l ≠ j := ne_of_mem_erase hl
     by_cases hil : i = l
     · subst hil
-      exact sum_prod_mul_eq_zero π j
+      exact sum_prod_mul_eq_zero_of_sum_mul_eq_zero π j
         (fun v y ↦ ⟪cR π R (y i) • s (y i) - C, cR π R (y i) • s v⟫_ℝ)
         (fun z ↦ sum_mul_inner_smul_eq_zero π s hs _ _)
         (fun u y z h ↦ by simp only [h i hlj])
@@ -421,7 +393,7 @@ private theorem sum_prod_mul_norm_sq_baselineEstimate_sub {n : ℕ} (hn : 2 ≤ 
           cR π R (y l) * ⟪cR π R (y i) • s (y i) - C, s (y j)⟫_ℝ := fun y ↦
         real_inner_smul_right _ _ _
       simp only [e]
-      exact sum_prod_mul_eq_zero π l
+      exact sum_prod_mul_eq_zero_of_sum_mul_eq_zero π l
         (fun v y ↦ cR π R v * ⟪cR π R (y i) • s (y i) - C, s (y j)⟫_ℝ)
         (fun z ↦ sum_mul_cR_mul_eq_zero π R hπ _)
         (fun u y z h ↦ by simp only [h i hil, h j (Ne.symm hlj)])
@@ -430,7 +402,7 @@ private theorem sum_prod_mul_norm_sq_baselineEstimate_sub {n : ℕ} (hn : 2 ≤ 
       (∏ i, π (y i)) * ⟪cR π R (y l) • s (y j), cR π R (y m) • s (y k)⟫_ℝ = coefB π R s := by
     intro j l hlj
     rw [sum_eq_add j l (Ne.symm hlj) (fun c _ hc ↦ sum_eq_zero fun m hm ↦
-      sum_prod_mul_eq_zero π c
+      sum_prod_mul_eq_zero_of_sum_mul_eq_zero π c
         (fun v y ↦ ⟪cR π R (y l) • s (y j), cR π R (y m) • s v⟫_ℝ)
         (fun z ↦ sum_mul_inner_smul_eq_zero π s hs _ _)
         (fun u y z h ↦ by
@@ -442,14 +414,14 @@ private theorem sum_prod_mul_norm_sq_baselineEstimate_sub {n : ℕ} (hn : 2 ≤ 
       real_inner_smul_right _ _ _
     rw [sum_eq_single_of_mem l (mem_erase.2 ⟨hlj, mem_univ l⟩) (fun m hm hml ↦ by
       simp only [e1]
-      exact sum_prod_mul_eq_zero π m
+      exact sum_prod_mul_eq_zero_of_sum_mul_eq_zero π m
         (fun v y ↦ cR π R v * ⟪cR π R (y l) • s (y j), s (y j)⟫_ℝ)
         (fun z ↦ sum_mul_cR_mul_eq_zero π R hπ _)
         (fun u y z h ↦ by
           simp only [h l (Ne.symm hml), h j (Ne.symm (ne_of_mem_erase hm))]))]
     rw [sum_eq_single_of_mem j (mem_erase.2 ⟨Ne.symm hlj, mem_univ j⟩) (fun m hm hmj ↦ by
       simp only [e1]
-      exact sum_prod_mul_eq_zero π m
+      exact sum_prod_mul_eq_zero_of_sum_mul_eq_zero π m
         (fun v y ↦ cR π R v * ⟪cR π R (y l) • s (y j), s (y l)⟫_ℝ)
         (fun z ↦ sum_mul_cR_mul_eq_zero π R hπ _)
         (fun u y z h ↦ by
