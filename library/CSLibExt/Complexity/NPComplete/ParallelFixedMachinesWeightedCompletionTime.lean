@@ -12,18 +12,15 @@ public import CSLibExt.Complexity.NPComplete.ParallelFixedMachinesWeightedComple
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 import CSLibExt.Computability.Complexity.PairProjection
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.Fold
 import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # Weighted completion time on a fixed number of processors belongs to NP
@@ -33,11 +30,12 @@ cost at most `K` bounds each start by `K`. It suffices to count running tasks at
 if any tasks are running at a given time, they were all running at the latest of their starts.
 
 The verifier sums over pairs of frames, once for the objective and once per start for the
-counts. Its loops use `IsPolyTime.iterate`, including for binary addition and multiplication;
-no loop counts up to a value given in binary. The frame operations follow
-`CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, and the transfer of the
-verifier to encoded pairs follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
-The adder uses the equations from `CSLibExt.Computability.Complexity.Karp.SubsetSumVerify`.
+counts. Its loops use `IsPolyTime.iterate`; no loop counts up to a value given in binary. The
+frame operations follow `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, and the
+transfer of the verifier to encoded pairs follows
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. Binary sums and products use
+`polyEncodeAdd` and `polyEncodeMul` from
+`CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic`.
 
 Source: direct proof for the definitions in `ParallelFixedMachinesWeightedCompletionTimeDefs`.
 -/
@@ -49,7 +47,6 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRa
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open Cslib.Complexity.FramedCNF
-open MetaMathlibExt.TM2Recursive (encodeNat_eq_cons encodeNat_zero)
 
 /-! ### Binary arithmetic -/
 
@@ -59,182 +56,6 @@ private theorem add_size (a b : ℕ) : (a + b).size ≤ max a.size b.size + 1 :=
   have := Nat.size_le.mp (le_max_left a.size b.size)
   have := Nat.size_le.mp (le_max_right a.size b.size)
   omega
-
--- A fold with bounded growth. Its state is the unread bits followed by the accumulator.
-private theorem polyBitFold (f : Bits → Bool → Bits)
-    (hf : ∀ {x : Bits → Bits} {b : Bits → Bool}, IsPolyTime x → IsPolyTime b →
-      IsPolyTime fun s => f (x s) (b s))
-    (hlen : ∀ x b, (f x b).length ≤ x.length + 4)
-    {xs z : Bits → Bits} (hx : IsPolyTime xs) (hz : IsPolyTime z) :
-    IsPolyTime fun s => (xs s).foldl f (z s) := by
-  let step (s : Bits) := if (firstFrame s).isEmpty then s else
-    delimit (firstFrame s).tail ++ f (afterFrame s) ((firstFrame s).headD false)
-  have hp : IsPolyTime step := polyIte (polyFirstFrame.comp polyIsEmpty)
-    (isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst)
-    (polyPack (polyFirstFrame.comp polyTail) (hf polyAfterFrame (polyHead polyFirstFrame)))
-  have hi := hp.iterate 15 fun s => by
-    have := length_frames s
-    have := hlen (afterFrame s) ((firstFrame s).headD false)
-    simp only [step, length_bitEncode_bits]
-    split
-    · omega
-    rw [List.length_append, length_delimit, List.length_tail]
-    omega
-  have run (l a : Bits) (n : ℕ) (h : l.length ≤ n) :
-      afterFrame (step^[n] (delimit l ++ a)) = l.foldl f a := by
-    induction l generalizing a n with
-    | nil =>
-      rw [Function.iterate_fixed (show step (delimit [] ++ a) = delimit [] ++ a by simp [step])]
-      simp
-    | cons b l ih =>
-      cases n with
-      | zero => simp at h
-      | succ n =>
-        rw [Function.iterate_succ_apply, List.foldl_cons]
-        have he : step (delimit (b :: l) ++ a) = delimit l ++ f a b := by simp [step]
-        rw [he, ih _ _ (by simpa using h)]
-  convert ((polyPack hx hz).comp hi).comp polyAfterFrame using 2 with s
-  exact (run _ _ _ (by rw [length_bitEncode_bits, List.length_append, length_delimit]; omega)).symm
-
-open Cslib.Complexity.Karp.SSVerify (incB addB carry addB_encodeNat)
-
--- As each bit of the second operand arrives, keep the unread first operand, the carry
--- and the low bits already written. Finish by propagating the last carry.
-private def addDigit (s : Bits) (b : Bool) : Bits :=
-  let x := firstFrame s
-  let a := x.headD false
-  let c := (afterFrame s).headD false
-  delimit x.tail ++ (carry a b c :: ((afterFrame s).tail ++ [a ^^ b ^^ c]))
-
-private def finishAdd (s : Bits) : Bits :=
-  (afterFrame s).tail ++ incB ((afterFrame s).headD false) (firstFrame s)
-
-private theorem polyNatAdd {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => encodeNat (decodeNat (x s) + decodeNat (y s)) := by
-  have hi (c : Bool) : IsPolyTime (incB c) := by
-    let step (d a : Bool) := (a && d, [a ^^ d])
-    let done (d : Bool) := if d then [true] else []
-    have he : incB c = scan step done c := by
-      funext u
-      induction u generalizing c with
-      | nil => rfl
-      | cons a u ih => simp [incB, scan, step, ih]
-    rw [he]
-    exact polyScan _ _ _
-  have hf : IsPolyTime finishAdd := by
-    have h := polyIte (polyHead polyAfterFrame) (polyFirstFrame.comp (hi true))
-      (polyFirstFrame.comp (hi false))
-    convert polyAppend (polyAfterFrame.comp polyTail) h using 2 with s
-    simp only [finishAdd, Function.comp_apply]
-    cases (afterFrame s).headD false <;> rfl
-  have hd : ∀ {s : Bits → Bits} {b : Bits → Bool}, IsPolyTime s → IsPolyTime b →
-      IsPolyTime fun t => addDigit (s t) (b t) := by
-    intro s b hs hb
-    have ha := polyHead (hs.comp polyFirstFrame)
-    have hc := polyHead (hs.comp polyAfterFrame)
-    have hab := combine Bool.xor ha hb
-    have hcarry := combine Bool.or (combine Bool.and ha hb) (combine Bool.and hc hab)
-    have hout := (combine Bool.xor hab hc).comp isPolyTime_singleton
-    exact polyPack ((hs.comp polyFirstFrame).comp polyTail)
-      (polyAppend (hcarry.comp isPolyTime_singleton)
-        (polyAppend ((hs.comp polyAfterFrame).comp polyTail) hout))
-  have hl (s : Bits) (b : Bool) : (addDigit s b).length ≤ s.length + 4 := by
-    have := length_frames s
-    simp only [addDigit, List.length_append, length_delimit, List.length_tail, List.length_cons,
-      List.length_nil]
-    omega
-  have he (v u z : Bits) (c : Bool) :
-      finishAdd (v.foldl addDigit (delimit u ++ (c :: z))) = z ++ addB c u v := by
-    induction v generalizing u c z with
-    | nil => simp [finishAdd, addB]
-    | cons b v ih =>
-      rw [List.foldl_cons, addB]
-      simp only [addDigit, firstFrame_delimit, afterFrame_delimit, List.headD_cons, List.tail_cons]
-      rw [ih, List.append_assoc, List.singleton_append]
-  have norm := NormalizeMachine.isPolyTime_normalizeNat
-  have hp := polyBitFold addDigit hd hl (hy.comp norm) (polyPack (hx.comp norm) (polyConst [false]))
-  convert hp.comp hf using 2 with s
-  simp only [Function.comp_apply, normalizeNat_eq_encode_decode, he, addB_encodeNat,
-    Bool.toNat_false, Nat.add_zero, List.nil_append]
-
--- The leading one initializes the partial product to the multiplicand. For smaller partial
--- products (unreachable), skip the update to bound growth even on arbitrary states.
-private def mulDigit (s : Bits) (b : Bool) : Bits :=
-  let x := firstFrame s
-  let z := afterFrame s
-  let a := decodeNat x
-  let p := decodeNat z
-  delimit x ++ (if decide (p < a) then z else encodeNat (p + p + (if b then a else 0)))
-
-private theorem mulDigit_length (s : Bits) (b : Bool) : (mulDigit s b).length ≤ s.length + 4 := by
-  have := length_frames s
-  simp only [mulDigit, List.length_append, length_delimit, decide_eq_true_eq]
-  split
-  · omega
-  next h =>
-    rw [BinaryNatEncoding.length_encodeNat]
-    let p := decodeNat (afterFrame s)
-    let a := decodeNat (firstFrame s)
-    have hp := length_normalizeNat_le (afterFrame s)
-    rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat] at hp
-    have ha : (if b then a else 0).size ≤ p.size := Nat.size_le_size (by split <;> omega)
-    have h₁ := add_size p p
-    have h₂ := add_size (p + p) (if b then a else 0)
-    dsimp only [p, a] at ha h₁ h₂
-    omega
-
-private theorem mul_run (a b : ℕ) (ha : 0 < a) :
-    (encodeNat a).reverse.tail.foldl mulDigit (delimit (encodeNat b) ++ encodeNat b) =
-      delimit (encodeNat b) ++ encodeNat (a * b) := by
-  induction a using Nat.strong_induction_on with
-  | _ a ih =>
-    by_cases h : a = 1
-    · subst a
-      rw [one_mul]
-      rfl
-    have hp : 0 < a / 2 := by omega
-    have hn : (encodeNat (a / 2)).reverse ≠ [] := by
-      rw [encodeNat_eq_cons hp.ne']
-      simp
-    rw [encodeNat_eq_cons ha.ne', List.reverse_cons, List.tail_append_of_ne_nil hn,
-      List.foldl_append, ih _ (by omega) hp, List.foldl_cons, List.foldl_nil]
-    have hle : b ≤ a / 2 * b := Nat.le_mul_of_pos_left _ hp
-    have hev : a / 2 * b + a / 2 * b + (if a % 2 = 1 then b else 0) = a * b := by
-      rw [← add_mul]
-      split
-      · rw [← Nat.succ_mul, show (a / 2 + a / 2).succ = a by omega]
-      · rw [add_zero, show a / 2 + a / 2 = a by omega]
-    simp [mulDigit, decode_encodeNat, not_lt.mpr hle, hev]
-
-private theorem polyNatMul {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => encodeNat (decodeNat (x s) * decodeNat (y s)) := by
-  have norm := NormalizeMachine.isPolyTime_normalizeNat
-  have hrev : IsPolyTime fun s => (normalizeNat (x s)).reverse := by
-    have hf := polyBitFold (fun z b => b :: z)
-      (fun hz hb => polyAppend (hb.comp isPolyTime_singleton) hz)
-      (by intros; simp) (hx.comp norm) (polyConst [])
-    convert hf using 2 with s
-    exact List.foldl_cons_nil.symm
-  have hd : ∀ {s : Bits → Bits} {b : Bits → Bool}, IsPolyTime s → IsPolyTime b →
-      IsPolyTime fun t => mulDigit (s t) (b t) := by
-    intro s b hs hb
-    have ha := hs.comp polyFirstFrame
-    have hp := hs.comp polyAfterFrame
-    have hsum := polyNatAdd (polyNatAdd hp hp) (polyIte hb ha (polyConst []))
-    have ht := polyPack ha (polyIte (polyNatLt hp ha) hp hsum)
-    convert ht using 2 with t
-    simp only [mulDigit, Function.comp_apply, decode_encodeNat]
-    cases b t <;> rfl
-  have hy' := hy.comp norm
-  have hprod := polyBitFold mulDigit hd mulDigit_length (hrev.comp polyTail) (polyPack hy' hy')
-  have hr := polyIte (hrev.comp polyIsEmpty) (polyConst []) (hprod.comp polyAfterFrame)
-  convert hr using 2 with s
-  simp only [Function.comp_apply, normalizeNat_eq_encode_decode]
-  by_cases h : decodeNat (x s) = 0
-  · simp [h, encodeNat_zero]
-  · rw [mul_run _ _ (by omega), afterFrame_delimit]
-    have hn : encodeNat (decodeNat (x s)) ≠ [] := by rw [encodeNat_eq_cons h]; simp
-    simp [hn]
 
 /-! ### Sum a contribution from each job and its start time -/
 
@@ -268,7 +89,7 @@ private theorem polyTally (f : Bits → Bits → Bits → ℕ)
   have hY := (hA.comp hA).comp hF
   have hZ := (hA.comp hA).comp hA
   have hp : IsPolyTime (tallyStep f) := by
-    have ht := polyNatAdd hZ (hf hF (hX.comp hF) (hY.comp hF))
+    have ht := polyEncodeAdd hZ (hf hF (hX.comp hF) (hY.comp hF))
     simp only [decode_encodeNat] at ht
     exact polyIte (hX.comp polyIsEmpty) (isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst)
       (polyPack hF (polyPack (hX.comp hA) (polyPack (hY.comp hA) ht)))
@@ -373,7 +194,7 @@ private theorem polyCharges {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPo
     IsPolyTime fun s => tally (fun _ => charge) [] (x s) (y s) := by
   refine polyTally _ ?_ ?_ (polyConst []) hx hy
   · intro c p t _ hp ht
-    have h := polyNatMul (polyNatAdd ht (hp.comp polyFirstFrame)) (hp.comp polyAfterFrame)
+    have h := polyEncodeMul (polyEncodeAdd ht (hp.comp polyFirstFrame)) (hp.comp polyAfterFrame)
     simpa only [charge, Function.comp_apply, decode_encodeNat] using h
   · intro c p t
     have hp := length_normalizeNat_le (firstFrame p)
@@ -395,7 +216,7 @@ private theorem polyCapacity (m : ℕ) :
     refine polyTally _ ?_ ?_ polyAfterFrame (polyFirstFrame.comp polyFirstFrame)
       (polyFirstFrame.comp polyAfterFrame)
     · intro u p t hu hp ht
-      have hlt := polyNatLt hu (polyNatAdd ht (hp.comp polyFirstFrame))
+      have hlt := polyNatLt hu (polyEncodeAdd ht (hp.comp polyFirstFrame))
       simp only [decode_encodeNat] at hlt
       have h := combine Bool.and (polyNotB (polyNatLt hu ht)) hlt
       simpa only [active, apply_ite encodeNat, Function.comp_apply] using
