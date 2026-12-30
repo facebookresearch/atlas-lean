@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/hankel-criterion-for-consecutive-moments.md"}], "id": "af_9238396b4889579a9131d1de", "object": [{"location": {"declaration": "SparseMoment.consecutiveMomentCone_eq_psd"}}]}
