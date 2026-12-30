@@ -452,26 +452,9 @@ private theorem sum_erase_erase {β : Type*} [AddCommMonoid β] (g : Fin d → F
 private theorem quartetIntersectionScore_comp_perm (σ : Equiv.Perm (Fin d)) (A B C : Finset α)
     (M : Fin d → Finset α) :
     quartetIntersectionScore A B C (M ∘ σ) = quartetIntersectionScore A B C M := by
-  let g : Fin d → Fin d → Fin d → ℚ := fun i j k =>
-    ((#(A ∩ M i) + #(B ∩ M j) + #(C ∩ M k) - 3 : ℚ) / 2) * #(A ∩ M i) * #(B ∩ M j) * #(C ∩ M k)
-  have h1 : quartetIntersectionScore A B C (M ∘ σ) =
-      ∑ t ∈ triples d, g (σ t.1) (σ t.2.1) (σ t.2.2) :=
-    sum_erase_erase fun i j k => g (σ i) (σ j) (σ k)
-  have h2 : quartetIntersectionScore A B C M = ∑ t ∈ triples d, g t.1 t.2.1 t.2.2 :=
-    sum_erase_erase g
-  rw [h1, h2]
-  refine sum_nbij' (fun t => (σ t.1, σ t.2.1, σ t.2.2))
-    (fun t => (σ.symm t.1, σ.symm t.2.1, σ.symm t.2.2)) ?_ ?_ ?_ ?_ (fun _ _ => rfl)
-  · intro t ht
-    simp only [mem_triples] at ht ⊢
-    exact ⟨σ.injective.ne ht.1, σ.injective.ne ht.2.1, σ.injective.ne ht.2.2⟩
-  · intro t ht
-    simp only [mem_triples] at ht ⊢
-    exact ⟨σ.symm.injective.ne ht.1, σ.symm.injective.ne ht.2.1, σ.symm.injective.ne ht.2.2⟩
-  · intro t _
-    simp
-  · intro t _
-    simp
+  rw [quartetIntersectionScore, quartetIntersectionScore, sum_erase_erase, sum_erase_erase]
+  refine sum_equiv (σ.prodCongr (σ.prodCongr σ)) (fun t => ?_) (fun _ _ => rfl)
+  simp [mem_triples]
 
 /-- The scores of two listings of the same parts, each listing every part once, agree. -/
 private theorem quartetIntersectionScore_equiv {P : Finset (Finset α)} (e₁ e₂ : Fin d ≃ P)
@@ -569,38 +552,15 @@ private theorem inter_insert_insert {X Y Z S : Finset α} {z u : α} (hXY : Disj
     (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z) (hS : S ⊆ X) (hz : z ∈ Y) (hu : u ∈ Z) :
     insert z (insert u S) ∩ X = S ∧ insert z (insert u S) ∩ Y = {z} ∧
       insert z (insert u S) ∩ Z = {u} := by
-  have hzX : z ∉ X := fun h => disjoint_left.mp hXY h hz
-  have huX : u ∉ X := fun h => disjoint_left.mp hXZ h hu
-  have huY : u ∉ Y := fun h => disjoint_left.mp hYZ h hu
-  have hzZ : z ∉ Z := fun h => disjoint_left.mp hYZ hz h
-  refine ⟨?_, ?_, ?_⟩
-  · ext w
-    simp only [mem_inter, mem_insert]
-    constructor
-    · rintro ⟨rfl | rfl | hw, hwX⟩
-      · exact absurd hwX hzX
-      · exact absurd hwX huX
-      · exact hw
-    · intro hw
-      exact ⟨Or.inr (Or.inr hw), hS hw⟩
-  · ext w
-    simp only [mem_inter, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨rfl | rfl | hw, hwY⟩
-      · rfl
-      · exact absurd hwY huY
-      · exact absurd hwY fun h => disjoint_left.mp hXY (hS hw) h
-    · rintro rfl
-      exact ⟨Or.inl rfl, hz⟩
-  · ext w
-    simp only [mem_inter, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨rfl | rfl | hw, hwZ⟩
-      · exact absurd hwZ hzZ
-      · rfl
-      · exact absurd hwZ fun h => disjoint_left.mp hXZ (hS hw) h
-    · rintro rfl
-      exact ⟨Or.inr (Or.inl rfl), hu⟩
+  have singleton_trace {T : Finset α} {a b : α} (hXT : Disjoint X T) (ha : a ∈ T) (hb : b ∉ T) :
+      insert a (insert b S) ∩ T = {a} := by
+    rw [insert_inter_of_mem ha, insert_inter_of_notMem hb,
+      disjoint_iff_inter_eq_empty.mp (hXT.mono_left hS), insert_empty]
+  refine ⟨?_, singleton_trace hXY hz (disjoint_right.mp hYZ hu), ?_⟩
+  · rw [insert_inter_of_notMem (disjoint_right.mp hXY hz),
+      insert_inter_of_notMem (disjoint_right.mp hXZ hu), inter_eq_left.mpr hS]
+  · rw [insert_comm]
+    exact singleton_trace hXZ hu (disjoint_left.mp hYZ hz)
 
 private theorem card_pairSets {X Y Z : Finset α} {M : Fin d → Finset α} (hXY : Disjoint X Y)
     (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z) (t : Fin d × Fin d × Fin d) :
@@ -643,20 +603,19 @@ private theorem card_biUnion_pairSets {X Y Z : Finset α} {M : Fin d → Finset 
       (Prod.ext (key (mem_inter.mp hz).2 (mem_inter.mp hz').2)
         (key (mem_inter.mp hu).2 (mem_inter.mp hu').2))
 
+private theorem quartet_pair_comm (x y z u : α) :
+    insert z (insert u ({x, y} : Finset α)) = {x, y, z, u} := by
+  ext w
+  simp only [mem_insert, mem_singleton]
+  tauto
+
 private theorem mem_biUnion_pairSets {X Y Z : Finset α} {M : Fin d → Finset α} {x y z u : α}
     (hxy : x ≠ y) {i j k : Fin d} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (hx : x ∈ X ∩ M i)
     (hy : y ∈ X ∩ M i) (hz : z ∈ Y ∩ M j) (hu : u ∈ Z ∩ M k) :
     ({x, y, z, u} : Finset α) ∈ (triples d).biUnion (pairSets X Y Z M) := by
-  refine mem_biUnion.mpr ⟨(i, j, k), mem_triples.mpr ⟨hij, hik, hjk⟩,
-    mem_pairSets.mpr ⟨{x, y}, ⟨?_, card_pair hxy⟩, z, hz, u, hu, ?_⟩⟩
-  · intro w hw
-    rcases mem_insert.mp hw with rfl | hw
-    · exact hx
-    · rw [mem_singleton.mp hw]
-      exact hy
-  · ext w
-    simp only [mem_insert, mem_singleton]
-    tauto
+  exact mem_biUnion.mpr ⟨(i, j, k), mem_triples.mpr ⟨hij, hik, hjk⟩,
+    mem_pairSets.mpr ⟨{x, y}, ⟨insert_subset hx (singleton_subset_iff.mpr hy), card_pair hxy⟩,
+      z, hz, u, hu, quartet_pair_comm x y z u⟩⟩
 
 /-- For pairwise disjoint parts `![A, B, C] r`, `![A, B, C] s`, `![A, B, C] t` in the roles of
 `X`, `Y`, `Z`, a member of the union of the sets `pairSets X Y Z M t` over the triples `t` is a
@@ -674,19 +633,16 @@ private theorem mem_sharedQuartets_of_mem [Fintype α] {A B C : Finset α} {M : 
   have hy := mem_inter.mp (hS (mem_insert_of_mem (mem_singleton_self y)))
   obtain ⟨hij, hik, hjk⟩ := mem_triples.mp hτ
   rw [mem_inter] at hz hu
-  have hzu : z ≠ u := fun h => disjoint_left.mp hYZ hz.1 (h ▸ hu.1)
-  have hzx : z ≠ x := fun h => disjoint_left.mp hXY (h ▸ hx.1) hz.1
-  have hzy : z ≠ y := fun h => disjoint_left.mp hXY (h ▸ hy.1) hz.1
-  have hux : u ≠ x := fun h => disjoint_left.mp hXZ (h ▸ hx.1) hu.1
-  have huy : u ≠ y := fun h => disjoint_left.mp hXZ (h ▸ hy.1) hu.1
+  have hSX := hS.trans inter_subset_left
+  have hzS := disjoint_right.mp (hXY.mono_left hSX) hz.1
+  have huS := disjoint_right.mp (hXZ.mono_left hSX) hu.1
   simp only [sharedQuartets, mem_filter, quartets, mem_powersetCard]
-  refine ⟨⟨subset_univ _, ?_⟩, x, y, z, u, ?_, ⟨r, s, t, hrs, hrt, hst, hx.1, hy.1, hz.1, hu.1⟩,
+  refine ⟨⟨subset_univ _, ?_⟩, x, y, z, u, quartet_pair_comm x y z u,
+    ⟨r, s, t, hrs, hrt, hst, hx.1, hy.1, hz.1, hu.1⟩,
     ⟨τ.1, τ.2.1, τ.2.2, hij, hik, hjk, hx.2, hy.2, hz.2, hu.2⟩⟩
-  · rw [card_insert_of_notMem (by simp [hzu, hzx, hzy]),
-      card_insert_of_notMem (by simp [hux, huy]), card_pair hxy]
-  · ext w
-    simp only [mem_insert, mem_singleton]
-    tauto
+  have hz' : z ∉ insert u ({x, y} : Finset α) :=
+    mt mem_insert.mp (not_or.mpr ⟨hYZ.forall_ne_finset hz.1 hu.1, hzS⟩)
+  rw [card_insert_of_notMem hz', card_insert_of_notMem huS, card_pair hxy]
 
 /-- The orderings of the three indices of `Fin 3`. -/
 private theorem fin_three_cases {r s t : Fin 3} (hrs : r ≠ s) (hrt : r ≠ t) (hst : s ≠ t) :
@@ -710,23 +666,22 @@ private theorem mem_sharedQuartets_iff [Fintype α] {A B C : Finset α} {M : Fin
       rw [insert_idem] at hq4
       have : #({x, z, u} : Finset α) ≤ 3 := card_le_three
       omega
+    let P := ![A, B, C]
+    have hzu : {x, y, z, u} ∈ (triples d).biUnion (pairSets (P r) (P s) (P t) M) :=
+      mem_biUnion_pairSets hxy hij hik hjk (mem_inter.mpr ⟨hxr, hxi⟩)
+        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hzs, hzj⟩) (mem_inter.mpr ⟨hut, huk⟩)
+    have huz : {x, y, z, u} ∈ (triples d).biUnion (pairSets (P r) (P t) (P s) M) := by
+      rw [pair_comm z u]
+      exact mem_biUnion_pairSets hxy hik hij hjk.symm (mem_inter.mpr ⟨hxr, hxi⟩)
+        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hut, huk⟩) (mem_inter.mpr ⟨hzs, hzj⟩)
     obtain ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ := fin_three_cases hrs hrt hst
-    · exact Or.inl (mem_biUnion_pairSets hxy hij hik hjk (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hzs, hzj⟩) (mem_inter.mpr ⟨hut, huk⟩))
-    · rw [pair_comm z u]
-      exact Or.inl (mem_biUnion_pairSets hxy hik hij hjk.symm (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hut, huk⟩) (mem_inter.mpr ⟨hzs, hzj⟩))
-    · exact Or.inr (Or.inl (mem_biUnion_pairSets hxy hij hik hjk (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hzs, hzj⟩) (mem_inter.mpr ⟨hut, huk⟩)))
-    · rw [pair_comm z u]
-      exact Or.inr (Or.inl (mem_biUnion_pairSets hxy hik hij hjk.symm (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hut, huk⟩) (mem_inter.mpr ⟨hzs, hzj⟩)))
-    · exact Or.inr (Or.inr (mem_biUnion_pairSets hxy hij hik hjk (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hzs, hzj⟩) (mem_inter.mpr ⟨hut, huk⟩)))
-    · rw [pair_comm z u]
-      exact Or.inr (Or.inr (mem_biUnion_pairSets hxy hik hij hjk.symm (mem_inter.mpr ⟨hxr, hxi⟩)
-        (mem_inter.mpr ⟨hyr, hyi⟩) (mem_inter.mpr ⟨hut, huk⟩) (mem_inter.mpr ⟨hzs, hzj⟩)))
+    · exact .inl hzu
+    · exact .inl huz
+    · exact .inr (.inl hzu)
+    · exact .inr (.inl huz)
+    · exact .inr (.inr hzu)
+    · exact .inr (.inr huz)
   · rintro (hq | hq | hq)
     · exact mem_sharedQuartets_of_mem (r := 0) (s := 1) (t := 2) (by decide) (by decide)
         (by decide) hAB hAC hBC hq
