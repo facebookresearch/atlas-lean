@@ -55,8 +55,9 @@ turns it into the order `weakLE` of the statement. On the rational functions on 
 * `H` multiplies `w` by `2ℓ(w) - N`, where `ℓ(w)` is the number of inversions of `w` and `N` the
   number of pairs of positions.
 
-Then `[U, D] = H`. Off the diagonal, the two-step paths of `UD` and of `DU` cancel in pairs, in
-five cases according to how the transposition `swap i j` meets the adjacent pair `{p, p + 1}`; on
+Then `[U, D] = H`. Off the diagonal, the two-step paths of `UD` and of `DU` cancel in pairs:
+if `i < j` and `swap i j` is not the adjacent transposition `swap p (p + 1)`, a path keeps its
+weight when the two trade places, with `i` and `j` relabelled by the adjacent transposition; on
 the diagonal, an Abel summation of the signs of the pairs of positions gives `2ℓ(w) - N`. The
 `sl₂` argument then shows that `U` is injective on the permutations of rank `k` when `2k < N`,
 and, applied to the transposed operators, that the transpose of `U` is injective on rank `k` when
@@ -205,51 +206,6 @@ private lemma ite_mul_ite_eq {U₁ C₁ U₂ C₂ : Prop} [Decidable U₁] [Deci
 
 /-! ### Cancellation of the off-diagonal paths -/
 
-/-- Case where the transposition `swap i j` has support disjoint from the adjacent pair
-`{p, q}`. -/
-private lemma case_disjoint (w : Perm (Fin n)) {p q i j : Fin n} (hq : (q : ℕ) = p + 1)
-    (hip : i ≠ p) (hiq : i ≠ q) (hjp : j ≠ p) (hjq : j ≠ q) :
-    upWt (w * swap i j) p q * downWt w i j = downWt (w * swap p q) i j * upWt w p q := by
-  have hs : ∀ k, (swap p q k < j ↔ k < j) ∧ (i < swap p q k ↔ i < k) ∧
-      (j < swap p q k ↔ j < k) := by
-    intro k
-    refine ⟨?_, ?_, ?_⟩
-    · have := swap_lt_swap_iff hq (a := k) (b := j) (fun h => hjq h.2) (fun h => hjp h.2)
-      rwa [swap_apply_of_ne_of_ne hjp hjq] at this
-    · have := swap_lt_swap_iff hq (a := i) (b := swap p q k) (fun h => hip h.1)
-        (fun h => hiq h.1)
-      rw [swap_apply_of_ne_of_ne hip hiq, swap_apply_self] at this
-      exact this.symm
-    · have := swap_lt_swap_iff hq (a := j) (b := swap p q k) (fun h => hjp h.1)
-        (fun h => hjq h.1)
-      rw [swap_apply_of_ne_of_ne hjp hjq, swap_apply_self] at this
-      exact this.symm
-  unfold upWt downWt
-  simp only [Perm.mul_apply, swap_apply_of_ne_of_ne hip.symm hjp.symm,
-    swap_apply_of_ne_of_ne hiq.symm hjq.symm, swap_apply_of_ne_of_ne hip hiq,
-    swap_apply_of_ne_of_ne hjp hjq]
-  refine ite_mul_ite_eq _ _ _ ?_ ?_
-  · have hforall : (∀ k, i < k → k < j → ¬(w j < w (swap p q k) ∧ w (swap p q k) < w i)) ↔
-        (∀ k, i < k → k < j → ¬(w j < w k ∧ w k < w i)) := by
-      constructor
-      · intro h k hik hkj
-        have := h (swap p q k) ((hs k).2.1.2 hik) ((hs k).1.2 hkj)
-        rwa [swap_apply_self] at this
-      · intro h k hik hkj
-        exact h (swap p q k) ((hs k).2.1.2 hik) ((hs k).1.2 hkj)
-    rw [hforall]
-    tauto
-  · intro _
-    have e1 := card_filter_equiv (swap p q) (fun x => j < swap p q x ∧ w j < w x ∧ w x < w i)
-    simp only [swap_apply_self] at e1
-    have hc : #{k | j < k ∧ w j < w k ∧ w k < w i} =
-        #{x | j < swap p q x ∧ w j < w x ∧ w x < w i} := by
-      congr 1
-      apply filter_congr
-      intro x _
-      rw [(hs x).2.2]
-    rw [e1, hc]
-
 /-- For positions `p < q`, the transposition `swap p q` fixes every position `k > q`. -/
 private lemma swap_apply_of_lt_of_lt {p q k : Fin n} (hpq : p < q) (hqk : q < k) :
     swap p q k = k :=
@@ -265,171 +221,61 @@ private lemma filter_gt_swap {p q : Fin n} (hpq : p < q) {t : Fin n} (hqt : q �
   · rw [swap_apply_of_lt_of_lt hpq (hqt.trans_lt htk)]
   · simp [htk]
 
-/-- Case `i = p`: the transposition `swap p j` with `q < j`. -/
-private lemma case_left_left (w : Perm (Fin n)) {p q j : Fin n} (hq : (q : ℕ) = p + 1)
-    (hqj : q < j) :
-    upWt (w * swap p j) p q * downWt w p j = downWt (w * swap p q) q j * upWt w p q := by
-  have hpq : p ≠ q := fun h => by rw [h] at hq; omega
-  have hlt : p < q := by rw [Fin.lt_def]; omega
-  have hpj : p < j := hlt.trans hqj
-  have hjp : j ≠ p := ne_of_gt hpj
-  have hjq : j ≠ q := ne_of_gt hqj
+/-- Let `q = p + 1` and `i < j` with `(i, j) ≠ (p, q)`. The path from `w` that applies `swap i j`
+and then `swap p q` has the same weight as the path that applies `swap p q` first and then the
+transposition of `swap p q i` and `swap p q j`. -/
+private lemma path_weight_eq (w : Perm (Fin n)) {p q i j : Fin n} (hq : (q : ℕ) = p + 1)
+    (hij : i < j) (hne : ¬ (i = p ∧ j = q)) :
+    upWt (w * swap i j) p q * downWt w i j =
+      downWt (w * swap p q) (swap p q i) (swap p q j) * upWt w p q := by
+  have hs := (swap_lt_swap_iff hq hne (fun h => by rw [h.1, h.2, Fin.lt_def] at hij; omega)).2 hij
+  -- If the guards of either path hold, then so do both conditions on the adjacent positions, and
+  -- `swap p q` keeps the order of `i` and `j` with every `k` holding a value between theirs.
+  have key : w j < w i → (w (swap i j p) < w (swap i j q) ∧
+        ∀ k, i < k → k < j → ¬(w j < w k ∧ w k < w i)) ∨
+      (w p < w q ∧
+        ∀ k, swap p q i < swap p q k → swap p q k < swap p q j → ¬(w j < w k ∧ w k < w i)) →
+      (w (swap i j p) < w (swap i j q) ∧ w p < w q) ∧
+      ∀ k, w j < w k ∧ w k < w i → (swap p q i < swap p q k ↔ i < k) ∧
+        (swap p q k < swap p q j ↔ k < j) ∧ (swap p q j < swap p q k ↔ j < k) := by
+    intro hw h
+    have h' := h.imp (fun h => And.intro h.1 (And.intro (h.2 p) (h.2 q)))
+      (fun h => And.intro h.1 (And.intro (h.2 p) (h.2 q)))
+    clear h
+    have hpq := w.injective.eq_iff (a := p) (b := q)
+    have hiq := w.injective.eq_iff (a := i) (b := q)
+    have hpj := w.injective.eq_iff (a := p) (b := j)
+    have : (w (swap i j p) < w (swap i j q) ∧ w p < w q) ∧
+        ((i = p ∨ j = p) → ¬(w j < w q ∧ w q < w i)) ∧
+        ((i = q ∨ j = q) → ¬(w j < w p ∧ w p < w i)) := by
+      simp only [swap_apply_def] at hs h' ⊢
+      grind (splits := 20)
+    exact ⟨this.1, fun k hk => ⟨
+      swap_lt_swap_iff hq (fun h => this.2.1 (.inl h.1) (h.2 ▸ hk))
+        (fun h => this.2.2 (.inl h.1) (h.2 ▸ hk)),
+      swap_lt_swap_iff hq (fun h => this.2.2 (.inr h.2) (h.1 ▸ hk))
+        (fun h => this.2.1 (.inr h.2) (h.1 ▸ hk)),
+      swap_lt_swap_iff hq (fun h => this.2.1 (.inr h.1) (h.2 ▸ hk))
+        (fun h => this.2.2 (.inr h.1) (h.2 ▸ hk))⟩⟩
+  have hE := (swap p q).forall_congr_right (q := fun k => swap p q i < k →
+    k < swap p q j → ¬(w j < w (swap p q k) ∧ w (swap p q k) < w i))
+  have hC := card_filter_equiv (swap p q) fun k =>
+    swap p q j < k ∧ w j < w (swap p q k) ∧ w (swap p q k) < w i
   unfold upWt downWt
-  simp only [Perm.mul_apply, swap_apply_left, swap_apply_right,
-    swap_apply_of_ne_of_ne hpq.symm hjq.symm, swap_apply_of_ne_of_ne hjp hjq]
-  refine ite_mul_ite_eq _ _ _ ?_ ?_
-  · constructor
-    · rintro ⟨⟨_, hjq'⟩, _, hjp', hC⟩
-      have hpq' : w p < w q := by
-        rcases lt_trichotomy (w p) (w q) with h | h | h
-        · exact h
-        · exact absurd (w.injective h) hpq
-        · exact absurd ⟨hjq', h⟩ (hC q hlt hqj)
-      refine ⟨⟨hqj, hjp', fun k hqk hkj => ?_⟩, hq, hpq'⟩
-      rw [swap_apply_of_lt_of_lt hlt hqk]
-      exact hC k (hlt.trans hqk) hkj
-    · rintro ⟨⟨_, hjp', hC⟩, _, hpq'⟩
-      refine ⟨⟨hq, hjp'.trans hpq'⟩, hpj, hjp', fun k hpk hkj => ?_⟩
-      rcases eq_or_ne k q with rfl | hkq
-      · exact fun h => absurd h.2 (not_lt.2 hpq'.le)
-      · have hqk : q < k := by
-          rw [Fin.lt_def] at hpk ⊢; have := Fin.val_ne_of_ne hkq; omega
-        have := hC k hqk hkj
-        rwa [swap_apply_of_lt_of_lt hlt hqk] at this
-  · intro _
-    rw [filter_gt_swap hlt hqj.le fun x => w j < w x ∧ w x < w p]
-
-/-- Case `i = q`: the transposition `swap q j` with `q < j`. -/
-private lemma case_right_left (w : Perm (Fin n)) {p q j : Fin n} (hq : (q : ℕ) = p + 1)
-    (hqj : q < j) :
-    upWt (w * swap q j) p q * downWt w q j = downWt (w * swap p q) p j * upWt w p q := by
-  have hpq : p ≠ q := fun h => by rw [h] at hq; omega
-  have hlt : p < q := by rw [Fin.lt_def]; omega
-  have hpj : p < j := hlt.trans hqj
-  have hjp : j ≠ p := ne_of_gt hpj
-  have hjq : j ≠ q := ne_of_gt hqj
-  unfold upWt downWt
-  simp only [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hpq hjp.symm,
-    swap_apply_of_ne_of_ne hjp hjq]
-  refine ite_mul_ite_eq _ _ _ ?_ ?_
-  · constructor
-    · rintro ⟨⟨_, hpj'⟩, _, hjq', hC⟩
-      refine ⟨⟨hpj, hjq', fun k hpk hkj => ?_⟩, hq, hpj'.trans hjq'⟩
-      rcases eq_or_ne k q with rfl | hkq
-      · rw [swap_apply_right]; exact fun h => absurd h.1 (not_lt.2 hpj'.le)
-      · have hqk : q < k := by
-          rw [Fin.lt_def] at hpk ⊢; have := Fin.val_ne_of_ne hkq; omega
-        rw [swap_apply_of_lt_of_lt hlt hqk]; exact hC k hqk hkj
-    · rintro ⟨⟨_, hjq', hC⟩, _, hpq'⟩
-      have hpj' : w p < w j := by
-        have := hC q hlt hqj
-        rw [swap_apply_right] at this
-        rcases lt_trichotomy (w p) (w j) with h | h | h
-        · exact h
-        · exact absurd (w.injective h) hjp.symm
-        · exact absurd ⟨h, hpq'⟩ this
-      refine ⟨⟨hq, hpj'⟩, hqj, hjq', fun k hqk hkj => ?_⟩
-      have := hC k (hlt.trans hqk) hkj
-      rwa [swap_apply_of_lt_of_lt hlt hqk] at this
-  · intro _
-    rw [filter_gt_swap hlt hqj.le fun x => w j < w x ∧ w x < w q]
-
-/-- Case `j = p`: the transposition `swap i p` with `i < p`. -/
-private lemma case_left_right (w : Perm (Fin n)) {p q i : Fin n} (hq : (q : ℕ) = p + 1)
-    (hip : i < p) :
-    upWt (w * swap i p) p q * downWt w i p = downWt (w * swap p q) i q * upWt w p q := by
-  have hpq : p ≠ q := fun h => by rw [h] at hq; omega
-  have hlt : p < q := by rw [Fin.lt_def]; omega
-  have hiq' : i < q := hip.trans hlt
-  have hi_p : i ≠ p := ne_of_lt hip
-  have hi_q : i ≠ q := ne_of_lt hiq'
-  have hsk : ∀ k, k < p → swap p q k = k := fun k hk =>
-    swap_apply_of_ne_of_ne (ne_of_lt hk) (ne_of_lt (hk.trans hlt))
-  unfold upWt downWt
-  simp only [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne hi_q.symm hpq.symm,
-    swap_apply_of_ne_of_ne hi_p hi_q]
-  refine ite_mul_ite_eq _ _ _ ?_ ?_
-  · constructor
-    · rintro ⟨⟨_, hiq_w⟩, _, hpi_w, hC⟩
-      refine ⟨⟨hiq', hpi_w, fun k hik hkq => ?_⟩, hq, hpi_w.trans hiq_w⟩
-      rcases eq_or_ne k p with rfl | hkp
-      · rw [swap_apply_left]; exact fun h => absurd h.2 (not_lt.2 hiq_w.le)
-      · have hkp' : k < p := by
-          rw [Fin.lt_def] at hkq ⊢; have := Fin.val_ne_of_ne hkp; omega
-        rw [hsk k hkp']; exact hC k hik hkp'
-    · rintro ⟨⟨_, hpi_w, hC⟩, _, hpq_w⟩
-      have hiq_w : w i < w q := by
-        have := hC p hip hlt
-        rw [swap_apply_left] at this
-        rcases lt_trichotomy (w i) (w q) with h | h | h
-        · exact h
-        · exact absurd (w.injective h) hi_q
-        · exact absurd ⟨hpq_w, h⟩ this
-      refine ⟨⟨hq, hiq_w⟩, hip, hpi_w, fun k hik hkp => ?_⟩
-      have := hC k hik (hkp.trans hlt)
-      rwa [hsk k hkp] at this
-  · rintro ⟨⟨_, hiq_w⟩, _⟩
-    have : (univ.filter fun k => p < k ∧ w p < w k ∧ w k < w i) =
-        univ.filter fun k => q < k ∧ w p < w (swap p q k) ∧ w (swap p q k) < w i := by
-      apply filter_congr; intro k _
-      rcases eq_or_ne k q with rfl | hkq
-      · simp only [lt_irrefl, false_and, iff_false]
-        exact fun h => absurd h.2.2 (not_lt.2 hiq_w.le)
-      · by_cases hqk : q < k
-        · rw [swap_apply_of_lt_of_lt hlt hqk]; simp [hlt.trans hqk, hqk]
-        · have : ¬ p < k := by
-            rw [Fin.lt_def] at hqk ⊢; have := Fin.val_ne_of_ne hkq; omega
-          simp [this, hqk]
-    rw [this]
-
-/-- Case `j = q`: the transposition `swap i q` with `i < p`. -/
-private lemma case_right_right (w : Perm (Fin n)) {p q i : Fin n} (hq : (q : ℕ) = p + 1)
-    (hip : i < p) :
-    upWt (w * swap i q) p q * downWt w i q = downWt (w * swap p q) i p * upWt w p q := by
-  have hpq : p ≠ q := fun h => by rw [h] at hq; omega
-  have hlt : p < q := by rw [Fin.lt_def]; omega
-  have hiq' : i < q := hip.trans hlt
-  have hi_p : i ≠ p := ne_of_lt hip
-  have hi_q : i ≠ q := ne_of_lt hiq'
-  have hsk : ∀ k, k < p → swap p q k = k := fun k hk =>
-    swap_apply_of_ne_of_ne (ne_of_lt hk) (ne_of_lt (hk.trans hlt))
-  have hpq_of : (∀ k, i < k → k < q → ¬(w q < w k ∧ w k < w i)) → w p < w i → w p < w q := by
-    intro hC hpi_w
-    have := hC p hip hlt
-    rcases lt_trichotomy (w p) (w q) with h | h | h
-    · exact h
-    · exact absurd (w.injective h) hpq
-    · exact absurd ⟨h, hpi_w⟩ this
-  unfold upWt downWt
-  simp only [Perm.mul_apply, swap_apply_left, swap_apply_right,
-    swap_apply_of_ne_of_ne hi_p.symm hpq, swap_apply_of_ne_of_ne hi_p hi_q]
-  refine ite_mul_ite_eq _ _ _ ?_ ?_
-  · constructor
-    · rintro ⟨⟨_, hpi_w⟩, _, hqi_w, hC⟩
-      refine ⟨⟨hip, hqi_w, fun k hik hkp => ?_⟩, hq, hpq_of hC hpi_w⟩
-      rw [hsk k hkp]; exact hC k hik (hkp.trans hlt)
-    · rintro ⟨⟨_, hqi_w, hC⟩, _, hpq_w⟩
-      refine ⟨⟨hq, hpq_w.trans hqi_w⟩, hiq', hqi_w, fun k hik hkq => ?_⟩
-      rcases eq_or_ne k p with rfl | hkp
-      · exact fun h => absurd h.1 (not_lt.2 hpq_w.le)
-      · have hkp' : k < p := by
-          rw [Fin.lt_def] at hkq ⊢; have := Fin.val_ne_of_ne hkp; omega
-        have := hC k hik hkp'
-        rwa [hsk k hkp'] at this
-  · rintro ⟨⟨_, hpi_w⟩, _, _, hC⟩
-    have hpq_w := hpq_of hC hpi_w
-    have : (univ.filter fun k => q < k ∧ w q < w k ∧ w k < w i) =
-        univ.filter fun k => p < k ∧ w q < w (swap p q k) ∧ w (swap p q k) < w i := by
-      apply filter_congr; intro k _
-      rcases eq_or_ne k q with rfl | hkq
-      · rw [swap_apply_right]; simp only [lt_irrefl, false_and, false_iff]
-        exact fun h => absurd h.2.1 (not_lt.2 hpq_w.le)
-      · by_cases hqk : q < k
-        · rw [swap_apply_of_lt_of_lt hlt hqk]; simp [hlt.trans hqk, hqk]
-        · have : ¬ p < k := by
-            rw [Fin.lt_def] at hqk ⊢; have := Fin.val_ne_of_ne hkq; omega
-          simp [this, hqk]
-    rw [this]
+  simp only [Perm.mul_apply, swap_apply_self] at hE hC ⊢
+  refine ite_mul_ite_eq _ _ _ ?_ fun h => ?_
+  · rw [← hE]
+    constructor
+    · rintro ⟨⟨_, hU⟩, _, hw, hB⟩
+      obtain ⟨⟨_, hU'⟩, hk⟩ := key hw (.inl ⟨hU, hB⟩)
+      exact ⟨⟨hs, hw, fun k h₁ h₂ hb => hB k ((hk k hb).1.1 h₁) ((hk k hb).2.1.1 h₂) hb⟩, hq, hU'⟩
+    · rintro ⟨⟨_, hw, hB⟩, _, hU⟩
+      obtain ⟨⟨hU', _⟩, hk⟩ := key hw (.inr ⟨hU, hB⟩)
+      exact ⟨⟨hq, hU'⟩, hij, hw, fun k h₁ h₂ hb => hB k ((hk k hb).1.2 h₁) ((hk k hb).2.1.2 h₂) hb⟩
+  · rw [← hC]
+    congr 3
+    exact congrArg card (filter_congr fun k _ => and_congr_left fun hb =>
+      ((key h.2.2.1 (.inl ⟨h.1.2, h.2.2.2⟩)).2 k hb).2.2.symm)
 
 /-- **Local cancellation.** The two length-two paths through a weak cover and a Bruhat cover
 have the same weight, except along the adjacent transposition itself. -/
@@ -457,25 +303,7 @@ private lemma local_eq (w : Perm (Fin n)) (i j p q : Fin n) :
   swap
   · have : ¬ (swap p q i < swap p q j) := by rwa [swap_lt_swap_iff hq hij hji]
     simp [downWt, hij', this]
-  rcases eq_or_ne i p with rfl | hip
-  · have hjq : j ≠ q := fun h => hij ⟨rfl, h⟩
-    have hqj : q < j := by
-      rw [Fin.lt_def] at hij' ⊢; have := Fin.val_ne_of_ne hjq; omega
-    rw [swap_apply_left, swap_apply_of_lt_of_lt hlt hqj]
-    exact case_left_left w hq hqj
-  rcases eq_or_ne i q with rfl | hiq
-  · rw [swap_apply_right, swap_apply_of_lt_of_lt hlt hij']
-    exact case_right_left w hq hij'
-  rcases eq_or_ne j p with rfl | hjp
-  · rw [swap_apply_of_ne_of_ne hip hiq, swap_apply_left]
-    exact case_left_right w hq hij'
-  rcases eq_or_ne j q with rfl | hjq
-  · have hip' : i < p := by
-      rw [Fin.lt_def] at hij' ⊢; have := Fin.val_ne_of_ne hip; omega
-    rw [swap_apply_of_ne_of_ne hip hiq, swap_apply_right]
-    exact case_right_right w hq hip'
-  rw [swap_apply_of_ne_of_ne hip hiq, swap_apply_of_ne_of_ne hjp hjq]
-  exact case_disjoint w hq hip hiq hjp hjq
+  exact path_weight_eq w hq hij' hij
 
 
 /-! ### The operators and their commutator -/
