@@ -301,14 +301,17 @@ private lemma energy_apply (k : V → V → ℝ) (w u z : V → ℝ) {I : Finset
     sum_insert hm.2.2.1, sum_subtype I (fun j => Iff.rfl) (fun j => current _ u j * z j)]
 
 omit [DecidableEq V] in
+private lemma energy_cross (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (f g : V → ℝ) :
+    2 * energy c f g = ∑ i, ∑ j, c i j * (f i - f j) * (g i - g j) := by
+  simp only [two_mul, energy, current, sum_mul]
+  conv => lhs; rhs; rw [sum_comm]
+  simp only [← sum_add_distrib]
+  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hs j i]; ring
+
+omit [DecidableEq V] in
 private lemma total_current (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (u : V → ℝ) :
     energy c u (fun _ => 1) = 0 := by
-  simp only [energy, current, mul_one]
-  have h : (∑ i, ∑ j, c i j * (u i - u j)) = -(∑ i, ∑ j, c i j * (u i - u j)) := by
-    conv => lhs; rw [sum_comm]
-    simp only [← sum_neg_distrib]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hs j i]; ring
-  linarith
+  simpa using energy_cross c hs u (fun _ => 1)
 
 private lemma drive_potential {k : V → V → ℝ} {I : Finset V} {a b : V} {w : V → ℝ}
     (hm : IsTwoPortModule k I a b) (hdiag : ∀ i, k i i = 0)
@@ -513,13 +516,9 @@ private lemma network (k : V → V → ℝ) (w : V → ℝ) (I : Finset V) (a b 
 omit [DecidableEq V] in
 private lemma symmetric_energy (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (u v : V → ℝ) :
     energy c u v = energy c v u := by
-  have aux (f g : V → ℝ) : energy c f g =
-      (∑ i, ∑ j, c i j * f i * g i) - ∑ i, ∑ j, c i j * f j * g i := by
-    simp [energy, current, mul_sub, sub_mul, sum_sub_distrib, sum_mul]
-  rw [aux, aux, sum_comm (f := fun i j => c i j * u j * v i)]
-  congr 1
-  · exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  · exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hs j i]; ring
+  apply mul_left_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0)
+  rw [energy_cross c hs, energy_cross c hs]
+  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => mul_right_comm _ _ _
 
 omit [DecidableEq V] in
 private lemma pair_response {c : V → V → ℝ} {u v z : V → ℝ} {a b x y : V} {Y : ℝ}
@@ -542,15 +541,30 @@ private lemma energy_combo (c : V → V → ℝ) (u v z : V → ℝ) (A B : ℝ)
 omit [DecidableEq V] in
 private lemma energy_nn (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (hn : ∀ i j, 0 ≤ c i j)
     (u : V → ℝ) : 0 ≤ energy c u u := by
-  have h : 2 * energy c u u = ∑ i, ∑ j, c i j * (u i - u j) ^ 2 := by
-    simp only [two_mul, energy, current, sum_mul]
-    conv => lhs; rhs; rw [sum_comm]
-    simp only [← sum_add_distrib]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hs j i]; ring
-  have h' : 0 ≤ 2 * energy c u u := by
-    rw [h]
-    exact sum_nonneg fun i _ => sum_nonneg fun j _ => mul_nonneg (hn i j) (sq_nonneg _)
-  linarith
+  apply nonneg_of_mul_nonneg_right _ (two_pos : (0 : ℝ) < 2)
+  rw [energy_cross c hs]
+  simp_rw [mul_assoc]
+  exact sum_nonneg fun i _ => sum_nonneg fun j _ => mul_nonneg (hn i j) (mul_self_nonneg _)
+
+omit [DecidableEq V] in
+private lemma higher_neighbor {c : V → V → ℝ} {m : V → ℝ} {i : V} (hn : ∀ j, 0 ≤ c i j)
+    (h : current c m i < 0 ∨ current c m i ≤ 0 ∧ ∃ j, 0 < c i j ∧ m j < m i) :
+    ∃ j, 0 < c i j ∧ m i < m j := by
+  by_contra! hf
+  have hnn (j : V) : 0 ≤ c i j * (m i - m j) := by
+    rcases (hn j).eq_or_lt with he | he
+    · simp [← he]
+    · exact mul_nonneg he.le (sub_nonneg.mpr (hf j he))
+  rcases h with h | ⟨h, j, hj, hj'⟩
+  · exact h.not_ge (sum_nonneg fun j _ => hnn j)
+  · exact h.not_gt (sum_pos' (fun j _ => hnn j) ⟨j, mem_univ _, mul_pos hj (sub_pos.mpr hj')⟩)
+
+omit [DecidableEq V] in
+private lemma fewer_above {u : V → ℝ} {i k : V} (hik : u i < u k) :
+    (univ.filter fun l => u k < u l).card < (univ.filter fun l => u i < u l).card := by
+  apply card_lt_card
+  refine (ssubset_iff_of_subset ?_).mpr ⟨k, by simp [hik], by simp⟩
+  exact fun _ hl => mem_filter.mpr ⟨mem_univ _, hik.trans (mem_filter.mp hl).2⟩
 
 omit [DecidableEq V] in
 private lemma rising_path (G : SimpleGraph V) (c : V → V → ℝ) (u : V → ℝ) (a b : V)
@@ -562,15 +576,8 @@ private lemma rising_path (G : SimpleGraph V) (c : V → V → ℝ) (u : V → �
       p.IsPath ∧ e ∉ p.edges ∧ ∀ l ∈ p.support, u i ≤ u l := by
   by_cases h : i = a ∨ i = b
   · exact ⟨i, h, .nil, .nil, by simp, by simp⟩
-  obtain ⟨k, hk, hik⟩ : ∃ k, 0 < c i k ∧ u i < u k := by
-    by_contra! h'
-    have hp : 0 < current c u i := by
-      apply sum_pos' _ ⟨j, mem_univ _, mul_pos hij (sub_pos.mpr hu)⟩
-      intro k _
-      rcases (hn i k).eq_or_lt with he | he
-      · rw [← he, zero_mul]
-      · exact mul_nonneg he.le (sub_nonneg.mpr (h' k he))
-    exact hp.ne' (hz i (mt Or.inl h) (mt Or.inr h))
+  obtain ⟨k, hk, hik⟩ := higher_neighbor (m := u) (hn i)
+    (.inr ⟨(hz i (mt Or.inl h) (mt Or.inr h)).le, j, hij, hu⟩)
   have hki : 0 < c k i := by rwa [hs k i]
   obtain ⟨t, ht, p, hp, he, ht'⟩ := rising_path G c u a b e hs hn hg hz k i hki hik
   have hi : i ∉ p.support := fun hmem => hik.not_ge (ht' i hmem)
@@ -581,12 +588,7 @@ private lemma rising_path (G : SimpleGraph V) (c : V → V → ℝ) (u : V → �
     · exact le_rfl
     · exact hik.le.trans (ht' l hl)
 termination_by (univ.filter fun k => u i < u k).card
-decreasing_by
-  apply card_lt_card
-  have sub : (univ.filter fun l => u k < u l) ⊆ univ.filter fun l => u i < u l := by
-    intro l hl
-    exact mem_filter.mpr ⟨mem_univ _, hik.trans (mem_filter.mp hl).2⟩
-  exact (ssubset_iff_of_subset sub).mpr ⟨k, by simp [hik], by simp⟩
+decreasing_by exact fewer_above hik
 
 omit [DecidableEq V] in
 private lemma active_path (G : SimpleGraph V) (c : V → V → ℝ) (u : V → ℝ) (a b : V)
@@ -608,12 +610,8 @@ private lemma active_path (G : SimpleGraph V) (c : V → V → ℝ) (u : V → �
     exact disj _ p.end_mem_support q.end_mem_support
   let w := p.reverse.append (.cons (hg i j hij).1 q)
   have hw : w.IsPath := by
-    rw [SimpleGraph.Walk.isPath_def, SimpleGraph.Walk.support_append,
-      SimpleGraph.Walk.support_cons, List.tail_cons, List.nodup_append]
-    refine ⟨hp.reverse.support_nodup, hq.support_nodup, ?_⟩
-    intro l hl m hm h
-    subst m
-    exact disj l (by simpa using hl) hm
+    refine (SimpleGraph.Walk.isPath_append _ _).mpr ⟨hp.reverse, by simpa using hq, ?_⟩
+    exact fun l hl hm => disj l (by simpa using hl) hm
   have hw' : s(i, j) ∈ w.edges ∧ e ∉ w.edges := by simp [w, hpe, hqe, (hg i j hij).2.symm]
   rcases ht with rfl | rfl <;> rcases ht' with rfl | rfl
   · contradiction
@@ -637,14 +635,6 @@ private lemma lane_cons {G : SimpleGraph V} {P : V → Prop} {i j k : V} (h : la
   obtain ⟨p, hp⟩ := h
   refine ⟨.cons ha p, fun l hl => ?_⟩
   exact (List.mem_cons.mp hl).elim (fun he => he.symm ▸ hk) (hp l)
-
-omit [DecidableEq V] in
-private lemma energy_cross (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (f g : V → ℝ) :
-    2 * energy c f g = ∑ i, ∑ j, c i j * (f i - f j) * (g i - g j) := by
-  simp only [two_mul, energy, current, sum_mul]
-  conv => lhs; rhs; rw [sum_comm]
-  simp only [← sum_add_distrib]
-  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hs j i]; ring
 
 omit [DecidableEq V] in
 -- At each level, at least one of the two strict level sets connects its port to the
@@ -716,26 +706,13 @@ private lemma level_paths [Finite V] (G : SimpleGraph V) (w : V → ℝ) (a b x 
   classical
   let U := {t : ℝ | lane G (fun i => t < w i) x b}
   let L := {t : ℝ | lane G (fun i => w i < t) y a}
-  have ho : IsOpen U := by
-    rw [isOpen_iff_mem_nhds]
-    rintro t ⟨p, hp⟩
-    have H : ∀ᶠ d in 𝓝 t, ∀ i : V, i ∈ p.support → d < w i := by
-      rw [eventually_all]
-      intro i
-      by_cases hi : i ∈ p.support
-      · exact (gt_mem_nhds (hp i hi) : ∀ᶠ d in 𝓝 t, d < w i).mono fun _ h' _ => h'
-      · simp [hi]
-    exact H.mono fun _ h' => ⟨p, h'⟩
-  have lo : IsOpen L := by
-    rw [isOpen_iff_mem_nhds]
-    rintro t ⟨p, hp⟩
-    have H : ∀ᶠ d in 𝓝 t, ∀ i : V, i ∈ p.support → w i < d := by
-      rw [eventually_all]
-      intro i
-      by_cases hi : i ∈ p.support
-      · exact (lt_mem_nhds (hp i hi) : ∀ᶠ d in 𝓝 t, w i < d).mono fun _ h' _ => h'
-      · simp [hi]
-    exact H.mono fun _ h' => ⟨p, h'⟩
+  have isOpen_lane (i j : V) (P : ℝ → V → Prop) (hP : ∀ l, IsOpen {t | P t l}) :
+      IsOpen {t | lane G (P t) i j} := by
+    simp only [lane, Set.ofPred_exists, Set.ofPred_forall]
+    exact isOpen_iUnion fun _ => isOpen_iInter_of_finite fun l =>
+      isOpen_iInter_of_finite fun _ => hP l
+  have ho : IsOpen U := isOpen_lane x b (fun t i => t < w i) fun _ => isOpen_Iio
+  have lo : IsOpen L := isOpen_lane y a (fun t i => w i < t) fun _ => isOpen_Ioi
   have h0 := Set.left_mem_Icc.mpr (show (0 : ℝ) ≤ 1 by norm_num)
   have h1 := Set.right_mem_Icc.mpr (show (0 : ℝ) ≤ 1 by norm_num)
   have hu : (0 : ℝ) ∈ U := (h 0 h0).resolve_right (by
@@ -823,15 +800,8 @@ private lemma bigger (G : SimpleGraph V) (c : V → V → ℝ) (m : V → ℝ)
     (hn : ∀ i j, 0 ≤ c i j) (hg : ∀ i j, 0 < c i j ↔ G.Adj i j) (i : V)
     (h : current c m i < 0 ∨ current c m i ≤ 0 ∧ ∃ j, G.Adj i j ∧ m j < m i) :
     ∃ j, G.Adj i j ∧ m i < m j := by
-  by_contra! hf
-  have hnn (j : V) : 0 ≤ c i j * (m i - m j) := by
-    rcases (hn i j).eq_or_lt with he | he
-    · simp [← he]
-    · exact mul_nonneg he.le (sub_nonneg.mpr (hf j ((hg i j).mp he)))
-  rcases h with h | ⟨h, j, hj, hj'⟩
-  · exact h.not_ge (sum_nonneg fun j _ => hnn j)
-  · exact h.not_gt (sum_pos' (fun j _ => hnn j)
-      ⟨j, mem_univ _, mul_pos ((hg i j).mpr hj) (sub_pos.mpr hj')⟩)
+  simp_rw [← hg] at h ⊢
+  exact higher_neighbor (hn i) h
 
 omit [DecidableEq V] in
 private lemma climb (G : SimpleGraph V) (c : V → V → ℝ) (m : V → ℝ)
@@ -844,12 +814,7 @@ private lemma climb (G : SimpleGraph V) (c : V → V → ℝ) (m : V → ℝ)
   obtain ⟨k, hk, hik⟩ := bigger G c m hn hg i (.inr ⟨h i hi e, j, ha, hj⟩)
   exact lane_cons (climb G c m hn hg r h k i (hi.trans hik) hik hk.symm) hk hi
 termination_by (univ.filter fun k => m i < m k).card
-decreasing_by
-  apply card_lt_card
-  have sub : (univ.filter fun l => m k < m l) ⊆ univ.filter fun l => m i < m l := by
-    intro l hl
-    exact mem_filter.mpr ⟨mem_univ _, hik.trans (mem_filter.mp hl).2⟩
-  exact (ssubset_iff_of_subset sub).mpr ⟨k, by simp [hik], by simp⟩
+decreasing_by exact fewer_above hik
 
 private lemma terminal (G : SimpleGraph V) (c : V → V → ℝ) (m : V → ℝ)
     (hn : ∀ i j, 0 ≤ c i j) (hg : ∀ i j, 0 < c i j ↔ G.Adj i j) (r s : V)
@@ -928,10 +893,9 @@ private lemma bridge {G : SimpleGraph V} {x b i j r s : V} {p : G.Walk x b}
     · exact .inl h
     · exact (hv z h).imp_left fun (e : z = j) => e.symm ▸ d.end_mem_support
   refine ⟨A.append (.cons hf B.reverse), ?_, by simp, ?_⟩
-  · rw [Walk.isPath_def, Walk.support_append, Walk.support_cons, List.tail_cons, List.nodup_append]
-    refine ⟨(a.append u).bypass_isPath.support_nodup,
-      (d.append v).bypass_isPath.reverse.support_nodup, ?_⟩
-    rintro z hz _ ht rfl
+  · refine (Walk.isPath_append _ _).mpr ⟨(a.append u).bypass_isPath,
+      by simpa using (d.append v).bypass_isPath.reverse, ?_⟩
+    intro z hz ht
     rcases hA z hz with h | h <;> rcases hB z ht with h' | h'
     · exact hdis z h h'
     · exact h'.ne (hm z (ha h))
@@ -965,9 +929,8 @@ private lemma serial_of_detour {G : SimpleGraph V} {a b x y r s : V}
     IsSerial G a b s(x, y) s(r, s) := by
   obtain ⟨l, hl, hf, ht⟩ := h
   refine ⟨q.reverse.append (.cons he.symm l), ?_, ?_, ?_⟩
-  · rw [Walk.isPath_def, Walk.support_append, Walk.support_cons, List.tail_cons, List.nodup_append]
-    refine ⟨hq.reverse.support_nodup, hl.support_nodup, ?_⟩
-    rintro z hz _ hz' rfl
+  · refine (Walk.isPath_append _ _).mpr ⟨hq.reverse, by simpa using hl, ?_⟩
+    intro z hz hz'
     have hzq : z ∈ q.support := by simpa using hz
     exact hd z (ht z hz' (hm z hzq)) hzq
   · simp [Sym2.eq_swap (a := x) (b := y)]
