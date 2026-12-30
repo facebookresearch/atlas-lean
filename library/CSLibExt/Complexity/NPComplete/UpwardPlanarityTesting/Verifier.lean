@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.UpwardPlanarityTesting.LowerLinks
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Digraph.Distance
 
 /-!
@@ -181,33 +181,26 @@ private noncomputable def budget : Polynomial ℕ :=
   let faces := m * (m * m) * (C 2 * (C 5 * m + C 2) + 1)
   C 2 * row + 1 + (C 2 * faces + 1 + (m * m + m * m) * (C 2 * row + 1))
 
-private theorem witness_size {i : UpwardPlanarityTestingInstance} {x : List Bool}
-    (hx : bitDecode x = some i) (hk : k ≤ 2 * i.2.length + 3)
+private theorem witness_size {i : UpwardPlanarityTestingInstance} (hk : k ≤ 2 * i.2.length + 3)
     (l : Fin k → ℕ) (lt : ∀ v, l v < i.1 + 3) (F : Fin k → Fin k → Fin k → Prop) :
-    (bitEncode (witness l F)).length ≤ budget.eval x.length := by
-  let m := 2 * x.length + 3
+    (bitEncode (witness l F)).length ≤ budget.eval (bitEncode i).length := by
+  let m := 2 * (bitEncode i).length + 3
   have hm : k ≤ m := by
-    have := decoded_snd_list_length_le hx
+    have := (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
     unfold m
     omega
-  have hn : i.1.size ≤ x.length + 1 := by
-    obtain ⟨a, b, rfl, ha, -⟩ := decoded_pair_parts hx
-    have he : decodeNat a = i.1 := Option.some.inj ha
-    rw [← he, List.length_append, length_delimit]
-    have := MinimumEquivalentDigraph.size_decodeNat_le a
-    omega
   have labels : (bitEncode (List.ofFn l)).length ≤ m * (2 * m + 1) := by
-    refine (list_nat_encode_length_le _ m ?_).trans (Nat.mul_le_mul_right _ (by simpa using hm))
+    refine (PolyRaw.length_encode_list_le _ m ?_).trans (Nat.mul_le_mul_right _ (by simpa using hm))
     intro a ha
     obtain ⟨v, rfl⟩ := List.mem_ofFn.mp ha
-    apply Nat.size_le.mpr
-    have hb := Nat.lt_size_self i.1
-    have hp : 2 ^ (i.1.size + 2) ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) (by unfold m; omega)
-    rw [pow_add] at hp
-    have := lt v
+    refine (PolyRaw.length_encode_nat_mono (lt v).le).trans
+      ((PolyRaw.length_encode_add_le i.1 3).trans ?_)
+    change (bitEncode i.1).length + 2 + 1 ≤ m
+    have := PolyRaw.length_encode_fst_le i
+    unfold m
     omega
   have faces : (bitEncode (triples F)).length ≤ m * (m * m) * (2 * (5 * m + 2) + 1) := by
-    refine (MinimumEquivalentDigraph.length_encode_list_le _ (5 * m + 2) ?_).trans
+    refine (PolyRaw.length_encode_list_le _ (5 * m + 2) ?_).trans
       (Nat.mul_le_mul_right _ ?_)
     · intro a ha
       obtain ⟨⟨u, v, w⟩, -, rfl⟩ := List.mem_map.mp ha
@@ -227,7 +220,7 @@ private theorem witness_size {i : UpwardPlanarityTestingInstance} {x : List Bool
   obtain ⟨n₂, h₂⟩ := distances_size (lowerStep F) hm
   have rows : (bitEncode (distances F ++ distances (lowerStep F))).length ≤
       (m * m + m * m) * (2 * (m * (2 * m + 1)) + 1) := by
-    refine (MinimumEquivalentDigraph.length_encode_list_le _ (m * (2 * m + 1)) ?_).trans
+    refine (PolyRaw.length_encode_list_le _ (m * (2 * m + 1)) ?_).trans
       (Nat.mul_le_mul_right _ (by rw [List.length_append]; exact Nat.add_le_add n₁ n₂))
     intro d hd
     exact (List.mem_append.mp hd).elim (h₁ d) (h₂ d)
@@ -239,166 +232,58 @@ private theorem witness_size {i : UpwardPlanarityTestingInstance} {x : List Bool
 
 /-! ## Polynomial-time tests on decoded data -/
 
-section
+attribute [local fun_prop] PolyRaw.le
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-/-- A predicate with a raw polynomial-time Boolean test. -/
-private def Fast (P : α → Prop) := ∃ f : α → Bool, PolyRaw f ∧ ∀ a, f a = true ↔ P a
-
-variable {P Q : α → Prop}
-
-private theorem Fast.congr (h : Fast P) (e : ∀ a, P a ↔ Q a) : Fast Q :=
-  (show P = Q from funext fun a => propext (e a)) ▸ h
-
-private theorem Fast.and (hp : Fast P) (hq : Fast Q) : Fast fun a => P a ∧ Q a := by
-  obtain ⟨f, hf, ef⟩ := hp
-  obtain ⟨g, hg, eg⟩ := hq
-  exact ⟨_, PolyRaw.boolOp Bool.and hf hg, fun a => by simp [ef, eg]⟩
-
-private theorem Fast.not (hp : Fast P) : Fast fun a => ¬ P a := by
-  obtain ⟨f, hf, ef⟩ := hp
-  exact ⟨_, PolyRaw.boolOp (fun b _ => !b) hf hf, fun a => by simp [← ef]⟩
-
-private theorem Fast.imp (hp : Fast P) (hq : Fast Q) : Fast fun a => P a → Q a :=
-  (hp.and hq.not).not.congr fun a => by simp
-
-private theorem Fast.or (hp : Fast P) (hq : Fast Q) : Fast fun a => P a ∨ Q a :=
-  (hp.not.imp hq).congr fun a => by tauto
-
-private theorem Fast.eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Fast fun a => f a = g a :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natEq, fun _ => decide_eq_true_iff⟩
-
-private theorem Fast.lt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Fast fun a => f a < g a :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natLt, fun _ => decide_eq_true_iff⟩
-
-/-- `PolyRaw.listFlatMap` can list a bit for every failed test. -/
-private theorem Fast.all {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Fast fun q : α × β => p q.1 q.2) : Fast fun a => ∀ b ∈ l a, p a b := by
-  obtain ⟨f, hf, ef⟩ := hp
-  have bad := PolyRaw.listFlatMap (f := fun a b => if f (a, b) then [] else [true]) hl
-    (hf.ite PolyRaw.nil (PolyRaw.const [true]))
-  refine (Fast.eq (bad.comp PolyRaw.length) (PolyRaw.const 0)).congr fun a => ?_
-  rw [List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp [ef]
-
-private theorem Fast.ex {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Fast fun q : α × β => p q.1 q.2) : Fast fun a => ∃ b ∈ l a, p a b :=
-  (Fast.all (p := fun a b => ¬p a b) hl hp.not).not.congr fun a => by simp
-
-private theorem Fast.allPos {l : α → List ℕ} {p : α → ℕ → Prop} (hl : PolyRaw l)
-    (hp : Fast fun q : α × ℕ => p q.1 q.2) : Fast fun a => ∀ b < (l a).length, p a b :=
-  (Fast.all (p := p) (hl.comp PolyRaw.rangeLength) hp).congr fun _ => by simp
-
-private theorem Fast.exPos {l : α → List ℕ} {p : α → ℕ → Prop} (hl : PolyRaw l)
-    (hp : Fast fun q : α × ℕ => p q.1 q.2) : Fast fun a => ∃ b < (l a).length, p a b :=
-  (Fast.ex (p := p) (hl.comp PolyRaw.rangeLength) hp).congr fun _ => by simp
-
-private theorem Fast.nodup {l : α → List (ℕ × ℕ)} (hl : PolyRaw l) :
-    Fast fun a => (l a).Nodup := by
-  obtain ⟨test, ht, et⟩ := MinimumEquivalentDigraph.exists_polyNodupPairs
-  have raw : PolyRaw (fun es : List (ℕ × ℕ) => test (bitEncode es)) :=
-    ⟨_, polyBit ht, fun _ => rfl⟩
-  exact ⟨_, hl.comp raw, fun a => et _ _ (bitDecode_bitEncode (l a))⟩
-
-private theorem rawFst {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).1 :=
-  h.comp PolyRaw.fst
-
-private theorem rawSnd {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).2 :=
-  h.comp PolyRaw.snd
-
-private theorem rawLength {f : α → List β} (h : PolyRaw f) : PolyRaw fun a => (f a).length :=
-  h.comp PolyRaw.length
-
-private theorem rawBound {l : α → List β} (h : PolyRaw l) :
-    PolyRaw fun a => 2 * (l a).length + 3 :=
-  ((h.append h).comp PolyRaw.length |>.comp PolyRaw.succ |>.comp PolyRaw.succ
-    |>.comp PolyRaw.succ).congr fun _ => by simp [two_mul, Nat.add_assoc]
-
-private theorem rawPlusThree {f : α → ℕ} (h : PolyRaw f) : PolyRaw fun a => f a + 3 :=
-  ((h.comp PolyRaw.succ).comp PolyRaw.succ).comp PolyRaw.succ
-
-private theorem rawEntry {l : α → List ℕ} {f : α → ℕ} (hl : PolyRaw l) (hf : PolyRaw f) :
-    PolyRaw fun a => (l a).getD (f a) 0 := by
-  have head : PolyRaw (fun r : List ℕ => r.headD 0) := by
-    refine ⟨firstFrame, polyFirstFrame, ?_⟩
-    rintro (_ | ⟨n, ns⟩)
-    · rfl
-    · simp [PolyRaw.encode_cons]
-  refine (((hl.pair hf).comp PolyRaw.dropTakeOne).comp head).congr fun a => ?_
-  simp [List.headD_eq_head?_getD, List.head?_take, List.getD_eq_getElem?_getD]
-
-private theorem Fast.face {f : α → Faces} {x y z : α → ℕ} (hf : PolyRaw f)
-    (hx : PolyRaw x) (hy : PolyRaw y) (hz : PolyRaw z) :
-    Fast fun a => (x a, y a, z a) ∈ f a := by
-  have h := Fast.ex (p := fun a t => x a = t.1 ∧ y a = t.2.1 ∧ z a = t.2.2) hf
-    ((Fast.eq (PolyRaw.fst.comp hx) (rawFst PolyRaw.snd)).and
-      ((Fast.eq (PolyRaw.fst.comp hy) (rawFst (rawSnd PolyRaw.snd))).and
-        (Fast.eq (PolyRaw.fst.comp hz) (rawSnd (rawSnd PolyRaw.snd)))))
-  exact h.congr fun a => by simp [Prod.exists, eq_comm]
-
-end
-
-set_option maxHeartbeats 1200000 in
--- Each bounded quantifier adds another projection to the context of every inner test.
-private theorem fast_accepts : Fast accepts := by
-  unfold accepts
-  simp only [Valid, Ranked, lowerStep, Edge, Corner, Fin.forall_iff, Fin.exists_iff, exists_prop,
-    Fin.mk_lt_mk, Fin.mk.injEq, ne_eq, ← not_lt]
-  with_reducible repeat' first
-    | exact PolyRaw.id
-    | apply rawFst
-    | apply rawSnd
-    | apply Fast.and
-    | apply Fast.or
-    | apply Fast.not
-    | apply Fast.allPos
-    | apply Fast.exPos
-    | apply Fast.all
-    | apply Fast.ex
-    | apply Fast.imp
-    | apply Fast.face
-    | apply Fast.eq
-    | apply Fast.lt
-    | apply Fast.nodup
-    | apply rawEntry
-    | apply rawBound
-    | apply rawPlusThree
-    | apply rawLength
+open Classical in
+private theorem poly_accepts : PolyRaw (fun p => decide (accepts p)) := by
+  -- Expose the bounded quantifiers as loops over labels, arcs and rank rows.
+  let b (P : Prop) := decide P
+  have allRange (n : ℕ) (P : ℕ → Prop) :
+      b (∀ i < n, P i) = (List.range n).all (fun i => b (P i)) :=
+    Bool.eq_iff_iff.mpr (by simp [b])
+  have anyRange (n : ℕ) (P : ℕ → Prop) :
+      b (∃ i < n, P i) = (List.range n).any (fun i => b (P i)) :=
+    Bool.eq_iff_iff.mpr (by simp [b])
+  have allList {α : Type} (l : List α) (P : α → Prop) :
+      b (∀ i ∈ l, P i) = l.all (fun i => b (P i)) :=
+    Bool.eq_iff_iff.mpr (by simp [b])
+  have anyList {α : Type} (l : List α) (P : α → Prop) :
+      b (∃ i ∈ l, P i) = l.any (fun i => b (P i)) :=
+    Bool.eq_iff_iff.mpr (by simp [b])
+  have conj (P Q : Prop) : b (P ∧ Q) = (b P && b Q) := by simp [b]
+  have disj (P Q : Prop) : b (P ∨ Q) = (b P || b Q) := by simp [b]
+  have neg (P : Prop) : b (¬P) = (!b P) := by simp [b]
+  have imp (P Q : Prop) : b (P → Q) = (!b P || b Q) := by simp [b, imp_iff_not_or]
+  have lt (x y : ℕ) : b (x < y) = decide (x < y) := decide_eq_decide.mpr Iff.rfl
+  have le (x y : ℕ) : b (x ≤ y) = decide (x ≤ y) := decide_eq_decide.mpr Iff.rfl
+  change PolyRaw (fun p => b (accepts p))
+  simp only [accepts, Valid, Ranked, lowerStep, Edge, Corner, Fin.forall_iff, Fin.exists_iff,
+    exists_prop, Fin.mk_lt_mk, Fin.mk.injEq, ne_eq, ← List.dedup_eq_self]
+  simp only [allRange, anyRange, allList, anyList, conj, disj, neg, imp, lt, le]
+  dsimp only [b]
+  fun_prop
 
 /-- The bounded extension characterization implies NP membership for the bitstring language. -/
 public theorem memNP_of_extension
     (h : ∀ i, WellFormed i → (UpwardPlanarityTestingFeasible i ↔ Extension i)) :
     upwardPlanarityTestingDec ∈ NP := by
-  obtain ⟨test, ht, et⟩ := fast_accepts
-  have hc : PolyCanonical (UpwardPlanarityTestingInstance × Cert) := by
-    repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
-  have hd : PolyDecodable (UpwardPlanarityTestingInstance × Cert) := by
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  have pack : PolyRaw (fun z : List Bool × List Bool => delimit z.1 ++ z.2) :=
-    (PolyRaw.fst.comp (PolyRaw.of_bits StreamScan.polyDelimit)).append PolyRaw.snd
-  have verify := pack.comp (PolyRaw.of_bits (PolyRaw.decodeElim hc hd ht false))
-  refine ⟨budget, _, verify.isPolyTime, fun x => ?_⟩
-  simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq
-      (α := UpwardPlanarityTestingInstance) (β := Cert),
-    undelimit_delimit, Option.bind_some, upwardPlanarityTestingDec]
-  cases hx : bitDecode (α := UpwardPlanarityTestingInstance) x with
-  | none => simp
-  | some i =>
-    simp only [Option.bind_some, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, feasible⟩
-      obtain ⟨k, hk, F, o, p, r, l, ord, low, inj, lt, arcs⟩ := (h i hw).mp feasible
-      refine ⟨bitEncode (witness l F), witness_size hx hk l lt F, ?_⟩
-      simpa [et] using complete hw hk ord low inj lt arcs
-    · rintro ⟨w, -, hw⟩
-      cases he : bitDecode (α := Cert) w with
-      | none => simp [he] at hw
-      | some c =>
-        have ok : accepts (i, c) := by simpa [he, et] using hw
-        obtain ⟨wf, ext⟩ := sound ok
-        exact ⟨wf, (h i wf).mpr ext⟩
+  classical
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ UpwardPlanarityTestingFeasible i)
+    ?_ ?_ ?_ ?_ ?_ poly_accepts ?_ budget ?_
+  · exact polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
+  · exact polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+  · repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  · repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  · intro x
+    cases hx : bitDecode (α := UpwardPlanarityTestingInstance) x <;>
+      simp [upwardPlanarityTestingDec, hx]
+  · intro i c hc
+    obtain ⟨hw, ext⟩ := sound (of_decide_eq_true hc)
+    exact ⟨hw, (h i hw).mpr ext⟩
+  · rintro i ⟨hw, feasible⟩
+    obtain ⟨k, hk, F, o, p, r, l, ord, low, inj, lt, arcs⟩ := (h i hw).mp feasible
+    exact ⟨witness l F, decide_eq_true (complete hw hk ord low inj lt arcs), witness_size hk l lt F⟩
 
 end MetaMathlibExt.Complexity.NPComplete.UpwardPlanarityTesting
