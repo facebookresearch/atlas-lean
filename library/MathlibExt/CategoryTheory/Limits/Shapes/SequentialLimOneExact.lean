@@ -254,71 +254,26 @@ private noncomputable abbrev sequentialLimOneSnakeInputOfProductEpi
       L₂_exact := hP.exact
       mono_L₂_f := hP.mono_f }
 
-private noncomputable def sequentialLimOneSnakeKernelIso₁
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₁ ≅
-      kernel (sequentialDifference S.X₁) := by
-  change (ShortComplex.π₁.obj
-      (kernel (sequentialDifferenceShortComplexHom S))) ≅
-    kernel (ShortComplex.π₁.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso ShortComplex.π₁
-    (sequentialDifferenceShortComplexHom S)
-
-private noncomputable def sequentialLimOneSnakeKernelIso₂
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₂ ≅
-      kernel (sequentialDifference S.X₂) := by
-  change (ShortComplex.π₂.obj
-      (kernel (sequentialDifferenceShortComplexHom S))) ≅
-    kernel (ShortComplex.π₂.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso ShortComplex.π₂
-    (sequentialDifferenceShortComplexHom S)
-
-private noncomputable def sequentialLimOneSnakeKernelIso₃
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₃ ≅
-      kernel (sequentialDifference S.X₃) := by
-  change (ShortComplex.π₃.obj
-      (kernel (sequentialDifferenceShortComplexHom S))) ≅
-    kernel (ShortComplex.π₃.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso ShortComplex.π₃
-    (sequentialDifferenceShortComplexHom S)
-
 private noncomputable def sequentialLimOneSnakeCokernelIso₁
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₃.X₁ ≅
-      sequentialLimOne S.X₁ := by
-  change (ShortComplex.π₁.obj
-      (cokernel (sequentialDifferenceShortComplexHom S))) ≅
-    cokernel (ShortComplex.π₁.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesCokernel.iso ShortComplex.π₁
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOne S.X₁ :=
+  PreservesCokernel.iso ShortComplex.π₁ (sequentialDifferenceShortComplexHom S)
 
 private noncomputable def sequentialLimOneSnakeCokernelIso₂
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₃.X₂ ≅
-      sequentialLimOne S.X₂ := by
-  change (ShortComplex.π₂.obj
-      (cokernel (sequentialDifferenceShortComplexHom S))) ≅
-    cokernel (ShortComplex.π₂.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesCokernel.iso ShortComplex.π₂
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOne S.X₂ :=
+  PreservesCokernel.iso ShortComplex.π₂ (sequentialDifferenceShortComplexHom S)
 
 private noncomputable def sequentialLimOneSnakeCokernelIso₃
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₃.X₃ ≅
-      sequentialLimOne S.X₃ := by
-  change (ShortComplex.π₃.obj
-      (cokernel (sequentialDifferenceShortComplexHom S))) ≅
-    cokernel (ShortComplex.π₃.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesCokernel.iso ShortComplex.π₃
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOne S.X₃ :=
+  PreservesCokernel.iso ShortComplex.π₃ (sequentialDifferenceShortComplexHom S)
 
 private noncomputable def sequentialLimOneSnakeLimitIso₁
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -326,7 +281,7 @@ private noncomputable def sequentialLimOneSnakeLimitIso₁
     limit S.X₁ ≅
       (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₁ :=
   sequentialLimitKernelIso S.X₁ ≪≫
-    (sequentialLimOneSnakeKernelIso₁ S hS hPg).symm
+    (PreservesKernel.iso ShortComplex.π₁ (sequentialDifferenceShortComplexHom S)).symm
 
 private noncomputable def sequentialLimOneSnakeLimitIso₂
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -334,7 +289,7 @@ private noncomputable def sequentialLimOneSnakeLimitIso₂
     limit S.X₂ ≅
       (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₂ :=
   sequentialLimitKernelIso S.X₂ ≪≫
-    (sequentialLimOneSnakeKernelIso₂ S hS hPg).symm
+    (PreservesKernel.iso ShortComplex.π₂ (sequentialDifferenceShortComplexHom S)).symm
 
 private noncomputable def sequentialLimOneSnakeLimitIso₃
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -342,49 +297,7 @@ private noncomputable def sequentialLimOneSnakeLimitIso₃
     limit S.X₃ ≅
       (sequentialLimOneSnakeInputOfProductEpi S hS hPg).L₀.X₃ :=
   sequentialLimitKernelIso S.X₃ ≪≫
-    (sequentialLimOneSnakeKernelIso₃ S hS hPg).symm
-
-private theorem sequentialLimOneSnakeKernelIso₁_inv_v₀₁
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeKernelIso₁ S hS hPg).inv ≫
-        (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₁ =
-      kernel.ι (sequentialDifference S.X₁) := by
-  change (PreservesKernel.iso ShortComplex.π₁
-      (sequentialDifferenceShortComplexHom S)).inv ≫
-      ShortComplex.π₁.map
-        (kernel.ι (sequentialDifferenceShortComplexHom S)) =
-    kernel.ι (ShortComplex.π₁.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso_inv_ι
-    (G := ShortComplex.π₁) (f := sequentialDifferenceShortComplexHom S)
-
-private theorem sequentialLimOneSnakeKernelIso₂_inv_v₀₁
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeKernelIso₂ S hS hPg).inv ≫
-        (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₂ =
-      kernel.ι (sequentialDifference S.X₂) := by
-  change (PreservesKernel.iso ShortComplex.π₂
-      (sequentialDifferenceShortComplexHom S)).inv ≫
-      ShortComplex.π₂.map
-        (kernel.ι (sequentialDifferenceShortComplexHom S)) =
-    kernel.ι (ShortComplex.π₂.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso_inv_ι
-    (G := ShortComplex.π₂) (f := sequentialDifferenceShortComplexHom S)
-
-private theorem sequentialLimOneSnakeKernelIso₃_inv_v₀₁
-    (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
-    (hPg : Epi (sequentialProductMap S.g)) :
-    (sequentialLimOneSnakeKernelIso₃ S hS hPg).inv ≫
-        (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₃ =
-      kernel.ι (sequentialDifference S.X₃) := by
-  change (PreservesKernel.iso ShortComplex.π₃
-      (sequentialDifferenceShortComplexHom S)).inv ≫
-      ShortComplex.π₃.map
-        (kernel.ι (sequentialDifferenceShortComplexHom S)) =
-    kernel.ι (ShortComplex.π₃.map (sequentialDifferenceShortComplexHom S))
-  exact PreservesKernel.iso_inv_ι
-    (G := ShortComplex.π₃) (f := sequentialDifferenceShortComplexHom S)
+    (PreservesKernel.iso ShortComplex.π₃ (sequentialDifferenceShortComplexHom S)).symm
 
 private theorem sequentialLimOneSnakeLimitIso₁_hom_v₀₁
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -392,12 +305,10 @@ private theorem sequentialLimOneSnakeLimitIso₁_hom_v₀₁
     (sequentialLimOneSnakeLimitIso₁ S hS hPg).hom ≫
         (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₁ =
       sequentialLimitToProduct S.X₁ := by
-  change ((sequentialLimitKernelIso S.X₁).hom ≫
-      (sequentialLimOneSnakeKernelIso₁ S hS hPg).inv) ≫
-      (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₁ = _
-  rw [Category.assoc,
-    sequentialLimOneSnakeKernelIso₁_inv_v₀₁ S hS hPg]
-  exact sequentialLimitKernelIso_hom_ι S.X₁
+  rw [sequentialLimOneSnakeLimitIso₁, Iso.trans_hom, Iso.symm_hom,
+    Category.assoc, ← sequentialLimitKernelIso_hom_ι S.X₁]
+  congr 1
+  exact PreservesKernel.iso_inv_ι ShortComplex.π₁ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneSnakeLimitIso₂_hom_v₀₁
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -405,12 +316,10 @@ private theorem sequentialLimOneSnakeLimitIso₂_hom_v₀₁
     (sequentialLimOneSnakeLimitIso₂ S hS hPg).hom ≫
         (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₂ =
       sequentialLimitToProduct S.X₂ := by
-  change ((sequentialLimitKernelIso S.X₂).hom ≫
-      (sequentialLimOneSnakeKernelIso₂ S hS hPg).inv) ≫
-      (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₂ = _
-  rw [Category.assoc,
-    sequentialLimOneSnakeKernelIso₂_inv_v₀₁ S hS hPg]
-  exact sequentialLimitKernelIso_hom_ι S.X₂
+  rw [sequentialLimOneSnakeLimitIso₂, Iso.trans_hom, Iso.symm_hom,
+    Category.assoc, ← sequentialLimitKernelIso_hom_ι S.X₂]
+  congr 1
+  exact PreservesKernel.iso_inv_ι ShortComplex.π₂ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneSnakeLimitIso₃_hom_v₀₁
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -418,12 +327,10 @@ private theorem sequentialLimOneSnakeLimitIso₃_hom_v₀₁
     (sequentialLimOneSnakeLimitIso₃ S hS hPg).hom ≫
         (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₃ =
       sequentialLimitToProduct S.X₃ := by
-  change ((sequentialLimitKernelIso S.X₃).hom ≫
-      (sequentialLimOneSnakeKernelIso₃ S hS hPg).inv) ≫
-      (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₀₁.τ₃ = _
-  rw [Category.assoc,
-    sequentialLimOneSnakeKernelIso₃_inv_v₀₁ S hS hPg]
-  exact sequentialLimitKernelIso_hom_ι S.X₃
+  rw [sequentialLimOneSnakeLimitIso₃, Iso.trans_hom, Iso.symm_hom,
+    Category.assoc, ← sequentialLimitKernelIso_hom_ι S.X₃]
+  congr 1
+  exact PreservesKernel.iso_inv_ι ShortComplex.π₃ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneSnakeLimitIso₁_inv_toProduct
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
@@ -457,39 +364,24 @@ private theorem sequentialLimOneSnake_v₂₃_cokernelIso₁
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₂₃.τ₁ ≫
         (sequentialLimOneSnakeCokernelIso₁ S hS hPg).hom =
-      sequentialLimOneπ S.X₁ := by
-  change ShortComplex.π₁.map
-      (cokernel.π (sequentialDifferenceShortComplexHom S)) ≫
-      (PreservesCokernel.iso ShortComplex.π₁
-        (sequentialDifferenceShortComplexHom S)).hom = _
-  exact PreservesCokernel.π_iso_hom ShortComplex.π₁
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOneπ S.X₁ :=
+  PreservesCokernel.π_iso_hom ShortComplex.π₁ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneSnake_v₂₃_cokernelIso₂
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₂₃.τ₂ ≫
         (sequentialLimOneSnakeCokernelIso₂ S hS hPg).hom =
-      sequentialLimOneπ S.X₂ := by
-  change ShortComplex.π₂.map
-      (cokernel.π (sequentialDifferenceShortComplexHom S)) ≫
-      (PreservesCokernel.iso ShortComplex.π₂
-        (sequentialDifferenceShortComplexHom S)).hom = _
-  exact PreservesCokernel.π_iso_hom ShortComplex.π₂
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOneπ S.X₂ :=
+  PreservesCokernel.π_iso_hom ShortComplex.π₂ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneSnake_v₂₃_cokernelIso₃
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
     (hPg : Epi (sequentialProductMap S.g)) :
     (sequentialLimOneSnakeInputOfProductEpi S hS hPg).v₂₃.τ₃ ≫
         (sequentialLimOneSnakeCokernelIso₃ S hS hPg).hom =
-      sequentialLimOneπ S.X₃ := by
-  change ShortComplex.π₃.map
-      (cokernel.π (sequentialDifferenceShortComplexHom S)) ≫
-      (PreservesCokernel.iso ShortComplex.π₃
-        (sequentialDifferenceShortComplexHom S)).hom = _
-  exact PreservesCokernel.π_iso_hom ShortComplex.π₃
-    (sequentialDifferenceShortComplexHom S)
+      sequentialLimOneπ S.X₃ :=
+  PreservesCokernel.π_iso_hom ShortComplex.π₃ (sequentialDifferenceShortComplexHom S)
 
 private theorem sequentialLimOneπ_cokernelIso₁_inv
     (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact)
