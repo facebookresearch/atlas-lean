@@ -41,10 +41,6 @@ variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
   [ExteriorTheory ℝ (Coordinates n) M] [SmoothSingularSource (n := n) (M := M)]
 
 
-/-- This actual coefficient/smooth-restriction cohomology map is injective. -/
-theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]
-    (S : RationalCoefficientSource (n := n) (M := M)) (p : ℕ) :
-  Function.Injective (rationalToSmoothRealClass S p).hom
 
 /-- The actual integrated curvature coefficient has its uniquely normalized rational Chern class. -/
 def_wanted native_rational_chern_class [T2Space M] [SecondCountableTopology M]
