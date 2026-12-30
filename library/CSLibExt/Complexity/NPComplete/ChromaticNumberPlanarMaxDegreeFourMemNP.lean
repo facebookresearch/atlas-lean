@@ -11,14 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourDefs
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
@@ -39,9 +37,11 @@ import MathlibExt.Combinatorics.SimpleGraph.PlanarDegreeSum
 /-!
 # CHROMATIC NUMBER for planar graphs of maximum degree 4 belongs to NP
 
-The certificate contains an ordinary GRAPH COLORING certificate and a list of directed edges.
+The certificate contains a list of colours and a list of directed edges. The colour of a vertex is
+read at its first position among the first and then the second ends of the edges of the instance.
 Each directed edge carries the natural-number positions of its two ends and a port number below 4
-at its source. The verifier checks the colouring, that both directions of every edge are listed,
+at its source. The verifier checks that the instance is a well-formed GRAPH COLORING instance, that
+the colouring is proper and stays below the bound, that both directions of every edge are listed,
 that the positions of a vertex agree and those of different vertices differ, that different
 neighbours of a vertex have different ports, and that the segments of different edges meet only at
 common ends. Isolated vertices are not listed.
@@ -2273,50 +2273,47 @@ end PlanarDrawing
 
 /-! ### The certificate and its verifier -/
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open GraphColoring (GraphColoringInstance Graph GraphColoringFeasible)
-open GraphColoring.Verification
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open PlanarDrawing (turn)
 
-private abbrev Bits := List Bool
 private abbrev Pt := ℕ × ℕ
 private abbrev EndPt := ℕ × Pt
 private abbrev Arc := EndPt × EndPt × ℕ
 
-private def leftOf (a b c : Pt) : Prop :=
+private abbrev leftOf (a b c : Pt) : Prop :=
   a.2 * b.1 + b.2 * c.1 + c.2 * a.1 < a.1 * b.2 + b.1 * c.2 + c.1 * a.2
 
-private def side (a b c d : Pt) : Prop :=
+private abbrev side (a b c d : Pt) : Prop :=
   leftOf a b c ∧ (leftOf a b d ∨ d = a ∨ d = b)
 
-private def along (a b c d : Pt) : Prop := side a b c d ∨ side a b d c
+private abbrev along (a b c d : Pt) : Prop := side a b c d ∨ side a b d c
 
-private def ordered {α : Type} [LT α] (a b c d : α) : Prop :=
+private abbrev ordered {α : Type} [LT α] (a b c d : α) : Prop :=
   a < b ∧ c < d ∧ (¬ c < b ∨ ¬ a < d)
 
-private def disjointRanges {α : Type} [LT α] (a b c d : α) : Prop :=
+private abbrev disjointRanges {α : Type} [LT α] (a b c d : α) : Prop :=
   (ordered a b c d ∨ ordered a b d c) ∨ (ordered b a c d ∨ ordered b a d c)
 
-private def apart (a b c d : Pt) : Prop :=
-  ((along a b c d ∨ along b a c d) ∨ (along c d a b ∨ along d c a b)) ∨
-    disjointRanges a.1 b.1 c.1 d.1 ∨ disjointRanges a.2 b.2 c.2 d.2
+private def apart (a b c d : Pt) : Bool :=
+  (decide (along a b c d ∨ along b a c d) || decide (along c d a b ∨ along d c a b)) ||
+    decide (disjointRanges a.1 b.1 c.1 d.1 ∨ disjointRanges a.2 b.2 c.2 d.2)
 
 private def grid {n : ℕ} (G : SimpleGraph (Fin n)) (f : Fin n → Pt) : Prop :=
   Set.InjOn f {u | ∃ v, G.Adj u v} ∧ ∀ ⦃u v w z⦄, G.Adj u v → G.Adj w z →
     ({u, v} : Set (Fin n)) ≠ {w, z} → apart (f u) (f v) (f w) (f z)
 
-private def covers (rs : List Arc) (u v : ℕ) : Prop :=
+private abbrev covers (rs : List Arc) (u v : ℕ) : Prop :=
   ∃ r ∈ rs, r.1.1 = u ∧ r.2.1.1 = v
 
-private def compatible (r s : Arc) : Prop :=
+private abbrev compatible (r s : Arc) : Prop :=
   ((r.1.1 = s.1.1 ↔ r.1.2 = s.1.2) ∧ (r.2.1.1 = s.1.1 → r.2.1.2 = s.1.2)) ∧
   (r.1.1 = s.1.1 → r.2.2 = s.2.2 → r.2.1.1 = s.2.1.1) ∧
   ((r.1.1 = s.1.1 ∧ r.2.1.1 = s.2.1.1) ∨ (r.1.1 = s.2.1.1 ∧ r.2.1.1 = s.1.1) ∨
     apart r.1.2 r.2.1.2 s.1.2 s.2.1.2)
 
-private def valid (i : GraphColoringInstance) (rs : List Arc) : Prop :=
+private abbrev valid (i : GraphColoringInstance) (rs : List Arc) : Prop :=
   (0 < i.2.2 ∧ ¬ i.1 < i.2.2) ∧
   (∀ e ∈ i.2.1, covers rs e.1 e.2 ∧ covers rs e.2 e.1) ∧
   ∀ r ∈ rs, r.2.2 < 4 ∧ ∀ s ∈ rs, compatible r s
@@ -2423,6 +2420,7 @@ private theorem ranges_cast {a b c d : ℕ} : disjointRanges (a : ℝ) (b : ℝ)
 
 private theorem apart_meet {a b c d : Pt} (h : apart a b c d) :
     meet (plane a) (plane b) (plane c) (plane d) := by
+  simp only [apart, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with ((h | h) | (h | h)) | h | h
   · exact along_meet h
   · exact (along_meet h).rev
@@ -2548,7 +2546,7 @@ private theorem shared_flat {a b c d : Pt} (hn : ¬ (along a b c d ∨ along b a
 
 private theorem meet_apart {a b c d : Pt} (hab : a ≠ b) (hcd : c ≠ d)
     (hm : meet (plane a) (plane b) (plane c) (plane d)) : apart a b c d := by
-  unfold apart
+  simp only [apart, Bool.or_eq_true, decide_eq_true_eq]
   apply or_iff_not_imp_left.mpr
   intro hn
   obtain ⟨h₁, h₂⟩ := not_or.mp hn
@@ -2739,8 +2737,8 @@ private theorem list_arcs {i : GraphColoringInstance} (hw : GraphColoring.WellFo
 
 private theorem arc_bound {n L B : ℕ} {f : Fin n → Pt} (hn : n.size ≤ L + 1)
     (hb : ∀ v, (f v).1.size ≤ B ∧ (f v).2.size ≤ B) (u v : Fin n) (j : Fin 4) :
-    (delimit (bitEncode (((u.val, f u), (v.val, f v), j.val) : Arc))).length ≤
-      100 * (L + 1) + 100 * B := by
+    (bitEncode (((u.val, f u), (v.val, f v), j.val) : Arc)).length ≤
+      49 * (L + 1) + 50 * B := by
   have hu := Nat.size_le_size u.isLt.le
   have hv := Nat.size_le_size v.isLt.le
   have hj : j.val.size ≤ 2 := Nat.size_le.mpr j.isLt
@@ -2750,7 +2748,7 @@ private theorem arc_bound {n L B : ℕ} {f : Fin n → Pt} (hn : n.size ≤ L + 
     BinaryNatEncoding.length_bitEncode, BinaryNatEncoding.bitEncode_pair_nat_length]
   omega
 
-private theorem valid_complete {i : GraphColoringInstance} (hw : WellFormed i) {x : Bits}
+private theorem valid_complete {i : GraphColoringInstance} (hw : WellFormed i) {x : List Bool}
     (hd : bitDecode x = some i) :
     ∃ rs, valid i rs ∧ (bitEncode rs).length ≤ 14000 * (x.length + 1) ^ 3 := by
   classical
@@ -2792,17 +2790,11 @@ private theorem valid_complete {i : GraphColoringInstance} (hw : WellFormed i) {
         BinaryNatEncoding.length_encodeNat] at h
       have := length_frames x
       omega
-    have hsize (l : List (Dart (Graph i))) :
-        (bitEncode (l.map toArc)).length ≤
-          l.length * (100 * (x.length + 1) + 100 * (7 * (2 * x.length + 3) ^ 2 + 1)) := by
-      induction l with
-      | nil => simp [PolyRaw.encode_nil]
-      | cons d l ih =>
-        rw [List.map_cons, PolyRaw.encode_cons, List.length_append, List.length_cons, Nat.succ_mul,
-          Nat.add_comm (l.length * _)]
-        exact Nat.add_le_add (arc_bound hn hb d.val.1 d.val.2 (port _ ⟨_, d.property⟩)) ih
-    apply (hsize ds).trans
-    rw [hlen]
+    refine (PolyRaw.length_encode_list_le _
+      (49 * (x.length + 1) + 50 * (7 * (2 * x.length + 3) ^ 2 + 1)) fun a ha => ?_).trans ?_
+    · obtain ⟨d, -, rfl⟩ := List.mem_map.mp ha
+      exact arc_bound hn hb d.val.1 d.val.2 (port _ ⟨_, d.property⟩)
+    rw [List.length_map, hlen]
     have h9 : (2 * x.length + 3) ^ 2 ≤ 9 * (x.length + 1) ^ 2 := by
       calc
         _ ≤ (3 * (x.length + 1)) ^ 2 := Nat.pow_le_pow_left (by omega) 2
@@ -2813,245 +2805,111 @@ private theorem valid_complete {i : GraphColoringInstance} (hw : WellFormed i) {
         Nat.mul_le_mul (by omega) (by omega)
       _ = _ := by ring
 
-private instance instSide (a b c d : Pt) : Decidable (side a b c d) := by
-  unfold side leftOf; infer_instance
-
-private instance instRanges (a b c d : ℕ) : Decidable (disjointRanges a b c d) := by
-  unfold disjointRanges ordered; infer_instance
-
-private instance instApart (a b c d : Pt) : Decidable (apart a b c d) := by
-  unfold apart along; infer_instance
-
-private instance instCompatible (r s : Arc) : Decidable (compatible r s) := by
-  unfold compatible; infer_instance
-
-private instance instCovers (rs : List Arc) (u v : ℕ) : Decidable (covers rs u v) := by
-  unfold covers; infer_instance
-
-private instance instValid (i : GraphColoringInstance) (rs : List Arc) :
-    Decidable (valid i rs) := by
-  unfold valid; infer_instance
-
 private def test (p : GraphColoringInstance × List Arc) : Bool := decide (valid p.1 p.2)
 
-section Tests
+-- If the maps `a`, `b`, `c` and `d` to points are raw polynomial-time, then so is the separation
+-- test on their values.
+@[local fun_prop]
+private theorem rawApart {A : Type} [BitstringEncoding A] {a b c d : A → Pt} (ha : PolyRaw a)
+    (hb : PolyRaw b) (hc : PolyRaw c) (hd : PolyRaw d) :
+    PolyRaw fun x => apart (a x) (b x) (c x) (d x) := by
+  simp only [apart, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-
-open Classical in
-private def Check (P : A → Prop) := PolyRaw (fun a => decide (P a))
-
-variable {P Q : A → Prop}
-
-private theorem Check.congr (hp : Check P) (h : ∀ x, P x ↔ Q x) : Check Q :=
-  (funext fun x => propext (h x)) ▸ hp
-
-private theorem Check.both (hp : Check P) (hq : Check Q) : Check fun a => P a ∧ Q a :=
-  (PolyRaw.boolOp Bool.and hp hq).congr fun _ => by apply Bool.eq_iff_iff.mpr; simp
-
-private theorem Check.either (hp : Check P) (hq : Check Q) : Check fun a => P a ∨ Q a :=
-  (PolyRaw.boolOp Bool.or hp hq).congr fun _ => by apply Bool.eq_iff_iff.mpr; simp
-
-private theorem Check.neg (hp : Check P) : Check fun a => ¬ P a :=
-  (PolyRaw.ite hp (PolyRaw.const false) (PolyRaw.const true)).congr fun _ => by
-    apply Bool.eq_iff_iff.mpr; simp
-
-private theorem Check.imp (hp : Check P) (hq : Check Q) : Check fun a => P a → Q a :=
-  (hp.neg.either hq).congr fun _ => or_iff_not_imp_left.trans (by simp)
-
-private theorem Check.equiv (hp : Check P) (hq : Check Q) : Check fun a => P a ↔ Q a :=
-  ((hp.imp hq).both (hq.imp hp)).congr fun _ => iff_iff_implies_and_implies.symm
-
-private theorem checkEq {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a = g a :=
-  ((hf.pair hg).comp PolyRaw.natEq).congr fun _ => by apply Bool.eq_iff_iff.mpr; simp
-
-private theorem checkLt {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a < g a :=
-  ((hf.pair hg).comp PolyRaw.natLt).congr fun _ => by apply Bool.eq_iff_iff.mpr; simp
-
-private theorem checkAll {l : A → List B} {R : A → B → Prop} (hl : PolyRaw l)
-    (hr : Check fun p : A × B => R p.1 p.2) : Check fun a => ∀ b ∈ l a, R a b := by
-  classical
-  have h := PolyRaw.listFlatMap (f := fun a b => if decide (R a b) then [] else [false]) hl
-    (PolyRaw.ite hr (PolyRaw.const []) (PolyRaw.const [false]))
-  refine (checkEq (h.comp PolyRaw.length) (PolyRaw.const 0)).congr fun a => ?_
-  rw [List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp
-
-private theorem checkExists {l : A → List B} {R : A → B → Prop} (hl : PolyRaw l)
-    (hr : Check fun p : A × B => R p.1 p.2) : Check fun a => ∃ b ∈ l a, R a b := by
-  refine (checkAll (R := fun a b => ¬ R a b) hl hr.neg).neg.congr fun a => ?_
-  simp
-
-private theorem checkPoint {a b : A → Pt} (ha : PolyRaw a) (hb : PolyRaw b) :
-    Check fun x => a x = b x :=
-  ((checkEq (ha.comp PolyRaw.fst) (hb.comp PolyRaw.fst)).both
-    (checkEq (ha.comp PolyRaw.snd) (hb.comp PolyRaw.snd))).congr fun _ => Prod.ext_iff.symm
-
-variable {a b c d : A → Pt}
-
-private theorem checkLeft (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c) :
-    Check fun x => leftOf (a x) (b x) (c x) := by
-  have ax := ha.comp PolyRaw.fst
-  have ay := ha.comp PolyRaw.snd
-  have bx := hb.comp PolyRaw.fst
-  have by' := hb.comp PolyRaw.snd
-  have cx := hc.comp PolyRaw.fst
-  have cy := hc.comp PolyRaw.snd
-  exact checkLt (((ay.natMul bx).natAdd (by'.natMul cx)).natAdd (cy.natMul ax))
-    (((ax.natMul by').natAdd (bx.natMul cy)).natAdd (cx.natMul ay))
-
-private theorem checkSide (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c) (hd : PolyRaw d) :
-    Check fun x => side (a x) (b x) (c x) (d x) :=
-  (checkLeft ha hb hc).both ((checkLeft ha hb hd).either
-    ((checkPoint hd ha).either (checkPoint hd hb)))
-
-private theorem checkAlong (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c) (hd : PolyRaw d) :
-    Check fun x => along (a x) (b x) (c x) (d x) :=
-  (checkSide ha hb hc hd).either (checkSide ha hb hd hc)
-
-private theorem checkOrdered {i j k l : A → ℕ} (hi : PolyRaw i) (hj : PolyRaw j)
-    (hk : PolyRaw k) (hl : PolyRaw l) : Check fun x => ordered (i x) (j x) (k x) (l x) :=
-  (checkLt hi hj).both ((checkLt hk hl).both ((checkLt hk hj).neg.either (checkLt hi hl).neg))
-
-private theorem checkRanges {i j k l : A → ℕ} (hi : PolyRaw i) (hj : PolyRaw j)
-    (hk : PolyRaw k) (hl : PolyRaw l) : Check fun x => disjointRanges (i x) (j x) (k x) (l x) :=
-  ((checkOrdered hi hj hk hl).either (checkOrdered hi hj hl hk)).either
-    ((checkOrdered hj hi hk hl).either (checkOrdered hj hi hl hk))
-
-private theorem checkApart (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c) (hd : PolyRaw d) :
-    Check fun x => apart (a x) (b x) (c x) (d x) :=
-  (((checkAlong ha hb hc hd).either (checkAlong hb ha hc hd)).either
-    ((checkAlong hc hd ha hb).either (checkAlong hd hc ha hb))).either
-    ((checkRanges (ha.comp PolyRaw.fst) (hb.comp PolyRaw.fst) (hc.comp PolyRaw.fst)
-      (hd.comp PolyRaw.fst)).either (checkRanges (ha.comp PolyRaw.snd) (hb.comp PolyRaw.snd)
-        (hc.comp PolyRaw.snd) (hd.comp PolyRaw.snd)))
-
-private theorem checkCompatible {r s : A → Arc} (hr : PolyRaw r) (hs : PolyRaw s) :
-    Check fun x => compatible (r x) (s x) := by
-  have u := (hr.comp PolyRaw.fst).comp PolyRaw.fst
-  have v := (hr.comp PolyRaw.snd_fst).comp PolyRaw.fst
-  have w := (hs.comp PolyRaw.fst).comp PolyRaw.fst
-  have z := (hs.comp PolyRaw.snd_fst).comp PolyRaw.fst
-  have pu := (hr.comp PolyRaw.fst).comp PolyRaw.snd
-  have pv := (hr.comp PolyRaw.snd_fst).comp PolyRaw.snd
-  have pw := (hs.comp PolyRaw.fst).comp PolyRaw.snd
-  have pz := (hs.comp PolyRaw.snd_fst).comp PolyRaw.snd
-  have port := checkEq (hr.comp PolyRaw.snd_snd) (hs.comp PolyRaw.snd_snd)
-  exact (((checkEq u w).equiv (checkPoint pu pw)).both
-    ((checkEq v w).imp (checkPoint pv pw))).both
-    (((checkEq u w).imp (port.imp (checkEq v z))).both
-      (((checkEq u w).both (checkEq v z)).either
-        (((checkEq u z).both (checkEq v w)).either (checkApart pu pv pw pz))))
-
-private theorem checkCovers {rs : A → List Arc} {u v : A → ℕ} (hr : PolyRaw rs)
-    (hu : PolyRaw u) (hv : PolyRaw v) : Check fun a => covers (rs a) (u a) (v a) := by
-  have h := PolyRaw.snd (α := A) (β := Arc)
-  exact checkExists (R := fun a r => r.1.1 = u a ∧ r.2.1.1 = v a) hr
-    ((checkEq ((h.comp PolyRaw.fst).comp PolyRaw.fst) (PolyRaw.fst.comp hu)).both
-      (checkEq ((h.comp PolyRaw.snd_fst).comp PolyRaw.fst) (PolyRaw.fst.comp hv)))
-
-end Tests
-
+@[local fun_prop]
 private theorem rawTest : PolyRaw test := by
-  let Input := GraphColoringInstance × List Arc
-  have i := PolyRaw.fst (α := GraphColoringInstance) (β := List Arc)
-  have rs := PolyRaw.snd (α := GraphColoringInstance) (β := List Arc)
-  have k := i.comp PolyRaw.snd_snd
-  have e := PolyRaw.snd (α := Input) (β := ℕ × ℕ)
-  have r := PolyRaw.snd (α := Input) (β := Arc)
-  suffices h : Check fun p : Input => valid p.1 p.2 from
-    PolyRaw.congr h fun _ => by apply Bool.eq_iff_iff.mpr; simp [test]
-  refine ((checkLt (PolyRaw.const 0) k).both (checkLt (i.comp PolyRaw.fst) k).neg).both ?_
-  refine Check.both ?_ ?_
-  · refine checkAll (i.comp PolyRaw.snd_fst) ?_
-    have a := e.comp PolyRaw.fst
-    have b := e.comp PolyRaw.snd
-    exact (checkCovers (PolyRaw.fst.comp rs) a b).both (checkCovers (PolyRaw.fst.comp rs) b a)
-  · refine checkAll rs ?_
-    refine (checkLt (r.comp PolyRaw.snd_snd) (PolyRaw.const 4)).both ?_
-    exact checkAll (R := fun p s => compatible p.2 s) (PolyRaw.fst.comp rs)
-      (checkCompatible (PolyRaw.fst.comp r) PolyRaw.snd)
+  unfold test
+  simp only [Bool.decide_and, Bool.decide_or, decide_not, ↓List.decide_forall_mem,
+    List.decide_exists_mem, iff_iff_implies_and_implies, Decidable.imp_iff_not_or,
+    Bool.decide_eq_true]
+  fun_prop
 
-private def verify (p : Bits × Bits) : Bool :=
-  gcCheck p.1 (firstFrame p.2) &&
-    (bitDecode (delimit p.1 ++ afterFrame p.2)).elim false test
+-- The colour that the list `cs` gives to `v`: its entry at the first position of `v` among the
+-- first and then the second ends of the edges `es`, or `0` when there is none.
+private def colour (es : List (ℕ × ℕ)) (cs : List ℕ) (v : ℕ) : ℕ :=
+  cs.getD ((es.map Prod.fst ++ es.map Prod.snd).idxOf v) 0
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hp : PolyCanonical Pt := polyCanonical_prod polyCanonical_nat polyCanonical_nat
-  have he : PolyCanonical EndPt := polyCanonical_prod polyCanonical_nat hp
-  have hi : PolyCanonical GraphColoringInstance :=
-    polyCanonical_prod polyCanonical_nat
-      (polyCanonical_prod (polyCanonical_list hp) polyCanonical_nat)
-  have ha : PolyCanonical Arc := polyCanonical_prod he (polyCanonical_prod he polyCanonical_nat)
-  have dp : PolyDecodable Pt := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have de : PolyDecodable EndPt := polyDecodable_prod polyDecodable_nat dp
-  have di : PolyDecodable GraphColoringInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list dp) polyDecodable_nat)
-  have da : PolyDecodable Arc := polyDecodable_prod de (polyDecodable_prod de polyDecodable_nat)
-  have ht := PolyRaw.decodeElim (polyCanonical_prod hi (polyCanonical_list ha))
-    (polyDecodable_prod di (polyDecodable_list da)) rawTest false
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hpack : IsPolyTime (fun p : Bits × Bits => delimit p.1 ++ afterFrame p.2) := by
-    have h := (polyEncode (α := Bits × Bits)).comp (polyPack (polyFirstFrame.comp hu)
-      ((polyAfterFrame.comp hu).comp polyAfterFrame))
-    convert h using 1
-    funext p
-    simp only [Function.comp_apply, PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode]
-  exact polyCombinePair (((isPolyTime_swap.comp polyFirstFrame.map_fst).comp
-    isPolyTime_swap).comp isPolyTime_gcCheck) (hpack.comp ht)
+-- `p.1` is a well-formed GRAPH COLORING instance, the list `p.2.1` gives a proper colouring of it
+-- by numbers below the bound, and `p.1` with the list `p.2.2` passes the drawing test.
+private def check (p : GraphColoringInstance × List ℕ × List Arc) : Bool :=
+  decide (p.1.2.1.Nodup ∧ (∀ c ∈ p.2.1, c < p.1.2.2) ∧ ∀ e ∈ p.1.2.1,
+    (e.1 < p.1.1 ∧ e.2 < p.1.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ p.1.2.1) ∧
+      colour p.1.2.1 p.2.1 e.1 ≠ colour p.1.2.1 p.2.1 e.2) && test (p.1, p.2.2)
 
-private noncomputable def bound : Polynomial ℕ := Polynomial.C 14100 * (Polynomial.X + 1) ^ 3
+private theorem rawCheck : PolyRaw check := by
+  unfold check colour
+  simp only [Bool.decide_and, decide_not, ne_eq, List.decide_forall_mem, ← List.dedup_eq_self]
+  fun_prop
 
-private theorem verify_iff (x : Bits) : chromaticNumberPlanarMaxDegreeFourDec x = true ↔
-    ∃ w : Bits, w.length ≤ bound.eval x.length ∧ verify (x, w) = true := by
-  classical
-  unfold chromaticNumberPlanarMaxDegreeFourDec
-  cases hd : bitDecode (α := GraphColoringInstance) x with
-  | none => simp [verify, gcCheck, hd]
-  | some i =>
-    obtain ⟨n, es, k⟩ := i
-    rw [decide_eq_true_iff]
-    constructor
-    · rintro ⟨hw, hf⟩
-      have hc : GraphColoring.graphColoringDec x = true := by
-        simpa only [GraphColoring.graphColoringDec, hd, decide_eq_true_eq] using And.intro hw.1 hf
-      obtain ⟨c, hlen, hok⟩ := (graphColoringDec_iff x).mp hc
-      obtain ⟨rs, hr, hb⟩ := valid_complete hw hd
-      refine ⟨delimit c ++ bitEncode rs, ?_, ?_⟩
-      · rw [List.length_append, length_delimit]
-        rw [eval_witnessBound] at hlen
-        simp only [bound, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-          Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        have hpos : 0 < (x.length + 1) ^ 2 := Nat.pow_pos (Nat.succ_pos _)
-        have hle : (x.length + 1) ^ 2 ≤ (x.length + 1) ^ 3 :=
-          Nat.pow_le_pow_right (Nat.succ_pos _) (by omega)
-        omega
-      · simp [verify, firstFrame_delimit, afterFrame_delimit, hok, Top.decode_delimit_append,
-          hd, bitDecode_bitEncode, test, hr]
-    · rintro ⟨w, -, h⟩
-      rw [verify, Bool.and_eq_true] at h
-      obtain ⟨hc, ht⟩ := h
-      cases hw : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-      | none => simp [gcCheck, hd, hw] at hc
-      | some cs =>
-        simp only [gcCheck, hd, hw] at hc
-        obtain ⟨hg, hf⟩ := sound hc
-        cases hr : bitDecode (α := List Arc) (afterFrame w) with
-        | none => simp [Top.decode_delimit_append, hd, hr] at ht
-        | some rs =>
-          have hv : valid (n, es, k) rs := by
-            simpa [Top.decode_delimit_append, hd, hr, test] using ht
-          exact ⟨valid_sound hg hv, hf⟩
+private theorem check_sound (i : GraphColoringInstance) (w : List ℕ × List Arc)
+    (h : check (i, w) = true) : WellFormed i ∧ GraphColoringFeasible i := by
+  simp only [check, test, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hd, hc, he⟩, hv⟩ := h
+  refine ⟨valid_sound ⟨hd, fun e h => (he e h).1⟩ hv,
+    ⟨SimpleGraph.Coloring.mk (fun v => ⟨colour i.2.1 w.1 v, ?_⟩) fun {u v} huv h => ?_⟩⟩
+  · unfold colour
+    rw [List.getD_eq_getElem?_getD]
+    cases hg : w.1[(i.2.1.map Prod.fst ++ i.2.1.map Prod.snd).idxOf v.val]? with
+    | none => exact hv.1.1
+    | some c => exact hc c (List.mem_of_getElem? hg)
+  · have h := congrArg Fin.val h
+    exact huv.2.elim (fun hm => (he _ hm).2 h) fun hm => (he _ hm).2 h.symm
+
+private theorem check_complete (i : GraphColoringInstance)
+    (h : WellFormed i ∧ GraphColoringFeasible i) : ∃ w, check (i, w) = true ∧
+      (bitEncode w).length ≤ 14100 * ((bitEncode i).length + 1) ^ 3 := by
+  obtain ⟨hw, ⟨C⟩⟩ := h
+  obtain ⟨rs, hr, hb⟩ := valid_complete hw (bitDecode_bitEncode i)
+  let g (v : ℕ) : ℕ := if h : v < i.1 then C ⟨v, h⟩ else 0
+  have hg (v) : g v < i.2.2 := by
+    unfold g; split
+    exacts [(C _).isLt, hw.2.1]
+  let l := i.2.1.map Prod.fst ++ i.2.1.map Prod.snd
+  have hl {v} (hv : v ∈ l) : colour i.2.1 (l.map g) v = g v := by
+    change (l.map g).getD (l.idxOf v) 0 = _
+    rw [List.getD_eq_getElem _ _ (by simpa using List.idxOf_lt_length_iff.mpr hv),
+      List.getElem_map, List.getElem_idxOf]
+  refine ⟨(l.map g, rs), ?_, ?_⟩
+  · simp only [check, test, Bool.and_eq_true, decide_eq_true_eq]
+    refine ⟨⟨hw.1.1, by simpa using fun v _ => hg v, fun e he => ⟨hw.1.2 e he, ?_⟩⟩, hr⟩
+    obtain ⟨h1, h2, h3, -⟩ := hw.1.2 e he
+    rw [hl (List.mem_append_left _ (List.mem_map_of_mem he)),
+      hl (List.mem_append_right _ (List.mem_map_of_mem he))]
+    simp only [g, h1, h2, dite_true]
+    exact fun h => C.valid (v := ⟨e.1, h1⟩) (w := ⟨e.2, h2⟩)
+      ⟨fun h => h3 (congrArg Fin.val h), Or.inl he⟩ (Fin.ext h)
+  · have hn := PolyRaw.length_encode_fst_le i
+    have he := decoded_middle_list_length_le (bitDecode_bitEncode i)
+    have hs := PolyRaw.length_encode_list_le (l.map g) (bitEncode i).length fun c hc => by
+      obtain ⟨v, -, rfl⟩ := List.mem_map.mp hc
+      exact (PolyRaw.length_encode_nat_mono ((hg v).le.trans hw.2.2.1)).trans hn
+    rw [show (l.map g).length = 2 * i.2.1.length by simp [l, two_mul]] at hs
+    have := hs.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 he))
+    rw [PolyRaw.length_encode_prod]
+    nlinarith only [hb, this, Nat.zero_le ((bitEncode i).length ^ 3),
+      Nat.zero_le ((bitEncode i).length ^ 2)]
 
 /-- **CHROMATIC NUMBER for planar graphs of maximum degree 4 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem chromaticNumberPlanarMaxDegreeFour_mem_NP :
-    chromaticNumberPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP :=
-  ⟨bound, verify, polyVerify, verify_iff⟩
+    chromaticNumberPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP := by
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have ce := polyCanonical_prod polyCanonical_nat cp
+  have de := polyDecodable_prod polyDecodable_nat dp
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod (polyCanonical_list cp) polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod (polyDecodable_list dp) polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_list (polyCanonical_prod ce (polyCanonical_prod ce polyCanonical_nat))))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_prod de (polyDecodable_prod de polyDecodable_nat))))
+    (fun x => ?_) rawCheck check_sound (Polynomial.C 14100 * (Polynomial.X + 1) ^ 3)
+    fun i h => by simpa using check_complete i h
+  unfold chromaticNumberPlanarMaxDegreeFourDec
+  cases bitDecode (α := GraphColoringInstance) x <;> simp
 
 /-! ### The drawing-certificate check as a public interface -/
 
@@ -3075,7 +2933,7 @@ attribute [nolint docBlame] drawingCheck
 public theorem drawingCheck_sound {i : GraphColoringInstance}
     {rs : List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × ℕ)} (hw : GraphColoring.WellFormed i)
     (h : drawingCheck (i, rs) = true) : WellFormed i :=
-  valid_sound hw (by simpa [drawingCheck, test] using h)
+  valid_sound hw (of_decide_eq_true h)
 
 -- Completeness: an instance satisfying `WellFormed` and decoded from a bitstring `x` passes
 -- `drawingCheck` with some list of edges whose encoding has length at most `14000 (|x| + 1)^3`.
@@ -3084,7 +2942,7 @@ public theorem drawingCheck_complete {i : GraphColoringInstance} (hw : WellForme
     ∃ rs : List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × ℕ), drawingCheck (i, rs) = true ∧
       (bitEncode rs).length ≤ 14000 * (x.length + 1) ^ 3 := by
   obtain ⟨rs, hr, hb⟩ := valid_complete hw hd
-  exact ⟨rs, by simpa [drawingCheck, test] using hr, hb⟩
+  exact ⟨rs, decide_eq_true hr, hb⟩
 
 -- The drawing-certificate check runs in polynomial time.
 public theorem drawingCheck_polyRaw : PolyRaw drawingCheck :=

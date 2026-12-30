@@ -12,7 +12,6 @@ import all CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourMemN
 
 /-! # Tests for the planar colouring certificate and small drawings of planar graphs -/
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring (GraphColoringInstance)
 open MetaMathlibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFour
 
@@ -21,14 +20,17 @@ example : chromaticNumberPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP :=
 
 private def edge : GraphColoringInstance := (3, [(0, 1)], 2)
 private def edgeDrawing : List Arc := [((0, 0, 0), (1, 1, 0), 0), ((1, 1, 0), (0, 0, 0), 0)]
-private def cert (cs : List (ℕ × ℕ)) (rs : List Arc) := delimit (bitEncode cs) ++ bitEncode rs
 
 -- A proper two-colouring, with no record needed for the isolated vertex.
-example : verify (bitEncode edge, cert [(0, 1)] edgeDrawing) = true := by decide
-example : verify (bitEncode edge, cert [(0, 0)] edgeDrawing) = false := by decide
-example : verify (bitEncode edge, cert [(0, 1)] []) = false := by decide
-example : verify ([], cert [] []) = false := by decide
-example : verify (bitEncode edge, [true]) = false := by decide
+example : check (edge, [0, 1], edgeDrawing) = true := by decide
+example : check (edge, [0, 0], edgeDrawing) = false := by decide
+example : check (edge, [0, 1], []) = false := by decide
+
+-- A colour may not reach the bound, and an edge may not be listed twice or have an end that is
+-- not a vertex.
+example : check (edge, [0, 2], edgeDrawing) = false := by decide
+example : check ((3, [(0, 1), (0, 1)], 2), [0, 1], edgeDrawing) = false := by decide
+example : check ((1, [(0, 1)], 1), [0], edgeDrawing) = false := by decide
 
 -- The colour bound is positive and may not exceed the number of vertices.
 example : test ((2, [], 0), []) = false := by decide
