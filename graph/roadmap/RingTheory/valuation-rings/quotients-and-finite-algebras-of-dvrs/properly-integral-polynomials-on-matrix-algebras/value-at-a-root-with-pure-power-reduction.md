@@ -14,16 +14,9 @@ If $m(X)\equiv X^n\pmod{\pi}$, then $h(\alpha)/\pi^q\in O_\alpha$.
 
 ## Proof depends on
 
-- [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md), to bound the degree of the polynomial before reduction.
 - [Equivalent conditions for a Noetherian local domain to be a DVR](../../discrete-valuation-rings/dimension-one-characterizations.md), for integral closedness of the discrete valuation ring.
 - [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), to reduce the minimal polynomial coefficientwise.
-- [Elementary symmetric polynomials](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md)
-- [The fundamental theorem of symmetric polynomials](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/fundamental-theorem.md)
-- The weighted divisibility in Lemma 2.6 and the two estimates of Proposition 2.8 for $m=X^n+\pi\sum_{i=0}^{n-1}a_iX^i$, according as $a_0$ belongs to $\pi V$ or not.
-
-## Expansion
-
-Count roots with multiplicities. If $a_0\in\pi V$, bound the elementary symmetric polynomials of their $(n-1)$st powers to obtain a monic equation over $V$ for $\alpha^{n-1}/\pi$. Otherwise pair $\alpha^{n-1}$ with the factor indexed by the residue of $a_0$ and prove divisibility by $\pi^2$ in $O_\alpha$. Account for all remaining factors of $h$ in each case.
+- [Transitivity of integrality](../../../integral-extensions/integrality-transitive.md)
 
 ## Sources
 
