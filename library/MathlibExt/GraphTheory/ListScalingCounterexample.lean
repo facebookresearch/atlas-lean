@@ -105,30 +105,11 @@ private theorem bad_ring (L : Fin 5 → Finset ℕ) (hs : ∀ i, 2 ≤ (L i).car
     · intro i; fin_cases j <;> fin_cases i <;> assumption
     · intro i; fin_cases j <;> fin_cases i <;>
         first | exact ea.symm | exact ed | exact dc | exact cb | exact ba
-  have incl (i j : Fin 5) : L i ⊆ L j := by
-    have s01 : L 0 ⊆ L 1 := sub 0
-    have s12 : L 1 ⊆ L 2 := sub 1
-    have s23 : L 2 ⊆ L 3 := sub 2
-    have s34 : L 3 ⊆ L 4 := sub 3
-    have s40 : L 4 ⊆ L 0 := sub 4
-    have h01 := Finset.card_le_card s01
-    have h12 := Finset.card_le_card s12
-    have h23 := Finset.card_le_card s23
-    have h34 := Finset.card_le_card s34
-    have h40 := Finset.card_le_card s40
-    have e01 := Finset.eq_of_subset_of_card_le s01 (by omega)
-    have e12 := Finset.eq_of_subset_of_card_le s12 (by omega)
-    have e23 := Finset.eq_of_subset_of_card_le s23 (by omega)
-    have e34 := Finset.eq_of_subset_of_card_le s34 (by omega)
-    have all (i : Fin 5) : L i = L 4 := by
-      fin_cases i
-      · exact e01.trans (e12.trans (e23.trans e34))
-      · exact e12.trans (e23.trans e34)
-      · exact e23.trans e34
-      · exact e34
-      · rfl
-    rw [all i, all j]
-  have eq (i : Fin 5) : L i = L 0 := Finset.Subset.antisymm (incl i 0) (incl 0 i)
+  have mono : Monotone L := by
+    apply Fin.monotone_iff_le_succ.mpr
+    intro i; fin_cases i <;> exact sub (Fin.castSucc _)
+  have eq (i : Fin 5) : L i = L 0 :=
+    le_antisymm ((mono (Fin.le_last i)).trans (show L 4 ≤ L 0 from sub 4)) (mono (Fin.zero_le i))
   refine ⟨eq, ?_⟩; by_contra! ne
   obtain ⟨a, ha⟩ := Finset.card_pos.mp (by have := hs 0; omega : 1 ≤ (L 0).card)
   obtain ⟨b, hb, ba⟩ := Finset.exists_mem_ne (hs 0) a
@@ -144,25 +125,21 @@ private theorem triangleExtend (A B : Finset ℕ) (ha : A.card ≥ 2) (hb : B.ca
     ∃ a ∈ A, ∃ b ∈ B, a ≠ b ∧ a ≠ c ∧ b ≠ c := by
   obtain ⟨a, ha', ac⟩ := Finset.exists_mem_ne (s := A) ha c
   obtain ⟨b, hb', bc⟩ := Finset.exists_mem_ne (s := B) hb c
-  by_cases ab : a = b
-  · subst b
-    by_contra fail
-    have force (S : Finset ℕ) (small : ∀ x ∈ S, x ≠ c → x = a) : S ⊆ {a, c} := by
-      intro x hx; by_cases h : x = c
-      · simp [h]
-      · simp [small x hx h]
-    have aa : A ⊆ {a, c} := force A (by
-      intro x hx xc; by_contra xa; exact fail ⟨x, hx, a, hb', xa, xc, ac⟩)
-    have bb : B ⊆ {a, c} := force B (by
-      intro x hx xc; by_contra xa; exact fail ⟨a, ha', x, hx, Ne.symm xa, ac, xc⟩)
-    have card : ({a, c} : Finset ℕ).card = 2 := by simp [ac]
-    have aeq := Finset.eq_of_subset_of_card_le aa (card ▸ ha)
-    have beq := Finset.eq_of_subset_of_card_le bb (card ▸ hb)
-    rcases safe with h | h | h
-    · exact h (aeq.trans beq.symm)
-    · have := Finset.card_le_card aa; omega
-    · have := Finset.card_le_card bb; omega
-  · exact ⟨a, ha', b, hb', ab, ac, bc⟩
+  by_contra fail
+  have ab : a = b := not_not.mp fun ne ↦ fail ⟨a, ha', b, hb', ne, ac, bc⟩
+  subst b
+  have force {S : Finset ℕ} (size : 2 ≤ S.card) (small : ∀ x ∈ S, x ≠ a → x ≠ c → False) :
+      S = {a, c} := by
+    refine eq_of_subset_of_card_le ?_ (card_le_two.trans size)
+    intro x hx; simp only [mem_insert, mem_singleton]
+    by_contra! ne; exact small x hx ne.1 ne.2
+  have aa := force ha fun x hx xa xc ↦ fail ⟨x, hx, a, hb', xa, xc, ac⟩
+  have bb := force hb fun x hx xa xc ↦ fail ⟨a, ha', x, hx, xa.symm, ac, xc⟩
+  simp [aa, bb, ac] at safe
+
+/-- Erasing any color from a list of exactly three colors leaves at least two. -/
+private theorem two_left {S : Finset ℕ} (h : S.card = 3) (c : ℕ) : 2 ≤ (S.erase c).card := by
+  simpa [h] using (pred_card_le_card_erase (s := S) (a := c))
 
 -- Only one choice of the deleted color could make a three-list equal a given two-list.
 private theorem safeErase (A B : Finset ℕ) (ha : A.card = 3) (hb : B.card = 2) :
@@ -238,15 +215,11 @@ private theorem wheel_relaxed (L : Fin 9 → Finset ℕ) (hs : ∀ i, (L i).card
       exists_mem_notMem_of_card_lt_card (t := (L 5)) (s := L 6) (by omega)
     have existsRing : ∃ r, ringOK (fun i ↦ (R i).erase z) r := by
       by_contra bad
-      have low (i) : 2 ≤ ((R i).erase z).card := by
-        simpa [hR] using (pred_card_le_card_erase (s := R i) (a := z))
-      obtain ⟨same, card⟩ := bad_ring _ low bad
-      apply equal; intro i
+      obtain ⟨same, card⟩ := bad_ring _ (fun i ↦ two_left (hR i) z) bad
       have hzmem (j) : z ∈ R j := by
-        by_contra hn; have h := same j; have hc := congrArg Finset.card h
+        by_contra hn; have hc := congrArg Finset.card (same j)
         rw [Finset.erase_eq_of_notMem hn, hR] at hc; omega
-      have ins := congrArg (insert z) (same i)
-      simpa only [Finset.insert_erase (hzmem _)] using ins
+      exact equal fun i ↦ Finset.erase_injOn' z (hzmem i) (hzmem 0) (same i)
     obtain ⟨r, hr⟩ := existsRing
     refine ⟨r 0, (Finset.mem_erase.mp (hr.1 0)).2, r 2, (Finset.mem_erase.mp (hr.1 2)).2, ?_⟩
     intro p hp
@@ -275,7 +248,7 @@ private theorem protectEntry (A B C : Finset ℕ) (ha : A.card = 2) (hb : B.card
   by_cases common : ∃ x ∈ A, x ∈ B
   · obtain ⟨t, at', bt⟩ := common
     refine ⟨t, fun c h ↦ ⟨t, at', t, bt, h.symm, h.symm, ?_⟩⟩
-    simpa [hc] using (pred_card_le_card_erase (s := C) (a := t))
+    simpa using two_left hc t
   · have dis : Disjoint A B := Finset.disjoint_left.mpr (fun i hi hj ↦ common ⟨i, hi, hj⟩)
     obtain ⟨t, ht, notC⟩ :=
       exists_mem_notMem_of_card_lt_card (t := (A ∪ B)) (s := C)
@@ -283,11 +256,11 @@ private theorem protectEntry (A B C : Finset ℕ) (ha : A.card = 2) (hb : B.card
     refine ⟨t, ?_⟩; intro c ct; rcases Finset.mem_union.mp ht with at'|bt
     · obtain ⟨b, hb', bc⟩ := Finset.exists_mem_ne (s := B) hb.ge c
       refine ⟨t, at', b, hb', ct.symm, bc, ?_⟩; rw [Finset.erase_eq_of_notMem notC]
-      simpa [hc] using (pred_card_le_card_erase (s := C) (a := b))
+      exact two_left hc b
     · obtain ⟨a, ha', ac⟩ := Finset.exists_mem_ne (s := A) ha.ge c
       refine ⟨a, ha', t, bt, ac, ct.symm, ?_⟩
-      rw [Finset.erase_eq_of_notMem (fun h ↦ notC (Finset.mem_of_mem_erase h))]
-      simpa [hc] using (pred_card_le_card_erase (s := C) (a := a))
+      rw [Finset.erase_right_comm, Finset.erase_eq_of_notMem notC]
+      exact two_left hc a
 
 private theorem arm_assemble (L : Fin 7 → Finset ℕ) (c a b d k t u p : ℕ)
     (ha : a ∈ L 0) (hb : b ∈ L 1) (hd : d ∈ L 2) (hk : k ∈ L 3) (ht : t ∈ L 4)
@@ -309,9 +282,8 @@ private theorem arm_forward (L : Fin 7 → Finset ℕ) (hs : ∀ i, (L i).card =
   obtain ⟨k, hk, ka, kb, kt⟩ := threeAway _ (hs 3).ge a b trap
   obtain ⟨d, hd, dk⟩ := Finset.exists_mem_ne remain k
   obtain ⟨db, da, hd'⟩ := (show d ≠ b ∧ d ≠ a ∧ d ∈ L 2 by simpa using hd)
-  have low : 2 ≤ ((L 4).erase k).card := by
-    simpa [hs 4, armSizes] using (pred_card_le_card_erase (s := L 4) (a := k))
-  obtain ⟨t, ht, u, hu, tu, tp, up⟩ := triangleExtend _ _ low (hs 5).ge (.inl (safe k kt)) p
+  obtain ⟨t, ht, u, hu, tu, tp, up⟩ :=
+    triangleExtend _ _ (two_left (hs 4) k) (hs 5).ge (.inl (safe k kt)) p
   exact arm_assemble L c a b d k t u p ha hb hd' hk (Finset.mem_of_mem_erase ht) hu hp ac bc
     da db ka kb dk (Finset.mem_erase.mp ht).1 tu up tp
 
@@ -360,8 +332,7 @@ private theorem cap_forward (L : Fin 9 → Finset ℕ) (hs : ∀ i, (L i).card =
       refine ⟨q, hq, ?_⟩; simp [Finset.erase_eq_of_notMem out, hc, safe p pt]
     · obtain ⟨q, hq, qt⟩ := Finset.exists_mem_ne (s := Q) (by omega) trap
       refine ⟨q, hq, ?_⟩; dsimp only; rw [Finset.erase_eq_of_notMem mem]
-      refine ⟨?_, safe q qt⟩
-      simpa [hs 0, capSizes] using (pred_card_le_card_erase (s := L 0) (a := q))
+      exact ⟨two_left (hs 0) q, safe q qt⟩
   obtain ⟨q, hq, low, diff⟩ := first
   obtain ⟨bad₁, safe₁⟩ := safeErase _ _ (hs 3) (hs 4)
   obtain ⟨bad₂, safe₂⟩ := safeErase _ _ (hs 6) (hs 7)
@@ -369,12 +340,10 @@ private theorem cap_forward (L : Fin 9 → Finset ℕ) (hs : ∀ i, (L i).card =
   obtain ⟨a, ha, b, hb, ab, ac, bc⟩ := triangleExtend _ _ low (hs 1).ge (.inl diff) c
   obtain ⟨aq, ap, ha'⟩ := (show a ≠ q ∧ a ≠ p ∧ a ∈ L 0 by simpa using ha)
   refine ⟨p, hp, q, hq, ?_⟩; intro r hr s hS
-  have low₁ : 2 ≤ ((L 3).erase c).card := by
-    simpa [hs 3, capSizes] using (pred_card_le_card_erase (s := L 3) (a := c))
-  have low₂ : 2 ≤ ((L 6).erase c).card := by
-    simpa [hs 6, capSizes] using (pred_card_le_card_erase (s := L 6) (a := c))
-  obtain ⟨d, hd, e, he, de, dr, er⟩ := triangleExtend _ _ low₁ (hs 4).ge (.inl (safe₁ c cs₁)) r
-  obtain ⟨t, ht, u, hu, tu, ts, us⟩ := triangleExtend _ _ low₂ (hs 7).ge (.inl (safe₂ c cs₂)) s
+  obtain ⟨d, hd, e, he, de, dr, er⟩ :=
+    triangleExtend _ _ (two_left (hs 3) c) (hs 4).ge (.inl (safe₁ c cs₁)) r
+  obtain ⟨t, ht, u, hu, tu, ts, us⟩ :=
+    triangleExtend _ _ (two_left (hs 6) c) (hs 7).ge (.inl (safe₂ c cs₂)) s
   exact cap_assemble L p q a b c d e r t u s ha' hb hc (Finset.mem_of_mem_erase hd) he hr
     (Finset.mem_of_mem_erase ht) hu hS ap aq ab bc ac (Finset.mem_erase.mp hd).1 de dr er
     (Finset.mem_erase.mp ht).1 tu ts us
@@ -461,10 +430,10 @@ private theorem shell_backward (L : Fin 7 → Finset ℕ) (hs : ∀ i, (L i).car
   let R : Fin 5 → Finset ℕ := ![(L 0).erase x, (L 1).erase r, (L 2).erase y, (L 3).erase r, L 4]
   have low (v : Fin 5) : 2 ≤ (R v).card := by
     fin_cases v
-    · simpa [R, hs, shellSizes] using (pred_card_le_card_erase (s := L 0) (a := x))
-    · simpa [R, hs, shellSizes] using (pred_card_le_card_erase (s := L 1) (a := r))
-    · simpa [R, hs, shellSizes] using (pred_card_le_card_erase (s := L 2) (a := y))
-    · simpa [R, hs, shellSizes] using (pred_card_le_card_erase (s := L 3) (a := r))
+    · exact two_left (hs 0) x
+    · exact two_left (hs 1) r
+    · exact two_left (hs 2) y
+    · exact two_left (hs 3) r
     · exact (hs 4).ge
   obtain ⟨f, mem, adj⟩ : ∃ f, ringOK R f := by
     by_contra bad; obtain ⟨eq, card⟩ := bad_ring R low bad
@@ -473,7 +442,7 @@ private theorem shell_backward (L : Fin 7 → Finset ℕ) (hs : ∀ i, (L i).car
     have xm : x ∈ L 0 := by
       by_contra out; change ((L 0).erase x).card = 2 at card
       rw [Finset.erase_eq_of_notMem out, hs 0] at card; contradiction
-    exact Finset.notMem_erase x _ (ex ▸ Finset.mem_erase.mpr ⟨xy, xm⟩)
+    exact xy ((Finset.erase_inj _ xm).mp ex.symm)
   have h0 : f 0 ≠ x ∧ f 0 ∈ L 0 := Finset.mem_erase.mp (mem 0)
   have h1 : f 1 ≠ r ∧ f 1 ∈ L 1 := Finset.mem_erase.mp (mem 1)
   have h2 : f 2 ≠ y ∧ f 2 ∈ L 2 := Finset.mem_erase.mp (mem 2)
@@ -641,12 +610,8 @@ private theorem gadget_no_double (f : V → Finset ℕ)
   -- The two extra colors cannot both be absent at the port below the wheel.
   have port : 7 ∈ f 8 ∨ 8 ∈ f 8 := by
     by_contra! no
-    have low : f 8 ⊆ lo := by
-      apply drop_forced ((hf 8).1 : f 8 ⊆ lo ∪ high)
-      exact Finset.disjoint_left.mpr fun x hx hh ↦ by
-        rcases (show x = 7 ∨ x = 8 by simpa [high] using hh) with rfl | rfl
-        · exact no.1 hx
-        · exact no.2 hx
+    have low : f 8 ⊆ lo := drop_forced ((hf 8).1 : f 8 ⊆ lo ∪ high)
+      (by simpa only [high, disjoint_insert_right, disjoint_singleton_right] using no)
     have force6 : f 6 = high := push_triangle low (hf 7).1 (hf 6).1 (hf 8).2 (hf 7).2 (hf 6).2
       (dis (by decide)) (dis (by decide)) (dis (by decide))
     have hub : f 5 ⊆ six := drop_forced (hf 5).1 (force6 ▸ dis (u := 5) (v := 6) (by decide))
@@ -669,10 +634,8 @@ private theorem gadget_no_double (f : V → Finset ℕ)
     have n (i : Fin 7) : (g i).card = 2 := (hf _).2
     have d {u v : Fin 7} (h : (u, v) ∈ armEdges ∨ (v, u) ∈ armEdges) : Disjoint (g u) (g v) :=
       h.elim (fun h ↦ he _ (edges _ h)) (fun h ↦ (he _ (edges _ h)).symm)
-    have omitZ {A P : Finset ℕ} (sub : A ⊆ insert z P) (dd : Disjoint (f 8) A) : A ⊆ P := by
-      intro i hi; rcases Finset.mem_insert.mp (sub hi) with rfl | hp
-      · exact (Finset.disjoint_left.mp dd hz hi).elim
-      · exact hp
+    have omitZ {A P : Finset ℕ} (sub : A ⊆ insert z P) (dd : Disjoint (f 8) A) : A ⊆ P :=
+      (Finset.subset_insert_iff_of_notMem (Finset.disjoint_left.mp dd hz)).mp sub
     have a : g 0 ⊆ {1, 2, 3} := omitZ (sub 0) (he _ first)
     have b : g 1 ⊆ {4, 5, 6} := omitZ (sub 1) (he _ second)
     have ab : Disjoint (g 0) (g 1) :=
