@@ -83,39 +83,10 @@ public theorem lip_sheaf_cofinite_primes (U : Set ℤ) (hUS : U.Pairwise IsCopri
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ ({p : ℤ | Prime p ∧ 0 < p} \ W).Finite ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
     := by
-  constructor
-  · intro hlocal
-    classical
-    apply mem_lipSubring_iff.mpr
-    intro S
-    obtain rfl | ⟨s, _⟩ := S.eq_empty_or_nonempty
-    · exact ⟨0, by simp⟩
-    obtain ⟨A, hAU, _, hA, hfA⟩ := hlocal s s.property
-    have cover (T : Finset U) : ∃ V : Set ℤ, V ⊆ U ∧
-        ({p : ℤ | Prime p ∧ 0 < p} \ V).Finite ∧
-        V.domRestrict f ∈ lipSubring V ∧ ∀ t ∈ T, (t : ℤ) ∈ V := by
-      induction T using Finset.induction_on with
-      | empty => exact ⟨A, hAU, hA, hfA, by simp⟩
-      | @insert b T _ ih =>
-        obtain ⟨V, hVU, hV, hfV, hT⟩ := ih
-        obtain ⟨B, hBU, hb, hB, hfB⟩ := hlocal b b.property
-        refine ⟨V ∪ B, Set.union_subset hVU hBU,
-          hV.subset (by intro p hp; exact ⟨hp.1, fun h ↦ hp.2 (Or.inl h)⟩),
-          lip_union_of_infinite_progression_intersections f hfV hfB ?_, ?_⟩
-        · intro x hx y hy hxy
-          exact cofinite_primes_inter_progression V B hV hB x y
-            (hUS (hVU hx) (hBU hy) hxy) hxy
-        · intro t ht
-          rcases Finset.mem_insert.mp ht with rfl | ht
-          · exact Or.inr hb
-          · exact Or.inl (hT t ht)
-    obtain ⟨V, _, _, hfV, hSV⟩ := cover S
-    let lift (t : S) : V := ⟨(t.val : ℤ), hSV t.val t.property⟩
-    obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hfV (S.attach.image lift)
-    exact ⟨p, fun t ht ↦ hp (lift ⟨t, ht⟩)
-      (Finset.mem_image_of_mem _ (S.mem_attach _))⟩
-  · intro hf a ha
-    exact ⟨U, Set.Subset.rfl, ha, hU, hf⟩
+  refine lip_sheaf_of_infinite_progression_intersections
+    (fun W ↦ ({p : ℤ | Prime p ∧ 0 < p} \ W).Finite) hU f ?_
+  intro A B hA hB a ha b hb hab
+  exact cofinite_primes_inter_progression A B hA hB a b (hUS ha hb hab) hab
 
 end
 

@@ -125,38 +125,10 @@ public theorem lip_sheaf_densityOne_int (U : Set ℤ)
       Tendsto (fun x : ℕ => ((W ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1)) atTop
         (𝓝 1) ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U := by
-  constructor
-  · intro hlocal
-    classical
-    apply mem_lipSubring_iff.mpr
-    intro S
-    obtain hS | ⟨s, _⟩ := S.eq_empty_or_nonempty
-    · subst S
-      exact ⟨0, by simp⟩
-    obtain ⟨A, _, _, hA, hfA⟩ := hlocal s s.property
-    -- Keep one density-one patch in every union; it supplies witnesses for the next gluing.
-    have cover (T : Finset U) : ∃ V : Set ℤ, A ⊆ V ∧
-        (∀ t ∈ T, (t : ℤ) ∈ V) ∧ V.domRestrict f ∈ lipSubring V := by
-      induction T using Finset.induction_on with
-      | empty => exact ⟨A, Set.Subset.rfl, by simp, hfA⟩
-      | @insert b T _ ih =>
-        obtain ⟨V, hAV, hT, hfV⟩ := ih
-        obtain ⟨B, _, hb, hB, hfB⟩ := hlocal b b.property
-        refine ⟨V ∪ B, hAV.trans Set.subset_union_left, ?_,
-          lip_union_of_infinite_progression_intersections f hfV hfB ?_⟩
-        · intro t ht
-          rcases Finset.mem_insert.mp ht with rfl | ht
-          · exact Or.inr hb
-          · exact Or.inl (hT t ht)
-        · intro a _ b _ hab
-          have hd : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
-          have hinf := infinite_densityOne_inter_progression hA hB a (b - a) hd
-          exact hinf.mono (Set.inter_subset_inter_left _ (Set.inter_subset_inter_left _ hAV))
-    obtain ⟨V, _, hSV, hfV⟩ := cover S
-    let lift (t : S) : V := ⟨(t.val : ℤ), hSV t.val t.property⟩
-    obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hfV (S.attach.image lift)
-    exact ⟨p, fun t ht ↦ hp (lift ⟨t, ht⟩) (Finset.mem_image_of_mem _ (S.mem_attach _))⟩
-  · intro hf a ha
-    exact ⟨U, Set.Subset.rfl, ha, hU, hf⟩
+  refine lip_sheaf_of_infinite_progression_intersections
+    (fun W ↦ Tendsto (fun x : ℕ => ((W ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1))
+      atTop (𝓝 1)) hU f ?_
+  intro A B hA hB a _ b _ hab
+  exact infinite_densityOne_inter_progression hA hB a (b - a) (sub_ne_zero.mpr hab.symm)
 
 end MetaMathlibExt
