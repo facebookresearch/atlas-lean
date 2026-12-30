@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Dynamics.Ergodic.Function
+import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 import Mathlib.MeasureTheory.Measure.WithDensity
@@ -150,66 +151,23 @@ private theorem measurableSet_pre [Finite α] (N : ℕ) (T : Set (Fin N → Opti
     MeasurableSet (pre N T) :=
   measurable_restr N (Set.toFinite T).measurableSet
 
-/-- Lifting a set of prefixes of length `N` to length `K ≥ N`. -/
-private def liftT {N K : ℕ} (h : N ≤ K) (T : Set (Fin N → Option α × Option α)) :
-    Set (Fin K → Option α × Option α) :=
-  {u | (fun i : Fin N => u (Fin.castLE h i)) ∈ T}
+omit [Fintype α] in
+/-- Every measurable cylinder is a prefix set for some positive length. -/
+private theorem exists_eq_pre {s : Set (ℕ → Option α × Option α)}
+    (hs : s ∈ measurableCylinders fun _ : ℕ => Option α × Option α) :
+    ∃ k T, s = pre (k + 1) T := by
+  obtain ⟨t, S, -, rfl⟩ := (mem_measurableCylinders s).1 hs
+  exact ⟨t.sup id, (fun u (i : t) => u ⟨i, Nat.lt_succ_of_le (t.le_sup (f := id) i.2)⟩) ⁻¹' S, rfl⟩
 
 omit [Fintype α] in
-private theorem pre_liftT {N K : ℕ} (h : N ≤ K) (T : Set (Fin N → Option α × Option α)) :
-    pre K (liftT h T) = pre N T := by
-  ext p; simp [pre, liftT]
-
-/-- The prefix sets. -/
-private def preSets : Set (Set (ℕ → Option α × Option α)) := {s | ∃ N T, s = pre N T}
-
-omit [Fintype α] in
-private theorem isSetRing_preSets : IsSetRing (preSets (α := α)) where
-  empty_mem := ⟨0, ∅, by ext; simp [pre]⟩
-  union_mem := by
-    rintro _ _ ⟨N, T, rfl⟩ ⟨M, T', rfl⟩
-    refine ⟨max N M, liftT (le_max_left N M) T ∪ liftT (le_max_right N M) T', ?_⟩
-    rw [show pre (max N M) (liftT (le_max_left N M) T ∪ liftT (le_max_right N M) T') =
-      pre (max N M) (liftT (le_max_left N M) T) ∪ pre (max N M) (liftT (le_max_right N M) T')
-      from Set.preimage_union, pre_liftT, pre_liftT]
-  sdiff_mem := by
-    rintro _ _ ⟨N, T, rfl⟩ ⟨M, T', rfl⟩
-    refine ⟨max N M, liftT (le_max_left N M) T \ liftT (le_max_right N M) T', ?_⟩
-    rw [show pre (max N M) (liftT (le_max_left N M) T \ liftT (le_max_right N M) T') =
-      pre (max N M) (liftT (le_max_left N M) T) \ pre (max N M) (liftT (le_max_right N M) T')
-      from Set.preimage_sdiff _ _ _, pre_liftT, pre_liftT]
-
-omit [Fintype α] in
-private theorem generateFrom_preSets [Finite α] :
-    (MeasurableSpace.pi : MeasurableSpace (ℕ → Option α × Option α)) =
-      MeasurableSpace.generateFrom preSets := by
-  apply le_antisymm
-  · refine iSup_le fun k => ?_
-    rw [MeasurableSpace.comap_le_iff_le_map]
-    intro s _
-    refine MeasurableSpace.measurableSet_generateFrom ⟨k + 1, {v | v (Fin.last k) ∈ s}, ?_⟩
-    ext p; simp [pre]
-  · exact MeasurableSpace.generateFrom_le (by rintro _ ⟨N, T, rfl⟩; exact measurableSet_pre N T)
-
-omit [Fintype α] in
-private theorem pre_zero_univ :
-    pre 0 (Set.univ : Set (Fin 0 → Option α × Option α)) = Set.univ := by
-  ext; simp [pre]
-
-private theorem pre_eq_biUnion (N : ℕ) (T : Set (Fin N → Option α × Option α))
-    [DecidablePred (· ∈ T)] :
-    pre N T = ⋃ v ∈ Finset.univ.filter (· ∈ T), pre N {v} := by
-  ext p; simp [pre]
+private theorem pre_zero (v : Fin 0 → Option α × Option α) : pre 0 {v} = Set.univ :=
+  Set.eq_univ_of_forall fun _ => Subsingleton.elim _ _
 
 private theorem measure_pre_eq_sum (μ : Measure (ℕ → Option α × Option α)) (N : ℕ)
     (T : Set (Fin N → Option α × Option α)) [DecidablePred (· ∈ T)] :
     μ (pre N T) = ∑ v ∈ Finset.univ.filter (· ∈ T), μ (pre N {v}) := by
-  rw [pre_eq_biUnion]
-  refine measure_biUnion_finset ?_ (fun v _ => measurableSet_pre N {v})
-  intro v _ w _ hvw
-  refine Set.disjoint_left.mpr fun p hp hq => hvw ?_
-  simp only [pre, Set.mem_preimage, Set.mem_singleton_iff] at hp hq
-  exact hp.symm.trans hq
+  simpa [pre] using (sum_measure_preimage_singleton (μ := μ) (Finset.univ.filter (· ∈ T))
+    fun v _ => measurableSet_pre N {v}).symm
 
 omit [Fintype α] in
 private theorem measure_eq_of_pre [Finite α] {μ ν : Measure (ℕ → Option α × Option α)}
@@ -217,13 +175,11 @@ private theorem measure_eq_of_pre [Finite α] {μ ν : Measure (ℕ → Option �
     (h : ∀ N (v : Fin N → Option α × Option α), μ (pre N {v}) = ν (pre N {v})) : μ = ν := by
   have := Fintype.ofFinite α
   classical
-  refine ext_of_generate_finite preSets generateFrom_preSets
-    isSetRing_preSets.isSetSemiring.isPiSystem ?_ ?_
-  · rintro _ ⟨N, T, rfl⟩
-    rw [measure_pre_eq_sum, measure_pre_eq_sum]
-    exact Finset.sum_congr rfl fun v _ => h N v
-  · rw [← pre_zero_univ, measure_pre_eq_sum, measure_pre_eq_sum]
-    exact Finset.sum_congr rfl fun v _ => h 0 v
+  have hT N T : μ (pre N T) = ν (pre N T) := by simp only [measure_pre_eq_sum _ N T, h]
+  refine ext_of_generate_finite _ generateFrom_measurableCylinders.symm
+    isPiSystem_measurableCylinders (fun s hs => ?_) (hT 0 Set.univ)
+  obtain ⟨k, T, rfl⟩ := exists_eq_pre hs
+  exact hT (k + 1) T
 
 end Prefix
 
@@ -326,38 +282,15 @@ private theorem sh_iterate_apply (n : ℕ) (p : ℕ → Option α × Option α) 
       simp only [sh]
       congr 1
 
-private theorem preimage_sh_pre (N : ℕ) (v : Fin N → Option α × Option α) :
-    sh ⁻¹' pre N {v} = ⋃ c ∈ (Finset.univ : Finset (Option α × Option α)),
-      pre (N + 1) {Fin.cons c v} := by
-  ext p
-  simp only [pre, Set.mem_preimage, Set.mem_singleton_iff, Finset.mem_univ, Set.iUnion_true,
-    Set.mem_iUnion]
-  constructor
-  · intro h
-    refine ⟨p 0, funext fun i => ?_⟩
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp
-    · simp only [Fin.cons_succ, Fin.val_succ]
-      rw [← h]
-      rfl
-  · rintro ⟨c, hc⟩
-    funext j
-    have := congrFun hc j.succ
-    simp only [Fin.cons_succ, Fin.val_succ] at this
-    exact this
-
 private theorem measure_preimage_sh_pre (μ : Measure (ℕ → Option α × Option α)) (N : ℕ)
     (v : Fin N → Option α × Option α) :
     μ (sh ⁻¹' pre N {v}) = ∑ c, μ (pre (N + 1) {Fin.cons c v}) := by
-  rw [preimage_sh_pre]
-  refine measure_biUnion_finset ?_ (fun c _ => measurableSet_pre _ _)
-  intro c _ d _ hcd
-  refine Set.disjoint_left.mpr fun p hp hq => hcd ?_
-  simp only [pre, Set.mem_preimage, Set.mem_singleton_iff] at hp hq
-  have h1 := congrFun hp 0
-  have h2 := congrFun hq 0
-  simp only [Fin.cons_zero] at h1 h2
-  exact h1.symm.trans h2
+  have h : sh ⁻¹' pre N {v} = ⋃ c ∈ Finset.univ, pre (N + 1) {Fin.cons c v} := by
+    ext p; simp [pre, sh, funext_iff, Fin.forall_fin_succ]
+  rw [h]
+  refine measure_biUnion_finset (fun c _ d _ hcd => ?_) fun c _ => measurableSet_pre _ _
+  have hinj := Fin.cons_left_injective (α := fun _ => Option α × Option α) v
+  exact (Set.disjoint_singleton.2 (hinj.ne hcd)).preimage _
 
 /-- The transition weight of the column chain. -/
 private noncomputable def kern (θ : Param α) (p c : Option α × Option α) : ℝ :=
@@ -511,12 +444,7 @@ private theorem nuM_pre_succ (N : ℕ) (v : Fin (N + 1) → Option α × Option 
   rfl
 
 private theorem nuM_univ : μ.withDensity (dens θ ρ) Set.univ = 1 := by
-  have huniv : (Set.univ : Set (ℕ → Option α × Option α)) =
-      sh ⁻¹' pre 0 {(Fin.elim0 : Fin 0 → Option α × Option α)} := by
-    ext p
-    simp only [Set.mem_univ, Set.mem_preimage, pre, Set.mem_singleton_iff, true_iff]
-    exact funext fun i => i.elim0
-  rw [huniv, measure_preimage_sh_pre]
+  rw [← Set.preimage_univ (f := sh), ← pre_zero Fin.elim0, measure_preimage_sh_pre]
   simp_rw [nuM_pre_succ hδ hθ hρ0 hρK hμ]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun c _ => nuL_nonneg hρ0 (hθ.pos hδ) _)]
   have : ∀ c : Option α × Option α,
@@ -528,11 +456,7 @@ private theorem nuM_univ : μ.withDensity (dens θ ρ) Set.univ = 1 := by
 private theorem nuM_pre (N : ℕ) (v : Fin N → Option α × Option α) :
     μ.withDensity (dens θ ρ) (pre N {v}) = ENNReal.ofReal (nuL θ ρ (List.ofFn v)) := by
   rcases N with _ | N
-  · have : pre 0 {v} = Set.univ := by
-      ext p
-      simp only [pre, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-      exact funext fun i => i.elim0
-    rw [this, nuM_univ hδ hθ hρ0 hρ1 hρK hμ]
+  · rw [pre_zero, nuM_univ hδ hθ hρ0 hρ1 hρK hμ]
     simp [nuL]
   · exact nuM_pre_succ hδ hθ hρ0 hρK hμ N v
 
@@ -708,13 +632,12 @@ private theorem ergodic_sh : Ergodic sh (μ.withDensity (dens θ ρ)) := by
   have happrox : ∀ t : Set (ℕ → Option α × Option α), MeasurableSet t → ∀ ε > 0,
       ∃ k, ∃ T : Set (Fin (k + 1) → Option α × Option α), ν.real (pre (k + 1) T ∆ t) < ε := by
     intro t ht ε hε
-    obtain ⟨A, ⟨N, T, rfl⟩, hA⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing (μ := ν)
-      isSetRing_preSets ⟨{Set.univ}, Set.countable_singleton _,
-        Set.singleton_subset_iff.mpr ⟨0, Set.univ, pre_zero_univ.symm⟩, by simp⟩
-      generateFrom_preSets ht (ENNReal.ofReal_pos.mpr hε)
-    refine ⟨N, liftT (Nat.le_succ N) T, ?_⟩
-    rw [pre_liftT]
-    exact ENNReal.toReal_lt_of_lt_ofReal hA
+    obtain ⟨A, hAc, hA⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing (μ := ν)
+      isSetRing_measurableCylinders ⟨{Set.univ}, Set.countable_singleton _,
+        Set.singleton_subset_iff.mpr (univ_mem_measurableCylinders _), by simp⟩
+      generateFrom_measurableCylinders.symm ht (ENNReal.ofReal_pos.mpr hε)
+    obtain ⟨k, T, rfl⟩ := exists_eq_pre hAc
+    exact ⟨k, T, ENNReal.toReal_lt_of_lt_ofReal hA⟩
   have key : ∀ ε > 0, ∃ x y : ℝ, 0 ≤ x ∧ 0 ≤ y ∧ ν.real sᶜ - ε ≤ x ∧ ν.real s - ε ≤ y ∧
       δ * δ * x * y < 2 * ε := by
     intro ε hε
