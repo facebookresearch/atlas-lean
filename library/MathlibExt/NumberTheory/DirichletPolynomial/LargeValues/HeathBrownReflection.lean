@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.HeathBrown
 public import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.HeathBrownPoisson
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.ApproxFunctionalEquation
 import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.KeyPropAssemblyAuxHuxley
+import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -58,48 +59,38 @@ open scoped FourierTransform
 -- Cauchy–Schwarz for an integral over `[-a, a]`.
 private lemma sq_integral_le {f : ℝ → ℝ} (hf : Continuous f) {a : ℝ} (ha : 0 ≤ a) :
     (∫ u in (-a)..a, f u) ^ 2 ≤ 2 * a * ∫ u in (-a)..a, f u ^ 2 := by
-  rcases ha.eq_or_lt with h0 | hpos
-  · subst h0
-    simp
-  set I0 := ∫ u in (-a)..a, f u with hI0
-  set J := ∫ u in (-a)..a, f u ^ 2 with hJ
-  set c := I0 / (2 * a) with hc
-  have h1 : 0 ≤ ∫ u in (-a)..a, (f u - c) ^ 2 :=
-    intervalIntegral.integral_nonneg (by linarith) fun u _ => sq_nonneg _
-  have h2 : ∫ u in (-a)..a, (f u - c) ^ 2 = J - 2 * c * I0 + c ^ 2 * (2 * a) := by
-    have e : ∀ u, (f u - c) ^ 2 = (f u ^ 2 - 2 * c * f u) + c ^ 2 := fun u => by ring
-    simp_rw [e]
-    have hc1 : Continuous fun u => f u ^ 2 - 2 * c * f u := by fun_prop
-    have hc2 : Continuous fun u => f u ^ 2 := by fun_prop
-    have hc3 : Continuous fun u => 2 * c * f u := by fun_prop
-    rw [intervalIntegral.integral_add (hc1.intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_sub
-      (hc2.intervalIntegrable _ _) (hc3.intervalIntegrable _ _),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
-    ring
-  have h3 : c * (2 * a) = I0 := by rw [hc]; field_simp
-  have h4 : c ^ 2 * (2 * a) = c * I0 := by rw [← h3]; ring
-  have h5 : c * I0 ≤ J := by linarith
-  have h6 : I0 ^ 2 = 2 * a * (c * I0) := by rw [← h3]; ring
-  rw [h6]
-  exact mul_le_mul_of_nonneg_left h5 (by linarith)
+  rcases ha.eq_or_lt with rfl | hpos
+  · simp
+  have h := (even_two.convexOn_pow (𝕜 := ℝ)).map_set_average_le (μ := volume)
+    (t := Set.Ioc (-a) a) (f := f) (continuous_pow 2).continuousOn isClosed_univ
+    (by simp [hpos]) (by simp) (by simp) hf.integrableOn_Ioc (hf.pow 2).integrableOn_Ioc
+  rw [setAverage_eq, setAverage_eq, ← intervalIntegral.integral_of_le (by linarith),
+    ← intervalIntegral.integral_of_le (by linarith), Real.volume_real_Ioc_of_le (by linarith),
+    show a - -a = 2 * a by ring, smul_eq_mul, smul_eq_mul, mul_pow, inv_pow,
+    inv_mul_le_iff₀ (by positivity)] at h
+  exact h.trans (le_of_eq (by field_simp))
 
-private lemma sum_range_two_pow (J : ℕ) : ∑ i ∈ range J, (2 : ℝ) ^ i = 2 ^ J - 1 := by
-  induction J with
-  | zero => simp
-  | succ n ih => rw [sum_range_succ, ih, pow_succ]; ring
+-- The dyadic block of a real `x ≥ 1`: `2 ^ k ≤ x < 2 ^ (k + 1)` for `k = ⌊log₂ ⌊x⌋⌋`.
+private lemma two_pow_log_floor_bounds {x : ℝ} (hx : 1 ≤ x) :
+    (2 : ℝ) ^ Nat.log 2 ⌊x⌋₊ ≤ x ∧ x < 2 ^ (Nat.log 2 ⌊x⌋₊ + 1) := by
+  have h1 := Int.zpow_log_le_self one_lt_two (zero_lt_one.trans_le hx)
+  have h2 := Int.lt_zpow_succ_log_self one_lt_two x
+  rw [Int.log_of_one_le_right 2 hx] at h1 h2
+  exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+
+-- For real `T ≥ 1` and all real `X`, `C`: `(X * (C / T)) ^ 2 ≤ X ^ 2 * C ^ 2 * (1 / T)`.
+private lemma sq_mul_div_le {T : ℝ} (hT : 1 ≤ T) (X C : ℝ) :
+    (X * (C / T)) ^ 2 ≤ X ^ 2 * C ^ 2 * (1 / T) := by
+  rw [mul_pow, div_pow, ← mul_div_assoc, mul_one_div]
+  exact div_le_div_of_nonneg_left (by positivity) (by linarith) (le_self_pow₀ hT two_ne_zero)
 
 -- `⌊log₂ ⌊x⌋⌋ + 1 ≪_η x ^ η`.
 private lemma log_two_floor_le {η : ℝ} (hη : 0 < η) {x : ℝ} (hx : 1 ≤ x) :
     ((Nat.log 2 ⌊x⌋₊ : ℕ) : ℝ) + 1 ≤ (1 / (η * Real.log 2) + 1) * x ^ η := by
-  have hn : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast hx)
-  have hpow : 2 ^ Nat.log 2 ⌊x⌋₊ ≤ ⌊x⌋₊ := Nat.pow_log_le_self 2 (by omega)
-  have hpow' : (2 : ℝ) ^ Nat.log 2 ⌊x⌋₊ ≤ x :=
-    le_trans (by exact_mod_cast hpow) (Nat.floor_le (by linarith))
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have h1 : (Nat.log 2 ⌊x⌋₊ : ℝ) * Real.log 2 ≤ Real.log x := by
     rw [← Real.log_pow]
-    exact Real.log_le_log (by positivity) hpow'
+    exact Real.log_le_log (by positivity) (two_pow_log_floor_bounds hx).1
   have h2 : Real.log x ≤ x ^ η / η := Real.log_le_rpow_div (by linarith) hη
   have h3 : 1 ≤ x ^ η := Real.one_le_rpow hx hη.le
   have h4 : (Nat.log 2 ⌊x⌋₊ : ℝ) ≤ x ^ η / (η * Real.log 2) := by
@@ -133,10 +124,7 @@ private lemma sum_norm_sq_dual_le (𝒯 : Finset ℝ) (M : ℕ) (u : ℝ) (P : F
   set b : ℕ → ℂ := fun m => (m : ℂ) ^ (-(I * u)) with hb
   have hb1 : ∀ m ∈ Icc 1 M, ‖b m‖ ≤ 1 := by
     intro m hm
-    have hm0 : (0 : ℝ) < m := by exact_mod_cast hpos m hm
-    simp only [b]
-    rw [show (m : ℂ) = ((m : ℝ) : ℂ) by push_cast; rfl, norm_cpow_eq_rpow_re_of_pos hm0]
-    simp
+    simp [b, norm_natCast_cpow_of_pos (hpos m hm)]
   have key : ∀ t₁ t₂ : ℝ, ∑ m ∈ Icc 1 M, (m : ℂ) ^ (-(I * (((t₁ - t₂ : ℝ) : ℂ) + u))) =
       ∑ m ∈ Icc 1 M, b m * (m : ℂ) ^ (I * (t₂ - t₁)) := by
     intro t₁ t₂
@@ -202,13 +190,9 @@ private lemma diffSum_Icc_one_le_of_blocks (𝒯 : Finset ℝ) (M : ℕ) {β : �
     have := hβ (2 ^ i) (Nat.one_le_two_pow) h1
     simpa using this
   refine (sum_le_sum hblock).trans ?_
-  rw [← sum_mul, sum_range_two_pow]
-  have h2 : (2 : ℝ) ^ (Nat.log 2 M + 1) ≤ 2 * M := by
-    rw [pow_succ, mul_comm]
-    have := Nat.pow_log_le_self 2 (show M ≠ 0 by omega)
-    have : ((2 ^ Nat.log 2 M : ℕ) : ℝ) ≤ M := by exact_mod_cast this
-    push_cast at this
-    linarith
+  have h2 := (two_pow_log_floor_bounds (x := M) (by exact_mod_cast hM)).1
+  rw [Nat.floor_natCast] at h2
+  rw [← sum_mul, geom_sum_eq (by norm_num), pow_succ]
   nlinarith
 
 /-! ### One pair -/
@@ -220,14 +204,9 @@ private lemma norm_weightSqSum_le_add_one {X : ℝ} (hX : 1 ≤ X) (τ : ℝ) :
   have hterm : ∀ n ∈ Icc ⌈X⌉₊ ⌊2 * X⌋₊,
       ‖((weight ((n : ℝ) / X) ^ 2 : ℝ) : ℂ) * (n : ℂ) ^ (I * τ)‖ ≤ 1 := by
     intro n hn
-    have hn1 : (1 : ℝ) ≤ n := by
-      have := (mem_Icc.mp hn).1
-      have h2 : (1 : ℕ) ≤ ⌈X⌉₊ := Nat.one_le_iff_ne_zero.mpr (by
-        intro h; rw [Nat.ceil_eq_zero] at h; linarith)
-      exact_mod_cast h2.trans this
+    have hn0 : 0 < n := (Nat.ceil_pos.mpr (by linarith)).trans_le (mem_Icc.mp hn).1
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _),
-      show ((n : ℂ)) = ((n : ℝ) : ℂ) by push_cast; rfl,
-      norm_cpow_eq_rpow_re_of_pos (by linarith)]
+      norm_natCast_cpow_of_pos hn0]
     simp only [mul_re, I_re, ofReal_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self,
       Real.rpow_zero, mul_one]
     have h0 := weight_nonneg ((n : ℝ) / X)
@@ -254,10 +233,6 @@ private lemma norm_sq_weightSqSum_le {η : ℝ} (hη : 0 < η) :
   obtain ⟨CA, hCA0, hCA⟩ := norm_tsum_fourier_hFun_ne_zero_le_integral η η 1 hη hη zero_le_one
   set j := ⌈1 / η⌉₊ with hj
   obtain ⟨Cj, hCj⟩ := fourier_hFun_decay_time j
-  have hCj0 : 0 ≤ Cj := by
-    have := hCj 0 0
-    simp only [abs_zero, add_zero, one_pow, mul_one] at this
-    exact le_trans (mul_nonneg (norm_nonneg _) (pow_nonneg le_rfl _)) this
   refine ⟨3 * (Cj ^ 2 + CA ^ 2), by positivity, fun X T τ M hX hXT hτ hτT hM hMT => ?_⟩
   have hT1 : 1 ≤ T := hX.trans hXT
   have hTpos : 0 < T := by linarith
@@ -286,14 +261,14 @@ private lemma norm_sq_weightSqSum_le {η : ℝ} (hη : 0 < η) :
       _ ≤ Cj := hd
   set x := X * (Cj / T) with hx
   set y := X * (CA * |τ| ^ (-(1 : ℝ) / 2) * I0) with hy
-  set z := X * (CA * T ^ (-(1 : ℝ))) with hz
+  set z := X * (CA / T) with hz
   have hX0 : 0 ≤ X := by linarith
   have hF : ‖weightSqSum X τ‖ ≤ x + y + z := by
     calc ‖weightSqSum X τ‖ ≤ X * ‖𝓕 (hFun τ) 0‖ +
           X * ‖∑' m : {m : ℤ // m ≠ 0}, 𝓕 (hFun τ) ((m : ℤ) * X)‖ := h1
       _ ≤ X * (Cj / T) + X * (CA * |τ| ^ (-(1 : ℝ) / 2) * I0 + CA * T ^ (-(1 : ℝ))) := by
           gcongr
-      _ = x + y + z := by rw [hx, hy, hz]; ring
+      _ = x + y + z := by rw [hx, hy, hz, Real.rpow_neg_one]; ring
   have hsq : ‖weightSqSum X τ‖ ^ 2 ≤ 3 * (x ^ 2 + y ^ 2 + z ^ 2) := by
     have h0 : 0 ≤ ‖weightSqSum X τ‖ := norm_nonneg _
     have : ‖weightSqSum X τ‖ ^ 2 ≤ (x + y + z) ^ 2 := pow_le_pow_left₀ h0 hF 2
@@ -307,19 +282,8 @@ private lemma norm_sq_weightSqSum_le {η : ℝ} (hη : 0 < η) :
     calc (X * (CA * |τ| ^ (-(1 : ℝ) / 2) * I0)) ^ 2 =
         X ^ 2 * CA ^ 2 * (|τ| ^ (-(1 : ℝ) / 2)) ^ 2 * I0 ^ 2 := by ring
       _ = X ^ 2 * CA ^ 2 * (I0 ^ 2 / |τ|) := by rw [e]; ring
-  have hT2 : 1 / T ^ 2 ≤ 1 / T := by
-    rw [div_le_div_iff₀ (by positivity) hTpos]
-    nlinarith
-  have hx2 : x ^ 2 ≤ X ^ 2 * Cj ^ 2 * (1 / T) := by
-    rw [hx]
-    calc (X * (Cj / T)) ^ 2 = X ^ 2 * Cj ^ 2 * (1 / T ^ 2) := by field_simp
-      _ ≤ X ^ 2 * Cj ^ 2 * (1 / T) := by gcongr
-  have hz2 : z ^ 2 ≤ X ^ 2 * CA ^ 2 * (1 / T) := by
-    rw [hz, Real.rpow_neg_one]
-    calc (X * (CA * T⁻¹)) ^ 2 = X ^ 2 * CA ^ 2 * (1 / T ^ 2) := by field_simp
-      _ ≤ X ^ 2 * CA ^ 2 * (1 / T) := by gcongr
-  have hq0 : 0 ≤ I0 ^ 2 / |τ| := by positivity
-  have hT0 : 0 ≤ 1 / T := by positivity
+  have hx2 : x ^ 2 ≤ X ^ 2 * Cj ^ 2 * (1 / T) := sq_mul_div_le hT1 X Cj
+  have hz2 : z ^ 2 ≤ X ^ 2 * CA ^ 2 * (1 / T) := sq_mul_div_le hT1 X CA
   have e1 : 0 ≤ X ^ 2 * Cj ^ 2 * (I0 ^ 2 / |τ|) := by positivity
   have e2 : 0 ≤ X ^ 2 * CA ^ 2 * (1 / T) := by positivity
   calc ‖weightSqSum X τ‖ ^ 2 ≤ 3 * (x ^ 2 + y ^ 2 + z ^ 2) := hsq
@@ -374,19 +338,12 @@ private lemma class_bound (𝒯 : Finset ℝ) (P : Finset (ℝ × ℝ)) (hP : P 
           mul_le_mul_of_nonneg_right hJ (by positivity)
       _ ≤ J * (2 * M * β) := by gcongr
   have hI := sum_sq_integral_dual_le 𝒯 ⌊M⌋₊ hapos.le P hP
-  have e : ∑ p ∈ P, C₁ * X ^ 2 * ((∫ u in (-a)..a, ‖∑ m ∈ Icc 1 ⌊M⌋₊,
-        (m : ℂ) ^ (-(I * (((p.1 - p.2 : ℝ) : ℂ) + u)))‖) ^ 2 / (2 ^ k * a)) =
-      C₁ * X ^ 2 / (2 ^ k * a) * ∑ p ∈ P, (∫ u in (-a)..a, ‖∑ m ∈ Icc 1 ⌊M⌋₊,
+  calc _ = C₁ * X ^ 2 / (2 ^ k * a) * ∑ p ∈ P, (∫ u in (-a)..a, ‖∑ m ∈ Icc 1 ⌊M⌋₊,
         (m : ℂ) ^ (-(I * (((p.1 - p.2 : ℝ) : ℂ) + u)))‖) ^ 2 := by
-    rw [mul_sum]
-    refine sum_congr rfl fun p _ => ?_
-    ring
-  rw [e]
-  have hc0 : 0 ≤ C₁ * X ^ 2 / (2 ^ k * a) := by positivity
-  calc C₁ * X ^ 2 / (2 ^ k * a) * ∑ p ∈ P, (∫ u in (-a)..a, ‖∑ m ∈ Icc 1 ⌊M⌋₊,
-        (m : ℂ) ^ (-(I * (((p.1 - p.2 : ℝ) : ℂ) + u)))‖) ^ 2
-      ≤ C₁ * X ^ 2 / (2 ^ k * a) * ((2 * a) ^ 2 * (J * (2 * M * β))) := by
-        refine mul_le_mul_of_nonneg_left (hI.trans ?_) hc0
+        rw [mul_sum]
+        exact sum_congr rfl fun p _ => by ring
+    _ ≤ C₁ * X ^ 2 / (2 ^ k * a) * ((2 * a) ^ 2 * (J * (2 * M * β))) := by
+        refine mul_le_mul_of_nonneg_left (hI.trans ?_) (by positivity)
         exact mul_le_mul_of_nonneg_left hD' (by positivity)
     _ = 16 * C₁ * X * a ^ 3 * J * β := by
         rw [hM]
@@ -396,21 +353,8 @@ private lemma class_bound (𝒯 : Finset ℝ) (P : Finset (ℝ × ℝ)) (hP : P 
 -- The class of a distance.
 private lemma class_facts {a t : ℝ} (ha : 0 < a) (ht : a ≤ t) :
     2 ^ Nat.log 2 ⌊t / a⌋₊ * a ≤ t ∧ t < 2 ^ (Nat.log 2 ⌊t / a⌋₊ + 1) * a := by
-  have h1 : 1 ≤ t / a := by rw [le_div_iff₀ ha]; linarith
-  have hfl : 1 ≤ ⌊t / a⌋₊ := Nat.le_floor (by exact_mod_cast h1)
-  have hp1 : 2 ^ Nat.log 2 ⌊t / a⌋₊ ≤ ⌊t / a⌋₊ := Nat.pow_log_le_self 2 (by omega)
-  have hp2 : ⌊t / a⌋₊ < 2 ^ (Nat.log 2 ⌊t / a⌋₊ + 1) := Nat.lt_pow_succ_log_self (by norm_num) _
-  have e1 : ((2 ^ Nat.log 2 ⌊t / a⌋₊ : ℕ) : ℝ) ≤ t / a :=
-    le_trans (by exact_mod_cast hp1) (Nat.floor_le (by positivity))
-  have e2 : t / a < ((2 ^ (Nat.log 2 ⌊t / a⌋₊ + 1) : ℕ) : ℝ) := by
-    have := Nat.lt_floor_add_one (t / a)
-    have h3 : ((⌊t / a⌋₊ : ℕ) : ℝ) + 1 ≤ ((2 ^ (Nat.log 2 ⌊t / a⌋₊ + 1) : ℕ) : ℝ) := by
-      exact_mod_cast hp2
-    linarith
-  push_cast at e1 e2
-  constructor
-  · rwa [le_div_iff₀ ha] at e1
-  · rwa [div_lt_iff₀ ha] at e2
+  obtain ⟨h1, h2⟩ := two_pow_log_floor_bounds ((one_le_div₀ ha).mpr ht)
+  exact ⟨(le_div_iff₀ ha).mp h1, (div_lt_iff₀ ha).mp h2⟩
 
 -- The cutoffs of the dyadic classes.
 private lemma cutoff_bounds {η T X a : ℝ} (hη : 0 < η) (hX : 1 ≤ X) (hT4 : 4 ≤ T)
@@ -422,33 +366,20 @@ private lemma cutoff_bounds {η T X a : ℝ} (hη : 0 < η) (hX : 1 ≤ X) (hT4 
   have hXpos : 0 < X := by linarith
   have ha1 : 1 ≤ a := by rw [ha]; exact Real.one_le_rpow hT1 hη.le
   have hapos : 0 < a := by linarith
-  have haT : a ≤ T := by
-    rw [ha]
-    calc T ^ η ≤ T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hT1 (by linarith)
-      _ = T := Real.rpow_one T
   have h2a : 2 * a ≤ T := by
-    have h1 : a ≤ T ^ ((1 : ℝ) / 2) := by rw [ha]; exact Real.rpow_le_rpow_of_exponent_le hT1 hη2
-    have h2 : T ^ ((1 : ℝ) / 2) * T ^ ((1 : ℝ) / 2) = T := by
-      rw [← Real.rpow_add hTpos]
-      norm_num
-    have h3 : 2 ≤ T ^ ((1 : ℝ) / 2) := by
-      by_contra h
-      push Not at h
-      have h0 : 0 ≤ T ^ ((1 : ℝ) / 2) := by positivity
-      nlinarith
+    have h1 : a ≤ √T := by
+      rw [ha, Real.sqrt_eq_rpow]
+      exact Real.rpow_le_rpow_of_exponent_le hT1 hη2
+    have h2 := Real.mul_self_sqrt hTpos.le
+    have h3 : 2 ≤ √T := Real.le_sqrt_of_sq_le (by linarith)
     nlinarith
   have hTη1 : T ^ (1 + η) = T * a := by
     rw [Real.rpow_add hTpos, Real.rpow_one, ha]
   intro k hk
-  have hTa1 : 1 ≤ T / a := by rw [le_div_iff₀ hapos]; linarith
-  have hfl : 1 ≤ ⌊T / a⌋₊ := Nat.le_floor (by exact_mod_cast hTa1)
-  have hk' : k ≤ Nat.log 2 ⌊T / a⌋₊ := Nat.lt_succ_iff.mp hk
-  have h2k : ((2 ^ k : ℕ) : ℝ) ≤ T / a := by
-    refine le_trans ?_ (Nat.floor_le (by positivity))
-    exact_mod_cast (Nat.pow_le_pow_right (by norm_num) hk').trans
-      (Nat.pow_log_le_self 2 (by omega))
-  push_cast at h2k
-  have h2k' : 2 ^ k * a ≤ T := by rwa [le_div_iff₀ hapos] at h2k
+  have h2k' : 2 ^ k * a ≤ T := by
+    refine (le_div_iff₀ hapos).mp (le_trans ?_ (two_pow_log_floor_bounds ?_).1)
+    · exact pow_le_pow_right₀ one_le_two (Nat.lt_succ_iff.mp hk)
+    · exact (one_le_div₀ hapos).mpr (by linarith)
   have hnum : 2 ^ (k + 1) * a ^ 2 ≤ 2 * T * a := by
     rw [pow_succ]
     nlinarith
@@ -532,9 +463,8 @@ private lemma far_pairs_le {η C₁ X T β : ℝ} (𝒯 : Finset ℝ) (hη : 0 <
     · rw [sum_const, card_range, nsmul_eq_mul]
   · rw [sum_const, nsmul_eq_mul]
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    calc ((((𝒯 ×ˢ 𝒯).filter (fun p : ℝ × ℝ => ¬ |p.1 - p.2| < T ^ η)).card : ℕ) : ℝ)
-        ≤ ((𝒯 ×ˢ 𝒯).card : ℝ) := by exact_mod_cast card_le_card hPbsub
-      _ = (𝒯.card : ℝ) ^ 2 := by rw [card_product]; push_cast; ring
+    rw [sq, ← Nat.cast_mul, ← card_product]
+    exact_mod_cast card_le_card hPbsub
 
 -- The final algebra at one scale.
 private lemma scale_algebra {η T X R a β C₁ c K J : ℝ} (hη : 0 < η) (hT1 : 1 ≤ T) (hX : 1 ≤ X)
@@ -619,16 +549,10 @@ private lemma sum_norm_sq_weightSqSum_le {η : ℝ} (hη : 0 < η) (hη2 : η �
     ← sum_filter_add_sum_filter_not (𝒯 ×ˢ 𝒯) (fun p : ℝ × ℝ => |p.1 - p.2| < T ^ η)]
   have hnear : ∑ p ∈ (𝒯 ×ˢ 𝒯).filter (fun p : ℝ × ℝ => |p.1 - p.2| < T ^ η),
       ‖weightSqSum X (p.1 - p.2)‖ ^ 2 ≤ 𝒯.card * (2 * T ^ η + 1) * (X + 1) ^ 2 := by
-    calc ∑ p ∈ (𝒯 ×ˢ 𝒯).filter (fun p : ℝ × ℝ => |p.1 - p.2| < T ^ η),
-          ‖weightSqSum X (p.1 - p.2)‖ ^ 2
-        ≤ ∑ _p ∈ (𝒯 ×ˢ 𝒯).filter (fun p : ℝ × ℝ => |p.1 - p.2| < T ^ η), (X + 1) ^ 2 :=
-          sum_le_sum fun p _ =>
-            pow_le_pow_left₀ (norm_nonneg _) (norm_weightSqSum_le_add_one hX _) 2
-      _ = (((𝒯 ×ˢ 𝒯).filter (fun p : ℝ × ℝ => |p.1 - p.2| < T ^ η)).card : ℝ) *
-          (X + 1) ^ 2 := by
-          rw [sum_const, nsmul_eq_mul]
-      _ ≤ 𝒯.card * (2 * T ^ η + 1) * (X + 1) ^ 2 :=
-          mul_le_mul_of_nonneg_right (card_near_le 𝒯 hsep (by linarith)) (by positivity)
+    refine (sum_le_card_nsmul _ _ _ fun p _ =>
+      pow_le_pow_left₀ (norm_nonneg _) (norm_weightSqSum_le_add_one hX _) 2).trans ?_
+    rw [nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (card_near_le 𝒯 hsep (by linarith)) (by positivity)
   have hfar := far_pairs_le 𝒯 hη hX hXT hβ0 hC₁0 hC₁ hdiff hMk hβ
   have hK : (((Nat.log 2 ⌊T / T ^ η⌋₊ + 1 : ℕ) : ℝ)) ≤ (1 / (η * Real.log 2) + 1) * T ^ η := by
     have h2 : Nat.log 2 ⌊T / T ^ η⌋₊ ≤ Nat.log 2 ⌊T⌋₊ :=
