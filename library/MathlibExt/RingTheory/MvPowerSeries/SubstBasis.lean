@@ -47,10 +47,12 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.MvPowerSeries.Substitution
 public import Mathlib.RingTheory.Noetherian.Defs
 import Mathlib.RingTheory.AdicCompletion.Completeness
+import Mathlib.RingTheory.AdicCompletion.Functoriality
 import Mathlib.RingTheory.KrullDimension.Field
 import Mathlib.RingTheory.KrullDimension.Regular
 import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.RingTheory.RingHom.Flat
+import MathlibExt.RingTheory.AdicCompletion.ModuleFinite
 import MathlibExt.RingTheory.Depth.CohenMacaulaySystemOfParameters
 import MathlibExt.RingTheory.MvPowerSeries.RegularLocalRing
 import MathlibExt.RingTheory.MvPowerSeries.Span
@@ -70,14 +72,14 @@ Then every power series `f` is uniquely `∑ⱼ subst ρ (cⱼ) * bⱼ`, where t
 basis of the fiber `k ⊗[B] (B⟦X⟧ ⧸ (ρ))` over the residue field `k` of `B`.
 -/
 
-universe u v
+universe u
 
 namespace MvPowerSeries.SubstBasisAux
 
-/- Proof outline. Existence (`exists_eq_sum_subst_mul_of_span_quotient_eq_top`) is successive
-approximation in the `(X)`-adic topology (`exists_eq_sum_smul`). Uniqueness
-(`eq_of_sum_subst_mul_eq_of_basis_quotient_map_residue`) reduces to the residue field by a
-dévissage on the ideals of coefficients (`eq_zero_of_sum_subst_mul_eq_zero_of_residue`). Over a
+/- Proof outline. Existence (`exists_eq_sum_subst_mul_of_span_quotient_eq_top`) lifts surjectivity
+modulo `(X)` by completeness in the `(X)`-adic topology (`surjective_of_mkQ_comp_surjective`).
+Uniqueness (`eq_of_sum_subst_mul_eq_of_basis_quotient_map_residue`) reduces to the residue field
+by a dévissage on the ideals of coefficients (`eq_zero_of_sum_subst_mul_eq_zero_of_residue`). Over a
 field `k`, `k⟦X⟧` is Cohen–Macaulay, so the parameters form a regular sequence and `k⟦X⟧`, viewed
 over itself through the substitution, is free
 (`finite_flat_exists_basis_substAlgHom_of_finite_quotient`). -/
@@ -214,121 +216,6 @@ private theorem isRegular_ofFn_of_finite_quotient {k : Type u} [Field k] {d : �
   · rw [ofList_ofFn]
     exact (ringKrullDimZero_iff_ringKrullDim_eq_zero).mp inferInstance
 
-section Completion
-
-variable {R : Type*} [CommRing R] (I : Ideal R) {M : Type*} [AddCommGroup M] [Module R M]
-
-private theorem smul_top_pow_succ (k : ℕ) :
-    I ^ k • (I • (⊤ : Submodule R M)) = I ^ (k + 1) • ⊤ := by
-  rw [← Submodule.smul_assoc, Ideal.smul_eq_mul, ← pow_succ]
-
-private theorem step {d : ℕ} (m : Fin d → M)
-    (hgen : ∀ x : M, ∃ a : Fin d → R, x - ∑ j, a j • m j ∈ I • (⊤ : Submodule R M))
-    (k : ℕ) (x : M) (hx : x ∈ I ^ k • (⊤ : Submodule R M)) :
-    ∃ a : Fin d → R, (∀ j, a j ∈ I ^ k) ∧
-      x - ∑ j, a j • m j ∈ I ^ (k + 1) • (⊤ : Submodule R M) := by
-  classical
-  induction hx using Submodule.smul_induction_on' with
-  | smul r hr y _ =>
-    obtain ⟨a, ha⟩ := hgen y
-    refine ⟨fun j => r * a j, fun j => Ideal.mul_mem_right _ _ hr, ?_⟩
-    have : r • y - ∑ j, (r * a j) • m j = r • (y - ∑ j, a j • m j) := by
-      rw [smul_sub, Finset.smul_sum]
-      congr 1
-      exact Finset.sum_congr rfl fun j _ => (smul_smul r (a j) (m j)).symm
-    rw [this, ← smul_top_pow_succ]
-    exact Submodule.smul_mem_smul hr ha
-  | add x hx y hy ihx ihy =>
-    obtain ⟨a, ha, hax⟩ := ihx
-    obtain ⟨a', ha', hay⟩ := ihy
-    refine ⟨a + a', fun j => Ideal.add_mem _ (ha j) (ha' j), ?_⟩
-    have : x + y - ∑ j, (a + a') j • m j = (x - ∑ j, a j • m j) + (y - ∑ j, a' j • m j) := by
-      simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]; abel
-    rw [this]
-    exact Submodule.add_mem _ hax hay
-
-private theorem exists_eq_sum_smul [IsAdicComplete I R] [IsHausdorff I M] {d : ℕ} (m : Fin d → M)
-    (hgen : ∀ x : M, ∃ a : Fin d → R, x - ∑ j, a j • m j ∈ I • (⊤ : Submodule R M)) (x : M) :
-    ∃ c : Fin d → R, x = ∑ j, c j • m j := by
-  classical
-  have hstep : ∀ (k : ℕ) (z : {z : M // z ∈ I ^ k • (⊤ : Submodule R M)}),
-      ∃ a : Fin d → R, (∀ j, a j ∈ I ^ k) ∧ z.1 - ∑ j, a j • m j ∈ I ^ (k + 1) •
-          (⊤ : Submodule R M) :=
-    fun k z => step I m hgen k z.1 z.2
-  choose A hAI hAnext using hstep
-  let seq : (k : ℕ) → {z : M // z ∈ I ^ k • (⊤ : Submodule R M)} :=
-    fun k => Nat.rec (motive := fun k => {z : M // z ∈ I ^ k • (⊤ : Submodule R M)})
-      ⟨x, by rw [pow_zero, one_smul]; exact Submodule.mem_top⟩
-      (fun k z => ⟨z.1 - ∑ j, A k z j • m j, hAnext k z⟩) k
-  have hseq0 : (seq 0).1 = x := rfl
-  have hseqS : ∀ k, (seq (k + 1)).1 = (seq k).1 - ∑ j, A k (seq k) j • m j := fun k => rfl
-  let a : ℕ → Fin d → R := fun k => A k (seq k)
-  have haI : ∀ k j, a k j ∈ I ^ k := fun k j => hAI k (seq k) j
-  let s : ℕ → Fin d → R := fun K j => ∑ k ∈ Finset.range K, a k j
-  have hpartial : ∀ K, x = ∑ j, s K j • m j + (seq K).1 := by
-    intro K
-    induction K with
-    | zero => simp [s, hseq0]
-    | succ K ih =>
-      rw [hseqS, ih]
-      simp only [s, Finset.sum_range_succ, add_smul, Finset.sum_add_distrib]
-      abel
-  have hcauchy : ∀ j, ∀ {m' n' : ℕ}, m' ≤ n' → s m' j ≡ s n' j
-      [SMOD (I ^ m' • ⊤ : Submodule R R)] := by
-    intro j m' n' hmn
-    rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
-    have : s m' j - s n' j = -∑ k ∈ Finset.Ico m' n', a k j := by
-      simp only [s]
-      rw [← Finset.sum_range_add_sum_Ico _ hmn]
-      abel
-    rw [this, neg_mem_iff]
-    exact Ideal.sum_mem _ fun k hk => Ideal.pow_le_pow_right (Finset.mem_Ico.mp hk).1 (haI k j)
-  have hlim : ∀ j, ∃ c : R, ∀ K, s K j ≡ c [SMOD (I ^ K • ⊤ : Submodule R R)] :=
-    fun j => IsPrecomplete.prec' _ (hcauchy j)
-  choose c hc using hlim
-  refine ⟨c, ?_⟩
-  apply eq_of_sub_eq_zero
-  refine IsHausdorff.haus' (I := I) _ fun K => ?_
-  rw [SModEq.sub_mem, sub_zero]
-  have hdiff : x - ∑ j, c j • m j = (seq K).1 - ∑ j, (c j - s K j) • m j := by
-    conv_lhs => rw [hpartial K]
-    simp only [sub_smul, Finset.sum_sub_distrib]
-    abel
-  rw [hdiff]
-  refine Submodule.sub_mem _ (seq K).2 (Submodule.sum_mem _ fun j _ => ?_)
-  have hcj : c j - s K j ∈ I ^ K := by
-    have := (hc j K).symm
-    rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top] at this
-    exact this
-  exact Submodule.smul_mem_smul hcj Submodule.mem_top
-
-end Completion
-
--- A module over an `I`-adically complete ring that is `I`-adically Hausdorff and finite
--- modulo `I` is finite.
-private theorem finite_of_isAdicComplete_of_isHausdorff_of_quotient
-    {R : Type u} [CommRing R] (I : Ideal R) [IsAdicComplete I R]
-    (M : Type v) [AddCommGroup M] [Module R M] [IsHausdorff I M]
-    (h : Module.Finite R (M ⧸ (I • ⊤ : Submodule R M))) :
-    Module.Finite R M := by
-  classical
-  obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin (R := R) (M := M ⧸ (I • ⊤ : Submodule R M))
-  choose s hs using fun i => Submodule.mkQ_surjective (I • ⊤ : Submodule R M) (f i)
-  have hgen : ∀ x : M, ∃ a : Fin n → R, x - ∑ j, a j • s j ∈ I • (⊤ : Submodule R M) := by
-    intro x
-    have hx : (I • ⊤ : Submodule R M).mkQ x ∈ Submodule.span R (Set.range f) := by
-      rw [hf]; exact Submodule.mem_top
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp hx
-    refine ⟨a, ?_⟩
-    rw [← Submodule.ker_mkQ (I • ⊤ : Submodule R M), LinearMap.mem_ker, map_sub, map_sum,
-      sub_eq_zero, ← ha]
-    simp only [map_smul, hs]
-  rw [Module.finite_def]
-  refine ⟨Finset.univ.image s, eq_top_iff.mpr fun x _ => ?_⟩
-  obtain ⟨c, rfl⟩ := exists_eq_sum_smul I s hgen x
-  rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
-  exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-
 -- Over a field `k`, substitution by `g` with finite quotient makes `k⟦X⟧` finite and flat
 -- over itself, with an explicit basis.
 private theorem finite_flat_exists_basis_substAlgHom_of_finite_quotient
@@ -449,8 +336,13 @@ private theorem finite_flat_exists_basis_substAlgHom_of_finite_quotient
       exact sub_eq_zero.mp h0
     rw [hquot]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  have hfinT : Module.Finite (MvPowerSeries (Fin d) k) T :=
-    finite_of_isAdicComplete_of_isHausdorff_of_quotient 𝔫 T hfinq
+  have hfinT : Module.Finite (MvPowerSeries (Fin d) k) T := by
+    let L : Submodule (MvPowerSeries (Fin d) k) T := 𝔫 • ⊤
+    obtain ⟨m, q, hq⟩ := Module.Finite.exists_fin' (MvPowerSeries (Fin d) k) (T ⧸ L)
+    obtain ⟨g', hg'⟩ := Module.projective_lifting_property L.mkQ q L.mkQ_surjective
+    have : IsAdicComplete 𝔫 (Fin m → MvPowerSeries (Fin d) k) := IsAdicComplete.of_module_finite 𝔫
+    exact Module.Finite.of_surjective g'
+      (surjective_of_mkQ_comp_surjective (I := 𝔫) (hg'.symm ▸ hq))
   have hreg : IsRegularLocalRing (MvPowerSeries (Fin d) k) :=
     IsRegularLocalRing.mvPowerSeries_fin k d
   have hmaxX : Ideal.ofList (List.ofFn (MvPowerSeries.X : Fin d → MvPowerSeries (Fin d) k)) =
@@ -863,10 +755,10 @@ private theorem eq_of_sum_subst_mul_eq_of_basis_quotient_map_residue
 
 end Residue
 
--- Existence: if the classes of the `b j` span `B⟦X⟧ ⧸ (ρ)` over `B`, every power series is
--- `∑ j, subst ρ (c j) * b j`.
+-- Existence: if `B` is Noetherian, `ρ` has zero constant terms and the classes of the `b j` span
+-- `B⟦X⟧ ⧸ (ρ)` over `B`, every power series is `∑ j, subst ρ (c j) * b j`.
 private theorem exists_eq_sum_subst_mul_of_span_quotient_eq_top
-    {B : Type u} [CommRing B] {n d : ℕ} (ρ : Fin n → MvPowerSeries (Fin n) B)
+    {B : Type u} [CommRing B] [IsNoetherianRing B] {n d : ℕ} (ρ : Fin n → MvPowerSeries (Fin n) B)
     (hρ0 : ∀ i, MvPowerSeries.constantCoeff (ρ i) = 0)
     (b : Fin d → MvPowerSeries (Fin n) B)
     (hgen : Submodule.span B (Set.range (fun j => Ideal.Quotient.mk (Ideal.span (Set.range ρ))
@@ -952,9 +844,14 @@ private theorem exists_eq_sum_subst_mul_of_span_quotient_eq_top
       simp only [map_sub, map_sum, he_smul, RingEquiv.apply_symm_apply, hsC]
     rw [this]
     exact hρI _ hdiff
-  obtain ⟨c, hc⟩ := exists_eq_sum_smul I (fun j => e.symm (b j)) hgen' (e.symm f)
+  have : IsAdicComplete I (Fin d → MvPowerSeries (Fin n) B) := IsAdicComplete.of_module_finite I
+  obtain ⟨c, hc⟩ := surjective_of_mkQ_comp_surjective (I := I)
+    (f := Fintype.linearCombination _ fun j => e.symm (b j))
+    ((Submodule.mkQ_surjective _).forall.mpr fun z =>
+      (hgen' z).imp fun _ hz => ((Submodule.Quotient.eq _).mpr hz).symm) (e.symm f)
+  rw [Fintype.linearCombination_apply] at hc
   refine ⟨c, ?_⟩
-  have := congrArg e hc
+  have := congrArg e hc.symm
   simpa only [map_sum, he_smul, RingEquiv.apply_symm_apply] using this
 
 end MvPowerSeries.SubstBasisAux
