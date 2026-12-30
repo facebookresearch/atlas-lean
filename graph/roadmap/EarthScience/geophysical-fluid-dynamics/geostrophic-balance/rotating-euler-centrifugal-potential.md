@@ -29,14 +29,10 @@ $$
 
 The final line is the momentum balance used in [Ertel's theorem](../potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md).
 
-## Depends on
+## Informally uses
 
 - [Transport between spinning and inertial axes](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/rotating-acceleration-has-deriv-at.md)
-
-## Proof depends on
-
 - [Differentiating a cross product with fixed spin](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/has-deriv-at-cross-const.md)
-- [Acceleration split for uniform rotation](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/rotating-acceleration-decomposition.md)
 
 ## Sources
 
