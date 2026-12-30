@@ -119,52 +119,12 @@ private lemma continuation_unique (Λ : Crystallography.BravaisLattice) (F G : �
 open scoped Real FourierTransform Matrix
 open MeasureTheory Filter Asymptotics
 
-private lemma norm_latticeVector_ne_zero (Λ : Crystallography.BravaisLattice) {n : Fin 3 → ℤ}
-    (hn : n ≠ 0) : ‖Λ.latticeVector n‖ ≠ 0 := by
-  rw [norm_ne_zero_iff]
-  intro h
-  exact hn (Λ.latticeVector_injective (h.trans (map_zero _).symm))
-
-private lemma exists_sq_le_norm_latticeVector (Λ : Crystallography.BravaisLattice) :
-    ∃ c : ℝ, 0 < c ∧ ∀ n : Fin 3 → ℤ, ‖Λ.latticeVector n‖ ≠ 0 → c ≤ ‖Λ.latticeVector n‖ ^ 2 := by
-  set L := (Λ.basis.equivFunL : EuclideanSpace ℝ (Fin 3) →L[ℝ] (Fin 3 → ℝ))
-  refine ⟨(1 / (‖L‖ + 1)) ^ 2, by positivity, fun n hn => ?_⟩
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hn (by simp)
-  obtain ⟨i, hi⟩ : ∃ i, n i ≠ 0 := by
-    by_contra h
-    exact hn0 (funext fun i => not_not.1 fun hi => h ⟨i, hi⟩)
-  have h1 : (1 : ℝ) ≤ ‖((n i : ℤ) : ℝ)‖ := by
-    rw [Real.norm_eq_abs, ← Int.cast_abs]
-    exact_mod_cast Int.one_le_abs hi
-  have hL : L (Λ.latticeVector n) = fun j => (n j : ℝ) := by
-    change Λ.basis.equivFunL (Λ.latticeVector n) = _
-    funext j
-    rw [Module.Basis.equivFunL_apply]
-    exact congrFun (Λ.repr_latticeVector n) j
-  have h2 : ‖((n i : ℤ) : ℝ)‖ ≤ ‖L (Λ.latticeVector n)‖ := by
-    rw [hL]
-    exact norm_le_pi_norm (fun j => (n j : ℝ)) i
-  have h3 := L.le_opNorm (Λ.latticeVector n)
-  have hpos := norm_nonneg (Λ.latticeVector n)
-  have hLn := norm_nonneg L
-  have h4 : 1 / (‖L‖ + 1) ≤ ‖Λ.latticeVector n‖ := by
-    rw [div_le_iff₀ (by positivity)]
-    nlinarith
-  exact pow_le_pow_left₀ (by positivity) h4 2
-
 private lemma summable_norm_latticeVector_rpow (Λ : Crystallography.BravaisLattice) {r : ℝ}
     (hr : r < -3) : Summable fun n : Fin 3 → ℤ => ‖Λ.latticeVector n‖ ^ r := by
-  have hrank : Module.finrank ℤ Λ.lattice = 3 := by
-    rw [ZLattice.rank ℝ Λ.lattice]
-    simp
   have hsum := ZLattice.summable_norm_rpow Λ.lattice r (by
-    rw [hrank]
-    norm_num only [Nat.cast_ofNat]
-    exact hr)
-  let ι : (Fin 3 → ℤ) → Λ.lattice := fun n => ⟨Λ.latticeVector n, (Λ.mem_lattice_iff _).2 ⟨n, rfl⟩⟩
-  have hinj : Function.Injective ι := fun a b h =>
+    simpa [ZLattice.rank ℝ Λ.lattice] using hr)
+  have hinj : Function.Injective fun n : Fin 3 → ℤ =>
+      (⟨Λ.latticeVector n, (Λ.mem_lattice_iff _).2 ⟨n, rfl⟩⟩ : Λ.lattice) := fun a b h =>
     Λ.latticeVector_injective (congrArg Subtype.val h)
   exact (hsum.comp_injective hinj).congr fun n => by
     rw [Function.comp_apply, ← Submodule.norm_coe]
@@ -175,7 +135,7 @@ private lemma summable_exp_theta (Λ : Crystallography.BravaisLattice) {t : ℝ}
     ((summable_norm_latticeVector_rpow Λ (r := -4) (by norm_num)).mul_left (2 / (π * t) ^ 2)) ?_
   filter_upwards [eventually_cofinite_ne 0] with n hn
   have hr : 0 < ‖Λ.latticeVector n‖ :=
-    lt_of_le_of_ne (norm_nonneg _) (norm_latticeVector_ne_zero Λ hn).symm
+    norm_pos_iff.2 ((map_ne_zero_iff _ Λ.latticeVector_injective).2 hn)
   set r := ‖Λ.latticeVector n‖
   have hy : 0 < π * r ^ 2 * t := by positivity
   have hq := Real.quadratic_le_exp_of_nonneg hy.le
@@ -218,12 +178,14 @@ private lemma hasSum_theta_sub_one (Λ : Crystallography.BravaisLattice) {t : �
     by_cases hn : n = 0
     · subst hn
       simp
-    · simp [hn, norm_latticeVector_ne_zero Λ hn]
+    · simp [hn, (map_ne_zero_iff _ Λ.latticeVector_injective).2 hn]
   · rfl
 
 private lemma theta_sub_one_isBigO (Λ : Crystallography.BravaisLattice) (r : ℝ) :
     (fun t => theta Λ t - 1) =O[atTop] (· ^ r) := by
-  obtain ⟨c, hc, hcle⟩ := exists_sq_le_norm_latticeVector Λ
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 (isOpen_discrete ({0} : Set Λ.lattice)) 0 rfl
+  set c := δ ^ 2
+  have hc : 0 < c := pow_pos hδ 2
   have hexp : (fun t : ℝ => theta Λ t - 1) =O[atTop] (fun t => Real.exp (-(π * c) * t)) := by
     refine Asymptotics.IsBigO.of_bound (Real.exp (π * c) * (thetaR Λ 1 - 1)) ?_
     filter_upwards [eventually_ge_atTop 1] with t ht
@@ -236,7 +198,10 @@ private lemma theta_sub_one_isBigO (Λ : Crystallography.BravaisLattice) (r : �
       · simp only [hn, ↓reduceIte]
         rw [← Real.exp_add]
         apply Real.exp_le_exp.2
-        have hq := hcle n hn
+        have hq : c ≤ ‖Λ.latticeVector n‖ ^ 2 := by
+          refine pow_le_pow_left₀ hδ.le (not_lt.1 fun h => hn ?_) 2
+          have h0 := @hball ⟨Λ.latticeVector n, (Λ.mem_lattice_iff _).2 ⟨n, rfl⟩⟩ (by simpa using h)
+          simpa using congrArg Subtype.val h0
         have hprod : 0 ≤ π * (‖Λ.latticeVector n‖ ^ 2 - c) * (t - 1) :=
           mul_nonneg (mul_nonneg Real.pi_pos.le (by linarith)) (by linarith)
         nlinarith
@@ -495,7 +460,8 @@ private lemma contF_eq_series (Λ : Crystallography.BravaisLattice)
         (1 / 2 : ℂ) * epsteinTerm ↑p s) (latEquiv Λ n) = (h ∘ Subtype.val) n := by
     intro n
     have hr : ((‖Λ.latticeVector n.1‖ : ℝ) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.2 (norm_latticeVector_ne_zero Λ n.2)
+      Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2
+        ((map_ne_zero_iff _ Λ.latticeVector_injective).2 n.2))
     simp only [Function.comp_apply, hh, coe_latEquiv, epsteinTerm]
     rw [Complex.cpow_def_of_ne_zero hr, one_div (Complex.exp _), ← Complex.exp_neg]
     ring_nf
