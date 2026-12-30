@@ -8,6 +8,8 @@ The Bochner–Weitzenböck identity and vanishing theorem for harmonic one-forms
 - [Harmonic differential forms](harmonic-forms.md)
 - [Formal self-adjointness and energy of the Hodge Laplacian](hodge-energy-identity.md)
 - [Harmonic forms are exactly the closed and coclosed forms](closed-and-coclosed-forms.md)
+- [Principal symbol of the exterior derivative](principal-symbol-of-the-exterior-derivative.md)
+- [Principal symbol of the codifferential](principal-symbol-of-the-codifferential.md)
 - [Principal symbol of the Hodge Laplacian](principal-symbol-of-the-hodge-laplacian.md)
 - [Smoothness of distributional solutions for the Hodge Laplacian](regularity-of-the-hodge-laplacian.md)
 - [Gårding inequality for the Hodge Laplacian](garding-inequality-for-the-hodge-laplacian.md)

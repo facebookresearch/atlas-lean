@@ -4,8 +4,9 @@ Let $(M,g)$ be a compact oriented smooth Riemannian manifold of dimension $n$ wi
 Fix $0\le k\le n$. Write $\Omega^k(M)$ for its smooth real $k$-forms and $\Delta_H=dd^*+d^*d$
 for the Hodge Laplacian, where $d$ is exterior differentiation and $d^*$ its formal $L^2$ adjoint.
 
-Use the Fourier convention $\sigma(\partial_j)=i\xi_j$. The target attributed to Warner and Jost (not read; unverified) is that
-$\Delta_H$ is elliptic of order two. At $x\in M$ and a nonzero covector $\xi\in T_x^*M$, its principal symbol is
+Use the Fourier convention $\sigma(\partial_j)=i\xi_j$ and take symbols on the complexified form bundle. Then
+$\Delta_H$ is [elliptic](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/characteristic-set-and-elliptic-symbols.md) of order two. At $x\in M$ and a nonzero covector $\xi\in T_x^*M$, its
+[principal symbol](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/pseudodifferential-operators-on-manifolds.md) is
 
 $$
 \sigma_2(\Delta_H)(x,\xi)=|\xi|_g^2\operatorname{Id}_{\Lambda^k T_x^*M},
@@ -17,17 +18,18 @@ there are no nonzero covectors at which to test the symbol.
 ## Depends on
 
 - [Smooth Forms](../../../../differential-forms-and-integration/manifold-differential-forms/smooth-forms.md)
+- [Exterior Derivative](../../../../differential-forms-and-integration/manifold-differential-forms/exterior-derivative.md)
 - [Riemannian Hodge star, codifferential, and Hodge Laplacian](riemannian-hodge-star-and-codifferential.md)
+- [Coordinate invariance and pseudodifferential operators on manifolds](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/pseudodifferential-operators-on-manifolds.md), for the principal symbol on the complexified form bundle.
+- [Characteristic set and elliptic pseudodifferential symbols](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/characteristic-set-and-elliptic-symbols.md)
 
 ## Proof depends on
 
-- [Coordinate invariance and pseudodifferential operators on manifolds](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/pseudodifferential-operators-on-manifolds.md), for the principal symbol on the complexified form bundle.
-- Principal symbols of first-order operators on forms and their composition law.
-
-## Expansion
-
-The statements still to separate are the symbols of exterior differentiation and its formal adjoint,
-the degree-two symbol on forms and its invertibility away from the zero section.
+- [Principal symbol of the exterior derivative](principal-symbol-of-the-exterior-derivative.md)
+- [Principal symbol of the codifferential](principal-symbol-of-the-codifferential.md)
+- [Composition symbol expansion and Poisson bracket commutator](../../../../../../../Analysis/operator-theory/pseudodifferential-calculus/composition-symbol-expansion.md): the principal symbol of a composite is the composite of the principal symbols.
+- [Contract Left comp wedge Left add wedge Left comp contract Left](../../../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/contraction-and-left-exterior-multiplication/contract-left-comp-wedge-left-add-wedge.md), for $k\ge1$.
+- [Contract Left comp wedge Left zero](../../../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/contraction-and-left-exterior-multiplication/contract-left-comp-wedge-left-zero.md), for $k=0$.
 
 ## Sources
 
