@@ -172,11 +172,32 @@ omit hp in
 private lemma below {i : ℕ} (hi : i ∈ Ico 1 p) : ¬p ∣ i :=
   fun h => (mem_Ico.mp hi).2.not_ge (Nat.le_of_dvd (mem_Ico.mp hi).1 h)
 
+private lemma cast_ne {i m : ℕ} (h : i ∈ Ico 1 m) : (i : ℚ) ≠ 0 := by
+  exact_mod_cast Nat.ne_of_gt (mem_Ico.mp h).1
+
 private lemma recip {i : ℕ} (hi : i ∈ Ico 1 p) : P p 0 (i : ℚ)⁻¹ := P.inv (below hi)
 
 private lemma reflect (m : ℕ) (f : ℕ → ℚ) :
     (∑ i ∈ Ico 1 m, f (m - i)) = ∑ i ∈ Ico 1 m, f i := by
   rw [sum_Ico_reflect f _ (by omega), show m + 1 - m = 1 by omega, Nat.add_sub_cancel]
+
+/-- Pair `i` with `m - i`: twice a sum over `0 < i < m` is the sum of `f (m - i) + f i`. -/
+private lemma reflectSum (m : ℕ) (f : ℕ → ℚ) :
+    2 * ∑ i ∈ Ico 1 m, f i = ∑ i ∈ Ico 1 m, (f (m - i) + f i) := by
+  rw [sum_add_distrib, reflect m f, two_mul]
+
+private lemma reflectMem {i m : ℕ} (hi : i ∈ Ico 1 m) : m - i ∈ Ico 1 m := by
+  simp only [mem_Ico] at *
+  omega
+
+/-- For `0 < i < m`, `1/i + 1/(m - i) = m / (i (m - i))`. -/
+private lemma recipReflect {i m : ℕ} (hi : i ∈ Ico 1 m) :
+    (i : ℚ)⁻¹ + ((m - i : ℕ) : ℚ)⁻¹ = m * (i : ℚ)⁻¹ * ((m - i : ℕ) : ℚ)⁻¹ := by
+  have ha := cast_ne hi
+  have hb := cast_ne (reflectMem hi)
+  rw [Nat.cast_sub (mem_Ico.mp hi).2.le] at hb ⊢
+  field_simp
+  ring
 
 private def H (p d : ℕ) : ℚ := ∑ i ∈ Ico 1 p, (i : ℚ)⁻¹ ^ d
 
@@ -184,31 +205,25 @@ private lemma Hint (n : ℕ) : P p 0 (H p n) := P.sum fun _ hi => (recip hi).pow
 
 private lemma negRecip {i : ℕ} (hi : i ∈ Ico 1 p) :
     P p 1 (((p - i : ℕ) : ℚ)⁻¹ - -(i : ℚ)⁻¹) := by
-  have h := mem_Ico.mp hi
-  have hj : p-i ∈ Ico 1 p := mem_Ico.mpr (by omega)
-  refine ((P.prime.right (recip hi)).right (recip hj)).eq ?_
-  have ha : (i : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt h.1
-  have hb : (p : ℚ) - i ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast h.2.ne')
-  rw [Nat.cast_sub h.2.le]
-  field_simp
-  ring
+  refine ((P.prime.right (recip hi)).right (recip (reflectMem hi))).eq ?_
+  linear_combination -recipReflect hi
 
 private lemma Hodd (n : ℕ) (ho : Odd n) (hp3 : 3 ≤ p) : P p 1 (H p n) := by
   apply P.ctwo _ hp3
-  rw [two_mul, H]
-  conv => arg 3; lhs; rw [← reflect p (fun i => (i : ℚ)⁻¹ ^ n)]
-  rw [← sum_add_distrib]
+  rw [H, reflectSum]
   apply P.sum
   intro i hi
   simpa only [ho.neg_pow, sub_neg_eq_add] using (negRecip hi).powSub (recip hi).neg n
 
+/-- For `m` odd and `0 < i < m`, the residue of `2 * i` modulo `m` is again nonzero. -/
+private lemma doubleMem {i m : ℕ} (hm : Odd m) (hi : i ∈ Ico 1 m) : 2 * i % m ∈ Ico 1 m := by
+  refine mem_Ico.mpr ⟨Nat.pos_of_ne_zero fun e => ?_, Nat.mod_lt _ hm.pos⟩
+  exact below hi ((Nat.coprime_two_right.mpr hm).dvd_of_dvd_mul_left (Nat.dvd_of_mod_eq_zero e))
+
 private lemma doubleSum {m : ℕ} (hm : Odd m) (f : ℕ → ℚ) :
     (∑ i ∈ Ico 1 m, f (2 * i % m)) = ∑ i ∈ Ico 1 m, f i := by
   have hc := Nat.coprime_two_right.mpr hm
-  have h : ∀ i ∈ Ico 1 m, 2 * i % m ∈ Ico 1 m := by
-    intro i hi
-    refine mem_Ico.mpr ⟨Nat.pos_of_ne_zero fun e => ?_, Nat.mod_lt _ hm.pos⟩
-    exact below hi (hc.dvd_of_dvd_mul_left (Nat.dvd_of_mod_eq_zero e))
+  have h : ∀ i ∈ Ico 1 m, 2 * i % m ∈ Ico 1 m := fun _ => doubleMem hm
   have inj : ∀ i j, i ∈ Ico 1 m → j ∈ Ico 1 m → 2 * i % m = 2 * j % m → i = j :=
     fun i j hi hj e => (Nat.ModEq.cancel_left_of_coprime hc (show 2*i ≡ 2*j [MOD m] from e)
       ).eq_of_lt_of_lt (mem_Ico.mp hi).2 (mem_Ico.mp hj).2
@@ -227,11 +242,9 @@ private lemma doubled {m c : ℕ} (hm : Odd m) (hc : m = p * c)
   apply P.sumSub
   intro i hi
   let j := 2 * i % m
-  have hj : j ∈ Ico 1 m := by
-    refine mem_Ico.mpr ⟨Nat.pos_of_ne_zero fun e => ?_, Nat.mod_lt _ hm.pos⟩
-    exact below hi ((Nat.coprime_two_right.mpr hm).dvd_of_dvd_mul_left (Nat.dvd_of_mod_eq_zero e))
-  have hi0 : (i : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (mem_Ico.mp hi).1
-  have hj0 : (j : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (mem_Ico.mp hj).1
+  have hj : j ∈ Ico 1 m := doubleMem hm hi
+  have hi0 := cast_ne hi
+  have hj0 := cast_ne hj
   have hr : (j : ℚ) + p * c * ↑(2 * i / m) = 2 * i := by
     exact_mod_cast (show j + p * c * (2 * i / m) = 2 * i by rw [← hc]; exact Nat.mod_add_div ..)
   rw [← mul_pow]
@@ -245,11 +258,10 @@ private lemma Hdouble (hp3 : 3 ≤ p) (n : ℕ) : P p 1 ((2 ^ n - 1) * H p n) :=
   simpa [H, one_div] using doubled (hp.out.odd_of_ne_two (by omega)) (mul_one p).symm
     (fun i hi => by simpa [one_div] using recip hi) n
 
-private lemma Htwo (hp5 : 5 ≤ p) : P p 1 (H p 2) := by
-  apply P.cancel (d := 3)
-  · convert Hdouble (by omega : 3 ≤ p) 2 using 2
-    norm_num
-  · exact below (mem_Ico.mpr (by omega))
+private lemma threeHtwo (hp3 : 3 ≤ p) : P p 1 (3 * H p 2) := (Hdouble hp3 2).eq (by norm_num)
+
+private lemma Htwo (hp5 : 5 ≤ p) : P p 1 (H p 2) :=
+  P.cancel (d := 3) (mod_cast threeHtwo (by omega)) (below (mem_Ico.mpr (by omega)))
 
 private lemma Hfour (hp7 : 7 ≤ p) : P p 1 (H p 4) := by
   apply P.cancel (d := 3 * 5)
@@ -279,6 +291,11 @@ private lemma Hcross (p a b : ℕ) : H p a * H p b = H p (a + b) + K p a b + K p
   rw [pairSum]
   simp only [pow_add, mul_comm]
 
+private lemma Kint (a d : ℕ) : P p 0 (K p a d) := by
+  refine P.sum fun j hj => P.sum fun i hi => ?_
+  have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
+  exact ((recip hi').pow₀ a).right ((recip hj).pow₀ d)
+
 private lemma K13 (hp7 : 7 ≤ p) : P p 1 (K p 1 3) := by
   have he : P p 1 (K p 3 1 - K p 1 3) := by
     unfold K
@@ -296,7 +313,7 @@ private lemma K13 (hp7 : 7 ≤ p) : P p 1 (K p 1 3) := by
     intro j hj
     have hj' : j ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
     have h := ((negRecip hj').powSub (recip hj').neg 3).mulSub (negRecip hi)
-      ((recip hj').neg.pow₀ 3) (recip (mem_Ico.mpr (by omega) : p-i ∈ Ico 1 p))
+      ((recip hj').neg.pow₀ 3) (recip (reflectMem hi))
     exact h.eq (by ring)
   apply P.ctwo _ (by omega)
   have hs := ((Hodd 1 (by decide) (by omega : 3 ≤ p)).right (Hint 3)).sub (Hfour hp7)
@@ -306,19 +323,11 @@ private lemma K13 (hp7 : 7 ≤ p) : P p 1 (K p 1 3) := by
 
 private lemma Hone (hp5 : 5 ≤ p) : P p 2 (H p 1) := by
   have e : P p 2 (2 * H p 1 + p * H p 2) := by
-    rw [two_mul, H, H]
-    conv => arg 3; lhs; lhs; rw [← reflect p (fun i => (i : ℚ)⁻¹ ^ 1)]
-    rw [mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    rw [H, H, reflectSum, mul_sum, ← sum_add_distrib]
     apply P.sum
     intro i hi
-    have h := mem_Ico.mp hi
-    have hj : p-i ∈ Ico 1 p := mem_Ico.mpr (by omega)
-    refine (((P.prime.pow 2).right ((recip hi).pow₀ 2)).right (recip hj)).eq ?_
-    have ha : (i : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt h.1
-    have hb : (p : ℚ) - i ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast h.2.ne')
-    rw [Nat.cast_sub h.2.le]
-    field_simp
-    ring
+    refine (((P.prime.pow 2).right ((recip hi).pow₀ 2)).right (recip (reflectMem hi))).eq ?_
+    linear_combination -(1 + p * (i : ℚ)⁻¹) * recipReflect hi
   exact ((e.sub (P.prime.mul (Htwo hp5))).eq (add_sub_cancel_right ..)).ctwo (by omega)
 
 /-- Sum over `i + k < p` in two ways, using `1/(i k) = (1/i + 1/k)/(i+k)`. -/
@@ -335,17 +344,11 @@ private lemma triangle (p : ℕ) :
   unfold K
   rw [mul_sum]
   refine sum_congr rfl fun j hj => ?_
-  simp only [pow_one, two_mul]
-  conv => rhs; rhs; rw [← reflect j (fun i => (i : ℚ)⁻¹ * (j : ℚ)⁻¹)]
-  rw [← sum_add_distrib]
+  simp only [pow_one]
+  rw [reflectSum]
   refine sum_congr rfl fun i hi => ?_
-  have h := mem_Ico.mp hi
-  have ha : (i : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt h.1
-  have hb : (j : ℚ) - i ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast h.2.ne')
-  have hc : (j : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (mem_Ico.mp hj).1
-  rw [Nat.cast_sub h.2.le]
-  field_simp
-  ring
+  linear_combination -(j : ℚ)⁻¹ * recipReflect hi -
+    (i : ℚ)⁻¹ * ((j - i : ℕ) : ℚ)⁻¹ * mul_inv_cancel₀ (cast_ne hj)
 
 private lemma K12 (hp7 : 7 ≤ p) : P p 3 (2 * p * K p 1 2 - 3 * H p 2) := by
   have he : P p 3 (2 * K p 1 1 + K p 1 1 + p * K p 1 2 + (p : ℚ)^2 * K p 1 3) := by
@@ -356,15 +359,10 @@ private lemma K12 (hp7 : 7 ≤ p) : P p 3 (2 * p * K p 1 2 - 3 * H p 2) := by
     intro j hj
     apply P.sum
     intro i hi
-    have h := mem_Ico.mp hj
     have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
-    have hr : p-j ∈ Ico 1 p := mem_Ico.mpr (by omega)
-    refine ((((P.prime.pow 3).right (recip hi')).right ((recip hj).pow₀ 3)).right (recip hr)).eq ?_
-    have ha : (j : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt h.1
-    have hb : (p : ℚ) - j ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast h.2.ne')
-    rw [Nat.cast_sub h.2.le]
-    field_simp
-    ring
+    refine ((((P.prime.pow 3).right (recip hi')).right ((recip hj).pow₀ 3)).right
+      (recip (reflectMem hj))).eq ?_
+    linear_combination -((i : ℚ)⁻¹ * (1 + p * (j : ℚ)⁻¹ + (p * (j : ℚ)⁻¹)^2)) * recipReflect hj
   have hg := he.sub ((P.prime.pow 2).mul (K13 hp7))
   have hh := ((Hone (by omega : 5 ≤ p)).pow 2).weaken (by decide : 3 ≤ 2*2)
   refine ((hg.left P.two).sub (hh.left P.three)).eq ?_
@@ -379,9 +377,6 @@ local macro "integral" : tactic => `(tactic|
     | assumption | exact P.zero | exact P.one | exact P.two | exact P.three
     | exact P.four | exact P.five | exact P.six | apply P.nat | apply P.pow₀ | apply P.right
     | apply P.neg | apply P.add | apply P.sub | apply Hint)
-
-private lemma cast_ne {i m : ℕ} (h : i ∈ Ico 1 m) : (i : ℚ) ≠ 0 := by
-  exact_mod_cast Nat.ne_of_gt (mem_Ico.mp h).1
 
 private lemma pn : (p : ℚ) ≠ 0 := by exact_mod_cast hp.out.ne_zero
 
@@ -399,17 +394,16 @@ private lemma shiftCube (hx : P p 0 x⁻¹) (hz : P p 0 (x + y)⁻¹)
   ring
 
 private lemma Hthree (hp3 : 3 ≤ p) : P p 3 (2 * H p 3 + 3 * p * H p 4) := by
-  have he : P p 3 (H p 3 - (-(H p 3) - 3 * p * H p 4 - 6 * (p : ℚ)^2 * H p 5)) := by
+  have he : P p 3 (2 * H p 3 + 3 * p * H p 4 + 6 * (p : ℚ)^2 * H p 5) := by
     unfold H
-    conv => arg 3; lhs; rw [← reflect p (fun i => (i : ℚ)⁻¹ ^ 3)]
-    simp only [mul_sum, ← sum_neg_distrib, ← sum_sub_distrib]
+    rw [reflectSum]
+    simp only [mul_sum, ← sum_add_distrib]
     apply P.sum
     intro i hi
-    have h := mem_Ico.mp hi
-    have hj : p-i ∈ Ico 1 p := mem_Ico.mpr (by omega)
+    have hj := reflectMem hi
     have hu := recip hj
     have hn := cast_ne hj
-    have eq : ((p-i : ℕ) : ℚ) = -(i : ℚ) + p := by rw [Nat.cast_sub h.2.le]; ring
+    have eq : ((p-i : ℕ) : ℚ) = -(i : ℚ) + p := by rw [Nat.cast_sub (mem_Ico.mp hi).2.le]; ring
     rw [eq] at hu hn ⊢
     have hx : P p 0 (-(i : ℚ))⁻¹ := by rw [inv_neg]; exact (recip hi).neg
     refine (shiftCube hx hu P.prime (neg_ne_zero.mpr (cast_ne hi)) hn).eq ?_
@@ -474,12 +468,8 @@ private lemma average (f : ℕ → ℚ) (hi : ∀ i, P p 0 (f i))
   · rw [hj, Nat.cast_zero, div_zero]; exact P.zero
   obtain ⟨n, a, ha, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hj p hp.out.ne_one
   clear hj
-  have hn : padicNorm p ((p : ℚ)^n) = padicNorm p p ^ n := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ, padicNorm.mul, ih, pow_succ]
-  rw [P, padicNorm.div, Nat.cast_mul, Nat.cast_pow, padicNorm.mul ((p : ℚ)^n), hn,
-    (padicNorm.nat_eq_one_iff _).mpr ha, mul_one, pow_zero]
+  rw [P, padicNorm.div, Nat.cast_mul, Nat.cast_pow, padicNorm.mul ((p : ℚ)^n),
+    IsAbsoluteValue.abv_pow (padicNorm p), (padicNorm.nat_eq_one_iff _).mpr ha, mul_one, pow_zero]
   apply div_le_one_of_le₀ (aux n a)
   exact pow_nonneg (padicNorm.nonneg _) _
 
@@ -766,23 +756,16 @@ private lemma vanish (h : Scale p m) (n : ℕ) (hx : Good p x) (hy : Good p y) (
   exact sum_congr rfl fun i _ => by ring
 
 private lemma Cint (hp3 : 3 ≤ p) : P p 0 (C p) := by
-  have hh : P p 1 (3 * H p 2) := by
-    convert Hdouble hp3 2 using 2
-    norm_num
   have h : P p 0 (3 * H p 2 / p) := by
     apply P.cancelP
-    exact hh.eq (by have := pn (p := p); field_simp)
+    exact (threeHtwo hp3).eq (by have := pn (p := p); field_simp)
   exact h.sub (by integral)
 
 private lemma Acoef : Good p ((p : ℚ) * H p 4) :=
   ⟨(P.nat p).right (Hint 4), fun h => P.prime.mul (Hfour h)⟩
 
 private lemma mainCoefficient (hp3 : 3 ≤ p) : Good p (6 * K p 1 2 - 3 * C p) := by
-  have hK : P p 0 (K p 1 2) := by
-    refine P.sum fun j hj => P.sum fun i hi => ?_
-    have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
-    exact ((recip hi').pow₀ 1).right ((recip hj).pow₀ 2)
-  refine ⟨(P.six.right hK).sub (P.three.right (Cint hp3)), fun hp7 => ?_⟩
+  refine ⟨(P.six.right (Kint 1 2)).sub (P.three.right (Cint hp3)), fun hp7 => ?_⟩
   apply P.cancelP
   have h := pn (p := p)
   unfold C
@@ -794,47 +777,39 @@ private lemma mainCoefficient (hp3 : 3 ≤ p) : Good p (6 * K p 1 2 - 3 * C p) :
 /-! ### The endpoint of summation by parts -/
 
 private lemma pairX (hj : j ∈ Ico 1 m) : X m j + X m (m-j) = X m j * X m (m-j) := by
-  obtain ⟨hl, hr⟩ := mem_Ico.mp hj
-  have hn := cast_ne hj
-  have hn' : (m : ℚ) - j ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hr.ne')
   unfold X
-  rw [Nat.cast_sub hr.le]
-  field_simp
-  ring
+  linear_combination (m : ℚ) * recipReflect hj
 
 private lemma sumX (h : Scale p m) :
     P p 3 (2 * (∑ j ∈ Ico 1 m, X m j) + ∑ j ∈ Ico 1 m, X m j ^ 2) := by
-  rw [two_mul]
-  conv => arg 3; lhs; rhs; rw [← reflect m (X m)]
-  rw [← sum_add_distrib, ← sum_add_distrib]
+  rw [reflectSum, ← sum_add_distrib]
   apply P.sum
   intro i hi
-  have h' := mem_Ico.mp hi
-  have hr := Xsmall h (mem_Ico.mpr (by omega) : m-i ∈ Ico 1 m)
-  refine (((Xsmall h hi).pow 2).mul hr).eq ?_
+  refine (((Xsmall h hi).pow 2).mul (Xsmall h (reflectMem hi))).eq ?_
   linear_combination -(1 + X m i) * pairX hi
+
+/-- Under `Scale p m`, with `p` prime, the sums of `Y m i ^ n` and of `X m i ^ n` over `0 < i < m`
+agree modulo `p ^ (n + 1)`. -/
+private lemma YsubX (h : Scale p m) (n : ℕ) :
+    P p (n + 1) ((∑ i ∈ Ico 1 m, Y m i ^ n) - ∑ i ∈ Ico 1 m, X m i ^ n) := by
+  refine P.sumSub fun i hi => ?_
+  have hb := (Bone h (mem_Ico.mp hi).2.le).powSub P.one n
+  refine ((((Xsmall h hi).pow n).mul hb).weaken (by omega)).eq ?_
+  rw [Y, mul_pow, one_pow]
+  ring
 
 private lemma cubeY (h : Scale p m) : P p 4 (∑ i ∈ Ico 1 m, Y m i ^ 3) := by
   have hx : P p 4 (∑ i ∈ Ico 1 m, X m i^3) := by
     apply P.ctwo _ h.odd
-    rw [two_mul]
-    conv => arg 3; rhs; rw [← reflect m (fun i => X m i^3)]
-    rw [← sum_add_distrib]
+    rw [reflectSum]
     apply P.sum
     intro i hi
-    have h' := mem_Ico.mp hi
     have ha := Xsmall h hi
-    have hb := Xsmall h (mem_Ico.mpr (by omega) : m-i ∈ Ico 1 m)
+    have hb := Xsmall h (reflectMem hi)
     have hab := ha.mul hb
     refine ((hab.eq (pairX hi).symm).mul (((ha.pow 2).sub hab).add (hb.pow 2))).eq ?_
     ring
-  have hy : P p 4 ((∑ i ∈ Ico 1 m, Y m i^3) - ∑ i ∈ Ico 1 m, X m i^3) := by
-    refine P.sumSub fun i hi => ?_
-    have hb := (Bone h (mem_Ico.mp hi).2.le).powSub P.one 3
-    refine (((Xsmall h hi).pow 3).mul hb).eq ?_
-    unfold Y
-    ring
-  exact (hy.add hx).eq (sub_add_cancel ..)
+  exact ((YsubX h 3).add hx).eq (sub_add_cancel ..)
 
 private lemma scaledX (h : Scale p m) : ∃ c : ℕ, m = p * c ∧
     (∀ i ∈ Ico 1 m, P p 0 (X c i)) ∧ ∀ i, X m i = p * X c i := by
@@ -883,19 +858,14 @@ private lemma P.third (h : P p 4 x) (hp3 : 3 ≤ p) : P p 3 (x / 3) := by
 private lemma residual (h : Scale p m) :
     P p 3 ((4 - 7 * B m m^3 + 3 * B m m^2 + (∑ i ∈ Ico 1 m, Y m i^3)) / 3 +
       ∑ i ∈ Ico 1 m, Y m i^2) := by
-  have hy : P p 3 ((∑ i ∈ Ico 1 m, Y m i^2) - ∑ i ∈ Ico 1 m, X m i^2) := by
-    refine P.sumSub fun i hi => ?_
-    have hb := (Bone h (mem_Ico.mp hi).2.le).powSub P.one 2
-    refine (((Xsmall h hi).pow 2).mul hb).eq ?_
-    unfold Y
-    ring
   have ht := P.sum (fun i hi => (Xsmall h hi).pow 2)
   have hd := (((endpoint h).weaken (by decide : 2 ≤ 3)).sub ht).eq (add_sub_cancel_right ..)
   have h18 : P p 0 18 := by simpa using P.nat (p := p) 18
   have h7 : P p 0 7 := by simpa using P.nat (p := p) 7
   have hhigh := (((cubeY h).sub ((hd.pow 2).left h18)).sub
     (((hd.pow 3).weaken (by decide : 4 ≤ 2*3)).left h7)).third h.odd
-  exact (((hhigh.add hy).sub ((endpoint h).left P.five)).add ((squareX h).left P.two)).eq (by ring)
+  exact (((hhigh.add (YsubX h 2)).sub ((endpoint h).left P.five)).add
+    ((squareX h).left P.two)).eq (by ring)
 
 private def coeff (m j : ℕ) : ℚ := B m j ^ 2 * (3 + 2*X m j + Y m j + X m j * Y m j)
 
@@ -937,6 +907,16 @@ private lemma revRev {t : ℕ × ℕ} (ht : t ∈ units p j) : rev p j (rev p j 
   simp only [units, mem_product, mem_range, mem_Ico, rev] at *
   ext <;> simp only <;> omega
 
+/-- Reversing the block order and reflecting inside each block preserves sums over `units p j`. -/
+private lemma sumRev (p j : ℕ) (f : ℕ × ℕ → ℚ) :
+    ∑ z ∈ units p j, f (rev p j z) = ∑ z ∈ units p j, f z :=
+  sum_nbij' (rev p j) (rev p j) (fun _ => revMem) (fun _ => revMem)
+    (fun _ => revRev) (fun _ => revRev) (fun _ _ => rfl)
+
+private lemma Iunits (p d j : ℕ) : I p d j = ∑ z ∈ units p j, V p z ^ d := by
+  rw [I, units, sum_product]
+  rfl
+
 private lemma Vint {t : ℕ × ℕ} (ht : t ∈ units p j) : P p 0 (V p t) :=
   Uint _ (mem_product.mp ht).2
 
@@ -958,16 +938,9 @@ private lemma Vpair {t : ℕ × ℕ} (ht : t ∈ units p j) :
 
 omit hp in
 private lemma Lpair (p j : ℕ) : L p j = -I p 2 j + (p * j : ℚ)^2 * J p j / 2 := by
-  have he : (∑ z ∈ units p j, V p (rev p j z)^2) = I p 2 j := by
-    rw [I, ← sum_product' _ _ (fun b i => U p b i ^ 2)]
-    exact sum_nbij' (rev p j) (rev p j) (fun _ => revMem) (fun _ => revMem)
-      (fun _ => revRev) (fun _ => revRev) (fun _ _ => rfl)
-  have hf : (∑ z ∈ units p j, V p z ^ 2) = I p 2 j := sum_product ..
   have ha : (p*j : ℚ)^2 * J p j = I p 2 j + 2 * L p j + I p 2 j := by
-    conv => rhs; lhs; lhs; rw [← hf]
-    conv => rhs; rhs; rw [← he]
-    unfold J L
-    rw [mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    conv => rhs; rhs; rw [Iunits, ← sumRev]
+    rw [Iunits, J, L, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
     refine sum_congr rfl fun z hz => ?_
     rw [← mul_pow, ← Vpair hz]
     unfold T
@@ -988,30 +961,41 @@ private lemma Wpair (p m j : ℕ) : W p m j ^ 2 =
   unfold T at *
   linear_combination (p*m : ℚ) * h
 
-private lemma Ibase (j d : ℕ) : P p 1 (I p d j - j * H p d) := by
-  have e : (j : ℚ) * H p d = ∑ _ ∈ range j, H p d := by simp
-  rw [e]
-  refine P.sumSub fun b _ => P.sumSub fun i hi => ?_
-  exact (Umod b hi).powSub (recip hi) d
+/-- For `p` prime, if every `f b` is congruent to `x` modulo `p ^ k`, then the sum of the first `j`
+values of `f` is congruent to `j * x` modulo `p ^ k`. -/
+private lemma P.rangeSub {f : ℕ → ℚ} (h : ∀ b, P p k (f b - x)) (j : ℕ) :
+    P p k (∑ b ∈ range j, f b - j * x) :=
+  (P.sumSub (s := range j) (g := fun _ => x) fun b _ => h b).eq (by simp)
+
+/-- For `p` prime and `t ≤ p`, the sum of `U p b i ^ d` over `0 < i < t` is congruent to `H t d`
+modulo `p`. -/
+private lemma blockPrefix {t : ℕ} (d b : ℕ) (ht : t ≤ p) :
+    P p 1 ((∑ i ∈ Ico 1 t, U p b i ^ d) - H t d) :=
+  P.sumSub fun _ hi => (Umod b (Ico_subset_Ico_right ht hi)).powSub
+    (recip (Ico_subset_Ico_right ht hi)) d
+
+private lemma Ibase (j d : ℕ) : P p 1 (I p d j - j * H p d) :=
+  P.rangeSub (fun b => blockPrefix d b le_rfl) j
+
+omit hp in
+private lemma Usub (b : ℕ) {i : ℕ} (hi : i ∈ Ico 1 p) :
+    U p b i - (i : ℚ)⁻¹ = -(p*b : ℚ) * U p b i * (i : ℚ)⁻¹ := by
+  unfold U
+  rw [inv_sub_inv' (Une b hi) (cast_ne hi)]
+  ring
 
 private lemma Ulinear {i : ℕ} (hi : i ∈ Ico 1 p) (b d : ℕ) :
     P p 2 (U p b i^d - ((i : ℚ)⁻¹ ^ d - d * (p*b : ℚ) * (i : ℚ)⁻¹ ^ (d+1))) := by
-  have he : U p b i - (i : ℚ)⁻¹ = -(p*b : ℚ) * U p b i * (i : ℚ)⁻¹ := by
-    unfold U
-    rw [inv_sub_inv' (Une b hi) (cast_ne hi)]
-    ring
   induction d with
   | zero => simp only [pow_zero, Nat.cast_zero, zero_mul, sub_zero, sub_self]; exact P.zero
   | succ d ih =>
     have g := ((P.prime.right (P.nat b)).mul (Umod b hi)).right ((recip hi).pow₀ (d+1))
     refine ((ih.right (Uint b hi)).sub (g.left ((P.nat d).add P.one))).eq ?_
     rw [Nat.cast_succ]
-    linear_combination -((i : ℚ)⁻¹ ^ d) * he
+    linear_combination -((i : ℚ)⁻¹ ^ d) * Usub b hi
 
 private lemma Ifour (hp3 : 3 ≤ p) (j : ℕ) : P p 2 (I p 4 j - j * H p 4) := by
-  have e : (j : ℚ) * H p 4 = ∑ _ ∈ range j, H p 4 := by simp
-  rw [e]
-  refine P.sumSub fun b _ => ?_
+  refine P.rangeSub (fun b => ?_) j
   have he : P p 2 ((∑ i ∈ Ico 1 p, U p b i^4) - (H p 4 - 4 * (p*b : ℚ) * H p 5)) := by
     rw [H, H, mul_sum, ← sum_sub_distrib]
     apply P.sumSub
@@ -1023,15 +1007,13 @@ private lemma Jmod (hp3 : 3 ≤ p) (j : ℕ) : P p 2 (J p j - j * H p 4) := by
   have hf := (Ibase (p := p) j 5).add ((Hodd 5 (by decide) hp3).left (P.nat j))
   have hg := hf.eq (sub_add_cancel ..)
   have he : P p 2 (J p j - (I p 4 j + 2 * (p*j : ℚ) * I p 5 j)) := by
-    rw [I, I, ← sum_product' _ _ (fun b i => U p b i ^ 4),
-      ← sum_product' _ _ (fun b i => U p b i ^ 5), mul_sum, ← sum_add_distrib]
+    rw [Iunits, Iunits, mul_sum, ← sum_add_distrib]
     apply P.sumSub
     intro z hz
     have hv := Vint hz
     have ht := Tint hz
     have hw : P p 0 (T p j z ^ 2 * V p z ^ 2 - 2 * V p z^4 * T p j z) := by integral
     refine (((P.prime.right (P.nat j)).pow 2).right hw).eq ?_
-    change _ = T p j z^2 - (V p z^4 + 2 * (p*j : ℚ) * V p z^5)
     have h : (p*j : ℚ) * T p j z = V p z + V p (rev p j z) := (Vpair hz).symm
     generalize hm : (p*j : ℚ) = a at *
     have hx : a * V p z * T p j z = V p z^2 + T p j z := by
@@ -1258,11 +1240,7 @@ private lemma Rmod (b : ℕ) (ht : t ∈ Ico 1 p) (hd : P p 1 (H p d)) :
     P p 1 (R p b t d - H t d) := by
   rw [Rsplit]
   have he := ((Ibase b d).add (hd.left (P.nat b))).eq (sub_add_cancel ..)
-  have hf : P p 1 ((∑ i ∈ Ico 1 t, U p b i^d) - H t d) := by
-    refine P.sumSub fun i hi => ?_
-    have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
-    exact (Umod b hi').powSub (recip hi') d
-  exact (he.add hf).eq (by ring)
+  exact (he.add (blockPrefix d b (mem_Ico.mp ht).2.le)).eq (by ring)
 
 private def second (a u s v : ℚ) := 3*a^2*u^2*(2*s^2-v) + 6*a^3*u^3*s
 
@@ -1343,7 +1321,7 @@ private def mixed (p b : ℕ) :=
   ∑ t ∈ Ico 1 p, ∑ i ∈ Ico 1 t, U p b i * U p b t^2
 
 private lemma blockMod (d b : ℕ) : P p 1 (block p d b - H p d) :=
-  P.sumSub fun _ hi => (Umod b hi).powSub (recip hi) d
+  blockPrefix d b le_rfl
 
 private lemma blockCube (hp3 : 3 ≤ p) (b : ℕ) :
     P p 3 (block p 3 b - (H p 3 - 3 * (p*b : ℚ) * H p 4)) := by
@@ -1364,13 +1342,9 @@ private lemma blockCube (hp3 : 3 ≤ p) (b : ℕ) :
 private lemma prefixOne (hp3 : 3 ≤ p) (b : ℕ) :
     P p 2 (2 * I p 1 b + p * (b : ℚ)^2 * H p 2) := by
   have e : 2 * I p 1 b = (p*b : ℚ) * L p b := by
-    have h1 : I p 1 b = ∑ z ∈ units p b, V p z := by simp [I, units, V, sum_product]
-    have h2 : (∑ z ∈ units p b, V p (rev p b z)) = I p 1 b := by
-      rw [h1]
-      exact sum_nbij' (rev p b) (rev p b) (fun _ => revMem) (fun _ => revMem)
-        (fun _ => revRev) (fun _ => revRev) (fun _ _ => rfl)
+    have h1 : I p 1 b = ∑ z ∈ units p b, V p z := by simp [Iunits]
     rw [two_mul]
-    conv => lhs; rhs; rw [← h2]
+    conv => lhs; rhs; rw [h1, ← sumRev]
     rw [h1, ← sum_add_distrib, L, mul_sum]
     exact sum_congr rfl fun _ hz => Vpair hz
   have hi := (P.prime (p := p)).right (P.nat b)
@@ -1402,11 +1376,6 @@ private lemma prefixPart (hp3 : 3 ≤ p) (b : ℕ) :
 
 private def lin (p : ℕ) := K p 2 2 + 2*K p 1 3
 private def quad (p : ℕ) := K p 3 2 + 2*K p 2 3 + 3*K p 1 4
-
-private lemma Kint (a d : ℕ) : P p 0 (K p a d) := by
-  refine P.sum fun j hj => P.sum fun i hi => ?_
-  have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
-  exact ((recip hi').pow₀ a).right ((recip hj).pow₀ d)
 
 private lemma linGood (hp3 : 3 ≤ p) : Good p ((p : ℚ) * lin p) := by
   refine ⟨(P.nat p).right ((Kint 2 2).add (P.two.right (Kint 1 3))), fun hp7 => ?_⟩
@@ -1441,11 +1410,6 @@ set_option maxHeartbeats 450000 in
 -- Distribute the five double sums before applying the termwise estimate.
 private lemma mixedMod (b : ℕ) :
     P p 3 (mixed p b - (K p 1 2 - (p*b : ℚ)*lin p + (p*b : ℚ)^2*quad p)) := by
-  have he {i : ℕ} (hi : i ∈ Ico 1 p) :
-      U p b i - (i : ℚ)⁻¹ = -(p*b : ℚ) * U p b i * (i : ℚ)⁻¹ := by
-    unfold U
-    rw [inv_sub_inv' (Une b hi) (cast_ne hi)]
-    ring
   unfold lin quad K
   simp only [mul_sum, ← sum_add_distrib, ← sum_sub_distrib, pow_one]
   apply P.sumSub
@@ -1454,7 +1418,7 @@ private lemma mixedMod (b : ℕ) :
   intro i hi
   have hi' : i ∈ Ico 1 p := by simp only [mem_Ico] at *; omega
   refine (mixedTerm (recip hi') (recip ht) (Uint b hi') (Uint b ht) (P.prime.right (P.nat b))
-    (he hi') (he ht)).eq ?_
+    (Usub b hi') (Usub b ht)).eq ?_
   ring
 
 private def squareCoeff (p : ℕ) := -(p * H p 2 ^ 2) + 2 * (p : ℚ)^2 * quad p
