@@ -739,33 +739,100 @@ jobs:
         run: echo "LEAN_NUM_THREADS=2" >> "$GITHUB_ENV"
 
       # The 16-core runner has 64 GB; eight concurrent module builds leave room
-      # for the larger modules after the memory-heavy ones are built alone.
+      # for the larger modules once the memory-heavy ones are built.
       - name: Cap Lake at eight concurrent module builds on main's push builds and a dispatch from main
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         run: echo "LEAN_NUM_THREADS=8" >> "$GITHUB_ENV"
 
-      # The first three peaked at 13-15 GB each when built alone. The others
-      # joined in December 2026 for the same profile (many kernel `decide`
-      # proofs under a raised heartbeat limit), not for a measured peak.
-      - name: Build memory-heavy modules one at a time
-        # Push builds stop here after 60 minutes and the build below after 240,
-        # leaving time within the job's 360 to save a checkpoint. Pull requests
-        # and merge groups keep the job's own limit.
-        timeout-minutes: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 60 || 360 }}
+      # Built alongside others, the modules scripts/heavy-modules.txt lists can
+      # exhaust a runner's memory (the file says why each is there), so they
+      # build here first: one at a time on the standard runner, two at a time on
+      # the 16-core runner, which has 64 GB. There, the ones that
+      # scripts/heavy-modules-alone.txt lists too still build alone, before the
+      # pairs. Each list must be a regular file (not a link, nor in a linked
+      # folder) of printable ASCII lines, each a module name, a # comment or
+      # empty, and the second may name only modules of the first: anything else
+      # stops the step before it builds anything, and the files' text is never
+      # echoed. A name with no file in library/ or library/tests/ (the
+      # libraries' source folders in lakefile.toml) gives a warning and is
+      # skipped, and so does a list where no name resolves. Each name reaches
+      # lake as one argument.
+      - name: Build memory-heavy modules first
+        # Push builds and dispatches stop here after 120 minutes and the build
+        # below after 180 (210 for a dispatch from main), leaving time within the
+        # job's 360 to save a checkpoint. Pull requests and merge groups keep the
+        # job's own limit.
+        timeout-minutes: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 120 || 360 }}
+        env:
+          # True exactly when this job runs on the 16-core runner: the condition
+          # of its runs-on.
+          LARGE_RUNNER: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
+          for list in scripts/heavy-modules.txt scripts/heavy-modules-alone.txt; do
+            if [[ -L scripts || -L "$list" || ! -f "$list" ]]; then
+              echo "::error file=$list::not a regular file (a link, a folder, a pipe or missing)"
+              exit 1
+            fi
+            if ! bad=$(LC_ALL=C tr -d '\n -~' < "$list" | wc -c); then
+              echo "::error file=$list::cannot read the file"
+              exit 1
+            fi
+            if [[ "$bad" -ne 0 ]]; then
+              echo "::error file=$list::only printable ASCII characters and newlines are allowed"
+              exit 1
+            fi
+          done
+          name='^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$'
+          modules=()
+          listed=" "
+          line=0
+          while IFS= read -r module || [[ -n "$module" ]]; do
+            line=$((line + 1))
+            if [[ -z "$module" || "$module" == "#"* ]]; then
+              continue
+            fi
+            if [[ ! "$module" =~ $name ]]; then
+              echo "::error file=scripts/heavy-modules.txt,line=$line::not a module name"
+              exit 1
+            fi
+            listed+="$module "
+            path="${module//.//}.lean"
+            if [[ -f "library/$path" || -f "library/tests/$path" ]]; then
+              modules+=("$module")
+            else
+              echo "::warning file=scripts/heavy-modules.txt,line=$line::$module: no such module here, skipped"
+            fi
+          done < scripts/heavy-modules.txt
+          [[ ${#modules[@]} -gt 0 ]] || echo "::warning file=scripts/heavy-modules.txt::no listed module resolved, so none is built first"
+          alone=" "
+          line=0
+          while IFS= read -r module || [[ -n "$module" ]]; do
+            line=$((line + 1))
+            if [[ -z "$module" || "$module" == "#"* ]]; then
+              continue
+            fi
+            if [[ ! "$module" =~ $name ]]; then
+              echo "::error file=scripts/heavy-modules-alone.txt,line=$line::not a module name"
+              exit 1
+            fi
+            if [[ "$listed" != *" $module "* ]]; then
+              echo "::error file=scripts/heavy-modules-alone.txt,line=$line::not in scripts/heavy-modules.txt"
+              exit 1
+            fi
+            alone+="$module "
+          done < scripts/heavy-modules-alone.txt
           status=0
-          for module in \
-            MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes \
-            MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound \
-            MathlibExtTest.Combinatorics.InfiniteWord.CrochemoreSquarefreeCriterion \
-            MathlibExt.GroupTheory.ExactlyOneNoncommutator \
-            MathlibExt.GroupTheory.AutomorphismGroupProperSubgroupKourovka15Problem27 \
-            MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem192 \
-            MathlibExt.NumberTheory.PairwiseCommonFactorMaxSize \
-            MathlibExt.NumberTheory.Recurrences.ShiftedLucasQNegOneComposite \
-            CSLibExtTest.Algorithms.Lean.Sort.CPythonListsort.KernelRegressionsTests; do
-            lake build "$module" || status=1
+          rest=()
+          for module in "${modules[@]}"; do
+            if [[ "$LARGE_RUNNER" != true || "$alone" == *" $module "* ]]; then
+              lake build "$module" || status=1
+            else
+              rest+=("$module")
+            fi
+          done
+          for ((i = 0; i < ${#rest[@]}; i += 2)); do
+            lake build "${rest[@]:i:2}" || status=1
           done
           exit "$status"
 
@@ -774,11 +841,11 @@ jobs:
       # it (the compiled audit takes minutes); the queue acts only on check
       # conclusions. Pull requests and pushes run every check, so an author
       # sees every failure in one run.
-      # A dispatch from main gets 270 minutes on the 16-core runner (within the
+      # A dispatch from main gets 210 minutes on the 16-core runner (within the
       # job's 360); if it runs out, the checkpoint step below saves what it built
       # and the next dispatch resumes from it.
       - name: Build extension libraries
-        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 270 || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 240 || 360 }}
+        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 210 || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 180 || 360 }}
         env:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build

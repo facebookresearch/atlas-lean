@@ -108,6 +108,7 @@ TOOL_TESTS = [
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
+    "scripts/checks test_heavy_modules.py",
     "scripts/graph test_graph_folder.py",
     "scripts/graph test_fragments.py",
     "scripts/graph test_control_board.py",

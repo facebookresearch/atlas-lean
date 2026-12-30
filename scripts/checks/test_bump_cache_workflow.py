@@ -123,16 +123,21 @@ class BumpCacheWorkflowTest(unittest.TestCase):
             self.assertNotIn("${{", script, f"interpolated expression in a run script:\n{script}")
 
     def test_large_runner_builds_the_heavy_modules_with_the_rest(self) -> None:
-        # ci.yml builds its memory-heavy modules one at a time on the 16 GB standard
-        # runner; the warm-up's 64-core runner has the memory to build them with the rest.
+        # ci.yml builds the memory-heavy modules scripts/heavy-modules.txt lists before the rest,
+        # one or two at a time; the warm-up's 64-core runner has the memory to build them with
+        # the rest.
         build, warm = job(self.ci, "build"), job(self.warm, "warm")
-        self.assertEqual(len(heavy_modules(build)), 1, "ci.yml's build job moved its memory-heavy list; update this test")
+        heavy = step(build, "name: Build memory-heavy modules first")
+        self.assertIn("done < scripts/heavy-modules.txt\n", heavy,
+                      "ci.yml's build job moved its memory-heavy list; update this test")
+        self.assertEqual(heavy_modules(build), [], "the list is scripts/heavy-modules.txt, not the workflow")
         self.assertIn("    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
                       "&& github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}\n",
                       build, "ci.yml's build job runs merge groups and pull requests on the standard runner, and "
                       "main's pushes and dispatches on the 16-core runner since #52810")
         self.assertIn("    runs-on: 64-core-ubuntu\n", warm)
         self.assertEqual(heavy_modules(self.warm), [], "a serial heavy step leaves the 64-core runner idle")
+        self.assertNotIn("heavy-modules.txt", self.warm, "a serial heavy step leaves the 64-core runner idle")
         self.assertNotIn("swapon", self.warm)
 
     def test_ci_restores_what_the_warm_up_saves(self) -> None:

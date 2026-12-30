@@ -259,7 +259,7 @@ HUB_MODULES = (
     "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
-# builds one at a time for memory ("Build memory-heavy modules one at a time").
+# builds before the others for memory ("Build memory-heavy modules first").
 HEAVY_MODULES = (
     "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
     "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",

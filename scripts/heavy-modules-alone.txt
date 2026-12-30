@@ -1,0 +1,14 @@
+# Modules from heavy-modules.txt whose real memory peak built alone has not been
+# measured. They are always built alone, never in a pair. Remove a name once its
+# real peak is measured. Also list here any module whose measured real peak
+# exceeds 20 GB, so that a pair stays near 40 GB at most.
+#
+# The format is that of heavy-modules.txt, which must list each name too.
+MathlibExt.GroupTheory.ExactlyOneNoncommutator
+MathlibExt.GroupTheory.AutomorphismGroupProperSubgroupKourovka15Problem27
+MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem192
+MathlibExt.NumberTheory.PairwiseCommonFactorMaxSize
+MathlibExt.NumberTheory.Recurrences.ShiftedLucasQNegOneComposite
+CSLibExtTest.Algorithms.Lean.Sort.CPythonListsort.KernelRegressionsTests
+MathlibExt.NumberTheory.ModularCoordinateCyclesModulo4096
+MathlibExt.NumberTheory.LeastFactorialMultiplesThrough1024
