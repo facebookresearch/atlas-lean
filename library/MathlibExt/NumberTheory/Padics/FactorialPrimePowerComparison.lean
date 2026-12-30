@@ -243,23 +243,25 @@ private theorem factorial_prime_power_lt_of_certificate {p q A B n : ℕ} (hp : 
         rw [← pow_mul, ← pow_mul, Nat.mul_comm a B]
         exact Nat.pow_le_pow_right hp.pos hratio
 
+/-- For primes `p, q` with `p ≤ n`, suppose `0 < B` and `q ^ B < p ^ (A * (q - 1))`.
+If `B` times the sum of `n / p ^ i` for `1 ≤ i < b` is at least `A * n`, the `p`-part
+of `n!` is strictly larger than its `q`-part. -/
+private theorem tail_of_floor_bound {p q n A B : ℕ} (b : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hn : p ≤ n) (hB : 0 < B) (hbase : q ^ B < p ^ (A * (q - 1)))
+    (hfloor : A * n ≤ B * ∑ i ∈ Finset.Ico 1 b, n / p ^ i) :
+    q ^ n.factorial.factorization q < p ^ n.factorial.factorization p := by
+  refine factorial_prime_power_lt_of_certificate hp hn hB hbase ?_
+  rw [Nat.mul_assoc, Nat.sub_one_mul_factorization_factorial hq]
+  exact (Nat.mul_le_mul_left A (Nat.sub_le _ _)).trans
+    (hfloor.trans (Nat.mul_le_mul_left B (sum_div_pow_le_factorization_factorial hp b)))
+
 private theorem tail_from_uniform_power_comparison {p q n : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hbase : q ^ (2 * p ^ 2 - 1) < p ^ (2 * p * (q - 1))) (hn : p ^ 2 ≤ n) :
     q ^ n.factorial.factorization q < p ^ n.factorial.factorization p := by
   have hp_sq := Nat.le_self_pow (by norm_num : (2 : ℕ) ≠ 0) p
   have hB : 0 < 2 * p ^ 2 - 1 := by have := hp.two_le; omega
-  refine factorial_prime_power_lt_of_certificate hp (hp_sq.trans hn) hB hbase ?_
-  have hqUpper : (q - 1) * n.factorial.factorization q ≤ n := by
-    rw [Nat.mul_comm]
-    exact Nat.mul_le_of_le_div _ _ _ (Nat.factorization_factorial_le_div_pred hq n)
-  have hLeg : n / p + n / p ^ 2 ≤ n.factorial.factorization p := by
-    simpa [Finset.sum_Ico_succ_top] using sum_div_pow_le_factorization_factorial (n := n) hp 3
-  calc
-    2 * p * (q - 1) * n.factorial.factorization q
-        = 2 * p * ((q - 1) * n.factorial.factorization q) := Nat.mul_assoc _ _ _
-    _ ≤ 2 * p * n := Nat.mul_le_mul_left _ hqUpper
-    _ ≤ (2 * p ^ 2 - 1) * (n / p + n / p ^ 2) := two_mul_mul_le_uniform_floor_ratio p n hp.two_le hn
-    _ ≤ (2 * p ^ 2 - 1) * n.factorial.factorization p := Nat.mul_le_mul_left _ hLeg
+  refine tail_of_floor_bound 3 hp hq (hp_sq.trans hn) hB hbase ?_
+  simpa [Finset.sum_Ico_succ_top] using two_mul_mul_le_uniform_floor_ratio p n hp.two_le hn
 
 private theorem factorial_prime_power_lt_of_factorization_eq_zero {p q n : ℕ}
     (hp : p.Prime) (hn : p ≤ n) (hq : n < q) :
@@ -299,97 +301,61 @@ private theorem two_tail_finite {q n : ℕ} (hq : q.Prime) (hq2 : 2 < q) (hlo : 
   · exact two_tail_finite_checked ⟨n, hhi⟩ hlo ⟨q, hqn.trans_lt hhi⟩ hq hq2
   · exact factorial_prime_power_lt_of_factorization_eq_zero Nat.prime_two (by omega) (by omega)
 
-private theorem succ_pow_thirteen_le_three_mul (q : ℕ) (hq : 5 ≤ q) :
-    (q + 1) ^ 13 ≤ 3 ^ 5 * q ^ 13 := by
-  have hlin : 5 * (q + 1) ≤ 6 * q := by nlinarith
-  have hpow : (5 * (q + 1)) ^ 13 ≤ (6 * q) ^ 13 := Nat.pow_le_pow_left hlin 13
-  rw [mul_pow, mul_pow] at hpow
-  have hconst : 6 ^ 13 ≤ 3 ^ 5 * 5 ^ 13 := by norm_num
-  have hmul : 5 ^ 13 * (q + 1) ^ 13 ≤ 5 ^ 13 * (3 ^ 5 * q ^ 13) := by
+/-- For `0 < m ≤ q`, if multiplying `m ^ B` by `C` covers `(m + 1) ^ B`, then the same
+factor covers the step from `q ^ B` to `(q + 1) ^ B`. -/
+private theorem succ_pow_le_mul_of_first_step {m q B C : ℕ} (hm : 0 < m) (hq : m ≤ q)
+    (hstep : (m + 1) ^ B ≤ C * m ^ B) : (q + 1) ^ B ≤ C * q ^ B := by
+  have hlin : m * (q + 1) ≤ (m + 1) * q := by
+    rw [Nat.mul_succ, Nat.succ_mul]
+    exact Nat.add_le_add_left hq _
+  apply Nat.le_of_mul_le_mul_left _ (Nat.pow_pos (n := B) hm)
+  calc
+    m ^ B * (q + 1) ^ B ≤ (m + 1) ^ B * q ^ B := by
+      rw [← mul_pow, ← mul_pow]
+      exact Nat.pow_le_pow_left hlin B
+    _ ≤ C * m ^ B * q ^ B := Nat.mul_le_mul_right _ hstep
+    _ = m ^ B * (C * q ^ B) := by rw [Nat.mul_comm C, Nat.mul_assoc]
+
+/-- For positive `p` and `0 < m ≤ q`, the strict comparison `m ^ B < p ^ (A * (m - 1))`
+propagates to `q` if `(m + 1) ^ B ≤ p ^ A * m ^ B`. -/
+private theorem power_comparison_of_first_step {p m q A B : ℕ} (hp : 0 < p) (hm : 0 < m)
+    (hq : m ≤ q) (hbase : m ^ B < p ^ (A * (m - 1))) (hstep : (m + 1) ^ B ≤ p ^ A * m ^ B) :
+    q ^ B < p ^ (A * (q - 1)) := by
+  induction q, hq using Nat.le_induction with
+  | base => exact hbase
+  | succ q hq ih =>
     calc
-      5 ^ 13 * (q + 1) ^ 13 ≤ 6 ^ 13 * q ^ 13 := hpow
-      _ ≤ (3 ^ 5 * 5 ^ 13) * q ^ 13 := Nat.mul_le_mul_right (q ^ 13) hconst
-      _ = 5 ^ 13 * (3 ^ 5 * q ^ 13) := by ring
-  exact Nat.le_of_mul_le_mul_left hmul (by norm_num : 0 < 5 ^ 13)
+      (q + 1) ^ B ≤ p ^ A * q ^ B := succ_pow_le_mul_of_first_step hm hq hstep
+      _ < p ^ A * p ^ (A * (q - 1)) := (Nat.mul_lt_mul_left (Nat.pow_pos hp)).mpr ih
+      _ = p ^ (A * ((q + 1) - 1)) := by
+        rw [← pow_add, Nat.add_comm, ← Nat.mul_succ, show (q - 1).succ = q by omega,
+          Nat.add_sub_cancel]
 
 private theorem three_power_comparison (q : ℕ) (hq : 5 ≤ q) :
     q ^ 13 < (3 : ℕ) ^ (5 * (q - 1)) := by
-  induction q, hq using Nat.le_induction with
-  | base => norm_num
-  | succ q hq ih =>
-      calc
-        (q + 1) ^ 13 ≤ 3 ^ 5 * q ^ 13 := succ_pow_thirteen_le_three_mul q hq
-        _ < 3 ^ 5 * 3 ^ (5 * (q - 1)) :=
-          (Nat.mul_lt_mul_left (by norm_num : 0 < 3 ^ 5)).mpr ih
-        _ = 3 ^ (5 * ((q + 1) - 1)) := by
-          rw [← pow_add]
-          congr 1
-          omega
-
-private theorem succ_pow_twentyThree_le_two_mul (q : ℕ) (hq : 3 ≤ q) :
-    (q + 1) ^ 23 ≤ 2 ^ 19 * q ^ 23 := by
-  have hlin : 3 * (q + 1) ≤ 4 * q := by nlinarith
-  have hpow : (3 * (q + 1)) ^ 23 ≤ (4 * q) ^ 23 := Nat.pow_le_pow_left hlin 23
-  rw [mul_pow, mul_pow] at hpow
-  have hconst : 4 ^ 23 ≤ 2 ^ 19 * 3 ^ 23 := by norm_num
-  have hmul : 3 ^ 23 * (q + 1) ^ 23 ≤ 3 ^ 23 * (2 ^ 19 * q ^ 23) := by
-    calc
-      3 ^ 23 * (q + 1) ^ 23 ≤ 4 ^ 23 * q ^ 23 := hpow
-      _ ≤ (2 ^ 19 * 3 ^ 23) * q ^ 23 := Nat.mul_le_mul_right (q ^ 23) hconst
-      _ = 3 ^ 23 * (2 ^ 19 * q ^ 23) := by ring
-  exact Nat.le_of_mul_le_mul_left hmul (by norm_num : 0 < 3 ^ 23)
+  apply power_comparison_of_first_step (hq := hq) <;> norm_num
 
 private theorem two_power_comparison (q : ℕ) (hq : 3 ≤ q) :
     q ^ 23 < (2 : ℕ) ^ (19 * (q - 1)) := by
-  induction q, hq using Nat.le_induction with
-  | base => norm_num
-  | succ q hq ih =>
-      calc
-        (q + 1) ^ 23 ≤ 2 ^ 19 * q ^ 23 := succ_pow_twentyThree_le_two_mul q hq
-        _ < 2 ^ 19 * 2 ^ (19 * (q - 1)) :=
-          (Nat.mul_lt_mul_left (by norm_num : 0 < 2 ^ 19)).mpr ih
-        _ = 2 ^ (19 * ((q + 1) - 1)) := by
-          rw [← pow_add]
-          congr 1
-          omega
+  apply power_comparison_of_first_step (hq := hq) <;> norm_num
 
 private theorem three_tail {q n : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hn : 3 ^ 2 ≤ n) :
     q ^ n.factorial.factorization q < (3 : ℕ) ^ n.factorial.factorization 3 := by
   by_cases hnlarge : 18 ≤ n
   · have hq5 := hq.five_le_of_ne_two_of_ne_three (by omega) (by omega)
-    refine factorial_prime_power_lt_of_certificate Nat.prime_three (by omega)
-      (by norm_num) (three_power_comparison q hq5) ?_
-    have hqUpper : (q - 1) * n.factorial.factorization q ≤ n := by
-      rw [Nat.mul_comm]
-      exact Nat.mul_le_of_le_div _ _ _ (Nat.factorization_factorial_le_div_pred hq n)
-    have hLeg : n / 3 + n / 9 ≤ n.factorial.factorization 3 := by
-      simpa [Finset.sum_Ico_succ_top] using sum_div_pow_le_factorization_factorial (n := n) Nat.prime_three 3
-    have hFloor : 5 * n ≤ 13 * (n / 3 + n / 9) := by omega
-    calc
-      5 * (q - 1) * n.factorial.factorization q
-          = 5 * ((q - 1) * n.factorial.factorization q) := Nat.mul_assoc _ _ _
-      _ ≤ 5 * n := Nat.mul_le_mul_left _ hqUpper
-      _ ≤ 13 * (n / 3 + n / 9) := hFloor
-      _ ≤ 13 * n.factorial.factorization 3 := Nat.mul_le_mul_left _ hLeg
+    refine tail_of_floor_bound 3 Nat.prime_three hq (by omega) (by norm_num)
+      (three_power_comparison q hq5) ?_
+    norm_num [Finset.sum_Ico_succ_top]
+    omega
   · exact three_tail_finite hq hq3 (by omega) (by omega)
 
 private theorem two_tail {q n : ℕ} (hq : q.Prime) (hq2 : 2 < q) (hn : 2 ^ 2 ≤ n) :
     q ^ n.factorial.factorization q < (2 : ℕ) ^ n.factorial.factorization 2 := by
   by_cases hnlarge : 16 ≤ n
-  · refine factorial_prime_power_lt_of_certificate Nat.prime_two (by omega)
-      (by norm_num) (two_power_comparison q (by omega)) ?_
-    have hqUpper : (q - 1) * n.factorial.factorization q ≤ n := by
-      rw [Nat.mul_comm]
-      exact Nat.mul_le_of_le_div _ _ _ (Nat.factorization_factorial_le_div_pred hq n)
-    have hLeg : n / 2 + n / 4 + n / 8 + n / 16 ≤ n.factorial.factorization 2 := by
-      simpa [Finset.sum_Ico_succ_top] using sum_div_pow_le_factorization_factorial (n := n) Nat.prime_two 5
-    have hFloor : 19 * n ≤ 23 * (n / 2 + n / 4 + n / 8 + n / 16) := by omega
-    calc
-      19 * (q - 1) * n.factorial.factorization q
-          = 19 * ((q - 1) * n.factorial.factorization q) := Nat.mul_assoc _ _ _
-      _ ≤ 19 * n := Nat.mul_le_mul_left _ hqUpper
-      _ ≤ 23 * (n / 2 + n / 4 + n / 8 + n / 16) := hFloor
-      _ ≤ 23 * n.factorial.factorization 2 := Nat.mul_le_mul_left _ hLeg
+  · refine tail_of_floor_bound 5 Nat.prime_two hq (by omega) (by norm_num)
+      (two_power_comparison q (by omega)) ?_
+    norm_num [Finset.sum_Ico_succ_top]
+    omega
   · exact two_tail_finite hq hq2 (by omega) (by omega)
 
 private theorem two_lt_log_nat_of_eleven_le (p : ℕ) (hp : 11 ≤ p) :
@@ -414,198 +380,46 @@ private theorem log_add_sub_log_le_div (x c : ℕ) (hx : 0 < x) :
     ring
   rwa [heq] at h
 
-private theorem base_power_comparison_of_eleven (p : ℕ) (hp : 11 ≤ p) :
-    (p + 2) ^ (2 * p ^ 2 - 1) < p ^ (2 * p * ((p + 2) - 1)) := by
+/-- For `11 ≤ p ≤ x` and `c ≤ 2`, increasing `x` by `c` multiplies its
+`(2 * p ^ 2 - 1)`-st power by less than `p ^ (2 * p)`. -/
+private theorem pow_add_lt_mul_of_eleven {p x c : ℕ} (hp : 11 ≤ p) (hx : p ≤ x) (hc : c ≤ 2) :
+    (x + c) ^ (2 * p ^ 2 - 1) < p ^ (2 * p) * x ^ (2 * p ^ 2 - 1) := by
   let B := 2 * p ^ 2 - 1
   have hp0 : 0 < p := by omega
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp0
-  have hp_log : (2 : ℝ) < Real.log (p : ℝ) := two_lt_log_nat_of_eleven_le p hp
-  have hBpos : 0 < B := by
-    dsimp [B]
-    have hs : 1 < 2 * p ^ 2 := by nlinarith [sq_pos_of_pos hp0]
-    omega
-  have hBnonnegR : (0 : ℝ) ≤ B := by exact_mod_cast (Nat.zero_le B)
-  have hdiff := log_add_sub_log_le_div p 2 hp0
-  have hmain : (B : ℝ) * Real.log ((p + 2 : ℕ) : ℝ) <
-      (2 * p * ((p + 2) - 1) : ℕ) * Real.log (p : ℝ) := by
-    have hlogle : Real.log ((p + 2 : ℕ) : ℝ) ≤ Real.log (p : ℝ) + (2 : ℝ) / p := by
-      linarith
-    have hmul_le : (B : ℝ) * Real.log ((p + 2 : ℕ) : ℝ) ≤
-        (B : ℝ) * (Real.log (p : ℝ) + (2 : ℝ) / p) := by
-      exact mul_le_mul_of_nonneg_left hlogle hBnonnegR
-    have hgap : (B : ℝ) * ((2 : ℝ) / p) < (2 * p + 1 : ℕ) * Real.log (p : ℝ) := by
-      have hfrac : (B : ℝ) * ((2 : ℝ) / p) < (2 * p + 1 : ℕ) * (2 : ℝ) := by
-        rw [show (B : ℝ) * ((2 : ℝ) / p) = (2 * B : ℝ) / p by ring]
-        rw [div_lt_iff₀ hpR]
-        dsimp [B]
-        norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_pow,
-          Nat.cast_sub (by nlinarith : 1 ≤ 2 * p ^ 2)]
-        nlinarith [show (0 : ℝ) < (p : ℝ) by exact_mod_cast hp0]
-      exact lt_of_lt_of_le hfrac (mul_le_mul_of_nonneg_left hp_log.le (by positivity))
+  have hx0 := hp0.trans_le hx
+  have hB : (B : ℝ) ≤ 2 * (p : ℝ) ^ 2 := by exact_mod_cast Nat.sub_le (2 * p ^ 2) 1
+  have hgap : (B : ℝ) * (Real.log (x + c : ℕ) - Real.log x) < (2 * p : ℕ) * Real.log p := by
     calc
-      (B : ℝ) * Real.log ((p + 2 : ℕ) : ℝ)
-          ≤ (B : ℝ) * (Real.log (p : ℝ) + (2 : ℝ) / p) := hmul_le
-      _ = (B : ℝ) * Real.log (p : ℝ) + (B : ℝ) * ((2 : ℝ) / p) := by ring
-      _ < (B : ℝ) * Real.log (p : ℝ) + (2 * p + 1 : ℕ) * Real.log (p : ℝ) := by
-            gcongr
-      _ = (2 * p * ((p + 2) - 1) : ℕ) * Real.log (p : ℝ) := by
-            have hexp : B + (2 * p + 1) = 2 * p * ((p + 2) - 1) := by
-              dsimp [B]
-              rw [show 2 * p * (p + 1) = 2 * p ^ 2 + 2 * p by ring]
-              have hsub : 1 ≤ 2 * p ^ 2 := by nlinarith [sq_pos_of_pos hp0]
-              omega
-            rw [← add_mul, ← Nat.cast_add, hexp]
-  have hreal : (((p + 2) ^ B : ℕ) : ℝ) < (p ^ (2 * p * ((p + 2) - 1)) : ℕ) := by
-    rw [Nat.cast_pow, Nat.cast_pow]
-    rw [← Real.log_lt_log_iff]
-    · rw [Real.log_pow, Real.log_pow]
-      exact hmain
-    · positivity
-    · positivity
-  exact_mod_cast hreal
-
-private theorem step_power_comparison_of_eleven (p q : ℕ) (hp : 11 ≤ p) (hq : p + 2 ≤ q) :
-    (q + 1) ^ (2 * p ^ 2 - 1) < p ^ (2 * p) * q ^ (2 * p ^ 2 - 1) := by
-  let B := 2 * p ^ 2 - 1
-  have hp0 : 0 < p := by omega
-  have hq0 : 0 < q := by omega
-  have hp_log : (2 : ℝ) < Real.log (p : ℝ) := two_lt_log_nat_of_eleven_le p hp
-  have hBnonnegR : (0 : ℝ) ≤ B := by exact_mod_cast (Nat.zero_le B)
-  have hdiff := log_add_sub_log_le_div q 1 hq0
-  have hmain : (B : ℝ) * Real.log ((q + 1 : ℕ) : ℝ) <
-      (2 * p : ℕ) * Real.log (p : ℝ) + (B : ℝ) * Real.log (q : ℝ) := by
-    have hlogle : Real.log ((q + 1 : ℕ) : ℝ) ≤ Real.log (q : ℝ) + (1 : ℝ) / q := by
-      linarith
-    have hmul_le : (B : ℝ) * Real.log ((q + 1 : ℕ) : ℝ) ≤
-        (B : ℝ) * (Real.log (q : ℝ) + (1 : ℝ) / q) := by
-      exact mul_le_mul_of_nonneg_left hlogle hBnonnegR
-    have hgap : (B : ℝ) * ((1 : ℝ) / q) < (2 * p : ℕ) * Real.log (p : ℝ) := by
-      have hqgeR : (((p + 2 : ℕ) : ℝ) ≤ (q : ℝ)) := by exact_mod_cast hq
-      have hfrac_le : (B : ℝ) * ((1 : ℝ) / q) ≤
-          (B : ℝ) * ((1 : ℝ) / (p + 2 : ℕ)) := by
-        have hrecip : (1 : ℝ) / q ≤ (1 : ℝ) / ((p + 2 : ℕ) : ℝ) :=
-          one_div_le_one_div_of_le (by positivity) hqgeR
-        exact mul_le_mul_of_nonneg_left hrecip hBnonnegR
-      have hfrac_lt : (B : ℝ) * ((1 : ℝ) / ((p + 2 : ℕ) : ℝ)) < (2 * p : ℕ) * (2 : ℝ) := by
-        rw [show (B : ℝ) * ((1 : ℝ) / ((p + 2 : ℕ) : ℝ)) =
-          (B : ℝ) / (p + 2 : ℕ) by ring]
-        rw [div_lt_iff₀ (by positivity : (0 : ℝ) < ((p + 2 : ℕ) : ℝ))]
-        dsimp [B]
-        norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_pow,
-          Nat.cast_sub (by nlinarith : 1 ≤ 2 * p ^ 2)]
-        nlinarith [show (0 : ℝ) < (p : ℝ) by exact_mod_cast hp0]
-      exact lt_of_le_of_lt hfrac_le (lt_of_lt_of_le hfrac_lt
-        (mul_le_mul_of_nonneg_left hp_log.le (by positivity)))
-    calc
-      (B : ℝ) * Real.log ((q + 1 : ℕ) : ℝ)
-          ≤ (B : ℝ) * (Real.log (q : ℝ) + (1 : ℝ) / q) := hmul_le
-      _ = (B : ℝ) * Real.log (q : ℝ) + (B : ℝ) * ((1 : ℝ) / q) := by ring
-      _ < (B : ℝ) * Real.log (q : ℝ) + (2 * p : ℕ) * Real.log (p : ℝ) := by gcongr
-      _ = (2 * p : ℕ) * Real.log (p : ℝ) + (B : ℝ) * Real.log (q : ℝ) := by ring
-  have hreal : (((q + 1) ^ B : ℕ) : ℝ) < ((p ^ (2 * p) * q ^ B : ℕ) : ℝ) := by
-    norm_num only [Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_one]
-    rw [← Real.log_lt_log_iff]
-    · rw [Real.log_pow, Real.log_mul, Real.log_pow, Real.log_pow]
-      · simpa only [Nat.cast_add, Nat.cast_one] using hmain
-      · positivity
-      · positivity
-    · positivity
-    · positivity
-  exact_mod_cast hreal
+      _ ≤ (B : ℝ) * (c / (x : ℝ)) :=
+        mul_le_mul_of_nonneg_left (log_add_sub_log_le_div x c hx0) (by positivity)
+      _ ≤ 2 * (p : ℝ) ^ 2 * (2 / p) := by gcongr; exact_mod_cast hc
+      _ = (2 * p : ℕ) * (2 : ℝ) := by push_cast; field_simp
+      _ < _ := mul_lt_mul_of_pos_left (two_lt_log_nat_of_eleven_le p hp) (by positivity)
+  rw [← Nat.cast_lt (α := ℝ), Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_pow,
+    ← Real.log_lt_log_iff (by positivity) (by positivity), Real.log_mul (by positivity)
+      (by positivity), Real.log_pow, Real.log_pow, Real.log_pow]
+  rw [mul_sub, sub_lt_iff_lt_add] at hgap
+  exact hgap
 
 private theorem large_power_comparison_of_eleven
     (p q : ℕ) (hp : 11 ≤ p) (hq : p + 2 ≤ q) :
     q ^ (2 * p ^ 2 - 1) < p ^ (2 * p * (q - 1)) := by
-  induction q, hq using Nat.le_induction with
-  | base =>
-      simpa using base_power_comparison_of_eleven p hp
-  | succ q hq ih =>
-      let B := 2 * p ^ 2 - 1
-      have hp0 : 0 < p := by omega
-      have hstep : (q + 1) ^ B < p ^ (2 * p) * q ^ B :=
-        step_power_comparison_of_eleven p q hp hq
-      calc
-        (q + 1) ^ B < p ^ (2 * p) * q ^ B := hstep
-        _ < p ^ (2 * p) * p ^ (2 * p * (q - 1)) :=
-          (Nat.mul_lt_mul_left (show 0 < p ^ (2 * p) from Nat.pow_pos hp0)).mpr ih
-        _ = p ^ (2 * p * ((q + 1) - 1)) := by
-          rw [← pow_add]
-          congr 1
-          have hqpos : 0 < q := by omega
-          rw [show (q + 1) - 1 = q by omega]
-          rw [show 2 * p * q = 2 * p * (q - 1) + 2 * p by
-            rw [← Nat.mul_succ]
-            have : (q - 1).succ = q := Nat.succ_pred_eq_of_pos hqpos
-            rw [this]]
-          omega
-
-private theorem five_step_power (q : ℕ) (hq : 7 ≤ q) :
-    (q + 1) ^ 49 < 5 ^ 10 * q ^ 49 := by
-  have hlin : 7 * (q + 1) ≤ 8 * q := by nlinarith
-  have hpow : (7 * (q + 1)) ^ 49 ≤ (8 * q) ^ 49 := Nat.pow_le_pow_left hlin 49
-  rw [mul_pow, mul_pow] at hpow
-  have hconst : 8 ^ 49 < 5 ^ 10 * 7 ^ 49 := by norm_num
-  have hmul : 7 ^ 49 * (q + 1) ^ 49 < 7 ^ 49 * (5 ^ 10 * q ^ 49) := by
-    calc
-      7 ^ 49 * (q + 1) ^ 49 ≤ 8 ^ 49 * q ^ 49 := hpow
-      _ < (5 ^ 10 * 7 ^ 49) * q ^ 49 :=
-          (Nat.mul_lt_mul_right (show 0 < q ^ 49 from Nat.pow_pos (by omega : 0 < q))).mpr hconst
-      _ = 7 ^ 49 * (5 ^ 10 * q ^ 49) := by ring
-  exact Nat.lt_of_mul_lt_mul_left hmul
+  have hp0 : 0 < p := by omega
+  refine power_comparison_of_first_step hp0 (by omega) hq ?_ ?_
+  · apply (pow_add_lt_mul_of_eleven hp le_rfl (le_refl 2)).trans_le
+    rw [← pow_add]
+    apply Nat.pow_le_pow_right hp0
+    rw [show p + 2 - 1 = p + 1 by omega, Nat.mul_add, Nat.mul_one, Nat.mul_assoc, ← pow_two]
+    omega
+  · exact (pow_add_lt_mul_of_eleven hp (by omega) (by norm_num)).le
 
 private theorem five_power_comparison (q : ℕ) (hq : 7 ≤ q) :
     q ^ 49 < (5 : ℕ) ^ (10 * (q - 1)) := by
-  induction q, hq using Nat.le_induction with
-  | base => norm_num
-  | succ q hq ih =>
-      calc
-        (q + 1) ^ 49 < 5 ^ 10 * q ^ 49 := five_step_power q hq
-        _ < 5 ^ 10 * 5 ^ (10 * (q - 1)) :=
-          (Nat.mul_lt_mul_left (by norm_num : 0 < 5 ^ 10)).mpr ih
-        _ = 5 ^ (10 * ((q + 1) - 1)) := by
-          rw [← pow_add]
-          congr 1
-          have hqpos : 0 < q := by omega
-          rw [show (q + 1) - 1 = q by omega]
-          rw [show 10 * q = 10 * (q - 1) + 10 by
-            rw [← Nat.mul_succ]
-            have : (q - 1).succ = q := Nat.succ_pred_eq_of_pos hqpos
-            rw [this]]
-          rw [Nat.add_comm]
-
-private theorem seven_step_power (q : ℕ) (hq : 11 ≤ q) :
-    (q + 1) ^ 97 < 7 ^ 14 * q ^ 97 := by
-  have hlin : 11 * (q + 1) ≤ 12 * q := by nlinarith
-  have hpow : (11 * (q + 1)) ^ 97 ≤ (12 * q) ^ 97 := Nat.pow_le_pow_left hlin 97
-  rw [mul_pow, mul_pow] at hpow
-  have hconst : 12 ^ 97 < 7 ^ 14 * 11 ^ 97 := by norm_num
-  have hmul : 11 ^ 97 * (q + 1) ^ 97 < 11 ^ 97 * (7 ^ 14 * q ^ 97) := by
-    calc
-      11 ^ 97 * (q + 1) ^ 97 ≤ 12 ^ 97 * q ^ 97 := hpow
-      _ < (7 ^ 14 * 11 ^ 97) * q ^ 97 :=
-          (Nat.mul_lt_mul_right (show 0 < q ^ 97 from Nat.pow_pos (by omega : 0 < q))).mpr hconst
-      _ = 11 ^ 97 * (7 ^ 14 * q ^ 97) := by ring
-  exact Nat.lt_of_mul_lt_mul_left hmul
+  apply power_comparison_of_first_step (hq := hq) <;> norm_num
 
 private theorem seven_power_comparison (q : ℕ) (hq : 11 ≤ q) :
     q ^ 97 < (7 : ℕ) ^ (14 * (q - 1)) := by
-  induction q, hq using Nat.le_induction with
-  | base => norm_num
-  | succ q hq ih =>
-      calc
-        (q + 1) ^ 97 < 7 ^ 14 * q ^ 97 := seven_step_power q hq
-        _ < 7 ^ 14 * 7 ^ (14 * (q - 1)) :=
-          (Nat.mul_lt_mul_left (by norm_num : 0 < 7 ^ 14)).mpr ih
-        _ = 7 ^ (14 * ((q + 1) - 1)) := by
-          rw [← pow_add]
-          congr 1
-          have hqpos : 0 < q := by omega
-          rw [show (q + 1) - 1 = q by omega]
-          rw [show 14 * q = 14 * (q - 1) + 14 by
-            rw [← Nat.mul_succ]
-            have : (q - 1).succ = q := Nat.succ_pred_eq_of_pos hqpos
-            rw [this]]
-          rw [Nat.add_comm]
+  apply power_comparison_of_first_step (hq := hq) <;> norm_num
 
 private theorem two_le_prime_gap_of_five_le
     (p q : ℕ) (hpPrime : p.Prime) (hqPrime : q.Prime) (hp : 5 ≤ p) (hpq : p < q) :
@@ -636,10 +450,8 @@ private theorem large_prime_power_comparison
     simpa using five_power_comparison q hgap
   · by_cases hp7 : p = 7
     · subst p
-      have hq11 : 11 ≤ q := by
-        by_contra hnot
-        have hq_lt : q < 11 := by omega
-        interval_cases q <;> norm_num at hqPrime
+      have hq11 := prime_ge_eleven_of_five_le_of_ne_five_of_ne_seven q hqPrime
+        (by omega) (by omega) (by omega)
       simpa using seven_power_comparison q hq11
     · have hp11 : 11 ≤ p := prime_ge_eleven_of_five_le_of_ne_five_of_ne_seven p hpPrime hp hp5 hp7
       exact large_power_comparison_of_eleven p q hp11 hgap
