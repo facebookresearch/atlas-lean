@@ -59,12 +59,15 @@ $\eta + e^{-Q(t)} = 0$, which can happen only for $\eta < 0$.
 
 The Lean form, with $Q$ any real polynomial and $\eta$ any real number, is introduced here.
 
-Source: as defined on the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: as defined on the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 noncomputable def rate (η : ℝ) (Q : ℝ[X]) (t : ℝ) : ℝ :=
   Q.derivative.eval t * exp (-Q.eval t) / (η + exp (-Q.eval t))
 
@@ -79,12 +82,15 @@ wherever $\eta + e^{-Q(t)} = 0$, which can happen only for $\eta < 0$.
 
 The Lean form, with $Q$ any real polynomial and $\eta$ any real number, is introduced here.
 
-Source: as defined on the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: as defined on the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 noncomputable def curve (η : ℝ) (Q : ℝ[X]) (l₀ t₀ t : ℝ) : ℝ :=
   l₀ * (η + exp (-Q.eval t₀)) / (η + exp (-Q.eval t))
 
@@ -122,12 +128,15 @@ l(u) = l_0\, \frac{\eta + e^{-Q(t_0)}}{\eta + e^{-Q(u)}}.$$
 
 Then $l$ is differentiable at $t$ with $l'(t) = h(t)\, l(t)$.
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem hasDerivAt_curve (hη : 0 ≤ η) (l₀ t₀ t : ℝ) :
     HasDerivAt (curve η Q l₀ t₀) (rate η Q t * curve η Q l₀ t₀ t) t := by
   have hne := (add_pos_of_nonneg_of_pos hη (exp_pos (-Q.eval t))).ne'
@@ -147,12 +156,15 @@ satisfies $l(t_0) = l_0$ and is differentiable at every $u \ge t_0$ with $l'(u) 
 
 $$l(t) = l_0\, \frac{\eta + e^{-Q(t_0)}}{\eta + e^{-Q(t)}} \qquad \text{for every } t \ge t_0.$$
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem eq_curve_of_hasDerivAt (hη : 0 ≤ η) {l : ℝ → ℝ} {l₀ t₀ : ℝ} (h₀ : l t₀ = l₀)
     (hl : ∀ u, t₀ ≤ u → HasDerivAt l (rate η Q u * l u) u) {t : ℝ} (ht : t₀ ≤ t) :
     l t = curve η Q l₀ t₀ t := by
@@ -178,12 +190,15 @@ example $Q(t) = \sum_{i=1}^{p} \beta_i t^i$ with $p \ge 1$ and $\beta_p > 0$). T
 $$\lim_{t \to \infty} l_0\, \frac{\eta + e^{-Q(t_0)}}{\eta + e^{-Q(t)}}
   = l_0\, \frac{\eta + e^{-Q(t_0)}}{\eta}.$$
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem tendsto_curve_atTop (hη : 0 < η) (hQ : 0 < Q.degree) (hQ' : 0 < Q.leadingCoeff)
     (l₀ t₀ : ℝ) :
     Tendsto (curve η Q l₀ t₀) atTop (𝓝 (l₀ * (η + exp (-Q.eval t₀)) / η)) := by
@@ -201,12 +216,15 @@ $$l'(t) = \beta\, l(t) \Bigl(1 - \frac{l(t)}{K}\Bigr).$$
 
 If $l_0 = 0$, both sides are $0$, and $l(t)/K$ is read as $0$.
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem hasDerivAt_curve_linear (hη : 0 < η) (β l₀ t₀ t : ℝ) :
     HasDerivAt (curve η (C β * X) l₀ t₀)
       (β * curve η (C β * X) l₀ t₀ t *
@@ -260,12 +278,15 @@ The almost-everywhere form of the condition is introduced here: for rates that a
 integrable, the mean determines $\lambda - \mu$ on $[0, \infty)$ only up to a null set; for
 continuous rates the condition becomes equality at every $u \ge 0$.
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem mean_eq_curve_iff_ae (hη : 0 ≤ η) {birth death : ℝ → ℝ} {n₀ : ℕ} (hn₀ : n₀ ≠ 0)
     (hbirth : ∀ t, 0 ≤ t → IntervalIntegrable birth volume 0 t)
     (hdeath : ∀ t, 0 ≤ t → IntervalIntegrable death volume 0 t)
@@ -315,12 +336,15 @@ $$E(t) = n_0\, \frac{\eta + e^{-Q(0)}}{\eta + e^{-Q(t)}} \quad \text{for every }
 
 Nonnegative death rates give the probabilistic interpretation.
 
-Source: Derived here from the repository page [Multi-sigmoidal logistic growth curve and its birth–death representation](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/deterministic-population-and-community-models/multi-sigmoidal-logistic-growth/multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md),
-which credits [Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco
-Torres-Ruiz, *Applications of the multi-sigmoidal deterministic and stochastic logistic models
-for plant dynamics* (arXiv:2401.15727, multi-sigmoidal logistic equation, birth–death process
-with linear rates and the proposition characterizing its mean)][dicrescenzo2021applications]
-(not read; unverified). -/
+Source: Derived here from the repository page
+`multi-sigmoidal-logistic-growth-curve-and-its-birth-death-representation.md` in the folder
+`deterministic-population-and-community-models/multi-sigmoidal-logistic-growth` under
+`graph/roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model`, which credits
+[Antonio Di Crescenzo, Paola Paraggio, Patricia Román-Román and Francisco Torres-Ruiz, *Applications
+of the multi-sigmoidal deterministic and stochastic logistic models for plant dynamics*, *Applied
+Mathematical Modelling* 92 (2021), 884–904 (preprint version arXiv:2401.15727 (2024),
+multi-sigmoidal logistic equation, birth–death process with linear rates and the proposition
+characterizing its mean)][dicrescenzo2021applications] (not read; unverified). -/
 theorem mean_eq_curve_iff_of_continuousOn (hη : 0 ≤ η) {birth death : ℝ → ℝ} {n₀ : ℕ}
     (hn₀ : n₀ ≠ 0) (hb : ContinuousOn birth (Ici 0)) (hd : ContinuousOn death (Ici 0))
     (hpos : ∀ u, 0 ≤ u → 0 ≤ birth u) :
