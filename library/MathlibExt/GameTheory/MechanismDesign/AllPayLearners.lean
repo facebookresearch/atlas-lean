@@ -325,10 +325,23 @@ private theorem real_le_of_subset {E : Set ℝ} {a c : ℝ} (hac : a ≤ c)
   rw [← Real.volume_Icc]
   exact measure_mono h
 
--- The probability of an event that meets `(0, 1]` in `[1/2, 1]`.
-private theorem real_eq_half {E : Set ℝ} (hE : MeasurableSet E) (h : E ∩ Ioc 0 1 = Icc (1 / 2) 1) :
-    (volume.restrict (Ioc (0 : ℝ) 1)).real E = 1 / 2 := by
-  rw [measureReal_restrict_apply hE, h, Real.volume_real_Icc_of_le (by norm_num)]
+-- If `f : ℝ → ℝ` satisfies `f (1 - v) ≤ f v ↔ 1/2 ≤ v` for every real `v`, the bids `f V` and
+-- `f (1 - V)` each win with probability `1/2` for `V` uniform on `(0, 1]`, ties to the first.
+private theorem half_wins (f : ℝ → ℝ) (h : ∀ v, f (1 - v) ≤ f v ↔ 1 / 2 ≤ v) :
+    (volume.restrict (Ioc (0 : ℝ) 1)).real {v | f (1 - v) ≤ f v} = 1 / 2 ∧
+    (volume.restrict (Ioc (0 : ℝ) 1)).real {v | f v < f (1 - v)} = 1 / 2 := by
+  have := isProbabilityMeasure_unif
+  have hwin : {v | f (1 - v) ≤ f v} = Ici (1 / 2) := Set.ext h
+  have hlose : {v | f v < f (1 - v)} = (Ici (1 / 2) : Set ℝ)ᶜ := by
+    rw [← hwin]
+    ext v
+    simp
+  have hI : Ici (1 / 2 : ℝ) ∩ Ioc 0 1 = Icc (1 / 2) 1 := by
+    ext v
+    simp only [mem_inter_iff, mem_Ici, mem_Ioc, mem_Icc]
+    exact and_congr_right fun hv => and_iff_right (lt_of_lt_of_le (by norm_num) hv)
+  rw [hwin, hlose, probReal_compl_eq_one_sub measurableSet_Ici,
+    measureReal_restrict_apply measurableSet_Ici, hI, Real.volume_real_Icc_of_le (by norm_num)]
   norm_num
 
 -- Facts about the law of two bids `f V` and `g V` for `V` uniform on `(0, 1]`.
@@ -405,27 +418,11 @@ private theorem integral_max_sub {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     ← intervalIntegral.integral_add_adjacent_intervals (b := s) (hc.intervalIntegrable _ _)
       (hc.intervalIntegrable _ _), h1, h2, zero_add]
 
--- The mean of `max 0 (1 - V - s)` for `V` uniform on `(0, 1]` and `0 ≤ s ≤ 1`.
-private theorem integral_max_one_sub {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
-    ∫ v in Ioc (0 : ℝ) 1, max 0 (1 - v - s) = (1 - s) ^ 2 / 2 := by
-  have hc : Continuous fun v : ℝ => max 0 (1 - v - s) := continuous_const.max
-    ((continuous_const.sub continuous_id).sub continuous_const)
-  have h1 : ∫ v in (0 : ℝ)..(1 - s), max 0 (1 - v - s) = (1 - s) ^ 2 / 2 := by
-    rw [intervalIntegral.integral_congr (a := 0) (b := 1 - s) (g := fun v => (1 - s) - v)
-      (fun v hv => by
-        rw [uIcc_of_le (by linarith)] at hv; rw [max_eq_right (by linarith [hv.2])]; ring),
-      intervalIntegral.integral_sub intervalIntegrable_const intervalIntegral.intervalIntegrable_id,
-      integral_id, intervalIntegral.integral_const]
-    simp
-    ring
-  have h2 : ∫ v in (1 - s)..1, max 0 (1 - v - s) = 0 := by
-    rw [intervalIntegral.integral_congr (a := 1 - s) (b := 1) (g := fun _ => (0 : ℝ))
-      (fun v hv => by
-        rw [uIcc_of_le (by linarith)] at hv; exact max_eq_left (by linarith [hv.1]))]
-    simp
-  rw [← intervalIntegral.integral_of_le zero_le_one,
-    ← intervalIntegral.integral_add_adjacent_intervals (b := 1 - s) (hc.intervalIntegrable _ _)
-      (hc.intervalIntegrable _ _), h1, h2, add_zero]
+-- For any `f : ℝ → ℝ`, replacing `v` by `1 - v` preserves the integral over `(0, 1]`.
+private theorem integral_reflect (f : ℝ → ℝ) :
+    ∫ v in Ioc (0 : ℝ) 1, f (1 - v) = ∫ v in Ioc (0 : ℝ) 1, f v := by
+  rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_comp_sub_left f,
+    sub_self, sub_zero, intervalIntegral.integral_of_le zero_le_one]
 
 /-- **In the all-pay auction for a prize worth $1$ to each of two bidders, with ties to bidder $0$,
 for $0 \le \varepsilon \le 1/8$ and $V$ uniform on $(0, 1]$, the bids
@@ -449,38 +446,18 @@ theorem lower_law {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 8)
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hs2 : s ^ 2 = 2 * ε := Real.sq_sqrt (by linarith)
   have hs1 : s ≤ 1 / 2 := by nlinarith
-  have := isProbabilityMeasure_unif
   have hf : Measurable fun v : ℝ => max 0 (v - s) := by fun_prop
   have hg : Measurable fun v : ℝ => max 0 (1 - v - s) := by fun_prop
   obtain ⟨hprob, hae, h0x, h1x, hU0, hU1, hS⟩ := law_facts (μ := μ) hf hg (C := 1)
     (fun v hv => ⟨le_max_left _ _, max_le zero_le_one (by linarith [hv.2]), le_max_left _ _,
       max_le zero_le_one (by linarith [hv.1])⟩) hμ
-  -- bidder `0` wins exactly when `V ≥ 1/2`
-  have hwin : (volume.restrict (Ioc (0 : ℝ) 1)).real
-      {v : ℝ | max 0 (1 - v - s) ≤ max 0 (v - s)} = 1 / 2 := by
-    refine real_eq_half (measurableSet_le hg hf) ?_
-    ext v
-    simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioc, mem_Icc]
+  obtain ⟨hwin, hlose⟩ := half_wins (fun v => max 0 (v - s)) fun v => by
+    rw [max_le_iff, and_iff_right (le_max_left _ _), le_max_iff]
     constructor
-    · rintro ⟨h, hv0, hv1⟩
-      refine ⟨?_, hv1⟩
-      by_contra hlt
-      push Not at hlt
-      have : max 0 (v - s) < max 0 (1 - v - s) := by
-        rw [max_eq_right (by linarith : (0 : ℝ) ≤ 1 - v - s)]
-        exact max_lt (by linarith) (by linarith)
-      linarith
-    · rintro ⟨hv0, hv1⟩
-      exact ⟨max_le_max le_rfl (by linarith), by linarith, hv1⟩
-  have hlose : (volume.restrict (Ioc (0 : ℝ) 1)).real
-      {v : ℝ | max 0 (v - s) < max 0 (1 - v - s)} = 1 / 2 := by
-    have hc : {v : ℝ | max 0 (v - s) < max 0 (1 - v - s)} =
-        {v : ℝ | max 0 (1 - v - s) ≤ max 0 (v - s)}ᶜ := by
-      ext v; simp only [mem_ofPred_eq, mem_compl_iff, not_le]
-    rw [hc, probReal_compl_eq_one_sub (measurableSet_le hg hf), hwin]
-    norm_num
+    · rintro (h | h) <;> linarith
+    · exact fun hv => Or.inr (by linarith)
   have hEf := integral_max_sub hs0 (by linarith)
-  have hEg := integral_max_one_sub hs0 (by linarith)
+  have hEg := (integral_reflect (fun v => max 0 (v - s))).trans hEf
   refine ⟨hprob, hae, fun m x hx => ?_, by rw [hS, hEf, hEg]; ring⟩
   fin_cases m
   · simp only [Fin.zero_eta, Fin.isValue]
@@ -516,35 +493,18 @@ theorem upper_law {ε : ℝ} (hε0 : 0 ≤ ε)
       ∫ b, (b 0 + b 1) ∂μ = 1 + 2 * ε := by
   set k := 1 + 2 * ε with hk
   have hk1 : 1 ≤ k := by linarith
-  have := isProbabilityMeasure_unif
   have hf : Measurable fun v : ℝ => k * v := by fun_prop
   have hg : Measurable fun v : ℝ => k * (1 - v) := by fun_prop
   obtain ⟨hprob, hae, h0x, h1x, hU0, hU1, hS⟩ := law_facts (μ := μ) hf hg (C := k)
     (fun v hv => ⟨by nlinarith [hv.1], by nlinarith [hv.2], by nlinarith [hv.2],
       by nlinarith [hv.1]⟩) hμ
-  have hwin : (volume.restrict (Ioc (0 : ℝ) 1)).real {v : ℝ | k * (1 - v) ≤ k * v} = 1 / 2 := by
-    refine real_eq_half (measurableSet_le hg hf) ?_
-    ext v
-    simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioc, mem_Icc]
-    constructor
-    · rintro ⟨h, hv0, hv1⟩
-      exact ⟨by nlinarith, hv1⟩
-    · rintro ⟨hv0, hv1⟩
-      exact ⟨by nlinarith, by linarith, hv1⟩
-  have hlose : (volume.restrict (Ioc (0 : ℝ) 1)).real {v : ℝ | k * v < k * (1 - v)} = 1 / 2 := by
-    have hc : {v : ℝ | k * v < k * (1 - v)} = {v : ℝ | k * (1 - v) ≤ k * v}ᶜ := by
-      ext v; simp only [mem_ofPred_eq, mem_compl_iff, not_le]
-    rw [hc, probReal_compl_eq_one_sub (measurableSet_le hg hf), hwin]
-    norm_num
+  obtain ⟨hwin, hlose⟩ := half_wins (fun v => k * v) fun v => by
+    rw [mul_le_mul_iff_right₀ (by linarith : 0 < k), sub_le_iff_le_add,
+      div_le_iff₀ (by norm_num), mul_two]
   have hEf : ∫ v in Ioc (0 : ℝ) 1, k * v = k / 2 := by
     rw [integral_const_mul, ← intervalIntegral.integral_of_le zero_le_one, integral_id]
     ring
-  have hEg : ∫ v in Ioc (0 : ℝ) 1, k * (1 - v) = k / 2 := by
-    rw [integral_const_mul, ← intervalIntegral.integral_of_le zero_le_one,
-      intervalIntegral.integral_sub intervalIntegrable_const intervalIntegral.intervalIntegrable_id,
-      integral_id, intervalIntegral.integral_const]
-    simp
-    ring
+  have hEg := (integral_reflect (fun v => k * v)).trans hEf
   refine ⟨hprob, hae, fun m x hx => ?_, by rw [hS, hEf, hEg]; ring⟩
   have hkx : x / k ≤ x := div_le_self hx hk1
   fin_cases m
