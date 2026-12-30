@@ -6,14 +6,6 @@ $$
 C_c=\frac{S'}{S}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Lamb reports an approximately cylindrical jet after contraction for a circular opening and a measured $C_c$ of about $0.62$ for a simple thin-wall orifice (Art. 24, p. 24, paragraph preceding the discussion of (3)).
