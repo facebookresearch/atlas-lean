@@ -9,11 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.KDirGraphRecognitionDefs
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -1209,9 +1208,9 @@ private theorem short_drawing [Nonempty σ] (s : σ → ℝ) (b : I → σ) (c l
 
 /-! ## The verifier
 
-The certificate gives a common denominator, a list of `k` numerators and one record per
-incident vertex. Each record gives the vertex, its slope numerator, intercept and two
-abscissas. Cross multiplication uses only addition, multiplication and order on naturals.
+The certificate gives a common denominator, a list of `k` numerators and a list of records in
+which every incident vertex occurs. Each record gives the vertex, its slope numerator, intercept
+and two abscissas. Cross multiplication uses only addition, multiplication and order on naturals.
 -/
 
 private abbrev Inst := KDirGraphRecognitionInstance
@@ -1236,9 +1235,8 @@ private def hit (Q : ℕ) (u v : Row) :=
 
 private def valid (k : ℕ) (i : Inst) (w : Cert) : Prop :=
   WellFormed i ∧ 0 < w.1 ∧ w.2.1.length = k ∧
-  (w.2.2.map Prod.fst).Nodup ∧
   (∀ v ∈ labels i.2, ∃ u ∈ w.2.2, u.1 = v) ∧
-  (∀ u ∈ w.2.2, u.1 ∈ labels i.2 ∧ u.2.1.1 ∈ w.2.1 ∧ u.2.2.1 < u.2.2.2) ∧
+  (∀ u ∈ w.2.2, u.2.1.1 ∈ w.2.1 ∧ u.2.2.1 < u.2.2.2) ∧
   ∀ u ∈ w.2.2, ∀ v ∈ w.2.2, u.1 ≠ v.1 → (linked i.2 u.1 v.1 ↔ hit w.1 u v)
 
 private def slope (Q : ℕ) (u : Row) := (u.2.1.1 : ℝ) / Q
@@ -1294,7 +1292,7 @@ private theorem sound {k : ℕ} (hk : 2 ≤ k) {i : Inst} {w : Cert} (h : valid 
     WellFormed i ∧ KDirGraphRecognitionFeasible k i := by
   classical
   obtain ⟨Q, A, W⟩ := w
-  obtain ⟨hw, hQ, hkA, -, hd, hv, hp⟩ := h
+  obtain ⟨hw, hQ, hkA, hd, hv, hp⟩ := h
   dsimp only at hQ hkA hd hv hp
   subst k
   let B := W.toFinset.sup fun r => r.2.2.2
@@ -1303,7 +1301,7 @@ private theorem sound {k : ℕ} (hk : 2 ≤ k) {i : Inst} {w : Cert} (h : valid 
         r.2.2.2 = B + 2 * u.val + 2) := by
     by_cases hu : u.val ∈ labels i.2
     · obtain ⟨r, hr, he⟩ := hd _ hu
-      exact ⟨r, he, (hv r hr).2.2, (hv r hr).2.1,
+      exact ⟨r, he, (hv r hr).2, (hv r hr).1,
         Or.inl ⟨hr, Finset.le_sup (f := fun a : Row => a.2.2.2) (List.mem_toFinset.mpr hr)⟩⟩
     · let j : Fin A.length := ⟨0, by omega⟩
       exact ⟨(u.val, (A.get j, 0), B + 2 * u.val + 1, B + 2 * u.val + 2), rfl,
@@ -1371,17 +1369,12 @@ private theorem complete {k : ℕ} (hk : 2 ≤ k) {i : Inst} (hw : WellFormed i)
   let W := (univ : Finset S).toList.map row
   have hW : W.length = Fintype.card S := by simp [W]
   have hmem (u : S) : row u ∈ W := List.mem_map.mpr ⟨u, by simp, rfl⟩
-  refine ⟨(Q, List.ofFn a, W), ⟨hw, hQ, List.length_ofFn, ?_, ?_, ?_, ?_⟩, ?_⟩
-  · change (W.map Prod.fst).Nodup
-    unfold W
-    rw [List.map_map]
-    exact (Finset.nodup_toList _).map (show Function.Injective (Prod.fst ∘ row) from
-      fun _ _ e => Subtype.ext e)
+  refine ⟨(Q, List.ofFn a, W), ⟨hw, hQ, List.length_ofFn, ?_, ?_, ?_⟩, ?_⟩
   · intro u hu
     exact ⟨_, hmem ⟨u, List.mem_toFinset.mpr hu⟩, rfl⟩
   · intro u hu
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hu
-    exact ⟨List.mem_toFinset.mp j.property, List.mem_ofFn.mpr ⟨_, rfl⟩, (hv j).1⟩
+    exact ⟨List.mem_ofFn.mpr ⟨_, rfl⟩, (hv j).1⟩
   · intro u hu v hv' hn
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hu
     obtain ⟨k', -, rfl⟩ := List.mem_map.mp hv'
@@ -1406,11 +1399,10 @@ private theorem complete {k : ℕ} (hk : 2 ≤ k) {i : Inst} (hw : WellFormed i)
       exact ⟨(f j).isLt, (ha _).trans hQb, (hv j).2.2,
         (hv j).1.le.trans (hv j).2.1, (hv j).2.1⟩
 
-/-! ## Size on the framed binary encoding -/
+/-! ## Size on the canonical binary encoding -/
 
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop PolyRaw
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 -- The exponent `k` in the dimension bound is fixed before we choose this polynomial.
 private def bitPoly (k : ℕ) : Polynomial ℕ :=
@@ -1434,267 +1426,82 @@ private theorem eval_bitPoly (k n : ℕ) : (bitPoly k).eval n = drawingBits k n 
 
 private def certPoly (k : ℕ) : Polynomial ℕ :=
   let m := (bitPoly k).comp (2 * Polynomial.X) + 1
-  let row := 2 * (Polynomial.X + 1) + 1 + (2 * (2 * m + 1 + m) + 1 + (2 * m + 1 + m))
+  let row := 2 * Polynomial.X + 9 * m + 5
   2 * m + 1 + (2 * (Polynomial.C k * (2 * m + 1)) + 1 + 2 * Polynomial.X * (2 * row + 1))
 
-private theorem short_encoding {k : ℕ} {x : List Bool} {i : Inst} {w : Cert}
-    (hx : bitDecode x = some i) (hv : valid k i w) (hs : small k i w) :
-    (bitEncode w).length ≤ (certPoly k).eval x.length := by
+private theorem short_encoding {k : ℕ} {i : Inst} {w : Cert} (hk : w.2.1.length = k)
+    (hs : small k i w) : (bitEncode w).length ≤ (certPoly k).eval (bitEncode i).length := by
   obtain ⟨n, E⟩ := i
   obtain ⟨Q, A, W⟩ := w
-  have hk : A.length = k := hv.2.2.1
   obtain ⟨hl, hQ, ha, hw⟩ := hs
-  dsimp only at hl hQ ha hw
-  have hlen := hl.trans (Nat.mul_le_mul_left 2 (decoded_snd_list_length_le hx))
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hx
-    have he : decodeNat p = n := Option.some.inj hp
-    rw [← he, List.length_append, length_delimit]
-    exact (size_decodeNat_le p).trans (by omega)
-  let m := (bitPoly k).eval (2 * x.length) + 1
-  let B := 2 * (x.length + 1) + 1 + (2 * (2 * m + 1 + m) + 1 + (2 * m + 1 + m))
+  dsimp only at hk hl hQ ha hw
+  generalize hx : (bitEncode (n, E)).length = x
+  rw [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at hx
+  dsimp only at hx
+  have hE := PolyRaw.length_le_encode_list E
+  have hlen : W.length ≤ 2 * x := by omega
+  let m := (bitPoly k).eval (2 * x) + 1
   have hsize {u : ℕ} (h : u ≤ 2 ^ drawingBits k W.length) : u.size ≤ m := by
     apply (Nat.size_le_size h).trans
     rw [Nat.size_pow, ← eval_bitPoly]
     exact Nat.add_le_add_right (TM2Composition.eval_mono (bitPoly k) hlen) 1
-  have hA := list_nat_encode_length_le A m (fun u hu => hsize (ha u hu))
-  rw [hk] at hA
-  have hW : (bitEncode W).length ≤ 2 * x.length * (2 * B + 1) := by
-    apply le_trans (length_encode_list_le W B ?_) (Nat.mul_le_mul_right _ hlen)
+  have hA := PolyRaw.length_encode_list_le A m fun u hu =>
+    (BinaryNatEncoding.length_bitEncode u).trans_le (hsize (ha u hu))
+  have hW : (bitEncode W).length ≤ 2 * x * (2 * (2 * x + 9 * m + 5) + 1) := by
+    refine (PolyRaw.length_encode_list_le W _ ?_).trans (Nat.mul_le_mul_right _ hlen)
     rintro ⟨u, ⟨a, c⟩, l, r⟩ hu
     obtain ⟨hu, h1, h2, h3, h4⟩ := hw _ hu
-    have h0 := (Nat.size_le_size hu.le).trans hn
+    have h0 := Nat.size_le_size hu.le
     have hb := hsize h1
     have hc := hsize h2
     have hl := hsize h3
     have hr := hsize h4
     dsimp only at h0 hb hc hl hr
-    simp only [encode_pair, List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    unfold B
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   have hq := hsize hQ
-  simp only [encode_pair, List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  simp only [certPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat,
-    Polynomial.eval_comp, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one]
-  exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hq) _)
-    (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hA) _) hW)
+  rw [hk] at hA
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, certPoly,
+    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_comp,
+    Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one]
+  gcongr
 
 /-! ## Polynomial time of the verifier
 
-All list quantifiers scan a decoded list (or its indexed version), never a range cut off by
-a binary vertex count. A universal check counts the failing entries.
+All list quantifiers scan a decoded list, never a range cut off by a binary vertex count.
 -/
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
+attribute [local fun_prop] PolyRaw.le
 
 open Classical in
-private def Fast (P : α → Prop) := PolyRaw (fun x => decide (P x))
-
-namespace Fast
-
-variable {P R : α → Prop} {f g : α → ℕ}
-
-private theorem congr (hp : Fast P) (e : ∀ x, P x ↔ R x) : Fast R := by
-  rwa [show R = P from funext fun x => propext (e x).symm]
-
-private theorem and (hp : Fast P) (hr : Fast R) : Fast (fun x => P x ∧ R x) := by
-  refine (PolyRaw.boolOp Bool.and hp hr).congr fun x => ?_
-  by_cases h : P x <;> by_cases e : R x <;> simp [h, e]
-
-private theorem or (hp : Fast P) (hr : Fast R) : Fast (fun x => P x ∨ R x) := by
-  refine (PolyRaw.boolOp Bool.or hp hr).congr fun x => ?_
-  by_cases h : P x <;> by_cases e : R x <;> simp [h, e]
-
-private theorem not (hp : Fast P) : Fast (fun x => ¬ P x) := by
-  refine (PolyRaw.ite hp (PolyRaw.const false) (PolyRaw.const true)).congr fun x => ?_
-  by_cases h : P x <;> simp [h]
-
-private theorem imp (hp : Fast P) (hr : Fast R) : Fast (fun x => P x → R x) :=
-  (hp.not.or hr).congr fun _ => by tauto
-
-private theorem iff (hp : Fast P) (hr : Fast R) : Fast (fun x => P x ↔ R x) :=
-  ((hp.imp hr).and (hr.imp hp)).congr fun _ => iff_def.symm
-
-private theorem eq (hf : PolyRaw f) (hg : PolyRaw g) : Fast (fun x => f x = g x) := by
-  refine ((hf.pair hg).comp PolyRaw.natEq).congr fun x => ?_
-  simp
-
-private theorem lt (hf : PolyRaw f) (hg : PolyRaw g) : Fast (fun x => f x < g x) := by
-  refine ((hf.pair hg).comp PolyRaw.natLt).congr fun x => ?_
-  simp
-
-private theorem le (hf : PolyRaw f) (hg : PolyRaw g) : Fast (fun x => f x ≤ g x) :=
-  (lt hg hf).not.congr fun _ => not_lt
-
-private theorem all {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Fast fun a : α × β => p a.1 a.2) : Fast (fun x => ∀ b ∈ l x, p x b) := by
-  classical
-  let bad (x : α) (b : β) := if decide (p x b) then [] else [true]
-  have h := PolyRaw.listFlatMap (f := bad) hl (PolyRaw.ite hp PolyRaw.nil (PolyRaw.const [true]))
-  refine (eq (h.comp PolyRaw.length) (PolyRaw.const 0)).congr fun x => ?_
-  rw [List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp [bad]
-
-private theorem ex {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Fast fun a : α × β => p a.1 a.2) : Fast (fun x => ∃ b ∈ l x, p x b) := by
-  refine (all (p := fun x b => ¬ p x b) hl hp.not).not.congr fun x => ?_
-  simp
-
-private theorem mem {l : α → List ℕ} (hf : PolyRaw f) (hl : PolyRaw l) :
-    Fast (fun x => f x ∈ l x) :=
-  (ex (p := fun x b => b = f x) hl (eq PolyRaw.snd (PolyRaw.fst.comp hf))).congr fun x => by simp
-
-private theorem edge {E : α → List Edge} (hf : PolyRaw f) (hg : PolyRaw g) (he : PolyRaw E) :
-    Fast (fun x => (f x, g x) ∈ E x) := by
-  refine (ex (p := fun x e => e.1 = f x ∧ e.2 = g x) he
-    ((eq (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp hf)).and
-      (eq (PolyRaw.snd.comp PolyRaw.snd) (PolyRaw.fst.comp hg)))).congr fun x => ?_
-  simp
-
-private theorem nodup {l : α → List β} (hl : PolyRaw l)
-    (he : ∀ {δ : Type} [BitstringEncoding δ] {u v : δ → β}, PolyRaw u → PolyRaw v →
-      Fast fun x => u x = v x) : Fast (fun x => (l x).Nodup) := by
-  have hz := hl.comp PolyRaw.zipIdx
-  refine (all (p := fun x i => ∀ j ∈ (l x).zipIdx, i.1 = j.1 → i.2 = j.2) hz
-    (all (p := fun (x : α × β × ℕ) j => x.2.1 = j.1 → x.2.2 = j.2)
-      (PolyRaw.fst.comp hz) ((he (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst))
-        (PolyRaw.snd.comp PolyRaw.fst)).imp (eq (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd))
-          (PolyRaw.snd.comp PolyRaw.snd))))).congr fun x => ?_
-  rw [List.nodup_iff_injective_getElem]
-  constructor
-  · intro h i j hij
-    exact Fin.ext (h ((l x)[i.val], i.val) (List.mem_zipIdx_iff_getElem?.mpr
-      (List.getElem?_eq_getElem i.isLt)) ((l x)[j.val], j.val) (List.mem_zipIdx_iff_getElem?.mpr
-        (List.getElem?_eq_getElem j.isLt)) hij)
-  · intro h i hi j hj he
-    obtain ⟨hi, ei⟩ := List.getElem?_eq_some_iff.mp (List.mem_zipIdx_iff_getElem?.mp hi)
-    obtain ⟨hj, ej⟩ := List.getElem?_eq_some_iff.mp (List.mem_zipIdx_iff_getElem?.mp hj)
-    exact congrArg Fin.val (h (a₁ := ⟨i.2, hi⟩) (a₂ := ⟨j.2, hj⟩)
-      (ei.trans (he.trans ej.symm)))
-
-end Fast
-
-private theorem left {f : α → β × γ} (hf : PolyRaw f) : PolyRaw (fun x => (f x).1) :=
-  hf.comp PolyRaw.fst
-
-private theorem right {f : α → β × γ} (hf : PolyRaw f) : PolyRaw (fun x => (f x).2) :=
-  hf.comp PolyRaw.snd
-
-private theorem fast_above {Q w : α → ℕ} {u v : α → Row} (hq : PolyRaw Q) (hu : PolyRaw u)
-    (hv : PolyRaw v) (hw : PolyRaw w) : Fast fun x => above (Q x) (u x) (v x) (w x) := by
-  have price {r : α → Row} (hr : PolyRaw r) :=
-    (hq.natMul (right (left (right hr)))).natAdd ((left (left (right hr))).natMul hw)
-  exact Fast.le (price hv) (price hu)
-
-private theorem fast_transverse {Q : α → ℕ} {u v : α → Row} (hq : PolyRaw Q) (hu : PolyRaw u)
-    (hv : PolyRaw v) : Fast fun x => transverse (Q x) (u x) (v x) :=
-  (Fast.lt (left (left (right hv))) (left (left (right hu)))).and
-    ((fast_above hq hv hu (left (right (right hu)))).and
-      ((fast_above hq hu hv (right (right (right hu)))).and
-        ((fast_above hq hv hu (left (right (right hv)))).and
-          (fast_above hq hu hv (right (right (right hv)))))))
-
-private theorem fast_hit {Q : α → ℕ} {u v : α → Row} (hq : PolyRaw Q) (hu : PolyRaw u)
-    (hv : PolyRaw v) : Fast fun x => hit (Q x) (u x) (v x) := by
-  have hu₁ := left (right hu)
-  have hv₁ := left (right hv)
-  have hu₂ := right (right hu)
-  have hv₂ := right (right hv)
-  exact ((Fast.eq (left hu₁) (left hv₁)).and ((Fast.eq (right hu₁) (right hv₁)).and
-    ((Fast.le (left hu₂) (right hv₂)).and (Fast.le (left hv₂) (right hu₂))))).or
-    ((fast_transverse hq hu hv).or (fast_transverse hq hv hu))
-
-private theorem raw_labels {E : α → List Edge} (he : PolyRaw E) :
-    PolyRaw (fun x => labels (E x)) :=
-  PolyRaw.listFlatMap (f := fun (_ : α) (e : Edge) => [e.1, e.2]) he
-    ((left PolyRaw.snd).cons (right PolyRaw.snd).singleton)
-
-private theorem fast_wellFormed : Fast (fun i : Inst => WellFormed i) := by
-  apply Fast.and
-  · apply Fast.nodup PolyRaw.snd
-    intro δ _ u v hu hv
-    exact ((Fast.eq (left hu) (left hv)).and (Fast.eq (right hu) (right hv))).congr
-      fun x => Prod.ext_iff.symm
-  · apply Fast.all PolyRaw.snd
-    have he : PolyRaw (fun x : Inst × Edge => x.2) := PolyRaw.snd
-    have hi : PolyRaw (fun x : Inst × Edge => x.1) := PolyRaw.fst
-    exact (Fast.lt (left he) (left hi)).and ((Fast.lt (right he) (left hi)).and
-      ((Fast.eq (left he) (right he)).not.and (Fast.edge (right he) (left he) (right hi)).not))
-
-private theorem fast_valid (k : ℕ) : Fast fun x : Inst × Cert => valid k x.1 x.2 := by
-  let D := Inst × Cert
-  have hi : PolyRaw (fun x : D => x.1) := PolyRaw.fst
-  have hw : PolyRaw (fun x : D => x.2) := PolyRaw.snd
-  have hW := right (right hw)
-  have hA := left (right hw)
-  have he := right hi
-  have hl := raw_labels he
-  have hq := left hw
-  unfold valid
-  refine Fast.and (show Fast (fun x : D => WellFormed x.1) from
-    hi.comp (show PolyRaw _ from fast_wellFormed)) ?_
-  refine (Fast.lt (PolyRaw.const 0) hq).and ((Fast.eq (hA.comp PolyRaw.length)
-    (PolyRaw.const k)).and ?_)
-  refine Fast.and (Fast.nodup (PolyRaw.listMap (f := fun _ u => u.1) hW (left PolyRaw.snd))
-    (fun hu hv => Fast.eq hu hv)) ?_
-  refine Fast.and ?_ (Fast.and ?_ ?_)
-  · apply Fast.all hl
-    apply Fast.ex (PolyRaw.fst.comp hW)
-    exact Fast.eq (left PolyRaw.snd) (right PolyRaw.fst)
-  · apply Fast.all hW
-    have hu : PolyRaw (fun x : D × Row => x.2) := PolyRaw.snd
-    exact (Fast.mem (left hu) (PolyRaw.fst.comp hl)).and
-      ((Fast.mem (left (left (right hu))) (PolyRaw.fst.comp hA)).and
-        (Fast.lt (left (right (right hu))) (right (right (right hu)))))
-  · apply Fast.all hW
-    apply Fast.all (PolyRaw.fst.comp hW)
-    have hd : PolyRaw (fun x : (D × Row) × Row => x.1.1) := left PolyRaw.fst
-    have hu : PolyRaw (fun x : (D × Row) × Row => x.1.2) := right PolyRaw.fst
-    have hv : PolyRaw (fun x : (D × Row) × Row => x.2) := PolyRaw.snd
-    exact (Fast.eq (left hu) (left hv)).not.imp
-      (((Fast.edge (left hu) (left hv) (hd.comp he)).or
-        (Fast.edge (left hv) (left hu) (hd.comp he))).iff (fast_hit (hd.comp hq) hu hv))
-
-private theorem instDec : PolyDecodable Inst :=
-  polyDecodable_prod polyDecodable_nat
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-
-private theorem certDec : PolyDecodable Cert := by
-  have he := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  exact polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod he he))))
-
-private theorem canonical : PolyCanonical Inst ∧ PolyCanonical Cert := by
-  have he := polyCanonical_prod polyCanonical_nat polyCanonical_nat
-  exact ⟨polyCanonical_prod polyCanonical_nat (polyCanonical_list he),
-    polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod he he))))⟩
+private theorem polyValid (k : ℕ) :
+    PolyRaw (fun z : Inst × Cert => decide (valid k z.1 z.2)) := by
+  simp only [valid, WellFormed, labels, linked, hit, transverse, above, ← List.dedup_eq_self,
+    ← decide_eq_decide, Bool.decide_and, Bool.decide_or, List.decide_forall_mem,
+    List.decide_exists_mem]
+  simp only [imp_iff_not_or, ne_eq, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **k-DIR GRAPH RECOGNITION belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem kDirGraphRecognition_mem_NP (k : ℕ) (hk : 2 ≤ k) :
     kDirGraphRecognitionDec k ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨⟨F, hF, eF⟩, ⟨G, hG, eG⟩⟩ := canonical
-  obtain ⟨V, hV, eV⟩ := fast_valid k
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
-    (P := fun i : Inst => WellFormed i ∧ KDirGraphRecognitionFeasible k i)
-    (check := fun i c => decide (valid k i c))
-    (R := fun x w => (V (delimit (F x) ++ G w)).headD false)
-    ?_ ?_ instDec certDec ?_ (certPoly k) ?_ ?_
+  have ce := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have de := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ KDirGraphRecognitionFeasible k i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list ce))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list de))
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod ce ce)))))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod de de)))))
+    ?_ (polyValid k) (fun i w h => sound hk (of_decide_eq_true h)) (certPoly k) ?_
   · intro x
     cases hx : bitDecode (α := Inst) x <;> simp [kDirGraphRecognitionDec, hx]
-  · intro x w i c hx hw
-    rw [eF _ _ hx, eG _ _ hw, ← encode_pair, eV, encode_bool]
-    rfl
-  · intro X W hX hW
-    exact polyHead ((polyPack (hX.comp hF) (hW.comp hG)).comp hV)
-  · intro i c h
-    exact sound hk (of_decide_eq_true h)
-  · rintro x i hx ⟨hw, hg⟩
+  · rintro i ⟨hw, hg⟩
     obtain ⟨w, hv, hs⟩ := complete hk hw hg
-    exact ⟨w, decide_eq_true hv, short_encoding hx hv hs⟩
+    exact ⟨w, decide_eq_true hv, short_encoding hv.2.2.1 hs⟩
 
 end
 
