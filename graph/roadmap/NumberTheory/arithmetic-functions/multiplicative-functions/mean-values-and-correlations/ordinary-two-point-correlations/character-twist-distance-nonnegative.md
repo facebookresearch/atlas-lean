@@ -8,12 +8,14 @@ Let $f:\mathbb N\to\mathbb C$, let $q$ be a positive integer, let $\chi$ be a co
 
 ## Proof depends on
 
-- A Dirichlet character takes values of complex modulus at most $1$ on $\mathbb Z/q\mathbb Z$, and $\exp(it\log p)$ has modulus $1$ for real $t\log p$.
-- Complex modulus is multiplicative and invariant under conjugation, $\operatorname{Re}(z)\le |z|$, and a finite sum of nonnegative reals is nonnegative.
+- A Dirichlet character takes values of complex modulus at most $1$ (Mathlib, `DirichletCharacter.norm_le_one`).
+- [Modulus of the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|\exp(ix)|=1$ for real $x$, here $x=t\log p$ (Mathlib special case, `Complex.norm_exp_ofReal_mul_I`).
+- Complex modulus is multiplicative (Mathlib, `norm_mul`) and invariant under conjugation (Mathlib, `Complex.norm_conj`), and $\operatorname{Re}z\le|z|$ (Mathlib, `Complex.re_le_norm`). Multiplying $|\chi(p)|\le1$ by $|f(p)|\ge0$ bounds the product of moduli (Mathlib, `mul_le_mul_of_nonneg_right`), and $\operatorname{Re}z\le1$ gives $0\le1-\operatorname{Re}z$ (Mathlib, `sub_nonneg`).
+- A quotient of a nonnegative real by a positive real is nonnegative (Mathlib, `div_nonneg`), and a finite sum of nonnegative reals is nonnegative (Mathlib, `Finset.sum_nonneg`).
 
 ## Expansion
 
-Establish the summand bound $\operatorname{Re}(f(p)\overline{\chi(p)\exp(it\log p)})\le |f(p)|\,|\chi(p)|\le 1$ for each prime $p\le N$ and sum over $p\le N$.
+- Formalize the statement, derived here.
 
 ## Sources
 
