@@ -31,12 +31,6 @@ open CategoryTheory
 open MathlibExt.AlgebraicGeometry.AffinePerfectoidVSite
 open MathlibExt.AlgebraicGeometry.PerfectoidDiamondModels
 
-/-- For a prime $p$, the structure presheaf $(R, R^+) \mapsto R$ on affinoid perfectoids of
-characteristic $p$ is a sheaf for the v-topology. -/
-public theorem_wanted structurePresheafIsVSheaf
-    (p : ℕ) [Fact p.Prime] :
-    Presheaf.IsSheaf (topology p) (structurePresheaf p)
-
 /-- For a prime $p$, the integral structure presheaf $(R, R^+) \mapsto R^+$ on affinoid perfectoids
 of characteristic $p$ is a sheaf for the v-topology. -/
 public theorem_wanted integralPresheafIsVSheaf
