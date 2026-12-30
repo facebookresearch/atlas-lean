@@ -6,6 +6,8 @@
 - [Open lower half-space](open-lower-half-space.md)
 - [Appending a third coordinate](point3.md)
 - [A symmetric local mass law is equivalent to a vertical Poisson asymptotic](local-mass-power-laws-from-vertical-poisson-data.md)
+- [The imaginary part of the Borel transform of a finite measure on a vertical line is an average of its symmetric interval masses](vertical-poisson-heights-as-averages-of-symmetric-masses.md)
+- [Finite positive measures on the unit interval with bounded masses converge against all continuous functions once they converge against every function $q\mapsto1/(1+hq)$ with $h>-1$](weak-convergence-on-the-unit-interval-from-fractional-test-functions.md)
 - [Decay of bounded harmonic extensions of Schwartz data in a half-space](exists-abs-le-inv-one-add-abs-of-harmoni.md)
 - [Weighted Stieltjes inversion on half-lines and the whole line](weighted-stieltjes-inversion-on-unbounded-intervals.md)
 - [Robin and Neumann data on the upper half-plane](robin-and-neumann-data-on-the-upper-half-plane/README.md)

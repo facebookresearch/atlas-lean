@@ -12,29 +12,22 @@ Thus exact measurements along a single vertical line determine the coefficient o
 
 ## Depends on
 
-- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Stieltjes inversion formula](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md), for the transform of a finite positive measure.
 - [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
-- [Green's function and Poisson kernel of a half-space](../green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-half-space.md)
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
-- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
-- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [The imaginary part of the Borel transform of a finite measure on a vertical line is an average of its symmetric interval masses](vertical-poisson-heights-as-averages-of-symmetric-masses.md), for the layer-cake form of $y^{1-\alpha}\operatorname{Im}F(x+iy)$.
+- [Finite-radius keyhole identity for Euler’s integral](../../special-functions/gamma-function/beta-integrals/finite-radius-keyhole-identity-for-eulers-integral.md), for Euler's integral.
+- [The interval integral of the product rule](../../real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md), for integration by parts on finite intervals.
+- [Change of variables in the Lebesgue integral on the line](../../real-functions/integration/change-of-variables-on-an-interval.md), for the substitutions in Euler's integral.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the forward implication.
+- [Finite positive measures on the unit interval with bounded masses converge against all continuous functions once they converge against every function $q\mapsto1/(1+hq)$ with $h>-1$](weak-convergence-on-the-unit-interval-from-fractional-test-functions.md), for the converse.
 
 ## Expansion
 
-A good expansion links:
-
-- The layer-cake form of $y^{1-\alpha}\operatorname{Im}F(x+iy)$ as an integral of the symmetric masses $\mu([x-ys,x+ys])$ against $2s(1+s^2)^{-2}\,ds$ (no page yet).
-- The integral $\int_0^\infty s^{\alpha-1}(1+s^2)^{-1}\,ds=\pi/(2\sin(\pi\alpha/2))$ for $0<\alpha<2$ (no page yet).
-- The Tauberian converse: convergence of the rescaled measures on $[0,1]$ against all continuous functions, from convergence against the test functions $q\mapsto1/(1+hq)$, $h>-1$ (no page yet).
-- [Green's function and Poisson kernel of a half-space](../green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-half-space.md)
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
-- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
-- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- Settle the two lemma pages linked under `## Proof depends on`, then formalize the statement.
+- Check the setting and the case $\alpha=1$ against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.4, Theorem 3.26, printed pp. 125–126, and Appendix A.10, (A.72)–(A.73), printed p. 334.
 
 ## Sources
 
