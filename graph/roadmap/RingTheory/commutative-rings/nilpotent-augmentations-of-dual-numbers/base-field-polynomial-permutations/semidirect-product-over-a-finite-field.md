@@ -42,14 +42,14 @@ In the second product the action is transported by identifying $U$ with the stab
 
 ## Proof depends on
 
-- Lemma 3.2 and Proposition 3.4 use precomposition by a field permutation to act by automorphisms of the pointwise unit group, giving the multiplication on pairs.
-- Proposition 3.9 embeds the base-field polynomial permutations into that group of pairs: expansion at $a+b\alpha$ recovers both components, and the formal chain rule gives the second component under composition.
-- Remark 4.4 and Lemma 4.5 use finite-field interpolation to realize a prescribed permutation and a prescribed nonvanishing derivative function simultaneously by one polynomial, giving surjectivity.
-- Theorem 4.7 gives the [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) from the pointwise stabilizer to the unit-valued functions by reading off the multiplier of the infinitesimal coordinate.
+- [Composition and inversion of dual-number permutations in three tables](composition-of-affine-fiber-tables.md)
+- [Interpolating values and first derivatives over a finite field](../polynomial-maps-on-dual-numbers/value-and-derivative-interpolation.md)
+- [Evaluation in the two coordinates of a dual number](../polynomial-maps-on-dual-numbers/evaluation-in-two-coordinates.md)
+- [The derivative test for a permutation of the dual numbers](../polynomial-maps-on-dual-numbers/permutation-test.md)
 
 ## Expansion
 
-Construct the value-and-derivative map on functions rather than on polynomial representatives, verify the pair multiplication, and construct an inverse by interpolation.
+Check the source for the right action and the coefficient ring. In the three-table description distinguish the subgroup with zero translation from the smaller subgroup that also acts trivially on the base. Use simultaneous interpolation to realize the first two tables by a single polynomial over the field.
 
 ## Related results
 
