@@ -11,13 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IndependentSetCubicPlanarDefs
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
-import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FieldSimp
@@ -56,9 +53,11 @@ at each vertex. The ranks certify planarity: they must *separate* the graph, tha
   `Front.next`). Some reached vertex has all its reached neighbors next to it in that order
   (`Front.exists_free`), and ranks for the graph without that vertex extend to it (`Fits.extend`).
 
-Each vertex of a cubic graph is an end of a listed edge, so there are at most twice as many vertices
-as edges, and the certificate has polynomial size although the number of vertices is written in
-binary. The check `check` runs in polynomial time (`polyCheck`).
+Every vertex of a cubic graph is an end of a listed edge, so there are at most twice as many
+vertices as listed edges. For a well-formed instance with an independent set of at least `K`
+vertices, `check_complete` constructs entries that pass `check` and whose list encodes in at most
+`L * (12 * L + 9)` bits, where `L` is the length of the canonical instance encoding. The check on
+decoded inputs runs in polynomial time (`polyCheck`).
 
 Source: membership in NP is derived here for the problem defined in
 `CSLibExt.Complexity.NPComplete.IndependentSetCubicPlanarDefs`
@@ -1081,6 +1080,8 @@ private def check (i : IndependentSetCubicPlanarInstance) (T : List Row) : Bool 
         (decide (i.2.2 < T.countP (fun r => r.2.2.2) + 1) &&
           i.2.1.all fun e => T.zipIdx.all fun p => T.zipIdx.all fun q => pairOk T.zipIdx e p q)))
 
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding
+
 section Meaning
 
 open Cslib.Complexity.Karp (edgeGraph)
@@ -1197,27 +1198,6 @@ private theorem check_sound (i : IndependentSetCubicPlanarInstance) (T : List Ro
     exact ⟨j, hj⟩
   · simpa [Graph] using hind
 
-/-- The encoding of entries with ranks at most `m` is short. -/
-private theorem length_encode_rows (m : ℕ) (T : List Row)
-    (hT : ∀ r ∈ T, r.1 ≤ m ∧ r.2.1 ≤ m ∧ r.2.2.1 ≤ m) :
-    (BitstringEncoding.bitEncode T).length ≤ T.length * (12 * m + 9) := by
-  have size {k : ℕ} (hk : k ≤ m) : (BitstringEncoding.bitEncode k).length ≤ m := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans hk
-  induction T with
-  | nil => simp [Cslib.Complexity.PolynomialEncoding.PolyRaw.encode_nil]
-  | cons r T ih =>
-    obtain ⟨h₁, h₂, h₃⟩ := hT r List.mem_cons_self
-    have h := ih fun q hq => hT q (List.mem_cons_of_mem r hq)
-    have s₁ := size h₁
-    have s₂ := size h₂
-    have s₃ := size h₃
-    simp only [Cslib.Complexity.PolynomialEncoding.PolyRaw.encode_cons,
-      Cslib.Complexity.PolynomialEncoding.PolyRaw.encode_prod,
-      Cslib.Complexity.PolynomialEncoding.PolyRaw.encode_bool, List.length_append,
-      BitstringEncoding.length_delimit, List.length_cons, List.length_nil, Nat.add_mul] at h ⊢
-    omega
-
 /-- A cubic graph has at most twice as many vertices as listed edges. -/
 private theorem card_le_two_mul (hdeg : ∀ v : Fin n, E.countP (hasEnd v) = 3) :
     n ≤ 2 * E.length := by
@@ -1233,14 +1213,14 @@ private theorem card_le_two_mul (hdeg : ∀ v : Fin n, E.countP (hasEnd v) = 3) 
   have := (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
   simpa [two_mul] using this
 
-/-- **Completeness.** A yes-instance has entries that pass the check, of size polynomial in the
-length of a bit string that decodes to the instance. -/
-private theorem check_complete (x : List Bool) (i : IndependentSetCubicPlanarInstance)
-    (hx : BitstringEncoding.bitDecode x = some i)
+open Polynomial in
+/-- **Completeness.** For a well-formed instance with an independent set of at least `K` vertices,
+there is a list of entries that passes the check and encodes in at most `L * (12 * L + 9)` bits,
+where `L` is the length of the canonical instance encoding. -/
+private theorem check_complete (i : IndependentSetCubicPlanarInstance)
     (h : WellFormed i ∧ IndependentSetCubicPlanarFeasible i) :
-    ∃ T : List Row, check i T = true ∧ (BitstringEncoding.bitEncode T).length ≤
-      (Polynomial.C 48 * Polynomial.X ^ 2 + Polynomial.C 18 * Polynomial.X : Polynomial ℕ).eval
-        x.length := by
+    ∃ T : List Row, check i T = true ∧ (bitEncode T).length ≤
+      (X * (C 12 * X + C 9) : Polynomial ℕ).eval (bitEncode i).length := by
   classical
   obtain ⟨n, E, K⟩ := i
   obtain ⟨⟨hE, hreg, hpl, hK⟩, s, hs, hind⟩ := h
@@ -1253,118 +1233,39 @@ private theorem check_complete (x : List Bool) (i : IndependentSetCubicPlanarIns
   · simpa [f, Graph] using hind
   · intro a b c hab hca hcb
     simpa only [hrank] using ht hab hca hcb
-  · have hn : n ≤ 2 * x.length := (card_le_two_mul hdeg).trans
-      (Nat.mul_le_mul_left 2
-        (Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hx))
-    have hl := length_encode_rows n (List.ofFn f) fun r hr => by
+  · have hn : n ≤ (bitEncode (n, E, K)).length := by
+      have := card_le_two_mul hdeg
+      have := PolyRaw.length_le_encode_list E
+      simp only [PolyRaw.length_encode_prod]
+      omega
+    have hrow (r : Row) (hr : r ∈ List.ofFn f) :
+        (bitEncode r).length ≤ 6 * (bitEncode n).length + 4 := by
       obtain ⟨v, rfl⟩ := (List.mem_ofFn' _ _).mp hr
-      simpa using And.intro (hle 0 v) (And.intro (hle 1 v) (hle 2 v))
-    rw [List.length_ofFn] at hl
-    have hm : n * (12 * n + 9) ≤ 2 * x.length * (12 * (2 * x.length) + 9) := by gcongr
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-      Polynomial.eval_X]
-    nlinarith
+      have hsize (j : Fin 3) : (bitEncode (t j v)).length ≤ (bitEncode n).length :=
+        PolyRaw.length_encode_nat_mono (by simpa using hle j v)
+      simp only [f, PolyRaw.length_encode_prod, PolyRaw.encode_bool, List.length_cons,
+        List.length_nil]
+      linarith only [hsize 0, hsize 1, hsize 2]
+    refine (PolyRaw.length_encode_list_le _ _ hrow).trans ?_
+    simp only [List.length_ofFn, eval_mul, eval_X, eval_add, eval_C]
+    refine Nat.mul_le_mul hn ?_
+    have : (bitEncode n).length ≤ (bitEncode (n, E, K)).length :=
+      PolyRaw.length_encode_fst_le (n, E, K)
+    omega
 
 end Meaning
 
 /-! ### The check is polynomial-time -/
 
-section PolyTime
-
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.PolyRaw
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp natLt
-
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp natEq
-
-private theorem polyAnd {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a && g a := hf.boolOp (· && ·) hg
-
-private theorem polyOr {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a || g a := hf.boolOp (· || ·) hg
-
-private theorem polyNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw fun a => !f a :=
-  hf.boolOp (fun b _ => !b) hf
-
-/-- Counting the elements of a list that pass a test is polynomial-time. -/
-private theorem polyCount {l : α → List β} {P : α → β → Bool} (hl : PolyRaw l)
-    (hP : PolyRaw fun q : α × β => P q.1 q.2) : PolyRaw fun a => (l a).countP (P a) := by
-  refine ((hl.listFlatMap (f := fun a b => if P a b then [true] else [])
-    (hP.ite (const [true]) (const []))).comp length).congr fun a => ?_
-  induction l a with
-  | nil => rfl
-  | cons b l ih => by_cases h : P a b <;> simp [h, ih]
-
-/-- Testing all elements of a list is polynomial-time: no element fails the test. -/
-private theorem polyAll {l : α → List β} {P : α → β → Bool} (hl : PolyRaw l)
-    (hP : PolyRaw fun q : α × β => P q.1 q.2) : PolyRaw fun a => (l a).all (P a) := by
-  refine (polyEq (polyCount (P := fun a b => !P a b) hl (polyNot hP)) (const 0)).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.countP_eq_zero, List.all_eq_true]
-  simp
-
-private theorem polyHasEnd {v : α → ℕ} {e : α → ℕ × ℕ} (hv : PolyRaw v) (he : PolyRaw e) :
-    PolyRaw fun a => hasEnd (v a) (e a) :=
-  polyOr (polyEq (he.comp fst) hv) (polyEq (he.comp snd) hv)
-
-private theorem polySame {e f : α → ℕ × ℕ} (he : PolyRaw e) (hf : PolyRaw f) :
-    PolyRaw fun a => same (e a) (f a) :=
-  polyAnd (polyEq (hf.comp fst) (he.comp fst)) (polyEq (hf.comp snd) (he.comp snd))
-
-private theorem polyExceeds {p q r : α → Row} (hp : PolyRaw p) (hq : PolyRaw q)
-    (hr : PolyRaw r) : PolyRaw fun a => exceeds (p a) (q a) (r a) := by
-  have above {k : Row → ℕ} (hk : PolyRaw k) :
-      PolyRaw fun a => decide (k (p a) < k (r a)) && decide (k (q a) < k (r a)) :=
-    polyAnd (polyLt (hp.comp hk) (hr.comp hk)) (polyLt (hq.comp hk) (hr.comp hk))
-  exact polyOr (above fst) (polyOr (above (snd.comp fst)) (above (snd.comp (snd.comp fst))))
-
-private theorem polyEdgeOk : PolyRaw fun q : (ℕ × List (ℕ × ℕ)) × (ℕ × ℕ) =>
-    edgeOk q.1.1 q.1.2 q.2 := by
-  have hn : PolyRaw fun q : (ℕ × List (ℕ × ℕ)) × (ℕ × ℕ) => q.1.1 := fst.comp fst
-  have hE : PolyRaw fun q : (ℕ × List (ℕ × ℕ)) × (ℕ × ℕ) => q.1.2 := fst.comp snd
-  have h₁ : PolyRaw fun q : (ℕ × List (ℕ × ℕ)) × (ℕ × ℕ) => q.2.1 := snd.comp fst
-  have h₂ : PolyRaw fun q : (ℕ × List (ℕ × ℕ)) × (ℕ × ℕ) => q.2.2 := snd.comp snd
-  exact polyAnd (polyLt (polyCount hE (polySame (fst.comp snd) snd)) (const 2))
-    (polyAnd (polyLt h₁ hn) (polyAnd (polyLt h₂ hn) (polyAnd (polyNot (polyEq h₁ h₂))
-      (polyEq (polyCount hE (polySame (fst.comp (h₂.pair h₁)) snd)) (const 0)))))
-
-private theorem polyPairOk {Z : α → List (Row × ℕ)} {e : α → ℕ × ℕ} {p q : α → Row × ℕ}
-    (hZ : PolyRaw Z) (he : PolyRaw e) (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => pairOk (Z a) (e a) (p a) (q a) := by
-  have flag : PolyRaw fun r : Row => r.2.2.2 := snd.comp (snd.comp snd)
-  exact polyOr
-    (polyNot (polyAnd (polyEq (hp.comp snd) (he.comp fst)) (polyEq (hq.comp snd) (he.comp snd))))
-    (polyAnd (polyNot (polyAnd ((hp.comp fst).comp flag) ((hq.comp fst).comp flag)))
-      (polyAll hZ (polyOr (polyHasEnd (snd.comp snd) (fst.comp he))
-        (polyExceeds (fst.comp (hp.comp fst)) (fst.comp (hq.comp fst)) (snd.comp fst)))))
-
 private theorem polyCheck :
     PolyRaw fun q : IndependentSetCubicPlanarInstance × List Row => check q.1 q.2 := by
-  let C := IndependentSetCubicPlanarInstance × List Row
-  have hn : PolyRaw fun q : C => q.1.1 := fst.comp fst
-  have hE : PolyRaw fun q : C => q.1.2.1 := fst.comp (snd.comp fst)
-  have hK : PolyRaw fun q : C => q.1.2.2 := fst.comp (snd.comp snd)
-  have hT : PolyRaw fun q : C => q.2 := snd
-  have hZ : PolyRaw fun q : C => q.2.zipIdx := snd.comp zipIdx
-  refine polyAnd (polyAll hE ((((fst.comp hn).pair (fst.comp hE)).pair snd).comp polyEdgeOk))
-    (polyAnd (polyAnd (polyEq (hT.comp length) hn)
-      (polyAnd (polyLt (const 0) hK) (polyLt hK (hn.comp succ))))
-      (polyAnd (polyAll hZ (polyEq (polyCount (fst.comp hE) (polyHasEnd (fst.comp (snd.comp snd))
-        snd)) (const 3)))
-        (polyAnd (polyLt hK ((polyCount hT (snd.comp (snd.comp (snd.comp snd)))).comp succ))
-          (polyAll hE (polyAll (fst.comp hZ) (polyAll (fst.comp (fst.comp hZ))
-            (polyPairOk (fst.comp (fst.comp (fst.comp hZ))) (fst.comp (fst.comp snd))
-              (fst.comp snd) snd)))))))
-
-end PolyTime
+  unfold check edgeOk same pairOk hasEnd exceeds
+  simp only [List.countP_eq_length_filter]
+  fun_prop
 
 /-! ### Membership in NP -/
 
-open BitstringEncoding Cslib.Complexity.PolynomialEncoding
-  Cslib.Complexity.PolynomialEncoding.FrameLoop in
+open FrameLoop in
 /-- **INDEPENDENT SET on cubic planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem independentSetCubicPlanar_mem_NP :
@@ -1384,20 +1285,10 @@ public theorem independentSetCubicPlanar_mem_NP :
   have cCert : PolyCanonical (List Row) :=
     polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
       (polyCanonical_prod polyCanonical_nat polyCanonical_bool)))
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
+  refine mem_NP_of_polyRaw cInst dInst cCert dCert
     (P := fun i => WellFormed i ∧ IndependentSetCubicPlanarFeasible i) (fun x => ?_)
-    (check := check)
-    (R := fun x w => (bitDecode (α := IndependentSetCubicPlanarInstance × List Row)
-      (delimit x ++ w)).elim false fun q => check q.1 q.2)
-    (fun {x w i T} hx hw => ?_) dInst dCert (fun hX hW => ?_) _ check_sound check_complete
-  · cases hx : bitDecode (α := IndependentSetCubicPlanarInstance) x <;>
-      simp [independentSetCubicPlanarDec, hx]
-  · have hp : bitDecode (α := IndependentSetCubicPlanarInstance × List Row) (delimit x ++ w) =
-        some (i, T) := by
-      rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-      simp [hx, hw]
-    simp only [hp, Option.elim_some]
-  · exact (polyPack hX hW).comp
-      (polyCheck.decodeElim (polyCanonical_prod cInst cCert) (polyDecodable_prod dInst dCert) false)
+    polyCheck check_sound _ check_complete
+  cases hx : bitDecode (α := IndependentSetCubicPlanarInstance) x <;>
+    simp [independentSetCubicPlanarDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetCubicPlanar
