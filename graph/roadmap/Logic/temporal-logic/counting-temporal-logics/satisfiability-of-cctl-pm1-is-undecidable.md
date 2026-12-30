@@ -4,7 +4,7 @@ Whether some Kripke structure satisfies a counting CTL formula is undecidable on
 
 **Theorem (Laroussinie, Meyer and Petonnet).** The [satisfiability problem](counting-ctl.md) for CCTL$_{\pm 1}$ is undecidable: the set of CCTL$_{\pm 1}$ formulas $\Phi$, whose constraints are single linear constraints with coefficients in $\{-1, 1\}$, such that some [Kripke structure](counting-ctl.md), finite with a total transition relation, has a state satisfying $\Phi$, is not [decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
-Here the atomic propositions are $p_0, p_1, p_2, \ldots$, indexed by the natural numbers, and formulas, which are finite, are encoded as natural numbers by a standard Gödel numbering, primitive recursive in both directions. This convention is this page's own, as the source fixes neither. The proof (Theorem 5.1 of the source) reduces from the halting problem of two-counter machines started with both counters $0$.
+Here the atomic propositions are $p_0, p_1, p_2, \ldots$, indexed by the natural numbers, and formulas, which are finite, are encoded as natural numbers by a standard Gödel numbering, primitive recursive in both directions. This convention is this page's own, as the source fixes neither. The source proposes a reduction from the halting problem of two-counter machines started with both counters $0$ (Theorem 5.1 and its proof); the proof here uses the [corrected reduction](two-counter-halting-to-cctl-satisfiability.md), whose formula adds the conjunct $q_1$ for the first instruction.
 
 ## Remarks
 
