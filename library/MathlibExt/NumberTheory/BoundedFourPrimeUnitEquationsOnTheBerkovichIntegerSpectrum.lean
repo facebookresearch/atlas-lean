@@ -612,29 +612,16 @@ private lemma locate19 : ∀ b c d, finds 19 b c d := by decide +kernel
 
 private lemma locate20 : ∀ b c d, finds 20 b c d := by decide +kernel
 
-private lemma locate (a : Fin 21) : ∀ b c d, finds a b c d := by
-  fin_cases a
-  · exact locate0
-  · exact locate1
-  · exact locate2
-  · exact locate3
-  · exact locate4
-  · exact locate5
-  · exact locate6
-  · exact locate7
-  · exact locate8
-  · exact locate9
-  · exact locate10
-  · exact locate11
-  · exact locate12
-  · exact locate13
-  · exact locate14
-  · exact locate15
-  · exact locate16
-  · exact locate17
-  · exact locate18
-  · exact locate19
-  · exact locate20
+/-- If `P` holds on the list of all indices in `Fin n`, it holds at any index `i`. -/
+private lemma ofFinRange {n : ℕ} (P : Fin n → Prop) (h : List.Forall P (List.finRange n))
+    (i : Fin n) : P i :=
+  List.forall_iff_forall_mem.mp h i (List.mem_finRange i)
+
+private lemma locate (a : Fin 21) : ∀ b c d, finds a b c d :=
+  ofFinRange (fun k => ∀ b c d, finds k b c d)
+    ⟨locate0, locate1, locate2, locate3, locate4, locate5, locate6, locate7, locate8, locate9,
+      locate10, locate11, locate12, locate13, locate14, locate15, locate16, locate17, locate18,
+      locate19, locate20⟩ a
 
 private lemma covered {n : ℕ} (hn : n ≤ H) (h : sm n) :
     (∃ k : Fin (len (mask n)), mag (mask n) k.val = n) ∧ allowed n := by
@@ -824,23 +811,10 @@ private lemma chk14x1 : ∀ i j, pairCheck 14 1 i j := by decide +kernel
 private lemma chk15x0 : ∀ i j, pairCheck 15 0 i j := by decide +kernel
 
 private lemma chk0 (l : M) : (0 &&& l.val) = 0 → ∀ i j, pairCheck 0 l i j := by
-  fin_cases l
-  · intro _; exact chk0x0
-  · intro _; exact chk0x1
-  · intro _; exact chk0x2
-  · intro _; exact chk0x3
-  · intro _; exact chk0x4
-  · intro _; exact chk0x5
-  · intro _; exact chk0x6
-  · intro _; exact chk0x7
-  · intro _; exact chk0x8
-  · intro _; exact chk0x9
-  · intro _; exact chk0x10
-  · intro _; exact chk0x11
-  · intro _; exact chk0x12
-  · intro _; exact chk0x13
-  · intro _; exact chk0x14
-  · intro _; exact chk0x15
+  intro _
+  exact ofFinRange (fun k => ∀ i j, pairCheck 0 k i j)
+    ⟨chk0x0, chk0x1, chk0x2, chk0x3, chk0x4, chk0x5, chk0x6, chk0x7, chk0x8, chk0x9, chk0x10,
+      chk0x11, chk0x12, chk0x13, chk0x14, chk0x15⟩ l
 
 private lemma chk1 (l : M) : (1 &&& l.val) = 0 → ∀ i j, pairCheck 1 l i j := by
   fin_cases l
@@ -1127,24 +1101,10 @@ private lemma chk15 (l : M) : (15 &&& l.val) = 0 → ∀ i j, pairCheck 15 l i j
   · decide +kernel
   · decide +kernel
 
-private lemma checks (m l : M) : (m.val &&& l.val) = 0 → ∀ i j, pairCheck m l i j := by
-  fin_cases m
-  · exact chk0 l
-  · exact chk1 l
-  · exact chk2 l
-  · exact chk3 l
-  · exact chk4 l
-  · exact chk5 l
-  · exact chk6 l
-  · exact chk7 l
-  · exact chk8 l
-  · exact chk9 l
-  · exact chk10 l
-  · exact chk11 l
-  · exact chk12 l
-  · exact chk13 l
-  · exact chk14 l
-  · exact chk15 l
+private lemma checks (m l : M) : (m.val &&& l.val) = 0 → ∀ i j, pairCheck m l i j :=
+  ofFinRange (fun k : M => ∀ r : M, (k.val &&& r.val) = 0 → ∀ i j, pairCheck k r i j)
+    ⟨chk0, chk1, chk2, chk3, chk4, chk5, chk6, chk7, chk8, chk9, chk10, chk11, chk12, chk13,
+      chk14, chk15⟩ m l
 
 private def boolMask (a b c d : Bool) : ℕ :=
   (if a then 1 else 0) + (if b then 2 else 0) + (if c then 4 else 0) +
@@ -1227,19 +1187,18 @@ private lemma completeR (x : ℚ) (hx : box x) : ∃ p ∈ pairs, x ∈ orb p :=
     rw [z] at sn hn cp repr; change sm m at sn; change Nat.Coprime m x.den at cp
     change (m : ℚ) / (x.den : ℚ) = x at repr
     by_cases hmn : m ≤ x.den
-    · let a := m; let b := x.den - m; have e : a + b = x.den := by dsimp [a, b]; omega
+    · let a := m; let b := x.den - m
+      have e : a + b = x.den := Nat.add_sub_of_le hmn
       have g : gap x = b := by unfold gap; rw [z]; dsimp [b]; omega
       rw [g] at sg
-      have ca : Nat.Coprime a b := by
-        apply Nat.coprime_add_self_right.mp
-        rw [Nat.add_comm b a, e]; exact cp
+      have ca : Nat.Coprime a b := (Nat.coprime_sub_self_right hmn).mpr cp
       apply allPair a b ca (e ▸ hd) sn sg (e ▸ sd); rw [← repr, ← e]; simp [orb, a]
-    · let a := x.den; let b := m - x.den; have e : a + b = m := by dsimp [a, b]; omega
+    · let a := x.den; let b := m - x.den
+      have hle := le_of_not_ge hmn
+      have e : a + b = m := Nat.add_sub_of_le hle
       have g : gap x = b := by unfold gap; rw [z]; dsimp [b]; omega
       rw [g] at sg
-      have ca : Nat.Coprime a b := by
-        apply Nat.coprime_add_self_right.mp
-        rw [Nat.add_comm b a, e]; exact cp.symm
+      have ca : Nat.Coprime a b := (Nat.coprime_sub_self_right hle).mpr cp.symm
       apply allPair a b ca (e ▸ hn) sd sg (e ▸ sn); rw [← repr, ← e]; simp [orb, a]
 
 private def witness (n : ℕ) : Prop :=
@@ -1422,70 +1381,15 @@ private lemma part61 : shape (points 61) := by decide +kernel
 private lemma part62 : shape (points 62) := by decide +kernel
 
 private lemma shapes (p : ℕ × ℕ) (h : p ∈ pairs) : shape p := by
-  rw [points_eq] at h; obtain ⟨i, _, rfl⟩ := mem_image.mp h; fin_cases i
-  · exact part0
-  · exact part1
-  · exact part2
-  · exact part3
-  · exact part4
-  · exact part5
-  · exact part6
-  · exact part7
-  · exact part8
-  · exact part9
-  · exact part10
-  · exact part11
-  · exact part12
-  · exact part13
-  · exact part14
-  · exact part15
-  · exact part16
-  · exact part17
-  · exact part18
-  · exact part19
-  · exact part20
-  · exact part21
-  · exact part22
-  · exact part23
-  · exact part24
-  · exact part25
-  · exact part26
-  · exact part27
-  · exact part28
-  · exact part29
-  · exact part30
-  · exact part31
-  · exact part32
-  · exact part33
-  · exact part34
-  · exact part35
-  · exact part36
-  · exact part37
-  · exact part38
-  · exact part39
-  · exact part40
-  · exact part41
-  · exact part42
-  · exact part43
-  · exact part44
-  · exact part45
-  · exact part46
-  · exact part47
-  · exact part48
-  · exact part49
-  · exact part50
-  · exact part51
-  · exact part52
-  · exact part53
-  · exact part54
-  · exact part55
-  · exact part56
-  · exact part57
-  · exact part58
-  · exact part59
-  · exact part60
-  · exact part61
-  · exact part62
+  rw [points_eq] at h
+  obtain ⟨i, _, rfl⟩ := mem_image.mp h
+  exact ofFinRange (fun k => shape (points k))
+    ⟨part0, part1, part2, part3, part4, part5, part6, part7, part8, part9, part10, part11,
+      part12, part13, part14, part15, part16, part17, part18, part19, part20, part21, part22,
+      part23, part24, part25, part26, part27, part28, part29, part30, part31, part32, part33,
+      part34, part35, part36, part37, part38, part39, part40, part41, part42, part43, part44,
+      part45, part46, part47, part48, part49, part50, part51, part52, part53, part54, part55,
+      part56, part57, part58, part59, part60, part61, part62⟩ i
 
 private lemma allBe (x : ℚ) : x ∈ allR ↔ box x := by
   rw [memAll]
