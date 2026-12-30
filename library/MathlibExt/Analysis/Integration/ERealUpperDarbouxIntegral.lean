@@ -41,8 +41,7 @@ real function; no comparison between the two is proved here.
 
 ## References
 
-* [J. Lebl, *Guide to Cultivating Complex Analysis* (§7.4.1) (not read;
-  unverified)][lebl2026gcca]
+* [J. Lebl, *Guide to Cultivating Complex Analysis* (§7.4.1)][lebl2026gcca]
 -/
 
 open MeasureTheory Set
@@ -76,7 +75,7 @@ infimum is over the empty set and equals $\infty$; for $a > b$ there are no step
 the value is $\infty$; for $a = b$ the value is $0$ if $v(a) < \infty$ and $\infty$ otherwise.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis* (§7.4.1, paragraph following
-Theorem 7.4.3, p. 189) (not read; unverified)][lebl2026gcca]. -/
+Theorem 7.4.3, p. 189)][lebl2026gcca]. -/
 noncomputable def erealUpperDarbouxIntegral (v : ℝ → EReal) (a b : ℝ) : EReal :=
   ⨅ (s : ℝ → ℝ)
     (_ : ∃ P : Partition a b, ∀ k : Fin P.n, ∃ c : ℝ,
