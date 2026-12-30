@@ -6,6 +6,7 @@ Follow two threads. Curvature and matter are related by the field equation; its 
 - [Scalar curvature of a spacetime](spacetime-scalar-curvature.md)
 - [Einstein tensor of a Lorentzian metric](einstein-tensor.md)
 - [Einstein field equation with matter and cosmological constant](einstein-equation-with-matter.md)
+- [The connection on covariant tensors determined by evaluation](connection-on-covariant-tensors-by-evaluation.md)
 - [Covariant derivative of a covariant tensor field](covariant-derivative-on-lower-indices.md)
 - [Lowering the output index commutes with the Levi-Civita derivative](lowering-the-output-index.md)
 - [Covariant differentiation commutes with metric contraction](differentiating-a-metric-contraction.md)
