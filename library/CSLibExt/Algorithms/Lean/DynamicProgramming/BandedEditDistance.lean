@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.AlignmentBridges
+import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Bounds
 
 /-!
 # Banded unit-cost edit distance
@@ -56,51 +57,14 @@ namespace BandedEditDistance
 
 /-! ### Facts about the unit-cost edit distance -/
 
--- Running an edit script changes the length by at most its cost.
-private theorem length_le_cost_add [BEq α] :
-    ∀ (σ : EditScript α) (x y : List α), σ.apply? x = some y →
-      x.length ≤ σ.cost + y.length ∧ y.length ≤ σ.cost + x.length
-  | [], [], y, h => by
-    simp only [EditScript.apply?, Option.some.injEq] at h
-    subst h
-    simp
-  | [], _ :: _, _, h => by simp [EditScript.apply?] at h
-  | .keep v :: σ, a :: x, y, h => by
-    simp only [EditScript.apply?] at h
-    split_ifs at h
-    obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-    have := length_le_cost_add σ x y' hy'
-    simp only [EditScript.cost, EditStep.cost, List.length_cons]
-    omega
-  | .keep _ :: _, [], _, h => by simp [EditScript.apply?] at h
-  | .delete v :: σ, a :: x, y, h => by
-    simp only [EditScript.apply?] at h
-    split_ifs at h
-    have := length_le_cost_add σ x y h
-    simp only [EditScript.cost, EditStep.cost, List.length_cons]
-    omega
-  | .delete _ :: _, [], _, h => by simp [EditScript.apply?] at h
-  | .insert v :: σ, x, y, h => by
-    simp only [EditScript.apply?] at h
-    obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-    have := length_le_cost_add σ x y' hy'
-    simp only [EditScript.cost, EditStep.cost, List.length_cons]
-    omega
-  | .substitute v v' :: σ, a :: x, y, h => by
-    simp only [EditScript.apply?] at h
-    split_ifs at h
-    obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-    have := length_le_cost_add σ x y' hy'
-    simp only [EditScript.cost, EditStep.cost, List.length_cons]
-    omega
-  | .substitute _ _ :: _, [], _, h => by simp [EditScript.apply?] at h
-
 -- The edit distance is at least the difference of the lengths.
 private theorem length_le_editDistance_add [BEq α] [LawfulBEq α] (x y : List α) :
     x.length ≤ (editDistance x y).ret.distance + y.length ∧
       y.length ≤ (editDistance x y).ret.distance + x.length := by
-  have := length_le_cost_add _ x y (editDistance_script_applies x y)
-  rwa [editDistance_script_cost] at this
+  have h₁ := length_le_length_add_editDistance x y
+  have h₂ := length_le_length_add_editDistance y x
+  rw [editDistance_comm] at h₂
+  omega
 
 -- The end-peeling recurrence of the edit distance.
 private theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :

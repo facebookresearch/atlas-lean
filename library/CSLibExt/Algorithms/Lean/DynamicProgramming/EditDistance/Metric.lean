@@ -61,6 +61,12 @@ private inductive Execution {α : Type u} : EditScript α → List α → List �
   | substitute (a b : α) {s : EditScript α} {x y : List α} :
       Execution s x y → Execution (.substitute a b :: s) (a :: x) (b :: y)
 
+-- `grind` extends an execution by one step when the longer lists already occur in its goal.
+local grind_pattern Execution.keep => Execution s x y, a :: x, a :: y
+local grind_pattern Execution.delete => Execution s x y, a :: x
+local grind_pattern Execution.insert => Execution s x y, a :: y
+local grind_pattern Execution.substitute => Execution s x y, a :: x, b :: y
+
 private theorem Execution.transforms {α : Type u} [BEq α] [LawfulBEq α]
     {s : EditScript α} {x y : List α} (h : Execution s x y) : s.Transforms x y := by
   induction h <;> simp_all [EditScript.Transforms, EditScript.apply?]
@@ -68,172 +74,41 @@ private theorem Execution.transforms {α : Type u} [BEq α] [LawfulBEq α]
 private theorem Execution.of_transforms {α : Type u} [BEq α] [LawfulBEq α]
     {s : EditScript α} {x y : List α} (h : s.Transforms x y) : Execution s x y := by
   unfold EditScript.Transforms at h
-  induction s generalizing x y with
-  | nil =>
-      cases x with
-      | nil =>
-          simp only [EditScript.apply?, Option.some.injEq] at h
-          subst y
-          exact .nil
-      | cons a x => simp [EditScript.apply?] at h
-  | cons step s ih =>
-      cases step with
-      | keep a =>
-          cases x with
-          | nil => simp [EditScript.apply?] at h
-          | cons b x =>
-              simp only [EditScript.apply?, beq_iff_eq] at h
-              split at h
-              next hab =>
-                have hab' : a = b := beq_iff_eq.mp hab
-                subst b
-                cases he : EditScript.apply? s x with
-                | none => simp [he] at h
-                | some z =>
-                    simp only [he, Option.map_some, Option.some.injEq] at h
-                    subst y
-                    exact .keep a (ih he)
-              next => simp at h
-      | delete a =>
-          cases x with
-          | nil => simp [EditScript.apply?] at h
-          | cons b x =>
-              simp only [EditScript.apply?, beq_iff_eq] at h
-              split at h
-              next hab =>
-                have hab' : a = b := beq_iff_eq.mp hab
-                subst b
-                exact .delete a (ih h)
-              next => simp at h
-      | insert a =>
-          simp only [EditScript.apply?] at h
-          cases he : EditScript.apply? s x with
-          | none => simp [he] at h
-          | some z =>
-              simp only [he, Option.map_some, Option.some.injEq] at h
-              subst y
-              exact .insert a (ih he)
-      | substitute a b =>
-          cases x with
-          | nil => simp [EditScript.apply?] at h
-          | cons c x =>
-              simp only [EditScript.apply?, beq_iff_eq] at h
-              split at h
-              next hac =>
-                have hac' : a = c := beq_iff_eq.mp hac
-                subst c
-                cases he : EditScript.apply? s x with
-                | none => simp [he] at h
-                | some z =>
-                    simp only [he, Option.map_some, Option.some.injEq] at h
-                    subst y
-                    exact .substitute a b (ih he)
-              next => simp at h
+  fun_induction EditScript.apply? s x generalizing y <;>
+    grind [Execution.nil, Option.map_eq_some_iff]
 
-/-- Every script has an inverse of the same cost (swap insertions and deletions, reverse
-substitutions). -/
-theorem EditScript.exists_inverse [BEq α] [LawfulBEq α] {script : EditScript α}
-    {source target : List α} (h : script.Transforms source target) :
-    ∃ inverse : EditScript α, inverse.Transforms target source ∧
-      inverse.cost = script.cost := by
-  have he := Execution.of_transforms h
-  clear h
-  induction he with
-  | nil => exact ⟨[], Execution.nil.transforms, rfl⟩
-  | keep a he ih =>
-      obtain ⟨s, hs, hc⟩ := ih
-      exact ⟨.keep a :: s, (Execution.keep a (Execution.of_transforms hs)).transforms,
-        by simpa [EditScript.cost, EditStep.cost] using hc⟩
-  | delete a he ih =>
-      obtain ⟨s, hs, hc⟩ := ih
-      exact ⟨.insert a :: s, (Execution.insert a (Execution.of_transforms hs)).transforms,
-        by simp [EditScript.cost, EditStep.cost, hc]⟩
-  | insert a he ih =>
-      obtain ⟨s, hs, hc⟩ := ih
-      exact ⟨.delete a :: s, (Execution.delete a (Execution.of_transforms hs)).transforms,
-        by simp [EditScript.cost, EditStep.cost, hc]⟩
-  | substitute a b he ih =>
-      obtain ⟨s, hs, hc⟩ := ih
-      exact ⟨.substitute b a :: s,
-        (Execution.substitute b a (Execution.of_transforms hs)).transforms,
-        by simp [EditScript.cost, EditStep.cost, hc]⟩
+private theorem Execution.inverse {α : Type u} {s : EditScript α} {x y : List α}
+    (h : Execution s x y) : ∃ t : EditScript α, Execution t y x ∧ t.cost = s.cost := by
+  induction h <;> grind [Execution.nil, EditScript.cost, EditStep.cost]
 
 private theorem Execution.compose {α : Type u} {first second : EditScript α}
     {source middle target : List α} (h₁ : Execution first source middle)
     (h₂ : Execution second middle target) :
     ∃ composed : EditScript α, Execution composed source target ∧
       composed.cost ≤ first.cost + second.cost := by
-  cases h₁ with
+  induction h₁ generalizing second target with
   | nil => exact ⟨second, h₂, by simp [EditScript.cost]⟩
-  | delete a h₁ =>
-      obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-      exact ⟨.delete a :: s, .delete a hs,
-        by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-  | keep a h₁ =>
-      cases h₂ with
-      | keep _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.keep a :: s, .keep a hs,
-            by simpa [EditScript.cost, EditStep.cost] using hc⟩
-      | delete _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.delete a :: s, .delete a hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | insert b h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose (.keep a h₁) h₂
-          exact ⟨.insert b :: s, .insert b hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | substitute _ b h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.substitute a b :: s, .substitute a b hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-  | insert a h₁ =>
-      cases h₂ with
-      | keep _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.insert a :: s, .insert a hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | delete _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨s, hs, by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | insert b h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose (.insert a h₁) h₂
-          exact ⟨.insert b :: s, .insert b hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | substitute _ b h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.insert b :: s, .insert b hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-  | substitute a b h₁ =>
-      cases h₂ with
-      | keep _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.substitute a b :: s, .substitute a b hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | delete _ h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.delete a :: s, .delete a hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | insert c h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose (.substitute a b h₁) h₂
-          exact ⟨.insert c :: s, .insert c hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-      | substitute _ c h₂ =>
-          obtain ⟨s, hs, hc⟩ := Execution.compose h₁ h₂
-          exact ⟨.substitute a c :: s, .substitute a c hs,
-            by simp only [EditScript.cost, EditStep.cost] at *; omega⟩
-termination_by first.length + second.length
-decreasing_by all_goals simp_all only [List.length_cons]; omega
+  | delete => grind [EditScript.cost, EditStep.cost]
+  | _ =>
+    generalize hm : List.cons _ _ = middle at h₂
+    induction h₂ <;> grind [EditScript.cost, EditStep.cost]
+
+/-- Every script has an inverse of the same cost (swap insertions and deletions, reverse
+substitutions). -/
+theorem EditScript.exists_inverse [BEq α] [LawfulBEq α] {script : EditScript α}
+    {source target : List α} (h : script.Transforms source target) :
+    ∃ inverse : EditScript α, inverse.Transforms target source ∧
+      inverse.cost = script.cost :=
+  (Execution.of_transforms h).inverse.imp fun _ h => ⟨h.1.transforms, h.2⟩
 
 /-- Two scripts compose into one whose cost is at most the sum of their costs. -/
 theorem EditScript.exists_compose [BEq α] [LawfulBEq α] {first second : EditScript α}
     {source middle target : List α} (h₁ : first.Transforms source middle)
     (h₂ : second.Transforms middle target) :
     ∃ composed : EditScript α, composed.Transforms source target ∧
-      composed.cost ≤ first.cost + second.cost := by
-  obtain ⟨composed, h, hc⟩ :=
-    Execution.compose (Execution.of_transforms h₁) (Execution.of_transforms h₂)
-  exact ⟨composed, h.transforms, hc⟩
+      composed.cost ≤ first.cost + second.cost :=
+  ((Execution.of_transforms h₁).compose (Execution.of_transforms h₂)).imp
+    fun _ h => ⟨h.1.transforms, h.2⟩
 
 
 private theorem editDistance_le_comm [BEq α] [LawfulBEq α] (x y : List α) :

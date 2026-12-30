@@ -61,56 +61,14 @@ private def columnEditSteps [BEq α] : Option α × Option α → EditScript α
   | (none, some b) => [.insert b]
   | (none, none) => []
 
-/-- Prepending a non-empty column to a valid alignment gives a valid alignment. -/
-private theorem isAlignment_cons {A : Alignment α} {xs ys : List α}
-    (c : Option α × Option α) (hc : c ≠ (none, none)) (h : IsAlignment A xs ys) :
-    IsAlignment (c :: A) (c.1.toList ++ xs) (c.2.toList ++ ys) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro d hd
-    rcases List.mem_cons.mp hd with rfl | hd
-    exacts [hc, h.1 d hd]
-  · rcases c with ⟨_ | a, _ | b⟩ <;> simp [h.2.1]
-  · rcases c with ⟨_ | a, _ | b⟩ <;> simp [h.2.2]
-
 /-- For a lawful `BEq`, an edit script that transforms `source` into `target` records, one column
 per step, a valid alignment of `source` and `target`. -/
-private theorem isAlignment_map_editStepColumn [BEq α] [LawfulBEq α] :
-    ∀ (script : EditScript α) (source target : List α), script.Transforms source target →
-      IsAlignment (script.map editStepColumn) source target
-  | [], [], target, h => by
-      have ht : target = [] := by
-        simpa [EditScript.Transforms, EditScript.apply?] using h.symm
-      subst ht
-      exact ⟨by simp, rfl, rfl⟩
-  | [], _ :: _, _, h => by simp [EditScript.Transforms, EditScript.apply?] at h
-  | .keep _ :: _, [], _, h => by simp [EditScript.Transforms, EditScript.apply?] at h
-  | .keep value :: script, source :: rest, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?] at h
-      split_ifs at h with hv
-      obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
-      obtain rfl : value = source := by simpa using hv
-      simpa [editStepColumn] using isAlignment_cons (some value, some value) (by simp)
-        (isAlignment_map_editStepColumn script rest t ht)
-  | .delete _ :: _, [], _, h => by simp [EditScript.Transforms, EditScript.apply?] at h
-  | .delete value :: script, source :: rest, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?] at h
-      split_ifs at h with hv
-      obtain rfl : value = source := by simpa using hv
-      simpa [editStepColumn] using isAlignment_cons (some value, none) (by simp)
-        (isAlignment_map_editStepColumn script rest target h)
-  | .insert value :: script, source, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?] at h
-      obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
-      simpa [editStepColumn] using isAlignment_cons (none, some value) (by simp)
-        (isAlignment_map_editStepColumn script source t ht)
-  | .substitute _ _ :: _, [], _, h => by simp [EditScript.Transforms, EditScript.apply?] at h
-  | .substitute value replacement :: script, source :: rest, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?] at h
-      split_ifs at h with hv
-      obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
-      obtain rfl : value = source := by simpa using hv
-      simpa [editStepColumn] using isAlignment_cons (some value, some replacement) (by simp)
-        (isAlignment_map_editStepColumn script rest t ht)
+private theorem isAlignment_map_editStepColumn [BEq α] [LawfulBEq α] {script : EditScript α}
+    {source target : List α} (h : script.Transforms source target) :
+    IsAlignment (script.map editStepColumn) source target := by
+  unfold EditScript.Transforms at h
+  fun_induction EditScript.apply? script source generalizing target <;>
+    grind [IsAlignment, editStepColumn, Option.map_eq_some_iff]
 
 /-- For a lawful `BEq`, the alignment recorded by an edit script scores at least minus the
 script's unit cost. -/
@@ -121,45 +79,18 @@ private theorem neg_cost_le_alignmentScore_map_editStepColumn [BEq α] [LawfulBE
   induction script with
   | nil => simp [EditScript.cost, alignmentScore]
   | cons step script ih =>
-      simp only [alignmentScore, List.map_cons, List.sum_cons] at ih ⊢
-      cases step with
-      | keep value =>
-          simp only [editStepColumn, columnScore, EditScript.cost, EditStep.cost, beq_self_eq_true,
-            reduceIte]
-          push_cast
-          linarith
-      | delete value =>
-          simp only [editStepColumn, columnScore, EditScript.cost, EditStep.cost]
-          push_cast
-          linarith
-      | insert value =>
-          simp only [editStepColumn, columnScore, EditScript.cost, EditStep.cost]
-          push_cast
-          linarith
-      | substitute source target =>
-          simp only [editStepColumn, columnScore, EditScript.cost, EditStep.cost]
-          push_cast
-          split_ifs <;> linarith
+      cases step <;>
+        grind [alignmentScore, columnScore, editStepColumn, EditScript.cost, EditStep.cost]
 
 /-- For a lawful `BEq`, the edit script read off an alignment transforms its first row into its
 second row. -/
-private theorem apply?_flatMap_columnEditSteps [BEq α] [LawfulBEq α] :
-    ∀ A : Alignment α,
-      EditScript.apply? (A.flatMap columnEditSteps) (A.filterMap Prod.fst) =
-        some (A.filterMap Prod.snd)
-  | [] => rfl
-  | (some a, some b) :: A => by
-      have ih := apply?_flatMap_columnEditSteps A
-      by_cases hab : a = b
-      · subst hab
-        simp [columnEditSteps, EditScript.apply?, ih]
-      · simp [columnEditSteps, EditScript.apply?, ih, hab]
-  | (some a, none) :: A => by
-      simp [columnEditSteps, EditScript.apply?, apply?_flatMap_columnEditSteps A]
-  | (none, some b) :: A => by
-      simp [columnEditSteps, EditScript.apply?, apply?_flatMap_columnEditSteps A]
-  | (none, none) :: A => by
-      simpa [columnEditSteps] using apply?_flatMap_columnEditSteps A
+private theorem apply?_flatMap_columnEditSteps [BEq α] [LawfulBEq α] (A : Alignment α) :
+    EditScript.apply? (A.flatMap columnEditSteps) (A.filterMap Prod.fst) =
+      some (A.filterMap Prod.snd) := by
+  induction A with
+  | nil => rfl
+  | cons c A ih =>
+      rcases c with ⟨_ | a, _ | b⟩ <;> grind [columnEditSteps, EditScript.apply?]
 
 /-- The edit script read off an alignment costs exactly minus the alignment's score. -/
 private theorem cost_flatMap_columnEditSteps [BEq α] (A : Alignment α) :
@@ -168,20 +99,8 @@ private theorem cost_flatMap_columnEditSteps [BEq α] (A : Alignment α) :
   induction A with
   | nil => rfl
   | cons c A ih =>
-      simp only [alignmentScore, List.map_cons, List.sum_cons] at ih ⊢
-      rcases c with ⟨_ | a, _ | b⟩
-      · simpa [columnEditSteps, columnScore] using ih
-      · simp only [columnEditSteps, columnScore, List.flatMap_cons, List.singleton_append,
-          EditScript.cost, EditStep.cost]
-        push_cast
-        linarith
-      · simp only [columnEditSteps, columnScore, List.flatMap_cons, List.singleton_append,
-          EditScript.cost, EditStep.cost]
-        push_cast
-        linarith
-      · simp only [columnEditSteps, columnScore, List.flatMap_cons, List.singleton_append,
-          EditScript.cost]
-        split_ifs <;> simp only [EditStep.cost] <;> push_cast <;> linarith
+      rcases c with ⟨_ | a, _ | b⟩ <;>
+        grind [alignmentScore, columnScore, columnEditSteps, EditScript.cost, EditStep.cost]
 
 /-- **Unit-cost edit distance is a Needleman–Wunsch instance.** For a lawful `BEq`, the distance
 computed by the tabulated `editDistance` is minus the optimal global alignment score with
@@ -198,8 +117,7 @@ theorem editDistance_distance_eq_neg_nwScore [BEq α] [LawfulBEq α] (source tar
     have hmin := editDistance_minimal source target _ happly
     rw [← hscore, ← cost_flatMap_columnEditSteps A]
     exact_mod_cast hmin
-  · have hA := isAlignment_map_editStepColumn _ source target
-      (editDistance_script_applies source target)
+  · have hA := isAlignment_map_editStepColumn (editDistance_script_applies source target)
     have hle := alignmentScore_le_nwScore (fun a b => if a == b then 0 else -1) (-1) source
       target _ hA
     have hcost := neg_cost_le_alignmentScore_map_editStepColumn
