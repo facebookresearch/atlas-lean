@@ -706,6 +706,74 @@ lemma realizedFacePair_lift {n : ℕ} (i₀ j₀ : Fin (n + 1)) (h_lt : i₀ < j
           SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {j₀}ᶜ).ι q₀ := hr.trans h_eq
       exact ⟨r, hr₁, hr₂⟩
 
+/-- Every point of the realized boundary of `Δ[n]` is the image of a point of the realized face
+`{i}ᶜ` for some vertex `i`. -/
+private lemma exists_toTop_map_faceι_eq (n : ℕ)
+    (x : SSet.toTop.obj (SSet.boundary.{u} n : SSet.{u})) :
+    ∃ (i : Fin (n + 1)) (p : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {i}ᶜ : SSet.{u})),
+      SSet.toTop.map (faceι i) p = x := by
+  let c := SSet.toTop.{u}.mapCocone
+    ((multicoequalizerDiagram n).multicofork.toLinearOrder.map Subcomplex.toSSetFunctor)
+  obtain ⟨j, z, hz⟩ := Types.jointly_surjective_of_isColimit
+    (isColimitOfPreserves (forget TopCat) (isColimitToTop' n)) x
+  cases j with
+  | right i => exact ⟨i, z, hz⟩
+  | left p =>
+    exact ⟨p.1.1, _, (ConcreteCategory.congr_hom (c.w (WalkingMultispan.Hom.fst p)) z).trans hz⟩
+
+/-- For subcomplexes `A ≤ B` of `Δ[n]`, the realized inclusion of `A` in `B` followed by that of
+`B` in `Δ[n]` is the realized inclusion of `A` in `Δ[n]`. -/
+private lemma toTop_map_homOfLE_comp_ι {n : ℕ} {A B : (Δ[n] : SSet.{u}).Subcomplex} (h : A ≤ B) :
+    SSet.toTop.map (Subcomplex.homOfLE h) ≫ SSet.toTop.map B.ι = SSet.toTop.map A.ι := by
+  rw [← Functor.map_comp, Subcomplex.homOfLE_ι]
+
+/-- Let `A` be a subcomplex of the face `{i}ᶜ` of `Δ[n]`. If a point `r` of the realization of `A`
+and a point `p` of the realized face have the same image in the realization of `Δ[n]`, then they
+have the same image in the realized boundary of `Δ[n]`. -/
+private lemma toTop_map_homOfLE_eq_faceι {n : ℕ} (i : Fin (n + 1))
+    {A : (Δ[n] : SSet.{u}).Subcomplex} (h : A ≤ SSet.stdSimplex.face (n := n) {i}ᶜ)
+    (r : SSet.toTop.obj (A : SSet.{u}))
+    (p : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {i}ᶜ : SSet.{u}))
+    (hrp : SSet.toTop.map A.ι r = SSet.toTop.map (SSet.stdSimplex.face (n := n) {i}ᶜ).ι p) :
+    SSet.toTop.map (Subcomplex.homOfLE (h.trans (face_singleton_compl_le_boundary i))) r =
+      SSet.toTop.map (faceι i) p := by
+  have hp : SSet.toTop.map (Subcomplex.homOfLE h) r = p :=
+    (isClosedEmbedding_realizedFaceInclusion n i).injective
+      ((ConcreteCategory.congr_hom (toTop_map_homOfLE_comp_ι h) r).trans hrp)
+  exact (ConcreteCategory.congr_hom (SSet.toTop.map_comp (Subcomplex.homOfLE h) (faceι i)) r).trans
+    (congrArg (SSet.toTop.map (faceι i)) hp)
+
+/-- If points of the realized faces `{i}ᶜ` and `{j}ᶜ` of `Δ[n]`, with `i < j`, have the same image
+in the realization of `Δ[n]`, then they have the same image in the realized boundary of
+`Δ[n]`. -/
+private lemma toTop_map_faceι_eq_of_lt {n : ℕ} (i j : Fin (n + 1)) (hij : i < j)
+    (p : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {i}ᶜ : SSet.{u}))
+    (q : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {j}ᶜ : SSet.{u}))
+    (hpq : SSet.toTop.map (SSet.stdSimplex.face (n := n) {i}ᶜ).ι p =
+      SSet.toTop.map (SSet.stdSimplex.face (n := n) {j}ᶜ).ι q) :
+    SSet.toTop.map (faceι i) p = SSet.toTop.map (faceι j) q := by
+  obtain ⟨r, hi, hj⟩ := realizedFacePair_lift i j hij p q hpq
+  rw [← toTop_map_homOfLE_eq_faceι i (by simp [SSet.stdSimplex.face_le_face_iff]) r p hi,
+    toTop_map_homOfLE_eq_faceι j (by simp [SSet.stdSimplex.face_le_face_iff]) r q hj]
+
+/-- Every leg of the realized boundary multicoequalizer cocone, followed by the realized inclusion
+of the boundary in `Δ[n]`, is a closed embedding. -/
+private lemma isClosedEmbedding_toTop_mapCocone_ι_comp (n : ℕ)
+    (j : WalkingMultispan (MultispanShape.ofLinearOrder (Fin (n + 1)))) :
+    Topology.IsClosedEmbedding
+      ((SSet.toTop.{u}.mapCocone
+        ((multicoequalizerDiagram n).multicofork.toLinearOrder.map
+          Subcomplex.toSSetFunctor)).ι.app j ≫ SSet.toTop.map (SSet.boundary.{u} n).ι) := by
+  cases j with
+  | right i =>
+    exact (toTop_map_homOfLE_comp_ι (face_singleton_compl_le_boundary i)).symm ▸
+      isClosedEmbedding_realizedFaceInclusion n i
+  | left p =>
+    have h : SSet.stdSimplex.face (n := n) {p.1.1, p.1.2}ᶜ ≤ SSet.boundary n :=
+      le_trans (by simp [SSet.stdSimplex.face_le_face_iff])
+        (face_singleton_compl_le_boundary p.1.1)
+    exact (toTop_map_homOfLE_comp_ι h).symm ▸ isClosedEmbedding_realizedFacePair n p.1.1 p.1.2 p.2
+
 /-- Primary realized-boundary statement: `|∂Δ[n]| → |Δ[n]|` is a closed T1-embedding.
 
 Finite-face gluing via the multicoequalizer `multicoequalizerDiagram n`
@@ -719,579 +787,27 @@ The topological finite gluing of closed subspaces is the generic
 `Convexity.StdSimplex ℝ (Fin (n+1))` then strengthens the complement to relative T1. -/
 theorem closedT1Embeddings_toTop_map_ι (n : ℕ) :
     TopCat.closedT1Embeddings (SSet.toTop.{u}.map (SSet.boundary.{u} n).ι) := by
-  classical
-  let S := MultispanShape.ofLinearOrder (Fin (n + 1))
-  let DI : MultispanIndex S SSet.{u} :=
-    ((multicoequalizerDiagram (n := n)).multispanIndex.toLinearOrder.map Subcomplex.toSSetFunctor)
-  let D : Cocone DI.multispan :=
-    (multicoequalizerDiagram (n := n)).multicofork.toLinearOrder.map Subcomplex.toSSetFunctor
-  let c : Cocone (DI.multispan ⋙ SSet.toTop.{u}) := SSet.toTop.mapCocone D
-  have hc : IsColimit c := isColimitToTop' (n := n)
-  have hcType : IsColimit ((forget TopCat).mapCocone c) :=
-    isColimitOfPreserves (forget TopCat) hc
   have hinj : Function.Injective (SSet.toTop.{u}.map (SSet.boundary.{u} n).ι) := by
     intro x y h
-    have hx : ∃ (i₀ : Fin (n + 1))
-        (p₀ : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {i₀}ᶜ : SSet.{u})),
-        c.ι.app (WalkingMultispan.right (i₀ : S.R)) p₀ = x := by
-      obtain ⟨j, z, hz⟩ := Types.jointly_surjective_of_isColimit hcType x
-      cases j with
-      | right i =>
-        exact ⟨(i : Fin (n + 1)), z, hz⟩
-      | left p =>
-        let i : Fin (n + 1) := p.1.1
-        let j : Fin (n + 1) := p.1.2
-        have h_p_fst : (S.fst p : Fin (n + 1)) = i := rfl
-        have h_p_snd : (S.snd p : Fin (n + 1)) = j := rfl
-        have hLE :
-            SSet.stdSimplex.face (n := n) ({i,
-            j}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-            n) ({i}ᶜ : Finset (Fin (n + 1))) := by
-          rw [SSet.stdSimplex.face_le_face_iff]
-          simp
-        have hOrigLE :
-            SSet.stdSimplex.face (n := n) ({i,
-            j}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-            n) ({i}ᶜ : Finset (Fin (n + 1))) := hLE
-        have hDI_fst : DI.fst p = SSet.Subcomplex.homOfLE hLE := by
-          dsimp [DI, S, MultispanShape.ofLinearOrder]
-          change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-          congr 1
-        have hFst_eq :
-            (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.fst p) =
-            SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-          change SSet.toTop.map (DI.fst p) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-          rw [hDI_fst]
-          rfl
-        have hW : c.ι.app (WalkingMultispan.left p) z =
-            c.ι.app (WalkingMultispan.right (S.fst p)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) z) := by
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p)) = c.ι.app (WalkingMultispan.left p) := by
-            rw [← hFst_eq]
-            exact c.w (WalkingMultispan.Hom.fst p)
-          have hEq_congr : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p))) z =
-              c.ι.app (WalkingMultispan.left p) z :=
-            ConcreteCategory.congr_hom hEq z
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p))) z =
-              c.ι.app (WalkingMultispan.right (S.fst p)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) z) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.fst p))) z
-          exact hEq_congr.symm.trans hcomp
-        exact ⟨S.fst p, SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) z, by
-          simpa using hW.symm.trans hz⟩
-    have hy : ∃ (j₀ : Fin (n + 1))
-        (q₀ : SSet.toTop.obj (SSet.stdSimplex.face (n := n) {j₀}ᶜ : SSet.{u})),
-        c.ι.app (WalkingMultispan.right j₀) q₀ = y := by
-      obtain ⟨j, z, hz⟩ := Types.jointly_surjective_of_isColimit hcType y
-      cases j with
-      | right i => exact ⟨(i : Fin (n+1)), z, hz⟩
-      | left p =>
-        let i : Fin (n + 1) := p.1.1
-        let j : Fin (n + 1) := p.1.2
-        have h_p_fst : (S.fst p : Fin (n + 1)) = i := rfl
-        have h_p_snd : (S.snd p : Fin (n + 1)) = j := rfl
-        have hLE :
-            SSet.stdSimplex.face (n := n) ({i,
-            j}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-            n) ({i}ᶜ : Finset (Fin (n + 1))) := by
-          rw [SSet.stdSimplex.face_le_face_iff]
-          simp
-        have hOrigLE :
-            SSet.stdSimplex.face (n := n) ({i,
-            j}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-            n) ({i}ᶜ : Finset (Fin (n + 1))) := hLE
-        have hDI_fst : DI.fst p = SSet.Subcomplex.homOfLE hLE := by
-          dsimp [DI, S, MultispanShape.ofLinearOrder]
-          change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-          congr 1
-        have hFst_eq :
-            (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.fst p) =
-            SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-          change SSet.toTop.map (DI.fst p) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-          rw [hDI_fst]
-          rfl
-        have hW : c.ι.app (WalkingMultispan.left p) z =
-            c.ι.app (WalkingMultispan.right (S.fst p)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) z) := by
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p)) = c.ι.app (WalkingMultispan.left p) := by
-            rw [← hFst_eq]
-            exact c.w (WalkingMultispan.Hom.fst p)
-          have hEq_congr : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p))) z =
-              c.ι.app (WalkingMultispan.left p) z :=
-            ConcreteCategory.congr_hom hEq z
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst p))) z =
-              c.ι.app (WalkingMultispan.right (S.fst p)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) z) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.fst p))) z
-          exact hEq_congr.symm.trans hcomp
-        exact ⟨S.fst p, SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) z, by
-          simpa using hW.symm.trans hz⟩
-    obtain ⟨i₀, p₀, rfl⟩ := hx
-    obtain ⟨j₀, q₀, rfl⟩ := hy
-    have h_eq : SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι p₀ =
-        SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι q₀ := by
-      have hD_right_i :
-          D.ι.app (WalkingMultispan.right (i₀ : S.R)) =
-          SSet.Subcomplex.homOfLE (SSet.face_singleton_compl_le_boundary i₀) := by
-        dsimp [D, S, MultispanShape.ofLinearOrder]
-        rfl
-      have hD_right_j :
-          D.ι.app (WalkingMultispan.right (j₀ : S.R)) =
-          SSet.Subcomplex.homOfLE (SSet.face_singleton_compl_le_boundary j₀) := by
-        dsimp [D, S, MultispanShape.ofLinearOrder]
-        rfl
-      have hSSet_i :
-          D.ι.app (WalkingMultispan.right (i₀ : S.R)) ≫ (SSet.boundary n).ι =
-          (SSet.stdSimplex.face (n := n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-        rw [hD_right_i]
-        exact SSet.Subcomplex.homOfLE_ι (SSet.face_singleton_compl_le_boundary i₀)
-      have hSSet_j :
-          D.ι.app (WalkingMultispan.right (j₀ : S.R)) ≫ (SSet.boundary n).ι =
-          (SSet.stdSimplex.face (n := n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-        rw [hD_right_j]
-        exact SSet.Subcomplex.homOfLE_ι (SSet.face_singleton_compl_le_boundary j₀)
-      have hC_i :
-          c.ι.app (WalkingMultispan.right (i₀ : S.R)) =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (i₀ : S.R))) := rfl
-      have hC_j :
-          c.ι.app (WalkingMultispan.right (j₀ : S.R)) =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (j₀ : S.R))) := rfl
-      have hEq_i : c.ι.app (WalkingMultispan.right (i₀ : S.R)) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-            SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-        erw [hC_i, ← SSet.toTop.map_comp, hSSet_i]
-        rfl
-      have hEq_j : c.ι.app (WalkingMultispan.right (j₀ : S.R)) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-            SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-        erw [hC_j, ← SSet.toTop.map_comp, hSSet_j]
-        rfl
-      have hfi : SSet.toTop.map (SSet.boundary n).ι (c.ι.app (WalkingMultispan.right i₀) p₀) =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι p₀ :=
-        ConcreteCategory.congr_hom hEq_i p₀
-      have hfj : SSet.toTop.map (SSet.boundary n).ι (c.ι.app (WalkingMultispan.right j₀) q₀) =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι q₀ :=
-        ConcreteCategory.congr_hom hEq_j q₀
-      have h' : SSet.toTop.map (SSet.boundary n).ι (c.ι.app (WalkingMultispan.right i₀) p₀) =
-          SSet.toTop.map (SSet.boundary n).ι (c.ι.app (WalkingMultispan.right j₀) q₀) := h
-      rw [hfi, hfj] at h'
-      exact h'
-    by_cases hij : i₀ = j₀
-    · subst hij
-      have hInjFace :
-          Function.Injective (SSet.toTop.map (SSet.stdSimplex.face (n :=
-          n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) :=
-        (isClosedEmbedding_realizedFaceInclusion n i₀).injective
-      have hpq : p₀ = q₀ := hInjFace h_eq
-      rw [hpq]
-    · have hDistinct : i₀ ≠ j₀ := hij
-      have h_or : i₀ < j₀ ∨ j₀ < i₀ := hDistinct.lt_or_gt
-      rcases h_or with h_lt | h_lt
-      · -- Case `i₀ < j₀`: lift to the pair face via reusable helper
-        have hPairExists := realizedFacePair_lift (n := n) i₀ j₀ h_lt p₀ q₀ h_eq
-        obtain ⟨r, hr₁, hr₂⟩ := hPairExists
-        let ij : S.L := ⟨⟨i₀, j₀⟩, h_lt⟩
-        have h_left_right₁ : c.ι.app (WalkingMultispan.left ij) r =
-            c.ι.app (WalkingMultispan.right (S.fst ij)) p₀ := by
-          have hLE :
-              SSet.stdSimplex.face (n := n) ({i₀,
-              j₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({i₀}ᶜ : Finset (Fin (n + 1))) := by
-            rw [SSet.stdSimplex.face_le_face_iff]
-            simp
-          have hOrigLE :
-              SSet.stdSimplex.face (n := n) ({i₀,
-              j₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({i₀}ᶜ : Finset (Fin (n + 1))) := hLE
-          have hMap_eq : SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) r = p₀ := by
-            have h_comp :
-                SSet.Subcomplex.homOfLE hLE ≫ (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι = (SSet.stdSimplex.face (n := n) ({i₀,
-                j₀}ᶜ : Finset (Fin (n + 1)))).ι :=
-              SSet.Subcomplex.homOfLE_ι hLE
-            have h_eq2 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀,
-                    j₀}ᶜ : Finset (Fin (n + 1)))).ι r := by
-              have h1 :
-                  SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-                  SSet.toTop.map (SSet.stdSimplex.face (n :=
-                  n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι =
-                  SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀,
-                  j₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-                rw [← SSet.toTop.map_comp, h_comp]
-              have h2 := ConcreteCategory.congr_hom h1 r
-              simpa only [CategoryTheory.comp_apply] using h2
-            have h_eq3 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                    n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) p₀ := by
-              rw [h_eq2, hr₁]
-            exact (isClosedEmbedding_realizedFaceInclusion n (i₀ : S.R)).injective h_eq3
-          have hDI_fst : DI.fst ij = SSet.Subcomplex.homOfLE hLE := by
-            dsimp [DI, S, MultispanShape.ofLinearOrder]
-            change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-            congr 1
-          have hFst_eq :
-              (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.fst ij) =
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-            change SSet.toTop.map (DI.fst ij) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-            rw [hDI_fst]
-            rfl
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ij)) =
-              c.ι.app (WalkingMultispan.left ij) := by
-            rw [← hFst_eq]
-            exact c.w (WalkingMultispan.Hom.fst ij)
-          have hEq_congr : c.ι.app (WalkingMultispan.left ij) r =
-              (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ij))) r :=
-            ConcreteCategory.congr_hom hEq.symm r
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ij))) r =
-              c.ι.app (WalkingMultispan.right (S.fst ij)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.fst ij))) r
-          have hEq_apply : c.ι.app (WalkingMultispan.left ij) r =
-              c.ι.app (WalkingMultispan.right (S.fst ij)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            hEq_congr.trans hcomp
-          simpa only [hMap_eq] using hEq_apply
-        have h_left_right₂ : c.ι.app (WalkingMultispan.left ij) r =
-            c.ι.app (WalkingMultispan.right (S.snd ij)) q₀ := by
-          have hLE :
-              SSet.stdSimplex.face (n := n) ({i₀,
-              j₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({j₀}ᶜ : Finset (Fin (n + 1))) := by
-            rw [SSet.stdSimplex.face_le_face_iff]
-            simp
-          have hOrigLE :
-              SSet.stdSimplex.face (n := n) ({i₀,
-              j₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({j₀}ᶜ : Finset (Fin (n + 1))) := hLE
-          have hMap_eq : SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) r = q₀ := by
-            have h_comp :
-                SSet.Subcomplex.homOfLE hLE ≫ (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι = (SSet.stdSimplex.face (n := n) ({i₀,
-                j₀}ᶜ : Finset (Fin (n + 1)))).ι :=
-              SSet.Subcomplex.homOfLE_ι hLE
-            have h_eq2 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀,
-                    j₀}ᶜ : Finset (Fin (n + 1)))).ι r := by
-              have h1 :
-                  SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-                  SSet.toTop.map (SSet.stdSimplex.face (n :=
-                  n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι =
-                  SSet.toTop.map (SSet.stdSimplex.face (n := n) ({i₀,
-                  j₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-                rw [← SSet.toTop.map_comp, h_comp]
-              have h2 := ConcreteCategory.congr_hom h1 r
-              simpa only [CategoryTheory.comp_apply] using h2
-            have h_eq3 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                    n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) q₀ := by
-              rw [h_eq2, hr₂]
-            exact (isClosedEmbedding_realizedFaceInclusion n (j₀ : S.R)).injective h_eq3
-          have hDI_snd : DI.snd ij = SSet.Subcomplex.homOfLE hLE := by
-            dsimp [DI, S, MultispanShape.ofLinearOrder]
-            change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-            congr 1
-          have hSnd_eq :
-              (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.snd ij) =
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-            change SSet.toTop.map (DI.snd ij) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-            rw [hDI_snd]
-            rfl
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ij)) =
-              c.ι.app (WalkingMultispan.left ij) := by
-            rw [← hSnd_eq]
-            exact c.w (WalkingMultispan.Hom.snd ij)
-          have hEq_congr : c.ι.app (WalkingMultispan.left ij) r =
-              (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ij))) r :=
-            ConcreteCategory.congr_hom hEq.symm r
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ij))) r =
-              c.ι.app (WalkingMultispan.right (S.snd ij)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.snd ij))) r
-          have hEq_apply : c.ι.app (WalkingMultispan.left ij) r =
-              c.ι.app (WalkingMultispan.right (S.snd ij)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            hEq_congr.trans hcomp
-          simpa only [hMap_eq] using hEq_apply
-        have h_trans : c.ι.app (WalkingMultispan.right (S.fst ij)) p₀ =
-            c.ι.app (WalkingMultispan.right (S.snd ij)) q₀ := by
-          rw [← h_left_right₁, h_left_right₂]
-        exact h_trans
-      · -- Case `j₀ < i₀`: symmetric via helper
-        have h_lt' : j₀ < i₀ := h_lt
-        have hPairExists := realizedFacePair_lift (n := n) j₀ i₀ h_lt' q₀ p₀ h_eq.symm
-        obtain ⟨r, hr₁, hr₂⟩ := hPairExists
-        let ji : S.L := ⟨⟨j₀, i₀⟩, h_lt'⟩
-        have h_left_right₁ : c.ι.app (WalkingMultispan.left ji) r =
-            c.ι.app (WalkingMultispan.right (S.fst ji)) q₀ := by
-          have hLE :
-              SSet.stdSimplex.face (n := n) ({j₀,
-              i₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({j₀}ᶜ : Finset (Fin (n + 1))) := by
-            rw [SSet.stdSimplex.face_le_face_iff]
-            simp
-          have hOrigLE :
-              SSet.stdSimplex.face (n := n) ({j₀,
-              i₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({j₀}ᶜ : Finset (Fin (n + 1))) := hLE
-          have hMap_eq : SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) r = q₀ := by
-            have h_comp :
-                SSet.Subcomplex.homOfLE hLE ≫ (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι = (SSet.stdSimplex.face (n := n) ({j₀,
-                i₀}ᶜ : Finset (Fin (n + 1)))).ι :=
-              SSet.Subcomplex.homOfLE_ι hLE
-            have h_eq2 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀,
-                    i₀}ᶜ : Finset (Fin (n + 1)))).ι r := by
-              have h1 :
-                  SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-                  SSet.toTop.map (SSet.stdSimplex.face (n :=
-                  n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι =
-                  SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀,
-                  i₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-                rw [← SSet.toTop.map_comp, h_comp]
-              have h2 := ConcreteCategory.congr_hom h1 r
-              simpa only [CategoryTheory.comp_apply] using h2
-            have h_eq3 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                    n) ({j₀}ᶜ : Finset (Fin (n + 1)))).ι) q₀ := by
-              rw [h_eq2, hr₁]
-            exact (isClosedEmbedding_realizedFaceInclusion n (j₀ : S.R)).injective h_eq3
-          have hDI_fst : DI.fst ji = SSet.Subcomplex.homOfLE hLE := by
-            dsimp [DI, S, MultispanShape.ofLinearOrder]
-            change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-            congr 1
-          have hFst_eq :
-              (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.fst ji) =
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-            change SSet.toTop.map (DI.fst ji) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-            rw [hDI_fst]
-            rfl
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ji)) =
-              c.ι.app (WalkingMultispan.left ji) := by
-            rw [← hFst_eq]
-            exact c.w (WalkingMultispan.Hom.fst ji)
-          have hEq_congr : c.ι.app (WalkingMultispan.left ji) r =
-              (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ji))) r :=
-            ConcreteCategory.congr_hom hEq.symm r
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.fst ji))) r =
-              c.ι.app (WalkingMultispan.right (S.fst ji)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.fst ji))) r
-          have hEq_apply : c.ι.app (WalkingMultispan.left ji) r =
-              c.ι.app (WalkingMultispan.right (S.fst ji)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            hEq_congr.trans hcomp
-          simpa only [hMap_eq] using hEq_apply
-        have h_left_right₂ : c.ι.app (WalkingMultispan.left ji) r =
-            c.ι.app (WalkingMultispan.right (S.snd ji)) p₀ := by
-          have hLE :
-              SSet.stdSimplex.face (n := n) ({j₀,
-              i₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({i₀}ᶜ : Finset (Fin (n + 1))) := by
-            rw [SSet.stdSimplex.face_le_face_iff]
-            simp
-          have hOrigLE :
-              SSet.stdSimplex.face (n := n) ({j₀,
-              i₀}ᶜ : Finset (Fin (n + 1))) ≤ SSet.stdSimplex.face (n :=
-              n) ({i₀}ᶜ : Finset (Fin (n + 1))) := hLE
-          have hMap_eq : SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) r = p₀ := by
-            have h_comp :
-                SSet.Subcomplex.homOfLE hLE ≫ (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι = (SSet.stdSimplex.face (n := n) ({j₀,
-                i₀}ᶜ : Finset (Fin (n + 1)))).ι :=
-              SSet.Subcomplex.homOfLE_ι hLE
-            have h_eq2 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀,
-                    i₀}ᶜ : Finset (Fin (n + 1)))).ι r := by
-              have h1 :
-                  SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-                  SSet.toTop.map (SSet.stdSimplex.face (n :=
-                  n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι =
-                  SSet.toTop.map (SSet.stdSimplex.face (n := n) ({j₀,
-                  i₀}ᶜ : Finset (Fin (n + 1)))).ι := by
-                rw [← SSet.toTop.map_comp, h_comp]
-              have h2 := ConcreteCategory.congr_hom h1 r
-              simpa only [CategoryTheory.comp_apply] using h2
-            have h_eq3 :
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-                hLE) r) =
-                (SSet.toTop.map (SSet.stdSimplex.face (n :=
-                    n) ({i₀}ᶜ : Finset (Fin (n + 1)))).ι) p₀ := by
-              rw [h_eq2, hr₂]
-            exact (isClosedEmbedding_realizedFaceInclusion n (i₀ : S.R)).injective h_eq3
-          have hDI_snd : DI.snd ji = SSet.Subcomplex.homOfLE hLE := by
-            dsimp [DI, S, MultispanShape.ofLinearOrder]
-            change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-            congr 1
-          have hSnd_eq :
-              (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.snd ji) =
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-            change SSet.toTop.map (DI.snd ji) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-            rw [hDI_snd]
-            rfl
-          have hEq :
-              SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ji)) =
-              c.ι.app (WalkingMultispan.left ji) := by
-            rw [← hSnd_eq]
-            exact c.w (WalkingMultispan.Hom.snd ji)
-          have hEq_congr : c.ι.app (WalkingMultispan.left ji) r =
-              (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ji))) r :=
-            ConcreteCategory.congr_hom hEq.symm r
-          have hcomp : (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-              c.ι.app (WalkingMultispan.right (S.snd ji))) r =
-              c.ι.app (WalkingMultispan.right (S.snd ji)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            ConcreteCategory.comp_apply (C :=
-                TopCat) (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)) (c.ι.app
-                (WalkingMultispan.right (S.snd ji))) r
-          have hEq_apply : c.ι.app (WalkingMultispan.left ji) r =
-              c.ι.app (WalkingMultispan.right (S.snd ji)) (SSet.toTop.map (SSet.Subcomplex.homOfLE
-              hLE) r) :=
-            hEq_congr.trans hcomp
-          simpa only [hMap_eq] using hEq_apply
-        have h_trans : c.ι.app (WalkingMultispan.right (S.snd ji)) p₀ =
-            c.ι.app (WalkingMultispan.right (S.fst ji)) q₀ := by
-          rw [← h_left_right₂, h_left_right₁]
-        exact h_trans
-  have hf : ∀ (j : WalkingMultispan S),
-      Topology.IsClosedEmbedding (c.ι.app j ≫ SSet.toTop.{u}.map (SSet.boundary.{u} n).ι) := by
-    intro j
-    match j with
-    | WalkingMultispan.right i =>
-      have hD_right :
-          D.ι.app (WalkingMultispan.right (i : S.R)) =
-          SSet.Subcomplex.homOfLE (SSet.face_singleton_compl_le_boundary (n := n) (i : S.R)) := by
-        dsimp [D, S, MultispanShape.ofLinearOrder]
-        rfl
-      have hSSet : D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary (n := n)).ι =
-            (SSet.stdSimplex.face (n := n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι := by
-        rw [hD_right]
-        exact SSet.Subcomplex.homOfLE_ι (SSet.face_singleton_compl_le_boundary (n := n) (i : S.R))
-      have hC :
-          c.ι.app (WalkingMultispan.right (i : S.R)) =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) := rfl
-      have h1 : c.ι.app (WalkingMultispan.right (i : S.R)) ≫ SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) ≫
-              SSet.toTop.map (SSet.boundary n).ι :=
-        congrArg (· ≫ SSet.toTop.map (SSet.boundary n).ι) hC
-      have h2 : SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary n).ι) :=
-        (SSet.toTop.map_comp _ _).symm
-      have h3 : SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary n).ι) =
-          SSet.toTop.map (SSet.stdSimplex.face (n :=
-              n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι :=
-        congrArg SSet.toTop.map hSSet
-      have hEq : c.ι.app (WalkingMultispan.right (i : S.R)) ≫ SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (SSet.stdSimplex.face (n :=
-              n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι :=
-        h1.trans (h2.trans h3)
-      rw [hEq]
-      exact isClosedEmbedding_realizedFaceInclusion n (i : S.R)
-    | WalkingMultispan.left p =>
-      have h_le :
-          SSet.stdSimplex.face (n := n) ({p.1.1,
-          p.1.2}ᶜ : Finset (Fin (n + 1))) ≤ SSet.boundary (n := n) := by
-        calc SSet.stdSimplex.face ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))
-              ≤ SSet.stdSimplex.face ({p.1.1}ᶜ : Finset (Fin (n + 1))) := by
-                rw [SSet.stdSimplex.face_le_face_iff]
-                simp
-            _ ≤ SSet.boundary n := SSet.face_singleton_compl_le_boundary (p.1.1 : S.R)
-      have hOrig_le :
-          SSet.stdSimplex.face (n := n) ({p.1.1,
-          p.1.2}ᶜ : Finset (Fin (n + 1))) ≤ SSet.boundary (n := n) := h_le
-      have hD_left : D.ι.app (WalkingMultispan.left p) = SSet.Subcomplex.homOfLE h_le := by
-        dsimp [D, S, MultispanShape.ofLinearOrder]
-        change SSet.Subcomplex.homOfLE hOrig_le = SSet.Subcomplex.homOfLE h_le
-        congr 1
-      have hSSet : D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary (n := n)).ι =
-            (SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))).ι := by
-        rw [hD_left]
-        exact SSet.Subcomplex.homOfLE_ι h_le
-      have hC :
-          c.ι.app (WalkingMultispan.left p) =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) := rfl
-      have h1 : c.ι.app (WalkingMultispan.left p) ≫ SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) ≫ SSet.toTop.map (SSet.boundary n).ι :=
-        congrArg (· ≫ SSet.toTop.map (SSet.boundary n).ι) hC
-      have h2 : SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary n).ι) :=
-        (SSet.toTop.map_comp _ _).symm
-      have h3 : SSet.toTop.map (D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary n).ι) =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n) ({p.1.1,
-              p.1.2}ᶜ : Finset (Fin (n + 1)))).ι :=
-        congrArg SSet.toTop.map hSSet
-      have hEq : c.ι.app (WalkingMultispan.left p) ≫ SSet.toTop.map (SSet.boundary n).ι =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n) ({p.1.1,
-              p.1.2}ᶜ : Finset (Fin (n + 1)))).ι :=
-        h1.trans (h2.trans h3)
-      rw [hEq]
-      exact isClosedEmbedding_realizedFacePair n (p.1.1 : S.R) (p.1.2 : S.R) p.2
-  have : Fintype (WalkingMultispan S) := by
-    dsimp [S, MultispanShape.ofLinearOrder]
-    infer_instance
-  have : Finite (WalkingMultispan S) := by
-    dsimp [S, MultispanShape.ofLinearOrder]
+    obtain ⟨i, p, rfl⟩ := exists_toTop_map_faceι_eq n x
+    obtain ⟨j, q, rfl⟩ := exists_toTop_map_faceι_eq n y
+    have hpq : SSet.toTop.map (SSet.stdSimplex.face (n := n) {i}ᶜ).ι p =
+        SSet.toTop.map (SSet.stdSimplex.face (n := n) {j}ᶜ).ι q := by
+      have hface (k : Fin (n + 1)) :=
+        toTop_map_homOfLE_comp_ι.{u} (face_singleton_compl_le_boundary k)
+      exact (ConcreteCategory.congr_hom (hface i) p).symm.trans
+        (h.trans (ConcreteCategory.congr_hom (hface j) q))
+    rcases lt_trichotomy i j with hij | rfl | hji
+    · exact toTop_map_faceι_eq_of_lt i j hij p q hpq
+    · rw [(isClosedEmbedding_realizedFaceInclusion n i).injective hpq]
+    · exact (toTop_map_faceι_eq_of_lt j i hji q p hpq.symm).symm
+  have : Finite (WalkingMultispan (MultispanShape.ofLinearOrder (Fin (n + 1)))) := by
+    dsimp [MultispanShape.ofLinearOrder]
     infer_instance
   have hClosed : Topology.IsClosedEmbedding (SSet.toTop.{u}.map (SSet.boundary.{u} n).ι) :=
-    TopCat.isClosedEmbedding_of_isColimit (c := c) (f :=
-        SSet.toTop.map (SSet.boundary n).ι) hcType hinj (fun j ↦ (hf j).isClosedMap)
+    TopCat.isClosedEmbedding_of_isColimit _ _
+      (isColimitOfPreserves (forget TopCat) (isColimitToTop' n)) hinj
+      (fun j ↦ (isClosedEmbedding_toTop_mapCocone_ι_comp n j).isClosedMap)
   refine ⟨hClosed, fun y hy => ?_⟩
   let _ : T2Space (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
     (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (n + 1))).t2Space
@@ -1312,104 +828,10 @@ theorem isClosedEmbedding_toTop_mapCocone_ι (n : ℕ)
       ((SSet.toTop.{u}.mapCocone
         ((multicoequalizerDiagram (n := n)).multicofork.toLinearOrder.map
           Subcomplex.toSSetFunctor)).ι.app j) := by
-  classical
-  let S := MultispanShape.ofLinearOrder (Fin (n + 1))
-  let DI : MultispanIndex S SSet.{u} :=
-    ((multicoequalizerDiagram (n := n)).multispanIndex.toLinearOrder.map
-      Subcomplex.toSSetFunctor)
-  let D : Cocone DI.multispan :=
-    (multicoequalizerDiagram (n := n)).multicofork.toLinearOrder.map
-      Subcomplex.toSSetFunctor
-  let c : Cocone (DI.multispan ⋙ SSet.toTop.{u}) := SSet.toTop.mapCocone D
-  change Topology.IsClosedEmbedding (c.ι.app j)
   have hbEmbed : Topology.IsEmbedding (SSet.toTop.{u}.map (SSet.boundary.{u} n).ι) :=
     (TopCat.closedT1Embeddings_le_isClosedEmbedding _
       (closedT1Embeddings_toTop_map_ι n)).isEmbedding
-  match j with
-  | WalkingMultispan.right i =>
-    have hD_right : D.ι.app (WalkingMultispan.right (i : S.R)) =
-        SSet.Subcomplex.homOfLE (SSet.face_singleton_compl_le_boundary (n := n) (i : S.R)) := by
-      dsimp [D, S, MultispanShape.ofLinearOrder]
-      rfl
-    have hSSet : D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary (n := n)).ι =
-        (SSet.stdSimplex.face (n := n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι := by
-      rw [hD_right]
-      exact SSet.Subcomplex.homOfLE_ι (SSet.face_singleton_compl_le_boundary (n := n) (i : S.R))
-    have hC : c.ι.app (WalkingMultispan.right (i : S.R)) =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) := rfl
-    have h1 : c.ι.app (WalkingMultispan.right (i : S.R)) ≫ SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) ≫
-          SSet.toTop.map (SSet.boundary n).ι :=
-      congrArg (· ≫ SSet.toTop.map (SSet.boundary n).ι) hC
-    have h2 : SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R))) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary n).ι) :=
-      (SSet.toTop.map_comp _ _).symm
-    have h3 : SSet.toTop.map (D.ι.app (WalkingMultispan.right (i : S.R)) ≫ (SSet.boundary n).ι) =
-        SSet.toTop.map
-          (SSet.stdSimplex.face (n := n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι :=
-      congrArg SSet.toTop.map hSSet
-    have hEq : c.ι.app (WalkingMultispan.right (i : S.R)) ≫ SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map
-          (SSet.stdSimplex.face (n := n) ({(i : Fin (n + 1))}ᶜ : Finset (Fin (n + 1)))).ι :=
-      h1.trans (h2.trans h3)
-    have hFace := isClosedEmbedding_realizedFaceInclusion n (i : S.R)
-    have hComp : Topology.IsClosedEmbedding
-        (c.ι.app (WalkingMultispan.right (i : S.R)) ≫ SSet.toTop.map (SSet.boundary n).ι) := by
-      rw [hEq]
-      exact hFace
-    have hComp' : Topology.IsClosedEmbedding
-        ((SSet.toTop.{u}.map (SSet.boundary.{u} n).ι : _ → _) ∘
-          (c.ι.app (WalkingMultispan.right (i : S.R)) : _ → _)) := by
-      convert hComp using 1
-      funext x
-      rfl
-    exact Topology.IsClosedEmbedding.of_comp hbEmbed hComp'
-  | WalkingMultispan.left p =>
-    have h_le : SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1))) ≤
-        SSet.boundary (n := n) := by
-      calc SSet.stdSimplex.face ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))
-            ≤ SSet.stdSimplex.face ({p.1.1}ᶜ : Finset (Fin (n + 1))) := by
-              rw [SSet.stdSimplex.face_le_face_iff]
-              simp
-        _ ≤ SSet.boundary n := SSet.face_singleton_compl_le_boundary (p.1.1 : S.R)
-    have hOrig_le : SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1))) ≤
-        SSet.boundary (n := n) := h_le
-    have hD_left : D.ι.app (WalkingMultispan.left p) = SSet.Subcomplex.homOfLE h_le := by
-      dsimp [D, S, MultispanShape.ofLinearOrder]
-      change SSet.Subcomplex.homOfLE hOrig_le = SSet.Subcomplex.homOfLE h_le
-      congr 1
-    have hSSet : D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary (n := n)).ι =
-        (SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))).ι := by
-      rw [hD_left]
-      exact SSet.Subcomplex.homOfLE_ι h_le
-    have hC : c.ι.app (WalkingMultispan.left p) =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) := rfl
-    have h1 : c.ι.app (WalkingMultispan.left p) ≫ SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) ≫ SSet.toTop.map (SSet.boundary n).ι :=
-      congrArg (· ≫ SSet.toTop.map (SSet.boundary n).ι) hC
-    have h2 : SSet.toTop.map (D.ι.app (WalkingMultispan.left p)) ≫
-          SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map (D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary n).ι) :=
-      (SSet.toTop.map_comp _ _).symm
-    have h3 : SSet.toTop.map (D.ι.app (WalkingMultispan.left p) ≫ (SSet.boundary n).ι) =
-        SSet.toTop.map (SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))).ι :=
-      congrArg SSet.toTop.map hSSet
-    have hEq : c.ι.app (WalkingMultispan.left p) ≫ SSet.toTop.map (SSet.boundary n).ι =
-        SSet.toTop.map (SSet.stdSimplex.face (n := n) ({p.1.1, p.1.2}ᶜ : Finset (Fin (n + 1)))).ι :=
-      h1.trans (h2.trans h3)
-    have hFace := isClosedEmbedding_realizedFacePair n (p.1.1 : S.R) (p.1.2 : S.R) p.2
-    have hComp : Topology.IsClosedEmbedding
-        (c.ι.app (WalkingMultispan.left p) ≫ SSet.toTop.map (SSet.boundary n).ι) := by
-      rw [hEq]
-      exact hFace
-    have hComp' : Topology.IsClosedEmbedding
-        ((SSet.toTop.{u}.map (SSet.boundary.{u} n).ι : _ → _) ∘
-          (c.ι.app (WalkingMultispan.left p) : _ → _)) := by
-      convert hComp using 1
-      funext x
-      rfl
-    exact Topology.IsClosedEmbedding.of_comp hbEmbed hComp'
+  exact Topology.IsClosedEmbedding.of_comp hbEmbed (isClosedEmbedding_toTop_mapCocone_ι_comp n j)
 
 /-- Every realized boundary point lies in a codimension-one face.
 
@@ -1427,7 +849,6 @@ theorem exists_face_of_mem_realizedBoundaryRange (N : ℕ)
     ∃ (j : Fin (N + 1))
       (y : SSet.toTop.obj (SSet.stdSimplex.face (n := N) {j}ᶜ : SSet.{u})),
       SSet.toTop.map (SSet.stdSimplex.face (n := N) {j}ᶜ).ι y = q := by
-  classical
   cases N with
   | zero =>
       have hEmpty : Set.range ⇑(SSet.toTop.map (SSet.boundary.{u} (0 : ℕ)).ι) = ∅ := by
@@ -1435,89 +856,11 @@ theorem exists_face_of_mem_realizedBoundaryRange (N : ℕ)
       rw [hEmpty] at hq
       simp at hq
   | succ n =>
-      let S := MultispanShape.ofLinearOrder (Fin (n + 2))
-      let DI : MultispanIndex S SSet.{u} :=
-        ((multicoequalizerDiagram (n := n + 1)).multispanIndex.toLinearOrder.map
-          Subcomplex.toSSetFunctor)
-      let D : Cocone DI.multispan :=
-        (multicoequalizerDiagram (n := n + 1)).multicofork.toLinearOrder.map
-          Subcomplex.toSSetFunctor
-      let c : Cocone (DI.multispan ⋙ SSet.toTop.{u}) := SSet.toTop.mapCocone D
-      have hc : IsColimit c := isColimitToTop' (n := n + 1)
-      have hcType : IsColimit ((forget TopCat).mapCocone c) :=
-        isColimitOfPreserves (forget TopCat) hc
-      obtain ⟨x, hx⟩ := hq
-      obtain ⟨j, z, hz⟩ := Types.jointly_surjective_of_isColimit hcType x
-      have hRight : ∃ (i : Fin (n + 2))
-          (p : SSet.toTop.obj (SSet.stdSimplex.face (n := n + 1) {i}ᶜ : SSet.{u})),
-          c.ι.app (WalkingMultispan.right (i : S.R)) p = x := by
-        cases j with
-        | right i =>
-            exact ⟨(i : Fin (n + 2)), z, hz⟩
-        | left p =>
-            let i : Fin (n + 2) := p.1.1
-            let jj : Fin (n + 2) := p.1.2
-            have hLE : SSet.stdSimplex.face (n := n + 1)
-                    ({i, jj}ᶜ : Finset (Fin (n + 2))) ≤
-                  SSet.stdSimplex.face (n := n + 1) ({i}ᶜ : Finset (Fin (n + 2))) := by
-              rw [SSet.stdSimplex.face_le_face_iff]
-              simp
-            have hOrigLE : SSet.stdSimplex.face (n := n + 1)
-                    ({i, jj}ᶜ : Finset (Fin (n + 2))) ≤
-                  SSet.stdSimplex.face (n := n + 1) ({i}ᶜ : Finset (Fin (n + 2))) := hLE
-            have hDI_fst : DI.fst p = SSet.Subcomplex.homOfLE hLE := by
-              dsimp [DI, S, MultispanShape.ofLinearOrder]
-              change SSet.Subcomplex.homOfLE hOrigLE = SSet.Subcomplex.homOfLE hLE
-              congr 1
-            have hFst_eq : (DI.multispan ⋙ SSet.toTop.{u}).map (WalkingMultispan.Hom.fst p) =
-                SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) := by
-              change SSet.toTop.map (DI.fst p) = SSet.toTop.map (SSet.Subcomplex.homOfLE hLE)
-              rw [hDI_fst]
-              rfl
-            have hW : c.ι.app (WalkingMultispan.left p) z =
-                c.ι.app (WalkingMultispan.right (S.fst p))
-                  (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) z) := by
-              have hEq : SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) ≫
-                      c.ι.app (WalkingMultispan.right (S.fst p)) =
-                    c.ι.app (WalkingMultispan.left p) := by
-                rw [← hFst_eq]
-                exact c.w (WalkingMultispan.Hom.fst p)
-              have hEq_congr := ConcreteCategory.congr_hom hEq z
-              have hcomp := ConcreteCategory.comp_apply (C := TopCat)
-                (SSet.toTop.map (SSet.Subcomplex.homOfLE hLE))
-                (c.ι.app (WalkingMultispan.right (S.fst p))) z
-              exact hEq_congr.symm.trans hcomp
-            exact ⟨S.fst p, SSet.toTop.map (SSet.Subcomplex.homOfLE hLE) z, by
-              simpa using hW.symm.trans hz⟩
-      obtain ⟨i₀, p₀, hp₀⟩ := hRight
-      refine ⟨i₀, p₀, ?_⟩
-      have hD_right : D.ι.app (WalkingMultispan.right (i₀ : S.R)) =
-          SSet.Subcomplex.homOfLE
-            (SSet.face_singleton_compl_le_boundary (n := n + 1) (i₀ : S.R)) := by
-        dsimp [D, S, MultispanShape.ofLinearOrder]
-        rfl
-      have hFaceEq : SSet.Subcomplex.homOfLE
-              (SSet.face_singleton_compl_le_boundary (n := n + 1) (i₀ : Fin (n + 2))) =
-            SSet.boundary.faceι (i₀ : Fin (n + 2)) := rfl
-      have hSSet : D.ι.app (WalkingMultispan.right (i₀ : S.R)) ≫
-              (SSet.boundary (n + 1)).ι =
-            (SSet.stdSimplex.face (n := n + 1) ({i₀}ᶜ : Finset (Fin (n + 2)))).ι := by
-        rw [hD_right, hFaceEq]
-        exact SSet.boundary.faceι_ι (i₀ : Fin (n + 2))
-      have hC : c.ι.app (WalkingMultispan.right (i₀ : S.R)) =
-          SSet.toTop.map (D.ι.app (WalkingMultispan.right (i₀ : S.R))) := rfl
-      have hEq : c.ι.app (WalkingMultispan.right (i₀ : S.R)) ≫
-              SSet.toTop.map (SSet.boundary (n + 1)).ι =
-            SSet.toTop.map
-              (SSet.stdSimplex.face (n := n + 1) ({i₀}ᶜ : Finset (Fin (n + 2)))).ι := by
-        erw [hC, ← SSet.toTop.map_comp, hSSet]
-        rfl
-      have h_congr := ConcreteCategory.congr_hom hEq p₀
-      have hcomp := ConcreteCategory.comp_apply (C := TopCat)
-        (c.ι.app (WalkingMultispan.right (i₀ : S.R)))
-        (SSet.toTop.map (SSet.boundary (n + 1)).ι) p₀
-      rw [hcomp, hp₀] at h_congr
-      exact h_congr.symm.trans hx
+      obtain ⟨x, rfl⟩ := hq
+      obtain ⟨i, p, rfl⟩ := exists_toTop_map_faceι_eq (n + 1) x
+      refine ⟨i, p, ?_⟩
+      rw [← faceι_ι, Functor.map_comp]
+      rfl
 
 /-- Forward boundary lift: membership in the realized boundary range forces
 a zero barycentric coordinate.
