@@ -44,30 +44,6 @@ open Set
 
 variable {Q : Type*} {n : ℕ} {N : WithTop ℕ}
 
--- Proof-only lemmas.
-
--- The times of an interval from its start up to one of its times are times of the interval.
-private lemma mem_times_of_le {I : TimeInterval} {s t : ℝ} (ht : t ∈ I.times)
-    (hs : I.start ≤ s) (hst : s ≤ t) : s ∈ I.times := by
-  rw [TimeInterval.mem_times_iff] at ht ⊢
-  refine ⟨hs, ?_⟩
-  rcases hst.lt_or_eq with hlt | rfl
-  · left
-    rcases ht.2 with h | ⟨-, h⟩
-    · exact (WithTop.coe_lt_coe.2 hlt).trans h
-    · rw [← h]
-      exact WithTop.coe_lt_coe.2 hlt
-  · exact ht.2
-
--- A time before one of the times of an interval lies before its stop.
-private lemma lt_stop_of_lt {I : TimeInterval} {s t : ℝ} (ht : t ∈ I.times) (hst : s < t) :
-    (s : WithTop ℝ) < I.stop := by
-  rw [TimeInterval.mem_times_iff] at ht
-  rcases ht.2 with h | ⟨-, h⟩
-  · exact (WithTop.coe_lt_coe.2 hst).trans h
-  · rw [← h]
-    exact WithTop.coe_lt_coe.2 hst
-
 -- Flow closure keeps a segment of an execution in `M` once its starting pair is in `M`.
 private lemma segment_mem {H : Automaton Q n} {M : Set (Q × EuclideanSpace ℝ (Fin n))}
     (hflow : ∀ (q : Q) (x : EuclideanSpace ℝ (Fin n)), (q, x) ∈ M → ∀ T : ℝ, 0 ≤ T →
@@ -78,33 +54,34 @@ private lemma segment_mem {H : Automaton Q n} {M : Set (Q × EuclideanSpace ℝ 
     (hstart : (tr.mode i (tr.time.interval i).start,
       tr.state i (tr.time.interval i).start) ∈ M)
     {t : ℝ} (ht : t ∈ (tr.time.interval i).times) : (tr.mode i t, tr.state i t) ∈ M := by
-  set I := tr.time.interval i with hI
-  set a := I.start with ha
-  set q := tr.mode i a with hq
-  have hat : a ≤ t := ((TimeInterval.mem_times_iff _ _).1 ht).1
-  have hmem : ∀ s ∈ Icc a t, s ∈ I.times := fun s hs => mem_times_of_le ht hs.1 hs.2
-  have hmode : ∀ s ∈ I.times, tr.mode i s = q := fun s hs => hex.mode_eq i s hs
-  -- the segment, shifted to start at time `0`
-  set φ : ℝ → EuclideanSpace ℝ (Fin n) := fun s => tr.state i (a + s) with hφ
-  have hmaps : MapsTo (fun s : ℝ => a + s) (Icc 0 (t - a)) (Icc a t) := fun s hs =>
-    ⟨by linarith [hs.1], by linarith [hs.2]⟩
-  have hderiv : ∀ s ∈ Icc 0 (t - a), HasDerivWithinAt φ (H.field q (φ s)) (Icc 0 (t - a)) s := by
-    intro s hs
-    have hs' := hmaps hs
-    have h := HasDerivWithinAt.mono (hex.flow i (a + s) (hmem _ hs')) (fun u hu => hmem u hu)
-    rw [hmode _ (hmem _ hs')] at h
-    have hshift : HasDerivWithinAt (fun s : ℝ => a + s) 1 (Icc 0 (t - a)) s :=
-      HasDerivAt.hasDerivWithinAt (HasDerivAt.const_add a (hasDerivAt_id s))
-    simpa [φ, Function.comp_def] using HasDerivWithinAt.scomp s h hshift hmaps
-  have hdom : ∀ s ∈ Ico 0 (t - a), φ s ∈ H.domain q := by
-    intro s hs
-    have hlt : a + s < t := by linarith [hs.2]
-    have h := hex.domain_mem i (a + s) (by linarith [hs.1]) (lt_stop_of_lt ht hlt)
-    rwa [hmode _ (hmem _ ⟨by linarith [hs.1], hlt.le⟩)] at h
-  have h := hflow q (tr.state i a) hstart (t - a) (by linarith) φ (by simp [φ]) hderiv hdom
-    (t - a) ⟨by linarith, le_rfl⟩
-  rw [hmode t ht]
-  simpa [φ] using h
+  let I := tr.time.interval i
+  let a := I.start
+  obtain ⟨hat, hend⟩ := (I.mem_times_iff t).mp ht
+  have hT : 0 ≤ t - a := sub_nonneg.mpr hat
+  have hstop : (t : WithTop ℝ) ≤ I.stop := hend.elim le_of_lt fun h => h.2.le
+  -- Only the endpoint of the shifted segment can reach the stop.
+  have hbefore : ∀ s ∈ Ico 0 (t - a), a ≤ a + s ∧ ↑(a + s) < I.stop := fun _ hs =>
+    ⟨le_add_of_nonneg_right hs.1,
+      (WithTop.coe_strictMono (lt_sub_iff_add_lt'.mp hs.2)).trans_le hstop⟩
+  have hmaps : MapsTo (fun s : ℝ => a + s) (Icc 0 (t - a)) I.times := by
+    rw [← insert_right_Ico hT]
+    rintro s (rfl | hs)
+    · simpa using ht
+    · obtain ⟨hle, hlt⟩ := hbefore s hs
+      exact (I.mem_times_iff _).mpr ⟨hle, Or.inl hlt⟩
+  let φ := fun s : ℝ => tr.state i (a + s)
+  rw [hex.mode_eq i t ht]
+  suffices (tr.mode i a, φ (t - a)) ∈ M by simpa [φ] using this
+  refine hflow _ (tr.state i a) hstart _ hT φ (by simp [φ]) ?_ ?_ _ (right_mem_Icc.mpr hT)
+  · intro s hs
+    have h := hex.flow i (a + s) (hmaps hs)
+    rw [hex.mode_eq i _ (hmaps hs)] at h
+    simpa [φ, Function.comp_def] using
+      h.scomp s ((hasDerivAt_id s).const_add a).hasDerivWithinAt hmaps
+  · intro s hs
+    obtain ⟨hle, hlt⟩ := hbefore s hs
+    rw [← hex.mode_eq i _ (hmaps (Ico_subset_Icc_self hs))]
+    exact hex.domain_mem i _ hle hlt
 
 -- The theorem of the page.
 
@@ -151,47 +128,31 @@ theorem Automaton.inductive_invariant_contains_reachable {H : Automaton Q n}
         ∀ (i : {i : ℕ // (i : WithTop ℕ) ≤ N}) (t : ℝ), t ∈ (tr.time.interval i).times →
           (tr.mode i t, tr.state i t) ∈ F) ∧
       H.reachable ⊆ F := by
-  -- every segment starts in `M`, by induction on its index
-  have hstarts : ∀ (N : WithTop ℕ) (tr : Trajectory Q n N), H.IsExecution tr →
-      ∀ (k : ℕ) (hk : (k : WithTop ℕ) ≤ N),
-        (tr.mode ⟨k, hk⟩ (tr.time.interval ⟨k, hk⟩).start,
-          tr.state ⟨k, hk⟩ (tr.time.interval ⟨k, hk⟩).start) ∈ M := by
-    intro N tr hex k
-    induction k with
-    | zero => exact fun _ => hinit hex.initial
-    | succ k ih =>
-      intro hk
-      have hk' : (k : WithTop ℕ) ≤ N := le_trans (WithTop.coe_le_coe.2 (Nat.le_succ k)) hk
-      set i : {i : ℕ // (i : WithTop ℕ) ≤ N} := ⟨k, hk'⟩ with hi
-      set j : {i : ℕ // (i : WithTop ℕ) ≤ N} := ⟨k + 1, hk⟩ with hj
-      set t := (tr.time.interval j).start with htdef
-      -- the junction time is the included right endpoint of segment `i`
-      obtain ⟨hclosed, hstop⟩ := tr.time.joins i hk
-      have ht : t ∈ (tr.time.interval i).times := by
-        rw [TimeInterval.mem_times_iff]
-        refine ⟨?_, Or.inr ⟨hclosed, hstop.symm⟩⟩
-        have h := (tr.time.interval i).start_le_stop
-        rw [hstop] at h
-        exact WithTop.coe_le_coe.1 h
-      have hmem := segment_mem hflow hex i (ih hk') ht
-      obtain ⟨he, hguard, hreset⟩ := hex.jump i hk
-      exact hjump _ _ _ he hmem hguard _ hreset
+  have stop_mem {I : TimeInterval} {t : ℝ} (hc : I.rightClosed) (hs : I.stop = ↑t) :
+      t ∈ I.times := by
+    rw [I.times_eq_Icc hc hs, right_mem_Icc]
+    exact WithTop.coe_le_coe.mp (I.start_le_stop.trans_eq hs)
   have hexec : ∀ (N : WithTop ℕ) (tr : Trajectory Q n N), H.IsExecution tr →
       ∀ (i : {i : ℕ // (i : WithTop ℕ) ≤ N}) (t : ℝ), t ∈ (tr.time.interval i).times →
-        (tr.mode i t, tr.state i t) ∈ M :=
-    fun N tr hex i t ht => segment_mem hflow hex i (hstarts N tr hex i.1 i.2) ht
+        (tr.mode i t, tr.state i t) ∈ M := by
+    rintro N tr hex ⟨k, hk⟩ t ht
+    refine segment_mem hflow hex _ ?_ ht
+    -- Every segment starts in `M`, by induction on its index.
+    clear ht
+    induction k with
+    | zero => exact hinit hex.initial
+    | succ k ih =>
+      have hk' := (WithTop.coe_mono (Nat.le_succ k)).trans hk
+      let i : {i : ℕ // (i : WithTop ℕ) ≤ N} := ⟨k, hk'⟩
+      obtain ⟨hc, hs⟩ := tr.time.joins i hk
+      have hmem := segment_mem hflow hex i (ih hk') (stop_mem hc hs)
+      obtain ⟨he, hguard, hreset⟩ := hex.jump i hk
+      exact hjump _ _ _ he hmem hguard _ hreset
   have hreach : H.reachable ⊆ M := by
     intro s hs
     obtain ⟨N, tr, hfs⟩ := Automaton.exists_finalState_of_mem_reachable hs
-    obtain ⟨k, hk, t, hclosed, hstop, hst⟩ := hfs.endsAt
-    have ht : t ∈ (tr.time.interval ⟨k, hk.le⟩).times := by
-      rw [TimeInterval.mem_times_iff]
-      refine ⟨?_, Or.inr ⟨hclosed, hstop⟩⟩
-      have h := (tr.time.interval ⟨k, hk.le⟩).start_le_stop
-      rw [← hstop] at h
-      exact WithTop.coe_le_coe.1 h
-    rw [← hst]
-    exact hexec N tr hfs.execution _ t ht
+    obtain ⟨k, hk, t, hclosed, hstop, rfl⟩ := hfs.endsAt
+    exact hexec N tr hfs.execution ⟨k, hk.le⟩ t (stop_mem hclosed hstop.symm)
   exact ⟨hexec, hreach, fun F hF =>
     ⟨fun N tr hex i t ht => hF (hexec N tr hex i t ht), hreach.trans hF⟩⟩
 
