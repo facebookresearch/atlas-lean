@@ -199,37 +199,20 @@ noncomputable def arcsinAntiderivS (l : ℕ) : ℚ[X] :=
 
 /-! ### Auxiliary polynomial ODEs and calculus lemmas -/
 
+private theorem coeff_sum_range_C_mul_X_pow {f : ℕ → ℚ} {n : ℕ} (hf : ∀ i, n ≤ i → f i = 0)
+    (k : ℕ) : (∑ i ∈ Finset.range n, C (f i) * X ^ i).coeff k = f k := by
+  simp only [finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range,
+    ite_eq_left_iff, not_lt]
+  exact fun h => (hf k h).symm
+
 private theorem coeff_arcsinAntiderivQ {l : ℕ} (hl : 1 ≤ l) (k : ℕ) :
     (arcsinAntiderivQ l).coeff k = arcsinAntiderivQCoeff l k := by
   rw [arcsinAntiderivQ, ite_eq_right (by omega)]
-  change (lcoeff ℚ k) (∑ i ∈ Finset.range (l + 1), C (arcsinAntiderivQCoeff l i) * X ^ i) = _
-  rw [map_sum]
-  simp only [lcoeff_apply, coeff_C_mul_X_pow]
-  by_cases hkl : k ≤ l
-  · rw [Finset.sum_eq_single k]
-    · simp
-    · intro b _ hb; simp [Ne.symm hb]
-    · intro hk; exfalso; exact hk (Finset.mem_range.mpr (by omega))
-  · rw [Finset.sum_eq_zero]
-    · simp [arcsinAntiderivQCoeff, show l < k by omega]
-    · intro b hb; have : b < l + 1 := Finset.mem_range.mp hb
-      simp [show k ≠ b by omega]
+  exact coeff_sum_range_C_mul_X_pow (fun _ hi => ite_eq_left hi) k
 
 private theorem coeff_arcsinAntiderivS (l k : ℕ) :
-    (arcsinAntiderivS l).coeff k = arcsinAntiderivSCoeff l k := by
-  rw [arcsinAntiderivS]
-  change (lcoeff ℚ k) (∑ i ∈ Finset.range (l + 1), C (arcsinAntiderivSCoeff l i) * X ^ i) = _
-  rw [map_sum]
-  simp only [lcoeff_apply, coeff_C_mul_X_pow]
-  by_cases hkl : k ≤ l
-  · rw [Finset.sum_eq_single k]
-    · simp
-    · intro b _ hb; simp [Ne.symm hb]
-    · intro hk; exfalso; exact hk (Finset.mem_range.mpr (by omega))
-  · rw [Finset.sum_eq_zero]
-    · simp [arcsinAntiderivSCoeff, show l < k by omega]
-    · intro b hb; have : b < l + 1 := Finset.mem_range.mp hb
-      simp [show k ≠ b by omega]
+    (arcsinAntiderivS l).coeff k = arcsinAntiderivSCoeff l k :=
+  coeff_sum_range_C_mul_X_pow (fun _ hi => ite_eq_left hi) k
 
 private theorem arcsinAntiderivQ_ode {l : ℕ} (hl : 1 ≤ l) :
     C (arcsinAntiderivC l) * (C 4 - X) + 2 * arcsinAntiderivQ l +
@@ -439,39 +422,15 @@ public theorem hasDerivAt_arcsinAntiderivP_pow_mul_centralBinomReciprocalH {l : 
           = (2 * C (-1 / 2)) * (C 4 - X) * R := by ring
         _ = (-1) * (C 4 - X) * R := by rw [h2half]
         _ = (X - C 4) * R := by ring
-    let P : ℚ[X] := ∑ k ∈ Finset.range (S.natDegree + 1),
-      C (S.coeff k / ((k : ℚ) + 1)) * X ^ (k + 1)
-    refine ⟨P, ?_, ?_⟩
-    · change (evalRingHom 0) P = 0
-      dsimp only [P]
-      rw [map_sum]
-      simp [coe_evalRingHom]
-    · have hderivP : derivative P = S := by
-        ext k
-        change (lcoeff ℚ k) (derivative P) = S.coeff k
-        dsimp only [P]
-        rw [map_sum, map_sum]
-        have hterm (b : ℕ) : (lcoeff ℚ k)
-            (derivative (C (S.coeff b / ((b : ℚ) + 1)) * X ^ (b + 1))) =
-            if k = b then S.coeff b else 0 := by
-          rw [derivative_mul, derivative_C, zero_mul, zero_add, derivative_X_pow]
-          simp only [Nat.add_sub_cancel]
-          have hne : ((b : ℚ) + 1) ≠ 0 := by positivity
-          have h1 : C (S.coeff b / ((b : ℚ) + 1)) * (C ((b + 1 : ℕ) : ℚ) * X ^ b) =
-              C (S.coeff b) * X ^ b := by
-            rw [← mul_assoc, ← map_mul, Nat.cast_add, Nat.cast_one, div_mul_cancel₀ _ hne]
-          rw [h1, lcoeff_apply, coeff_C_mul_X_pow]
-        simp only [hterm]
-        by_cases hk : k ≤ S.natDegree
-        · rw [Finset.sum_eq_single k]
-          · simp
-          · intro b _ hb; simp [Ne.symm hb]
-          · intro hmem; exfalso; exact hmem (Finset.mem_range.mpr (by omega))
-        · rw [Finset.sum_eq_zero]
-          · exact (coeff_eq_zero_of_natDegree_lt (by omega)).symm
-          · intro b hb; have : b < S.natDegree + 1 := Finset.mem_range.mp hb
-            simp [show k ≠ b by omega]
-      rw [hderivP, hS]
+    let P : ℚ[X] := X * ∑ k ∈ Finset.range (S.natDegree + 1),
+      C (S.coeff k / ((k : ℚ) + 1)) * X ^ k
+    refine ⟨P, by simp [P], ?_⟩
+    have hderivP : derivative P = S := by
+      ext k
+      rw [coeff_derivative, coeff_X_mul, coeff_sum_range_C_mul_X_pow fun i hi => by
+        rw [coeff_eq_zero_of_natDegree_lt hi, zero_div]]
+      exact div_mul_cancel₀ _ (by positivity)
+    rw [hderivP, hS]
   · intro P _ hP x hx0 hx4
     have h4x : 0 < 4 - x := by linarith
     have hsx : √x ≠ 0 := (Real.sqrt_pos.mpr hx0).ne'
@@ -564,20 +523,9 @@ public theorem hasDerivAt_arcsinAntiderivT_pow_mul_centralBinomReciprocalH (l : 
     let T : ℚ[X] := ∑ k ∈ Finset.range (U.natDegree + 1),
       C (U.coeff k / (2 * (k : ℚ) + 1)) * X ^ k
     refine ⟨T, ?_⟩
-    have hT_coeff (k : ℕ) : T.coeff k = U.coeff k / (2 * (k : ℚ) + 1) := by
-      change (lcoeff ℚ k) T = _
-      dsimp only [T]
-      rw [map_sum]
-      simp only [lcoeff_apply, coeff_C_mul_X_pow]
-      by_cases hk : k ≤ U.natDegree
-      · rw [Finset.sum_eq_single k]
-        · simp
-        · intro b _ hb; simp [Ne.symm hb]
-        · intro hmem; exfalso; exact hmem (Finset.mem_range.mpr (by omega))
-      · rw [Finset.sum_eq_zero]
-        · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_div]
-        · intro b hb; have : b < U.natDegree + 1 := Finset.mem_range.mp hb
-          simp [show k ≠ b by omega]
+    have hT_coeff (k : ℕ) : T.coeff k = U.coeff k / (2 * (k : ℚ) + 1) :=
+      coeff_sum_range_C_mul_X_pow
+        (fun i hi => by rw [coeff_eq_zero_of_natDegree_lt hi, zero_div]) k
     have hTU : 2 * X * derivative T + T = U := by
       ext k
       have hX1 : (X * derivative T).coeff k = (k : ℚ) * T.coeff k := by
