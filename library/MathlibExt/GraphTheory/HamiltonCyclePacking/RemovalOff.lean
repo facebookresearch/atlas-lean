@@ -34,199 +34,69 @@ private theorem exists_prescribed_removal_off {n : ℕ} {B : Fin n → Fin n →
     (h2 : ∀ A C : Finset (Fin n), Disjoint A X → Disjoint C X → κ ≤ #A → κ ≤ #C →
       β' * #A * #C ≤ (pairCount B A C : ℝ)) (hβ : 0 ≤ β) (hβ' : 0 ≤ β') (hτ : 0 ≤ τ)
     (hout : ∀ x ∉ X, d ≤ #{y | B x y}) (hin : ∀ y ∉ X, d ≤ #{x | B x y}) (hδ : 0 < δ)
-    (hf1 : ∀ x ∉ X, 2 * δ + 1 ≤ f x) (hf2 : ∀ x, (f x : ℝ) + 1 ≤ 2 * E) (hE0 : 0 ≤ E)
+    (hf1 : ∀ x ∉ X, 2 * δ + 1 ≤ f x) (hf2 : ∀ x, (f x : ℝ) + 1 ≤ 2 * E)
     (n1 : E ≤ β' * κ) (n2 : (E / δ + 1) * (β * κ + τ) + E + τ ≤ d) :
     ∃ S : Fin n → Finset (Fin n), (∀ x, ∀ y ∈ S x, B x y) ∧
       ∀ v, #(S v) + #{x | v ∈ S x} = f v := by
-  -- halves of the odd values are rounded up
-  let O : Finset (Fin n) := {v | ¬ Even (f v)}
-  have hO : Even #O := by
-    have h3 : ∑ v, f v = ∑ v, 2 * (f v / 2) + #O := by
-      rw [card_filter, ← sum_add_distrib]
-      refine sum_congr rfl fun v _ => ?_
-      by_cases h : Even (f v)
-      · rw [ite_eq_right (not_not.mpr h)]
-        obtain ⟨k, hk⟩ := h; omega
-      · rw [ite_eq_left h]
-        rw [Nat.not_even_iff] at h; omega
-    rw [h3, ← mul_sum] at hf
-    exact (Nat.even_add.mp hf).mp (even_two_mul _)
-  obtain ⟨T, hTO, hT⟩ : ∃ T ⊆ O, #T = #O / 2 := exists_subset_card_eq (Nat.div_le_self _ _)
-  let r : Fin n → ℕ := fun v => f v / 2 + if v ∈ T then 1 else 0
-  let s : Fin n → ℕ := fun v => f v / 2 + if v ∈ O \ T then 1 else 0
-  have hrs : ∀ v, r v + s v = f v := by
-    intro v
-    simp only [r, s, mem_sdiff]
-    by_cases h : v ∈ O
-    · have h3 := (mem_filter.mp h).2
-      rw [Nat.not_even_iff] at h3
-      by_cases h4 : v ∈ T <;> simp only [h, h4, ite_true, ite_false, not_true, not_false_iff,
-        and_true, and_false] <;> omega
-    · have h3 : Even (f v) := by
-        by_contra hno; exact h (mem_filter.mpr ⟨mem_univ _, hno⟩)
-      have h4 : v ∉ T := fun h4 => h (hTO h4)
-      simp only [h, h4, ite_false, false_and]
-      obtain ⟨k, hk⟩ := h3; omega
-  have hsum : ∑ v, r v = ∑ v, s v := by
-    simp only [r, s, sum_add_distrib, sum_ite_mem, univ_inter, sum_const, smul_eq_mul, mul_one]
-    rw [card_sdiff_of_subset hTO, hT]
-    obtain ⟨k, hk⟩ := hO; omega
-  have hlow : ∀ v ∉ X, δ ≤ r v ∧ δ ≤ s v := by
-    intro v hv
-    have h3 := hf1 v hv
-    have h4 : f v ≤ 2 * (f v / 2) + 1 := by omega
-    have h5 : (f v : ℝ) ≤ 2 * ((f v / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast h4
-    have h6 : δ ≤ ((f v / 2 : ℕ) : ℝ) := by linarith
-    simp only [r, s]
-    push_cast
-    constructor
-    · split_ifs <;> linarith
-    · split_ifs <;> linarith
-  have hzero : ∀ v ∈ X, r v = 0 ∧ s v = 0 := fun v hv => by
-    have := hrs v
-    rw [hf0 v hv] at this; omega
-  have hup : ∀ v, (r v : ℝ) ≤ E ∧ (s v : ℝ) ≤ E := by
-    intro v
-    have h3 := hf2 v
-    have h4 : 2 * r v ≤ f v + 1 := by
-      simp only [r]
-      by_cases h : v ∈ T
-      · have h5 := (mem_filter.mp (hTO h)).2
-        rw [Nat.not_even_iff] at h5
-        rw [ite_eq_left h]; omega
-      · rw [ite_eq_right h]; omega
-    have h5 : 2 * s v ≤ f v + 1 := by
-      simp only [s]
-      by_cases h : v ∈ O \ T
-      · have h5 := (mem_filter.mp (mem_sdiff.mp h).1).2
-        rw [Nat.not_even_iff] at h5
-        rw [ite_eq_left h]; omega
-      · rw [ite_eq_right h]; omega
-    have h6 : 2 * (r v : ℝ) ≤ f v + 1 := by exact_mod_cast h4
-    have h7 : 2 * (s v : ℝ) ≤ f v + 1 := by exact_mod_cast h5
-    constructor <;> linarith
-  -- sums do not see `X`
-  have hoff : ∀ (g : Fin n → ℕ), (∀ v ∈ X, g v = 0) → ∀ A : Finset (Fin n),
-      ∑ v ∈ A, g v = ∑ v ∈ A \ X, g v := fun g hg A => by
-    rw [← sum_inter_add_sum_sdiff A X, sum_eq_zero fun v hv => hg v (mem_inter.mp hv).2, zero_add]
-  have hsumlow : ∀ (g : Fin n → ℕ), (∀ v ∉ X, δ ≤ g v) → ∀ A : Finset (Fin n),
-      (#(A \ X) : ℝ) * δ ≤ ((∑ v ∈ A, g v : ℕ) : ℝ) := by
-    intro g hg A
-    have h3 : (#(A \ X) : ℝ) * δ ≤ ((∑ v ∈ A \ X, g v : ℕ) : ℝ) := by
-      push_cast
-      rw [← nsmul_eq_mul, ← sum_const]
-      exact sum_le_sum fun v hv => hg v (mem_sdiff.mp hv).2
-    have h5 : ((∑ v ∈ A \ X, g v : ℕ) : ℝ) ≤ ((∑ v ∈ A, g v : ℕ) : ℝ) := by
-      exact_mod_cast sum_le_sum_of_subset sdiff_subset
-    exact h3.trans h5
-  have hsumup : ∀ (g : Fin n → ℕ), (∀ v, (g v : ℝ) ≤ E) → (∀ v ∈ X, g v = 0) →
-      ∀ A : Finset (Fin n), ((∑ v ∈ A, g v : ℕ) : ℝ) ≤ #(A \ X) * E := by
-    intro g hg hg0 A
-    rw [hoff g hg0 A]
-    push_cast
-    rw [← nsmul_eq_mul, ← sum_const]
-    exact sum_le_sum fun v _ => hg v
-  -- the arcs do not see `X`
-  have hpair : ∀ A C : Finset (Fin n), pairCount B A C = pairCount B (A \ X) (C \ X) := by
-    intro A C
+  rcases (Xᶜ).eq_empty_or_nonempty with hX | hX
+  · obtain rfl := (compl_eq_empty_iff X).mp hX
+    exact ⟨fun _ => ∅, by simp, fun v => by simp [hf0 v (mem_univ _)]⟩
+  -- Relabel the vertices outside `X`. No demand or incident arc is lost.
+  let e := ((Xᶜ).orderEmbOfFin rfl).toEmbedding
+  have he : univ.map e = Xᶜ := map_orderEmbOfFin_univ _ _
+  have hoff (i) : e i ∉ X := mem_compl.mp (orderEmbOfFin_mem _ _ i)
+  have hcases (x : Fin n) : x ∈ X ∨ ∃ i, e i = x := by
+    have hx : x ∈ X ∪ univ.map e := by rw [he, union_compl]; exact mem_univ _
+    simpa only [mem_union, mem_map, mem_univ, true_and] using hx
+  have hcard (p : Fin n → Prop) [inst : DecidablePred p] (hp : ∀ x, p x → x ∉ X) :
+      #{x | p x} = #{i | p (e i)} := by
+    have h : univ.filter p = (univ.map e).filter p := by
+      rw [he]
+      ext x
+      simp only [mem_filter, mem_univ, true_and, mem_compl]
+      exact ⟨fun hx => ⟨hp x hx, hx⟩, And.right⟩
+    rw [h, filter_map, card_map]
+    rfl
+  have heven : Even (∑ i, f (e i)) := by
+    rw [← sum_map, he, sum_subset (subset_univ _) (fun x _ hx => hf0 x (notMem_compl.mp hx))]
+    exact hf
+  let R := fun i j => B (e i) (e j)
+  have hpairs (A C : Finset (Fin #(Xᶜ))) :
+      pairCount B (A.map e) (C.map e) = pairCount R A C := by
     unfold pairCount
-    congr 1
-    ext a
-    simp only [mem_filter, mem_product, mem_sdiff]
-    exact ⟨fun h => ⟨⟨⟨h.1.1, (hBX _ _ h.2).1⟩, h.1.2, (hBX _ _ h.2).2⟩, h.2⟩,
-      fun h => ⟨⟨h.1.1.1, h.1.2.1⟩, h.2⟩⟩
-  -- the main estimate for a small set `Y` and another set `A'`
-  have key : ∀ (y a e : ℝ) (R : ℝ), 0 ≤ y → y ≤ κ → 0 ≤ a → e ≤ β * a * y + τ * (a + y) →
-      a * δ ≤ R → y * E ≤ d * y - e ∨ y * E ≤ R := by
-    intro y a e R hy hyκ ha he hR
-    by_cases hc : a ≤ (E / δ + 1) * y
-    · left
-      have h3 : e ≤ ((E / δ + 1) * (β * κ + τ) + τ) * y := by
-        calc e ≤ β * a * y + τ * (a + y) := he
-          _ = a * (β * y + τ) + τ * y := by ring
-          _ ≤ (E / δ + 1) * y * (β * κ + τ) + τ * y := by gcongr
-          _ = _ := by ring
-      have h4 : ((E / δ + 1) * (β * κ + τ) + E + τ) * y ≤ d * y := by gcongr
-      linarith
-    · right
-      push Not at hc
-      have h6 : E / δ * y ≤ a := by linarith
-      calc y * E = E / δ * y * δ := by field_simp
-        _ ≤ a * δ := by gcongr
-        _ ≤ R := hR
-  obtain ⟨S, s1, s2, s3⟩ := exists_prescribed_subrelation B r s hsum (fun A Y => by
-    have hpc : #{a ∈ A ×ˢ Y | B a.1 a.2} = pairCount B A Y := rfl
-    rw [hpc]
-    have hsA := sum_add_sum_compl A r
-    have hsY := sum_add_sum_compl Y s
-    have huA := hsumup r (fun v => (hup v).1) (fun v hv => (hzero v hv).1) A
-    have huY := hsumup s (fun v => (hup v).2) (fun v hv => (hzero v hv).2) Y
-    by_cases hYκ : #(Y \ X) < κ
-    · -- few columns
-      have h3 : pairCount B A Y + pairCount B Aᶜ Y = ∑ y ∈ Y, #{x | B x y} := by
-        rw [pairCount_eq_sum', pairCount_eq_sum', ← sum_add_distrib]
-        refine sum_congr rfl fun y _ => ?_
-        rw [← card_union_of_disjoint (disjoint_filter_filter disjoint_compl_right),
-          ← filter_union, union_compl]
-      have h4 : (d : ℝ) * #(Y \ X) ≤ pairCount B A Y + pairCount B Aᶜ Y := by
-        have h5 : (d : ℝ) * #(Y \ X) ≤ ((∑ y ∈ Y \ X, #{x | B x y} : ℕ) : ℝ) := by
-          push_cast
-          rw [mul_comm, ← nsmul_eq_mul, ← sum_const]
-          exact sum_le_sum fun y hy => hin y (mem_sdiff.mp hy).2
-        have h6 : ((∑ y ∈ Y \ X, #{x | B x y} : ℕ) : ℝ) ≤ ((∑ y ∈ Y, #{x | B x y} : ℕ) : ℝ) := by
-          exact_mod_cast sum_le_sum_of_subset sdiff_subset
-        rw [← h3] at h6
-        rw [Nat.cast_add] at h6
-        exact h5.trans h6
-      have h5 := key #(Y \ X) #(Aᶜ \ X) (pairCount B Aᶜ Y) ((∑ v ∈ Aᶜ, r v : ℕ) : ℝ)
-        (Nat.cast_nonneg _) (by exact_mod_cast hYκ.le) (Nat.cast_nonneg _)
-        (by rw [hpair]; exact h1 _ _) (hsumlow r (fun v hv => (hlow v hv).1) Aᶜ)
-      have h6 : ((∑ v ∈ Y, s v : ℕ) : ℝ) ≤ pairCount B A Y + ((∑ v ∈ Aᶜ, r v : ℕ) : ℝ) := by
-        have h7 : (0 : ℝ) ≤ pairCount B A Y := Nat.cast_nonneg _
-        have h8 : (0 : ℝ) ≤ ((∑ v ∈ Aᶜ, r v : ℕ) : ℝ) := Nat.cast_nonneg _
-        rcases h5 with h5 | h5 <;> linarith
-      have h7 : ∑ v ∈ Y, s v ≤ pairCount B A Y + ∑ v ∈ Aᶜ, r v := by exact_mod_cast h6
-      omega
-    by_cases hAκ : #(A \ X) < κ
-    · -- few rows
-      have h3 : pairCount B A Y + pairCount B A Yᶜ = ∑ x ∈ A, #{y | B x y} := by
-        rw [pairCount_eq_sum, pairCount_eq_sum, ← sum_add_distrib]
-        refine sum_congr rfl fun y _ => ?_
-        rw [← card_union_of_disjoint (disjoint_filter_filter disjoint_compl_right),
-          ← filter_union, union_compl]
-      have h4 : (d : ℝ) * #(A \ X) ≤ pairCount B A Y + pairCount B A Yᶜ := by
-        have h5 : (d : ℝ) * #(A \ X) ≤ ((∑ x ∈ A \ X, #{y | B x y} : ℕ) : ℝ) := by
-          push_cast
-          rw [mul_comm, ← nsmul_eq_mul, ← sum_const]
-          exact sum_le_sum fun y hy => hout y (mem_sdiff.mp hy).2
-        have h6 : ((∑ x ∈ A \ X, #{y | B x y} : ℕ) : ℝ) ≤ ((∑ x ∈ A, #{y | B x y} : ℕ) : ℝ) := by
-          exact_mod_cast sum_le_sum_of_subset sdiff_subset
-        rw [← h3] at h6
-        rw [Nat.cast_add] at h6
-        exact h5.trans h6
-      have h5 := key #(A \ X) #(Yᶜ \ X) (pairCount B A Yᶜ) ((∑ v ∈ Yᶜ, s v : ℕ) : ℝ)
-        (Nat.cast_nonneg _) (by exact_mod_cast hAκ.le) (Nat.cast_nonneg _) (by
-          have := h1 (A \ X) (Yᶜ \ X)
-          rw [hpair]; linarith) (hsumlow s (fun v hv => (hlow v hv).2) Yᶜ)
-      have h6 : ((∑ v ∈ A, r v : ℕ) : ℝ) ≤ pairCount B A Y + ((∑ v ∈ Yᶜ, s v : ℕ) : ℝ) := by
-        have h7 : (0 : ℝ) ≤ pairCount B A Y := Nat.cast_nonneg _
-        have h8 : (0 : ℝ) ≤ ((∑ v ∈ Yᶜ, s v : ℕ) : ℝ) := Nat.cast_nonneg _
-        rcases h5 with h5 | h5 <;> linarith
-      exact_mod_cast h6
-    · push Not at hYκ hAκ
-      have h3 := h2 (A \ X) (Y \ X) sdiff_disjoint sdiff_disjoint hAκ hYκ
-      rw [← hpair] at h3
-      have h4 : (κ : ℝ) ≤ #(Y \ X) := by exact_mod_cast hYκ
-      have h5 : ((∑ v ∈ A, r v : ℕ) : ℝ) ≤ pairCount B A Y := by
-        calc ((∑ v ∈ A, r v : ℕ) : ℝ) ≤ #(A \ X) * E := huA
-          _ ≤ #(A \ X) * (β' * κ) := mul_le_mul_of_nonneg_left n1 (Nat.cast_nonneg _)
-          _ ≤ #(A \ X) * (β' * #(Y \ X)) := mul_le_mul_of_nonneg_left
-              (mul_le_mul_of_nonneg_left h4 hβ') (Nat.cast_nonneg _)
-          _ = β' * #(A \ X) * #(Y \ X) := by ring
-          _ ≤ _ := h3
-      have h6 : ∑ v ∈ A, r v ≤ pairCount B A Y := by exact_mod_cast h5
-      omega)
-  exact ⟨S, s1, fun v => by rw [s2, s3, hrs]⟩
+    rw [← prodMap_map_product, filter_map, card_map]
+    rfl
+  have hd (A : Finset (Fin #(Xᶜ))) : Disjoint (A.map e) X := by
+    refine disjoint_left.mpr fun x hx => ?_
+    obtain ⟨i, -, rfl⟩ := mem_map.mp hx
+    exact hoff i
+  have hup : UpperPairs R β τ := fun A C => by
+    simpa only [hpairs, card_map] using h1 (A.map e) (C.map e)
+  have hlo : LowerPairs R β' κ := fun A C => by
+    simpa only [hpairs, card_map] using h2 _ _ (hd A) (hd C)
+  obtain ⟨S, hS, hdeg⟩ := exists_prescribed_removal (x₀ := ⟨0, card_pos.mpr hX⟩) heven hup hlo
+    hβ hβ' hτ (d := d) (fun i => by
+      rw [← hcard (B (e i)) (fun y h => (hBX _ _ h).2)]
+      exact hout _ (hoff i)) (fun j => by
+      rw [← hcard (fun x => B x (e j)) (fun x h => (hBX _ _ h).1)]
+      exact hin _ (hoff j)) hδ (fun i _ => hf1 _ (hoff i)) (fun i => hf2 (e i)) n1 n2
+  -- Extend the selected rows by the empty set on `X`.
+  let T := Function.extend e (fun i => (S i).map e) (fun _ => ∅)
+  have hT (i) : T (e i) = (S i).map e := e.injective.extend_apply _ _ _
+  have hTX (x) (hx : x ∈ X) : T x = ∅ :=
+    Function.extend_apply' _ _ _ (by rintro ⟨i, rfl⟩; exact hoff i hx)
+  have hB (x y) (hy : y ∈ T x) : B x y := by
+    rcases hcases x with hx | ⟨i, rfl⟩
+    · simp [hTX x hx] at hy
+    rw [hT] at hy
+    obtain ⟨j, hj, rfl⟩ := mem_map.mp hy
+    exact hS i j hj
+  refine ⟨T, hB, fun v => ?_⟩
+  rcases hcases v with hv | ⟨i, rfl⟩
+  · rw [hTX v hv, hf0 v hv, card_empty, zero_add, card_eq_zero, filter_eq_empty_iff]
+    exact fun x _ hx => (hBX x v (hB x v hx)).2 hv
+  rw [hcard (fun x => e i ∈ T x) (fun x h => (hBX _ _ (hB _ _ h)).1)]
+  simpa only [hT, card_map, mem_map'] using hdeg i
 
 open Classical in
 /-- A graph in which degrees can be corrected: it splits into two evenly distributed halves. -/
@@ -357,7 +227,7 @@ theorem IsCorrector.exists_removal {n : ℕ} {D : Finset (Sym2 (Fin n))} {X : Fi
       · rw [hg0 x hx]; push_cast; linarith
       · have h2 : g x ≤ f x := by have := hg1 x hx; omega
         have h3 : (g x : ℝ) ≤ f x := by exact_mod_cast h2
-        linarith [hf2 x hx]) (by linarith) n1 (by linarith)
+        linarith [hf2 x hx]) n1 (by linarith)
   -- the graph to be removed
   have hSX : ∀ x u, u ∈ S x → x ∉ X ∧ u ∉ X := fun x u h => ((hB x u).mp (s1 x u h)).2
   have hSD : ∀ x u, u ∈ S x → s(x, u) ∈ D := fun x u h => hBD x u ((hB x u).mp (s1 x u h)).1
