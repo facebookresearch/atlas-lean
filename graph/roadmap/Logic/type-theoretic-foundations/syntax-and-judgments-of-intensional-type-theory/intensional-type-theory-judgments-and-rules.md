@@ -6,7 +6,7 @@ $$
 \Gamma\;\mathsf{ctx}, \qquad \Gamma \vdash a : A, \qquad \Gamma \vdash a \equiv a' : A
 $$
 
-are mutually inductively defined as the least relations closed under the inference rules below together with the [congruence rules](congruence-rules-for-intensional-type-theory.md) (Appendix A, Preliminaries, p. 428; A.2, pp. 433–434). A *derivation* of a judgment is a finite tree constructed from these inference rules with that judgment at its root; the hypotheses of an inference rule are metatheoretic hypotheses of the deductive system, not internal object-language types (A.2, p. 434).
+are mutually inductively defined as the least relations closed under the inference rules below together with the [congruence rules](explicit-congruence-rules.md) (Appendix A, Preliminaries, p. 428; A.2, pp. 433–434). A *derivation* of a judgment is a finite tree constructed from these inference rules with that judgment at its root; the hypotheses of an inference rule are metatheoretic hypotheses of the deductive system, not internal object-language types (A.2, p. 434).
 
 **Context rules** (Appendix A.2.1, p. 434).
 
@@ -18,7 +18,7 @@ are mutually inductively defined as the least relations closed under the inferen
 - *Variables* (Vble): if $(x_1:A_1, \dots, x_n:A_n)\;\mathsf{ctx}$, then $x_1:A_1, \dots, x_n:A_n \vdash x_k : A_k$ for each $1 \le k \le n$.
 - *Equivalence*: if $\Gamma \vdash a : A$, then $\Gamma \vdash a \equiv a : A$; if $\Gamma \vdash a \equiv b : A$, then $\Gamma \vdash b \equiv a : A$; if $\Gamma \vdash a \equiv b : A$ and $\Gamma \vdash b \equiv c : A$, then $\Gamma \vdash a \equiv c : A$.
 - *Conversion*: if $\Gamma \vdash a : A$ and $\Gamma \vdash A \equiv B : \mathcal{U}_i$, then $\Gamma \vdash a : B$; if $\Gamma \vdash a \equiv b : A$ and $\Gamma \vdash A \equiv B : \mathcal{U}_i$, then $\Gamma \vdash a \equiv b : B$.
-- *Congruence*: the [congruence rules](congruence-rules-for-intensional-type-theory.md) asserting that each type former and term former preserves judgmental equality in each of its arguments.
+- *Congruence*: the [congruence rules](explicit-congruence-rules.md) asserting that each type former and term former preserves judgmental equality in each of its arguments.
 
 **Cumulative universe rules** (Appendix A.2.3, p. 436). For every external natural number $i \in \mathbb{N}$:
 
@@ -51,7 +51,7 @@ Universes are formulated à la Russell: there is no separate type-formation judg
 ## Depends on
 
 - [Raw syntax and capture-avoiding substitution for intensional type theory](intensional-type-theory-syntax-and-substitution.md)
-- [Congruence rules for judgmental equality in intensional type theory](congruence-rules-for-intensional-type-theory.md)
+- [Explicit congruence rules for intensional type theory](explicit-congruence-rules.md)
 
 ## Proof depends on
 
@@ -60,3 +60,4 @@ None.
 ## Sources
 
 - The Univalent Foundations Program, [*Homotopy Type Theory: Univalent Foundations of Mathematics*](https://hott.github.io/book/hott-online-82-g578b85c.pdf), first edition (online version `first-edition-82-g578b85c`), Institute for Advanced Study, Princeton, 2013: Remark 1.12.1 (p. 51: non-reflexivity paths not prohibited by path induction), Remark 1.12.2 and Chapter 1, Notes (p. 54: judgmental versus propositional equality and intensional versus extensional Martin-Löf type theory), Appendix A, Preliminaries (p. 428), A.2 (pp. 433–434: the three judgment forms, inference rules, and derivations), A.2.1 (p. 434: ctx-EMP and ctx-EXT), A.2.2 (p. 435: Vble, equivalence, conversion, and congruence), A.2.3 (p. 436: U-INTRO and U-CUMUL), A.2.4 (pp. 436–437: the five kinds of rule and Π-FORM, Π-INTRO, Π-ELIM, Π-COMP, Π-UNIQ), A.2.5 (p. 437: Σ-FORM, Σ-INTRO, Σ-ELIM, Σ-COMP, and absence of judgmental uniqueness), A.2.6–A.2.9 (pp. 438–439: excluded type formers and remark on other inductive types), A.2.10 (p. 439: =-FORM, =-INTRO, =-ELIM, =-COMP), A.2.11 (p. 440), A.3 (pp. 440–441: excluded axioms and higher inductive types), and Appendix A, Notes (p. 443: universes à la Russell).
+- The [list of congruence rules](explicit-congruence-rules.md) is a completion fixed in this folder and is not printed in the book. Appendix A.2.2 (p. 435) states the congruence principle, prints only the rule Π-INTRO-EQ, with one annotation on both sides, and omits the others. The varying annotations and the typing premises of the other rules are a choice of the linked page. For the two annotated eliminators $\mathsf{ind}_{\sum_{(x:A)} B}$ and $\mathsf{ind}_{=_A}$ no comparison with rules that keep the annotation fixed is made in this folder.
