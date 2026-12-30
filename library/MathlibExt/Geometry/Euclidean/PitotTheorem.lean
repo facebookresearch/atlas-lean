@@ -191,19 +191,11 @@ private theorem opposite_ray_of_sbtw {a o c : Plane} (h : Sbtw ℝ a o c) :
 
 private theorem smul_of_areaForm_eq_zero (ρ : PlaneOrientation) {u v : Plane} (hu : u ≠ 0)
     (h : ρ.areaForm u v = 0) : ∃ k : ℝ, v = k • u := by
-  refine ⟨⟪u, v⟫ / ‖u‖ ^ 2, ?_⟩
-  apply ext_inner_right ℝ
-  intro w
-  rw [real_inner_smul_left, div_mul_eq_mul_div,
-    eq_div_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hu))]
-  have q := ρ.inner_mul_inner_add_areaForm_mul_areaForm u v w
-  rw [h, zero_mul, add_zero] at q
-  linarith
-
-private theorem abs_sub_lt_add_of_positive {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
-    |u - v| < u + v := by
-  rw [abs_lt]
-  constructor <;> linarith
+  refine ⟨⟪u, v⟫ / ‖u‖ ^ 2, ext_inner_right ℝ fun w ↦ ?_⟩
+  have := ρ.inner_mul_inner_add_areaForm_mul_areaForm u v w
+  rw [real_inner_smul_left]
+  field_simp
+  grind
 
 private theorem crossed_areaForm_ne_zero_of_pitot (ρ : PlaneOrientation) {u v : Plane}
     {lam μ : ℝ} (hu : u ≠ 0) (hv : v ≠ 0)
@@ -212,36 +204,12 @@ private theorem crossed_areaForm_ne_zero_of_pitot (ρ : PlaneOrientation) {u v :
     ρ.areaForm u v ≠ 0 := by
   intro h
   obtain ⟨k, rfl⟩ := smul_of_areaForm_eq_zero ρ hu h
-  have hk : k ≠ 0 := by intro hk; exact hv (by simp [hk])
-  have h₁ : (u - k • u : Plane) = (1 - k) • u := by rw [sub_smul, one_smul]
-  have h₂ : ((-lam) • u - (-μ) • k • u : Plane) = ((-lam) - (-μ) * k) • u := by
-    rw [smul_smul, sub_smul]
-  have h₃ : (k • u - (-lam) • u : Plane) = (k - (-lam)) • u := by rw [sub_smul]
-  have h₄ : ((-μ) • k • u - u : Plane) = ((-μ) * k - 1) • u := by
-    rw [sub_smul, one_smul, smul_smul]
-  rw [h₁, h₂, h₃, h₄] at heq
-  simp only [norm_smul, Real.norm_eq_abs, ← add_mul] at heq
-  have hscalar := mul_right_cancel₀ (norm_ne_zero_iff.mpr hu) heq
-  rcases lt_or_gt_of_ne hk with hneg | hpos
-  · let l : ℝ := -k
-    have hl : 0 < l := neg_pos.mpr hneg
-    have hn : 0 < μ * l := mul_pos hμ hl
-    have hlk : k = -l := by simp [l]
-    rw [hlk] at hscalar
-    have hA : 1 - (-l) = 1 + l := by ring
-    have hB : -lam - (-μ) * (-l) = -(lam + μ * l) := by ring
-    have hC : -l - (-lam) = lam - l := by ring
-    have hD : (-μ) * (-l) - 1 = μ * l - 1 := by ring
-    rw [hA, hB, hC, hD, abs_of_pos (add_pos zero_lt_one hl), abs_neg,
-      abs_of_pos (add_pos hlam hn)] at hscalar
-    linarith [abs_sub_lt_add_of_positive hlam hl, abs_sub_lt_add_of_positive hn zero_lt_one]
-  · have hn : 0 < μ * k := mul_pos hμ hpos
-    have hB : -lam - (-μ) * k = -(lam - μ * k) := by ring
-    have hC : k - (-lam) = k + lam := by ring
-    have hD : (-μ) * k - 1 = -(μ * k + 1) := by ring
-    rw [hB, hC, hD, abs_neg, abs_neg, abs_of_pos (add_pos hpos hlam),
-      abs_of_pos (add_pos hn zero_lt_one)] at hscalar
-    linarith [abs_sub_lt_add_of_positive zero_lt_one hpos, abs_sub_lt_add_of_positive hlam hn]
+  have hk : k ≠ 0 := by rintro rfl; simp at hv
+  have hscalar : |1 - k| + |-lam - -μ * k| = |k - -lam| + |-μ * k - 1| :=
+    mul_right_cancel₀ (norm_ne_zero_iff.mpr hu) <| by
+      simpa only [add_mul, ← Real.norm_eq_abs, ← norm_smul, sub_smul, one_smul, mul_smul] using heq
+  have := mul_pos_iff_of_pos_left (b := k) hμ
+  rcases lt_or_gt_of_ne hk with hk | hk <;> grind
 
 private theorem inward_orientation_of_crossing {a b c d o : Plane}
     (hac : Sbtw ℝ a o c) (hbd : Sbtw ℝ b o d)
@@ -312,23 +280,6 @@ private theorem normal_dot_from_positive_areaForm {ρ : PlaneOrientation} {u v :
   exact mul_pos (inv_pos.mpr (norm_pos_iff.mpr hv))
     (mul_pos (inv_pos.mpr (norm_pos_iff.mpr hu)) h)
 
-private theorem corner_arithmetic {α β r t : ℝ} (hunit : α ^ 2 + β ^ 2 = 1)
-    (hα : 0 < 1 - α) (ht : t = r * β / (1 - α)) :
-    t * α + r * β = t ∧ t * β - r * α = r := by
-  have h := (eq_div_iff hα.ne').mp ht
-  refine ⟨by linarith, ?_⟩
-  have h' : t * β = r * (1 + α) := by
-    apply mul_right_cancel₀ hα.ne'
-    calc
-      (t * β) * (1 - α) = (t * (1 - α)) * β := by ring
-      _ = r * β ^ 2 := by rw [h]; ring
-      _ = r * (1 + α) * (1 - α) := by
-        rw [show β ^ 2 = (1 + α) * (1 - α) by linarith [calc
-          (1 + α) * (1 - α) = 1 - α ^ 2 := by ring
-          _ = β ^ 2 := by linarith]]
-        ring
-  linarith
-
 /-- Let `e` and `t` be unit vectors with `0 < ⟪ρ.rightAngleRotation e, t⟫`. Then there is a
 positive `cot` such that, for every `r`, the point `(r * cot) • e + r • ρ.rightAngleRotation e`
 has inner product `r * cot` with `t` and inner product `-r` with `ρ.rightAngleRotation t`. -/
@@ -342,8 +293,6 @@ private theorem corner_center (ρ : PlaneOrientation) {e t : Plane} (he : ‖e�
   have hα : 0 < 1 - ⟪e, t⟫ := by
     nlinarith [hunit, mul_pos hin hin, sq_nonneg (⟪e, t⟫ - 1)]
   refine ⟨⟪ρ.rightAngleRotation e, t⟫ / (1 - ⟪e, t⟫), div_pos hin hα, fun r ↦ ?_⟩
-  obtain ⟨h₁, h₂⟩ := corner_arithmetic hunit hα
-    (mul_div_assoc r ⟪ρ.rightAngleRotation e, t⟫ (1 - ⟪e, t⟫)).symm
   have hte : ⟪ρ.rightAngleRotation t, e⟫ = -⟪ρ.rightAngleRotation e, t⟫ := by
     rw [ρ.inner_rightAngleRotation_left t e, ρ.inner_rightAngleRotation_left e t,
       ρ.areaForm_swap t e]
@@ -352,7 +301,7 @@ private theorem corner_center (ρ : PlaneOrientation) {e t : Plane} (he : ‖e�
   rw [inner_add_right, inner_add_right, real_inner_smul_right, real_inner_smul_right,
     real_inner_smul_right, real_inner_smul_right, real_inner_comm e t,
     real_inner_comm (ρ.rightAngleRotation e) t, hte, htn]
-  constructor <;> linarith
+  grind
 
 /-- **Converse of Pitot's theorem.** For a planar quadrilateral whose diagonals meet strictly
 between their endpoints, equality of the two sums of opposite side lengths gives a
