@@ -139,20 +139,24 @@ private theorem conditioned_spectrum (P : BirthDeathParams) (μ : Measure ℕ) (
   · simp [h]
   · simp [h, spectrum_off_survival P t hj h]
 
-private theorem measurable_width (P : BirthDeathParams) (t : ℝ) (c : Cell) :
-    Measurable fun ω ↦ P.skeletonCloneSize ω t c := by
+/-- For division and death rates $b > d ≥ 0$ and any cell, its skeleton clone size is
+jointly measurable in the observation time and the noise. -/
+private theorem joint_width (P : BirthDeathParams) (c : Cell) :
+    Measurable fun z : ℝ × Noise ↦ P.skeletonCloneSize z.2 z.1 c := by
   refine measurable_encard.comp (measurable_set_iff.2 fun v ↦ ?_)
-  change Measurable fun ω ↦ P.IsSkeleton ω t v ∧ IsDescendant c v
+  change Measurable fun z : ℝ × Noise ↦ P.IsSkeleton z.2 z.1 v ∧ IsDescendant c v
   simp_rw [skeleton_iff]
   refine .and (.and ?_ ?_) measurable_const
-  · have h := life_data id (by fun_prop) (by fun_prop) P v.1 v.2
-    exact (h.1.and (measurableSet_setOfPred.1 (measurableSet_le h.2.1 measurable_const))).and
-      (measurableSet_setOfPred.1 (measurableSet_lt measurable_const h.2.2))
-  · apply Measurable.forall
-    intro n
-    refine .exists fun q ↦ ?_
-    have h := life_data id (by fun_prop) (by fun_prop) P v.1 (q ++ v.2)
+  · have h := life_data (X := ℝ × Noise) Prod.snd (by fun_prop) (by fun_prop) P v.1 v.2
+    exact (h.1.and (measurableSet_setOfPred.1 (measurableSet_le h.2.1 measurable_fst))).and
+      (measurableSet_setOfPred.1 (measurableSet_lt measurable_fst h.2.2))
+  · refine Measurable.forall fun n ↦ .exists fun q ↦ ?_
+    have h := life_data (X := ℝ × Noise) Prod.snd (by fun_prop) (by fun_prop) P v.1 (q ++ v.2)
     exact h.1.and (measurableSet_setOfPred.1 (measurableSet_lt measurable_const h.2.2))
+
+private theorem measurable_width (P : BirthDeathParams) (t : ℝ) (c : Cell) :
+    Measurable fun ω ↦ P.skeletonCloneSize ω t c :=
+  (joint_width P c).comp (measurable_prodMk_left (x := t))
 
 private theorem measurable_term (P : BirthDeathParams) (t : ℝ) (j : ℕ) (c : Cell) :
     Measurable fun ω ↦ if c.2 ≠ [] ∧ P.skeletonCloneSize ω t c = j
@@ -435,19 +439,6 @@ private theorem independent_future (P : BirthDeathParams) (μ : Measure ℕ) [Is
     exact fun c hc ↦ dite_eq_left hc
   rw [eq] at hh
   exact hh
-
-private theorem joint_width (P : BirthDeathParams) (c : Cell) :
-    Measurable fun z : ℝ × Noise ↦ P.skeletonCloneSize z.2 z.1 c := by
-  refine measurable_encard.comp (measurable_set_iff.2 fun v ↦ ?_)
-  change Measurable fun z : ℝ × Noise ↦ P.IsSkeleton z.2 z.1 v ∧ IsDescendant c v
-  simp_rw [skeleton_iff]
-  refine .and (.and ?_ ?_) measurable_const
-  · have h := life_data (X := ℝ × Noise) Prod.snd (by fun_prop) (by fun_prop) P v.1 v.2
-    exact (h.1.and (measurableSet_setOfPred.1 (measurableSet_le h.2.1 measurable_fst))).and
-      (measurableSet_setOfPred.1 (measurableSet_lt measurable_fst h.2.2))
-  · refine Measurable.forall fun n ↦ .exists fun q ↦ ?_
-    have h := life_data (X := ℝ × Noise) Prod.snd (by fun_prop) (by fun_prop) P v.1 (q ++ v.2)
-    exact h.1.and (measurableSet_setOfPred.1 (measurableSet_lt measurable_const h.2.2))
 
 private noncomputable abbrev cloneMass (P : BirthDeathParams) (μ : Measure ℕ) (j : ℕ) (s : ℝ) :=
   noiseLaw μ {ω | rootWidth P ω s = j}
@@ -903,18 +894,6 @@ private theorem viable_after (P : BirthDeathParams) (ω : Noise) :
   rw [survives_fork]
   simp [after, viable, dividesSet]
   tauto
-private theorem mass_viable (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
-    afterLaw μ (viable P) = ENNReal.ofReal P.survivalProb := by
-  let B := (viable P)
-  have mB : MeasurableSet B := (measurableSet_Iio.prod .univ).prod
-    ((measurable_survival P).compl.prod (measurable_survival P).compl).compl
-  have h := (first_event_law P μ).measure_preimage (MeasurableSet.univ.prod mB).nullMeasurableSet
-  have e : (fun ω : Noise ↦ (clock P (ω rootCell).1, after ω)) ⁻¹' (univ ×ˢ B) =
-    P.survivalEvent := by
-    ext ω
-    simpa [B] using viable_after P ω
-  have := isProbabilityMeasure_expMeasure (rate_pos P)
-  rwa [e, Measure.prod_prod, measure_univ, one_mul, survival_exact, eq_comm] at h
 
 private noncomputable abbrev fq (P : BirthDeathParams) := ENNReal.ofReal P.survivalProb
 private noncomputable abbrev fb (P : BirthDeathParams) := ENNReal.ofReal (coin P)
@@ -922,6 +901,14 @@ private noncomputable def D (P : BirthDeathParams) : Set (I × ℕ) := Iio (coin
 private theorem mD (P : BirthDeathParams) : MeasurableSet (D P) := measurableSet_Iio.prod .univ
 private theorem mV (P : BirthDeathParams) : MeasurableSet (viable P) := (mD P).prod
   ((measurable_survival P).compl.prod (measurable_survival P).compl).compl
+
+private theorem mass_viable (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
+    afterLaw μ (viable P) = ENNReal.ofReal P.survivalProb := by
+  have := isProbabilityMeasure_expMeasure (rate_pos P)
+  have h : MeasurePreserving after (noiseLaw μ) (afterLaw μ) :=
+    measurePreserving_snd.comp (first_event_law P μ)
+  rw [← h.measure_preimage (mV P).nullMeasurableSet, ← survival_exact P μ]
+  exact congrArg (noiseLaw μ) (Set.ext (viable_after P))
 
 open scoped Classical in
 private noncomputable def observed (P : BirthDeathParams) (t : ℝ) (x : ℝ × After) : ℕ∞ :=
@@ -1004,68 +991,26 @@ private theorem after_split (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabi
 
 private noncomputable abbrev gm (P : BirthDeathParams) (μ : Measure ℕ) (j : ℕ) (t : ℝ) :=
   (cloneMass P μ j t).toReal
-private theorem gm_meas (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] (j : ℕ) :
-    Measurable (gm P μ j) :=
-  (measurable_measure_prodMk_left (ν := noiseLaw μ) ((joint_width P rootCell).eq_const
-    (j : ℕ∞)).setOf).ennreal_toReal
 private theorem gm_bounds (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (j : ℕ) (t : ℝ) : gm P μ j t ∈ Icc (0 : ℝ) 1 := ⟨ENNReal.toReal_nonneg, measureReal_le_one⟩
 private theorem mem_coin (P : BirthDeathParams) : coin P ∈ Icc (0 : ℝ) 1 :=
   ⟨by linarith [(coin_bounds P).1], (coin_bounds P).2⟩
-private theorem real_fb (P : BirthDeathParams) : (fb P).toReal = coin P :=
-  ENNReal.toReal_ofReal (mem_coin P).1
-private theorem real_fq (P : BirthDeathParams) : (fq P).toReal = P.survivalProb :=
-  ENNReal.toReal_ofReal P.survivalProb_mem_Ioc.1.le
-private theorem closed_zero (P : BirthDeathParams) : coin P * P.extinctionProb ^ 2 + (1 - coin P) =
-    P.extinctionProb := by
-  have h := (rate_pos P).ne'
-  have h' := P.divisionRate_pos.ne'
-  dsimp [coin, BirthDeathParams.extinctionProb, rate] at *
-  field_simp
-  ring
-
-private theorem scalar_zero (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
-    {t : ℝ} (ht : 0 ≤ t) : gm P μ 0 t = ∫ l, (if t < l then P.extinctionProb else
-      coin P * (gm P μ 0 (t - l)) ^ 2 + (1 - coin P)) ∂expMeasure (rate P) := by
-  let m := fun l : ℝ ↦ afterLaw μ {w | observed P t (l, w) = (0 : ℕ)}
-  have mm : Measurable m := measurable_measure_prodMk_left ((meas_observed P t).eq_const
-    (0 : ℕ∞)).setOf
-  rw [gm, measured_observation P μ ht, ← integral_toReal (f := m) mm.aemeasurable (by simp [m])]
-  apply integral_congr_ae
-  apply Filter.Eventually.of_forall
-  intro l
-  by_cases h : t < l
-  · simp only [m, before_split P μ h 0, initialMass, ↓reduceIte, ite_eq_left h]
-    rw [ENNReal.toReal_sub_of_le (by exact ENNReal.ofReal_le_one.mpr P.survivalProb_mem_Ioc.2)
-      (by simp),
-      ENNReal.toReal_one, real_fq]
-    simp [BirthDeathParams.survivalProb]
-  · have hc : convMass P μ 0 (t - l) = cloneMass P μ 0 (t - l) * cloneMass P μ 0 (t - l) := by
-      simp [convMass]
-    have hf : cloneMass P μ 0 (t - l) ≠ ⊤ := measure_ne_top _ _
-    simp only [m, after_split P μ (le_of_not_gt h) 0, ↓reduceIte, ite_eq_right h, hc]
-    rw [ENNReal.toReal_add (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hf hf))
-      (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self),
-      ENNReal.toReal_sub_of_le (ENNReal.ofReal_le_one.mpr (mem_coin P).2) (by simp)]
-    simp [ENNReal.toReal_mul, real_fb, gm, pow_two]
 
 open scoped Classical in
--- Uniqueness of the clone probabilities on finite time intervals.
+/-- For division and death rates $b > d ≥ 0$, suppose that at each $t ≥ 0$, $|f(t)| ≤ 1$
+and $f(t)$ is the integral of $K(t,·)$ against the exponential law of rate $b+d$. If for all
+real $t,l$ the kernel vanishes for $l > t$ and has magnitude at most $|f(t-l)|$ otherwise,
+then $f(T) = 0$ for every $T ≥ 0$. -/
 private theorem vanish_on_window (P : BirthDeathParams) (f : ℝ → ℝ) (K : ℝ → ℝ → ℝ)
-    (hf : ∀ t, |f t| ≤ 1) (hi : ∀ t, 0 ≤ t → f t = ∫ l, K t l ∂expMeasure (rate P))
-    (hk : ∀ t l, 0 ≤ t → 0 ≤ l → |K t l| ≤ if l ≤ t then |f (t - l)| else 0)
+    (hf : ∀ t, 0 ≤ t → |f t| ≤ 1) (hi : ∀ t, 0 ≤ t → f t = ∫ l, K t l ∂expMeasure (rate P))
+    (hk : ∀ t l, |K t l| ≤ if l ≤ t then |f (t - l)| else 0)
     {T : ℝ} (hT : 0 ≤ T) : f T = 0 := by
   have hp := isProbabilityMeasure_expMeasure (rate_pos P)
   let S := (fun t ↦ |f t|) '' Icc 0 T
   have ne : S.Nonempty := ⟨_, 0, ⟨le_rfl, hT⟩, rfl⟩
-  have bd : BddAbove S := ⟨1, fun _ ⟨t, _, h⟩ ↦ h ▸ hf t⟩
+  have bd : BddAbove S := ⟨1, fun _ ⟨t, ht, h⟩ ↦ h ▸ hf t ht.1⟩
   have point {t : ℝ} (ht : t ∈ Icc 0 T) : |f t| ≤ sSup S := le_csSup bd ⟨t, ht, rfl⟩
   have nm : 0 ≤ sSup S := (abs_nonneg _).trans (point ⟨hT, le_rfl⟩)
-  have aeL : ∀ᵐ l ∂expMeasure (rate P), 0 ≤ l := by
-    rw [← (first_clock P).map_eq, ae_map_iff (first_clock P).aemeasurable (by measurability)]
-    exact Filter.Eventually.of_forall fun u ↦ div_nonneg (neg_nonneg.2
-      (Real.log_nonpos u.2.1 u.2.2))
-      (rate_pos P).le
   have H : sSup S ≤ (expMeasure (rate P)).real (Iic T) * sSup S := by
     refine csSup_le ne ?_
     rintro _ ⟨t, ht, rfl⟩
@@ -1075,8 +1020,8 @@ private theorem vanish_on_window (P : BirthDeathParams) (f : ℝ → ℝ) (K : �
     rw [← smul_eq_mul, ← integral_indicator_const _ measurableSet_Iic]
     apply integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ abs_nonneg _)
       ((integrable_const _).indicator measurableSet_Iic)
-    filter_upwards [aeL] with l hl
-    apply (hk t l ht.1 hl).trans
+    filter_upwards [ae_nonneg_gammaMeasure 1 (rate P)] with l hl
+    apply (hk t l).trans
     by_cases h : l ≤ t
     · rw [ite_eq_left h, Set.indicator_of_mem (show l ∈ Iic T from h.trans ht.2)]
       exact point ⟨sub_nonneg.2 h, (sub_le_self _ hl).trans ht.2⟩
@@ -1085,58 +1030,6 @@ private theorem vanish_on_window (P : BirthDeathParams) (f : ℝ → ℝ) (K : �
     rw [← cdf_eq_real, cdf_expMeasure_eq (rate_pos P), ite_eq_left hT]
     linarith [Real.exp_pos (-(rate P * T))]
   exact abs_nonpos_iff.1 ((point ⟨hT, le_rfl⟩).trans (by nlinarith))
-
-private theorem zero_mass (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
-    {T : ℝ} (hT : 0 ≤ T) : gm P μ 0 T = P.extinctionProb := by
-  let p := P.extinctionProb
-  let g := gm P μ 0
-  let a := coin P
-  have hb := mem_coin P
-  have hp := P.extinctionProb_mem_Ico
-  have mkp : a * (1 + p) = 1 := by
-    dsimp [a, p, coin, BirthDeathParams.extinctionProb]
-    have hr := (rate_pos P).ne'
-    have hb' := P.divisionRate_pos.ne'
-    field_simp
-  have prod_le (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) : |a * (x + p)| ≤ 1 := by
-    rw [abs_of_nonneg (mul_nonneg hb.1 (add_nonneg hx.1 hp.1)), ← mkp]
-    exact mul_le_mul_of_nonneg_left (by linarith only [hx.2] : x + p ≤ 1 + p) hb.1
-  let K := fun t l : ℝ ↦ if t < l then 0 else a * (g (t - l) + p) * (g (t - l) - p)
-  have hi (t : ℝ) (ht : 0 ≤ t) : g t - p = ∫ l, K t l ∂expMeasure (rate P) := by
-    have := isProbabilityMeasure_expMeasure (rate_pos P)
-    let H := fun l : ℝ ↦ if t < l then p else a * (g (t - l)) ^ 2 + (1 - a)
-    have hm : Measurable H := Measurable.ite (measurableSet_lt measurable_const measurable_id)
-      measurable_const ((measurable_const.mul (((gm_meas P μ 0).comp
-        (measurable_const.sub measurable_id)).pow_const 2)).add_const _)
-    have hn (l : ℝ) : ‖H l‖ ≤ 1 := by
-      have hx := gm_bounds P μ 0 (t - l)
-      dsimp only [H]
-      split_ifs
-      · simpa [p, Real.norm_eq_abs, abs_of_nonneg hp.1] using hp.2.le
-      · rw [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (mul_nonneg hb.1
-        (sq_nonneg _)) (sub_nonneg.2 hb.2))]
-        have h : (g (t - l)) ^ 2 ≤ 1 :=
-          (sq_le_one_iff_abs_le_one _).2 (by rw [abs_of_nonneg hx.1]; exact hx.2)
-        linarith only [mul_le_mul_of_nonneg_left h hb.1]
-    rw [show g t = ∫ l, H l ∂expMeasure (rate P) from scalar_zero P μ ht,
-      show p = ∫ _ : ℝ, p ∂expMeasure (rate P) by simp,
-        ← integral_sub (Integrable.of_bound hm.aestronglyMeasurable 1
-        (Filter.Eventually.of_forall hn)) (integrable_const _)]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun l ↦ ?_)
-    dsimp [H, K]
-    split_ifs
-    · ring
-    · have h : a * p ^ 2 + (1 - a) = p := closed_zero P
-      linarith only [h]
-  apply sub_eq_zero.1
-  exact vanish_on_window P (fun t ↦ g t - p) K (fun t ↦ by
-    have h := gm_bounds P μ 0 t
-    rw [abs_le]; constructor <;> dsimp [p, g] at * <;> linarith [hp.1, hp.2, h.1, h.2]) hi
-    (fun t l _ _ ↦ by
-      dsimp only [K]; by_cases h : l ≤ t
-      · rw [ite_eq_left h, ite_eq_right (not_lt.2 h), abs_mul]
-        exact mul_le_of_le_one_left (abs_nonneg _) (prod_le _ (gm_bounds P μ 0 _))
-      · simp [h, lt_of_not_ge h]) hT
 
 private noncomputable abbrev decay (P : BirthDeathParams) (s : ℝ) :=
     Real.exp (-(P.netGrowthRate * s))
@@ -1197,31 +1090,34 @@ private theorem geom_ode (P : BirthDeathParams) (j : ℕ) (s : ℝ) :
         (n * P.survivalProb * decay P s ^ 2 * (1 - decay P s) ^ (n - 1)) * hq +
         (P.survivalProb * decay P s * (1 - decay P s) ^ n) * hnet
 
+/-- For $r > 0$, continuous $K$ and $f$ satisfying $f' = r(K-f)$ on the real line, the
+function equal to $f(0)$ for $l > t$ and $K(t-l)$ otherwise is integrable under the exponential
+law of rate $r$ and has integral $f(t)$ for every $t ≥ 0$. -/
 private theorem exp_renewal_of_ode {r : ℝ} (hr : 0 < r) {f K : ℝ → ℝ}
     (hc : Continuous K) (hD : ∀ x, HasDerivAt f (r * (K x - f x)) x) {t : ℝ} (ht : 0 ≤ t) :
-    f t = ∫ l, (if t < l then f 0 else K (t - l)) ∂expMeasure r := by
+    Integrable (fun l ↦ if t < l then f 0 else K (t - l)) (expMeasure r) ∧
+      f t = ∫ l, (if t < l then f 0 else K (t - l)) ∂expMeasure r := by
   have := isProbabilityMeasure_expMeasure hr
-  have ha : ∀ᵐ l ∂expMeasure r, 0 ≤ l := by
-    rw [ae_iff]
-    simpa only [not_le, ← Set.Iio_def] using (show expMeasure r (Iio 0) = 0 by
-      change (volume.withDensity (exponentialPDF r)) (Iio 0) = 0
-      rw [MeasureTheory.withDensity_apply _ measurableSet_Iio]
-      exact lintegral_exponentialPDF_of_nonpos le_rfl)
+  have hconst : IntegrableOn (fun _ ↦ f 0) (Ioi t) (expMeasure r) :=
+    integrableOn_const (measure_ne_top _ _)
   have hint : IntegrableOn (fun l ↦ K (t - l)) (Ioi t)ᶜ (expMeasure r) := by
     rw [compl_Ioi]
-    have he : Iic t =ᵐ[expMeasure r] Icc 0 t := ha.mono fun l hl ↦ by simp [hl]
+    have he : Iic t =ᵐ[expMeasure r] Icc 0 t :=
+      (ae_nonneg_gammaMeasure 1 r).mono fun l hl ↦ by simp [hl]
     exact (((hc.comp (continuous_const.sub continuous_id)).continuousOn.integrableOn_compact
       (μ := expMeasure r) isCompact_Icc)).congr_set_ae he
+  constructor
+  · change Integrable ((Ioi t).piecewise (fun _ ↦ f 0) (fun l ↦ K (t - l))) _
+    rw [← Set.indicator_add_compl_eq_piecewise]
+    exact (hconst.integrable_indicator measurableSet_Ioi).add
+      (hint.integrable_indicator measurableSet_Ioi.compl)
   change f t = ∫ l, (Ioi t).piecewise (fun _ ↦ f 0) (fun l ↦ K (t - l)) l ∂expMeasure r
-  rw [integral_piecewise measurableSet_Ioi (integrableOn_const (measure_ne_top _ _)) hint,
+  rw [integral_piecewise measurableSet_Ioi hconst hint,
     compl_Ioi, setIntegral_const, smul_eq_mul, ← compl_Iic, measureReal_compl measurableSet_Iic,
     probReal_univ, ← cdf_eq_real, cdf_expMeasure_eq hr, ite_eq_left ht, sub_sub_cancel,
     ← integral_indicator measurableSet_Iic, integral_expMeasure_eq_setIntegral hr]
-  have hind : (fun l ↦ r * Real.exp (-(r * l)) * (Iic t).indicator (fun l ↦ K (t - l)) l) =
-      (Iic t).indicator (fun l ↦ r * Real.exp (-(r * l)) * K (t - l)) := by
-    funext l; by_cases h : l ∈ Iic t <;> simp [h]
-  rw [hind, setIntegral_indicator measurableSet_Iic, Ioi_inter_Iic,
-    ← intervalIntegral.integral_of_le ht]
+  simp_rw [← Set.indicator_mul_right (Iic t) (fun x ↦ r * Real.exp (-(r * x))) (fun x ↦ K (t - x))]
+  rw [setIntegral_indicator measurableSet_Iic, Ioi_inter_Iic, ← intervalIntegral.integral_of_le ht]
   let F := fun x ↦ -Real.exp (-(r * x)) * f (t - x)
   have hd (x : ℝ) : HasDerivAt F (r * Real.exp (-(r * x)) * K (t - x)) x := by
     convert ((((hasDerivAt_id x).const_mul r).neg.exp.neg).mul
@@ -1251,40 +1147,27 @@ private theorem geom_bounds (P : BirthDeathParams) (j : ℕ) {s : ℝ} (hs : 0 �
 private theorem continuous_geom (P : BirthDeathParams) (j : ℕ) : Continuous (geomMass P j) :=
   continuous_iff_continuousAt.2 fun s ↦ (geom_ode P j s).continuousAt
 
-private noncomputable def posK (P : BirthDeathParams) (f : ℕ → ℝ → ℝ) (n : ℕ) (t l : ℝ) :=
-  if t < l then geomMass P (n + 1) 0 else coin P * rConv f (n + 1) (t - l)
-private theorem posK_integrable (P : BirthDeathParams) (f : ℕ → ℝ → ℝ) (m : ∀ j, Measurable (f j))
-    (b : ∀ j s, 0 ≤ s → f j s ∈ Icc (0 : ℝ) 1) (n : ℕ) (t : ℝ) :
-    Integrable (posK P f n t) (expMeasure (rate P)) := by
-  have := isProbabilityMeasure_expMeasure (rate_pos P)
-  have hconv : Measurable (fun l ↦ rConv f (n + 1) (t - l)) := Finset.measurable_sum _ fun i _ ↦
-    ((m i).comp (measurable_const.sub measurable_id)).mul ((m _).comp
-      (measurable_const.sub measurable_id))
-  apply Integrable.of_bound (Measurable.ite (measurableSet_lt measurable_const measurable_id)
-    measurable_const (measurable_const.mul hconv)).aestronglyMeasurable ((n : ℝ) + 2)
-  refine Filter.Eventually.of_forall fun l ↦ ?_
-  change ‖posK P f n t l‖ ≤ _
-  by_cases hl : t < l
-  · rw [posK, ite_eq_left hl, Real.norm_eq_abs, abs_of_nonneg (geom_bounds P (n + 1) le_rfl).1]
-    linarith [(geom_bounds P (n + 1) le_rfl).2, Nat.cast_nonneg (α := ℝ) n]
-  · have h := fun i ↦ b i (t - l) (sub_nonneg.2 (le_of_not_gt hl))
-    have hc : 0 ≤ rConv f (n + 1) (t - l) := Finset.sum_nonneg fun k _ ↦ mul_nonneg (h k).1 (h _).1
-    rw [posK, ite_eq_right hl, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (mem_coin P).1 hc)]
-    apply (mul_le_of_le_one_left hc (mem_coin P).2).trans
-    calc _ ≤ ∑ _i ∈ Finset.range (n + 2), (1 : ℝ) := Finset.sum_le_sum fun k _ ↦
-            (mul_le_of_le_one_left (h _).1 (h k).2).trans (h _).2
-         _ = _ := by simp
+/-- For division and death rates $b > d ≥ 0$, any real array $f$ indexed by size and time,
+size $j$ and real times $t,l$, take the geometric mass at size $j$ and time zero if $l > t$.
+Otherwise weight the size-$j$ self-convolution of $f$ at $t-l$ by $b/(b+d)$ and add the
+remaining weight only at size zero. -/
+private noncomputable def renewalKernel (P : BirthDeathParams) (f : ℕ → ℝ → ℝ) (j : ℕ) (t l : ℝ) :=
+  if t < l then geomMass P j 0 else coin P * rConv f j (t - l) + (if j = 0 then 1 - coin P else 0)
 
-private theorem geom_integral (P : BirthDeathParams) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    geomMass P (n + 1) t = ∫ l, posK P (geomMass P) n t l ∂expMeasure (rate P) := by
-  apply exp_renewal_of_ode (rate_pos P) (K := fun s ↦ coin P * rConv (geomMass P) (n + 1) s) _ _ ht
-  · exact continuous_const.mul (continuous_finsetSum _ fun i _ ↦
-    (continuous_geom P i).mul (continuous_geom P _))
+/-- For rates $b > d ≥ 0$, every size $j$ and $t ≥ 0$, the renewal kernel of the geometric
+masses is integrable against the exponential law of rate $b+d$ and integrates to the mass at $t$. -/
+private theorem geom_integral (P : BirthDeathParams) (j : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    Integrable (renewalKernel P (geomMass P) j t) (expMeasure (rate P)) ∧
+      geomMass P j t = ∫ l, renewalKernel P (geomMass P) j t l ∂expMeasure (rate P) := by
+  apply exp_renewal_of_ode (rate_pos P) (f := geomMass P j)
+    (K := fun s ↦ coin P * rConv (geomMass P) j s + (if j = 0 then 1 - coin P else 0)) _ _ ht
+  · exact (continuous_const.mul (continuous_finsetSum _ fun i _ ↦
+      (continuous_geom P i).mul (continuous_geom P _))).add continuous_const
   · intro s
-    convert geom_ode P (n + 1) s using 1
-    simp only [Nat.succ_ne_zero, ↓reduceIte, add_zero]
-    rw [mul_sub, ← mul_assoc, show rate P * coin P =
-      P.divisionRate from mul_div_cancel₀ _ (rate_pos P).ne']
+    convert geom_ode P j s using 1
+    have hb : rate P * coin P = P.divisionRate := mul_div_cancel₀ _ (rate_pos P).ne'
+    rw [mul_sub, mul_add, ← mul_assoc, hb, mul_ite, mul_zero, mul_sub, mul_one, hb]
+    simp [rate, rConv]
 
 private theorem real_conv (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (j : ℕ) (s : ℝ) :
@@ -1293,71 +1176,90 @@ private theorem real_conv (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabili
   rw [ENNReal.toReal_sum (fun i _ ↦ ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))]
   exact Finset.sum_congr rfl fun i _ ↦ ENNReal.toReal_mul
 
-private theorem pos_integral (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
-    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    gm P μ (n + 1) t = ∫ l, posK P (gm P μ) n t l ∂expMeasure (rate P) := by
-  let m := fun l : ℝ ↦ afterLaw μ {w | observed P t (l, w) = ((n + 1 : ℕ) : ℕ∞)}
+/-- For rates $b > d ≥ 0$ and any probability law on the natural numbers for the marks, at
+every size $j$ and time $t ≥ 0$ the renewal kernel of the founder probabilities is integrable
+against the exponential law of rate $b+d$ and integrates to the founder probability at $t$. -/
+private theorem gm_integral (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
+    (j : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    Integrable (renewalKernel P (gm P μ) j t) (expMeasure (rate P)) ∧
+      gm P μ j t = ∫ l, renewalKernel P (gm P μ) j t l ∂expMeasure (rate P) := by
+  let m := fun l : ℝ ↦ afterLaw μ {w | observed P t (l, w) = j}
   have mm : Measurable m := measurable_measure_prodMk_left ((meas_observed P t).eq_const _).setOf
-  rw [gm, measured_observation P μ ht, ← integral_toReal (f := m) mm.aemeasurable (by simp [m])]
-  apply integral_congr_ae (Filter.Eventually.of_forall fun l ↦ ?_)
-  by_cases hl : t < l
-  · dsimp only [m]; rw [before_split P μ hl, posK, ite_eq_left hl]
-    cases n <;> simp [initialMass, geomMass, decay, real_fq]
-  · dsimp only [m]; rw [after_split P μ (le_of_not_gt hl), posK, ite_eq_right hl]
-    simp only [Nat.succ_ne_zero, ↓reduceIte, add_zero, ENNReal.toReal_mul, real_fb, real_conv]
+  have he : renewalKernel P (gm P μ) j t = fun l ↦ (m l).toReal := by
+    funext l
+    dsimp only [renewalKernel, m]
+    by_cases hl : t < l
+    · rw [before_split P μ hl, ite_eq_left hl]
+      rcases j with _ | _ | j
+      · rw [initialMass, ite_eq_left rfl, ENNReal.toReal_sub_of_le
+          (ENNReal.ofReal_le_one.mpr P.survivalProb_mem_Ioc.2) ENNReal.one_ne_top,
+          ENNReal.toReal_one, ENNReal.toReal_ofReal P.survivalProb_mem_Ioc.1.le]
+        simp [geomMass, BirthDeathParams.survivalProb]
+      · simp [initialMass, geomMass, decay, fq, ENNReal.toReal_ofReal P.survivalProb_mem_Ioc.1.le]
+      · simp [initialMass, geomMass, decay]
+    · have hc : convMass P μ j (t - l) ≠ ⊤ := by
+        rw [convMass, ← sum_clone_mass]
+        exact measure_ne_top _ _
+      rw [after_split P μ (le_of_not_gt hl), ite_eq_right hl,
+        ENNReal.toReal_add (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hc)
+          (by split <;> simp), ENNReal.toReal_mul, real_conv]
+      split <;> simp [fb, ENNReal.toReal_sub_of_le (ENNReal.ofReal_le_one.mpr (mem_coin P).2)
+        ENNReal.one_ne_top, ENNReal.toReal_ofReal (mem_coin P).1]
+  rw [he]
+  refine ⟨integrable_toReal_of_lintegral_ne_top mm.aemeasurable ?_, ?_⟩
+  · rw [← measured_observation P μ ht j]
+    exact measure_ne_top _ _
+  · rw [gm, measured_observation P μ ht, integral_toReal mm.aemeasurable (by simp [m])]
+
+/-- If two real arrays agree at time $s$ for all sizes below $j$, their self-convolutions at
+size $j$ differ by the size-$j$ difference times the sum of their zero-size values, even for
+$j = 0$. -/
+private theorem rConv_sub (f g : ℕ → ℝ → ℝ) (j : ℕ) (s : ℝ) (h : ∀ k < j, f k s = g k s) :
+    rConv f j s - rConv g j s = (f 0 s + g 0 s) * (f j s - g j s) := by
+  cases j with
+  | zero => simp [rConv]; ring
+  | succ n =>
+    have hmid : (∑ k ∈ Finset.range n, f (k + 1) s * f (n - k) s) =
+        ∑ k ∈ Finset.range n, g (k + 1) s * g (n - k) s := by
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      have := Finset.mem_range.1 hk
+      rw [h (k + 1) (by omega), h (n - k) (by omega)]
+    rw [rConv, rConv, conv_succ (fun i ↦ f i s), conv_succ (fun i ↦ g i s), hmid, h 0 (by omega)]
+    ring
 
 private theorem founder_clone_law (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (j : ℕ) : ∀ t, 0 ≤ t → gm P μ j t = geomMass P j t := by
   induction j using Nat.strong_induction_on with
   | ind j ih =>
     intro t ht
-    cases j with
-    | zero => exact zero_mass P μ ht
-    | succ n =>
-      let g := gm P μ
-      let y := geomMass P
-      let f := fun s : ℝ ↦ if 0 ≤ s then g (n + 1) s - y (n + 1) s else 0
-      let K := fun s l : ℝ ↦ posK P g n s l - posK P y n s l
-      have hf (s : ℝ) : |f s| ≤ 1 := by
-        dsimp only [f]; split_ifs with hs
-        · have h₁ := gm_bounds P μ (n + 1) s
-          have h₂ := geom_bounds P (n + 1) hs
-          rw [abs_le]; constructor <;> dsimp [g, y] at * <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
-        · norm_num
-      have hi (s : ℝ) (hs : 0 ≤ s) : f s = ∫ l, K s l ∂expMeasure (rate P) := by
-        rw [integral_sub (posK_integrable P g (gm_meas P μ) (fun k v _ ↦ gm_bounds P μ k v) n s)
-          (posK_integrable P y (fun k ↦ (continuous_geom P k).measurable) (fun k _ hv ↦
-            geom_bounds P k hv) n s)]
-        simp only [f, ite_eq_left hs, g, y, ← pos_integral P μ hs n, ← geom_integral P n hs]
-      have hcoeff : 0 ≤ 2 * coin P * P.extinctionProb := by
-        have := (mem_coin P).1; have := P.extinctionProb_mem_Ico.1; positivity
-      have hle : 2 * coin P * P.extinctionProb ≤ 1 := by
-        have he : P.divisionRate * P.extinctionProb = P.deathRate :=
-          mul_div_cancel₀ _ P.divisionRate_pos.ne'
-        rw [show 2 * coin P * P.extinctionProb = 2 * P.deathRate / rate P by
-          unfold coin; rw [← he]; ring, div_le_one (rate_pos P)]
-        dsimp [rate]; linarith [P.deathRate_lt_divisionRate]
-      have hK (s l : ℝ) (hs : 0 ≤ s) (hl : 0 ≤ l) : |K s l| ≤ if l ≤ s then |f (s - l)| else 0 := by
-        by_cases hls : l ≤ s
-        · have hu : 0 ≤ s - l := sub_nonneg.2 hls
-          have hmem : (∑ k ∈ Finset.range n, g (k + 1) (s - l) * g (n - k) (s - l)) =
-              ∑ k ∈ Finset.range n, y (k + 1) (s - l) * y (n - k) (s - l) := by
-            refine Finset.sum_congr rfl fun k hk ↦ ?_
-            have h := Finset.mem_range.1 hk
-            exact congrArg₂ (· * ·) (ih _ (by omega) _ hu) (ih _ (by omega) _ hu)
-          have h0 : g 0 (s - l) = P.extinctionProb := zero_mass P μ hu
-          have hK' : K s l = (2 * coin P * P.extinctionProb) * f (s - l) := by
-            dsimp only [K, posK, f]; rw [ite_eq_right (not_lt.2 hls),
-              ite_eq_right (not_lt.2 hls), ite_eq_left hu,
-              rConv, rConv, conv_succ (fun i ↦ g i (s - l)), conv_succ (fun i ↦
-                y i (s - l)), hmem, h0]
-            have hy0 : y 0 (s - l) = P.extinctionProb := rfl
-            rw [hy0]; ring
-          rw [ite_eq_left hls, hK', abs_mul, abs_of_nonneg hcoeff]
-          exact mul_le_of_le_one_left (abs_nonneg _) hle
-        · simp [K, posK, lt_of_not_ge hls, hls]
-      have hv := vanish_on_window P f K hf hi hK ht
-      exact sub_eq_zero.1 (by simpa only [f, ite_eq_left ht] using hv)
+    let f := fun s ↦ gm P μ j s - geomMass P j s
+    let K := fun s l ↦ renewalKernel P (gm P μ) j s l - renewalKernel P (geomMass P) j s l
+    refine sub_eq_zero.mp (vanish_on_window P f K ?_ ?_ ?_ ht)
+    · intro s hs
+      have hg := gm_bounds P μ j s
+      have hy := geom_bounds P j hs
+      exact abs_sub_le_iff.2 ⟨(sub_le_self _ hy.1).trans hg.2, (sub_le_self _ hg.1).trans hy.2⟩
+    · intro s hs
+      obtain ⟨hg, eg⟩ := gm_integral P μ j hs
+      obtain ⟨hy, ey⟩ := geom_integral P j hs
+      exact (congrArg₂ (· - ·) eg ey).trans (integral_sub hg hy).symm
+    · intro s l
+      by_cases hls : l ≤ s
+      · have hu := sub_nonneg.2 hls
+        simp only [K, renewalKernel, not_lt.2 hls, hls, ↓reduceIte, add_sub_add_right_eq_sub]
+        rw [← mul_sub, rConv_sub _ _ _ _ (fun k hk ↦ ih k hk _ hu), ← mul_assoc, abs_mul]
+        apply mul_le_of_le_one_left (abs_nonneg _)
+        have hg := gm_bounds P μ 0 (s - l)
+        have hb := (mem_coin P).1
+        rw [geomMass, abs_of_nonneg (mul_nonneg hb (add_nonneg hg.1 P.extinctionProb_mem_Ico.1))]
+        calc _ ≤ coin P * (1 + P.extinctionProb) :=
+                mul_le_mul_of_nonneg_left (add_le_add_left hg.2 _) hb
+             _ = 1 := by
+                have hr := (rate_pos P).ne'
+                have hd := P.divisionRate_pos.ne'
+                dsimp [coin, BirthDeathParams.extinctionProb]
+                field_simp
+      · simp [K, renewalKernel, lt_of_not_ge hls, hls]
 
 -- The expected contribution from each generation.
 private noncomputable abbrev births (P : BirthDeathParams) (μ : Measure ℕ) (p : List Bool) :=
@@ -1374,13 +1276,9 @@ private theorem birth_and_vertex (P : BirthDeathParams) (μ : Measure ℕ) [IsPr
     (congrArg _ (measurePreserving_eval_infinitePi (fun _ : Cell ↦ vertexLaw μ) (0, p)).map_eq)
 
 private abbrev yes : Set (Prop × ℝ) := {x | x.1}
-private theorem myes : MeasurableSet yes :=
-    (measurable_fst (β := ℝ) (measurableSet_singleton True)) |>.congr (by ext; simp [yes])
 private theorem birth_map (P : BirthDeathParams) (μ : Measure ℕ) (p : List Bool) :
     (((noiseLaw μ).map (birthData P p)).restrict yes).map Prod.snd = births P μ p := by
-  have h : MeasurePreserving (birthData P p) (noiseLaw μ) ((noiseLaw μ).map (birthData P p)) :=
-    ⟨mbd .., rfl⟩
-  rw [← (h.restrict_preimage myes).map_eq, Measure.map_map measurable_snd (mbd P p)]
+  rw [Measure.restrict_map (mbd P p) measurable_fst.setOf, Measure.map_map measurable_snd (mbd P p)]
   rfl
 private theorem weighted_clock (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
     ((vertexLaw μ).restrict (dividesSet P)).map (fun u ↦ clock P u.1) =
@@ -1397,7 +1295,8 @@ private theorem weighted_clock (P : BirthDeathParams) (μ : Measure ℕ) [IsProb
 private theorem births_step (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (b : Bool) (p : List Bool) : births P μ (b :: p) =
       births P μ p ∗ (fb P • expMeasure (rate P)) := by
-  have h := (birth_and_vertex P μ p).restrict_preimage (myes.prod (MeasurableSet.univ.prod (mD P)))
+  have h := (birth_and_vertex P μ p).restrict_preimage
+    ((show MeasurableSet yes from measurable_fst.setOf).prod (MeasurableSet.univ.prod (mD P)))
   let A : Set Noise := {ω | born P ω (b :: p)}
   have he : (fun ω : Noise ↦ (birthData P p ω, ω (0, p))) ⁻¹' (yes ×ˢ (univ ×ˢ D P)) = A := by
     ext ω
@@ -1448,7 +1347,7 @@ private theorem path_integral (P : BirthDeathParams) (μ : Measure ℕ) [IsProba
   have hm : Measurable (fun s : ℝ ↦ cloneMass P μ j (t - s)) :=
     (meas_mass P μ j).comp (measurable_const.sub measurable_id)
   rw [one_path_probability P μ t hj, ← birth_map, lintegral_map hm measurable_snd,
-    ← lintegral_indicator myes]
+    ← lintegral_indicator (show MeasurableSet yes from measurable_fst.setOf)]
   rfl
 
 private theorem depth_sum (F : List Bool → ℝ≥0∞) (G : ℕ → ℝ≥0∞) (hnil : F [] = 0)
@@ -1516,14 +1415,16 @@ private theorem sum_path_integrals (P : BirthDeathParams) (μ : Measure ℕ) [Is
     rw [ite_eq_left (show p ≠ [] by rintro rfl; simp at h), path_integral P μ t hj,
       births_erlang P μ n p h,
       lintegral_smul_measure]; rfl)]
+  have mγ (n : ℕ) := measurable_gammaPDF (n + 1) (rate P)
   have hterm (n : ℕ) : (2 : ℝ≥0∞) ^ (n + 1) * G n = ∫⁻ s, intensity P n s * f s := by
     change _ * (fb P ^ (n + 1) * ∫⁻ s, f s ∂volume.withDensity (gammaPDF (n + 1) (rate P))) = _
-    rw [lintegral_withDensity_eq_lintegral_mul volume (by unfold gammaPDF; fun_prop) mf,
-      ← mul_assoc, ← mul_pow, ← lintegral_const_mul _ (by unfold gammaPDF; fun_prop)]
+    rw [lintegral_withDensity_eq_lintegral_mul volume (mγ n) mf,
+      ← mul_assoc, ← mul_pow, ← lintegral_const_mul _ ((mγ n).mul mf)]
     exact lintegral_congr fun _ ↦ (mul_assoc ..).symm
   simp_rw [hterm]
-  rw [← lintegral_tsum (fun n ↦ (show Measurable (fun s ↦ intensity P n s * f s) by
-    dsimp [intensity, gammaPDF]; fun_prop).aemeasurable), ← lintegral_indicator measurableSet_Ici]
+  have mi (n : ℕ) : Measurable (fun s ↦ intensity P n s * f s) :=
+    (measurable_const.mul (mγ n)).mul mf
+  rw [← lintegral_tsum (fun n ↦ (mi n).aemeasurable), ← lintegral_indicator measurableSet_Ici]
   refine lintegral_congr fun s ↦ ?_
   rw [ENNReal.tsum_mul_right, total_intensity]
   by_cases hs : 0 ≤ s <;> simp [Set.indicator, hs, f]
