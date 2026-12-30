@@ -17,7 +17,10 @@ The formulas are substituted pebbling formulas $\mathrm{Peb}_G[f]$ with $f$ non-
 
 ## Depends on
 
-- [Variable space and total space of resolution refutations](variable-and-total-space.md)
+- [Refutation](../variable-and-total-space-of-resolution-refutatio/refutation.md)
+- [Length](../variable-and-total-space-of-resolution-refutatio/length.md)
+- [Clause Space](../variable-and-total-space-of-resolution-refutatio/clause-space-2.md)
+- [Total Space](../variable-and-total-space-of-resolution-refutatio/total-space-2.md)
 - [Pebbling formulas of directed acyclic graphs](../../resolution-separations-and-supercritical-tradeoffs/pebbling-formula.md)
 
 ## Proof depends on
