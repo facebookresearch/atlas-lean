@@ -24,10 +24,11 @@ when $N=0$ both extrema are zero.
 ## Depends on
 
 - [Partial sums of a random walk](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md), for the increments and for the pair consisting of $N$ and the entire increment sequence
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
-- [Geometric number of trials](../../distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
+- [A geometric measure on the number of failures](../../distributions/discrete/the-geometric-law-counting-failures-before-succe/a-geometric-measure-on-the-number-of-failures.md), for $N$
+- [Geometric number of trials](../../distributions/discrete/geometric-distribution/geometric-trials-pmf.md), for $N+1$
 - [Indicator function](../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
@@ -35,11 +36,12 @@ when $N=0$ both extrema are zero.
 
 - [Spitzer's combinatorial identity for random-walk maxima](../../random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md)
 - [Integration of bounded functions of independent variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md)
-
-## Expansion
-
-- The mixture formula for a random walk stopped at an independent geometric time.
-- The power series for $\log(1-r)$.
+- [Geometric mixture formula](../../distributions/discrete/the-geometric-law-counting-failures-before-succe/geometric-mixture-formula.md), for the mixture of fixed-time transforms with success probability $1-r$
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for bounded partial sums of the mixture
+- [Power series for the real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/power-series-for-the-real-logarithm.md), for $-\log(1-r)$
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Addition law for the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
 
 ## Sources
 
