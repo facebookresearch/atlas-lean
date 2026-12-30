@@ -20,7 +20,8 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [Reductions in a chain of three ideals](chains.md)
 - [Tight-closure cores](tight-closure-cores/README.md)
 - [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
-- [The core of an equigenerated monomial ideal in two variables](core-of-an-equigenerated-monomial-ideal-in-two-variables.md)
+- [Central exponent coverage and the normalized two-variable core colon](central-exponent-coverage-and-the-normalized-two-variable-core-colon.md)
+- [Rescaling a binary monomial core by exponent gcd and common factor](rescaling-a-binary-monomial-core-by-exponent-gcd-and-common-factor.md)
 
 ## Closure and local tests
 
