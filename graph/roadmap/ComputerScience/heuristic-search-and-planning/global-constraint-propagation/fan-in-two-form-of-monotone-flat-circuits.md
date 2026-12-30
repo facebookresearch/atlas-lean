@@ -8,11 +8,7 @@ So polynomial size means the same for circuits of bounded and of unbounded fan-i
 
 ## Expansion
 
-A good expansion states:
-
-- removing repeated arguments of the AND and OR gates of a flat circuit changes no gate value;
-- a gate with $k\ge3$ distinct arguments has the value of the last gate of a chain of $k-1$ binary gates of the same kind;
-- the circuit that replaces each such gate by its chain, with its references renumbered, is well-formed and monotone and has at most $g^2$ gates.
+- Formalize the statement.
 
 ## Depends on
 
@@ -23,7 +19,11 @@ A good expansion states:
 
 ## Proof depends on
 
-None.
+- The conjunction (disjunction) of a list of booleans is true exactly when all (some) of its entries are true, so it depends only on the set of entries; a list and its deduplication have the same members, and the deduplication has no repeated entries (plain text; Mathlib, `List.all_eq_true`, `List.any_eq_true`, `List.mem_dedup`, `List.nodup_dedup`).
+- A list without repeated entries from $\{0,\dots,j-1\}$ has length at most $j$ (plain text; Mathlib, `List.Nodup.length_le_card`, `Fintype.card_fin`), which gives $k_j\le j$.
+- [Termwise comparison of finite sums](../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md), for summing the block bounds over the $g$ gates.
+- Conjunction and disjunction of booleans are associative (plain text; Mathlib, `Bool.and_assoc`, `Bool.or_assoc`).
+- Strong induction on the gate index (plain text; Mathlib, `Nat.strong_induction_on`).
 
 ## Sources
 
