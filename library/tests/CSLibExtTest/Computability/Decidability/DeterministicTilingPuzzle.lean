@@ -58,7 +58,8 @@ example : leftPuzzle.Solvable := by
   rw [tiling_succ_succ, tiling_succ_succ, tiling_zero_left]
   rfl
 
--- Reading the tile directly below, all of row 1 is `1`, since row 0 is the edge tile.
+-- Reading the tile directly below, every positive column of row 1 is `1`, since row 0 is the edge
+-- tile.
 example (m : ℕ) : belowPuzzle.tiling (m + 1) 1 = 1 := by
   simp only [tiling_succ_succ, tiling_zero_bottom]
   rfl
