@@ -17,7 +17,11 @@ Conference on Computational Complexity_, 2010,
 -/
 module
 
+public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.KeyTheorems.UniqueGames
+public import CSLibExt.Complexity.PCP.UniqueGamePropagation
+public import CSLibExt.Computability.Machines.Turing.MultiTape.TimeSpace
+public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 
@@ -112,5 +116,61 @@ def uniqueGamesConjecture : Prop :=
               MetaMathlibExt.BitstringEncoding.bitDecode
                 (α := ℕ × List (ℕ × ℕ × List ℕ)) (reduce x) = some (V, E) ∧
               IsUniqueGame n V E ∧ E ≠ [] ∧ ugOpt n V E ≤ δ)
+
+open Cslib.Complexity.PCP.UniqueGamePropagation
+open Cslib.Computability.Machines.WordRAM (Instruction)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode)
+
+/-- **Satisfiable unique games in polynomial time.** For each fixed label count `L` there
+are a language `D` in multi-tape P and a polynomial-time multi-tape search algorithm. On
+every bitstring decoding to a valid directed unique game `(V, E)` with `L` labels, `D`
+accepts exactly when some labelling satisfies every edge. If none exists the search returns
+a single false bit. Otherwise it returns a true bit followed by the encoded nonzero entries
+of a satisfying labelling, with omitted vertices labelled zero. Empty edge lists are allowed:
+a labelling must still exist for acceptance, which for `L = 0` requires `V = 0`. There is
+no correctness condition on inputs that do not decode to valid games.
+
+A single word-RAM program with constant width offset `k` and time constant `C` works across
+all label counts. On the explicit word input it returns the same decision and, on success,
+the full labelling in at most `C * (1 + L * (V + E.length))` instructions. The output rule
+uses the least successful seed at the least vertex of each component; the bound includes
+constant overhead even for zero labels or an empty graph.
+
+For every real `s < 1`, on valid games with nonempty edge list, `D` accepts optimum at least
+one and rejects optimum at most `s`, giving a PromiseP separator. If every canonical NP
+problem has a polynomial-time many-one reduction respecting those two promises, then
+canonical P equals NP. This is the imperfect-completeness implication, not a separation
+of P and NP.
+
+Source: ATLAS, *Satisfiable unique games are decidable in polynomial time* (statement and
+proof sketch). The page credits S. Khot, *On the Unique Games Conjecture*, IEEE Conference
+on Computational Complexity, 2010 (not read; unverified), and S. Khot, *On the Power of
+Unique 2-Prover 1-Round Games*, STOC 2002 (not read; unverified). -/
+public theorem_wanted satisfiable_unique_games_in_polynomial_time :
+    ∃ (p : List Instruction) (k C : ℕ), ∀ L : ℕ,
+      ∃ (D : Set (List Bool)) (search : List Bool → List Bool),
+        D ∈ Cslib.Turing.MultiTapeTM.Classes.P ∧
+        (∃ (c₁ c₂ d : ℕ) (space : ℕ → ℕ),
+          Turing.MultiTapeTM.ComputableInTimeAndSpaceOfLength search
+            (Function.Embedding.refl _) (Function.Embedding.refl _) (fun n => c₁ * n ^ d + c₂)
+            space) ∧
+        (∀ (x : List Bool) (V : ℕ) (E : List (ℕ × ℕ × List ℕ)),
+          bitDecode x = some (V, E) → IsUniqueGame L V E →
+          ∃ out : Option (Fin V → Fin L), Result E out ∧ Runs E p k C out ∧
+            (x ∈ D ↔ out.isSome = true) ∧
+            match out with
+            | none => search x = [false] ∧ ¬∃ f, ∀ e ∈ E, ugEdgeSat L V f e = true
+            | some f => search x = true :: bitEncode (sparseLabels f) ∧
+                ∀ e ∈ E, ugEdgeSat L V f e = true) ∧
+        ∀ s : ℝ, s < 1 →
+          let gap := fun (test : ℝ → Prop) (x : List Bool) =>
+            ∃ (V : ℕ) (E : List (ℕ × ℕ × List ℕ)), bitDecode x = some (V, E) ∧
+              IsUniqueGame L V E ∧ E ≠ [] ∧ test (ugOpt L V E : ℝ)
+          let yes := gap (1 ≤ ·)
+          let no := gap (· ≤ s)
+          (∀ x, yes x → x ∈ D) ∧ (∀ x, no x → x ∉ D) ∧
+          ((∀ A : DecisionProblem, A ∈ NP →
+            ∃ reduce : List Bool → List Bool, IsPolyTime reduce ∧
+              ∀ x, (A x = true → yes (reduce x)) ∧ (A x = false → no (reduce x))) → P = NP)
 
 end MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture
