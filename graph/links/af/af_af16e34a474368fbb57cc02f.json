@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/attaches-leaves-to-all-iff.md"}], "id": "af_af16e34a474368fbb57cc02f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.LeafAddedCherryPicking.attachesLeavesToAll_iff"}}]}

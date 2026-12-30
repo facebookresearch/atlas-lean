@@ -8,17 +8,19 @@ $$x_i \notin \{y_{i+1},\dots,y_s\} \quad \text{for all } i \in \{1,\dots,s\}$$
 
 is a **cherry-picking sequence** for $\mathcal{P}$ if picking the pairs in order, simultaneously in every tree, reduces every tree to the single vertex $x_{s+1}$. Its weight is $w(\sigma) = s + 1 - |X|$, and $s(\mathcal{P})$ is the minimum weight. *Attaching* a new leaf $z$ to a tree means subdividing an edge and hanging $z$ there, adding $z$ above the root, or joining $z$ to an existing interior vertex. A **leaf-added cherry-picking sequence** for $\mathcal{P}$ is a cherry-picking sequence of some set obtained from $\mathcal{P}$ by attaching a set $Z$ of auxiliary leaves ($Z \cap X = \emptyset$) to each tree; its weight is $s + 1 - (|X| + |Z|)$, and $s_+(\mathcal{P})$ is the minimum weight.
 
-**Theorem.** For every finite set $\mathcal{P}$ of phylogenetic $X$-trees,
+**Theorem.** For every nonempty finite set $\mathcal{P}$ of phylogenetic $X$-trees,
 
-$$h_{\mathrm{tc}}(\mathcal{P}) = s(\mathcal{P}), \qquad h(\mathcal{P}) = s_+(\mathcal{P}).$$
+$$h(\mathcal{P}) = s_+(\mathcal{P}).$$
 
-Moreover there is a set $Z$ of auxiliary leaves with $|Z| \le h_{\mathrm{tc}}(\mathcal{P})$ and a collection $\mathcal{P}_Z$ obtained from $\mathcal{P}$ by attaching $Z$ such that $h(\mathcal{P}) = h_{\mathrm{tc}}(\mathcal{P}_Z)$: adding few leaves turns the general hybridisation problem into the tree-child one. The inequality $s_+(\mathcal{P}) \le s(\mathcal{P})$ can be strict.
+## Remarks
 
-**Complexity.** Deciding whether $h_{\mathrm{tc}}(\mathcal{P}) \le k$ is NP-complete; nevertheless every set $\mathcal{P}$ is displayed by some tree-child network, since for each $n \ge 2$ there is a tree-child network on $n$ leaves displaying all binary phylogenetic trees on those leaves.
+The source's claims beyond the statement above. Its other results on these trees are stated on pages of their own:
 
-## Expansion
-
-Reading a cherry-picking sequence backwards builds a network: the last element is the root leaf, and each pair $(x_i,y_i)$ either inserts $x_i$ as a sibling of $y_i$ (first occurrence of $x_i$ in the reversed order) or adds a reticulation edge from the pendant edge of $y_i$ into the existing pendant edge of $x_i$. The condition $x_i \notin \{y_{i+1},\dots,y_s\}$ (condition (P) in the source) guarantees the result is tree-child, every tree of $\mathcal{P}$ is displayed because each step undoes a cherry pick, and the resulting network has hybridisation number $h(N) \le s + 1 - |X| = w(\sigma)$ (Lemma 3.1); the weight bounds $h(N) = \sum_v (d^-(v) - 1)$, not the number of reticulation edges. Conversely, a tree-child network displaying $\mathcal{P}$ always has a cherry or reticulated cherry whose reduction yields such a sequence. For arbitrary networks the obstacle is that a reticulation may have no leaf "beneath" it to pick; attaching an auxiliary leaf below each problematic reticulation makes the network tree-child without changing its hybridisation number, and at most $h_{\mathrm{tc}}(\mathcal{P})$ such leaves are needed. For two binary trees $h(\mathcal{P})$ equals the size of a maximum acyclic agreement forest minus one, but no agreement-forest characterisation is known for three or more trees; the leaf-added sequences supply one for any number of (non-binary) trees.
+- [The tree-child hybridisation number is the least weight of a cherry-picking sequence](tree-child-hybridization-number-eq-cherr.md) (Theorem 2.1);
+- [Few auxiliary leaves turn the hybridisation number into a tree-child one](exists-attach-leaves-hybridization-numbe.md) (Theorem 4.2);
+- [Attaching leaves can lower the least weight of a cherry-picking sequence](leaf-added-cherry-picking-number-le-and.md) (§2, p. 11 and Figure 2);
+- [Some tree-child network displays all binary phylogenetic trees](exists-tree-child-displays-all-binary.md) (Theorem 1.3) and [Every set of phylogenetic trees is displayed by a tree-child network](exists-tree-child-displays-tree.md) (Corollary 1.4);
+- [MINIMUM TREE-CHILD HYBRIDISATION belongs to NP](minimum-tree-child-hybridization-mem-np.md) and [SAT reduces to MINIMUM TREE-CHILD HYBRIDISATION](sat-dec-poly-many-one-red-minimum-tree-c.md): for a positive integer bound the problem is NP-complete (Theorem 1.2).
 
 ## Sources
 

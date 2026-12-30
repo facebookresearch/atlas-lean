@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/well-formed-iff.md"}], "id": "af_35521cb5dc1b8b8bf7b1e793", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.LeafAddedCherryPicking.wellFormed_iff"}}]}
