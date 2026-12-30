@@ -57,7 +57,13 @@ noncomputable def actionVariable (γ : ℝ → ℝ → ℝ × ℝ) (E : ℝ) : �
   (2 * π)⁻¹ * ∫ t in (0 : ℝ)..sInf {T : ℝ | 0 < T ∧ Function.Periodic (γ E) T},
     (γ E t).2 * deriv (fun s => (γ E s).1) t
 
--- When `γ E` has a least positive period `T`, the action variable integrates over `[0, T]`.
+/-- **Action variable over the least period.** For a family $\gamma$ of curves in the phase plane
+indexed by the energy $E$, with $\gamma(E, t) = (q(t), p(t))$, if $T$ is the least positive period
+of $t \mapsto \gamma(E, t)$, then the action variable at $E$ is
+$I(E) = (2\pi)^{-1} \int_0^T p(t)\, \dot q(t) \, dt$, where $\dot q$ is the derivative of
+$t \mapsto q(t)$, with the conventions of `actionVariable` for $\dot q$ and for the integral.
+
+Source: derived here from the definition of `actionVariable`. -/
 theorem actionVariable_eq_of_isLeast {γ : ℝ → ℝ → ℝ × ℝ} {E T : ℝ}
     (hT : IsLeast {T : ℝ | 0 < T ∧ Function.Periodic (γ E) T} T) :
     actionVariable γ E =
