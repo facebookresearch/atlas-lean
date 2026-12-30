@@ -80,22 +80,20 @@ private lemma continuous_trigCoeff (c : Fin 3 → ℝ) : Continuous (trigCoeff c
   unfold trigCoeff
   fun_prop
 
-private lemma integrating_factor {p d r : ℝ → ℝ} (hp : Continuous p)
-    (hd : ∀ t, HasDerivAt d (p t * d t + r t) t) (s t : ℝ) :
-    HasDerivAt (fun u => exp (-(∫ v in s..u, p v)) * d u)
-      (exp (-(∫ v in s..t, p v)) * r t) t := by
-  have h := (intervalIntegral.integral_hasDerivAt_right
-    (hp.intervalIntegrable s t) hp.stronglyMeasurable.stronglyMeasurableAtFilter
-    hp.continuousAt).neg.exp.mul (hd t)
-  convert h using 1
+/-- If `P` has derivative `p` at `t` and `d` has derivative `p * d t + r` there, then `exp (-P) * d`
+has derivative `exp (-P t) * r` at `t`. -/
+private lemma integrating_factor {P d : ℝ → ℝ} {p r t : ℝ} (hP : HasDerivAt P p t)
+    (hd : HasDerivAt d (p * d t + r) t) :
+    HasDerivAt (fun u => exp (-P u) * d u) (exp (-P t) * r) t := by
+  convert hP.neg.exp.mul hd using 1
   simp only [Pi.neg_apply]
   ring
 
 private lemma sign_of_linear {p d : ℝ → ℝ} (hp : Continuous p)
     (hd : ∀ t, HasDerivAt d (p t * d t) t) (s t : ℝ) :
     exp (-(∫ v in s..t, p v)) * d t = d s := by
-  have h (u : ℝ) := integrating_factor (r := fun _ => 0) hp
-    (fun v => by simpa using hd v) s u
+  have h (u : ℝ) := integrating_factor (r := 0) (hp.integral_hasStrictDerivAt s u).hasDerivAt
+    (by simpa using hd u)
   have hzero (u : ℝ) : deriv (fun v => exp (-(∫ w in s..v, p w)) * d v) u = 0 := by
     simpa using (h u).deriv
   simpa using (is_const_of_deriv_eq_zero (fun u => (h u).differentiableAt) hzero t s)
@@ -169,70 +167,49 @@ private lemma ReciprocalSolution.strictOrder {A B y z : ℝ → ℝ} (hA : Conti
 
 private lemma sign_const {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ t, f t ≠ 0) :
     (∀ t, 0 < f t) ∨ ∀ t, f t < 0 := by
-  have hc := (isPreconnected_univ.image f hf.continuousOn).ordConnected
-  rcases (hn 0).lt_or_gt with h | h
-  · right
-    intro t
-    by_contra! ht
-    obtain ⟨r, _, hr⟩ := hc.out ⟨0, mem_univ _, rfl⟩ ⟨t, mem_univ _, rfl⟩ ⟨h.le, ht⟩
-    exact hn r hr
-  · left
-    intro t
-    by_contra! ht
-    obtain ⟨r, _, hr⟩ := hc.out ⟨t, mem_univ _, rfl⟩ ⟨0, mem_univ _, rfl⟩ ⟨ht, h.le⟩
-    exact hn r hr
+  by_contra! h
+  obtain ⟨t, ht⟩ := mem_range_of_exists_le_of_exists_ge hf h.1 h.2
+  exact hn t ht
 
-private lemma integrating_factor_Ioo {p d r : ℝ → ℝ} {a b s t : ℝ}
-    (hp : ContinuousOn p (Ioo a b)) (hs : s ∈ Ioo a b) (ht : t ∈ Ioo a b)
-    (hd : HasDerivAt d (p t * d t + r t) t) :
-    HasDerivAt (fun u => exp (-(∫ v in s..u, p v)) * d u)
-      (exp (-(∫ v in s..t, p v)) * r t) t := by
-  have hi : Set.uIcc s t ⊆ Ioo a b :=
-    (ordConnected_Ioo (a := a) (b := b)).uIcc_subset hs ht
-  have hm := hp.stronglyMeasurableAtFilter (μ := volume) isOpen_Ioo t ht
-  have h := (intervalIntegral.integral_hasDerivAt_right
-    (hp.mono hi).intervalIntegrable hm (hp.continuousAt (isOpen_Ioo.mem_nhds ht))).neg.exp.mul hd
-  convert h using 1
-  simp only [Pi.neg_apply]
-  ring
+/-- If `p` is continuous on `[a, b]` and `a < u < b`, then `u ↦ ∫ v in a..u, p v` has derivative
+`p u` at `u`. -/
+private lemma hasDerivAt_primitive {p : ℝ → ℝ} {a b u : ℝ} (hp : ContinuousOn p (Icc a b))
+    (hu : u ∈ Ioo a b) : HasDerivAt (fun u => ∫ v in a..u, p v) (p u) u :=
+  intervalIntegral.integral_hasDerivAt_right
+    ((hp.mono (Icc_subset_Icc_right hu.2.le)).intervalIntegrable_of_Icc hu.1.le)
+    ((hp.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo u hu)
+    (hp.continuousAt (Icc_mem_nhds hu.1 hu.2))
 
-private lemma linear_nonneg_between {p d r : ℝ → ℝ} {a b s t : ℝ}
-    (hp : ContinuousOn p (Ioo a b))
-    (hd : ∀ u ∈ Ioo a b, HasDerivAt d (p u * d u + r u) u)
-    (hs : s ∈ Ioo a b) (ht : t ∈ Ioo a b) (hst : s ≤ t)
-    (hr : ∀ u ∈ Icc s t, 0 ≤ r u) (hds : 0 ≤ d s) :
-    0 ≤ d t := by
-  have hi : Icc s t ⊆ Ioo a b := Icc_subset_Ioo hs.1 ht.2
-  have H (u) (hu : u ∈ Ioo a b) := integrating_factor_Ioo hp hs hu (hd u hu)
-  have hmono : MonotoneOn (fun u => exp (-(∫ v in s..u, p v)) * d u) (Icc s t) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc s t)
-      (fun u hu => (H u (hi hu)).continuousAt.continuousWithinAt)
-      (fun u hu => (H u (hi (interior_subset hu))).differentiableAt.differentiableWithinAt)
-      (fun u hu => ?_)
-    rw [(H u (hi (interior_subset hu))).deriv]
-    exact mul_nonneg (exp_pos _).le (hr u (interior_subset hu))
-  have hle := hmono ⟨le_rfl, hst⟩ ⟨hst, le_rfl⟩ hst
-  simp only [intervalIntegral.integral_same, neg_zero, exp_zero, one_mul] at hle
-  exact nonneg_of_mul_nonneg_right (hds.trans hle) (exp_pos _)
+/-- If `a ≤ b` and `p` is continuous on `[a, b]`, then `u ↦ ∫ v in a..u, p v` is continuous on
+`[a, b]`. -/
+private lemma continuousOn_primitive {p : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hp : ContinuousOn p (Icc a b)) : ContinuousOn (fun u => ∫ v in a..u, p v) (Icc a b) := by
+  rw [← uIcc_of_le hab] at hp ⊢
+  exact intervalIntegral.continuousOn_primitive_interval' hp.intervalIntegrable left_mem_uIcc
 
-private lemma linear_nonneg_from_right {p d r : ℝ → ℝ} {a b s t : ℝ}
-    (hp : ContinuousOn p (Ioo a b))
-    (hd : ∀ u ∈ Ioo a b, HasDerivAt d (p u * d u + r u) u)
-    (hs : s ∈ Ioo a b) (ht : t ∈ Ioo a b) (hst : s ≤ t)
-    (hr : ∀ u ∈ Icc s t, r u ≤ 0) (hdt : 0 ≤ d t) :
-    0 ≤ d s := by
-  have hi : Icc s t ⊆ Ioo a b := Icc_subset_Ioo hs.1 ht.2
-  have H (u) (hu : u ∈ Ioo a b) := integrating_factor_Ioo hp hs hu (hd u hu)
-  have hanti : AntitoneOn (fun u => exp (-(∫ v in s..u, p v)) * d u) (Icc s t) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc s t)
-      (fun u hu => (H u (hi hu)).continuousAt.continuousWithinAt)
-      (fun u hu => (H u (hi (interior_subset hu))).differentiableAt.differentiableWithinAt)
-      (fun u hu => ?_)
-    rw [(H u (hi (interior_subset hu))).deriv]
-    exact mul_nonpos_of_nonneg_of_nonpos (exp_pos _).le (hr u (interior_subset hu))
-  have hle := hanti ⟨le_rfl, hst⟩ ⟨hst, le_rfl⟩ hst
-  simp only [intervalIntegral.integral_same, neg_zero, exp_zero, one_mul] at hle
-  exact (mul_nonneg (exp_pos _).le hdt).trans hle
+/-- If `a ≤ b`, `p` and `d` are continuous on `[a, b]`, and on `(a, b)` the derivative of `d` is
+`p * d + r` with `r ≥ 0`, then `u ↦ exp (-∫ v in a..u, p v) * d u` is monotone on `[a, b]`. -/
+private lemma integrating_factor_monotoneOn {a b : ℝ} {p d r : ℝ → ℝ} (hab : a ≤ b)
+    (hp : ContinuousOn p (Icc a b)) (hdc : ContinuousOn d (Icc a b))
+    (hdr : ∀ t ∈ Ioo a b, HasDerivAt d (p t * d t + r t) t) (hr : ∀ t ∈ Ioo a b, 0 ≤ r t) :
+    MonotoneOn (fun u => exp (-(∫ v in a..u, p v)) * d u) (Icc a b) := by
+  rw [← interior_Icc] at hdr hr
+  exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b)
+    ((continuous_exp.comp_continuousOn (continuousOn_primitive hab hp).neg).mul hdc)
+    (fun u hu => (integrating_factor (hasDerivAt_primitive hp (interior_Icc (a := a) ▸ hu))
+      (hdr u hu)).hasDerivWithinAt)
+    (fun u hu => mul_nonneg (exp_pos _).le (hr u hu))
+
+/-- If `s ≤ t`, `p` is continuous on `[s, t]`, and on `[s, t]` the derivative of `d` is `p * d + r`
+with `r ≥ 0`, then `d s ≤ k * d t` for some `k > 0`. -/
+private lemma linear_comparison {p d r : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t)
+    (hp : ContinuousOn p (Icc s t)) (hd : ∀ u ∈ Icc s t, HasDerivAt d (p u * d u + r u) u)
+    (hr : ∀ u ∈ Icc s t, 0 ≤ r u) : ∃ k > 0, d s ≤ k * d t := by
+  have h := integrating_factor_monotoneOn hst hp
+    (fun u hu => (hd u hu).continuousAt.continuousWithinAt)
+    (fun u hu => hd u (Ioo_subset_Icc_self hu)) (fun u hu => hr u (Ioo_subset_Icc_self hu))
+    (left_mem_Icc.mpr hst) (right_mem_Icc.mpr hst) hst
+  exact ⟨_, exp_pos _, by simpa using h⟩
 
 private lemma no_forced_return {a b : ℝ} {p d r : ℝ → ℝ}
     (hp : ContinuousOn p (Icc a b)) (hdc : ContinuousOn d (Icc a b))
@@ -242,47 +219,18 @@ private lemma no_forced_return {a b : ℝ} {p d r : ℝ → ℝ}
   obtain ⟨t, ht, hrt⟩ := hstrict
   have hab : a < b := ht.1.trans ht.2
   let F : ℝ → ℝ := fun u => exp (-(∫ v in a..u, p v)) * d u
-  have hpint : IntervalIntegrable p volume a b :=
-    (by simpa [uIcc_of_le hab.le] using hp : ContinuousOn p (uIcc a b)).intervalIntegrable
-  have hprim : ContinuousOn (fun u => ∫ v in a..u, p v) (Icc a b) := by
-    simpa only [uIcc_of_le hab.le] using
-      intervalIntegral.continuousOn_primitive_interval' hpint left_mem_uIcc
-  have hFc : ContinuousOn F (Icc a b) :=
-    (continuous_exp.comp_continuousOn hprim.neg).mul hdc
-  have hF (u : ℝ) (hu : u ∈ Ioo a b) :
-      HasDerivAt F (exp (-(∫ v in a..u, p v)) * r u) u := by
-    have hmem : Icc a b ∈ 𝓝 u := mem_of_superset (isOpen_Ioo.mem_nhds hu) Ioo_subset_Icc_self
-    have hi : uIcc a u ⊆ Icc a b := by
-      rw [uIcc_of_le hu.1.le]
-      exact Icc_subset_Icc_right hu.2.le
-    have he := (intervalIntegral.integral_hasDerivAt_right
-      (hp.mono hi).intervalIntegrable
-      ((hp.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo u hu)
-      (hp.continuousAt hmem)).neg.exp.mul (hdr u hu)
-    convert he using 1
-    simp only [Pi.neg_apply]
-    ring
-  have hm : MonotoneOn F (Icc a b) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc a b) hFc ?_ ?_
-    · rw [interior_Icc]
-      exact fun u hu => (hF u hu).differentiableAt.differentiableWithinAt
-    · rw [interior_Icc]
-      intro u hu
-      rw [(hF u hu).deriv]
-      exact mul_nonneg (exp_pos _).le (hr u hu)
+  have hm : MonotoneOn F (Icc a b) := integrating_factor_monotoneOn hab.le hp hdc hdr hr
   have hzero : EqOn F (fun _ => 0) (Icc a b) := by
     intro u hu
     have h₁ := hm ⟨le_rfl, hab.le⟩ hu hu.1
     have h₂ := hm hu ⟨hab.le, le_rfl⟩ hu.2
-    have hFa : F a = 0 := by simp [F, ha]
-    have hFb : F b = 0 := by simp [F, hb]
-    rw [hFa] at h₁
-    rw [hFb] at h₂
+    simp only [F, ha, hb, mul_zero] at h₁ h₂
     exact le_antisymm h₂ h₁
   have hfzero : HasDerivAt F 0 t := (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq
     (Filter.eventuallyEq_of_mem
       (mem_of_superset (isOpen_Ioo.mem_nhds ht) Ioo_subset_Icc_self) hzero)
-  exact (mul_pos (exp_pos _) hrt).ne' ((hF t ht).unique hfzero)
+  exact (mul_pos (exp_pos _) hrt).ne'
+    ((integrating_factor (hasDerivAt_primitive hp ht) (hdr t ht)).unique hfzero)
 
 /-- An inverse of one of the two restrictions of a periodic solution gap. -/
 private lemma exists_interval_inverse {g g' : ℝ → ℝ} {a b l r : ℝ}
@@ -294,33 +242,18 @@ private lemma exists_interval_inverse {g g' : ℝ → ℝ} {a b l r : ℝ}
       (∀ x ∈ Icc l r, τ x ∈ Icc a b ∧ g (τ x) = x) ∧
       (∀ t ∈ Icc a b, τ (g t) = t) ∧ MapsTo τ (Ioo l r) (Ioo a b) ∧
       ∀ x ∈ Ioo l r, HasDerivAt τ (g' (τ x))⁻¹ x := by
-  classical
-  let G : Icc a b → Icc l r := fun t => ⟨g t, hmap.mapsTo t.2⟩
-  have hG : Function.Bijective G := by
-    refine ⟨fun t u h => Subtype.ext (hmap.injOn t.2 u.2 (congrArg Subtype.val h)), ?_⟩
-    intro x
-    obtain ⟨t, ht, htx⟩ := hmap.surjOn x.2
-    exact ⟨⟨t, ht⟩, Subtype.ext htx⟩
-  let E := Equiv.ofBijective G hG
-  let instGapCompact : CompactSpace (Icc a b) := isCompact_iff_compactSpace.mp isCompact_Icc
-  let H : Icc a b ≃ₜ Icc l r :=
-    Continuous.homeoOfEquivCompactToT2 (f := E) (hg.domRestrict.subtype_mk fun t => hmap.mapsTo t.2)
-  let τ : ℝ → ℝ := fun x => if hx : x ∈ Icc l r then (H.symm ⟨x, hx⟩ : ℝ) else 0
-  have hτapply (x : ℝ) (hx : x ∈ Icc l r) : τ x = (H.symm ⟨x, hx⟩ : ℝ) :=
-    dite_eq_left hx
+  let τ := Function.invFunOn g (Icc a b)
+  have hτg (x : ℝ) (hx : x ∈ Icc l r) : τ x ∈ Icc a b ∧ g (τ x) = x :=
+    ⟨Function.invFunOn_mem (hmap.surjOn hx), Function.invFunOn_eq (hmap.surjOn hx)⟩
+  have hgτ : LeftInvOn τ g (Icc a b) := hmap.injOn.leftInvOn_invFunOn
   have hτc : ContinuousOn τ (Icc l r) := by
-    rw [continuousOn_iff_continuous_domRestrict]
-    have he : (Icc l r).domRestrict τ = fun x => (H.symm x : ℝ) :=
-      funext fun x => hτapply x x.2
-    rw [he]
-    exact continuous_subtype_val.comp H.symm.continuous
-  have hτg (x : ℝ) (hx : x ∈ Icc l r) : τ x ∈ Icc a b ∧ g (τ x) = x := by
-    rw [hτapply x hx]
-    exact ⟨(H.symm ⟨x, hx⟩).2, congrArg Subtype.val (H.apply_symm_apply ⟨x, hx⟩)⟩
-  have hgτ (t : ℝ) (ht : t ∈ Icc a b) : τ (g t) = t := by
-    have hm := hmap.mapsTo ht
-    rw [hτapply (g t) hm]
-    exact congrArg Subtype.val (H.symm_apply_apply ⟨t, ht⟩)
+    refine continuousOn_iff_isClosed.mpr fun T hT => ⟨g '' (Icc a b ∩ T),
+      ((isCompact_Icc.inter_right hT).image_of_continuousOn (hg.mono inter_subset_left)).isClosed,
+      ?_⟩
+    ext x
+    refine ⟨fun ⟨hx, hm⟩ => ⟨⟨τ x, ⟨(hτg x hm).1, hx⟩, (hτg x hm).2⟩, hm⟩, ?_⟩
+    rintro ⟨⟨t, ht, rfl⟩, hm⟩
+    exact ⟨by simpa only [mem_preimage, hgτ ht.1] using ht.2, hm⟩
   have hτo : MapsTo τ (Ioo l r) (Ioo a b) := by
     intro x hx
     obtain ⟨hm, he⟩ := hτg x (Ioo_subset_Icc_self hx)
@@ -344,19 +277,24 @@ private lemma one_sign_switch {a b : ℝ} {p d w q : ℝ → ℝ}
     (hlt : ∀ s ∈ Ioo a b, ∃ u ∈ Ioo a b, u < s ∧ 0 < d u)
     (hgt : ∀ s ∈ Ioo a b, ∃ u ∈ Ioo a b, s < u ∧ 0 < d u)
     (s : ℝ) (hs : s ∈ Ioo a b) : 0 ≤ d s := by
-  have hD (u : ℝ) (hu : u ∈ Ioo a b) :
-      HasDerivAt d (p u * d u + -(w u * q u)) u := by simpa [sub_eq_add_neg] using hd u hu
   rcases le_total (q s) 0 with hn | hn
   · obtain ⟨u, hu, hus, hdu⟩ := hlt s hs
-    refine linear_nonneg_between hp hD hu hs hus.le ?_ hdu.le
-    intro v hv
-    have hvi := Icc_subset_Ioo hu.1 hs.2 hv
-    exact neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (hw v hvi) ((hq hvi hs hv.2).trans hn))
+    have hi : Icc u s ⊆ Ioo a b := Icc_subset_Ioo hu.1 hs.2
+    obtain ⟨k, hk, h⟩ := linear_comparison hus.le (hp.mono hi)
+      (fun v hv => by simpa only [sub_eq_add_neg] using hd v (hi hv))
+      (fun v hv => neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (hw v (hi hv))
+        ((hq (hi hv) hs hv.2).trans hn)))
+    exact nonneg_of_mul_nonneg_right (hdu.le.trans h) hk
   · obtain ⟨u, hu, hsu, hdu⟩ := hgt s hs
-    refine linear_nonneg_from_right hp hD hs hu hsu.le ?_ hdu.le
-    intro v hv
-    have hvi := Icc_subset_Ioo hs.1 hu.2 hv
-    exact neg_nonpos.mpr (mul_nonneg (hw v hvi) (hn.trans (hq hs hvi hv.1)))
+    have hi : Icc s u ⊆ Ioo a b := Icc_subset_Ioo hs.1 hu.2
+    obtain ⟨k, hk, h⟩ := linear_comparison (d := -d) (r := fun v => w v * q v) hsu.le (hp.mono hi)
+      (fun v hv => by
+        convert (hd v (hi hv)).neg using 1
+        simp only [Pi.neg_apply]
+        ring)
+      (fun v hv => mul_nonneg (hw v (hi hv)) (hn.trans (hq hs (hi hv) hv.1)))
+    simp only [Pi.neg_apply, mul_neg, neg_le_neg_iff] at h
+    exact (mul_pos hk hdu).le.trans h
 
 private lemma locally_lt_of_deriv_pos {f : ℝ → ℝ} {v t : ℝ}
     (hd : HasDerivAt f v t) (hv : 0 < v) :
@@ -364,15 +302,8 @@ private lemma locally_lt_of_deriv_pos {f : ℝ → ℝ} {v t : ℝ}
   have hh : ∀ᶠ u in 𝓝[≠] t, 0 < slope f t u := hd.tendsto_slope.eventually (lt_mem_nhds hv)
   rw [eventually_nhdsWithin_iff] at hh
   filter_upwards [hh] with u hu
-  refine ⟨fun hlu => ?_, fun hul => ?_⟩
-  · have hp := hu (by simpa using hlu.ne')
-    rw [slope_def_field] at hp
-    exact sub_pos.mp ((div_pos_iff_of_pos_right (sub_pos.mpr hlu)).mp hp)
-  · have hp := hu (by simpa using hul.ne)
-    rw [slope_def_field] at hp
-    have hh := (div_pos_iff.mp hp).resolve_left
-      (fun h => hul.not_ge (sub_nonneg.mp h.2.le))
-    exact sub_neg.mp hh.1
+  exact ⟨fun h => (slope_pos_iff_of_le h.le).mp (hu h.ne'),
+    fun h => (slope_pos_iff_of_le h.le).mp (slope_comm f t u ▸ hu h.ne)⟩
 
 private lemma near_endpoint_gt {f τ₁ τ₂ : ℝ → ℝ} {a b v₁ v₂ : ℝ}
     {s : Set ℝ} {x : ℝ}
@@ -388,34 +319,6 @@ private lemma near_endpoint_gt {f τ₁ τ₂ : ℝ → ℝ} {a b v₁ v₂ : �
   rw [h₁x] at hu₁
   rw [h₂x] at hu₂
   exact (hu₂.2 hgt).trans (he ▸ hu₁.1 hlt)
-
-private lemma exists_near_left {l r : ℝ} {P : ℝ → Prop}
-    (he : ∀ᶠ u in 𝓝[Icc l r] l, l < u → u < r → P u)
-    {s : ℝ} (hs : s ∈ Ioo l r) :
-    ∃ u ∈ Ioo l r, u < s ∧ P u := by
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at he
-  obtain ⟨ε, hε, h⟩ := he
-  obtain ⟨u, hlu, hu⟩ := exists_between (lt_min hs.1 (lt_add_of_pos_right _ hε))
-  have hus : u < s := hu.trans_le (min_le_left ..)
-  have hur : u < r := hus.trans hs.2
-  have hdist : dist u l < ε := by
-    rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hlu)]
-    linarith [hu.trans_le (min_le_right s (l + ε))]
-  exact ⟨u, ⟨hlu, hur⟩, hus, h hdist ⟨hlu.le, hur.le⟩ hlu hur⟩
-
-private lemma exists_near_right {l r : ℝ} {P : ℝ → Prop}
-    (he : ∀ᶠ u in 𝓝[Icc l r] r, l < u → u < r → P u)
-    {s : ℝ} (hs : s ∈ Ioo l r) :
-    ∃ u ∈ Ioo l r, s < u ∧ P u := by
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at he
-  obtain ⟨ε, hε, h⟩ := he
-  obtain ⟨u, hu, hur⟩ := exists_between (max_lt hs.2 (sub_lt_self _ hε))
-  have hsu : s < u := (le_max_left ..).trans_lt hu
-  have hlu : l < u := hs.1.trans hsu
-  have hdist : dist u r < ε := by
-    rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hur)]
-    linarith [(le_max_right s (r - ε)).trans_lt hu]
-  exact ⟨u, ⟨hlu, hur⟩, hsu, h hdist ⟨hlu.le, hur.le⟩ hlu hur⟩
 
 private lemma inverse_gap_derivatives {A B p q w τ : ℝ → ℝ}
     (hp : ReciprocalSolution A B p) (hq : ReciprocalSolution A B q)
@@ -461,18 +364,10 @@ private lemma no_third_reciprocal_solution {A B p q w : ℝ → ℝ}
     mul_pos (div_pos (hAp t ht) (hprod t)) (sub_pos.mpr (hpq t))
   have h₂neg (t : ℝ) (ht : t ∈ Ioo b c) : g' t < 0 :=
     mul_neg_of_neg_of_pos (div_neg_of_neg_of_pos (hAn t ht) (hprod t)) (sub_pos.mpr (hpq t))
-  have hm : StrictMonoOn g (Icc a b) := by
-    apply strictMonoOn_of_deriv_pos (convex_Icc a b) hg.continuousOn
-    rw [interior_Icc]
-    intro t ht
-    rw [(hd t).deriv]
-    exact h₁pos t ht
-  have hn : StrictAntiOn g (Icc b c) := by
-    apply strictAntiOn_of_deriv_neg (convex_Icc b c) hg.continuousOn
-    rw [interior_Icc]
-    intro t ht
-    rw [(hd t).deriv]
-    exact h₂neg t ht
+  have hm : StrictMonoOn g (Icc a b) := strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc a b)
+    hg.continuousOn (fun t _ => (hd t).hasDerivWithinAt) (by simpa only [interior_Icc] using h₁pos)
+  have hn : StrictAntiOn g (Icc b c) := strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc b c)
+    hg.continuousOn (fun t _ => (hd t).hasDerivWithinAt) (by simpa only [interior_Icc] using h₂neg)
   have hI₁ := hg.continuousOn.image_Icc_of_monotoneOn hab.le hm.monotoneOn
   have hI₂ : g '' Icc b c = Icc l r := by
     rw [hg.continuousOn.image_Icc_of_antitoneOn hbc.le hn.antitoneOn, hgc]
@@ -496,23 +391,27 @@ private lemma no_third_reciprocal_solution {A B p q w : ℝ → ℝ}
   let β₁ := (fun t => B t / A t) ∘ τ₁
   let β₂ := (fun t => B t / A t) ∘ τ₂
   have hleft : ∀ s ∈ Ioo l r, ∃ u ∈ Ioo l r, u < s ∧ 0 < u₁ u - u₂ u := by
+    intro s hs
     have hBc : B c = B a := by rw [hc, hBp]
     have h₁ : HasDerivAt p (-B a) a := by simpa [hAa] using hp.hasDerivAt a
     have h₂ : HasDerivAt p (-B a) c := by simpa [hAc, hBc] using hp.hasDerivAt c
-    have h : ∀ᶠ s in 𝓝[Icc l r] l, l < s → s < r → 0 < u₁ s - u₂ s := by
-      filter_upwards [near_endpoint_gt (hτ₁c l ⟨le_rfl, hlr.le⟩)
-        (hτ₂c l ⟨le_rfl, hlr.le⟩) hτ₁l hτ₂l (by rw [hc, hp.periodic]) h₁ h₂
-        (neg_pos.mpr hBa) (neg_pos.mpr hBa)] with s hs hls hsr
-      exact sub_pos.mpr (hs (hτ₁o ⟨hls, hsr⟩).1 (hτ₂o ⟨hls, hsr⟩).2)
-    exact fun s hs => exists_near_left h hs
+    have := left_nhdsWithin_Ioo_neBot hlr
+    obtain ⟨u, ⟨h, hu⟩, hus⟩ := (((near_endpoint_gt
+      ((hτ₁c l ⟨le_rfl, hlr.le⟩).mono Ioo_subset_Icc_self)
+      ((hτ₂c l ⟨le_rfl, hlr.le⟩).mono Ioo_subset_Icc_self) hτ₁l hτ₂l (by rw [hc, hp.periodic])
+      h₁ h₂ (neg_pos.mpr hBa) (neg_pos.mpr hBa)).and self_mem_nhdsWithin).and
+      (nhdsWithin_le_nhds (Iio_mem_nhds hs.1))).exists
+    exact ⟨u, hu, hus, sub_pos.mpr (h (hτ₁o hu).1 (hτ₂o hu).2)⟩
   have hright : ∀ s ∈ Ioo l r, ∃ u ∈ Ioo l r, s < u ∧ 0 < u₁ u - u₂ u := by
+    intro s hs
     have h₁ : HasDerivAt (-p) (B b) b := by simpa [hAb] using (hp.hasDerivAt b).neg
-    have h : ∀ᶠ s in 𝓝[Icc l r] r, l < s → s < r → 0 < u₁ s - u₂ s := by
-      filter_upwards [near_endpoint_gt (hτ₂c r ⟨hlr.le, le_rfl⟩)
-        (hτ₁c r ⟨hlr.le, le_rfl⟩) hτ₂r hτ₁r rfl h₁ h₁ hBb hBb]
-        with s hs hls hsr
-      exact sub_pos.mpr (neg_lt_neg_iff.mp (hs (hτ₂o ⟨hls, hsr⟩).1 (hτ₁o ⟨hls, hsr⟩).2))
-    exact fun s hs => exists_near_right h hs
+    have := right_nhdsWithin_Ioo_neBot hlr
+    obtain ⟨u, ⟨h, hu⟩, hsu⟩ := (((near_endpoint_gt
+      ((hτ₂c r ⟨hlr.le, le_rfl⟩).mono Ioo_subset_Icc_self)
+      ((hτ₁c r ⟨hlr.le, le_rfl⟩).mono Ioo_subset_Icc_self) hτ₂r hτ₁r rfl
+      h₁ h₁ hBb hBb).and self_mem_nhdsWithin).and
+      (nhdsWithin_le_nhds (Ioi_mem_nhds hs.2))).exists
+    exact ⟨u, hu, hsu, sub_pos.mpr (neg_lt_neg_iff.mp (h (hτ₂o hu).1 (hτ₁o hu).2))⟩
   have hβ : MonotoneOn (fun s => β₁ s - β₂ s) (Ioo l r) := by
     intro x hx y hy hxy
     have hx' := Ioo_subset_Icc_self hx
@@ -604,15 +503,9 @@ private lemma positive_in_period {f : ℝ → ℝ} (hf : Continuous f)
   obtain ⟨u, hu, he⟩ := hper.exists_mem_Ico two_pi_pos t a
   rw [he] at ht
   rcases hu.1.eq_or_lt with rfl | hau
-  · have hh := hf.continuousAt.eventually (lt_mem_nhds ht)
-    rw [Metric.eventually_nhds_iff] at hh
-    obtain ⟨δ, hδ, hh⟩ := hh
-    obtain ⟨u, hu, hui⟩ := exists_between
-      (lt_min (lt_add_of_pos_right a two_pi_pos) (lt_add_of_pos_right a hδ))
-    have hdist : dist u a < δ := by
-      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hu)]
-      linarith [hui.trans_le (min_le_right (a + 2 * π) (a + δ))]
-    exact ⟨u, ⟨hu, hui.trans_le (min_le_left ..)⟩, hh hdist⟩
+  · obtain ⟨u, hu, hui⟩ := (((hf.continuousAt.eventually (lt_mem_nhds ht)).filter_mono
+      nhdsWithin_le_nhds).and (Ioo_mem_nhdsGT (lt_add_of_pos_right a two_pi_pos))).exists
+    exact ⟨u, hui, hu⟩
   · exact ⟨u, ⟨hau, hu.2⟩, ht⟩
 
 private lemma no_periodic_primitive_of_signed_deriv {f g : ℝ → ℝ}
@@ -638,21 +531,17 @@ private lemma no_distinct_pair_of_signed_weight {f g W G : ℝ → ℝ}
   obtain ⟨t, ht⟩ := hWn
   have hne : W t * G t ≠ 0 := mul_ne_zero ht (hGn t)
   have hper := hF.sub hG
-  rcases hWsgn with hWpos | hWneg <;> rcases sign_const hGc hGn with hpos | hneg
-  · have hs u := mul_nonneg (hWpos u) (hpos u).le
-    exact no_periodic_primitive_of_signed_deriv hper hd hs
-      (lt_of_le_of_ne (hs t) hne.symm)
-  · have hs u := mul_nonpos_of_nonneg_of_nonpos (hWpos u) (hneg u).le
-    exact no_periodic_primitive_of_signed_deriv (f := -fun u => f u - g u)
+  have hs : (∀ u, 0 ≤ W u * G u) ∨ ∀ u, W u * G u ≤ 0 := by
+    rcases hWsgn with hW | hW <;> rcases sign_const hGc hGn with hG | hG
+    · exact Or.inl fun u => mul_nonneg (hW u) (hG u).le
+    · exact Or.inr fun u => mul_nonpos_of_nonneg_of_nonpos (hW u) (hG u).le
+    · exact Or.inr fun u => mul_nonpos_of_nonpos_of_nonneg (hW u) (hG u).le
+    · exact Or.inl fun u => mul_nonneg_of_nonpos_of_nonpos (hW u) (hG u).le
+  rcases hs with hs | hs
+  · exact no_periodic_primitive_of_signed_deriv hper hd hs (lt_of_le_of_ne (hs t) hne.symm)
+  · exact no_periodic_primitive_of_signed_deriv (f := -fun u => f u - g u)
       (fun t => congrArg Neg.neg (hper t)) (fun u => (hd u).neg)
       (fun u => neg_nonneg.mpr (hs u)) (neg_pos.mpr (lt_of_le_of_ne (hs t) hne))
-  · have hs u := mul_nonpos_of_nonpos_of_nonneg (hWneg u) (hpos u).le
-    exact no_periodic_primitive_of_signed_deriv (f := -fun u => f u - g u)
-      (fun t => congrArg Neg.neg (hper t)) (fun u => (hd u).neg)
-      (fun u => neg_nonneg.mpr (hs u)) (neg_pos.mpr (lt_of_le_of_ne (hs t) hne))
-  · have hs u := mul_nonneg_of_nonpos_of_nonpos (hWneg u) (hneg u).le
-    exact no_periodic_primitive_of_signed_deriv hper hd hs
-      (lt_of_le_of_ne (hs t) hne.symm)
 
 private lemma no_distinct_pair_of_signed_cubic {A B y z : ℝ → ℝ}
     (hy : ReciprocalSolution A B y) (hz : ReciprocalSolution A B z)
@@ -723,18 +612,10 @@ private lemma no_distinct_pair_of_signed_combination {A B y z : ℝ → ℝ} {k 
       HasDerivAt (F u) (-W t / (u t - k⁻¹) - k * B t) t := by
     have h := ((hu.hasDerivAt t).sub_const k⁻¹).log (hn u hu t)
     convert h.add ((hu.hasDerivAt t).const_mul k) using 1
+    have hku : k * u t - 1 ≠ 0 := by
+      simpa [mul_sub, hk] using mul_ne_zero hk (hn u hu t)
     dsimp [W]
-    have hc : k * A t / u t * (u t - k⁻¹) = k * A t - A t / u t := by
-      field_simp [hk, hu.nonzero t]
-    have he : -B t - A t / u t = k * A t / u t * (u t - k⁻¹) - W t := by
-      rw [hc]
-      dsimp [W]
-      ring
-    have he' : (-B t - A t / u t) / (u t - k⁻¹) =
-        k * A t / u t - W t / (u t - k⁻¹) := by
-      rw [he, sub_div, mul_div_cancel_right₀ _ (hn u hu t)]
-    change -W t / (u t - k⁻¹) - k * B t = (-B t - A t / u t) / (u t - k⁻¹) + _
-    rw [he']
+    field_simp [hu.nonzero t]
     ring
   let G (t : ℝ) := (z t - k⁻¹)⁻¹ - (y t - k⁻¹)⁻¹
   have hGc : Continuous G :=
@@ -759,26 +640,12 @@ private lemma reciprocalValues.encard_le_two {A B : ℝ → ℝ}
     (h : ∀ x ∈ reciprocalValues A B, ∀ y ∈ reciprocalValues A B,
       ∀ z ∈ reciprocalValues A B, x < y → y < z → False) :
     (reciprocalValues A B).encard ≤ 2 := by
-  let S := reciprocalValues A B
-  by_cases hs : S.Subsingleton
-  · exact (Set.encard_le_one_iff_subsingleton.mpr hs).trans (by norm_num)
-  have hn : ∃ x ∈ S, ∃ y ∈ S, x < y := by
-    push Not at hs
-    obtain ⟨x, hx, y, hy, hne⟩ := hs
-    rcases hne.lt_or_gt with hlt | hlt
-    · exact ⟨x, hx, y, hy, hlt⟩
-    · exact ⟨y, hy, x, hx, hlt⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := hn
-  have hsub : S ⊆ {x, y} := by
-    intro z hz
-    rcases lt_trichotomy z x with hzx | rfl | hxz
-    · exact (h z hz x hx y hy hzx hxy).elim
-    · simp
-    rcases lt_trichotomy z y with hzy | rfl | hyz
-    · exact (h x hx z hz y hy hxz hzy).elim
-    · simp
-    · exact (h x hx y hy z hz hxy hyz).elim
-  exact (Set.encard_mono hsub).trans (Set.encard_pair hxy.ne).le
+  by_contra! hlt
+  obtain ⟨t, hts, ht⟩ := Set.exists_subset_encard_eq (k := 3) (Order.add_one_le_of_lt hlt)
+  lift t to Finset ℝ using finite_of_encard_eq_coe ht
+  let f := t.orderEmbOfFin (k := 3) (by exact_mod_cast (Set.encard_coe_eq_coe_finsetCard t) ▸ ht)
+  have hf i : f i ∈ reciprocalValues A B := hts (t.orderEmbOfFin_mem _ i)
+  exact h _ (hf 0) _ (hf 1) _ (hf 2) (f.strictMono (by simp)) (f.strictMono (by simp))
 
 private lemma reciprocalTriple {A B : ℝ → ℝ} (hA : Continuous A)
     {x y z : ℝ} (hx : x ∈ reciprocalValues A B) (hy : y ∈ reciprocalValues A B)
@@ -831,16 +698,17 @@ private lemma cosine_branches {X : ℝ} (hX₁ : -1 < X) (hX₂ : X < 1) :
       rw [← ht']
       exact cos_lt_cos_of_nonneg_of_le_pi ht₁.le (by linarith) (by linarith [ht.2])
 
+/-- `y` is a reciprocal solution for the coefficients `A t = k * (cos t - X)` and
+`B t = d + e * sin t + v * A t`. -/
+private abbrev NormalizedSolution (k X d e v : ℝ) (y : ℝ → ℝ) : Prop :=
+  ReciprocalSolution (fun t => k * (cos t - X))
+    (fun t => d + e * sin t + v * (k * (cos t - X))) y
+
 private lemma no_triple_of_projective_case {k X d e v : ℝ}
     (hk : 0 < k) (hX₁ : -1 < X) (hX₂ : X < 1)
     (he : 0 < e) (hd : X ^ 2 + (d / e) ^ 2 < 1)
-    {p q w : ℝ → ℝ}
-    (hp : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) p)
-    (hq : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) q)
-    (hw : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) w)
+    {p q w : ℝ → ℝ} (hp : NormalizedSolution k X d e v p) (hq : NormalizedSolution k X d e v q)
+    (hw : NormalizedSolution k X d e v w)
     (hpq : ∀ t, p t < q t) (hqw : ∀ t, q t < w t) : False := by
   let A (t : ℝ) := k * (cos t - X)
   let B (t : ℝ) := d + e * sin t + v * A t
@@ -850,13 +718,7 @@ private lemma no_triple_of_projective_case {k X d e v : ℝ}
   have hsn : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   have hss : (sin θ) ^ 2 + X ^ 2 = 1 := by
     simpa [hcos] using sin_sq_add_cos_sq θ
-  have hd₁ : -(sin θ) < d / e := by
-    by_contra! hn
-    nlinarith [mul_nonneg (sub_nonneg.mpr hn) (show 0 ≤ -(sin θ) - d / e by linarith),
-      mul_nonneg hsn.le (sub_nonneg.mpr hn)]
-  have hd₂ : d / e < sin θ := by
-    by_contra! hn
-    nlinarith [sq_nonneg (d / e - sin θ), mul_nonneg hsn.le (sub_nonneg.mpr hn)]
+  obtain ⟨hd₁, hd₂⟩ := abs_lt.mp (abs_lt_of_sq_lt_sq (by linarith : (d / e) ^ 2 < sin θ ^ 2) hsn.le)
   have hAa : A (-θ) = 0 := by simp [A, hcos]
   have hAb : A θ = 0 := by simp [A, hcos]
   have hAc : A (2 * π - θ) = 0 := by rw [← neg_add_eq_sub]; simp [A, hcos, cos_add_two_pi]
@@ -890,17 +752,14 @@ private lemma no_triple_of_projective_case {k X d e v : ℝ}
       _ = _ := by
         dsimp [A, B]
         linear_combination -k * e * hh
-  have hderpos (t : ℝ) (ht : A t ≠ 0) :
-      0 < deriv (fun t => B t / A t) t := by
-    rw [(hder t ht).deriv]
-    refine div_pos (mul_pos (mul_pos hk he) ?_) (sq_pos_of_ne_zero ht)
-    nlinarith [sq_nonneg (X - cos t), sq_nonneg (-(d / e) - sin t), sin_sq_add_cos_sq t]
   have hm (a b : ℝ) (hₙ : ∀ t ∈ Ioo a b, A t ≠ 0) :
       MonotoneOn (fun t => B t / A t) (Ioo a b) := by
-    apply StrictMonoOn.monotoneOn (strictMonoOn_of_deriv_pos (convex_Ioo a b)
-      (hB.continuousOn.div hA.continuousOn hₙ) ?_)
-    rw [isOpen_Ioo.interior_eq]
-    exact fun t ht => hderpos t (hₙ t ht)
+    refine (strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioo a b)
+      (hB.continuousOn.div hA.continuousOn hₙ)
+      (fun t ht => (hder t (hₙ t (interior_subset ht))).hasDerivWithinAt)
+      (fun t ht => div_pos (mul_pos (mul_pos hk he) ?_)
+        (sq_pos_of_ne_zero (hₙ t (interior_subset ht))))).monotoneOn
+    nlinarith [sq_nonneg (X - cos t), sq_nonneg (-(d / e) - sin t), sin_sq_add_cos_sq t]
   have h₁ : -θ < θ := by linarith [hθ.1]
   have h₂ : θ < 2 * π - θ := by linarith [hθ.2]
   have hc : 2 * π - θ = -θ + 2 * π := by ring
@@ -916,12 +775,8 @@ private lemma no_triple_of_projective_case {k X d e v : ℝ}
 
 private lemma no_triple_of_normalized_nonnegative_sine {k X d e v : ℝ} (hk : 0 < k)
     (he : 0 ≤ e) (hind : d ≠ 0 ∨ e ≠ 0) {p q w : ℝ → ℝ}
-    (hp : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) p)
-    (hq : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) q)
-    (hw : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) w)
+    (hp : NormalizedSolution k X d e v p) (hq : NormalizedSolution k X d e v q)
+    (hw : NormalizedSolution k X d e v w)
     (hpq : ∀ t, p t < q t) (hqw : ∀ t, q t < w t) : False := by
   let A (t : ℝ) := k * (cos t - X)
   let B (t : ℝ) := d + e * sin t + v * A t
@@ -955,63 +810,38 @@ private lemma no_triple_of_normalized_nonnegative_sine {k X d e v : ℝ} (hk : 0
   let S := sin θ
   have hS : 0 < S := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   have hunit : S ^ 2 + X ^ 2 = 1 := by simpa [S, hcos] using sin_sq_add_cos_sq θ
-  have hdist : S ≤ |d / e| := by
-    by_contra! hlt
-    have heq : |d / e| ^ 2 = (d / e) ^ 2 := sq_abs _
-    nlinarith [mul_pos (sub_pos.mpr hlt) (add_pos_of_pos_of_nonneg hS (abs_nonneg (d / e))),
-      not_lt.mp hQ]
-  rcases le_total 0 (d / e) with hdp | hdn
-  · have hde : e * S ≤ d := by
-      rw [abs_of_nonneg hdp] at hdist
-      linarith [(le_div_iff₀ he').mp hdist]
-    let z := -v - e * X / (k * S)
-    have heq (t : ℝ) :
-        B t + z * A t = d - e * S + e / S * (1 + S * sin t - X * cos t) := by
-      dsimp [B, z, A]
-      field_simp [hk.ne', hS.ne']
-      linear_combination e * hunit
-    have hsign t : 0 ≤ B t + z * A t := by
-      rw [heq]
-      apply add_nonneg (sub_nonneg.mpr hde) (mul_nonneg (div_nonneg he hS.le) _)
-      nlinarith [sq_nonneg (X - cos t), sq_nonneg (-S - sin t), sin_sq_add_cos_sq t]
-    exact hcomb z (Or.inl hsign) ⟨θ, by
-      rw [heq, hcos]
-      have hpos : 0 < 1 + S * sin θ - X * X := by
-        change 0 < 1 + S * S - X * X
-        nlinarith [sq_pos_of_pos hS]
-      exact (add_pos_of_nonneg_of_pos (sub_nonneg.mpr hde) (mul_pos (div_pos he' hS) hpos)).ne'⟩
-  · have hde : d ≤ -(e * S) := by
-      rw [abs_of_nonpos hdn] at hdist
-      have hh : d / e ≤ -S := by linarith
-      have h := (div_le_iff₀ he').mp hh
+  have key (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) (hd : S ≤ σ * (d / e)) : False := by
+    have hσ₂ : σ ^ 2 = 1 := by rcases hσ with rfl | rfl <;> norm_num
+    have hde : 0 ≤ σ * d - e * S := by
+      rw [← mul_div_assoc, le_div_iff₀ he'] at hd
       linarith
-    let z := -v + e * X / (k * S)
-    have heq (t : ℝ) :
-        -(B t + z * A t) = -d - e * S + e / S * (1 - S * sin t - X * cos t) := by
+    let z := -v - σ * e * X / (k * S)
+    have heq (t : ℝ) : σ * (B t + z * A t) =
+        σ * d - e * S + e / S * (1 + σ * S * sin t - X * cos t) := by
       dsimp [B, z, A]
       field_simp [hk.ne', hS.ne']
-      linear_combination e * hunit
-    have hsign t : B t + z * A t ≤ 0 := by
-      apply neg_nonneg.mp
+      linear_combination e * hunit - e * X * (cos t - X) * hσ₂
+    have hsign t : 0 ≤ σ * (B t + z * A t) := by
       rw [heq]
-      apply add_nonneg (by linarith) (mul_nonneg (div_nonneg he hS.le) _)
-      nlinarith [sq_nonneg (X - cos t), sq_nonneg (S - sin t), sin_sq_add_cos_sq t]
-    exact hcomb z (Or.inr hsign) ⟨-θ, by
-      apply neg_ne_zero.mp
-      rw [heq, cos_neg, hcos, sin_neg]
-      have hpos : 0 < 1 - S * (-sin θ) - X * X := by
-        change 0 < 1 - S * (-S) - X * X
-        nlinarith [sq_pos_of_pos hS]
-      exact (add_pos_of_nonneg_of_pos (by linarith) (mul_pos (div_pos he' hS) hpos)).ne'⟩
+      refine add_nonneg hde (mul_nonneg (div_nonneg he hS.le) ?_)
+      rcases hσ with rfl | rfl <;>
+        nlinarith [sq_nonneg (X - cos t), sq_nonneg (S - sin t), sq_nonneg (S + sin t),
+          sin_sq_add_cos_sq t]
+    refine hcomb z (hσ.imp (fun h t => by simpa only [h, one_mul] using hsign t)
+      (fun h t => by simpa only [h, neg_one_mul, neg_nonneg] using hsign t)) ⟨0, fun h => ?_⟩
+    have h₀ := heq 0
+    simp only [h, mul_zero, sin_zero, add_zero, cos_zero, mul_one] at h₀
+    linarith [mul_pos (div_pos he' hS) (sub_pos.mpr hX₂)]
+  have hdist : S ≤ |d / e| :=
+    (sq_le_sq₀ hS.le (abs_nonneg _)).mp (by rw [sq_abs]; linarith [not_lt.mp hQ])
+  rcases le_abs.mp hdist with h | h
+  · exact key 1 (Or.inl rfl) (by simpa using h)
+  · exact key (-1) (Or.inr rfl) (by simpa using h)
 
 private lemma no_triple_of_normalized {k X d e v : ℝ} (hk : 0 < k)
     (hind : d ≠ 0 ∨ e ≠ 0) {p q w : ℝ → ℝ}
-    (hp : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) p)
-    (hq : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) q)
-    (hw : ReciprocalSolution (fun t => k * (cos t - X))
-      (fun t => d + e * sin t + v * (k * (cos t - X))) w)
+    (hp : NormalizedSolution k X d e v p) (hq : NormalizedSolution k X d e v q)
+    (hw : NormalizedSolution k X d e v w)
     (hpq : ∀ t, p t < q t) (hqw : ∀ t, q t < w t) : False := by
   rcases le_total 0 e with h | h
   · exact no_triple_of_normalized_nonnegative_sine hk h hind hp hq hw hpq hqw
@@ -1020,9 +850,7 @@ private lemma no_triple_of_normalized {k X d e v : ℝ} (hk : 0 < k)
     funext t
     simp only [Pi.neg_apply]
     ring
-  have hn (r : ℝ → ℝ)
-      (hr : ReciprocalSolution (fun t => k * (cos t - X))
-        (fun t => d + e * sin t + v * (k * (cos t - X))) r) := H ▸ neg_reciprocalSolution hr
+  have hn (r : ℝ → ℝ) (hr : NormalizedSolution k X d e v r) := H ▸ neg_reciprocalSolution hr
   exact no_triple_of_normalized_nonnegative_sine hk (neg_nonneg.mpr h)
     (hind.imp neg_ne_zero.mpr neg_ne_zero.mpr) (hn w hw) (hn q hq) (hn p hp)
     (fun t => neg_lt_neg (hqw t)) (fun t => neg_lt_neg (hpq t))
@@ -1070,10 +898,10 @@ private lemma at_most_two_nonzero_independent (a b : Fin 3 → ℝ)
     have ha := congrFun haeq (t - α)
     have hb := congrFun hbeq (t - α)
     simpa [h.1, h.2, ← ha] using hb
-  exact no_triple_of_normalized hk hind
-    (haeq ▸ hbeq ▸ shift_reciprocalSolution hp α)
-    (haeq ▸ hbeq ▸ shift_reciprocalSolution hq α)
-    (haeq ▸ hbeq ▸ shift_reciprocalSolution hw α)
+  have hs (r : ℝ → ℝ) (hr : ReciprocalSolution (trigCoeff a) (trigCoeff b) r) :
+      NormalizedSolution k X d e v (fun t => r (t + α)) := by
+    simpa only [haeq, hbeq] using shift_reciprocalSolution hr α
+  exact no_triple_of_normalized hk hind (hs p hp) (hs q hq) (hs w hw)
     (fun t => hpq (t + α)) (fun t => hqw (t + α))
 
 -- Away from equilibria, translating a primitive of 1/F produces nearby periodic solutions.
@@ -1085,18 +913,11 @@ private lemma separable_nonisolated {C F x : ℝ → ℝ} (hF : Continuous F)
       Function.Periodic y (2 * π) ∧ |y 0 - x 0| < δ ∧ y 0 ≠ x 0 := by
   let R := range x
   have hxc : Continuous x := continuous_iff_continuousAt.mpr fun t => (hx t).continuousAt
-  have hRc : IsCompact R := by
-    change IsCompact (range x)
-    rw [← hper.image_Icc two_pi_pos (0 : ℝ)]
-    exact isCompact_Icc.image hxc
+  have hRc : IsCompact R := hper.compact_of_continuous two_pi_pos.ne' hxc
   have hnon : R.Nonempty := ⟨x 0, 0, rfl⟩
   obtain ⟨m, hm⟩ := hRc.exists_isLeast hnon
   obtain ⟨M, hM⟩ := hRc.exists_isGreatest hnon
-  have hRord : R.OrdConnected := by
-    change (range x).OrdConnected
-    rw [← image_univ]
-    exact (isPreconnected_univ.image x hxc.continuousOn).ordConnected
-  have hcover := hRord.out hm.1 hM.1
+  have hcover := (isPreconnected_range hxc).ordConnected.out hm.1 hM.1
   obtain ⟨c, hc, hsign⟩ : ∃ c : ℝ, c ≠ 0 ∧ ∀ z ∈ R, 0 < c * F z := by
     rcases sign_const (hF.comp hxc) hn with h | h
     · exact ⟨1, one_ne_zero, by rintro _ ⟨t, rfl⟩; simpa using h t⟩
@@ -1122,32 +943,14 @@ private lemma separable_nonisolated {C F x : ℝ → ℝ} (hF : Continuous F)
     (mul_ne_zero_iff.mp (hIU hz).ne').2
   let P (z : ℝ) := c / F z
   have hP : ContinuousOn P (Icc l r) := continuousOn_const.div hF.continuousOn hzF
-  have hPpos (z : ℝ) (hz : z ∈ Icc l r) : 0 < P z := by
-    have h : 0 < c * F z := hIU hz
-    have he : P z = c * F z / (F z) ^ 2 := by
-      dsimp [P]
-      field_simp [hzF z hz]
-    rw [he]
-    exact div_pos h (sq_pos_of_ne_zero (hzF z hz))
+  have hPpos (z : ℝ) (hz : z ∈ Icc l r) : 0 < P z :=
+    div_pos_iff.mpr (mul_pos_iff.mp (hIU hz))
   let g (z : ℝ) := ∫ v in l..z, P v
-  have hg : ContinuousOn g (Icc l r) := by
-    have hi : ContinuousOn P (uIcc l r) := by simpa only [uIcc_of_le hlr.le] using hP
-    simpa only [uIcc_of_le hlr.le, g] using
-      intervalIntegral.continuousOn_primitive_interval' hi.intervalIntegrable left_mem_uIcc
-  have hgd (z : ℝ) (hz : z ∈ Ioo l r) : HasDerivAt g (P z) z := by
-    have hsub : uIcc l z ⊆ Icc l r := by
-      rw [uIcc_of_le hz.1.le]
-      exact Icc_subset_Icc_right hz.2.le
-    have hmem : Icc l r ∈ 𝓝 z := mem_of_superset (isOpen_Ioo.mem_nhds hz) Ioo_subset_Icc_self
-    exact intervalIntegral.integral_hasDerivAt_right ((hP.mono hsub).intervalIntegrable)
-      ((hP.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo z hz)
-      (hP.continuousAt hmem)
-  have hgm : StrictMonoOn g (Icc l r) := by
-    apply strictMonoOn_of_deriv_pos (convex_Icc l r) hg
-    rw [interior_Icc]
-    intro z hz
-    rw [(hgd z hz).deriv]
-    exact hPpos z (Ioo_subset_Icc_self hz)
+  have hg : ContinuousOn g (Icc l r) := continuousOn_primitive hlr.le hP
+  have hgd (z : ℝ) (hz : z ∈ Ioo l r) : HasDerivAt g (P z) z := hasDerivAt_primitive hP hz
+  have hgm : StrictMonoOn g (Icc l r) := strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc l r) hg
+    (fun z hz => (hgd z (interior_Icc (a := l) ▸ hz)).hasDerivWithinAt)
+    (fun z hz => hPpos z (interior_subset hz))
   have hI := hg.image_Icc_of_monotoneOn hlr.le hgm.monotoneOn
   obtain ⟨τ, hτc, hτg, hgτ, hτo, hτd⟩ := exists_interval_inverse hg hgd
     (fun z hz => (hPpos z (Ioo_subset_Icc_self hz)).ne')
@@ -1171,17 +974,10 @@ private lemma separable_nonisolated {C F x : ℝ → ℝ} (hF : Continuous F)
     have h := hτc.continuousAt hmem
     exact h.comp_of_eq (continuous_const.add continuous_id).continuousAt (add_zero _)
   have he : ∀ᶠ ε in 𝓝 (0 : ℝ), |τ (g (x 0) + ε) - x 0| < δ := by
-    have hmem : Ioo (x 0 - δ) (x 0 + δ) ∈ 𝓝 (τ (g (x 0) + 0)) := by
-      rw [add_zero, hgτ₀]
-      exact Ioo_mem_nhds (sub_lt_self _ hδ) (lt_add_of_pos_right _ hδ)
-    have h := hcont.eventually hmem
-    filter_upwards [h] with ε he
-    exact abs_lt.mpr ⟨by linarith [he.1], by linarith [he.2]⟩
-  obtain ⟨ε₁, ε₂, hε, hsmall⟩ := he.exists_Ioo_subset
-  obtain ⟨ε, hεp, hεq⟩ := exists_between (lt_min hε.2 (sub_pos.mpr hmax))
-  have hεr : ε < g r - g M := hεq.trans_le (min_le_right ..)
-  have hεsmall : |τ (g (x 0) + ε) - x 0| < δ :=
-    hsmall ⟨hε.1.trans hεp, hεq.trans_le (min_le_left ..)⟩
+    simpa only [add_zero, hgτ₀, Real.dist_eq] using Metric.tendsto_nhds.mp hcont δ hδ
+  obtain ⟨ε, ⟨hεsmall, hεr : ε < g r - g M⟩, hεp : 0 < ε⟩ :=
+    (((he.and (Iio_mem_nhds (sub_pos.mpr hmax))).filter_mono nhdsWithin_le_nhds).and
+      (self_mem_nhdsWithin (s := Ioi 0))).exists
   let y (t : ℝ) := τ (g (x t) + ε)
   have hyin (t : ℝ) : g (x t) + ε ∈ Ioo (g l) (g r) := by
     exact ⟨by linarith [(hxg t).1], by linarith [hMXg t]⟩
@@ -1243,10 +1039,7 @@ private lemma encard_at_most_three (a b : Fin 3 → ℝ) : (limitCycleValues a b
       rcases mul_eq_zero.mp h with h | h
       · exact Or.inl (by simpa using h)
       · exact Or.inr (add_eq_zero_iff_eq_neg.mp h)
-    exact (Set.encard_mono hs).trans (by
-      exact (Set.encard_insert_le ({-k} : Set ℝ) 0).trans (by
-        rw [Set.encard_singleton]
-        norm_num))
+    exact (Set.encard_mono hs).trans ((Set.encard_insert_le _ _).trans (by norm_num))
   push Not at hB
   let V := reciprocalValues (trigCoeff a) (trigCoeff b)
   have hmap : MapsTo Inv.inv (S \ {0}) V := by
@@ -1521,10 +1314,7 @@ private lemma periodic_extension {T : ℝ} (hT : 0 < T) {F : ℝ → ℝ → ℝ
     exact hh.hasDerivAt (Icc_mem_nhds (neg_lt_zero.mpr hT) hT)
   refine ⟨g, hp, fun t => ?_, fun _ => rfl⟩
   let n := toIcoDiv hT 0 t
-  have hm : t - n • T = toIcoMod hT 0 t := by
-    change t - toIcoDiv hT 0 t • T = toIcoMod hT 0 t
-    rw [← self_sub_toIcoMod hT 0 t, sub_sub_cancel]
-  have ht : t - n • T ∈ Ico 0 T := hm ▸ toIcoMod_mem_Ico' hT t
+  have ht : t - n • T ∈ Ico 0 T := toIcoMod_mem_Ico' hT t
   have hder : HasDerivAt g (G (t - n • T)) (t - n • T) := by
     rcases ht.1.eq_or_lt with he | hl
     · rw [← he]
