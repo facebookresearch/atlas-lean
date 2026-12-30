@@ -361,15 +361,6 @@ private theorem initialState_invariant {α : Type u} [DecidableEq α] (g : Direc
   · simp [initialState]
   · simp [initialState]
 
-private theorem outgoing_neighbor_degree_positive {α : Type u} [DecidableEq α]
-    (g : DirectedAdjacency α) (remaining : List α) (degrees : α → Nat) (removed v : α)
-    (hremoved : removed ∈ remaining) (hv : v ∈ remaining)
-    (hdegrees : ∀ x ∈ remaining, degrees x = indegreeWithin g remaining x)
-    (hedge : g.hasEdge removed v = true) : 0 < degrees v := by
-  rw [hdegrees v hv, indegreeWithin, List.countP_eq_length_filter, List.length_pos_iff]
-  apply List.ne_nil_of_mem (a := removed)
-  simp [hremoved, hedge]
-
 private theorem indegree_zero_edge_false {α : Type u} [DecidableEq α]
     (g : DirectedAdjacency α) (remaining : List α) (v u : α)
     (hu : u ∈ remaining) (hz : indegreeWithin g remaining v = 0) :

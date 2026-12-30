@@ -220,24 +220,6 @@ private lemma reweightEdges_ret {n : Nat} (potential : Vector Int n) (edges : Li
   | nil => rfl
   | cons edge rest induction => simp [reweightEdges, shiftedEdge, induction]
 
-private lemma shifted_path {n : Nat} (potential : Vector Int n) {edges : List (Edge n)}
-    {source target : Fin n} {path : List (Edge n)}
-    (valid : IsWeightedPath edges source target path) :
-    IsWeightedPath (edges.map (shiftedEdge potential)) source target
-      (path.map (shiftedEdge potential)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro edge member
-    obtain ⟨original, original_mem, rfl⟩ := List.mem_map.mp member
-    exact List.mem_map.mpr ⟨original, valid.1 original original_mem, rfl⟩
-  · simpa only [List.isChain_map, shiftedEdge] using valid.2.1
-  · cases path with
-    | nil => exact valid.2.2
-    | cons first rest =>
-        refine ⟨valid.2.2.1, ?_⟩
-        change ((first :: rest).map (shiftedEdge potential)).getLast?.map Edge.target = some target
-        rw [List.getLast?_map, Option.map_map]
-        simpa only [Function.comp_def, shiftedEdge] using valid.2.2.2
-
 private lemma shifted_path_weight {n : Nat} (potential : Vector Int n)
     {edges : List (Edge n)} {source target : Fin n} {path : List (Edge n)}
     (valid : IsWeightedPath edges source target path) :

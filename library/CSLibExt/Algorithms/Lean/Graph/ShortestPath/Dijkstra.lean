@@ -483,23 +483,6 @@ private lemma selectLoop_selects_first_minimum {n : Nat} (state : DijkstraState 
   exact selectLoop_keeps_first_minimum state first rest
     (fun vertex hmem => hminimal vertex (by simp [hmem]))
 
-private lemma selectLoop_selects_first_minimum_after_settled_prefix {n : Nat}
-    (state : DijkstraState n) (scannedPrefix : List (Fin n)) (first : Fin n)
-    (rest : List (Fin n))
-    (hprefix : ∀ vertex ∈ scannedPrefix, state.2.2.1.get vertex = true)
-    (hfirst : state.2.2.1.get first = false)
-    (hminimal : ∀ vertex ∈ first :: rest, state.2.2.1.get vertex = false →
-      DistanceLE (state.1.get first) (state.1.get vertex)) :
-    (dijkstra.selectLoop considerCore state (scannedPrefix ++ first :: rest) none).ret =
-      some first := by
-  induction scannedPrefix with
-  | nil => exact selectLoop_selects_first_minimum state first rest hfirst hminimal
-  | cons candidate scannedPrefix induction =>
-      simp only [List.cons_append, dijkstra.selectLoop, TimeM.ret_bind]
-      have hcandidate := hprefix candidate (by simp)
-      rw [show considerCore state none candidate = none by simp [considerCore, hcandidate]]
-      exact induction (fun vertex hmem => hprefix vertex (by simp [hmem]))
-
 private def MinimumSoFar {n : Nat} (state : DijkstraState n)
     (scanned : List (Fin n)) : Option (Fin n) → Prop
   | none => ∀ vertex ∈ scanned, state.2.2.1.get vertex = true
