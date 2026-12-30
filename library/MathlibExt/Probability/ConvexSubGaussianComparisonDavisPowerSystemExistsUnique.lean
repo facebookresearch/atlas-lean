@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.IntermediateValue
@@ -287,55 +287,6 @@ private lemma tendsto_mul_exp_neg_sq :
     rw [hexp, ← div_eq_mul_inv]
     exact (div_le_div_iff₀ hEpos hx0).mpr hxx
 
-/-- For measurable sets `s x`, a Lebesgue-integrable `f`, and a countably generated filter along
-which the restrictions of `f` to `s x` tend pointwise to zero, the set integrals of `f` over `s x`
-tend to zero. -/
-private lemma tendsto_setIntegral_of_indicator_tendsto_zero {s : ℝ → Set ℝ}
-    (hs : ∀ x, MeasurableSet (s x)) {f : ℝ → ℝ} (hint : Integrable f volume)
-    {l : Filter ℝ} [l.IsCountablyGenerated]
-    (hlim : ∀ t, Tendsto (fun x => (s x).indicator f t) l (𝓝 0)) :
-    Tendsto (fun x => ∫ t in s x, f t ∂volume) l (𝓝 0) := by
-  have heq : (fun x : ℝ => ∫ t in s x, f t ∂volume)
-      = fun x => ∫ t, (s x).indicator f t ∂volume :=
-    funext fun x => (integral_indicator (hs x)).symm
-  rw [heq]
-  have hlim0 : Tendsto (fun x : ℝ => ∫ t, (s x).indicator f t ∂volume) l
-      (𝓝 (∫ t, (0 : ℝ → ℝ) t ∂volume)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun t => ‖f t‖) ?_ ?_
-      hint.norm ?_
-    · filter_upwards with x
-      exact hint.aestronglyMeasurable.indicator (hs x)
-    · refine Eventually.of_forall fun x => Eventually.of_forall fun t => ?_
-      by_cases ht : t ∈ s x
-      · rw [indicator_of_mem ht]
-      · rw [indicator_of_notMem ht]
-        simp
-    · filter_upwards with t
-      exact hlim t
-  simpa using hlim0
-
-/-- For Lebesgue-integrable `f : ℝ → ℝ`, the integral of `f` over `[x, ∞)` tends to zero as
-`x → +∞`. -/
-private lemma tendsto_Ici_atTop_zero {f : ℝ → ℝ} (hint : Integrable f volume) :
-    Tendsto (fun x : ℝ => ∫ t in Ici x, f t ∂volume) atTop (𝓝 0) := by
-  apply tendsto_setIntegral_of_indicator_tendsto_zero (fun x => measurableSet_Ici) hint
-  intro t
-  have hev : ∀ᶠ x in (atTop : Filter ℝ), (Ici x).indicator f t = 0 := by
-    filter_upwards [eventually_gt_atTop t] with x hx
-    exact indicator_of_notMem (not_le_of_gt hx) f
-  exact tendsto_const_nhds.congr' (hev.mono fun x hx => hx.symm)
-
-/-- For Lebesgue-integrable `f : ℝ → ℝ`, the integral of `f` over `(−∞, x)` tends to zero as
-`x → −∞`. -/
-private lemma tendsto_Iio_atBot_zero {f : ℝ → ℝ} (hint : Integrable f volume) :
-    Tendsto (fun x : ℝ => ∫ t in Iio x, f t ∂volume) atBot (𝓝 0) := by
-  apply tendsto_setIntegral_of_indicator_tendsto_zero (fun x => measurableSet_Iio) hint
-  intro t
-  have hev : ∀ᶠ x in (atBot : Filter ℝ), (Iio x).indicator f t = 0 := by
-    filter_upwards [eventually_lt_atBot t] with x hx
-    exact indicator_of_notMem (not_lt_of_ge hx.le) f
-  exact tendsto_const_nhds.congr' (hev.mono fun x hx => hx.symm)
-
 /-- The function $h$ vanishes at infinity. -/
 private lemma tendsto_h_atTop : Tendsto davisPowerH atTop (𝓝 0) := by
   have hg : Tendsto (fun x : ℝ => 2 * x * Real.exp (-x ^ 2 / 2)) atTop (𝓝 0) := by
@@ -353,7 +304,7 @@ private lemma tendsto_h_atTop : Tendsto davisPowerH atTop (𝓝 0) := by
       atTop (𝓝 0) := by
     have h : Tendsto (fun x : ℝ => (2 : ℝ) * ∫ t in Ici x, Real.exp (-t ^ 2 / 2) ∂volume)
         atTop (𝓝 ((2 : ℝ) * 0)) :=
-      Filter.Tendsto.const_mul 2 (tendsto_Ici_atTop_zero integrable_exp_neg_sq)
+      Filter.Tendsto.const_mul 2 (tendsto_integral_Ici_zero tendsto_id)
     rw [mul_zero] at h
     exact h
   have hfun : davisPowerH = fun x => (2 * x * Real.exp (-x ^ 2 / 2))
@@ -514,11 +465,6 @@ private lemma continuous_phi : Continuous (gaussianPDFReal (0 : ℝ) (1 : NNReal
 private lemma integrable_phi : Integrable (gaussianPDFReal (0 : ℝ) (1 : NNReal)) volume :=
   integrable_gaussianPDFReal 0 1
 
-/-- The standard Gaussian density integrates to one. -/
-private lemma integral_phi_eq_one :
-    (∫ x, gaussianPDFReal (0 : ℝ) (1 : NNReal) x ∂volume) = 1 :=
-  integral_gaussianPDFReal_eq_one 0 (by simp)
-
 /-- The derivative of the Gaussian tail: $Q'(x) = -\varphi(x)$. -/
 private lemma hasDerivAt_Q (x0 : ℝ) :
     HasDerivAt standardNormalTail (-gaussianPDFReal 0 1 x0) x0 :=
@@ -547,31 +493,12 @@ private lemma strictAnti_Q : StrictAntiOn standardNormalTail univ := by
 
 /-- The Gaussian tail vanishes at infinity. -/
 private lemma tendsto_Q_atTop : Tendsto standardNormalTail atTop (𝓝 0) :=
-  tendsto_Ici_atTop_zero integrable_phi
+  tendsto_integral_Ici_zero tendsto_id
 
 /-- The Gaussian tail tends to one at negative infinity. -/
 private lemma tendsto_Q_atBot : Tendsto standardNormalTail atBot (𝓝 1) := by
-  have hsplit : ∀ x : ℝ, standardNormalTail x
-      = 1 - ∫ t in Iio x, gaussianPDFReal 0 1 t ∂volume := by
-    intro x
-    have h : (∫ t in Iio x, gaussianPDFReal 0 1 t ∂volume)
-        + ∫ t in Ici x, gaussianPDFReal 0 1 t ∂volume
-        = ∫ t, gaussianPDFReal 0 1 t ∂volume :=
-      intervalIntegral.integral_Iio_add_Ici integrable_phi.integrableOn
-        integrable_phi.integrableOn
-    rw [integral_phi_eq_one] at h
-    have hQ : standardNormalTail x = ∫ t in Ici x, gaussianPDFReal 0 1 t ∂volume := rfl
-    rw [hQ]
-    linarith
-  have hlim : Tendsto (fun x : ℝ => 1 - ∫ t in Iio x, gaussianPDFReal 0 1 t ∂volume)
-      atBot (𝓝 (1 - 0)) :=
-    tendsto_const_nhds.sub (tendsto_Iio_atBot_zero integrable_phi)
-  rw [sub_zero] at hlim
-  have heq : standardNormalTail
-      = fun x : ℝ => 1 - ∫ t in Iio x, gaussianPDFReal 0 1 t ∂volume :=
-    funext hsplit
-  rw [heq]
-  exact hlim
+  rw [← integral_gaussianPDFReal_eq_one 0 one_ne_zero]
+  exact (aecover_Ici tendsto_id).integral_tendsto_of_countably_generated integrable_phi
 
 /-- Existence of a quantile: every $p_0 \in (0, 1)$ is a value of the Gaussian tail. -/
 private lemma exists_z {p0 : ℝ} (hpos : 0 < p0) (hlt : p0 < 1) :
