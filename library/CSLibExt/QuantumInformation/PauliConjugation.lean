@@ -142,32 +142,26 @@ private theorem pauliXZ_zero_zero (n : ℕ) :
     simp [zero_dotProduct, hv0]
   · simp [huv]
 
-/-- An `X`-type Pauli operator over a sum splits into a product of `X`-type factors. -/
-private theorem pauliXZ_add_X (n : ℕ) (X S : Fin n → ZMod 2) :
-    pauliXZ (X + S) 0 = pauliXZ X 0 * pauliXZ S 0 := by
-  have hmul := pauliXZ_mul X 0 S 0
-  rw [zero_dotProduct] at hmul
-  have hv0 : (0 : ZMod 2).val = 0 := by decide
-  rw [hv0, pow_zero, one_smul, add_zero] at hmul
-  exact hmul.symm
-
-/-- A `Z`-type Pauli operator over a sum splits into a product of `Z`-type factors. -/
-private theorem pauliXZ_add_Z (n : ℕ) (X S : Fin n → ZMod 2) :
-    pauliXZ 0 (X + S) = pauliXZ 0 X * pauliXZ 0 S := by
-  have hmul := pauliXZ_mul 0 X 0 S
-  rw [dotProduct_zero] at hmul
-  have hv0 : (0 : ZMod 2).val = 0 := by decide
-  rw [hv0, pow_zero, one_smul, add_zero] at hmul
-  exact hmul.symm
-
-/-- Every Pauli operator splits as an `X`-type times a `Z`-type Pauli operator. -/
-private theorem pauliXZ_split (n : ℕ) (a b : Fin n → ZMod 2) :
-    pauliXZ a b = pauliXZ a 0 * pauliXZ 0 b := by
-  have hmul := pauliXZ_mul a 0 0 b
-  rw [zero_dotProduct] at hmul
-  have hv0 : (0 : ZMod 2).val = 0 := by decide
-  rw [hv0, pow_zero, one_smul, add_zero, zero_add] at hmul
-  exact hmul.symm
+/-- Let `F` send binary vectors to matrices with `F 0 = 1` and `F (v + w) = F v * F w` for all
+`v` and `w`. If conjugation by the unitaries `U` and `V` agrees on `F (Pi.single j 1)` for every
+`j`, then it agrees on `F v` for every `v`. -/
+private theorem conj_eq_of_single_eq (n : ℕ) (U V : UQ n) (F : (Fin n → ZMod 2) → MQ n)
+    (hzero : F 0 = 1) (hadd : ∀ v w, F (v + w) = F v * F w)
+    (hF : ∀ j : Fin n, (U : MQ n) * F (Pi.single j 1) * (U : MQ n)ᴴ =
+      (V : MQ n) * F (Pi.single j 1) * (V : MQ n)ᴴ) (v : Fin n → ZMod 2) :
+    (U : MQ n) * F v * (U : MQ n)ᴴ = (V : MQ n) * F v * (V : MQ n)ᴴ := by
+  obtain ⟨hU1, hU2⟩ := unitary_mul_conjTranspose n U
+  obtain ⟨hV1, hV2⟩ := unitary_mul_conjTranspose n V
+  have h0 : (U : MQ n) * F 0 * (U : MQ n)ᴴ = (V : MQ n) * F 0 * (V : MQ n)ᴴ := by
+    rw [hzero, mul_one, mul_one, hU1, hV1]
+  rw [← Finset.univ_sum_single v]
+  refine Finset.sum_induction _
+    (fun w => (U : MQ n) * F w * (U : MQ n)ᴴ = (V : MQ n) * F w * (V : MQ n)ᴴ)
+    (fun x y hx hy => ?_) h0 fun j _ => ?_
+  · rw [hadd, conj_mul n _ _ _ hU2, conj_mul n _ _ _ hV2, hx, hy]
+  · obtain hj | hj := (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) (v j)
+    · rwa [hj, Pi.single_zero]
+    · rw [hj, hF j]
 
 /-- Agreement on the single-qubit generators `X j`, `Z j` extends to every `X ^ a Z ^ b`:
 each factor is a generator or the identity, products inherit agreement, and every Pauli
@@ -181,69 +175,14 @@ private theorem conj_eq_of_generator_eq (n : ℕ) (U V : UQ n)
     (a b : Fin n → ZMod 2) :
     (U : MQ n) * pauli a b * (U : MQ n)ᴴ =
       (V : MQ n) * pauli a b * (V : MQ n)ᴴ := by
-  have hU1 := (unitary_mul_conjTranspose n U).1
-  have hV1 := (unitary_mul_conjTranspose n V).1
-  have hU2 := (unitary_mul_conjTranspose n U).2
-  have hV2 := (unitary_mul_conjTranspose n V).2
-  have hfacX : ∀ j : Fin n,
-      (U : MQ n) * pauliXZ (Pi.single j (a j)) 0 * (U : MQ n)ᴴ =
-        (V : MQ n) * pauliXZ (Pi.single j (a j)) 0 * (V : MQ n)ᴴ := by
-    intro j
-    have hj : a j = 0 ∨ a j = 1 := by
-      have h2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-      exact h2 (a j)
-    rcases hj with hj0 | hj1
-    · rw [hj0, Pi.single_zero, pauliXZ_zero_zero, mul_one, mul_one, hU1, hV1]
-    · rw [hj1, ← StabilizerCode.pauli_eq_pauliXZ]
-      exact (hGen j).1
-  have hfacZ : ∀ j : Fin n,
-      (U : MQ n) * pauliXZ 0 (Pi.single j (b j)) * (U : MQ n)ᴴ =
-        (V : MQ n) * pauliXZ 0 (Pi.single j (b j)) * (V : MQ n)ᴴ := by
-    intro j
-    have hj : b j = 0 ∨ b j = 1 := by
-      have h2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-      exact h2 (b j)
-    rcases hj with hj0 | hj1
-    · rw [hj0, Pi.single_zero, pauliXZ_zero_zero, mul_one, mul_one, hU1, hV1]
-    · rw [hj1, ← StabilizerCode.pauli_eq_pauliXZ]
-      exact (hGen j).2
-  have hsumX : ∀ s : Finset (Fin n),
-      (U : MQ n) * pauliXZ (∑ j ∈ s, Pi.single j (a j)) 0 * (U : MQ n)ᴴ =
-        (V : MQ n) * pauliXZ (∑ j ∈ s, Pi.single j (a j)) 0 * (V : MQ n)ᴴ := by
-    intro s
-    induction s using Finset.induction with
-    | empty =>
-      simp only [Finset.sum_empty]
-      rw [pauliXZ_zero_zero, mul_one, mul_one, hU1, hV1]
-    | insert j s hj ih =>
-      rw [Finset.sum_insert hj, pauliXZ_add_X, conj_mul n _ _ _ hU2,
-        conj_mul n _ _ _ hV2, hfacX j, ih]
-  have hsumZ : ∀ s : Finset (Fin n),
-      (U : MQ n) * pauliXZ 0 (∑ j ∈ s, Pi.single j (b j)) * (U : MQ n)ᴴ =
-        (V : MQ n) * pauliXZ 0 (∑ j ∈ s, Pi.single j (b j)) * (V : MQ n)ᴴ := by
-    intro s
-    induction s using Finset.induction with
-    | empty =>
-      simp only [Finset.sum_empty]
-      rw [pauliXZ_zero_zero, mul_one, mul_one, hU1, hV1]
-    | insert j s hj ih =>
-      rw [Finset.sum_insert hj, pauliXZ_add_Z, conj_mul n _ _ _ hU2,
-        conj_mul n _ _ _ hV2, hfacZ j, ih]
-  have hdecompX : (∑ j ∈ Finset.univ, Pi.single j (a j)) = a := by
-    funext i
-    simp only [Finset.sum_apply]
-    exact Fintype.sum_pi_single i a
-  have hdecompZ : (∑ j ∈ Finset.univ, Pi.single j (b j)) = b := by
-    funext i
-    simp only [Finset.sum_apply]
-    exact Fintype.sum_pi_single i b
-  have hX := hsumX Finset.univ
-  rw [hdecompX] at hX
-  have hZ := hsumZ Finset.univ
-  rw [hdecompZ] at hZ
-  have hsplit := pauliXZ_split n a b
-  rw [StabilizerCode.pauli_eq_pauliXZ, hsplit, conj_mul n _ _ _ hU2, conj_mul n _ _ _ hV2,
-    hX, hZ]
+  simp only [StabilizerCode.pauli_eq_pauliXZ] at hGen ⊢
+  rw [show pauliXZ a b = pauliXZ a 0 * pauliXZ 0 b by simp [pauliXZ_mul],
+    conj_mul n _ _ _ (unitary_mul_conjTranspose n U).2,
+    conj_mul n _ _ _ (unitary_mul_conjTranspose n V).2,
+    conj_eq_of_single_eq n U V (pauliXZ · 0) (pauliXZ_zero_zero n)
+      (fun v w => by simp [pauliXZ_mul]) (fun j => (hGen j).1) a,
+    conj_eq_of_single_eq n U V (pauliXZ 0) (pauliXZ_zero_zero n)
+      (fun v w => by simp [pauliXZ_mul]) (fun j => (hGen j).2) b]
 
 /-- Two unitaries with the same conjugation action on every Pauli operator differ by a
 global phase: `W = Vᴴ * U` commutes with every Pauli operator, hence with every matrix,
@@ -345,33 +284,9 @@ public theorem unitary_determined_up_to_phase (n : ℕ) :
       obtain ⟨θ, hθ⟩ := unitary_eq_of_pauli_conj_eq n U 1 hPauli
       rw [Submonoid.coe_one] at hθ
       exact ⟨θ, hθ⟩
-    · rintro ⟨θ, hθ⟩
-      intro P
-      have hnorm : ‖Complex.exp (Complex.I * (θ : ℂ))‖ = 1 :=
-        Complex.norm_exp_I_mul_ofReal θ
-      have hmul := RCLike.mul_conj (Complex.exp (Complex.I * (θ : ℂ)))
-      rw [hnorm] at hmul
-      norm_num at hmul
-      have hc1 : Complex.exp (Complex.I * (θ : ℂ)) *
-          star (Complex.exp (Complex.I * (θ : ℂ))) = 1 := by
-        simp only [RCLike.star_def]
-        exact hmul
-      have hsmul : ∀ M : MQ n,
-          (Complex.exp (Complex.I * (θ : ℂ)) • 1) * M *
-            (star (Complex.exp (Complex.I * (θ : ℂ))) • 1) = M := by
-        intro M
-        have e : (Complex.exp (Complex.I * (θ : ℂ)) • 1) * M *
-            (star (Complex.exp (Complex.I * (θ : ℂ))) • 1)
-            = (star (Complex.exp (Complex.I * (θ : ℂ))) *
-              Complex.exp (Complex.I * (θ : ℂ))) • M := by
-          rw [Algebra.mul_smul_comm, mul_one, Algebra.smul_mul_assoc, one_mul, smul_smul]
-        rw [e]
-        have hc1' : star (Complex.exp (Complex.I * (θ : ℂ))) *
-            Complex.exp (Complex.I * (θ : ℂ)) = 1 := by
-          rw [mul_comm]
-          exact hc1
-        rw [hc1', one_smul]
-      rw [hθ, Matrix.conjTranspose_smul, Matrix.conjTranspose_one]
-      exact hsmul P.toMatrix
+    · rintro ⟨θ, hθ⟩ P
+      have hcomm : (U : MQ n) * P.toMatrix = P.toMatrix * (U : MQ n) := by
+        rw [hθ, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one]
+      rw [hcomm, mul_assoc, (unitary_mul_conjTranspose n U).1, mul_one]
 
 end MathlibExt.QuantumInformation.PauliConjugationWanted
