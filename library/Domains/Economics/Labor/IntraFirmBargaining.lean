@@ -13,6 +13,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Finset.Option
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Order.Interval.Set.Monotone
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -186,11 +187,6 @@ private theorem ncard_preimage_some (S : Finset (Option (Fin n))) :
   ext a
   simp
 
-private theorem card_eq_of_none_mem {S : Finset (Option (Fin n))} (h : none ∈ S) :
-    S.card = (eraseNone S).card + 1 := by
-  classical
-  rw [← card_insertNone, insertNone_eraseNone, insert_eq_of_mem h]
-
 -- The firm's Shapley value is the average of `F(k) - k w` over `k ≤ n`.
 private theorem shapleyFormula_none {v : CoopGame (Option (Fin n))} (hv : IsFirmWorker n F w v) :
     shapleyFormula v none = (∑ k ∈ range (n + 1), (F k - k * w)) / (n + 1 : ℕ) := by
@@ -209,7 +205,7 @@ private theorem shapleyFormula_none {v : CoopGame (Option (Fin n))} (hv : IsFirm
       congr 3
       ext a
       simp
-    simp only [h1, h2, card_eq_of_none_mem hmem]
+    simp only [h1, h2, card_eraseNone_of_mem hmem, Nat.sub_add_cancel (one_le_card.2 ⟨_, hmem⟩)]
   rw [sum_nbij' (fun S => eraseNone S) (fun T => insertNone T) (fun _ _ => mem_univ _)
     (fun T _ => mem_filter.2 ⟨mem_univ _, none_mem_insertNone⟩)
     (fun S hS => by rw [insertNone_eraseNone, insert_eq_of_mem (mem_filter.1 hS).2])
@@ -349,27 +345,6 @@ private theorem szWorkerPayoff_injOn (n : ℕ) (hG : szGains F w n ≠ 0) :
   have h2 : (2 : ℝ) ^ j = 2 ^ i := mul_left_cancel₀ hG h
   exact (pow_right_injective₀ (by norm_num : (0 : ℝ) < 2) (by norm_num) h2).symm
 
-private theorem add_two_le_two_pow (j : ℕ) : j + 2 ≤ 2 ^ (j + 1) := by
-  induction j with
-  | zero => norm_num
-  | succ j ih => rw [pow_succ]; omega
-
-private theorem add_two_lt_two_pow {j : ℕ} (hj : 1 ≤ j) : j + 2 < 2 ^ (j + 1) := by
-  induction j, hj using Nat.le_induction with
-  | base => norm_num
-  | succ j _ ih => rw [pow_succ]; omega
-
--- Net output `a_k = F(k) - k w` increasing along `0, …, n`.
-private theorem net_lt {n : ℕ} (hmono : ∀ k < n, F k - k * w < F (k + 1) - (k + 1 : ℕ) * w) :
-    ∀ {k m : ℕ}, k < m → m ≤ n → F k - k * w < F m - m * w := by
-  intro k m hkm hmn
-  induction m, hkm using Nat.le_induction with
-  | base => exact_mod_cast hmono k (by omega)
-  | succ m hkm ih =>
-    have := hmono m (by omega)
-    push_cast at this ⊢
-    linarith [ih (by omega)]
-
 -- The firm's Shapley payoff with `j` workers is below the net output with `j + 1` workers.
 private theorem shapleyFirmPayoff_lt {n : ℕ}
     (hmono : ∀ k < n, F k - k * w < F (k + 1) - (k + 1 : ℕ) * w) {j : ℕ} (hj : j + 1 ≤ n) :
@@ -377,8 +352,8 @@ private theorem shapleyFirmPayoff_lt {n : ℕ}
   rw [shapleyFirmPayoff_eq_average, div_lt_iff₀ (by positivity)]
   calc ∑ k ∈ range (j + 1), (F k - k * w)
       < ∑ k ∈ range (j + 1), (F (j + 1) - (j + 1 : ℕ) * w) :=
-        sum_lt_sum_of_nonempty nonempty_range_add_one fun k hk =>
-          net_lt hmono (Nat.lt_succ_of_le (Nat.lt_succ_iff.1 (mem_range.1 hk))) hj
+        sum_lt_sum_of_nonempty nonempty_range_add_one fun _ hk =>
+          strictMonoOn_Iic_of_lt_succ hmono ((mem_range.1 hk).le.trans hj) hj (mem_range.1 hk)
     _ = (F (j + 1) - (j + 1 : ℕ) * w) * (j + 1 : ℕ) := by rw [sum_const, card_range, nsmul_eq_mul,
         mul_comm]
 
@@ -407,15 +382,14 @@ private theorem szFirmPayoff_le_shapleyFirmPayoff {n : ℕ}
     have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num))
     have hdc : c ≤ d := by
       refine inv_anti₀ (by positivity) ?_
-      have := add_two_le_two_pow j
-      exact_mod_cast (show 1 + (j + 1) ≤ 2 ^ (j + 1) by omega)
+      exact_mod_cast (Nat.one_add (j + 1)).trans_le (Nat.succ_le_of_lt Nat.lt_two_pow_self)
     have h1 : (1 - c) * (szFirmPayoff F w j - shapleyFirmPayoff F w j) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
     refine ⟨by nlinarith, fun h2 => ?_⟩
     have hdc' : c < d := by
       refine inv_strictAnti₀ (by positivity) ?_
-      have := add_two_lt_two_pow (show 1 ≤ j by omega)
-      exact_mod_cast (show 1 + (j + 1) < 2 ^ (j + 1) by omega)
+      have := Nat.lt_two_pow_self (n := j)
+      exact_mod_cast (show 1 + (j + 1) < 2 ^ (j + 1) by rw [pow_succ]; omega)
     nlinarith
 
 /-- **Stole–Zwiebel payoff formulas and comparison with Shapley values.** Let `n ≥ 1`, let
