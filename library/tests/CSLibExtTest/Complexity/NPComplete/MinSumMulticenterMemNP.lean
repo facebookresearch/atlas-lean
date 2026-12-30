@@ -14,7 +14,6 @@ import all CSLibExt.Complexity.NPComplete.MinSumMulticenterMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.MinSumMulticenterMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MinSumMulticenter
 
 -- The last two vertices are joined by a zero-length edge. The weight-zero vertex
@@ -24,33 +23,17 @@ private def path (p q : ℕ) : MinSumMulticenterInstance :=
 
 private def witness : Cert := ([0], [0, 1, 2], [0, 2, 2], [0, 1, 2], [0, 0, 6, 6])
 
-example : verify (bitEncode (path 12 2), bitEncode witness) = true := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
-
-example : verify (bitEncode (path 11 2), bitEncode witness) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : Check (path 12 2) witness := by decide
+example : ¬ Check (path 11 2) witness := by decide
 
 -- A cycle on the free edge cannot justify serving vertices at distance zero.
-example : verify (bitEncode (path 1 2), bitEncode
-    (([0], [0, 1, 2], [0, 0, 0], [0, 1, 1], [0, 0, 0, 0]) : Cert)) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : ¬ Check (path 1 2) ([0], [0, 1, 2], [0, 0, 0], [0, 1, 1], [0, 0, 0, 0]) := by decide
 
 -- Removing the free edge isolates vertex 2. Its weight is zero but it still needs service.
-example : verify (bitEncode ((3, [(0, 1, 2)], [1, 3, 0], 1, 12, 2) : MinSumMulticenterInstance),
-    bitEncode witness) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : ¬ Check (3, [(0, 1, 2)], [1, 3, 0], 1, 12, 2) witness := by decide
 
-example : verify (bitEncode (path 12 0), bitEncode witness) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : ¬ Check (path 12 0) witness := by decide
 
-example : verify ([], bitEncode witness) = false := by decide
-example : verify (bitEncode (path 12 2), []) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : minSumMulticenterDec ∈ Cslib.Complexity.NP := minSumMulticenter_mem_NP
 
 end CSLibExtTest.Complexity.NPComplete.MinSumMulticenterMemNP

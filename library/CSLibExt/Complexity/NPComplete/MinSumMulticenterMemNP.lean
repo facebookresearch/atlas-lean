@@ -9,13 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MinSumMulticenterDefs
-import CSLibExt.Complexity.NPComplete.CompetitiveLocationMedianoidMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Tactic.Linarith
@@ -34,9 +31,8 @@ binary vertex count. Running sums certify the weighted cost, compared by cross m
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinSumMulticenter
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open CompetitiveLocationMedianoid (Bits Reads Tests selfRead pack_ok entry_bound image_vertices)
 
 private abbrev Input := MinSumMulticenterInstance
 private abbrev Edge := ℕ × ℕ × ℕ
@@ -146,11 +142,6 @@ private instance instDecidableCheck (i : Input) (c : Cert) : Decidable (Check i 
   dsimp only
   infer_instance
 
-private def verify (q : Bits × Bits) : Bool :=
-  match bitDecode (α := Input) q.1, bitDecode (α := Cert) q.2 with
-  | some i, some c => decide (Check i c)
-  | _, _ => false
-
 private theorem step_iff (hw : WellFormed i) {D H : List ℕ} (v u : Fin i.1) :
     Step i D H v u ↔ H.getD u 0 < H.getD v 0 ∧ (Graph i).Adj v u ∧
       edgeLength i s(v, u) + D.getD u 0 = D.getD v 0 := by
@@ -197,7 +188,7 @@ private theorem cost_iff (hw : WellFormed i) (D : List ℕ) :
 private theorem sound {c : Cert} (h : Check i c) : WellFormed i ∧ MinSumMulticenterFeasible i := by
   classical
   obtain ⟨F, V, D, H, T⟩ := c
-  obtain ⟨hw, hk, hF, hV, hn, hs, ht⟩ := h
+  obtain ⟨hw, hk, -, hV, hn, hs, ht⟩ := h
   have full : V.toFinset = Finset.range i.1 := by
     refine Finset.eq_of_subset_of_card_le (fun v hv => Finset.mem_range.mpr
       (hs v (List.mem_toFinset.mp hv)).1) ?_
@@ -218,8 +209,9 @@ private theorem sound {c : Cert} (h : Check i c) : WellFormed i ∧ MinSumMultic
       simpa [walkLength] using Nat.add_le_add_left hl (edgeLength i s(v, u))
   refine ⟨hw, S.image (fun u => (u, u, (0 : ℝ))), Finset.card_image_le.trans ?_, ?_,
     fun v => D.getD v 0, fun v => ?_, (cost_iff hw D).mp ?_⟩
-  · rw [← Finset.card_image_of_injective S Fin.val_injective, image_vertices _ _ hF]
-    exact (List.toFinset_card_le _).trans hk
+  · exact (Finset.card_le_card_of_injOn Fin.val (fun u hu => List.mem_toFinset.mpr
+      (Finset.mem_filter.mp hu).2) Fin.val_injective.injOn).trans
+      ((List.toFinset_card_le F).trans hk)
   · intro p hp
     obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hp
     exact .inl ⟨rfl, rfl⟩
@@ -334,35 +326,22 @@ private theorem labels (hw : WellFormed i) (hf : MinSumMulticenterFeasible i) {B
       (Finset.range_mono (Nat.le_of_lt_succ a.isLt))
     exact le.trans ((Nat.le_mul_of_pos_right _ hw.2.2.2.2.2).trans hcost)
 
-private theorem complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : MinSumMulticenterFeasible i) :
-    ∃ c, Check i c ∧ (bitEncode c).length ≤ 64 * (x.length + 1) ^ 2 := by
-  let N := x.length + 1
-  have size {s : Bits} {a : ℕ} (h : bitDecode s = some a) : a.size ≤ s.length + 1 := by
-    rw [← (show decodeNat s = a from Option.some.inj h)]
-    exact MaximumWeightConnectedSubgraph.size_decodeNat_le s
-  have edges := (decode_pair_fields (decode_pair_fields hx).2).1
-  have weights := (decode_pair_fields (decode_pair_fields (decode_pair_fields hx).2).2).1
-  have lengths (s : Bits) := length_frames s
-  have h₀ := lengths x
-  have h₁ := lengths (afterFrame x)
-  have h₂ := lengths (afterFrame (afterFrame x))
-  have h₃ := lengths (afterFrame (afterFrame (afterFrame x)))
-  have h₄ := lengths (afterFrame (afterFrame (afterFrame (afterFrame x))))
+private theorem complete (hw : WellFormed i) (hf : MinSumMulticenterFeasible i) :
+    ∃ c, Check i c ∧ (bitEncode c).length ≤ 64 * ((bitEncode i).length + 1) ^ 2 := by
+  obtain ⟨N, hN⟩ : ∃ N, N = (bitEncode i).length + 1 := ⟨_, rfl⟩
+  rw [← hN]
+  simp only [PolyRaw.encode_prod, List.length_append, length_delimit,
+    BinaryNatEncoding.length_bitEncode] at hN
   have hn : i.1 + 1 ≤ N := by
-    have := decoded_list_length_le weights
+    have := PolyRaw.length_le_encode_list i.2.2.1
     rw [hw.2.1] at this
-    unfold N
     omega
-  have hp : i.2.2.2.2.1.size ≤ N := by
-    refine (size (decode_pair_fields (decode_pair_fields (decode_pair_fields (decode_pair_fields
-      (decode_pair_fields hx).2).2).2).2).1).trans ?_
-    unfold N
-    omega
-  have hb : ∀ e ∈ i.2.1, e.2.2 ≤ 2 ^ N := by
-    refine entry_bound (fun e : Edge => e.2.2) (fun s e h => ?_) edges (x := x) (by omega)
-    exact (size (decode_pair_fields (decode_pair_fields h).2).2).trans
-      (Nat.add_le_add_right ((length_afterFrame_le _).trans (length_afterFrame_le _)) 1)
+  have hp : i.2.2.2.2.1.size ≤ N := by omega
+  have hb : ∀ e ∈ i.2.1, e.2.2 ≤ 2 ^ N := fun e he => by
+    have h := PolyRaw.length_encode_mem_le he
+    simp only [PolyRaw.encode_prod, List.length_append, length_delimit,
+      BinaryNatEncoding.length_bitEncode] at h
+    exact (Nat.lt_size_self _).le.trans (Nat.pow_le_pow_right two_pos (by omega))
   obtain ⟨⟨F, V, D, H, T⟩, hc, hF, hf', rfl, hD, hd, hH, hh, hT, ht⟩ := labels hw hf hb
   dsimp only at hF hD hH hT
   have small {a : ℕ} (h : a < i.1) : a.size ≤ 2 * N :=
@@ -381,134 +360,40 @@ private theorem complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed
   have bH := bound H (by omega) (fun a ha => small (hh a ha))
   have bT := bound T (by omega) (fun a ha => (Nat.size_le_size (ht a ha)).trans (by omega))
   refine ⟨_, hc, ?_⟩
-  change (delimit (bitEncode F) ++ (delimit (bitEncode (List.range i.1)) ++
-    (delimit (bitEncode D) ++ (delimit (bitEncode H) ++ bitEncode T)))).length ≤ 64 * N ^ 2
-  simp only [List.length_append, length_delimit]
-  have hpos : 0 < N := Nat.succ_pos _
+  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+  have hpos : 0 < N := by omega
   nlinarith
 
-/-! ### Polynomial time on the given bit strings -/
+/-! ### Membership in NP -/
 
-private abbrev Query := Input × Cert
-
--- Package the binary arithmetic machines as operations on successfully decoded fields.
-private theorem arithmetic {A : Type} [BitstringEncoding A] (op : ℕ → ℕ → ℕ)
-    (poly : ∀ {a b : Bits → Bits}, IsPolyTime a → IsPolyTime b →
-      IsPolyTime fun s => encodeNat (op (decodeNat (a s)) (decodeNat (b s))))
-    {f g : A → ℕ} (h : Reads f) (k : Reads g) : Reads fun a => op (f a) (g a) := by
-  obtain ⟨a, ha, ea⟩ := h
-  obtain ⟨b, hb, eb⟩ := k
-  refine ⟨_, poly ha hb, fun s v hv => ?_⟩
-  rw [Option.some.inj (ea s v hv), Option.some.inj (eb s v hv)]
-  exact bitDecode_bitEncode _
-
-private theorem testInput : Tests fun q : Query => WellFormed q.1 := by
-  have i := (selfRead (A := Query)).fst
-  have e := selfRead (A := Edge × Edge)
-  have t := selfRead (A := Query × Edge)
-  have r := selfRead (A := (Query × Edge) × Edge)
-  have z := Reads.const (A := Query) (0 : ℕ)
-  have k := i.snd.snd.snd
-  have pair := ((e.fst.fst.eq e.snd.fst).both (e.fst.snd.fst.eq e.snd.snd.fst)).neg
-  have rev := (r.snd.fst.eq r.fst.snd.snd.fst).both (r.snd.snd.fst.eq r.fst.snd.fst)
-  have valid := (t.snd.fst.lt t.fst.fst.fst).both ((t.snd.snd.fst.lt t.fst.fst.fst).both
-    ((t.snd.fst.eq t.snd.snd.fst).neg.both (Tests.neg (t.fst.fst.snd.fst.any
-      (p := fun a b => b.1 = a.2.2.1 ∧ b.2.1 = a.2.1) rev))))
-  simp only [WellFormed, List.Nodup, List.pairwise_map, ne_eq, List.mem_map, Prod.mk.injEq]
-  refine Tests.both (Tests.both ?_ ?_) ((i.snd.snd.fst.count i.fst).both
-    ((z.lt k.fst).both ((k.fst.le i.fst).both ((z.lt k.snd.fst).both (z.lt k.snd.snd)))))
-  · apply i.snd.fst.pairwise
-    exact pair
-  · apply i.snd.fst.all
-    exact valid
-
-private theorem testStep : Tests fun q : (Query × ℕ) × ℕ =>
-    Step q.1.1.1 q.1.1.2.2.2.1 q.1.1.2.2.2.2.1 q.1.2 q.2 := by
-  have r := selfRead (A := (Query × ℕ) × ℕ)
-  have H := r.fst.fst.snd.snd.snd.snd.fst
-  refine ((H.get r.snd).lt (H.get r.fst.snd)).both ?_
-  apply r.fst.fst.fst.snd.fst.any
-  have s := selfRead (A := ((Query × ℕ) × ℕ) × Edge)
-  have v := s.fst.fst.snd
-  have u := s.fst.snd
-  have D := s.fst.fst.fst.snd.snd.snd.fst
-  have a := s.snd.fst
-  have b := s.snd.snd.fst
-  exact (((v.eq a).both (u.eq b)).either ((v.eq b).both (u.eq a))).both
-    (s.snd.snd.snd.addEq (D.get u) (D.get v))
-
-private theorem testCheck : Tests fun q : Query => Check q.1 q.2 := by
-  have q := selfRead (A := Query)
-  have F := q.snd.fst
-  have V := q.snd.snd.fst
-  have T := q.snd.snd.snd.snd.snd
-  have k := q.fst.snd.snd.snd
-  have v := selfRead (A := Query × ℕ)
-  have t := v.fst.snd.snd.snd.snd.snd
-  have costTerm := arithmetic (· * ·) polyEncodeMul (v.fst.fst.snd.snd.fst.get v.snd)
-    (v.fst.snd.snd.snd.fst.get v.snd)
-  have nxt := arithmetic (· + ·) polyEncodeAdd v.snd (Reads.const 1)
-  have total := arithmetic (· * ·) polyEncodeMul (T.get q.fst.fst) k.snd.snd
-  refine testInput.both (Tests.both ?_ (Tests.both ?_ (Tests.both ?_ ((V.count q.fst.fst).both
-    (Tests.both ?_ (total.le k.snd.fst))))))
-  · obtain ⟨a, ha, ea⟩ := F
-    obtain ⟨b, hb, eb⟩ := k.fst
-    refine Tests.neg (p := fun q => q.1.2.2.2.1 < q.2.1.length) ?_ |>.iff (fun _ => not_lt)
-    exact ⟨_, polyFrameLt hb ha, fun s p h => by
-      rw [frameLt_decode (ea s p h), decide_eq_true_iff, Option.some.inj (eb s p h)]⟩
-  · apply F.all
-    exact v.snd.lt v.fst.fst.fst
-  · have a := selfRead (A := ℕ × ℕ)
-    exact V.pairwise (R := (· ≠ ·)) (a.fst.eq a.snd).neg
-  · apply V.all
-    refine (v.snd.lt v.fst.fst.fst).both ((Tests.either ?_ ?_).both
-      ((t.get v.snd).addEq costTerm (t.get nxt)))
-    · have a := selfRead (A := (Query × ℕ) × ℕ)
-      exact (v.fst.snd.fst.any (p := fun s u => u = s.2) (a.snd.eq a.fst.snd)).iff
-        fun _ => by simp
-    · apply v.fst.snd.snd.fst.any
-      exact testStep
-
-private theorem polyVerify : IsPolyTime verify := by
-  obtain ⟨g, hg, eg⟩ := testCheck
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp unframe
-  have hw := polyAfterFrame.comp unframe
-  have n := polyDecodable_nat
-  have l := polyDecodable_list n
-  have e := polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n n))
-  have pi : PolyDecodable Input := polyDecodable_prod n (polyDecodable_prod e
-    (polyDecodable_prod l (polyDecodable_prod n (polyDecodable_prod n n))))
-  have pc : PolyDecodable Cert := polyDecodable_prod l (polyDecodable_prod l
-    (polyDecodable_prod l (polyDecodable_prod l l)))
-  have h := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (pi _ hx) (pc _ hw))
-    ((polyPack hx hw).comp hg)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verify]
-  cases hi : bitDecode (α := Input) x <;> cases hc : bitDecode (α := Cert) w <;>
-    simp only [Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and]
-  exact Bool.eq_iff_iff.mpr ((eg _ _ (pack_ok hi hc)).trans decide_eq_true_iff.symm)
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyCheck : PolyRaw fun q : Input × Cert => decide (Check q.1 q.2) := by
+  simp only [Check, WellFormed, Step, ← List.dedup_eq_self, ne_eq, Bool.decide_and, Bool.decide_or,
+    decide_not, List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 /-- **MIN-SUM MULTICENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem minSumMulticenter_mem_NP :
     minSumMulticenterDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [minSumMulticenterDec, hx, verify]
-  | some i =>
-    simp only [minSumMulticenterDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hb⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hb, by simp [verify, hx, hc]⟩
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := Cert) w with
-      | none => simp [verify, hx, hc] at hv
-      | some c => exact sound (c := c) (by simpa [verify, hx, hc] using hv)
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have dn := polyDecodable_nat
+  have dl := polyDecodable_list dn
+  refine mem_NP_of_polyRaw (α := Input) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn
+      (polyCanonical_prod cn cn))) (polyCanonical_prod cl (polyCanonical_prod cn
+        (polyCanonical_prod cn cn)))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn
+      (polyDecodable_prod dn dn))) (polyDecodable_prod dl (polyDecodable_prod dn
+        (polyDecodable_prod dn dn)))))
+    (polyCanonical_prod cl (polyCanonical_prod cl (polyCanonical_prod cl
+      (polyCanonical_prod cl cl))))
+    (polyDecodable_prod dl (polyDecodable_prod dl (polyDecodable_prod dl
+      (polyDecodable_prod dl dl))))
+    (P := fun i => WellFormed i ∧ MinSumMulticenterFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound (of_decide_eq_true h)) (64 * (Polynomial.X + 1) ^ 2) fun i h => ?_
+  · cases h : bitDecode (α := Input) x <;> simp [minSumMulticenterDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.MinSumMulticenter
