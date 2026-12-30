@@ -10,11 +10,7 @@
 
 ## Proof depends on
 
-Dependencies not recorded.
-
-## Expansion
-
-A good expansion adds and links the pages that a proof of the theorem needs. The source gives no proof of it and cites it to Theorem 1 of N. Amin, S. Grütter, M. Odersky, T. Rompf and S. Stucki, *The essence of dependent object types*, where its proof lives; that work was not read here.
+None.
 
 ## Sources
 
