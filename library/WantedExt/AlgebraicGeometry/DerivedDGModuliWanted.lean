@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DGAlgebraCosimplicialResolution
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuli
 public import MathlibExt.AlgebraicGeometry.DerivedOpenSubstacks
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuliTangentModels
@@ -51,10 +52,6 @@ universe u
 /-- Construct the genuine augmented Reedy-cofibrant DG resolution, including latching maps. -/
 def_wanted dg_cosimplicial_resolution (k : Type u) [CommRing k] (T : DGCat k) :
   DGFrame k T
-
-/-- DG-algebra frames use the actual cochain-map and degreewise-surjective model tests. -/
-def_wanted dg_algebra_cosimplicial_resolution (k : Type u) [CommRing k]
-    (A : MathlibExt.Algebra.Homology.DGCyclicBarModels.DGAlgebra k) : AlgebraFrame k A
 
 /-- Strictify the actual coefficient-perfect categories with normalized coherent scalar units. -/
 def_wanted strict_perfect_scalar_system (k : Type u) [CommRing k]
