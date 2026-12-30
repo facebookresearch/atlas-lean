@@ -32,30 +32,9 @@ private def alternatingTransform (n : ℕ) (f : ℕ → ℚ) : ℚ :=
 private theorem alternatingTransform_succ (n : ℕ) (f : ℕ → ℚ) :
     alternatingTransform (n + 1) f =
       alternatingTransform n f - alternatingTransform n (fun k => f (k + 1)) := by
-  let g (k : ℕ) : ℚ := (-1 : ℚ) ^ k * (n.choose k : ℚ) * f k
-  have htail : (∑ k ∈ range (n + 1), g (k + 1)) = alternatingTransform n f - f 0 := by
-    have hs : (∑ k ∈ range (n + 2), g k) = alternatingTransform n f := by
-      rw [sum_range_succ]
-      simp [g, alternatingTransform]
-    rw [sum_range_succ'] at hs
-    have hzero : g 0 = f 0 := by simp [g]
-    rw [hzero] at hs
-    linarith
-  have hshift :
-      (∑ k ∈ range (n + 1), (-1 : ℚ) ^ (k + 1) * (n.choose k : ℚ) * f (k + 1)) =
-        -alternatingTransform n (fun k => f (k + 1)) := by
-    unfold alternatingTransform
-    rw [← sum_neg_distrib]
-    exact sum_congr rfl fun k _ => by rw [pow_succ]; ring
-  conv_lhs => unfold alternatingTransform
-  rw [sum_range_succ' _ (n + 1)]
-  simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, one_mul]
-  simp_rw [Nat.choose_succ_succ, Nat.cast_add, mul_add, add_mul]
-  rw [sum_add_distrib, hshift]
-  change -alternatingTransform n (fun k => f (k + 1)) +
-    (∑ k ∈ range (n + 1), g (k + 1)) + f 0 = _
-  rw [htail]
-  ring
+  have h := sum_choose_succ_mul (fun k _ => (-1 : ℚ) ^ k * f k) n
+  simp only [pow_succ', neg_mul, one_mul, mul_neg, sum_neg_distrib, ← sub_eq_add_neg] at h
+  simpa only [alternatingTransform, mul_assoc, mul_left_comm] using h
 
 private def powerMoment (i : ℕ) : ℚ := (2 : ℚ) ^ i / (i + 1)
 
@@ -82,76 +61,26 @@ private theorem weightedSum_zero (n : ℕ) :
   have hchoose (k : ℕ) : ((n : ℚ) + 1) * (n.choose k : ℚ) =
       ((n + 1).choose (k + 1) : ℚ) * ((k : ℚ) + 1) := by
     exact_mod_cast Nat.add_one_mul_choose_eq n k
-  have hmul : 2 * ((n : ℚ) + 1) * weightedSum 0 n =
-      -(∑ k ∈ range (n + 1), (-2 : ℚ) ^ (k + 1) * ((n + 1).choose (k + 1) : ℚ)) := by
-    unfold weightedSum alternatingTransform
-    rw [mul_sum, ← sum_neg_distrib]
-    apply sum_congr rfl
-    intro k _
-    simp only [powerMoment, Nat.add_zero]
+  have hbin := add_pow (-2 : ℚ) 1 (n + 1)
+  rw [sum_range_succ'] at hbin
+  have h : 2 * ((n : ℚ) + 1) * weightedSum 0 n = 1 + (-1) ^ n := by
     calc
-      _ = (-1 : ℚ) ^ k * 2 ^ (k + 1) * (((n : ℚ) + 1) * (n.choose k : ℚ)) / (k + 1) := by
-        rw [pow_succ (2 : ℚ)]
-        ring
-      _ = (-1 : ℚ) ^ k * 2 ^ (k + 1) * ((n + 1).choose (k + 1) : ℚ) := by
-        rw [hchoose]
+      _ = -∑ k ∈ range (n + 1), (-2 : ℚ) ^ (k + 1) * ((n + 1).choose (k + 1) : ℚ) := by
+        rw [weightedSum, alternatingTransform, mul_sum, ← sum_neg_distrib]
+        refine sum_congr rfl fun k _ => ?_
+        rw [eq_div_of_mul_eq (by positivity) (hchoose k).symm, Nat.add_zero, powerMoment,
+          neg_pow (2 : ℚ)]
         field_simp
-      _ = _ := by rw [neg_pow (2 : ℚ), pow_succ (-1 : ℚ)]; ring
-  have hbin : (-1 : ℚ) ^ (n + 1) =
-      (∑ k ∈ range (n + 1), (-2 : ℚ) ^ (k + 1) * ((n + 1).choose (k + 1) : ℚ)) + 1 := by
-    calc
-      _ = ((-2 : ℚ) + 1) ^ (n + 1) := by norm_num
-      _ = _ := by rw [add_pow, sum_range_succ' _ (n + 1)]; simp
-  apply mul_left_cancel₀ (show (2 : ℚ) * ((n : ℚ) + 1) ≠ 0 by positivity)
-  rw [hmul]
-  by_cases hn : Even n
-  · rw [pow_succ, hn.neg_one_pow, one_mul] at hbin
-    rw [ite_eq_left hn]
-    calc
-      _ = (2 : ℚ) := by linarith
-      _ = _ := by field_simp
-  · have ho : Odd n := Nat.not_even_iff_odd.mp hn
-    rw [pow_succ, ho.neg_one_pow, neg_mul_neg, one_mul] at hbin
-    rw [ite_eq_right hn, mul_zero]
+        ring
+      _ = _ := by
+        norm_num [pow_succ] at hbin ⊢
+        linarith
+  split_ifs with hn
+  · rw [hn.neg_one_pow] at h
+    field_simp
     linarith
-
-private theorem sum_even_indices (m : ℕ) (f : ℕ → ℚ) :
-    (∑ j ∈ range (m + 1), if Even j then f j else 0) =
-      ∑ k ∈ range (m / 2 + 1), f (2 * k) := by
-  rw [← sum_filter]
-  symm
-  refine sum_bij (fun k _ => 2 * k) ?_ ?_ ?_ ?_
-  · intro k hk
-    have hk' := mem_range.mp hk
-    exact mem_filter.mpr ⟨mem_range.mpr (by omega), ⟨k, by omega⟩⟩
-  · intro a _ b _ hab
-    omega
-  · intro j hj
-    obtain ⟨hj, k, hk⟩ := mem_filter.mp hj
-    have hj' := mem_range.mp hj
-    exact ⟨k, mem_range.mpr (by omega), by omega⟩
-  · intros
-    rfl
-
-private theorem sum_odd_indices (m : ℕ) (f : ℕ → ℚ) :
-    (∑ j ∈ range (m + 1), if Odd j then f j else 0) =
-      ∑ k ∈ Icc 1 ((m + 1) / 2), f (2 * k - 1) := by
-  rw [← sum_filter]
-  symm
-  refine sum_bij (fun k _ => 2 * k - 1) ?_ ?_ ?_ ?_
-  · intro k hk
-    obtain ⟨hlo, hhi⟩ := mem_Icc.mp hk
-    exact mem_filter.mpr ⟨mem_range.mpr (by omega), ⟨k - 1, by omega⟩⟩
-  · intro a ha b hb hab
-    have ha' := (mem_Icc.mp ha).1
-    have hb' := (mem_Icc.mp hb).1
-    omega
-  · intro j hj
-    obtain ⟨hj, k, hk⟩ := mem_filter.mp hj
-    have hj' := mem_range.mp hj
-    exact ⟨k + 1, mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
-  · intros
-    rfl
+  · rw [(Nat.not_even_iff_odd.mp hn).neg_one_pow] at h
+    simpa [Nat.cast_add_one_ne_zero] using h
 
 /-- **Alternating binomial sum of $2^{k+m}/(k+m+1)$.** For all natural numbers $m$ and $n$, the
 rational number $S = \sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{2^{k+m}}{k+m+1}$ satisfies
@@ -170,42 +99,25 @@ public theorem sum_neg_one_pow_choose_two_pow_div_add_one (m n : ℕ) :
       (-1 : ℚ) ^ k * (n.choose k : ℚ) * 2 ^ (k + m) / (k + m + 1)) = weightedSum m n := by
     simp only [weightedSum, alternatingTransform, powerMoment, Nat.cast_add, mul_div_assoc]
   rw [hleft, weightedSum_transform]
-  unfold alternatingTransform
-  simp only [weightedSum_zero]
-  by_cases hn : Even n
-  · rw [ite_eq_left hn]
-    calc
-      _ = ∑ j ∈ range (m + 1), if Even j then (m.choose j : ℚ) / ((j : ℚ) + n + 1) else 0 := by
-        apply sum_congr rfl
-        intro j _
-        by_cases hj : Even j
-        · rw [ite_eq_left hj, ite_eq_left (hj.add hn), hj.neg_one_pow, one_mul, Nat.cast_add]
-          ring
-        · have hodd : Odd (j + n) := (Nat.not_even_iff_odd.mp hj).add_even hn
-          simp [hj, Nat.not_even_iff_odd.mpr hodd]
-      _ = _ := by
-        simpa only [Nat.cast_mul, Nat.cast_ofNat] using
-          sum_even_indices m (fun j => (m.choose j : ℚ) / ((j : ℚ) + n + 1))
-  · rw [ite_eq_right hn]
-    have hno : Odd n := Nat.not_even_iff_odd.mp hn
-    calc
-      _ = -(∑ j ∈ range (m + 1), if Odd j then (m.choose j : ℚ) / ((j : ℚ) + n + 1) else 0) := by
-        rw [← sum_neg_distrib]
-        apply sum_congr rfl
-        intro j _
-        by_cases hj : Odd j
-        · rw [ite_eq_left hj, ite_eq_left (hj.add_odd hno), hj.neg_one_pow, Nat.cast_add]
-          ring
-        · have hodd : Odd (j + n) := (Nat.not_odd_iff_even.mp hj).add_odd hno
-          simp [hj, Nat.not_even_iff_odd.mpr hodd]
-      _ = _ := by
-        rw [sum_odd_indices]
-        congr 1
-        apply sum_congr rfl
-        intro k hk
-        have hlo := (mem_Icc.mp hk).1
-        have hcast : ((2 * k - 1 : ℕ) : ℚ) + n + 1 = 2 * (k : ℚ) + n := by
-          exact_mod_cast (show 2 * k - 1 + n + 1 = 2 * k + n by omega)
-        rw [hcast]
+  simp only [alternatingTransform, weightedSum_zero, mul_ite, mul_zero, ← sum_filter]
+  split_ifs with hn
+  · refine (sum_nbij' (2 * ·) (· / 2) ?_ ?_ ?_ ?_ fun k _ => ?_).symm
+    pick_goal 5
+    · simp [div_eq_mul_inv]
+    all_goals
+      simp only [mem_filter, mem_range, Nat.even_iff] at *
+      omega
+  · rw [← sum_neg_distrib]
+    refine (sum_nbij' (2 * · - 1) (fun j => (j + 1) / 2) ?_ ?_ ?_ ?_ fun k hk => ?_).symm
+    pick_goal 5
+    · have hlo := (mem_Icc.mp hk).1
+      have hodd : Odd (2 * k - 1) := ⟨k - 1, by omega⟩
+      have hcast : ((2 * k - 1 + n : ℕ) : ℚ) + 1 = 2 * k + n := by
+        exact_mod_cast (show 2 * k - 1 + n + 1 = 2 * k + n by omega)
+      rw [hodd.neg_one_pow, hcast]
+      ring
+    all_goals
+      simp only [mem_filter, mem_range, mem_Icc, Nat.even_iff] at *
+      omega
 
 end MetaMathlibExt
