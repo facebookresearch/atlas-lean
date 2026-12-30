@@ -14,6 +14,7 @@ Toeplitz matrices are the matrices of truncated convolutions: multiplying by one
 - [Symmetric Toeplitz matrices from even coefficients](is-symmetric-toeplitz-matrix-of-witness.md): they come from even sequences
 - [Symmetric Toeplitz matrices are Toeplitz](is-toeplitz.md): they are Toeplitz
 - [Symmetric Toeplitz matrices are symmetric](entry-comm.md): they are symmetric
+- [Eigenvalues of a Hermitian tridiagonal Toeplitz matrix](eigenvalues-of-a-hermitian-tridiagonal-toeplitz-matrix.md): the case of one nonzero diagonal on each side, with complex entries
 - [Lower-triangular Toeplitz matrix](lower-toeplitz.md): the infinite lower-triangular Toeplitz matrix of a sequence
 - [Entries on and below the diagonal of a lower-triangular Toeplitz matrix](lower-toeplitz-apply-of-le.md): its entries on and below the diagonal
 - [Entries above the diagonal of a lower-triangular Toeplitz matrix](lower-toeplitz-apply-of-gt.md): its entries above the diagonal

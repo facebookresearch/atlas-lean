@@ -14,4 +14,5 @@
 - [Backward lifetime of interval heat data and attainment at the critical time](backward-lifetime-of-dirichlet-heat-data.md)
 - [Optimal diffusion in rate-limited shear cycles](optimal-diffusion-in-rate-limited-shear-cycles.md)
 - [Heat Solution add heat Duhamel restart](heat-solution-add-heat-duhamel-restart.md)
+- [Heat evolution of finite measures on the circle](heat-evolution-of-measures-on-the-circle.md)
 - [Positive backward lifetime of a heat snapshot on the circle](positive-backward-lifetime-of-a-circle-temperature.md)
