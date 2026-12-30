@@ -24,6 +24,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 ## CW complexes and fibrations
 
 - [CW complexes](cw-complex.md)
+- [Cellular maps between CW complexes](cellular-map.md)
+- [Products of CW complexes](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)
