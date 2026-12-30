@@ -18,16 +18,17 @@ $$
 
 ## Proof depends on
 
-- [Series maps and the group law for higher derivations](composition.md), for the correspondence with algebra maps.
-- [Degree-one generators of the Rees algebra](../../../../ideals-and-constructions/affine-dilatations/rees-degree-one-generators.md), for the coefficient description of the Rees algebra.
-- [Truncated polynomial ring](../../../../../Algebra/polynomials/jacobian-conjecture-and-polynomial-automorphisms/truncated-polynomial-ring.md)
-- [First isomorphism theorem for commutative rings](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
-- [Formal smoothness is equivalent to the square-zero lifting test](../../../smooth-and-formally-smooth-algebras/formal-smoothness-and-nilpotent-lifting/square-zero-lifting-test.md), for existence of lifts.
+- [Series maps and the group law for higher derivations](composition.md), for the correspondence between length-$r$ Hasse–Schmidt derivations and $k$-algebra maps $A\to A[[t]]/(t^{r+1})$ with constant term $a$, given by $a\mapsto\sum_{i=0}^rD_i(a)t^i$.
+- [Truncated polynomial ring](../../../../../Algebra/polynomials/jacobian-conjecture-and-polynomial-automorphisms/truncated-polynomial-ring.md), for $A[t]/(t^{r+1})$, identified with $A[[t]]/(t^{r+1})$ through the classes of polynomials of degree at most $r$.
+- [Divisibility by a power of the indeterminate](../../../../../Algebra/polynomials/denominators-of-rational-polynomials/prime-power-fixed-divisors-of-integer-polynomial/indeterminate-power-divisibility.md), for the coefficient normal form of a power series modulo $t^{r+1}$, used to compute the kernel: $f=t^{r+1}g+\operatorname{trunc}_{r+1}f$ (Mathlib, `PowerSeries.eq_X_pow_mul_shift_add_trunc`), and $t^{r+1}\mid f$ exactly when the coefficients of $t^0,\dots,t^r$ vanish (Mathlib, `PowerSeries.X_pow_dvd_iff`).
+- [Degree-one generators of the Rees algebra](../../../../ideals-and-constructions/affine-dilatations/rees-degree-one-generators.md), for the $A$-subalgebra of $A[t]$ of polynomials whose coefficient of $t^n$ lies in $I^n$.
+- [First isomorphism theorem for commutative rings](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md), for the isomorphism induced by a surjective ring map from the quotient by its kernel.
+- The image of a subalgebra under an algebra map is a subalgebra (Mathlib, `Subalgebra.map`).
+- A sequence of choices, each depending on the previous one, can be made by recursion (Mathlib, `Classical.choose` with `Nat.rec`).
 
 ## Expansion
 
-- The square-zero kernel of truncation between successive images of the Rees algebra in truncated polynomial rings.
-- The correspondence between compatible finite integrals satisfying the coefficient bounds and infinite integrals satisfying them.
+- Formalize the statement.
 
 ## Sources
 
