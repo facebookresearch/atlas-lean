@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.TotallySplit
+import MathlibExt.Analysis.Calculus.MvPolynomial
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
@@ -740,39 +741,6 @@ private lemma isProperMap_iterate (h : IsHolomorphicSelfMapLift P d) (hd : 1 ≤
   | zero => exact isProperMap_id
   | succ n ih => rw [Function.iterate_succ]; exact ih.comp (isProperMap_lift h hd)
 
-private lemma hasStrictFDerivAt_eval (p : MvPolynomial (Fin (k + 1)) ℂ) (z : Fin (k + 1) → ℂ) :
-    HasStrictFDerivAt (fun x ↦ MvPolynomial.eval x p)
-      (∑ j, MvPolynomial.eval z (MvPolynomial.pderiv j p) •
-        (ContinuousLinearMap.proj j : (Fin (k + 1) → ℂ) →L[ℂ] ℂ)) z := by
-  induction p using MvPolynomial.induction_on with
-  | C a =>
-    simp only [MvPolynomial.eval_C]
-    refine (hasStrictFDerivAt_const (𝕜 := ℂ) (E := Fin (k + 1) → ℂ) a z).congr_fderiv
-      (ContinuousLinearMap.ext fun v ↦ ?_)
-    simp
-  | add p q hp hq =>
-    simp only [map_add]
-    refine (hp.add hq).congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
-    simp [add_mul, Finset.sum_add_distrib]
-  | mul_X p i hp =>
-    have h1 := hp.mul (hasStrictFDerivAt_apply (𝕜 := ℂ) i z)
-    simp only [map_mul, MvPolynomial.eval_X]
-    refine h1.congr_fderiv ?_
-    ext v
-    simp only [add_apply, smul_apply,
-      sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul,
-      MvPolynomial.pderiv_mul, map_add, map_mul, MvPolynomial.eval_X]
-    rw [Finset.mul_sum]
-    simp only [add_mul, Finset.sum_add_distrib]
-    rw [add_comm]
-    congr 1
-    · refine Finset.sum_congr rfl fun j _ ↦ by ring
-    · rw [Finset.sum_eq_single i]
-      · simp
-      · intro j _ hj
-        simp [MvPolynomial.pderiv_X_of_ne hj.symm]
-      · simp
-
 private lemma exists_equiv_deriv {z : Fin (k + 1) → ℂ}
     (hz : MvPolynomial.eval z (jacMat P).det ≠ 0) :
     ∃ f' : (Fin (k + 1) → ℂ) ≃L[ℂ] Fin (k + 1) → ℂ,
@@ -781,7 +749,9 @@ private lemma exists_equiv_deriv {z : Fin (k + 1) → ℂ}
     ∑ j, MvPolynomial.eval z (MvPolynomial.pderiv j (P i)) •
       (ContinuousLinearMap.proj j : (Fin (k + 1) → ℂ) →L[ℂ] ℂ) with hL
   have h1 : HasStrictFDerivAt (liftMap P) L z :=
-    hasStrictFDerivAt_pi.2 fun i ↦ hasStrictFDerivAt_eval (P i) z
+    hasStrictFDerivAt_pi.2 fun i ↦
+      (AnalyticOnNhd.eval_mvPolynomial (P i) z trivial).hasStrictFDerivAt.congr_fderiv
+        (MvPolynomial.hasFDerivAt_eval (P i) z).fderiv
   have hdet : ((jacMat P).map (MvPolynomial.eval z)).det ≠ 0 := by
     rwa [← RingHom.mapMatrix_apply, ← RingHom.map_det]
   have hinj : Function.Injective (L : (Fin (k + 1) → ℂ) →ₗ[ℂ] Fin (k + 1) → ℂ) := by
@@ -1023,19 +993,6 @@ private lemma const_of_locally_const {Q : MvPolynomial (Fin (k + 1)) ℂ}
     (by simpa [hT] using h0) (by simpa [hT] using h1)
   simpa using h4
 
-private lemma eq_zero_of_eventually {Q : MvPolynomial (Fin (k + 1)) ℂ} {y : Fin (k + 1) → ℂ}
-    (hy : ∀ᶠ y' in 𝓝 y, MvPolynomial.eval y' Q = 0) : Q = 0 := by
-  by_contra hQ
-  obtain ⟨y1, hy1⟩ : ∃ y1, MvPolynomial.eval y1 Q ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hQ (MvPolynomial.funext fun z ↦ by rw [hcon z, map_zero])
-  have h1 := line_finite hy1 (y - y1)
-  have h2 : Filter.Tendsto (fun t : ℂ ↦ y1 + t • (y - y1)) (𝓝 1) (𝓝 y) := by
-    have : Continuous fun t : ℂ ↦ y1 + t • (y - y1) := by fun_prop
-    simpa using this.tendsto 1
-  exact infinite_of_mem_nhds (1 : ℂ) (h2.eventually hy) h1
-
 /-- Over the complement `{y | eval y S ≠ 0}`, the fibres of the lift have constant positive size. -/
 private lemma exists_card (h : IsHolomorphicSelfMapLift P d) (hd : 1 ≤ d)
     {S : MvPolynomial (Fin (k + 1)) ℂ} (hS : S ≠ 0) (hSc : CritVal P S) :
@@ -1062,9 +1019,11 @@ private lemma exists_card (h : IsHolomorphicSelfMapLift P d) (hd : 1 ≤ d)
   obtain ⟨z1, hz1⟩ : ∃ z1, MvPolynomial.eval (liftMap P z1) S ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    refine hS (eq_zero_of_eventually (y := liftMap P z0) ?_)
-    rw [← hf'.map_nhds_eq_of_equiv, Filter.eventually_map]
-    exact Filter.Eventually.of_forall hcon
+    have h0 : ∀ᶠ y in 𝓝 (liftMap P z0), MvPolynomial.eval y S = 0 := by
+      rw [← hf'.map_nhds_eq_of_equiv, Filter.eventually_map]
+      exact Filter.Eventually.of_forall hcon
+    have h1 := (AnalyticOnNhd.eval_mvPolynomial S).eq_of_eventuallyEq analyticOnNhd_const h0
+    exact hS (MvPolynomial.funext fun z ↦ by simpa using congrFun h1 z)
   refine ⟨(fib P 1 (liftMap P z1)).card, ?_, fun y hy ↦ const_of_locally_const hloc hy hz1⟩
   exact Finset.card_pos.2 ⟨z1, (mem_fib h hd).2 rfl⟩
 
@@ -1158,7 +1117,7 @@ private lemma prod_differentiableAt (h : IsHolomorphicSelfMapLift P d) (hd : 1 �
   refine DifferentiableAt.congr_of_eventuallyEq ?_ h1
   have h2 : ∀ i, HasFDerivAt (fun y ↦ MvPolynomial.eval (g i y) Q)
       (fderiv ℂ (fun y ↦ MvPolynomial.eval (g i y) Q) y0) y0 := fun i ↦
-    ((hasStrictFDerivAt_eval Q (g i y0)).hasFDerivAt.differentiableAt.comp y0
+    ((MvPolynomial.hasFDerivAt_eval Q (g i y0)).differentiableAt.comp y0
       (hgd i y0 (mem_of_mem_nhds hW))).hasFDerivAt
   classical
   exact (HasFDerivAt.finsetProd fun i _ ↦ h2 i).differentiableAt
@@ -1276,7 +1235,7 @@ private lemma exists_line_ext (h : IsHolomorphicSelfMapLift P d) (hd : 1 ≤ d)
         have hud : DifferentiableOn ℂ u (ball 0 1) := by
           intro t ht
           refine DifferentiableAt.differentiableWithinAt ?_
-          exact (hasStrictFDerivAt_eval Q (β z t)).hasFDerivAt.differentiableAt.comp t
+          exact (MvPolynomial.hasFDerivAt_eval Q (β z t)).differentiableAt.comp t
             ((hβ z hz).1.differentiableAt (isOpen_ball.mem_nhds ht))
         have hsd := (Complex.differentiableOn_dslope (isOpen_ball.mem_nhds (hτ z hz))).2 hud
         have hsc := (hsd.differentiableAt (isOpen_ball.mem_nhds hσ)).continuousAt.norm
