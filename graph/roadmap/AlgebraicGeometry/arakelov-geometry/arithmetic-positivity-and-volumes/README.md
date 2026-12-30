@@ -18,6 +18,8 @@ Positivity of hermitian line bundles, small sections and small elements of norme
 - [Global norm on a rational vector space](global-norm-on-a-rational-vector-space.md)
 - [Full-rank and basis radii of a lattice](full-rank-and-basis-radii.md)
 - [Full-rank radius in a two-step filtration](full-rank-radius-in-a-two-step-filtration.md)
+- [Adelic section norms for powers with a fixed twist](section-sup-norms-for-a-fixed-twist.md)
+- [Exponential decay after clearing finite-place bounds](exponential-decay-after-clearing-finite-place-bounds.md)
 - [Bases of strictly small sections with a fixed twist](bases-of-strictly-small-sections.md)
 - [Zhang's arithmetic ampleness theorem](arithmetic-ampleness-theorem.md)
 - [Ampleness of nef plus ample hermitian line bundles](ampleness-of-nef-plus-ample-hermitian-line-bundles.md)

@@ -23,19 +23,18 @@ A rational number of norm strictly less than $1$ at every prime and at most $1$ 
 - [Semiample metric on an ample line bundle](semiample-metric-on-an-ample-line-bundle.md)
 - [Global norm on a rational vector space](global-norm-on-a-rational-vector-space.md)
 - [Full-rank and basis radii of a lattice](full-rank-and-basis-radii.md)
+- [Adelic section norms for powers with a fixed twist](section-sup-norms-for-a-fixed-twist.md)
 
 ## Proof depends on
 
 - [Local extension of prescribed products of sections](local-extension-of-prescribed-products.md)
 - [Full-rank radius in a two-step filtration](full-rank-radius-in-a-two-step-filtration.md)
 - [Small elements of normed lattices](small-elements-of-normed-lattices.md)
+- [Exponential decay after clearing finite-place bounds](exponential-decay-after-clearing-finite-place-bounds.md)
 
 ## Expansion
 
-Specify the adelic model and its section norms. Link the comparison $\lambda(V)\le\mu(V)\le(\dim_{\mathbb Q}V)\lambda(V)$
-in (4.3.1) and the full filtration estimate with its finite-place factors in (4.4), not just the two-step case.
-Separate the induction on subvarieties and the sheaf filtration in (4.5) from the bounds on the inclusions and on
-the quotient minima in (4.6)–(4.7). Track the fixed twist and the passage from exponential decay to small bases.
+Check the source for the adelic norms and the finite-place inequalities. Prove the comparison $\lambda(V)\le\mu(V)\le(\dim_{\mathbb Q}V)\lambda(V)$ in (4.3.1) and the full filtration estimate with exceptional primes in (4.4). Separate the induction on subvarieties and the sheaf filtration in (4.5) from the bounds on inclusions and quotient minima in (4.6)–(4.7). For each fixed twist, verify the decay and growth hypotheses of the final estimate; it does not supply those bounds.
 
 ## Sources
 
