@@ -31,4 +31,14 @@ example [IsSemireal A] : Ring.level A = ⊤ := by
   rw [← ha]
   exact IsSumSq.sum_sq Finset.univ a
 
+variable {B : Type*} [CommRing B] [Invertible (2 : B)]
+
+-- A homomorphism in each direction suffices; neither has to be an isomorphism.
+example (f : A →+* B) (g : B →+* A) : Ring.level A = Ring.level B :=
+  le_antisymm (Ring.level_le_of_hom g) (Ring.level_le_of_hom f)
+
+-- Mapping to a ring of infinite level forces infinite level at the source.
+example (f : A →+* B) (hb : Ring.level B = ⊤) : Ring.level A = ⊤ :=
+  top_unique (hb ▸ Ring.level_le_of_hom f)
+
 #print axioms Ring.level

@@ -36,3 +36,17 @@ Source: [Olivier Benoist, *Sums of squares in function fields over Henselian loc
 (arXiv:1905.11665v2, introduction, p. 1)][benoist2020sums] (not read; unverified). -/
 noncomputable def Ring.level (A : Type*) [CommRing A] [_two : Invertible (2 : A)] : ℕ∞ :=
   ⨅ n : {n : ℕ // 0 < n ∧ ∃ a : Fin n → A, ∑ i, a i ^ 2 = -1}, (n.val : ℕ∞)
+
+/-- **Level cannot increase along a ring homomorphism.** For a unital homomorphism $A \to B$ of
+commutative rings in which $2$ is invertible, the level of $B$ is at most the level of $A$,
+including the case of infinite level. Indeed, the images of the entries in a sum of squares
+representing $-1$ give a representation of the same length in $B$.
+
+See also Yong Hu, The Pythagoras number and the u-invariant of Laurent series fields in several
+variables, Journal of Algebra 426 (2015), 243–258 (not read; unverified). This formalization
+makes no claim of independence or priority. -/
+theorem Ring.level_le_of_hom {A B : Type*} [CommRing A] [CommRing B]
+    [Invertible (2 : A)] [Invertible (2 : B)] (f : A →+* B) : Ring.level B ≤ Ring.level A := by
+  unfold Ring.level
+  refine le_iInf fun ⟨n, hn, a, ha⟩ => iInf_le_of_le ⟨n, hn, f ∘ a, ?_⟩ le_rfl
+  simpa only [map_sum, map_pow, map_neg, map_one, Function.comp_apply] using congrArg f ha
