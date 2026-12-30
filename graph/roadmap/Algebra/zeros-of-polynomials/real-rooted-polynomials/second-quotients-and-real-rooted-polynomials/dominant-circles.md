@@ -17,19 +17,20 @@ Consequently $Q$ has exactly $k$ zeros in the open disk $|z|<R_k$, counted with 
 
 ## Depends on
 
+- [Second quotients of nonzero polynomial coefficients](second-quotients.md), for the numbers $q_j(Q)$.
 - [Normalizing the first two coefficients](normalize.md)
 - [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
+- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [The multiset of polynomial roots in the coefficient domain](../../polynomial-root-multiset.md), for zeros counted with multiplicity.
 
 ## Proof depends on
 
 - [Normalizing the first two coefficients](normalize.md)
 - [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
-
-## Expansion
-
-The two tail estimates have lengths $k$ and $m-k$. In even degree the bound at the central split can be an equality, so the coefficient hypothesis is strict. In odd degree the finite-sum comparison (15) itself is strict. Apply Rouché to the central monomial on each boundary.
+- [A dominating monomial determines the root count in the unit disk](../../l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/dominating-monomial-unit-disk-count.md), for the number of zeros of $Q(R_kX)$ in the open unit disk.
+- [The multiset of roots after scaling by a unit](../../../polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/multiset-of-roots.md), for the zeros of $Q(R_kX)$ and their multiplicities.
 
 ## Sources
 
