@@ -61,16 +61,6 @@ public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : 
   MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
 
 
-/-- Induction composition is the native adjunction transpose of the actual composite units. -/
-def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
-    (f : A ⟶ B) (g : B ⟶ C) (Tf : EnvelopingMap f) (Tg : EnvelopingMap g)
-    (Tfg : EnvelopingMap (f ≫ g)) (Rf : RestrictionModel Tf.functor)
-    (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor)
-    (Lf : ExtensionModel Tf.functor Rf) (Lg : ExtensionModel Tg.functor Rg)
-    (Lfg : ExtensionModel Tfg.functor Rfg)
-    (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) :
-  InductionCompositionModel Lf Lg Lfg R
-
 /-- Left duality splits actual finite module biproducts through the same source inclusions. -/
 def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k (enveloping C C)) (P : CofibrantBiproductModel M N)
