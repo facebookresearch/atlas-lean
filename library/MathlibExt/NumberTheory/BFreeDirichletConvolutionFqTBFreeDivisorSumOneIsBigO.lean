@@ -110,7 +110,9 @@ private theorem bFreeDivisorSum_eq_card {F : Type*} [Field F] [Finite F]
   simpa using Finset.sum_congr rfl (fun f hf =>
     monicDivisorCount_one_left ((hS.mem_toFinset.mp hf).1))
 
-theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
+/-- Let $F$ be a field and $\kappa : F[T] \to \mathbb{N}$. If $\kappa(P) \ge 2$ for every
+monic irreducible $P$, then the minimum of $\kappa(P)$ over these $P$ is at least $2$. -/
+public theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
     (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) :
     2 ≤ kappaMin κ := by
   let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} :=
@@ -163,11 +165,15 @@ public theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
 
 /-- For a monic irreducible polynomial $P$ over a field of order $q$, the weight at real
 parameter $s$ is $q^{-s\kappa(P)\deg P}$. -/
-noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
+public noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) (s : ℝ) (P : {P : F[X] // P.Monic ∧ Irreducible P}) : ℝ :=
   (Fintype.card F : ℝ) ^ (-s * (κ P * P.val.natDegree : ℕ))
 
-theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
+/-- Let $F$ be a finite field with $q$ elements, let $\kappa : F[T] \to \mathbb{N}$, and let
+$\kappa_{\min}$ be its minimum on the monic irreducibles. For real $s > 0$ such that
+$s\kappa_{\min} > 1$, the weights $q^{-s\kappa(P)\deg P}$ over all monic irreducibles $P$
+are summable. -/
+public theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) {s : ℝ} (hs : 0 < s) (hsk : 1 < s * (kappaMin κ : ℝ)) :
     Summable (primeWeight κ s) := by
   have hq : 1 ≤ (Fintype.card F : ℝ) := by

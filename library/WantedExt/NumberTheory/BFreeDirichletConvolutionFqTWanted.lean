@@ -32,7 +32,7 @@ Divisor Problems over B-Free Polynomials over Function Fields*, INTEGERS 26 (202
 Perron's formula (Lemma 1), the convolution identities of Lemmas 2-5 and Theorem 6, the Möbius
 sums of Lemmas 6 and 7, the Euler-product asymptotics of Propositions 2
 and 3, the character-sum bound of Proposition 5, the `m = 1` exact sums of Proposition 4, and the
-`B_κ`-free divisor-sum asymptotics of Theorems 1-5 (Theorems 2 and 4 for `h ≤ 2`).
+`B_κ`-free divisor-sum asymptotics of Theorems 3-5 (Theorem 4 for `h ≤ 2`).
 `monic_perron_formula` is proved in
 `MathlibExt.NumberTheory.FunctionField.MonicPerron`.
 `abs_sum_moebius_kappaPow_le` and `sum_divisors_kappaPow_isBigO` are proved in
@@ -40,6 +40,10 @@ and 3, the character-sum bound of Proposition 5, the `m = 1` exact sums of Propo
 `bFreeDivisorSum_one_isBigO` and `bFreeDivisorSum_shortInterval_one` are proved in
 `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO`, which also
 defines `fqNorm`, `monicDivisorCount` and `bFreeDivisorSum`.
+`bFreeDivisorSum_two_isBigO` is proved in
+`MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`, and
+`bFreeDivisorSum_isBigO_of_le_two` in
+`MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumIsBigOOfLeTwo`.
 `sum_moebius_kappaPow_divisorCount_isBigO` (Proposition 1) is proved in
 `MathlibExt.NumberTheory.FunctionField.DivisorEuler`.
 Proposition 3 is proved in
@@ -167,41 +171,6 @@ Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, d
 public theorem bFreeDivisorSumMod_one {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ)
     (a : F[X]) : bFreeDivisorSumMod κ h N a 1 = bFreeDivisorSum κ h N := by
   simp [bFreeDivisorSumMod, bFreeDivisorSum]
-
-/-- **Asymptotic for B-free divisor sums when h is at most 2.** Let $F$ be a finite field with $q$
-elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural
-number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$. Let
-$h \in \{1, 2\}$ and let $\tilde D_{\kappa,h}(N)$ be the sum of $d_h(f)$ over the monic
-$B_\kappa$-free $f$ of degree at most $N$, where $d_h(f)$ is the number of $h$-tuples of monic
-polynomials with product $f$, and $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic
-irreducible divides it. Put $C_P = \binom{h + \kappa(P) - 1}{\kappa(P)}$ and
-$$
-M(N) = \frac{q^N N^{h-1}}{1 - 1/q}
-\prod_P \Bigl(1 - |P|^{-\kappa(P)} \bigl(C_P + |P|^{-1} (1 - C_P)\bigr)\Bigr),
-$$
-the product running over the monic irreducible $P$. Then
-$\tilde D_{\kappa,h}(N) - M(N) = O(M(N)/N)$ as $N \to \infty$.
-
-The paper states this for every $h \ge 1$, but its main term is not correct for $h \ge 3$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 2, cases `h = 1, 2`
-(`integers-2026-A80-thm-2`). -/
-public theorem_wanted bFreeDivisorSum_isBigO_of_le_two {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {h : ℕ} (hh1 : 1 ≤ h)
-    (hh2 : h ≤ 2) :
-    (fun N : ℕ => (bFreeDivisorSum κ h N : ℝ) -
-        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (1 - 1 / (Fintype.card F : ℝ)) *
-          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
-            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
-              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
-                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ)))))
-      =O[atTop] fun N : ℕ =>
-        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (1 - 1 / (Fintype.card F : ℝ)) *
-          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
-            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
-              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
-                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ))))) / N
 
 /-- **Divisor sums over $B_\kappa$-free polynomials in short intervals.** Let $F$ be a finite field
 with $q$ elements and let $\kappa$ assign to each polynomial in $F[T]$ a natural number, with
