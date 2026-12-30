@@ -23,12 +23,11 @@ $$
 
 ## Proof depends on
 
-- [Isomorphisms between objects: definition](../../categories-and-functors/isomorphisms-equivalences-and-transport/isomorphisms-between-objects/statement.md)
-- [Local arrows between test objects are isomorphisms](local-arrows-between-test-objects.md)
+None.
 
 ## Expansion
 
-- Invertibility of $L_Q(\eta^P_X)$ for nested classes of local objects.
+The invertibility of $L_Q(\eta^P_X)$ has [its own page](localizing-twice-with-nested-local-objects.md). The statement above is derived here from the two conditions, and no further steps need pages.
 
 ## Sources
 

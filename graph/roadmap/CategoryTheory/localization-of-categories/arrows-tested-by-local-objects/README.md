@@ -11,6 +11,7 @@ In sets, every map is local when the only test object is a singleton: both hom s
 - [Arrows tested by local objects](statement.md) (`CategoryTheory.ObjectProperty.isLocal`).
 - [Local arrows between test objects are isomorphisms](local-arrows-between-test-objects.md)
 - [Comparison of localizations with nested local objects](comparison-of-localizations-with-nested-local-objects.md)
+- [Localizing twice with nested local objects](localizing-twice-with-nested-local-objects.md)
 
 ## In Mathlib
 
