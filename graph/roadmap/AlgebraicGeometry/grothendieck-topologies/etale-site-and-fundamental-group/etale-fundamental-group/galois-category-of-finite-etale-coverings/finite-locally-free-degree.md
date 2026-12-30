@@ -24,13 +24,19 @@ corresponds to an empty fibre. The rank need not be the same on different compon
 - [Projectivity of the sections over affine opens](../../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/basic/projective-app.md)
 - [Lifting a residue basis on a neighbourhood of a prime](../../../../../RingTheory/modules/free-locus-and-rank-of-a-module/exists-not-mem-basis-localized-module-of.md)
 - [Local Nakayama](../../../../../RingTheory/modules/nakayama-and-finite-modules/local-nakayama.md)
+- [A direct image basis on a base-changed affine chart](direct-image-basis-on-a-base-changed-affine-chart.md)
+- A finite projective module is finitely presented, is free after localization at a prime and has a finite spanning family whose images span each residue fibre.
+- [Local constancy of the rank of a finite flat morphism locally of finite presentation](../../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphisms-and-their-rank/is-locally-constant-finrank.md) concerns the stalk rank identified here with the dimension of the fibre algebra.
+- [Positive stalk rank detects a prime lying over a given prime](../../../../../RingTheory/modules/free-locus-and-rank-of-a-module/structure-map-of-a-finite-flat-algebra/positive-rank-and-primes-over-a-point.md) gives the nonempty-fibre test on affine charts.
+- A nonzero commutative ring with identity has a maximal ideal, so its spectrum is nonempty.
 
 ## Expansion
 
-The comparison needed here is between a basis on an affine neighbourhood and a basis of
-the fibre after arbitrary base change. It must identify the module on the chart with the
-sections of the direct image, including for rank zero. The degree counts dimensions, not
-the number of underlying points of an arbitrary finite fibre.
+Check the affine rank convention in the sources. Choose a residue basis from a
+finite set of module generators and lift it on a principal open. For an arbitrary
+base change, cover the inverse image of that open by affine charts and compare
+the induced bases on the two residue fibres. The empty basis gives the zero
+algebra; a nonzero fibre algebra need not have as many points as its dimension.
 
 ## Sources
 

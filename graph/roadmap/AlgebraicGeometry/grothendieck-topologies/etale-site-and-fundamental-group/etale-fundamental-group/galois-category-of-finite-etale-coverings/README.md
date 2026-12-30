@@ -28,6 +28,7 @@ constant function on the target.
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md)
 - [Separating the points of a finite fibre by idempotents](separating-a-finite-fibre-by-idempotents.md)
 - [Finite unramified morphisms as disjoint unions of closed immersions étale-locally](finite-unramified-morphisms-as-closed-immersions.md)
+- [A direct image basis on a base-changed affine chart](direct-image-basis-on-a-base-changed-affine-chart.md)
 - [Local freeness and degree of a finite flat morphism locally of finite presentation](finite-locally-free-degree.md)
 - [Finite étale coverings are étale-locally split](finite-etale-coverings-are-etale-locally-split.md)
 - [Finite colimits of finite étale coverings](finite-colimits-of-finite-etale-coverings.md)
