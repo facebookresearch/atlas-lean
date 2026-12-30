@@ -221,13 +221,7 @@ private lemma locallyLipschitz_vec {E : Type*} [PseudoMetricSpace E] {f g h : E 
   have hv : ContDiff ℝ 1 (fun y : ℝ × ℝ × ℝ ↦ ![y.1, y.2.1, y.2.2]) := by
     rw [contDiff_pi]
     intro i
-    fin_cases i
-    · change ContDiff ℝ 1 (fun y : ℝ × ℝ × ℝ ↦ y.1)
-      fun_prop
-    · change ContDiff ℝ 1 (fun y : ℝ × ℝ × ℝ ↦ y.2.1)
-      fun_prop
-    · change ContDiff ℝ 1 (fun y : ℝ × ℝ × ℝ ↦ y.2.2)
-      fun_prop
+    fin_cases i <;> simp only [Fin.reduceFinMk, Matrix.cons_val] <;> fun_prop
   exact hv.locallyLipschitz.comp (hf.prodMk (hg.prodMk hh))
 
 private lemma locallyLipschitz_field {μ : ℝ → ℝ}
@@ -270,16 +264,7 @@ private lemma locallyLipschitz_normalizedField {m R : ℝ → ℝ} {B D l Sstar 
   have hp : ContDiff ℝ 1 P := by
     rw [contDiff_pi]
     intro i
-    fin_cases i
-    · change ContDiff ℝ 1 (fun y : (Fin 3 → ℝ) × ℝ × ℝ ↦
-        y.1 0 * (B * y.2.1 * y.1 1 - (B - D) - D * y.2.1 * y.1 0 - y.2.2))
-      fun_prop
-    · change ContDiff ℝ 1 (fun y : (Fin 3 → ℝ) × ℝ × ℝ ↦
-        B * (y.2.1 * y.1 1 * (1 - l - y.1 1) + l))
-      fun_prop
-    · change ContDiff ℝ 1 (fun y : (Fin 3 → ℝ) × ℝ × ℝ ↦
-        D * y.2.1 * y.1 0 * (Sstar - y.1 2) + y.2.2 * (Sin - y.1 2))
-      fun_prop
+    fin_cases i <;> simp only [P, Fin.reduceFinMk, Matrix.cons_val] <;> fun_prop
   have he : LocallyLipschitz (fun x : Fin 3 → ℝ ↦ x 2) :=
     (LipschitzWith.eval (i := (2 : Fin 3))).locallyLipschitz
   exact hp.locallyLipschitz.comp (LocallyLipschitz.id.prodMk ((hm.comp he).prodMk (hR.comp he)))
@@ -399,8 +384,7 @@ private lemma exists_normalized {m R : ℝ → ℝ} {B D l Sstar Sin : ℝ}
   refine ⟨x, rlo, rhi, hx, hrlo, hd, fun t ht ↦ ⟨?_, ?_, ?_⟩⟩
   · apply MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul hc _ _ ht
     · intro j hj
-      have h := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 0)
-        |>.hasFDerivAt.comp_hasDerivAt j (hd j hj)
+      have h := hasDerivAt_pi.1 (hd j hj) 0
       exact (h.congr_deriv (by simp [normalizedField]; ring)).hasDerivWithinAt
     · rw [hx]
       exact hx₀.1
@@ -439,27 +423,30 @@ private lemma tendsto_relaxation {u a g : ℝ → ℝ} {c L : ℝ} (hc : 0 < c)
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
+/-- If a real function `u` has derivative `v` and is bounded above by `b` on `[0, ∞)`,
+then any real function `g` tending to `L` at infinity and eventually below or equal to `v`
+has `L ≤ 0`. -/
+private lemma limit_le_zero_of_le_deriv {u v g : ℝ → ℝ} {b L : ℝ}
+    (hu : ∀ t ≥ 0, HasDerivAt u (v t) t) (hb : ∀ t ≥ 0, u t ≤ b)
+    (hg : Tendsto g atTop (𝓝 L)) (hle : g ≤ᶠ[atTop] v) : L ≤ 0 := by
+  by_contra! hp
+  have hpos : ∀ᶠ t in atTop, L / 2 ≤ v t := by
+    filter_upwards [hg.eventually (Ioi_mem_nhds (half_lt_self hp)), hle] with t ht htv
+    exact ht.le.trans htv
+  obtain ⟨T, hT⟩ := eventually_atTop.1 ((eventually_ge_atTop (0 : ℝ)).and hpos)
+  have hh := MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
+    (t₀ := T) (L := b + 1) (half_pos hp) (fun t ht ↦ hu t (hT t ht.le).1)
+    (fun t ht _ ↦ (hT t ht.le).2)
+  obtain ⟨t, h, ht⟩ := (hh.and (eventually_ge_atTop (0 : ℝ))).exists
+  linarith [hb t ht]
+
 private lemma derivative_limit_zero {u v : ℝ → ℝ} {a b L : ℝ}
     (hu : ∀ t ≥ 0, HasDerivAt u (v t) t) (hb : ∀ t ≥ 0, u t ∈ Icc a b)
     (hlim : Tendsto v atTop (𝓝 L)) : L = 0 := by
-  rcases lt_trichotomy L 0 with hn | h | hp
-  · obtain ⟨T, hT⟩ := eventually_atTop.1
-      (hlim.eventually (Iio_mem_nhds (show L < L / 2 by linarith)))
-    have hh := MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le
-      (t₀ := max T 0) (L := a - 1) (c := -(L / 2)) (by linarith)
-      (fun t ht ↦ hu t ((le_max_right T 0).trans ht.le))
-      (fun t ht _ ↦ by simpa only [neg_neg] using (hT t ((le_max_left T 0).trans ht.le)).le)
-    obtain ⟨t, h, ht⟩ := (hh.and (eventually_ge_atTop (0 : ℝ))).exists
-    linarith [(hb t ht).1]
-  · exact h
-  · obtain ⟨T, hT⟩ := eventually_atTop.1
-      (hlim.eventually (Ioi_mem_nhds (show L / 2 < L by linarith)))
-    have hh := MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
-      (t₀ := max T 0) (L := b + 1) (c := L / 2) (by positivity)
-      (fun t ht ↦ hu t ((le_max_right T 0).trans ht.le))
-      (fun t ht _ ↦ (hT t ((le_max_left T 0).trans ht.le)).le)
-    obtain ⟨t, h, ht⟩ := (hh.and (eventually_ge_atTop (0 : ℝ))).exists
-    linarith [(hb t ht).2]
+  refine le_antisymm (limit_le_zero_of_le_deriv hu (fun t ht ↦ (hb t ht).2) hlim
+    EventuallyLE.rfl) (neg_nonpos.mp ?_)
+  exact limit_le_zero_of_le_deriv (u := fun t ↦ -u t) (v := fun t ↦ -v t)
+    (fun t ht ↦ (hu t ht).neg) (fun t ht ↦ neg_le_neg (hb t ht).1) hlim.neg EventuallyLE.rfl
 
 private lemma root_ratio {m l : ℝ} (hm : 0 < m) (hl : 0 ≤ l) (hl1 : l < 1) :
     ∃ ρ : ℝ, 1 - l ≤ ρ ∧
@@ -602,19 +589,11 @@ private lemma normalized_attracts {m R : ℝ → ℝ} {B D l Sstar Sin : ℝ}
       have hlim := hzR.mul (tendsto_const_nhds (x := Sin) |>.sub hz)
       have hp : 0 < R z * (Sin - z) :=
         mul_pos (lt_of_le_of_ne (hRp _) (Ne.symm hn)) (sub_pos.2 (hzB.2.trans_lt hhi))
-      obtain ⟨T, hT⟩ := eventually_atTop.1 (hsz.and
-        (hlim.eventually (Ioi_mem_nhds (half_lt_self hp))))
-      have hh := MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
-        (t₀ := max T 0) (L := hi + 1) (c := R z * (Sin - z) / 2) (by positivity)
-        (fun t ht ↦ hs t ((le_max_right T 0).trans ht.le)) (by
-          intro t ht _
-          have ht0 := (le_max_right T 0).trans ht.le
-          obtain ⟨hts, htR⟩ := hT t ((le_max_left T 0).trans ht.le)
-          exact htR.le.trans (le_add_of_nonneg_left (mul_nonneg
-            (mul_nonneg (mul_nonneg hD.le (hmp _ (hsp t ht0)).le) (hb t ht0).1.le)
-            (sub_nonneg.2 hts.le))))
-      obtain ⟨t, ht', ht⟩ := (hh.and (eventually_ge_atTop (0 : ℝ))).exists
-      linarith [(hsB t ht).2]
+      refine hp.not_ge (limit_le_zero_of_le_deriv hs (fun t ht ↦ (hsB t ht).2) hlim ?_)
+      filter_upwards [hsz, eventually_ge_atTop (0 : ℝ)] with t hts ht
+      exact le_add_of_nonneg_left (mul_nonneg
+        (mul_nonneg (mul_nonneg hD.le (hmp _ (hsp t ht)).le) (hb t ht).1.le)
+        (sub_nonneg.2 hts.le))
   obtain ⟨ρ, hρ, hroot, hρmin⟩ := root_ratio hmz hl hl1
   let a := fun t ↦ B * m (s t) * (r t + ρ - (1 - l))
   have har : ∀ᶠ t in atTop, B * (m z / 2) * rlo ≤ a t := by
@@ -834,14 +813,11 @@ private lemma finite_unique {F G : (Fin 3 → ℝ) → Fin 3 → ℝ}
 private lemma localLipschitz_bound {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     {f : E → F} {x : E} {K : ℝ≥0} {U : Set E} (hU : U ∈ 𝓝 x) (hK : LipschitzOnWith K f U) :
     ∃ L ρ : ℝ, 1 ≤ L ∧ 0 < ρ ∧ ∀ y, ‖y - x‖ ≤ ρ → ‖f y - f x‖ ≤ L * ‖y - x‖ := by
-  obtain ⟨ρ, hρ, hsub⟩ := Metric.mem_nhds_iff.1 hU
-  refine ⟨max 1 (K : ℝ), ρ / 2, le_max_left _ _, half_pos hρ, fun y hy ↦ ?_⟩
-  have hmem : y ∈ Metric.ball x ρ := by
-    rw [Metric.mem_ball, dist_eq_norm]
-    linarith
-  have h := hK.dist_le_mul y (hsub hmem) x (mem_of_mem_nhds hU)
-  simp only [dist_eq_norm] at h
-  exact h.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
+  obtain ⟨ρ, hρ, hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hU
+  refine ⟨max 1 (K : ℝ), ρ, le_max_left _ _, hρ, fun y hy ↦ ?_⟩
+  have hyU : y ∈ U := hsub (by rwa [Metric.mem_closedBall, dist_eq_norm])
+  exact (hK.norm_sub_le hyU (mem_of_mem_nhds hU)).trans
+    (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
 
 private lemma young_bound {c K x y : ℝ} (hc : 0 < c) :
     2 * K * |x| * |y| ≤ c / 2 * x ^ 2 + c / 2 * (1 + (2 * K / c) ^ 2) * y ^ 2 := by
@@ -1096,34 +1072,23 @@ private lemma normalized_decay {m R : ℝ → ℝ} {B D l Sstar Sin : ℝ}
       (∀ t ≥ 0, HasDerivAt z (normalizedField m R B D l Sstar Sin (z t)) t) →
       (∀ t ≥ 0, z t 2 < Sin) → ‖z 0 - ![1, 1, Sstar]‖ < ρ →
       ∀ t ≥ 0, ‖z t - ![1, 1, Sstar]‖ ≤ C * Real.exp (-a * t) * ‖z 0 - ![1, 1, Sstar]‖ := by
-  obtain ⟨Km, Um, hmU, hmK⟩ := hm Sstar
-  obtain ⟨KR, UR, hRU, hRK⟩ := hR Sstar
-  obtain ⟨Lm, rm, hLm, hrm, hmL⟩ := localLipschitz_bound hmU hmK
-  obtain ⟨LR, rr, hLR, hrr, hRL⟩ := localLipschitz_bound hRU hRK
-  let L := max Lm LR
-  let r := min (min rm rr) (1 / (2 * L))
-  have hL : 1 ≤ L := hLm.trans (le_max_left _ _)
+  obtain ⟨K₀, U, hU, hK₀⟩ := hm.prodMk hR Sstar
+  obtain ⟨L, ρ, hL, hρ, hbound⟩ := localLipschitz_bound hU hK₀
+  let r := min ρ (1 / (2 * L))
   have hLp : 0 < L := zero_lt_one.trans_le hL
-  have hr : 0 < r := lt_min (lt_min hrm hrr) (by positivity)
+  have hr : 0 < r := lt_min hρ (by positivity)
   have hrmax : r ≤ 1 / 2 := by
     apply (min_le_right _ _).trans
     apply one_div_le_one_div_of_le (by norm_num)
     linarith only [hL]
   have hrL : L * r ≤ 1 / 2 := by
     have h := (le_div_iff₀ (show 0 < 2 * L by positivity)).1
-      (min_le_right (min rm rr) (1 / (2 * L)))
+      (min_le_right ρ (1 / (2 * L)))
     linarith only [h]
   have hmR (s : ℝ) (hs : |s - Sstar| ≤ r) :
       |m s - 1| ≤ L * |s - Sstar| ∧ |R s| ≤ L * |s - Sstar| := by
-    have hrm' : r ≤ rm := (min_le_left _ _).trans (min_le_left rm rr)
-    have hrr' : r ≤ rr := (min_le_left _ _).trans (min_le_right rm rr)
-    have hms := hmL s (by simpa only [Real.norm_eq_abs] using hs.trans hrm')
-    have hRs := hRL s (by simpa only [Real.norm_eq_abs] using hs.trans hrr')
-    rw [hm₁] at hms
-    rw [hR0 Sstar le_rfl, sub_zero] at hRs
-    simp only [Real.norm_eq_abs] at hms hRs
-    exact ⟨hms.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (abs_nonneg _)),
-      hRs.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (abs_nonneg _))⟩
+    have h := hbound s (by rw [Real.norm_eq_abs]; exact hs.trans (min_le_left _ _))
+    simpa [Prod.norm_def, Real.norm_eq_abs, hm₁, hR0 Sstar le_rfl] using h
   let c := min B D / 4
   let K := 1 + 4 * B + 2 * ((B - D) + 1) * L + B * l * L
   -- Assign larger weights to the ratio and substrate to absorb their forcing terms.
@@ -1137,6 +1102,14 @@ private lemma normalized_decay {m R : ℝ → ℝ} {B D l Sstar Sin : ℝ}
     (by dsimp only [K]; linarith only [hKp, hlp])
     (by dsimp only [K]; linarith only [hB, hlp])
     (by dsimp only [K]; linarith only [hB, hKp]) rfl
+
+/-- For real `C > 0`, `a ≥ 0`, `t ≥ 0` and `0 ≤ x < r / C`, one has `C exp(-a t) x < r`. -/
+private lemma decay_lt_of_lt_div {C a t x r : ℝ} (hC : 0 < C) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hx : 0 ≤ x) (hr : x < r / C) : C * Real.exp (-a * t) * x < r := by
+  have he := Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 ha) ht)
+  refine (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC.le he) hx).trans_lt ?_
+  rw [mul_comm]
+  exact (lt_div_iff₀ hC).1 hr
 
 set_option maxHeartbeats 2500000 in
 -- The proof combines the moment calculation with the ODE estimates in physical coordinates.
@@ -1349,10 +1322,8 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
         Real.rpow |μp (min s Sstar) - μp Sstar| (1 + α) = 0 at hz
       rw [min_eq_left hs.le] at hz
       exact (mul_eq_zero.mp hz).resolve_left hcoeff.ne'
-    have he : μp s = μp Sstar := by
-      by_contra hn
-      have hp : 0 < |μp s - μp Sstar| := abs_pos.mpr (sub_ne_zero.mpr hn)
-      exact (Real.rpow_pos_of_pos hp _).ne' h₀
+    have he : μp s = μp Sstar :=
+      sub_eq_zero.mp (abs_eq_zero.mp ((Real.rpow_eq_zero (abs_nonneg _) hpow).mp h₀))
     change μp s / μ Sstar = 1
     rw [he]
     exact hm1
@@ -1386,6 +1357,7 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
       rw [hDe, hSbalance, sub_self]
   have hsolve (x₀ : Fin 3 → ℝ) (hx₀ : x₀ ∈ stateSpace Sin) :
       ∃ z : ℝ → Fin 3 → ℝ, z 0 = coordinates Xstar Ystar x₀ ∧
+        x₀ = physical Xstar Ystar (z 0) ∧
         (∀ t ≥ 0, HasDerivAt z (normalizedField m R B Dstar lam Sstar Sin (z t)) t) ∧
         (∀ t ≥ 0, physical Xstar Ystar (z t) ∈ stateSpace Sin) ∧
         (∀ t ≥ 0, HasDerivAt (fun t ↦ physical Xstar Ystar (z t))
@@ -1403,7 +1375,8 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
       exact ⟨mul_pos hXstar hu, mul_pos (mul_pos hYstar hu) (hrlo.trans_le hr.1),
         (lt_min hz₀.2.2.1 hSstar).trans_le hs.1,
         hs.2.trans_lt (max_lt hz₀.2.2.2 hSstarSin)⟩
-    refine ⟨z, hz, hd, hzΩ, ?_, ?_⟩
+    refine ⟨z, hz, ?_, hd, hzΩ, ?_, ?_⟩
+    · rw [hz, physical_coordinates hXstar.ne' hYstar.ne' hx₀.1.ne']
     · intro t ht
       have hs := (hzΩ t ht).2.2.1
       change 0 < z t 2 at hs
@@ -1417,15 +1390,10 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
       · simpa only [hz] using hbox
       · rw [hz]
         exact hz₀.2.2
-  have hcphys : Continuous (physical Xstar Ystar) := by
-    apply continuous_pi
+  have hph : ContDiff ℝ 1 (physical Xstar Ystar) := by
+    rw [contDiff_pi]
     intro i
-    fin_cases i
-    · change Continuous (fun z : Fin 3 → ℝ ↦ Xstar * z 0)
-      fun_prop
-    · change Continuous (fun z : Fin 3 → ℝ ↦ Ystar * z 0 * z 1)
-      fun_prop
-    · exact continuous_apply _
+    fin_cases i <;> simp only [physical, Fin.reduceFinMk, Matrix.cons_val] <;> fun_prop
   have hephys : physical Xstar Ystar ![1, 1, Sstar] = e := by
     ext i
     fin_cases i <;> simp [physical, e]
@@ -1461,16 +1429,6 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
         fun_prop (disch := assumption)
       · change ContDiffAt ℝ 1 (fun x : Fin 3 → ℝ ↦ x 2) e
         fun_prop
-    have hph : ContDiff ℝ 1 (physical Xstar Ystar) := by
-      rw [contDiff_pi]
-      intro i
-      fin_cases i
-      · change ContDiff ℝ 1 (fun z : Fin 3 → ℝ ↦ Xstar * z 0)
-        fun_prop
-      · change ContDiff ℝ 1 (fun z : Fin 3 → ℝ ↦ Ystar * z 0 * z 1)
-        fun_prop
-      · change ContDiff ℝ 1 (fun z : Fin 3 → ℝ ↦ z 2)
-        fun_prop
     obtain ⟨Kc, Uc, hUc, hKc⟩ := hco.exists_lipschitzOnWith
     obtain ⟨Kp, Up, hUp, hKp⟩ := (hph.contDiffAt (x := E)).exists_lipschitzOnWith
     obtain ⟨Lc, rc, hLc, hrc, hLcB⟩ := localLipschitz_bound hUc hKc
@@ -1485,26 +1443,15 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
     refine ⟨Lp * C * Lc, rate, r, by positivity, hrate,
       lt_min hrc (div_pos hd hLcp), ?_⟩
     intro T _ x hx hxΩ hxsmall t ht
-    obtain ⟨z, hz, hzd, hzΩ, hphys, -⟩ := hsolve (x 0) hxΩ
-    have hxy : x 0 = physical Xstar Ystar (z 0) := by
-      rw [hz, physical_coordinates hXstar.ne' hYstar.ne' hxΩ.1.ne']
+    obtain ⟨z, hz, hxy, hzd, hzΩ, hphys, -⟩ := hsolve (x 0) hxΩ
     have hi := hLcB (x 0) (hxsmall.le.trans (min_le_left _ _))
     rw [← hz, hce] at hi
     have h0 : ‖z 0 - E‖ < d := hi.trans_lt
       (by rw [mul_comm]; exact (lt_div_iff₀ hLcp).1 (hxsmall.trans_le (min_le_right _ _)))
     have hzt : ‖z t - E‖ ≤ C * Real.exp (-rate * t) * ‖z 0 - E‖ :=
       hdec z hzd (fun s hs ↦ (hzΩ s hs).2.2.2) (h0.trans_le (min_le_left _ _)) t ht.1
-    have hexp : Real.exp (-rate * t) ≤ 1 := Real.exp_le_one_iff.2
-      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hrate.le) ht.1)
-    have hztp : ‖z t - E‖ ≤ rp := by
-      calc
-        _ ≤ C * Real.exp (-rate * t) * ‖z 0 - E‖ := hzt
-        _ ≤ C * (rp / C) := by
-          have h := h0.le.trans (min_le_right ρ (rp / C))
-          calc
-            _ ≤ C * 1 * (rp / C) := by gcongr
-            _ = _ := by rw [mul_one]
-        _ = _ := mul_div_cancel₀ _ hC.ne'
+    have hztp : ‖z t - E‖ ≤ rp := hzt.trans (decay_lt_of_lt_div hC hrate.le ht.1
+      (norm_nonneg _) (h0.trans_le (min_le_right _ _))).le
     rw [hcompare hx hphys hzΩ hxy ht]
     calc
       _ ≤ Lp * ‖z t - E‖ := by
@@ -1544,29 +1491,17 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
         (feedback μ Dstar Xstar Sstar δ α) (stateSpace Sin) := by
       intro x hx
       simp only [feedback, μp, max_eq_right hSstar.le, max_eq_right hx.2.2.1.le]
-    have hlip := (locallyLipschitz_feedback (Dstar := Dstar) (Xstar := Xstar)
-      (Sstar := Sstar) (δ := δ) hμpl hαnonneg).locallyLipschitzOn (s := stateSpace Sin)
-    intro x hx
-    obtain ⟨K, U, hU, hK⟩ := hlip hx
-    refine ⟨K, U ∩ stateSpace Sin, inter_mem hU self_mem_nhdsWithin, ?_⟩
-    intro y hy z hz
-    rw [← heq hy.2, ← heq hz.2]
-    exact hK hy.1 hz.1
+    rw [locallyLipschitzOn_iff_restrict, ← domRestrict_eq_domRestrict_iff.mpr heq]
+    exact (locallyLipschitz_feedback hμpl hαnonneg).locallyLipschitzOn.restrict
   · intro x₀ hx₀
-    obtain ⟨z, hz, -, hzΩ, hd, -⟩ := hsolve x₀ hx₀
-    let y := fun t ↦ physical Xstar Ystar (z t)
-    have hy0 : y 0 = x₀ := by
-      change physical Xstar Ystar (z 0) = x₀
-      rw [hz]
-      exact physical_coordinates hXstar.ne' hYstar.ne' hx₀.1.ne'
-    refine ⟨y, hy0, fun t ht ↦ (hd t ht).hasDerivWithinAt, hzΩ, ?_⟩
+    obtain ⟨z, -, hxy, -, hzΩ, hd, -⟩ := hsolve x₀ hx₀
+    refine ⟨fun t ↦ physical Xstar Ystar (z t), hxy.symm,
+      fun t ht ↦ (hd t ht).hasDerivWithinAt, hzΩ, ?_⟩
     intro x hx0 hx t ht
     exact hcompare (fun t hs ↦ (hx t hs.1).mono Icc_subset_Ici_self) hd hzΩ
-      (hx0.trans hy0.symm) ⟨ht, le_rfl⟩
+      (hx0.trans hxy) ⟨ht, le_rfl⟩
   · intro T _ x hx hx0 t ht
-    obtain ⟨z, hz, -, hzΩ, hd, -⟩ := hsolve (x 0) hx0
-    have hxy : x 0 = physical Xstar Ystar (z 0) := by
-      rw [hz, physical_coordinates hXstar.ne' hYstar.ne' hx0.1.ne']
+    obtain ⟨z, -, hxy, -, hzΩ, hd, -⟩ := hsolve (x 0) hx0
     rw [hcompare hx hd hzΩ hxy ht]
     exact hzΩ t ht.1
   · intro ε hε
@@ -1574,21 +1509,13 @@ public theorem global_feedback_stabilization (μ β k q : ℝ → ℝ)
     refine ⟨min r (ε / C), lt_min hr (div_pos hε hC), ?_⟩
     intro T hT x hx hx0 hsmall t ht
     have hh := hd T hT x hx hx0 (hsmall.trans_le (min_le_left _ _)) t ht
-    have he := Real.exp_le_one_iff.2
-      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hrate.le) ht.1)
-    have hmul := mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left he hC.le) (norm_nonneg (x 0 - e))
-    rw [mul_one] at hmul
-    exact hh.trans_lt (hmul.trans_lt (by
-      rw [mul_comm]
-      exact (lt_div_iff₀ hC).1 (hsmall.trans_le (min_le_right _ _))))
+    exact hh.trans_lt (decay_lt_of_lt_div hC hrate.le ht.1 (norm_nonneg _)
+      (hsmall.trans_le (min_le_right _ _)))
   · intro x hx hx0
-    obtain ⟨z, hz, -, hzΩ, hd, htend⟩ := hsolve (x 0) hx0
-    have hxy : x 0 = physical Xstar Ystar (z 0) := by
-      rw [hz, physical_coordinates hXstar.ne' hYstar.ne' hx0.1.ne']
+    obtain ⟨z, -, hxy, -, hzΩ, hd, htend⟩ := hsolve (x 0) hx0
     have ht : Tendsto (fun t ↦ physical Xstar Ystar (z t)) atTop (𝓝 e) := by
       rw [← hephys]
-      exact hcphys.continuousAt.tendsto.comp htend
+      exact hph.continuous.continuousAt.tendsto.comp htend
     apply ht.congr'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     exact (hcompare (fun t hs ↦ (hx t hs.1).mono Icc_subset_Ici_self) hd hzΩ hxy
