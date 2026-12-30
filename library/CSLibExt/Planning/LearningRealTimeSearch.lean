@@ -108,94 +108,55 @@ private theorem iterate_pred_apply {α : Type*} (f : α → α) {k : ℕ} (hk : 
   obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
   rfl
 
-private theorem avoidsGoal_one {n : ℕ} {away : Bool} {st : ℕ × (ℕ → ℕ)} (h : st.1 ≠ 0) :
-    AvoidsGoal n away 1 st := by
-  intro m hm
-  obtain rfl : m = 0 := by omega
-  exact h
-
 /-! ### Single steps -/
 
 section Steps
 
 variable {s w : ℕ} {away : Bool}
 
--- A step to the right.
-private theorem step_go {n x : ℕ} {h : ℕ → ℕ} (hx : x ≠ 0) (hxn : x < n)
-    (hc : h (x + 1) < h (x - 1) ∨ (h (x + 1) = h (x - 1) ∧ away = true)) :
-    corridorStep n away (x, h) = (x + 1, Function.update h x (h (x + 1) + 1)) := by
+-- A step to the right at `0 < x < n`, where the guard `hc` holds: `h'` is `h` with the new value
+-- at `x`.
+private theorem step_go {n x : ℕ} {h h' : ℕ → ℕ} (hx : x ≠ 0) (hxn : x < n)
+    (hc : h (x + 1) < h (x - 1) ∨ (h (x + 1) = h (x - 1) ∧ away = true))
+    (hh : ∀ y, h' y = if y = x then h (x + 1) + 1 else h y) :
+    corridorStep n away (x, h) = (x + 1, h') := by
+  obtain rfl : h' = _ := funext fun y => (hh y).trans (Function.update_apply h x _ y).symm
   simp only [corridorStep, hx, hxn, hc, ↓reduceIte]
 
--- A step to the left from a state before the end.
-private theorem step_back {n x : ℕ} {h : ℕ → ℕ} (hx : x ≠ 0) (hxn : x < n)
-    (hc : ¬ (h (x + 1) < h (x - 1) ∨ (h (x + 1) = h (x - 1) ∧ away = true))) :
-    corridorStep n away (x, h) = (x - 1, Function.update h x (h (x - 1) + 1)) := by
-  simp only [corridorStep, hx, hxn, hc, ↓reduceIte]
-
--- A step to the left from the end.
-private theorem step_last {n x : ℕ} {h : ℕ → ℕ} (hx : x ≠ 0) (hxn : ¬ x < n) :
-    corridorStep n away (x, h) = (x - 1, Function.update h x (h (x - 1) + 1)) := by
-  simp only [corridorStep, hx, hxn, ↓reduceIte]
+-- A step to the left at `x ≠ 0`, where the guard fails if `x < n`: `h'` is `h` with the new value
+-- at `x`.
+private theorem step_back {n x : ℕ} {h h' : ℕ → ℕ} (hx : x ≠ 0)
+    (hc : x < n → ¬ (h (x + 1) < h (x - 1) ∨ (h (x + 1) = h (x - 1) ∧ away = true)))
+    (hh : ∀ y, h' y = if y = x then h (x - 1) + 1 else h y) :
+    corridorStep n away (x, h) = (x - 1, h') := by
+  obtain rfl : h' = _ := funext fun y => (hh y).trans (Function.update_apply h x _ y).symm
+  by_cases hxn : x < n
+  · simp only [corridorStep, hx, hxn, hc hxn, ↓reduceIte]
+  · simp only [corridorStep, hx, hxn, ↓reduceIte]
 
 -- The first step of a trip into the dead end.
 private theorem step_tripStart (hs : 1 ≤ s) (hw : 1 ≤ w) (j : ℕ)
     (hgo : 2 * j + 1 < s ∨ (2 * j + 1 = s ∧ away = true)) :
     corridorStep (s + w) away (s, tripPat s (s + w) j) =
       (s + 1, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) s) := by
-  have hl : tripPat s (s + w) j (s - 1) = s - 1 := by
-    simp only [tripPat, pat]
-    split_ifs <;> omega
-  have hr : tripPat s (s + w) j (s + 1) = 2 * j := by
-    simp only [tripPat, pat]
-    split_ifs <;> omega
-  have hcond : tripPat s (s + w) j (s + 1) < tripPat s (s + w) j (s - 1) ∨
-      (tripPat s (s + w) j (s + 1) = tripPat s (s + w) j (s - 1) ∧ away = true) := by
-    rw [hl, hr]
-    rcases hgo with h | ⟨h, ha⟩
-    · exact Or.inl (by omega)
-    · exact Or.inr ⟨by omega, ha⟩
-  rw [step_go (by omega) (by omega) hcond, hr]
-  congr 1
-  funext y
-  simp only [Function.update, pat, tripPat, startValue, eq_rec_constant, dite_eq_ite]
-  split_ifs <;> omega
+  refine step_go (by omega) (by omega) (hgo.imp (fun h => ?_) fun h => ⟨?_, h.2⟩) fun y => ?_ <;>
+    simp only [pat, tripPat, startValue] <;> split_ifs <;> omega
 
 -- A step to the right inside the dead end.
 private theorem step_right (hs : 1 ≤ s) (j k : ℕ) (hi : 1 ≤ k) (hin : s + k < s + w) :
     corridorStep (s + w) away
         (s + k, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1)) =
       (s + k + 1, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k)) := by
-  have hl : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k - 1) = 2 * j + 1 := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hr : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k + 1) = 2 * j := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hcond : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k + 1) <
-      pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k - 1) ∨
-      (pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k + 1) =
-        pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + k - 1) (s + k - 1) ∧ away = true) := by
-    rw [hl, hr]
-    left
-    omega
-  rw [step_go (by omega) hin hcond, hr]
-  congr 1
-  funext y
-  simp only [Function.update, pat, eq_rec_constant, dite_eq_ite]
-  split_ifs <;> omega
+  refine step_go (by omega) hin (Or.inl ?_) fun y => ?_ <;>
+    simp only [pat] <;> split_ifs <;> omega
 
 -- The step at the end of the dead end.
 private theorem step_end (hs : 1 ≤ s) (hw : 1 ≤ w) (j : ℕ) :
     corridorStep (s + w) away
         (s + w, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + w - 1)) =
       (s + w - 1, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + w - 1)) := by
-  have hl : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j) (s + w - 1) (s + w - 1) = 2 * j + 1 := by
-    simp only [pat]
-    split_ifs <;> omega
-  rw [step_last (by omega) (lt_irrefl _), hl]
-  congr 1
-  funext y
-  simp only [Function.update, pat, eq_rec_constant, dite_eq_ite]
+  refine step_back (by omega) (fun h => absurd h (lt_irrefl _)) fun y => ?_
+  simp only [pat]
   split_ifs <;> omega
 
 -- A step to the left inside the dead end.
@@ -203,72 +164,24 @@ private theorem step_left (hs : 1 ≤ s) (j k : ℕ) (hi : 1 ≤ k) (hin : s + k
     corridorStep (s + w) away
         (s + k, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k)) =
       (s + k - 1, pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k - 1)) := by
-  have hl : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k - 1) = 2 * j + 1 := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hr : pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k + 1) = 2 * j + 2 := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hcond : ¬ (pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k + 1) <
-      pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k - 1) ∨
-      (pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k + 1) =
-        pat s (s + w) (2 * j + 1) (2 * j + 1) (2 * j + 2) (s + k) (s + k - 1) ∧
-          away = true)) := by
-    rw [hl, hr]
-    omega
-  rw [step_back (by omega) hin hcond, hl]
-  congr 1
-  funext y
-  simp only [Function.update, pat, eq_rec_constant, dite_eq_ite]
-  split_ifs <;> omega
+  refine step_back (by omega) (fun _ => ?_) fun y => ?_ <;>
+    simp only [pat] <;> split_ifs <;> omega
 
 -- The step that leaves the start toward the goal.
 private theorem step_exit (hs : 1 ≤ s) (j : ℕ)
     (hstop : s < s + w → ¬ (2 * j + 1 < s ∨ (2 * j + 1 = s ∧ away = true))) :
     corridorStep (s + w) away (s, tripPat s (s + w) j) =
       (s - 1, pat s (s + w) s (2 * j) (2 * j) s) := by
-  have hl : tripPat s (s + w) j (s - 1) = s - 1 := by
-    simp only [tripPat, pat]
-    split_ifs <;> omega
-  have hupd : Function.update (tripPat s (s + w) j) s (s - 1 + 1) =
-      pat s (s + w) s (2 * j) (2 * j) s := by
-    funext y
-    simp only [Function.update, pat, tripPat, startValue, eq_rec_constant, dite_eq_ite]
-    split_ifs <;> omega
-  by_cases hsn : s < s + w
-  · have hr : tripPat s (s + w) j (s + 1) = 2 * j := by
-      simp only [tripPat, pat]
-      split_ifs <;> omega
-    have hcond : ¬ (tripPat s (s + w) j (s + 1) < tripPat s (s + w) j (s - 1) ∨
-        (tripPat s (s + w) j (s + 1) = tripPat s (s + w) j (s - 1) ∧ away = true)) := by
-      rw [hl, hr]
-      rintro (h | ⟨h, ha⟩)
-      · exact hstop hsn (Or.inl (by omega))
-      · exact hstop hsn (Or.inr ⟨by omega, ha⟩)
-    rw [step_back (by omega) hsn hcond, hl, hupd]
-  · rw [step_last (by omega) hsn, hl, hupd]
+  refine step_back (by omega)
+    (fun h => mt (Or.imp (fun h => ?_) fun h => ⟨?_, h.2⟩) (hstop h)) fun y => ?_ <;>
+    simp only [pat, tripPat, startValue] at * <;> split_ifs at * <;> omega
 
 -- A step on the way from the start to the goal.
 private theorem step_home (j x : ℕ) (hx : 1 ≤ x) (hxs : x < s) :
     corridorStep (s + w) away (x, pat s (s + w) s (2 * j) (2 * j) s) =
       (x - 1, pat s (s + w) s (2 * j) (2 * j) s) := by
-  have hl : pat s (s + w) s (2 * j) (2 * j) s (x - 1) = x - 1 := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hr : x - 1 < pat s (s + w) s (2 * j) (2 * j) s (x + 1) := by
-    simp only [pat]
-    split_ifs <;> omega
-  have hcond : ¬ (pat s (s + w) s (2 * j) (2 * j) s (x + 1) <
-      pat s (s + w) s (2 * j) (2 * j) s (x - 1) ∨
-      (pat s (s + w) s (2 * j) (2 * j) s (x + 1) = pat s (s + w) s (2 * j) (2 * j) s (x - 1) ∧
-        away = true)) := by
-    rw [hl]
-    omega
-  rw [step_back (by omega) (by omega) hcond, hl]
-  congr 1
-  funext y
-  simp only [Function.update, pat, eq_rec_constant, dite_eq_ite]
-  split_ifs <;> omega
+  refine step_back (by omega) (fun _ => ?_) fun y => ?_ <;>
+    simp only [pat] <;> split_ifs <;> omega
 
 end Steps
 
@@ -419,50 +332,27 @@ private theorem run_eq (s w : ℕ) (away : Bool) (J : ℕ)
     simp only [tripPat, pat, startValue]
     split_ifs <;> omega
   -- the trips, then the walk home
-  have hhome : ∀ st, st = (s, tripPat s (s + w) J) →
-      (corridorStep (s + w) away)^[s] st = (0, pat s (s + w) s (2 * J) (2 * J) s) ∧
-        AvoidsGoal (s + w) away s st := by
-    rintro st rfl
-    have hex := step_exit (away := away) (w := w) hs J hstop
-    have hh := iterate_home (away := away) (s := s) (w := w) J (s - 1) (by omega)
-    rw [show s - 1 - (s - 1) = 0 by omega] at hh
-    refine ⟨?_, ?_⟩
-    · rw [iterate_pred_apply _ (by omega : s ≠ 0), hex, hh]
-    · intro m hm
-      by_cases hm0 : m = 0
-      · subst hm0
-        simp only [Function.iterate_zero, id_eq]
-        omega
-      · rw [iterate_pred_apply _ hm0, hex,
-          iterate_home (away := away) (s := s) (w := w) J (m - 1) (by omega)]
-        simp only
-        omega
+  have hhome : ∀ j, (s < s + w → ¬ (2 * j + 1 < s ∨ (2 * j + 1 = s ∧ away = true))) →
+      (corridorStep (s + w) away)^[s] (s, tripPat s (s + w) j) =
+          (0, pat s (s + w) s (2 * j) (2 * j) s) ∧
+        AvoidsGoal (s + w) away s (s, tripPat s (s + w) j) := by
+    intro j hj
+    have hex := step_exit (away := away) (w := w) hs j hj
+    refine ⟨?_, fun m hm => ?_⟩
+    · rw [iterate_pred_apply _ hs.ne', hex, iterate_home j (s - 1) (by omega), Nat.sub_self]
+    · rcases m with _ | m
+      · exact hs.ne'
+      · rw [Function.iterate_succ_apply, hex, iterate_home j m hm.le]
+        exact (by omega : s - 1 - m ≠ 0)
   rcases Nat.eq_zero_or_pos w with rfl | hw
-  · simp only [Nat.mul_zero, Nat.zero_mul, Nat.add_zero] at hhome ⊢
-    -- with no dead end the start is the end of the corridor and the run goes home at once
-    have hex := step_exit (away := away) (w := 0) hs 0 (fun h => absurd h (by omega))
-    have hh := iterate_home (away := away) (s := s) (w := 0) 0 (s - 1) (by omega)
-    rw [show s - 1 - (s - 1) = 0 by omega] at hh
-    have hfin0 : pat s (s + 0) s (2 * 0) (2 * 0) s =
-        fun x => if x ≤ s then x else if x ≤ s + 0 then 2 * J else 0 := by
-      funext y
-      simp only [pat]
-      split_ifs <;> omega
-    simp only [Nat.add_zero] at hex hh hfin0
-    refine ⟨?_, ?_⟩
-    · rw [iterate_pred_apply _ (by omega : s ≠ 0), hex, hh, hfin0]
-    · intro m hm
-      by_cases hm0 : m = 0
-      · subst hm0
-        simp only [Function.iterate_zero, id_eq]
-        omega
-      · have hm' := iterate_home (away := away) (s := s) (w := 0) 0 (m - 1) (by omega)
-        simp only [Nat.add_zero] at hm'
-        rw [iterate_pred_apply _ hm0, hex, hm']
-        simp only
-        omega
+  · -- with no dead end the start is the end of the corridor and the run goes home at once
+    obtain ⟨hh, hha⟩ := hhome 0 fun h => absurd h (lt_irrefl _)
+    rw [Nat.mul_zero, Nat.zero_mul, ← hfin]
+    refine ⟨hh.trans (Prod.ext rfl (funext fun y => ?_)), hha⟩
+    simp only [pat]
+    split_ifs <;> omega
   · obtain ⟨he, ha⟩ := iterate_trips (away := away) hs hw J hgo
-    obtain ⟨hh, hha⟩ := hhome _ rfl
+    obtain ⟨hh, hha⟩ := hhome J hstop
     refine ⟨?_, ?_⟩
     · rw [Function.iterate_add_apply, he, hh, hfin]
     · rw [show s + 2 * w * J = 2 * w * J + s by ring]
