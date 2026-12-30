@@ -45,11 +45,17 @@ noncomputable def snpCorrelation (M : ℕ) (x y : Fin M → ℝ) : ℝ :=
 
 /-- Genotype standard deviations, heritabilities, and the two correlations. -/
 structure GeneticCorrelations (M : ℕ) where
+  /-- The genotype standard deviation `σ₁ i` of each SNP `i` in population 1. -/
   sigma₁ : Fin M → ℝ
+  /-- The genotype standard deviation `σ₂ i` of each SNP `i` in population 2. -/
   sigma₂ : Fin M → ℝ
+  /-- The heritability `h₁²` in population 1. -/
   heritability₁ : ℝ
+  /-- The heritability `h₂²` in population 2. -/
   heritability₂ : ℝ
+  /-- The genetic-effect correlation. -/
   rhoGE : ℝ
+  /-- The genetic-impact correlation. -/
   rhoGI : ℝ
 
 /-- **Genetic-effect and genetic-impact correlation.** For the same `M` SNPs in two
