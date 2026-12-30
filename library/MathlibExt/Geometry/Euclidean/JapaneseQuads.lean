@@ -114,21 +114,29 @@ private lemma inner_ne_zero_of_not_collinear
     rwa [vsub_vadd] at hv
   exact hTri (collinear_insert_of_mem_affineSpan_pair hmem)
 
+/-- For distinct plane points $A,B$ with both $ABC$ and $DAB$ noncollinear, there is a
+unit normal to $AB$ giving $C$ positive and $D$ nonzero signed distance from the line. -/
+private lemma exists_normal_toward (A B C D : EuclideanSpace ℝ (Fin 2)) (hAB : A ≠ B)
+    (hABC : AffineIndependent ℝ ![A, B, C]) (hDAB : AffineIndependent ℝ ![D, A, B]) :
+    ∃ n : EuclideanSpace ℝ (Fin 2), ‖n‖ = 1 ∧ inner (𝕜 := ℝ) (B -ᵥ A) n = 0 ∧
+      0 < inner (𝕜 := ℝ) (C -ᵥ A) n ∧ inner (𝕜 := ℝ) (D -ᵥ A) n ≠ 0 := by
+  obtain ⟨n, hn, hp⟩ := exists_unit_perp (B -ᵥ A) (vsub_ne_zero.mpr hAB.symm)
+  have hc := inner_ne_zero_of_not_collinear C A B
+    (affineIndependent_iff_not_collinear_set.mp hABC.comm_right.comm_left) hAB n hn hp
+  have hd := inner_ne_zero_of_not_collinear D A B
+    (affineIndependent_iff_not_collinear_set.mp hDAB) hAB n hn hp
+  rcases lt_or_gt_of_ne hc with hneg | hpos
+  · refine ⟨-n, by rw [norm_neg, hn], by rw [inner_neg_right, hp, neg_zero], ?_, ?_⟩
+    · rwa [inner_neg_right, neg_pos]
+    · rwa [inner_neg_right, neg_ne_zero]
+  · exact ⟨n, hn, hp, hpos, hd⟩
+
 /-- Closed half-space defined by a point and normal is convex. -/
 private lemma convex_halfspace (Q : EuclideanSpace ℝ (Fin 2))
     (n : EuclideanSpace ℝ (Fin 2)) :
     Convex ℝ {p : EuclideanSpace ℝ (Fin 2) | 0 ≤ inner (𝕜 := ℝ) (p -ᵥ Q) n} := by
-  intro a ha b hb t1 t2 ht1 ht2 hsum
-  simp only [Set.mem_ofPred_eq] at ha hb ⊢
-  have hQ' : t1 • Q + t2 • Q = Q := by
-    rw [← add_smul, hsum, one_smul]
-  have hv : (t1 • a + t2 • b) -ᵥ Q = t1 • (a -ᵥ Q) + t2 • (b -ᵥ Q) := by
-    rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub]
-    calc (t1 • a + t2 • b) - Q
-        = (t1 • a + t2 • b) - (t1 • Q + t2 • Q) := by rw [hQ']
-      _ = t1 • (a - Q) + t2 • (b - Q) := by module
-  rw [hv, inner_add_left, inner_smul_left, inner_smul_left]
-  exact add_nonneg (mul_nonneg ht1 ha) (mul_nonneg ht2 hb)
+  simp only [vsub_eq_sub, inner_sub_left, sub_nonneg]
+  exact convex_halfSpace_ge ((innerₗ _).flip n).isLinear _
 
 /-- Triangle lies in the closed half-space of a sideline containing it. -/
 private lemma hull_subset_halfspace
@@ -151,16 +159,9 @@ private lemma hull_subset_halfspace
 private lemma vsub_of_mem_segment
     (Q R x : EuclideanSpace ℝ (Fin 2)) (h : x ∈ segment ℝ Q R) :
     ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ x -ᵥ Q = t • (R -ᵥ Q) := by
-  obtain ⟨a, b, ha, hb, hab, hx⟩ := h
-  refine ⟨b, hb, ?_, ?_⟩
-  · have ha' : a = 1 - b := by linarith
-    have h1b : 0 ≤ 1 - b := by rw [← ha']; exact ha
-    linarith
-  · rw [← hx, vsub_eq_sub, vsub_eq_sub]
-    have h1 : (a + b) • Q = Q := by rw [hab, one_smul]
-    calc a • Q + b • R - Q
-        = a • Q + b • R - (a + b) • Q := by congr 1; exact h1.symm
-      _ = b • (R - Q) := by rw [add_smul]; module
+  rw [segment_eq_image_lineMap] at h
+  obtain ⟨t, ⟨ht0, ht1⟩, rfl⟩ := h
+  exact ⟨t, ht0, ht1, AffineMap.lineMap_vsub_left Q R t⟩
 
 /-- Incircle center is at signed distance `r` from each sideline. -/
 private lemma inner_eq_radius_of_incircle
@@ -285,14 +286,8 @@ private lemma same_side_BC
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ B) n0 ≠ 0)
     (hd0 : inner (𝕜 := ℝ) (D -ᵥ B) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (A -ᵥ B) n0 * inner (𝕜 := ℝ) (D -ᵥ B) n0 := by
-  obtain ⟨t, -, ht1, -, hQC, hQt⟩ := inner_vsub_of_mem_segment A C Q B n0 hQAC
-  obtain ⟨s, hs0, -, hQB, -, hQs⟩ := inner_vsub_of_mem_segment B D Q B n0 hQBD
-  rw [hperp0] at hQt
-  rw [vsub_self, inner_zero_left] at hQs
-  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 hd0 (sub_nonneg.mpr ht1) hs0 (by linarith)
-    with hpos | ⟨ht, hs⟩
-  · exact hpos
-  · exact absurd ((hQB hs).symm.trans (hQC (by linarith))) hBC
+  rw [mul_comm]
+  exact same_side_AB B C D A Q hBC hQBD (by rwa [segment_symm]) n0 hperp0 hd0 ha0
 
 /-- Edge CD: A and B lie strictly on the same side of line CD. -/
 private lemma same_side_CD
@@ -304,14 +299,8 @@ private lemma same_side_CD
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ C) n0 ≠ 0)
     (hb0 : inner (𝕜 := ℝ) (B -ᵥ C) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (A -ᵥ C) n0 * inner (𝕜 := ℝ) (B -ᵥ C) n0 := by
-  obtain ⟨t, -, ht1, -, hQC, hQt⟩ := inner_vsub_of_mem_segment A C Q C n0 hQAC
-  obtain ⟨s, -, hs1, -, hQD, hQs⟩ := inner_vsub_of_mem_segment B D Q C n0 hQBD
-  rw [vsub_self, inner_zero_left] at hQt
-  rw [hperp0] at hQs
-  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 hb0 (sub_nonneg.mpr ht1) (sub_nonneg.mpr hs1)
-    (by linarith) with hpos | ⟨ht, hs⟩
-  · exact hpos
-  · exact absurd ((hQC (by linarith)).symm.trans (hQD (by linarith))) hCD
+  exact same_side_AB C D A B Q hCD (by rwa [segment_symm]) (by rwa [segment_symm])
+    n0 hperp0 ha0 hb0
 
 /-- Edge DA: B and C lie strictly on the same side of line DA. -/
 private lemma same_side_DA
@@ -323,14 +312,8 @@ private lemma same_side_DA
     (hb0 : inner (𝕜 := ℝ) (B -ᵥ A) n0 ≠ 0)
     (hc0 : inner (𝕜 := ℝ) (C -ᵥ A) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (B -ᵥ A) n0 * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-  obtain ⟨t, ht0, -, hQA, -, hQt⟩ := inner_vsub_of_mem_segment A C Q A n0 hQAC
-  obtain ⟨s, -, hs1, -, hQD, hQs⟩ := inner_vsub_of_mem_segment B D Q A n0 hQBD
-  rw [vsub_self, inner_zero_left] at hQt
-  rw [hperp0] at hQs
-  rcases mul_pos_or_eq_zero_of_mul_eq_mul hb0 hc0 (sub_nonneg.mpr hs1) ht0 (by linarith)
-    with hpos | ⟨hs, ht⟩
-  · exact hpos
-  · exact absurd ((hQD (by linarith)).symm.trans (hQA ht)) hDA
+  rw [mul_comm]
+  exact same_side_AB A D C B Q hDA.symm hQAC (by rwa [segment_symm]) n0 hperp0 hc0 hb0
 
 /-- Diagonal AC: B and D lie strictly on opposite sides of line AC. -/
 private lemma opp_side_AC
@@ -358,13 +341,7 @@ private lemma opp_side_BD
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ B) n0 ≠ 0)
     (hc0 : inner (𝕜 := ℝ) (C -ᵥ B) n0 ≠ 0) :
     inner (𝕜 := ℝ) (A -ᵥ B) n0 * inner (𝕜 := ℝ) (C -ᵥ B) n0 < 0 := by
-  obtain ⟨t, ht0, ht1, -, -, hQt⟩ := inner_vsub_of_mem_segment A C Q B n0 hQAC
-  obtain ⟨s, -, -, -, -, hQs⟩ := inner_vsub_of_mem_segment B D Q B n0 hQBD
-  rw [vsub_self, inner_zero_left, hperp0] at hQs
-  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 (neg_ne_zero.mpr hc0) (sub_nonneg.mpr ht1) ht0
-    (by linarith) with hpos | ⟨ht1', ht0'⟩
-  · rwa [mul_neg, neg_pos] at hpos
-  · linarith
+  exact opp_side_AC B A D C Q hQBD hQAC n0 hperp0 ha0 hc0
 
 /-- **Japanese theorem for concyclic quadrilaterals.** Let $A, B, C, D$ be pairwise distinct
 points of the Euclidean plane $\mathbb{R}^2$ lying on a circle of positive radius, such that the
@@ -416,26 +393,18 @@ theorem japanese_theorem_concyclic_quadrilaterals :
   have hcos := cospherical_of_mem_sphere O R A B C D hA hB hC hD
   have hfin : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2) :=
     ⟨finrank_euclideanSpace_fin⟩
-  have hTri1 : ¬Collinear ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![A, B, C] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAB hAC hBC
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTri2 : ¬Collinear ℝ ({C, D, A} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![C, D, A] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hCD hAC.symm hDA
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTri3 : ¬Collinear ℝ ({B, C, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![B, C, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hBC hBD hCD
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTri4 : ¬Collinear ℝ ({D, A, B} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![D, A, B] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hDA hBD.symm hAB
-    exact affineIndependent_iff_not_collinear_set.mp hai
+  have hai1 : AffineIndependent ℝ ![A, B, C] :=
+    hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp) hAB hAC hBC
+  have hai2 : AffineIndependent ℝ ![C, D, A] :=
+    hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp) hCD hAC.symm hDA
+  have hai3 : AffineIndependent ℝ ![B, C, D] :=
+    hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp) hBC hBD hCD
+  have hai4 : AffineIndependent ℝ ![D, A, B] :=
+    hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp) hDA hBD.symm hAB
+  have hTri1 := affineIndependent_iff_not_collinear_set.mp hai1
+  have hTri2 := affineIndependent_iff_not_collinear_set.mp hai2
+  have hTri3 := affineIndependent_iff_not_collinear_set.mp hai3
+  have hTri4 := affineIndependent_iff_not_collinear_set.mp hai4
   obtain ⟨Q, hQ⟩ := hseg
   have hQAC : Q ∈ segment ℝ A C := hQ.1
   have hQBD : Q ∈ segment ℝ B D := hQ.2
@@ -443,259 +412,39 @@ theorem japanese_theorem_concyclic_quadrilaterals :
   obtain ⟨I2, hsub2, ht2CD, ht2DA, ht2AC⟩ := hI2
   obtain ⟨I3, hsub3, ht3BC, ht3CD, ht3DB⟩ := hI3
   obtain ⟨I4, hsub4, ht4DA, ht4AB, ht4BD⟩ := hI4
-  have hBA0 : (B -ᵥ A) ≠ 0 := vsub_ne_zero.mpr hAB.symm
-  have hCB0 : (C -ᵥ B) ≠ 0 := vsub_ne_zero.mpr hBC.symm
-  have hDC0 : (D -ᵥ C) ≠ 0 := vsub_ne_zero.mpr hCD.symm
-  have hDA0 : (D -ᵥ A) ≠ 0 := vsub_ne_zero.mpr hDA
-  have hCA0 : (C -ᵥ A) ≠ 0 := vsub_ne_zero.mpr hAC.symm
-  have hDB0 : (D -ᵥ B) ≠ 0 := vsub_ne_zero.mpr hBD.symm
-  obtain ⟨nAB0, hnAB0, hpAB0⟩ := exists_unit_perp (B -ᵥ A) hBA0
-  obtain ⟨nBC0, hnBC0, hpBC0⟩ := exists_unit_perp (C -ᵥ B) hCB0
-  obtain ⟨nCD0, hnCD0, hpCD0⟩ := exists_unit_perp (D -ᵥ C) hDC0
-  obtain ⟨nDA0, hnDA0, hpDA0⟩ := exists_unit_perp (D -ᵥ A) hDA0
-  obtain ⟨nAC0, hnAC0, hpAC0⟩ := exists_unit_perp (C -ᵥ A) hCA0
-  obtain ⟨nBD0, hnBD0, hpBD0⟩ := exists_unit_perp (D -ᵥ B) hDB0
-  have hTriCAB : ¬Collinear ℝ ({C, A, B} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![C, A, B] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAC.symm hBC.symm hAB
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriDBC : ¬Collinear ℝ ({D, B, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![D, B, C] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hBD.symm hCD.symm hBC
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriACD : ¬Collinear ℝ ({A, C, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![A, C, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAC hDA.symm hCD
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriBAD : ¬Collinear ℝ ({B, A, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![B, A, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAB.symm hBD hDA.symm
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriCAD : ¬Collinear ℝ ({C, A, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![C, A, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAC.symm hCD hDA.symm
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriBAC : ¬Collinear ℝ ({B, A, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![B, A, C] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAB.symm hBC hAC
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriDAC : ¬Collinear ℝ ({D, A, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![D, A, C] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hDA hCD.symm hAC
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriABD : ¬Collinear ℝ ({A, B, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![A, B, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hAB hDA.symm hBD
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hTriCBD : ¬Collinear ℝ ({C, B, D} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have hai : AffineIndependent ℝ ![C, B, D] :=
-      hcos.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
-        hBC.symm hCD hBD
-    exact affineIndependent_iff_not_collinear_set.mp hai
-  have hCAB0 : inner (𝕜 := ℝ) (C -ᵥ A) nAB0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear C A B hTriCAB hAB nAB0 hnAB0 hpAB0
-  have hDAB0 : inner (𝕜 := ℝ) (D -ᵥ A) nAB0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear D A B hTri4 hAB nAB0 hnAB0 hpAB0
-  have hABC0 : inner (𝕜 := ℝ) (A -ᵥ B) nBC0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear A B C hTri1 hBC nBC0 hnBC0 hpBC0
-  have hDBC0 : inner (𝕜 := ℝ) (D -ᵥ B) nBC0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear D B C hTriDBC hBC nBC0 hnBC0 hpBC0
-  have hACD0 : inner (𝕜 := ℝ) (A -ᵥ C) nCD0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear A C D hTriACD hCD nCD0 hnCD0 hpCD0
-  have hBCD0 : inner (𝕜 := ℝ) (B -ᵥ C) nCD0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear B C D hTri3 hCD nCD0 hnCD0 hpCD0
-  have hBAD0 : inner (𝕜 := ℝ) (B -ᵥ A) nDA0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear B A D hTriBAD hDA.symm nDA0 hnDA0 hpDA0
-  have hCAD0 : inner (𝕜 := ℝ) (C -ᵥ A) nDA0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear C A D hTriCAD hDA.symm nDA0 hnDA0 hpDA0
-  have hBAC0 : inner (𝕜 := ℝ) (B -ᵥ A) nAC0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear B A C hTriBAC hAC nAC0 hnAC0 hpAC0
-  have hDAC0 : inner (𝕜 := ℝ) (D -ᵥ A) nAC0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear D A C hTriDAC hAC nAC0 hnAC0 hpAC0
-  have hABD0 : inner (𝕜 := ℝ) (A -ᵥ B) nBD0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear A B D hTriABD hBD nBD0 hnBD0 hpBD0
-  have hCBD0 : inner (𝕜 := ℝ) (C -ᵥ B) nBD0 ≠ 0 :=
-    inner_ne_zero_of_not_collinear C B D hTriCBD hBD nBD0 hnBD0 hpBD0
-  have hABsame := same_side_AB A B C D Q hAB hQAC hQBD nAB0 hpAB0 hCAB0 hDAB0
-  have hBCsame := same_side_BC A B C D Q hBC hQAC hQBD nBC0 hpBC0 hABC0 hDBC0
-  have hCDsame := same_side_CD A B C D Q hCD hQAC hQBD nCD0 hpCD0 hACD0 hBCD0
-  have hDAsame := same_side_DA A B C D Q hDA hQAC hQBD nDA0 hpDA0 hBAD0 hCAD0
-  have hACopp := opp_side_AC A B C D Q hQAC hQBD nAC0 hpAC0 hBAC0 hDAC0
-  have hBDopp := opp_side_BD A B C D Q hQAC hQBD nBD0 hpBD0 hABD0 hCBD0
-  obtain ⟨nAB, hnAB, hpAB, hinABC, hinABD⟩ :
-      ∃ nAB : EuclideanSpace ℝ (Fin 2), ‖nAB‖ = 1 ∧
-        inner (𝕜 := ℝ) (B -ᵥ A) nAB = 0 ∧
-        0 < inner (𝕜 := ℝ) (C -ᵥ A) nAB ∧
-        0 < inner (𝕜 := ℝ) (D -ᵥ A) nAB := by
-    rcases lt_or_gt_of_ne hCAB0 with hcneg | hcpos
-    · have hdneg : inner (𝕜 := ℝ) (D -ᵥ A) nAB0 < 0 := by
-        rcases lt_or_gt_of_ne hDAB0 with hdneg | hdpos
-        · exact hdneg
-        · exfalso
-          have hcon := mul_neg_of_neg_of_pos hcneg hdpos
-          linarith
-      refine ⟨-nAB0, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnAB0]
-      · rw [inner_neg_right, hpAB0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr hcneg
-      · rw [inner_neg_right]; exact neg_pos.mpr hdneg
-    · have hdpos : 0 < inner (𝕜 := ℝ) (D -ᵥ A) nAB0 := by
-        rcases lt_or_gt_of_ne hDAB0 with hdneg | hdpos
-        · exfalso
-          have hcon := mul_neg_of_pos_of_neg hcpos hdneg
-          linarith
-        · exact hdpos
-      exact ⟨nAB0, hnAB0, hpAB0, hcpos, hdpos⟩
-  obtain ⟨nBC, hnBC, hpBC, hinBCA, hinBCD⟩ :
-      ∃ nBC : EuclideanSpace ℝ (Fin 2), ‖nBC‖ = 1 ∧
-        inner (𝕜 := ℝ) (C -ᵥ B) nBC = 0 ∧
-        0 < inner (𝕜 := ℝ) (A -ᵥ B) nBC ∧
-        0 < inner (𝕜 := ℝ) (D -ᵥ B) nBC := by
-    rcases lt_or_gt_of_ne hABC0 with haneg | hapos
-    · have hdneg : inner (𝕜 := ℝ) (D -ᵥ B) nBC0 < 0 := by
-        rcases lt_or_gt_of_ne hDBC0 with hdneg | hdpos
-        · exact hdneg
-        · exfalso
-          have hcon := mul_neg_of_neg_of_pos haneg hdpos
-          linarith
-      refine ⟨-nBC0, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnBC0]
-      · rw [inner_neg_right, hpBC0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr haneg
-      · rw [inner_neg_right]; exact neg_pos.mpr hdneg
-    · have hdpos : 0 < inner (𝕜 := ℝ) (D -ᵥ B) nBC0 := by
-        rcases lt_or_gt_of_ne hDBC0 with hdneg | hdpos
-        · exfalso
-          have hcon := mul_neg_of_pos_of_neg hapos hdneg
-          linarith
-        · exact hdpos
-      exact ⟨nBC0, hnBC0, hpBC0, hapos, hdpos⟩
-  obtain ⟨nCD, hnCD, hpCD, hinCDA, hinCDB⟩ :
-      ∃ nCD : EuclideanSpace ℝ (Fin 2), ‖nCD‖ = 1 ∧
-        inner (𝕜 := ℝ) (D -ᵥ C) nCD = 0 ∧
-        0 < inner (𝕜 := ℝ) (A -ᵥ C) nCD ∧
-        0 < inner (𝕜 := ℝ) (B -ᵥ C) nCD := by
-    rcases lt_or_gt_of_ne hACD0 with haneg | hapos
-    · have hbneg : inner (𝕜 := ℝ) (B -ᵥ C) nCD0 < 0 := by
-        rcases lt_or_gt_of_ne hBCD0 with hbneg | hbpos
-        · exact hbneg
-        · exfalso
-          have hcon := mul_neg_of_neg_of_pos haneg hbpos
-          linarith
-      refine ⟨-nCD0, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnCD0]
-      · rw [inner_neg_right, hpCD0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr haneg
-      · rw [inner_neg_right]; exact neg_pos.mpr hbneg
-    · have hbpos : 0 < inner (𝕜 := ℝ) (B -ᵥ C) nCD0 := by
-        rcases lt_or_gt_of_ne hBCD0 with hbneg | hbpos
-        · exfalso
-          have hcon := mul_neg_of_pos_of_neg hapos hbneg
-          linarith
-        · exact hbpos
-      exact ⟨nCD0, hnCD0, hpCD0, hapos, hbpos⟩
-  obtain ⟨nDA, hnDA, hpDA, hinDAB, hinDAC⟩ :
-      ∃ nDA : EuclideanSpace ℝ (Fin 2), ‖nDA‖ = 1 ∧
-        inner (𝕜 := ℝ) (D -ᵥ A) nDA = 0 ∧
-        0 < inner (𝕜 := ℝ) (B -ᵥ A) nDA ∧
-        0 < inner (𝕜 := ℝ) (C -ᵥ A) nDA := by
-    rcases lt_or_gt_of_ne hBAD0 with hbneg | hbpos
-    · have hcneg : inner (𝕜 := ℝ) (C -ᵥ A) nDA0 < 0 := by
-        rcases lt_or_gt_of_ne hCAD0 with hcneg | hcpos
-        · exact hcneg
-        · exfalso
-          have hcon := mul_neg_of_neg_of_pos hbneg hcpos
-          linarith
-      refine ⟨-nDA0, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnDA0]
-      · rw [inner_neg_right, hpDA0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr hbneg
-      · rw [inner_neg_right]; exact neg_pos.mpr hcneg
-    · have hcpos : 0 < inner (𝕜 := ℝ) (C -ᵥ A) nDA0 := by
-        rcases lt_or_gt_of_ne hCAD0 with hcneg | hcpos
-        · exfalso
-          have hcon := mul_neg_of_pos_of_neg hbpos hcneg
-          linarith
-        · exact hcpos
-      exact ⟨nDA0, hnDA0, hpDA0, hbpos, hcpos⟩
-  obtain ⟨nACB, nACD, hnACB, hpACB, hinACB, hnACD, hpACD, hinACD, hACopp'⟩ :
-      ∃ nACB nACD : EuclideanSpace ℝ (Fin 2), ‖nACB‖ = 1 ∧
-        inner (𝕜 := ℝ) (C -ᵥ A) nACB = 0 ∧
-        0 < inner (𝕜 := ℝ) (B -ᵥ A) nACB ∧ ‖nACD‖ = 1 ∧
-        inner (𝕜 := ℝ) (C -ᵥ A) nACD = 0 ∧
-        0 < inner (𝕜 := ℝ) (D -ᵥ A) nACD ∧ nACD = -nACB := by
-    rcases lt_or_gt_of_ne hBAC0 with hbneg | hbpos
-    · have hdpos : 0 < inner (𝕜 := ℝ) (D -ᵥ A) nAC0 := by
-        rcases lt_or_gt_of_ne hDAC0 with hdneg | hdpos
-        · exfalso
-          have hcon := mul_pos_of_neg_of_neg hbneg hdneg
-          linarith
-        · exact hdpos
-      refine ⟨-nAC0, nAC0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnAC0]
-      · rw [inner_neg_right, hpAC0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr hbneg
-      · exact hnAC0
-      · exact hpAC0
-      · exact hdpos
-      · simp only [neg_neg]
-    · have hdneg : inner (𝕜 := ℝ) (D -ᵥ A) nAC0 < 0 := by
-        rcases lt_or_gt_of_ne hDAC0 with hdneg | hdpos
-        · exact hdneg
-        · exfalso
-          have hcon := mul_pos hbpos hdpos
-          linarith
-      refine ⟨nAC0, -nAC0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · exact hnAC0
-      · exact hpAC0
-      · exact hbpos
-      · rw [norm_neg, hnAC0]
-      · rw [inner_neg_right, hpAC0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr hdneg
-      · rfl
-  obtain ⟨nBDA, nBDC, hnBDA, hpBDA, hinBDA, hnBDC, hpBDC, hinBDC, hBDopp'⟩ :
-      ∃ nBDA nBDC : EuclideanSpace ℝ (Fin 2), ‖nBDA‖ = 1 ∧
-        inner (𝕜 := ℝ) (D -ᵥ B) nBDA = 0 ∧
-        0 < inner (𝕜 := ℝ) (A -ᵥ B) nBDA ∧ ‖nBDC‖ = 1 ∧
-        inner (𝕜 := ℝ) (D -ᵥ B) nBDC = 0 ∧
-        0 < inner (𝕜 := ℝ) (C -ᵥ B) nBDC ∧ nBDC = -nBDA := by
-    rcases lt_or_gt_of_ne hABD0 with haneg | hapos
-    · have hcpos : 0 < inner (𝕜 := ℝ) (C -ᵥ B) nBD0 := by
-        rcases lt_or_gt_of_ne hCBD0 with hcneg | hcpos
-        · exfalso
-          have hcon := mul_pos_of_neg_of_neg haneg hcneg
-          linarith
-        · exact hcpos
-      refine ⟨-nBD0, nBD0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [norm_neg, hnBD0]
-      · rw [inner_neg_right, hpBD0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr haneg
-      · exact hnBD0
-      · exact hpBD0
-      · exact hcpos
-      · simp only [neg_neg]
-    · have hcneg : inner (𝕜 := ℝ) (C -ᵥ B) nBD0 < 0 := by
-        rcases lt_or_gt_of_ne hCBD0 with hcneg | hcpos
-        · exact hcneg
-        · exfalso
-          have hcon := mul_pos hapos hcpos
-          linarith
-      refine ⟨nBD0, -nBD0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · exact hnBD0
-      · exact hpBD0
-      · exact hapos
-      · rw [norm_neg, hnBD0]
-      · rw [inner_neg_right, hpBD0, neg_zero]
-      · rw [inner_neg_right]; exact neg_pos.mpr hcneg
-      · rfl
+  obtain ⟨nAB, hnAB, hpAB, hinABC, hDAB⟩ := exists_normal_toward A B C D hAB hai1 hai4
+  have hinABD := pos_of_mul_pos_right
+    (same_side_AB A B C D Q hAB hQAC hQBD nAB hpAB hinABC.ne' hDAB) hinABC.le
+  obtain ⟨nBC, hnBC, hpBC, hinBCD, hABC⟩ := exists_normal_toward B C D A hBC hai3 hai1
+  have hinBCA := pos_of_mul_pos_left
+    (same_side_BC A B C D Q hBC hQAC hQBD nBC hpBC hABC hinBCD.ne') hinBCD.le
+  obtain ⟨nCD, hnCD, hpCD, hinCDA, hBCD⟩ := exists_normal_toward C D A B hCD hai2 hai3
+  have hinCDB := pos_of_mul_pos_right
+    (same_side_CD A B C D Q hCD hQAC hQBD nCD hpCD hinCDA.ne' hBCD) hinCDA.le
+  obtain ⟨nDA, hnDA, hpDA, hinDAB, hCAD⟩ :=
+    exists_normal_toward A D B C hDA.symm hai4.comm_left hai2.comm_right
+  have hinDAC := pos_of_mul_pos_right
+    (same_side_DA A B C D Q hDA hQAC hQBD nDA hpDA hinDAB.ne' hCAD) hinDAB.le
+  obtain ⟨nACB, hnACB, hpACB, hinACB, hDAC⟩ :=
+    exists_normal_toward A C B D hAC hai1.comm_right hai2.comm_left.comm_right
+  have hACopp := opp_side_AC A B C D Q hQAC hQBD nACB hpACB hinACB.ne' hDAC
+  set nACD := -nACB with hACopp'
+  have hnACD : ‖nACD‖ = 1 := by rw [hACopp', norm_neg, hnACB]
+  have hpACD : inner (𝕜 := ℝ) (C -ᵥ A) nACD = 0 := by
+    rw [hACopp', inner_neg_right, hpACB, neg_zero]
+  have hinACD : 0 < inner (𝕜 := ℝ) (D -ᵥ A) nACD := by
+    rw [hACopp', inner_neg_right, neg_pos]
+    exact neg_of_mul_neg_right hACopp hinACB.le
+  obtain ⟨nBDA, hnBDA, hpBDA, hinBDA, hCBD⟩ :=
+    exists_normal_toward B D A C hBD hai4.comm_right.comm_left hai3.comm_left
+  have hBDopp := opp_side_BD A B C D Q hQAC hQBD nBDA hpBDA hinBDA.ne' hCBD
+  set nBDC := -nBDA with hBDopp'
+  have hnBDC : ‖nBDC‖ = 1 := by rw [hBDopp', norm_neg, hnBDA]
+  have hpBDC : inner (𝕜 := ℝ) (D -ᵥ B) nBDC = 0 := by
+    rw [hBDopp', inner_neg_right, hpBDA, neg_zero]
+  have hinBDC : 0 < inner (𝕜 := ℝ) (C -ᵥ B) nBDC := by
+    rw [hBDopp', inner_neg_right, neg_pos]
+    exact neg_of_mul_neg_right hBDopp hinBDA.le
   have hADneg : A -ᵥ D = -(D -ᵥ A) := by rw [← neg_vsub_eq_vsub_rev]
   have hpDA_D : inner (𝕜 := ℝ) (A -ᵥ D) nDA = 0 := by
     rw [hADneg, inner_neg_left, hpDA, neg_zero]
