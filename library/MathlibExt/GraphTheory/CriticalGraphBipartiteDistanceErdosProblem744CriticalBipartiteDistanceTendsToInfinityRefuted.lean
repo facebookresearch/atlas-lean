@@ -13,7 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import MathlibExt.Combinatorics.SimpleGraph.CriticalGraphBipartiteDistanceErdosProblem744
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
-import Mathlib.Order.Preorder.Finite
 
 /-!
 # Critical graphs need not be far from bipartite (Erdős Problem 744)
@@ -49,85 +48,6 @@ namespace MathlibExt.GraphTheory.CriticalGraphBipartiteDistanceErdosProblem744Wa
 section Helpers
 
 open SimpleGraph
-
-/-- From a non-`k`-colourable host graph that becomes `k`-colourable after deleting any vertex of
-`R`, extract a `(k + 1)`-critical graph on at least `|R|` vertices, together with a two-colouring
-whose monochromatic ordered pairs all come from `bad`. -/
-private theorem exists_critical_of_host {V : Type*} [Finite V] (H : SimpleGraph V) (k : ℕ)
-    (R : Finset V) (hRne : R.Nonempty)
-    (hR : ∀ r ∈ R, ∃ f : V → Fin k, ∀ v w, H.Adj v w → v ≠ r → w ≠ r → f v ≠ f w)
-    (hnot : ¬ H.Colorable k) (side : V → Bool) (bad : Finset (V × V))
-    (hbad : ∀ v w, H.Adj v w → side v = side w → (v, w) ∈ bad) :
-    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), R.card ≤ n ∧ IsCritical G (k + 1) ∧
-      ∃ c, monochromaticPairs G c ≤ bad.card := by
-  classical
-  have hcol : H.Colorable (k + 1) := by
-    obtain ⟨r, hr⟩ := hRne
-    obtain ⟨f, hf⟩ := hR r hr
-    refine ⟨Coloring.mk (fun v ↦ if v = r then Fin.last k else (f v).castSucc) ?_⟩
-    intro v w hvw
-    split_ifs with hv hw hw
-    · exact (H.ne_of_adj hvw (hv.trans hw.symm)).elim
-    · exact (Fin.castSucc_lt_last _).ne'
-    · exact (Fin.castSucc_lt_last _).ne
-    · exact fun h ↦ hf v w hvw hv hw (Fin.castSucc_injective _ h)
-  let s : Set H.Subgraph := {S | ¬ S.coe.Colorable k}
-  have htop : (⊤ : H.Subgraph) ∈ s := fun hc ↦ hnot (hc.of_hom Subgraph.topIso.symm.toHom)
-  obtain ⟨S, hS⟩ := s.toFinite.exists_minimal ⟨⊤, htop⟩
-  have hRS : ∀ r ∈ R, r ∈ S.verts := by
-    intro r hr
-    by_contra hrS
-    obtain ⟨f, hf⟩ := hR r hr
-    exact hS.1 ⟨Coloring.mk (fun v ↦ f v.val) fun {v w} hvw ↦ hf _ _ (S.adj_sub hvw)
-      (fun h ↦ hrS (h ▸ v.prop)) (fun h ↦ hrS (h ▸ w.prop))⟩
-  let e : Fin (Nat.card S.verts) ≃ S.verts := (Finite.equivFin S.verts).symm
-  let G := S.coe.comap e
-  let iso : G ≃g S.coe := Iso.comap e S.coe
-  let φ : G →g H := S.hom.comp iso.toHom
-  have hφ : Function.Injective φ := Subgraph.hom_injective.comp iso.injective
-  refine ⟨Nat.card S.verts, G, ?_, ⟨?_, ?_⟩, side ∘ φ, ?_⟩
-  · have hle := Nat.card_le_card_of_injective (fun r : R ↦ (⟨r.1, hRS r.1 r.2⟩ : S.verts))
-      (fun _ _ hab ↦ Subtype.ext (Subtype.mk.inj hab))
-    simpa using hle
-  · rw [chromaticNumber_congr iso, Nat.cast_add_one, chromaticNumber_eq_iff_colorable_not_colorable]
-    exact ⟨hcol.of_hom S.hom, hS.1⟩
-  · intro T hT
-    let W : H.Subgraph := T.map φ
-    have hWS : W ≤ S := by
-      have h1 : T.map (S.hom.comp iso.toHom) ≤ ((⊤ : G.Subgraph).map iso.toHom).map S.hom := by
-        rw [← Subgraph.map_comp]
-        exact Subgraph.map_mono le_top
-      rwa [Subgraph.map_iso_top, Subgraph.map_hom_top] at h1
-    have hWne : W ≠ S := by
-      intro hWeq
-      apply hT
-      refine top_le_iff.mp ⟨fun x _ ↦ ?_, fun x y hxy ↦ ?_⟩
-      · have hx : φ x ∈ W.verts := by
-          rw [hWeq]
-          exact (iso x).prop
-        obtain ⟨x', hx', hxx'⟩ := hx
-        rwa [← hφ hxx']
-      · have hW : W.Adj (φ x) (φ y) := by
-          rw [hWeq]
-          exact Iso.map_adj_iff iso |>.mpr hxy
-        obtain ⟨x', y', h', hx, hy⟩ := hW
-        rwa [← hφ hx, ← hφ hy]
-    have hW : W.coe.Colorable k := by
-      by_contra h
-      exact hWne (le_antisymm hWS (hS.2 h hWS))
-    let f : T.coe →g W.coe :=
-      { toFun := fun x ↦ ⟨φ x.val, x.val, x.prop, rfl⟩
-        map_rel' := fun {x y} h ↦ ⟨x.val, y.val, h, rfl, rfl⟩ }
-    exact lt_of_le_of_lt (hW.of_hom f).chromaticNumber_le
-      (by exact_mod_cast Nat.lt_succ_self k)
-  · unfold monochromaticPairs
-    refine le_trans (Finset.card_le_card_of_injOn (fun p ↦ (φ p.1, φ p.2)) ?_ ?_) le_rfl
-    · intro p hp
-      rw [Finset.mem_coe, Finset.mem_filter] at hp
-      exact Finset.mem_coe.mpr (hbad _ _ (φ.map_adj hp.2.1) hp.2.2)
-    · intro p _ q _ hpq
-      simp only [Prod.mk.injEq] at hpq
-      exact Prod.ext (hφ hpq.1) (hφ hpq.2)
 
 /-- The colour-forcing gadget: a clique on `j + 2` vertices and `j` shadow vertices. -/
 private abbrev Gadget (j : ℕ) := Fin (j + 2) ⊕ Fin j

@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Order.WellFoundedSet
+import Mathlib.Order.Preorder.Finite
 
 /-!
 # No logarithmic bipartite-distance lower bound for 4-critical graphs
@@ -38,6 +38,86 @@ Unbounded order suffices to refute the logarithmic lower bound; the exact eventu
 -/
 
 @[expose] public section
+
+namespace SimpleGraph
+
+open Classical in
+/-- Let $H$ be a finite simple graph on $V$ with no proper $k$-colouring, where $k \in \mathbb{N}$.
+Suppose $R$ is a nonempty set of vertices and for each $r \in R$ some assignment of $k$ colours
+to $V$ is proper on all edges not incident to $r$. For a given two-colouring of $V$, let
+$B \subseteq V \times V$ contain every ordered pair of adjacent vertices of the same colour.
+
+Then there is a graph $G$ on $n \ge |R|$ vertices with chromatic number $k+1$ such that every
+proper subgraph has smaller chromatic number. Some two-colouring of $G$ has at most $|B|$
+ordered pairs of adjacent vertices of the same colour.
+
+Source: Adapted from the proof of `criticalBipartiteDistanceTendsToInfinity_refuted` in the
+GraphTheory module on Erdős Problem 744. -/
+theorem exists_critical_of_host {V : Type*} [fin : Finite V] (H : SimpleGraph V) (k : ℕ)
+    (R : Finset V) (hRne : R.Nonempty)
+    (hR : ∀ r ∈ R, ∃ f : V → Fin k, ∀ v w, H.Adj v w → v ≠ r → w ≠ r → f v ≠ f w)
+    (hnot : ¬ H.Colorable k) (side : V → Bool) (bad : Finset (V × V))
+    (hbad : ∀ v w, H.Adj v w → side v = side w → (v, w) ∈ bad) :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), R.card ≤ n ∧
+      (G.chromaticNumber = (k + 1 : ℕ) ∧
+        ∀ T : G.Subgraph, T ≠ ⊤ → T.coe.chromaticNumber < (k + 1 : ℕ)) ∧
+      ∃ c : Fin n → Bool, (Finset.univ.offDiag.filter fun p : Fin n × Fin n ↦
+        G.Adj p.1 p.2 ∧ c p.1 = c p.2).card ≤ bad.card := by
+  classical
+  have hcol : H.Colorable (k + 1) := by
+    obtain ⟨r, hr⟩ := hRne
+    obtain ⟨f, hf⟩ := hR r hr
+    refine ⟨Coloring.mk (fun v ↦ if v = r then Fin.last k else (f v).castSucc) ?_⟩
+    intro v w hvw
+    split_ifs with hv hw hw
+    · exact (H.ne_of_adj hvw (hv.trans hw.symm)).elim
+    · exact (Fin.castSucc_lt_last _).ne'
+    · exact (Fin.castSucc_lt_last _).ne
+    · exact fun h ↦ hf v w hvw hv hw (Fin.castSucc_injective _ h)
+  let s : Set H.Subgraph := {S | ¬ S.coe.Colorable k}
+  have htop : (⊤ : H.Subgraph) ∈ s := fun hc ↦ hnot (hc.of_hom Subgraph.topIso.symm.toHom)
+  obtain ⟨S, hS⟩ := s.toFinite.exists_minimal ⟨⊤, htop⟩
+  have hRS : ∀ r ∈ R, r ∈ S.verts := by
+    intro r hr
+    by_contra hrS
+    obtain ⟨f, hf⟩ := hR r hr
+    exact hS.1 ⟨Coloring.mk (fun v ↦ f v.val) fun {v w} hvw ↦ hf _ _ (S.adj_sub hvw)
+      (fun h ↦ hrS (h ▸ v.prop)) (fun h ↦ hrS (h ▸ w.prop))⟩
+  let e : Fin (Nat.card S.verts) ≃ S.verts := (Finite.equivFin S.verts).symm
+  let G := S.coe.comap e
+  let iso : G ≃g S.coe := Iso.comap e S.coe
+  let φ : G →g H := S.hom.comp iso.toHom
+  have hφ : Function.Injective φ := Subgraph.hom_injective.comp iso.injective
+  refine ⟨Nat.card S.verts, G, ?_, ⟨?_, ?_⟩, side ∘ φ, ?_⟩
+  · have hle := Nat.card_le_card_of_injective (fun r : R ↦ (⟨r.1, hRS r.1 r.2⟩ : S.verts))
+      (fun _ _ hab ↦ Subtype.ext (Subtype.mk.inj hab))
+    simpa using hle
+  · rw [chromaticNumber_congr iso, Nat.cast_add_one, chromaticNumber_eq_iff_colorable_not_colorable]
+    exact ⟨hcol.of_hom S.hom, hS.1⟩
+  · intro T hT
+    let W : H.Subgraph := T.map φ
+    have hmap : W = S.coeSubgraph (T.map iso.toHom) := Subgraph.map_comp T iso.toHom S.hom
+    have hWS : W ≤ S := hmap.le.trans (Subgraph.coeSubgraph_le _)
+    have hW : W.coe.Colorable k := by
+      by_contra h
+      have heq : W = S := le_antisymm hWS (hS.2 h hWS)
+      have ht : T.map iso.toHom = ⊤ :=
+        S.coeSubgraph_injective (hmap.symm.trans (heq.trans S.map_hom_top.symm))
+      apply hT
+      have ht' := congrArg (Subgraph.map iso.symm.toHom) ht
+      rwa [← Subgraph.map_comp, Iso.symm_toHom_comp_toHom, Subgraph.map_id,
+        Subgraph.map_iso_top] at ht'
+    let f : T.coe →g W.coe :=
+      { toFun := fun x ↦ ⟨φ x.val, x.val, x.prop, rfl⟩
+        map_rel' := fun {x y} h ↦ ⟨x.val, y.val, h, rfl, rfl⟩ }
+    exact lt_of_le_of_lt (hW.of_hom f).chromaticNumber_le
+      (by exact_mod_cast Nat.lt_succ_self k)
+  · refine Finset.card_le_card_of_injOn (Prod.map φ φ) ?_ (hφ.prodMap hφ).injOn
+    intro p hp
+    rw [Finset.mem_coe, Finset.mem_filter] at hp
+    exact Finset.mem_coe.mpr (hbad _ _ (φ.map_adj hp.2.1) hp.2.2)
+
+end SimpleGraph
 
 namespace MathlibExt.GraphTheory.CriticalGraphBipartiteDistanceErdosProblem744Wanted
 
@@ -179,17 +259,6 @@ private theorem cutColor_valid {m : ℕ} (r : CycleVertex m) {v w : Vertex m}
       simp only [cutColor, ne_eq, Fin.ext_iff]
       split_ifs <;> omega
 
-private theorem family_colorable (m : ℕ) : (family m).Colorable 4 := by
-  let r : CycleVertex m := 0
-  let v₀ : Vertex m := .inr r
-  refine ⟨Coloring.mk (fun v ↦ if v = v₀ then 3 else (cutColor r v).castSucc) ?_⟩
-  intro v w hvw
-  split_ifs with hv hw hw
-  · exact ((family m).ne_of_adj hvw (hv.trans hw.symm)).elim
-  · exact (Fin.castSucc_lt_last _).ne'
-  · exact (Fin.castSucc_lt_last _).ne
-  · exact fun h ↦ cutColor_valid r hvw hv hw (Fin.castSucc_injective _ h)
-
 -- Only the wraparound edge of the cycle and two diamond edges lie inside the parts.
 private def side {m : ℕ} : Vertex m → Bool
   | .inl a => decide (a = 0 ∨ a = 3)
@@ -244,68 +313,15 @@ private theorem badPair_mem {m : ℕ} {v w : Vertex m}
 
 private theorem large_critical (m : ℕ) : ∃ (n : ℕ) (G : SimpleGraph (Fin n)),
     2 * m + 3 ≤ n ∧ IsCritical G 4 ∧ ∃ c, monochromaticPairs G c ≤ 6 := by
-  classical
-  let s : Set (family m).Subgraph := {S | ¬ S.coe.Colorable 3}
-  have htop : (⊤ : (family m).Subgraph) ∈ s :=
-    fun hc ↦ family_not_colorable m (hc.of_hom (Subgraph.topIso (G := family m)).symm.toHom)
-  obtain ⟨S, hS⟩ := (Set.isPWO_of_finite (s := s)).exists_minimal ⟨⊤, htop⟩
-  have hnot : ¬ S.coe.Colorable 3 := hS.1
-  have hcycle (r : CycleVertex m) : Sum.inr r ∈ S.verts := by
-    by_contra h
-    exact hnot ⟨Coloring.mk (fun v ↦ cutColor r v.val) fun {v w} hadj ↦
-      cutColor_valid r (S.adj_sub hadj) (fun eq ↦ h (eq ▸ v.prop)) (fun eq ↦ h (eq ▸ w.prop))⟩
-  let inst : Fintype S.verts := Fintype.ofFinite _
-  let n := Fintype.card S.verts
-  let e : Fin n ≃ S.verts := (Fintype.equivFin S.verts).symm
-  let G := S.coe.comap e
-  let iso : G ≃g S.coe := Iso.comap e S.coe
-  have hsize : 2 * m + 3 ≤ n := by
-    let incl (r : CycleVertex m) : S.verts := ⟨Sum.inr r, hcycle r⟩
-    have hinj : Function.Injective incl := fun _ _ h ↦ Sum.inr.inj (congrArg Subtype.val h)
-    simpa [n] using Fintype.card_le_of_injective incl hinj
-  refine ⟨n, G, hsize, ⟨?_, ?_⟩, side ∘ Subtype.val ∘ e, ?_⟩
-  · rw [chromaticNumber_congr iso]
-    exact (chromaticNumber_eq_iff_colorable_not_colorable (n := 3)).mpr
-      ⟨(family_colorable m).of_hom S.hom, hnot⟩
-  · intro T hT
-    let U : S.coe.Subgraph := T.comap iso.symm.toHom
-    have hU : U ≠ ⊤ := by
-      intro heq
-      apply hT
-      apply top_le_iff.mp
-      have hle : (⊤ : S.coe.Subgraph).map iso.symm.toHom ≤ T :=
-        (Subgraph.map_le_iff_le_comap _ _ _).mpr (heq.symm ▸ le_rfl)
-      simpa only [Subgraph.map_iso_top] using hle
-    let W := S.coeSubgraph U
-    have hWS : W ≤ S := Subgraph.coeSubgraph_le U
-    have hW : W.coe.Colorable 3 := by
-      by_contra h
-      have hSle := hS.2 (show W ∈ s from h) hWS
-      exact hU (S.coeSubgraph_injective (by simpa only [Subgraph.map_hom_top] using
-        (le_antisymm hWS hSle : W = S)))
-    let f : T.coe →g W.coe := {
-      toFun v := ⟨(e v.val).val, ⟨e v.val, by
-        change e.symm (e v.val) ∈ T.verts
-        simpa only [Equiv.symm_apply_apply] using v.prop, rfl⟩⟩
-      map_rel' := fun {v w} h ↦ ⟨e v.val, e w.val,
-        ⟨Iso.map_adj_iff iso |>.mpr (T.adj_sub h), by
-          change T.Adj (e.symm (e v.val)) (e.symm (e w.val))
-          rw [e.symm_apply_apply, e.symm_apply_apply]
-          exact h⟩, rfl, rfl⟩ }
-    exact lt_of_le_of_lt (hW.of_hom f).chromaticNumber_le (by decide)
-  · let j : Fin n ↪ Vertex m := ⟨Subtype.val ∘ e, Subtype.val_injective.comp e.injective⟩
-    let pairs := Finset.univ.offDiag.filter fun p : Fin n × Fin n ↦
-      G.Adj p.1 p.2 ∧ side (j p.1) = side (j p.2)
-    change pairs.card ≤ 6
-    rw [← Finset.card_map (j.prodMap j)]
-    calc
-      (pairs.map (j.prodMap j)).card ≤ (Finset.univ.image (badPair m)).card := by
-        apply Finset.card_le_card
-        intro p hp
-        obtain ⟨q, hq, rfl⟩ := Finset.mem_map.mp hp
-        have h := (Finset.mem_filter.mp hq).2
-        exact badPair_mem (S.adj_sub h.1) h.2
-      _ ≤ 6 := by simpa using Finset.card_image_le (s := Finset.univ) (f := badPair m)
+  obtain ⟨n, G, hn, hG, c, hc⟩ := exists_critical_of_host (family m) 3
+    (Finset.univ.map ⟨Sum.inr, Sum.inr_injective⟩) (Finset.map_nonempty.mpr Finset.univ_nonempty)
+    (fun r hr ↦ by
+      obtain ⟨s, -, rfl⟩ := Finset.mem_map.mp hr
+      exact ⟨cutColor s, fun _ _ h hv hw ↦ cutColor_valid s h hv hw⟩)
+    (family_not_colorable m) side (Finset.univ.image (badPair m)) (fun _ _ h hs ↦ badPair_mem h hs)
+  refine ⟨n, G, ?_, hG, c, hc.trans ?_⟩
+  · simpa using hn
+  · simpa using Finset.card_image_le (s := Finset.univ) (f := badPair m)
 
 /--
 There is no positive constant `C` such that, for all sufficiently large `n`, every 4-critical

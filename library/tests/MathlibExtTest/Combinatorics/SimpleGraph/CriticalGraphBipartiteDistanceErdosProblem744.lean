@@ -14,6 +14,12 @@ import MathlibExt.Combinatorics.SimpleGraph.CriticalGraphBipartiteDistanceErdosP
 open SimpleGraph
 open MathlibExt.GraphTheory.CriticalGraphBipartiteDistanceErdosProblem744Wanted
 
+-- For a single edge both vertices are essential, and the set of bad pairs can be empty.
+example : ∃ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n ∧ IsCritical G 2 ∧
+    ∃ c, monochromaticPairs G c ≤ 0 := by
+  exact exists_critical_of_host (⊤ : SimpleGraph Bool) 1 Finset.univ Finset.univ_nonempty
+    (fun r _ ↦ ⟨fun _ ↦ 0, by cases r <;> decide⟩) (by simp [colorable_one_iff]) id ∅ (by decide)
+
 -- The diamond is on 0, 1, 2, 3; the smallest cycle is the triangle on 4, 5, 6.
 private def edges : List (Fin 7 × Fin 7) :=
   [(0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (0, 4), (1, 5), (0, 6), (4, 5), (5, 6), (4, 6)]
