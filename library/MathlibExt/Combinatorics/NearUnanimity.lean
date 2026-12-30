@@ -53,72 +53,30 @@ theorem mem_iff_forall_card_eq_exists_of_nearUnanimity
   · intro hv I hI
     exact ⟨v, hv, fun i hi => rfl⟩
   · intro hlocal
-    have build :
-        ∀ n : ℕ, ∀ I : Finset ι, I.card = n → k - 1 ≤ n →
-          ∃ w ∈ C, ∀ i ∈ I, w i = v i := by
-      intro n
-      refine Nat.strong_induction_on n ?_
-      intro n ih I hIn hlow
-      by_cases hbase : n = k - 1
-      · exact hlocal I (hIn.trans hbase)
-      · have hkn : k ≤ n := by
-          omega
-        have hcard_sub :
-            k ≤ Fintype.card {x // x ∈ I} := by
-          simpa [hIn] using hkn
-        let finIncl : Fin k ↪ Fin (Fintype.card {x // x ∈ I}) :=
-          ⟨fun j => ⟨j.1, lt_of_lt_of_le j.2 hcard_sub⟩,
-            by
-              intro a b hab
-              apply Fin.ext
-              exact
-                congrArg
-                  (fun z : Fin (Fintype.card {x // x ∈ I}) => z.val) hab⟩
-        let e : Fin k ↪ {x // x ∈ I} :=
-          ⟨fun j =>
-              (Fintype.equivFin {x // x ∈ I}).symm (finIncl j),
-            by
-              intro a b hab
-              apply finIncl.injective
-              exact
-                (Fintype.equivFin {x // x ∈ I}).symm.injective hab⟩
-        have hrec :
-            ∀ j : Fin k,
-              ∃ w ∈ C, ∀ i ∈ I.erase (e j).1, w i = v i := by
-          intro j
-          have hcarderase : (I.erase (e j).1).card = n - 1 := by
-            rw [Finset.card_erase_of_mem (e j).2, hIn]
-          have hlt : n - 1 < n := by
-            omega
-          have hlowerase : k - 1 ≤ n - 1 := by
-            omega
-          exact ih (n - 1) hlt (I.erase (e j).1) hcarderase hlowerase
-        let xs : Fin k → (ι → α) :=
-          fun j => Classical.choose (hrec j)
-        have hxsC : ∀ j : Fin k, xs j ∈ C := by
-          intro j
-          dsimp [xs]
-          exact (Classical.choose_spec (hrec j)).1
-        have hxs (j : Fin k) :
-            ∀ i ∈ I.erase (e j).1, xs j i = v i := by
-          dsimp [xs]
-          exact (Classical.choose_spec (hrec j)).2
-        refine
-          ⟨(fun i => f (fun j => xs j i)), hclosed xs hxsC, ?_⟩
-        intro i hiI
-        refine hnu (fun j => xs j i) (v i) ?_
-        intro p q hp hq
-        have hep : (e p).1 = i := by
-          by_contra hne
-          exact hp (hxs p i (Finset.mem_erase.mpr ⟨Ne.symm hne, hiI⟩))
-        have heq : (e q).1 = i := by
-          by_contra hne
-          exact hq (hxs q i (Finset.mem_erase.mpr ⟨Ne.symm hne, hiI⟩))
-        apply e.injective
-        apply Subtype.ext
-        exact hep.trans heq.symm
-    obtain ⟨w, hwC, hw⟩ :=
-      build (Fintype.card ι) Finset.univ (by simp) hsize
+    have build : ∀ I : Finset ι, k - 1 ≤ I.card → ∃ w ∈ C, ∀ i ∈ I, w i = v i := by
+      refine Finset.eraseInduction ?_
+      intro I ih hI
+      rcases hI.eq_or_lt with heq | hlt
+      · exact hlocal I heq.symm
+      have hkI : k ≤ I.card := by
+        rw [← Nat.sub_add_cancel (le_trans (by decide : 1 ≤ 3) hk)]
+        exact hlt
+      -- For each of k distinct coordinates, get a witness agreeing with v on the rest of I.
+      let e : Fin k ↪ I := (Fin.castLEEmb hkI).trans I.equivFin.symm.toEmbedding
+      have hrec (j : Fin k) : ∃ w ∈ C, ∀ i ∈ I.erase (e j).1, w i = v i := by
+        apply ih _ (e j).2
+        rw [Finset.card_erase_of_mem (e j).2]
+        exact Nat.sub_le_sub_right hkI 1
+      choose xs hxsC hxs using hrec
+      refine ⟨_, hclosed xs hxsC, ?_⟩
+      intro i hi
+      refine hnu (fun j => xs j i) (v i) ?_
+      have exceptional (j : Fin k) (hj : xs j i ≠ v i) : i = (e j).1 := by
+        by_contra hne
+        exact hj (hxs j i (Finset.mem_erase.mpr ⟨hne, hi⟩))
+      intro p q hp hq
+      exact e.injective (Subtype.ext ((exceptional p hp).symm.trans (exceptional q hq)))
+    obtain ⟨w, hwC, hw⟩ := build Finset.univ hsize
     have hwv : w = v := by
       funext i
       exact hw i (by simp)
