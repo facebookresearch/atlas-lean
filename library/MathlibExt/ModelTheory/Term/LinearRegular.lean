@@ -39,8 +39,7 @@ WantedExt, so the count is defined here.
 ## References
 
 * [M. Bojańczyk, S. Szawiel and M. Zawadowski, *Rigidity is undecidable* (Section 1, p. 1, and
-  Section 2, pp. 1–2, paged as in arXiv:1204.4906v1) (not read;
-  unverified)][bojanczyk2014rigidity]
+  Section 2, pp. 1–2, paged as in arXiv:1204.4906v1)][bojanczyk2014rigidity]
 -/
 
 @[expose] public section
@@ -76,7 +75,7 @@ of the variables $x_1, \dots, x_n$ occurs in $t$ exactly once. For $n = 0$ there
 to check, so every term in the empty context is linear-regular.
 
 Source: [M. Bojańczyk, S. Szawiel and M. Zawadowski, *Rigidity is undecidable* (Section 2,
-pp. 1–2, paged as in arXiv:1204.4906v1) (not read; unverified)][bojanczyk2014rigidity]. -/
+pp. 1–2, paged as in arXiv:1204.4906v1)][bojanczyk2014rigidity]. -/
 def IsLinearRegular {n : ℕ} (t : L.Term (Fin n)) : Prop :=
   ∀ i : Fin n, t.occurrences i = 1
 
@@ -91,7 +90,7 @@ exactly once in $s$ and exactly once in $t$. For $n = 0$ every equation in the e
 linear-regular.
 
 Source: [M. Bojańczyk, S. Szawiel and M. Zawadowski, *Rigidity is undecidable* (Section 2,
-pp. 1–2, paged as in arXiv:1204.4906v1) (not read; unverified)][bojanczyk2014rigidity]. -/
+pp. 1–2, paged as in arXiv:1204.4906v1)][bojanczyk2014rigidity]. -/
 def IsLinearRegularEquation {n : ℕ} (e : L.Term (Fin n) × L.Term (Fin n)) : Prop :=
   e.1.IsLinearRegular ∧ e.2.IsLinearRegular
 
