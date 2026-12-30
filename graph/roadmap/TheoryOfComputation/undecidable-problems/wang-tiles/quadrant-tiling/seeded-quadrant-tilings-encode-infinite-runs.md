@@ -21,11 +21,15 @@ In particular $\Gamma \to \mathbb{T}$ if and only if $M$ has an infinite run.
 
 ## Proof depends on
 
-None.
+- [Tilings of the quadrant with an origin tile encode the infinite runs from a given word](seeded-quadrant-tilings-encode-runs-from-a-word.md), for the empty word, with the same conventions; the proof does not need that the blank and the end marker are different
+
+## Related results
+
+- [A deterministic machine gives at most one tiling of the quadrant with an origin tile](deterministic-machines-give-at-most-one-seeded-quadrant-tiling.md)
 
 ## Expansion
 
-A good expansion adds the case of runs that start from a given finite word, and the deterministic case, in which there is at most one tiling.
+The case of runs that start from a given finite word and the deterministic case have pages of their own, listed above. No further steps need pages.
 
 ## Sources
 
