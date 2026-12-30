@@ -19,7 +19,7 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 - [Small cyclic index](../large-normalized-sum-small-index.md)
 - [Abelian groups are nilpotent](../../../soluble-finite-groups/fitting-and-frattini-subgroups/abelian-groups-are-nilpotent.md): the case where $G$ is cyclic.
-- [A non-nilpotent group with a cyclic subgroup of index two has a dihedral quotient](dihedral-quotient-of-a-non-nilpotent-group.md)
+- [Dihedral quotient from an odd inversion factor](dihedral-quotient-from-an-odd-inversion-factor.md): a non-nilpotent group with a cyclic subgroup of index two has such a quotient.
 - [Normal quotient bound](../normal-quotient-bound.md)
 - [Sum of element orders of a dihedral group](order-sum-of-a-dihedral-group.md)
 
