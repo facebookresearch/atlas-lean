@@ -94,16 +94,6 @@ private theorem exists_linear_eq_sum_pair :
       rw [hsub]
       ring
 
-private theorem isSumFreeMod_singleton {m l : ℕ} (a : ℕ) (h : ¬ l * a ≡ a [MOD m]) :
-    IsSumFreeMod m l {(a : ℤ)} := by
-  intro x hx y hy hsum
-  simp only [Set.mem_singleton_iff] at hx hy
-  subst hy
-  apply h
-  apply Int.natCast_modEq_iff.mp
-  have hx' : x = fun _ => (a : ℤ) := funext hx
-  simpa [hx', Finset.sum_const, nsmul_eq_mul] using hsum
-
 private theorem hasSumFreePartitionMod_of_pair_classes {m k l n : ℕ} (hk : 0 < k)
     (c : Fin n → Fin k) (a b : Fin k → ℕ)
     (hmem : ∀ u : Fin n, u.val + 1 = a (c u) ∨ u.val + 1 = b (c u))
@@ -165,173 +155,52 @@ private theorem not_same_color_of_pair_sum {m k l n : ℕ} {c : ℕ → Fin k}
   rw [Nat.add_sub_cancel_left] at hmod
   simpa only [Nat.cast_add, Nat.cast_mul] using Int.natCast_modEq_iff.mpr hmod
 
-private theorem fin2_eq_of_ne {u v w : Fin 2} (huv : u ≠ v) (hvw : v ≠ w) : u = w := by
-  have h1 : u.val ≠ v.val := fun h => huv (Fin.ext h)
-  have h2 : v.val ≠ w.val := fun h => hvw (Fin.ext h)
-  have := u.isLt; have := v.isLt; have := w.isLt
-  exact Fin.ext (by omega)
+-- There is no partition if every coloring makes some listed solution `t * a + (l - t) * b ≡ y`
+-- monochromatic. In a list entry `(t, a, b, y)`, `i : Fin n` stands for the integer `i + 1`.
+private theorem not_hasSumFreePartitionMod_of_pair_sums {m k l n : ℕ}
+    (L : List (ℕ × Fin n × Fin n × Fin n))
+    (hL : ∀ p ∈ L, p.1 ≤ l ∧
+      p.1 * (p.2.1.val + 1) + (l - p.1) * (p.2.2.1.val + 1) ≡ p.2.2.2.val + 1 [MOD m])
+    (hcol : ∀ c : Fin n → Fin k, ∃ p ∈ L, c p.2.1 = c p.2.2.2 ∧ c p.2.2.1 = c p.2.2.2) :
+    ¬ HasSumFreePartitionMod m k l n := by
+  rintro ⟨c, hc⟩
+  obtain ⟨⟨t, a, b, y⟩, hp, ha, hb⟩ := hcol fun i => c (i.val + 1)
+  exact not_same_color_of_pair_sum hc (Nat.succ_pos _) a.isLt (Nat.succ_pos _) b.isLt
+    (Nat.succ_pos _) y.isLt (hL _ hp).1 ha hb (hL _ hp).2
 
-private theorem fin2_eq_or_eq (x : Fin 2) {u v : Fin 2} (huv : u ≠ v) : x = u ∨ x = v := by
-  have h1 : u.val ≠ v.val := fun h => huv (Fin.ext h)
-  have := x.isLt; have := u.isLt; have := v.isLt
-  rcases (by omega : x.val = u.val ∨ x.val = v.val) with h | h
-  · exact Or.inl (Fin.ext h)
-  · exact Or.inr (Fin.ext h)
-
--- Modulo 6, two colors `{1, 3}` and `{2}` work for all `l ≡ 0, 2 [MOD 6]`.
-private theorem hasSumFreePartitionMod_six_two_even {l : ℕ} (hl2 : l % 2 = 0)
-    (hl3 : l % 3 ≠ 1) : HasSumFreePartitionMod 6 2 l 3 := by
-  let c (a : ℕ) : Fin 2 := if a = 2 then ⟨1, by decide⟩ else ⟨0, by decide⟩
-  refine ⟨c, fun j x hx y hy hsum => ?_⟩
-  obtain ⟨jv, hjv⟩ := j
-  rcases (by omega : jv = 0 ∨ jv = 1) with rfl | rfl
-  · have hodd (z : ℤ) (hz : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 3 ∧ c a = ⟨0, hjv⟩ ∧ z = a) :
-        z ≡ 1 [ZMOD 2] := by
-      obtain ⟨a, ha1, ha3, hca, rfl⟩ := hz
-      have hne : a ≠ 2 := by
-        rintro rfl
-        have : (1 : ℕ) = 0 := congrArg Fin.val hca
-        omega
-      change (a : ℤ) % 2 = 1 % 2
-      omega
-    have hparity : ∑ i, x i ≡ (l : ℤ) [ZMOD 2] := by
-      simpa using Int.ModEq.sum (s := Finset.univ) (g := fun _ : Fin l => (1 : ℤ))
-        (fun i _ => hodd _ (hx i))
-    have hl_odd := (hparity.symm.trans (hsum.of_dvd (by decide : (2 : ℤ) ∣ 6))).trans (hodd _ hy)
-    change (l : ℤ) % 2 = 1 % 2 at hl_odd
+-- Modulo 6, the odd numbers together and each of the even numbers `2`, `4` alone are `l`-sum-free
+-- classes for all `l ≡ 0, 2 [MOD 6]`.
+private theorem hasSumFreePartitionMod_six_even {k l : ℕ} (hk : k ≤ 2) (hl2 : l % 2 = 0)
+    (hl3 : l % 3 ≠ 1) : HasSumFreePartitionMod 6 (k + 1) l (2 * k + 1) := by
+  rw [hasSumFreePartitionMod_iff_exists_fin_coloring k.succ_pos]
+  refine ⟨fun a => ⟨if a.val % 2 = 0 then 0 else (a.val + 1) / 2, by split <;> omega⟩,
+    fun x y hcol hsum => ?_⟩
+  simp only [Fin.mk.injEq] at hcol
+  by_cases hy : y.val % 2 = 0
+  · have hodd : ∑ i, ((x i).val + 1) ≡ ∑ _i : Fin l, 1 [MOD 2] :=
+      Nat.ModEq.sum fun i _ => by have := hcol i; unfold Nat.ModEq; split_ifs at this <;> omega
+    have hl := hodd.symm.trans (hsum.of_dvd (by decide))
+    simp only [Fin.sum_const, smul_eq_mul, Nat.ModEq] at hl
     omega
-  · have hmem (z : ℤ) (hz : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 3 ∧ c a = ⟨1, hjv⟩ ∧ z = a) :
-        z ∈ ({(2 : ℤ)} : Set ℤ) := by
-      obtain ⟨a, ha1, ha3, hca, rfl⟩ := hz
-      have ha2 : a = 2 := by
-        by_contra hne
-        have hval := congrArg Fin.val hca
-        simp [c, hne] at hval
-      simp [ha2]
-    refine isSumFreeMod_singleton (m := 6) (l := l) 2 ?_ x (fun i => hmem _ (hx i)) y
-      (hmem _ hy) hsum
-    intro hmod
-    change (l * 2) % 6 = 2 % 6 at hmod
-    omega
-
--- Modulo 6, three colors `{1, 3, 5}`, `{2}`, `{4}` work for all `l ≡ 0, 2 [MOD 6]`.
-private theorem hasSumFreePartitionMod_six_three_even {l : ℕ} (hl2 : l % 2 = 0)
-    (hl3 : l % 3 ≠ 1) : HasSumFreePartitionMod 6 3 l 5 := by
-  let c (a : ℕ) : Fin 3 :=
-    if a = 2 then ⟨1, by decide⟩ else if a = 4 then ⟨2, by decide⟩ else ⟨0, by decide⟩
-  refine ⟨c, fun j x hx y hy hsum => ?_⟩
-  obtain ⟨jv, hjv⟩ := j
-  rcases (by omega : jv = 0 ∨ jv = 1 ∨ jv = 2) with rfl | rfl | rfl
-  · have hodd (z : ℤ) (hz : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 5 ∧ c a = ⟨0, hjv⟩ ∧ z = a) :
-        z ≡ 1 [ZMOD 2] := by
-      obtain ⟨a, ha1, ha5, hca, rfl⟩ := hz
-      have hne2 : a ≠ 2 := by
-        rintro rfl
-        have : (1 : ℕ) = 0 := congrArg Fin.val hca
-        omega
-      have hne4 : a ≠ 4 := by
-        rintro rfl
-        have : (2 : ℕ) = 0 := congrArg Fin.val hca
-        omega
-      change (a : ℤ) % 2 = 1 % 2
-      omega
-    have hparity : ∑ i, x i ≡ (l : ℤ) [ZMOD 2] := by
-      simpa using Int.ModEq.sum (s := Finset.univ) (g := fun _ : Fin l => (1 : ℤ))
-        (fun i _ => hodd _ (hx i))
-    have hl_odd := (hparity.symm.trans (hsum.of_dvd (by decide : (2 : ℤ) ∣ 6))).trans (hodd _ hy)
-    change (l : ℤ) % 2 = 1 % 2 at hl_odd
-    omega
-  · have hmem (z : ℤ) (hz : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 5 ∧ c a = ⟨1, hjv⟩ ∧ z = a) :
-        z ∈ ({(2 : ℤ)} : Set ℤ) := by
-      obtain ⟨a, ha1, ha5, hca, rfl⟩ := hz
-      rcases (by omega : a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5) with
-        rfl | rfl | rfl | rfl | rfl
-      · have : (0 : ℕ) = 1 := congrArg Fin.val hca; omega
-      · simp
-      · have : (0 : ℕ) = 1 := congrArg Fin.val hca; omega
-      · have : (2 : ℕ) = 1 := congrArg Fin.val hca; omega
-      · have : (0 : ℕ) = 1 := congrArg Fin.val hca; omega
-    refine isSumFreeMod_singleton (m := 6) (l := l) 2 ?_ x (fun i => hmem _ (hx i)) y
-      (hmem _ hy) hsum
-    intro hmod
-    change (l * 2) % 6 = 2 % 6 at hmod
-    omega
-  · have hmem (z : ℤ) (hz : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 5 ∧ c a = ⟨2, hjv⟩ ∧ z = a) :
-        z ∈ ({(4 : ℤ)} : Set ℤ) := by
-      obtain ⟨a, ha1, ha5, hca, rfl⟩ := hz
-      rcases (by omega : a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5) with
-        rfl | rfl | rfl | rfl | rfl
-      · have : (0 : ℕ) = 2 := congrArg Fin.val hca; omega
-      · have : (1 : ℕ) = 2 := congrArg Fin.val hca; omega
-      · have : (0 : ℕ) = 2 := congrArg Fin.val hca; omega
-      · simp
-      · have : (0 : ℕ) = 2 := congrArg Fin.val hca; omega
-    refine isSumFreeMod_singleton (m := 6) (l := l) 4 ?_ x (fun i => hmem _ (hx i)) y
-      (hmem _ hy) hsum
-    intro hmod
-    change (l * 4) % 6 = 4 % 6 at hmod
-    omega
+  · have hx (i : Fin l) : (x i).val = y.val := by have := hcol i; split_ifs at this <;> omega
+    simp only [hx, Fin.sum_const, smul_eq_mul, Nat.ModEq] at hsum
+    rcases (by omega : y.val = 1 ∨ y.val = 3) with h | h <;> rw [h] at hsum <;> omega
 
 private theorem not_hasSumFreePartitionMod_six_two_four {l : ℕ}
     (hl : l % 6 = 0 ∨ l % 6 = 2) (hl6 : 6 ≤ l) : ¬ HasSumFreePartitionMod 6 2 l 4 := by
-  rintro ⟨c, hc⟩
-  rcases hl with hl0 | hl2
-  · have h12 : c 1 ≠ c 2 := fun h =>
-      not_same_color_of_pair_sum hc (a := 2) (b := 1) (y := 1) (t := 1)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h.symm rfl (by change (1 * 2 + (l - 1) * 1) % 6 = 1 % 6; omega)
-    have h24 : c 2 ≠ c 4 := fun h =>
-      not_same_color_of_pair_sum hc (a := 4) (b := 2) (y := 2) (t := 1)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h.symm rfl (by change (1 * 4 + (l - 1) * 2) % 6 = 2 % 6; omega)
-    have h14 : c 1 = c 4 := fin2_eq_of_ne h12 h24
-    rcases fin2_eq_or_eq (c 3) h12 with h31 | h32
-    · exact not_same_color_of_pair_sum hc (a := 3) (b := 1) (y := 4) (t := 2)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        (h31.trans h14) h14 (by change (2 * 3 + (l - 2) * 1) % 6 = 4 % 6; omega)
-    · exact not_same_color_of_pair_sum hc (a := 3) (b := 2) (y := 2) (t := 2)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h32 rfl (by change (2 * 3 + (l - 2) * 2) % 6 = 2 % 6; omega)
-  · have h12 : c 1 ≠ c 2 := fun h =>
-      not_same_color_of_pair_sum hc (a := 1) (b := 1) (y := 2) (t := 0)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h h (by change (0 * 1 + (l - 0) * 1) % 6 = 2 % 6; omega)
-    have h24 : c 2 ≠ c 4 := fun h =>
-      not_same_color_of_pair_sum hc (a := 2) (b := 2) (y := 4) (t := 0)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h h (by change (0 * 2 + (l - 0) * 2) % 6 = 4 % 6; omega)
-    have h14 : c 1 = c 4 := fin2_eq_of_ne h12 h24
-    rcases fin2_eq_or_eq (c 3) h12 with h31 | h32
-    · exact not_same_color_of_pair_sum hc (a := 3) (b := 1) (y := 4) (t := 1)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        (h31.trans h14) h14 (by change (1 * 3 + (l - 1) * 1) % 6 = 4 % 6; omega)
-    · exact not_same_color_of_pair_sum hc (a := 3) (b := 2) (y := 2) (t := 4)
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by omega)
-        h32 rfl (by change (4 * 3 + (l - 4) * 2) % 6 = 2 % 6; omega)
+  rcases hl with hl | hl
+  · refine not_hasSumFreePartitionMod_of_pair_sums
+      [(1, 1, 0, 0), (1, 3, 1, 1), (2, 2, 0, 3), (2, 2, 1, 1)] ?_ (by decide)
+    simp [Nat.ModEq]
+    omega
+  · refine not_hasSumFreePartitionMod_of_pair_sums
+      [(0, 0, 0, 1), (0, 1, 1, 3), (1, 2, 0, 3), (4, 2, 1, 1)] ?_ (by decide)
+    simp [Nat.ModEq]
+    omega
 
-private theorem not_hasSumFreePartitionMod_six_two_two_five : ¬ HasSumFreePartitionMod 6 2 2 5 := by
-  rintro ⟨c, hc⟩
-  have h12 : c 1 ≠ c 2 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 1) (y := 2) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h24 : c 2 ≠ c 4 := fun h =>
-    not_same_color_of_pair_sum hc (a := 2) (b := 2) (y := 4) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h14 : c 1 = c 4 := fin2_eq_of_ne h12 h24
-  have h51 : c 5 ≠ c 1 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 4) (y := 5) (t := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.symm (h14.symm.trans h.symm) (by decide)
-  have h52 : c 5 = c 2 := fin2_eq_of_ne h51 h12
-  rcases fin2_eq_or_eq (c 3) h12 with h31 | h32
-  · exact not_same_color_of_pair_sum hc (a := 1) (b := 3) (y := 4) (t := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h14 (h31.trans h14) (by decide)
-  · exact not_same_color_of_pair_sum hc (a := 3) (b := 5) (y := 2) (t := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h32 h52 (by decide)
+private theorem not_hasSumFreePartitionMod_six_two_two_five : ¬ HasSumFreePartitionMod 6 2 2 5 :=
+  not_hasSumFreePartitionMod_of_pair_sums
+    [(0, 0, 0, 1), (0, 1, 1, 3), (1, 0, 3, 4), (1, 0, 2, 3), (1, 2, 4, 1)] (by decide) (by decide)
 
 private theorem false_of_lt_same_color_seven_five {k : ℕ} {c : ℕ → Fin k}
     (hc : ∀ j : Fin k, IsSumFreeMod 7 5 {x : ℤ | ∃ u : ℕ, 1 ≤ u ∧ u ≤ k + 1 ∧ c u = j ∧ x = u})
@@ -379,112 +248,25 @@ private theorem modularSchurNumber_seven_ge_five_le_six {k l : ℕ} (hk1 : 1 ≤
   · exact (modularSchurNumber_prime 7 l Nat.prime_seven (by omega) (by omega) h1).1 k hk1
       (by omega)
 
-private theorem not_hasSumFreePartitionMod_seven_two_four : ¬ HasSumFreePartitionMod 7 2 4 3 := by
-  rintro ⟨c, hc⟩
-  have h12 : c 1 ≠ c 2 := fun h =>
-    not_same_color_of_pair_sum hc (a := 2) (b := 2) (y := 1) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.symm h.symm (by decide)
-  have h23 : c 2 ≠ c 3 := fun h =>
-    not_same_color_of_pair_sum hc (a := 2) (b := 3) (y := 2) (t := 3)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      rfl h.symm (by decide)
-  have h13 : c 1 ≠ c 3 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 3) (y := 1) (t := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      rfl h.symm (by decide)
-  exact absurd (fin2_eq_of_ne h12 h23) h13
+private theorem not_hasSumFreePartitionMod_seven_two_four : ¬ HasSumFreePartitionMod 7 2 4 3 :=
+  not_hasSumFreePartitionMod_of_pair_sums
+    [(0, 1, 1, 0), (3, 1, 2, 1), (2, 0, 2, 0)] (by decide) (by decide)
 
-private theorem not_hasSumFreePartitionMod_seven_two_two : ¬ HasSumFreePartitionMod 7 2 2 4 := by
-  rintro ⟨c, hc⟩
-  have h12 : c 1 ≠ c 2 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 1) (y := 2) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h24 : c 2 ≠ c 4 := fun h =>
-    not_same_color_of_pair_sum hc (a := 2) (b := 2) (y := 4) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h14 : c 1 ≠ c 4 := fun h =>
-    not_same_color_of_pair_sum hc (a := 4) (b := 4) (y := 1) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.symm h.symm (by decide)
-  exact absurd (fin2_eq_of_ne h12 h24) h14
+private theorem not_hasSumFreePartitionMod_seven_two_two : ¬ HasSumFreePartitionMod 7 2 2 4 :=
+  not_hasSumFreePartitionMod_of_pair_sums
+    [(0, 0, 0, 1), (0, 1, 1, 3), (0, 3, 3, 0)] (by decide) (by decide)
 
-private theorem not_hasSumFreePartitionMod_seven_two_three : ¬ HasSumFreePartitionMod 7 2 3 4 := by
-  rintro ⟨c, hc⟩
-  have h13 : c 1 ≠ c 3 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 1) (y := 3) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h32 : c 3 ≠ c 2 := fun h =>
-    not_same_color_of_pair_sum hc (a := 3) (b := 3) (y := 2) (t := 0)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h h (by decide)
-  have h12 : c 1 = c 2 := fin2_eq_of_ne h13 h32
-  have h41 : c 4 ≠ c 1 := fun h =>
-    not_same_color_of_pair_sum hc (a := 1) (b := 2) (y := 4) (t := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.symm (h12.symm.trans h.symm) (by decide)
-  have h43 : c 4 = c 3 := fin2_eq_of_ne h41 h13
-  exact not_same_color_of_pair_sum hc (a := 3) (b := 4) (y := 4) (t := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    h43.symm rfl (by decide)
+private theorem not_hasSumFreePartitionMod_seven_two_three : ¬ HasSumFreePartitionMod 7 2 3 4 :=
+  not_hasSumFreePartitionMod_of_pair_sums
+    [(0, 0, 0, 2), (0, 2, 2, 1), (2, 0, 1, 3), (1, 2, 3, 3)] (by decide) (by decide)
 
+-- No class meets both `{1, 2, 4}` and `{3, 5, 6}`, and no class contains either of these triples.
 private theorem not_hasSumFreePartitionMod_seven_three_three_six :
-    ¬ HasSumFreePartitionMod 7 3 3 6 := by
-  rintro ⟨c, hc⟩
-  have hpair3 : ∀ a b : Fin 6,
-      (a.val + 1 = 1 ∨ a.val + 1 = 2 ∨ a.val + 1 = 4) →
-      (b.val + 1 = 3 ∨ b.val + 1 = 5 ∨ b.val + 1 = 6) →
-      ∃ t : Fin 4,
-        (t.val * (a.val + 1) + (3 - t.val) * (b.val + 1)) % 7 = (a.val + 1) % 7 ∨
-        (t.val * (a.val + 1) + (3 - t.val) * (b.val + 1)) % 7 = (b.val + 1) % 7 := by
-    decide
-  have hdiff (a b : ℕ) (ha : a = 1 ∨ a = 2 ∨ a = 4) (hb : b = 3 ∨ b = 5 ∨ b = 6) :
-      c a ≠ c b := by
-    intro heq
-    obtain ⟨t, hmod | hmod⟩ := hpair3 ⟨a - 1, by omega⟩ ⟨b - 1, by omega⟩
-      (by simp only [Nat.sub_add_cancel (by omega : 1 ≤ a)]; exact ha)
-      (by simp only [Nat.sub_add_cancel (by omega : 1 ≤ b)]; exact hb)
-    · have ha' : a - 1 + 1 = a := by omega
-      have hb' : b - 1 + 1 = b := by omega
-      simp only [ha', hb'] at hmod
-      exact not_same_color_of_pair_sum hc (a := a) (b := b) (y := a) (t := t.val)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        rfl heq.symm hmod
-    · have ha' : a - 1 + 1 = a := by omega
-      have hb' : b - 1 + 1 = b := by omega
-      simp only [ha', hb'] at hmod
-      exact not_same_color_of_pair_sum hc (a := a) (b := b) (y := b) (t := t.val)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        heq rfl hmod
-  have h124 : c 1 ≠ c 2 ∨ c 1 ≠ c 4 := by
-    by_contra! h
-    exact not_same_color_of_pair_sum hc (a := 1) (b := 2) (y := 4) (t := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.2 (h.1.symm.trans h.2) (by decide)
-  have h356 : c 3 ≠ c 5 ∨ c 3 ≠ c 6 := by
-    by_contra! h
-    exact not_same_color_of_pair_sum hc (a := 3) (b := 6) (y := 5) (t := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      h.1 (h.2.symm.trans h.1) (by decide)
-  have hfour {p q r s : ℕ} (hp : p = 1 ∨ p = 2 ∨ p = 4) (hq : q = 1 ∨ q = 2 ∨ q = 4)
-      (hr : r = 3 ∨ r = 5 ∨ r = 6) (hs : s = 3 ∨ s = 5 ∨ s = 6)
-      (hpq : c p ≠ c q) (hrs : c r ≠ c s) : False := by
-    have hpr : (c p).val ≠ (c r).val := fun h => hdiff p r hp hr (Fin.ext h)
-    have hps : (c p).val ≠ (c s).val := fun h => hdiff p s hp hs (Fin.ext h)
-    have hqr : (c q).val ≠ (c r).val := fun h => hdiff q r hq hr (Fin.ext h)
-    have hqs : (c q).val ≠ (c s).val := fun h => hdiff q s hq hs (Fin.ext h)
-    have hpq' : (c p).val ≠ (c q).val := fun h => hpq (Fin.ext h)
-    have hrs' : (c r).val ≠ (c s).val := fun h => hrs (Fin.ext h)
-    have := (c p).isLt; have := (c q).isLt; have := (c r).isLt; have := (c s).isLt
-    omega
-  rcases h124 with h12 | h14 <;> rcases h356 with h35 | h36
-  · exact hfour (Or.inl rfl) (Or.inr (Or.inl rfl)) (Or.inl rfl) (Or.inr (Or.inl rfl)) h12 h35
-  · exact hfour (Or.inl rfl) (Or.inr (Or.inl rfl)) (Or.inl rfl) (Or.inr (Or.inr rfl)) h12 h36
-  · exact hfour (Or.inl rfl) (Or.inr (Or.inr rfl)) (Or.inl rfl) (Or.inr (Or.inl rfl)) h14 h35
-  · exact hfour (Or.inl rfl) (Or.inr (Or.inr rfl)) (Or.inl rfl) (Or.inr (Or.inr rfl)) h14 h36
+    ¬ HasSumFreePartitionMod 7 3 3 6 :=
+  not_hasSumFreePartitionMod_of_pair_sums
+    [(3, 0, 2, 2), (0, 0, 4, 0), (1, 0, 5, 5), (0, 1, 2, 1), (1, 1, 4, 4), (3, 1, 5, 5),
+      (1, 3, 2, 2), (3, 3, 4, 4), (0, 3, 5, 3), (2, 0, 1, 3), (2, 2, 5, 4)]
+    (by decide) (by decide +kernel)
 
 @[expose] public section
 
@@ -556,7 +338,7 @@ theorem modularSchurNumber_six (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
         omega
     have hge : 3 ≤ modularSchurNumber 6 2 l :=
       (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-        (hasSumFreePartitionMod_six_two_even (by omega) (by omega))
+        (hasSumFreePartitionMod_six_even (k := 1) (by decide) (by omega) (by omega))
     have hle : modularSchurNumber 6 2 l ≤ 3 := by
       by_contra! h
       exact not_hasSumFreePartitionMod_six_two_four hlmod hl6
@@ -581,7 +363,7 @@ theorem modularSchurNumber_six (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
         omega
     have hge : 5 ≤ modularSchurNumber 6 k l :=
       le_modularSchurNumber_of_partition_le (m := 6) (k := 3) (by decide) (by decide) hk3
-        (hasSumFreePartitionMod_six_three_even (by omega) (by omega))
+        (hasSumFreePartitionMod_six_even (k := 2) (by decide) (by omega) (by omega))
     have hle : modularSchurNumber 6 k l ≤ 5 := modularSchurNumber_le_sub_one (by decide) hk
     omega
 
