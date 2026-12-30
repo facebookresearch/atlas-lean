@@ -13,7 +13,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
-import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry2Faulhaber
+import MathlibExt.NumberTheory.GcdSumMoments.High.AlternatingTail
+import MathlibExt.NumberTheory.GcdSumMoments.High.DyadicBlocks
+import MathlibExt.NumberTheory.GcdSumMoments.High.Shift
+import MathlibExt.NumberTheory.KusminLandau
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -120,168 +123,44 @@ private def circlePhase (x : ℝ) : ℂ :=
 private theorem norm_circlePhase (x : ℝ) : ‖circlePhase x‖ = 1 := by
   rw [circlePhase, mul_comm, Complex.norm_exp_I_mul_ofReal]
 
-private theorem circlePhase_add (x y : ℝ) :
-    circlePhase (x + y) = circlePhase x * circlePhase y := by
-  simp only [circlePhase, mul_add, Complex.ofReal_add, add_mul, Complex.exp_add]
-
-private theorem circlePhase_int (k : ℤ) : circlePhase k = 1 := by
-  rw [circlePhase]
-  convert Complex.exp_int_mul_two_pi_mul_I k using 2
-  push_cast
-  ring
-
-private theorem sin_pi_mul_lower {δ x : ℝ} (hδ : 0 < δ)
-    (hx : δ ≤ x) (hy : x ≤ 1 - δ) : 2 * δ ≤ Real.sin (Real.pi * x) := by
-  have h (y : ℝ) (hy₁ : δ ≤ y) (hy₂ : y ≤ 1 / 2) :
-      2 * δ ≤ Real.sin (Real.pi * y) := by
-    have hsin := Real.mul_le_sin
-      (mul_nonneg Real.pi_pos.le (hδ.le.trans hy₁))
-      (show Real.pi * y ≤ Real.pi / 2 by nlinarith [Real.pi_pos])
-    have he : 2 / Real.pi * (Real.pi * y) = 2 * y := by
-      field_simp [Real.pi_pos.ne']
-    rw [he] at hsin
-    linarith
-  by_cases hx' : x ≤ 1 / 2
-  · exact h x hx hx'
-  · rw [← Real.sin_pi_sub, ← mul_one_sub]
-    exact h (1 - x) (by linarith) (by linarith)
-
-private def halfAngleCot (x : ℝ) : ℝ := Real.cos (Real.pi * x) / Real.sin (Real.pi * x)
-
-private theorem halfAngleCot_antitone : AntitoneOn halfAngleCot (Set.Ioo 0 1) := by
-  intro x hx y hy hxy
-  have hs (u : ℝ) (hu : u ∈ Set.Ioo (0 : ℝ) 1) : 0 < Real.sin (Real.pi * u) :=
-    Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hu.1)
-      (by simpa using mul_lt_mul_of_pos_left hu.2 Real.pi_pos)
-  rw [halfAngleCot, halfAngleCot, div_le_div_iff₀ (hs y hy) (hs x hx)]
-  have h : 0 ≤ Real.sin (Real.pi * (y - x)) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hxy))
-      (by nlinarith [mul_pos Real.pi_pos hx.1, mul_lt_mul_of_pos_left hy.2 Real.pi_pos])
-  rw [mul_sub, Real.sin_sub] at h
-  linarith
-
-private def phaseWeight (x : ℝ) : ℂ := (1 + Complex.I * (halfAngleCot x : ℂ)) / 2
-
-private theorem phaseWeight_mul_sub {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-    phaseWeight x * (1 - circlePhase x) = 1 := by
-  have hs : Real.sin (Real.pi * x) ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi
-    (mul_pos Real.pi_pos hx.1)
-    (by simpa using mul_lt_mul_of_pos_left hx.2 Real.pi_pos)).ne'
-  have hexp : circlePhase x =
-      (Real.cos (2 * (Real.pi * x)) : ℂ) + Complex.I * (Real.sin (2 * (Real.pi * x)) : ℂ) := by
-    rw [circlePhase, mul_assoc, Complex.exp_mul_I, ← Complex.ofReal_sin,
-      ← Complex.ofReal_cos]
-    ring
-  rw [hexp, phaseWeight, halfAngleCot, Real.sin_two_mul, Real.cos_two_mul]
-  apply Complex.ext <;>
-    simp only [Complex.div_re, Complex.div_im, Complex.mul_re, Complex.mul_im,
-      Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im,
-      Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_ofNat] <;>
-    field_simp [hs] <;> ring_nf
-  nlinarith [Real.sin_sq_add_cos_sq (Real.pi * x),
-    congrArg (· * Real.cos (Real.pi * x)) (Real.sin_sq_add_cos_sq (Real.pi * x))]
-
-private theorem sum_weighted_sub (z w : ℕ → ℂ) (n : ℕ) :
-    (∑ i ∈ Finset.range n, w i * (z i - z (i + 1))) =
-      w 0 * z 0 - w n * z n +
-        ∑ i ∈ Finset.range n, (w (i + 1) - w i) * z (i + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih]
-    ring
-
-private theorem norm_phase_sum_of_gap (f : ℕ → ℝ) (n : ℕ) (k : ℤ) {δ : ℝ}
-    (hδ : 0 < δ) (hd : ∀ i ≤ n, f (i + 1) - f i - k ∈ Set.Icc δ (1 - δ))
-    (hmon : MonotoneOn (fun i => f (i + 1) - f i) (Set.Iic n)) :
-    ‖∑ i ∈ Finset.range n, circlePhase (f i)‖ ≤ 3 / δ := by
-  let d (i : ℕ) := f (i + 1) - f i - k
-  let q (i : ℕ) := halfAngleCot (d i)
-  let z (i : ℕ) := circlePhase (f i)
-  let w (i : ℕ) := phaseWeight (d i)
-  have hδ' : δ ≤ 1 / 2 := by linarith [(hd 0 (Nat.zero_le _)).1, (hd 0 (Nat.zero_le _)).2]
-  have hd' (i : ℕ) (hi : i ≤ n) : d i ∈ Set.Ioo 0 1 :=
-    ⟨hδ.trans_le (hd i hi).1, (hd i hi).2.trans_lt (by linarith)⟩
-  have hq (i : ℕ) (hi : i ≤ n) : |q i| ≤ 1 / (2 * δ) := by
-    have hs := sin_pi_mul_lower hδ (hd i hi).1 (hd i hi).2
-    have hs₀ : 0 < Real.sin (Real.pi * d i) := by linarith
-    dsimp [q, halfAngleCot]
-    rw [abs_div, abs_of_pos hs₀]
-    exact (div_le_div_of_nonneg_right (Real.abs_cos_le_one _) hs₀.le).trans
-      (div_le_div_of_nonneg_left zero_le_one (by positivity) hs)
-  have hw (i : ℕ) (hi : i ≤ n) : ‖w i‖ ≤ 1 / δ := by
-    change ‖((1 : ℂ) + Complex.I * (q i : ℂ)) / 2‖ ≤ 1 / δ
-    rw [norm_div, Complex.norm_ofNat]
-    have hh := norm_add_le (1 : ℂ) (Complex.I * (q i : ℂ))
-    rw [norm_one, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs] at hh
-    calc
-      _ ≤ (1 + 1 / (2 * δ)) / 2 :=
-        div_le_div_of_nonneg_right (hh.trans (add_le_add le_rfl (hq i hi))) (by norm_num)
-      _ ≤ 1 / δ := by
-        field_simp [hδ.ne']
-        linarith
-  have hterm (i : ℕ) (hi : i < n) : w i * (z i - z (i + 1)) = z i := by
-    have hz : z (i + 1) = z i * circlePhase (d i) := by
-      have hf : f (i + 1) = f i + (d i + k) := by dsimp [d]; ring
-      change circlePhase (f (i + 1)) = circlePhase (f i) * circlePhase (d i)
-      rw [hf, circlePhase_add, circlePhase_add (d i), circlePhase_int, mul_one]
-    rw [hz, ← mul_one_sub, mul_left_comm, phaseWeight_mul_sub (hd' i hi.le), mul_one]
-  have hdiff (i : ℕ) (hi : i < n) : ‖w (i + 1) - w i‖ = (q i - q (i + 1)) / 2 := by
-    have hmono : q (i + 1) ≤ q i :=
-      halfAngleCot_antitone (hd' i hi.le) (hd' (i + 1) (Nat.succ_le_of_lt hi))
-        (sub_le_sub_right (hmon hi.le (Nat.succ_le_of_lt hi) (Nat.le_succ i)) _)
-    have heq : w (i + 1) - w i = Complex.I * ((q (i + 1) - q i : ℝ) : ℂ) / 2 := by
-      dsimp [w, phaseWeight, q]
-      push_cast
-      ring
-    rw [heq, norm_div, Complex.norm_ofNat, norm_mul, Complex.norm_I, one_mul,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hmono), neg_sub]
-  have hsum :
-      ‖∑ i ∈ Finset.range n, (w (i + 1) - w i) * z (i + 1)‖ ≤ 1 / δ := by
-    calc
-      _ ≤ ∑ i ∈ Finset.range n, ‖(w (i + 1) - w i) * z (i + 1)‖ := norm_sum_le _ _
-      _ = ∑ i ∈ Finset.range n, (q i - q (i + 1)) / 2 := by
-        refine Finset.sum_congr rfl fun i hi => ?_
-        change ‖(w (i + 1) - w i) * circlePhase (f (i + 1))‖ = _
-        rw [norm_mul, norm_circlePhase, mul_one, hdiff i (Finset.mem_range.mp hi)]
-      _ = (q 0 - q n) / 2 := by
-        rw [← Finset.sum_div, Finset.sum_range_sub']
-      _ ≤ 1 / δ := by
-        have h0 := (le_abs_self _).trans (hq 0 (Nat.zero_le n))
-        have hn := (neg_le_abs _).trans (hq n le_rfl)
-        have hinv : 1 / (2 * δ) = (1 / δ) / 2 := by ring
-        rw [hinv] at h0 hn
-        linarith only [h0, hn, one_div_pos.mpr hδ]
-  calc
-    _ = ‖∑ i ∈ Finset.range n, w i * (z i - z (i + 1))‖ := by
-      congr 1
-      exact Finset.sum_congr rfl fun i hi => (hterm i (Finset.mem_range.mp hi)).symm
-    _ ≤ ‖w 0 * z 0‖ + ‖w n * z n‖ + 1 / δ := by
-      rw [sum_weighted_sub]
-      exact (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) hsum)
-    _ ≤ 3 / δ := by
-      change ‖w 0 * circlePhase (f 0)‖ + ‖w n * circlePhase (f n)‖ + 1 / δ ≤ _
-      simp only [norm_mul, norm_circlePhase, mul_one]
-      rw [show 3 / δ = 3 * (1 / δ) by ring]
-      linarith [hw 0 (Nat.zero_le n), hw n le_rfl]
-
+/-- Let `a ≤ b`, let `k` be an integer and `δ > 0`. If the increments `f (i + 1) - f i` for
+`a ≤ i ≤ b` are nondecreasing and lie in `[k + δ, k + 1 - δ]`, then the sum of `exp (2πi f(i))` over
+`a ≤ i ≤ b` has norm at most `3 / δ + 1`. -/
 private theorem norm_phase_sum_Icc_of_gap (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) (k : ℤ) {δ : ℝ}
     (hδ : 0 < δ)
     (hd : ∀ i ∈ Finset.Icc a b, f (i + 1) - f i - k ∈ Set.Icc δ (1 - δ))
     (hmon : MonotoneOn (fun i => f (i + 1) - f i) (Set.Icc a b)) :
     ‖∑ i ∈ Finset.Icc a b, circlePhase (f i)‖ ≤ 3 / δ + 1 := by
-  have hin (i : ℕ) (hi : i ≤ b - a) : i + a ∈ Finset.Icc a b :=
-    Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  have h := norm_phase_sum_of_gap (fun i => f (i + a)) (b - a) k hδ
-    (fun i hi => by simpa [Nat.add_right_comm i 1 a] using hd (i + a) (hin i hi))
+  have hδ' : δ ≤ 1 / 2 := by
+    have h := hd a (Finset.left_mem_Icc.mpr hab)
+    linarith [h.1, h.2]
+  let g (j : ℕ) := f (a + j) - k * j
+  have hg (j : ℕ) : g (j + 1) - g j = f (a + j + 1) - f (a + j) - k := by
+    simp only [g, Nat.cast_add, Nat.cast_one, ← add_assoc]
+    ring
+  have h := Real.kusmin_landau (N := b - a) (a := g) hδ hδ'
     (fun i hi j hj hij => by
-      simpa [Nat.add_right_comm _ 1 a] using
-        hmon (Finset.mem_Icc.mp (hin i hi)) (Finset.mem_Icc.mp (hin j hj)) (by omega))
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_succ_top hab,
-    Finset.sum_Ico_eq_sum_range]
-  exact (norm_add_le _ _).trans (add_le_add (by simpa [Nat.add_comm] using h)
-    (norm_circlePhase _).le)
+      simp only [Set.mem_Iio] at hi hj
+      simp only [hg]
+      exact sub_le_sub_right (hmon ⟨by omega, by omega⟩ ⟨by omega, by omega⟩ (by omega)) _)
+    (fun j hj => by rw [hg]; exact hd _ (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
+  have he (j : ℕ) : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (g j : ℂ)) =
+      circlePhase (f (a + j)) := by
+    rw [circlePhase, ← mul_one (Complex.exp _),
+      ← Complex.exp_int_mul_two_pi_mul_I (k * j), ← Complex.exp_add]
+    dsimp only [g]
+    push_cast
+    ring_nf
+  have hcot : Real.cot (Real.pi * δ / 2) ≤ 1 / δ := by
+    have hs := Real.mul_le_sin (show 0 ≤ Real.pi * δ / 2 by positivity)
+      (by nlinarith [Real.pi_pos])
+    rw [show 2 / Real.pi * (Real.pi * δ / 2) = δ by field_simp] at hs
+    rw [Real.cot_eq_cos_div_sin]
+    exact div_le_div₀ zero_le_one (Real.cos_le_one _) hδ hs
+  simp only [he] at h
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+    show b + 1 - a = b - a + 1 by omega]
+  linarith [h.trans hcot, one_div_pos.mpr hδ, show 3 / δ = 3 * (1 / δ) by ring]
 
 -- The increment is assigned to an integer cell, with the near-integer part at its left.
 private theorem norm_phase_sum_of_increment_bounds (f : ℕ → ℝ) (n : ℕ) {lam Λ δ : ℝ}
@@ -457,144 +336,7 @@ private theorem circlePhase_sub (x y : ℝ) :
   simp only [mul_sub, Complex.ofReal_sub, map_mul, Complex.conj_ofReal, Complex.conj_I]
   ring
 
-private theorem norm_shift_difference (z : ℕ → ℂ) (hz : ∀ i, ‖z i‖ = 1) (n p : ℕ) :
-    ‖(∑ i ∈ Finset.range n, z (i + p)) - (∑ i ∈ Finset.range n, z i)‖ ≤ 2 * p := by
-  have he :
-      (∑ i ∈ Finset.range n, z (i + p)) - (∑ i ∈ Finset.range n, z i) =
-        ∑ i ∈ Finset.range p, (z (i + n) - z i) := by
-    rw [Finset.sum_sub_distrib]
-    have hn := Finset.sum_range_add z n p
-    have hp := Finset.sum_range_add z p n
-    rw [Nat.add_comm n p] at hn
-    simp only [Nat.add_comm] at hn hp ⊢
-    linear_combination hn - hp
-  rw [he]
-  calc
-    _ ≤ ∑ i ∈ Finset.range p, ‖z (i + n) - z i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i ∈ Finset.range p, (2 : ℝ) :=
-      Finset.sum_le_sum fun i _ => by
-        simpa [hz, one_add_one_eq_two] using norm_sub_le (z (i + n)) (z i)
-    _ = _ := by simp [mul_comm]
-
--- Averaging over short shifts and applying Cauchy–Schwarz reduces the sum to correlations.
-private theorem norm_phase_sum_of_correlations (f : ℕ → ℝ) {n H : ℕ} (hH : 0 < H)
-    (V : ℕ → ℝ) (hV : ∀ d, 0 ≤ V d)
-    (hcor : ∀ p q : ℕ, q < p → p < H →
-      ‖∑ i ∈ Finset.range n, circlePhase (f (i + q) - f (i + p))‖ ≤ V (p - q))
-    {B : ℝ} (hB : 0 ≤ B)
-    (hbudget : n * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d) ≤ (H : ℝ) * B ^ 2) :
-    ‖∑ i ∈ Finset.range n, circlePhase (f i)‖ ≤ B + 2 * H := by
-  classical
-  let z (i : ℕ) := circlePhase (f i)
-  let S := ∑ i ∈ Finset.range n, z i
-  let A := ∑ i ∈ Finset.range n, ∑ p ∈ Finset.range H, z (i + p)
-  have hH₀ : 0 < (H : ℝ) := by exact_mod_cast hH
-  have hnear : ‖A - (H : ℂ) * S‖ ≤ (H : ℝ) * (2 * H) := by
-    have he : A - (H : ℂ) * S =
-        ∑ p ∈ Finset.range H, ((∑ i ∈ Finset.range n, z (i + p)) - S) := by
-      rw [Finset.sum_sub_distrib]
-      dsimp only [A]
-      rw [Finset.sum_comm]
-      simp
-    rw [he]
-    calc
-      _ ≤ ∑ p ∈ Finset.range H, ‖(∑ i ∈ Finset.range n, z (i + p)) - S‖ :=
-        norm_sum_le _ _
-      _ ≤ ∑ _p ∈ Finset.range H, 2 * (H : ℝ) := by
-        refine Finset.sum_le_sum fun p hp => ?_
-        exact (norm_shift_difference z (fun i => norm_circlePhase _) n p).trans
-          (by gcongr; exact_mod_cast (Finset.mem_range.mp hp).le)
-      _ = _ := by simp [nsmul_eq_mul]
-  let cor (p q : ℕ) := ‖∑ i ∈ Finset.range n, z (i + p) * conj (z (i + q))‖
-  have hsym (p q : ℕ) : cor p q = cor q p := by
-    dsimp [cor]
-    rw [← Complex.norm_conj]
-    simp only [map_sum, map_mul, Complex.conj_conj, mul_comm]
-  have hcor' (p q : ℕ) (hqp : q < p) (hp : p < H) : cor p q ≤ V (p - q) := by
-    rw [hsym]
-    simpa only [cor, z, ← circlePhase_sub] using hcor p q hqp hp
-  have hdiag (p : ℕ) : cor p p = n := by
-    dsimp only [cor]
-    simp [Complex.mul_conj, Complex.normSq_eq_norm_sq, z, norm_circlePhase]
-  have hrow (p : ℕ) (hp : p < H) :
-      (∑ q ∈ Finset.range H, cor p q) ≤ (n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d := by
-    have hleft :
-        (∑ q ∈ Finset.range p, cor p q) ≤ ∑ d ∈ Finset.Icc 1 H, V d := by
-      refine Finset.sum_le_sum_of_injOn (fun q => p - q) ?_ ?_ ?_ (fun d _ _ => hV d)
-      · intro q hq r hr h
-        have hq' := Finset.mem_range.mp hq
-        have hr' := Finset.mem_range.mp hr
-        change p - q = p - r at h
-        omega
-      · apply Finset.image_subset_iff.mpr
-        intro q hq
-        have hq' := Finset.mem_range.mp hq
-        exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-      · exact fun q hq => hcor' p q (Finset.mem_range.mp hq) hp
-    have hright :
-        (∑ q ∈ Finset.Ico (p + 1) H, cor p q) ≤ ∑ d ∈ Finset.Icc 1 H, V d := by
-      refine Finset.sum_le_sum_of_injOn (fun q => q - p) ?_ ?_ ?_ (fun d _ _ => hV d)
-      · intro q hq r hr h
-        have hq' := (Finset.mem_Ico.mp hq).1
-        have hr' := (Finset.mem_Ico.mp hr).1
-        change q - p = r - p at h
-        omega
-      · apply Finset.image_subset_iff.mpr
-        intro q hq
-        have ⟨hl, hr⟩ := Finset.mem_Ico.mp hq
-        exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-      · intro q hq
-        rw [hsym]
-        exact hcor' q p (Finset.mem_Ico.mp hq).1 (Finset.mem_Ico.mp hq).2
-    rw [← Finset.sum_range_add_sum_Ico _ hp.le, Finset.sum_eq_sum_Ico_succ_bot hp, hdiag]
-    linarith
-  have hsq : ‖A‖ ^ 2 ≤ (n : ℝ) * (H * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d)) := by
-    let W (i : ℕ) := ∑ p ∈ Finset.range H, z (i + p)
-    have hW : (∑ i ∈ Finset.range n, ‖W i‖ ^ 2) ≤ ∑ p ∈ Finset.range H,
-        ∑ q ∈ Finset.range H, cor p q := by
-      have he : ((∑ i ∈ Finset.range n, ‖W i‖ ^ 2 : ℝ) : ℂ) =
-          ∑ p ∈ Finset.range H, ∑ q ∈ Finset.range H,
-            ∑ i ∈ Finset.range n, z (i + p) * conj (z (i + q)) := by
-        simp only [Complex.ofReal_sum, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, W,
-          map_sum, Finset.sum_mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      calc
-        _ = ‖((∑ i ∈ Finset.range n, ‖W i‖ ^ 2 : ℝ) : ℂ)‖ := by
-          rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-        _ ≤ ∑ p ∈ Finset.range H, ∑ q ∈ Finset.range H, cor p q := by
-          rw [he]
-          exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)
-    calc
-      _ ≤ (∑ i ∈ Finset.range n, ‖W i‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
-      _ ≤ (n : ℝ) * ∑ i ∈ Finset.range n, ‖W i‖ ^ 2 := by
-        simpa [mul_comm] using
-          Finset.sum_mul_sq_le_sq_mul_sq (Finset.range n) (fun _ => (1 : ℝ)) (fun i => ‖W i‖)
-      _ ≤ (n : ℝ) * (H * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d)) := by
-        refine mul_le_mul_of_nonneg_left (hW.trans ?_) (Nat.cast_nonneg n)
-        simpa [nsmul_eq_mul, mul_add] using Finset.sum_le_sum (s := Finset.range H)
-          (fun p hp => hrow p (Finset.mem_range.mp hp))
-  have hA : ‖A‖ ≤ (H : ℝ) * B := by
-    have hh : ‖A‖ ^ 2 ≤ ((H : ℝ) * B) ^ 2 := by
-      calc
-        _ ≤ (n : ℝ) * (H * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d)) := hsq
-        _ = H * ((n : ℝ) * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d)) := by ring
-        _ ≤ ((H : ℝ) * B) ^ 2 := by
-          rw [mul_pow, sq (H : ℝ), mul_assoc]
-          exact mul_le_mul_of_nonneg_left hbudget hH₀.le
-    exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hh
-  have hS : (H : ℝ) * ‖S‖ ≤ H * (B + 2 * H) := by
-    calc
-      _ = ‖(H : ℂ) * S‖ := by rw [norm_mul, Complex.norm_natCast]
-      _ ≤ ‖A‖ + ‖A - (H : ℂ) * S‖ := by
-        rw [norm_sub_rev A ((H : ℂ) * S)]
-        have he : A + ((H : ℂ) * S - A) = (H : ℂ) * S := by ring
-        simpa only [he] using norm_add_le A ((H : ℂ) * S - A)
-      _ ≤ _ := by linarith
-  exact le_of_mul_le_mul_left hS hH₀
-
-private def logPhase (R x : ℝ) : ℝ := (x - 1) / 2 - R * Real.log x
+private def logPhase (R x : ℝ) : ℝ := x / 2 - R * Real.log x
 
 private def logIncrement (R x : ℝ) : ℝ :=
   1 / 2 - R * (Real.log (x + 1) - Real.log x)
@@ -702,63 +444,50 @@ private theorem sum_inverse_sqrt_le (H : ℕ) :
         sq_nonneg (Real.sqrt ((H : ℝ) + 1) - Real.sqrt (H : ℝ))]
     linarith
 
-private def shiftedLogPhase (R : ℝ) (N p q i : ℕ) : ℝ :=
-  logPhase R ((N : ℝ) + i + q) - logPhase R ((N : ℝ) + i + p)
+private def shiftedLogPhase (R : ℝ) (N d i : ℕ) : ℝ :=
+  logPhase R ((N : ℝ) + i) - logPhase R ((N : ℝ) + i + d)
 
-private theorem shiftedLogPhase_step (R : ℝ) (N p q i : ℕ) :
-    shiftedLogPhase R N p q (i + 1) - shiftedLogPhase R N p q i =
-      logIncrement R ((N : ℝ) + i + q) - logIncrement R ((N : ℝ) + i + p) := by
+private theorem shiftedLogPhase_step (R : ℝ) (N d i : ℕ) :
+    shiftedLogPhase R N d (i + 1) - shiftedLogPhase R N d i =
+      logIncrement R ((N : ℝ) + i) - logIncrement R ((N : ℝ) + i + d) := by
+  rw [← logPhase_step, ← logPhase_step]
   unfold shiftedLogPhase
   push_cast
-  rw [show (N : ℝ) + (i + 1) + q = ((N : ℝ) + i + q) + 1 by ring,
-    show (N : ℝ) + (i + 1) + p = ((N : ℝ) + i + p) + 1 by ring]
-  rw [show ∀ a b c d : ℝ, a - b - (c - d) = (a - c) - (b - d) by intros; ring,
-    logPhase_step, logPhase_step]
+  ring_nf
 
-private theorem norm_logPhase_correlation {R μ : ℝ} {N n p q : ℕ} (hR : 0 < R)
-    (hN : 1 ≤ N) (hn : n ≤ N) (hp : p ≤ N) (hqp : q < p)
+private theorem norm_logPhase_correlation {R μ : ℝ} {N n d : ℕ} (hR : 0 < R)
+    (hN : 1 ≤ N) (hn : n ≤ N) (hd : d ≤ N) (hd₀ : 0 < d)
     (hμ : 0 < μ) (hμ₁ : μ ≤ 1)
-    (hscale : μ / 2 ≤ R * ((p : ℝ) - q) / (N : ℝ) ^ 3)
-    (hscale' : R * ((p : ℝ) - q) / (N : ℝ) ^ 3 ≤ μ) :
-    ‖∑ i ∈ Finset.range n, circlePhase (shiftedLogPhase R N p q i)‖ ≤
+    (hscale : μ / 2 ≤ R * d / (N : ℝ) ^ 3) (hscale' : R * d / (N : ℝ) ^ 3 ≤ μ) :
+    ‖∑ i ∈ Finset.range n, circlePhase (shiftedLogPhase R N d i)‖ ≤
       10000 * (n * Real.sqrt μ + 1 / Real.sqrt μ) := by
   apply norm_phase_sum_of_second_difference _ _ hμ hμ₁
   intro i j hij hjn
   simp only [shiftedLogPhase_step]
-  let h := (p : ℝ) - q
-  have hh : 0 < h := sub_pos.mpr (by exact_mod_cast hqp)
-  let F (x : ℝ) := logIncrement R x - logIncrement R (x + h)
-  let D (x : ℝ) := R / (x * (x + 1)) - R / ((x + h) * (x + h + 1))
+  have hh : 0 < (d : ℝ) := by exact_mod_cast hd₀
+  let F (x : ℝ) := logIncrement R x - logIncrement R (x + d)
+  let D (x : ℝ) := R / (x * (x + 1)) - R / ((x + d) * (x + d + 1))
   have hN₁ : 1 ≤ (N : ℝ) := by exact_mod_cast hN
   have hj' : (j : ℝ) ≤ N := by exact_mod_cast hjn.le.trans hn
-  have hp' : (p : ℝ) ≤ N := by exact_mod_cast hp
-  have hD (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j + q)) :
-      HasDerivAt F (D x) x := by
+  have hd' : (d : ℝ) ≤ N := by exact_mod_cast hd
+  have hD (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j)) : HasDerivAt F (D x) x := by
     have hx₀ : 0 < x := by linarith [hx.1]
-    have hshift : HasDerivAt (fun y : ℝ => logIncrement R (y + h))
-        (R / ((x + h) * (x + h + 1))) x := by
-      exact (hasDerivAt_logIncrement R (show 0 < x + h by positivity)).comp_add_const x h
-    exact (hasDerivAt_logIncrement R hx₀).sub hshift
-  have hlo (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j + q)) :
+    exact (hasDerivAt_logIncrement R hx₀).sub
+      ((hasDerivAt_logIncrement R (show 0 < x + d by positivity)).comp_add_const x d)
+  have hlo (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j)) :
       μ / 512 ≤ D x ∧ D x ≤ 8 * μ := by
     have hb := logIncrement_correlation_deriv_bounds hR.le hN₁ hx.1
-      (show x + h ≤ 3 * N by dsimp [h]; linarith [hx.2]) hh
-    change (R * h / (N : ℝ) ^ 3) / 256 ≤ D x ∧ D x ≤ 8 * (R * h / (N : ℝ) ^ 3) at hb
+      (show x + d ≤ 3 * N by linarith [hx.2]) hh
+    change (R * d / (N : ℝ) ^ 3) / 256 ≤ D x ∧ D x ≤ 8 * (R * d / (N : ℝ) ^ 3) at hb
     constructor <;> linarith [hb.1, hb.2, hscale, hscale']
-  have hle : (N : ℝ) + i + q ≤ (N : ℝ) + j + q := by
-    have : (i : ℝ) ≤ j := by exact_mod_cast hij
-    linarith
-  have hb := difference_bounds hD hlo
-    (show (N : ℝ) ≤ (N : ℝ) + i + q by
-      linarith [(Nat.cast_nonneg i : 0 ≤ (i : ℝ)), (Nat.cast_nonneg q : 0 ≤ (q : ℝ))]) le_rfl hle
-  simpa only [F, show ∀ k : ℕ, (N : ℝ) + k + q + h = (N : ℝ) + k + p by
-    intro k; dsimp [h]; ring,
-    show (N : ℝ) + j + q - ((N : ℝ) + i + q) = (j : ℝ) - i by ring] using hb
+  have hb := difference_bounds hD hlo (show (N : ℝ) ≤ (N : ℝ) + i by simp) le_rfl
+    (show (N : ℝ) + i ≤ (N : ℝ) + j by gcongr)
+  simpa only [F, add_sub_add_left_eq_sub] using hb
 
 private theorem norm_logPhase_sums_medium {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
     (huN : u ≤ N) (hNu : (N : ℝ) ≤ u ^ 2) (hn : n ≤ N) :
     ‖∑ i ∈ Finset.range n, circlePhase (logPhase (u ^ 3) ((N : ℝ) + i))‖ ≤
-      302 * Real.sqrt ((N : ℝ) * u) := by
+      350 * Real.sqrt ((N : ℝ) * u) := by
   let H := ⌊(N : ℝ) / u⌋₊
   have hu₀ : 0 < u := by linarith
   have hN₁ : 1 ≤ (N : ℝ) := hu.trans huN
@@ -782,41 +511,35 @@ private theorem norm_logPhase_sums_medium {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
     · rw [div_le_one hN₀]
       rwa [mul_comm]
   let V (d : ℕ) := 10000 * u * (1 + Real.sqrt (H : ℝ) / Real.sqrt (d : ℝ))
-  let f (i : ℕ) := logPhase (u ^ 3) ((N : ℝ) + i)
-  have hcor (p q : ℕ) (hqp : q < p) (hp : p < H) :
-      ‖∑ i ∈ Finset.range n, circlePhase (f (i + q) - f (i + p))‖ ≤ V (p - q) := by
-    let d := ((p - q : ℕ) : ℝ)
-    have hd₀ : 0 < d := by dsimp [d]; exact_mod_cast Nat.sub_pos_of_lt hqp
-    have hdH : d ≤ H := by dsimp [d]; exact_mod_cast (show p - q ≤ H by omega)
+  have hcor (k m : ℕ) (hk : k ∈ Finset.Ico 1 H) (hm : m ≤ N) :
+      ‖∑ i ∈ Finset.range m, circlePhase (shiftedLogPhase (u ^ 3) N k i)‖ ≤ V k := by
+    obtain ⟨hk₁, hkH⟩ := Finset.mem_Ico.mp hk
+    let d := (k : ℝ)
+    have hd₀ : 0 < d := by dsimp [d]; exact_mod_cast hk₁
+    have hdH : d ≤ H := by dsimp [d]; exact_mod_cast hkH.le
     let μ := (u / (N : ℝ)) ^ 2 * (d / (H : ℝ))
     have hμ : 0 < μ := by dsimp [μ]; positivity
     have hμ₁ : μ ≤ 1 := by
       dsimp [μ]
       exact (mul_le_mul_of_nonneg_left ((div_le_one hH₀).2 hdH) (sq_nonneg _)).trans
         (by simpa using pow_le_one₀ (div_nonneg hu₀.le hN₀.le) ((div_le_one hN₀).2 huN) (n := 2))
-    have hscaled : u ^ 3 * ((p : ℝ) - q) / (N : ℝ) ^ 3 =
-        μ * (u * H / (N : ℝ)) := by
-      dsimp [μ, d]
-      rw [Nat.cast_sub hqp.le]
+    have hscaled : u ^ 3 * d / (N : ℝ) ^ 3 = μ * (u * H / (N : ℝ)) := by
+      dsimp [μ]
       field_simp [hN₀.ne', hH₀.ne']
-    have hl : μ / 2 ≤ u ^ 3 * ((p : ℝ) - q) / (N : ℝ) ^ 3 := by
+    have hl : μ / 2 ≤ u ^ 3 * d / (N : ℝ) ^ 3 := by
       rw [hscaled]
       linarith [mul_le_mul_of_nonneg_left hfac.1 hμ.le]
-    have hr : u ^ 3 * ((p : ℝ) - q) / (N : ℝ) ^ 3 ≤ μ := by
+    have hr : u ^ 3 * d / (N : ℝ) ^ 3 ≤ μ := by
       rw [hscaled]
       simpa using mul_le_mul_of_nonneg_left hfac.2 hμ.le
-    have hbound := norm_logPhase_correlation (by positivity : 0 < u ^ 3)
-      (by exact_mod_cast hN₁) hn (hp.le.trans hHN) hqp hμ hμ₁ hl hr
-    have he (i : ℕ) : f (i + q) - f (i + p) = shiftedLogPhase (u ^ 3) N p q i := by
-      simp [f, shiftedLogPhase, Nat.cast_add, add_assoc]
-    simp_rw [he]
-    refine hbound.trans ?_
+    refine (norm_logPhase_correlation (by positivity : 0 < u ^ 3)
+      (by exact_mod_cast hN₁) hm (hkH.le.trans hHN) hk₁ hμ hμ₁ hl hr).trans ?_
     have hds : 0 < Real.sqrt d := Real.sqrt_pos_of_pos hd₀
     have hHs : 0 < Real.sqrt (H : ℝ) := Real.sqrt_pos_of_pos hH₀
     have hroot : Real.sqrt μ = u / (N : ℝ) * (Real.sqrt d / Real.sqrt (H : ℝ)) := by
       dsimp [μ]
       rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity), Real.sqrt_div hd₀.le]
-    have hmain : (n : ℝ) * Real.sqrt μ ≤ u := by
+    have hmain : (m : ℝ) * Real.sqrt μ ≤ u := by
       rw [hroot]
       calc
         _ ≤ (N : ℝ) * (u / (N : ℝ) * 1) := by
@@ -850,31 +573,37 @@ private theorem norm_logPhase_sums_medium {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
         rw [show Real.sqrt (H : ℝ) * (2 * Real.sqrt (H : ℝ)) =
           2 * Real.sqrt (H : ℝ) ^ 2 by ring, Real.sq_sqrt hH₀.le]
         ring
-  have hbudget : n * ((n : ℝ) + 2 * ∑ d ∈ Finset.Icc 1 H, V d) ≤
-      H * (300 * Real.sqrt ((N : ℝ) * u)) ^ 2 := by
-    calc
-      _ ≤ (N : ℝ) * (2 * H * u + 2 * (30000 * u * H)) := by
-        have hn' := hnr.trans hHbot
-        gcongr
-      _ ≤ _ := by
-        rw [mul_pow, Real.sq_sqrt (by positivity)]
-        nlinarith [mul_nonneg (mul_nonneg hH₀.le hN₀.le) hu₀.le]
-  have hS := norm_phase_sum_of_correlations f (show 0 < H by omega) V
-    (fun d => by dsimp [V]; positivity) hcor (by positivity) hbudget
-  refine hS.trans ?_
-  have hHsmall : (H : ℝ) ≤ u := by
-    apply le_of_mul_le_mul_right _ hu₀
-    simpa [pow_two] using hHtop.trans hNu
-  have huRoot : u ≤ Real.sqrt ((N : ℝ) * u) := by
-    apply (sq_le_sq₀ hu₀.le (Real.sqrt_nonneg _)).mp
-    rw [Real.sq_sqrt (by positivity), sq]
-    exact mul_le_mul_of_nonneg_right huN hu₀.le
-  linarith
+  let z (m : ℕ) := circlePhase (logPhase (u ^ 3) m)
+  let r (d : ℕ) := ‖∑ m ∈ Finset.Ico N (N + n - d), z m * conj (z (m + d))‖
+  have hr₀ : r 0 ≤ N := by
+    refine (norm_sum_le _ _).trans ?_
+    simpa [z, norm_circlePhase] using hnr
+  have hr (d : ℕ) (hd : d ∈ Finset.Ico 1 H) : r d ≤ V d := by
+    have h := hcor d (N + n - d - N) hd (by omega)
+    simpa only [r, z, Finset.sum_Ico_eq_sum_range, shiftedLogPhase, circlePhase_sub,
+      Nat.cast_add] using h
+  have hsum : ∑ d ∈ Finset.range H, r d ≤ N + 30000 * u * H := by
+    rw [← Finset.sum_range_add_sum_Ico r hH, Finset.sum_range_one]
+    exact add_le_add hr₀ (((Finset.sum_le_sum hr).trans (Finset.sum_le_sum_of_subset_of_nonneg
+      Finset.Ico_subset_Icc_self fun _ _ _ => by dsimp [V]; positivity)).trans hvSum)
+  have hS : ‖∑ m ∈ Finset.Ico N (N + n), z m‖ ^ 2 * H ≤ 4 * N * ∑ d ∈ Finset.range H, r d :=
+    MetaMathlibExt.norm_sum_Ico_sq_mul_le_correlations (by omega) hH hHN z
+  rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left] at hS
+  simp only [z, Nat.cast_add] at hS
+  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
+  apply le_of_mul_le_mul_right (hS.trans ?_) hH₀
+  calc
+    _ ≤ 4 * (N : ℝ) * (2 * H * u + 30000 * u * H) := by
+      have := hsum.trans (add_le_add_left hHbot _)
+      gcongr
+    _ ≤ _ := by
+      rw [mul_pow, Real.sq_sqrt (by positivity)]
+      nlinarith [mul_nonneg (mul_nonneg hH₀.le hN₀.le) hu₀.le]
 
 private theorem norm_logPhase_sums_large {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
-    (huN : u ^ 2 ≤ N) (hNu : (N : ℝ) ≤ 6 * u ^ 3) (hn : n ≤ N) :
+    (huN : u ^ 2 ≤ N) (hNu : (N : ℝ) ≤ 32 * u ^ 3) (hn : n ≤ N) :
     ‖∑ i ∈ Finset.range n, circlePhase (logPhase (u ^ 3) ((N : ℝ) + i))‖ ≤
-      40000 * Real.sqrt ((N : ℝ) * u) := by
+      70000 * Real.sqrt ((N : ℝ) * u) := by
   have hu₀ : 0 < u := by linarith
   have hN₁ : 1 ≤ (N : ℝ) := (one_le_pow₀ hu).trans huN
   have hN₀ : 0 < (N : ℝ) := by linarith
@@ -921,22 +650,22 @@ private theorem norm_logPhase_sums_large {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
     dsimp [μ]
     rw [mul_comm ((N : ℝ) ^ 2), div_mul_cancel₀ _ (pow_ne_zero 2 hN₀.ne')]
     nlinarith [mul_le_mul_of_nonneg_right huN hu₀.le]
-  have hinv : 1 / w ≤ 3 * b := by
+  have hinv : 1 / w ≤ 6 * b := by
     apply (sq_le_sq₀ (by positivity) (by positivity)).mp
     rw [div_pow, hwsq, mul_pow, hbsq]
     rw [show 1 ^ 2 / μ = (N : ℝ) ^ 2 / u ^ 3 by simp [μ]]
     calc
-      _ ≤ 6 * (N : ℝ) := by
+      _ ≤ 32 * (N : ℝ) := by
         rw [div_le_iff₀ (by positivity : 0 < u ^ 3)]
         nlinarith [mul_le_mul_of_nonneg_right hNu hN₀.le]
       _ ≤ _ := by nlinarith [mul_nonneg hN₀.le (sub_nonneg.mpr hu)]
-  change 10000 * ((n : ℝ) * w + 1 / w) ≤ 40000 * b
+  change 10000 * ((n : ℝ) * w + 1 / w) ≤ 70000 * b
   linarith
 
 private theorem norm_logPhase_sums {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
-    (hN : 1 ≤ N) (hn : n ≤ N) (hNu : (N : ℝ) ≤ 6 * u ^ 3) :
+    (hN : 1 ≤ N) (hn : n ≤ N) (hNu : (N : ℝ) ≤ 32 * u ^ 3) :
     ‖∑ i ∈ Finset.range n, circlePhase (logPhase (u ^ 3) ((N : ℝ) + i))‖ ≤
-      40000 * Real.sqrt ((N : ℝ) * u) := by
+      70000 * Real.sqrt ((N : ℝ) * u) := by
   by_cases hs : (N : ℝ) ≤ u
   · calc
       _ ≤ ∑ i ∈ Finset.range n, ‖circlePhase (logPhase (u ^ 3) ((N : ℝ) + i))‖ := norm_sum_le _ _
@@ -952,253 +681,50 @@ private theorem norm_logPhase_sums {u : ℝ} (hu : 1 ≤ u) {N n : ℕ}
         (mul_le_mul_of_nonneg_right (by norm_num) (Real.sqrt_nonneg _))
     · exact norm_logPhase_sums_large hu (le_of_not_ge hm) hNu hn
 
-private theorem norm_logPhase_sums_tail {R : ℝ} (hR : 0 ≤ R) {N : ℕ} (hN : 1 ≤ N)
-    (hRN : 4 * R ≤ N) (n : ℕ) :
-    ‖∑ i ∈ Finset.range n, circlePhase (logPhase R ((N : ℝ) + i))‖ ≤ 12 := by
-  have hN₀ : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-  let f (i : ℕ) := logPhase R ((N : ℝ) + i)
-  have hstep (i : ℕ) : f (i + 1) - f i = logIncrement R ((N : ℝ) + i) := by
-    simpa [f, Nat.cast_add, ← add_assoc] using logPhase_step R ((N : ℝ) + i)
-  have hg (i : ℕ) (_ : i ≤ n) : f (i + 1) - f i - (0 : ℤ) ∈ Set.Icc (1 / 4) (1 - 1 / 4) := by
-    rw [hstep, Int.cast_zero, sub_zero, logIncrement]
-    let x := (N : ℝ) + i
-    have hx : 0 < x := by dsimp [x]; positivity
-    have hlog₀ : 0 ≤ Real.log (x + 1) - Real.log x :=
-      sub_nonneg.mpr (Real.log_le_log hx (by linarith))
-    have hlog₁ : Real.log (x + 1) - Real.log x ≤ 1 / x := by
-      calc
-        _ = Real.log ((x + 1) / x) := (Real.log_div (by positivity) hx.ne').symm
-        _ ≤ (x + 1) / x - 1 := Real.log_le_sub_one_of_pos (by positivity)
-        _ = _ := by field_simp [hx.ne']; ring
-    have hlogR : R * (Real.log (x + 1) - Real.log x) ≤ 1 / 4 := by
-      refine (mul_le_mul_of_nonneg_left hlog₁ hR).trans ?_
-      rw [mul_one_div, div_le_iff₀ hx]
-      dsimp [x]
-      nlinarith [(Nat.cast_nonneg i : 0 ≤ (i : ℝ))]
-    change 1 / 4 ≤ 1 / 2 - R * (Real.log (x + 1) - Real.log x) ∧
-      1 / 2 - R * (Real.log (x + 1) - Real.log x) ≤ 1 - 1 / 4
-    constructor <;> linarith [mul_nonneg hR hlog₀]
-  have hm : MonotoneOn (fun i => f (i + 1) - f i) (Set.Iic n) := by
-    intro i _ j _ hij
-    change f (i + 1) - f i ≤ f (j + 1) - f j
-    rw [hstep, hstep]
-    have hF (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j)) :
-        HasDerivAt (logIncrement R) (R / (x * (x + 1))) x :=
-      hasDerivAt_logIncrement _ (hN₀.trans_le hx.1)
-    have hD (x : ℝ) (hx : x ∈ Set.Icc (N : ℝ) ((N : ℝ) + j)) :
-        0 ≤ R / (x * (x + 1)) ∧ R / (x * (x + 1)) ≤ R := by
-      have hx₁ : 1 ≤ x := (show 1 ≤ (N : ℝ) by exact_mod_cast hN).trans hx.1
-      have hx₀ : 0 < x := by linarith
-      exact ⟨by positivity, (div_le_self hR (by nlinarith [sq_nonneg (x - 1)]))⟩
-    have h := difference_bounds hF hD (show (N : ℝ) ≤ (N : ℝ) + i by simp) le_rfl
-      (by have : (i : ℝ) ≤ j := by exact_mod_cast hij
-          linarith)
-    linarith [h.1]
-  convert norm_phase_sum_of_gap f n 0 (δ := 1 / 4) (by norm_num) hg hm using 1
-  norm_num
-
-private theorem norm_weighted_prefix (z : ℕ → ℂ) (w : ℕ → ℝ) (n : ℕ) {B : ℝ}
-    (hw : ∀ i, 0 ≤ w i) (hm : Antitone w)
-    (hB : ∀ k ≤ n, ‖∑ i ∈ Finset.range k, z i‖ ≤ B) :
-    ‖∑ i ∈ Finset.range n, (w i : ℂ) * z i‖ ≤ B * w 0 := by
-  let P (k : ℕ) := ∑ i ∈ Finset.range k, z i
-  have hp (k : ℕ) : P (k + 1) = P k + z k := Finset.sum_range_succ z k
-  have hsum : (∑ i ∈ Finset.range n, (w i : ℂ) * z i) =
-      (w n : ℂ) * P n + ∑ i ∈ Finset.range n, ((w i - w (i + 1) : ℝ) : ℂ) * P (i + 1) := by
-    clear hB
-    induction n with
-    | zero => simp [P]
-    | succ n ih =>
-      rw [Finset.sum_range_succ, Finset.sum_range_succ, ih, hp]
-      push_cast
-      ring
-  rw [hsum]
-  calc
-    _ ≤ ‖(w n : ℂ) * P n‖ +
-        ∑ i ∈ Finset.range n, ‖((w i - w (i + 1) : ℝ) : ℂ) * P (i + 1)‖ :=
-      (norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
-    _ ≤ w n * B + ∑ i ∈ Finset.range n, (w i - w (i + 1)) * B := by
-      apply add_le_add
-      · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw n)]
-        exact mul_le_mul_of_nonneg_left (hB n le_rfl) (hw n)
-      · refine Finset.sum_le_sum fun i hi => ?_
-        have hwi : 0 ≤ w i - w (i + 1) := sub_nonneg.mpr (hm (Nat.le_succ i))
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hwi]
-        exact mul_le_mul_of_nonneg_left (hB _ (Finset.mem_range.mp hi)) hwi
-    _ = _ := by rw [← Finset.sum_mul, Finset.sum_range_sub']; ring
-
-private def weightedLogTerm (R : ℝ) (j : ℕ) : ℂ :=
-  ((1 / Real.sqrt (j + 1 : ℝ) : ℝ) : ℂ) * circlePhase (logPhase R (j + 1 : ℝ))
-
-private theorem norm_weightedLogBlock {R B : ℝ} {N : ℕ} (hN : 1 ≤ N) (n : ℕ)
-    (hB : ∀ k ≤ n, ‖∑ i ∈ Finset.range k, circlePhase (logPhase R ((N : ℝ) + i))‖ ≤ B) :
-    ‖∑ i ∈ Finset.range n, weightedLogTerm R (i + (N - 1))‖ ≤ B / Real.sqrt N := by
-  let w (i : ℕ) : ℝ := 1 / Real.sqrt ((N : ℝ) + i)
-  have hN₀ : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-  have hm : Antitone w := by
-    intro i j hij
-    exact div_le_div_of_nonneg_left zero_le_one (by positivity)
-      (Real.sqrt_le_sqrt (by
-        have : (i : ℝ) ≤ j := by exact_mod_cast hij
-        linarith))
-  have h := norm_weighted_prefix (fun i => circlePhase (logPhase R ((N : ℝ) + i))) w n
-    (fun _ => by dsimp [w]; positivity) hm hB
-  have he (i : ℕ) : weightedLogTerm R (i + (N - 1)) =
-      (w i : ℂ) * circlePhase (logPhase R ((N : ℝ) + i)) := by
-    have hi : ((i + (N - 1) : ℕ) : ℝ) + 1 = (N : ℝ) + i := by
-      exact_mod_cast (show i + (N - 1) + 1 = N + i by omega)
-    simp only [weightedLogTerm, w, hi]
-  simpa only [he, w, Nat.cast_zero, add_zero, mul_one_div] using h
-
-private theorem norm_short_weightedLogSum {u : ℝ} (hu : 1 ≤ u) (n : ℕ)
-    (hn : (n : ℝ) ≤ 6 * u ^ 3) :
-    ‖∑ i ∈ Finset.range n, weightedLogTerm (u ^ 3) i‖ ≤
-      40000 * Real.sqrt u * (Real.log ((n : ℝ) + 1) / Real.log (3 / 2)) := by
-  have hu₀ : 0 < u := by linarith
-  have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn₀ : n = 0
-    · simp [hn₀]
-    let m := n / 2
-    have hm : m < n := Nat.div_lt_self (by omega) (by decide)
-    have hmr : (m : ℝ) ≤ n := by exact_mod_cast hm.le
-    let N := m + 1
-    have hN : 1 ≤ N := by omega
-    have hN₀ : 0 < (N : ℝ) := by positivity
-    have hNn : (N : ℝ) ≤ n := by exact_mod_cast Nat.succ_le_of_lt hm
-    have hnN : n - m ≤ N := by dsimp [N, m]; omega
-    have hhalf := ih m hm (hmr.trans hn)
-    have hblock := norm_weightedLogBlock hN (n - m) (B := 40000 * Real.sqrt ((N : ℝ) * u))
-      (R := u ^ 3) (fun k hk => norm_logPhase_sums hu hN (hk.trans hnN) (hNn.trans hn))
-    have hb : ‖∑ i ∈ Finset.range (n - m), weightedLogTerm (u ^ 3) (m + i)‖ ≤
-        40000 * Real.sqrt u := by
-      have he : 40000 * Real.sqrt ((N : ℝ) * u) / Real.sqrt N = 40000 * Real.sqrt u := by
-        rw [Real.sqrt_mul (by positivity)]
-        field_simp [Real.sqrt_ne_zero'.2 hN₀]
-      rw [he] at hblock
-      simpa [N, add_comm m] using hblock
-    have hratio : (3 / 2 : ℝ) * ((m : ℝ) + 1) ≤ (n : ℝ) + 1 := by
-      have hl : 3 * (m + 1) ≤ 2 * (n + 1) := by dsimp [m]; omega
-      have h : (3 : ℝ) * ((m : ℝ) + 1) ≤ 2 * ((n : ℝ) + 1) := by exact_mod_cast hl
-      linarith
-    have hlogstep : Real.log (3 / 2) + Real.log ((m : ℝ) + 1) ≤
-        Real.log ((n : ℝ) + 1) := by
-      rw [← Real.log_mul (by norm_num : (3 / 2 : ℝ) ≠ 0) (by positivity)]
-      exact Real.log_le_log (by positivity) hratio
-    have hsum : (∑ i ∈ Finset.range n, weightedLogTerm (u ^ 3) i) =
-        (∑ i ∈ Finset.range m, weightedLogTerm (u ^ 3) i) +
-          ∑ i ∈ Finset.range (n - m), weightedLogTerm (u ^ 3) (m + i) := by
-      simpa only [Nat.add_sub_cancel' hm.le, Nat.add_comm] using
-        (Finset.sum_range_add (weightedLogTerm (u ^ 3)) m (n - m))
-    rw [hsum]
-    calc
-      _ ≤ 40000 * Real.sqrt u * (Real.log ((m : ℝ) + 1) / Real.log (3 / 2)) +
-          40000 * Real.sqrt u := (norm_add_le _ _).trans (add_le_add hhalf hb)
-      _ = 40000 * Real.sqrt u *
-          ((Real.log (3 / 2) + Real.log ((m : ℝ) + 1)) / Real.log (3 / 2)) := by
-        field_simp [hlog.ne']; ring
-      _ ≤ _ := by gcongr
-
-private theorem norm_weightedLogSum {u : ℝ} (hu : 1 ≤ u) (n : ℕ) :
-    ‖∑ i ∈ Finset.range n, weightedLogTerm (u ^ 3) i‖ ≤
-      40000 * Real.sqrt u * (Real.log (6 * u ^ 3) / Real.log (3 / 2)) + 12 := by
-  let L := ⌊4 * u ^ 3⌋₊ + 1
-  have hu₀ : 0 < u := by linarith
-  have hR₁ : 1 ≤ u ^ 3 := one_le_pow₀ hu
-  have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
-  have hL : (L : ℝ) + 1 ≤ 6 * u ^ 3 := by
-    have hf := Nat.floor_le (show (0 : ℝ) ≤ 4 * u ^ 3 by positivity)
-    dsimp [L]
-    push_cast
-    linarith
-  have hshort (k : ℕ) (hk : k ≤ L) :
-      ‖∑ i ∈ Finset.range k, weightedLogTerm (u ^ 3) i‖ ≤
-        40000 * Real.sqrt u * (Real.log (6 * u ^ 3) / Real.log (3 / 2)) := by
-    have hkr : (k : ℝ) ≤ L := by exact_mod_cast hk
-    refine (norm_short_weightedLogSum hu k (by linarith)).trans ?_
-    gcongr
-    linarith
-  by_cases hn : n ≤ L
-  · exact (hshort n hn).trans (le_add_of_nonneg_right (by norm_num))
-  have hLn : L ≤ n := le_of_not_ge hn
-  let N := L + 1
-  have hN : 1 ≤ N := by omega
-  have hNR : 4 * u ^ 3 ≤ N := by
-    have hf := Nat.lt_floor_add_one (4 * u ^ 3)
-    dsimp [N, L]
-    push_cast
-    linarith
-  have ht := norm_weightedLogBlock hN (n - L) (B := 12) (R := u ^ 3)
-    (fun k _ => norm_logPhase_sums_tail (by positivity) hN hNR k)
-  have ht' : ‖∑ i ∈ Finset.range (n - L), weightedLogTerm (u ^ 3) (L + i)‖ ≤ 12 := by
-    have hNs : 1 ≤ Real.sqrt (N : ℝ) := by
-      simpa using Real.sqrt_le_sqrt (show 1 ≤ (N : ℝ) by exact_mod_cast hN)
-    have hh := ht.trans (div_le_self (by norm_num) hNs)
-    simpa [N, add_comm L] using hh
-  have heq : (∑ i ∈ Finset.range n, weightedLogTerm (u ^ 3) i) =
-      (∑ i ∈ Finset.range L, weightedLogTerm (u ^ 3) i) +
-        ∑ i ∈ Finset.range (n - L), weightedLogTerm (u ^ 3) (L + i) := by
-    simpa only [Nat.add_sub_cancel' hLn, Nat.add_comm] using
-      (Finset.sum_range_add (weightedLogTerm (u ^ 3)) L (n - L))
-  rw [heq]
-  exact (norm_add_le _ _).trans (add_le_add (hshort L le_rfl) ht')
-
-open MathlibExt.Analysis.Ramanujan.Part1Ch7.Entry2Faulhaber
-
-private theorem circlePhase_half_nat (j : ℕ) : circlePhase ((j : ℝ) / 2) = (-1 : ℂ) ^ j := by
-  rw [circlePhase, show 2 * Real.pi * ((j : ℝ) / 2) = (j : ℝ) * Real.pi by ring]
+private theorem alternating_term_eq_circlePhase (R : ℝ) (n : ℕ) :
+    (-1 : ℂ) ^ n * Complex.exp (-(Real.log n : ℂ) * Complex.I * (2 * Real.pi * R : ℝ)) =
+      circlePhase (logPhase R n) := by
+  rw [← Complex.exp_pi_mul_I, ← Complex.exp_nat_mul, ← Complex.exp_add, circlePhase, logPhase]
+  congr 1
   push_cast
-  rw [mul_assoc, Complex.exp_nat_mul, Complex.exp_pi_mul_I]
-
-private theorem etaTerm_eq_weightedLogTerm (R : ℝ) (j : ℕ) :
-    chapter7EtaTerm (criticalLinePoint (2 * Real.pi * R)) j = weightedLogTerm R j := by
-  let a : ℝ := (j : ℝ) + 1
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hra : 1 / Real.sqrt a = Real.exp (-(Real.log a) / 2) := by
-    rw [one_div, Real.sqrt_eq_rpow, Real.rpow_def_of_pos ha, ← Real.exp_neg]
-    congr 1
-    ring
-  rw [weightedLogTerm, logPhase]
-  change chapter7EtaTerm (criticalLinePoint (2 * Real.pi * R)) j =
-    ((1 / Real.sqrt a : ℝ) : ℂ) * circlePhase ((a - 1) / 2 - R * Real.log a)
-  rw [show a - 1 = (j : ℝ) by dsimp [a]; ring, sub_eq_add_neg, circlePhase_add,
-    circlePhase_half_nat, hra, Complex.ofReal_exp]
-  change (-1 : ℂ) ^ j / (((j + 1 : ℕ) : ℂ) ^ criticalLinePoint (2 * Real.pi * R)) = _
-  rw [div_eq_mul_inv, ← Complex.cpow_neg, Nat.cast_add, Nat.cast_one]
-  have haC : ((a : ℝ) : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  rw [show (j : ℂ) + 1 = (a : ℂ) by simp [a]]
-  rw [Complex.cpow_def_of_ne_zero haC, ← Complex.ofReal_log ha.le]
-  unfold criticalLinePoint
-  have he : (Real.log a : ℂ) * -((1 : ℂ) / 2 + Complex.I * (↑(2 * Real.pi * R) : ℂ)) =
-      ((-(Real.log a) / 2 : ℝ) : ℂ) + (↑(2 * Real.pi * (-(R * Real.log a))) : ℂ) * Complex.I := by
-    push_cast
-    ring
-  rw [he, Complex.exp_add, ← circlePhase]
   ring
 
-private theorem norm_eta_factor_lower (t : ℝ) :
-    (1 / 4 : ℝ) ≤ ‖(1 : ℂ) - (2 : ℂ) ^ (1 - criticalLinePoint t)‖ := by
-  have hnorm : ‖(2 : ℂ) ^ (1 - criticalLinePoint t)‖ = Real.sqrt 2 := by
-    rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num,
-      Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num), Complex.sub_re, Complex.one_re,
-      criticalLinePoint_re, Real.sqrt_eq_rpow]
-    norm_num
-  have h := norm_sub_norm_le ((2 : ℂ) ^ (1 - criticalLinePoint t)) 1
-  rw [hnorm, norm_one, norm_sub_rev] at h
-  have hroot : (5 / 4 : ℝ) ≤ Real.sqrt 2 := by
-    apply (sq_le_sq₀ (by norm_num) (Real.sqrt_nonneg _)).mp
-    rw [Real.sq_sqrt (by norm_num)]
-    norm_num
-  linarith
+/-- Let `u ≥ 1` and suppose `2 ^ i ≤ 32 * u ^ 3` for every `i < k`. With `s = 1 / 2 + 2πu³i`, the
+sum of `(-1) ^ n * n ^ (-s)` over `1 ≤ n < 2 ^ k` has norm at most `k * (70000 * √u)`: each of its
+`k` dyadic blocks has norm at most `70000 * √u`. -/
+private theorem norm_dyadic_alternating_sum {u : ℝ} (hu : 1 ≤ u) (k : ℕ)
+    (hk : ∀ i < k, (2 : ℝ) ^ i ≤ 32 * u ^ 3) :
+    ‖∑ n ∈ Finset.Ico 1 (2 ^ k), LSeries.term (fun m => (-1 : ℂ) ^ m)
+      ((1 / 2 : ℝ) + (2 * Real.pi * u ^ 3 : ℝ) * Complex.I) n‖ ≤ k * (70000 * Real.sqrt u) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hM : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+    have hM₀ : 0 < ((2 ^ k : ℕ) : ℝ) := by positivity
+    obtain ⟨N, hN, hblock⟩ := MetaMathlibExt.exists_alternating_partial_sum hM
+      (Nat.pow_le_pow_right two_pos k.le_succ) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (2 * Real.pi * u ^ 3)
+    have hNk : N - 2 ^ k ≤ 2 ^ k := by have := (Finset.mem_Icc.mp hN).2; omega
+    have hs := norm_logPhase_sums hu hM hNk (by exact_mod_cast hk k k.lt_succ_self)
+    simp only [alternating_term_eq_circlePhase, Finset.sum_Ico_eq_sum_range _ _ N,
+      Nat.cast_add] at hblock
+    have hb := hblock.trans (mul_le_mul_of_nonneg_left hs (by positivity))
+    rw [Real.rpow_neg hM₀.le, ← Real.sqrt_eq_rpow, Real.sqrt_mul hM₀.le, mul_left_comm,
+      inv_mul_cancel_left₀ (Real.sqrt_ne_zero'.2 hM₀)] at hb
+    rw [← Finset.sum_Ico_consecutive _ hM (Nat.pow_le_pow_right two_pos k.le_succ)]
+    refine (norm_add_le _ _).trans ((add_le_add
+      (ih fun i hi => hk i (hi.trans k.lt_succ_self)) hb).trans_eq ?_)
+    push_cast
+    ring
 
 private theorem norm_zeta_at_pos_height {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∀ t : ℝ, 2 * Real.pi ≤ t →
       ‖riemannZeta (criticalLinePoint t)‖ ≤ C * t ^ (1 / 6 + ε) := by
-  have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
-  let K := (6 : ℝ) ^ ε / (ε * Real.log (3 / 2))
+  obtain ⟨A, hA, hzeta⟩ := MetaMathlibExt.exists_alternating_zeta_truncation
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  let K := (4 : ℝ) ^ ε / (ε * Real.log 2)
   have hK : 0 ≤ K := by dsimp [K]; positivity
-  refine ⟨4 * (40000 * K + 12), fun t ht => ?_⟩
+  refine ⟨4 * (A + 70000 * (K + 1)), fun t ht => ?_⟩
   have hpi : 1 ≤ 2 * Real.pi := by linarith [Real.two_le_pi]
   have ht₁ : 1 ≤ t := hpi.trans ht
   have ht₀ : 0 < t := zero_lt_one.trans_le ht₁
@@ -1212,54 +738,43 @@ private theorem norm_zeta_at_pos_height {ε : ℝ} (hε : 0 < ε) :
     dsimp [u]
     rw [← Real.rpow_natCast, ← Real.rpow_mul hR₀.le]
     norm_num
-  have htt : 2 * Real.pi * R = t := by dsimp [R]; field_simp [Real.pi_pos.ne']
+  have htt : 2 * Real.pi * u ^ 3 = t := by rw [hu3]; dsimp [R]; field_simp [Real.pi_pos.ne']
   have hroot : Real.sqrt u ≤ t ^ (1 / 6 : ℝ) := by
     rw [Real.sqrt_eq_rpow]
     dsimp [u]
     rw [← Real.rpow_mul hR₀.le]
     norm_num
     exact Real.rpow_le_rpow hR₀.le hRt (by norm_num)
-  have hlogt : Real.log (6 * u ^ 3) / Real.log (3 / 2) ≤ K * t ^ ε := by
-    have hl := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos (show 0 < 6 * t by positivity) ε)
+  obtain ⟨k, hk, hk'⟩ := exists_nat_pow_near (show 1 ≤ 4 * t by linarith) one_lt_two
+  have hkt : ((k + 1 : ℕ) : ℝ) ≤ (K + 1) * t ^ ε := by
+    have hl := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos (show 0 < 4 * t by positivity) ε)
     rw [Real.log_rpow (by positivity), Real.mul_rpow (by norm_num) ht₀.le] at hl
+    have hkl := Real.log_le_log (by positivity) hk
+    rw [Real.log_pow] at hkl
+    have hkK : (k : ℝ) ≤ K * t ^ ε := by
+      dsimp only [K]
+      rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+      nlinarith [mul_le_mul_of_nonneg_left hkl hε.le]
+    push_cast
+    linarith [Real.one_le_rpow ht₁ hε.le]
+  have hsum := norm_dyadic_alternating_sum hu (k + 1) fun i hi =>
+    (pow_le_pow_right₀ one_le_two (Nat.le_of_lt_succ hi)).trans
+      (hk.trans (by rw [← htt]; nlinarith [Real.pi_le_four, one_le_pow₀ hu (n := 3)]))
+  have hz := hzeta (b := 1 / 2) (by norm_num) (by norm_num) ht₀ (M := 2 ^ (k + 1))
+    (by exact_mod_cast hk'.le)
+  rw [htt] at hsum
+  rw [show ((1 / 2 : ℝ) : ℂ) + t * Complex.I = criticalLinePoint t by
+    simp [criticalLinePoint, mul_comm]] at hz hsum
+  have htwo : (1 / 4 : ℝ) ≤ 2 ^ (1 - 1 / 2 : ℝ) - 1 := by
+    rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
+    linarith [Real.le_sqrt_of_sq_le (show (5 / 4 : ℝ) ^ 2 ≤ 2 by norm_num)]
+  have hmain : ((k + 1 : ℕ) : ℝ) * (70000 * Real.sqrt u) ≤
+      70000 * (K + 1) * t ^ (1 / 6 + ε) := by
     calc
-      _ ≤ Real.log (6 * t) / Real.log (3 / 2) := by
-        rw [hu3]
-        gcongr
-      _ ≤ ((6 : ℝ) ^ ε * t ^ ε / ε) / Real.log (3 / 2) := by
-        refine div_le_div_of_nonneg_right ?_ hlog.le
-        rw [le_div_iff₀ hε]
-        linarith
-      _ = _ := by dsimp [K]; ring
-  have hone : 1 ≤ t ^ (1 / 6 + ε) := Real.one_le_rpow ht₁ (by positivity)
-  have hc : ∀ n : ℕ, ‖chapter7EtaPartialSum (criticalLinePoint t) n‖ ≤
-      (40000 * K + 12) * t ^ (1 / 6 + ε) := by
-    intro n
-    have h := norm_weightedLogSum hu n
-    have he : chapter7EtaPartialSum (criticalLinePoint t) n =
-        ∑ i ∈ Finset.range n, weightedLogTerm (u ^ 3) i := by
-      rw [chapter7EtaPartialSum, ← htt, hu3]
-      simp_rw [etaTerm_eq_weightedLogTerm]
-    rw [he]
-    refine h.trans ?_
-    calc
-      _ ≤ 40000 * t ^ (1 / 6 : ℝ) * (K * t ^ ε) + 12 := by
-        have hlog₀ : 0 ≤ Real.log (6 * u ^ 3) / Real.log (3 / 2) := by
-          have hR₁' : 1 ≤ 6 * u ^ 3 := by nlinarith [one_le_pow₀ hu (n := 3)]
-          exact div_nonneg (Real.log_nonneg hR₁') hlog.le
-        gcongr
-      _ = 40000 * K * t ^ (1 / 6 + ε) + 12 := by
-        rw [Real.rpow_add ht₀]; ring
-      _ ≤ _ := by linarith
-  have hlim := ramanujan_part1_ch7_entry2_faulhaber.1 (criticalLinePoint t)
-    (by rw [criticalLinePoint_re]; norm_num)
-  have hb := le_of_tendsto hlim.norm (Filter.Eventually.of_forall hc)
-  simp only [chapter7Eta, ite_eq_right (criticalLinePoint_ne_one t), norm_mul] at hb
-  change ‖(1 : ℂ) - (2 : ℂ) ^ (1 - criticalLinePoint t)‖ *
-    ‖riemannZeta (criticalLinePoint t)‖ ≤ _ at hb
-  have hlow := mul_le_mul_of_nonneg_right (norm_eta_factor_lower t)
-    (norm_nonneg (riemannZeta (criticalLinePoint t)))
-  linarith
+      _ ≤ ((K + 1) * t ^ ε) * (70000 * t ^ (1 / 6 : ℝ)) := by gcongr
+      _ = _ := by rw [Real.rpow_add ht₀]; ring
+  nlinarith [mul_le_mul_of_nonneg_right htwo (norm_nonneg (riemannZeta (criticalLinePoint t))),
+    mul_le_mul_of_nonneg_left (Real.one_le_rpow ht₁ (by positivity : 0 ≤ 1 / 6 + ε)) hA.le]
 
 private theorem norm_zeta_criticalLine_neg (t : ℝ) :
     ‖riemannZeta (criticalLinePoint (-t))‖ = ‖riemannZeta (criticalLinePoint t)‖ := by
