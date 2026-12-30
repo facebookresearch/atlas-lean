@@ -26,13 +26,12 @@ For every $n\ge 2$, $\mathbb E[T\mid F]-m(0)$ has the sign of $d$, including zer
 
 ## Proof depends on
 
-- [The closed form minimizes the weighted residual sum of squares](../../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/generalized-linear-models/wrss-wls-closed-form-le.md)
-- [Weighted normal equations](../../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/generalized-linear-models/normal-eq-iff-eq-wls-closed-form.md)
-- [Least squares and the normal equations](../../supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md)
+- [The weighted least-squares line is a weighted mean of the secants through the data](../../../../Probability/linear-models-multivariate/generalized-least-squares/weighted-least-squares-line-as-a-mean-of-secants.md), for the unique fit and the value of $T$
+- [Conditional bias of a weighted least-squares line in terms of secants](../../../../Probability/linear-models-multivariate/generalized-least-squares/conditional-bias-of-a-weighted-least-squares-line.md), for the summary values $x_i\in\{-u,0,v\}$ and $t=0$
 
 ## Expansion
 
-A general prerequisite is the conditional bias formula for a weighted least-squares intercept in terms of the secants of the regression function on a finite design.
+The conditional bias formula for a weighted least-squares line has a page, listed above. Look for a treatment of the bias of regression adjustment on a finite set of summary values.
 
 ## Sources
 
