@@ -11,11 +11,12 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Ring
@@ -75,18 +76,9 @@ private theorem momentFn_one {n : ℕ} (a w : Fin n → ℝ) :
 
 /-- `φ` is continuous: each real power is an exponential of a linear function. -/
 private theorem momentFn_continuous {n : ℕ} (a w : Fin n → ℝ)
-    (hpos : ∀ i, 0 < a i) : Continuous (momentFn n a w) := by
-  have hterm : ∀ i : Fin n, Continuous fun s : ℝ => w i * Real.rpow (a i) s := by
-    intro i
-    have heq : ∀ s : ℝ, w i * Real.rpow (a i) s
-        = w i * Real.exp (Real.log (a i) * s) := by
-      intro s
-      rw [Real.rpow_eq_pow, Real.rpow_def_of_pos (hpos i)]
-    rw [funext heq]
-    exact continuous_const.mul
-      (Real.continuous_exp.comp (continuous_const.mul continuous_id'))
-  have hsum := continuous_finsetSum Finset.univ (fun i _ => hterm i)
-  exact hsum
+    (hpos : ∀ i, 0 < a i) : Continuous (momentFn n a w) :=
+  continuous_finsetSum _ fun i _ =>
+    continuous_const.mul (Real.continuous_const_rpow (hpos i).ne')
 
 /-- For `0 < c` and `1 < b`, the map `s ↦ c * b ^ s` is strictly convex on `ℝ`: it is a
 positive multiple of the exponential of the injective linear map `s ↦ log b * s`. -/
@@ -125,30 +117,11 @@ private theorem exists_gt_one {n : ℕ} (a w : Fin n → ℝ)
     (hgt : ∃ i, 0 < w i ∧ 1 < a i) :
     ∃ M : ℝ, 1 < M ∧ 1 < momentFn n a w M := by
   obtain ⟨i₀, hw₀, ha₀⟩ := hgt
-  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (1 / w i₀) ha₀
-  refine ⟨((N + 2 : ℕ) : ℝ), ?_, ?_⟩
-  · have h2 : ((2 : ℕ) : ℝ) ≤ ((N + 2 : ℕ) : ℝ) :=
-      Nat.cast_le.mpr (Nat.le_add_left 2 N)
-    rw [Nat.cast_ofNat] at h2
-    exact lt_of_lt_of_le one_lt_two h2
-  · have hpow : (1 : ℝ) / w i₀ < (a i₀) ^ (N + 2) := by
-      rw [pow_add]
-      have h2 : (1 : ℝ) ≤ (a i₀) ^ 2 := one_le_pow₀ ha₀.le
-      have hN' : (a i₀) ^ N ≤ (a i₀) ^ N * (a i₀) ^ 2 :=
-        le_mul_of_one_le_right (pow_nonneg (hpos i₀).le N) h2
-      exact lt_of_lt_of_le hN hN'
-    have h1 : (1 : ℝ) < w i₀ * (a i₀) ^ (N + 2) := by
-      have h := mul_lt_mul_of_pos_left hpow hw₀
-      rw [mul_one_div_cancel (ne_of_gt hw₀)] at h
-      exact h
-    have hle : w i₀ * Real.rpow (a i₀) ((N + 2 : ℕ) : ℝ)
-        ≤ momentFn n a w ((N + 2 : ℕ) : ℝ) := by
-      have h := Finset.single_le_sum (s := Finset.univ)
-        (fun i _ => term_nonneg a w hw_nonneg hpos ((N + 2 : ℕ) : ℝ) i)
-        (Finset.mem_univ i₀)
-      simpa only [momentFn] using h
-    rw [Real.rpow_eq_pow, Real.rpow_natCast] at hle
-    exact lt_of_lt_of_le h1 hle
+  have hlim := (tendsto_rpow_atTop_of_base_gt_one _ ha₀).const_mul_atTop hw₀
+  obtain ⟨M, hM1, hM⟩ :=
+    ((Filter.eventually_gt_atTop 1).and (hlim.eventually_gt_atTop 1)).exists
+  exact ⟨M, hM1, hM.trans_le (Finset.single_le_sum
+    (fun i _ => term_nonneg a w hw_nonneg hpos M i) (Finset.mem_univ i₀))⟩
 
 /-- If `φ` is strictly convex on `ℝ`, `φ(0) = 1`, `0 < b`, and `φ(b) ≤ 1`, then `φ(s) < 1`
 for `0 < s < b`. -/
@@ -175,15 +148,6 @@ private theorem momentFn_lt_one_of_mem_Ioc {n : ℕ} (a w : Fin n → ℝ)
   rcases eq_or_lt_of_le hs1 with rfl | hs1'
   · exact h1
   · exact momentFn_lt_one_of_lt_of_le_one a w hφ h0 zero_lt_one h1.le hs0 hs1'
-
-/-- Between `0` and a positive root `μ`, that is for `0 < s < μ`, `φ` is below `1`, by
-strict convexity with `φ(0) = 1`. -/
-private theorem momentFn_lt_one_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
-    (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
-    (h0 : momentFn n a w 0 = 1)
-    {μ s : ℝ} (hμ0 : 0 < μ) (hμ : momentFn n a w μ = 1)
-    (hs0 : 0 < s) (hsμ : s < μ) : momentFn n a w s < 1 :=
-  momentFn_lt_one_of_lt_of_le_one a w hφ h0 hμ0 hμ.le hs0 hsμ
 
 /-- If `φ(0) = 1`, then above a positive root `φ` is above `1`, by strict convexity on the
 segment from `0`. -/
@@ -237,7 +201,7 @@ public theorem tailExponent_unique_positive_root
   · obtain ⟨hμ0', hμeq'⟩ := hμ'
     rcases lt_trichotomy μ' μ with hlt | heq | hgt'
     · exfalso
-      have hlt1 := momentFn_lt_one_of_lt_of_root a w hφ h0 hμ0 hμeq hμ0' hlt
+      have hlt1 := momentFn_lt_one_of_lt_of_le_one a w hφ h0 hμ0 hμeq.le hμ0' hlt
       rw [hμeq'] at hlt1
       exact lt_irrefl _ hlt1
     · exact heq
