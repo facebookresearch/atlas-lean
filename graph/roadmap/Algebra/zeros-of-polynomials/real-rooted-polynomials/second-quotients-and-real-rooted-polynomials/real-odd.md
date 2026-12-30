@@ -15,10 +15,7 @@ then all roots of $P$ are real. This is a sufficient bound for this degree, not 
 ## Proof depends on
 
 - [Distinct root moduli in odd degree](complex-odd.md)
-
-## Expansion
-
-Use the conjugation symmetry of a real polynomial: a nonreal root would come with its distinct conjugate of the same modulus. The distinct-modulus input here is the odd-degree theorem with the next even threshold.
+- [Polynomial evaluation along successive coefficient maps](../../../polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/evaluation-along-successive-coefficient-maps.md)
 
 ## Sources
 
