@@ -30,15 +30,17 @@ In item 1 there is no condition on the size of the rates of loss. The number of 
 
 ## Proof depends on
 
+- [Monotone transition semigroups on a finite ordered set](../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/monotone-transition-semigroups-on-a-finite-ordered-set.md) and [monotone nearest-neighbour rates on a product of chains](../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/monotone-nearest-neighbour-rates-on-a-product-of-chains.md), for item 1
+- [Characterizations and closure properties of stochastic domination](../../Probability/correlation-inequalities/first-order-stochastic-domination/stochastic-domination-characterizations.md), for the mean in item 1
+- [Transition probabilities of the constructed chain](../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-eq.md), for the law of $X_t$
+- [Minimality of the mean hitting time](../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time-le.md) and [jump matrix of a rate matrix](../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md), for the mean time in item 2
 - [A three-state dependency model of constructive neutral evolution](a-three-state-model-of-constructive-neutral-evol.md), for the stationary law of one component
-- [Characterizations and closure properties of stochastic domination](../../Probability/correlation-inequalities/first-order-stochastic-domination/stochastic-domination-characterizations.md)
-- [Chapman–Kolmogorov equation for the transition semigroup](../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-add.md)
-- [Compensated-generator martingale of a finite chain](../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/compensated-generator-martingale-of-finite-ctmc.md), for the mean time in item 2
+- [Kolmogorov backward equation](../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-backward.md), for the law of one independent component
 - [Total-variation convergence to equilibrium for countable continuous-time chains](../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/total-variation-convergence-for-countable-ctmcs.md), for the limit in item 3
 
 ## Expansion
 
-First find the places in the cited article for the mechanism. A good expansion couples two copies of the chain with ordered starting points so that the order is kept, and compares one component with the three-state model for the mean time.
+The monotonicity in item 1 has pages of its own, and the mean time in item 2 follows from the linked bound for hitting times. It remains to find the places in the cited article for the mechanism, and to compare the model with it.
 
 ## Sources
 
