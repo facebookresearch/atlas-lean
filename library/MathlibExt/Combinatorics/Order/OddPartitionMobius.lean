@@ -35,26 +35,11 @@ private theorem IncidenceAlgebra.mu_eq_of_sum_Icc_eq_zero
   induction y using WellFoundedLT.induction with
   | ind y ih =>
     rcases eq_or_lt_of_le hy with rfl | hlt
-    · rw [IncidenceAlgebra.mu_self]; exact h1.symm
-    · have hne : a ≠ y := ne_of_lt hlt
-      rw [IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hne]
-      have hins : insert y (Finset.Ico a y) = Finset.Icc a y := by
-        rw [Finset.Ico_insert_right hy]
-      have hnot : y ∉ Finset.Ico a y := Finset.right_notMem_Ico
-      have hsum : ∑ x ∈ Finset.Ico a y, g x
-          = ∑ x ∈ Finset.Ico a y, (IncidenceAlgebra.mu 𝕜 : IncidenceAlgebra 𝕜 α) a x := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        rw [Finset.mem_Ico] at hx
-        exact (ih x hx.2 hx.1).symm
-      have hsplit : ∑ x ∈ Finset.Icc a y, g x
-          = g y + ∑ x ∈ Finset.Ico a y, g x := by
-        conv_lhs => rw [← hins]
-        rw [Finset.sum_insert hnot]
-      have hzero : g y + ∑ x ∈ Finset.Ico a y, (IncidenceAlgebra.mu 𝕜 : IncidenceAlgebra 𝕜 α) a x =
-          0 := by
-        rw [← hsum, ← hsplit]; exact h0 y hlt
-      exact (eq_neg_of_add_eq_zero_left hzero).symm
+    · rw [IncidenceAlgebra.mu_self, h1]
+    · rw [IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hlt.ne, neg_eq_iff_add_eq_zero,
+        Finset.sum_congr rfl fun x hx => ih x (Finset.mem_Ico.mp hx).2 (Finset.mem_Ico.mp hx).1,
+        Finset.sum_Ico_add_eq_sum_Icc hy]
+      exact h0 y hlt
 
 namespace MetaMathlibExt
 
@@ -284,65 +269,19 @@ private theorem oddPartitionSumValue_succ (m : ℕ) :
         · exact ⟨j + 1, rfl⟩
         · omega
         · omega
-      rw [hRHS]
+      rw [hRHS, ← sum_range_choose_mul_oddPartitionSumValue_eq_zero (j + 1) hk1]
       -- reindex even j' = 2i
-      have hsub : Finset.image (fun i => 2 * i) (Finset.range (j + 1 + 1))
-          ⊆ Finset.range (2 * (j + 1) + 1) := by
-        intro x hx
-        simp only [Finset.mem_image, Finset.mem_range] at hx ⊢
-        obtain ⟨i, hi, rfl⟩ := hx
+      refine (Finset.sum_of_injOn (fun i => 2 * i) (fun a _ b _ h => by simpa using h)
+        (fun i hi => ?_) (fun x hx hxout => ?_) fun i _ => ?_).symm
+      · simp only [Finset.coe_range, Set.mem_Iio] at hi ⊢
         omega
-      have hvan : ∀ x ∈ Finset.range (2 * (j + 1) + 1),
-          x ∉ Finset.image (fun i => 2 * i) (Finset.range (j + 1 + 1)) →
-          ((Nat.choose (2 * (j + 1)) x : ℕ) : ℤ) * oddPartitionMobiusValueOdd (x + 1)
-            * oddPartitionSumValue (2 * (j + 1) - x) = 0 := by
-        intro x hx hxout
-        have hxle : x ≤ 2 * (j + 1) := by
-          rw [Finset.mem_range] at hx; omega
-        have hodd : Odd x := by
-          rcases Nat.even_or_odd x with hev | hod
-          · obtain ⟨t, ht⟩ := hev
-            exfalso
-            apply hxout
-            have ht2 : x = 2 * t := by omega
-            rw [ht2]
-            apply Finset.mem_image.mpr
-            refine ⟨t, ?_, rfl⟩
-            rw [Finset.mem_range]; omega
-          · exact hod
-        have hFF : oddPartitionMobiusValueOdd (x + 1) = 0 := by
-          apply oddPartitionMobiusValueOdd_of_even
-          exact Odd.add_one hodd
-        rw [hFF, mul_zero, zero_mul]
-      have himg : ∑ x ∈ Finset.image (fun i => 2 * i) (Finset.range (j + 1 + 1)),
-            ((Nat.choose (2 * (j + 1)) x : ℕ) : ℤ) * oddPartitionMobiusValueOdd (x + 1)
-              * oddPartitionSumValue (2 * (j + 1) - x)
-          = ∑ x ∈ Finset.range (2 * (j + 1) + 1),
-            ((Nat.choose (2 * (j + 1)) x : ℕ) : ℤ) * oddPartitionMobiusValueOdd (x + 1)
-              * oddPartitionSumValue (2 * (j + 1) - x) :=
-        Finset.sum_subset hsub hvan
-      have hinj : Set.InjOn (fun i => 2 * i)
-          (↑(Finset.range (j + 1 + 1)) : Set ℕ) := by
-        intro a _ b _ h
-        have h2 : 2 * a = 2 * b := h
-        omega
-      have hstep : ∑ x ∈ Finset.image (fun i => 2 * i) (Finset.range (j + 1 + 1)),
-            ((Nat.choose (2 * (j + 1)) x : ℕ) : ℤ) * oddPartitionMobiusValueOdd (x + 1)
-              * oddPartitionSumValue (2 * (j + 1) - x)
-          = ∑ i ∈ Finset.range (j + 1 + 1),
-            ((Nat.choose (2 * (j + 1)) (2 * i) : ℕ) : ℤ)
-              * oddPartitionMobiusValue (2 * i + 1)
-              * oddPartitionSumValue (2 * (j + 1) - 2 * i) := by
-        rw [Finset.sum_image hinj]
-        apply Finset.sum_congr rfl
-        intro i _
-        have hFF : oddPartitionMobiusValueOdd (2 * i + 1) = oddPartitionMobiusValue
-            (2 * i + 1) := by
-          apply oddPartitionMobiusValueOdd_of_odd
-          exact ⟨i, rfl⟩
-        rw [hFF]
-      rw [← himg, hstep]
-      exact sum_range_choose_mul_oddPartitionSumValue_eq_zero (j + 1) hk1
+      · have hodd : Odd x := by
+          rw [← Nat.not_even_iff_odd]
+          rintro ⟨t, rfl⟩
+          rw [Finset.mem_range] at hx
+          exact hxout ⟨t, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), two_mul t⟩
+        rw [oddPartitionMobiusValueOdd_of_even hodd.add_one, mul_zero, zero_mul]
+      · rw [oddPartitionMobiusValueOdd_of_odd ⟨i, rfl⟩]
   · -- m odd: m = 2 * k + 1, single term j = 2 * k
     subst hk
     have hmem : 2 * k ∈ Finset.range (2 * k + 1 + 1) := by
@@ -397,22 +336,10 @@ end MetaMathlibExt
 private theorem Finpartition.exists_two_le_card_of_ne_bot {α : Type*} [DecidableEq α]
     {s : Finset α} (y : Finpartition s) (hy : y ≠ ⊥) :
     ∃ c ∈ y.parts, 2 ≤ #c := by
-  by_contra hcon
-  simp only [not_exists, not_and, not_le] at hcon
-  apply hy
-  apply le_antisymm _ (bot_le : (⊥ : Finpartition s) ≤ y)
-  intro b hb
-  have hcard : #b = 1 := by
-    have hpos := (y.nonempty_of_mem_parts hb).card_pos
-    have hlt := hcon b hb
-    omega
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hcard
-  have h1 : a ∈ b := by rw [ha]; exact Finset.mem_singleton_self a
-  have has : a ∈ s := y.subset hb h1
-  refine ⟨{a}, ?_, ?_⟩
-  · rw [Finpartition.mem_bot_iff]
-    exact ⟨a, has, rfl⟩
-  · rw [ha]
+  contrapose! hy
+  rw [Finpartition.eq_bot_iff_card_parts_eq_card, ← y.sum_card_parts, Finset.card_eq_sum_ones]
+  exact Finset.sum_congr rfl fun c hc =>
+    (y.one_le_card_of_mem_parts hc).antisymm (Nat.le_of_lt_succ (hy c hc))
 
 private theorem oddCardProd_bind {α : Type*} [DecidableEq α] {s : Finset α}
     (y : Finpartition s) (Q : ∀ c ∈ y.parts, Finpartition c) (w : ℕ → ℤ) :
@@ -710,166 +637,42 @@ private theorem oddPartition_sum_Icc_guess_eq_zero (n : ℕ) (hn : 0 < n)
       oddPartitionGuess n x.val = 0 := by
   classical
   -- Step 1: reindex to X = univ.filter (· ≤ y.val)
-  have hIcc : ∀ x :
-      {P : Finpartition (Finset.univ : Finset (Fin n)) //
-        P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card},
-      x ∈ Finset.Icc (⟨⊥, hb⟩ :
-        {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y ↔ x.val ≤ y.val := by
-    intro x
-    rw [Finset.mem_Icc]
-    constructor
-    · intro h
-      exact h.2
-    · intro h
-      exact ⟨(bot_le : (⊥ : Finpartition (Finset.univ : Finset (Fin n))) ≤ x.val), h⟩
-  have himg : Finset.image Subtype.val
-      (Finset.Icc (⟨⊥, hb⟩ :
-        {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y)
-      ⊆ Finset.univ.filter (fun P => P ≤ y.val) := by
-    intro P hP
-    rw [Finset.mem_image] at hP
-    obtain ⟨x, hx, rfl⟩ := hP
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, (hIcc x).mp hx⟩
-  have hinj : Set.InjOn Subtype.val
-      (↑(Finset.Icc (⟨⊥, hb⟩ :
-        {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y) :
-        Set {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) :=
-    fun a _ b _ h => Subtype.val_injective h
-  have h1 : ∑ x ∈ Finset.Icc (⟨⊥, hb⟩ :
-      {P : Finpartition (Finset.univ : Finset (Fin n)) //
-        P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y, oddPartitionGuess n x.val
-      = ∑ P ∈ Finset.image Subtype.val (Finset.Icc (⟨⊥, hb⟩ :
-        {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y), oddPartitionGuess n P :=
-    (Finset.sum_image hinj).symm
-  have hvan : ∀ P ∈ Finset.univ.filter
-      (fun P : Finpartition (Finset.univ : Finset (Fin n)) => P ≤ y.val),
-      P ∉ Finset.image Subtype.val (Finset.Icc (⟨⊥, hb⟩ :
-        {P : Finpartition (Finset.univ : Finset (Fin n)) //
-          P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y) →
-      oddPartitionGuess n P = 0 := by
-    intro P hPX hPnot
-    by_cases hPS : P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card
-    · exfalso
-      apply hPnot
-      apply Finset.mem_image.mpr
-      refine ⟨⟨P, hPS⟩, ?_, rfl⟩
-      rw [hIcc]
-      exact (Finset.mem_filter.mp hPX).2
-    · rw [not_or] at hPS
-      obtain ⟨hneT, hneO⟩ := hPS
-      simp only [not_forall] at hneO
-      obtain ⟨b, hbP, hnb⟩ := hneO
-      have hbeven : Even b.card := Nat.not_odd_iff_even.mp hnb
-      unfold oddPartitionGuess
-      rw [ite_eq_right hneT]
-      unfold Finpartition.cardProd
-      apply Finset.prod_eq_zero hbP
-      exact oddPartitionMobiusValueOdd_of_even hbeven
   have hstep1 : ∑ x ∈ Finset.Icc (⟨⊥, hb⟩ :
       {P : Finpartition (Finset.univ : Finset (Fin n)) //
         P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) y, oddPartitionGuess n x.val
       = ∑ P ∈ Finset.univ.filter (fun P : Finpartition (Finset.univ : Finset (Fin n)) => P ≤ y.val),
-        oddPartitionGuess n P :=
-    h1.trans (Finset.sum_subset himg hvan)
+        oddPartitionGuess n P := by
+    refine Eq.trans ?_ (Finset.sum_filter_of_ne (p := fun P : Finpartition
+      (Finset.univ : Finset (Fin n)) => P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card) fun P _ hP => ?_)
+    · rw [← Finset.sum_subtype_eq_sum_filter]
+      refine Finset.sum_congr ?_ fun _ _ => rfl
+      ext x
+      simp [← Subtype.coe_le_coe]
+    · by_contra! hPS
+      obtain ⟨hneT, b, hbP, hnb⟩ := hPS
+      rw [oddPartitionGuess, ite_eq_right hneT] at hP
+      exact hP (Finset.prod_eq_zero hbP (oddPartitionMobiusValueOdd_of_even hnb))
   rw [hstep1]
   by_cases hyT : y.val = ⊤
   · -- Step 3: y.val = ⊤
     have hn1 : n ≠ 1 := by
-      intro h1
-      subst h1
-      obtain ⟨u, hu⟩ := Finset.card_eq_one.mp (Finset.card_fin 1)
-      have hbot_top : (⊥ : Finpartition (Finset.univ : Finset (Fin 1))) = ⊤ := by
-        apply Finpartition.ext
-        have hbot : (⊥ : Finpartition (Finset.univ : Finset (Fin 1))).parts = {{u}} := by
-          rw [Finpartition.parts_bot, hu, Finset.map_singleton]
-          rfl
-        have hune : (Finset.univ : Finset (Fin 1)) ≠ ⊥ := by
-          rw [hu, Finset.bot_eq_empty]
-          exact Finset.singleton_ne_empty u
-        have hsub2 : (⊤ : Finpartition (Finset.univ : Finset (Fin 1))).parts ⊆ {{u}} := by
-          have hsub := Finpartition.parts_top_subset (Finset.univ : Finset (Fin 1))
-          intro c hc
-          have h1 := Finset.mem_singleton.mp (hsub hc)
-          rw [Finset.mem_singleton, h1, hu]
-        have htop : (⊤ : Finpartition (Finset.univ : Finset (Fin 1))).parts = {{u}} := by
-          obtain ⟨b, hbT⟩ := (⊤ : Finpartition (Finset.univ : Finset (Fin 1))).parts_nonempty hune
-          have hbeq : b = {u} := Finset.mem_singleton.mp (hsub2 hbT)
-          ext c
-          simp only [Finset.mem_singleton]
-          constructor
-          · intro hc
-            exact Finset.mem_singleton.mp (hsub2 hc)
-          · intro hc
-            rw [hc, ← hbeq]
-            exact hbT
-        rw [hbot, htop]
-      have hybot : (⟨⊥, hb⟩ :
-          {P : Finpartition (Finset.univ : Finset (Fin 1)) //
-            P = ⊤ ∨ ∀ b ∈ P.parts, Odd b.card}) = y :=
-        Subtype.ext (hbot_top.trans hyT.symm)
-      exact (ne_of_lt hy) hybot
-    have hXuniv : Finset.univ.filter
-        (fun P : Finpartition (Finset.univ : Finset (Fin n)) => P ≤ y.val) = Finset.univ := by
-      rw [hyT]
-      exact Finset.filter_true_of_mem (fun _ _ => le_top)
-    have htop : (⊤ : Finpartition (Finset.univ : Finset (Fin n))) ∈
-        (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin n)))) :=
-      Finset.mem_univ _
-    have hsplit := Finset.add_sum_erase (Finset.univ :
-      Finset (Finpartition (Finset.univ : Finset (Fin n))))
-      (fun P => oddPartitionGuess n P) htop
-    have hgT : oddPartitionGuess n (⊤ : Finpartition (Finset.univ : Finset (Fin n)))
-        = oddPartitionMobiusValue n := by
-      simp [oddPartitionGuess]
-    have herase : ∑ P ∈ Finset.univ.erase
-        (⊤ : Finpartition (Finset.univ : Finset (Fin n))), oddPartitionGuess n P
-        = ∑ P ∈ Finset.univ.erase
-          (⊤ : Finpartition (Finset.univ : Finset (Fin n))),
-          P.cardProd oddPartitionMobiusValueOdd := by
-      apply Finset.sum_congr rfl
-      intro P hP
-      rw [Finset.mem_erase] at hP
-      simp [oddPartitionGuess, hP.1]
-    have hsplit2 := Finset.add_sum_erase (Finset.univ :
-      Finset (Finpartition (Finset.univ : Finset (Fin n))))
-      (fun P => P.cardProd oddPartitionMobiusValueOdd) htop
-    have htot := sum_cardProd_oddPartitionMobiusValueOdd
-      (Finset.univ : Finset (Fin n))
-    have hbridge : (∑ P : Finpartition (Finset.univ : Finset (Fin n)),
-          P.cardProd oddPartitionMobiusValueOdd)
-        = ∑ P ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin n)))),
-          P.cardProd oddPartitionMobiusValueOdd := rfl
-    have hcard : #(Finset.univ : Finset (Fin n)) = n := Finset.card_fin n
+      rintro rfl
+      exact hy.ne (Subtype.ext (((Finpartition.eq_top_iff_card_parts_eq_one _
+        Finset.univ_nonempty).mpr (Finpartition.card_bot _)).trans hyT.symm))
     have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
-    have hneU : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty
-    have htopC : (⊤ : Finpartition (Finset.univ : Finset (Fin n))).cardProd
-        oddPartitionMobiusValueOdd
-        = oddPartitionMobiusValueOdd (#(Finset.univ : Finset (Fin n))) :=
-      Finpartition.cardProd_top hneU _
-    have hTuniv : ∑ P ∈ (Finset.univ :
-        Finset (Finpartition (Finset.univ : Finset (Fin n)))),
-        P.cardProd oddPartitionMobiusValueOdd = oddPartitionSumValue n := by
-      rw [← hbridge, htot, hcard]
-    have hC : (⊤ : Finpartition (Finset.univ : Finset (Fin n))).cardProd
-        oddPartitionMobiusValueOdd = oddPartitionMobiusValueOdd n := by
-      rw [htopC, hcard]
-    have hE : ∑ P ∈ Finset.univ.erase
-        (⊤ : Finpartition (Finset.univ : Finset (Fin n))),
-        P.cardProd oddPartitionMobiusValueOdd
-        = oddPartitionSumValue n - oddPartitionMobiusValueOdd n := by
-      linear_combination hsplit2 + hTuniv - hC
     have hfin : ∑ P ∈ Finset.univ.filter
         (fun P : Finpartition (Finset.univ : Finset (Fin n)) => P ≤ y.val),
         oddPartitionGuess n P
         = oddPartitionMobiusValue n
           + (oddPartitionSumValue n - oddPartitionMobiusValueOdd n) := by
-      rw [hXuniv, ← hsplit, hgT, herase, hE]
+      have herase : ∀ P ∈ Finset.univ.erase (⊤ : Finpartition (Finset.univ : Finset (Fin n))),
+          oddPartitionGuess n P = P.cardProd oddPartitionMobiusValueOdd := fun P hP =>
+        ite_eq_right (Finset.ne_of_mem_erase hP)
+      rw [hyT, Finset.filter_true_of_mem fun _ _ => le_top,
+        ← Finset.add_sum_erase _ _ (Finset.mem_univ ⊤), Finset.sum_congr rfl herase,
+        Finset.sum_erase_eq_sub (Finset.mem_univ _), sum_cardProd_oddPartitionMobiusValueOdd,
+        Finpartition.cardProd_top Finset.univ_nonempty, Finset.card_fin, oddPartitionGuess,
+        ite_eq_left rfl]
     rw [hfin]
     rcases Nat.even_or_odd n with hev | hod
     · have ht := oddPartitionSumValue_of_even hev (by omega) hn1
@@ -985,17 +788,8 @@ theorem oddPartitionPoset_mobiusNumber (n : ℕ) (hn : 0 < n) :
     change oddPartitionGuess n (⊥ : Finpartition (Finset.univ : Finset (Fin n))) = 1
     by_cases hBT : (⊥ : Finpartition (Finset.univ : Finset (Fin n))) = ⊤
     · have hn1 : n = 1 := by
-        have hcb : #((⊥ : Finpartition (Finset.univ : Finset (Fin n))).parts) = n := by
-          rw [Finpartition.card_bot, Finset.card_fin]
-        have hct : #((⊤ : Finpartition (Finset.univ : Finset (Fin n))).parts) ≤ 1 := by
-          classical
-          have hsub := Finpartition.parts_top_subset (Finset.univ : Finset (Fin n))
-          calc #((⊤ : Finpartition (Finset.univ : Finset (Fin n))).parts)
-              ≤ #({(Finset.univ : Finset (Fin n))} : Finset (Finset (Fin n))) :=
-                Finset.card_le_card hsub
-            _ = 1 := Finset.card_singleton _
-        rw [hBT] at hcb
-        omega
+        have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
+        simpa using (Finpartition.eq_top_iff_card_parts_eq_one _ Finset.univ_nonempty).mp hBT
       subst hn1
       simp [oddPartitionGuess, hBT, oddPartitionMobiusValue_one]
     · simp only [oddPartitionGuess, hBT, ↓reduceIte]
