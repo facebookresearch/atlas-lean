@@ -378,84 +378,6 @@ private lemma spacetimeMomentum {w : Space × ℝ → Space} {p φ : Space × �
   field_simp [hρ.ne']
   ring
 
--- Euler's momentum equation alone gives constant circulation. The public theorem below
--- retains incompressibility to match the source statement.
-private lemma circulation_of_momentum
-    {U : Set Space} (hU : IsOpen U)
-    {J : Set ℝ} (hJ : IsOpen J) (hJInterval : J.OrdConnected)
-    {ρ : ℝ} (hρ : 0 < ρ)
-    {v : Space → ℝ → Space}
-    {p Φ : Space → ℝ → ℝ}
-    (hv : ContDiffOn ℝ 1 (fun z : Space × ℝ => v z.1 z.2) (U ×ˢ J))
-    (hp : ContDiffOn ℝ 1 (fun z : Space × ℝ => p z.1 z.2) (U ×ˢ J))
-    (hΦ : ContDiffOn ℝ 1 (fun z : Space × ℝ => Φ z.1 z.2) (U ×ˢ J))
-    (hEuler : ∀ x ∈ U, ∀ t ∈ J,
-      deriv (fun τ => v x τ) t + fderiv ℝ (fun y => v y t) x (v x t) =
-        -(ρ⁻¹ • gradient (fun y => p y t) x) - gradient (fun y => Φ y t) x)
-    {t₀ : ℝ} (ht₀ : t₀ ∈ J)
-    {γ : ℝ → Space}
-    (hγContinuous : ContinuousOn γ (Icc 0 1))
-    (hγU : ∀ s ∈ Icc (0 : ℝ) 1, γ s ∈ U)
-    (hγClosed : γ 0 = γ 1)
-    (hγC1 : ∃ (n : ℕ) (a : Fin (n + 1) → ℝ),
-      StrictMono a ∧ a 0 = 0 ∧ a (Fin.last n) = 1 ∧
-        ∀ i : Fin n, ContDiffOn ℝ 1 γ (Icc (a i.castSucc) (a i.succ)))
-    {I : Set ℝ} (hIInterval : I.OrdConnected) (hIJ : I ⊆ J) (ht₀I : t₀ ∈ I)
-    {X : ℝ → Space → Space}
-    (hXInitial : ∀ a ∈ U, X t₀ a = a)
-    (hX : ∀ s ∈ Icc (0 : ℝ) 1,
-      IsIntegralCurveOn (fun t => X t (γ s)) (fun t x => v x t) I)
-    (hXU : ∀ t ∈ I, ∀ s ∈ Icc (0 : ℝ) 1, X t (γ s) ∈ U) :
-    let C : ℝ → ℝ → Space := fun t s => X t (γ s)
-    let Γ : ℝ → ℝ := fun t =>
-      ∫ s in (0 : ℝ)..1, inner ℝ (v (C t s) t) (derivWithin (C t) (Icc 0 1) s)
-    ∀ t ∈ I, Γ t = Γ t₀ := by
-  intro C Γ T hT
-  let w : Space × ℝ → Space := fun z ↦ v z.1 z.2
-  let P : Space × ℝ → ℝ := fun z ↦ ρ⁻¹ * p z.1 z.2 + Φ z.1 z.2
-  let H (u s : ℝ) := inner ℝ (w (C u s, u)) (w (C u s, u)) / 2 - P (C u s, u)
-  let A (s : ℝ) := ∫ u in t₀..T, H u s
-  have hO := hU.prod hJ
-  have hP : ContDiffOn ℝ 1 P (U ×ˢ J) := (contDiffOn_const.mul hp).add hΦ
-  have he (z : Space × ℝ) (hz : z ∈ U ×ˢ J) (d : Space) :
-      inner ℝ (fderiv ℝ w z (w z, 1)) d = -fderiv ℝ P z (d, 0) := by
-    let p' : Space × ℝ → ℝ := fun z ↦ p z.1 z.2
-    let φ : Space × ℝ → ℝ := fun z ↦ Φ z.1 z.2
-    have hd : DifferentiableAt ℝ p' z :=
-      (hp.contDiffAt (hO.mem_nhds hz)).differentiableAt one_ne_zero
-    have hφ : DifferentiableAt ℝ φ z :=
-      (hΦ.contDiffAt (hO.mem_nhds hz)).differentiableAt one_ne_zero
-    have h := spacetimeMomentum (w := w) hρ
-      ((hv.contDiffAt (hO.mem_nhds hz)).differentiableAt one_ne_zero) hd hφ
-      (hEuler _ hz.1 _ hz.2) d
-    have hsum : fderiv ℝ P z = ρ⁻¹ • fderiv ℝ p' z + fderiv ℝ φ z :=
-      ((hd.hasFDerivAt.const_mul ρ⁻¹).add hφ.hasFDerivAt).fderiv
-    rw [hsum]
-    simp only [add_apply, smul_apply, smul_eq_mul]
-    field_simp [hρ.ne']
-    linarith only [h]
-  obtain ⟨n, a, ha, ha₀, ha₁, hγ⟩ := hγC1
-  have hsub := hIInterval.uIcc_subset ht₀I hT
-  have hm {u s} (hu : u ∈ uIcc t₀ T) (hs : s ∈ Icc (0 : ℝ) 1) : (C u s, u) ∈ U ×ˢ J :=
-    ⟨hXU _ (hsub hu) _ hs, hJInterval.uIcc_subset ht₀ (hIJ hT) hu⟩
-  have hc : ContinuousOn (fun q : ℝ × ℝ ↦ (C q.1 q.2, q.1)) (uIcc t₀ T ×ˢ Icc 0 1) :=
-    pathFamilyContinuous hO (hv.prodMk (contDiffOn_const (c := (1 : ℝ))))
-      (hγContinuous.prodMk (continuousOn_const (c := t₀)))
-      (fun s hs ↦ Prod.ext (hXInitial _ (hγU s hs)) rfl)
-      (fun s hs u hu ↦ ((hX s hs).mono hsub u hu).prodMk (hasDerivWithinAt_id _ _))
-      (fun _ hq ↦ hm hq.1 hq.2)
-  have hsum := joinArcs (A := A) a (fun i ↦ by
-    have hab := ha i.castSucc_lt_succ
-    have hab' : Icc (a i.castSucc) (a i.succ) ⊆ Icc 0 1 := by
-      rw [← ha₀, ← ha₁]
-      exact Icc_subset_Icc (ha.monotone (Fin.zero_le _)) (ha.monotone (Fin.le_last _))
-    exact arcBalance (C := C) hO hv hP he hab hab' (hγ i)
-      (fun s hs ↦ hXInitial _ (hγU _ (hab' hs)))
-      (fun s hs ↦ (hX s (hab' hs)).mono hsub)
-      (fun _ hu _ hs ↦ hm hu (hab' hs)) (hc.mono (prod_mono Subset.rfl hab')))
-  have hclosed : A 1 = A 0 := by simp [A, H, C, hγClosed]
-  exact sub_eq_zero.mp (by simpa [ha₀, ha₁, hclosed, Γ, w] using hsum.2.2)
-
 /-- In an inviscid incompressible fluid on an open set `U ⊆ ℝ³` and an open time interval `J`,
 let the velocity `v`, pressure `p`, and body-force potential `Φ` be jointly `C¹`, with constant
 density `ρ > 0`, satisfying Euler's momentum equation and zero spatial divergence. If `X` follows
@@ -504,8 +426,45 @@ public theorem kelvin_circulation_constant
     let C : ℝ → ℝ → EuclideanSpace ℝ (Fin 3) := fun t s => X t (γ s)
     let Γ : ℝ → ℝ := fun t =>
       ∫ s in (0 : ℝ)..1, inner ℝ (v (C t s) t) (derivWithin (C t) (Icc 0 1) s)
-    ∀ t ∈ I, Γ t = Γ t₀ :=
-  circulation_of_momentum hU hJ hJInterval hρ hv hp hΦ hEuler ht₀ hγContinuous hγU hγClosed hγC1
-    hIInterval hIJ ht₀I hXInitial hX hXU
+    ∀ t ∈ I, Γ t = Γ t₀ := by
+  -- The momentum equation suffices for circulation; incompressibility is not needed here.
+  intro C Γ T hT
+  let w : Space × ℝ → Space := fun z ↦ v z.1 z.2
+  let P : Space × ℝ → ℝ := fun z ↦ ρ⁻¹ * p z.1 z.2 + Φ z.1 z.2
+  let H (u s : ℝ) := inner ℝ (w (C u s, u)) (w (C u s, u)) / 2 - P (C u s, u)
+  let A (s : ℝ) := ∫ u in t₀..T, H u s
+  have hO := hU.prod hJ
+  have hP : ContDiffOn ℝ 1 P (U ×ˢ J) := (contDiffOn_const.mul hp).add hΦ
+  have he (z : Space × ℝ) (hz : z ∈ U ×ˢ J) (d : Space) :
+      inner ℝ (fderiv ℝ w z (w z, 1)) d = -fderiv ℝ P z (d, 0) := by
+    have hzO := hO.mem_nhds hz
+    have hw := (hv.contDiffAt hzO).differentiableAt one_ne_zero
+    have hd := (hp.contDiffAt hzO).differentiableAt one_ne_zero
+    have hφ := (hΦ.contDiffAt hzO).differentiableAt one_ne_zero
+    rw [fderiv_fun_add (hd.const_mul ρ⁻¹) hφ, fderiv_const_mul hd]
+    simp only [add_apply, smul_apply, smul_eq_mul]
+    field_simp [hρ.ne']
+    exact (mul_comm _ ρ).trans (spacetimeMomentum hρ hw hd hφ (hEuler _ hz.1 _ hz.2) d)
+  obtain ⟨n, a, ha, ha₀, ha₁, hγ⟩ := hγC1
+  have hsub := hIInterval.uIcc_subset ht₀I hT
+  have hm {u s} (hu : u ∈ uIcc t₀ T) (hs : s ∈ Icc (0 : ℝ) 1) : (C u s, u) ∈ U ×ˢ J :=
+    ⟨hXU _ (hsub hu) _ hs, hJInterval.uIcc_subset ht₀ (hIJ hT) hu⟩
+  have hc : ContinuousOn (fun q : ℝ × ℝ ↦ (C q.1 q.2, q.1)) (uIcc t₀ T ×ˢ Icc 0 1) :=
+    pathFamilyContinuous hO (hv.prodMk (contDiffOn_const (c := (1 : ℝ))))
+      (hγContinuous.prodMk (continuousOn_const (c := t₀)))
+      (fun s hs ↦ Prod.ext (hXInitial _ (hγU s hs)) rfl)
+      (fun s hs u hu ↦ ((hX s hs).mono hsub u hu).prodMk (hasDerivWithinAt_id _ _))
+      (fun _ hq ↦ hm hq.1 hq.2)
+  have hsum := joinArcs (A := A) a (fun i ↦ by
+    have hab := ha i.castSucc_lt_succ
+    have hab' : Icc (a i.castSucc) (a i.succ) ⊆ Icc 0 1 := by
+      rw [← ha₀, ← ha₁]
+      exact Icc_subset_Icc (ha.monotone (Fin.zero_le _)) (ha.monotone (Fin.le_last _))
+    exact arcBalance (C := C) hO hv hP he hab hab' (hγ i)
+      (fun s hs ↦ hXInitial _ (hγU _ (hab' hs)))
+      (fun s hs ↦ (hX s (hab' hs)).mono hsub)
+      (fun _ hu _ hs ↦ hm hu (hab' hs)) (hc.mono (prod_mono Subset.rfl hab')))
+  have hclosed : A 1 = A 0 := by simp [A, H, C, hγClosed]
+  exact sub_eq_zero.mp (by simpa [ha₀, ha₁, hclosed, Γ, w] using hsum.2.2)
 
 end WantedExt.Physics
