@@ -28,3 +28,4 @@ State the exact truncated root weights and their replacements, the diagonal mass
 - [Tilted absolute moment](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L175-L177)
 - [Coefficient estimate hypotheses](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L1790-L1802)
 - [Finite simultaneous-root lemma and small-loss hypotheses](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L3253-L3263)
+- The only source given for this statement is OpenAI's published material (the openai/LongGapsBetweenPrimes repository at revision 03a1190d), which we have not read; we have not checked the statement against a source.

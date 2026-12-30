@@ -19,3 +19,4 @@ Isolate the uniform estimate for the real-character family in terms of the weigh
 
 - [SiegelZeros.lean — `exists_absolute_real_zero_gap`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SiegelZeros.lean#L8-L16)
 - [SiegelZeros.lean — `dirichletRealZeroBound_proof`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SiegelZeros.lean#L19-L27)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -20,3 +20,4 @@ with the supremum read as the totalized real supremum. Boundedness of the set in
 
 - [`OAI.PartialPermutation` model definitions and finite comparison statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L9-L108).
 - [Challenge statement with the same model and hypotheses](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/PartialPermutation.lean#L9-L111). The challenge leaves the theorem body blank; the [checked solution](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Main.lean#L11-L51) is separate.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision fd4aeeb2), which we have not read; we have not checked the statement against a source.

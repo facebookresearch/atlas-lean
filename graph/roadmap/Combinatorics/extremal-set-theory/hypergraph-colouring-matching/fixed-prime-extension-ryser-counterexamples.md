@@ -16,3 +16,4 @@ Separate the finite-field construction and its threshold choices from the extrem
 
 - [Claimed statement: `OAI.RyserCoveringCounterexample.exists_prime_eventually_counterexampleRank`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RyserCovering.lean#L49-L54)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/162.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

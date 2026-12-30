@@ -22,3 +22,4 @@ $$
 
 - [OpenAI, `mean` and `HasMean` for probability mass functions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Expectations.lean#L12-L25).
 - [The posterior score, its second-moment bound, and `advantage_lower_from_score`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Supercritical.lean#L235-L291).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

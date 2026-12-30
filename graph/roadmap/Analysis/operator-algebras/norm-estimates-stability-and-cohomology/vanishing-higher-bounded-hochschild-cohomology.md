@@ -24,3 +24,4 @@ The [bounded cohomology definition](../von-neumann-algebras/bounded-hochschild-c
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/295.md)
 - E. Christensen, F. Pop, A. M. Sinclair and R. R. Smith, *Property Γ factors and the Hochschild cohomology problem*, Proc. Natl. Acad. Sci. USA 100 (2003), 3865–3869, <https://doi.org/10.1073/pnas.0737489100>: Section 1.
 - OpenAI, *Vanishing of higher bounded Hochschild cohomology* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Vanishing-of-higher-bounded-Hochschild-cohomology-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

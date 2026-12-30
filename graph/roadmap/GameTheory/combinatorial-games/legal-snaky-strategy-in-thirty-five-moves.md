@@ -26,3 +26,4 @@ A good expansion gives this theorem its own Lean proof. It should contain:
 
 - The deduction from the [21-move theorem](snaky-legal-strategy-twenty-one-moves.md) is derived here.
 - OpenAI, work on the game Snaky (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

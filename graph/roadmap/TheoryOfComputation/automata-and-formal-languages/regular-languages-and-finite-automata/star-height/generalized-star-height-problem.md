@@ -12,3 +12,4 @@ OpenAI's preprint *Generalized Star Height at Most Three* claims that every regu
 
 - J.-É. Pin, H. Straubing and D. Thérien, Some results on the generalized star-height problem, *Information and Computation* 101 (1992), 219–250, https://www.sciencedirect.com/science/article/pii/089054019290063L.
 - OpenAI, *Generalized Star Height at Most Three*, OpenAI Math Release preprint, 25 September 2026, abstract, https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Generalized-Star-Height-at-Most-Three-September-25-2026/article.pdf.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

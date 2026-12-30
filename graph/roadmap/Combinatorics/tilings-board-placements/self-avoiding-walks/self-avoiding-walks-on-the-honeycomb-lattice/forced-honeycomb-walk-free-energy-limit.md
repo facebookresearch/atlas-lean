@@ -15,3 +15,4 @@ Relate the endpoint-tilted enumeration to the native honeycomb walk model, handl
 ## Sources
 
 - OpenAI (2026), openai/math.
+- The only source given for this statement is OpenAI's published material (the openai/math repository), which we have not read; we have not checked the statement against a source.

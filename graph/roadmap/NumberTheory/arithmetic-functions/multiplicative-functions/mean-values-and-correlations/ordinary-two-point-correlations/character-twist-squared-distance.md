@@ -11,3 +11,4 @@ Here $\chi(p)$ is evaluated on the residue class of $p$ modulo $q$, $i$ is the i
 ## Sources
 
 - Standard pretentious-distance sum over primes stated here; compare [uniform nonpretentiousness against character twists](uniform-nonpretentiousness.md) and OpenAI (2026) (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

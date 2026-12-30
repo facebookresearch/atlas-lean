@@ -36,3 +36,4 @@ Find the place where these coefficients are introduced in Ford's work on the dis
 
 - OpenAI, TotientAsymptotic comparator (not read; unverified), for the use of this root.
 - The four assertions are derived here.
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

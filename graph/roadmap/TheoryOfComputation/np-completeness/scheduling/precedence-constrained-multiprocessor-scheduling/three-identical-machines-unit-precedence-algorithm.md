@@ -19,3 +19,4 @@ Prove equivalence of at most three jobs per slot with explicit identical process
 ## Sources
 
 - OpenAI, [ThreeMachine.lean, instance, machine and `ReleaseTheorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeMachine.lean#L7-L96).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

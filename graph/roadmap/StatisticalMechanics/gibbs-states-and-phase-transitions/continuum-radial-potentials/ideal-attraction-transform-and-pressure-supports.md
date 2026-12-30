@@ -30,3 +30,4 @@ None.
 
 - Checked Lean definitions [`attractionBranch`, `idealAttraction` and `ActiveShift`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/IdealAttraction.lean#L18-L25).
 - OpenAI, *A radial continuum phase transition with algebraic decay* (24 September 2026), Section 4, Definition 4.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-radial-continuum-phase-transition-with-algebraic-decay-September-24-2026/paper.pdf). This is an unrefereed preprint and is cited only beside the checked definitions above.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

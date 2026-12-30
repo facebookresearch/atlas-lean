@@ -27,3 +27,4 @@ Use one pair-layer graph from the sampled-order estimate. Check its connectivity
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), [pinned quantitative formulation](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_TwoDegenerateGraphs.lean#L28-L40).
 - [Source witness and order transfer](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18441-L18541)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

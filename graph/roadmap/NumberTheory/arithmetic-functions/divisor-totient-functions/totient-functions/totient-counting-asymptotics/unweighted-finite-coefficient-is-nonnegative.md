@@ -24,3 +24,4 @@ A good expansion checks, for admissible data, that the numbers $L_h(\eta)$ and $
 
 - ATLAS, [Arithmetic approximants for the totient-counting coefficient](finite-coefficients.md), for the definitions only. The statement and its proof are derived here.
 - OpenAI, math repository (not read; unverified), for item 3.
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

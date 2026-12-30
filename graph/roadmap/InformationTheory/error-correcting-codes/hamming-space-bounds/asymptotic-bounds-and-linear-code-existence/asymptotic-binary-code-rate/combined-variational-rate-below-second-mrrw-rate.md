@@ -27,3 +27,4 @@ A good expansion takes a minimizer of the second MRRW objective and treats two c
 
 - The main result is derived here, from the pages listed under Proof depends on.
 - OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, preprint, Chapter 2 (not read; unverified).
+- The only source given for this statement is OpenAI's published material (OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*), which we have not read; we have not checked the statement against a source.

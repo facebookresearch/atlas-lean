@@ -18,3 +18,4 @@ That $v$ determines $\nabla_xp$ at interior times, and that $u_0$ determines $v$
 ## Sources
 
 - [Pinned Sobolev path and scalar-pressure definitions](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ComparatorChallenges/Euler.lean#L111-L147)
+- The only source given for this statement is OpenAI's published material (the openai/NavierStokesAndEuler repository at revision f9e8bc5b), which we have not read; we have not checked the statement against a source.

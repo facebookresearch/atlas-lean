@@ -11,3 +11,4 @@ Let $\mathcal F$ be a finite forbidden family, $n\in\mathbb N$, and $B\ge 0$ a r
 ## Sources
 
 - [Ten Proofs, `familyExtremal_real_le_of_forall_free`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L8619-L8636)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

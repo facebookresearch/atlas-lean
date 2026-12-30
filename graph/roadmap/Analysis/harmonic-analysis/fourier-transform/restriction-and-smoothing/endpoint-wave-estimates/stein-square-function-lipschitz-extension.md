@@ -37,3 +37,4 @@ Verify the radius square function is finite almost everywhere before passing to 
 - [Definitions in `ExtensionDifference.lean`, lines 8–11](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Fourier/SquareFunction/Square/ExtensionDifference.lean#L8-L11).
 - [Definitions in `Basic.lean`, lines 8–11](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Fourier/Wave/Basic.lean#L8-L11).
 - [Radius differentiation and the literal square-function comparison](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Fourier/SquareFunction/Square/Literal.lean#L14-L36).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -20,3 +20,4 @@ An expansion separates the statement's prerequisites, in the setting of Astala a
 
 - K. Astala and L. Päivärinta, "Calderón's inverse conductivity problem in the plane", Annals of Mathematics 163 (2006), no. 1, 265–299, Abstract and Section 1, <https://annals.math.princeton.edu/2006/163-1/p05>.
 - OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (preprint, unrefereed), September 23, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-for-Bounded-Measurable-Scalar-Conductivities-in-Three-Dimensions-September-23-2026/paper.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

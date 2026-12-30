@@ -11,3 +11,4 @@ Give an exponential tail or corresponding first-moment summability lemma at fixe
 ## Sources
 
 - OpenAI (2026), openai/math.
+- The only source given for this statement is OpenAI's published material (the openai/math repository), which we have not read; we have not checked the statement against a source.

@@ -7,3 +7,4 @@ For a language, an exponential-time decider halts within $2^{c(L+1)^d}$ with the
 ## Sources
 
 - [The underlying machine, exact output and complexity predicates](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VariableWL.lean#L9-L77).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

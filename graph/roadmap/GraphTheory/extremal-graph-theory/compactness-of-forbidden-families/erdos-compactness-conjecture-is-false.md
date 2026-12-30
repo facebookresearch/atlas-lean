@@ -17,3 +17,4 @@ A negative answer to Erdős Problem 180 has been claimed in OpenAI's *Ten Advanc
 - [Erdős Problem 180](https://www.erdosproblems.com/180)
 - [Pinned statement: `not_erdos_180`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L46-L47)
 - [OpenAI's formal development: `not_erdos_180`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L8967-L8970)
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.

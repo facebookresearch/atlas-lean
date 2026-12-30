@@ -18,3 +18,4 @@ Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation
 - N. Afkhami-Jeddi, H. Cohn, T. Hartman, D. de Laat and A. Tajdini, ["High-dimensional sphere packing and the modular bootstrap"](https://arxiv.org/abs/2006.02560), *Journal of High Energy Physics* 2020, no. 12, 66: abstract, read 9 December 2026.
 - H. Cohn and Y. Zhao, ["Sphere packing bounds via spherical codes"](https://arxiv.org/abs/1212.5966), *Duke Mathematical Journal* 163 (2014), 1965–2002: abstract, read 9 December 2026.
 - [Claimed statement: `PackingBounds.FullMain.exact_limit`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L145-L151) (not read; unverified)
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.

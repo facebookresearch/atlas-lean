@@ -22,3 +22,4 @@ The conditions on $T$ are not independent. For a bijection $T$ that preserves $m
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/144.md)
 - O. N. Ageev, *On multiple Lebesgue functions*, arXiv:1702.04230 (14 February 2017), <https://arxiv.org/abs/1702.04230>: Section 1. The source is a preprint.
 - OpenAI, *A smooth three-torus diffeomorphism with simple Lebesgue spectrum* (23 September 2026, released in the openai/math repository), Theorem 1.1 and Section 1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-smooth-three-torus-diffeomorphism-with-simple-Lebesgue-spectrum-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

@@ -24,3 +24,4 @@ Check the solution theorem for this exact ENNReal convention and prove the trace
 ## Sources
 
 - OpenAI (2026), openai/math.
+- The only source given for this statement is OpenAI's published material (the openai/math repository), which we have not read; we have not checked the statement against a source.

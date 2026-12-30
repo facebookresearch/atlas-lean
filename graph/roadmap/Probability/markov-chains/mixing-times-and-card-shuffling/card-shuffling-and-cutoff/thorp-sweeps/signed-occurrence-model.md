@@ -19,3 +19,4 @@ The source is an unrefereed preprint.
 ## Sources
 
 - OpenAI, *Signed tensor densities and diagram budgets for the Thorp shuffle*, unrefereed preprint dated 26 September 2026, [paper.pdf](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Signed-tensor-densities-and-diagram-budgets-for-coordinate-sweeps-September-26-2026/paper.pdf): Section 1 (the Specht modules, the occurrence (1) and Theorem 1.1), Section 2.1 (binary positions and the sweep operators) and Section 2.2 (unnormalized traces).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

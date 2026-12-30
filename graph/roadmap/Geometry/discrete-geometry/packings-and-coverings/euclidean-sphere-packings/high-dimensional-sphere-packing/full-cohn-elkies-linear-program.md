@@ -13,3 +13,4 @@ Reuse the Schwartz Fourier transform, check normalization and the radius-one ext
 ## Sources
 
 - [Pinned admissibility, quotient and program](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L12-L54)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

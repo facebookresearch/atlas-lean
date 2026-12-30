@@ -28,3 +28,4 @@ This step follows the argument of a 2026 unrefereed preprint.
 - [Definition of the diagonal set functional](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/Endpoint.lean#L64-L69), in the accompanying public formalization.
 - [Fourier polynomial of the truncated lift](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/PairBridge.lean#L62-L86), in the accompanying public formalization.
 - [Cutoffs and exponents](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/PowerParameters.lean#L13-L25), in the accompanying public formalization.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

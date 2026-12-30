@@ -16,3 +16,4 @@ Apply the modulus-one principal-character identification away from the pole and 
 ## Sources
 
 - [QuasiRiemannHypothesis.lean — `riemannZeta_ne_zero_of_seven_eighths_lt_re`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuasiRiemannHypothesis.lean#L5-L8)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

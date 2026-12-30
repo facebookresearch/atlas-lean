@@ -24,3 +24,4 @@ Factor $D_P(i,j,\ell)=(x_j-x_i)\bigl((y_\ell-s_{ij}x_\ell)-(y_i-s_{ij}x_i)\bigr)
 ## Sources
 
 - Derived here from the linked definitions; see also OpenAI, *Power savings for planar halving lines and k-sets* (2026) (not read; unverified).
+- The only source given for this statement is OpenAI's published material (OpenAI, *Power savings for planar halving lines and k-sets*), which we have not read; we have not checked the statement against a source.

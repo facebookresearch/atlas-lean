@@ -22,3 +22,4 @@ $$
 
 - [OpenAI, three-state model: marginal mass and null observations](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Basic.lean#L124-L139).
 - [Weighted absolute deviation and `advantage_eq_tvMass`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Basic.lean#L160-L217), for the [Claimed statement: conventions (uniform-null posterior convention)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean#L53-L70).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

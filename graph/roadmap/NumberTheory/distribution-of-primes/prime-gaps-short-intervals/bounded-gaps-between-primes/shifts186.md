@@ -8,3 +8,4 @@ order.
 ## Sources
 
 - OpenAI (2026), equation (1.3).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

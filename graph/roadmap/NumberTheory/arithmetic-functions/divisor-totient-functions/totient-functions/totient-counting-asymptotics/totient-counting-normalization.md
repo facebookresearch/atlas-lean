@@ -35,3 +35,4 @@ Find the corresponding normalization in Ford's work on the distribution of totie
 
 - OpenAI, TotientAsymptotic comparator (not read; unverified), for the normalization $U(x)$.
 - The form given here is defined here.
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

@@ -28,3 +28,4 @@ The state is prescribed, not conditioned on the event that the learner reached i
 
 - [Polynomial mass on closed balls](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L25-L27); [claimed proof of the one-block inequality, `blockValue_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L358-L368).
 - [Claimed proof of the continuation, block unrolling and the iterated bound `continuation_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Stream.lean#L68-L192).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -26,3 +26,4 @@ The ICC requirement here includes $G$ infinite and every nonidentity conjugacy c
 - U. Bader, A. Furman, T. Gelander and N. Monod, [*Property (T) and rigidity for actions on Banach spaces*](https://arxiv.org/abs/math/0506361v2), Acta Mathematica 198 (2007), 57–105, §1.c, (1.i) and Definition 1.1 with the following paragraph, p. 2 of arXiv:math/0506361v2, for almost invariance and the Hilbert-space case. Their formulation uses orbit diameters and the quotient by the fixed vectors.
 - OpenAI, pinned groups and property T (not read; unverified).
 - OpenAI, pinned group factors, trace and normal isomorphisms (not read; unverified).
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.

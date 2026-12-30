@@ -17,3 +17,4 @@ The accepted set of a prefix rule after $t$ arrivals is the set of labels $\pi(k
 ## Sources
 
 - [Pinned manuscript](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/One-Sample-Suffices-for-Matroid-Prophet-Inequalities-against-an-Almighty-Adversary-September-23-2026/final.pdf), *One Sample Suffices for Matroid Prophet Inequalities against an Almighty Adversary* (OpenAI, 23 September 2026): Section 1 and Theorem 1.1, Section 2 and Proposition 2.1, Section 7 and Corollary 7.1.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

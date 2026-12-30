@@ -19,3 +19,4 @@ The [commutant definition](commutant-of-a-bounded-operator.md) supplies the mean
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/293.md)
 - C. Foiaş, I. B. Jung, E. Ko and C. Pearcy, *On quasinilpotent operators. III*, J. Operator Theory 54 (2005), 401–414: abstract; read at the journal's site, <https://jot.theta.ro/jot/archive/2005-054-002/2005-054-002-013.pdf>.
 - OpenAI, *Backward intertwiners and a transitive commutant* (27 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Backward-intertwiners-and-a-transitive-commutant-September-27-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

@@ -24,3 +24,4 @@ Define the radial map by the two cases above. Establish its surjectivity by choo
 
 - OpenAI, [Comparator statement and normalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TingleySphereIsometry.lean#L10-L36).
 - OpenAI, [scope and accompanying paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/322.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

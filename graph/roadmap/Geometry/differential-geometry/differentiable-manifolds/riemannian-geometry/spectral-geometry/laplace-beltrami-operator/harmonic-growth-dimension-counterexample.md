@@ -25,3 +25,4 @@ The [dimension count on a tangent cone](harmonic-growth-dimension-on-tangent-con
 
 - X.-T. Huang, *Harmonic functions with polynomial growth on manifolds with nonnegative Ricci curvature*, arXiv:2109.07534 (2021), Section 1, the paragraph before Problem 1.2 and Problem 1.2, citing H. Donnelly, *Harmonic functions on manifolds of nonnegative Ricci curvature*, Internat. Math. Res. Notices 2001, 429–434.
 - OpenAI Math, [`main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HarmonicGrowth.lean#L98-L99) (statement and local definitions).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

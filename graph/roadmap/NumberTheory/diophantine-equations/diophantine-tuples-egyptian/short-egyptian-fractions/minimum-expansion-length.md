@@ -24,3 +24,4 @@ Use greedy existence to prove the length set nonempty, then apply the minimum pr
 
 - [EgyptianFractions.lean — `egyptian_length_is_minimum`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L48-L56)
 - [Source exact-expansion and infimum definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L11-L23)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

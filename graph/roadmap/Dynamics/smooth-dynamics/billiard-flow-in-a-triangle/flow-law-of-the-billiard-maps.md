@@ -36,3 +36,4 @@ A good expansion starts by checking the consequence, with its exceptional null s
 The result is derived here. The proof is in the commit message.
 
 - OpenAI, work on billiards in triangles (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

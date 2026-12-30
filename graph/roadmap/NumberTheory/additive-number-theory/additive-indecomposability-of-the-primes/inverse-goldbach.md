@@ -17,3 +17,4 @@ Separate the two-infinite-summands case from the remaining cases; rule out a non
 
 - [OstmannPrimes.lean — `main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OstmannPrimes.lean#L9-L12)
 - [OstmannComplete.lean — `inverseGoldbach`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OstmannComplete.lean#L30-L32)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

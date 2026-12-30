@@ -22,3 +22,4 @@ Specialize the general 40-tuple result once available; identify the image of the
 ## Sources
 
 - [Pinned source: `infinite_two_prime_translates_admissibleTuple`](https://github.com/openai/PrimeGaps186/blob/61340d0b74163003b32756bb16e91d9209a5e330/Challenge.lean#L957-L959)
+- The only source given for this statement is OpenAI's published material (the openai/PrimeGaps186 repository at revision 61340d0b), which we have not read; we have not checked the statement against a source.

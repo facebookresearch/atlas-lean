@@ -24,3 +24,4 @@ OpenAI's manuscript "Three fixed points on the symplectic quadric threefold" (Se
 
 - R. Golovko, "On variants of Arnold conjecture", *Arch. Math. (Brno)* 56 (2020), 277–286, <http://ftp.gwdg.de/pub/EMIS/journals/AM/20-5/Golovko_2020.pdf>.
 - OpenAI, "Three fixed points on the symplectic quadric threefold", manuscript dated September 23, 2026, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-degenerate-counterexample-to-the-critical-number-Arnold-bound-September-23-2026/paper.pdf> (unrefereed).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

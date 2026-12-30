@@ -15,3 +15,4 @@ For large real $x$, let $\mathcal P_x$ be the primes in $(\lfloor x^6\rfloor,\lf
 
 - [Prime cutoffs and modulus](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L1666-L1676)
 - [Fixed density threshold and simultaneous-root theorem](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L3466-L3485)
+- The only source given for this statement is OpenAI's published material (the openai/LongGapsBetweenPrimes repository at revision 03a1190d), which we have not read; we have not checked the statement against a source.

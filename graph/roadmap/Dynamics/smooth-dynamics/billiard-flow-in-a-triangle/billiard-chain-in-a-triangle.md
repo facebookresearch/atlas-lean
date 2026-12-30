@@ -38,3 +38,4 @@ The regular chains, which are the case $I = \mathbb{Z}$, are those of the settin
 out here. The chains over other intervals are defined here, for use on the pages of this folder.
 
 - OpenAI, work on billiards in triangles (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

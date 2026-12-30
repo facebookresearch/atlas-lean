@@ -22,3 +22,4 @@ Reuse the pointwise spatial Euler operators after checking the time boundary and
 ## Sources
 
 - [Pinned global Euler problem definitions](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ComparatorChallenges/Euler.lean#L47-L81)
+- The only source given for this statement is OpenAI's published material (the openai/NavierStokesAndEuler repository at revision f9e8bc5b), which we have not read; we have not checked the statement against a source.

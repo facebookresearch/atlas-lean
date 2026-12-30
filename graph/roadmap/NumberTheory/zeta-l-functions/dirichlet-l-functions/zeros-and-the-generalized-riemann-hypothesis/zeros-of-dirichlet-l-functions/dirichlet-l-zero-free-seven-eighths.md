@@ -25,3 +25,4 @@ One route is to specialize the cyclic-character window bound to exponent $7/8$, 
 
 - [DirichletSevenEighths.lean — `LFunction_ne_zero_of_seven_eighths_lt_re`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirichletSevenEighths.lean#L8-L13)
 - [Source proof via certified bands](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/DirichletL/Detector/FinalAssemblyUnconditional.lean#L15-L44)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

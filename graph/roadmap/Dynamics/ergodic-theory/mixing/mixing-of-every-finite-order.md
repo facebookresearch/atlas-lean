@@ -26,3 +26,4 @@ The limit uses the coordinatewise order on the gap tuples; no relative rates of 
 
 - OpenAI, [Comparator statement and definitions, lines 12–33](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Rokhlin.lean#L12-L33), and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/145.md).
 - OpenAI, [Rokhlin's multiple-mixing problem for one transformation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Rokhlins-multiple-mixing-problem-for-one-transformation-September-23-2026/paper.pdf) (September 23, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

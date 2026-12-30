@@ -44,3 +44,4 @@ Keep elementary equivalence distinct from the stronger normal trace-preserving i
 - D. Shlyakhtenko, [On the Isomorphism of Semicircular Algebras](https://arxiv.org/abs/2610.19590v1), preprint.
 
 Discovery cross-reference: `AMR-153-0036` in [UnsolvedMath v1.8.0](https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82). Statement text is taken from the primary CC0 paper, not the dataset metadata.
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.

@@ -18,3 +18,4 @@ Establish the summand bound $\operatorname{Re}(f(p)\overline{\chi(p)\exp(it\log 
 ## Sources
 
 - Derived here from the linked definition; see also OpenAI (2026) (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

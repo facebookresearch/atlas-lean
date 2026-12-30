@@ -26,3 +26,4 @@ A further page can state how a factor that depends on the phase $\theta(x)$ has 
 
 - OpenAI, TotientAsymptotic comparator (not read; unverified), for the normalization $U(x)$.
 - The theorem is derived here.
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

@@ -21,3 +21,4 @@ Build the finite-presentation and nonsoficity witnesses, and justify a bridge to
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 3](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), an unrefereed preprint (not read; unverified)
 - [Pinned permutation model](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L7-L26)
 - [Pinned source: `exists_finitelyPresented_nonsofic_group`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L30-L32)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

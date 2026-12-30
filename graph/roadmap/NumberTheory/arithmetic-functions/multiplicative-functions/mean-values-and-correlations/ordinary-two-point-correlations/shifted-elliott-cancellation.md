@@ -27,3 +27,4 @@ Prove cancellation for the ordinary finite sums. Isolate the high-trace decompos
 
 - [OrdinaryElliott.lean — `binary_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryElliott.lean#L33-L40)
 - [OrdinaryTwoPointCorrelations.lean — `binary_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryTwoPointCorrelations.lean#L51-L58)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

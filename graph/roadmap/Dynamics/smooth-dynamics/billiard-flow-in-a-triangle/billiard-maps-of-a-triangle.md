@@ -32,3 +32,4 @@ each.
 The measure and the maps are those of the setting on the [ergodicity page](../ergodicity-of-irrational-triangle-billiards.md), written out here.
 
 - OpenAI, work on billiards in triangles (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

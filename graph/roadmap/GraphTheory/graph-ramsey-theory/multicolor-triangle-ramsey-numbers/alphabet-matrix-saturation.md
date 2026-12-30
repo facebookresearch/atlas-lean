@@ -13,3 +13,4 @@ The row may depend on $T$, but the same row must display every symbol; one canno
 ## Sources
 
 - OpenAI's ten-proofs formal development at revision 94bc0feb, unrefereed.
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

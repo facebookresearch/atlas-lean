@@ -21,3 +21,4 @@ Identify a native de Bruijn PTS grammar and all typed/context rules, including l
 ## Sources
 
 - OpenAI, [TypeSystemNormalization.lean, syntax, typing, reduction and `weak_implies_strong`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TypeSystemNormalization.lean#L15-L118).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -25,3 +25,4 @@ Show continuity of $t\mapsto D_f(\chi,t;N)$ on $[-N,N]$, combine nonnegativity w
 ## Sources
 
 - Derived here from the linked definitions; see also OpenAI (2026) (not read; unverified).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

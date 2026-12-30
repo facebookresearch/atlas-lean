@@ -43,3 +43,4 @@ None.
 
 - Formal development at openai/math commit `3344da59`: [`three_group_persistence`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Persistence.lean#L11-L68).
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Section 5, Lemma 5.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -7,3 +7,4 @@ $\{h_0, \dots, h_{39}\}$ minus the smallest value in it equals $186$.
 ## Sources
 
 - OpenAI (2026), equation (1.3), as quoted in teorth/optimizationproblems, `constants/88a.md`.
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

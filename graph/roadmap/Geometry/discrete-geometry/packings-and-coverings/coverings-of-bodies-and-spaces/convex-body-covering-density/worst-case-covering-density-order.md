@@ -23,3 +23,4 @@ Prove the comparison from density of lattice centers and pass to the four suprem
 ## Sources
 
 - OpenAI Math, [`optimal_order`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoveringDensity.lean#L111-L115) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

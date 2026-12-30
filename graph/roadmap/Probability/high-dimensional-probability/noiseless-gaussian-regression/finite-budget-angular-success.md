@@ -26,3 +26,4 @@ The exponent $M/q$ in the state factor is a real quotient. In contrast, the numb
 
 - [Claimed proof of the prefix laws and the bound for a measurable route](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Transfer.lean#L27-L81).
 - [Claimed proof of the fixed-seed estimate and `streaming_success_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Success.lean#L23-L100); [claimed proof of the finite real factor at success two thirds](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Precision.lean#L22-L43).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

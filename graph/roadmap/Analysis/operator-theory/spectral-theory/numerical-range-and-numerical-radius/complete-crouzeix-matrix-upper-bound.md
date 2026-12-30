@@ -23,3 +23,4 @@ Isolate the complete norm estimate on a complex matrix polynomial calculus, incl
 - OpenAI, [DirectCrouzeix comparator, complete_crouzeix](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectCrouzeix.lean#L34-L36).
 - OpenAI, [CompleteCrouzeix comparator, main](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CompleteCrouzeix.lean#L33-L35).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/325.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

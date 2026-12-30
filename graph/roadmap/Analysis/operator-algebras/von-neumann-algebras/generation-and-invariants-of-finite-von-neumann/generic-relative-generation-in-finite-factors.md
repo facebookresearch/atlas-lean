@@ -44,3 +44,4 @@ There exists a bounded complex-linear trace $\tau$ on $M$ with $\tau(1)=1$, $\ta
 - Jesse Peterson, [*Notes on von Neumann algebras*](https://math.vanderbilt.edu/peters10/teaching/spring2013/vonNeumannAlgebras.pdf), Vanderbilt University, April 5, 2013, §4.1, pp. 55–56, paragraphs before Lemma 4.1.1 and Lemma 4.1.2 (boundedness, adjoint identity and normalization of states, not relative generation).
 - OpenAI, [RelativeGeneration comparator, main_theorem](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RelativeGeneration.lean#L103-L105).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/296.md).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

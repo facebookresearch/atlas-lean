@@ -18,3 +18,4 @@ Use the global-obstruction clause of the compact smooth singularity theorem, dis
 
 - [OpenAI, *Finite time blowup for the Euler equation*, Theorem 1.1](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf)
 - [Pinned source: `euler_breakdown_R3`](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ComparatorChallenges/Euler.lean#L85-L87)
+- The only source given for this statement is OpenAI's published material (the openai/NavierStokesAndEuler repository at revision f9e8bc5b), which we have not read; we have not checked the statement against a source.

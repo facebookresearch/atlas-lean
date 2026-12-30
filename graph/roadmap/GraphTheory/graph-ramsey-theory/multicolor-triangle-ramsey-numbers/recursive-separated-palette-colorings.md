@@ -9,3 +9,4 @@ Separate the matrix saturation, separated-palette family, coordinate-covering ma
 ## Sources
 
 - OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (2026), an unrefereed preprint.
+- The only source given for this statement is OpenAI's published material (OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*), which we have not read; we have not checked the statement against a source.

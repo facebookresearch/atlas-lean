@@ -54,3 +54,4 @@ Separate the renewal root and series convergence from the fixed-cutoff witness/s
 - [TotientAsymptotic.lean — `coefficient_nonnegative`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L147-L150)
 - [TotientCompanionZero.lean — `companion_zero_case`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientCompanionZero.lean#L93-L100)
 - [Source totients, tail witnesses and coefficients](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L13-L102)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

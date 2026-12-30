@@ -19,3 +19,4 @@ Prove the reduced-coset representative incidence description rather than replaci
 
 - OpenAI Math, [`salvetti_cover_contractible`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HarmonicArtin.lean#L57-L62) (statement and local definitions).
 - OpenAI Math, [lifted-face relation and preorder](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HarmonicArtin.lean#L40-L55).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

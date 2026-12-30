@@ -25,3 +25,4 @@ Build the counts using the minimum positive preimage, not a multiplicity count. 
 - [TotientAsymptotic.lean — `weighted_totient_one_two`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L141-L146)
 - [TotientCompanionZero.lean — `companion_zero_case`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientCompanionZero.lean#L93-L100)
 - [Source band count, weight and normalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L104-L116)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.
