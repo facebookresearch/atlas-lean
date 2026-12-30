@@ -16,6 +16,8 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [Products between rank-one factors](products-between-rank-one-factors.md)
 - [Uniform product bound with a rank-one factor](uniform-product-bound-with-a-rank-one-factor.md)
 - [Joint spectral radius with a rank-one generator](joint-spectral-radius-with-a-rank-one-generator.md)
+- [Cosine gap for rational rotations](cosine-gap-for-rational-rotations.md)
+- [Exact radius for a projected rational rotation](exact-radius-for-a-projected-rational-rotation.md)
 - [Fourth-order growth for projected rotations](fourth-order-growth-for-projected-rotations.md)
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
 - [Semialgebraic subsets of the real line](semialgebraic-subsets-of-the-real-line.md)

@@ -19,15 +19,18 @@ $$
 ## Depends on
 
 - [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md)
+- [Real planar rotation matrices](../../../special-matrices/rotation-matrices/real-planar-rotation-matrices.md)
 
 ## Proof depends on
 
-- [Joint spectral radius with a rank-one generator](joint-spectral-radius-with-a-rank-one-generator.md)
+- [Exact radius for a projected rational rotation](exact-radius-for-a-projected-rational-rotation.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [First-order bound for log(1 + x)](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/abs-log-one-add-sub-linear-le.md)
+- [Quadratic bound for the exponential remainder](../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/abs-exp-sub-one-sub-id-le.md)
 
 ## Expansion
 
-- The bound $|\cos(m\theta_q)|\le\cos(\pi/q)$ for every positive integer $m$ not divisible by $q$.
-- The exact value $a_q\max\{1,d_q^{-1/q}\}$ of the joint spectral radius whenever $d_q>\cos(\pi/q)$.
+Show that $q^2(d_q-\cos(\pi/q))\to\pi^2/2$. For the remaining limit apply the logarithm estimate at $d_q-1$ and the exponential estimate at $-\log(d_q)/q$. Use continuity of the maximum at zero rather than assuming that $d_q-1$ has constant sign.
 
 ## Sources
 
