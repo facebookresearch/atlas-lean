@@ -180,49 +180,6 @@ public theorem_wanted SelbergClassFunction.aPointCount_asymptotic (F : SelbergCl
           F.degree * T / (2 * Real.pi)))
       =O[atTop] Real.log
 
-/-- **Landau-type formula for the zeros of the k-th derivative (Theorem 2, zeros case).** Let $F$
-be a function in the Selberg class with Dirichlet coefficients $a(n)$, write $F^{(k)}$ for the
-$k$-th derivative of $F$, let $k \ge 1$, let $\ell \ge 2$ be such that $a(\ell) \ne 0$ and
-$a(n) = 0$ for $2 \le n < \ell$, and let $x > 1$ be real. Let $E_1$, $E_2$ and $\tau$ be real
-numbers such that $F^{(k)}(s) \ne 0$ whenever $\operatorname{Re} s \ge E_1$, and whenever
-$\operatorname{Re} s \le E_2$ and $|\operatorname{Im} s| \ge \tau$. Put
-
-$$c = \sum_{l \ge 0} \sum_{n_0, \dots, n_l} \left(\frac{-1}{a(\ell) (\log \ell)^k}\right)^{l+1}
-(\log n_0)^{k+1} (\log n_1 \cdots \log n_l)^k a(n_0) \cdots a(n_l),$$
-
-the inner sum over the natural numbers $n_0 \ge \ell$ and $n_1, \dots, n_l \ge \ell + 1$ with
-$n_0 \cdots n_l = x \ell^{l+1}$ (a finite sum, since $n_0 \cdots n_l \ge \ell (\ell + 1)^l$).
-Then, as $T \to \infty$,
-
-$$\sum_{\rho} m(\rho) x^{\rho} = \frac{T}{2\pi} c + O(\log T),$$
-
-where $\rho$ runs over the zeros of $F^{(k)}$ with $E_2 < \operatorname{Re} \rho < E_1$ and
-$0 < \operatorname{Im} \rho < T$, and $m(\rho)$ is the order of the zero of $F^{(k)}$ at $\rho$.
-
-The paper takes $E_1$, $E_2$, $\tau$ from Lemmas 1 and 3. Its closing remark that the sum is
-empty when $\ell^n x \notin \mathbb{Z}$ for all $n$ is not stated separately.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Theorem 2 (`integers-2024-A11-thm-2`). -/
-public theorem_wanted SelbergClassFunction.sum_zero_pow (F : SelbergClassFunction) (k : ℕ)
-    (hk : 1 ≤ k) (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (hℓF : F.coeff ℓ ≠ 0)
-    (hmin : ∀ n, 2 ≤ n → n < ℓ → F.coeff n = 0) (x : ℝ) (hx : 1 < x) (E₂ E₁ τ : ℝ)
-    (h₁ : ∀ s : ℂ, E₁ ≤ s.re → iteratedDeriv k F.toFun s ≠ 0)
-    (h₂ : ∀ s : ℂ, s.re ≤ E₂ → τ ≤ |s.im| → iteratedDeriv k F.toFun s ≠ 0) :
-    let c : ℂ := ∑' p : (Σ l : ℕ, Fin (l + 1) → ℕ),
-      if ℓ ≤ p.2 0 ∧ (∀ i : Fin p.1, ℓ + 1 ≤ p.2 i.succ) ∧
-          ((∏ i, p.2 i : ℕ) : ℝ) = x * (ℓ : ℝ) ^ (p.1 + 1) then
-        (-1 / (F.coeff ℓ * (Real.log ℓ : ℂ) ^ k)) ^ (p.1 + 1) *
-          (Real.log (p.2 0 : ℝ) : ℂ) ^ (k + 1) *
-          (∏ i : Fin p.1, (Real.log (p.2 i.succ : ℝ) : ℂ) ^ k) * ∏ i, F.coeff (p.2 i)
-      else 0
-    (fun T : ℝ ↦ (∑ᶠ ρ ∈ {ρ : ℂ | E₂ < ρ.re ∧ ρ.re < E₁ ∧ 0 < ρ.im ∧ ρ.im < T ∧
-          iteratedDeriv k F.toFun ρ = 0},
-        (analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - 0) ρ : ℂ) * (x : ℂ) ^ ρ) -
-        ((T / (2 * Real.pi) : ℝ) : ℂ) * c)
-      =O[atTop] Real.log
-
 end
 
 end MetaMathlibExt
