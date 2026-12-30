@@ -13,4 +13,4 @@ that is, $h \bigl(\tfrac12 f(x_0) + f(x_1) + \dots + f(x_{N-1}) + \tfrac12 f(x_N
 
 ## Sources
 
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 5.6, Numerical integration (the trapezoid formula). <https://fncbook.com/integration>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 5.6, Numerical integration (the trapezoid formula).

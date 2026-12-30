@@ -26,7 +26,7 @@ Spectral Galerkin methods for elliptic problems instead seek the approximation i
 ## Sources
 
 - L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial Differential Equations*, unpublished text, 1996, available from the author's web page, Chapter 7, "Fourier spectral methods", and Chapter 8, "Chebyshev spectral methods". <https://people.maths.ox.ac.uk/trefethen/pdetext.html>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 9.5, "Trigonometric interpolation", and Section 10.3, "Differentiation matrices". <https://fncbook.com/trig>, <https://fncbook.com/diffmats>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 9.5, "Trigonometric interpolation", and Section 10.3, "Differentiation matrices".
 - J. Shen and T. Tang, *Spectral and High-Order Methods with Applications*, Science Press, Beijing, 2006, Section 1.8, "Error estimates of polynomial approximations", and Section 3.7, "Error estimates". <https://www.math.purdue.edu/~shen7/sp_intro12/book.pdf>
 - C. Canuto, M. Y. Hussaini, A. Quarteroni and T. A. Zang, *Spectral Methods: Fundamentals in Single Domains*, Springer, 2006, Chapter 6, Sections 6.4.1–6.4.3, pp. 346–366, and Chapter 7, Section 7.1.2, pp. 404–409 (not read; unverified). <https://doi.org/10.1007/978-3-540-30726-6>
 - D. Gottlieb and S. A. Orszag, *Numerical Analysis of Spectral Methods: Theory and Applications*, SIAM, 1977, Chapters 3 and 7, pp. 21–32, 77–90 (not read; unverified). <https://doi.org/10.1137/1.9781611970425>

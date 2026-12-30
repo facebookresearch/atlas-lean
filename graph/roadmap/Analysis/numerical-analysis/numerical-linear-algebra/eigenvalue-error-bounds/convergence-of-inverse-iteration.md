@@ -30,4 +30,4 @@ Proof: inverse iteration is the power method for $B = (A - \sigma I)^{-1}$. The 
 ## Sources
 
 - Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition, SIAM, 2011, Section 4.1.3, Inverse Iteration: Algorithm 4.2 (inverse power method) and the convergence factor (4.5), with Section 4.1.1, Theorem 4.1 and its proof for the power method. <https://www-users.cse.umn.edu/~saad/eig_book_2ndEd.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 8.3, Inverse iteration: Theorem 8.3.1, the orderings (8.3.3)–(8.3.4) and Section 8.3.2 (convergence rate). <https://fncbook.com/inviter>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 8.3, Inverse iteration: Theorem 8.3.1, the orderings (8.3.3)–(8.3.4) and Section 8.3.2 (convergence rate).

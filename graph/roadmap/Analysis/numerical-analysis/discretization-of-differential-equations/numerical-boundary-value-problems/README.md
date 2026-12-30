@@ -28,7 +28,7 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 
 - D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 2, Sections 1–5. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
 - E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 6, "Boundary value problems". <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Chapter 10, Sections 10.1 "Two-point BVP", 10.2 "Shooting" and 10.3 "Differentiation matrices". <https://fncbook.com/tpbvp>, <https://fncbook.com/shooting>, <https://fncbook.com/diffmats>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Chapter 10, Sections 10.1 "Two-point BVP", 10.2 "Shooting" and 10.3 "Differentiation matrices".
 
 - [Five Point Laplacian apply](five-point-laplacian-apply.md)
 

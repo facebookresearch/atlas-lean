@@ -23,5 +23,5 @@ Proof sketch: by continuity of $g'$ at $p$ choose $\delta$ with $|g'(x)| \le L$ 
 
 ## Sources
 
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 4.2, Fixed-point iteration: Definition 4.2.2, the error expansion (4.2.2)–(4.2.3) for a map with two continuous derivatives and Observation 4.2.1, Definition 4.2.3 (linear convergence and the rate $\sigma = |g'(p)|$), Theorem 4.2.1 (contraction mapping) and Corollary 4.2.1. <https://fncbook.com/fixed-point>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 4.2, Fixed-point iteration: Definition 4.2.2, the error expansion (4.2.2)–(4.2.3) for a map with two continuous derivatives and Observation 4.2.1, Definition 4.2.3 (linear convergence and the rate $\sigma = |g'(p)|$), Theorem 4.2.1 (contraction mapping) and Corollary 4.2.1.
 - D. Levy, *Introduction to Numerical Analysis*, lecture notes, Department of Mathematics, University of Maryland, version of 4 January 2021, Section 2.2, Theorem 2.6 (contraction mapping) and Remarks 1 and 2 after it (the derivative criterion and its local version). <https://www.math.umd.edu/~dlevy/resources/notes.pdf>

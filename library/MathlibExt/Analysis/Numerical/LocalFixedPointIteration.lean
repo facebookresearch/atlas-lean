@@ -28,7 +28,7 @@ to the absolute value of the derivative.
 ## References
 
 * T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*,
-  [Section 4.2](https://fncbook.com/fixed-point), Theorem 4.2.1 and Corollary 4.2.1,
+  Section 4.2, Theorem 4.2.1 and Corollary 4.2.1,
   equations (4.2.2)–(4.2.3) and Observation 4.2.1.
 * D. Levy, *Introduction to Numerical Analysis*, 2021,
   [Section 2.2](https://www.math.umd.edu/~dlevy/resources/notes.pdf), Theorem 2.6 and remarks.

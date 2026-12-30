@@ -24,7 +24,7 @@ Sources: G. Strang and E. Herman, *Calculus Volume 2*, §2.2, “Determining Vol
 the constant-cross-section cylinder,
 https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing;
 T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear
-interpolation,” Eq. (5.2.1), https://fncbook.com/pwlin/.
+interpolation,” Eq. (5.2.1).
 -/
 
 namespace WantedExt.Physics
@@ -100,7 +100,7 @@ Sources: G. Strang and E. Herman, *Calculus Volume 2*, §2.2, “Determining Vol
 the constant-cross-section cylinder,
 https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing;
 T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear
-interpolation,” Eq. (5.2.1), https://fncbook.com/pwlin/. Here the interpolation pairs are
+interpolation,” Eq. (5.2.1). Here the interpolation pairs are
 (cumulative volume, height); the finite scan and lower-band knot convention specify the segment. -/
 public theorem horizontalBandDraft_spec (n : ℕ) (hn : 0 < n)
     (h : Fin (n + 1) → ℚ) (hzero : h 0 = 0) (hh : StrictMono h)
