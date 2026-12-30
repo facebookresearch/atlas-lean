@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Machines.MECWordRAM
 public import Domains.Biology.ComputationalBiology.SigmaKDoubleDistance
+public import Domains.Biology.ComputationalBiology.SigmaKDoubleDistanceUnboundedNpComplete
 
 /-!
 # The complexity dichotomy for the sigma-k double distance
@@ -32,7 +33,6 @@ finite cutoffs are preserved.
 
 namespace Cslib.Bioinformatics.SigmaKDoubleDistance
 
-open MetaMathlibExt.BitstringEncoding (bitDecode)
 open MetaMathlibExt.Complexity.NPComplete.DCJMedian (IsGenome)
 
 /-- **The σ_2 distance is the breakpoint distance, and the σ_k distance is nonincreasing in
@@ -64,16 +64,6 @@ public theorem_wanted sigmaKDistance_breakpoint_and_antitone {N : ℕ}
       (∀ r r' : ℕ, r ≤ r' →
         2 * (N : ℤ) - twiceScore (.finite r') A B ≤ 2 * (N : ℤ) - twiceScore (.finite r) A B) ∧
       ∀ r : ℕ, 2 * (N : ℤ) - twiceScore .unbounded A B ≤ 2 * (N : ℤ) - twiceScore (.finite r) A B
-
-open Classical in
-/-- The threshold language over canonical bitstrings. Accept exactly well-formed inputs
-with some resolution of cost at most the supplied bound. The bound is in half units.
-Undecodable inputs, and those violating the requested layout, are rejected. -/
-noncomputable def language (layout : Layout) (k : Cutoff) : Cslib.Complexity.DecisionProblem :=
-  fun bits => match bitDecode (α := InstanceData × ℕ) bits with
-    | none => false
-    | some (i, bound) => decide (WellFormed layout i ∧
-        ∃ choose, resolutionCost k i choose ≤ (bound : ℤ))
 
 open Cslib.Computability.Machines.MECWordRAM in
 /-- Read-only word-RAM input: the family count, the two adjacency-list lengths, and the
@@ -122,12 +112,5 @@ layout restriction. Here `k = 2 * (r + 1)`. Source: Cunha et al., arXiv:2411.016
 Theorems 1–2 and Corollary 1. -/
 public theorem_wanted finite_large_npComplete (r : ℕ) (hr : 3 ≤ r) (layout : Layout) :
     Cslib.Complexity.NPComplete (language layout (.finite r))
-
-/-- **The double-cut-and-join case.** Counting cycles and even paths of any length gives
-an NP-complete threshold problem in both pure layouts and with no layout restriction.
-Source: Cunha et al., arXiv:2411.01691, Section 5 and Theorem 3, including Tannier,
-Zheng and Sankoff's antecedent for circular genomes (doi:10.1186/1471-2105-10-120). -/
-public theorem_wanted unbounded_npComplete (layout : Layout) :
-    Cslib.Complexity.NPComplete (language layout .unbounded)
 
 end Cslib.Bioinformatics.SigmaKDoubleDistance
