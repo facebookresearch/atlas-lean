@@ -556,8 +556,6 @@ private theorem isAbsorption_consObs [NeZero n] {u : ℝ} (hu0 : 0 ≤ u) (hu1 :
 
 variable (d : Degrees n) (w : d.Matching)
 
-private theorem jump_nonneg (x y : Fin n) : 0 ≤ d.jump w x y := by unfold Degrees.jump; positivity
-
 -- A scaled absorption probability of any system driven by the flow is a flow average.
 private theorem sum_start_mul_eq_avg {S : Type*} [Fintype S] (T : Matrix S S ℝ)
     (start : S → ℝ) (hit : S → Bool) (A : S → (Fin n → Fin n) → S) (t : ℝ)

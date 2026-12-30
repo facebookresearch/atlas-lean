@@ -758,9 +758,6 @@ private lemma tri_rel (χ : UniversalStability g n 0) {B : StableGraph g n} (hB 
 
 /-! ### Loopless two-vertex graphs -/
 
-private lemma markingCount_const_one : markingCount (fun _ : Fin n => (1 : Fin 2)) 1 = n := by
-  simp [markingCount]
-
 private lemma exists_marked {V : ℕ} {m : Fin n → Fin V} {v : Fin V} (h : 1 ≤ markingCount m v) :
     ∃ i, m i = v := by
   unfold markingCount at h

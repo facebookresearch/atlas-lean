@@ -123,13 +123,4 @@ public noncomputable def mapHomotopyCategoryAdjunction (adj : G ⊣ F) (c : Comp
       ((congrArg _ ((mapHomologicalComplexAdjunction adj c).right_triangle_components Y)).trans
         ((HomotopyCategory.quotient B c).map_id _))
 
-/-- The transpose of the class of a morphism of complexes is the class of its transpose. -/
-private lemma mapHomotopyCategoryAdjunction_homEquiv_symm_quotient_map (adj : G ⊣ F)
-    (c : ComplexShape ι) {X : HomotopyCategory B c} {Y : HomotopyCategory A c}
-    (f : X.as ⟶ (F.mapHomologicalComplex c).obj Y.as) :
-    ((mapHomotopyCategoryAdjunction adj c).homEquiv X Y).symm
-        ((HomotopyCategory.quotient B c).map f) =
-      (HomotopyCategory.quotient A c).map
-        (((mapHomologicalComplexAdjunction adj c).homEquiv X.as Y.as).symm f) := rfl
-
 end CategoryTheory.Adjunction

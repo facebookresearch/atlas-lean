@@ -1103,15 +1103,6 @@ private theorem coeff_jet {n : ℕ} {p : ℝ → ℝ[X]} {d : ℝ[X]} (hp : ∀ 
 private noncomputable def scorePoly {n : ℕ} (x : Fin n → ℝ) (a : ℝ) :=
   C (-a) * rootTangent (supportArr x) (score (supportArr x))
 
-private theorem tangent_degree {n : ℕ} {x : Fin n → ℝ} :
-    (rootTangent (supportArr x) (score (supportArr x))).natDegree ≤ n := by
-  apply natDegree_sum_le_of_forall_le
-  intro i hi
-  apply (natDegree_C_mul_le _ _).trans
-  rw [rootProd, natDegree_finsetProd_X_sub_C_eq_card]
-  apply (Finset.card_le_card (Finset.erase_subset ..)).trans
-  exact Finset.card_image_le.trans (by simp)
-
 private theorem score_jet {n : ℕ} {x : Fin n → ℝ} (hx : Function.Injective x) (a : ℝ) (j : ℕ) :
     HasDerivAt (fun t ↦ (arrPoly (lineArr x (fun i ↦ a * forceArr x i) t)).coeff j)
       ((scorePoly x a).coeff j) 0 :=
