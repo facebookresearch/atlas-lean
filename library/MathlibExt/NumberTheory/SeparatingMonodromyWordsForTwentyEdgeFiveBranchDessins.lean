@@ -2204,13 +2204,20 @@ private lemma cv6b0 : ∀ q : Fin 32, cvb 6 (0 + q.val) = true := by decide +ker
 
 private lemma cv6b1 : ∀ q : Fin 32, cvb 6 (32 + q.val) = true := by decide +kernel
 
+/-- The necklace check succeeds at all 32 offsets of block `b` for length `n`. -/
+private def cvbBlock (n : N) (b : ℕ) : Prop :=
+  ∀ a : Fin 32, cvb n (b * 32 + a.val) = true
+
+/-- If all `k` blocks pass the necklace check at length `n`, it succeeds for every index
+`q` below `k * 32`. -/
+private lemma cvbOfBlocks (n : N) (k : ℕ) (q : Fin (k * 32))
+    (h : ∀ b : Fin k, cvbBlock n b.val) : cvb n q.val = true := by
+  simpa only [Fin.divNat, Fin.modNat, Nat.div_add_mod'] using h q.divNat q.modNat
+
 private lemma cv6 (q : Fin 64) : cvb 6 q.val = true := by
-  have h (b : Fin 2) (a : Fin 32) : cvb 6 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv6b0 a
-    · exact cv6b1 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 6 2 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv6b0, cv6b1⟩
 
 private lemma cv7b0 : ∀ q : Fin 32, cvb 7 (0 + q.val) = true := by decide +kernel
 
@@ -2221,14 +2228,9 @@ private lemma cv7b2 : ∀ q : Fin 32, cvb 7 (64 + q.val) = true := by decide +ke
 private lemma cv7b3 : ∀ q : Fin 32, cvb 7 (96 + q.val) = true := by decide +kernel
 
 private lemma cv7 (q : Fin 128) : cvb 7 q.val = true := by
-  have h (b : Fin 4) (a : Fin 32) : cvb 7 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv7b0 a
-    · exact cv7b1 a
-    · exact cv7b2 a
-    · exact cv7b3 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 7 4 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv7b0, cv7b1, cv7b2, cv7b3⟩
 
 private lemma cv8b0 : ∀ q : Fin 32, cvb 8 (0 + q.val) = true := by decide +kernel
 
@@ -2247,18 +2249,9 @@ private lemma cv8b6 : ∀ q : Fin 32, cvb 8 (192 + q.val) = true := by decide +k
 private lemma cv8b7 : ∀ q : Fin 32, cvb 8 (224 + q.val) = true := by decide +kernel
 
 private lemma cv8 (q : Fin 256) : cvb 8 q.val = true := by
-  have h (b : Fin 8) (a : Fin 32) : cvb 8 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv8b0 a
-    · exact cv8b1 a
-    · exact cv8b2 a
-    · exact cv8b3 a
-    · exact cv8b4 a
-    · exact cv8b5 a
-    · exact cv8b6 a
-    · exact cv8b7 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 8 8 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv8b0, cv8b1, cv8b2, cv8b3, cv8b4, cv8b5, cv8b6, cv8b7⟩
 
 private lemma cv9b0 : ∀ q : Fin 32, cvb 9 (0 + q.val) = true := by decide +kernel
 
@@ -2293,26 +2286,10 @@ private lemma cv9b14 : ∀ q : Fin 32, cvb 9 (448 + q.val) = true := by decide +
 private lemma cv9b15 : ∀ q : Fin 32, cvb 9 (480 + q.val) = true := by decide +kernel
 
 private lemma cv9 (q : Fin 512) : cvb 9 q.val = true := by
-  have h (b : Fin 16) (a : Fin 32) : cvb 9 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv9b0 a
-    · exact cv9b1 a
-    · exact cv9b2 a
-    · exact cv9b3 a
-    · exact cv9b4 a
-    · exact cv9b5 a
-    · exact cv9b6 a
-    · exact cv9b7 a
-    · exact cv9b8 a
-    · exact cv9b9 a
-    · exact cv9b10 a
-    · exact cv9b11 a
-    · exact cv9b12 a
-    · exact cv9b13 a
-    · exact cv9b14 a
-    · exact cv9b15 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 9 16 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv9b0, cv9b1, cv9b2, cv9b3, cv9b4, cv9b5, cv9b6, cv9b7,
+    cv9b8, cv9b9, cv9b10, cv9b11, cv9b12, cv9b13, cv9b14, cv9b15⟩
 
 private lemma cv10b0 : ∀ q : Fin 32, cvb 10 (0 + q.val) = true := by decide +kernel
 
@@ -2379,42 +2356,12 @@ private lemma cv10b30 : ∀ q : Fin 32, cvb 10 (960 + q.val) = true := by decide
 private lemma cv10b31 : ∀ q : Fin 32, cvb 10 (992 + q.val) = true := by decide +kernel
 
 private lemma cv10 (q : Fin 1024) : cvb 10 q.val = true := by
-  have h (b : Fin 32) (a : Fin 32) : cvb 10 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv10b0 a
-    · exact cv10b1 a
-    · exact cv10b2 a
-    · exact cv10b3 a
-    · exact cv10b4 a
-    · exact cv10b5 a
-    · exact cv10b6 a
-    · exact cv10b7 a
-    · exact cv10b8 a
-    · exact cv10b9 a
-    · exact cv10b10 a
-    · exact cv10b11 a
-    · exact cv10b12 a
-    · exact cv10b13 a
-    · exact cv10b14 a
-    · exact cv10b15 a
-    · exact cv10b16 a
-    · exact cv10b17 a
-    · exact cv10b18 a
-    · exact cv10b19 a
-    · exact cv10b20 a
-    · exact cv10b21 a
-    · exact cv10b22 a
-    · exact cv10b23 a
-    · exact cv10b24 a
-    · exact cv10b25 a
-    · exact cv10b26 a
-    · exact cv10b27 a
-    · exact cv10b28 a
-    · exact cv10b29 a
-    · exact cv10b30 a
-    · exact cv10b31 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 10 32 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv10b0, cv10b1, cv10b2, cv10b3, cv10b4, cv10b5, cv10b6, cv10b7,
+    cv10b8, cv10b9, cv10b10, cv10b11, cv10b12, cv10b13, cv10b14, cv10b15,
+    cv10b16, cv10b17, cv10b18, cv10b19, cv10b20, cv10b21, cv10b22, cv10b23,
+    cv10b24, cv10b25, cv10b26, cv10b27, cv10b28, cv10b29, cv10b30, cv10b31⟩
 
 private lemma cv11b0 : ∀ q : Fin 32, cvb 11 (0 + q.val) = true := by decide +kernel
 
@@ -2545,74 +2492,16 @@ private lemma cv11b62 : ∀ q : Fin 32, cvb 11 (1984 + q.val) = true := by decid
 private lemma cv11b63 : ∀ q : Fin 32, cvb 11 (2016 + q.val) = true := by decide +kernel
 
 private lemma cv11 (q : Fin 2048) : cvb 11 q.val = true := by
-  have h (b : Fin 64) (a : Fin 32) : cvb 11 (b.val * 32 + a.val) = true := by
-    fin_cases b
-    · exact cv11b0 a
-    · exact cv11b1 a
-    · exact cv11b2 a
-    · exact cv11b3 a
-    · exact cv11b4 a
-    · exact cv11b5 a
-    · exact cv11b6 a
-    · exact cv11b7 a
-    · exact cv11b8 a
-    · exact cv11b9 a
-    · exact cv11b10 a
-    · exact cv11b11 a
-    · exact cv11b12 a
-    · exact cv11b13 a
-    · exact cv11b14 a
-    · exact cv11b15 a
-    · exact cv11b16 a
-    · exact cv11b17 a
-    · exact cv11b18 a
-    · exact cv11b19 a
-    · exact cv11b20 a
-    · exact cv11b21 a
-    · exact cv11b22 a
-    · exact cv11b23 a
-    · exact cv11b24 a
-    · exact cv11b25 a
-    · exact cv11b26 a
-    · exact cv11b27 a
-    · exact cv11b28 a
-    · exact cv11b29 a
-    · exact cv11b30 a
-    · exact cv11b31 a
-    · exact cv11b32 a
-    · exact cv11b33 a
-    · exact cv11b34 a
-    · exact cv11b35 a
-    · exact cv11b36 a
-    · exact cv11b37 a
-    · exact cv11b38 a
-    · exact cv11b39 a
-    · exact cv11b40 a
-    · exact cv11b41 a
-    · exact cv11b42 a
-    · exact cv11b43 a
-    · exact cv11b44 a
-    · exact cv11b45 a
-    · exact cv11b46 a
-    · exact cv11b47 a
-    · exact cv11b48 a
-    · exact cv11b49 a
-    · exact cv11b50 a
-    · exact cv11b51 a
-    · exact cv11b52 a
-    · exact cv11b53 a
-    · exact cv11b54 a
-    · exact cv11b55 a
-    · exact cv11b56 a
-    · exact cv11b57 a
-    · exact cv11b58 a
-    · exact cv11b59 a
-    · exact cv11b60 a
-    · exact cv11b61 a
-    · exact cv11b62 a
-    · exact cv11b63 a
-  have hq := q.isLt; have e := h ⟨q.val / 32, by omega⟩ ⟨q.val % 32, by omega⟩
-  simpa only [Nat.div_add_mod'] using e
+  apply cvbOfBlocks 11 64 q
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  exact ⟨cv11b0, cv11b1, cv11b2, cv11b3, cv11b4, cv11b5, cv11b6, cv11b7,
+    cv11b8, cv11b9, cv11b10, cv11b11, cv11b12, cv11b13, cv11b14, cv11b15,
+    cv11b16, cv11b17, cv11b18, cv11b19, cv11b20, cv11b21, cv11b22, cv11b23,
+    cv11b24, cv11b25, cv11b26, cv11b27, cv11b28, cv11b29, cv11b30, cv11b31,
+    cv11b32, cv11b33, cv11b34, cv11b35, cv11b36, cv11b37, cv11b38, cv11b39,
+    cv11b40, cv11b41, cv11b42, cv11b43, cv11b44, cv11b45, cv11b46, cv11b47,
+    cv11b48, cv11b49, cv11b50, cv11b51, cv11b52, cv11b53, cv11b54, cv11b55,
+    cv11b56, cv11b57, cv11b58, cv11b59, cv11b60, cv11b61, cv11b62, cv11b63⟩
 
 private lemma coverage (n : N) (q : Fin (2 ^ n.val)) (small : n.val < 12) : cv n q.val := by
   apply cvbx; fin_cases n
@@ -2638,14 +2527,10 @@ private lemma conjOf (g f h : Perm E) (eq : ∀ x : E, g (f x) = h (g x)) : IsCo
   intro x; exact eq x
 
 private lemma fixedConj {f g : Perm E} (h : IsConj f g) : fp f = fp g := by
-  obtain ⟨t, eq⟩ := isConj_iff.mp h; have et := mul_inv_eq_iff_eq_mul.mp eq
-  have act (x : E) : t (f x) = g (t x) := congrArg (fun h : Perm E => h x) et
-  have u : univ.filter (fun e => g e = e) = (univ.filter (fun e => f e = e)).image t := by
-    ext y; simp only [mem_filter, mem_univ, true_and, mem_image]; constructor
-    · intro e; refine ⟨t.symm y, ?_, t.apply_symm_apply y⟩; apply t.injective
-      rw [act, t.apply_symm_apply, e]
-    · rintro ⟨x, e, rfl⟩; rw [← act, e]
-  unfold fp; rw [u, card_image_of_injective _ t.injective]
+  unfold fp
+  rw [← Fintype.card_subtype, ← Fintype.card_subtype]
+  change Fintype.card (Function.fixedPoints f) = Fintype.card (Function.fixedPoints g)
+  rw [Perm.card_fixedPoints, Perm.card_fixedPoints, Perm.isConj_iff_cycleType_eq.mp h]
 
 private def obs (b : Bool) (f g : Perm E) : Prop :=
   if b then fp f = fp g else f.cycleType = g.cycleType
