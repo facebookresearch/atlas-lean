@@ -6,15 +6,7 @@ $$
 B(\boldsymbol 0)\ne 0\qquad\text{and}\qquad BF=A
 $$
 
-in the formal power series ring. The numerator may be zero.
-
-## Depends on
-
-None beyond polynomials and formal power series.
-
-## Proof depends on
-
-None; this is a definition.
+in the formal power series ring. The numerator may be zero. The same definition applies over any field and in any set of variables.
 
 ## Sources
 
