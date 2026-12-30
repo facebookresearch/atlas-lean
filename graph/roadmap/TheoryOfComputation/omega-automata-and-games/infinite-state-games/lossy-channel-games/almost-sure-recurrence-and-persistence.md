@@ -14,11 +14,12 @@ A deterministic scheduler chooses an enabled rule using the entire finite histor
 
 ## Proof depends on
 
+- [Testing for unbounded channel lengths with alternating reset markers](alternating-markers-for-repeated-channel-tests.md), for a reduction using two fresh letters instead of the original cleaning gadget.
 - [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Expansion
 
-A full expansion needs two results: undecidability of boundedness of the reachable channel lengths for one lossy channel starting empty, and the cleaning gadget guarantee (Lemma 5.2) for every input word over the original message alphabet.
+Check the source for the undecidability of boundedness of the reachable channel lengths for one lossy channel starting empty, with individual losses allowed at any position. To follow the original reduction instead, also check the cleaning gadget guarantee (Lemma 5.2) for every input word over the original message alphabet.
 
 ## Sources
 
