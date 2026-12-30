@@ -24,10 +24,14 @@ For the codings below, the maps $\mathcal D \mapsto \varphi_1^{\mathcal D}$, $\m
 
 - [A solution of a bordered domino system makes the defect sentence non-conservative](domino-solution-gives-a-non-conservative-extension.md)
 - [A structure that admits no defect gives a solution of a bordered domino system](defect-free-structure-gives-a-domino-solution.md)
+- [Expanding every model gives strong Σ-entailment](expanding-models-gives-strong-sigma-entailment.md), for the step from item 1 to item 5
+- [Σ-entailment passes to smaller fragments and signatures](sigma-entailment-in-smaller-fragments.md), for the step from item 5 to item 4 and for passing between $F$ and $\mathrm{FO}^2$
+- [A sentence is inseparable from a stronger one exactly when it Σ-entails it](inseparability-from-a-stronger-sentence.md), for items 2, 3 and 4
+- [The sentences of a bordered domino system are computed primitive recursively](bordered-domino-sentences-are-primitive-recursive.md), for the reductions
 
 ## Expansion
 
-A good expansion adds a page for each implication of the cycle of equivalences, and a page for the computability of the map $\mathcal D \mapsto (\varphi_1^{\mathcal D}, \varphi_2^{\mathcal D})$.
+The steps between the items and the computability of the maps have pages of their own, listed above. It remains to compare the equivalences with Lemmas 20 and 21 and Theorem 8 of the paper cited below, which are stated for its own form of the two sentences.
 
 ## Sources
 
