@@ -6,27 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Wandering domains for complex Hénon maps (SCV problem list, Problem 64)
-
-Several Complex Variables Problem List, Problem 64 (section "The invariant set `K⁺` of a polynomial
-complex Hénon map"): do there exist wandering domains for complex Hénon maps?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Order.CompletePartialOrder
 public import MathlibExt.Analysis.SeveralComplexVariablesShared
-
-@[expose] public section
-
-namespace MathlibExt.Dynamics.HenonWanderingDomainAMR119Problem0061Wanted
+import MathlibExt.Dynamics.HenonWanderingDomain.Existence
 
 /-!
+# Wandering domains for complex Hénon maps (SCV problem list, Problem 64)
+
+Several Complex Variables Problem List, Problem 64 (section "The invariant set `K⁺` of a polynomial
+complex Hénon map"): do there exist wandering domains for complex Hénon maps?
+
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 64. UnsolvedMath record UM-00800265
 (`AMR-119-0061`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
@@ -39,6 +33,10 @@ with `Fⁿ(Ω)` and `Fᵐ(Ω)` disjoint for all `n ≠ m`. Complex Hénon maps a
 a w, b z)` with `deg p ≥ 2` and `a, b ≠ 0`, the diagonal conjugates of the standard form `(x, y) ↦
 (p(x) - δ y, x)`.
 -/
+
+@[expose] public section
+
+namespace MathlibExt.Dynamics.HenonWanderingDomainAMR119Problem0061Wanted
 
 open MathlibExt.Analysis.SeveralComplexVariablesShared
 
@@ -68,6 +66,8 @@ open P_b ⊂ ℝ⁵ such that for a dense set of p ∈ P_b the polynomial automo
 of diameter tending to 0); §1.1: for polynomial automorphisms of ℂ² the Fatou components other than
 the escaping set are the components of int K⁺, https://arxiv.org/abs/2001.08649.
 -/
-public theorem_wanted henonWanderingDomainExists_holds : henonWanderingDomainExists
+theorem henonWanderingDomainExists_holds : henonWanderingDomainExists := by
+  obtain ⟨p, δ, hp, hδ, h⟩ := HenonWanderingDomain.exists_henon_wandering
+  exact ⟨_, ⟨p, δ, 1, hp, hδ, one_ne_zero, fun _ => rfl⟩, h⟩
 
 end MathlibExt.Dynamics.HenonWanderingDomainAMR119Problem0061Wanted
