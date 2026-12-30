@@ -4296,6 +4296,26 @@ theorem pairCoordinatePairMismatchCount_mixed
   change mismatches.card = 1
   omega
 
+/-- For `parentCount` words `parents` of dimension `dimension` and the corresponding pair
+words `children`, the pairs with both parent bits equal to `outcome` at `coordinate`
+contribute two mismatches for each child whose bit differs from `outcome`. -/
+private lemma pairCoordinatePairMismatchCount_sum_homogeneous
+    {parentCount dimension : ℕ}
+    (parents : Fin parentCount → HammingWord dimension)
+    (children : PairLayer parentCount 1 → HammingWord dimension)
+    (coordinate : Fin dimension) (outcome : Bool) :
+    let group := pairTypeGroup parents coordinate (if outcome then 1 else 0)
+    (∑ pair ∈ group, pairCoordinatePairMismatchCount parents children coordinate pair) =
+      2 * (group.filter fun pair => children pair coordinate ≠ outcome).card := by
+  intro group
+  calc
+    _ = ∑ _pair ∈ group.filter (fun pair => children pair coordinate ≠ outcome), 2 := by
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun pair hpair => ?_
+      simpa only [ne_eq, ite_not] using pairCoordinatePairMismatchCount_homogeneous
+        parents children coordinate pair outcome (Finset.mem_filter.mp hpair).2
+    _ = _ := by simp [Nat.mul_comm]
+
 theorem pairCoordinatePairMismatchCount_sum_false
     {parentCount dimension : ℕ}
     (parents : Fin parentCount → HammingWord dimension)
@@ -4305,29 +4325,8 @@ theorem pairCoordinatePairMismatchCount_sum_false
       pairCoordinatePairMismatchCount
         parents children coordinate pair) =
       2 * (pairTypeGroupChildOnes parents children coordinate 0).card := by
-  classical
-  calc
-    (∑ pair ∈ pairTypeGroup parents coordinate 0,
-      pairCoordinatePairMismatchCount
-        parents children coordinate pair) =
-      ∑ pair ∈ pairTypeGroup parents coordinate 0,
-        if children pair coordinate = true then 2 else 0 := by
-        apply Finset.sum_congr rfl
-        intro pair hpair
-        have hmembership :
-            pair ∈
-              (Finset.univ.filter
-                (fun candidate : PairLayer parentCount 1 =>
-                  pairCoordinateBitType parents coordinate candidate = 0)) := by
-          simpa only [pairTypeGroup] using hpair
-        have hgroup := (Finset.mem_filter.mp hmembership).2
-        have hterm := pairCoordinatePairMismatchCount_homogeneous
-          parents children coordinate pair false hgroup
-        cases hchild : children pair coordinate <;>
-          simpa [hchild] using hterm
-    _ = 2 * (pairTypeGroupChildOnes parents children coordinate 0).card := by
-      rw [← Finset.sum_filter]
-      simp [pairTypeGroupChildOnes, Nat.mul_comm]
+  simpa [pairTypeGroupChildOnes] using
+    pairCoordinatePairMismatchCount_sum_homogeneous parents children coordinate false
 
 theorem pairCoordinatePairMismatchCount_sum_true
     {parentCount dimension : ℕ}
@@ -4340,49 +4339,9 @@ theorem pairCoordinatePairMismatchCount_sum_true
       2 *
         ((pairTypeGroup parents coordinate 1).card -
           (pairTypeGroupChildOnes parents children coordinate 1).card) := by
-  classical
-  let zeroChildren : Finset (PairLayer parentCount 1) :=
-    (pairTypeGroup parents coordinate 1).filter
-      (fun pair => children pair coordinate = false)
-  have hpartition :
-      (pairTypeGroupChildOnes parents children coordinate 1).card +
-        zeroChildren.card =
-          (pairTypeGroup parents coordinate 1).card := by
-    have hfilter := Finset.card_filter_add_card_filter_not
-      (s := pairTypeGroup parents coordinate 1)
-      (fun pair => children pair coordinate = true)
-    simpa [pairTypeGroupChildOnes, zeroChildren] using hfilter
-  have hzero_card :
-      zeroChildren.card =
-        (pairTypeGroup parents coordinate 1).card -
-          (pairTypeGroupChildOnes parents children coordinate 1).card := by
-    omega
-  calc
-    (∑ pair ∈ pairTypeGroup parents coordinate 1,
-      pairCoordinatePairMismatchCount
-        parents children coordinate pair) =
-      ∑ pair ∈ pairTypeGroup parents coordinate 1,
-        if children pair coordinate = false then 2 else 0 := by
-        apply Finset.sum_congr rfl
-        intro pair hpair
-        have hmembership :
-            pair ∈
-              (Finset.univ.filter
-                (fun candidate : PairLayer parentCount 1 =>
-                  pairCoordinateBitType parents coordinate candidate = 1)) := by
-          simpa only [pairTypeGroup] using hpair
-        have hgroup := (Finset.mem_filter.mp hmembership).2
-        have hterm := pairCoordinatePairMismatchCount_homogeneous
-          parents children coordinate pair true hgroup
-        cases hchild : children pair coordinate <;>
-          simpa [hchild] using hterm
-    _ = 2 * zeroChildren.card := by
-      rw [← Finset.sum_filter]
-      simp [zeroChildren, Nat.mul_comm]
-    _ = 2 *
-        ((pairTypeGroup parents coordinate 1).card -
-          (pairTypeGroupChildOnes parents children coordinate 1).card) := by
-      rw [hzero_card]
+  refine (pairCoordinatePairMismatchCount_sum_homogeneous parents children coordinate true).trans ?_
+  exact congrArg (2 * ·) (Nat.eq_sub_of_add_eq' (Finset.card_filter_add_card_filter_not
+    (s := pairTypeGroup parents coordinate 1) (fun pair => children pair coordinate = true)))
 
 theorem pairCoordinatePairMismatchCount_sum_mixed
     {parentCount dimension : ℕ}
@@ -4393,25 +4352,10 @@ theorem pairCoordinatePairMismatchCount_sum_mixed
       pairCoordinatePairMismatchCount
         parents children coordinate pair) =
       (pairTypeGroup parents coordinate 2).card := by
-  classical
-  calc
-    (∑ pair ∈ pairTypeGroup parents coordinate 2,
-      pairCoordinatePairMismatchCount
-        parents children coordinate pair) =
-      ∑ _pair ∈ pairTypeGroup parents coordinate 2, 1 := by
-        apply Finset.sum_congr rfl
-        intro pair hpair
-        have hmembership :
-            pair ∈
-              (Finset.univ.filter
-                (fun candidate : PairLayer parentCount 1 =>
-                  pairCoordinateBitType parents coordinate candidate = 2)) := by
-          simpa only [pairTypeGroup] using hpair
-        exact pairCoordinatePairMismatchCount_mixed
-          parents children coordinate pair
-            (Finset.mem_filter.mp hmembership).2
-    _ = (pairTypeGroup parents coordinate 2).card := by
-      simp
+  rw [Finset.card_eq_sum_ones]
+  exact Finset.sum_congr rfl fun pair hpair =>
+    pairCoordinatePairMismatchCount_mixed parents children coordinate pair
+      (Finset.mem_filter.mp hpair).2
 
 theorem sum_pairCoordinatePairMismatchCount
     {parentCount dimension : ℕ}
@@ -6352,53 +6296,10 @@ theorem hammingWordEdgePairSharedLeft_sum_const
       ((2 ^ dimension : ℕ) : ℝ) *
         ((∑ distance ∈ Finset.range (radius + 1),
           dimension.choose distance : ℕ) : ℝ) ^ 2 * weight := by
-  classical
-  have hshared (firstLeft : HammingWord dimension) :
-      (∑ secondLeft : HammingWord dimension,
-        ∑ secondRight : HammingWord dimension,
-          if hammingDist secondLeft secondRight ≤ radius then
-            if firstLeft = secondLeft then weight else 0
-          else 0) =
-        ((∑ distance ∈ Finset.range (radius + 1),
-          dimension.choose distance : ℕ) : ℝ) * weight := by
-    calc
-      (∑ secondLeft : HammingWord dimension,
-        ∑ secondRight : HammingWord dimension,
-          if hammingDist secondLeft secondRight ≤ radius then
-            if firstLeft = secondLeft then weight else 0
-          else 0) =
-        ∑ secondLeft : HammingWord dimension,
-          if firstLeft = secondLeft then
-            ∑ secondRight : HammingWord dimension,
-              if hammingDist secondLeft secondRight ≤ radius then
-                weight else 0
-          else 0 := by
-            apply Finset.sum_congr rfl
-            intro secondLeft _
-            by_cases hleft : firstLeft = secondLeft
-            · subst secondLeft
-              simp
-            · simp [hleft]
-      _ = ((∑ distance ∈ Finset.range (radius + 1),
-            dimension.choose distance : ℕ) : ℝ) * weight := by
-        simp [hammingWordNeighbor_sum_const]
-  have hinner (firstLeft firstRight : HammingWord dimension) :
-      (∑ secondLeft : HammingWord dimension,
-        ∑ secondRight : HammingWord dimension,
-          if hammingDist firstLeft firstRight ≤ radius ∧
-              hammingDist secondLeft secondRight ≤ radius then
-            if firstLeft = secondLeft then weight else 0
-          else 0) =
-        if hammingDist firstLeft firstRight ≤ radius then
-          ((∑ distance ∈ Finset.range (radius + 1),
-            dimension.choose distance : ℕ) : ℝ) * weight
-        else 0 := by
-    by_cases hedge : hammingDist firstLeft firstRight ≤ radius
-    · simp only [hedge, true_and, ite_true]
-      exact hshared firstLeft
-    · simp [hedge]
-  simp_rw [hinner]
-  rw [hammingWordEdge_sum_const]
+  -- The test for a shared left endpoint is constant in both right endpoints.
+  simp_rw [ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    hammingWordNeighbor_sum_const, ← Finset.mul_sum]
+  simp [HammingWord, nsmul_eq_mul]
   ring
 
 theorem hammingWordEdgePairSharedRight_sum_const
@@ -6414,35 +6315,11 @@ theorem hammingWordEdgePairSharedRight_sum_const
       ((2 ^ dimension : ℕ) : ℝ) *
         ((∑ distance ∈ Finset.range (radius + 1),
           dimension.choose distance : ℕ) : ℝ) ^ 2 * weight := by
-  classical
-  calc
-    (∑ firstLeft : HammingWord dimension,
-      ∑ firstRight : HammingWord dimension,
-        ∑ secondLeft : HammingWord dimension,
-          ∑ secondRight : HammingWord dimension,
-            if hammingDist firstLeft firstRight ≤ radius ∧
-                hammingDist secondLeft secondRight ≤ radius then
-              if firstRight = secondRight then weight else 0
-            else 0) =
-      (∑ firstRight : HammingWord dimension,
-        ∑ firstLeft : HammingWord dimension,
-          ∑ secondRight : HammingWord dimension,
-            ∑ secondLeft : HammingWord dimension,
-              if hammingDist firstLeft firstRight ≤ radius ∧
-                  hammingDist secondLeft secondRight ≤ radius then
-                if firstRight = secondRight then weight else 0
-              else 0) := by
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro firstRight _
-        apply Finset.sum_congr rfl
-        intro firstLeft _
-        rw [Finset.sum_comm]
-    _ = ((2 ^ dimension : ℕ) : ℝ) *
-        ((∑ distance ∈ Finset.range (radius + 1),
-          dimension.choose distance : ℕ) : ℝ) ^ 2 * weight := by
-      simpa only [hammingDist_comm] using
-        hammingWordEdgePairSharedLeft_sum_const dimension radius weight
+  rw [← hammingWordEdgePairSharedLeft_sum_const, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun firstRight _ => ?_
+  refine Finset.sum_congr rfl fun firstLeft _ => ?_
+  rw [Finset.sum_comm]
+  simp only [hammingDist_comm]
 
 theorem hammingWordEdgePairIdentical_sum_const
     (dimension radius : ℕ) (weight : ℝ) :
@@ -6708,41 +6585,31 @@ theorem hammingRetainedEdgeCount_eq_wordEdges_card
     _ = ((retainedHammingWordEdges dimension radius retained).card : ℝ) := by
       simp
 
+/-- In dimension `dimension`, for a fixed condition `edge` decidable by `decEdge` and
+an event `event` on retained sets decidable by `decEvent`, the integral of the event
+indicator restricted to `edge` is the event probability if `edge` holds and zero otherwise. -/
+private lemma hammingRetentionMeasure_integral_guarded_event
+    (dimension : ℕ) (edge : Prop) [decEdge : Decidable edge]
+    (event : Set (Bool × HammingWord dimension) → Prop) [decEvent : DecidablePred event] :
+    (∫ retained, (if edge then if event retained then (1 : ℝ) else 0 else 0)
+        ∂hammingRetentionMeasure dimension) =
+      if edge then (hammingRetentionMeasure dimension).real {retained | event retained} else 0 := by
+  by_cases hedge : edge
+  · simp only [hedge, ite_true, ← hammingRetentionMeasure_integral_event_indicator,
+      Set.mem_ofPred_eq]
+    congr!
+  · simp [hedge]
+
 theorem hammingRetainedEdgeCount_integral_eq
     (dimension radius : ℕ) :
     (∫ retained,
       hammingRetainedEdgeCount dimension radius retained
         ∂hammingRetentionMeasure dimension) =
       hammingExpectedRetainedEdgeCount dimension radius := by
-  classical
   unfold hammingRetainedEdgeCount hammingExpectedRetainedEdgeCount
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun left _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        ∑ right : HammingWord dimension,
-          if hammingDist left right ≤ radius ∧
-              (false, left) ∈ retained ∧ (true, right) ∈ retained
-          then (1 : ℝ) else 0))]
-  apply Finset.sum_congr rfl
-  intro left _
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun right _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        if hammingDist left right ≤ radius ∧
-            (false, left) ∈ retained ∧ (true, right) ∈ retained
-        then (1 : ℝ) else 0))]
-  apply Finset.sum_congr rfl
-  intro right _
-  by_cases hedge : hammingDist left right ≤ radius
-  · simp only [hedge, true_and, ite_true]
-    rw [hammingRetentionMeasure_integral_eq_sum,
-      hammingRetentionMeasure_real_event_eq_sum]
-    apply Finset.sum_congr rfl
-    intro retained _
-    by_cases hretained :
-        (false, left) ∈ retained ∧ (true, right) ∈ retained <;>
-      simp [hretained]
-  · simp [hedge]
+  simp_rw [MeasureTheory.integral_finsetSum Finset.univ
+    (fun _ _ => hammingRetentionMeasure_integrable dimension _),
+    ite_and (hammingDist _ _ ≤ radius), hammingRetentionMeasure_integral_guarded_event]
 
 open Classical in
 theorem hammingRetainedEdgeCount_sq
@@ -6789,82 +6656,10 @@ theorem hammingRetainedEdgeCount_sq_integral_eq
       hammingRetainedEdgeCount dimension radius retained ^ 2
         ∂hammingRetentionMeasure dimension) =
       hammingExpectedRetainedEdgeSquare dimension radius := by
-  classical
-  simp_rw [hammingRetainedEdgeCount_sq]
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun firstLeft _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        ∑ firstRight : HammingWord dimension,
-          ∑ secondLeft : HammingWord dimension,
-            ∑ secondRight : HammingWord dimension,
-              if hammingDist firstLeft firstRight ≤ radius ∧
-                  hammingDist secondLeft secondRight ≤ radius then
-                if (false, firstLeft) ∈ retained ∧
-                    (true, firstRight) ∈ retained ∧
-                    (false, secondLeft) ∈ retained ∧
-                    (true, secondRight) ∈ retained
-                then (1 : ℝ) else 0
-              else 0))]
   unfold hammingExpectedRetainedEdgeSquare
-  apply Finset.sum_congr rfl
-  intro firstLeft _
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun firstRight _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        ∑ secondLeft : HammingWord dimension,
-          ∑ secondRight : HammingWord dimension,
-            if hammingDist firstLeft firstRight ≤ radius ∧
-                hammingDist secondLeft secondRight ≤ radius then
-              if (false, firstLeft) ∈ retained ∧
-                  (true, firstRight) ∈ retained ∧
-                  (false, secondLeft) ∈ retained ∧
-                  (true, secondRight) ∈ retained
-              then (1 : ℝ) else 0
-            else 0))]
-  apply Finset.sum_congr rfl
-  intro firstRight _
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun secondLeft _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        ∑ secondRight : HammingWord dimension,
-          if hammingDist firstLeft firstRight ≤ radius ∧
-              hammingDist secondLeft secondRight ≤ radius then
-            if (false, firstLeft) ∈ retained ∧
-                (true, firstRight) ∈ retained ∧
-                (false, secondLeft) ∈ retained ∧
-                (true, secondRight) ∈ retained
-            then (1 : ℝ) else 0
-          else 0))]
-  apply Finset.sum_congr rfl
-  intro secondLeft _
-  rw [MeasureTheory.integral_finsetSum Finset.univ
-    (fun secondRight _ => hammingRetentionMeasure_integrable dimension
-      (fun retained : Set (Bool × HammingWord dimension) =>
-        if hammingDist firstLeft firstRight ≤ radius ∧
-            hammingDist secondLeft secondRight ≤ radius then
-          if (false, firstLeft) ∈ retained ∧
-              (true, firstRight) ∈ retained ∧
-              (false, secondLeft) ∈ retained ∧
-              (true, secondRight) ∈ retained
-          then (1 : ℝ) else 0
-        else 0))]
-  apply Finset.sum_congr rfl
-  intro secondRight _
-  by_cases hedge :
-      hammingDist firstLeft firstRight ≤ radius ∧
-        hammingDist secondLeft secondRight ≤ radius
-  · simp only [hedge]
-    rw [hammingRetentionMeasure_integral_eq_sum,
-      hammingRetentionMeasure_real_event_eq_sum]
-    apply Finset.sum_congr rfl
-    intro retained _
-    by_cases hretained :
-        (false, firstLeft) ∈ retained ∧
-          (true, firstRight) ∈ retained ∧
-          (false, secondLeft) ∈ retained ∧
-          (true, secondRight) ∈ retained <;>
-      simp [hretained]
-  · simp [hedge]
+  simp_rw [hammingRetainedEdgeCount_sq, MeasureTheory.integral_finsetSum Finset.univ
+    (fun _ _ => hammingRetentionMeasure_integrable dimension _),
+    hammingRetentionMeasure_integral_guarded_event]
 
 theorem hammingRetainedEdgeCount_variance_eq
     (dimension radius : ℕ) :
@@ -7097,6 +6892,17 @@ theorem hammingRetainedEdgeCount_eq_edgeFinset_card
   rw [hammingRetainedEdgeCount_eq_wordEdges_card,
     retainedHammingHost_edgeFinset_card]
 
+/-- For a graph homomorphism `f` from `G` on `V` to the Hamming host of dimension
+`dimension` and radius `radius` induced on `retained`, an edge `hadj` from `x` to `y`
+forces the images to have opposite Boolean sides. -/
+private lemma retainedHammingHost_map_side_eq_not
+    {V : Type*} {G : SimpleGraph V} {dimension radius : ℕ}
+    {retained : Set (Bool × HammingWord dimension)}
+    (f : G →g retainedHammingHost dimension radius retained)
+    {x y : V} (hadj : G.Adj x y) : (f x).val.1 = !(f y).val.1 :=
+  Bool.eq_not_iff.mpr
+    ((hammingHost_adj_iff dimension radius (f x).val (f y).val).mp (f.map_rel hadj)).1
+
 theorem pairGraphCopy_layer_side_eq
     {baseSize depth dimension radius : ℕ}
     (retained : Set (Bool × HammingWord dimension))
@@ -7116,53 +6922,12 @@ theorem pairGraphCopy_layer_side_eq
     rfl
   · let bridge : PairLayer baseSize (layer + 1) :=
       ⟨{first, second}, Finset.card_pair hequal⟩
-    have hfirst_source :
-        (pairParentSystem baseSize depth).graph.Adj
-          (pairLayerEmbedding baseSize depth (layer + 1) hlayer bridge)
-          (pairLayerEmbedding baseSize depth layer (by omega) first) :=
-      pairGraph_parent_child_adj baseSize depth layer hlayer bridge first
-        (by simp [bridge])
-    have hsecond_source :
-        (pairParentSystem baseSize depth).graph.Adj
-          (pairLayerEmbedding baseSize depth (layer + 1) hlayer bridge)
-          (pairLayerEmbedding baseSize depth layer (by omega) second) :=
-      pairGraph_parent_child_adj baseSize depth layer hlayer bridge second
-        (by simp [bridge])
-    have hfirst_edge := copy.toHom.map_rel hfirst_source
-    have hsecond_edge := copy.toHom.map_rel hsecond_source
-    change
-      (hammingHost dimension radius).Adj
-        (copy
-          (pairLayerEmbedding baseSize depth (layer + 1)
-            hlayer bridge)).val
-        (copy
-          (pairLayerEmbedding baseSize depth layer
-            (by omega) first)).val at hfirst_edge
-    change
-      (hammingHost dimension radius).Adj
-        (copy
-          (pairLayerEmbedding baseSize depth (layer + 1)
-            hlayer bridge)).val
-        (copy
-          (pairLayerEmbedding baseSize depth layer
-            (by omega) second)).val at hsecond_edge
-    have hfirst_side :=
-      (hammingHost_adj_iff dimension radius _ _).mp hfirst_edge
-    have hsecond_side :=
-      (hammingHost_adj_iff dimension radius _ _).mp hsecond_edge
-    cases hbridge :
-      (copy
-        (pairLayerEmbedding baseSize depth (layer + 1)
-          hlayer bridge)).val.1 <;>
-      cases hfirst :
-        (copy
-          (pairLayerEmbedding baseSize depth layer
-            (by omega) first)).val.1 <;>
-      cases hsecond :
-        (copy
-          (pairLayerEmbedding baseSize depth layer
-            (by omega) second)).val.1 <;>
-      simp_all
+    have hfirst := pairGraph_parent_child_adj baseSize depth layer hlayer bridge first
+      (by simp [bridge])
+    have hsecond := pairGraph_parent_child_adj baseSize depth layer hlayer bridge second
+      (by simp [bridge])
+    exact (retainedHammingHost_map_side_eq_not copy.toHom hfirst.symm).trans
+      (retainedHammingHost_map_side_eq_not copy.toHom hsecond.symm).symm
 
 theorem pairGraphCopy_child_layer_side_eq
     {baseSize depth dimension radius : ℕ}
@@ -7179,62 +6944,19 @@ theorem pairGraphCopy_child_layer_side_eq
     (copy
       (pairLayerEmbedding baseSize depth (layer + 1)
         hlayer second)).val.1 := by
-  classical
-  have hfirst_nonempty : first.val.Nonempty := by
-    apply Finset.card_pos.mp
-    rw [first.property]
-    norm_num
-  have hsecond_nonempty : second.val.Nonempty := by
-    apply Finset.card_pos.mp
-    rw [second.property]
-    norm_num
-  obtain ⟨firstParent, hfirstParent⟩ := hfirst_nonempty
-  obtain ⟨secondParent, hsecondParent⟩ := hsecond_nonempty
+  have parent_exists (child : PairLayer baseSize (layer + 1)) : child.val.Nonempty :=
+    Finset.card_pos.mp (by rw [child.property]; decide)
+  obtain ⟨firstParent, hfirstParent⟩ := parent_exists first
+  obtain ⟨secondParent, hsecondParent⟩ := parent_exists second
+  have hfirst := pairGraph_parent_child_adj
+    baseSize depth layer hlayer first firstParent hfirstParent
+  have hsecond := pairGraph_parent_child_adj
+    baseSize depth layer hlayer second secondParent hsecondParent
   have hparent_side := pairGraphCopy_layer_side_eq
     retained copy layer hlayer firstParent secondParent
-  have hfirst_edge := copy.toHom.map_rel
-    (pairGraph_parent_child_adj
-      baseSize depth layer hlayer first firstParent hfirstParent)
-  have hsecond_edge := copy.toHom.map_rel
-    (pairGraph_parent_child_adj
-      baseSize depth layer hlayer second secondParent hsecondParent)
-  change
-    (hammingHost dimension radius).Adj
-      (copy
-        (pairLayerEmbedding baseSize depth (layer + 1)
-          hlayer first)).val
-      (copy
-        (pairLayerEmbedding baseSize depth layer
-          (by omega) firstParent)).val at hfirst_edge
-  change
-    (hammingHost dimension radius).Adj
-      (copy
-        (pairLayerEmbedding baseSize depth (layer + 1)
-          hlayer second)).val
-      (copy
-        (pairLayerEmbedding baseSize depth layer
-          (by omega) secondParent)).val at hsecond_edge
-  have hfirst_side :=
-    (hammingHost_adj_iff dimension radius _ _).mp hfirst_edge
-  have hsecond_side :=
-    (hammingHost_adj_iff dimension radius _ _).mp hsecond_edge
-  cases hfirst :
-    (copy
-      (pairLayerEmbedding baseSize depth (layer + 1)
-        hlayer first)).val.1 <;>
-    cases hsecond :
-      (copy
-        (pairLayerEmbedding baseSize depth (layer + 1)
-          hlayer second)).val.1 <;>
-    cases hfirstParent_side :
-      (copy
-        (pairLayerEmbedding baseSize depth layer
-          (by omega) firstParent)).val.1 <;>
-    cases hsecondParent_side :
-      (copy
-        (pairLayerEmbedding baseSize depth layer
-          (by omega) secondParent)).val.1 <;>
-    simp_all
+  exact (retainedHammingHost_map_side_eq_not copy.toHom hfirst).trans
+    ((congrArg Bool.not hparent_side).trans
+      (retainedHammingHost_map_side_eq_not copy.toHom hsecond).symm)
 
 noncomputable def pairGraphCopyParentWords
     {baseSize depth dimension radius : ℕ}
