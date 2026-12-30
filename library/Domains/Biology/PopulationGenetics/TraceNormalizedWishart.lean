@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -391,41 +392,23 @@ private theorem linear_zero {d e c : ℝ → ℝ} {a b K : ℝ} (hab : a ≤ b)
     (hd : ∀ t ∈ Set.Icc a b, HasDerivAt d (e t) t)
     (he : ∀ t ∈ Set.Icc a b, HasDerivAt e (c t * d t) t)
     (hc : ∀ t ∈ Set.Icc a b, |c t| ≤ K) (h1 : d b = 0) (h2 : e b = 0) : d a = 0 := by
-  have hN : ∀ t ∈ Set.Icc a b, HasDerivAt
-      (fun t => (d t ^ 2 + e t ^ 2) * Real.exp ((1 + K) * t))
-      ((2 * d t * e t + 2 * e t * (c t * d t)) * Real.exp ((1 + K) * t) +
-        (d t ^ 2 + e t ^ 2) * (Real.exp ((1 + K) * t) * (1 + K))) t := fun t ht => by
-    have h3 : HasDerivAt (fun t => (1 + K) * t) (1 + K) t := by
-      simpa using (hasDerivAt_id t).const_mul (1 + K)
-    refine ((((hd t ht).pow 2).add ((he t ht).pow 2)).mul h3.exp).congr_deriv ?_
-    simp only [Pi.add_apply, Pi.pow_apply]
-    push_cast; ring
-  have hm : MonotoneOn (fun t => (d t ^ 2 + e t ^ 2) * Real.exp ((1 + K) * t)) (Set.Icc a b) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc a b)
-      (fun t ht => (hN t ht).continuousAt.continuousWithinAt)
-      (fun t ht => (hN t (interior_subset ht)).differentiableAt.differentiableWithinAt)
-      (fun t ht => ?_)
-    have ht' := interior_subset ht
-    rw [(hN t ht').deriv]
-    have hk := abs_le.mp (hc t ht')
-    have h4 : 0 ≤ 2 * d t * e t + 2 * e t * (c t * d t) + (d t ^ 2 + e t ^ 2) * (1 + K) := by
-      have h5 : 0 ≤ 1 + K := by linarith [abs_nonneg (c t), hc t ht']
-      rcases le_total 0 (d t * e t) with h | h
-      · nlinarith [mul_nonneg (sub_nonneg.mpr hk.1) h, sq_nonneg (d t - e t),
-          mul_nonneg h5 (sq_nonneg (d t - e t))]
-      · nlinarith [mul_nonneg (sub_nonneg.mpr hk.2) (neg_nonneg.mpr h),
-          mul_nonneg h5 (sq_nonneg (d t + e t))]
-    have h6 := mul_nonneg h4 (Real.exp_pos ((1 + K) * t)).le
-    linarith
-  have h7 := hm (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab) hab
-  simp only [h1, h2] at h7
-  have h8 : d a ^ 2 + e a ^ 2 ≤ 0 := by
-    by_contra h
-    push Not at h
-    have := mul_pos h (Real.exp_pos ((1 + K) * a))
-    norm_num at h7
-    linarith
-  nlinarith [sq_nonneg (d a), sq_nonneg (e a)]
+  have hv : ∀ t ∈ Set.Ioc a b, LipschitzOnWith (1 + K).toNNReal
+      (fun p : ℝ × ℝ => (p.2, c t * p.1)) Set.univ := fun t ht => by
+    refine (LipschitzWith.of_dist_le_mul fun p q => ?_).lipschitzOnWith
+    have h3 := hc t (Set.Ioc_subset_Icc_self ht)
+    have h4 := (abs_nonneg _).trans h3
+    rw [Real.coe_toNNReal _ (by linarith), Prod.dist_eq, Prod.dist_eq, Real.dist_eq, Real.dist_eq,
+      Real.dist_eq, ← mul_sub, abs_mul]
+    refine max_le ?_ (mul_le_mul (by linarith) (le_max_left _ _) (abs_nonneg _) (by linarith))
+    exact (le_max_right _ _).trans (le_mul_of_one_le_left (by positivity) (by linarith))
+  have hf : ∀ t ∈ Set.Icc a b, HasDerivAt (fun t => (d t, e t)) (e t, c t * d t) t := fun t ht =>
+    (hd t ht).prodMk (he t ht)
+  have h := ODE_solution_unique_of_mem_Icc_left (g := fun _ => 0) hv
+    (fun t ht => (hf t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (hf t (Set.Ioc_subset_Icc_self ht)).hasDerivWithinAt) (fun _ _ => trivial)
+    continuousOn_const (fun t _ => (hasDerivWithinAt_const t _ _).congr_deriv (by ext <;> simp))
+    (fun _ _ => trivial) (by simp [h1, h2]) (Set.left_mem_Icc.mpr hab)
+  exact congrArg Prod.fst h
 
 private theorem pii_unique_near {q1 q2 p1 p2 : ℝ → ℝ} {T : ℝ}
     (h1 : ∀ t > T, HasDerivAt q1 (p1 t) t) (h1' :
@@ -893,14 +876,19 @@ private theorem hasDerivAt_vec {g g' g2 : ℝ → ℝ} (h1 : ∀ z, HasDerivAt g
     Real.exp_le_exp.mpr (by linarith)
   exact this.trans ((mul_le_mul_of_nonneg_left h5 (by positivity)).trans (le_of_eq (by ring)))
 
+/-- For `0 < c`, the function `t ↦ C e ^ (-c t)` tends to zero at `+∞`. -/
+private theorem tendsto_const_mul_exp_neg (C : ℝ) {c : ℝ} (hc : 0 < c) :
+    Tendsto (fun t : ℝ => C * Real.exp (-c * t)) atTop (𝓝 0) := by
+  simpa using (Real.tendsto_exp_atBot.comp
+    (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hc))).const_mul C
+
 private theorem expB_mul_bdd {g : ℝ → ℝ} (hg : ExpB g) (t : ℝ) (f : EE) :
     Tendsto (fun y => g (t + y) * f y) atTop (𝓝 0) := by
   obtain ⟨hc, h⟩ := hg
   obtain ⟨C, hC, h⟩ := h t
   have h1 : Tendsto (fun y : ℝ => C * Real.exp (-(1 / 2) * (t + y)) * ‖f‖) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun y : ℝ => -(1 / 2) * (t + y)) atTop atBot :=
-      (tendsto_atTop_add_const_left _ t tendsto_id).const_mul_atTop_of_neg (by norm_num)
-    simpa using ((Real.tendsto_exp_atBot.comp h2).const_mul C).mul_const ‖f‖
+    simpa using ((tendsto_const_mul_exp_neg C one_half_pos).comp
+      (tendsto_atTop_add_const_left _ t tendsto_id)).mul_const ‖f‖
   refine squeeze_zero_norm' ?_ h1
   filter_upwards [eventually_ge_atTop 0] with y hy
   rw [norm_mul]
@@ -1275,6 +1263,13 @@ private theorem hasDerivAt_Pf {t : ℝ} (h : t ∈ Uo) : HasDerivAt (fun t => To
   rw [qf, h1, To_comm h (vec airy t), add_smul, map_add, map_sub, map_neg, map_smul]
   abel
 
+private theorem Bo_ef {t : ℝ} (h : t ∈ Uo) : Bo t (ef t) = 1 - ef t := by
+  have h4 : To t (Bo t (1 - Bo t 1)) + To t (1 - Bo t 1) = 1 := by
+    rw [← map_add]
+    convert To_left h 1 using 2
+    rw [map_sub]; abel
+  rw [ef, To_comm h]; exact eq_sub_of_add_eq h4
+
 private theorem hasDerivAt_ef {t : ℝ} (h : t ∈ Uo) : HasDerivAt ef (ef t 0 • To t (vec airy t)) t :=
     by
   have h1 : HasDerivAt (fun t => 1 - Bo t 1) (vec airy t) t := by
@@ -1282,15 +1277,8 @@ private theorem hasDerivAt_ef {t : ℝ} (h : t ∈ Uo) : HasDerivAt ef (ef t 0 �
     refine this.congr_deriv ?_
     rw [Bo1_one, map_zero]; simp
   refine (hasDerivAt_To_apply h h1).congr_deriv ?_
-  have h2 : Bo t (ef t) = 1 - ef t := by
-    have h3 := To_left h (1 - Bo t 1 : EE)
-    have h4 : To t (Bo t (1 - Bo t 1)) + To t (1 - Bo t 1) = 1 := by
-      rw [← map_add]
-      convert To_left h 1 using 2
-      rw [map_sub]; abel
-    rw [ef, To_comm h]; exact eq_sub_of_add_eq h4
   change -(Bo t (ef t) 0 • _) + _ = _
-  rw [h2]
+  rw [Bo_ef h]
   simp only [FunLike.coe_sub, FunLike.coe_one, Pi.sub_apply,
     Pi.one_apply]
   module
@@ -1450,37 +1438,39 @@ private theorem airy_asymp : Tendsto (fun s => airy s * airyG s) atTop (𝓝 1) 
   field_simp
   linear_combination (-A) * e
 
-private theorem Hk_norm {g : ℝ → ℝ} (hg : ExpB g) (t0 : ℝ) : ∃ C, 0 ≤ C ∧ ∀ t ≥ t0,
-    ‖Hk g t‖ ≤ C * Real.exp (-(1 / 2) * t) ∧ ‖vec g t‖ ≤ C * Real.exp (-(1 / 2) * t) := by
-  obtain ⟨C, hC, h⟩ := hg.2 t0
-  refine ⟨2 * C, by positivity, fun t ht => ⟨?_, ?_⟩⟩
+/-- If `ExpB g`, `0 ≤ C`, `t0 ≤ t` and `|g z| ≤ C e ^ (-z / 2)` for all `z ≥ t0`, then the Hankel
+operator and the translate of `g` at `t` have norm at most `2 C e ^ (-t / 2)`. -/
+private theorem expB_norms {g : ℝ → ℝ} (hg : ExpB g) {C t0 t : ℝ} (hC : 0 ≤ C) (ht : t0 ≤ t)
+    (hb : ∀ z ≥ t0, |g z| ≤ C * Real.exp (-(1 / 2) * z)) :
+    ‖Hk g t‖ ≤ 2 * C * Real.exp (-(1 / 2) * t) ∧ ‖vec g t‖ ≤ 2 * C * Real.exp (-(1 / 2) * t) := by
+  have hE := Real.exp_pos (-(1 / 2) * t)
+  constructor
   · have := Kop_norm_le (hg.good t) (C := C * Real.exp (-(1 / 2) * t)) (by positivity)
-      fun x y hy => ExpB.shk_le hC (fun z hz => h z (le_trans ht hz)) x hy
+      fun x y hy => ExpB.shk_le hC (fun z hz => hb z (ht.trans hz)) x hy
     rw [Hk]; linarith
   · refine (BoundedContinuousFunction.norm_le (by positivity)).mpr fun x => ?_
     rw [vec_apply hg]
     have hx := le_max_right x 0
-    refine (h _ (by linarith)).trans ?_
+    refine (hb _ (by linarith)).trans ?_
     have h1 : Real.exp (-(1 / 2) * (t + max x 0)) ≤ Real.exp (-(1 / 2) * t) :=
       Real.exp_le_exp.mpr (by linarith)
-    have h2 := mul_le_mul_of_nonneg_left h1 hC
-    have h3 : 0 ≤ C * Real.exp (-(1 / 2) * t) := by positivity
-    linarith
+    nlinarith
 
-private theorem tendsto_ehalf (C : ℝ) :
-    Tendsto (fun t : ℝ => C * Real.exp (-(1 / 2) * t)) atTop (𝓝 0) := by
-  have h2 : Tendsto (fun y : ℝ => -(1 / 2) * y) atTop atBot :=
-    tendsto_id.const_mul_atTop_of_neg (by norm_num)
-  simpa using (Real.tendsto_exp_atBot.comp h2).const_mul C
+private theorem Hk_norm {g : ℝ → ℝ} (hg : ExpB g) (t0 : ℝ) : ∃ C, 0 ≤ C ∧ ∀ t ≥ t0,
+    ‖Hk g t‖ ≤ C * Real.exp (-(1 / 2) * t) ∧ ‖vec g t‖ ≤ C * Real.exp (-(1 / 2) * t) := by
+  obtain ⟨C, hC, h⟩ := hg.2 t0
+  exact ⟨2 * C, by positivity, fun t ht => expB_norms hg hC ht h⟩
 
 private theorem tendsto_Bo : Tendsto (fun t => ‖Bo t‖) atTop (𝓝 0) := by
   obtain ⟨C, hC, h⟩ := Hk_norm expB0 0
-  refine squeeze_zero' (Eventually.of_forall fun s => norm_nonneg (Bo s)) ?_ (tendsto_ehalf C)
+  refine squeeze_zero' (Eventually.of_forall fun s => norm_nonneg (Bo s)) ?_
+    (tendsto_const_mul_exp_neg C one_half_pos)
   filter_upwards [eventually_ge_atTop 0] with t ht using (h t ht).1
 
 private theorem tendsto_vec : Tendsto (fun t => ‖vec airy t‖) atTop (𝓝 0) := by
   obtain ⟨C, hC, h⟩ := Hk_norm expB0 0
-  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ (tendsto_ehalf C)
+  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
+    (tendsto_const_mul_exp_neg C one_half_pos)
   filter_upwards [eventually_ge_atTop 0] with t ht using (h t ht).2
 
 private theorem Uo_large : ∃ t1, ∀ t ≥ t1, t ∈ Uo ∧ ∀ f, ‖To t f‖ ≤ 2 * ‖f‖ := by
@@ -1650,13 +1640,6 @@ private theorem Uo_all {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
   have h10 : ∀ᶠ s in 𝓝[>] a, s ∈ Set.Ioc a (a + 1) := Ioc_mem_nhdsGT (by linarith)
   obtain ⟨s, hs1, hs3, hs2⟩ := (h9.and h10).exists
   exact hmem (unit_near (hray s hs3) (hM' s hs3 hs2) hs1)
-
-private theorem Bo_ef {t : ℝ} (h : t ∈ Uo) : Bo t (ef t) = 1 - ef t := by
-  have h4 : To t (Bo t (1 - Bo t 1)) + To t (1 - Bo t 1) = 1 := by
-    rw [← map_add]
-    convert To_left h 1 using 2
-    rw [map_sub]; abel
-  rw [ef, To_comm h]; exact eq_sub_of_add_eq h4
 
 private theorem norm_one_EE : ‖(1 : EE)‖ ≤ 1 :=
   (BoundedContinuousFunction.norm_le zero_le_one).mpr fun x => by simp
@@ -1943,12 +1926,8 @@ private theorem edge_limit (hU : ∀ t, t ∈ Uo) (hm : ∀ t, ef t 0 ≠ 0)
   have loc : ∀ t, (∀ᶠ p : ℕ × ℝ in atTop ×ˢ 𝓝 t, IsUnit (1 - K p.1 p.2)) ∧
       Tendsto (fun p : ℕ × ℝ => solR (K p.1 p.2) (k p.1 p.2) 0) (atTop ×ˢ 𝓝 t)
         (𝓝 (qf t + pf t)) := fun t => solR_lim (hU t) (hm t) (hK t) (hk t)
-  have hexp : Tendsto (fun t : ℝ => C * Real.exp (-c * t)) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun y : ℝ => -c * y) atTop atBot :=
-      tendsto_id.const_mul_atTop_of_neg (by linarith)
-    simpa using (Real.tendsto_exp_atBot.comp h2).const_mul C
   obtain ⟨T0, hT0⟩ := eventually_atTop.mp
-    (hexp.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
+    ((tendsto_const_mul_exp_neg C hc).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
   have hcont : Continuous fun t => qf t + pf t := by
     have h1 : Continuous qf := continuous_iff_continuousAt.mpr fun t =>
       (hasDerivAt_qf (hU t)).continuousAt
@@ -2111,6 +2090,16 @@ private theorem rank_gen {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] 
   exact ((isBoundedBilinearMap_apply (𝕜 := ℝ) (E := V) (F := V →L[ℝ] V)).continuous.tendsto
     (_, v0)).comp (h3.prodMk_nhds h2)
 
+private theorem aff_lim {ι : Type*} {l : Filter ι} {H' : ι → EE →L[ℝ] EE} {B : EE →L[ℝ] EE}
+    {α c : ι → ℝ} (hH' : Tendsto H' l (𝓝 B)) (hα : Tendsto α l (𝓝 (1 / 2)))
+    (hc : Tendsto c l (𝓝 1)) :
+    Tendsto (fun i => α i • (1 : EE) - (c i / 2) • H' i 1) l
+      (𝓝 ((1 / 2 : ℝ) • (1 - B 1))) := by
+  have h3 := (hα.smul_const (1 : EE)).sub ((hc.div_const 2).smul
+    (app_lim hH' (tendsto_const_nhds (x := (1 : EE)))))
+  refine h3.trans (le_of_eq ?_)
+  congr 1; module
+
 private theorem rank_lim {ι : Type*} {l : Filter ι} {H H' : ι → EE →L[ℝ] EE} {B : EE →L[ℝ] EE}
     {α c : ι → ℝ} (hH : Tendsto H l (𝓝 B)) (hH' : Tendsto H' l (𝓝 B))
     (hα : Tendsto α l (𝓝 (1 / 2))) (hc : Tendsto c l (𝓝 1)) :
@@ -2122,13 +2111,7 @@ private theorem rank_lim {ι : Type*} {l : Filter ι} {H H' : ι → EE →L[ℝ
       l (𝓝 ((BoundedContinuousFunction.evalCLM ℝ (0 : ℝ) : EE →L[ℝ] ℝ).comp B)) :=
     ((ContinuousLinearMap.compL ℝ EE EE ℝ
       (BoundedContinuousFunction.evalCLM ℝ (0 : ℝ))).continuous.tendsto B).comp hH
-  have h2 : Tendsto (fun i => α i • (1 : EE) - (c i / 2) • H' i 1) l
-      (𝓝 ((1 / 2 : ℝ) • (1 - B 1))) := by
-    have h3 := (hα.smul_const (1 : EE)).sub ((hc.div_const 2).smul
-      (app_lim hH' (tendsto_const_nhds (x := (1 : EE)))))
-    refine h3.trans (le_of_eq ?_)
-    congr 1; module
-  exact rank_gen (V := EE) h1 h2
+  exact rank_gen (V := EE) h1 (aff_lim hH' hα hc)
 
 /-- Joint convergence of the edge operators. -/
 private theorem kop_tendsto {A0 A1 A2 : ℕ → ℝ → ℝ} {c0 c1 α β : ℕ → ℝ} {t : ℝ}
@@ -2158,16 +2141,6 @@ private theorem sym_norm {R : Type*} [NormedRing R] [NormedAlgebra ℝ R] {H1 H2
   exact (norm_add_le _ _).trans (add_le_add
     ((norm_mul_le _ _).trans (mul_le_mul h2 h1 (norm_nonneg _) he))
     ((norm_mul_le _ _).trans (mul_le_mul h1 h2 (norm_nonneg _) he)))
-
-private theorem aff_lim {ι : Type*} {l : Filter ι} {H' : ι → EE →L[ℝ] EE} {B : EE →L[ℝ] EE}
-    {α c : ι → ℝ} (hH' : Tendsto H' l (𝓝 B)) (hα : Tendsto α l (𝓝 (1 / 2)))
-    (hc : Tendsto c l (𝓝 1)) :
-    Tendsto (fun i => α i • (1 : EE) - (c i / 2) • H' i 1) l
-      (𝓝 ((1 / 2 : ℝ) • (1 - B 1))) := by
-  have h3 := (hα.smul_const (1 : EE)).sub ((hc.div_const 2).smul
-    (app_lim hH' (tendsto_const_nhds (x := (1 : EE)))))
-  refine h3.trans (le_of_eq ?_)
-  congr 1; module
 
 private theorem ev_lim {ι : Type*} {l : Filter ι} {f : ι → EE} {g : EE} (h : Tendsto f l (𝓝 g)) (x :
     ℝ) :
@@ -2241,22 +2214,6 @@ private theorem edge_norms {A0 A1 A2 : ℝ → ℝ} {c0 c1 α β t e E : ℝ} (h
     have k2 := hs v0 (haf h1 hα hc0)
     have k3 := hs v1 (haf h2 hβ hc1)
     linarith
-
-private theorem expB_norms {g : ℝ → ℝ} (hg : ExpB g) {C t : ℝ} (hC : 0 ≤ C) (ht : 0 ≤ t)
-    (hb : ∀ z ≥ 0, |g z| ≤ C * Real.exp (-(1 / 2) * z)) :
-    ‖Hk g t‖ ≤ 2 * C * Real.exp (-(1 / 2) * t) ∧ ‖vec g t‖ ≤ 2 * C * Real.exp (-(1 / 2) * t) := by
-  have hE := Real.exp_pos (-(1 / 2) * t)
-  constructor
-  · have := Kop_norm_le (hg.good t) (C := C * Real.exp (-(1 / 2) * t)) (by positivity)
-      fun x y hy => ExpB.shk_le hC (fun z hz => hb z (ht.trans hz)) x hy
-    rw [Hk]; linarith
-  · refine (BoundedContinuousFunction.norm_le (by positivity)).mpr fun x => ?_
-    rw [vec_apply hg]
-    have hx := le_max_right x 0
-    refine (hb _ (by linarith)).trans ?_
-    have h1 : Real.exp (-(1 / 2) * (t + max x 0)) ≤ Real.exp (-(1 / 2) * t) :=
-      Real.exp_le_exp.mpr (by linarith)
-    nlinarith
 
 /-- **Edge limit from Airy asymptotics.** -/
 private theorem edge_airy {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
@@ -2365,9 +2322,7 @@ private theorem Dec.mul {f g : ℝ → ℝ} (hf : Dec f) (hg : Continuous g) (hb
 private theorem Dec.lim {f : ℝ → ℝ} (hf : Dec f) : Tendsto f atTop (𝓝 0) ∧ Tendsto f atBot (𝓝 0) :=
     by
   obtain ⟨-, C, c, hC, hc0, h⟩ := hf
-  have h1 : Tendsto (fun y : ℝ => C * Real.exp (-c * y)) atTop (𝓝 0) := by
-    simpa using ((Real.tendsto_exp_atBot.comp
-      (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hc0))).const_mul C)
+  have h1 := tendsto_const_mul_exp_neg C hc0
   exact ⟨squeeze_zero_norm h (h1.comp tendsto_abs_atTop_atTop),
     squeeze_zero_norm h (h1.comp tendsto_abs_atBot_atTop)⟩
 
@@ -3653,6 +3608,13 @@ private theorem xk_bd {b e μ ε a ξ τ X K m δ : ℝ} (hb : 0 < b) (hb1 : b �
   have h7 : μ * b * (3 / 4 * e) ≤ μ * b * δ := mul_le_mul_of_nonneg_left hδ2 hbμ.le
   linarith
 
+/-- The scale relation at the saddle: if `0 < μ`, `w = μ b (1 - b)` and `w² e³ = μ`, then
+`μ (b (1 - b))² e³ = 1`. -/
+private theorem saddle_scale {b μ w e : ℝ} (hμ : 0 < μ) (hw : w = μ * (b * (1 - b)))
+    (h3 : w ^ 2 * e ^ 3 = μ) : μ * (b * (1 - b)) ^ 2 * e ^ 3 = 1 := by
+  rw [hw] at h3
+  exact mul_left_cancel₀ hμ.ne' (by linear_combination h3)
+
 /-- **Modulus bound for the contour integrand**, in real form. -/
 private theorem core_bd {b e σ y μ w ε a ξ τ X u c N : ℝ} (hb : 0 < b) (hb1 : b ≤ 1 / 2) (he :
     0 < e)
@@ -3711,24 +3673,19 @@ private theorem core_bd {b e σ y μ w ε a ξ τ X u c N : ℝ} (hb : 0 < b) (h
     field_simp
     ring
   -- the saddle value
+  have h7 := saddle_scale hμ hw h3
   have hsad : N * e + a / 2 - a * Real.log m - K / 2 ≤ 4 / 3 := by
     have h1 : N * e + a / 2 - a * Real.log m - K / 2 = μ * (b ^ 2 * e + (1 - 2 * b) / 2 -
         (1 - 2 * b) * Real.log m - (1 - 2 * b + b * δ) / (2 * m)) := by
       rw [hK, hN, ha]; field_simp
     have h2 : μ * (4 / 3 * (b * (1 - b)) ^ 2 * e ^ 3) = 4 / 3 := by
-      have : μ * (μ * ((b * (1 - b)) ^ 2 * e ^ 3)) = μ * 1 := by
-        rw [mul_one]; nth_rewrite 3 [← h3]; rw [hw]; ring
-      linear_combination 4 / 3 * mul_left_cancel₀ hμ.ne' this
+      linear_combination 4 / 3 * h7
     rw [h1, ← h2]
     exact mul_le_mul_of_nonneg_left hsF hμ.le
   -- the linear term
   have hX1 : 1 + ε * ξ ≤ X := by rw [hX]; linarith [Real.add_one_le_exp (ε * ξ)]
   have hKa : K - a = 2 * w * δ / m := by
     rw [eq_div_iff hm0.ne', sub_mul, hKm, hmd, hw, ha]; ring
-  have h7 : μ * (b * (1 - b)) ^ 2 * e ^ 3 = 1 := by
-    have : μ * (μ * (b * (1 - b)) ^ 2 * e ^ 3) = μ * 1 := by
-      rw [mul_one]; nth_rewrite 3 [← h3]; rw [hw]; ring
-    exact mul_left_cancel₀ hμ.ne' this
   have hlin := lin_bd he hm0 hm hm1 hδ1 hδ2 hε hX1 hK0 hKa hξ hτ
   have hXK := xk_bd hb hb1 he he1 hμ ha hm1 hδ1 hδ2 hε0 hX1 hK0 hKm hξ hτ hH
   have hgau : u ^ 2 / 40 ≤ (R - 1) * (X * K - (a + 1)) / 2 := by
@@ -4074,11 +4031,7 @@ private theorem hI_lim {ι : Type*} {l : Filter ι} {b e μ w ε ξ : ι → ℝ
         have : Tendsto (fun i => e i * ‖ζ‖) l (𝓝 0) := by simpa using he0.mul_const ‖ζ‖
         exact this.eventually_lt_const (by norm_num)
       filter_upwards [h2] with i hi
-      refine saddle_cubic (hb i) (hb1 i) (hμ i) (he i) hi.le ?_
-      have h4 := h3 i
-      have : μ i * (μ i * (b i * (1 - b i)) ^ 2 * e i ^ 3) = μ i * 1 := by
-        rw [mul_one]; nth_rewrite 3 [← h4]; rw [hw i]; ring
-      exact mul_left_cancel₀ (hμ i).ne' this
+      exact saddle_cubic (hb i) (hb1 i) (hμ i) (he i) hi.le (saddle_scale (hμ i) (hw i) (h3 i))
     have h2 := h1.add_const (ζ ^ 3 / 3)
     rw [zero_add] at h2
     exact h2.congr fun i => by ring
@@ -4797,10 +4750,7 @@ private theorem airy_edge {k : ℕ → ℕ} (hk : ∀ n, k n ≤ N n + 1) (hk' :
     rw [hK, show -(5 / 8) * z = 1 / 8 * z + -(3 / 4) * z by ring, Real.exp_add]
     ring
   -- the threshold of the tail
-  have hexp : Tendsto (fun Z : ℝ => (K + C) * Real.exp (-(1 / 8) * Z)) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun Z : ℝ => -(1 / 8) * Z) atTop atBot :=
-      tendsto_id.const_mul_atTop_of_neg (by norm_num)
-    simpa using (Real.tendsto_exp_atBot.comp h1).const_mul (K + C)
+  have hexp := tendsto_const_mul_exp_neg (K + C) (by norm_num : (0 : ℝ) < 1 / 8)
   obtain ⟨Z, hZ, hZ0⟩ := ((hexp.eventually_lt_const hη).and (eventually_ge_atTop (0 : ℝ))).exists
   -- the compact part
   have hloc : ∀ z0 : ℝ, Tendsto (fun r : ℕ × ℝ => A r.1 r.2) (atTop ×ˢ 𝓝 z0) (𝓝 (airy z0)) := by
@@ -4821,8 +4771,6 @@ private theorem airy_edge {k : ℕ → ℕ} (hk : ∀ n, k n ≤ N n + 1) (hk' :
     refine h4.congr fun r => ?_
     simp only [Function.comp]
     rw [← hrep, Complex.ofReal_re]
-  have hcont : Continuous airy := continuous_iff_continuousAt.mpr fun x =>
-      (hasDerivAt_airy x).continuousAt
   have hcomp : ∀ᶠ n in atTop, ∀ z ∈ Set.Icc t0 Z, |A n z - airy z| ≤ η * Real.exp (-(1 / 2) * Z) :=
       by
     refine isCompact_Icc.induction_on (p := fun s => ∀ᶠ n in atTop, ∀ z ∈ s,
@@ -4830,7 +4778,7 @@ private theorem airy_edge {k : ℕ → ℕ} (hk : ∀ n, k n ≤ N n + 1) (hk' :
       (fun s t hst ht => ht.mono fun n hn z hz => hn z (hst hz))
       (fun s t hs ht => (hs.and ht).mono fun n hn z hz => hz.elim (hn.1 z) (hn.2 z)) fun z0 _ => ?_
     have h1 : Tendsto (fun r : ℕ × ℝ => |A r.1 r.2 - airy r.2|) (atTop ×ˢ 𝓝 z0) (𝓝 0) := by
-      have := ((hloc z0).sub ((hcont.tendsto z0).comp tendsto_snd)).abs
+      have := ((hloc z0).sub ((cont_airy.tendsto z0).comp tendsto_snd)).abs
       simpa using this
     have h2 := h1.eventually_lt_const (show 0 < η * Real.exp (-(1 / 2) * Z) by positivity)
     obtain ⟨pa, ha, pb, hb, hab⟩ := Filter.eventually_prod_iff.mp h2
@@ -4900,18 +4848,16 @@ private theorem abs_sv_le {n : ℕ} (z : Fin n → ℝ) : |sv z| ≤ 1 := by
   unfold sv
   rcases SignType.trichotomy (SignType.sign (Matrix.vandermonde z).det) with h | h | h <;> simp [h]
 
+/-- The sign, as a real function, is measurable. -/
+private theorem measurable_sign_real : Measurable fun x : ℝ => (SignType.sign x : ℝ) := by
+  simp only [sign_apply, apply_ite ((↑) : SignType → ℝ)]
+  exact Measurable.ite measurableSet_Ioi measurable_const
+    (Measurable.ite measurableSet_Iio measurable_const measurable_const)
+
 private theorem measurable_sv {n : ℕ} : Measurable (sv (n := n)) := by
   have h1 : Continuous fun z : Fin n → ℝ => (Matrix.vandermonde z).det := by
     simp only [Matrix.det_vandermonde]; fun_prop
-  have h2 : sv (n := n) = fun z => if 0 < (Matrix.vandermonde z).det then 1 else
-      if (Matrix.vandermonde z).det < 0 then -1 else 0 := by
-    funext z
-    rw [sv, sign_apply]
-    split_ifs <;> simp
-  rw [h2]
-  exact Measurable.ite (measurableSet_lt measurable_const h1.measurable) measurable_const
-    (Measurable.ite (measurableSet_lt h1.measurable measurable_const) measurable_const
-      measurable_const)
+  exact measurable_sign_real.comp h1.measurable
 
 private theorem mp_perm {n : ℕ} (μ : Measure ℝ) [SigmaFinite μ] (σ : Equiv.Perm (Fin n)) :
     MeasurePreserving (fun z : Fin n → ℝ => z ∘ σ) (Measure.pi fun _ => μ)
@@ -4927,9 +4873,6 @@ private theorem anti_int {n : ℕ} (μ : Measure ℝ) [SigmaFinite μ] {g : (Fin
     ∫ z : Fin n → ℝ, sv z * ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℝ) * g (z ∘ σ)
         ∂(Measure.pi fun _ => μ) =
       n.factorial * ∫ z, sv z * g z ∂(Measure.pi fun _ => μ) := by
-  have h0 : ∀ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-      ((Equiv.Perm.sign σ : ℤ) : ℝ) = 1 := fun σ => by
-    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
   have hs : Integrable (fun z => sv z * g z) (Measure.pi fun _ : Fin n => μ) :=
     hg.bdd_mul (c := 1) measurable_sv.aestronglyMeasurable
       (ae_of_all _ fun z => by simpa using abs_sv_le z)
@@ -5029,16 +4972,22 @@ private theorem dprod {R ι : Type*} [CommRing R] [Algebra ℝ R] [DecidableEq �
     rw [Finset.erase_insert_of_ne hai, Finset.prod_insert (fun h => ha (Finset.mem_of_mem_erase h))]
     ring
 
+/-- Splitting off the updated index in a product of values of `p`. -/
+private theorem prod_update {R : Type*} [CommMonoid R] (p : ℕ → R) {d : ℕ} (κ : Fin d → ℕ)
+    (i : Fin d) (b : ℕ) : ∏ x, p (Function.update κ i b x) =
+      p b * ∏ x ∈ Finset.univ.erase i, p (κ x) := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self]
+  congr 1
+  exact Finset.prod_congr rfl fun x hx => by
+    rw [Function.update_of_ne (Finset.ne_of_mem_erase hx)]
+
 /-- Leibniz rule for products of power sums whose derivatives raise the index. -/
 private theorem dQ {R : Type*} [CommRing R] [Algebra ℝ R] (D : Derivation ℝ R R) (p : ℕ → R) (j : ℕ)
     (hp : ∀ r, D (p r) = (r : R) * p (r + j)) {d : ℕ} (κ : Fin d → ℕ) :
     D (∏ i, p (κ i)) = ∑ i, (κ i : R) * ∏ x, p (Function.update κ i (κ i + j) x) := by
   rw [dprod]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have e : ∏ x ∈ Finset.univ.erase i, p (Function.update κ i (κ i + j) x) =
-      ∏ x ∈ Finset.univ.erase i, p (κ x) := Finset.prod_congr rfl fun x hx => by
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hx)]
-  rw [hp, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self, e]
+  rw [hp, prod_update]
   ring
 
 open MvPolynomial in
@@ -5313,11 +5262,7 @@ private theorem gauss_loop (m n : ℕ) : IsLoop n fun d κ => gE (∏ i : Fin d,
       by_cases h0 : κ a = 0
       · simp [h0]
       congr 1
-      have h5 : ∏ x ∈ Finset.univ.erase a, pM m n (Function.update κ a (κ a + k) x) =
-          ∏ x ∈ Finset.univ.erase a, pM m n (κ x) := Finset.prod_congr rfl fun x hx => by
-        rw [Function.update_of_ne (Finset.ne_of_mem_erase hx)]
-      rw [← Finset.mul_prod_erase _ (fun x => pM m n (Function.update κ a (κ a + k) x))
-        (Finset.mem_univ a), Function.update_self, h5, mul_comm]
+      rw [prod_update, mul_comm]
       congr 2; omega
   rw [h1, gE_sum]
   simp only [gE_sum, gE_stein]
@@ -5399,16 +5344,8 @@ private theorem ibp_sgn (b : ℕ) (U V : Polynomial ℝ) :
   set f : ℝ → ℝ := fun x => 2 * (Real.exp (-x / 2) * (P.eval x * |V.eval x|)) with hf
   set f' : ℝ → ℝ := fun x =>
       Real.exp (-x / 2) * ((SignType.sign (V.eval x) : ℝ) * G.eval x) with hf'
-  have hs : Measurable fun x => (SignType.sign (V.eval x) : ℝ) := by
-    have h0 : (fun x => (SignType.sign (V.eval x) : ℝ)) = fun x => if 0 < V.eval x then 1 else
-        if V.eval x < 0 then -1 else 0 := by
-      funext x
-      rw [sign_apply]
-      split_ifs <;> simp
-    rw [h0]
-    exact Measurable.ite (measurableSet_lt measurable_const (by fun_prop)) measurable_const
-      (Measurable.ite (measurableSet_lt (by fun_prop) measurable_const) measurable_const
-        measurable_const)
+  have hs : Measurable fun x => (SignType.sign (V.eval x) : ℝ) :=
+    measurable_sign_real.comp (by fun_prop)
   have hs1 : ∀ x, |(SignType.sign (V.eval x) : ℝ)| ≤ 1 := fun x => by
     rcases SignType.sign (V.eval x) with _ | _ | _ <;> simp
   have h1 := poly_exp_int G _ hs hs1
@@ -5843,18 +5780,15 @@ private theorem two_mom {Ω Ω' : Type} [MeasurableSpace Ω] [MeasurableSpace Ω
     refine mom_ext (bd hr hs h0 hB) (bd hr' hs' h0' hB) fun j => ?_
     rw [integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop),
       ← integral_indicator (hr hB), ← integral_indicator (hr' hB)]
-    have h1 := st2 (B.indicator fun x => ((x ^ k) ^ j)⁻¹)
-      (Measurable.indicator (by fun_prop) hB) j
-    refine Eq.trans (integral_congr_ae (ae_of_all _ fun ω => ?_)) (h1.trans
-      (integral_congr_ae (ae_of_all _ fun ω => ?_)))
-    · by_cases h : r ω ∈ B
-      · simp only [Set.indicator, Set.mem_preimage, h, ite_true, div_pow]
-        rw [div_eq_inv_mul]
-      · simp [Set.indicator, h]
-    · by_cases h : r' ω ∈ B
-      · simp only [Set.indicator, Set.mem_preimage, h, ite_true, div_pow]
-        rw [div_eq_inv_mul]
-      · simp [Set.indicator, h]
+    have e : ∀ {Ω : Type} (r s : Ω → ℝ) (ω : Ω), (r ⁻¹' B).indicator
+        (fun ω => (s ω / r ω ^ k) ^ j) ω = B.indicator (fun x => ((x ^ k) ^ j)⁻¹) (r ω) * s ω ^ j :=
+      fun r s ω => by
+        by_cases h : r ω ∈ B
+        · simp only [Set.indicator, Set.mem_preimage, h, ite_true, div_pow]
+          rw [div_eq_inv_mul]
+        · simp [Set.indicator, h]
+    simp only [e]
+    exact st2 _ (Measurable.indicator (by fun_prop) hB) j
   have st4 : P.map (fun ω => (r ω, s ω / r ω ^ k)) = P'.map (fun ω => (r' ω, s' ω / r' ω ^ k)) := by
     refine Measure.ext_prod fun {B A} hB hA => ?_
     rw [Measure.map_apply (by fun_prop) (hB.prod hA), Measure.map_apply (by fun_prop) (hB.prod hA)]
@@ -6415,28 +6349,17 @@ private theorem gunson (N : ℕ) : ∃ c :
       simp only
       rw [Finset.prod_eq_zero (Finset.mem_univ j) (Set.indicator_of_notMem
         (fun h : p.2 j ∈ Set.Ioo _ _ => hj h) _), zero_mul, mul_zero]
+  have hV := (vand_poly_int hν (N + 1)).mul_prod (vand_poly_int hν N)
   have hGi : Integrable G ((Measure.pi fun _ => ν).prod (Measure.pi fun _ => ν)) := by
     rw [hGe]
-    exact ((vand_poly_int hν (N + 1)).mul_prod (vand_poly_int hν N)).indicator hGm
+    exact hV.indicator hGm
   have h3 : ∫ z in Chm (N + 1 + N), (Matrix.vandermonde fun i => z (ile N (.inl i))).det *
         (Matrix.vandermonde fun j => z (ile N (.inr j))).det ∂(Measure.pi fun _ => ν) =
       ∫ p, G p ∂((Measure.pi fun _ => ν).prod (Measure.pi fun _ => ν)) := by
-    rw [← mp2.map_eq, integral_map mp2.measurable.aemeasurable
-      (by rw [mp2.map_eq]; exact hGi.aestronglyMeasurable), ← integral_indicator (Chm_meas _), hGe]
-    refine integral_congr_ae (ae_of_all _ fun z => ?_)
-    by_cases hz : z ∈ Chm (N + 1 + N)
-    · rw [Set.indicator_of_mem hz]
-      exact (Set.indicator_of_mem (show ((fun i => z (ile N (.inl i)), fun j =>
-          z (ile N (.inr j))) :
-        (Fin (N + 1) → ℝ) × (Fin N → ℝ)) ∈ Jl from (Chm_il z).mp hz)
-        (fun p : (Fin (N + 1) → ℝ) × (Fin N → ℝ) => (Matrix.vandermonde p.1).det *
-          (Matrix.vandermonde p.2).det)).symm
-    · rw [Set.indicator_of_notMem hz]
-      exact (Set.indicator_of_notMem (show ((fun i => z (ile N (.inl i)), fun j =>
-          z (ile N (.inr j))) :
-        (Fin (N + 1) → ℝ) × (Fin N → ℝ)) ∉ Jl from fun h => hz ((Chm_il z).mpr h))
-        (fun p : (Fin (N + 1) → ℝ) × (Fin N → ℝ) => (Matrix.vandermonde p.1).det *
-          (Matrix.vandermonde p.2).det)).symm
+    rw [hGe, integral_indicator hGm, ← mp2.map_eq, setIntegral_map hGm
+      (by rw [mp2.map_eq]; exact hV.aestronglyMeasurable) mp2.measurable.aemeasurable,
+      show Chm (N + 1 + N) = (fun z =>
+        (fun i => z (ile N (.inl i)), fun j => z (ile N (.inr j)))) ⁻¹' Jl from Set.ext Chm_il]
   rw [h3, integral_prod _ hGi]
   have hFi : ∀ i j : Fin (N + 1), Integrable (fun x => x ^ (i : ℕ) * Fp ν j x) ν := fun i j =>
     (hν i).mul_bdd (c := 1 + ∫ y, |y ^ ((j : ℕ) - 1)| ∂ν) (Fp_meas _).aestronglyMeasurable
@@ -6580,19 +6503,12 @@ private theorem gram_spec {m n : ℕ} (hm : 0 < m) (M : Fin m × Fin n → ℝ) 
       congr 1
       ext a b
       simp [SM, XM, Matrix.mul_apply, hAd]
-    have h2 : (A * Aᵀ) ^ k = U * Matrix.diagonal y ^ k * Uᵀ := by
+    have h2 : ∀ k : ℕ, (A * Aᵀ) ^ k = U * Matrix.diagonal y ^ k * Uᵀ := fun k => by
       rw [hspec]
       induction k with
       | zero => rw [pow_zero, pow_zero, Matrix.mul_one, hU']
       | succ k ih =>
-        rw [pow_succ, ih (by
-          rw [pM, AddMonoidHom.map_trace (MvPolynomial.eval M)]
-          congr 1
-          change (MvPolynomial.eval M).mapMatrix (SM m n ^ k) = _
-          rw [map_pow]
-          congr 1
-          ext a b
-          simp [SM, XM, Matrix.mul_apply, hAd]), pow_succ]
+        rw [pow_succ, ih, pow_succ]
         calc U * Matrix.diagonal y ^ k * Uᵀ * (U * Matrix.diagonal y * Uᵀ) =
               U * Matrix.diagonal y ^ k * (Uᵀ * U) * Matrix.diagonal y * Uᵀ := by
                 simp only [Matrix.mul_assoc]
@@ -6724,20 +6640,14 @@ private theorem lam_law {m : ℕ} (hm : 0 < m) (b : ℕ) : ∃ c : ℝ, c ≠ 0 
       congr 1
       rw [Fin.prod_univ_succ, Fin.cons_zero]
       simp only [Fin.cons_succ]
-      rw [← Finset.mul_prod_erase _ (fun x => pM m n (κ x)) (Finset.mem_univ i),
-        ← Finset.mul_prod_erase _ (fun x => pM m n (Function.update κ i 0 x)) (Finset.mem_univ i),
-        Function.update_self, Finset.prod_congr rfl fun x hx => congrArg (pM m n)
-          (Function.update_of_ne (Finset.ne_of_mem_erase hx) (0 : ℕ) κ)]
+      rw [prod_update, ← Finset.mul_prod_erase _ (fun x => pM m n (κ x)) (Finset.mem_univ i)]
       ring
     · intro d κ i
       rw [← sE_smul, ← hx0]
       congr 1
       rw [Fin.prod_univ_succ, Fin.cons_zero]
       simp only [Fin.cons_succ]
-      rw [← Finset.mul_prod_erase _ (fun x => pX m (κ x)) (Finset.mem_univ i),
-        ← Finset.mul_prod_erase _ (fun x => pX m (Function.update κ i 0 x)) (Finset.mem_univ i),
-        Function.update_self, Finset.prod_congr rfl fun x hx => congrArg (pX m)
-          (Function.update_of_ne (Finset.ne_of_mem_erase hx) (0 : ℕ) κ)]
+      rw [prod_update, ← Finset.mul_prod_erase _ (fun x => pX m (κ x)) (Finset.mem_univ i)]
       ring
   have hmom : ∀ k i j : ℕ, ∫ M, eval M (pM m n 1) ^ i * eval M (pM m n k) ^ j ∂P =
       Z⁻¹ * ∫ x, eval x (pX m 1) ^ i * eval x (pX m k) ^ j ∂R := fun k i j => by
@@ -7375,6 +7285,18 @@ private noncomputable def PL (m n : ℕ) (T : ℝ) : ℝ :=
 
 private theorem PL_nonneg (m n : ℕ) (T : ℝ) : 0 ≤ PL m n T := measureReal_nonneg
 
+/-- For `0 ≤ T`, the bound `lmx ≤ T` passes from a matrix to its transpose. -/
+private theorem lmx_swap_le {m n : ℕ} {X : Fin m × Fin n → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (h : lmx m n X ≤ T) : lmx n m (fun p => X (p.2, p.1)) ≤ T := by
+  rw [lmx_iff _ hT] at h ⊢
+  intro v w
+  have := h w v
+  rw [Finset.sum_comm] at this
+  rw [mul_comm (∑ i, v i ^ 2)]
+  refine le_of_eq_of_le ?_ this
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
 private theorem PL_swap (m n : ℕ) {T : ℝ} (hT : 0 ≤ T) : PL m n T = PL n m T := by
   have h := pi_inj (gaussianReal 0 1) (f := fun p : Fin m × Fin n => (p.2, p.1))
     (fun p q h => Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h))
@@ -7388,23 +7310,7 @@ private theorem PL_swap (m n : ℕ) {T : ℝ} (hT : 0 ≤ T) : PL m n T = PL n m
   rw [PL, PL, measureReal_def, measureReal_def, ← h.measure_preimage hm.nullMeasurableSet]
   congr 2
   ext X
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-  rw [lmx_iff _ hT, lmx_iff _ hT]
-  constructor
-  · intro H v w
-    have := H w v
-    rw [Finset.sum_comm] at this
-    rw [mul_comm (∑ i, v i ^ 2)]
-    refine le_of_eq_of_le ?_ this
-    congr 1
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-  · intro H v w
-    have := H w v
-    rw [Finset.sum_comm] at this
-    rw [mul_comm (∑ i, v i ^ 2)]
-    refine le_of_eq_of_le ?_ this
-    congr 1
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  exact ⟨lmx_swap_le hT, lmx_swap_le hT⟩
 
 private theorem sum_ext {a b : ℕ} (hab : a ≤ b) (g : Fin b → ℝ → ℝ) (hg : ∀ i, g i 0 = 0) (v :
     Fin a → ℝ) :
@@ -7766,26 +7672,21 @@ private theorem PL_lim {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
       refine tendsto_atTop.mpr fun c => ?_
       filter_upwards [h, hlt.eventually_ge_atTop (2 * c + 5)] with k hk k1
       omega
+    have h' : ∀ᶠ k in atTop, ((2 * M k + 2 : ℕ) : ℝ) ≤ lo k + 3 ∧
+        (lo k : ℝ) ≤ (2 * M k + 2 : ℕ) + 3 ∧
+        ((2 * M k + 2 + (2 * b k + 1) : ℕ) : ℝ) ≤ hi k + 3 ∧
+        (hi k : ℝ) ≤ (2 * M k + 2 + (2 * b k + 1) : ℕ) + 3 :=
+      h.mono fun k hk => by exact_mod_cast hk
     refine PP_J hq hq_ode hai hi1 hi2 hcont hm hn hM (C :=
         4 * (γ + 1) + 3) (by positivity) ?_ ?_ ?_ t
-    · filter_upwards [h, hbd] with k ⟨k1, k2, k3, k4⟩ k5
-      have k2' : (lo k : ℝ) ≤ (2 * M k + 2 : ℕ) + 3 := by exact_mod_cast k2
-      have k3' : ((2 * M k + 2 + (2 * b k + 1) : ℕ) : ℝ) ≤ hi k + 3 := by exact_mod_cast k3
+    · filter_upwards [h', hbd] with k ⟨k1, k2, k3, k4⟩ k5
       have k6 : (2 : ℝ) ≤ (2 * M k + 2 : ℕ) := by exact_mod_cast (by omega : 2 ≤ 2 * M k + 2)
       nlinarith
-    · filter_upwards [h] with k ⟨k1, k2, k3, k4⟩
+    · filter_upwards [h'] with k ⟨k1, k2, k3, k4⟩
       rw [hsum k, abs_le]
-      have k1' : ((2 * M k + 2 : ℕ) : ℝ) ≤ lo k + 3 := by exact_mod_cast k1
-      have k2' : (lo k : ℝ) ≤ (2 * M k + 2 : ℕ) + 3 := by exact_mod_cast k2
-      have k3' : ((2 * M k + 2 + (2 * b k + 1) : ℕ) : ℝ) ≤ hi k + 3 := by exact_mod_cast k3
-      have k4' : (hi k : ℝ) ≤ (2 * M k + 2 + (2 * b k + 1) : ℕ) + 3 := by exact_mod_cast k4
       constructor <;> linarith
-    · filter_upwards [h] with k ⟨k1, k2, k3, k4⟩
+    · filter_upwards [h'] with k ⟨k1, k2, k3, k4⟩
       rw [hsum k, hpr k]
-      have k1' : ((2 * M k + 2 : ℕ) : ℝ) ≤ lo k + 3 := by exact_mod_cast k1
-      have k2' : (lo k : ℝ) ≤ (2 * M k + 2 : ℕ) + 3 := by exact_mod_cast k2
-      have k3' : ((2 * M k + 2 + (2 * b k + 1) : ℕ) : ℝ) ≤ hi k + 3 := by exact_mod_cast k3
-      have k4' : (hi k : ℝ) ≤ (2 * M k + 2 + (2 * b k + 1) : ℕ) + 3 := by exact_mod_cast k4
       set A : ℝ := ((2 * M k + 2 + (2 * b k + 1) : ℕ) : ℝ)
       set B : ℝ := ((2 * M k + 2 : ℕ) : ℝ)
       have hA : |(hi k : ℝ) - A| ≤ 3 := abs_le.mpr ⟨by linarith, by linarith⟩
