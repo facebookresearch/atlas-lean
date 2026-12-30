@@ -28,10 +28,7 @@ $$
 
 - [Radial and unit-sphere parts of the Euclidean Laplacian](../euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md)
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
-
-## Expansion
-
-Attach the constant-separation step of Remark 4.64 (p. 146), including justification at zeros of the factors; the text compares quotients and then states the undivided equations.
+- [Model Sin of pos](../../../../Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/constant-curvature-formulas/model-sin-of-pos.md), [Model Cos of pos](../../../../Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/constant-curvature-formulas/model-cos-of-pos.md) and [Has Deriv At model Sin](../../../../Geometry/metric-geometry/alexandrov-curvature-bounds/derivatives-of-model-trigonometry/has-deriv-at-model-sin.md): at curvature one these say that the real cosine is the derivative of the real sine.
 
 ## Sources
 
