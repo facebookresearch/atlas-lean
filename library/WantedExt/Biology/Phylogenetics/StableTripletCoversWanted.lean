@@ -10,14 +10,14 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Domains.Biology.Phylogenetics.StableTripletCoversTripletCoverIsEdgeWeightLasso
 public import Mathlib.Basic.Real.Basic
 public import WantedExt.Biology.RFOptimalRefinementWanted
 
 /-!
 # Triplet covers and four-point completion
 
-The targets concern edge-weight determination by triplet covers and four-point
-completion of cord sets containing a shellable lasso.
+The target concerns four-point completion of cord sets containing a shellable lasso.
 A cord set on $X$ is a simple graph on $X$: an edge is an unordered pair of distinct
 labels. The reference tree is binary; competing trees may have higher degrees.
 
@@ -31,29 +31,11 @@ public section
 
 namespace WantedExt.Biology.Phylogenetics.Lassos
 
-open Cslib.Bioinformatics.Phylogenetics.Splits (DisplaysQuartet edgeSide edgeSplits)
+open Cslib.Bioinformatics.Phylogenetics.Splits (DisplaysQuartet edgeSplits)
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount (UnrootedBinaryTree)
 open WantedExt.Biology.RFOptimalRefinementWanted (PhyloTree)
 
 variable {X : Type}
-
-/-- The weighting $w$ is positive on every edge of $G$, including pendant edges,
-and $d$ gives the sum of the weights along every simple path between the
-corresponding labelled vertices. Only values of $w$ on edges matter. -/
-def IsProperPathMetric {V : Type} (G : SimpleGraph V) (label : X → V)
-    (w : Sym2 V → ℝ) (d : X → X → ℝ) : Prop :=
-  (∀ e ∈ G.edgeSet, 0 < w e) ∧
-    ∀ x y (p : G.Walk (label x) (label y)), p.IsPath → d x y = (p.edges.map w).sum
-
-/-- Two leaf distance functions are $L$-isometric if they agree on the cords in $L$. -/
-def IsLIsometric (L : SimpleGraph X) (d d' : X → X → ℝ) : Prop :=
-  ∀ x y, L.Adj x y → d x y = d' x y
-
-/-- An edge-weight lasso distinguishes all positive edge weightings on the fixed tree. -/
-def IsEdgeWeightLasso (T : UnrootedBinaryTree X) (L : SimpleGraph X) : Prop :=
-  ∀ w w' d d', IsProperPathMetric T.G (fun x => T.label x) w d →
-    IsProperPathMetric T.G (fun x => T.label x) w' d' →
-    IsLIsometric L d d' → Set.EqOn w w' T.G.edgeSet
 
 /-- A topological lasso forces every competing positively weighted $X$-tree with
 matching cord distances to be isomorphic to $T$ by a label-preserving isomorphism.
@@ -69,11 +51,6 @@ def IsStrongLasso (T : UnrootedBinaryTree X) (L : SimpleGraph X) : Prop :=
 
 variable [Fintype X] [DecidableEq X]
 
-/-- A transversal selects a member of each cluster, including both sides of every
-pendant or internal edge. Its values outside the cluster family are ignored. -/
-def IsClusterTransversal (T : UnrootedBinaryTree X) (f : Finset X → X) : Prop :=
-  ∀ A ∈ edgeSplits T, f A ∈ A
-
 /-- A stable transversal makes the same choice on every subcluster containing
 the selected label.
 
@@ -82,14 +59,6 @@ cover distances* (§3) (not read; unverified)][hubersteel2012triplet]. -/
 def IsStableTransversal (T : UnrootedBinaryTree X) (f : Finset X → X) : Prop :=
   IsClusterTransversal T f ∧
     ∀ A ∈ edgeSplits T, ∀ B ∈ edgeSplits T, B ⊆ A → f A ∈ B → f B = f A
-
-/-- The cords in $L$ are exactly the pairs selected by $f$ from different branches
-at some interior vertex. For a neighbour $a$ of $v$, the cluster on the $a$ side
-of the edge $va$ is the leaf set of that branch of $T-v$. -/
-def InducesTripletCover (T : UnrootedBinaryTree X) (f : Finset X → X)
-    (L : SimpleGraph X) : Prop :=
-  ∀ x y, L.Adj x y ↔ ∃ v a b : T.V, T.G.degree v = 3 ∧ T.G.Adj v a ∧ T.G.Adj v b ∧
-    a ≠ b ∧ f (edgeSide T v a) = x ∧ f (edgeSide T v b) = y
 
 /-- A stable triplet cover is the union, over interior vertices, of the triangles
 on their three branch representatives for a single stable transversal. -/
@@ -106,16 +75,6 @@ def IsShellableLasso (T : UnrootedBinaryTree X) (L : SimpleGraph X) : Prop :=
     let prior := fun a b => a ≠ b ∧ (L.Adj a b ∨ rank s(a, b) < rank s(x, z))
     ∃ y u, DisplaysQuartet T x y u z ∧ prior x y ∧ prior u z ∧ prior x u ∧
       prior y z ∧ prior y u
-
-/-- For a binary tree on at least three leaves, a triplet cover induced by any
-cluster transversal determines the positive edge weights on the given topology.
-
-Source: [K. T. Huber and M. Steel, *Reconstructing fully-resolved trees from triplet
-cover distances* (§2) (not read; unverified)][hubersteel2012triplet]. -/
-theorem_wanted tripletCover_isEdgeWeightLasso (T : UnrootedBinaryTree X) (L : SimpleGraph X)
-    (f : Finset X → X) :
-    3 ≤ Nat.card X → IsClusterTransversal T f → InducesTripletCover T f L →
-      IsEdgeWeightLasso T L
 
 /-- **Four-point extension rule.** Start with each input cord and its observed
 value. For four distinct leaves $x,y,u,z$, use the obtained values on the other
