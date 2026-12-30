@@ -19,11 +19,13 @@ By Tate's theorem, as cited below, if an elliptic curve $E$ over $K$ has multipl
 
 ## Proof depends on
 
-- [Adjoining an n-th root of a unit is finite étale when n is invertible](../../../../RingTheory/algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-and-finite-x-pow-sub-c-of-is-unit.md), for assertion 1
+- [The finite group scheme of n-th roots of the powers of a unit](../../../group-schemes/finite-locally-free/group-scheme-of-roots-of-powers-of-a-unit.md), for the case that $\psi$ is trivial and for the points in assertion 1
+- [Twisting a finite locally free group scheme by an unramified quadratic character](../../../group-schemes/finite-locally-free/twist-by-an-unramified-quadratic-character.md), for the general case
+- [Tate's uniformization of an elliptic curve with multiplicative reduction](tate-uniformization-for-multiplicative-reduction.md), for the last paragraph
 
 ## Expansion
 
-First compare the statement with the discussion of representations that are finite at $p$ in J.-P. Serre, *Sur les représentations modulaires de degré 2 de Gal(Q̄/Q)*, Duke Mathematical Journal 54 (1987) (not read; unverified); the place is to be found. A good expansion gives a page to Tate's theorem over $p$-adic fields and one to the finite flat group scheme for the case that $\psi$ is trivial, a disjoint union of the schemes $\operatorname{Spec}\mathcal O[x]/(x^p-u^b)$ for a unit $u$ and $0\le b<p$.
+First compare the statement with the discussion of representations that are finite at $p$ in J.-P. Serre, *Sur les représentations modulaires de degré 2 de Gal(Q̄/Q)*, Duke Mathematical Journal 54 (1987) (not read; unverified); the place is to be found. Tate's theorem over $p$-adic fields, the finite flat group scheme for the case that $\psi$ is trivial, and its twist by $\psi$ have pages of their own, listed under Proof depends on.
 
 ## Sources
 
