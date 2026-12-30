@@ -19,12 +19,10 @@ The type $\tau_X$ and the set $\Sigma_{X,R}$ are written down directly from $X$ 
 
 ## Expansion
 
-A good expansion adds and links pages for:
-
-- the identification of $\mathcal{V}_{X,R}$ with the nonempty sets on which $G$ acts, in which isomorphisms are the $G$-equivariant bijections and the least
-  subalgebra containing given elements is the union of their orbits;
-- the equivalence, for a finitely generated group, of having only finitely many finite quotients up to isomorphism, only finitely many normal subgroups of
-  finite index, and only finitely many subgroups of finite index.
+Check the restricted Burnside convention in Sapir, §6, around Theorem 6.7. For this
+reduction verify that $n$ generators allow fewer than $n$ orbits by repeating entries,
+and that distinct normal kernels give distinct transitive actions up to equivariant
+bijection, even when the quotient groups are abstractly isomorphic.
 
 ## Depends on
 
@@ -37,12 +35,11 @@ A good expansion adds and links pages for:
 
 ## Proof depends on
 
-- [Homomorphisms out of a presented group (von Dyck's theorem)](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
-- [A group action is a homomorphism to the symmetric group](../../../GroupTheory/permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [Unary models of a group presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/unary-models-of-a-group-presentation.md), for the correspondence on nonempty sets and the orbit description of generation.
+- [Finiteness of the finite quotients and of the finite-index subgroups](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finiteness-of-quotients-and-finite-index-subgroups.md), to pass between isomorphism classes of quotients and actual subgroups.
 - [The orbits of a group action partition the set acted on](../../../GroupTheory/permutation-groups/group-actions/orbits-partition.md)
-- [An orbit is in bijection with the cosets of the stabilizer](../../../GroupTheory/permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
-- [Stabilizers of points in one orbit are conjugate](../../../GroupTheory/permutation-groups/group-actions/stabilizers-in-one-orbit-are-conjugate.md)
-- [A subgroup of finite index contains a normal subgroup of finite index](../../../GroupTheory/permutation-groups/group-actions/finite-index-subgroup-contains-normal-subgroup-of-finite-index.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../../GroupTheory/permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md): the coset model of an orbit respects the left action.
+- [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md): use the regular action of each finite quotient pulled back to the presented group.
 
 ## Sources
 

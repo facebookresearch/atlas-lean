@@ -5,6 +5,8 @@ Groups given by presentations: the presented group and its universal property, s
 - [Group given by generators and relations](presented-group.md)
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
 - [Finitely generated group](finitely-generated-group.md)
+- [Unary models of a group presentation](unary-models-of-a-group-presentation.md)
+- [Finiteness of the finite quotients and of the finite-index subgroups](finiteness-of-quotients-and-finite-index-subgroups.md)
 - [Presentations and examples of free products, amalgams and HNN extensions](free-products-and-amalgams/README.md)
 - [Presentations of the dihedral group](presentation-of-the-dihedral-group.md)
 - [Presentation of a free abelian group of finite rank](presentation-of-free-abelian-groups.md)
