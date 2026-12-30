@@ -54,7 +54,6 @@ attribute [instance_reducible, instance] CurveComplexSource.charts
 attribute [instance] CurveComplexSource.manifold
 
 variable [CurveComplexSource S]
-  [HasSheafify (Opens.grothendieckTopology (puncturedLine S)) RingCat.{0}]
 
 abbrev curveCoefficients := analyticCoefficients 1 (puncturedLine S)
 

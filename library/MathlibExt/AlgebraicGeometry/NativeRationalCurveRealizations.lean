@@ -37,7 +37,6 @@ open _root_.CategoryTheory _root_.Opposite TopologicalSpace
 open CompactSupportIndSheaves RegularSingularConnections
 
 variable (S : Finset ℂ)
-  [HasSheafify (Opens.grothendieckTopology (puncturedLine S)) (ModuleCat.{0} ℂ)]
 
 local instance nativeCurvePreadditive :
     Preadditive (OrdinarySheaf ℂ (puncturedLine S)) := Abelian.toPreadditive

@@ -37,8 +37,6 @@ open MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
 open MathlibExt.CategoryTheory.NativeMappedUnitMonoids
 
 variable {X Y : TopCat.{0}} (f : Y ⟶ X)
-  [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
-  [HasSheafify (Opens.grothendieckTopology Y) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ X] [CompactSheafSource ℂ Y]
   [IndSpaceSource X] [IndSpaceSource Y]
   (I : InverseMonoidalSource f) (P : ProperSource ℂ f)
@@ -61,7 +59,6 @@ def originalRingedProper : Bimod (inverseRing f I R) (Mon.trivial (IndSheaf ℂ 
     Bimod R (Mon.trivial (IndSheaf ℂ X)) := S.actual.functor
 
 local instance imageModulePreadditive (Z : TopCat.{0}) [CompactSheafSource ℂ Z]
-    [HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
     [IndSpaceSource Z] (A B : Mon (IndSheaf ℂ Z)) : Preadditive (Bimod A B) :=
   Abelian.toPreadditive
 attribute [local instance] HasDerivedCategory.standard
