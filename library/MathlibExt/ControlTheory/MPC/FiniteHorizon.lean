@@ -128,56 +128,17 @@ theorem exists_optimal {X U : Type*} [TopologicalSpace X]
     ∃ u, Feasible f x₀ Us Xs Xf N u ∧
       ∀ v, Feasible f x₀ Us Xs Xf N v →
         Cost f ℓ V x₀ N u ≤ Cost f ℓ V x₀ N v := by
-  have hUclosed : IsClosed Us := hU.isClosed
-  have hPi : IsClosed (univ.pi fun _ : Fin N => Us) :=
-    isClosed_set_pi (fun a _ => hUclosed)
-  have hPreX : ∀ k : Fin N,
-      IsClosed ((fun u : Fin N → U => traj f x₀ u k.val (Nat.le_of_lt k.2)) ⁻¹' Xs) :=
-    fun k => hXs.preimage (traj_continuous hf x₀ k.val (Nat.le_of_lt k.2))
-  have hPreF : IsClosed ((fun u : Fin N → U => traj f x₀ u N le_rfl) ⁻¹' Xf) :=
-    hXf.preimage (traj_continuous hf x₀ N le_rfl)
-  have hInter : IsClosed (⋂ k : Fin N,
-      (fun u : Fin N → U => traj f x₀ u k.val (Nat.le_of_lt k.2)) ⁻¹' Xs) :=
-    isClosed_iInter hPreX
-  have hset_eq : {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} =
-      (univ.pi fun _ : Fin N => Us) ∩
-      ((⋂ k : Fin N, (fun u : Fin N → U => traj f x₀ u k.val (Nat.le_of_lt k.2)) ⁻¹' Xs) ∩
-        ((fun u : Fin N → U => traj f x₀ u N le_rfl) ⁻¹' Xf)) := by
-    ext u
-    simp only [Feasible, mem_ofPred_eq, mem_inter_iff, mem_pi, mem_univ,
-      mem_preimage, mem_iInter]
-    constructor
-    · rintro ⟨h1, h2, h3⟩
-      refine ⟨fun i _ => h1 i, ?_, h3⟩
-      intro k
-      exact h2 k.val k.2
-    · rintro ⟨h1, h2, h3⟩
-      refine ⟨fun i => h1 i trivial, ?_, h3⟩
-      intro k hk
-      exact h2 ⟨k, hk⟩
-  have hClosed : IsClosed {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} := by
-    rw [hset_eq]
-    exact hPi.inter (hInter.inter hPreF)
-  have hCompactBase : IsCompact (univ.pi fun _ : Fin N => Us) :=
-    isCompact_univ_pi (fun _ => hU)
-  have hSub : {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} ⊆
-      univ.pi fun _ : Fin N => Us := by
-    intro u hu
-    simp only [mem_pi, mem_univ]
-    obtain ⟨h1, _, _⟩ := hu
-    intro i _
-    exact h1 i
-  have hCompact : IsCompact {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} :=
-    hCompactBase.of_isClosed_subset hClosed hSub
-  have hNonempty : {u : Fin N → U | Feasible f x₀ Us Xs Xf N u}.Nonempty := by
-    obtain ⟨w, hw⟩ := hfeas
-    exact ⟨w, hw⟩
-  have hCont : ContinuousOn (fun u : Fin N → U => Cost f ℓ V x₀ N u)
-      {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} :=
-    (cost_continuous hf hℓ hV x₀ N).continuousOn
-  obtain ⟨u, hu_mem, hmin⟩ := hCompact.exists_isMinOn hNonempty hCont
-  refine ⟨u, hu_mem, fun v hv => ?_⟩
-  exact isMinOn_iff.mp hmin v hv
+  have hInputs : IsCompact {u : Fin N → U | ∀ k, u k ∈ Us} :=
+    isCompact_pi_infinite fun _ => hU
+  have hCompact : IsCompact {u : Fin N → U | Feasible f x₀ Us Xs Xf N u} := by
+    refine hInputs.of_isClosed_subset ?_ fun _ hu => hu.1
+    simp only [Feasible, ofPred_and]
+    refine hInputs.isClosed.inter (IsClosed.inter ?_ ?_)
+    · simp only [ofPred_forall]
+      exact isClosed_iInter fun k => isClosed_iInter fun hk =>
+        hXs.preimage (traj_continuous hf x₀ k (Nat.le_of_lt hk))
+    · exact hXf.preimage (traj_continuous hf x₀ N le_rfl)
+  exact hCompact.exists_isMinOn hfeas (cost_continuous hf hℓ hV x₀ N).continuousOn
 
 /-- The shifted input sequence used for recursive feasibility: it drops
 the first input, shifts the remaining ones, and appends the terminal
@@ -196,11 +157,6 @@ private theorem traj_succ {X U : Type*} (f : X → U → X) (x₀ : X) {N : ℕ}
     (u : Fin N → U) (k : ℕ) (h : k + 1 ≤ N) :
     traj f x₀ u (k + 1) h =
       f (traj f x₀ u k (Nat.le_of_succ_le h)) (u ⟨k, h⟩) :=
-  rfl
-
-private theorem traj_proof_irrel {X U : Type*} (f : X → U → X) (x₀ : X) {N : ℕ}
-    (u : Fin N → U) (k : ℕ) (h1 h2 : k ≤ N) :
-    traj f x₀ u k h1 = traj f x₀ u k h2 :=
   rfl
 
 /-- The trajectory under the shifted sequence, started from the first
@@ -228,15 +184,6 @@ theorem traj_shiftAppend {X U : Type*} (f : X → U → X) (x₀ : X) {N : ℕ}
       rw [hsh _, ih (Nat.le_of_succ_le hk)]
   exact aux k hk
 
-private theorem traj_shiftAppend_gen {X U : Type*} (f : X → U → X) (x₀ : X) {N : ℕ}
-    (hN : 1 ≤ N) (u : Fin N → U) (κ : X → U) (k : ℕ) (hk : k + 1 ≤ N)
-    (h1 : k ≤ N) (h2 : k + 1 ≤ N) :
-    traj f (f x₀ (u ⟨0, hN⟩)) (shiftAppend f x₀ u κ) k h1 =
-      traj f x₀ u (k + 1) h2 :=
-  (traj_proof_irrel _ _ _ k h1 (Nat.le_of_succ_le hk)).trans
-    ((traj_shiftAppend f x₀ hN u κ k hk).trans
-      (traj_proof_irrel _ _ _ (k + 1) hk h2))
-
 /-- Recursive feasibility by shift and append: if the terminal set
 `Xf` is contained in the state constraint set, and the terminal feedback
 `κ` keeps terminal states admissible and inside `Xf`, then feasibility
@@ -257,31 +204,13 @@ theorem feasible_shift {X U : Type*} (f : X → U → X) (x₀ : X)
     · exact hU _
     · exact hκU _ hXf
   · intro k hk
-    have hk' : k + 1 ≤ N := by omega
-    have heq : traj f (f x₀ (u ⟨0, hN⟩)) (shiftAppend f x₀ u κ) k (Nat.le_of_lt hk) =
-        traj f x₀ u (k + 1) hk' :=
-      traj_shiftAppend_gen f x₀ hN u κ k hk' _ _
-    rw [heq]
-    by_cases h : k + 1 < N
-    · exact hX (k + 1) h
-    · have hEq : k + 1 = N := by omega
-      subst hEq
-      exact hsub hXf
+    rw [traj_shiftAppend f x₀ hN u κ k hk]
+    rcases (Nat.succ_le_of_lt hk).lt_or_eq with h | rfl
+    · exact hX _ h
+    · exact hsub hXf
   · obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
-    rw [traj_succ]
-    have hneg : ¬ (n + 1 < n + 1) := by omega
-    have hw : ∀ (h : n < n + 1),
-        shiftAppend f x₀ u κ ⟨n, h⟩ = κ (traj f x₀ u (n + 1) le_rfl) := by
-      intro h
-      simp only [shiftAppend]
-      rw [dite_eq_right hneg]
-    rw [hw _]
-    have heq : traj f (f x₀ (u ⟨0, hN⟩)) (shiftAppend f x₀ u κ) n
-        (Nat.le_of_succ_le le_rfl) =
-        traj f x₀ u (n + 1) le_rfl :=
-      traj_shiftAppend_gen f x₀ hN u κ n le_rfl _ _
-    rw [heq]
-    exact hκf _ hXf
+    rw [traj_succ, traj_shiftAppend f x₀ hN u κ n le_rfl]
+    simpa [shiftAppend] using hκf _ hXf
 
 end MPC
 
