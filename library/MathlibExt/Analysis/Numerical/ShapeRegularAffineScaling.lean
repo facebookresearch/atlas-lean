@@ -8,37 +8,32 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.PDE.CylinderSobolev
-public import MathlibExt.Analysis.SobolevMorrey
-public import Mathlib.Geometry.Euclidean.Incenter.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Determinant
-public import Mathlib.Topology.Algebra.Module.Equiv.Basic
-public import Mathlib.Topology.MetricSpace.Bounded
-public import Mathlib.Analysis.Convex.Combination
+public import MathlibExt.Analysis.Numerical.AffineSobolev
+public import MathlibExt.Analysis.Numerical.ShapeRegularGeometry
+
+/-!
+# Shape regularity and reference-element scaling
+
+The forward estimate follows from the weak chain rule on a compact set. Applying the same
+estimate to the inverse affine map gives the reverse inequality with the same constant.
+The inscribed balls provide both geometric estimates independently of the Sobolev order.
+The statement retains the positive-inradius assumptions of the reference result. Lean
+already guarantees them by `Simplex.inradius_pos` for nonzero dimension.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.ShapeRegularAffineScalingWanted
 
 open Affine
+open TestFunction (affineHomeomorph)
 open scoped ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
-open MathlibExt.Analysis.PDE.CylinderSobolev (weakDerivNorm multiIndices MemSobolevOn)
+open MathlibExt.Analysis.PDE.CylinderSobolev (MemSobolevOn)
 
-noncomputable def simplexSet {d : ℕ} (S : Simplex ℝ (E d) d) : Set (E d) :=
-  convexHull ℝ (Set.range S.points)
-
-noncomputable def sobolevSeminorm {d : ℕ} (m : ℕ) (p : ℝ≥0∞) (U : Set (E d))
-    (v : E d → ℝ) : ℝ≥0∞ :=
-  ∑ α ∈ (multiIndices d m).filter (fun α => ∑ i, α i = m),
-    weakDerivNorm U p α v
-
-def IsShapeRegular {d : ℕ} [NeZero d] (𝒯 : Set (Set (Simplex ℝ (E d) d)))
-    (σ : ℝ) : Prop :=
-  0 < σ ∧ ∀ 𝒯_h ∈ 𝒯, ∀ S ∈ 𝒯_h, 0 < S.inradius ∧
-    Metric.diam (simplexSet S) / S.inradius ≤ σ
+private lemma compact_simplexSet {d : ℕ} (S : Simplex ℝ (E d) d) :
+    IsCompact (simplexSet S) :=
+  (Set.finite_range S.points).isCompact_convexHull ℝ
 
 /-- **Shape-regular triangulations and affine reference-element Sobolev scaling.** Let `d ≥ 1`
 (`[NeZero d]`) and write `simplexSet S = convexHull ℝ (Set.range S.points)` for the filled simplex,
@@ -68,14 +63,14 @@ Chapter 3, Theorems 3.1.2 and 3.1.3, pp. 117–120, https://doi.org/10.1137/1.97
 S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element Methods*, 3rd ed.,
 Springer, 2008, Chapter 4, Section 4.4, pp. 105–110,
 https://doi.org/10.1007/978-0-387-75934-0. -/
-theorem_wanted shape_regular_affine_scaling {d : ℕ} [NeZero d] :
+theorem shape_regular_affine_scaling {d : ℕ} [NeZero d] :
     (∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (S_hat : Simplex ℝ (E d) d) (h_hat_pos : 0 < S_hat.inradius)
-        (p : ℝ≥0∞) (hp : (1 : ℝ≥0∞) ≤ p)
-        (S : Simplex ℝ (E d) d) (hS : 0 < S.inradius)
+      ∀ (S_hat : Simplex ℝ (E d) d) (_h_hat_pos : 0 < S_hat.inradius)
+        (p : ℝ≥0∞) (_hp : (1 : ℝ≥0∞) ≤ p)
+        (S : Simplex ℝ (E d) d) (_hS : 0 < S.inradius)
         (e : (E d) ≃L[ℝ] (E d)) (b : E d)
-        (hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S))
-        (v : E d → ℝ) (hv : MemSobolevOn m p (simplexSet S) v),
+        (_hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S))
+        (v : E d → ℝ) (_hv : MemSobolevOn m p (simplexSet S) v),
         MemSobolevOn m p (simplexSet S_hat) (fun x => v (e x + b))
         ∧ sobolevSeminorm m p (simplexSet S) v ≤
           (ENNReal.ofReal C) * ((ENNReal.ofReal ‖e.symm.toContinuousLinearMap‖) ^ m) *
@@ -87,10 +82,10 @@ theorem_wanted shape_regular_affine_scaling {d : ℕ} [NeZero d] :
           ((ENNReal.ofReal |LinearMap.det (e.toLinearEquiv.toLinearMap)|) ^
             (-((p.toReal)⁻¹) : ℝ)) *
           sobolevSeminorm m p (simplexSet S) v)
-    ∧ (∀ (S_hat : Simplex ℝ (E d) d) (h_hat_pos : 0 < S_hat.inradius)
-        (S : Simplex ℝ (E d) d) (hS : 0 < S.inradius)
+    ∧ (∀ (S_hat : Simplex ℝ (E d) d) (_h_hat_pos : 0 < S_hat.inradius)
+        (S : Simplex ℝ (E d) d) (_hS : 0 < S.inradius)
         (e : (E d) ≃L[ℝ] (E d)) (b : E d)
-        (hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S)),
+        (_hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S)),
         ‖e.toContinuousLinearMap‖ ≤
           Metric.diam (simplexSet S) / (2 * S_hat.inradius)
         ∧ ‖e.symm.toContinuousLinearMap‖ ≤
@@ -98,11 +93,40 @@ theorem_wanted shape_regular_affine_scaling {d : ℕ} [NeZero d] :
     ∧ (∀ (S_hat : Simplex ℝ (E d) d) (_h_hat_pos : 0 < S_hat.inradius),
         ∃ Cref : ℝ, 0 ≤ Cref ∧
         ∀ (𝒯 : Set (Set (Simplex ℝ (E d) d))) (σ : ℝ)
-          (hreg : IsShapeRegular 𝒯 σ)
-          (𝒯_h : Set (Simplex ℝ (E d) d)) (hmem : 𝒯_h ∈ 𝒯)
-          (S : Simplex ℝ (E d) d) (hS : S ∈ 𝒯_h)
+          (_hreg : IsShapeRegular 𝒯 σ)
+          (𝒯_h : Set (Simplex ℝ (E d) d)) (_hmem : 𝒯_h ∈ 𝒯)
+          (S : Simplex ℝ (E d) d) (_hS : S ∈ 𝒯_h)
           (e : (E d) ≃L[ℝ] (E d)) (b : E d)
-          (hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S)),
-          ‖e.toContinuousLinearMap‖ * ‖e.symm.toContinuousLinearMap‖ ≤ Cref * σ)
+          (_hmap : Set.BijOn (fun x => e x + b) (simplexSet S_hat) (simplexSet S)),
+          ‖e.toContinuousLinearMap‖ * ‖e.symm.toContinuousLinearMap‖ ≤ Cref * σ) := by
+  refine ⟨?_, fun R _ S _ e b h => affine_simplex_bounds R S e b h,
+    fun R _ => affine_simplex_condition R⟩
+  intro m
+  refine ⟨scalingConstant d m, scalingConstant_nonneg d m, ?_⟩
+  intro R _ p hp S _ e b h v hv
+  have hR := compact_simplexSet R
+  have hS := compact_simplexSet S
+  have hF : Set.BijOn (affineHomeomorph e b) (simplexSet R) (simplexSet S) := h
+  have hG : Set.BijOn (affineHomeomorph e.symm (-e.symm b)) (simplexSet S) (simplexSet R) := by
+    refine Set.BijOn.symm ?_ hF
+    constructor
+    · intro y _
+      change e (e.symm y + -e.symm b) + b = y
+      simp
+    · intro x _
+      change e.symm (e x + b) + -e.symm b = x
+      simp
+  have hu := memSobolevOn_affine hR hS hp hF hv
+  refine ⟨hu, ?_, ?_⟩
+  · have hrev := sobolevSeminorm_affine hS hR hp hG hu.1 m
+    have hcomp : (v ∘ affineHomeomorph e b) ∘ affineHomeomorph e.symm (-e.symm b) = v := by
+      funext y
+      change v (e (e.symm y + -e.symm b) + b) = v y
+      simp
+    rw [hcomp, volumeFactor_symm] at hrev
+    exact hrev
+  · have hfwd := sobolevSeminorm_affine hR hS hp hF hv.1 m
+    rw [volumeFactor, ENNReal.inv_rpow, ← ENNReal.rpow_neg] at hfwd
+    exact hfwd
 
 end MathlibExt.Analysis.ShapeRegularAffineScalingWanted
