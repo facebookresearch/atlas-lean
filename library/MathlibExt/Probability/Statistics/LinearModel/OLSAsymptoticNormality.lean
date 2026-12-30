@@ -13,6 +13,7 @@ public import MathlibExt.Probability.Statistics.LinearModel.HeteroskedasticityRo
 public import MathlibExt.Probability.Statistics.MultivariateCLT
 public import MathlibExt.Probability.Statistics.Slutsky
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import MathlibExt.Analysis.Matrix.Measurable
 import MathlibExt.Probability.Distributions.GaussianConditioning
 import MathlibExt.Probability.Statistics.MultivariateCLTCovarianceMatrix
 
@@ -115,100 +116,34 @@ private lemma popScoreCov_posSemidef_and_clt {k : Type*} [Fintype k] [DecidableE
   simpa only [hmean, smul_zero, sub_zero, smul_smul, ← div_eq_mul_inv, Real.sqrt_div_self]
     using hclt
 
+/-- If every pair `(X i, U i)` is identically distributed to `(X 0, U 0)`, then the whole sequence
+of pairs is an a.e.-measurable function of the sample point. -/
+private lemma aemeasurable_rows {k Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
+    (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ) :
+    AEMeasurable (fun ω i => (X i ω, U i ω)) μ :=
+  aemeasurable_pi_iff.mpr fun i => (hident i).aemeasurable_fst
+
 /-- For identically distributed rows, the sample Gram matrix `n⁻¹ ∑ᵢ<n xᵢ xᵢᵀ` is
 a.e.-measurable. -/
-private lemma aemeasurable_sampleGram {k : Type*} [Fintype k] {Ω : Type*}
+private lemma aemeasurable_sampleGram {k : Type*} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
     (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
     (n : ℕ) :
     AEMeasurable (fun ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
       Matrix.vecMulVec (X i ω) (X i ω)) μ := by
-  have hX : ∀ i, AEMeasurable (X i) μ := fun i =>
-    measurable_fst.comp_aemeasurable (hident i).aemeasurable_fst
-  have hCoord : ∀ i a, AEMeasurable (fun ω => X i ω a) μ :=
-    fun i a => (measurable_pi_apply a).comp_aemeasurable (hX i)
-  have hProd : ∀ i a b,
-      AEMeasurable (fun ω => X i ω a * X i ω b) μ :=
-    fun i a b => (hCoord i a).mul (hCoord i b)
-  have hSum : ∀ a b, AEMeasurable
-      (fun ω => ∑ i ∈ Finset.range n, X i ω a * X i ω b) μ :=
-    fun a b => Finset.aemeasurable_fun_sum (Finset.range n)
-      fun i _ => hProd i a b
-  have hEqGram : ∀ ω a b,
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) a b =
-        (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, X i ω a * X i ω b :=
-    fun ω a b => by
-      simp only [Matrix.smul_apply, Matrix.sum_apply,
-        Matrix.vecMulVec_apply, smul_eq_mul]
-  have hEntry : ∀ a b, AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) a b) μ := fun a b => by
-    have hEqFun :
-        (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)) a b) =
-        (fun ω => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n,
-          X i ω a * X i ω b) :=
-      funext fun ω => hEqGram ω a b
-    rw [hEqFun]
-    exact aemeasurable_const.mul (hSum a b)
-  exact aemeasurable_pi_iff.mpr fun a =>
-    aemeasurable_pi_iff.mpr fun b => hEntry a b
+  have hX (i : ℕ) : Measurable (fun r : ℕ → (k → ℝ) × ℝ => (r i).1) := (measurable_pi_apply i).fst
+  simpa only [Function.comp_def, olsSampleGram] using
+    (measurable_olsSampleGram hX n).comp_aemeasurable (aemeasurable_rows hident)
 
 private lemma aemeasurable_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
     (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
     (n : ℕ) :
     AEMeasurable (fun ω => fun a b =>
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ := by
-  have hGram := aemeasurable_sampleGram hident n
-  have hDetMeas : Measurable (fun A : Matrix k k ℝ => A.det) := by
-    fun_prop
-  have hDet : AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det) μ :=
-    hDetMeas.comp_aemeasurable hGram
-  have hDetInv : AEMeasurable
-      (fun ω => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det)⁻¹) μ :=
-    hDet.inv
-  have hAdjMeas : Measurable (fun A : Matrix k k ℝ => A.adjugate) := by
-    fun_prop
-  have hAdj : AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).adjugate) μ :=
-    hAdjMeas.comp_aemeasurable hGram
-  have hAdjEntry : ∀ a b, AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).adjugate a b) μ :=
-    fun a b => (measurable_pi_apply b).comp_aemeasurable
-      ((measurable_pi_apply a).comp_aemeasurable hAdj)
-  have hEqInv : ∀ ω a b,
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b =
-        (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)).det)⁻¹ *
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)).adjugate a b :=
-    fun ω a b => by
-      rw [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.smul_apply,
-        smul_eq_mul]
-  have hInvEntry : ∀ a b, AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
-    fun a b => by
-      have hEqFun :
-          (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) =
-          (fun ω => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            Matrix.vecMulVec (X i ω) (X i ω)).det)⁻¹ *
-          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            Matrix.vecMulVec (X i ω) (X i ω)).adjugate a b) :=
-        funext fun ω => hEqInv ω a b
-      rw [hEqFun]
-      exact hDetInv.mul (hAdjEntry a b)
-  exact aemeasurable_pi_iff.mpr fun a =>
-    aemeasurable_pi_iff.mpr fun b => hInvEntry a b
+      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
+  MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv.comp_aemeasurable
+    (aemeasurable_sampleGram hident n)
 
 /-- If the rows `(X i, U i)` are mutually independent and identically distributed, then the
 regressors `X i` are pairwise independent and each `X i` has the same distribution as `X 0`. -/
@@ -480,108 +415,17 @@ private lemma aemeasurable_sqrt_smul_olsSeqEstimator_sub {k : Type*} [Fintype k]
     (n : ℕ) :
     AEMeasurable (fun ω => WithLp.toLp 2 ((√(n : ℝ)) •
       (olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β))) μ := by
-  have hInv : AEMeasurable (fun ω => fun a b =>
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
-    aemeasurable_sampleGram_inv hident n
-  have hInvEntry : ∀ a b, AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
-    fun a b => (measurable_pi_apply b).comp_aemeasurable
-      ((measurable_pi_apply a).comp_aemeasurable hInv)
-  have hX : ∀ i, AEMeasurable (X i) μ := fun i =>
-    measurable_fst.comp_aemeasurable (hident i).aemeasurable_fst
-  have hU : ∀ i, AEMeasurable (fun ω => U i ω) μ := fun i =>
-    measurable_snd.comp_aemeasurable (hident i).aemeasurable_fst
-  have hXCoord : ∀ i a, AEMeasurable (fun ω => X i ω a) μ :=
-    fun i a => (measurable_pi_apply a).comp_aemeasurable (hX i)
-  have hDot : ∀ i, AEMeasurable (fun ω => X i ω ⬝ᵥ β) μ := fun i => by
-    have hEq : (fun ω => X i ω ⬝ᵥ β) = (fun ω => ∑ a, X i ω a * β a) := rfl
-    rw [hEq]
-    exact Finset.aemeasurable_fun_sum Finset.univ fun a _ =>
-      (hXCoord i a).mul aemeasurable_const
-  have hY : ∀ i, AEMeasurable (fun ω => X i ω ⬝ᵥ β + U i ω) μ :=
-    fun i => (hDot i).add (hU i)
-  have hYX : ∀ i a, AEMeasurable
-      (fun ω => (X i ω ⬝ᵥ β + U i ω) * X i ω a) μ :=
-    fun i a => (hY i).mul (hXCoord i a)
-  have hSumYX : ∀ a, AEMeasurable
-      (fun ω => ∑ i ∈ Finset.range n, (X i ω ⬝ᵥ β + U i ω) * X i ω a) μ :=
-    fun a => Finset.aemeasurable_fun_sum (Finset.range n) fun i _ => hYX i a
-  have hScoreEntry : ∀ a, AEMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        (X i ω ⬝ᵥ β + U i ω) • X i ω) a) μ := fun a => by
-    have hEqFun :
-        (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω) a) =
-        (fun ω => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) * X i ω a) := by
-      funext ω
-      simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-    rw [hEqFun]
-    exact aemeasurable_const.mul (hSumYX a)
-  have hOlsEntry : ∀ a, AEMeasurable
-      (fun ω => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) a) μ := fun a => by
-    have hEq : (fun ω => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) a) =
-        (fun ω => ∑ b, (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) *
-          (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            (X i ω ⬝ᵥ β + U i ω) • X i ω) b)) := rfl
-    rw [hEq]
-    exact Finset.aemeasurable_fun_sum Finset.univ fun b _ =>
-      (hInvEntry a b).mul (hScoreEntry b)
-  have hSubEntry : ∀ a, AEMeasurable
-      (fun ω => ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β) a) μ := fun a => by
-    have hEq : (fun ω => ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β) a) =
-        (fun ω => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            (X i ω ⬝ᵥ β + U i ω) • X i ω)) a - β a) := rfl
-    rw [hEq]
-    exact (hOlsEntry a).sub aemeasurable_const
-  have hSmulEntry : ∀ a, AEMeasurable
-      (fun ω => (√(n : ℝ) • ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β)) a) μ := fun a => by
-    have hEq : (fun ω => (√(n : ℝ) • ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β)) a) =
-        (fun ω => √(n : ℝ) * (((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β) a)) := rfl
-    rw [hEq]
-    exact aemeasurable_const.mul (hSubEntry a)
-  have hInner : AEMeasurable (fun ω => √(n : ℝ) • ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-      Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β)) μ :=
-    aemeasurable_pi_iff.mpr hSmulEntry
-  have hEqFun : (fun ω => WithLp.toLp 2 ((√(n : ℝ)) •
-      (olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β))) =
-      (fun ω => WithLp.toLp 2 (√(n : ℝ) • ((((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω)) - β))) := by
-    funext ω
-    rw [olsSeqEstimator_eq]
-  rw [hEqFun]
+  have hX (i : ℕ) : Measurable (fun r : ℕ → (k → ℝ) × ℝ => (r i).1) := (measurable_pi_apply i).fst
+  have hY (i : ℕ) : Measurable (fun r : ℕ → (k → ℝ) × ℝ => (r i).1 ⬝ᵥ β + (r i).2) :=
+    ((continuous_id.dotProduct continuous_const).measurable.comp (hX i)).add
+      (measurable_pi_apply i).snd
+  have hOLS : AEMeasurable
+      (fun ω => olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω) μ := by
+    simpa only [Function.comp_def, olsSeqEstimator] using
+      (measurable_olsSeqEstimator hX hY n).comp_aemeasurable (aemeasurable_rows hident)
   have hCont : Continuous (WithLp.toLp 2 : (k → ℝ) → WithLp 2 (k → ℝ)) := by fun_prop
-  exact hCont.measurable.comp_aemeasurable hInner
+  exact hCont.measurable.comp_aemeasurable
+    ((hOLS.sub aemeasurable_const).const_smul (√(n : ℝ)))
 
 private lemma map_mulVec_inv_multivariateGaussian {k : Type*} [Fintype k] [DecidableEq k]
     {Q M : Matrix k k ℝ} (hQ : Qᵀ = Q) (hM : M.PosSemidef) :
