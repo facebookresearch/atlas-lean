@@ -24,13 +24,13 @@ $$
 
 ## Proof depends on
 
-- [A map to a smaller finite set has a collision](../../../../Combinatorics/elementary-enumeration/pigeonhole-principle/a-map-to-a-smaller-finite-set-has-a-collision.md)
+- [Splits that a further element separates](splits-that-a-further-element-separates.md), for the two set differences and the two increments
+- [Sides of compatible splits that isolate different elements are disjoint](sides-of-compatible-splits-that-isolate-elements.md), for the element $b$
 - [Comparing finite sums when the extra terms are nonnegative](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum-of-subset-of-nonneg.md)
 
 ## Expansion
 
-- The existence of a single exchange element for the family of splits.
-- The comparison of the two diversity increments for all nonnegative weightings.
+The two steps have pages, listed first above. It remains to compare the exchange with the one behind the greedy algorithm for phylogenetic diversity in M. Steel, *Syst. Biol.* 54 (2005), 527–529, doi:10.1080/10635150590947023.
 
 ## Sources
 
