@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Order.Iterate
 
 /-!
 # Saturation for Dolev-Yao intruder deduction
@@ -137,15 +138,9 @@ def isDeducible {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) : 
 /-- The saturation contains the knowledge set. -/
 theorem subset_saturation {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) :
     S ⊆ saturation S t := by
-  have h : ∀ n, S ⊆ (saturationRound (subtermSet (insert t S)))^[n] S := by
-    intro n
-    induction n with
-    | zero => exact Finset.Subset.refl S
-    | succ n ih =>
-      refine Finset.Subset.trans ih ?_
-      rw [Function.iterate_succ_apply']
-      exact Finset.subset_union_left
-  exact h _
+  let U := subtermSet (insert t S)
+  have h : id ≤ saturationRound U := fun _ => Finset.subset_union_left
+  exact Function.id_le_iterate_of_id_le h U.card S
 
 /-- For a finite knowledge set `S` over atoms with decidable equality and a goal `t`, every
 iterate of the saturation round restricted to the candidates `st(S ∪ {t})`, started from `S`,
@@ -174,58 +169,26 @@ nothing. -/
 theorem saturationRound_saturation {A : Type u} [DecidableEq A] (S : Finset (Msg A))
     (t : Msg A) :
     saturationRound (subtermSet (insert t S)) (saturation S t) = saturation S t := by
-  unfold saturation
-  have hsub : ∀ i, (saturationRound (subtermSet (insert t S)))^[i] S ⊆
-      (saturationRound (subtermSet (insert t S)))^[i + 1] S := by
-    intro i
-    rw [Function.iterate_succ_apply']
-    exact Finset.subset_union_left
-  have hcard : ∀ i, ((saturationRound (subtermSet (insert t S)))^[i] S).card ≤
-      (subtermSet (insert t S)).card := fun i =>
-    Finset.card_le_card (iterate_saturationRound_subset_subtermSet S t i)
-  by_cases hex : ∃ i ≤ (subtermSet (insert t S)).card,
-      saturationRound (subtermSet (insert t S))
-        ((saturationRound (subtermSet (insert t S)))^[i] S) =
-        (saturationRound (subtermSet (insert t S)))^[i] S
-  · obtain ⟨i, hiN, hfix⟩ := hex
-    have hKN : ∀ j, i ≤ j → (saturationRound (subtermSet (insert t S)))^[j] S =
-        (saturationRound (subtermSet (insert t S)))^[i] S := by
-      intro j hij
-      induction j, hij using Nat.le_induction with
-      | base => rfl
-      | succ j hij ih =>
-        rw [Function.iterate_succ_apply', ih]
-        exact hfix
-    have hNeq := hKN _ hiN
-    rw [hNeq]
-    exact hfix
-  · have hstrict : ∀ i ≤ (subtermSet (insert t S)).card,
-        (saturationRound (subtermSet (insert t S)))^[i] S ⊂
-        (saturationRound (subtermSet (insert t S)))^[i + 1] S := by
-      intro i hi
-      have hne : (saturationRound (subtermSet (insert t S)))^[i] S ≠
-          (saturationRound (subtermSet (insert t S)))^[i + 1] S := by
-        intro heq
-        apply hex
-        refine ⟨i, hi, ?_⟩
-        rw [Function.iterate_succ_apply'] at heq
-        exact heq.symm
-      exact Finset.ssubset_iff_subset_ne.mpr ⟨hsub i, hne⟩
-    have hg : ∀ j, j ≤ (subtermSet (insert t S)).card + 1 →
-        ((saturationRound (subtermSet (insert t S)))^[0] S).card + j ≤
-        (((saturationRound (subtermSet (insert t S)))^[j] S).card) := by
-      intro j
-      induction j with
-      | zero => intro _; omega
-      | succ j ih =>
-        intro hj
-        have hjN : j ≤ (subtermSet (insert t S)).card := by omega
-        have hlt := Finset.card_lt_card (hstrict j hjN)
-        have ih' := ih (by omega)
-        omega
-    have hcon := hg ((subtermSet (insert t S)).card + 1) (Nat.le_refl _)
-    have hle := hcard ((subtermSet (insert t S)).card + 1)
-    omega
+  let U := subtermSet (insert t S)
+  let K (n : ℕ) := (saturationRound U)^[n] S
+  have hstep (n : ℕ) : K (n + 1) = saturationRound U (K n) :=
+    Function.iterate_succ_apply' (saturationRound U) n S
+  have hmono : Monotone K := by
+    have h : id ≤ saturationRound U := fun _ => Finset.subset_union_left
+    exact fun _ _ hmn => Function.monotone_iterate_of_id_le h hmn S
+  have hbound (n : ℕ) : (K n).card ≤ U.card :=
+    Finset.card_le_card (iterate_saturationRound_subset_subtermSet S t n)
+  have heq (n : ℕ) (h : (K n).card = (K (n + 1)).card) : K n = K (n + 1) :=
+    Finset.eq_of_subset_of_card_le (hmono n.le_succ) h.ge
+  have hcard : (K (U.card + 1)).card = (K U.card).card := by
+    refine Nat.stabilises_of_monotone (Finset.card_mono.comp hmono) hbound ?_ U.card.le_succ
+    intro n hn
+    have hnext := congrArg (saturationRound U) (heq n hn)
+    rw [← hstep, ← hstep] at hnext
+    exact congrArg Finset.card hnext
+  calc
+    saturationRound U (K U.card) = K (U.card + 1) := (hstep _).symm
+    _ = K U.card := (heq _ hcard.symm).symm
 
 /-- **Soundness of the saturation.** Every message that the saturation of `S` contains is
 deducible from `S`. -/
