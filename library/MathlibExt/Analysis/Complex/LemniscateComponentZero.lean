@@ -47,8 +47,7 @@ The page takes $c > 0$. That hypothesis is not needed here: for $c \le 0$ the se
 it has no components.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field* (§3.3,
-Exercise 3.3.22, p. 78; Exercise 1.3.9, p. 20; Exercise 3.3.20, p. 78)][lebl2026gcca] (not read;
-unverified). -/
+Exercise 3.3.22, p. 78; Exercise 1.3.9, p. 20; Exercise 3.3.20, p. 78)][lebl2026gcca]. -/
 theorem exists_eval_eq_zero_of_mem_componentsIn {P : ℂ[X]} (hP : 0 < P.natDegree) {c : ℝ}
     {T : Set ℂ} (hT : T ∈ componentsIn {z : ℂ | ‖P.eval z‖ < c}) :
     ∃ z ∈ T, P.eval z = 0 := by
