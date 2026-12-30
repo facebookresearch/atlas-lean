@@ -19,8 +19,8 @@ The first two steps of the GCATE algorithm of Du, Wasserman and Roeder fit the n
 the confounder loadings from a condensed singular value decomposition of the fitted latent
 component. Under Assumptions 1–3, Theorem 2 bounds the Frobenius and column errors of the fitted
 natural parameters with high probability, and Theorem 3 bounds the error of the estimated
-projection `P_Γ̂` in operator norm and entrywise, in probability, as `n, p → ∞`. Both are stated
-here over the sampling model `Domains.Biology.Omics.ConfoundedGLM.IsConfoundedSample` and the
+projection `P_Γ̂` in operator norm, in probability, as `n, p → ∞`. Both are stated here over the
+sampling model `Domains.Biology.Omics.ConfoundedGLM.IsConfoundedSample` and the
 estimation steps `Domains.Biology.Omics.ConfoundedGLM.IsJointMLEFeasible` and
 `Domains.Biology.Omics.ConfoundedGLM.latentCoefEstimate`, with `P_Γ̂` the hat matrix of the linear
 model library.
@@ -30,8 +30,9 @@ model library.
 * `jointMLE_estimation_error`: Theorem 2,
   `‖Θ̂₀ - Θ*‖_F = O(√((d + r) max(n, p, δ³)))` with probability at least
   `1 - (n + p)^(-δ) - (n p)^(-δ) - (1 - ι)`.
-* `latentCoef_projection_error`: Theorem 3, `‖P_Γ̂ - P_Γ*‖_op = O_P((n ∧ p)^(-1/2))` and
-  `max_(i,j) |(P_Γ̂ - P_Γ*)_ij| = O_P(√(1 / (p² (n ∧ p))))`.
+* `latentCoef_projection_error`: the operator-norm part of Theorem 3,
+  `‖P_Γ̂ - P_Γ*‖_op = O_P((n ∧ p)^(-1/2))`. The entrywise part is left out: it is false for
+  a step-1 estimate that is only known to fit at least as well as the truth.
 
 ## References
 
@@ -101,15 +102,25 @@ feasible for problem (3.4) (`IsJointMLEFeasible`), with `L(X F̂ᵀ + Ŵ₀ Γ̂
 whenever `Θ* ∈ R_C^(n×p)`, the property of the step-1 estimate that Theorem 2 uses, and let step 2
 give `Γ̂ = √p V Σ^(1/2)` (`latentCoefEstimate`) from a condensed singular value decomposition
 `Ŵ₀ Γ̂₀ᵀ = √(n p) U Σ Vᵀ` (`IsCondensedSVD`). Then, as `n, p → ∞`,
-`‖P_Γ̂ - P_Γ*‖_op = O_P((n ∧ p)^(-1/2))` and
-`max_(i,j) |(P_Γ̂ - P_Γ*)_ij| = O_P(√(1 / (p² (n ∧ p))))`: for every `ε > 0` there are `K` and `N`
-such that, whenever `n, p ≥ N`, the bound with constant `K` fails with probability at most `ε`. Here
+`‖P_Γ̂ - P_Γ*‖_op = O_P((n ∧ p)^(-1/2))`: for every `ε > 0` there are `K` and `N` such that,
+whenever `n, p ≥ N`, the bound with constant `K` fails with probability at most `ε`. Here
 `‖·‖_op` is the spectral norm (`Matrix.Norms.L2Operator`), `P_A = A (Aᵀ A)⁻¹ Aᵀ` the hat matrix
 (`hatMatrix`), and probabilities of events are outer measures. The hypotheses are only required for
 `n, p ≥ N₀`, since Assumptions 1 and 3 and the decomposition need `p ≥ r` and `n ≥ r`.
 
+Theorem 3 of the source also bounds the entries,
+`max_(i,j) |(P_Γ̂ - P_Γ*)_ij| = O_P(√(1 / (p² (n ∧ p))))`. That part is not stated here: it is false
+under these hypotheses, which ask only that step 1 fit at least as well as the truth. Take
+`d = r = 1`, `n = p`, unit Gaussian noise, `C = ν = 2`, independent random signs `x_i` and `w_i`,
+`B = 0`, `D = 0` and `γ_j = 1` for every `j`. Let step 1 fit the genes `2, …, p` by least squares on
+`x` and the residual `w̃` of `w` on `x`, and give gene 1 its true coefficient on `x` but the loading
+`3/2` instead of `1` on `w̃`; where this is not feasible or fits worse than the truth, let it return
+the truth. The least-squares fit gains more likelihood than gene 1 loses with probability tending to
+`1`, and then `(P_Γ̂ - P_Γ*)_11` is close to `5 / (4 p)`, not of order `p^(-3/2)`.
+
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
-with unmeasured confounders", arXiv:2309.07261v5, Section 3.2, Theorem 3, and Appendix C. -/
+with unmeasured confounders", arXiv:2309.07261v5, Section 3.2, Theorem 3 (its operator-norm part),
+and Appendix C. -/
 theorem_wanted latentCoef_projection_error (F : RegularExpFamily) (d r : ℕ) {C ν : ℝ}
     (hC : 1 < C) (hν : 0 < ν) (Ω : ℕ → ℕ → Type) [∀ n p, MeasurableSpace (Ω n p)]
     (μ : ∀ n p, Measure (Ω n p)) [∀ n p, IsProbabilityMeasure (μ n p)]
@@ -137,11 +148,8 @@ theorem_wanted latentCoef_projection_error (F : RegularExpFamily) (d r : ℕ) {C
             (trueNaturalParam (X n p) (W n p) (B n p) (Γ n p) (D n p) ω))
     (hsvd : ∀ n p, N₀ ≤ n → N₀ ≤ p → ∀ ω,
       IsCondensedSVD (W0 n p ω * (G0 n p ω)ᵀ) (U n p ω) (σ n p ω) (V n p ω)) :
-    (∀ ε > 0, ∃ (K : ℝ) (N : ℕ), ∀ n p, N ≤ n → N ≤ p →
-      (μ n p).real {ω | K * √(1 / (min n p : ℕ)) <
-        ‖hatMatrix (latentCoefEstimate (V n p ω) (σ n p ω)) - hatMatrix (Γ n p)‖} ≤ ε) ∧
     ∀ ε > 0, ∃ (K : ℝ) (N : ℕ), ∀ n p, N ≤ n → N ≤ p →
-      (μ n p).real {ω | ∃ i j, K * √(1 / ((p : ℝ) ^ 2 * (min n p : ℕ))) <
-        |(hatMatrix (latentCoefEstimate (V n p ω) (σ n p ω)) - hatMatrix (Γ n p)) i j|} ≤ ε
+      (μ n p).real {ω | K * √(1 / (min n p : ℕ)) <
+        ‖hatMatrix (latentCoefEstimate (V n p ω) (σ n p ω)) - hatMatrix (Γ n p)‖} ≤ ε
 
 end WantedExt.Biology.Omics.ConfoundedGLMErrorBoundsWanted
