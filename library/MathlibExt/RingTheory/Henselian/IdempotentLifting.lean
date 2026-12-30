@@ -116,61 +116,6 @@ private theorem eq_of_dvd_sub_of_degree_lt {F p q : T[X]} (hF : F.Monic)
 
 end poly
 
-section reduction
-
-variable {B : Type*} [CommRing B] (J : Ideal B) (F : B[X]) (G : (B ⧸ J)[X])
-  (hG : F.map (Ideal.Quotient.mk J) = G)
-
-private noncomputable def redQuot : AdjoinRoot F →+* AdjoinRoot G :=
-  AdjoinRoot.lift ((AdjoinRoot.of G).comp (Ideal.Quotient.mk J)) (AdjoinRoot.root G) (by
-    rw [← Polynomial.eval₂_map, hG]
-    exact AdjoinRoot.eval₂_root G)
-
-include hG in
-private theorem redQuot_mk (p : B[X]) :
-    redQuot J F G hG (AdjoinRoot.mk F p) = AdjoinRoot.mk G (p.map (Ideal.Quotient.mk J)) := by
-  unfold redQuot
-  rw [AdjoinRoot.lift_mk, ← Polynomial.eval₂_map, ← AdjoinRoot.algebraMap_eq,
-    ← Polynomial.aeval_def, AdjoinRoot.aeval_eq]
-
-private theorem redQuot_surjective : Function.Surjective (redQuot J F G hG) := by
-  intro x
-  obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective x
-  obtain ⟨q, rfl⟩ := Polynomial.map_surjective (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective p
-  exact ⟨AdjoinRoot.mk F q, redQuot_mk J F G hG q⟩
-
-private theorem ker_redQuot_le :
-    RingHom.ker (redQuot J F G hG) ≤ J.map (AdjoinRoot.of F) := by
-  intro x hx
-  obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective x
-  rw [RingHom.mem_ker, redQuot_mk, AdjoinRoot.mk_eq_zero] at hx
-  obtain ⟨s, hs⟩ := hx
-  obtain ⟨t, rfl⟩ := Polynomial.map_surjective (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective s
-  have hmem : p - F * t ∈ (J.map (C : B →+* B[X])) := by
-    rw [Ideal.mem_map_C_iff]
-    intro n
-    rw [← Ideal.Quotient.eq_zero_iff_mem, ← Polynomial.coeff_map, Polynomial.map_sub,
-      Polynomial.map_mul, hs, hG, sub_self, coeff_zero]
-  have hp : AdjoinRoot.mk F p = AdjoinRoot.mk F (p - F * t) := by
-    rw [AdjoinRoot.mk_eq_mk]
-    exact ⟨t, by ring⟩
-  rw [hp]
-  have : (J.map (C : B →+* B[X])).map (AdjoinRoot.mk F) = J.map (AdjoinRoot.of F) := by
-    rw [Ideal.map_map]
-    rfl
-  rw [← this]
-  exact Ideal.mem_map_of_mem _ hmem
-
-private theorem isNilpotent_of_mem_ker_redQuot (hJ : J ^ 2 = ⊥) {x : AdjoinRoot F}
-    (hx : x ∈ RingHom.ker (redQuot J F G hG)) : IsNilpotent x := by
-  refine ⟨2, ?_⟩
-  have h1 : x ∈ J.map (AdjoinRoot.of F) := ker_redQuot_le J F G hG hx
-  have h2 : x ^ 2 ∈ (J.map (AdjoinRoot.of F)) ^ 2 := Ideal.pow_mem_pow h1 2
-  rw [← Ideal.map_pow, hJ, Ideal.map_bot] at h2
-  exact (Ideal.mem_bot).mp h2
-
-end reduction
-
 section scheme
 
 variable {R : Type u} [CommRing R] (f : R[X])
@@ -324,12 +269,25 @@ private theorem formallyEtale_E (hf : f.Monic) : Algebra.FormallyEtale R (E f) :
   have hFG : (f.map (algebraMap R B)).map (Ideal.Quotient.mk J) = f.map (algebraMap R (B ⧸ J)) := by
     rw [Polynomial.map_map]
     rfl
+  let F := f.map (algebraMap R B)
+  let eFG := Ideal.quotEquivOfEq (congrArg (fun p => Ideal.span {p}) hFG)
+  let e := (AdjoinRoot.quotEquivQuotMap F J).toRingEquiv.trans eFG
+  let red : AdjoinRoot F →+* AdjoinRoot (f.map (algebraMap R (B ⧸ J))) :=
+    e.toRingHom.comp (Ideal.Quotient.mk _)
   have hred : ∀ χ : P f →ₐ[R] B,
-      redQuot J _ _ hFG (AdjoinRoot.mk _ (elemOf χ)) =
+      red (AdjoinRoot.mk F (elemOf χ)) =
         AdjoinRoot.mk _ (elemOf ((Ideal.Quotient.mkₐ R J).comp χ)) := by
     intro χ
-    rw [redQuot_mk, elemOf_comp]
-    rfl
+    rw [elemOf_comp]
+    exact congrArg eFG (AdjoinRoot.quotEquivQuotMap_apply_mk F (elemOf χ) J)
+  have hker : ∀ x ∈ RingHom.ker red, IsNilpotent x := by
+    intro x hx
+    have hker_eq : RingHom.ker red = J.map (AdjoinRoot.of F) :=
+      (RingHom.ker_equiv_comp (Ideal.Quotient.mk _) e).trans Ideal.mk_ker
+    rw [hker_eq] at hx
+    have hx2 := Ideal.pow_mem_pow hx 2
+    rw [← Ideal.map_pow, hJ, Ideal.map_bot] at hx2
+    exact ⟨2, Ideal.mem_bot.mp hx2⟩
   constructor
   · intro ψ₁ ψ₂ h
     apply Ideal.Quotient.algHom_ext
@@ -346,15 +304,15 @@ private theorem formallyEtale_E (hf : f.Monic) : Algebra.FormallyEtale R (E f) :
             (elemOf (ψ₁.comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) -
           AdjoinRoot.mk (f.map (algebraMap R B))
             (elemOf (ψ₂.comp (Ideal.Quotient.mkₐ R (idemIdeal f))))) := by
-      apply isNilpotent_of_mem_ker_redQuot J _ _ hFG hJ
+      apply hker
       rw [RingHom.mem_ker, map_sub, hred, hred, hcomp, sub_self]
     have heq := eq_of_isNilpotent_sub_of_isIdempotentElem hi₁ hi₂ hnil
     exact apply_X_eq_of_mk_eq hf heq i
   · intro g
     have hi := (forall_idemIdeal_iff hf _).mp (forall_idemIdeal_comp_mk g)
-    obtain ⟨x, hx, hxred⟩ := exists_isIdempotentElem_eq_of_ker_isNilpotent (redQuot J _ _ hFG)
-      (fun x hx => isNilpotent_of_mem_ker_redQuot J _ _ hFG hJ hx) _
-      (RingHom.mem_range.mpr (redQuot_surjective J _ _ hFG _)) hi
+    have hsurj : Function.Surjective red := e.surjective.comp Ideal.Quotient.mk_surjective
+    obtain ⟨x, hx, hxred⟩ := exists_isIdempotentElem_eq_of_ker_isNilpotent red hker _
+      (RingHom.mem_range.mpr (hsurj _)) hi
     obtain ⟨ψ, hψ⟩ := exists_algHom_of_isIdempotentElem hf x hx
     refine ⟨ψ, ?_⟩
     apply Ideal.Quotient.algHom_ext
