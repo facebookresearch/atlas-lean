@@ -29,7 +29,7 @@ report version, Table 1).
   for the reduction, which sends a grammar in Greibach normal form to its entailment problem
 - [The entailment problem of a binary Greibach grammar is progressing, left-connected and established](greibach-grammar-entailment-is-left-connected.md)
 - [The entailment problem of a binary Greibach grammar is valid exactly when every nonempty word is generated](greibach-grammar-entailment-validity.md)
-- [Whether a binary grammar generates every nonempty word is undecidable](../../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/binary-universality-on-nonempty-words.md)
+- [Binary grammar universality excluding the empty word](../../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/binary-grammar-universality-excluding-the-empty-word.md)
 - [Greibach normal form of an encoded grammar is computable](../../../../../TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/computable-greibach-normal-form.md),
   for the passage from an arbitrary binary grammar to one in Greibach normal form with the same nonempty words
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md),
