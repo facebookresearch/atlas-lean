@@ -14,6 +14,8 @@ import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Convex.TriangleEquality
+import Mathlib.Analysis.InnerProductSpace.Convex
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -311,46 +313,6 @@ private lemma eventuallyNonnegative_positiveCover {f : ℝ[X]}
     eventuallyNonnegative_oneSidedPositiveCover (eventuallyNonnegative_reverse hf)
       (by simpa using hlead)⟩
 
-private lemma complex_eq_of_re_eq_norm {z : ℂ} (h : z.re = ‖z‖) : z = (‖z‖ : ℂ) := by
-  have hz : z.im = 0 := by
-    have hs := Complex.sq_norm_sub_sq_re z
-    rw [h, sub_self] at hs
-    exact (sq_eq_zero_iff.mp hs.symm)
-  exact Complex.ext h (by simpa using hz)
-
-private lemma norm_add_positive_real_eq {a B : ℝ} {z : ℂ} (ha : 0 < a)
-    (hB : ‖z‖ ≤ B) (he : ‖(a : ℂ) + z‖ = a + B) : z.re = B := by
-  have hBn : 0 ≤ B := (norm_nonneg z).trans hB
-  have hsq : ‖(a : ℂ) + z‖ ^ 2 = a ^ 2 + 2 * a * z.re + ‖z‖ ^ 2 := by
-    simp only [Complex.sq_norm, Complex.normSq_apply, Complex.add_re, Complex.ofReal_re,
-      Complex.add_im, Complex.ofReal_im, zero_add]
-    ring
-  have hsqB : ‖z‖ ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (norm_nonneg z) hB 2
-  have hre : z.re ≤ B := (Complex.re_le_norm z).trans hB
-  rw [he] at hsq
-  nlinarith
-
-private lemma complex_sum_eq_norm_forces_re {ι : Type*}
-    (s : Finset ι) (t : ι → ℂ) {a : ι} (ha : a ∈ s)
-    (hat : 0 < (t a).re) (hai : (t a).im = 0)
-    (he : ‖∑ i ∈ s, t i‖ = ∑ i ∈ s, ‖t i‖) :
-    ∀ i ∈ s, (t i).re = ‖t i‖ := by
-  classical
-  have hta : t a = ((t a).re : ℂ) := Complex.ext rfl (by simpa using hai)
-  have hnorm : ‖t a‖ = (t a).re := by rw [hta, Complex.norm_of_nonneg hat.le]; rfl
-  have he' : ‖((t a).re : ℂ) + ∑ i ∈ s.erase a, t i‖ =
-      (t a).re + ∑ i ∈ s.erase a, ‖t i‖ := by
-    rw [← hta, Finset.add_sum_erase _ _ ha, ← hnorm,
-      Finset.add_sum_erase _ (fun i => ‖t i‖) ha]
-    exact he
-  have hw := norm_add_positive_real_eq hat (norm_sum_le (s.erase a) t) he'
-  have hsum : ∑ i ∈ s, (t i).re = ∑ i ∈ s, ‖t i‖ := by
-    rw [← Finset.add_sum_erase _ _ ha, ← Finset.add_sum_erase _ (fun i => ‖t i‖) ha]
-    rw [hnorm]
-    congr 1
-    simpa only [Complex.re_sum] using hw
-  exact (Finset.sum_eq_sum_iff_of_le (fun i _ => Complex.re_le_norm (t i))).mp hsum
-
 private lemma eval_norm_le_of_coeff_nonneg {f : ℝ[X]} (hf : ∀ n, 0 ≤ f.coeff n) (z : ℂ) :
     ‖f.eval₂ Complex.ofRealHom z‖ ≤ f.eval ‖z‖ := by
   rw [eval₂_eq_sum, eval_eq_sum, Polynomial.sum, Polynomial.sum]
@@ -366,11 +328,7 @@ private lemma coeff_phase_of_eval_norm_eq {f : ℝ[X]} (hf : ∀ n, 0 ≤ f.coef
     (h0 : 0 < f.coeff 0) {z : ℂ} (hz : z ≠ 0)
     (he : ‖f.eval₂ Complex.ofRealHom z‖ = f.eval ‖z‖) :
     ∀ i, f.coeff i ≠ 0 → (z / (‖z‖ : ℂ)) ^ i = 1 := by
-  classical
-  have h00 : 0 ∈ f.support := mem_support_iff.mpr h0.ne'
   let t : ℕ → ℂ := fun i => (f.coeff i : ℂ) * z ^ i
-  have hta : 0 < (t 0).re := by simpa [t] using h0
-  have hti : (t 0).im = 0 := by simp [t]
   have hnorm : ‖∑ i ∈ f.support, t i‖ = ∑ i ∈ f.support, ‖t i‖ := by
     have hsum : ∑ i ∈ f.support, ‖t i‖ = f.eval ‖z‖ := by
       rw [eval_eq_sum, Polynomial.sum]
@@ -379,9 +337,15 @@ private lemma coeff_phase_of_eval_norm_eq {f : ℝ[X]} (hf : ∀ n, 0 ≤ f.coef
       simp only [t, norm_mul, Complex.norm_of_nonneg (hf i), norm_pow]
     rw [hsum]
     simpa only [t, eval₂_eq_sum, Polynomial.sum, Complex.ofRealHom_eq_coe] using he
-  have hterms := complex_sum_eq_norm_forces_re f.support t h00 hta hti hnorm
+  obtain ⟨c, hc⟩ := norm_sum_eq_iff_exists_smul.mp hnorm
+  -- The positive constant term fixes the common direction of the summands.
+  have hc1 : c = 1 := by
+    apply (mul_eq_left₀ (Complex.ofReal_ne_zero.mpr h0.ne')).mp
+    simpa only [t, pow_zero, mul_one, Complex.norm_of_nonneg h0.le, Complex.real_smul] using
+      (hc 0 (mem_support_iff.mpr h0.ne')).symm
   intro i hi
-  have ht := complex_eq_of_re_eq_norm (hterms i (mem_support_iff.mpr hi))
+  have ht := hc i (mem_support_iff.mpr hi)
+  rw [hc1, Complex.real_smul, mul_one] at ht
   have hcf : (f.coeff i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hi
   have hpow : z ^ i = (‖z‖ : ℂ) ^ i := by
     apply mul_left_cancel₀ hcf
@@ -396,17 +360,6 @@ private lemma eventuallyNonnegative_eval_norm_le {f : ℝ[X]} (hf : EventuallyPo
   have he := eval_norm_le_of_coeff_nonneg (hM (2 * M + 1) (by omega)) z
   rw [eval₂_pow, norm_pow, eval_pow] at he
   exact (Odd.pow_le_pow (show Odd (2 * M + 1) from ⟨M, rfl⟩)).mp he
-
-private lemma coeff_comp_scale (p : ℂ[X]) (u : ℂ) (i : ℕ) :
-    (p.comp (C u * X)).coeff i = p.coeff i * u ^ i := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [add_comp, coeff_add, hp, hq, add_mul]
-  | monomial n a =>
-      rw [monomial_comp, mul_pow, ← C_pow, ← mul_assoc, ← C_mul,
-        C_mul_X_pow_eq_monomial]
-      by_cases h : i = n
-      · simp [h]
-      · simp [coeff_monomial, Ne.symm h]
 
 private lemma eq_of_consecutive_powers_eq {R : Type*} [CommRing R] [IsDomain R]
     {a b : R} {m : ℕ} (hb : b ≠ 0) (h : a ^ m = b ^ m)
@@ -429,7 +382,7 @@ private lemma eventuallyNonnegative_phase {f : ℝ[X]} (hf : EventuallyPowCoeffN
     have hi := coeff_phase_of_eval_norm_eq (hM m hm) hzero hz hev
     rw [← pow_comp]
     ext i
-    rw [coeff_comp_scale]
+    rw [comp_C_mul_X_coeff]
     have hc : (p ^ m).coeff i = ((f ^ m).coeff i : ℂ) := by
       simp only [p, ← Polynomial.map_pow, coeff_map, Complex.ofRealHom_eq_coe]
     rw [hc]
@@ -445,7 +398,7 @@ private lemma eventuallyNonnegative_phase {f : ℝ[X]} (hf : EventuallyPowCoeffN
     eq_of_consecutive_powers_eq hp0 (hpow M le_rfl) (hpow (M + 1) (Nat.le_succ M))
   intro i hi
   have hc := congrArg (fun q : ℂ[X] => q.coeff i) hp
-  rw [coeff_comp_scale] at hc
+  rw [comp_C_mul_X_coeff] at hc
   have hci : p.coeff i ≠ 0 := by
     simpa only [p, coeff_map, Complex.ofRealHom_eq_coe, ne_eq, Complex.ofReal_eq_zero] using hi
   exact (mul_eq_left₀ hci).mp hc
@@ -526,24 +479,15 @@ private lemma exists_indecomposable_expand (f : ℝ[X]) (h0 : f.coeff 0 ≠ 0)
         refine ⟨q * l, g, Nat.mul_pos hq0 hl, ?_, hg0, hgi⟩
         rw [hfh, hlg, comp_assoc, X_pow_comp, ← pow_mul]
 
-private lemma exists_monomial_factor (f : ℝ[X]) (hf : f ≠ 0) :
-    ∃ k : ℕ, ∃ g : ℝ[X], f = X ^ k * g ∧ g.coeff 0 ≠ 0 := by
-  have hdvd : X ^ f.natTrailingDegree ∣ f :=
-    X_pow_dvd_iff.mpr fun i hi => coeff_eq_zero_of_lt_natTrailingDegree hi
-  obtain ⟨g, hg⟩ := hdvd
-  refine ⟨f.natTrailingDegree, g, hg, ?_⟩
-  have hc : f.coeff f.natTrailingDegree = g.coeff 0 := by
-    nth_rw 1 [hg]
-    simpa only [zero_add] using coeff_X_pow_mul g f.natTrailingDegree 0
-  rw [← hc]
-  exact coeff_natTrailingDegree_ne_zero.mpr hf
-
 private lemma eventuallyNonnegative_classification_forward {f : ℝ[X]}
     (hf : EventuallyPowCoeffNonneg f) (hf0 : f ≠ 0) :
     (∃ (k : ℕ) (a : ℝ), 0 < a ∧ f = C a * X ^ k) ∨
       ∃ (k l : ℕ) (g : ℝ[X]), 0 < l ∧ f = X ^ k * g.comp (X ^ l) ∧
         StronglyPositiveOnCircles g ∧ PositiveCoeffCover g := by
-  obtain ⟨k, h, hfh, hh0⟩ := exists_monomial_factor f hf0
+  let k := f.rootMultiplicity 0
+  obtain ⟨h, hfh, hh0⟩ : ∃ h : ℝ[X], f = X ^ k * h ∧ h.coeff 0 ≠ 0 := by
+    simpa only [map_zero, sub_zero, X_dvd_iff] using
+      exists_eq_pow_rootMultiplicity_mul_and_not_dvd f hf0 0
   have hhe : EventuallyPowCoeffNonneg h :=
     (eventuallyNonnegative_X_pow_mul_iff k h).mp (hfh ▸ hf)
   have hhpos : 0 < h.coeff 0 :=
@@ -580,22 +524,16 @@ public lemma stronglyPositiveOnCircles_C_add_C_mul_X {a b : ℝ} (ha : 0 < a) (h
   intro z hz
   simp only [eval₂_add, eval₂_C, eval₂_mul, eval₂_X, Complex.ofRealHom_eq_coe,
     eval_add, eval_C, eval_mul, eval_X]
-  have hle : ‖(a : ℂ) + (b : ℂ) * z‖ ≤ a + b * ‖z‖ := by
-    calc
-      ‖(a : ℂ) + (b : ℂ) * z‖ ≤ ‖(a : ℂ)‖ + ‖(b : ℂ) * z‖ := norm_add_le _ _
-      _ = a + b * ‖z‖ := by rw [norm_mul, Complex.norm_of_nonneg ha.le, Complex.norm_of_nonneg hb.le]
-  apply lt_of_le_of_ne hle
-  intro he
-  have hn : ‖(b : ℂ) * z‖ ≤ b * ‖z‖ := by
-    rw [norm_mul, Complex.norm_of_nonneg hb.le]
-  have hr := norm_add_positive_real_eq ha hn he
-  have hzre : z.re = ‖z‖ := by
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hr
-    exact mul_left_cancel₀ hb.ne' hr
-  have hzreal := complex_eq_of_re_eq_norm hzre
-  rcases hz with hi | hr
-  · exact hi (by rw [hzreal]; rfl)
-  · exact not_lt_of_ge (hzre ▸ norm_nonneg z) hr
+  suffices ¬ SameRay ℝ (a : ℂ) ((b : ℂ) * z) by
+    simpa only [norm_mul, Complex.norm_of_nonneg ha.le, Complex.norm_of_nonneg hb.le] using
+      norm_add_lt_of_not_sameRay this
+  intro h
+  obtain ⟨r, hr, he⟩ := h.exists_nonneg_left (Complex.ofReal_ne_zero.mpr ha.ne')
+  rw [Complex.real_smul, ← Complex.ofReal_mul, Complex.ext_iff, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.re_ofReal_mul, Complex.im_ofReal_mul] at he
+  rcases hz with hi | hneg
+  · exact mul_ne_zero hb.ne' hi he.2.symm
+  · exact (mul_neg_of_pos_of_neg hb hneg).not_ge (he.1 ▸ mul_nonneg hr ha.le)
 
 /-- A linear polynomial with positive constant and linear coefficients
 has a positive coefficient cover. -/
