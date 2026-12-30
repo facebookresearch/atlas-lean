@@ -19,4 +19,6 @@
 - [Inverse capacitance of two shrinking holes in a grounded disk](capacitance-of-two-shrinking-holes-in-a-disk.md)
 - [Harmonic measure](is-harmonic-measure.md)
 - [Sharp deviation of exterior-disk harmonic measure from uniform measure](sharp-deviation-of-exterior-disk-harmonic-measure.md)
+- [For $0<q<1$, the kernel $\frac{1-q^2}{1-2q\cos t+q^2}$ exceeds $1$ exactly when $\cos t>q$, and its normalized integral over $|t|<\arccos q$ is $1-\arccos q/\pi$](arc-integral-of-the-exterior-poisson-kernel.md)
+- [For a continuous real density of mean zero on a circle, the set where it is positive has the largest signed mass, and no continuous test function bounded by one attains the integral of its absolute value when it changes sign and its zero set has empty interior](attainment-of-signed-mass-suprema-for-a-zero-mean-continuous-density.md)
 - [Marked domains from arclength harmonic measure](marked-domains-from-arclength-harmonic-measure.md)

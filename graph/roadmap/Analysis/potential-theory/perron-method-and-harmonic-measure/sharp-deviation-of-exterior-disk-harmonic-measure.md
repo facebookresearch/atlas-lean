@@ -20,20 +20,19 @@ The second supremum is not attained at any finite $r>a$. Thus the worst error ov
 
 ## Proof depends on
 
-- [Harmonic functions composed with holomorphic maps are harmonic](../comp-analytic-at.md)
-- [Poisson Kernel eq of mem sphere](../poisson-integral-formula-on-a-disc/poisson-kernel-eq-of-mem-sphere.md)
-- [The Poisson kernel has average one](../poisson-integral-formula-on-a-disc/circle-average-poisson-kernel.md)
-- [Weak maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
-- [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
+- [The bounded exterior-disc Dirichlet solution tends to the boundary mean](../harmonic-functions-in-the-plane/bounded-exterior-disk-solution-and-its-value-at-infinity.md), for the bounded exterior Dirichlet formula and uniqueness.
+- [Finite measures are determined by integrals of bounded continuous functions](../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md), for identifying $\omega_z$ with a measure with continuous density against $m$.
+- [For $0<q<1$, the kernel $\frac{1-q^2}{1-2q\cos t+q^2}$ exceeds $1$ exactly when $\cos t>q$, and its normalized integral over $|t|<\arccos q$ is $1-\arccos q/\pi$](arc-integral-of-the-exterior-poisson-kernel.md), for the sign of the density minus one and the mass of the arc.
+- [Total variation of a measure given by an integrable density](../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/density-variation.md), for the total variation $\int|f|\,dm$ of the signed measure $f\,dm$.
+- [The total variation distance is twice the supremum over events](../../../MeasureTheory/signed-vector-measures/vectors-of-signed-measures/two-mul-i-sup-e-norm-sub-eq-etv-dist.md), for the Borel supremum.
+- [Exact variation norm of signed integration](../../../MeasureTheory/integration/compact-riesz-representations/norm-signed-integral-dual-eq-total-varia.md), for the supremum over continuous tests bounded by one.
+- [For a continuous real density of mean zero on a circle, the set where it is positive has the largest signed mass, and no continuous test function bounded by one attains the integral of its absolute value when it changes sign and its zero set has empty interior](attainment-of-signed-mass-suprema-for-a-zero-mean-continuous-density.md), for attainment by the arc and non-attainment by continuous tests.
+- [Inverting sine on its increasing half-period](../../special-functions/elementary-transcendental-functions/principal-real-arcsine/inverting-sine-on-its-increasing-half-period.md), for $\arcsin$.
+- $\arccos x=\pi/2-\arcsin x$, and $\arcsin$ has derivative $1$ at $0$ (Mathlib, `Real.arccos_eq_pi_div_two_sub_arcsin`, `Real.hasDerivAt_arcsin`).
 
 ## Expansion
 
-A good expansion links:
-
-- A page stating that the bounded exterior harmonic extension of continuous data on $|w|=a$ is given at $z=re^{i\theta}$ by the exterior Poisson integral with density $P_q(\phi-\theta)=\frac{1-q^2}{1-2q\cos(\phi-\theta)+q^2}$, $q=a/r$, against uniform measure.
-- A page stating that a bounded function continuous on $|w|\ge a$, harmonic on $|w|>a$ and zero on $|w|=a$ vanishes identically.
-- A page stating that $\frac1{2\pi}\int_{-\beta}^{\beta}P_q(t)\,dt=1-\beta/\pi$ for $\beta=\arccos q$.
-- A page stating that, for a continuous real $f$ with $\int f\,dm=0$ on a circle with uniform measure $m$, $\sup_E\left|\int_E f\,dm\right|=\int f^+\,dm$ over Borel sets $E$, and the supremum of $\left|\int gf\,dm\right|$ over continuous real $g$ with $\|g\|_\infty\le1$ is $\int|f|\,dm$, attained by no such $g$ if $f$ takes both signs and its zero set has empty interior.
+- Settle the two lemma pages linked under `## Proof depends on` after the exterior Dirichlet page; they are own results whose derivations are given with the change that adds them.
 
 ## Sources
 
