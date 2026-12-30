@@ -1824,13 +1824,6 @@ private theorem not_feasible_noInstance :
 private def fixInstance (i : MonotoneThreeSat.MonotoneThreeSatInstance) :
     MonotoneThreeSat.MonotoneThreeSatInstance := if wfb i then i else noInstance
 
-private theorem wellFormed_fixInstance (i : MonotoneThreeSat.MonotoneThreeSatInstance) :
-    MonotoneThreeSat.WellFormed (fixInstance i) := by
-  unfold fixInstance
-  split
-  · exact (wfb_iff i).1 (by assumption)
-  · exact wellFormed_noInstance
-
 -- Decode a MONOTONE 3-SAT instance and build the schedule; a bit string that does not decode
 -- goes to the schedule of `x ∧ ¬x`.
 private def reduceVS (x : List Bool) : List Bool :=

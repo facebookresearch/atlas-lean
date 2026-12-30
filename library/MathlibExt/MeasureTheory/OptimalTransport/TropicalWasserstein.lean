@@ -688,9 +688,6 @@ private def IsCellRep (y : TropicalTorus m) (S : Fin n → Finset (Fin m)) (x : 
   TropicalTorus.mk (M.mulVec x) = y ∧
     ∀ j, ∀ i ∈ S j, M.entry i j + ((x j : ℝ) : WithBot ℝ) = ((M.mulVec x i : ℝ) : WithBot ℝ)
 
-private theorem fibreCell_eq (y : TropicalTorus m) (S : Fin n → Finset (Fin m)) :
-    M.fibreCell y S = TropicalTorus.mk '' {x | M.IsCellRep y S x} := rfl
-
 private theorem entry_add_eq_coe_iff {i : Fin m} {j : Fin n} {u v : ℝ} :
     M.entry i j + ((u : ℝ) : WithBot ℝ) = ((v : ℝ) : WithBot ℝ) ↔
       ∃ a : ℝ, M.entry i j = a ∧ a + u = v := by

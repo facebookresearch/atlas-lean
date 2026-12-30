@@ -1384,13 +1384,6 @@ private theorem tuple_sum (hl : 0 < ℓ) (q : Mono n ℓ) (hk : k.val ≤ r)
     simp [hh]
   · simp [hq (by omega)]
 
-private theorem child_tuple (hl : 0 < ℓ) (q : Mono n ℓ) (hk : k.val ≤ r)
-    (hq : k.val = r → q = constantMonomial n ℓ) :
-    child k (tuple (r := r) hl j k q) = q := by
-  by_cases h : k.val < r
-  · simp [child, tuple, h]
-  · simp [child, h, hq (by omega)]
-
 private theorem weight_form (hl : 0 < ℓ) (t : Fin r → Mono n ℓ)
     (ht : weight j k d a t ≠ 0) : t = tuple hl j k (child k t) := by
   funext b

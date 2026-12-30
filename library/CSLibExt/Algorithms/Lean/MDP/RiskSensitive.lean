@@ -99,18 +99,6 @@ private lemma ce_const {β : ℝ} {p : ι → ℝ} (hβ : β ≠ 0) (h1 : ∑ i,
   rw [← Finset.sum_mul, h1, one_mul, Real.log_exp]
   field_simp
 
--- The certainty equivalent of values that equal `m` wherever the weight is nonzero is `m`.
-private lemma ce_eq_of_support {β : ℝ} {p c : ι → ℝ} (hβ : β ≠ 0) (h1 : ∑ i, p i = 1) {m : ℝ}
-    (hc : ∀ i, p i ≠ 0 → c i = m) : ce β p c = m := by
-  have e : ∑ i, p i * Real.exp (β * c i) = ∑ i, p i * Real.exp (β * m) :=
-    sum_congr rfl fun i _ => by
-      by_cases hi : p i = 0
-      · rw [hi, zero_mul, zero_mul]
-      · rw [hc i hi]
-  have := ce_const hβ h1 m
-  unfold ce at this ⊢
-  rw [e, this]
-
 -- The certainty equivalent is at most every upper bound of the values.
 private lemma ce_le {β : ℝ} {p c : ι → ℝ} (hβ : β ≠ 0) (hp : ∀ i, 0 ≤ p i)
     (h1 : ∑ i, p i = 1) {m : ℝ} (hc : ∀ i, c i ≤ m) : ce β p c ≤ m :=
