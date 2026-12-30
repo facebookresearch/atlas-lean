@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Int.Interval
 import MathlibExt.Topology.MetricSpace.GromovHyperbolicTriangles
 
@@ -113,14 +114,13 @@ private lemma rho_comm (x y : Ball) : ρ x y = ρ y x := by
 
 private lemma gap_re (x y : Ball) : 1 - ‖x.val‖ * ‖y.val‖ ≤ (gap x y).re := by
   simp only [gap, Complex.sub_re, Complex.one_re]
-  exact sub_le_sub_left ((le_abs_self _).trans ((Complex.abs_re_le_norm _).trans
-    (norm_inner_le_norm _ _))) _
+  exact sub_le_sub_left ((Complex.re_le_norm _).trans (norm_inner_le_norm _ _)) _
 
 private lemma gap_bounds (x y : Ball) :
     height x * height y ≤ ‖gap x y‖ ∧ height x ^ 2 ≤ 2 * ‖gap x y‖ ∧ ρ x y ≤ 2 := by
   have ha := x.property
   have hb := y.property
-  have h := (gap_re x y).trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))
+  have h := (gap_re x y).trans (Complex.re_le_norm _)
   have h' : ‖x.val‖ * ‖y.val‖ ≤ ‖x.val‖ := mul_le_of_le_one_right (norm_nonneg _) hb.le
   refine ⟨?_, ?_, ?_⟩
   · refine le_trans ?_ h
@@ -139,7 +139,7 @@ private lemma rho_nonneg (x y : Ball) : 0 ≤ ρ x y := Real.sqrt_nonneg _
 private lemma chord_le (x y : Ball) : ‖x.val - y.val‖ ≤ Real.sqrt 2 * ρ x y := by
   apply le_of_sq_le_sq _ (mul_nonneg (Real.sqrt_nonneg _) (rho_nonneg x y))
   rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), rho_sq, norm_sub_sq (𝕜 := ℂ)]
-  have h := (le_abs_self _).trans (Complex.abs_re_le_norm (gap x y))
+  have h := Complex.re_le_norm (gap x y)
   simp only [gap, Complex.sub_re, Complex.one_re] at h ⊢
   change ‖x.val‖ ^ 2 - 2 * (inner ℂ x.val y.val).re + ‖y.val‖ ^ 2 ≤ _
   linarith [unit_sq x, unit_sq y]
@@ -219,7 +219,7 @@ private def coord (j : ℕ) (r : ℝ) (z : Ball) : Coord :=
 private lemma denom {j : ℕ} {z : Ball} (hz : chart j z) :
     1 ≤ ‖1 + first j z‖ ∧ ‖1 + first j z‖ ≤ 2 := by
   constructor
-  · refine le_trans ?_ ((le_abs_self _).trans (Complex.abs_re_le_norm _))
+  · refine le_trans ?_ (Complex.re_le_norm _)
     simpa [chart] using hz
   · have h := unit_sq z
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two] at h
@@ -296,20 +296,16 @@ private lemma coord_near {j : ℕ} {x y : Ball} {r : ℝ} (hr : 0 < r)
     have hg := (cayley hx hy).2
     rw [← rho_sq] at hg
     nlinarith [rho_nonneg x y]
-  have hs := ((le_abs_self _).trans (Complex.abs_re_le_norm _)).trans hb
+  have hs := (Complex.re_le_norm _).trans hb
   rw [he] at hs
   have ht := (Complex.abs_im_le_norm _).trans hb
   rw [hi, abs_mul, abs_of_nonneg (sq_nonneg r)] at ht
   have hsum : (p.x - q.x) ^ 2 + (p.y - q.y) ^ 2 ≤ 1 / 5000 := by
     apply le_of_mul_le_mul_right _ (sq_pos_of_pos hr)
     linarith [(excess_bounds j x hx).1, (excess_bounds j y hy).1]
-  refine ⟨?_, ?_, le_of_mul_le_mul_right (by linarith [sq_nonneg r]) (sq_pos_of_pos hr)⟩
-  · apply le_of_sq_le_sq _ (by norm_num)
-    rw [sq_abs]
-    nlinarith [sq_nonneg (p.y - q.y)]
-  · apply le_of_sq_le_sq _ (by norm_num)
-    rw [sq_abs]
-    nlinarith [sq_nonneg (p.x - q.x)]
+  exact ⟨abs_le_of_sq_le_sq (by nlinarith [sq_nonneg (p.y - q.y)]) (by norm_num),
+    abs_le_of_sq_le_sq (by nlinarith [sq_nonneg (p.x - q.x)]) (by norm_num),
+    le_of_mul_le_mul_right (by linarith [sq_nonneg r]) (sq_pos_of_pos hr)⟩
 
 private lemma coord_far {j : ℕ} {x y : Ball} {r : ℝ} (hr : 0 < r)
     (hx : chart j x) (hy : chart j y) (hx' : height x ≤ r) (hy' : height y ≤ r)
@@ -374,14 +370,10 @@ private lemma pick_offset (f : Center → ℤ) (c : Center) :
   let I := Icc (0 : ℤ) 49
   let bad (d : Center) := I.filter fun b => ¬ avoid b (f d) c d
   have h : #((neighbors c).biUnion bad) < #I := by
-    calc
-      _ ≤ ∑ d ∈ neighbors c, #(bad d) := card_biUnion_le
-      _ ≤ ∑ _d ∈ neighbors c, 1 := sum_le_sum fun d _ => one_bad (f d) c d
-      _ < #I := by
-        simp only [sum_const, smul_eq_mul, mul_one, neighbors, card_product, Int.card_Icc, I]
-        rw [show c.1 + 3 + 1 - (c.1 - 3) = 7 by ring,
-          show c.2 + 3 + 1 - (c.2 - 3) = 7 by ring]
-        decide
+    refine (card_biUnion_le_card_mul _ _ 1 fun d _ => one_bad (f d) c d).trans_lt ?_
+    simp only [mul_one, neighbors, card_product, Int.card_Icc, I]
+    rw [show c.1 + 3 + 1 - (c.1 - 3) = 7 by ring, show c.2 + 3 + 1 - (c.2 - 3) = 7 by ring]
+    decide
   obtain ⟨b, hb, hb'⟩ := exists_mem_notMem_of_card_lt_card h
   refine ⟨b, fun d hd => ?_⟩
   by_contra hbad
@@ -422,24 +414,16 @@ private def misses (t : ℝ) (k : Color) := ¬∃ i, aligned k i ∧ |t - i| ≤
 
 private lemma horizontal_seam {t : ℝ} {k : Color} (h : misses t k) :
     ∃ i, aligned k i ∧ |t - (i + 2 : ℝ)| ≤ 1 / 4 := by
-  let j := ⌊(t - k.val) / 4⌋
-  let i := 4 * j + (k.val : ℤ)
-  have ha : aligned k i := by unfold aligned i; omega
-  have h₁ : (i : ℝ) ≤ t := by
-    unfold i
-    push_cast
-    linarith [show (j : ℝ) ≤ (t - k.val) / 4 from Int.floor_le _]
-  have h₂ : t < (i : ℝ) + 4 := by
-    unfold i
-    push_cast
-    linarith [show (t - k.val) / 4 < (j : ℝ) + 1 from Int.lt_floor_add_one _]
-  have hl : ¬ |t - (i : ℝ)| ≤ 7 / 4 := fun hi => h ⟨i, ha, hi⟩
-  have hr : ¬ |t - ((i + 4 : ℤ) : ℝ)| ≤ 7 / 4 :=
-    fun hi => h ⟨_, by unfold aligned i; omega, hi⟩
-  push_cast at hr
+  obtain ⟨j, ⟨h₁, h₂⟩, _⟩ :=
+    existsUnique_sub_zsmul_mem_Ico (by norm_num : (0 : ℝ) < 4) t (k.val : ℝ)
+  rw [zsmul_eq_mul] at h₁ h₂
+  have ha : aligned k (4 * j + k.val) := by unfold aligned; omega
+  have hl := not_le.mp fun hi => h ⟨_, ha, hi⟩
+  have hr := not_le.mp fun hi => h ⟨4 * j + k.val + 4, by unfold aligned; omega, hi⟩
+  push_cast at hl hr
   rw [abs_of_nonneg (by linarith)] at hl
   rw [abs_of_nonpos (by linarith)] at hr
-  exact ⟨i, ha, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+  exact ⟨_, ha, abs_le.mpr (by push_cast; constructor <;> linarith)⟩
 
 open scoped Classical in
 private lemma misses_card (t : ℝ) : #{k | misses t k} ≤ 1 := by
@@ -467,9 +451,11 @@ private lemma twist_bound {a b x y A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ A)
 private def onSeam (p : Coord) (k : Color) :=
   ∃ c l, fits k p c ∧ |shear c p - seam (off c) l| ≤ 1
 
-private lemma centers_close {t : ℝ} {i j : ℤ}
-    (hi : |t - i| ≤ 7 / 4) (hj : |t - j| ≤ 7 / 4) : j ∈ Icc (i - 3) (i + 3) := by
-  rw [abs_le] at hi hj
+/-- If reals `x`, `y` satisfy `|x - y| ≤ 1 / 50`, and integers `i`, `j` satisfy
+`|x - i| ≤ 7 / 4` and `|y - j| ≤ 7 / 4`, then `i - 3 ≤ j ≤ i + 3`. -/
+private lemma centers_close {x y : ℝ} {i j : ℤ} (hd : |x - y| ≤ 1 / 50)
+    (hi : |x - i| ≤ 7 / 4) (hj : |y - j| ≤ 7 / 4) : j ∈ Icc (i - 3) (i + 3) := by
+  rw [abs_le] at hd hi hj
   have h : i - 4 < j ∧ j < i + 4 := by
     exact_mod_cast (show (i : ℝ) - 4 < j ∧ (j : ℝ) < i + 4 from ⟨by linarith, by linarith⟩)
   rw [mem_Icc]
@@ -480,8 +466,8 @@ private lemma seams_differ {k l : Color} {p : Coord} (hk : onSeam p k) (hl : onS
   intro hlt
   obtain ⟨c, i, ⟨hc, _, hx, hy⟩, hi⟩ := hk
   obtain ⟨d, m, ⟨hd, _, hx', hy'⟩, hm⟩ := hl
-  have hx₀ := centers_close hx hx'
-  have hy₀ := centers_close hy hy'
+  have hx₀ := centers_close (by norm_num) hx hx'
+  have hy₀ := centers_close (by norm_num) hy hy'
   have hr : rank d < rank c := by
     unfold aligned at hc hd
     simpa only [rank, hd, hc, Int.toNat_natCast] using (show l.val < k.val from hlt)
@@ -516,29 +502,17 @@ private lemma coverage (p : Coord) : ∃ k b, inside k p b := by
   obtain ⟨⟨⟨x, hx, hx'⟩, y, hy, hy'⟩, h⟩ := hk
   let c : Center := (x, y)
   have hc : fits k p c := ⟨hx, hy, hx', hy'⟩
-  let t := (shear c p - 100 * off c) / 5000
-  let i := ⌊t⌋
-  have hs₀ : seam (off c) i ≤ shear c p := by
-    have := Int.floor_le t
-    unfold seam i
-    unfold t at *
-    linarith
-  have hs₁ : shear c p ≤ seam (off c) (i + 1) := by
-    have := Int.lt_floor_add_one t
-    unfold seam i
-    push_cast
-    unfold t at *
-    linarith
+  obtain ⟨i, ⟨hs₀, hs₁⟩, _⟩ :=
+    existsUnique_sub_zsmul_mem_Ico (by norm_num : (0 : ℝ) < 5000) (shear c p) (100 * off c)
+  rw [zsmul_eq_mul] at hs₀ hs₁
   have hn (l : ℤ) : ¬ |shear c p - seam (off c) l| ≤ 1 := fun he => h ⟨c, l, hc, he⟩
   have hu := hn i
   have hw := hn (i + 1)
-  rw [abs_of_nonneg (sub_nonneg.mpr hs₀)] at hu
-  rw [abs_of_nonpos (sub_nonpos.mpr hs₁)] at hw
-  have hd : seam (off c) (i + 1) = seam (off c) i + 5000 := by
-    unfold seam
-    push_cast
-    ring
-  refine ⟨k, (c, i), hc, ?_, ?_⟩ <;> dsimp only <;> linarith
+  unfold seam at hu hw
+  push_cast at hw
+  rw [abs_of_nonneg (by linarith)] at hu
+  rw [abs_of_nonpos (by linarith)] at hw
+  refine ⟨k, (c, i), hc, ?_, ?_⟩ <;> dsimp only [seam] <;> linarith
 
 -- § Diameter and separation
 
@@ -567,10 +541,7 @@ private lemma box_unique {k : Color} {p q : Coord} {b b' : Box} (hp : inside k p
   obtain ⟨⟨ha', hb', h₃, h₄⟩, hq₁, hq₂⟩ := hq
   have same {x y : ℝ} {i j : ℤ} (hi : aligned k i) (hj : aligned k j)
       (h : |x - i| ≤ 7 / 4) (h' : |y - j| ≤ 7 / 4) (hd : |x - y| ≤ 1 / 50) : i = j := by
-    rw [abs_le] at h h' hd
-    have hu : i < j + 4 ∧ j < i + 4 := by
-      exact_mod_cast (show (i : ℝ) < j + (4 : ℝ) ∧ (j : ℝ) < i + (4 : ℝ) from
-        ⟨by linarith, by linarith⟩)
+    have hu := mem_Icc.mp (centers_close hd h h')
     unfold aligned at hi hj
     omega
   have hc : b.1 = b'.1 := Prod.ext (same ha ha' h₁ h₃ hx) (same hb hb' h₂ h₄ hy)
@@ -805,10 +776,7 @@ private lemma hyper (x y z w : Stem k) :
     min (gromovProduct w.pt x.pt y.pt) (gromovProduct w.pt y.pt z.pt) ≤
       gromovProduct w.pt x.pt z.pt := by
   let o : Stem k := ⟨w.v, 0, le_rfl, Nat.cast_nonneg _⟩
-  have root_dist (a : Stem k) : dist o a = a.h := by
-    change 0 + a.h - 2 * min (min 0 a.h) (#(shared k o.v a.v) : ℝ) = a.h
-    rw [min_eq_left a.hn, min_eq_left (Nat.cast_nonneg _)]
-    ring
+  have root_dist (a : Stem k) : dist o a = a.h := by simp [dist, fork, o, a.hn]
   have root_product (a b : Stem k) : Metric.gromovProduct o a b = fork a b := by
     rw [Metric.gromovProduct_eq, root_dist, root_dist]
     change (a.h + b.h - (a.h + b.h - 2 * fork a b)) / 2 = _
@@ -844,9 +812,7 @@ private lemma same_dist {x : Stem k} {s t : ℝ}
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hx : s ≤ x.h) (hy : t ≤ x.h) :
     dist (down x s).pt (down x t).pt = |s - t| := by
   rw [down_dist hs ht hx hy, fork_self, min_eq_left ((min_le_left _ _).trans hx)]
-  rcases le_total s t with h | h
-  · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]; ring
-  · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]; ring
+  linarith [max_sub_min_eq_abs' s t, min_add_max s t]
 
 private lemma segment (x y : Stem k) :
     ∃ γ : ℝ → Tree k, γ 0 = x.pt ∧ γ (dist x.pt y.pt) = y.pt ∧
@@ -890,18 +856,10 @@ private lemma segment (x y : Stem k) :
       congr 1
       ring
 
-private lemma tree (k : Color) : IsMetricTree (Tree k) := by
-  constructor
-  · intro x y
-    obtain ⟨x, rfl⟩ := SeparationQuotient.surjective_mk x
-    obtain ⟨y, rfl⟩ := SeparationQuotient.surjective_mk y
-    exact segment x y
-  · intro x y z w
-    obtain ⟨x, rfl⟩ := SeparationQuotient.surjective_mk x
-    obtain ⟨y, rfl⟩ := SeparationQuotient.surjective_mk y
-    obtain ⟨z, rfl⟩ := SeparationQuotient.surjective_mk z
-    obtain ⟨w, rfl⟩ := SeparationQuotient.surjective_mk w
-    exact hyper x y z w
+private lemma tree (k : Color) : IsMetricTree (Tree k) :=
+  ⟨SeparationQuotient.surjective_mk.forall₂.mpr segment,
+    SeparationQuotient.surjective_mk.forall₂.mpr fun x y =>
+      SeparationQuotient.surjective_mk.forall₂.mpr fun z w => hyper x y z w⟩
 
 private def tip (k : Color) (x : Vertex) : Stem k :=
   ⟨x, #(shared k x x), Nat.cast_nonneg _, le_rfl⟩
@@ -1022,13 +980,8 @@ private lemma dist_lower {h : ℕ} {x y : Vertex} (hx : ∀ j < x.2, height x.1 
 private def unitLen : ℝ := Real.log 100000000
 
 private lemma unitLen_ge : 1 ≤ unitLen := by
-  have h := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
-  have h' := Real.log_le_log (by norm_num : (0 : ℝ) < 2 ^ 2)
-    (by norm_num : (2 : ℝ) ^ 2 ≤ 100000000)
-  rw [Real.log_pow] at h'
-  norm_num at h h'
-  unfold unitLen
-  linarith
+  rw [unitLen, Real.le_log_iff_exp_le (by norm_num)]
+  linarith [Real.exp_one_lt_three]
 
 private lemma unitLen_pos : 0 < unitLen := zero_lt_one.trans_le unitLen_ge
 
@@ -1046,22 +999,12 @@ private lemma depth_lower (t : ℝ) :
     -Real.log t < ((depth t : ℝ) + 1) * unitLen :=
   (div_lt_iff₀ unitLen_pos).mp (Nat.lt_floor_add_one _)
 
-private lemma depth_zero {t : ℝ} (ht : 1 < t) : depth t = 0 :=
-  Nat.floor_eq_zero.mpr
-    ((div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.log_pos ht).le) unitLen_pos.le).trans_lt
-      zero_lt_one)
-
 private lemma scale_depth {t : ℝ} (ht : 0 < t) (j : ℕ) (hj : j < depth t) :
     t ≤ scale j / 100000000 := by
   rw [← scale_succ]
   apply (Real.log_le_log_iff ht (scale_pos _)).mp
   rw [log_scale]
-  have hle : ((j + 1 : ℕ) : ℝ) ≤ depth t := by exact_mod_cast hj
-  have hu : t ≤ 1 := by
-    by_contra! h
-    rw [depth_zero h] at hj
-    exact Nat.not_lt_zero _ hj
-  linarith [depth_upper ht hu, mul_le_mul_of_nonneg_right hle unitLen_pos.le]
+  linarith [(le_div_iff₀ unitLen_pos).mp ((Nat.le_floor_iff' j.succ_ne_zero).mp hj)]
 
 private lemma depth_scale_lt {t : ℝ} (ht : 0 < t) : scale (depth t + 1) < t := by
   apply (Real.log_lt_log_iff (scale_pos _) ht).mp
@@ -1125,13 +1068,11 @@ private lemma log_arcosh {u : ℝ} (hu : 1 ≤ u) :
     Real.log u ≤ Real.arcosh u ∧ Real.arcosh u ≤ Real.log u + 1 := by
   have hp : 0 < u := zero_lt_one.trans_le hu
   have hs : Real.sqrt (u ^ 2 - 1) ≤ u := Real.sqrt_le_iff.mpr ⟨hp.le, by linarith⟩
-  have he := Real.exp_arcosh hu
-  constructor
-  · exact (Real.log_le_iff_le_exp hp).mpr (by linarith [Real.sqrt_nonneg (u ^ 2 - 1)])
-  · have h := Real.log_le_log (Real.exp_pos (Real.arcosh u))
-      (by linarith : Real.exp (Real.arcosh u) ≤ 2 * u)
-    rw [Real.log_exp, Real.log_mul (by norm_num) hp.ne'] at h
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hn := Real.sqrt_nonneg (u ^ 2 - 1)
+  have h := Real.log_le_log (by linarith) (by linarith : u + Real.sqrt (u ^ 2 - 1) ≤ 2 * u)
+  rw [Real.log_mul (by norm_num) hp.ne'] at h
+  exact ⟨Real.log_le_log hp (by linarith), h.trans
+    (by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)])⟩
 
 private lemma joint_bounds (x y : Ball) :
     ‖gap x y‖ ≤ joint x y ^ 2 ∧ joint x y ^ 2 ≤ 2 * ‖gap x y‖ ∧ joint x y ≤ 2 := by
@@ -1153,10 +1094,12 @@ private lemma depth_bound {t : ℝ} (ht : 0 < t) (hu : t ≤ 2) :
     (depth t : ℝ) * unitLen ≤ -Real.log t + 1 := by
   rcases le_or_gt t 1 with h | h
   · linarith [depth_upper ht h]
-  · rw [depth_zero h, Nat.cast_zero]
+  · rw [depth, Nat.floor_of_nonpos (div_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr (Real.log_pos h).le) unitLen_pos.le), Nat.cast_zero]
     linarith [Real.log_le_sub_one_of_pos ht]
 
 private lemma distance_estimate (x y : Ball) :
+    0 ≤ chDist x y ∧
     steps x y * unitLen ≤ chDist x y + 2 * unitLen + 1 ∧
     chDist x y ≤ steps x y * unitLen + 2 * unitLen + 3 := by
   have hx := height_pos x
@@ -1173,11 +1116,12 @@ private lemma distance_estimate (x y : Ball) :
   have hc : chDist x y = Real.arcosh (‖gap x y‖ / (height x * height y)) := by
     rw [chDist, Real.sqrt_mul (sub_nonneg.mpr (unit_sq x).le)]
     rfl
-  have ha := log_arcosh ((one_le_div ht).mpr hg)
+  have hr := (one_le_div ht).mpr hg
+  have ha := log_arcosh hr
   rw [Real.log_div hp.ne' ht.ne', Real.log_mul hx.ne' hy.ne', ← hc] at ha
   have hb := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
   unfold steps
-  constructor
+  refine ⟨hc ▸ Real.arcosh_nonneg hr, ?_, ?_⟩
   · linarith [depth_upper hx (height_le x), depth_upper hy (height_le y), depth_lower (joint x y)]
   · linarith [depth_lower (height x), depth_lower (height y), depth_bound hj h₃]
 
@@ -1185,7 +1129,7 @@ private lemma comparison (x y : Ball) :
     chDist x y / (10 * unitLen) - 20 ≤ dist (embedding x) (embedding y) ∧
     dist (embedding x) (embedding y) ≤ 10 * unitLen * chDist x y + 20 := by
   obtain ⟨h₁, h₂⟩ := steps_estimate x y
-  obtain ⟨h₃, h₄⟩ := distance_estimate x y
+  obtain ⟨hc, h₃, h₄⟩ := distance_estimate x y
   have hd : 0 ≤ dist (embedding x) (embedding y) := dist_nonneg
   have he := unitLen_ge
   have hp := unitLen_pos
@@ -1193,11 +1137,7 @@ private lemma comparison (x y : Ball) :
   · apply sub_le_iff_le_add.mpr
     apply (div_le_iff₀ (by positivity : 0 < 10 * unitLen)).mpr
     linarith [mul_le_mul_of_nonneg_right h₂ hp.le, mul_nonneg hd hp.le]
-  · have hc : 0 ≤ chDist x y := by
-      rw [chDist, Real.sqrt_mul (sub_nonneg.mpr (unit_sq x).le)]
-      exact Real.arcosh_nonneg ((one_le_div (mul_pos (height_pos x) (height_pos y))).mpr
-        (gap_bounds x y).1)
-    have hd' : dist (embedding x) (embedding y) ≤ chDist x y + 5 := by
+  · have hd' : dist (embedding x) (embedding y) ≤ chDist x y + 5 := by
       apply le_of_mul_le_mul_right _ hp
       linarith [mul_le_mul_of_nonneg_right h₁ hp.le, mul_le_mul_of_nonneg_left he hc]
     linarith [mul_le_mul_of_nonneg_right he hc]
