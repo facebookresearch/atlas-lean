@@ -21,7 +21,7 @@ Thus a leap is possible only at a power of $p$. The theorem does not say that a 
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
 - [Bivariate substitution and the mixed coefficients of a Hasse–Schmidt correction](bivariate-correction.md), for the binomial coefficient that does not vanish modulo $p$
 - [A weighted correction isolates a higher component modulo an ideal](weighted-correction.md)
-- [Clearing the early components without changing the final obstruction](clearing-early-components.md)
+- [Eliminating a block of early higher components at fixed final obstruction](eliminating-a-block-of-early-higher-components-at-fixed-final-obstruction.md)
 - [Right composition by a logarithmic sequence preserves the final obstruction](composition-preserves-top-obstruction.md)
 - [Integrating an early component with control of the final operator](extracting-a-first-component.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)

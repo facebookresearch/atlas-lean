@@ -47,7 +47,8 @@ For a polynomial presentation $R/I$, two questions arise at each length. Which i
 - [A sequence supported on the multiples of an integer is a spaced sequence](sequences-supported-on-multiples.md)
 - [A logarithmic integral spaced to start at a given index](spaced-logarithmic-corrections.md)
 - [Integrating an early component with control of the final operator](extracting-a-first-component.md)
-- [Clearing the early components without changing the final obstruction](clearing-early-components.md)
+- [A logarithmic correction of length floor N over j](a-logarithmic-correction-of-length-floor-n-over-j.md)
+- [Eliminating a block of early higher components at fixed final obstruction](eliminating-a-block-of-early-higher-components-at-fixed-final-obstruction.md)
 - [Leaps can occur only at powers of the characteristic](possible-leap-lengths.md)
 
 ## Related results
