@@ -68,49 +68,14 @@ private theorem step_integrable_Ici (z h b : ℝ) :
   rw [step_indicator_Ici]
   exact MeasureTheory.Integrable.indicator (MeasureTheory.integrable_const h) measurableSet_Ici
 
-private theorem step_cap_eq (z b : ℝ) :
-    Set.Iio z ∩ Set.Ioc 0 b = (if z ≤ b then Set.Ioo 0 z else Set.Ioc 0 b) := by
-  by_cases hzb : z ≤ b
-  · simp only [ite_eq_left hzb]
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ioc, Set.mem_Ioo]
-    constructor
-    · rintro ⟨htz, h0, -⟩
-      exact ⟨h0, htz⟩
-    · rintro ⟨h0, htz⟩
-      exact ⟨htz, h0, le_trans (le_of_lt htz) hzb⟩
-  · simp only [ite_eq_right hzb]
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ioc]
-    constructor
-    · rintro ⟨-, h⟩
-      exact h
-    · intro h
-      exact ⟨lt_of_le_of_lt h.2 (lt_of_not_ge hzb), h⟩
-
+open MeasureTheory Set in
 private theorem step_integral_Iio (z h b : ℝ) (hz : 0 ≤ z) (hb : 0 ≤ b) :
     MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b))
         (fun t : ℝ => if t < z then h else 0)
       = (if z ≤ b then z else b) * h := by
-  rw [step_indicator_Iio]
-  have h1 : MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b))
-        (Set.indicator (Set.Iio z) (fun _ : ℝ => h))
-      = MeasureTheory.integral
-        ((MeasureTheory.volume.restrict (Set.Ioc 0 b)).restrict (Set.Iio z))
-        (fun _ : ℝ => h) :=
-    MeasureTheory.integral_indicator measurableSet_Iio
-  rw [h1, MeasureTheory.Measure.restrict_restrict measurableSet_Iio, step_cap_eq z b]
-  by_cases hzb : z ≤ b
-  · simp only [ite_eq_left hzb]
-    have h2 : MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioo 0 z))
-        (fun _ : ℝ => h) = (MeasureTheory.volume.real (Set.Ioo 0 z)) • h :=
-      MeasureTheory.setIntegral_const h
-    rw [h2, Real.volume_real_Ioo_of_le hz, smul_eq_mul, sub_zero]
-  · simp only [ite_eq_right hzb]
-    have h2 : MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b))
-        (fun _ : ℝ => h) = (MeasureTheory.volume.real (Set.Ioc 0 b)) • h :=
-      MeasureTheory.setIntegral_const h
-    rw [h2, Real.volume_real_Ioc_of_le hb, smul_eq_mul, sub_zero]
+  rw [step_indicator_Iio, ← restrict_Ioo_eq_restrict_Ioc, setIntegral_indicator measurableSet_Iio,
+    Ioo_inter_Iio, setIntegral_const, Real.volume_real_Ioo_of_le (le_min hb hz), sub_zero,
+    smul_eq_mul, min_comm, min_def]
 
 private theorem step_integral_Ici (z h b : ℝ) (hz : 0 ≤ z) (hb : 0 ≤ b) :
     MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b))
