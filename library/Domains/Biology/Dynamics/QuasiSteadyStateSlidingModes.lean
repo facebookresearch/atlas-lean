@@ -280,74 +280,66 @@ private theorem smoothFast_eq_zero_set {n m : ℕ} (s : BinomialFastSystem n m)
     funext i
     simp only [smoothFast, Pi.zero_apply, hD, mul_zero, zero_div]
 
+/-- Equality of the two scores is the affine equation of the balance hyperplane. -/
+private theorem monomialScore_eq_iff {n m : ℕ} (s : BinomialFastSystem n m) (u : Fin n → ℝ) :
+    monomialScore s.c₁ s.α u = monomialScore s.c₂ s.β u ↔ u ∈ balanceHyperplane s := by
+  simp only [monomialScore, balanceHyperplane, Set.mem_ofPred_eq, normalComponent_eq]
+  constructor <;> intro h <;> linarith
+
 /-- The monomial balance set is the balance hyperplane. -/
 private theorem balanceSet_eq_hyperplane {n m : ℕ} (s : BinomialFastSystem n m)
     (hc₁ : 0 < s.c₁) (hc₂ : 0 < s.c₂) : balanceSet s = balanceHyperplane s := by
   ext u
-  simp only [balanceSet, balanceHyperplane, Set.mem_ofPred_eq]
-  rw [monomial_exp_eq, monomial_exp_eq, normalComponent_eq]
-  have eA : (0 : ℝ) < Real.exp (∑ i, (s.α i : ℝ) * u i) := Real.exp_pos _
-  have eB : (0 : ℝ) < Real.exp (∑ i, (s.β i : ℝ) * u i) := Real.exp_pos _
-  constructor
-  · intro h
-    have hlog := congrArg Real.log h
-    simp only [Real.log_mul (ne_of_gt hc₁) (ne_of_gt eA),
-      Real.log_mul (ne_of_gt hc₂) (ne_of_gt eB), Real.log_exp] at hlog
-    linarith
-  · intro h
-    have hAB : Real.log s.c₁ + (∑ i, (s.α i : ℝ) * u i)
-        = Real.log s.c₂ + (∑ i, (s.β i : ℝ) * u i) := by linarith
-    have hexp := congrArg Real.exp hAB
-    simp only [Real.exp_add, Real.exp_log hc₁, Real.exp_log hc₂] at hexp
-    exact hexp
+  rw [← monomialScore_eq_iff, ← Real.exp_eq_exp]
+  simp only [balanceSet, Set.mem_ofPred_eq, monomial_exp_eq, monomialScore, Real.exp_add,
+    Real.exp_log hc₁, Real.exp_log hc₂]
 
 /-- The maximum-tie tropical variety is the balance hyperplane. -/
 private theorem tropicalVariety_eq_hyperplane {n m : ℕ} (s : BinomialFastSystem n m) :
     tropicalVariety s = balanceHyperplane s := by
   ext u
-  simp only [tropicalVariety, balanceHyperplane, Set.mem_ofPred_eq]
+  rw [← monomialScore_eq_iff]
   constructor
-  · rintro ⟨h1, h2⟩
-    have hSS : monomialScore s.c₁ s.α u = monomialScore s.c₂ s.β u :=
-      h1.trans h2.symm
-    simp only [monomialScore] at hSS
-    rw [normalComponent_eq]
-    linarith
+  · rintro ⟨h₁, h₂⟩
+    exact h₁.trans h₂.symm
   · intro h
-    have hSS : monomialScore s.c₁ s.α u = monomialScore s.c₂ s.β u := by
-      simp only [monomialScore]
-      rw [normalComponent_eq] at h
-      linarith
-    rw [hSS]
-    simp
+    simp [tropicalVariety, h]
 
-/-- An interior convex combination of two numbers of opposite strict signs vanishes. -/
-private theorem exists_convex_combo_eq_zero {p q : ℝ} (hp : 0 < p) (hq : q < 0) :
-    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, (1 - θ) * p + θ * q = 0 := by
-  have hpos : 0 < p - q := by linarith
-  have hne : p - q ≠ 0 := ne_of_gt hpos
-  refine ⟨p / (p - q), ⟨div_pos hp hpos, (div_lt_one hpos).mpr (by linarith)⟩, ?_⟩
-  have hcancel : p / (p - q) * (p - q) = p := div_mul_cancel₀ _ hne
-  have hlin : (1 - p / (p - q)) * p + (p / (p - q)) * q
-      = p - (p / (p - q)) * (p - q) := by ring
-  rw [hlin, hcancel, sub_self]
+/-- Along a line in log coordinates the monomial derivative is its value times
+the pairing of its exponent with the direction. -/
+private theorem hasDerivAt_monomial_exp {n : ℕ} (c : ℝ) (α : Fin n → ℕ) (u v : Fin n → ℝ) :
+    HasDerivAt (fun t : ℝ => monomial c α (fun i => Real.exp (u i + t * v i)))
+      (monomial c α (fun i => Real.exp (u i)) * ∑ i, (α i : ℝ) * v i) 0 := by
+  have hline (i : Fin n) : HasDerivAt (fun t : ℝ => u i + t * v i) (v i) 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const (v i)).const_add (u i)
+  have h := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hline i).const_mul (α i : ℝ)
+  simpa only [monomial_exp_eq, zero_mul, add_zero, mul_assoc] using h.exp.const_mul c
 
-/-- The normal component is linear in its vector argument. -/
-private theorem normalComponent_convex {n m : ℕ} (s : BinomialFastSystem n m)
-    (a b : ℝ) (x y : Fin n → ℝ) :
-    normalComponent s (a • x + b • y)
-      = a * normalComponent s x + b * normalComponent s y := by
-  simp only [normalComponent, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add]
-  rw [Finset.sum_add_distrib]
-  congr 1
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
+/-- At balance the numerator vanishes, so the derivative of the normal velocity
+has no term involving the derivative of the positive denominator. -/
+private theorem hasDerivAt_normalVelocity {n m : ℕ} (s : BinomialFastSystem n m)
+    (hb : ∀ k, 0 < s.b k) (u : Fin n → ℝ) (hu : u ∈ balanceSet s) :
+    HasDerivAt (fun t : ℝ => normalComponent s
+      (smoothFast s (fun i => u i + t * normal s i)))
+      (monomial s.c₁ s.α (fun i => Real.exp (u i)) * normalComponent s (normal s) *
+        (denominator s u)⁻¹ * ∑ i, normal s i * (s.ν i * Real.exp (-u i))) 0 := by
+  have hbal : monomial s.c₁ s.α (fun i => Real.exp (u i)) =
+      monomial s.c₂ s.β (fun i => Real.exp (u i)) := hu
+  have hD := (hasDerivAt_monomial_exp s.c₁ s.α u (normal s)).sub
+    (hasDerivAt_monomial_exp s.c₂ s.β u (normal s))
+  rw [← hbal, ← mul_sub, ← normalComponent_eq] at hD
+  have hQ := HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
+    hasDerivAt_monomial_exp (s.b k) (s.γ k) u (normal s)
+  rw [Finset.mul_sum]
+  apply HasDerivAt.fun_sum
+  intro i _
+  have hE := (((hasDerivAt_id' (0 : ℝ)).mul_const (normal s i)).const_add (u i)).exp
+  have hP := (hQ.mul hE).inv (mul_ne_zero (denominator_pos s hb _).ne' (Real.exp_pos _).ne')
+  simp only [smoothFast, div_eq_mul_inv]
+  refine (((hD.const_mul (s.ν i)).mul hP).const_mul (normal s i)).congr_deriv ?_
+  simp only [Pi.sub_apply, Pi.inv_apply, Pi.mul_apply, zero_mul, add_zero, hbal, sub_self,
+    mul_zero, mul_inv, Real.exp_neg, denominator]
+  ring
 
 /-- With positive binomial coefficients, distinct numerator exponents, and positive
 denominator coefficients, strict normal attraction of the smooth fast system implies
@@ -358,365 +350,35 @@ private theorem normallyAttracting_imp_sliding {n m : ℕ} (s : BinomialFastSyst
     IsNormallyAttracting s → HasAttractingSliding s := by
   intro hNA u hu
   obtain ⟨rate, hrate, hderiv⟩ := hNA u hu
-  have hn : normal s ≠ 0 := normal_ne_zero_of_ne hαβ
-  have huB : u ∈ balanceSet s := by
-    rw [balanceSet_eq_hyperplane s hc₁ hc₂]
-    exact hu
-  have huT : u ∈ tropicalVariety s := by
-    rw [tropicalVariety_eq_hyperplane s]
-    exact hu
-  obtain ⟨hT1, hT2⟩ := huT
-  have hSS : monomialScore s.c₁ s.α u = monomialScore s.c₂ s.β u :=
-    hT1.trans hT2.symm
-  have hbal : monomial s.c₁ s.α (fun i => Real.exp (u i))
-      = monomial s.c₂ s.β (fun i => Real.exp (u i)) := huB
-  have hw : ∀ i, HasDerivAt (fun t : ℝ => u i + t * normal s i) (normal s i) 0 := by
-    intro i
-    have h := HasDerivAt.const_add (u i) ((hasDerivAt_id' (0 : ℝ)).mul_const (normal s i))
-    simpa using h
-  have hA₁ : HasDerivAt (fun t : ℝ => ∑ i, (s.α i : ℝ) * (u i + t * normal s i))
-      (∑ i, (s.α i : ℝ) * normal s i) 0 := by
-    have h := HasDerivAt.fun_sum (u := Finset.univ)
-      (fun i _ => HasDerivAt.const_mul ((s.α i : ℝ)) (hw i))
-    simpa using h
-  have hA₂ : HasDerivAt (fun t : ℝ => ∑ i, (s.β i : ℝ) * (u i + t * normal s i))
-      (∑ i, (s.β i : ℝ) * normal s i) 0 := by
-    have h := HasDerivAt.fun_sum (u := Finset.univ)
-      (fun i _ => HasDerivAt.const_mul ((s.β i : ℝ)) (hw i))
-    simpa using h
-  have hΓ : ∀ k, HasDerivAt
-      (fun t : ℝ => ∑ i, (s.γ k i : ℝ) * (u i + t * normal s i))
-      (∑ i, (s.γ k i : ℝ) * normal s i) 0 := by
-    intro k
-    have h := HasDerivAt.fun_sum (u := Finset.univ)
-      (fun i _ => HasDerivAt.const_mul ((s.γ k i : ℝ)) (hw i))
-    simpa using h
-  have rA₁ : (∑ i, (s.α i : ℝ) * (u i + 0 * normal s i))
-      = (∑ i, (s.α i : ℝ) * u i) := by simp
-  have rA₂ : (∑ i, (s.β i : ℝ) * (u i + 0 * normal s i))
-      = (∑ i, (s.β i : ℝ) * u i) := by simp
-  have rΓ : ∀ k, (∑ i, (s.γ k i : ℝ) * (u i + 0 * normal s i))
-      = (∑ i, (s.γ k i : ℝ) * u i) := fun k => by simp
-  have rw0 : ∀ i, u i + 0 * normal s i = u i := fun i => by simp
-  have hM₁ : HasDerivAt
-      (fun t : ℝ => s.c₁ * Real.exp (∑ i, (s.α i : ℝ) * (u i + t * normal s i)))
-      (s.c₁ * (Real.exp (∑ i, (s.α i : ℝ) * u i)
-        * (∑ i, (s.α i : ℝ) * normal s i))) 0 := by
-    have h := HasDerivAt.const_mul s.c₁ ((Real.hasDerivAt_exp _).comp (0 : ℝ) hA₁)
-    simpa [Function.comp_apply, rA₁] using h
-  have hM₂ : HasDerivAt
-      (fun t : ℝ => s.c₂ * Real.exp (∑ i, (s.β i : ℝ) * (u i + t * normal s i)))
-      (s.c₂ * (Real.exp (∑ i, (s.β i : ℝ) * u i)
-        * (∑ i, (s.β i : ℝ) * normal s i))) 0 := by
-    have h := HasDerivAt.const_mul s.c₂ ((Real.hasDerivAt_exp _).comp (0 : ℝ) hA₂)
-    simpa [Function.comp_apply, rA₂] using h
-  have hQ : HasDerivAt
-      (fun t : ℝ => ∑ k, s.b k
-        * Real.exp (∑ i, (s.γ k i : ℝ) * (u i + t * normal s i)))
-      (∑ k, s.b k * (Real.exp (∑ i, (s.γ k i : ℝ) * u i)
-        * (∑ i, (s.γ k i : ℝ) * normal s i))) 0 := by
-    have h := HasDerivAt.fun_sum (u := Finset.univ) (fun k _ =>
-      HasDerivAt.const_mul (s.b k) ((Real.hasDerivAt_exp _).comp (0 : ℝ) (hΓ k)))
-    simpa [Function.comp_apply, rΓ] using h
-  have hE : ∀ i, HasDerivAt (fun t : ℝ => Real.exp (u i + t * normal s i))
-      (Real.exp (u i) * normal s i) 0 := by
-    intro i
-    have h := (Real.hasDerivAt_exp _).comp (0 : ℝ) (hw i)
-    simpa [Function.comp_def, rw0] using h
-  have hP : ∀ i, HasDerivAt
-      (fun t : ℝ => (∑ k, s.b k
-          * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j)))
-        * Real.exp (u i + t * normal s i))
-      ((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-          * (∑ j, (s.γ k j : ℝ) * normal s j)))
-        * Real.exp (u i + 0 * normal s i)
-        + (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-          * (Real.exp (u i) * normal s i)) 0 :=
-    fun i => hQ.mul (hE i)
-  have hQ0unred : 0 < (∑ k, s.b k
-      * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j))) := by
-    have hQe : ∀ t, denominator s (fun i => u i + t * normal s i)
-        = (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j))) := by
-      intro t
-      rw [denominator]
-      apply Finset.sum_congr rfl
-      intro k _
-      exact monomial_exp_eq _ _ _
-    rw [← hQe 0]
-    exact denominator_pos s hb _
-  have hP0 : ∀ i, ((∑ k, s.b k
-        * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-      * Real.exp (u i + 0 * normal s i)) ≠ 0 := by
-    intro i
-    exact mul_ne_zero (ne_of_gt hQ0unred) (ne_of_gt (Real.exp_pos _))
-  have hH : ∀ i, HasDerivAt
-      (fun t : ℝ => ((∑ k, s.b k
-          * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j)))
-        * Real.exp (u i + t * normal s i))⁻¹)
-      (-((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-            * (∑ j, (s.γ k j : ℝ) * normal s j)))
-          * Real.exp (u i + 0 * normal s i)
-          + (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-            * (Real.exp (u i) * normal s i))
-        / ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-          * Real.exp (u i + 0 * normal s i)) ^ 2) 0 :=
-    fun i => (hP i).inv (hP0 i)
-  have hD : HasDerivAt
-      (fun t : ℝ => (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + t * normal s j)))
-        - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + t * normal s j))))
-      ((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-          * (∑ j, (s.α j : ℝ) * normal s j)))
-        - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-          * (∑ j, (s.β j : ℝ) * normal s j)))) 0 :=
-    hM₁.sub hM₂
-  have hT : ∀ i, HasDerivAt
-      (fun t : ℝ => (normal s i * s.ν i)
-        * (((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + t * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + t * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j)))
-            * Real.exp (u i + t * normal s i)))⁻¹))
-      ((normal s i * s.ν i)
-        * (((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-              * (∑ j, (s.α j : ℝ) * normal s j)))
-            - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-              * (∑ j, (s.β j : ℝ) * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-            * Real.exp (u i + 0 * normal s i)))⁻¹
-          + ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j))))
-            * (-((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-                  * (∑ j, (s.γ k j : ℝ) * normal s j)))
-                * Real.exp (u i + 0 * normal s i)
-                + (∑ k, s.b k
-                  * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                  * (Real.exp (u i) * normal s i))
-              / ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                * Real.exp (u i + 0 * normal s i)) ^ 2))) 0 :=
-    fun i => HasDerivAt.const_mul _ (hD.mul (hH i))
-  have hG : HasDerivAt
-      (fun t : ℝ => ∑ i, (normal s i * s.ν i)
-        * (((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + t * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + t * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j)))
-            * Real.exp (u i + t * normal s i)))⁻¹))
-      (∑ i, (normal s i * s.ν i)
-        * (((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-              * (∑ j, (s.α j : ℝ) * normal s j)))
-            - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-              * (∑ j, (s.β j : ℝ) * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-            * Real.exp (u i + 0 * normal s i)))⁻¹
-          + ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j))))
-            * (-((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-                  * (∑ j, (s.γ k j : ℝ) * normal s j)))
-                * Real.exp (u i + 0 * normal s i)
-                + (∑ k, s.b k
-                  * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                  * (Real.exp (u i) * normal s i))
-              / ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                * Real.exp (u i + 0 * normal s i)) ^ 2))) 0 :=
-    HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hT i)
-  have hM0 : (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-      = (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j))) := by
-    rw [rA₁, rA₂]
-    have e1 := (monomial_exp_eq s.c₁ s.α u).symm
-    have e2 := (monomial_exp_eq s.c₂ s.β u).symm
-    rw [e1, e2]
-    exact hbal
-  have hD0 : ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-      - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j)))) = 0 :=
-    sub_eq_zero.mpr hM0
-  have hMbal : (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * u j))
-      = (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j)) := by
-    have e1 := (monomial_exp_eq s.c₁ s.α u).symm
-    have e2 := (monomial_exp_eq s.c₂ s.β u).symm
-    rw [e2, e1]
-    exact hbal.symm
-  have hDprime : ((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-          * (∑ j, (s.α j : ℝ) * normal s j)))
-        - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-          * (∑ j, (s.β j : ℝ) * normal s j))))
-      = (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-        * ((∑ j, (s.α j : ℝ) * normal s j) - (∑ j, (s.β j : ℝ) * normal s j)) := by
-    have t1 : (s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-          * (∑ j, (s.α j : ℝ) * normal s j)))
-        = (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-          * (∑ j, (s.α j : ℝ) * normal s j) := by ring
-    have t2 : (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * u j))
-        * (∑ j, (s.β j : ℝ) * normal s j)
-        = (s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-          * (∑ j, (s.β j : ℝ) * normal s j) := by rw [hMbal]
-    have t2' : (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-          * (∑ j, (s.β j : ℝ) * normal s j)))
-        = (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * u j))
-          * (∑ j, (s.β j : ℝ) * normal s j) := by ring
-    rw [t1, t2', t2]
-    ring
-  have hM : 0 < s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j) :=
-    mul_pos hc₁ (Real.exp_pos _)
-  have hS : 0 < ((∑ j, (s.α j : ℝ) * normal s j)
-      - (∑ j, (s.β j : ℝ) * normal s j)) := by
-    have hSq : ((∑ j, (s.α j : ℝ) * normal s j)
-        - (∑ j, (s.β j : ℝ) * normal s j))
-        = ∑ i, (normal s i) ^ 2 := by
-      rw [← Finset.sum_sub_distrib]
+  have huB : u ∈ balanceSet s := (balanceSet_eq_hyperplane s hc₁ hc₂).symm ▸ hu
+  have hSS := (monomialScore_eq_iff s u).mpr hu
+  have hS : 0 < normalComponent s (normal s) := by
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp (normal_ne_zero_of_ne hαβ)
+    exact Finset.sum_pos' (fun j _ => mul_self_nonneg (normal s j))
+      ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩
+  rw [hderiv.unique (hasDerivAt_normalVelocity s hb u huB)] at hrate
+  have hC := mul_pos (mul_pos (monomial_pos_of_exp (α := s.α) (u := u) hc₁) hS)
+    (inv_pos.mpr (denominator_pos s hb u))
+  have hK := neg_of_mul_neg_right hrate hC.le
+  have hq : normalComponent s (tropicalBranch s true u) < 0 := by
+    have hNC : normalComponent s (tropicalBranch s true u) =
+        Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u) *
+          (∑ i, normal s i * (s.ν i * Real.exp (-u i))) := by
+      rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
-      simp only [normal]
+      simp only [tropicalBranch, ite_true, sub_eq_add_neg, Real.exp_add]
       ring
-    rw [hSq]
-    obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hn
-    rw [Pi.zero_apply] at hi₀
-    have hsq : (0 : ℝ) < (normal s i₀) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_pos.mpr hi₀
-    exact lt_of_lt_of_le hsq
-      (Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ i₀))
-  have hQ0 : 0 < (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)) := by
-    have hQe : (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j))
-        = denominator s u := by
-      rw [denominator]
-      apply Finset.sum_congr rfl
-      intro k _
-      exact (monomial_exp_eq _ _ _).symm
-    rw [hQe]
-    exact denominator_pos s hb u
-  have hPinv : ∀ i, (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j))
-        * Real.exp (u i))⁻¹)
-      = ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)))⁻¹
-        * Real.exp (-u i) := by
-    intro i
-    rw [mul_inv, ← Real.exp_neg]
-  have hR_eq : (∑ i, (normal s i * s.ν i)
-        * (((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-              * (∑ j, (s.α j : ℝ) * normal s j)))
-            - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-              * (∑ j, (s.β j : ℝ) * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-            * Real.exp (u i + 0 * normal s i)))⁻¹
-          + ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j))))
-            * (-((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-                  * (∑ j, (s.γ k j : ℝ) * normal s j)))
-                * Real.exp (u i + 0 * normal s i)
-                + (∑ k, s.b k
-                  * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                  * (Real.exp (u i) * normal s i))
-              / ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                * Real.exp (u i + 0 * normal s i)) ^ 2)))
-      = ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-          * ((∑ j, (s.α j : ℝ) * normal s j) - (∑ j, (s.β j : ℝ) * normal s j)))
-        * ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)))⁻¹
-        * (∑ i, normal s i * (s.ν i * Real.exp (-u i))) := by
-    rw [hD0]
-    simp only [zero_mul, add_zero]
-    rw [hDprime]
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [hPinv i]
-    ring
-  have hC : 0 < ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-      * ((∑ j, (s.α j : ℝ) * normal s j) - (∑ j, (s.β j : ℝ) * normal s j)))
-      * ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)))⁻¹ :=
-    mul_pos (mul_pos hM hS) (inv_pos.mpr hQ0)
-  have hmon1 : ∀ t, monomial s.c₁ s.α (fun j => Real.exp (u j + t * normal s j))
-      = s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + t * normal s j)) :=
-    fun t => monomial_exp_eq _ _ _
-  have hmon2 : ∀ t, monomial s.c₂ s.β (fun j => Real.exp (u j + t * normal s j))
-      = s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + t * normal s j)) :=
-    fun t => monomial_exp_eq _ _ _
-  have hdenom : ∀ t, denominator s (fun i => u i + t * normal s i)
-      = (∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + t * normal s j))) := by
-    intro t
-    rw [denominator]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact monomial_exp_eq _ _ _
-  have hGtrans : HasDerivAt
-      (fun t : ℝ => normalComponent s (smoothFast s (fun i => u i + t * normal s i)))
-      (∑ i, (normal s i * s.ν i)
-        * (((s.c₁ * (Real.exp (∑ j, (s.α j : ℝ) * u j)
-              * (∑ j, (s.α j : ℝ) * normal s j)))
-            - (s.c₂ * (Real.exp (∑ j, (s.β j : ℝ) * u j)
-              * (∑ j, (s.β j : ℝ) * normal s j))))
-          * (((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-            * Real.exp (u i + 0 * normal s i)))⁻¹
-          + ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * (u j + 0 * normal s j)))
-            - (s.c₂ * Real.exp (∑ j, (s.β j : ℝ) * (u j + 0 * normal s j))))
-            * (-((∑ k, s.b k * (Real.exp (∑ j, (s.γ k j : ℝ) * u j)
-                  * (∑ j, (s.γ k j : ℝ) * normal s j)))
-                * Real.exp (u i + 0 * normal s i)
-                + (∑ k, s.b k
-                  * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                  * (Real.exp (u i) * normal s i))
-              / ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * (u j + 0 * normal s j)))
-                * Real.exp (u i + 0 * normal s i)) ^ 2))) 0 :=
-    hG.congr_of_eventuallyEq (Filter.Eventually.of_forall (fun t => by
-      simp only [normalComponent, smoothFast]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hmon1 t, hmon2 t, hdenom t, div_eq_mul_inv]
-      ring))
-  have hrate_eq : rate = ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-      * ((∑ j, (s.α j : ℝ) * normal s j) - (∑ j, (s.β j : ℝ) * normal s j)))
-      * ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)))⁻¹
-      * (∑ i, normal s i * (s.ν i * Real.exp (-u i))) := by
-    have huniq := hderiv.unique hGtrans
-    rw [hR_eq] at huniq
-    exact huniq
-  have hCK : ((s.c₁ * Real.exp (∑ j, (s.α j : ℝ) * u j))
-      * ((∑ j, (s.α j : ℝ) * normal s j) - (∑ j, (s.β j : ℝ) * normal s j)))
-      * ((∑ k, s.b k * Real.exp (∑ j, (s.γ k j : ℝ) * u j)))⁻¹
-      * (∑ i, normal s i * (s.ν i * Real.exp (-u i))) < 0 := by
-    rw [← hrate_eq]
-    exact hrate
-  have hK : (∑ i, normal s i * (s.ν i * Real.exp (-u i))) < 0 := by
-    by_contra hcon
-    have hcon' : 0 ≤ (∑ i, normal s i * (s.ν i * Real.exp (-u i))) :=
-      le_of_not_gt hcon
-    exact absurd (mul_nonneg (le_of_lt hC) hcon') (not_le_of_gt hCK)
-  have hbrp : ∀ i, tropicalBranch s true u i
-      = s.ν i * Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u - u i) :=
-    fun i => rfl
-  have hbrm : ∀ i, tropicalBranch s false u i
-      = (-s.ν i)
-        * Real.exp (monomialScore s.c₂ s.β u - denominatorScore s u - u i) :=
-    fun i => rfl
-  have hexp1 : ∀ i, Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u - u i)
-      = Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u)
-        * Real.exp (-u i) := by
-    intro i
-    have hring : monomialScore s.c₁ s.α u - denominatorScore s u - u i
-        = (monomialScore s.c₁ s.α u - denominatorScore s u) + (-u i) := by ring
-    rw [hring, Real.exp_add]
-  have hNCp : normalComponent s (tropicalBranch s true u)
-      = Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u)
-        * (∑ i, normal s i * (s.ν i * Real.exp (-u i))) := by
-    simp only [normalComponent, hbrp, hexp1, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
-  have hNCneg : normalComponent s (tropicalBranch s false u)
-      = -normalComponent s (tropicalBranch s true u) := by
-    simp only [normalComponent, hbrm, hbrp]
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← hSS]
-    ring
-  have hEpos : 0 < Real.exp (monomialScore s.c₁ s.α u - denominatorScore s u) :=
-    Real.exp_pos _
-  have hq0 : normalComponent s (tropicalBranch s true u) < 0 := by
-    rw [hNCp]
-    exact mul_neg_of_pos_of_neg hEpos hK
-  have hp0 : 0 < normalComponent s (tropicalBranch s false u) := by
-    rw [hNCneg]
-    exact neg_pos.mpr hq0
-  refine ⟨hp0, hq0, ?_⟩
-  simp only [normalComponent_convex]
-  exact exists_convex_combo_eq_zero hp0 hq0
+    rw [hNC]
+    exact mul_neg_of_pos_of_neg (Real.exp_pos _) hK
+  have hopp : tropicalBranch s false u = -tropicalBranch s true u := by
+    funext i
+    simp [tropicalBranch, hSS]
+  rw [hopp]
+  refine ⟨?_, hq, 1 / 2, ⟨by norm_num, by norm_num⟩, ?_⟩
+  · simpa [normalComponent, Finset.sum_neg_distrib] using neg_pos.mpr hq
+  · rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← smul_add, neg_add_cancel]
+    simp [normalComponent]
 
 /-- On the positive domain, the `y/4` monomial is dominated by the constant monomial
 at level `log 2`. -/
@@ -730,6 +392,40 @@ private theorem example_dominance :
     ring
   rw [hlog]
   exact Real.log_neg (by linarith) (by linarith)
+
+/-- The two branches have opposite unit first coordinates along the sliding trace. -/
+private theorem exampleBranch_zero (b : Bool) (t : ℝ) :
+    exampleBranch b (exampleSlidingTrace t) 0 = if b then 1 else -1 := by
+  simp [exampleBranch, exampleSlidingTrace]
+
+/-- For nonnegative times the sliding trace has derivative equal to the branch midpoint. -/
+private theorem hasDerivAt_exampleSlidingTrace {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt exampleSlidingTrace
+      ((1 - (1 / 2 : ℝ)) • exampleBranch true (exampleSlidingTrace t) +
+        (1 / 2 : ℝ) • exampleBranch false (exampleSlidingTrace t)) t := by
+  have hpos : 0 < 1 + t := by linarith
+  apply hasDerivAt_pi.mpr
+  intro i
+  by_cases hi : i = 0
+  · subst i
+    norm_num [Pi.add_apply, Pi.smul_apply, exampleBranch_zero]
+    exact hasDerivAt_const t 0
+  · have hlog := ((hasDerivAt_id' t).const_add (1 : ℝ)).log hpos.ne'
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, exampleBranch, exampleSlidingTrace,
+      ite_eq_right hi, ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), Real.exp_neg,
+      Real.exp_log hpos]
+    refine hlog.congr_deriv ?_
+    ring
+
+/-- The second coordinates agree, so the first coordinate determines the log-distance. -/
+private theorem exampleTrace_distance {t : ℝ} (ht : 0 ≤ t) :
+    ‖(fun i => Real.log (exampleSmoothTrace t i)) - exampleSlidingTrace t‖ =
+      Real.log (1 + t / 4) := by
+  have hdiff : (fun i => Real.log (exampleSmoothTrace t i)) - exampleSlidingTrace t =
+      Pi.single (0 : Fin 2) (Real.log (1 + t / 4)) := by
+    funext i
+    by_cases hi : i = 0 <;> simp [hi, exampleSmoothTrace, exampleSlidingTrace]
+  rw [hdiff, Pi.norm_single, Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg (by linarith))]
 
 /-- The explicit rational system has a smooth trajectory exiting every small positive
 log-distance tolerance while a tropical sliding trajectory continues on `x = 1`. -/
@@ -748,17 +444,8 @@ private theorem example_converse_failure :
         δ < ‖(fun i => Real.log (exampleSmoothTrace τ i)) - exampleSlidingTrace τ‖ := by
   intro δ hδ
   obtain ⟨hδ0, hδ54⟩ := hδ
-  have hE1 : (1:ℝ) < Real.exp δ := by
-    calc (1:ℝ) = Real.exp 0 := (Real.exp_zero).symm
-      _ < Real.exp δ := Real.exp_lt_exp.mpr hδ0
-  have hE54 : Real.exp δ < 5 / 4 := by
-    have hlog54 : Real.exp (Real.log (5 / 4)) = 5 / 4 := Real.exp_log (by norm_num)
-    rw [← hlog54]
-    exact Real.exp_lt_exp.mpr hδ54
-  have hst0 : ∀ t, exampleSmoothTrace t 0 = 1 + t / 4 := fun t => rfl
-  have hst1 : ∀ t, exampleSmoothTrace t 1 = 1 + t := fun t => rfl
-  have hsl0 : ∀ t, exampleSlidingTrace t 0 = 0 := fun t => rfl
-  have hsl1 : ∀ t, exampleSlidingTrace t 1 = Real.log (1 + t) := fun t => rfl
+  have hE1 := Real.one_lt_exp_iff.mpr hδ0
+  have hE54 := (Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 5 / 4)).mp hδ54
   set t₀ : ℝ := 2 * (Real.exp δ - 1) with ht₀def
   set τ : ℝ := (4 * (Real.exp δ - 1) + 1) / 2 with hτdef
   set T : ℝ := (τ + 1) / 2 with hTdef
@@ -770,172 +457,32 @@ private theorem example_converse_failure :
   have hT1 : T < 1 := by rw [hTdef]; linarith
   refine ⟨t₀, τ, T, h0t₀, ht₀τ, hτT, hT1, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
-    rw [Set.mem_Icc] at ht
     obtain ⟨ht0, htT⟩ := ht
-    simp only [exampleDomain, Set.mem_ofPred_eq, hst0, hst1]
-    refine ⟨by linarith, by linarith, by linarith⟩
-  · intro t ht
-    have h1 : HasDerivAt (fun t : ℝ => t / 4) ((1 : ℝ) / 4) t :=
-      (hasDerivAt_id' t).div_const 4
-    have hc0 : HasDerivAt (fun t : ℝ => exampleSmoothTrace t 0) ((1 : ℝ) / 4) t :=
-      HasDerivAt.const_add 1 h1
-    have hdeq : (fun i : Fin 2 => if i = 0 then ((1 : ℝ) / 4) else 1)
-        = exampleSmooth (exampleSmoothTrace t) := by
-      funext i
-      by_cases hi : i = 0
-      · subst hi
-        have hring : ((1 : ℝ) / 4) = 1 - (1 + t / 4) + (1 + t) / 4 := by ring
-        exact hring
-      · rw [ite_eq_right hi]
-        have he : exampleSmooth (exampleSmoothTrace t) i = 1 := by
-          simp only [exampleSmooth]
-          rw [ite_eq_right hi]
-        rw [he]
-    rw [← hdeq]
+    change 0 < 1 + t / 4 ∧ 0 < 1 + t ∧ 1 + t < 2
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · intro t _
     apply hasDerivAt_pi.mpr
     intro i
     by_cases hi : i = 0
-    · subst hi
-      exact hc0
-    · rw [ite_eq_right hi]
-      have hfun : (fun t : ℝ => exampleSmoothTrace t i) = fun t => 1 + t := by
-        funext t
-        simp only [exampleSmoothTrace]
-        rw [ite_eq_right hi]
-      rw [hfun]
-      exact HasDerivAt.const_add 1 (hasDerivAt_id' t)
-  · refine ⟨?_, ?_, ?_⟩
-    · rw [continuousOn_pi]
-      intro i
-      by_cases hi : i = 0
-      · subst hi
-        have hfun : (fun t : ℝ => exampleSlidingTrace t 0) = fun _ => (0 : ℝ) :=
-          funext fun t => hsl0 t
-        rw [hfun]
-        exact continuousOn_const
-      · have hfun : (fun t : ℝ => exampleSlidingTrace t i)
-            = fun t => Real.log (1 + t) := by
-          funext t
-          simp only [exampleSlidingTrace]
-          rw [ite_eq_right hi]
-        rw [hfun]
-        have hcont : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 T) :=
-          continuousOn_id.const_add 1
-        exact Real.continuousOn_log.comp hcont (fun t ht => by
-          have ht0 : (0:ℝ) ≤ t := (Set.mem_Icc.mp ht).1
-          simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-          intro hcon
-          change (1:ℝ) + t = 0 at hcon
-          linarith)
-    · intro t ht
-      exact hsl0 t
-    · intro t ht
-      have ht0 : (0:ℝ) < t := (Set.mem_Ioo.mp ht).1
-      have h1t : (0:ℝ) < 1 + t := by linarith
-      refine ⟨1/2, ⟨by norm_num, by norm_num⟩, ?_⟩
-      have hcombo : ((1 - (1/2 : ℝ)) • exampleBranch true (exampleSlidingTrace t)
-          + (1/2 : ℝ) • exampleBranch false (exampleSlidingTrace t))
-          = (fun i : Fin 2 => if i = 0 then (0:ℝ) else (1 + t)⁻¹) := by
-        funext i
-        by_cases hi : i = 0
-        · subst hi
-          have eb0 : exampleBranch true (exampleSlidingTrace t) 0 = 1 := by
-            have e : exampleBranch true (exampleSlidingTrace t) 0
-                = Real.exp (-(exampleSlidingTrace t 0)) := rfl
-            rw [e, hsl0 t, neg_zero, Real.exp_zero]
-          have eb1 : exampleBranch false (exampleSlidingTrace t) 0 = -1 := rfl
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          rw [eb0, eb1]
-          norm_num
-        · have rhs1 : (fun i' : Fin 2 => if i' = 0 then (0:ℝ) else (1 + t)⁻¹) i
-              = (1 + t)⁻¹ := ite_eq_right hi
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, rhs1]
-          have eb : ∀ (b : Bool), exampleBranch b (exampleSlidingTrace t) i
-              = Real.exp (-(Real.log (1 + t))) := by
-            intro b
-            have e : exampleBranch b (exampleSlidingTrace t) i
-                = (if i = 0
-                  then ((if b then Real.exp (-(exampleSlidingTrace t 0)) else (-1 : ℝ)))
-                  else Real.exp (-(exampleSlidingTrace t 1))) := rfl
-            rw [e, ite_eq_right hi, hsl1 t]
-          have eexp : Real.exp (-(Real.log (1 + t))) = (1 + t)⁻¹ := by
-            rw [Real.exp_neg, Real.exp_log h1t]
-          rw [eb true, eb false, eexp]
-          ring
-      rw [hcombo]
-      apply hasDerivAt_pi.mpr
-      intro i
-      by_cases hi : i = 0
-      · subst hi
-        exact hasDerivAt_const t 0
-      · rw [ite_eq_right hi]
-        have hfun : (fun t : ℝ => exampleSlidingTrace t i)
-            = fun t => Real.log (1 + t) := by
-          funext t
-          simp only [exampleSlidingTrace]
-          rw [ite_eq_right hi]
-        rw [hfun]
-        have hlogd : HasDerivAt (fun t : ℝ => Real.log (1 + t)) ((1 + t)⁻¹ * 1) t :=
-          (Real.hasDerivAt_log (by linarith : (1:ℝ) + t ≠ 0)).comp t
-            (HasDerivAt.const_add 1 (hasDerivAt_id' t))
-        simpa using hlogd
+    · subst i
+      have h := ((hasDerivAt_id' t).div_const 4).const_add (1 : ℝ)
+      refine h.congr_deriv ?_
+      change (1 : ℝ) / 4 = 1 - (1 + t / 4) + (1 + t) / 4
+      ring
+    · simpa [exampleSmooth, exampleSmoothTrace, hi] using (hasDerivAt_id' t).const_add (1 : ℝ)
+  · refine ⟨fun t ht => (hasDerivAt_exampleSlidingTrace ht.1).continuousAt.continuousWithinAt,
+      fun _ _ => rfl, ?_⟩
+    exact fun t ht => ⟨1 / 2, ⟨by norm_num, by norm_num⟩, hasDerivAt_exampleSlidingTrace ht.1.le⟩
+  · intro t _
+    norm_num [exampleBranch_zero]
   · intro t ht
-    constructor
-    · have e : exampleBranch true (exampleSlidingTrace t) 0
-        = Real.exp (-(exampleSlidingTrace t 0)) := rfl
-      rw [e, hsl0 t, neg_zero]
-      exact Real.exp_pos 0
-    · have e : exampleBranch false (exampleSlidingTrace t) 0 = -1 := rfl
-      rw [e]
-      norm_num
-  · intro t ht
-    rw [Set.mem_Icc] at ht
     obtain ⟨ht0, ht1⟩ := ht
-    rw [pi_norm_le_iff_of_nonempty]
-    intro i
-    by_cases hi : i = 0
-    · subst hi
-      have hdiff : ((fun i => Real.log (exampleSmoothTrace t i)) - exampleSlidingTrace t) 0
-          = Real.log (1 + t / 4) := by
-        simp only [Pi.sub_apply]
-        rw [hst0 t, hsl0 t, sub_zero]
-      rw [hdiff]
-      have hnn : (0:ℝ) ≤ Real.log (1 + t / 4) :=
-        Real.log_nonneg (by linarith)
-      rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-      have ht₀le : t ≤ 2 * (Real.exp δ - 1) := by rw [← ht₀def]; exact ht1
-      have hle : 1 + t / 4 ≤ Real.exp δ := by linarith [ht₀le, hE1]
-      calc Real.log (1 + t / 4) ≤ Real.log (Real.exp δ) :=
-            (Real.log_le_log_iff (by linarith) (Real.exp_pos _)).mpr hle
-        _ = δ := Real.log_exp δ
-    · have hsti : exampleSmoothTrace t i = 1 + t := by
-        simp only [exampleSmoothTrace]
-        rw [ite_eq_right hi]
-      have hsli : exampleSlidingTrace t i = Real.log (1 + t) := by
-        simp only [exampleSlidingTrace]
-        rw [ite_eq_right hi]
-      have hdiff : ((fun i => Real.log (exampleSmoothTrace t i)) - exampleSlidingTrace t) i
-          = 0 := by
-        simp only [Pi.sub_apply]
-        rw [hsti, hsli, sub_self]
-      rw [hdiff, norm_zero]
-      exact le_of_lt hδ0
-  · have hlt : δ < ‖((fun i => Real.log (exampleSmoothTrace τ i)) - exampleSlidingTrace τ) 0‖ := by
-      have hdiff : ((fun i => Real.log (exampleSmoothTrace τ i)) - exampleSlidingTrace τ) 0
-          = Real.log (1 + τ / 4) := by
-        simp only [Pi.sub_apply]
-        rw [hst0 τ, hsl0 τ, sub_zero]
-      rw [hdiff]
-      have hnn : (0:ℝ) ≤ Real.log (1 + τ / 4) :=
-        Real.log_nonneg (by linarith [le_of_lt hτ0])
-      rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-      have hgt : Real.exp δ < 1 + τ / 4 := by
-        rw [hτdef]
-        linarith [hE54]
-      calc δ = Real.log (Real.exp δ) := (Real.log_exp δ).symm
-        _ < Real.log (1 + τ / 4) :=
-          (Real.log_lt_log_iff (Real.exp_pos _) (by linarith [le_of_lt hτ0])).mpr hgt
-    exact lt_of_lt_of_le hlt (norm_le_pi_norm _ 0)
+    rw [exampleTrace_distance ht0, Real.log_le_iff_le_exp (by linarith)]
+    rw [ht₀def] at ht1
+    linarith
+  · rw [exampleTrace_distance hτ0.le, Real.lt_log_iff_exp_lt (by linarith)]
+    rw [hτdef]
+    linarith
 
 /-- **Binomial QE/QSS manifolds and sliding.** For a pruned fast flux
 `ν (M₁ - M₂) / Q`, its fast equilibrium equation, monomial balance, maximum-tie tropical
