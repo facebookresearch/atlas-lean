@@ -112,24 +112,13 @@ open scoped ENNReal
 -- A uniform logarithmic form of the two-sided factorial estimate.
 private lemma factorial_error : ∃ K : ℝ, ∀ n : ℕ, 0 < n →
     |Real.log n.factorial - ((n : ℝ) * Real.log n - n + Real.log n / 2)| ≤ K := by
-  let K := |Real.log (Stirling.stirlingSeq 1)| + |Real.log (Real.sqrt Real.pi)| + |Real.log 2|
-  refine ⟨K, ?_⟩
-  rintro (_ | n) hn
-  · omega
-  have hu : Stirling.stirlingSeq (n + 1) ≤ Stirling.stirlingSeq 1 :=
-    Stirling.stirlingSeq'_antitone (Nat.zero_le n)
-  have hl := Stirling.sqrt_pi_le_stirlingSeq (Nat.succ_ne_zero n)
-  have hu' := Real.log_le_log (Stirling.stirlingSeq'_pos n) hu
-  have hl' := Real.log_le_log (Real.sqrt_pos.2 Real.pi_pos) hl
-  rw [Stirling.log_stirlingSeq_formula, Real.log_mul (by norm_num : (2 : ℝ) ≠ 0)
-    (by positivity)] at hu' hl'
-  rw [Real.log_div (by positivity) (by positivity), Real.log_exp] at hu' hl'
-  dsimp only [K]
-  rw [abs_le]
-  constructor <;> linarith [le_abs_self (Real.log (Stirling.stirlingSeq 1)),
-    neg_abs_le (Real.log (Real.sqrt Real.pi)), abs_nonneg (Real.log (Real.sqrt Real.pi)),
-    abs_nonneg (Real.log (Stirling.stirlingSeq 1)), le_abs_self (Real.log 2),
-    neg_abs_le (Real.log 2)]
+  obtain ⟨K, hK⟩ := (Stirling.tendsto_stirlingSeq_sqrt_pi.log (by positivity)).abs.bddAbove_range
+  refine ⟨K + Real.log 2, fun n hn => ?_⟩
+  have h := abs_le.mp (hK ⟨n, rfl⟩)
+  rw [Stirling.log_stirlingSeq_formula, Real.log_mul (by norm_num) (by positivity),
+    Real.log_div (by positivity) (by positivity), Real.log_exp] at h
+  have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 private noncomputable def binWeight (n k : ℕ) (p : ℝ) : ℝ :=
   (n.choose k : ℝ) * p ^ k * (1 - p) ^ (n - k)
@@ -293,15 +282,38 @@ private lemma transition_prob {l μ t : ℝ} (hl : 0 < l) (hlt : l < μ) (ht : 0
   unfold lengthTransition
   infer_instance
 
+-- On a countable space with measurable singletons, the singleton masses add up to the total mass.
+private lemma tsum_measure_singleton {α : Type*} [MeasurableSpace α] [Countable α]
+    [MeasurableSingletonClass α] (P : Measure α) : ∑' y, P {y} = P Set.univ := by
+  simpa only [Measure.sum_apply _ MeasurableSet.univ, smul_apply, measure_univ, smul_eq_mul,
+    mul_one] using congrArg (fun Q => Q Set.univ) P.sum_smul_dirac
+
 private lemma cherry_prob {l μ t : ℝ} (hl : 0 < l) (hlt : l < μ) (ht : 0 ≤ t) :
     IsProbabilityMeasure (cherryLengthLaw l μ t) := by
   have := transition_prob hl hlt ht
   refine ⟨?_⟩
   simp only [cherryLengthLaw, Measure.sum_apply _ MeasurableSet.univ, smul_apply,
     measure_univ, smul_eq_mul, mul_one]
-  rw [← measure_iUnion (fun _ _ h => Set.disjoint_singleton.mpr h)
-    (fun n : ℕ => measurableSet_singleton n)]
-  rw [show (⋃ i : ℕ, {i}) = Set.univ by ext; simp, measure_univ]
+  rw [tsum_measure_singleton, measure_univ]
+
+-- For `0 < μ` and `0 < t`, β(t) tends to `t / (1 + μ * t)` as `l` tends to `μ` through
+-- `0 < l < μ`: divide its numerator and denominator by `l - μ` and use the slope of
+-- `l ↦ exp (-(μ - l) * t)` at `μ`.
+private lemma beta_tendsto {μ t : ℝ} (hμ : 0 < μ) (ht : 0 < t) :
+    Tendsto (fun l => tkfBeta l μ t) (𝓝[Set.Ioo 0 μ] μ) (𝓝 (t / (1 + μ * t))) := by
+  have hexp : HasDerivAt (fun l => Real.exp (-(μ - l) * t)) t μ := by
+    simpa using (((hasDerivAt_id μ).const_sub μ).neg.mul_const t).exp
+  have hv := hexp.tendsto_slope.mono_left
+    (nhdsWithin_mono μ fun l (hl : l ∈ Set.Ioo 0 μ) => hl.2.ne)
+  refine (hv.div (((tendsto_id'.mpr nhdsWithin_le_nhds).mul hv).const_add 1)
+    (by positivity)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with l hl
+  have h : l - μ ≠ 0 := sub_ne_zero.mpr hl.2.ne
+  simp only [Pi.div_apply, id, slope_def_field, tkfBeta, sub_self, neg_zero, zero_mul,
+    Real.exp_zero]
+  rw [show 1 + l * ((Real.exp (-(μ - l) * t) - 1) / (l - μ)) =
+    -(μ - l * Real.exp (-(μ - l) * t)) / (l - μ) by field_simp; ring,
+    div_div_div_cancel_right₀ h, div_neg, ← neg_div, neg_sub]
 
 -- Both binomial biases stay inside a compact subinterval of (0, 1). Their difference
 -- is at most the success probability of the stationary root law.
@@ -310,77 +322,31 @@ private lemma bias_bounds {μ t : ℝ} (hμ : 0 < μ) (ht : 0 < t) :
       let s := 1 - μ * tkfBeta l μ t
       let p := 1 - l * tkfBeta l μ t
       δ ≤ s ∧ s ≤ p ∧ δ ≤ 1 - p ∧ p - s ≤ 1 - l / μ := by
-  let D := 1 + 2 * μ * t
-  have hD : 0 < D := by
-    dsimp [D]
+  have hβ := beta_tendsto hμ ht
+  have hs : 0 < 1 - μ * (t / (1 + μ * t)) := by
+    rw [show 1 - μ * (t / (1 + μ * t)) = 1 / (1 + μ * t) by field_simp; ring]
     positivity
-  refine ⟨min (1 / D) ((μ * t / 2) / D), lt_min (by positivity) (by positivity), ?_⟩
-  have near : ∀ᶠ l in nhdsWithin μ (Set.Ioo 0 μ), μ / 2 < l ∧ μ - 1 / t < l :=
-    ((lt_mem_nhds (by linarith : μ / 2 < μ)).and
-      (lt_mem_nhds (by linarith [one_div_pos.mpr ht] : μ - 1 / t < μ))).filter_mono
-        nhdsWithin_le_nhds
-  filter_upwards [self_mem_nhdsWithin, near] with l hl hnear
-  rcases hl with ⟨hl, hlt⟩
-  rcases hnear with ⟨hlhalf, hltime⟩
-  let d := μ - l
-  have hd : 0 < d := sub_pos.mpr hlt
-  let u := (Real.exp (d * t) - 1) / d
-  have hdt : d * t ≤ 1 := by
-    have h : d < 1 / t := by
-      dsimp [d]
-      linarith
-    exact ((lt_div_iff₀ ht).mp h).le
-  have hu : t ≤ u := (le_div_iff₀ hd).mpr (by linarith [Real.add_one_le_exp (d * t), mul_comm d t])
-  have hu' : u ≤ 2 * t := by
-    apply (div_le_iff₀ hd).mpr
-    have habs := Real.abs_exp_sub_one_le (x := d * t) (by rwa [abs_of_pos (mul_pos hd ht)])
-    rw [abs_of_pos (mul_pos hd ht)] at habs
-    linarith [le_abs_self (Real.exp (d * t) - 1), mul_comm d t]
-  have hu0 := ht.trans_le hu
-  have hden : 0 < 1 + μ * u := by positivity
-  have hden' : 1 + μ * u ≤ D := by
-    dsimp [D]
-    nlinarith [mul_le_mul_of_nonneg_left hu' hμ.le]
-  have hβ : tkfBeta l μ t = u / (1 + μ * u) := by
-    have hlt' : 0 < μ * Real.exp (d * t) - l := by
-      have := Real.one_le_exp (mul_nonneg hd.le ht.le)
-      nlinarith [mul_nonneg hμ.le (show 0 ≤ Real.exp (d * t) - 1 by linarith)]
-    unfold tkfBeta
-    change (1 - Real.exp (-d * t)) / (μ - l * Real.exp (-d * t)) = _
-    rw [neg_mul, Real.exp_neg]
-    dsimp [u]
-    field_simp [hd.ne', hμ.ne', (Real.exp_pos (d * t)).ne']
-    dsimp [d]
-    ring
-  dsimp only
-  rw [hβ, show 1 - μ * (u / (1 + μ * u)) = 1 / (1 + μ * u) by field_simp; ring]
-  have hsl : 1 / D ≤ 1 / (1 + μ * u) := one_div_le_one_div_of_le hden hden'
-  have hpq : (μ * t / 2) / D ≤ l * (u / (1 + μ * u)) := by
-    rw [← mul_div_assoc]
-    apply div_le_div₀ (by positivity) _ hden hden'
-    nlinarith [mul_le_mul (le_of_lt hlhalf) hu ht.le hl.le]
-  have hlow := (min_le_right (1 / D) ((μ * t / 2) / D)).trans hpq
-  refine ⟨(min_le_left _ _).trans hsl, ?_, by linarith, ?_⟩
-  · rw [le_sub_iff_add_le, show l * (u / (1 + μ * u)) = (l * u) / (1 + μ * u) by ring,
-      ← add_div, div_le_one hden]
-    nlinarith [mul_le_mul_of_nonneg_right hlt.le hu0.le]
-  · rw [← mul_div_assoc]
-    field_simp [hden.ne', hμ.ne']
-    nlinarith
+  obtain ⟨δ, hδ, hδ'⟩ := exists_between (lt_min hs (by positivity : 0 < μ * (t / (1 + μ * t))))
+  refine ⟨δ, hδ, ?_⟩
+  filter_upwards [self_mem_nhdsWithin,
+    ((hβ.const_mul μ).const_sub 1).eventually_const_lt (lt_min_iff.mp hδ').1,
+    ((tendsto_id'.mpr nhdsWithin_le_nhds).mul hβ).eventually_const_lt (lt_min_iff.mp hδ').2]
+    with l hl h1 h2
+  have hd := death_mem hl.1 hl.2 ht.le
+  have hβ0 := nonneg_of_mul_nonneg_right hd.1 hμ
+  refine ⟨h1.le, sub_le_sub_left (mul_le_mul_of_nonneg_right hl.2.le hβ0) 1, ?_, ?_⟩
+  · simpa using h2.le
+  · calc
+      _ = (μ * tkfBeta l μ t) * (1 - l / μ) := by field_simp; ring
+      _ ≤ _ := mul_le_of_le_one_left (sub_nonneg.mpr ((div_le_one hμ).mpr hl.2.le)) hd.2.le
 
 -- The geometric generating series without its constant normalization factor p.
 private noncomputable def geomSeries (p : ℝ) : PowerSeries ℝ :=
-  rescale (1 - p) ((invOneSubPow ℝ 1).val)
+  rescale (1 - p) (PowerSeries.mk 1)
 
 private lemma geomSeries_pow (p : ℝ) (j n : ℕ) :
     coeff n (geomSeries p ^ (j + 1)) = (1 - p) ^ n * ((j + n).choose j : ℝ) := by
-  have h (m : ℕ) : invOneSubPow ℝ 1 ^ m = invOneSubPow ℝ m := by
-    induction m with
-    | zero => simp [invOneSubPow_zero]
-    | succ m ih => rw [pow_succ, ih, ← invOneSubPow_add]
-  rw [geomSeries, ← map_pow]
-  change coeff n (rescale (1 - p) ((invOneSubPow ℝ 1 ^ (j + 1)).val)) = _
-  rw [h, coeff_rescale, invOneSubPow_val_succ_eq_mk_add_choose, coeff_mk]
+  rw [geomSeries, ← map_pow, coeff_rescale, mk_one_pow_eq_mk_choose_add, coeff_mk]
 
 private lemma geomSeries_coeff (p : ℝ) (n : ℕ) : coeff n (geomSeries p) = (1 - p) ^ n := by
   simpa using geomSeries_pow p 0 n
@@ -433,6 +399,12 @@ private lemma coeff_branch (G D : Measure ℕ) [IsProbabilityMeasure G] [IsProba
   simp only [P, Fin.cons_zero, Fin.cons_succ, hA, hB]
   rfl
 
+-- For `0 < r ≤ 1` the interval projection fixes `r`, so the geometric mass at `n` is explicit.
+private lemma geometric_real_singleton {r : ℝ} (h0 : 0 < r) (h1 : r ≤ 1) (n : ℕ) :
+    (geometricMeasure (Set.projIcc 0 1 zero_le_one r)).real {n} = (1 - r) ^ n * r := by
+  rw [Set.projIcc_of_mem zero_le_one ⟨h0.le, h1⟩,
+    geometricMeasure_real_singleton fun h => h0.ne' (congrArg Subtype.val h)]
+
 -- The survival count is binomial. Conditional on it, the extra geometric counts give the
 -- second binomial coefficient, including the contribution of the immortal link.
 private lemma branch_formula {l μ t : ℝ} (hl : 0 < l) (hlt : l < μ) (ht : 0 ≤ t)
@@ -444,20 +416,17 @@ private lemma branch_formula {l μ t : ℝ} (hl : 0 < l) (hlt : l < μ) (ht : 0 
   have hs0 : 0 ≤ s := by linarith [hd.2]
   have hd0 : 0 ≤ 1 - s := by linarith [hd.1]
   have he : μ * tkfBeta l μ t = 1 - s := by linarith
-  let u : Set.Icc (0 : ℝ) 1 := ⟨p, hp0.le, hp1⟩
-  have hproj : Set.projIcc 0 1 zero_le_one (1 - l * tkfBeta l μ t) = u := by
-    rw [← hp, Set.projIcc_of_mem zero_le_one ⟨hp0.le, hp1⟩]
-  have hne : u ≠ 0 := fun h => hp0.ne' (congrArg Subtype.val h)
   have := mortal_prob hl hlt ht
-  rw [← branch_series_coeff, lengthTransition, hproj]
+  rw [← branch_series_coeff, lengthTransition, ← hp]
   apply coeff_branch
   · intro i
-    rw [coeff_C_mul, geomSeries_coeff, geometricMeasure_real_singleton hne]
+    rw [coeff_C_mul, geomSeries_coeff, geometric_real_singleton hp0 hp1]
     exact mul_comm _ _
   · intro i
     have hM : mortalDescendantLaw l μ t = ENNReal.ofReal (1 - s) • Measure.dirac 0 +
-        ENNReal.ofReal s • Measure.map Nat.succ (geometricMeasure u) := by
-      simp only [mortalDescendantLaw, he, sub_sub_cancel, hproj]
+        ENNReal.ofReal s •
+          Measure.map Nat.succ (geometricMeasure (Set.projIcc 0 1 zero_le_one p)) := by
+      simp only [mortalDescendantLaw, he, sub_sub_cancel, hp]
     rw [hM, measureReal_def, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul,
       ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal hs0, ENNReal.toReal_ofReal hd0,
@@ -468,8 +437,8 @@ private lemma branch_formula {l μ t : ℝ} (hl : 0 < l) (hlt : l < μ) (ht : 0 
       rw [← pow_one (X : PowerSeries ℝ), coeff_mul_X_pow, coeff_C_mul, geomSeries_coeff]
       simp only [Nat.succ_ne_zero, ↓reduceIte, add_zero]
       rw [show Nat.succ ⁻¹' {i + 1} = {i} by ext x; simp,
-        ← measureReal_def (μ := geometricMeasure u), geometricMeasure_real_singleton hne]
-      simp [Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator, u]
+        ← measureReal_def (μ := geometricMeasure _), geometric_real_singleton hp0 hp1]
+      simp [Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator]
       ring
 
 private lemma partial_measure_sum {α ι : Type*} [MeasurableSpace α] (S : Finset ι)
@@ -516,15 +485,13 @@ private lemma root_window {μ K : ℝ} (hμ : 0 < μ) (hK : 0 ≤ K) :
   have hb : 0 < b := by
     dsimp [b]
     positivity
-  have near : ∀ᶠ l in nhdsWithin μ (Set.Ioo 0 μ), μ * (1 - b) < l :=
-    (lt_mem_nhds (by nlinarith [mul_pos hμ hb] : μ * (1 - b) < μ)).filter_mono nhdsWithin_le_nhds
-  filter_upwards [self_mem_nhdsWithin, near] with l hl hnear
+  have near : Tendsto (fun l => 1 - l / μ) (𝓝[Set.Ioo 0 μ] μ) (𝓝 (1 - μ / μ)) :=
+    ((tendsto_id'.mpr nhdsWithin_le_nhds).div_const μ).const_sub 1
+  rw [div_self hμ.ne', sub_self] at near
+  filter_upwards [self_mem_nhdsWithin, near.eventually_lt_const hb] with l hl hnear
   let r := 1 - l / μ
   have hr : 0 < r := sub_pos.mpr ((div_lt_one hμ).mpr hl.2)
-  have hrb : r ≤ b := by
-    dsimp [r]
-    rw [sub_le_comm, le_div_iff₀ hμ]
-    linarith [mul_comm μ (1 - b)]
+  have hrb : r ≤ b := hnear.le
   have hsmall : r * (8 * (K + 1)) ≤ 1 := (le_div_iff₀ (by positivity : 0 < 8 * (K + 1))).mp hrb
   have hr8 : r ≤ 1 / 8 := by nlinarith [mul_nonneg hr.le hK]
   let N := ⌊1 / (4 * r)⌋₊
@@ -548,11 +515,8 @@ private lemma root_weight {l μ : ℝ} (hl : 0 < l) (hlt : l < μ) (M : ℕ) {r 
   have hr1 : r ≤ 1 := by
     rw [hr]
     linarith [div_nonneg hl.le hμ.le]
-  let u : Set.Icc (0 : ℝ) 1 := ⟨r, hr0.le, hr1⟩
-  have hu : u ≠ 0 := fun h => hr0.ne' (congrArg Subtype.val h)
-  rw [← hr, Set.projIcc_of_mem zero_le_one u.property, geometricMeasure_singleton hu]
+  rw [← hr, ← ofReal_measureReal, geometric_real_singleton hr0 hr1]
   apply ENNReal.ofReal_le_ofReal
-  change r / 2 ≤ (1 - r) ^ M * r
   have h := one_add_mul_sub_le_pow (by linarith : -1 ≤ 1 - r) M
   have : 1 / 2 ≤ (1 - r) ^ M := by linarith only [hMr, h]
   nlinarith [mul_le_mul_of_nonneg_right this hr0.le]
@@ -620,23 +584,15 @@ private lemma joint_minorant {μ a b : ℝ} (hμ : 0 < μ) (ha : 0 < a) (hb : 0 
       apply sum_le_sum
       intro M hMS
       have hmass := flat_mass hd.le (lt_of_lt_of_le zero_lt_one (hroot hMS).1)
-      have : IsFiniteMeasure (flat d M) := by
-        constructor
-        simp only [flat, _root_.sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one,
-          sum_const, nsmul_eq_mul]
-        finiteness
+      have : SFinite (flat d M) := by unfold flat; infer_instance
       rw [← Set.univ_prod_univ, Measure.prod_prod]
       gcongr
 
 private lemma sum_atoms (P : Measure (ℕ × ℕ)) [IsFiniteMeasure P] :
     HasSum (fun y : ℕ × ℕ => P.real {y}) (P.real Set.univ) := by
-  have h : ∑' y : ℕ × ℕ, P {y} = P Set.univ := by
-    rw [← measure_iUnion (fun _ _ h => Set.disjoint_singleton.mpr h)
-      (fun y : ℕ × ℕ => measurableSet_singleton y), show (⋃ i : ℕ × ℕ, {i}) = Set.univ by ext; simp]
-  have hs := ENNReal.summable_toReal (h ▸ measure_ne_top P Set.univ)
-  refine hs.hasSum_iff.mpr ?_
-  rw [← ENNReal.tsum_toReal_eq (fun y => measure_ne_top P {y}), h]
-  rfl
+  have h := ENNReal.hasSum_toReal (f := fun y => P {y})
+    (tsum_measure_singleton P ▸ measure_ne_top P Set.univ)
+  rwa [← ENNReal.tsum_toReal_eq fun y => measure_ne_top P {y}, tsum_measure_singleton] at h
 
 private lemma tv_le (P Q m : Measure (ℕ × ℕ)) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hP : m ≤ P) (hQ : m ≤ Q) :
