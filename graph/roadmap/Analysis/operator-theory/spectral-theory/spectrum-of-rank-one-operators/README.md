@@ -3,6 +3,8 @@
 - [Square of the operator $x \mapsto f(x)\,y$](smul-right-mul-self.md)
 - [Absolute values of a rank-one operator and its adjoint](absolute-values-of-a-rank-one-operator-and-its-adjoint.md)
 - [Resolvent of a self-adjoint operator after a rank-one perturbation](resolvent-of-a-self-adjoint-rank-one-perturbation.md)
+- [The singular rank-one perturbation $x\mapsto x+\alpha\langle w,x\rangle v$ of the identity with $1+\alpha\langle w,v\rangle=0$ has kernel $\mathbb Kv$ and range $w^\perp$](kernel-and-range-of-a-singular-rank-one-perturbation-of-the-identity.md)
+- [For a unit vector $v$ and $|\lambda|=1$, the rank-one phase $x\mapsto x+(\lambda-1)\langle v,x\rangle v$ is unitary](rank-one-phase-on-a-unit-vector-is-unitary.md)
 - [The spectrum of $x \mapsto f(x)\,y$ lies in $\{0, f(y)\}$](not-mem-spectrum-smul-right.md)
 - [$f(y)$ is an eigenvalue of $x \mapsto f(x)\,y$](has-eigenvalue-smul-right.md)
 - [Spectral laws from pure-reference testing curves](spectral-laws-from-pure-reference-testing-curves.md)

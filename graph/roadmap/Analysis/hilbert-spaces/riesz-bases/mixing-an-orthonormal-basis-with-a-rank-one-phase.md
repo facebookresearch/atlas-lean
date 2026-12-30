@@ -18,26 +18,32 @@ The mixed family is a Riesz basis with respect to $(e_j)$ except precisely when 
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Riesz basis of a Hilbert space](is-riesz-basis.md)
-- [Synthesis operator of a square-summable family](synthesis-clm.md): the synthesis map in the statement is given by the same formula; that page's hypothesis $\sum_j\|f_j\|^2<\infty$ does not hold here, since every $f_j$ is a unit vector.
+- [Bessel sequences and analysis–synthesis operators](../../harmonic-analysis/gabor-frames/bessel-sequence-and-analysis-synthesis-operators.md): the synthesis map $c\mapsto\sum_jc_jf_j$ of the family $(f_j)$.
 
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [For a unit vector $v$ and $|\lambda|=1$, the rank-one phase $x\mapsto x+(\lambda-1)\langle v,x\rangle v$ is unitary](../../operator-theory/spectral-theory/spectrum-of-rank-one-operators/rank-one-phase-on-a-unit-vector-is-unitary.md): $U$ preserves norms.
+- [The spectrum of $x \mapsto f(x)\,y$ lies in $\{0, f(y)\}$](../../operator-theory/spectral-theory/spectrum-of-rank-one-operators/not-mem-spectrum-smul-right.md): the explicit bounded inverse of the mixing operator in the nonsingular case.
+- [The singular rank-one perturbation $x\mapsto x+\alpha\langle w,x\rangle v$ of the identity with $1+\alpha\langle w,v\rangle=0$ has kernel $\mathbb Kv$ and range $w^\perp$](../../operator-theory/spectral-theory/spectrum-of-rank-one-operators/kernel-and-range-of-a-singular-rank-one-perturbation-of-the-identity.md): the kernel and range of the mixing operator in the exceptional case.
+- [Orthogonal decomposition and best approximation along an orthonormal family](../separable-hilbert-spaces/orthogonal-decomposition-along-an-orthonormal-family.md): the coordinate projection formula for $P_E$.
+- [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): $P_E$ is an orthogonal projection.
+- [The Hilbert basis built from a dense orthonormal family retains its vectors](../orthogonal-systems-and-general-orthogonal-series/vectors-of-the-basis-from-a-dense-orthonormal-family.md): the orthonormal basis $(e_j)$ as a Hilbert basis.
+- [Expansion in a Hilbert basis](../orthogonal-systems-and-general-orthogonal-series/hilbert-basis-expansion.md): norm convergence of $\sum_jc_je_j$.
+- [Parseval’s identity for a Hilbert basis](../orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md): $\|\sum_jc_je_j\|=\|c\|_2$ and $\sum_j|\langle e_j,v\rangle|^2=1$.
+- [Bessel's inequality](../separable-hilbert-spaces/bessel-inequality.md): for an orthonormal pair, in the upper and lower bounds.
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): a bounded operator is determined by its values on the basis.
+- [The subset sums of a summable nonnegative sequence form a closed set](../../sequences-and-series/convergence/real-sequences-and-subsequences/subset-sums-of-a-summable-nonnegative-sequence-form-a-closed-set.md): the infimum $d$ is attained.
+- The inequality $2ab\le a^2+b^2$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- Expansion of a vector in an orthonormal basis and Parseval's relation (Teschl, §1.2, Theorem 1.3, (1.21)–(1.22), printed p. 47); no page yet.
-- The rank-one phase $U=I+(\lambda-1)v\langle v,\cdot\rangle$ with $|\lambda|=1$ preserves norms; no page yet.
-- The coordinate projection $x\mapsto\sum_{j\in E}\langle e_j,x\rangle e_j$ is an orthogonal projection: [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md).
-- [Orthogonal projection onto the line of a unit vector](../hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md), for the operator $v\langle v,\cdot\rangle$.
-- Inverse of a rank-one perturbation $I+\alpha v\langle w,\cdot\rangle$ of the identity when $1+\alpha\langle w,v\rangle\ne0$, and its kernel and range when $1+\alpha\langle w,v\rangle=0$; no page yet.
-- The infimum of $|p_E-1/2|$ over all subsets $E$ is attained (the set of subset masses of a summable nonnegative sequence is closed); no page yet.
-- [Synthesis operator of a square-summable family](synthesis-clm.md) and [Riesz basis of a Hilbert space](is-riesz-basis.md).
+- Check the orthonormal-basis setting against [Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*][teschl2014mathematical], 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.2, Theorem 1.3, (1.21)–(1.22), printed p. 47.
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=59), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.2, Theorem 1.3, (1.21)–(1.22), printed p. 47, for the setting: orthonormal bases of a Hilbert space and the expansion of vectors in them.
 
 The main result is derived here.
+
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf
