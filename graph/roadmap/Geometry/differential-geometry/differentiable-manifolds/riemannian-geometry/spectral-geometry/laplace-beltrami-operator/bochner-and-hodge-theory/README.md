@@ -11,6 +11,8 @@ The Bochner–Weitzenböck identity and vanishing theorem for harmonic one-forms
 - [Principal symbol of the exterior derivative](principal-symbol-of-the-exterior-derivative.md)
 - [Principal symbol of the codifferential](principal-symbol-of-the-codifferential.md)
 - [Principal symbol of the Hodge Laplacian](principal-symbol-of-the-hodge-laplacian.md)
+- [Distributional differential forms on a closed Riemannian manifold](distributional-forms-on-a-closed-riemannian-manifold.md)
+- [The Hodge Laplacian of smooth and distributional forms in coordinates](hodge-laplacian-in-coordinates.md)
 - [Smoothness of distributional solutions for the Hodge Laplacian](regularity-of-the-hodge-laplacian.md)
 - [Gårding inequality for the Hodge Laplacian](garding-inequality-for-the-hodge-laplacian.md)
 - [Rellich compactness for differential forms](rellich-compactness-for-differential-forms.md)

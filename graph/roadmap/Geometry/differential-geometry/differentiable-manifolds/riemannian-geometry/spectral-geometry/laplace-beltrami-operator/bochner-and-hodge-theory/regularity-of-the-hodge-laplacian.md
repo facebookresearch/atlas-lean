@@ -12,18 +12,19 @@ $\eta\in\Omega^k(M)$, then $\omega$ is represented by a smooth $k$-form.
 
 - [Smooth Forms](../../../../differential-forms-and-integration/manifold-differential-forms/smooth-forms.md)
 - [Riemannian Hodge star, codifferential, and Hodge Laplacian](riemannian-hodge-star-and-codifferential.md)
+- [Distributional differential forms on a closed Riemannian manifold](distributional-forms-on-a-closed-riemannian-manifold.md)
 
 ## Proof depends on
 
-- [Smoothing operators and global elliptic parametrices on compact manifolds](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/smoothing-operators-and-global-elliptic-parametrix-on-compact-manifolds.md), for a parametrix in positive dimension on the complexified bundle.
+- [The Hodge Laplacian of smooth and distributional forms in coordinates](hodge-laplacian-in-coordinates.md)
+- [Elliptic regularity for systems with a scalar principal part](../../../../../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/regularity-for-systems-with-scalar-principal-part.md), item 2, for the components in a chart
 - [Principal symbol of the Hodge Laplacian](principal-symbol-of-the-hodge-laplacian.md)
 - [Formal self-adjointness and energy of the Hodge Laplacian](hodge-energy-identity.md)
-- Elliptic regularity for distributional sections of a vector bundle.
+- [Smooth partitions of unity](../../../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md), to pass from charts to $M$
 
 ## Expansion
 
-The targets are Sobolev spaces $H^s(\Lambda^k T^*M)$ on a closed manifold, local elliptic estimates for
-forms, and the smooth-data case of Weyl’s elliptic regularity lemma for $\Delta_H$.
+The steps of the proof have pages, listed above. It remains to compare the statement with the theorems of Warner and Jost cited below.
 
 ## Sources
 
