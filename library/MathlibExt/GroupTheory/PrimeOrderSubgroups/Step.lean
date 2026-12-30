@@ -46,7 +46,7 @@ private theorem Good.no_involution (hG : Good G) : ∀ t : G, t * t = 1 → t = 
 
 /-- Small cancellation data for a relator containing `x` once, whose other letters lie in any
 subgroup containing `s` and a given power of `c`. -/
-private theorem exists_relator {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (hG : Good G) {c : G} {K₀ C₀ : ℕ}
+theorem exists_relator {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (hG : Good G) {c : G} {K₀ C₀ : ℕ}
     (h : Axis ℓ c K₀ C₀) {e : ℤ} (he : e ≠ 0) {s x : G} (hs : s ∉ Subgroup.zpowers c)
     (hsx : s * x⁻¹ ∉ Subgroup.zpowers c) (X : ℕ) :
     ∃ (r : G) (B : Set G) (C L : ℕ), X ≤ C ∧
@@ -190,7 +190,7 @@ private theorem exists_relator {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (hG : G
     exact ⟨k, hk, by rw [hr, hn, hk']⟩
 
 /-- Torsion elements almost fix a point. -/
-private theorem short_torsion {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (t : G) (ht : IsOfFinOrder t) :
+theorem short_torsion {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (t : G) (ht : IsOfFinOrder t) :
     ∃ x : G, ∀ j : ℕ, ℓ.D 1 (x⁻¹ * t ^ j * x) ≤ 100 * (δ + 1) := by
   classical
   have hpow : ∀ j : ℕ, IsOfFinOrder (t ^ j) := fun j => ht.pow
@@ -211,7 +211,7 @@ private theorem short_torsion {ℓ : Len G} {δ : ℕ} (H : ℓ.Hyp δ) (t : G) 
   omega
 
 /-- The kernel contains no nonidentity short elements. -/
-private theorem SCR.survive {ℓ : Len G} {E R₀ : Subgroup G} {B : Set G} {C L : ℕ}
+theorem SCR.survive {ℓ : Len G} {E R₀ : Subgroup G} {B : Set G} {C L : ℕ}
     (h : SCR ℓ E R₀ B C L) {n : G} (hn : ℓ.D 1 n ≤ C) (hn1 : n ≠ 1) : n ∉ SCR.N R₀ := by
   intro hmem
   have hbig := h.big
@@ -221,7 +221,7 @@ private theorem SCR.survive {ℓ : Len G} {E R₀ : Subgroup G} {B : Set G} {C L
   omega
 
 /-- The rotations of small cancellation data with `E = R₀` generate a malnormal subgroup. -/
-private theorem SCR.mal_of_eq {ℓ : Len G} {R₀ : Subgroup G} {B : Set G} {C L : ℕ}
+theorem SCR.mal_of_eq {ℓ : Len G} {R₀ : Subgroup G} {B : Set G} {C L : ℕ}
     (h : SCR ℓ R₀ R₀ B C L) : ∀ k : G, ∀ e ∈ R₀, e ≠ 1 → k * e * k⁻¹ ∈ R₀ → k ∈ R₀ := by
   intro k e he he1 hk
   by_contra hkE
