@@ -11,7 +11,7 @@ There is no monic hypothesis. Equality with the ordinary reversal is required of
 
 ## Proof depends on
 
-- [The factor reversal describing equality of cyclic resultants](factor-description.md)
+- [Equal cyclic resultants force a factor reversal](equal-resultants-force-reversal.md)
 - [Reading cyclic resultants from the roots](root-product.md)
 
 ## Expansion

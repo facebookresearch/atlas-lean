@@ -12,7 +12,8 @@ Compare two complex polynomials by taking their resultants against $X^m-1$ for e
 ## Equality of sequences
 
 - [Matching nonzero roots when cyclic resultants agree](matching-roots.md)
-- [The factor reversal describing equality of cyclic resultants](factor-description.md)
+- [Equal cyclic resultants force a factor reversal](equal-resultants-force-reversal.md)
+- [A factor reversal preserves cyclic resultants](reversal-preserves-resultants.md)
 - [Cyclic resultants determine a reciprocal polynomial](reciprocal-uniqueness.md)
 
 ## Related results
