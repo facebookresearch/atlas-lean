@@ -15,12 +15,6 @@ So the undecidability in
 [The halting problem for binary tag systems is undecidable](the-halting-problem-for-binary-tag-systems-is-un.md) holds for one
 rule that only copies the symbol $b$ and for an initial word that is determined by the other rule.
 
-## Expansion
-
-- Check the statement, the range of $l$ and the notion of halting against Lemma 9 of the source.
-- Add pages for the simulation of a cyclic tag system by such a tag system: the encoding of its word by blocks, and the
-  encoding of the marked appendant by the position, modulo $\beta$, at which a block is entered.
-
 ## Depends on
 
 - [Tag systems](tag-systems-and-cyclic-tag-systems.md)
@@ -31,6 +25,16 @@ rule that only copies the symbol $b$ and for an initial word that is determined 
 - [Cyclic tag systems](cyclic-tag-systems.md)
 - [Cyclic tag systems emulate tag systems](cyclic-tag-systems-emulate-tag-systems.md)
 - [Tag systems emulate Turing machines](tag-systems-emulate-turing-machines.md)
+- [Cyclic tag systems that signal the halting of a Turing machine](cyclic-tag-systems-that-signal-halting.md) supplies a positive marked index and a tape at phase zero.
+- [Binary tag systems that halt when a cyclic tag system uses an appendant](binary-tag-systems-that-halt-on-an-appendant.md) supplies both the restricted rules and the prescribed starting suffix.
+- [The halting problem for single-tape machines is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Decidability transfers along mapping reductions](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Reading a prefix in deletion-sized steps](reading-a-prefix-in-deletion-sized-steps.md)
+- [Coding a cyclic phase by a block entry offset](coding-a-cyclic-phase-by-a-block-entry-offset.md) illustrates the position calculation for a first pass, not the full simulation.
+
+## Expansion
+
+Check the statement, the range of $l$ and the halting convention against Lemma 9 of the source. Compose the two marked-appendant reductions, keeping the initial word determined by the output rule. For the simulation, verify the actual block layout, its entry offsets, the encoding of later appendants and the halt after the marked event. A first-pass phase calculation alone does not imply these properties.
 
 ## Sources
 

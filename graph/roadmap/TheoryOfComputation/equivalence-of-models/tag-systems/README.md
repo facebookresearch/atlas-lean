@@ -12,6 +12,8 @@ is universal.
 - [Cyclic tag systems that signal the halting of a Turing machine](cyclic-tag-systems-that-signal-halting.md)
 - [Binary tag systems that halt when a cyclic tag system uses an appendant](binary-tag-systems-that-halt-on-an-appendant.md)
 - [The halting problem for binary tag systems is undecidable](the-halting-problem-for-binary-tag-systems-is-un.md)
+- [Reading a prefix in deletion-sized steps](reading-a-prefix-in-deletion-sized-steps.md)
+- [Coding a cyclic phase by a block entry offset](coding-a-cyclic-phase-by-a-block-entry-offset.md)
 - [Halting of binary tag systems with one trivial rule is undecidable](halting-of-binary-tag-systems-with-one-trivial-rule.md)
 - [Step eq some iff](step-eq-some-iff.md)
 - [Step eq none iff](step-eq-none-iff.md)
