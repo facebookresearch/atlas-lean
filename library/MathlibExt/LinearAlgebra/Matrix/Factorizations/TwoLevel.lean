@@ -125,220 +125,12 @@ private def embedTwoLevel {d : ℕ} (i j : Fin d)
       (if l = i then V 1 0 else if l = j then V 1 1 else 0)
     else if k = l then 1 else 0
 
-/-- A sum supported on two points. -/
-private theorem sum_if_pair {d : ℕ} (i₀ i₁ : Fin d) (hne : i₀ ≠ i₁)
-    (a b : ℂ) :
-    (∑ k : Fin d, (if k = i₀ then a else if k = i₁ then b else 0)) =
-      a + b := by
-  have hsub : ({i₀, i₁} : Finset (Fin d)) ⊆ Finset.univ :=
-    Finset.subset_univ _
-  have hvan : ∀ k ∈ (Finset.univ : Finset (Fin d)),
-      k ∉ ({i₀, i₁} : Finset (Fin d)) →
-      (if k = i₀ then a else if k = i₁ then b else 0) = 0 := by
-    intro k _ hk
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-    rw [ite_eq_right hk.1, ite_eq_right hk.2]
-  rw [← Finset.sum_subset hsub hvan, Finset.sum_pair hne]
-  simp [Ne.symm hne]
-
-/-- A sum supported on one point. -/
-private theorem sum_if_single {d : ℕ} (i : Fin d) (a : ℂ) :
-    (∑ k : Fin d, (if k = i then a else 0)) = a := by
-  have hsub : ({i} : Finset (Fin d)) ⊆ Finset.univ := Finset.subset_univ _
-  have hvan : ∀ k ∈ (Finset.univ : Finset (Fin d)),
-      k ∉ ({i} : Finset (Fin d)) → (if k = i then a else 0) = 0 := by
-    intro k _ hk
-    simp only [Finset.mem_singleton] at hk
-    rw [ite_eq_right hk]
-  rw [← Finset.sum_subset hsub hvan, Finset.sum_singleton]
-  simp
-
-/-- The embedding of a unitary at a coordinate pair is unitary. -/
-private theorem embedTwoLevel_mem_unitaryGroup {d : ℕ} {i j : Fin d}
-    (hij : i ≠ j) {V : Matrix (Fin 2) (Fin 2) ℂ}
-    (hV : V ∈ unitaryGroup (Fin 2) ℂ) :
-    embedTwoLevel i j V ∈ unitaryGroup (Fin d) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff]
-  have hVV : V * star V = 1 := Matrix.mem_unitaryGroup_iff.mp hV
-  have h01 : (0 : Fin 2) ≠ 1 := by decide
-  have h10 : (1 : Fin 2) ≠ 0 := by decide
-  have hji : j ≠ i := Ne.symm hij
-  have e00 : V 0 0 * star (V 0 0) + V 0 1 * star (V 0 1) = 1 := by
-    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) hVV
-    simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply,
-      Matrix.one_apply_eq] using h
-  have e01 : V 0 0 * star (V 1 0) + V 0 1 * star (V 1 1) = 0 := by
-    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) hVV
-    simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply,
-      Matrix.one_apply_ne h01] using h
-  have e10 : V 1 0 * star (V 0 0) + V 1 1 * star (V 0 1) = 0 := by
-    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 1 0) hVV
-    simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply,
-      Matrix.one_apply_ne h10] using h
-  have e11 : V 1 0 * star (V 1 0) + V 1 1 * star (V 1 1) = 1 := by
-    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 1 1) hVV
-    simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply,
-      Matrix.one_apply_eq] using h
-  ext p q
-  simp only [Matrix.mul_apply, Matrix.star_apply]
-  by_cases hpi : p = i
-  · by_cases hpj : p = j
-    · exfalso
-      exact hij (hpi.symm.trans hpj)
-    · by_cases hqi : q = i
-      · by_cases hqj : q = j
-        · exfalso
-          exact hij (hqi.symm.trans hqj)
-        · rw [hpi, hqi]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V i k * star (embedTwoLevel i j V i k) =
-              (if k = i then V 0 0 * star (V 0 0)
-                else if k = j then V 0 1 * star (V 0 1) else 0) := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm]
-          rw [sum_if_pair i j hij, e00, Matrix.one_apply_eq]
-      · by_cases hqj : q = j
-        · rw [hpi, hqj]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V i k * star (embedTwoLevel i j V j k) =
-              (if k = i then V 0 0 * star (V 1 0)
-                else if k = j then V 0 1 * star (V 1 1) else 0) := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm]
-          rw [sum_if_pair i j hij, e01, Matrix.one_apply_ne hij]
-        · rw [hpi]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V i k * star (embedTwoLevel i j V q k) =
-              0 := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm, Finset.sum_const_zero]
-          rw [Matrix.one_apply_ne (Ne.symm hqi)]
-  · by_cases hpj : p = j
-    · by_cases hqi : q = i
-      · by_cases hqj : q = j
-        · exfalso
-          exact hij (hqi.symm.trans hqj)
-        · rw [hpj, hqi]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V j k * star (embedTwoLevel i j V i k) =
-              (if k = i then V 1 0 * star (V 0 0)
-                else if k = j then V 1 1 * star (V 0 1) else 0) := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm]
-          rw [sum_if_pair i j hij, e10, Matrix.one_apply_ne (Ne.symm hij)]
-      · by_cases hqj : q = j
-        · rw [hpj, hqj]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V j k * star (embedTwoLevel i j V j k) =
-              (if k = i then V 1 0 * star (V 1 0)
-                else if k = j then V 1 1 * star (V 1 1) else 0) := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm]
-          rw [sum_if_pair i j hij, e11, Matrix.one_apply_eq]
-        · rw [hpj]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V j k * star (embedTwoLevel i j V q k) =
-              0 := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm, Finset.sum_const_zero]
-          rw [Matrix.one_apply_ne (Ne.symm hqj)]
-    · by_cases hqi : q = i
-      · by_cases hqj : q = j
-        · exfalso
-          exact hij (hqi.symm.trans hqj)
-        · rw [hqi]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V p k * star (embedTwoLevel i j V i k) =
-              0 := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm, Finset.sum_const_zero]
-          rw [Matrix.one_apply_ne hpi]
-      · by_cases hqj : q = j
-        · rw [hqj]
-          have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V p k * star (embedTwoLevel i j V j k) =
-              0 := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hki : k = i
-            · simp_all
-            · by_cases hkj : k = j
-              · simp_all
-              · simp_all
-          simp only [hterm, Finset.sum_const_zero]
-          rw [Matrix.one_apply_ne hpj]
-        · have hterm : ∀ k : Fin d,
-              embedTwoLevel i j V p k * star (embedTwoLevel i j V q k) =
-              (if k = p then star (if q = p then (1 : ℂ) else 0)
-                else 0) := by
-            intro k
-            simp only [embedTwoLevel]
-            by_cases hkp : k = p
-            · rw [hkp]
-              simp_all
-            · have hpk : p ≠ k := fun h => hkp h.symm
-              simp_all
-          simp only [hterm]
-          rw [sum_if_single]
-          by_cases hqp : q = p
-          · rw [hqp]
-            simp [Matrix.one_apply_eq]
-          · have hpq : p ≠ q := fun h => hqp h.symm
-            rw [ite_eq_right hqp, star_zero, Matrix.one_apply_ne hpq]
-
 /-- Off-block entries of the embedding agree with the identity. -/
 private theorem embedTwoLevel_apply_of_ne {d : ℕ} {i j : Fin d}
     {V : Matrix (Fin 2) (Fin 2) ℂ} {k l : Fin d}
     (hki : k ≠ i) (hkj : k ≠ j) :
     embedTwoLevel i j V k l = (1 : Matrix (Fin d) (Fin d) ℂ) k l := by
-  simp only [embedTwoLevel]
-  rw [ite_eq_right hki, ite_eq_right hkj]
-  by_cases hkl : k = l
-  · rw [hkl]
-    simp [Matrix.one_apply_eq]
-  · rw [ite_eq_right hkl, Matrix.one_apply_ne hkl]
+  simp [embedTwoLevel, hki, hkj, Matrix.one_apply]
 
 /-- The embedding is two-level on its coordinate pair. -/
 private theorem embedTwoLevel_isTwoLevel {d : ℕ} {i j : Fin d}
@@ -359,66 +151,57 @@ private theorem embedTwoLevel_isTwoLevel {d : ℕ} {i j : Fin d}
         simp [hji, hli, hlj, Matrix.one_apply_ne (Ne.symm hlj)]
       · exact embedTwoLevel_apply_of_ne hki hkj
 
-/-- The embedding acts by the first row of `V` on the first coordinate. -/
-private theorem embedTwoLevel_mulVec_row_i {d : ℕ} {i j : Fin d}
-    (hij : i ≠ j) {V : Matrix (Fin 2) (Fin 2) ℂ} (x : Fin d → ℂ) :
-    ((embedTwoLevel i j V) *ᵥ x) i = V 0 0 * x i + V 0 1 * x j := by
-  have hji : j ≠ i := Ne.symm hij
-  simp only [Matrix.mulVec, dotProduct]
-  have hterm : ∀ l : Fin d,
-      embedTwoLevel i j V i l * x l =
-      (if l = i then V 0 0 * x i
-        else if l = j then V 0 1 * x j else 0) := by
-    intro l
-    simp only [embedTwoLevel]
-    by_cases hli : l = i
-    · simp_all
-    · by_cases hlj : l = j
-      · simp_all
-      · simp_all
-  simp only [hterm]
-  rw [sum_if_pair i j hij]
+private theorem tlp_mul_row_i {d : ℕ} {i j : Fin d} (hij : i ≠ j)
+    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
+    (l : Fin d) :
+    ((embedTwoLevel i j V) * W) i l = V 0 0 * W i l + V 0 1 * W j l := by
+  rw [Matrix.mul_apply, Finset.sum_eq_add_of_mem i j (Finset.mem_univ _) (Finset.mem_univ _) hij]
+  · simp [embedTwoLevel, hij.symm]
+  · rintro k _ ⟨hki, hkj⟩
+    simp [embedTwoLevel, hki, hkj]
 
-/-- The embedding acts by the second row of `V` on the second coordinate. -/
-private theorem embedTwoLevel_mulVec_row_j {d : ℕ} {i j : Fin d}
-    (hij : i ≠ j) {V : Matrix (Fin 2) (Fin 2) ℂ} (x : Fin d → ℂ) :
-    ((embedTwoLevel i j V) *ᵥ x) j = V 1 0 * x i + V 1 1 * x j := by
-  have hji : j ≠ i := Ne.symm hij
-  simp only [Matrix.mulVec, dotProduct]
-  have hterm : ∀ l : Fin d,
-      embedTwoLevel i j V j l * x l =
-      (if l = i then V 1 0 * x i
-        else if l = j then V 1 1 * x j else 0) := by
-    intro l
-    simp only [embedTwoLevel]
-    by_cases hli : l = i
-    · simp_all
-    · by_cases hlj : l = j
-      · simp_all
-      · simp_all
-  simp only [hterm]
-  rw [sum_if_pair i j hij]
+private theorem tlp_mul_row_j {d : ℕ} {i j : Fin d} (hij : i ≠ j)
+    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
+    (l : Fin d) :
+    ((embedTwoLevel i j V) * W) j l = V 1 0 * W i l + V 1 1 * W j l := by
+  rw [Matrix.mul_apply, Finset.sum_eq_add_of_mem i j (Finset.mem_univ _) (Finset.mem_univ _) hij]
+  · simp [embedTwoLevel, hij.symm]
+  · rintro k _ ⟨hki, hkj⟩
+    simp [embedTwoLevel, hij.symm, hki, hkj]
 
-/-- The embedding fixes every other coordinate of the vector. -/
-private theorem embedTwoLevel_mulVec_row_else {d : ℕ} {i j : Fin d}
-    {V : Matrix (Fin 2) (Fin 2) ℂ} (x : Fin d → ℂ) {k : Fin d}
-    (hki : k ≠ i) (hkj : k ≠ j) :
-    ((embedTwoLevel i j V) *ᵥ x) k = x k := by
-  simp only [Matrix.mulVec, dotProduct]
-  have hrow : ∀ l : Fin d,
-      embedTwoLevel i j V k l = (if k = l then (1 : ℂ) else 0) := by
-    intro l
-    simp only [embedTwoLevel, ite_eq_right hki, ite_eq_right hkj]
-  have hterm : ∀ l : Fin d,
-      (if k = l then (1 : ℂ) else 0) * x l = (if l = k then x k else 0) := by
-    intro l
-    by_cases hlk : l = k
-    · rw [hlk]
-      simp
-    · have hkl : k ≠ l := fun h => hlk h.symm
-      simp_all
-  simp only [hrow, hterm]
-  rw [sum_if_single]
+private theorem tlp_mul_row_else {d : ℕ} {i j : Fin d}
+    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
+    {k : Fin d} (l : Fin d) (hki : k ≠ i) (hkj : k ≠ j) :
+    ((embedTwoLevel i j V) * W) k l = W k l := by
+  simp [Matrix.mul_apply, embedTwoLevel_apply_of_ne hki hkj, Matrix.one_apply, ite_mul]
+
+/-- The embedding of a unitary at a coordinate pair is unitary. -/
+private theorem embedTwoLevel_mem_unitaryGroup {d : ℕ} {i j : Fin d}
+    (hij : i ≠ j) {V : Matrix (Fin 2) (Fin 2) ℂ}
+    (hV : V ∈ unitaryGroup (Fin 2) ℂ) :
+    embedTwoLevel i j V ∈ unitaryGroup (Fin d) ℂ := by
+  have entry := Matrix.ext_iff.mpr (Matrix.mem_unitaryGroup_iff.mp hV)
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] at entry
+  rw [Matrix.mem_unitaryGroup_iff]
+  ext p q
+  by_cases hpi : p = i
+  · subst p
+    rw [tlp_mul_row_i hij]
+    obtain rfl | hqi := eq_or_ne q i
+    · simpa [embedTwoLevel, hij.symm] using entry 0 0
+    obtain rfl | hqj := eq_or_ne q j
+    · simpa [embedTwoLevel, hij, hij.symm] using entry 0 1
+    simp [embedTwoLevel, hqi, hqj, hqi.symm]
+  by_cases hpj : p = j
+  · subst p
+    rw [tlp_mul_row_j hij]
+    obtain rfl | hqi := eq_or_ne q i
+    · simpa [embedTwoLevel, hij.symm] using entry 1 0
+    obtain rfl | hqj := eq_or_ne q j
+    · simpa [embedTwoLevel, hij.symm] using entry 1 1
+    simp [embedTwoLevel, hqi, hqj, hqj.symm]
+  rw [tlp_mul_row_else _ _ hpi hpj, Matrix.star_apply,
+    (embedTwoLevel_isTwoLevel hij V).2 q p (.inr ⟨hpi, hpj⟩), ← Matrix.star_apply, star_one]
 
 /-- Adjacent indices in `Fin d` are distinct. -/
 private theorem adjacent_ne {d s : ℕ} (hs : s + 1 < d) :
@@ -460,32 +243,6 @@ private theorem tlp_fin_two_apply_one (V : Matrix (Fin 2) (Fin 2) ℂ)
   have h1 := congrArg (fun x : Fin 2 → ℂ => x 1) hVeq
   simpa [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two, Matrix.cons_val_zero,
     Matrix.cons_val_one] using h1
-
-private theorem tlp_mul_eq_mulVec_apply {d : ℕ}
-    (G W : Matrix (Fin d) (Fin d) ℂ) (k l : Fin d) :
-    (G * W) k l = (G *ᵥ fun m => W m l) k := by
-  simp [Matrix.mul_apply, Matrix.mulVec_apply_eq_sum]
-
-private theorem tlp_mul_row_i {d : ℕ} {i j : Fin d} (hij : i ≠ j)
-    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
-    (l : Fin d) :
-    ((embedTwoLevel i j V) * W) i l = V 0 0 * W i l + V 0 1 * W j l := by
-  rw [tlp_mul_eq_mulVec_apply]
-  exact embedTwoLevel_mulVec_row_i hij _
-
-private theorem tlp_mul_row_j {d : ℕ} {i j : Fin d} (hij : i ≠ j)
-    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
-    (l : Fin d) :
-    ((embedTwoLevel i j V) * W) j l = V 1 0 * W i l + V 1 1 * W j l := by
-  rw [tlp_mul_eq_mulVec_apply]
-  exact embedTwoLevel_mulVec_row_j hij _
-
-private theorem tlp_mul_row_else {d : ℕ} {i j : Fin d}
-    {V : Matrix (Fin 2) (Fin 2) ℂ} (W : Matrix (Fin d) (Fin d) ℂ)
-    {k : Fin d} (l : Fin d) (hki : k ≠ i) (hkj : k ≠ j) :
-    ((embedTwoLevel i j V) * W) k l = W k l := by
-  rw [tlp_mul_eq_mulVec_apply]
-  exact embedTwoLevel_mulVec_row_else _ hki hkj
 
 private theorem tlp_count_add (e : ℕ) (he : 2 ≤ e) :
     e + e * (e - 1) / 2 = (e + 1) * e / 2 := by
