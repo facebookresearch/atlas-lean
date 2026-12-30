@@ -40,21 +40,26 @@ private theorem tower_mono {a : ℝ} (ha : 1 < a) :
   exact (Real.strictMono_rpow_of_base_gt_one ha).strictMono_iterate_of_lt_map
     (by simpa only [Real.rpow_one] using ha)
 
-private theorem tower_one_le {a : ℝ} (ha : 1 < a) (n : ℕ) : 1 ≤ ((fun x : ℝ => a ^ x)^[n] 1) :=
-  (tower_mono ha).monotone (Nat.zero_le n)
+private theorem tower_one_le {a : ℝ} (ha : 1 ≤ a) (n : ℕ) : 1 ≤ ((fun x : ℝ => a ^ x)^[n] 1) :=
+  ((Real.monotone_rpow_of_base_ge_one ha).monotone_iterate_of_le_map
+    (by simp only [Real.rpow_one]; exact ha)) (Nat.zero_le n)
 
-private theorem tower_pos {a : ℝ} (ha : 1 < a) (n : ℕ) : 0 < ((fun x : ℝ => a ^ x)^[n] 1) :=
-  zero_lt_one.trans_le (tower_one_le ha n)
+private theorem tower_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < ((fun x : ℝ => a ^ x)^[n] 1) := by
+  induction n with
+  | zero => simp
+  | succ n _ =>
+    rw [Function.iterate_succ_apply']
+    exact Real.rpow_pos_of_pos ha _
 
-private theorem tower_compare {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) (n : ℕ) :
+private theorem tower_compare {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) (n : ℕ) :
     ((fun x : ℝ => a ^ x)^[n] 1) ≤ ((fun x : ℝ => b ^ x)^[n] 1) := by
   induction n with
   | zero => exact le_rfl
   | succ n ih =>
     simp only [Function.iterate_succ_apply'] at ih ⊢
-    exact ((Real.strictMono_rpow_of_base_gt_one ha).monotone ih).trans
-      (Real.rpow_le_rpow (zero_lt_one.trans ha).le hab
-        (zero_le_one.trans (tower_one_le (ha.trans_le hab) n)))
+    exact ((Real.monotone_rpow_of_base_ge_one ha) ih).trans
+      (Real.rpow_le_rpow (zero_le_one.trans ha) hab
+        (zero_le_one.trans (tower_one_le (ha.trans hab) n)))
 
 private theorem tower_unbounded {a : ℝ} (ha : Real.exp (1 / Real.exp 1) < a) :
     Tendsto (fun n : ℕ => (fun x : ℝ => a ^ x)^[n] 1) atTop atTop := by
@@ -85,7 +90,7 @@ private theorem log_iterate_mono {b : ℝ} (hb : 1 < b) (n : ℕ) :
   | zero => exact strictMonoOn_id
   | succ n ih =>
     intro x hx y hy hxy
-    have hpos : 0 < ((fun x : ℝ => b ^ x)^[n + 1] 1) := tower_pos hb _
+    have hpos : 0 < ((fun x : ℝ => b ^ x)^[n + 1] 1) := tower_pos (zero_lt_one.trans hb) _
     have hmin {t : ℝ} (ht : ((fun x : ℝ => b ^ x)^[n + 1] 1) ≤ t) :
         ((fun x : ℝ => b ^ x)^[n] 1) ≤ Real.logb b t := by
       have h := (Real.strictMonoOn_logb hb).monotoneOn hpos (hpos.trans_le ht) ht
@@ -95,33 +100,60 @@ private theorem log_iterate_mono {b : ℝ} (hb : 1 < b) (n : ℕ) :
     exact ih (hmin hx) (hmin hy)
       (Real.logb_lt_logb hb (hpos.trans_le hx) hxy)
 
-private theorem tower_shift {a b : ℝ}
-    (ha : Real.exp (1 / Real.exp 1) < a) (hb : Real.exp (1 / Real.exp 1) < b) :
+-- Any real base `a`, negative ones included: `|a ↑↑ n|` is dominated by the tower of
+-- `max b (max |a| |a|⁻¹) ≥ 1`.
+private theorem tower_shift {a b : ℝ} (hb : Real.exp (1 / Real.exp 1) < b) :
     ∃ M : ℕ, ∀ n, ((fun x : ℝ => a ^ x)^[n] 1) ≤ ((fun x : ℝ => b ^ x)^[n + M] 1) := by
-  have ha1 : 1 < a := (Real.one_lt_exp_iff.mpr (by positivity)).trans ha
   have hb1 : 1 < b := (Real.one_lt_exp_iff.mpr (by positivity)).trans hb
-  by_cases hab : a ≤ b
-  · exact ⟨0, fun n => by simpa using tower_compare ha1 hab n⟩
-  have hba : b < a := lt_of_not_ge hab
-  obtain ⟨hu, L, hL⟩ := iterate_logb_tetration_strictMono_and_converges hb hba
-  have hle (n : ℕ) : (Real.logb b)^[n] ((fun x : ℝ => a ^ x)^[n] 1) ≤ L :=
-    hu.monotone.ge_of_tendsto hL n
-  have hL1 : 1 ≤ L := hle 0
-  obtain ⟨M, hM⟩ := (tendsto_atTop_atTop.mp (tower_unbounded hb)) L
-  have hInv : Function.LeftInverse (Real.logb b) (fun x : ℝ => b ^ x) :=
-    fun _ => Real.logb_rpow (zero_lt_one.trans hb1) hb1.ne'
-  refine ⟨M, fun n => ?_⟩
-  have hpow := (Real.strictMono_rpow_of_base_gt_one hb1).iterate n
-  have hdom1 := tower_compare hb1 hba.le n
-  have hdom2 : ((fun x : ℝ => b ^ x)^[n] 1) ≤ (fun x : ℝ => b ^ x)^[n] L := hpow.monotone hL1
-  have hle' : ((fun x : ℝ => a ^ x)^[n] 1) ≤ (fun x : ℝ => b ^ x)^[n] L := by
-    apply ((log_iterate_mono hb1 n).le_iff_le hdom1 hdom2).mp
-    rw [hInv.iterate n L]
-    exact hle n
-  exact hle'.trans (by
-    simpa only [Function.iterate_add_apply] using hpow.monotone (hM M le_rfl))
+  -- the case of a base `≥ 1`
+  have hge : ∀ a' : ℝ, 1 ≤ a' →
+      ∃ M : ℕ, ∀ n, ((fun x : ℝ => a' ^ x)^[n] 1) ≤ ((fun x : ℝ => b ^ x)^[n + M] 1) := by
+    intro a' ha'
+    by_cases hab : a' ≤ b
+    · exact ⟨0, fun n => by simpa using tower_compare ha' hab n⟩
+    have hba : b < a' := lt_of_not_ge hab
+    obtain ⟨hu, L, hL⟩ := iterate_logb_tetration_strictMono_and_converges hb hba
+    have hle (n : ℕ) : (Real.logb b)^[n] ((fun x : ℝ => a' ^ x)^[n] 1) ≤ L :=
+      hu.monotone.ge_of_tendsto hL n
+    have hL1 : 1 ≤ L := hle 0
+    obtain ⟨M, hM⟩ := (tendsto_atTop_atTop.mp (tower_unbounded hb)) L
+    have hInv : Function.LeftInverse (Real.logb b) (fun x : ℝ => b ^ x) :=
+      fun _ => Real.logb_rpow (zero_lt_one.trans hb1) hb1.ne'
+    refine ⟨M, fun n => ?_⟩
+    have hpow := (Real.strictMono_rpow_of_base_gt_one hb1).iterate n
+    have hdom1 := tower_compare hb1.le hba.le n
+    have hdom2 : ((fun x : ℝ => b ^ x)^[n] 1) ≤ (fun x : ℝ => b ^ x)^[n] L := hpow.monotone hL1
+    have hle' : ((fun x : ℝ => a' ^ x)^[n] 1) ≤ (fun x : ℝ => b ^ x)^[n] L := by
+      apply ((log_iterate_mono hb1 n).le_iff_le hdom1 hdom2).mp
+      rw [hInv.iterate n L]
+      exact hle n
+    exact hle'.trans (by
+      simpa only [Function.iterate_add_apply] using hpow.monotone (hM M le_rfl))
+  -- domination of an arbitrary base
+  set c := max b (max |a| |a|⁻¹) with hcdef
+  have hc1 : 1 ≤ c := hb1.le.trans (le_max_left _ _)
+  have hstep (t : ℝ) : |a ^ t| ≤ c ^ |t| := by
+    refine (Real.abs_rpow_le_abs_rpow a t).trans ?_
+    rcases eq_or_lt_of_le (abs_nonneg a) with h0 | hpos
+    · rw [← h0]
+      exact (Real.zero_rpow_le_one t).trans (Real.one_le_rpow hc1 (abs_nonneg t))
+    rcases le_or_gt 0 t with ht | ht
+    · rw [abs_of_nonneg ht]
+      exact Real.rpow_le_rpow (abs_nonneg a) ((le_max_left _ _).trans (le_max_right _ _)) ht
+    · rw [abs_of_neg ht, show t = -(-t) by ring, Real.rpow_neg (abs_nonneg a),
+        ← Real.inv_rpow (abs_nonneg a), neg_neg]
+      exact Real.rpow_le_rpow (inv_nonneg.2 (abs_nonneg a))
+        ((le_max_right _ _).trans (le_max_right _ _)) (by linarith)
+  have hdom (n : ℕ) : |(fun x : ℝ => a ^ x)^[n] 1| ≤ (fun x : ℝ => c ^ x)^[n] 1 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      simp only [Function.iterate_succ_apply']
+      exact (hstep _).trans (Real.monotone_rpow_of_base_ge_one hc1 ih)
+  obtain ⟨M, hM⟩ := hge c hc1
+  exact ⟨M, fun n => (le_abs_self _).trans ((hdom n).trans (hM n))⟩
 
-private theorem tower_bracket {a b : ℝ} (ha : 1 < a)
+private theorem tower_bracket {a b : ℝ} (ha : 1 ≤ a)
     (hb : Real.exp (1 / Real.exp 1) < b) (n : ℕ) :
     ∃ m, (fun x : ℝ => b ^ x)^[m] 1 ≤ (fun x : ℝ => a ^ x)^[n] 1 ∧
       (fun x : ℝ => a ^ x)^[n] 1 < (fun x : ℝ => b ^ x)^[m + 1] 1 := by
@@ -138,13 +170,21 @@ private theorem tower_bracket {a b : ℝ} (ha : 1 < a)
   refine ⟨m, ?_, by simpa only [hm] using Nat.find_spec hex⟩
   exact le_of_not_gt (Nat.find_min hex (by omega : m < Nat.find hex))
 
-private theorem bracket_seed {a b : ℝ} (hb : 1 < b) (n m : ℕ)
+-- At `b = 1` the hypotheses `hlo` and `hhi` contradict each other.
+private theorem bracket_seed {a b : ℝ} (hb : 1 ≤ b) (n m : ℕ)
     (hlo : (fun x : ℝ => b ^ x)^[m] 1 ≤ (fun x : ℝ => a ^ x)^[n] 1)
     (hhi : (fun x : ℝ => a ^ x)^[n] 1 < (fun x : ℝ => b ^ x)^[m + 1] 1) :
     1 ≤ (Real.logb b)^[m] ((fun x : ℝ => a ^ x)^[n] 1) ∧
       (Real.logb b)^[m] ((fun x : ℝ => a ^ x)^[n] 1) < b ∧
       (fun x : ℝ => b ^ x)^[m] ((Real.logb b)^[m] ((fun x : ℝ => a ^ x)^[n] 1)) =
         (fun x : ℝ => a ^ x)^[n] 1 := by
+  rcases hb.eq_or_lt with rfl | hb
+  · have h1 (k : ℕ) : (fun x : ℝ => (1 : ℝ) ^ x)^[k] 1 = 1 := by
+      induction k with
+      | zero => rfl
+      | succ k ih => rw [Function.iterate_succ_apply', ih, Real.one_rpow]
+    rw [h1] at hlo hhi
+    exact absurd (hlo.trans_lt hhi) (lt_irrefl _)
   have hInv : Function.LeftInverse (Real.logb b) (fun x : ℝ => b ^ x) :=
     fun _ => Real.logb_rpow (zero_lt_one.trans hb) hb.ne'
   have hm := log_iterate_mono hb m
@@ -187,10 +227,12 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
   classical
   have ha1 : 1 < a := (Real.one_lt_exp_iff.mpr (by positivity)).trans ha
   have hb1 : 1 < b := (Real.one_lt_exp_iff.mpr (by positivity)).trans hb
-  choose f hf using tower_bracket ha1 hb
+  have ha0 : 0 < a := zero_lt_one.trans ha1
+  have hb0 : 0 < b := zero_lt_one.trans hb1
+  choose f hf using tower_bracket ha1.le hb
   let d (n : ℕ) : ℤ := (f n : ℤ) - (n : ℤ)
-  obtain ⟨M, hM⟩ := tower_shift ha hb
-  obtain ⟨M', hM'⟩ := tower_shift hb ha
+  obtain ⟨M, hM⟩ := tower_shift (a := a) hb
+  obtain ⟨M', hM'⟩ := tower_shift (a := b) ha
   have hupper (n : ℕ) : d n ≤ M := by
     have h : f n ≤ n + M :=
       (tower_mono hb1).le_iff_le.mp ((hf n).1.trans (hM n))
@@ -205,7 +247,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
     rcases lt_or_gt_of_ne hab with hab | hba
     · have hd : Antitone d := antitone_nat_of_succ_le fun n => by
         have hpow : a ^ ((fun x : ℝ => a ^ x)^[n] 1) < b ^ ((fun x : ℝ => b ^ x)^[f n + 1] 1) :=
-          (Real.rpow_lt_rpow (zero_lt_one.trans ha1).le hab (tower_pos ha1 n)).trans
+          (Real.rpow_lt_rpow (zero_lt_one.trans ha1).le hab (tower_pos ha0 n)).trans
             ((Real.strictMono_rpow_of_base_gt_one hb1) (hf n).2)
         have h : f (n + 1) < f n + 2 := (tower_mono hb1).lt_iff_lt.mp
           ((hf (n + 1)).1.trans_lt (by
@@ -219,7 +261,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
     · have hd : Monotone d := monotone_nat_of_le_succ fun n => by
         have hpow : b ^ ((fun x : ℝ => b ^ x)^[f n] 1) < a ^ ((fun x : ℝ => a ^ x)^[n] 1) :=
           ((Real.strictMono_rpow_of_base_gt_one hb1).monotone (hf n).1).trans_lt
-            (Real.rpow_lt_rpow (zero_lt_one.trans hb1).le hba (tower_pos ha1 n))
+            (Real.rpow_lt_rpow (zero_lt_one.trans hb1).le hba (tower_pos ha0 n))
         have hlow : ((fun x : ℝ => b ^ x)^[f n + 1] 1) < ((fun x : ℝ => a ^ x)^[n + 1] 1) := by
           simpa only [Function.iterate_succ_apply'] using hpow
         have h : f n + 1 < f (n + 1) + 1 := (tower_mono hb1).lt_iff_lt.mp
@@ -236,7 +278,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
   let c (n : ℕ) : ℝ := (Real.logb b)^[f n] ((fun x : ℝ => a ^ x)^[n] 1)
   have hseed (n : ℕ) : 1 ≤ c n ∧ c n < b ∧
       (fun x : ℝ => b ^ x)^[f n] (c n) = ((fun x : ℝ => a ^ x)^[n] 1) :=
-    bracket_seed hb1 n (f n) (hf n).1 (hf n).2
+    bracket_seed hb1.le n (f n) (hf n).1 (hf n).2
   have hstep (n : ℕ) (hn : N ≤ n) :
       (a < b → c (n + 1) < c n) ∧ (b < a → c n < c (n + 1)) := by
     have heq : c (n + 1) = (Real.logb b)^[f n] (Real.logb b ((fun x : ℝ => a ^ x)^[n + 1] 1)) := by
@@ -244,7 +286,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
       rw [hnext n hn, Function.iterate_succ_apply]
     have hdom : ((fun x : ℝ => b ^ x)^[f n] 1) ≤ Real.logb b ((fun x : ℝ => a ^ x)^[n + 1] 1) := by
       have h := (Real.strictMonoOn_logb hb1).monotoneOn
-        (tower_pos hb1 (f n + 1)) (tower_pos ha1 (n + 1))
+        (tower_pos hb0 (f n + 1)) (tower_pos ha0 (n + 1))
         (by simpa only [hnext n hn] using (hf (n + 1)).1)
       simpa only [Function.iterate_succ_apply',
         Real.logb_rpow (zero_lt_one.trans hb1) hb1.ne'] using h
@@ -257,7 +299,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
       calc
         _ < Real.logb b (b ^ ((fun x : ℝ => a ^ x)^[n] 1)) := Real.logb_lt_logb hb1
           (Real.rpow_pos_of_pos (zero_lt_one.trans ha1) _)
-          (Real.rpow_lt_rpow (zero_lt_one.trans ha1).le hab (tower_pos ha1 n))
+          (Real.rpow_lt_rpow (zero_lt_one.trans ha1).le hab (tower_pos ha0 n))
         _ = _ := Real.logb_rpow (zero_lt_one.trans hb1) hb1.ne'
     · intro hba
       rw [heq]
@@ -268,7 +310,7 @@ public theorem exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
         _ = Real.logb b (b ^ ((fun x : ℝ => a ^ x)^[n] 1)) :=
           (Real.logb_rpow (zero_lt_one.trans hb1) hb1.ne').symm
         _ < _ := Real.logb_lt_logb hb1 (Real.rpow_pos_of_pos (zero_lt_one.trans hb1) _)
-          (Real.rpow_lt_rpow (zero_lt_one.trans hb1).le hba (tower_pos ha1 n))
+          (Real.rpow_lt_rpow (zero_lt_one.trans hb1).le hba (tower_pos ha0 n))
   have hconv : ∃ L : ℝ, Tendsto c atTop (𝓝 L) := by
     rcases lt_or_gt_of_ne hab with hab | hba
     · have hc : Antitone (fun j : ℕ => c (j + N)) := antitone_nat_of_succ_le fun j => by

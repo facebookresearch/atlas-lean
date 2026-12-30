@@ -16,27 +16,34 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Bounds on finite differences of products and compositions
 
 For a real sequence `u : ℕ → ℝ`, write `Δʲ u` for its order-`j` forward difference
-`(fwdDiff 1)^[j] u`. Let `B ≥ 3` and `a ≥ 0`, and suppose that on the window of times
+`(fwdDiff 1)^[j] u`. Let `B ≥ 2` and `a ≥ 0`, and suppose that on the window of times
 `t, …, t + n` the finite differences of some sequences decay like `ε aʲ j^{B j}`. Then the order-`n`
 finite difference at `t` of their product decays like `aⁿ n^{B n}` (`abs_fwdDiff_iter_prod_le`).
 So does that of their composition with a power series `∑ₖ cₖ yᵏ`, `|cₖ| ≤ Q Rᵏ`, that converges
-for `|y| ≤ ρ`, when `n ≥ 1`, `ε ≤ ρ` and `6 R ε ≤ 1` (`abs_fwdDiff_iter_comp_le`). These are the
-forms of the product rule and of the boundedness chain rule of Daskalakis, Fishelson and Golowich
-that their bound on the finite differences of the loss sequences of Optimistic Hedge needs.
+for `|y| ≤ ρ`, when `n ≥ 1`, `ε ≤ ρ` and `24 R ε ≤ 5` (`abs_fwdDiff_iter_comp_le`; there no sign
+condition on `a`, `R` or `ε` is needed). These are the forms of the product rule and of the
+boundedness chain rule of Daskalakis, Fishelson and Golowich that their bound on the finite
+differences of the loss sequences of Optimistic Hedge needs. The forms with `B ≥ 3`, and with
+`6 R ε ≤ 1` and `a, R, ε ≥ 0`, are special cases.
 
 ## Implementation notes
 
 * The discrete Leibniz rule `Δⁿ (f g) (t) = ∑_{i + j = n} (n choose i) Δⁱ f (t) Δʲ g (t + i)`
   gives, by induction on the number of factors, a bound by a recursively defined sum. That sum is
-  at most `∏ᵣ (βᵣ + 2 εᵣ) aⁿ n^{B n}` when `B ≥ 3`, because `(n choose i) iⁱ jʲ ≤ nⁿ` (a term of
+  at most `∏ᵣ (βᵣ + 2 εᵣ) aⁿ n^{B n}` when `B ≥ 2`, because `(n choose i) iⁱ jʲ ≤ nⁿ` (a term of
   the binomial expansion of `(i + j)ⁿ`) and
-  `i^{(B - 1) i} j^{(B - 1) j} ≤ n^{(B - 1) n} (4⁻ⁱ + 4⁻ʲ)` for `i, j ≥ 1`.
+  `i^{(B - 1) i} j^{(B - 1) j} ≤ n^{(B - 1) n} (4⁻ⁱ + 4⁻ʲ)` for `i, j ≥ 1`. The latter is the
+  `(B - 1)`-th power of `iⁱ jʲ 4^{min(i, j)} ≤ nⁿ`, which follows from the convexity of
+  `x ↦ x log x`.
 * For the composition, `Δⁿ (f ∘ u) (t) = ∑ₖ cₖ Δⁿ (uᵏ) (t)`, and `uᵏ` is a product of `k` factors.
+  The linear term is bounded directly by `|c₁| |Δⁿ u (t)| ≤ Q R ε aⁿ n^{B n}`, which allows
+  `24 R ε ≤ 5`.
 
 ## References
 
@@ -140,31 +147,58 @@ private theorem choose_mul_pow_le (i j : ℕ) :
   rw [show i + j - i = j by omega]
   ring
 
-private theorem pow_mul_pow_le_aux {D i j : ℕ} (hD : 2 ≤ D) (hij : 2 * i ≤ i + j) :
+private theorem pow_mul_pow_le_aux {D i j : ℕ} (hD : 1 ≤ D) (hij : 2 * i ≤ i + j) :
     (i : ℝ) ^ (D * i) * (j : ℝ) ^ (D * j) ≤
       ((i + j : ℕ) : ℝ) ^ (D * (i + j)) * (1 / 4 : ℝ) ^ i := by
-  set h : ℝ := ((i + j : ℕ) : ℝ)
-  have hi : (i : ℝ) ≤ h / 2 := by
-    have : (2 * i : ℝ) ≤ (i + j : ℕ) := by exact_mod_cast hij
-    simp only [h]
+  -- `iⁱ jʲ 4ⁱ ≤ (i + j)^(i + j)` for `i ≤ j`, by convexity of `x ↦ x log x`
+  have hc : (i : ℝ) ^ i * (j : ℝ) ^ j * 4 ^ i ≤ ((i + j : ℕ) : ℝ) ^ (i + j) := by
+    rcases Nat.eq_zero_or_pos i with h0 | hi
+    · subst h0
+      simp
+    have hj : 0 < j := by omega
+    have hi' : (0 : ℝ) < i := by exact_mod_cast hi
+    have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+    have hijR : (i : ℝ) ≤ j := by exact_mod_cast (by omega : i ≤ j)
+    have hconv := Real.convexOn_mul_log
+    set l : ℝ := ((j : ℝ) - i) / j with hl
+    have hl0 : 0 ≤ l := div_nonneg (by linarith) hj'.le
+    have hl1 : l ≤ 1 := (div_le_one hj').2 (by linarith)
+    have hn : ((i + j : ℕ) : ℝ) = i + j := by push_cast; ring
+    have e1 : l * (i : ℝ) + (1 - l) * (i + j) = 2 * i := by rw [hl]; field_simp; ring
+    have e2 : (1 - l) * (i : ℝ) + l * (i + j) = j := by rw [hl]; field_simp; ring
+    have h1 := hconv.2 (x := (i : ℝ)) (y := (i : ℝ) + j) (Set.mem_Ici.2 hi'.le)
+      (Set.mem_Ici.2 (by positivity)) hl0 (by linarith : 0 ≤ 1 - l) (by ring)
+    have h2 := hconv.2 (x := (i : ℝ)) (y := (i : ℝ) + j) (Set.mem_Ici.2 hi'.le)
+      (Set.mem_Ici.2 (by positivity)) (by linarith : 0 ≤ 1 - l) hl0 (by ring)
+    simp only [smul_eq_mul] at h1 h2
+    rw [e1] at h1
+    rw [e2] at h2
+    have hlog2 : Real.log (2 * i) = Real.log 2 + Real.log i := Real.log_mul (by norm_num) hi'.ne'
+    have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
+    rw [hlog2] at h1
+    rw [hn]
+    have hpos : 0 < (i : ℝ) ^ i * (j : ℝ) ^ j * 4 ^ i := by positivity
+    rw [← Real.log_le_log_iff hpos (by positivity), Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow,
+      Real.log_pow, hlog4]
+    push_cast
     linarith
-  have hj : (j : ℝ) ≤ h := by simp only [h]; push_cast; linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
-  have h0 : 0 ≤ h := Nat.cast_nonneg _
-  have e1 : (i : ℝ) ^ (D * i) ≤ h ^ (D * i) * (1 / 4 : ℝ) ^ i := by
-    calc (i : ℝ) ^ (D * i) ≤ (h / 2) ^ (D * i) := pow_le_pow_left₀ (Nat.cast_nonneg _) hi _
-      _ = h ^ (D * i) * ((1 / 2 : ℝ) ^ D) ^ i := by
-          rw [div_eq_mul_one_div, mul_pow, ← pow_mul]
-      _ ≤ h ^ (D * i) * ((1 / 2 : ℝ) ^ 2) ^ i :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-            (pow_le_pow_of_le_one (by norm_num) (by norm_num) hD) i) (by positivity)
-      _ = h ^ (D * i) * (1 / 4 : ℝ) ^ i := by norm_num
-  have e2 : (j : ℝ) ^ (D * j) ≤ h ^ (D * j) := pow_le_pow_left₀ (Nat.cast_nonneg _) hj _
-  calc (i : ℝ) ^ (D * i) * (j : ℝ) ^ (D * j)
-      ≤ (h ^ (D * i) * (1 / 4 : ℝ) ^ i) * h ^ (D * j) :=
-        mul_le_mul e1 e2 (by positivity) (by positivity)
-    _ = h ^ (D * (i + j)) * (1 / 4 : ℝ) ^ i := by rw [mul_add, pow_add]; ring
+  have h4 : (i : ℝ) ^ i * (j : ℝ) ^ j ≤ ((i + j : ℕ) : ℝ) ^ (i + j) * (1 / 4 : ℝ) ^ i := by
+    rw [div_pow, one_pow, mul_one_div, le_div_iff₀ (by positivity)]
+    exact hc
+  calc (i : ℝ) ^ (D * i) * (j : ℝ) ^ (D * j) = ((i : ℝ) ^ i * (j : ℝ) ^ j) ^ D := by
+        rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm i D, mul_comm j D]
+    _ ≤ (((i + j : ℕ) : ℝ) ^ (i + j) * (1 / 4 : ℝ) ^ i) ^ D :=
+        pow_le_pow_left₀ (by positivity) h4 D
+    _ = ((i + j : ℕ) : ℝ) ^ (D * (i + j)) * ((1 / 4 : ℝ) ^ i) ^ D := by
+        rw [mul_pow, ← pow_mul, mul_comm (i + j) D]
+    _ ≤ ((i + j : ℕ) : ℝ) ^ (D * (i + j)) * (1 / 4 : ℝ) ^ i := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        exact pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num))
+          (by omega)
 
-private theorem pow_mul_pow_le {D i j : ℕ} (hD : 2 ≤ D) :
+private theorem pow_mul_pow_le {D i j : ℕ} (hD : 1 ≤ D) :
     (i : ℝ) ^ (D * i) * (j : ℝ) ^ (D * j) ≤
       ((i + j : ℕ) : ℝ) ^ (D * (i + j)) * ((1 / 4 : ℝ) ^ i + (1 / 4 : ℝ) ^ j) := by
   rcases le_total i j with h | h
@@ -190,12 +224,12 @@ private theorem sum_geom_quarter_le (n : ℕ) :
   nlinarith
 
 -- The key estimate: `∑_{i + j = n, i ≥ 1} C(n, i) i^{B i} j^{B j} ≤ 2 n^{B n}`.
-private theorem sum_choose_pow_le {B : ℕ} (hB : 3 ≤ B) (n : ℕ) :
+private theorem sum_choose_pow_le {B : ℕ} (hB : 2 ≤ B) (n : ℕ) :
     ∑ i ∈ range (n + 1), (if i = 0 then 0 else
       (n.choose i : ℝ) * ((i : ℝ) ^ (B * i) * ((n - i : ℕ) : ℝ) ^ (B * (n - i)))) ≤
       2 * (n : ℝ) ^ (B * n) := by
   obtain ⟨D, rfl⟩ : ∃ D, B = D + 1 := ⟨B - 1, by omega⟩
-  have hD : 2 ≤ D := by omega
+  have hD : 1 ≤ D := by omega
   -- each term
   have hterm : ∀ i ∈ range (n + 1), (if i = 0 then 0 else
       (n.choose i : ℝ) * ((i : ℝ) ^ ((D + 1) * i) * ((n - i : ℕ) : ℝ) ^ ((D + 1) * (n - i)))) ≤
@@ -260,7 +294,7 @@ private theorem sum_choose_pow_le {B : ℕ} (hB : 3 ≤ B) (n : ℕ) :
               show n - (n - 1 - i) = i + 1 by omega]
   linarith [sum_geom_quarter_le n]
 
-private theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
+private theorem leib_le {B : ℕ} (hB : 2 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
     ∀ (k : ℕ) (M : Fin k → ℕ → ℝ) (β ε : Fin k → ℝ), (∀ r j, 0 ≤ M r j) →
       (∀ r, M r 0 ≤ β r) → (∀ r j, 1 ≤ j → M r j ≤ ε r * (a ^ j * (j : ℝ) ^ (B * j))) →
       (∀ r, 0 ≤ ε r) → ∀ n, leib k M n ≤ (∏ r, (β r + 2 * ε r)) * (a ^ n * (n : ℝ) ^ (B * n))
@@ -334,17 +368,18 @@ private theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
       _ = (β 0 + 2 * ε 0) * K * (a ^ n * (n : ℝ) ^ (B * n)) := by ring
 
 /-- **Finite differences of a product.** Let $\Delta$ be the unit forward difference.
-Fix $k,n,t,B\in\mathbb N$ with $B\ge3$ and real $a\ge0$. Put $w_j=a^j j^{Bj}$, with $0^0=1$.
+Fix $k,n,t,B\in\mathbb N$ with $B\ge2$ and real $a\ge0$. Put $w_j=a^j j^{Bj}$, with $0^0=1$.
 For each $0\le r<k$, take $f_r:\mathbb N\to\mathbb R$ and real $\beta_r,\varepsilon_r$
 with $\varepsilon_r\ge0$. Assume $|f_r(t+s)|\le\beta_r$ for $s\in\mathbb N$ with $s\le n$,
 and $|\Delta^j f_r(t+s)|\le\varepsilon_r w_j$ for $j,s\in\mathbb N$ with $j\ge1$ and $j+s\le n$.
 Then $|\Delta^n(\prod_r f_r)(t)|\le w_n\prod_r(\beta_r+2\varepsilon_r)$.
+The case $B\ge3$ is a special case.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
 Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemmas B.2, 4.6 and B.4
 (a product rule for finite differences and a bound on the resulting sum); this form and its
 constants are derived here. -/
-theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a)
+theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 2 ≤ B) {a : ℝ} (ha : 0 ≤ a)
     (f : Fin k → ℕ → ℝ) {β ε : Fin k → ℝ} (hε : ∀ r, 0 ≤ ε r)
     (h0 : ∀ r s, s ≤ n → |f r (t + s)| ≤ β r)
     (hd : ∀ r j s, 1 ≤ j → j + s ≤ n →
@@ -366,24 +401,47 @@ theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 
   · simp [M, show j ≠ 0 by omega]
 
 /-- **Finite differences of a composition with a power series.** Let $n,t,B\in\mathbb N$,
-$n\ge1$ and $B\ge3$. For real $a\ge0$, put $w_j=a^j j^{Bj}$, with $0^0=1$.
-Let $\rho,Q,R,\varepsilon$ be real with $R\ge0$, $0\le\varepsilon\le\rho$ and $6R\varepsilon\le1$.
+$n\ge1$ and $B\ge2$. For real $a$, put $w_j=a^j j^{Bj}$, with $0^0=1$.
+Let $\rho,Q,R,\varepsilon$ be real with $\varepsilon\le\rho$ and $24R\varepsilon\le5$.
 Suppose the real series $\sum_{k=0}^\infty c_k y^k$ converges to $f(y)$ for $|y|\le\rho$,
 where $f:\mathbb R\to\mathbb R$ and $|c_k|\le QR^k$ for every $k\in\mathbb N$.
 Let $\Delta$ be the unit forward difference. If $u:\mathbb N\to\mathbb R$ satisfies
 $|\Delta^j u(t+s)|\le\varepsilon w_j$ for $j,s\in\mathbb N$ with $j+s\le n$,
 then $|\Delta^n(f\circ u)(t)|\le6QR\varepsilon w_n$.
 
+No sign conditions are needed: the hypotheses force $\varepsilon\ge0$ (take $j=s=0$), and the
+bound reduces to $0\le0$ when $a<0$ (then $\varepsilon=0$) or $R<0$ (then $Q=0$). The form with
+$B\ge3$, $a\ge0$, $R\ge0$, $0\le\varepsilon\le\rho$ and $6R\varepsilon\le1$ is a special case.
+
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
 Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemma 4.5 (the
 boundedness chain rule, for functions of several variables with bounded Taylor coefficients); this
 one-variable form and its constants are derived here. -/
 theorem abs_fwdDiff_iter_comp_le {c : ℕ → ℝ} {f : ℝ → ℝ} {ρ Q R ε a : ℝ} {B n t : ℕ}
-    (hB : 3 ≤ B) (ha : 0 ≤ a) (hR : 0 ≤ R) (hε : 0 ≤ ε) (hερ : ε ≤ ρ) (hsmall : 6 * R * ε ≤ 1)
+    (hB : 2 ≤ B) (hερ : ε ≤ ρ) (hsmall : 24 * R * ε ≤ 5)
     (hc : ∀ k, |c k| ≤ Q * R ^ k) (hf : ∀ y, |y| ≤ ρ → HasSum (fun k => c k * y ^ k) (f y))
     {u : ℕ → ℝ} (hn : 1 ≤ n)
     (hu : ∀ j s, j + s ≤ n → |(fwdDiff 1)^[j] u (t + s)| ≤ ε * (a ^ j * (j : ℝ) ^ (B * j))) :
     |(fwdDiff 1)^[n] (fun τ => f (u τ)) t| ≤ 6 * Q * R * ε * (a ^ n * (n : ℝ) ^ (B * n)) := by
+  have hε : 0 ≤ ε := by simpa using (abs_nonneg _).trans (hu 0 0 (by omega))
+  -- reduce `a < 0` to `a = 0`: then `ε = 0`
+  wlog ha : 0 ≤ a generalizing a with H
+  · have h1 : 0 ≤ ε * a := by simpa using (abs_nonneg _).trans (hu 1 0 (by omega))
+    have ha' : a < 0 := lt_of_not_ge ha
+    have hε0 : ε = 0 := le_antisymm (by nlinarith) hε
+    subst hε0
+    have h := H (a := 0) (fun j s hjs => by simpa using hu j s hjs) le_rfl
+    simpa using h
+  -- reduce `R < 0` to `R = 0`: then `Q = 0`
+  wlog hR : 0 ≤ R generalizing R Q with H
+  · have hQ : 0 ≤ Q := by simpa using (abs_nonneg _).trans (hc 0)
+    have h1 : 0 ≤ Q * R := by simpa using (abs_nonneg _).trans (hc 1)
+    have hR' : R < 0 := lt_of_not_ge hR
+    have hQ0 : Q = 0 := le_antisymm (by nlinarith) hQ
+    subst hQ0
+    have hc' : ∀ k, |c k| ≤ 0 * (0 : ℝ) ^ k := fun k => by simpa using hc k
+    have h := H (R := 0) (Q := 0) (by norm_num) hc' le_rfl
+    simpa using h
   have hQ : 0 ≤ Q := by simpa using (abs_nonneg _).trans (hc 0)
   set A := a ^ n * (n : ℝ) ^ (B * n) with hA
   have hA0 : 0 ≤ A := by positivity
@@ -419,29 +477,45 @@ theorem abs_fwdDiff_iter_comp_le {c : ℕ → ℝ} {f : ℝ → ℝ} {ρ Q R ε 
       ring
     · refine sum_congr rfl fun s _ => ?_
       simp only [zsmul_eq_mul]
-  -- the bound
+  -- the bound: the `k = 1` term is bounded by `|c 1| |Δⁿ u t| ≤ Q R ε A`, the others by
+  -- `Q A xᵏ` with `x = 3 R ε ≤ 5 / 8`
   set x := 3 * R * ε with hx
   have hx0 : 0 ≤ x := by positivity
-  have hx1 : x ≤ 1 / 2 := by rw [hx]; linarith
-  have hg : HasSum (fun k => Q * A * x ^ k - (if k = 0 then Q * A else 0))
-      (Q * A * (1 - x)⁻¹ - Q * A) :=
-    ((hasSum_geometric_of_lt_one hx0 (by linarith)).mul_left (Q * A)).sub (hasSum_ite_eq 0 _)
+  have hx1 : x ≤ 5 / 8 := by rw [hx]; linarith
+  have hlin : |(fwdDiff 1)^[n] u t| ≤ ε * A := by simpa [hA] using hu n 0 (by omega)
+  have hg : HasSum (fun k => Q * A * x ^ k - (if k = 0 then Q * A else 0) -
+      (if k = 1 then Q * A * x else 0) + (if k = 1 then Q * R * ε * A else 0))
+      (Q * A * (1 - x)⁻¹ - Q * A - Q * A * x + Q * R * ε * A) :=
+    ((((hasSum_geometric_of_lt_one hx0 (by linarith)).mul_left (Q * A)).sub
+      (hasSum_ite_eq 0 _)).sub (hasSum_ite_eq 1 _)).add (hasSum_ite_eq 1 _)
   have hle := hS.norm_le_of_bounded hg fun k => by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · subst h
-      simp [hmono0]
-    · simp only [show k ≠ 0 by omega, ↓reduceIte, sub_zero]
+    rcases k with _ | _ | k
+    · simp [hmono0]
+    · simp only [zero_add, one_ne_zero, ↓reduceIte, sub_zero, pow_one, sub_self, zero_add]
       rw [Real.norm_eq_abs, abs_mul]
-      calc |c k| * |(fwdDiff 1)^[n] (fun τ => u τ ^ k) t|
-          ≤ (Q * R ^ k) * ((3 * ε) ^ k * A) :=
-            mul_le_mul (hc k) (hmono k) (abs_nonneg _) (by positivity)
-        _ = Q * A * x ^ k := by rw [hx, mul_pow, mul_pow, mul_pow]; ring
+      have hc1 : |c 1| ≤ Q * R := by simpa using hc 1
+      calc |c 1| * |(fwdDiff 1)^[n] u t| ≤ (Q * R) * (ε * A) :=
+            mul_le_mul hc1 hlin (abs_nonneg _) (mul_nonneg hQ hR)
+        _ = Q * R * ε * A := by ring
+    · simp only [show k + 1 + 1 ≠ 0 by omega, show k + 1 + 1 ≠ 1 by omega, ↓reduceIte, sub_zero,
+        add_zero]
+      rw [Real.norm_eq_abs, abs_mul]
+      calc |c (k + 1 + 1)| * |(fwdDiff 1)^[n] (fun τ => u τ ^ (k + 1 + 1)) t|
+          ≤ (Q * R ^ (k + 1 + 1)) * ((3 * ε) ^ (k + 1 + 1) * A) :=
+            mul_le_mul (hc _) (hmono _) (abs_nonneg _) (by positivity)
+        _ = Q * A * x ^ (k + 1 + 1) := by rw [hx, mul_pow, mul_pow, mul_pow]; ring
   rw [Real.norm_eq_abs] at hle
   refine hle.trans ?_
   have h1x : 0 < 1 - x := by linarith
-  have : Q * A * (1 - x)⁻¹ - Q * A = Q * A * x / (1 - x) := by field_simp; ring
-  rw [this, div_le_iff₀ h1x]
   have hQA : 0 ≤ Q * A := mul_nonneg hQ hA0
-  nlinarith [mul_nonneg hQA hx0]
+  have : Q * A * (1 - x)⁻¹ - Q * A - Q * A * x + Q * R * ε * A =
+      Q * A * x ^ 2 / (1 - x) + Q * R * ε * A := by field_simp; ring
+  rw [this]
+  have hk : Q * A * x ^ 2 / (1 - x) ≤ 5 * (Q * R * ε * A) := by
+    rw [div_le_iff₀ h1x]
+    have : Q * R * ε * A = Q * A * x / 3 := by rw [hx]; ring
+    rw [this]
+    nlinarith [mul_nonneg hQA hx0]
+  linarith
 
 end MathlibExt.Analysis.FiniteDifferenceChainRule
