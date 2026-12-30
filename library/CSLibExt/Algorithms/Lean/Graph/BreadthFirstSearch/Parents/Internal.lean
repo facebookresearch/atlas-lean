@@ -171,6 +171,14 @@ private structure ParentInvariant {V : Type u} [BEq V] [Hashable V]
 
 @[expose] public section
 
+private lemma parentEntries_insert {V : Type u} [BEq V] [Hashable V]
+    (state : ParentState V) (parent vertex : V) (distance : Nat) :
+    parentEntries
+      ⟨(state.core.1, (state.core.2.1.enqueue (vertex, distance + 1),
+          state.core.2.2.insert vertex (distance + 1))), state.parents.insert vertex parent⟩ =
+      parentEntries state ++ [(vertex, distance + 1)] := by
+  simp [parentEntries, List.append_assoc]
+
 private lemma parentInvariant_insert {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source : V) (state : ParentState V)
     (parent vertex : V) (distance : Nat)
@@ -183,122 +191,48 @@ private lemma parentInvariant_insert {V : Type u} [BEq V] [Hashable V] [LawfulBE
           state.core.2.2.insert vertex (distance + 1))), state.parents.insert vertex parent⟩ := by
   have fresh_none : state.core.2.2[vertex]? = none :=
     Std.HashMap.getElem?_eq_none_of_contains_eq_false fresh
-  have vertex_ne_source : vertex ≠ source := by
-    intro h
-    subst vertex
-    rw [invariant.source_zero] at fresh_none
-    contradiction
-  have vertex_ne_parent : vertex ≠ parent := by
-    intro h
-    subst vertex
-    rw [parent_distance] at fresh_none
-    contradiction
-  have vertex_not_mem : vertex ∉ (parentEntries state).map Prod.fst := by
-    intro h
-    obtain ⟨⟨other, otherDistance⟩, hentry, heq⟩ := List.mem_map.mp h
-    dsimp at heq
-    subst other
-    have hlookup := (invariant.map_matches vertex otherDistance).2 hentry
-    rw [fresh_none] at hlookup
-    contradiction
-  have inserted_map_matches : ∀ (other : V) (otherDistance : Nat),
-      (state.core.2.2.insert vertex (distance + 1))[other]? = some otherDistance ↔
-        (other, otherDistance) ∈ parentEntries state ++ [(vertex, distance + 1)] := by
-    intro other otherDistance
-    by_cases h : other = vertex
-    · subst other
-      rw [Std.HashMap.getElem?_insert_self]
-      simp only [List.mem_append, List.mem_singleton]
-      rw [← invariant.map_matches]
-      simp [fresh_none, eq_comm]
-    · rw [Std.HashMap.getElem?_insert]
-      have hbeq : (vertex == other) = false := by
-        simp [Ne.symm h]
-      rw [hbeq]
-      simp only [Bool.false_eq_true, ite_false]
-      rw [invariant.map_matches]
-      simp [h]
-  refine {
-    map_matches := ?_
-    nodup := ?_
-    source_zero := ?_
-    parent_none := ?_
-    parent_edge := ?_
-    parent_distance := ?_
-  }
+  have found_ne {other : V} {d : Nat} (found : state.core.2.2[other]? = some d) :
+      vertex ≠ other := by
+    rintro rfl
+    simp [fresh_none] at found
+  have source_ne := found_ne invariant.source_zero
+  constructor
   · intro other otherDistance
-    simpa [parentEntries, Queue.contents_enqueue, List.append_assoc] using
-      inserted_map_matches other otherDistance
-  · have hnodup : ((parentEntries state).map Prod.fst ++ [vertex]).Nodup := by
-      rw [List.nodup_append]
-      refine ⟨invariant.nodup, by simp, ?_⟩
-      intro a ha b hb
-      simp only [List.mem_singleton] at hb
-      subst b
-      intro h
-      subst a
-      exact vertex_not_mem ha
-    simpa [parentEntries, Queue.contents_enqueue, List.append_assoc] using hnodup
-  · simpa [Std.HashMap.getElem?_insert, vertex_ne_source] using invariant.source_zero
+    rw [parentEntries_insert, List.mem_append, List.mem_singleton, ← invariant.map_matches,
+      Std.HashMap.getElem?_insert]
+    by_cases h : vertex = other
+    · subst other
+      simp [fresh_none, eq_comm]
+    · simp [h, Ne.symm h]
+  · rw [parentEntries_insert, List.map_append, List.nodup_append]
+    refine ⟨invariant.nodup, by simp, fun a ha b hb => ?_⟩
+    obtain ⟨⟨_, d⟩, member, rfl⟩ := List.mem_map.mp ha
+    obtain rfl : b = vertex := by simpa using hb
+    exact (found_ne ((invariant.map_matches _ d).mpr member)).symm
+  · simpa [Std.HashMap.getElem?_insert, source_ne] using invariant.source_zero
   · intro other
-    by_cases h : other = vertex
+    by_cases h : vertex = other
     · subst other
-      simp [vertex_ne_source]
-    · rw [Std.HashMap.getElem?_insert, Std.HashMap.getElem?_insert]
-      have hbeq : (vertex == other) = false := by
-        simp [Ne.symm h]
-      rw [hbeq]
-      simp only [Bool.false_eq_true, ite_false]
-      exact invariant.parent_none other
-  · intro other otherParent hparent
-    by_cases h : other = vertex
+      simp [source_ne]
+    · simpa [Std.HashMap.getElem?_insert, h] using invariant.parent_none other
+  · intro other otherParent found
+    by_cases h : vertex = other
     · subst other
-      rw [Std.HashMap.getElem?_insert_self] at hparent
-      cases hparent
+      obtain rfl : parent = otherParent := by simpa using found
       exact edge
-    · rw [Std.HashMap.getElem?_insert] at hparent
-      have hbeq : (vertex == other) = false := by
-        simp [Ne.symm h]
-      rw [hbeq] at hparent
-      simp only [Bool.false_eq_true, ite_false] at hparent
-      have oldParent : state.parents[other]? = some otherParent := hparent
-      exact invariant.parent_edge other otherParent oldParent
-  · intro other otherParent hparent
-    by_cases h : other = vertex
+    · exact invariant.parent_edge other otherParent (by
+        simpa [Std.HashMap.getElem?_insert, h] using found)
+  · intro other otherParent found
+    by_cases h : vertex = other
     · subst other
-      rw [Std.HashMap.getElem?_insert_self] at hparent
-      cases hparent
-      refine ⟨distance, ?_, Std.HashMap.getElem?_insert_self⟩
-      rw [Std.HashMap.getElem?_insert]
-      have hbeq : (vertex == parent) = false := by
-        simp [vertex_ne_parent]
-      rw [hbeq]
-      simp only [Bool.false_eq_true, ite_false]
-      exact parent_distance
-    · rw [Std.HashMap.getElem?_insert] at hparent
-      have hbeq : (vertex == other) = false := by
-        simp [Ne.symm h]
-      rw [hbeq] at hparent
-      simp only [Bool.false_eq_true, ite_false] at hparent
-      have oldParent : state.parents[other]? = some otherParent := hparent
-      obtain ⟨oldDistance, hparentDistance, hotherDistance⟩ :=
-        invariant.parent_distance other otherParent oldParent
-      have otherParent_ne_vertex : otherParent ≠ vertex := by
-        intro heq
-        subst otherParent
-        rw [fresh_none] at hparentDistance
-        contradiction
-      refine ⟨oldDistance, ?_, ?_⟩
-      · rw [Std.HashMap.getElem?_insert]
-        have hparentBeq : (vertex == otherParent) = false := by
-          simp [Ne.symm otherParent_ne_vertex]
-        rw [hparentBeq]
-        simp only [Bool.false_eq_true, ite_false]
-        exact hparentDistance
-      · rw [Std.HashMap.getElem?_insert]
-        rw [hbeq]
-        simp only [Bool.false_eq_true, ite_false]
-        exact hotherDistance
+      obtain rfl : parent = otherParent := by simpa using found
+      exact ⟨distance, by
+        simpa [Std.HashMap.getElem?_insert, found_ne parent_distance] using parent_distance,
+        Std.HashMap.getElem?_insert_self⟩
+    · obtain ⟨d, parentFound, childFound⟩ := invariant.parent_distance other otherParent (by
+        simpa [Std.HashMap.getElem?_insert, h] using found)
+      exact ⟨d, by simpa [Std.HashMap.getElem?_insert, found_ne parentFound] using parentFound,
+        by simpa [Std.HashMap.getElem?_insert, h] using childFound⟩
 
 private lemma parentInitial_invariant {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source : V) :
@@ -410,14 +344,6 @@ private lemma parentFinal_invariant {V : Type u} [BEq V] [Hashable V] [LawfulBEq
       (parentRun graph graph.vertices.length (parentInitial source).ret).ret :=
   parentRun_invariant graph source graph.vertices.length (parentInitial source).ret
     (parentInitial_invariant graph source)
-
-private lemma parentEntries_insert {V : Type u} [BEq V] [Hashable V]
-    (state : ParentState V) (parent vertex : V) (distance : Nat) :
-    parentEntries
-      ⟨(state.core.1, (state.core.2.1.enqueue (vertex, distance + 1),
-          state.core.2.2.insert vertex (distance + 1))), state.parents.insert vertex parent⟩ =
-      parentEntries state ++ [(vertex, distance + 1)] := by
-  simp [parentEntries, List.append_assoc]
 
 private lemma scanParents_time_potential {V : Type u} [BEq V] [Hashable V]
     (parent : V) (distance : Nat) (neighbors : List V) (state : ParentState V) :
@@ -614,24 +540,13 @@ private lemma scanParents_ret_predecessor {V : Type u} [BEq V] [Hashable V] [Law
   induction neighbors generalizing state with
   | nil => simp [scanParents]
   | cons vertex neighbors ih =>
-      cases h : state.core.2.2.contains vertex with
-      | false =>
-          simp only [scanParents, TimeM.ret_bind, h, Bool.false_eq_true, ↓reduceIte]
-          rw [ih]
-          by_cases same : vertex = target
-          · subst vertex
-            simp [h]
-          · have opposite : target ≠ vertex := Ne.symm same
-            simp [Std.HashMap.contains_insert, Std.HashMap.getElem?_insert, same, opposite]
-      | true =>
-          simp only [scanParents, TimeM.ret_bind, h, ↓reduceIte]
-          rw [ih]
-          by_cases same : vertex = target
-          · subst vertex
-            simp [h]
-          · have opposite : target ≠ vertex := Ne.symm same
-            simp [opposite]
-
+      cases h : state.core.2.2.contains vertex <;>
+        simp only [scanParents, TimeM.ret_bind, h, Bool.false_eq_true, ↓reduceIte, ih] <;>
+        by_cases same : vertex = target
+      · simp [← same, h]
+      · simp [Std.HashMap.contains_insert, Std.HashMap.getElem?_insert, same, Ne.symm same]
+      · simp [← same, h]
+      · simp [Ne.symm same]
 
 private lemma parentStep_predecessor_eq_find? {V : Type u} [BEq V] [Hashable V]
     [LawfulBEq V] (graph : DirectedAdjacency V) (source : V) (state : ParentState V)
