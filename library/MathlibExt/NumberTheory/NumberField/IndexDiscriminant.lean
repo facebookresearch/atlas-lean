@@ -20,6 +20,13 @@ import Mathlib.FieldTheory.PrimitiveElement
 /-!
 # The index–discriminant formula
 
+The discriminant of a full-rank sublattice, the index of a power order and the
+squarefree-discriminant criterion for number fields. The lemmas on discriminants of monic
+polynomials that the proof uses, as a resultant, under ring maps and for a power basis, are stated
+in the namespace `NumberField.CubicIntegralBasis` of
+`MathlibExt.NumberTheory.NumberField.CubicIntegralBases211107`, which restates the other results
+of this module there.
+
 ## References
 
 * J. S. Milne, *Algebraic Number Theory*, v3.08 (July 19, 2020), Proposition 2.24 and
@@ -73,20 +80,31 @@ theorem Algebra.finiteIndex_span_iff_discr_ne_zero {B ι : Type*} [CommRing B] [
   exact hd.trans_ne (mul_ne_zero
     (pow_ne_zero _ (Int.natCast_ne_zero.mpr (AddSubgroup.finiteIndex_iff.mp hf))) hb)
 
-private theorem discr_as_resultant {R : Type*} [CommRing R] {f : R[X]} (hm : f.Monic)
+namespace NumberField.CubicIntegralBasis
+
+/-- **Discriminant as a resultant.** For a monic polynomial $f$ of positive degree $n$,
+$\operatorname{disc} f=(-1)^{n(n-1)/2}\operatorname{Res}(f,f')$, the resultant taken with
+degrees $n$ and $n-1$. -/
+theorem discr_as_resultant {R : Type*} [CommRing R] {f : R[X]} (hm : f.Monic)
     (hd : 0 < f.degree) : f.discr = (-1) ^ (f.natDegree * (f.natDegree - 1) / 2) *
       f.resultant f.derivative f.natDegree (f.natDegree - 1) := by
   rw [resultant_deriv hd, hm.leadingCoeff, mul_one, ← mul_assoc, ← mul_pow]
   simp
 
-private theorem map_monic_discr {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
+/-- **Discriminants of monic polynomials commute with ring maps.** For a ring map $\varphi$ to a
+nontrivial ring and a monic $f$ of positive degree, $\varphi(\operatorname{disc} f)$ is the
+discriminant of the image of $f$. -/
+theorem map_monic_discr {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
     (φ : R →+* S) {f : R[X]} (hm : f.Monic) (hd : 0 < f.natDegree) :
     φ f.discr = (f.map φ).discr := by
   rw [discr_as_resultant hm (natDegree_pos_iff_degree_pos.mp hd),
     discr_as_resultant (hm.map φ) (natDegree_pos_iff_degree_pos.mp (by rwa [hm.natDegree_map])),
     hm.natDegree_map, derivative_map, resultant_map_map, map_mul, map_pow, map_neg, map_one]
 
-private theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Algebra F L]
+/-- **Discriminant of a power basis.** For a finite separable field extension with a power basis,
+the discriminant of the minimal polynomial of the generator equals the discriminant of the
+power basis. -/
+theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Algebra F L]
     [FiniteDimensional F L] [Algebra.IsSeparable F L] (pb : PowerBasis F L) :
     (minpoly F pb.gen).discr = Algebra.discr F pb.basis := by
   classical
@@ -111,6 +129,8 @@ private theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Alge
   rw [Finset.prod_mem_multiset _ _ g.eval (fun _ ↦ rfl), Finset.prod_eq_multiset_prod,
     Multiset.toFinset_val, Multiset.dedup_eq_self.mpr (nodup_roots
       (Separable.map (Algebra.IsSeparable.isSeparable F pb.gen)))]
+
+end NumberField.CubicIntegralBasis
 
 namespace NumberField
 
@@ -141,8 +161,10 @@ theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(α : K)�
   rw [← discr_eq_discr K z, ← Algebra.discr_eq_index_sq_mul z A.toSubmodule c.basis]
   apply (Int.cast_injective (α := ℚ))
   change algebraMap ℤ ℚ _ = algebraMap ℤ ℚ _
-  rw [map_monic_discr _ hm (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α)), hmin,
-    discr_minpoly_powerBasis, ← Algebra.discr_reindex ℚ b.basis (finCongr hc.symm)]
+  rw [CubicIntegralBasis.map_monic_discr _ hm
+      (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α)), hmin,
+    CubicIntegralBasis.discr_minpoly_powerBasis, ← Algebra.discr_reindex ℚ b.basis
+      (finCongr hc.symm)]
   rw [Algebra.discr_def, Algebra.discr_def, RingHom.map_det]
   congr 1
   ext i j
