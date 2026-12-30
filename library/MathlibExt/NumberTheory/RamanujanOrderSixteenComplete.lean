@@ -132,36 +132,17 @@ private lemma poch_ne_zero {a Q : ℂ} (ha : ‖a‖ < 1) (hQ : ‖Q‖ < 1) : P
 
 private lemma poch_succ (a Q : ℂ) (hQ : ‖Q‖ < 1) :
     P a Q = (1 - a) * P (a * Q) Q := by
-  let e : Unit ⊕ ℕ ≃ ℕ :=
-    { toFun := Sum.elim (fun _ => 0) Nat.succ
-      invFun := fun n => match n with | 0 => .inl () | k + 1 => .inr k
-      left_inv := by rintro (⟨⟩ | n) <;> rfl
-      right_inv := by rintro (_ | n) <;> rfl }
-  have h1 := hasProd_qPochhammerInf a Q hQ
-  have h2 : HasProd (fun n : ℕ => 1 - a * Q ^ (n + 1)) (P (a * Q) Q) :=
-    (hasProd_qPochhammerInf (a * Q) Q hQ).congr_fun fun n => by rw [pow_succ']; ring
-  have h0 : HasProd (fun _ : Unit => 1 - a) (1 - a) := hasProd_unique _
-  have hcomb : HasProd (Sum.elim (fun _ : Unit => 1 - a) (fun n : ℕ => 1 - a * Q ^ (n + 1)))
-      ((1 - a) * P (a * Q) Q) := HasProd.sum h0 h2
-  have he : HasProd (fun n : ℕ => 1 - a * Q ^ n) ((1 - a) * P (a * Q) Q) := by
-    refine (e.hasProd_iff.mp ?_)
-    refine hcomb.congr_fun ?_
-    rintro (⟨⟩ | n)
-    · simp [e]
-    · simp [e]
-  exact h1.unique he
+  have htail : HasProd (fun n : ℕ => 1 - a * Q ^ (n + 1)) (P (a * Q) Q) :=
+    (hasProd_qPochhammerInf (a * Q) Q hQ).congr_fun fun n => by rw [pow_succ', mul_assoc]
+  simpa only [qPochhammerInf, pow_zero, mul_one] using (hasProd_qPochhammerInf a Q hQ).unique
+    (HasProd.zero_mul (f := fun n : ℕ => 1 - a * Q ^ n) htail)
 
 private lemma poch_split_at (a Q : ℂ) (hQ : ‖Q‖ < 1) (M : ℕ) :
     P a Q = (∏ i ∈ Finset.range M, (1 - a * Q ^ i)) * P (a * Q ^ M) Q := by
-  induction M generalizing a with
-  | zero => simp
-  | succ M ih =>
-    rw [Finset.prod_range_succ', pow_zero, mul_one, poch_succ a Q hQ, ih (a * Q)]
-    have hprod : ∏ k ∈ Finset.range M, (1 - a * Q ^ (k + 1)) =
-        ∏ k ∈ Finset.range M, (1 - a * Q * Q ^ k) :=
-      Finset.prod_congr rfl fun k _ => by rw [pow_succ']; ring
-    rw [hprod, show a * Q ^ (M + 1) = a * Q * Q ^ M by rw [pow_succ']; ring]
-    ring
+  apply (hasProd_qPochhammerInf a Q hQ).unique
+  apply HasProd.prod_range_mul
+  exact (hasProd_qPochhammerInf (a * Q ^ M) Q hQ).congr_fun fun n => by
+    rw [Nat.add_comm n M, pow_add, mul_assoc]
 
 /-! ### Logarithmic derivative of `qPochhammerInfRaw u Q` -/
 
@@ -1522,50 +1503,95 @@ private lemma poch_split_two {Q : ℂ} (hQ : ‖Q‖ < 1) (a : ℂ) :
   simpa [Fin.prod_univ_two, pow_zero, pow_one, mul_one] using
     qPochhammerInfRaw_split a Q hQ 2
 
+/-- For any complex `τ`, the two exponential factors at `16τ` are `q²` and `q¹⁶`,
+where `q = exp (2πiτ)`. -/
+private lemma theta16_exps (τ : ℂ) :
+    let q := Complex.exp (2 * Real.pi * Complex.I * τ)
+    Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 ∧
+      Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
+  dsimp only
+  constructor <;> rw [← Complex.exp_nat_mul] <;> congr 1 <;> ring
+
+/-- For `Im τ > 0`, the derivative of the theta function at zero with parameter `16τ`
+is `2q²` times the cube of the diagonal product with base `q¹⁶`, where `q = exp (2πiτ)`. -/
+private lemma theta16_deriv_zero {τ : ℂ} (hτ : 0 < τ.im) :
+    let q := Complex.exp (2 * Real.pi * Complex.I * τ)
+    deriv (fun w => jacobiThetaOneSine w (16 * τ) (by simp [hτ])) 0 =
+      2 * q ^ 2 * P (q ^ 16) (q ^ 16) ^ 3 := by
+  obtain ⟨hr, hQ⟩ := theta16_exps τ
+  simpa only [hr, hQ] using (hasDerivAt_jacobiThetaOneSine_zero (16 * τ) (by simp [hτ])).deriv
+
+/-- For `Im τ > 0`, complex `z` and natural `c ≤ 16`, shifting `z` by `cπτ` gives
+Pochhammer factors with complementary exponents `c` and `16 - c` at parameter `16τ`. -/
+private lemma theta16_add {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) (c : ℕ) (hc : c ≤ 16) :
+    let q := Complex.exp (2 * Real.pi * Complex.I * τ)
+    let s := Complex.exp (Real.pi * Complex.I * τ)
+    let w := Complex.exp (2 * Complex.I * z)
+    jacobiThetaOneSine (z + (c : ℂ) * (Real.pi * τ)) (16 * τ) (by simp [hτ]) =
+      Complex.I * q ^ 2 * Complex.exp (-(Complex.I * z)) * s⁻¹ ^ c *
+        (P (q ^ 16) (q ^ 16) * P (w * q ^ c) (q ^ 16) * P (w⁻¹ * q ^ (16 - c)) (q ^ 16)) := by
+  intro q s w
+  have hq_norm : ‖q‖ < 1 := by
+    dsimp only [q]; simpa using norm_exp_pi_I_mul_lt hτ (c := 2) zero_lt_two
+  have hQ_norm : ‖q ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
+  obtain ⟨hr, hQ⟩ := theta16_exps τ
+  set x := z + (c : ℂ) * (Real.pi * τ)
+  have he : Complex.exp (2 * Complex.I * x) = w * q ^ c := by
+    dsimp only [x, w, q]; rw [← Complex.exp_nat_mul, ← Complex.exp_add]; congr 1; ring
+  have he' : Complex.exp (-(Complex.I * x)) = Complex.exp (-(Complex.I * z)) * s⁻¹ ^ c := by
+    dsimp only [x, s]; rw [inv_pow, ← Complex.exp_nat_mul, ← Complex.exp_neg, ← Complex.exp_add]
+    congr 1; ring
+  have hshift : (w * q ^ c)⁻¹ * q ^ 16 = w⁻¹ * q ^ (16 - c) := by
+    rw [mul_inv, mul_assoc, mul_comm (q ^ c)⁻¹,
+      ← pow_sub₀ _ (Complex.exp_ne_zero _) hc]
+  have hsin : Complex.exp (Complex.I * x) * (1 - Complex.exp (-(2 * Complex.I * x))) =
+      -Complex.exp (-(Complex.I * x)) * (1 - Complex.exp (2 * Complex.I * x)) := by
+    rw [mul_sub, mul_one, ← Complex.exp_add, neg_mul, mul_sub, mul_one, ← Complex.exp_add,
+      show Complex.I * x + -(2 * Complex.I * x) = -(Complex.I * x) by ring,
+      show -(Complex.I * x) + 2 * Complex.I * x = Complex.I * x by ring, neg_sub]
+  rw [Complex.exp_neg (2 * Complex.I * x), he, he'] at hsin
+  rw [jacobiThetaOneSine_eq_qPochhammer, hr, hQ, Complex.exp_neg (2 * Complex.I * x), he,
+    poch_succ (w * q ^ c)⁻¹ _ hQ_norm, poch_succ (w * q ^ c) _ hQ_norm,
+    hshift, mul_comm (q ^ 16) (w * q ^ c)]
+  linear_combination -Complex.I * q ^ 2 * P (q ^ 16) (q ^ 16) *
+    P (w * q ^ c * q ^ 16) (q ^ 16) * P (w⁻¹ * q ^ (16 - c)) (q ^ 16) * hsin
+
+/-- For `Im τ > 0`, complex `z` and natural `c ≤ 16`, the product at `z ± cπτ` pairs
+opposite phases at each complementary exponent, with `w = exp (2iz)` and `q = exp (2πiτ)`. -/
+private lemma theta16_shift_pair {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) (c : ℕ) (hc : c ≤ 16) :
+    let q := Complex.exp (2 * Real.pi * Complex.I * τ)
+    let w := Complex.exp (2 * Complex.I * z)
+    let θ : ℂ → ℂ := fun t => jacobiThetaOneSine t (16 * τ) (by simp [hτ])
+    let pair := fun k : ℕ => P (w * q ^ k) (q ^ 16) * P (w⁻¹ * q ^ k) (q ^ 16)
+    θ (z + (c : ℂ) * (Real.pi * τ)) * θ (z - (c : ℂ) * (Real.pi * τ)) =
+      q ^ 4 * (q ^ c)⁻¹ * P (q ^ 16) (q ^ 16) ^ 2 * pair c * pair (16 - c) := by
+  intro q w θ pair
+  let s := Complex.exp (Real.pi * Complex.I * τ)
+  have hs2 : s ^ 2 = q := by
+    dsimp only [s, q]; rw [← Complex.exp_nat_mul]; congr 1; ring
+  have hs2c : (s⁻¹ ^ c) ^ 2 = (q ^ c)⁻¹ := by
+    rw [← pow_mul, mul_comm c 2, pow_mul, inv_pow, hs2, inv_pow]
+  have hphase : Complex.exp (-(Complex.I * z)) * Complex.exp (Complex.I * z) = 1 := by
+    rw [← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
+  dsimp only [θ]
+  rw [show z - (c : ℂ) * (Real.pi * τ) = -(-z + (c : ℂ) * (Real.pi * τ)) by ring,
+    jacobiThetaOneSine_neg, theta16_add hτ z c hc, theta16_add hτ (-z) c hc,
+    mul_neg Complex.I z, neg_neg, mul_neg (2 * Complex.I) z,
+    Complex.exp_neg (2 * Complex.I * z), inv_inv]
+  calc
+    _ = -(Complex.I ^ 2) * (Complex.exp (-(Complex.I * z)) * Complex.exp (Complex.I * z)) *
+        q ^ 4 * (s⁻¹ ^ c) ^ 2 * P (q ^ 16) (q ^ 16) ^ 2 * pair c * pair (16 - c) := by
+          dsimp only [pair, w, q, s]; ring
+    _ = _ := by rw [Complex.I_sq, neg_neg, hphase, hs2c, one_mul, one_mul]
+
 private lemma theta16_at_c_pi_tau {τ : ℂ} (hτ : 0 < τ.im) (c : ℕ) (hc : c ≤ 16) :
     let q := Complex.exp (2 * Real.pi * Complex.I * τ)
     let s := Complex.exp (Real.pi * Complex.I * τ)
     jacobiThetaOneSine ((c : ℂ) * (Real.pi * τ)) (16 * τ) (by simp [hτ]) =
       Complex.I * q ^ 2 * s⁻¹ ^ c *
         (P (q ^ 16) (q ^ 16) * P (q ^ c) (q ^ 16) * P (q ^ (16 - c)) (q ^ 16)) := by
-  intro q s
-  have hτ16 : 0 < (16 * τ).im := by simp [hτ]
-  have hq_norm : ‖q‖ < 1 := by
-    dsimp only [q]; simpa using norm_exp_pi_I_mul_lt hτ (c := 2) zero_lt_two
-  have hQ_norm : ‖q ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
-  have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hs2 : s ^ 2 = q := by
-    dsimp only [s, q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have he1 : Complex.exp (Complex.I * ((c : ℂ) * (Real.pi * τ))) = s ^ c := by
-    dsimp only [s]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have he2 : Complex.exp (2 * Complex.I * ((c : ℂ) * (Real.pi * τ))) = q ^ c := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have he3 : Complex.exp (-(2 * Complex.I * ((c : ℂ) * (Real.pi * τ)))) = (q ^ c)⁻¹ := by
-    rw [Complex.exp_neg, he2]
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  have hs0 : s ≠ 0 := Complex.exp_ne_zero _
-  rw [jacobiThetaOneSine_eq_qPochhammer _ (16 * τ) hτ16, hr, hQ, he1, he2, he3,
-    poch_succ ((q ^ c)⁻¹) (q ^ 16) hQ_norm, poch_succ (q ^ c) (q ^ 16) hQ_norm]
-  have hq16c : (q ^ c)⁻¹ * q ^ 16 = q ^ (16 - c) := by
-    have h16 : q ^ (c + (16 - c)) = q ^ 16 := by rw [Nat.add_sub_cancel' hc]
-    rw [← h16, pow_add, inv_mul_cancel_left₀ (pow_ne_zero c hq0)]
-  have hq16p : q ^ 16 * q ^ c = q ^ c * q ^ 16 := mul_comm _ _
-  have hsc : s ^ c * (1 - (q ^ c)⁻¹) = -s⁻¹ ^ c * (1 - q ^ c) := by
-    rw [← hs2, ← pow_mul, mul_comm 2 c, pow_mul, inv_pow]
-    field_simp [pow_ne_zero c hs0]
-    ring
-  rw [hq16c, hq16p]
-  calc
-    -Complex.I * q ^ 2 * s ^ c *
-        (P (q ^ 16) (q ^ 16) * P (q ^ c * q ^ 16) (q ^ 16) *
-          ((1 - (q ^ c)⁻¹) * P (q ^ (16 - c)) (q ^ 16)))
-      = -Complex.I * q ^ 2 * (s ^ c * (1 - (q ^ c)⁻¹)) *
-          (P (q ^ 16) (q ^ 16) * P (q ^ c * q ^ 16) (q ^ 16) * P (q ^ (16 - c)) (q ^ 16)) := by
-        ring
-    _ = _ := by rw [hsc]; ring
+  simpa only [zero_add, mul_zero, neg_zero, Complex.exp_zero, inv_one, one_mul, mul_one]
+    using theta16_add hτ 0 c hc
 
 private lemma theta16_at_eight {τ : ℂ} (hτ : 0 < τ.im) :
     let q := Complex.exp (2 * Real.pi * Complex.I * τ)
@@ -1848,12 +1874,7 @@ private lemma weight_n_of_pair {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
   rw [hres]
   -- Evaluate K * deriv θ 0 / D 0 in terms of q-Pochhammer products!
   have hd0_val : deriv θ 0 = 2 * q ^ 2 * P (q ^ 16) (q ^ 16) ^ 3 := by
-    have h1' := (hasDerivAt_jacobiThetaOneSine_zero (16 * τ) hτ16).deriv
-    have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-      rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
-    have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-      rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
-    simpa only [θ, hr, hQ] using h1'
+    simpa only [θ, hq_eq] using theta16_deriv_zero hτ
   set s := Complex.exp (Real.pi * Complex.I * τ)
   have hs2 : s ^ 2 = q := by
     dsimp only [s]; rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
@@ -2039,10 +2060,7 @@ private lemma theta16_at_two_pi_div_three {τ : ℂ} (hτ : 0 < τ.im) :
   have hQ_norm : ‖q ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
   set ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
   obtain ⟨hω3, hωsum, hωdiff⟩ := omega_props
-  have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
+  obtain ⟨hr, hQ⟩ := theta16_exps τ
   have he1 : Complex.exp (Complex.I * (2 * (Real.pi / 3))) = ω := by
     dsimp only [ω]; congr 1; ring
   have he2 : Complex.exp (2 * Complex.I * (2 * (Real.pi / 3))) = ω ^ 2 := by
@@ -2079,117 +2097,28 @@ private lemma theta16_pi_div_three_pair {τ : ℂ} (hτ : 0 < τ.im) (c : ℕ) (
         (P (q ^ (3 * c)) (q ^ 48) * P (q ^ (3 * (16 - c))) (q ^ 48)) /
           (P (q ^ c) (q ^ 16) * P (q ^ (16 - c)) (q ^ 16)) := by
   intro q θ
-  have hτ16 : 0 < (16 * τ).im := by simp [hτ]
   have hq_norm : ‖q‖ < 1 := by
     dsimp only [q]; simpa using norm_exp_pi_I_mul_lt hτ (c := 2) zero_lt_two
   have hQ_norm : ‖q ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  set s : ℂ := Complex.exp (Real.pi * Complex.I * τ)
-  have hs0 : s ≠ 0 := Complex.exp_ne_zero _
-  have hs2 : s ^ 2 = q := by
-    dsimp only [s, q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  set u : ℂ := Complex.exp (Real.pi * Complex.I / 3)
   set ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
   obtain ⟨hω3, hωsum, _⟩ := omega_props
-  have hu2 : u ^ 2 = ω := by
-    dsimp only [u, ω]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hq16c : (q ^ c)⁻¹ * q ^ 16 = q ^ (16 - c) := by
-    have h16 : q ^ (c + (16 - c)) = q ^ 16 := by rw [Nat.add_sub_cancel' (by omega : c ≤ 16)]
-    rw [← h16, pow_add, inv_mul_cancel_left₀ (pow_ne_zero c hq0)]
-  -- Evaluate θ(π/3 + c πτ).
-  have hplus : θ (Real.pi / 3 + (c : ℂ) * (Real.pi * τ)) =
-      Complex.I * q ^ 2 * u * ω ^ 2 * s⁻¹ ^ c *
-        (P (q ^ 16) (q ^ 16) * P (ω * q ^ c) (q ^ 16) * P (ω ^ 2 * q ^ (16 - c)) (q ^ 16)) := by
-    have he1 :
-        Complex.exp (Complex.I * (Real.pi / 3 + (c : ℂ) * (Real.pi * τ))) = u * s ^ c := by
-      dsimp only [u, s]; rw [← Complex.exp_nat_mul, ← Complex.exp_add]; congr 1; ring
-    have he2 : Complex.exp (2 * Complex.I * (Real.pi / 3 + (c : ℂ) * (Real.pi * τ))) =
-        ω * q ^ c := by
-      dsimp only [ω, q]; rw [← Complex.exp_nat_mul, ← Complex.exp_add]; congr 1; ring
-    have he3 : Complex.exp (-(2 * Complex.I * (Real.pi / 3 + (c : ℂ) * (Real.pi * τ)))) =
-        ω ^ 2 * (q ^ c)⁻¹ := by
-      rw [Complex.exp_neg, he2, mul_inv]
-      have hωinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hω3])
-      rw [hωinv]
-    dsimp only [θ]
-    rw [jacobiThetaOneSine_eq_qPochhammer _ (16 * τ) hτ16, hr, hQ, he1, he2, he3,
-      poch_succ (ω ^ 2 * (q ^ c)⁻¹) (q ^ 16) hQ_norm,
-      poch_succ (ω * q ^ c) (q ^ 16) hQ_norm]
-    have h1' : ω ^ 2 * (q ^ c)⁻¹ * q ^ 16 = ω ^ 2 * q ^ (16 - c) := by rw [mul_assoc, hq16c]
-    have h2' : q ^ 16 * (ω * q ^ c) = ω * q ^ c * q ^ 16 := mul_comm _ _
-    have hsc : s ^ c * (1 - ω ^ 2 * (q ^ c)⁻¹) = -(ω ^ 2 * s⁻¹ ^ c) * (1 - ω * q ^ c) := by
-      rw [← hs2, ← pow_mul, mul_comm 2 c, pow_mul, inv_pow]
-      field_simp [pow_ne_zero c hs0]
-      linear_combination -(s ^ c) ^ 2 * hω3
-    rw [h1', h2']
-    calc
-      -Complex.I * q ^ 2 * (u * s ^ c) *
-          (P (q ^ 16) (q ^ 16) * P (ω * q ^ c * q ^ 16) (q ^ 16) *
-            ((1 - ω ^ 2 * (q ^ c)⁻¹) * P (ω ^ 2 * q ^ (16 - c)) (q ^ 16)))
-        = -Complex.I * q ^ 2 * u * (s ^ c * (1 - ω ^ 2 * (q ^ c)⁻¹)) *
-            (P (q ^ 16) (q ^ 16) * P (ω * q ^ c * q ^ 16) (q ^ 16) *
-              P (ω ^ 2 * q ^ (16 - c)) (q ^ 16)) := by ring
-      _ = _ := by rw [hsc]; ring
-  -- Evaluate θ(π/3 - c πτ).
-  have hminus : θ (Real.pi / 3 - (c : ℂ) * (Real.pi * τ)) =
-      -Complex.I * q ^ 2 * u * s⁻¹ ^ c *
-        (P (q ^ 16) (q ^ 16) * P (ω * q ^ (16 - c)) (q ^ 16) * P (ω ^ 2 * q ^ c) (q ^ 16)) := by
-    have he1 : Complex.exp (Complex.I * (Real.pi / 3 - (c : ℂ) * (Real.pi * τ))) =
-        u * s⁻¹ ^ c := by
-      dsimp only [u, s]
-      rw [inv_pow, ← Complex.exp_nat_mul, ← Complex.exp_neg, ← Complex.exp_add]
-      congr 1; ring
-    have he2 : Complex.exp (2 * Complex.I * (Real.pi / 3 - (c : ℂ) * (Real.pi * τ))) =
-        ω * (q ^ c)⁻¹ := by
-      dsimp only [ω, q]
-      rw [← Complex.exp_nat_mul, ← Complex.exp_neg, ← Complex.exp_add]
-      congr 1; ring
-    have he3 : Complex.exp (-(2 * Complex.I * (Real.pi / 3 - (c : ℂ) * (Real.pi * τ)))) =
-        ω ^ 2 * q ^ c := by
-      rw [Complex.exp_neg, he2, mul_inv, inv_inv]
-      have hωinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hω3])
-      rw [hωinv]
-    dsimp only [θ]
-    rw [jacobiThetaOneSine_eq_qPochhammer _ (16 * τ) hτ16, hr, hQ, he1, he2, he3]
-    have h1' : q ^ 16 * (ω * (q ^ c)⁻¹) = ω * q ^ (16 - c) := by
-      rw [mul_left_comm, mul_comm (q ^ 16), hq16c]
-    rw [h1']; ring
-  -- Combine via `poch_cube_root_prod`.
+  have hw : Complex.exp (2 * Complex.I * (Real.pi / 3)) = ω := by
+    dsimp only [ω]; congr 1; ring
+  have hωinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hω3])
+  have hpair := theta16_shift_pair hτ (Real.pi / 3) c (by omega)
+  dsimp only at hpair
+  rw [hw, hωinv] at hpair
   have hpc_ne : P (q ^ c) (q ^ 16) ≠ 0 := poch_ne_zero (norm_pow_lt hq_norm (by omega)) hQ_norm
   have hp16c_ne : P (q ^ (16 - c)) (q ^ 16) ≠ 0 :=
     poch_ne_zero (norm_pow_lt hq_norm (by omega)) hQ_norm
-  have hcube1 : P (q ^ c) (q ^ 16) * P (ω * q ^ c) (q ^ 16) * P (ω ^ 2 * q ^ c) (q ^ 16) =
-      P (q ^ (3 * c)) (q ^ 48) := by
-    have h := poch_cube_root_prod hQ_norm hω3 hωsum (q ^ c)
-    rw [← pow_mul, mul_comm c 3, ← pow_mul] at h
+  have hcube (k : ℕ) : P (q ^ k) (q ^ 16) * P (ω * q ^ k) (q ^ 16) *
+      P (ω ^ 2 * q ^ k) (q ^ 16) = P (q ^ (3 * k)) (q ^ 48) := by
+    have h := poch_cube_root_prod hQ_norm hω3 hωsum (q ^ k)
+    rw [← pow_mul, mul_comm k 3, ← pow_mul] at h
     exact h
-  have hcube2 : P (q ^ (16 - c)) (q ^ 16) * P (ω * q ^ (16 - c)) (q ^ 16) *
-      P (ω ^ 2 * q ^ (16 - c)) (q ^ 16) = P (q ^ (3 * (16 - c))) (q ^ 48) := by
-    have h := poch_cube_root_prod hQ_norm hω3 hωsum (q ^ (16 - c))
-    rw [← pow_mul, mul_comm (16 - c) 3, ← pow_mul] at h
-    exact h
-  have hs2c : (s⁻¹ ^ c) ^ 2 = (q ^ c)⁻¹ := by
-    rw [← pow_mul, mul_comm c 2, pow_mul, inv_pow, hs2, inv_pow]
-  rw [hplus, hminus]
-  rw [eq_div_iff (mul_ne_zero hpc_ne hp16c_ne)]
-  calc
-    Complex.I * q ^ 2 * u * ω ^ 2 * s⁻¹ ^ c *
-        (P (q ^ 16) (q ^ 16) * P (ω * q ^ c) (q ^ 16) * P (ω ^ 2 * q ^ (16 - c)) (q ^ 16)) *
-      (-Complex.I * q ^ 2 * u * s⁻¹ ^ c *
-        (P (q ^ 16) (q ^ 16) * P (ω * q ^ (16 - c)) (q ^ 16) * P (ω ^ 2 * q ^ c) (q ^ 16))) *
-      (P (q ^ c) (q ^ 16) * P (q ^ (16 - c)) (q ^ 16))
-      = (-Complex.I ^ 2) * q ^ 4 * (u ^ 2 * ω ^ 2) * (s⁻¹ ^ c) ^ 2 * P (q ^ 16) (q ^ 16) ^ 2 *
-          ((P (q ^ c) (q ^ 16) * P (ω * q ^ c) (q ^ 16) * P (ω ^ 2 * q ^ c) (q ^ 16)) *
-            (P (q ^ (16 - c)) (q ^ 16) * P (ω * q ^ (16 - c)) (q ^ 16) *
-              P (ω ^ 2 * q ^ (16 - c)) (q ^ 16))) := by ring
-    _ = q ^ 4 * (q ^ c)⁻¹ * P (q ^ 16) (q ^ 16) ^ 2 *
-          (P (q ^ (3 * c)) (q ^ 48) * P (q ^ (3 * (16 - c))) (q ^ 48)) := by
-        rw [Complex.I_sq, hu2, show ω * ω ^ 2 = ω ^ 3 by ring, hω3, hs2c, hcube1, hcube2]
-        ring
+  dsimp only [θ]
+  rw [hpair, eq_div_iff (mul_ne_zero hpc_ne hp16c_ne), ← hcube c, ← hcube (16 - c)]
+  ring
 
 private lemma legendre_three_of_pair {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
     (a b : ℕ) (hpair : (a = 1 ∧ b = 7) ∨ (a = 3 ∧ b = 5)) :
@@ -2255,13 +2184,7 @@ private lemma legendre_three_of_pair {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0
     exact div_ne_zero (Complex.ofReal_ne_zero.mpr this) two_ne_zero
   -- Substitute explicit q-Pochhammer values into RHS.
   have hd0_val : deriv θ 0 = 2 * q ^ 2 * P (q ^ 16) (q ^ 16) ^ 3 := by
-    have h1' := (hasDerivAt_jacobiThetaOneSine_zero (16 * τ) hτ16).deriv
-    have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-      rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
-    have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-      rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
-    rw [hr, hQ] at h1'
-    exact h1'
+    simpa only [θ, hq_eq] using theta16_deriv_zero hτ
   set s : ℂ := Complex.exp (Real.pi * Complex.I * τ)
   have hs2 : s ^ 2 = q := by
     dsimp only [s]; rw [← hq_eq, ← Complex.exp_nat_mul]; congr 1; ring
@@ -2539,10 +2462,7 @@ private lemma theta16_at_pi_div_two {τ : ℂ} (hτ : 0 < τ.im) :
     dsimp only [q]; simpa using norm_exp_pi_I_mul_lt hτ (c := 2) zero_lt_two
   have hQ_norm : ‖q ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
   have h16_ne : P (q ^ 16) (q ^ 16) ≠ 0 := poch_ne_zero hQ_norm hQ_norm
-  have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q ^ 2 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q ^ 16 := by
-    dsimp only [q]; rw [← Complex.exp_nat_mul]; congr 1; ring
+  obtain ⟨hr, hQ⟩ := theta16_exps τ
   have he1 : Complex.exp (Complex.I * (2 * (Real.pi / 4))) = Complex.I := by
     rw [show Complex.I * (2 * ((Real.pi : ℂ) / 4)) = Real.pi / 2 * Complex.I by ring,
       Complex.exp_pi_div_two_mul_I]
@@ -2574,117 +2494,22 @@ private lemma theta16_pi_div_four_pair {τ : ℂ} (hτ : 0 < τ.im) (c : ℕ) (h
       q' ^ 4 * (q' ^ c)⁻¹ * P (q' ^ 16) (q' ^ 16) ^ 2 *
         P (-q' ^ (2 * c)) (q' ^ 32) * P (-q' ^ (2 * (16 - c))) (q' ^ 32) := by
   intro q' θ
-  have hτ16 : 0 < (16 * τ).im := by simp [hτ]
   have hq_norm : ‖q'‖ < 1 := by
     dsimp only [q']; simpa using norm_exp_pi_I_mul_lt hτ (c := 2) zero_lt_two
   have hQ_norm : ‖q' ^ 16‖ < 1 := norm_pow_lt hq_norm (by decide)
-  have hq0 : q' ≠ 0 := Complex.exp_ne_zero _
-  set s' : ℂ := Complex.exp (Real.pi * Complex.I * τ)
-  have hs0 : s' ≠ 0 := Complex.exp_ne_zero _
-  have hs2 : s' ^ 2 = q' := by
-    dsimp only [s', q']; rw [← Complex.exp_nat_mul]; congr 1; ring
-  set v : ℂ := Complex.exp (Real.pi * Complex.I / 4)
-  have hv2 : v ^ 2 = Complex.I := by
-    dsimp only [v]
-    rw [← Complex.exp_nat_mul, show (2 : ℕ) * ((Real.pi : ℂ) * Complex.I / 4) =
-      Real.pi / 2 * Complex.I by push_cast; ring, Complex.exp_pi_div_two_mul_I]
-  have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q' ^ 2 := by
-    dsimp only [q']; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q' ^ 16 := by
-    dsimp only [q']; rw [← Complex.exp_nat_mul]; congr 1; ring
-  have hq16c : (q' ^ c)⁻¹ * q' ^ 16 = q' ^ (16 - c) := by
-    have h16 : q' ^ (c + (16 - c)) = q' ^ 16 := by rw [Nat.add_sub_cancel' (by omega : c ≤ 16)]
-    rw [← h16, pow_add, inv_mul_cancel_left₀ (pow_ne_zero c hq0)]
-  have hplus : θ (Real.pi / 4 + (c : ℂ) * (Real.pi * τ)) =
-      q' ^ 2 * v * s'⁻¹ ^ c *
-        (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ c) (q' ^ 16) *
-          P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)) := by
-    have he1 :
-        Complex.exp (Complex.I * (Real.pi / 4 + (c : ℂ) * (Real.pi * τ))) = v * s' ^ c := by
-      dsimp only [v, s']; rw [← Complex.exp_nat_mul, ← Complex.exp_add]; congr 1; ring
-    have he2 : Complex.exp (2 * Complex.I * (Real.pi / 4 + (c : ℂ) * (Real.pi * τ))) =
-        Complex.I * q' ^ c := by
-      rw [show 2 * Complex.I * (Real.pi / 4 + (c : ℂ) * (Real.pi * τ)) =
-        Real.pi / 2 * Complex.I + (c : ℕ) * (2 * Real.pi * Complex.I * τ) by ring,
-        Complex.exp_add, Complex.exp_pi_div_two_mul_I, Complex.exp_nat_mul]
-    have he3 : Complex.exp (-(2 * Complex.I * (Real.pi / 4 + (c : ℂ) * (Real.pi * τ)))) =
-        -Complex.I * (q' ^ c)⁻¹ := by
-      rw [Complex.exp_neg, he2, mul_inv, Complex.inv_I]
-    dsimp only [θ]
-    rw [jacobiThetaOneSine_eq_qPochhammer _ (16 * τ) hτ16, hr, hQ, he1, he2, he3,
-      poch_succ (-Complex.I * (q' ^ c)⁻¹) (q' ^ 16) hQ_norm,
-      poch_succ (Complex.I * q' ^ c) (q' ^ 16) hQ_norm]
-    have h1' : -Complex.I * (q' ^ c)⁻¹ * q' ^ 16 = -Complex.I * q' ^ (16 - c) := by
-      rw [mul_assoc, hq16c]
-    have h2' : q' ^ 16 * (Complex.I * q' ^ c) = Complex.I * q' ^ c * q' ^ 16 := mul_comm _ _
-    have hsc : s' ^ c * (1 - -Complex.I * (q' ^ c)⁻¹) =
-        Complex.I * s'⁻¹ ^ c * (1 - Complex.I * q' ^ c) := by
-      rw [← hs2, ← pow_mul, mul_comm 2 c, pow_mul, inv_pow]
-      field_simp [pow_ne_zero c hs0]
-      linear_combination (s' ^ c) ^ 2 * Complex.I_sq
-    rw [h1', h2']
-    calc
-      -Complex.I * q' ^ 2 * (v * s' ^ c) *
-          (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ c * q' ^ 16) (q' ^ 16) *
-            ((1 - -Complex.I * (q' ^ c)⁻¹) * P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)))
-        = -Complex.I * q' ^ 2 * v * (s' ^ c * (1 - -Complex.I * (q' ^ c)⁻¹)) *
-            (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ c * q' ^ 16) (q' ^ 16) *
-              P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)) := by ring
-      _ = (-Complex.I ^ 2) * q' ^ 2 * v * s'⁻¹ ^ c *
-            (P (q' ^ 16) (q' ^ 16) * ((1 - Complex.I * q' ^ c) *
-              P (Complex.I * q' ^ c * q' ^ 16) (q' ^ 16)) *
-              P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)) := by rw [hsc]; ring
-      _ = _ := by rw [Complex.I_sq]; ring
-  have hminus : θ (Real.pi / 4 - (c : ℂ) * (Real.pi * τ)) =
-      -Complex.I * q' ^ 2 * v * s'⁻¹ ^ c *
-        (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ (16 - c)) (q' ^ 16) *
-          P (-Complex.I * q' ^ c) (q' ^ 16)) := by
-    have he1 : Complex.exp (Complex.I * (Real.pi / 4 - (c : ℂ) * (Real.pi * τ))) =
-        v * s'⁻¹ ^ c := by
-      dsimp only [v, s']
-      rw [inv_pow, ← Complex.exp_nat_mul, ← Complex.exp_neg, ← Complex.exp_add]
-      congr 1; ring
-    have he2 : Complex.exp (2 * Complex.I * (Real.pi / 4 - (c : ℂ) * (Real.pi * τ))) =
-        Complex.I * (q' ^ c)⁻¹ := by
-      rw [show 2 * Complex.I * (Real.pi / 4 - (c : ℂ) * (Real.pi * τ)) =
-        Real.pi / 2 * Complex.I + -((c : ℕ) * (2 * Real.pi * Complex.I * τ)) by ring,
-        Complex.exp_add, Complex.exp_pi_div_two_mul_I, Complex.exp_neg, Complex.exp_nat_mul]
-    have he3 : Complex.exp (-(2 * Complex.I * (Real.pi / 4 - (c : ℂ) * (Real.pi * τ)))) =
-        -Complex.I * q' ^ c := by
-      rw [Complex.exp_neg, he2, mul_inv, Complex.inv_I, inv_inv]
-    dsimp only [θ]
-    rw [jacobiThetaOneSine_eq_qPochhammer _ (16 * τ) hτ16, hr, hQ, he1, he2, he3]
-    have h1' : q' ^ 16 * (Complex.I * (q' ^ c)⁻¹) = Complex.I * q' ^ (16 - c) := by
-      rw [mul_left_comm, mul_comm (q' ^ 16), hq16c]
-    rw [h1']; ring
-  have hp1 : P (Complex.I * q' ^ c) (q' ^ 16) * P (-Complex.I * q' ^ c) (q' ^ 16) =
-      P (-q' ^ (2 * c)) (q' ^ 32) := by
-    have h := poch_pair hQ_norm (Complex.I * q' ^ c)
-    rw [show -(Complex.I * q' ^ c) = -Complex.I * q' ^ c by ring, mul_pow, Complex.I_sq,
-      ← pow_mul, mul_comm c 2, ← pow_mul] at h
+  have hw : Complex.exp (2 * Complex.I * (Real.pi / 4)) = Complex.I := by
+    rw [show 2 * Complex.I * ((Real.pi : ℂ) / 4) = Real.pi / 2 * Complex.I by ring,
+      Complex.exp_pi_div_two_mul_I]
+  have hpair := theta16_shift_pair hτ (Real.pi / 4) c (by omega)
+  dsimp only at hpair
+  rw [hw, Complex.inv_I] at hpair
+  have hp (k : ℕ) : P (Complex.I * q' ^ k) (q' ^ 16) * P (-Complex.I * q' ^ k) (q' ^ 16) =
+      P (-q' ^ (2 * k)) (q' ^ 32) := by
+    have h := poch_pair hQ_norm (Complex.I * q' ^ k)
+    rw [← neg_mul, mul_pow, Complex.I_sq, ← pow_mul, mul_comm k 2, ← pow_mul] at h
     simpa only [neg_one_mul] using h
-  have hp2 : P (Complex.I * q' ^ (16 - c)) (q' ^ 16) * P (-Complex.I * q' ^ (16 - c)) (q' ^ 16) =
-      P (-q' ^ (2 * (16 - c))) (q' ^ 32) := by
-    have h := poch_pair hQ_norm (Complex.I * q' ^ (16 - c))
-    rw [show -(Complex.I * q' ^ (16 - c)) = -Complex.I * q' ^ (16 - c) by ring, mul_pow,
-      Complex.I_sq, ← pow_mul, mul_comm (16 - c) 2, ← pow_mul] at h
-    simpa only [neg_one_mul] using h
-  have hs2c : (s'⁻¹ ^ c) ^ 2 = (q' ^ c)⁻¹ := by
-    rw [← pow_mul, mul_comm c 2, pow_mul, inv_pow, hs2, inv_pow]
-  rw [hplus, hminus]
-  calc
-    q' ^ 2 * v * s'⁻¹ ^ c *
-        (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ c) (q' ^ 16) *
-          P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)) *
-      (-Complex.I * q' ^ 2 * v * s'⁻¹ ^ c *
-        (P (q' ^ 16) (q' ^ 16) * P (Complex.I * q' ^ (16 - c)) (q' ^ 16) *
-          P (-Complex.I * q' ^ c) (q' ^ 16)))
-      = (-Complex.I * v ^ 2) * q' ^ 4 * (s'⁻¹ ^ c) ^ 2 * P (q' ^ 16) (q' ^ 16) ^ 2 *
-          (P (Complex.I * q' ^ c) (q' ^ 16) * P (-Complex.I * q' ^ c) (q' ^ 16)) *
-          (P (Complex.I * q' ^ (16 - c)) (q' ^ 16) * P (-Complex.I * q' ^ (16 - c)) (q' ^ 16)) := by
-        ring
-    _ = _ := by rw [hv2, show -Complex.I * Complex.I = -(Complex.I ^ 2) by ring, Complex.I_sq,
-      hs2c, hp1, hp2]; ring
+  dsimp only [θ]
+  rw [hpair, hp c, hp (16 - c)]
 
 private lemma summable_odd_lambert {q : ℂ} (hq : ‖q‖ < 1) (c : ℕ) (hc : 1 ≤ c) :
     Summable (fun k : ℕ => q ^ (c * (2 * k + 1)) / (1 - q ^ (16 * (2 * k + 1)))) := by
@@ -2818,13 +2643,10 @@ private lemma odd_lambert_of_pair {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
       show (-Complex.I) ^ 3 = Complex.I by rw [pow_succ, pow_two]; simp]
   -- Evaluate common theta factors at τ and π/4.
   have hd0 : deriv θ 0 = -2 * q ^ 2 * P (q ^ 16) (q ^ 16) ^ 3 := by
-    have h1' := (hasDerivAt_jacobiThetaOneSine_zero (16 * τ) hτ16).deriv
-    have hr : Complex.exp (Real.pi * Complex.I * (16 * τ) / 4) = q' ^ 2 := by
-      dsimp only [q']; rw [← Complex.exp_nat_mul]; congr 1; ring
-    have hQ : Complex.exp (2 * Real.pi * Complex.I * (16 * τ)) = q' ^ 16 := by
-      dsimp only [q']; rw [← Complex.exp_nat_mul]; congr 1; ring
-    rw [hr, hQ, hq'2, hq'16] at h1'
-    simpa only [mul_neg, neg_mul] using h1'
+    have h := theta16_deriv_zero hτ
+    dsimp only at h
+    rw [hq'2, hq'16] at h
+    simpa only [mul_neg, neg_mul] using h
   have hθ8 :
       θ (8 * πτ) = -Complex.I * q⁻¹ ^ 2 * (P (q ^ 8) (q ^ 8) ^ 2 / P (q ^ 16) (q ^ 16)) := by
     have h := theta16_at_eight hτ
