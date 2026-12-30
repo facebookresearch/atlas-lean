@@ -107,5 +107,13 @@ example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
   · rw [← h]
     exact Cslib.Complexity.DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none rfl
 
+-- Every output of the reduction encodes an instance whose graph is an interval graph.
+example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
+    ∀ x, ∃ i : MaxCutIntervalGraphsInstance, f x = bitEncode i ∧
+      MetaMathlibExt.Complexity.NPComplete.IntervalGraphCompletion.IsIntervalGraph
+        (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) := by
+  obtain ⟨f, hf, -, h⟩ := exists_satDec_reduction_isIntervalGraph
+  exact ⟨f, hf, h⟩
+
 end MaxCutIntervalGraphsSatDecPolyManyOneRedMaxCutIntervalGraphs
 end CSLibExtTest.Complexity.NPComplete

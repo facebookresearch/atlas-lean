@@ -1732,6 +1732,69 @@ private theorem intervalCode_correct (k n : ℕ) (bits : List Bool)
   rw [kgDec_encodeKG_eq_true]
   simp [hbits]
 
+private theorem intervalCode_isIntervalGraph (k n : ℕ) (bits : List Bool)
+    (hbits : bits.length = (pairs n).length) :
+    ∃ i : MaxCutInstance, intervalCode (encodeKG k n bits) = bitEncode i ∧
+      IsIntervalGraph (edgeGraph i.1 i.2.1) := by
+  let x := encodeKG k n bits
+  let es := CliqueCorrect.edgesOfBits n bits
+  have hlen : n ≤ x.length := by simp [x, encodeKG]; omega
+  have hx : prepared x = bitEncode ((x, n, es, k, k.choose 2) : DenseInput) := by
+    simp only [prepared, x, CliqueCorrect.cliqueToDensest, decodeKG_encodeKG, hbits, ↓reduceIte,
+      PolyRaw.encode_pair, es]
+  have hcode : intervalCode x = bitEncode
+      (builtInstance (List.range (n + 2), sourceLinks n es, sourceBound n k es)) := by
+    rw [intervalCode, hx, bitDecode_bitEncode]
+    simp only [Option.elim, fromDenseInput, inputN, min_eq_right hlen]
+  have hEs : ∀ e ∈ es, e.1 < e.2 ∧ e.2 < n := fun _ he => CliqueCorrect.edge_increasing he
+  have hxs : ∀ e ∈ boxes (longCount (sourceLinks n es).length)
+      (shortCount (sourceLinks n es).length) (List.range (n + 2)) (sourceLinks n es),
+      e.1 ≤ e.2 :=
+    boxes_valid fun e he => (sourceLinks_ordered hEs e he).1
+  exact ⟨_, hcode, intervalEdges_isIntervalGraph _ hxs⟩
+
+/-- **SAT reduces to MAX CUT on interval graphs, with interval-graph outputs.** There is a
+polynomial-time map `reduce` on bit strings such that every bit string `x` is accepted by SAT
+exactly when `reduce x` is accepted by MAX CUT on interval graphs, and such that every
+`reduce x` is the encoding of a MAXIMUM CUT instance `(n, E, K)` whose graph, on the vertices
+`0, ..., n - 1` with the edges listed in `E`, is an interval graph.
+
+For the underlying NP-hardness result: Adhikary, Bose, Mukherjee and Roy (2023). -/
+public theorem exists_satDec_reduction_isIntervalGraph :
+    ∃ reduce : List Bool → List Bool, IsPolyTime reduce ∧
+      (∀ x, Cslib.CookLevin.satDec x = maxCutIntervalGraphsDec (reduce x)) ∧
+      ∀ x, ∃ i : MaxCutInstance, reduce x = bitEncode i ∧
+        IsIntervalGraph (edgeGraph i.1 i.2.1) := by
+  let source := flipKG ∘ reduceClique
+  refine ⟨intervalCode ∘ source,
+    (isPolyTime_reduceClique.comp isPolyTime_flipKG).comp time_intervalCode, fun x => ?_,
+    fun x => ?_⟩
+  · rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG]
+    change indSetDec (source x) = maxCutIntervalGraphsDec (intervalCode (source x))
+    cases hx : Cslib.CookLevin.decodeCNF x with
+    | none =>
+      have h : source x = encodeKG 1 0 [] := by
+        simp [source, reduceClique, hx, flipKG, noKG]
+      rw [h]
+      exact intervalCode_correct 1 0 [] rfl
+    | some φ =>
+      have h : source x = encodeKG φ.length (occs φ).length ((cliqueBits φ).map not) := by
+        simp [source, reduceClique, hx, flipKG, toClique]
+      rw [h]
+      exact intervalCode_correct _ _ _ (by simp [cliqueBits])
+  · change ∃ i : MaxCutInstance, intervalCode (source x) = bitEncode i ∧ _
+    cases hx : Cslib.CookLevin.decodeCNF x with
+    | none =>
+      have h : source x = encodeKG 1 0 [] := by
+        simp [source, reduceClique, hx, flipKG, noKG]
+      rw [h]
+      exact intervalCode_isIntervalGraph 1 0 [] rfl
+    | some φ =>
+      have h : source x = encodeKG φ.length (occs φ).length ((cliqueBits φ).map not) := by
+        simp [source, reduceClique, hx, flipKG, toClique]
+      rw [h]
+      exact intervalCode_isIntervalGraph _ _ _ (by simp [cliqueBits])
+
 /-- **SAT reduces to MAX CUT on interval graphs.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 
@@ -1740,21 +1803,7 @@ public theorem satDec_polyManyOneRed_maxCutIntervalGraphs :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec maxCutIntervalGraphsDec
     := by
-  let source := flipKG ∘ reduceClique
-  refine ⟨intervalCode ∘ source,
-    (isPolyTime_reduceClique.comp isPolyTime_flipKG).comp time_intervalCode, fun x => ?_⟩
-  rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG]
-  change indSetDec (source x) = maxCutIntervalGraphsDec (intervalCode (source x))
-  cases hx : Cslib.CookLevin.decodeCNF x with
-  | none =>
-    have h : source x = encodeKG 1 0 [] := by
-      simp [source, reduceClique, hx, flipKG, noKG]
-    rw [h]
-    exact intervalCode_correct 1 0 [] rfl
-  | some φ =>
-    have h : source x = encodeKG φ.length (occs φ).length ((cliqueBits φ).map not) := by
-      simp [source, reduceClique, hx, flipKG, toClique]
-    rw [h]
-    exact intervalCode_correct _ _ _ (by simp [cliqueBits])
+  obtain ⟨reduce, hpoly, hdec, -⟩ := exists_satDec_reduction_isIntervalGraph
+  exact ⟨reduce, hpoly, hdec⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutIntervalGraphs
