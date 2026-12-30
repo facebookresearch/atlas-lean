@@ -148,32 +148,16 @@ def eraseVars [DecidableEq V] (s : Finset V) : WordEq α V :=
     (e.eraseVars s).Occurs i ↔ e.Occurs i ∧ i ∉ s := by
   simp only [Occurs, eraseVars, ← List.filter_append, List.mem_filter, kept, decide_eq_true_eq]
 
-private theorem evalWord_filter_kept [DecidableEq V] (s : Finset V) (σ : V → List α)
-    (hz : ∀ i ∈ s, σ i = []) (w : List (α ⊕ V)) :
-    evalWord σ (w.filter (kept s)) = evalWord σ w := by
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    cases a with
-    | inl a =>
-      have hf : (Sum.inl a :: w).filter (kept s) = Sum.inl a :: w.filter (kept s) := rfl
-      rw [hf]
-      simpa only [evalWord, List.flatMap_cons, Sum.elim_inl] using congrArg ([a] ++ ·) ih
-    | inr i =>
-      by_cases hi : i ∈ s
-      · have hf : (Sum.inr i :: w).filter (kept s) = w.filter (kept s) := by
-          simp [kept, hi]
-        rw [hf]
-        simpa only [evalWord, List.flatMap_cons, Sum.elim_inr, hz i hi, List.nil_append] using ih
-      · have hf : (Sum.inr i :: w).filter (kept s) = Sum.inr i :: w.filter (kept s) := by
-          simp [kept, hi]
-        rw [hf]
-        simpa only [evalWord, List.flatMap_cons, Sum.elim_inr] using congrArg (σ i ++ ·) ih
-
 /-- Erasing variables with empty images preserves satisfaction under that substitution. -/
 theorem satisfies_eraseVars_iff [DecidableEq V] (s : Finset V) (σ : V → List α)
     (hz : ∀ i ∈ s, σ i = []) : (e.eraseVars s).Satisfies σ ↔ e.Satisfies σ := by
-  simp only [Satisfies, eraseVars, evalWord_filter_kept s σ hz]
+  simp only [Satisfies, eraseVars, evalWord, ← List.filterMap_eq_filter,
+    List.filterMap_eq_flatMap_toList, List.flatMap_assoc]
+  refine iff_of_eq (congrArg₂ Eq ?_ ?_) <;> refine List.flatMap_congr ?_ <;> rintro (a | i) _
+  · rfl
+  · by_cases hi : i ∈ s <;> simp [Option.guard, kept, hi, hz]
+  · rfl
+  · by_cases hi : i ∈ s <;> simp [Option.guard, kept, hi, hz]
 
 /-- Satisfiability reduces to nonerasing satisfiability by guessing the occurring variables
 with empty images and deleting them everywhere. -/

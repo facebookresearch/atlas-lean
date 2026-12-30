@@ -163,26 +163,17 @@ theorem sat_mem_dominoRegex {σ : Fin 1 → List (BlockSym α)}
   change σ 0 ∈ (EncodedRegex.flatten (dominoRegex P)).toRegex.matches' ↔ _
   rw [EncodedRegex.toRegex_flatten]
 
-/-- If a morphism `φ` sends each domino letter `inl d` to the plain letters `(g d).map inr`,
-then `φ` maps the index word of `s` to the plain letters of `s.flatMap g`. -/
-private theorem flatMap_map_inl {φ : BlockSym α → List (BlockSym α)}
-    {g : Post.Domino α → List α}
-    (hφ : ∀ d, φ (Sum.inl d) = (g d).map Sum.inr) (s : List (Post.Domino α)) :
-    (s.map Sum.inl).flatMap φ = (s.flatMap g).map Sum.inr := by
-  rw [List.flatMap_map, List.map_flatMap]
-  simp only [hφ]
-
 /-- The top morphism applied to an index word. -/
 theorem flatMap_topFun {w : List (BlockSym α)} {s : List (Post.Domino α)}
     (hw : w = s.map Sum.inl) : w.flatMap topFun = (Post.top s).map Sum.inr := by
-  rw [hw]
-  exact flatMap_map_inl (g := Prod.fst) (fun _ => rfl) s
+  rw [hw, List.flatMap_map, Post.top, List.map_flatMap]
+  rfl
 
 /-- The bottom morphism applied to an index word. -/
 theorem flatMap_botFun {w : List (BlockSym α)} {s : List (Post.Domino α)}
     (hw : w = s.map Sum.inl) : w.flatMap botFun = (Post.bottom s).map Sum.inr := by
-  rw [hw]
-  exact flatMap_map_inl (g := Prod.snd) (fun _ => rfl) s
+  rw [hw, List.flatMap_map, Post.bottom, List.map_flatMap]
+  rfl
 
 /-- Flattening a list of one-letter blocks. -/
 theorem map_inl_flatten (s : List (Post.Domino α)) :
