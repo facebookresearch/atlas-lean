@@ -11,6 +11,7 @@ module
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Projection
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
 
+import Mathlib.Geometry.Euclidean.Angle.Sphere
 import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -105,31 +106,6 @@ private theorem incenter_vsub_at_two (t : Triangle ℝ P) :
       t.excenterExists_empty.sum_excenterWeights_eq_one,
     Fin.sum_univ_three, vsub_self, smul_zero, add_zero, smul_add, smul_smul, smul_smul, hk₀, hk₁]
 
-private theorem mem_diameter_of_inner_zero {p q x : P}
-    (h : ⟪p -ᵥ x, q -ᵥ x⟫ = 0) : x ∈ Sphere.ofDiameter p q := by
-  let u : V := p -ᵥ x
-  let v : V := q -ᵥ x
-  change ⟪u, v⟫ = 0 at h
-  have h' : ⟪v, u⟫ = 0 := (real_inner_comm _ _).trans h
-  have hsquares : ‖u + v‖ ^ 2 = ‖u - v‖ ^ 2 := by
-    simp only [← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right, inner_sub_left,
-      inner_sub_right, h, h']
-    ring
-  have hnorm := (sq_eq_sq₀ (norm_nonneg (u + v)) (norm_nonneg (u - v))).mp hsquares
-  rw [mem_sphere]
-  change dist x (midpoint ℝ p q) = dist p q / 2
-  calc
-    dist x (midpoint ℝ p q) = ‖midpoint ℝ p q -ᵥ x‖ := by
-      rw [dist_comm, dist_eq_norm_vsub V]
-    _ = (1 / 2 : ℝ) * ‖u + v‖ := by
-      rw [midpoint_vsub_reference, ← smul_add]
-      change ‖(1 / 2 : ℝ) • (u + v)‖ = _
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num)]
-    _ = dist p q / 2 := by
-      rw [hnorm, show u - v = p -ᵥ q from vsub_sub_vsub_cancel_right p q x,
-        ← dist_eq_norm_vsub V]
-      ring
-
 private theorem touchpoint_mem_diameter (t : Triangle ℝ P) {i j : Fin 3} (hji : j ≠ i) :
     t.touchpoint ∅ i ∈ Sphere.ofDiameter (t.points j) t.incenter := by
   let S := affineSpan ℝ (Set.range (t.faceOpposite i).points)
@@ -137,11 +113,8 @@ private theorem touchpoint_mem_diameter (t : Triangle ℝ P) {i j : Fin 3} (hji 
     dsimp only [S]
     rw [Simplex.range_faceOpposite_points]
     exact mem_affineSpan ℝ (Set.mem_image_of_mem _ (by simpa using hji))
-  have hn : t.incenter -ᵥ t.touchpoint ∅ i ∈ S.directionᗮ := by
-    exact vsub_orthogonalProjection_mem_direction_orthogonal
-      (affineSpan ℝ (Set.range (t.faceOpposite i).points)) t.incenter
-  exact mem_diameter_of_inner_zero (Submodule.inner_right_of_mem_orthogonal
-    (AffineSubspace.vsub_mem_direction hj (t.touchpoint_mem_affineSpan ∅ i)) hn)
+  exact Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter.mp
+    (angle_orthogonalProjection_self t.incenter hj)
 
 /-- **The foot from a vertex to the bisector at another lies on the touch chord at the third.**
 In a real Euclidean affine space of any dimension, finite or infinite (an affine space over a real
@@ -281,8 +254,8 @@ public theorem touchChord_projection (t : Triangle ℝ P) :
     rw [hproj]
     exact angle_self_orthogonalProjection B hCL
   have hTsphere : T ∈ Sphere.ofDiameter B I :=
-    mem_diameter_of_inner_zero (Submodule.inner_left_of_mem_orthogonal
-      (AffineSubspace.vsub_mem_direction hIL hTL) hperp)
+    Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter.mp
+      (hproj ▸ angle_self_orthogonalProjection B hIL)
   -- The same signed parameter on `AB`'s and `BC`'s midpoints is the image of a point on `AC`
   -- under the midpoint map with center `B`.
   have hmid : T ∈ line[ℝ, midpoint ℝ A B, midpoint ℝ B C] := by

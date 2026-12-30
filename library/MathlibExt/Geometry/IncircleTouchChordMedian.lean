@@ -16,6 +16,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
+import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
 
 public section
 
@@ -40,22 +41,6 @@ open scoped Affine
 
 namespace Affine.Triangle
 
-private theorem dist_touchpoint_eq
-    {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Triangle ℝ P)
-    {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) :
-    dist (t.points i) (t.touchpoint ∅ j) = dist (t.points i) (t.touchpoint ∅ k) := by
-  apply (t.isTangentAt_insphere_touchpoint j).dist_eq_of_mem_of_mem
-    (t.isTangentAt_insphere_touchpoint k)
-  · apply mem_affineSpan
-    simp only [Simplex.range_faceOpposite_points, Set.mem_image, Set.mem_compl_iff,
-      Set.mem_singleton_iff]
-    exact ⟨i, hij, rfl⟩
-  · apply mem_affineSpan
-    simp only [Simplex.range_faceOpposite_points, Set.mem_image, Set.mem_compl_iff,
-      Set.mem_singleton_iff]
-    exact ⟨i, hik, rfl⟩
-
 private theorem touchpoint_lineMap
     {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Triangle ℝ P)
@@ -63,23 +48,13 @@ private theorem touchpoint_lineMap
     t.touchpoint ∅ i = AffineMap.lineMap (t.points j) (t.points k)
       ((dist (t.points j) (t.points k) + dist (t.points i) (t.points j) -
         dist (t.points i) (t.points k)) / (2 * dist (t.points j) (t.points k))) := by
-  have h₀ : dist (t.points j) (t.touchpoint ∅ i) +
-      dist (t.points k) (t.touchpoint ∅ i) = dist (t.points j) (t.points k) := by
-    simpa only [dist_comm (t.touchpoint ∅ i) (t.points k)] using
-      (t.sbtw_touchpoint_empty hij.symm hjk hik).wbtw.dist_add_dist
-  have h₁ : dist (t.points i) (t.touchpoint ∅ j) +
-      dist (t.points k) (t.touchpoint ∅ i) = dist (t.points i) (t.points k) := by
-    simpa only [dist_comm (t.touchpoint ∅ j) (t.points k),
-      dist_touchpoint_eq t hjk.symm hik.symm] using
-      (t.sbtw_touchpoint_empty hij hik hjk).wbtw.dist_add_dist
-  have h₂ : dist (t.points i) (t.touchpoint ∅ j) +
-      dist (t.points j) (t.touchpoint ∅ i) = dist (t.points i) (t.points j) := by
-    simpa only [dist_comm (t.touchpoint ∅ k) (t.points j),
-      dist_touchpoint_eq t hik hij, dist_touchpoint_eq t hjk hij.symm] using
-      (t.sbtw_touchpoint_empty hik hij hjk.symm).wbtw.dist_add_dist
   have hd : 2 * dist (t.points j) (t.touchpoint ∅ i) =
       dist (t.points j) (t.points k) + dist (t.points i) (t.points j) -
-        dist (t.points i) (t.points k) := by linarith
+        dist (t.points i) (t.points k) := by
+    rw [t.dist_touchpoint_eq_semiperimeter_sub j i hij.symm, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> simp at hij hik hjk ⊢ <;>
+      linarith [dist_comm (t.points 0) (t.points 1), dist_comm (t.points 1) (t.points 2),
+        dist_comm (t.points 2) (t.points 0)]
   obtain ⟨r, hr, he⟩ := (t.sbtw_touchpoint_empty hij.symm hjk hik).mem_image_Ioo
   have hd' : dist (t.points j) (t.touchpoint ∅ i) =
       r * dist (t.points j) (t.points k) := by
