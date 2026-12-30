@@ -24,16 +24,14 @@ $$
 
 ## Proof depends on
 
-- [The planar Laplacian in polar coordinates](../../../potential-theory/poisson-integral-formula-on-a-disc/fourier-separation/planar-laplacian-in-polar-coordinates.md)
+- [Recovering a continuous radial factor along one ray](radial-factor-from-a-fixed-ray.md)
+- [Harmonic equation in cylindrical coordinates](../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-equations-in-space-coordinates/harmonic-equation-in-cylindrical-coordinates.md)
 - [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md)
 - [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): the axial sine mode before rescaling.
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 
 ## Expansion
 
-- $C^2$ regularity of $R$ on $(0,a)$.
-- Continuous extension of $R$ to $[0,a]$.
-- The modified Bessel equation for the radial factor of the harmonic mode.
+Check the source for the separation and the boundary hypotheses. Recover $R$ on a ray with a nonzero angular and axial prefactor before differentiating. Use the cylindrical equation only at positive radius and cancel the fixed prefactor, not the possibly vanishing radial factor.
 
 ## Related topics
 
