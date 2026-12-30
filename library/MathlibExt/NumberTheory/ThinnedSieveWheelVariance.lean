@@ -434,7 +434,8 @@ open WheelVariance Finset
 
 /-- **Variance of short-interval counts in a thinned sieve wheel.**
 
-In this finite model, choose a shift uniformly modulo a squarefree integer $W\ge2$.
+In this finite model, choose a shift uniformly modulo a squarefree natural number $W$ (which
+forces $W \ge 1$; at $W = 1$ there is no presieving and the shift term vanishes).
 Among $h$ consecutive positions starting at the shift, keep each position coprime to $W$
 independently with probability $t\in[0,1]$. The mean count is $t h\varphi(W)/W$.
 The variance is the sum of the thinning variance $t(1-t)h\varphi(W)/W$ and a shift term.
@@ -445,7 +446,7 @@ prime factors. If $t>0$ this term vanishes exactly when $W$ divides $h$.
 Source: A. Granville, [Harald Cramér and the Distribution of Prime Numbers](https://dms.umontreal.ca/~andrew/PDF/cramer.pdf#page=13),
 Scandinavian Actuarial Journal (1995), pp. 23–24, discusses presieving by small primes.
 The random shift, independent thinning and variance formula are derived here. -/
-public theorem thinned_sieve_wheel_variance (W h : ℕ) (_hW : 2 ≤ W) (S : Squarefree W) (t : ℝ)
+public theorem thinned_sieve_wheel_variance (W h : ℕ) (S : Squarefree W) (t : ℝ)
     (T0 : 0 ≤ t) (T1 : t ≤ 1) :
     let K (u : Fin W) := (range h).filter (fun i ↦ (u.val + i).Coprime W)
     let w (u : Fin W) (T : Finset ℕ) := t ^ T.card * (1 - t) ^ ((K u).card - T.card)

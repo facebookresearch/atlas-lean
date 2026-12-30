@@ -309,7 +309,9 @@ private lemma coefficients {n k : ℕ} (hk : k < n) (p : K[X]) :
   · rintro ⟨a, b⟩; exact ⟨a, fun h => b (h k (Nat.lt_succ_self _))⟩
 
 /-- **Mutual divisibility in a truncated polynomial ring.**
-Let $R=\mathbf F_q[t]/(t^N)$ with $N\ge1$. Consider the equations $x=cy$
+Let $R=\mathbf F_q[t]/(t^N)$ for a natural number $N$ (at $N = 0$, $R$ is the zero ring with no
+nonzero elements, so $0$ nonzero quadruples and $q^0 = 1$ pair at $x = y = 0$). Consider the
+equations $x=cy$
 and $y=dx$ in $R$. For nonzero $x,y$, witnesses exist precisely when the
 first nonzero coefficients of $x$ and $y$ have the same index $k$. In this
 case the possible values of $c$ form a single class modulo $t^{N-k}$,
@@ -325,7 +327,7 @@ Source: B. Poonen, [Hilbert’s Tenth Problem over rings of number-theoretic int
 §13, step (4), p. 14. Mutual divisibility expresses equality of valuations
 in the notes. The finite witness counts here are for the truncated ring. -/
 public theorem mutual_divisibility_witnesses_in_truncated_function_field_rings (K : Type*)
-    [Field K] [Fintype K] (N : ℕ) (_hN : 0 < N) :
+    [Field K] [Fintype K] (N : ℕ) :
     let A := AdjoinRoot ((X : K[X]) ^ N)
     let t := AdjoinRoot.root ((X : K[X]) ^ N)
     let q := Fintype.card K
