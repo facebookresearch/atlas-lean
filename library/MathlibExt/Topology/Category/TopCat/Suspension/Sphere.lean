@@ -180,46 +180,11 @@ noncomputable def suspensionCylinder (m : ℕ) :
 /-- Every suspension point is a cylinder point. -/
 theorem suspensionCylinder_surjective (m : ℕ) :
     Function.Surjective (suspensionCylinder.{u} m) := by
-  let X := TopCat.sphere.{u} m
-  let _ : Nonempty X := ⟨ULift.up (AlgebraicTopology.northPt m)⟩
-  let f : X ⟶ TopCat.of PUnit := TopCat.isTerminalPUnit.from X
-  let g : X ⟶ cone X := coneBase X
-  let q : TopCat.of PUnit ⨿ cone X ⟶ pushout f g :=
-    coprod.desc (pushout.inl f g) (pushout.inr f g)
-  intro z
-  obtain ⟨p, hp⟩ := (pushoutCoproductMap_isQuotientMap f g).surjective z
-  let hc := isColimitOfPreserves (forget TopCat)
-    (coprodIsCoprod (TopCat.of PUnit) (cone X))
-  obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit hc p
-  cases j with
-  | mk j =>
-    cases j with
-    | left =>
-      change PUnit at y
-      let x : X := ULift.up (AlgebraicTopology.northPt m)
-      refine ⟨(x, (0 : TopCat.I)), ?_⟩
-      rw [← hp, ← hy]
-      change (coneCylinder X ≫ pushout.inr f g) (x, (0 : TopCat.I)) =
-        q ((coprod.inl : TopCat.of PUnit ⟶ TopCat.of PUnit ⨿ cone X) y)
-      change (coneBase X ≫ pushout.inr f g) x = _
-      calc
-        (coneBase X ≫ pushout.inr f g) x =
-            (f ≫ pushout.inl f g) x :=
-          ConcreteCategory.congr_hom (pushout.condition.symm) x
-        _ = q ((coprod.inl : TopCat.of PUnit ⟶ TopCat.of PUnit ⨿ cone X) y) := by
-          cases y
-          rw [← ConcreteCategory.comp_apply, coprod.inl_desc]
-          rfl
-    | right =>
-      change cone X at y
-      obtain ⟨p, hp'⟩ := (coneCylinder_isQuotientMap X).surjective y
-      refine ⟨p, ?_⟩
-      rw [← hp, ← hy]
-      change (coneCylinder X ≫ pushout.inr f g) p =
-        q ((coprod.inr : cone X ⟶ TopCat.of PUnit ⨿ cone X) y)
-      rw [← hp']
-      rw [← ConcreteCategory.comp_apply, coprod.inr_desc]
-      rfl
+  have : Epi (isTerminalPUnit.from (sphere.{u} m)) :=
+    (TopCat.epi_iff_surjective _).2 fun _ => ⟨sphereBasepoint m PUnit.unit, rfl⟩
+  apply (TopCat.epi_iff_surjective _).1
+  unfold suspensionCylinder coneCylinder
+  exact epi_comp' pushout.inl_of_epi pushout.inr_of_epi
 
 /-- The suspension map acts by the cylinder map on cylinder points. -/
 theorem suspensionCylinder_suspensionSphereMap (m : ℕ) :
@@ -235,68 +200,26 @@ private theorem suspensionSphereMap_injective (m : ℕ) :
   intro a b hab
   obtain ⟨p, rfl⟩ := suspensionCylinder_surjective.{u} m a
   obtain ⟨q, rfl⟩ := suspensionCylinder_surjective.{u} m b
-  have hcyl : sphereSuspensionCylinderMap.{u} m p =
-      sphereSuspensionCylinderMap.{u} m q := by
-    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-      suspensionCylinder_suspensionSphereMap] at hab
-    exact hab
-  have hjoin :
-      AlgebraicTopology.sphereSuspensionQuotientMap m
-          (p.1.down, TopCat.I.homeomorph p.2) =
-        AlgebraicTopology.sphereSuspensionQuotientMap m
-          (q.1.down, TopCat.I.homeomorph q.2) := by
-    apply ULift.up_injective
-    exact hcyl
-  obtain ⟨ht, hp0 | hp1 | hx⟩ :=
-    AlgebraicTopology.sphereSuspensionQuotientMap_eq m
-      (p.1.down, TopCat.I.homeomorph p.2)
-      (q.1.down, TopCat.I.homeomorph q.2) hjoin
-  · have hp0' : p.2 = 0 := by
-      apply TopCat.I.homeomorph.injective
-      change TopCat.I.homeomorph p.2 = 0 at hp0
-      simpa using hp0
-    have hq0' : q.2 = 0 := by
-      apply TopCat.I.homeomorph.injective
-      change TopCat.I.homeomorph p.2 = TopCat.I.homeomorph q.2 at ht
-      change TopCat.I.homeomorph p.2 = 0 at hp0
-      rw [← ht]
-      simpa using hp0
-    have hpbase : coneCylinder (TopCat.sphere.{u} m) p =
-        coneBase (TopCat.sphere.{u} m) p.1 := by
-      change coneCylinder (TopCat.sphere.{u} m) (p.1, p.2) = _
-      rw [hp0']
-      change (TopCat.ι₀ ≫ coneCylinder (TopCat.sphere.{u} m)) p.1 = _
-      rw [TopCat.ι₀_coneCylinder]
-    have hqbase : coneCylinder (TopCat.sphere.{u} m) q =
-        coneBase (TopCat.sphere.{u} m) q.1 := by
-      change coneCylinder (TopCat.sphere.{u} m) (q.1, q.2) = _
-      rw [hq0']
-      change (TopCat.ι₀ ≫ coneCylinder (TopCat.sphere.{u} m)) q.1 = _
-      rw [TopCat.ι₀_coneCylinder]
-    dsimp only [suspensionCylinder]
-    simp only [ConcreteCategory.comp_apply, hpbase, hqbase]
-    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-      pushout.condition.symm]
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    suspensionCylinder_suspensionSphereMap] at hab
+  obtain ⟨x, s⟩ := p
+  obtain ⟨y, t⟩ := q
+  obtain ⟨hst, h⟩ := AlgebraicTopology.sphereSuspensionQuotientMap_eq m
+    (x.down, I.homeomorph s) (y.down, I.homeomorph t) (ULift.up_injective hab)
+  have ht : s = t := I.ext hst
+  subst t
+  let f := terminalArrowFunctor.obj (sphere.{u} m)
+  rcases h with hs | hs | hxy
+  · obtain rfl : s = 0 := I.ext hs
+    change (ι₀ ≫ mappingConeCylinder f) x = (ι₀ ≫ mappingConeCylinder f) y
+    rw [ι₀_mappingConeCylinder]
     rfl
-  · have hp1' : p.2 = 1 := by
-      apply TopCat.I.homeomorph.injective
-      change TopCat.I.homeomorph p.2 = 1 at hp1
-      simpa using hp1
-    have hq1' : q.2 = 1 := by
-      apply TopCat.I.homeomorph.injective
-      change TopCat.I.homeomorph p.2 = TopCat.I.homeomorph q.2 at ht
-      change TopCat.I.homeomorph p.2 = 1 at hp1
-      rw [← ht]
-      simpa using hp1
-    have hpcone := coneCylinder_eq_conePoint_of_snd_eq_one
-      (TopCat.sphere.{u} m) p hp1'
-    have hqcone := coneCylinder_eq_conePoint_of_snd_eq_one
-      (TopCat.sphere.{u} m) q hq1'
-    dsimp only [suspensionCylinder]
-    simp only [ConcreteCategory.comp_apply, hpcone, hqcone]
-  · have hx' : p.1 = q.1 := ULift.down_injective hx
-    have ht' : p.2 = q.2 := TopCat.I.homeomorph.injective ht
-    exact congrArg (suspensionCylinder.{u} m) (Prod.ext hx' ht')
+  · obtain rfl : s = 1 := I.ext hs
+    change (ι₁ ≫ mappingConeCylinder f) x = (ι₁ ≫ mappingConeCylinder f) y
+    rw [ι₁_mappingConeCylinder]
+    rfl
+  · obtain rfl : x = y := ULift.down_injective hxy
+    rfl
 
 private theorem suspensionSphereMap_surjective (m : ℕ) :
     Function.Surjective (suspensionSphereMap.{u} m) := by
