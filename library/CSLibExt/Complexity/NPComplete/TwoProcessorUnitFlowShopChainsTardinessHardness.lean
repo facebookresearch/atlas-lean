@@ -18,10 +18,12 @@ import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -303,24 +305,6 @@ private theorem chain_count : ∀ k ≤ 6, ∀ y ≤ 16,
       (2 * late + y = 4 + 2 * k → y = 0 ∨ 4 ≤ y ∧ y ≤ 4 + 2 * k) := by
   decide
 
--- The values at most `t` of a monotone map on `Fin m` are taken on an initial segment.
-private theorem le_iff_lt_card {m : ℕ} {f : Fin m → ℕ} (hf : Monotone f) (t : ℕ) (a : Fin m) :
-    f a ≤ t ↔ a.val < (Finset.univ.filter fun b => f b ≤ t).card := by
-  constructor
-  · intro h
-    have hsub : Finset.Iic a ⊆ Finset.univ.filter fun b => f b ≤ t := fun b hb =>
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hf (Finset.mem_Iic.mp hb)).trans h⟩
-    have := Finset.card_le_card hsub
-    rw [Fin.card_Iic] at this
-    omega
-  · intro h
-    by_contra hn
-    have hsub : (Finset.univ.filter fun b => f b ≤ t) ⊆ Finset.Iio a := fun b hb =>
-      Finset.mem_Iio.mpr (lt_of_not_ge fun hab => hn ((hf hab).trans (Finset.mem_filter.mp hb).2))
-    have := Finset.card_le_card hsub
-    rw [Fin.card_Iio] at this
-    omega
-
 private theorem start_le_iff {n q x r o : ℕ} (ho : o < wall n) :
     start n q x ≤ start n q r + o ↔ x ≤ r := by
   unfold start period
@@ -434,9 +418,9 @@ private theorem count_at_wall {q : ℕ} {C : List (List ℕ)} (hC : ∀ v, good 
         IsDue (numDue q (C.get v) r) a ∧ done s t v ≤ a.val).card := by
       refine congrArg Finset.card (Finset.filter_congr fun a _ => ?_)
       have h₁ := chainDue_le_iff (hC v) hr ho a
-      have h₂ := le_iff_lt_card hmono t a
+      have h₂ := Tuple.lt_card_le_iff_apply_le_of_monotone (j := a) (a := t) hmono
       change (chainDue n q (C.get v)).getD a 0 ≤ t ∧ _ ↔ _
-      rw [h₁, ← not_le, h₂, not_lt]
+      rw [h₁, ← not_le, ← h₂, not_lt]
       rfl
     rw [heq]
     exact chain_count _ h6 _ h16
@@ -1037,7 +1021,7 @@ private theorem schedule_of_cover {q : ℕ} {C : List (List ℕ)} (hC : ∀ v, g
 
 open BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 section PolynomialTime
 
@@ -1045,43 +1029,8 @@ variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
 -- Raw polynomial-time maps for the operations that the reduction uses.
 
-private theorem rawHeadD (d : β) : PolyRaw fun l : List β => l.headD d :=
-  ⟨fun x => if x.isEmpty then bitEncode d else firstFrame x,
-    polyIte polyIsEmpty (polyConst _) polyFirstFrame, fun l => by
-      cases l with
-      | nil => rfl
-      | cons a l =>
-        have h : (delimit (bitEncode a) ++ bitEncode l).isEmpty = false := by
-          cases h : delimit (bitEncode a) ++ bitEncode l with
-          | nil =>
-            have := congrArg List.length h
-            simp at this
-          | cons => rfl
-        simp [PolyRaw.encode_cons, h]⟩
-
 private theorem rawTail : PolyRaw fun l : List β => l.tail :=
-  ⟨afterFrame, polyAfterFrame, fun l => by
-    cases l with
-    | nil => rfl
-    | cons a l => exact afterFrame_delimit _ _⟩
-
-private theorem rawGetD {l : α → List β} {i : α → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) (d : β) :
-    PolyRaw fun a => (l a).getD (i a) d :=
-  (((hl.pair hi).comp PolyRaw.dropTakeOne).comp (rawHeadD d)).congr fun a => by
-    rw [List.getD_eq_getElem?_getD]
-    rcases lt_or_ge (i a) (l a).length with h | h
-    · rw [List.drop_eq_getElem_cons h, List.getElem?_eq_getElem h]
-      rfl
-    · rw [List.drop_eq_nil_of_le h, List.getElem?_eq_none h]
-      rfl
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp .natLt
-
-private theorem rawIte {p : α → Prop} [DecidablePred p] {f g : α → β}
-    (hp : PolyRaw fun a => decide (p a)) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => if p a then f a else g a :=
-  (hp.ite hf hg).congr fun a => by simp
+  (PolyRaw.id.drop_comp (.const 1)).congr fun _ => List.drop_one
 
 private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => decide (f a ≤ g a) := (hf.pair hg).comp BinaryNatArith.natLe_raw
@@ -1089,18 +1038,13 @@ private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
 private theorem rawMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => f a % g a := (hf.pair hg).comp BinaryNatArith.natMod_raw
 
-private theorem rawAnd {p r : α → Prop} [DecidablePred p] [DecidablePred r]
-    (hp : PolyRaw fun a => decide (p a)) (hr : PolyRaw fun a => decide (r a)) :
-    PolyRaw fun a => decide (p a ∧ r a) :=
-  (PolyRaw.boolOp Bool.and hp hr).congr fun a => by simp
-
 private theorem rawMin {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => min (f a) (g a) := by
-  simpa only [min_def] using rawIte (rawLe hf hg) hf hg
+  simpa only [min_def] using (rawLe hf hg).ite_comp hf hg
 
 private theorem rawMax {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => max (f a) (g a) := by
-  simpa only [max_def] using rawIte (rawLe hf hg) hg hf
+  simpa only [max_def] using (rawLe hf hg).ite_comp hg hf
 
 variable {n q r : α → ℕ} {s : α → List ℕ}
 
@@ -1126,9 +1070,9 @@ private theorem rawForever (hn : PolyRaw n) (hq : PolyRaw q) :
 private theorem rawElements (hs : PolyRaw s) :
     PolyRaw (fun a => low (s a)) ∧ PolyRaw (fun a => middle (s a)) ∧
       PolyRaw fun a => high (s a) := by
-  have h₁ := hs.comp (rawHeadD 0)
-  have h₂ := (hs.comp rawTail).comp (rawHeadD 0)
-  have h₃ := ((hs.comp rawTail).comp rawTail).comp (rawHeadD 0)
+  have h₁ := hs.headD_comp 0
+  have h₂ := (hs.comp rawTail).headD_comp 0
+  have h₃ := ((hs.comp rawTail).comp rawTail).headD_comp 0
   have hl : PolyRaw fun a => low (s a) := rawMin h₁ (rawMin h₂ h₃)
   have hh : PolyRaw fun a => high (s a) := rawMax h₁ (rawMax h₂ h₃)
   exact ⟨hl, (((h₁.natAdd h₂).natAdd h₃).natSub hl).natSub hh, hh⟩
@@ -1151,8 +1095,8 @@ private theorem rawFiller (hn : PolyRaw n) (hq : PolyRaw q) (hr : PolyRaw r) :
   have h₈ := (PolyRaw.const 8).natMul hq
   refine (PolyRaw.boolOp Bool.or
     (((rawMod hr (.const 2)).pair (PolyRaw.const 1)).comp .natEq)
-    (rawAnd (rawLe h₈ hr) (rawLt (rawMod (hr.natSub h₈) (rawPeriod hn)) (rawWall hn)))).congr
-      fun a => ?_
+    ((rawLe h₈ hr).decide_and
+      ((rawMod (hr.natSub h₈) (rawPeriod hn)).decide_lt (rawWall hn)))).congr fun a => ?_
   simp [filler]
 
 end PolynomialTime
@@ -1202,10 +1146,10 @@ private theorem rawBuild : PolyRaw build := by
     have h16' := (PolyRaw.fst (β := ℕ)).comp h16
     have hC : PolyRaw fun p : ExactCoverBy3SetsInstance × ℕ => p.1.2 := PolyRaw.fst.comp .snd
     have hj : PolyRaw fun p : ExactCoverBy3SetsInstance × ℕ => p.2 := .snd
-    exact (rawIte (rawLt hj h16')
-      (rawGetD (rawChainDue hn' hq' (rawGetD hC (hj.natDiv (.const 16)) []))
+    exact ((hj.decide_lt h16').ite_comp
+      ((rawChainDue hn' hq' (hC.getD_comp (hj.natDiv (.const 16)) [])).getD_comp
         (rawMod hj (.const 16)) 0)
-      (rawIte (rawFiller hn' hq' (hj.natSub h16')) (hj.natSub h16')
+      ((rawFiller hn' hq' (hj.natSub h16')).ite_comp (hj.natSub h16')
         (rawForever hn' hq'))).natAdd (.const 2)
   -- The arcs.
   have harcs : PolyRaw fun i : ExactCoverBy3SetsInstance => arcs i.2.length := by
@@ -1214,17 +1158,17 @@ private theorem rawBuild : PolyRaw build := by
     refine PolyRaw.listFlatMap (f := fun _ j => if j % 16 + 1 < 16 then [(j, j + 1)] else [])
       hrange ?_
     have hj : PolyRaw fun p : ExactCoverBy3SetsInstance × ℕ => p.2 := .snd
-    exact rawIte (rawLt ((rawMod hj (.const 16)).natAdd (.const 1)) (.const 16))
+    exact (((rawMod hj (.const 16)).natAdd (.const 1)).decide_lt (.const 16)).ite_comp
       (hj.pair (hj.natAdd (.const 1))).singleton .nil
   have hflaws : PolyRaw fun i : ExactCoverBy3SetsInstance => flaws i.1 i.2 := by
-    refine (rawIte (rawLe .fst hn) .nil (.const _)).append
+    refine ((rawLe .fst hn).ite_comp .nil (.const _)).append
       (PolyRaw.listFlatMap (f := fun i s => if good i.1 s then [] else [(0, 0)]) .snd ?_)
     have hs : PolyRaw fun p : ExactCoverBy3SetsInstance × List ℕ => p.2 := .snd
     have hQ : PolyRaw fun p : ExactCoverBy3SetsInstance × List ℕ => p.1.1 := PolyRaw.fst.comp .fst
     obtain ⟨hl, hm, hh⟩ := rawElements hs
-    exact rawIte (rawAnd (((hs.comp .length).pair (.const 3)).comp .natEq)
-      (rawAnd (rawLt hl hm) (rawAnd (rawLt hm hh) (rawLt hh ((PolyRaw.const 3).natMul hQ)))))
-      .nil (.const _)
+    exact ((((hs.comp .length).pair (.const 3)).comp .natEq).decide_and
+      ((hl.decide_lt hm).decide_and ((hm.decide_lt hh).decide_and
+        (hh.decide_lt ((PolyRaw.const 3).natMul hQ))))).ite_comp .nil (.const _)
   have hbound : PolyRaw fun i : ExactCoverBy3SetsInstance =>
       bound i.2.length (min i.1 i.2.length) :=
     (hn.natSub hq).natMul (((((PolyRaw.const 5).natMul (((PolyRaw.const 6).natMul hq).natAdd
