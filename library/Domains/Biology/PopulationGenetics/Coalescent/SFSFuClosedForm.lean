@@ -167,29 +167,22 @@ private lemma row_left {q : ℕ} (hq1 : 1 ≤ q) (hq : q ≤ i) (hiq : i + q ≤
     Nat.cast_sub hq1]
   simp
 
-/-- Row `i`, columns `p ≤ j < n` with `i < j` and `n < i + j`. -/
-private lemma row_right {p : ℕ} (hip : i < p) (hp : n < i + p) (hpn : p ≤ n) :
-    ∑ j ∈ Ico p n, fuSigma n i j =
-      ((n : ℝ) - p) * ((fuBeta n i - fuBeta n (i + 1)) / 2) -
-        (tajimaA1 n - tajimaA1 p) / i := by
-  have hi0 : (i : ℝ) ≠ 0 := by
-    rcases Nat.eq_zero_or_pos i with rfl | h
-    · omega
-    · positivity
-  rw [sum_congr rfl fun j hj => (fuSigma_comm n i j).trans (fuSigma_off_gt
-      (by have := mem_Ico.1 hj; omega) (by have := mem_Ico.1 hj; omega)),
-    sum_sub_distrib, sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hpn,
-    ← sum_Ico_inv (by omega) hpn, div_eq_mul_inv _ (i : ℝ), sum_mul]
-  congr 1
-  refine sum_congr rfl fun j hj => ?_
-  have : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by have := mem_Ico.1 hj; omega)
-  field_simp
-
 private lemma sum_inv_mul {p q : ℕ} (hp : 1 ≤ p) (hpq : p ≤ q) (i : ℕ) :
     ∑ j ∈ Ico p q, 1 / ((i : ℝ) * j) = (tajimaA1 q - tajimaA1 p) / i := by
   rw [← sum_Ico_inv hp hpq, div_eq_mul_inv _ (i : ℝ), sum_mul]
   refine sum_congr rfl fun j _ => ?_
   rw [one_div, mul_inv, mul_comm]
+
+/-- Row `i`, columns `p ≤ j < n` with `i < j` and `n < i + j`. -/
+private lemma row_right {p : ℕ} (hip : i < p) (hp : n < i + p) (hpn : p ≤ n) :
+    ∑ j ∈ Ico p n, fuSigma n i j =
+      ((n : ℝ) - p) * ((fuBeta n i - fuBeta n (i + 1)) / 2) -
+        (tajimaA1 n - tajimaA1 p) / i := by
+  rw [sum_congr rfl fun j hj => by
+      have := mem_Ico.1 hj
+      rw [fuSigma_comm, fuSigma_off_gt (by omega) (by omega), mul_comm (j : ℝ) i],
+    sum_sub_distrib, sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hpn,
+    sum_inv_mul (by omega) hpn]
 
 /-- **Row sums of Fu's covariance matrix**: `∑_{j=1}^{n-1} σ_{ij} = (a_n - a_i) / (n - i)` for
 `1 ≤ i ≤ n - 1`. The `β_n` terms cancel in every such row. -/
@@ -247,16 +240,14 @@ end Row
 
 /-! ### The `θ²` coefficients of Watterson's estimator and of `Cov(θ_π, S)` -/
 
-private lemma sum_inv_reflect (n : ℕ) :
-    ∑ m ∈ Ico 1 n, (((n - m : ℕ) : ℝ))⁻¹ = tajimaA1 n := by
-  unfold tajimaA1
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  rw [sum_Ico_reflect (fun j => ((j : ℕ) : ℝ)⁻¹) 1 (show n ≤ n + 1 by omega)]
-  congr 1
-  ext j
-  simp only [mem_Ico]
-  omega
+/-- `∑_{j=n-m+1}^{n-1} f j = ∑_{j=1}^{m-1} f (n - j)`. -/
+private lemma sum_Ico_top_reflect (f : ℕ → ℝ) {n m : ℕ} (hm : m ≤ n) :
+    ∑ j ∈ Ico (n - m + 1) n, f j = ∑ j ∈ Ico 1 m, f (n - j) := by
+  rw [sum_Ico_reflect f 1 (hm.trans (Nat.le_succ n)), Nat.add_sub_cancel, Nat.succ_sub hm]
+
+private lemma sum_Ico_reflect_congr {n : ℕ} {f g : ℕ → ℝ}
+    (h : ∀ i ∈ Ico 1 n, f i = g (n - i)) : ∑ i ∈ Ico 1 n, f i = ∑ i ∈ Ico 1 n, g i := by
+  rw [sum_congr rfl h, ← sum_Ico_top_reflect g (le_refl n), Nat.sub_self, zero_add]
 
 /-- `∑_{m=1}^{n-1} 1 / (m (n - m)) = 2 a_n / n`. -/
 private lemma sum_inv_mul_sub (n : ℕ) :
@@ -272,9 +263,9 @@ private lemma sum_inv_mul_sub (n : ℕ) :
     rw [Nat.cast_sub hmn.le] at hnm ⊢
     field_simp
     ring
-  rw [sum_congr rfl h, ← sum_div, sum_add_distrib, sum_inv_reflect]
-  unfold tajimaA1
-  ring
+  rw [sum_congr rfl h, ← sum_div, sum_add_distrib, two_mul, tajimaA1]
+  congr 2
+  exact sum_Ico_reflect_congr fun _ _ => rfl
 
 /-- `∑_{m=1}^{n-1} (a_n - a_{n-m}) / m = a₂`. -/
 private lemma sum_tail_div (n : ℕ) :
@@ -313,32 +304,25 @@ every `n`. It is the `θ²` coefficient of `Var S = θ a₁ + θ² a₂` (Watter
 theorem sum_sum_fuSigma (n : ℕ) :
     ∑ i ∈ Ico 1 n, ∑ j ∈ Ico 1 n, fuSigma n i j = tajimaA2 n := by
   rw [sum_congr rfl fun i hi => sum_fuSigma_row hi, ← sum_tail_div n]
-  refine sum_nbij' (fun i => n - i) (fun m => n - m) ?_ ?_ ?_ ?_ ?_
-  · intro i hi
-    simp only [mem_Ico] at hi ⊢
-    omega
-  · intro m hm
-    simp only [mem_Ico] at hm ⊢
-    omega
-  · intro i hi
-    simp only [mem_Ico] at hi
-    omega
-  · intro m hm
-    simp only [mem_Ico] at hm
-    omega
-  · intro i hi
-    obtain ⟨hi1, hin⟩ := mem_Ico.1 hi
-    rw [Nat.sub_sub_self hin.le, Nat.cast_sub hin.le]
+  refine sum_Ico_reflect_congr fun i hi => ?_
+  have hin := (mem_Ico.1 hi).2.le
+  rw [Nat.sub_sub_self hin, Nat.cast_sub hin]
 
 private lemma sum_Ico_cast (n : ℕ) : ∑ i ∈ Ico 1 n, (i : ℝ) = n * ((n : ℝ) - 1) / 2 := by
-  induction n with
+  rw [← Nat.cast_choose_two, ← Nat.cast_sum]
+  cases n with
   | zero => simp
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    rw [sum_Ico_succ_top (by omega : 1 ≤ n), ih]
-    push_cast
-    ring
+  | succ n =>
+    rw [Ico_add_one_right_eq_Icc, ← Nat.sum_Icc_choose n 1]
+    simp
+
+private lemma sum_mul_tail_succ {n : ℕ} (hn : 1 ≤ n) (f : ℕ → ℝ) :
+    ∑ i ∈ Ico 1 (n + 1), f i * (tajimaA1 (n + 1) - tajimaA1 i) =
+      ∑ i ∈ Ico 1 n, f i * (tajimaA1 n - tajimaA1 i) +
+        (∑ i ∈ Ico 1 n, f i) * (n : ℝ)⁻¹ + f n * (n : ℝ)⁻¹ := by
+  rw [sum_Ico_succ_top hn, tajimaA1_succ hn, add_sub_cancel_left, sum_mul, ← sum_add_distrib]
+  congr 1
+  exact sum_congr rfl fun _ _ => by ring
 
 /-- `∑_{i=1}^{n-1} i (a_n - a_i) = (n - 1)(n + 2) / 4` for `n ≥ 1`. -/
 private lemma sum_mul_tail {n : ℕ} (hn : 1 ≤ n) :
@@ -347,12 +331,8 @@ private lemma sum_mul_tail {n : ℕ} (hn : 1 ≤ n) :
   | base => simp
   | succ n hn ih =>
     have hn0 : (n : ℝ) ≠ 0 := by positivity
-    rw [sum_Ico_succ_top hn, tajimaA1_succ hn]
-    have : ∀ i ∈ Ico 1 n, (i : ℝ) * (tajimaA1 n + (n : ℝ)⁻¹ - tajimaA1 i) =
-        (i : ℝ) * (tajimaA1 n - tajimaA1 i) + (i : ℝ) * (n : ℝ)⁻¹ := fun i _ => by ring
-    rw [sum_congr rfl this, sum_add_distrib, ih, ← sum_mul, sum_Ico_cast]
+    rw [sum_mul_tail_succ hn (fun i => i), ih, sum_Ico_cast]
     push_cast
-    rw [add_sub_cancel_left]
     field_simp
     ring
 
@@ -437,28 +417,6 @@ private lemma fuSigmaB_off_gt (hji : j < i) (h : n < i + j) :
   ring
 
 end B
-
-/-- `∑_{j=n-m+1}^{n-1} f j = ∑_{j=1}^{m-1} f (n - j)`. -/
-private lemma sum_Ico_top_reflect (f : ℕ → ℝ) {n m : ℕ} (hm : m ≤ n) :
-    ∑ j ∈ Ico (n - m + 1) n, f j = ∑ j ∈ Ico 1 m, f (n - j) := by
-  refine sum_nbij' (fun j => n - j) (fun j => n - j) ?_ ?_ ?_ ?_ ?_
-  · intro j hj; simp only [mem_Ico] at hj ⊢; omega
-  · intro j hj; simp only [mem_Ico] at hj ⊢; omega
-  · intro j hj; simp only [mem_Ico] at hj; omega
-  · intro j hj; simp only [mem_Ico] at hj; omega
-  · intro j hj
-    simp only [mem_Ico] at hj
-    rw [Nat.sub_sub_self (by omega)]
-
-/-- `∑_{i=1}^{n-1} f (n - i) = ∑_{i=1}^{n-1} f i`. -/
-private lemma sum_Ico_one_reflect (f : ℕ → ℝ) (n : ℕ) :
-    ∑ i ∈ Ico 1 n, f (n - i) = ∑ i ∈ Ico 1 n, f i := by
-  refine sum_nbij' (fun j => n - j) (fun j => n - j) ?_ ?_ ?_ ?_ ?_
-  · intro j hj; simp only [mem_Ico] at hj ⊢; omega
-  · intro j hj; simp only [mem_Ico] at hj ⊢; omega
-  · intro j hj; simp only [mem_Ico] at hj; omega
-  · intro j hj; simp only [mem_Ico] at hj; omega
-  · intro j _; rfl
 
 /-- The band of row `i` of `fuSigmaB` left after the outer columns cancel. -/
 private noncomputable def fuBand (n : ℕ) (d : ℕ → ℝ) (i : ℕ) : ℝ :=
@@ -547,17 +505,9 @@ private lemma sum_sum_fuSigmaB {n : ℕ} {c d : ℕ → ℝ} (hc : ∀ i ∈ Ico
     fun i hi => by
       rw [← sum_fuSigmaB_row hd hi, mul_sum]
       exact sum_congr rfl fun _ _ => by ring
-  rw [sum_congr rfl this]
-  refine sum_involution (fun i _ => n - i) ?_ ?_ ?_ ?_
-  · intro i hi
-    rw [hc i hi, fuBand_reflect hd hi]
-    ring
-  · intro i hi hne heq
-    apply hne
-    have h2 : 2 * i = n := by have := (mem_Ico.1 hi).2; omega
-    simp [fuBand, h2]
-  · intro i hi; simp only [mem_Ico] at hi ⊢; omega
-  · intro i hi; simp only [mem_Ico] at hi; omega
+  rw [sum_congr rfl this, ← CharZero.neg_eq_self_iff, ← sum_neg_distrib]
+  refine sum_Ico_reflect_congr fun i hi => ?_
+  rw [hc i hi, fuBand_reflect hd hi, mul_neg]
 
 private lemma sum_Ico_cast_pow (n : ℕ) :
     ∑ i ∈ Ico 1 n, (i : ℝ) ^ 2 = n * ((n : ℝ) - 1) * (2 * n - 1) / 6 ∧
@@ -581,14 +531,8 @@ private lemma sum_pow_mul_tail {n : ℕ} (hn : 1 ≤ n) :
   | base => simp
   | succ n hn ih =>
     have hn0 : (n : ℝ) ≠ 0 := by positivity
-    have hstep : ∀ p : ℕ, ∑ i ∈ Ico 1 (n + 1), (i : ℝ) ^ p * (tajimaA1 (n + 1) - tajimaA1 i) =
-        ∑ i ∈ Ico 1 n, (i : ℝ) ^ p * (tajimaA1 n - tajimaA1 i) +
-          (∑ i ∈ Ico 1 n, (i : ℝ) ^ p) * (n : ℝ)⁻¹ + (n : ℝ) ^ p * (n : ℝ)⁻¹ := fun p => by
-      rw [sum_Ico_succ_top hn, tajimaA1_succ hn, sum_mul, ← sum_add_distrib]
-      congr 1
-      · exact sum_congr rfl fun _ _ => by ring
-      · ring
-    rw [hstep, hstep, ih.1, ih.2, (sum_Ico_cast_pow n).1, (sum_Ico_cast_pow n).2]
+    rw [sum_mul_tail_succ hn (fun i => (i : ℝ) ^ 2), sum_mul_tail_succ hn (fun i => (i : ℝ) ^ 3),
+      ih.1, ih.2, (sum_Ico_cast_pow n).1, (sum_Ico_cast_pow n).2]
     push_cast
     constructor
     · field_simp
@@ -653,10 +597,8 @@ private lemma sum_sum_fuSigmaR {n : ℕ} (hn : 1 ≤ n) :
   rw [sum_congr rfl hrow, sum_sub_distrib, sum_add_distrib]
   have hrefl : ∑ i ∈ Ico 1 n, ((n : ℝ) - i) * (n - i) * i * (tajimaA1 n - tajimaA1 (n - i)) =
       ∑ i ∈ Ico 1 n, ((n : ℝ) - i) * i * i * (tajimaA1 n - tajimaA1 i) := by
-    rw [← sum_Ico_one_reflect (fun k => ((n : ℝ) - k) * k * k * (tajimaA1 n - tajimaA1 k)) n]
-    refine sum_congr rfl fun i hi => ?_
-    obtain ⟨-, hin⟩ := mem_Ico.1 hi
-    simp only [Nat.cast_sub hin.le]
+    refine sum_Ico_reflect_congr fun i hi => ?_
+    rw [Nat.cast_sub (mem_Ico.1 hi).2.le]
     ring
   have hP : ∑ i ∈ Ico 1 n, ((n : ℝ) - i) * i * i * (tajimaA1 n - tajimaA1 i) =
       n * ∑ i ∈ Ico 1 n, (i : ℝ) ^ 2 * (tajimaA1 n - tajimaA1 i) -
