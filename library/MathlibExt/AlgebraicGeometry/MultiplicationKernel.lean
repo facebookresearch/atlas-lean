@@ -40,10 +40,9 @@ open CategoryTheory.CartesianMonoidalCategory
 
 namespace CategoryTheory.GrpObj
 
-variable {C : Type*} [Category C] [CartesianMonoidalCategory C] [HasPullbacks C]
-  {G H : C} [GrpObj G] [GrpObj H] (f : G ⟶ H) [IsMonHom f]
+variable {C : Type*} [Category C] [CartesianMonoidalCategory C]
+  {G H : C} [MonObj H] (f : G ⟶ H) [HasPullback f (MonObj.one : 𝟙_ C ⟶ H)]
 
-omit [GrpObj G] [IsMonHom f] in
 -- A morphism into the kernel composes with `f` to `1`.
 lemma kernel_fst_comp {T : C} (x : T ⟶ pullback f (MonObj.one : 𝟙_ C ⟶ H)) :
     (x ≫ pullback.fst _ _) ≫ f = 1 := by
