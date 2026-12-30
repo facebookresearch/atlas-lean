@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Decidability.Basic
 public import CSLibExt.Computability.Languages.ContextFree.Encoded
 public import CSLibExt.Computability.Languages.ContextFree.PrefixGrammar
 public import CSLibExt.Computability.Languages.LexOrder
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphic
 
 set_option autoImplicit false
 
@@ -181,22 +182,6 @@ public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar :
     ¬∃ q : EncodedCFG Bool × EncodedCFG Bool → Prop, TM2Decidable q ∧
       ∀ g g' : EncodedCFG Bool, IsPrefixGrammar g.toCFG → IsRightLinear g'.toCFG →
         IsPrefixGrammar g'.toCFG → (q (g, g') ↔ LexIsomorphic g.language g'.language)
-
-/-- **Equality of order types of context-free lexicographic orders is undecidable.** Let words over
-$\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically
-($<_\ell$, with $0 < 1$). No multi-stack Turing machine decides, for two context-free grammars $G$
-and $G'$ over $\{0,1\}$ given as a pair of encoded grammars, with $L(G)$ and $L(G')$ the languages
-that $G$ and $G'$ generate from their start nonterminals, whether $(L(G), <_\ell)$ and
-$(L(G'), <_\ell)$ are isomorphic, that is, have the same order type.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: derived there from Theorem 3.4 (Section 3, opening
-paragraph, p. 3, and Section 4, p. 5), in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_lexIsomorphic :
-    ¬TM2Decidable fun p : EncodedCFG Bool × EncodedCFG Bool ↦
-      LexIsomorphic p.1.language p.2.language
 
 /-- **Isomorphism of regular lexicographic orders is decidable.** Let words over $\{0,1\}$ be lists
 of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$).
