@@ -165,17 +165,10 @@ private noncomputable def IntegerLine.size (L : IntegerLine) : ℝ :=
 private noncomputable def IntegerLine.eval (L : IntegerLine) (x y : ℝ) : ℝ :=
   L.a * x + L.b * y + L.d
 
-private lemma one_le_abs_cast {a : ℤ} (ha : a ≠ 0) : 1 ≤ |(a : ℝ)| := by
-  rw [← Int.cast_abs]
-  exact_mod_cast (show (1 : ℤ) ≤ |a| by
-    by_cases h : 0 ≤ a
-    · rw [abs_of_nonneg h]; omega
-    · rw [abs_of_neg (lt_of_not_ge h)]; omega)
-
 private lemma IntegerLine.one_le_size (L : IntegerLine) : 1 ≤ L.size := by
   rcases L.nonzero with ha | hb
-  · exact (one_le_abs_cast ha).trans (le_max_left _ _)
-  · exact (one_le_abs_cast hb).trans (le_max_right _ _)
+  · exact le_max_of_le_left (by exact_mod_cast Int.one_le_abs ha)
+  · exact le_max_of_le_right (by exact_mod_cast Int.one_le_abs hb)
 
 private lemma RationalPoint.one_le_den (P : RationalPoint) : 1 ≤ (P.q : ℝ) := by
   exact_mod_cast P.q_pos
@@ -233,32 +226,32 @@ private lemma IntegerLine.eval_sub (L : IntegerLine) (x y u v : ℝ) :
   unfold IntegerLine.eval
   ring
 
-private lemma LineAssignment.eval_le {s t c : ℝ} (A : LineAssignment s t) (hc : 0 ≤ c)
-    {P : RationalPoint} {z : ℝ × ℝ} (hz : z ∈ rectangle c s t P) :
-    |(A.line P).eval z.1 z.2| ≤ 2 * c / (P.q : ℝ) := by
-  have hs := Real.rpow_pos_of_pos P.den_pos s
-  have ht := Real.rpow_pos_of_pos P.den_pos t
-  have he := (A.line P).eval_sub z.1 z.2 P.x P.y
-  rw [A.incidence, sub_zero] at he
-  rw [he]
-  refine (abs_linear_le _ _ _ _).trans ?_
-  calc
-    _ ≤ (P.q : ℝ) ^ s * (c / ((P.q : ℝ) * (P.q : ℝ) ^ s)) +
-        (P.q : ℝ) ^ t * (c / ((P.q : ℝ) * (P.q : ℝ) ^ t)) := by
-      have hcs : 0 ≤ c / ((P.q : ℝ) * (P.q : ℝ) ^ s) := by positivity
-      have hct : 0 ≤ c / ((P.q : ℝ) * (P.q : ℝ) ^ t) := by positivity
-      gcongr
-      · exact A.a_bound P
-      · exact hz.1
-      · exact A.b_bound P
-      · exact hz.2
-    _ = _ := by field_simp; ring
+private lemma IntegerLine.eval_sub_le_of_rectangle (L : IntegerLine) {s t c K : ℝ}
+    {P : RationalPoint} {z : ℝ × ℝ} (hc : 0 ≤ c) (hz : z ∈ rectangle c s t P)
+    (ha : |(L.a : ℝ)| ≤ (P.q : ℝ) ^ s * K) (hb : |(L.b : ℝ)| ≤ (P.q : ℝ) ^ t * K) :
+    |L.eval z.1 z.2 - L.eval P.x P.y| ≤ 2 * c * K / P.q := by
+  have coord {a d e : ℝ} (ha : |a| ≤ (P.q : ℝ) ^ e * K)
+      (hd : |d| ≤ c / ((P.q : ℝ) * (P.q : ℝ) ^ e)) : |a| * |d| ≤ c * K / P.q := by
+    have he := Real.rpow_pos_of_pos P.den_pos e
+    calc
+      _ ≤ ((P.q : ℝ) ^ e * K) * (c / ((P.q : ℝ) * (P.q : ℝ) ^ e)) :=
+        (mul_le_mul_of_nonneg_left hd (abs_nonneg _)).trans
+          (mul_le_mul_of_nonneg_right ha (by positivity [P.den_pos]))
+      _ = _ := by field_simp
+  rw [L.eval_sub, mul_assoc 2, mul_div_assoc, two_mul]
+  exact (abs_linear_le _ _ _ _).trans (add_le_add (coord ha hz.1) (coord hb hz.2))
 
-private lemma mul_abs_sub_div (q : ℝ) (hq : 0 < q) (x p : ℝ) :
-    |q * x - p| = q * |x - p / q| := by
-  calc
-    _ = |q * (x - p / q)| := by congr 1; field_simp
-    _ = _ := by rw [abs_mul, abs_of_pos hq]
+private lemma IntegerLine.eval_le_of_incidence (L : IntegerLine) {s t c : ℝ}
+    {P : RationalPoint} {z : ℝ × ℝ} (hc : 0 ≤ c) (hz : z ∈ rectangle c s t P)
+    (hi : L.eval P.x P.y = 0) (ha : |(L.a : ℝ)| ≤ (P.q : ℝ) ^ s)
+    (hb : |(L.b : ℝ)| ≤ (P.q : ℝ) ^ t) : |L.eval z.1 z.2| ≤ 2 * c / P.q := by
+  simpa only [hi, sub_zero, mul_one] using L.eval_sub_le_of_rectangle (K := 1) hc hz
+    (by simpa only [mul_one] using ha) (by simpa only [mul_one] using hb)
+
+private lemma weighted_error_eq {q : ℝ} (hq : 0 < q) (x p e : ℝ) :
+    |x - p / q| * (q * q ^ e) = q ^ e * |q * x - p| := by
+  rw [show q * x - p = q * (x - p / q) by field_simp, abs_mul, abs_of_pos hq]
+  ring
 
 private lemma bad_of_rectangle_avoidance {c s t : ℝ} (hc : 0 < c)
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) (z : ℝ × ℝ)
@@ -270,16 +263,11 @@ private lemma bad_of_rectangle_avoidance {c s t : ℝ} (hc : 0 < c)
     have hq' : 0 < (q : ℝ) := P.den_pos
     specialize hz P
     change ¬ (_ ≤ _ ∧ _ ≤ _) at hz
-    rcases not_and_or.mp hz with h | h
-    all_goals replace h := lt_of_not_ge h
-    · left
-      rw [mul_abs_sub_div _ hq', ← mul_assoc, mul_comm ((q : ℝ) ^ s) (q : ℝ),
-        mul_comm ((q : ℝ) * (q : ℝ) ^ s)]
-      exact (div_lt_iff₀ (by positivity)).mp h
-    · right
-      rw [mul_abs_sub_div _ hq', ← mul_assoc, mul_comm ((q : ℝ) ^ t) (q : ℝ),
-        mul_comm ((q : ℝ) * (q : ℝ) ^ t)]
-      exact (div_lt_iff₀ (by positivity)).mp h
+    have outside {x p e : ℝ} (h : ¬ |x - p / q| ≤ c / ((q : ℝ) * (q : ℝ) ^ e)) :
+        c < (q : ℝ) ^ e * |(q : ℝ) * x - p| := by
+      rw [← weighted_error_eq hq']
+      exact (div_lt_iff₀ (by positivity)).mp (lt_of_not_ge h)
+    exact (not_and_or.mp hz).imp outside outside
   have endpoint {a b : ℝ}
       (h : ∀ (q : ℕ), 0 < q → ∀ p r : ℤ,
         c < |(q : ℝ) * a - p| ∨ c < (q : ℝ) * |(q : ℝ) * b - r|) :
@@ -354,10 +342,6 @@ private def square (z : ℝ × ℝ) (r : ℝ) : Set (ℝ × ℝ) :=
 private noncomputable def IntegerLine.strip (L : IntegerLine) (r : ℝ) : Set (ℝ × ℝ) :=
   {z | |L.eval z.1 z.2| ≤ L.size * r}
 
-private lemma abs_sub_le_add (a b c : ℝ) : |a - c| ≤ |a - b| + |b - c| := by
-  convert abs_add_le (a - b) (b - c) using 2
-  ring
-
 private lemma IntegerLine.eval_difference_le (L : IntegerLine) {z w : ℝ × ℝ} {r : ℝ}
     (hx : |z.1 - w.1| ≤ r) (hy : |z.2 - w.2| ≤ r) :
     |L.eval z.1 z.2 - L.eval w.1 w.2| ≤ 2 * L.size * r := by
@@ -371,22 +355,6 @@ private lemma IntegerLine.eval_difference_le (L : IntegerLine) {z w : ℝ × ℝ
         (abs_nonneg _) (zero_le_one.trans L.one_le_size))
     _ = _ := by ring
 
-private lemma scaled_coefficient_le {e c d q Q K a : ℝ}
-    (he : 0 ≤ e) (he' : e ≤ 1) (hd : 0 ≤ d)
-    (hq : 0 < q) (hQ : 0 < Q) (hK : 1 ≤ K) (hQq : Q ≤ q * K)
-    (ha : |a| ≤ Q ^ e) (h : d ≤ c / (q * q ^ e)) :
-    |a| * d ≤ c * K / q := by
-  have hK' : 0 < K := zero_lt_one.trans_le hK
-  have hqe := Real.rpow_pos_of_pos hq e
-  have hQe : |a| ≤ q ^ e * K := by
-    refine ha.trans ((Real.rpow_le_rpow hQ.le hQq he).trans ?_)
-    rw [Real.mul_rpow hq.le hK'.le]
-    gcongr
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hK he'
-  calc
-    _ ≤ (q ^ e * K) * (c / (q * q ^ e)) := mul_le_mul hQe h hd (by positivity)
-    _ = _ := by field_simp
-
 private lemma cross_eval_bound {s t c r K : ℝ} (A : LineAssignment s t)
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) (hc : 0 ≤ c)
     {P Q : RationalPoint} (hK : 1 ≤ K) (hq : (Q.q : ℝ) ≤ P.q * K)
@@ -394,35 +362,22 @@ private lemma cross_eval_bound {s t c r K : ℝ} (A : LineAssignment s t)
     (hP : u ∈ rectangle c s t P) (hQ : v ∈ rectangle c s t Q) :
     |(A.line Q).eval P.x P.y| ≤ 2 * c * K / P.q + 4 * r * (A.line Q).size + 2 * c / Q.q := by
   let L := A.line Q
-  have hPu : |L.eval P.x P.y - L.eval u.1 u.2| ≤ 2 * c * K / P.q := by
-    rw [L.eval_sub]
-    refine (abs_linear_le _ _ _ _).trans ?_
-    have hx : |P.x - u.1| ≤ c / ((P.q : ℝ) * (P.q : ℝ) ^ s) := by
-      rw [abs_sub_comm]; exact hP.1
-    have hy : |P.y - u.2| ≤ c / ((P.q : ℝ) * (P.q : ℝ) ^ t) := by
-      rw [abs_sub_comm]; exact hP.2
-    have ha := scaled_coefficient_le hs (by linarith : s ≤ 1) (abs_nonneg _)
-      P.den_pos Q.den_pos hK hq (A.a_bound Q) hx
-    have hb := scaled_coefficient_le ht (by linarith : t ≤ 1) (abs_nonneg _)
-      P.den_pos Q.den_pos hK hq (A.b_bound Q) hy
-    rw [show 2 * c * K / P.q = c * K / P.q + c * K / P.q by ring]
-    exact add_le_add ha hb
-  have huv : |L.eval u.1 u.2 - L.eval v.1 v.2| ≤ 4 * r * L.size := by
-    convert L.eval_difference_le (z := u) (w := v) (r := 2 * r) ?_ ?_ using 1
-    · ring
-    · calc
-        _ ≤ |u.1 - z.1| + |z.1 - v.1| := abs_sub_le_add _ _ _
-        _ ≤ 2 * r := by have h := hv.1; rw [abs_sub_comm v.1] at h; linarith [hu.1]
-    · calc
-        _ ≤ |u.2 - z.2| + |z.2 - v.2| := abs_sub_le_add _ _ _
-        _ ≤ 2 * r := by have h := hv.2; rw [abs_sub_comm v.2] at h; linarith [hu.2]
-  calc
-    _ ≤ |L.eval P.x P.y - L.eval u.1 u.2| + |L.eval u.1 u.2| := by
-      simpa using abs_sub_le_add (L.eval P.x P.y) (L.eval u.1 u.2) 0
-    _ ≤ _ := by
-      have h := abs_sub_le_add (L.eval u.1 u.2) (L.eval v.1 v.2) 0
-      simp only [sub_zero] at h
-      linarith [A.eval_le hc hQ]
+  have scale {e : ℝ} (he : 0 ≤ e) (he' : e ≤ 1) : (Q.q : ℝ) ^ e ≤ (P.q : ℝ) ^ e * K := by
+    refine (Real.rpow_le_rpow Q.den_pos.le hq he).trans ?_
+    rw [Real.mul_rpow P.den_pos.le (zero_le_one.trans hK)]
+    exact mul_le_mul_of_nonneg_left ((Real.rpow_le_rpow_of_exponent_le hK he').trans_eq
+      (Real.rpow_one K)) (Real.rpow_nonneg P.den_pos.le _)
+  have hPu := L.eval_sub_le_of_rectangle hc hP ((A.a_bound Q).trans (scale hs (by linarith)))
+    ((A.b_bound Q).trans (scale ht (by linarith)))
+  rw [abs_sub_comm] at hPu
+  have diameter {x y a : ℝ} (hx : |x - a| ≤ r) (hy : |y - a| ≤ r) : |x - y| ≤ 2 * r := by
+    rw [two_mul]
+    exact (abs_sub_le x a y).trans (add_le_add hx ((abs_sub_comm a y).trans_le hy))
+  have huv := L.eval_difference_le (z := u) (w := v) (diameter hu.1 hv.1) (diameter hu.2 hv.2)
+  have hvQ := L.eval_le_of_incidence hc hQ (A.incidence Q) (A.a_bound Q) (A.b_bound Q)
+  have h := abs_sub_le (L.eval P.x P.y) (L.eval v.1 v.2) 0
+  simp only [sub_zero] at h
+  linarith only [h, abs_sub_le (L.eval P.x P.y) (L.eval u.1 u.2) (L.eval v.1 v.2), hPu, huv, hvQ]
 
 private lemma incidence_of_small_eval (L : IntegerLine) (P : RationalPoint)
     (h : (P.q : ℝ) * |L.eval P.x P.y| < 1) : L.eval P.x P.y = 0 := by
@@ -432,10 +387,8 @@ private lemma incidence_of_small_eval (L : IntegerLine) (P : RationalPoint)
     push_cast
     field_simp [P.den_pos.ne']
   have hz : D = 0 := by
-    by_contra hne
-    have hh := one_le_abs_cast hne
-    rw [hD, abs_mul, abs_of_pos P.den_pos] at hh
-    linarith
+    rw [← abs_of_pos P.den_pos, ← abs_mul, ← hD] at h
+    exact Int.abs_lt_one_iff.mp (by exact_mod_cast h)
   rw [hz, Int.cast_zero] at hD
   exact (mul_eq_zero.mp hD.symm).resolve_left P.den_pos.ne'
 
@@ -531,25 +484,19 @@ private lemma exists_denClass {U q : ℝ} {n : ℕ} (hU : 1 ≤ U) (hlo : U ≤ 
     ∃ k : ℕ, 1 ≤ k ∧ k ≤ n + 1 ∧ inDenClass U k q := by
   by_cases h : q < U * 100 ^ 10
   · exact ⟨1, by omega, by omega, by simpa [inDenClass] using And.intro hlo h⟩
-  have hex : ∃ k : ℕ, 2 ≤ k ∧ q < U * (100 : ℝ) ^ (2 * k + 8) := by
-    refine ⟨n + 2, by omega, hhi.trans_le ?_⟩
-    exact le_trans (pow_le_pow_right₀ (by norm_num) (by omega))
-      (le_mul_of_one_le_left (by positivity) hU)
-  let k := Nat.find hex
-  have hk := Nat.find_spec hex
-  have hn : k ≤ n + 1 := by
-    by_contra! hn
-    have hh : U * (100 : ℝ) ^ 10 ≤ q := le_of_not_gt h
-    have hn0 : n ≠ 0 := by
-      intro hn0
-      subst n
-      norm_num at hhi hh
-      linarith
-    apply Nat.find_min hex hn
+  have hn0 : n ≠ 0 := by
+    rintro rfl
+    norm_num at hhi h
+    linarith
+  let upper (k : ℕ) := 2 ≤ k ∧ q < U * (100 : ℝ) ^ (2 * k + 8)
+  have hn : upper (n + 1) := by
     refine ⟨by omega, hhi.trans_le ?_⟩
     exact le_trans (pow_le_pow_right₀ (by norm_num) (by omega))
       (le_mul_of_one_le_left (by positivity) hU)
-  refine ⟨k, by omega, hn, ?_⟩
+  have hex : ∃ k, upper k := ⟨_, hn⟩
+  let k := Nat.find hex
+  have hk : 2 ≤ k ∧ q < U * (100 : ℝ) ^ (2 * k + 8) := Nat.find_spec hex
+  refine ⟨k, by omega, Nat.find_min' hex hn, ?_⟩
   simp only [inDenClass, show k ≠ 1 by omega, ite_false]
   refine ⟨?_, hk.2⟩
   by_cases hk2 : k = 2
@@ -580,11 +527,11 @@ private lemma coord_le_of_cross {c U q Q x y p e : ℝ}
           (mul_le_mul hQq hxy (abs_nonneg _) (by positivity)) (by positivity) hqe.le
       _ = _ := by field_simp
   apply (le_div_iff₀ (mul_pos hQ hQe)).mpr
-  rw [show |x - p / Q| * (Q * Q ^ e) = Q ^ e * (Q * |x - p / Q|) by ring, ← mul_abs_sub_div Q hQ]
+  rw [weighted_error_eq hQ]
   calc
     _ ≤ Q ^ e * (Q * |x - y| + |Q * y - p|) := by
       apply mul_le_mul_of_nonneg_left _ hQe.le
-      simpa only [← mul_sub, abs_mul, abs_of_pos hQ] using abs_sub_le_add (Q * x) (Q * y) p
+      simpa only [← mul_sub, abs_mul, abs_of_pos hQ] using abs_sub_le (Q * x) (Q * y) p
     _ ≤ _ := by rw [mul_add]; linarith
 
 private lemma intersection_eval {s t c U : ℝ} (A : LineAssignment s t)
@@ -610,21 +557,13 @@ private lemma intersection_eval {s t c U : ℝ} (A : LineAssignment s t)
   have hy' : |(D : ℝ) * P.y - Y| ≤ c / (2 * U ^ t) := by
     rw [hy, abs_mul]; exact ha
   by_cases hd : D = 0
-  · have hs' : 1 ≤ U ^ s := Real.one_le_rpow hU1 hs
-    have ht' : 1 ≤ U ^ t := Real.one_le_rpow hU1 ht
+  · have vanish {a : ℤ} {e : ℝ} (he : 0 ≤ e) (ha : |(a : ℝ)| ≤ c / (2 * U ^ e)) : a = 0 := by
+      have h : |(a : ℝ)| < 1 := ha.trans_lt
+        ((div_le_self hc (by linarith [Real.one_le_rpow hU1 he])).trans_lt hc1)
+      exact Int.abs_lt_one_iff.mp (by exact_mod_cast h)
     simp only [hd, Int.cast_zero, zero_mul, zero_sub, abs_neg] at hx' hy'
-    have hx0 : X = 0 := by
-      by_contra h
-      have h' := (one_le_abs_cast h).trans hx'
-      have := (le_div_iff₀ (by positivity : 0 < 2 * U ^ s)).mp h'
-      linarith
-    have hy0 : Y = 0 := by
-      by_contra h
-      have h' := (one_le_abs_cast h).trans hy'
-      have := (le_div_iff₀ (by positivity : 0 < 2 * U ^ t)).mp h'
-      linarith
-    simp only [hd, hx0, Int.cast_zero, zero_mul, sub_self] at hx
-    simp only [hd, hy0, Int.cast_zero, zero_mul, sub_self] at hy
+    simp only [hd, vanish hs hx', Int.cast_zero, zero_mul, sub_self] at hx
+    simp only [hd, vanish ht hy', Int.cast_zero, zero_mul, sub_self] at hy
     rcases L.nonzero with h | h
     · exact (mul_eq_zero.mp hy.symm).resolve_left (by exact_mod_cast h)
     · exact (mul_eq_zero.mp hx.symm).resolve_left (neg_ne_zero.mpr (by exact_mod_cast h))
@@ -814,40 +753,18 @@ private noncomputable def LineAssignment.bad {s t : ℝ} (A : LineAssignment s t
     A.height P < (100 : ℝ) ^ (n - 1) * 100 ∧
     inDenClass (denScale t (n - 1)) (n - m) P.q ∧ z ∈ rectangle tolerance s t P}
 
-private lemma exists_pow100_gt (x : ℝ) : ∃ n : ℕ, x < (100 : ℝ) ^ n := by
-  have h : ∀ n : ℕ, (n : ℝ) + 1 ≤ (100 : ℝ) ^ n := by
-    intro n
-    induction n with
-    | zero => norm_num
-    | succ n ih =>
-      rw [Nat.cast_succ, pow_succ]
-      linarith [Nat.cast_nonneg (α := ℝ) n]
-  obtain ⟨n, hn⟩ := exists_nat_gt x
-  exact ⟨n, hn.trans_le (by linarith [h n])⟩
-
 private lemma LineAssignment.mem_bad {s t : ℝ} (A : LineAssignment s t) (ht : 0 ≤ t)
     (hle : s ≤ t) (P : RationalPoint) {z : ℝ × ℝ} (hz : z ∈ rectangle tolerance s t P) :
     ∃ n m : ℕ, m < n ∧ A.height P < (100 : ℝ) ^ n ∧
       (100 : ℝ) ^ (n - 1) ≤ A.height P ∧ z ∈ A.bad n m := by
-  have hex : ∃ n : ℕ, A.height P < (100 : ℝ) ^ n :=
-    exists_pow100_gt _
-  let n := Nat.find hex
-  have hn : A.height P < (100 : ℝ) ^ n := Nat.find_spec hex
-  have h1 : 1 ≤ A.height P := P.one_le_den.trans (A.den_le_height P)
-  have hn0 : 0 < n := by
-    by_contra! hh
-    rw [show n = 0 by omega, pow_zero] at hn
-    linarith
-  have hlo : (100 : ℝ) ^ (n - 1) ≤ A.height P :=
-    le_of_not_gt (Nat.find_min hex (by omega))
-  have hpow : (100 : ℝ) ^ (n - 1) * 100 = (100 : ℝ) ^ n := by
-    rw [← pow_succ, show n - 1 + 1 = n by omega]
-  obtain ⟨k, hk, hk', hcl⟩ := exists_denClass
-    (U := denScale t (n - 1)) (n := n - 1) (Real.one_le_rpow (one_le_scale _) (by positivity))
-    (denScale_le A ht hle P hlo)
-    (by rw [show n - 1 + 1 = n by omega]; exact (A.den_le_height P).trans_lt hn)
-  refine ⟨n, n - k, by omega, hn, hlo, P, hlo, hpow.symm ▸ hn, ?_, hz⟩
-  rwa [show n - (n - k) = k by omega]
+  obtain ⟨n, hlo, hn⟩ := exists_nat_pow_near (P.one_le_den.trans (A.den_le_height P))
+    (by norm_num : (1 : ℝ) < 100)
+  obtain ⟨k, hk, hk', hcl⟩ := exists_denClass (U := denScale t n)
+    (Real.one_le_rpow (one_le_scale _) (by positivity)) (denScale_le A ht hle P hlo)
+    ((A.den_le_height P).trans_lt hn)
+  refine ⟨n + 1, n + 1 - k, by omega, hn, hlo, P, hlo, ?_, ?_, hz⟩
+  · rwa [← pow_succ]
+  · rwa [show n + 1 - (n + 1 - k) = k by omega]
 
 private lemma LineAssignment.cover {s t : ℝ} (A : LineAssignment s t)
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) (hle : s ≤ t)
@@ -866,29 +783,13 @@ private lemma LineAssignment.cover {s t : ℝ} (A : LineAssignment s t)
     have hqmin : P.q ≤ Q.q := hq ▸ Nat.find_min' h ⟨Q, rfl, ⟨hQlo, hQhi⟩, hQc, v, hv, hqv⟩
     have hi := pair_incidence A hs ht hst hle hm hqv hp hv hu
       (fun S hS => hgood S hS v hv) hQhi hPhi hQc hPc
-    have hcoef {e : ℝ} (he : 0 ≤ e) (a : ℝ) (ha : |a| ≤ (P.q : ℝ) ^ e)
-        {d : ℝ} (hd : 0 ≤ d) (h : d ≤ tolerance / ((Q.q : ℝ) * (Q.q : ℝ) ^ e)) :
-        |a| * d ≤ tolerance / (Q.q : ℝ) := by
-      have hqq : (P.q : ℝ) ≤ Q.q := by exact_mod_cast hqmin
-      have hqe := Real.rpow_pos_of_pos Q.den_pos e
-      calc
-        _ ≤ (Q.q : ℝ) ^ e * (tolerance / ((Q.q : ℝ) * (Q.q : ℝ) ^ e)) :=
-          mul_le_mul (ha.trans (Real.rpow_le_rpow P.den_pos.le hqq he)) h hd hqe.le
-        _ = _ := by field_simp
-    have hsub := (A.line P).eval_sub v.1 v.2 Q.x Q.y
-    rw [hi, sub_zero] at hsub
-    change |(A.line P).eval v.1 v.2| ≤ (A.line P).size * levelRadius n
-    rw [hsub]
     have hQr : (P.q : ℝ) ≤ Q.q := by exact_mod_cast hqmin
     have ht0 := tolerance_pos
     calc
-      _ ≤ |((A.line P).a : ℝ)| * |v.1 - Q.x| +
-          |((A.line P).b : ℝ)| * |v.2 - Q.y| := abs_linear_le _ _ _ _
-      _ ≤ 2 * tolerance / (Q.q : ℝ) := by
-        rw [show 2 * tolerance / (Q.q : ℝ) = tolerance / (Q.q : ℝ) +
-          tolerance / (Q.q : ℝ) by ring]
-        exact add_le_add (hcoef hs _ (A.a_bound P) (abs_nonneg _) hqv.1)
-          (hcoef ht _ (A.b_bound P) (abs_nonneg _) hqv.2)
+      |(A.line P).eval v.1 v.2| ≤ 2 * tolerance / (Q.q : ℝ) :=
+        (A.line P).eval_le_of_incidence ht0.le hqv hi
+          ((A.a_bound P).trans (Real.rpow_le_rpow P.den_pos.le hQr hs))
+          ((A.b_bound P).trans (Real.rpow_le_rpow P.den_pos.le hQr ht))
       _ ≤ 2 * tolerance / (P.q : ℝ) := by gcongr; exact P.den_pos
       _ = (A.line P).size * (2 * tolerance / A.height P) := by
         unfold LineAssignment.height
@@ -930,7 +831,7 @@ private lemma subcenter_square (z : ℝ × ℝ) (m : ℕ) (ij : Fin 8 × Fin 8) 
     have h7 : (i.val : ℝ) ≤ 7 := by exact_mod_cast (show i.val ≤ 7 by omega)
     calc
       _ ≤ |x - (a + (10 * (i.val : ℝ) - 35) * r)| +
-          |a + (10 * (i.val : ℝ) - 35) * r - a| := abs_sub_le_add _ _ _
+          |a + (10 * (i.val : ℝ) - 35) * r - a| := abs_sub_le _ _ _
       _ ≤ r + 35 * r := by
         rw [show a + (10 * (i.val : ℝ) - 35) * r - a = (10 * (i.val : ℝ) - 35) * r by ring,
           abs_mul, abs_of_pos hr]
@@ -941,12 +842,8 @@ private lemma subcenter_square (z : ℝ × ℝ) (m : ℕ) (ij : Fin 8 × Fin 8) 
 
 private lemma fin_separation {i j : Fin 8}
     (h : |(i.val : ℝ) - j.val| < 1) : i = j := by
-  have h' := abs_lt.mp h
-  have h₁ : (i.val : ℝ) < (j.val : ℝ) + 1 := by linarith [h'.2]
-  have h₂ : (j.val : ℝ) < (i.val : ℝ) + 1 := by linarith [h'.1]
-  apply Fin.ext
-  exact le_antisymm (Nat.lt_succ_iff.mp (by exact_mod_cast h₁))
-    (Nat.lt_succ_iff.mp (by exact_mod_cast h₂))
+  have h' : |(i.val : ℤ) - j.val| < 1 := by exact_mod_cast h
+  exact Fin.ext (by exact_mod_cast sub_eq_zero.mp (Int.abs_lt_one_iff.mp h'))
 
 private lemma strip_child_card (L : IntegerLine) (z : ℝ × ℝ) {r b : ℝ}
     (hr : 0 < r) (hb : b ≤ r)
@@ -962,17 +859,19 @@ private lemma strip_child_card (L : IntegerLine) (z : ℝ × ℝ) {r b : ℝ}
     obtain ⟨x, hx, hl⟩ := (Finset.mem_filter.mp hi).2
     have hd := L.eval_difference_le (z := x) (w := subcenter z r ij) hx.1 hx.2
     rw [abs_sub_comm] at hd
-    have he := (abs_sub_le_add (L.eval (subcenter z r ij).1 (subcenter z r ij).2)
+    have he := (abs_sub_le (L.eval (subcenter z r ij).1 (subcenter z r ij).2)
       (L.eval x.1 x.2) 0)
     simp only [sub_zero] at he
     have hl' : |L.eval x.1 x.2| ≤ L.size * b := hl
     linarith [mul_le_mul_of_nonneg_left hb (show 0 ≤ L.size by linarith)]
   have hdiff {i j} (hi : i ∈ S) (hj : j ∈ S) :
-      |L.eval (subcenter z r i).1 (subcenter z r i).2 -
-        L.eval (subcenter z r j).1 (subcenter z r j).2| ≤ 6 * L.size * r := by
-    have h := abs_sub (L.eval (subcenter z r i).1 (subcenter z r i).2)
-      (L.eval (subcenter z r j).1 (subcenter z r j).2)
-    linarith [hcenter hi, hcenter hj]
+      |L.a * ((10 * (i.1.val : ℝ) - 10 * j.1.val) * r) +
+        L.b * ((10 * (i.2.val : ℝ) - 10 * j.2.val) * r)| ≤ 6 * L.size * r := by
+    have h : |L.eval (subcenter z r i).1 (subcenter z r i).2 -
+        L.eval (subcenter z r j).1 (subcenter z r j).2| ≤ 6 * L.size * r :=
+      (abs_sub _ _).trans ((add_le_add (hcenter hi) (hcenter hj)).trans_eq (by ring))
+    rw [L.eval_sub] at h
+    simpa only [subcenter, add_sub_add_left_eq_sub, ← sub_mul, sub_sub_sub_cancel_right] using h
   have sep {a : ℝ} {i j : Fin 8} (ha : |a| = L.size)
       (hd : |a * ((10 * (i.val : ℝ) - 10 * j.val) * r)| ≤ 6 * L.size * r) : i = j := by
     rw [show (10 * (i.val : ℝ) - 10 * j.val) * r =
@@ -983,35 +882,16 @@ private lemma strip_child_card (L : IntegerLine) (z : ℝ × ℝ) {r b : ℝ}
     by_contra! hh
     have hmul := mul_le_mul_of_nonneg_left hh hpos.le
     nlinarith only [hd, hmul, hpos]
-  by_cases hab : |(L.b : ℝ)| ≤ |(L.a : ℝ)|
-  · have hs : |(L.a : ℝ)| = L.size := (max_eq_left hab).symm
-    have hi : (S : Set (Fin 8 × Fin 8)).InjOn Prod.snd := by
-      intro i hi j hj he
-      have hd := hdiff (Finset.mem_coe.mp hi) (Finset.mem_coe.mp hj)
-      rw [L.eval_sub] at hd
-      dsimp [subcenter] at hd
-      have he' : i.2 = j.2 := he
-      rw [he', sub_self, mul_zero, add_zero] at hd
-      apply Prod.ext _ he'
-      apply sep hs
-      convert hd using 2
-      ring
-    simpa using Finset.card_le_card_of_injOn Prod.snd
-      (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) hi
-  · have hs : |(L.b : ℝ)| = L.size := (max_eq_right (le_of_not_ge hab)).symm
-    have hi : (S : Set (Fin 8 × Fin 8)).InjOn Prod.fst := by
-      intro i hi j hj he
-      have hd := hdiff (Finset.mem_coe.mp hi) (Finset.mem_coe.mp hj)
-      rw [L.eval_sub] at hd
-      dsimp [subcenter] at hd
-      have he' : i.1 = j.1 := he
-      rw [he', sub_self, mul_zero, zero_add] at hd
-      apply Prod.ext he'
-      apply sep hs
-      convert hd using 2
-      ring
-    simpa using Finset.card_le_card_of_injOn Prod.fst
-      (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) hi
+  suffices ∃ f : Fin 8 × Fin 8 → Fin 8, Set.InjOn f ↑S by
+    obtain ⟨f, hf⟩ := this
+    simpa using Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hf
+  rcases max_choice |(L.a : ℝ)| |(L.b : ℝ)| with ha | hb
+  · refine ⟨Prod.snd, fun i hi j hj he => Prod.ext (sep ha.symm ?_) he⟩
+    change i.2 = j.2 at he
+    simpa only [he, sub_self, zero_mul, mul_zero, add_zero] using hdiff hi hj
+  · refine ⟨Prod.fst, fun i hi j hj he => Prod.ext he (sep hb.symm ?_)⟩
+    change i.1 = j.1 at he
+    simpa only [he, sub_self, zero_mul, mul_zero, zero_add] using hdiff hi hj
 
 private structure ScheduledStrip where
   due : ℕ
@@ -1240,7 +1120,7 @@ private lemma simultaneous_avoidance (A : Fin 2 → AvoidanceFamily) :
   obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
     K hanti hnon (hB.of_isClosed_subset (hK 0) Set.inter_subset_left) hK
   refine ⟨z, fun i P => ?_⟩
-  obtain ⟨n, hn⟩ := exists_pow100_gt ((A i).height P)
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((A i).height P) (by norm_num : (1 : ℝ) < 100)
   have h := (Set.mem_iInter.mp hz n : z ∈ K n).2
   exact Set.mem_iInter.mp (Set.mem_iInter.mp (Set.mem_iInter.mp h i) P) hn
 
