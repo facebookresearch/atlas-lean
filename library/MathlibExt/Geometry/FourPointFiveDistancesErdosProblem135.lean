@@ -776,19 +776,7 @@ private lemma card_quadratic_le [Fintype K] [DecidableEq K] {a b c : K}
   by_contra! hlt
   obtain ⟨x, y, z, hx, hy, hz, hxy, hxz, hyz⟩ := Finset.two_lt_card_iff.mp hlt
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx hy hz
-  have h₁ : a * (x + y) + b = 0 := by
-    refine (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hxy)
-    linear_combination hx - hy
-  have h₂ : a * (x + z) + b = 0 := by
-    refine (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hxz)
-    linear_combination hx - hz
-  have ha : a = 0 := by
-    refine (mul_eq_zero.mp ?_).resolve_right (sub_ne_zero.mpr hyz)
-    linear_combination h₁ - h₂
-  subst ha
-  have hb : b = 0 := by linear_combination h₁
-  subst hb
-  exact h ⟨rfl, rfl, by linear_combination hx⟩
+  grind
 
 open Classical in
 /-- Four points, no three of them collinear with the first, lie together on at most two of
@@ -875,43 +863,21 @@ private lemma card_curves :
     (Finset.univ.filter fun w : K × K × K × K => w.2.2.1 ≠ w.1 * w.2.1).card =
     (Finset.univ.filter fun v : K × K × K => v.2.2 ≠ v.1 * v.2.1).card * Fintype.card K := by
   rw [← Finset.card_univ (α := K), ← Finset.card_product]
-  refine Finset.card_nbij' (fun w => ((w.1, w.2.1, w.2.2.1), w.2.2.2))
-    (fun v => (v.1.1, v.1.2.1, v.1.2.2, v.2)) ?_ ?_ ?_ ?_
-  · intro w hw
-    simpa using hw
-  · intro v hv
-    simpa using hv
-  · intro w _
-    rfl
-  · intro v _
-    rfl
+  refine Finset.card_equiv ((Equiv.prodCongr (Equiv.refl K) (Equiv.prodAssoc K K K).symm).trans
+    (Equiv.prodAssoc K (K × K) K).symm) ?_
+  simp
 
 /-- At least half of the triples `(l, c, d)` satisfy `d ≠ l c`. -/
 private lemma card_cube_le :
     (Fintype.card K) ^ 3 ≤
       2 * (Finset.univ.filter fun v : K × K × K => v.2.2 ≠ v.1 * v.2.1).card := by
-  have h1 : (Finset.univ.filter fun v : K × K × K => v.2.2 = v.1 * v.2.1).card ≤
-      (Fintype.card K) ^ 2 := by
-    have : (Fintype.card K) ^ 2 = (Finset.univ : Finset (K × K)).card := by
-      rw [Finset.card_univ, Fintype.card_prod, sq]
-    rw [this]
-    refine Finset.card_le_card_of_injOn (fun v => (v.1, v.2.1)) (fun _ _ => Finset.mem_univ _) ?_
-    rintro ⟨l, c, d⟩ hv ⟨l', c', d'⟩ hv' h
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hv hv'
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    rw [hv, hv']
-  have h2 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (K × K × K)))
-    (fun v => v.2.2 = v.1 * v.2.1)
-  have h3 : (Finset.univ : Finset (K × K × K)).card = (Fintype.card K) ^ 3 := by
-    rw [Finset.card_univ, Fintype.card_prod, Fintype.card_prod]
-    ring
-  have h4 : 2 * (Fintype.card K) ^ 2 ≤ (Fintype.card K) ^ 3 := by
-    have : 2 ≤ Fintype.card K := Fintype.one_lt_card
-    calc 2 * (Fintype.card K) ^ 2 ≤ Fintype.card K * (Fintype.card K) ^ 2 :=
-          Nat.mul_le_mul_right _ this
-      _ = _ := by ring
-  simp only [ne_eq]
+  -- For each pair `(l, c)`, the allowed values of `d` are all of `K` except `l * c`.
+  simp only [Finset.card_filter, Fintype.sum_prod_type]
+  simp only [← Finset.card_filter, Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _),
+    Finset.card_univ, Finset.sum_const, smul_eq_mul]
+  rw [pow_succ', sq, mul_left_comm 2, mul_left_comm 2]
+  gcongr
+  have : 1 < Fintype.card K := Fintype.one_lt_card
   omega
 
 end Curves
