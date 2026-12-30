@@ -43,6 +43,8 @@ public import Mathlib.RingTheory.WittVector.Domain
 public import Mathlib.NumberTheory.Basic
 public import Mathlib.Tactic.Ring
 
+import Mathlib.RingTheory.WittVector.TeichmullerSeries
+
 /-!
 # Witt vectors: ghost components, Frobenius, and coefficient bounds
 
@@ -200,51 +202,11 @@ private theorem eq_zero_of_forall_pow_dvd {p : ℕ} [Fact p.Prime] {R : Type u} 
   rw [hy, mul_comm, WittVector.mul_pow_charP_coeff_zero y (Nat.lt_succ_self i),
     WittVector.zero_coeff]
 
-private theorem sub_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
-    (x y : WittVector p R) : (x - y).coeff 0 = x.coeff 0 - y.coeff 0 := by
-  have h := WittVector.add_coeff_zero (x - y) y
-  rw [sub_add_cancel] at h
-  rw [h, add_sub_cancel_right]
-
 private theorem pow_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
     (x : WittVector p R) (n : ℕ) : (x ^ n).coeff 0 = x.coeff 0 ^ n := by
   induction n with
   | zero => rw [pow_zero, pow_zero, WittVector.one_coeff_zero]
   | succ n ih => rw [pow_succ, pow_succ, WittVector.mul_coeff_zero, ih]
-
-private theorem exists_eq_p_mul_of_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
-    [CharP R p] [PerfectRing R p] (y : WittVector p R) (hy : y.coeff 0 = 0) :
-    ∃ z : WittVector p R, y = (p : WittVector p R) * z := by
-  have hV : y = verschiebung (y.shift 1) := by
-    have hthis := WittVector.eq_iterate_verschiebung (x := y) (n := 1) (fun i hi => by
-      have : i = 0 := by omega
-      subst this; exact hy)
-    simpa using hthis
-  obtain ⟨z, hz⟩ := (WittVector.frobenius_bijective p R).2 (y.shift 1)
-  refine ⟨z, ?_⟩
-  rw [hV, ← hz, WittVector.verschiebung_frobenius, mul_comm]
-
-private theorem exists_eq_teichmuller_add {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
-    [CharP R p] [PerfectRing R p] (x : WittVector p R) :
-    ∃ z : WittVector p R, x = teichmuller p (x.coeff 0) + (p : WittVector p R) * z := by
-  obtain ⟨z, hz⟩ := exists_eq_p_mul_of_coeff_zero (x - teichmuller p (x.coeff 0))
-    (by rw [sub_coeff_zero, WittVector.teichmuller_coeff_zero, sub_self])
-  exact ⟨z, by rw [← hz, add_sub_cancel]⟩
-
-private theorem exists_mem_closure_add_pow_mul {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
-    [CharP R p] [PerfectRing R p] (N : ℕ) (x : WittVector p R) :
-    ∃ y ∈ Subring.closure (Set.range (teichmuller p : R → WittVector p R)),
-      ∃ z : WittVector p R, x = y + (p : WittVector p R) ^ N * z := by
-  induction N generalizing x with
-  | zero => exact ⟨0, Subring.zero_mem _, x, by simp⟩
-  | succ N ih =>
-      obtain ⟨x', hx'⟩ := exists_eq_teichmuller_add x
-      obtain ⟨y, hy, z, hz⟩ := ih x'
-      refine ⟨teichmuller p (x.coeff 0) + (p : WittVector p R) * y, ?_, z, ?_⟩
-      · exact Subring.add_mem _ (Subring.subset_closure ⟨_, rfl⟩)
-          (Subring.mul_mem _ (natCast_mem _ p) hy)
-      · calc x = teichmuller p (x.coeff 0) + (p : WittVector p R) * x' := hx'
-          _ = _ := by rw [hz]; ring
 
 private theorem apply_teichmuller_eq {p : ℕ} [Fact p.Prime] {F : Type u} [Field F] [Finite F]
     [CharP F p] {k : Type v} [CommRing k] [CharP k p] [PerfectRing k p]
@@ -261,8 +223,8 @@ private theorem apply_teichmuller_eq {p : ℕ} [Fact p.Prime] {F : Type u} [Fiel
     rw [hw, ← map_pow, ← map_pow, FiniteField.pow_card_pow n z]
   have hw₀qn : ∀ n : ℕ, w₀ ^ q ^ n = w₀ := fun n => by rw [hw₀, ← pow_coeff_zero, hwqn]
   have hdvd : (p : WittVector p k) ∣ w - teichmuller p w₀ := by
-    obtain ⟨y, hy⟩ := exists_eq_teichmuller_add w
-    exact ⟨y, sub_eq_iff_eq_add'.2 hy⟩
+    rw [← Ideal.mem_span_singleton, ← ker_constantCoeff, RingHom.mem_ker, map_sub]
+    simp [hw₀]
   have hdvdn : ∀ n : ℕ, (p : WittVector p k) ^ ((d : ℕ) * n + 1) ∣
       w - teichmuller p w₀ := by
     intro n
@@ -293,23 +255,14 @@ private theorem main {p : ℕ} [Fact p.Prime] {F : Type u} [Field F] [Finite F] 
     {k : Type v} [CommRing k] [CharP k p] [PerfectRing k p]
     (ι : WittVector p F →+* WittVector p k) (x : WittVector p F) :
     ι (frobenius x) = frobenius (ι x) := by
-  set f : WittVector p F →+* WittVector p k := ι.comp frobenius with hf
-  set g : WittVector p F →+* WittVector p k :=
-    (frobenius : WittVector p k →+* WittVector p k).comp ι
-    with hg
-  have hfg : Set.EqOn f g (Set.range (teichmuller p : F → WittVector p F)) := by
-    rintro _ ⟨z, rfl⟩
-    exact apply_frobenius_teichmuller ι z
-  have hcl := RingHom.eqOn_set_closure hfg
-  suffices h : f x - g x = 0 by
-    have hthis := sub_eq_zero.1 h
-    simpa [hf, hg] using hthis
-  apply eq_zero_of_forall_pow_dvd
-  intro N
-  obtain ⟨y, hy, z, hz⟩ := exists_mem_closure_add_pow_mul N x
-  refine ⟨f z - g z, ?_⟩
-  rw [hz, map_add, map_add, hcl hy, map_mul, map_mul, map_pow, map_pow, map_natCast, map_natCast]
-  ring
+  refine sub_eq_zero.1 (eq_zero_of_forall_pow_dvd _ fun N => ?_)
+  rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq]
+  refine RingHom.congr_fun (eq_of_apply_teichmuller_eq
+    ((Ideal.Quotient.mk _).comp (ι.comp frobenius))
+    ((Ideal.Quotient.mk _).comp ((frobenius : WittVector p k →+* WittVector p k).comp ι))
+    ⟨N, ?_⟩ fun z => congrArg _ (apply_frobenius_teichmuller ι z)) x
+  rw [← map_natCast (Ideal.Quotient.mk _), ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
+  exact Ideal.mem_span_singleton_self _
 
 end WittRigidAux
 

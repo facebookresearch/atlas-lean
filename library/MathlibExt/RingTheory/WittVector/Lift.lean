@@ -41,40 +41,13 @@ import Mathlib.RingTheory.WittVector.Frobenius
 import Mathlib.RingTheory.WittVector.Teichmuller
 import Mathlib.RingTheory.WittVector.TeichmullerSeries
 import Mathlib.RingTheory.Perfectoid.FontaineTheta
+import MathlibExt.RingTheory.AdicCompletion.Nilpotent
 
 @[expose] public section
 
 universe u
 
 set_option autoImplicit false
-
-namespace WittLift
-
-open WittVector
-
-variable {p : ℕ} [hp : Fact p.Prime]
-
-private theorem isAdicComplete_span_of_pow_eq_zero {B : Type u} [CommRing B] (x : B) {N : ℕ} (hN :
-  x ^ N = 0) :
-    IsAdicComplete (Ideal.span {x}) B := by
-  have hbot : ∀ n, N ≤ n → (Ideal.span {x} ^ n • ⊤ : Submodule B B) = ⊥ := by
-    intro n hn
-    rw [Ideal.span_singleton_pow, smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_eq_bot]
-    exact pow_eq_zero_of_le hn hN
-  haveI : IsHausdorff (Ideal.span {x}) B := ⟨fun y hy => by
-    have := hy N
-    rw [hbot N le_rfl, SModEq.bot] at this
-    exact this⟩
-  haveI : IsPrecomplete (Ideal.span {x}) B := ⟨fun f hf => by
-    refine ⟨f N, fun n => ?_⟩
-    rcases le_or_gt n N with h | h
-    · exact hf h
-    · have := hf h.le
-      rw [hbot N le_rfl, SModEq.bot] at this
-      rw [this]⟩
-  exact ⟨⟩
-
-end WittLift
 
 namespace WittVector
 
@@ -102,7 +75,7 @@ public theorem existsUnique_ringHom_comp_eq_constantCoeff_of_isNilpotent_ker
     rw [map_natCast, CharP.cast_eq_zero] at this
     exact not_isUnit_zero this⟩
   haveI : IsAdicComplete (Ideal.span {((p : ℕ) : B)}) B :=
-    WittLift.isAdicComplete_span_of_pow_eq_zero _ hpN
+    .of_isNilpotent ⟨N, by simp [Ideal.span_singleton_pow, hpN]⟩
 
   have huniq : ∀ f g : WittVector p k →+* B, ρ.comp f = WittVector.constantCoeff → ρ.comp g =
     WittVector.constantCoeff → f = g := by
