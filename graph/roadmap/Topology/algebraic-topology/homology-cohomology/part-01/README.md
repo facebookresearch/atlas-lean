@@ -17,6 +17,7 @@
 - [Exactness of singular cochains at two](exactness-of-singular-cochains-at-two.md)
 - [Integral evaluation on a closed four-manifold](integral-evaluation-on-four-manifolds.md)
 - [Torsion lift of a class vanishing on integral cycles](torsion-lift-of-a-class-vanishing-on-integral-cycles.md)
+- [Computing the integral Bockstein at two on cocycles](integral-bockstein-on-cocycles.md)
 - [Exactness for the integral Bockstein at two](integral-bockstein-at-two.md)
 - [Local coefficients and monodromy](local-coefficients-and-monodromy/README.md)
 - [Singular cochains and rational and real singular cohomology of topological spaces](singular-cochains-and-rational-and-real-singular/README.md)
