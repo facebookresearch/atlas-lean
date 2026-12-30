@@ -24,16 +24,17 @@ and $m'(t)=-2\|(H-m(t)I)w_t\|^2$ for $t>0$. The direction of the heat flow has t
 
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Smoothing bound for the spectral heat semigroup](smoothing-bound-for-the-spectral-heat-semigroup.md)
+- [Domain inclusion for an unbounded Borel function](../../../../operator-theory/spectral-theory/partial-hilbert-operators/bounded-commutants-and-the-borel-calculus/domain-inclusion-for-an-unbounded-borel-function.md), for the domain of $H$ by square integrability, and for the value of $H$ as the norm limit of bounded truncations
+- [Scalar coefficient identity of the spectral integral](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/integral/inner-spectral-integral-apply.md), for $\langle y,\varphi(H)y\rangle$
+- [Squared norm of a bounded spectral integral on a vector](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/integral-representation/spectral-integrals-against-the-spectral-measure-of-a-vector.md), for $\|\varphi(H)y\|^2$
+- [Product preservation by spectral integration](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/integral-representation/spectral-integral-mul.md)
+- [The decay rate of a Laplace transform at the bottom of the support](decay-rate-of-a-laplace-transform-at-the-bottom-of-the-support.md), for the logarithmic limit
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the derivatives of $\|e^{-tH}v\|^2$
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the norm limit in the atom case
 
 ## Expansion
 
-A good expansion links:
-
-- a page defining the support of a finite Borel measure on $\mathbb R$ and stating that its complement is null (Teschl, §3.2, (3.61) and the paragraph following it);
-- a page stating that for a vector $y$ and a Borel function $\varphi$ of a self-adjoint operator, $\|\varphi(H)y\|^2$ and $\langle y,\varphi(H)y\rangle$ are the integrals of $|\varphi|^2$ and $\varphi$ against $B\mapsto\|P(B)y\|^2$;
-- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the derivatives of $\|e^{-tH}v\|^2$;
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the norm limit in the atom case;
-- a page stating the exponential decay rate of the Laplace transform $\int e^{-2t\lambda}\,d\mu(\lambda)$ at the bottom of the support of $\mu$.
+The prerequisites have pages, listed above; the support of $\mu$ and its conull property are on main's pages linked from the page on the Laplace transform. No further steps need pages.
 
 ## Sources
 
