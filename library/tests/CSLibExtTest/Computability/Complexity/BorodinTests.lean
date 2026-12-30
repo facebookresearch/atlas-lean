@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Complexity.Borodin
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 namespace CSLibExtTest.Borodin
 
@@ -34,6 +35,18 @@ private theorem log_le_sq (n : ℕ) : Nat.log 2 (n + 1) ≤ (n + 1) ^ 2 :=
 example : NSPACE (fun n => (n + 1) ^ 2) ⊆
     UniformSpaceDepth (fun n => (n + 1) ^ 2) fun n => ((n + 1) ^ 2) ^ 2 :=
   (borodin.1 _ isSpaceConstructible_sq log_le_sq).2
+
+-- Savitch's theorem, with the real logarithm in the hypothesis.
+example {s : ℕ → ℕ} (hs : IsSpaceConstructible s)
+    (hlog : ∀ n : ℕ, 1 ≤ n → Real.logb 2 n ≤ s n) : NSPACE s ⊆ DSPACE fun n => s n ^ 2 :=
+  Cslib.Complexity.Savitch.NSPACE_subset_DSPACE_sq hs fun n => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · exact Nat.cast_le.mp ((Real.natLog_le_logb n 2).trans (by exact_mod_cast hlog n hn))
+
+example : NSPACE (fun n => (n + 1) ^ 2) ⊆ DSPACE fun n => ((n + 1) ^ 2) ^ 2 :=
+  Cslib.Complexity.Savitch.NSPACE_subset_DSPACE_sq isSpaceConstructible_sq fun n =>
+    (Nat.log_mono_right n.le_succ).trans (log_le_sq n)
 
 /- A machine without work tapes that writes a fixed word on every input. -/
 private theorem exists_writer (w : List Bool) :
@@ -90,5 +103,6 @@ example : verdict (fun u v => u == [true] && v == [true]) = false := by decide +
 end Reachability
 
 #print axioms borodin
+#print axioms Cslib.Complexity.Savitch.NSPACE_subset_DSPACE_sq
 
 end CSLibExtTest.Borodin

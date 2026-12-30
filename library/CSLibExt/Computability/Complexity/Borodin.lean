@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.NCPoly
 public import CSLibExt.Computability.Machines.Turing.MultiTape.TimeFromSpace
 
 /-!
-# Borodin's simulations between space and circuit depth
+# Borodin's simulations between space and circuit depth, and Savitch's theorem
 
 For every space-constructible `s` that is at least logarithmic, space-uniform bounded fan-in
 circuits of depth `O(s)` and size `2 ^ O(s)` decide languages in deterministic space `O(s)`, and
@@ -21,6 +21,9 @@ nondeterministic space `O(s)` is decided by such circuits of depth `O(s ^ 2)`; a
 belongs to `NC(poly)` exactly when it belongs to `PSPACE` (`borodin`). Space constructibility,
 uniformity and the class of languages of uniform circuits of a given depth are
 `IsSpaceConstructible`, `SpaceUniformCircuitFamily` and `UniformSpaceDepth`.
+
+The two simulations together give Savitch's theorem, that nondeterministic space `O(s)` is contained
+in deterministic space `O(s ^ 2)` (`Cslib.Complexity.Savitch.NSPACE_subset_DSPACE_sq`).
 -/
 
 @[expose] public section
@@ -120,16 +123,13 @@ private theorem mem_DSPACE_of_circuits {k₁ k₂ : ℕ} {Q₁ Q₂ : Type} [Fin
     exact ht x _ (key x).2 ⟨u, hu⟩
 
 /- An input length is below `2 ^ (s n + 1)` if `s` is at least logarithmic. -/
-private lemma lt_two_pow_of_log_le {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 (n + 1) ≤ s n) (n : ℕ) :
-    n < 2 ^ (s n + 1) := by
-  have h1 := Nat.lt_pow_succ_log_self (b := 2) (by omega) (n + 1)
-  have h2 : 2 ^ (Nat.log 2 (n + 1) + 1) ≤ 2 ^ (s n + 1) :=
-    Nat.pow_le_pow_right (by omega) (by have := hlog n; omega)
-  have h3 : n + 1 < 2 ^ (Nat.log 2 (n + 1) + 1) := h1
-  omega
+private lemma lt_two_pow_of_log_le {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 n ≤ s n) (n : ℕ) :
+    n < 2 ^ (s n + 1) :=
+  (Nat.lt_pow_succ_log_self (by omega) n).trans_le
+    (Nat.pow_le_pow_right (by omega) (Nat.succ_le_succ (hlog n)))
 
 /- **Uniform circuits of depth `O(s)` are evaluated in space `O(s)`.** -/
-private theorem uniformSpaceDepth_subset_DSPACE {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 (n + 1) ≤ s n) :
+private theorem uniformSpaceDepth_subset_DSPACE {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 n ≤ s n) :
     UniformSpaceDepth s s ⊆ DSPACE s := by
   rintro L ⟨a, b, c, e, C, ⟨⟨c₁, c₂, k₁, Q₁, hQ₁, tm₁, h₁⟩, ⟨d₁, d₂, k₂, Q₂, hQ₂, tm₂, h₂⟩⟩, hC⟩
   have key := mem_DSPACE_of_circuits tm₁ tm₂ (L := L) (C := C)
@@ -165,7 +165,7 @@ private lemma depth_le (α β s : ℕ) :
 
 /- The number of columns that is used for a machine in space `c₁ * s n + c₂` is large enough for
 the input length in binary and for the cells on both sides of a head. -/
-private lemma columns_large {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 (n + 1) ≤ s n) (c₁ c₂ n : ℕ) :
+private lemma columns_large {s : ℕ → ℕ} (hlog : ∀ n, Nat.log 2 n ≤ s n) (c₁ c₂ n : ℕ) :
     (Computability.encodeNat n).length ≤ (2 * c₁ + 1) * s n + (2 * c₂ + 2) ∧
       2 * (c₁ * s n + c₂) < (2 * c₁ + 1) * s n + (2 * c₂ + 2) := by
   have h1 := length_encodeNat_le_iff.mpr (lt_two_pow_of_log_le hlog n)
@@ -180,7 +180,7 @@ private lemma length_encodeNat_gate_le {w j : ℕ} (hj : j < numGates w) :
 
 /- **Nondeterministic space `O(s)` is decided by uniform circuits of depth `O(s ^ 2)`.** -/
 private theorem NSPACE_subset_uniformSpaceDepth {s : ℕ → ℕ} (hs : IsSpaceConstructible s)
-    (hlog : ∀ n, Nat.log 2 (n + 1) ≤ s n) :
+    (hlog : ∀ n, Nat.log 2 n ≤ s n) :
     NSPACE s ⊆ UniformSpaceDepth s fun n => s n ^ 2 := by
   rintro L ⟨c₁, c₂, k, Q, hQ, ntm, hspace, hdec⟩
   obtain ⟨Λ⟩ := exists_layout ntm.q₀
@@ -336,8 +336,8 @@ private theorem mem_NCPoly_of_mem_PSPACE {L : DecisionProblem}
   obtain ⟨c₁, c₂, k, Q, hQ, ntm, hspace, hdec⟩ := DSPACE_subset_NSPACE _ h0
   obtain ⟨Λ⟩ := exists_layout ntm.q₀
   obtain ⟨e₁, e₂, k₁, Q₁, hQ₁, tm₁, h₁⟩ := exists_power_machine (d + 1)
-  have hlog : ∀ n, Nat.log 2 (n + 1) ≤ (n + 1) ^ (d + 1) := fun n =>
-    (Nat.log_le_self 2 (n + 1)).trans (Nat.le_self_pow (by omega) _)
+  have hlog : ∀ n, Nat.log 2 n ≤ (n + 1) ^ (d + 1) := fun n =>
+    ((Nat.log_le_self 2 n).trans n.le_succ).trans (Nat.le_self_pow (by omega) _)
   have hℓ := columns_large hlog c₁ c₂
   set A := 2 * c₁ + 1
   set C := 2 * c₂ + 2
@@ -424,8 +424,46 @@ theorem borodin :
     UniformSpaceDepth s s ⊆ Cslib.Turing.MultiTapeTM.DSPACE s ∧
       NSPACE s ⊆ UniformSpaceDepth s (fun n => s n ^ 2)) ∧
   (∀ L : DecisionProblem, (langOf L, (langOf L)ᶜ) ∈ NCPoly ↔ L ∈ PSPACE) :=
-  ⟨fun _ hs hlog => ⟨uniformSpaceDepth_subset_DSPACE hlog,
-    NSPACE_subset_uniformSpaceDepth hs hlog⟩,
+  ⟨fun _ hs hlog =>
+    have hlog' := fun n => (Nat.log_mono_right n.le_succ).trans (hlog n)
+    ⟨uniformSpaceDepth_subset_DSPACE hlog', NSPACE_subset_uniformSpaceDepth hs hlog'⟩,
     fun _ => ⟨mem_PSPACE_of_mem_NCPoly, mem_NCPoly_of_mem_PSPACE⟩⟩
 
+/- Uniformity in space `O(s)` and size `2 ^ O(s)` are also uniformity in space `O(s ^ 2)` and size
+`2 ^ O(s ^ 2)`. -/
+private theorem uniformSpaceDepth_subset_sq (s d : ℕ → ℕ) :
+    UniformSpaceDepth s d ⊆ UniformSpaceDepth (fun n => s n ^ 2) d := by
+  have h (a b n : ℕ) : a * s n + b ≤ a * s n ^ 2 + b :=
+    Nat.add_le_add_right (Nat.mul_le_mul_left a (Nat.le_self_pow two_ne_zero _)) b
+  rintro L ⟨a, b, c, e, C, ⟨⟨c₁, c₂, k₁, Q₁, hQ₁, tm₁, h₁⟩, ⟨d₁, d₂, k₂, Q₂, hQ₂, tm₂, h₂⟩⟩, hC⟩
+  exact ⟨a, b, c, e, C, ⟨⟨c₁, c₂, k₁, Q₁, hQ₁, tm₁, fun n => ⟨(h₁ n).1, (h₁ n).2.mono (h _ _ n)⟩⟩,
+    ⟨d₁, d₂, k₂, Q₂, hQ₂, tm₂, fun n j hj => ⟨(h₂ n j hj).1, (h₂ n j hj).2.mono (h _ _ n)⟩⟩⟩,
+    fun n => ⟨(hC n).1, (hC n).2.1, (hC n).2.2.1,
+      (hC n).2.2.2.1.trans (Nat.pow_le_pow_right (by omega) (h _ _ n)), (hC n).2.2.2.2⟩⟩
+
 end Cslib.BorodinWanted
+
+namespace Cslib.Complexity.Savitch
+
+open Cslib.BorodinWanted
+
+/-- **Savitch's theorem: `NSPACE(s)` is contained in `DSPACE(s²)`.** Let `s` be a
+space-constructible function on the natural numbers with `⌊log₂ n⌋ ≤ s n` for every `n ≥ 1`; this
+holds if `log₂ n ≤ s n`. Then every language that a nondeterministic multi-tape Turing machine
+decides in space `O(s(n))` is decided by a deterministic multi-tape Turing machine in space
+`O(s(n)²)`.
+
+In the statement `Nat.log 2 n` is `⌊log₂ n⌋`. It is `0` for `n = 0`, so the logarithmic condition
+says nothing about `s 0`.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (Section 4.3.1,
+Theorem 4.12, p. 4.8)][arora2007complexity]; [W. J. Savitch, *Relationships between nondeterministic
+and deterministic tape complexities*][savitch1970relationships]. -/
+theorem NSPACE_subset_DSPACE_sq {s : ℕ → ℕ} (hs : IsSpaceConstructible s)
+    (hlog : ∀ n, Nat.log 2 n ≤ s n) :
+    Cslib.Complexity.Classes.NSPACE s ⊆ Cslib.Turing.MultiTapeTM.DSPACE fun n => s n ^ 2 :=
+  ((NSPACE_subset_uniformSpaceDepth hs hlog).trans (uniformSpaceDepth_subset_sq s _)).trans
+    (uniformSpaceDepth_subset_DSPACE fun n =>
+      (hlog n).trans (Nat.le_self_pow two_ne_zero _))
+
+end Cslib.Complexity.Savitch
