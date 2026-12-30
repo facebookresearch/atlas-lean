@@ -15,8 +15,10 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # The derivative of a finite maximum at a local maximum
 
-If `fmax` is the pointwise maximum of a family of functions `f i` (attained at every point), each
-`C¹` at `x`, and `x` is a local maximum of `fmax`, then `fmax` is differentiable at `x` with derivative `0`.
+If `fmax` dominates a family of functions `f i` near `x`, agrees with one of them at `x`, each
+`f i` is differentiable at `x`, and `x` is a local maximum of `fmax`, then `fmax` is
+differentiable at `x` with derivative `0`. The case of a pointwise maximum attained at every
+point, with each `f i` of class `C¹` at `x`, is a special case.
 
 ## Main declarations
 
@@ -29,25 +31,26 @@ open Filter Asymptotics
 
 namespace IsLocalMax
 
-/-- If `fmax t = f i t` for some `i` and `f i ≤ fmax` for all `i`, each `f i` is `C¹` at `x`, and `x` is
-a local maximum of `fmax`, then `HasDerivAt fmax 0 x`. -/
+/-- If `fmax x = f i x` for some `i`, every `f i` satisfies `f i ≤ fmax` near `x`, each `f i` is
+differentiable at `x`, and `x` is a local maximum of `fmax`, then `HasDerivAt fmax 0 x`. The case
+where `fmax` is a pointwise maximum attained at every point and each `f i` is `C¹` at `x` is a
+special case. -/
 theorem hasDerivAt_zero_of_eq_max
     {ι : Type*}
     (f : ι → ℝ → ℝ) (fmax : ℝ → ℝ) (x : ℝ)
-    (hmax_eq : ∀ t, ∃ i, fmax t = f i t)
-    (hle : ∀ i t, f i t ≤ fmax t)
-    (hsmooth : ∀ i, ContDiffAt ℝ 1 (f i) x)
+    (hmax_eq : ∃ i, fmax x = f i x)
+    (hle : ∀ i, ∀ᶠ t in nhds x, f i t ≤ fmax t)
+    (hsmooth : ∀ i, DifferentiableAt ℝ (f i) x)
     (hx : IsLocalMax fmax x) :
     HasDerivAt fmax 0 x := by
-  obtain ⟨i, hi⟩ := hmax_eq x
+  obtain ⟨i, hi⟩ := hmax_eq
   have hfi : IsLocalMax (f i) x := by
-    filter_upwards [hx] with y hy
+    filter_upwards [hx, hle i] with y hy hley
     calc
-      f i y ≤ fmax y := hle i y
+      f i y ≤ fmax y := hley
       _ ≤ fmax x := hy
       _ = f i x := hi
-  have hdiffi : DifferentiableAt ℝ (f i) x :=
-    (hsmooth i).differentiableAt (by norm_num)
+  have hdiffi : DifferentiableAt ℝ (f i) x := hsmooth i
   have hderiv : deriv (f i) x = 0 :=
     IsLocalExtr.deriv_eq_zero (Or.inr hfi)
   have hfzero : HasDerivAt (f i) 0 x := by
@@ -61,16 +64,16 @@ theorem hasDerivAt_zero_of_eq_max
         (fun y : ℝ => fmax y - fmax x)
         (fun y : ℝ => f i y - f i x) := by
     rw [Asymptotics.isBigOWith_iff]
-    filter_upwards [hx] with y hy
+    filter_upwards [hx, hle i] with y hy hley
     have hiy : f i y ≤ f i x := by
       calc
-        f i y ≤ fmax y := hle i y
+        f i y ≤ fmax y := hley
         _ ≤ fmax x := hy
         _ = f i x := hi
     simp only [one_mul, Real.norm_eq_abs]
     rw [abs_of_nonpos (sub_nonpos.mpr hy)]
     rw [abs_of_nonpos (sub_nonpos.mpr hiy)]
-    linarith [hle i y]
+    linarith [hley]
   have hFo :
       (fun y : ℝ => fmax y - fmax x) =o[nhds x]
         (fun y : ℝ => y - x) := by

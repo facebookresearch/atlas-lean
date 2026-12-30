@@ -57,14 +57,16 @@ private theorem cos_bounds_M₂ : ∀ x : ℝ, |deriv (deriv Real.cos) x| ≤ 1 
 
 /-- `sin` at `0`: `(sin' 0)² = 1 ≤ 2 * 1 * 1`. -/
 private theorem landau_sin_zero : (deriv Real.sin 0) ^ 2 ≤ 2 * (1 : ℝ) * 1 := by
-  have h := landau_inequality Real.contDiff_sin sin_bounds_M₀ sin_bounds_M₂ (0 : ℝ)
+  have h := landau_inequality Real.differentiable_sin
+    (by rw [Real.deriv_sin]; exact Real.differentiable_cos) sin_bounds_M₀ sin_bounds_M₂ (0 : ℝ)
   have hder : deriv Real.sin (0 : ℝ) = 1 := by rw [Real.deriv_sin]; simp
   rw [hder] at h
   norm_num at h ⊢
 
 /-- Absolute form for `sin` at `0`: `|sin' 0| = 1 ≤ √2`. -/
 private theorem landau_abs_sin_zero : |deriv Real.sin 0| ≤ Real.sqrt 2 := by
-  have h := landau_inequality_abs Real.contDiff_sin sin_bounds_M₀ sin_bounds_M₂ (0 : ℝ)
+  have h := landau_inequality_abs Real.differentiable_sin
+    (by rw [Real.deriv_sin]; exact Real.differentiable_cos) sin_bounds_M₀ sin_bounds_M₂ (0 : ℝ)
   have hder : deriv Real.sin (0 : ℝ) = 1 := by rw [Real.deriv_sin]; simp
   rw [hder] at h
   have h2 : (2 : ℝ) * 1 * 1 = 2 := by norm_num
@@ -74,7 +76,10 @@ private theorem landau_abs_sin_zero : |deriv Real.sin 0| ≤ Real.sqrt 2 := by
 /-- `cos` at `π / 2`: `(cos' (π/2))² = 1 ≤ 2 * 1 * 1`. -/
 private theorem landau_cos_pi_div_two :
     (deriv Real.cos (Real.pi / 2)) ^ 2 ≤ 2 * (1 : ℝ) * 1 := by
-  have h := landau_inequality Real.contDiff_cos cos_bounds_M₀ cos_bounds_M₂ (Real.pi / 2)
+  have h := landau_inequality Real.differentiable_cos
+    (by rw [show deriv Real.cos = fun y => -Real.sin y from funext fun _ => Real.deriv_cos]
+        exact Real.differentiable_sin.neg)
+    cos_bounds_M₀ cos_bounds_M₂ (Real.pi / 2)
   have hder : deriv Real.cos (Real.pi / 2) = -1 := by
     rw [Real.deriv_cos]
     simp [Real.sin_pi_div_two]
@@ -91,7 +96,10 @@ private theorem landau_const_two :
       funext fun y => deriv_const y 2
     rw [h1, deriv_const]
     simp
-  have h := landau_inequality contDiff_const hM₀ hM₂ (3 : ℝ)
+  have h := landau_inequality (differentiable_const _)
+    (by rw [show deriv (fun _ : ℝ => (2 : ℝ)) = fun _ => 0 from funext fun y => deriv_const y 2]
+        exact differentiable_const _)
+    hM₀ hM₂ (3 : ℝ)
   have hder : deriv (fun _ : ℝ => (2 : ℝ)) 3 = 0 := deriv_const 3 2
   rw [hder] at h
   simp
@@ -106,7 +114,10 @@ private theorem landau_zero_fun :
       funext fun y => deriv_const y 0
     rw [h1, deriv_const]
     simp
-  have h := landau_inequality contDiff_const hM₀ hM₂ (3 : ℝ)
+  have h := landau_inequality (differentiable_const _)
+    (by rw [show deriv (fun _ : ℝ => (0 : ℝ)) = fun _ => 0 from funext fun y => deriv_const y 0]
+        exact differentiable_const _)
+    hM₀ hM₂ (3 : ℝ)
   have hder : deriv (fun _ : ℝ => (0 : ℝ)) 3 = 0 := deriv_const 3 0
   rw [hder] at h
   simp
@@ -121,7 +132,10 @@ private theorem landau_complex_const_one :
       funext fun y => deriv_const y 1
     rw [h1, deriv_const]
     simp
-  have h := landau_inequality_complex contDiff_const hM₀ hM₂ (3 : ℝ)
+  have h := landau_inequality_complex (differentiable_const _)
+    (by rw [show deriv (fun _ : ℝ => (1 : ℂ)) = fun _ => 0 from funext fun y => deriv_const y 1]
+        exact differentiable_const _)
+    hM₀ hM₂ (3 : ℝ)
   have hder : deriv (fun _ : ℝ => (1 : ℂ)) 3 = 0 := deriv_const 3 1
   rw [hder] at h
   simp
@@ -160,7 +174,9 @@ private theorem landau_complex_sin_zero :
       simpa [Complex.ofRealCLM_apply] using h
     rw [h2, norm_neg, Complex.norm_real]
     exact Real.abs_sin_le_one x
-  have h := landau_inequality_complex hcont hM₀ hM₂ (0 : ℝ)
+  have h := landau_inequality_complex (hcont.differentiable (by simp))
+    ((ContDiff.deriv' (show ContDiff ℝ (1 + 1) (fun x : ℝ => (Real.sin x : ℂ)) from
+      hcont)).differentiable (by simp)) hM₀ hM₂ (0 : ℝ)
   have hder : deriv (fun x : ℝ => (Real.sin x : ℂ)) (0 : ℝ) = (1 : ℂ) := by
     rw [hderiv]
     simp

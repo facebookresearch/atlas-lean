@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.Linarith
@@ -24,14 +25,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Landau–Kolmogorov inequality on the real line
 
-For a twice continuously differentiable function `f : ℝ → ℝ` whose values and
-second derivative are uniformly bounded, the first derivative is uniformly bounded by
+For a twice differentiable function `f : ℝ → ℝ` whose values and second derivative
+are uniformly bounded, the first derivative is uniformly bounded by
 `‖f'‖ ≤ √(2 ‖f‖ ‖f''‖)`, i.e. `(f' x)² ≤ 2 M₀ M₂` whenever `|f| ≤ M₀` and
 `|f''| ≤ M₂` everywhere. This is the case `n = 2`, `k = 1` of the
-Landau–Kolmogorov inequalities. The proof is Taylor's theorem with Lagrange
-remainder at `x ± h`, subtracted to cancel the constant term, followed by
-optimizing in `h`. The complex-valued case follows by applying the real case to
-the real and imaginary parts, with constant `4`.
+Landau–Kolmogorov inequalities; the usual statement for twice continuously
+differentiable `f` is the special case. Continuity of `f''` is not needed: the
+proof bounds the second-order Taylor remainder at `x ± h` by `M₂ h² / 2` with the
+mean value inequality for `f'`, subtracts the two estimates to cancel the
+constant term, and optimizes in `h`. The complex-valued case follows by applying
+the real case to the real and imaginary parts, with constant `4`.
 
 The module also proves the completed `WantedExt` second-order target, a port of
 MA-ProofBench `ma_proofbench_l2_92`, preserving its name, namespace and statement.
@@ -45,66 +48,68 @@ namespace MetaMathlibExt
 
 open Set
 
-/-- Taylor's theorem with Lagrange remainder, second order, in the form used below:
-`f (x + h) = f x + h * f' x + (h² / 2) * f'' ξ` for some `ξ` strictly between
-`x` and `x + h`. -/
-private lemma taylor_two {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x h : ℝ) (hh : h ≠ 0) :
-    ∃ ξ ∈ uIoo x (x + h),
-      f (x + h) = f x + h * deriv f x + (h ^ 2 / 2) * deriv (deriv f) ξ := by
-  obtain ⟨ξ, hξ, heq⟩ :=
-    taylor_mean_remainder_lagrange_iteratedDeriv (f := f) (x := x + h) (x₀ := x) (n := 1)
-      (fun hcon => hh (by linarith [hcon])) (hf.contDiffOn)
-  refine ⟨ξ, hξ, ?_⟩
-  have hdiff : DifferentiableAt ℝ f x :=
-    (hf.differentiable (by simp)).differentiableAt
-  have hpoly : taylorWithinEval f 1 (uIcc x (x + h)) x (x + h)
-      = f x + h * deriv f x := by
-    rw [taylorWithinEval_succ, taylor_within_zero_eval, iteratedDerivWithin_one,
-      hdiff.derivWithin
-        ((uniqueDiffOn_uIcc (fun hcon => hh (by linarith [hcon]))).uniqueDiffWithinAt
-          left_mem_uIcc)]
-    simp [smul_eq_mul]
-  have hiter : iteratedDeriv (1 + 1) f ξ = deriv (deriv f) ξ := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one]
-  rw [hpoly, hiter] at heq
-  have hpow : (x + h - x) ^ (1 + 1) = h ^ 2 := by ring
-  have hfact : (Nat.factorial (1 + 1) : ℝ) = 2 := by norm_num [Nat.factorial]
-  rw [hpow, hfact] at heq
-  linarith
-
-/-- Two-sided difference estimate: `2 * h * |f' x| ≤ 2 * M₀ + h² * M₂`. -/
-private lemma two_sided_bound {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+/-- Two-sided difference estimate: `2 * h * |f' x| ≤ 2 * M₀ + h² * M₂`. For `h > 0` it adds the
+second-order remainder bounds `|f (x + σ h) - f x - σ h f' x| ≤ M₂ h² / 2` (`σ = ±1`), which follow
+from the mean value inequality for `f'` without continuity of `f''`. For `h ≤ 0` the left side is
+nonpositive and the right side is nonnegative. -/
+private lemma two_sided_bound {f : ℝ → ℝ} (hf : Differentiable ℝ f)
+    (hf' : Differentiable ℝ (deriv f)) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, |f x| ≤ M₀) (hM₂ : ∀ x, |deriv (deriv f) x| ≤ M₂)
-    (x : ℝ) {h : ℝ} (hh : 0 < h) : 2 * h * |deriv f x| ≤ 2 * M₀ + h ^ 2 * M₂ := by
-  obtain ⟨xiP, -, hP⟩ := taylor_two hf x h (ne_of_gt hh)
-  obtain ⟨xiM, -, hM⟩ := taylor_two hf x (-h) (neg_ne_zero.mpr (ne_of_gt hh))
-  have hcomb : 2 * h * deriv f x =
-      (f (x + h) - f (x - h)) - (h ^ 2 / 2) * (deriv (deriv f) xiP - deriv (deriv f) xiM) := by
-    have h₁ : x + -h = x - h := by ring
-    rw [h₁] at hM
-    have h₂ : (-h) ^ 2 = h ^ 2 := by ring
-    rw [h₂] at hM
-    linarith
+    (x : ℝ) {h : ℝ} : 2 * h * |deriv f x| ≤ 2 * M₀ + h ^ 2 * M₂ := by
   have hM₀nn : 0 ≤ M₀ := le_trans (abs_nonneg _) (hM₀ x)
   have hM₂nn : 0 ≤ M₂ := le_trans (abs_nonneg _) (hM₂ x)
-  calc 2 * h * |deriv f x| = |2 * h * deriv f x| := by
-        rw [abs_mul, abs_of_nonneg (by positivity : (0:ℝ) ≤ 2 * h)]
-    _ = |(f (x + h) - f (x - h)) - (h ^ 2 / 2) * (deriv (deriv f) xiP - deriv (deriv f) xiM)| := by
-        rw [hcomb]
-    _ ≤ |f (x + h) - f (x - h)| + |(h ^ 2 / 2) * (deriv (deriv f) xiP - deriv (deriv f) xiM)| :=
-        abs_sub _ _
-    _ ≤ (|f (x + h)| + |f (x - h)|) +
-          (h ^ 2 / 2) * (|deriv (deriv f) xiP| + |deriv (deriv f) xiM|) := by
-        gcongr
-        · exact abs_sub _ _
-        · rw [abs_mul, abs_of_nonneg (by positivity)]
-          exact mul_le_mul_of_nonneg_left (abs_sub _ _) (by positivity)
-    _ ≤ 2 * M₀ + h ^ 2 * M₂ := by
-        have e1 := hM₀ (x + h)
-        have e2 := hM₀ (x - h)
-        have e3 := hM₂ xiP
-        have e4 := hM₂ xiM
-        nlinarith [mul_nonneg (show (0:ℝ) ≤ h ^ 2 / 2 by positivity) hM₂nn]
+  rcases le_or_gt h 0 with hle | hh
+  · have : 2 * h * |deriv f x| ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (by linarith) (abs_nonneg _)
+    nlinarith [sq_nonneg h]
+  have taylor : ∀ σ : ℝ, |σ| = 1 →
+      |f (x + σ * h) - f x - σ * h * deriv f x| ≤ M₂ * h ^ 2 / 2 := by
+    intro σ hσ
+    let φ : ℝ → ℝ := fun s => f (x + σ * s) - f x - σ * s * deriv f x
+    have hφ : ∀ s, HasDerivAt φ (σ * (deriv f (x + σ * s) - deriv f x)) s := by
+      intro s
+      have h1 : HasDerivAt (fun s => x + σ * s) σ s := by
+        simpa using ((hasDerivAt_id s).const_mul σ).const_add x
+      have h2 : HasDerivAt (fun s => f (x + σ * s)) (deriv f (x + σ * s) * σ) s :=
+        (hf _).hasDerivAt.comp s h1
+      have h3 : HasDerivAt (fun s => σ * s * deriv f x) (σ * deriv f x) s := by
+        simpa using ((hasDerivAt_id s).const_mul σ).mul_const (deriv f x)
+      convert (h2.sub_const (f x)).sub h3 using 1
+      ring
+    have hbound : ∀ s, |σ * (deriv f (x + σ * s) - deriv f x)| ≤ M₂ * |s| := by
+      intro s
+      have := Convex.norm_image_sub_le_of_norm_deriv_le (f := deriv f) (s := univ) (x := x)
+        (y := x + σ * s) (C := M₂) (fun z _ => hf' z) (fun z _ => hM₂ z) convex_univ trivial
+        trivial
+      rw [abs_mul, hσ, one_mul]
+      simpa [Real.norm_eq_abs, abs_mul, hσ] using this
+    have hB : ∀ s, HasDerivAt (fun s : ℝ => M₂ * s ^ 2 / 2) (M₂ * s) s := by
+      intro s
+      convert ((hasDerivAt_pow 2 s).const_mul M₂).div_const 2 using 1
+      ring
+    have key := image_norm_le_of_norm_deriv_right_le_deriv_boundary (f := φ) (a := 0) (b := h)
+      (f' := fun s => σ * (deriv f (x + σ * s) - deriv f x))
+      (fun s _ => (hφ s).continuousAt.continuousWithinAt)
+      (fun s _ => (hφ s).hasDerivWithinAt)
+      (B := fun s => M₂ * s ^ 2 / 2) (B' := fun s => M₂ * s)
+      (by simp [φ]) hB
+      (fun s hs => by
+        have := hbound s
+        rw [abs_of_nonneg hs.1] at this
+        simpa [Real.norm_eq_abs] using this)
+      (right_mem_Icc.mpr hh.le)
+    simpa [φ, Real.norm_eq_abs] using key
+  have e1 := taylor 1 (by simp)
+  have e2 := taylor (-1) (by simp)
+  have r1 : x + 1 * h = x + h := by ring
+  have r2 : x + -1 * h = x - h := by ring
+  rw [r1] at e1
+  rw [r2] at e2
+  obtain ⟨a1, b1⟩ := abs_le.mp e1
+  obtain ⟨a2, b2⟩ := abs_le.mp e2
+  obtain ⟨a3, b3⟩ := abs_le.mp (hM₀ (x + h))
+  obtain ⟨a4, b4⟩ := abs_le.mp (hM₀ (x - h))
+  rcases abs_cases (deriv f x) with ⟨hd, -⟩ | ⟨hd, -⟩ <;> rw [hd] <;> nlinarith
 
 /-- If `a * h * |d| ≤ b * M₀` for every `h > 0` (with `a > 0`), then `d = 0`. -/
 private lemma eq_zero_of_forall_mul_le {d a b M₀ : ℝ} (ha : 0 < a)
@@ -123,50 +128,87 @@ private lemma eq_zero_of_forall_mul_le {d a b M₀ : ℝ} (ha : 0 < a)
     field_simp
   linarith
 
-/-- Optimization step: from `a * h * |d| ≤ b * M₀ + c * h² * M₂` for all `h > 0`,
-minimizing over `h` gives `d² ≤ (4 * b * c / a²) * M₀ * M₂`. -/
-private lemma sq_le_of_key {d M₀ M₂ a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hM₀ : 0 < M₀) (hM₂ : 0 < M₂)
+/-- Optimization step: from `a * h * |d| ≤ b * M₀ + c * h² * M₂` for all `h > 0` (with `a > 0`),
+minimizing over `h` gives `d² ≤ (4 * b * c / a²) * M₀ * M₂`. No sign condition on `b`, `c`, `M₀`
+or `M₂` is needed: letting `h → 0⁺` gives `0 ≤ b * M₀`, and a large `h` gives `0 ≤ c * M₂`. -/
+private lemma sq_le_of_key {d M₀ M₂ a b c : ℝ} (ha : 0 < a)
     (key : ∀ h : ℝ, 0 < h → a * h * |d| ≤ b * M₀ + c * h ^ 2 * M₂) :
     d ^ 2 ≤ (4 * b * c / a ^ 2) * M₀ * M₂ := by
-  set h := Real.sqrt (b * M₀ / (c * M₂)) with hhdef
-  have hpos : 0 < h := by
-    rw [hhdef]
-    exact Real.sqrt_pos_of_pos (div_pos (mul_pos hb hM₀) (mul_pos hc hM₂))
-  have hsq : h ^ 2 = b * M₀ / (c * M₂) :=
-    Real.sq_sqrt (le_of_lt (div_pos (mul_pos hb hM₀) (mul_pos hc hM₂)))
-  have hk := key h hpos
-  rw [hsq] at hk
-  have hbound : a * h * |d| ≤ 2 * b * M₀ := by
-    have hcc : (c * (b * M₀ / (c * M₂))) * M₂ = b * M₀ := by field_simp
-    nlinarith [hk]
-  have habs : |d| ≤ (2 * b * M₀) / (a * h) := by
-    rw [le_div_iff₀ (by positivity : (0:ℝ) < a * h)]
-    calc |d| * (a * h) = a * h * |d| := by ring
-      _ ≤ 2 * b * M₀ := hbound
-  calc d ^ 2 = |d| ^ 2 := (sq_abs d).symm
-    _ ≤ ((2 * b * M₀) / (a * h)) ^ 2 := by
-        have h1 : (0:ℝ) ≤ |d| := abs_nonneg _
-        have h2 : (0:ℝ) ≤ (2 * b * M₀) / (a * h) := by positivity
-        calc |d| ^ 2 = |d| * |d| := by ring
-          _ ≤ ((2 * b * M₀) / (a * h)) * ((2 * b * M₀) / (a * h)) :=
-              mul_le_mul habs habs h1 h2
-          _ = ((2 * b * M₀) / (a * h)) ^ 2 := by ring
-    _ = (4 * b * c / a ^ 2) * M₀ * M₂ := by
-        have hden : (a * h) ^ 2 = a ^ 2 * (b * M₀ / (c * M₂)) := by rw [mul_pow, hsq]
-        rw [div_pow, hden]
-        field_simp
-        ring
+  set P := b * M₀ with hP
+  set Q := c * M₂ with hQ
+  have key' : ∀ h : ℝ, 0 < h → a * h * |d| ≤ P + Q * h ^ 2 := fun h hh => by
+    have := key h hh; simp only [hP, hQ]; linarith
+  have hrw : (4 * b * c / a ^ 2) * M₀ * M₂ = 4 * P * Q / a ^ 2 := by simp only [hP, hQ]; ring
+  rw [hrw]
+  -- `0 ≤ P`: let `h → 0⁺`.
+  have hPnn : 0 ≤ P := by
+    have hcont : Continuous fun h : ℝ => P + Q * h ^ 2 - a * h * |d| := by fun_prop
+    have hlim := (hcont.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    have hge : ∀ᶠ h in nhdsWithin (0:ℝ) (Ioi 0), 0 ≤ P + Q * h ^ 2 - a * h * |d| :=
+      eventually_nhdsWithin_of_forall fun h hh => by linarith [key' h hh]
+    have := ge_of_tendsto hlim hge
+    simpa using this
+  -- `0 ≤ Q`: otherwise take `h² = (P + 1) / (-Q)`.
+  have hQnn : 0 ≤ Q := by
+    by_contra hQneg
+    push Not at hQneg
+    set h := Real.sqrt ((P + 1) / (-Q))
+    have hin : 0 < (P + 1) / (-Q) := div_pos (by linarith) (by linarith)
+    have hpos : 0 < h := Real.sqrt_pos_of_pos hin
+    have hsq : h ^ 2 = (P + 1) / (-Q) := Real.sq_sqrt hin.le
+    have hk := key' h hpos
+    rw [hsq] at hk
+    have hQne : Q ≠ 0 := hQneg.ne
+    have : Q * ((P + 1) / -Q) = -(P + 1) := by field_simp
+    have hl : 0 ≤ a * h * |d| := by positivity
+    linarith
+  rcases eq_or_ne d 0 with hd | hd
+  · rw [hd]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]; positivity
+  have hdpos : 0 < |d| := abs_pos.mpr hd
+  rcases eq_or_lt_of_le hPnn with hP0 | hPpos
+  · -- `P = 0`: `a |d| ≤ Q h` for every `h > 0`, impossible.
+    exfalso
+    set h := a * |d| / (2 * (Q + 1))
+    have hpos : 0 < h := by positivity
+    have hk := key' h hpos
+    rw [← hP0, zero_add] at hk
+    have h1 : a * h * |d| = h * (a * |d|) := by ring
+    have h2 : Q * h ^ 2 = h * (Q * h) := by ring
+    rw [h1, h2] at hk
+    have h3 : a * |d| ≤ Q * h := le_of_mul_le_mul_left hk hpos
+    have h4 : Q * h < a * |d| := by
+      simp only [h]
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith [mul_pos ha hdpos]
+    linarith
+  · -- `P > 0`: take `h = 2P / (a |d|)`.
+    set h := 2 * P / (a * |d|)
+    have hpos : 0 < h := by positivity
+    have hk := key' h hpos
+    have had : 0 < a * |d| := mul_pos ha hdpos
+    have e1 : a * h * |d| = 2 * P := by simp only [h]; field_simp
+    rw [e1] at hk
+    have e2 : Q * h ^ 2 = 4 * P ^ 2 * Q / (a * |d|) ^ 2 := by simp only [h]; field_simp; ring
+    rw [e2] at hk
+    have hk' : P * (a * |d|) ^ 2 ≤ 4 * P ^ 2 * Q := by
+      have := (le_div_iff₀ (by positivity : (0:ℝ) < (a * |d|) ^ 2)).mp
+        (by linarith : P ≤ 4 * P ^ 2 * Q / (a * |d|) ^ 2)
+      linarith
+    have hk'' : (a * |d|) ^ 2 ≤ 4 * P * Q := by nlinarith
+    rw [le_div_iff₀ (by positivity), ← sq_abs d]
+    nlinarith
 
-/-- **Landau–Kolmogorov inequality** on `ℝ` (case `n = 2`, `k = 1`): if `f` is twice
-continuously differentiable with `|f| ≤ M₀` and `|f''| ≤ M₂` everywhere, then
-`(f' x)² ≤ 2 * M₀ * M₂` for every `x`. -/
-theorem landau_inequality {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+/-- **Landau–Kolmogorov inequality** on `ℝ` (case `n = 2`, `k = 1`): if `f` and `f'` are
+differentiable with `|f| ≤ M₀` and `|f''| ≤ M₂` everywhere, then `(f' x)² ≤ 2 * M₀ * M₂` for
+every `x`. The usual statement for twice continuously differentiable `f` is the special case;
+continuity of `f''` is not needed. -/
+theorem landau_inequality {f : ℝ → ℝ} (hf : Differentiable ℝ f)
+    (hf' : Differentiable ℝ (deriv f)) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, |f x| ≤ M₀) (hM₂ : ∀ x, |deriv (deriv f) x| ≤ M₂) (x : ℝ) :
     (deriv f x) ^ 2 ≤ 2 * M₀ * M₂ := by
   have hM₀nn : 0 ≤ M₀ := le_trans (abs_nonneg _) (hM₀ x)
   have hM₂nn : 0 ≤ M₂ := le_trans (abs_nonneg _) (hM₂ x)
-  rcases eq_or_lt_of_le hM₀nn with hM₀z | hM₀pos
+  rcases eq_or_lt_of_le hM₀nn with hM₀z | -
   · -- `M₀ = 0`: then `f = 0`, so `f' = 0`.
     have hf0 : f = fun _ => 0 := by
       funext y
@@ -176,11 +218,11 @@ theorem landau_inequality {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ :
     have hder0 : (deriv (fun _ : ℝ => (0:ℝ)) x) ^ 2 = 0 := by rw [deriv_const]; norm_num
     rw [hf0, hder0]
     positivity
-  rcases eq_or_lt_of_le hM₂nn with hM₂z | hM₂pos
+  rcases eq_or_lt_of_le hM₂nn with hM₂z | -
   · -- `M₂ = 0`: the two-sided estimate forces `f' x = 0`.
     have key : ∀ h : ℝ, 0 < h → 2 * h * |deriv f x| ≤ 2 * M₀ := by
-      intro h hh
-      have := two_sided_bound hf hM₀ hM₂ x hh
+      intro h _
+      have := two_sided_bound hf hf' hM₀ hM₂ x (h := h)
       rw [← hM₂z] at this
       simpa using this
     have hd0 : deriv f x = 0 :=
@@ -189,19 +231,20 @@ theorem landau_inequality {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ :
     norm_num
     positivity
   · have key : ∀ h : ℝ, 0 < h → 2 * h * |deriv f x| ≤ 2 * M₀ + 1 * h ^ 2 * M₂ := by
-      intro h hh
-      have := two_sided_bound hf hM₀ hM₂ x hh
+      intro h _
+      have := two_sided_bound hf hf' hM₀ hM₂ x (h := h)
       simpa using this
     have h := sq_le_of_key (d := deriv f x) (M₀ := M₀) (M₂ := M₂) (a := 2) (b := 2) (c := 1)
-      (by norm_num) (by norm_num) (by norm_num) hM₀pos hM₂pos key
+      (by norm_num) key
     have hfactor : (4 * 2 * 1 / (2:ℝ) ^ 2) * M₀ * M₂ = 2 * M₀ * M₂ := by ring
     rwa [hfactor] at h
 
-/-- Square-root form of the Landau–Kolmogorov inequality. -/
-theorem landau_inequality_abs {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+/-- Square-root form of the Landau–Kolmogorov inequality, for `f` and `f'` differentiable. -/
+theorem landau_inequality_abs {f : ℝ → ℝ} (hf : Differentiable ℝ f)
+    (hf' : Differentiable ℝ (deriv f)) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, |f x| ≤ M₀) (hM₂ : ∀ x, |deriv (deriv f) x| ≤ M₂) (x : ℝ) :
     |deriv f x| ≤ Real.sqrt (2 * M₀ * M₂) := by
-  have h := landau_inequality hf hM₀ hM₂ x
+  have h := landau_inequality hf hf' hM₀ hM₂ x
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt h
 
@@ -214,20 +257,21 @@ private lemma deriv_clm_apply_const {g : ℝ → ℂ} {L : ℂ →L[ℝ] ℝ} {x
   simpa using h
 
 /-- Landau–Kolmogorov inequality for a real linear functional of a complex-valued
-function: if `f : ℝ → ℂ` is twice continuously differentiable with `‖f‖ ≤ M₀` and
+function: if `f : ℝ → ℂ` and `f'` are differentiable with `‖f‖ ≤ M₀` and
 `‖f''‖ ≤ M₂` everywhere, and `L : ℂ →L[ℝ] ℝ` satisfies `|L z| ≤ ‖z‖` for all `z`,
 then `(L (f' x))² ≤ 2 * M₀ * M₂` for every `x`. -/
-private lemma landau_inequality_clm {f : ℝ → ℂ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+private lemma landau_inequality_clm {f : ℝ → ℂ} (hdiff : Differentiable ℝ f)
+    (hdiff' : Differentiable ℝ (deriv f)) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, ‖f x‖ ≤ M₀) (hM₂ : ∀ x, ‖deriv (deriv f) x‖ ≤ M₂)
     {L : ℂ →L[ℝ] ℝ} (hL : ∀ z, |L z| ≤ ‖z‖) (x : ℝ) :
     (L (deriv f x)) ^ 2 ≤ 2 * M₀ * M₂ := by
-  have hdiff : Differentiable ℝ f := hf.differentiable (by simp)
-  have hdiff' : Differentiable ℝ (deriv f) :=
-    (ContDiff.deriv' (show ContDiff ℝ (1 + 1) f from hf)).differentiable (by simp)
-  have hLf : ContDiff ℝ 2 (fun y => L (f y)) := L.contDiff.comp hf
   -- The derivative of `L ∘ f` is `L ∘ f'`, and likewise for the second derivative.
   have hderiv : deriv (fun y => L (f y)) = fun y => L (deriv f y) :=
     funext fun y => deriv_clm_apply_const (hdiff y)
+  have hLf : Differentiable ℝ (fun y => L (f y)) := L.differentiable.comp hdiff
+  have hLf' : Differentiable ℝ (deriv fun y => L (f y)) := by
+    rw [hderiv]
+    exact L.differentiable.comp hdiff'
   have hderiv2 : ∀ y, deriv (deriv fun z => L (f z)) y = L (deriv (deriv f) y) := by
     intro y
     rw [hderiv]
@@ -238,19 +282,22 @@ private lemma landau_inequality_clm {f : ℝ → ℂ} (hf : ContDiff ℝ 2 f) {M
     intro y
     rw [hderiv2 y]
     exact (hL _).trans (hM₂ y)
-  have h := landau_inequality hLf hM₀L hM₂L x
+  have h := landau_inequality hLf hLf' hM₀L hM₂L x
   rwa [hderiv] at h
 
 /-- **Landau–Kolmogorov inequality, complex-valued case** (constant `4`): if
-`f : ℝ → ℂ` is twice continuously differentiable with `‖f‖ ≤ M₀` and
-`‖f''‖ ≤ M₂` everywhere, then `‖f' x‖² ≤ 4 * M₀ * M₂` for every `x`. The
-constant `4` comes from applying the real inequality to the real and imaginary
-parts and adding. -/
-theorem landau_inequality_complex {f : ℝ → ℂ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+`f : ℝ → ℂ` and `f'` are differentiable with `‖f‖ ≤ M₀` and `‖f''‖ ≤ M₂`
+everywhere, then `‖f' x‖² ≤ 4 * M₀ * M₂` for every `x`. The case of twice
+continuously differentiable `f` is a special case. The constant `4` comes from
+applying the real inequality to the real and imaginary parts and adding. -/
+theorem landau_inequality_complex {f : ℝ → ℂ} (hf : Differentiable ℝ f)
+    (hf' : Differentiable ℝ (deriv f)) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, ‖f x‖ ≤ M₀) (hM₂ : ∀ x, ‖deriv (deriv f) x‖ ≤ M₂) (x : ℝ) :
     ‖deriv f x‖ ^ 2 ≤ 4 * M₀ * M₂ := by
-  have hre := landau_inequality_clm hf hM₀ hM₂ (L := Complex.reCLM) Complex.abs_re_le_norm x
-  have him := landau_inequality_clm hf hM₀ hM₂ (L := Complex.imCLM) Complex.abs_im_le_norm x
+  have hre := landau_inequality_clm hf hf' hM₀ hM₂ (L := Complex.reCLM)
+    Complex.abs_re_le_norm x
+  have him := landau_inequality_clm hf hf' hM₀ hM₂ (L := Complex.imCLM)
+    Complex.abs_im_le_norm x
   rw [Complex.reCLM_apply] at hre
   rw [Complex.imCLM_apply] at him
   have hnorm : ‖deriv f x‖ ^ 2 = (deriv f x).re ^ 2 + (deriv f x).im ^ 2 := by
@@ -338,7 +385,8 @@ public theorem bddAbove_abs_deriv_and_iSup_le_two_mul_sqrt
   have hbound : ∀ x : ℝ, |iteratedDeriv 1 f x| ≤ 2 * Real.sqrt (M₀ * M₂) := by
     intro x
     rw [iteratedDeriv_one]
-    have hsq := MetaMathlibExt.landau_inequality hf hM₀ hM₂ x
+    have hsq := MetaMathlibExt.landau_inequality (hf.differentiable (by simp))
+      ((ContDiff.deriv' (show ContDiff ℝ (1 + 1) f from hf)).differentiable (by simp)) hM₀ hM₂ x
     have hle : |deriv f x| ^ 2 ≤ (2 * Real.sqrt (M₀ * M₂)) ^ 2 := by
       nlinarith [Real.sq_sqrt hprod, sq_abs (deriv f x)]
     exact le_of_sq_le_sq hle (by positivity)
