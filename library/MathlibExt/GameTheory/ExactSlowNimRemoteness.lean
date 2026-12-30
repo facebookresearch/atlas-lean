@@ -306,33 +306,30 @@ private theorem mul_value_le_sum {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ
   · have := hb.1
     omega
 
-private theorem eq_of_supports {k : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → ℕ} (hzx : z ≤ x)
-    (hz : IsExactSlowNimBasicB k (exactSlowNimBasicValue k x) z) : x = z := by
-  set b := exactSlowNimBasicValue k x
+private theorem exists_basicA1_of_basicB {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → ℕ}
+    (hzx : z ≤ x) (hz : IsExactSlowNimBasicB k b z) (j : Fin (k + 1)) (hj : z j < x j) :
+    ∃ y ≤ x, IsExactSlowNimBasicA1 k (b + 1) y := by
   obtain ⟨hsum, hlt, hb, hodd⟩ := hz
-  funext j
-  by_contra hne
-  have hj : z j < x j := lt_of_le_of_ne (hzx j) (Ne.symm hne)
   -- A spare token on pile j gives a type (A1) vector with parameter b + 1.
   let y i := z i + if i = j then 1 else 0
-  have hyx : y ≤ x := by
-    intro i
+  refine ⟨y, ?_, ?_, ?_, hb.add_one, j, ?_, ?_⟩
+  · intro i
     by_cases hi : i = j
     · simpa [y, hi] using Nat.succ_le_of_lt hj
     · simpa [y, hi] using hzx i
-  have hy : IsExactSlowNimBasicA1 k (b + 1) y := by
-    refine ⟨?_, ?_, hb.add_odd (by decide : Odd 1), j, ?_, ?_⟩
-    · simp [y, Finset.sum_add_distrib, hsum, Nat.mul_succ]
-      omega
-    · intro i
-      have := hlt i
-      simp only [y]
-      split <;> omega
-    · simpa [y] using (hodd j).add_odd (by decide : Odd 1)
-    · intro i hi
-      by_contra hij
-      exact (Nat.not_even_iff_odd.mpr (hodd i)) (by simpa [y, hij] using hi)
-  exact (Nat.not_succ_le_self b) (le_value_of_basicA1 hk hyx hy)
+  · simp [y, Finset.sum_add_distrib, hsum, Nat.mul_succ]
+    omega
+  · grind
+  · simpa [y] using (hodd j).add_one
+  · grind
+
+private theorem eq_of_supports {k : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → ℕ} (hzx : z ≤ x)
+    (hz : IsExactSlowNimBasicB k (exactSlowNimBasicValue k x) z) : x = z := by
+  funext j
+  by_contra hne
+  have hj : z j < x j := lt_of_le_of_ne (hzx j) (Ne.symm hne)
+  obtain ⟨y, hyx, hy⟩ := exists_basicA1_of_basicB hk hzx hz j hj
+  exact (Nat.not_succ_le_self _) (le_value_of_basicA1 hk hyx hy)
 
 -- The other k piles each contain strictly fewer than b tokens.
 private theorem le_pile_of_basicB {k b : ℕ} (hk : 0 < k) {z : Fin (k + 1) → ℕ}
@@ -588,17 +585,7 @@ public theorem exactSlowNimMRuleKept_legal {k : ℕ} {x : Fin (k + 1) → ℕ} {
   have hzero : x i = 0 := Nat.eq_zero_of_le_zero hz
   have hei : Even (x i) := by simp [hzero]
   rcases exactSlowNimMRuleKept_spec x with ⟨-, hmin⟩ | ⟨hn, -⟩
-  · have hj := hmin i hei
-    rw [hzero] at hj
-    have hpi : i = p := by
-      by_contra hne
-      have := hp i hne
-      omega
-    have hpj : exactSlowNimMRuleKept x = p := by
-      by_contra hne
-      have := hp _ hne
-      omega
-    exact hi (hpi.trans hpj.symm)
+  · grind
   · exact hn i hei
 
 namespace exactSlowNim_critical_of_even
@@ -650,56 +637,26 @@ private theorem odd_support_of_even_after {k b : ℕ} (hk : 0 < k) {x z : Fin (k
     (j : Fin (k + 1)) (hj : ∀ i, i ≠ j → 0 < x i) (hzx : z ≤ after x j)
     (hz : IsExactSlowNimBasicA0 k b z ∨ IsExactSlowNimBasicB k b z) :
     ∃ w ≤ x, IsExactSlowNimBasicA1 k (b + 1) w := by
-  rcases hz with ⟨hs, hcap, hb, he⟩ | ⟨hs, hcap, hb, ho⟩
+  rcases hz with ⟨hs, hcap, hb, he⟩ | hB
   · let w (i : Fin (k + 1)) := z i + if i = j then 0 else 1
     have hw (i) : w i ≤ x i := by
       have h : z i ≤ after x j i := hzx i
-      by_cases hi : i = j
-      · simpa [w, after_apply, hi] using h
-      · have := hj i hi
-        simp [w, after_apply, hi] at h ⊢
-        omega
-    refine ⟨w, hw, ?_, ?_, hb.add_odd (by decide), j, ?_, ?_⟩
-    · have h := sum_adjust j j 1 0 1 (z := w) (w := z) (by
-        intro i
-        by_cases hi : i = j <;> simp [w, hi])
+      rw [after_apply] at h
+      grind
+    refine ⟨w, hw, ?_, ?_, hb.add_one, j, ?_, ?_⟩
+    · have h := sum_adjust j j 1 0 1 (z := w) (w := z) (by grind)
       rw [Nat.mul_succ]
       omega
-    · intro i
-      have := hcap i
-      dsimp [w]
-      split_ifs <;> omega
+    · grind
     · simpa [w] using he j
-    · intro i hi
-      by_contra hne
-      have := Nat.even_iff.mp (he i)
-      simp [w, hne, Nat.even_iff] at hi
-      omega
+    · grind
   · obtain ⟨p, hp⟩ := Finset.card_pos.mp (show (Finset.univ.erase j).card > 0 by
       simpa using hk)
     have hpj := (Finset.mem_erase.mp hp).1
-    let w (i : Fin (k + 1)) := z i + if i = p then 1 else 0
-    have hw (i) : w i ≤ x i := by
-      have h : z i ≤ after x j i := hzx i
-      by_cases hi : i = p
-      · subst i
-        have := hj p hpj
-        simp [w, after_apply, hpj] at h ⊢
-        omega
-      · simp [w, hi, after_apply] at h ⊢
-        split_ifs at h <;> omega
-    refine ⟨w, hw, ?_, ?_, hb.add_odd (by decide), p, ?_, ?_⟩
-    · simp [w, Finset.sum_add_distrib, hs, Nat.mul_succ]
-      have := hcap j
-      omega
-    · intro i
-      have := hcap i
-      dsimp [w]
-      split_ifs <;> omega
-    · simpa [w] using (ho p).add_odd (show Odd 1 by decide)
-    · intro i hi
-      by_contra hne
-      exact (Nat.not_even_iff_odd.mpr (ho i)) (by simpa [w, hne] using hi)
+    refine exists_basicA1_of_basicB hk (hzx.trans (after_le x j)) hB p ?_
+    have h : z p ≤ after x j p := hzx p
+    rw [after_apply, ite_eq_right hpj] at h
+    exact h.trans_lt (Nat.sub_lt (hj p hpj) Nat.one_pos)
 
 private theorem even_option_lt {k : ℕ} (hk : 0 < k) {x : Fin (k + 1) → ℕ}
     (j : Fin (k + 1)) (hj : ∀ i, i ≠ j → 0 < x i) (he : Even (Value k (after x j))) :
@@ -724,10 +681,7 @@ private theorem a0_bad_option {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → �
     simp [after_apply] at h'
     have := hcap j
     omega
-  have htwo (i) : 2 ≤ z i := by
-    have h' := hbad i
-    have := Nat.even_iff.mp (he i)
-    omega
+  have htwo (i) : 2 ≤ z i := by grind
   obtain ⟨p, -, hpmin⟩ := Finset.exists_min_image Finset.univ z Finset.univ_nonempty
   obtain ⟨r, hr, hrlt⟩ := exists_other_lt_cap hdef (p := p) (by have := htwo p; omega) hb0
   have hp : z p < b := (hpmin r (Finset.mem_univ _)).trans_lt hrlt
@@ -735,11 +689,7 @@ private theorem a0_bad_option {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → �
     ⟨r, by simp [hr]⟩
   have hqp := (Finset.mem_erase.mp hq).1
   have hq' : z q < b := (hqmin r (by simp [hr])).trans_lt hrlt
-  have hb4 : 4 ≤ b := by
-    have := Nat.even_iff.mp hb
-    have := Nat.even_iff.mp (he p)
-    have := htwo p
-    omega
+  have hb4 : 4 ≤ b := by grind
   have hfour (i) (hip : i ≠ p) (hiq : i ≠ q) : 4 ≤ z i := by
     have hpi := hpmin i (Finset.mem_univ _)
     have hqi := hqmin i (by simp [hip])
@@ -758,57 +708,11 @@ private theorem a0_bad_option {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → �
     dsimp [w]
     split_ifs <;> omega
   have ha : IsExactSlowNimBasicA1 k (b - 3) w := by
-    refine ⟨?_, ?_, ?_, p, ?_, ?_⟩
-    · have h := sum_adjust p q 3 1 2 (z := z) (w := w) (by
-        intro i
-        have := htwo i
-        by_cases hip : i = p
-        · subst i
-          simp [w, hqp.symm]
-          have := htwo p
-          omega
-        by_cases hiq : i = q
-        · subst i
-          simp [w, hqp]
-          have := htwo q
-          omega
-        have := hfour i hip hiq
-        simp [w, hip, hiq]
-        omega)
+    refine ⟨?_, ?_, Nat.Even.sub_odd (by omega) hb (by decide), p, ?_, ?_⟩
+    · have h := sum_adjust p q 3 1 2 (z := z) (w := w) (by grind)
       rw [Nat.mul_sub_left_distrib]
       omega
-    · intro i
-      have := hcap i
-      have hp' := Nat.even_iff.mp (he p)
-      have hq'' := Nat.even_iff.mp (he q)
-      have hb' := Nat.even_iff.mp hb
-      by_cases hip : i = p
-      · simp [w, hip]
-        omega
-      by_cases hiq : i = q
-      · subst i
-        simp [w, hqp]
-        omega
-      simp [w, hip, hiq]
-      omega
-    · have := Nat.even_iff.mp hb
-      rw [Nat.odd_iff]
-      omega
-    · have := Nat.even_iff.mp (he p)
-      have := htwo p
-      simp [w, Nat.even_iff]
-      omega
-    · intro i hi
-      by_contra hip
-      have := Nat.even_iff.mp (he i)
-      have := htwo i
-      by_cases hiq : i = q
-      · subst i
-        simp [w, Nat.even_iff, hqp] at hi
-        omega
-      · have := hfour i hip hiq
-        simp [w, Nat.even_iff, hip, hiq] at hi
-        omega
+    all_goals grind
   have hle : b - 3 ≤ Value k y := le_value hk hw (Or.inr (Or.inl ha))
   by_contra! he'
   change Even (Value k y) at he'
@@ -860,10 +764,7 @@ private theorem a1_option_lower {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → 
   have hodd (i) (hi : i ≠ p) : Odd (z i) :=
     Nat.not_even_iff_odd.mp (fun h => hi (hu i h))
   have hdef := sum_deficits hcap hs
-  have hb' : Odd (b - 2) := by
-    have := Nat.odd_iff.mp hbodd
-    rw [Nat.odd_iff]
-    omega
+  have hb' : Odd (b - 2) := Nat.Odd.sub_even (by omega) hbodd even_two
   by_cases hp0 : z p = 0
   · let w (i : Fin (k + 1)) := z i - if i = p then 0 else 2
     have hw : w ≤ after x j := by
@@ -884,20 +785,15 @@ private theorem a1_option_lower {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → 
           omega)
       rw [Nat.mul_sub_left_distrib]
       omega
-    · intro i
-      by_cases hi : i = p
-      · simp [w, hi, hp0]
-      · simp [w, hi, cap_of_other_zero hdef hcap hp0 hi]
+    · grind
     · intro i hi
       by_contra hip
-      have := Nat.odd_iff.mp hbodd
-      simp [w, hip, cap_of_other_zero hdef hcap hp0 hip, Nat.even_iff] at hi
-      omega
+      apply Nat.not_even_iff_odd.mpr hb'
+      simpa [w, hip, cap_of_other_zero hdef hcap hp0 hip] using hi
   obtain ⟨r, hr, hrl⟩ := exists_other_lt_cap hdef (p := p) (Nat.pos_of_ne_zero hp0) (by omega)
   obtain ⟨q, hq, hmin⟩ := Finset.exists_min_image (Finset.univ.erase p) z ⟨r, by simp [hr]⟩
   have hqp := (Finset.mem_erase.mp hq).1
   have hql : z q < b := (hmin r (by simp [hr])).trans_lt hrl
-  have hqodd := Nat.odd_iff.mp (hodd q hqp)
   have hrest (i) (hip : i ≠ p) (hiq : i ≠ q) : 3 ≤ z i := by
     have hio := Nat.odd_iff.mp (hodd i hip)
     have hqi := hmin i (by simp [hip])
@@ -914,48 +810,12 @@ private theorem a1_option_lower {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → 
     split_ifs <;> omega
   apply le_value hk hw
   refine Or.inr (Or.inl ⟨?_, ?_, hb', q, ?_, ?_⟩)
-  · have h := sum_adjust p q 2 1 1 (z := z) (w := w) (by
-      intro i
-      by_cases hip : i = p
-      · subst i
-        simp [w, hqp.symm]
-        omega
-      by_cases hiq : i = q
-      · subst i
-        simp [w, hqp]
-        omega
-      have := hrest i hip hiq
-      simp [w, hip, hiq]
-      omega)
+  · have h := sum_adjust p q 2 1 1 (z := z) (w := w) (by grind)
     rw [Nat.mul_sub_left_distrib]
     omega
-  · intro i
-    have := hcap i
-    by_cases hip : i = p
-    · subst i
-      have := Nat.even_iff.mp hpe
-      have := Nat.odd_iff.mp hbodd
-      simp [w]
-      omega
-    by_cases hiq : i = q
-    · subst i
-      simp [w]
-      omega
-    simp [w, hip, hiq]
-    omega
-  · simp [w, Nat.even_iff]
-    omega
-  · intro i hi
-    by_contra hiq
-    by_cases hip : i = p
-    · subst i
-      have := Nat.even_iff.mp hpe
-      simp [w, Nat.even_iff] at hi
-      omega
-    have := Nat.odd_iff.mp (hodd i hip)
-    have := hrest i hip hiq
-    simp [w, hip, hiq, Nat.even_iff] at hi
-    omega
+  · grind
+  · simpa [w] using (hodd q hqp).tsub_odd odd_one
+  · grind
 
 private theorem a0_support_mmove {k b : ℕ} {x z : Fin (k + 1) → ℕ} (hzx : z ≤ x)
     (hz : IsExactSlowNimBasicA1 k b z) :
@@ -965,15 +825,10 @@ private theorem a0_support_mmove {k b : ℕ} {x z : Fin (k + 1) → ℕ} (hzx : 
   let y := after x j
   change ∃ w ≤ y, IsExactSlowNimBasicA0 k (b - 1) w
   obtain ⟨hs, hcap, hb, p, hp, hu⟩ := hz
-  have hbodd := Nat.odd_iff.mp hb
-  have hb0 : 0 < b := by omega
   have hodd (i) (hi : i ≠ p) : Odd (z i) :=
     Nat.not_even_iff_odd.mp (fun h => hi (hu i h))
-  have hpcap : z p ≤ b - 1 := by
-    have := hcap p
-    have := Nat.even_iff.mp hp
-    omega
-  have hb' : Even (b - 1) := by rw [Nat.even_iff]; omega
+  have hpcap : z p ≤ b - 1 := by grind
+  have hb' : Even (b - 1) := hb.tsub_odd odd_one
   have hle (i) : z i - 1 ≤ y i := sub_one_le_after hzx j i
   by_cases hpy : z p ≤ y p
   · refine ⟨after z p, ?_, ?_, ?_, hb', ?_⟩
@@ -981,25 +836,19 @@ private theorem a0_support_mmove {k b : ℕ} {x z : Fin (k + 1) → ℕ} (hzx : 
       by_cases hi : i = p
       · simpa [after_apply, hi] using hpy
       · simpa [after_apply, hi] using hle i
-    · have h := after_sum z p (fun i hi => by
-        have := Nat.odd_iff.mp (hodd i hi)
-        omega)
+    · have h := after_sum z p (fun i hi => (hodd i hi).pos)
       rw [hs] at h
       rw [Nat.mul_sub_left_distrib, Nat.mul_one]
       omega
     · intro i
       rw [after_apply]
-      by_cases hi : i = p
-      · simpa [hi] using hpcap
-      · have := hcap i
-        simp [hi]
-        omega
+      split_ifs with hi
+      · exact hi.symm ▸ hpcap
+      · exact Nat.sub_le_sub_right (hcap i) 1
     · intro i
       by_cases hi : i = p
       · simpa [after_apply, hi] using hp
-      · have := Nat.odd_iff.mp (hodd i hi)
-        simp [after_apply, hi, Nat.even_iff]
-        omega
+      · simpa [after_apply, hi] using (hodd i hi).tsub_odd odd_one
   have hpj : p ≠ j := by
     intro h
     have hpx : z p ≤ x p := hzx p
@@ -1012,65 +861,25 @@ private theorem a0_support_mmove {k b : ℕ} {x z : Fin (k + 1) → ℕ} (hzx : 
   have ⟨hej, hmin⟩ : Even (x j) ∧ ∀ i, Even (x i) → x j ≤ x i :=
     (exactSlowNimMRuleKept_spec x).resolve_right (fun h => h.1 p hepx)
   have hzj : Odd (z j) := hodd j hpj.symm
-  have hgap : z j + 1 ≤ x j := by
-    have h : z j ≤ x j := hzx j
-    have heven : x j % 2 = 0 := Nat.even_iff.mp hej
-    have := Nat.odd_iff.mp hzj
-    omega
+  have hgap : z j + 1 ≤ x j :=
+    lt_of_le_of_ne (hzx j) fun h => Nat.not_even_iff_odd.mpr hzj (h.symm ▸ hej)
   have hminp : x j ≤ x p := hmin p hepx
-  have hp2 : 2 ≤ z p := by
-    have := Nat.odd_iff.mp hzj
-    omega
+  have hp2 : 2 ≤ z p := by have := hzj.pos; omega
   let w (i : Fin (k + 1)) :=
     if i = p then z i - 2 else if i = j then z i + 1 else z i - 1
   refine ⟨w, ?_, ?_, ?_, hb', ?_⟩
   · intro i
-    by_cases hip : i = p
-    · subst i
-      have := hle p
-      simp [w]
-      omega
     by_cases hij : i = j
     · subst i
       simpa [w, hpj.symm, y, after_apply] using hgap
-    simpa [w, hip, hij] using hle i
+    grind
   · have hpoint (i : Fin (k + 1)) :
-        w i + 1 + (if i = p then 1 else 0) = z i + (if i = j then 2 else 0) := by
-      by_cases hip : i = p
-      · subst i
-        simp [w, hpj]
-        omega
-      by_cases hij : i = j
-      · subst i
-        simp [w, hpj.symm]
-      have := Nat.odd_iff.mp (hodd i hip)
-      simp [w, hip, hij]
-      omega
+        w i + 1 + (if i = p then 1 else 0) = z i + (if i = j then 2 else 0) := by grind
     have h := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => hpoint i)
     simp [Finset.sum_add_distrib, hs] at h
     rw [Nat.mul_sub_left_distrib, Nat.mul_one]
     omega
-  · intro i
-    by_cases hip : i = p
-    · subst i
-      simp [w]
-      omega
-    by_cases hij : i = j
-    · subst i
-      simp [w, hpj.symm]
-      omega
-    have := hcap i
-    simp [w, hip, hij]
-    omega
-  · intro i
-    by_cases hip : i = p
-    · subst i
-      have := Nat.even_iff.mp hp
-      simp [w, Nat.even_iff]
-      omega
-    have := Nat.odd_iff.mp (hodd i hip)
-    simp only [w, hip, ite_false, Nat.even_iff]
-    split_ifs <;> omega
+  all_goals grind
 
 -- An odd support under the M-option can be extended to an even support at its parent.
 private theorem even_support_of_mmove {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1) → ℕ}
@@ -1087,34 +896,19 @@ private theorem even_support_of_mmove {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1
     simp [after_apply, hi] at hle
     omega
   have hle (i) : z i ≤ x i := (hzx.trans (after_le x j)) i
-  have hbe : Even (b + 1) := hb.add_odd (by decide)
+  have hbe : Even (b + 1) := hb.add_one
   by_cases h : ∀ i, i ≠ p → z i + 1 ≤ x i
   · let w (i : Fin (k + 1)) := z i + if i = p then 0 else 1
-    have hw (i) : w i ≤ x i := by
-      by_cases hi : i = p
-      · simpa [w, hi] using hle i
-      · simpa [w, hi] using h i hi
+    have hw (i) : w i ≤ x i := by grind
     apply le_value hk (z := w) hw
     refine Or.inl ⟨?_, ?_, hbe, ?_⟩
-    · have hsum := sum_adjust p p 1 0 1 (z := w) (w := z) (by
-        intro i
-        by_cases hi : i = p <;> simp [w, hi])
+    · have hsum := sum_adjust p p 1 0 1 (z := w) (w := z) (by grind)
       rw [Nat.mul_succ]
       omega
-    · intro i
-      have := hcap i
-      dsimp [w]
-      split_ifs <;> omega
-    · intro i
-      by_cases hi : i = p
-      · simpa [w, hi] using hp
-      · simpa [w, hi] using (ho i hi).add_odd (show Odd 1 by decide)
+    all_goals grind
   push Not at h
   obtain ⟨i, hip, hi⟩ := h
-  have hij : i = j := by
-    by_contra hij
-    have := hstep i hij
-    omega
+  have hij : i = j := by grind
   subst i
   have heq : x j = z j := by have := hle j; omega
   have hjodd : Odd (x j) := heq.symm ▸ ho j hip
@@ -1122,37 +916,15 @@ private theorem even_support_of_mmove {k b : ℕ} (hk : 0 < k) {x z : Fin (k + 1
     (exactSlowNimMRuleKept_spec x).resolve_left (fun h => Nat.not_even_iff_odd.mpr hjodd h.1)
   -- With all x-piles odd and the largest one tight, raise each played odd pile by two.
   let w (i : Fin (k + 1)) := z i + if i = j then 0 else if i = p then 1 else 2
-  have hw (i) : w i ≤ x i := by
-    by_cases hi : i = j
-    · simp [w, hi, heq]
-    have hzi := hstep i hi
-    by_cases hip' : i = p
-    · simpa [w, hi, hip', hip.symm] using hzi
-    have hxodd := Nat.odd_iff.mp (Nat.not_even_iff_odd.mp (hno i))
-    have hzodd := Nat.odd_iff.mp (ho i hip')
-    simp [w, hi, hip']
-    omega
+  have hw (i) : w i ≤ x i := by grind
   apply le_value hk (z := w) hw
   refine Or.inr (Or.inr ⟨?_, ?_, hbe, ?_⟩)
-  · have hsum := sum_adjust j p 2 2 1 (z := w) (w := z) (by
-      intro i
-      by_cases hi : i = j
-      · subst i
-        simp [w, hip]
-      by_cases hp' : i = p
-      · subst i
-        simp [w, hip.symm]
-      simp [w, hi, hp'])
+  · have hsum := sum_adjust j p 2 2 1 (z := w) (w := z) (by grind)
     rw [Nat.mul_succ]
     omega
   · intro i
     exact Nat.lt_succ_of_le ((hw i).trans ((hmax i).trans (heq ▸ hcap j)))
-  · intro i
-    by_cases hi : i = j
-    · simpa [w, hi, ← heq] using hjodd
-    by_cases hp' : i = p
-    · simpa [w, hi, hp', hip.symm] using hp.add_odd (show Odd 1 by decide)
-    simpa [w, hi, hp'] using (ho i hp').add_even (show Even 2 by decide)
+  · grind
 
 private theorem exists_lt_cap {k b : ℕ} {z : Fin (k + 1) → ℕ} (hb : 0 < b)
     (hs : ∑ i, z i = k * b) (hc : ∀ i, z i ≤ b) : ∃ i, z i < b := by
@@ -1225,9 +997,8 @@ private theorem option_profile {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ)
     refine ⟨?_, hlt⟩
     by_cases h : ∃ i, z i < Value k x ∧ z i ≤ after x j i
     · obtain ⟨i, hi, hiy⟩ := h
-      rw [pred_of_good j hy i hi hiy, Nat.odd_iff]
-      have := Nat.even_iff.mp he
-      omega
+      rw [pred_of_good j hy i hi hiy]
+      exact Nat.Even.sub_odd hb he odd_one
     push Not at h
     exact a0_bad_option hk hzx ha j hb h hlt
   · have ho := ha.2.2.1
@@ -1241,16 +1012,14 @@ private theorem option_profile {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ)
     have := Nat.even_iff.mp he
     omega
   · have he := hB.2.2.1
-    have hpos (i) : 0 < x i :=
-      (show 0 < z i by have := Nat.odd_iff.mp (hB.2.2.2 i); omega).trans_le (hzx i)
+    have hpos (i) : 0 < x i := (hB.2.2.2 i).pos.trans_le (hzx i)
     have hs := (exactSlowNimBasicValue_of_supports_basicB hk x z hzx hB).2
     have hmem : after x 0 ∈ slowANimMoves {k} x :=
       (mem_moves_iff hk).mpr ⟨0, fun i _ => hpos i, rfl⟩
     refine ⟨⟨after x 0, hmem, hs _ hmem⟩, ?_, fun ho => (Nat.not_even_iff_odd.mpr ho he).elim⟩
     intro _ y hy
-    rw [hs y hy, Nat.odd_iff]
-    have := Nat.even_iff.mp he
-    omega
+    rw [hs y hy]
+    exact ⟨Nat.Even.sub_odd hb he odd_one, Nat.sub_lt hb Nat.one_pos⟩
 
 -- This is the terminal branch of the basic-value recursion.
 private theorem value_eq_zero_iff_moves_eq_empty {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ) :
@@ -1289,10 +1058,7 @@ private theorem smith_eq_value {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ) 
       have hS : S.Nonempty := ⟨_, pred_mem⟩
       by_cases he : Even (Value k x)
       · have hempty : ¬ (S.filter Even).Nonempty := by
-          rintro ⟨v, hv⟩
-          have hv' := Finset.mem_filter.mp hv
-          obtain ⟨q, hq, hqv⟩ := Finset.mem_image.mp hv'.1
-          exact (Nat.not_even_iff_odd.mpr (hev he q hq).1) (hqv.symm ▸ hv'.2)
+          simpa [S, Finset.filter_nonempty_iff] using fun q hq => (hev he q hq).1
         have hmax : S.max' hS = Value k x - 1 := by
           apply le_antisymm _ (Finset.le_max' _ _ pred_mem)
           obtain ⟨q, hq, hqv⟩ := Finset.mem_image.mp (Finset.max'_mem S hS)
@@ -1301,11 +1067,7 @@ private theorem smith_eq_value {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ) 
         rw [dite_eq_right hempty, dite_eq_left hS, hmax]
         omega
       · have ho := Nat.not_even_iff_odd.mp he
-        have hprev : Even (Value k x - 1) := by
-          have := Nat.odd_iff.mp ho
-          rw [Nat.even_iff]
-          omega
-        have hmem := Finset.mem_filter.mpr ⟨pred_mem, hprev⟩
+        have hmem := Finset.mem_filter.mpr ⟨pred_mem, ho.tsub_odd odd_one⟩
         have hE : (S.filter Even).Nonempty := ⟨_, hmem⟩
         have hmin : (S.filter Even).min' hE = Value k x - 1 := by
           apply le_antisymm (Finset.min'_le _ _ hmem)
@@ -1396,10 +1158,9 @@ private theorem mRuleLengthAux_eq_of_sum_le {k : ℕ} (hk : 0 < k) (x : Fin (k +
   | h x ih =>
     cases f with
     | zero =>
-      have hx : x = fun _ => 0 := by
-        funext i
-        exact Nat.eq_zero_of_le_zero ((Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-          (Finset.mem_univ i)).trans hf)
+      have hx : x = fun _ => 0 :=
+        (Fintype.sum_eq_zero_iff_of_nonneg (fun i => Nat.zero_le (x i))).mp
+          (Nat.eq_zero_of_le_zero hf)
       subst x
       rw [ite_eq_left ((value_eq_zero_iff_moves_eq_empty hk _).mpr (slowANimMoves_zero {k}))]
       rfl
@@ -1505,12 +1266,9 @@ public theorem exactSlowNim_critical_of_even {k m : ℕ} (hk : 0 < k) (hm0 : 0 <
     have hjcap : x j < m := (hmin p).trans_lt hp
     have hpos := a0_positive_away le_rfl ha hjcap
     have hreduce (i) (hi : x i = m) : after x j i < x i := by
-      have hne : i ≠ j := by
-        intro h
-        subst i
-        omega
-      simp only [after_apply, hne, ite_false]
-      omega
+      have hne : i ≠ j := fun h => hjcap.ne (h ▸ hi)
+      rw [after_apply, ite_eq_right hne]
+      exact Nat.sub_lt (hpos i hne) Nat.one_pos
     exact ⟨hreduce, hcritical _ ((mem_moves_iff hk).mpr ⟨j, hpos, rfl⟩) hreduce⟩
   · exact (Nat.not_even_iff_odd.mpr ha.2.2.1 hm).elim
   · exact ⟨Or.inl hB.2.2.2, fun h => (Nat.not_even_iff_odd.mpr (hB.2.2.2 0) (h 0)).elim⟩
@@ -1573,13 +1331,8 @@ public theorem exactSlowNim_critical_of_odd {k m : ℕ} (hk : 2 ≤ k) (hm : Odd
     have hpi : p ≠ i := fun h => hp (by simp [h])
     have hpj : p ≠ j := fun h => hp (by simp [h])
     have hpe : Even (after x j p) := by
-      have := Nat.odd_iff.mp (hodd p hpi)
-      simp only [after_apply, hpj, ite_false, Nat.even_iff]
-      omega
-    have hme : Even (m - 1) := by
-      have := Nat.odd_iff.mp hm
-      rw [Nat.even_iff]
-      omega
+      simpa [after_apply, hpj] using (hodd p hpi).tsub_odd odd_one
+    have hme : Even (m - 1) := hm.tsub_odd odd_one
     -- The other legal move has mixed parity, incompatible with even criticality, including at 0.
     rcases basic_of_critical hk0 hc with h | h | h
     · exact (Nat.not_even_iff_odd.mpr hjodd (h.2.2.2 j)).elim
