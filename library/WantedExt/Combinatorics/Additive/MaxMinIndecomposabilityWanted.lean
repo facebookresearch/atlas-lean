@@ -18,8 +18,6 @@ coefficient sequence `ℕ → ℕ`. Addition is the pointwise maximum (`⊔` on 
 is the max-min convolution `(g ⊗ h)ₖ = max_{i + j = k} min(gᵢ, hⱼ)`. Lunar numbers in base `b`
 are the polynomials with coefficients in `{0, …, b - 1}`; a lunar number with `n` digits is a
 digit string `a : Fin n → Fin b` whose leading digit `a (n - 1)` is nonzero (degree `n - 1`).
-Boolean polynomials are recorded by their supports `A ⊆ ℕ`: the product of two Boolean
-polynomials has support the sumset `A + B`, and `|f|` is `A.card`.
 
 The definitions follow the arXiv version of the paper (arXiv:2111.09786, titled *Irreducibility
 Over the Max-Min Semiring*), where the JIS "indecomposable" is called "irreducible" and the JIS
@@ -27,6 +25,13 @@ Over the Max-Min Semiring*), where the JIS "indecomposable" is called "irreducib
 Section 2 (Proposition 21 to Lemma 28) follow the JIS text, where `ℒ_b^n` is the set of lunar
 numbers of degree at most `n`, recorded by digit strings `Fin (n + 1) → Fin b`. Proposition 20
 (Hoeffding's inequality) is the proved `ProbabilityTheory.hoeffding_bernoulli_sum_abs_tail`.
+
+Lemma 19 is false as printed and is not stated here. It bounds by `n ^ (2 * d + 2) * 2 ^ k` the
+number of pairs of Boolean polynomials `f`, `g` of degrees `k` and `n - k` such that `f` has nonzero
+constant term and `|f ⊗ g| ≤ |f| + |g| + d`, where `|f|` is the number of nonzero coefficients. For
+`n = 65536`, `k = 1` and `d = 1/4` the bound is `2 ^ 41`. Let `f = 1 ⊕ x` and let the support of `g`
+be the union of the integer intervals `[a, b]` and `[c, 65535]` with
+`a < 16384 ≤ b < 32768 < c ≤ 49152`. Then `|f ⊗ g| = |g| + 2`, and there are `2 ^ 42` such pairs.
 -/
 module
 
@@ -59,26 +64,6 @@ Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2
 (`jis-2025-25.2.7-thm-15`). -/
 public theorem_wanted digitMap_lunar_hom {d : ℕ → ℕ} (hd : Monotone d) (f g : ℕ → ℕ) :
     (d ∘ f) ⊔ (d ∘ g) = d ∘ (f ⊔ g) ∧ maxMinMul (d ∘ f) (d ∘ g) = d ∘ maxMinMul f g
-
-/-- **Counting Boolean factor pairs with a small sumset.** Let $n$ and $k$ be natural numbers with
-$0 < k \le n$, and let $d > 0$ be a real number. Then the number of pairs $(A, B)$ of finite sets
-of natural numbers such that $0 \in A$, the largest element of $A$ is $k$, the largest element of
-$B$ is $n - k$, and $|A + B| \le |A| + |B| + d$, where $A + B = \{a + b : a \in A, b \in B\}$ is
-the sumset, is at most $n^{2d+2} 2^k$.
-
-This is Lemma 19 for Boolean polynomials $f$ and $g$ recorded by their supports $A$ and $B$: the
-conditions say that $f$ has nonzero constant term, $\deg f = k$ and $\deg g = n - k$, and the
-support of their max-min product $f \otimes g$ is $A + B$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Lemma 19
-(`jis-2025-25.2.7-lem-19`). -/
-public theorem_wanted boolean_close_factor_pairs_card_le {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
-    {d : ℝ} (hd : 0 < d) :
-    ({p : Finset ℕ × Finset ℕ | 0 ∈ p.1 ∧ k ∈ p.1 ∧ (∀ x ∈ p.1, x ≤ k) ∧
-        n - k ∈ p.2 ∧ (∀ y ∈ p.2, y ≤ n - k) ∧
-        ((p.1 + p.2).card : ℝ) ≤ p.1.card + p.2.card + d}.ncard : ℝ) ≤
-      (n : ℝ) ^ (2 * d + 2) * 2 ^ k
 
 /-- **Level counts of $1 \oplus 2x^2$ in base $3$.** For the base-$3$ lunar number
 $f = 1 \oplus 2x^2$ of degree at most $2$, with digits $1, 0, 2$, exactly two digits are at least
