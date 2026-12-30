@@ -46,9 +46,9 @@ numbers below `n`.
 * `minimumCoverSetSizeAtMostThree_mem_NP`: MINIMUM COVER with sets of size at most 3 belongs to
   NP.
 
-`bitDecode_list_iff` and `countCheck_frames` are copied from the declarations of the same
-names in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `countCheck_natMap` is adapted
-from its `canon_iff`. The decoding and polynomial-time frame of the verifier (`verify` and its
+`countCheck_frames` is copied from the private declaration of the same name in
+`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `countCheck_natMap` is adapted from its
+private `canon_iff`. The decoding and polynomial-time frame of the verifier (`verify` and its
 three decoding lemmas, `polyVerify`, `decodeNat_eq_of_decode`, `size_decodeNat_le` and the proof
 of `minimumCoverSetSizeAtMostThree_mem_NP`) is adapted from the private declarations of
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
@@ -189,20 +189,6 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
-private theorem bitDecode_list_iff {α : Type} [BitstringEncoding α] (x : List Bool)
-    (l : List α) : bitDecode x = some l ↔ ∃ bs : List (List Bool),
-      x = (bs.map delimit).flatten ∧ List.Forall₂ (fun b a => bitDecode b = some a) bs l := by
-  constructor
-  · intro h
-    change (undelimitBlocks x).bind (List.mapM bitDecode) = some l at h
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-      List.mapM_eq_some_iff_forall₂.mp hm⟩
-  · rintro ⟨bs, rfl, hf⟩
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = some l
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr hf
-
 private theorem natMap_eq {R : List Bool} {as : List ℕ} (h : bitDecode R = some as) :
     natMap R = bitEncode as := by
   rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h
@@ -309,12 +295,12 @@ private theorem decode_frameAt {Cw : List Bool} {C : List (List ℕ)} (hC : bitD
   by_cases hj : decodeNat j < C.length
   · rw [frameAt_decode hC hj, List.getD_eq_getElem _ _ hj]
   · rw [List.getD_eq_default _ _ (by omega)]
-    obtain ⟨bs, rfl, hf⟩ := (bitDecode_list_iff Cw C).1 hC
+    obtain ⟨bs, rfl, hf⟩ := (KAnonymity.bitDecode_list_iff Cw C).1 hC
     have hfa : frameAt j (bs.map delimit).flatten = [] := by
       simp only [frameAt, undelimitBlocks_flatten_delimit]
       exact List.getD_eq_default _ _ (by rw [hf.length_eq]; omega)
     rw [hfa]
-    exact (bitDecode_list_iff [] []).2 ⟨[], rfl, List.Forall₂.nil⟩
+    exact (KAnonymity.bitDecode_list_iff [] []).2 ⟨[], rfl, List.Forall₂.nil⟩
 
 private theorem coverRaw_eq {Cw Jw uw : List Bool} {C : List (List ℕ)} {J : List ℕ}
     (hC : bitDecode Cw = some C) (hJ : bitDecode Jw = some J) :
@@ -337,7 +323,7 @@ private theorem checkRaw_eq {x c : List Bool} {i : SetCoverInstance} {w : Certif
   have hC' : bitDecode (α := List (List ℕ)) (delimit [] ++ firstFrame (afterFrame x)) =
       some ([] :: C) := by
     rw [Cslib.Complexity.PolynomialEncoding.decode_list_delimit, hC,
-      (bitDecode_list_iff [] []).2 ⟨[], rfl, List.Forall₂.nil⟩]
+      (KAnonymity.bitDecode_list_iff [] []).2 ⟨[], rfl, List.Forall₂.nil⟩]
     rfl
   have hKC : frameLt (afterFrame (afterFrame x)) (delimit [] ++ firstFrame (afterFrame x)) =
       decide (K ≤ C.length) := by

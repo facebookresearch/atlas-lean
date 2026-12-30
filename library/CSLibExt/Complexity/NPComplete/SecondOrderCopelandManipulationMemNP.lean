@@ -66,10 +66,10 @@ the unique second-order Copeland winner.
 
 The layout of the verifier and of its proofs, and the proof of the main theorem, follow
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. The helpers copied or adapted from
-private code of other modules are collected in one section of the raw part, the section on helpers
-copied from other modules, each with a note naming its source: from
+other modules are collected in one section of the raw part, the section on helpers copied from
+other modules, each with a note naming its source: from
 `CSLibExt.Complexity.NPComplete.KAnonymityMemNP` its `canonRows`, `bitDecode_list_iff`,
-`guard`, `guard_iff`, `polyGuard`, `canon_iff` and `polyCount`; from
+`guard`, `guard_iff`, `polyGuard`, `polyCount` and private `canon_iff`; from
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` its private
 `verify`, `verify_of_decode`, `verify_of_decode_none_left`, `verify_of_decode_none_right`,
 `decodeNat_eq_of_decode` and `polyVerify`; and from
@@ -795,9 +795,9 @@ private theorem polyND {f : List Bool → List Bool} (hf : IsPolyTime f) :
 
 /-! #### Helpers copied from other modules
 
-Every helper of this section is copied or closely adapted from private code of another module,
-which a one-line note names; they are kept together so that one later change can replace them by
-shared public lemmas. -/
+Every helper of this section is copied or closely adapted from another module, which a one-line
+note names; they are kept together so that one later change can replace them by shared public
+lemmas. -/
 
 -- Adapted from `canonRows` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean` (one level of frames).
@@ -811,13 +811,13 @@ private theorem normFrames_frames (bs : List (List Bool)) :
     normFrames (bs.map delimit).flatten = (bs.map fun b => delimit (normalizeNat b)).flatten := by
   simp only [normFrames, frameMap_frames, KAnonymity.scan_nat]
 
--- Adapted from the scan `ones` inside the private `polyGuard` of
+-- Adapted from the scan `ones` inside `polyGuard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 /-- One frame holding the binary number `1` per bit of `u`. -/
 private def ones (u : List Bool) : List Bool :=
   scan (fun (_ : Unit) (_ : Bool) => ((), delimit [true])) (fun _ => []) () u
 
--- The flattened form of `ones`, for the private `guard_iff` of
+-- The flattened form of `ones`, for `guard_iff` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem ones_eq (u : List Bool) : ones u = (u.map fun _ => delimit [true]).flatten := by
   induction u with
@@ -846,7 +846,7 @@ private theorem decode_bools {x : List Bool} {bs : List Bool}
   change _ = ((bs.map bitEncode).map delimit).flatten
   rfl
 
--- Adapted from the two directions of the private `bitDecode_list_iff` of
+-- Adapted from the two directions of `bitDecode_list_iff` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 /-- Appending the frame of a payload that decodes to `a` to a raw list that decodes to `as` gives a
 raw list that decodes to `as ++ [a]`. -/
@@ -864,14 +864,14 @@ private theorem decode_append_frame {α : Type} [BitstringEncoding α] {xs y : L
   apply List.mapM_eq_some_iff_forall₂.mpr
   exact List.rel_append (List.mapM_eq_some_iff_forall₂.mp hm) (List.Forall₂.cons hy .nil)
 
--- Adapted from the private `guard` of
+-- Adapted from `guard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 /-- The mask `B` has `N` entries `true`: the SUBSET-SUM verifier on one number `1` per entry of `B`
 and the target `N`, with the mask `B`. -/
 private def countEqRaw (B N : List Bool) : Bool :=
   ssCheck (delimit (normalizeNat N) ++ ones (unframeBits B)) (unframeBits B)
 
--- Adapted from the private `guard` of
+-- Adapted from `guard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 /-- `a + b = c`: the SUBSET-SUM verifier on the numbers `a`, `b` and the target `c`, with both
 numbers selected. -/
@@ -879,7 +879,7 @@ private def addEqRaw (a b c : List Bool) : Bool :=
   ssCheck (delimit (normalizeNat c) ++ (delimit (normalizeNat a) ++ delimit (normalizeNat b)))
     [true, true]
 
--- Adapted from the private `guard_iff` of
+-- Adapted from `guard_iff` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem countEqRaw_eq {B : List Bool} {Bl : List Bool} (N : List Bool)
     (hB : bitDecode (α := List Bool) B = some Bl) :
@@ -899,7 +899,7 @@ private theorem countEqRaw_eq {B : List Bool} {Bl : List Bool} (N : List Bool)
   rw [countEqRaw, he, unframeBits_encode, Bool.eq_iff_iff, ssCheck_encode, pick_ones,
     decide_eq_true_eq]
 
--- Adapted from the private `guard_iff` of
+-- Adapted from `guard_iff` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem addEqRaw_eq (a b c : List Bool) :
     addEqRaw a b c = decide (decodeNat a + decodeNat b = decodeNat c) := by
@@ -909,7 +909,7 @@ private theorem addEqRaw_eq (a b c : List Bool) :
   rw [addEqRaw, he, Bool.eq_iff_iff, ssCheck_encode, decide_eq_true_eq]
   simp [pick]
 
--- Adapted from the private `canonRows` of
+-- Adapted from `canonRows` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 /-- The entries of a raw list of natural numbers are distinct: no normalized payload occurs
 twice. -/
@@ -937,27 +937,27 @@ private theorem nodupRaw_eq {C : List Bool} {Cl : List ℕ}
   · intro h a _
     have := h a; omega
 
--- Adapted from the private `polyGuard` of
+-- Adapted from `polyGuard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem polySS {x w : List Bool → List Bool} (hx : IsPolyTime x) (hw : IsPolyTime w) :
     IsPolyTime fun s => ssCheck (x s) (w s) :=
   (polyPair hx hw).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
 
--- Adapted from the private `polyGuard` of
+-- Adapted from `polyGuard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem polyCountEq {B N : List Bool → List Bool} (hB : IsPolyTime B)
     (hN : IsPolyTime N) : IsPolyTime fun s => countEqRaw (B s) (N s) := by
   have hu : IsPolyTime unframeBits := polyBlocks _ _ _
   exact polySS (polyAppend (polyND hN) ((hB.comp hu).comp (polyScan _ _ _))) (hB.comp hu)
 
--- Adapted from the private `polyGuard` of
+-- Adapted from `polyGuard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) : IsPolyTime fun s => addEqRaw (a s) (b s) (c s) :=
   polySS (polyAppend (polyND hc) (polyAppend (polyND ha) (polyND hb)))
     (Cslib.Complexity.isPolyTime_const [true, true])
 
--- Adapted from the private `polyCount` of
+-- Adapted from `polyCount` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem polyNodup {C : List Bool → List Bool} (hC : IsPolyTime C) :
     IsPolyTime fun s => nodupRaw (C s) :=
