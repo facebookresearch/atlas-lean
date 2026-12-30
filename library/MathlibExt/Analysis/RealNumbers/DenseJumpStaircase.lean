@@ -12,6 +12,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Perfect
 
 /-!
 # A staircase with jumps on a dense set
@@ -143,17 +144,6 @@ theorem strictMono_centeredJumpSum_and_gaps {ι : Type*} {t w : ι → ℝ} (ht 
   · linarith [hm.monotone h, hw i]
   · linarith [show w i ≤ F z - F (t i) from hj i h le_rfl h.le, hw i]
 
-private theorem accPt_unitInterval {x : ℝ} (hx : x ∈ Icc 0 1) : AccPt x (𝓟 (Icc 0 1)) := by
-  apply accPt_iff_nhds.mpr
-  intro U hU
-  rcases lt_or_eq_of_le hx.2 with h | rfl
-  · have hcl : x ∈ closure (Ioo x 1) := by rw [closure_Ioo h.ne]; exact left_mem_Icc.mpr h.le
-    obtain ⟨y, hyU, hxy, hy⟩ := mem_closure_iff_nhds.mp hcl U hU
-    exact ⟨y, ⟨hyU, hx.1.trans hxy.le, hy.le⟩, hxy.ne'⟩
-  · have hcl : (1 : ℝ) ∈ closure (Ioo 0 1) := by rw [closure_Ioo (by norm_num)]; norm_num
-    obtain ⟨y, hyU, hy₀, hy₁⟩ := mem_closure_iff_nhds.mp hcl U hU
-    exact ⟨y, ⟨hyU, hy₀.le, hy₁.le⟩, hy₁.ne⟩
-
 /-- **An increasing function with rational discontinuities and gaps in its image.**
 There exists a nondecreasing real function on $[0,1]$ that is discontinuous relative to $[0,1]$
 at every rational point of the interval, including $0$ and $1$. Its image contains no open
@@ -176,7 +166,7 @@ theorem exists_monotoneOn_rational_jumps_and_gaps :
   refine ⟨_, hm.monotone.monotoneOn _, ?_,
     fun a b hab h ↦ hgap a b hab (h.trans (image_subset_range _ _))⟩
   intro q hq hc
-  exact (continuousWithinAt_centeredJumpSum_iff hw hs (accPt_unitInterval hq)).mp hc
-    (mem_range_self q)
+  exact (continuousWithinAt_centeredJumpSum_iff hw hs (isPreconnected_Icc.preperfect_of_nontrivial
+    ⟨0, by simp, 1, by simp, zero_ne_one⟩ _ hq)).mp hc (mem_range_self q)
 
 end Real

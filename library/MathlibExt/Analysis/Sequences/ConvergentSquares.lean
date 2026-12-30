@@ -47,13 +47,6 @@ theorem tendsto_signed_roots_iff_eventual_sign {x : ℕ → ℝ} {c : ℝ} (hc :
   · exact (abs_tendsto_of_sq_tendsto hx).congr' (hp.mono fun _ h ↦ abs_of_pos h)
   · exact (abs_tendsto_of_sq_tendsto hx).neg.congr' (hn.mono fun _ h ↦ by simp [abs_of_neg h])
 
-private lemma indices_of_frequently {p : ℕ → Prop} (hp : ∃ᶠ n in atTop, p n) :
-    ∃ i : ℕ → ℕ, StrictMono i ∧ ∀ n, p (i n) := by
-  apply Nat.exists_strictMono_subsequence
-  intro N
-  obtain ⟨m, hm, h⟩ := frequently_atTop.mp hp (N + 1)
-  exact ⟨m, hm, h⟩
-
 /-- **Two subsequential roots in the nonconvergent case.** Let $(x_n)_{n\ge0}$ be a real
 sequence with $x_n^2\to c$ for a real $c>0$. It has no real limit if and only if there are
 strictly increasing index maps $i,j:\mathbb N\to\mathbb N$ such that $x_{i(k)}\to\sqrt c$
@@ -73,8 +66,8 @@ theorem not_convergent_iff_subsequences_to_both_roots {x : ℕ → ℝ} {c : ℝ
     obtain ⟨pos, neg⟩ := tendsto_signed_roots_iff_eventual_sign hc hx
     have hpos : ¬ ∀ᶠ n in atTop, 0 < x n := fun hp ↦ h ⟨_, pos.mpr hp⟩
     have hneg : ¬ ∀ᶠ n in atTop, x n < 0 := fun hn ↦ h ⟨_, neg.mpr hn⟩
-    obtain ⟨i, hi, hzi⟩ := indices_of_frequently (not_eventually.mp hneg)
-    obtain ⟨j, hj, hzj⟩ := indices_of_frequently (not_eventually.mp hpos)
+    obtain ⟨i, hi, hzi⟩ := extraction_of_frequently_atTop (not_eventually.mp hneg)
+    obtain ⟨j, hj, hzj⟩ := extraction_of_frequently_atTop (not_eventually.mp hpos)
     refine ⟨⟨i, hi, ((abs_tendsto_of_sq_tendsto hx).comp hi.tendsto_atTop).congr'
         (.of_forall fun k ↦ abs_of_nonneg (le_of_not_gt (hzi k)))⟩,
       ⟨j, hj, ((abs_tendsto_of_sq_tendsto hx).neg.comp hj.tendsto_atTop).congr'
