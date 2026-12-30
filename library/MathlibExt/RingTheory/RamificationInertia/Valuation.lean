@@ -47,58 +47,6 @@ theorem emultiplicity_maximalIdeal_span_eq_addVal
 
 end IsDiscreteValuationRing
 
-namespace Ideal.IsDedekindDomain
-
-/-- Multiplicity of `q` in a mapped prime ideal scales by the ramification
-index. Port of the old generic prime-case proof to the current unprimed
-`ramificationIdx` API. -/
-private theorem emultiplicity_map_eq_ramificationIdx_mul_of_prime
-    {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
-    [IsDedekindDomain A] [IsDedekindDomain B] [FaithfulSMul A B]
-    {p I : Ideal A} {q : Ideal B}
-    (hp : Irreducible p) (hI : Prime I) (hq : Irreducible q)
-    [q.LiesOver p] :
-    emultiplicity q (I.map (algebraMap A B)) =
-      (q.ramificationIdx A : ℕ∞) * emultiplicity p I := by
-  have hI0 : I.map (algebraMap A B) ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot hI.ne_zero
-  by_cases hpI : p = I
-  · subst hpI
-    simp [(FiniteMultiplicity.of_prime_left hp.prime hp.ne_zero).emultiplicity_self,
-      ramificationIdx_eq_normalizedFactors_count p q hI0,
-      UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors hq hI0]
-  · rw [emultiplicity_eq_zero_of_irreducible_ne hp hI.irreducible hpI, mul_zero]
-    exact emultiplicity_map_eq_zero_of_ne hp hI hpI
-
-/-- Multiplicity of `w` in a mapped arbitrary ideal scales by the ramification
-index. Port of the old generic-ideal induction to the current unprimed
-`ramificationIdx` API. Named `..._general` because the unprimed
-`emultiplicity_map_eq_ramificationIdx_mul` name is taken by the deprecated
-alias of the old primed statement. -/
-private theorem emultiplicity_map_eq_ramificationIdx_mul_general
-    {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
-    [IsDedekindDomain A] [IsDedekindDomain B] [FaithfulSMul A B]
-    {v : Ideal A} {w : Ideal B} {I : Ideal A}
-    (hI : I ≠ ⊥) (hv : Irreducible v) (hw : Irreducible w)
-    [w.LiesOver v] :
-    emultiplicity w (I.map (algebraMap A B)) =
-      (w.ramificationIdx A : ℕ∞) * emultiplicity v I := by
-  induction I using UniqueFactorizationMonoid.induction_on_prime with
-  | h₁ => aesop
-  | h₂ J hJ =>
-      obtain rfl : J = ⊤ := by simpa using hJ
-      simp_rw [Ideal.map_top,
-        UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors hw
-          top_ne_bot,
-        UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors hv hI,
-        ← Ideal.one_eq_top, UniqueFactorizationMonoid.normalizedFactors_one]
-      simp
-  | h₃ J r hJ hr ih =>
-      rw [Ideal.map_mul, emultiplicity_mul hw.prime, emultiplicity_mul hv.prime,
-        ih hJ, mul_add,
-        emultiplicity_map_eq_ramificationIdx_mul_of_prime hv hr hw]
-
-end Ideal.IsDedekindDomain
-
 /-- **Additive valuations scale by the ramification index.** Let $A$ and $B$ be discrete
 valuation rings, and let $B$ be an $A$-algebra that is torsion-free as an $A$-module and whose
 structure map $\varphi \colon A \to B$ is a local homomorphism. Let $v_A$ and $v_B$ be the
@@ -143,8 +91,9 @@ theorem IsDiscreteValuationRing.addVal_algebraMap_eq_ramificationIdx_mul
     rw [← IsDiscreteValuationRing.emultiplicity_maximalIdeal_span_eq_addVal,
       ← IsDiscreteValuationRing.emultiplicity_maximalIdeal_span_eq_addVal,
       ← Set.image_singleton, ← Ideal.map_span]
-    exact Ideal.IsDedekindDomain.emultiplicity_map_eq_ramificationIdx_mul_general
-      hspan hp_irr hw_irr
+    rw [← Ideal.ramificationIdx'_eq_ramificationIdx' p q hp_map]
+    exact Ideal.IsDedekindDomain.emultiplicity_map_eq_ramificationIdx'_mul
+      hspan hp_irr hw_irr hq_bot
 
 /-- **Natural numbers that are units in a local ring.** Let $R$ be a commutative local ring and
 let $p$ be the characteristic of its residue field. For every natural number $n$, the image of
