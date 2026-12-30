@@ -14,10 +14,6 @@ For every such machine $T$, injectivity of $T$ on configurations is equivalent t
 - [Centering the tape preserves and reflects injectivity and surjectivity](centering-preserves-injectivity-and-surjectivity.md)
 - [Injectivity and reversibility for moving-tape machines](moving-tape-injectivity-criterion.md)
 
-## Expansion
-
-Separate the two directions of transfer between moving heads and moving tapes from the criterion on the moving-tape space. In particular, cover the one-symbol alphabet without using an isomorphism between the two monoids.
-
 ## Sources
 
 - [S. Barbieri, J. Kari and V. Salo, *The group of reversible Turing machines: subgroups, generators, and computability*, Forum of Mathematics, Sigma 13 (2025), e176](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/211ADC1F9478BC66C81233336975AC7F/S2050509425101187a.pdf): Remark 2.21, p. 14, using Proposition 2.14, p. 12, and Theorem 2.19, p. 14; Definition 2.1, p. 6.
