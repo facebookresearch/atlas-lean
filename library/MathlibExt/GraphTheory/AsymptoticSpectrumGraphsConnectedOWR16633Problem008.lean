@@ -197,11 +197,16 @@ private structure Spectral (f : RelGraph → ℝ) : Prop where
   mul : ∀ X Y, f (X.prod Y) = f X * f Y
   one : f (RelGraph.discrete 1) = 1
 
+private lemma iso_eq_of_mono {F : RelGraph → ℝ}
+    (hm : ∀ {X Y : RelGraph} (h : X.V → Y.V),
+      (∀ x y, Y.rel (h x) (h y) → X.rel x y) → F X ≤ F Y)
+    {X Y : RelGraph} (e : X.V ≃ Y.V) (he : RelGraph.IsIso e) : F X = F Y := by
+  apply le_antisymm (hm e fun x y => (he x y).mp)
+  exact hm e.symm fun x y h => by simpa using (he (e.symm x) (e.symm y)).mpr h
+
 private lemma le_of_iso {f : RelGraph → ℝ} {X Y : RelGraph} (hf : Spectral f)
-    (e : X.V ≃ Y.V) (he : RelGraph.IsIso e) : f X = f Y := by
-  apply le_antisymm (hf.mono ⟨e, fun x y => (he x y).mp⟩)
-  refine hf.mono ⟨e.symm, fun x y h => ?_⟩
-  simpa using (he (e.symm x) (e.symm y)).mpr h
+    (e : X.V ≃ Y.V) (he : RelGraph.IsIso e) : f X = f Y :=
+  iso_eq_of_mono (fun h hh => hf.mono ⟨h, hh⟩) e he
 
 private noncomputable def liftPoint (f : FinGraph → ℝ) (X : RelGraph) : ℝ := f X.encode
 
@@ -217,11 +222,8 @@ private lemma lift_mono {f : FinGraph → ℝ} (hf : f ∈ asymptoticSpectrum) {
 
 private lemma lift_iso {f : FinGraph → ℝ} (hf : f ∈ asymptoticSpectrum) {X Y : RelGraph}
     (e : X.V ≃ Y.V) (he : RelGraph.IsIso e) :
-    liftPoint f X = liftPoint f Y := by
-  apply le_antisymm (lift_mono hf e (fun x y => (he x y).mp))
-  apply lift_mono hf e.symm
-  intro x y hh
-  simpa using (he (e.symm x) (e.symm y)).mpr hh
+    liftPoint f X = liftPoint f Y :=
+  iso_eq_of_mono (fun h hh => lift_mono hf h hh) e he
 
 private lemma lift_ofFin {f : FinGraph → ℝ} (hf : f ∈ asymptoticSpectrum) (G : FinGraph) :
     liftPoint f (RelGraph.ofFin G) = f G := by
@@ -456,71 +458,44 @@ private lemma packing_one : fractionalCover (RelGraph.discrete 1) = 1 := by
     exact h
   · simpa using packing_le X hw
 
-private lemma restrict_sum_eval {X Y : RelGraph} (w : (X.sum Y).V → ℝ) :
-    (∑ z, w z) = (∑ x, w (.inl x)) + ∑ y, w (.inr y) :=
-  Fintype.sum_sum_type w
+/-- For finite graphs with reflexive symmetric relations, a feasible packing on the target
+pulls back to a feasible packing along any injective relation-preserving vertex map. -/
+private lemma packing_comap {X Y : RelGraph} {w : Y.V → ℝ} (hw : w ∈ packing Y)
+    (e : X.V ↪ Y.V) (he : ∀ x y, X.rel x y → Y.rel (e x) (e y)) : w ∘ e ∈ packing X := by
+  refine ⟨fun _ => hw.1 _, fun C hC => ?_⟩
+  have h := hw.2 (C.map e) (by
+    simp only [Finset.forall_mem_map]
+    exact fun x hx y hy => he x y (hC x hx y hy))
+  rw [Finset.sum_map] at h
+  exact h
 
 private lemma packing_add (X Y : RelGraph) :
     fractionalCover (X.sum Y) = fractionalCover X + fractionalCover Y := by
   classical
   let Z := X.sum Y
-  let w := fracWeight Z
-  have hw := fracWeight_valid Z
-  have hleft : (w ∘ Sum.inl) ∈ packing X := by
-    refine ⟨fun _ => hw.1 _, fun C hC => ?_⟩
-    have h := hw.2 (C.map Function.Embedding.inl) (by
-      intro u hu v hv
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hu
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hv
-      exact hC x hx y hy)
-    rw [Finset.sum_map] at h
-    exact h
-  have hright : (w ∘ Sum.inr) ∈ packing Y := by
-    refine ⟨fun _ => hw.1 _, fun C hC => ?_⟩
-    have h := hw.2 (C.map Function.Embedding.inr) (by
-      intro u hu v hv
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hu
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hv
-      exact hC x hx y hy)
-    rw [Finset.sum_map] at h
-    exact h
   apply le_antisymm
-  · rw [fractionalCover, restrict_sum_eval]
-    exact add_le_add (packing_le X hleft) (packing_le Y hright)
-  · let a := fracWeight X
-    let b := fracWeight Y
-    let z : Z.V → ℝ := Sum.elim a b
+  · have hw := fracWeight_valid Z
+    rw [fractionalCover, Fintype.sum_sum_type]
+    exact add_le_add
+      (packing_le X (packing_comap hw .inl fun _ _ h => h))
+      (packing_le Y (packing_comap hw .inr fun _ _ h => h))
+  · let z : Z.V → ℝ := Sum.elim (fracWeight X) (fracWeight Y)
     have hz : z ∈ packing Z := by
       refine ⟨fun x => by cases x <;> first
         | exact (fracWeight_valid X).1 _
         | exact (fracWeight_valid Y).1 _, fun C hC => ?_⟩
-      by_cases h : ∃ x : X.V, Sum.inl x ∈ C
-      · let D := Finset.univ.filter (fun x : X.V => Sum.inl x ∈ C)
-        have hd : D.map Function.Embedding.inl = C := by
-          ext x
-          cases x with
-          | inl x => simp [D]
-          | inr y =>
-            have hn : Sum.inr y ∉ C := by
-              obtain ⟨x,hx⟩ := h
-              exact fun hy => hC _ hx _ hy
-            simp [D, hn]
-        rw [← hd, Finset.sum_map]
-        exact (fracWeight_valid X).2 D
-          (fun x hx y hy => hC _ (Finset.mem_filter.mp hx).2 _ (Finset.mem_filter.mp hy).2)
-      · let D := Finset.univ.filter (fun y : Y.V => Sum.inr y ∈ C)
-        have hd : D.map Function.Embedding.inr = C := by
-          ext x
-          cases x with
-          | inl x =>
-            have hn : Sum.inl x ∉ C := fun hx => h ⟨x,hx⟩
-            simp [D, hn]
-          | inr y => simp [D]
-        rw [← hd, Finset.sum_map]
-        exact (fracWeight_valid Y).2 D
-          (fun x hx y hy => hC _ (Finset.mem_filter.mp hx).2 _ (Finset.mem_filter.mp hy).2)
+      rw [← Finset.toLeft_disjSum_toRight (u := C), Finset.sum_disjSum]
+      rcases C.toLeft.eq_empty_or_nonempty with h | ⟨x, hx⟩
+      · rw [h, Finset.sum_empty, zero_add]
+        exact (fracWeight_valid Y).2 _ fun _ hy _ hz =>
+          hC _ (Finset.mem_toRight.mp hy) _ (Finset.mem_toRight.mp hz)
+      · have hr : C.toRight = ∅ := Finset.eq_empty_of_forall_notMem fun _ hy =>
+          hC _ (Finset.mem_toLeft.mp hx) _ (Finset.mem_toRight.mp hy)
+        rw [hr, Finset.sum_empty, add_zero]
+        exact (fracWeight_valid X).2 _ fun _ hu _ hv =>
+          hC _ (Finset.mem_toLeft.mp hu) _ (Finset.mem_toLeft.mp hv)
     have h := packing_le Z hz
-    rw [restrict_sum_eval (X := X) (Y := Y)] at h
+    rw [Fintype.sum_sum_type] at h
     exact h
 
 private lemma pack_prod_lower (X Y : RelGraph) :
@@ -538,17 +513,12 @@ private lemma pack_prod_lower (X Y : RelGraph) :
     let D := C.image Prod.fst
     let E := C.image Prod.snd
     have hD : ∀ x ∈ D, ∀ y ∈ D, X.rel x y := by
-      intro x hx y hy
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hy
-      exact (hC p hp q hq).1
+      simp only [D, Finset.forall_mem_image]
+      exact fun p hp q hq => (hC p hp q hq).1
     have hE : ∀ x ∈ E, ∀ y ∈ E, Y.rel x y := by
-      intro x hx y hy
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hy
-      exact (hC p hp q hq).2
-    have hs : C ⊆ D ×ˢ E := fun p hp => Finset.mem_product.mpr
-      ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+      simp only [E, Finset.forall_mem_image]
+      exact fun p hp q hq => (hC p hp q hq).2
+    have hs : C ⊆ D ×ˢ E := Finset.subset_product
     calc
       ∑ p ∈ C, z p ≤ ∑ p ∈ D ×ˢ E, z p :=
         Finset.sum_le_sum_of_subset_of_nonneg hs fun p _ _ => hn p
@@ -880,32 +850,16 @@ private lemma exists_large_fiber {X : RelGraph} (v : X.V) {P : Type} [Fintype P]
     [DecidableEq P] (p : X.V → P) :
     ∃ x : X.V, Fintype.card X.V ≤ Fintype.card P *
       @Fintype.card (vertexFiber p (p x)) (fiberFintype p (p x)) := by
-  let C (i : P) := @Fintype.card (vertexFiber p i) (fiberFintype p i)
-  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ C
-    ⟨p v, Finset.mem_univ _⟩
-  have he : Fintype.card X.V = ∑ j, C j := by
-    let instLocalAuto3 : ∀ j : P, Fintype (vertexFiber p j) := fiberFintype p
-    rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv p), Fintype.card_sigma]
-    apply Finset.sum_congr rfl
-    intro j _
-    exact Fintype.card_congr (Equiv.refl (vertexFiber p j))
-  have h : Fintype.card X.V ≤ Fintype.card P * C i := by
-    rw [he]
-    calc
-      _ ≤ ∑ _ : P, C i := Finset.sum_le_sum hi
-      _ = _ := by simp
-  have hc : 0 < C i := by
-    by_contra! hn
-    have hz : C i = 0 := Nat.eq_zero_of_le_zero hn
-    have hp : 0 < Fintype.card X.V := Fintype.card_pos_iff.mpr ⟨v⟩
-    rw [hz, mul_zero] at h
-    omega
-  have hne : Nonempty (vertexFiber p i) := @Fintype.card_pos_iff _ (fiberFintype p i) |>.mp hc
-  obtain ⟨⟨x,hx⟩⟩ := hne
+  let size (i : P) := (Finset.univ.filter fun x => p x = i).card
+  obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image (Finset.univ.image p) size
+    ⟨p v, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
+  obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hi
   refine ⟨x, ?_⟩
-  change p x = i at hx
-  change Fintype.card X.V ≤ Fintype.card P * C (p x)
-  rwa [hx]
+  have h := Finset.card_le_mul_card_image (f := p) Finset.univ (size (p x)) hmax
+  rw [Finset.card_univ, mul_comm] at h
+  change _ ≤ _ * Fintype.card {y : X.V // p y = p x}
+  rw [Fintype.card_subtype]
+  exact h.trans (Nat.mul_le_mul_right _ (Finset.card_le_univ _))
 
 private lemma eval_cover_fiber {X : RelGraph} (v : X.V) {P : Type} [Fintype P]
     [DecidableEq P] (p : X.V → P)
@@ -1173,6 +1127,30 @@ private lemma interpolation_mono {f g : RelGraph → ℝ} (hf : Spectral f) (hg 
         (sliceMax_le_interp_pow hf hg ht Y (h x) hn))
   · simpa [interpolation, hx] using interpolation_nonneg f g t Y
 
+open scoped Classical in
+/-- Let $f$ be a spectral parameter on finite graphs with reflexive symmetric relations.
+For a vertex map to a finite type with each fiber finitely enumerated, if $f$ is at most $b$
+on the subgraph induced by each nonempty fiber, then its value on the whole graph is at most
+$b$ times the number of nonempty fibers. -/
+private lemma fiber_cover_eval {f : RelGraph → ℝ} (hf : Spectral f) (X : RelGraph)
+    {P : Type} [instP : Fintype P] (p : X.V → P) [instFiber : ∀ i, Fintype (vertexFiber p i)]
+    {b : ℝ} (h : ∀ i, vertexFiber p i → f (X.sub (vertexFiber p i)) ≤ b) :
+    f X ≤ Fintype.card {i // Nonempty (vertexFiber p i)} * b := by
+  let J := {i // Nonempty (vertexFiber p i)}
+  let G (i : J) := X.sub (vertexFiber p i.1)
+  let lift (x : X.V) : (RelGraph.sigma G).V :=
+    let v : vertexFiber p (p x) := ⟨x, rfl⟩
+    ⟨⟨p x, ⟨v⟩⟩, v⟩
+  have project : ∀ a c : (RelGraph.sigma G).V, (RelGraph.sigma G).rel a c → X.rel a.2.1 c.2.1 := by
+    rintro ⟨i, a⟩ ⟨j, c⟩ ⟨he, hr⟩
+    dsimp at he
+    subst j
+    exact hr
+  calc
+    _ ≤ ∑ i, f (G i) := cover_eval hf G lift fun x y => project (lift x) (lift y)
+    _ ≤ ∑ _ : J, b := Finset.sum_le_sum fun i _ => h i.1 i.2.some
+    _ = _ := by simp [J]
+
 private lemma eval_le_max_profile {f : RelGraph → ℝ} (hf : Spectral f) (X : RelGraph)
     (x : X.V) (n : ℕ) :
     ∃ w : Fin n → X.V, f X ^ n ≤ ((n + 1 : ℕ) : ℝ) ^
@@ -1180,37 +1158,20 @@ private lemma eval_le_max_profile {f : RelGraph → ℝ} (hf : Spectral f) (X : 
   classical
   let V := X.power (Fin n)
   let K := X.V → Fin (n + 1)
-  let S (q : K) : Set V.V := {w | profile w = q}
-  let G (q : K) := V.sub (S q)
   obtain ⟨w, _, hw⟩ := Finset.exists_max_image
     (Finset.univ : Finset (Fin n → X.V)) (fun w => f (wordClass X w))
     (Finset.univ_nonempty_iff.mpr ⟨fun _ => x⟩)
-  have hcover : f V ≤ ∑ q : K, f (G q) := by
-    apply cover_eval hf G (fun w => ⟨profile w, ⟨w, rfl⟩⟩)
-    rintro a b ⟨h, hr⟩
-    have hcast {i j : K} (he : i = j) (u : S i) :
-        (Eq.rec (motive := fun j _ => S j) u he).1 = u.1 := by
-      cases he
-      rfl
-    change V.rel (Eq.rec (motive := fun j _ => S j) ⟨a, rfl⟩ h).1 b at hr
-    rw [hcast] at hr
-    exact hr
   refine ⟨w, ?_⟩
-  calc
-    _ = f V := (power_eval hf X n).symm
-    _ ≤ _ := hcover
-    _ ≤ ∑ _ : K, f (wordClass X w) := by
-      apply Finset.sum_le_sum
-      intro q _
-      by_cases h : Nonempty (G q).V
-      · obtain ⟨⟨z, hz⟩⟩ := h
-        apply le_trans _ (hw z (Finset.mem_univ _))
-        exact hf.mono ⟨fun a => ⟨a.1, profile_eq_iff.mp (a.2.trans hz.symm)⟩,
-          fun _ _ hr => hr⟩
-      · let instEmpty1 : IsEmpty (G q).V := not_nonempty_iff.mp h
-        rw [empty_eval hf]
-        exact nonneg_eval hf _
-    _ = _ := by simp [K]
+  rw [← power_eval hf]
+  refine (fiber_cover_eval hf V profile (instFiber := fiberFintype (X := V) profile)
+    (b := f (wordClass X w)) ?_).trans ?_
+  · rintro q ⟨z, hz⟩
+    apply le_trans _ (hw z (Finset.mem_univ _))
+    exact hf.mono ⟨fun a => ⟨a.1, profile_eq_iff.mp (a.2.trans hz.symm)⟩, fun _ _ hr => hr⟩
+  · apply mul_le_mul_of_nonneg_right _ (nonneg_eval hf _)
+    have hK : (Fintype.card K : ℝ) = ((n + 1 : ℕ) : ℝ) ^ Fintype.card X.V := by simp [K]
+    rw [← hK]
+    exact Nat.cast_le.mpr (Fintype.card_subtype_le _)
 
 private lemma interp_eq_of_identical_slices {f g : RelGraph → ℝ}
     (hf : Spectral f) (hg : Spectral g) {t : ℝ} (ht : t ∈ Set.Icc 0 1) (X : RelGraph)
@@ -1494,21 +1455,6 @@ private noncomputable abbrev patternFiber {I : Type} [Fintype I]
   classical
   exact (wordClass (X.sum Y) w).sub {u | leftPattern u.1 = s}
 
-private lemma pattern_fiber_sum {f : RelGraph → ℝ} (hf : Spectral f)
-    {I : Type} [Fintype I] (X Y : RelGraph) (w : I → (X.sum Y).V) :
-    f (wordClass (X.sum Y) w) ≤ ∑ s : Finset I, f (patternFiber X Y w s) := by
-  classical
-  apply cover_eval hf (patternFiber X Y w)
-    (fun u : (wordClass (X.sum Y) w).V => ⟨leftPattern u.1, ⟨u, rfl⟩⟩)
-  rintro a b ⟨h, hr⟩
-  let A := wordClass (X.sum Y) w
-  let P (s : Finset I) := (patternFiber X Y w s).V
-  have hcast {s t : Finset I} (he : s = t) (z : P s) :
-      (Eq.rec (motive := fun q _ => P q) z he).1 = z.1 := by cases he; rfl
-  change A.rel (Eq.rec (motive := fun q _ => P q) ⟨a, rfl⟩ h).1 b at hr
-  rw [hcast] at hr
-  exact hr
-
 private lemma pattern_fiber_le {f : RelGraph → ℝ} (hf : Spectral f)
     {I : Type} [Fintype I] [DecidableEq I] (X Y : RelGraph)
     (w : I → (X.sum Y).V) (s : Finset I) (v : (patternFiber X Y w s).V) :
@@ -1591,22 +1537,9 @@ private lemma interpolation_add_upper {f g : RelGraph → ℝ} (hf : Spectral f)
     have hJ : Nonempty J := ⟨⟨p, ⟨⟨wordClass_point w, rfl⟩⟩⟩⟩
     have hk : (0 : ℝ) < k := by exact_mod_cast Fintype.card_pos_iff.mpr hJ
     have hfib (f : RelGraph → ℝ) (hf : Spectral f) :
-        f (wordClass Z w) ≤ k * (f L * f R) := by
-      refine (pattern_fiber_sum hf X Y w).trans ?_
-      calc
-        _ ≤ ∑ s : Finset (Fin n), if Nonempty (patternFiber X Y w s).V then
-            f L * f R else 0 := by
-          apply Finset.sum_le_sum
-          intro s _
-          split
-          · rename_i h
-            exact pattern_fiber_le hf X Y w s h.some
-          · rename_i h
-            let instLocalAuto6 : IsEmpty (patternFiber X Y w s).V := not_nonempty_iff.mp h
-            exact (empty_eval hf _).le
-        _ = _ := by
-          rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-          rw [← Fintype.card_subtype]
+        f (wordClass Z w) ≤ k * (f L * f R) :=
+      fiber_cover_eval hf (wordClass Z w) (fun u => leftPattern u.1)
+        (instFiber := fun s => (patternFiber X Y w s).finite) (pattern_fiber_le hf X Y w)
     have hsCard (s : J) : s.1.card = p.card := by
       let u : (patternFiber X Y w s).V := s.2.some
       obtain ⟨e, he⟩ := equiv_of_histogram u.1.2
@@ -1650,13 +1583,6 @@ private lemma interpolation_add_upper {f g : RelGraph → ℝ} (hf : Spectral f)
     · contradiction
     · exact add_nonneg (interpolation_nonneg f g t X) (interpolation_nonneg f g t Y)
 
-private lemma iso_eq_of_mono {F : RelGraph → ℝ}
-    (hm : ∀ {X Y : RelGraph} (h : X.V → Y.V),
-      (∀ x y, Y.rel (h x) (h y) → X.rel x y) → F X ≤ F Y)
-    {X Y : RelGraph} (e : X.V ≃ Y.V) (he : RelGraph.IsIso e) : F X = F Y := by
-  apply le_antisymm (hm e fun x y => (he x y).mp)
-  exact hm e.symm fun x y h => by simpa using (he (e.symm x) (e.symm y)).mpr h
-
 set_option maxHeartbeats 350000 in
 -- The word map uses two finite coordinate types that depend on the chosen summand pattern.
 private lemma union_power_comparison {F : RelGraph → ℝ}
@@ -1696,22 +1622,11 @@ private lemma union_power_comparison {F : RelGraph → ℝ}
       have hij : i = j := (Fintype.equivFin (A k)).symm.injective (Subtype.ext hp)
       subst j
       refine ⟨rfl, ⟨fun l => ?_, fun l => ?_⟩⟩
-      · let q := (e i).symm l
-        have hh := hr q.1
-        change (X.sum Y).rel (joinParts (s i).1 (a ∘ e i) (b ∘ d i) q.1)
-          (joinParts (s i).1 (c ∘ e i) (d' ∘ d i) q.1) at hh
-        have hq : q.1 ∈ (s i).1 := q.2
-        simp only [joinParts, dite_eq_left hq, Function.comp_apply] at hh
-        change X.rel (a ((e i) ((e i).symm l))) (c ((e i) ((e i).symm l))) at hh
-        rwa [Equiv.apply_symm_apply] at hh
-      · let q := (d i).symm l
-        have hh := hr q.1
-        change (X.sum Y).rel (joinParts (s i).1 (a ∘ e i) (b ∘ d i) q.1)
-          (joinParts (s i).1 (c ∘ e i) (d' ∘ d i) q.1) at hh
-        have hq : q.1 ∉ (s i).1 := Finset.mem_compl.mp q.2
-        simp only [joinParts, dite_eq_right hq, Function.comp_apply] at hh
-        change Y.rel (b ((d i) ((d i).symm l))) (d' ((d i) ((d i).symm l))) at hh
-        rwa [Equiv.apply_symm_apply] at hh
+      · obtain ⟨q, rfl⟩ := (e i).surjective l
+        simpa only [map, joinParts, dite_eq_left q.2, Function.comp_apply] using hr q.1
+      · obtain ⟨q, rfl⟩ := (d i).surjective l
+        simpa only [map, joinParts, dite_eq_right (Finset.mem_compl.mp q.2), Function.comp_apply]
+          using hr q.1
     have H := hmono (X := G) (Y := (X.sum Y).power (Fin n)) map hrel
     dsimp only [G] at H
     rw [hmul, hdisc, hmul, hPow, hPow, hPow] at H
