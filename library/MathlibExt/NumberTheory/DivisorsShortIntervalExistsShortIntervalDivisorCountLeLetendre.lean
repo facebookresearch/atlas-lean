@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.NumberTheory.DivisorsShortInterval
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import MathlibExt.Algebra.BigOperators.PrefixSumReordering
 import MathlibExt.NumberTheory.CohenLcmGcd
@@ -108,34 +110,16 @@ private theorem card_window_cohen {a : ℕ} (ha : 2 ≤ a) {x ε : ℝ} (hx : 0 
   -- Compare exponents of `a`.
   set P := ∑ i : Fin k, #(Ioi i) with hP
   have hrpow : (a : ℝ) ^ (x * t * k) ≤ (a : ℝ) ^ ((m : ℝ) + (x ^ 2 - ε) * P) := by
-    have h1 : (((a : ℝ) ^ x) ^ t) ^ k = (a : ℝ) ^ (x * t * k) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul ha0.le,
-        ← Real.rpow_mul ha0.le]
-    have h2 : (a : ℝ) ^ m * ((a : ℝ) ^ (x ^ 2 - ε)) ^ P =
-        (a : ℝ) ^ ((m : ℝ) + (x ^ 2 - ε) * P) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul ha0.le,
-        ← Real.rpow_add ha0]
-    rw [← h1, ← h2]
-    exact hmain
+    simpa only [Real.rpow_add ha0, Real.rpow_natCast, Real.rpow_mul_natCast ha0.le] using hmain
   have hexp := (Real.rpow_le_rpow_left_iff ha1).mp hrpow
   have h2mR : 2 * (m : ℝ) = (t : ℝ) * ((t : ℝ) + 1) := by exact_mod_cast h2m
   have h2P : 2 * (P : ℝ) = (k : ℝ) * ((k : ℝ) - 1) := by
-    -- Twice the number of pairs `i < j` in `Fin k` is `k (k - 1)`.
-    have h : 2 * ∑ i : Fin k, #(Ioi i) = k * (k - 1) := by
-      simp only [Fin.card_Ioi]
+    -- Count the pairs `i < j` in `Fin k` before casting to avoid truncated subtraction.
+    have hpairs : P = k.choose 2 := by
+      simp only [hP, Fin.card_Ioi]
       rw [Fin.sum_univ_eq_sum_range (fun i => k - 1 - i) k, sum_range_reflect (fun i => i) k,
-        mul_comm, sum_range_id_mul_two]
-    rw [← hP] at h
-    rcases Nat.eq_zero_or_pos k with h0 | hpos
-    · rw [h0] at h ⊢
-      simp only [Nat.cast_zero, zero_mul]
-      have : P = 0 := by omega
-      simp [this]
-    · have hsub : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-      have h' := congrArg (fun z : ℕ => (z : ℝ)) h
-      simp only [Nat.cast_mul, Nat.cast_ofNat, hsub] at h'
-      exact h'
+        sum_range_id, Nat.choose_two_right]
+    rw [hpairs, Nat.cast_choose_two, mul_div_cancel₀ _ two_ne_zero]
   have hxk : 0 ≤ x * (k : ℝ) := mul_nonneg hx (Nat.cast_nonneg _)
   have htle : x * (k : ℝ) ≤ (t : ℝ) := Nat.le_ceil _
   have htlt : (t : ℝ) < x * (k : ℝ) + 1 := Nat.ceil_lt_add_one hxk
@@ -149,6 +133,12 @@ private theorem card_window_cohen {a : ℕ} (ha : 2 ≤ a) {x ε : ℝ} (hx : 0 
     linear_combination 2 * hexp + h2mR + (x ^ 2 - ε) * h2P
   linarith
 
+/-- For any real `X` and `Y`, at most one divisor of `1` lies in `[X, X + Y]`. -/
+private theorem shortIntervalDivisorCount_one_le_one (X Y : ℝ) :
+    (shortIntervalDivisorCount 1 X Y : ℝ) ≤ 1 :=
+  Nat.cast_le_one.mpr ((shortIntervalDivisorCount_le_card_divisors 1 X Y).trans
+    (Nat.card_divisors_le_self 1))
+
 /-- **Sharper count for a short window.** For `a ≥ 1`, `0 ≤ x ≤ 1` and `ε > 0`, the number of
 divisors of `a` in `[a ^ x, a ^ x + a ^ (x ^ 2 - ε)]` is at most `1 + x (1 - x) / ε + √(2 / ε)`. -/
 private theorem shortIntervalDivisorCount_window_le {a : ℕ} (ha : 1 ≤ a) {x ε : ℝ}
@@ -158,12 +148,8 @@ private theorem shortIntervalDivisorCount_window_le {a : ℕ} (ha : 1 ≤ a) {x 
   have hc : 0 ≤ x * (1 - x) := mul_nonneg hx0 (sub_nonneg.mpr hx1)
   have hcε : 0 ≤ x * (1 - x) / ε := div_nonneg hc hε.le
   have hs0 : 0 ≤ Real.sqrt (2 / ε) := Real.sqrt_nonneg _
-  rcases (show a = 1 ∨ 2 ≤ a by omega) with ha1 | ha2
-  · have h1 : shortIntervalDivisorCount a ((a : ℝ) ^ x) ((a : ℝ) ^ (x ^ 2 - ε)) ≤ 1 :=
-      (shortIntervalDivisorCount_le_card_divisors a _ _).trans (by subst ha1; simp)
-    have h1' : (shortIntervalDivisorCount a ((a : ℝ) ^ x) ((a : ℝ) ^ (x ^ 2 - ε)) : ℝ) ≤ 1 := by
-      exact_mod_cast h1
-    linarith
+  rcases ha.eq_or_lt with rfl | ha2
+  · exact (shortIntervalDivisorCount_one_le_one _ _).trans (by linarith)
   · have hineq := card_window_cohen (ε := ε) ha2 hx0
     set k := (shortIntervalDivisorCount a ((a : ℝ) ^ x) ((a : ℝ) ^ (x ^ 2 - ε)) : ℝ)
     set s := Real.sqrt (2 / ε) with hs
@@ -323,22 +309,16 @@ private theorem fine_margin {θ η δ α t : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1
 
 /-- An integer `n ≥ 2` has at least the two divisors `1` and `n`. -/
 private theorem two_le_card_divisors {n : ℕ} (hn : 2 ≤ n) : 2 ≤ n.divisors.card := by
-  have h : ({1, n} : Finset ℕ) ⊆ n.divisors := by
-    intro d hd
-    rcases mem_insert.mp hd with rfl | hd
-    · exact Nat.one_mem_divisors.mpr (by omega)
-    · rw [mem_singleton.mp hd]
-      exact Nat.mem_divisors_self n (by omega)
-  calc 2 = ({1, n} : Finset ℕ).card := (card_pair (by omega)).symm
-    _ ≤ n.divisors.card := card_le_card h
+  have hn0 : n ≠ 0 := by omega
+  exact one_lt_card.mpr ⟨1, Nat.one_mem_divisors.mpr hn0, n, Nat.mem_divisors_self n hn0,
+    (show 1 < n from hn).ne⟩
 
 /-- An integer `n ≥ 2` has a prime factor, so its largest exponent is at least `1`. -/
 private theorem one_le_sup_factorization {n : ℕ} (hn : 2 ≤ n) :
     1 ≤ n.primeFactors.sup n.factorization := by
-  have hp := Nat.minFac_prime (show n ≠ 1 by omega)
-  have hmem : n.minFac ∈ n.primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨hp, Nat.minFac_dvd n, by omega⟩
-  exact (hp.factorization_pos_of_dvd (by omega) (Nat.minFac_dvd n)).trans_le (le_sup hmem)
+  obtain ⟨p, hp⟩ := Nat.nonempty_primeFactors.mpr hn
+  have hpos : 0 < n.factorization p := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hp)
+  exact hpos.trans_le (le_sup hp)
 
 /-- Splitting along `e = gcd(d, b)`: every divisor `d` of `a b` in `[X, X + Y]` is `e (d / e)` with
 `e ∣ b` and `d / e` a divisor of `a` in `[X / e, X / e + Y / e]`. -/
@@ -360,19 +340,11 @@ private theorem shortIntervalDivisorCount_mul_le_sum {a b : ℕ} (ha : 0 < a) (h
     rw [mem_coe, mem_filter, mem_filter, Nat.mem_divisors] at hd
     obtain ⟨⟨⟨hdab, -⟩, hX, hXY⟩, hde⟩ := hd
     have hed : e ∣ d := hde ▸ Nat.gcd_dvd_left d b
-    have heb : e ∣ b := hde ▸ Nat.gcd_dvd_right d b
     have hcast : ((d / e : ℕ) : ℝ) = (d : ℝ) / e := Nat.cast_div hed he0'.ne'
     rw [mem_coe, mem_filter, Nat.mem_divisors]
     refine ⟨⟨?_, ha.ne'⟩, ?_, ?_⟩
-    · have hcop := Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_right d hb)
-      rw [hde] at hcop
-      apply hcop.dvd_of_dvd_mul_right
-      obtain ⟨c, rfl⟩ := hed
-      obtain ⟨b', rfl⟩ := heb
-      rw [Nat.mul_div_cancel_left c he0, Nat.mul_div_cancel_left b' he0]
-      refine Nat.dvd_of_mul_dvd_mul_left he0 ?_
-      rw [show e * (a * b') = a * (e * b') by ring]
-      exact hdab
+    · rw [Nat.div_dvd_iff_dvd_mul hed he0, mul_comm, ← hde]
+      exact Nat.dvd_mul_gcd_iff_dvd_mul.mpr hdab
     · rw [hcast]
       exact div_le_div_of_nonneg_right hX he0'.le
     · rw [hcast, ← add_div]
@@ -380,6 +352,14 @@ private theorem shortIntervalDivisorCount_mul_le_sum {a b : ℕ} (ha : 0 < a) (h
   · intro d hd d' hd' h
     rw [mem_coe, mem_filter] at hd hd'
     exact (Nat.div_left_inj (hd.2 ▸ Nat.gcd_dvd_left d b) (hd'.2 ▸ Nat.gcd_dvd_left d' b)).mp h
+
+/-- If finitely many naturals have product `n > 1`, their base-`n` logarithms sum to `1`. -/
+private theorem sum_logb_eq_one_of_prod_eq {ι : Type*} {s : Finset ι} {f : ι → ℕ} {n : ℕ}
+    (hn : 1 < n) (hf : ∏ i ∈ s, f i = n) : (∑ i ∈ s, Real.logb n (f i)) = 1 := by
+  have hn' : (1 : ℝ) < n := Nat.one_lt_cast.mpr hn
+  have hprod : ∏ i ∈ s, (f i : ℝ) = n := by rw [← Nat.cast_prod, hf]
+  have hne : ∏ i ∈ s, (f i : ℝ) ≠ 0 := by rw [hprod]; positivity
+  rw [← Real.logb_prod _ _ (prod_ne_zero_iff.mp hne), hprod, Real.logb_self_eq_one hn']
 
 /-- **Choice of the factor `b`.** For `n ≥ 2` and `0 ≤ α < 1` there is a divisor `b` of `n` with
 `b ≥ n ^ (1 - α)` and `τ(b) ≤ (V(n) + 1) τ(n) ^ (1 - α)`: order the prime powers of `n` by
@@ -391,37 +371,26 @@ private theorem exists_dvd_card_divisors_le {n : ℕ} (hn : 2 ≤ n) {α : ℝ} 
         (n.divisors.card : ℝ) ^ (1 - α) := by
   classical
   have hn0 : n ≠ 0 := by omega
-  have hτ1 : (1 : ℝ) < n.divisors.card := by
-    exact_mod_cast (two_le_card_divisors hn).trans_lt' one_lt_two
-  have hL : 0 < Real.log n.divisors.card := Real.log_pos hτ1
-  have hN : 0 < Real.log n := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
+  have hτ1 : 1 < n.divisors.card := two_le_card_divisors hn
+  have hN : 0 < Real.log n := Real.log_pos (Nat.one_lt_cast.mpr hn)
   set k := n.primeFactors.card with hk
   set e := n.primeFactors.orderEmbOfFin hk.symm with he
   have heP : ∀ i, e i ∈ n.primeFactors := fun i => n.primeFactors.orderEmbOfFin_mem hk.symm i
   have hprime : ∀ i, (e i).Prime := fun i => Nat.prime_of_mem_primeFactors (heP i)
   have hinj : Set.InjOn e (univ : Finset (Fin k)) := fun i _ j _ h => e.injective h
   have himg : univ.image e = n.primeFactors := image_orderEmbOfFin_univ _ hk.symm
-  let x : Fin k → ℝ := fun i =>
-    Real.log ((n.factorization (e i) : ℝ) + 1) / Real.log n.divisors.card
-  let y : Fin k → ℝ := fun i => n.factorization (e i) * Real.log (e i) / Real.log n
-  have hsx : ∑ i, x i = 1 := by
-    have h : Real.log n.divisors.card = ∑ i, Real.log ((n.factorization (e i) : ℝ) + 1) := by
-      rw [Nat.card_divisors hn0, ← himg, prod_image hinj, Nat.cast_prod, Real.log_prod]
-      · push_cast
-        rfl
-      · intro i _
-        positivity
-    simp only [x, div_eq_mul_inv, ← sum_mul, ← h]
-    exact mul_inv_cancel₀ hL.ne'
-  have hsy : ∑ i, y i = 1 := by
-    have h : Real.log n = ∑ i, n.factorization (e i) * Real.log (e i) := by
-      conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hn0]
-      rw [← himg, prod_image hinj, Nat.cast_prod, Real.log_prod]
-      · simp only [Nat.cast_pow, Real.log_pow]
-      · intro i _
-        exact_mod_cast pow_ne_zero _ (hprime i).ne_zero
-    simp only [y, div_eq_mul_inv, ← sum_mul, ← h]
-    exact mul_inv_cancel₀ hN.ne'
+  -- Normalize each prime power and its divisor count by the corresponding full product.
+  let P (i : Fin k) := e i ^ n.factorization (e i)
+  let T (i : Fin k) := n.factorization (e i) + 1
+  have hP : ∏ i, P i = n := by
+    rw [← prod_image (f := fun p => p ^ n.factorization p) hinj, himg]
+    exact (Nat.prod_primeFactors_pow_factorization hn0).symm
+  have hT : ∏ i, T i = n.divisors.card := by
+    rw [Nat.card_divisors hn0, ← himg, prod_image hinj]
+  let x (i : Fin k) := Real.logb n.divisors.card (T i)
+  let y (i : Fin k) := Real.logb n (P i)
+  have hsx : ∑ i, x i = 1 := sum_logb_eq_one_of_prod_eq hτ1 hT
+  have hsy : ∑ i, y i = 1 := sum_logb_eq_one_of_prod_eq hn hP
   obtain ⟨σ, hσ⟩ := exists_perm_prefix_sum_le x y (by rw [hsx, hsy])
   let pre : ℕ → Finset (Fin k) := fun s => univ.filter fun i : Fin k => i.val < s
   let F : ℕ → ℝ := fun s => ∑ i ∈ pre s, y (σ i)
@@ -449,28 +418,15 @@ private theorem exists_dvd_card_divisors_le {n : ℕ} (hn : 2 ≤ n) {α : ℝ} 
     omega
   have hnotmem : (⟨s', hs'k⟩ : Fin k) ∉ pre s' := by simp [pre]
   have hrinj : Function.Injective fun i => e (σ i) := e.injective.comp σ.injective
-  refine ⟨∏ i ∈ pre (s' + 1), e (σ i) ^ n.factorization (e (σ i)), ?_, ?_, ?_⟩
-  · have hn' : ∏ i, e (σ i) ^ n.factorization (e (σ i)) = n := by
-      rw [Equiv.prod_comp σ (fun i => e i ^ n.factorization (e i)),
-        ← prod_image (f := fun p => p ^ n.factorization p) hinj, himg]
-      exact (Nat.prod_primeFactors_pow_factorization hn0).symm
-    calc ∏ i ∈ pre (s' + 1), e (σ i) ^ n.factorization (e (σ i))
-        ∣ ∏ i, e (σ i) ^ n.factorization (e (σ i)) :=
+  refine ⟨∏ i ∈ pre (s' + 1), P (σ i), ?_, ?_, ?_⟩
+  · calc ∏ i ∈ pre (s' + 1), P (σ i) ∣ ∏ i, P (σ i) :=
           prod_dvd_prod_of_subset _ _ _ (subset_univ _)
-      _ = n := hn'
-  · have hb : Real.log (∏ i ∈ pre (s' + 1), e (σ i) ^ n.factorization (e (σ i)) : ℕ) =
-        Real.log n * F (s' + 1) := by
-      rw [Nat.cast_prod, Real.log_prod, mul_sum]
-      · refine sum_congr rfl fun i _ => ?_
-        simp only [y]
-        rw [Nat.cast_pow, Real.log_pow]
-        field_simp
-      · intro i _
-        exact_mod_cast pow_ne_zero _ (hprime (σ i)).ne_zero
-    rw [hb]
-    nlinarith
-  · have hτb : (∏ i ∈ pre (s' + 1), e (σ i) ^ n.factorization (e (σ i))).divisors.card =
-        ∏ i ∈ pre (s' + 1), (n.factorization (e (σ i)) + 1) := by
+      _ = n := (Equiv.prod_comp σ P).trans hP
+  · rw [← le_div_iff₀ hN, Real.log_div_log, Nat.cast_prod, Real.logb_prod]
+    · exact hs1
+    · intro i _
+      exact_mod_cast pow_ne_zero _ (hprime (σ i)).ne_zero
+  · have hτb : (∏ i ∈ pre (s' + 1), P (σ i)).divisors.card = ∏ i ∈ pre (s' + 1), T (σ i) := by
       rw [← ArithmeticFunction.sigma_zero_apply,
         ArithmeticFunction.IsMultiplicative.map_prod _ ArithmeticFunction.isMultiplicative_sigma]
       · exact prod_congr rfl fun i _ =>
@@ -478,36 +434,16 @@ private theorem exists_dvd_card_divisors_le {n : ℕ} (hn : 2 ≤ n) {α : ℝ} 
       · intro i _ j _ hij
         exact Nat.Coprime.pow _ _
           ((Nat.coprime_primes (hprime (σ i)) (hprime (σ j))).mpr (hrinj.ne hij))
-    rw [hτb, hpre, prod_insert hnotmem, Nat.cast_mul]
-    have hG : ∑ i ∈ pre s', x (σ i) ≤ F s' := hσ s' hs'k.le
-    have hQpos : 0 < ∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1) :=
-      prod_pos fun i _ => by positivity
-    have hlogQ : Real.log (∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1)) =
-        Real.log n.divisors.card * ∑ i ∈ pre s', x (σ i) := by
-      rw [Real.log_prod (fun i _ => by positivity), mul_sum]
-      refine sum_congr rfl fun i _ => ?_
-      simp only [x]
-      field_simp
-    have hQ : ∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1) ≤
-        (n.divisors.card : ℝ) ^ (1 - α) := by
-      have hle : Real.log (∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1)) ≤
-          Real.log n.divisors.card * (1 - α) := by
-        rw [hlogQ]
-        exact mul_le_mul_of_nonneg_left (hG.trans hFs'.le) hL.le
-      calc ∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1)
-          = Real.exp (Real.log (∏ i ∈ pre s', ((n.factorization (e (σ i)) : ℝ) + 1))) :=
-            (Real.exp_log hQpos).symm
-        _ ≤ Real.exp (Real.log n.divisors.card * (1 - α)) := Real.exp_le_exp.mpr hle
-        _ = (n.divisors.card : ℝ) ^ (1 - α) :=
-            (Real.rpow_def_of_pos (by linarith) _).symm
-    have hv : (n.factorization (e (σ ⟨s', hs'k⟩)) : ℝ) + 1 ≤
-        ((n.primeFactors.sup n.factorization : ℕ) : ℝ) + 1 := by
-      have : n.factorization (e (σ ⟨s', hs'k⟩)) ≤ n.primeFactors.sup n.factorization :=
-        le_sup (heP _)
-      exact_mod_cast (by omega : n.factorization (e (σ ⟨s', hs'k⟩)) + 1 ≤
-        n.primeFactors.sup n.factorization + 1)
-    push_cast
-    exact mul_le_mul hv hQ hQpos.le (by positivity)
+    rw [hτb, hpre, prod_insert hnotmem, Nat.cast_mul, Nat.cast_prod]
+    have hQpos : 0 < ∏ i ∈ pre s', (T (σ i) : ℝ) :=
+      prod_pos fun i _ => by unfold T; positivity
+    refine mul_le_mul ?_ ?_ hQpos.le (by positivity)
+    · unfold T
+      push_cast
+      exact add_le_add_left (Nat.cast_le.mpr (le_sup (heP _))) _
+    · rw [← Real.logb_le_iff_le_rpow (Nat.one_lt_cast.mpr hτ1) hQpos,
+        Real.logb_prod _ _ (prod_ne_zero_iff.mp hQpos.ne')]
+      exact (hσ s' hs'k.le).trans hFs'.le
 
 /-- Two divisors with the same part prime to `p` and different `p`-adic orders differ by a
 factor at least `2`. -/
@@ -612,45 +548,30 @@ private theorem shortIntervalDivisorCount_scaled_le {n a e : ℕ} (hn : 2 ≤ n)
   have hK : 2 ≤ L / (θ * (1 - θ)) := by
     rw [le_div_iff₀ hc]
     linarith
-  rcases (show a = 1 ∨ 2 ≤ a by omega) with ha1 | ha2
-  · have h1 : shortIntervalDivisorCount a ((n : ℝ) ^ θ / e) ((n : ℝ) ^ η / e) ≤ 1 :=
-      (shortIntervalDivisorCount_le_card_divisors a _ _).trans (by subst ha1; simp)
-    have h1' : (shortIntervalDivisorCount a ((n : ℝ) ^ θ / e) ((n : ℝ) ^ η / e) : ℝ) ≤ 1 := by
-      exact_mod_cast h1
-    linarith
-  have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
-  have ha1 : (1 : ℝ) < a := by exact_mod_cast (by omega : 1 < a)
+  rcases ha.eq_or_lt with rfl | ha2
+  · exact (shortIntervalDivisorCount_one_le_one _ _).trans (by linarith)
+  have hn1 : (1 : ℝ) < n := Nat.one_lt_cast.mpr hn
+  have ha1 : (1 : ℝ) < a := Nat.one_lt_cast.mpr ha2
   have hn0 : (0 : ℝ) < n := by linarith
   have ha0 : (0 : ℝ) < a := by linarith
   have he0 : (0 : ℝ) < e := by exact_mod_cast (by omega : 0 < e)
-  have hNpos : 0 < Real.log n := Real.log_pos hn1
-  have hApos : 0 < Real.log a := Real.log_pos ha1
-  have hlogE : 0 ≤ Real.log e := Real.log_nonneg (by exact_mod_cast he)
-  have hAe : Real.log a + Real.log e ≤ Real.log n := by
-    rw [← Real.log_mul ha0.ne' he0.ne']
-    exact Real.log_le_log (mul_pos ha0 he0) (by exact_mod_cast hae)
-  set α := Real.log a / Real.log n with hαdef
-  have hαpos : 0 < α := div_pos hApos hNpos
-  set t := Real.log e / Real.log n with htdef
-  have ht0 : 0 ≤ t := div_nonneg hlogE hNpos.le
+  set α := Real.logb n a with hαdef
+  set t := Real.logb n e with htdef
+  have hαpos : 0 < α := Real.logb_pos hn1 ha1
+  have ht0 : 0 ≤ t := Real.logb_nonneg hn1 (by exact_mod_cast he)
   have ht1 : t ≤ 1 - α := by
-    rw [htdef, hαdef, le_sub_iff_add_le, ← add_div, div_le_one hNpos]
-    linarith
+    rw [le_sub_iff_add_le, add_comm, hαdef, htdef, ← Real.logb_mul ha0.ne' he0.ne']
+    exact (Real.logb_le_logb_of_le hn1 (mul_pos ha0 he0) (by exact_mod_cast hae)).trans_eq
+      (Real.logb_self_eq_one hn1)
   have hαξ : α * (1 + 1 / L) ≤ letendreXi θ η := by
-    rw [hαdef, div_mul_eq_mul_div, div_le_iff₀ hNpos]
-    exact hα
+    rwa [hαdef, Real.logb, div_mul_eq_mul_div, div_le_iff₀ (Real.log_pos hn1)]
   obtain ⟨hF1, hF2⟩ := fine_margin hθ0 hθ1 hη (by positivity : (0 : ℝ) < 1 / L) hαpos hαξ ht0 ht1
-  have hX : (n : ℝ) ^ θ / e = (a : ℝ) ^ ((θ - t) / α) := by
-    rw [Real.rpow_def_of_pos hn0, Real.rpow_def_of_pos ha0, ← Real.exp_log he0, ← Real.exp_sub]
-    congr 1
-    rw [htdef, hαdef]
-    field_simp
-  have hY : (n : ℝ) ^ η / e = (a : ℝ) ^ ((η - t) / α) := by
-    rw [Real.rpow_def_of_pos hn0, Real.rpow_def_of_pos ha0, ← Real.exp_log he0, ← Real.exp_sub]
-    congr 1
-    rw [htdef, hαdef]
-    field_simp
-  rw [hX, hY]
+  have hscale (x : ℝ) : (n : ℝ) ^ x / e = (a : ℝ) ^ ((x - t) / α) := by
+    have haPow : (n : ℝ) ^ α = a := Real.rpow_logb hn0 hn1.ne' ha0
+    have hePow : (n : ℝ) ^ t = e := Real.rpow_logb hn0 hn1.ne' he0
+    rw [← haPow, ← hePow, ← Real.rpow_sub hn0, ← Real.rpow_mul hn0.le,
+      mul_div_cancel₀ _ hαpos.ne']
+  rw [hscale θ, hscale η]
   set θ' := (θ - t) / α with hθ'
   set η' := (η - t) / α with hη'
   have hηθ' : η' < θ' := by
@@ -660,29 +581,19 @@ private theorem shortIntervalDivisorCount_scaled_le {n a e : ℕ} (hn : 2 ≤ n)
   · -- The window lies in `(0, 2)`: at most the divisor `1`.
     have hXa : (a : ℝ) ^ θ' < 1 := Real.rpow_lt_one_of_one_lt_of_neg ha1 hneg
     have hYa : (a : ℝ) ^ η' < 1 := Real.rpow_lt_one_of_one_lt_of_neg ha1 (hηθ'.trans hneg)
-    have hle1 : shortIntervalDivisorCount a ((a : ℝ) ^ θ') ((a : ℝ) ^ η') ≤ 1 := by
-      unfold shortIntervalDivisorCount
-      rw [card_le_one]
-      intro d hd d' hd'
-      simp only [mem_filter, Nat.mem_divisors] at hd hd'
-      have hone : ∀ {u : ℕ}, u ∣ a → (u : ℝ) ≤ (a : ℝ) ^ θ' + (a : ℝ) ^ η' → u = 1 := by
-        intro u hu hle
-        have hu1 : 1 ≤ u := Nat.pos_of_dvd_of_pos hu (by omega)
-        have : (u : ℝ) < 2 := by linarith
-        have : u < 2 := by exact_mod_cast this
-        omega
-      rw [hone hd.1.1 hd.2.2, hone hd'.1.1 hd'.2.2]
-    have h1' : (shortIntervalDivisorCount a ((a : ℝ) ^ θ') ((a : ℝ) ^ η') : ℝ) ≤ 1 := by
-      exact_mod_cast hle1
-    linarith
+    refine le_trans (b := (1 : ℝ)) (Nat.cast_le_one.mpr ?_) (by linarith)
+    unfold shortIntervalDivisorCount
+    refine card_le_one_iff_subset_singleton.mpr ⟨1, fun d hd => ?_⟩
+    obtain ⟨hd, _, hle⟩ := mem_filter.mp hd
+    have hd0 := Nat.pos_of_mem_divisors hd
+    have hd2 : (d : ℝ) < 2 := by linarith
+    have : d < 2 := by exact_mod_cast hd2
+    exact mem_singleton.mpr (by omega)
   rcases le_or_gt θ' 1 with hle1 | hgt1
   · -- The sharper count with `x = θ'` and `ε = θ' ^ 2 - η'`.
     have hFpos : 0 < θ' ^ 2 - η' := lt_of_lt_of_le (by positivity) hF1
-    have hwin : (a : ℝ) ^ η' = (a : ℝ) ^ (θ' ^ 2 - (θ' ^ 2 - η')) := by
-      congr 1
-      ring
-    rw [hwin]
     have hR1 := shortIntervalDivisorCount_window_le ha hnonneg hle1 hFpos
+    rw [sub_sub_cancel] at hR1
     have hterm1 : θ' * (1 - θ') / (θ' ^ 2 - η') ≤ 2 * (L / (θ * (1 - θ))) := by
       rw [div_le_iff₀ hFpos]
       calc θ' * (1 - θ') = θ * (1 - θ) * (θ' * (1 - θ')) * (1 / L) * (L / (θ * (1 - θ))) := by
@@ -692,22 +603,17 @@ private theorem shortIntervalDivisorCount_scaled_le {n a e : ℕ} (hn : 2 ≤ n)
         _ = 2 * (L / (θ * (1 - θ))) * (θ' ^ 2 - η') := by ring
     have hterm2 : Real.sqrt (2 / (θ' ^ 2 - η')) ≤ 2 * (L / (θ * (1 - θ))) := by
       have hc2 : 0 < (θ * (1 - θ)) ^ 2 * (1 / L) := by positivity
-      have h2F : 2 / (θ' ^ 2 - η') ≤ (2 * (L / (θ * (1 - θ)))) ^ 2 := by
-        calc 2 / (θ' ^ 2 - η') ≤ 2 / ((θ * (1 - θ)) ^ 2 * (1 / L)) :=
-              div_le_div_of_nonneg_left (by norm_num) hc2 hF1
-          _ = 2 * L / (θ * (1 - θ)) ^ 2 := by field_simp
-          _ ≤ (2 * (L / (θ * (1 - θ)))) ^ 2 := by
-              rw [div_le_iff₀ (by positivity)]
-              field_simp
-              nlinarith
-      calc Real.sqrt (2 / (θ' ^ 2 - η')) ≤ Real.sqrt ((2 * (L / (θ * (1 - θ)))) ^ 2) :=
-            Real.sqrt_le_sqrt h2F
-        _ = 2 * (L / (θ * (1 - θ))) := Real.sqrt_sq (by positivity)
+      rw [Real.sqrt_le_left (by positivity)]
+      calc 2 / (θ' ^ 2 - η') ≤ 2 / ((θ * (1 - θ)) ^ 2 * (1 / L)) :=
+            div_le_div_of_nonneg_left (by norm_num) hc2 hF1
+        _ = 2 * L / (θ * (1 - θ)) ^ 2 := by field_simp
+        _ ≤ (2 * (L / (θ * (1 - θ)))) ^ 2 := by
+            rw [div_le_iff₀ (by positivity)]
+            field_simp
+            nlinarith
     linarith
   · -- The window starts above `a`: no divisors.
-    have hgt : (a : ℝ) < (a : ℝ) ^ θ' := by
-      calc (a : ℝ) = (a : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
-        _ < (a : ℝ) ^ θ' := Real.rpow_lt_rpow_of_exponent_lt ha1 hgt1
+    have hgt : (a : ℝ) < (a : ℝ) ^ θ' := Real.self_lt_rpow_of_one_lt ha1 hgt1
     have h0 : shortIntervalDivisorCount a ((a : ℝ) ^ θ') ((a : ℝ) ^ η') = 0 := by
       unfold shortIntervalDivisorCount
       rw [card_eq_zero, filter_eq_empty_iff]
@@ -774,14 +680,9 @@ private theorem shortIntervalDivisorCount_le_letendre_aux {θ η : ℝ} (hη0 : 
     exact shortIntervalDivisorCount_scaled_le hn (by omega) he1 hae hθ0 hθ1 hηθ hL2 hloga
   have hD : (shortIntervalDivisorCount n ((n : ℝ) ^ θ) ((n : ℝ) ^ η) : ℝ) ≤
       (b.divisors.card : ℝ) * (5 * (L / (θ * (1 - θ)))) := by
-    calc (shortIntervalDivisorCount n ((n : ℝ) ^ θ) ((n : ℝ) ^ η) : ℝ)
-        ≤ ((∑ e ∈ b.divisors, shortIntervalDivisorCount a ((n : ℝ) ^ θ / e)
-            ((n : ℝ) ^ η / e) : ℕ) : ℝ) := by exact_mod_cast hsplit
-      _ = ∑ e ∈ b.divisors, (shortIntervalDivisorCount a ((n : ℝ) ^ θ / e)
-            ((n : ℝ) ^ η / e) : ℝ) := Nat.cast_sum _ _
-      _ ≤ ∑ _e ∈ b.divisors, 5 * (L / (θ * (1 - θ))) := sum_le_sum hper
-      _ = (b.divisors.card : ℝ) * (5 * (L / (θ * (1 - θ)))) := by
-          rw [sum_const, nsmul_eq_mul]
+    refine (Nat.cast_le.mpr hsplit).trans ?_
+    rw [Nat.cast_sum, ← nsmul_eq_mul]
+    exact sum_le_card_nsmul _ _ _ hper
   -- `τ ^ (1 - α) ≤ e τ ^ (1 - ξ)`, since `ξ - α ≤ 1 / L`.
   have hgap : ξ - α ≤ 1 / L := by
     have h : ξ - 1 / L ≤ α := by
@@ -791,19 +692,11 @@ private theorem shortIntervalDivisorCount_le_letendre_aux {θ η : ℝ} (hη0 : 
     linarith
   have hpow : (n.divisors.card : ℝ) ^ (1 - α) ≤
       Real.exp 1 * (n.divisors.card : ℝ) ^ (1 - ξ) := by
-    have hsplit' : (n.divisors.card : ℝ) ^ (1 - α) =
-        (n.divisors.card : ℝ) ^ (1 - ξ) * (n.divisors.card : ℝ) ^ (ξ - α) := by
-      rw [← Real.rpow_add hτ0]
-      ring_nf
-    have he1 : (n.divisors.card : ℝ) ^ (ξ - α) ≤ Real.exp 1 := by
-      calc (n.divisors.card : ℝ) ^ (ξ - α) ≤ (n.divisors.card : ℝ) ^ (1 / L) :=
-            Real.rpow_le_rpow_of_exponent_le hτ1 hgap
-        _ = Real.exp 1 := by
-            rw [Real.rpow_def_of_pos hτ0, ← hLdef]
-            congr 1
-            field_simp
-    rw [hsplit', mul_comm]
-    exact mul_le_mul_of_nonneg_right he1 (by positivity)
+    rw [← sub_add_sub_cancel 1 ξ α, Real.rpow_add hτ0, mul_comm]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    refine (Real.rpow_le_rpow_of_exponent_le hτ1 hgap).trans ?_
+    rw [one_div, hLdef]
+    exact Real.rpow_inv_log_le_exp_one
   have hVV : ((n.primeFactors.sup n.factorization : ℕ) : ℝ) + 1 ≤
       2 * ((n.primeFactors.sup n.factorization : ℕ) : ℝ) := by linarith
   calc (shortIntervalDivisorCount n ((n : ℝ) ^ θ) ((n : ℝ) ^ η) : ℝ)
