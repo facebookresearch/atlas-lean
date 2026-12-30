@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.ProjectiveHilbertGrowth
 import MathlibExt.Combinatorics.Enumerative.MacaulayMonomialShadow
 import MathlibExt.RingTheory.MvPolynomial.MacaulayGrowth
+import Mathlib.Algebra.Module.LinearMap.Polynomial
 import Mathlib.RingTheory.Ideal.Colon
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Algebra.MvPolynomial.Equiv
@@ -208,64 +209,95 @@ private theorem restrict_surj {A B : HI k n} (hab : A.toIdeal ≤ B.toIdeal) (e 
   rintro ⟨_, p, hp, rfl⟩
   exact ⟨⟨Ideal.Quotient.mk A.toIdeal p, ⟨p, hp, rfl⟩⟩, rfl⟩
 
-private theorem piece_exact {A B : HI k n} {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
-    (hB : B.toIdeal = A.toIdeal ⊔ Ideal.span {x}) (e : ℕ) :
-    LinearMap.ker (restrictPiece (hB ▸ le_sup_left : A.toIdeal ≤ B.toIdeal) (e + 1)) =
+private def linearSpan {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) : HI k n :=
+  ⟨Ideal.span {x}, Ideal.homogeneous_span _ _ (fun y (hy : y = x) => hy ▸ ⟨1, hx⟩)⟩
+
+private abbrev cut (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) :=
+  I ⊔ linearSpan hx
+
+private def col (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) : HI k n := by
+  refine ⟨I.toIdeal.colon {x}, ?_⟩
+  intro e p hp
+  rw [Submodule.mem_colon_singleton, smul_eq_mul, mul_comm] at hp ⊢
+  have h := homogeneousComponent_mem_of_mem I.isHomogeneous hp (e + 1)
+  rw [component_mul hx (by omega), Nat.add_sub_cancel] at h
+  rw [show (DirectSum.decompose (homogeneousSubmodule (Fin n) k) p e :
+    MvPolynomial (Fin n) k) = homogeneousComponent e p from decomposition.decompose'_apply p e]
+  exact h
+
+private theorem mem_col {I : HI k n} {x p : MvPolynomial (Fin n) k} {hx : x.IsHomogeneous 1} :
+    p ∈ (col I hx).toIdeal ↔ x * p ∈ I.toIdeal := by
+  change p ∈ I.toIdeal.colon {x} ↔ _
+  rw [Submodule.mem_colon_singleton, smul_eq_mul, mul_comm]
+
+private theorem le_col (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) :
+    I.toIdeal ≤ (col I hx).toIdeal := fun _ hp => mem_col.mpr (I.toIdeal.mul_mem_left _ hp)
+
+/-- A homogeneous ideal `I` lies in the ideal obtained from it by adding a form `x` homogeneous of
+degree one. -/
+private theorem le_cut (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) :
+    I.toIdeal ≤ (cut I hx).toIdeal := le_sup_left
+
+private theorem piece_exact (A : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
+    (e : ℕ) : LinearMap.ker (restrictPiece (le_cut A hx) (e + 1)) =
       LinearMap.range (timesForm A hx e) := by
   ext y
   rcases y with ⟨_, p, hp, rfl⟩
   constructor
   · intro hm
-    have hpB : p ∈ B.toIdeal := Ideal.Quotient.eq_zero_iff_mem.mp (congrArg Subtype.val
-      (LinearMap.mem_ker.mp hm))
-    rw [hB] at hpB
+    have hpB : p ∈ A.toIdeal ⊔ Ideal.span {x} := Ideal.Quotient.eq_zero_iff_mem.mp
+      (congrArg Subtype.val (LinearMap.mem_ker.mp hm))
     obtain ⟨a, ha, b, -, hbe, he⟩ := split_hom_lin (A := A) (B := ⊤) hx hp (by simpa using hpB)
     refine ⟨⟨Ideal.Quotient.mk A.toIdeal b, ⟨b, hbe, rfl⟩⟩, Subtype.ext ?_⟩
     change Ideal.Quotient.mk _ x * Ideal.Quotient.mk _ b = Ideal.Quotient.mk _ p
     rw [← he, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr ha, zero_add, map_mul]
   · rintro ⟨⟨_, b, hbe, rfl⟩, he⟩
-    have he' := congrArg (Ideal.Quotient.factorₐ k (hB ▸ le_sup_left : A.toIdeal ≤ B.toIdeal))
-      (congrArg Subtype.val he)
-    change Ideal.Quotient.mk _ (x * b) = Ideal.Quotient.mk B.toIdeal p at he'
-    apply LinearMap.mem_ker.mpr
-    apply Subtype.ext
-    change Ideal.Quotient.mk _ p = 0
-    rw [← he', Ideal.Quotient.eq_zero_iff_mem, hB]
-    exact Submodule.mem_sup_right (Ideal.mem_span_singleton.mpr (dvd_mul_right x b))
+    rw [← he]
+    exact LinearMap.mem_ker.mpr (Subtype.ext (Ideal.Quotient.eq_zero_iff_mem.mpr
+      (Submodule.mem_sup_right (Ideal.mem_span_singleton.mpr (dvd_mul_right x b)))))
 
 private theorem times_kernel {A : HI k n} {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
     (e : ℕ) : LinearMap.ker (timesForm A hx e) = ⊥ ↔
       ∀ {p : MvPolynomial (Fin n) k}, p.IsHomogeneous e → x * p ∈ A.toIdeal → p ∈ A.toIdeal := by
+  rw [LinearMap.ker_eq_bot']
   constructor
   · intro hk p hp hxp
-    let y : quotientPiece A e := ⟨Ideal.Quotient.mk A.toIdeal p, ⟨p, hp, rfl⟩⟩
-    have hy : y ∈ LinearMap.ker (timesForm A hx e) := by
-      apply LinearMap.mem_ker.mpr
-      exact Subtype.ext (Ideal.Quotient.eq_zero_iff_mem.mpr hxp)
-    rw [hk, Submodule.mem_bot] at hy
-    exact Ideal.Quotient.eq_zero_iff_mem.mp (congrArg Subtype.val hy)
-  · intro h
-    apply (Submodule.eq_bot_iff _).mpr
-    rintro ⟨_, p, hp, rfl⟩ hy
-    apply Subtype.ext
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr (h hp (Ideal.Quotient.eq_zero_iff_mem.mp
-      (congrArg Subtype.val (LinearMap.mem_ker.mp hy))))
+    exact Ideal.Quotient.eq_zero_iff_mem.mp (congrArg Subtype.val
+      (hk ⟨_, p, hp, rfl⟩ (Subtype.ext (Ideal.Quotient.eq_zero_iff_mem.mpr hxp))))
+  · rintro h ⟨_, p, hp, rfl⟩ hy
+    exact Subtype.ext (Ideal.Quotient.eq_zero_iff_mem.mpr
+      (h hp (Ideal.Quotient.eq_zero_iff_mem.mp (congrArg Subtype.val hy))))
 
-private theorem section_defect {A B : HI k n} {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
-    (hB : B.toIdeal = A.toIdeal ⊔ Ideal.span {x}) (e : ℕ) :
-    ∃ q : ℕ, hilbertFunction A (e + 1) + q = hilbertFunction A e + hilbertFunction B (e + 1) ∧
-      (q = 0 ↔ ∀ {p : MvPolynomial (Fin n) k}, p.IsHomogeneous e → x * p ∈ A.toIdeal →
-        p ∈ A.toIdeal) := by
-  let g := restrictPiece (hB ▸ le_sup_left : A.toIdeal ≤ B.toIdeal) (e + 1)
-  have hsurj : Function.Surjective g := restrict_surj _ _
-  have hg := LinearMap.finrank_range_add_finrank_ker g
-  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top] at hg
-  have hker : LinearMap.ker g = LinearMap.range (timesForm A hx e) := piece_exact hx hB e
+/-- For homogeneous ideals `A ≤ B` and a degree `e`, the Hilbert function of `B` in degree `e` plus
+the dimension of the kernel of the restriction map is the Hilbert function of `A` in degree `e`. -/
+private theorem finrank_restrict {A B : HI k n} (hab : A.toIdeal ≤ B.toIdeal) (e : ℕ) :
+    hilbertFunction B e + Module.finrank k (LinearMap.ker (restrictPiece hab e)) =
+      hilbertFunction A e := by
+  have h := LinearMap.finrank_range_add_finrank_ker (restrictPiece hab e)
+  rwa [LinearMap.range_eq_top.mpr (restrict_surj hab e), finrank_top] at h
+
+/-- For a homogeneous ideal `A`, a form `x` homogeneous of degree one and a degree `e`, the Hilbert
+functions of `A + (x)` in degree `e + 1` and of `A : x` in degree `e` add up to that of `A` in
+degree `e + 1`. The Hilbert function of `A` in degree `e` exceeds that of `A : x` by some `q`, which
+vanishes exactly when multiplication by `x` is injective modulo `A` in degree `e`. -/
+private theorem section_ranks (A : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
+    (e : ℕ) : hilbertFunction (cut A hx) (e + 1) + hilbertFunction (col A hx) e =
+        hilbertFunction A (e + 1) ∧
+      ∃ q : ℕ, hilbertFunction (col A hx) e + q = hilbertFunction A e ∧
+        (q = 0 ↔ ∀ {p : MvPolynomial (Fin n) k}, p.IsHomogeneous e → x * p ∈ A.toIdeal →
+          p ∈ A.toIdeal) := by
+  have hker : LinearMap.ker (restrictPiece (le_col A hx) e) = LinearMap.ker (timesForm A hx e) := by
+    ext y
+    rcases y with ⟨_, p, hp, rfl⟩
+    simp only [LinearMap.mem_ker, Subtype.ext_iff]
+    change Ideal.Quotient.mk (col A hx).toIdeal p = 0 ↔ Ideal.Quotient.mk _ (x * p) = 0
+    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.Quotient.eq_zero_iff_mem, mem_col]
+  have hg := finrank_restrict (le_col A hx) e
+  have hu := finrank_restrict (le_cut A hx) (e + 1)
+  have hf : _ = hilbertFunction A e := LinearMap.finrank_range_add_finrank_ker (timesForm A hx e)
   rw [hker] at hg
-  have hf := LinearMap.finrank_range_add_finrank_ker (timesForm A hx e)
-  refine ⟨_, ?_, Submodule.finrank_eq_zero.trans (times_kernel hx e)⟩
-  unfold hilbertFunction
-  omega
+  rw [piece_exact] at hu
+  exact ⟨by omega, _, hg, Submodule.finrank_eq_zero.trans (times_kernel hx e)⟩
 
 -- After j hyperplanes and r degree increases, each binomial block has this shifted size.
 private def profile {d h : ℕ} (E : MacaulayExpansion d h) (r j : ℕ) : ℕ :=
@@ -285,14 +317,16 @@ private theorem profile_pascal {d h : ℕ} (E : MacaulayExpansion d h) (r j : �
       Nat.choose_eq_zero_of_lt (show 0 < i.val + 1 + r by omega),
       Nat.choose_eq_zero_of_lt (show 0 < i.val + 1 + (r + 1) by omega)]
 
+private def raise {d : ℕ} (a : Fin d → ℕ) : Fin (d + 1) → ℕ := Fin.cons 0 fun i => a i + 1
+
+private theorem raise_strict {d : ℕ} {a : Fin d → ℕ} (h : StrictMono a) : StrictMono (raise a) :=
+  Fin.strictMono_cons.mpr ⟨fun _ => Nat.zero_lt_succ _, fun _ _ hij => Nat.succ_lt_succ (h hij)⟩
+
 private theorem profile_two {d h : ℕ} (E : MacaulayExpansion d h) :
     Nat.macaulayPow (d + 1) E.successor = profile E 2 0 := by
-  let a : Fin (d + 1) → ℕ := Fin.cons 0 fun i => E.upper i + 1
-  have ha : StrictMono a := Fin.strictMono_cons.mpr
-    ⟨fun _ => Nat.zero_lt_succ _, fun i j hij => Nat.succ_lt_succ (E.strictMono hij)⟩
-  have hsum := Nat.macaulayPow_sum_choose (d + 1) a ha
+  have hsum := Nat.macaulayPow_sum_choose (d + 1) _ (raise_strict E.strictMono)
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ] at hsum
-  simpa [a, MacaulayExpansion.successor, profile, Nat.add_assoc] using hsum
+  simpa [raise, MacaulayExpansion.successor, profile, Nat.add_assoc] using hsum
 
 private theorem profile_vanish {d h : ℕ} (E : MacaulayExpansion d h) {r j : ℕ}
     (hz : profile E r j = 0) : profile E (r + 1) j = 0 := by
@@ -328,22 +362,30 @@ private theorem squeeze_flag {n : ℕ} {a b p q : ℕ → ℕ}
       grind [bound (j + 1) hj, ha j hj, hb j hj, hq j]
   exact ⟨sharp, fun j hj => by grind [sharp j hj.le, sharp (j + 1) hj, ha j hj, hb j hj, hq j]⟩
 
+/-- The flag bound to be supplied by iterated generic hyperplane restriction. -/
+private def HasSectionBounds {F : Type*} [Field F] {m e : ℕ} (J : HI F m)
+    (E : MacaulayExpansion e (hilbertFunction J e)) : Prop :=
+  ∃ (P : ℕ → HI F m) (x : ℕ → MvPolynomial (Fin m) F),
+    P 0 = ⊥ ∧ (P m).toIdeal = idealOfVars (Fin m) F ∧
+    (∀ j < m, (P (j + 1)).toIdeal = (P j).toIdeal ⊔ Ideal.span {x j}) ∧
+    (∀ j < m, (x j).IsHomogeneous 1) ∧
+    (∀ j < m, ∀ z, x j * z ∈ (P j).toIdeal → z ∈ (P j).toIdeal) ∧
+    ∀ j < m, hilbertFunction (J ⊔ P j) e ≤ profile E 0 j
+
 private theorem step_from_section_bounds (I : HI k n) {d : ℕ} (hgen : GeneratedThrough I d)
     (E : MacaulayExpansion d (hilbertFunction I d)) (heq : hilbertFunction I (d + 1) = E.successor)
-    (P : ℕ → HI k n) (x : ℕ → MvPolynomial (Fin n) k)
-    (h0 : P 0 = ⊥) (hn : (P n).toIdeal = idealOfVars (Fin n) k)
-    (hP : ∀ j < n, (P (j + 1)).toIdeal = (P j).toIdeal ⊔ Ideal.span {x j})
-    (hlin : ∀ j < n, (x j).IsHomogeneous 1)
-    (hreg : ∀ j < n, ∀ z, x j * z ∈ (P j).toIdeal → z ∈ (P j).toIdeal)
-    (hgreen : ∀ j < n, hilbertFunction (I ⊔ P j) d ≤ profile E 0 j) :
+    (hs : HasSectionBounds I E) :
     hilbertFunction I (d + 2) = Nat.macaulayPow (d + 1) (hilbertFunction I (d + 1)) := by
+  obtain ⟨P, x, h0, hn, hP, hlin, hreg, hgreen⟩ := hs
   let H (r j : ℕ) := hilbertFunction (I ⊔ P j) (d + r)
   have hlast (r : ℕ) (hr : 0 < r) : H r n = 0 :=
     last_section_zero (by rw [← hn]; exact le_sup_right) (by omega)
   have rel (r j : ℕ) (hj : j < n) : ∃ z : ℕ, H (r + 1) j + z = H r j + H (r + 1) (j + 1) ∧
       (z = 0 ↔ Injects I.toIdeal (P j).toIdeal (x j) (d + r)) := by
-    exact section_defect (A := I ⊔ P j) (B := I ⊔ P (j + 1)) (hlin j hj)
-      (by simp only [HomogeneousIdeal.toIdeal_sup, hP j hj, sup_assoc]) (d + r)
+    obtain ⟨h, z, hz, hinj⟩ := section_ranks (I ⊔ P j) (hlin j hj) (d + r)
+    rw [show cut (I ⊔ P j) (hlin j hj) = I ⊔ P (j + 1) from HomogeneousIdeal.ext (by
+      simp only [HomogeneousIdeal.toIdeal_sup, hP j hj, sup_assoc]; rfl)] at h
+    exact ⟨z, by simp only [H, ← Nat.add_assoc]; omega, hinj⟩
   obtain ⟨sharp, clean⟩ := squeeze_flag (a := H 0) (b := H 1) hgreen
     (fun j hj => by
       obtain ⟨z, hz, -⟩ := rel 0 j hj
@@ -404,21 +446,6 @@ private theorem base_change {I : HomogeneousIdeal (homogeneousSubmodule (Fin (n 
     rw [hilbertFunction_eq_finrank_piece, hilbertFunction_eq_finrank_piece]
     exact f.finrank_eq.symm.trans Module.finrank_baseChange
 
-/-- The flag bound to be supplied by iterated generic hyperplane restriction. -/
-private def HasSectionBounds {F : Type*} [Field F] {m e : ℕ} (J : HI F m)
-    (E : MacaulayExpansion e (hilbertFunction J e)) : Prop :=
-  ∃ (P : ℕ → HI F m) (x : ℕ → MvPolynomial (Fin m) F),
-    P 0 = ⊥ ∧ (P m).toIdeal = idealOfVars (Fin m) F ∧
-    (∀ j < m, (P (j + 1)).toIdeal = (P j).toIdeal ⊔ Ideal.span {x j}) ∧
-    (∀ j < m, (x j).IsHomogeneous 1) ∧
-    (∀ j < m, ∀ z, x j * z ∈ (P j).toIdeal → z ∈ (P j).toIdeal) ∧
-    ∀ j < m, hilbertFunction (J ⊔ P j) e ≤ profile E 0 j
-
-private def raise {d : ℕ} (a : Fin d → ℕ) : Fin (d + 1) → ℕ := Fin.cons 0 fun i => a i + 1
-
-private theorem raise_strict {d : ℕ} {a : Fin d → ℕ} (h : StrictMono a) : StrictMono (raise a) :=
-  Fin.strictMono_cons.mpr ⟨fun _ => Nat.zero_lt_succ _, fun _ _ hij => Nat.succ_lt_succ (h hij)⟩
-
 private theorem raise_weight {d h : ℕ} (E : MacaulayExpansion d h) :
     (∑ i, (raise E.upper i).choose (i.val + 1)) = Nat.macaulayPow d h := by
   rw [← E.successor_eq_macaulayPow]
@@ -436,110 +463,46 @@ private theorem pow_strict {d : ℕ} (hd : 0 < d) : StrictMono (Nat.macaulayPow 
     Nat.succ.inj (by simpa [raise] using congrFun hh i.succ)
   exact E.value_eq.symm.trans (hEF ▸ F.value_eq)
 
-private theorem pow_excess {d : ℕ} (hd : 0 < d) {a b : ℕ} (hab : a ≤ b) :
-    Nat.macaulayPow d a + b ≤ Nat.macaulayPow d b + a := by
-  induction b, hab using Nat.le_induction with
-  | base => exact le_rfl
-  | succ b _ ih =>
-    have hstep : Nat.macaulayPow d b < Nat.macaulayPow d (b + 1) :=
-      pow_strict hd (Nat.lt_succ_self b)
-    omega
-
-private def restrictSize {d : ℕ} (a : Fin d → ℕ) (j : ℕ) := ∑ i, (a i - j).choose (i.val + 1)
-
-private theorem pow_restrict {d : ℕ} {a : Fin d → ℕ} (ha : StrictMono a) (j : ℕ) :
-    Nat.macaulayPow d (restrictSize a j) = ∑ i, (a i - j + 1).choose (i.val + 2) := by
-  let b (i : Fin d) := max i.val (a i - j)
+/-- For a `d`-th Macaulay expansion `E` of `h` and any `j`, the degree-`d` Macaulay transform of the
+profile of `E` after `0` degree increases and `j` hyperplanes is its profile after `1` degree
+increase and `j` hyperplanes. -/
+private theorem pow_profile {d h : ℕ} (E : MacaulayExpansion d h) (j : ℕ) :
+    Nat.macaulayPow d (profile E 0 j) = profile E 1 j := by
+  let b (i : Fin d) := max i.val (E.upper i - j)
   have hb : StrictMono b := by
     intro i l h
     have hij : i.val < l.val := h
-    have hlt := ha h
+    have hlt := E.strictMono h
     dsimp [b]
     omega
-  have v (i : Fin d) : (b i).choose (i.val + 1) = (a i - j).choose (i.val + 1) := by
-    by_cases h : i.val ≤ a i - j
-    · simp [b, h]
-    · simp [b, max_eq_left (by omega : a i - j ≤ i.val),
-        Nat.choose_eq_zero_of_lt (by omega : a i - j < i.val + 1)]
-  have w (i : Fin d) : (b i + 1).choose (i.val + 2) = (a i - j + 1).choose (i.val + 2) := by
-    by_cases h : i.val ≤ a i - j
-    · simp [b, h]
-    · simp [b, max_eq_left (by omega : a i - j ≤ i.val),
-        Nat.choose_eq_zero_of_lt (by omega : a i - j + 1 < i.val + 2)]
-  simpa only [v, w, restrictSize] using Nat.macaulayPow_sum_choose d b hb
+  have v (t : ℕ) (i : Fin d) :
+      (b i + t).choose (i.val + 1 + t) = (E.upper i + t - j).choose (i.val + 1 + t) := by
+    by_cases h : i.val + j ≤ E.upper i
+    · rw [show b i + t = E.upper i + t - j by dsimp [b]; omega]
+    · rw [Nat.choose_eq_zero_of_lt (by dsimp [b]; omega), Nat.choose_eq_zero_of_lt (by omega)]
+  exact (congrArg _ (Finset.sum_congr rfl fun i _ => v 0 i)).symm.trans
+    ((Nat.macaulayPow_sum_choose d b hb).trans (Finset.sum_congr rfl fun i _ => v 1 i))
 
-private theorem restrict_pascal {d : ℕ} {a : Fin d → ℕ} (ha : StrictMono a) (j : ℕ) :
-    Nat.macaulayPow d (restrictSize a (j + 1)) + restrictSize a j =
-      Nat.macaulayPow d (restrictSize a j) := by
-  rw [pow_restrict ha, pow_restrict ha, restrictSize, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  by_cases h : j < a i
-  · rw [show a i - (j + 1) + 1 = a i - j by omega,
-      Nat.choose_succ_succ' (a i - j) (i.val + 1), add_comm]
-  · simp [Nat.sub_eq_zero_of_le (by omega : a i ≤ j + 1),
-      Nat.sub_eq_zero_of_le (by omega : a i ≤ j),
-      Nat.choose_eq_zero_of_lt (by omega : 1 < i.val + 2)]
-
-private theorem restrict_next {d : ℕ} {a : Fin d → ℕ} (hd : 0 < d) (ha : StrictMono a)
-    {c q j : ℕ} (hc : c ≤ restrictSize a j) (hq : Nat.macaulayPow d q + c ≤ Nat.macaulayPow d c) :
-    q ≤ restrictSize a (j + 1) := by
+/-- For a `d`-th Macaulay expansion `E` with `0 < d`, write `P j` for its profile after `0` degree
+increases and `j` hyperplanes. If `c ≤ P j` and the degree-`d` Macaulay transform of `q`, plus `c`,
+is at most that of `c`, then `q ≤ P (j + 1)`. -/
+private theorem restrict_next {d h : ℕ} (E : MacaulayExpansion d h) (hd : 0 < d) {c q j : ℕ}
+    (hc : c ≤ profile E 0 j) (hq : Nat.macaulayPow d q + c ≤ Nat.macaulayPow d c) :
+    q ≤ profile E 0 (j + 1) := by
   apply (pow_strict hd).le_iff_le.mp
-  have := pow_excess hd hc
-  have := restrict_pascal ha j
+  have hstep := (pow_strict hd).add_le_nat (profile E 0 j - c) c
+  rw [Nat.sub_add_cancel hc, pow_profile] at hstep
+  have hp : profile E 1 j = profile E 0 j + profile E 1 (j + 1) := profile_pascal E 0 j
+  rw [pow_profile]
   omega
-
-private def linearSpan {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) : HI k n :=
-  ⟨Ideal.span {x}, Ideal.homogeneous_span _ _ (fun y (hy : y = x) => hy ▸ ⟨1, hx⟩)⟩
-
-private abbrev cut (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) :=
-  I ⊔ linearSpan hx
-
-private def col (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) : HI k n := by
-  refine ⟨I.toIdeal.colon {x}, ?_⟩
-  intro e p hp
-  rw [Submodule.mem_colon_singleton, smul_eq_mul, mul_comm] at hp ⊢
-  have h := homogeneousComponent_mem_of_mem I.isHomogeneous hp (e + 1)
-  rw [component_mul hx (by omega), Nat.add_sub_cancel] at h
-  rw [show (DirectSum.decompose (homogeneousSubmodule (Fin n) k) p e :
-    MvPolynomial (Fin n) k) = homogeneousComponent e p from decomposition.decompose'_apply p e]
-  exact h
-
-private theorem mem_col {I : HI k n} {x p : MvPolynomial (Fin n) k} {hx : x.IsHomogeneous 1} :
-    p ∈ (col I hx).toIdeal ↔ x * p ∈ I.toIdeal := by
-  change p ∈ I.toIdeal.colon {x} ↔ _
-  rw [Submodule.mem_colon_singleton, smul_eq_mul, mul_comm]
-
-private theorem le_col (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) :
-    I.toIdeal ≤ (col I hx).toIdeal := fun _ hp => mem_col.mpr (I.toIdeal.mul_mem_left _ hp)
 
 private theorem h_mono {A B : HI k n} (hab : A.toIdeal ≤ B.toIdeal) (e : ℕ) :
     hilbertFunction B e ≤ hilbertFunction A e := LinearMap.finrank_le_finrank_of_surjective
       (restrict_surj hab e)
 
-private theorem cut_add_col (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
-    (e : ℕ) : hilbertFunction (cut I hx) (e + 1) + hilbertFunction (col I hx) e =
-      hilbertFunction I (e + 1) := by
-  let f := timesForm I hx e
-  let g := restrictPiece (le_col I hx) e
-  have hker : LinearMap.ker f = LinearMap.ker g := by
-    ext y
-    rcases y with ⟨_, p, hp, rfl⟩
-    simp only [LinearMap.mem_ker, Subtype.ext_iff]
-    change Ideal.Quotient.mk _ (x * p) = 0 ↔ Ideal.Quotient.mk (col I hx).toIdeal p = 0
-    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.Quotient.eq_zero_iff_mem, mem_col]
-  have hf := LinearMap.finrank_range_add_finrank_ker f
-  have hg := LinearMap.finrank_range_add_finrank_ker g
-  rw [LinearMap.range_eq_top.mpr (restrict_surj _ _), finrank_top, ← hker] at hg
-  let u := restrictPiece (B := cut I hx) (le_sup_left : I.toIdeal ≤ (cut I hx).toIdeal) (e + 1)
-  have hu := LinearMap.finrank_range_add_finrank_ker u
-  rw [LinearMap.range_eq_top.mpr (restrict_surj _ _), finrank_top,
-    show LinearMap.ker u = LinearMap.range f from piece_exact hx rfl e] at hu
-  unfold hilbertFunction
-  omega
-
 private theorem cut_strict_one (I : HI k n) {x : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1)
     (hn : x ∉ I.toIdeal) : hilbertFunction (cut I hx) 1 < hilbertFunction I 1 := by
-  have hh := cut_add_col I hx 0
+  have hh := (section_ranks I hx 0).1
   have hz : hilbertFunction (col I hx) 0 ≠ 0 := by
     intro h
     let u : quotientPiece (col I hx) 0 :=
@@ -596,14 +559,14 @@ private theorem green_rank {x : ℕ → MvPolynomial (Fin n) k} {hx : ∀ j, (x 
     have hw := swap_le I (hx s) (hx (s + 1)) (e + 1) (G.swap hg _)
     have hq : hilbertFunction A (e + 2) ≤ Nat.macaulayPow (e + 1) (hilbertFunction C (e + 1)) :=
       hA.trans (Nat.macaulayPow_mono _ hw)
-    rw [← cut_add_col I (hx s) (e + 1)]
+    rw [← (section_ranks I (hx s) (e + 1)).1]
     change hilbertFunction A (e + 2) + hilbertFunction B (e + 1) ≤ _
     cases e with
     | zero =>
       change hilbertFunction A 2 + hilbertFunction B 1 ≤ Nat.macaulayPow 1 (hilbertFunction B 1)
       by_cases hc : x (s + 1) ∈ B.toIdeal
       · have hB : hilbertFunction B 1 = 0 := last_section_zero (G.spans (G.colon hg) hc) (by decide)
-        have hC := h_mono (B := C) (A := B) le_sup_left 1
+        have hC : hilbertFunction C 1 ≤ hilbertFunction B 1 := h_mono (le_cut B _) 1
         change hilbertFunction A 2 ≤ Nat.macaulayPow 1 (hilbertFunction C 1) at hq
         have hc0 : hilbertFunction C 1 = 0 := by omega
         simpa [hB, hc0] using hq
@@ -619,7 +582,7 @@ private theorem green_rank {x : ℕ → MvPolynomial (Fin n) k} {hx : ∀ j, (x 
       have hm := h_mono (le_col I (hx s)) 1
       change hilbertFunction B 1 ≤ hilbertFunction I 1 at hm
       have hB := ih _ (show e + hilbertFunction B 1 < t by omega) e (s + 1) B (G.colon hg) rfl
-      have heq := cut_add_col B (hx (s + 1)) (e + 1)
+      have heq := (section_ranks B (hx (s + 1)) (e + 1)).1
       change hilbertFunction C (e + 2) + hilbertFunction D (e + 1) = _ at heq
       rw [← heq] at hB ⊢
       exact (Nat.add_le_add_right hq _).trans (Nat.macaulayPow_succ_add_le _ _ _ hB)
@@ -635,7 +598,7 @@ private theorem green_weak {x : ℕ → MvPolynomial (Fin n) k} {hx : ∀ j, (x 
     | zero =>
       by_cases h : x s ∈ I.toIdeal
       · have hz : hilbertFunction I 1 = 0 := last_section_zero (G.spans hg h) (by decide)
-        have hz' := (h_mono (A := I) (B := cut I (hx s)) le_sup_left 1).trans hz.le
+        have hz' := (h_mono (le_cut I (hx s)) 1).trans hz.le
         simp only [show 0 + 1 = 1 from rfl, hz, Nat.le_zero.mp hz',
           Nat.macaulayPow_zero_right, le_refl]
       · have h := cut_strict_one I (hx s) h
@@ -644,7 +607,7 @@ private theorem green_weak {x : ℕ → MvPolynomial (Fin n) k} {hx : ∀ j, (x 
         exact Nat.add_le_add_right (Nat.choose_le_choose _ h) _
     | succ e =>
       have hh := green_rank G hg e
-      have he := cut_add_col I (hx s) (e + 1)
+      have he := (section_ranks I (hx s) (e + 1)).1
       exact he ▸ Nat.macaulayPow_succ_add_le (e + 1) _ _ (he ▸ hh)
 
 private def partialFlag {x : ℕ → MvPolynomial (Fin n) k}
@@ -666,34 +629,23 @@ private theorem green_all {x : ℕ → MvPolynomial (Fin n) k} {hx : ∀ j, (x j
   | zero => simpa [profile, partialFlag] using E.value_eq.ge
   | succ j ih =>
     rw [hp]
-    apply restrict_next hd E.strictMono (show _ ≤ restrictSize E.upper j from ih)
-    exact green_weak G (hgood j) hd
+    exact restrict_next E hd ih (green_weak G (hgood j) hd)
 
 private abbrev transports (f : k ≃+* k) (I J : HI k n) :=
   J.toIdeal = I.toIdeal.map (mapEquiv (Fin n) f : _ →+* _)
 
 private theorem transports_mem {f : k ≃+* k} {I J : HI k n} (h : transports f I J)
     (p : MvPolynomial (Fin n) k) : mapEquiv (Fin n) f p ∈ J.toIdeal ↔ p ∈ I.toIdeal := by
-  rw [h, Ideal.map_comap_of_equiv]
-  change (mapEquiv (Fin n) f).symm (mapEquiv (Fin n) f p) ∈ I.toIdeal ↔ _
-  rw [RingEquiv.symm_apply_apply]
-
-private theorem transports_of_mem (f : k ≃+* k) (I J : HI k n)
-    (h : ∀ p, mapEquiv (Fin n) f p ∈ J.toIdeal ↔ p ∈ I.toIdeal) : transports f I J := by
-  unfold transports
-  rw [Ideal.map_comap_of_equiv]
-  ext y
-  obtain ⟨p, rfl⟩ := (mapEquiv (Fin n) f).surjective y
-  change _ ↔ (mapEquiv (Fin n) f).symm (mapEquiv (Fin n) f p) ∈ I.toIdeal
-  rw [RingEquiv.symm_apply_apply]
-  exact h p
+  rw [h]
+  exact Ideal.apply_mem_of_equiv_iff
 
 private theorem transports_col {f : k ≃+* k} {I J : HI k n} (h : transports f I J)
     {x y : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) (hy : y.IsHomogeneous 1)
     (he : mapEquiv (Fin n) f x = y) : transports f (col I hx) (col J hy) := by
-  apply transports_of_mem
-  intro p
-  rw [mem_col, mem_col, ← he, ← map_mul, transports_mem h]
+  refine Ideal.ext fun z => ?_
+  obtain ⟨p, rfl⟩ := (mapEquiv (Fin n) f).surjective z
+  rw [mem_col, ← he, ← map_mul, transports_mem h, ← mem_col (hx := hx)]
+  exact Ideal.apply_mem_of_equiv_iff.symm
 
 private theorem transports_cut {f : k ≃+* k} {I J : HI k n} (h : transports f I J)
     {x y : MvPolynomial (Fin n) k} (hx : x.IsHomogeneous 1) (hy : y.IsHomogeneous 1)
@@ -716,10 +668,6 @@ private theorem transport_dim_le {f : k ≃+* k} {I J : HI k n} (h : transports 
   have hsc (c : k) (p : quotientPiece I d) : g (c • p) = f c • g p := by
     rcases p with ⟨_, p, hp, rfl⟩
     apply Subtype.ext
-    change F (c • (Ideal.Quotient.mkₐ k I.toIdeal).toLinearMap p) =
-      f c • (Ideal.Quotient.mkₐ k J.toIdeal).toLinearMap (map f.toRingHom p)
-    rw [← map_smul (Ideal.Quotient.mkₐ k I.toIdeal).toLinearMap,
-      ← map_smul (Ideal.Quotient.mkₐ k J.toIdeal).toLinearMap]
     change Ideal.Quotient.mk _ (map f.toRingHom (c • p)) =
       Ideal.Quotient.mk _ (f c • map f.toRingHom p)
     simp only [smul_eq_C_mul, map_mul, map_C]
@@ -738,64 +686,25 @@ private def param (k : Type*) [Field k] (s : ℕ) : GK k :=
 private theorem param_injective : Function.Injective (param k) :=
   (IsFractionRing.injective (MvPolynomial ℕ k) (GK k)).comp X_injective
 
-private def permK (a b : ℕ) : GK k ≃+* GK k := IsFractionRing.ringEquivOfRingEquiv
-  (renameEquiv k (Equiv.swap a b)).toRingEquiv
+private def permK (a b : ℕ) : GK k ≃+* GK k :=
+  (IsFractionRing.algEquivOfAlgEquiv (renameEquiv k (Equiv.swap a b)) : GK k ≃ₐ[k] GK k).toRingEquiv
 
 private theorem perm_param (a b s : ℕ) :
-    permK (k := k) a b (param k s) = param k (Equiv.swap a b s) := by
-  rw [permK, param, IsFractionRing.ringEquivOfRingEquiv_algebraMap, param]
-  congr 1
-  exact rename_X _ _
+    permK (k := k) a b (param k s) = param k (Equiv.swap a b s) :=
+  (IsFractionRing.algEquivOfAlgEquiv_algebraMap _ _).trans (congrArg _ (rename_X _ _))
 
 private theorem perm_const (a b : ℕ) (v : k) :
-    permK a b (algebraMap k (GK k) v) = algebraMap k (GK k) v := by
-  rw [IsScalarTower.algebraMap_apply k (MvPolynomial ℕ k) (GK k), permK,
-    IsFractionRing.ringEquivOfRingEquiv_algebraMap]
-  congr 1
-  exact rename_C _ _
-
-private def linearForm (v : Fin n → k) : MvPolynomial (Fin n) k := ∑ j, C (v j) * X j
-
-private theorem homogeneous_linearForm (v : Fin n → k) : (linearForm v).IsHomogeneous 1 :=
-  IsHomogeneous.sum _ _ _ fun j _ => isHomogeneous_C_mul_X (v j) j
+    permK a b (algebraMap k (GK k) v) = algebraMap k (GK k) v := AlgEquiv.commutes _ v
 
 -- Independent parameters make the forms exchangeable; any block of n rows is invertible.
 private def genForm (k : Type*) [Field k] (n s : ℕ) : MvPolynomial (Fin n) (GK k) :=
-  linearForm fun j => (param k s) ^ j.val
+  Matrix.toMvPolynomial (Matrix.of fun t (j : Fin n) => param k t ^ j.val) s
 
 private theorem perm_form (a b s : ℕ) : mapEquiv (Fin n) (permK (k := k) a b) (genForm k n s) =
     genForm k n (Equiv.swap a b s) := by
-  simp [genForm, linearForm, map_C, map_X, perm_param]
+  simp [genForm, Matrix.toMvPolynomial, map_monomial, perm_param]
 
-private abbrev Mat (n : ℕ) (K : Type*) := Matrix (Fin n) (Fin n) K
-
-private def substRows (M : Mat n k) : MvPolynomial (Fin n) k →ₐ[k] MvPolynomial (Fin n) k :=
-  aeval fun i => linearForm (M i)
-
-private theorem compose_rows (A B : Mat n k) (i : Fin n) :
-    substRows B (linearForm (A i)) = linearForm ((A * B) i) := by
-  simp only [substRows, linearForm, map_sum, map_mul, aeval_C, aeval_X, Matrix.mul_apply,
-    Finset.mul_sum, Finset.sum_mul, mul_assoc]
-  rw [Finset.sum_comm]
-  simp only [MvPolynomial.algebraMap_eq]
-
-private theorem row_one (i : Fin n) : linearForm ((1 : Mat n k) i) = X i := by
-  classical
-  simp [linearForm, Matrix.one_apply, apply_ite C, ite_mul]
-
-private def rowEquiv (A : Mat n k) (ha : IsUnit A.det) :
-    MvPolynomial (Fin n) k ≃ₐ[k] MvPolynomial (Fin n) k :=
-  AlgEquiv.ofAlgHom (substRows A) (substRows A⁻¹) (by
-    ext1 i
-    simp only [AlgHom.comp_apply, AlgHom.id_apply]
-    rw [show substRows A⁻¹ (X i) = linearForm (A⁻¹ i) from aeval_X _ _]
-    rw [compose_rows, Matrix.nonsing_inv_mul A ha, row_one]) (by
-    ext1 i
-    simp only [AlgHom.comp_apply, AlgHom.id_apply]
-    rw [show substRows A (X i) = linearForm (A i) from aeval_X _ _]
-    rw [compose_rows, Matrix.mul_nonsing_inv A ha, row_one])
-
-private def rowMatrix (k : Type*) [Field k] (n s : ℕ) : Mat n (GK k) :=
+private def rowMatrix (k : Type*) [Field k] (n s : ℕ) : Matrix (Fin n) (Fin n) (GK k) :=
   Matrix.vandermonde fun i => param k (s + i.val)
 
 private theorem rowMatrix_unit (k : Type*) [Field k] (n s : ℕ) : IsUnit (rowMatrix k n s).det :=
@@ -806,14 +715,14 @@ private theorem block_spans {L : Ideal (MvPolynomial (Fin n) (GK k))} (s : ℕ)
     (hL : ∀ i : Fin n, genForm k n (s + i.val) ∈ L) : idealOfVars (Fin n) (GK k) ≤ L := by
   refine Ideal.span_le.mpr ?_
   rintro _ ⟨i, rfl⟩
-  let M := rowMatrix k n s
-  rw [← row_one, ← Matrix.nonsing_inv_mul M (rowMatrix_unit k n s), ← compose_rows]
-  change aeval (fun j => linearForm (M j)) (∑ j, C (M⁻¹ i j) * X j) ∈ L
-  simp only [map_sum, map_mul, aeval_C, aeval_X]
-  exact L.sum_mem fun j _ => L.mul_mem_left _ (hL j)
+  rw [← congrFun Matrix.toMvPolynomial_one i, ← Matrix.nonsing_inv_mul _ (rowMatrix_unit k n s),
+    Matrix.toMvPolynomial_mul, Matrix.toMvPolynomial, map_sum]
+  refine L.sum_mem fun j _ => ?_
+  rw [← C_mul_X_eq_monomial, map_mul, bind₁_X_right]
+  exact L.mul_mem_left _ (hL j)
 
 private abbrev glin (k : Type*) [Field k] (n s : ℕ) : (genForm k n s).IsHomogeneous 1 :=
-  homogeneous_linearForm _
+  Matrix.toMvPolynomial_isHomogeneous _ _
 
 private def symGood (k : Type*) [Field k] {n : ℕ} (s : ℕ) (I : HI (GK k) n) : Prop :=
   ∀ a b, s ≤ a → s ≤ b → transports (permK a b) I I
@@ -852,13 +761,7 @@ private theorem root_good (I : HI k n) (J : HI (GK k) n)
   unfold transports
   rw [hJ, Ideal.map_map]
   congr 1
-  apply RingHom.ext
-  intro p
-  change MvPolynomial.map (algebraMap k (GK k)) p =
-    MvPolynomial.map (permK (k := k) a b).toRingHom (MvPolynomial.map (algebraMap k (GK k)) p)
-  have he : (permK a b).toRingHom.comp (algebraMap k (GK k)) = algebraMap k (GK k) :=
-    RingHom.ext fun c => perm_const a b c
-  rw [MvPolynomial.map_map, he]
+  exact ringHom_ext (fun c => by simp [perm_const]) fun i => by simp
 
 private def before (k : Type*) [Field k] (n j : ℕ) : Ideal (MvPolynomial (Fin n) k) :=
   Ideal.span (X '' {i : Fin n | i.val < j})
@@ -880,13 +783,14 @@ private theorem notMem_before (i : Fin n) : X (R := k) i ∉ before k n i.val :=
 
 private def basisChange (k : Type*) [Field k] (n : ℕ) :
     MvPolynomial (Fin n) (GK k) ≃ₐ[GK k] MvPolynomial (Fin n) (GK k) :=
-  rowEquiv (n := n) (k := GK k) (rowMatrix k n 0) (rowMatrix_unit k n 0)
+  AlgEquiv.ofAlgHom (bind₁ (rowMatrix k n 0).toMvPolynomial)
+    (bind₁ (rowMatrix k n 0)⁻¹.toMvPolynomial)
+    (by ext1 i; simp [← Matrix.toMvPolynomial_mul, Matrix.nonsing_inv_mul _ (rowMatrix_unit k n 0)])
+    (by ext1 i; simp [← Matrix.toMvPolynomial_mul, Matrix.mul_nonsing_inv _ (rowMatrix_unit k n 0)])
 
 private theorem basisChange_X (i : Fin n) : basisChange k n (X i) = genForm k n i.val := by
-  change substRows _ (X i) = _
-  rw [show substRows (rowMatrix k n 0) (X i) = linearForm ((rowMatrix k n 0) i) from aeval_X _ _]
-  simp only [rowMatrix, genForm, Nat.zero_add]
-  rfl
+  rw [← Nat.zero_add i.val]
+  exact bind₁_X_right _ _
 
 private theorem flag_image {j : ℕ} (hj : j ≤ n) : (partialFlag (glin k n) j).toIdeal =
     (before (GK k) n j).map (basisChange k n).toRingHom := by
@@ -951,9 +855,9 @@ theorem gotzmann_persistence (I : HomogeneousIdeal (homogeneousSubmodule (Fin n)
     | succ n =>
       obtain ⟨J, hJ, hgenJ, hval⟩ := base_change (K := GK k) hg
       obtain ⟨G⟩ := MacaulayExpansion.nonempty (hd.trans_le ht) (hilbertFunction J t)
-      obtain ⟨P, x, h0, hn, hP, hx, hreg, hb⟩ := generic_flag I J hJ (hd.trans_le ht) G
       have hmax : hilbertFunction J (t + 1) = G.successor := by
         simpa only [G.successor_eq_macaulayPow, hval] using ih
-      simpa only [hval] using step_from_section_bounds J hgenJ G hmax P x h0 hn hP hx hreg hb
+      simpa only [hval] using step_from_section_bounds J hgenJ G hmax
+        (generic_flag I J hJ (hd.trans_le ht) G)
 
 end WantedExt.AlgebraicGeometry.ProjectiveHilbertGrowthWanted
