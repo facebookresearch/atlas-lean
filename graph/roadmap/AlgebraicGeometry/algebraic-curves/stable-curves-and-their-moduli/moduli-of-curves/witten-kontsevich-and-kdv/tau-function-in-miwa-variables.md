@@ -19,12 +19,13 @@ given by $\det(\Phi_{j-1}(\lambda_k)) / \prod_{j < k} (\lambda_k - \lambda_j)$ f
 ## Proof depends on
 
 - [The Schur polynomial as a quotient of alternants](../../../../../RepresentationTheory/lie-and-topological-representations/schur-weyl-duality/schur-polynomial.md)
-- [Compound mul](../../../../../LinearAlgebra/determinants-and-matrix-identities/compound/compound-mul.md), the formula of Cauchy and Binet for matrices with finitely many columns; the case
-  used here follows by truncation
+- [Adic completeness of multivariate power series](../../../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/is-adic-complete-maximal-ideal.md), for the powers of the ideal $(x_1,\ldots,x_N)$.
+- [Cauchy–Binet with a countable inner index over an adically complete ring](../../../../../LinearAlgebra/determinants-and-matrix-identities/compound/countable-cauchy-binet.md), for the determinant after clearing the negative powers in each column.
 
 ## Expansion
 
-A good expansion adds a page for the Cauchy–Binet formula for matrices with infinitely many columns.
+The countable Cauchy–Binet identity is needed for the series in $N$ variables. Check the cited
+sources for the admissible-basis normalization and the use of inverse variables in the determinant.
 
 ## Sources
 
