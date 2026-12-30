@@ -196,17 +196,6 @@ lemma planarLoad_balance_iff {ρ : Type*} [Fintype ρ]
 
 /-! ## D. Unit conversion at the declared dimensions -/
 
-/-- Converting force coordinates from `u1` to `u2` and back returns them. -/
-private lemma force_coord_dimScale_round_trip_of
-    (hround : ∀ {B : Type} [DimensionBasis B] [Fintype B] (u1 u2 : UnitScale B)
-      (d : Dimension B) (x : ℝ), (u2.dimScale u1 d : ℝ) * ((u1.dimScale u2 d : ℝ) * x) = x)
-    (u1 u2 : UnitScale ISQDimensionBase) {ι : Type*} (f : ι → ℝ) :
-    (u2.dimScale u1 forceDim : ℝ) • ((u1.dimScale u2 forceDim : ℝ) • f) = f := by
-  funext i
-  simp only [Pi.smul_apply]
-  exact hround _ _ _ _
-
-
 /-- Converting force coordinates from `u1` to `u2` and back
 returns them: the component form of
 `Units.QuantityDimensions.dimScale_round_trip` at `forceDim`
@@ -215,20 +204,7 @@ returns them: the component form of
 lemma force_components_dimScale_round_trip
     (u1 u2 : UnitScale ISQDimensionBase) {ι : Type*} (f : ι → ℝ) :
     (u2.dimScale u1 forceDim : ℝ) • ((u1.dimScale u2 forceDim : ℝ) • f) = f :=
-  force_coord_dimScale_round_trip_of
-    Units.QuantityDimensions.dimScale_round_trip u1 u2 f
-
-/-- A force vector typed as `WithDim forceDim (ι → ℝ)` converts from `u1` to `u2` and back to
-itself. -/
-private lemma force_withDim_dimScale_round_trip_of
-    (hround : ∀ {B : Type} [DimensionBasis B] [Fintype B] (u1 u2 : UnitScale B)
-      (d : Dimension B) (x : ℝ), (u2.dimScale u1 d : ℝ) * ((u1.dimScale u2 d : ℝ) * x) = x)
-    (u1 u2 : UnitScale ISQDimensionBase) {ι : Type} (F : WithDim forceDim (ι → ℝ)) :
-    (⟨(u2.dimScale u1 forceDim : ℝ) • ((u1.dimScale u2 forceDim : ℝ) • F.val)⟩ :
-      WithDim forceDim (ι → ℝ)) = F := by
-  apply WithDim.ext
-  exact force_coord_dimScale_round_trip_of hround u1 u2 F.val
-
+  funext fun i => Units.QuantityDimensions.dimScale_round_trip u1 u2 forceDim (f i)
 
 /-- A force vector typed as `WithDim forceDim (ι → ℝ)`
 converts from `u1` to `u2` and back to itself (the scalar
@@ -238,18 +214,7 @@ lemma force_vector_withDim_dimScale_round_trip
     (F : WithDim forceDim (ι → ℝ)) :
     (⟨(u2.dimScale u1 forceDim : ℝ) • ((u1.dimScale u2 forceDim : ℝ) • F.val)⟩ :
       WithDim forceDim (ι → ℝ)) = F :=
-  force_withDim_dimScale_round_trip_of
-    Units.QuantityDimensions.dimScale_round_trip u1 u2 F
-
-/-- Converting a moment coordinate from `u1` to `u2` and back returns it. -/
-private lemma moment_dimScale_round_trip_of
-    (hround : ∀ {B : Type} [DimensionBasis B] [Fintype B] (u1 u2 : UnitScale B)
-      (d : Dimension B) (x : ℝ), (u2.dimScale u1 d : ℝ) * ((u1.dimScale u2 d : ℝ) * x) = x)
-    (u1 u2 : UnitScale ISQDimensionBase) (m : ℝ) :
-    (u2.dimScale u1 (forceDim * single ISQDimensionBase.length) : ℝ) *
-      ((u1.dimScale u2 (forceDim * single ISQDimensionBase.length) : ℝ) * m) = m := by
-  exact hround _ _ _ _
-
+  WithDim.ext _ _ (force_components_dimScale_round_trip u1 u2 F.val)
 
 /-- Converting a moment coordinate from `u1` to `u2` and
 back returns it. -/
@@ -257,22 +222,7 @@ lemma moment_dimScale_round_trip
     (u1 u2 : UnitScale ISQDimensionBase) (m : ℝ) :
     (u2.dimScale u1 (forceDim * single ISQDimensionBase.length) : ℝ) *
       ((u1.dimScale u2 (forceDim * single ISQDimensionBase.length) : ℝ) * m) = m :=
-  moment_dimScale_round_trip_of
-    Units.QuantityDimensions.dimScale_round_trip u1 u2 m
-
-/-- A moment typed as `WithDim (forceDim * single .length) ℝ` converts from `u1` to `u2` and
-back to itself. -/
-private lemma moment_withDim_dimScale_round_trip_of
-    (hround : ∀ {B : Type} [DimensionBasis B] [Fintype B] (u1 u2 : UnitScale B)
-      (d : Dimension B) (x : ℝ), (u2.dimScale u1 d : ℝ) * ((u1.dimScale u2 d : ℝ) * x) = x)
-    (u1 u2 : UnitScale ISQDimensionBase)
-    (M : WithDim (forceDim * single ISQDimensionBase.length) ℝ) :
-    (⟨(u2.dimScale u1 (forceDim * single ISQDimensionBase.length) : ℝ) *
-        ((u1.dimScale u2 (forceDim * single ISQDimensionBase.length) : ℝ) * M.val)⟩ :
-      WithDim (forceDim * single ISQDimensionBase.length) ℝ) = M := by
-  apply WithDim.ext
-  exact moment_dimScale_round_trip_of hround u1 u2 M.val
-
+  Units.QuantityDimensions.dimScale_round_trip u1 u2 _ m
 
 /-- A moment typed as
 `WithDim (forceDim * single .length) ℝ` converts from `u1`
@@ -283,8 +233,7 @@ lemma moment_withDim_dimScale_round_trip
     (⟨(u2.dimScale u1 (forceDim * single ISQDimensionBase.length) : ℝ) *
         ((u1.dimScale u2 (forceDim * single ISQDimensionBase.length) : ℝ) * M.val)⟩ :
       WithDim (forceDim * single ISQDimensionBase.length) ℝ) = M :=
-  moment_withDim_dimScale_round_trip_of
-    Units.QuantityDimensions.dimScale_round_trip u1 u2 M
+  WithDim.ext _ _ (moment_dimScale_round_trip u1 u2 M.val)
 
 /-- Converting the lever arms by the length factor and the forces by the force factor converts
 the typed moment by the moment factor. -/
