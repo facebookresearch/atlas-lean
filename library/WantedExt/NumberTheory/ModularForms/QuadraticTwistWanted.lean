@@ -35,17 +35,6 @@ open scoped ModularForm
 
 namespace CuspForm
 
-/-- **Strong multiplicity one for weight-two newforms.** Let $M,N$ be positive integers.
-Let $f,g$ be weight-two cusp forms for $\Gamma_0(M),\Gamma_0(N)$ respectively, each in the
-new subspace (orthogonal to the old forms), with first Fourier coefficient $1$ and a Hecke
-eigenvector at each prime not dividing its own level. Write $a_n$ for the coefficient of
-$q^n$ at infinity, $q=e^{2\pi i z}$. If $a_p(f)=a_p(g)$ for all but finitely many primes $p$,
-then $M=N$ and $f=g$ as functions on the upper half-plane. -/
-public theorem_wanted IsGamma0Newform.eq_of_finite_qCoeff_prime_ne
-    {M N : ℕ} [NeZero M] [NeZero N] {f : CuspForm (Gamma0 M) 2} {g : CuspForm (Gamma0 N) 2}
-    (hf : IsGamma0Newform f) (hg : IsGamma0Newform g)
-    (h : {p : ℕ | p.Prime ∧ qCoeff ⇑f p ≠ qCoeff ⇑g p}.Finite) :
-    M = N ∧ ⇑f = ⇑g
 
 /-- **Atkin–Lehner eigenvalue at a squarefree exact divisor.** Let $N=QR$ be a factorisation
 into positive coprime integers with $Q$ squarefree. Let $f$ be a weight-two cusp form on
