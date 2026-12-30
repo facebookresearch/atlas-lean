@@ -21,30 +21,29 @@ import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Online classification with independent inputs
 
-In online binary classification, the learner sees an input, predicts its label with some
-probability, and then sees the label. If an adversary chooses the inputs, a finite VC dimension is
-not enough: the thresholds on the line have VC dimension at most `1`, yet every learner can be
-forced to a regret of `n/2` over `n` rounds. If the inputs are independent with a common law,
-unknown to the learner, a finite VC dimension suffices, even when the labels are chosen by an
-adversary who knows all the inputs, future ones included.
+In online binary classification, the learner sees an input, gives a probability of predicting `1`,
+and then sees the label. The two results contrast independent inputs with adversarial inputs.
 
-* `exists_learner_regret_le`: for a countable class of VC dimension at most `V`, there is a learner
-  whose regret is at most `R(x)` on every input sequence `x` and every labeling, at every horizon up
-  to `2^K`, where `R` depends neither on the labels nor on the law of the inputs, and over `2^K`
-  independent inputs of any common law it is integrable with mean at most
+* `exists_learner_regret_le`: on a measurable space, let `H` be a nonempty countable class of
+  measurable binary functions, with finite VC dimension at most a natural number `V`. There is one
+  learner such that for every natural `K` there is a nonnegative measurable bound `R(x)` on regret
+  for every input sequence `x` of length `2^K`, every labeling and every horizon up to `2^K`.
+  Labels may depend on all the inputs, future ones included. For independent inputs of any common
+  probability law, the same `R` is integrable with mean at most
   `1 + (1 + √2) √(2^K V K log 2 / 2) + V K (K + 3) + K`.
-* `thresholds_regret_ge`: the thresholds on the line have VC dimension at most `1`, but every
-  learner has regret at least `n/2` on some sequence of `n` inputs labeled by a threshold.
+* `thresholds_regret_ge`: the thresholds `x ↦ 1[c ≤ x]` on the real line with rational `c` have
+  VC dimension at most `1`, but for every learner and every natural `n` there is a sequence of `n`
+  inputs labeled by one such threshold on which the learner has regret at least `n/2`.
 
-Proof ideas. The learner restarts exponential weights at the times `2^j`, with one expert for each
-labeling of the `2^j` earlier inputs by the class; by the Sauer–Shelah lemma there are at most
-`2^{(j+1)V}` experts. An expert agrees with the function it represents on the earlier inputs, so
-they differ on the inputs of the block at most `D_j(x)` times, the largest number of disagreements
-there between two functions of the class that agree on the earlier inputs; exchanging the earlier
-and the current inputs at random, which does not change their law, gives `E D_j ≤ 2(j + 2)V + 1`.
-For the thresholds, the inputs are chosen by bisection: each is the midpoint of the interval of
-thresholds that agree with the earlier labels, and its label is the one to which the learner gives
-probability at most `1/2`.
+Proof ideas. For `V = 0`, the class contains just one function, which the learner predicts.
+For `V > 0`, the learner restarts exponential weights at times `2^j` (counting from zero), with one
+expert for each labeling of the `2^j` earlier inputs by the class. By the Sauer–Shelah lemma there
+are at most `2^{(j+1)V}` experts. For `j < K`, let `D_j(x)` be the largest number of disagreements
+in block `j` between two functions of the class that agree on the earlier inputs. This bounds the
+disagreements between each function and its expert. Randomly exchanging paired earlier and current
+inputs preserves their common product law and gives `E D_j ≤ 2(j + 2)V + 1`.
+For the thresholds, bisection maintains a nonempty interval of consistent rational thresholds.
+We label its midpoint with a label to which the learner gives probability at most `1/2`.
 
 ## References
 
@@ -141,114 +140,64 @@ private lemma dval_le {m : ℕ} (τ τ' : Fin m × Bool → Bool) : dval τ τ' 
   · exact (card_le_univ _).trans (by simp)
   · exact Nat.zero_le _
 
--- For one pair of traces, at most `2^(m - r)` swap sets make it disagree on `r` positions of the
--- second half while agreeing on the first.
+-- For `r ≥ 1`, at most `2^(m - r)` swap sets make a fixed pair of traces agree on the first
+-- half and disagree at least `r` times on the second.
 private lemma card_swap_mul_le {m r : ℕ} (hr : 1 ≤ r) (τ τ' : Fin m × Bool → Bool) :
     (univ.filter fun S : Finset (Fin m) =>
       r ≤ dval (τ ∘ swapQ S) (τ' ∘ swapQ S)).card * 2 ^ r ≤ 2 ^ m := by
   classical
-  set F := univ.filter fun i : Fin m => τ (i, false) ≠ τ' (i, false) ∨
-    τ (i, true) ≠ τ' (i, true) with hF
-  set Aset := univ.filter fun i : Fin m => τ (i, false) ≠ τ' (i, false) with hA
-  set W := univ.filter fun S : Finset (Fin m) => r ≤ dval (τ ∘ swapQ S) (τ' ∘ swapQ S) with hW
-  -- a swap set in `W` keeps the first halves equal
-  have hvalid : ∀ S ∈ W, ∀ i, τ (i, decide (i ∈ S)) = τ' (i, decide (i ∈ S)) := by
-    intro S hS i
-    rw [hW, mem_filter] at hS
-    have h := hS.2
-    unfold dval at h
-    split_ifs at h with hc
-    · have := hc i
-      simpa [swapQ] using this
-    · omega
-  -- and its count is at most the size of `F`
-  have hcount : ∀ S ∈ W, r ≤ F.card := by
+  set F := univ.filter fun i : Fin m => ∃ b, τ (i, b) ≠ τ' (i, b)
+  set W := univ.filter fun S : Finset (Fin m) => r ≤ dval (τ ∘ swapQ S) (τ' ∘ swapQ S)
+  -- Each swap in `W` gives agreement on the first half and at least `r` indices in `F`.
+  have hW : ∀ S ∈ W, (∀ i, τ (i, decide (i ∈ S)) = τ' (i, decide (i ∈ S))) ∧ r ≤ F.card := by
     intro S hS
     have h := (mem_filter.1 hS).2
     unfold dval at h
     split_ifs at h with hc
-    · refine h.trans (card_le_card fun i hi => ?_)
-      rw [mem_filter] at hi ⊢
-      refine ⟨mem_univ _, ?_⟩
-      have hv := hvalid S hS i
-      by_cases hiS : i ∈ S
-      · left
-        simpa [swapQ, hiS] using hi.2
-      · right
-        simpa [swapQ, hiS] using hi.2
+    · exact ⟨fun i => by simpa [swapQ] using hc i, h.trans (card_le_card fun i hi =>
+        mem_filter.2 ⟨mem_univ _, _, (mem_filter.1 hi).2⟩)⟩
     · omega
-  -- on `F`, a swap set in `W` is determined
-  have hdet : ∀ S ∈ W, S = (S \ F) ∪ Aset := by
-    intro S hS
-    ext i
-    have hv := hvalid S hS i
-    simp only [mem_union, mem_sdiff, hF, hA, mem_filter, mem_univ, true_and]
-    by_cases hiS : i ∈ S
-    · simp only [hiS, decide_true] at hv
-      simp only [hiS, true_iff]
-      tauto
-    · simp only [hiS, decide_false] at hv
-      simp only [hiS, false_iff]
-      tauto
   rcases W.eq_empty_or_nonempty with hWe | ⟨S0, hS0⟩
-  · rw [hWe, card_empty, zero_mul]
-    exact Nat.zero_le _
-  have hrF := hcount S0 hS0
+  · simp [hWe]
   have hFm : F.card ≤ m := (card_le_univ _).trans (by simp)
-  have hinj : Set.InjOn (fun S => S \ F) W := by
-    intro S1 h1 S2 h2 h12
-    rw [hdet S1 h1, hdet S2 h2]
-    simp only at h12
-    rw [h12]
+  -- At each `i ∈ F`, the disagreeing side must go second. Only choices outside `F` are free.
   have hcard : W.card ≤ (univ \ F).powerset.card :=
     card_le_card_of_injOn (fun S => S \ F)
-      (fun S _ => mem_powerset.2 (sdiff_subset_sdiff (subset_univ _) le_rfl)) hinj
+      (fun S _ => mem_powerset.2 (sdiff_subset_sdiff (subset_univ _) le_rfl))
+      fun S1 h1 S2 h2 h12 => by
+        ext i
+        by_cases hi : i ∈ F
+        · obtain ⟨b, hb⟩ := (mem_filter.1 hi).2
+          have forced (S) (hS : S ∈ W) : decide (i ∈ S) = !b := by
+            apply Bool.eq_not_of_ne
+            intro e
+            exact hb (e ▸ (hW S hS).1 i)
+          exact decide_eq_decide.1 ((forced S1 h1).trans (forced S2 h2).symm)
+        · simpa [hi] using Finset.ext_iff.1 h12 i
   rw [card_powerset, card_univ_sdiff, Fintype.card_fin] at hcard
   calc W.card * 2 ^ r ≤ 2 ^ (m - F.card) * 2 ^ F.card :=
-        Nat.mul_le_mul hcard (Nat.pow_le_pow_right (by norm_num) hrF)
+        Nat.mul_le_mul hcard (Nat.pow_le_pow_right (by norm_num) (hW S0 hS0).2)
     _ = 2 ^ m := by rw [← pow_add, Nat.sub_add_cancel hFm]
 
 -- `∑_{1 ≤ r ≤ m} min(1, 2^L / 2^r) ≤ L + 1`.
-private lemma sum_min_le (L : ℕ) : ∀ m : ℕ,
-    ∑ r ∈ Icc 1 m, min 1 ((2 : ℝ) ^ L / 2 ^ r) ≤ if m ≤ L then (m : ℝ) else L + 1 - 2 ^ L / 2 ^ m
-  | 0 => by simp
-  | m + 1 => by
-    have ih := sum_min_le L m
-    rw [sum_Icc_succ_top (by omega)]
-    have h2 : (0 : ℝ) < 2 ^ (m + 1) := by positivity
-    by_cases hm : m + 1 ≤ L
-    · rw [ite_eq_left (by omega)] at ih
-      rw [ite_eq_left hm]
-      push_cast
-      linarith [min_le_left (1 : ℝ) (2 ^ L / 2 ^ (m + 1))]
-    · rw [ite_eq_right hm]
-      have hle : (2 : ℝ) ^ L / 2 ^ (m + 1) ≤ 1 / 2 := by
-        rw [div_le_iff₀ h2, pow_succ]
-        have : (2 : ℝ) ^ L ≤ 2 ^ m := pow_le_pow_right₀ (by norm_num) (by omega)
-        linarith
-      rw [min_eq_right (by linarith)]
-      have e : (2 : ℝ) ^ L / 2 ^ m = 2 * (2 ^ L / 2 ^ (m + 1)) := by
-        rw [pow_succ]
-        field_simp
-      by_cases hmL : m ≤ L
-      · rw [ite_eq_left hmL] at ih
-        have hmL' : m = L := by omega
-        subst hmL'
-        have : (2 : ℝ) ^ m / 2 ^ (m + 1) = 1 / 2 := by
-          rw [pow_succ]
-          field_simp
-        rw [this]
-        linarith
-      · rw [ite_eq_right hmL] at ih
-        linarith
-
-private lemma sum_min_le' (L m : ℕ) : ∑ r ∈ Icc 1 m, min 1 ((2 : ℝ) ^ L / 2 ^ r) ≤ L + 1 := by
-  refine (sum_min_le L m).trans ?_
-  split_ifs with h
-  · have : (m : ℝ) ≤ L := by exact_mod_cast h
-    linarith
-  · have : (0 : ℝ) ≤ 2 ^ L / 2 ^ m := by positivity
-    linarith
+private lemma sum_min_le (L m : ℕ) :
+    ∑ r ∈ range m, min 1 ((2 : ℝ) ^ L / 2 ^ (r + 1)) ≤ L + 1 := by
+  induction L generalizing m with
+  | zero =>
+    -- The geometric tail telescopes, since each term is half the preceding one.
+    calc _ ≤ ∑ r ∈ range m, (1 / (2 : ℝ) ^ r - 1 / 2 ^ (r + 1)) := by
+            refine sum_le_sum fun r _ => (min_le_right _ _).trans_eq ?_
+            rw [pow_succ]
+            field_simp
+            ring
+      _ ≤ _ := by rw [sum_range_sub' (fun i => 1 / (2 : ℝ) ^ i)]; simp
+  | succ L ih =>
+    cases m with
+    | zero => simp only [range_zero, sum_empty]; positivity
+    | succ m =>
+      rw [sum_range_succ', Nat.cast_succ]
+      refine add_le_add (le_trans (le_of_eq (sum_congr rfl fun r _ => ?_)) (ih m)) (min_le_left _ _)
+      rw [pow_succ, pow_succ _ (r + 1), mul_div_mul_right _ _ two_ne_zero]
 
 -- The double-sample count: averaged over the swap sets, the largest disagreement between two
 -- traces of `T` on the second half, among pairs that agree on the first half, is at most
@@ -259,73 +208,43 @@ private lemma sum_sup_dval_le {m L : ℕ} (T : Finset (Fin m × Bool → Bool))
       dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S) : ℕ) : ℝ)) ≤ (L + 1) * 2 ^ m := by
   classical
   set G : Finset (Fin m) → ℕ := fun S => (T ×ˢ T).sup fun pr =>
-    dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S) with hG
+    dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S)
   have hGm : ∀ S, G S ≤ m := fun S => Finset.sup_le fun pr _ => dval_le _ _
-  -- `G S` is the number of `r ∈ [1, m]` with `r ≤ G S`
-  have hcount : ∀ S, (G S : ℝ) = ∑ r ∈ Icc 1 m, if r ≤ G S then (1 : ℝ) else 0 := by
-    intro S
-    rw [sum_ite, sum_const_zero, add_zero, sum_const, nsmul_eq_mul, mul_one]
-    have : (Icc 1 m).filter (fun r => r ≤ G S) = Icc 1 (G S) := by
+  -- `G S` is the number of `r < m` with `r < G S`
+  have hcount : ∀ S, (G S : ℝ) = ∑ r ∈ range m, if r < G S then (1 : ℝ) else 0 := fun S => by
+    have : (range m).filter (fun r => r < G S) = range (G S) := by
       ext r
-      simp only [mem_filter, mem_Icc]
-      constructor
-      · rintro ⟨⟨h1, -⟩, h2⟩
-        exact ⟨h1, h2⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨h1, h2.trans (hGm S)⟩, h2⟩
-    rw [this, Nat.card_Icc]
-    simp
-  -- for every `r ≥ 1`, few swap sets reach `r`
-  have hr : ∀ r ∈ Icc 1 m,
-      ((univ.filter fun S : Finset (Fin m) => r ≤ G S).card : ℝ) ≤
-        2 ^ m * min 1 ((2 : ℝ) ^ L / 2 ^ r) := by
-    intro r hr
-    have hr1 : 1 ≤ r := (mem_Icc.1 hr).1
-    have hsub : (univ.filter fun S : Finset (Fin m) => r ≤ G S) ⊆
-        (T ×ˢ T).biUnion fun pr => univ.filter fun S : Finset (Fin m) =>
-          r ≤ dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S) := by
-      intro S hS
-      rw [mem_filter] at hS
-      obtain ⟨pr, hpr, hle⟩ := (Finset.le_sup_iff (by rw [Nat.bot_eq_zero]; omega)).1 hS.2
-      exact mem_biUnion.2 ⟨pr, hpr, mem_filter.2 ⟨mem_univ _, hle⟩⟩
-    have h1 : ((univ.filter fun S : Finset (Fin m) => r ≤ G S).card : ℝ) ≤ 2 ^ m := by
-      have := card_le_univ (univ.filter fun S : Finset (Fin m) => r ≤ G S)
-      rw [Fintype.card_finset, Fintype.card_fin] at this
-      exact_mod_cast this
-    have h2 : ((univ.filter fun S : Finset (Fin m) => r ≤ G S).card : ℝ) * 2 ^ r ≤
+      simp only [mem_filter, mem_range]
+      exact and_iff_right_of_imp fun h => h.trans_le (hGm S)
+    rw [sum_boole, this, card_range]
+  -- for every `r`, few swap sets exceed `r`
+  have hr : ∀ r ∈ range m, ((univ.filter fun S : Finset (Fin m) => r < G S).card : ℝ) ≤
+      2 ^ m * min 1 ((2 : ℝ) ^ L / 2 ^ (r + 1)) := by
+    intro r _
+    have h1 : ((univ.filter fun S : Finset (Fin m) => r < G S).card : ℝ) ≤ 2 ^ m := by
+      exact_mod_cast (card_le_univ _).trans (by simp)
+    have h2 : (univ.filter fun S : Finset (Fin m) => r < G S).card * 2 ^ (r + 1) ≤
         2 ^ L * 2 ^ m := by
-      have hb := card_le_card hsub
-      have hbu := card_biUnion_le (s := T ×ˢ T) (t := fun pr =>
-        univ.filter fun S : Finset (Fin m) => r ≤ dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S))
-      have hmul : ((T ×ˢ T).sum fun pr => (univ.filter fun S : Finset (Fin m) =>
-          r ≤ dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S)).card) * 2 ^ r ≤ T.card ^ 2 * 2 ^ m := by
-        rw [sum_mul, sq, ← card_product]
-        calc _ ≤ ∑ _pr ∈ T ×ˢ T, 2 ^ m := sum_le_sum fun pr _ => card_swap_mul_le hr1 _ _
-          _ = (T ×ˢ T).card * 2 ^ m := by rw [sum_const, smul_eq_mul]
-      have hnat : (univ.filter fun S : Finset (Fin m) => r ≤ G S).card * 2 ^ r ≤
-          2 ^ L * 2 ^ m :=
-        calc _ ≤ ((T ×ˢ T).sum fun pr => (univ.filter fun S : Finset (Fin m) =>
-              r ≤ dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S)).card) * 2 ^ r :=
-              Nat.mul_le_mul_right _ (hb.trans hbu)
-          _ ≤ T.card ^ 2 * 2 ^ m := hmul
-          _ ≤ 2 ^ L * 2 ^ m := Nat.mul_le_mul_right _ hT
-      exact_mod_cast hnat
-    have h2r : (0 : ℝ) < 2 ^ r := by positivity
-    rcases le_total 1 ((2 : ℝ) ^ L / 2 ^ r) with h | h
-    · rw [min_eq_left h, mul_one]
-      exact h1
-    · rw [min_eq_right h, mul_div_assoc', le_div_iff₀ h2r]
-      linarith
-  calc (∑ S : Finset (Fin m), (G S : ℝ))
-      = ∑ r ∈ Icc 1 m, ((univ.filter fun S : Finset (Fin m) => r ≤ G S).card : ℝ) := by
-        simp only [hcount]
-        rw [sum_comm]
-        refine sum_congr rfl fun r _ => ?_
-        rw [sum_boole]
-    _ ≤ ∑ r ∈ Icc 1 m, 2 ^ m * min 1 ((2 : ℝ) ^ L / 2 ^ r) := sum_le_sum hr
-    _ = 2 ^ m * ∑ r ∈ Icc 1 m, min 1 ((2 : ℝ) ^ L / 2 ^ r) := by rw [mul_sum]
-    _ ≤ 2 ^ m * (L + 1) := mul_le_mul_of_nonneg_left (sum_min_le' L m) (by positivity)
-    _ = (L + 1) * 2 ^ m := by ring
+      have hsub : (univ.filter fun S : Finset (Fin m) => r < G S) ⊆
+          (T ×ˢ T).biUnion fun pr => univ.filter fun S : Finset (Fin m) =>
+            r + 1 ≤ dval (pr.1 ∘ swapQ S) (pr.2 ∘ swapQ S) := fun S hS => by
+        obtain ⟨pr, hpr, hle⟩ := (Finset.lt_sup_iff).1 (mem_filter.1 hS).2
+        exact mem_biUnion.2 ⟨pr, hpr, mem_filter.2 ⟨mem_univ _, hle⟩⟩
+      refine (Nat.mul_le_mul_right _ ((card_le_card hsub).trans card_biUnion_le)).trans ?_
+      rw [sum_mul]
+      refine (sum_le_card_nsmul _ _ _ fun pr _ => card_swap_mul_le (by omega) _ _).trans ?_
+      rw [card_product, ← sq, smul_eq_mul]
+      exact Nat.mul_le_mul_right _ hT
+    rw [mul_min_of_nonneg _ _ (by positivity), mul_one, mul_div_assoc', mul_comm (2 ^ m) (2 ^ L)]
+    refine le_min h1 ((le_div_iff₀ (by positivity)).2 ?_)
+    exact_mod_cast h2
+  change ∑ S, (G S : ℝ) ≤ _
+  simp only [hcount]
+  rw [sum_comm]
+  simp only [sum_boole]
+  refine (sum_le_sum hr).trans ?_
+  rw [← mul_sum, mul_comm]
+  exact mul_le_mul_of_nonneg_right (sum_min_le L m) (by positivity)
 
 /-! ### The learner -/
 
@@ -398,41 +317,22 @@ private lemma pred_congr (H : Set (X → Bool)) (V : ℕ) {xs xs' : ℕ → X} {
   split_ifs with ht
   · rfl
   · have hle := Nat.pow_log_le_self 2 ht
-    have h1 : (fun i : Fin (2 ^ Nat.log 2 t) => xs i) = fun i : Fin (2 ^ Nat.log 2 t) => xs' i :=
-      funext fun i => hx _ (by omega)
-    have h2 : (fun s : Fin (t - 2 ^ Nat.log 2 t) => xs (2 ^ Nat.log 2 t + s)) =
-        fun s : Fin (t - 2 ^ Nat.log 2 t) => xs' (2 ^ Nat.log 2 t + s) :=
-      funext fun s => hx _ (by omega)
-    have h3 : (fun s : Fin (t - 2 ^ Nat.log 2 t) => ys (2 ^ Nat.log 2 t + s)) =
-        fun s : Fin (t - 2 ^ Nat.log 2 t) => ys' (2 ^ Nat.log 2 t + s) :=
-      funext fun s => hy _ (by omega)
-    rw [h1, h2, h3]
-
-private lemma blockCore_len_congr (H : Set (X → Bool)) (V j : ℕ) (past : Fin (2 ^ j) → X)
-    (f : ℕ → X) (g : ℕ → Bool) {d₁ d₂ : ℕ} (hd : d₁ = d₂) (x : X) :
-    blockCore H V j (d := d₁) past (fun s => f s) (fun s => g s) x =
-      blockCore H V j (d := d₂) past (fun s => f s) (fun s => g s) x := by
-  subst hd
-  rfl
+    congr 1 <;> funext i
+    · exact hx _ (by omega)
+    · exact hx _ (by omega)
+    · exact hy _ (by omega)
 
 -- In block `j`, the prediction is that of exponential weights restarted at `2^j`.
 private lemma pred_block (H : Set (X → Bool)) (V : ℕ) (xs : ℕ → X) (ys : ℕ → Bool) {j d : ℕ}
     (hd : d < 2 ^ j) (x : X) :
     pred H V xs ys (2 ^ j + d) x = blockCore H V j (d := d) (fun i => xs i)
       (fun s => xs (2 ^ j + s)) (fun s => ys (2 ^ j + s)) x := by
-  have hlog : Nat.log 2 (2 ^ j + d) = j :=
+  generalize ht : 2 ^ j + d = t
+  have ht0 : t ≠ 0 := by rw [← ht]; positivity
+  obtain rfl : Nat.log 2 t = j :=
     Nat.log_eq_of_pow_le_of_lt_pow (by omega) (by rw [pow_succ]; omega)
-  have hne : 2 ^ j + d ≠ 0 := by positivity
-  have key : ∀ k, k = j → blockCore H V k (d := 2 ^ j + d - 2 ^ k) (fun i => xs i)
-      (fun s => xs (2 ^ k + s)) (fun s => ys (2 ^ k + s)) x =
-      blockCore H V j (d := d) (fun i => xs i) (fun s => xs (2 ^ j + s))
-        (fun s => ys (2 ^ j + s)) x := by
-    rintro k rfl
-    exact blockCore_len_congr H V k _ (fun s => xs (2 ^ k + s)) (fun s => ys (2 ^ k + s))
-      (by omega) x
-  unfold pred
-  rw [ite_eq_right hne]
-  exact key _ hlog
+  obtain rfl : d = t - 2 ^ Nat.log 2 t := by omega
+  rw [pred, ite_eq_right ht0]
 
 -- For predictions in `{0, 1}`, the absolute loss of the weighted average is the weighted average
 -- of the absolute losses.
@@ -624,22 +524,15 @@ private lemma path_bound {H : Set (X → Bool)} (hfin : HasFiniteVCDim H) {V : �
       ∑ t ∈ Ico (min (2 ^ j) n) (min (2 ^ (j + 1)) n), mist t +
         (√(2 ^ j * (V * (j + 1) * Real.log 2) / 2) + (blockDis H j x : ℝ)) := by
     intro j hj
-    have hjK : j < K := mem_range.1 hj
-    have h2j : 2 ^ (j + 1) ≤ 2 ^ K := Nat.pow_le_pow_right (by norm_num) hjK
     have hc0 : 0 ≤ √(2 ^ j * (V * (j + 1) * Real.log 2) / 2) := Real.sqrt_nonneg _
     have hD0 : (0 : ℝ) ≤ blockDis H j x := Nat.cast_nonneg _
+    have h2 : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
     rcases le_or_gt n (2 ^ j) with hnj | hnj
-    · have e1 : min (2 ^ j) n = n := min_eq_right hnj
-      have e2 : min (2 ^ (j + 1)) n = n :=
-        min_eq_right (hnj.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
-      rw [e1, e2, Ico_self, sum_empty, sum_empty]
+    · rw [min_eq_right hnj, min_eq_right (by omega), Ico_self, sum_empty, sum_empty]
       linarith
     set d := min (2 ^ (j + 1)) n - 2 ^ j with hd
-    have hdj : d ≤ 2 ^ j := by
-      have : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
-      omega
-    have e1 : min (2 ^ j) n = 2 ^ j := min_eq_left hnj.le
-    rw [e1, sum_Ico_eq_sum_range, sum_Ico_eq_sum_range, ← hd]
+    have hdj : d ≤ 2 ^ j := by omega
+    rw [min_eq_left hnj.le, sum_Ico_eq_sum_range, sum_Ico_eq_sum_range, ← hd]
     -- the expert of the trace of `h`
     set past : Fin (2 ^ j) → X := fun i => ext x i with hpast
     have hτ : (fun i : Fin (2 ^ j) => h (ext x i)) ∈ posTraces H past :=
@@ -656,41 +549,25 @@ private lemma path_bound {H : Set (X → Bool)} (hfin : HasFiniteVCDim H) {V : �
         cases ext y (2 ^ j + s) <;> norm_num
     have hdis : ∑ s ∈ range d, (if g (ext x (2 ^ j + s)) = h (ext x (2 ^ j + s)) then 0 else 1 :
         ℝ) ≤ blockDis H j x := by
-      have hsub : ∑ s ∈ range d, (if g (ext x (2 ^ j + s)) = h (ext x (2 ^ j + s)) then 0 else 1 :
-          ℝ) ≤ ∑ s ∈ range (2 ^ j),
-            (if g (ext x (2 ^ j + s)) = h (ext x (2 ^ j + s)) then 0 else 1 : ℝ) :=
-        sum_le_sum_of_subset_of_nonneg (range_subset_range.2 hdj)
-          fun s _ _ => by split_ifs <;> norm_num
-      refine hsub.trans ?_
-      rw [← Fin.sum_univ_eq_sum_range (fun s =>
-        (if g (ext x (2 ^ j + s)) = h (ext x (2 ^ j + s)) then 0 else 1 : ℝ))]
-      have hmemg : (fun q => g (ext x (posN j q))) ∈ posTraces H fun q => ext x (posN j q) :=
-        mem_posTraces.2 ⟨g, hgH, fun q => rfl⟩
-      have hmemh : (fun q => h (ext x (posN j q))) ∈ posTraces H fun q => ext x (posN j q) :=
-        mem_posTraces.2 ⟨h, hh, fun q => rfl⟩
-      have hle : dval (fun q => g (ext x (posN j q))) (fun q => h (ext x (posN j q))) ≤
-          blockDis H j x := by
-        unfold blockDis
-        exact Finset.le_sup (f := fun pr : (Fin (2 ^ j) × Bool → Bool) ×
-          (Fin (2 ^ j) × Bool → Bool) => dval pr.1 pr.2)
-          (b := ((fun q => g (ext x (posN j q))), (fun q => h (ext x (posN j q)))))
-          (mem_product.2 ⟨hmemg, hmemh⟩)
+      refine (sum_le_sum_of_subset_of_nonneg (range_subset_range.2 hdj)
+        fun s _ _ => by split_ifs <;> norm_num).trans ?_
       have hdv : dval (fun q => g (ext x (posN j q))) (fun q => h (ext x (posN j q))) =
           (univ.filter fun i : Fin (2 ^ j) =>
             g (ext x (2 ^ j + i)) ≠ h (ext x (2 ^ j + i))).card := by
         unfold dval
         rw [ite_eq_left (fun i => by simpa [posN] using hgpast i)]
-        congr 1
-        ext i
         simp [posN, add_comm]
+      have hle : dval (fun q => g (ext x (posN j q))) (fun q => h (ext x (posN j q))) ≤
+          blockDis H j x := Finset.le_sup (f := fun pr : (Fin (2 ^ j) × Bool → Bool) ×
+            (Fin (2 ^ j) × Bool → Bool) => dval pr.1 pr.2)
+          (b := (fun q => g (ext x (posN j q)), fun q => h (ext x (posN j q))))
+          (mem_product.2 ⟨mem_posTraces.2 ⟨g, hgH, fun q => rfl⟩,
+            mem_posTraces.2 ⟨h, hh, fun q => rfl⟩⟩)
       rw [hdv] at hle
-      calc ∑ i : Fin (2 ^ j), (if g (ext x (2 ^ j + i)) = h (ext x (2 ^ j + i)) then 0 else 1 : ℝ)
-          = ((univ.filter fun i : Fin (2 ^ j) =>
-              g (ext x (2 ^ j + i)) ≠ h (ext x (2 ^ j + i))).card : ℝ) := by
-            rw [card_eq_sum_ones, Nat.cast_sum, sum_filter]
-            refine sum_congr rfl fun i _ => ?_
-            split_ifs <;> simp_all
-        _ ≤ blockDis H j x := by exact_mod_cast hle
+      rw [← Fin.sum_univ_eq_sum_range (fun s =>
+        (if g (ext x (2 ^ j + s)) = h (ext x (2 ^ j + s)) then 0 else 1 : ℝ))]
+      refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hle)
+      simp [card_filter, ite_not]
     have hsum := sum_le_sum fun s (_ : s ∈ range d) => hpt s
     rw [sum_add_distrib] at hsum
     linarith
@@ -700,22 +577,19 @@ private lemma path_bound {H : Set (X → Bool)} (hfin : HasFiniteVCDim H) {V : �
 
 /-! ### The protocol -/
 
-private lemma take_getD_fst {K : ℕ} (x : Fin (2 ^ K) → X) (y : Fin (2 ^ K) → Bool) {n : ℕ}
-    (hn : n ≤ 2 ^ K) {t s : ℕ} (hst : s < t) (htn : t ≤ n) (z : X) :
-    (((List.ofFn fun i : Fin n => (x (Fin.castLE hn i), y (Fin.castLE hn i))).take t)[s]?.map
-      Prod.fst).getD z = ext x s := by
-  rw [List.getElem?_take, ite_eq_left hst, List.getElem?_ofFn, dite_eq_left (by omega)]
-  simp only [Option.map_some, Option.getD_some]
-  rw [ext_of_lt x (by omega)]
-  rfl
-
-private lemma take_getD_snd {K : ℕ} (x : Fin (2 ^ K) → X) (y : Fin (2 ^ K) → Bool) {n : ℕ}
-    (hn : n ≤ 2 ^ K) {t s : ℕ} (hst : s < t) (htn : t ≤ n) :
-    (((List.ofFn fun i : Fin n => (x (Fin.castLE hn i), y (Fin.castLE hn i))).take t)[s]?.map
-      Prod.snd).getD false = ext y s := by
-  rw [List.getElem?_take, ite_eq_left hst, List.getElem?_ofFn, dite_eq_left (by omega)]
-  simp only [Option.map_some, Option.getD_some]
-  rw [ext_of_lt y (by omega)]
+-- Reindex both loss sums by the rounds `t < n`, using the extended inputs and labels.
+private lemma sum_examples {K n : ℕ} (x : Fin (2 ^ K) → X) (y : Fin (2 ^ K) → Bool)
+    (hn : n ≤ 2 ^ K) (φ : ℕ → X × Bool → ℝ) :
+    let S := List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t))
+    ∑ t : Fin S.length, φ t S[t] = ∑ t ∈ range n, φ t (ext x t, ext y t) := by
+  intro S
+  have hlen : n = S.length := List.length_ofFn.symm
+  rw [← Equiv.sum_comp (finCongr hlen),
+    ← Fin.sum_univ_eq_sum_range fun t => φ t (ext x t, ext y t)]
+  refine sum_congr rfl fun t _ => ?_
+  have ht := t.isLt.trans_le hn
+  rw [ext_of_lt x ht, ext_of_lt y ht]
+  simp only [S, finCongr_apply, Fin.getElem_fin, Fin.val_cast, List.getElem_ofFn]
   rfl
 
 private lemma expectedMistakes_learner {H : Set (X → Bool)} {V K : ℕ} (x : Fin (2 ^ K) → X)
@@ -723,128 +597,49 @@ private lemma expectedMistakes_learner {H : Set (X → Bool)} {V K : ℕ} (x : F
     expectedMistakes (learner H V)
         (List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t))) =
       ∑ t ∈ range n, |pred H V (ext x) (ext y) t (ext x t) - (ext y t).toNat| := by
-  set S := List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t)) with hS
-  have hlen : S.length = n := List.length_ofFn
-  unfold expectedMistakes
-  rw [Fintype.sum_equiv (finCongr hlen) _
-    (fun t : Fin n => |pred H V (ext x) (ext y) t (ext x t) - (ext y t).toNat|),
-    Fin.sum_univ_eq_sum_range (fun t => |pred H V (ext x) (ext y) t (ext x t) - (ext y t).toNat|)]
-  intro t
-  have ht : (t : ℕ) < n := by rw [← hlen]; exact t.isLt
-  have hSt : S[(t : ℕ)] = (x ⟨t, by omega⟩, y ⟨t, by omega⟩) := by
-    simp only [hS, List.getElem_ofFn]
-    rfl
-  simp only [finCongr_apply, Fin.val_cast, Fin.getElem_fin]
-  rw [hSt]
-  simp only [learner]
-  have hlt : (S.take t).length = t := by rw [List.length_take]; omega
-  rw [hlt, ← ext_of_lt x (by omega), ← ext_of_lt y (by omega)]
-  congr 2
-  exact pred_congr H V (fun s hs => take_getD_fst x y hn hs ht.le _)
-    (fun s hs => take_getD_snd x y hn hs ht.le) _
+  let S := List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t))
+  refine (sum_examples x y hn fun t e => |(learner H V (S.take t) e.1 : ℝ) - e.2.toNat|).trans ?_
+  refine sum_congr rfl fun t ht => ?_
+  have htn := mem_range.1 ht
+  have hget (s : ℕ) (hs : s < t) : (S.take t)[s]? = some (ext x s, ext y s) := by
+    have hsn := hs.trans htn
+    rw [List.getElem?_take_of_lt hs, ext_of_lt x (hsn.trans_le hn), ext_of_lt y (hsn.trans_le hn)]
+    simp [S, hsn]
+  have hlen : (S.take t).length = t := by simp [S, htn.le]
+  simp only [learner, hlen]
+  rw [pred_congr H V (xs' := ext x) (ys' := ext y) (fun s hs => by rw [hget s hs]; rfl)
+    (fun s hs => by rw [hget s hs]; rfl)]
 
 private lemma mistakes_ofFn {K : ℕ} (x : Fin (2 ^ K) → X)
     (y : Fin (2 ^ K) → Bool) {n : ℕ} (hn : n ≤ 2 ^ K) (h : X → Bool) :
     (mistakes (fun _ => h)
         (List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t))) : ℝ) =
       ∑ t ∈ range n, (if h (ext x t) = ext y t then 0 else 1 : ℝ) := by
-  set S := List.ofFn fun t : Fin n => (x (Fin.castLE hn t), y (Fin.castLE hn t)) with hS
-  have hlen : S.length = n := List.length_ofFn
   unfold mistakes
   push_cast
-  rw [Fintype.sum_equiv (finCongr hlen) _
-    (fun t : Fin n => (if h (ext x t) = ext y t then 0 else 1 : ℝ)),
-    Fin.sum_univ_eq_sum_range (fun t => (if h (ext x t) = ext y t then 0 else 1 : ℝ))]
-  intro t
-  have ht : (t : ℕ) < n := by rw [← hlen]; exact t.isLt
-  have hSt : S[(t : ℕ)] = (x ⟨t, by omega⟩, y ⟨t, by omega⟩) := by
-    simp only [hS, List.getElem_ofFn]
-    rfl
-  simp only [finCongr_apply, Fin.val_cast, Fin.getElem_fin]
-  simp only [hSt, ext_of_lt x (show (t : ℕ) < 2 ^ K by omega),
-    ext_of_lt y (show (t : ℕ) < 2 ^ K by omega)]
+  exact sum_examples x y hn fun _ e => if h e.1 = e.2 then 0 else 1
 
 /-! ### The double sample -/
 
--- The exchange of the positions `i` and `2^j + i` for `i ∈ S`, on `ℕ`.
-private def swN (j : ℕ) (S : Finset (Fin (2 ^ j))) (r : ℕ) : ℕ :=
-  if r < 2 ^ (j + 1) then
-    posN j (swapQ S (⟨r % 2 ^ j, Nat.mod_lt _ (by positivity)⟩, decide (2 ^ j ≤ r)))
-  else r
+-- Embed the paired positions before and inside block `j` into the `2^K` coordinates.
+private def pos {K j : ℕ} (hj : j < K) : Fin (2 ^ j) × Bool ↪ Fin (2 ^ K) where
+  toFun q := ⟨posN j q, (posN_lt j q).trans_le (Nat.pow_le_pow_right (by norm_num) hj)⟩
+  inj' := by
+    rintro ⟨i, b⟩ ⟨i', b'⟩ h
+    have e := congrArg Fin.val h
+    cases b <;> cases b' <;> simp [posN] at e ⊢ <;> omega
 
-private lemma posN_inv (j : ℕ) {r : ℕ} (hr : r < 2 ^ (j + 1)) :
-    posN j (⟨r % 2 ^ j, Nat.mod_lt _ (by positivity)⟩, decide (2 ^ j ≤ r)) = r := by
-  unfold posN
-  have h2 : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
-  by_cases h : 2 ^ j ≤ r
-  · have hm : r % 2 ^ j = r - 2 ^ j := by
-      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-    simp only [h, decide_true, ite_true, hm]
-    omega
-  · have hm : r % 2 ^ j = r := Nat.mod_eq_of_lt (by omega)
-    simp [h, hm]
-
-private lemma inv_posN (j : ℕ) (q : Fin (2 ^ j) × Bool) :
-    ((⟨posN j q % 2 ^ j, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ j)),
-      decide (2 ^ j ≤ posN j q)) = q := by
-  obtain ⟨i, b⟩ := q
-  have hi := i.isLt
-  cases b
-  · simp only [posN, Bool.false_eq_true, ite_false, add_zero, Prod.mk.injEq]
-    refine ⟨Fin.ext (Nat.mod_eq_of_lt hi), ?_⟩
-    simp only [decide_eq_false_iff_not, not_le]
-    exact hi
-  · simp only [posN, ite_true, Prod.mk.injEq]
-    refine ⟨Fin.ext (by simp [Nat.add_mod_right, Nat.mod_eq_of_lt hi]), ?_⟩
-    simp
-
-private lemma swN_posN (j : ℕ) (S : Finset (Fin (2 ^ j))) (q : Fin (2 ^ j) × Bool) :
-    swN j S (posN j q) = posN j (swapQ S q) := by
-  unfold swN
-  rw [ite_eq_left (posN_lt j q), inv_posN]
-
-private lemma swN_swN (j : ℕ) (S : Finset (Fin (2 ^ j))) (r : ℕ) :
-    swN j S (swN j S r) = r := by
-  by_cases hr : r < 2 ^ (j + 1)
-  · have e : swN j S r =
-        posN j (swapQ S (⟨r % 2 ^ j, Nat.mod_lt _ (by positivity)⟩, decide (2 ^ j ≤ r))) := by
-      unfold swN
-      rw [ite_eq_left hr]
-    rw [e, swN_posN, swapQ_swapQ, posN_inv j hr]
-  · have e : swN j S r = r := by
-      unfold swN
-      rw [ite_eq_right hr]
-    rw [e, e]
-
-private lemma swN_lt {K j : ℕ} (hj : j < K) (S : Finset (Fin (2 ^ j))) {r : ℕ}
-    (hr : r < 2 ^ K) : swN j S r < 2 ^ K := by
-  have h2 : 2 ^ (j + 1) ≤ 2 ^ K := Nat.pow_le_pow_right (by norm_num) hj
-  by_cases hr' : r < 2 ^ (j + 1)
-  · unfold swN
-    rw [ite_eq_left hr']
-    exact (posN_lt j _).trans_le h2
-  · unfold swN
-    rw [ite_eq_right hr']
-    exact hr
-
--- The exchange, as an involutive permutation of the `2^K` coordinates.
+-- The exchange of the positions `i` and `2^j + i` for `i ∈ S`, as a permutation of the `2^K`
+-- coordinates.
 private def perm {K j : ℕ} (hj : j < K) (S : Finset (Fin (2 ^ j))) : Equiv.Perm (Fin (2 ^ K)) :=
-  Function.Involutive.toPerm (fun r => ⟨swN j S r, swN_lt hj S r.isLt⟩)
-    fun r => Fin.ext (swN_swN j S r)
-
-private lemma perm_symm_apply {K j : ℕ} (hj : j < K) (S : Finset (Fin (2 ^ j)))
-    (b : Fin (2 ^ K)) : (perm hj S).symm b = perm hj S b :=
-  (Equiv.symm_apply_eq _).2 (Fin.ext (swN_swN j S b).symm)
+  (Function.Involutive.toPerm (swapQ S) (swapQ_swapQ S)).viaFintypeEmbedding (pos hj)
 
 private lemma ext_comp_perm {K j : ℕ} (hj : j < K) (S : Finset (Fin (2 ^ j)))
     (x : Fin (2 ^ K) → X) (q : Fin (2 ^ j) × Bool) :
     ext (x ∘ perm hj S) (posN j q) = ext x (posN j (swapQ S q)) := by
-  have h2 : 2 ^ (j + 1) ≤ 2 ^ K := Nat.pow_le_pow_right (by norm_num) hj
-  have h1 := posN_lt j q
-  have h3 := posN_lt j (swapQ S q)
-  rw [ext_of_lt _ (by omega), ext_of_lt _ (by omega), Function.comp_apply]
-  congr 1
-  exact Fin.ext (swN_posN j S q)
+  have h : ∀ q, posN j q < 2 ^ K := fun q => (pos hj q).isLt
+  rw [ext_of_lt _ (h q), ext_of_lt _ (h _), Function.comp_apply]
+  exact congrArg x (Equiv.Perm.viaFintypeEmbedding_apply_image _ (pos hj) q)
 
 -- After an exchange, the traces are those of `x`, exchanged.
 private lemma blockDis_perm_le {H : Set (X → Bool)} {K j : ℕ} (hj : j < K)
@@ -931,26 +726,15 @@ private lemma integral_blockDis_le {H : Set (X → Bool)} (hH : H.Countable)
   have hbound : ∀ x, ‖f x‖ ≤ 2 ^ j := fun x => by
     simp only [hf, Real.norm_natCast]
     exact_mod_cast blockDis_le j x
-  have hσm : ∀ S : Finset (Fin (2 ^ j)),
-      Measurable fun x : Fin (2 ^ K) → X => x ∘ perm hj S :=
-    fun S => Measurable.of_eval fun b => measurable_pi_apply _
+  have hfi : Integrable f P :=
+    Integrable.of_bound hfm.aestronglyMeasurable (2 ^ j) (Filter.Eventually.of_forall hbound)
+  -- The inverse coordinate equivalence sends `x` to `x ∘ perm hj S` and preserves the product law.
+  have hpres (S : Finset (Fin (2 ^ j))) :=
+    MeasurePreserving.symm _ (measurePreserving_piCongrLeft (fun _ => D) (perm hj S))
   have hint : ∀ S : Finset (Fin (2 ^ j)), Integrable (fun x => f (x ∘ perm hj S)) P :=
-    fun S => Integrable.of_bound (hfm.comp (hσm S)).aestronglyMeasurable (2 ^ j)
-      (Filter.Eventually.of_forall fun x => hbound _)
-  -- the exchanges preserve the law of the inputs
-  have hinv : ∀ S : Finset (Fin (2 ^ j)), ∫ x, f (x ∘ perm hj S) ∂P = ∫ x, f x ∂P := by
-    intro S
-    have hmp := measurePreserving_piCongrLeft (fun _ : Fin (2 ^ K) => D) (perm hj S)
-    have hcoe : ∀ x : Fin (2 ^ K) → X,
-        MeasurableEquiv.piCongrLeft (fun _ : Fin (2 ^ K) => X) (perm hj S) x = x ∘ perm hj S := by
-      intro x
-      funext b
-      rw [MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply_eq_cast, cast_eq,
-        perm_symm_apply]
-      rfl
-    have := hmp.integral_comp' f
-    simp only [hcoe] at this
-    exact this
+    fun S => (hpres S).integrable_comp_of_integrable hfi
+  have hinv : ∀ S : Finset (Fin (2 ^ j)), ∫ x, f (x ∘ perm hj S) ∂P = ∫ x, f x ∂P :=
+    fun S => (hpres S).integral_comp' f
   -- the average over the exchanges
   set L := 2 * (j + 2) * V with hL
   have hpt : ∀ x, ∑ S : Finset (Fin (2 ^ j)), f (x ∘ perm hj S) ≤ (L + 1) * 2 ^ 2 ^ j := by
@@ -1161,74 +945,46 @@ noncomputable def thresholds : Set (ℝ → Bool) :=
 -- No two points are shattered by the thresholds.
 private lemma card_le_one_of_shatters {W : Finset ℝ}
     (hW : PACLearning.SetShatters thresholds (W : Set ℝ)) : W.card ≤ 1 := by
-  by_contra hc
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 (lt_of_not_ge hc)
-  have key : ∀ a b, a ∈ W → b ∈ W → a < b → False := by
-    intro a b ha hb hlt
+  have key : ∀ a ∈ W, ∀ b ∈ W, ¬ a < b := fun a ha b hb hlt => by
     obtain ⟨f, ⟨q, rfl⟩, hf⟩ := hW {a} (by simpa using ha)
-    have hfa : decide ((q : ℝ) ≤ a) = true := by
-      have : a ∈ (fun x : ℝ => decide ((q : ℝ) ≤ x)) ⁻¹' {true} ∩ ↑W := by
-        rw [hf]
-        rfl
-      exact this.1
-    have hfb : b ∈ (fun x : ℝ => decide ((q : ℝ) ≤ x)) ⁻¹' {true} ∩ ↑W := by
-      refine ⟨?_, hb⟩
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, decide_eq_true_eq] at hfa ⊢
-      linarith
-    rw [hf] at hfb
-    exact hlt.ne (Set.mem_singleton_iff.1 hfb).symm
-  rcases lt_or_gt_of_ne hab with h | h
-  · exact key a b ha hb h
-  · exact key b a hb ha h
+    have h1 := (Set.ext_iff.1 hf a).2 rfl
+    refine hlt.ne' ((Set.ext_iff.1 hf b).1 ⟨?_, hb⟩)
+    have h1 : (q : ℝ) ≤ a := of_decide_eq_true h1.1
+    exact decide_eq_true (h1.trans hlt.le)
+  exact Finset.card_le_one.2 fun a ha b hb =>
+    le_antisymm (not_lt.1 (key b hb a ha)) (not_lt.1 (key a ha b hb))
 
 private lemma thresholds_vc : HasFiniteVCDim thresholds ∧ vcDim thresholds ≤ 1 := by
   refine ⟨PACLearning.hasFiniteVCDim_iff.2 ⟨1, fun W hW => card_le_one_of_shatters hW⟩, ?_⟩
   unfold PACLearning.vcDim
   refine csSup_le ⟨0, ∅, Finset.card_empty, fun W' hW' => ?_⟩ ?_
-  · refine ⟨fun x : ℝ => decide (((0 : ℚ) : ℝ) ≤ x), ⟨0, rfl⟩, ?_⟩
-    have : W' = ∅ := Set.subset_empty_iff.1 (by simpa using hW')
-    simp [this]
+  · simp_all [thresholds]
   · rintro n ⟨W, rfl, hW⟩
     exact card_le_one_of_shatters hW
-
--- The expected number of mistakes, as a sum over `ℕ`.
-private noncomputable def emTerm {Y : Type*} (A : List (Y × Bool) → Y → unitInterval)
-    (S : List (Y × Bool)) (t : ℕ) : ℝ :=
-  if h : t < S.length then |(A (S.take t) (S[t]'h).1 : ℝ) - (S[t]'h).2.toNat| else 0
-
-private lemma expectedMistakes_eq_sum {Y : Type*} (A : List (Y × Bool) → Y → unitInterval)
-    (S : List (Y × Bool)) : expectedMistakes A S = ∑ t ∈ range S.length, emTerm A S t := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  unfold expectedMistakes
-  refine sum_congr rfl fun t _ => ?_
-  rw [emTerm, dite_eq_left t.isLt]
-  rfl
 
 private lemma expectedMistakes_append {Y : Type*} (A : List (Y × Bool) → Y → unitInterval)
     (S : List (Y × Bool)) (e : Y × Bool) :
     expectedMistakes A (S ++ [e]) = expectedMistakes A S + |(A S e.1 : ℝ) - e.2.toNat| := by
-  rw [expectedMistakes_eq_sum, expectedMistakes_eq_sum, List.length_append,
-    List.length_singleton, sum_range_succ]
+  unfold expectedMistakes
+  have hlen : S.length + 1 = (S ++ [e]).length := by simp
+  rw [← Equiv.sum_comp (finCongr hlen), Fin.sum_univ_castSucc]
   congr 1
-  · refine sum_congr rfl fun t ht => ?_
-    have ht' : t < S.length := mem_range.1 ht
-    simp only [emTerm, List.length_append, List.length_singleton]
-    rw [dite_eq_left (by omega), dite_eq_left ht', List.take_append_of_le_length ht'.le,
-      List.getElem_append_left ht']
-  · simp only [emTerm, List.length_append, List.length_singleton]
-    rw [dite_eq_left (by omega)]
-    simp
+  · refine sum_congr rfl fun t _ => ?_
+    simp only [finCongr_apply, Fin.getElem_fin, Fin.val_cast, Fin.val_castSucc,
+      List.take_append_of_le_length t.isLt.le, List.getElem_append_left t.isLt]
+  · simp
 
 -- The bisection against a learner: after `k` rounds, the examples and an interval `(lo, hi]`
--- of thresholds that are consistent with them.
+-- of thresholds that are consistent with them. Label the midpoint `true` if the learner gives
+-- it probability at most `1/2`, and `false` otherwise.
 private noncomputable def bisect (A : List (ℝ × Bool) → ℝ → unitInterval) :
     ℕ → List (ℝ × Bool) × ℚ × ℚ
   | 0 => ([], 0, 1)
   | k + 1 =>
     let p := bisect A k
     let m : ℚ := (p.2.1 + p.2.2) / 2
-    if (A p.1 (m : ℝ) : ℝ) ≤ 1 / 2 then (p.1 ++ [((m : ℝ), true)], p.2.1, m)
-    else (p.1 ++ [((m : ℝ), false)], m, p.2.2)
+    let b : Bool := decide ((A p.1 (m : ℝ) : ℝ) ≤ 1 / 2)
+    (p.1 ++ [((m : ℝ), b)], if b then p.2.1 else m, if b then m else p.2.2)
 
 private lemma bisect_spec (A : List (ℝ × Bool) → ℝ → unitInterval) (k : ℕ) :
     (bisect A k).1.length = k ∧ (bisect A k).2.1 < (bisect A k).2.2 ∧
@@ -1239,48 +995,34 @@ private lemma bisect_spec (A : List (ℝ × Bool) → ℝ → unitInterval) (k :
   | zero => simp [bisect, expectedMistakes_nil]
   | succ k ih =>
     obtain ⟨hlen, hlt, hcons, hexp⟩ := ih
+    simp only [bisect]
     set S := (bisect A k).1
     set lo := (bisect A k).2.1
     set hi := (bisect A k).2.2
     set m : ℚ := (lo + hi) / 2 with hm
-    have hlom : lo < m := by rw [hm]; linarith
-    have hmhi : m < hi := by rw [hm]; linarith
-    have hA := (A S (m : ℝ)).2
-    by_cases hp : (A S (m : ℝ) : ℝ) ≤ 1 / 2
-    · have e : bisect A (k + 1) = (S ++ [((m : ℝ), true)], lo, m) := by
-        simp only [bisect]
-        rw [ite_eq_left (by exact_mod_cast hp)]
-      rw [e]
-      refine ⟨by simp [hlen], hlom, fun c hc1 hc2 e he => ?_, ?_⟩
-      · rcases List.mem_append.1 he with he | he
-        · exact hcons c hc1 (hc2.trans hmhi.le) e he
-        · rw [List.mem_singleton.1 he]
-          simp only [decide_eq_true_eq]
-          exact_mod_cast hc2
-      · rw [expectedMistakes_append]
-        have : |(A S (m : ℝ) : ℝ) - (true.toNat : ℝ)| ≥ 1 / 2 := by
-          simp only [Bool.toNat_true, Nat.cast_one]
-          rw [abs_of_nonpos (by linarith [hA.2])]
-          linarith
-        push_cast
+    have hlom : lo < m := by linarith
+    have hmhi : m < hi := by linarith
+    have hgap : 1 / 2 ≤ |(A S (m : ℝ) : ℝ) -
+        ((decide ((A S (m : ℝ) : ℝ) ≤ 1 / 2)).toNat : ℝ)| := by
+      by_cases hp : (A S (m : ℝ) : ℝ) ≤ 1 / 2
+      · rw [decide_eq_true hp, le_abs]
+        right
+        simp only [Bool.toNat_true, Nat.cast_one]
         linarith
-    · have e : bisect A (k + 1) = (S ++ [((m : ℝ), false)], m, hi) := by
-        simp only [bisect]
-        rw [ite_eq_right (by exact_mod_cast hp)]
-      rw [e]
-      refine ⟨by simp [hlen], hmhi, fun c hc1 hc2 e he => ?_, ?_⟩
-      · rcases List.mem_append.1 he with he | he
-        · exact hcons c (hlom.trans hc1) hc2 e he
-        · rw [List.mem_singleton.1 he]
-          simp only [decide_eq_false_iff_not, not_le]
-          exact_mod_cast hc1
-      · rw [expectedMistakes_append]
-        have : |(A S (m : ℝ) : ℝ) - (false.toNat : ℝ)| ≥ 1 / 2 := by
-          simp only [Bool.toNat_false, Nat.cast_zero, sub_zero]
-          rw [abs_of_nonneg hA.1]
-          linarith
-        push_cast
+      · rw [decide_eq_false hp, le_abs]
+        left
+        simp only [Bool.toNat_false, Nat.cast_zero]
         linarith
+    generalize decide ((A S (m : ℝ) : ℝ) ≤ 1 / 2) = b at hgap ⊢
+    refine ⟨by simp [hlen], by cases b <;> simpa, fun c hc1 hc2 e he => ?_, ?_⟩
+    · rcases List.mem_append.1 he with he | he
+      · refine hcons c ?_ ?_ e he <;> cases b <;> simp at hc1 hc2 <;> linarith
+      · rw [List.mem_singleton.1 he]
+        cases b <;> simp only [Bool.false_eq_true, ite_true, ite_false, Rat.cast_le,
+          decide_eq_true_eq, decide_eq_false_iff_not, not_le] at hc1 hc2 ⊢ <;> assumption
+    · rw [expectedMistakes_append]
+      push_cast
+      linarith
 
 /-- **With adversarial inputs, the thresholds on the line force a regret of n/2, although their VC
 dimension is at most 1.** Consider the class of thresholds $x \mapsto \mathbf{1}[c \le x]$
