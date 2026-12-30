@@ -25,6 +25,11 @@ private def edges : List (ℕ × ℕ) := [(0, 1), (1, 3), (0, 2), (2, 3), (0, 3)
 
 private def input (J K : ℕ) := bitEncode (4, edges, 0, 3, J, K)
 
+/-- Decode the instance and certificate as a pair, rejecting a failed decode and otherwise
+running the typed check. -/
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (delimit q.1 ++ q.2)).elim false check
+
 -- Three paths with at most two edges each, the direct edge listed first.
 example : verify (input 3 2, bitEncode ([[], [1], [2]] : List (List ℕ))) = true := by
   decide +kernel
