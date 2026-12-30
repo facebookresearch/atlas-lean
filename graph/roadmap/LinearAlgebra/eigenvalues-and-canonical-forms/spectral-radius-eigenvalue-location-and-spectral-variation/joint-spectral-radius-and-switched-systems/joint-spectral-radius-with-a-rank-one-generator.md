@@ -15,12 +15,13 @@ where $m$ ranges over the positive integers and $B^0$ is the identity.
 
 ## Proof depends on
 
-None.
+- [Finiteness property of a matrix family](finiteness-property-of-a-matrix-family.md), for the product inequality, not the existence of a maximizing product
+- [Spectral radius of a rank-one matrix](../spectral-radius-vec-mul-vec.md)
+- [Uniform product bound with a rank-one factor](uniform-product-bound-with-a-rank-one-factor.md)
 
 ## Expansion
 
-- The lower bound $\rho(A,B)\ge |\lambda|^{1/m}$ for every real eigenvalue $\lambda$ of a length-$m$ product of $A$ and $B$, with $m\ge 1$.
-- For each real $r$ greater than the displayed maximum, a constant $C>0$ such that every length-$m$ product containing $A$ has Euclidean operator norm at most $Cr^m$ for all $m\ge 1$.
+Apply the product inequality to $AB^{m-1}$ after viewing the real entries as complex numbers to compute its spectral radius. Combine the uniform estimate with the bound for words containing only $B$, then take roots and let $r$ decrease to the displayed maximum. Include the case where this maximum is zero.
 
 ## Sources
 

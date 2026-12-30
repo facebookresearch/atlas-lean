@@ -13,6 +13,8 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 ## The planar lower bound
 
 - [Semialgebraicity of bounded-complexity Lyapunov certificates](semialgebraicity-of-bounded-lyapunov-certificates.md)
+- [Products between rank-one factors](products-between-rank-one-factors.md)
+- [Uniform product bound with a rank-one factor](uniform-product-bound-with-a-rank-one-factor.md)
 - [Joint spectral radius with a rank-one generator](joint-spectral-radius-with-a-rank-one-generator.md)
 - [Fourth-order growth for projected rotations](fourth-order-growth-for-projected-rotations.md)
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
