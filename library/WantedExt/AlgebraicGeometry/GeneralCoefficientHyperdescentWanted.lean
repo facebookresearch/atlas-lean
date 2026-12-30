@@ -40,15 +40,12 @@ variable (Λ : Type) [Ring Λ]
     EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
   (C : CoefficientPseudofunctorSource Λ S U) (D : DerivedCoefficientFamily Λ S U C)
 
-/-- The generic native initial-index comparison is constructed before assuming any arc-cover condition. -/
+/--
+The generic native initial-index comparison is constructed before assuming any arc-cover condition.
+-/
 def_wanted native_constructible_hypercover_comparison {X : QcqsScheme}
     (H : SimplicialObject (Over X)) :
     HypercoverComparisonSource H (constructibleProjection Λ S U C D)
-
-/-- Its fixed-amplitude counterpart uses the same actual initial evaluation. -/
-def_wanted native_amplitude_hypercover_comparison {X : QcqsScheme}
-    (H : SimplicialObject (Over X)) (n : ℕ) :
-    HypercoverComparisonSource H (amplitudeProjection Λ S U C D n)
 
 /-- Theorem5.13 is a full categorical equivalence on every actual arc hypercover. -/
 theorem_wanted constructible_arc_hyperdescent [Finite Λ] {X : QcqsScheme}
