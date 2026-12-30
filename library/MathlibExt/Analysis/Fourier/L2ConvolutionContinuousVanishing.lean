@@ -102,7 +102,7 @@ open scoped Convolution Topology
 /-- A function that is a uniform limit of continuous compactly supported functions is continuous
 and tends to `0` along `cocompact`. -/
 private theorem continuous_and_tendsto_cocompact_of_forall_exists_norm_sub_le
-    {X E : Type*} [TopologicalSpace X] [NormedAddCommGroup E] {G : X → E}
+    {X E : Type*} [TopologicalSpace X] [SeminormedAddCommGroup E] {G : X → E}
     (h : ∀ ε > 0, ∃ H : X → E, Continuous H ∧ HasCompactSupport H ∧ ∀ x, ‖G x - H x‖ ≤ ε) :
     Continuous G ∧ Tendsto G (cocompact X) (𝓝 0) := by
   constructor

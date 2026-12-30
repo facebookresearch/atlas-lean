@@ -15,8 +15,9 @@ and problem description.
 Copyright (c) 2026 OpenBMB. Licensed under the MIT License, reproduced below.
 Authors: L. Pu et al. (MA-ProofBench)
 
-The ATLAS version names and documents the declarations, places them in a namespace, and
-supplies a proof.
+The ATLAS version names and documents the declarations, places them in a namespace,
+supplies a proof, and extends the theorem from the source's range `s ∈ (1/2, 1]` to every
+`s > 1/2`.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -67,19 +68,66 @@ where the integral is taken to be $0$ when the integrand is not integrable. -/
 noncomputable def dotHSeminorm (s : ℝ) (f : SchwartzMap ℝ ℂ) : ℝ :=
   Real.sqrt (∫ ξ : ℝ, Real.rpow ‖ξ‖ (2 * s) * ‖(𝓕 f) ξ‖ ^ 2)
 
-private lemma memLp_weighted_norm {s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s ≤ 1)
+private lemma memLp_weighted_norm {s : ℝ} (hs₀ : -(1 / 2) < s)
     (g : SchwartzMap ℝ ℂ) : MemLp (fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) 2 := by
-  let xg := SchwartzMap.smulLeftCLM ℂ (id : ℝ → ℝ) g
-  refine ((g.memLp 2).norm.add (xg.memLp 2).norm).mono'
-    (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) (by fun_prop) ?_
-  refine ae_of_all _ fun ξ ↦ ?_
-  have h : ‖ξ‖ ^ s ≤ 1 + ‖ξ‖ := calc
-    _ ≤ (1 + ‖ξ‖) ^ s := Real.rpow_le_rpow (norm_nonneg _) (by linarith) hs₀
-    _ ≤ _ := Real.rpow_le_self_of_one_le (by linarith [norm_nonneg ξ]) hs₁
-  change ‖‖ξ‖ ^ s * ‖g ξ‖‖ ≤ ‖g ξ‖ + ‖xg ξ‖
-  rw [Real.norm_of_nonneg (by positivity), show xg ξ = ξ • g ξ from
-    SchwartzMap.smulLeftCLM_apply_apply (by fun_prop) g ξ, norm_smul, ← one_add_mul]
-  exact mul_le_mul_of_nonneg_right h (norm_nonneg _)
+  rcases lt_or_ge s 0 with hneg | hs₀
+  · -- `-1/2 < s < 0`: `|ξ| ^ s` is square-integrable near `0`, and `≤ 1` away from it.
+    obtain ⟨C, hC⟩ : ∃ C, ∀ ξ, ‖g ξ‖ ≤ C :=
+      ⟨_, fun ξ ↦ by simpa using g.toBoundedContinuousFunction.norm_coe_le_norm ξ⟩
+    have hr : -1 < 2 * s := by linarith
+    have h0 : IntervalIntegrable (fun x : ℝ ↦ |x| ^ (2 * s)) volume 0 1 := by
+      have h := intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1) hr
+      rw [intervalIntegrable_iff, Set.uIoc_of_le zero_le_one] at h ⊢
+      exact h.congr_fun (fun x hx ↦ by simp only [abs_of_pos hx.1]) measurableSet_Ioc
+    have h1 : IntervalIntegrable (fun x : ℝ ↦ |x| ^ (2 * s)) volume (-1) 0 := by
+      rw [IntervalIntegrable.iff_comp_neg]
+      simpa only [neg_neg, neg_zero, abs_neg] using h0.symm
+    have hI2 : Integrable ((Icc (-1 : ℝ) 1).indicator fun x : ℝ ↦ |x| ^ (2 * s)) :=
+      ((intervalIntegrable_iff_integrableOn_Icc_of_le (by norm_num)).1
+        (h1.trans h0)).integrable_indicator measurableSet_Icc
+    have hm : Measurable ((Icc (-1 : ℝ) 1).indicator fun x : ℝ ↦ |x| ^ s) :=
+      (by fun_prop : Measurable fun x : ℝ ↦ |x| ^ s).indicator measurableSet_Icc
+    have hI : MemLp ((Icc (-1 : ℝ) 1).indicator fun x : ℝ ↦ |x| ^ s) 2 := by
+      refine (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2 (hI2.congr (ae_of_all _ ?_))
+      intro x
+      by_cases hx : x ∈ Icc (-1 : ℝ) 1
+      · simp only [indicator_of_mem hx]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg x)]
+        congr 1
+        push_cast
+        ring
+      · simp [indicator_of_notMem hx]
+    refine ((hI.const_mul C).add (g.memLp 2).norm).mono'
+      (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖)
+      (((by fun_prop : Measurable fun ξ : ℝ ↦ ‖ξ‖ ^ s).mul
+        g.continuous.norm.measurable).aestronglyMeasurable) ?_
+    refine ae_of_all _ fun ξ ↦ ?_
+    change ‖‖ξ‖ ^ s * ‖g ξ‖‖ ≤ C * (Icc (-1 : ℝ) 1).indicator (fun x : ℝ ↦ |x| ^ s) ξ + ‖g ξ‖
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
+    by_cases hξ : |ξ| ≤ 1
+    · rw [indicator_of_mem (abs_le.1 hξ)]
+      have := mul_le_mul_of_nonneg_left (hC ξ) (Real.rpow_nonneg (abs_nonneg ξ) s)
+      linarith [norm_nonneg (g ξ)]
+    · rw [indicator_of_notMem (show ξ ∉ Icc (-1 : ℝ) 1 from fun h ↦ hξ (abs_le.2 h)), mul_zero,
+        zero_add]
+      have : |ξ| ^ s ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (le_of_not_ge hξ) hneg.le
+      calc |ξ| ^ s * ‖g ξ‖ ≤ 1 * ‖g ξ‖ := mul_le_mul_of_nonneg_right this (norm_nonneg _)
+        _ = ‖g ξ‖ := one_mul _
+  · let xg := SchwartzMap.smulLeftCLM ℂ (fun ξ : ℝ ↦ ξ ^ ⌈s⌉₊) g
+    refine ((g.memLp 2).norm.add (xg.memLp 2).norm).mono'
+      (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) (by fun_prop) ?_
+    refine ae_of_all _ fun ξ ↦ ?_
+    have h : ‖ξ‖ ^ s ≤ 1 + ‖ξ‖ ^ ⌈s⌉₊ := by
+      by_cases hξ : ‖ξ‖ ≤ 1
+      · linarith [Real.rpow_le_one (norm_nonneg ξ) hξ hs₀, pow_nonneg (norm_nonneg ξ) ⌈s⌉₊]
+      · have h1 : ‖ξ‖ ^ s ≤ ‖ξ‖ ^ (⌈s⌉₊ : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (le_of_not_ge hξ) (Nat.le_ceil s)
+        rw [Real.rpow_natCast] at h1
+        linarith
+    change ‖‖ξ‖ ^ s * ‖g ξ‖‖ ≤ ‖g ξ‖ + ‖xg ξ‖
+    rw [Real.norm_of_nonneg (by positivity), show xg ξ = ξ ^ ⌈s⌉₊ • g ξ from
+      SchwartzMap.smulLeftCLM_apply_apply (by fun_prop) g ξ, norm_smul, norm_pow, ← one_add_mul]
+    exact mul_le_mul_of_nonneg_right h (norm_nonneg _)
 
 private lemma integral_tail_weight_sq {A s : ℝ} (hA : 0 < A) (hs : 1 / 2 < s) :
     (∫ ξ : ℝ, ((Ioi A).indicator (fun r ↦ r ^ (-s)) |ξ|) ^ 2) =
@@ -99,7 +147,7 @@ private lemma integral_tail_weight_sq {A s : ℝ} (hA : 0 < A) (hs : 1 / 2 < s) 
       ring
 
 /-- **Sup bound for Schwartz functions with high-frequency Fourier support.** Let
-$s \in (\tfrac12, 1]$, and for a Schwartz function $f : \mathbb{R} \to \mathbb{C}$ with Fourier
+$s > \tfrac12$, and for a Schwartz function $f : \mathbb{R} \to \mathbb{C}$ with Fourier
 transform $\hat f$ let
 $\|f\|_{\dot H^s} = \left( \int_{\mathbb{R}} |\xi|^{2s} |\hat f(\xi)|^2 \, d\xi \right)^{1/2}$
 be its homogeneous Sobolev seminorm. There is a constant $C_2 > 0$ such that for every real
@@ -111,17 +159,18 @@ $$
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functional analysis; Linear
 function spaces and their duals), `benchmark/level2/ma_proofbench_l2_05.lean` at
-openbmb/ma-proofbench@31bab4c.
+openbmb/ma-proofbench@31bab4c. The source states the bound for $s \in (\tfrac12, 1]$, a special
+case.
 -/
 theorem sSup_norm_le_rpow_mul_dotHSeminorm_of_tsupport_fourier_compl_Icc
-    (s : ℝ) (hs : s ∈ Set.Ioc (1 / 2 : ℝ) 1) :
+    (s : ℝ) (hs : 1 / 2 < s) :
     ∃ C2 > 0, ∀ (A : NNReal),
       0 < (A : ℝ) →
       ∀ f : SchwartzMap ℝ ℂ,
         tsupport (fun ξ : ℝ => (𝓕 f) ξ) ⊆ (Set.Icc (-(A : ℝ)) (A : ℝ))ᶜ →
           sSup (Set.range (fun x : ℝ => ‖f x‖)) ≤
             C2 * Real.rpow (A : ℝ) (-s + 1 / 2) * dotHSeminorm s f := by
-  have hs' := hs.1
+  have hs' := hs
   have hden : 0 < 2 * s - 1 := by linarith
   refine ⟨Real.sqrt (2 / (2 * s - 1)), by positivity, ?_⟩
   intro A hA f hf
@@ -136,7 +185,7 @@ theorem sSup_norm_le_rpow_mul_dotHSeminorm_of_tsupport_fourier_compl_Icc
     apply Integrable.of_integral_ne_zero
     rw [hw_sq]
     positivity
-  have hv : MemLp v 2 := memLp_weighted_norm (by linarith) hs.2 (𝓕 f)
+  have hv : MemLp v 2 := memLp_weighted_norm (s := s) (by linarith) (𝓕 f)
   have hwv (ξ : ℝ) : w ξ * v ξ = ‖(𝓕 f) ξ‖ := by
     by_cases hξ : (A : ℝ) < |ξ|
     · dsimp only [v]
