@@ -258,22 +258,6 @@ private def vars (q : TableauQuery A V O) : Finset V :=
 private def meas (q : TableauQuery A V O) : ℕ × ℕ :=
   ((vars q).card, (Fintype.piFinset fun _ : A => vars q).card - q.rows.card)
 
-omit [Fintype A] in
-private theorem mem_schemaUnion_of_mem {l : List (Finset A)} {b : A} (h : b ∈ schemaUnion l) :
-    ∃ X ∈ l, b ∈ X := by
-  revert h
-  induction l with
-  | nil =>
-    intro h
-    simp [schemaUnion, List.foldr_nil] at h
-  | cons S l ih =>
-    intro h
-    simp only [schemaUnion, List.foldr_cons, Finset.mem_union] at h
-    rcases h with h | h
-    · exact ⟨S, List.mem_cons_self, h⟩
-    · obtain ⟨X, hX, hbX⟩ := ih h
-      exact ⟨X, List.mem_cons_of_mem _ hX, hbX⟩
-
 /-- **The chase terminates.** If every join dependency of `J` is over the input schema, the
 converse of the chase step relation for `F` and `J` is well founded. -/
 theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
@@ -336,8 +320,9 @@ theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
         have hb : b ∈ schemaUnion j.schemes := by
           rw [hSU]
           exact Finset.mem_univ b
-        obtain ⟨X, hXl, hbX⟩ := mem_schemaUnion_of_mem hb
-        obtain ⟨w, hw, hag⟩ := hcov X hXl
+        obtain ⟨X, hXl, hbX⟩ :=
+          Finset.mem_sup.mp ((List.foldr_sup_eq_sup_toFinset j.schemes).le hb)
+        obtain ⟨w, hw, hag⟩ := hcov X (List.mem_toFinset.mp hXl)
         have hwb : w b ∈ Finset.univ.image w :=
           Finset.mem_image_of_mem _ (Finset.mem_univ b)
         rw [hag b hbX] at hwb
