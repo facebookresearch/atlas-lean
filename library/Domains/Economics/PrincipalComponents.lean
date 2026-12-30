@@ -14,7 +14,6 @@ public import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MathlibExt.LinearAlgebra.Matrix.KyFanTrace
 
 
 /-!
@@ -172,7 +171,46 @@ private theorem trace_bound (T r : ℕ) (hr : 1 ≤ r) (hrT : r ≤ T)
     rw [inv_pow, Real.sq_sqrt hT.le, inv_mul_cancel₀ (ne_of_gt hT)]
   have hU : (a • F)ᵀ * (a • F) = 1 := by
     rw [gram_scaled, hF, smul_smul, ← pow_two, ha, one_smul]
-  have hb := IsHermitian.trace_le_sum_eigenvalues (isSymmetric_toEuclideanLin_iff.mp hM) hrT hU
+  let u := column T r (a • F)
+  have hu : Orthonormal ℝ u := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    simp only [u, column_inner, hU, Matrix.one_apply]
+  have hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin T)) = T := by simp
+  let b := hM.eigenvectorBasis hn
+  let lam := hM.eigenvalues hn
+  have hanti : Antitone lam := hM.eigenvalues_antitone hn
+  let : NeZero r := ⟨Nat.ne_of_gt hr⟩
+  let k := Fin.castLE hrT (⊤ : Fin r)
+  let w (i : Fin T) := ∑ j, inner ℝ (u j) (b i) ^ 2
+  -- Shift by the last selected eigenvalue so the omitted terms are nonpositive.
+  have hshift (j : Fin r) : inner ℝ (u j) (M.toEuclideanLin (u j)) - lam k =
+      ∑ i, (lam i - lam k) * inner ℝ (u j) (b i) ^ 2 := by
+    simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, b.sum_sq_inner_left,
+      hu.norm_eq_one, one_pow, mul_one]
+    rw [← b.sum_inner_mul_inner]
+    refine congrArg (· - lam k) (Finset.sum_congr rfl fun i _ => ?_)
+    have heig : M.toEuclideanLin (b i) = lam i • b i := hM.apply_eigenvectorBasis hn i
+    rw [← hM (b i) (u j), heig, real_inner_smul_left, real_inner_comm (b i)]
+    ring
+  have hb : trace ((a • F)ᵀ * M * (a • F)) ≤ ∑ j, lam (Fin.castLE hrT j) := by
+    rw [quadratic_trace, ← sub_le_sub_iff_right (∑ _ : Fin r, lam k),
+      ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    change (∑ j, (inner ℝ (u j) (M.toEuclideanLin (u j)) - lam k)) ≤ _
+    simp_rw [hshift]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum]
+    calc
+      _ ≤ ∑ i ≤ k, (lam i - lam k) * w i := by
+        refine Finset.sum_le_sum_of_subset_of_nonpos (Finset.subset_univ _) fun i _ hi => ?_
+        simp only [Finset.mem_Iic, not_le] at hi
+        exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hanti hi.le))
+          (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      _ ≤ ∑ i ≤ k, (lam i - lam k) := by
+        refine Finset.sum_le_sum fun i hi => mul_le_of_le_one_right
+          (sub_nonneg.mpr (hanti (Finset.mem_Iic.mp hi))) ?_
+        simpa [w, Real.norm_eq_abs] using hu.sum_inner_products_le (b i) (s := Finset.univ)
+      _ = _ := by rw [Fin.sum_Iic_castLE, Finset.Iic_top]
   rw [trace_scaled] at hb
   have h := mul_le_mul_of_nonneg_left hb hT.le
   rw [← mul_assoc, mul_comm (T : ℝ) (a ^ 2), ha, one_mul] at h
