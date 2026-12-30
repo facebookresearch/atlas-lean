@@ -151,13 +151,15 @@ private theorem minFac_ge_three (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
   have hle := hp.two_le
   omega
 
-private theorem odd_of_mem_primeFactors (n p : ℕ) (hodd : Odd n)
-    (hp : p ∈ n.primeFactors) : Odd p := by
-  have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have hdvd : p ∣ n := Nat.dvd_of_mem_primeFactors hp
-  rcases hprime.eq_two_or_odd with rfl | hmod
-  · exact absurd hdvd hodd.not_two_dvd_nat
-  · exact Nat.odd_iff.mpr hmod
+-- x/(x - 1) = 1 + 1/(x - 1) for x > 1
+private theorem div_sub_one_eq_one_add {x : ℚ} (hx : 1 < x) :
+    x / (x - 1) = 1 + 1 / (x - 1) := by
+  rw [one_add_div (sub_pos.mpr hx).ne', sub_add_cancel]
+
+-- 1/(x^k - 1) is nonnegative for x ≥ 1
+private theorem one_div_pow_sub_one_nonneg {x : ℚ} (hx : 1 ≤ x) (k : ℕ) :
+    0 ≤ 1 / (x ^ k - 1) :=
+  one_div_nonneg.mpr (sub_nonneg.mpr (one_le_pow₀ hx))
 
 private theorem one_div_cube_le (k : ℕ) (hk : 3 ≤ k) :
     1 / (k : ℚ) ^ 3 ≤ (1 / ((k : ℚ) - 2) ^ 2 - 1 / (k : ℚ) ^ 2) / 4 := by
@@ -349,24 +351,21 @@ private theorem prod_le_one_add (n j : ℕ) (hodd : Odd n) (hperf : n.Perfect)
   have hmR : (3:ℚ) ≤ n.minFac := by exact_mod_cast hm3
   have hm0 : (0:ℚ) < n.minFac := by linarith
   have hm0' : (n.minFac:ℚ) ≠ 0 := ne_of_gt hm0
-  have hjprime : j.Prime := Nat.prime_of_mem_primeFactors hjmem
-  have hj2 : 2 ≤ j := hjprime.two_le
-  have hjR : (2:ℚ) ≤ j := by exact_mod_cast hj2
-  have hj0 : (0:ℚ) < j := by linarith
-  have hmodd : Odd n.minFac := by
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at hm3
-    have hpmem : n.minFac ∈ n.primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime hn1, Nat.minFac_dvd n, hperf.2.ne'⟩
-    exact odd_of_mem_primeFactors n n.minFac hodd hpmem
+  have h8pos : (0:ℚ) < 8*(n.minFac:ℚ)^2 := mul_pos (by norm_num) (pow_pos hm0 2)
+  have h4pos : (0:ℚ) < 4*(n.minFac:ℚ)*((n.minFac:ℚ)-1) :=
+    mul_pos (mul_pos (by norm_num) hm0) (by linarith)
+  have hj1 : (1:ℚ) < j := by exact_mod_cast (Nat.prime_of_mem_primeFactors hjmem).one_lt
+  have hmodd : Odd n.minFac := hodd.of_dvd_nat (Nat.minFac_dvd n)
   have hs_mem : ∀ p ∈ s, Odd p ∧ n.minFac ≤ p := by
     intro p hp
     rw [hs_def] at hp
     have hpm : p ∈ n.primeFactors := Finset.mem_of_mem_erase hp
-    refine ⟨odd_of_mem_primeFactors n p hodd hpm, ?_⟩
-    have hpp : p.Prime := Nat.prime_of_mem_primeFactors hpm
-    exact Nat.minFac_le_of_dvd hpp.two_le (Nat.dvd_of_mem_primeFactors hpm)
+    have hpdvd : p ∣ n := Nat.dvd_of_mem_primeFactors hpm
+    exact ⟨hodd.of_dvd_nat hpdvd,
+      Nat.minFac_le_of_dvd (Nat.prime_of_mem_primeFactors hpm).two_le hpdvd⟩
+  have hs1 : ∀ p ∈ s, (1:ℚ) < p := by
+    intro p hp
+    exact_mod_cast (by omega : 1 < 3).trans_le (hm3.trans (hs_mem p hp).2)
   have hsum3 : ∑ p ∈ s, (1:ℚ)/(p:ℚ)^3 ≤
       1/(n.minFac:ℚ)^3+1/(4*(n.minFac:ℚ)^2) :=
     sum_inv_cube_le s n.minFac hmodd hs_mem
@@ -391,18 +390,13 @@ private theorem prod_le_one_add (n j : ℕ) (hodd : Odd n) (hperf : n.Perfect)
     have hj_ge : (2*(n.minFac:ℚ)-1) ≤ (j:ℚ) := by
       have hcast : (2:ℚ)*(n.minFac:ℚ) ≤ (j:ℚ)+1 := by exact_mod_cast h2m
       linarith
-    have h4pos : (0:ℚ) < 4*(n.minFac:ℚ)*((n.minFac:ℚ)-1) :=
-      mul_pos (mul_pos (by norm_num) hm0) (by linarith)
     have hsq : (4*(n.minFac:ℚ)*((n.minFac:ℚ)-1)) ≤ (j:ℚ)^2-1 := by
       have h2m1 : (0:ℚ) ≤ 2*(n.minFac:ℚ)-1 := by linarith
       have hpow := pow_le_pow_left₀ h2m1 hj_ge 2
       linarith [hpow]
     exact one_div_le_one_div_of_le h4pos hsq
   have hb1 : (1:ℚ)/(4*(n.minFac:ℚ)*((n.minFac:ℚ)-1)) ≤ 3/(8*(n.minFac:ℚ)^2) := by
-    have d1 : (0:ℚ) < 4*(n.minFac:ℚ)*((n.minFac:ℚ)-1) :=
-      mul_pos (mul_pos (by norm_num) hm0) (by linarith)
-    have d2 : (0:ℚ) < 8*(n.minFac:ℚ)^2 := mul_pos (by norm_num) (pow_pos hm0 2)
-    rw [div_le_div_iff₀ d1 d2]
+    rw [div_le_div_iff₀ h4pos h8pos]
     have hprod : (0:ℚ) ≤ (n.minFac:ℚ)*((n.minFac:ℚ)-3) :=
       mul_nonneg hm0.le (by linarith)
     linarith [hprod]
@@ -432,43 +426,23 @@ private theorem prod_le_one_add (n j : ℕ) (hodd : Odd n) (hperf : n.Perfect)
       _ = 51/(52*(n.minFac:ℚ)^2) := hb3
   have hb4 : (51:ℚ)/(52*(n.minFac:ℚ)^2) ≤ 9/(8*(n.minFac:ℚ)^2+9) := by
     have d1 : (0:ℚ) < 52*(n.minFac:ℚ)^2 := mul_pos (by norm_num) (pow_pos hm0 2)
-    have d2 : (0:ℚ) < 8*(n.minFac:ℚ)^2+9 := by
-      have hnn : (0:ℚ) ≤ 8*(n.minFac:ℚ)^2 :=
-        mul_nonneg (by norm_num) (sq_nonneg _)
-      linarith
+    have d2 : (0:ℚ) < 8*(n.minFac:ℚ)^2+9 := by linarith
     rw [div_le_div_iff₀ d1 d2]
     have h9 : (9:ℚ) ≤ (n.minFac:ℚ)^2 := by linarith [sq_nonneg ((n.minFac:ℚ)-3)]
     linarith [h9]
   have hCeq : (9:ℚ)/(8*(n.minFac:ℚ)^2+9) =
       (9/(8*(n.minFac:ℚ)^2)) / (1 + 9/(8*(n.minFac:ℚ)^2)) := by
-    have h8 : (8:ℚ)*(n.minFac:ℚ)^2 ≠ 0 :=
-      ne_of_gt (mul_pos (by norm_num) (pow_pos hm0 2))
-    have h89 : (8:ℚ)*(n.minFac:ℚ)^2+9 ≠ 0 := by
-      have hnn : (0:ℚ) ≤ 8*(n.minFac:ℚ)^2 :=
-        mul_nonneg (by norm_num) (sq_nonneg _)
-      have hpos : (0:ℚ) < 8*(n.minFac:ℚ)^2+9 := by linarith
-      linarith
+    have h8 : (8:ℚ)*(n.minFac:ℚ)^2 ≠ 0 := h8pos.ne'
+    have h89 : (8:ℚ)*(n.minFac:ℚ)^2+9 ≠ 0 := by linarith
     field_simp
   have hy : (1:ℚ)/((j:ℚ)^2-1) + ∑ p ∈ s, (1:ℚ)/((p:ℚ)^3-1) ≤
       (9/(8*(n.minFac:ℚ)^2)) / (1 + 9/(8*(n.minFac:ℚ)^2)) := by
     rw [← hCeq]
     exact hy51.trans hb4
-  have hC0 : (0:ℚ) < 9/(8*(n.minFac:ℚ)^2) :=
-    div_pos (by norm_num) (mul_pos (by norm_num) (pow_pos hm0 2))
-  have hu0 : (0:ℚ) ≤ 1/((j:ℚ)^2-1) := by
-    apply one_div_nonneg.mpr
-    have h4 : (4:ℚ) ≤ (j:ℚ)^2 := by
-      calc (4:ℚ) = (2:ℚ)^2 := by norm_num
-        _ ≤ (j:ℚ)^2 := pow_le_pow_left₀ (show (0:ℚ) ≤ 2 by norm_num) hjR 2
-    linarith
-  have hx0 : ∀ p ∈ s, (0:ℚ) ≤ 1/((p:ℚ)^3-1) := by
-    intro p hp
-    apply one_div_nonneg.mpr
-    have hp3 : (3:ℚ) ≤ p := by exact_mod_cast le_trans hm3 (hs_mem p hp).2
-    have h27 : (27:ℚ) ≤ (p:ℚ)^3 := by
-      calc (27:ℚ) = (3:ℚ)^3 := by norm_num
-        _ ≤ (p:ℚ)^3 := pow_le_pow_left₀ (show (0:ℚ) ≤ 3 by norm_num) hp3 3
-    linarith
+  have hC0 : (0:ℚ) < 9/(8*(n.minFac:ℚ)^2) := div_pos (by norm_num) h8pos
+  have hu0 : (0:ℚ) ≤ 1/((j:ℚ)^2-1) := one_div_pow_sub_one_nonneg hj1.le 2
+  have hx0 : ∀ p ∈ s, (0:ℚ) ≤ 1/((p:ℚ)^3-1) := fun p hp =>
+    one_div_pow_sub_one_nonneg (hs1 p hp).le 3
   have hS1 : ∑ p ∈ s, (1:ℚ)/((p:ℚ)^3-1) < 1 := by
     have hCC : (9/(8*(n.minFac:ℚ)^2)) / (1 + 9/(8*(n.minFac:ℚ)^2)) < 1 := by
       rw [div_lt_one (by linarith : (0:ℚ) < 1 + 9/(8*(n.minFac:ℚ)^2))]
@@ -478,31 +452,11 @@ private theorem prod_le_one_add (n j : ℕ) (hodd : Odd n) (hperf : n.Perfect)
   have hBle : ∏ p ∈ s, (1 + (1:ℚ)/((p:ℚ)^3-1)) ≤
       1/(1-∑ p ∈ s, (1:ℚ)/((p:ℚ)^3-1)) :=
     prod_one_add_le s _ hx0 hS1
-  have hfactorA : (j:ℚ)^2/((j:ℚ)^2-1) = 1 + (1:ℚ)/((j:ℚ)^2-1) := by
-    have hne : (j:ℚ)^2-1 ≠ 0 := by
-      have h4 : (4:ℚ) ≤ (j:ℚ)^2 := by
-        calc (4:ℚ) = (2:ℚ)^2 := by norm_num
-          _ ≤ (j:ℚ)^2 := pow_le_pow_left₀ (show (0:ℚ) ≤ 2 by norm_num) hjR 2
-      have hpos : (0:ℚ) < (j:ℚ)^2-1 := by linarith
-      linarith
-    have heq : (j:ℚ)^2/((j:ℚ)^2-1) = ((j:ℚ)^2-1+1)/((j:ℚ)^2-1) := by
-      rw [sub_add_cancel]
-    rw [heq, add_div, div_self hne]
   have hBeq : ∏ p ∈ s, (p:ℚ)^3/((p:ℚ)^3-1) =
-      ∏ p ∈ s, (1 + (1:ℚ)/((p:ℚ)^3-1)) := by
-    apply Finset.prod_congr rfl
-    intro p hp
-    have hp3 : (3:ℚ) ≤ p := by exact_mod_cast le_trans hm3 (hs_mem p hp).2
-    have hne : (p:ℚ)^3-1 ≠ 0 := by
-      have h27 : (27:ℚ) ≤ (p:ℚ)^3 := by
-        calc (27:ℚ) = (3:ℚ)^3 := by norm_num
-          _ ≤ (p:ℚ)^3 := pow_le_pow_left₀ (show (0:ℚ) ≤ 3 by norm_num) hp3 3
-      have hpos : (0:ℚ) < (p:ℚ)^3-1 := by linarith
-      linarith
-    have heq : (p:ℚ)^3/((p:ℚ)^3-1) = ((p:ℚ)^3-1+1)/((p:ℚ)^3-1) := by
-      rw [sub_add_cancel]
-    rw [heq, add_div, div_self hne]
-  rw [hfactorA, hBeq]
+      ∏ p ∈ s, (1 + (1:ℚ)/((p:ℚ)^3-1)) :=
+    Finset.prod_congr rfl fun p hp =>
+      div_sub_one_eq_one_add (one_lt_pow₀ (hs1 p hp) three_ne_zero)
+  rw [div_sub_one_eq_one_add (one_lt_pow₀ hj1 two_ne_zero), hBeq]
   exact combine_le (1/((j:ℚ)^2-1)) (∑ p ∈ s, 1/((p:ℚ)^3-1)) (9/(8*(n.minFac:ℚ)^2))
     hu0 hy hC0 _ hBle
 
@@ -554,33 +508,14 @@ private theorem two_le_of_prim (n : ℕ) (hn : IsPrimitiveNondeficient n) : 2 �
   · have h1 : ∑ d ∈ Nat.divisors 1, d = 1 := by decide
     omega
 
--- minFac is prime and in primeFactors
-private theorem minFac_mem (n : ℕ) (hn2 : 2 ≤ n) : n.minFac ∈ n.primeFactors := by
-  have hn1 : n ≠ 1 := by omega
-  have hprime : n.minFac.Prime := Nat.minFac_prime hn1
-  have hdvd : n.minFac ∣ n := Nat.minFac_dvd n
-  have hn0 : n ≠ 0 := by omega
-  exact Nat.mem_primeFactors.mpr ⟨hprime, hdvd, hn0⟩
-
 private theorem minFac_ge_two (n : ℕ) (hn2 : 2 ≤ n) : 2 ≤ n.minFac := by
   have hn1 : n ≠ 1 := by omega
   exact (Nat.minFac_prime hn1).two_le
-
-private theorem minFac_le_of_mem (n p : ℕ) (hp : p ∈ n.primeFactors) : n.minFac ≤ p := by
-  have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have hdvd : p ∣ n := Nat.dvd_of_mem_primeFactors hp
-  exact Nat.minFac_le_of_dvd hprime.two_le hdvd
 
 private theorem factor_pos (n p : ℕ) (hn0 : n ≠ 0) (hp : p ∈ n.primeFactors) :
     0 < n.factorization p := by
   have h := Nat.mem_primeFactors.mp hp
   exact Nat.Prime.factorization_pos_of_dvd h.1 hn0 h.2.1
-
--- 1 ≤ abundancyIndex for positive n
-private theorem one_le_abund (n : ℕ) (hn : 0 < n) : 1 ≤ abundancyIndex n := by
-  rw [abundancyIndex, one_le_div (by exact_mod_cast hn)]
-  exact_mod_cast Finset.single_le_sum (f := id) (fun _ _ => Nat.zero_le _)
-    (Nat.mem_divisors_self n hn.ne')
 
 -- abundancyIndex of proper deficient divisor is < 2
 private theorem abund_lt_two_of_def (m : ℕ) (hm0 : m ≠ 0)
@@ -592,91 +527,35 @@ private theorem abund_lt_two_of_def (m : ℕ) (hm0 : m ≠ 0)
   push_cast at hcast ⊢
   linarith
 
--- n / p is a proper divisor
-private theorem div_mem_divisors (n p : ℕ) (hn0 : n ≠ 0) (hpdvd : p ∣ n) :
-    n / p ∈ Nat.divisors n :=
-  Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hpdvd, hn0⟩
-
-private theorem div_lt_self_of_dvd (n p : ℕ) (hn : 0 < n) (hp1 : 1 < p) : n / p < n :=
-  Nat.div_lt_self hn hp1
-
-private theorem div_pos_of_dvd (n p : ℕ) (hn : 0 < n) (hpdvd : p ∣ n) (hp0 : 0 < p) :
-    0 < n / p :=
-  Nat.div_pos (Nat.le_of_dvd hn hpdvd) hp0
-
--- p^a ≥ p for a ≥ 1
-private theorem pow_ge_self (p a : ℕ) (hp : 2 ≤ p) (ha : 1 ≤ a) : p ≤ p ^ a := by
-  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le ha
-  simp only [Nat.add_comm 1 b, pow_succ]
-  have hb : 1 ≤ p ^ b := Nat.one_le_pow b p (by omega)
-  calc p = p * 1 := (mul_one p).symm
-    _ ≤ p * p ^ b := Nat.mul_le_mul_left p hb
-    _ = p ^ b * p := mul_comm _ _
-
 -- Main h bound: h(n) < 2 + 2/p1
 private theorem abund_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
     abundancyIndex n < 2 + 2 / (n.minFac : ℚ) := by
   have hn2 : 2 ≤ n := two_le_of_prim n hn
-  obtain ⟨⟨hn0, hsum⟩, hprim⟩ := hn
+  have hn0 : n ≠ 0 := hn.1.1
   have hn_pos : 0 < n := by omega
-  have hp1_mem : n.minFac ∈ n.primeFactors := minFac_mem n hn2
-  have hp1_prime : n.minFac.Prime := Nat.prime_of_mem_primeFactors hp1_mem
-  have hp1_ge2 : 2 ≤ n.minFac := hp1_prime.two_le
-  have hpdvd : n.minFac ∣ n := Nat.dvd_of_mem_primeFactors hp1_mem
-  have ha_pos : 0 < n.factorization n.minFac := factor_pos n n.minFac hn0 hp1_mem
-  have ha1 : 1 ≤ n.factorization n.minFac := ha_pos
-  have hdiv_mem : n / n.minFac ∈ Nat.divisors n := div_mem_divisors n n.minFac hn0 hpdvd
-  have hdiv_lt : n / n.minFac < n := div_lt_self_of_dvd n n.minFac hn_pos hp1_prime.one_lt
-  have hdiv_pos : 0 < n / n.minFac := div_pos_of_dvd n n.minFac hn_pos hpdvd hp1_prime.pos
-  have hdef := hprim _ hdiv_mem hdiv_lt
-  have hdiv_ne : n / n.minFac ≠ 0 := by omega
+  have hp1_prime : n.minFac.Prime := Nat.minFac_prime (by omega)
+  have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
+  have ha1 : 1 ≤ n.factorization n.minFac := hp1_prime.factorization_pos_of_dvd hn0 hpdvd
+  have hdiv_pos : 0 < n / n.minFac := Nat.div_pos (Nat.minFac_le hn_pos) hp1_prime.pos
+  have hdef := hn.2 _ (Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hpdvd, hn0⟩)
+    (Nat.div_lt_self hn_pos hp1_prime.one_lt)
   have h_small : abundancyIndex (n / n.minFac) < 2 :=
-    abund_lt_two_of_def _ hdiv_ne hdef
+    abund_lt_two_of_def _ hdiv_pos.ne' hdef
   have h_big_pos : 0 < abundancyIndex (n / n.minFac) :=
-    zero_lt_one.trans_le (one_le_abund _ hdiv_pos)
-  have hratio := abundancyIndex_div_le n n.minFac (n.factorization n.minFac)
-    hn_pos hp1_prime ha1 rfl
-  have hpow_ge : n.minFac ≤ n.minFac ^ n.factorization n.minFac :=
-    pow_ge_self _ _ hp1_ge2 ha1
-  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by exact_mod_cast hp1_prime.pos
-  have hpowQ_ge : (n.minFac : ℚ) ≤ ((n.minFac ^ n.factorization n.minFac : ℕ) : ℚ) := by
-    exact_mod_cast hpow_ge
-  have hpowQ_eq : ((n.minFac ^ n.factorization n.minFac : ℕ) : ℚ) =
-      (n.minFac : ℚ) ^ n.factorization n.minFac := by push_cast; ring
-  -- h(n) = (h(n)/h(n/p)) * h(n/p)
-  have h_eq : abundancyIndex n =
-      (abundancyIndex n / abundancyIndex (n / n.minFac)) *
-        abundancyIndex (n / n.minFac) := by
-    field_simp
-  rw [h_eq]
-  have h1 : abundancyIndex n / abundancyIndex (n / n.minFac) ≤
-      1 + 1 / (n.minFac : ℚ) ^ n.factorization n.minFac := hratio
-  have h2 : (1 : ℚ) + 1 / (n.minFac : ℚ) ^ n.factorization n.minFac ≤
-      1 + 1 / (n.minFac : ℚ) := by
-    have hle : (1 : ℚ) / (n.minFac : ℚ) ^ n.factorization n.minFac ≤ 1 / (n.minFac : ℚ) := by
-      rw [← hpowQ_eq]
-      exact one_div_le_one_div_of_le hp1Q_pos hpowQ_ge
-    linarith
+    zero_lt_one.trans_le (Nat.one_le_abundancyIndex hdiv_pos)
+  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := Nat.cast_pos.mpr n.minFac_pos
+  have hpow_ge : (n.minFac : ℚ) ≤ (n.minFac : ℚ) ^ n.factorization n.minFac := by
+    exact_mod_cast Nat.le_self_pow (by omega) n.minFac
   have h_ratio_le : abundancyIndex n / abundancyIndex (n / n.minFac) ≤
-      1 + 1 / (n.minFac : ℚ) := h1.trans h2
-  have h_nonneg : 0 ≤ abundancyIndex n / abundancyIndex (n / n.minFac) := by
-    apply div_nonneg _ (le_of_lt h_big_pos)
-    exact le_trans zero_le_one (one_le_abund _ hn_pos)
-  -- (ratio) * h(n/p) < (1+1/p1) * 2
-  have hpos2 : (0 : ℚ) < 1 + 1 / (n.minFac : ℚ) := by positivity
-  have h_bound : (abundancyIndex n / abundancyIndex (n / n.minFac)) *
-      abundancyIndex (n / n.minFac) < (1 + 1 / (n.minFac : ℚ)) * 2 := by
-    have hstep1 : (abundancyIndex n / abundancyIndex (n / n.minFac)) *
-        abundancyIndex (n / n.minFac) ≤ (1 + 1 / (n.minFac : ℚ)) *
-        abundancyIndex (n / n.minFac) :=
-      mul_le_mul_of_nonneg_right h_ratio_le (le_of_lt h_big_pos)
-    have hstep2 : (1 + 1 / (n.minFac : ℚ)) * abundancyIndex (n / n.minFac) <
-        (1 + 1 / (n.minFac : ℚ)) * 2 :=
-      mul_lt_mul_of_pos_left h_small hpos2
-    exact lt_of_le_of_lt hstep1 hstep2
-  calc (abundancyIndex n / abundancyIndex (n / n.minFac)) *
-        abundancyIndex (n / n.minFac)
-      < (1 + 1 / (n.minFac : ℚ)) * 2 := h_bound
+      1 + 1 / (n.minFac : ℚ) := by
+    have h1 := abundancyIndex_div_le n n.minFac _ hn_pos hp1_prime ha1 rfl
+    have h2 := one_div_le_one_div_of_le hp1Q_pos hpow_ge
+    linarith
+  -- h(n) = (h(n)/h(n/p)) * h(n/p)
+  calc abundancyIndex n = (abundancyIndex n / abundancyIndex (n / n.minFac)) *
+        abundancyIndex (n / n.minFac) := (div_mul_cancel₀ _ h_big_pos.ne').symm
+    _ < (1 + 1 / (n.minFac : ℚ)) * 2 :=
+        mul_lt_mul' h_ratio_le h_small h_big_pos.le (by positivity)
     _ = 2 + 2 / (n.minFac : ℚ) := by ring
 
 -- h < 3 corollary
@@ -684,7 +563,7 @@ private theorem abund_lt_three (n : ℕ) (hn : IsPrimitiveNondeficient n) :
     abundancyIndex n < 3 := by
   have hn2 : 2 ≤ n := two_le_of_prim n hn
   have hp1_ge2 : 2 ≤ n.minFac := minFac_ge_two n hn2
-  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by exact_mod_cast Nat.pos_of_ne_zero (by omega)
+  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := Nat.cast_pos.mpr n.minFac_pos
   have hp1Q_ge : (2 : ℚ) ≤ (n.minFac : ℚ) := by exact_mod_cast hp1_ge2
   have h1 : (2 : ℚ) / (n.minFac : ℚ) ≤ 1 := by
     rw [div_le_one hp1Q_pos]
@@ -785,7 +664,7 @@ private theorem prod_le_abund (n : ℕ) (hn0 : n ≠ 0) :
 private theorem sum_inv_lt_two (n : ℕ) (hn : IsPrimitiveNondeficient n) :
     ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) < 2 := by
   have h3 : abundancyIndex n < 3 := abund_lt_three n hn
-  obtain ⟨⟨hn0, hsum⟩, hprim⟩ := hn
+  have hn0 : n ≠ 0 := hn.1.1
   have h1 : (1 : ℚ) + ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) ≤
       ∏ p ∈ n.primeFactors, (1 + 1 / (p : ℚ)) := by
     apply one_add_sum_le_prod
@@ -797,18 +676,6 @@ private theorem sum_inv_lt_two (n : ℕ) (hn : IsPrimitiveNondeficient n) :
     prod_le_abund n hn0
   linarith
 
--- H/h as a product (copied from AbundancySupDivIndex)
-private def primePowerRatio (p k : ℕ) : ℚ := (p : ℚ) ^ k / ((p : ℚ) ^ k - 1)
-
-private theorem ratio_eq_prod {n : ℕ} (hn : n ≠ 0) :
-    abundancySup n / abundancyIndex n =
-      ∏ p ∈ n.primeFactors, primePowerRatio p (n.factorization p + 1) := by
-  rw [abund_eq_prod n hn, abundancySup, ← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro p _
-  push_cast
-  rw [div_div_div_eq, mul_geom_sum, ← pow_succ', primePowerRatio]
-
 -- p^(a+1) ≥ 4 for prime p and a ≥ 1
 private theorem pow_succ_ge_four (p a : ℕ) (hp : p.Prime) (ha : 1 ≤ a) :
     4 ≤ p ^ (a + 1) := by
@@ -817,24 +684,6 @@ private theorem pow_succ_ge_four (p a : ℕ) (hp : p.Prime) (ha : 1 ≤ a) :
   have h2 : 2 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left hp2 2
   norm_num at h2 ⊢
   linarith [h1, h2]
-
--- primePowerRatio = 1 + 1/(p^k - 1)
-private theorem ratio_eq_one_add (p k : ℕ) (hp : p.Prime) (hk : 2 ≤ k) :
-    primePowerRatio p k = 1 + 1 / ((p : ℚ) ^ k - 1) := by
-  have hpQ : (1 : ℚ) < (p : ℚ) := by exact_mod_cast hp.one_lt
-  have hlt : (1 : ℚ) < (p : ℚ) ^ k := one_lt_pow₀ hpQ (by omega)
-  have hne : (p : ℚ) ^ k - 1 ≠ 0 := ne_of_gt (sub_pos.mpr hlt)
-  rw [primePowerRatio]
-  field_simp
-  ring
-
--- y_p = 1/(p^(a+1) - 1) is nonnegative
-private theorem y_nonneg (p a : ℕ) (hp : p.Prime) (ha : 1 ≤ a) :
-    0 ≤ (1 : ℚ) / ((p : ℚ) ^ (a + 1) - 1) := by
-  have hpQ : (1 : ℚ) < (p : ℚ) := by exact_mod_cast hp.one_lt
-  have hlt : (1 : ℚ) < (p : ℚ) ^ (a + 1) := one_lt_pow₀ hpQ (by omega)
-  have hpos : (0 : ℚ) < (p : ℚ) ^ (a + 1) - 1 := sub_pos.mpr hlt
-  positivity
 
 -- y_p ≤ 2 / p^(a+1)
 private theorem y_le_two_div_pow (p a : ℕ) (hp : p.Prime) (ha : 1 ≤ a) :
@@ -889,9 +738,8 @@ private theorem sum_inv_sq_le (n : ℕ) (hn2 : 2 ≤ n) :
   apply Finset.sum_le_sum
   intro p hp
   have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have hle : n.minFac ≤ p := minFac_le_of_mem n p hp
-  have hp1 : 2 ≤ n.minFac := minFac_ge_two n hn2
-  exact inv_sq_le p n.minFac hprime hle hp1
+  exact inv_sq_le p n.minFac hprime
+    (Nat.minFac_le_of_dvd hprime.two_le (Nat.dvd_of_mem_primeFactors hp)) (minFac_ge_two n hn2)
 
 -- Sum of y is less than 4/p1
 private theorem sum_y_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
@@ -900,17 +748,13 @@ private theorem sum_y_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
   have hn2 : 2 ≤ n := two_le_of_prim n hn
   have hT := sum_inv_lt_two n hn
   have hsq := sum_inv_sq_le n hn2
-  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by
-    have h2 := minFac_ge_two n hn2
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
+  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := Nat.cast_pos.mpr n.minFac_pos
   -- Each y ≤ 2/p^2
   have h_each : ∀ p ∈ n.primeFactors,
       (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) ≤ 2 / (p : ℚ) ^ 2 := by
     intro p hp
     have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have ha : 1 ≤ n.factorization p := by
-      have hn0 : n ≠ 0 := by omega
-      exact factor_pos n p hn0 hp
+    have ha : 1 ≤ n.factorization p := factor_pos n p hn.1.1 hp
     exact (y_le_two_div_pow p _ hprime ha).trans (two_div_pow_le p _ hprime ha)
   have h_sum_le : ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) ≤
       ∑ p ∈ n.primeFactors, (2 : ℚ) / (p : ℚ) ^ 2 :=
@@ -924,19 +768,9 @@ private theorem sum_y_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
   rw [h_sum_eq] at h_sum_le
   have h_bound : (2 : ℚ) * ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) ^ 2 <
       4 / (n.minFac : ℚ) := by
-    have h1 : ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) ^ 2 <
-        (1 / (n.minFac : ℚ)) * 2 := by
-      have h_nonneg : (0 : ℚ) ≤ 1 / (n.minFac : ℚ) := by positivity
-      have h_strict : (1 / (n.minFac : ℚ)) * ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) <
-          (1 / (n.minFac : ℚ)) * 2 :=
-        mul_lt_mul_of_pos_left hT (by positivity)
-      exact lt_of_le_of_lt hsq h_strict
-    have h2 : (2 : ℚ) * ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) ^ 2 <
-        2 * ((1 / (n.minFac : ℚ)) * 2) :=
-      mul_lt_mul_of_pos_left h1 (by norm_num)
+    have h1 := mul_lt_mul_of_pos_left hT (one_div_pos.mpr hp1Q_pos)
     have h_eq : (2 : ℚ) * ((1 / (n.minFac : ℚ)) * 2) = 4 / (n.minFac : ℚ) := by ring
-    rw [h_eq] at h2
-    exact h2
+    linarith
   exact lt_of_le_of_lt h_sum_le h_bound
 
 -- Product bound for small sums: if sum ≤ 1/2 then prod (1+y) ≤ 1 + 2*sum
@@ -953,209 +787,89 @@ private theorem prod_le_one_add_two_mul (s : Finset ℕ) (f : ℕ → ℚ)
 private theorem ratio_eq_prod_one_add (n : ℕ) (hn0 : n ≠ 0) :
     abundancySup n / abundancyIndex n =
       ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℚ) ^ (n.factorization p + 1) - 1)) := by
-  rw [ratio_eq_prod hn0]
+  rw [abund_eq_prod n hn0, abundancySup, ← Finset.prod_div_distrib]
   apply Finset.prod_congr rfl
   intro p hp
-  have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have ha : 1 ≤ n.factorization p := factor_pos n p hn0 hp
-  have hk : 2 ≤ n.factorization p + 1 := by omega
-  exact ratio_eq_one_add p _ hprime hk
+  have hp1 : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
+  rw [← div_sub_one_eq_one_add (one_lt_pow₀ hp1 (Nat.succ_ne_zero _))]
+  push_cast
+  rw [div_div_div_eq, mul_geom_sum, ← pow_succ']
+
+-- Each y_p = 1/(p^(a+1) - 1) is nonnegative
+private theorem ratio_term_nonneg (n : ℕ) : ∀ p ∈ n.primeFactors,
+    0 ≤ (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) := fun _ hp =>
+  one_div_pow_sub_one_nonneg (by exact_mod_cast Nat.pos_of_mem_primeFactors hp) _
+
+-- H = h * (H/h), so upper bounds for h and H/h multiply
+private theorem abundancySup_lt_mul (n : ℕ) (hn0 : n ≠ 0) {a b : ℚ}
+    (ha : abundancyIndex n < a) (hb : abundancySup n / abundancyIndex n < b) :
+    abundancySup n < a * b := by
+  have hpos : 0 < abundancyIndex n :=
+    zero_lt_one.trans_le (Nat.one_le_abundancyIndex (Nat.pos_of_ne_zero hn0))
+  have hratio : 0 ≤ abundancySup n / abundancyIndex n := by
+    rw [ratio_eq_prod_one_add n hn0]
+    exact Finset.prod_nonneg fun p hp => add_nonneg zero_le_one (ratio_term_nonneg n p hp)
+  calc abundancySup n = abundancyIndex n * (abundancySup n / abundancyIndex n) := by
+        field_simp
+    _ < a * b := mul_lt_mul'' ha hb hpos.le hratio
 
 -- Large p1 case: H < 2 + 34/p1 in ℚ
 private theorem abund_sup_lt_large (n : ℕ) (hn : IsPrimitiveNondeficient n)
     (h8 : 8 ≤ n.minFac) : abundancySup n < 2 + 34 / (n.minFac : ℚ) := by
-  have hn2 : 2 ≤ n := two_le_of_prim n hn
-  obtain ⟨⟨hn0, hsum⟩, hprim⟩ := hn
-  have hn_pos : 0 < n := by omega
-  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
+  have hn0 : n ≠ 0 := hn.1.1
   have hp1Q_ge8 : (8 : ℚ) ≤ (n.minFac : ℚ) := by exact_mod_cast h8
-  have hp1Q_ge1 : (1 : ℚ) ≤ (n.minFac : ℚ) := by linarith
-  -- hne for H = h * (H/h)
-  have hne : abundancyIndex n ≠ 0 :=
-    ne_of_gt (zero_lt_one.trans_le (one_le_abund _ hn_pos))
-  have hH : abundancySup n =
-      abundancyIndex n * (abundancySup n / abundancyIndex n) := by
-    field_simp
-  -- H/h = prod (1+y)
-  have h_ratio_eq := ratio_eq_prod_one_add n hn0
+  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by linarith
   -- sum y < 4/p1 ≤ 1/2
-  have h_sum_lt : ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) <
-      4 / (n.minFac : ℚ) := by
-    have hn' : IsPrimitiveNondeficient n := ⟨⟨hn0, hsum⟩, hprim⟩
-    exact sum_y_lt n hn'
+  have h_sum_lt := sum_y_lt n hn
   have h4_le : (4 : ℚ) / (n.minFac : ℚ) ≤ 1 / 2 := by
     rw [div_le_div_iff₀ hp1Q_pos (by norm_num)]
     linarith
-  have h_sum_le : ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) ≤
-      1 / 2 :=
-    le_of_lt (lt_of_lt_of_le h_sum_lt h4_le)
-  have h_y_nonneg : ∀ p ∈ n.primeFactors,
-      0 ≤ (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) := by
-    intro p hp
-    have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have ha : 1 ≤ n.factorization p := factor_pos n p hn0 hp
-    exact y_nonneg p _ hprime ha
-  have h_prod_le : ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℚ) ^ (n.factorization p + 1) - 1)) ≤
-      1 + 2 * ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) :=
-    prod_le_one_add_two_mul _ _ h_y_nonneg h_sum_le
-  rw [← h_ratio_eq] at h_prod_le
   -- H/h < 1 + 8/p1
   have h_ratio_lt : abundancySup n / abundancyIndex n < 1 + 8 / (n.minFac : ℚ) := by
-    have h1 : (1 : ℚ) + 2 * ∑ p ∈ n.primeFactors,
-        (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) < 1 + 8 / (n.minFac : ℚ) := by
-      have h2 : (2 : ℚ) * ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) <
-          8 / (n.minFac : ℚ) := by
-        have h3 : (2 : ℚ) * ∑ p ∈ n.primeFactors,
-            (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) < 2 * (4 / (n.minFac : ℚ)) :=
-          mul_lt_mul_of_pos_left h_sum_lt (by norm_num)
-        have h_eq : (2 : ℚ) * (4 / (n.minFac : ℚ)) = 8 / (n.minFac : ℚ) := by ring
-        rw [h_eq] at h3
-        exact h3
-      linarith
-    exact lt_of_le_of_lt h_prod_le h1
-  -- h < 2 + 2/p1
-  have hn' : IsPrimitiveNondeficient n := ⟨⟨hn0, hsum⟩, hprim⟩
-  have h_h_lt : abundancyIndex n < 2 + 2 / (n.minFac : ℚ) := abund_lt n hn'
-  have h_h_nonneg : (0 : ℚ) ≤ abundancyIndex n :=
-    le_trans zero_le_one (one_le_abund _ hn_pos)
-  have h_ratio_nonneg : (0 : ℚ) ≤ abundancySup n / abundancyIndex n := by
-    rw [h_ratio_eq]
-    apply Finset.prod_nonneg
-    intro p hp
-    have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have ha : 1 ≤ n.factorization p := factor_pos n p hn0 hp
-    have hy := y_nonneg p _ hprime ha
+    rw [ratio_eq_prod_one_add n hn0]
+    refine (prod_le_one_add_two_mul _ _ (ratio_term_nonneg n)
+      (h_sum_lt.trans_le h4_le).le).trans_lt ?_
+    have h_eq : (2 : ℚ) * (4 / (n.minFac : ℚ)) = 8 / (n.minFac : ℚ) := by ring
     linarith
-  have h_pos2 : (0 : ℚ) < 2 + 2 / (n.minFac : ℚ) := by positivity
   -- H = h*(H/h) < (2+2/p1)*(1+8/p1) ≤ 2+34/p1
-  rw [hH]
-  have h_step1 : abundancyIndex n * (abundancySup n / abundancyIndex n) ≤
-      (2 + 2 / (n.minFac : ℚ)) * (abundancySup n / abundancyIndex n) :=
-    mul_le_mul_of_nonneg_right (le_of_lt h_h_lt) h_ratio_nonneg
-  have h_step2 : (2 + 2 / (n.minFac : ℚ)) * (abundancySup n / abundancyIndex n) <
-      (2 + 2 / (n.minFac : ℚ)) * (1 + 8 / (n.minFac : ℚ)) :=
-    mul_lt_mul_of_pos_left h_ratio_lt h_pos2
-  have h_prod_bound : (2 + 2 / (n.minFac : ℚ)) * (1 + 8 / (n.minFac : ℚ)) ≤
-      2 + 34 / (n.minFac : ℚ) := by
-    have hpos : (0 : ℚ) < (n.minFac : ℚ) := hp1Q_pos
-    field_simp
-    nlinarith [hp1Q_ge1]
-  exact lt_of_lt_of_le (lt_of_le_of_lt h_step1 h_step2) h_prod_bound
+  refine (abundancySup_lt_mul n hn0 (abund_lt n hn) h_ratio_lt).trans_le ?_
+  field_simp
+  nlinarith
+
+-- prod (1 + f) ≤ exp (sum f) for nonnegative rational f
+private theorem prod_one_add_le_exp_sum (s : Finset ℕ) (f : ℕ → ℚ) (hf : ∀ p ∈ s, 0 ≤ f p) :
+    ((∏ p ∈ s, (1 + f p) : ℚ) : ℝ) ≤ Real.exp ((∑ p ∈ s, f p : ℚ) : ℝ) := by
+  rw [Rat.cast_prod, Rat.cast_sum, Real.exp_sum]
+  refine Finset.prod_le_prod₀ (fun p hp => ?_) fun p _ => ?_
+  · exact_mod_cast add_nonneg zero_le_one (hf p hp)
+  · push_cast
+    linarith [Real.add_one_le_exp (f p : ℝ)]
 
 -- Uniform bound: (H:ℝ) < 27 for all primitive n
 private theorem abund_sup_lt_unif (n : ℕ) (hn : IsPrimitiveNondeficient n) :
     (abundancySup n : ℝ) < 27 := by
-  have hn2 : 2 ≤ n := two_le_of_prim n hn
-  obtain ⟨⟨hn0, hsum⟩, hprim⟩ := hn
-  have hn_pos : 0 < n := by omega
-  have hn' : IsPrimitiveNondeficient n := ⟨⟨hn0, hsum⟩, hprim⟩
-  have h_h_lt3Q : abundancyIndex n < 3 := abund_lt_three n hn'
-  have h_h_lt3R : (abundancyIndex n : ℝ) < 3 := by exact_mod_cast h_h_lt3Q
-  have h_h_nonnegR : (0 : ℝ) ≤ (abundancyIndex n : ℝ) := by
-    have h1 : (1 : ℚ) ≤ abundancyIndex n := one_le_abund _ hn_pos
-    have h2 : (1 : ℝ) ≤ (abundancyIndex n : ℝ) := by exact_mod_cast h1
-    linarith
-  have h_sum_lt4 : ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) <
-      4 / (n.minFac : ℚ) := sum_y_lt n hn'
-  have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by
-    have h2 := minFac_ge_two n hn2
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
+  have hn0 : n ≠ 0 := hn.1.1
   have hp1Q_ge2 : (2 : ℚ) ≤ (n.minFac : ℚ) := by
-    have h2 := minFac_ge_two n hn2
-    exact_mod_cast h2
+    exact_mod_cast minFac_ge_two n (two_le_of_prim n hn)
   have h4_le2 : (4 : ℚ) / (n.minFac : ℚ) ≤ 2 := by
-    rw [div_le_iff₀ hp1Q_pos]
+    rw [div_le_iff₀ (by linarith)]
     linarith
-  have h_sum_lt2Q : ∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) < 2 :=
-    lt_of_lt_of_le h_sum_lt4 h4_le2
-  have h_ratio_eqQ := ratio_eq_prod_one_add n hn0
-  have h_ratioR_eq : ((abundancySup n / abundancyIndex n : ℚ) : ℝ) =
-      ∏ p ∈ n.primeFactors, (1 + 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) := by
-    rw [h_ratio_eqQ, Rat.cast_prod]
-    apply Finset.prod_congr rfl
-    intro p _
-    push_cast
-    ring
-  have h_each_le : ∀ p ∈ n.primeFactors,
-      (1 : ℝ) + 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1) ≤
-        Real.exp (1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) := by
-    intro p _
-    have h := Real.add_one_le_exp (1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1))
-    linarith
-  have h_z_nonneg : ∀ p ∈ n.primeFactors,
-      (0 : ℝ) ≤ 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1) := by
-    intro p hp
-    have hprime : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have hpr : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hprime.one_lt
-    have ha : 1 ≤ n.factorization p := factor_pos n p hn0 hp
-    have hlt : (1 : ℝ) < (p : ℝ) ^ (n.factorization p + 1) := one_lt_pow₀ hpr (by omega)
-    have hpos : (0 : ℝ) < (p : ℝ) ^ (n.factorization p + 1) - 1 := sub_pos.mpr hlt
-    positivity
-  have h_each_nonneg : ∀ p ∈ n.primeFactors,
-      (0 : ℝ) ≤ (1 : ℝ) + 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1) := by
-    intro p hp
-    have hz := h_z_nonneg p hp
-    linarith
-  have h_prod_le_exp : ∏ p ∈ n.primeFactors,
-      ((1 : ℝ) + 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) ≤
-      ∏ p ∈ n.primeFactors, Real.exp (1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) :=
-    Finset.prod_le_prod₀ h_each_nonneg h_each_le
-  have h_prod_exp_eq : ∏ p ∈ n.primeFactors,
-      Real.exp (1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) =
-      Real.exp (∑ p ∈ n.primeFactors, 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) := by
-    rw [Real.exp_sum]
-  have h_sumR_lt2 : (∑ p ∈ n.primeFactors, 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) < 2 := by
-    have h_cast_eq : (∑ p ∈ n.primeFactors, 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) =
-        ((∑ p ∈ n.primeFactors, (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) : ℚ) : ℝ) := by
-      rw [Rat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro p _
-      push_cast
-      ring
-    rw [h_cast_eq]
-    exact_mod_cast h_sum_lt2Q
-  have h_exp_lt : Real.exp (∑ p ∈ n.primeFactors, 1 / (((p : ℝ) ^ (n.factorization p + 1)) - 1)) <
-      Real.exp 2 := by
-    apply Real.exp_lt_exp.mpr
-    exact h_sumR_lt2
+  have h_sum_lt2 : ((∑ p ∈ n.primeFactors,
+      (1 : ℚ) / ((p : ℚ) ^ (n.factorization p + 1) - 1) : ℚ) : ℝ) < 2 := by
+    exact_mod_cast (sum_y_lt n hn).trans_le h4_le2
   have h_exp2_lt9 : Real.exp (2 : ℝ) < 9 := by
-    have h1 : Real.exp (1 : ℝ) < 3 := Real.exp_one_lt_three
-    have hpos : (0 : ℝ) < Real.exp 1 := Real.exp_pos 1
     have h_eq : Real.exp (2 : ℝ) = Real.exp 1 * Real.exp 1 := by
-      have : (2 : ℝ) = 1 + 1 := by norm_num
-      rw [this, Real.exp_add]
+      rw [← Real.exp_add, one_add_one_eq_two]
     rw [h_eq]
-    nlinarith [h1, hpos]
-  have h_ratioR_lt9 : ((abundancySup n / abundancyIndex n : ℚ) : ℝ) < 9 := by
-    rw [h_ratioR_eq]
-    exact lt_of_le_of_lt (h_prod_le_exp.trans_eq h_prod_exp_eq) (lt_trans h_exp_lt h_exp2_lt9)
-  have h_ratioR_nonneg : (0 : ℝ) ≤ ((abundancySup n / abundancyIndex n : ℚ) : ℝ) := by
-    rw [h_ratioR_eq]
-    apply Finset.prod_nonneg
-    intro p hp
-    exact h_each_nonneg p hp
-  have hH_eq : (abundancySup n : ℝ) =
-      (abundancyIndex n : ℝ) * ((abundancySup n / abundancyIndex n : ℚ) : ℝ) := by
-    have hne : abundancyIndex n ≠ 0 :=
-      ne_of_gt (zero_lt_one.trans_le (one_le_abund _ hn_pos))
-    have hQ : abundancySup n = abundancyIndex n * (abundancySup n / abundancyIndex n) := by
-      field_simp
-    have hcast : ((abundancySup n : ℚ) : ℝ) =
-        ((abundancyIndex n * (abundancySup n / abundancyIndex n) : ℚ) : ℝ) :=
-      congrArg _ hQ
-    rw [hcast]
-    push_cast
-    ring
-  rw [hH_eq]
-  have h_step1 : (abundancyIndex n : ℝ) * ((abundancySup n / abundancyIndex n : ℚ) : ℝ) ≤
-      3 * ((abundancySup n / abundancyIndex n : ℚ) : ℝ) :=
-    mul_le_mul_of_nonneg_right (le_of_lt h_h_lt3R) h_ratioR_nonneg
-  have h_step2 : (3 : ℝ) * ((abundancySup n / abundancyIndex n : ℚ) : ℝ) < 3 * 9 :=
-    mul_lt_mul_of_pos_left h_ratioR_lt9 (by norm_num)
-  have h_eq : (3 : ℝ) * 9 = 27 := by norm_num
-  rw [h_eq] at h_step2
-  exact lt_of_le_of_lt h_step1 h_step2
+    nlinarith [Real.exp_one_lt_three, Real.exp_pos 1]
+  have h_ratio_lt9 : abundancySup n / abundancyIndex n < 9 := by
+    have h := (prod_one_add_le_exp_sum _ _ (ratio_term_nonneg n)).trans_lt
+      ((Real.exp_lt_exp.mpr h_sum_lt2).trans h_exp2_lt9)
+    rw [ratio_eq_prod_one_add n hn0]
+    exact_mod_cast h
+  have h := abundancySup_lt_mul n hn0 (abund_lt_three n hn) h_ratio_lt9
+  norm_num at h
+  exact_mod_cast h
 
 /-- **Bound on $H(n)$ for primitive non-deficient numbers by the least prime factor.** For a
 positive integer $n$ write $H(n) = \prod_{p \mid n} p/(p-1)$, the product over the prime
@@ -1170,13 +884,10 @@ public theorem exists_abundancySup_le_two_add_div_minFac :
       (abundancySup n : ℝ) ≤ 2 + C / n.minFac := by
   use 200
   intro n hn
-  have hn2 : 2 ≤ n := two_le_of_prim n hn
-  have hp1_ge2 : 2 ≤ n.minFac := minFac_ge_two n hn2
   by_cases h8 : 8 ≤ n.minFac
   · -- Large case: H < 2+34/p1 in ℚ, so ≤ 2+200/p1 in ℝ
     have hQ : abundancySup n < 2 + 34 / (n.minFac : ℚ) := abund_sup_lt_large n hn h8
-    have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := by
-      exact_mod_cast Nat.pos_of_ne_zero (by omega)
+    have hp1Q_pos : (0 : ℚ) < (n.minFac : ℚ) := Nat.cast_pos.mpr n.minFac_pos
     have h_le_Q : (2 : ℚ) + 34 / (n.minFac : ℚ) ≤ 2 + 200 / (n.minFac : ℚ) := by
       have h1 : (34 : ℚ) / (n.minFac : ℚ) ≤ 200 / (n.minFac : ℚ) := by
         have hpos := hp1Q_pos
@@ -1195,8 +906,7 @@ public theorem exists_abundancySup_le_two_add_div_minFac :
     have h8lt : n.minFac < 8 := by omega
     have h_unif : (abundancySup n : ℝ) < 27 := abund_sup_lt_unif n hn
     have hmin_le7 : n.minFac ≤ 7 := by omega
-    have hR_pos : (0 : ℝ) < (n.minFac : ℝ) := by
-      exact_mod_cast Nat.pos_of_ne_zero (by omega)
+    have hR_pos : (0 : ℝ) < (n.minFac : ℝ) := Nat.cast_pos.mpr n.minFac_pos
     have hR_le7 : (n.minFac : ℝ) ≤ 7 := by exact_mod_cast hmin_le7
     have h25 : (25 : ℝ) ≤ 200 / (n.minFac : ℝ) := by
       rw [le_div_iff₀ hR_pos]
