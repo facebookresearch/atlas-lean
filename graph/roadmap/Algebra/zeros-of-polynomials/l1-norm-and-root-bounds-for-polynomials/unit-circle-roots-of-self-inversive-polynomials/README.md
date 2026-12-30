@@ -19,6 +19,7 @@ For a self-inversive complex polynomial, zeros off the unit circle come in refle
 - [A dominant term in the reflected derivative](dominant-coefficient.md)
 - [The derivative has no zeros on the circle under the strong test](derivative-on-the-circle.md)
 - [A strict coefficient test giving the exact number of unit-circle roots](exact-count.md)
+- [Counting distinct boundary roots by derivative multiplicity](counting-distinct-boundary-roots-by-derivative-multiplicity.md)
 
 ## The lower bound
 

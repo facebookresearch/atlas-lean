@@ -9,6 +9,7 @@ then exactly $n-2\ell$ roots of $P$ lie on $|z|=1$, and all of these roots are s
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
+- [Root multiplicity of a polynomial](../../subspace-polynomials-over-finite-fields/root-multiplicity.md).
 
 ## Proof depends on
 
@@ -17,10 +18,11 @@ then exactly $n-2\ell$ roots of $P$ lie on $|z|=1$, and all of these roots are s
 - [The symmetry across the unit circle](reciprocal-pairs.md)
 - [The derivative has no zeros on the circle under the strong test](derivative-on-the-circle.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
+- [Counting distinct boundary roots by derivative multiplicity](counting-distinct-boundary-roots-by-derivative-multiplicity.md)
 
 ## Expansion
 
-Combine the two open-region counts and the derivative exclusion on the boundary in Vieira’s proof of (1.5), p. 3.
+Combine the two open-region counts and the derivative exclusion on the boundary in Vieira’s proof of (1.5), p. 3. Apply the boundary identity at $R=1$ with $I_1=O_1=\ell$. The derivative exclusion makes every term in the correction sum zero, so the remaining multiplicity counts distinct roots.
 
 ## Sources
 
