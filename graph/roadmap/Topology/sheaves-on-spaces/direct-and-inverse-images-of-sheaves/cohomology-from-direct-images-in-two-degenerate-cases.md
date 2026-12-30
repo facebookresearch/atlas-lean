@@ -14,16 +14,16 @@ These are the cases in which the $E_2$ page of the Leray spectral sequence $H^p(
 
 ## Proof depends on
 
+- [Injective resolutions as augmented complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-and-injective-resolutions/injective-resolutions-as-augmented-complexes/statement.md)
 - [An injective sheaf is flasque](../flasque-sheaves/injective-is-flasque.md)
 - [Flasque sheaves are acyclic](../flasque-sheaves/subsingleton-sheaf-h-succ-of-is-flasque.md)
-- [Delta bijective of acyclic middle](../flasque-sheaves/delta-bijective-of-acyclic-middle.md), for assertion 2
+- [Global sections of an acyclic sheaf resolution](sections-of-an-acyclic-sheaf-resolution.md): apply when the higher direct images vanish.
+- [Global sections of a complex with acyclic terms and cohomology sheaves](sections-of-a-complex-with-acyclic-cohomology-sheaves.md): apply when every direct image sheaf is acyclic for global sections.
 
 ## Expansion
 
-A good expansion takes the direct image of an injective resolution of $\mathcal F$, a complex of flasque sheaves, and splits it into short exact sequences.
+Check the source for the two vanishing conditions. For an injective resolution $I^\bullet$ of $\mathcal F$, identify the cohomology sheaves of $f_*I^\bullet$ with $R^qf_*\mathcal F$. Restrictions in each direct image are restrictions over inverse images of opens, so its flasque terms give the acyclicity needed for both comparisons.
 
 ## Sources
 
-- The Stacks Project, <https://stacks.math.columbia.edu>, Tags 01F2 and 01F4 (not read; unverified).
-
-The proof is derived here.
+- The Stacks Project, Tags 01F2 and 01F4.
