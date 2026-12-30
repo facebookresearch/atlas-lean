@@ -8,13 +8,17 @@ $$
 f^{-1}(B)\cap D=U_B\cap D.
 $$
 
-Equivalently, one oracle algorithm transforms every name of every $x\in D$ into a name of $f(x)$, with no correctness requirement for inputs outside $D$.
-
 For a Borel probability measure $\mu$ on $S$ and a Borel map $f:S\to T$, the map is *$\mu$-almost computable* if it is computable on a measurable $D\subseteq S$ with $\mu(D)=1$. It is *$\mu$-almost continuous* if it is continuous on some such $D$, with the subspace topology on $D$. Neither full-measure domain is required to be given to the algorithm.
 
 For a computable Polish space $T$, a Borel random variable $\mathsf Z:\{0,1\}^{\mathbb N}\to T$ is *$\Pr$-almost computable* if it is almost computable for the fair-coin product measure $\Pr$ on the Borel sets of Cantor space. Use the usual Cantor metric, with distance $2^{-j}$ for distinct sequences first differing at index $j\in\mathbb N$, and the eventually zero sequences as ideal points. An input bit sequence itself can serve as the oracle for sampling $\mathsf Z$.
 
 For measure-valued maps, equip the set $\mathcal M_1(T)$ of Borel probability measures on $T$ with the Prokhorov metric. If $d_T$ is the metric of $T$, $A\subseteq T$ is Borel, and $\varepsilon>0$, let $A^\varepsilon=\{t\in T:\exists a\in A,\ d_T(t,a)<\varepsilon\}$. The distance of $\nu,\eta\in\mathcal M_1(T)$ is the infimum of the $\varepsilon>0$ such that $\nu(A)\le\eta(A^\varepsilon)+\varepsilon$ for every Borel $A\subseteq T$. The ideal measures are finite rational convex combinations of Dirac masses at ideal points of $T$. This metric induces the weak topology, and computability of a map into $\mathcal M_1(T)$ uses this presentation.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- If one oracle algorithm transforms every name of every $x\in D$ into a name of $f(x)$, then $f$ is computable on $D$ (Ackerman, Freer and Roy, arXiv:1005.3014v4, Remark 2.7).
 
 ## Depends on
 
