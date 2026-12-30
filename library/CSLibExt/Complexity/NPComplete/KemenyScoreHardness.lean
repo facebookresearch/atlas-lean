@@ -11,11 +11,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryFrame
 import CSLibExt.Algorithms.Lean.Graph.Kosaraju
-import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
@@ -46,15 +46,24 @@ public abbrev Arc := ℕ × ℕ
 
 -- The two extra names make the baseline (the number of unordered pairs minus one)
 -- a polynomial with nonnegative coefficients, even for the empty graph.
-private abbrev size (n : ℕ) := 6 * n + 2
-private def base (n : ℕ) := 18 * n * n + 9 * n
-private def bad (π : List ℕ) (e : Arc) : ℕ := if π.idxOf e.1 < π.idxOf e.2 then 0 else 1
-private def cost (π : List ℕ) (es : List Arc) := (es.map (bad π)).sum
+/-- The number of candidates for a graph with `n` vertices: six for each vertex and two more. -/
+public abbrev size (n : ℕ) := 6 * n + 2
+
+/-- One less than the number of unordered pairs of distinct candidates below `size n`. -/
+@[expose] public def base (n : ℕ) := 18 * n * n + 9 * n
+
+/-- The cost of an arc in the ranking `π`: 0 if its source comes before its target, else 1. -/
+@[expose] public def bad (π : List ℕ) (e : Arc) : ℕ := if π.idxOf e.1 < π.idxOf e.2 then 0 else 1
+
+/-- The total cost of a list of arcs in the ranking `π`, counted with multiplicity. -/
+@[expose] public def cost (π : List ℕ) (es : List Arc) := (es.map (bad π)).sum
 
 /-! ### A pair of ballots for one comparison -/
 
 -- In a ballot and its reverse every unordered pair disagrees with the ranking exactly once.
-private theorem opposite {n : ℕ} {π l : List ℕ} (hp : π.Perm (List.range (size n)))
+/-- For rankings `π` and `l` of the candidates below `size n`, the numbers of inversions of `l` and
+of its reverse with respect to `π` add up to `base n + 1`. -/
+public theorem opposite {n : ℕ} {π l : List ℕ} (hp : π.Perm (List.range (size n)))
     (hl : l.Perm (List.range (size n))) : inv l π + inv l.reverse π = base n + 1 := by
   let s := l.toFinset
   let t := (s ×ˢ s).filter fun e : Arc => π.idxOf e.2 < π.idxOf e.1
@@ -133,7 +142,8 @@ private def rest (n : ℕ) (e : Arc) :=
 private def votes (n : ℕ) (e : Arc) :=
   [e.1 :: e.2 :: rest n e, (e.2 :: e.1 :: rest n e).reverse]
 
-private def valid (n : ℕ) (e : Arc) := e.1 < size n ∧ e.2 < size n ∧ e.1 ≠ e.2
+/-- An arc is valid for `n` if its endpoints are distinct candidates below `size n`. -/
+@[expose] public def valid (n : ℕ) (e : Arc) := e.1 < size n ∧ e.2 < size n ∧ e.1 ≠ e.2
 
 private theorem votes_spec {n : ℕ} {π : List ℕ} (hp : π.Perm (List.range (size n)))
     {e : Arc} (he : valid n e) :
@@ -182,9 +192,11 @@ private def vertex (v : ℕ) :=
 private def edge (e : Arc) :=
   clash e.1 0 e.2 0 ++ clash e.1 1 e.2 1 ++ clash e.1 2 e.2 2
 
-private def arcs (n : ℕ) (es : List Arc) := (List.range n).flatMap vertex ++ es.flatMap edge
+/-- The arcs encoding the 3-colorability of the graph with `n` vertices and edge list `es`. -/
+public def arcs (n : ℕ) (es : List Arc) := (List.range n).flatMap vertex ++ es.flatMap edge
 
-private theorem arcs_valid {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
+/-- If every edge joins vertices below `n`, every arc in `arcs n es` is valid for `n`. -/
+public theorem arcs_valid {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
     ∀ a ∈ arcs n es, valid n a := by
   have hc (u v : ℕ) (hu : u < n) (hv : v < n) (i j : Fin 3) :
       ∀ a ∈ clash u i v j, valid n a := by
@@ -229,7 +241,9 @@ private theorem vertex_bound (π : List ℕ) (v : ℕ) : 2 ≤ cost π (vertex v
 
 -- At the bound every vertex has some available color, and no edge can incur a cost.
 -- Even if a vertex has several available colors, any choice gives a proper coloring.
-private theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
+/-- If every edge joins vertices below `n` and some list `π` gives `arcs n es` a cost of at most
+`2 * n`, the edge list `es` has a proper 3-coloring. -/
+public theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
     {π : List ℕ} (hle : cost π (arcs n es) ≤ 2 * n) : ∃ c, ColProper c es := by
   rw [cost_arcs] at hle
   have hconst : ((List.range n).map fun _ => 2).sum = 2 * n := by simp [Nat.mul_comm]
@@ -264,7 +278,9 @@ private theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 <
 private def tier (c : ℕ → Fin 3) (x : ℕ) : ℕ :=
   if (c (x / 6)).val = x % 6 / 2 then 1 + x % 2 else if x % 2 = 0 then 3 else 0
 
-private theorem rank_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
+/-- If every edge joins vertices below `n` and `es` has a proper 3-coloring, some ranking of the
+candidates below `size n` gives `arcs n es` a cost of at most `2 * n`. -/
+public theorem rank_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
     {c : ℕ → Fin 3} (hc : ColProper c es) :
     ∃ π : List ℕ, π.Perm (List.range (size n)) ∧ cost π (arcs n es) ≤ 2 * n := by
   let le (x y : ℕ) := decide (tier c x ≤ tier c y)
@@ -386,7 +402,8 @@ prefixing each bit by a one and terminating each code with a zero. -/
 private def state (p : Polynomial ℕ) (input acc : Bits) :=
   pack input (pack (unary (input.length * p.eval input.length)) acc)
 
-private def joinChunk (rev : Bool) (acc chunk : Bits) :=
+/-- Append `chunk` to the end of `acc`, or prepend it to `acc` if `rev` is true. -/
+@[expose] public def joinChunk (rev : Bool) (acc chunk : Bits) :=
   if rev then chunk ++ acc else acc ++ chunk
 
 private def advance (p : Polynomial ℕ) (f : Bits → Bits) (rev : Bool) (s : Bits) :=
@@ -447,13 +464,17 @@ private theorem advance_cons {p : Polynomial ℕ} {f : Bits → Bits}
       fun x y => by simp [pack, length_delimit], unary_eq, List.length_replicate, hj] at *
     omega))]
 
-private def collect {α : Type} (rev : Bool) (f : Bits → Bits) (c : Bits) (code : α → Bits) :
-    List α → Bits
+/-- The concatenation of the words `f (pack c (frames code ys))` over the nonempty suffixes `ys`
+of a list, from the longest to the shortest, or in reverse order if `rev` is true. -/
+@[expose] public def collect {α : Type} (rev : Bool) (f : Bits → Bits) (c : Bits)
+    (code : α → Bits) : List α → Bits
   | [] => []
   | x :: xs => joinChunk (!rev) (collect rev f c code xs)
       (f (pack c (pack (code x) (frames code xs))))
 
-private theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
+/-- If `f` is computable in polynomial time, one polynomial-time map sends `pack c (frames code xs)`
+to `collect rev f c code xs` for every encoding `code`, word `c` and list `xs`. -/
+public theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
     ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ (α : Type) (code : α → Bits) (c : Bits) (xs : List α),
       g (pack c (frames code xs)) = collect rev f c code xs := by
   obtain ⟨p, hp⟩ := hf.length_bound
@@ -503,7 +524,8 @@ variable {α β : Type} {s a b : α → Bits}
 /-- Every family of bit strings can emit itself in polynomial time. -/
 public theorem Emits.self (s : α → Bits) : Emits s s := ⟨id, isPolyTime_id, fun _ => rfl⟩
 
-private theorem Emits.const (s : α → Bits) (c : Bits) : Emits s (fun _ => c) :=
+/-- Every family of bit strings can emit any constant word in polynomial time. -/
+public theorem Emits.const (s : α → Bits) (c : Bits) : Emits s (fun _ => c) :=
   ⟨_, polyConst c, fun _ => rfl⟩
 
 /-- If `s` can emit both `a` and `b` in polynomial time, it can emit their concatenation
@@ -702,7 +724,9 @@ private theorem Emits.edge (hu : Emits s fun x => unary (u x)) (hv : Emits s fun
 
 end
 
-private theorem emitArcs : Emits graphInput fun g => frames arcCode (arcs g.1 g.2) := by
+/-- One polynomial-time map converts the 3-COLOR encoding of every vertex count `n` and edge list
+`es` to the framed arc codes of `arcs n es`, in list order. -/
+public theorem emitArcs : Emits graphInput fun g => frames arcCode (arcs g.1 g.2) := by
   have h := parseGraph.fst
   have vertices := h.each (out := fun _ v => frames arcCode (vertex v)) h.range
     (Emits.self _ |>.snd.vertex) false
