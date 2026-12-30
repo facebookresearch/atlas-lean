@@ -12,7 +12,6 @@ public import CSLibExt.Computability.Machines.RealExpRAM.Structured
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Cast.Order.Ring
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -325,10 +324,6 @@ private def Cmd.regs : Cmd → ℕ
 
 /-! ### Compiler correctness -/
 
-private theorem bigOp_zero {M : Type*} [CommSemiring M] (b : Bool) (f : ℕ → M) :
-    bigOp b 0 f = if b then 0 else 1 := by
-  cases b <;> simp [bigOp]
-
 private theorem bigOp_succ {M : Type*} [CommSemiring M] (b : Bool) (N : ℕ) (f : ℕ → M) :
     bigOp b (N + 1) f = if b then bigOp b N f + f N else bigOp b N f * f N := by
   cases b <;> simp [bigOp, sum_range_succ, prod_range_succ]
@@ -344,8 +339,7 @@ private theorem cell_inj {a i b j : ℕ} (h : cell a i = cell b j) : a = b ∧ i
     · nlinarith
     · exact heq
     · nlinarith
-  rw [key] at h
-  omega
+  grind
 
 /-- Evaluates reads of updated memories, deciding the address comparisons with `omega`. -/
 local macro "upd" : tactic =>
@@ -400,17 +394,11 @@ private theorem Regs.bind {B t : ℕ} {σ ρ : ℕ → ℕ} {mem : ℕ → ℝ} 
     (x : ℕ) {k : ℕ} (ht : t < t') (hk : mem t = k) :
     Regs B (Function.update σ x t) t' (Function.update ρ x k) mem where
   four := h.four
-  lt y := by
-    by_cases hy : y = x
-    · subst hy; rwa [Function.update_self]
-    · rw [Function.update_of_ne hy]; exact h.lt y
+  lt y := by grind [h.lt y]
   base := h.base
   one := h.one
   zero := h.zero
-  var y := by
-    by_cases hy : y = x
-    · subst hy; simp only [Function.update_self, hk]
-    · simp only [Function.update_of_ne hy, h.var]
+  var y := by grind [h.var y]
 
 private theorem Arr.of_eq {B : ℕ} {s : Store} {mem mem' : ℕ → ℝ} (h : Arr B s mem)
     (he : ∀ r, B ≤ r → mem' r = mem r) : Arr B s mem' where
@@ -430,10 +418,8 @@ private theorem spec_addr {B a t i : ℕ} {mem : ℕ → ℝ} (ht : 4 ≤ t) (h0
   subst h1 h2 h3 h4
   refine ⟨?_, fun r hr => ?_⟩
   · upd
-    rw [h0, hi]
     simp only [cell]
-    push_cast
-    ring
+    grind
   · upd
 
 -- The loop of a big operator, for a body that leaves its value in word `t + 3`.
@@ -460,43 +446,19 @@ private theorem spec_bigLoop {b : Bool} {B t N : ℕ} {limit body : Prog} {f : �
       have : (k : ℝ) + 1 ≤ N := by exact_mod_cast hk
       linarith
     · refine Spec.seq (hbody k hk m hfr hcnt) fun m' ⟨hv, hfr'⟩ => ?_
-      have h1' : m' 1 = 1 := by rw [hfr' _ (by omega), hfr _ (by omega), h1]
       refine Spec.seq (Q := fun m'' => m'' = Function.update m' t (bigOp b (k + 1) f)) ?_
         fun m'' e => ?_
       · cases b
-        · refine Spec.mul ?_
-          rw [hfr' t (by omega), hacc, hv, bigOp_succ]
-          simp
-        · refine Spec.add ?_
-          rw [hfr' t (by omega), hacc, hv, bigOp_succ]
-          simp
+        · exact Spec.mul (by grind [bigOp_succ])
+        · exact Spec.add (by grind [bigOp_succ])
       · subst e
-        refine Spec.add ⟨?_, ?_, ?_, fun r hr => ?_⟩
-        · upd
-        · upd
-          rw [hfr' _ (by omega), hlim]
-        · upd
-          rw [hfr' _ (by omega), hcnt, h1']
-          push_cast
-          ring
-        · have hr1 : r ≠ t := by omega
-          have hr2 : r ≠ t + 2 := by omega
-          rw [Function.update_of_ne hr2, Function.update_of_ne hr1, hfr' _ (by omega), hfr _ hr]
-  · rintro m ⟨-, hlim, hcnt, -⟩
-    rw [hcnt, hlim]
-    linarith
+        refine Spec.add ⟨?_, ?_, ?_, fun r hr => ?_⟩ <;> grind
+  · grind
   · refine ⟨?_, ?_, ?_, fun r hr => ?_⟩
+    · simp_all [bigOp]
+    · grind
     · upd
-      rw [bigOp_zero]
-      cases b <;> simp
-    · upd
-      rw [hN, h0 1 (by omega), h1]
-    · upd
-    · have hr1 : r ≠ t := by omega
-      have hr2 : r ≠ t + 2 := by omega
-      have hr3 : r ≠ t + 1 := by omega
-      rw [Function.update_of_ne hr2, Function.update_of_ne hr1, Function.update_of_ne hr3,
-        h0 _ (by omega)]
+    · grind
 
 -- Two values in words `t` and `t + 1`, combined by one instruction.
 private theorem spec_binary {B t c d : ℕ} {p q : Prog} {i : Instruction} {x y : ℝ}
@@ -509,9 +471,7 @@ private theorem spec_binary {B t c d : ℕ} {p q : Prog} {i : Instruction} {x y 
       ∀ r, r < t ∨ B ≤ r → m r = mem r := by
   rw [add_assoc]
   refine Spec.seq hp fun m ⟨hx, hm⟩ => Spec.seq (hq m hm) fun m' ⟨hy, hm'⟩ =>
-    ⟨_, 1, Exec.op (hi m'), le_rfl, ?_, fun r h => ?_⟩
-  · rw [Function.update_self, hy, hm' t (by omega), hx]
-  · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    ⟨_, 1, Exec.op (hi m'), le_rfl, ?_, fun r h => ?_⟩ <;> grind
 
 -- An array read, for an index program that leaves the index in word `t`.
 private theorem spec_get {B a t c i : ℕ} {p : Prog} {mem : ℕ → ℝ} (ht : 4 ≤ t) (hB : t + 2 ≤ B)
@@ -519,9 +479,28 @@ private theorem spec_get {B a t c i : ℕ} {p : Prog} {mem : ℕ → ℝ} (ht : 
     Spec (p ;; addr a t ;; iRead t (t + 1)) mem (c + 6) fun m => m t = mem (B + cell a i) ∧
       ∀ r, r < t ∨ B ≤ r → m r = mem r := by
   refine Spec.seq hp fun m ⟨hi, hm⟩ => Spec.seq (C₁ := 5) (C₂ := 1) (spec_addr (B := B) ht
-    (by rw [hm 0 (by omega), h0]) hi) fun m' ⟨ha, hm'⟩ => Spec.read ha ⟨?_, fun r h => ?_⟩
-  · rw [Function.update_self, hm' _ (by omega), hm _ (by omega)]
-  · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    (by rw [hm 0 (by omega), h0]) hi) fun m' ⟨ha, hm'⟩ => Spec.read ha ⟨?_, fun r h => ?_⟩ <;> grind
+
+-- Code of a binary operation. Let `mem` hold the registers, free from word `t` (`Regs`), and the
+-- arrays (`Arr`) of the running code, and let `t + (r₁ + r₂ + 1) ≤ B`. Suppose that, on every
+-- memory that holds them with the registers free from a word `u`, the code `p u` leaves `x` in word
+-- `u` within `c` instructions if `u + r₁ ≤ B`, the code `q u` leaves `y` there within `d`
+-- instructions if `u + r₂ ≤ B`, and both keep the words below `u` and from `B` on. If the
+-- instruction `i` puts `op` of words `t` and `t + 1` in word `t`, then `p t`, `q (t + 1)` and `i`
+-- in turn leave `op x y` in word `t` within `c + d + 1` instructions and keep the words below `t`
+-- and from `B` on.
+private theorem spec_binary_comp {B t c d r₁ r₂ : ℕ} {s : Store} {σ ρ : ℕ → ℕ} {p q : ℕ → Prog}
+    {i : Instruction} {x y : ℝ} {mem : ℕ → ℝ} (op : ℝ → ℝ → ℝ) (hr : Regs B σ t ρ mem)
+    (ha : Arr B s mem) (hB : t + (r₁ + r₂ + 1) ≤ B)
+    (hp : ∀ {u m₀}, Regs B σ u ρ m₀ → Arr B s m₀ → u + r₁ ≤ B →
+      Spec (p u) m₀ c fun m => m u = x ∧ ∀ r, r < u ∨ B ≤ r → m r = m₀ r)
+    (hq : ∀ {u m₀}, Regs B σ u ρ m₀ → Arr B s m₀ → u + r₂ ≤ B →
+      Spec (q u) m₀ d fun m => m u = y ∧ ∀ r, r < u ∨ B ≤ r → m r = m₀ r)
+    (hi : ∀ m, i.apply m = some (Function.update m t (op (m t) (m (t + 1))))) :
+    Spec (p t ;; q (t + 1) ;; .op i) mem (c + d + 1) fun m => m t = op x y ∧
+      ∀ r, r < t ∨ B ≤ r → m r = mem r :=
+  spec_binary op (by omega) (hp hr ha (by omega)) (fun m hm => hq (hr.of_eq (Nat.le_succ t)
+    fun r h => hm r (.inl h)) (ha.of_eq fun r h => hm r (.inr h)) (by omega)) hi
 
 private theorem NatExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : NatExpr) {σ ρ : ℕ → ℕ} {t : ℕ}
     {mem : ℕ → ℝ}, Regs B σ t ρ mem → Arr B s mem → t + e.regs ≤ B →
@@ -534,25 +513,17 @@ private theorem NatExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : NatExpr) {σ 
     · rw [Function.update_of_ne (by omega)]
   | .lit k, σ, ρ, t, mem, hr, _, hB => by
     simp only [regs] at hB
-    refine Spec.literal ⟨?_, fun r h => ?_⟩
-    · rw [Function.update_self, eval]
-    · rw [Function.update_of_ne (by omega)]
+    refine Spec.literal ⟨?_, fun r h => ?_⟩ <;> grind [eval]
   | .get a i, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     rw [eval, ← ha.nat]
     exact spec_get hr.four (by omega) hr.base (i.spec_comp hr ha (by omega))
   | .add e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
     simp only [eval, Nat.cast_add]
-    exact spec_binary (· + ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
+    exact spec_binary_comp (· + ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
   | .mul e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
     simp only [eval, Nat.cast_mul]
-    exact spec_binary (· * ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
+    exact spec_binary_comp (· * ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
   | .sub e f, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     refine Spec.mono (C := e.cost s ρ + (f.cost s ρ + (max 1 1 + 2))) ?_
@@ -563,12 +534,11 @@ private theorem NatExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : NatExpr) {σ 
     rw [← hm' t (by omega)] at he
     refine Spec.ite (fun hle => Spec.literal ⟨?_, fun r h => ?_⟩)
       (fun hle => Spec.sub ⟨?_, fun r h => ?_⟩)
-    · rw [hf, he] at hle
-      rw [Function.update_self, eval, Nat.sub_eq_zero_of_le (by exact_mod_cast hle)]
-    · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    · simp_all [eval]
+    · grind
     · rw [hf, he] at hle
       rw [Function.update_self, hf, he, eval, Nat.cast_sub (by exact_mod_cast (not_le.1 hle).le)]
-    · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    · grind
   | .le e a i, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     refine Spec.mono (C := e.cost s ρ + ((i.cost s ρ + 6) + (max 1 1 + 2))) ?_
@@ -581,12 +551,10 @@ private theorem NatExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : NatExpr) {σ 
     rw [hm _ (.inr (by omega)), ha.real] at hi
     refine Spec.ite (fun hle => Spec.literal ⟨?_, fun r h => ?_⟩)
       (fun hle => Spec.literal ⟨?_, fun r h => ?_⟩)
-    · rw [hi, he] at hle
-      rw [Function.update_self, eval, ite_eq_left hle]
-    · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
-    · rw [hi, he] at hle
-      rw [Function.update_self, eval, ite_eq_right hle]
-    · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    · simp_all [eval]
+    · grind
+    · simp_all [eval]
+    · grind
   | .big b x e f, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     simp only [eval, cost, bigOp_natCast, comp]
@@ -604,32 +572,18 @@ private theorem RealExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : RealExpr) {�
     simp only [regs] at hB
     rw [eval, ← ha.real]
     exact spec_get hr.four (by omega) hr.base (i.spec_comp hr ha (by omega))
-  | .add e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
-    exact spec_binary (· + ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
-  | .sub e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
-    exact spec_binary (· - ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
-  | .mul e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
-    exact spec_binary (· * ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
-  | .div e f, σ, ρ, t, mem, hr, ha, hB => by
-    simp only [regs] at hB
-    exact spec_binary (· / ·) (by omega) (e.spec_comp hr ha (by omega)) (fun m hm =>
-      f.spec_comp (hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h))
-        (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun _ => rfl
+  | .add e f, σ, ρ, t, mem, hr, ha, hB =>
+    spec_binary_comp (· + ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
+  | .sub e f, σ, ρ, t, mem, hr, ha, hB =>
+    spec_binary_comp (· - ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
+  | .mul e f, σ, ρ, t, mem, hr, ha, hB =>
+    spec_binary_comp (· * ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
+  | .div e f, σ, ρ, t, mem, hr, ha, hB =>
+    spec_binary_comp (· / ·) hr ha hB e.spec_comp f.spec_comp fun _ => rfl
   | .exp e, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     refine Spec.seq (e.spec_comp hr ha (by omega)) fun m ⟨he, hm⟩ =>
-        ⟨_, 1, Exec.op rfl, le_rfl, ?_, fun r h => ?_⟩
-    · rw [Function.update_self, he, eval]
-    · rw [Function.update_of_ne (by omega), hm _ h]
+        ⟨_, 1, Exec.op rfl, le_rfl, ?_, fun r h => ?_⟩ <;> grind [eval]
   | .big b x e f, σ, ρ, t, mem, hr, ha, hB => by
     simp only [regs] at hB
     refine spec_bigLoop hr.four (by omega) hr.one ?_ fun k _ m hm hk => ?_
@@ -644,22 +598,15 @@ private theorem RealExpr.spec_comp {B : ℕ} {s : Store} : ∀ (e : RealExpr) {�
     refine Spec.seq (e.spec_comp hr ha (by omega)) fun m ⟨he, hm⟩ => ?_
     refine Spec.seq (f.spec_comp ((hr.of_eq (Nat.le_succ t) fun r h => hm r (.inl h)).bind x
       (by omega) he) (ha.of_eq fun r h => hm r (.inr h)) (by omega)) fun m' ⟨hf, hm'⟩ => ?_
-    refine Spec.add ⟨?_, fun r h => ?_⟩
-    · rw [Function.update_self, hf, hm' 3 (by omega), hm 3 (by omega), hr.zero, add_zero, eval]
-    · rw [Function.update_of_ne (by omega), hm' _ (by omega), hm _ h]
+    have h3 := hr.zero
+    refine Spec.add ⟨?_, fun r h => ?_⟩ <;> grind [eval]
 
 private theorem Arr.setNat {B : ℕ} {s : Store} {mem : ℕ → ℝ} (h : Arr B s mem) (a i v : ℕ) :
     Arr B (s.setNat a i v) (Function.update mem (B + cell (2 * a) i) v) where
   nat b j := by
-    by_cases hb : b = a ∧ j = i
-    · obtain ⟨rfl, rfl⟩ := hb
-      simp [Store.setNat]
-    · rw [Function.update_of_ne fun e => hb (by have := cell_inj (Nat.add_left_cancel e); omega),
-        h.nat]
-      by_cases hb' : b = a
-      · subst hb'
-        simp [Store.setNat, Function.update_of_ne (fun e => hb ⟨rfl, e⟩ : j ≠ i)]
-      · simp [Store.setNat, Function.update_of_ne hb']
+    have := @cell_inj (2 * b) j (2 * a) i
+    simp only [Store.setNat, Function.update_apply]
+    grind [h.nat b j]
   real b j := by
     rw [Function.update_of_ne fun e => by have := cell_inj (Nat.add_left_cancel e); omega, h.real]
     rfl
@@ -670,15 +617,9 @@ private theorem Arr.setReal {B : ℕ} {s : Store} {mem : ℕ → ℝ} (h : Arr B
     rw [Function.update_of_ne fun e => by have := cell_inj (Nat.add_left_cancel e); omega, h.nat]
     rfl
   real b j := by
-    by_cases hb : b = a ∧ j = i
-    · obtain ⟨rfl, rfl⟩ := hb
-      simp [Store.setReal]
-    · rw [Function.update_of_ne fun e => hb (by have := cell_inj (Nat.add_left_cancel e); omega),
-        h.real]
-      by_cases hb' : b = a
-      · subst hb'
-        simp [Store.setReal, Function.update_of_ne (fun e => hb ⟨rfl, e⟩ : j ≠ i)]
-      · simp [Store.setReal, Function.update_of_ne hb']
+    have := @cell_inj (2 * b + 1) j (2 * a + 1) i
+    simp only [Store.setReal, Function.update_apply]
+    grind [h.real b j]
 
 -- An array write, for programs that leave the index in word `t` and the value in word `t + 2`.
 private theorem spec_set {B a t c d i : ℕ} {p q : Prog} {v : ℝ} {mem : ℕ → ℝ} (ht : 4 ≤ t)
@@ -694,11 +635,7 @@ private theorem spec_set {B a t c d i : ℕ} {p q : Prog} {v : ℝ} {mem : ℕ �
   have hm2 : ∀ r, r < t ∨ B ≤ r → m' r = mem r := fun r h => by rw [hm' r (by omega), hm r h]
   refine Spec.seq (hq m' hm2) fun m'' ⟨hv, hm''⟩ => ?_
   refine Spec.write (n := B + cell a i) (by rw [hm'' _ (by omega), ha])
-    ⟨fun r h => ?_, fun r h => ?_⟩
-  · by_cases hr : r = B + cell a i
-    · rw [hr, Function.update_self, Function.update_self, hv]
-    · rw [Function.update_of_ne hr, Function.update_of_ne hr, hm'' _ (by omega), hm2 _ (.inr h)]
-  · rw [Function.update_of_ne (by omega), hm'' _ (by omega), hm2 _ (.inl h)]
+    ⟨fun r h => ?_, fun r h => ?_⟩ <;> grind
 
 private theorem Cmd.spec_comp {B : ℕ} : ∀ (p : Cmd) {s : Store} {σ ρ : ℕ → ℕ} {t : ℕ}
     {mem : ℕ → ℝ}, Regs B σ t ρ mem → Arr B s mem → t + p.regs ≤ B →
@@ -743,23 +680,11 @@ private theorem Cmd.spec_comp {B : ℕ} : ∀ (p : Cmd) {s : Store} {σ ρ : ℕ
         linarith
       · refine Spec.seq (p.spec_comp ((hr.of_eq (t' := t + 2) (by omega) hfr).bind x (by omega)
           hcnt) hA (by omega)) fun m' ⟨hA', hfr'⟩ => ?_
-        refine Spec.add ⟨?_, ?_, ?_, fun r h => ?_⟩
-        · rw [Function.update_of_ne (by omega), hfr' _ (by omega), hlim]
-        · rw [Function.update_self, hfr' _ (by omega), hfr' 1 (by omega), hcnt,
-            hfr 1 (by omega), hr.one]
-          push_cast
-          ring
-        · exact hA'.of_eq fun r h => by rw [Function.update_of_ne (by omega)]
-        · rw [Function.update_of_ne (by omega), hfr' _ (by omega), hfr _ h]
-    · rintro m ⟨hlim, hcnt, -⟩
-      rw [hcnt, hlim]
-      linarith
-    · refine ⟨?_, ?_, ?_, fun r h => ?_⟩
-      · rw [Function.update_of_ne (by omega), Function.update_self, he, h0 1 (by omega), hr.one]
-      · rw [Function.update_self]
-      · exact ha.of_eq fun r h => by
-          rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega), h0 _ (.inr h)]
-      · rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega), h0 _ (.inl h)]
+        have h1 := hr.one
+        exact Spec.add ⟨by grind, by grind, hA'.of_eq fun r h => by grind, fun r h => by grind⟩
+    · grind
+    · have h1 := hr.one
+      exact ⟨by grind, by grind, ha.of_eq fun r h => by grind, fun r h => by grind⟩
 
 /-! ### Reasoning about programs -/
 
@@ -780,11 +705,7 @@ def Cmd.realTargets : Cmd → List ℕ
 -- Invariant rule for iterated steps.
 private theorem runLoop_induction {f : ℕ → Store → Store} (I : ℕ → Store → Prop) {N : ℕ} {s : Store}
     (h0 : I 0 s) (hs : ∀ t < N, ∀ s', I t s' → I (t + 1) (f t s')) : I N (runLoop f N s) := by
-  suffices ∀ t ≤ N, I t (runLoop f t s) from this N le_rfl
-  intro t
-  induction t with
-  | zero => exact fun _ => h0
-  | succ t ih => exact fun ht => hs t ht _ (ih (Nat.le_of_succ_le ht))
+  induction N <;> grind [runLoop]
 
 -- A program keeps every array of natural numbers that it has no write to.
 private theorem Cmd.eval_nat {a : ℕ} : ∀ {p : Cmd}, a ∉ p.natTargets → ∀ (ρ : ℕ → ℕ) (s : Store),
@@ -857,17 +778,13 @@ theorem Cmd.Spec.loop {x : ℕ} {e : NatExpr} {p : Cmd} {ρ : ℕ → ℕ} {s : 
     (hs : ∀ t < N, ∀ s', I t s' → p.Spec (Function.update ρ x t) s' c (I (t + 1))) :
     (Cmd.loop x e p).Spec ρ s (e.cost s ρ + N * (c + 3) + 3) (I N) := by
   subst hN
-  have key : ∀ t ≤ e.eval s ρ, I t (runLoop (fun u => p.eval (Function.update ρ x u)) t s) := by
-    intro t
-    induction t with
-    | zero => exact fun _ => h0
-    | succ t ih => exact fun ht => (hs t ht _ (ih (Nat.le_of_succ_le ht))).2
+  have key : ∀ t ≤ e.eval s ρ, I t (runLoop (fun u => p.eval (Function.update ρ x u)) t s) :=
+    fun t ht => runLoop_induction I h0 fun u hu s' h => (hs u (hu.trans_le ht) s' h).2
   refine ⟨?_, key _ le_rfl⟩
   rw [cost]
   refine Nat.add_le_add_right (Nat.add_le_add_left ?_ _) _
   refine (sum_le_card_nsmul _ _ (c + 3) fun t ht => ?_).trans (by simp)
-  have ht := mem_range.1 ht
-  exact Nat.add_le_add_right (hs t ht _ (key t ht.le)).1 _
+  grind [Spec]
 
 -- Loop of independent writes of natural numbers. Consider the loop that runs the write
 -- `setNat a i w` for the variable `x` from `0` to `N - 1`, where `N` is the value of its limit `e`.
@@ -897,9 +814,7 @@ theorem Cmd.Spec.loop_setNat {x a N c : ℕ} {e i w : NatExpr} {ρ : ℕ → ℕ
   refine ⟨h1, fun b hb => ?_, fun u hu => ?_, fun j hj => ?_⟩
   · rw [Store.setNat_nat_of_ne _ hb, h2 b hb]
   · rw [Store.setNat_nat_self]
-    by_cases hut : u = t
-    · rw [hut, Function.update_self]
-    · rw [Function.update_of_ne fun e => hut (hinj u (by omega) t ht e), h3 u (by omega)]
+    grind
   · rw [Store.setNat_nat_self, Function.update_of_ne (hj t (by omega)).symm,
       h4 j fun u hu => hj u (by omega)]
 
@@ -934,9 +849,7 @@ theorem Cmd.Spec.loop_setReal {x a N c : ℕ} {e i : NatExpr} {w : RealExpr} {ρ
   refine ⟨h1, fun b hb => ?_, fun u hu hP => ?_, fun j hj => ?_⟩
   · rw [Store.setReal_real_of_ne _ hb, h2 b hb]
   · rw [Store.setReal_real_self]
-    by_cases hut : u = t
-    · rw [hut, Function.update_self, hw (hut ▸ hP)]
-    · rw [Function.update_of_ne fun e => hut (hinj u (by omega) t ht e), h3 u (by omega) hP]
+    grind
   · rw [Store.setReal_real_self, Function.update_of_ne (hj t (by omega)).symm,
       h4 j fun u hu => hj u (by omega)]
 
@@ -1020,8 +933,7 @@ def RealExpr.Bounded (M : ℕ) (s : Store) : RealExpr → (ℕ → ℕ) → Prop
 private theorem cost_node {M k a b x y c : ℕ} (hM : 1 ≤ M) (h1 : a ≤ x * M ^ k)
     (h2 : b ≤ y * M ^ k) : a + b + c ≤ (x + y + c) * M ^ k := by
   have h3 : c * 1 ≤ c * M ^ k := Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ hM)
-  rw [add_mul, add_mul]
-  omega
+  grind
 
 private theorem cost_big {M k N a y : ℕ} {x : ℕ} {b : ℕ → ℕ} (hN : N ≤ M) (h1 : a ≤ x * M ^ (k + 1))
     (h2 : ∀ t < N, b t ≤ y * M ^ k) (hM : 1 ≤ M) :
@@ -1031,33 +943,23 @@ private theorem cost_big {M k N a y : ℕ} {x : ℕ} {b : ℕ → ℕ} (hN : N �
       Nat.add_le_add_right (h2 t (mem_range.1 ht)) 4).trans (by
         rw [card_range, smul_eq_mul]; exact Nat.mul_le_mul_right _ hN)
   have h4 : M * 1 ≤ M * M ^ k := Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ hM)
-  have h5 : M * (y * M ^ k + 4) = y * M ^ (k + 1) + 4 * M := by ring
-  have h6 : M * M ^ k = M ^ (k + 1) := by ring
-  have h7 : (x + y + 8) * M ^ (k + 1) = x * M ^ (k + 1) + y * M ^ (k + 1) + 8 * M ^ (k + 1) := by
-    ring
-  omega
+  grind
 
 -- Cost of a bounded expression of natural value. Let `M ≥ 1`. If the sums and products of `e` are
 -- nested at most `k` deep and have at most `M` terms each, then `e` costs at most its size times
 -- `M ^ k`.
 theorem NatExpr.cost_le {M : ℕ} {s : Store} (hM : 1 ≤ M) : ∀ {e : NatExpr} {k : ℕ} {ρ : ℕ → ℕ},
     e.depth ≤ k → e.Bounded M s ρ → e.cost s ρ ≤ e.size * M ^ k
-  | .var _, k, _, _, _ => by simpa [cost, size] using Nat.one_le_pow k M hM
-  | .lit _, k, _, _, _ => by simpa [cost, size] using Nat.one_le_pow k M hM
+  | .var _, k, _, _, _ | .lit _, k, _, _, _ => by simpa [cost, size] using Nat.one_le_pow k M hM
   | .get a i, k, ρ, hk, h => by
     simpa [cost, size] using
       cost_node (b := 0) (y := 0) (c := 6) hM (cost_le (e := i) hM hk h) (Nat.zero_le _)
-  | .add e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
-  | .mul e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
-  | .sub e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
+  | .add _ _, _, _, hk, h | .mul _ _, _, _, hk, h | .sub _ _, _, _, hk, h =>
+    cost_node hM (cost_le hM (le_of_max_le_left hk) h.1) (cost_le hM (le_of_max_le_right hk) h.2)
   | .le e a i, k, ρ, hk, h => by
     have := cost_node (c := 9) hM (cost_le hM (le_of_max_le_left hk) h.1)
       (cost_le hM (le_of_max_le_right hk) h.2)
-    simp only [cost, size]
-    omega
+    grind [cost, size]
   | .big b x e f, k, ρ, hk, h => by
     obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by simp only [depth] at hk; omega⟩
     simp only [depth] at hk
@@ -1072,14 +974,9 @@ theorem RealExpr.cost_le {M : ℕ} {s : Store} (hM : 1 ≤ M) : ∀ {e : RealExp
   | .nat e, _, _, hk, h => e.cost_le hM hk h
   | .get a i, k, ρ, hk, h => by
     simpa [cost, size] using cost_node (b := 0) (y := 0) (c := 6) hM (i.cost_le hM hk h) (by simp)
-  | .add e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
-  | .sub e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
-  | .mul e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
-  | .div e f, k, ρ, hk, h => cost_node hM (cost_le hM (le_of_max_le_left hk) h.1)
-      (cost_le hM (le_of_max_le_right hk) h.2)
+  | .add _ _, _, _, hk, h | .sub _ _, _, _, hk, h | .mul _ _, _, _, hk, h
+  | .div _ _, _, _, hk, h =>
+    cost_node hM (cost_le hM (le_of_max_le_left hk) h.1) (cost_le hM (le_of_max_le_right hk) h.2)
   | .exp e, k, ρ, hk, h => by
     simpa [cost, size] using
       cost_node (b := 0) (y := 0) (c := 1) hM (cost_le (e := e) hM hk h) (Nat.zero_le _)
@@ -1135,8 +1032,7 @@ private theorem spec_doubles (k : ℕ) (mem : ℕ → ℝ) :
     subst e
     refine Spec.mono (ih _) le_rfl fun m h => ?_
     rw [h, Function.update_idem, Function.update_self]
-    congr 1
-    ring
+    grind
 
 -- The words from `B` hold the entries of the arrays, `f a i` for entry `i` of the array of tag `a`.
 private abbrev Holds (B : ℕ) (f : ℕ → ℕ → ℝ) (mem : ℕ → ℝ) : Prop :=
@@ -1146,11 +1042,7 @@ private theorem Holds.write {B a i : ℕ} {f g : ℕ → ℕ → ℝ} {mem mem' 
     (he : ∀ r, B ≤ r → mem' r = mem r) (v : ℝ)
     (hg : ∀ b j, g b j = if b = a ∧ j = i then v else f b j) :
     Holds B g (Function.update mem' (B + cell a i) v) := by
-  intro b j
-  rw [hg]
-  split_ifs with hb
-  · rw [hb.1, hb.2, Function.update_self]
-  · rw [Function.update_of_ne fun e => hb (cell_inj (Nat.add_left_cancel e)), he _ (by omega), h]
+  grind [cell_inj]
 
 private theorem spec_saves {B : ℕ} : ∀ (ws : List ℕ) {f : ℕ → ℕ → ℝ} {mem : ℕ → ℝ},
     (∀ w ∈ ws, 2 ≤ w ∧ w < B) → mem 0 = B → Holds B f mem →
@@ -1168,25 +1060,9 @@ private theorem spec_saves {B : ℕ} : ∀ (ws : List ℕ) {f : ℕ → ℕ → 
     subst e3
     refine Spec.mono (spec_saves ws (fun v hv => hw v (List.mem_cons_of_mem _ hv)) (B := B)
       (f := fun a i => if a = 1 ∧ i = w then mem w else f a i) (by upd; exact h0) ?_) le_rfl
-      fun m ⟨hm, ha⟩ => ⟨fun r hr hr' => ?_, fun a i => ?_⟩
-    · refine hf.write (fun r _ => by upd) _ fun b j => ?_
-      upd
-    · rw [hm r hr hr']
-      upd
-    · rw [ha]
-      by_cases hi : a = 1 ∧ i ∈ ws
-      · have := hw i (List.mem_cons_of_mem _ hi.2)
-        simp only [hi, and_self, List.mem_cons, or_true, ite_true]
-        upd
-      · by_cases hi' : a = 1 ∧ i = w
-        · have hnot : ¬ w ∈ ws := fun h => hi ⟨hi'.1, hi'.2 ▸ h⟩
-          simp [hi'.1, hi'.2, hnot]
-        · have : ¬ (a = 1 ∧ i ∈ w :: ws) := by
-            rintro ⟨rfl, h⟩
-            rcases List.mem_cons.1 h with rfl | h
-            · exact hi' ⟨rfl, rfl⟩
-            · exact hi ⟨rfl, h⟩
-          simp only [hi, hi', this, ite_false]
+      fun m ⟨hm, ha⟩ => ⟨fun r hr hr' => by grind, fun a i => by grind⟩
+    refine hf.write (fun r _ => by upd) _ fun b j => ?_
+    upd
 
 private theorem spec_copy {B D L : ℕ} {inp mem : ℕ → ℝ} (hD : 8 ≤ D) (hB : D ≤ B) (hL : L < B)
     (h0 : mem 0 = B) (h1 : mem 1 = 1) (h4 : mem 4 = D) (h5 : mem 5 = L)
@@ -1200,8 +1076,6 @@ private theorem spec_copy {B D L : ℕ} {inp mem : ℕ → ℝ} (hD : 8 ≤ D) (
     ?_ ?_ ?_) (by simp) fun m h => ⟨h.2.2.1, h.2.2.2.2⟩
   · rintro j hj m ⟨hm4, hm5, hlow, hraw', hcell⟩
     refine ⟨by rw [hm4, hm5]; exact_mod_cast (show D + j ≤ L by omega), ?_⟩
-    have hm0 : m 0 = B := by rw [hlow 0 (by omega), h0]
-    have hm1 : m 1 = 1 := by rw [hlow 1 (by omega), h1]
     refine Spec.mono (C := 1 + (1 + (1 + (1 + (1 + (1 + 1)))))) ?_ (by omega) fun _ h => h
     refine Spec.seq (Spec.read' hm4) fun m1 e1 => Spec.seq (Spec.add' _ _ _ _) fun m2 e2 =>
       Spec.seq (Spec.mul' _ _ _ _) fun m3 e3 => Spec.seq (Spec.add' _ _ _ _) fun m4 e4 =>
@@ -1209,33 +1083,15 @@ private theorem spec_copy {B D L : ℕ} {inp mem : ℕ → ℝ} (hD : 8 ≤ D) (
     subst e1 e2 e3 e4 e5
     refine Spec.seq (Spec.write' (n := B + cell 1 (D + j)) ?_) fun m6 e6 => ?_
     · upd
-      rw [hm0, hm1, hm4]
       simp only [cell]
-      push_cast
-      ring
+      grind
     subst e6
-    refine Spec.add ⟨?_, ?_, fun r hr => ?_, fun r hr hr' => ?_, ?_⟩
-    · upd
-      rw [hm1, hm4]
-      push_cast
-      ring
-    · upd
-      exact hm5
-    · upd
-      exact hlow r hr
-    · upd
-      exact hraw' r hr hr'
-    · have hB' : 4 < B := by omega
-      intro b i
-      rw [Function.update_of_ne (by omega)]
-      revert b i
-      refine hcell.write (fun r _ => by upd) _ fun b i => ?_
-      upd
-      rw [hraw' _ (by omega) (by omega)]
-      by_cases h : b = 1 ∧ i = D + j
-      · simp [h.1, h.2]
-      · have : (b = 1 ∧ i < D + (j + 1)) ↔ b = 1 ∧ i < D + j := by omega
-        simp only [this, h, ite_false]
+    refine Spec.add ⟨by grind, by grind, fun r hr => by grind, fun r hr hr' => by grind, ?_⟩
+    have hB' : 4 < B := by omega
+    intro b i
+    rw [Function.update_of_ne (by omega)]
+    revert b i
+    exact hcell.write (fun r _ => by upd) _ fun b i => by grind
   · rintro m ⟨hm4, hm5, -⟩
     rw [hm4, hm5]
     exact_mod_cast (show ¬ D + (L + 1 - D) ≤ L by omega)
@@ -1279,15 +1135,9 @@ private theorem spec_load {D c k n : ℕ} {inp : ℕ → ℝ} (hD : 8 ≤ D) (hk
     · refine Holds.write (f := fun _ _ => 0) (mem := inp) (fun a i => hinp _ (by omega))
         (fun r _ => by upd) _ fun b j => ?_
       rw [Function.update_of_ne (by omega)]
-    · rw [hm 0 (by omega) (by omega), Function.update_of_ne (by omega), Function.update_self, h0,
-        hB']
-    · rw [hm r (by omega) hr', Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
-    · rw [ha]
-      dsimp only
-      by_cases hi : a = 1 ∧ 2 ≤ i ∧ i < D
-      · rw [ite_eq_left ⟨hi.1, (hmem i).2 hi.2⟩, ite_eq_left hi, Function.update_of_ne (by omega),
-          Function.update_of_ne (by omega)]
-      · rw [ite_eq_right (fun h => hi ⟨h.1, (hmem i).1 h.2⟩), ite_eq_right hi]
+    · grind
+    · grind
+    · grind
   -- Word `1` goes to its place in the array.
   refine Spec.seq (Q := fun m => m 0 = B ∧ (∀ r, D ≤ r → r < B → m r = inp r) ∧
     Holds B (fun a i => if a = 1 ∧ 1 ≤ i ∧ i < D then inp i else
@@ -1296,19 +1146,9 @@ private theorem spec_load {D c k n : ℕ} {inp : ℕ → ℝ} (hD : 8 ≤ D) (hk
       Spec.seq (Spec.add' _ _ _ _) fun m'' e'' => ?_
     subst e e' e''
     refine Spec.write (n := B + cell 1 1) (by upd; rw [h1]; push_cast; ring)
-      ⟨?_, fun r hr hr' => ?_, ?_⟩
-    · upd
-      exact h1
-    · upd
-      exact hr1 r hr hr'
-    · refine ha1.write (fun r _ => by upd) _ fun b j => ?_
-      upd
-      have := ha1 0 0
-      simp only [cell, add_zero, mul_zero, and_self, ite_true] at this
-      by_cases hj : b = 1 ∧ j = 1
-      · simp [hj.1, hj.2, show 1 < D by omega, this]
-      · have : (b = 1 ∧ 1 ≤ j ∧ j < D) ↔ b = 1 ∧ 2 ≤ j ∧ j < D := by omega
-        simp only [this, hj, ite_false]
+      ⟨by grind, fun r hr hr' => by grind, ha1.write (fun r _ => by upd) _ fun b j => ?_⟩
+    have := ha1 0 0
+    grind [cell]
   -- The temporary place of word `1` is cleared.
   refine Spec.seq (Q := fun m => m 0 = B ∧ m 2 = n ∧ m 3 = 0 ∧
     (∀ r, D ≤ r → r < B → m r = inp r) ∧
@@ -1320,23 +1160,15 @@ private theorem spec_load {D c k n : ℕ} {inp : ℕ → ℝ} (hD : 8 ≤ D) (hk
       Spec.seq (Spec.lit' _ _ _) fun m' e' => ⟨_, 1, Exec.op rfl, le_rfl, ?_, ?_, ?_,
         fun r hr hr' => ?_, fun a i => ?_⟩
     all_goals subst e e'
+    · grind
     · upd
-      exact h2
-    · upd
-      rw [h2, ← hB']
-      push_cast
-      field_simp
-    · upd
-      simp
+      simp_all
+    · grind
     · upd
       exact hr2 r hr hr'
     · rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
       revert a i
-      refine ha2.write (fun r _ => by upd) _ fun b j => ?_
-      upd
-      by_cases hj : b = 0 ∧ j = 0
-      · simp [hj.1, hj.2]
-      · simp only [hj, ite_false]
+      exact ha2.write (fun r _ => by upd) _ fun b j => by grind
   -- Word `0` goes to its place in the array.
   refine Spec.seq (Q := fun m => m 0 = B ∧ m 2 = n ∧ m 3 = 0 ∧
     (∀ r, D ≤ r → r < B → m r = inp r) ∧
@@ -1344,22 +1176,9 @@ private theorem spec_load {D c k n : ℕ} {inp : ℕ → ℝ} (hD : 8 ≤ D) (hk
     fun m4 ⟨h4, h42, h43, hr4, ha4⟩ => ?_
   · refine Spec.seq (Spec.lit' _ _ _) fun m e => Spec.seq (Spec.add' _ _ _ _) fun m' e' => ?_
     subst e e'
-    refine Spec.write (n := B + cell 1 0) (by upd; rw [h3]; push_cast; ring)
-      ⟨?_, ?_, ?_, fun r hr hr' => ?_, ?_⟩
-    · upd
-      exact h3
-    · upd
-      exact h32
-    · upd
-      exact h33
-    · upd
-      exact hr3 r hr hr'
-    · refine ha3.write (fun r _ => by upd) _ fun b j => ?_
-      upd
-      by_cases hj : b = 1 ∧ j = 0
-      · simp [hj.1, hj.2, h32, h0, show 0 < D by omega]
-      · have : (b = 1 ∧ 1 ≤ j ∧ j < D) ↔ b = 1 ∧ j < D := by omega
-        simp only [this, hj, ite_false]
+    exact Spec.write (n := B + cell 1 0) (by upd; rw [h3]; push_cast; ring)
+      ⟨by grind, by grind, by grind, fun r hr hr' => by grind,
+        ha3.write (fun r _ => by upd) _ fun b j => by grind⟩
   -- The rest of the input is copied.
   refine Spec.seq (Q := fun m => m 0 = B ∧ m 1 = 1 ∧ m 2 = n ∧ m 3 = 0 ∧ m 4 = D ∧
     m 5 = ((c * n : ℕ) : ℝ) ∧ (∀ r, D ≤ r → r < B → m r = inp r) ∧
@@ -1368,35 +1187,17 @@ private theorem spec_load {D c k n : ℕ} {inp : ℕ → ℝ} (hD : 8 ≤ D) (hk
   · refine Spec.seq (Spec.lit' _ _ _) fun m e => Spec.seq (Spec.lit' _ _ _) fun m' e' =>
       Spec.seq (Spec.mul' _ _ _ _) fun m'' e'' => ?_
     subst e e' e''
-    refine Spec.literal ⟨?_, ?_, ?_, ?_, ?_, ?_, fun r hr hr' => ?_, fun a i => ?_⟩ <;> upd
-    · exact h4
-    · simp
-    · exact h42
-    · exact h43
-    · rw [h42]
-      push_cast
-      rfl
-    · exact hr4 r hr hr'
-    · exact ha4 a i
+    refine Spec.literal ⟨?_, ?_, ?_, ?_, ?_, ?_, fun r hr hr' => ?_, fun a i => ?_⟩ <;> upd <;>
+      grind
   refine Spec.mono (spec_copy hD (by omega) hBc h5 h51 h54 h55 hr5 ha5) le_rfl fun m ⟨hlow, ha⟩ =>
     ⟨⟨le_rfl, fun x => ?_, ?_, ?_, ?_, fun x => ?_⟩, fun a i => ?_, fun a i => ?_⟩
   · split_ifs <;> omega
   · rw [hlow 0 (by omega), h5]
   · rw [hlow 1 (by omega), h51]
   · rw [hlow 3 (by omega), h53]
-  · by_cases hx : x = 0
-    · simp only [hx, ite_true, inputEnv, hlow 2 (by omega), h52]
-    · simp only [hx, ite_false, inputEnv, hlow 3 (by omega), h53, Nat.cast_zero]
-  · rw [ha]
-    simp [Store.ofInput, show ¬ 2 * a = 1 by omega]
-  · rw [ha]
-    simp only [Store.ofInput]
-    by_cases ha0 : a = 0
-    · subst ha0
-      by_cases hi : i < D + (c * n + 1 - D)
-      · simp [hi]
-      · simp [hi, hinp i (by omega)]
-    · simp [ha0]
+  · by_cases hx : x = 0 <;> simp_all [inputEnv]
+  · simp_all [Store.ofInput]
+  · grind [Store.ofInput]
 
 private theorem run_mono {code : List Instruction} : ∀ {f g pc : ℕ} {mem m : ℕ → ℝ},
     run code f pc mem = some m → f ≤ g → run code g pc mem = some m
@@ -1448,9 +1249,6 @@ theorem exists_run (p : Cmd) (e : RealExpr) (c : ℕ) : ∃ (code : List Instruc
   generalize p.cost (inputEnv n) (.ofInput inp) = P at ht ⊢
   generalize e.cost (p.eval (inputEnv n) (.ofInput inp)) (inputEnv n) = E at ht ⊢
   have h1 : (k + 3 * D + 42) * 1 ≤ (k + 3 * D + 42) * n := Nat.mul_le_mul_left _ hn
-  have h2 : 1 * (P + E) ≤ (k + 3 * D + 9 * c + 42) * (P + E) := Nat.mul_le_mul_right _ (by omega)
-  calc t + 1 ≤ (k + 3 * D + 42) * 1 + 9 * c * n + 1 * (P + E) := by rw [mul_assoc]; omega
-    _ ≤ (k + 3 * D + 42) * n + 9 * c * n + (k + 3 * D + 9 * c + 42) * (P + E) := by omega
-    _ = _ := by ring
+  grind
 
 end Cslib.Computability.RealExpRAM.ArrayProgram
