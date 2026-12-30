@@ -19,7 +19,7 @@ Equivalently $r=1+n(k-1)$ with the subtraction taken in the integers. This formu
 - [Counting the generator positions outside the coset tree](schreier-bases-and-subgroup-presentations/count-of-schreier-generator-positions.md), for the counts of vertices, labelled edges and edges outside the tree in the right-coset Schreier graph
 - [Reduced-word normal form](../reduced-words-and-normal-forms/normal-form-for-free-groups.md), for the words labelling the tree paths
 - [The free basis associated to a Schreier transversal](schreier-bases-and-subgroup-presentations/explicit-schreier-basis.md), for the basis as a set of nonidentity factors
-- [Recognising Schreier generators in reduced words](recognising-schreier-generators.md), for the distinctness of the nonidentity factors at different positions
+- [Recognition and inversion of the Schreier factor map](recognition-and-inversion-of-the-schreier-factor-map.md), for the distinctness of the nonidentity factors at different positions
 - [An alphabet bijection constructed from a free-group isomorphism](../comparing-free-generators-via-abelianization/alphabet-bijection.md), for comparing basis sizes
 
 ## Background

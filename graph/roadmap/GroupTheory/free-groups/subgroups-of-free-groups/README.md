@@ -21,6 +21,7 @@ Subgroup and element structure inside free and free metabelian groups: rank, ine
 - [Test elements](test-elements/README.md)
 - [Marshall Hall's free-factor theorem](hall-free-factor-theorem.md)
 - [Schreier bases and presentations of subgroups](schreier-bases-and-subgroup-presentations/README.md)
-- [Recognising Schreier generators in reduced words](recognising-schreier-generators.md)
+- [Reduced form of a nonidentity Schreier factor](reduced-form-of-a-nonidentity-schreier-factor.md)
+- [Recognition and inversion of the Schreier factor map](recognition-and-inversion-of-the-schreier-factor-map.md)
 - [Schreier index formula](schreier-index-formula.md)
 - [Subgroup separability of free groups](rose-separation/README.md)
