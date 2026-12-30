@@ -356,10 +356,24 @@ private theorem qa_re_intCast_mul {A B : ℤ} (n : ℤ) (z : QuadraticAlgebra �
 
 private theorem qa_im_sum {A B : ℤ} {ι : Type*} (s : Finset ι) (f : ι → QuadraticAlgebra ℤ A B) :
     (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, QuadraticAlgebra.im_add, ih]
+  exact map_sum (QuadraticAlgebra.imₗ A B) f s
+
+/-- In a commutative ring, for integer `c` and `2 ≤ p`, separate the constant and
+linear terms in `c` of `q (c u + v)ᵖ`. -/
+private theorem mul_add_pow_split {R : Type*} [inst : CommRing R] (q : R) (c : ℤ) (u v : R)
+    {p : ℕ} (hp : 2 ≤ p) :
+    q * ((c : R) * u + v) ^ p =
+      ∑ m ∈ Finset.Icc 2 p, ↑((p.choose m : ℤ) * c ^ m) * (q * (u ^ m * v ^ (p - m))) +
+        (↑((p : ℤ) * c) * (q * (u * v ^ (p - 1))) + q * v ^ p) := by
+  rw [add_pow, Finset.mul_sum, ← Finset.sum_range_add_sum_Ico _ (show 2 ≤ p + 1 by omega),
+    Finset.Ico_add_one_right_eq_Icc, add_comm]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro m _
+    push_cast
+    ring
+  · simp [Finset.sum_range_succ]
+    ring
 
 /-- The binomial expansion of the imaginary part of `(a + ι)ᵖ`. -/
 private theorem qa_im_add_pow {A B : ℤ} (a : ℤ) (ι : QuadraticAlgebra ℤ A B) {p : ℕ}
@@ -367,20 +381,8 @@ private theorem qa_im_add_pow {A B : ℤ} (a : ℤ) (ι : QuadraticAlgebra ℤ A
     (((a : QuadraticAlgebra ℤ A B) + ι) ^ p).im =
       ∑ m ∈ Finset.Icc 2 p, (p.choose m : ℤ) * a ^ m * (ι ^ (p - m)).im +
         (p * a * (ι ^ (p - 1)).im + (ι ^ p).im) := by
-  rw [add_pow, qa_im_sum]
-  have hterm (m : ℕ) : ((a : QuadraticAlgebra ℤ A B) ^ m * ι ^ (p - m) *
-      (p.choose m : QuadraticAlgebra ℤ A B)).im = (p.choose m : ℤ) * a ^ m * (ι ^ (p - m)).im := by
-    rw [show (a : QuadraticAlgebra ℤ A B) ^ m * ι ^ (p - m) *
-        (p.choose m : QuadraticAlgebra ℤ A B) =
-      (((p.choose m : ℤ) * a ^ m : ℤ) : QuadraticAlgebra ℤ A B) * ι ^ (p - m) by push_cast; ring,
-      qa_im_intCast_mul]
-  simp only [hterm]
-  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega),
-    Finset.sum_eq_sum_Ico_succ_bot (by omega),
-    show Finset.Ico (0 + 1 + 1) (p + 1) = Finset.Icc 2 p by
-      ext m; simp only [Finset.mem_Ico, Finset.mem_Icc]; omega]
-  simp
-  ring
+  simpa only [mul_one, one_mul, one_pow, QuadraticAlgebra.im_add, qa_im_sum, qa_im_intCast_mul]
+    using congrArg QuadraticAlgebra.im (mul_add_pow_split 1 a 1 ι hp)
 
 /-- The linear term dominates `2`-adically: for a nonzero even `t` and odd `p w₁`,
 `∑_{m=2}^p C(p, m) tᵐ wₘ + p t w₁ ≠ 0`. -/
@@ -402,10 +404,7 @@ private theorem binom_sum_add_linear_ne_zero {p : ℕ} (hp : Odd p) {t : ℤ} (h
 
 private theorem qa_re_sum {A B : ℤ} {ι : Type*} (s : Finset ι) (f : ι → QuadraticAlgebra ℤ A B) :
     (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, QuadraticAlgebra.re_add, ih]
+  exact map_sum (QuadraticAlgebra.reₗ A B) f s
 
 /-- The binomial expansion of the real part of `q (c u + v)ᵖ`. -/
 private theorem qa_re_mul_mul_add_pow {A B : ℤ} (q : QuadraticAlgebra ℤ A B) (c : ℤ)
@@ -413,21 +412,8 @@ private theorem qa_re_mul_mul_add_pow {A B : ℤ} (q : QuadraticAlgebra ℤ A B)
     (q * ((c : QuadraticAlgebra ℤ A B) * u + v) ^ p).re =
       ∑ m ∈ Finset.Icc 2 p, (p.choose m : ℤ) * c ^ m * (q * (u ^ m * v ^ (p - m))).re +
         (p * c * (q * (u * v ^ (p - 1))).re + (q * v ^ p).re) := by
-  rw [add_pow, Finset.mul_sum, qa_re_sum]
-  have hterm (m : ℕ) : (q * (((c : QuadraticAlgebra ℤ A B) * u) ^ m * v ^ (p - m) *
-      (p.choose m : QuadraticAlgebra ℤ A B))).re =
-      (p.choose m : ℤ) * c ^ m * (q * (u ^ m * v ^ (p - m))).re := by
-    rw [show q * (((c : QuadraticAlgebra ℤ A B) * u) ^ m * v ^ (p - m) *
-        (p.choose m : QuadraticAlgebra ℤ A B)) =
-        (((p.choose m : ℤ) * c ^ m : ℤ) : QuadraticAlgebra ℤ A B) * (q * (u ^ m * v ^ (p - m))) by
-      push_cast; ring, qa_re_intCast_mul]
-  simp only [hterm]
-  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega),
-    Finset.sum_eq_sum_Ico_succ_bot (by omega),
-    show Finset.Ico (0 + 1 + 1) (p + 1) = Finset.Icc 2 p by
-      ext m; simp only [Finset.mem_Ico, Finset.mem_Icc]; omega]
-  simp
-  ring
+  rw [mul_add_pow_split q c u v hp]
+  simp only [QuadraticAlgebra.re_add, qa_re_sum, qa_re_intCast_mul]
 
 /-- The binomial expansion of the real part of `(c u + v)ᵖ`. -/
 private theorem qa_re_mul_add_pow {A B : ℤ} (c : ℤ) (u v : QuadraticAlgebra ℤ A B) {p : ℕ}
@@ -437,29 +423,27 @@ private theorem qa_re_mul_add_pow {A B : ℤ} (c : ℤ) (u v : QuadraticAlgebra 
         (p * c * (u * v ^ (p - 1)).re + (v ^ p).re) := by
   simpa only [one_mul] using qa_re_mul_mul_add_pow 1 c u v hp
 
+/-- For prime `p` and arbitrary integer weights, the nonconstant terms of the binomial
+expansion reduce to the degree `p` term modulo `p`. -/
+private theorem prime_dvd_binom_sub_top {p : ℕ} (hp : p.Prime) (t : ℤ) (w : ℕ → ℤ) :
+    (p : ℤ) ∣ (∑ m ∈ Finset.Icc 2 p, (p.choose m : ℤ) * t ^ m * w m) +
+      p * t * w 1 - t ^ p * w p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne_zero
+  rw [Finset.sum_Icc_succ_top hp.two_le, Nat.choose_self, Nat.cast_one, one_mul,
+    add_right_comm, add_sub_cancel_right]
+  refine dvd_add (Finset.dvd_sum fun m hm => ?_) (dvd_mul_of_dvd_left (dvd_mul_right _ _) _)
+  obtain ⟨hm2, hmk⟩ := Finset.mem_Icc.mp hm
+  exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
+    (by exact_mod_cast hp.dvd_choose_self (by omega) (by omega)) _) _
+
 /-- Modulo `p`, only the two outer binomial terms of `q (t u + v)ᵖ` survive. -/
 private theorem qa_re_mul_add_pow_modp {A B : ℤ} (q : QuadraticAlgebra ℤ A B) (t : ℤ)
     (u v : QuadraticAlgebra ℤ A B) {p : ℕ} (hp : p.Prime) :
     (p : ℤ) ∣ (q * ((t : QuadraticAlgebra ℤ A B) * u + v) ^ p).re - (q * v ^ p).re -
       t ^ p * (q * u ^ p).re := by
-  have h2 := hp.two_le
-  rw [qa_re_mul_mul_add_pow q t u v h2]
-  obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
-  have hsplit : ∑ m ∈ Finset.Icc 2 p, (p.choose m : ℤ) * t ^ m * (q * (u ^ m * v ^ (p - m))).re =
-      ∑ m ∈ Finset.Icc 2 k, (p.choose m : ℤ) * t ^ m * (q * (u ^ m * v ^ (p - m))).re +
-        t ^ p * (q * u ^ p).re := by
-    rw [hk, Finset.sum_Icc_succ_top (by omega), ← hk]
-    simp
-  have hS : (p : ℤ) ∣ ∑ m ∈ Finset.Icc 2 k, (p.choose m : ℤ) * t ^ m *
-      (q * (u ^ m * v ^ (p - m))).re := by
-    apply Finset.dvd_sum
-    intro m hm
-    obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-      (by exact_mod_cast hp.dvd_choose_self (by omega) (by omega)) _) _
-  rw [hsplit]
-  obtain ⟨e, he⟩ := hS
-  exact ⟨e + t * (q * (u * v ^ (p - 1))).re, by rw [he]; ring⟩
+  rw [qa_re_mul_mul_add_pow q t u v hp.two_le, add_sub_assoc, add_sub_cancel_right]
+  simpa only [pow_one, Nat.sub_self, pow_zero, mul_one] using
+    prime_dvd_binom_sub_top hp t (fun m => (q * (u ^ m * v ^ (p - m))).re)
 
 /-- The last step of Størmer's argument: a nonzero even value of `t` cannot give
 `(q (t u + v)ᵖ).re = 1`, so two such values `a` and `1 - a` force `a ∈ {0, 1}`. -/
@@ -731,12 +715,8 @@ private theorem sq_add_add_one_eq_pow_prime {X c : ℤ} {p : ℕ} (hp : p.Prime)
   have hexp (t : ℤ) := qa_im_add_pow t ω (by omega : 2 ≤ p)
   have hmodp (t : ℤ) : (p : ℤ) ∣ ((((t : EI) + ω) ^ p).im - (ω ^ p).im) := by
     rw [hexp t, add_sub_assoc, add_sub_cancel_right]
-    refine dvd_add (Finset.dvd_sum fun m hm => ?_) ⟨t * (ω ^ (p - 1)).im, by ring⟩
-    obtain ⟨hm2, hmp⟩ := Finset.mem_Icc.mp hm
-    rcases hmp.lt_or_eq with hlt | rfl
-    · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-        (by exact_mod_cast hp.dvd_choose_self (by omega) hlt) _) _
-    · simp [QuadraticAlgebra.im_one]
+    simpa only [Nat.sub_self, pow_zero, QuadraticAlgebra.im_one, mul_zero, sub_zero] using
+      prime_dvd_binom_sub_top hp t (fun m => (ω ^ (p - m)).im)
   have h3p : ¬ 3 ∣ p := fun hd => by
     rcases (Nat.dvd_prime hp).mp hd with h' | h' <;> omega
   -- An odd prime cannot divide `±2`.
@@ -893,28 +873,13 @@ private theorem sq_add_add_one_eq_three_mul_pow_prime {X d : ℤ} {p : ℕ} (hp 
     rw [hPp, hPs]
     ext <;> simp [ω, β, βb, sq, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one] <;> ring
   -- The trace `2 P.re - P.im` divides `-1`.
-  have htr : P + star P = ((2 * P.re - P.im : ℤ) : EI) := by
-    ext
-    · simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.re_star, QuadraticAlgebra.re_intCast,
-        Int.cast_id]
-      ring
-    · simp only [QuadraticAlgebra.im_add, QuadraticAlgebra.im_star, QuadraticAlgebra.im_intCast]
-      ring
   have hs : 2 * P.re - P.im = 1 ∨ 2 * P.re - P.im = -1 := by
-    have h1 : P + star P ∣ 1 := by
-      have := Odd.add_dvd_pow_add_pow P (star P) hpo
-      rw [hL] at this
-      exact dvd_neg.mp this
-    rw [htr] at h1
-    have h2 := QuadraticAlgebra.isUnit_iff_norm_isUnit.mp (isUnit_of_dvd_one h1)
-    rw [Int.isUnit_iff, ei_norm] at h2
-    simp only [QuadraticAlgebra.re_intCast, QuadraticAlgebra.im_intCast, Int.cast_id] at h2
-    rcases h2 with h2 | h2
-    · have h3 : (2 * P.re - P.im - 1) * (2 * P.re - P.im + 1) = 0 := by linear_combination h2
-      rcases mul_eq_zero.mp h3 with h4 | h4
-      · left; linarith
-      · right; linarith
-    · nlinarith [sq_nonneg (2 * P.re - P.im)]
+    have hd := Odd.add_dvd_pow_add_pow P (star P) hpo
+    rw [hL, dvd_neg, ← QuadraticAlgebra.algebraMap_trace_eq_add_star] at hd
+    have hu := QuadraticAlgebra.isUnit_iff_norm_isUnit.mp (isUnit_of_dvd_one hd)
+    rw [QuadraticAlgebra.norm_algebraMap, isUnit_pow_iff two_ne_zero, QuadraticAlgebra.trace_def,
+      neg_one_mul, ← sub_eq_add_neg] at hu
+    exact Int.isUnit_iff.mp hu
   -- The family `Q c = c s₀ + ω` with `s₀ = 1 + 2ω`, and the real number `Q cᵖ + Q̄ cᵖ`.
   let s0 : EI := ⟨1, 2⟩
   let Q : ℤ → EI := fun c => (c : EI) * s0 + ω
@@ -956,13 +921,7 @@ private theorem sq_add_add_one_eq_three_mul_pow_prime {X d : ℤ} {p : ℕ} (hp 
     ring
   have hmod (c : ℤ) : (p : ℤ) ∣ ((Q c) ^ p + (star (Q c)) ^ p).re - w 0 := by
     rw [hexpG c, add_sub_assoc, add_sub_cancel_right]
-    refine dvd_add (Finset.dvd_sum fun m hm => ?_) ⟨c * w 1, by ring⟩
-    obtain ⟨hm2, hmp⟩ := Finset.mem_Icc.mp hm
-    rcases hmp.lt_or_eq with hlt | rfl
-    · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-        (by exact_mod_cast hp.dvd_choose_self (by omega) hlt) _) _
-    · rw [hwp, mul_zero]
-      exact dvd_zero _
+    simpa only [hwp, mul_zero, sub_zero] using prime_dvd_binom_sub_top hp c w
   -- An even `e` with `Q eᵖ + Q̄ eᵖ = -1` is zero.
   have key (e : ℤ) (he : Even e) (hGe : ((Q e) ^ p + (star (Q e)) ^ p).re = -1) : e = 0 := by
     by_contra he0
@@ -1227,14 +1186,7 @@ private theorem sq_add_one_eq_two_mul_pow_prime {Z c : ℤ} {p : ℕ} (hp : p.Pr
       have hn2 : s ^ 2 * 2 ∣ 1 * 2 := by
         convert hn using 1 <;> [rw [show σ ^ 2 = σ * σ by ring, hσ2]; norm_num]; ring
       have h3 : s ^ 2 ∣ 1 := (mul_dvd_mul_iff_right (by norm_num : (2 : ℤ) ≠ 0)).mp hn2
-      have h4 : IsUnit (s ^ 2) := isUnit_of_dvd_one h3
-      rw [Int.isUnit_iff] at h4
-      rcases h4 with h4 | h4
-      · have h5 : (s - 1) * (s + 1) = 0 := by linear_combination h4
-        rcases mul_eq_zero.mp h5 with h6 | h6
-        · left; linarith
-        · right; linarith
-      · nlinarith [sq_nonneg s]
+      exact Int.isUnit_iff.mp ((isUnit_pow_iff two_ne_zero).mp (isUnit_of_dvd_one h3))
     have hg' : g = (g.re : GI) * ⟨1, -σ⟩ + (s : GI) * ⟨0, σ⟩ := by
       ext
       · simp
