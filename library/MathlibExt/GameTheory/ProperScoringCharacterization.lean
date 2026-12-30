@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.Convex.Function
 public import MathlibExt.GameTheory.ProperScoring
 import Mathlib.Analysis.Convex.Between
+import MathlibExt.Analysis.Convex.StdSimplexHull
 
 /-!
 # Convex characterization of real-valued proper scoring rules
@@ -54,23 +55,8 @@ open MathlibExt.GameTheory.Regret (IsSimplex isSimplex_iff)
 /-- The probability-simplex weight functions form a convex set. -/
 private theorem convex_simplexSet (X : Type*) [Finite X] :
     Convex ℝ {p : X → ℝ | IsSimplex p} := by
-  let := Fintype.ofFinite X
-  intro x hx y hy a b ha hb hab
-  have hxS : IsSimplex x := hx
-  have hyS : IsSimplex y := hy
-  obtain ⟨hx0, hx1⟩ := (isSimplex_iff x).mp hxS
-  obtain ⟨hy0, hy1⟩ := (isSimplex_iff y).mp hyS
-  change IsSimplex (a • x + b • y)
-  rw [isSimplex_iff]
-  constructor
-  · intro i
-    show (0 : ℝ) ≤ (a • x + b • y) i
-    rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
-    exact add_nonneg (mul_nonneg ha (hx0 i)) (mul_nonneg hb (hy0 i))
-  · show (∑ i, (a • x + b • y) i) = 1
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hx1, hy1,
-      mul_one, mul_one, hab]
+  simpa only [IsSimplex, Set.range, funext_iff] using
+    MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights (𝕜 := ℝ) (ι := X)
 
 /-- Under a Savage representation, the expected score of reporting `r` is the
 subgradient linearization of `G` at `r` evaluated at the belief `p`. -/
