@@ -42,17 +42,11 @@ private theorem condProb_forall_mem {Ω β ι : Type*} [MeasurableSpace Ω] {P :
   set Uv : Ω → (ι → ℝ) := fun ω p => U p ω with hUv_def
   have hUv : Measurable Uv := Measurable.of_eval hU
   set T : Set (β × (ι → ℝ)) := {z | ∀ p, (z.1, z.2 p) ∈ S p} with hT_def
-  have hT : MeasurableSet T := by
-    have : T = ⋂ p, (fun z : β × (ι → ℝ) => (z.1, z.2 p)) ⁻¹' S p := by
-      ext z
-      simp [T]
-    rw [this]
-    exact MeasurableSet.iInter fun p =>
+  have hT : MeasurableSet T := measurableSet_setOfPred.mpr <| Measurable.forall fun p =>
+    measurableSet_setOfPred.mp <|
       (measurable_fst.prodMk ((measurable_pi_apply p).comp measurable_snd)) (hS p)
   have hind_eq : ({ω | ∀ p, (V ω, U p ω) ∈ S p}).indicator (fun _ => (1 : ℝ)) =
-      fun ω => T.indicator (fun _ => (1 : ℝ)) (V ω, Uv ω) := by
-    funext ω
-    rfl
+      fun ω => T.indicator (fun _ => (1 : ℝ)) (V ω, Uv ω) := rfl
   have h1 := condExp_prod_ae_eq_integral_condDistrib (μ := P) hV hUv.aemeasurable
     (f := T.indicator (fun _ => (1 : ℝ))) (stronglyMeasurable_const.indicator hT)
     ((integrable_const (1 : ℝ)).indicator (hT.preimage (hV.prodMk hUv)))
@@ -69,12 +63,8 @@ private theorem condProb_forall_mem {Ω β ι : Type*} [MeasurableSpace Ω] {P :
     measurable_prodMk_left (hS p)
   have hfun : (fun y => T.indicator (fun _ => (1 : ℝ)) (V ω, y)) =
       (univ.pi fun p => {u | (V ω, u) ∈ S p}).indicator 1 := by
-    funext y
-    by_cases hy : ∀ p, (V ω, y p) ∈ S p
-    · rw [indicator_of_mem (show (V ω, y) ∈ T from hy), indicator_of_mem
-        (show y ∈ univ.pi fun p => {u | (V ω, u) ∈ S p} from mem_univ_pi.2 hy), Pi.one_apply]
-    · rw [indicator_of_notMem (show (V ω, y) ∉ T from hy), indicator_of_notMem
-        (show y ∉ univ.pi fun p => {u | (V ω, u) ∈ S p} from fun h => hy (mem_univ_pi.1 h))]
+    rw [show (univ.pi fun p => {u | (V ω, u) ∈ S p}) = Prod.mk (V ω) ⁻¹' T by ext; simp [T]]
+    rfl
   rw [hfun, integral_indicator_one (MeasurableSet.univ_pi hslice), measureReal_def,
     Measure.pi_pi, ENNReal.toReal_prod]
   rfl
@@ -237,28 +227,19 @@ theorem condProb_link {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
     let S : {p : Fin N × Fin N // p.1 < p.2} → Set (((Fin N → 𝒳) × (Fin N → ℝ)) × ℝ) :=
       fun q => if q = p then {z | 0 ≤ g p z.1 - z.2} else univ
     have hS : ∀ q, MeasurableSet (S q) := fun q => by
-      by_cases hq : q = p
-      · simp only [S, hq, ite_true]
-        exact hle p
-      · simp only [S, hq, ite_false]
-        exact MeasurableSet.univ
+      dsimp only [S]
+      split_ifs
+      exacts [hle p, .univ]
     have hset : {ω | link w β (X ω) (A ω) (fun q => U q ω) p = 1} =
         {ω | ∀ q, ((X ω, A ω), U q ω) ∈ S q} := by
       ext ω
       simp only [mem_ofPred_eq, link]
-      constructor
-      · intro h1 q
-        by_cases hq : q = p
+      refine ⟨fun h q => ?_, fun h => ?_⟩
+      · by_cases hq : q = p
         · subst hq
-          simp only [S, ite_true, mem_ofPred_eq]
-          by_contra h2
-          rw [ite_eq_right h2] at h1
-          exact absurd h1 (by norm_num)
-        · simp only [S, hq, ite_false, mem_univ]
-      · intro h1
-        have := h1 p
-        simp only [S, ite_true, mem_ofPred_eq] at this
-        rw [ite_eq_left this]
+          simpa [S] using h
+        · simp [S, hq]
+      · simpa [S] using h p
     rw [hset]
     filter_upwards [condProb_forall_mem hV hU hind hVU hS] with ω hω
     rw [hω, Fintype.prod_eq_single p]
@@ -281,28 +262,14 @@ theorem condProb_link {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
     by_cases hq : d q = 1
     · have : {u | ((X ω, A ω), u) ∈ S q} = Iic (g q (X ω, A ω)) := by
         ext u
-        simp only [S, mem_ofPred_eq, mem_Iic, hq]
-        constructor
-        · intro h1
-          by_contra h2
-          rw [ite_eq_right (by linarith)] at h1
-          exact absurd h1 (by norm_num)
-        · intro h1
-          rw [ite_eq_left (by linarith)]
+        simp [S, hq]
       rw [this, hIic, ite_eq_left hq]
     · have hq0 : d q = 0 := by
         have := hd q
         omega
       have : {u | ((X ω, A ω), u) ∈ S q} = Ioi (g q (X ω, A ω)) := by
         ext u
-        simp only [S, mem_ofPred_eq, mem_Ioi, hq0]
-        constructor
-        · intro h1
-          by_contra h2
-          rw [ite_eq_left (by linarith)] at h1
-          exact absurd h1 (by norm_num)
-        · intro h1
-          rw [ite_eq_right (by linarith)]
+        simp [S, hq0]
       rw [this, hIoi, ite_eq_right hq]
 
 end Domains.Economics.DyadicLinkFormation
