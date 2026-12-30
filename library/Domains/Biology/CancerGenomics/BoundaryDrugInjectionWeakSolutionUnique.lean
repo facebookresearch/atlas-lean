@@ -64,7 +64,7 @@ proof does not use the Hölder condition `Model.DiffusivityHolder`, which the st
 -/
 
 
-set_option linter.style.longFile 8900
+set_option linter.style.longFile 8700
 
 open MeasureTheory Set Filter Topology Metric Function
 open scoped ContDiff ENNReal NNReal
@@ -1364,6 +1364,18 @@ private theorem chain_id_memLp {τ : ℝ} {Z : ℝ → E n → ℝ} {DZ J : Fin 
   · exact hZ.l2h1.1
   · exact (hZ.l2h1.2.1 _).neg
 
+/-- If `e` is continuous on `[0, τ]`, `0 ≤ s`, `t ≤ τ`, and `(s + h, t + h) ⊆ (0, τ)`,
+then the backward difference `e r - e (r - h)` is integrable on that shifted interval. -/
+private theorem integrable_time_increment {e : ℝ → ℝ} {τ s t h : ℝ}
+    (he : ContinuousOn e (Icc 0 τ)) (hs : 0 ≤ s) (ht : t ≤ τ)
+    (hR : Ioo (s + h) (t + h) ⊆ Ioo 0 τ) :
+    IntegrableOn (fun r => e r - e (r - h)) (Ioo (s + h) (t + h)) := by
+  refine Integrable.sub (he.integrableOn_Icc.mono_set (hR.trans Ioo_subset_Icc_self)) ?_
+  have hc : ContinuousOn (fun r => e (r - h)) (Icc (s + h) (t + h)) :=
+    he.comp (continuous_sub_right h).continuousOn fun r hr =>
+      ⟨hs.trans (le_sub_iff_add_le.mpr hr.1), (sub_le_iff_le_add.mpr hr.2).trans ht⟩
+  exact hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (avg zeroExt zeroExt_memLp
   isFiniteMeasure_domain smoothDomain_isOpen tendsto_average_difference memLp_slice) in
 private theorem chain_interior {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w Z : ℝ → E n → ℝ}
@@ -1440,12 +1452,7 @@ private theorem chain_interior {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w Z 
         rw [Measure.volume_eq_prod]
         infer_instance
       exact hf.sub (hf.comp_measurePreserving (measurePreserving_sub_right volume _))
-    have hei : Integrable (fun r => e r - e (r - h k)) ν := by
-      refine Integrable.sub (he.integrableOn_Icc.mono_set (hR.trans Ioo_subset_Icc_self)) ?_
-      have hc : ContinuousOn (fun r => e (r - h k)) (Icc (s + h k) (t + h k)) :=
-        he.comp (continuous_sub_right (h k)).continuousOn fun r hr =>
-          ⟨show 0 ≤ r - h k by linarith [hr.1], show r - h k ≤ τ by linarith [hr.2]⟩
-      exact hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+    have hei := integrable_time_increment he hs ht.le hR
     have int {f g : Option (Fin n) → ℝ × E n → ℝ} (hf : ∀ j, MemLp (f j) 2 volume)
         (hg : ∀ j, MemLp (g j) 2 volume) :
         Integrable (fun r => ∑ j, ∫ x in Ω, f j (r, x) * g j (r, x)) ν :=
@@ -1549,16 +1556,13 @@ private theorem chain_rule {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w Z : �
     (chain_fl_memLp hw j).integrable_mul (chain_ts_memLp hΩ hw hZ bw bZ hdG hΦ hη hηc j)
   have i₂ (j : Option (Fin n)) : Integrable (f₂ j) (cylMeasure τ Ω) :=
     (chain_fl_memLp hZ j).integrable_mul (chain_ts_memLp hΩ hw hZ bw bZ hG hdΦ hη hηc j)
-  have hsub {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) :
-      volume.restrict (Ioo a b ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo ha hb) Subset.rfl) le_rfl
   have hsum {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) :
       (∑ j, ∫ z in Ioo a b ×ˢ Ω, f₁ j z) + ∑ j, ∫ z in Ioo a b ×ˢ Ω, f₂ j z =
         ∫ z in Ioo a b ×ˢ Ω, ((∑ j, f₁ j z) + ∑ j, f₂ j z) := by
-    rw [integral_add (integrable_finsetSum _ fun j _ => (i₁ j).mono_measure (hsub ha hb))
-      (integrable_finsetSum _ fun j _ => (i₂ j).mono_measure (hsub ha hb)),
-      integral_finsetSum _ fun j _ => (i₁ j).mono_measure (hsub ha hb),
-      integral_finsetSum _ fun j _ => (i₂ j).mono_measure (hsub ha hb)]
+    rw [integral_add (integrable_finsetSum _ fun j _ => (i₁ j).mono_measure (bridge_le ha hb))
+      (integrable_finsetSum _ fun j _ => (i₂ j).mono_measure (bridge_le ha hb)),
+      integral_finsetSum _ fun j _ => (i₁ j).mono_measure (bridge_le ha hb),
+      integral_finsetSum _ fun j _ => (i₂ j).mono_measure (bridge_le ha hb)]
   have hpt (z : ℝ × E n) : ((∑ j, f₁ j z) + ∑ j, f₂ j z) =
       (η z.2 * (Fw z.1 z.2 * (deriv G (w z.1 z.2) * Φ (Z z.1 z.2)) +
             FZ z.1 z.2 * (G (w z.1 z.2) * deriv Φ (Z z.1 z.2))) -
@@ -1603,7 +1607,7 @@ private theorem chain_rule {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w Z : �
     (fun k => measurableSet_Ioo.prod ho) (fun a b hab => prod_mono (Ioo_subset_Ioo le_rfl
       (by linarith [hanti hab])) Subset.rfl) (by
         rw [hun]
-        exact hint.mono_measure (hsub hs le_rfl))
+        exact hint.mono_measure (bridge_le hs le_rfl))
   rw [hun] at hR
   have hc := chain_energy_cont hw.cont hZ.cont bw bZ hG hΦ hη.continuous hηc t
     ⟨hs.trans hst.le, le_rfl⟩
@@ -1876,8 +1880,7 @@ private theorem contr_energy {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : �
     · simpa using hη0.const_add c
     · filter_upwards [hη0.eventually (gt_mem_nhds (sub_pos.mpr hc))] with k hk
       exact ⟨by linarith [hη k], by linarith⟩
-  have hsubQ : volume.restrict (Ioo s₁ s₂ ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo h0 h2.le) subset_rfl) le_rfl
+  have hsubQ := bridge_le (Ω := Ω) h0 h2.le
   refine ⟨hHi.mono_measure hsubQ, ?_⟩
   have hgoal : Φ s₂ - Φ s₁ ≤ 0 + ((∫ ρ in (0 : ℝ)..s₂, q ρ) - ∫ ρ in (0 : ℝ)..s₁, q ρ) := by
     refine le_of_tendsto_of_tendsto (tendsto_average_difference hΦ h0 h12 h2 hη hη0)
@@ -1938,12 +1941,7 @@ private theorem contr_energy {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : �
       rw [hsum] at hstep
       simp only [Φ]
       linarith
-    have hΦi : Integrable (fun r => Φ r - Φ (r - η k)) ν := by
-      refine Integrable.sub (hΦ.integrableOn_Icc.mono_set (hR.trans Ioo_subset_Icc_self)) ?_
-      have hc : ContinuousOn (fun r => Φ (r - η k)) (Icc (s₁ + η k) (s₂ + η k)) :=
-        hΦ.comp (continuous_sub_right (η k)).continuousOn fun r hr =>
-          ⟨show 0 ≤ r - η k by linarith [hr.1], show r - η k ≤ τ by linarith [hr.2]⟩
-      exact hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+    have hΦi := integrable_time_increment hΦ h0 h2.le hR
     have hqR : Integrable q ν := hqi.mono_set hR
     have hTl : Integrable (fun r => ∫ x in Ω, T (r, x)) ν := hTi.integral_prod_left
     have hint := integral_mono_ae hΦi ((hTl.add hqR).const_mul (η k)) hslice
@@ -2007,9 +2005,6 @@ private theorem l1_contraction {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : 
   have := isFiniteMeasure_cylMeasure hΩ τ
   have hβ {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) : IntegrableOn β (Ioo a b) :=
     hw.β_int.mono_set (Ioo_subset_Ioo ha hb)
-  have hsubQ {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) :
-      volume.restrict (Ioo a b ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo ha hb) subset_rfl) le_rfl
   have hFa : Integrable (fun z : ℝ × E n => |F z.1 z.2|) (cylMeasure τ Ω) :=
     (hw.memF.integrable (by norm_num)).abs
   have hDi : Integrable (fun z : ℝ × E n => ∑ i, D i z.1 z.2 ^ 2) (cylMeasure τ Ω) :=
@@ -2081,11 +2076,11 @@ private theorem l1_contraction {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : 
         ∑ i, J i z.1 z.2 * (deriv g (w z.1 z.2) * Dw i z.1 z.2))) ≤
         (∫ z in Ioo s b ×ˢ Ω, |F z.1 z.2|) + ε * (L ^ 2 / (4 * κ)) *
           ∫ z in Ioo s b ×ˢ Ω, ∑ i, D i z.1 z.2 ^ 2 := by
-      rw [← integral_const_mul, ← integral_add (hFa.mono_measure (hsubQ hs hb.le))
-        ((hDi.mono_measure (hsubQ hs hb.le)).const_mul _)]
-      refine integral_mono_ae hHi ((hFa.mono_measure (hsubQ hs hb.le)).add
-        ((hDi.mono_measure (hsubQ hs hb.le)).const_mul _)) ?_
-      filter_upwards [ae_mono (hsubQ hs hb.le) hJ] with z hz
+      rw [← integral_const_mul, ← integral_add (hFa.mono_measure (bridge_le hs hb.le))
+        ((hDi.mono_measure (bridge_le hs hb.le)).const_mul _)]
+      refine integral_mono_ae hHi ((hFa.mono_measure (bridge_le hs hb.le)).add
+        ((hDi.mono_measure (bridge_le hs hb.le)).const_mul _)) ?_
+      filter_upwards [ae_mono (bridge_le hs hb.le) hJ] with z hz
       obtain ⟨a, c, ha, -, hc, hJz⟩ := hz
       have hFg : F z.1 z.2 * g (w z.1 z.2) ≤ |F z.1 z.2| := (le_abs_self _).trans (by
         rw [abs_mul]
@@ -2133,7 +2128,7 @@ private theorem l1_contraction {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : 
       (∫ x in Ω, |w s x|) + (∫ z in Ioo s b ×ˢ Ω, |F z.1 z.2|) + ∫ r in Ioo s b, β r ≤
       (∫ x in Ω, |w s x|) + (∫ z in Ioo s t ×ˢ Ω, |F z.1 z.2|) + ∫ r in Ioo s t, β r := by
     refine add_le_add (add_le_add le_rfl ?_) ?_
-    · exact setIntegral_mono_set (hFa.mono_measure (hsubQ hs ht))
+    · exact setIntegral_mono_set (hFa.mono_measure (bridge_le hs ht))
         (ae_of_all _ fun z => abs_nonneg _)
         (prod_mono (Ioo_subset_Ioo_right hbt) subset_rfl).eventuallySubset
     · exact setIntegral_mono_set (hβ hs ht) (ae_of_all _ fun r => hw.β_nonneg r)
@@ -3749,19 +3744,6 @@ private theorem ramp_props : ContDiff ℝ ∞ ramp ∧ (∀ y, 0 ≤ ramp y) ∧
     exact Real.smoothTransition.monotone.deriv_nonneg
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted in
-private theorem energy_bdd {τ K : ℝ} {u : ℝ → E n → ℝ}
-    (hm : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω))
-    (hb : ∀ t ∈ Icc 0 τ, ∀ᵐ x ∂volume.restrict Ω, |u t x| ≤ K) :
-    ∀ᵐ z ∂cylMeasure τ Ω, |u z.1 z.2| ≤ K :=
-  ae_cylMeasure_of_slices (nullMeasurableSet_le
-    (continuous_abs.measurable.comp_aemeasurable hm.aemeasurable) aemeasurable_const)
-    fun t ht => hb t (Ioo_subset_Icc_self ht)
-
-private theorem energy_ac {τ s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ τ) :
-    (volume : Measure (ℝ × E n)).restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-  Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) subset_rfl) le_rfl
-
-open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted in
 private theorem energy_range {τ s t : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {u : ℝ → E n → ℝ}
     (hm : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω)) {η : E n → ℝ}
     (hη : ContDiff ℝ ∞ η) {U : Set (E n)}
@@ -3792,7 +3774,7 @@ private theorem energy_range {τ s t : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {u 
         · exact Or.inr (Or.inr (hx hxU))
         · exact Or.inr (Or.inl (hηU x hxU))
       · exact ae_of_all _ fun x => Or.inl hrs
-  filter_upwards [ae_mono (energy_ac hs ht) h, ae_restrict_mem (measurableSet_Ioo.prod ho)]
+  filter_upwards [ae_mono (bridge_le hs ht) h, ae_restrict_mem (measurableSet_Ioo.prod ho)]
     with z hz hzm
   exact hz.resolve_left (not_not_intro hzm.1)
 
@@ -3844,11 +3826,11 @@ private theorem energy_core {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain 
   rw [← sub_le_iff_le_add', h]
   have := isFiniteMeasure_cylMeasure hΩ τ
   have := isFiniteMeasure_domain hΩ
-  have hac := energy_ac (n := n) (Ω := Ω) hs ht
+  have hac := bridge_le (n := n) (Ω := Ω) hs ht
   have hfin : IsFiniteMeasure ((volume : Measure (ℝ × E n)).restrict (Ioo s t ×ˢ Ω)) :=
     ⟨(hac _).trans_lt (measure_lt_top _ _)⟩
   have hum := hS.evol.l2h1.1.aestronglyMeasurable
-  have hub := ae_mono hac (energy_bdd hum hS.bdd)
+  have hub := ae_mono hac (chain_ae_bound hum hS.bdd)
   have hum' := hum.mono_measure hac
   have hG1 : Continuous (deriv G) := hG.continuous_deriv (by simp)
   have hG2 : Continuous (deriv (deriv G)) :=
@@ -3942,11 +3924,11 @@ private theorem energy_final {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain
   have := WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.isFiniteMeasure_cylMeasure
     hΩ τ
   have := WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.isFiniteMeasure_domain hΩ
-  have hac := energy_ac (n := n) (Ω := Ω) hs ht
+  have hac := bridge_le (n := n) (Ω := Ω) hs ht
   have hfin : IsFiniteMeasure ((volume : Measure (ℝ × E n)).restrict (Ioo s t ×ˢ Ω)) :=
     ⟨(hac _).trans_lt (measure_lt_top _ _)⟩
   have hum := hS.evol.l2h1.1.aestronglyMeasurable
-  have hub := ae_mono hac (energy_bdd hum hS.bdd)
+  have hub := ae_mono hac (chain_ae_bound hum hS.bdd)
   have hum' := hum.mono_measure hac
   have hη2c : HasCompactSupport fun x => η x ^ 2 :=
     hηc.comp_left (g := fun y : ℝ => y ^ 2) (by simp)
@@ -4160,15 +4142,6 @@ private theorem max_int {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsF
   exact mul_le_mul (hB a) (hM _ (abs_le.mp ha)) (norm_nonneg _) ((abs_nonneg _).trans (hB a))
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (ae_cylMeasure_of_slices) in
-private theorem max_bdd_cyl {τ K : ℝ} {u : ℝ → E n → ℝ}
-    (hm : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω))
-    (hK : ∀ t ∈ Icc 0 τ, ∀ᵐ x ∂volume.restrict Ω, |u t x| ≤ K) :
-    ∀ᵐ z ∂cylMeasure τ Ω, |u z.1 z.2| ≤ K :=
-  ae_cylMeasure_of_slices (p := fun z => |u z.1 z.2| ≤ K)
-    (nullMeasurableSet_le (continuous_abs.comp_aestronglyMeasurable hm).aemeasurable
-      aemeasurable_const) fun t ht => hK t (Ioo_subset_Icc_self ht)
-
-open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (ae_cylMeasure_of_slices) in
 private theorem max_unit_cyl {τ a b : ℝ} {u : ℝ → E n → ℝ} {U : Set (E n)} (hU : MeasurableSet U)
     (hm : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω))
     (hu : ∀ t ∈ Icc a b, ∀ᵐ x ∂volume.restrict Ω, x ∈ U → u t x ∈ Icc (0 : ℝ) 1) :
@@ -4256,8 +4229,41 @@ private theorem max_point3 {u : ℝ → E n → ℝ} {x₀ : E n} {T₁ T r₁ d
   · rw [indicator_of_notMem hx, (H.hηU x hx).1]
     simp
 
+open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (partialDeriv_continuous) in
+/-- For a smooth cutoff `η` in `[0, 1]` with squared gradient bounded by `B`, its square
+and squared gradient are continuous and bounded in absolute value by `1` and `B`. -/
+private theorem cutoff_sq_bounds {η : E n → ℝ} {B : ℝ} (hη : ContDiff ℝ ∞ η)
+    (hη1 : ∀ x, 0 ≤ η x ∧ η x ≤ 1) (hD : ∀ x, ∑ i, partialDeriv i η x ^ 2 ≤ B) :
+    Continuous (fun x => η x ^ 2) ∧ (∀ x, |η x ^ 2| ≤ 1) ∧
+      Continuous (fun x => ∑ i, partialDeriv i η x ^ 2) ∧
+      ∀ x, |∑ i, partialDeriv i η x ^ 2| ≤ B := by
+  refine ⟨hη.continuous.pow 2, fun x => ?_,
+    continuous_finsetSum _ fun i _ => (partialDeriv_continuous hη i).pow 2, fun x => ?_⟩
+  · rw [abs_of_nonneg (sq_nonneg _)]
+    exact pow_le_one₀ (hη1 x).1 (hη1 x).2
+  · rw [abs_of_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+    exact hD x
+
+open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (isFiniteMeasure_cylMeasure) in
+/-- For a bounded solution `hS` on a smooth bounded domain, a continuous weight `q` and
+continuous cutoff `η` in `[0, 1]`, the squared cutoff-weighted gradient is integrable. -/
+private theorem Sol.integrable_cutoff_gradient {τ κ A F₀ K : ℝ} {u : ℝ → E n → ℝ}
+    {Du J : Fin n → ℝ → E n → ℝ} {F : ℝ → E n → ℝ} (hS : Sol Ω τ κ A F₀ K u Du J F)
+    (hΩ : IsSmoothBoundedDomain Ω) {q : ℝ → ℝ} (hq : Continuous q) {η : E n → ℝ}
+    (hη : Continuous η) (hη1 : ∀ x, 0 ≤ η x ∧ η x ≤ 1) :
+    Integrable (fun z : ℝ × E n => η z.2 ^ 2 * ∑ i, (q (u z.1 z.2) * Du i z.1 z.2) ^ 2)
+      (cylMeasure τ Ω) := by
+  have := isFiniteMeasure_cylMeasure hΩ τ
+  have hum := hS.evol.l2h1.1.aestronglyMeasurable
+  have hq' := energy_comp hum (chain_ae_bound hum hS.bdd) hq
+  refine Integrable.bdd_mul (c := 1) (integrable_finsetSum _ fun i _ =>
+    (energy_mul hq' (hS.evol.l2h1.2.1 i)).integrable_sq)
+    ((hη.comp continuous_snd).pow 2).aestronglyMeasurable (ae_of_all _ fun z => ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact pow_le_one₀ (hη1 _).1 (hη1 _).2
+
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (isFiniteMeasure_domain
-  isFiniteMeasure_cylMeasure partialDeriv_continuous) in
+  isFiniteMeasure_cylMeasure) in
 /-- Energy bound of one step. -/
 private theorem max_step_energy (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K : ℝ} (hκ : 0 < κ)
     (hκA : κ ≤ A) {u : ℝ → E n → ℝ} {Du J : Fin n → ℝ → E n → ℝ}
@@ -4274,22 +4280,11 @@ private theorem max_step_energy (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K
   have := isFiniteMeasure_cylMeasure hΩ τ
   have hum : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω) :=
     hS.evol.l2h1.1.aestronglyMeasurable
-  have hub := max_bdd_cyl hum hS.bdd
+  have hub := chain_ae_bound hum hS.bdd
   let χ : E n → ℝ := (ball x₀ r₁).indicator fun _ => (1 : ℝ)
-  have hsub {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) :
-      (volume : Measure (ℝ × E n)).restrict (Ioo a b ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo ha hb) subset_rfl) le_rfl
   have hVc : Continuous fun y => V y ^ 2 := H.hV.continuous.pow 2
   have hPc : Continuous fun y => P y ^ 2 := H.hP.continuous.pow 2
-  have hηc : Continuous fun x => η x ^ 2 := H.hη.continuous.pow 2
-  have hη1 (x : E n) : |η x ^ 2| ≤ 1 := by
-    rw [abs_of_nonneg (sq_nonneg _)]
-    exact pow_le_one₀ (H.hη1 x).1 (H.hη1 x).2
-  have hDc : Continuous fun x => ∑ i, partialDeriv i η x ^ 2 :=
-    continuous_finsetSum _ fun i _ => (partialDeriv_continuous H.hη i).pow 2
-  have hD1 (x : E n) : |∑ i, partialDeriv i η x ^ 2| ≤ Cc / d ^ 2 := by
-    rw [abs_of_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _)]
-    exact H.hηD x
+  obtain ⟨hηc, hη1, hDc, hD1⟩ := cutoff_sq_bounds H.hη H.hη1 H.hηD
   have iG : Integrable (fun z : ℝ × E n => χ z.2 * V (u z.1 z.2) ^ 2) (cylMeasure τ Ω) :=
     max_int hum hub ((max_chi_meas x₀ r₁).comp measurable_snd).aestronglyMeasurable
       (fun z => max_chi_le x₀ r₁ z.2) hVc
@@ -4300,26 +4295,15 @@ private theorem max_step_energy (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K
     max_int hum hub (hηc.comp continuous_snd).aestronglyMeasurable (fun z => hη1 z.2)
       H.hP.continuous
   have iD : Integrable (fun z : ℝ × E n =>
-      η z.2 ^ 2 * ∑ i, (deriv P (u z.1 z.2) * Du i z.1 z.2) ^ 2) (cylMeasure τ Ω) := by
-    obtain ⟨M, hM⟩ := (isCompact_Icc (a := -K) (b := K)).exists_bound_of_continuousOn
-      (H.hP.continuous_deriv (by simp)).continuousOn
-    have h1 (i : Fin n) : MemLp (fun z : ℝ × E n => deriv P (u z.1 z.2) * Du i z.1 z.2) 2
-        (cylMeasure τ Ω) := by
-      refine (hS.evol.l2h1.2.1 i).of_le_mul (c := M)
-        (((H.hP.continuous_deriv (by simp)).comp_aestronglyMeasurable hum).mul
-          (hS.evol.l2h1.2.1 i).aestronglyMeasurable) ?_
-      filter_upwards [hub] with z hz
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right (hM _ (abs_le.mp hz)) (norm_nonneg _)
-    refine Integrable.bdd_mul (c := 1) (integrable_finsetSum _ fun i _ => (h1 i).integrable_sq)
-      (hηc.comp continuous_snd).aestronglyMeasurable (ae_of_all _ fun z => hη1 z.2)
+      η z.2 ^ 2 * ∑ i, (deriv P (u z.1 z.2) * Du i z.1 z.2) ^ 2) (cylMeasure τ Ω) :=
+    hS.integrable_cutoff_gradient hΩ (H.hP.continuous_deriv (by simp)) H.hη.continuous H.hη1
   -- choice of the starting time
   let f : ℝ → ℝ := fun s => ∫ x in Ω, χ x * V (u s x) ^ 2
   have hT0 : 0 ≤ T₂ := hT₁.trans hT.le
   have iG' : Integrable (fun z : ℝ × E n => χ z.2 * V (u z.1 z.2) ^ 2)
       ((volume.restrict (Ioo T₁ T)).prod (volume.restrict Ω)) := by
     rw [← max_prod]
-    exact iG.mono_measure (hsub hT₁ hτ)
+    exact iG.mono_measure (bridge_le hT₁ hτ)
   have hfi : IntegrableOn f (Ioo T₁ T) := iG'.integral_prod_left
   have hfa : maxA Ω u x₀ V T₁ T r₁ = ∫ s in Ioo T₁ T, f s := by
     rw [maxA, max_prod]
@@ -4350,9 +4334,9 @@ private theorem max_step_energy (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K
       (hle : ∀ z, R z ≤ c * (χ z.2 * V (u z.1 z.2) ^ 2)) :
       (∫ z in Ioo s t ×ˢ Ω, R z) ≤ c * maxA Ω u x₀ V T₁ T r₁ := by
     rw [maxA, ← integral_const_mul]
-    have hi := (iG.mono_measure (hsub hT₁ hτ)).const_mul c
-    refine (integral_mono (hR.mono_measure (hsub hs0 htτ))
-      ((iG.mono_measure (hsub hs0 htτ)).const_mul c) hle).trans ?_
+    have hi := (iG.mono_measure (bridge_le hT₁ hτ)).const_mul c
+    refine (integral_mono (hR.mono_measure (bridge_le hs0 htτ))
+      ((iG.mono_measure (bridge_le hs0 htτ)).const_mul c) hle).trans ?_
     exact setIntegral_mono_set hi (ae_of_all _ fun z => mul_nonneg hc
       (mul_nonneg (indicator_nonneg (fun _ _ => zero_le_one) _) (sq_nonneg _)))
       (max_subset_ae (prod_mono (Ioo_subset_Ioo hs.1.le ht.2) subset_rfl))
@@ -4367,7 +4351,7 @@ private theorem max_step_energy (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K
     linarith
   have hD : (∫ z in Ioo T₂ t ×ˢ Ω, η z.2 ^ 2 * ∑ i, (deriv P (u z.1 z.2) * Du i z.1 z.2) ^ 2) ≤
       ∫ z in Ioo s t ×ˢ Ω, η z.2 ^ 2 * ∑ i, (deriv P (u z.1 z.2) * Du i z.1 z.2) ^ 2 :=
-    setIntegral_mono_set (iD.mono_measure (hsub hs0 htτ)) (ae_of_all _ fun z =>
+    setIntegral_mono_set (iD.mono_measure (bridge_le hs0 htτ)) (ae_of_all _ fun z =>
       mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
       (max_subset_ae (prod_mono (Ioo_subset_Ioo_left hs.2.le) subset_rfl))
   have hFL := (mul_le_mul_of_nonneg_right hFh hL0).trans
@@ -4399,14 +4383,6 @@ private theorem max_tendsto_pair {α : Type*} [MeasurableSpace α] {μ : Measure
   simp only [← sub_mul]
   exact abs_integral_mul_le ((hf k).sub hf₀) hφ
 
-private theorem max_partialDeriv_mul {η φ : E n → ℝ} (hη : ContDiff ℝ ∞ η) (hφ : ContDiff ℝ ∞ φ)
-    (i : Fin n) (x : E n) : partialDeriv i (fun y => η y * φ y) x =
-      partialDeriv i η x * φ x + η x * partialDeriv i φ x := by
-  unfold partialDeriv
-  rw [fderiv_fun_mul (hη.differentiable (by simp) x) (hφ.differentiable (by simp) x)]
-  simp only [add_apply, smul_apply, smul_eq_mul]
-  ring
-
 /-- A truncation of a smooth function outside `[-K, K]`, with value `0` at `0`. -/
 private theorem max_truncate {P : ℝ → ℝ} (hP : ContDiff ℝ ∞ P) (K : ℝ) : ∃ (Q : ℝ → ℝ) (C : ℝ≥0),
     ContDiff ℝ ∞ Q ∧ Q 0 = 0 ∧ (∀ s, ‖deriv Q s‖₊ ≤ C) ∧
@@ -4436,15 +4412,13 @@ private theorem max_truncate {P : ℝ → ℝ} (hP : ContDiff ℝ ∞ P) (K : �
     rw [θ.one_of_mem_closedBall (ball_subset_closedBall hz), one_mul]
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (exists_smooth_comp
-  test_admissible isFiniteMeasure_domain partialDeriv_continuous partialDeriv_compact) in
-private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → ℝ}
-    {Dv : Fin n → E n → ℝ}
-    (hv : IsH1 Ω v Dv) {K : ℝ} (hK : ∀ᵐ x ∂volume.restrict Ω, |v x| ≤ K) {P : ℝ → ℝ}
-    (hP : ContDiff ℝ ∞ P) {η : E n → ℝ} (hη : ContDiff ℝ ∞ η) (hηc : HasCompactSupport η) :
-    IsH1 Ω (fun x => η x * P (v x)) fun i x =>
-      partialDeriv i η x * P (v x) + η x * (deriv P (v x) * Dv i x) := by
-  have := isFiniteMeasure_domain hΩ
-  obtain ⟨Q, C, hQ, hQ0, hQC, hQP⟩ := max_truncate hP K
+  test_admissible) in
+/-- On a smooth bounded domain, composing an `H¹` function with a smooth function `Q`
+vanishing at zero with uniformly bounded derivative gives the `H¹` chain rule. -/
+private theorem isH1_comp_zero (hΩ : IsSmoothBoundedDomain Ω) {v : E n → ℝ}
+    {Dv : Fin n → E n → ℝ} (hv : IsH1 Ω v Dv) {Q : ℝ → ℝ} (hQ : ContDiff ℝ ∞ Q)
+    (hQ0 : Q 0 = 0) {C : ℝ≥0} (hQC : ∀ s, ‖deriv Q s‖₊ ≤ C) :
+    IsH1 Ω (fun x => Q (v x)) fun i x => deriv Q (v x) * Dv i x := by
   obtain ⟨ψ, hψ, hψ0, hψ1⟩ := exists_smooth_comp hΩ hv hQ hQ0 hQC
   have hLip : LipschitzWith C Q :=
     lipschitzWith_of_nnNorm_deriv_le (hQ.differentiable (by simp)) hQC
@@ -4455,19 +4429,25 @@ private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → 
       (hv.2 i).1.aestronglyMeasurable) (ae_of_all _ fun x => by
         rw [norm_mul]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hQC (v x)) (norm_nonneg _))
-  have hψL (k : ℕ) : MemLp (ψ k) 2 (volume.restrict Ω) := (test_admissible hΩ (hψ k).1 (hψ k).2).1.1
-  have hψD (k : ℕ) (i : Fin n) : MemLp (partialDeriv i (ψ k)) 2 (volume.restrict Ω) :=
-    ((test_admissible hΩ (hψ k).1 (hψ k).2).1.2 i).1
-  have hweak (i : Fin n) : IsWeakPartialDerivOn Ω i (fun x => Q (v x))
-      fun x => deriv Q (v x) * Dv i x := by
-    intro φ hφ
-    have hφL : MemLp φ 2 (volume.restrict Ω) := (test_admissible hΩ hφ.1 hφ.2.1).1.1
-    have hφD : MemLp (partialDeriv i φ) 2 (volume.restrict Ω) :=
-      ((test_admissible hΩ hφ.1 hφ.2.1).1.2 i).1
-    refine tendsto_nhds_unique (max_tendsto_pair hψL hQv hφD hψ0) ?_
-    have h2 := (max_tendsto_pair (hψD · i) (hQD i) hφL (hψ1 i)).neg
-    refine h2.congr fun k => ?_
-    exact (((test_admissible hΩ (hψ k).1 (hψ k).2).1.2 i).2 φ hφ).symm
+  have hψH (k : ℕ) := (test_admissible hΩ (hψ k).1 (hψ k).2).1
+  refine ⟨hQv, fun i => ⟨hQD i, fun φ hφ => ?_⟩⟩
+  have hφH := (test_admissible hΩ hφ.1 hφ.2.1).1
+  refine tendsto_nhds_unique
+    (max_tendsto_pair (fun k => (hψH k).1) hQv (hφH.2 i).1 hψ0) ?_
+  have h2 := max_tendsto_pair (fun k => ((hψH k).2 i).1) (hQD i) hφH.1 (hψ1 i)
+  exact h2.neg.congr fun k => (((hψH k).2 i).2 φ hφ).symm
+
+open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (test_admissible
+  isFiniteMeasure_domain partialDeriv_continuous partialDeriv_compact) in
+private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → ℝ}
+    {Dv : Fin n → E n → ℝ}
+    (hv : IsH1 Ω v Dv) {K : ℝ} (hK : ∀ᵐ x ∂volume.restrict Ω, |v x| ≤ K) {P : ℝ → ℝ}
+    (hP : ContDiff ℝ ∞ P) {η : E n → ℝ} (hη : ContDiff ℝ ∞ η) (hηc : HasCompactSupport η) :
+    IsH1 Ω (fun x => η x * P (v x)) fun i x =>
+      partialDeriv i η x * P (v x) + η x * (deriv P (v x) * Dv i x) := by
+  have := isFiniteMeasure_domain hΩ
+  obtain ⟨Q, C, hQ, hQ0, hQC, hQP⟩ := max_truncate hP K
+  have hcomp := isH1_comp_zero hΩ hv hQ hQ0 hQC
   have hηH := (test_admissible hΩ hη hηc).1
   have hηb : ∃ B, ∀ x, ‖η x‖ ≤ B := hη.continuous.bounded_above_of_compact_support hηc
   have hηDb (i : Fin n) : ∃ B, ∀ x, ‖partialDeriv i η x‖ ≤ B :=
@@ -4490,9 +4470,9 @@ private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → 
     filter_upwards [hK] with x hx
     rw [(hQP _ hx).1, (hQP _ hx).2]
     ring
-  have hA := hbm hη.continuous hηb hQv
-  have hB (i : Fin n) := hbm (partialDeriv_continuous hη i) (hηDb i) hQv
-  have hD (i : Fin n) := hbm hη.continuous hηb (hQD i)
+  have hA := hbm hη.continuous hηb hcomp.1
+  have hB (i : Fin n) := hbm (partialDeriv_continuous hη i) (hηDb i) hcomp.1
+  have hD (i : Fin n) := hbm hη.continuous hηb (hcomp.2 i).1
   refine ⟨(hA.add (hηH.1.const_mul (P 0))).ae_eq he0.symm, fun i =>
     ⟨(((hB i).add (hD i)).add ((hηH.2 i).1.const_mul (P 0))).ae_eq (he1 i).symm, fun φ hφ => ?_⟩⟩
   have hφL : MemLp φ 2 (volume.restrict Ω) := (test_admissible hΩ hφ.1 hφ.2.1).1.1
@@ -4500,7 +4480,7 @@ private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → 
     ((test_admissible hΩ hφ.1 hφ.2.1).1.2 i).1
   have hηφ : IsTestFunctionOn Ω fun x => η x * φ x :=
     ⟨hη.mul hφ.1, hφ.2.1.mul_left, (tsupport_mul_subset_right).trans hφ.2.2⟩
-  have h1 := hweak i _ hηφ
+  have h1 := (hcomp.2 i).2 _ hηφ
   have i1 : Integrable (fun x => partialDeriv i η x * Q (v x) * φ x) (volume.restrict Ω) :=
     (hB i).integrable_mul hφL
   have i2 : Integrable (fun x => η x * Q (v x) * partialDeriv i φ x) (volume.restrict Ω) :=
@@ -4515,7 +4495,8 @@ private theorem max_isH1_mul_comp (hΩ : IsSmoothBoundedDomain Ω) {v : E n → 
         ∫ x in Ω, η x * Q (v x) * partialDeriv i φ x := by
     rw [← integral_add i1 i2]
     refine integral_congr_ae (ae_of_all _ fun x => ?_)
-    simp only [max_partialDeriv_mul hη hφ.1]
+    simp only [chain_partial_mul (hη.differentiable (by simp) x)
+      (hφ.1.differentiable (by simp) x) i]
     ring
   rw [h3] at h1
   have h4 : (∫ x in Ω, η x * P (v x) * partialDeriv i φ x) =
@@ -4558,7 +4539,7 @@ private theorem max_cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g 
   simpa only [sq] using h
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (isFiniteMeasure_domain
-  isFiniteMeasure_cylMeasure partialDeriv_continuous memLp_slice cylMeasure_eq) in
+  isFiniteMeasure_cylMeasure) in
 /-- One step of the iteration. -/
 private theorem max_step_nash (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K : ℝ} (hκ : 0 < κ)
     (hκA : κ ≤ A) {u : ℝ → E n → ℝ} {Du J : Fin n → ℝ → E n → ℝ}
@@ -4579,28 +4560,17 @@ private theorem max_step_nash (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K :
   have := isFiniteMeasure_cylMeasure hΩ τ
   have hum : AEStronglyMeasurable (uncurry u) (cylMeasure τ Ω) :=
     hS.evol.l2h1.1.aestronglyMeasurable
-  have hub := max_bdd_cyl hum hS.bdd
+  have hub := chain_ae_bound hum hS.bdd
   let χ : E n → ℝ := (ball x₀ r₁).indicator fun _ => (1 : ℝ)
   have hT0 : 0 ≤ T₂ := hT₁.trans hT.le
   let ν : Measure ℝ := volume.restrict (Ioo T₂ T)
   let μ : Measure (E n) := volume.restrict Ω
-  have hsub {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ τ) :
-      (volume : Measure (ℝ × E n)).restrict (Ioo a b ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo ha hb) subset_rfl) le_rfl
   have hsub' : ν.prod μ ≤ cylMeasure τ Ω := by
     rw [← max_prod]
-    exact hsub hT0 hτ
+    exact bridge_le hT0 hτ
   have hVc : Continuous fun y => V y ^ 2 := H.hV.continuous.pow 2
   have hPc : Continuous fun y => P y ^ 2 := H.hP.continuous.pow 2
-  have hηc : Continuous fun x => η x ^ 2 := H.hη.continuous.pow 2
-  have hη1 (x : E n) : |η x ^ 2| ≤ 1 := by
-    rw [abs_of_nonneg (sq_nonneg _)]
-    exact pow_le_one₀ (H.hη1 x).1 (H.hη1 x).2
-  have hDc : Continuous fun x => ∑ i, partialDeriv i η x ^ 2 :=
-    continuous_finsetSum _ fun i _ => (partialDeriv_continuous H.hη i).pow 2
-  have hD1 (x : E n) : |∑ i, partialDeriv i η x ^ 2| ≤ Cc / d ^ 2 := by
-    rw [abs_of_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _)]
-    exact H.hηD x
+  obtain ⟨hηc, hη1, hDc, hD1⟩ := cutoff_sq_bounds H.hη H.hη1 H.hηD
   let G : ℝ × E n → ℝ := fun z => χ z.2 * V (u z.1 z.2) ^ 2
   let N : ℝ × E n → ℝ := fun z => (∑ i, partialDeriv i η z.2 ^ 2) * P (u z.1 z.2) ^ 2
   let Q : ℝ × E n → ℝ := fun z => η z.2 ^ 2 * P (u z.1 z.2) ^ 2
@@ -4612,19 +4582,8 @@ private theorem max_step_nash (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K :
     max_int hum hub (hDc.comp continuous_snd).aestronglyMeasurable (fun z => hD1 z.2) hPc
   have iQ : Integrable Q (cylMeasure τ Ω) :=
     max_int hum hub (hηc.comp continuous_snd).aestronglyMeasurable (fun z => hη1 z.2) hPc
-  have hPD (i : Fin n) : MemLp (fun z : ℝ × E n => deriv P (u z.1 z.2) * Du i z.1 z.2) 2
-      (cylMeasure τ Ω) := by
-    obtain ⟨M, hM⟩ := (isCompact_Icc (a := -K) (b := K)).exists_bound_of_continuousOn
-      (H.hP.continuous_deriv (by simp)).continuousOn
-    refine (hS.evol.l2h1.2.1 i).of_le_mul (c := M)
-      (((H.hP.continuous_deriv (by simp)).comp_aestronglyMeasurable hum).mul
-        (hS.evol.l2h1.2.1 i).aestronglyMeasurable) ?_
-    filter_upwards [hub] with z hz
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_right (hM _ (abs_le.mp hz)) (norm_nonneg _)
   have iD : Integrable D (cylMeasure τ Ω) :=
-    Integrable.bdd_mul (c := 1) (integrable_finsetSum _ fun i _ => (hPD i).integrable_sq)
-      (hηc.comp continuous_snd).aestronglyMeasurable (ae_of_all _ fun z => hη1 z.2)
+    hS.integrable_cutoff_gradient hΩ (H.hP.continuous_deriv (by simp)) H.hη.continuous H.hη1
   have hδ := H.hδ
   have hCd : 0 ≤ Cc / d ^ 2 := (abs_nonneg _).trans (hD1 x₀)
   have hχ0 (x : E n) : 0 ≤ χ x := indicator_nonneg (fun _ _ => zero_le_one) x
@@ -4641,35 +4600,18 @@ private theorem max_step_nash (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K :
   -- the slices
   have hsl : ∀ᵐ t ∂ν, (∫ x, Q (t, x) ∂μ) ≤ CN * ρ ^ 2 * (2 * (∫ x, N (t, x) ∂μ) +
       2 * ∫ x, D (t, x) ∂μ) + CN / ρ ^ n * (E₀ / δ ^ 2 * ∫ x, G (t, x) ∂μ) := by
-    have h1 : ∀ᵐ t ∂volume.restrict (Ioo 0 τ), ∀ i, MemLp (fun x => Du i t x) 2 μ := by
-      rw [ae_all_iff]
-      intro i
-      have := hS.evol.l2h1.2.1 i
-      rw [cylMeasure_eq] at this
-      exact memLp_slice this
-    have h3 : ∀ᵐ t ∂volume.restrict (Ioo 0 τ), ∀ i, MemLp (fun x => deriv P (u t x) * Du i t x) 2
-        μ := by
-      rw [ae_all_iff]
-      intro i
-      have := hPD i
-      rw [cylMeasure_eq] at this
-      exact memLp_slice this
-    have h2 := (h1.and h3).and hS.evol.l2h1.2.2
-    have h2' := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo hT0 hτ) h2
-    filter_upwards [h2', ae_restrict_mem measurableSet_Ioo] with t ⟨⟨ht1, ht3⟩, ht2⟩ htm
+    have hslices := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo hT0 hτ)
+      (chain_ae_h1 hS.evol)
+    filter_upwards [hslices, (iD.mono_measure hsub').prod_right_ae,
+      ae_restrict_mem measurableSet_Ioo] with t hH1 jD htm
     have htI : t ∈ Icc 0 τ := ⟨hT0.trans htm.1.le, htm.2.le.trans hτ⟩
-    have hut := hS.evol.cont.1 t htI
-    have hutm := hut.aestronglyMeasurable
-    have hH1 : IsH1 Ω (u t) fun i => Du i t := ⟨hut, fun i => ⟨ht1 i, ht2 i⟩⟩
+    have hutm := hH1.1.aestronglyMeasurable
     have hv := max_isH1_mul_comp hΩ hH1 (hS.bdd t htI) H.hP H.hη H.hηc
     have h4 := hN _ _ hv
     have jQ : Integrable (fun x => η x ^ 2 * P (u t x) ^ 2) μ :=
       max_int hutm (hS.bdd t htI) hηc.aestronglyMeasurable hη1 hPc
     have jN : Integrable (fun x => (∑ i, partialDeriv i η x ^ 2) * P (u t x) ^ 2) μ :=
       max_int hutm (hS.bdd t htI) hDc.aestronglyMeasurable hD1 hPc
-    have jD : Integrable (fun x => η x ^ 2 * ∑ i, (deriv P (u t x) * Du i t x) ^ 2) μ :=
-      Integrable.bdd_mul (c := 1) (integrable_finsetSum _ fun i _ => (ht3 i).integrable_sq)
-        hηc.aestronglyMeasurable (ae_of_all _ fun x => hη1 x)
     have h5 : (∫ x in Ω, (η x * P (u t x)) ^ 2) = ∫ x, Q (t, x) ∂μ :=
       integral_congr_ae (ae_of_all _ fun x => mul_pow _ _ _)
     have h6 : (∫ x in Ω, ∑ i, (partialDeriv i η x * P (u t x) +
@@ -4758,7 +4700,7 @@ private theorem max_step_nash (hΩ : IsSmoothBoundedDomain Ω) {τ κ A F₀ K :
       integral_const_mul]
   have hGa : (∫ z, G z ∂ν.prod μ) ≤ maxA Ω u x₀ V T₁ T r₁ := by
     rw [← max_prod]
-    exact setIntegral_mono_set (iG.mono_measure (hsub hT₁ hτ)) (ae_of_all _ hG0)
+    exact setIntegral_mono_set (iG.mono_measure (bridge_le hT₁ hτ)) (ae_of_all _ hG0)
       (max_subset_ae (prod_mono (Ioo_subset_Ioo_left hT.le) subset_rfl))
   have hNa : (∫ z, N z ∂ν.prod μ) ≤ Cc / d ^ 2 * maxA Ω u x₀ V T₁ T r₁ := by
     refine (integral_mono kN (kG.const_mul (Cc / d ^ 2)) fun z =>
@@ -5301,6 +5243,18 @@ private theorem growth_energy {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomai
   have h8 := (mul_le_mul_of_nonneg_left h3 (show 0 ≤ 1 / h * F₀ by positivity)).trans h5
   linarith
 
+/-- For an a.e. strongly measurable `v` on `Ω` and any predicate `p`, the measure of its
+level set on `Ω ∩ ball x₀ r` can be computed on `Ω` using the measurable representative. -/
+private theorem growth_level_measure {v : E n → ℝ} (hv : AEStronglyMeasurable v (volume.restrict Ω))
+    (x₀ : E n) (r : ℝ) (p : ℝ → Prop) :
+    (volume.restrict (Ω ∩ ball x₀ r)).real {x | p (v x)} =
+      (volume.restrict Ω).real (ball x₀ r ∩ {x | p (hv.mk v x)}) := by
+  rw [inter_comm Ω, ← Measure.restrict_restrict measurableSet_ball,
+    measureReal_restrict_apply' measurableSet_ball, inter_comm]
+  refine measureReal_congr ?_
+  filter_upwards [hv.ae_eq_mk] with x hx
+  simp only [mem_inter_iff, mem_ofPred_eq, hx]
+
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (isFiniteMeasure_domain) in
 private theorem growth_init (hΩ : IsSmoothBoundedDomain Ω) {v q : E n → ℝ} {L r R : ℝ} {x₀ : E n}
     (hL : 1 ≤ L) (hrR : r ≤ R) (hv : AEStronglyMeasurable v (volume.restrict Ω))
@@ -5318,22 +5272,8 @@ private theorem growth_init (hΩ : IsSmoothBoundedDomain Ω) {v q : E n → ℝ}
   have hE' : MeasurableSet E' := measurableSet_le measurable_const hvm
   have hm : volume.real (Ω ∩ ball x₀ r) = (volume.restrict Ω).real (ball x₀ r) := by
     rw [measureReal_restrict_apply measurableSet_ball, inter_comm]
-  have hhalf' : volume.real (Ω ∩ ball x₀ r) / 2 ≤ (volume.restrict Ω).real (ball x₀ r ∩ E') := by
-    refine hhalf.trans (le_of_eq ?_)
-    have h1 : (volume.restrict (Ω ∩ ball x₀ r)).real {x | 1 / 2 ≤ v x} =
-        (volume.restrict (Ω ∩ ball x₀ r)).real E' := by
-      refine measureReal_congr ?_
-      have h2 := ae_mono (Measure.restrict_mono_set volume
-        (inter_subset_left : Ω ∩ ball x₀ r ⊆ Ω)) hae
-      filter_upwards [h2] with x hx
-      change 1 / 2 ≤ v x ↔ 1 / 2 ≤ hv.mk v x
-      rw [hx]
-    rw [h1, measureReal_restrict_apply hE',
-      measureReal_restrict_apply (measurableSet_ball.inter hE')]
-    congr 1
-    ext x
-    simp only [mem_inter_iff]
-    tauto
+  have hhalf' : volume.real (Ω ∩ ball x₀ r) / 2 ≤ (volume.restrict Ω).real (ball x₀ r ∩ E') :=
+    hhalf.trans_eq (growth_level_measure hv x₀ r fun y => 1 / 2 ≤ y)
   have hsplit := measureReal_inter_add_sdiff (μ := volume.restrict Ω) (s := ball x₀ r) hE'
   have hdiff : (volume.restrict Ω).real (ball x₀ R \ ball x₀ r) ≤
       volume.real (ball x₀ R) - volume.real (ball x₀ r) := by
@@ -5420,21 +5360,8 @@ private theorem growth_late (hΩ : IsSmoothBoundedDomain Ω) {v η : E n → ℝ
       simp
   have hch := (mul_meas_ge_le_integral_of_nonneg hq0 hqi k).trans hqB
   have h1 : (volume.restrict (Ω ∩ ball x₀ r)).real {x | g (v x) ≤ k} =
-      (volume.restrict Ω).real (ball x₀ r ∩ E') := by
-    have h2 : (volume.restrict (Ω ∩ ball x₀ r)).real {x | g (v x) ≤ k} =
-        (volume.restrict (Ω ∩ ball x₀ r)).real E' := by
-      refine measureReal_congr ?_
-      have h2 := ae_mono (Measure.restrict_mono_set volume
-        (inter_subset_left : Ω ∩ ball x₀ r ⊆ Ω)) hae
-      filter_upwards [h2] with x hx
-      change g (v x) ≤ k ↔ g (hv.mk v x) ≤ k
-      rw [hx]
-    rw [h2, measureReal_restrict_apply hE',
-      measureReal_restrict_apply (measurableSet_ball.inter hE')]
-    congr 1
-    ext x
-    simp only [mem_inter_iff]
-    tauto
+      (volume.restrict Ω).real (ball x₀ r ∩ E') :=
+    growth_level_measure hv x₀ r fun y => g y ≤ k
   have hm : volume.real (Ω ∩ ball x₀ r) = (volume.restrict Ω).real (ball x₀ r) := by
     rw [measureReal_restrict_apply measurableSet_ball, inter_comm]
   have hsplit := measureReal_inter_add_sdiff (μ := volume.restrict Ω) (s := ball x₀ r) hE'
@@ -5450,24 +5377,8 @@ private theorem growth_late (hΩ : IsSmoothBoundedDomain Ω) {v η : E n → ℝ
   rw [h1, hm]
   linarith
 
-open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (abs_integral_mul_le) in
-private theorem growth_pair {f : ℕ → E n → ℝ} {a b : E n → ℝ}
-    (hf : ∀ k, MemLp (f k) 2 (volume.restrict Ω)) (ha : MemLp a 2 (volume.restrict Ω))
-    (hb : MemLp b 2 (volume.restrict Ω))
-    (h : Tendsto (fun k => eLpNorm (f k - a) 2 (volume.restrict Ω)) atTop (𝓝 0)) :
-    Tendsto (fun k => ∫ x in Ω, f k x * b x) atTop (𝓝 (∫ x in Ω, a x * b x)) := by
-  have h0 : Tendsto (fun k => (eLpNorm (f k - a) 2 (volume.restrict Ω)).toReal *
-      (eLpNorm b 2 (volume.restrict Ω)).toReal) atTop (𝓝 0) := by
-    simpa using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).mul_const
-      (eLpNorm b 2 (volume.restrict Ω)).toReal
-  refine tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero (fun _ => dist_nonneg) (fun k => ?_) h0)
-  rw [Real.dist_eq, ← integral_sub (f := fun x => f k x * b x) (g := fun x => a x * b x)
-    ((hf k).integrable_mul hb) (ha.integrable_mul hb)]
-  simp only [← sub_mul]
-  exact abs_integral_mul_le ((hf k).sub ha) hb
-
-open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted
-  (exists_smooth_comp test_admissible isFiniteMeasure_domain) in
+open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (test_admissible
+  isFiniteMeasure_domain) in
 private theorem growth_h1 (hΩ : IsSmoothBoundedDomain Ω) {v : E n → ℝ} {Dv : Fin n → E n → ℝ}
     (hv : IsH1 Ω v Dv) {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {C : ℝ≥0}
     (hC : ∀ s, ‖deriv f s‖₊ ≤ C) :
@@ -5476,38 +5387,21 @@ private theorem growth_h1 (hΩ : IsSmoothBoundedDomain Ω) {v : E n → ℝ} {Dv
   have hC' : ∀ s, ‖deriv (fun y => f y - f 0) s‖₊ ≤ C := fun s => by
     rw [deriv_sub_const]
     exact hC s
-  obtain ⟨ψ, hψ, h0, h1⟩ := exists_smooth_comp hΩ hv (g := fun y => f y - f 0)
-    (hf.sub contDiff_const) (sub_self _) hC'
-  have hL : LipschitzWith C fun y => f y - f 0 :=
-    lipschitzWith_of_nnNorm_deriv_le ((hf.sub contDiff_const).differentiable (by simp)) hC'
-  have hm0 : MemLp (fun x => f (v x) - f 0) 2 (volume.restrict Ω) :=
-    hL.comp_memLp (sub_self _) hv.1
-  have hm1 (i : Fin n) : MemLp (fun x => deriv f (v x) * Dv i x) 2 (volume.restrict Ω) := by
-    refine (hv.2 i).1.of_le_mul (c := C)
-      (((hf.continuous_deriv (by simp)).comp_aestronglyMeasurable
-        hv.1.aestronglyMeasurable).mul (hv.2 i).1.aestronglyMeasurable) (ae_of_all _ fun x => ?_)
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_right (hC (v x)) (norm_nonneg _)
-  refine ⟨?_, fun i => ⟨hm1 i, fun φ hφ => ?_⟩⟩
-  · refine (hm0.add (memLp_const (f 0))).ae_eq (ae_of_all _ fun x => ?_)
+  have hcomp := isH1_comp_zero hΩ hv (Q := fun y => f y - f 0) (hf.sub contDiff_const)
+    (sub_self _) hC'
+  simp only [deriv_sub_const] at hcomp
+  refine ⟨?_, fun i => ⟨(hcomp.2 i).1, fun φ hφ => ?_⟩⟩
+  · refine (hcomp.1.add (memLp_const (f 0))).ae_eq (ae_of_all _ fun x => ?_)
     simp
-  obtain ⟨hφ1, hφ2⟩ := test_admissible hΩ hφ.1 hφ.2.1
-  have hd : MemLp (partialDeriv i φ) 2 (volume.restrict Ω) := (hφ1.2 i).1
-  have hψ1 (k : ℕ) := (test_admissible hΩ (hψ k).1 (hψ k).2).1
-  have hl1 := growth_pair (fun k => (hψ1 k).1) hm0 hd h0
-  have hl2 := growth_pair (fun k => ((hψ1 k).2 i).1) (hm1 i) hφ1.1 (by
-    simpa only [deriv_sub_const] using h1 i)
-  have heq : ∫ x in Ω, (f (v x) - f 0) * partialDeriv i φ x =
-      -∫ x in Ω, deriv f (v x) * Dv i x * φ x := by
-    refine tendsto_nhds_unique hl1 (hl2.neg.congr fun k => ?_)
-    exact (((hψ1 k).2 i).2 φ hφ).symm
+  have hd := ((test_admissible hΩ hφ.1 hφ.2.1).1.2 i).1
+  have heq := (hcomp.2 i).2 φ hφ
   have hz : ∫ x in Ω, partialDeriv i φ x = 0 :=
     Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.integral_partialDeriv_eq_zero hφ i
   have h7 : ∫ x in Ω, f (v x) * partialDeriv i φ x =
       (∫ x in Ω, (f (v x) - f 0) * partialDeriv i φ x) +
         ∫ x in Ω, f 0 * partialDeriv i φ x := by
     rw [← integral_add (f := fun x => (f (v x) - f 0) * partialDeriv i φ x)
-      (g := fun x => f 0 * partialDeriv i φ x) (hm0.integrable_mul hd)
+      (g := fun x => f 0 * partialDeriv i φ x) (hcomp.1.integrable_mul hd)
       ((hd.integrable (by norm_num)).const_mul _)]
     congr 1
     ext x
@@ -5621,8 +5515,7 @@ private theorem growth_measure {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDoma
   change cV / 4 * r ^ n ≤ m - _
   linarith
 
-open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted
-  (smoothDomain_isOpen memLp_slice cylMeasure_eq) in
+open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (smoothDomain_isOpen) in
 /-- Steps (b), (c): the space-time integral of the truncated logarithm. -/
 private theorem growth_space {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {u : ℝ → E n → ℝ}
     {Du J : Fin n → ℝ → E n → ℝ} {F : ℝ → E n → ℝ} (hS : Sol Ω τ κ A F₀ K u Du J F)
@@ -5664,39 +5557,14 @@ private theorem growth_space {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain
   let G : ℝ × E n → ℝ := fun z => ramp (g (u z.1 z.2) - k) ^ 2
   have hH0 (z : ℝ × E n) : 0 ≤ H z := by positivity
   have hG0 (z : ℝ × E n) : 0 ≤ G z := by positivity
-  obtain ⟨hL1, hL2, hL3⟩ := hS.evol.l2h1
-  have hHi : IntegrableOn H (Ioo t₁ t₂ ×ˢ Ω) := by
-    have h1 (i : Fin n) : MemLp (fun z : ℝ × E n => deriv g (u z.1 z.2) * Du i z.1 z.2) 2
-        (cylMeasure τ Ω) := by
-      refine (hL2 i).of_le_mul (c := M) ((hg'.comp_aestronglyMeasurable
-        hL1.aestronglyMeasurable).mul (hL2 i).aestronglyMeasurable) (ae_of_all _ fun z => ?_)
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
-    have h2 : Integrable (fun z : ℝ × E n => ∑ i, (deriv g (u z.1 z.2) * Du i z.1 z.2) ^ 2)
-        (cylMeasure τ Ω) := integrable_finsetSum _ fun i _ => (h1 i).integrable_sq
-    have h3 : Integrable H (cylMeasure τ Ω) := by
-      refine h2.mono ((((hη.continuous.comp continuous_snd).pow 2).aestronglyMeasurable).mul
-        h2.aestronglyMeasurable) (ae_of_all _ fun z => ?_)
-      rw [norm_mul, Real.norm_of_nonneg (show 0 ≤ η z.2 ^ 2 by positivity)]
-      exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (hη1 _).1 (hη1 _).2)
-    exact h3.mono_measure (Measure.restrict_mono_set volume (prod_mono hsub Subset.rfl))
+  have hHi : IntegrableOn H (Ioo t₁ t₂ ×ˢ Ω) :=
+    (hS.integrable_cutoff_gradient hΩ hg' hη.continuous hη1).mono_measure (bridge_le ht₁ ht₂)
   change ∫ z in Ioo t₁ t₂ ×ˢ (Ω ∩ ball x₀ r), G z ≤ Cp * ∫ z in Ioo t₁ t₂ ×ˢ Ω, H z
   by_cases hGi : IntegrableOn G (Ioo t₁ t₂ ×ˢ (Ω ∩ ball x₀ r))
   swap
   · rw [integral_undef hGi]
     exact mul_nonneg hCp (integral_nonneg hH0)
-  have hslice : ∀ᵐ t ∂volume.restrict (Ioo t₁ t₂), IsH1 Ω (u t) fun i => Du i t := by
-    have h1 : ∀ᵐ t ∂volume.restrict (Ioo 0 τ), IsH1 Ω (u t) fun i => Du i t := by
-      have h2 : ∀ᵐ t ∂volume.restrict (Ioo 0 τ), ∀ i,
-          MemLp (Du i t) 2 (volume.restrict Ω) := by
-        rw [ae_all_iff]
-        intro i
-        have h3 := hL2 i
-        rw [cylMeasure_eq] at h3
-        exact memLp_slice h3
-      filter_upwards [h2, hL3, ae_restrict_mem measurableSet_Ioo] with t h4 h5 h6
-      exact ⟨hS.evol.cont.1 t (Ioo_subset_Icc_self h6), fun i => ⟨h4 i, h5 i⟩⟩
-    exact ae_restrict_of_ae_restrict_of_subset hsub h1
+  have hslice := ae_restrict_of_ae_restrict_of_subset hsub (chain_ae_h1 hS.evol)
   rw [Measure.volume_eq_prod] at hGi hHi ⊢
   rw [setIntegral_prod _ hGi, setIntegral_prod _ hHi, ← integral_const_mul]
   rw [IntegrableOn, ← Measure.prod_restrict] at hGi hHi
@@ -6486,19 +6354,11 @@ private theorem cell_bd_integrable {μ : Measure (ℝ × E n)} {f g : ℝ × E n
   obtain ⟨hf1, C, hC⟩ := hf
   exact hg.bdd_mul hf1 hC
 
-private theorem cell_partialDeriv_sq {η : E n → ℝ} (hη : ContDiff ℝ ∞ η) (i : Fin n) (x : E n) :
-    partialDeriv i (fun x => η x ^ 2) x = 2 * η x * partialDeriv i η x := by
-  have h := ((hη.differentiable (by simp)) x).hasFDerivAt.pow 2
-  simp only [partialDeriv]
-  rw [h.fderiv]
-  simp
-
 private theorem cell_ae_slices {τ s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ τ) {p : ℝ × E n → Prop}
     (hp : NullMeasurableSet {z | p z} (cylMeasure τ Ω))
     (h : ∀ r ∈ Icc s t, ∀ᵐ x ∂volume.restrict Ω, p (r, x)) :
     ∀ᵐ z ∂volume.restrict (Ioo s t ×ˢ Ω), p z := by
-  have hle : volume.restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
+  have hle := bridge_le (Ω := Ω) hs ht
   have h1 : ∀ᵐ z ∂cylMeasure τ Ω, z.1 ∈ Ioo s t → p z := by
     refine WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.ae_cylMeasure_of_slices
       ?_ fun r _ => ?_
@@ -6520,8 +6380,7 @@ private theorem cell_bd_uncurry {τ s t K : ℝ} (hs : 0 ≤ s) (ht : t ≤ τ) 
     (hw : AEStronglyMeasurable (uncurry w) (cylMeasure τ Ω))
     (bw : ∀ t ∈ Icc 0 τ, ∀ᵐ x ∂volume.restrict Ω, |w t x| ≤ K) :
     CellBd (volume.restrict (Ioo s t ×ˢ Ω)) fun z => w z.1 z.2 := by
-  have hle : volume.restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
+  have hle := bridge_le (Ω := Ω) hs ht
   refine ⟨hw.mono_measure hle, K, cell_ae_slices hs ht ?_ fun r hr =>
     bw r ⟨hs.trans hr.1, hr.2.trans ht⟩⟩
   exact nullMeasurableSet_le (continuous_abs.measurable.comp_aemeasurable
@@ -6545,8 +6404,7 @@ private theorem cell_integrable {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w Z
               η z.2 * (deriv G (w z.1 z.2) * Dw i z.1 z.2 * deriv Φ (Z z.1 z.2) +
                 G (w z.1 z.2) * (deriv (deriv Φ) (Z z.1 z.2) * DZ i z.1 z.2))))))
       (volume.restrict (Ioo s t ×ˢ Ω)) := by
-  have hle : volume.restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
+  have hle := bridge_le (Ω := Ω) hs ht
   have : IsFiniteMeasure (cylMeasure τ Ω) :=
     WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.isFiniteMeasure_cylMeasure hΩ τ
   have : IsFiniteMeasure (volume.restrict (Ioo s t ×ˢ Ω)) :=
@@ -6653,8 +6511,7 @@ private theorem cell_dissipation (hΩ : IsSmoothBoundedDomain Ω) {κ A L Λ ε�
   have ho : MeasurableSet Ω :=
     (WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.smoothDomain_isOpen
       hΩ).measurableSet
-  have hle : volume.restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
+  have hle := bridge_le (Ω := Ω) hs ht
   have hfin : IsFiniteMeasure (cylMeasure τ Ω) :=
     WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.isFiniteMeasure_cylMeasure hΩ τ
   have hfin' : IsFiniteMeasure (volume.restrict (Ioo s t ×ˢ Ω)) := isFiniteMeasure_of_le _ hle
@@ -6751,7 +6608,7 @@ private theorem cell_dissipation (hΩ : IsSmoothBoundedDomain Ω) {κ A L Λ ε�
         (Real.rpow_nonneg hε.le (1 + σ)) p3 p4 p5 p6 p7 (hW1 _) (hW2 (hz hzB)) hφ' (hη1 z.2).1
         (hη1 z.2).2 hf
       rw [indicator_of_mem (show z ∈ Prod.snd ⁻¹' B from hzB)]
-      simp only [cell_partialDeriv_sq hη, cell_deriv_W2, hJw, hJZ]
+      simp only [energy_pd hη, cell_deriv_W2, hJw, hJZ]
       refine hpt.trans (add_le_add le_rfl ?_)
       have h7 : (64 * A ^ 2 + 64 * L ^ 2 + κ ^ 2) / κ *
           ((∑ i, partialDeriv i η z.2 ^ 2) * cellG σ ε (w z.1 z.2) / σ) ≤
@@ -6765,7 +6622,7 @@ private theorem cell_dissipation (hΩ : IsSmoothBoundedDomain Ω) {κ A L Λ ε�
           8 * L ^ 2 / κ * ε ^ (1 + σ) * ∑ i, DZ i z.1 z.2 ^ 2 := by ring
       exact add_le_add (add_le_add (add_le_add h7 h8.le) le_rfl) le_rfl
     · rw [indicator_of_notMem (show z ∉ Prod.snd ⁻¹' B from hzB)]
-      simp [cell_partialDeriv_sq hη, (hηB _ hzB).1]
+      simp [energy_pd hη, (hηB _ hzB).1]
   have hneg : Integrable (fun z : ℝ × E n => -(κ / 4 * σ * (η z.2 ^ 2 *
       (w z.1 z.2 ^ 2 + ε ^ 2) ^ ((σ - 1) / 2) * ∑ i, Dw i z.1 z.2 ^ 2)))
       (volume.restrict (Ioo s t ×ˢ Ω)) := (hX.const_mul _).neg
@@ -6907,8 +6764,7 @@ private theorem cell_estimate (hΩ : IsSmoothBoundedDomain Ω) {κ A L : ℝ} (h
   have ho : MeasurableSet Ω :=
     (WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.smoothDomain_isOpen
       hΩ).measurableSet
-  have hle : volume.restrict (Ioo s t ×ˢ Ω) ≤ cylMeasure τ Ω :=
-    Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
+  have hle := bridge_le (Ω := Ω) hs ht
   have hX : Integrable (fun z : ℝ × E n => η z.2 ^ 2 *
       (w z.1 z.2 ^ 2 + ε ^ 2) ^ ((σ - 1) / 2) * ∑ i, Dw i z.1 z.2 ^ 2)
       (volume.restrict (Ioo s t ×ˢ Ω)) := by
@@ -7221,25 +7077,19 @@ private theorem grad_l1 {α : Type*} [MeasurableSpace α] {ν : Measure α} [IsF
           n * ((W x ^ 2 + ε ^ 2) ^ ((σ - 1) / 2) * ∑ i, D i x ^ 2)
         rw [mul_pow, e2, mul_left_comm]
         exact mul_le_mul_of_nonneg_left (hqq x) (Real.rpow_nonneg (hpos x).le _)
-    · refine le_trans (b := ∫ x, (|W x| ^ (1 - σ) + √ε) ∂ν) ?_ ?_
-      · have hint : Integrable (fun x => |W x| ^ (1 - σ)) ν := by
-          refine Integrable.of_bound ((continuous_abs.comp_aestronglyMeasurable
-            hW).aemeasurable.pow_const _).aestronglyMeasurable (K ^ (1 - σ))
-            (hK.mono fun x hx => ?_)
-          rw [Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-          exact Real.rpow_le_rpow (abs_nonneg _) hx (by linarith)
-        refine integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
+    · have hint : Integrable (fun x => |W x| ^ (1 - σ)) ν := by
+        refine Integrable.of_bound ((continuous_abs.comp_aestronglyMeasurable
+          hW).aemeasurable.pow_const _).aestronglyMeasurable (K ^ (1 - σ))
+          (hK.mono fun x hx => ?_)
+        rw [Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
+        exact Real.rpow_le_rpow (abs_nonneg _) hx (by linarith)
+      refine le_trans (b := ∫ x, (|W x| ^ (1 - σ) + √ε) ∂ν) ?_ ?_
+      · refine integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
           (hint.add (integrable_const _)) (ae_of_all _ fun x => ?_)
         change ((W x ^ 2 + ε ^ 2) ^ ((1 - σ) / 4)) ^ 2 ≤ |W x| ^ (1 - σ) + √ε
         rw [e2]
         exact grad_pt3 hσ hσ1 hε hε1
-      · have hint : Integrable (fun x => |W x| ^ (1 - σ)) ν := by
-          refine Integrable.of_bound ((continuous_abs.comp_aestronglyMeasurable
-            hW).aemeasurable.pow_const _).aestronglyMeasurable (K ^ (1 - σ))
-            (hK.mono fun x hx => ?_)
-          rw [Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-          exact Real.rpow_le_rpow (abs_nonneg _) hx (by linarith)
-        rw [integral_add hint (integrable_const _), integral_const, smul_eq_mul, mul_comm √ε]
+      · rw [integral_add hint (integrable_const _), integral_const, smul_eq_mul, mul_comm √ε]
         linarith
     · have h1 := hen ε hε hε1
       have h2 : 0 ≤ ∫ x, (W x ^ 2 + ε ^ 2) ^ ((σ - 1) / 2) * ∑ i, D i x ^ 2 ∂ν :=
@@ -7263,28 +7113,25 @@ private theorem grad_l1 {α : Type*} [MeasurableSpace α] {ν : Measure α} [IsF
     Real.rpow_add_of_nonneg hY zero_le_one (by linarith), Real.rpow_one]
   ring
 
+/-- For `s ≤ t`, if `f` is integrable on `(s, t) × Ω` and each slice integral on `(s, t)`
+is at most `B`, its slab integral is at most `B * (t - s)`. -/
+private theorem final_cyl_le {f : ℝ × E n → ℝ} {s t B : ℝ} (hst : s ≤ t)
+    (hf : IntegrableOn f (Ioo s t ×ˢ Ω))
+    (hB : ∀ r ∈ Ioo s t, ∫ x in Ω, f (r, x) ≤ B) :
+    ∫ z in Ioo s t ×ˢ Ω, f z ≤ B * (t - s) := by
+  rw [IntegrableOn, max_prod] at hf
+  rw [chain_fubini hf]
+  calc ∫ r in Ioo s t, ∫ x in Ω, f (r, x) ≤ ∫ _ in Ioo s t, B :=
+        integral_mono_ae hf.integral_prod_left (integrable_const _)
+          ((ae_restrict_mem measurableSet_Ioo).mono hB)
+    _ = B * (t - s) := by
+        rw [setIntegral_const, Real.volume_real_Ioo_of_le hst, smul_eq_mul, mul_comm]
+
 /-- Integration over `(s, t) × Ω` of a function with bounded slice integrals. -/
 private theorem grad_slab {s t Y : ℝ} (hst : s ≤ t) {f : ℝ × E n → ℝ}
     (hf : IntegrableOn f (Ioo s t ×ˢ Ω)) (h : ∀ r ∈ Icc s t, ∫ x in Ω, f (r, x) ≤ Y) :
-    ∫ z in Ioo s t ×ˢ Ω, f z ≤ (t - s) * Y := by
-  rw [Measure.volume_eq_prod] at hf ⊢
-  rw [setIntegral_prod f hf]
-  have hi : IntegrableOn (fun r => ∫ x in Ω, f (r, x)) (Ioo s t) := by
-    rw [IntegrableOn, ← Measure.prod_restrict] at hf
-    exact hf.integral_prod_left
-  calc _ ≤ ∫ _ in Ioo s t, Y := setIntegral_mono_on hi (integrableOn_const (by simp))
-        measurableSet_Ioo fun r hr => h r (Ioo_subset_Icc_self hr)
-    _ = (t - s) * Y := by
-        rw [setIntegral_const, Real.volume_real_Ioo_of_le hst, smul_eq_mul]
-
-private theorem grad_cyl_ae {τ K : ℝ} {w : ℝ → E n → ℝ}
-    (hm : AEStronglyMeasurable (uncurry w) (cylMeasure τ Ω))
-    (bw : ∀ t ∈ Icc 0 τ, ∀ᵐ x ∂volume.restrict Ω, |w t x| ≤ K) :
-    ∀ᵐ z ∂cylMeasure τ Ω, |w z.1 z.2| ≤ K := by
-  refine WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted.ae_cylMeasure_of_slices
-    (p := fun z => |w z.1 z.2| ≤ K) ?_ fun t ht => bw t (Ioo_subset_Icc_self ht)
-  exact nullMeasurableSet_le (continuous_abs.comp_aestronglyMeasurable hm).aemeasurable
-    aemeasurable_const
+    ∫ z in Ioo s t ×ˢ Ω, f z ≤ (t - s) * Y :=
+  (final_cyl_le hst hf fun r hr => h r (Ioo_subset_Icc_self hr)).trans_eq (mul_comm _ _)
 
 /-- The energy bound on a slab, summed over the cells. -/
 private theorem grad_energy {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain Ω) (hF₀ : 0 ≤ F₀)
@@ -7321,13 +7168,12 @@ private theorem grad_energy {τ κ A F₀ K : ℝ} (hΩ : IsSmoothBoundedDomain 
   have hY0 : 0 ≤ Y := (integral_nonneg fun x => abs_nonneg _).trans (hY s ⟨le_rfl, hst⟩)
   let Q : Set (ℝ × E n) := Ioo s t ×ˢ Ω
   have hQm : MeasurableSet Q := measurableSet_Ioo.prod hΩm
-  have hQle : volume.restrict Q ≤ cylMeasure τ Ω := Measure.restrict_mono
-    (prod_mono (Ioo_subset_Ioo hs ht) subset_rfl) le_rfl
+  have hQle : volume.restrict Q ≤ cylMeasure τ Ω := bridge_le hs ht
   have hQfin : volume Q ≠ ⊤ :=
     ((Metric.isBounded_Ioo s t).prod hΩ.isBounded).measure_lt_top.ne
   have hQF : IsFiniteMeasure (volume.restrict Q) := ⟨by simpa using hQfin.lt_top⟩
   have hbQ : ∀ᵐ z ∂volume.restrict Q, |w z.1 z.2| ≤ K :=
-    ae_mono hQle (grad_cyl_ae hw.l2h1.1.aestronglyMeasurable bw)
+    ae_mono hQle (chain_ae_bound hw.l2h1.1.aestronglyMeasurable bw)
   have hwm : AEStronglyMeasurable (fun z : ℝ × E n => w z.1 z.2) (volume.restrict Q) :=
     hw.l2h1.1.aestronglyMeasurable.mono_measure hQle
   have hsm : AEStronglyMeasurable (w s) (volume.restrict Ω) :=
@@ -7497,8 +7343,7 @@ private theorem gradient_bound (hΩ : IsSmoothBoundedDomain Ω) {τ κ A L F₀ 
       exact hcell τ F₀ K w Z Dw Jw DZ JZ Fw FZ hF₀ hw bw hZ hJ σ ε hσ hσ1 hε p (θ * √s) s t z₀ hρ
         hs.le hst ht fun r hr => hz₀ r ⟨hr.1, hr.2.trans htm⟩
   let Q : Set (ℝ × E n) := Ioo s t ×ˢ Ω
-  have hQle : volume.restrict Q ≤ cylMeasure τ Ω := Measure.restrict_mono
-    (prod_mono (Ioo_subset_Ioo hs.le ht) subset_rfl) le_rfl
+  have hQle : volume.restrict Q ≤ cylMeasure τ Ω := bridge_le hs.le ht
   have hQfin : volume Q ≠ ⊤ :=
     ((Metric.isBounded_Ioo s t).prod hΩ.isBounded).measure_lt_top.ne
   have hQF : IsFiniteMeasure (volume.restrict Q) := ⟨by simpa using hQfin.lt_top⟩
@@ -7511,7 +7356,7 @@ private theorem gradient_bound (hΩ : IsSmoothBoundedDomain Ω) {τ κ A L F₀ 
     ((hw.l2h1.1.mono_measure hQle).integrable one_le_two).abs
   have h := grad_l1 (ν := volume.restrict Q) (W := fun z => w z.1 z.2)
     (D := fun i z => Dw i z.1 z.2) (hw.l2h1.1.aestronglyMeasurable.mono_measure hQle)
-    (ae_mono hQle (grad_cyl_ae hw.l2h1.1.aestronglyMeasurable bw))
+    (ae_mono hQle (chain_ae_bound hw.l2h1.1.aestronglyMeasurable bw))
     (fun i => (hw.l2h1.2.1 i).mono_measure hQle) hσ hσ1 hts0 hY hC₁ (le_max_left _ _) hvQ
     (grad_slab hst hwi hwY) hG
   refine h.trans ?_
@@ -8249,40 +8094,14 @@ private theorem final_evolB {M : Model n} {δ₀ r₀ R₀ k₀ : ℝ} (hM : M.H
     (final_memLp_reaction hM hv hX hK j) (final_memLp_reaction hM hv hY hK' j)
     (final_memLp_flux hM hv hX j) (final_memLp_flux hM hv hY j)
 
-private theorem final_restrict {τ s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ τ) :
-    (volume.restrict (Ioo s t ×ˢ Ω) : Measure (ℝ × E n)) ≤ cylMeasure τ Ω :=
-  Measure.restrict_mono (prod_mono (Ioo_subset_Ioo hs ht) Subset.rfl) le_rfl
-
-private theorem final_prod (s t : ℝ) (Ω : Set (E n)) :
-    (volume.restrict (Ioo s t ×ˢ Ω) : Measure (ℝ × E n)) =
-    (volume.restrict (Ioo s t)).prod (volume.restrict Ω) := by
-  rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
-
-/-- A bound of the slices bounds the integral over a slab. -/
-private theorem final_cyl_le {f : ℝ × E n → ℝ} {s t B : ℝ} (hst : s ≤ t)
-    (hf : IntegrableOn f (Ioo s t ×ˢ Ω))
-    (hB : ∀ r ∈ Ioo s t, ∫ x in Ω, f (r, x) ≤ B) :
-    ∫ z in Ioo s t ×ˢ Ω, f z ≤ B * (t - s) := by
-  have hf' : Integrable f ((volume.restrict (Ioo s t)).prod (volume.restrict Ω)) := by
-    rw [← final_prod]
-    exact hf
-  rw [final_prod, integral_prod _ hf']
-  calc ∫ r in Ioo s t, ∫ x in Ω, f (r, x) ≤ ∫ _ in Ioo s t, B :=
-        integral_mono_ae hf'.integral_prod_left (integrable_const _)
-          ((ae_restrict_mem measurableSet_Ioo).mono hB)
-    _ = B * (t - s) := by
-        rw [setIntegral_const, Real.volume_real_Ioo_of_le hst, smul_eq_mul, mul_comm]
-
 /-- Integrals of a function of time bounded on slices by a space integral. -/
 private theorem final_time_le {f : ℝ × E n → ℝ} {β : ℝ → ℝ} {s t : ℝ}
     (hf : IntegrableOn f (Ioo s t ×ˢ Ω)) (hβ : IntegrableOn β (Ioo s t))
     (hB : ∀ᵐ r ∂volume.restrict (Ioo s t), β r ≤ ∫ x in Ω, f (r, x)) :
     ∫ r in Ioo s t, β r ≤ ∫ z in Ioo s t ×ˢ Ω, f z := by
-  have hf' : Integrable f ((volume.restrict (Ioo s t)).prod (volume.restrict Ω)) := by
-    rw [← final_prod]
-    exact hf
-  rw [final_prod, integral_prod _ hf']
-  exact integral_mono_ae hβ hf'.integral_prod_left hB
+  rw [IntegrableOn, max_prod] at hf
+  rw [chain_fubini hf]
+  exact integral_mono_ae hβ hf.integral_prod_left hB
 
 private theorem final_isTrace_sub {v w : E n → ℝ} {Dv Dw : Fin n → E n → ℝ} {γ δ : E n → ℝ}
     (h₁ : IsTrace Ω v Dv γ) (h₂ : IsTrace Ω w Dw δ) :
@@ -8510,7 +8329,7 @@ private theorem final_growth {M : Model n} {δ₀ r₀ R₀ k₀ : ℝ} (hM : M.
       (hm : ∀ r ∈ Icc s t, finalDist M.Ω X Y r ≤ m) (j : Fin 4) :
       ∫ z in Ioo s t ×ˢ M.Ω, |M.reaction z.1 z.2 (X.densities z.1 z.2) j -
         M.reaction z.1 z.2 (Y.densities z.1 z.2) j| ≤ CR * m * (t - s) := by
-    have hrs := final_restrict (Ω := M.Ω) hs ht
+    have hrs := bridge_le (Ω := M.Ω) hs ht
     have hsum : Integrable (fun z : ℝ × E n =>
         CR * ∑ i, |X.densities z.1 z.2 i - Y.densities z.1 z.2 i|) (cylMeasure τ M.Ω) :=
       (integrable_finsetSum _ fun i _ => hwi i).const_mul _
@@ -8583,7 +8402,7 @@ private theorem final_growth {M : Model n} {δ₀ r₀ R₀ k₀ : ℝ} (hM : M.
     linarith
   · intro σ s t m hσ hσ1 hs hst ht hts hm0 hm
     have h := hcontr hs.le hst ht hm
-    have hrs := final_restrict (Ω := M.Ω) hs.le ht
+    have hrs := bridge_le (Ω := M.Ω) hs.le ht
     have hsub : Ioo s t ⊆ Ioo 0 τ := Ioo_subset_Ioo hs.le ht
     have hts0 : 0 ≤ t - s := sub_nonneg.mpr hst
     have hDsum : Integrable (fun z : ℝ × E n => ∑ i, |X.DN i z.1 z.2 - Y.DN i z.1 z.2|)
