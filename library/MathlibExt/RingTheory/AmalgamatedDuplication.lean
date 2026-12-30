@@ -23,6 +23,11 @@ given by the diagonal map $r \mapsto (r, r)$.
 * `Ideal.amalgamatedDuplication`: the amalgamated duplication $R \bowtie I$, as an $R$-subalgebra
   of $R \times R$.
 
+## Main statements
+
+* `Ideal.amalgamatedDuplication_projections`: the kernels of the two coordinate maps
+  $R \bowtie I \to R$ are $0 \times I$ and $I \times 0$, and both maps are onto.
+
 ## Implementation notes
 
 The definition is Mathlib's pullback `AlgHom.pullback` of the quotient map $R \to R/I$ along
@@ -80,5 +85,47 @@ theorem toSubring_amalgamatedDuplication (I : Ideal R) :
 theorem coe_algebraMap_amalgamatedDuplication (I : Ideal R) (r : R) :
     (algebraMap R (amalgamatedDuplication I) r : R × R) = (r, r) :=
   rfl
+
+/-- **Projection kernels of the amalgamated duplication.** Let $I$ be an ideal of a commutative
+ring $R$ with identity, and let $\pi_1$ and $\pi_2$ be the two coordinate maps from the amalgamated
+duplication $R \bowtie I \subseteq R \times R$ to $R$. Both maps are onto. As subsets of
+$R \times R$ their kernels are $0 \times I$ and $I \times 0$, respectively, and the intersection of
+the two kernels is zero. Each $\pi_i$ induces an isomorphism of $R$-algebras from the quotient of
+$R \bowtie I$ by $\ker \pi_i$ to $R$.
+
+See also M. D'Anna and M. Fontana, An amalgamated duplication of a ring along an ideal: the basic
+properties, Journal of Algebra and Its Applications 6 (2007), no. 3, 443–459 (not read; unverified).
+This formalization makes no claim of independence or priority. -/
+theorem amalgamatedDuplication_projections (I : Ideal R) :
+    let π₁ := (AlgHom.fst R R R).comp (amalgamatedDuplication I).val
+    let π₂ := (AlgHom.snd R R R).comp (amalgamatedDuplication I).val
+    Function.Surjective π₁ ∧ Function.Surjective π₂ ∧
+      (↑) '' (RingHom.ker π₁ : Set (amalgamatedDuplication I)) = ({0} ×ˢ I : Set (R × R)) ∧
+      (↑) '' (RingHom.ker π₂ : Set (amalgamatedDuplication I)) = (I ×ˢ {0} : Set (R × R)) ∧
+      RingHom.ker π₁ ⊓ RingHom.ker π₂ = ⊥ ∧
+      (∃ e : (amalgamatedDuplication I ⧸ RingHom.ker π₁) ≃ₐ[R] R,
+        ∀ z, e (Quotient.mk _ z) = π₁ z) ∧
+      ∃ e : (amalgamatedDuplication I ⧸ RingHom.ker π₂) ≃ₐ[R] R,
+        ∀ z, e (Quotient.mk _ z) = π₂ z := by
+  intro π₁ π₂
+  have h₁ : Function.Surjective π₁ := fun r => ⟨algebraMap R _ r, rfl⟩
+  have h₂ : Function.Surjective π₂ := fun r => ⟨algebraMap R _ r, rfl⟩
+  refine ⟨h₁, h₂, ?_, ?_, ?_, ⟨quotientKerAlgEquivOfSurjective h₁, fun _ => rfl⟩,
+    ⟨quotientKerAlgEquivOfSurjective h₂, fun _ => rfl⟩⟩
+  · ext ⟨x, y⟩
+    constructor
+    · rintro ⟨⟨_, h⟩, hx, rfl⟩
+      obtain rfl : x = 0 := hx
+      exact ⟨rfl, by simpa using h⟩
+    · rintro ⟨rfl : x = 0, h⟩
+      exact ⟨⟨(0, y), by simpa using h⟩, rfl, rfl⟩
+  · ext ⟨x, y⟩
+    constructor
+    · rintro ⟨⟨_, h⟩, hy, rfl⟩
+      obtain rfl : y = 0 := hy
+      exact ⟨by simpa using h, rfl⟩
+    · rintro ⟨h, rfl : y = 0⟩
+      exact ⟨⟨(x, 0), by simpa using h⟩, rfl, rfl⟩
+  · exact (Submodule.eq_bot_iff _).mpr fun z ⟨h, h'⟩ => Subtype.ext (Prod.ext h h')
 
 end Ideal
