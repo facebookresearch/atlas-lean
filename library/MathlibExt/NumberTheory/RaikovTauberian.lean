@@ -20,6 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.ExpDecay
 import MathlibExt.Analysis.LaplaceTransform.ExponentialBound
 import MathlibExt.Analysis.LaplaceTransform.BasicProperties
+import MathlibExt.Analysis.SpecialFunctions.Gamma.ComplexLaplace
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Fourier.Convolution
@@ -40,17 +41,14 @@ namespace MetaMathlibExt
 
 open Filter Asymptotics MeasureTheory Set Topology
 
-private lemma real_series_value (a : ℕ → ℝ) (s : ℝ) :
-    LSeries (fun n => (a n : ℂ)) s =
-      ((∑' n : ℕ, if n = 0 then 0 else a n / (n : ℝ) ^ s : ℝ) : ℂ) := by
+open scoped ComplexOrder in
+/-- For nonnegative coefficients `a` and a real argument `s`, the absolute values of the terms of
+the Dirichlet series sum to the value of the series (both sums are zero if it diverges). -/
+private lemma ofReal_tsum_norm_term {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (s : ℝ) :
+    ((∑' n, ‖LSeries.term (fun n => (a n : ℂ)) s n‖ : ℝ) : ℂ) = LSeries (fun n => (a n : ℂ)) s := by
   rw [Complex.ofReal_tsum]
-  apply tsum_congr
-  intro n
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  · rw [LSeries.term_of_ne_zero hn, ite_eq_right hn, Complex.ofReal_div,
-      Complex.ofReal_cpow (Nat.cast_nonneg n)]
-    simp
+  exact tsum_congr fun n => RCLike.norm_of_nonneg'
+    (LSeries.term_nonneg (Complex.zero_le_real.mpr (ha n)) s)
 
 private lemma leading_real_pos {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {β : ℝ}
     {H : ℂ → ℂ} (hc : ContinuousAt H 1) (h0 : H 1 ≠ 0)
@@ -62,13 +60,11 @@ private lemma leading_real_pos {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {β : �
   have heq : ∀ᶠ s : ℝ in 𝓝[>] 1, H s = ((‖H s‖ : ℝ) : ℂ) := by
     filter_upwards [self_mem_nhdsWithin] with s hs
     have hs' : 0 < s - 1 := sub_pos.mpr hs
-    let v : ℝ := ∑' n : ℕ, if n = 0 then 0 else a n / (n : ℝ) ^ s
-    have hpos : 0 ≤ v := tsum_nonneg fun n => by
-      have := ha n
-      split_ifs <;> positivity
+    let v : ℝ := ∑' n, ‖LSeries.term (fun n => (a n : ℂ)) s n‖
+    have hpos : 0 ≤ v := tsum_nonneg fun _ => norm_nonneg _
     have hp : 0 < (s - 1) ^ β := Real.rpow_pos_of_pos hs' _
     have hx := hF (s : ℂ) (by exact hs)
-    rw [real_series_value, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+    rw [← ofReal_tsum_norm_term ha, ← Complex.ofReal_one, ← Complex.ofReal_sub,
       ← Complex.ofReal_cpow hs'.le] at hx
     have hy : H s = ((v * (s - 1) ^ β : ℝ) : ℂ) := by
       rw [Complex.ofReal_mul]
@@ -127,25 +123,18 @@ private lemma fourier_interval_decay {a b : ℝ} (hab : a ≤ b) {f f' : ℝ →
   have hcE : Continuous E := by dsimp [E]; fun_prop
   have hdE (t : ℝ) : HasDerivAt E (E t * k) t := by
     simpa [E] using ((((hasDerivAt_id t).ofReal_comp).const_mul k).cexp)
-  have hdI : IntervalIntegrable (fun t => f' t * E t) volume a b :=
-    hi.mul_continuousOn hcE.continuousOn
-  have hpI : IntervalIntegrable (fun t => f t * E t) volume a b :=
-    (hc.mul hcE.continuousOn).intervalIntegrable_of_Icc hab
-  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab (hc.mul hcE.continuousOn)
-    (f' := fun t => f' t * E t + (f t * E t) * k)
-    (fun t ht => ((hd t ht).mul (hdE t)).congr_deriv (by ring))
-    (hdI.add (hpI.mul_const k))
-  rw [intervalIntegral.integral_add hdI (hpI.mul_const k), intervalIntegral.integral_mul_const]
-    at he
+  have he : (∫ t in a..b, f t * E t) * k = f b * E b - f a * E a - ∫ t in a..b, f' t * E t := by
+    rw [← intervalIntegral.integral_mul_const]
+    simp only [mul_assoc]
+    exact intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+      (by rwa [uIcc_of_le hab]) hcE.continuousOn (by simpa [hab] using hd) (fun t _ => hdE t) hi
+      ((hcE.mul continuous_const).intervalIntegrable _ _)
   have hI : ‖∫ t in a..b, f' t * E t‖ ≤ ∫ t in a..b, ‖f' t‖ := by
     simpa only [norm_mul, hE, mul_one] using
       intervalIntegral.norm_integral_le_integral_norm (f := fun t => f' t * E t) hab
-  have he' : (∫ t in a..b, f t * E t) * k = f b * E b - f a * E a - ∫ t in a..b, f' t * E t := by
-    simp only [Pi.mul_apply] at he
-    linear_combination he
   have hle := (norm_sub_le (f b * E b - f a * E a) (∫ t in a..b, f' t * E t)).trans
     (add_le_add (norm_sub_le _ _) hI)
-  rw [← he', norm_mul, hk, norm_mul, norm_mul, hE, hE, mul_one, mul_one] at hle
+  rw [← he, norm_mul, hk, norm_mul, norm_mul, hE, hE, mul_one, mul_one] at hle
   change ‖∫ t in a..b, f t * E t‖ ≤ _ * ‖u⁻¹‖
   rw [Real.norm_of_nonneg (inv_nonneg.mpr hu.le), ← div_eq_mul_inv, le_div_iff₀ hu]
   exact hle
@@ -177,15 +166,12 @@ private lemma boundary_ray_decay {b γ : ℝ} (hb : 0 ≤ b) (hγ₀ : 0 ≤ γ)
 
 private lemma inv_littleO_main_scale {β : ℝ} (hβ : 0 < β) :
     (fun t : ℝ => t⁻¹) =o[atTop] (fun u : ℝ => u ^ (β - 1)) := by
-  rw [isLittleO_iff]
-  intro c hc₀
-  filter_upwards [eventually_gt_atTop (0 : ℝ), (tendsto_rpow_neg_atTop hβ).eventually_le_const hc₀]
-    with x hx hxc
-  have he : x ^ (-β) * x ^ (β - 1) = x⁻¹ := by
-    rw [← Real.rpow_add hx, show -β + (β - 1) = -1 by ring, Real.rpow_neg_one]
-  simpa only [Real.norm_of_nonneg (inv_nonneg.mpr hx.le),
-    Real.norm_of_nonneg (Real.rpow_nonneg hx.le _),
-    he] using mul_le_mul_of_nonneg_right hxc (Real.rpow_nonneg hx.le (β - 1))
+  refine isLittleO_of_tendsto' ?_ ((tendsto_rpow_neg_atTop hβ).congr' ?_) <;>
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+  · exact fun h => absurd h (Real.rpow_pos_of_pos hx _).ne'
+  · rw [← Real.rpow_neg_one x, ← Real.rpow_sub hx]
+    congr 1
+    ring
 
 /-! ### The summatory profile and its Gamma models -/
 
@@ -289,58 +275,12 @@ private lemma powerProfile_locallyIntegrable {p : ℝ} (hp : 0 < p) :
     rwa [integrableOn_Icc_iff_integrableOn_Ioc]
   exact hCC.mono_set fun t ht => ⟨hK ht, (hB ht).trans (le_max_right _ _)⟩
 
-private lemma analyticOnNhd_powerLaplace {p : ℝ} (hp : 0 < p) :
-    AnalyticOnNhd ℂ (laplace (powerProfile p)) {z : ℂ | 0 < z.re} := by
-  intro z hz
-  let b := z.re / 2
-  have hb : 0 < b := half_pos hz
-  have hO : powerProfile p =O[atTop] (fun t : ℝ => Real.exp (b * t)) := by
-    simpa only [isBigO_iff, powerProfile, Complex.norm_real] using
-      (isLittleO_rpow_exp_pos_mul_atTop (p - 1) hb).isBigO
-  have hOp : IsOpen {s : ℂ | b < s.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hm : z ∈ {s : ℂ | b < s.re} := by
-    change z.re / 2 < z.re
-    exact half_lt_self hz
-  exact ((differentiableOn_laplace_of_isBigO_exp _ b (powerProfile_locallyIntegrable hp)
-    hO).analyticOnNhd
-    hOp) z hm
-
 private lemma gamma_laplace {p : ℝ} (hp : 0 < p) {z : ℂ} (hz : 0 < z.re) :
     laplace (powerProfile p) z = Complex.Gamma p * z ^ (-(p : ℂ)) := by
-  have hreal (r : ℝ) (hr : 0 < r) :
-      laplace (powerProfile p) r = Complex.Gamma p * (r : ℂ) ^ (-(p : ℂ)) := by
-    rw [laplace]
-    have he := Complex.integral_cpow_mul_exp_neg_mul_Ioi (a := (p : ℂ)) hp hr
-    rw [Complex.cpow_neg, ← Complex.inv_cpow_ofReal_nonneg hr.le, ← one_div, mul_comm]
-    refine Eq.trans (setIntegral_congr_fun measurableSet_Ioi (g := fun t : ℝ =>
-      (t : ℂ) ^ ((p : ℂ) - 1) * Complex.exp (-((r : ℂ) * t))) (fun t ht => ?_)) he
-    rw [powerProfile, Complex.ofReal_cpow (le_of_lt ht), Complex.ofReal_sub, Complex.ofReal_one,
-      smul_eq_mul, neg_mul, mul_comm]
-  have hdiff : AnalyticOnNhd ℂ (fun z : ℂ => Complex.Gamma p * z ^ (-(p : ℂ)))
-      {z : ℂ | 0 < z.re} := by
-    apply DifferentiableOn.analyticOnNhd _ (isOpen_lt continuous_const Complex.continuous_re)
-    intro w hw
-    have hs : w ∈ Complex.slitPlane := Complex.mem_slitPlane_iff.mpr (Or.inl hw)
-    apply DifferentiableAt.differentiableWithinAt
-    fun_prop (disch := assumption)
-  have hfreq : ∃ᶠ z in 𝓝[≠] (1 : ℂ),
-      laplace (powerProfile p) z = Complex.Gamma p * z ^ (-(p : ℂ)) := by
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[>] 1) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_iff.mpr
-      constructor
-      · have h := (Complex.continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := Ioi (1 : ℝ)))
-        simpa using h
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        change (x : ℂ) ≠ 1
-        exact_mod_cast ne_of_gt (show 1 < x from hx)
-    apply ht.frequently
-    apply Filter.Eventually.frequently
-    filter_upwards [self_mem_nhdsWithin] with x hx
-    exact hreal x (zero_lt_one.trans hx)
-  have h1 : (1 : ℂ) ∈ {s : ℂ | 0 < s.re} := by simp
-  exact (analyticOnNhd_powerLaplace hp).eqOn_of_preconnected_of_frequently_eq hdiff
-    (convex_halfSpace_re_gt 0).isPreconnected h1 hfreq hz
+  rw [laplace, mul_comm, ← Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos (a := (p : ℂ)) hp hz]
+  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+  rw [powerProfile, Complex.ofReal_cpow (le_of_lt ht), Complex.ofReal_sub, Complex.ofReal_one,
+    smul_eq_mul, neg_mul, mul_comm]
 
 private noncomputable def modelProfile (G : ℂ → ℂ) (β : ℝ) : ℝ → ℂ :=
   ∑ j ∈ Finset.range ⌈β⌉₊, fun t =>
@@ -384,18 +324,8 @@ private noncomputable def shiftedNumerator (H : ℂ → ℂ) (z : ℂ) := H (1 +
 
 private lemma norm_sum_terms {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (r : ℝ) :
     (∑' k, ‖LSeries.term (fun n => (a n : ℂ)) r k‖) = ‖LSeries (fun n => (a n : ℂ)) r‖ := by
-  rw [real_series_value, Complex.norm_real, Real.norm_of_nonneg]
-  · apply tsum_congr
-    intro k
-    rcases eq_or_ne k 0 with rfl | hk
-    · simp
-    · simp only [LSeries.term_of_ne_zero hk, norm_div, Complex.norm_real,
-        Real.norm_of_nonneg (ha k), Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hk),
-        Complex.ofReal_re, ite_eq_right hk]
-  · apply tsum_nonneg
-    intro n
-    have := ha n
-    split_ifs <;> positivity
+  rw [← ofReal_tsum_norm_term ha, Complex.norm_real,
+    Real.norm_of_nonneg (tsum_nonneg fun _ => norm_nonneg _)]
 
 /-- **Partial sums in logarithmic time.** For scale $r$ and coefficients $a_k$, the value at
 time $t$ is the sum of $a_k$ over positive integers $k\le\exp(t/r)$. -/
@@ -419,21 +349,10 @@ private lemma summatory_eq_real {ρ : ℝ} (a : ℕ → ℝ) (t : ℝ) :
 
 private lemma summatory_locallyIntegrable {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
     LocallyIntegrableOn (summatoryProfile ρ a) (Ici 0) := by
-  rw [locallyIntegrableOn_iff isClosed_Ici.isLocallyClosed]
-  intro S hS hc
-  obtain ⟨B, hB⟩ := hc.bddAbove
-  have hmeas : Measurable (realProfile ρ a) :=
-    (Real.measurable_exp.comp measurable_neg).mul (Raikov.logSum_mono hρ ha).measurable
-  have hC : IntegrableOn (fun _ : ℝ => Raikov.logSum ρ a B) S :=
-    integrableOn_const hc.measure_lt_top.ne
-  apply hC.mono' (by simpa only [funext (summatory_eq_real (ρ := ρ) a), Function.comp_def] using
-    (Complex.continuous_ofReal.measurable.comp hmeas).aestronglyMeasurable)
-  filter_upwards [ae_restrict_mem (μ := volume) hc.measurableSet] with t ht
-  rw [summatory_eq_real, Complex.norm_real, Real.norm_of_nonneg (by
-    exact mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun i _ => ha i) :
-      0 ≤ realProfile ρ a t)]
-  exact (mul_le_of_le_one_left (Finset.sum_nonneg fun i _ => ha i) (Real.exp_le_one_iff.mpr
-    (neg_nonpos.mpr (hS ht)))).trans (Raikov.logSum_mono hρ ha (hB ht))
+  have h := ((Raikov.logSum_mono hρ ha).locallyIntegrable (μ := volume)).locallyIntegrableOn (Ici 0)
+  refine (h.smul_continuousOn isClosed_Ici.isLocallyClosed
+    (g := fun t : ℝ => Complex.exp (-(t : ℂ))) (by fun_prop)).congr (ae_of_all _ fun t => ?_)
+  simp [summatoryProfile, Raikov.logSum, mul_comm]
 
 private lemma profile_polynomial_growth {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
     {β : ℝ} {H : ℂ → ℂ}
@@ -761,6 +680,18 @@ private lemma rpow_ratio_bound {s t : ℝ} (hs : 1 ≤ s) (ht : 1 ≤ t) (p : �
       ((hdiv (v := t) hs).trans_eq (by rw [abs_sub_comm]))
       (neg_nonneg.mpr h)
 
+/-- Translating the argument by a fixed `s` does not change a power to leading order:
+`((u + s) / u) ^ p → 1` as `u → ∞`, for all real `s` and `p`. -/
+private lemma shift_ratio_tendsto (s p : ℝ) :
+    Tendsto (fun u : ℝ => ((u + s) / u) ^ p) atTop (𝓝 1) := by
+  have h : Tendsto (fun u : ℝ => 1 + s * u⁻¹) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (tendsto_inv_atTop_zero.const_mul s)
+  have h' := (Real.continuousAt_rpow_const 1 p (Or.inl one_ne_zero)).tendsto.comp h
+  rw [Real.one_rpow] at h'
+  refine h'.congr' ?_
+  filter_upwards [eventually_ne_atTop 0] with u hu
+  simp only [Function.comp_apply, add_div, div_self hu, div_eq_mul_inv s]
+
 private lemma truncated_power_window (p : ℝ) (K : ℝ → ℂ) (hm : Measurable K)
     (hi : Integrable (fun y : ℝ => (1 + |y|) ^ |p| * ‖K y‖)) :
     Tendsto (fun u : ℝ => ∫ y : ℝ, if 1 ≤ u - y then (((u - y) ^ p / u ^ p : ℝ) : ℂ) * K y else 0)
@@ -782,18 +713,8 @@ private lemma truncated_power_window (p : ℝ) (K : ℝ → ℂ) (hm : Measurabl
       positivity
   · exact hi
   · refine ae_of_all _ fun y => ?_
-    have h₁ : Tendsto (fun u : ℝ => (u - y) / u) atTop (𝓝 1) := by
-      have h₂ : Tendsto (fun u : ℝ => y * u⁻¹) atTop (𝓝 (y * 0)) :=
-        tendsto_const_nhds.mul tendsto_inv_atTop_zero
-      have h₃ := tendsto_const_nhds (x := (1 : ℝ)) |>.sub h₂
-      simp only [mul_zero, sub_zero] at h₃
-      refine h₃.congr' ?_
-      filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
-      rw [sub_div, div_self hu.ne', div_eq_mul_inv]
     have h₂ : Tendsto (fun u : ℝ => ((u - y) / u) ^ p) atTop (𝓝 1) := by
-      have h := (Real.hasDerivAt_rpow_const (x := (1 : ℝ)) (p := p)
-        (Or.inl one_ne_zero)).continuousAt.tendsto.comp h₁
-      simpa only [Function.comp_def, Real.one_rpow] using h
+      simpa only [sub_eq_add_neg] using shift_ratio_tendsto (-y) p
     have h₃ := ((Complex.continuous_ofReal.tendsto 1).comp h₂).mul_const (K y)
     rw [Complex.ofReal_one, one_mul] at h₃
     refine h₃.congr' ?_
@@ -815,12 +736,10 @@ private lemma window_moment (K : SchwartzMap ℝ ℂ) (p : ℝ) :
     simpa only [Real.rpow_natCast] using Real.rpow_le_rpow_of_exponent_le
       (show 1 ≤ 1 + |y| by linarith [abs_nonneg y]) (Nat.le_ceil p)
   have h₂ : (1 + |y|) ^ n ≤ (2 : ℝ) ^ n * (1 + |y| ^ n) := by
-    rcases le_total |y| 1 with hy | hy
-    · calc _ ≤ (2 : ℝ) ^ n := by gcongr; linarith
-           _ ≤ _ := by nlinarith [mul_nonneg (show 0 ≤ (2 : ℝ) ^ n by positivity)
-                                     (pow_nonneg (abs_nonneg y) n)]
-    · calc _ ≤ (2 * |y|) ^ n := by gcongr; linarith
-           _ ≤ _ := by rw [mul_pow]; gcongr; linarith
+    refine (add_pow_le zero_le_one (abs_nonneg y) n).trans ?_
+    rw [one_pow]
+    gcongr
+    exacts [one_le_two, n.sub_le 1]
   rw [Real.norm_of_nonneg (by positivity : 0 ≤ (1 + |y|) ^ p * ‖K y‖)]
   change _ ≤ 2 ^ n * (‖K y‖ + ‖y‖ ^ n * ‖K y‖)
   rw [Real.norm_eq_abs]
@@ -1219,12 +1138,17 @@ private lemma window_sandwich {g W : ℝ → ℝ} {p c : ℝ}
   let V (y : ℝ) := y ^ 2 * W y
   let E := Real.exp (2 * d)
   have hV (y : ℝ) : 0 ≤ V y := mul_nonneg (sq_nonneg _) (hW y)
-  have hJ (y : ℝ) : W y - h * V y ≤ W y := sub_le_self _ (mul_nonneg (sq_nonneg _) (hV _))
-  have hneg {y : ℝ} (hy : ¬ |d * y| ≤ 1) : W y - h * V y ≤ 0 := by
-    have hs : 1 ≤ (d * y) ^ 2 := by nlinarith [sq_abs (d * y), lt_of_not_ge hy]
-    have := mul_le_mul_of_nonneg_right hs (hW y)
-    dsimp only [h, V]
-    nlinarith only [this]
+  have hkey {y A B : ℝ} (hA₀ : 0 ≤ A) (hB₀ : 0 ≤ B) (hAB : |d * y| ≤ 1 → A ≤ E * B) :
+      (W y - h * V y) * A ≤ W y * (E * B) := by
+    by_cases hy : |d * y| ≤ 1
+    · exact (mul_le_mul_of_nonneg_right (sub_le_self _ (mul_nonneg (sq_nonneg _) (hV y))) hA₀).trans
+        (mul_le_mul_of_nonneg_left (hAB hy) (hW y))
+    · have hs : 1 ≤ (d * y) ^ 2 := by nlinarith [sq_abs (d * y), lt_of_not_ge hy]
+      have hneg : W y - h * V y ≤ 0 := by
+        dsimp only [h, V]
+        nlinarith only [mul_le_mul_of_nonneg_right hs (hW y)]
+      exact (mul_nonpos_of_nonpos_of_nonneg hneg hA₀).trans
+        (mul_nonneg (hW y) (mul_nonneg (Real.exp_pos _).le hB₀))
   have hloc {s t : ℝ} (hst : s ≤ t) (ht : t - s ≤ 2 * d) : g s ≤ E * g t := by
     have e := mul_le_mul_of_nonneg_left (hm hst) (Real.exp_pos (-s)).le
     simp only [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul] at e
@@ -1239,14 +1163,9 @@ private lemma window_sandwich {g W : ℝ → ℝ} {p c : ℝ}
   · have hu := integral_mono ((hA.1.sub (hB.1.const_mul h)).mul_const (g u))
       ((hAi (u + d)).const_mul E)
       (fun y => show (W y - h * V y) * g u ≤ E * (g (u + d - h * y) * W y) from by
-        by_cases hy : |d * y| ≤ 1
-        · obtain ⟨h1, h2⟩ := hbounds hy
-          calc _ ≤ W y * g u := mul_le_mul_of_nonneg_right (hJ _) (hg _)
-               _ ≤ W y * (E * g (u + d - h * y)) := mul_le_mul_of_nonneg_left (hloc (by linarith)
-                 (by linarith)) (hW y)
-               _ = _ := by ring
-        · exact (mul_nonpos_of_nonpos_of_nonneg (hneg hy) (hg _)).trans
-            (mul_nonneg (Real.exp_pos _).le (mul_nonneg (hg _) (hW _))))
+        refine (hkey (hg u) (hg (u + d - h * y)) fun hy => ?_).trans_eq (by ring)
+        obtain ⟨h1, h2⟩ := hbounds hy
+        exact hloc (by linarith) (by linarith))
     simpa only [integral_mul_const, integral_const_mul, Pi.sub_apply, sample, E, h, V] using hu
   · have hl := integral_mono ((hAi (u - d)).sub ((hBi (u - d)).const_mul h))
       (hA.1.const_mul (E * g u))
@@ -1254,14 +1173,9 @@ private lemma window_sandwich {g W : ℝ → ℝ} {p c : ℝ}
         W y from by
         rw [show g (u - d - h * y) * W y - h * (g (u - d - h * y) * V y) = (W y - h * V y) *
           g (u - d - h * y) by ring]
-        by_cases hy : |d * y| ≤ 1
-        · obtain ⟨h1, h2⟩ := hbounds hy
-          calc _ ≤ W y * g (u - d - h * y) := mul_le_mul_of_nonneg_right (hJ _) (hg _)
-               _ ≤ W y * (E * g u) := mul_le_mul_of_nonneg_left (hloc (by linarith) (by linarith))
-                 (hW y)
-               _ = _ := mul_comm _ _
-        · exact (mul_nonpos_of_nonpos_of_nonneg (hneg hy) (hg _)).trans
-            (mul_nonneg (mul_nonneg (Real.exp_pos _).le (hg _)) (hW _)))
+        refine (hkey (hg (u - d - h * y)) (hg u) fun hy => ?_).trans_eq (mul_comm _ _)
+        obtain ⟨h1, h2⟩ := hbounds hy
+        exact hloc (by linarith) (by linarith))
     simp only [Pi.sub_apply] at hl
     rw [integral_sub (hAi _) ((hBi _).const_mul h), integral_const_mul, integral_const_mul] at hl
     exact hl
@@ -1269,18 +1183,14 @@ private lemma window_sandwich {g W : ℝ → ℝ} {p c : ℝ}
 private lemma shift_normalized_limit {f : ℝ → ℝ} {p c : ℝ} (s : ℝ)
     (hf : Tendsto (fun u : ℝ => f u / u ^ p) atTop (𝓝 c)) :
     Tendsto (fun u : ℝ => f (u + s) / u ^ p) atTop (𝓝 c) := by
-  have ha : Tendsto (fun u : ℝ => 1 + s * u⁻¹) atTop (𝓝 1) := by
-    simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (tendsto_inv_atTop_zero.const_mul s)
-  have hb := ((Real.hasDerivAt_rpow_const (x := (1 : ℝ)) (p := p)
-    (Or.inl one_ne_zero)).continuousAt.tendsto.comp ha)
-  have h := (hf.comp (tendsto_atTop_add_const_right atTop s tendsto_id)).mul hb
-  simp only [Real.one_rpow, mul_one] at h
+  have h := (hf.comp (tendsto_atTop_add_const_right atTop s tendsto_id)).mul
+    (shift_ratio_tendsto s p)
+  rw [mul_one] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (max 0 (-s))] with u hu
   have h0 : 0 < u := (le_max_left _ _).trans_lt hu
   have hs : 0 < u + s := by linarith [le_max_right (0 : ℝ) (-s)]
-  have he : 1 + s * u⁻¹ = (u + s) / u := by rw [add_div, div_self h0.ne', div_eq_mul_inv]
-  simp only [Function.comp_apply, id_eq, he, Real.div_rpow hs.le h0.le]
+  simp only [Function.comp_apply, id_eq, Real.div_rpow hs.le h0.le]
   field_simp [(Real.rpow_pos_of_pos hs p).ne', (Real.rpow_pos_of_pos h0 p).ne']
 
 private lemma unsmooth_windows {g W : ℝ → ℝ} {p c : ℝ}
