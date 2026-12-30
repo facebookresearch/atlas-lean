@@ -10,16 +10,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGridMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
+import Mathlib.Data.Finset.Fin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
@@ -28,13 +23,17 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # DOMINATING SET on planar graphs of maximum degree three belongs to NP
 
-The proof of `dominatingSetPlanarMaxDegreeThree_mem_NP` combines a sparse domination
-certificate with three ranks for each endpoint of an input edge. For any edge, each
-other vertex must outrank both endpoints in at least one coordinate. We derive these
-ranks from a planar drawing by removing boundary vertices, and recover a drawing by
-projecting triples of powers of three. The verifier checks the rank inequalities and
-rules out four distinct neighbors. Isolated vertices require no certificate entries,
-so the combined length is quadratic in the input length even for binary vertex counts.
+Suppose a well-formed DOMINATING SET instance $(n,E,K)$ has $0 < K \le n$ and its graph
+is planar with every degree at most three. Given a dominating set of size at most $K$,
+`complete` lists the vertices outside that set and assigns three ranks to each input edge
+endpoint. The resulting pair of lists has encoded length at most $36(N+1)^2$, where $N$
+is the length of the canonical instance encoding. Isolated vertices need no entries.
+
+For each omitted vertex the verifier searches the rank table for a neighbor outside the
+omission list. It rules out four distinct neighbors and checks that for each edge, every
+other ranked vertex outranks both endpoints in some coordinate. We derive the ranks by
+removing boundary vertices from a planar drawing and recover a drawing by projecting
+triples of powers of three.
 
 Source: membership in NP is derived here for the problem defined in
 `CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs`
@@ -707,29 +706,29 @@ private theorem compactRanks [Fintype V] [Nonempty V] (hp : G.IsPlanar) (hf : Fe
   · exact .inr (.inl ⟨mono g w.1, mono g w.2⟩)
   · exact .inr (.inr ⟨mono k w.1, mono k w.2⟩)
 
-open DominatingSetGirthNineHX85K14Free
-  (Bits Edges Link Test Reads readsId readsConst testSimple Covers testCovers covers_sound
-    covers_complete covers_length)
-open DominatingSetPartialGrid (active active_card ends)
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Row := ℕ × Rank
+private abbrev Inst := DominatingSetInstance
+private abbrev Cert := List ℕ × List Row
 
-private def Chart (es : Edges) (l : List Row) : Prop :=
+private def labels (es : List (ℕ × ℕ)) : SimpleGraph ℕ :=
+  SimpleGraph.fromRel fun a b => (a, b) ∈ es
+
+private def Chart (es : List (ℕ × ℕ)) (l : List Row) : Prop :=
   (∀ e ∈ es, (∃ a ∈ l, a.1 = e.1) ∧ ∃ b ∈ l, b.1 = e.2) ∧
-  (∀ a ∈ l, ∀ b ∈ l, ∀ z ∈ l, (a.1 = b.1 ∨ Link es a.1 b.1) →
+  (∀ a ∈ l, ∀ b ∈ l, ∀ z ∈ l, (a.1 = b.1 ∨ (labels es).Adj a.1 b.1) →
     z.1 ≠ a.1 → z.1 ≠ b.1 → Beats z.2 a.2 b.2) ∧
   ∀ v ∈ l, ∀ a ∈ l, ∀ b ∈ l, ∀ c ∈ l, ∀ d ∈ l,
-    Link es v.1 a.1 → Link es v.1 b.1 → Link es v.1 c.1 → Link es v.1 d.1 →
+    (labels es).Adj v.1 a.1 → (labels es).Adj v.1 b.1 →
+    (labels es).Adj v.1 c.1 → (labels es).Adj v.1 d.1 →
       a.1 = b.1 ∨ a.1 = c.1 ∨ a.1 = d.1 ∨ b.1 = c.1 ∨ b.1 = d.1 ∨ c.1 = d.1
 
-private abbrev Inst := DominatingSetInstance
-
 private theorem adj {i : Inst} {a b : Fin i.1} :
-    (Graph i).Adj a b ↔ Link i.2.1 a.val b.val := by
-  change (a ≠ b ∧ _) ↔ _
-  simp only [DominatingSetGirthNineHX85K14Free.Link, Ne, Fin.val_inj]
+    (Graph i).Adj a b ↔ (labels i.2.1).Adj a.val b.val := by
+  simp only [Graph, Cslib.Complexity.Karp.edgeGraph, labels, SimpleGraph.fromRel_adj, Ne,
+    Fin.val_inj]
 
 private theorem chart_sound {i : Inst} {l : List Row} (h : Chart i.2.1 l) :
     (Graph i).IsPlanar ∧ Few (Graph i) := by
@@ -770,10 +769,29 @@ private theorem chart_sound {i : Inst} {l : List Row} (h : Chart i.2.1 l) :
       _ (hr c (endsIn hc).2) _ (hr d (endsIn hd).2) (adj.mp ha) (adj.mp hb) (adj.mp hc) (adj.mp hd)
     simpa only [Fin.val_inj] using dup
 
-open Cslib.Complexity.FramedCNF in
-private theorem chart_complete {i : Inst} {x : Bits} (hx : bitDecode x = some i)
-    (hw : WellFormed i) :
-    ∃ l, Chart i.2.1 l ∧ (bitEncode l).length ≤ 28 * (x.length + 1)^2 := by
+/-! ## Checking domination using the complement of the proposed set -/
+
+private def Accept (i : Inst) (c : Cert) : Prop :=
+  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ Chart i.2.1 c.2 ∧
+    c.1.Nodup ∧ i.1 ≤ i.2.2 + c.1.length ∧
+    ∀ a ∈ c.1, a < i.1 ∧ ∃ b ∈ c.2, b.1 < i.1 ∧ b.1 ∉ c.1 ∧ (labels i.2.1).Adj b.1 a
+
+private theorem sound {i : Inst} {c : Cert} (h : Accept i c) :
+    WellFormed i ∧ DominatingSetFeasible i := by
+  obtain ⟨simple, pos, bound, chart, nd, size, cover⟩ := h
+  obtain ⟨hp, hf⟩ := chart_sound (i := i) chart
+  let t := c.1.toFinset.attachFin fun a ha => (cover a (List.mem_toFinset.mp ha)).1
+  have mem (v : Fin i.1) : v ∈ t ↔ v.val ∈ c.1 := by simp [t]
+  refine ⟨⟨simple, pos, bound, hp, few_iff.mp hf⟩, tᶜ, ?_, fun v => ?_⟩
+  · rw [Finset.card_compl, Fintype.card_fin, Finset.card_attachFin, List.toFinset_card_of_nodup nd]
+    omega
+  by_cases hv : v ∈ t
+  · obtain ⟨b, _, hb, hout, e⟩ := (cover _ ((mem v).mp hv)).2
+    exact .inr ⟨⟨b.1, hb⟩, Finset.mem_compl.mpr (mt (mem _).mp hout), adj.mpr e⟩
+  exact .inl (Finset.mem_compl.mpr hv)
+
+private theorem complete {i : Inst} (hw : WellFormed i) (hs : DominatingSetFeasible i) :
+    ∃ c, Accept i c ∧ (bitEncode c).length ≤ 36 * ((bitEncode i).length + 1)^2 := by
   classical
   have hn : 0 < i.1 := hw.2.1.trans_le hw.2.2.1
   let instVertices : Nonempty (Fin i.1) := ⟨⟨0, hn⟩⟩
@@ -781,123 +799,74 @@ private theorem chart_complete {i : Inst} {x : Bits} (hx : bitDecode x = some i)
   obtain ⟨r, good, bounds⟩ := compactRanks hw.2.2.2.1 few
   simp only [Fintype.card_fin] at bounds
   let row (a : Fin i.1) : Row := (a.val, r a)
-  let l := (active i).toList.map row
-  have mem {a : Row} (ha : a ∈ l) : ∃ v, a = row v := by
-    obtain ⟨v, _, rfl⟩ := List.mem_map.mp ha
-    exact ⟨v, rfl⟩
-  have listed {a : Fin i.1} (ha : a ∈ active i) : row a ∈ l :=
-    List.mem_map.mpr ⟨a, Finset.mem_toList.mpr ha, rfl⟩
-  refine ⟨l, ⟨?_, ?_, ?_⟩, ?_⟩
+  let ends : List (Fin i.1) := i.2.1.attach.flatMap fun e =>
+    [⟨e.val.1, (hw.1.2 _ e.property).1⟩, ⟨e.val.2, (hw.1.2 _ e.property).2.1⟩]
+  let l := ends.map row
+  have listed {u v : Fin i.1} (he : (u.val, v.val) ∈ i.2.1) : row u ∈ l ∧ row v ∈ l := by
+    constructor <;> apply List.mem_map_of_mem <;>
+      exact List.mem_flatMap.mpr ⟨⟨_, he⟩, List.mem_attach _ _, by simp⟩
+  obtain ⟨S, hk, dom⟩ := hs
+  let omitted := Sᶜ.toList.map Fin.val
+  have nd : omitted.Nodup := (Finset.nodup_toList _).map Fin.val_injective
+  -- The same edge puts the omitted vertex and a neighbor in the rank table.
+  have cover (a) (ha : a ∈ omitted) : a ∈ l.map Prod.fst ∧ a < i.1 ∧
+      ∃ b ∈ l, b.1 < i.1 ∧ b.1 ∉ omitted ∧ (labels i.2.1).Adj b.1 a := by
+    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp ha
+    obtain ⟨u, hu, e⟩ := (dom v).resolve_left (Finset.mem_compl.mp (Finset.mem_toList.mp hv))
+    have both : row u ∈ l ∧ row v ∈ l := (adj.mp e).2.elim listed fun m => (listed m).symm
+    exact ⟨List.mem_map.mpr ⟨_, both.2, rfl⟩, v.isLt, _, both.1, u.isLt,
+      by simp [omitted, row, Fin.val_inj, hu], adj.mp e⟩
+  refine ⟨(omitted, l), ⟨hw.1, hw.2.1, hw.2.2.1, ⟨?_, ?_, ?_⟩, nd, ?_,
+    fun a ha => (cover a ha).2⟩, ?_⟩
   · rintro ⟨u, v⟩ he
     obtain ⟨hu, hv, -⟩ := hw.1.2 _ he
-    obtain ⟨a, b⟩ := ends (i := i) (u := ⟨u, hu⟩) (v := ⟨v, hv⟩) he
-    exact ⟨⟨_, listed a, rfl⟩, ⟨_, listed b, rfl⟩⟩
-  · intro a ha b hb z hz
-    obtain ⟨u, rfl⟩ := mem ha
-    obtain ⟨v, rfl⟩ := mem hb
-    obtain ⟨w, rfl⟩ := mem hz
-    intro e wu wv
-    exact good u (Finset.mem_univ _) v (Finset.mem_univ _) (e.imp Fin.ext adj.mpr)
-      w (Finset.mem_univ _) (mt (congrArg Fin.val) wu) (mt (congrArg Fin.val) wv)
-  · intro v hv a ha b hb c hc d hd
-    obtain ⟨v, rfl⟩ := mem hv
-    obtain ⟨a, rfl⟩ := mem ha
-    obtain ⟨b, rfl⟩ := mem hb
-    obtain ⟨c, rfl⟩ := mem hc
-    obtain ⟨d, rfl⟩ := mem hd
-    intro va vb vc vd
-    simpa only [row, Fin.val_inj] using few v a b c d (adj.mpr va) (adj.mpr vb)
-      (adj.mpr vc) (adj.mpr vd)
-  · have size : i.1.size ≤ x.length := by
-      obtain ⟨p, q, eq, hp, -⟩ := decoded_pair_parts hx
-      have norm := length_normalizeNat_le p
-      rw [normalizeNat_eq_encode_decode, Option.some.inj hp,
-        BinaryNatEncoding.length_encodeNat] at norm
-      rw [eq, List.length_append, length_delimit]
+    obtain ⟨a, b⟩ := listed (u := ⟨u, hu⟩) (v := ⟨v, hv⟩) he
+    exact ⟨⟨_, a, rfl⟩, ⟨_, b, rfl⟩⟩
+  · simp only [l, List.forall_mem_map, row, Ne, Fin.val_inj, ← adj]
+    exact fun u _ v _ w _ e => good u (Finset.mem_univ _) v (Finset.mem_univ _) e w
+      (Finset.mem_univ _)
+  · simp only [l, List.forall_mem_map, row, Fin.val_inj, ← adj]
+    exact fun v _ a _ b _ c _ d _ => few v a b c d
+  · simp only [omitted, List.length_map, Finset.length_toList, Finset.card_compl, Fintype.card_fin]
+    omega
+  · let N := (bitEncode i).length
+    have size {v : ℕ} (h : v ≤ i.1) : (bitEncode v).length ≤ N :=
+      (PolyRaw.length_encode_nat_mono h).trans (PolyRaw.length_encode_fst_le i)
+    have len : l.length ≤ 2 * N := by
+      have le := (PolyRaw.length_le_encode_list i.2.1).trans
+        ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+      simpa [l, ends, List.length_flatMap, mul_comm] using Nat.mul_le_mul_left 2 le
+    have sub : omitted ⊆ l.map Prod.fst := fun _ ha => (cover _ ha).1
+    have small : omitted.length ≤ 2 * N := (nd.length_le_of_subset sub).trans (by simpa using len)
+    have so := (PolyRaw.length_encode_list_le omitted N fun a ha => size (cover a ha).2.1.le).trans
+      (Nat.mul_le_mul_right _ small)
+    have rowSize (z) (hz : z ∈ l) : (bitEncode z).length ≤ 7 * N + 3 := by
+      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hz
+      have := size a.isLt.le
+      have := size (bounds a).1
+      have := size (bounds a).2.1
+      have := size (bounds a).2.2
+      simp only [row, PolyRaw.length_encode_prod]
       omega
-    have len : l.length ≤ 2 * x.length := by
-      simp only [l, List.length_map, Finset.length_toList]
-      exact (active_card i).trans (Nat.mul_le_mul_left 2 (decoded_middle_list_length_le hx))
-    have total : (bitEncode l).length ≤ l.length * (14 * x.length + 7) := by
-      change ((l.map bitEncode |>.map delimit).flatten).length ≤ _
-      rw [List.length_flatten]
-      apply le_trans (List.sum_le_length_nsmul _ (14 * x.length + 7) ?_)
-      · simp [smul_eq_mul]
-      · intro m hm
-        obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hm
-        obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hy
-        obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hb
-        obtain ⟨a, rfl⟩ := mem hz
-        have ua := (Nat.size_le_size a.isLt.le).trans size
-        have ra := (Nat.size_le_size (bounds a).1).trans size
-        have rb := (Nat.size_le_size (bounds a).2.1).trans size
-        have rc := (Nat.size_le_size (bounds a).2.2).trans size
-        change (delimit (bitEncode (a.val, (r a).1, (r a).2.1, (r a).2.2))).length ≤ _
-        simp only [length_delimit, PolyTime.len_pair, BinaryNatEncoding.length_bitEncode]
-        omega
-    exact total.trans ((Nat.mul_le_mul_right _ len).trans (by nlinarith))
+    have sl := (PolyRaw.length_encode_list_le l _ rowSize).trans (Nat.mul_le_mul_right _ len)
+    rw [PolyRaw.length_encode_prod]
+    change 2 * (bitEncode omitted).length + 1 + (bitEncode l).length ≤ 36 * (N + 1)^2
+    nlinarith only [so, sl]
 
-/-! ## Checking the certificate on decoded data -/
+attribute [local fun_prop] PolyRaw.le
 
-variable {X : Type} [BitstringEncoding X]
-
-private theorem testGuard {P Q : X → Prop} (hp : Test P) (hq : Test Q) :
-    Test (fun x => P x → Q x) := by
-  simpa only [imp_iff_not_or] using hp.neg.either hq
-
-private theorem testRanks {es : X → Edges} {a b z : X → Row}
-    (he : Reads es) (ha : Reads a) (hb : Reads b) (hz : Reads z) :
-    Test (fun x => ((a x).1 = (b x).1 ∨ Link (es x) (a x).1 (b x).1) →
-      (z x).1 ≠ (a x).1 → (z x).1 ≠ (b x).1 → Beats (z x).2 (a x).2 (b x).2) := by
-  refine testGuard ((ha.fst.eq hb.fst).either (he.link ha.fst hb.fst)) ?_
-  refine testGuard (hz.fst.eq ha.fst).neg (testGuard (hz.fst.eq hb.fst).neg ?_)
-  exact ((ha.snd.fst.lt hz.snd.fst).both (hb.snd.fst.lt hz.snd.fst)).either
-    (((ha.snd.snd.fst.lt hz.snd.snd.fst).both (hb.snd.snd.fst.lt hz.snd.snd.fst)).either
-      ((ha.snd.snd.snd.lt hz.snd.snd.snd).both (hb.snd.snd.snd.lt hz.snd.snd.snd)))
-
-private theorem testNeighbors {es : X → Edges} {v a b c d : X → ℕ}
-    (he : Reads es) (hv : Reads v) (ha : Reads a) (hb : Reads b) (hc : Reads c) (hd : Reads d) :
-    Test (fun x => Link (es x) (v x) (a x) → Link (es x) (v x) (b x) →
-      Link (es x) (v x) (c x) → Link (es x) (v x) (d x) →
-      a x = b x ∨ a x = c x ∨ a x = d x ∨ b x = c x ∨ b x = d x ∨ c x = d x) := by
-  refine testGuard (he.link hv ha) (testGuard (he.link hv hb) ?_)
-  refine testGuard (he.link hv hc) (testGuard (he.link hv hd) ?_)
-  exact (ha.eq hb).either ((ha.eq hc).either ((ha.eq hd).either
-    ((hb.eq hc).either ((hb.eq hd).either (hc.eq hd)))))
-
-private theorem testChart {es : X → Edges} {l : X → List Row} (he : Reads es) (hl : Reads l) :
-    Test (fun x => Chart (es x) (l x)) := by
-  unfold Chart
-  refine Test.both (he.allEntries (Test.both ?_ ?_)) (Test.both ?_ ?_)
-  · have r := readsId (X := (X × (ℕ × ℕ)) × Row)
-    exact hl.weaken.someEntry (r.snd.fst.eq r.fst.snd.fst)
-  · have r := readsId (X := (X × (ℕ × ℕ)) × Row)
-    exact hl.weaken.someEntry (r.snd.fst.eq r.fst.snd.snd)
-  · refine hl.allEntries (hl.weaken.allEntries (hl.weaken.weaken.allEntries ?_))
-    have r := readsId (X := ((X × Row) × Row) × Row)
-    exact testRanks he.weaken.weaken.weaken r.fst.fst.snd r.fst.snd r.snd
-  · refine hl.allEntries (hl.weaken.allEntries (hl.weaken.weaken.allEntries ?_))
-    refine hl.weaken.weaken.weaken.allEntries (hl.weaken.weaken.weaken.weaken.allEntries ?_)
-    have r := readsId (X := ((((X × Row) × Row) × Row) × Row) × Row)
-    exact testNeighbors he.weaken.weaken.weaken.weaken.weaken
-      r.fst.fst.fst.fst.snd.fst r.fst.fst.fst.snd.fst r.fst.fst.snd.fst r.fst.snd.fst r.snd.fst
-
-private abbrev Cert := Edges × List Row
-
-private def Accept (i : Inst) (c : Cert) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ ¬ i.1 < i.2.2 ∧ Chart i.2.1 c.2 ∧ Covers i c.1
-
-private theorem testAccept : Test (fun p : Inst × Cert => Accept p.1 p.2) := by
-  have input := readsId (X := Inst × Cert)
-  have i := input.fst
-  have k := i.snd.snd
-  refine (testSimple i.fst i.snd.fst).both (Test.both ((readsConst 0).lt k) ?_)
-  refine (i.fst.lt k).neg.both ((testChart i.snd.fst input.snd.snd).both ?_)
-  obtain ⟨project, hp, hproj⟩ := i.pair input.snd.fst
-  obtain ⟨check, ht, hcheck⟩ := testCovers
-  exact ⟨_, hp.comp ht, fun s p h => hcheck _ _ (hproj s p h)⟩
-
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open Classical in
+private theorem polyAccept : PolyRaw fun z : Inst × Cert => decide (Accept z.1 z.2) := by
+  have all {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] [Decidable (∀ a ∈ l, p a)] :
+      decide (∀ a ∈ l, p a) = l.all (fun a => decide (p a)) := by rw [Bool.eq_iff_iff]; simp
+  have any {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] [Decidable (∃ a ∈ l, p a)] :
+      decide (∃ a ∈ l, p a) = l.any (fun a => decide (p a)) := by rw [Bool.eq_iff_iff]; simp
+  have imp (p q : Prop) [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by rw [Bool.eq_iff_iff]; simp [imp_iff_not_or]
+  simp only [Accept, DominatingSet.WellFormed, Chart, labels, SimpleGraph.fromRel_adj, Beats,
+    ← List.dedup_eq_self, Ne, all, any, Bool.decide_and, Bool.decide_or, imp, decide_false,
+    Bool.or_false]
+  fun_prop
 
 /-- **DOMINATING SET on planar graphs of maximum degree 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
@@ -905,41 +874,24 @@ public theorem dominatingSetPlanarMaxDegreeThree_mem_NP :
     dominatingSetPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
     := by
   classical
-  obtain ⟨run, hrun, spec⟩ := testAccept
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have edges := polyDecodable_list pair
-  have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat pair))
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
-    (P := fun i : Inst => WellFormed i ∧ DominatingSetFeasible i)
-    (check := fun i c => decide (Accept i c)) (R := fun x w => run (delimit x ++ w))
-    ?_ ?_ (polyDecodable_prod polyDecodable_nat (polyDecodable_prod edges polyDecodable_nat))
-    (polyDecodable_prod edges rows) ?_ (Polynomial.C 59 * (Polynomial.X + 1) ^ 2) ?_ ?_
-  · intro x
-    unfold dominatingSetPlanarMaxDegreeThreeDec
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn))
+    (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cp))))
+    (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dp))))
+    (P := fun i : Inst => WellFormed i ∧ DominatingSetFeasible i) (fun x => ?_) polyAccept
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.C 36 * (Polynomial.X + 1) ^ 2) ?_
+  · unfold dominatingSetPlanarMaxDegreeThreeDec
     cases bitDecode (α := DominatingSetInstance) x <;> simp
-  · intro x w i c hx hw
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
-    apply spec (delimit x ++ w) (i, c)
-    rw [bitDecode_prod_eq, undelimit_delimit]
-    simp [hx, hw]
-  · intro X W hX hW
-    exact (polyPack hX hW).comp hrun
-  · intro i c h
-    obtain ⟨simple, pos, bound, chart, cover⟩ := of_decide_eq_true h
-    obtain ⟨hp, hf⟩ := chart_sound (i := i) chart
-    exact ⟨⟨simple, pos, le_of_not_gt bound, hp, few_iff.mp hf⟩, covers_sound cover⟩
-  · rintro x i hx ⟨hw, hs⟩
-    obtain ⟨l, hl, sl⟩ := chart_complete hx hw
-    obtain ⟨c, hc⟩ := covers_complete hs
-    refine ⟨(c, l), decide_eq_true ⟨hw.1, hw.2.1, hw.2.2.1.not_gt, hl, hc⟩, ?_⟩
-    rw [PolyTime.len_pair]
-    have sc := covers_length hx hc
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    have positive : 0 < (x.length + 1) ^ 2 := by positivity
-    omega
+  · rintro i ⟨hw, hs⟩
+    obtain ⟨c, hc, len⟩ := complete hw hs
+    exact ⟨c, decide_eq_true hc, by simpa using len⟩
 
 end
 
