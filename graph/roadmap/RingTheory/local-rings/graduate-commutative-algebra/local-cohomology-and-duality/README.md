@@ -8,6 +8,7 @@ Noetherian local ring a dualizing complex gives local duality, which identifies 
 $\operatorname{Ext}$ into the dualizing complex.
 
 - [Local cohomology of a module](local-cohomology.md)
+- [Čech cohomology bounds the number of equations of an ideal up to radical](cech-cohomology-bounds-the-number-of-equations.md)
 - [Depth is the first nonvanishing local cohomology](depth-via-local-cohomology.md)
 - [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
 - [Bound on cohomological dimension by number of generators](cohomological-dimension-generators-bound.md)

@@ -21,15 +21,9 @@ Here the projective dimension is that of the quotient $R/I$ as an $R$-module, no
 
 ## Proof depends on
 
-- Theorem B recalls Jacques’s computation of the projective dimension for a cycle, giving the three values above from the graded Betti numbers of $R/I$.
-- For the lower bound, the authors recall that the cohomological dimension of this squarefree monomial ideal equals $\operatorname{pd}_R(R/I)$ by Lyubeznik’s result and is at most $\operatorname{ara}(I)$ by the bound cited from Hartshorne.
-- When $n=3m$, Proposition 2.2 uses the Schmitt–Vogel criterion to group edge monomials into $2m$ equations without changing their radical.
-- When $n=3m+1$, Proposition 2.3 gives $2m+1$ equations by leaving one more edge monomial as a separate generator.
-- When $n=3m+2$, Proposition 2.4 gives $2m+1$ equations and verifies radical membership for all edge monomials, including the edge that closes the cycle.
-
-## Expansion
-
-The missing proof ingredients are the cycle resolution calculation for the lower bound and the three constructions of equations attaining it. This page records the statement, not a Lean proof.
+- [Few equations for a cycle edge ideal up to radical](equations-for-a-cycle-edge-ideal-up-to-radical.md), for the upper bound; compare Propositions 2.2–2.4.
+- [Lower bounds from the covering sets of squarefree monomial generators](covering-sets-of-monomial-generators.md) and [Reduced homology of the independence complexes of paths and cycles](homology-of-independence-complexes-of-paths-and-cycles.md), for the lower bound.
+- [Projective dimension of the quotient by the edge ideal of a cycle](projective-dimension-of-a-cycle-edge-ideal.md), Theorem B in the article.
 
 ## Related results
 
