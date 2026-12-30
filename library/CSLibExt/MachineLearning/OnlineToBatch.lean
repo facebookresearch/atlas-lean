@@ -634,11 +634,12 @@ private theorem condExp_loss_eq_risk {ν : Measure 𝒵} [IsProbabilityMeasure �
 section GenericHighProbability
 variable [NormedSpace ℝ E]
 
+omit [BorelSpace E] [SecondCountableTopology E] in
 /-- High-probability form: with `μ`-measure at least `1 - δ`, the risk of the average iterate
 is at most the comparator risk plus `R / T` plus the deviation term
 `(b - a) * √(8 * log (1 / δ) / T)`. The constant is fixed by
 `MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`.
-The decision space is a second-countable real normed space with its Borel σ-algebra.
+The decision space is a real normed space with a σ-algebra.
 The examples are measurable, independent, and share the common law; the jointly measurable
 loss is convex in the decision on the convex set; the horizon is positive; the comparison
 is with one fixed comparator in the set, which need not be best in class. The probability
@@ -657,408 +658,110 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
     {δ : ℝ} (hδ0 : 0 < δ) :
     μ.real {ω | risk ℓ ν u + R / T + (b - a) * √(8 * Real.log (1 / δ) / T)
       < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)} ≤ δ := by
-  classical
-  have hbd : ∀ w ∈ K, ∀ z, |ℓ w z| ≤ |a| ⊔ |b| := by
-    intro w hw z
-    have h := hIcc w hw z
-    rw [Set.mem_Icc] at h
-    rcases le_total 0 (ℓ w z) with h0 | h0
-    · rw [abs_of_nonneg h0]
-      exact (h.2.trans (le_abs_self b)).trans (le_max_right _ _)
-    · rw [abs_of_nonpos h0]
-      exact ((neg_le_neg h.1).trans (neg_le_abs a)).trans (le_max_left _ _)
+  have hbd : ∀ w ∈ K, ∀ z, |ℓ w z| ≤ |a| ⊔ |b| := fun w hw z =>
+    abs_le_max_abs_abs (hIcc w hw z).1 (hIcc w hw z).2
   have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-  have hwm : ∀ t, Measurable (w t) := fun t => measurable_of_past hZ t (hwpast t)
-  have havg : Measurable fun ω => (T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω :=
-    (Finset.measurable_sum _ fun t _ => hwm t).const_smul _
-  have hab : a ≤ b := by
-    obtain ⟨z⟩ := nonempty_of_isProbabilityMeasure ν
-    have h := Set.mem_Icc.mp (hIcc u hu z)
-    exact h.1.trans h.2
-  rcases le_total 1 δ with h1δ | hδle
+  have hTinv : (0 : ℝ) < (T : ℝ)⁻¹ := inv_pos.mpr hTpos
+  rcases le_or_gt 1 δ with h1δ | hδ1
   · exact measureReal_le_one.trans h1δ
-  rcases eq_or_ne δ 1 with rfl | hδne
-  · exact measureReal_le_one
-  have hδ1' : δ < 1 := lt_of_le_of_ne hδle hδne
-  rcases eq_or_ne a b with hab_eq | habne
-  · rw [hab_eq] at hIcc ⊢
-    have hall : ∀ v ∈ K, ∀ z, ℓ v z = b := by
-      intro v hv z
-      have h := hIcc v hv z
-      rw [Set.mem_Icc] at h
-      exact le_antisymm h.2 h.1
-    have hrisk : ∀ v ∈ K, risk ℓ ν v = b := by
-      intro v hv
-      change ∫ z, ℓ v z ∂ν = b
-      simp only [hall v hv]
-      rw [integral_const, probReal_univ, one_smul]
-    have hempty : {ω | risk ℓ ν u + R / T + (b - b) * √(8 * Real.log (1 / δ) / T)
-        < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)} = ∅ := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.notMem_empty, iff_false]
-      intro hbad
-      rw [sub_self, zero_mul, add_zero] at hbad
-      rw [hrisk u hu, hrisk _ (average_mem hK hwK hT ω)] at hbad
-      have hR : 0 ≤ R := by
-        have h := hreg ω
-        have h0 : ∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω))
-            = 0 := by
-          apply Finset.sum_eq_zero
-          intro t _
-          rw [hall _ (hwK t ω) _, hall _ hu _, sub_self]
-        rw [h0] at h
-        exact h
-      have hRT : (0 : ℝ) ≤ R / T := div_nonneg hR hTpos.le
-      linarith
-    rw [hempty, measureReal_empty]
-    exact hδ0.le
-  have hab : a < b := lt_of_le_of_ne hab habne
-  have hba : (0 : ℝ) < b - a := sub_pos.mpr hab
-  have hlog : 0 < Real.log (1 / δ) := by
-    have h1 : (1 : ℝ) < 1 / δ := by
-      rw [lt_div_iff₀ hδ0, one_mul]
-      exact hδ1'
-    exact Real.log_pos h1
-  have hXpos : (0 : ℝ) < 8 * Real.log (1 / δ) / T := by positivity
-  have hspos : (0 : ℝ) < (b - a) * √(8 * Real.log (1 / δ) / T) :=
-    mul_pos hba (Real.sqrt_pos.mpr hXpos)
-  set s : ℝ := (b - a) * √(8 * Real.log (1 / δ) / T) with hsdef
-  set D : ℕ → Ω → ℝ := fun t ω => (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω))
-    - (risk ℓ ν (w t ω) - risk ℓ ν u) with hDdef
-  set S : ℕ → Ω → ℝ := fun k ω => ∑ t ∈ Finset.range k, D t ω with hSdef
-  set Zproc : ℕ → Ω → ℝ := fun k ω => (T : ℝ)⁻¹ • S k ω with hZdef
-  set Zneg : ℕ → Ω → ℝ := fun k ω => -(Zproc k ω) with hZnegdef
-  set ℱ : Filtration ℕ ‹MeasurableSpace Ω› :=
-    ⟨pastSigma Z, fun _ _ h => pastSigma_mono h, fun t => pastSigma_le hZ t⟩
+  have hwm : ∀ t, Measurable (w t) := fun t => measurable_of_past hZ t (hwpast t)
   have intW : ∀ t, Integrable (fun ω => ℓ (w t ω) (Z t ω)) μ :=
     fun t => integrable_loss_comp hℓ hbd (hwK t) (hwm t) (hZ t)
   have intU : ∀ t, Integrable (fun ω => ℓ u (Z t ω)) μ :=
     fun t => integrable_loss_comp hℓ hbd (fun _ => hu) measurable_const (hZ t)
-  have intRW : ∀ t, Integrable (fun ω => risk ℓ ν (w t ω)) μ :=
-    fun t => integrable_risk_comp hℓ hbd (hwK t) (hwm t)
-  have intRU : Integrable (fun _ => risk ℓ ν u) μ := integrable_const _
-  have intD : ∀ t, Integrable (D t) μ := fun t =>
-    ((intW t).sub (intU t)).sub ((intRW t).sub intRU)
-  have hcore : ∀ t, μ[D t | pastSigma Z t] =ᵐ[μ] 0 := by
+  have intR : ∀ t, Integrable (fun ω => risk ℓ ν (w t ω) - risk ℓ ν u) μ :=
+    fun t => (integrable_risk_comp hℓ hbd (hwK t) (hwm t)).sub (integrable_const _)
+  let ℱ : Filtration ℕ ‹MeasurableSpace Ω› :=
+    ⟨pastSigma Z, fun _ _ h => pastSigma_mono h, pastSigma_le hZ⟩
+  -- The centred loss differences `D` have partial sums `M`, a martingale for `ℱ`.
+  let D : ℕ → Ω → ℝ := fun t => (fun ω => risk ℓ ν (w t ω) - risk ℓ ν u)
+    - ((fun ω => ℓ (w t ω) (Z t ω)) - fun ω => ℓ u (Z t ω))
+  let M : ℕ → Ω → ℝ := fun n => ∑ t ∈ Finset.range n, D t
+  have hcond : ∀ t, μ[D t | ℱ t] =ᵐ[μ] 0 := by
     intro t
-    have hXw : Measurable[pastSigma Z t] (fun ω => (⟨w t ω, hwK t ω⟩ : ↥K)) :=
-      (hwpast t).subtype_mk
-    have hXu : Measurable[pastSigma Z t] (fun _ => (⟨u, hu⟩ : ↥K)) :=
-      measurable_const.subtype_mk
-    have hfrW : μ[fun ω => ℓ (w t ω) (Z t ω) | pastSigma Z t]
-        =ᵐ[μ] fun ω => risk ℓ ν (w t ω) :=
-      condExp_loss_eq_risk hℓ hbd hZ hind hlaw t hXw
-    have hfrU : μ[fun ω => ℓ u (Z t ω) | pastSigma Z t]
-        =ᵐ[μ] fun _ => risk ℓ ν u :=
-      condExp_loss_eq_risk hℓ hbd hZ hind hlaw t hXu
-    have hA : μ[fun ω => ℓ (w t ω) (Z t ω) - ℓ u (Z t ω) | pastSigma Z t]
-        =ᵐ[μ] fun ω => risk ℓ ν (w t ω) - risk ℓ ν u := by
-      have h := condExp_sub (intW t) (intU t) (pastSigma Z t)
-      have h2 : μ[fun ω => ℓ (w t ω) (Z t ω) | pastSigma Z t]
-          - μ[fun ω => ℓ u (Z t ω) | pastSigma Z t]
-          =ᵐ[μ] fun ω => risk ℓ ν (w t ω) - risk ℓ ν u :=
-        hfrW.sub hfrU
-      exact h.trans h2
-    have hB : μ[fun ω => risk ℓ ν (w t ω) - risk ℓ ν u | pastSigma Z t]
-        = fun ω => risk ℓ ν (w t ω) - risk ℓ ν u :=
+    have hR : μ[fun ω => risk ℓ ν (w t ω) - risk ℓ ν u | pastSigma Z t] = _ :=
       condExp_of_stronglyMeasurable (pastSigma_le hZ t)
-        (((measurable_risk hℓ).comp (hwpast t)).sub_const _).stronglyMeasurable
-        ((intRW t).sub intRU)
-    have hD : μ[D t | pastSigma Z t] =ᵐ[μ] fun ω =>
-        (risk ℓ ν (w t ω) - risk ℓ ν u)
-          - (risk ℓ ν (w t ω) - risk ℓ ν u) := by
-      have h := condExp_sub ((intW t).sub (intU t)) ((intRW t).sub intRU)
-        (pastSigma Z t)
-      have h2 : μ[fun ω => ℓ (w t ω) (Z t ω) - ℓ u (Z t ω) | pastSigma Z t]
-          - μ[fun ω => risk ℓ ν (w t ω) - risk ℓ ν u | pastSigma Z t]
-          =ᵐ[μ] fun ω => (risk ℓ ν (w t ω) - risk ℓ ν u)
-            - (risk ℓ ν (w t ω) - risk ℓ ν u) := by
-        rw [hB]
-        exact hA.sub Filter.EventuallyEq.rfl
-      exact h.trans h2
-    have h0 : (fun ω => (risk ℓ ν (w t ω) - risk ℓ ν u)
-        - (risk ℓ ν (w t ω) - risk ℓ ν u)) = 0 := by
-      funext ω
-      exact sub_self _
-    rw [h0] at hD
-    exact hD
-  have hDmeas' : ∀ t k, t < k → Measurable[ℱ k] fun ω => D t ω := by
+        (((measurable_risk hℓ).comp (hwpast t)).sub_const _).stronglyMeasurable (intR t)
+    filter_upwards [condExp_sub (intR t) ((intW t).sub (intU t)) (pastSigma Z t),
+      condExp_sub (intW t) (intU t) (pastSigma Z t),
+      condExp_loss_eq_risk hℓ hbd hZ hind hlaw t ((hwpast t).subtype_mk (h := hwK t)),
+      condExp_loss_eq_risk hℓ hbd hZ hind hlaw t (X := fun _ => ⟨u, hu⟩) measurable_const]
+      with ω h1 h2 h3 h4
+    refine h1.trans ?_
+    rw [Pi.sub_apply, h2, Pi.sub_apply, h3, h4, hR]
+    exact sub_self _
+  have hDmeas : ∀ {t k}, t < k → Measurable[ℱ k] (D t) := by
     intro t k htk
-    have hkle : pastSigma Z t ≤ pastSigma Z k := pastSigma_mono (le_of_lt htk)
-    have hwk : Measurable[pastSigma Z k] (w t) :=
-      (hwpast t).mono hkle le_rfl
+    have hwk : Measurable[pastSigma Z k] (w t) := (hwpast t).mono (pastSigma_mono htk.le) le_rfl
     have hZk : Measurable[pastSigma Z k] (Z t) := measurable_past_of_lt htk
-    simp only [hDdef]
-    apply Measurable.sub
-    · apply Measurable.sub
-      · exact hℓ.comp (hwk.prodMk hZk)
-      · exact hℓ.comp
-            ((measurable_const : Measurable[pastSigma Z k] fun _ => u).prodMk hZk)
-    · apply Measurable.sub
-      · exact (measurable_risk hℓ).comp hwk
-      · exact measurable_const
-  have hadapt : ∀ k, StronglyMeasurable[ℱ k] (Zproc k) := by
-    intro k
-    have hSmeas : Measurable[ℱ k] fun ω => S k ω := by
-      simp only [hSdef]
-      exact Finset.measurable_sum _ fun t ht =>
-        hDmeas' t k (Finset.mem_range.mp ht)
-    simp only [hZdef, smul_eq_mul]
-    exact (hSmeas.const_mul _).stronglyMeasurable
-  have hcond_sum : ∀ (i : ℕ) (s : Finset ℕ),
-      μ[fun ω => ∑ t ∈ s, D t ω | ℱ i] =ᵐ[μ] ∑ t ∈ s, μ[D t | ℱ i] := by
-    intro i s
-    have hfun : (fun ω => ∑ t ∈ s, D t ω) = ∑ t ∈ s, D t := by
-      funext ω
-      simp only [Finset.sum_apply]
-    rw [hfun]
-    exact condExp_finsetSum (fun t _ => intD t) (ℱ i)
-  have hper : ∀ (i t : ℕ),
-      μ[D t | ℱ i] =ᵐ[μ] (if t < i then D t else 0) := by
-    intro i t
-    by_cases ht : t < i
-    · rw [ite_eq_left ht]
-      have hDtmeas : StronglyMeasurable[ℱ i] (D t) :=
-        (hDmeas' t i ht).stronglyMeasurable
-      have h := condExp_of_stronglyMeasurable (ℱ.le i) hDtmeas (intD t)
-      rw [h]
-    · rw [ite_eq_right ht]
-      have hle : ℱ i ≤ ℱ t := ℱ.mono (not_lt.mp ht)
-      have htower : μ[μ[D t | ℱ t] | ℱ i] =ᵐ[μ] μ[D t | ℱ i] :=
-        condExp_condExp_of_le hle (ℱ.le t)
-      have hcore_t : μ[D t | ℱ t] =ᵐ[μ] 0 := hcore t
-      have h0 : μ[μ[D t | ℱ t] | ℱ i] =ᵐ[μ] (0 : Ω → ℝ) := by
-        have h := condExp_congr_ae (m := ℱ i) hcore_t
-        rw [condExp_zero] at h
-        exact h
-      exact htower.symm.trans h0
-  have hcond : ∀ i j, i ≤ j → μ[Zproc j | ℱ i] =ᵐ[μ] Zproc i := by
-    intro i j hij
-    have hScond : μ[S j | ℱ i] =ᵐ[μ] S i := by
-      have hsum_ae : ∀ s : Finset ℕ, (∑ t ∈ s, μ[D t | ℱ i])
-          =ᵐ[μ] ∑ t ∈ s, (if t < i then D t else 0) := by
-        intro s
-        refine Finset.induction ?_ ?_ s
-        · simp only [Finset.sum_empty]
-          exact Filter.EventuallyEq.rfl
-        · intro a s ha ih
-          rw [Finset.sum_insert ha, Finset.sum_insert ha]
-          exact (hper i a).add ih
-      have h3 := hsum_ae (Finset.range j)
-      have hfilt : (Finset.range j).filter (· < i) = Finset.range i := by
-        ext t
-        simp only [Finset.mem_filter, Finset.mem_range]
-        omega
-      have hEq : (∑ t ∈ Finset.range j, (if t < i then D t else 0))
-          = ∑ t ∈ Finset.range i, D t := by
-        rw [← Finset.sum_filter, hfilt]
-      have hSform : S i = ∑ t ∈ Finset.range i, D t := by
-        funext ω
-        simp only [hSdef, Finset.sum_apply]
-      have h2 : (∑ t ∈ Finset.range j, μ[D t | ℱ i]) =ᵐ[μ] S i := by
-        rw [hSform, ← hEq]
-        exact h3
-      have h1 := hcond_sum i (Finset.range j)
-      exact h1.trans h2
-    have h1 : μ[(T : ℝ)⁻¹ • S j | ℱ i] =ᵐ[μ] (T : ℝ)⁻¹ • μ[S j | ℱ i] :=
-      condExp_smul _ _ _
-    have h2 : (T : ℝ)⁻¹ • μ[S j | ℱ i] =ᵐ[μ] (T : ℝ)⁻¹ • S i := by
-      filter_upwards [hScond] with ω hω
-      change (T : ℝ)⁻¹ • μ[S j | ℱ i] ω = (T : ℝ)⁻¹ • S i ω
-      rw [hω]
-    have h3 : μ[Zproc j | ℱ i] =ᵐ[μ] Zproc i := h1.trans h2
-    exact h3
-  have hmart_neg : Martingale Zneg ℱ μ := by
-    constructor
-    · intro k
-      simp only [hZnegdef]
-      exact ((hadapt k).measurable.neg).stronglyMeasurable
-    · intro i j hij
-      have h := hcond i j hij
-      have hneg : μ[-(fun ω => Zproc j ω) | ℱ i]
-          =ᵐ[μ] -μ[fun ω => Zproc j ω | ℱ i] :=
-        condExp_neg _ _
-      have h2 : -μ[fun ω => Zproc j ω | ℱ i]
-          =ᵐ[μ] fun ω => -(Zproc i ω) :=
-        h.neg
-      have h3 : μ[Zneg j | ℱ i] =ᵐ[μ] Zneg i := hneg.trans h2
-      exact h3
+    exact (((measurable_risk hℓ).comp hwk).sub_const _).sub
+      ((hℓ.comp (hwk.prodMk hZk)).sub (hℓ.comp (measurable_const.prodMk hZk)))
+  have hM : Martingale M ℱ μ := martingale_of_condExp_sub_eq_zero_nat
+    (fun n => Finset.stronglyMeasurable_sum _ fun t ht =>
+      (hDmeas (Finset.mem_range.mp ht)).stronglyMeasurable)
+    (fun n => integrable_finsetSum' _ fun t _ => (intR t).sub ((intW t).sub (intU t)))
+    fun t => by simpa only [M, Finset.sum_range_succ_sub_sum] using hcond t
   have hriskIcc : ∀ v ∈ K, risk ℓ ν v ∈ Set.Icc a b := by
     intro v hv
-    rw [Set.mem_Icc]
+    have hint : Integrable (fun z => ℓ v z) ν := integrable_loss_of_mem hℓ hbd hv
     constructor
-    · have h1 : ∫ _ : 𝒵, a ∂ν = a := by
-        rw [integral_const, probReal_univ, one_smul]
-      rw [← h1]
-      change ∫ _, a ∂ν ≤ ∫ z, ℓ v z ∂ν
-      apply integral_mono_ae (integrable_const a)
-        (integrable_loss_of_mem hℓ hbd hv)
-      filter_upwards with z
-      exact (Set.mem_Icc.mp (hIcc v hv z)).1
-    · have h1 : ∫ _ : 𝒵, b ∂ν = b := by
-        rw [integral_const, probReal_univ, one_smul]
-      rw [← h1]
-      change ∫ z, ℓ v z ∂ν ≤ ∫ _, b ∂ν
-      apply integral_mono_ae (integrable_loss_of_mem hℓ hbd hv)
-        (integrable_const b)
-      filter_upwards with z
-      exact (Set.mem_Icc.mp (hIcc v hv z)).2
+    · simpa [risk] using integral_mono (integrable_const a) hint fun z => (hIcc v hv z).1
+    · simpa [risk] using integral_mono hint (integrable_const b) fun z => (hIcc v hv z).2
   have hDbound : ∀ t ω, |D t ω| ≤ 2 * (b - a) := by
     intro t ω
-    have hDk : D t ω = (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω))
-        - (risk ℓ ν (w t ω) - risk ℓ ν u) := by simp only [hDdef]
-    rw [hDk, abs_le]
-    have hw' := Set.mem_Icc.mp (hIcc (w t ω) (hwK t ω) (Z t ω))
-    have hu' := Set.mem_Icc.mp (hIcc u hu (Z t ω))
-    have hRw' := Set.mem_Icc.mp (hriskIcc _ (hwK t ω))
-    have hRu' := Set.mem_Icc.mp (hriskIcc _ hu)
-    constructor <;> linarith
-  have hSdiff : ∀ k ω, S (k + 1) ω - S k ω = D k ω := by
-    intro k ω
-    simp only [hSdef]
-    rw [Finset.sum_range_succ, add_sub_cancel_left]
-  have hc : ∀ i ∈ Finset.Icc 1 T, ∀ ω,
-      |Zneg i ω - Zneg (i - 1) ω| ≤ 2 * (b - a) / T := by
-    intro i hi ω
-    have hi1 : 1 ≤ i := (Finset.mem_Icc.mp hi).1
-    obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
-    have hk1 : k + 1 - 1 = k := Nat.add_sub_cancel k 1
-    rw [hk1]
-    have hZdiff : Zproc (k + 1) ω - Zproc k ω = (T : ℝ)⁻¹ • D k ω := by
-      simp only [hZdef, smul_eq_mul]
-      rw [← mul_sub, hSdiff]
-    have hNdiff : (-(Zproc (k + 1) ω)) - (-(Zproc k ω))
-        = -((T : ℝ)⁻¹ • D k ω) := by
-      rw [← hZdiff]
-      abel
-    have hZZ : Zneg (k + 1) ω - Zneg k ω = -((T : ℝ)⁻¹ • D k ω) := by
-      simp only [hZnegdef]
-      exact hNdiff
-    rw [hZZ, abs_neg, smul_eq_mul, abs_mul,
-      abs_of_nonneg (inv_nonneg.mpr hTpos.le)]
-    have hle := mul_le_mul_of_nonneg_left (hDbound k ω)
-      (inv_nonneg.mpr hTpos.le)
-    have heq : (T : ℝ)⁻¹ * (2 * (b - a)) = 2 * (b - a) / T := by
-      rw [div_eq_mul_inv]
-      ring
-    rw [← heq]
-    exact hle
+    have hw' := hIcc (w t ω) (hwK t ω) (Z t ω)
+    have hu' := hIcc u hu (Z t ω)
+    have hRw' := hriskIcc _ (hwK t ω)
+    have hRu' := hriskIcc _ hu
+    change |risk ℓ ν (w t ω) - risk ℓ ν u - (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω))| ≤ _
+    rw [abs_le]
+    constructor <;> linarith [hw'.1, hw'.2, hu'.1, hu'.2, hRw'.1, hRw'.2, hRu'.1, hRu'.2]
+  -- By Jensen's inequality and the regret bound, the bad event forces a deviation of `M`.
+  have hdev : ∀ ω, risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)
+      ≤ risk ℓ ν u + R / T + (T : ℝ)⁻¹ * M T ω := by
+    intro ω
+    have hMT : M T ω = ∑ t ∈ Finset.range T, risk ℓ ν (w t ω) - T * risk ℓ ν u
+        - ∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)) := by
+      simp [M, D, Finset.sum_apply]
+    have h := mul_le_mul_of_nonneg_left (hreg ω) hTinv.le
+    refine (risk_average_le hK hℓ hconv hbd hwK hT ω).trans ?_
+    rw [← Finset.mul_sum, hMT, div_eq_inv_mul, mul_sub, mul_sub, inv_mul_cancel_left₀ hTpos.ne']
+    linarith
+  rcases ((hriskIcc u hu).1.trans (hriskIcc u hu).2).eq_or_lt with rfl | hab
+  · have hD0 : ∀ t ω, D t ω = 0 := fun t ω => abs_nonpos_iff.mp (by simpa using hDbound t ω)
+    refine (measureReal_mono (s₂ := ∅) fun ω h => ?_).trans (by simpa using hδ0.le)
+    have h' := (show _ < _ from h).trans_le (hdev ω)
+    simp [M, hD0] at h'
+  have hba : (0 : ℝ) < b - a := sub_pos.mpr hab
+  have hlog : 0 < Real.log (1 / δ) := Real.log_pos (one_lt_one_div hδ0 hδ1)
   have haz := MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality
-    hmart_neg T (fun _ => 2 * (b - a) / T) hc hspos
-  have hsum : ∑ _ ∈ Finset.Icc 1 T, (2 * (b - a) / (T : ℝ)) ^ 2
-      = 4 * (b - a) ^ 2 / T := by
-    have hcard : (Finset.Icc 1 T).card = T := by
-      rw [Nat.card_Icc]
-      omega
-    rw [Finset.sum_const, hcard, nsmul_eq_mul]
-    field_simp
-    ring
-  have hs2 : s ^ 2 = (b - a) ^ 2 * (8 * Real.log (1 / δ) / T) := by
-    rw [hsdef, mul_pow, Real.sq_sqrt hXpos.le]
-  have hlog' : Real.log (1 / δ) = -Real.log δ := by
-    rw [one_div, Real.log_inv]
-  have hexp : Real.exp (-s ^ 2
-      / (2 * ∑ _ ∈ Finset.Icc 1 T, (2 * (b - a) / (T : ℝ)) ^ 2)) = δ := by
-    rw [hs2, hsum, hlog']
-    have hexpo : -((b - a) ^ 2 * (8 * -Real.log δ / T))
-        / (2 * (4 * (b - a) ^ 2 / T)) = Real.log δ := by
+    (hM.smul (T : ℝ)⁻¹) T (fun _ => 2 * (b - a) / T) (fun i hi ω => ?_)
+    (a := (b - a) * √(8 * Real.log (1 / δ) / T)) (by positivity)
+  · refine (measureReal_mono fun ω h => ?_).trans (haz.trans_eq ?_)
+    · have h' := (show _ < _ from h).trans_le (hdev ω)
+      have hM0 : M 0 ω = 0 := by simp [M]
+      simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul, hM0]
+      linarith
+    · have hsum : ∑ _ ∈ Finset.Icc 1 T, (2 * (b - a) / (T : ℝ)) ^ 2 = 4 * (b - a) ^ 2 / T := by
+        rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+        field_simp
+        ring
+      rw [hsum, mul_pow, Real.sq_sqrt (by positivity), one_div, Real.log_inv]
+      convert Real.exp_log hδ0 using 2
       field_simp
       ring
-    rw [hexpo, Real.exp_log hδ0]
-  rw [hexp] at haz
-  set badSet : Set Ω := {ω | risk ℓ ν u + R / T + s
-    < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)} with hbaddef
-  set azumaBad : Set Ω := {ω | s ≤ Zneg T ω - Zneg 0 ω} with hazdef
-  change μ.real badSet ≤ δ
-  have hbad_meas : MeasurableSet badSet := by
-    simp only [hbaddef]
-    exact measurableSet_lt measurable_const
-      ((measurable_risk hℓ).comp havg)
-  have haz_meas : MeasurableSet azumaBad := by
-    simp only [hazdef]
-    have measZ : ∀ k, Measurable fun ω => Zneg k ω := fun k =>
-      (((hadapt k).measurable.mono (ℱ.le k) le_rfl).neg)
-    exact measurableSet_le measurable_const
-      ((measZ T).sub (measZ 0))
-  have hsub : badSet ⊆ azumaBad := by
-    intro ω hmem
-    simp only [hbaddef, hazdef, Set.mem_ofPred_eq] at hmem ⊢
-    have hJ : risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)
-        ≤ ∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * risk ℓ ν (w t ω) :=
-      risk_average_le hK hℓ hconv hbd hwK hT ω
-    have hmul : ∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * risk ℓ ν (w t ω)
-        = (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, risk ℓ ν (w t ω) :=
-      (Finset.mul_sum _ _ _).symm
-    have hS : ∑ t ∈ Finset.range T, risk ℓ ν (w t ω)
-        = (∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-          + (T : ℝ) * risk ℓ ν u := by
-      calc ∑ t ∈ Finset.range T, risk ℓ ν (w t ω)
-            = ∑ t ∈ Finset.range T, ((risk ℓ ν (w t ω) - risk ℓ ν u)
-              + risk ℓ ν u) :=
-              Finset.sum_congr rfl fun t _ => (sub_add_cancel _ _).symm
-          _ = _ := by rw [Finset.sum_add_distrib]
-          _ = _ := by
-              congr 1
-              rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    have hZproc : Zproc T ω = (T : ℝ)⁻¹ * S T ω := by
-      simp only [hZdef, smul_eq_mul]
-    have hSdecomp : S T ω
-        = (∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)))
-          - ∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u) := by
-      have hST : S T ω = ∑ t ∈ Finset.range T, D t ω := rfl
-      rw [hST]
-      simp only [hDdef]
-      rw [Finset.sum_sub_distrib]
-    have hregA : (T : ℝ)⁻¹
-        * (∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)))
-        ≤ R / T := by
-      have h := mul_le_mul_of_nonneg_left (hreg ω) (inv_nonneg.mpr hTpos.le)
-      have heq : (T : ℝ)⁻¹ * R = R / T := by rw [div_eq_mul_inv, mul_comm]
-      rwa [heq] at h
-    have hfield : (T : ℝ)⁻¹
-        * ((∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-          + (T : ℝ) * risk ℓ ν u)
-        = (T : ℝ)⁻¹ * (∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-          + risk ℓ ν u := by
-      have hTne : (T : ℝ) ≠ 0 := ne_of_gt hTpos
-      rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hTne, one_mul]
-    have hS0 : S 0 ω = 0 := by simp only [hSdef, Finset.sum_range_zero]
-    have hZ0 : Zproc 0 ω = 0 := by
-      simp only [hZdef, smul_eq_mul, hS0, mul_zero]
-    have hchain : risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)
-        ≤ R / T - Zproc T ω + risk ℓ ν u := by
-      have e2 : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, risk ℓ ν (w t ω)
-          = (T : ℝ)⁻¹ * (∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-            + risk ℓ ν u := by
-        rw [hS]
-        exact hfield
-      have e3 : (T : ℝ)⁻¹ * (∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-          = (T : ℝ)⁻¹ * (∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)))
-            - (T : ℝ)⁻¹ * S T ω := by
-        have hSd : (∑ t ∈ Finset.range T, (risk ℓ ν (w t ω) - risk ℓ ν u))
-            = (∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)))
-              - S T ω := by
-          linarith [hSdecomp]
-        rw [hSd, mul_sub]
-      linarith [e2, e3, hregA]
-    rw [show Zneg T ω = -(Zproc T ω) from rfl,
-      show Zneg 0 ω = -(Zproc 0 ω) from rfl, hZ0, neg_zero, sub_zero]
-    linarith [hmem, hchain]
-  have hazC : μ.real azumaBadᶜ = μ.real Set.univ - μ.real azumaBad :=
-    measureReal_compl haz_meas
-  have hbadC : μ.real badSetᶜ = μ.real Set.univ - μ.real badSet :=
-    measureReal_compl hbad_meas
-  have hsubC : azumaBadᶜ ⊆ badSetᶜ := by
-    intro ω hmem hmem2
-    exact hmem (hsub hmem2)
-  have hmono : μ.real azumaBadᶜ ≤ μ.real badSetᶜ := measureReal_mono hsubC
-  linarith [haz, hazC, hbadC, hmono]
+  · obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by grind⟩
+    have hMk : M (k + 1) ω - M k ω = D k ω := by simp [M, Finset.sum_range_succ]
+    simp only [Nat.add_sub_cancel, Pi.smul_apply, smul_eq_mul, ← mul_sub, hMk, abs_mul,
+      abs_of_pos hTinv, div_eq_inv_mul]
+    exact mul_le_mul_of_nonneg_left (hDbound k ω) hTinv.le
 
+omit [BorelSpace E] [SecondCountableTopology E] in
 /-- Primary-source form for `[0, 1]` losses: with `μ`-measure at least `1 - δ`, the risk of the
 average iterate is at most the comparator risk plus `R / T` plus
 `√(8 * log (2 / δ) / T)`, recovering Hazan, *Introduction to Online Convex Optimization*,
 second edition, Section 9.2.
-The decision space is a second-countable real normed space with its Borel σ-algebra.
+The decision space is a real normed space with a σ-algebra.
 The examples are measurable, independent, and share the common law; the jointly measurable
 loss is convex in the decision on the convex set; the horizon is positive; the comparison
 is with one fixed comparator in the set, which need not be best in class. The probability
