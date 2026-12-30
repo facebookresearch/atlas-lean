@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Bernoulli
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -33,111 +34,31 @@ private theorem aux_stirling (m t : ℕ) :
       (Nat.stirlingSecond (i + 1) (t + 1) : ℚ)
       = (-1 : ℚ) ^ m * (Nat.stirlingSecond m t : ℚ) := by
   induction m generalizing t with
-  | zero =>
-    rw [Finset.sum_range_one]
-    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, pow_zero, Nat.zero_add]
-    cases t with
-    | zero =>
-      rw [Nat.stirlingSecond_self, Nat.stirlingSecond_zero]
-    | succ t =>
-      have h : (1 : ℕ) < t + 1 + 1 := by omega
-      rw [Nat.stirlingSecond_eq_zero_of_lt h, Nat.stirlingSecond_zero_succ]
+  | zero => simp [Nat.stirlingSecond_succ_succ]
   | succ m ih =>
-    have pascal : ∀ i : ℕ, ((m + 1).choose (i + 1) : ℚ)
-        = (m.choose i : ℚ) + (m.choose (i + 1) : ℚ) := by
-      intro i
-      have h := Nat.choose_succ_succ m i
-      exact_mod_cast h
-    have hS2 : ∀ (t i : ℕ), (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ)
-        = ((t : ℚ) + 1) * (Nat.stirlingSecond (i + 1) (t + 1) : ℚ) +
-          (Nat.stirlingSecond (i + 1) t : ℚ) := by
-      intro t i
-      have h := Nat.stirlingSecond_succ_succ (i + 1) t
-      exact_mod_cast h
-    have key : ∀ t : ℕ, ∑ i ∈ Finset.range (m + 1 + 1),
-          ((m + 1).choose i : ℚ) * (-1 : ℚ) ^ i *
-          (Nat.stirlingSecond (i + 1) (t + 1) : ℚ)
-        = (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-            (Nat.stirlingSecond (i + 1) (t + 1) : ℚ))
-          - (((t : ℚ) + 1) * (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) *
-            (-1 : ℚ) ^ i * (Nat.stirlingSecond (i + 1) (t + 1) : ℚ))
-            + (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-              (Nat.stirlingSecond (i + 1) t : ℚ))) := by
-      intro t
-      have hQ : (∑ i ∈ Finset.range (m + 1), (m.choose (i + 1) : ℚ) *
-            (-1 : ℚ) ^ (i + 1) * (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ))
-          = (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-              (Nat.stirlingSecond (i + 1) (t + 1) : ℚ))
-            - ((m.choose 0 : ℚ) * (-1 : ℚ) ^ 0 *
-              (Nat.stirlingSecond (0 + 1) (t + 1) : ℚ)) := by
-        have h1 : (∑ tt ∈ Finset.range (m + 1 + 1), (m.choose tt : ℚ) *
-              (-1 : ℚ) ^ tt * (Nat.stirlingSecond (tt + 1) (t + 1) : ℚ))
-            = (∑ i ∈ Finset.range (m + 1), (m.choose (i + 1) : ℚ) *
-              (-1 : ℚ) ^ (i + 1) * (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ))
-              + ((m.choose 0 : ℚ) * (-1 : ℚ) ^ 0 *
-                (Nat.stirlingSecond (0 + 1) (t + 1) : ℚ)) :=
-          Finset.sum_range_succ' _ _
-        have h2 : (∑ tt ∈ Finset.range (m + 1 + 1), (m.choose tt : ℚ) *
-              (-1 : ℚ) ^ tt * (Nat.stirlingSecond (tt + 1) (t + 1) : ℚ))
-            = (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-              (Nat.stirlingSecond (i + 1) (t + 1) : ℚ)) := by
-          rw [Finset.sum_range_succ]
-          simp
-        linarith [h1, h2]
-      have hP : (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) *
-            (-1 : ℚ) ^ (i + 1) * (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ))
-          = -((((t : ℚ) + 1) * (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) *
-            (-1 : ℚ) ^ i * (Nat.stirlingSecond (i + 1) (t + 1) : ℚ)))
-            + (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-              (Nat.stirlingSecond (i + 1) t : ℚ))) := by
-        have hc : ∀ i ∈ Finset.range (m + 1), (m.choose i : ℚ) *
-              (-1 : ℚ) ^ (i + 1) * (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ)
-            = -((((t : ℚ) + 1) * ((m.choose i : ℚ) * (-1 : ℚ) ^ i *
-              (Nat.stirlingSecond (i + 1) (t + 1) : ℚ)))
-              + ((m.choose i : ℚ) * (-1 : ℚ) ^ i *
-                (Nat.stirlingSecond (i + 1) t : ℚ))) := by
-          intro i _
-          rw [hS2 t i, pow_succ]
+    have split := Finset.sum_choose_succ_mul
+      (fun i _ => (-1 : ℚ) ^ i * Nat.stirlingSecond (i + 1) (t + 1)) m
+    simp only [← mul_assoc] at split
+    rw [split, ← Finset.sum_add_distrib]
+    -- Combine adjacent terms before applying the induction hypothesis to each column.
+    calc
+      _ = -((t : ℚ) * (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
+              Nat.stirlingSecond (i + 1) (t + 1)) +
+            ∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
+              Nat.stirlingSecond (i + 1) t) := by
+        rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Nat.stirlingSecond_succ_succ (i + 1) t, pow_succ]
+        push_cast
+        ring
+      _ = _ := by
+        rw [ih]
+        cases t with
+        | zero => simp
+        | succ j =>
+          rw [ih, Nat.stirlingSecond_succ_succ m j, pow_succ]
+          push_cast
           ring
-        rw [Finset.sum_congr rfl hc, Finset.sum_neg_distrib,
-          Finset.sum_add_distrib, ← Finset.mul_sum]
-      have hsplit : ∀ i ∈ Finset.range (m + 1), ((m + 1).choose (i + 1) : ℚ) *
-            (-1 : ℚ) ^ (i + 1) * (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ)
-          = ((m.choose i : ℚ) * (-1 : ℚ) ^ (i + 1) *
-              (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ))
-            + ((m.choose (i + 1) : ℚ) * (-1 : ℚ) ^ (i + 1) *
-              (Nat.stirlingSecond (i + 1 + 1) (t + 1) : ℚ)) := by
-        intro i _
-        rw [pascal i]
-        ring
-      have hF0 : ((m + 1).choose 0 : ℚ) * (-1 : ℚ) ^ 0 *
-            (Nat.stirlingSecond (0 + 1) (t + 1) : ℚ)
-          = (m.choose 0 : ℚ) * (-1 : ℚ) ^ 0 *
-            (Nat.stirlingSecond (0 + 1) (t + 1) : ℚ) := by
-        simp [Nat.choose_zero_right]
-      rw [Finset.sum_range_succ', Finset.sum_congr rfl hsplit,
-        Finset.sum_add_distrib, hP, hQ, hF0]
-      ring
-    cases t with
-    | zero =>
-      have hB0 : (∑ i ∈ Finset.range (m + 1), (m.choose i : ℚ) * (-1 : ℚ) ^ i *
-          (Nat.stirlingSecond (i + 1) 0 : ℚ)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro i _
-        have h : (Nat.stirlingSecond (i + 1) 0 : ℚ) = 0 :=
-          by exact_mod_cast Nat.stirlingSecond_succ_zero i
-        rw [h, mul_zero]
-      rw [key 0, ih 0, hB0, Nat.stirlingSecond_succ_zero]
-      simp
-    | succ j =>
-      have hrec := Nat.stirlingSecond_succ_succ m j
-      rw [key (j + 1), ih (j + 1), ih j, hrec]
-      have hneg : (-1 : ℚ) ^ (m + 1) = -(-1 : ℚ) ^ m := by
-        rw [pow_succ]
-        ring
-      rw [hneg]
-      push_cast
-      ring
 
 private theorem aux_swap (n : ℕ) (f : ℕ → ℕ → ℚ) :
     ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.Icc 1 k, f k j
@@ -245,132 +166,21 @@ private theorem aux_Hrel (n : ℕ) :
   have h := aux_Fconv n
   linarith
 
-private theorem aux_rescale_X :
-    (PowerSeries.rescale 2) (PowerSeries.X : PowerSeries ℚ) = 2 • PowerSeries.X := by
-  ext n
-  by_cases hn : n = 1
-  · subst hn
-    simp [PowerSeries.coeff_X]
-  · simp [PowerSeries.coeff_X, hn]
-
-private theorem aux_exp_sq : (PowerSeries.exp ℚ) ^ 2
-    = (PowerSeries.rescale 2) (PowerSeries.exp ℚ) := by
-  have h := PowerSeries.exp_pow_eq_rescale_exp (A := ℚ) 2
-  simpa using h
-
-private theorem aux_B2ser :
-    (PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * ((PowerSeries.exp ℚ) ^ 2 - 1)
-      = 2 • PowerSeries.X := by
-  have hB : bernoulliPowerSeries ℚ * (PowerSeries.exp ℚ - 1) = PowerSeries.X :=
-    bernoulliPowerSeries_mul_exp_sub_one ℚ
-  have h := congrArg (fun x : PowerSeries ℚ => (PowerSeries.rescale 2) x) hB
-  simp only [map_mul, map_sub, map_one] at h
-  rw [← aux_exp_sq, aux_rescale_X] at h
-  exact h
-
-private theorem aux_exp_ne : PowerSeries.exp ℚ - 1 ≠ 0 := by
-  intro h0
-  have hc : (PowerSeries.coeff 1) (PowerSeries.exp ℚ - 1) = 0 := by
-    rw [h0]
-    simp
-  simp [map_sub, PowerSeries.coeff_exp] at hc
-
-private theorem aux_key :
-    (PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * (PowerSeries.exp ℚ + 1)
-      = 2 • (bernoulliPowerSeries ℚ) := by
-  have hB : bernoulliPowerSeries ℚ * (PowerSeries.exp ℚ - 1) = PowerSeries.X :=
-    bernoulliPowerSeries_mul_exp_sub_one ℚ
-  apply mul_left_cancel₀ aux_exp_ne
-  calc (PowerSeries.exp ℚ - 1) *
-        ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * (PowerSeries.exp ℚ + 1))
-      = (PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * ((PowerSeries.exp ℚ) ^ 2 - 1) := by ring
-    _ = 2 • PowerSeries.X := aux_B2ser
-    _ = (PowerSeries.exp ℚ - 1) * (2 • bernoulliPowerSeries ℚ) := by
-        rw [← hB]
-        ring
-
-private theorem aux_coeffB (k : ℕ) :
-    (PowerSeries.coeff k) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ))
-      = (2 : ℚ) ^ k * (bernoulli k / (Nat.factorial k : ℚ)) := by
-  rw [PowerSeries.coeff_rescale]
-  congr 1
-  unfold bernoulliPowerSeries
-  rw [PowerSeries.coeff_mk]
-  simp
-
-private theorem aux_coeffExp (j : ℕ) :
-    (PowerSeries.coeff j) (PowerSeries.exp ℚ) = 1 / (Nat.factorial j : ℚ) := by
-  rw [PowerSeries.coeff_exp]
-  simp
-
-private theorem aux_perterm (N k : ℕ) (hkn : k ≤ N) :
-    (Nat.factorial N : ℚ) *
-      (((2 : ℚ) ^ k * (bernoulli k / (Nat.factorial k : ℚ))) * (1 / (Nat.factorial (N - k) : ℚ)))
-    = (N.choose k : ℚ) * (2 : ℚ) ^ k * bernoulli k := by
-  have h := Nat.choose_mul_factorial_mul_factorial hkn
-  have hfact : (N.choose k : ℚ) * (Nat.factorial k : ℚ) * (Nat.factorial (N - k) : ℚ)
-      = (Nat.factorial N : ℚ) := by exact_mod_cast h
-  have hk0 : (Nat.factorial k : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hNk0 : (Nat.factorial (N - k) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (N - k)
-  have hC : (Nat.factorial N : ℚ) / ((Nat.factorial k : ℚ) * (Nat.factorial (N - k) : ℚ))
-      = (N.choose k : ℚ) := by
-    rw [div_eq_iff (mul_ne_zero hk0 hNk0), ← mul_assoc]
-    exact hfact.symm
-  have ering : (Nat.factorial N : ℚ) *
-      ((2 : ℚ) ^ k * (bernoulli k / (Nat.factorial k : ℚ)) * (1 / (Nat.factorial (N - k) : ℚ)))
-      = ((Nat.factorial N : ℚ) / ((Nat.factorial k : ℚ) * (Nat.factorial (N - k) : ℚ))) *
-        ((2 : ℚ) ^ k * bernoulli k) := by
-    ring
-  rw [ering, hC]
-  ring
-
-private theorem aux_diag (N : ℕ) : (Nat.factorial N : ℚ) *
-    (PowerSeries.coeff N) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ))
-    = (2 : ℚ) ^ N * bernoulli N := by
-  rw [aux_coeffB]
-  field_simp
-
-private theorem aux_rhs (N : ℕ) : (Nat.factorial N : ℚ) *
-    (PowerSeries.coeff N) (2 • bernoulliPowerSeries ℚ) = 2 * bernoulli N := by
-  have e : (PowerSeries.coeff N) (2 • bernoulliPowerSeries ℚ)
-      = 2 * (bernoulli N / (Nat.factorial N : ℚ)) := by
-    simp [bernoulliPowerSeries, PowerSeries.coeff_mk]
-  rw [e]
-  field_simp
-
-private theorem aux_main (N : ℕ) : (Nat.factorial N : ℚ) *
-    (PowerSeries.coeff N) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * PowerSeries.exp ℚ)
-    = ∑ k ∈ Finset.range (N + 1), (N.choose k : ℚ) * (2 : ℚ) ^ k * bernoulli k := by
-  have step1 : (PowerSeries.coeff N)
-      ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * PowerSeries.exp ℚ)
-      = ∑ k ∈ Finset.range (N + 1),
-        (PowerSeries.coeff k) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ)) *
-        (PowerSeries.coeff (N - k)) (PowerSeries.exp ℚ) := by
-    rw [PowerSeries.coeff_mul]
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => (PowerSeries.coeff i) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ)) *
-        (PowerSeries.coeff j) (PowerSeries.exp ℚ)) N]
-  rw [step1, Finset.mul_sum]
-  refine Finset.sum_congr rfl (fun k hk => ?_)
-  rw [Finset.mem_range] at hk
-  have hkn : k ≤ N := by omega
-  change (Nat.factorial N : ℚ) * ((PowerSeries.coeff k) _ * (PowerSeries.coeff (N - k)) _) = _
-  rw [aux_coeffB, aux_coeffExp]
-  exact aux_perterm N k hkn
-
 private theorem aux_bernoulli_half (N : ℕ) :
     ∑ k ∈ Finset.range (N + 1), (N.choose k : ℚ) * (2 : ℚ) ^ k * bernoulli k
     = (2 - (2 : ℚ) ^ N) * bernoulli N := by
-  have hcoeff := congrArg
-    (fun x : PowerSeries ℚ => (Nat.factorial N : ℚ) * (PowerSeries.coeff N) x) aux_key
-  have split : (PowerSeries.coeff N)
-      ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * (PowerSeries.exp ℚ + 1))
-      = (PowerSeries.coeff N) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ) * PowerSeries.exp ℚ)
-        + (PowerSeries.coeff N) ((PowerSeries.rescale 2) (bernoulliPowerSeries ℚ)) := by
-    rw [mul_add, map_add, mul_one]
-  rw [split, mul_add, aux_main, aux_diag, aux_rhs] at hcoeff
-  linarith
+  apply Rat.cast_injective (α := ℝ)
+  push_cast
+  calc
+    _ = (2 : ℝ) ^ N * bernoulliFun N 2⁻¹ := by
+      simp only [bernoulliFun, Polynomial.bernoulli, Polynomial.map_sum, Polynomial.map_monomial,
+        Polynomial.eval_finsetSum, Polynomial.eval_monomial, map_mul, map_natCast, eq_ratCast,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      rw [mul_left_comm ((2 : ℝ) ^ N), inv_pow, ← pow_sub₀ _ two_ne_zero (Nat.sub_le N k),
+        Nat.sub_sub_self (Finset.mem_range_succ_iff.mp hk), mul_comm (bernoulli k : ℝ)]
+      exact mul_right_comm _ _ _
+    _ = _ := by rw [bernoulliFun_eval_half]; field_simp
 
 private theorem aux_Grel (n : ℕ) :
     (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) * aux_G k) + aux_G n
