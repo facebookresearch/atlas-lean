@@ -25,6 +25,7 @@ a separate question.
 - [The telescope of suspended coefficient actions](module-telescope.md)
 - [Maps out of the localization telescope](module-universal-property.md)
 - [Algebraic localization of a graded module](graded-module-localization.md)
+- [Existence and uniqueness of the algebraic localization of a graded module](existence-of-graded-module-localizations.md)
 - [Graded homotopy groups of a localized module](graded-homotopy.md)
 - [Coefficient localization as a relative smash product](coefficient-localization-as-a-relative-smash.md)
 - [Coefficient localization is independent of the order of the inverted classes](independence-of-the-order-of-inverted-classes.md)

@@ -27,6 +27,10 @@ every $k\in\mathbb Z$.
 - [Graded objects as indexed families](../../../../CategoryTheory/constructions-of-categories/products-sums-and-joins-of-categories/graded-objects-as-indexed-families/statement.md)
 - [Scalar multiplication with graded values](../../../../Algebra/graded-structures/scalar-multiplication-with-graded-values/statement.md)
 
+## Expansion
+
+The notation $N_*[X^{-1}]$ presupposes that an algebraic localization exists; [its existence and uniqueness up to a unique isomorphism](existence-of-graded-module-localizations.md) have a page of their own, with an explicit colimit along the countably cofinal system of products. No further steps need pages.
+
 ## Sources
 
 - A. D. Elmendorf, I. Kriz, M. A. Mandell and J. P. May,
