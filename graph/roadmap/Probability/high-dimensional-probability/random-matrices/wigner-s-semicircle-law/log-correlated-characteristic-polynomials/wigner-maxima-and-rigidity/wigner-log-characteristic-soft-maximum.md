@@ -12,12 +12,7 @@ $$
 F_N(X)=\frac{1}{\delta}\log\sum_{z\in J}\exp(\delta\nu\widetilde\alpha_z(X)),\qquad \delta=(\log N)^2,\quad \nu=\frac{1}{\log N}.
 $$
 
-All logarithms are natural. The positive lower height keeps the resolvents and centering integral nonsingular, and the sum inside the logarithm is positive. For fixed $N,x,J$, this defines a smooth function of the real symmetric matrix entries.
-
-## Depends on
-
-- [Semicircle density](../../semicircle-pdfreal.md)
-- [Stieltjes transform and inversion](../../spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+All logarithms are natural. The positive lower height keeps the resolvents and centering integral nonsingular, and the sum inside the logarithm is positive.
 
 ## Remarks
 
