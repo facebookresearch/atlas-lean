@@ -12,11 +12,10 @@ public import MathlibExt.Probability.BhattacharyyaCoeff
 public import MathlibExt.Probability.MarkovMixing
 public import Mathlib.Analysis.Real.Sqrt
 
-import Mathlib.Algebra.BigOperators.Ring.Finset
+import MathlibExt.Probability.FiniteStatisticalDistance
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Classical Fuchs-van de Graaf inequalities
@@ -52,50 +51,9 @@ operators is not proved here.
 namespace MathlibExt.Quantum.ClassicalFuchsVanDeGraaf
 
 open MathlibExt.Probability.MarkovMixing
+open MathlibExt.Probability.FiniteStatisticalDistance (sum_min_eq_one_sub_tvDist)
 
 variable {S : Type*} [Fintype S]
-
-private theorem sum_sqrt_mul_sqrt (p q : S → ℝ) (hp0 : ∀ x, 0 ≤ p x) :
-    ∑ x, Real.sqrt (p x) * Real.sqrt (q x) = bhattacharyyaCoeff p q :=
-  Finset.sum_congr rfl fun x _ => (Real.sqrt_mul (hp0 x) _).symm
-
-/-- For nonnegative `p` and `q` with `∑ x, p x = 1` and `∑ x, q x = 1`, and a sign `ε` with
-`ε ^ 2 = 1`, `∑ x, (√(p x) + ε * √(q x)) ^ 2 = 2 + 2 * ε * bhattacharyyaCoeff p q`. -/
-private theorem sum_sqrt_add_mul_sqrt_sq (p q : S → ℝ)
-    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
-    (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) (ε : ℝ) (hε : ε ^ 2 = 1) :
-    ∑ x, (Real.sqrt (p x) + ε * Real.sqrt (q x)) ^ 2 = 2 + 2 * ε * bhattacharyyaCoeff p q := by
-  have e : ∀ x, (Real.sqrt (p x) + ε * Real.sqrt (q x)) ^ 2 =
-      p x + q x + 2 * ε * (Real.sqrt (p x) * Real.sqrt (q x)) := by
-    intro x
-    rw [add_sq, mul_pow, hε, one_mul, Real.sq_sqrt (hp0 x), Real.sq_sqrt (hq0 x)]
-    ring
-  rw [Finset.sum_congr rfl fun x _ => e x, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    ← Finset.mul_sum, sum_sqrt_mul_sqrt p q hp0, hp1, hq1]
-  ring
-
-private theorem sum_sub_sq (p q : S → ℝ)
-    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
-    (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
-    ∑ x, (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2 = 2 - 2 * bhattacharyyaCoeff p q := by
-  simpa [← sub_eq_add_neg] using sum_sqrt_add_mul_sqrt_sq p q hp0 hq0 hp1 hq1 (-1) neg_one_sq
-
-private theorem sum_add_sq (p q : S → ℝ)
-    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
-    (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
-    ∑ x, (Real.sqrt (p x) + Real.sqrt (q x)) ^ 2 = 2 + 2 * bhattacharyyaCoeff p q := by
-  simpa using sum_sqrt_add_mul_sqrt_sq p q hp0 hq0 hp1 hq1 1 (one_pow 2)
-
-/-- `|a - b| = |√a - √b| (√a + √b)` for nonnegative `a` and `b`. -/
-private theorem abs_sub_eq (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    |a - b| = |Real.sqrt a - Real.sqrt b| * (Real.sqrt a + Real.sqrt b) := by
-  have hnonneg : 0 ≤ Real.sqrt a + Real.sqrt b :=
-    add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  have hfac : a - b = (Real.sqrt a - Real.sqrt b) * (Real.sqrt a + Real.sqrt b) := by
-    have h : (Real.sqrt a - Real.sqrt b) * (Real.sqrt a + Real.sqrt b)
-        = Real.sqrt a ^ 2 - Real.sqrt b ^ 2 := by ring
-    rw [h, Real.sq_sqrt ha, Real.sq_sqrt hb]
-  rw [hfac, abs_mul, abs_of_nonneg hnonneg]
 
 /-- **Classical Fuchs-van de Graaf lower bound**: for probability vectors, one minus the
 Bhattacharyya coefficient is at most the total variation distance. -/
@@ -103,18 +61,10 @@ theorem one_sub_bhattacharyyaCoeff_le_tvDist (p q : S → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
     (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     1 - bhattacharyyaCoeff p q ≤ tvDist p q := by
-  have hpt : ∀ x, (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2 ≤ |p x - q x| := by
-    intro x
-    have hle : |Real.sqrt (p x) - Real.sqrt (q x)| ≤ Real.sqrt (p x) + Real.sqrt (q x) :=
-      (abs_sub _ _).trans_eq (by
-        rw [abs_of_nonneg (Real.sqrt_nonneg _), abs_of_nonneg (Real.sqrt_nonneg _)])
-    rw [abs_sub_eq (p x) (q x) (hp0 x) (hq0 x), ← sq_abs, sq]
-    exact mul_le_mul_of_nonneg_left hle (abs_nonneg _)
-  have hS : 2 - 2 * bhattacharyyaCoeff p q ≤ ∑ x, |p x - q x| := by
-    rw [← sum_sub_sq p q hp0 hq0 hp1 hq1]
-    exact Finset.sum_le_sum fun x _ => hpt x
-  unfold tvDist
-  linarith
+  have h : ∑ x, min (p x) (q x) ≤ bhattacharyyaCoeff p q :=
+    Finset.sum_le_sum fun x _ => Real.le_sqrt_of_sq_le <| (sq _).trans_le <|
+      mul_le_mul (min_le_left _ _) (min_le_right _ _) (le_min (hp0 x) (hq0 x)) (hp0 x)
+  linarith [sum_min_eq_one_sub_tvDist hp1 hq1]
 
 /-- **Classical Fuchs-van de Graaf upper bound**: for probability vectors, the total
 variation distance is at most `√(1 - B ^ 2)`, where `B` is the Bhattacharyya coefficient. -/
@@ -122,26 +72,15 @@ theorem tvDist_le_sqrt_one_sub_bhattacharyyaCoeff_sq (p q : S → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
     (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     tvDist p q ≤ Real.sqrt (1 - bhattacharyyaCoeff p q ^ 2) := by
-  have hcs : (∑ x, |Real.sqrt (p x) - Real.sqrt (q x)| * (Real.sqrt (p x) + Real.sqrt (q x)))
-        ^ 2
-      ≤ (∑ x, |Real.sqrt (p x) - Real.sqrt (q x)| ^ 2)
-        * ∑ x, (Real.sqrt (p x) + Real.sqrt (q x)) ^ 2 :=
-    Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-  have e1 : ∑ x, |Real.sqrt (p x) - Real.sqrt (q x)| * (Real.sqrt (p x) + Real.sqrt (q x))
-      = ∑ x, |p x - q x| :=
-    Finset.sum_congr rfl fun x _ => (abs_sub_eq (p x) (q x) (hp0 x) (hq0 x)).symm
-  have e2 : ∑ x, |Real.sqrt (p x) - Real.sqrt (q x)| ^ 2 = 2 - 2 * bhattacharyyaCoeff p q := by
-    rw [← sum_sub_sq p q hp0 hq0 hp1 hq1]
-    exact Finset.sum_congr rfl fun x _ => sq_abs _
-  rw [e1, e2, sum_add_sq p q hp0 hq0 hp1 hq1] at hcs
-  have hcs' : (∑ x, |p x - q x|) ^ 2 ≤ 4 * (1 - bhattacharyyaCoeff p q ^ 2) :=
-    hcs.trans_eq (by ring)
-  apply Real.le_sqrt_of_sq_le
-  have hsq : tvDist p q ^ 2 = (∑ x, |p x - q x|) ^ 2 / 4 := by
-    unfold tvDist
-    ring
-  rw [hsq]
-  linarith
+  have hmin := sum_min_eq_one_sub_tvDist hp1 hq1
+  have hadd : ∑ x, min (p x) (q x) + ∑ x, max (p x) (q x) = 1 + 1 := by
+    simp_rw [← Finset.sum_add_distrib, min_add_max, Finset.sum_add_distrib, hp1, hq1]
+  have hcs : bhattacharyyaCoeff p q ^ 2 ≤ (∑ x, min (p x) (q x)) * ∑ x, max (p x) (q x) :=
+    Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun x _ => le_min (hp0 x) (hq0 x))
+      (fun x _ => le_max_of_le_left (hp0 x)) fun x _ => by
+        rw [Real.sq_sqrt (mul_nonneg (hp0 x) (hq0 x)), min_mul_max]
+  rw [eq_sub_of_add_eq' hadd, hmin] at hcs
+  exact Real.le_sqrt_of_sq_le (by linarith)
 
 end MathlibExt.Quantum.ClassicalFuchsVanDeGraaf
 
