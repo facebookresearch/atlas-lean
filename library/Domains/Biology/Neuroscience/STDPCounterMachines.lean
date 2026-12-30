@@ -235,6 +235,13 @@ theorem stateTrain_spec {m i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) {lo top η :
     have hh : lo + (j + (i - j) : ℕ) * η ≤ top := by rw [e]; exact le_trans (by gcongr) hhi
     simpa only [e] using train_down lo top η hη (i - j) j hh
 
+/-- For `0 < η` and `lo + m * η ≤ hi`, every state code `lo + i * η` with `i ≤ m` lies in
+`[lo, hi]`. -/
+private lemma stateCode_bounds {m : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (i : Fin (m + 1)) : lo ≤ lo + i.val * η ∧ lo + i.val * η ≤ hi :=
+  ⟨le_add_of_nonneg_right (by positivity),
+    le_trans (by gcongr; exact Nat.le_of_lt_succ i.isLt) hh⟩
+
 /-- The three allowed instructions on an individual counter: increment, saturating decrement,
 or no change.
 Sources: https://doi.org/10.1371/journal.pone.0223451, “Counter machines”, Algorithm 1;
@@ -599,6 +606,17 @@ private lemma input_top (w : List Bool) : sigmoid (4 * stackWeight w - 2) = sign
   | nil => norm_num [sigmoid, stackWeight, signalTop]
   | cons b w => exact (top_pop b w).1
 
+/-- The weighted input of the popping cells, with top digit `b`, is the code of the remaining
+stack `w`. -/
+private lemma pop_code (b : Bool) (w : List Bool) :
+    sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
+  have e := (top_pop b w).2
+  unfold popSignal at e
+  rw [(top_pop b w).1] at e
+  convert e using 2
+  unfold bitVal
+  ring
+
 private lemma sp_code (w : List Bool) : sigmoid (stackWeight w) = stackWeight w :=
   clip_mid (stack_bounds w).1 (stack_bounds w).2.le
 
@@ -679,13 +697,7 @@ private lemma rev_next (b : Bool) (w acc : List Bool) (h : ℚ) (hh : h < 1) :
   have h₁ : sigmoid (4 * h - 5) = 0 := clip_below (by linarith)
   have h₂ : sigmoid (h - 1) = 0 := clip_below (by linarith)
   have h₃ : spike (h - 1 / 4) = 0 := silent_lt _ (by linarith)
-  have hp : sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
-    have e := (top_pop b w).2
-    unfold popSignal at e
-    rw [(top_pop b w).1] at e
-    convert e using 2
-    unfold bitVal
-    ring
+  have hp := pop_code b w
   have step₁ : unstack (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h) =
       revMiddle b (stackWeight w) a := by
     cases b <;> norm_num [unstack, revPhase, revMiddle, inputTick, bitVal, signalTop,
@@ -809,11 +821,7 @@ private lemma read_output (w : List Bool) :
   | nil => norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, stackWeight, signalTop,
       spike]
   | cons b w =>
-    have hp : sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
-      have e := (top_pop b w).2
-      unfold popSignal at e
-      rw [(top_pop b w).1] at e
-      convert e using 2; unfold bitVal; ring
+    have hp := pop_code b w
     have low : 1 ≤ stackWeight (false :: w) + 1 - 1/4 := by
       simp only [stackWeight, Bool.false_eq_true, ↓reduceIte]; linarith [(stack_bounds w).1]
     cases b <;> norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, signalTop,
@@ -980,22 +988,38 @@ private theorem initial_snapshot (m k : ℕ) (lo η : ℚ) (w : List Bool) :
     initialNetwork k lo w = snapshot lo η (initial m k w) true := by
   simp [initialNetwork, initial, snapshot, fromWord_ready, readyInput, counterWeight_zero]
 
-private theorem sample_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
-    ∃ b, sample (blockStep M lo hi η) (initialNetwork k lo w) i =
+/-- A boundary step `step` tracks the machine `M` for the state codes `lo + i * η` if from every
+encoded configuration, in either copy phase, it reports the machine's label and reaches an
+encoding of the machine's successor, and halts exactly when the machine does. -/
+private def Tracks {m k : ℕ} (M : Machine m k) (lo η : ℚ)
+    (step : Boundary k → Option (Option Bool × Boundary k)) : Prop :=
+  ∀ c b, ∃ b', step (snapshot lo η c b) =
+    (machineStep M c).map fun p => (p.1, snapshot lo η p.2 b')
+
+/-- If `step` tracks `M`, then every sample of the network on `w` encodes the machine sample. -/
+private theorem Tracks.sample_eq {m k : ℕ} {M : Machine m k} {lo η : ℚ} {step}
+    (h : Tracks M lo η step) (w : List Bool) (i : ℕ) :
+    ∃ b, sample step (initialNetwork k lo w) i =
       (sample (machineStep M) (initial m k w) i).map (fun c => snapshot lo η c b) := by
   induction i with
   | zero => exact ⟨true, congrArg some (initial_snapshot m k lo η w)⟩
   | succ i ih =>
     obtain ⟨b, hb⟩ := ih
     simp only [sample, hb]
-    cases hc : sample (machineStep M) (initial m k w) i with
+    cases sample (machineStep M) (initial m k w) i with
     | none => exact ⟨b, rfl⟩
     | some c =>
-      simp only [Option.map_some, Option.bind_some, block_snapshot M hη hh]
-      cases ht : machineStep M c with
-      | none => exact ⟨b, rfl⟩
-      | some p => exact ⟨if p.1.isSome then true else !b, rfl⟩
+      obtain ⟨b', hc⟩ := h c b
+      simp only [Option.map_some, Option.bind_some, hc]
+      cases machineStep M c <;> exact ⟨b', rfl⟩
+
+private theorem tracks_block {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) : Tracks M lo η (blockStep M lo hi η) := by
+  intro c b
+  rw [block_snapshot M hη hh]
+  cases machineStep M c with
+  | none => exact ⟨b, rfl⟩
+  | some p => exact ⟨if p.1.isSome then true else !b, rfl⟩
 
 /-- The externally observed state weight, unread-stack code in input cell 14 and counter
 synapses at a network sample. The alternating internal copy phase is not observed.
@@ -1003,6 +1027,28 @@ Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def observe {k : ℕ} (s : Boundary k) : Registers k :=
   ⟨s.control,s.input.c14,fun j => (s.counts j).weight⟩
+
+/-- If `step` tracks `M`, then the observed network samples are the encoded machine samples. -/
+private theorem Tracks.configurations {m k : ℕ} {M : Machine m k} {lo η : ℚ} {step}
+    (h : Tracks M lo η step) (w : List Bool) (i : ℕ) :
+    (sample step (initialNetwork k lo w) i).map observe =
+      (sample (machineStep M) (initial m k w) i).map (encode lo η) := by
+  obtain ⟨b, hb⟩ := h.sample_eq w i
+  rw [hb]
+  cases sample (machineStep M) (initial m k w) i <;> rfl
+
+/-- If `step` tracks `M` and `c` is the machine sample `i` on `w`, then the network has a
+sample `i`, and its next label is that of `c`. -/
+private theorem Tracks.transitions {m k : ℕ} {M : Machine m k} {lo η : ℚ} {step}
+    (h : Tracks M lo η step) (w : List Bool) (i : ℕ) (c : Config m k)
+    (hc : sample (machineStep M) (initial m k w) i = some c) :
+    ∃ s, sample step (initialNetwork k lo w) i = some s ∧
+      (step s).map Prod.fst = (machineStep M c).map Prod.fst := by
+  obtain ⟨b, hb⟩ := h.sample_eq w i
+  obtain ⟨b', hs⟩ := h c b
+  refine ⟨snapshot lo η c b, by rw [hb, hc]; rfl, ?_⟩
+  rw [hs]
+  cases machineStep M c <;> rfl
 
 /-- For any deterministic binary machine, any input `w`, positive state spacing `η` and
 `lo + mη ≤ hi`, all sampled configurations agree in state, unread input and every counter,
@@ -1013,10 +1059,8 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem blockConfigurations {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
     (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
     (sample (blockStep M lo hi η) (initialNetwork k lo w) i).map observe =
-      (sample (machineStep M) (initial m k w) i).map (encode lo η) := by
-  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-  rw [h]
-  cases sample (machineStep M) (initial m k w) i <;> rfl
+      (sample (machineStep M) (initial m k w) i).map (encode lo η) :=
+  (tracks_block M hη hh).configurations w i
 
 /-- At any reached machine sample `i` on word `w`, positive spacing `η` and `lo + mη ≤ hi`
 ensure a network sample exists. Its next label is the same, including an executed ε; its next
@@ -1027,17 +1071,17 @@ theorem blockTransitions {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
     (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) (c : Config m k)
     (hc : sample (machineStep M) (initial m k w) i = some c) :
     ∃ s, sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s ∧
-      (blockStep M lo hi η s).map Prod.fst = (machineStep M c).map Prod.fst := by
-  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-  refine ⟨snapshot lo η c b, by simpa only [hc, Option.map_some] using h, ?_⟩
-  rw [block_snapshot M hη hh]
-  cases machineStep M c <;> rfl
+      (blockStep M lo hi η s).map Prod.fst = (machineStep M c).map Prod.fst :=
+  (tracks_block M hη hh).transitions w i c hc
 
-private theorem block_accept_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
-    (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) :
-    (blockStep M lo hi η (snapshot lo η c b) = none ∧ stackWeight c.unread = 0 ∧
+/-- If `step` tracks `M` and `0 < η`, then an encoded configuration passes the network's halt,
+empty-stack and final-state tests iff it is an accepting halt of `M`. -/
+private theorem Tracks.accept_snapshot {m k : ℕ} {M : Machine m k} {lo η : ℚ} {step}
+    (h : Tracks M lo η step) (hη : 0 < η) (c : Config m k) (b : Bool) :
+    (step (snapshot lo η c b) = none ∧ stackWeight c.unread = 0 ∧
       ∃ q, M.final q = true ∧ lo + c.state.val * η = lo + q.val * η) ↔ acceptingHalt M c := by
-  rw [block_snapshot M hη hh]
+  obtain ⟨b', hs⟩ := h c b
+  rw [hs]
   have he : stackWeight c.unread = 0 ↔ c.unread = [] := by
     cases c.unread with
     | nil => simp [stackWeight]
@@ -1054,6 +1098,22 @@ private theorem block_accept_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : 
   rw [he, hf, acceptingHalt]
   cases machineStep M c <;> simp
 
+/-- If `step` tracks `M` and `0 < η`, then the network has a finite accepting run on `w` iff
+`M` does. -/
+private theorem Tracks.accepts_iff {m k : ℕ} {M : Machine m k} {lo η : ℚ} {step}
+    (h : Tracks M lo η step) (hη : 0 < η) (w : List Bool) :
+    (∃ i s, sample step (initialNetwork k lo w) i = some s ∧ step s = none ∧ s.input.c14 = 0 ∧
+      ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
+    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
+  constructor
+  · rintro ⟨i, s, hs, ha⟩
+    obtain ⟨b, hb⟩ := h.sample_eq w i
+    obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp (hb.symm.trans hs)
+    exact ⟨i, c, hc, (h.accept_snapshot hη c b).mp ha⟩
+  · rintro ⟨i, c, hc, ha⟩
+    obtain ⟨b, hb⟩ := h.sample_eq w i
+    exact ⟨i, snapshot lo η c b, by rw [hb, hc]; rfl, (h.accept_snapshot hη c b).mpr ha⟩
+
 /-- For a deterministic binary machine, any input, positive state spacing `η` and
 `lo + mη ≤ hi`, the network has a finite accepting run iff the counter machine does. Both
 checks require a halted sample, a final state and an empty unread stack; neither requires a
@@ -1065,21 +1125,8 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
     (∃ i s, sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s ∧
       blockStep M lo hi η s = none ∧ s.input.c14 = 0 ∧
       ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
-    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
-  constructor
-  · rintro ⟨i,s,hs,ha⟩
-    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-    rw [hs] at h
-    cases hc : sample (machineStep M) (initial m k w) i with
-    | none => simp [hc] at h
-    | some c =>
-      simp only [hc, Option.map_some, Option.some.injEq] at h
-      subst s
-      exact ⟨i,c,hc,(block_accept_snapshot M hη hh c b).mp ha⟩
-  · rintro ⟨i,c,hc,ha⟩
-    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-    exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h,
-      (block_accept_snapshot M hη hh c b).mpr ha⟩
+    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c :=
+  (tracks_block M hη hh).accepts_iff hη w
 
 /-- State-module interface: Boolean presynaptic activation, analog postsynaptic activation,
 and the rational plastic weight between them.
@@ -1201,8 +1248,7 @@ private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     circuitProbe M lo hi η (snapshot lo η c phase) a =
       probeRows M lo η (snapshot lo η c phase) a := by
   let w := lo + c.state.val * η
-  have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
-  have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  obtain ⟨hl, ht⟩ : lo ≤ w ∧ w ≤ hi := stateCode_bounds hη hh c.state
   unfold circuitProbe probeRows
   dsimp only
   apply congrArg (fun f => M.rows.filter f)
@@ -1299,9 +1345,7 @@ private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
     (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (a : Option Bool) :
     clockedProbe M lo hi η (snapshot lo η c b) a =
       circuitProbe M lo hi η (snapshot lo η c b) a := by
-  have hl : lo ≤ lo + c.state.val * η := le_add_of_nonneg_right (by positivity)
-  have ht : lo + c.state.val * η ≤ hi :=
-    le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  obtain ⟨hl, ht⟩ := stateCode_bounds hη hh c.state
   simp only [clockedProbe, circuitProbe, Function.iterate_succ_apply', Function.iterate_zero,
     id_eq, probeTick, snapshot, Option.isSome_some, Option.isSome_none, Bool.false_eq_true,
     ↓reduceIte, counter_quiet, state_quiet hl ht, Option.some.injEq]
@@ -1311,6 +1355,14 @@ private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
   · simp only [h, ↓reduceIte]
   · simp only [h, Ne.symm h, ↓reduceIte]
 
+
+/-- For `0 < lo`, `hi < 1`, `0 < η` and `lo + m * η ≤ hi`, the clocked probe of an encoded
+configuration returns exactly the matching transition row, if there is one. -/
+private lemma clockedProbe_lookup {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool)
+    (a : Option Bool) :
+    clockedProbe M lo hi η (snapshot lo η c b) a = (lookup M c a).toList := by
+  rw [clockedProbe_eq M hη hh, circuitProbe_spec M h₀ h₁ hη hh, probe_snapshot M lo η hη]
 
 /-- One sampled transition of the corrected circuit. The ε probe and, if necessary, the
 input-read and regular probe are followed by the selected state and counter pulse trains.
@@ -1336,8 +1388,7 @@ private theorem drive_eq {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi
     (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (r : Row m k) (x : InputCells) :
     circuitDrive lo hi η (snapshot lo η c b) r x = driveRow lo hi η (snapshot lo η c b) r x := by
   let w := lo + c.state.val * η
-  have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
-  have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  obtain ⟨hl, ht⟩ : lo ≤ w ∧ w ≤ hi := stateCode_bounds hη hh c.state
   have hc : (snapshot lo η c b).control = w := rfl
   simp only [circuitDrive, hc, chain_eval h₀ h₁ _ _ _ hl ht]
   rfl
@@ -1389,32 +1440,11 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def circuitStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :=
   (circuitBlock M lo hi η s).1
 
-private theorem sample_circuit {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
-    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
-    sample (circuitStep M lo hi η) (initialNetwork k lo w) i =
-      sample (blockStep M lo hi η) (initialNetwork k lo w) i := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    simp only [sample, ih]
-    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-    rw [h]
-    cases sample (machineStep M) (initial m k w) i with
-    | none => rfl
-    | some c => simp only [Option.map_some, Option.bind_some, circuitStep, circuit_eq M h₀ h₁ hη hh]
-
-private theorem reached_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
-    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ)
-    (s : Boundary k) (hs : sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s) :
-    circuitStep M lo hi η s = blockStep M lo hi η s := by
-  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-  rw [hs] at h
-  cases hc : sample (machineStep M) (initial m k w) i with
-  | none => simp [hc] at h
-  | some c =>
-    simp only [hc, Option.map_some, Option.some.injEq] at h
-    subst s
-    exact circuit_eq M h₀ h₁ hη hh c b
+private theorem tracks_circuit {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) : Tracks M lo η (circuitStep M lo hi η) := by
+  intro c b
+  rw [circuitStep, circuit_eq M h₀ h₁ hη hh]
+  exact tracks_block M hη hh c b
 
 /-- For a deterministic binary machine, `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`,
 the sampled synaptic circuit reproduces every reached configuration, including at a finite halt.
@@ -1432,13 +1462,9 @@ theorem circuit_simulates {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ :
     (∀ i, (sample f s₀ i).map observe = (run i).map (encode lo η)) ∧
       (∀ i c, run i = some c → ∃ s, sample f s₀ i = some s ∧
         (f s).map Prod.fst = (machineStep M c).map Prod.fst) ∧
-      (∀ s, (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3 * m)) := by
-  dsimp only
-  refine ⟨fun i => ?_, fun i c hc => ?_, circuitBlock_bound M lo hi η⟩
-  · rw [sample_circuit M h₀ h₁ hη hh, blockConfigurations M hη hh]
-  · obtain ⟨s,hs,ht⟩ := blockTransitions M hη hh w i c hc
-    exact ⟨s, (sample_circuit M h₀ h₁ hη hh w i).trans hs, by
-      rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht⟩
+      (∀ s, (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3 * m)) :=
+  have h := tracks_circuit M h₀ h₁ hη hh
+  ⟨h.configurations w, h.transitions w, circuitBlock_bound M lo hi η⟩
 
 /-- For a deterministic binary machine, `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`,
 the sampled synaptic circuit accepts `w` iff the machine accepts `w`: there is a reached
@@ -1452,13 +1478,8 @@ theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀
     (∃ i s, sample (circuitStep M lo hi η) (initialNetwork k lo w) i = some s ∧
       circuitStep M lo hi η s = none ∧ s.input.c14 = 0 ∧
       ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
-    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
-  rw [← blockAccepts_iff M hη hh]
-  simp only [sample_circuit M h₀ h₁ hη hh]
-  constructor <;> rintro ⟨i,s,hs,ht,hw,hq⟩ <;> refine ⟨i,s,hs,?_,hw,hq⟩
-  · simpa only [reached_eq M h₀ h₁ hη hh w i s hs] using ht
-  · rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht
-
+    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c :=
+  (tracks_circuit M h₀ h₁ hη hh).accepts_iff hη w
 
 /-- Every deterministic binary counter machine admits rational state codes strictly between
 zero and one: use lower bound `1/4`, upper bound `3/4` and spacing `1/(4(m+1))` for `m+1` states.
@@ -1705,9 +1726,7 @@ private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
   have cap (r : Row m k) : 18 + max 5 (3 * trainLength m r.src r.dst) ≤ n := by
     dsimp [n]; gcongr; exact train_bound _ _ _
   have hn : 23 ≤ n := by dsimp [n]; omega
-  have query (a : Option Bool) : clockedProbe M lo hi η s a = (lookup M c a).toList :=
-    (clockedProbe_eq M hη hh c phase a).trans
-      ((circuitProbe_spec M h₀ h₁ hη hh c phase a).trans (probe_snapshot M lo η hη c phase a))
+  have query : ∀ a, clockedProbe M lo hi η s a = _ := clockedProbe_lookup M h₀ h₁ hη hh c phase
   have ep (a : Option Bool) (N : ℕ) (hc : 6 ≤ N) := eval_runs (runs_probe M lo hi η s a) N hc
   have er (N : ℕ) (hc : 4 ≤ N) := eval_runs (runs_read s.input) N hc
   have ed (r : Row m k) (x : InputCells) (N : ℕ) (hc : max 5 (3 * trainLength m r.src r.dst) ≤ N) :
@@ -1741,15 +1760,14 @@ theorem circuit_halts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ :
     (∃ s, sample (circuitStep M lo hi η) (initialNetwork k lo w) i = some s ∧
       circuitStep M lo hi η s = none) ↔
     ∃ c, sample (machineStep M) (initial m k w) i = some c ∧ machineStep M c = none := by
-  rw [sample_circuit M h₀ h₁ hη hh]
-  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  have t := tracks_circuit M h₀ h₁ hη hh
+  obtain ⟨b, h⟩ := t.sample_eq w i
   rw [h]
-  cases hc : sample (machineStep M) (initial m k w) i with
+  cases sample (machineStep M) (initial m k w) i with
   | none => simp
   | some c =>
-    simp only [Option.map_some, Option.some.injEq, exists_eq_left']
-    rw [circuitStep, circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh]
-    cases machineStep M c <;> simp
+    obtain ⟨b', hs⟩ := t c b
+    simp [hs]
 
 /-- A synchronous state during a quiet interval consists of the entire input circuit and
 the full transmission, detector, state, and counter frame. The captured transition label is
@@ -1784,22 +1802,21 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def quietBoundary {m k : ℕ} (s : QuietFrame m k) : Boundary k :=
   ⟨s.input, s.probe.state.weight, s.probe.counters⟩
 
+private lemma detector_lower_off (u : Bool) (z : List Bool) :
+    detectorOutput (u :: false :: z) = false := by
+  apply Bool.eq_false_iff.mpr
+  intro h
+  exact Bool.noConfusion ((detectorOutput_spec _ (by simp)).mp h false (by simp))
+
 private theorem idle_once {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (b : Bool) :
     idleTick lo hi η (quietStart m (snapshot lo η c b)) = quietStart m (snapshot lo η c (!b)) := by
-  let v := lo + c.state.val * η
-  have hl : lo ≤ v := le_add_of_nonneg_right (by positivity)
-  have ht : v ≤ hi := le_trans (by dsimp [v]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  obtain ⟨hl, ht⟩ := stateCode_bounds hη hh c.state
   have hx : ∀ b, (snapshot lo η c b).input = readyInput (stackWeight c.unread) b := fun _ => rfl
-  have noOut (z : List Bool) : detectorOutput (false :: false :: z) = false := by
-    apply Bool.eq_false_iff.mpr
-    intro h
-    have hbad := (detectorOutput_spec (false :: false :: z) (by simp)).mp h false (by simp)
-    contradiction
   unfold idleTick quietStart
   rw [hx, hx, show inputTick 0 0 0 0 = unstack from rfl, ready_quiet]
   norm_num [probeTick, snapshot, state_quiet (w := lo + c.state.val * η) hl ht, counter_quiet,
-    threshold, noOut]
+    threshold, detector_lower_off]
 
 private theorem idle_many {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (b : Bool) (n : ℕ) :
@@ -1930,12 +1947,6 @@ def upperStart {k : ℕ} (m : ℕ) (u : Bool) (s : Boundary k) : QuietFrame m k 
 private lemma upper_false {k : ℕ} (m : ℕ) (s : Boundary k) :
     upperStart m false s = quietStart m s := by rfl
 
-private lemma detector_lower_off (u : Bool) (z : List Bool) :
-    detectorOutput (u :: false :: z) = false := by
-  apply Bool.eq_false_iff.mpr
-  intro h
-  exact Bool.noConfusion ((detectorOutput_spec _ (by simp)).mp h false (by simp))
-
 /-- When every lower comparator is off, changing only the upper comparator vector leaves
 the *entire* next probe state unchanged. This holds for arbitrary states, counters and delay
 lines, and after injecting any next pulse (silence, a regular bit, or ε). In particular there
@@ -2004,9 +2015,7 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem driveTap_state {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
     (hη : 0 < η) (hh : lo + m * η ≤ hi) (r : Row m k) :
     (driveTap lo hi η (lo + r.src.val * η) r).1 = ⟨0, 0, lo + r.dst.val * η⟩ := by
-  have bounded (i : Fin (m + 1)) : lo ≤ lo + i.val * η ∧ lo + i.val * η ≤ hi :=
-    ⟨le_add_of_nonneg_right (by positivity),
-      le_trans (by gcongr; exact Nat.le_of_lt_succ i.isLt) hh⟩
+  have bounded := stateCode_bounds hη hh
   let target : StateCells := ⟨0, 0, lo + r.dst.val * η⟩
   have hold (n : ℕ) (z : StateCells × ℚ) (hz : z.1 = target) :
       ((tappedTick lo hi η 0 0)^[n] z).1 = target := by
@@ -2097,6 +2106,27 @@ private lemma unread_step {m k : ℕ} (M : Machine m k) (c d : Config m k) (a : 
       | none => simp [hr] at h
       | some r => simp only [hr, Option.map_some, Option.some.injEq] at h; cases h; simp [move, hw]
 
+/-- For `0 < η` and `lo + m * η ≤ hi`, suppose the block from `s` ends with outcome `out` and
+`left` unused ticks, and that its final boundary (`s` itself at a halt), with the concurrently
+clocked input cells, encodes `d` in copy phase `b`. Then the whole period reports the label of
+`out` and ends at the encoding of `d` after `left` padding ticks, with no budget left; the
+upper comparators keep the threshold of the residual post-cell signal only if `left = 0`. -/
+private lemma runPeriod_of_block {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) {s : Boundary k} {out left} {d : Config m k} {b : Bool}
+    (act : timedBlock M lo hi η s (18 + max 5 (3 * m)) = some (out, left))
+    (hd : { (out.map Prod.snd).getD s with
+        input := clockInputDuring (out.any fun p => p.1.isNone)
+          (18 + max 5 (3 * m) - left) s.input } = snapshot lo η d b) :
+    runPeriod M lo hi η s = some ((out.map Prod.fst, upperStart m
+      (threshold (residualPost M lo hi η s (out.map Prod.fst)) && decide (left = 0))
+      (snapshot lo η d (Bool.not^[left] b))), 0) := by
+  unfold runPeriod
+  change (timedBlock M lo hi η s _).bind _ = _
+  rw [act]
+  change (ticks (idleTick lo hi η) left (handoffFrame m _ _) left).bind _ = _
+  rw [hd, handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _), pad_snapshot hη hh]
+  rfl
+
 private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (b : Bool) :
@@ -2118,27 +2148,14 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
   have act := budget_snapshot M h₀ h₁ hη hh c b
   change timedBlock M lo hi η s period = some ((circuitBlock M lo hi η s).1, left) at act
   rw [circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh] at act
+  have el : period - left = used := by omega
   dsimp only
   cases ht : machineStep M c with
   | none =>
-    have hcopy := copy_read c.unread b used
-    let q := Bool.not^[used-11] true
-    let d : Config m k := {c with unread := c.unread.tail}
-    have ha : {s with input := clockInputDuring false used s.input} = snapshot lo η d q := by
-      rw [hx, hcopy]; rfl
-    have rp : runPeriod M lo hi η s = some ((none, quietStart m (snapshot lo η d
-        (Bool.not^[left] q))), 0) := by
-      unfold runPeriod
-      change (timedBlock M lo hi η s period).bind _ = _
-      rw [ht] at act
-      rw [act]
-      have el : period - left = used := by dsimp [left]; omega
-      change ((ticks (idleTick lo hi η) left (handoffFrame m 0
-        {s with input := clockInputDuring false (period-left) s.input}) left).bind _) = _
-      rw [el, ha, handoff_eq m 0 _ le_rfl, pad_snapshot hη hh]
-      simp only [threshold, show ¬ (1 : ℚ) ≤ 0 by norm_num, decide_false, Bool.false_and,
-        upper_false]; rfl
-    exact ⟨_, rp, fun _ => rfl⟩
+    rw [ht] at act
+    exact ⟨_, runPeriod_of_block M hη hh (d := {c with unread := c.unread.tail}) act (by
+      change {s with input := clockInputDuring false (period - left) s.input} = _
+      rw [el, hx, copy_read]; rfl), fun _ => rfl⟩
   | some p =>
     obtain ⟨a,d⟩ := p
     have hud := unread_step M c d a ht
@@ -2146,39 +2163,23 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     cases a with
     | none =>
       have hu : d.unread = c.unread := hud
-      have he : {snapshot lo η d (!b) with input := clockInputDuring true used s.input} =
-          snapshot lo η d (Bool.not^[used] b) := by rw [hx, copy_eps, ← hu]; rfl
-      unfold runPeriod
-      change (timedBlock M lo hi η s period).bind _ = _
-      rw [act]
-      change (ticks (idleTick lo hi η) left (handoffFrame m
-        (residualPost M lo hi η s (some none))
-        {snapshot lo η d (!b) with input := clockInputDuring true (period-left) s.input})
-        left).bind _ = _
-      rw [show period-left = used by dsimp [left]; omega, he,
-        handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _), pad_snapshot hη hh]
       have it : Bool.not^[left] (Bool.not^[used] b) = Bool.not^[period] b := by
-        rw [← Function.iterate_add_apply, show left + used = period by dsimp [left]; omega]
-      simp only [Option.bind_some, it]; rfl
+        rw [← Function.iterate_add_apply, show left + used = period by omega]
+      refine (runPeriod_of_block M hη hh (d := d) (b := Bool.not^[used] b) act ?_).trans ?_
+      · change {snapshot lo η d (!b) with
+          input := clockInputDuring true (period - left) s.input} = _
+        rw [el, hx, copy_eps, ← hu]; rfl
+      · rw [it]; rfl
     | some bit =>
       have hu : d.unread = c.unread.tail := hud
-      have he : {snapshot lo η d true with input := clockInputDuring false used s.input} =
-          snapshot lo η d (Bool.not^[used-11] true) := by rw [hx, copy_read, ← hu]; rfl
-      unfold runPeriod
-      change (timedBlock M lo hi η s period).bind _ = _
-      rw [act]
-      change (ticks (idleTick lo hi η) left (handoffFrame m
-        (residualPost M lo hi η s (some (some bit)))
-        {snapshot lo η d true with input := clockInputDuring false (period-left) s.input})
-        left).bind _ = _
-      rw [show period-left = used by dsimp [left]; omega, he,
-        handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _), pad_snapshot hη hh]
-      rfl
+      exact runPeriod_of_block M hη hh act (by
+        change {snapshot lo η d true with
+          input := clockInputDuring false (period - left) s.input} = _
+        rw [el, hx, copy_read, ← hu]; rfl)
 
-private lemma period_step_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
-    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
-    (c : Config m k) (b : Bool) : ∃ b', periodStep M lo hi η (snapshot lo η c b) =
-      (machineStep M c).map (fun p => (p.1, snapshot lo η p.2 b')) := by
+private lemma tracks_period {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) : Tracks M lo η (periodStep M lo hi η) := by
+  intro c b
   have hp := period_on_snapshot M h₀ h₁ hη hh c b
   dsimp only at hp
   cases h : machineStep M c with
@@ -2190,24 +2191,6 @@ private lemma period_step_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     obtain ⟨a,d⟩ := p
     rw [h] at hp
     exact ⟨_, by rw [periodStep, hp]; rfl⟩
-
-private theorem period_samples {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
-    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
-    (w : List Bool) (n : ℕ) : ∃ b,
-    sample (periodStep M lo hi η) (initialNetwork k lo w) n =
-      (sample (machineStep M) (initial m k w) n).map (fun c => snapshot lo η c b) := by
-  induction n with
-  | zero => exact ⟨true, congrArg some (initial_snapshot m k lo η w)⟩
-  | succ n ih =>
-    obtain ⟨b,h⟩ := ih
-    simp only [sample, h]
-    cases hc : sample (machineStep M) (initial m k w) n with
-    | none => exact ⟨b, rfl⟩
-    | some c =>
-      simp only [Option.map_some, Option.bind_some]
-      obtain ⟨b', hb⟩ := period_step_encode M h₀ h₁ hη hh c b
-      rw [hb]
-      cases machineStep M c <;> exact ⟨b', rfl⟩
 
 /-- For `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`, every reached machine configuration
 after `n` transitions has a matching physical sample after `n` entire periods. The only
@@ -2226,7 +2209,7 @@ theorem fullPeriod_trace {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       observe s = encode lo η c ∧
       runPeriod M lo hi η s = some (((machineStep M c).map Prod.fst, f), 0) ∧
       ∀ r, f.probe.out r = false := by
-  obtain ⟨b,h⟩ := period_samples M h₀ h₁ hη hh w n
+  obtain ⟨b, h⟩ := (tracks_period M h₀ h₁ hη hh).sample_eq w n
   refine ⟨⟨b,h⟩, ?_⟩
   intro c hc
   have hp := period_on_snapshot M h₀ h₁ hη hh c b
@@ -2290,16 +2273,11 @@ theorem timedBlock_fixed_period {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       ∀ r, f.probe.out r = false := by
   obtain ⟨⟨b,h⟩, ht⟩ := fullPeriod_trace M h₀ h₁ hη hh w i
   rw [hs] at h
-  cases hc : sample (machineStep M) (initial m k w) i with
-  | none => simp [hc] at h
-  | some c =>
-    obtain ⟨s',f,hs',_,hr,ho⟩ := ht c hc
-    rw [hs, Option.some.injEq] at hs'
-    subst s'
-    refine ⟨f, ?_, ho⟩
-    cases hm : machineStep M c with
-    | none => rw [hm] at hr; simp [periodStep, hr]
-    | some v => rw [hm] at hr; simp [periodStep, hr]
+  obtain ⟨c, hc, -⟩ := Option.map_eq_some_iff.mp h.symm
+  obtain ⟨s', f, hs', _, hr, ho⟩ := ht c hc
+  obtain rfl := Option.some.inj (hs.symm.trans hs')
+  refine ⟨f, ?_, ho⟩
+  cases hm : machineStep M c <;> rw [hm] at hr <;> simp [periodStep, hr]
 
 /-- For a deterministic binary machine, `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`,
 acceptance after whole, padded periods is equivalent to acceptance by this machine. The
@@ -2312,26 +2290,8 @@ theorem fullPeriod_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     (∃ i s, sample (periodStep M lo hi η) (initialNetwork k lo w) i = some s ∧
       periodStep M lo hi η s = none ∧ s.input.c14 = 0 ∧
       ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
-      ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
-  have accept (c : Config m k) (b : Bool) :
-      (periodStep M lo hi η (snapshot lo η c b) = none ∧ stackWeight c.unread = 0 ∧
-        ∃ q, M.final q = true ∧ lo + c.state.val * η = lo + q.val * η) ↔ acceptingHalt M c := by
-    obtain ⟨b', hb⟩ := period_step_encode M h₀ h₁ hη hh c b
-    rw [← block_accept_snapshot M hη hh c b, hb, block_snapshot M hη hh]
-    cases machineStep M c <;> simp
-  constructor
-  · rintro ⟨i,s,hs,ha⟩
-    obtain ⟨b,h⟩ := period_samples M h₀ h₁ hη hh w i
-    rw [hs] at h
-    cases hc : sample (machineStep M) (initial m k w) i with
-    | none => simp [hc] at h
-    | some c =>
-      simp only [hc, Option.map_some, Option.some.injEq] at h
-      subst s
-      exact ⟨i,c,hc,(accept c b).mp ha⟩
-  · rintro ⟨i,c,hc,ha⟩
-    obtain ⟨b,h⟩ := period_samples M h₀ h₁ hη hh w i
-    exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h, (accept c b).mpr ha⟩
+      ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c :=
+  (tracks_period M h₀ h₁ hη hh).accepts_iff hη w
 
 /-- Assume `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`. For unread input `bit :: w`
 with no ε row and a matching regular row `r`, if its state/counter drive fills the longest
@@ -2353,9 +2313,7 @@ theorem fullPeriod_regular_noPadding {m k : ℕ} (M : Machine m k) {lo hi η : �
       (threshold (driveTap lo hi η s.control r).2)
       (snapshot lo η (move c r w) (Bool.not^[period - 11] true))), 0) := by
   let s := snapshot lo η c phase
-  have query (a : Option Bool) : clockedProbe M lo hi η s a = (lookup M c a).toList :=
-    (clockedProbe_eq M hη hh c phase a).trans
-      ((circuitProbe_spec M h₀ h₁ hη hh c phase a).trans (probe_snapshot M lo η hη c phase a))
+  have query : ∀ a, clockedProbe M lo hi η s a = _ := clockedProbe_lookup M h₀ h₁ hη hh c phase
   have hs : s.input = readyInput (stackWeight c.unread) phase := rfl
   have cost : (circuitBlock M lo hi η s).2 = 18 + max 5 (3 * m) := by
     simp [circuitBlock, query, he, hr, hs, ports_ready, hw, hlen]
