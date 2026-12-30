@@ -106,16 +106,24 @@ private instance nA (n : ℕ) : Fact (¬IsSquare (A n)) :=
 private lemma nB (n : ℕ) : ¬IsSquare (B n) := fun h ↦
   notD n ((normA n).2 ▸ h.map QuadraticAlgebra.norm)
 
-private lemma notProd (n : ℕ) : ¬IsSquare (A n * B n) := by
-  rw [prodAB]; rintro ⟨x, X⟩; have hr := congrArg QuadraticAlgebra.re X;
-  have hi := congrArg QuadraticAlgebra.im X
-  change D n = x.re * x.re + d n * x.im * x.im at hr;
+/-- Over a domain where `2 ≠ 0`, if neither `a` nor `r * a` is a square,
+then `a` remains nonsquare in the quadratic algebra with generator squaring to `r`. -/
+private lemma nonsquareMap {k : Type*} [ringK : CommRing k] [dom : IsDomain k]
+    [two : NeZero (2 : k)] {r a : k} (ha : ¬IsSquare a) (hra : ¬IsSquare (r * a)) :
+    ¬IsSquare (algebraMap k (QuadraticAlgebra k r 0) a) := by
+  rintro ⟨x, hx⟩
+  have hr : a = x.re * x.re + r * x.im * x.im := congrArg QuadraticAlgebra.re hx
+  have hi := congrArg QuadraticAlgebra.im hx
   change 0 = x.re * x.im + x.im * x.re + 0 * x.im * x.im at hi
-  have z : x.re * x.im = 0 := by linarith
-  rcases mul_eq_zero.mp z with h | h
-  · rw [h] at hr; have H : D n > 0 := by dsimp [D, c]; positivity
-    nlinarith [mul_nonpos_of_nonpos_of_nonneg (negD n).le (sq_nonneg x.im)]
-  · exact notD n ⟨x.re, by simpa [h] using hr⟩
+  have z : 2 * (x.re * x.im) = 0 := by linear_combination -hi
+  rcases mul_eq_zero.mp ((mul_eq_zero.mp z).resolve_left two.out) with h | h
+  · apply hra; refine ⟨r * x.im, ?_⟩; rw [hr, h]; ring
+  · exact ha ⟨x.re, by simpa [h] using hr⟩
+
+private lemma notProd (n : ℕ) : ¬IsSquare (A n * B n) := by
+  rw [prodAB]
+  have H : D n > 0 := by dsimp [D, c]; positivity
+  exact nonsquareMap (notD n) fun h ↦ (mul_neg_of_neg_of_pos (negD n) H).not_ge h.nonneg
 
 private abbrev R (n : ℕ) :=
   QuadraticAlgebra (F n) (A n) 0
@@ -124,15 +132,7 @@ private abbrev b (n : ℕ) : R n :=
   algebraMap (F n) _ (B n)
 
 private instance nb (n : ℕ) : Fact (¬IsSquare (b n)) :=
-  ⟨by
-    rintro ⟨x, X⟩; have hr := congrArg QuadraticAlgebra.re X;
-    have hi := congrArg QuadraticAlgebra.im X
-    change B n = x.re * x.re + A n * x.im * x.im at hr;
-    change 0 = x.re * x.im + x.im * x.re + 0 * x.im * x.im at hi
-    have z : x.re * x.im = 0 := by linear_combination -hi / 2
-    rcases mul_eq_zero.mp z with h | h
-    · apply notProd n; refine ⟨A n * x.im, ?_⟩; rw [hr, h]; ring
-    · exact nB n ⟨x.re, by simpa [h] using hr⟩⟩
+  ⟨nonsquareMap (nB n) (notProd n)⟩
 
 private abbrev L (n : ℕ) :=
   QuadraticAlgebra (R n) (b n) 0
@@ -225,16 +225,11 @@ private lemma deg (n : ℕ) : (f n).natDegree = 4 := by dsimp [f]; compute_degre
 private lemma minimal (n : ℕ) : minpoly ℚ (p n) = f n := by
   have dim : FiniteDimensional ℚ (R n) := Module.Finite.trans (F n) (R n)
   have h := IsIntegral.of_finite ℚ (p n)
-  have eq : IntermediateField.adjoin ℚ {p n} = ⊤ := by
-    apply SetLike.coe_injective;
-    change ((IntermediateField.adjoin ℚ {p n}).toSubalgebra : Set (R n)) = _;
-    rw [IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic h.isAlgebraic, topR]; rfl
-  have d := IntermediateField.adjoin.finrank h; rw [eq] at d
-  have e : finrank ℚ (↥(⊤ : IntermediateField ℚ (R n))) = 4 :=
-    IntermediateField.topEquiv.toLinearEquiv.finrank_eq.trans (rank4 n)
-  exact
-    (Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic h) (mon n)
-        (minpoly.dvd ℚ _ (evalP n)) (by rw [deg, ← d, e])).symm
+  let pb := PowerBasis.ofAdjoinEqTop h (topR n)
+  have degree : (minpoly ℚ (p n)).natDegree = 4 :=
+    pb.natDegree_minpoly.trans (pb.finrank.symm.trans (rank4 n))
+  exact (Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic h) (mon n)
+    (minpoly.dvd ℚ _ (evalP n)) (by rw [deg, degree])).symm
 
 private def roots (n : ℕ) : Fin 4 → L n :=
   ![(3 + U n) / 2, (3 - U n) / 2, (3 + V n) / 2, (3 - V n) / 2]
@@ -596,9 +591,8 @@ private lemma large (p : ℕ) [Fact p.Prime] (four : 4 < p) (I : Ideal R) (nz : 
   let al (i : J) : Algebra k (E i) := ZMod.algebra _ _
   have : Finite (R ⧸ I) := Nat.finite_of_card_ne_zero (card ▸ pow_ne_zero 4 pp.ne_zero)
   have project := (Function.Surjective.piMap sur).comp et.surjective
-  have onto (i : J) : Function.Surjective (fun w : (∀ j, E j) ↦ w i) := fun x ↦
-    ⟨Function.update (fun j : J ↦ (0 : E j)) i x, Function.update_self ..⟩
-  let fin (i : J) : Finite (E i) := Finite.of_surjective _ ((onto i).comp project)
+  let fin (i : J) : Finite (E i) :=
+    Finite.of_surjective _ ((Function.surjective_eval (β := E) i).comp project)
   let fd (i : J) : Module.Finite k (E i) := Module.Finite.of_finite
   let dim (i : J) := finrank k (E i)
   have sum : ∑ i : J, dim i ≤ 4 := by
@@ -657,16 +651,11 @@ private lemma large (p : ℕ) [Fact p.Prime] (four : 4 < p) (I : Ideal R) (nz : 
     apply (Ideal.Quotient.isUnit_mk_pow_iff_notMem (P i) (ep i).ne').mpr; intro Z;
     have T := Ideal.Quotient.eq_zero_iff_mem.mpr Z; change q i _ = 0 at T;
     rw [mapE, same, hH] at T
-    have D := minpoly.dvd k (v i) T;
-    have ri (l : J) : Irreducible (m l) := minpoly.irreducible (IsIntegral.of_finite k (v l));
-    have assoc : Associated (m i) (m j) := (ri i).associated_of_dvd (ri j) D
-    have M : m i = m j :=
-      (Polynomial.eq_of_monic_of_dvd_of_natDegree_le
-          (minpoly.monic (IsIntegral.of_finite k (v i)))
-          (minpoly.monic (IsIntegral.of_finite k (v j))) D
-          (Polynomial.natDegree_le_of_dvd assoc.dvd' (ri i).ne_zero)).symm;
+    have integral := IsIntegral.of_finite k (v j)
+    have M : m j = m i :=
+      minpoly.eq_of_irreducible_of_monic (minpoly.irreducible integral) T (minpoly.monic integral)
     apply ne; apply idx.injective; rw [← coeff i, ← coeff j];
-    exact congrArg Polynomial.nextCoeff M
+    exact congrArg Polynomial.nextCoeff M.symm
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (et.symm x); refine ⟨a, ?_⟩; intro z;
   obtain ⟨g, G⟩ := glue x H e loc kill unit (et (Ideal.Quotient.mk I z)); use g;
   apply Ideal.Quotient.eq.mp; apply et.injective;
@@ -712,6 +701,14 @@ private lemma spanEq {R : Type*} [CommRing R] (b : Basis J ℤ R) (a : R) :
       (Algebra.aeval_charpoly_leftMulMatrix b a);
   rw [E] at H; simpa using H
 
+/-- In a four-element ℤ-basis of an additive commutative group, right multiplication
+by an integer matrix takes the corresponding linear combinations of the columns. -/
+private lemma mulCoords {R : Type*} [grp : AddCommGroup R] (b : Basis J ℤ R) (v : J → R)
+    (N : Matrix J J ℤ) (i j : J) :
+    (b.toMatrix v * N) i j = b.coord i (∑ k, N k j • v k) := by
+  rw [Matrix.mul_apply, map_sum]
+  simp [Basis.toMatrix_apply, mul_comm]
+
 private lemma indexDet {R : Type*} [CommRing R] (b : Module.Basis J ℤ R) (a : R) :
     ix a = (b.toMatrix (cols a)).det.natAbs := by
   classical
@@ -724,13 +721,9 @@ private lemma indexDet {R : Type*} [CommRing R] (b : Module.Basis J ℤ R) (a : 
       rw [← span, Submodule.mem_span_range_iff_exists_fun] at D; exact D
     choose c C using V; let N : Matrix J J ℤ := of fun j i ↦ c i j
     have mn : M * N = (ix a : ℤ) • (1 : Matrix J J ℤ) := by
-      ext i j; rw [Matrix.mul_apply]; let g := b.coord i
-      have V : ∑ l, c j l • cols a l = (ix a : ℤ) • b j := by
-        simpa only [natCast_zsmul] using C j
-      have T := congrArg g V; rw [map_sum, g.map_smul] at T; simp_rw [g.map_smul] at T
-      by_cases e : i = j <;>
-        simpa [g, M, N, Basis.toMatrix_apply, Basis.repr_self_apply, Matrix.one_apply, e,
-          Ne.symm, mul_comm] using T
+      ext i j
+      rw [mulCoords, show ∑ k, N k j • cols a k = ix a • b j from C j, map_nsmul]
+      simp [Finsupp.single_apply, Matrix.one_apply, eq_comm, mul_ite]
     have P := congrArg Matrix.det mn;
     rw [Matrix.det_mul, H, zero_mul, Matrix.det_smul, Matrix.det_one, mul_one,
       Fintype.card_fin] at P;
@@ -738,14 +731,10 @@ private lemma indexDet {R : Type*} [CommRing R] (b : Module.Basis J ℤ R) (a : 
   · have li : LinearIndependent ℤ (cols a) :=
       LinearIndependent.of_comp b.equivFun.toLinearMap
         (Matrix.linearIndependent_cols_of_det_ne_zero H)
-    let B := Module.Basis.span li; let _ := Module.Free.of_basis b;
-    let _ := Module.Finite.of_basis b
-    have V := Submodule.natAbs_det_basis_change b (Submodule.span ℤ (Set.range (cols a))) B
-    rw [← show Nat.card (R ⧸ S) = ix a from rfl, ← span, ← V, Module.Basis.det_apply];
-    have E : (Subtype.val ∘ ⇑B) = cols a := by
-      funext i;
-      exact congrArg Subtype.val (Module.Basis.span_apply li i)
-    rw [E]
+    change S.toAddSubgroup.index = _
+    rw [← span, AddSubgroup.index_eq_natAbs_det b _ (Basis.span li), Basis.det_apply]
+    exact congrArg (fun v ↦ (b.toMatrix v).det.natAbs)
+      (funext fun i ↦ congrArg Subtype.val (Basis.span_apply li i))
 
 private def lag {T : Type*} [Field T] (a : T) : J → T :=
   ![-((a - 1) * (a - 2) * (a - 3)) / 6, a * (a - 2) * (a - 3) / 2,
@@ -935,47 +924,40 @@ private lemma dx {p : ℕ} [Fact p.Prime] (e : (O K ⧸ piIdeal p) ≃+* (J → 
   simp only [map_sub, map_zero, map_pow, Pi.sub_apply, Pi.pow_apply, Pi.zero_apply,
     ZMod.pow_card, sub_self]
 
+/-- In a commutative ring with a four-element ℤ-basis, if the powers of `x` sheared by
+`shear p` are the combinations of `v` given by an integer matrix `D` of determinant
+`d : ℕ`, then `d` divides the index of ℤ[x]. -/
+private lemma shearDvd {R : Type*} [ringR : CommRing R] (b : Basis J ℤ R) (p : ℕ) {x : R}
+    (v : J → R) {D : Matrix J J ℤ} {d : ℕ} (hd : D.det = d)
+    (h : ∀ j, ∑ k, shear p k j • cols x k = ∑ k, D k j • v k) : d ∣ ix x := by
+  have eq : b.toMatrix (cols x) * shear p = b.toMatrix v * D := by
+    ext i j
+    rw [mulCoords, mulCoords, h]
+  have A := congrArg Matrix.det eq
+  rw [Matrix.det_mul, Matrix.det_mul, sheardet, mul_one, hd] at A
+  rw [indexDet b, ← Int.natCast_dvd]
+  exact ⟨_, A.trans (mul_comm ..)⟩
+
 omit [NumberField K] in
 private lemma low2 (b : Basis J ℤ (O K)) (e : (O K ⧸ piIdeal 2) ≃+* (J → ZMod 2)) (x : O K) :
     4 ∣ ix x := by
   obtain ⟨z, Z⟩ := dx e x;
   have Z' : x ^ 3 - x ^ 2 = 2 * (x * z) := by linear_combination x * Z
-  let M := b.toMatrix (cols x); let N := b.toMatrix ![1, x, z, x * z]
   let D : Matrix J J ℤ := Matrix.diagonal ![1, 1, 2, 2]
-  have P : M * shear 2 = N * D := by
-    ext i j; let g := b.coord i
-    have A : x ^ 2 - x = (2 : ℤ) • z := by simpa [zsmul_eq_mul] using Z
-    have A' : x ^ 3 - x ^ 2 = (2 : ℤ) • (x * z) := by simpa [zsmul_eq_mul] using Z'
-    have T := congrArg g A; have T' := congrArg g A'; rw [g.map_sub, g.map_smul] at T T';
-    change (b.repr (x ^ 2)) i - (b.repr x) i = 2 * (b.repr z) i at T;
-    change (b.repr (x ^ 3)) i - (b.repr (x ^ 2)) i = 2 * (b.repr (x * z)) i at T'
-    fin_cases j <;>
-        simp [M, N, D, shear, Matrix.mul_apply, Fin.sum_univ_four, Basis.toMatrix_apply,
-          cols] <;>
-      omega
   have d : D.det = 4 := by decide +kernel
-  have A := congrArg Matrix.det P;
-  rw [Matrix.det_mul, Matrix.det_mul, sheardet, mul_one, d] at A;
-  rw [indexDet, ← Int.natCast_dvd]; exact ⟨_, A.trans (mul_comm ..)⟩
+  refine shearDvd b 2 ![1, x, z, x * z] d fun j ↦ ?_
+  fin_cases j <;> simp [D, shear, Matrix.diagonal_apply, Fin.sum_univ_four, cols,
+    zsmul_eq_mul, neg_add_eq_sub, Z, Z']
 
 omit [NumberField K] in
 private lemma low3 (b : Basis J ℤ (O K)) (e : (O K ⧸ piIdeal 3) ≃+* (J → ZMod 3)) (x : O K) :
     3 ∣ ix x := by
-  obtain ⟨z, Z⟩ := dx e x; let M := b.toMatrix (cols x);
-  let N := b.toMatrix ![1, x, x ^ 2, z]; let D : Matrix J J ℤ := Matrix.diagonal ![1, 1, 1, 3]
-  have P : M * shear 3 = N * D := by
-    ext i j; let g := b.coord i;
-    have A : x ^ 3 - x = (3 : ℤ) • z := by simpa [zsmul_eq_mul] using Z
-    have T := congrArg g A; rw [g.map_sub, g.map_smul] at T;
-    change (b.repr (x ^ 3)) i - (b.repr x) i = 3 * (b.repr z) i at T
-    fin_cases j <;>
-        simp [M, N, D, shear, Matrix.mul_apply, Fin.sum_univ_four, Basis.toMatrix_apply,
-          cols]
-    omega
+  obtain ⟨z, Z⟩ := dx e x
+  let D : Matrix J J ℤ := Matrix.diagonal ![1, 1, 1, 3]
   have d : D.det = 3 := by decide +kernel
-  have A := congrArg Matrix.det P;
-  rw [Matrix.det_mul, Matrix.det_mul, sheardet, mul_one, d] at A;
-  rw [indexDet, ← Int.natCast_dvd]; exact ⟨_, A.trans (mul_comm ..)⟩
+  refine shearDvd b 3 ![1, x, x ^ 2, z] d fun j ↦ ?_
+  fin_cases j <;> simp [D, shear, Matrix.diagonal_apply, Fin.sum_univ_four, cols,
+    zsmul_eq_mul, neg_add_eq_sub, Z]
 
 omit [NumberField K] in
 private lemma undeformed (b : Basis J ℤ (O K)) {v : J → O K} {a : O K}
@@ -983,16 +965,19 @@ private lemma undeformed (b : Basis J ℤ (O K)) {v : J → O K} {a : O K}
     ix a = 12 * (b.toMatrix v).det.natAbs := by
   let V : Matrix J J ℤ := Matrix.vandermonde fun i : J ↦ (i.val : ℤ)
   have eq : b.toMatrix (cols a) = b.toMatrix v * V := by
-    ext i j;
-    change (b.repr (a ^ j.val)) i = _; rw [H];
-    simp only [Matrix.mul_apply, V, Matrix.vandermonde_apply, Basis.toMatrix_apply];
-    let g := b.coord i; change g (∑ k : J, (k.val : O K) ^ j.val * v k) = _; rw [map_sum];
-    apply Finset.sum_congr rfl; intro k _;
-    rw [show (k.val : O K) ^ j.val * v k = ((k.val : ℤ) ^ j.val) • v k by simp [zsmul_eq_mul],
-      g.map_smul];
-    exact mul_comm ..
+    ext i j
+    rw [mulCoords]
+    change b.coord i (a ^ j.val) = _
+    simp only [H, V, Matrix.vandermonde_apply, zsmul_eq_mul, Int.cast_pow, Int.cast_natCast]
   have d : V.det = 12 := by decide +kernel
   rw [indexDet, eq, Matrix.det_mul, d, Int.natAbs_mul, mul_comm]; rfl
+
+/-- If a four-by-four integer matrix has nonzero determinant modulo `p`, then `p`
+does not divide the absolute value of its determinant. -/
+private lemma notDvdDet {p : ℕ} {M : Matrix J J ℤ}
+    (h : ((Int.castRingHom (ZMod p)).mapMatrix M).det ≠ 0) : ¬p ∣ M.det.natAbs := by
+  rw [← RingHom.map_det] at h
+  exact fun hd ↦ h ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr (Int.natCast_dvd.mpr hd))
 
 omit [NumberField K] in
 private lemma unimod (b : Basis J ℤ (O K)) {v : J → O K} (p : ℕ) [Fact p.Prime]
@@ -1011,12 +996,7 @@ private lemma unimod (b : Basis J ℤ (O K)) {v : J → O K} (p : ℕ) [Fact p.P
     rw [show q (v j) i = if j = i then 1 else 0 from W j i] at T;
     simpa [M, f, Matrix.mul_apply, Basis.toMatrix_apply, Matrix.one_apply, eq_comm,
       mul_comm] using T
-  have H := congrArg Matrix.det eq;
-  rw [Matrix.det_mul, ← RingHom.map_det, Matrix.det_one] at H; intro D;
-  have z : ((b.toMatrix v).det : ZMod p) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr (Int.natCast_dvd.mpr D);
-  change (M.det * ((b.toMatrix v).det : ZMod p)) = 1 at H; rw [z, mul_zero] at H;
-  exact zero_ne_one H
+  exact notDvdDet (Matrix.det_ne_zero_of_left_inverse eq)
 
 omit [NumberField K] in
 private lemma primeAvoid (b : Basis J ℤ (O K)) (p : ℕ) [Fact p.Prime] {x : O K}
@@ -1026,55 +1006,39 @@ private lemma primeAvoid (b : Basis J ℤ (O K)) (p : ℕ) [Fact p.Prime] {x : O
   have col (j : J) : ∃ c : J → ℤ, ∃ z : O K, b j - ∑ l : J, (c l) • cols x l = p • z := by
     obtain ⟨h, H⟩ := good (b j); obtain ⟨z, Z⟩ := Ideal.mem_span_singleton.mp H
     have A : aeval x h ∈ Submodule.span ℤ (Set.range (cols x)) := by
-      rw [spanEq b, Subalgebra.mem_toSubmodule, Algebra.adjoin_singleton_eq_range_aeval];
-      exact ⟨h, rfl⟩
+      rw [spanEq b]
+      exact Polynomial.aeval_mem_adjoin_singleton ℤ x
     obtain ⟨c, C⟩ := (Submodule.mem_span_range_iff_exists_fun ..).mp A;
     exact ⟨c, z, by rw [C, nsmul_eq_mul]; exact Z⟩
   choose c z T using col; let N : Matrix J J ℤ := Matrix.of fun i j ↦ c j i
   have eq : f.mapMatrix M * f.mapMatrix N = 1 := by
-    rw [← map_mul]; ext i j; let g := b.coord i; have A := congrArg g (T j);
-    rw [g.map_sub, map_sum, map_nsmul] at A; simp_rw [g.map_smul] at A
-    have B := congrArg f A;
-    simp only [map_sub, map_sum, map_mul, smul_eq_mul, nsmul_eq_mul] at B
-    by_cases hij : i = j
-    · simp only [hij, Basis.coord_apply, Basis.repr_self, Finsupp.single_eq_same, eq_intCast,
-        Int.cast_one, map_natCast, CharP.cast_eq_zero, zero_mul, eq_comm,
-        RingHom.mapMatrix_apply, Int.coe_castRingHom, map_apply, Matrix.mul_apply,
-        Basis.toMatrix_apply, of_apply, mul_comm, Int.cast_sum, Int.cast_mul, Matrix.one_apply,
-        ↓reduceIte, f, g, M, N] at B ⊢
-      linear_combination -B
-    · simp only [Basis.coord_apply, Basis.repr_self, ne_eq, hij, not_false_eq_true,
-        Finsupp.single_eq_of_ne, eq_intCast, Int.cast_zero, zero_sub, map_natCast,
-        CharP.cast_eq_zero, zero_mul, eq_comm, zero_eq_neg, RingHom.mapMatrix_apply,
-        Int.coe_castRingHom, map_apply, Matrix.mul_apply, Basis.toMatrix_apply, of_apply,
-        mul_comm, Int.cast_sum, Int.cast_mul, one_apply_ne, f, g, M, N] at B ⊢
-      linear_combination B
-  have D := congrArg Matrix.det eq;
-  rw [Matrix.det_mul, ← RingHom.map_det, Matrix.det_one] at D; intro H; rw [indexDet b] at H;
-  have Z : f M.det = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr (Int.natCast_dvd.mpr H);
-  rw [Z, zero_mul] at D; exact zero_ne_one D
+    rw [← map_mul]
+    ext i j
+    change f ((b.toMatrix (cols x) * N) i j) = _
+    have A := congrArg (b.coord i) (T j)
+    rw [map_sub, map_nsmul] at A
+    have B := congrArg f A
+    rw [map_sub, map_nsmul, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul, sub_eq_zero] at B
+    rw [mulCoords]
+    refine B.symm.trans ?_
+    simp [Finsupp.single_apply, Matrix.one_apply, eq_comm, apply_ite f]
+  rw [indexDet b]
+  exact notDvdDet (Matrix.det_ne_zero_of_right_inverse eq)
 
 private lemma primitive {a x : O K} (A : Algebra.adjoin ℚ {(a : K)} = ⊤) (h : ix x ≠ 0) :
     Algebra.adjoin ℚ {(x : K)} = ⊤ := by
   let S := Algebra.adjoin ℚ {(x : K)}; apply top_unique; rw [← A]; apply Algebra.adjoin_le;
   apply Set.singleton_subset_iff.mpr
-  let d := ix x;
-  have H := (Algebra.adjoin ℤ { x }).toSubmodule.toAddSubgroup.nsmul_index_mem a;
-  change d • a ∈ Algebra.adjoin ℤ { x } at H
-  rw [Algebra.adjoin_singleton_eq_range_aeval] at H; obtain ⟨g, G⟩ := H;
-  let m := algebraMap (O K) K;
-  have V : aeval (m x) g = d • (m a) :=
-    (QuarticResidues.evalMap m x g).symm.trans ((congrArg m G).trans (map_nsmul ..));
-  rw [nsmul_eq_mul] at V
-  have mem : aeval (m x) g ∈ S := by
-    change _ ∈ Algebra.adjoin ℚ {(m x)};
-    rw [Algebra.adjoin_singleton_eq_range_aeval];
-    exact ⟨_, Polynomial.aeval_map_algebraMap ℚ (m x) g⟩
-  have e : (a : K) = (d : ℚ)⁻¹ • aeval (m x) g := by
-    rw [V, Algebra.smul_def, map_inv₀, map_natCast];
-    change _ = (d : K)⁻¹ * ((d : K) * (a : K));
-    rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr h)]
-  rw [e]; exact S.smul_mem mem _
+  have H : ix x • a ∈ Algebra.adjoin ℤ {x} :=
+    (Algebra.adjoin ℤ {x}).toSubmodule.toAddSubgroup.nsmul_index_mem a
+  obtain ⟨g, G⟩ := Algebra.adjoin_mem_exists_aeval ℤ x H
+  let m := algebraMap (O K) K
+  have nz : (ix x : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr h
+  apply (S.toSubmodule.smul_mem_iff nz).mp
+  change (ix x : ℚ) • m a ∈ S
+  rw [Nat.cast_smul_eq_nsmul, ← map_nsmul m, ← G, QuarticResidues.evalMap,
+    ← Polynomial.aeval_map_algebraMap ℚ]
+  exact Polynomial.aeval_mem_adjoin_singleton ℚ (m x)
 
 private abbrev indices (K : Type*) [Field K] [NumberField K] :=
   {n : ℕ | ∃ x : 𝓞 K, Algebra.adjoin ℚ {(x : K)} = ⊤ ∧ ix x = n}
