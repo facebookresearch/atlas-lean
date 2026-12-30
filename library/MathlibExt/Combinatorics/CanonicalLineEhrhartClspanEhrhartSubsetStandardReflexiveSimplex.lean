@@ -1646,48 +1646,24 @@ private lemma Bounds.correction_low {d : ℕ} (hd : d ≤ 5) {h g : ℕ → ℕ}
     exact mul_nonneg (hx 1 (by norm_num)) q1
   · refine ⟨9, .inr ?_, fun u hu => ?_⟩
     · norm_num [Finset.sum_range_succ, qq]
-    have q1 : 0 ≤ qq 4 1 (9 + u) := by
-      simp only [qq]
-      ring_nf
-      positivity
-    have q2 : 0 ≤ qq 4 2 (9 + u) := by
-      simp only [qq]
-      ring_nf
-      positivity
+    obtain ⟨q1, q2⟩ : 0 ≤ qq 4 1 (9 + u) ∧ 0 ≤ qq 4 2 (9 + u) := by
+      refine ⟨?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
     simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
     linarith [mul_nonneg (hx 1 (by norm_num)) q1, mul_nonneg (hx 2 (by norm_num)) q2]
   · refine ⟨45 / 2, .inr ?_, fun u hu => ?_⟩
     · norm_num [Finset.sum_range_succ, qq]
-    have q1 : 0 ≤ qq 5 1 (45 / 2 + u) := by
-      simp only [qq]
-      ring_nf
-      positivity
-    have q2 : 0 ≤ qq 5 2 (45 / 2 + u) := by
-      simp only [qq]
-      ring_nf
-      positivity
+    obtain ⟨q1, q2⟩ : 0 ≤ qq 5 1 (45 / 2 + u) ∧ 0 ≤ qq 5 2 (45 / 2 + u) := by
+      refine ⟨?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
     simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
     linarith [mul_nonneg (hx 1 (by norm_num)) q1, mul_nonneg (hx 2 (by norm_num)) q2]
 
 private lemma Bounds.correction_six {h g : ℕ → ℕ} (H : Bounds 6 h g) : Correction 6 h := by
   refine ⟨46, .inr ?_, fun u hu => ?_⟩
   · norm_num [Finset.sum_range_succ, qq]
-  have q2 : 0 ≤ qq 6 2 (46 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q3 : 0 ≤ qq 6 3 (46 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c2 : 0 ≤ 5 * qq 6 2 (46 + u) + 11 * qq 6 1 (46 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c3 : 0 ≤ 5 * qq 6 3 (46 + u) + 9 * qq 6 1 (46 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
+  obtain ⟨q2, q3, c2, c3⟩ : 0 ≤ qq 6 2 (46 + u) ∧ 0 ≤ qq 6 3 (46 + u) ∧
+      0 ≤ 5 * qq 6 2 (46 + u) + 11 * qq 6 1 (46 + u) ∧
+      0 ≤ 5 * qq 6 3 (46 + u) + 9 * qq 6 1 (46 + u) := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
   have k := H.key (by norm_num)
   have s0 : g 6 = g 0 := H.gsymm 0 (by norm_num)
   have s1 : g 5 = g 1 := H.gsymm 1 (by norm_num)
@@ -1707,22 +1683,10 @@ private lemma Bounds.correction_six {h g : ℕ → ℕ} (H : Bounds 6 h g) : Cor
 private lemma Bounds.correction_seven {h g : ℕ → ℕ} (H : Bounds 7 h g) : Correction 7 h := by
   refine ⟨84, .inr ?_, fun u hu => ?_⟩
   · norm_num [Finset.sum_range_succ, qq]
-  have q2 : 0 ≤ qq 7 2 (84 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q3 : 0 ≤ qq 7 3 (84 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c2 : 0 ≤ 15 * qq 7 2 (84 + u) + 15 * qq 7 1 (84 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c3 : 0 ≤ 15 * qq 7 3 (84 + u) + 35 * qq 7 1 (84 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
+  obtain ⟨q2, q3, c2, c3⟩ : 0 ≤ qq 7 2 (84 + u) ∧ 0 ≤ qq 7 3 (84 + u) ∧
+      0 ≤ 15 * qq 7 2 (84 + u) + 15 * qq 7 1 (84 + u) ∧
+      0 ≤ 15 * qq 7 3 (84 + u) + 35 * qq 7 1 (84 + u) := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
   have k := H.key (by norm_num)
   have s0 : g 7 = g 0 := H.gsymm 0 (by norm_num)
   have s1 : g 6 = g 1 := H.gsymm 1 (by norm_num)
@@ -1743,30 +1707,11 @@ private lemma Bounds.correction_seven {h g : ℕ → ℕ} (H : Bounds 7 h g) : C
 private lemma Bounds.correction_eight {h g : ℕ → ℕ} (H : Bounds 8 h g) : Correction 8 h := by
   refine ⟨141, .inr ?_, fun u hu => ?_⟩
   · norm_num [Finset.sum_range_succ, qq]
-  have q2 : 0 ≤ qq 8 2 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q3 : 0 ≤ qq 8 3 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q4 : 0 ≤ qq 8 4 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c2 : 0 ≤ 35 * qq 8 2 (141 + u) + 15 * qq 8 1 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c3 : 0 ≤ 35 * qq 8 3 (141 + u) + 55 * qq 8 1 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c4 : 0 ≤ 35 * qq 8 4 (141 + u) + 35 * qq 8 1 (141 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
+  obtain ⟨q2, q3, q4, c2, c3, c4⟩ : 0 ≤ qq 8 2 (141 + u) ∧ 0 ≤ qq 8 3 (141 + u) ∧
+      0 ≤ qq 8 4 (141 + u) ∧ 0 ≤ 35 * qq 8 2 (141 + u) + 15 * qq 8 1 (141 + u) ∧
+      0 ≤ 35 * qq 8 3 (141 + u) + 55 * qq 8 1 (141 + u) ∧
+      0 ≤ 35 * qq 8 4 (141 + u) + 35 * qq 8 1 (141 + u) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
   have k := H.key (by norm_num)
   have s0 : g 8 = g 0 := H.gsymm 0 (by norm_num)
   have s1 : g 7 = g 1 := H.gsymm 1 (by norm_num)
@@ -1788,30 +1733,11 @@ private lemma Bounds.correction_eight {h g : ℕ → ℕ} (H : Bounds 8 h g) : C
 private lemma Bounds.correction_nine {h g : ℕ → ℕ} (H : Bounds 9 h g) : Correction 9 h := by
   refine ⟨443 / 2, .inr ?_, fun u hu => ?_⟩
   · norm_num [Finset.sum_range_succ, qq]
-  have q2 : 0 ≤ qq 9 2 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q3 : 0 ≤ qq 9 3 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have q4 : 0 ≤ qq 9 4 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c2 : 0 ≤ 70 * qq 9 2 (443 / 2 + u) + 7 * qq 9 1 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c3 : 0 ≤ 70 * qq 9 3 (443 / 2 + u) + 75 * qq 9 1 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
-  have c4 : 0 ≤ 70 * qq 9 4 (443 / 2 + u) + 114 * qq 9 1 (443 / 2 + u) := by
-    simp only [qq]
-    ring_nf
-    positivity
+  obtain ⟨q2, q3, q4, c2, c3, c4⟩ : 0 ≤ qq 9 2 (443 / 2 + u) ∧ 0 ≤ qq 9 3 (443 / 2 + u) ∧
+      0 ≤ qq 9 4 (443 / 2 + u) ∧ 0 ≤ 70 * qq 9 2 (443 / 2 + u) + 7 * qq 9 1 (443 / 2 + u) ∧
+      0 ≤ 70 * qq 9 3 (443 / 2 + u) + 75 * qq 9 1 (443 / 2 + u) ∧
+      0 ≤ 70 * qq 9 4 (443 / 2 + u) + 114 * qq 9 1 (443 / 2 + u) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
   have k := H.key (by norm_num)
   have s0 : g 9 = g 0 := H.gsymm 0 (by norm_num)
   have s1 : g 8 = g 1 := H.gsymm 1 (by norm_num)
