@@ -76,15 +76,16 @@ public structure BalanceAt (N α : ℝ) (Q M B : ℝ → ℝ) (z : ℝ) : Prop w
   q_pos : 0 < Q z
   /-- The specific momentum flux is positive during ascent. -/
   m_pos : 0 < M z
-  /-- Entrainment increases the volume flux. -/
+  /-- The volume flux derivative is positive when `α > 0`. -/
   dQ : HasDerivAt Q (2 * α * Real.sqrt (Real.pi * M z)) z
   /-- The local buoyancy drives the change in momentum. -/
   dM : HasDerivAt M (Q z * B z / M z) z
-  /-- Stratification reduces the buoyancy flux. -/
+  /-- The buoyancy flux derivative is `-N² Q`, negative when `N ≠ 0`. -/
   dB : HasDerivAt B (-(N ^ 2) * Q z) z
 
-/-- A rising branch on the open interval from the point source to the level of rest.
-Only one-sided limits are imposed at the two ends.
+/-- A rising branch requires positive `N`, `F₀`, `α` and `H`, with positive `Q` and `M`
+and the three top-hat balances on `(0, H)`. As `z ↓ 0`, the fluxes `(Q, M, B)` tend
+to `(0, 0, F₀)`. As `z ↑ H`, the speed `M / Q` tends to zero.
 
 Source: [B. Cushman-Roisin, *Environmental Fluid Mechanics: Plumes & Thermals*
 (Dartmouth ENGS 151, Spring 2026, pp. 3, 5–6)][cushman2026plumes]. -/
@@ -119,19 +120,20 @@ Source: [B. Cushman-Roisin, *Environmental Fluid Mechanics: Plumes & Thermals*
 
 variable {N F₀ α H : ℝ} {Q M B : ℝ → ℝ}
 
-/-- The change of length scale preserves the direction of ascent. -/
+/-- For `N > 0` and `F₀ > 0`, the length scale is strictly positive. -/
 public lemma lengthScale_pos (hN : 0 < N) (hF : 0 < F₀) : 0 < lengthScale N F₀ :=
   Real.rpow_pos_of_pos (by positivity) _
 
-/-- The fourth power of the length scale removes the fractional exponent. -/
+/-- For `N > 0` and `F₀ > 0`, the fourth power of the length scale equals `F₀ / N³`. -/
 public lemma lengthScale_pow_four (hN : 0 < N) (hF : 0 < F₀) :
     (lengthScale N F₀) ^ 4 = F₀ / N ^ 3 := by
   unfold lengthScale
   rw [← Real.rpow_mul_natCast (by positivity)]
   norm_num
 
-/-- Rescaling height and all three fluxes preserves the balances at each interior point.
-The scaled equations have unit frequency and the same entrainment coefficient. -/
+/-- For `N > 0` and `F₀ > 0`, set `L = (F₀ / N³)^(1/4)`. If the balances hold at `L x`,
+dividing the three fluxes by `N L³`, `N² L⁴` and `F₀` gives the balances at `x` with unit
+frequency and unchanged `α`. The volume and momentum fluxes remain positive. -/
 public lemma BalanceAt.normalize {x : ℝ} (hN : 0 < N) (hF : 0 < F₀)
     (h : BalanceAt N α Q M B (lengthScale N F₀ * x)) :
     let L := lengthScale N F₀
@@ -166,9 +168,10 @@ private lemma scaled_speed {L : ℝ} (hN : 0 < N) (hL : 0 < L) (m q : ℝ) :
   have ratio : N ^ 2 * L ^ 4 / (N * L ^ 3) = N * L := by field_simp
   rw [div_div_div_comm, ratio]
 
-/-- A rising plume with source flux `F₀` in uniform stratification of frequency `N` gives
-a branch with both parameters equal to one. The scaled top `x_* = H / L` is the height
-of this dimensionless branch, so its physical height is `x_* (F₀ / N³)^(1/4)`.
+/-- For a rising branch with positive `N`, `F₀`, `α` and `H`, set `L = (F₀ / N³)^(1/4)`.
+At `z = L x`, the fluxes `Q / (N L³)`, `M / (N² L⁴)` and `B / F₀` form a rising branch
+with unit frequency and source buoyancy flux, unchanged `α` and top `x_* = H / L`. Thus `H = x_* L`.
+The transformation of the fluxes and one-sided limits is derived here.
 
 Source: [B. Cushman-Roisin, *Environmental Fluid Mechanics: Plumes & Thermals*
 (Dartmouth ENGS 151, Spring 2026, pp. 5–6)][cushman2026plumes] and
@@ -225,14 +228,15 @@ private lemma IsRisingBranch.height_le (h : IsRisingBranch N F₀ α H Q M B)
   exact (div_pos hb.m_pos hb.q_pos).ne'
     (tendsto_nhds_unique_of_eventuallyEq hc.continuousWithinAt hs.top he)
 
-/-- If the dimensionless upward speeds agree on the common rising interval, the physical
-rise height is the dimensionless top times the length scale. Only the speed profile is
-compared, so the statement needs no uniqueness assumption for the plume equations.
+/-- Compare two rising branches with the same `α`. The second has unit frequency,
+unit source buoyancy flux and height `x_*`. Set `L = (F₀ / N³)^(1/4)`. If
+`M(L x) / Q(L x) / (N L) = m(x) / q(x)` for every `0 < x < min (H / L) x_*`,
+then `H = x_* L`. No uniqueness assumption on the differential equations is needed.
 
 Source: [B. Cushman-Roisin, *Environmental Fluid Mechanics: Plumes & Thermals*
 (Dartmouth ENGS 151, Spring 2026, pp. 5–6)][cushman2026plumes] and
 [K. A. Emanuel, *Atmospheric Convection* (§2.8, pp. 35–36)][emanuel1994convection]
-give the height scaling. The common-interval criterion follows from the top limit. -/
+give the height scaling. The speed criterion is derived here from the branch conditions. -/
 public theorem IsRisingBranch.height_of_same_speed (h : IsRisingBranch N F₀ α H Q M B)
     (hs : IsRisingBranch 1 1 α xStar q m f)
     (hprofile : let L := lengthScale N F₀
