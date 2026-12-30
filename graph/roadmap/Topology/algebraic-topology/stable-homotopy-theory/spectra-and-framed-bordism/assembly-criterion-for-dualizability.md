@@ -34,11 +34,8 @@ and the transpose $X\to D(DX)$ of $e\circ\beta_{X,DX}$ is an isomorphism.
 - [The tensor adjunction of an exact pairing](tensor-adjunction-of-an-exact-pairing.md): the right adjoint $-\otimes Z$.
 - [Representing objects are unique up to isomorphism](../../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/uniqueness-of-representing-objects.md): the comparison between two representations of the same functor.
 - [Reversing an exact pairing by a braiding](reversing-an-exact-pairing.md): the pairing with evaluation $e\circ\beta_{X,DX}$.
-
-## Expansion
-
-- The second triangle identity for any factorization $u=a_X\circ c$.
-- The identification of the comparison $Z\to DX$ with the transpose of the evaluation of the given pairing.
+- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md): naturality of transposition and the inverse bijection in terms of the counit.
+- [Monoidal structures on categories](../../../../CategoryTheory/monoidal-categories/monoidal-structures-on-categories/statement.md): interchange of morphisms acting on separate tensor factors.
 
 ## Sources
 
