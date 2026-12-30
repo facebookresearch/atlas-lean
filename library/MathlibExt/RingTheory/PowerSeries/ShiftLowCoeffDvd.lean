@@ -31,6 +31,7 @@ module
 
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Algebra.Polynomial.Identities
 
 @[expose] public section
 
@@ -40,18 +41,6 @@ open IsLocalRing
 
 variable {A : Type*} [CommRing A]
 
-private theorem exists_X_add_C_pow_succ_eq_add_mul_sq (d : A) (N : ℕ) :
-    ∃ R : A⟦X⟧, (X + C d) ^ (N + 1) =
-      X ^ (N + 1) + C ((N + 1 : A) * d) * X ^ N + C (d ^ 2) * R := by
-  induction N with
-  | zero => exact ⟨0, by simp⟩
-  | succ N ih =>
-    obtain ⟨R, hR⟩ := ih
-    refine ⟨(X + C d) * R + C ((N + 1 : A)) * X ^ N, ?_⟩
-    rw [pow_succ, hR]
-    simp only [map_mul, map_pow, map_add, map_one, map_natCast, Nat.cast_add, Nat.cast_one]
-    ring
-
 private theorem exists_coeff_eq_of_smul_eq_mul_X_add_C_pow_sub_X_pow
     {N : ℕ} {d e : A} {u F : A⟦X⟧}
     (hF : e • F = u * (X + C d) ^ (N + 1) - X ^ (N + 1)) :
@@ -60,10 +49,11 @@ private theorem exists_coeff_eq_of_smul_eq_mul_X_add_C_pow_sub_X_pow
       e * coeff N F = d * ((N + 1 : A) * constantCoeff u + d * coeff N (u * R)) ∧
       e * coeff (N + 1) F =
         (constantCoeff u - 1) + d * ((N + 1 : A) * coeff 1 u + d * coeff (N + 1) (u * R)) := by
-  obtain ⟨R, hR⟩ := exists_X_add_C_pow_succ_eq_add_mul_sq d N
+  obtain ⟨R, hR⟩ := Polynomial.powAddExpansion X (C d) (N + 1)
   have hP : u * (X + C d) ^ (N + 1) - X ^ (N + 1) =
       (u - 1) * X ^ (N + 1) + C ((N + 1 : A) * d) * (u * X ^ N) + C (d ^ 2) * (u * R) := by
-    rw [hR]; ring
+    rw [hR, Nat.add_sub_cancel, Nat.cast_succ, map_mul, map_add, map_natCast, map_one, map_pow]
+    ring
   have hc : ∀ i, e * coeff i F = coeff i ((u - 1) * X ^ (N + 1)) +
       (N + 1 : A) * d * coeff i (u * X ^ N) + d ^ 2 * coeff i (u * R) := by
     intro i
