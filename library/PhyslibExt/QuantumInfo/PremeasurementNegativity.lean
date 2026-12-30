@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import MathlibExt.LinearAlgebra.Matrix.OrthogonalCompact
 public import QuantumInfo.States.Pure.Qubit
 public import QuantumInfo.Operators.Unitary
 public import QuantumInfo.States.Mixed.TraceDistance
@@ -66,21 +67,17 @@ private abbrev localU (u : unitaryGroup Qubit ℂ) := Matrix.unitary_kron u (1 :
 private abbrev blk (r : Mat (AB B)) (i j : Qubit) := r.submatrix (Prod.mk i) (Prod.mk j)
 /-- Copying a computational label leaves both its original register and Bob untouched. -/
 private def copyM : Matrix (ABM B) (AB B) ℂ := of fun x j ↦ if x = (j, j.1) then 1 else 0
-private lemma copy_iso : (copyM (B := B))ᴴ * (copyM (B := B)) = 1 := by
-  ext i j; rw [Matrix.mul_apply, Finset.sum_eq_single (i, i.1)]
-  · by_cases h : i = j
-    · subst j; simp [copyM, conjTranspose_apply]
-    · simp [copyM, conjTranspose_apply, h]
-  · intro x _ h; simp [copyM, conjTranspose_apply, h]
-  · simp
 /-- The lifted state in computational measurement coordinates. -/
 private def copied (r : MState (AB B)) : MState (ABM B) where
   M := r.M.conj copyM
   nonneg := HermitianMat.conj_nonneg _ r.nonneg
   tr := by
+    have hcopy : (copyM (B := B)).Isometry :=
+      submatrix_one_id_right_isometry (e := fun j : AB B ↦ (j, j.1))
+        (fun _ _ h ↦ congrArg Prod.fst h)
     rw [HermitianMat.trace_eq_re_trace]
     change ((copyM (B := B)) * r.m * (copyM (B := B))ᴴ).trace.re = 1
-    rw [trace_mul_cycle, copy_iso, Matrix.one_mul, r.tr', Complex.one_re]
+    rw [trace_mul_cycle, hcopy, Matrix.one_mul, r.tr', Complex.one_re]
 private lemma copied_entry (r : MState (AB B)) (x y : ABM B) : (copied r).m x y=
     if x.2 = x.1.1 ∧ y.2 = y.1.1 then r.m x.1 y.1 else 0 := by
   change ((copyM (B := B)) * r.m * (copyM (B := B))ᴴ) x y = _
@@ -93,23 +90,14 @@ private lemma copied_entry (r : MState (AB B)) (x y : ABM B) : (copied r).m x y=
 /-- Transpose just the pointer, not Bob or Alice. -/
 private abbrev pt {a : Type} (X : Mat (a × Qubit)) : Mat (a × Qubit) :=
   of fun i j ↦ X (i.1, j.2) (j.1, i.2)
-/-- Matrix that changes the enumeration of an orthonormal basis. -/
-private def perm {a b : Type} [DecidableEq b] (e : a ≃ b) : Matrix a b ℂ :=
-  of fun i j ↦ if e i = j then 1 else 0
-private lemma perm_iso {a b : Type} [Fintype a] [DecidableEq b] (e : a ≃ b) :
-    (perm e)ᴴ * perm e = 1 := by
-  let _ : Fintype b := Fintype.ofEquiv a e
-  ext i j
-  rw [Matrix.mul_apply, ← e.symm.sum_comp]
-  simp [perm, conjTranspose_apply, apply_ite, Matrix.one_apply, eq_comm]
 private lemma perm_norm {a b : Type} [Fintype a] [Fintype b]
     (e f : a ≃ b) (X : Mat b) : (X.submatrix e f).traceNorm = X.traceNorm := by
   classical
-  have eq : X.submatrix e f = perm e * X * (perm f)ᴴ := by
-    ext i j; simp [Matrix.mul_apply, perm, conjTranspose_apply, apply_ite, ite_mul]
-  have hf : (perm f).Isometry := perm_iso f
-  have he : (perm e).Isometry := perm_iso e
-  rw [eq, Matrix.traceNorm_isometry_right hf, Matrix.traceNorm_isometry_left he]
+  have adj : (1 : Mat b).submatrix id f = ((1 : Mat b).submatrix f id)ᴴ := by
+    rw [conjTranspose_submatrix, conjTranspose_one]
+  rw [submatrix_eq_mul_mul, adj,
+    traceNorm_isometry_right (submatrix_one_id_left_isometry f.bijective),
+    traceNorm_isometry_left (submatrix_one_id_left_isometry e.bijective)]
 private lemma block_pos {a b : Type} [Finite a] [Finite b] [DecidableEq b]
     (X : b → Mat a) (hp : ∀ j, (X j).PosSemidef) : (blockDiagonal X).PosSemidef := by
   classical
@@ -346,23 +334,6 @@ private lemma deph_diag (ρ : MState (AB B)) (u : unitaryGroup Qubit ℂ) :
     simp only [Matrix.mul_assoc, ← Matrix.mul_assoc U.valᴴ U.val, lU, Matrix.one_mul,
       Matrix.mul_one]
   intro i j ne a b; rw [eq]; simp [pin, ne]
-private lemma compact_U : CompactSpace (unitaryGroup Qubit ℂ) := by
-  let s : Set (Mat Qubit) := unitaryGroup Qubit ℂ
-  apply (isCompact_iff_compactSpace (s := s)).mp
-  have closed : IsClosed s := by
-    have e : s={X : Mat Qubit | X * Xᴴ = 1} := Set.ext (fun _ ↦ mem_unitaryGroup_iff)
-    rw [e]; apply isClosed_eq _ continuous_const; fun_prop
-  apply (isCompact_univ_pi (fun _ : Qubit ↦ isCompact_univ_pi (fun _ : Qubit ↦
-    isCompact_closedBall (0 : ℂ) 1))).of_isClosed_subset closed
-  intro X h i _ j _; let U : unitaryGroup Qubit ℂ := ⟨X, h⟩
-  have norm := unitaryGroup_row_norm U j
-  have le := Finset.single_le_sum (s := Finset.univ) (f := fun k ↦ ‖U.val k j‖ ^ 2)
-    (fun k _ ↦ sq_nonneg _) (Finset.mem_univ i)
-  change ∑ k, ‖U.val k j‖ ^ 2 = 1 at norm
-  rw [norm] at le
-  change dist (U.val i j) 0 ≤ 1
-  rw [dist_zero_right]
-  nlinarith [norm_nonneg (U.val i j)]
 open scoped Matrix.Norms.L2Operator in
 omit [DecidableEq B] in
 private lemma cont_norm : Continuous (fun X : Mat B ↦ X.traceNorm) := by
@@ -404,7 +375,6 @@ public theorem common_minimum (ρ : MState (Qubit × B)) : ∃ u : unitaryGroup 
     IsLeast {t : ℝ | ∃ σ : MState (Qubit × B), t = TrDistance ρ σ ∧ ∃ v : unitaryGroup Qubit ℂ,
       ∀ i j : Qubit, i ≠ j → ∀ a b : B, (σ.uConj (star (unitary_kron v (1 : unitaryGroup B ℂ)))).m
         (i, a) (j, b) = 0} m := by
-  let _ := compact_U
   obtain ⟨u, _, hu⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty (cont_block ρ).continuousOn
   have least (v) : apparatusNegativity ρ u ≤ apparatusNegativity ρ v := by
     rw [amt, amt]

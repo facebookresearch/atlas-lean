@@ -144,18 +144,10 @@ The arbitrary-dimension formulation is defined here. -/
         AddChar.map_zero_eq_one]
     · simp [e, Ne.symm e]⟩
 
-/-- Kronecker delta on basis labels. -/
-private def delta {α : Type} [DecidableEq α] (j k : α) : ℂ :=
-  if j = k then 1 else 0
-
 /-- Permutation unitary specified by the input label belonging to each output row. -/
 private def perm {α : Type} [Fintype α] [DecidableEq α] (e : Equiv.Perm α) :
     Matrix.unitaryGroup α ℂ :=
   ⟨Equiv.Perm.permMatrix ℂ e, Equiv.Perm.permMatrix_mem_unitaryGroup e⟩
-
-private lemma permE {α : Type} [Fintype α] [DecidableEq α] (e : Equiv.Perm α)
-    (i j : α) : (perm e).val i j = delta (e i) j := by
-  simp [perm, Equiv.Perm.permMatrix, PEquiv.toMatrix, delta, eq_comm]
 
 /-- Row-to-column map of inverse controlled addition, with second register as control. -/
 private def subperm (d : ℕ) : Equiv.Perm (L d) where
@@ -163,10 +155,6 @@ private def subperm (d : ℕ) : Equiv.Perm (L d) where
   invFun j := (j.1 - j.2, j.2)
   left_inv _ := by simp
   right_inv _ := by simp
-
-private lemma timesPerm {α : Type} [Fintype α] [DecidableEq α] (A : Matrix α α ℂ)
-    (e : Equiv.Perm α) (i j : α) : (A * (perm e).val) i j = A i (e.symm j) := by
-  simp [Matrix.mul_apply, permE, delta, ← e.eq_symm_apply, mul_ite]
 
 /-- **Receiver's dense decoder.** Starting with the transmitted qudit and Bob's half
 of the shared pair, map $(u,v)$ to $(u-v,v)$ by inverse controlled addition, then apply to
@@ -201,23 +189,16 @@ def bellAnalyzer (d : ℕ) [NeZero d] :=
 private lemma decE (a b u v : Q d) :
     (denseDecoder d).val (a, b) (u, v) =
       if a = u - v then g d * ZMod.stdAddChar (-(b * v)) else 0 := by
-  change
-    (((1 : Matrix.unitaryGroup (Q d) ℂ) ⊗ᵤ (star (fourier d))).val * (perm (subperm d)).val)
-        (a, b) (u, v) =
-      _
-  rw [timesPerm]
+  simp only [denseDecoder, UnitaryGroup.mul_val, perm, Equiv.Perm.permMatrix,
+    PEquiv.mul_toMatrix_toPEquiv, submatrix_apply]
   change (1 : Matrix _ _ ℂ) a (u - v) * star (g d * ZMod.stdAddChar (v * b)) = _
   rw [Matrix.one_apply, star_mul', barG, chrBar, mul_comm v b]; split <;> simp
 
 private lemma anaE (a b x t : Q d) :
     (bellAnalyzer d).val (a, b) (x, t) =
       if a = t - x then g d * ZMod.stdAddChar (b * x) else 0 := by
-  change
-    ((((1 : Matrix.unitaryGroup (Q d) ℂ) ⊗ᵤ fourier d).val * (perm (subperm d)).val) *
-          (perm (Equiv.prodComm (Q d) (Q d))).val)
-        (a, b) (x, t) =
-      _
-  rw [timesPerm, timesPerm]
+  simp only [bellAnalyzer, UnitaryGroup.mul_val, perm, Equiv.Perm.permMatrix,
+    PEquiv.mul_toMatrix_toPEquiv, submatrix_apply]
   change (1 : Matrix _ _ ℂ) a (t - x) * (g d * ZMod.stdAddChar (b * x)) = _
   rw [Matrix.one_apply]; split <;> simp
 
@@ -248,11 +229,6 @@ Harrow defines the qubit primitive there.
 The arbitrary-dimension formulation is defined here. -/
 @[expose] def coherentCopy (α : Type) [DecidableEq α] : Matrix (α × α) α ℂ :=
   Matrix.of fun i j ↦ if i = (j, j) then 1 else 0
-
-private lemma copyIso (α : Type) [DecidableEq α] [Fintype α] : (coherentCopy α).Isometry := by
-  change ((coherentCopy α)ᴴ * (coherentCopy α)) = 1; ext i j
-  simp [coherentCopy, Matrix.mul_apply, Matrix.conjTranspose_apply, mul_ite, Matrix.one_apply,
-    eq_comm]
 
 /-- Keep the two label controls and encode the entangled pair with the Weyl gate. -/
 private def encoded (d : ℕ) [NeZero d] : Matrix (L d × L d) (L d) ℂ :=
@@ -458,7 +434,11 @@ Harrow cites superdense coding [7], as attributed (not read).
 The arbitrary-dimension formulation is derived here. -/
 theorem coherent_dense_coding (d : ℕ) [NeZero d] :
     (denseCircuit d).Isometry ∧ denseCircuit d = coherentCopy (L d) :=
-  ⟨by rw [denseEq]; exact copyIso _, denseEq d⟩
+  ⟨by
+      rw [denseEq]
+      exact submatrix_one_id_right_isometry (e := fun j : L d ↦ (j, j))
+        (fun _ _ h ↦ congrArg Prod.fst h),
+    denseEq d⟩
 
 /-- **Coherent teleportation.** For every positive dimension $d$, two coherent dits and one
 initially shared pair in the state $|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$ suffice to transmit a
