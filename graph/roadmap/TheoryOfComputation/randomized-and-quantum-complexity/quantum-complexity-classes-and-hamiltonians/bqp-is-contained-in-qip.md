@@ -6,9 +6,7 @@ $\mathsf{BQP} \subseteq \mathsf{QIP}$.
 
 ## Expansion
 
-Relate the input-dependent lists of exact two-qubit gates in the linked BQP definition to
-circuits over the verifier's finite gate set, generated uniformly from the input length.
-The simulation must preserve the $2/3$ completeness and $1/3$ soundness bounds.
+Check the source for the finite gate and uniformity conventions. First reduce the encoded circuit error to at most $1/8$. It remains to compile the input-dependent lists of exact two-qubit gates in polynomial time to lists over the verifier's finite unitary alphabet, with polynomial workspace and additive acceptance error at most $1/8$. Account for the bit lengths of the rational entries and any auxiliary qubits. The length-uniform execution step below assumes such lists are already available; it does not establish the approximation algorithm. The combined error is then at most $1/4$, enough for both original thresholds.
 
 ## Depends on
 
@@ -18,6 +16,8 @@ The simulation must preserve the $2/3$ completeness and $1/3$ soundness bounds.
 ## Proof depends on
 
 - [Quantum interaction semantics](quantum-interaction-semantics.md)
+- [BQP error reduction](bqp-error-reduction.md)
+- [Executing input-dependent lists of verifier gates with a length-uniform circuit](executing-classically-selected-verifier-gates.md)
 
 ## Sources
 
