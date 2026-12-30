@@ -19,24 +19,17 @@ In particular, $A$ lies in the norm closure of the unitary orbit $\{UBU^*:U\ \ma
 
 ## Proof depends on
 
-- [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
+- [Positive and negative eigenvalue lists of a compact self-adjoint operator](positive-and-negative-eigenvalue-lists.md)
+- [The eigenvalue lists of compact self-adjoint operators move by at most the norm](eigenvalue-lists-move-by-at-most-the-norm.md), for the lower bound
+- [Truncation of a compact self-adjoint operator to its largest eigenvalues of each sign](truncation-to-the-largest-eigenvalues-of-each-sign.md), for the upper bound
+- [Unitary equivalence of compact self-adjoint operators](unitary-equivalence-by-eigenspace-dimensions.md), for the lists of $UBU^*$ and for the last criterion
 - [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
 - [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
+- [Coordinates of a vector in a Hilbert basis](../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/coordinates-in-a-hilbert-basis.md), for the unitary operator that maps one orthonormal basis to another one
 
 ## Expansion
 
-A good expansion links:
-
-- Conjugation by a unitary preserves every eigenspace dimension, including that of the kernel (no page yet).
-- The ordered eigenvalue lists move by at most the norm: $|p_j(S)-p_j(T)|\le\|S-T\|$ and $|q_j(S)-q_j(T)|\le\|S-T\|$ for compact self-adjoint $S,T$ (no page yet).
-- Truncation of a compact self-adjoint operator to its $N$ largest eigenvalues of each sign, within $\sup_{j>N}\max(p_j,q_j)$ in norm (no page yet).
-- A bijection between two orthonormal bases of $H$ extends to a unitary (no page yet).
-- Two compact self-adjoint operators with the same eigenspace dimensions for every $\lambda$, kernel included, are unitarily equivalent (no page yet).
-- [Spectral theorem for compact self-adjoint operators (range decomposition form)](spectral-theorem-range-decomposition.md)
-- [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
-- [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
-- [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
-- [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md)
+The steps of the proof have pages, listed above. It remains to compare the distance formula with Theorem 1.3 and Proposition 2.3 of the article of Azoff and Davis cited below.
 
 ## Sources
 
