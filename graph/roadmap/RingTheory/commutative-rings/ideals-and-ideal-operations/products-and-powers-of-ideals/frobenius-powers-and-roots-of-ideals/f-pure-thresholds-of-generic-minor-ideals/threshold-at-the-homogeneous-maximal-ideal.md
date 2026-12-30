@@ -23,6 +23,7 @@ The authors credit the notion of $F$-pure threshold to Takagi and Watanabe.
 ## Proof depends on
 
 - Theorem 2.1, recalled from Bruns, places a product of at most $s$ minors of total degree $ts$ in the integral closure of $I_t^s$ for $s\ge 1$, in the sense of [Integral dependence over an ideal](../../../../../integral-extensions/integral-closure-and-reductions-of-ideals/integral-over-an-ideal.md).
+- [A local containment bound at a fixed Frobenius power](local-containment-at-a-fixed-frobenius-power.md) applies with $I=I_t$, $P=I_{k+1}$, $d=(m-k)(n-k)$ and $h=t-k$. The local shift $N$ may depend on $k$ but must be independent of $q$. Since $P\subseteq\mathfrak m$, the bound gives $\nu(q)\le N+\lfloor d(q-1)/h\rfloor$.
 - For each $0\le k<t$, localization at $I_{k+1}$ gives a [regular local ring](../../../../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $(m-k)(n-k)$, where the containment estimate for ordinary powers yields the upper bound $(m-k)(n-k)/(t-k)$ after passing back to $R$ and taking the limit (pp. 4–5). This step uses:
     - Theorem 2.1 applied to $I_{k+1}$, which puts $\delta_k^{t-k-1}\delta_t$ in the integral closure of $I_{k+1}^{t-k}$, where $\delta_j$ is a $j\times j$ minor of $X$ as in the source;
     - the Briançon–Skoda theorem, cited by the source as Hochster–Huneke, Theorem 5.4 (not read; unverified), which gives an integer $N$ with $(\delta_k^{t-k-1}I_t)^{N+l}\subseteq I_{k+1}^{(t-k)l}$ and so turns integral dependence into an actual containment;
@@ -31,7 +32,7 @@ The authors credit the notion of $F$-pure threshold to Takagi and Watanabe.
 
 ## Expansion
 
-A formal proof still needs the local containment estimate at each minor size and the product of minors attaining the reverse bound.
+Check the source for the local hypotheses at each minor size, including the choice of a $k\times k$ minor outside $I_{k+1}$ (use $1$ for $k=0$) and the uniform shift after localization. Construct the product of minors attaining the reverse bound.
 
 ## Related results
 
