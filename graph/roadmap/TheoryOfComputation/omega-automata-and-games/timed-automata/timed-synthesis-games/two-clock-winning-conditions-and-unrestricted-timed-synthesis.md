@@ -15,10 +15,15 @@ Bob's controller is a deterministic timed automaton with output. It reads the ti
 
 - [Marked reverse run words for timed synthesis](marked-reverse-run-words-for-timed-synthesis.md): the underlying word of the timed run encoding.
 - [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md): the finiteness problem; the four-counter restriction used here is Theorem 8.5 of the thesis.
+- [Rational unit intervals for reverse counter runs](rational-unit-intervals-for-reverse-counter-runs.md)
+- [Two clocks for reports of a missing copy](two-clocks-for-reports-of-a-missing-copy.md)
+- [Bounded storage for reports on reverse runs](bounded-storage-for-reverse-run-reports.md)
+- [Perturbing a forgotten first-block time](perturbing-a-forgotten-first-block-time.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Give the four-counter reduction from finiteness of the reachable set starting with all counters zero. Specify the strictly increasing timestamps for a correct run encoding and the error reports available to Bob. Verify the two-clock recognition of Alice's winning condition and both directions of the equivalence between finiteness and the existence of a winning controller. Carry out the construction over the nonnegative rationals throughout.
+Check the four-counter finiteness input and the rational-time guard and acceptance conventions against the thesis. In the separate reduction here use the first report only. The two-clock specification is fixed by the machine; only the controller in the finite case uses the reachability bound. A correct report must work even if the remaining input becomes malformed.
 
 ## Related results
 
