@@ -9,14 +9,11 @@ The quotient itself can be complex. Bounds on these numbers below are bounds on 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Degree from the largest exponent](../../../polynomials/univariate-polynomial-arithmetic/degree-from-the-largest-exponent/statement.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Use the consecutive triple of coefficients with middle index $k-1$. The hypothesis applies to every coefficient, including those between the nonzero constant and leading terms.
 
 ## Sources
 
