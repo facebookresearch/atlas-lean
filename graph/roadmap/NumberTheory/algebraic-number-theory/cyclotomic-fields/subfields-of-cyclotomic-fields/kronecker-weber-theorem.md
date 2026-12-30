@@ -11,7 +11,7 @@ are an integer $m \ge 1$ and an embedding of $K$ into $\mathbb{Q}(\zeta_m)$, wit
 
 ## Proof depends on
 
-- [Local Kronecker–Weber theorem](local-kronecker-weber-theorem.md)
+- [Local Kronecker–Weber theorem](local-abelian-cyclotomic-embedding.md)
 - [Finiteness of the set of ramified primes](../../discriminants-ramification/ramification-in-extensions-of-number-fields/finite-ramified-primes.md)
 - [Galois automorphisms of a compositum](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/galois-automorphisms-of-a-compositum.md)
 - [Inertia after adjoining the ramified prime-power levels](inertia-after-adjoining-prime-power-levels.md)

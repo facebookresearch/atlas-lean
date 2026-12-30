@@ -45,7 +45,7 @@ If $S$ is empty, $m=1$ and there are no primes in the assertion.
 
 ## Informally uses
 
-- [Local Kronecker–Weber theorem](local-kronecker-weber-theorem.md), to supply the embeddings when applying this result. The assertion assumes them.
+- [Local Kronecker–Weber theorem](local-abelian-cyclotomic-embedding.md), to supply the embeddings when applying this result. The assertion assumes them.
 
 ## Expansion
 
