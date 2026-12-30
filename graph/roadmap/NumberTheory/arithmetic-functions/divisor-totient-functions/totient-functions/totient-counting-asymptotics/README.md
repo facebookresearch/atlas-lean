@@ -7,6 +7,8 @@ Distinct totient values and counts with least preimages in a moving band.
 - [Renewal normalization and phase for totient counts](totient-counting-normalization.md)
 - [Dilation of the totient normalization and its jumps](dilation-of-the-totient-normalization.md)
 - [Totients with least preimages in a moving band](weighted-totient-counts.md)
+- [Finite support of the tail witnesses](witness-support.md)
+- [The union mass behind the signed witness sum](witness-union.md)
 - [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
 - [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
 - [Uniform convergence of the unweighted coefficient](unweighted-coefficient-uniform-convergence.md)
