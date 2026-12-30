@@ -21,17 +21,22 @@ $$
 
 ## Proof depends on
 
-- [Boundary limits of the endpoint integrals for heat flow on a half-line](boundary-limits-of-heat-layer-integrals.md)
+- [Reflected heat convolution of initial data on a half-line](reflected-convolution-of-initial-data.md), for the first terms on the right sides
+- [Boundary limits of the endpoint integrals for heat flow on a half-line](boundary-limits-of-heat-layer-integrals.md), for the second terms
+- [The Dirichlet kernel formula for constant data on a half-line](dirichlet-formula-for-constant-data.md), for the reduction of the first formula to the case $v(0,\sigma)=0$
 - [Uniqueness for heat flow on a half-line with an endpoint condition](uniqueness-for-half-line-heat-flow-with-endpoint-conditions.md)
-- [Initial trace of heat convolution for data of Gaussian growth](../../heat-equation-on-euclidean-space/initial-trace-for-gaussian-growth-data.md)
-- [Short-time heat convolution for data of Gaussian growth](../../heat-equation-on-euclidean-space/short-time-heat-convolution-for-gaussian-growth-data.md)
-- [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
-- [Gaussian integral](../../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md), for the convolution of the heat kernel with $e^{\varepsilon y^2}$ in the growth bound, and for constant data
 
 ## Expansion
 
-A further page can give the same formulas for a finite interval. The proof shows that the right-hand sides have the same initial and endpoint data as $v$ and applies uniqueness.
+The terms on the right sides have pages of their own. Compare the two formulas with (3.2.11)–(3.2.15) of the text cited below, where the hypotheses on the solution are different.
+
+Open: the counterpart for a finite interval, with prescribed values or derivatives that are not zero at both endpoints.
+
+## Related topics
+
+- [Reflected heat kernels for three interval boundary pairs](../reflected-heat-kernels-for-three-interval-boundary-pairs.md), for finite intervals with homogeneous endpoint conditions only
 
 ## Sources
 
-- ATLAS, [Reflected heat kernels on the positive half-line](reflected-heat-kernels-on-the-positive-half-line.md) and [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md), for the definitions only. The statement and its proof are derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=119), University of Toronto APM346, snapshot of 7 June 2021, §3.2.2, (3.2.11)–(3.2.15) and Remark 3.2.1(d), pp. 108–109: background, for the reflected kernels and the formulas on the half-line.
+- The statement in this form and its proof are derived here.
