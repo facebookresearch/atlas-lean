@@ -14,17 +14,14 @@ Identify the real Euclidean plane $\mathbb{R}^2$ with $\mathbb{C}$ via $(x, y) \
 
 ## Proof depends on
 
-- [Real and complex subfields closed under square roots](real-and-complex-construction-fields.md)
+- [Sums, conjugates and rotations in a closed point set](sums-conjugates-and-rotations-in-a-closed-point-set.md): $E$ is closed under sums, negatives and conjugation, contains $i$, and contains a number exactly when it contains its real and imaginary parts.
+- [Real field operations in a closed point set](real-field-operations-in-a-closed-point-set.md): $E\cap\mathbb R$ is a real subfield closed under nonnegative square roots.
+- [Intersection points over a square-root-closed real field](intersection-points-over-a-square-root-closed-real-field.md): intersection points of lines and circles determined by points with coordinates in such a field have coordinates in it.
+- [Real and complex subfields closed under square roots](real-and-complex-construction-fields.md): the correspondence between constructible fields $E$ and real square-root-closed fields $G=E\cap\mathbb R$, with $E=\{a+ib:a,b\in G\}$.
 
 ## Expansion
 
-A good expansion links:
-
-- a page for sums, conjugates and the multiplication by $i$ in a closed set that contains $0$ and $1$;
-- a page for products, inverses and square roots of its real elements;
-- a page for the converse: the intersection points of lines and circles determined by points of a constructible field have coordinates in its real part.
-
-It also compares the statement with Theorem 1 of the source, or with a source that lists the marking rules.
+- Compare the statement with Theorem 1 of the source, or with a source that lists the marking rules.
 
 ## Sources
 
