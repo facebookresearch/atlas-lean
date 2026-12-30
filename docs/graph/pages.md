@@ -86,6 +86,14 @@ Run `autoform search graph '<words>'` with distinctive statement words, and
 again by Lean name if known. Matching is literal AND across title, Lean name,
 path, statement and ancestor titles, with no synonyms or prefixes
 ([search contract](../../autoform/autoform_cli/reference/search.md#search-contract)).
+Each search reads the whole graph and takes minutes. To try other words,
+`git grep -l -i -F --all-match -e '<word>' -e '<word>' -- graph/roadmap` lists
+in seconds, unranked, the pages whose Markdown holds every word as typed.
+Shorten words as search does (`halt` for halting, `inequalit` for inequality).
+Grep does not fold accents, dashes or quotes, or see Lean names, paths or
+ancestor titles: read the pages it lists, narrow a long list with more words
+(never `head`), and count a retry as finding no page only once
+`autoform search` with its words finds none.
 Treat a result as new only if retries with fewer words and the usual alternate
 names of its objects find no page stating it. Bound output with `--limit` (never `head`) and narrow truncated queries.
 Don't substitute a more general, special-case or similar page; link it where
