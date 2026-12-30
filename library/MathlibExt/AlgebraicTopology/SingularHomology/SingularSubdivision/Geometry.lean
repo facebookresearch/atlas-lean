@@ -14,6 +14,7 @@ module
 public import MathlibExt.AlgebraicTopology.LinearSubdivision.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import MathlibExt.AlgebraicTopology.SingularSet.Simplex
+import MathlibExt.Analysis.Convex.StdSimplexHull
 
 /-!
 # Singular subdivision geometry
@@ -671,43 +672,11 @@ def liftedStdSimplex (n : ℕ) :
     Set (ULift.{w} (Fin (n + 1) → ℝ)) :=
   Set.range (fun w : Convexity.StdSimplex ℝ (Fin (n + 1)) => ULift.up (⇑w.weights))
 
-private lemma convex_range_weights (n : ℕ) :
-    Convex ℝ (Set.range
-      (fun w : Convexity.StdSimplex ℝ (Fin (n + 1)) =>
-        (⇑w.weights : Fin (n + 1) → ℝ))) := by
-  intro x hx y hy a b ha hb hab
-  obtain ⟨aw, rfl⟩ := hx
-  obtain ⟨bw, rfl⟩ := hy
-  refine ⟨Convexity.convexCombPair a b ha hb hab aw bw, ?_⟩
-  have hweights : (Convexity.convexCombPair a b ha hb hab aw bw).weights =
-      a • aw.weights + b • bw.weights :=
-    Convexity.StdSimplex.weights_convexCombPair aw bw a b ha hb hab
-  have hcoe : (⇑(Convexity.convexCombPair a b ha hb hab aw bw).weights :
-      Fin (n + 1) → ℝ) = a • ⇑aw.weights + b • ⇑bw.weights := by
-    rw [hweights]
-    simp [Finsupp.coe_add, Finsupp.coe_smul]
-  exact hcoe
-
 lemma convex_liftedStdSimplex (n : ℕ) :
     Convex ℝ (liftedStdSimplex.{w} n) := by
-  have heq : liftedStdSimplex.{w} n =
-      ULift.down ⁻¹' (Set.range
-        (fun w : Convexity.StdSimplex ℝ (Fin (n + 1)) =>
-          (⇑w.weights : Fin (n + 1) → ℝ))) := by
-    ext x
-    constructor
-    · rintro ⟨w, rfl⟩
-      exact ⟨w, rfl⟩
-    · intro hx
-      obtain ⟨w, hw⟩ := hx
-      have hdown : (⇑w.weights : Fin (n + 1) → ℝ) = x.down := hw
-      refine ⟨w, ?_⟩
-      have hup : ULift.up (⇑w.weights :
-          Fin (n + 1) → ℝ) = x := by
-        rw [hdown]
-      exact hup
-  rw [heq]
-  exact (convex_range_weights n).linear_preimage ULift.moduleEquiv.toLinearMap
+  simpa only [← Set.range_comp] using!
+    (MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights
+      (𝕜 := ℝ) (ι := Fin (n + 1))).linear_image ULift.moduleEquiv.symm.toLinearMap
 
 noncomputable def liftedStdAffine (n : ℕ) :
     Fin (n + 1) → ULift.{w} (Fin (n + 1) → ℝ) :=
@@ -1124,21 +1093,9 @@ noncomputable def liftedCofaceLinearMap {n : ℕ} (i : Fin (n + 2)) :
 private lemma coface_weights_eq {n : ℕ} (i : Fin (n + 2))
     (w : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     FunOnFinite.linearMap ℝ ℝ (Fin.succAbove i) ⇑w.weights =
-      ⇑(w.map (Fin.succAbove i)).weights := by
-  funext j
-  rw [FunOnFinite.linearMap_apply_apply]
-  have h1 : (w.map (Fin.succAbove i)).weights =
-      Finsupp.mapDomain (Fin.succAbove i) w.weights := rfl
-  have h2 : ((w.map (Fin.succAbove i)).weights : Fin (n + 2) → ℝ) j =
-      ∑ k ∈ Finset.univ.filter (fun k => Fin.succAbove i k = j), w.weights k := by
-    rw [h1, Finsupp.mapDomain_fintype]
-    rw [Finsupp.finsetSum_apply]
-    rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    by_cases h : Fin.succAbove i k = j
-    · simp [h]
-    · simp [h]
-  rw [h2]
+      ⇑(w.map (Fin.succAbove i)).weights :=
+  congrArg (fun v => ⇑(Finsupp.mapDomain i.succAbove v))
+    (Finsupp.equivFunOnFinite_symm_coe w.weights)
 
 lemma liftedCofaceLinearMap_mem {n : ℕ} (i : Fin (n + 2)) :
     Set.MapsTo (liftedCofaceLinearMap.{w} i)
