@@ -131,13 +131,7 @@ theorem map_ofFintype_toReal (α β : Type*) [Fintype α] [Fintype β]
   = ∑ a ∈ Finset.univ.filter (fun a => g a = b), (f a).toReal := by
   rw [PMF.map_ofFintype]
   simp only [PMF.ofFintype_apply, classical_filter_eq]
-  apply ENNReal.toReal_sum
-  intro a _
-  have hle : f a ≤ 1 := by
-    have h1 : f a ≤ ∑ x, f x :=
-      Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ a)
-    rwa [h] at h1
-  exact ne_of_lt (lt_of_le_of_lt hle ENNReal.one_lt_top)
+  exact ENNReal.toReal_sum fun a _ => (PMF.ofFintype f h).apply_ne_top a
 
 /-- The probability that the exclusive or of independent bits `w i ~ p i` equals `b` is the sum,
 over the words `w` with `xorAll n w = b`, of `∏ i, p i (w i)`. -/
@@ -182,6 +176,16 @@ theorem prod_sign_mul_toReal (n : Nat) (p : Fin n → PMF Bool)
   = bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)) := by
   rw [Finset.prod_mul_distrib, ← bitSign_xorAll n w]
 
+/-- Over the words with xor `b`, the sum of the signed weights is the sign of `b` times the sum of
+the weights. -/
+private theorem sum_fiber_sign_mul (n : Nat) (p : Fin n → PMF Bool) (b : Bool) :
+  (∑ w ∈ Finset.univ.filter (fun w => xorAll n w = b),
+  bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)))
+  = bitSign b * ∑ w ∈ Finset.univ.filter (fun w => xorAll n w = b),
+  ∏ i, ((p i (w i)).toReal) := by
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun w hw => by rw [(Finset.mem_filter.mp hw).2]
+
 /-- The signed sum over all words is the difference of fiber sums. -/
 theorem sum_sign_mul_eq_sub (n : Nat) (p : Fin n → PMF Bool) :
   (∑ w, bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)))
@@ -189,36 +193,9 @@ theorem sum_sign_mul_eq_sub (n : Nat) (p : Fin n → PMF Bool) :
   ∏ i, ((p i (w i)).toReal))
   - (∑ w ∈ Finset.univ.filter (fun w => xorAll n w = true),
   ∏ i, ((p i (w i)).toReal)) := by
-  have hsplit := Finset.sum_filter_add_sum_filter_not
-    (Finset.univ : Finset (Fin n → Bool)) (fun w => xorAll n w = false)
-    (fun w => bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)))
-  have hF : (∑ w ∈ Finset.univ.filter (fun w => xorAll n w = false),
-    bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)))
-    = ∑ w ∈ Finset.univ.filter (fun w => xorAll n w = false),
-    ∏ i, ((p i (w i)).toReal) := by
-      apply Finset.sum_congr rfl
-      intro w hw
-      have hx : xorAll n w = false := (Finset.mem_filter.mp hw).2
-      rw [hx, bitSign_false, one_mul]
-  have hT : (∑ w ∈ Finset.univ.filter (fun w => ¬ xorAll n w = false),
-    bitSign (xorAll n w) * (∏ i, ((p i (w i)).toReal)))
-    = - (∑ w ∈ Finset.univ.filter (fun w => xorAll n w = true),
-    ∏ i, ((p i (w i)).toReal)) := by
-      have hfilter : (Finset.univ.filter
-        (fun w : Fin n → Bool => ¬ xorAll n w = false))
-        = Finset.univ.filter (fun w => xorAll n w = true) := by
-          ext w
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          cases xorAll n w <;> simp
-      rw [hfilter]
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro w hw
-      have hx : xorAll n w = true := (Finset.mem_filter.mp hw).2
-      rw [hx, bitSign_true]
-      ring
-  rw [hF, hT] at hsplit
-  linarith [hsplit]
+  rw [← Finset.sum_fiberwise _ (xorAll n), Fintype.sum_bool, sum_fiber_sign_mul,
+    sum_fiber_sign_mul, bitSign_true, bitSign_false]
+  ring
 
 /-- Correlation of the xor is the product of correlations (L3). -/
 theorem correlation_xor (n : Nat) (p : Fin n → PMF Bool) :
@@ -353,57 +330,43 @@ theorem fiber_xor_true :
   = {(false, true), (true, false)} := by decide
 
 /-- If the pairs of bits that `g` maps to `b` are exactly the two distinct pairs `x` and `y`,
-then the real probability of `g = b` under `depJoint` is
-`(depWeight x).toReal + (depWeight y).toReal`. -/
-private theorem depJoint_map_toReal_pair (g : Bool × Bool → Bool) (b : Bool) (x y : Bool × Bool)
+then the real probability of `g = b` under `depJoint` is the sum, over `x` and `y`, of `1 / 2` for
+a pair of equal bits and `0` for a pair of unequal bits. -/
+private theorem depJoint_map_toReal_pair {g : Bool × Bool → Bool} {b : Bool} {x y : Bool × Bool}
   (hfib : Finset.univ.filter (fun p => g p = b) = {x, y}) (hxy : x ≠ y) :
-  ((depJoint.map g) b).toReal = (depWeight x).toReal + (depWeight y).toReal := by
-  rw [depJoint, map_ofFintype_toReal (Bool × Bool) Bool depWeight depWeight_sum g b, hfib]
-  exact Finset.sum_pair hxy
+  ((depJoint.map g) b).toReal
+  = (if x.1 = x.2 then 1 / 2 else 0) + (if y.1 = y.2 then 1 / 2 else 0) := by
+  have hw : ∀ z : Bool × Bool, (depWeight z).toReal = if z.1 = z.2 then 1 / 2 else 0 := by
+    rintro ⟨_ | _, _ | _⟩ <;> simp [depWeight_toReal_FF, depWeight_toReal_TT,
+      depWeight_toReal_FT, depWeight_toReal_TF]
+  rw [depJoint, map_ofFintype_toReal (Bool × Bool) Bool depWeight depWeight_sum g b, hfib,
+    Finset.sum_pair hxy, hw, hw]
 
 /-- First marginal at `false` is uniform. -/
 theorem depJoint_fst_false : ((depJoint.map Prod.fst) false).toReal = 1 / 2 := by
-  rw [depJoint_map_toReal_pair Prod.fst false (false, false) (false, true)
-      fiber_fst_false (by decide),
-    depWeight_toReal_FF, depWeight_toReal_FT]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_fst_false (by decide)).trans (by norm_num)
 
 /-- First marginal at `true` is uniform. -/
 theorem depJoint_fst_true : ((depJoint.map Prod.fst) true).toReal = 1 / 2 := by
-  rw [depJoint_map_toReal_pair Prod.fst true (true, false) (true, true)
-      fiber_fst_true (by decide),
-    depWeight_toReal_TF, depWeight_toReal_TT]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_fst_true (by decide)).trans (by norm_num)
 
 /-- Second marginal at `false` is uniform. -/
 theorem depJoint_snd_false : ((depJoint.map Prod.snd) false).toReal = 1 / 2 := by
-  rw [depJoint_map_toReal_pair Prod.snd false (false, false) (true, false)
-      fiber_snd_false (by decide),
-    depWeight_toReal_FF, depWeight_toReal_TF]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_snd_false (by decide)).trans (by norm_num)
 
 /-- Second marginal at `true` is uniform. -/
 theorem depJoint_snd_true : ((depJoint.map Prod.snd) true).toReal = 1 / 2 := by
-  rw [depJoint_map_toReal_pair Prod.snd true (false, true) (true, true)
-      fiber_snd_true (by decide),
-    depWeight_toReal_FT, depWeight_toReal_TT]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_snd_true (by decide)).trans (by norm_num)
 
 /-- Xor at `false` has probability one under the dependent joint. -/
 theorem depJoint_xor_false :
   ((depJoint.map (fun p => p.1 ^^ p.2)) false).toReal = 1 := by
-  rw [depJoint_map_toReal_pair (fun p => p.1 ^^ p.2) false (false, false) (true, true)
-      fiber_xor_false (by decide),
-    depWeight_toReal_FF, depWeight_toReal_TT]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_xor_false (by decide)).trans (by norm_num)
 
 /-- Xor at `true` has probability zero under the dependent joint. -/
 theorem depJoint_xor_true :
   ((depJoint.map (fun p => p.1 ^^ p.2)) true).toReal = 0 := by
-  rw [depJoint_map_toReal_pair (fun p => p.1 ^^ p.2) true (false, true) (true, false)
-      fiber_xor_true (by decide),
-    depWeight_toReal_FT, depWeight_toReal_TF]
-  norm_num
+  exact (depJoint_map_toReal_pair fiber_xor_true (by decide)).trans (by norm_num)
 
 /-- Both marginals have correlation zero (L7). -/
 theorem depJoint_marginals_uniform :
