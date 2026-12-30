@@ -1,6 +1,6 @@
 # Large-population fixation probability in a heterogeneous environment
 
-In the [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness.md), fix the number $m$ of environments and suppose $N_i(N)/N \to p_i \in (0,1)$ as $N \to \infty$ for each $i$. Let $f$ be the limiting distribution of the mutant rate (mass $p_i$ at $a_i$), $g$ that of the resident rate, $\bar a = \sum_i p_i a_i$ and $\bar b = \sum_i p_i b_i$. Then $\rho_A^\infty(f,g) = \lim_{N\to\infty}\rho_A^N(f_N,g_N)$ exists and satisfies
+In the [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness/transition.md), write $E_N$ for the [environment with its paired rates](moran-process-with-environment-dependent-fitness/environment.md) at population size $N$. Fix the number $m$ of environments and suppose $N_i(N)/N \to p_i \in (0,1)$ as $N \to \infty$ for each $i$. Let $f$ be the limiting distribution of the mutant rate (mass $p_i$ at $a_i$), $g$ that of the resident rate, $\bar a = \sum_i p_i a_i$ and $\bar b = \sum_i p_i b_i$. Then the limit of the [fixation probability of a uniformly placed mutant](moran-process-with-environment-dependent-fitness/mutant-fixation.md), $\rho_A^\infty(f,g) = \lim_{N\to\infty}\rho_A^N(E_N)$, exists and satisfies
 
 $$\rho_A^\infty(f,g) = 0 \quad \text{if } \bar a \le \bar b, \qquad \mathbb{E}_f\!\left[\frac{a}{\bar b + a\,\rho_A^\infty(f,g)}\right] = 1 \quad \text{if } \bar a > \bar b,$$
 
@@ -14,7 +14,12 @@ Consequences:
 
 ## Depends on
 
-- [Moran process with environment-dependent fitness](moran-process-with-environment-dependent-fitness.md)
+- [Sites and paired rates in a Moran environment](moran-process-with-environment-dependent-fitness/environment.md)
+- [Moran transitions with environment-dependent fitness](moran-process-with-environment-dependent-fitness/transition.md)
+- [Mass function of mutant rates](moran-process-with-environment-dependent-fitness/mutant-mass.md)
+- [Mass function of resident rates](moran-process-with-environment-dependent-fitness/resident-mass.md)
+- [Mutant fixation weighted by environment size](moran-process-with-environment-dependent-fitness/mutant-fixation.md)
+- [Exchanging mutant and resident rates](moran-process-with-environment-dependent-fitness/exchange-rates.md)
 - [Fixation probability of the Moran process](../moran-fixation.md)
 
 ## Proof depends on
