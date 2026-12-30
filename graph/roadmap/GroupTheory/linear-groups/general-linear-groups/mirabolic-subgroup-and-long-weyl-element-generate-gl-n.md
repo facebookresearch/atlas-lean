@@ -13,10 +13,12 @@ None.
 ## Proof depends on
 
 - [Generation of the special linear group by elementary transvections](../generation-of-the-special-linear-group-by-elemen/generation-of-special-linear-groups-by-transvections.md)
+- [Elementary transvections in the mirabolic subgroup](elementary-transvections-in-the-mirabolic-subgroup.md)
+- [Subgroups of the general linear group that contain the special linear group](subgroups-containing-the-special-linear-group.md), for the passage from $\mathrm{SL}_n(F)$ to $\mathrm{GL}_n(F)$
 
 ## Expansion
 
-A good expansion separates the elementary matrices that each of the two subgroups contains from the passage from $\mathrm{SL}_n(F)$ to $\mathrm{GL}_n(F)$ by a diagonal matrix.
+The two steps have their own pages: the [elementary transvections](elementary-transvections-in-the-mirabolic-subgroup.md) that $P_n(F)$, its transpose and its conjugate contain, and the [passage from $\mathrm{SL}_n(F)$ to $\mathrm{GL}_n(F)$](subgroups-containing-the-special-linear-group.md) through the determinant. It remains to compare the first form with the article of Cogdell and Piatetski-Shapiro cited below.
 
 ## Related topics
 

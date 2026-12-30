@@ -14,3 +14,5 @@
 - [Std Rep](std-rep.md)
 - [Std Rep apply](std-rep-apply.md)
 - [The mirabolic subgroup and the long Weyl element generate GLₙ(F)](mirabolic-subgroup-and-long-weyl-element-generate-gl-n.md)
+- [Elementary transvections in the mirabolic subgroup](elementary-transvections-in-the-mirabolic-subgroup.md)
+- [Subgroups of the general linear group that contain the special linear group](subgroups-containing-the-special-linear-group.md)
