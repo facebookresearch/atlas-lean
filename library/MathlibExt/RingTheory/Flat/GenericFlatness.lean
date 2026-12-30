@@ -547,44 +547,6 @@ private theorem flat_of_isLocalizedModule (S : Submonoid A) (g : M →ₗ[A] M')
   rw [Submonoid.smul_def, Submonoid.coe_mul, mul_smul]
   exact hs''
 
-variable {B : Type*} [CommRing B] [Algebra A B] [Module B M] [IsScalarTower A B M]
-
-private theorem isLocalizedModule_powers (a : A) :
-    IsLocalizedModule (Submonoid.powers a)
-      ((TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M
-        1).restrictScalars A) := by
-  set T : Submonoid B := Submonoid.powers (algebraMap A B a)
-  set Ba := Localization T
-  have hT : IsLocalizedModule T (TensorProduct.mk B Ba M 1) := inferInstance
-  have hmemT : ∀ t ∈ T, ∃ n : ℕ, algebraMap A B (a ^ n) = t := fun t ht => by
-    obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp ht
-    exact ⟨n, map_pow _ _ _⟩
-  refine (isLocalizedModule_iff _ _).mpr ⟨?_, ?_, ?_⟩
-  · rintro ⟨s, n, rfl⟩
-    have hu := hT.map_units ⟨algebraMap A B a ^ n, n, rfl⟩
-    rw [Module.End.isUnit_iff] at hu ⊢
-    have heq : ⇑((algebraMap A (Module.End A (Ba ⊗[B] M))) (a ^ n)) =
-        ⇑((algebraMap B (Module.End B (Ba ⊗[B] M))) (algebraMap A B a ^ n)) := by
-      funext y
-      change (a ^ n) • y = (algebraMap A B a ^ n) • y
-      rw [← map_pow, algebraMap_smul]
-    rw [heq]
-    exact hu
-  · intro y
-    obtain ⟨⟨m, t, ht⟩, hmt⟩ := hT.surj y
-    obtain ⟨n, hn⟩ := hmemT t ht
-    refine ⟨⟨m, ⟨a ^ n, n, rfl⟩⟩, ?_⟩
-    change (a ^ n) • y = _
-    rw [← algebraMap_smul B (a ^ n) y, hn]
-    exact hmt
-  · intro x₁ x₂ hx
-    obtain ⟨⟨t, ht⟩, htx⟩ := hT.exists_of_eq hx
-    obtain ⟨n, hn⟩ := hmemT t ht
-    refine ⟨⟨a ^ n, n, rfl⟩, ?_⟩
-    change (a ^ n) • x₁ = (a ^ n) • x₂
-    rw [← algebraMap_smul B (a ^ n) x₁, ← algebraMap_smul B (a ^ n) x₂, hn]
-    exact htx
-
 end Convert
 
 end Module.Flat.GenericFlatness
@@ -604,7 +566,8 @@ public theorem Module.Flat.exists_ne_zero_flat_localization_tensorProduct
       Module.Flat A (Localization (Submonoid.powers (algebraMap A B a)) ⊗[B] M) := by
   obtain ⟨a, ha, hKT⟩ := finiteType_case (A := A) (B := B) M
   refine ⟨a, ha, ?_⟩
-  have := isLocalizedModule_powers (M := M) (B := B) a
+  have := IsLocalizedModule.restrictScalars_powers a
+    (TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M 1)
   refine flat_of_isLocalizedModule (Submonoid.powers a)
     ((TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M
       1).restrictScalars A) fun I k hk => ?_
