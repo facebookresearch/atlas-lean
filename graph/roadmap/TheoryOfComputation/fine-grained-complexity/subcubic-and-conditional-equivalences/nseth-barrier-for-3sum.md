@@ -12,10 +12,7 @@ Carmosino et al. (ITCS 2016, §§1 and 5) state that under NSETH, for every $\ga
 
 - [The NSETH barrier for certifiable oracles](nseth-barrier-for-certifiable-oracles.md)
 - [Two-sided certificates for integer 3SUM](two-sided-certificates-for-3sum.md)
-
-## Expansion
-
-- Fixed exponent saving for 3SUM verification at scale $s^{3/2+\gamma}$, including polylogarithmic costs.
+- [Nondeterministic certificates for oracle answers](certifying-oracle-answers.md)
 
 ## Sources
 
