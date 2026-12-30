@@ -13,11 +13,8 @@
 
 ## Proof depends on
 
-Dependencies not recorded.
-
-## Expansion
-
-A good expansion adds and links the pages that a proof of the lemma from the rules of $D_{<:}$ needs. The source states the lemma without a proof in its text; its proof is in the authors' Coq and Agda mechanization, supplementary material of the source (Section 1, p. 1:2), which was not read here.
+- [The normal form of D<: subtyping](normal-form-of-d-sub-subtyping.md)
+- [The normal form of D<: subtyping derives the same judgments as D<:](normal-form-of-d-sub-subtyping-is-equivalent.md)
 
 ## Remarks
 
