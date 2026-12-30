@@ -4,7 +4,8 @@ The [TOPP 39 question](minimum-number-of-distinct-distances.md) asks for bounds 
 
 - [The question and its convention](minimum-number-of-distinct-distances.md)
 - [Guth–Katz's planar lower bound](planar-distinct-distances-lower-bound.md)
-- [Distinct distances, equal-distance quadruples and rigid motions](equal-distance-quadruples-and-rigid-motions.md)
+- [Ordered distance energy and rigid motion fibers](ordered-distance-energy-and-rigid-motion-fibers.md)
+- [Counting rich nontranslation motions gives a distance lower bound](counting-rich-nontranslation-motions-gives-a-distance-lower-bound.md)
 - [Rotations that carry one point to another form a line in space](rotations-between-points-as-lines-in-space.md)
 - [At most four n lines of a planar set lie on one regulus](lines-of-rotations-on-a-regulus.md)
 - [The square-grid upper bound in the plane](square-grid-distinct-distances-upper-bound.md)

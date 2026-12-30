@@ -8,7 +8,7 @@ There are absolute constants $c>0$ and $n_0\ge2$ such that every set $P$ of $n\g
 
 ## Proof depends on
 
-- [Distinct distances, equal-distance quadruples and rigid motions](equal-distance-quadruples-and-rigid-motions.md)
+- [Counting rich nontranslation motions gives a distance lower bound](counting-rich-nontranslation-motions-gives-a-distance-lower-bound.md)
 - [Rotations that carry one point to another form a line in space](rotations-between-points-as-lines-in-space.md)
 - [At most four n lines of a planar set lie on one regulus](lines-of-rotations-on-a-regulus.md)
 - [The Guth–Katz bound for two-rich points](../../../../part-04/lines-in-three-dimensional-euclidean-space/two-rich-points-bound.md), for motions with at least two matches
