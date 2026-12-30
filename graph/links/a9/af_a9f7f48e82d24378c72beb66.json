@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-many-stability/fixed-point-operator-of-many-to-many-matching/consistency.md"}], "id": "af_a9f7f48e82d24378c72beb66", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.PreMatching.exists_toPreMatching_eq_iff"}}]}

@@ -4,12 +4,12 @@ In a [finite many-to-many matching market](many-to-many-matching/definitions/mar
 
 $$S^*(P) = \mathcal E(P),$$
 
-with the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md) and the [fix-point set](the-fixed-point-operator-of-many-to-many-matching.md). Firms' preferences are arbitrary.
+with the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md) and the [fix-point set](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md). Firms' preferences are arbitrary.
 
 ## Depends on
 
 - [Substitutable preference over partner sets](many-to-many-matching/definitions/substitutable-preference.md)
-- [The fixed-point operator of many-to-many matching](the-fixed-point-operator-of-many-to-many-matching.md)
+- [The fixed-point set of the many-to-many operator](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
 
 ## Proof depends on
