@@ -10,12 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomialDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.RingTheory.RootsOfUnity.Minpoly
@@ -50,11 +48,8 @@ verifier checks every condition with binary additions, multiplications and compa
 namespace MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomial
 
 open Polynomial
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan ListChecks
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph (polyNatAdd)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop ListChecks
 
 /-! ### Sparse polynomials at roots of unity -/
 
@@ -1571,677 +1566,78 @@ private theorem check_complete {i : NonDivisibilityOfProductPolynomialInstance} 
           (((K + 1) * M).size + 1) := EncBound.len_le _ _ hbd
       _ ≤ _ := Nat.mul_le_mul_right _ hwt
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial time and certificate length -/
 
--- `x = a q + r` on raw payloads.
-private def mulAddB (x a q r : List Bool) : Bool :=
-  decide (decodeNat x = decodeNat a * decodeNat q + decodeNat r)
-
-private theorem polyMulAddB {x a q r : List Bool → List Bool} (hx : IsPolyTime x)
-    (ha : IsPolyTime a) (hq : IsPolyTime q) (hr : IsPolyTime r) :
-    IsPolyTime fun s => mulAddB (x s) (a s) (q s) (r s) := by
-  have h := polyNatEq hx (polyEncodeAdd (polyEncodeMul ha hq) hr)
-  simpa only [mulAddB, decode_encodeNat] using h
-
-private theorem polyMulEqB {a b c d e : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) (hd : IsPolyTime d) (he : IsPolyTime e) :
-    IsPolyTime fun s => decide (decodeNat (a s) * decodeNat (b s) =
-      decodeNat (c s) + decodeNat (d s) * decodeNat (e s)) := by
-  have h := polyNatEq (polyEncodeMul ha hb) (polyEncodeAdd hc (polyEncodeMul hd he))
-  simpa only [decode_encodeNat] using h
-
--- The fields of a raw header `(kind, X, c, c', y, qy, qm, ρm)`.
-private def rKind (h : List Bool) : Bool := (firstFrame h).headD false
-private def rX (h : List Bool) : List Bool := firstFrame (afterFrame h)
-private def rC (h : List Bool) : List Bool := firstFrame (afterFrame (afterFrame h))
-private def rC' (h : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame h)))
-private def rY (h : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame (afterFrame h))))
-private def rQy (h : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame h)))))
-private def rQm (h : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame h))))))
-private def rRm (h : List Bool) : List Bool :=
-  afterFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame h))))))
-
--- The fields of a raw row `(((a⁺, a⁻), e), (q, ρ))`.
-private def rP (r : List Bool) : List Bool := firstFrame (firstFrame (firstFrame r))
-private def rN (r : List Bool) : List Bool := afterFrame (firstFrame (firstFrame r))
-private def rE (r : List Bool) : List Bool := afterFrame (firstFrame r)
-private def rQ (r : List Bool) : List Bool := firstFrame (afterFrame r)
-private def rR (r : List Bool) : List Bool := afterFrame (afterFrame r)
-
--- The fields of a raw level `(s, header, witnesses, rows)`.
-private def lH (l : List Bool) : List Bool := firstFrame (afterFrame l)
-private def lW (l : List Bool) : List Bool := firstFrame (afterFrame (afterFrame l))
-private def lRows (l : List Bool) : List Bool := afterFrame (afterFrame (afterFrame l))
-
-private theorem polyRKind {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rKind (g s) := polyHead (hg.comp polyFirstFrame)
-private theorem polyRX {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rX (g s) := (hg.comp polyAfterFrame).comp polyFirstFrame
-private theorem polyRC {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rC (g s) := polyRX (hg.comp polyAfterFrame)
-private theorem polyRC' {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rC' (g s) := polyRC (hg.comp polyAfterFrame)
-private theorem polyRY {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rY (g s) := polyRC' (hg.comp polyAfterFrame)
-private theorem polyRQy {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rQy (g s) := polyRY (hg.comp polyAfterFrame)
-private theorem polyRQm {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rQm (g s) := polyRQy (hg.comp polyAfterFrame)
-private theorem polyRP {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rP (g s) :=
-  ((hg.comp polyFirstFrame).comp polyFirstFrame).comp polyFirstFrame
-private theorem polyRN {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rN (g s) :=
-  ((hg.comp polyFirstFrame).comp polyFirstFrame).comp polyAfterFrame
-private theorem polyRP' {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => firstFrame (firstFrame (g s)) :=
-  (hg.comp polyFirstFrame).comp polyFirstFrame
-private theorem polyRE {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rE (g s) := (hg.comp polyFirstFrame).comp polyAfterFrame
-private theorem polyRQ {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rQ (g s) := polyRX hg
-private theorem polyRR {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rR (g s) := (hg.comp polyAfterFrame).comp polyAfterFrame
-private theorem polyRRm {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => rRm (g s) := (polyRR (polyRR (polyRR hg))).comp polyAfterFrame
-private theorem polyLH {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => lH (g s) := polyRX hg
-private theorem polyLW {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => lW (g s) := polyRC hg
-private theorem polyLRows {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => lRows (g s) := (polyRR hg).comp polyAfterFrame
-
-private theorem hdr_fields {h : List Bool} {hv : Hdr} (hh : bitDecode h = some hv) :
-    rKind h = hv.1 ∧ decodeNat (rX h) = hv.2.1 ∧ decodeNat (rC h) = hv.2.2.1 ∧
-      decodeNat (rC' h) = hv.2.2.2.1 ∧ decodeNat (rY h) = hv.2.2.2.2.1 ∧
-      decodeNat (rQy h) = hv.2.2.2.2.2.1 ∧ decodeNat (rQm h) = hv.2.2.2.2.2.2.1 ∧
-      decodeNat (rRm h) = hv.2.2.2.2.2.2.2 := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields hh
-  obtain ⟨h2, h3⟩ := decode_pair_fields h1
-  obtain ⟨h4, h5⟩ := decode_pair_fields h3
-  obtain ⟨h6, h7⟩ := decode_pair_fields h5
-  obtain ⟨h8, h9⟩ := decode_pair_fields h7
-  obtain ⟨h10, h11⟩ := decode_pair_fields h9
-  obtain ⟨h12, h13⟩ := decode_pair_fields h11
-  refine ⟨?_, Option.some.inj h2, Option.some.inj h4, Option.some.inj h6, Option.some.inj h8,
-    Option.some.inj h10, Option.some.inj h12, Option.some.inj h13⟩
-  rw [rKind, bool_eq_of_decode h0]
-  rfl
-
-private theorem row_fields {r : List Bool} {rv : Row} (hr : bitDecode r = some rv) :
-    decodeNat (rP r) = rv.1.1.1 ∧ decodeNat (rN r) = rv.1.1.2 ∧ decodeNat (rE r) = rv.1.2 ∧
-      decodeNat (rQ r) = rv.2.1 ∧ decodeNat (rR r) = rv.2.2 := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields hr
-  obtain ⟨h2, h3⟩ := decode_pair_fields h0
-  obtain ⟨h4, h5⟩ := decode_pair_fields h2
-  obtain ⟨h6, h7⟩ := decode_pair_fields h1
-  exact ⟨Option.some.inj h4, Option.some.inj h5, Option.some.inj h3, Option.some.inj h6,
-    Option.some.inj h7⟩
-
-private theorem lvl_fields {l : List Bool} {lv : Lvl} (hl : bitDecode l = some lv) :
-    decodeNat (firstFrame l) = lv.1 ∧ bitDecode (lH l) = some lv.2.1 ∧
-      bitDecode (lW l) = some lv.2.2.1 ∧ bitDecode (lRows l) = some lv.2.2.2 := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields hl
-  obtain ⟨h2, h3⟩ := decode_pair_fields h1
-  obtain ⟨h4, h5⟩ := decode_pair_fields h3
-  exact ⟨Option.some.inj h0, h2, h4, h5⟩
-
--- `divOk` on a raw context `(X, Y, Z)`, a raw number and a raw witness.
-private def divOkR (c a w : List Bool) : Bool :=
-  decide (decodeNat a < decodeNat (encodeNat 2)) ||
-    !decide (decodeNat a < decodeNat (afterFrame (afterFrame c))) ||
-    (decide (decodeNat (afterFrame w) = decodeNat []) &&
-      mulAddB (firstFrame (afterFrame c)) a (firstFrame w) []) ||
-    (decide (decodeNat [] < decodeNat (afterFrame w)) &&
-      decide (decodeNat (afterFrame w) < decodeNat a) &&
-      mulAddB (firstFrame c) a (firstFrame w) (afterFrame w))
-
-private theorem divOkR_eq (X Y Z : List Bool) {a w : List Bool} {av : ℕ} {wv : ℕ × ℕ}
-    (ha : bitDecode (α := ℕ) a = some av) (hw : bitDecode w = some wv) :
-    divOkR (delimit X ++ (delimit Y ++ Z)) a w =
-      divOk (decodeNat X) (decodeNat Y) (decodeNat Z) av wv := by
-  obtain ⟨hq, hρ⟩ := decode_pair_fields hw
-  simp only [divOkR, divOk, mulAddB, firstFrame_delimit, afterFrame_delimit,
-    Option.some.inj ha, Option.some.inj hq, Option.some.inj hρ, decode_encodeNat,
-    (show decodeNat [] = 0 from rfl), add_zero]
-  rcases lt_or_ge av (decodeNat Z) with h | h
-  · simp [h, Nat.not_le.mpr h]
-  · simp [h, Nat.not_lt.mpr h]
-
-private theorem polyDivOkR : IsPolyTime fun s =>
-    divOkR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hc := polyFirstFrame
-  have ha := polyAfterFrame.comp polyFirstFrame
-  have hw := polyAfterFrame.comp polyAfterFrame
-  have hY := polyRX hc
-  have hZ := polyRR hc
-  have hq := hw.comp polyFirstFrame
-  have hρ := hw.comp polyAfterFrame
-  have h := combine Bool.or (combine Bool.or (combine Bool.or
-    (polyNatLt ha (polyConst (encodeNat 2))) (polyNotB (polyNatLt ha hZ)))
-    (combine Bool.and (polyNatEq hρ (polyConst [])) (polyMulAddB hY ha hq (polyConst []))))
-    (combine Bool.and (combine Bool.and (polyNatLt (polyConst []) hρ) (polyNatLt hρ ha))
-      (polyMulAddB (hc.comp polyFirstFrame) ha hq hρ))
-  exact h
-
--- `rowOk` on a raw header, a raw old row and a raw new row.
-private def rowOkR (h o n : List Bool) : Bool :=
-  mulAddB (rE o) (rX h) (rQ n) (rR n) && decide (decodeNat (rR n) < decodeNat (rX h)) &&
-    if decide (decodeNat (rR n) = decodeNat (rC h)) then
-      decide (decodeNat (rP n) = decodeNat (rP o)) &&
-        decide (decodeNat (rN n) = decodeNat (rN o)) && mulAddB (rE n) (rY h) (rR n) (rQ n)
-    else if rKind h && decide (decodeNat (rR n) = decodeNat (rC' h)) then
-      decide (decodeNat (rP n) = decodeNat (rN o)) &&
-        decide (decodeNat (rN n) = decodeNat (rP o)) && mulAddB (rE n) (rY h) (rR n) (rQ n)
-    else decide (decodeNat (rP n) = decodeNat []) && decide (decodeNat (rN n) = decodeNat [])
-
-private theorem rowOkR_eq {h o n : List Bool} {hv : Hdr} {ov nv : Row}
-    (hh : bitDecode h = some hv) (ho : bitDecode o = some ov) (hn : bitDecode n = some nv) :
-    rowOkR h o n = rowOk hv ov nv := by
-  obtain ⟨k0, k1, k2, k3, k4, -, -, -⟩ := hdr_fields hh
-  obtain ⟨o0, o1, o2, -, -⟩ := row_fields ho
-  obtain ⟨n0, n1, n2, n3, n4⟩ := row_fields hn
-  simp only [rowOkR, rowOk, mulAddB, k0, k1, k2, k3, k4, o0, o1, o2, n0, n1, n2,
-    n3, n4, (show decodeNat [] = 0 from rfl)]
-  obtain ⟨⟨⟨p, q⟩, e⟩, a, b⟩ := ov
-  obtain ⟨⟨⟨p', q'⟩, e'⟩, a', b'⟩ := nv
-  obtain ⟨kd, X, c, c', y, rest⟩ := hv
-  simp only [Prod.mk.injEq]
-  by_cases h1 : b' = c <;> by_cases h2 : kd = true ∧ b' = c' <;>
-    simp [h1, h2, add_comm, Bool.and_comm]
-
-private theorem polyRowOkR : IsPolyTime fun s =>
-    rowOkR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hh := polyFirstFrame
-  have ho := (polyAfterFrame.comp polyFirstFrame)
-  have hn := (polyAfterFrame.comp polyAfterFrame)
-  have h := combine Bool.and (combine Bool.and
-    (polyMulAddB (polyRE ho) (polyRX hh) (polyRQ hn) (polyRR hn))
-    (polyNatLt (polyRR hn) (polyRX hh)))
-    (polyIteB (polyNatEq (polyRR hn) (polyRC hh))
-      (combine Bool.and (combine Bool.and (polyNatEq (polyRP hn) (polyRP ho))
-        (polyNatEq (polyRN hn) (polyRN ho))) (polyMulAddB (polyRE hn) (polyRY hh) (polyRR hn)
-          (polyRQ hn)))
-      (polyIteB (combine Bool.and (polyRKind hh) (polyNatEq (polyRR hn) (polyRC' hh)))
-        (combine Bool.and (combine Bool.and (polyNatEq (polyRP hn) (polyRN ho))
-          (polyNatEq (polyRN hn) (polyRP ho))) (polyMulAddB (polyRE hn) (polyRY hh) (polyRR hn)
-            (polyRQ hn)))
-        (combine Bool.and (polyNatEq (polyRP hn) (polyConst []))
-          (polyNatEq (polyRN hn) (polyConst [])))))
-  exact h
-
--- `hdrOk` on raw payloads.
-private def hdrOkR (K s s' h : List Bool) : Bool :=
-  mulAddB s (rX h) s' [] &&
-    (!rKind h || (!decide (decodeNat (rX h) < decodeNat (encodeNat 2)) &&
-      !decide (decodeNat K < decodeNat (rX h)) && decide (decodeNat (rC h) < decodeNat (rX h)) &&
-      decide (decodeNat (rC' h) < decodeNat (rX h)) &&
-      !decide (decodeNat (rC h) = decodeNat (rC' h)) &&
-      decide (decodeNat (rX h) * decodeNat (rY h) =
-        decodeNat [true] + decodeNat s' * decodeNat (rQy h)) &&
-      mulAddB s' (rX h) (rQm h) (rRm h) && decide (decodeNat [] < decodeNat (rRm h)) &&
-      decide (decodeNat (rRm h) < decodeNat (rX h))))
-
-private theorem hdrOkR_eq {K s s' h : List Bool} {hv : Hdr} (hh : bitDecode h = some hv) :
-    hdrOkR K s s' h = hdrOk (decodeNat K) (decodeNat s) (decodeNat s') hv := by
-  obtain ⟨k0, k1, k2, k3, k4, k5, k6, k7⟩ := hdr_fields hh
-  simp only [hdrOkR, hdrOk, mulAddB, k0, k1, k2, k3, k4, k5, k6, k7,
-    (show decodeNat [] = 0 from rfl), (show decodeNat [true] = 1 from rfl), decode_encodeNat,
-    add_zero]
-  obtain ⟨kd, X, c, c', y, qy, qm, ρm⟩ := hv
-  cases kd
-  · simp
-  · have e1 : (!decide (X < 2)) = decide (2 ≤ X) := by
-      simp only [← decide_not, Nat.not_lt]
-    have e2 : (!decide (decodeNat K < X)) = decide (X ≤ decodeNat K) := by
-      simp only [← decide_not, Nat.not_lt]
-    have e3 : (!decide (c = c')) = decide (c ≠ c') := by
-      by_cases h : c = c' <;> simp [h]
-    simp only [Bool.not_true, Bool.false_or, e1, e2, e3]
-
-private theorem polyHdrOkR {K s s' h : List Bool → List Bool} (hK : IsPolyTime K)
-    (hs : IsPolyTime s) (hs' : IsPolyTime s') (hh : IsPolyTime h) :
-    IsPolyTime fun x => hdrOkR (K x) (s x) (s' x) (h x) := by
-  have h := combine Bool.and (polyMulAddB hs (polyRX hh) hs' (polyConst []))
-    (combine Bool.or (polyNotB (polyRKind hh))
-      (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-        (combine Bool.and (combine Bool.and (combine Bool.and
-          (polyNotB (polyNatLt (polyRX hh) (polyConst (encodeNat 2))))
-          (polyNotB (polyNatLt hK (polyRX hh))))
-          (polyNatLt (polyRC hh) (polyRX hh)))
-          (polyNatLt (polyRC' hh) (polyRX hh)))
-          (polyNotB (polyNatEq (polyRC hh) (polyRC' hh))))
-          (polyMulEqB (polyRX hh) (polyRY hh) (polyConst [true]) hs' (polyRQy hh)))
-          (polyMulAddB hs' (polyRX hh) (polyRQm hh) (polyRRm hh)))
-          (polyNatLt (polyConst []) (polyRRm hh)))
-          (polyNatLt (polyRRm hh) (polyRX hh))))
-  exact h
-
--- The raw context `(X, Y, Z)` of the divisor check of a step reaching the raw level `l'`.
-private def divCtxR (K l' : List Bool) : List Bool :=
-  delimit (rX (lH l')) ++ (delimit (if rKind (lH l') then [true] else firstFrame l') ++
-    (if rKind (lH l') then rX (lH l') else K))
-
--- `stepOk` on raw payloads, with the raw context `(K, R)`.
-private def stepOkR (c l l' : List Bool) : Bool :=
-  hdrOkR (firstFrame c) (firstFrame l) (firstFrame l') (lH l') &&
-    all2 divOkR (divCtxR (firstFrame c) l') (afterFrame c) (lW l') &&
-    all2 rowOkR (lH l') (lRows l) (lRows l')
-
-private theorem stepOkR_eq {c l l' : List Bool} {K : ℕ} {R : List ℕ} {lv lv' : Lvl}
-    (hc : bitDecode c = some (K, R)) (hl : bitDecode l = some lv)
-    (hl' : bitDecode l' = some lv') : stepOkR c l l' = stepOk K R lv lv' := by
-  obtain ⟨hK, hR⟩ := decode_pair_fields hc
-  obtain ⟨l0, -, -, l3⟩ := lvl_fields hl
-  obtain ⟨m0, m1, m2, m3⟩ := lvl_fields hl'
-  obtain ⟨k0, k1, -, -, -, -, -, -⟩ := hdr_fields m1
-  rw [stepOkR, stepOk, hdrOkR_eq m1, Option.some.inj hK, l0, m0,
-    all2_decode hR m2 fun a w av wv ha hw => by rw [divCtxR, divOkR_eq _ _ _ ha hw],
-    all2_decode l3 m3 fun o n ov nv ho hn => rowOkR_eq m1 ho hn]
-  congr 3
-  rw [k1]
-  cases hk : lv'.2.1.1 <;>
-    simp [k0, hk, k1, m0, Option.some.inj hK, (show decodeNat [true] = 1 from rfl)]
-
-private theorem polyStepOkR : IsPolyTime fun s =>
-    stepOkR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hc := polyFirstFrame
-  have hl := polyAfterFrame.comp polyFirstFrame
-  have hl' := polyAfterFrame.comp polyAfterFrame
-  have hkind := polyRKind (polyLH hl')
-  have hctx : IsPolyTime fun s => divCtxR (firstFrame (firstFrame s)) (afterFrame (afterFrame s)) :=
-    polyPack (polyRX (polyLH hl')) (polyPack
-      (polyIte hkind (polyConst [true]) (hl'.comp polyFirstFrame))
-      (polyIte hkind (polyRX (polyLH hl')) (hc.comp polyFirstFrame)))
-  have h := combine Bool.and (combine Bool.and
-    (polyHdrOkR (hc.comp polyFirstFrame) (hl.comp polyFirstFrame) (hl'.comp polyFirstFrame)
-      (polyLH hl'))
-    (polyAll2 polyDivOkR hctx (hc.comp polyAfterFrame) (polyLW hl')))
-    (polyAll2 polyRowOkR (polyLH hl') (polyLRows hl) (polyLRows hl'))
-  exact h
-
--- One step of the running sums, on raw entries `((a⁺, a⁻), (Σ⁺, Σ⁻))`.
-private def sumStepR (_c e e' : List Bool) : Bool :=
-  decide (decodeNat (firstFrame (afterFrame e)) + decodeNat (firstFrame (firstFrame e)) =
-      decodeNat (firstFrame (afterFrame e'))) &&
-    decide (decodeNat (afterFrame (afterFrame e)) + decodeNat (afterFrame (firstFrame e)) =
-      decodeNat (afterFrame (afterFrame e')))
-
--- A raw row has the coefficient pair of a raw running-sum entry.
-private def coefEqR (_c r e : List Bool) : Bool :=
-  decide (decodeNat (rP r) = decodeNat (firstFrame (firstFrame e))) &&
-    decide (decodeNat (rN r) = decodeNat (afterFrame (firstFrame e)))
-
--- `sumsOk` on raw payloads.
-private def sumsOkR (rows sm : List Bool) : Bool :=
-  all2 coefEqR [] rows (firstFrame sm) &&
-    chainToRaw sumStepR [] (firstFrame sm) (afterFrame sm) &&
-    (decide (decodeNat (firstFrame (afterFrame (firstFrame (firstFrame sm)))) = decodeNat []) &&
-      decide (decodeNat (afterFrame (afterFrame (firstFrame (firstFrame sm)))) = decodeNat [])) &&
-    !decide (decodeNat (firstFrame (afterFrame (afterFrame sm))) =
-      decodeNat (afterFrame (afterFrame (afterFrame sm))))
-
-private theorem coefEqR_eq {r e : List Bool} {rv : Row} {ev : (ℕ × ℕ) × (ℕ × ℕ)}
-    (hr : bitDecode r = some rv) (he : bitDecode e = some ev) :
-    coefEqR [] r e = decide (rv.1.1 = ev.1) := by
-  obtain ⟨r0, r1, -, -, -⟩ := row_fields hr
-  obtain ⟨h0, -⟩ := decode_pair_fields he
-  obtain ⟨h2, h3⟩ := decode_pair_fields h0
-  simp only [coefEqR, r0, r1, Option.some.inj h2, Option.some.inj h3, Prod.ext_iff,
-    Bool.decide_and]
-
-private theorem sumStepR_eq {e e' : List Bool} {ev ev' : (ℕ × ℕ) × (ℕ × ℕ)}
-    (he : bitDecode e = some ev) (he' : bitDecode e' = some ev') :
-    sumStepR [] e e' =
-      (decide (ev'.2.1 = ev.2.1 + ev.1.1) && decide (ev'.2.2 = ev.2.2 + ev.1.2)) := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields he
-  obtain ⟨h2, h3⟩ := decode_pair_fields h0
-  obtain ⟨h4, h5⟩ := decode_pair_fields h1
-  obtain ⟨-, h6⟩ := decode_pair_fields he'
-  obtain ⟨h7, h8⟩ := decode_pair_fields h6
-  simp only [sumStepR, Option.some.inj h2, Option.some.inj h3, Option.some.inj h4,
-    Option.some.inj h5, Option.some.inj h7, Option.some.inj h8, @eq_comm _ (ev.2.1 + ev.1.1),
-    @eq_comm _ (ev.2.2 + ev.1.2)]
-
-private theorem sumsOkR_eq {rows sm : List Bool} {rv : List Row}
-    {smv : List ((ℕ × ℕ) × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × ℕ))}
-    (hr : bitDecode rows = some rv) (hs : bitDecode sm = some smv) :
-    sumsOkR rows sm = sumsOk rv smv := by
-  obtain ⟨hE, hz⟩ := decode_pair_fields hs
-  obtain ⟨-, hT⟩ := decode_pair_fields hz
-  obtain ⟨t0, t1⟩ := decode_pair_fields hT
-  have hhead :
-      (decide (decodeNat (firstFrame (afterFrame (firstFrame (firstFrame sm)))) = decodeNat []) &&
-        decide (decodeNat (afterFrame (afterFrame (firstFrame (firstFrame sm)))) = decodeNat [])) =
-      decide ((smv.1.headD ((0, 0), (0, 0))).2 = (0, 0)) := by
-    cases hl : smv.1 with
-    | nil =>
-      rw [hl] at hE
-      rw [eq_nil_of_bitDecode_eq_nil hE]
-      rfl
-    | cons e E =>
-      rw [hl] at hE
-      obtain ⟨-, h1⟩ := decode_pair_fields (bitDecode_firstFrame_of_bitDecode_eq_cons hE)
-      obtain ⟨h4, h5⟩ := decode_pair_fields h1
-      simp only [Option.some.inj h4, Option.some.inj h5, (show decodeNat [] = 0 from rfl),
-        List.headD_cons, Prod.ext_iff, Bool.decide_and]
-  rw [sumsOkR, sumsOk, hhead,
-    all2_decode (Q := fun r e => decide (r.1.1 = e.1)) hr hE fun r e rv ev hr' he =>
-      coefEqR_eq hr' he,
-    chainToRaw_eq (Q := fun e e' => decide (e'.2.1 = e.2.1 + e.1.1) &&
-      decide (e'.2.2 = e.2.2 + e.1.2)) hE hz fun e e' ev ev' he he' => sumStepR_eq he he']
-  simp only [Option.some.inj t0, Option.some.inj t1, ne_eq, decide_not]
-  rfl
-
-private theorem polySumsOkR {rows sm : List Bool → List Bool} (hr : IsPolyTime rows)
-    (hs : IsPolyTime sm) : IsPolyTime fun x => sumsOkR (rows x) (sm x) := by
-  have hcoef : IsPolyTime fun s =>
-      coefEqR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have hr' := (polyAfterFrame.comp polyFirstFrame)
-    have he := (polyAfterFrame.comp polyAfterFrame)
-    exact combine Bool.and (polyNatEq (polyRP hr') ((he.comp polyFirstFrame).comp polyFirstFrame))
-      (polyNatEq (polyRN hr') ((he.comp polyFirstFrame).comp polyAfterFrame))
-  have hstep : IsPolyTime fun s =>
-      sumStepR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have he := (polyAfterFrame.comp polyFirstFrame)
-    have he' := (polyAfterFrame.comp polyAfterFrame)
-    exact combine Bool.and (polyNatAdd (polyRX he) (polyRP' he) (polyRX he'))
-      (polyNatAdd (polyRR he) (polyRE he) (polyRR he'))
-  have hhead := (hs.comp polyFirstFrame).comp polyFirstFrame
-  have h := combine Bool.and (combine Bool.and (combine Bool.and
-    (polyAll2 hcoef (polyConst []) hr (hs.comp polyFirstFrame))
-    (polyChainToRaw hstep (polyConst []) (hs.comp polyFirstFrame) (hs.comp polyAfterFrame)))
-    (combine Bool.and (polyNatEq (polyRX hhead) (polyConst []))
-      (polyNatEq (polyRR hhead) (polyConst []))))
-    (polyNotB (polyNatEq (polyRC hs) ((polyRR hs).comp polyAfterFrame)))
-  exact h
-
--- A raw instance term equals the term of a raw row.
-private def termEqR (_c t r : List Bool) : Bool :=
-  decide (decodeNat (firstFrame (firstFrame t)) = decodeNat (rP r)) &&
-    decide (decodeNat (afterFrame (firstFrame t)) = decodeNat (rN r)) &&
-    decide (decodeNat (afterFrame t) = decodeNat (rE r))
-
--- `chainOk` on raw payloads, with the raw context `(d, (K, R))`.
-private def chainOkR (c A ch : List Bool) : Bool :=
-  frameCountEq (firstFrame ch) A && frameLt (firstFrame ch) (afterFrame (afterFrame c)) &&
-    decide (decodeNat (firstFrame (firstFrame (firstFrame (afterFrame ch)))) =
-      decodeNat (firstFrame c)) &&
-    all2 termEqR [] A (lRows (firstFrame (firstFrame (afterFrame ch)))) &&
-    chainToRaw stepOkR (afterFrame c) (firstFrame (afterFrame ch))
-      (firstFrame (afterFrame (afterFrame ch))) &&
-    decide (decodeNat (firstFrame (firstFrame (afterFrame (afterFrame ch)))) = decodeNat [true]) &&
-    sumsOkR (lRows (firstFrame (afterFrame (afterFrame ch))))
-      (afterFrame (afterFrame (afterFrame ch)))
-
-private theorem termEqR_eq {t r : List Bool} {tv : (ℕ × ℕ) × ℕ} {rv : Row}
-    (ht : bitDecode t = some tv) (hr : bitDecode r = some rv) :
-    termEqR [] t r = decide (tv = rv.1) := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields ht
-  obtain ⟨h2, h3⟩ := decode_pair_fields h0
-  obtain ⟨r0, r1, r2, -, -⟩ := row_fields hr
-  simp only [termEqR, Option.some.inj h1, Option.some.inj h2, Option.some.inj h3, r0, r1, r2,
-    Prod.ext_iff, Bool.decide_and]
-
-private theorem chainOkR_eq {c A ch : List Bool} {d K : ℕ} {R : List ℕ} {Av : List ((ℕ × ℕ) × ℕ)}
-    {chv : Chain} (hc : bitDecode c = some (d, (K, R))) (hA : bitDecode A = some Av)
-    (hch : bitDecode ch = some chv) : chainOkR c A ch = chainOk d K R Av chv := by
-  obtain ⟨hd, hKR⟩ := decode_pair_fields hc
-  obtain ⟨-, hR⟩ := decode_pair_fields hKR
-  obtain ⟨hk, hch1⟩ := decode_pair_fields hch
-  obtain ⟨hls, hch2⟩ := decode_pair_fields hch1
-  obtain ⟨hlast, hsm⟩ := decode_pair_fields hch2
-  obtain ⟨-, -, -, hlastrows⟩ := lvl_fields hlast
-  have hhead1 : decide (decodeNat (firstFrame (firstFrame (firstFrame (afterFrame ch)))) =
-      decodeNat (firstFrame c)) = decide ((chv.2.1.headD default).1 = d) := by
-    cases hl : chv.2.1 with
-    | nil =>
-      rw [hl] at hls
-      rw [eq_nil_of_bitDecode_eq_nil hls]
-      simp only [firstFrame_nil, (show decodeNat [] = 0 from rfl), Option.some.inj hd,
-        List.headD_nil]
-      rfl
-    | cons l₀ ls =>
-      rw [hl] at hls
-      obtain ⟨l0, -, -, -⟩ := lvl_fields (bitDecode_firstFrame_of_bitDecode_eq_cons hls)
-      simp only [l0, Option.some.inj hd, List.headD_cons]
-      rfl
-  have hhead2 : all2 termEqR [] A (lRows (firstFrame (firstFrame (afterFrame ch)))) =
-      zipAll (fun t r => decide (t = r.1)) Av (chv.2.1.headD default).2.2.2 := by
-    cases hl : chv.2.1 with
-    | nil =>
-      rw [hl] at hls
-      rw [eq_nil_of_bitDecode_eq_nil hls]
-      simp only [firstFrame_nil, lRows, afterFrame_nil, List.headD_nil]
-      exact all2_decode (bs := ([] : List Row)) hA rfl fun t r tv rv ht hr => termEqR_eq ht hr
-    | cons l₀ ls =>
-      rw [hl] at hls
-      obtain ⟨-, -, -, l3⟩ := lvl_fields (bitDecode_firstFrame_of_bitDecode_eq_cons hls)
-      simp only [List.headD_cons]
-      exact all2_decode hA l3 fun t r tv rv ht hr => termEqR_eq ht hr
-  obtain ⟨m0, -, -, -⟩ := lvl_fields hlast
-  rw [chainOkR, chainOk, frameCountEq_decode hA, frameLt_decode hR, Option.some.inj hk, hhead1,
-    hhead2, chainToRaw_eq hls hlast fun l l' lv lv' hl hl' => stepOkR_eq hKR hl hl',
-    sumsOkR_eq hlastrows hsm]
-  simp only [m0, (show decodeNat [true] = 1 from rfl)]
-
-private theorem polyTermEqR : IsPolyTime fun s =>
-    termEqR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have ht := (polyAfterFrame.comp polyFirstFrame)
-  have hr := (polyAfterFrame.comp polyAfterFrame)
-  exact combine Bool.and (combine Bool.and (polyNatEq (polyRP' ht) (polyRP hr))
-    (polyNatEq (polyRE ht) (polyRN hr))) (polyNatEq (ht.comp polyAfterFrame) (polyRE hr))
-
-private theorem polyChainOkR : IsPolyTime fun s =>
-    chainOkR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hc := polyFirstFrame
-  have hA := (polyAfterFrame.comp polyFirstFrame)
-  have hch := (polyAfterFrame.comp polyAfterFrame)
-  have hls := ((hch.comp polyAfterFrame).comp polyFirstFrame)
-  have hlast := (((hch.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame)
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and
-      (polyFrameCountEq (hch.comp polyFirstFrame) hA)
-      (polyFrameLt (hch.comp polyFirstFrame) (polyRR hc)))
-      (polyNatEq ((hls.comp polyFirstFrame).comp polyFirstFrame) (hc.comp polyFirstFrame)))
-      (polyAll2 polyTermEqR (polyConst []) hA (polyLRows (hls.comp polyFirstFrame))))
-      (polyChainToRaw polyStepOkR (hc.comp polyAfterFrame) hls hlast))
-      (polyNatEq (hlast.comp polyFirstFrame) (polyConst [true])))
-      (polySumsOkR (polyLRows hlast) (polyLRows hch))
-  exact h
-
--- The check on a raw instance `x` and a raw certificate `w`.
-private def checkR (x w : List Bool) : Bool :=
-  !(afterFrame x).isEmpty &&
-    mulAddB (afterFrame x) (firstFrame (firstFrame w)) (firstFrame (afterFrame w)) [] &&
-    isRangeRaw (afterFrame (afterFrame (firstFrame w))) (firstFrame (afterFrame (firstFrame w))) &&
-    all2 chainOkR (firstFrame w) (firstFrame x) (afterFrame (afterFrame w))
-
-private theorem checkR_eq {x w : List Bool} {i : NonDivisibilityOfProductPolynomialInstance}
-    {v : Cert} (hx : bitDecode x = some i) (hw : bitDecode w = some v) :
-    checkR x w = check i v := by
-  obtain ⟨hP, hN⟩ := decode_pair_fields hx
-  obtain ⟨hctx, hrest⟩ := decode_pair_fields hw
-  obtain ⟨hd, hKR⟩ := decode_pair_fields hctx
-  obtain ⟨hK, hR⟩ := decode_pair_fields hKR
-  obtain ⟨hq, hch⟩ := decode_pair_fields hrest
-  have hpos : (!(afterFrame x).isEmpty) = decide (0 < i.2) := by
-    rw [← (Option.some.inj hN)]
-    cases hxa : afterFrame x with
-    | nil => rfl
-    | cons b t =>
-      have : decodeNat (b :: t) ≠ 0 := fun h => by
-        rw [decodeNat_eq_zero_iff] at h
-        exact List.cons_ne_nil _ _ h
-      simp only [List.isEmpty_cons, Bool.not_false]
-      exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
-  rw [checkR, check, hpos, isRangeRaw_eq hR hK,
-    all2_decode hP hch fun A ch Av chv hA hc => chainOkR_eq hctx hA hc]
-  simp only [mulAddB, Option.some.inj hN, Option.some.inj hd, Option.some.inj hq,
-    (show decodeNat [] = 0 from rfl), add_zero]
-  rfl
-
--- The verifier: the instance and the certificate decode and pass the check.
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := NonDivisibilityOfProductPolynomialInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && checkR q.1 q.2
-
-private theorem verify_decode {x w : List Bool} {i : NonDivisibilityOfProductPolynomialInstance}
-    {v : Cert} (hx : bitDecode x = some i) (hw : bitDecode w = some v) :
-    verify (x, w) = check i v := by
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkR_eq hx hw]
-
-private theorem polyVerify : IsPolyTime verify := by
-  have nat2 := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have term := polyDecodable_prod nat2 polyDecodable_nat
-  have inst := polyDecodable_prod (polyDecodable_list (polyDecodable_list term)) polyDecodable_nat
-  have nat3 := polyDecodable_prod polyDecodable_nat nat2
-  have nat4 := polyDecodable_prod polyDecodable_nat nat3
-  have nat5 := polyDecodable_prod polyDecodable_nat nat4
-  have nat6 := polyDecodable_prod polyDecodable_nat nat5
-  have nat7 := polyDecodable_prod polyDecodable_nat nat6
-  have hdr := polyDecodable_prod polyDecodable_bool nat7
-  have row := polyDecodable_prod term nat2
-  have lvl := polyDecodable_prod polyDecodable_nat (polyDecodable_prod hdr
-    (polyDecodable_prod (polyDecodable_list nat2) (polyDecodable_list row)))
-  have entry := polyDecodable_prod nat2 nat2
-  have sums := polyDecodable_prod (polyDecodable_list entry) entry
-  have chain := polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list lvl)
-    (polyDecodable_prod lvl sums))
-  have cert := polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat)))
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list chain))
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hcheck : IsPolyTime fun s => checkR (unframeBits (firstFrame s))
-      (unframeBits (afterFrame s)) := by
-    have hx' : IsPolyTime fun s => unframeBits (firstFrame s) := hx
-    have hw' : IsPolyTime fun s => unframeBits (afterFrame s) := hw
-    exact combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNotB ((hx'.comp polyAfterFrame).comp polyIsEmpty))
-      (polyMulAddB (hx'.comp polyAfterFrame) (polyRP' hw') (polyRX hw') (polyConst [])))
-      (polyIsRangeRaw (polyRR (hw'.comp polyFirstFrame)) (polyRX (hw'.comp polyFirstFrame))))
-      (polyAll2 polyChainOkR (hw'.comp polyFirstFrame) (hx'.comp polyFirstFrame) (polyRR hw'))
-  have h := combine Bool.and (combine Bool.and (inst _ hx) (cert _ hw)) hcheck
-  refine polyFromRaw h fun p => ?_
-  rw [show bitEncode p = delimit (bitEncode p.1) ++ bitEncode p.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-/-! ### Bounding the certificate -/
-
-private theorem term_size_le {b : List Bool} {t : (ℕ × ℕ) × ℕ} (h : bitDecode b = some t) :
-    t.1.1.size + t.1.2.size + t.2.size ≤ b.length := by
-  obtain ⟨⟨u, v⟩, e⟩ := t
-  obtain ⟨p, r, rfl, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
-  obtain ⟨p', r', rfl, hp', hr'⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hp
-  have hsz (q : List Bool) (n : ℕ) (hq : bitDecode (α := ℕ) q = some n) :
-      n.size ≤ q.length + 1 := by
-    rw [← Option.some.inj hq, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le q
-  have h1 := hsz _ _ hp'
-  have h2 := hsz _ _ hr'
-  have h3 := hsz _ _ hr
-  simp only [List.length_append, length_delimit]
-  omega
-
--- The sizes of an instance read off its encoding.
-private theorem inst_bounds {x : List Bool} {i : NonDivisibilityOfProductPolynomialInstance}
-    (hx : bitDecode x = some i) :
-    i.1.length ≤ x.length ∧ (∀ A ∈ i.1, A.length ≤ x.length) ∧
-      (∀ A ∈ i.1, ∀ t ∈ A, t.1.1 < 2 ^ x.length ∧ t.1.2 < 2 ^ x.length ∧ t.2 < 2 ^ x.length) ∧
-      i.2.size ≤ x.length := by
-  obtain ⟨P, Nr, rfl, hP, hN⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have hlen : (delimit P ++ Nr).length = 2 * P.length + 1 + Nr.length := by
-    simp [length_delimit]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hP
-    omega
-  · intro A hA
-    have h1 := sum_le_of_decode List.length
-      (fun b a hb => Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hb) hP
-    have h2 := List.le_sum_of_mem (List.mem_map_of_mem (f := List.length) hA)
-    omega
-  · intro A hA t ht
-    have h1 := sum_le_of_decode
-      (fun A : List ((ℕ × ℕ) × ℕ) => (A.map fun t => t.1.1.size + t.1.2.size + t.2.size).sum)
-      (fun b a hb => sum_le_of_decode _ (fun b' t' hb' => term_size_le hb') hb) hP
-    have h2 := List.le_sum_of_mem (List.mem_map_of_mem
-      (f := fun A : List ((ℕ × ℕ) × ℕ) => (A.map fun t => t.1.1.size + t.1.2.size + t.2.size).sum)
-      hA)
-    have h3 := List.le_sum_of_mem (List.mem_map_of_mem
-      (f := fun t : (ℕ × ℕ) × ℕ => t.1.1.size + t.1.2.size + t.2.size) ht)
-    have hs : t.1.1.size + t.1.2.size + t.2.size ≤ (delimit P ++ Nr).length := by omega
-    exact ⟨Nat.size_le.mp (by omega), Nat.size_le.mp (by omega), Nat.size_le.mp (by omega)⟩
-  · have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le Nr
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, Option.some.inj hN] at h
-    omega
+attribute [local fun_prop] PolyRaw.zip PolyRaw.tail in
+private theorem polyCheck :
+    PolyRaw (fun p : NonDivisibilityOfProductPolynomialInstance × Cert => check p.1 p.2) := by
+  simp only [check, isRange_def, chainOk, sumsOk, chainTo_def, stepOk, hdrOk, divOk, rowOk,
+    zipAll, ← Nat.not_lt, ne_eq, decide_not]
+  fun_prop
 
 /-- **NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem nonDivisibilityOfProductPolynomial_mem_NP :
     nonDivisibilityOfProductPolynomialDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 1400 * (Polynomial.X + Polynomial.C 3) ^ 4, verify, polyVerify,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := NonDivisibilityOfProductPolynomialInstance) x with
-  | none => simp [nonDivisibilityOfProductPolynomialDec, hx, verify]
-  | some i =>
-    simp only [nonDivisibilityOfProductPolynomialDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hm, hA, hT, hNs⟩ := inst_bounds hx
-      obtain ⟨w, hc, hlen⟩ := check_complete (K := x.length + 1) (B := 2 ^ x.length)
-        (by omega) (fun A h => Nat.lt_succ_of_le (hA A h))
-        (fun A h t ht => by
-          obtain ⟨h1, h2, h3⟩ := hT A h t ht
-          exact ⟨h1.le, h2.le, h3.le⟩) hw hf
-      refine ⟨bitEncode w, ?_, by rw [verify_decode hx (bitDecode_bitEncode w)]; exact hc⟩
-      set n := x.length with hn
-      have hNlt : i.2 < 2 ^ n := lt_of_lt_of_le (Nat.lt_size_self _)
-        (Nat.pow_le_pow_right two_pos hNs)
-      have hlog : Nat.log 2 i.2 ≤ n := by
-        rcases Nat.eq_zero_or_pos i.2 with h0 | h0
-        · rw [h0, Nat.log_zero_right]
-          exact Nat.zero_le _
-        · exact (Nat.log_lt_of_lt_pow h0.ne' (Nat.lt_size_self _)).le.trans hNs
-      have hsize : ((n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1))).size ≤ 2 * n + 3 := by
-        refine Nat.size_le.mpr ?_
-        have h1 : n + 1 ≤ 2 ^ n := Nat.lt_two_pow_self
-        have h2 : n + 2 ≤ 2 ^ (n + 1) := Nat.lt_two_pow_self
-        have h3 : 2 ^ n + 2 * i.2 + (n + 1) < 2 ^ (n + 2) := by
-          rw [pow_succ, pow_succ]
-          omega
-        calc (n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1)) < 2 ^ (n + 1) * 2 ^ (n + 2) :=
-              Nat.mul_lt_mul_of_le_of_lt h2 h3 (by positivity)
-          _ = 2 ^ (2 * n + 3) := by rw [← pow_add]; ring_nf
-      have hbig : 700 * (i.1.length + 1) * (Nat.log 2 i.2 + 2) * (n + 1 + 1) *
-          (((n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1))).size + 1) ≤
-          700 * (n + 1) * (n + 2) * (n + 2) * (2 * n + 4) :=
-        Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega))
-          (by omega)) (by omega)) (by omega)
-      have heval : (Polynomial.C 1400 * (Polynomial.X + Polynomial.C 3) ^ 4 :
-          Polynomial ℕ).eval n = 1400 * (n + 3) ^ 4 := by
-        simp
-      rw [heval]
-      calc (bitEncode w).length ≤ _ := hlen
-        _ ≤ 700 * (n + 1) * (n + 2) * (n + 2) * (2 * n + 4) := hbig
-        _ = 1400 * ((n + 1) * (n + 2) ^ 3) := by ring
-        _ ≤ 1400 * (n + 3) ^ 4 := by
-          refine Nat.mul_le_mul_left _ ?_
-          calc (n + 1) * (n + 2) ^ 3 ≤ (n + 3) * (n + 3) ^ 3 :=
-                Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 3)
-            _ = (n + 3) ^ 4 := by ring
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some v => exact check_sound (by rwa [verify_decode hx hw] at hv)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ NonDivisibilityOfProductPolynomialFeasible i)
+    ?canonInst ?decodeInst ?canonCert ?decodeCert ?_ polyCheck (fun _ _ => check_sound)
+    (Polynomial.C 1400 * (Polynomial.X + Polynomial.C 3) ^ 4) ?_
+  case canonInst | canonCert =>
+    repeat' first
+      | exact polyCanonical_nat | exact polyCanonical_bool
+      | apply polyCanonical_prod | apply polyCanonical_list
+  case decodeInst | decodeCert =>
+    repeat' first
+      | exact polyDecodable_nat | exact polyDecodable_bool
+      | apply polyDecodable_prod | apply polyDecodable_list
+  · intro x
+    unfold nonDivisibilityOfProductPolynomialDec
+    cases bitDecode (α := NonDivisibilityOfProductPolynomialInstance) x <;> simp
+  · rintro i ⟨hw, hf⟩
+    set n := (bitEncode i).length
+    have hp : (bitEncode i.1).length ≤ n := PolyRaw.length_encode_fst_le i
+    have hm := (PolyRaw.length_le_encode_list i.1).trans hp
+    have hA (A) (h : A ∈ i.1) : (bitEncode A).length ≤ n :=
+      (PolyRaw.length_encode_mem_le h).trans hp
+    obtain ⟨w, hc, hlen⟩ := check_complete (K := n + 1) (B := 2 ^ n) (Nat.succ_pos _)
+      (fun A h => Nat.lt_succ_of_le ((PolyRaw.length_le_encode_list A).trans (hA A h)))
+      (fun A h t ht => by
+        have hs := (PolyRaw.length_encode_mem_le ht).trans (hA A h)
+        simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at hs
+        exact ⟨(Nat.size_le.mp (by omega)).le, (Nat.size_le.mp (by omega)).le,
+          (Nat.size_le.mp (by omega)).le⟩) hw hf
+    refine ⟨w, hc, ?_⟩
+    have hNlt : i.2 < 2 ^ n := Nat.size_le.mp (by
+      rw [← BinaryNatEncoding.length_bitEncode]
+      exact PolyRaw.length_encode_snd_le i)
+    have hlog : Nat.log 2 i.2 ≤ n := (Nat.log_lt_of_lt_pow (Nat.ne_of_gt hw) hNlt).le
+    have hsize : ((n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1))).size ≤ 2 * n + 3 := by
+      refine Nat.size_le.mpr ?_
+      have h1 : n + 1 ≤ 2 ^ n := Nat.lt_two_pow_self
+      have h2 : n + 2 ≤ 2 ^ (n + 1) := Nat.lt_two_pow_self
+      have h3 : 2 ^ n + 2 * i.2 + (n + 1) < 2 ^ (n + 2) := by
+        rw [pow_succ, pow_succ]
+        omega
+      calc (n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1)) < 2 ^ (n + 1) * 2 ^ (n + 2) :=
+            Nat.mul_lt_mul_of_le_of_lt h2 h3 (by positivity)
+        _ = 2 ^ (2 * n + 3) := by rw [← pow_add]; ring_nf
+    have hbig : 700 * (i.1.length + 1) * (Nat.log 2 i.2 + 2) * (n + 1 + 1) *
+        (((n + 1 + 1) * (2 ^ n + 2 * i.2 + (n + 1))).size + 1) ≤
+        700 * (n + 1) * (n + 2) * (n + 2) * (2 * n + 4) :=
+      Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega))
+        (by omega)) (by omega)) (by omega)
+    have heval : (Polynomial.C 1400 * (Polynomial.X + Polynomial.C 3) ^ 4 :
+        Polynomial ℕ).eval n = 1400 * (n + 3) ^ 4 := by
+      simp
+    rw [heval]
+    calc (bitEncode w).length ≤ _ := hlen
+      _ ≤ 700 * (n + 1) * (n + 2) * (n + 2) * (2 * n + 4) := hbig
+      _ = 1400 * ((n + 1) * (n + 2) ^ 3) := by ring
+      _ ≤ 1400 * (n + 3) ^ 4 := by
+        refine Nat.mul_le_mul_left _ ?_
+        calc (n + 1) * (n + 2) ^ 3 ≤ (n + 3) * (n + 3) ^ 3 :=
+              Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 3)
+          _ = (n + 3) ^ 4 := by ring
 
 end MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomial

@@ -15,7 +15,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 
 namespace MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomial
 
-open MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.ListChecks (chainTo_def isRange_def)
 
 example : nonDivisibilityOfProductPolynomialDec ∈ Cslib.Complexity.NP :=
@@ -38,38 +37,32 @@ private abbrev goodCert : Cert :=
     ((1, (idHdr, ([(0, 0), (0, 0), (0, 1)], [(((1, 0), 1), (1, 0)), (((1, 0), 0), (0, 0))]))),
       ([((1, 0), (0, 0)), ((1, 0), (1, 0))], ((0, 0), (2, 0))))))]))
 
-example : verify (bitEncode (([zSubOne], 2) : NonDivisibilityOfProductPolynomialInstance),
-    bitEncode goodCert) = true := by
-  rw [verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check ([zSubOne], 2) goodCert = true := by
   simp only [check, zipAll, chainOk, stepOk, sumsOk, isRange_def, chainTo_def]
   decide
 
 -- At modulus `d = 1` the value of `z - 1` is `0`: running sums with equal totals are rejected.
-example : verify (bitEncode (([zSubOne], 1) : NonDivisibilityOfProductPolynomialInstance),
-    bitEncode (((1, (3, [0, 1, 2])), (1, [(2, ([(1, (idHdr, ([], [(((1, 0), 1), (0, 0)),
+example : check ([zSubOne], 1)
+    ((1, (3, [0, 1, 2])), (1, [(2, ([(1, (idHdr, ([], [(((1, 0), 1), (0, 0)),
       (((0, 1), 0), (0, 0))])))], ((1, (idHdr, ([(0, 0), (0, 0), (0, 1)],
         [(((1, 0), 1), (1, 0)), (((0, 1), 0), (0, 0))]))),
-      ([((1, 0), (0, 0)), ((0, 1), (1, 0))], ((0, 0), (1, 1))))))])) : Cert)) = false := by
-  rw [verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+      ([((1, 0), (0, 0)), ((0, 1), (1, 0))], ((0, 0), (1, 1))))))])) = false := by
   simp only [check, zipAll, chainOk, stepOk, sumsOk, isRange_def, chainTo_def]
   decide
 
 -- A step of the second kind needs `X y = 1 + s qy`: here `y = 0`.
-example : verify (bitEncode (([zSubOne], 2) : NonDivisibilityOfProductPolynomialInstance),
-    bitEncode (((2, (3, [0, 1, 2])), (1, [(2, ([(2, (idHdr, ([],
+example : check ([zSubOne], 2)
+    ((2, (3, [0, 1, 2])), (1, [(2, ([(2, (idHdr, ([],
       [(((1, 0), 1), (0, 0)), (((0, 1), 0), (0, 0))]))),
       (1, ((true, (2, (1, (0, (0, (0, (0, 1))))))), ([(0, 0), (0, 0), (1, 0)],
         [(((1, 0), 0), (0, 1)), (((1, 0), 0), (0, 0))])))],
       ((1, (idHdr, ([(0, 0), (0, 0), (0, 1)], [(((1, 0), 0), (0, 0)), (((1, 0), 0), (0, 0))]))),
-        ([((1, 0), (0, 0)), ((1, 0), (1, 0))], ((0, 0), (2, 0))))))])) : Cert)) = false := by
-  rw [verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+        ([((1, 0), (0, 0)), ((1, 0), (1, 0))], ((0, 0), (2, 0))))))])) = false := by
   simp only [check, zipAll, chainOk, stepOk, sumsOk, isRange_def, chainTo_def]
   decide
 
 -- `N = 0` makes the instance malformed.
-example : verify (bitEncode (([zSubOne], 0) : NonDivisibilityOfProductPolynomialInstance),
-    bitEncode goodCert) = false := by
-  rw [verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check ([zSubOne], 0) goodCert = false := by
   simp only [check, zipAll, chainOk, stepOk, sumsOk, isRange_def, chainTo_def]
   decide
 
