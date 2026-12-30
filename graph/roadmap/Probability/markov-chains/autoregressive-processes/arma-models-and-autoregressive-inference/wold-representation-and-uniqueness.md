@@ -35,7 +35,7 @@ It is uncorrelated with $V_s$ for every $s$.
 ## Depends on
 
 - [Past spaces and the backward shift of a weakly stationary process](stationary-past-spaces-and-backward-shift.md)
-- [One-step innovations and their lag covariances](one-step-innovations-and-lag-covariances.md)
+- [Innovation covariance and constant lag pairings](innovation-covariance-and-constant-lag-pairings.md)
 - [Innovation basis of the past orthogonal to the remote past](innovation-basis-of-the-past.md)
 
 ## Proof depends on

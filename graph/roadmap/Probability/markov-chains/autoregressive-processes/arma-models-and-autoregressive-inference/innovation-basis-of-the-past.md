@@ -25,7 +25,7 @@ $$
 ## Depends on
 
 - [Past spaces and the backward shift of a weakly stationary process](stationary-past-spaces-and-backward-shift.md)
-- [One-step innovations and their lag covariances](one-step-innovations-and-lag-covariances.md)
+- [One-step innovations as a wandering subspace](one-step-innovations-as-a-wandering-subspace.md)
 - [Orthogonal complement in a Hilbert space](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
 - [Closed subspaces as ranges of orthogonal projections](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
 
