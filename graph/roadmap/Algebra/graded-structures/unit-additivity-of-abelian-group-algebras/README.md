@@ -17,6 +17,7 @@ A sum of two units can fail to be invertible. Unit-additivity permits that failu
 - [Powers of one term in a monoid algebra](powers-of-one-term-in-a-monoid-algebra.md)
 - [Nilpotent basis differences after reduction to characteristic p](p-power-differences.md)
 - [When an abelian group algebra is unit-additive](group-algebra-test.md)
+- [An order bound from a nilpotent basis difference](order-bound-from-a-nilpotent-basis-difference.md)
 
 ## Related results
 
