@@ -39,6 +39,13 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
+/-- Two is nonzero modulo an odd prime. -/
+private theorem two_ne_zero_of_two_lt
+    (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓ2 : 2 < ℓ) : (2 : ZMod ℓ) ≠ 0 := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact_mod_cast ZMod.prime_ne_zero ℓ 2 hℓ2.ne'
+
 private theorem eq_two_or_mod_four_eq_one_of_q_neg_one
     (params : LucasSequenceParams) (ℓ : ℕ)
     (hℓ : ℓ.Prime) (hD : (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q)
@@ -55,12 +62,7 @@ private theorem eq_two_or_mod_four_eq_one_of_q_neg_one
     push_cast at hcast
     have hD' : (params.p : ZMod ℓ) ^ 2 = -((2 : ZMod ℓ) ^ 2) := by
       linear_combination hcast
-    have h2ne : (2 : ZMod ℓ) ≠ 0 := by
-      intro hcon
-      have hcon' : ((2 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast hcon
-      have hdvd : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp hcon'
-      have hle := Nat.le_of_dvd (by norm_num) hdvd
-      omega
+    have h2ne := two_ne_zero_of_two_lt ℓ hℓ hℓ2
     have hmod : ℓ % 4 ≠ 3 :=
       ZMod.mod_four_ne_three_of_sq_eq_neg_sq' h2ne hD'
     have hodd : Odd ℓ := hℓ.odd_of_ne_two h2
@@ -95,108 +97,65 @@ private theorem modeq_two_or_neg_two_of_q_one
       exact_mod_cast this
     exact (ZMod.intCast_eq_intCast_iff _ _ _).mp heq
 
-private theorem lucasU_cast_eq_cast_of_p_modeq_two
-    (params : LucasSequenceParams) (ℓ : ℕ)
-    (hP : params.p ≡ 2 [ZMOD ℓ]) (hq : params.q = 1) :
-    ∀ n, (lucasU params n : ZMod ℓ) = (n : ZMod ℓ) := by
-  have hPcast : (params.p : ZMod ℓ) = 2 := by
-    have h := (ZMod.intCast_eq_intCast_iff _ _ _).mpr hP
-    simpa using h
-  have hqcast : (params.q : ZMod ℓ) = 1 := by
-    rw [hq]
-    simp
+/-- If `Q = 1` and `P ≡ 2c` with `c ^ 2 = 1` modulo `ℓ`, then `U_n ≡ n c ^ (n + 1)`. -/
+private theorem lucasU_cast_eq_mul_pow
+    (params : LucasSequenceParams) (ℓ : ℕ) (c : ZMod ℓ) (hc : c ^ 2 = 1)
+    (hP : (params.p : ZMod ℓ) = 2 * c) (hq : params.q = 1) :
+    ∀ n, (lucasU params n : ZMod ℓ) = (n : ZMod ℓ) * c ^ (n + 1) := by
   intro n
   induction n using Nat.twoStepInduction with
   | zero => simp [lucasU]
-  | one => simp [lucasU]
+  | one => simp [lucasU, hc]
   | more n ih0 ih1 =>
-    have hrec := lucasU_add_two params n
-    have hcast : (lucasU params (n + 2) : ZMod ℓ) =
-        (params.p : ZMod ℓ) * (lucasU params (n + 1) : ZMod ℓ) -
-        (params.q : ZMod ℓ) * (lucasU params n : ZMod ℓ) := by
-      have h := congrArg (fun x : ℤ => (x : ZMod ℓ)) hrec
-      simpa using h
-    rw [hcast, hPcast, hqcast, ih0, ih1]
+    rw [lucasU_add_two params n]
     push_cast
-    ring
-
-private theorem lucasU_cast_eq_of_p_modeq_neg_two
-    (params : LucasSequenceParams) (ℓ : ℕ)
-    (hP : params.p ≡ -2 [ZMOD ℓ]) (hq : params.q = 1) :
-    ∀ n, (lucasU params n : ZMod ℓ) = (n : ZMod ℓ) * (-1 : ZMod ℓ) ^ (n + 1) := by
-  have hPcast : (params.p : ZMod ℓ) = -2 := by
-    have h := (ZMod.intCast_eq_intCast_iff _ _ _).mpr hP
-    simpa using h
-  have hqcast : (params.q : ZMod ℓ) = 1 := by
-    rw [hq]
-    simp
-  intro n
-  induction n using Nat.twoStepInduction with
-  | zero => simp [lucasU]
-  | one => simp [lucasU]
-  | more n ih0 ih1 =>
-    have hrec := lucasU_add_two params n
-    have hcast : (lucasU params (n + 2) : ZMod ℓ) =
-        (params.p : ZMod ℓ) * (lucasU params (n + 1) : ZMod ℓ) -
-        (params.q : ZMod ℓ) * (lucasU params n : ZMod ℓ) := by
-      have h := congrArg (fun x : ℤ => (x : ZMod ℓ)) hrec
-      simpa using h
-    have e1 : (-1 : ZMod ℓ) ^ (n + 1 + 1) = -(-1 : ZMod ℓ) ^ (n + 1) := by
-      rw [pow_succ]
-      ring
-    have e2 : (-1 : ZMod ℓ) ^ (n + 2 + 1) = (-1 : ZMod ℓ) ^ (n + 1) := by
-      have h1 : n + 2 + 1 = (n + 1) + 2 := by omega
-      have h2 : (-1 : ZMod ℓ) ^ 2 = 1 := by ring
-      rw [h1, pow_add, h2, mul_one]
-    rw [hcast, hPcast, hqcast, ih0, ih1, e1, e2]
+    rw [hP, hq, ih0, ih1]
     push_cast
-    ring
+    linear_combination (n : ZMod ℓ) * c ^ (n + 1) * hc
 
-private theorem lucasV_cast_eq_of_p_modeq_neg_two
+/-- If `Q = 1` and `P ≡ -2` modulo `ℓ`, then `V_n ≡ 2 (-1) ^ n`. -/
+private theorem lucasV_cast_eq_two_mul_neg_one_pow
     (params : LucasSequenceParams) (ℓ : ℕ)
-    (hP : params.p ≡ -2 [ZMOD ℓ]) (hq : params.q = 1) :
+    (hP : (params.p : ZMod ℓ) = 2 * -1) (hq : params.q = 1) :
     ∀ n, (lucasV params n : ZMod ℓ) = 2 * (-1 : ZMod ℓ) ^ n := by
-  have hPcast : (params.p : ZMod ℓ) = -2 := by
-    have h := (ZMod.intCast_eq_intCast_iff _ _ _).mpr hP
-    simpa using h
-  have hqcast : (params.q : ZMod ℓ) = 1 := by
-    rw [hq]
-    simp
   intro n
   induction n using Nat.twoStepInduction with
   | zero => simp [lucasV]
-  | one =>
-    change (params.p : ZMod ℓ) = 2 * (-1 : ZMod ℓ) ^ 1
-    rw [hPcast]
-    simp
+  | one => simpa [lucasV] using hP
   | more n ih0 ih1 =>
-    have hrec : lucasV params (n + 2) =
-        params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
-    have hcast : (lucasV params (n + 2) : ZMod ℓ) =
-        (params.p : ZMod ℓ) * (lucasV params (n + 1) : ZMod ℓ) -
-        (params.q : ZMod ℓ) * (lucasV params n : ZMod ℓ) := by
-      have h := congrArg (fun x : ℤ => (x : ZMod ℓ)) hrec
-      simpa using h
-    have e : (-1 : ZMod ℓ) ^ (n + 2) = (-1 : ZMod ℓ) ^ n := by
-      have h2 : (-1 : ZMod ℓ) ^ 2 = 1 := by ring
-      rw [pow_add, h2, mul_one]
-    have e' : (-1 : ZMod ℓ) ^ (n + 1) = -(-1 : ZMod ℓ) ^ n := by
-      rw [pow_succ]
-      ring
-    rw [hcast, hPcast, hqcast, ih0, ih1, e, e']
-    ring
-
-private theorem isCoprime_prime_pow_of_not_dvd
-    (ℓ : ℕ) (hℓ : ℓ.Prime) (x : ℤ) (i : ℕ)
-    (hx : ¬(ℓ : ℤ) ∣ x) : IsCoprime (((ℓ ^ i : ℕ)) : ℤ) x := by
-  have hprime : Prime (ℓ : ℤ) := Nat.prime_iff_prime_int.mp hℓ
-  have hcop : IsCoprime (ℓ : ℤ) x := hprime.coprime_iff_not_dvd.mpr hx
-  have hpow : IsCoprime ((ℓ : ℤ) ^ i) x := hcop.pow_left
-  have hcast : (((ℓ ^ i : ℕ)) : ℤ) = (ℓ : ℤ) ^ i := by
+    rw [show lucasV params (n + 2) =
+      params.p * lucasV params (n + 1) - params.q * lucasV params n from rfl]
+    push_cast
+    rw [hP, hq, ih0, ih1]
     push_cast
     ring
-  rw [hcast]
-  exact hpow
+
+/-- If `Q = 1`, `P ≡ 2c` with `c ^ 2 = 1` modulo `ℓ`, and `ℓ ^ i ∣ U_n` with `i ≥ 1`, then
+`ℓ ∣ n` and `U_{n+1} ≡ c ^ n` modulo `ℓ`. -/
+private theorem cast_eq_zero_and_lucasU_succ_of_prime_pow_dvd
+    (params : LucasSequenceParams) (ℓ : ℕ) [Fact ℓ.Prime] (c : ZMod ℓ) (hc : c ^ 2 = 1)
+    (hP : (params.p : ZMod ℓ) = 2 * c) (hq : params.q = 1) {i n : ℕ} (hi : 1 ≤ i)
+    (hn : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params n) :
+    (n : ZMod ℓ) = 0 ∧ (lucasU params (n + 1) : ZMod ℓ) = c ^ n := by
+  have hform := lucasU_cast_eq_mul_pow params ℓ c hc hP hq
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    simp at hc
+  have hU : (lucasU params n : ZMod ℓ) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    (dvd_trans (by exact_mod_cast dvd_pow_self ℓ (by omega : i ≠ 0)) hn)
+  rw [hform n] at hU
+  have hn0 := (mul_eq_zero.mp hU).resolve_right (pow_ne_zero _ hc0)
+  refine ⟨hn0, ?_⟩
+  rw [hform (n + 1), Nat.cast_succ, hn0]
+  linear_combination c ^ n * hc
+
+/-- An integer that is nonzero modulo a prime is coprime to every power of that prime. -/
+private theorem isCoprime_prime_pow_of_cast_ne_zero
+    (ℓ : ℕ) (hℓ : ℓ.Prime) (x : ℤ) (i : ℕ)
+    (hx : (x : ZMod ℓ) ≠ 0) : IsCoprime ((ℓ ^ i : ℕ) : ℤ) x := by
+  rw [Nat.cast_pow]
+  exact ((Nat.prime_iff_prime_int.mp hℓ).coprime_iff_not_dvd.mpr
+    fun h => hx ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr h)).pow_left
 
 private theorem dvd_sub_one_of_sq_sub_one_of_modeq_one
     (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓ2 : 2 < ℓ) (i : ℕ) (M : ℤ)
@@ -204,41 +163,35 @@ private theorem dvd_sub_one_of_sq_sub_one_of_modeq_one
     (hM1 : (M : ZMod ℓ) = 1) : (((ℓ ^ i : ℕ)) : ℤ) ∣ M - 1 := by
   have hfac : M ^ 2 - 1 = (M - 1) * (M + 1) := by ring
   rw [hfac] at hM2
-  have hnot : ¬(ℓ : ℤ) ∣ M + 1 := by
-    intro hdvd
-    have h0 : ((M + 1 : ℤ) : ZMod ℓ) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdvd
-    push_cast at h0
-    rw [hM1] at h0
-    have h2 : (2 : ZMod ℓ) = 0 := by linear_combination h0
-    have h2' : ((2 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast h2
-    have hdvd2 : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h2'
-    have hle := Nat.le_of_dvd (by norm_num) hdvd2
-    omega
-  have hcop : IsCoprime (((ℓ ^ i : ℕ)) : ℤ) (M + 1) :=
-    isCoprime_prime_pow_of_not_dvd ℓ hℓ (M + 1) i hnot
-  exact hcop.dvd_of_dvd_mul_right hM2
+  refine (isCoprime_prime_pow_of_cast_ne_zero ℓ hℓ (M + 1) i ?_).dvd_of_dvd_mul_right hM2
+  push_cast
+  rw [hM1, one_add_one_eq_two]
+  exact two_ne_zero_of_two_lt ℓ hℓ hℓ2
 
-private theorem dvd_add_one_of_sq_sub_one_of_modeq_neg_one
-    (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓ2 : 2 < ℓ) (i : ℕ) (M : ℤ)
-    (hM2 : (((ℓ ^ i : ℕ)) : ℤ) ∣ M ^ 2 - 1)
-    (hMneg : (M : ZMod ℓ) = -1) : (((ℓ ^ i : ℕ)) : ℤ) ∣ M + 1 := by
-  have hfac : M ^ 2 - 1 = (M + 1) * (M - 1) := by ring
-  rw [hfac] at hM2
-  have hnot : ¬(ℓ : ℤ) ∣ M - 1 := by
-    intro hdvd
-    have h0 : ((M - 1 : ℤ) : ZMod ℓ) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdvd
-    push_cast at h0
-    rw [hMneg] at h0
-    have h2 : (2 : ZMod ℓ) = 0 := by linear_combination -h0
-    have h2' : ((2 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast h2
-    have hdvd2 : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h2'
-    have hle := Nat.le_of_dvd (by norm_num) hdvd2
-    omega
-  have hcop : IsCoprime (((ℓ ^ i : ℕ)) : ℤ) (M - 1) :=
-    isCoprime_prime_pow_of_not_dvd ℓ hℓ (M - 1) i hnot
-  exact hcop.dvd_of_dvd_mul_right hM2
+/-- If `Q = 1` and `m > 0`, the restricted period `ρ` is positive and at most the period,
+`m ∣ U_ρ`, and `m ∣ U_{ρ+1} ^ 2 - 1`. -/
+private theorem restrictedPeriod_basic_of_q_one
+    (params : LucasSequenceParams) (m : ℕ) (hm : 0 < m) (hq : params.q = 1) :
+    0 < lucasURestrictedPeriod params m ∧
+    lucasURestrictedPeriod params m ≤ lucasUPeriod params m ∧
+    (m : ℤ) ∣ lucasU params (lucasURestrictedPeriod params m) ∧
+    (m : ℤ) ∣ lucasU params (lucasURestrictedPeriod params m + 1) ^ 2 - 1 := by
+  obtain ⟨hπpos, hρpos, -, hρper⟩ :=
+    lucasUPeriod_isPeriod_of_secondOrder params m hm (hq ▸ isCoprime_one_right) _
+      (lucasU_add_two params)
+  have hUρ : (m : ℤ) ∣ lucasU params (lucasURestrictedPeriod params m) := by
+    simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd] using hρper 0
+  obtain ⟨hπzero, hπone⟩ := (lucasUPeriod_dvd_iff params m _).mp dvd_rfl
+  refine ⟨hρpos, lucasURestrictedPeriod_le_of_return params _ _ hπpos hπzero
+    (by simpa only [sub_add_cancel] using IsCoprime.add_one_left_of_dvd hπone), hUρ, ?_⟩
+  have hcass := lucasU_cassini params (lucasURestrictedPeriod params m)
+  rw [hq, one_pow] at hcass
+  have hdecomp : lucasU params (lucasURestrictedPeriod params m + 1) ^ 2 - 1 =
+      lucasU params (lucasURestrictedPeriod params m) *
+        lucasU params (lucasURestrictedPeriod params m + 2) := by
+    linear_combination hcass
+  rw [hdecomp]
+  exact dvd_mul_of_dvd_left hUρ _
 
 private theorem period_eq_restricted_of_p_modeq_two
     (params : LucasSequenceParams) (ℓ : ℕ)
@@ -246,57 +199,16 @@ private theorem period_eq_restricted_of_p_modeq_two
     (hP : params.p ≡ 2 [ZMOD ℓ]) (i : ℕ) (hi : 1 ≤ i) :
     lucasUPeriod params (ℓ ^ i) = lucasURestrictedPeriod params (ℓ ^ i) := by
   have hfact : Fact ℓ.Prime := ⟨hℓ⟩
-  have hmpos : 0 < ℓ ^ i := Nat.pow_pos hℓ.pos
-  have hcopQ : IsCoprime ((ℓ ^ i : ℕ) : ℤ) params.q := by
-    rw [hq]
-    exact isCoprime_one_right
-  obtain ⟨hπpos, hρpos, hπper, hρper⟩ :=
-    lucasUPeriod_isPeriod_of_secondOrder params (ℓ ^ i) hmpos hcopQ _
-      (lucasU_add_two params)
-  have hUρ : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (lucasURestrictedPeriod params (ℓ ^ i)) := by
-    simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd] using hρper 0
-  have hM2 : ((ℓ ^ i : ℕ) : ℤ) ∣
-      (lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 1)) ^ 2 - 1 := by
-    have hcass := lucasU_cassini params (lucasURestrictedPeriod params (ℓ ^ i))
-    rw [hq] at hcass
-    simp only [one_pow] at hcass
-    have hdecomp : (lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 1)) ^ 2 - 1 =
-        lucasU params (lucasURestrictedPeriod params (ℓ ^ i)) *
-          lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 2) := by
-      linear_combination hcass
-    rw [hdecomp]
-    exact dvd_mul_of_dvd_left hUρ _
-  have hℓm : ℓ ∣ ℓ ^ i := by
-    have h := pow_dvd_pow ℓ hi
-    rwa [pow_one] at h
-  have hUρℓ : (ℓ : ℤ) ∣ lucasU params (lucasURestrictedPeriod params (ℓ ^ i)) :=
-    dvd_trans (by exact_mod_cast hℓm) hUρ
-  have hUρ0 : (lucasU params (lucasURestrictedPeriod params (ℓ ^ i)) : ZMod ℓ) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hUρℓ
-  have hform := lucasU_cast_eq_cast_of_p_modeq_two params ℓ hP hq
-  have hρ0 : (lucasURestrictedPeriod params (ℓ ^ i) : ZMod ℓ) = 0 := by
-    rw [← hform (lucasURestrictedPeriod params (ℓ ^ i))]
-    exact hUρ0
-  have hM1 : (lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 1) : ZMod ℓ) = 1 := by
-    rw [hform (lucasURestrictedPeriod params (ℓ ^ i) + 1)]
-    have hcast : ((((lucasURestrictedPeriod params (ℓ ^ i) + 1 : ℕ))) : ZMod ℓ) =
-        (lucasURestrictedPeriod params (ℓ ^ i) : ZMod ℓ) + 1 := by
-      push_cast
-      ring
-    rw [hcast, hρ0, zero_add]
-  have hdvdM : ((ℓ ^ i : ℕ) : ℤ) ∣
-      lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 1) - 1 :=
-    dvd_sub_one_of_sq_sub_one_of_modeq_one ℓ hℓ hℓ2 i
-      (lucasU params (lucasURestrictedPeriod params (ℓ ^ i) + 1)) hM2 hM1
+  have hPcast : (params.p : ZMod ℓ) = 2 * 1 := by
+    simpa using (ZMod.intCast_eq_intCast_iff _ _ _).mpr hP
+  obtain ⟨hρpos, hρπ, hUρ, hM2⟩ :=
+    restrictedPeriod_basic_of_q_one params (ℓ ^ i) (Nat.pow_pos hℓ.pos) hq
+  have hM1 := (cast_eq_zero_and_lucasU_succ_of_prime_pow_dvd params ℓ 1 (one_pow 2)
+    hPcast hq hi hUρ).2
+  rw [one_pow] at hM1
   have hπρ : lucasUPeriod params (ℓ ^ i) ∣ lucasURestrictedPeriod params (ℓ ^ i) :=
-    (lucasUPeriod_dvd_iff params _ _).mpr ⟨hUρ, hdvdM⟩
-  have hπzero : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (lucasUPeriod params (ℓ ^ i)) :=
-    ((lucasUPeriod_dvd_iff params _ _).mp dvd_rfl).1
-  have hπone : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (lucasUPeriod params (ℓ ^ i) + 1) - 1 :=
-    ((lucasUPeriod_dvd_iff params _ _).mp dvd_rfl).2
-  have hρπ : lucasURestrictedPeriod params (ℓ ^ i) ≤ lucasUPeriod params (ℓ ^ i) :=
-    lucasURestrictedPeriod_le_of_return params _ _ hπpos hπzero
-      (by simpa only [sub_add_cancel] using IsCoprime.add_one_left_of_dvd hπone)
+    (lucasUPeriod_dvd_iff params _ _).mpr
+      ⟨hUρ, dvd_sub_one_of_sq_sub_one_of_modeq_one ℓ hℓ hℓ2 i _ hM2 hM1⟩
   exact le_antisymm (Nat.le_of_dvd hρpos hπρ) hρπ
 
 private theorem period_eq_two_mul_restricted_of_p_modeq_neg_two
@@ -305,165 +217,53 @@ private theorem period_eq_two_mul_restricted_of_p_modeq_neg_two
     (hP : params.p ≡ -2 [ZMOD ℓ]) (i : ℕ) (hi : 1 ≤ i) :
     lucasUPeriod params (ℓ ^ i) = 2 * lucasURestrictedPeriod params (ℓ ^ i) := by
   have hfact : Fact ℓ.Prime := ⟨hℓ⟩
+  have hPcast : (params.p : ZMod ℓ) = 2 * -1 := by
+    simpa using (ZMod.intCast_eq_intCast_iff _ _ _).mpr hP
   have hmpos : 0 < ℓ ^ i := Nat.pow_pos hℓ.pos
-  have hcopQ : IsCoprime ((ℓ ^ i : ℕ) : ℤ) params.q := by
-    rw [hq]
-    exact isCoprime_one_right
-  obtain ⟨hπpos, hρpos, hπper, hρper⟩ :=
-    lucasUPeriod_isPeriod_of_secondOrder params (ℓ ^ i) hmpos hcopQ _
-      (lucasU_add_two params)
+  have hρper := (lucasUPeriod_isPeriod_of_secondOrder params (ℓ ^ i) hmpos
+    (hq ▸ isCoprime_one_right) _ (lucasU_add_two params)).2.2.2
+  obtain ⟨hρpos, hρπ, hUρ, hM2⟩ := restrictedPeriod_basic_of_q_one params (ℓ ^ i) hmpos hq
   set ρ := lucasURestrictedPeriod params (ℓ ^ i) with hρdef
-  have hUρ : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params ρ := by
-    simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd] using hρper 0
-  have hM2 : ((ℓ ^ i : ℕ) : ℤ) ∣ (lucasU params (ρ + 1)) ^ 2 - 1 := by
-    have hcass := lucasU_cassini params ρ
-    rw [hq] at hcass
-    simp only [one_pow] at hcass
-    have hdecomp : (lucasU params (ρ + 1)) ^ 2 - 1 =
-        lucasU params ρ * lucasU params (ρ + 2) := by
-      linear_combination hcass
-    rw [hdecomp]
-    exact dvd_mul_of_dvd_left hUρ _
-  have hℓm : ℓ ∣ ℓ ^ i := by
-    have h := pow_dvd_pow ℓ hi
-    rwa [pow_one] at h
-  have hUρℓ : (ℓ : ℤ) ∣ lucasU params ρ :=
-    dvd_trans (by exact_mod_cast hℓm) hUρ
-  have hUρ0 : (lucasU params ρ : ZMod ℓ) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hUρℓ
-  have hformU := lucasU_cast_eq_of_p_modeq_neg_two params ℓ hP hq
-  have hformV := lucasV_cast_eq_of_p_modeq_neg_two params ℓ hP hq
-  have hneg1 : (-1 : ZMod ℓ) ≠ 0 := by
-    intro hcon
-    have h1 : (1 : ZMod ℓ) = 0 := neg_eq_zero.mp hcon
-    have h1' : ((1 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast h1
-    have hdvd : ℓ ∣ 1 := (ZMod.natCast_eq_zero_iff 1 ℓ).mp h1'
-    have hle := Nat.le_of_dvd (by norm_num) hdvd
-    omega
-  have h2ne : (2 : ZMod ℓ) ≠ 0 := by
-    intro hcon
-    have hcon' : ((2 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast hcon
-    have hdvd : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp hcon'
-    have hle := Nat.le_of_dvd (by norm_num) hdvd
-    omega
-  have hρ0 : (ρ : ZMod ℓ) = 0 := by
-    have h := hUρ0
-    rw [hformU ρ] at h
-    rcases mul_eq_zero.mp h with h0 | h0
-    · exact h0
-    · exact absurd h0 (pow_ne_zero _ hneg1)
-  have hVne : ∀ k, (lucasV params k : ZMod ℓ) ≠ 0 := by
-    intro k
-    rw [hformV k]
-    exact mul_ne_zero h2ne (pow_ne_zero _ hneg1)
-  have hVnodvd : ∀ k, ¬(ℓ : ℤ) ∣ lucasV params k := by
-    intro k hdvd
-    exact hVne k ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdvd)
+  have hzero {n : ℕ} (hn : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params n) :=
+    cast_eq_zero_and_lucasU_succ_of_prime_pow_dvd params ℓ (-1) neg_one_sq hPcast hq hi hn
+  have hneg1 : (-1 : ZMod ℓ) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hρodd : Odd ρ := by
     rcases Nat.even_or_odd ρ with heven | hodd
     · exfalso
       obtain ⟨k, hk⟩ := heven
       have hkpos : 0 < k := by omega
-      have hklt : k < ρ := by omega
-      have hdouble := lucasU_two_mul_eq_lucasU_mul_lucasV params k
-      rw [two_mul] at hdouble
-      have hUρeq : lucasU params ρ = lucasU params k * lucasV params k := by
-        rw [hk]
-        exact hdouble
       have hUkV : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params k * lucasV params k := by
-        rw [← hUρeq]
+        rw [← lucasU_two_mul_eq_lucasU_mul_lucasV params k, two_mul, ← hk]
         exact hUρ
-      have hcopV : IsCoprime (((ℓ ^ i : ℕ)) : ℤ) (lucasV params k) :=
-        isCoprime_prime_pow_of_not_dvd ℓ hℓ _ i (hVnodvd k)
-      have hUk : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params k :=
-        hcopV.dvd_of_dvd_mul_right hUkV
-      have hk0 : (k : ZMod ℓ) = 0 := by
-        have hρ0' : ((((k + k : ℕ))) : ZMod ℓ) = 0 := by
-          rw [← hk]
-          exact hρ0
-        have hpush : (k : ZMod ℓ) + (k : ZMod ℓ) = 0 := by
-          have h := hρ0'
-          push_cast at h
-          exact h
-        have hmul : (2 : ZMod ℓ) * (k : ZMod ℓ) = 0 := by linear_combination hpush
-        rcases mul_eq_zero.mp hmul with h0 | h0
-        · exact absurd h0 h2ne
-        · exact h0
-      have hUk1ne : (lucasU params (k + 1) : ZMod ℓ) ≠ 0 := by
-        rw [hformU (k + 1)]
-        have hcast : ((((k + 1 : ℕ))) : ZMod ℓ) = 1 := by
-          have hc : ((((k + 1 : ℕ))) : ZMod ℓ) = (k : ZMod ℓ) + 1 := by
-            push_cast
-            ring
-          rw [hc, hk0, zero_add]
-        rw [hcast, one_mul]
+      have hUk : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params k := by
+        refine (isCoprime_prime_pow_of_cast_ne_zero ℓ hℓ _ i ?_).dvd_of_dvd_mul_right hUkV
+        rw [lucasV_cast_eq_two_mul_neg_one_pow params ℓ hPcast hq k]
+        exact mul_ne_zero (two_ne_zero_of_two_lt ℓ hℓ hℓ2) (pow_ne_zero _ hneg1)
+      have hcopk : IsCoprime (lucasU params (k + 1)) ((ℓ ^ i : ℕ) : ℤ) := by
+        refine (isCoprime_prime_pow_of_cast_ne_zero ℓ hℓ _ i ?_).symm
+        rw [(hzero hUk).2]
         exact pow_ne_zero _ hneg1
-      have hUk1nodvd : ¬(ℓ : ℤ) ∣ lucasU params (k + 1) := by
-        intro hdvd
-        exact hUk1ne ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdvd)
-      have hcopk : IsCoprime (lucasU params (k + 1)) (((ℓ ^ i : ℕ)) : ℤ) :=
-        (isCoprime_prime_pow_of_not_dvd ℓ hℓ _ i hUk1nodvd).symm
       have hρle : ρ ≤ k :=
         lucasURestrictedPeriod_le_of_return params _ _ hkpos hUk hcopk
       omega
     · exact hodd
-  have hMneg : (lucasU params (ρ + 1) : ZMod ℓ) = -1 := by
-    rw [hformU (ρ + 1)]
-    have hcast : ((((ρ + 1 : ℕ))) : ZMod ℓ) = 1 := by
-      have hc : ((((ρ + 1 : ℕ))) : ZMod ℓ) = (ρ : ZMod ℓ) + 1 := by
-        push_cast
-        ring
-      rw [hc, hρ0, zero_add]
-    have hodd : Odd (ρ + 1 + 1) := by
-      obtain ⟨r, hr⟩ := hρodd
-      exact ⟨r + 1, by omega⟩
-    have hpow : (-1 : ZMod ℓ) ^ (ρ + 1 + 1) = -1 := hodd.neg_one_pow
-    rw [hcast, hpow, one_mul]
-  have hdvdMneg : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (ρ + 1) + 1 :=
-    dvd_add_one_of_sq_sub_one_of_modeq_neg_one ℓ hℓ hℓ2 i
-      (lucasU params (ρ + 1)) hM2 hMneg
+  have hdvdMneg : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (ρ + 1) + 1 := by
+    have h := dvd_sub_one_of_sq_sub_one_of_modeq_one ℓ hℓ hℓ2 i (-lucasU params (ρ + 1))
+      (by rwa [neg_sq]) (by rw [Int.cast_neg, (hzero hUρ).2, hρodd.neg_one_pow, neg_neg])
+    rwa [← neg_add', dvd_neg] at h
   have hπ2ρ : lucasUPeriod params (ℓ ^ i) ∣ 2 * ρ := by
     apply (lucasUPeriod_dvd_iff params _ _).mpr
     constructor
-    · rw [two_mul]
-      have hdvd1 : ((ℓ ^ i : ℕ) : ℤ) ∣
-          lucasU params (ρ + 1) * lucasU params ρ - lucasU params (ρ + ρ) :=
-        Int.modEq_iff_dvd.mp (hρper ρ)
-      have h2 : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (ρ + 1) * lucasU params ρ :=
-        dvd_mul_of_dvd_right hUρ _
-      have hsub := dvd_sub h2 hdvd1
-      have heq : lucasU params (ρ + 1) * lucasU params ρ -
-          (lucasU params (ρ + 1) * lucasU params ρ - lucasU params (ρ + ρ)) =
-          lucasU params (ρ + ρ) := by ring
-      rwa [heq] at hsub
+    · rw [lucasU_two_mul_eq_lucasU_mul_lucasV]
+      exact dvd_mul_of_dvd_left hUρ _
     · have h := hρper (ρ + 1)
       rw [show (ρ + 1) + ρ = 2 * ρ + 1 by omega] at h
-      have hdvd1 : ((ℓ ^ i : ℕ) : ℤ) ∣
-          lucasU params (ρ + 1) * lucasU params (ρ + 1) - lucasU params (2 * ρ + 1) :=
-        Int.modEq_iff_dvd.mp h
-      have hdvd2 : ((ℓ ^ i : ℕ) : ℤ) ∣
-          lucasU params (ρ + 1) * lucasU params (ρ + 1) - 1 := by
-        have hsq : (lucasU params (ρ + 1)) ^ 2 =
-            lucasU params (ρ + 1) * lucasU params (ρ + 1) := by ring
-        rw [← hsq]
-        exact hM2
-      have hsub := dvd_sub hdvd2 hdvd1
-      have heq : (lucasU params (ρ + 1) * lucasU params (ρ + 1) - 1) -
-          (lucasU params (ρ + 1) * lucasU params (ρ + 1) - lucasU params (2 * ρ + 1)) =
-          lucasU params (2 * ρ + 1) - 1 := by ring
-      rwa [heq] at hsub
-  have hπzero : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (lucasUPeriod params (ℓ ^ i)) :=
-    ((lucasUPeriod_dvd_iff params _ _).mp dvd_rfl).1
-  have hπone : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (lucasUPeriod params (ℓ ^ i) + 1) - 1 :=
-    ((lucasUPeriod_dvd_iff params _ _).mp dvd_rfl).2
-  have hρπ : ρ ≤ lucasUPeriod params (ℓ ^ i) :=
-    lucasURestrictedPeriod_le_of_return params _ _ hπpos hπzero
-      (by simpa only [sub_add_cancel] using IsCoprime.add_one_left_of_dvd hπone)
+      convert dvd_sub hM2 h.dvd using 1
+      ring
   have hπne : lucasUPeriod params (ℓ ^ i) ≠ ρ := by
     intro hcon
-    have h1 : ((ℓ ^ i : ℕ) : ℤ) ∣ lucasU params (ρ + 1) - 1 := by
-      rw [← hcon]
-      exact hπone
+    have h1 := ((lucasUPeriod_dvd_iff params (ℓ ^ i) _).mp dvd_rfl).2
+    rw [hcon] at h1
     have hdiv2 : ((ℓ ^ i : ℕ) : ℤ) ∣ 2 := by
       have hsub := dvd_sub hdvdMneg h1
       have heq : (lucasU params (ρ + 1) + 1) - (lucasU params (ρ + 1) - 1) = 2 := by
@@ -482,7 +282,7 @@ private theorem period_eq_two_mul_restricted_of_p_modeq_neg_two
     have hle : lucasUPeriod params (ℓ ^ i) * k ≤ lucasUPeriod params (ℓ ^ i) * 2 := by
       rw [← hk]
       omega
-    exact Nat.le_of_mul_le_mul_left hle hπpos
+    exact Nat.le_of_mul_le_mul_left hle (hρpos.trans_le hρπ)
   have hkpos : 0 < k := by
     by_contra hcon
     have hk0 : k = 0 := by omega
