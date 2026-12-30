@@ -189,55 +189,9 @@ private theorem realize_alls_sentence (M : Type u) [setMembershipLanguage.Struct
     M ⊨ φ.alls ↔ ∀ v : Fin n → M, φ.Realize Empty.elim v :=
   (realize_sentence_bounded M _).trans BoundedFormula.realize_alls
 
-private theorem snoc_three_assignment {A : Type*} {n : ℕ} (a : Fin n → A) (x y z : A) :
-    (Fin.snoc (Fin.snoc (Fin.snoc a x) y) z ∘
-      Sum.elim (Fin.castAdd 3) (fun _ : Unit => Fin.natAdd n (2 : Fin 3))) =
-      Sum.elim a (fun _ => z) := by
-  funext i
-  cases i with
-  | inl i =>
-    simp only [Function.comp_apply, Sum.elim_inl, Fin.snoc_castAdd]
-    exact Fin.snoc_castSucc _ _ _
-  | inr i => simp [Fin.snoc]
-
-private theorem four_assignment {A : Type*} {n : ℕ} (a : Fin n → A) (x y z w : A) :
-    (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc a x) y) z) w ∘
-      Sum.elim (Fin.castAdd 4)
-        (fun i : Fin 2 => if i = 0 then Fin.natAdd n (1 : Fin 4) else Fin.natAdd n (3 : Fin 4))) =
-        Sum.elim a ![y, w] := by
-  funext i
-  cases i with
-  | inl i =>
-    simp only [Function.comp_apply, Sum.elim_inl, Fin.snoc_castAdd]
-    exact Fin.snoc_castSucc _ _ _
-  | inr i =>
-    refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun j => Fin.elim0 j) i) i <;> simp [Fin.snoc]
-
-private theorem three_assignment {A : Type*} {n : ℕ} (a : Fin n → A) (x y z : A) :
-    (Fin.snoc (Fin.snoc (Fin.snoc a x) y) z ∘
-      Sum.elim (Fin.castAdd 3)
-        (fun i : Fin 2 => if i = 0 then Fin.natAdd n (1 : Fin 3) else Fin.natAdd n (2 : Fin 3))) =
-        Sum.elim a ![y, z] := by
-  funext i
-  cases i with
-  | inl i =>
-    simp only [Function.comp_apply, Sum.elim_inl, Fin.snoc_castAdd]
-    exact Fin.snoc_castSucc _ _ _
-  | inr i =>
-    refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun j => Fin.elim0 j) i) i <;> simp [Fin.snoc]
-
-private theorem four_assignment_image {A : Type*} {n : ℕ} (a : Fin n → A) (x y z w : A) :
-    (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc a x) y) z) w ∘
-      Sum.elim (Fin.castAdd 4)
-        (fun i : Fin 2 => if i = 0 then Fin.natAdd n (3 : Fin 4) else Fin.natAdd n (2 : Fin 4))) =
-        Sum.elim a ![w, z] := by
-  funext i
-  cases i with
-  | inl i =>
-    simp only [Function.comp_apply, Sum.elim_inl, Fin.snoc_castAdd]
-    exact Fin.snoc_castSucc _ _ _
-  | inr i =>
-    refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun j => Fin.elim0 j) i) i <;> simp [Fin.snoc]
+private theorem comp_pair {A B : Type*} (f : A → B) (x y : A) :
+    (f ∘ fun i : Fin 2 => if i = 0 then x else y) = ![f x, f y] := by
+  simp [funext_iff, Fin.forall_fin_two]
 
 @[expose] public section
 
@@ -358,7 +312,8 @@ theorem realize_separationSentence (M : Type u) [setMembershipLanguage.Structure
     obtain ⟨y, hy⟩ := h (Fin.snoc a x)
     refine ⟨y, fun z => ?_⟩
     specialize hy z
-    simpa [snoc_three_assignment, Fin.snoc, show n < n + 1 + 1 by omega] using hy
+    simp only [↓Sum.comp_elim, Function.comp_def, Fin.snoc_castAdd] at hy
+    simpa [Fin.snoc, show n < n + 1 + 1 by omega] using hy
   · intro h a
     obtain ⟨y, hy⟩ := h (fun i => a i.castSucc) (a (Fin.last n))
     refine ⟨y, fun z => ?_⟩
@@ -366,7 +321,8 @@ theorem realize_separationSentence (M : Type u) [setMembershipLanguage.Structure
     have ha : a = Fin.snoc (fun i => a i.castSucc) (a (Fin.last n)) :=
       (Fin.snoc_init_self a).symm
     rw [ha]
-    simpa [snoc_three_assignment, Fin.snoc, show n < n + 1 + 1 by omega] using hy
+    simp only [↓Sum.comp_elim, Function.comp_def, Fin.snoc_castAdd]
+    simpa [Fin.snoc, show n < n + 1 + 1 by omega] using hy
 
 /-- Membership induction for the property defined by a formula with fixed parameters. -/
 theorem realize_inductionSentence (M : Type u) [setMembershipLanguage.Structure M] (n : ℕ)
@@ -380,24 +336,7 @@ theorem realize_inductionSentence (M : Type u) [setMembershipLanguage.Structure 
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_all, realize_memFormula, realize_instantiateFormula]
   apply forall_congr'
   intro a
-  have h1 (x : M) :
-      (Fin.snoc a x ∘ Sum.elim (Fin.castAdd 1) (fun _ : Unit => Fin.natAdd n 0)) =
-        Sum.elim a (fun _ => x) := by
-    funext i
-    cases i with
-    | inl i => simp [Fin.snoc, i.isLt]
-    | inr i => cases i; simp [Fin.snoc]
-  have h2 (x y : M) :
-      (Fin.snoc (Fin.snoc a x) y ∘
-        Sum.elim (Fin.castAdd 2) (fun _ : Unit => Fin.natAdd n (1 : Fin 2))) =
-        Sum.elim a (fun _ => y) := by
-    funext i
-    cases i with
-    | inl i =>
-      simp only [Function.comp_apply, Sum.elim_inl, Fin.snoc_castAdd]
-      exact Fin.snoc_castSucc _ _ _
-    | inr i => cases i; simp [Fin.snoc]
-  simp only [h1, h2]
+  simp only [↓Sum.comp_elim, Function.comp_def, Fin.snoc_castAdd]
   simp [Fin.snoc]
 
 /-- A formula that defines a function on the members of a set has an image set. -/
@@ -415,15 +354,14 @@ theorem realize_replacementSentence (M : Type u) [setMembershipLanguage.Structur
   constructor
   · intro h a x
     have hx := h (Fin.snoc a x)
-    simpa [three_assignment, four_assignment, four_assignment_image, Fin.snoc,
-      Nat.le_add_right, Nat.add_assoc] using hx
+    simp only [↓Sum.comp_elim, ↓comp_pair, Function.comp_def, Fin.snoc_castAdd] at hx
+    simpa [Fin.snoc, Nat.add_assoc] using hx
   · intro h a
     have ha : a = Fin.snoc (fun i => a i.castSucc) (a (Fin.last n)) :=
       (Fin.snoc_init_self a).symm
     rw [ha]
-    simpa [three_assignment, four_assignment, four_assignment_image, Fin.snoc,
-      Nat.le_add_right, Nat.add_assoc] using
-      h (fun i => a i.castSucc) (a (Fin.last n))
+    simp only [↓Sum.comp_elim, ↓comp_pair, Function.comp_def, Fin.snoc_castAdd]
+    simpa [Fin.snoc, Nat.add_assoc] using h (fun i => a i.castSucc) (a (Fin.last n))
 
 /-- The extensionality axiom belongs to Zermelo set theory. -/
 theorem extensionalitySentence_mem_zermeloTheory : extensionalitySentence ∈ zermeloTheory := by
