@@ -90,55 +90,12 @@ private def fiberEquiv {k M : ℕ} (i j : Fin k) (hij : i ≠ j) :
     funext s
     simp [s.property]
 
-private theorem card_subtype_ne {k : ℕ} (j : Fin k) :
-    Fintype.card {x : Fin k // x ≠ j} = k - 1 := by
-  rw [Fintype.card_subtype]
-  have huniv : (Finset.univ : Finset (Fin k)).card = k := by
-    rw [Finset.card_univ, Fintype.card_fin]
-  have hmem : j ∈ (Finset.univ : Finset (Fin k)) := Finset.mem_univ j
-  have herase : ((Finset.univ : Finset (Fin k)).erase j).card = k - 1 := by
-    rw [Finset.card_erase_of_mem hmem, huniv]
-  have hfilter_eq : (Finset.univ : Finset (Fin k)).filter (fun x => x ≠ j)
-      = (Finset.univ : Finset (Fin k)).erase j := by
-    ext x
-    simp [Finset.mem_filter, Finset.mem_erase, and_comm]
-  rw [hfilter_eq]
-  exact herase
-
-private theorem fiber_card {k M : ℕ} (i j : Fin k) (hij : i ≠ j) :
-    Fintype.card {b : Fin k → Fin M // b i = b j} = M ^ (k - 1) := by
-  have hcongr := Fintype.card_congr (fiberEquiv (k := k) (M := M) i j hij)
-  have hfun := Fintype.card_fun (α := {x : Fin k // x ≠ j}) (β := Fin M)
-  rw [Fintype.card_fin] at hfun
-  rw [card_subtype_ne j] at hfun
-  rw [hcongr]
-  exact hfun
-
 private theorem bin_inner_sum {k M : ℕ} (i j : Fin k) (hij : i ≠ j) :
     (∑ b : Fin k → Fin M, (if b i = b j then (1 : ℝ) else 0))
       = ((M ^ (k - 1) : ℕ) : ℝ) := by
-  have hcard_nat : ((Finset.univ : Finset (Fin k → Fin M)).filter
-      (fun b => b i = b j)).card = M ^ (k - 1) := by
-    have hsub := Fintype.card_subtype (α := Fin k → Fin M) (fun b => b i = b j)
-    have hfib := fiber_card (k := k) (M := M) i j hij
-    rw [hfib] at hsub
-    exact hsub.symm
-  have hsum_nat : ((Finset.univ : Finset (Fin k → Fin M)).filter
-      (fun b => b i = b j)).card
-      = ∑ b ∈ (Finset.univ : Finset (Fin k → Fin M)),
-        (if b i = b j then 1 else 0) := by
-    rw [Finset.card_filter]
-  have hcast : ((((Finset.univ : Finset (Fin k → Fin M)).filter
-      (fun b => b i = b j)).card : ℕ) : ℝ)
-      = ∑ b : Fin k → Fin M, (if b i = b j then (1 : ℝ) else 0) := by
-    rw [hsum_nat]
-    rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro b _
-    by_cases h : b i = b j
-    · simp [h]
-    · simp [h]
-  rw [← hcast, hcard_nat]
+  rw [Finset.sum_boole, ← Fintype.card_subtype, Fintype.card_congr (fiberEquiv i j hij),
+    Fintype.card_fun]
+  simp
 
 private theorem bin_pair_card {k : ℕ} :
     ((Finset.univ : Finset (Fin k × Fin k)).filter
@@ -150,20 +107,7 @@ private theorem bin_pair_card {k : ℕ} :
 private theorem bin_as_sum {k M : ℕ} (b : Fin k → Fin M) :
     binCollisions b = ∑ ij ∈ ((Finset.univ : Finset (Fin k × Fin k)).filter
       (fun ij => ij.1 < ij.2)), (if b ij.1 = b ij.2 then (1 : ℝ) else 0) := by
-  unfold binCollisions
-  have hfilter : (Finset.univ : Finset (Fin k × Fin k)).filter
-        (fun ij => ij.1 < ij.2 ∧ b ij.1 = b ij.2)
-      = (((Finset.univ : Finset (Fin k × Fin k)).filter
-        (fun ij => ij.1 < ij.2)).filter (fun ij => b ij.1 = b ij.2)) := by
-    rw [Finset.filter_filter]
-  rw [hfilter]
-  rw [Finset.card_filter]
-  rw [Nat.cast_sum]
-  apply Finset.sum_congr rfl
-  intro ij _
-  by_cases h : b ij.1 = b ij.2
-  · simp [h]
-  · simp [h]
+  rw [Finset.sum_boole, Finset.filter_filter, binCollisions]
 
 /-- Random binning: the average number of colliding pairs over all
 binnings `Fin k → Fin M` is `C(k, 2) / M` (each pair collides with
