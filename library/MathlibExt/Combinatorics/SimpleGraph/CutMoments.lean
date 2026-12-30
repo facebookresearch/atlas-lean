@@ -360,18 +360,11 @@ private lemma choose_mul_ratio_two {n t : ℕ} (ht : 1 ≤ t) (htn : t < n) :
       t * (n - t) * n.choose t := by
   obtain ⟨a, rfl⟩ : ∃ a, t = a + 1 := ⟨t - 1, by omega⟩
   obtain ⟨b, rfl⟩ : ∃ b, n = a + b + 2 := ⟨n - a - 2, by omega⟩
-  have h1 := Nat.add_one_mul_choose_eq (a + b + 1) a
-  have h2 := Nat.choose_mul_succ_eq (a + b) a
+  have h1 := congrArg (Nat.cast (R := ℝ)) (Nat.add_one_mul_choose_eq (a + b + 1) a)
+  have h2 := congrArg (Nat.cast (R := ℝ)) (Nat.choose_mul_succ_eq (a + b) a)
   rw [show a + b + 1 - a = b + 1 by omega] at h2
-  rw [show a + b + 2 - 2 = a + b by omega, show a + 1 - 1 = a by omega]
-  have h1' : ((a + b + 1 + 1 : ℕ) : ℝ) * ((a + b + 1).choose a : ℕ) =
-      ((a + b + 1 + 1).choose (a + 1) : ℕ) * ((a + 1 : ℕ) : ℝ) := by
-    exact_mod_cast h1
-  have h2' : (((a + b).choose a : ℕ) : ℝ) * ((a + b + 1 : ℕ) : ℝ) =
-      ((a + b + 1).choose a : ℕ) * ((b + 1 : ℕ) : ℝ) := by
-    exact_mod_cast h2
-  push_cast at h1' h2' ⊢
-  linear_combination (↑a + ↑b + 2) * h2' + (↑b + 1) * h1'
+  push_cast at h1 h2 ⊢
+  linear_combination (↑a + ↑b + 2) * h2 + (↑b + 1) * h1
 
 private lemma choose_mul_ratio_four {n t : ℕ} (hn4 : 4 ≤ n) (ht : 1 ≤ t)
     (htn : t < n) :
@@ -380,40 +373,13 @@ private lemma choose_mul_ratio_four {n t : ℕ} (hn4 : 4 ≤ n) (ht : 1 ≤ t)
       t * (t - 1) * (n - t) * (n - t - 1) * n.choose t := by
   obtain rfl | ht2 := eq_or_lt_of_le ht
   · simp
-  obtain ⟨a, rfl⟩ : ∃ a, t = a + 2 := ⟨t - 2, by omega⟩
-  have h2 : 2 ≤ a + 2 := by omega
-  simp only [h2, ite_true]
-  obtain hn | hn : n = a + 3 ∨ a + 4 ≤ n := by omega
-  · subst hn
-    rw [Nat.choose_eq_zero_of_lt (show a + 3 - 2 - 2 < a + 2 - 2 by omega)]
-    push_cast
-    ring
-  obtain ⟨b, rfl⟩ : ∃ b, n = a + b + 4 := ⟨n - a - 4, by omega⟩
-  rw [show a + b + 4 - 2 - 2 = a + b by omega,
-    show a + 2 - 2 = a by omega]
-  have k1 := Nat.add_one_mul_choose_eq (a + b + 3) (a + 1)
-  have k2 := Nat.add_one_mul_choose_eq (a + b + 2) a
-  have k3 := Nat.choose_mul_succ_eq (a + b + 1) a
-  have k4 := Nat.choose_mul_succ_eq (a + b) a
-  rw [show a + b + 1 + 1 - a = b + 2 by omega] at k3
-  rw [show a + b + 1 - a = b + 1 by omega] at k4
-  have k1' : ((a + b + 3 + 1 : ℕ) : ℝ) * ((a + b + 3).choose (a + 1) : ℕ) =
-      ((a + b + 3 + 1).choose (a + 1 + 1) : ℕ) * ((a + 1 + 1 : ℕ) : ℝ) := by
-    exact_mod_cast k1
-  have k2' : ((a + b + 2 + 1 : ℕ) : ℝ) * ((a + b + 2).choose a : ℕ) =
-      ((a + b + 2 + 1).choose (a + 1) : ℕ) * ((a + 1 : ℕ) : ℝ) := by
-    exact_mod_cast k2
-  have k3' : (((a + b + 1).choose a : ℕ) : ℝ) * ((a + b + 1 + 1 : ℕ) : ℝ) =
-      ((a + b + 1 + 1).choose a : ℕ) * ((b + 2 : ℕ) : ℝ) := by
-    exact_mod_cast k3
-  have k4' : (((a + b).choose a : ℕ) : ℝ) * ((a + b + 1 : ℕ) : ℝ) =
-      ((a + b + 1).choose a : ℕ) * ((b + 1 : ℕ) : ℝ) := by
-    exact_mod_cast k4
-  push_cast at k1' k2' k3' k4' ⊢
-  linear_combination (↑a + ↑b + 4) * (↑a + ↑b + 3) * (↑a + ↑b + 2) * k4' +
-    (↑a + ↑b + 4) * (↑a + ↑b + 3) * (↑b + 1) * k3' +
-    (↑a + ↑b + 4) * (↑b + 1) * (↑b + 2) * k2' +
-    (↑b + 1) * (↑b + 2) * (↑a + 1) * k1'
+  simp only [show 2 ≤ t from ht2, ite_true]
+  obtain rfl | hn := (show t + 1 ≤ n from htn).eq_or_lt
+  · simp [Nat.choose_eq_zero_of_lt (show t - 1 - 2 < t - 2 by omega)]
+  have h := choose_mul_ratio_two (n := n - 2) (t := t - 1) (by omega) (by omega)
+  push_cast [show 2 ≤ n by omega, ht] at h
+  linear_combination n * (n - 1) * h +
+    (t - 1) * (n - t - 1) * choose_mul_ratio_two ht htn
 
 omit [DecidableEq V] in
 private lemma patternCount_one_one {t : ℕ} (ht : 1 ≤ t) :
