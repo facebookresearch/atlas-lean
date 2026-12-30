@@ -20,12 +20,6 @@ section
 
 namespace MetaMathlibExt
 
-/-- Fold-right sum equals `List.sum`. -/
-private lemma foldr_add_eq_sum (l : List ℕ) : l.foldr (· + ·) 0 = l.sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp [List.sum_cons, ih]
-
 /-- Expansion of symbolic runs into plain parts. -/
 private def expandSym (S : List (ℕ × ℕ)) : List ℕ :=
   S.flatMap fun p => List.replicate p.2 p.1
@@ -49,35 +43,12 @@ private lemma count_flatMap_replicate (S : List (ℕ × ℕ)) (g : (ℕ × ℕ) 
 private lemma filter_fst_eq (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup) (p : ℕ × ℕ)
     (hp : p ∈ S) :
     S.filter (fun q => q.1 == p.1) = [p] := by
-  set F := S.filter (fun q => q.1 == p.1) with hF
-  have hFNodup : F.Nodup :=
-    List.Sublist.nodup List.filter_sublist (List.Nodup.of_map _ hN)
-  have hmem : ∀ q ∈ F, q.1 = p.1 := by
-    intro q hq
-    have hq2 := (List.mem_filter.mp hq).2
-    exact beq_iff_eq.mp hq2
-  have hmapNodup : (F.map Prod.fst).Nodup :=
-    List.Sublist.nodup (List.Sublist.map _ List.filter_sublist) hN
-  have hmap : F.map Prod.fst = List.replicate F.length p.1 := by
-    have hL : (F.map Prod.fst).length = F.length := List.length_map _
-    rw [← hL]
-    apply List.eq_replicate_of_mem
-    intro b hb
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hb
-    exact hmem q hq
-  have hlen : F.length ≤ 1 := by
-    rw [hmap] at hmapNodup
-    exact (List.nodup_replicate).mp hmapNodup
-  have hpF : p ∈ F := List.mem_filter.mpr ⟨hp, by simp⟩
-  have hlen1 : F.length = 1 := by
-    have hpos : 0 < F.length := List.length_pos_of_mem hpF
-    omega
-  obtain ⟨p', hp'⟩ := (List.length_eq_one_iff).mp hlen1
-  have hpp' : p = p' := by
-    have h1 : p ∈ [p'] := hp' ▸ hpF
-    exact List.mem_singleton.mp h1
-  subst hpp'
-  exact hp'
+  symm
+  apply List.Sublist.eq_of_length
+  · simp [hp]
+  · have h := List.count_eq_one_of_mem hN (List.mem_map_of_mem (f := Prod.fst) hp)
+    rw [List.count_eq_length_filter, List.filter_map, List.length_map] at h
+    exact h.symm
 
 /-- Exact multiplicity of a run value in the expansion (distinct first components). -/
 private lemma count_expand_eq (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup) (p : ℕ × ℕ)
@@ -250,41 +221,11 @@ private lemma transfer_perfect (S T : List (ℕ × ℕ)) (hNS : (S.map Prod.fst)
     (∃! D : List ℕ, D.Sublist (expandSym T) ∧ D.sum = m) := by
   rw [existsUnique_sublist_iff_canon S hNS m,
     existsUnique_sublist_iff_canon T hNT m]
-  have hEperm : (expandSym S).Perm (expandSym T) := by
-    change (S.flatMap fun p => List.replicate p.2 p.1).Perm
-      (T.flatMap fun p => List.replicate p.2 p.1)
-    exact hperm.flatMap (fun a _ => List.Perm.refl _)
-  have hcount : ∀ a, (expandSym S).count a = (expandSym T).count a :=
-    fun a => List.Perm.count_eq hEperm a
-  have hmem : ∀ a, (a ∈ S.map Prod.fst) ↔ (a ∈ T.map Prod.fst) :=
-    fun a => List.Perm.mem_iff (hperm.map Prod.fst)
-  have hRsum : ∀ c : ℕ → ℕ, (canonSym S c).sum = (canonSym T c).sum := by
-    intro c
-    apply List.Perm.sum_eq
-    change (S.flatMap fun p => List.replicate (c p.1) p.1).Perm
-      (T.flatMap fun p => List.replicate (c p.1) p.1)
-    exact hperm.flatMap (fun a _ => List.Perm.refl _)
+  have hEperm : (expandSym S).Perm (expandSym T) := hperm.flatMap_right _
   apply existsUnique_congr
   intro c
-  constructor
-  · rintro ⟨hc, hsup, hsum⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro a
-      rw [← hcount a]
-      exact hc a
-    · intro a ha
-      exact hsup a (fun h => ha ((hmem a).mp h))
-    · rw [← hRsum c]
-      exact hsum
-  · rintro ⟨hc, hsup, hsum⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro a
-      rw [hcount a]
-      exact hc a
-    · intro a ha
-      exact hsup a (fun h => ha ((hmem a).mpr h))
-    · rw [hRsum c]
-      exact hsum
+  have hRperm : (canonSym S c).Perm (canonSym T c) := hperm.flatMap_right _
+  simp only [hEperm.count_eq, (hperm.map Prod.fst).mem_iff, hRperm.sum_eq]
 
 /-- A repeated part size with a nonempty middle yields two distinct sublist witnesses. -/
 private lemma dup_runs_witnesses (L₁ : List (ℕ × ℕ)) (x z : ℕ × ℕ) (L' : List (ℕ × ℕ))
@@ -433,107 +374,6 @@ private lemma perfect_imp_nodup (C : List (ℕ × ℕ))
   rw [← hC] at hmn hs1 hs2
   exact hne (ExistsUnique.unique (hperf m hm0 hmn) ⟨hs1, he1⟩ ⟨hs2, he2⟩)
 
-/-- Insert a run into a fst-sorted list. -/
-private def insByFst (p : ℕ × ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ)
-  | [] => [p]
-  | q :: S => if p.1 ≤ q.1 then p :: q :: S else q :: insByFst p S
-
-/-- Insertion sort by first component. -/
-private def isortByFst : List (ℕ × ℕ) → List (ℕ × ℕ)
-  | [] => []
-  | q :: S => insByFst q (isortByFst S)
-
-private lemma mem_insByFst (p a : ℕ × ℕ) (S : List (ℕ × ℕ)) :
-    a ∈ insByFst p S ↔ a = p ∨ a ∈ S := by
-  induction S with
-  | nil => simp [insByFst]
-  | cons q S' ih =>
-    by_cases h : p.1 ≤ q.1
-    · simp only [insByFst, h, ite_true, List.mem_cons]
-    · simp only [insByFst, h, ite_false, List.mem_cons, ih]
-      tauto
-
-private lemma perm_insByFst (p : ℕ × ℕ) (S : List (ℕ × ℕ)) :
-    (insByFst p S).Perm (p :: S) := by
-  induction S with
-  | nil => exact List.Perm.refl _
-  | cons q S' ih =>
-    by_cases h : p.1 ≤ q.1
-    · simp only [insByFst, h, ite_true]
-      exact List.Perm.refl _
-    · simp only [insByFst, h, ite_false]
-      exact (ih.cons q).trans (List.Perm.swap p q S')
-
-private lemma perm_isortByFst (S : List (ℕ × ℕ)) : (isortByFst S).Perm S := by
-  induction S with
-  | nil => exact List.Perm.refl _
-  | cons q S' ih =>
-    have e : isortByFst (q :: S') = insByFst q (isortByFst S') := rfl
-    rw [e]
-    exact (perm_insByFst q _).trans (ih.cons q)
-
-private lemma pairwise_le_insByFst (p : ℕ × ℕ) (T : List (ℕ × ℕ))
-    (hT : T.Pairwise (fun a b => a.1 ≤ b.1)) :
-    (insByFst p T).Pairwise (fun a b => a.1 ≤ b.1) := by
-  induction T with
-  | nil => simp [insByFst]
-  | cons r T' ih =>
-    by_cases h : p.1 ≤ r.1
-    · simp only [insByFst, h, ite_true]
-      rw [List.pairwise_cons]
-      refine ⟨?_, hT⟩
-      intro x hx
-      simp only [List.mem_cons] at hx
-      cases hx with
-      | inl heq => rw [heq]; exact h
-      | inr hmem =>
-        have hrx : r.1 ≤ x.1 := (List.pairwise_cons.mp hT).1 x hmem
-        exact le_trans h hrx
-    · simp only [insByFst, h, ite_false]
-      rw [List.pairwise_cons]
-      refine ⟨?_, ih (List.pairwise_cons.mp hT).2⟩
-      intro x hx
-      have hx' : x = p ∨ x ∈ T' := (mem_insByFst p x T').mp hx
-      cases hx' with
-      | inl heq => rw [heq]; exact le_of_not_ge h
-      | inr hmem => exact (List.pairwise_cons.mp hT).1 x hmem
-
-private lemma pairwise_le_isortByFst (S : List (ℕ × ℕ)) :
-    (isortByFst S).Pairwise (fun a b => a.1 ≤ b.1) := by
-  induction S with
-  | nil => simp [isortByFst]
-  | cons q S' ih =>
-    have e : isortByFst (q :: S') = insByFst q (isortByFst S') := rfl
-    rw [e]
-    exact pairwise_le_insByFst q _ ih
-
-/-- Pairwise `≤` plus distinctness gives pairwise `<`. -/
-private lemma pairwise_lt_of_pairwise_le_nodup (L : List ℕ) (hle : L.Pairwise (· ≤ ·))
-    (hn : L.Nodup) : L.Pairwise (· < ·) := by
-  induction L with
-  | nil => simp
-  | cons a L' ih =>
-    rw [List.pairwise_cons] at hle ⊢
-    obtain ⟨hle1, hle2⟩ := hle
-    have hn' : L'.Nodup := (List.nodup_cons.mp hn).2
-    refine ⟨?_, ih hle2 hn'⟩
-    intro x hx
-    have hne : a ≠ x := by
-      intro heq
-      have hmem : a ∈ L' := heq ▸ hx
-      exact (List.nodup_cons.mp hn).1 hmem
-    exact lt_of_le_of_ne (hle1 x hx) hne
-
-/-- Pairwise `<` gives distinctness. -/
-private lemma pairwise_lt_nodup (L : List ℕ) (h : L.Pairwise (· < ·)) : L.Nodup := by
-  induction L with
-  | nil => exact List.nodup_nil
-  | cons a L' ih =>
-    rw [List.pairwise_cons] at h
-    refine List.nodup_cons.mpr ⟨?_, ih h.2⟩
-    intro hmem
-    exact absurd (h.1 _ hmem) (lt_irrefl _)
-
 /--
 **Perfect compositions are permuted perfect partitions.** Call a list $L$ of positive integers
 perfect for $n$ if for every integer $m$ with $0 < m < n$ there is exactly one list of integers
@@ -563,16 +403,7 @@ theorem perfect_composition_iff_symbolic_parts_perm_perfect_partition_general
         (P.map Prod.fst).Pairwise (· < ·) ∧
         (expand P).foldr (· + ·) 0 = n ∧
         IsPerfect P n ∧ C.Perm P := by
-  change ((∀ m : ℕ, 0 < m → m < n →
-      ∃! D : List ℕ, D.Sublist (expandSym C) ∧ D.foldr (· + ·) 0 = m) ↔
-    ∃ P : List (ℕ × ℕ),
-      (∀ p ∈ P, 0 < p.1 ∧ 0 < p.2) ∧
-      (P.map Prod.fst).Pairwise (· < ·) ∧
-      (expandSym P).foldr (· + ·) 0 = n ∧
-      (∀ m : ℕ, 0 < m → m < n →
-        ∃! D : List ℕ, D.Sublist (expandSym P) ∧ D.foldr (· + ·) 0 = m) ∧
-      C.Perm P)
-  simp only [foldr_add_eq_sum] at hCsum ⊢
+  simp only [← List.sum_eq_foldr] at hCsum ⊢
   have hnsum : (expandSym C).sum = n := hCsum
   refine Iff.intro ?_ ?_
   · -- Forward: sort the runs.
@@ -582,28 +413,24 @@ theorem perfect_composition_iff_symbolic_parts_perm_perfect_partition_general
       intro m hm0 hmn
       rw [hnsum] at hmn
       exact hPerf m hm0 hmn
-    have hpermC : (isortByFst C).Perm C := perm_isortByFst C
-    have hNodupP : ((isortByFst C).map Prod.fst).Nodup :=
-      (List.Perm.nodup_iff ((perm_isortByFst C).map Prod.fst)).mpr hNodupC
-    refine ⟨isortByFst C, ?_, ?_, ?_, ?_, ?_⟩
-    · intro p hp
-      exact hCpos p ((List.Perm.mem_iff hpermC).mp hp)
-    · exact pairwise_lt_of_pairwise_le_nodup _
-        (List.pairwise_map.2 (pairwise_le_isortByFst C)) hNodupP
-    · have hEperm : (expandSym (isortByFst C)).Perm (expandSym C) := by
-        change ((isortByFst C).flatMap fun p => List.replicate p.2 p.1).Perm
-          (C.flatMap fun p => List.replicate p.2 p.1)
-        exact hpermC.flatMap (fun a _ => List.Perm.refl _)
-      rw [hEperm.sum_eq]
-      exact hnsum
+    let P := C.mergeSort fun a b => a.1 ≤ b.1
+    have hpermC : P.Perm C := List.mergeSort_perm _ _
+    have hNodupP : (P.map Prod.fst).Nodup := (hpermC.map Prod.fst).nodup_iff.mpr hNodupC
+    refine ⟨P, fun p hp => hCpos p (hpermC.mem_iff.mp hp), ?_, ?_, ?_, hpermC.symm⟩
+    · have hle : (P.map Prod.fst).Pairwise (· ≤ ·) := by
+        rw [List.pairwise_map]
+        simpa using List.pairwise_mergeSort (le := fun a b : ℕ × ℕ => a.1 ≤ b.1)
+          (fun a b c => by simpa using @Nat.le_trans a.1 b.1 c.1)
+          (fun a b => by simpa using Nat.le_total a.1 b.1) C
+      exact hle.imp₂ (fun _ _ => lt_of_le_of_ne) hNodupP
+    · have hEperm : (expandSym P).Perm (expandSym C) := hpermC.flatMap_right _
+      exact hEperm.sum_eq.trans hnsum
     · intro m hm0 hmn
-      exact (transfer_perfect C (isortByFst C) hNodupC hNodupP hpermC.symm m).mp
-        (hPerf m hm0 hmn)
-    · exact hpermC.symm
+      exact (transfer_perfect C P hNodupC hNodupP hpermC.symm m).mp (hPerf m hm0 hmn)
   · -- Reverse: transfer perfectness back along the permutation.
     intro hP
     obtain ⟨P, hPpos, hPpair, hPsum, hPperf, hPperm⟩ := hP
-    have hNodupP : (P.map Prod.fst).Nodup := pairwise_lt_nodup _ hPpair
+    have hNodupP : (P.map Prod.fst).Nodup := hPpair.nodup
     have hNodupC : (C.map Prod.fst).Nodup :=
       (List.Perm.nodup_iff (hPperm.map Prod.fst)).mpr hNodupP
     intro m hm0 hmn
