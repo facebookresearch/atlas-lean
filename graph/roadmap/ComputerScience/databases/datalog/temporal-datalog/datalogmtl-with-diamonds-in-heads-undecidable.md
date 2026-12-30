@@ -20,7 +20,7 @@ use future and past diamonds as well as boxes.
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Two-counter non-halting reduces to datalogMTL consistency with diamond heads](two-counter-non-halting-to-datalogmtl.md)
+- [Two-counter non-halting reduces to datalogMTL consistency with fixed data](fixed-data-reduction-to-datalogmtl-consistency.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
