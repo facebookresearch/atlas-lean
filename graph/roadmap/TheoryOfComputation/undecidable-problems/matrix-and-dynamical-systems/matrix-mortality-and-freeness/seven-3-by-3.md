@@ -22,11 +22,8 @@ The [mortality problem](the-matrix-mortality-problem.md) for sets of exactly sev
 
 - [The Post correspondence problem is undecidable for Claus instances of size 7, item 3](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
 - [Zero products encode correspondence with prescribed ends](correspondence-zero-factors.md)
+- [Membership in a generated matrix semigroup as a nonempty word](../../../../GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/mem-generated-semigroup-iff.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-The required correspondence result is the fixed-pair version of Claus's reduction (Theorem 6): only the top word of the first domino varies. The matrix prerequisite is a form of Paterson's word-pair coding that characterises zero products without any restriction on the positions of the generators.
 
 ## Remarks
 
