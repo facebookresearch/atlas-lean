@@ -85,113 +85,6 @@ private lemma shift_succ (l m : ℕ) :
     rw [e1, e2]
     ring
 
-private lemma coeff_prod_mk_aux (r : ℕ) :
-    ∀ (g : Fin r → ℕ → ℚ) (n N : ℕ), n ≤ N →
-      coeff n (∏ j, PowerSeries.mk (g j)) =
-        ∑ k ∈ (Finset.univ : Finset (Fin r → Fin (N + 1))).filter
-          (fun k => ∑ i, (k i).val = n), ∏ i, g i (k i).val := by
-  induction r with
-  | zero =>
-    intro g n N hN
-    have hU := Finset.univ_unique (α := Fin 0 → Fin (N + 1))
-    rw [hU]
-    by_cases hn : n = 0
-    · subst hn
-      simp
-    · have hn' : ¬ (0 = n) := fun h => hn h.symm
-      simp [hn, hn']
-  | succ r ih =>
-    intro g n N hN
-    have hProd : (∏ j, PowerSeries.mk (g j)) =
-        PowerSeries.mk (g 0) * ∏ j : Fin r, PowerSeries.mk (g j.succ) :=
-      Fin.prod_univ_succ _
-    rw [hProd]
-    simp only [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-      PowerSeries.coeff_mk]
-    have hMid : ∀ (t : Fin (N + 1)) (s : Fin r → Fin (N + 1)),
-        (if ∑ i, (((Fin.consEquiv (fun _ : Fin (r + 1) => Fin (N + 1))) (t, s)) i).val
-            = n then
-          ∏ i, g i ((((Fin.consEquiv (fun _ : Fin (r + 1) => Fin (N + 1))) (t, s))) i).val
-          else (0 : ℚ)) =
-        (if t.val + ∑ i, (s i).val = n then
-          g 0 t.val * ∏ i : Fin r, g i.succ (s i).val else 0) := by
-      intro t s
-      rw [Fin.consEquiv_apply, Fin.sum_univ_succ, Fin.prod_univ_succ, Fin.cons_zero]
-      have hS : (∑ i : Fin r, ((Fin.cons
-            (α := fun _ : Fin (r + 1) => Fin (N + 1)) (t, s).1 (t, s).2 i.succ).val : ℕ)) =
-          ∑ i : Fin r, (((t, s).2 i).val : ℕ) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Fin.cons_succ]
-      have hP : (∏ i : Fin r, g i.succ ((Fin.cons
-            (α := fun _ : Fin (r + 1) => Fin (N + 1)) (t, s).1 (t, s).2 i.succ).val : ℕ)) =
-          ∏ i : Fin r, g i.succ (((t, s).2 i).val : ℕ) := by
-        apply Finset.prod_congr rfl
-        intro i _
-        rw [Fin.cons_succ]
-      rw [hS, hP]
-    have hInner : ∀ (t : Fin (N + 1)),
-        (∑ s : Fin r → Fin (N + 1), (if t.val + ∑ i, (s i).val = n then
-          g 0 t.val * ∏ i : Fin r, g i.succ (s i).val else (0 : ℚ))) =
-        (if t.val ≤ n then g 0 t.val *
-          (∑ s ∈ (Finset.univ : Finset (Fin r → Fin (N + 1))).filter
-            (fun s => ∑ i, (s i).val = n - t.val),
-            ∏ i : Fin r, g i.succ (s i).val) else 0) := by
-      intro t
-      by_cases ht : t.val ≤ n
-      · rw [ite_eq_left ht, Finset.mul_sum, Finset.sum_filter]
-        apply Finset.sum_congr rfl
-        intro s _
-        by_cases hs : ∑ i, (s i).val = n - t.val
-        · have hP : t.val + ∑ i, (s i).val = n := by omega
-          rw [ite_eq_left hP, ite_eq_left hs]
-        · have hP : ¬ (t.val + ∑ i, (s i).val = n) := by omega
-          rw [ite_eq_right hP, ite_eq_right hs]
-      · rw [ite_eq_right ht]
-        apply Finset.sum_eq_zero
-        intro s _
-        have hP : ¬ (t.val + ∑ i, (s i).val = n) := by omega
-        exact ite_eq_right hP
-    have hRHS : (∑ k ∈ (Finset.univ : Finset (Fin (r + 1) → Fin (N + 1))).filter
-          (fun k => ∑ i, (k i).val = n), ∏ i, g i (k i).val) =
-        ∑ k ∈ Finset.range n.succ,
-          g 0 k * (∑ s ∈ (Finset.univ : Finset (Fin r → Fin (N + 1))).filter
-            (fun s => ∑ i, (s i).val = n - k), ∏ i : Fin r, g i.succ (s i).val) := by
-      rw [Finset.sum_filter]
-      have hRe := (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (r + 1) => Fin (N + 1)))
-        (fun k => if ∑ i, (k i).val = n then ∏ i, g i (k i).val else (0 : ℚ))).symm
-      rw [hRe, Fintype.sum_prod_type]
-      simp only [hMid, hInner]
-      rw [Fin.sum_univ_eq_sum_range (fun k => if k ≤ n then g 0 k *
-        (∑ s ∈ (Finset.univ : Finset (Fin r → Fin (N + 1))).filter
-          (fun s => ∑ i, (s i).val = n - k), ∏ i : Fin r, g i.succ (s i).val) else 0)]
-      have hSub : Finset.range n.succ ⊆ Finset.range (N + 1) :=
-        Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega))
-      have hVan : ∀ k ∈ Finset.range (N + 1), k ∉ Finset.range n.succ →
-          (if k ≤ n then g 0 k * (∑ s ∈ (Finset.univ : Finset (Fin r → Fin (N + 1))).filter
-            (fun s => ∑ i, (s i).val = n - k), ∏ i : Fin r, g i.succ (s i).val) else (0 : ℚ)) =
-              0 := by
-        intro k _ hk
-        have hk' : ¬ k ≤ n := by
-          rw [Finset.mem_range, not_lt] at hk
-          omega
-        rw [ite_eq_right hk']
-      rw [(Finset.sum_subset hSub hVan).symm]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hkn : k ≤ n := by
-        have hkm := Finset.mem_range.mp hk
-        omega
-      rw [ite_eq_left hkn]
-    rw [hRHS]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hle : n - k ≤ N := by
-      have hkm := Finset.mem_range.mp hk
-      omega
-    congr 1
-    exact ih (fun j t => g j.succ t) (n - k) N hle
-
 private lemma prod_diff_eq (l m : ℕ) :
     ∏ j : Fin l, (fibStepGF (m + 2 * j.val + 1) - fibStepGF (m + 2 * j.val)) =
       X ^ (l * (m + l - 1)) * ∏ j : Fin (2 * l), fibStepGF (m + j.val) := by
@@ -220,13 +113,27 @@ family of integer sequences `seqs` and rational power series `g`, if
 lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (seqs : Fin r → ℕ → ℤ)
     (g : Fin r → PowerSeries ℚ) (hg : ∀ i k, coeff k (g i) = (seqs i k : ℚ)) (t : ℕ) :
     (compProdSum seqs t : ℚ) = coeff t (∏ i, g i) := by
-  have hmk (i : Fin r) : g i = PowerSeries.mk (fun k => (seqs i k : ℚ)) := by
-    ext k
-    rw [coeff_mk, hg]
-  simp only [hmk]
-  unfold compProdSum
+  rw [compProdSum, PowerSeries.coeff_prod]
   push_cast
-  exact (coeff_prod_mk_aux r (fun i k => (seqs i k : ℚ)) t t le_rfl).symm
+  -- Each part is at most the total, so converting it to `Fin (t + 1)` preserves its value.
+  have hval (l : Fin r →₀ ℕ) (hl : l ∈ Finset.finsuppAntidiag Finset.univ t) (i : Fin r) :
+      (Fin.ofNat (t + 1) (l i)).val = l i := by
+    apply Fin.val_cast_of_lt
+    exact Nat.lt_succ_of_le <| (Finset.single_le_sum (f := l) (fun _ _ => Nat.zero_le _)
+      (Finset.mem_univ i)).trans_eq (Finset.mem_finsuppAntidiag.mp hl).1
+  refine Finset.sum_nbij' (fun k => Finsupp.equivFunOnFinite.symm (Fin.val ∘ k))
+    (fun l i => Fin.ofNat (t + 1) (l i)) ?_ ?_ ?_ ?_ ?_
+  · intro k hk
+    exact Finset.mem_finsuppAntidiag.mpr ⟨(Finset.mem_filter.mp hk).2, Finset.subset_univ _⟩
+  · intro l hl
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hval l hl]
+    exact (Finset.mem_finsuppAntidiag.mp hl).1
+  · intro k _
+    exact funext fun i => Fin.cast_val_eq_self (k i)
+  · intro l hl
+    exact Finsupp.ext (hval l hl)
+  · intro k _
+    exact Finset.prod_congr rfl fun i _ => (hg i (k i).val).symm
 
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
