@@ -4,6 +4,8 @@ A rational series can have infinitely many different coefficients and still draw
 
 - [The Pólya condition on the coefficients of a rational series](multiplicative-coefficient-group.md)
 - [The residue-class form of a rational Pólya series](geometric-residue-classes.md)
+- [A common coefficient ring for finitely many rational series](common-coefficient-ring-for-rational-series.md)
+- [Units of a finitely generated subring of a field](units-of-a-finitely-generated-subring-of-a-field.md)
 - [Rationality after reciprocating the nonzero coefficients](reciprocals-on-the-support.md)
 
 ## Related results

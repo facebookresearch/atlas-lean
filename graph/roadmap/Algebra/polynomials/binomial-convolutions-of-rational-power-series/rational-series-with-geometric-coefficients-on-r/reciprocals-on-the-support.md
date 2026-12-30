@@ -17,12 +17,13 @@ The coefficient of $x^n$ in $S^\sharp$ is zero when $s_n=0$. This is inversion o
 ## Proof depends on
 
 - [The residue-class form of a rational Pólya series](geometric-residue-classes.md), for the univariate implication from the Pólya condition to rational reciprocals on each nonzero class.
-- [Finitely generated algebra](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md), for the common coefficient algebra in the converse.
-- [Finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [A common coefficient ring for finitely many rational series](common-coefficient-ring-for-rational-series.md)
+- [Units of a finitely generated subring of a field](units-of-a-finitely-generated-subring-of-a-field.md)
+- [Formal geometric series](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-geometric-series.md)
 
 ## Expansion
 
-Specialize Bell–Smertnig, Theorem 1.2(a) and (e) (p. 3), to one letter over a field. For the reverse implication, formalize the unit-group finiteness input for the coefficient ring used in §8, Lemma 8.2 (p. 29).
+Check the source for the one-letter specialization and its convention at zero coefficients. For the converse put both series in the same coefficient ring before taking its unit group. For the forward implication correct the finitely many exceptional coefficients after inverting the geometric tails.
 
 ## Related results
 
@@ -30,4 +31,4 @@ Specialize Bell–Smertnig, Theorem 1.2(a) and (e) (p. 3), to one letter over a 
 
 ## Sources
 
-- One-letter field case of J. Bell and D. Smertnig, [*Noncommutative rational Pólya series*](https://arxiv.org/pdf/1906.07271v3), arXiv:1906.07271v3 (29 January 2021), §1, Theorem 1.2(a) and (e), p. 3. See also §8, Lemmas 8.1–8.2, p. 29. Published in *Selecta Mathematica* 27 (2021), article 34.
+- J. Bell and D. Smertnig, *Noncommutative rational Pólya series*, Selecta Mathematica 27 (2021), article 34, arXiv:1906.07271v3.
