@@ -30,16 +30,19 @@ In particular $F(0)=1$ for $\ell=0$ and $F(0)=0$ for $\ell>0$.
 
 ## Proof depends on
 
-- [The ratio test for an absolute value](../../../sequences-and-series/convergence/convergence-tests/a-geometric-ratio-bound-gives-cauchy-partial-sum/the-ratio-test-for-an-absolute-value.md)
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
-- [Interchange of limits and derivatives at interior points](../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md)
+- [Power series of the exponential function](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md), for the summability of $\sum_k x^k/k!$ at $x=\beta r^2/4$.
+- [Real power series differentiated term by term](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/differentiable-at-and-has-sum-real-deriv.md), for differentiability of a real power series represented on the whole line, with its termwise derivative.
+- [Termwise higher derivatives on a real interval](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/has-sum-iterated-real-deriv-of-power-ser.md), for $F'$ and $F''$ as the sums of the once and twice differentiated series.
+- [Unchanged radius after any number of real differentiations](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/radius-iterated-real-deriv-series.md), for the infinite radius of the differentiated series.
+- [Norm of a term of a scalar power series](../../../sequences-and-series/power-series/norm-of-scalar-series-term.md) and [The radius from uniform coefficient bounds](../../../calculus-in-normed-spaces/analytic-maps/radius-of-convergence-of-multilinear-power-serie/the-radius-from-uniform-coefficient-bounds.md), for an infinite radius: the coefficient norms are $|c_n|$, and $|c_n|R^n$ is bounded for every $R>0$.
+- [A function with a derivative at a point is continuous there](../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md), for continuity of $F''$ and of the even series $G$.
+- [The recursive factorial function](../../../../Combinatorics/elementary-enumeration/factorials-and-factorial-powers/the-recursive-factorial-function.md), for $k!=k\,(k-1)!$ and $(k+\ell)!=(k+\ell)\,(k+\ell-1)!$.
+- [Equality with a real square root](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt-eq-iff-eq-sq.md), for $(\sqrt\beta)^2=\beta$.
+- The comparison test for nonnegative series (plain text; Mathlib, `Summable.of_nonneg_of_le`), a power series representing its sum on its ball of convergence (plain text; Mathlib, `FormalMultilinearSeries.hasFPowerSeriesOnBall`), sums of convergent real series (plain text; Mathlib, `Summable.tsum_add`, `tsum_mul_left`), the passage from the sparse index $n=2k+\ell$ to $k$ and the removal of a zero first term before shifting $k\mapsto k-1$ (plain text; Mathlib, `Function.Injective.tsum_eq` with `Function.Injective.summable_iff` to transfer summability of the zero-padded coefficient sequences, and `Summable.tsum_eq_zero_add`), and a nonnegative summable series dominating each of its terms (plain text; Mathlib, `Summable.le_tsum`).
 
 ## Expansion
 
-- Absolute convergence of the series for every real $r$.
-- Termwise differentiation of the series through order two on compact intervals.
-- The modified Bessel equation for $F$ on $(0,\infty)$.
-- The limit of $F(r)/r^\ell$ as $r\downarrow0$.
+- Formalize the statement.
 
 ## Sources
 
