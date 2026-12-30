@@ -17,8 +17,8 @@ singular cubic surface, so we also expect an explicit constant.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.NumberTheory.D4CubicSurfaceManinCount.Internal.Finish
 
 @[expose] public section
 
@@ -54,6 +54,26 @@ def d4CubicManinAsymptotic : Prop :=
   ∃ c : ℝ, 0 < c ∧ Filter.Tendsto
     (fun B : ℝ => (d4CubicPointCount B : ℝ) / (c * B * Real.log B ^ 6)) Filter.atTop (nhds 1)
 
+open MathlibExt.NumberTheory.D4CubicSurfaceManinCount.Internal.Descent in
+private theorem exact_count (B : ℝ) : d4CubicPointCount B = 2 * (lattice B).ncard := by
+  change (points B).ncard = _
+  rw [← (orient_bij B).ncard_eq, Set.ncard_prod, (lattice_bij B).ncard_eq,
+    (vect_bij B).ncard_eq]
+  simp
+
+open MathlibExt.NumberTheory.D4CubicSurfaceManinCount.Internal.Descent Filter in
+private theorem finish (h : ∃ C : ℝ, 0 < C ∧ Tendsto
+    (fun B : ℝ => ((lattice B).ncard : ℝ) / (B * Real.log B ^ 6)) atTop (nhds C)) :
+    d4CubicManinAsymptotic := by
+  obtain ⟨C,hC,hl⟩ := h
+  refine ⟨2*C,by positivity,?_⟩
+  have h' := hl.div_const C
+  rw [div_self hC.ne'] at h'
+  apply h'.congr'
+  filter_upwards with B
+  rw [exact_count, Nat.cast_mul, Nat.cast_ofNat, mul_assoc (2:ℝ), mul_assoc (2:ℝ),
+    mul_div_mul_left _ _ (by norm_num : (2:ℝ) ≠ 0), div_div, mul_comm (B * _), mul_assoc C]
+
 /--
 Resolved true: Le Boudec proved Manin's conjecture for this split `D₄` cubic surface, `N_{U,H}(B) =
 c B (log B)⁶ (1 + o(1))` with `c > 0`, answering Tschinkel's AIM problem; that `c` is Peyre's
@@ -68,6 +88,7 @@ O(1/log(log(B))^{1/6})) for V: x0(x1 + x2 + x3)^2 = x1 x2 x3, U = V minus its si
 the problem Tschinkel posed at the 2002 AIM workshop, after Browning's bounds N_{U,H}(B) ≍ B (log
 B)^6, https://doi.org/10.2140/ant.2014.8.1259.
 -/
-public theorem_wanted d4CubicManinAsymptotic_holds : d4CubicManinAsymptotic
+public theorem d4CubicManinAsymptotic_holds : d4CubicManinAsymptotic :=
+  finish MathlibExt.NumberTheory.D4CubicSurfaceManinCount.Internal.Descent.lattice_estimate
 
 end MathlibExt.NumberTheory.D4CubicSurfaceManinCountAIMAlgebraicNumberTheoryProblem89Wanted
