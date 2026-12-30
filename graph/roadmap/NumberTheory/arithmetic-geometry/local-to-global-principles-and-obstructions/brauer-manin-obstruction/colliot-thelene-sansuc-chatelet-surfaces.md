@@ -43,7 +43,7 @@ where $v$ runs over all places of $K$ and $K_v$ denotes the completion at $v$. T
 - [Unramified Brauer group and birational invariance](../hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md)
 - [Adelic images of universal torsors and the algebraic Brauer–Manin set](../descent-and-etale-brauer-manin/universal-torsor-images.md)
-- [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
+- [Hasse–Minkowski theorem over number fields](../../../quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-over-number-fields.md)
 
 ## Sources
 

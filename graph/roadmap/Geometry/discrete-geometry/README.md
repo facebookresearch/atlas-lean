@@ -6,7 +6,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 - [Blumenthal's minimax angle problem](part-01/blumenthal-s-minimax-angle-problem/README.md)
 - [Continuous Turán numbers of planar patterns](part-01/continuous-tur-n-numbers-of-planar-patterns/README.md)
-- [Dehn invariant](part-01/dehn-invariant/README.md)
+- [Hilbert's third problem: the Dehn invariant](part-01/dehn-invariant/README.md)
 - [Distinct and unit distances](part-01/distinct-and-unit-distances/README.md)
 - [Convex and general position of point sets](part-01/convex-and-general-position-of-point-sets/README.md)
 - [Equiangular lines](part-01/equiangular-lines/README.md)

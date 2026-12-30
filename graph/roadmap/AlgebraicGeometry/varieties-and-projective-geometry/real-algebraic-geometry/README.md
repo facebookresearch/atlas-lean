@@ -4,6 +4,8 @@ Real algebraic and semialgebraic geometry: semialgebraic sets and maps over orde
 
 - [Real projective quadrics](real-projective-quadrics/README.md)
 - [Undecidability in real algebraic geometry](undecidability-in-real-algebraic-geometry/README.md)
+- [Hilbert's seventeenth problem: expression of definite forms by squares](hilbert-s-seventeenth-problem/README.md)
+- [Ovals of real plane curves](ovals-of-real-plane-curves/README.md)
 - [Polynomial identity soundness on basic closed sets](polynomial-identity-soundness-on-basic-closed-se/README.md)
 - [Stratified-algebraic real vector bundles and nonsingular strata](real-algebraic-bundle-strata/README.md)
 - [Image bundles and classifying maps of projection families on real varieties](real-projection-bundle-maps/README.md)

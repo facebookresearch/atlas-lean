@@ -6,3 +6,4 @@
 - [The j-invariant of a CM lattice generates the Hilbert class field](hilbert-class-field-generated-by-j.md)
 - [Main theorem of complex multiplication for elliptic curves](main-theorem-of-complex-multiplication.md)
 - [Complex conjugation inverts the Galois group of the Hilbert class field](complex-conjugation-on-the-hilbert-class-field.md)
+- [Hilbert's twelfth problem: extending Kronecker's theorem on abelian fields](hilbert-s-twelfth-problem/README.md): explicit generators for the abelian extensions of a number field, with complex multiplication as the solved case

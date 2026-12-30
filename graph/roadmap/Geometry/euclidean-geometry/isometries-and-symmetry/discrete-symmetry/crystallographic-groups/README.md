@@ -12,3 +12,4 @@ Begin with crystallographic actions, translation lattices and point groups. The 
 - [Normalisation of lattices and groups](lattice-normalisation/README.md)
 - [Lattice extensions and finiteness](extensions-and-finiteness/README.md)
 - [Wallpaper groups and space groups](wallpaper-and-space-groups/README.md)
+- [Hilbert's eighteenth problem: crystallographic groups and tilings of space](hilbert-s-eighteenth-problem/README.md): Bieberbach's third theorem, with the answers to Hilbert's two other questions
