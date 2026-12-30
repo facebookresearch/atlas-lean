@@ -140,44 +140,6 @@ private lemma exists_small_injective_perturbation {Q J : Type*} [Finite Q] [Fini
     exact ⟨(q, j, j'), hηeq.symm⟩
   exact hηnot hmem
 
-private lemma exists_bcf_interpolate {J : Type*} [Finite J]
-    (v : J → ℝ) (hv : Function.Injective v) (y : J → ℝ) (B : ℝ)
-    (hB : 0 ≤ B) (hy : ∀ j, |y j| ≤ B) :
-    ∃ g : BoundedContinuousFunction ℝ ℝ, ‖g‖ ≤ B ∧ ∀ j, g (v j) = y j := by
-  classical
-  let S : Set ℝ := Set.range v
-  have hSfin : S.Finite := Set.finite_range v
-  have hSclosed : IsClosed S := hSfin.isClosed
-  let e : J ≃ S := Equiv.ofInjective v hv
-  let F : S → ℝ := fun s => y (e.symm s)
-  have hFcont : Continuous F := continuous_of_discreteTopology
-  let Fb : C(S, ℝ) := ⟨F, hFcont⟩
-  let F₀ : BoundedContinuousFunction S ℝ := BoundedContinuousFunction.mkOfCompact Fb
-  have hF₀norm : ‖F₀‖ ≤ B := by
-    rw [BoundedContinuousFunction.norm_le hB]
-    intro s
-    rw [Real.norm_eq_abs, BoundedContinuousFunction.mkOfCompact_apply]
-    obtain ⟨j, hj⟩ := e.surjective s
-    subst hj
-    change |F (e j)| ≤ B
-    change |y (e.symm (e j))| ≤ B
-    rw [Equiv.symm_apply_apply]
-    exact hy j
-  obtain ⟨g, hg_norm, hg_eq⟩ :=
-    BoundedContinuousFunction.exists_extension_norm_eq_of_isClosedEmbedding F₀
-      (IsClosed.isClosedEmbedding_subtypeVal hSclosed)
-  refine ⟨g, hg_norm ▸ hF₀norm, fun j => ?_⟩
-  have h := congrFun hg_eq (e j)
-  simp only [Function.comp_apply] at h
-  have hval : (((e j : S)) : ℝ) = v j := rfl
-  rw [hval] at h
-  rw [h]
-  change (BoundedContinuousFunction.mkOfCompact Fb) (e j) = y j
-  rw [BoundedContinuousFunction.mkOfCompact_apply]
-  change F (e j) = y j
-  change y (e.symm (e j)) = y j
-  rw [Equiv.symm_apply_apply]
-
 private lemma abs_sub_sum_le_of_good {n : ℕ} {Q : Type*} [Fintype Q]
     (hQ : Fintype.card Q = 2 * n + 1)
     (G : Finset Q) (hG : n + 1 ≤ G.card)
@@ -940,10 +902,12 @@ private lemma mem_kolmogorovGoodSet_of_separating {n N : ℕ} (hN : 1 ≤ N)
             rw [abs_div, abs_of_nonneg hnpos.le]
         _ ≤ ‖f‖ / ((n : ℝ) + 1) :=
             div_le_div_of_nonneg_right h1 hnpos.le
-    obtain ⟨gq, hgq, hgy⟩ := exists_bcf_interpolate (v q) (hinj q)
-      (fun j => f (fun p => ksRep n N q (j p).val) / ((n : ℝ) + 1))
-      (‖f‖ / ((n : ℝ) + 1)) (by positivity) hy
-    exact ⟨gq, hgq, hgy⟩
+    obtain ⟨gq, hgq, hgy⟩ :=
+      (BoundedContinuousFunction.mkOfCompact ⟨_, continuous_of_discreteTopology⟩)
+        |>.exists_extension_norm_eq_of_isClosedEmbedding
+          (continuous_of_discreteTopology.isClosedEmbedding (hinj q))
+    exact ⟨gq, hgq.le.trans ((BoundedContinuousFunction.norm_le (by positivity)).mpr hy),
+      congrFun hgy⟩
   choose g hg hgy using hN8
   refine ⟨g, hg, ?_⟩
   have hθM : (0 : ℝ) < ksTheta n * ‖f‖ := by
