@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.EvenPseudoprimeWieferich
 public import MathlibExt.NumberTheory.EvenPseudoprimeModSixteenReciprocals
 public import MathlibExt.NumberTheory.EvenPseudoprimeOrderOfTwoOddMediumCountLt
 public import MathlibExt.NumberTheory.EvenPseudoprimeSmoothReciprocalTail
+public import MathlibExt.NumberTheory.EvenPseudoprimeOrderOfTwoOddSmallCountLt
 
 /-!
 # The reciprocal sum of even pseudoprimes
@@ -91,21 +92,6 @@ public theorem_wanted smoothReciprocalTail_lt_nguyenPomerance {x y : ℝ} (hy : 
           25 * Real.exp ((1 + 23 / 10 ^ 9) * u) * (u * Real.log u) ^ (-u) * (2 ^ s - 1)⁻¹
 
 open scoped Classical in
-/-- **Primes with odd order of 2 of small size.** Write $\ell_2(p)$ for the multiplicative
-order of $2$ modulo a prime $p$. For every real $x > 0$, the number of primes $p$ with
-$2 < p \le x$ such that $\ell_2(p)$ is odd and $1 < \ell_2(p) \le p^{2/5}$ is less than
-$0.00754\, x^{4/5}$.
-
-The hypothesis $x > 0$ cannot be dropped: at $x = 0$ both sides are $0$, so the strict
-inequality fails.
-
-Source: Cheng, Kinlaw and Nguyen, *The Reciprocal Sum of Even Pseudoprimes*, Journal of
-Integer Sequences 29 (2026), Article 26.1.3, Lemma 10 (`jis-2026-26.1.3-lem-10`). -/
-public theorem_wanted orderOfTwo_odd_small_count_lt {x : ℝ} (hx : 0 < x) :
-    ((((Finset.Icc 1 ⌊x⌋₊).filter fun p : ℕ => p.Prime ∧ 2 < p ∧
-        Odd (orderOf (2 : ZMod p)) ∧ (1 : ℝ) < orderOf (2 : ZMod p) ∧
-        (orderOf (2 : ZMod p) : ℝ) ≤ (p : ℝ) ^ (2 / 5 : ℝ)).card : ℕ) : ℝ) <
-      754 / 100000 * x ^ (4 / 5 : ℝ)
 
 end
 
