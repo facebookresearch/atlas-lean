@@ -8068,9 +8068,6 @@ private lemma repeats (i : I) (g : cyc i) (j y k p : ℕ) (hp : 0 < p) :
         simpa using h.add_left (j + k)⟩
   rw [e, and_comm]
 
-private def coord8 (i : I) (x : V i) (j : Fin (n i)) : Fin 8 :=
-  ⟨coord x.val j.val, Nat.mod_lt _ (by decide)⟩
-
 private def tailChart (i : I) (k : V i) : ℕ :=
   tail i (k.val % H i)
 
@@ -8111,6 +8108,15 @@ private lemma joinCount (i : I) (s m n v w a b z : ℕ)
     (l : total i s m = a) (r : total i v n = b) : total i s w = z := by
   rw [← hw, totalAdd, hv, l, r, hz]
 
+/-- Block counting: if exactly `a`, `b`, `c` and `d` of the chart indices attain both maxima in
+four consecutive blocks of length `m` starting at `s`, then `a + b + c + d` of the `4 * m` indices
+starting at `s` do. -/
+private lemma joinFour (i : I) (s m a b c d : ℕ) (ha : total i s m = a)
+    (hb : total i (s + m) m = b) (hc : total i (s + 2 * m) m = c)
+    (hd : total i (s + 3 * m) m = d) : total i s (4 * m) = a + b + c + d := by
+  rw [show 4 * m = m + m + m + m by ring, totalAdd, totalAdd, totalAdd, ha, hb,
+    show s + (m + m) = s + 2 * m by ring, hc, show s + (m + m + m) = s + 3 * m by ring, hd]
+
 private lemma cnt0x0n8 : total 0 0 8 = 2 := by decide +kernel
 
 private lemma cnt1x0n64 : total 1 0 64 = 24 := by decide +kernel
@@ -8119,172 +8125,106 @@ private lemma cnt2x0n128 : total 2 0 128 = 0 := by decide +kernel
 
 private lemma cnt2x128n128 : total 2 128 128 = 0 := by decide +kernel
 
-private lemma cnt2x0n256 : total 2 0 256 = 0 :=
-  joinCount 2 0 128 128 128 256 0 0 0 rfl rfl rfl cnt2x0n128 cnt2x128n128
-
 private lemma cnt2x256n128 : total 2 256 128 = 56 := by decide +kernel
 
 private lemma cnt2x384n128 : total 2 384 128 = 64 := by decide +kernel
 
-private lemma cnt2x256n256 : total 2 256 256 = 120 :=
-  joinCount 2 256 128 128 384 256 56 64 120 rfl rfl rfl cnt2x256n128 cnt2x384n128
-
 private lemma cnt2x0n512 : total 2 0 512 = 120 :=
-  joinCount 2 0 256 256 256 512 0 120 120 rfl rfl rfl cnt2x0n256 cnt2x256n256
+  joinFour 2 0 128 0 0 56 64 cnt2x0n128 cnt2x128n128 cnt2x256n128 cnt2x384n128
 
 private lemma cnt3x0n128 : total 3 0 128 = 0 := by decide +kernel
 
 private lemma cnt3x128n128 : total 3 128 128 = 0 := by decide +kernel
 
-private lemma cnt3x0n256 : total 3 0 256 = 0 :=
-  joinCount 3 0 128 128 128 256 0 0 0 rfl rfl rfl cnt3x0n128 cnt3x128n128
-
 private lemma cnt3x256n128 : total 3 256 128 = 64 := by decide +kernel
 
 private lemma cnt3x384n128 : total 3 384 128 = 64 := by decide +kernel
 
-private lemma cnt3x256n256 : total 3 256 256 = 128 :=
-  joinCount 3 256 128 128 384 256 64 64 128 rfl rfl rfl cnt3x256n128 cnt3x384n128
-
 private lemma cnt3x0n512 : total 3 0 512 = 128 :=
-  joinCount 3 0 256 256 256 512 0 128 128 rfl rfl rfl cnt3x0n256 cnt3x256n256
+  joinFour 3 0 128 0 0 64 64 cnt3x0n128 cnt3x128n128 cnt3x256n128 cnt3x384n128
 
 private lemma cnt3x512n128 : total 3 512 128 = 64 := by decide +kernel
 
 private lemma cnt3x640n128 : total 3 640 128 = 64 := by decide +kernel
 
-private lemma cnt3x512n256 : total 3 512 256 = 128 :=
-  joinCount 3 512 128 128 640 256 64 64 128 rfl rfl rfl cnt3x512n128 cnt3x640n128
-
 private lemma cnt3x768n128 : total 3 768 128 = 64 := by decide +kernel
 
 private lemma cnt3x896n128 : total 3 896 128 = 64 := by decide +kernel
 
-private lemma cnt3x768n256 : total 3 768 256 = 128 :=
-  joinCount 3 768 128 128 896 256 64 64 128 rfl rfl rfl cnt3x768n128 cnt3x896n128
-
 private lemma cnt3x512n512 : total 3 512 512 = 256 :=
-  joinCount 3 512 256 256 768 512 128 128 256 rfl rfl rfl cnt3x512n256 cnt3x768n256
-
-private lemma cnt3x0n1024 : total 3 0 1024 = 384 :=
-  joinCount 3 0 512 512 512 1024 128 256 384 rfl rfl rfl cnt3x0n512 cnt3x512n512
+  joinFour 3 512 128 64 64 64 64 cnt3x512n128 cnt3x640n128 cnt3x768n128 cnt3x896n128
 
 private lemma cnt3x1024n128 : total 3 1024 128 = 64 := by decide +kernel
 
 private lemma cnt3x1152n128 : total 3 1152 128 = 64 := by decide +kernel
 
-private lemma cnt3x1024n256 : total 3 1024 256 = 128 :=
-  joinCount 3 1024 128 128 1152 256 64 64 128 rfl rfl rfl cnt3x1024n128 cnt3x1152n128
-
 private lemma cnt3x1280n128 : total 3 1280 128 = 64 := by decide +kernel
 
 private lemma cnt3x1408n128 : total 3 1408 128 = 64 := by decide +kernel
 
-private lemma cnt3x1280n256 : total 3 1280 256 = 128 :=
-  joinCount 3 1280 128 128 1408 256 64 64 128 rfl rfl rfl cnt3x1280n128 cnt3x1408n128
-
 private lemma cnt3x1024n512 : total 3 1024 512 = 256 :=
-  joinCount 3 1024 256 256 1280 512 128 128 256 rfl rfl rfl cnt3x1024n256 cnt3x1280n256
+  joinFour 3 1024 128 64 64 64 64 cnt3x1024n128 cnt3x1152n128 cnt3x1280n128 cnt3x1408n128
 
 private lemma cnt3x1536n128 : total 3 1536 128 = 64 := by decide +kernel
 
 private lemma cnt3x1664n128 : total 3 1664 128 = 64 := by decide +kernel
 
-private lemma cnt3x1536n256 : total 3 1536 256 = 128 :=
-  joinCount 3 1536 128 128 1664 256 64 64 128 rfl rfl rfl cnt3x1536n128 cnt3x1664n128
-
 private lemma cnt3x1792n128 : total 3 1792 128 = 64 := by decide +kernel
 
 private lemma cnt3x1920n128 : total 3 1920 128 = 64 := by decide +kernel
 
-private lemma cnt3x1792n256 : total 3 1792 256 = 128 :=
-  joinCount 3 1792 128 128 1920 256 64 64 128 rfl rfl rfl cnt3x1792n128 cnt3x1920n128
-
 private lemma cnt3x1536n512 : total 3 1536 512 = 256 :=
-  joinCount 3 1536 256 256 1792 512 128 128 256 rfl rfl rfl cnt3x1536n256 cnt3x1792n256
-
-private lemma cnt3x1024n1024 : total 3 1024 1024 = 512 :=
-  joinCount 3 1024 512 512 1536 1024 256 256 512 rfl rfl rfl cnt3x1024n512 cnt3x1536n512
+  joinFour 3 1536 128 64 64 64 64 cnt3x1536n128 cnt3x1664n128 cnt3x1792n128 cnt3x1920n128
 
 private lemma cnt3x0n2048 : total 3 0 2048 = 896 :=
-  joinCount 3 0 1024 1024 1024 2048 384 512 896 rfl rfl rfl cnt3x0n1024 cnt3x1024n1024
+  joinFour 3 0 512 128 256 256 256 cnt3x0n512 cnt3x512n512 cnt3x1024n512 cnt3x1536n512
 
 private lemma cnt3x2048n128 : total 3 2048 128 = 64 := by decide +kernel
 
 private lemma cnt3x2176n128 : total 3 2176 128 = 64 := by decide +kernel
 
-private lemma cnt3x2048n256 : total 3 2048 256 = 128 :=
-  joinCount 3 2048 128 128 2176 256 64 64 128 rfl rfl rfl cnt3x2048n128 cnt3x2176n128
-
 private lemma cnt3x2304n128 : total 3 2304 128 = 64 := by decide +kernel
 
 private lemma cnt3x2432n128 : total 3 2432 128 = 64 := by decide +kernel
 
-private lemma cnt3x2304n256 : total 3 2304 256 = 128 :=
-  joinCount 3 2304 128 128 2432 256 64 64 128 rfl rfl rfl cnt3x2304n128 cnt3x2432n128
-
 private lemma cnt3x2048n512 : total 3 2048 512 = 256 :=
-  joinCount 3 2048 256 256 2304 512 128 128 256 rfl rfl rfl cnt3x2048n256 cnt3x2304n256
+  joinFour 3 2048 128 64 64 64 64 cnt3x2048n128 cnt3x2176n128 cnt3x2304n128 cnt3x2432n128
 
 private lemma cnt3x2560n128 : total 3 2560 128 = 64 := by decide +kernel
 
 private lemma cnt3x2688n128 : total 3 2688 128 = 64 := by decide +kernel
 
-private lemma cnt3x2560n256 : total 3 2560 256 = 128 :=
-  joinCount 3 2560 128 128 2688 256 64 64 128 rfl rfl rfl cnt3x2560n128 cnt3x2688n128
-
 private lemma cnt3x2816n128 : total 3 2816 128 = 64 := by decide +kernel
 
 private lemma cnt3x2944n128 : total 3 2944 128 = 64 := by decide +kernel
 
-private lemma cnt3x2816n256 : total 3 2816 256 = 128 :=
-  joinCount 3 2816 128 128 2944 256 64 64 128 rfl rfl rfl cnt3x2816n128 cnt3x2944n128
-
 private lemma cnt3x2560n512 : total 3 2560 512 = 256 :=
-  joinCount 3 2560 256 256 2816 512 128 128 256 rfl rfl rfl cnt3x2560n256 cnt3x2816n256
-
-private lemma cnt3x2048n1024 : total 3 2048 1024 = 512 :=
-  joinCount 3 2048 512 512 2560 1024 256 256 512 rfl rfl rfl cnt3x2048n512 cnt3x2560n512
+  joinFour 3 2560 128 64 64 64 64 cnt3x2560n128 cnt3x2688n128 cnt3x2816n128 cnt3x2944n128
 
 private lemma cnt3x3072n128 : total 3 3072 128 = 64 := by decide +kernel
 
 private lemma cnt3x3200n128 : total 3 3200 128 = 64 := by decide +kernel
 
-private lemma cnt3x3072n256 : total 3 3072 256 = 128 :=
-  joinCount 3 3072 128 128 3200 256 64 64 128 rfl rfl rfl cnt3x3072n128 cnt3x3200n128
-
 private lemma cnt3x3328n128 : total 3 3328 128 = 64 := by decide +kernel
 
 private lemma cnt3x3456n128 : total 3 3456 128 = 64 := by decide +kernel
 
-private lemma cnt3x3328n256 : total 3 3328 256 = 128 :=
-  joinCount 3 3328 128 128 3456 256 64 64 128 rfl rfl rfl cnt3x3328n128 cnt3x3456n128
-
 private lemma cnt3x3072n512 : total 3 3072 512 = 256 :=
-  joinCount 3 3072 256 256 3328 512 128 128 256 rfl rfl rfl cnt3x3072n256 cnt3x3328n256
+  joinFour 3 3072 128 64 64 64 64 cnt3x3072n128 cnt3x3200n128 cnt3x3328n128 cnt3x3456n128
 
 private lemma cnt3x3584n128 : total 3 3584 128 = 64 := by decide +kernel
 
 private lemma cnt3x3712n128 : total 3 3712 128 = 64 := by decide +kernel
 
-private lemma cnt3x3584n256 : total 3 3584 256 = 128 :=
-  joinCount 3 3584 128 128 3712 256 64 64 128 rfl rfl rfl cnt3x3584n128 cnt3x3712n128
-
 private lemma cnt3x3840n128 : total 3 3840 128 = 64 := by decide +kernel
 
 private lemma cnt3x3968n128 : total 3 3968 128 = 64 := by decide +kernel
 
-private lemma cnt3x3840n256 : total 3 3840 256 = 128 :=
-  joinCount 3 3840 128 128 3968 256 64 64 128 rfl rfl rfl cnt3x3840n128 cnt3x3968n128
-
 private lemma cnt3x3584n512 : total 3 3584 512 = 256 :=
-  joinCount 3 3584 256 256 3840 512 128 128 256 rfl rfl rfl cnt3x3584n256 cnt3x3840n256
-
-private lemma cnt3x3072n1024 : total 3 3072 1024 = 512 :=
-  joinCount 3 3072 512 512 3584 1024 256 256 512 rfl rfl rfl cnt3x3072n512 cnt3x3584n512
+  joinFour 3 3584 128 64 64 64 64 cnt3x3584n128 cnt3x3712n128 cnt3x3840n128 cnt3x3968n128
 
 private lemma cnt3x2048n2048 : total 3 2048 2048 = 1024 :=
-  joinCount 3 2048 1024 1024 3072 2048 512 512 1024 rfl rfl rfl cnt3x2048n1024 cnt3x3072n1024
+  joinFour 3 2048 512 256 256 256 256 cnt3x2048n512 cnt3x2560n512 cnt3x3072n512 cnt3x3584n512
 
 private lemma cnt3x0n4096 : total 3 0 4096 = 1920 :=
   joinCount 3 0 2048 2048 2048 4096 896 1024 1920 rfl rfl rfl cnt3x0n2048 cnt3x2048n2048
@@ -8293,1278 +8233,770 @@ private lemma cnt4x0n128 : total 4 0 128 = 0 := by decide +kernel
 
 private lemma cnt4x128n128 : total 4 128 128 = 0 := by decide +kernel
 
-private lemma cnt4x0n256 : total 4 0 256 = 0 :=
-  joinCount 4 0 128 128 128 256 0 0 0 rfl rfl rfl cnt4x0n128 cnt4x128n128
-
 private lemma cnt4x256n128 : total 4 256 128 = 0 := by decide +kernel
 
 private lemma cnt4x384n128 : total 4 384 128 = 0 := by decide +kernel
 
-private lemma cnt4x256n256 : total 4 256 256 = 0 :=
-  joinCount 4 256 128 128 384 256 0 0 0 rfl rfl rfl cnt4x256n128 cnt4x384n128
-
 private lemma cnt4x0n512 : total 4 0 512 = 0 :=
-  joinCount 4 0 256 256 256 512 0 0 0 rfl rfl rfl cnt4x0n256 cnt4x256n256
+  joinFour 4 0 128 0 0 0 0 cnt4x0n128 cnt4x128n128 cnt4x256n128 cnt4x384n128
 
 private lemma cnt4x512n128 : total 4 512 128 = 0 := by decide +kernel
 
 private lemma cnt4x640n128 : total 4 640 128 = 0 := by decide +kernel
 
-private lemma cnt4x512n256 : total 4 512 256 = 0 :=
-  joinCount 4 512 128 128 640 256 0 0 0 rfl rfl rfl cnt4x512n128 cnt4x640n128
-
 private lemma cnt4x768n128 : total 4 768 128 = 0 := by decide +kernel
 
 private lemma cnt4x896n128 : total 4 896 128 = 0 := by decide +kernel
 
-private lemma cnt4x768n256 : total 4 768 256 = 0 :=
-  joinCount 4 768 128 128 896 256 0 0 0 rfl rfl rfl cnt4x768n128 cnt4x896n128
-
 private lemma cnt4x512n512 : total 4 512 512 = 0 :=
-  joinCount 4 512 256 256 768 512 0 0 0 rfl rfl rfl cnt4x512n256 cnt4x768n256
-
-private lemma cnt4x0n1024 : total 4 0 1024 = 0 :=
-  joinCount 4 0 512 512 512 1024 0 0 0 rfl rfl rfl cnt4x0n512 cnt4x512n512
+  joinFour 4 512 128 0 0 0 0 cnt4x512n128 cnt4x640n128 cnt4x768n128 cnt4x896n128
 
 private lemma cnt4x1024n128 : total 4 1024 128 = 0 := by decide +kernel
 
 private lemma cnt4x1152n128 : total 4 1152 128 = 0 := by decide +kernel
 
-private lemma cnt4x1024n256 : total 4 1024 256 = 0 :=
-  joinCount 4 1024 128 128 1152 256 0 0 0 rfl rfl rfl cnt4x1024n128 cnt4x1152n128
-
 private lemma cnt4x1280n128 : total 4 1280 128 = 0 := by decide +kernel
 
 private lemma cnt4x1408n128 : total 4 1408 128 = 0 := by decide +kernel
 
-private lemma cnt4x1280n256 : total 4 1280 256 = 0 :=
-  joinCount 4 1280 128 128 1408 256 0 0 0 rfl rfl rfl cnt4x1280n128 cnt4x1408n128
-
 private lemma cnt4x1024n512 : total 4 1024 512 = 0 :=
-  joinCount 4 1024 256 256 1280 512 0 0 0 rfl rfl rfl cnt4x1024n256 cnt4x1280n256
+  joinFour 4 1024 128 0 0 0 0 cnt4x1024n128 cnt4x1152n128 cnt4x1280n128 cnt4x1408n128
 
 private lemma cnt4x1536n128 : total 4 1536 128 = 0 := by decide +kernel
 
 private lemma cnt4x1664n128 : total 4 1664 128 = 0 := by decide +kernel
 
-private lemma cnt4x1536n256 : total 4 1536 256 = 0 :=
-  joinCount 4 1536 128 128 1664 256 0 0 0 rfl rfl rfl cnt4x1536n128 cnt4x1664n128
-
 private lemma cnt4x1792n128 : total 4 1792 128 = 0 := by decide +kernel
 
 private lemma cnt4x1920n128 : total 4 1920 128 = 0 := by decide +kernel
 
-private lemma cnt4x1792n256 : total 4 1792 256 = 0 :=
-  joinCount 4 1792 128 128 1920 256 0 0 0 rfl rfl rfl cnt4x1792n128 cnt4x1920n128
-
 private lemma cnt4x1536n512 : total 4 1536 512 = 0 :=
-  joinCount 4 1536 256 256 1792 512 0 0 0 rfl rfl rfl cnt4x1536n256 cnt4x1792n256
-
-private lemma cnt4x1024n1024 : total 4 1024 1024 = 0 :=
-  joinCount 4 1024 512 512 1536 1024 0 0 0 rfl rfl rfl cnt4x1024n512 cnt4x1536n512
+  joinFour 4 1536 128 0 0 0 0 cnt4x1536n128 cnt4x1664n128 cnt4x1792n128 cnt4x1920n128
 
 private lemma cnt4x0n2048 : total 4 0 2048 = 0 :=
-  joinCount 4 0 1024 1024 1024 2048 0 0 0 rfl rfl rfl cnt4x0n1024 cnt4x1024n1024
+  joinFour 4 0 512 0 0 0 0 cnt4x0n512 cnt4x512n512 cnt4x1024n512 cnt4x1536n512
 
 private lemma cnt4x2048n128 : total 4 2048 128 = 0 := by decide +kernel
 
 private lemma cnt4x2176n128 : total 4 2176 128 = 0 := by decide +kernel
 
-private lemma cnt4x2048n256 : total 4 2048 256 = 0 :=
-  joinCount 4 2048 128 128 2176 256 0 0 0 rfl rfl rfl cnt4x2048n128 cnt4x2176n128
-
 private lemma cnt4x2304n128 : total 4 2304 128 = 0 := by decide +kernel
 
 private lemma cnt4x2432n128 : total 4 2432 128 = 0 := by decide +kernel
 
-private lemma cnt4x2304n256 : total 4 2304 256 = 0 :=
-  joinCount 4 2304 128 128 2432 256 0 0 0 rfl rfl rfl cnt4x2304n128 cnt4x2432n128
-
 private lemma cnt4x2048n512 : total 4 2048 512 = 0 :=
-  joinCount 4 2048 256 256 2304 512 0 0 0 rfl rfl rfl cnt4x2048n256 cnt4x2304n256
+  joinFour 4 2048 128 0 0 0 0 cnt4x2048n128 cnt4x2176n128 cnt4x2304n128 cnt4x2432n128
 
 private lemma cnt4x2560n128 : total 4 2560 128 = 0 := by decide +kernel
 
 private lemma cnt4x2688n128 : total 4 2688 128 = 0 := by decide +kernel
 
-private lemma cnt4x2560n256 : total 4 2560 256 = 0 :=
-  joinCount 4 2560 128 128 2688 256 0 0 0 rfl rfl rfl cnt4x2560n128 cnt4x2688n128
-
 private lemma cnt4x2816n128 : total 4 2816 128 = 0 := by decide +kernel
 
 private lemma cnt4x2944n128 : total 4 2944 128 = 0 := by decide +kernel
 
-private lemma cnt4x2816n256 : total 4 2816 256 = 0 :=
-  joinCount 4 2816 128 128 2944 256 0 0 0 rfl rfl rfl cnt4x2816n128 cnt4x2944n128
-
 private lemma cnt4x2560n512 : total 4 2560 512 = 0 :=
-  joinCount 4 2560 256 256 2816 512 0 0 0 rfl rfl rfl cnt4x2560n256 cnt4x2816n256
-
-private lemma cnt4x2048n1024 : total 4 2048 1024 = 0 :=
-  joinCount 4 2048 512 512 2560 1024 0 0 0 rfl rfl rfl cnt4x2048n512 cnt4x2560n512
+  joinFour 4 2560 128 0 0 0 0 cnt4x2560n128 cnt4x2688n128 cnt4x2816n128 cnt4x2944n128
 
 private lemma cnt4x3072n128 : total 4 3072 128 = 0 := by decide +kernel
 
 private lemma cnt4x3200n128 : total 4 3200 128 = 0 := by decide +kernel
 
-private lemma cnt4x3072n256 : total 4 3072 256 = 0 :=
-  joinCount 4 3072 128 128 3200 256 0 0 0 rfl rfl rfl cnt4x3072n128 cnt4x3200n128
-
 private lemma cnt4x3328n128 : total 4 3328 128 = 0 := by decide +kernel
 
 private lemma cnt4x3456n128 : total 4 3456 128 = 0 := by decide +kernel
 
-private lemma cnt4x3328n256 : total 4 3328 256 = 0 :=
-  joinCount 4 3328 128 128 3456 256 0 0 0 rfl rfl rfl cnt4x3328n128 cnt4x3456n128
-
 private lemma cnt4x3072n512 : total 4 3072 512 = 0 :=
-  joinCount 4 3072 256 256 3328 512 0 0 0 rfl rfl rfl cnt4x3072n256 cnt4x3328n256
+  joinFour 4 3072 128 0 0 0 0 cnt4x3072n128 cnt4x3200n128 cnt4x3328n128 cnt4x3456n128
 
 private lemma cnt4x3584n128 : total 4 3584 128 = 0 := by decide +kernel
 
 private lemma cnt4x3712n128 : total 4 3712 128 = 0 := by decide +kernel
 
-private lemma cnt4x3584n256 : total 4 3584 256 = 0 :=
-  joinCount 4 3584 128 128 3712 256 0 0 0 rfl rfl rfl cnt4x3584n128 cnt4x3712n128
-
 private lemma cnt4x3840n128 : total 4 3840 128 = 0 := by decide +kernel
 
 private lemma cnt4x3968n128 : total 4 3968 128 = 0 := by decide +kernel
 
-private lemma cnt4x3840n256 : total 4 3840 256 = 0 :=
-  joinCount 4 3840 128 128 3968 256 0 0 0 rfl rfl rfl cnt4x3840n128 cnt4x3968n128
-
 private lemma cnt4x3584n512 : total 4 3584 512 = 0 :=
-  joinCount 4 3584 256 256 3840 512 0 0 0 rfl rfl rfl cnt4x3584n256 cnt4x3840n256
-
-private lemma cnt4x3072n1024 : total 4 3072 1024 = 0 :=
-  joinCount 4 3072 512 512 3584 1024 0 0 0 rfl rfl rfl cnt4x3072n512 cnt4x3584n512
+  joinFour 4 3584 128 0 0 0 0 cnt4x3584n128 cnt4x3712n128 cnt4x3840n128 cnt4x3968n128
 
 private lemma cnt4x2048n2048 : total 4 2048 2048 = 0 :=
-  joinCount 4 2048 1024 1024 3072 2048 0 0 0 rfl rfl rfl cnt4x2048n1024 cnt4x3072n1024
-
-private lemma cnt4x0n4096 : total 4 0 4096 = 0 :=
-  joinCount 4 0 2048 2048 2048 4096 0 0 0 rfl rfl rfl cnt4x0n2048 cnt4x2048n2048
+  joinFour 4 2048 512 0 0 0 0 cnt4x2048n512 cnt4x2560n512 cnt4x3072n512 cnt4x3584n512
 
 private lemma cnt4x4096n128 : total 4 4096 128 = 0 := by decide +kernel
 
 private lemma cnt4x4224n128 : total 4 4224 128 = 0 := by decide +kernel
 
-private lemma cnt4x4096n256 : total 4 4096 256 = 0 :=
-  joinCount 4 4096 128 128 4224 256 0 0 0 rfl rfl rfl cnt4x4096n128 cnt4x4224n128
-
 private lemma cnt4x4352n128 : total 4 4352 128 = 0 := by decide +kernel
 
 private lemma cnt4x4480n128 : total 4 4480 128 = 0 := by decide +kernel
 
-private lemma cnt4x4352n256 : total 4 4352 256 = 0 :=
-  joinCount 4 4352 128 128 4480 256 0 0 0 rfl rfl rfl cnt4x4352n128 cnt4x4480n128
-
 private lemma cnt4x4096n512 : total 4 4096 512 = 0 :=
-  joinCount 4 4096 256 256 4352 512 0 0 0 rfl rfl rfl cnt4x4096n256 cnt4x4352n256
+  joinFour 4 4096 128 0 0 0 0 cnt4x4096n128 cnt4x4224n128 cnt4x4352n128 cnt4x4480n128
 
 private lemma cnt4x4608n128 : total 4 4608 128 = 0 := by decide +kernel
 
 private lemma cnt4x4736n128 : total 4 4736 128 = 0 := by decide +kernel
 
-private lemma cnt4x4608n256 : total 4 4608 256 = 0 :=
-  joinCount 4 4608 128 128 4736 256 0 0 0 rfl rfl rfl cnt4x4608n128 cnt4x4736n128
-
 private lemma cnt4x4864n128 : total 4 4864 128 = 0 := by decide +kernel
 
 private lemma cnt4x4992n128 : total 4 4992 128 = 0 := by decide +kernel
 
-private lemma cnt4x4864n256 : total 4 4864 256 = 0 :=
-  joinCount 4 4864 128 128 4992 256 0 0 0 rfl rfl rfl cnt4x4864n128 cnt4x4992n128
-
 private lemma cnt4x4608n512 : total 4 4608 512 = 0 :=
-  joinCount 4 4608 256 256 4864 512 0 0 0 rfl rfl rfl cnt4x4608n256 cnt4x4864n256
-
-private lemma cnt4x4096n1024 : total 4 4096 1024 = 0 :=
-  joinCount 4 4096 512 512 4608 1024 0 0 0 rfl rfl rfl cnt4x4096n512 cnt4x4608n512
+  joinFour 4 4608 128 0 0 0 0 cnt4x4608n128 cnt4x4736n128 cnt4x4864n128 cnt4x4992n128
 
 private lemma cnt4x5120n128 : total 4 5120 128 = 0 := by decide +kernel
 
 private lemma cnt4x5248n128 : total 4 5248 128 = 0 := by decide +kernel
 
-private lemma cnt4x5120n256 : total 4 5120 256 = 0 :=
-  joinCount 4 5120 128 128 5248 256 0 0 0 rfl rfl rfl cnt4x5120n128 cnt4x5248n128
-
 private lemma cnt4x5376n128 : total 4 5376 128 = 0 := by decide +kernel
 
 private lemma cnt4x5504n128 : total 4 5504 128 = 0 := by decide +kernel
 
-private lemma cnt4x5376n256 : total 4 5376 256 = 0 :=
-  joinCount 4 5376 128 128 5504 256 0 0 0 rfl rfl rfl cnt4x5376n128 cnt4x5504n128
-
 private lemma cnt4x5120n512 : total 4 5120 512 = 0 :=
-  joinCount 4 5120 256 256 5376 512 0 0 0 rfl rfl rfl cnt4x5120n256 cnt4x5376n256
+  joinFour 4 5120 128 0 0 0 0 cnt4x5120n128 cnt4x5248n128 cnt4x5376n128 cnt4x5504n128
 
 private lemma cnt4x5632n128 : total 4 5632 128 = 0 := by decide +kernel
 
 private lemma cnt4x5760n128 : total 4 5760 128 = 0 := by decide +kernel
 
-private lemma cnt4x5632n256 : total 4 5632 256 = 0 :=
-  joinCount 4 5632 128 128 5760 256 0 0 0 rfl rfl rfl cnt4x5632n128 cnt4x5760n128
-
 private lemma cnt4x5888n128 : total 4 5888 128 = 0 := by decide +kernel
 
 private lemma cnt4x6016n128 : total 4 6016 128 = 0 := by decide +kernel
 
-private lemma cnt4x5888n256 : total 4 5888 256 = 0 :=
-  joinCount 4 5888 128 128 6016 256 0 0 0 rfl rfl rfl cnt4x5888n128 cnt4x6016n128
-
 private lemma cnt4x5632n512 : total 4 5632 512 = 0 :=
-  joinCount 4 5632 256 256 5888 512 0 0 0 rfl rfl rfl cnt4x5632n256 cnt4x5888n256
-
-private lemma cnt4x5120n1024 : total 4 5120 1024 = 0 :=
-  joinCount 4 5120 512 512 5632 1024 0 0 0 rfl rfl rfl cnt4x5120n512 cnt4x5632n512
+  joinFour 4 5632 128 0 0 0 0 cnt4x5632n128 cnt4x5760n128 cnt4x5888n128 cnt4x6016n128
 
 private lemma cnt4x4096n2048 : total 4 4096 2048 = 0 :=
-  joinCount 4 4096 1024 1024 5120 2048 0 0 0 rfl rfl rfl cnt4x4096n1024 cnt4x5120n1024
+  joinFour 4 4096 512 0 0 0 0 cnt4x4096n512 cnt4x4608n512 cnt4x5120n512 cnt4x5632n512
 
 private lemma cnt4x6144n128 : total 4 6144 128 = 0 := by decide +kernel
 
 private lemma cnt4x6272n128 : total 4 6272 128 = 0 := by decide +kernel
 
-private lemma cnt4x6144n256 : total 4 6144 256 = 0 :=
-  joinCount 4 6144 128 128 6272 256 0 0 0 rfl rfl rfl cnt4x6144n128 cnt4x6272n128
-
 private lemma cnt4x6400n128 : total 4 6400 128 = 0 := by decide +kernel
 
 private lemma cnt4x6528n128 : total 4 6528 128 = 0 := by decide +kernel
 
-private lemma cnt4x6400n256 : total 4 6400 256 = 0 :=
-  joinCount 4 6400 128 128 6528 256 0 0 0 rfl rfl rfl cnt4x6400n128 cnt4x6528n128
-
 private lemma cnt4x6144n512 : total 4 6144 512 = 0 :=
-  joinCount 4 6144 256 256 6400 512 0 0 0 rfl rfl rfl cnt4x6144n256 cnt4x6400n256
+  joinFour 4 6144 128 0 0 0 0 cnt4x6144n128 cnt4x6272n128 cnt4x6400n128 cnt4x6528n128
 
 private lemma cnt4x6656n128 : total 4 6656 128 = 0 := by decide +kernel
 
 private lemma cnt4x6784n128 : total 4 6784 128 = 0 := by decide +kernel
 
-private lemma cnt4x6656n256 : total 4 6656 256 = 0 :=
-  joinCount 4 6656 128 128 6784 256 0 0 0 rfl rfl rfl cnt4x6656n128 cnt4x6784n128
-
 private lemma cnt4x6912n128 : total 4 6912 128 = 0 := by decide +kernel
 
 private lemma cnt4x7040n128 : total 4 7040 128 = 0 := by decide +kernel
 
-private lemma cnt4x6912n256 : total 4 6912 256 = 0 :=
-  joinCount 4 6912 128 128 7040 256 0 0 0 rfl rfl rfl cnt4x6912n128 cnt4x7040n128
-
 private lemma cnt4x6656n512 : total 4 6656 512 = 0 :=
-  joinCount 4 6656 256 256 6912 512 0 0 0 rfl rfl rfl cnt4x6656n256 cnt4x6912n256
-
-private lemma cnt4x6144n1024 : total 4 6144 1024 = 0 :=
-  joinCount 4 6144 512 512 6656 1024 0 0 0 rfl rfl rfl cnt4x6144n512 cnt4x6656n512
+  joinFour 4 6656 128 0 0 0 0 cnt4x6656n128 cnt4x6784n128 cnt4x6912n128 cnt4x7040n128
 
 private lemma cnt4x7168n128 : total 4 7168 128 = 0 := by decide +kernel
 
 private lemma cnt4x7296n128 : total 4 7296 128 = 0 := by decide +kernel
 
-private lemma cnt4x7168n256 : total 4 7168 256 = 0 :=
-  joinCount 4 7168 128 128 7296 256 0 0 0 rfl rfl rfl cnt4x7168n128 cnt4x7296n128
-
 private lemma cnt4x7424n128 : total 4 7424 128 = 0 := by decide +kernel
 
 private lemma cnt4x7552n128 : total 4 7552 128 = 0 := by decide +kernel
 
-private lemma cnt4x7424n256 : total 4 7424 256 = 0 :=
-  joinCount 4 7424 128 128 7552 256 0 0 0 rfl rfl rfl cnt4x7424n128 cnt4x7552n128
-
 private lemma cnt4x7168n512 : total 4 7168 512 = 0 :=
-  joinCount 4 7168 256 256 7424 512 0 0 0 rfl rfl rfl cnt4x7168n256 cnt4x7424n256
+  joinFour 4 7168 128 0 0 0 0 cnt4x7168n128 cnt4x7296n128 cnt4x7424n128 cnt4x7552n128
 
 private lemma cnt4x7680n128 : total 4 7680 128 = 0 := by decide +kernel
 
 private lemma cnt4x7808n128 : total 4 7808 128 = 0 := by decide +kernel
 
-private lemma cnt4x7680n256 : total 4 7680 256 = 0 :=
-  joinCount 4 7680 128 128 7808 256 0 0 0 rfl rfl rfl cnt4x7680n128 cnt4x7808n128
-
 private lemma cnt4x7936n128 : total 4 7936 128 = 0 := by decide +kernel
 
 private lemma cnt4x8064n128 : total 4 8064 128 = 0 := by decide +kernel
 
-private lemma cnt4x7936n256 : total 4 7936 256 = 0 :=
-  joinCount 4 7936 128 128 8064 256 0 0 0 rfl rfl rfl cnt4x7936n128 cnt4x8064n128
-
 private lemma cnt4x7680n512 : total 4 7680 512 = 0 :=
-  joinCount 4 7680 256 256 7936 512 0 0 0 rfl rfl rfl cnt4x7680n256 cnt4x7936n256
-
-private lemma cnt4x7168n1024 : total 4 7168 1024 = 0 :=
-  joinCount 4 7168 512 512 7680 1024 0 0 0 rfl rfl rfl cnt4x7168n512 cnt4x7680n512
+  joinFour 4 7680 128 0 0 0 0 cnt4x7680n128 cnt4x7808n128 cnt4x7936n128 cnt4x8064n128
 
 private lemma cnt4x6144n2048 : total 4 6144 2048 = 0 :=
-  joinCount 4 6144 1024 1024 7168 2048 0 0 0 rfl rfl rfl cnt4x6144n1024 cnt4x7168n1024
-
-private lemma cnt4x4096n4096 : total 4 4096 4096 = 0 :=
-  joinCount 4 4096 2048 2048 6144 4096 0 0 0 rfl rfl rfl cnt4x4096n2048 cnt4x6144n2048
+  joinFour 4 6144 512 0 0 0 0 cnt4x6144n512 cnt4x6656n512 cnt4x7168n512 cnt4x7680n512
 
 private lemma cnt4x0n8192 : total 4 0 8192 = 0 :=
-  joinCount 4 0 4096 4096 4096 8192 0 0 0 rfl rfl rfl cnt4x0n4096 cnt4x4096n4096
+  joinFour 4 0 2048 0 0 0 0 cnt4x0n2048 cnt4x2048n2048 cnt4x4096n2048 cnt4x6144n2048
 
 private lemma cnt4x8192n128 : total 4 8192 128 = 0 := by decide +kernel
 
 private lemma cnt4x8320n128 : total 4 8320 128 = 0 := by decide +kernel
 
-private lemma cnt4x8192n256 : total 4 8192 256 = 0 :=
-  joinCount 4 8192 128 128 8320 256 0 0 0 rfl rfl rfl cnt4x8192n128 cnt4x8320n128
-
 private lemma cnt4x8448n128 : total 4 8448 128 = 0 := by decide +kernel
 
 private lemma cnt4x8576n128 : total 4 8576 128 = 0 := by decide +kernel
 
-private lemma cnt4x8448n256 : total 4 8448 256 = 0 :=
-  joinCount 4 8448 128 128 8576 256 0 0 0 rfl rfl rfl cnt4x8448n128 cnt4x8576n128
-
 private lemma cnt4x8192n512 : total 4 8192 512 = 0 :=
-  joinCount 4 8192 256 256 8448 512 0 0 0 rfl rfl rfl cnt4x8192n256 cnt4x8448n256
+  joinFour 4 8192 128 0 0 0 0 cnt4x8192n128 cnt4x8320n128 cnt4x8448n128 cnt4x8576n128
 
 private lemma cnt4x8704n128 : total 4 8704 128 = 0 := by decide +kernel
 
 private lemma cnt4x8832n128 : total 4 8832 128 = 0 := by decide +kernel
 
-private lemma cnt4x8704n256 : total 4 8704 256 = 0 :=
-  joinCount 4 8704 128 128 8832 256 0 0 0 rfl rfl rfl cnt4x8704n128 cnt4x8832n128
-
 private lemma cnt4x8960n128 : total 4 8960 128 = 0 := by decide +kernel
 
 private lemma cnt4x9088n128 : total 4 9088 128 = 0 := by decide +kernel
 
-private lemma cnt4x8960n256 : total 4 8960 256 = 0 :=
-  joinCount 4 8960 128 128 9088 256 0 0 0 rfl rfl rfl cnt4x8960n128 cnt4x9088n128
-
 private lemma cnt4x8704n512 : total 4 8704 512 = 0 :=
-  joinCount 4 8704 256 256 8960 512 0 0 0 rfl rfl rfl cnt4x8704n256 cnt4x8960n256
-
-private lemma cnt4x8192n1024 : total 4 8192 1024 = 0 :=
-  joinCount 4 8192 512 512 8704 1024 0 0 0 rfl rfl rfl cnt4x8192n512 cnt4x8704n512
+  joinFour 4 8704 128 0 0 0 0 cnt4x8704n128 cnt4x8832n128 cnt4x8960n128 cnt4x9088n128
 
 private lemma cnt4x9216n128 : total 4 9216 128 = 0 := by decide +kernel
 
 private lemma cnt4x9344n128 : total 4 9344 128 = 0 := by decide +kernel
 
-private lemma cnt4x9216n256 : total 4 9216 256 = 0 :=
-  joinCount 4 9216 128 128 9344 256 0 0 0 rfl rfl rfl cnt4x9216n128 cnt4x9344n128
-
 private lemma cnt4x9472n128 : total 4 9472 128 = 0 := by decide +kernel
 
 private lemma cnt4x9600n128 : total 4 9600 128 = 0 := by decide +kernel
 
-private lemma cnt4x9472n256 : total 4 9472 256 = 0 :=
-  joinCount 4 9472 128 128 9600 256 0 0 0 rfl rfl rfl cnt4x9472n128 cnt4x9600n128
-
 private lemma cnt4x9216n512 : total 4 9216 512 = 0 :=
-  joinCount 4 9216 256 256 9472 512 0 0 0 rfl rfl rfl cnt4x9216n256 cnt4x9472n256
+  joinFour 4 9216 128 0 0 0 0 cnt4x9216n128 cnt4x9344n128 cnt4x9472n128 cnt4x9600n128
 
 private lemma cnt4x9728n128 : total 4 9728 128 = 0 := by decide +kernel
 
 private lemma cnt4x9856n128 : total 4 9856 128 = 0 := by decide +kernel
 
-private lemma cnt4x9728n256 : total 4 9728 256 = 0 :=
-  joinCount 4 9728 128 128 9856 256 0 0 0 rfl rfl rfl cnt4x9728n128 cnt4x9856n128
-
 private lemma cnt4x9984n128 : total 4 9984 128 = 0 := by decide +kernel
 
 private lemma cnt4x10112n128 : total 4 10112 128 = 0 := by decide +kernel
 
-private lemma cnt4x9984n256 : total 4 9984 256 = 0 :=
-  joinCount 4 9984 128 128 10112 256 0 0 0 rfl rfl rfl cnt4x9984n128 cnt4x10112n128
-
 private lemma cnt4x9728n512 : total 4 9728 512 = 0 :=
-  joinCount 4 9728 256 256 9984 512 0 0 0 rfl rfl rfl cnt4x9728n256 cnt4x9984n256
-
-private lemma cnt4x9216n1024 : total 4 9216 1024 = 0 :=
-  joinCount 4 9216 512 512 9728 1024 0 0 0 rfl rfl rfl cnt4x9216n512 cnt4x9728n512
+  joinFour 4 9728 128 0 0 0 0 cnt4x9728n128 cnt4x9856n128 cnt4x9984n128 cnt4x10112n128
 
 private lemma cnt4x8192n2048 : total 4 8192 2048 = 0 :=
-  joinCount 4 8192 1024 1024 9216 2048 0 0 0 rfl rfl rfl cnt4x8192n1024 cnt4x9216n1024
+  joinFour 4 8192 512 0 0 0 0 cnt4x8192n512 cnt4x8704n512 cnt4x9216n512 cnt4x9728n512
 
 private lemma cnt4x10240n128 : total 4 10240 128 = 0 := by decide +kernel
 
 private lemma cnt4x10368n128 : total 4 10368 128 = 0 := by decide +kernel
 
-private lemma cnt4x10240n256 : total 4 10240 256 = 0 :=
-  joinCount 4 10240 128 128 10368 256 0 0 0 rfl rfl rfl cnt4x10240n128 cnt4x10368n128
-
 private lemma cnt4x10496n128 : total 4 10496 128 = 0 := by decide +kernel
 
 private lemma cnt4x10624n128 : total 4 10624 128 = 0 := by decide +kernel
 
-private lemma cnt4x10496n256 : total 4 10496 256 = 0 :=
-  joinCount 4 10496 128 128 10624 256 0 0 0 rfl rfl rfl cnt4x10496n128 cnt4x10624n128
-
 private lemma cnt4x10240n512 : total 4 10240 512 = 0 :=
-  joinCount 4 10240 256 256 10496 512 0 0 0 rfl rfl rfl cnt4x10240n256 cnt4x10496n256
+  joinFour 4 10240 128 0 0 0 0 cnt4x10240n128 cnt4x10368n128 cnt4x10496n128 cnt4x10624n128
 
 private lemma cnt4x10752n128 : total 4 10752 128 = 0 := by decide +kernel
 
 private lemma cnt4x10880n128 : total 4 10880 128 = 0 := by decide +kernel
 
-private lemma cnt4x10752n256 : total 4 10752 256 = 0 :=
-  joinCount 4 10752 128 128 10880 256 0 0 0 rfl rfl rfl cnt4x10752n128 cnt4x10880n128
-
 private lemma cnt4x11008n128 : total 4 11008 128 = 0 := by decide +kernel
 
 private lemma cnt4x11136n128 : total 4 11136 128 = 0 := by decide +kernel
 
-private lemma cnt4x11008n256 : total 4 11008 256 = 0 :=
-  joinCount 4 11008 128 128 11136 256 0 0 0 rfl rfl rfl cnt4x11008n128 cnt4x11136n128
-
 private lemma cnt4x10752n512 : total 4 10752 512 = 0 :=
-  joinCount 4 10752 256 256 11008 512 0 0 0 rfl rfl rfl cnt4x10752n256 cnt4x11008n256
-
-private lemma cnt4x10240n1024 : total 4 10240 1024 = 0 :=
-  joinCount 4 10240 512 512 10752 1024 0 0 0 rfl rfl rfl cnt4x10240n512 cnt4x10752n512
+  joinFour 4 10752 128 0 0 0 0 cnt4x10752n128 cnt4x10880n128 cnt4x11008n128 cnt4x11136n128
 
 private lemma cnt4x11264n128 : total 4 11264 128 = 0 := by decide +kernel
 
 private lemma cnt4x11392n128 : total 4 11392 128 = 0 := by decide +kernel
 
-private lemma cnt4x11264n256 : total 4 11264 256 = 0 :=
-  joinCount 4 11264 128 128 11392 256 0 0 0 rfl rfl rfl cnt4x11264n128 cnt4x11392n128
-
 private lemma cnt4x11520n128 : total 4 11520 128 = 0 := by decide +kernel
 
 private lemma cnt4x11648n128 : total 4 11648 128 = 0 := by decide +kernel
 
-private lemma cnt4x11520n256 : total 4 11520 256 = 0 :=
-  joinCount 4 11520 128 128 11648 256 0 0 0 rfl rfl rfl cnt4x11520n128 cnt4x11648n128
-
 private lemma cnt4x11264n512 : total 4 11264 512 = 0 :=
-  joinCount 4 11264 256 256 11520 512 0 0 0 rfl rfl rfl cnt4x11264n256 cnt4x11520n256
+  joinFour 4 11264 128 0 0 0 0 cnt4x11264n128 cnt4x11392n128 cnt4x11520n128 cnt4x11648n128
 
 private lemma cnt4x11776n128 : total 4 11776 128 = 0 := by decide +kernel
 
 private lemma cnt4x11904n128 : total 4 11904 128 = 0 := by decide +kernel
 
-private lemma cnt4x11776n256 : total 4 11776 256 = 0 :=
-  joinCount 4 11776 128 128 11904 256 0 0 0 rfl rfl rfl cnt4x11776n128 cnt4x11904n128
-
 private lemma cnt4x12032n128 : total 4 12032 128 = 0 := by decide +kernel
 
 private lemma cnt4x12160n128 : total 4 12160 128 = 0 := by decide +kernel
 
-private lemma cnt4x12032n256 : total 4 12032 256 = 0 :=
-  joinCount 4 12032 128 128 12160 256 0 0 0 rfl rfl rfl cnt4x12032n128 cnt4x12160n128
-
 private lemma cnt4x11776n512 : total 4 11776 512 = 0 :=
-  joinCount 4 11776 256 256 12032 512 0 0 0 rfl rfl rfl cnt4x11776n256 cnt4x12032n256
-
-private lemma cnt4x11264n1024 : total 4 11264 1024 = 0 :=
-  joinCount 4 11264 512 512 11776 1024 0 0 0 rfl rfl rfl cnt4x11264n512 cnt4x11776n512
+  joinFour 4 11776 128 0 0 0 0 cnt4x11776n128 cnt4x11904n128 cnt4x12032n128 cnt4x12160n128
 
 private lemma cnt4x10240n2048 : total 4 10240 2048 = 0 :=
-  joinCount 4 10240 1024 1024 11264 2048 0 0 0 rfl rfl rfl cnt4x10240n1024 cnt4x11264n1024
-
-private lemma cnt4x8192n4096 : total 4 8192 4096 = 0 :=
-  joinCount 4 8192 2048 2048 10240 4096 0 0 0 rfl rfl rfl cnt4x8192n2048 cnt4x10240n2048
+  joinFour 4 10240 512 0 0 0 0 cnt4x10240n512 cnt4x10752n512 cnt4x11264n512 cnt4x11776n512
 
 private lemma cnt4x12288n128 : total 4 12288 128 = 0 := by decide +kernel
 
 private lemma cnt4x12416n128 : total 4 12416 128 = 0 := by decide +kernel
 
-private lemma cnt4x12288n256 : total 4 12288 256 = 0 :=
-  joinCount 4 12288 128 128 12416 256 0 0 0 rfl rfl rfl cnt4x12288n128 cnt4x12416n128
-
 private lemma cnt4x12544n128 : total 4 12544 128 = 0 := by decide +kernel
 
 private lemma cnt4x12672n128 : total 4 12672 128 = 0 := by decide +kernel
 
-private lemma cnt4x12544n256 : total 4 12544 256 = 0 :=
-  joinCount 4 12544 128 128 12672 256 0 0 0 rfl rfl rfl cnt4x12544n128 cnt4x12672n128
-
 private lemma cnt4x12288n512 : total 4 12288 512 = 0 :=
-  joinCount 4 12288 256 256 12544 512 0 0 0 rfl rfl rfl cnt4x12288n256 cnt4x12544n256
+  joinFour 4 12288 128 0 0 0 0 cnt4x12288n128 cnt4x12416n128 cnt4x12544n128 cnt4x12672n128
 
 private lemma cnt4x12800n128 : total 4 12800 128 = 0 := by decide +kernel
 
 private lemma cnt4x12928n128 : total 4 12928 128 = 0 := by decide +kernel
 
-private lemma cnt4x12800n256 : total 4 12800 256 = 0 :=
-  joinCount 4 12800 128 128 12928 256 0 0 0 rfl rfl rfl cnt4x12800n128 cnt4x12928n128
-
 private lemma cnt4x13056n128 : total 4 13056 128 = 0 := by decide +kernel
 
 private lemma cnt4x13184n128 : total 4 13184 128 = 0 := by decide +kernel
 
-private lemma cnt4x13056n256 : total 4 13056 256 = 0 :=
-  joinCount 4 13056 128 128 13184 256 0 0 0 rfl rfl rfl cnt4x13056n128 cnt4x13184n128
-
 private lemma cnt4x12800n512 : total 4 12800 512 = 0 :=
-  joinCount 4 12800 256 256 13056 512 0 0 0 rfl rfl rfl cnt4x12800n256 cnt4x13056n256
-
-private lemma cnt4x12288n1024 : total 4 12288 1024 = 0 :=
-  joinCount 4 12288 512 512 12800 1024 0 0 0 rfl rfl rfl cnt4x12288n512 cnt4x12800n512
+  joinFour 4 12800 128 0 0 0 0 cnt4x12800n128 cnt4x12928n128 cnt4x13056n128 cnt4x13184n128
 
 private lemma cnt4x13312n128 : total 4 13312 128 = 0 := by decide +kernel
 
 private lemma cnt4x13440n128 : total 4 13440 128 = 0 := by decide +kernel
 
-private lemma cnt4x13312n256 : total 4 13312 256 = 0 :=
-  joinCount 4 13312 128 128 13440 256 0 0 0 rfl rfl rfl cnt4x13312n128 cnt4x13440n128
-
 private lemma cnt4x13568n128 : total 4 13568 128 = 0 := by decide +kernel
 
 private lemma cnt4x13696n128 : total 4 13696 128 = 0 := by decide +kernel
 
-private lemma cnt4x13568n256 : total 4 13568 256 = 0 :=
-  joinCount 4 13568 128 128 13696 256 0 0 0 rfl rfl rfl cnt4x13568n128 cnt4x13696n128
-
 private lemma cnt4x13312n512 : total 4 13312 512 = 0 :=
-  joinCount 4 13312 256 256 13568 512 0 0 0 rfl rfl rfl cnt4x13312n256 cnt4x13568n256
+  joinFour 4 13312 128 0 0 0 0 cnt4x13312n128 cnt4x13440n128 cnt4x13568n128 cnt4x13696n128
 
 private lemma cnt4x13824n128 : total 4 13824 128 = 0 := by decide +kernel
 
 private lemma cnt4x13952n128 : total 4 13952 128 = 0 := by decide +kernel
 
-private lemma cnt4x13824n256 : total 4 13824 256 = 0 :=
-  joinCount 4 13824 128 128 13952 256 0 0 0 rfl rfl rfl cnt4x13824n128 cnt4x13952n128
-
 private lemma cnt4x14080n128 : total 4 14080 128 = 0 := by decide +kernel
 
 private lemma cnt4x14208n128 : total 4 14208 128 = 0 := by decide +kernel
 
-private lemma cnt4x14080n256 : total 4 14080 256 = 0 :=
-  joinCount 4 14080 128 128 14208 256 0 0 0 rfl rfl rfl cnt4x14080n128 cnt4x14208n128
-
 private lemma cnt4x13824n512 : total 4 13824 512 = 0 :=
-  joinCount 4 13824 256 256 14080 512 0 0 0 rfl rfl rfl cnt4x13824n256 cnt4x14080n256
-
-private lemma cnt4x13312n1024 : total 4 13312 1024 = 0 :=
-  joinCount 4 13312 512 512 13824 1024 0 0 0 rfl rfl rfl cnt4x13312n512 cnt4x13824n512
+  joinFour 4 13824 128 0 0 0 0 cnt4x13824n128 cnt4x13952n128 cnt4x14080n128 cnt4x14208n128
 
 private lemma cnt4x12288n2048 : total 4 12288 2048 = 0 :=
-  joinCount 4 12288 1024 1024 13312 2048 0 0 0 rfl rfl rfl cnt4x12288n1024 cnt4x13312n1024
+  joinFour 4 12288 512 0 0 0 0 cnt4x12288n512 cnt4x12800n512 cnt4x13312n512 cnt4x13824n512
 
 private lemma cnt4x14336n128 : total 4 14336 128 = 0 := by decide +kernel
 
 private lemma cnt4x14464n128 : total 4 14464 128 = 0 := by decide +kernel
 
-private lemma cnt4x14336n256 : total 4 14336 256 = 0 :=
-  joinCount 4 14336 128 128 14464 256 0 0 0 rfl rfl rfl cnt4x14336n128 cnt4x14464n128
-
 private lemma cnt4x14592n128 : total 4 14592 128 = 0 := by decide +kernel
 
 private lemma cnt4x14720n128 : total 4 14720 128 = 0 := by decide +kernel
 
-private lemma cnt4x14592n256 : total 4 14592 256 = 0 :=
-  joinCount 4 14592 128 128 14720 256 0 0 0 rfl rfl rfl cnt4x14592n128 cnt4x14720n128
-
 private lemma cnt4x14336n512 : total 4 14336 512 = 0 :=
-  joinCount 4 14336 256 256 14592 512 0 0 0 rfl rfl rfl cnt4x14336n256 cnt4x14592n256
+  joinFour 4 14336 128 0 0 0 0 cnt4x14336n128 cnt4x14464n128 cnt4x14592n128 cnt4x14720n128
 
 private lemma cnt4x14848n128 : total 4 14848 128 = 0 := by decide +kernel
 
 private lemma cnt4x14976n128 : total 4 14976 128 = 0 := by decide +kernel
 
-private lemma cnt4x14848n256 : total 4 14848 256 = 0 :=
-  joinCount 4 14848 128 128 14976 256 0 0 0 rfl rfl rfl cnt4x14848n128 cnt4x14976n128
-
 private lemma cnt4x15104n128 : total 4 15104 128 = 0 := by decide +kernel
 
 private lemma cnt4x15232n128 : total 4 15232 128 = 0 := by decide +kernel
 
-private lemma cnt4x15104n256 : total 4 15104 256 = 0 :=
-  joinCount 4 15104 128 128 15232 256 0 0 0 rfl rfl rfl cnt4x15104n128 cnt4x15232n128
-
 private lemma cnt4x14848n512 : total 4 14848 512 = 0 :=
-  joinCount 4 14848 256 256 15104 512 0 0 0 rfl rfl rfl cnt4x14848n256 cnt4x15104n256
-
-private lemma cnt4x14336n1024 : total 4 14336 1024 = 0 :=
-  joinCount 4 14336 512 512 14848 1024 0 0 0 rfl rfl rfl cnt4x14336n512 cnt4x14848n512
+  joinFour 4 14848 128 0 0 0 0 cnt4x14848n128 cnt4x14976n128 cnt4x15104n128 cnt4x15232n128
 
 private lemma cnt4x15360n128 : total 4 15360 128 = 0 := by decide +kernel
 
 private lemma cnt4x15488n128 : total 4 15488 128 = 0 := by decide +kernel
 
-private lemma cnt4x15360n256 : total 4 15360 256 = 0 :=
-  joinCount 4 15360 128 128 15488 256 0 0 0 rfl rfl rfl cnt4x15360n128 cnt4x15488n128
-
 private lemma cnt4x15616n128 : total 4 15616 128 = 0 := by decide +kernel
 
 private lemma cnt4x15744n128 : total 4 15744 128 = 0 := by decide +kernel
 
-private lemma cnt4x15616n256 : total 4 15616 256 = 0 :=
-  joinCount 4 15616 128 128 15744 256 0 0 0 rfl rfl rfl cnt4x15616n128 cnt4x15744n128
-
 private lemma cnt4x15360n512 : total 4 15360 512 = 0 :=
-  joinCount 4 15360 256 256 15616 512 0 0 0 rfl rfl rfl cnt4x15360n256 cnt4x15616n256
+  joinFour 4 15360 128 0 0 0 0 cnt4x15360n128 cnt4x15488n128 cnt4x15616n128 cnt4x15744n128
 
 private lemma cnt4x15872n128 : total 4 15872 128 = 0 := by decide +kernel
 
 private lemma cnt4x16000n128 : total 4 16000 128 = 0 := by decide +kernel
 
-private lemma cnt4x15872n256 : total 4 15872 256 = 0 :=
-  joinCount 4 15872 128 128 16000 256 0 0 0 rfl rfl rfl cnt4x15872n128 cnt4x16000n128
-
 private lemma cnt4x16128n128 : total 4 16128 128 = 0 := by decide +kernel
 
 private lemma cnt4x16256n128 : total 4 16256 128 = 0 := by decide +kernel
 
-private lemma cnt4x16128n256 : total 4 16128 256 = 0 :=
-  joinCount 4 16128 128 128 16256 256 0 0 0 rfl rfl rfl cnt4x16128n128 cnt4x16256n128
-
 private lemma cnt4x15872n512 : total 4 15872 512 = 0 :=
-  joinCount 4 15872 256 256 16128 512 0 0 0 rfl rfl rfl cnt4x15872n256 cnt4x16128n256
-
-private lemma cnt4x15360n1024 : total 4 15360 1024 = 0 :=
-  joinCount 4 15360 512 512 15872 1024 0 0 0 rfl rfl rfl cnt4x15360n512 cnt4x15872n512
+  joinFour 4 15872 128 0 0 0 0 cnt4x15872n128 cnt4x16000n128 cnt4x16128n128 cnt4x16256n128
 
 private lemma cnt4x14336n2048 : total 4 14336 2048 = 0 :=
-  joinCount 4 14336 1024 1024 15360 2048 0 0 0 rfl rfl rfl cnt4x14336n1024 cnt4x15360n1024
-
-private lemma cnt4x12288n4096 : total 4 12288 4096 = 0 :=
-  joinCount 4 12288 2048 2048 14336 4096 0 0 0 rfl rfl rfl cnt4x12288n2048 cnt4x14336n2048
+  joinFour 4 14336 512 0 0 0 0 cnt4x14336n512 cnt4x14848n512 cnt4x15360n512 cnt4x15872n512
 
 private lemma cnt4x8192n8192 : total 4 8192 8192 = 0 :=
-  joinCount 4 8192 4096 4096 12288 8192 0 0 0 rfl rfl rfl cnt4x8192n4096 cnt4x12288n4096
-
-private lemma cnt4x0n16384 : total 4 0 16384 = 0 :=
-  joinCount 4 0 8192 8192 8192 16384 0 0 0 rfl rfl rfl cnt4x0n8192 cnt4x8192n8192
+  joinFour 4 8192 2048 0 0 0 0 cnt4x8192n2048 cnt4x10240n2048 cnt4x12288n2048 cnt4x14336n2048
 
 private lemma cnt4x16384n128 : total 4 16384 128 = 62 := by decide +kernel
 
 private lemma cnt4x16512n128 : total 4 16512 128 = 64 := by decide +kernel
 
-private lemma cnt4x16384n256 : total 4 16384 256 = 126 :=
-  joinCount 4 16384 128 128 16512 256 62 64 126 rfl rfl rfl cnt4x16384n128 cnt4x16512n128
-
 private lemma cnt4x16640n128 : total 4 16640 128 = 64 := by decide +kernel
 
 private lemma cnt4x16768n128 : total 4 16768 128 = 64 := by decide +kernel
 
-private lemma cnt4x16640n256 : total 4 16640 256 = 128 :=
-  joinCount 4 16640 128 128 16768 256 64 64 128 rfl rfl rfl cnt4x16640n128 cnt4x16768n128
-
 private lemma cnt4x16384n512 : total 4 16384 512 = 254 :=
-  joinCount 4 16384 256 256 16640 512 126 128 254 rfl rfl rfl cnt4x16384n256 cnt4x16640n256
+  joinFour 4 16384 128 62 64 64 64 cnt4x16384n128 cnt4x16512n128 cnt4x16640n128 cnt4x16768n128
 
 private lemma cnt4x16896n128 : total 4 16896 128 = 64 := by decide +kernel
 
 private lemma cnt4x17024n128 : total 4 17024 128 = 64 := by decide +kernel
 
-private lemma cnt4x16896n256 : total 4 16896 256 = 128 :=
-  joinCount 4 16896 128 128 17024 256 64 64 128 rfl rfl rfl cnt4x16896n128 cnt4x17024n128
-
 private lemma cnt4x17152n128 : total 4 17152 128 = 64 := by decide +kernel
 
 private lemma cnt4x17280n128 : total 4 17280 128 = 64 := by decide +kernel
 
-private lemma cnt4x17152n256 : total 4 17152 256 = 128 :=
-  joinCount 4 17152 128 128 17280 256 64 64 128 rfl rfl rfl cnt4x17152n128 cnt4x17280n128
-
 private lemma cnt4x16896n512 : total 4 16896 512 = 256 :=
-  joinCount 4 16896 256 256 17152 512 128 128 256 rfl rfl rfl cnt4x16896n256 cnt4x17152n256
-
-private lemma cnt4x16384n1024 : total 4 16384 1024 = 510 :=
-  joinCount 4 16384 512 512 16896 1024 254 256 510 rfl rfl rfl cnt4x16384n512 cnt4x16896n512
+  joinFour 4 16896 128 64 64 64 64 cnt4x16896n128 cnt4x17024n128 cnt4x17152n128 cnt4x17280n128
 
 private lemma cnt4x17408n128 : total 4 17408 128 = 64 := by decide +kernel
 
 private lemma cnt4x17536n128 : total 4 17536 128 = 64 := by decide +kernel
 
-private lemma cnt4x17408n256 : total 4 17408 256 = 128 :=
-  joinCount 4 17408 128 128 17536 256 64 64 128 rfl rfl rfl cnt4x17408n128 cnt4x17536n128
-
 private lemma cnt4x17664n128 : total 4 17664 128 = 64 := by decide +kernel
 
 private lemma cnt4x17792n128 : total 4 17792 128 = 64 := by decide +kernel
 
-private lemma cnt4x17664n256 : total 4 17664 256 = 128 :=
-  joinCount 4 17664 128 128 17792 256 64 64 128 rfl rfl rfl cnt4x17664n128 cnt4x17792n128
-
 private lemma cnt4x17408n512 : total 4 17408 512 = 256 :=
-  joinCount 4 17408 256 256 17664 512 128 128 256 rfl rfl rfl cnt4x17408n256 cnt4x17664n256
+  joinFour 4 17408 128 64 64 64 64 cnt4x17408n128 cnt4x17536n128 cnt4x17664n128 cnt4x17792n128
 
 private lemma cnt4x17920n128 : total 4 17920 128 = 64 := by decide +kernel
 
 private lemma cnt4x18048n128 : total 4 18048 128 = 64 := by decide +kernel
 
-private lemma cnt4x17920n256 : total 4 17920 256 = 128 :=
-  joinCount 4 17920 128 128 18048 256 64 64 128 rfl rfl rfl cnt4x17920n128 cnt4x18048n128
-
 private lemma cnt4x18176n128 : total 4 18176 128 = 64 := by decide +kernel
 
 private lemma cnt4x18304n128 : total 4 18304 128 = 64 := by decide +kernel
 
-private lemma cnt4x18176n256 : total 4 18176 256 = 128 :=
-  joinCount 4 18176 128 128 18304 256 64 64 128 rfl rfl rfl cnt4x18176n128 cnt4x18304n128
-
 private lemma cnt4x17920n512 : total 4 17920 512 = 256 :=
-  joinCount 4 17920 256 256 18176 512 128 128 256 rfl rfl rfl cnt4x17920n256 cnt4x18176n256
-
-private lemma cnt4x17408n1024 : total 4 17408 1024 = 512 :=
-  joinCount 4 17408 512 512 17920 1024 256 256 512 rfl rfl rfl cnt4x17408n512 cnt4x17920n512
+  joinFour 4 17920 128 64 64 64 64 cnt4x17920n128 cnt4x18048n128 cnt4x18176n128 cnt4x18304n128
 
 private lemma cnt4x16384n2048 : total 4 16384 2048 = 1022 :=
-  joinCount 4 16384 1024 1024 17408 2048 510 512 1022 rfl rfl rfl cnt4x16384n1024 cnt4x17408n1024
+  joinFour 4 16384 512 254 256 256 256 cnt4x16384n512 cnt4x16896n512 cnt4x17408n512 cnt4x17920n512
 
 private lemma cnt4x18432n128 : total 4 18432 128 = 64 := by decide +kernel
 
 private lemma cnt4x18560n128 : total 4 18560 128 = 64 := by decide +kernel
 
-private lemma cnt4x18432n256 : total 4 18432 256 = 128 :=
-  joinCount 4 18432 128 128 18560 256 64 64 128 rfl rfl rfl cnt4x18432n128 cnt4x18560n128
-
 private lemma cnt4x18688n128 : total 4 18688 128 = 64 := by decide +kernel
 
 private lemma cnt4x18816n128 : total 4 18816 128 = 64 := by decide +kernel
 
-private lemma cnt4x18688n256 : total 4 18688 256 = 128 :=
-  joinCount 4 18688 128 128 18816 256 64 64 128 rfl rfl rfl cnt4x18688n128 cnt4x18816n128
-
 private lemma cnt4x18432n512 : total 4 18432 512 = 256 :=
-  joinCount 4 18432 256 256 18688 512 128 128 256 rfl rfl rfl cnt4x18432n256 cnt4x18688n256
+  joinFour 4 18432 128 64 64 64 64 cnt4x18432n128 cnt4x18560n128 cnt4x18688n128 cnt4x18816n128
 
 private lemma cnt4x18944n128 : total 4 18944 128 = 64 := by decide +kernel
 
 private lemma cnt4x19072n128 : total 4 19072 128 = 64 := by decide +kernel
 
-private lemma cnt4x18944n256 : total 4 18944 256 = 128 :=
-  joinCount 4 18944 128 128 19072 256 64 64 128 rfl rfl rfl cnt4x18944n128 cnt4x19072n128
-
 private lemma cnt4x19200n128 : total 4 19200 128 = 64 := by decide +kernel
 
 private lemma cnt4x19328n128 : total 4 19328 128 = 64 := by decide +kernel
 
-private lemma cnt4x19200n256 : total 4 19200 256 = 128 :=
-  joinCount 4 19200 128 128 19328 256 64 64 128 rfl rfl rfl cnt4x19200n128 cnt4x19328n128
-
 private lemma cnt4x18944n512 : total 4 18944 512 = 256 :=
-  joinCount 4 18944 256 256 19200 512 128 128 256 rfl rfl rfl cnt4x18944n256 cnt4x19200n256
-
-private lemma cnt4x18432n1024 : total 4 18432 1024 = 512 :=
-  joinCount 4 18432 512 512 18944 1024 256 256 512 rfl rfl rfl cnt4x18432n512 cnt4x18944n512
+  joinFour 4 18944 128 64 64 64 64 cnt4x18944n128 cnt4x19072n128 cnt4x19200n128 cnt4x19328n128
 
 private lemma cnt4x19456n128 : total 4 19456 128 = 64 := by decide +kernel
 
 private lemma cnt4x19584n128 : total 4 19584 128 = 64 := by decide +kernel
 
-private lemma cnt4x19456n256 : total 4 19456 256 = 128 :=
-  joinCount 4 19456 128 128 19584 256 64 64 128 rfl rfl rfl cnt4x19456n128 cnt4x19584n128
-
 private lemma cnt4x19712n128 : total 4 19712 128 = 64 := by decide +kernel
 
 private lemma cnt4x19840n128 : total 4 19840 128 = 64 := by decide +kernel
 
-private lemma cnt4x19712n256 : total 4 19712 256 = 128 :=
-  joinCount 4 19712 128 128 19840 256 64 64 128 rfl rfl rfl cnt4x19712n128 cnt4x19840n128
-
 private lemma cnt4x19456n512 : total 4 19456 512 = 256 :=
-  joinCount 4 19456 256 256 19712 512 128 128 256 rfl rfl rfl cnt4x19456n256 cnt4x19712n256
+  joinFour 4 19456 128 64 64 64 64 cnt4x19456n128 cnt4x19584n128 cnt4x19712n128 cnt4x19840n128
 
 private lemma cnt4x19968n128 : total 4 19968 128 = 64 := by decide +kernel
 
 private lemma cnt4x20096n128 : total 4 20096 128 = 64 := by decide +kernel
 
-private lemma cnt4x19968n256 : total 4 19968 256 = 128 :=
-  joinCount 4 19968 128 128 20096 256 64 64 128 rfl rfl rfl cnt4x19968n128 cnt4x20096n128
-
 private lemma cnt4x20224n128 : total 4 20224 128 = 64 := by decide +kernel
 
 private lemma cnt4x20352n128 : total 4 20352 128 = 64 := by decide +kernel
 
-private lemma cnt4x20224n256 : total 4 20224 256 = 128 :=
-  joinCount 4 20224 128 128 20352 256 64 64 128 rfl rfl rfl cnt4x20224n128 cnt4x20352n128
-
 private lemma cnt4x19968n512 : total 4 19968 512 = 256 :=
-  joinCount 4 19968 256 256 20224 512 128 128 256 rfl rfl rfl cnt4x19968n256 cnt4x20224n256
-
-private lemma cnt4x19456n1024 : total 4 19456 1024 = 512 :=
-  joinCount 4 19456 512 512 19968 1024 256 256 512 rfl rfl rfl cnt4x19456n512 cnt4x19968n512
+  joinFour 4 19968 128 64 64 64 64 cnt4x19968n128 cnt4x20096n128 cnt4x20224n128 cnt4x20352n128
 
 private lemma cnt4x18432n2048 : total 4 18432 2048 = 1024 :=
-  joinCount 4 18432 1024 1024 19456 2048 512 512 1024 rfl rfl rfl cnt4x18432n1024 cnt4x19456n1024
-
-private lemma cnt4x16384n4096 : total 4 16384 4096 = 2046 :=
-  joinCount 4 16384 2048 2048 18432 4096 1022 1024 2046 rfl rfl rfl cnt4x16384n2048 cnt4x18432n2048
+  joinFour 4 18432 512 256 256 256 256 cnt4x18432n512 cnt4x18944n512 cnt4x19456n512 cnt4x19968n512
 
 private lemma cnt4x20480n128 : total 4 20480 128 = 64 := by decide +kernel
 
 private lemma cnt4x20608n128 : total 4 20608 128 = 64 := by decide +kernel
 
-private lemma cnt4x20480n256 : total 4 20480 256 = 128 :=
-  joinCount 4 20480 128 128 20608 256 64 64 128 rfl rfl rfl cnt4x20480n128 cnt4x20608n128
-
 private lemma cnt4x20736n128 : total 4 20736 128 = 64 := by decide +kernel
 
 private lemma cnt4x20864n128 : total 4 20864 128 = 64 := by decide +kernel
 
-private lemma cnt4x20736n256 : total 4 20736 256 = 128 :=
-  joinCount 4 20736 128 128 20864 256 64 64 128 rfl rfl rfl cnt4x20736n128 cnt4x20864n128
-
 private lemma cnt4x20480n512 : total 4 20480 512 = 256 :=
-  joinCount 4 20480 256 256 20736 512 128 128 256 rfl rfl rfl cnt4x20480n256 cnt4x20736n256
+  joinFour 4 20480 128 64 64 64 64 cnt4x20480n128 cnt4x20608n128 cnt4x20736n128 cnt4x20864n128
 
 private lemma cnt4x20992n128 : total 4 20992 128 = 64 := by decide +kernel
 
 private lemma cnt4x21120n128 : total 4 21120 128 = 64 := by decide +kernel
 
-private lemma cnt4x20992n256 : total 4 20992 256 = 128 :=
-  joinCount 4 20992 128 128 21120 256 64 64 128 rfl rfl rfl cnt4x20992n128 cnt4x21120n128
-
 private lemma cnt4x21248n128 : total 4 21248 128 = 64 := by decide +kernel
 
 private lemma cnt4x21376n128 : total 4 21376 128 = 64 := by decide +kernel
 
-private lemma cnt4x21248n256 : total 4 21248 256 = 128 :=
-  joinCount 4 21248 128 128 21376 256 64 64 128 rfl rfl rfl cnt4x21248n128 cnt4x21376n128
-
 private lemma cnt4x20992n512 : total 4 20992 512 = 256 :=
-  joinCount 4 20992 256 256 21248 512 128 128 256 rfl rfl rfl cnt4x20992n256 cnt4x21248n256
-
-private lemma cnt4x20480n1024 : total 4 20480 1024 = 512 :=
-  joinCount 4 20480 512 512 20992 1024 256 256 512 rfl rfl rfl cnt4x20480n512 cnt4x20992n512
+  joinFour 4 20992 128 64 64 64 64 cnt4x20992n128 cnt4x21120n128 cnt4x21248n128 cnt4x21376n128
 
 private lemma cnt4x21504n128 : total 4 21504 128 = 64 := by decide +kernel
 
 private lemma cnt4x21632n128 : total 4 21632 128 = 64 := by decide +kernel
 
-private lemma cnt4x21504n256 : total 4 21504 256 = 128 :=
-  joinCount 4 21504 128 128 21632 256 64 64 128 rfl rfl rfl cnt4x21504n128 cnt4x21632n128
-
 private lemma cnt4x21760n128 : total 4 21760 128 = 64 := by decide +kernel
 
 private lemma cnt4x21888n128 : total 4 21888 128 = 64 := by decide +kernel
 
-private lemma cnt4x21760n256 : total 4 21760 256 = 128 :=
-  joinCount 4 21760 128 128 21888 256 64 64 128 rfl rfl rfl cnt4x21760n128 cnt4x21888n128
-
 private lemma cnt4x21504n512 : total 4 21504 512 = 256 :=
-  joinCount 4 21504 256 256 21760 512 128 128 256 rfl rfl rfl cnt4x21504n256 cnt4x21760n256
+  joinFour 4 21504 128 64 64 64 64 cnt4x21504n128 cnt4x21632n128 cnt4x21760n128 cnt4x21888n128
 
 private lemma cnt4x22016n128 : total 4 22016 128 = 64 := by decide +kernel
 
 private lemma cnt4x22144n128 : total 4 22144 128 = 64 := by decide +kernel
 
-private lemma cnt4x22016n256 : total 4 22016 256 = 128 :=
-  joinCount 4 22016 128 128 22144 256 64 64 128 rfl rfl rfl cnt4x22016n128 cnt4x22144n128
-
 private lemma cnt4x22272n128 : total 4 22272 128 = 64 := by decide +kernel
 
 private lemma cnt4x22400n128 : total 4 22400 128 = 64 := by decide +kernel
 
-private lemma cnt4x22272n256 : total 4 22272 256 = 128 :=
-  joinCount 4 22272 128 128 22400 256 64 64 128 rfl rfl rfl cnt4x22272n128 cnt4x22400n128
-
 private lemma cnt4x22016n512 : total 4 22016 512 = 256 :=
-  joinCount 4 22016 256 256 22272 512 128 128 256 rfl rfl rfl cnt4x22016n256 cnt4x22272n256
-
-private lemma cnt4x21504n1024 : total 4 21504 1024 = 512 :=
-  joinCount 4 21504 512 512 22016 1024 256 256 512 rfl rfl rfl cnt4x21504n512 cnt4x22016n512
+  joinFour 4 22016 128 64 64 64 64 cnt4x22016n128 cnt4x22144n128 cnt4x22272n128 cnt4x22400n128
 
 private lemma cnt4x20480n2048 : total 4 20480 2048 = 1024 :=
-  joinCount 4 20480 1024 1024 21504 2048 512 512 1024 rfl rfl rfl cnt4x20480n1024 cnt4x21504n1024
+  joinFour 4 20480 512 256 256 256 256 cnt4x20480n512 cnt4x20992n512 cnt4x21504n512 cnt4x22016n512
 
 private lemma cnt4x22528n128 : total 4 22528 128 = 64 := by decide +kernel
 
 private lemma cnt4x22656n128 : total 4 22656 128 = 64 := by decide +kernel
 
-private lemma cnt4x22528n256 : total 4 22528 256 = 128 :=
-  joinCount 4 22528 128 128 22656 256 64 64 128 rfl rfl rfl cnt4x22528n128 cnt4x22656n128
-
 private lemma cnt4x22784n128 : total 4 22784 128 = 64 := by decide +kernel
 
 private lemma cnt4x22912n128 : total 4 22912 128 = 64 := by decide +kernel
 
-private lemma cnt4x22784n256 : total 4 22784 256 = 128 :=
-  joinCount 4 22784 128 128 22912 256 64 64 128 rfl rfl rfl cnt4x22784n128 cnt4x22912n128
-
 private lemma cnt4x22528n512 : total 4 22528 512 = 256 :=
-  joinCount 4 22528 256 256 22784 512 128 128 256 rfl rfl rfl cnt4x22528n256 cnt4x22784n256
+  joinFour 4 22528 128 64 64 64 64 cnt4x22528n128 cnt4x22656n128 cnt4x22784n128 cnt4x22912n128
 
 private lemma cnt4x23040n128 : total 4 23040 128 = 64 := by decide +kernel
 
 private lemma cnt4x23168n128 : total 4 23168 128 = 64 := by decide +kernel
 
-private lemma cnt4x23040n256 : total 4 23040 256 = 128 :=
-  joinCount 4 23040 128 128 23168 256 64 64 128 rfl rfl rfl cnt4x23040n128 cnt4x23168n128
-
 private lemma cnt4x23296n128 : total 4 23296 128 = 64 := by decide +kernel
 
 private lemma cnt4x23424n128 : total 4 23424 128 = 64 := by decide +kernel
 
-private lemma cnt4x23296n256 : total 4 23296 256 = 128 :=
-  joinCount 4 23296 128 128 23424 256 64 64 128 rfl rfl rfl cnt4x23296n128 cnt4x23424n128
-
 private lemma cnt4x23040n512 : total 4 23040 512 = 256 :=
-  joinCount 4 23040 256 256 23296 512 128 128 256 rfl rfl rfl cnt4x23040n256 cnt4x23296n256
-
-private lemma cnt4x22528n1024 : total 4 22528 1024 = 512 :=
-  joinCount 4 22528 512 512 23040 1024 256 256 512 rfl rfl rfl cnt4x22528n512 cnt4x23040n512
+  joinFour 4 23040 128 64 64 64 64 cnt4x23040n128 cnt4x23168n128 cnt4x23296n128 cnt4x23424n128
 
 private lemma cnt4x23552n128 : total 4 23552 128 = 64 := by decide +kernel
 
 private lemma cnt4x23680n128 : total 4 23680 128 = 64 := by decide +kernel
 
-private lemma cnt4x23552n256 : total 4 23552 256 = 128 :=
-  joinCount 4 23552 128 128 23680 256 64 64 128 rfl rfl rfl cnt4x23552n128 cnt4x23680n128
-
 private lemma cnt4x23808n128 : total 4 23808 128 = 64 := by decide +kernel
 
 private lemma cnt4x23936n128 : total 4 23936 128 = 64 := by decide +kernel
 
-private lemma cnt4x23808n256 : total 4 23808 256 = 128 :=
-  joinCount 4 23808 128 128 23936 256 64 64 128 rfl rfl rfl cnt4x23808n128 cnt4x23936n128
-
 private lemma cnt4x23552n512 : total 4 23552 512 = 256 :=
-  joinCount 4 23552 256 256 23808 512 128 128 256 rfl rfl rfl cnt4x23552n256 cnt4x23808n256
+  joinFour 4 23552 128 64 64 64 64 cnt4x23552n128 cnt4x23680n128 cnt4x23808n128 cnt4x23936n128
 
 private lemma cnt4x24064n128 : total 4 24064 128 = 64 := by decide +kernel
 
 private lemma cnt4x24192n128 : total 4 24192 128 = 64 := by decide +kernel
 
-private lemma cnt4x24064n256 : total 4 24064 256 = 128 :=
-  joinCount 4 24064 128 128 24192 256 64 64 128 rfl rfl rfl cnt4x24064n128 cnt4x24192n128
-
 private lemma cnt4x24320n128 : total 4 24320 128 = 64 := by decide +kernel
 
 private lemma cnt4x24448n128 : total 4 24448 128 = 64 := by decide +kernel
 
-private lemma cnt4x24320n256 : total 4 24320 256 = 128 :=
-  joinCount 4 24320 128 128 24448 256 64 64 128 rfl rfl rfl cnt4x24320n128 cnt4x24448n128
-
 private lemma cnt4x24064n512 : total 4 24064 512 = 256 :=
-  joinCount 4 24064 256 256 24320 512 128 128 256 rfl rfl rfl cnt4x24064n256 cnt4x24320n256
-
-private lemma cnt4x23552n1024 : total 4 23552 1024 = 512 :=
-  joinCount 4 23552 512 512 24064 1024 256 256 512 rfl rfl rfl cnt4x23552n512 cnt4x24064n512
+  joinFour 4 24064 128 64 64 64 64 cnt4x24064n128 cnt4x24192n128 cnt4x24320n128 cnt4x24448n128
 
 private lemma cnt4x22528n2048 : total 4 22528 2048 = 1024 :=
-  joinCount 4 22528 1024 1024 23552 2048 512 512 1024 rfl rfl rfl cnt4x22528n1024 cnt4x23552n1024
-
-private lemma cnt4x20480n4096 : total 4 20480 4096 = 2048 :=
-  joinCount 4 20480 2048 2048 22528 4096 1024 1024 2048 rfl rfl rfl cnt4x20480n2048 cnt4x22528n2048
+  joinFour 4 22528 512 256 256 256 256 cnt4x22528n512 cnt4x23040n512 cnt4x23552n512 cnt4x24064n512
 
 private lemma cnt4x16384n8192 : total 4 16384 8192 = 4094 :=
-  joinCount 4 16384 4096 4096 20480 8192 2046 2048 4094 rfl rfl rfl cnt4x16384n4096 cnt4x20480n4096
+  joinFour 4 16384 2048 1022 1024 1024 1024
+    cnt4x16384n2048 cnt4x18432n2048 cnt4x20480n2048 cnt4x22528n2048
 
 private lemma cnt4x24576n128 : total 4 24576 128 = 64 := by decide +kernel
 
 private lemma cnt4x24704n128 : total 4 24704 128 = 64 := by decide +kernel
 
-private lemma cnt4x24576n256 : total 4 24576 256 = 128 :=
-  joinCount 4 24576 128 128 24704 256 64 64 128 rfl rfl rfl cnt4x24576n128 cnt4x24704n128
-
 private lemma cnt4x24832n128 : total 4 24832 128 = 64 := by decide +kernel
 
 private lemma cnt4x24960n128 : total 4 24960 128 = 64 := by decide +kernel
 
-private lemma cnt4x24832n256 : total 4 24832 256 = 128 :=
-  joinCount 4 24832 128 128 24960 256 64 64 128 rfl rfl rfl cnt4x24832n128 cnt4x24960n128
-
 private lemma cnt4x24576n512 : total 4 24576 512 = 256 :=
-  joinCount 4 24576 256 256 24832 512 128 128 256 rfl rfl rfl cnt4x24576n256 cnt4x24832n256
+  joinFour 4 24576 128 64 64 64 64 cnt4x24576n128 cnt4x24704n128 cnt4x24832n128 cnt4x24960n128
 
 private lemma cnt4x25088n128 : total 4 25088 128 = 64 := by decide +kernel
 
 private lemma cnt4x25216n128 : total 4 25216 128 = 64 := by decide +kernel
 
-private lemma cnt4x25088n256 : total 4 25088 256 = 128 :=
-  joinCount 4 25088 128 128 25216 256 64 64 128 rfl rfl rfl cnt4x25088n128 cnt4x25216n128
-
 private lemma cnt4x25344n128 : total 4 25344 128 = 64 := by decide +kernel
 
 private lemma cnt4x25472n128 : total 4 25472 128 = 64 := by decide +kernel
 
-private lemma cnt4x25344n256 : total 4 25344 256 = 128 :=
-  joinCount 4 25344 128 128 25472 256 64 64 128 rfl rfl rfl cnt4x25344n128 cnt4x25472n128
-
 private lemma cnt4x25088n512 : total 4 25088 512 = 256 :=
-  joinCount 4 25088 256 256 25344 512 128 128 256 rfl rfl rfl cnt4x25088n256 cnt4x25344n256
-
-private lemma cnt4x24576n1024 : total 4 24576 1024 = 512 :=
-  joinCount 4 24576 512 512 25088 1024 256 256 512 rfl rfl rfl cnt4x24576n512 cnt4x25088n512
+  joinFour 4 25088 128 64 64 64 64 cnt4x25088n128 cnt4x25216n128 cnt4x25344n128 cnt4x25472n128
 
 private lemma cnt4x25600n128 : total 4 25600 128 = 64 := by decide +kernel
 
 private lemma cnt4x25728n128 : total 4 25728 128 = 64 := by decide +kernel
 
-private lemma cnt4x25600n256 : total 4 25600 256 = 128 :=
-  joinCount 4 25600 128 128 25728 256 64 64 128 rfl rfl rfl cnt4x25600n128 cnt4x25728n128
-
 private lemma cnt4x25856n128 : total 4 25856 128 = 64 := by decide +kernel
 
 private lemma cnt4x25984n128 : total 4 25984 128 = 64 := by decide +kernel
 
-private lemma cnt4x25856n256 : total 4 25856 256 = 128 :=
-  joinCount 4 25856 128 128 25984 256 64 64 128 rfl rfl rfl cnt4x25856n128 cnt4x25984n128
-
 private lemma cnt4x25600n512 : total 4 25600 512 = 256 :=
-  joinCount 4 25600 256 256 25856 512 128 128 256 rfl rfl rfl cnt4x25600n256 cnt4x25856n256
+  joinFour 4 25600 128 64 64 64 64 cnt4x25600n128 cnt4x25728n128 cnt4x25856n128 cnt4x25984n128
 
 private lemma cnt4x26112n128 : total 4 26112 128 = 64 := by decide +kernel
 
 private lemma cnt4x26240n128 : total 4 26240 128 = 64 := by decide +kernel
 
-private lemma cnt4x26112n256 : total 4 26112 256 = 128 :=
-  joinCount 4 26112 128 128 26240 256 64 64 128 rfl rfl rfl cnt4x26112n128 cnt4x26240n128
-
 private lemma cnt4x26368n128 : total 4 26368 128 = 64 := by decide +kernel
 
 private lemma cnt4x26496n128 : total 4 26496 128 = 64 := by decide +kernel
 
-private lemma cnt4x26368n256 : total 4 26368 256 = 128 :=
-  joinCount 4 26368 128 128 26496 256 64 64 128 rfl rfl rfl cnt4x26368n128 cnt4x26496n128
-
 private lemma cnt4x26112n512 : total 4 26112 512 = 256 :=
-  joinCount 4 26112 256 256 26368 512 128 128 256 rfl rfl rfl cnt4x26112n256 cnt4x26368n256
-
-private lemma cnt4x25600n1024 : total 4 25600 1024 = 512 :=
-  joinCount 4 25600 512 512 26112 1024 256 256 512 rfl rfl rfl cnt4x25600n512 cnt4x26112n512
+  joinFour 4 26112 128 64 64 64 64 cnt4x26112n128 cnt4x26240n128 cnt4x26368n128 cnt4x26496n128
 
 private lemma cnt4x24576n2048 : total 4 24576 2048 = 1024 :=
-  joinCount 4 24576 1024 1024 25600 2048 512 512 1024 rfl rfl rfl cnt4x24576n1024 cnt4x25600n1024
+  joinFour 4 24576 512 256 256 256 256 cnt4x24576n512 cnt4x25088n512 cnt4x25600n512 cnt4x26112n512
 
 private lemma cnt4x26624n128 : total 4 26624 128 = 64 := by decide +kernel
 
 private lemma cnt4x26752n128 : total 4 26752 128 = 64 := by decide +kernel
 
-private lemma cnt4x26624n256 : total 4 26624 256 = 128 :=
-  joinCount 4 26624 128 128 26752 256 64 64 128 rfl rfl rfl cnt4x26624n128 cnt4x26752n128
-
 private lemma cnt4x26880n128 : total 4 26880 128 = 64 := by decide +kernel
 
 private lemma cnt4x27008n128 : total 4 27008 128 = 64 := by decide +kernel
 
-private lemma cnt4x26880n256 : total 4 26880 256 = 128 :=
-  joinCount 4 26880 128 128 27008 256 64 64 128 rfl rfl rfl cnt4x26880n128 cnt4x27008n128
-
 private lemma cnt4x26624n512 : total 4 26624 512 = 256 :=
-  joinCount 4 26624 256 256 26880 512 128 128 256 rfl rfl rfl cnt4x26624n256 cnt4x26880n256
+  joinFour 4 26624 128 64 64 64 64 cnt4x26624n128 cnt4x26752n128 cnt4x26880n128 cnt4x27008n128
 
 private lemma cnt4x27136n128 : total 4 27136 128 = 64 := by decide +kernel
 
 private lemma cnt4x27264n128 : total 4 27264 128 = 64 := by decide +kernel
 
-private lemma cnt4x27136n256 : total 4 27136 256 = 128 :=
-  joinCount 4 27136 128 128 27264 256 64 64 128 rfl rfl rfl cnt4x27136n128 cnt4x27264n128
-
 private lemma cnt4x27392n128 : total 4 27392 128 = 64 := by decide +kernel
 
 private lemma cnt4x27520n128 : total 4 27520 128 = 64 := by decide +kernel
 
-private lemma cnt4x27392n256 : total 4 27392 256 = 128 :=
-  joinCount 4 27392 128 128 27520 256 64 64 128 rfl rfl rfl cnt4x27392n128 cnt4x27520n128
-
 private lemma cnt4x27136n512 : total 4 27136 512 = 256 :=
-  joinCount 4 27136 256 256 27392 512 128 128 256 rfl rfl rfl cnt4x27136n256 cnt4x27392n256
-
-private lemma cnt4x26624n1024 : total 4 26624 1024 = 512 :=
-  joinCount 4 26624 512 512 27136 1024 256 256 512 rfl rfl rfl cnt4x26624n512 cnt4x27136n512
+  joinFour 4 27136 128 64 64 64 64 cnt4x27136n128 cnt4x27264n128 cnt4x27392n128 cnt4x27520n128
 
 private lemma cnt4x27648n128 : total 4 27648 128 = 64 := by decide +kernel
 
 private lemma cnt4x27776n128 : total 4 27776 128 = 64 := by decide +kernel
 
-private lemma cnt4x27648n256 : total 4 27648 256 = 128 :=
-  joinCount 4 27648 128 128 27776 256 64 64 128 rfl rfl rfl cnt4x27648n128 cnt4x27776n128
-
 private lemma cnt4x27904n128 : total 4 27904 128 = 64 := by decide +kernel
 
 private lemma cnt4x28032n128 : total 4 28032 128 = 64 := by decide +kernel
 
-private lemma cnt4x27904n256 : total 4 27904 256 = 128 :=
-  joinCount 4 27904 128 128 28032 256 64 64 128 rfl rfl rfl cnt4x27904n128 cnt4x28032n128
-
 private lemma cnt4x27648n512 : total 4 27648 512 = 256 :=
-  joinCount 4 27648 256 256 27904 512 128 128 256 rfl rfl rfl cnt4x27648n256 cnt4x27904n256
+  joinFour 4 27648 128 64 64 64 64 cnt4x27648n128 cnt4x27776n128 cnt4x27904n128 cnt4x28032n128
 
 private lemma cnt4x28160n128 : total 4 28160 128 = 64 := by decide +kernel
 
 private lemma cnt4x28288n128 : total 4 28288 128 = 64 := by decide +kernel
 
-private lemma cnt4x28160n256 : total 4 28160 256 = 128 :=
-  joinCount 4 28160 128 128 28288 256 64 64 128 rfl rfl rfl cnt4x28160n128 cnt4x28288n128
-
 private lemma cnt4x28416n128 : total 4 28416 128 = 64 := by decide +kernel
 
 private lemma cnt4x28544n128 : total 4 28544 128 = 64 := by decide +kernel
 
-private lemma cnt4x28416n256 : total 4 28416 256 = 128 :=
-  joinCount 4 28416 128 128 28544 256 64 64 128 rfl rfl rfl cnt4x28416n128 cnt4x28544n128
-
 private lemma cnt4x28160n512 : total 4 28160 512 = 256 :=
-  joinCount 4 28160 256 256 28416 512 128 128 256 rfl rfl rfl cnt4x28160n256 cnt4x28416n256
-
-private lemma cnt4x27648n1024 : total 4 27648 1024 = 512 :=
-  joinCount 4 27648 512 512 28160 1024 256 256 512 rfl rfl rfl cnt4x27648n512 cnt4x28160n512
+  joinFour 4 28160 128 64 64 64 64 cnt4x28160n128 cnt4x28288n128 cnt4x28416n128 cnt4x28544n128
 
 private lemma cnt4x26624n2048 : total 4 26624 2048 = 1024 :=
-  joinCount 4 26624 1024 1024 27648 2048 512 512 1024 rfl rfl rfl cnt4x26624n1024 cnt4x27648n1024
-
-private lemma cnt4x24576n4096 : total 4 24576 4096 = 2048 :=
-  joinCount 4 24576 2048 2048 26624 4096 1024 1024 2048 rfl rfl rfl cnt4x24576n2048 cnt4x26624n2048
+  joinFour 4 26624 512 256 256 256 256 cnt4x26624n512 cnt4x27136n512 cnt4x27648n512 cnt4x28160n512
 
 private lemma cnt4x28672n128 : total 4 28672 128 = 64 := by decide +kernel
 
 private lemma cnt4x28800n128 : total 4 28800 128 = 64 := by decide +kernel
 
-private lemma cnt4x28672n256 : total 4 28672 256 = 128 :=
-  joinCount 4 28672 128 128 28800 256 64 64 128 rfl rfl rfl cnt4x28672n128 cnt4x28800n128
-
 private lemma cnt4x28928n128 : total 4 28928 128 = 64 := by decide +kernel
 
 private lemma cnt4x29056n128 : total 4 29056 128 = 64 := by decide +kernel
 
-private lemma cnt4x28928n256 : total 4 28928 256 = 128 :=
-  joinCount 4 28928 128 128 29056 256 64 64 128 rfl rfl rfl cnt4x28928n128 cnt4x29056n128
-
 private lemma cnt4x28672n512 : total 4 28672 512 = 256 :=
-  joinCount 4 28672 256 256 28928 512 128 128 256 rfl rfl rfl cnt4x28672n256 cnt4x28928n256
+  joinFour 4 28672 128 64 64 64 64 cnt4x28672n128 cnt4x28800n128 cnt4x28928n128 cnt4x29056n128
 
 private lemma cnt4x29184n128 : total 4 29184 128 = 64 := by decide +kernel
 
 private lemma cnt4x29312n128 : total 4 29312 128 = 64 := by decide +kernel
 
-private lemma cnt4x29184n256 : total 4 29184 256 = 128 :=
-  joinCount 4 29184 128 128 29312 256 64 64 128 rfl rfl rfl cnt4x29184n128 cnt4x29312n128
-
 private lemma cnt4x29440n128 : total 4 29440 128 = 64 := by decide +kernel
 
 private lemma cnt4x29568n128 : total 4 29568 128 = 64 := by decide +kernel
 
-private lemma cnt4x29440n256 : total 4 29440 256 = 128 :=
-  joinCount 4 29440 128 128 29568 256 64 64 128 rfl rfl rfl cnt4x29440n128 cnt4x29568n128
-
 private lemma cnt4x29184n512 : total 4 29184 512 = 256 :=
-  joinCount 4 29184 256 256 29440 512 128 128 256 rfl rfl rfl cnt4x29184n256 cnt4x29440n256
-
-private lemma cnt4x28672n1024 : total 4 28672 1024 = 512 :=
-  joinCount 4 28672 512 512 29184 1024 256 256 512 rfl rfl rfl cnt4x28672n512 cnt4x29184n512
+  joinFour 4 29184 128 64 64 64 64 cnt4x29184n128 cnt4x29312n128 cnt4x29440n128 cnt4x29568n128
 
 private lemma cnt4x29696n128 : total 4 29696 128 = 64 := by decide +kernel
 
 private lemma cnt4x29824n128 : total 4 29824 128 = 64 := by decide +kernel
 
-private lemma cnt4x29696n256 : total 4 29696 256 = 128 :=
-  joinCount 4 29696 128 128 29824 256 64 64 128 rfl rfl rfl cnt4x29696n128 cnt4x29824n128
-
 private lemma cnt4x29952n128 : total 4 29952 128 = 64 := by decide +kernel
 
 private lemma cnt4x30080n128 : total 4 30080 128 = 64 := by decide +kernel
 
-private lemma cnt4x29952n256 : total 4 29952 256 = 128 :=
-  joinCount 4 29952 128 128 30080 256 64 64 128 rfl rfl rfl cnt4x29952n128 cnt4x30080n128
-
 private lemma cnt4x29696n512 : total 4 29696 512 = 256 :=
-  joinCount 4 29696 256 256 29952 512 128 128 256 rfl rfl rfl cnt4x29696n256 cnt4x29952n256
+  joinFour 4 29696 128 64 64 64 64 cnt4x29696n128 cnt4x29824n128 cnt4x29952n128 cnt4x30080n128
 
 private lemma cnt4x30208n128 : total 4 30208 128 = 64 := by decide +kernel
 
 private lemma cnt4x30336n128 : total 4 30336 128 = 64 := by decide +kernel
 
-private lemma cnt4x30208n256 : total 4 30208 256 = 128 :=
-  joinCount 4 30208 128 128 30336 256 64 64 128 rfl rfl rfl cnt4x30208n128 cnt4x30336n128
-
 private lemma cnt4x30464n128 : total 4 30464 128 = 64 := by decide +kernel
 
 private lemma cnt4x30592n128 : total 4 30592 128 = 64 := by decide +kernel
 
-private lemma cnt4x30464n256 : total 4 30464 256 = 128 :=
-  joinCount 4 30464 128 128 30592 256 64 64 128 rfl rfl rfl cnt4x30464n128 cnt4x30592n128
-
 private lemma cnt4x30208n512 : total 4 30208 512 = 256 :=
-  joinCount 4 30208 256 256 30464 512 128 128 256 rfl rfl rfl cnt4x30208n256 cnt4x30464n256
-
-private lemma cnt4x29696n1024 : total 4 29696 1024 = 512 :=
-  joinCount 4 29696 512 512 30208 1024 256 256 512 rfl rfl rfl cnt4x29696n512 cnt4x30208n512
+  joinFour 4 30208 128 64 64 64 64 cnt4x30208n128 cnt4x30336n128 cnt4x30464n128 cnt4x30592n128
 
 private lemma cnt4x28672n2048 : total 4 28672 2048 = 1024 :=
-  joinCount 4 28672 1024 1024 29696 2048 512 512 1024 rfl rfl rfl cnt4x28672n1024 cnt4x29696n1024
+  joinFour 4 28672 512 256 256 256 256 cnt4x28672n512 cnt4x29184n512 cnt4x29696n512 cnt4x30208n512
 
 private lemma cnt4x30720n128 : total 4 30720 128 = 64 := by decide +kernel
 
 private lemma cnt4x30848n128 : total 4 30848 128 = 64 := by decide +kernel
 
-private lemma cnt4x30720n256 : total 4 30720 256 = 128 :=
-  joinCount 4 30720 128 128 30848 256 64 64 128 rfl rfl rfl cnt4x30720n128 cnt4x30848n128
-
 private lemma cnt4x30976n128 : total 4 30976 128 = 64 := by decide +kernel
 
 private lemma cnt4x31104n128 : total 4 31104 128 = 64 := by decide +kernel
 
-private lemma cnt4x30976n256 : total 4 30976 256 = 128 :=
-  joinCount 4 30976 128 128 31104 256 64 64 128 rfl rfl rfl cnt4x30976n128 cnt4x31104n128
-
 private lemma cnt4x30720n512 : total 4 30720 512 = 256 :=
-  joinCount 4 30720 256 256 30976 512 128 128 256 rfl rfl rfl cnt4x30720n256 cnt4x30976n256
+  joinFour 4 30720 128 64 64 64 64 cnt4x30720n128 cnt4x30848n128 cnt4x30976n128 cnt4x31104n128
 
 private lemma cnt4x31232n128 : total 4 31232 128 = 64 := by decide +kernel
 
 private lemma cnt4x31360n128 : total 4 31360 128 = 64 := by decide +kernel
 
-private lemma cnt4x31232n256 : total 4 31232 256 = 128 :=
-  joinCount 4 31232 128 128 31360 256 64 64 128 rfl rfl rfl cnt4x31232n128 cnt4x31360n128
-
 private lemma cnt4x31488n128 : total 4 31488 128 = 64 := by decide +kernel
 
 private lemma cnt4x31616n128 : total 4 31616 128 = 64 := by decide +kernel
 
-private lemma cnt4x31488n256 : total 4 31488 256 = 128 :=
-  joinCount 4 31488 128 128 31616 256 64 64 128 rfl rfl rfl cnt4x31488n128 cnt4x31616n128
-
 private lemma cnt4x31232n512 : total 4 31232 512 = 256 :=
-  joinCount 4 31232 256 256 31488 512 128 128 256 rfl rfl rfl cnt4x31232n256 cnt4x31488n256
-
-private lemma cnt4x30720n1024 : total 4 30720 1024 = 512 :=
-  joinCount 4 30720 512 512 31232 1024 256 256 512 rfl rfl rfl cnt4x30720n512 cnt4x31232n512
+  joinFour 4 31232 128 64 64 64 64 cnt4x31232n128 cnt4x31360n128 cnt4x31488n128 cnt4x31616n128
 
 private lemma cnt4x31744n128 : total 4 31744 128 = 64 := by decide +kernel
 
 private lemma cnt4x31872n128 : total 4 31872 128 = 64 := by decide +kernel
 
-private lemma cnt4x31744n256 : total 4 31744 256 = 128 :=
-  joinCount 4 31744 128 128 31872 256 64 64 128 rfl rfl rfl cnt4x31744n128 cnt4x31872n128
-
 private lemma cnt4x32000n128 : total 4 32000 128 = 64 := by decide +kernel
 
 private lemma cnt4x32128n128 : total 4 32128 128 = 64 := by decide +kernel
 
-private lemma cnt4x32000n256 : total 4 32000 256 = 128 :=
-  joinCount 4 32000 128 128 32128 256 64 64 128 rfl rfl rfl cnt4x32000n128 cnt4x32128n128
-
 private lemma cnt4x31744n512 : total 4 31744 512 = 256 :=
-  joinCount 4 31744 256 256 32000 512 128 128 256 rfl rfl rfl cnt4x31744n256 cnt4x32000n256
+  joinFour 4 31744 128 64 64 64 64 cnt4x31744n128 cnt4x31872n128 cnt4x32000n128 cnt4x32128n128
 
 private lemma cnt4x32256n128 : total 4 32256 128 = 64 := by decide +kernel
 
 private lemma cnt4x32384n128 : total 4 32384 128 = 64 := by decide +kernel
 
-private lemma cnt4x32256n256 : total 4 32256 256 = 128 :=
-  joinCount 4 32256 128 128 32384 256 64 64 128 rfl rfl rfl cnt4x32256n128 cnt4x32384n128
-
 private lemma cnt4x32512n128 : total 4 32512 128 = 64 := by decide +kernel
 
 private lemma cnt4x32640n128 : total 4 32640 128 = 64 := by decide +kernel
 
-private lemma cnt4x32512n256 : total 4 32512 256 = 128 :=
-  joinCount 4 32512 128 128 32640 256 64 64 128 rfl rfl rfl cnt4x32512n128 cnt4x32640n128
-
 private lemma cnt4x32256n512 : total 4 32256 512 = 256 :=
-  joinCount 4 32256 256 256 32512 512 128 128 256 rfl rfl rfl cnt4x32256n256 cnt4x32512n256
-
-private lemma cnt4x31744n1024 : total 4 31744 1024 = 512 :=
-  joinCount 4 31744 512 512 32256 1024 256 256 512 rfl rfl rfl cnt4x31744n512 cnt4x32256n512
+  joinFour 4 32256 128 64 64 64 64 cnt4x32256n128 cnt4x32384n128 cnt4x32512n128 cnt4x32640n128
 
 private lemma cnt4x30720n2048 : total 4 30720 2048 = 1024 :=
-  joinCount 4 30720 1024 1024 31744 2048 512 512 1024 rfl rfl rfl cnt4x30720n1024 cnt4x31744n1024
-
-private lemma cnt4x28672n4096 : total 4 28672 4096 = 2048 :=
-  joinCount 4 28672 2048 2048 30720 4096 1024 1024 2048 rfl rfl rfl cnt4x28672n2048 cnt4x30720n2048
+  joinFour 4 30720 512 256 256 256 256 cnt4x30720n512 cnt4x31232n512 cnt4x31744n512 cnt4x32256n512
 
 private lemma cnt4x24576n8192 : total 4 24576 8192 = 4096 :=
-  joinCount 4 24576 4096 4096 28672 8192 2048 2048 4096 rfl rfl rfl cnt4x24576n4096 cnt4x28672n4096
-
-private lemma cnt4x16384n16384 : total 4 16384 16384 = 8190 :=
-  joinCount 4 16384 8192 8192 24576 16384 4094 4096 8190 rfl rfl rfl cnt4x16384n8192 cnt4x24576n8192
+  joinFour 4 24576 2048 1024 1024 1024 1024
+    cnt4x24576n2048 cnt4x26624n2048 cnt4x28672n2048 cnt4x30720n2048
 
 private lemma cnt4x0n32768 : total 4 0 32768 = 8190 :=
-  joinCount 4 0 16384 16384 16384 32768 0 8190 8190 rfl rfl rfl cnt4x0n16384 cnt4x16384n16384
+  joinFour 4 0 8192 0 0 4094 4096 cnt4x0n8192 cnt4x8192n8192 cnt4x16384n8192 cnt4x24576n8192
 
 private lemma winners (i : I) :
     (univ.filter (fun k : V i => win i k.val)).card = jointCount i := by
@@ -9836,12 +9268,8 @@ private lemma isoAdd {K : Type*} [Field K] [Fintype K] (i : I) (t : K) (hz : (2 
 
 private lemma interIter {K : Type*} [Field K] (i : I) (t : K) (hz : (2 : K) = 0)
     (ht : t ^ 3 = t + 1) (m : ℕ) (x : V i) :
-    values i t ((act i)^[m] x) = (tensor i t)^[m] (values i t x) := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', intertwines _ _ hz ht,
-      ih]
+    values i t ((act i)^[m] x) = (tensor i t)^[m] (values i t x) :=
+  Function.Semiconj.iterate_right (f := values i t) (intertwines i t hz ht) m x
 
 private def init {K : Type*} [Field K] (i : I) (t : K) (j : Fin (n i)) : K :=
   if j.val = 0 then (![t ^ 2, t, 1 + t, t, t ^ 2] : Fin 5 → K) i else 0
