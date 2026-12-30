@@ -106,9 +106,8 @@ private theorem boundA (A B m : ℕ) (hab : B < A) (hb : 0 < B) (hm : 2 ≤ m) :
     rw [show 2 + (t + 1) = (2 + t) + 1 by omega, nextGap _ _ _ hab.le]
     have z := Nat.mul_le_mul_left (A ^ (2 + t) - B ^ (2 + t)) (show 1 ≤ A by omega); omega
 
-private theorem evenN {n : ℕ} (hn : 0 < n) : Even (N n) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'; unfold N; rw [pow_succ];
-  exact ⟨2 ^ k, by omega⟩
+private theorem evenN {n : ℕ} (hn : 0 < n) : Even (N n) :=
+  even_two.pow_of_ne_zero hn.ne'
 
 private theorem powerAbs {n : ℕ} (hn : 0 < n) (a : ℤ) :
     ((a.natAbs : ℤ) ^ (N n)) = a ^ (N n) := by rw [Int.natCast_natAbs, (evenN hn).pow_abs]
@@ -342,6 +341,35 @@ private def ls3 : List (ℕ × ℕ) :=
   [(2, 1)]
 
 private theorem pool3 : pool 3 = ls3 := by decide +kernel
+
+/-- If `p` holds at `510` and `511`, and at every `6 * b + t` with `b < 85` and `t < 6`, then it
+holds at every `n ≤ 511`. -/
+private theorem of_blocks {p : ℕ → Prop} {n : ℕ} (tail : ∀ t : Fin 2, p (510 + t.val))
+    (hn : n ≤ 511) (block : ∀ (b : Fin 85) (t : Fin 6), p (6 * b.val + t.val)) : p n := by
+  by_cases high : 510 ≤ n
+  · simpa only [Nat.add_sub_cancel' high] using tail ⟨n - 510, by omega⟩
+  · simpa only [Nat.div_add_mod] using block ⟨n / 6, by omega⟩ ⟨n % 6, by omega⟩
+
+/-- Read the statistics at time `n` off a table `size`. Suppose `pool n = l` and `size k` is the
+cardinality of `buildC (k + 2) n l` for every `k ≤ 511`. If the entries with `k < 512` sum to `T`,
+exactly `P` of them are positive, and each is at most `M`, with equality exactly when
+`k + 2 ∈ S`, then `totalC n = T`, `parameters n = P`, and the cardinalities of `sol (k + 2) n`
+for `k < 512` have the same bound and equality case. -/
+private theorem stats_of_size {n T P M : ℕ} {l : List (ℕ × ℕ)} {size : ℕ → ℕ} {S : List ℕ}
+    (hl : pool n = l) (hc : ∀ k ≤ 511, (buildC (k + 2) n l).card = size k)
+    (hT : ((List.range 512).map size).sum = T)
+    (hP : (List.range 512).countP (fun k ↦ decide (0 < size k)) = P)
+    (hM : ∀ k : Fin 512, size k.val ≤ M ∧ (size k.val = M ↔ k.val + 2 ∈ S)) :
+    totalC n = T ∧
+      parameters n = P ∧
+        ∀ k : Fin 512,
+          (sol (k.val + 2) n).card ≤ M ∧
+            ((sol (k.val + 2) n).card = M ↔ k.val + 2 ∈ S) := by
+  have h (k : ℕ) (hk : k ∈ List.range 512) : (sol (k + 2) n).card = size k := by
+    rw [sol, hl]; exact hc k (Nat.le_of_lt_succ (List.mem_range.mp hk))
+  refine ⟨?_, ?_, fun k ↦ by rw [h _ (List.mem_range.mpr k.isLt)]; exact hM k⟩
+  · rw [totalC, List.map_congr_left h, hT]
+  · rw [← hP]; exact List.countP_congr fun k hk ↦ by rw [h k hk]
 
 private def size1G0 : Array ℕ :=
   #[0, 0, 4, 0, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4, 16, 8, 4, 8, 4, 4]
@@ -603,13 +631,9 @@ private theorem bank1C84 : ∀ t : Fin 6, ck1 (504 + t.val) := by unfold ck1; de
 
 private theorem bank1C85 : ∀ t : Fin 2, ck1 (510 + t.val) := by unfold ck1; decide +kernel
 
-private theorem bank1 (n : ℕ) (hn : n ≤ 511) : ck1 n := by
-  by_cases high : 510 ≤ n
-  · let t : Fin 2 := ⟨n - 510, by omega⟩; have e : 510 + t.val = n := by dsimp [t]; omega
-    exact e ▸ bank1C85 t
-  let b : Fin 85 := ⟨n / 6, by omega⟩; let t : Fin 6 := Fin.ofNat 6 n;
-  have h : ∀ b : Fin 85, ck1 (6 * b.val + t.val) := by
-    intro b; fin_cases b
+private theorem bank1 (n : ℕ) (hn : n ≤ 511) : ck1 n :=
+  of_blocks bank1C85 hn fun b t ↦ by
+    fin_cases b
     · exact bank1C0 t
     · exact bank1C1 t
     · exact bank1C2 t
@@ -695,12 +719,6 @@ private theorem bank1 (n : ℕ) (hn : n ≤ 511) : ck1 n := by
     · exact bank1C82 t
     · exact bank1C83 t
     · exact bank1C84 t
-  have e : 6 * b.val + t.val = n := by change 6 * (n / 6) + n % 6 = n; omega
-  exact e ▸ h b
-
-private theorem len1 (k : ℕ) (hk : k < 512) : (sol (k + 2) 1).card = size1 k := by
-  unfold sol
-  rw [pool1]; exact bank1 k (by omega)
 
 private def size2G0 : Array ℕ :=
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0]
@@ -962,13 +980,9 @@ private theorem bank2C84 : ∀ t : Fin 6, ck2 (504 + t.val) := by unfold ck2; de
 
 private theorem bank2C85 : ∀ t : Fin 2, ck2 (510 + t.val) := by unfold ck2; decide +kernel
 
-private theorem bank2 (n : ℕ) (hn : n ≤ 511) : ck2 n := by
-  by_cases high : 510 ≤ n
-  · let t : Fin 2 := ⟨n - 510, by omega⟩; have e : 510 + t.val = n := by dsimp [t]; omega
-    exact e ▸ bank2C85 t
-  let b : Fin 85 := ⟨n / 6, by omega⟩; let t : Fin 6 := Fin.ofNat 6 n;
-  have h : ∀ b : Fin 85, ck2 (6 * b.val + t.val) := by
-    intro b; fin_cases b
+private theorem bank2 (n : ℕ) (hn : n ≤ 511) : ck2 n :=
+  of_blocks bank2C85 hn fun b t ↦ by
+    fin_cases b
     · exact bank2C0 t
     · exact bank2C1 t
     · exact bank2C2 t
@@ -1054,12 +1068,6 @@ private theorem bank2 (n : ℕ) (hn : n ≤ 511) : ck2 n := by
     · exact bank2C82 t
     · exact bank2C83 t
     · exact bank2C84 t
-  have e : 6 * b.val + t.val = n := by change 6 * (n / 6) + n % 6 = n; omega
-  exact e ▸ h b
-
-private theorem len2 (k : ℕ) (hk : k < 512) : (sol (k + 2) 2).card = size2 k := by
-  unfold sol
-  rw [pool2]; exact bank2 k (by omega)
 
 private def size3G0 : Array ℕ :=
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -1321,13 +1329,9 @@ private theorem bank3C84 : ∀ t : Fin 6, ck3 (504 + t.val) := by unfold ck3; de
 
 private theorem bank3C85 : ∀ t : Fin 2, ck3 (510 + t.val) := by unfold ck3; decide +kernel
 
-private theorem bank3 (n : ℕ) (hn : n ≤ 511) : ck3 n := by
-  by_cases high : 510 ≤ n
-  · let t : Fin 2 := ⟨n - 510, by omega⟩; have e : 510 + t.val = n := by dsimp [t]; omega
-    exact e ▸ bank3C85 t
-  let b : Fin 85 := ⟨n / 6, by omega⟩; let t : Fin 6 := Fin.ofNat 6 n;
-  have h : ∀ b : Fin 85, ck3 (6 * b.val + t.val) := by
-    intro b; fin_cases b
+private theorem bank3 (n : ℕ) (hn : n ≤ 511) : ck3 n :=
+  of_blocks bank3C85 hn fun b t ↦ by
+    fin_cases b
     · exact bank3C0 t
     · exact bank3C1 t
     · exact bank3C2 t
@@ -1413,35 +1417,14 @@ private theorem bank3 (n : ℕ) (hn : n ≤ 511) : ck3 n := by
     · exact bank3C82 t
     · exact bank3C83 t
     · exact bank3C84 t
-  have e : 6 * b.val + t.val = n := by change 6 * (n / 6) + n % 6 = n; omega
-  exact e ▸ h b
-
-private theorem len3 (k : ℕ) (hk : k < 512) : (sol (k + 2) 3).card = size3 k := by
-  unfold sol
-  rw [pool3]; exact bank3 k (by omega)
 
 private theorem stat1 :
     totalC 1 = 8896 ∧
       parameters 1 = 509 ∧
         ∀ k : Fin 512,
           (sol (k.val + 2) 1).card ≤ 124 ∧
-            ((sol (k.val + 2) 1).card = 124 ↔ k.val + 2 ∈ ([481] : List ℕ)) := by
-  have e :
-    (List.range 512).map (fun u ↦ (sol (u + 2) 1).card) = (List.range 512).map (size1) := by
-    apply List.map_congr_left; intro k h; exact len1 k (List.mem_range.mp h)
-  have f :
-    (List.range 512).countP (fun u ↦ decide (0 < (sol (u + 2) 1).card)) =
-      (List.range 512).countP (fun k ↦ decide (0 < size1 k)) :=
-    by apply List.countP_congr; intro k h; rw [len1 _ (List.mem_range.mp h)]
-  refine ⟨?_, ?_, ?_⟩
-  · unfold totalC; rw [e]; decide +kernel
-  · unfold parameters; rw [f]; decide +kernel
-  · intro k; rw [len1 _ k.isLt];
-    exact
-      (by decide +kernel :
-          ∀ k : Fin 512,
-            size1 k.val ≤ 124 ∧ (size1 k.val = 124 ↔ k.val + 2 ∈ ([481] : List ℕ)))
-        k
+            ((sol (k.val + 2) 1).card = 124 ↔ k.val + 2 ∈ ([481] : List ℕ)) :=
+  stats_of_size pool1 bank1 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem stat2 :
     totalC 2 = 208 ∧
@@ -1449,47 +1432,16 @@ private theorem stat2 :
         ∀ k : Fin 512,
           (sol (k.val + 2) 2).card ≤ 8 ∧
             ((sol (k.val + 2) 2).card = 8 ↔
-              k.val + 2 ∈ ([196, 241, 256, 391, 481, 511] : List ℕ)) := by
-  have e :
-    (List.range 512).map (fun u ↦ (sol (u + 2) 2).card) = (List.range 512).map (size2) := by
-    apply List.map_congr_left; intro k h; exact len2 k (List.mem_range.mp h)
-  have f :
-    (List.range 512).countP (fun u ↦ decide (0 < (sol (u + 2) 2).card)) =
-      (List.range 512).countP (fun k ↦ decide (0 < size2 k)) :=
-    by apply List.countP_congr; intro k h; rw [len2 _ (List.mem_range.mp h)]
-  refine ⟨?_, ?_, ?_⟩
-  · unfold totalC; rw [e]; decide +kernel
-  · unfold parameters; rw [f]; decide +kernel
-  · intro k; rw [len2 _ k.isLt];
-    exact
-      (by decide +kernel :
-          ∀ k : Fin 512,
-            size2 k.val ≤ 8 ∧
-              (size2 k.val = 8 ↔ k.val + 2 ∈ ([196, 241, 256, 391, 481, 511] : List ℕ)))
-        k
+              k.val + 2 ∈ ([196, 241, 256, 391, 481, 511] : List ℕ)) :=
+  stats_of_size pool2 bank2 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem stat3 :
     totalC 3 = 8 ∧
       parameters 3 = 2 ∧
         ∀ k : Fin 512,
           (sol (k.val + 2) 3).card ≤ 4 ∧
-            ((sol (k.val + 2) 3).card = 4 ↔ k.val + 2 ∈ ([256, 511] : List ℕ)) := by
-  have e :
-    (List.range 512).map (fun u ↦ (sol (u + 2) 3).card) = (List.range 512).map (size3) := by
-    apply List.map_congr_left; intro k h; exact len3 k (List.mem_range.mp h)
-  have f :
-    (List.range 512).countP (fun u ↦ decide (0 < (sol (u + 2) 3).card)) =
-      (List.range 512).countP (fun k ↦ decide (0 < size3 k)) :=
-    by apply List.countP_congr; intro k h; rw [len3 _ (List.mem_range.mp h)]
-  refine ⟨?_, ?_, ?_⟩
-  · unfold totalC; rw [e]; decide +kernel
-  · unfold parameters; rw [f]; decide +kernel
-  · intro k; rw [len3 _ k.isLt];
-    exact
-      (by decide +kernel :
-          ∀ k : Fin 512,
-            size3 k.val ≤ 4 ∧ (size3 k.val = 4 ↔ k.val + 2 ∈ ([256, 511] : List ℕ)))
-        k
+            ((sol (k.val + 2) 3).card = 4 ↔ k.val + 2 ∈ ([256, 511] : List ℕ)) :=
+  stats_of_size pool3 bank3 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem exact256 :
     sol 256 3 =
