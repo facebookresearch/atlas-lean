@@ -62,18 +62,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The membership half is proved in `CSLibExt.Complexity.NPComplete.TwoDirRecognitionMemNP`.
-The remaining half asks for a polynomial-time many-one reduction from SAT
-(`Cslib.CookLevin.satDec`) to recognition of 2-DIR graphs.
+This module no longer states anything: membership in NP is proved in
+`CSLibExt.Complexity.NPComplete.TwoDirRecognitionMemNP`, and the polynomial-time many-one reduction
+from SAT (`Cslib.CookLevin.satDec`) in `CSLibExt.Complexity.NPComplete.TwoDirRecognitionHardness`.
+`IndependentSetTwoDirWanted` still imports it for the definitions in `TwoDirRecognitionDefs`.
 -/
-
-/-- **SAT reduces to RECOGNITION OF 2-DIR GRAPHS.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl
-(1994); ISGCI, class "2-DIR". -/
-public theorem_wanted satDec_polyManyOneRed_twoDirRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoDirRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition
