@@ -180,7 +180,8 @@ private theorem Var.clue (h : Var C x) : Readable fun a => cell (C.board a).1 (x
 private theorem Var.label (h : Var C x) : Readable fun a => lookup (C.board a).2.2 (x a) :=
   (C.read.snd.snd.get h.1 []).get h.2 0
 
-/-- Enumerate the coordinates independently, testing the bounds before using the cell. -/
+/-- If `R` is a polynomial-time test on decoded data, so is the existence of a cell: enumerate the
+coordinates independently, testing the bounds before using the cell. -/
 private theorem testEx {R : ∀ a, C.Cell a → Prop}
     (h : Test fun p : C.push.D => R (C.prev p) (C.last p)) : Test fun a => ∃ x, R a x := by
   have hi := C.read.fst
