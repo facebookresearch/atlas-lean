@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Undecidability of pushdown modul
 
 ## Proof depends on
 
-- [Avoiding letters in a triangular table of a local rule is undecidable](triangular-tables-of-a-local-rule.md)
+- [Undecidability of avoiding letters in triangular tables](undecidability-of-avoiding-letters-in-triangular-tables.md)
 - [An open pushdown system that reads rows of letters from its stack](pushdown-system-reading-rows-from-its-stack.md)
 - [A CTL formula that forces a triangular table](ctl-formula-forcing-a-triangular-table.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)

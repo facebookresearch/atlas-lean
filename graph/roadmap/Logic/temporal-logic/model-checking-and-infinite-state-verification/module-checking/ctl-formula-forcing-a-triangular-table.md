@@ -1,6 +1,6 @@
 # A CTL formula that forces a triangular table
 
-There is an algorithm that constructs from a [triangular rule](triangular-tables-of-a-local-rule.md) $\mathcal N$ with set of letters $\Lambda$ a formula $\psi_{\mathcal N}$ of the fragment $\mathrm{CTL}(\mathbf{EF}, \mathbf{EX}, \mathbf{AG}, \mathbf{AX})$ such that the following are equivalent for the [open pushdown system](pushdown-system-reading-rows-from-its-stack.md) $\mathcal S_\Lambda$:
+There is an algorithm that constructs from a [triangular rule](triangular-tables-with-a-left-marker-and-right-blanks.md) $\mathcal N$ with set of letters $\Lambda$ a formula $\psi_{\mathcal N}$ of the fragment $\mathrm{CTL}(\mathbf{EF}, \mathbf{EX}, \mathbf{AG}, \mathbf{AX})$ such that the following are equivalent for the [open pushdown system](pushdown-system-reading-rows-from-its-stack.md) $\mathcal S_\Lambda$:
 
 1. some strategy tree of the module $\mathcal M_{\mathcal S_\Lambda}$ satisfies $\psi_{\mathcal N}$;
 2. the table of $\mathcal N$ avoids the forbidden letters.
@@ -9,7 +9,7 @@ There is an algorithm that constructs from a [triangular rule](triangular-tables
 
 - [Module checking](module-checking.md)
 - [CTL formulas](../../computation-tree-logic/formula.md)
-- [Avoiding letters in a triangular table of a local rule is undecidable](triangular-tables-of-a-local-rule.md)
+- [Triangular tables with a left marker and right blanks](triangular-tables-with-a-left-marker-and-right-blanks.md)
 - [An open pushdown system that reads rows of letters from its stack](pushdown-system-reading-rows-from-its-stack.md)
 
 ## Proof depends on
