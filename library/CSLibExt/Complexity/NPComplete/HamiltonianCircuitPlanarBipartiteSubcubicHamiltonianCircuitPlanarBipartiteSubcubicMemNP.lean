@@ -11,11 +11,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubicDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Group.Fin.Basic
@@ -37,9 +35,10 @@ first and last vertices above the others. For each remaining chord endpoint, use
 chord's horizontal span as its height, with sign determined by the side. The conditions
 on chords ensure that the resulting straight segments meet only at shared endpoints.
 
-The verifier checks the conditions by bounded scans over the edge list and the certificate.
-Every vertex of a circuit occurs in the edge list, giving a quadratic certificate bound
-even though the vertex count is encoded in binary.
+The verifier scans the edge list and the indexed certificate. For a well-formed instance
+with at least three vertices and a Hamiltonian circuit, every vertex occurs in the edge list.
+If the canonical instance encoding has length $m$, `accepts_complete` constructs a witness
+that passes the check and whose encoding uses at most $2m(2m+9)$ bits.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubic
@@ -1287,13 +1286,12 @@ private theorem pages_of_planar [Finite V] {f : Fin n ≃ V} (hn : 3 ≤ n) (hf 
 
 end Pages
 
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+
 section Verifier
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
 private abbrev Record := ℕ × Bool × Bool
 private abbrev Certificate := List Record
@@ -1305,15 +1303,13 @@ private theorem forward_index {n : ℕ} [NeZero n] (hn : 3 ≤ n) (a b : Fin n) 
     forward n a.val b.val ↔ a + 1 = b := (next_iff hn).symm
 
 private def edgeListed (es : List (ℕ × ℕ)) (v w : ℕ) : Prop :=
-  v ≠ w ∧ ∃ e ∈ es, (e.1 = v ∧ e.2 = w) ∨ (e.1 = w ∧ e.2 = v)
+  v ≠ w ∧ ((v, w) ∈ es ∨ (w, v) ∈ es)
 
 private def chordListed (n : ℕ) (es : List (ℕ × ℕ)) (a b : Entry) : Prop :=
   edgeListed es a.1.1 b.1.1 ∧ ¬forward n a.2 b.2 ∧ ¬forward n b.2 a.2
 
 private def validEdges (n : ℕ) (es : List (ℕ × ℕ)) : Prop :=
-  (∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) ∧
-  ∀ e ∈ es.zipIdx, ∀ d ∈ es.zipIdx, e.2 ≠ d.2 →
-    ¬(e.1.1 = d.1.1 ∧ e.1.2 = d.1.2) ∧ ¬(e.1.1 = d.1.2 ∧ e.1.2 = d.1.1)
+  es.Nodup ∧ ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es
 
 private def validCircuit (n : ℕ) (es : List (ℕ × ℕ)) (l : Certificate) : Prop :=
   let rows := l.zipIdx
@@ -1332,110 +1328,13 @@ private def validCircuit (n : ℕ) (es : List (ℕ × ℕ)) (l : Certificate) : 
 private def Accepts (i : HamiltonianCycleUndirectedInstance) (l : Certificate) : Prop :=
   ¬ i.1 < 3 ∧ l.length = i.1 ∧ validEdges i.1 i.2 ∧ validCircuit i.1 i.2 l
 
-section
-variable {A : Type} [BitstringEncoding A] {n : A → ℕ} {es : A → List (ℕ × ℕ)}
-
--- Canonicalize just the field passed to a raw operation (successor or indexing).
-private theorem readRaw {B C : Type} [BitstringEncoding B] [BitstringEncoding C]
-    {f : A → B} {g : B → C} (hf : Reads f) (hc : PolyCanonical B) (hg : PolyRaw g) :
-    Reads (fun p => g (f p)) := by
-  obtain ⟨F, hF, ef⟩ := hf
-  obtain ⟨K, hK, ek⟩ := hc
-  obtain ⟨G, hG, eg⟩ := hg
-  refine ⟨_, (hF.comp hK).comp hG, fun h => ?_⟩
-  simp only [Function.comp_apply, ek _ _ (ef h), eg, bitDecode_bitEncode]
-
-private theorem checkBoolEq {f g : A → Bool} (hf : Reads f) (hg : Reads g) :
-    Checks (fun p => f p = g p) := by
-  obtain ⟨F, hF, ef⟩ := hf
-  obtain ⟨G, hG, eg⟩ := hg
-  refine ⟨_, IsPolyTime.combine (· == ·) (polyHead hF) (polyHead hG), fun h => ?_⟩
-  simp [bool_eq_of_decode (ef h), bool_eq_of_decode (eg h)]
-
-private theorem polyForward {u v : A → ℕ} (hn : Reads n) (hu : Reads u) (hv : Reads v) :
-    Checks (fun p => forward (n p) (u p) (v p)) := by
-  have hs := readRaw hu polyCanonical_nat PolyRaw.succ
-  exact (Checks.eq hs hv).or ((Checks.eq hs hn).and (Checks.eq hv (.const 0)))
-
-private theorem polyEdge {u v : A → ℕ} (he : Reads es) (hu : Reads u) (hv : Reads v) :
-    Checks (fun p => edgeListed (es p) (u p) (v p)) := by
-  simpa only [edgeListed, and_or_left, exists_or, ← Prod.mk.injEq, Prod.mk.eta,
-    exists_eq_right, joins] using Checks.joins he hu hv
-
-private theorem polyChord {a b : A → Entry} (hn : Reads n) (he : Reads es)
-    (ha : Reads a) (hb : Reads b) :
-    Checks (fun p => chordListed (n p) (es p) (a p) (b p)) :=
-  (polyEdge he ha.fst.fst hb.fst.fst).and ((polyForward hn ha.snd hb.snd).not.and
-    (polyForward hn hb.snd ha.snd).not)
-
-private theorem polyEdges (hn : Reads n) (he : Reads es) :
-    Checks (fun p => validEdges (n p) (es p)) := by
-  unfold validEdges
-  apply Checks.and
-  · apply Checks.all he
-    exact (Checks.lt Reads.self.snd.fst hn.lift).and ((Checks.lt Reads.self.snd.snd hn.lift).and
-      (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not)
-  · have rows := readRaw he (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-      polyCanonical_nat)) PolyRaw.zipIdx
-    apply Checks.all rows
-    apply Checks.all rows.lift
-    let E := (ℕ × ℕ) × ℕ
-    have a : Reads (fun p : (A × E) × E => p.1.2) := Reads.self.fst.snd
-    have b : Reads (fun p : (A × E) × E => p.2) := Reads.self.snd
-    exact (Checks.eq a.snd b.snd).not.imp
-      (((Checks.eq a.fst.fst b.fst.fst).and (Checks.eq a.fst.snd b.fst.snd)).not.and
-        ((Checks.eq a.fst.fst b.fst.snd).and (Checks.eq a.fst.snd b.fst.fst)).not)
-
-private theorem polyCircuit {l : A → Certificate} (hn : Reads n) (he : Reads es)
-    (hl : Reads l) : Checks (fun p => validCircuit (n p) (es p) (l p)) := by
-  have rows := readRaw hl (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-    (polyCanonical_prod polyCanonical_bool polyCanonical_bool))) PolyRaw.zipIdx
-  have row : Reads (fun p : A × Entry => p.2) := Reads.self.snd
-  have ha : Reads (fun p : (A × Entry) × Entry => p.1.2) := row.lift
-  have hb : Reads (fun p : (A × Entry) × Entry => p.2) := Reads.self.snd
-  have hc : Reads (fun p : ((A × Entry) × Entry) × Entry => p.2) := Reads.self.snd
-  have hd : Reads (fun p : (((A × Entry) × Entry) × Entry) × Entry => p.2) := Reads.self.snd
-  have adj := polyEdge he.lift.lift ha.fst.fst hb.fst.fst
-  unfold validCircuit
-  dsimp only
-  refine Checks.and ?_ (Checks.and ?_ (Checks.and ?_ (Checks.and ?_
-    (Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_))))))
-  all_goals apply Checks.all rows
-  · exact Checks.lt row.fst.fst hn.lift
-  · apply Checks.all rows.lift
-    exact (Checks.eq ha.fst.fst hb.fst.fst).imp (Checks.eq ha.snd hb.snd)
-  · apply Checks.all rows.lift
-    exact (polyForward hn.lift.lift ha.snd hb.snd).imp adj
-  · apply Checks.all rows.lift
-    exact adj.imp (checkBoolEq ha.fst.snd.fst hb.fst.snd.fst).not
-  · apply Checks.all rows.lift
-    apply Checks.all rows.lift.lift
-    apply Checks.imp (polyChord hn.lift.lift.lift he.lift.lift.lift ha.lift hb.lift)
-    exact (polyChord hn.lift.lift.lift he.lift.lift.lift ha.lift hc).imp
-      (Checks.eq hb.snd.lift hc.snd)
-  · apply Checks.all rows.lift
-    exact (polyChord hn.lift.lift he.lift.lift ha hb).imp
-      (checkBoolEq ha.fst.snd.snd hb.fst.snd.snd)
-  · apply Checks.all rows.lift
-    apply Checks.all rows.lift.lift
-    apply Checks.all rows.lift.lift.lift
-    apply Checks.imp (Checks.lt ha.snd.lift.lift hb.snd.lift.lift)
-    apply Checks.imp (Checks.lt hb.snd.lift.lift hc.snd.lift)
-    apply Checks.imp (Checks.lt hc.snd.lift hd.snd)
-    apply Checks.imp (polyChord hn.lift.lift.lift.lift he.lift.lift.lift.lift ha.lift.lift hc.lift)
-    apply Checks.imp (polyChord hn.lift.lift.lift.lift he.lift.lift.lift.lift hb.lift.lift hd)
-    exact (checkBoolEq ha.fst.snd.snd.lift.lift hb.fst.snd.snd.lift.lift).not
-  · exact ((Checks.eq row.snd (.const 0)).or
-      (Checks.eq (readRaw row.snd polyCanonical_nat PolyRaw.succ) hn.lift)).imp
-        (checkBoolEq row.fst.snd.snd (.const true))
-
-end
-
-private theorem polyAccepts : Checks (fun p : HamiltonianCycleUndirectedInstance × Certificate =>
-    Accepts p.1 p.2) := by
-  have hi := (Reads.self (α := HamiltonianCycleUndirectedInstance × Certificate)).fst
-  exact (Checks.lt hi.fst (.const 3)).not.and ((Checks.lengthEq Reads.self.snd hi.fst).and
-    ((polyEdges hi.fst hi.snd).and (polyCircuit hi.fst hi.snd Reads.self.snd)))
+open Classical in
+private theorem polyAccepts : PolyRaw (fun p : HamiltonianCycleUndirectedInstance × Certificate =>
+    decide (Accepts p.1 p.2)) := by
+  simp only [Accepts, validEdges, validCircuit, chordListed, edgeListed, forward, ne_eq,
+    ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem]
+  simp only [imp_iff_not_or, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
 
 private theorem indexed_all {A : Type} {l : List A} {n : ℕ} (hn : l.length = n)
     {P : A × ℕ → Prop} :
@@ -1450,49 +1349,10 @@ private theorem indexed_all {A : Type} {l : List A} {n : ℕ} (hn : l.length = n
   obtain ⟨hk, rfl⟩ := hk
   exact h ⟨k, hn ▸ hk⟩
 
-private theorem validEdges_iff (n : ℕ) (es : List (ℕ × ℕ)) :
-    validEdges n es ↔ es.Nodup ∧ ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧
-      (e.2, e.1) ∉ es := by
-  simp only [validEdges, indexed_all rfl]
-  constructor
-  · rintro ⟨hb, hd⟩
-    have hinj : Function.Injective es.get := by
-      intro i j h
-      by_contra h'
-      have hne := fun h => h' (Fin.ext h)
-      exact (hd i j hne).1 ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
-    refine ⟨List.nodup_iff_injective_get.mpr hinj, ?_⟩
-    intro e he
-    obtain ⟨hu, hv, hn⟩ := hb e he
-    refine ⟨hu, hv, hn, ?_⟩
-    intro hr
-    obtain ⟨i, hi, h₁⟩ := List.getElem_of_mem he
-    obtain ⟨j, hj, h₂⟩ := List.getElem_of_mem hr
-    by_cases hij : i = j
-    · subst j
-      exact hn (congrArg Prod.fst (h₁.symm.trans h₂))
-    · exact (hd ⟨i, hi⟩ ⟨j, hj⟩ hij).2 ⟨by rw [h₁, h₂], by rw [h₁, h₂]⟩
-  · rintro ⟨hd, hb⟩
-    refine ⟨fun e he => ⟨(hb e he).1, (hb e he).2.1, (hb e he).2.2.1⟩, ?_⟩
-    intro i j hij
-    refine ⟨fun h => hij (congrArg Fin.val (hd.injective_get (Prod.ext h.1 h.2))), ?_⟩
-    intro h
-    have hh : (es[i.val].2, es[i.val].1) = es[j.val] := Prod.ext h.2 h.1
-    exact (hb _ (List.getElem_mem i.isLt)).2.2.2 (hh ▸ List.getElem_mem j.isLt)
-
 private theorem listed_adj {n : ℕ} {es : List (ℕ × ℕ)} {u v : Fin n} :
     edgeListed es u.val v.val ↔ (Graph (n, es)).Adj u v := by
   change _ ↔ u ≠ v ∧ ((u.val, v.val) ∈ es ∨ (v.val, u.val) ∈ es)
-  simp only [edgeListed, ne_eq, ← Fin.val_inj]
-  constructor
-  · rintro ⟨hne, e, hm, h | h⟩
-    · have he : e = (u.val, v.val) := Prod.ext h.1 h.2
-      exact ⟨hne, .inl (he ▸ hm)⟩
-    · have he : e = (v.val, u.val) := Prod.ext h.1 h.2
-      exact ⟨hne, .inr (he ▸ hm)⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, _, h, .inl ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, _, h, .inr ⟨rfl, rfl⟩⟩
+  simp only [edgeListed, ne_eq, Fin.val_inj]
 
 private def packed {n : ℕ} (f : Equiv.Perm (Fin n)) (color side : Fin n → Bool) : Certificate :=
   List.ofFn fun i => ((f i).val, color i, side i)
@@ -1559,7 +1419,7 @@ private theorem accepts_sound {i : HamiltonianCycleUndirectedInstance} {l : Cert
     have hne := hcolor a b huv
     simp only [Equiv.symm_apply_apply]
     cases ha : color a <;> cases hb : color b <;> simp_all
-  exact ⟨⟨⟨by omega, (validEdges_iff n es).mp he⟩, bip, drawing_from_pages hn' hm hs,
+  exact ⟨⟨⟨by omega, he⟩, bip, drawing_from_pages hn' hm hs,
     (chord_degree hn' hc).mp hm⟩, hn', (hamiltonian_circuit hn').mpr ⟨f, hc⟩⟩
 
 private theorem cycle_order_bound {n : ℕ} [NeZero n] {es : List (ℕ × ℕ)}
@@ -1572,18 +1432,17 @@ private theorem cycle_order_bound {n : ℕ} [NeZero n] {es : List (ℕ × ℕ)}
   have onto : Function.Surjective endpoint := by
     intro u
     obtain ⟨i, rfl⟩ := f.surjective u
-    obtain ⟨_, e, hem, h | h⟩ := listed_adj.mpr (hc i)
-    · obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hem
-      exact ⟨(⟨k, hk⟩, true), Fin.ext h.1⟩
-    · obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hem
-      exact ⟨(⟨k, hk⟩, false), Fin.ext h.2⟩
+    obtain ⟨_, h | h⟩ := listed_adj.mpr (hc i)
+    · obtain ⟨k, hk, heq⟩ := List.getElem_of_mem h
+      exact ⟨(⟨k, hk⟩, true), Fin.ext (congrArg Prod.fst heq)⟩
+    · obtain ⟨k, hk, heq⟩ := List.getElem_of_mem h
+      exact ⟨(⟨k, hk⟩, false), Fin.ext (congrArg Prod.snd heq)⟩
   simpa [mul_comm] using Fintype.card_le_of_surjective endpoint onto
 
-private theorem accepts_complete {x : List Bool} {i : HamiltonianCycleUndirectedInstance}
-    (hx : bitDecode x = some i) (hi : WellFormed i) (hc : HamiltonianCycleUndirectedFeasible i) :
+private theorem accepts_complete {i : HamiltonianCycleUndirectedInstance}
+    (hi : WellFormed i) (hc : HamiltonianCycleUndirectedFeasible i) :
     ∃ l : Certificate, Accepts i l ∧
-      (bitEncode l).length ≤
-        (Polynomial.C 44 * (Polynomial.X + 1) ^ 2 : Polynomial ℕ).eval x.length := by
+      (bitEncode l).length ≤ 2 * (bitEncode i).length * (2 * (bitEncode i).length + 9) := by
   classical
   obtain ⟨n, es⟩ := i
   obtain ⟨hw, hb, hp, hdegree⟩ := hi
@@ -1604,27 +1463,23 @@ private theorem accepts_complete {x : List Bool} {i : HamiltonianCycleUndirected
   obtain ⟨g, side, ht, hm, hs⟩ :=
     pages_of_planar hn hf ((chord_degree hn hf).mpr hdegree) hp C @proper
   let l := packed g (C ∘ g) side
-  refine ⟨l, ⟨by omega, packed_len .., (validEdges_iff n es).mpr hw.2,
-    (circuit_packed_iff hn g (C ∘ g) side).mpr
-      ⟨ht, fun _ _ h => proper h, hm, hs⟩⟩, ?_⟩
-  have count := cycle_order_bound (fun e he => ⟨(hw.2.2 e he).1, (hw.2.2 e he).2.1⟩) ht
-  have nbound := count.trans (Nat.mul_le_mul_left 2 (decoded_snd_list_length_le hx))
-  have hbnd := length_bitEncode_list_le (l := l) (m := 2 * n + 5) (by
+  refine ⟨l, ⟨by omega, packed_len .., hw.2, (circuit_packed_iff hn g (C ∘ g) side).mpr
+    ⟨ht, fun _ _ h => proper h, hm, hs⟩⟩, ?_⟩
+  have count : n ≤ 2 * es.length :=
+    cycle_order_bound (fun e he => ⟨(hw.2.2 e he).1, (hw.2.2 e he).2.1⟩) ht
+  have hlen := length_le_length_bitEncode es
+  have hbnd := length_bitEncode_list_le (l := l) (m := 2 * n.size + 5) (by
     intro p hp
     obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
-    have hs := (size_le_self (g k).val).trans (g k).isLt.le
+    have hs := Nat.size_le_size (g k).isLt.le
     simp only [length_bitEncode_prod, length_bitEncode_bool, BinaryNatEncoding.length_bitEncode]
     omega)
   rw [packed_len] at hbnd
-  have bound := hbnd.trans (Nat.mul_le_mul nbound
-    (by omega : 2 * (2 * n + 5) + 1 ≤ 8 * x.length + 11))
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_X, Polynomial.eval_one]
-  nlinarith
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  exact hbnd.trans (Nat.mul_le_mul (by omega) (by omega))
 
 end Verifier
 
-open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 /-- **HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A
@@ -1632,17 +1487,22 @@ yes-instance has a polynomially bounded certificate checkable in polynomial time
 public theorem hamiltonianCircuitPlanarBipartiteSubcubic_mem_NP :
     hamiltonianCircuitPlanarBipartiteSubcubicDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have hb := polyDecodable_bool
-  have hi : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod hn (polyDecodable_list (polyDecodable_prod hn hn))
-  have hc : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hb hb))
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i) (check := Accepts)
-    hi hc (Polynomial.C 44 * (Polynomial.X + 1) ^ 2) (fun x => ?_) polyAccepts
-    (fun _ _ h => accepts_sound h) (fun _ _ hx h => accepts_complete hx h.1 h.2)
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
-    simp [hamiltonianCircuitPlanarBipartiteSubcubicDec, hx]
+  have cn := polyCanonical_nat
+  have cb := polyCanonical_bool
+  have dn := polyDecodable_nat
+  have db := polyDecodable_bool
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn)))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cb cb)))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod db db)))
+    (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i) (fun x => ?_) polyAccepts
+    (fun _ _ h => accepts_sound (of_decide_eq_true h))
+    (Polynomial.C 2 * Polynomial.X * (Polynomial.C 2 * Polynomial.X + Polynomial.C 9)) ?_
+  · cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
+      simp [hamiltonianCircuitPlanarBipartiteSubcubicDec, hx]
+  · rintro i ⟨hi, hc⟩
+    simpa only [decide_eq_true_eq, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
+      Polynomial.eval_X] using accepts_complete hi hc
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubic
