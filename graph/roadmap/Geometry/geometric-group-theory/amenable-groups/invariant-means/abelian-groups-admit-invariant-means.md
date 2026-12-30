@@ -25,7 +25,7 @@ $$
 m_\omega(f)=\lim_{n\to\omega}\frac{1}{2n+1}\sum_{x=-n}^{n} f(x).
 $$
 
-The goals are existence of these [limits](../../../../Order/filters/filter-bases/the-preimage-criterion-for-filter-limits/the-preimage-criterion-for-filter-limits.md) and the left-invariant mean property for $(k\cdot f)(x)=f(x-k)$, where $k,x\in\mathbb Z$. See [symmetric integer intervals](symmetric-integer-intervals-are-folner.md).
+The goals are existence of these [limits](../../../../Order/filters/filter-bases/the-preimage-criterion-for-filter-limits/the-preimage-criterion-for-filter-limits.md) and the left-invariant mean property for $(k\cdot f)(x)=f(x-k)$, where $k,x\in\mathbb Z$. See [symmetric integer intervals](folner-sequence-of-symmetric-integer-intervals.md).
 
 ## Sources
 
