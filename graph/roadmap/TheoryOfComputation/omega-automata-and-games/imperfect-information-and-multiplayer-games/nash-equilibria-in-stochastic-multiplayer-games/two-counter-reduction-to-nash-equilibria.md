@@ -13,16 +13,15 @@
 
 ## Proof depends on
 
-None.
+- [The game simulating a two-counter machine](two-counter-simulation-game.md): the game, for a machine without consecutive zero tests.
+- [An infinite two-counter computation yields a pure equilibrium of the simulation game won by player 0](infinite-computation-gives-pure-equilibrium.md): from condition 1 to condition 2.
+- [An equilibrium of the simulation game won by player 0 yields an infinite two-counter computation](equilibrium-won-by-player-0-gives-infinite-computation.md): from condition 3 to condition 1.
 
 ## Expansion
 
-The source's proof (Section 4.3, pp. 27–31, with Figure 8 on p. 28) has these steps, which a good expansion states as pages:
+This page becomes ready once:
 
-- It assumes, without loss of generality, that no zero test of $\mathcal M$ leads to a state that again performs a zero test. A page should give a computable transformation of deterministic two-counter machines that achieves this and keeps the computation infinite exactly when it was.
-- The game is assembled from gadgets $S^t_{\gamma,q}$, $I^t_q$ and $C^t_{\gamma,j}$, one for each state $q$, each instruction $\gamma$ or the initial label $\mathrm{init}$, each counter $j$ and each parity $t$.
-- Lemma 4.10 (p. 29).
-- The implications (1 ⇒ 2), (2 ⇒ 3) and (3 ⇒ 1).
+- Every deterministic two-counter machine can be transformed, computably, into a deterministic two-counter machine in which the target state of every zero test has at most one outgoing transition and whose computation is infinite exactly when that of the original machine is (proof prerequisite; not yet stated)
 
 ## Sources
 

@@ -27,7 +27,7 @@ For PureNE the source shows (Remark 4.11) undecidability already for $9$ players
 
 ## Proof depends on
 
-- [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-machines-to-nash-equilibria.md)
+- [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-reduction-to-nash-equilibria.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [The halting problem is not co-recognizable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 - [Decidable predicates are recognizable by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable-2.md)

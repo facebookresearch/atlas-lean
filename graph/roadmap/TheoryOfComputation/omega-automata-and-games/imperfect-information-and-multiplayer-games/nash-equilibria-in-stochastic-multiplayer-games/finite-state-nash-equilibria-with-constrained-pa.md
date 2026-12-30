@@ -25,7 +25,7 @@ finite Markov chain and finitely many finite Markov decision processes; the plai
 
 ## Proof depends on
 
-- [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-machines-to-nash-equilibria.md)
+- [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-reduction-to-nash-equilibria.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
