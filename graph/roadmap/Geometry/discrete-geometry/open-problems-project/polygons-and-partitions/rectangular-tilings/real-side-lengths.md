@@ -12,9 +12,9 @@ All rectangles have positive real side lengths. If tile $i$ has side lengths $a_
 
 The question does not assume an answer.
 
-## Expansion
+## Answer
 
-Separate the finite tiling condition on the closed regions from the conditions on their side lengths. Neither the aspect ratio of the outer rectangle nor the number of tiles is prescribed.
+Yes: [seven rectangles of equal area and pairwise distinct perimeters tile a square](seven-equal-area-rectangles-tile-a-square.md). Neither the aspect ratio of the outer rectangle nor the number of tiles is prescribed by the question.
 
 ## Sources
 

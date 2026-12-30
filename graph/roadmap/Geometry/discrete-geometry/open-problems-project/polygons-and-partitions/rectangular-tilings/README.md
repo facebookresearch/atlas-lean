@@ -3,6 +3,7 @@
 The outer rectangle and the number of tiles are both free to vary. The question is whether all tiles can have the same area while each has a different perimeter.
 
 - [Rectangular tiles with real side lengths](real-side-lengths.md)
+- [Seven rectangles of equal area and distinct perimeters tile a square](seven-equal-area-rectangles-tile-a-square.md), which answers the question for real side lengths
 - [The conjecture for rational side lengths](rational-side-lengths.md)
 - [Equal-volume boxes with distinct surface areas](equal-volume-boxes.md)
 
