@@ -13,7 +13,7 @@ If there are no points the cost is zero; if there are points but $k = 0$ there i
 
 The [zero-reset version](k-means-clustering/exists-cost-const.md) fixes the center of every
 empty cluster at zero on each update. For the separate question of assignment stabilization, see
-[Lloyd assignments can cycle at constant cost](lloyd-assignments-can-cycle-at-constant-cost.md).
+[A two-point Lloyd cycle at constant cost](two-point-lloyd-cycle-at-constant-cost.md).
 
 ## Depends on
 

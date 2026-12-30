@@ -18,7 +18,8 @@ Structure in unlabelled data: k-means, single-linkage hierarchical clustering, a
 - [Contrastive and metric representation learning](contrastive-and-metric-representation-learning/README.md)
 - [Manifold learning and nonlinear embeddings](manifold-learning-and-nonlinear-embeddings/README.md)
 - [PCA, ICA and matrix factorization guarantees](pca-ica-and-matrix-factorization-guarantees/README.md)
-- [Lloyd assignments can cycle at constant cost](lloyd-assignments-can-cycle-at-constant-cost.md)
+- [A two-label Lloyd step that switches labels on ties](lloyd-step-switching-labels-on-ties.md)
+- [A two-point Lloyd cycle at constant cost](two-point-lloyd-cycle-at-constant-cost.md)
 
 ## Related topics
 
