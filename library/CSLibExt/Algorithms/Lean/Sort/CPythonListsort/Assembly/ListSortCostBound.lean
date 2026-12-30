@@ -178,27 +178,20 @@ private theorem replayTopLevelMergePlan_formedLengthRelation
     {input : RunSpan} {events : List PolicyEvent} {plan : MergePlan}
     (hreplay : replayTopLevelMergePlan? input events = some plan) :
     ∀ push, .formed push ∈ events → FormedLengthRelation push := by
-  by_cases hzero : input.len = 0
-  · rw [replayTopLevelMergePlan?, if_pos hzero] at hreplay
-    by_cases hevents : events = []
-    · subst events
-      simp
-    · rw [if_neg hevents] at hreplay
-      contradiction
-  · rw [replayTopLevelMergePlan?, if_neg hzero] at hreplay
-    by_cases hone : input.len = 1
-    · rw [if_pos hone] at hreplay
-      by_cases hevents : events = []
-      · subst events
-        simp
-      · rw [if_neg hevents] at hreplay
-        contradiction
-    · rw [if_neg hone] at hreplay
-      unfold replayMergePlan? at hreplay
-      cases hforest : replayPolicyEvents? input events with
-      | none => simp [hforest] at hreplay
-      | some forest =>
-          exact replayPolicyEvents_formedLengthRelation hforest
+  have bypass_no_events {expected : MergePlan}
+      (h : (if events = [] then some expected else none) = some plan) :
+      events = [] := by
+    by_contra hne
+    simp [hne] at h
+  unfold replayTopLevelMergePlan? at hreplay
+  split at hreplay
+  · simp [bypass_no_events hreplay]
+  split at hreplay
+  · simp [bypass_no_events hreplay]
+  unfold replayMergePlan? at hreplay
+  cases hforest : replayPolicyEvents? input events with
+  | none => simp [hforest] at hreplay
+  | some forest => exact replayPolicyEvents_formedLengthRelation hforest
 
 /-- Reindex the profile extracted from a valid finite-width PowerSort plan by
 the ordinary natural input length.  The platform bound is exactly what rules
@@ -242,142 +235,54 @@ private theorem powerPlan_naturalProfile_entropyBound
   simpa [naturalRunProfileOfPowerPlan, ListSortInput.runSpan,
     listSizeWord_toNat hSize] using hbound
 
-private theorem listsort_mergeCost_bound_empty
-    (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
+private theorem listsort_mergeCost_bound_endpoint
+    {lt : BoolComparator κ} {reverse : Bool} {input : ListSortInput κ ν}
+    {plan : MergePlan} {lengths : List Nat}
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX)
-    (hEmpty : input.slice.entries.size = 0) :
-    ∃ (result : ListSortImplResult κ ν)
-      (profile : RunProfile input.slice.entries.size)
-      (implementationPlan powerSortPlan : MergePlan),
-      ListSortMergeCostPost lt reverse input result profile
-        implementationPlan powerSortPlan := by
-  rcases listSortTraced_safe lt reverse input hSize with
-    ⟨result, hsafety⟩
-  rcases listSortTraced_policy_empty lt reverse input hEmpty with
-    ⟨endpointResult, hendpoint⟩
-  have hresultEq : endpointResult = result :=
-    Option.some.inj (hendpoint.resultEq.symm.trans hsafety.resultEq)
-  subst endpointResult
-  let profile : RunProfile input.slice.entries.size :=
-    { lengths := []
-      sum_eq := by simp [hEmpty]
-      positive := by simp }
-  have hpower : PowerMergePlanValid input.runSpan.base
-      (BitVec.ofNat 64 input.runSpan.len) MergePlan.empty := by
-    simp [PowerMergePlanValid, ListSortInput.runSpan, hEmpty]
-  have hentropy : (0 : Real) ≤
-      (input.slice.entries.size : Real) * profile.entropy +
-        2 * (input.slice.entries.size : Real) := by
-    simp [hEmpty]
-  have hoptimal : (0 : Real) ≤
-      (optimalAlphabeticMergeCost profile.lengths : Real) +
-        2 * (input.slice.entries.size : Real) := by
-    simp [profile, hEmpty]
-  refine ⟨result, profile, .empty, .empty, ?_⟩
-  refine
-    { safety := hsafety
-      normalizedReplay := hendpoint.normalizedReplay
-      profileLengths := ?_
-      implementationLeaves := ?_
-      implementationCost := ?_
-      weightedPathCost := MergePlan.mergeCost_eq_weightedPathLength .empty
-      formedLengthRelation := ?_
-      powerLeaves := ?_
-      powerValid := hpower
-      implementation_le_power := by rfl
-      entropyBound := ?_
-      optimalAlphabeticBound := ?_
-      emptyCase := ?_
-      singletonCase := ?_
-      activeCase := ?_ }
-  · simpa [profile] using hendpoint.normalizedFormedLengths.symm
-  · rfl
-  · simpa [MergePlan.mergeCost] using hendpoint.rawLogicalMergeCost.symm
-  · intro push hpush
-    rw [hendpoint.policyEvents] at hpush
-    simp at hpush
-  · rfl
-  · simpa [hendpoint.rawLogicalMergeCost] using hentropy
-  · simpa [hendpoint.rawLogicalMergeCost] using hoptimal
-  · intro _
-    exact ⟨hendpoint.policyEvents, rfl, rfl, rfl,
-      hendpoint.rawLogicalMergeCost⟩
-  · intro hone
-    omega
-  · intro hactive
-    omega
-
-private theorem listsort_mergeCost_bound_singleton
-    (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
-    (hSize : input.slice.entries.size ≤ PY_LIST_MAX)
-    (hSingleton : input.slice.entries.size = 1) :
+    (hSmall : input.slice.entries.size < 2)
+    (hendpoint : ∃ result, ListSortPolicyEndpointPost lt reverse input result plan lengths)
+    (hpower : PowerMergePlanValid input.runSpan.base
+      (BitVec.ofNat 64 input.runSpan.len) plan) :
     ∃ result profile implementationPlan powerSortPlan,
       ListSortMergeCostPost lt reverse input result profile
         implementationPlan powerSortPlan := by
-  rcases listSortTraced_safe lt reverse input hSize with
-    ⟨result, hsafety⟩
-  rcases listSortTraced_policy_singleton lt reverse input hSingleton with
-    ⟨endpointResult, hendpoint⟩
-  have hresultEq : endpointResult = result :=
-    Option.some.inj (hendpoint.resultEq.symm.trans hsafety.resultEq)
-  subst endpointResult
-  let profile : RunProfile input.slice.entries.size :=
-    { lengths := [1]
-      sum_eq := by simp [hSingleton]
-      positive := by simp }
-  let singletonPlan : MergePlan := .tree (.leaf 1)
-  have hpower : PowerMergePlanValid input.runSpan.base
-      (BitVec.ofNat 64 input.runSpan.len) singletonPlan := by
-    simp only [ListSortInput.runSpan, hSingleton]
-    rw [powerMergePlanValid_singleton_iff]
-    norm_num
-  have hentropy : (0 : Real) ≤
-      (input.slice.entries.size : Real) * profile.entropy +
-        2 * (input.slice.entries.size : Real) := by
-    have hprofileEntropy : profile.entropy = 0 := by
-      simp [profile, RunProfile.entropy, RunProfile.fractions,
-        binaryEntropy, binaryEntropyTerm, Real.logb, hSingleton]
-    rw [hprofileEntropy]
-    positivity
-  have hoptimal : (0 : Real) ≤
-      (optimalAlphabeticMergeCost profile.lengths : Real) +
-        2 * (input.slice.entries.size : Real) := by
-    simp [profile, hSingleton]
-  refine ⟨result, profile, singletonPlan, singletonPlan, ?_⟩
+  obtain ⟨result, hsafety⟩ := listSortTraced_safe lt reverse input hSize
+  obtain ⟨_, endpoint⟩ := hendpoint
+  let profile := naturalRunProfileOfPowerPlan input hSize plan hpower
+  have hcost := endpoint.planMergeCost.trans endpoint.rawLogicalMergeCost.symm
+  have hentropy := powerPlan_naturalProfile_entropyBound input hSize plan hpower
+  dsimp only at hentropy
+  rw [hcost] at hentropy
+  have endpoint_lengths (p : MergePlan)
+      (hp : replayTopLevelMergePlan? input.runSpan [] = some p) :
+      plan = p ∧ profile.lengths = p.runLengths := by
+    rw [← endpoint.policyEvents] at hp
+    have heq := Option.some.inj (endpoint.normalizedReplay.symm.trans hp)
+    exact ⟨heq, congrArg MergePlan.runLengths heq⟩
+  refine ⟨result, profile, plan, plan, ?_⟩
   refine
     { safety := hsafety
-      normalizedReplay := hendpoint.normalizedReplay
-      profileLengths := ?_
-      implementationLeaves := ?_
-      implementationCost := ?_
-      weightedPathCost :=
-        MergePlan.mergeCost_eq_weightedPathLength singletonPlan
-      formedLengthRelation := ?_
-      powerLeaves := ?_
+      normalizedReplay := endpoint.normalizedReplay
+      profileLengths := endpoint.planRunLengths.trans endpoint.normalizedFormedLengths.symm
+      implementationLeaves := rfl
+      implementationCost := hcost
+      weightedPathCost := plan.mergeCost_eq_weightedPathLength
+      formedLengthRelation := replayTopLevelMergePlan_formedLengthRelation endpoint.normalizedReplay
+      powerLeaves := rfl
       powerValid := hpower
-      implementation_le_power := by rfl
-      entropyBound := ?_
-      optimalAlphabeticBound := ?_
+      implementation_le_power := le_rfl
+      entropyBound := hentropy
+      optimalAlphabeticBound := mergeCost_le_optimalAlphabetic_add_two profile hentropy
       emptyCase := ?_
       singletonCase := ?_
-      activeCase := ?_ }
-  · simpa [profile] using hendpoint.normalizedFormedLengths.symm
-  · rfl
-  · simpa [singletonPlan, MergePlan.mergeCost, MergeTree.mergeCost] using
-      hendpoint.rawLogicalMergeCost.symm
-  · intro push hpush
-    rw [hendpoint.policyEvents] at hpush
-    simp at hpush
-  · rfl
-  · simpa [hendpoint.rawLogicalMergeCost] using hentropy
-  · simpa [hendpoint.rawLogicalMergeCost] using hoptimal
-  · intro hzero
-    omega
-  · intro _
-    exact ⟨hendpoint.policyEvents, rfl, rfl, rfl,
-      hendpoint.rawLogicalMergeCost⟩
-  · intro hactive
-    omega
+      activeCase := fun h => (Nat.not_le_of_lt hSmall h).elim }
+  · intro hEmpty
+    obtain ⟨heq, hlens⟩ := endpoint_lengths .empty (by simp [ListSortInput.runSpan, hEmpty])
+    exact ⟨endpoint.policyEvents, heq, heq, hlens, endpoint.rawLogicalMergeCost⟩
+  · intro hSingleton
+    obtain ⟨heq, hlens⟩ := endpoint_lengths (.tree (.leaf 1)) (by
+      simp [ListSortInput.runSpan, hSingleton])
+    exact ⟨endpoint.policyEvents, heq, heq, hlens, endpoint.rawLogicalMergeCost⟩
 
 private theorem listsort_mergeCost_bound_active
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
@@ -452,16 +357,13 @@ private theorem listsort_mergeCost_bound_active
     rw [hfullReplay]
     simpa [implementationPlan] using
       normalizePolicyForest_singleton input.runSpan closedRoot hclosedSpan
-  have hzero : input.runSpan.len ≠ 0 := by
-    simp only [ListSortInput.runSpan]
-    omega
-  have hone : input.runSpan.len ≠ 1 := by
+  have hnotBypass : input.runSpan.len ≠ 0 ∧ input.runSpan.len ≠ 1 := by
     simp only [ListSortInput.runSpan]
     omega
   have hnormalized :
       replayTopLevelMergePlan? input.runSpan events =
         some implementationPlan := by
-    simpa [replayTopLevelMergePlan?, hzero, hone] using hmergeReplay
+    simpa [replayTopLevelMergePlan?, hnotBypass] using hmergeReplay
   have himplementationExact := replayTopLevelMergePlan_exact hnormalized
   have hscanLeaves :
       forestRunLengths openForest =
@@ -478,7 +380,7 @@ private theorem listsort_mergeCost_bound_active
   have htopLevelFormed :
       topLevelFormedLengths input.runSpan events =
         PolicyEvent.formedLengths scanEvents := by
-    rw [topLevelFormedLengths, if_neg hzero, if_neg hone, hformedEvents]
+    simpa [topLevelFormedLengths, hnotBypass] using hformedEvents
   let powerSortPlan := canonicalTopPairCompletion input.runSpan openForest
   have hpowerValid : PowerMergePlanValid input.runSpan.base
       (BitVec.ofNat 64 input.runSpan.len) powerSortPlan := by
@@ -612,10 +514,14 @@ theorem listsort_mergeCost_bound
       ListSortMergeCostPost lt reverse input result profile
         implementationPlan powerSortPlan := by
   by_cases hEmpty : input.slice.entries.size = 0
-  · exact listsort_mergeCost_bound_empty lt reverse input hSize hEmpty
+  · refine listsort_mergeCost_bound_endpoint hSize (by omega)
+      (listSortTraced_policy_empty lt reverse input hEmpty) ?_
+    simp [ListSortInput.runSpan, hEmpty]
   by_cases hSingleton : input.slice.entries.size = 1
-  · exact listsort_mergeCost_bound_singleton lt reverse input hSize
-      hSingleton
+  · refine listsort_mergeCost_bound_endpoint hSize (by omega)
+      (listSortTraced_policy_singleton lt reverse input hSingleton) ?_
+    simp only [ListSortInput.runSpan, hSingleton, powerMergePlanValid_singleton_iff]
+    norm_num
   have hActive : 2 ≤ input.slice.entries.size := by omega
   exact listsort_mergeCost_bound_active lt reverse input hSize hActive
 
