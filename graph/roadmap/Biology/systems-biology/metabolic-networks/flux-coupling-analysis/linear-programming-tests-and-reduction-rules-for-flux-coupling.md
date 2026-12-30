@@ -20,14 +20,6 @@ Use the flux cone $C$, the coupling relations $\xrightarrow{=0}$ ([directional c
 - *Feasibility rule:* any $v \in C$ certifies $i \mapsto j$ for all $i$ with $v_i = 0$ and $j$ with $v_j \ne 0$.
 - *Removing a fully reversible reaction* does not change the couplings among the non-fully-reversible reactions; up to $\dim \ker S_{\ast \mathrm{Rev}}$ such deletions can be made.
 
-## Depends on
-
-- [Flux coupling relations and the kernel test for full coupling](flux-coupling-relations-and-kernel-test-for-full-coupling.md)
-- [Directional Coupling](directional-coupling.md)
-- [Partial Coupling](partial-coupling.md)
-- [Uncoupling Witness](uncoupling-witness.md)
-- [Reversibility classes of reactions](reversibility-classes-of-reactions.md)
-
 ## Expansion
 
 For case 3, $L_{ij} > 0$ says that any flux with $v_j = 1$, hence by scaling any flux with $v_j > 0$, has $v_i > 0$, which is the contrapositive of $i \xrightarrow{=0} j$ for irreversible reactions; full coupling means the ratio $v_i / v_j$ is constant, which forces $\min v_i / v_j = L_{ij}$ and $\min v_j / v_i = L_{ji}$ to be reciprocal. Replacing the possibly unbounded problems of the classical Flux Coupling Finder by these bounded minimizations yields an optimal flux vector at every call, which the feasibility rule turns into many uncoupling certificates for free. Merging coupled columns and deleting dead ends and blocked reactions shrinks genome-scale networks substantially before any LP is solved; with the kernel test for full coupling and transitivity of directional coupling, most pairs are decided without an LP.
