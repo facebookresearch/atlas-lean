@@ -13,9 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Count
-import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -225,359 +223,83 @@ private theorem riordan_zero_iff (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (n : �
     rw [ht, sub_self] at h
     exact (mul_eq_zero.mp h).resolve_left htwo
 
-private theorem trinomial_digit_block_and_endpoint (a b : ℤ) (p : ℕ) (hp : p.Prime)
-    (K u v : ℕ) (hv : v < p ^ K) :
-    centralTrinomial a b (u * p ^ K + v) ≡
-        centralTrinomial a b u * centralTrinomial a b v [ZMOD p] ∧
-      centralTrinomial a b (p ^ K - 1) ≡
-        centralTrinomial a b (p - 1) ^ K [ZMOD p] := by
-  have hz : centralTrinomial a b 0 = 1 := by
-    simp [centralTrinomial, AddMonoidAlgebra.one_def,
-      -LaurentPolynomial.single_eq_C_mul_T]
-  let lucas := fun n : ℕ =>
-    (constantTerm_linearLaurent_pow_digits a b a a b p n hp).2
-  constructor
-  · rcases Nat.eq_zero_or_pos u with rfl | hu
-    · simp [hz]
-    have hlen := (Nat.digits_length_le_iff hp.one_lt v).mpr hv
-    have he := Nat.digits_append_zeroes_append_digits (b := p)
-      (k := K - (p.digits v).length) (n := v) hp.one_lt hu
-    rw [Nat.add_sub_of_le hlen] at he
-    have h := lucas (u * p ^ K + v)
-    rw [show u * p ^ K + v = v + p ^ K * u by ring, ← he, List.map_append,
-      List.map_append, List.prod_append, List.prod_append, List.map_replicate,
-      List.prod_replicate, hz, one_pow, mul_one] at h
-    simpa only [mul_comm, add_comm] using h.trans ((lucas v).symm.mul (lucas u).symm)
-  · have hof (J : ℕ) : Nat.ofDigits p (List.replicate J (p - 1)) = p ^ J - 1 := by
-      induction J with
-      | zero => simp
-      | succ J ih =>
-        rw [List.replicate_succ, Nat.ofDigits_cons, ih, pow_succ]
-        have hpow := Nat.one_le_pow J p hp.pos
-        have hmul := Nat.mul_le_mul_right p hpow
-        rw [Nat.mul_sub_left_distrib, Nat.mul_one, Nat.mul_comm p (p ^ J)]
-        have hp1 := hp.one_lt
-        omega
-    have hdigits := Nat.digits_ofDigits p hp.one_lt (List.replicate K (p - 1))
-      (by intro d hd; rw [(List.mem_replicate.mp hd).2]; exact Nat.sub_lt hp.pos Nat.one_pos)
-      (by intro h; rw [List.getLast_replicate]; exact Nat.sub_ne_zero_of_lt hp.one_lt)
-    rw [hof] at hdigits
-    simpa only [hdigits, List.map_replicate, List.prod_replicate] using lucas (p ^ K - 1)
-
-private noncomputable def riordan_truncatedCount (p K : ℕ) : ℕ :=
-  Nat.count (fun n => n + 1 < p ^ K ∧
-    3 * (centralTrinomial 1 1 n : ZMod p) =
-      (centralTrinomial 1 1 (n + 1) : ZMod p)) (p ^ K)
-
 private noncomputable def riordan_digitCount (p : ℕ) (e : ZMod p) : ℕ :=
   Nat.count (fun m => 3 * (centralTrinomial 1 1 m : ZMod p) =
     e * (centralTrinomial 1 1 (m + 1) : ZMod p)) (p - 1)
 
-private theorem riordan_truncated_recurrence (p : ℕ) (hp : p.Prime)
+/-- **Counts by last digit.** Let `p` be a prime, and let `T n` be the central trinomial coefficient
+`centralTrinomial 1 1 n` modulo `p`. Assume that `T r ≠ 0` for every `r < p` and that
+`T (p - 1) ^ 2 = 1`. For `e` modulo `p` and a natural number `N`, let `C e N` be the number of
+`n < N` with `3 * T n = e * T (n + 1)`. Then
+`C e (N * p) = N * riordan_digitCount p e + C (e * T (p - 1)) N`: the first term counts the `n`
+whose last base-`p` digit is less than `p - 1`, and the second those whose last digit is `p - 1`. -/
+private theorem riordan_count_mul (p : ℕ) (hp : p.Prime)
     (hne : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p]))
-    (hτ : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ 2 = 1) (K : ℕ) :
-    riordan_truncatedCount p (K + 1) = p * riordan_truncatedCount p K +
-      riordan_digitCount p ((centralTrinomial 1 1 (p - 1) : ZMod p) ^ K) := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  let t (n : ℕ) : ZMod p := centralTrinomial 1 1 n
-  let τ := t (p - 1)
-  let L := p ^ K
-  have hL : 0 < L := pow_pos hp.pos K
-  have ht0 : t 0 = 1 := by
-    simp [t, centralTrinomial, AddMonoidAlgebra.one_def,
-      -LaurentPolynomial.single_eq_C_mul_T]
-  have htne (n : ℕ) : t n ≠ 0 := by
-    intro h
-    apply centralTrinomial_mod_prime_ne_zero 1 1 p n hp hne
-    exact (ZMod.intCast_eq_intCast_iff _ _ _).mp (by simpa only [Int.cast_zero] using h)
-  have block (u v : ℕ) (hv : v < L) : t (u * L + v) = t u * t v := by
-    have h := (trinomial_digit_block_and_endpoint 1 1 p hp K u v hv).1
-    simpa only [Int.cast_mul] using (ZMod.intCast_eq_intCast_iff _ _ _).mpr h
-  have endpoint : t (L - 1) = τ ^ K := by
-    have h := (trinomial_digit_block_and_endpoint 1 1 p hp K 0 0 hL).2
-    simpa only [Int.cast_pow] using (ZMod.intCast_eq_intCast_iff _ _ _).mpr h
-  have hτK : τ ^ K * τ ^ K = 1 := by
-    rw [← pow_two, ← pow_mul, Nat.mul_comm K 2, pow_mul]
-    simpa only [one_pow] using congrArg (fun z : ZMod p => z ^ K) hτ
-  let P (n : ℕ) : Prop := 3 * t n = t (n + 1)
-  let E (d : ℕ) : Prop := 3 * t d = τ ^ K * t (d + 1)
-  have interior (d w : ℕ) (hw : w + 1 < L) : P (d * L + w) ↔ P w := by
-    dsimp only [P]
-    rw [Nat.add_assoc, block d (w + 1) hw, block d w (by omega), mul_left_comm]
-    exact ⟨mul_left_cancel₀ (htne d), congrArg (fun z => t d * z)⟩
-  have carry (d : ℕ) : P (d * L + (L - 1)) ↔ E d := by
-    have he : d * L + (L - 1) + 1 = (d + 1) * L := by
-      rw [Nat.add_one_mul]; omega
-    dsimp only [P, E]
-    rw [he, block d (L - 1) (by omega)]
-    have hi : t ((d + 1) * L) = t (d + 1) := by
-      simpa only [Nat.add_zero, ht0, mul_one] using block (d + 1) 0 hL
-    rw [hi, endpoint]
-    constructor
-    · intro h
-      calc 3 * t d = (3 * t d) * (τ ^ K * τ ^ K) := by rw [hτK, mul_one]
-        _ = τ ^ K * (3 * (t d * τ ^ K)) := by ring
-        _ = τ ^ K * t (d + 1) := by rw [h]
-    · intro h
-      calc 3 * (t d * τ ^ K) = (3 * t d) * τ ^ K := by ring
-        _ = (τ ^ K * t (d + 1)) * τ ^ K := by rw [h]
-        _ = (τ ^ K * τ ^ K) * t (d + 1) := by ring
-        _ = t (d + 1) := by rw [hτK, one_mul]
-  have F : riordan_truncatedCount p K = Nat.count P (L - 1) := by
-    rw [riordan_truncatedCount]
-    change Nat.count (fun n => n + 1 < L ∧ P n) L = _
-    conv_lhs => arg 2; rw [show L = L - 1 + 1 by omega]
-    rw [Nat.count_succ]
-    simp only [show ¬(L - 1 + 1 < L ∧ P (L - 1)) by omega, ite_false, add_zero]
-    rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-    congr 1
-    apply Finset.filter_congr
-    intro w hw
-    simp only [Finset.mem_range] at hw
-    exact and_iff_right (by omega)
-  let Q (n : ℕ) : Prop := n + 1 < p * L ∧ P n
-  have count_block (d : ℕ) (hd : d < p) :
-      Nat.count (fun w => Q (d * L + w)) L = riordan_truncatedCount p K +
-        if d + 1 < p ∧ E d then 1 else 0 := by
-    conv_lhs => arg 2; rw [show L = L - 1 + 1 by omega]
-    rw [Nat.count_succ, F]
-    congr 1
-    · rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-      congr 1
-      apply Finset.filter_congr
-      intro w hw
-      have hw' : w + 1 < L := by have := Finset.mem_range.mp hw; omega
-      have hlt : d * L + w + 1 < p * L := by nlinarith
-      simp only [Q, hlt, true_and, interior d w hw']
-    · apply if_congr _ rfl rfl
-      have he : d * L + (L - 1) + 1 = (d + 1) * L := by
-        rw [Nat.add_one_mul]; omega
-      simp only [Q, he, Nat.mul_lt_mul_right hL, carry]
-  have block_sum (q : ℕ) : Nat.count Q (q * L) =
-      ∑ d ∈ Finset.range q, Nat.count (fun w => Q (d * L + w)) L := by
-    induction q with
-    | zero => simp
-    | succ q ih => rw [Nat.add_mul, Nat.one_mul, Nat.count_add, ih, Finset.sum_range_succ]
-  rw [riordan_truncatedCount, pow_succ']
-  change Nat.count Q (p * L) = _
-  rw [block_sum, Finset.sum_congr rfl (fun d hd => count_block d (Finset.mem_range.mp hd)),
-    Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
-    Finset.sum_boole, riordan_digitCount, Nat.count_eq_card_filter_range]
-  simp only [Nat.cast_id]
-  congr 2
-  ext d
-  simp only [Finset.mem_filter, Finset.mem_range]
-  dsimp only [E, τ, t]
-  constructor
-  · rintro ⟨_, hd, he⟩
-    exact ⟨by omega, he⟩
-  · rintro ⟨hd, he⟩
-    exact ⟨by omega, by omega, he⟩
-
-private theorem riordan_even_count (p : ℕ) (hp : p.Prime)
-    (hne : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p]))
-    (hτ : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ 2 = 1) (J : ℕ) :
-    ((p : ℝ) ^ 2 - 1) * (riordan_truncatedCount p (2 * J) : ℝ) =
-      ((riordan_digitCount p (centralTrinomial 1 1 (p - 1) : ZMod p) : ℝ) +
-        p * riordan_digitCount p 1) * ((p : ℝ) ^ (2 * J) - 1) := by
-  induction J with
-  | zero => simp [riordan_truncatedCount, Nat.count_one]
-  | succ J ih =>
-    have he : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ (2 * J) = 1 := by
-      rw [pow_mul, hτ, one_pow]
-    have ho : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ (2 * J + 1) =
-        (centralTrinomial 1 1 (p - 1) : ZMod p) := by
-      rw [pow_succ, he, one_mul]
-    rw [show 2 * (J + 1) = 2 * J + 1 + 1 by omega,
-      riordan_truncated_recurrence p hp hne hτ,
-      riordan_truncated_recurrence p hp hne hτ, ho, he]
-    push_cast
-    rw [pow_succ, pow_succ]
-    linear_combination (p : ℝ) ^ 2 * ih
-
-private theorem riordan_block_counts (p : ℕ) (hp : p.Prime)
-    (hne : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) (K q : ℕ) :
-    let P := fun n => 3 * (centralTrinomial 1 1 n : ZMod p) =
-      (centralTrinomial 1 1 (n + 1) : ZMod p)
-    q * riordan_truncatedCount p K ≤ Nat.count P (q * p ^ K) ∧
-      Nat.count P (q * p ^ K) ≤ q * (riordan_truncatedCount p K + 1) := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
+    (hτ : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ 2 = 1) (e : ZMod p) (N : ℕ) :
+    let P := fun (e : ZMod p) (n : ℕ) => 3 * (centralTrinomial 1 1 n : ZMod p) =
+      e * (centralTrinomial 1 1 (n + 1) : ZMod p)
+    Nat.count (P e) (N * p) = N * riordan_digitCount p e +
+      Nat.count (P (e * centralTrinomial 1 1 (p - 1))) N := by
   intro P
-  let L := p ^ K
-  have hL : 0 < L := pow_pos hp.pos K
-  let t (n : ℕ) : ZMod p := centralTrinomial 1 1 n
-  have htne (n : ℕ) : t n ≠ 0 := by
-    intro h
-    apply centralTrinomial_mod_prime_ne_zero 1 1 p n hp hne
-    exact (ZMod.intCast_eq_intCast_iff _ _ _).mp (by simpa only [Int.cast_zero] using h)
-  have interior (u v : ℕ) (hv : v + 1 < L) : P (u * L + v) ↔ P v := by
-    have b0 := (trinomial_digit_block_and_endpoint 1 1 p hp K u v (by omega)).1
-    have b1 := (trinomial_digit_block_and_endpoint 1 1 p hp K u (v + 1) hv).1
-    have c0 : t (u * L + v) = t u * t v := by
-      simpa only [Int.cast_mul] using (ZMod.intCast_eq_intCast_iff _ _ _).mpr b0
-    have c1 : t (u * L + (v + 1)) = t u * t (v + 1) := by
-      simpa only [Int.cast_mul] using (ZMod.intCast_eq_intCast_iff _ _ _).mpr b1
-    change 3 * t (u * L + v) = t (u * L + v + 1) ↔ 3 * t v = t (v + 1)
-    rw [Nat.add_assoc, c0, c1, mul_left_comm]
-    exact ⟨mul_left_cancel₀ (htne u), congrArg (fun z => t u * z)⟩
-  have single_block (u : ℕ) : riordan_truncatedCount p K ≤
-      Nat.count (fun v => P (u * L + v)) L ∧
-        Nat.count (fun v => P (u * L + v)) L ≤ riordan_truncatedCount p K + 1 := by
-    have heq : Nat.count (fun v => P (u * L + v)) (L - 1) =
-        riordan_truncatedCount p K := by
-      rw [riordan_truncatedCount]
-      conv_rhs => arg 2; rw [show p ^ K = (L - 1) + 1 by omega]
-      rw [Nat.count_succ]
-      simp only [show ¬(L - 1 + 1 < p ^ K) by omega, false_and, ite_false, add_zero]
-      rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-      congr 1
-      apply Finset.filter_congr
-      intro v hv
-      have hv' : v + 1 < L := by have := Finset.mem_range.mp hv; omega
-      have hlt : v + 1 < p ^ K := hv'
-      simpa only [hlt, true_and, P, t] using interior u v hv'
-    have full : Nat.count (fun v => P (u * L + v)) L = riordan_truncatedCount p K +
-        if P (u * L + (L - 1)) then 1 else 0 := by
-      conv_lhs => arg 2; rw [show L = L - 1 + 1 by omega]
-      rw [Nat.count_succ, heq]
-    rw [full]
-    constructor <;> split_ifs <;> omega
-  induction q with
+  let : Fact p.Prime := ⟨hp⟩
+  have hp1 : p - 1 + 1 = p := Nat.sub_add_cancel hp.one_le
+  have append (u d : ℕ) (hd : d < p) : (centralTrinomial 1 1 (u * p + d) : ZMod p) =
+      centralTrinomial 1 1 u * centralTrinomial 1 1 d := by
+    simpa only [Int.cast_mul] using
+      (ZMod.intCast_eq_intCast_iff _ _ _).mpr (centralTrinomial_append_digit 1 1 hp u d hd)
+  have interior (u d : ℕ) (hd : d < p - 1) : P e (u * p + d) ↔ P e d := by
+    have hu : (centralTrinomial 1 1 u : ZMod p) ≠ 0 := fun h =>
+      centralTrinomial_mod_prime_ne_zero 1 1 p u hp hne
+        ((ZMod.intCast_eq_intCast_iff _ _ _).mp (h.trans Int.cast_zero.symm))
+    dsimp only [P]
+    rw [Nat.add_assoc, append u d (by omega), append u (d + 1) (by omega), mul_left_comm,
+      mul_left_comm e, mul_right_inj' hu]
+  have carry (u : ℕ) : P e (u * p + (p - 1)) ↔ P (e * centralTrinomial 1 1 (p - 1)) u := by
+    have h0 := append (u + 1) 0 hp.pos
+    rw [Nat.add_zero, centralTrinomial_zero, Int.cast_one, mul_one] at h0
+    dsimp only [P]
+    rw [Nat.add_assoc, hp1, ← Nat.add_one_mul, h0, append u (p - 1) (by omega)]
+    constructor <;> intro h
+    · linear_combination
+        (centralTrinomial 1 1 (p - 1) : ZMod p) * h - 3 * (centralTrinomial 1 1 u : ZMod p) * hτ
+    · linear_combination (centralTrinomial 1 1 (p - 1) : ZMod p) * h +
+        e * (centralTrinomial 1 1 (u + 1) : ZMod p) * hτ
+  induction N with
   | zero => simp
-  | succ q ih =>
-    change (q + 1) * riordan_truncatedCount p K ≤ Nat.count P ((q + 1) * L) ∧
-      Nat.count P ((q + 1) * L) ≤ (q + 1) * (riordan_truncatedCount p K + 1)
-    rw [Nat.add_one_mul q L, Nat.count_add]
-    have hb := single_block q
-    constructor <;> nlinarith [ih.1, ih.2, hb.1, hb.2]
+  | succ N ih =>
+    have hblock : Nat.count (fun d => P e (N * p + d)) (p - 1) = riordan_digitCount p e :=
+      le_antisymm (Nat.count_mono_left fun d hd => (interior N d hd).mp)
+        (Nat.count_mono_left fun d hd => (interior N d hd).mpr)
+    have hlast := Nat.count_succ (fun d => P e (N * p + d)) (p - 1)
+    simp only [hp1, hblock, carry] at hlast
+    rw [Nat.add_one_mul, Nat.count_add, ih, hlast, Nat.count_succ]
+    ring
 
-private theorem riordan_count_estimates (p : ℕ) (hp : p.Prime)
-    (hne : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p]))
-    (K N : ℕ) (hN : 0 < N) :
-    let P := fun n => 3 * (centralTrinomial 1 1 n : ZMod p) =
-      (centralTrinomial 1 1 (n + 1) : ZMod p)
-    let F := (riordan_truncatedCount p K : ℝ)
-    F / (p : ℝ) ^ K - F / N ≤ (Nat.count P N : ℝ) / N ∧
-      (Nat.count P N : ℝ) / N ≤ (F + 1) / (p : ℝ) ^ K + (F + 1) / N := by
-  intro P F
-  let L := p ^ K
-  have hL : 0 < L := pow_pos hp.pos K
-  have hLr : (0 : ℝ) < L := by exact_mod_cast hL
-  have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-  have lower : (N / L) * riordan_truncatedCount p K ≤ Nat.count P N :=
-    (riordan_block_counts p hp hne K (N / L)).1.trans
-      (Nat.count_monotone P (Nat.div_mul_le_self N L))
-  have next_block : N ≤ (N / L + 1) * L := by
-    have h := Nat.div_add_mod' N L
-    have hm := Nat.mod_lt N hL
-    rw [Nat.add_one_mul]
-    omega
-  have upper : Nat.count P N ≤ (N / L + 1) * (riordan_truncatedCount p K + 1) :=
-    (Nat.count_monotone P next_block).trans (riordan_block_counts p hp hne K (N / L + 1)).2
-  have hq : (N : ℝ) / L - 1 ≤ ((N / L : ℕ) : ℝ) := by
-    have he : (N : ℝ) = ((N / L : ℕ) : ℝ) * L + (N % L : ℕ) := by
-      exact_mod_cast (Nat.div_add_mod' N L).symm
-    have hm : ((N % L : ℕ) : ℝ) < L := by exact_mod_cast Nat.mod_lt N hL
-    rw [div_sub_one hLr.ne', div_le_iff₀ hLr]
-    linarith
-  have hq' : ((N / L : ℕ) : ℝ) ≤ (N : ℝ) / L := Nat.cast_div_le
-  have lower' : ((N / L : ℕ) : ℝ) * F ≤ Nat.count P N := by
-    dsimp only [F]
-    exact_mod_cast lower
-  have upper' : (Nat.count P N : ℝ) ≤ (((N / L : ℕ) : ℝ) + 1) * (F + 1) := by
-    dsimp only [F]
-    exact_mod_cast upper
-  simp only [← Nat.cast_pow]
-  change F / L - F / N ≤ (Nat.count P N : ℝ) / N ∧
-    (Nat.count P N : ℝ) / N ≤ (F + 1) / L + (F + 1) / N
-  constructor
-  · calc F / L - F / N = (F * ((N : ℝ) / L - 1)) / N := by field_simp
-      _ ≤ (F * (N / L : ℕ)) / N := div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hq (Nat.cast_nonneg _)) hNr.le
-      _ ≤ (Nat.count P N : ℝ) / N :=
-        div_le_div_of_nonneg_right (by simpa only [mul_comm] using lower') hNr.le
-  · calc (Nat.count P N : ℝ) / N ≤ (((N / L : ℕ) : ℝ) + 1) * (F + 1) / N :=
-          div_le_div_of_nonneg_right upper' hNr.le
-      _ ≤ ((N : ℝ) / L + 1) * (F + 1) / N := by gcongr
-      _ = (F + 1) / L + (F + 1) / N := by field_simp
-
-open Filter Topology in
 private theorem riordan_density_formula (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hne : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p]))
     (hτ : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ 2 = 1) :
     ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity
       (((riordan_digitCount p (centralTrinomial 1 1 (p - 1) : ZMod p) : ℝ) +
         p * riordan_digitCount p 1) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))) := by
-  classical
   let P (n : ℕ) : Prop := 3 * (centralTrinomial 1 1 n : ZMod p) =
     (centralTrinomial 1 1 (n + 1) : ZMod p)
-  let D : ℝ := ((riordan_digitCount p (centralTrinomial 1 1 (p - 1) : ZMod p) : ℝ) +
-    p * riordan_digitCount p 1) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
-  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hden : (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) = (p : ℝ) ^ 2 - 1 := by
-    rw [Nat.cast_sub hp.one_le]
-    push_cast
+  have hrec (N : ℕ) : Nat.count P (N * p ^ 2) =
+      N * (riordan_digitCount p (centralTrinomial 1 1 (p - 1) : ZMod p) +
+        p * riordan_digitCount p 1) + Nat.count P N := by
+    have h₁ := riordan_count_mul p hp hne hτ 1 (N * p)
+    have h₂ := riordan_count_mul p hp hne hτ (centralTrinomial 1 1 (p - 1)) N
+    simp only [one_mul, ← pow_two, hτ] at h₁ h₂
+    rw [pow_two, ← mul_assoc, h₁, h₂]
     ring
-  have hden0 : (0 : ℝ) < (p : ℝ) ^ 2 - 1 := by nlinarith
-  have hD : 0 ≤ D := by dsimp only [D]; positivity
-  have hcount (J : ℕ) : (riordan_truncatedCount p (2 * J) : ℝ) =
-      D * ((p : ℝ) ^ (2 * J) - 1) := by
-    dsimp only [D]
-    rw [hden, div_mul_eq_mul_div, eq_div_iff hden0.ne']
-    linear_combination riordan_even_count p hp hne hτ J
   have hsets : ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ) = {n | P n} := by
     ext n
     simp only [Set.mem_ofPred_eq, riordan_zero_iff p hp hp2 n]
     rw [← ZMod.intCast_eq_intCast_iff]
     simp only [Int.cast_mul, Int.cast_ofNat, P]
-  have count_set (N : ℕ) : (({n | P n} : Set ℕ) ∩ Set.Iio N).ncard = Nat.count P N := by
-    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
-    congr 1
-    ext n
-    simp [and_comm]
-  rw [hsets, Set.hasDensity_nat_iff]
-  simp only [count_set]
-  change Tendsto (fun N : ℕ => (Nat.count P N : ℝ) / N) atTop (𝓝 D)
-  rw [tendsto_order]
-  constructor
-  · intro a ha
-    obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt ((D + 1) / (D - a))
-      (show (1 : ℝ) < (p : ℝ) ^ 2 by nlinarith)
-    rw [← pow_mul] at hJ
-    have hM : (0 : ℝ) < (p : ℝ) ^ (2 * J) := by positivity
-    have hbig : D + 1 < (p : ℝ) ^ (2 * J) * (D - a) :=
-      (div_lt_iff₀ (by linarith : 0 < D - a)).mp hJ
-    have hal : a < (riordan_truncatedCount p (2 * J) : ℝ) / (p : ℝ) ^ (2 * J) := by
-      rw [lt_div_iff₀ hM, hcount]
-      nlinarith
-    have hlimit : Tendsto (fun N : ℕ =>
-        (riordan_truncatedCount p (2 * J) : ℝ) / (p : ℝ) ^ (2 * J) -
-          (riordan_truncatedCount p (2 * J) : ℝ) / N) atTop
-        (𝓝 ((riordan_truncatedCount p (2 * J) : ℝ) / (p : ℝ) ^ (2 * J))) := by
-      simpa only [sub_zero] using tendsto_const_nhds.sub
-        (tendsto_const_div_atTop_nhds_zero_nat (riordan_truncatedCount p (2 * J) : ℝ))
-    filter_upwards [eventually_gt_atTop 0, (tendsto_order.mp hlimit).1 a hal] with N hN hbound
-    exact hbound.trans_le (riordan_count_estimates p hp hne (2 * J) N hN).1
-  · intro a ha
-    obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt ((D + 1) / (a - D))
-      (show (1 : ℝ) < (p : ℝ) ^ 2 by nlinarith)
-    rw [← pow_mul] at hJ
-    have hM : (0 : ℝ) < (p : ℝ) ^ (2 * J) := by positivity
-    have hbig : D + 1 < (p : ℝ) ^ (2 * J) * (a - D) :=
-      (div_lt_iff₀ (by linarith : 0 < a - D)).mp hJ
-    have hua : ((riordan_truncatedCount p (2 * J) : ℝ) + 1) / (p : ℝ) ^ (2 * J) < a := by
-      rw [div_lt_iff₀ hM, hcount]
-      nlinarith
-    have hlimit : Tendsto (fun N : ℕ =>
-        ((riordan_truncatedCount p (2 * J) : ℝ) + 1) / (p : ℝ) ^ (2 * J) +
-          ((riordan_truncatedCount p (2 * J) : ℝ) + 1) / N) atTop
-        (𝓝 (((riordan_truncatedCount p (2 * J) : ℝ) + 1) / (p : ℝ) ^ (2 * J))) := by
-      simpa only [add_zero] using tendsto_const_nhds.add
-        (tendsto_const_div_atTop_nhds_zero_nat ((riordan_truncatedCount p (2 * J) : ℝ) + 1))
-    filter_upwards [eventually_gt_atTop 0, (tendsto_order.mp hlimit).2 a hua] with N hN hbound
-    exact (riordan_count_estimates p hp hne (2 * J) N hN).2.trans_lt hbound
+  rw [hsets]
+  convert Nat.hasDensity_of_count_mul_eq (one_lt_pow₀ hp.one_lt two_ne_zero) hrec using 1
+  push_cast [Nat.cast_sub hp.one_le]
+  ring
 
 private theorem riordan_density_lower_bound (p : ℕ) (hp : p.Prime) (hp3 : 3 < p)
     (hτ : (centralTrinomial 1 1 (p - 1) : ZMod p) ^ 2 = 1) :
