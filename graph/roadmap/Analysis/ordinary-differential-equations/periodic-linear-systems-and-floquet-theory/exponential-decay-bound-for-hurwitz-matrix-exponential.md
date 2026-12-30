@@ -12,15 +12,9 @@ $$\|\exp(t A)\| \le C e^{-\alpha t} \qquad \text{for every } t \ge 0.$$
 
 ## Proof depends on
 
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
-- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
-
-## Expansion
-
-- Prove that for an invertible matrix $U$ putting $A = U J U^{-1}$ in [Jordan canonical form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md), $\|\exp(t A)\| \le \|U\|\, \|\exp(t J)\|\, \|U^{-1}\|$ for every $t \ge 0$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
-- Prove that for every $\alpha \in \mathbb R$ and $t \ge 0$, $\|\exp(t A)\| = e^{-\alpha t} \|\exp(t(A + \alpha I))\|$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
-- Prove that when $\operatorname{Re}(\alpha_j + \alpha) < 0$ for every eigenvalue $\alpha_j$ of $A$, every entry of $\exp(t(J + \alpha I))$ is bounded on $[0, \infty)$ (stated without proof in Teschl, 2012, Section 3.2, proof of Corollary 3.6, Equation (3.44), p. 71).
+- [Laplace transform of the matrix exponential and of the state of a linear system](../../control-theory/realization-theory/laplace-transform-of-the-state-of-a-linear-system.md): the exponential bound in the operator norm of the supremum norm, at every real rate above the real parts of all eigenvalues.
+- [Linear maps on finite-dimensional spaces are continuous](../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md): the comparison of the two operator norms on $\mathbb C^{n \times n}$.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-iff-continuous.md): the constant in that comparison.
 
 ## Sources
 
