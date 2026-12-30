@@ -103,15 +103,10 @@ private def Balance (f g : ℝ → ℝ) (θ Vr c τ D Qa Qb : ℝ) : Prop :=
       (∫ v in Iio θ, f v * ((c - v) / τ * deriv φ v + D * deriv (deriv φ) v)) +
         Qa * φ Vr - Qb * φ θ
 
-private lemma deriv_eq_zero_of_not_mem_tsupport {φ : ℝ → ℝ} {x : ℝ} (hx : x ∉ tsupport φ) :
-    deriv φ x = 0 := by
-  have : x ∉ support (deriv φ) := fun h => hx (support_deriv_subset h)
-  simpa using this
-
 private lemma deriv2_eq_zero_of_not_mem_tsupport {φ : ℝ → ℝ} {x : ℝ} (hx : x ∉ tsupport φ) :
     deriv (deriv φ) x = 0 := by
   have h1 : x ∉ tsupport (deriv φ) := fun h => hx (tsupport_deriv_subset h)
-  exact deriv_eq_zero_of_not_mem_tsupport h1
+  exact deriv_of_notMem_tsupport h1
 
 /-- For a test function supported in `[a, b] ⊆ Iio θ`, the integral over `Iio θ` of `F * φ` is
 the interval integral over `[a, b]`. -/
@@ -138,22 +133,27 @@ private lemma integral_eq_interval {F : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   rw [intervalIntegral.integral_of_le hab, ← integral_Icc_eq_integral_Ioc]
   exact (setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => hF x hx)).symm
 
+/-- For `a ≤ b`, integrate by parts against a smooth test function when `u` is continuous on
+`[a, b]` and has an interval integrable derivative `u'` on `(a, b)`. -/
+private lemma ibp_smooth {u u' φ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hu : ContinuousOn u (Icc a b)) (hdu : ∀ x ∈ Ioo a b, HasDerivAt u (u' x) x)
+    (hi : IntervalIntegrable u' volume a b) (hφ : ContDiff ℝ ∞ φ) :
+    (∫ x in a..b, u x * deriv φ x) = u b * φ b - u a * φ a - ∫ x in a..b, u' x * φ x := by
+  refine intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+    (by rwa [uIcc_of_le hab]) hφ.continuous.continuousOn ?_
+    (fun x _ => ((hφ.differentiable (by simp)) x).hasDerivAt) hi
+    ((hφ.continuous_deriv (by simp)).intervalIntegrable _ _)
+  rwa [min_eq_left hab, max_eq_right hab]
+
 /-- Integration by parts against a smooth function vanishing at both endpoints. -/
 private lemma ibp {u v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hu : ∀ x ∈ Icc a b, HasDerivAt u (deriv u x) x) (hu' : ContinuousOn (deriv u) (Icc a b))
     (hv : ContDiff ℝ ∞ v) (hva : v a = 0) (hvb : v b = 0) :
     (∫ x in a..b, u x * deriv v x) = -∫ x in a..b, deriv u x * v x := by
-  have hI : uIcc a b = Icc a b := uIcc_of_le hab
-  have hv1 : ∀ x, HasDerivAt v (deriv v x) x := fun x =>
-    ((hv.differentiable (by simp)) x).hasDerivAt
-  have hdv : Continuous (deriv v) := hv.continuous_deriv (by simp)
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x hx => hu x (hI ▸ hx))
-    (fun x _ => hv1 x) (hu'.intervalIntegrable_of_Icc hab) (hdv.intervalIntegrable _ _)]
+  have hc : ContinuousOn u (Icc a b) := fun x hx => (hu x hx).continuousAt.continuousWithinAt
+  rw [ibp_smooth hab hc (fun x hx => hu x (Ioo_subset_Icc_self hx))
+    (hu'.intervalIntegrable_of_Icc hab) hv]
   simp [hva, hvb]
-
-private lemma contDiff_deriv_of_smooth {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) :
-    ContDiff ℝ ∞ (deriv φ) := by
-  simpa using hφ.iterate_deriv 1
 
 /-- Away from the reset and the threshold, the weak balance gives the pointwise
 Fokker–Planck equation. -/
@@ -200,24 +200,24 @@ private theorem local_pde {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ}
     have hφa : φ a = 0 := hφ0 _ (fun h' => lt_irrefl _ (hφs h').1)
     have hφb : φ b = 0 := hφ0 _ (fun h' => lt_irrefl _ (hφs h').2)
     have hdφa : deriv φ a = 0 :=
-      deriv_eq_zero_of_not_mem_tsupport (fun h' => lt_irrefl _ (hφs h').1)
+      deriv_of_notMem_tsupport (fun h' => lt_irrefl _ (hφs h').1)
     have hdφb : deriv φ b = 0 :=
-      deriv_eq_zero_of_not_mem_tsupport (fun h' => lt_irrefl _ (hφs h').2)
+      deriv_of_notMem_tsupport (fun h' => lt_irrefl _ (hφs h').2)
     have hB := hbal φ hφ hφc
     rw [hVr, hθ, mul_zero, mul_zero, add_zero, sub_zero] at hB
     rw [setIntegral_Iio_eq_interval hab hbθ (fun x hx => by simp [hφ0 x (hout x hx)]),
       setIntegral_Iio_eq_interval hab hbθ (fun x hx => by
-        simp [deriv_eq_zero_of_not_mem_tsupport (hout x hx),
+        simp [deriv_of_notMem_tsupport (hout x hx),
           deriv2_eq_zero_of_not_mem_tsupport (hout x hx)])] at hB
     have hcφ : Continuous φ := hφ.continuous
     have hcdφ : Continuous (deriv φ) := hφ.continuous_deriv (by simp)
     have hcddφ : Continuous (deriv (deriv φ)) :=
-      (contDiff_deriv_of_smooth hφ).continuous_deriv (by simp)
+      (contDiff_infty_iff_deriv.mp hφ).2.continuous_deriv (by simp)
     have hfI : ∀ x ∈ Icc a b, HasDerivAt f (deriv f x) x := fun x hx => hdf x (hIccU hx)
     have hdfI : ∀ x ∈ Icc a b, HasDerivAt (deriv f) (deriv (deriv f) x) x :=
       fun x hx => hddf x (hIccU hx)
     have hhI : ∀ x ∈ Icc a b, HasDerivAt h (deriv h x) x := fun x hx => hdh x (hIccU hx)
-    have e1 := ibp hab hfI (hcdf.mono hIccU) (contDiff_deriv_of_smooth hφ) hdφa hdφb
+    have e1 := ibp hab hfI (hcdf.mono hIccU) (contDiff_infty_iff_deriv.mp hφ).2 hdφa hdφb
     have e2 := ibp hab hdfI (hcddf.mono hIccU) hφ hφa hφb
     have e3 := ibp hab hhI (hcdh.mono hIccU) hφ hφa hφb
     have ii : ∀ G : ℝ → ℝ, ContinuousOn G (Icc a b) → IntervalIntegrable G volume a b :=
@@ -301,6 +301,17 @@ private lemma intervalIntegrable_of_eqOn_Ioo {F G : ℝ → ℝ} {a b : ℝ} (ha
   apply (hG.intervalIntegrable_of_Icc hab).congr_uIoo
   rw [uIoo_of_le hab]; exact h
 
+/-- For nonzero `D` and continuous `f` on `[a, b]`, a continuous extension `K` of the negative
+flux from `(a, b)` to `[a, b]` gives a continuous extension of the derivative. -/
+private lemma deriv_extension {f K : ℝ → ℝ} {a b c τ D : ℝ} (hD : D ≠ 0)
+    (hf : ContinuousOn f (Icc a b)) (hK : ContinuousOn K (Icc a b))
+    (heq : EqOn K (negFlux f c τ D) (Ioo a b)) :
+    ContinuousOn (fun w => (K w - (w - c) / τ * f w) / D) (Icc a b) ∧
+    EqOn (fun w => (K w - (w - c) / τ * f w) / D) (deriv f) (Ioo a b) := by
+  refine ⟨(hK.sub (((continuousOn_id.sub continuousOn_const).div_const τ).mul hf)).div_const D, ?_⟩
+  intro w hw
+  simp only [heq hw, ← deriv_eq_negFlux hD]
+
 /-- `f'` agrees on `(x, y)` with a function continuous on `[x, y]`, for `[x, y]` inside the
 closure of a piece of `Iio θ \ {Vr}` on which the negative flux has the integral form. -/
 private theorem deriv_eqOn_continuous {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D ≠ 0)
@@ -310,20 +321,14 @@ private theorem deriv_eqOn_continuous {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : 
     (hCU : C ⊆ Iio θ \ {Vr}) {x y z : ℝ} (hz : z ∈ C) (hIoo : Ioo x y ⊆ C)
     (hyθ : y ≤ θ) (hgi : IntervalIntegrable g volume (min x z) (max y z)) :
     ∃ G : ℝ → ℝ, ContinuousOn G (Icc x y) ∧ EqOn G (deriv f) (Ioo x y) := by
-  refine ⟨fun w => (negFlux f c τ D z + (∫ u in z..w, g u) - (w - c) / τ * f w) / D, ?_, ?_⟩
-  · have hprim : ContinuousOn (fun w => ∫ u in z..w, g u) (Icc x y) := by
-      have hz' : z ∈ uIcc (min x z) (max y z) := by
-        rw [uIcc_of_le (min_le_right x z |>.trans (le_max_right y z))]
-        exact ⟨min_le_right _ _, le_max_right _ _⟩
-      refine (intervalIntegral.continuousOn_primitive_interval' hgi hz').mono ?_
-      rw [uIcc_of_le (min_le_right x z |>.trans (le_max_right y z))]
-      exact Icc_subset_Icc (min_le_left _ _) (le_max_left _ _)
-    have hfI : ContinuousOn f (Icc x y) := hfc.mono (fun w hw => hw.2.trans hyθ)
-    exact ((continuousOn_const.add hprim).sub
-      (((continuousOn_id.sub continuousOn_const).div_const τ).mul hfI)).div_const D
-  · intro w hw
-    simp only
-    rw [deriv_eq_negFlux hD w, negFlux_eq_add_integral hf hg hbal hC hCU hz (hIoo hw)]
+  have hI := uIcc_of_le ((min_le_right x z).trans (le_max_right y z))
+  have hprim : ContinuousOn (fun w => ∫ u in z..w, g u) (Icc x y) := by
+    refine (intervalIntegral.continuousOn_primitive_interval' hgi ?_).mono ?_
+    · rw [hI]; exact ⟨min_le_right _ _, le_max_right _ _⟩
+    · rw [hI]; exact Icc_subset_Icc (min_le_left _ _) (le_max_left _ _)
+  have hfI : ContinuousOn f (Icc x y) := hfc.mono (fun w hw => hw.2.trans hyθ)
+  exact ⟨_, deriv_extension hD hfI (continuousOn_const.add hprim) (fun w hw =>
+    (negFlux_eq_add_integral hf hg hbal hC hCU hz (hIoo hw)).symm)⟩
 
 private lemma exists_Ioo_of_tsupport {φ : ℝ → ℝ} {θ Vr : ℝ} (hφc : HasCompactSupport φ)
     (hs : tsupport φ ⊆ Iio θ) (hVr : Vr < θ) :
@@ -350,6 +355,34 @@ private lemma integrableOn_Iio_of_intervalIntegrable {F : ℝ → ℝ} {a b θ :
     by_contra h; exact hx (h0 x h)
   exact ((integrableOn_iff_integrable_of_support_subset hsupp).1 h1).integrableOn
 
+/-- For `a ≤ b`, suppose `f` is continuous on `[a, b]` with interval integrable derivative,
+`φ` is smooth and integration by parts for `f φ''` gives boundary term `B`. Then the flux
+pairing is integrable and the generator pairing equals the flux pairing plus `D B`. -/
+private lemma integral_generator_eq_flux {f φ : ℝ → ℝ} {a b B : ℝ} (c τ D : ℝ) (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (hdf : IntervalIntegrable (deriv f) volume a b)
+    (hφ : ContDiff ℝ ∞ φ) (hB : (∫ v in a..b, f v * deriv (deriv φ) v) =
+      B - ∫ v in a..b, deriv f v * deriv φ v) :
+    IntervalIntegrable (fun v => ((c - v) / τ * f v - D * deriv f v) * deriv φ v) volume a b ∧
+    (∫ v in a..b, f v * ((c - v) / τ * deriv φ v + D * deriv (deriv φ) v)) =
+      (∫ v in a..b, ((c - v) / τ * f v - D * deriv f v) * deriv φ v) + D * B := by
+  have hd := (contDiff_infty_iff_deriv.mp hφ).2
+  have h₁ : IntervalIntegrable (fun v => (c - v) / τ * f v * deriv φ v) volume a b :=
+    ((((continuousOn_const.sub continuousOn_id).div_const τ).mul hf).mul
+      hd.continuous.continuousOn).intervalIntegrable_of_Icc hab
+  have h₂ : IntervalIntegrable (fun v => f v * deriv (deriv φ) v) volume a b :=
+    (hf.mul (hd.continuous_deriv (by simp)).continuousOn).intervalIntegrable_of_Icc hab
+  have h₃ := hdf.mul_continuousOn hd.continuous.continuousOn
+  have hflux : (fun v => ((c - v) / τ * f v - D * deriv f v) * deriv φ v) =
+      fun v => (c - v) / τ * f v * deriv φ v - D * (deriv f v * deriv φ v) := by
+    funext v; rw [sub_mul, mul_assoc D]
+  rw [hflux]
+  refine ⟨h₁.sub (h₃.const_mul D), ?_⟩
+  rw [intervalIntegral.integral_sub h₁ (h₃.const_mul D), intervalIntegral.integral_const_mul,
+    sub_add_eq_add_sub, add_sub_assoc, ← mul_sub_left_distrib, ← hB,
+    ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add h₁ (h₂.const_mul D)]
+  congr 1; ext v; ring
+
 /-- The weak flux form of the balance below the threshold. -/
 private theorem weak_flux {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D ≠ 0) (hreset : Vr < θ)
     (hfc : ContinuousOn f (Iic θ)) (hf : ContDiffOn ℝ 2 f (Iio θ \ {Vr}))
@@ -367,16 +400,9 @@ private theorem weak_flux {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D
     hx (Ioo_subset_Icc_self (hsub h'))
   have hφ0 : ∀ x, x ∉ tsupport φ → φ x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport hx
   have hθ0 : φ θ = 0 := hφ0 _ (fun h' => lt_irrefl θ (hφs h'))
-  have hdφa : deriv φ a = 0 := deriv_eq_zero_of_not_mem_tsupport (fun h' => lt_irrefl _ (hsub h').1)
-  have hdφb : deriv φ b = 0 := deriv_eq_zero_of_not_mem_tsupport (fun h' => lt_irrefl _ (hsub h').2)
-  have hcφ : Continuous φ := hφ.continuous
-  have hdφ : ∀ x, HasDerivAt φ (deriv φ x) x := fun x =>
-    ((hφ.differentiable (by simp)) x).hasDerivAt
-  have hcdφ : Continuous (deriv φ) := hφ.continuous_deriv (by simp)
-  have hddφ : ∀ x, HasDerivAt (deriv φ) (deriv (deriv φ) x) x := fun x =>
-    (((contDiff_deriv_of_smooth hφ).differentiable (by simp)) x).hasDerivAt
-  have hcddφ : Continuous (deriv (deriv φ)) :=
-    (contDiff_deriv_of_smooth hφ).continuous_deriv (by simp)
+  have hdφa : deriv φ a = 0 := deriv_of_notMem_tsupport (fun h' => lt_irrefl _ (hsub h').1)
+  have hdφb : deriv φ b = 0 := deriv_of_notMem_tsupport (fun h' => lt_irrefl _ (hsub h').2)
+  have hdφ := (contDiff_infty_iff_deriv.mp hφ).2
   -- integrability of `f'` on both sides of the reset
   have hgI : ∀ x y, x ≤ y → y < θ → IntervalIntegrable g volume x y := fun x y hxy hy =>
     (hg.mono (fun w (hw : w ∈ Icc x y) => lt_of_le_of_lt hw.2 hy)).intervalIntegrable_of_Icc hxy
@@ -392,70 +418,34 @@ private theorem weak_flux {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D
     intervalIntegrable_of_eqOn_Ioo haVr.le hG1c hG1
   have hi2 : IntervalIntegrable (deriv f) volume Vr b :=
     intervalIntegrable_of_eqOn_Ioo hVrb.le hG2c hG2
-  have hcf1 : ContinuousOn f [[a, Vr]] := hfc.mono (by
-    rw [uIcc_of_le haVr.le]; exact fun w hw => hw.2.trans hreset.le)
-  have hcf2 : ContinuousOn f [[Vr, b]] := hfc.mono (by
-    rw [uIcc_of_le hVrb.le]; exact fun w hw => hw.2.trans hbθ.le)
-  have e1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hcf1
-    hcdφ.continuousOn (fun x hx => hdf x (by
-      rw [min_eq_left haVr.le, max_eq_right haVr.le] at hx
-      exact ⟨lt_trans hx.2 hreset, ne_of_lt hx.2⟩)) (fun x _ => hddφ x) hi1
-    (hcddφ.intervalIntegrable _ _)
-  have e2 := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hcf2
-    hcdφ.continuousOn (fun x hx => hdf x (by
-      rw [min_eq_left hVrb.le, max_eq_right hVrb.le] at hx
-      exact ⟨lt_trans hx.2 hbθ, ne_of_gt hx.1⟩)) (fun x _ => hddφ x) hi2
-    (hcddφ.intervalIntegrable _ _)
   have hcfab : ContinuousOn f (Icc a b) := hfc.mono (fun w hw => hw.2.trans hbθ.le)
-  have iffd : ∀ x y, IntervalIntegrable (deriv f) volume x y →
-      IntervalIntegrable (fun v => deriv f v * deriv φ v) volume x y := fun x y h =>
-    h.mul_continuousOn hcdφ.continuousOn
-  have hfφ'' : ∀ x y, x ≤ y → y ≤ b → a ≤ x →
-      IntervalIntegrable (fun v => f v * deriv (deriv φ) v) volume x y := fun x y hxy hy hx =>
-    ((hcfab.mono (Icc_subset_Icc hx hy)).mul hcddφ.continuousOn).intervalIntegrable_of_Icc hxy
-  have hsum : (∫ v in a..b, f v * deriv (deriv φ) v) = -∫ v in a..b, deriv f v * deriv φ v := by
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hfφ'' a Vr haVr.le hVrb.le le_rfl)
-        (hfφ'' Vr b hVrb.le le_rfl haVr.le),
-      ← intervalIntegral.integral_add_adjacent_intervals (iffd a Vr hi1) (iffd Vr b hi2), e1, e2,
-      hdφa, hdφb]
+  have hcf1 := hcfab.mono (Icc_subset_Icc le_rfl hVrb.le)
+  have hcf2 := hcfab.mono (Icc_subset_Icc haVr.le le_rfl)
+  have e1 := ibp_smooth haVr.le hcf1
+    (fun x hx => hdf x ⟨lt_trans hx.2 hreset, ne_of_lt hx.2⟩) hi1 hdφ
+  have e2 := ibp_smooth hVrb.le hcf2
+    (fun x hx => hdf x ⟨lt_trans hx.2 hbθ, ne_of_gt hx.1⟩) hi2 hdφ
+  have hddφ := hdφ.continuous_deriv (by simp)
+  have hsum : (∫ v in a..b, f v * deriv (deriv φ) v) =
+      0 - ∫ v in a..b, deriv f v * deriv φ v := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (f := fun v => f v * deriv (deriv φ) v)
+        ((hcf1.mul hddφ.continuousOn).intervalIntegrable_of_Icc haVr.le)
+        ((hcf2.mul hddφ.continuousOn).intervalIntegrable_of_Icc hVrb.le),
+      ← intervalIntegral.integral_add_adjacent_intervals (f := fun v => deriv f v * deriv φ v)
+        (hi1.mul_continuousOn hdφ.continuous.continuousOn)
+        (hi2.mul_continuousOn hdφ.continuous.continuousOn), e1, e2, hdφa, hdφb]
     ring
-  have hi12 : IntervalIntegrable (deriv f) volume a b := hi1.trans hi2
-  have hJ : IntervalIntegrable (fun v => ((c - v) / τ * f v - D * deriv f v) * deriv φ v)
-      volume a b := by
-    have h1 : IntervalIntegrable (fun v => (c - v) / τ * f v * deriv φ v) volume a b :=
-      ((((continuousOn_const.sub continuousOn_id).div_const τ).mul hcfab).mul
-        hcdφ.continuousOn).intervalIntegrable_of_Icc hab
-    have h2 := (iffd a b hi12).const_mul D
-    refine (h1.sub h2).congr ?_
-    intro x _; simp only; ring
+  obtain ⟨hJ, hgen⟩ := integral_generator_eq_flux c τ D hab hcfab (hi1.trans hi2) hφ hsum
   have hJ0 : ∀ x, x ∉ Icc a b →
       ((c - x) / τ * f x - D * deriv f x) * deriv φ x = 0 := fun x hx => by
-    simp [deriv_eq_zero_of_not_mem_tsupport (hout x hx)]
+    simp [deriv_of_notMem_tsupport (hout x hx)]
   refine ⟨integrableOn_Iio_of_intervalIntegrable hJ hJ0, ?_⟩
   have hB := hbal φ hφ hφc
   rw [hθ0, mul_zero, sub_zero] at hB
   rw [hB, setIntegral_Iio_eq_interval hab hbθ (fun x hx => by
-      simp [deriv_eq_zero_of_not_mem_tsupport (hout x hx),
+      simp [deriv_of_notMem_tsupport (hout x hx),
         deriv2_eq_zero_of_not_mem_tsupport (hout x hx)]),
-    setIntegral_Iio_eq_interval hab hbθ hJ0]
-  congr 1
-  have h1 : IntervalIntegrable (fun v => (c - v) / τ * f v * deriv φ v) volume a b :=
-    ((((continuousOn_const.sub continuousOn_id).div_const τ).mul hcfab).mul
-      hcdφ.continuousOn).intervalIntegrable_of_Icc hab
-  have hrw1 : (∫ v in a..b, f v * ((c - v) / τ * deriv φ v + D * deriv (deriv φ) v)) =
-      (∫ v in a..b, (c - v) / τ * f v * deriv φ v) +
-        D * ∫ v in a..b, f v * deriv (deriv φ) v := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add h1
-      ((hfφ'' a b hab le_rfl le_rfl).const_mul D)]
-    congr 1; ext v; ring
-  have hrw2 : (∫ v in a..b, ((c - v) / τ * f v - D * deriv f v) * deriv φ v) =
-      (∫ v in a..b, (c - v) / τ * f v * deriv φ v) -
-        D * ∫ v in a..b, deriv f v * deriv φ v := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub h1
-      ((iffd a b hi12).const_mul D)]
-    congr 1; ext v; ring
-  rw [hrw1, hrw2, hsum]
-  ring
+    setIntegral_Iio_eq_interval hab hbθ hJ0, hgen, mul_zero, add_zero]
 
 private lemma setIntegral_Iio_eq_interval_right {F : ℝ → ℝ} {a θ : ℝ} (ha : a ≤ θ)
     (hF : ∀ x, x ≤ a → F x = 0) :
@@ -469,6 +459,23 @@ private lemma setIntegral_Iio_eq_interval_right {F : ℝ → ℝ} {a θ : ℝ} (
 private noncomputable def tnf (f g : ℝ → ℝ) (c τ D a w : ℝ) : ℝ :=
   negFlux f c τ D a + ∫ u in a..w, g u
 
+/-- Under the weak balance, with `f` twice continuously differentiable below `θ` off `Vr`,
+`g` continuous and integrable below `θ`, and `Vr < a < θ`, `g` is interval integrable on `[a, θ]`
+and `tnf` extends the negative flux continuously from `(a, θ)` to `[a, θ]`. -/
+private lemma tnf_on_interval {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb a : ℝ}
+    (hf : ContDiffOn ℝ 2 f (Iio θ \ {Vr})) (hg : ContinuousOn g (Iio θ))
+    (hgi : IntegrableOn g (Iio θ)) (hbal : Balance f g θ Vr c τ D Qa Qb)
+    (hVra : Vr < a) (haθ : a < θ) :
+    IntervalIntegrable g volume a θ ∧ ContinuousOn (tnf f g c τ D a) (Icc a θ) ∧
+      EqOn (tnf f g c τ D a) (negFlux f c τ D) (Ioo a θ) := by
+  have hi := (intervalIntegrable_iff_integrableOn_Ioo_of_le haθ.le).2
+    (hgi.mono_set Ioo_subset_Iio_self)
+  refine ⟨hi, ?_, fun w hw => (negFlux_eq_add_integral hf hg hbal ordConnected_Ioo
+    (fun x (hx : x ∈ Ioo Vr θ) => ⟨hx.2, ne_of_gt hx.1⟩) ⟨hVra, haθ⟩
+    ⟨hVra.trans hw.1, hw.2⟩).symm⟩
+  rw [← uIcc_of_le haθ.le]
+  exact continuousOn_const.add (intervalIntegral.continuousOn_primitive_interval' hi left_mem_uIcc)
+
 /-- The weak identity at the threshold, for a test function vanishing up to `a`. -/
 private theorem threshold_identity {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D ≠ 0)
     (hfc : ContinuousOn f (Iic θ)) (hf : ContDiffOn ℝ 2 f (Iio θ \ {Vr}))
@@ -476,92 +483,46 @@ private theorem threshold_identity {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ
     (hbal : Balance f g θ Vr c τ D Qa Qb) {a : ℝ} (hVra : Vr < a) (haθ : a < θ)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ) (hφs : tsupport φ ⊆ Ioi a) :
     0 = D * f θ * deriv φ θ - (tnf f g c τ D a θ + Qb) * φ θ := by
-  let K := fun w => negFlux f c τ D a + ∫ u in a..w, g u
-  change 0 = D * f θ * deriv φ θ - (K θ + Qb) * φ θ
+  let K := tnf f g c τ D a
   have hUo : IsOpen (Iio θ \ {Vr}) := isOpen_Iio.sdiff isClosed_singleton
   have hIooU : Ioo a θ ⊆ Iio θ \ {Vr} := fun w hw => ⟨hw.2, ne_of_gt (lt_trans hVra hw.1)⟩
   have hdf : ∀ x ∈ Ioo a θ, HasDerivAt f (deriv f x) x := fun x hx =>
     ((hf.differentiableOn (by norm_num)).differentiableAt (hUo.mem_nhds (hIooU hx))).hasDerivAt
-  have hgab : IntervalIntegrable g volume a θ :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le haθ.le).2
-      ((integrableOn_Ioc_iff_integrableOn_Ioo eNorm_ne_top).2
-        (hgi.mono_set (fun w (hw : w ∈ Ioo a θ) => hw.2)))
-  have hKc : ContinuousOn K (Icc a θ) := by
-    have := intervalIntegral.continuousOn_primitive_interval' hgab
-      (left_mem_uIcc : a ∈ uIcc a θ)
-    rw [uIcc_of_le haθ.le] at this
-    exact continuousOn_const.add this
-  have hKeq : EqOn K (negFlux f c τ D) (Ico a θ) := fun w hw =>
-    (negFlux_eq_add_integral hf hg hbal ordConnected_Ioo
-      (fun x (hx : x ∈ Ioo Vr θ) => ⟨hx.2, ne_of_gt hx.1⟩) ⟨hVra, haθ⟩
-      ⟨lt_of_lt_of_le hVra hw.1, hw.2⟩).symm
+  obtain ⟨hgab, hKc, hKeq⟩ := tnf_on_interval hf hg hgi hbal hVra haθ
   have hKd : ∀ x ∈ Ioo a θ, HasDerivAt K (g x) x := fun x hx => by
     have h1 := negFlux_hasDerivAt hf hg hbal (hIooU hx)
     refine h1.congr_of_eventuallyEq ?_
-    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy using hKeq ⟨hy.1.le, hy.2⟩
-  set G : ℝ → ℝ := fun w => (K w - (w - c) / τ * f w) / D with hG
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy using hKeq hy
   have hfI : ContinuousOn f (Icc a θ) := hfc.mono (fun w hw => hw.2)
-  have hGc : ContinuousOn G (Icc a θ) :=
-    (hKc.sub (((continuousOn_id.sub continuousOn_const).div_const τ).mul hfI)).div_const D
-  have hGeq : EqOn G (deriv f) (Ioo a θ) := fun w hw => by
-    simp only [hG]; rw [deriv_eq_negFlux hD w, hKeq ⟨hw.1.le, hw.2⟩]
+  obtain ⟨hGc, hGeq⟩ := deriv_extension hD hfI hKc hKeq
   have hfd : IntervalIntegrable (deriv f) volume a θ :=
     intervalIntegrable_of_eqOn_Ioo haθ.le hGc hGeq
   have hφ0 : ∀ x, x ∉ tsupport φ → φ x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport hx
   have hle : ∀ x, x ≤ a → x ∉ tsupport φ := fun x hx h' => not_lt.2 hx (hφs h')
   have hVr0 : φ Vr = 0 := hφ0 _ (hle _ hVra.le)
   have hφa : φ a = 0 := hφ0 _ (hle _ le_rfl)
-  have hdφa : deriv φ a = 0 := deriv_eq_zero_of_not_mem_tsupport (hle _ le_rfl)
-  have hcφ : Continuous φ := hφ.continuous
-  have hdφ : ∀ x, HasDerivAt φ (deriv φ x) x := fun x =>
-    ((hφ.differentiable (by simp)) x).hasDerivAt
-  have hcdφ : Continuous (deriv φ) := hφ.continuous_deriv (by simp)
-  have hddφ : ∀ x, HasDerivAt (deriv φ) (deriv (deriv φ) x) x := fun x =>
-    (((contDiff_deriv_of_smooth hφ).differentiable (by simp)) x).hasDerivAt
-  have hcddφ : Continuous (deriv (deriv φ)) :=
-    (contDiff_deriv_of_smooth hφ).continuous_deriv (by simp)
-  have hI : uIcc a θ = Icc a θ := uIcc_of_le haθ.le
-  have hIoo : Ioo (min a θ) (max a θ) = Ioo a θ := by
-    rw [min_eq_left haθ.le, max_eq_right haθ.le]
+  have hdφa : deriv φ a = 0 := deriv_of_notMem_tsupport (hle _ le_rfl)
+  have hdφ := (contDiff_infty_iff_deriv.mp hφ).2
   -- integration by parts for `f φ''` and for `K φ'`
-  have e1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt (hI ▸ hfI)
-    hcdφ.continuousOn (fun x hx => hdf x (hIoo ▸ hx)) (fun x _ => hddφ x) hfd
-    (hcddφ.intervalIntegrable _ _)
-  have e2 := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt (hI ▸ hKc)
-    hcφ.continuousOn (fun x hx => hKd x (hIoo ▸ hx)) (fun x _ => hdφ x) hgab
-    (hcdφ.intervalIntegrable _ _)
+  have e1 := ibp_smooth haθ.le hfI hdf hfd hdφ
+  have e2 := ibp_smooth haθ.le hKc hKd hgab hφ
+  have hgen := (integral_generator_eq_flux c τ D haθ.le hfI hfd hφ e1).2
   have hB := hbal φ hφ hφc
   rw [hVr0, mul_zero, add_zero,
     setIntegral_Iio_eq_interval_right haθ.le (fun x hx => by simp [hφ0 x (hle x hx)]),
     setIntegral_Iio_eq_interval_right haθ.le (fun x hx => by
-      simp [deriv_eq_zero_of_not_mem_tsupport (hle x hx),
+      simp [deriv_of_notMem_tsupport (hle x hx),
         deriv2_eq_zero_of_not_mem_tsupport (hle x hx)])] at hB
-  have h1 : IntervalIntegrable (fun v => (c - v) / τ * f v * deriv φ v) volume a θ :=
-    ((((continuousOn_const.sub continuousOn_id).div_const τ).mul hfI).mul
-      hcdφ.continuousOn).intervalIntegrable_of_Icc haθ.le
-  have h2 : IntervalIntegrable (fun v => f v * deriv (deriv φ) v) volume a θ :=
-    (hfI.mul hcddφ.continuousOn).intervalIntegrable_of_Icc haθ.le
-  have h3 : IntervalIntegrable (fun v => deriv f v * deriv φ v) volume a θ :=
-    hfd.mul_continuousOn hcdφ.continuousOn
-  have hrw1 : (∫ v in a..θ, f v * ((c - v) / τ * deriv φ v + D * deriv (deriv φ) v)) =
-      (∫ v in a..θ, (c - v) / τ * f v * deriv φ v) +
-        D * ∫ v in a..θ, f v * deriv (deriv φ) v := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add h1
-      (h2.const_mul D)]
-    congr 1; ext v; ring
-  have hrw2 : (∫ v in a..θ, K v * deriv φ v) =
-      -((∫ v in a..θ, (c - v) / τ * f v * deriv φ v) -
-        D * ∫ v in a..θ, deriv f v * deriv φ v) := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub h1
-      (h3.const_mul D), ← intervalIntegral.integral_neg]
+  have hflux : (∫ v in a..θ, tnf f g c τ D a v * deriv φ v) =
+      -∫ v in a..θ, ((c - v) / τ * f v - D * deriv f v) * deriv φ v := by
+    rw [← intervalIntegral.integral_neg]
     apply intervalIntegral.integral_congr_uIoo
+    rw [uIoo_of_le haθ.le]
     intro v hv
-    rw [uIoo_of_le haθ.le] at hv
-    simp only
-    rw [hKeq ⟨hv.1.le, hv.2⟩]
-    unfold negFlux; ring
-  rw [hrw1, e1, hdφa] at hB
-  rw [hrw2, hφa] at e2
+    simp only [hKeq hv, negFlux]
+    ring
+  rw [hgen, hdφa] at hB
+  rw [hflux, hφa] at e2
   linarith
 
 private theorem left_deriv_at_threshold {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : D ≠ 0)
@@ -569,29 +530,11 @@ private theorem left_deriv_at_threshold {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb 
     (hg : ContinuousOn g (Iio θ)) (hgi : IntegrableOn g (Iio θ))
     (hbal : Balance f g θ Vr c τ D Qa Qb) {a : ℝ} (hVra : Vr < a) (haθ : a < θ) :
     HasDerivWithinAt f ((tnf f g c τ D a θ - (θ - c) / τ * f θ) / D) (Iic θ) θ := by
-  let K := fun w => negFlux f c τ D a + ∫ u in a..w, g u
-  change HasDerivWithinAt f ((K θ - (θ - c) / τ * f θ) / D) (Iic θ) θ
-  have hUo : IsOpen (Iio θ \ {Vr}) := isOpen_Iio.sdiff isClosed_singleton
+  let G := fun w => (tnf f g c τ D a w - (w - c) / τ * f w) / D
   have hIooU : Ioo a θ ⊆ Iio θ \ {Vr} := fun w hw => ⟨hw.2, ne_of_gt (lt_trans hVra hw.1)⟩
-  have hgab : IntervalIntegrable g volume a θ :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le haθ.le).2
-      ((integrableOn_Ioc_iff_integrableOn_Ioo eNorm_ne_top).2
-        (hgi.mono_set (fun w (hw : w ∈ Ioo a θ) => hw.2)))
-  have hKc : ContinuousOn K (Icc a θ) := by
-    have := intervalIntegral.continuousOn_primitive_interval' hgab
-      (left_mem_uIcc : a ∈ uIcc a θ)
-    rw [uIcc_of_le haθ.le] at this
-    exact continuousOn_const.add this
-  have hKeq : EqOn K (negFlux f c τ D) (Ico a θ) := fun w hw =>
-    (negFlux_eq_add_integral hf hg hbal ordConnected_Ioo
-      (fun x (hx : x ∈ Ioo Vr θ) => ⟨hx.2, ne_of_gt hx.1⟩) ⟨hVra, haθ⟩
-      ⟨lt_of_lt_of_le hVra hw.1, hw.2⟩).symm
-  set G : ℝ → ℝ := fun w => (K w - (w - c) / τ * f w) / D with hG
+  obtain ⟨-, hKc, hKeq⟩ := tnf_on_interval hf hg hgi hbal hVra haθ
   have hfI : ContinuousOn f (Icc a θ) := hfc.mono (fun w hw => hw.2)
-  have hGc : ContinuousOn G (Icc a θ) :=
-    (hKc.sub (((continuousOn_id.sub continuousOn_const).div_const τ).mul hfI)).div_const D
-  have hGeq : EqOn G (deriv f) (Ioo a θ) := fun w hw => by
-    simp only [hG]; rw [deriv_eq_negFlux hD w, hKeq ⟨hw.1.le, hw.2⟩]
+  obtain ⟨hGc, hGeq⟩ := deriv_extension hD hfI hKc hKeq
   have hdiff : DifferentiableOn ℝ f (Ioo a θ) :=
     (hf.differentiableOn (by norm_num)).mono hIooU
   have hlim : Tendsto (fun x => deriv f x) (𝓝[<] θ) (𝓝 (G θ)) := by
@@ -622,8 +565,7 @@ private theorem threshold {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hD : 0
     change a < x
     have : β.rOut = δ := rfl
     linarith [hx.1]
-  have hβθ : β θ = 1 := β.one_of_mem_closedBall (Metric.mem_closedBall_self (by
-    change (0 : ℝ) ≤ δ / 2; linarith))
+  have hβθ : β θ = 1 := β.eventuallyEq_one.eq_of_nhds
   have hβd : ContDiff ℝ ∞ β := β.contDiff
   have hβc : HasCompactSupport β := β.hasCompactSupport
   set φ₁ : ℝ → ℝ := fun x => (x - θ) * β x with hφ₁
@@ -688,7 +630,7 @@ private theorem mass_rate {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hτ : 
     deriv_eq_zero_off_Icc hs1 hy
   have hcs1 : HasCompactSupport (deriv s) := HasCompactSupport.intro isCompact_Icc hs1
   obtain ⟨C1, hC1⟩ := (hsd.continuous_deriv (by simp)).bounded_above_of_compact_support hcs1
-  obtain ⟨C2, hC2⟩ := ((contDiff_deriv_of_smooth hsd).continuous_deriv
+  obtain ⟨C2, hC2⟩ := ((contDiff_infty_iff_deriv.mp hsd).2.continuous_deriv
     (by simp)).bounded_above_of_compact_support hcs1.deriv
   have hC1n : 0 ≤ C1 := (norm_nonneg _).trans (hC1 0)
   have hC2n : 0 ≤ C2 := (norm_nonneg _).trans (hC2 0)
@@ -731,6 +673,10 @@ private theorem mass_rate {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hτ : 
       setIntegral_congr_fun measurableSet_Iio (fun v (hv : v ∈ Iio θ) => by
         simp only [hd1 n v hv, hd2 n v hv])
     rwa [e1, e2] at h
+  -- Each fixed voltage eventually lies past the transition of the moving cutoff.
+  have past_transition (v : ℝ) : ∀ᶠ n : ℕ in atTop, 1 < v + (n + 1) := by
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually_gt_atTop (-v)] with n hn
+    linarith
   -- limits
   have hlimA : Tendsto (fun n : ℕ => ∫ v in Iio θ, g v * s (v + (n + 1))) atTop
       (𝓝 (∫ v in Iio θ, g v)) := by
@@ -748,11 +694,8 @@ private theorem mass_rate {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hτ : 
       exact mul_le_of_le_one_right (norm_nonneg _) h1
     · refine Eventually.of_forall (fun v => ?_)
       apply tendsto_const_nhds.congr'
-      filter_upwards [eventually_ge_atTop (⌈-v⌉₊)] with n hn
-      have : (1 : ℝ) ≤ v + (n + 1) := by
-        have := Nat.le_ceil (-v); have h' : (⌈-v⌉₊ : ℝ) ≤ n := by exact_mod_cast hn
-        linarith
-      rw [ho _ this, mul_one]
+      filter_upwards [past_transition v] with n hn
+      rw [ho _ hn.le, mul_one]
   have hlimB : Tendsto (fun n : ℕ => ∫ v in Iio θ, f v * ((c - v) / τ * deriv s (v + (n + 1)) +
       D * deriv (deriv s) (v + (n + 1)))) atTop (𝓝 0) := by
     have h0 : (0 : ℝ) = ∫ v in Iio θ, (0 : ℝ) := by simp
@@ -763,7 +706,7 @@ private theorem mass_rate {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hτ : 
       refine hfi.aestronglyMeasurable.mul (Continuous.aestronglyMeasurable ?_)
       exact ((continuous_const.sub continuous_id).div_const τ).mul
           ((hsd.continuous_deriv (by simp)).comp (continuous_id.add continuous_const)) |>.add
-        (continuous_const.mul (((contDiff_deriv_of_smooth hsd).continuous_deriv (by simp)).comp
+        (continuous_const.mul (((contDiff_infty_iff_deriv.mp hsd).2.continuous_deriv (by simp)).comp
           (continuous_id.add continuous_const)))
     · exact (hfi.norm.const_mul _).add (hvfi.norm.const_mul _)
     · intro n
@@ -786,28 +729,14 @@ private theorem mass_rate {f g : ℝ → ℝ} {θ Vr c τ D Qa Qb : ℝ} (hτ : 
         _ = (|c| * C1 / τ + |D| * C2) * |f v| + C1 / τ * (|v| * |f v|) := by ring
     · refine Eventually.of_forall (fun v => ?_)
       apply tendsto_const_nhds.congr'
-      filter_upwards [eventually_ge_atTop (⌈-v⌉₊ + 1)] with n hn
-      have hv : v + (n + 1) ∉ Icc (0 : ℝ) 1 := by
-        have := Nat.le_ceil (-v)
-        have h' : ((⌈-v⌉₊ + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hn
-        push_cast at h'
-        intro hh; linarith [hh.2]
+      filter_upwards [past_transition v] with n hn
+      have hv : v + (n + 1) ∉ Icc (0 : ℝ) 1 := fun hh => hn.not_ge hh.2
       rw [hs1 _ hv, hs2 _ hv]; ring
   -- eventually the cutoffs equal one at `Vr` and at `θ`
   have hev : ∀ᶠ n : ℕ in atTop, φ n Vr = 1 ∧ φ n θ = 1 := by
-    filter_upwards [eventually_ge_atTop (⌈-Vr⌉₊ + ⌈-θ⌉₊)] with n hn
-    have h1 := Nat.le_ceil (-Vr)
-    have h2 := Nat.le_ceil (-θ)
-    have h' : ((⌈-Vr⌉₊ + ⌈-θ⌉₊ : ℕ) : ℝ) ≤ n := by exact_mod_cast hn
-    push_cast at h'
-    have hc1 : (0 : ℝ) ≤ ⌈-Vr⌉₊ := Nat.cast_nonneg _
-    have hc2 : (0 : ℝ) ≤ ⌈-θ⌉₊ := Nat.cast_nonneg _
-    simp only [φ]
-    constructor
-    · rw [ho _ (by linarith),
-        ho _ (by linarith), mul_one]
-    · rw [ho _ (by linarith),
-        ho _ (by linarith), mul_one]
+    filter_upwards [past_transition Vr, past_transition θ] with n hr ht
+    refine ⟨(hφeq n Vr hreset).trans (ho _ hr.le), ?_⟩
+    simp only [φ, ho _ ht.le, ho (θ + 2 - θ) (by linarith), mul_one]
   have hlimC : Tendsto (fun n : ℕ => ∫ v in Iio θ, g v * s (v + (n + 1))) atTop
       (𝓝 (0 + Qa * 1 - Qb * 1)) := by
     refine ((hlimB.add tendsto_const_nhds).sub tendsto_const_nhds).congr' ?_
@@ -825,12 +754,6 @@ private lemma integral_eq_zero_of_eq_zero_below {g : ℝ → ℝ} {a b θ : ℝ}
     · rw [uIoo_of_le h] at hx; exact lt_of_lt_of_le hx.2 hbθ
     · rw [uIoo_of_ge h] at hx; exact lt_of_lt_of_le hx.2 haθ)]
   simp
-
-private lemma bump_support_eq_zero {x₀ : ℝ} (β : ContDiffBump x₀) {x : ℝ} (hx : β.rOut ≤ |x - x₀|) :
-    β x = 0 := by
-  have : x ∉ support β := by
-    rw [β.support_eq, Metric.mem_ball, Real.dist_eq, not_lt]; exact hx
-  simpa using this
 
 /-- For a stationary density, the negative flux is `-q` between reset and threshold and `0`
 below the reset. -/
@@ -874,10 +797,9 @@ private theorem flux_constants {f g : ℝ → ℝ} {θ Vr c τ D q : ℝ} (hD : 
     intro x hx
     rw [Metric.mem_closedBall, Real.dist_eq, abs_le, hβr] at hx
     change x < θ; linarith [hx.2]
-  have hβVr : β Vr = 1 := β.one_of_mem_closedBall (Metric.mem_closedBall_self (by
-    change (0 : ℝ) ≤ ρ / 2; linarith))
-  have hβa : β (Vr - ρ) = 0 := bump_support_eq_zero β (by rw [hβr]; simp [abs_of_pos hρpos])
-  have hβb : β (Vr + ρ) = 0 := bump_support_eq_zero β (by rw [hβr]; simp [abs_of_pos hρpos])
+  have hβVr : β Vr = 1 := β.eventuallyEq_one.eq_of_nhds
+  have hβa : β (Vr - ρ) = 0 := β.zero_of_le_dist (by simp [hβr, abs_of_pos hρpos])
+  have hβb : β (Vr + ρ) = 0 := β.zero_of_le_dist (by simp [hβr, abs_of_pos hρpos])
   obtain ⟨hJi, hJ⟩ := weak_flux hD.ne' hreset hfc hf hg hbal hβd hβc hβs
   have hL : (∫ v in Iio θ, g v * β v) = 0 := by
     rw [setIntegral_congr_fun measurableSet_Iio (g := fun _ => (0 : ℝ))
@@ -890,7 +812,7 @@ private theorem flux_constants {f g : ℝ → ℝ} {θ Vr c τ D q : ℝ} (hD : 
     rw [β.tsupport_eq, Metric.mem_closedBall, Real.dist_eq, abs_le, hβr] at h'
     exact hx ⟨by linarith [h'.1], by linarith [h'.2]⟩
   rw [setIntegral_Iio_eq_interval hab hbθ (fun x hx => by
-    simp [deriv_eq_zero_of_not_mem_tsupport (hout x hx)])] at hJ
+    simp [deriv_of_notMem_tsupport (hout x hx)])] at hJ
   have hII : ∀ x y, Vr - ρ ≤ x → x ≤ y → y ≤ Vr + ρ →
       IntervalIntegrable (fun v => ((c - v) / τ * f v - D * deriv f v) * deriv β v) volume x y :=
     fun x y hx hxy hy => (intervalIntegrable_iff_integrableOn_Ioc_of_le hxy).2
@@ -898,31 +820,17 @@ private theorem flux_constants {f g : ℝ → ℝ} {θ Vr c τ D q : ℝ} (hD : 
   rw [← intervalIntegral.integral_add_adjacent_intervals
     (hII (Vr - ρ) Vr le_rfl (by linarith) (by linarith))
     (hII Vr (Vr + ρ) (by linarith) (by linarith) le_rfl)] at hJ
-  have hcdβ : Continuous (deriv β) := hβd.continuous_deriv (by simp)
-  have hdβ : ∀ x, DifferentiableAt ℝ β x := fun x => (hβd.differentiable (by simp)) x
-  have e1 : (∫ v in (Vr - ρ)..Vr, ((c - v) / τ * f v - D * deriv f v) * deriv β v) =
-      -negFlux f c τ D b * (β Vr - β (Vr - ρ)) := by
-    rw [intervalIntegral.integral_congr_uIoo (g := fun v => -negFlux f c τ D b * deriv β v)
-      (fun v hv => by
-        rw [uIoo_of_le (by linarith)] at hv
-        simp only
-        rw [← hC1 v hv.2]; unfold negFlux; ring),
-      intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_deriv_eq_sub (fun x _ => hdβ x) (hcdβ.intervalIntegrable _ _)]
-  have e2 : (∫ v in Vr..(Vr + ρ), ((c - v) / τ * f v - D * deriv f v) * deriv β v) =
-      q * (β (Vr + ρ) - β Vr) := by
-    rw [intervalIntegral.integral_congr_uIoo (g := fun v => q * deriv β v)
-      (fun v hv => by
-        rw [uIoo_of_le (by linarith)] at hv
-        simp only
-        have h1 : negFlux f c τ D v = -q := (hC2 v ⟨hv.1, by linarith [hv.2]⟩).trans hKa
-        unfold negFlux at h1
-        have h2 : (c - v) / τ * f v = -((v - c) / τ * f v) := by ring
-        have : (c - v) / τ * f v - D * deriv f v = q := by linarith
-        rw [this]),
-      intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_deriv_eq_sub (fun x _ => hdβ x) (hcdβ.intervalIntegrable _ _)]
-  rw [e1, e2, hβVr, hβa, hβb] at hJ
+  have integral_const_flux {x y k : ℝ} (hxy : x ≤ y) (hk : ∀ v ∈ Ioo x y, negFlux f c τ D v = k) :
+      (∫ v in x..y, ((c - v) / τ * f v - D * deriv f v) * deriv β v) = -k * (β y - β x) := by
+    rw [intervalIntegral.integral_congr_uIoo (g := fun v => -k * deriv β v) (fun v hv => by
+      rw [uIoo_of_le hxy] at hv
+      simp only [← hk v hv, negFlux]
+      ring), intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_deriv_eq_sub (fun v _ => hβd.differentiable (by simp) v)
+        ((hβd.continuous_deriv (by simp)).intervalIntegrable _ _)]
+  rw [integral_const_flux (sub_le_self Vr hρpos.le) (fun v hv => hC1 v hv.2),
+    integral_const_flux (le_add_of_nonneg_right hρpos.le)
+      (fun v hv => (hC2 v ⟨hv.1, hv.2.trans hbθ⟩).trans hKa), hβVr, hβa, hβb] at hJ
   intro w hw
   rw [hC1 w hw]
   linarith
@@ -970,19 +878,11 @@ private theorem stationary_solution {f g : ℝ → ℝ} {θ Vr c τ σ q : ℝ} 
     convert h1.add (h2.const_mul (q / D)) using 1
     rw [hK2 w hw]; field_simp; ring
   have hRθ : R θ = 0 := by simp [hR, hfθ]
-  have hR0 : ∀ w ∈ Ioo Vr θ, R w = 0 := fun w hw => by
-    have := constant_of_has_deriv_right_zero (hRc.mono (Icc_subset_Icc hw.1.le le_rfl))
-      (fun y hy => (hRd y ⟨lt_of_lt_of_le hw.1 hy.1, hy.2⟩).hasDerivWithinAt) θ
-      ⟨hw.2.le, le_rfl⟩
-    rw [← this, hRθ]
-  have hRVr : R Vr = 0 := by
-    have := left_nhdsWithin_Ioo_neBot hreset
-    have ht : Tendsto R (𝓝[Ioo Vr θ] Vr) (𝓝 (R Vr)) :=
-      ((hRc Vr ⟨le_rfl, hreset.le⟩).mono Ioo_subset_Icc_self)
-    have ht0 : Tendsto R (𝓝[Ioo Vr θ] Vr) (𝓝 0) := by
-      apply tendsto_const_nhds.congr'
-      filter_upwards [self_mem_nhdsWithin] with w hw using (hR0 w hw).symm
-    exact tendsto_nhds_unique ht ht0
+  have hR0 : ∀ w ∈ Icc Vr θ, R w = 0 := fun w hw => by
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hw.2
+      (hRc.mono (Icc_subset_Icc hw.1 le_rfl)) (f' := fun _ => 0)
+      (fun y hy => hRd y ⟨hw.1.trans_lt hy.1, hy.2⟩) intervalIntegrable_const
+    simpa [hRθ] using h.symm
   -- below the reset
   have hS : ∀ w, w < Vr → f w * E w = f Vr * E Vr := fun w hw => by
     have hc : ContinuousOn (fun w => f w * E w) (Icc w Vr) :=
@@ -996,48 +896,24 @@ private theorem stationary_solution {f g : ℝ → ℝ} {θ Vr c τ σ q : ℝ} 
   have hprof : ∀ v, v < θ → f v * E v =
       q / D * ∫ w in v..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w := by
     intro v hv
-    rcases le_or_gt Vr v with hVv | hVv
-    · have hRv : R v = 0 := by
-        rcases eq_or_lt_of_le hVv with h | h
-        · rw [← h]; exact hRVr
-        · exact hR0 v ⟨h, hv⟩
-      have hint : (∫ w in v..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) =
-          ∫ w in v..θ, E w := by
-        apply intervalIntegral.integral_congr_uIoo
-        intro w hw
-        rw [uIoo_of_le hv.le] at hw
-        simp [indicator_of_mem (show w ∈ Ici Vr from le_trans hVv hw.1.le)]
-      rw [hint, intervalIntegral.integral_symm]
-      simp only [hR] at hRv
-      linarith
-    · have hint : (∫ w in v..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) =
-          ∫ w in Vr..θ, E w := by
-        have i1 : IntervalIntegrable (fun w => (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w)
-            volume v Vr := by
-          apply (intervalIntegrable_const (c := (0 : ℝ))).congr_uIoo
-          intro w hw; rw [uIoo_of_le hVv.le] at hw
-          simp [indicator_of_notMem (show w ∉ Ici Vr from not_le.2 hw.2)]
-        have i2 : IntervalIntegrable (fun w => (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w)
-            volume Vr θ := by
-          apply (hEc.intervalIntegrable Vr θ).congr_uIoo
-          intro w hw; rw [uIoo_of_le hreset.le] at hw
-          simp [indicator_of_mem (show w ∈ Ici Vr from hw.1.le)]
-        rw [← intervalIntegral.integral_add_adjacent_intervals i1 i2]
-        have e1 : (∫ w in v..Vr, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) = 0 := by
-          rw [intervalIntegral.integral_congr_uIoo (g := fun _ => (0 : ℝ)) (fun w hw => by
-            rw [uIoo_of_le hVv.le] at hw
-            simp [indicator_of_notMem (show w ∉ Ici Vr from not_le.2 hw.2)])]
-          simp
-        have e2 : (∫ w in Vr..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) =
-            ∫ w in Vr..θ, E w := by
-          apply intervalIntegral.integral_congr_uIoo
-          intro w hw; rw [uIoo_of_le hreset.le] at hw
-          simp [indicator_of_mem (show w ∈ Ici Vr from hw.1.le)]
-        rw [e1, e2, zero_add]
-      rw [hint, hS v hVv]
-      simp only [hR] at hRVr
-      rw [intervalIntegral.integral_symm Vr θ] at hRVr
-      linarith
+    have hmax := max_le hv.le hreset.le
+    have hcut : Icc v θ ∩ Ici Vr = Icc (max v Vr) θ := by
+      ext w
+      simp only [mem_inter_iff, mem_Icc, mem_Ici, max_le_iff, and_right_comm]
+    have hint : (∫ w in v..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) =
+        ∫ w in (max v Vr)..θ, E w := by
+      simp_rw [← Set.indicator_mul_left, one_mul]
+      rw [intervalIntegral.integral_of_le hv.le, ← integral_Icc_eq_integral_Ioc,
+        setIntegral_indicator measurableSet_Ici, hcut, integral_Icc_eq_integral_Ioc,
+        intervalIntegral.integral_of_le hmax]
+    have hval : f v * E v = f (max v Vr) * E (max v Vr) := by
+      rcases le_or_gt Vr v with h | h
+      · rw [max_eq_left h]
+      · rw [max_eq_right h.le, hS v h]
+    have hRv := hR0 (max v Vr) ⟨le_max_right _ _, hmax⟩
+    simp only [hR] at hRv
+    rw [hint, hval, intervalIntegral.integral_symm]
+    linarith
   -- change of variables
   intro v hv
   have hcov : (∫ w in v..θ, (Ici Vr).indicator (fun _ => (1 : ℝ)) w * E w) =
