@@ -21,11 +21,12 @@ The eavesdropper gets only the public transcript and oracle access. Its cost is 
 
 - [Statistical distance bounds advantage](../../../security-games/games-and-advantages/advantage-map-le-dist.md)
 - [Markov's inequality](../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
-- The success and query-count estimates for the eavesdropper that learns likely queries, including the bound for missed common queries (Barak and Mahmoody, Lemmas 3.4–3.6).
+- [The eavesdropper that learns likely queries makes few queries on average](likely-query-eavesdropper-query-count.md), for the query count
+- The success estimates for the eavesdropper that learns likely queries, including the bound for missed common queries (Barak and Mahmoody, Lemmas 3.4–3.6).
 
 ## Expansion
 
-- State the success and query-count estimates for the eavesdropper that learns likely queries, including the bound for missed common queries (Barak and Mahmoody, Construction 3.3 and Lemmas 3.4–3.6), on their own pages and link them under Proof depends on.
+- The query count of the eavesdropper that learns likely queries has [its page](likely-query-eavesdropper-query-count.md). State the success estimates for that eavesdropper, including the bound for missed common queries, and the way it turns its view into a guess for $s_B$ (Barak and Mahmoody, Construction 3.3 and Lemmas 3.4–3.6), on their own pages and link them under Proof depends on.
 
 ## Remarks
 

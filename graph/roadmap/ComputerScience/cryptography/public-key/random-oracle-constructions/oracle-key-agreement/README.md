@@ -5,6 +5,7 @@ The quadratic bound counts queries to a uniformly random function. The permutati
 ## The protocol and the random oracle bound
 
 - [Key agreement with a shared oracle](oracle-protocol.md)
+- [The eavesdropper that learns likely queries makes few queries on average](likely-query-eavesdropper-query-count.md)
 - [A quadratic query bound for guessing Bob’s output](quadratic-query-bound.md)
 
 ## Sampling and inversion
