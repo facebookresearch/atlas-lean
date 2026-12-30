@@ -10,19 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProductsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.Tactic.Linarith
 
 /-!
 # NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP
@@ -36,12 +29,9 @@ and leave their quotient unchecked).
 
 namespace MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProducts
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
 private abbrev Cert := ℕ × List ℕ × List (ℕ × ℕ)
 
 /-! ### Cyclotomic characterization of divisibility -/
@@ -140,403 +130,140 @@ private theorem feasible_iff_exists_divisor {as bs : List ℕ} (hw : WellFormed 
   push Not
   rfl
 
-/-! ### Unary counting scans -/
+/-! ### The certificate check -/
 
--- Finite-state scans emit unary marks for nonzero entries of `qa` and zero-remainder entries of
--- `bCert` (correct on well-formed list encodings, including noncanonical binary payloads), and
--- `polyLengthLe` compares their lengths.
+-- The certificate `(d, qa, bCert)` of the instance `(a, b)` is accepted when all entries of `a`
+-- and `b` and the divisor `d` are positive; `qa` is as long as `a`, and `q = 0` or `d * q = aᵢ` for
+-- each of its entries `q`; `bCert` is as long as `b`, and `r = 0` or both `r < d` and
+-- `d * q + r = bⱼ` for each of its entries `(r, q)`; and `bCert` has fewer zero remainders than
+-- `qa` has nonzero entries.
+private def verify (z : NonDivisibilityOfCyclotomicTypeProductsInstance × Cert) : Bool :=
+  z.1.1.all (fun a => decide (0 < a)) && z.1.2.all (fun b => decide (0 < b)) &&
+    decide (0 < z.2.1) &&
+    decide (z.2.2.1.length = z.1.1.length) &&
+    (z.2.2.1.zip z.1.1).all (fun p => decide (p.1 = 0) || decide (z.2.1 * p.1 = p.2)) &&
+    decide (z.1.2.length = z.2.2.2.length) &&
+    (z.1.2.zip z.2.2.2).all (fun p => decide (p.2.1 = 0) ||
+      (decide (p.2.1 < z.2.1) && decide (z.2.1 * p.2.2 + p.2.1 = p.1))) &&
+    decide (z.2.2.2.countP (fun p => decide (p.1 = 0)) < z.2.2.1.countP fun q => !decide (q = 0))
 
--- Emit one `false` per nonempty frame of a raw list of binary naturals.
-private def countPosRaw : Bits → Bits :=
-  blocks [] (fun _ => []) (fun o => if o.isSome then [false] else [])
+attribute [local fun_prop] PolyRaw.zip
 
-private theorem countPosRaw_length {w : Bits} {qs : List ℕ} (hw : bitDecode w = some qs) :
-    (countPosRaw w).length = qs.countP (fun q => decide (q ≠ 0)) := by
-  rw [decode_list_nat] at hw
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp hw
-  rw [blocks_decode_sound hp]
-  clear hp hw
-  induction ps with
-  | nil => simp [countPosRaw]
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons, List.countP_cons]
-    unfold countPosRaw at ih ⊢
-    rw [blocks_frame]
-    have hflat : p.flatMap (fun _ => ([] : Bits)) = [] :=
-      List.flatMap_eq_nil_iff.mpr fun _ _ => rfl
-    rw [hflat, List.nil_append, List.nil_append, List.length_append, ih]
-    have hne : p.getLast?.isSome = decide (decodeNat p ≠ 0) := by
-      rw [Bool.eq_iff_iff, Option.isSome_iff_ne_none, ne_eq, List.getLast?_eq_none_iff,
-        decide_eq_true_eq, ne_eq, decodeNat_eq_zero_iff]
-    rw [hne]
-    cases decide (decodeNat p ≠ 0) <;> simp [Nat.add_comm]
-
--- Four-state scan emitting one `false` per outer frame whose first payload bit is `false`.
--- For a list of encoded pairs `(r, q)`, the first payload bit of `delimit r ++ q` is `false`
--- precisely when `r` is empty, i.e., `decodeNat r = 0`.
-private def zeroFirstStep : Fin 4 → Bool → Fin 4 × Bits
-  | 0, false => (0, [])
-  | 0, true => (1, [])
-  | 1, false => (2, [false])
-  | 1, true => (2, [])
-  | 2, false => (0, [])
-  | 2, true => (3, [])
-  | 3, _ => (2, [])
-
-private def countZeroFirst : Bits → Bits :=
-  scan zeroFirstStep (fun _ => []) 0
-
-private theorem scan_zeroFirst_tail (q rest : Bits) :
-    scan zeroFirstStep (fun _ => []) 2 (delimit q ++ rest) = countZeroFirst rest := by
-  induction q with
-  | nil => rfl
-  | cons b q ih => simp [delimit, scan, zeroFirstStep, ih]
-
-private theorem countZeroFirst_frame (b : Bool) (q rest : Bits) :
-    countZeroFirst (delimit (b :: q) ++ rest) =
-      (if b then [] else [false]) ++ countZeroFirst rest := by
-  cases b <;> simp [countZeroFirst, delimit, scan, zeroFirstStep, scan_zeroFirst_tail]
-
-private theorem countZeroFirst_length {w : Bits} {ps : List (ℕ × ℕ)}
-    (hw : bitDecode w = some ps) :
-    (countZeroFirst w).length = ps.countP (fun p => decide (p.1 = 0)) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some ps at hw
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
-  rw [blocks_decode_sound hb]
-  have hfa := List.mapM_eq_some_iff_forall₂.mp hm
-  clear hb hm hw
-  induction hfa with
-  | nil => rfl
-  | @cons p rq bs ps hp _ ih =>
-    obtain ⟨r, q⟩ := rq
-    obtain ⟨pr, qr, rfl, hr, -⟩ := decoded_pair_parts hp
-    have hrval : decodeNat pr = r := Option.some.inj hr
-    simp only [List.map_cons, List.flatten_cons, List.countP_cons]
-    cases pr with
-    | nil =>
-      have hr0 : r = 0 := hrval.symm
-      rw [show delimit [] ++ qr = false :: qr from rfl, countZeroFirst_frame]
-      simp [ih, hr0, Nat.add_comm]
-    | cons b pr' =>
-      have hrne : r ≠ 0 := by
-        rw [← hrval, ne_eq, decodeNat_eq_zero_iff]
-        exact List.cons_ne_nil _ _
-      rw [show delimit (b :: pr') ++ qr = true :: b :: (delimit pr' ++ qr) from rfl,
-        countZeroFirst_frame]
-      simp [ih, hrne]
-
-/-! ### The raw verifier -/
-
-private def checkA (d a q : Bits) : Bool :=
-  q.isEmpty || decide (decodeNat d * decodeNat q = decodeNat a)
-
-private def checkB (d b p : Bits) : Bool :=
-  (firstFrame p).isEmpty ||
-    (decide (decodeNat (firstFrame p) < decodeNat d) &&
-      decide (decodeNat d * decodeNat (afterFrame p) + decodeNat (firstFrame p) = decodeNat b))
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let d := firstFrame w
-  let qa := firstFrame (afterFrame w)
-  let bCert := afterFrame (afterFrame w)
-  (bitDecode (α := NonDivisibilityOfCyclotomicTypeProductsInstance) x).isSome &&
-    (bitDecode (α := Cert) w).isSome &&
-    allF (fun _ a => !a.isEmpty) [] (firstFrame x) &&
-    allF (fun _ b => !b.isEmpty) [] (afterFrame x) &&
-    !d.isEmpty &&
-    all2 checkA d (firstFrame x) qa &&
-    all2 checkB d (afterFrame x) bCert &&
-    decide ((false :: countZeroFirst bCert).length ≤ (countPosRaw qa).length)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hUnframe : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hx := polyFirstFrame.comp hUnframe
-  have hw := polyAfterFrame.comp hUnframe
-  have has := hx.comp polyFirstFrame
-  have hbs := hx.comp polyAfterFrame
-  have hd := hw.comp polyFirstFrame
-  have hqa := (hw.comp polyAfterFrame).comp polyFirstFrame
-  have hbCert := (hw.comp polyAfterFrame).comp polyAfterFrame
-  have hListNat : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
-  have hInst : PolyDecodable NonDivisibilityOfCyclotomicTypeProductsInstance :=
-    polyDecodable_prod hListNat hListNat
-  have hCert : PolyDecodable Cert :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod hListNat
-        (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have hPosList : IsPolyTime fun s => !(afterFrame s).isEmpty :=
-    polyNotB (polyAfterFrame.comp polyIsEmpty)
-  have hCheckA : IsPolyTime fun s =>
-      checkA (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have fd := polyFirstFrame
-    have fa := polyAfterFrame.comp polyFirstFrame
-    have fq := polyAfterFrame.comp polyAfterFrame
-    have h := combine Bool.or (fq.comp polyIsEmpty) (polyNatEq (polyEncodeMul fd fq) fa)
-    convert h using 2 with s
-    simp [checkA]
-  have hCheckB : IsPolyTime fun s =>
-      checkB (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have fd := polyFirstFrame
-    have fb := polyAfterFrame.comp polyFirstFrame
-    have fp := polyAfterFrame.comp polyAfterFrame
-    have fr := fp.comp polyFirstFrame
-    have fq := fp.comp polyAfterFrame
-    have h := combine Bool.or (fr.comp polyIsEmpty)
-      (combine Bool.and (polyNatLt fr fd)
-        (polyNatEq (polyEncodeAdd (polyEncodeMul fd fq) fr) fb))
-    convert h using 2 with s
-    simp [checkB]
-  have hCountPos : IsPolyTime countPosRaw := polyBlocks _ _ _
-  have hCountZero : IsPolyTime countZeroFirst := polyScan _ _ _
-  have hCountLt :=
-    (polyPair (hqa.comp hCountPos)
-      (polyAppend (polyConst [false]) (hbCert.comp hCountZero))).comp polyLengthLe
-  have h := combine Bool.and
-    (combine Bool.and
-      (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and
-            (combine Bool.and
-              (combine Bool.and (hInst _ hx) (hCert _ hw))
-              (polyAllF (P := fun _ a => !a.isEmpty) hPosList (polyConst []) has))
-            (polyAllF (P := fun _ b => !b.isEmpty) hPosList (polyConst []) hbs))
-          (polyNotB (hd.comp polyIsEmpty)))
-        (polyAll2 hCheckA hd has hqa))
-      (polyAll2 hCheckB hd hbs hbCert))
-    hCountLt
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify, List.singleton_append]
-
-/-! ### Relating the verifier to decoded values -/
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify
+  simp only [List.countP_eq_length_filter]
+  fun_prop
 
 private theorem countP_le_of_zip {α β : Type} {l₁ : List α} {l₂ : List β}
     {p : α → Bool} {q : β → Bool} (hlen : l₁.length = l₂.length)
     (h : ∀ x ∈ l₁.zip l₂, p x.1 = true → q x.2 = true) :
     l₁.countP p ≤ l₂.countP q := by
-  induction l₁ generalizing l₂ with
-  | nil => simp
-  | cons a l₁ ih =>
-    cases l₂ with
-    | nil => simp at hlen
-    | cons b l₂ =>
-      simp only [List.countP_cons]
-      have hhd := h (a, b) List.mem_cons_self
-      have htl := ih (by simpa using hlen) fun x hx => h x (List.mem_cons_of_mem _ hx)
-      cases hp : p a <;> cases hq : q b
-      · simpa using htl
-      · simp only [Bool.false_eq_true, ↓reduceIte]; omega
-      · exact absurd (hhd hp) (by simp [hq])
-      · simp only [↓reduceIte]; omega
+  have h₁ := List.countP_map (p := p) (f := Prod.fst) (l := l₁.zip l₂)
+  have h₂ := List.countP_map (p := q) (f := Prod.snd) (l := l₁.zip l₂)
+  rw [List.map_fst_zip hlen.le] at h₁
+  rw [List.map_snd_zip hlen.ge] at h₂
+  rw [h₁, h₂]
+  exact List.countP_mono_left h
 
-private theorem verify_iff {x w : Bits} {as bs : List ℕ} {d : ℕ} {qa : List ℕ}
-    {bCert : List (ℕ × ℕ)} (hx : bitDecode x = some (as, bs))
-    (hw : bitDecode w = some (d, qa, bCert)) :
-    verify (x, w) = true ↔
-      WellFormed (as, bs) ∧ 0 < d ∧
-      as.length = qa.length ∧
-      (∀ p ∈ as.zip qa, p.2 = 0 ∨ d * p.2 = p.1) ∧
-      bs.length = bCert.length ∧
-      (∀ p ∈ bs.zip bCert, p.2.1 = 0 ∨ (p.2.1 < d ∧ d * p.2.2 + p.2.1 = p.1)) ∧
-      bCert.countP (fun p => decide (p.1 = 0)) < qa.countP (fun q => decide (q ≠ 0)) := by
-  obtain ⟨has, hbs⟩ := decode_pair_fields hx
-  obtain ⟨hd, hrest⟩ := decode_pair_fields hw
-  obtain ⟨hqa, hbCert⟩ := decode_pair_fields hrest
-  have hdval : decodeNat (firstFrame w) = d := Option.some.inj hd
-  have hposA : allF (fun _ a => !a.isEmpty) [] (firstFrame x) =
-      as.all (fun a => decide (0 < a)) := by
-    refine allF_decode has fun p a hp => ?_
-    rw [Bool.eq_iff_iff, Bool.not_eq_true', List.isEmpty_eq_false_iff, decide_eq_true_eq,
-      Nat.pos_iff_ne_zero, ← Option.some.inj hp, ne_eq, ne_eq, decodeNat_eq_zero_iff]
-  have hposB : allF (fun _ b => !b.isEmpty) [] (afterFrame x) =
-      bs.all (fun b => decide (0 < b)) := by
-    refine allF_decode hbs fun p b hp => ?_
-    rw [Bool.eq_iff_iff, Bool.not_eq_true', List.isEmpty_eq_false_iff, decide_eq_true_eq,
-      Nat.pos_iff_ne_zero, ← Option.some.inj hp, ne_eq, ne_eq, decodeNat_eq_zero_iff]
-  have hdpos : ((!(firstFrame w).isEmpty) = true) ↔ 0 < d := by
-    rw [Bool.not_eq_true', List.isEmpty_eq_false_iff, Nat.pos_iff_ne_zero, ← hdval, ne_eq, ne_eq,
-      decodeNat_eq_zero_iff]
-  have hA : all2 checkA (firstFrame w) (firstFrame x) (firstFrame (afterFrame w)) =
-      (decide (as.length = qa.length) &&
-        (as.zip qa).all fun p => decide (p.2 = 0) || decide (d * p.2 = p.1)) := by
-    refine all2_decode (Q := fun a q => decide (q = 0) || decide (d * q = a)) has hqa
-      fun pa pq a q hpa hpq => ?_
-    have ha' : decodeNat pa = a := Option.some.inj hpa
-    have hq' : decodeNat pq = q := Option.some.inj hpq
-    have hqe : pq.isEmpty = decide (q = 0) := by
-      rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← hq', decodeNat_eq_zero_iff]
-    simp [checkA, hdval, ha', hq', hqe]
-  have hB : all2 checkB (firstFrame w) (afterFrame x) (afterFrame (afterFrame w)) =
-      (decide (bs.length = bCert.length) &&
-        (bs.zip bCert).all fun p =>
-          decide (p.2.1 = 0) || (decide (p.2.1 < d) && decide (d * p.2.2 + p.2.1 = p.1))) := by
-    refine all2_decode
-      (Q := fun b rq => decide (rq.1 = 0) || (decide (rq.1 < d) && decide (d * rq.2 + rq.1 = b)))
-      hbs hbCert fun pb pp b rq hpb hpp => ?_
-    obtain ⟨r, q⟩ := rq
-    obtain ⟨hr, hq⟩ := decode_pair_fields hpp
-    have hb' : decodeNat pb = b := Option.some.inj hpb
-    have hr' : decodeNat (firstFrame pp) = r := Option.some.inj hr
-    have hq' : decodeNat (afterFrame pp) = q := Option.some.inj hq
-    have hre : (firstFrame pp).isEmpty = decide (r = 0) := by
-      rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← hr', decodeNat_eq_zero_iff]
-    simp [checkB, hdval, hb', hr', hq', hre]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    hposA, hposB, hdpos, hA, hB, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    List.length_cons, countZeroFirst_length hbCert, countPosRaw_length hqa,
-    Nat.succ_le_iff, WellFormed, and_assoc]
+private theorem sound {i : NonDivisibilityOfCyclotomicTypeProductsInstance} {c : Cert}
+    (h : verify (i, c) = true) :
+    WellFormed i ∧ NonDivisibilityOfCyclotomicTypeProductsFeasible i := by
+  simp only [verify, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨ha, hb⟩, hd⟩, hlenA⟩, hokA⟩, hlenB⟩, hokB⟩, hlt⟩ := h
+  refine ⟨⟨ha, hb⟩, (feasible_iff_exists_divisor ⟨ha, hb⟩).mpr ⟨c.1, hd, ?_⟩⟩
+  refine ((countP_le_of_zip hlenB fun p hp hdb => ?_).trans_lt hlt).trans_le
+    (countP_le_of_zip hlenA fun p hp hq => ?_)
+  · rw [decide_eq_true_eq] at hdb ⊢
+    rcases hokB p hp with h0 | ⟨hrlt, heq⟩
+    · exact h0
+    · rw [← heq, Nat.dvd_add_right (Nat.dvd_mul_right _ _)] at hdb
+      exact Nat.eq_zero_of_dvd_of_lt hdb hrlt
+  · rcases hokA p hp with h0 | heq
+    · simp [h0] at hq
+    · exact decide_eq_true ⟨p.1, heq.symm⟩
 
 /-! ### Certificate length bound -/
 
--- Because any witnessing `d` divides some `aᵢ`, the binary lengths of `d` and of all constructed
--- quotients and remainders are bounded by the input length plus one.
-
-private theorem size_le_of_mem_decode {x : Bits} {as : List ℕ}
-    (h : bitDecode x = some as) {a : ℕ} (ha : a ∈ as) : a.size ≤ x.length + 1 := by
-  have hsum := sum_le_of_decode (fun n : ℕ => n.size - 1) (fun b n hbn => by
-    have hn := Cslib.Complexity.FramedCNF.length_normalizeNat_le b
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, Option.some.inj hbn] at hn
-    omega) h
-  have hmem := List.le_sum_of_mem (List.mem_map_of_mem (f := fun n : ℕ => n.size - 1) ha)
-  omega
-
-private theorem certificate_length {x : Bits} {as bs : List ℕ} {d : ℕ} {qa : List ℕ}
-    {bCert : List (ℕ × ℕ)} (hx : bitDecode x = some (as, bs))
-    (hd : d.size ≤ x.length + 1)
-    (hqa_len : qa.length = as.length) (hqa : ∀ q ∈ qa, q.size ≤ x.length + 1)
-    (hb_len : bCert.length = bs.length)
-    (hb : ∀ p ∈ bCert, p.1.size ≤ x.length + 1 ∧ p.2.size ≤ x.length + 1) :
-    (bitEncode (d, qa, bCert)).length ≤
-      (Polynomial.C 20 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  have hlenA : qa.length ≤ x.length := hqa_len ▸ decoded_fst_list_length_le hx
-  have hlenB : bCert.length ≤ x.length := hb_len ▸ decoded_snd_list_length_le hx
-  have hEncA := (list_nat_encode_length_le qa (x.length + 1) hqa).trans
-    (Nat.mul_le_mul_right _ hlenA)
-  have hEncB :=
-    (ConjunctiveBooleanQuery.length_encode_pairs_le bCert (x.length + 1) (x.length + 1) hb).trans
-      (Nat.mul_le_mul_right _ hlenB)
-  change (delimit (encodeNat d) ++ (delimit (bitEncode qa) ++ bitEncode bCert)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat,
-    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_X, Polynomial.eval_one]
-  nlinarith
+-- If `f` maps each number `n` to a value whose encoding, framed as a list entry, is at most `k`
+-- times as long as that of `n`, then mapping `f` over a list makes its encoding at most `k` times
+-- longer.
+private theorem length_encode_map_le {α : Type} [BitstringEncoding α] {f : ℕ → α} {k : ℕ}
+    (h : ∀ n, 2 * (bitEncode (f n)).length + 1 ≤ k * (2 * n.size + 1)) (l : List ℕ) :
+    (bitEncode (l.map f)).length ≤ k * (bitEncode l).length := by
+  induction l with
+  | nil => exact Nat.zero_le _
+  | cons a l ih =>
+    rw [List.map_cons, PolyTimeKit.length_bitEncode_cons, PolyTimeKit.length_bitEncode_cons,
+      BinaryNatEncoding.length_bitEncode, Nat.mul_add]
+    exact Nat.add_le_add (h a) ih
 
 /-! ### Membership in NP -/
+
+-- For a well-formed instance `(a, b)` whose first product does not divide the second, some positive
+-- `d` divides more entries of `a` than of `b`. The certificate has `q = aᵢ / d` where `d ∣ aᵢ` and
+-- `q = 0` elsewhere, and `(r, q) = (bⱼ % d, bⱼ / d)`. Since `d` divides some `aᵢ`, its encoding is
+-- at most four times as long as that of the instance.
+private theorem complete {i : NonDivisibilityOfCyclotomicTypeProductsInstance} (hw : WellFormed i)
+    (hf : NonDivisibilityOfCyclotomicTypeProductsFeasible i) :
+    ∃ c : Cert, verify (i, c) = true ∧ (bitEncode c).length ≤ 4 * (bitEncode i).length := by
+  obtain ⟨as, bs⟩ := i
+  obtain ⟨d, hd, hlt⟩ := (feasible_iff_exists_divisor hw).mp hf
+  obtain ⟨a₀, ha₀, hda₀⟩ := List.countP_pos_iff.mp (Nat.zero_lt_of_lt hlt)
+  let f : ℕ → ℕ := fun a => if d ∣ a then a / d else 0
+  let g : ℕ → ℕ × ℕ := fun b => (b % d, b / d)
+  refine ⟨(d, as.map f, bs.map g), ?_, ?_⟩
+  · have hA : (as.map f).countP (fun q => !decide (q = 0)) = as.countP fun a => decide (d ∣ a) := by
+      rw [List.countP_map]
+      refine List.countP_congr fun a ha => ?_
+      have := hw.1 a ha
+      by_cases hda : d ∣ a
+      · simp [f, hda, Nat.div_eq_zero_iff, hd.ne', Nat.le_of_dvd this hda]
+      · simp [f, hda]
+    have hB : (bs.map g).countP (fun p => decide (p.1 = 0)) =
+        bs.countP fun b => decide (d ∣ b) := by
+      simp only [List.countP_map, g, Function.comp_def, Nat.dvd_iff_mod_eq_zero]
+    simp only [verify, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, decide_eq_true_eq,
+      List.length_map, ← List.map_prod_left_eq_zip, ← List.map_prod_right_eq_zip,
+      List.forall_mem_map, hA, hB, hlt, hd, and_true]
+    refine ⟨⟨hw, fun a _ => ?_⟩, fun b _ => .inr ⟨Nat.mod_lt b hd, Nat.div_add_mod b d⟩⟩
+    by_cases hda : d ∣ a
+    · exact .inr (by simp [f, hda, Nat.mul_div_cancel'])
+    · exact .inl (by simp [f, hda])
+  · have hA := length_encode_map_le (f := f) (k := 1) (fun n => by
+      have h₁ : f n ≤ n := by
+        dsimp only [f]
+        split
+        exacts [Nat.div_le_self n d, Nat.zero_le n]
+      have h₂ := Nat.size_le_size h₁
+      rw [BinaryNatEncoding.length_bitEncode]
+      omega) as
+    have hB := length_encode_map_le (f := g) (k := 3) (fun n => by
+      have h₁ := Nat.size_le_size (Nat.mod_le n d)
+      have h₂ := Nat.size_le_size (Nat.div_le_self n d)
+      simp only [g, PolyTimeKit.length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega) bs
+    have h₀ := PolyTimeKit.length_bitEncode_le_of_mem ha₀
+    have h₁ := Nat.size_le_size (Nat.le_of_dvd (hw.1 a₀ ha₀) (of_decide_eq_true hda₀))
+    simp only [PolyTimeKit.length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at h₀ ⊢
+    omega
 
 /-- **NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem nonDivisibilityOfCyclotomicTypeProducts_mem_NP :
     nonDivisibilityOfCyclotomicTypeProductsDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := NonDivisibilityOfCyclotomicTypeProductsInstance) x with
-  | none => simp [nonDivisibilityOfCyclotomicTypeProductsDec, hx, verify]
-  | some i =>
-    obtain ⟨as, bs⟩ := i
-    simp only [nonDivisibilityOfCyclotomicTypeProductsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨d, hd, hlt⟩ := (feasible_iff_exists_divisor hw).mp hf
-      obtain ⟨has, hbs⟩ := decode_pair_fields hx
-      have hlen_frames := length_frames x
-      have ha_size : ∀ a ∈ as, a.size ≤ x.length + 1 := fun a ha =>
-        (size_le_of_mem_decode has ha).trans (by omega)
-      have hb_size : ∀ b ∈ bs, b.size ≤ x.length + 1 := fun b hb =>
-        (size_le_of_mem_decode hbs hb).trans (by omega)
-      have ha0_exists : ∃ a ∈ as, d ∣ a := by
-        have hpos : 0 < as.countP (fun a => decide (d ∣ a)) := by omega
-        obtain ⟨a, ha, hda⟩ := List.countP_pos_iff.mp hpos
-        exact ⟨a, ha, of_decide_eq_true hda⟩
-      obtain ⟨a0, ha0, hda0⟩ := ha0_exists
-      have hd_size : d.size ≤ x.length + 1 :=
-        (Nat.size_le_size (Nat.le_of_dvd (hw.1 a0 ha0) hda0)).trans (ha_size a0 ha0)
-      let qa : List ℕ := as.map fun a => if d ∣ a then a / d else 0
-      let bCert : List (ℕ × ℕ) := bs.map fun b => if d ∣ b then (0, 0) else (b % d, b / d)
-      have hqa_count : qa.countP (fun q => decide (q ≠ 0)) =
-          as.countP (fun a => decide (d ∣ a)) := by
-        rw [List.countP_map]
-        refine List.countP_congr fun a ha => ?_
-        by_cases hda : d ∣ a
-        · have hne : a / d ≠ 0 := by
-            intro h0
-            have := Nat.mul_div_cancel' hda
-            rw [h0, mul_zero] at this
-            exact (hw.1 a ha).ne' this.symm
-          simp [hda, hne]
-        · simp [hda]
-      have hb_count : bCert.countP (fun p => decide (p.1 = 0)) =
-          bs.countP (fun b => decide (d ∣ b)) := by
-        rw [List.countP_map]
-        refine List.countP_congr fun b _ => ?_
-        by_cases hdb : d ∣ b
-        · simp [hdb]
-        · have hne : b % d ≠ 0 := fun h0 => hdb (Nat.dvd_of_mod_eq_zero h0)
-          simp [hdb, hne]
-      have hqa_size : ∀ q ∈ qa, q.size ≤ x.length + 1 := by
-        intro q hq
-        obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hq
-        by_cases hda : d ∣ a
-        · simpa [hda] using (Nat.size_le_size (Nat.div_le_self a d)).trans (ha_size a ha)
-        · simp [hda]
-      have hbCert_size : ∀ p ∈ bCert, p.1.size ≤ x.length + 1 ∧ p.2.size ≤ x.length + 1 := by
-        intro p hp
-        obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hp
-        by_cases hdb : d ∣ b
-        · simp [hdb]
-        · simp only [hdb, ↓reduceIte]
-          exact ⟨(Nat.size_le_size (Nat.mod_lt b hd).le).trans hd_size,
-            (Nat.size_le_size (Nat.div_le_self b d)).trans (hb_size b hb)⟩
-      refine ⟨bitEncode (d, qa, bCert),
-        certificate_length hx hd_size (List.length_map _) hqa_size (List.length_map _) hbCert_size,
-        (verify_iff hx (bitDecode_bitEncode _)).mpr ?_⟩
-      refine ⟨hw, hd, by simp [qa], ?_, by simp [bCert], ?_, by rw [hqa_count, hb_count]; exact hlt⟩
-      · intro p hp
-        obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
-        have hiA : i < as.length := by simpa [qa] using hi
-        simp only [List.getElem_zip, List.getElem_map, qa]
-        by_cases hda : d ∣ as[i]'hiA
-        · exact Or.inr (by simp only [hda, ↓reduceIte]; exact Nat.mul_div_cancel' hda)
-        · exact Or.inl (by simp [hda])
-      · intro p hp
-        obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
-        have hiB : i < bs.length := by simpa [bCert] using hi
-        simp only [List.getElem_zip, List.getElem_map, bCert]
-        by_cases hdb : d ∣ bs[i]'hiB
-        · exact Or.inl (by simp [hdb])
-        · exact Or.inr (by
-            simp only [hdb, ↓reduceIte]
-            exact ⟨Nat.mod_lt _ hd, Nat.div_add_mod _ _⟩)
-    · rintro ⟨w, -, hv⟩
-      have hCertSome : (bitDecode (α := Cert) w).isSome := by
-        simp only [verify, Bool.and_eq_true] at hv
-        exact hv.1.1.1.1.1.1.2
-      obtain ⟨⟨d, qa, bCert⟩, hwd⟩ := Option.isSome_iff_exists.mp hCertSome
-      obtain ⟨hw, hd, hlenA, hokA, hlenB, hokB, hlt⟩ := (verify_iff hx hwd).mp hv
-      refine ⟨hw, (feasible_iff_exists_divisor hw).mpr ⟨d, hd, ?_⟩⟩
-      have hleA : qa.countP (fun q => decide (q ≠ 0)) ≤ as.countP (fun a => decide (d ∣ a)) := by
-        refine countP_le_of_zip hlenA.symm fun p hp hne => ?_
-        have hmem : (p.2, p.1) ∈ as.zip qa := by
-          obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
-          simp only [List.getElem_zip]
-          exact List.mem_iff_getElem.mpr ⟨i, by simpa [List.length_zip, hlenA] using hi, by simp⟩
-        rcases hokA _ hmem with h0 | heq
-        · exact absurd h0 (of_decide_eq_true hne)
-        · exact decide_eq_true ⟨p.1, heq.symm⟩
-      have hleB : bs.countP (fun b => decide (d ∣ b)) ≤
-          bCert.countP (fun p => decide (p.1 = 0)) := by
-        refine countP_le_of_zip hlenB fun p hp hdb => ?_
-        rcases hokB p hp with h0 | ⟨hrlt, heq⟩
-        · exact decide_eq_true h0
-        · by_contra hne
-          have hrpos : 0 < p.2.1 := Nat.pos_of_ne_zero fun h0 => hne (decide_eq_true h0)
-          have hmod : p.1 % d = p.2.1 := by
-            rw [← heq, Nat.mul_add_mod, Nat.mod_eq_of_lt hrlt]
-          have hzero : p.1 % d = 0 := Nat.mod_eq_zero_of_dvd (of_decide_eq_true hdb)
-          omega
-      omega
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_list hn) (polyCanonical_list hn))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_list dn))
+    (polyCanonical_prod hn (polyCanonical_prod (polyCanonical_list hn)
+      (polyCanonical_list (polyCanonical_prod hn hn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_prod dn dn))))
+    (P := fun i => WellFormed i ∧ NonDivisibilityOfCyclotomicTypeProductsFeasible i)
+    (fun x => ?_) polyVerify (fun _ _ => sound) (4 * Polynomial.X) fun i h => ?_
+  · cases h : bitDecode (α := NonDivisibilityOfCyclotomicTypeProductsInstance) x <;>
+      simp [nonDivisibilityOfCyclotomicTypeProductsDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProducts
