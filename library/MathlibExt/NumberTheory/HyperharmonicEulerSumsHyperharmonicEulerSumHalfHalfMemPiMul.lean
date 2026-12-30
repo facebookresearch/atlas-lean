@@ -21,7 +21,7 @@ import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-import MathlibExt.Analysis.SpecialFunctions.Gamma.Digamma
+import MathlibExt.Analysis.SpecialFunctions.Gamma.PolygammaOne
 
 /-!
 # Hyperharmonic Euler sums with half-integer parameter and shift
@@ -47,21 +47,8 @@ section Helpers
 open Finset Filter Polynomial
 open scoped Topology
 
-private noncomputable def risingFactorial (r : ℂ) (n : ℕ) : ℂ[X] :=
-  ∏ j ∈ range n, (X + C (r + j))
-
-private lemma hyperharmonic_eq_coeff (n k : ℕ) (r : ℂ) :
-    generalizedHyperharmonic n k r = (risingFactorial r n).coeff k / n.factorial := by
-  unfold generalizedHyperharmonic risingFactorial
-  split_ifs with h
-  · rw [Finset.prod_X_add_C_coeff _ _ (by simpa using h), card_range]
-  · rw [coeff_eq_zero_of_natDegree_lt, zero_div]
-    calc
-      (∏ j ∈ range n, (X + C (r + j))).natDegree ≤
-          ∑ j ∈ range n, (X + C (r + j)).natDegree := natDegree_prod_le _ _
-      _ = n := by simp only [Polynomial.natDegree_X_add_C, sum_const, card_range,
-          smul_eq_mul, mul_one]
-      _ < k := by omega
+open hyperharmonicEulerSum_duality renaming rising → risingFactorial,
+  harmonic_eq_coeff → hyperharmonic_eq_coeff
 
 -- Use the convergent reference shift from duality to bound the tail at any complex shift.
 private lemma summable_positive (k : ℕ) (r a : ℂ) (p : ℤ) (hp : 0 < p)
@@ -147,33 +134,6 @@ private lemma hyperharmonic_partial_sum (k N : ℕ) (r : ℂ) :
     rw [sum_range_succ, ih, hyperharmonic_difference]
     abel
 
-private lemma tendsto_hyperharmonic_of_re_lt_one (k : ℕ) (r : ℂ) (hr : r.re < 0) :
-    Tendsto (fun n : ℕ => generalizedHyperharmonic n k (r + 1)) atTop (𝓝 0) := by
-  let g (n : ℕ) := generalizedHyperharmonic n k (r + 1)
-  let L := ∑' n : ℕ, generalizedHyperharmonic n k r
-  have hlim : Tendsto g atTop (𝓝 L) := by
-    have h := (summable_unweighted k r hr).hasSum.tendsto_sum_nat
-    simpa only [Function.comp_def, hyperharmonic_partial_sum] using
-      h.comp (tendsto_add_atTop_nat 1)
-  suffices hL : L = 0 by simpa only [hL] using hlim
-  by_contra hL
-  have hnlim : Tendsto (fun n => ‖g n‖) atTop (𝓝 ‖L‖) :=
-    continuous_norm.continuousAt.tendsto.comp hlim
-  have hlarge : ∀ᶠ n in atTop, ‖L‖ / 2 ≤ ‖g n‖ :=
-    hnlim (Ici_mem_nhds (by linarith [norm_pos_iff.mpr hL]))
-  have hs : Summable (fun n : ℕ => g n / ((n : ℂ) + 1)) := by
-    simpa [g] using summable_positive k (r + 1) 1 1 (by decide) (by simpa using hr)
-  have hmajor : Summable (fun n : ℕ => (‖L‖ / 2) / ((n : ℝ) + 1)) := by
-    apply hs.norm.of_norm_bounded_eventually_nat
-    filter_upwards [hlarge] with n hn
-    have hc : ‖(n : ℂ) + 1‖ = (n : ℝ) + 1 := by norm_cast
-    rw [Real.norm_of_nonneg (by positivity), norm_div, hc]
-    gcongr
-  apply Real.not_summable_natCast_inv
-  apply (summable_nat_add_iff 1).1
-  refine (hmajor.mul_left (‖L‖ / 2)⁻¹).congr fun n => ?_
-  rw [Nat.cast_add, Nat.cast_one, ← mul_div_assoc, inv_mul_cancel₀ (by positivity), one_div]
-
 -- Removing the first factor reduces the degree of the polynomial weight.
 private lemma polynomial_moment (k : ℕ) (r a : ℂ) (m : ℕ) (hr : r.re + m < 0) :
     HasSum (fun n : ℕ => generalizedHyperharmonic n k r * ((n : ℂ) + a) ^ m) 0 := by
@@ -184,7 +144,7 @@ private lemma polynomial_moment (k : ℕ) (r a : ℂ) (m : ℕ) (hr : r.re + m <
     have hs' := hs.comp (tendsto_add_atTop_nat 1)
     have hz := tendsto_nhds_unique
       (by simpa only [Function.comp_def, hyperharmonic_partial_sum] using hs')
-      (tendsto_hyperharmonic_of_re_lt_one k r hr)
+      (tendsto_generalizedHyperharmonic (r + 1) k (by simpa using hr))
     simpa [hz] using (summable_unweighted k r hr).hasSum
   | succ m ih =>
     have hr' : (r + 1).re + m < 0 := by
@@ -222,6 +182,12 @@ private def halfInteger (d : ℤ) : ℚ := d + 1 / 2
 private lemma halfInteger_cast (d : ℤ) : (halfInteger d : ℂ) = d + 1 / 2 := by
   norm_num [halfInteger]
 
+private lemma halfInteger_re_lt {c p : ℤ} (hp : c < p) :
+    (c + (1 / 2 : ℂ)).re < (p : ℝ) := by
+  have h : (c : ℝ) + 1 ≤ (p : ℝ) := by exact_mod_cast (show c + 1 ≤ p by omega)
+  simp
+  linarith
+
 private lemma halfInteger_ne_zero (d : ℤ) : halfInteger d ≠ 0 := by
   intro h
   have h' : ((2 * d + 1 : ℤ) : ℚ) = 0 := by unfold halfInteger at h; push_cast; linarith
@@ -242,6 +208,10 @@ private lemma denominator_ne_zero (n : ℕ) (d : ℤ) :
 
 private noncomputable def momentTerm (k : ℕ) (r a : ℂ) (p n : ℕ) : ℂ :=
   generalizedHyperharmonic n k r / ((n : ℂ) + a) ^ p
+
+private lemma momentTerm_cancel (k p : ℕ) (r : ℂ) {a : ℂ} {n : ℕ} (ha : (n : ℂ) + a ≠ 0) :
+    ((n : ℂ) + a) * momentTerm k r a (p + 1) n = momentTerm k r a p n := by
+  rw [momentTerm, pow_succ, ← div_div, mul_comm, div_mul_cancel₀ _ ha, momentTerm]
 
 private noncomputable def moment (k : ℕ) (r a : ℂ) (p : ℕ) : ℂ :=
   ∑' n, momentTerm k r a p n
@@ -315,18 +285,6 @@ private lemma moment_lower_parameter (k p : ℕ) (r a : ℂ) (hp : 0 < p) (hr : 
   rw [sub_zero] at h
   exact (h.congr_fun fun n => by rw [hterm]; abel).tsum_eq
 
-private lemma hyperharmonic_last (k n : ℕ) (r : ℂ) :
-    ((n : ℂ) + 1) * generalizedHyperharmonic (n + 1) k r =
-      ((n : ℂ) + r) * generalizedHyperharmonic n k r +
-        if k = 0 then 0 else generalizedHyperharmonic n (k - 1) r := by
-  have h : risingFactorial r (n + 1) =
-      risingFactorial r n * (X + C (r + n)) := prod_range_succ _ _
-  simp only [hyperharmonic_eq_coeff]
-  rw [h, mul_add, coeff_add, coeff_mul_C, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-    Nat.cast_one, mul_comm ((n : ℂ) + 1) (n.factorial : ℂ), ← div_div,
-    mul_comm ((n : ℂ) + 1), div_mul_cancel₀ _ (by norm_cast : (n : ℂ) + 1 ≠ 0)]
-  cases k <;> simp [add_div, mul_div_assoc, add_comm, mul_comm]
-
 -- Divide the coefficient recurrence by the shifted denominator and sum the difference.
 private lemma moment_shift (k p : ℕ) (d : ℤ) :
     (halfInteger d : ℂ) * moment k (1 / 2) (halfInteger d) (p + 1) -
@@ -351,12 +309,9 @@ private lemma moment_shift (k p : ℕ) (d : ℤ) :
     exact denominator_ne_zero n (d + 1)
   have hlim : Tendsto (f k p a) atTop (𝓝 0) := by
     by_cases hp : p = 0
-    · subst p
-      have h := tendsto_hyperharmonic_of_re_lt_one k (-1 / 2) (by norm_num)
-      have h' : (-1 / 2 : ℂ) + 1 = 1 / 2 := by ring
-      change Tendsto (fun n => generalizedHyperharmonic n k (1 / 2) /
-        ((n : ℂ) + a) ^ (0 : ℕ)) atTop (𝓝 0)
-      simpa only [pow_zero, div_one, h'] using h
+    · change Tendsto (fun n => f k p a n) atTop (𝓝 0)
+      simpa only [hp, f, momentTerm, pow_zero, div_one] using
+        tendsto_generalizedHyperharmonic (1 / 2) k (by norm_num)
     · exact (hsum k p a (by omega)).tendsto_atTop_zero
   have hdiff : HasSum (fun n => f k p a n - f k p (a + 1) n)
       (if p = 0 then 0 else moment k (1 / 2) a p - moment k (1 / 2) (a + 1) p) := by
@@ -381,13 +336,10 @@ private lemma moment_shift (k p : ℕ) (d : ℤ) :
           (f k p a n - f k p (a + 1) n) +
           (if k = 0 then 0 else f (k - 1) (p + 1) (a + 1) n) =
         f k p a (n + 1) - f k p a n := by
-    have hrec := hyperharmonic_last k n (1 / 2)
-    have hcancel (j : ℕ) (x : ℂ) (i : ℕ) (hx : (i : ℂ) + x ≠ 0) :
-        ((i : ℂ) + x) * f j (p + 1) x i = f j p x i := by
-      simp only [f, momentTerm, pow_succ, ← div_div]
-      rw [mul_comm, div_mul_cancel₀ _ hx]
-    rw [← hcancel k a (n + 1) (ha _), ← hcancel k (a + 1) n (hb n)]
-    simp only [f, momentTerm, Nat.cast_succ]
+    have hrec := generalizedHyperharmonic_succ (1 / 2) n k
+    dsimp only [f]
+    rw [← momentTerm_cancel k p (1 / 2) (ha (n + 1)), ← momentTerm_cancel k p (1 / 2) (hb n)]
+    simp only [momentTerm, Nat.cast_succ]
     rw [add_right_comm (n : ℂ) 1 a, add_assoc (n : ℂ) a 1]
     have hh := congrArg (fun z : ℂ => z / ((n : ℂ) + (a + 1)) ^ (p + 1)) hrec
     rw [add_div, mul_div_assoc, mul_div_assoc] at hh
@@ -399,9 +351,7 @@ private lemma moment_shift (k p : ℕ) (d : ℤ) :
   simp_rw [sum_range_sub] at htend
   have hval := tendsto_nhds_unique htend (hlim.sub_const (f k p a 0))
   have hinit : a * f k (p + 1) a 0 = f k p a 0 := by
-    simp only [f, momentTerm, Nat.cast_zero, zero_add, pow_succ]
-    have ha₀ : a ≠ 0 := by simpa only [Nat.cast_zero, zero_add] using ha 0
-    field_simp
+    simpa only [Nat.cast_zero, zero_add] using momentTerm_cancel k p (1 / 2) (ha 0)
   change (((a * (moment k (1 / 2) a (p + 1) - f k (p + 1) a 0) -
         (a + 1 / 2) * moment k (1 / 2) (a + 1) (p + 1)) -
       (if p = 0 then 0 else moment k (1 / 2) a p - moment k (1 / 2) (a + 1) p)) +
@@ -486,14 +436,12 @@ private lemma moment_raise_parameter (k p : ℕ) (c d : ℤ) (hp : 1 < p)
         if k = 0 then 0 else moment (k - 1) r a p - moment (k - 1) (r + 1) a p) := by
     apply hsum.congr_fun
     intro n
-    have h := hyperharmonic_last k n r
+    have h := generalizedHyperharmonic_succ r n k
     rw [hyperharmonic_first k n r, mul_comm ((n : ℂ) + 1), div_mul_cancel₀ _
       (by norm_cast : (n : ℂ) + 1 ≠ 0)] at h
     have hrec := congrArg (fun z : ℂ => z / ((n : ℂ) + a) ^ p) h
-    have hcancel : ((n : ℂ) + a) * momentTerm k r a p n = momentTerm k r a (p - 1) n := by
-      simp only [momentTerm]
-      conv_lhs => rw [show p = (p - 1) + 1 by omega, pow_succ, ← div_div]
-      rw [mul_comm, div_mul_cancel₀ _ (denominator_ne_zero n d)]
+    have hcancel := momentTerm_cancel k (p - 1) r (denominator_ne_zero n d)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ p)] at hcancel
     rw [← hcancel]
     simp only [momentTerm]
     rw [add_div, add_div, mul_div_assoc, mul_div_assoc] at hrec
@@ -519,10 +467,8 @@ private lemma moment_period (base : ∀ k p : ℕ, 0 < p →
       intro p d hp hc
       have hp' : 1 < p := by omega
       have hr : (halfInteger c : ℂ).re < (p : ℝ) - 1 := by
-        have h : (c : ℝ) + 2 ≤ p := by exact_mod_cast (show c + 2 ≤ (p : ℤ) by omega)
-        rw [halfInteger_cast, Complex.add_re, Complex.intCast_re]
-        have hh : (1 / 2 : ℂ).re = 1 / 2 := by norm_num
-        linarith
+        simpa only [halfInteger_cast, Int.cast_sub, Int.cast_natCast, Int.cast_one] using
+          halfInteger_re_lt (show c < (p : ℤ) - 1 by omega)
       apply piPeriod_of_rat_mul _ (halfInteger_ne_zero c)
       rw [moment_raise_parameter k p c d hp' hr]
       apply piPeriod_add (piPeriod_add (hprev k (p - 1) d (by omega) (by omega))
@@ -536,11 +482,8 @@ private lemma moment_period (base : ∀ k p : ℕ, 0 < p →
     have ha : (halfInteger d : ℂ) + 1 = halfInteger (d + 1) := by
       rw [halfInteger_step, Rat.cast_add, Rat.cast_one]
     have hr : (halfInteger c : ℂ).re < p := by
-      have hh' : (1 : ℝ) ≤ p := by exact_mod_cast hp
-      have hc' : (c : ℝ) ≤ 0 := by exact_mod_cast hc₀
-      rw [halfInteger_cast, Complex.add_re, Complex.intCast_re]
-      have hhalf : (1 / 2 : ℂ).re = 1 / 2 := by norm_num
-      linarith
+      simpa only [halfInteger_cast, Int.cast_natCast] using
+        halfInteger_re_lt (show c < (p : ℤ) by omega)
     rw [moment_lower_parameter k p _ _ hp (by rwa [hh]), hh, ha]
     exact piPeriod_sub (hprev _ _ _ hp (by omega)) (hprev _ _ _ hp (by omega))
 
@@ -651,6 +594,19 @@ private lemma hyperharmonic_zero_depth (n : ℕ) (r : ℂ) :
     ← Ring.factorial_nsmul_multichoose_eq_ascPochhammer, nsmul_eq_mul]
   exact mul_div_cancel_left₀ _ (by exact_mod_cast n.factorial_ne_zero)
 
+private lemma hasSum_zero_depth (s : ℂ) {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    HasSum (fun n : ℕ => generalizedHyperharmonic n 0 s * (t : ℂ) ^ n)
+      (1 / (1 - (t : ℂ)) ^ s) := by
+  have hmem : (t : ℂ) ∈ Metric.eball (0 : ℂ) 1 := by
+    rw [Metric.mem_eball, edist_dist, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos ht.1]
+    exact ENNReal.ofReal_lt_one.mpr ht.2
+  have hs := (Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero s).hasSum hmem
+  rw [zero_add] at hs
+  refine hs.congr_fun fun n => ?_
+  rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, ← Ring.multichoose_eq,
+    hyperharmonic_zero_depth, mul_comm]
+
 open MeasureTheory Set in
 -- Integrate the binomial series against the beta weight, using a real parameter as a majorant.
 private lemma moment_beta {a r : ℂ} (ha : 0 < a.re) (hr : ‖r‖ < 1) :
@@ -660,26 +616,14 @@ private lemma moment_beta {a r : ℂ} (ha : 0 < a.re) (hr : ‖r‖ < 1) :
     generalizedHyperharmonic n 0 s * (t : ℂ) ^ ((n : ℂ) + a - 1)
   let f (s : ℂ) (t : ℝ) := (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (-s)
   have hF (s : ℂ) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : HasSum (fun n => F s n t) (f s t) := by
-    have hmem : (t : ℂ) ∈ Metric.eball (0 : ℂ) 1 := by
-      rw [Metric.mem_eball, edist_dist, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_pos ht.1]
-      exact ENNReal.ofReal_lt_one.mpr ht.2
-    have hs := (Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero s).hasSum hmem
-    rw [zero_add] at hs
-    have hterm (n : ℕ) : F s n t =
-        (t : ℂ) ^ (a - 1) *
-          (Ring.multichoose s n * (t : ℂ) ^ n) := by
-      have ht' : (t : ℂ) ≠ 0 := by exact_mod_cast ht.1.ne'
-      dsimp [F]
-      rw [hyperharmonic_zero_depth, show (n : ℂ) + a - 1 = (a - 1) + n by ring,
-        Complex.cpow_add _ _ ht', Complex.cpow_natCast]
-      ac_rfl
-    have hsum : HasSum (fun n : ℕ => Ring.multichoose s n * (t : ℂ) ^ n)
-        (1 / (1 - (t : ℂ)) ^ s) := by
-      apply hs.congr_fun
-      intro n
-      rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, ← Ring.multichoose_eq]
-    simpa only [hterm, f, Complex.cpow_neg, one_div] using hsum.mul_left ((t : ℂ) ^ (a - 1))
+    have hs := (hasSum_zero_depth s ht).mul_left ((t : ℂ) ^ (a - 1))
+    rw [one_div, ← Complex.cpow_neg] at hs
+    refine hs.congr_fun fun n => ?_
+    have ht' : (t : ℂ) ≠ 0 := by exact_mod_cast ht.1.ne'
+    dsimp [F]
+    rw [show (n : ℂ) + a - 1 = (a - 1) + n by ring, Complex.cpow_add _ _ ht',
+      Complex.cpow_natCast]
+    ac_rfl
   let R : ℝ := ‖r‖
   have hbound (t : ℝ) (n : ℕ) : ‖F r n t‖ ≤ ‖F (R : ℂ) n t‖ := by
     dsimp [F]
@@ -707,18 +651,7 @@ private lemma moment_beta {a r : ℂ} (ha : 0 < a.re) (hr : ‖r‖ < 1) :
         Complex.ofReal_im, mul_zero, sub_zero,
         show (n : ℝ) + a.re - 1 = (n : ℝ) + (a.re - 1) by ring,
         Real.rpow_add ht.1, Real.rpow_natCast, mul_assoc]
-    have hpoint := (Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero (R : ℂ)).hasSum
-      (y := (t : ℂ)) (by
-        rw [Metric.mem_eball, edist_dist, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos ht.1]
-        exact ENNReal.ofReal_lt_one.mpr ht.2)
-    rw [zero_add] at hpoint
-    have hpoint' : HasSum (fun n : ℕ => generalizedHyperharmonic n 0 (R : ℂ) * (t : ℂ) ^ n)
-        (1 / (1 - (t : ℂ)) ^ (R : ℂ)) := by
-      refine hpoint.congr_fun fun n => ?_
-      rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, ← Ring.multichoose_eq,
-        hyperharmonic_zero_depth, mul_comm]
-    have h := (Complex.reCLM.hasSum hpoint').mul_right (t ^ (a.re - 1))
+    have h := (Complex.reCLM.hasSum (hasSum_zero_depth R ht)).mul_right (t ^ (a.re - 1))
     refine (h.congr_fun hcalc).trans_eq ?_
     dsimp only [f]
     rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos ht.1]
@@ -841,99 +774,6 @@ private lemma iteratedDeriv_family {U : Set ℂ} (hU : IsOpen U)
 private lemma open_pos_re : IsOpen {z : ℂ | 0 < z.re} :=
   isOpen_lt continuous_const Complex.continuous_re
 
-private lemma pos_re_ne_zero {z : ℂ} (hz : 0 < z.re) : z ≠ 0 := by
-  intro h
-  simp only [h, Complex.zero_re, lt_irrefl] at hz
-
-private lemma gamma_ne_zero_of_pos_re {z : ℂ} (hz : 0 < z.re) :
-    Complex.Gamma z ≠ 0 := by
-  apply Complex.Gamma_ne_zero
-  intro n h
-  simp only [h, Complex.neg_re, Complex.natCast_re] at hz
-  linarith [Nat.cast_nonneg (α := ℝ) n]
-
-private lemma hurwitz_summable (q : ℕ) (hq : 1 < q) {z : ℂ} (hz : 0 < z.re) :
-    Summable (fun n : ℕ => (1 : ℂ) / ((n : ℂ) + z) ^ q) := by
-  have hs := (Real.summable_one_div_nat_add_rpow z.re q).mpr (by exact_mod_cast hq)
-  simp only [Real.rpow_natCast] at hs
-  apply hs.of_norm_bounded
-  intro n
-  rw [norm_div, norm_one, norm_pow, abs_of_pos (by positivity)]
-  exact one_div_le_one_div_of_le (by positivity)
-    (pow_le_pow_left₀ (by positivity) (norm_add_lower n z le_rfl) _)
-
-private noncomputable def hurwitz (m : ℕ) (z : ℂ) : ℂ :=
-  ∑' n : ℕ, (1 : ℂ) / ((n : ℂ) + z) ^ (m + 2)
-
-private lemma hurwitz_hasDerivAt (m : ℕ) {z : ℂ} (hz : 0 < z.re) :
-    HasDerivAt (hurwitz m) (-((m + 2 : ℕ) : ℂ) * hurwitz (m + 1) z) z := by
-  exact weightedSum_hasDerivAt (fun _ => 1) (m + 1) hz
-    (fun q hq _ hy => hurwitz_summable q (by omega) hy)
-
-private lemma digamma_hasDerivAt_hurwitz {z : ℂ} (hz : 0 < z.re) :
-    HasDerivAt Complex.digamma (hurwitz 0 z) z := by
-  let g (n : ℕ) (w : ℂ) := (1 : ℂ) / ((n : ℂ) + 1) - 1 / ((n : ℂ) + (w + 1))
-  let g' (n : ℕ) (w : ℂ) := (1 : ℂ) / ((n : ℂ) + (w + 1)) ^ 2
-  let U : Set ℂ := Metric.ball z (z.re / 2)
-  have hU : IsOpen U := Metric.isOpen_ball
-  have hzU : z ∈ U := Metric.mem_ball_self (half_pos hz)
-  have hpos (w : ℂ) (hw : w ∈ U) : 0 < w.re := by
-    have h := Complex.abs_re_le_norm (w - z)
-    simp only [Complex.sub_re, abs_le] at h
-    rw [Metric.mem_ball, Complex.dist_eq] at hw
-    linarith [h.1]
-  have hsum (w : ℂ) (hw : 0 < w.re) :
-      HasSum (fun n => g n w) (Complex.digamma (w + 1) + Real.eulerMascheroniConstant) := by
-    have hw' : 1 < (w + 1).re := by simp only [Complex.add_re, Complex.one_re]; linarith
-    exact Complex.hasSum_digamma_series (w + 1) hw'
-  have h := hasDerivAt_tsum_of_isPreconnected (g := g) (g' := g')
-    Real.summable_one_div_add_nat_succ_sq hU Metric.isPreconnected_ball
-    (fun n w hw => by
-      have hne : (n : ℂ) + (w + 1) ≠ 0 := by
-        apply pos_re_ne_zero
-        simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]
-        linarith [hpos w hw, Nat.cast_nonneg (α := ℝ) n]
-      have hd := weightedTerm_hasDerivAt 1 n 0 hne
-      have hv := hd.comp w ((hasDerivAt_id' w).add_const (1 : ℂ))
-      have hv' := (hasDerivAt_const w ((1 : ℂ) / ((n : ℂ) + 1))).sub hv
-      change HasDerivAt (fun w => (1 : ℂ) / ((n : ℂ) + 1) -
-        1 / ((n : ℂ) + (w + 1))) (g' n w) w
-      have hv'': HasDerivAt (fun w => (1 : ℂ) / ((n : ℂ) + 1) -
-          1 / ((n : ℂ) + (w + 1)) ^ (0 + 1))
-          (0 - (-((0 + 1 : ℕ) : ℂ) * (1 / ((n : ℂ) + (w + 1)) ^ (0 + 2))) * 1) w :=
-        hv'
-      simpa [g'] using hv'')
-    (fun n w hw => by
-      have hle : (1 : ℝ) ≤ (w + 1).re := by
-        simp only [Complex.add_re, Complex.one_re]
-        linarith [hpos w hw]
-      simp only [g', norm_div, norm_one, norm_pow]
-      exact one_div_le_one_div_of_le (by positivity)
-        (pow_le_pow_left₀ (by positivity) (norm_add_lower n (w + 1) hle) _))
-    hzU (hsum z hz).summable hzU
-  have he : (fun w => Complex.digamma w) =ᶠ[𝓝 z]
-      (fun w => (∑' n, g n w) - w⁻¹ - Real.eulerMascheroniConstant) := by
-    have hu : ∀ᶠ w in 𝓝 z, w ∈ U := hU.mem_nhds hzU
-    filter_upwards [hu] with w hw
-    have hne (m : ℕ) : w ≠ -(m : ℂ) := by
-      intro he
-      have h := hpos w hw
-      simp only [he, Complex.neg_re, Complex.natCast_re] at h
-      linarith [Nat.cast_nonneg (α := ℝ) m]
-    rw [(hsum w (hpos w hw)).tsum_eq, Complex.digamma_apply_add_one w hne]
-    ring
-  have hder := ((h.sub ((hasDerivAt_id' z).inv (pos_re_ne_zero hz))).sub_const
-    (Real.eulerMascheroniConstant : ℂ)).congr_of_eventuallyEq he
-  convert hder using 1
-  have hs := (hurwitz_summable 2 (by decide) hz).hasSum
-  have ht := (hasSum_nat_add_iff' 1).mpr hs
-  simp only [sum_range_one, Nat.cast_zero, zero_add, Nat.cast_add, Nat.cast_one] at ht
-  change hurwitz 0 z = _
-  have ht' : (∑' n, g' n z) = hurwitz 0 z - 1 / z ^ 2 := by
-    simpa only [g', hurwitz, add_assoc, add_comm (1 : ℂ) z] using ht.tsum_eq
-  rw [ht']
-  ring
-
 private lemma rat_mem_periodAlgebra (q : ℚ) : (q : ℂ) ∈ eulerSumPeriodAlgebra := by
   have h : (1 : ℂ) ∈ eulerSumPeriodAlgebra.toSubmodule := eulerSumPeriodAlgebra.one_mem
   change (q : ℂ) ∈ eulerSumPeriodAlgebra.toSubmodule
@@ -961,49 +801,22 @@ private lemma zeta_nat_mem_periodAlgebra (n : ℕ) (hn : 1 < n) :
     rw [hj, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_ofNat]
     exact generators_mem_eulerSumPeriodAlgebra.2.2 j
 
-private lemma hurwitz_mem_periodAlgebra (m : ℕ) :
-    hurwitz m (1 / 2) ∈ eulerSumPeriodAlgebra ∧ hurwitz m 1 ∈ eulerSumPeriodAlgebra := by
-  have hz := zeta_nat_mem_periodAlgebra (m + 2) (by omega)
-  constructor
-  · unfold hurwitz
-    rw [(hasSum_one_div_nat_add_half_pow
-      (m + 2) (by omega)).tsum_eq]
-    have h2 : (2 : ℂ) ∈ eulerSumPeriodAlgebra := by
-      simpa only [Rat.cast_ofNat] using rat_mem_periodAlgebra 2
-    exact eulerSumPeriodAlgebra.mul_mem
-      (eulerSumPeriodAlgebra.sub_mem
-        (eulerSumPeriodAlgebra.pow_mem h2 _) (one_mem _))
-      hz
-  · unfold hurwitz
-    rw [zeta_nat_eq_tsum_of_gt_one (show 1 < m + 2 by omega)] at hz
-    have hs' : Summable (fun n : ℕ => (1 : ℂ) / (n : ℂ) ^ (m + 2)) := by
-      apply (summable_nat_add_iff 1).mp
-      simpa only [Nat.cast_add, Nat.cast_one] using
-        hurwitz_summable (m + 2) (by omega) (z := 1) (by norm_num)
-    have ht := (hasSum_nat_add_iff' 1).mpr hs'.hasSum
-    have hs₀ : (1 : ℂ) / ((0 : ℕ) : ℂ) ^ (m + 2) = 0 := by
-      rw [Nat.cast_zero, zero_pow (by omega), div_zero]
-    simp only [sum_range_one, hs₀, sub_zero, Nat.cast_add, Nat.cast_one] at ht
-    rw [← ht.tsum_eq] at hz
-    exact hz
-
 private lemma digamma_derivative_period (m : ℕ) :
     iteratedDeriv (m + 1) Complex.digamma (1 / 2) ∈ eulerSumPeriodAlgebra ∧
       iteratedDeriv (m + 1) Complex.digamma 1 ∈ eulerSumPeriodAlgebra := by
-  obtain ⟨q, hq⟩ := iteratedDeriv_family open_pos_re hurwitz (fun j => -((j + 2 : ℕ) : ℚ))
-    (fun j z hz => by simpa only [Rat.cast_neg, Rat.cast_natCast] using hurwitz_hasDerivAt j hz) m 0
-  have hq' := (hq (fun j => neg_ne_zero.mpr (by exact_mod_cast (by omega : j + 2 ≠ 0)))).2
-  have h (z : ℂ) (hz : 0 < z.re) :
-      iteratedDeriv (m + 1) Complex.digamma z = (q : ℂ) * hurwitz m z := by
-    have hmem : ∀ᶠ w in 𝓝 z, w ∈ {w : ℂ | 0 < w.re} := open_pos_re.mem_nhds hz
-    have he : deriv Complex.digamma =ᶠ[𝓝 z] hurwitz 0 :=
-      hmem.mono fun w hw => (digamma_hasDerivAt_hurwitz hw).deriv
-    rw [iteratedDeriv_succ', he.iteratedDeriv_eq m, hq' z hz, zero_add]
+  have hz := zeta_nat_mem_periodAlgebra (m + 2) (by omega)
+  have hcoeff : (-1 : ℂ) ^ (m + 2) * ((m + 1).factorial : ℂ) ∈ eulerSumPeriodAlgebra :=
+    eulerSumPeriodAlgebra.mul_mem (eulerSumPeriodAlgebra.pow_mem (neg_mem (one_mem _)) _)
+      (eulerSumPeriodAlgebra.natCast_mem _)
   constructor
-  · rw [h _ (by norm_num)]
-    exact eulerSumPeriodAlgebra.mul_mem (rat_mem_periodAlgebra _) (hurwitz_mem_periodAlgebra m).1
-  · rw [h _ (by norm_num)]
-    exact eulerSumPeriodAlgebra.mul_mem (rat_mem_periodAlgebra _) (hurwitz_mem_periodAlgebra m).2
+  · rw [Complex.iteratedDeriv_digamma (by omega) (by norm_num),
+      (hasSum_one_div_nat_add_half_pow (m + 2) (by omega)).tsum_eq]
+    have h2 : (2 : ℂ) ∈ eulerSumPeriodAlgebra := by
+      simpa only [Rat.cast_ofNat] using rat_mem_periodAlgebra 2
+    exact eulerSumPeriodAlgebra.mul_mem hcoeff (eulerSumPeriodAlgebra.mul_mem
+      (eulerSumPeriodAlgebra.sub_mem (eulerSumPeriodAlgebra.pow_mem h2 _) (one_mem _)) hz)
+  · rw [Complex.iteratedDeriv_digamma_one (by omega), ← Nat.cast_succ]
+    exact eulerSumPeriodAlgebra.mul_mem hcoeff hz
 
 private lemma digamma_analytic {z : ℂ} (hz : 0 < z.re) : AnalyticAt ℂ Complex.digamma z := by
   apply Complex.analyticAt_digamma
@@ -1034,10 +847,7 @@ private lemma digammaDifference_analytic (j : ℕ) {a : ℂ} (ha : 0 < a.re) :
 
 private lemma iteratedDeriv_iterate (m j : ℕ) (f : ℂ → ℂ) :
     iteratedDeriv m (iteratedDeriv j f) = iteratedDeriv (m + j) f := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [iteratedDeriv_succ, ih, show m + 1 + j = (m + j) + 1 by omega, iteratedDeriv_succ]
+  simp only [iteratedDeriv_eq_iterate, Function.iterate_add_apply]
 
 private lemma digammaDifference_period (j m : ℕ) :
     iteratedDeriv m (digammaDifference j) (1 / 2) ∈ eulerSumPeriodAlgebra := by
@@ -1089,10 +899,10 @@ private lemma moment_beta_logDerivative {r a : ℂ} (hr : ‖r‖ < 1) (ha : 0 <
       HasDerivAt Complex.Gamma (Complex.digamma z * Complex.Gamma z) z := by
     have h := (Complex.hasDerivAt_Gamma_of_re_pos hz).differentiableAt.hasDerivAt
     rwa [Complex.digamma_def, logDeriv, Pi.div_apply,
-      div_mul_cancel₀ _ (gamma_ne_zero_of_pos_re hz)]
+      div_mul_cancel₀ _ (Complex.Gamma_ne_zero_of_re_pos hz)]
   have hg₁ := (hg hb).comp r ((hasDerivAt_id' r).const_sub 1)
   have hg₂ := (hg hc).comp r ((hasDerivAt_id' r).const_sub (a + 1))
-  have h := (hg₁.const_mul (Complex.Gamma a)).div hg₂ (gamma_ne_zero_of_pos_re hc)
+  have h := (hg₁.const_mul (Complex.Gamma a)).div hg₂ (Complex.Gamma_ne_zero_of_re_pos hc)
   have he : (fun z => moment 0 z a 1) =ᶠ[𝓝 r]
       (fun z => Complex.Gamma a * Complex.Gamma (1 - z) / Complex.Gamma (a + 1 - z)) := by
     have hmem : ∀ᶠ z in 𝓝 r, ‖z‖ < 1 := continuous_norm.continuousAt (Iio_mem_nhds hr)
@@ -1102,7 +912,7 @@ private lemma moment_beta_logDerivative {r a : ℂ} (hr : ‖r‖ < 1) (ha : 0 <
   have hd := (h.congr_of_eventuallyEq he).deriv
   rw [hd, moment_beta ha hr, ← add_sub_assoc]
   simp only [Function.comp_apply]
-  field_simp [gamma_ne_zero_of_pos_re hc]
+  field_simp [Complex.Gamma_ne_zero_of_re_pos hc]
   ring
 
 private lemma moment_analytic_r (k : ℕ) {r a : ℂ} (hr : ‖r‖ < 1) :
@@ -1296,10 +1106,7 @@ public theorem hyperharmonicEulerSum_half_half_mem_pi_mul (k : ℕ) (c d p : ℤ
       ∃ x ∈ eulerSumPeriodAlgebra,
         hyperharmonicEulerSum k (c + 1 / 2) p (d + 1 / 2) = π * x
     := by
-  have hp' : (c + (1 / 2 : ℂ)).re < (p : ℝ) := by
-    have h : (c : ℝ) + 1 ≤ (p : ℝ) := by exact_mod_cast (show c + 1 ≤ p by omega)
-    simp
-    linarith
+  have hp' := halfInteger_re_lt hp
   rw [hyperharmonicEulerSum_eq_tsum]
   by_cases h : 0 < p
   · have hs := summable_positive k (c + 1 / 2) (d + 1 / 2) p h hp'
