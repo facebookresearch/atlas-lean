@@ -14,14 +14,12 @@ These two frontier functions together determine $d$ and the spectrum $a_1<\cdots
 
 ## Proof depends on
 
-- [Schur's theorem on diagonals of self-adjoint operators](../../../operator-theory/eigenvalue-inequalities/schur-diagonal-eigenvalues-doubly-stocha.md): the diagonal of $P$ in an eigenbasis of $A$, which places every moment pair in the convex hull of the points $r^{-1}\sum_{j\in I}(a_j,a_j^2)$ over $r$-subsets $I$.
+- [The first two moments of a fixed-rank projection and their frontiers](moment-frontiers-of-fixed-rank-projections.md): $v_{\min}(x)+x^2$ and $v_{\max}(x)+x^2$ are piecewise linear, and the lengths and slopes of their pieces give the eigenvalues in pairs
+- [Spectral theorem for Hermitian matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md), for the unitary equivalence of two Hermitian matrices with the same eigenvalues
 
 ## Expansion
 
-- The capped simplex $\{p\in[0,1]^d:\sum_ip_i=r\}$ is the convex hull of the indicator vectors of $r$-subsets.
-- The minimum of a linear function over the convex hull of a finite set is attained at a point of that set.
-- The lower and upper boundaries of the convex hull of the points $r^{-1}\sum_{j\in I}(a_j,a_j^2)$: consecutive blocks of $r$ levels, and complements of consecutive blocks of $d-r$ levels.
-- Two Hermitian matrices with the same eigenvalues are unitarily equivalent (spectral theorem).
+The two boundary curves have a page, listed above; it uses the [capped simplex](capped-simplex.md). The reconstruction of the eigenvalues from the lengths and slopes is short and is proved in the description of this change. No further steps need pages.
 
 ## Sources
 
