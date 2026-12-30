@@ -14,13 +14,15 @@ public import Mathlib.Data.Set.Card
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Finsupp.Weight
-import Mathlib.Data.Sym.Card
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.RingTheory.MvPolynomial.Basic
+import Mathlib.RingTheory.MvPolynomial.Localization
 import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 
@@ -91,22 +93,17 @@ theorem card_ratHeightLEFinset_le (H : ℕ) :
   have h1 : ((H : ℤ) + 1 - -(H : ℤ)).toNat = 2 * H + 1 := by omega
   rw [Finset.card_product, Int.card_Icc, Nat.card_Icc, h1, Nat.add_sub_cancel]
 
+/-- Every rational zero of `P` whose two coordinates have height at most `d` lies in the finite grid
+of points with both coordinates in `ratHeightLEFinset d`. -/
+theorem subset_grid (P : MvPolynomial (Fin 2) ℚ) (d : ℕ) :
+    {x : Fin 2 → ℚ | eval x P = 0 ∧ ∀ i, RatHeightLE (x i) d} ⊆
+      ↑(Fintype.piFinset fun _ : Fin 2 => ratHeightLEFinset d) := fun _ hx =>
+  Finset.mem_coe.mpr (Fintype.mem_piFinset.mpr fun i => mem_ratHeightLEFinset (hx.2 i))
+
 theorem grid_bound (P : MvPolynomial (Fin 2) ℚ) (d : ℕ) :
     curvePointCount P d ≤ ((2 * d + 1) * d) ^ 2 := by
-  let S := {x : Fin 2 → ℚ | eval x P = 0 ∧ ∀ i, RatHeightLE (x i) d}
-  let A := ratHeightLEFinset d
-  have hm : Set.MapsTo (fun x : Fin 2 → ℚ => (x 0, x 1)) S (↑(A ×ˢ A) : Set (ℚ × ℚ)) := by
-    intro x hx
-    exact Finset.mem_product.mpr ⟨mem_ratHeightLEFinset (hx.2 0), mem_ratHeightLEFinset (hx.2 1)⟩
-  have hi : Set.InjOn (fun x : Fin 2 → ℚ => (x 0, x 1)) S := by
-    intro x _ y _ he
-    have h := Prod.mk.inj he
-    ext i
-    fin_cases i
-    · exact h.1
-    · exact h.2
-  refine (Set.ncard_le_ncard_of_injOn _ hm hi).trans ?_
-  rw [Set.ncard_coe_finset, Finset.card_product, ← sq]
+  refine (Set.ncard_le_ncard (subset_grid P d) (Finset.finite_toSet _)).trans ?_
+  rw [Set.ncard_coe_finset, Fintype.card_piFinset_const]
   exact Nat.pow_le_pow_left (card_ratHeightLEFinset_le d) _
 
 noncomputable section
@@ -120,9 +117,6 @@ abbrev Indices (n : ℕ) := {a : Fin 2 →₀ ℕ // a.degree ≤ n}
 
 def translate {K : Type} [CommRing K] (x : Point K) : Plane K →ₐ[K] Plane K :=
   aeval (fun i => X i + C (x i))
-
-def lowOrder {K : Type} [CommRing K] (F : Plane K) (x : Point K) (m : ℕ) : Prop :=
-  ∃ a : Indices m, (translate x F).coeff a.val ≠ 0
 
 def scale (d : ℕ) := Nat.log 2 d + 1
 def smallDeg (d : ℕ) := 4096 * scale d
@@ -141,40 +135,27 @@ def fibre (S : Finset (Point ℚ)) (p : ℕ) [Fact p.Prime] (z : Point (ZMod p))
 
 /-! ## Bounded-degree polynomials and affine intersections -/
 
-def pad (n : ℕ) : Indices n ≃ {f : Fin 3 → ℕ // ∑ i, f i = n} where
-  toFun a := ⟨Fin.cons (n - a.val.degree) a.val, by
-    rw [Fin.sum_univ_succ]
-    simpa [← Finsupp.degree_eq_sum] using Nat.sub_add_cancel a.property⟩
-  invFun f := ⟨Finsupp.equivFunOnFinite.symm (fun i : Fin 2 => f.val i.succ), by
-    rw [Finsupp.degree_eq_sum]
-    change ∑ i : Fin 2, f.val i.succ ≤ n
-    simpa only [← f.property, Fin.sum_univ_succ] using
-      Nat.le_add_left (∑ i : Fin 2, f.val i.succ) (f.val 0)⟩
-  left_inv a := by ext i; rfl
-  right_inv f := by
-    apply Subtype.ext
-    funext i
-    refine Fin.cases ?_ (fun _ => rfl) i
-    change n - (Finsupp.equivFunOnFinite.symm (fun j : Fin 2 => f.val j.succ)).degree = f.val 0
-    rw [Finsupp.degree_eq_sum]
-    change n - (∑ j : Fin 2, f.val j.succ) = f.val 0
-    have h := f.property
-    rw [Fin.sum_univ_succ] at h
-    omega
-
-instance (n : ℕ) : Fintype (Indices n) := Fintype.ofEquiv _
-  ((Sym.equivNatSumOfFintype (Fin 3) n).trans (pad n).symm)
+instance (n : ℕ) : Fintype (Indices n) := Fintype.subtype
+  ((Finset.range (n + 1)).biUnion fun k => Finset.univ.finsuppAntidiag k)
+  (by simp [Finsupp.degree_eq_sum])
 
 theorem card_indices (n : ℕ) : 2 * Fintype.card (Indices n) = (n + 1) * (n + 2) := by
-  rw [Fintype.card_congr ((pad n).trans (Sym.equivNatSumOfFintype (Fin 3) n).symm),
-    Sym.card_sym_eq_choose, Fintype.card_fin, show 3 + n - 1 = 2 + n by omega,
-    ← Nat.choose_symm_add, Nat.choose_two_right, show 2 + n - 1 = n + 1 by omega]
-  have hd : 2 ∣ (2 + n) * (n + 1) := by
-    rcases Nat.even_or_odd n with ⟨a, rfl⟩ | ⟨a, rfl⟩
-    · exact ⟨(1 + a) * (a + a + 1), by ring⟩
-    · exact ⟨(2 + (2 * a + 1)) * (a + 1), by ring⟩
-  rw [Nat.mul_div_cancel' hd]
-  ring
+  have h : Fintype.card (Indices n) = ∑ k ∈ Finset.range (n + 1), (k + 1) := by
+    rw [Fintype.subtype_card, Finset.card_biUnion]
+    · simp [Finset.card_finsuppAntidiag_nat_eq_choose, add_comm]
+    · exact fun a _ b _ hab => Finset.disjoint_left.mpr fun f hf hg => hab <| by
+        rw [← (Finset.mem_finsuppAntidiag.mp hf).1, (Finset.mem_finsuppAntidiag.mp hg).1]
+  rw [h]
+  clear h
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Finset.sum_range_succ, mul_add, ih]; ring
+
+/-- For `d ≥ 1`, twice the number of exponent pairs of degree at most `d - 1` is `d (d + 1)`. -/
+theorem card_indices_pred {d : ℕ} (hd : 1 ≤ d) :
+    2 * Fintype.card (Indices (d - 1)) = d * (d + 1) := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hd
+  exact card_indices d
 
 theorem dimForms (K : Type) [Field K] (n : ℕ) :
     2 * finrank K (Forms K n) = (n + 1) * (n + 2) := by
@@ -184,6 +165,14 @@ theorem dimForms (K : Type) [Field K] (n : ℕ) :
 
 theorem deg_form {K : Type} [CommRing K] {n : ℕ} (f : Forms K n) : f.val.totalDegree ≤ n :=
   (mem_restrictTotalDegree _ _ _).mp f.property
+
+/-- Over a commutative ring, multiplication by a polynomial `P` in two variables, as a linear map
+from the polynomials of total degree at most `n` to those of total degree at most `k`, when
+`P.totalDegree + n ≤ k`. -/
+def mulForm {K : Type} [CommRing K] {n k : ℕ} (P : Plane K) (h : P.totalDegree + n ≤ k) :
+    Forms K n →ₗ[K] Forms K k :=
+  (LinearMap.mulLeft K P).restrict fun f hf => (mem_restrictTotalDegree _ _ _).mpr
+    ((totalDegree_mul _ _).trans ((Nat.add_le_add_left (deg_form ⟨f, hf⟩) _).trans h))
 
 theorem affine_interp (S : Finset (Point ℚ)) (f : S → ℚ) :
     ∃ P : Plane ℚ, P.totalDegree ≤ S.card ∧ ∀ x : S, eval x.val P = f x := by
@@ -223,31 +212,9 @@ theorem affine_intersection {P Q : Plane ℚ} (hP : Irreducible P) (hQ : Q ≠ 0
   let e := Q.totalDegree
   let V := Forms ℚ
   let A : V (n + e) × V (n + d) →ₗ[ℚ] V (n + d + e) :=
-    { toFun := fun f => ⟨P * f.1.val + Q * f.2.val, by
-        rw [mem_restrictTotalDegree]
-        apply (totalDegree_add _ _).trans
-        apply max_le
-        · exact (totalDegree_mul _ _).trans ((Nat.add_le_add_left (deg_form f.1) _).trans
-            (by unfold d; omega))
-        · exact (totalDegree_mul _ _).trans ((Nat.add_le_add_left (deg_form f.2) _).trans
-            (by unfold e; omega))⟩
-      map_add' := by intro x y; ext1; simp [mul_add]; ring
-      map_smul' := by intro r x; ext1; simp [smul_add] }
+    (mulForm P (by unfold d; omega)).coprod (mulForm Q (by unfold e; omega))
   let B : V n →ₗ[ℚ] V (n + e) × V (n + d) :=
-    { toFun := fun f => (⟨-(Q * f.val), by
-        rw [mem_restrictTotalDegree, totalDegree_neg]
-        exact (totalDegree_mul _ _).trans ((Nat.add_le_add_left (deg_form f) _).trans
-          (by unfold e; omega))⟩, ⟨P * f.val, by
-        rw [mem_restrictTotalDegree]
-        exact (totalDegree_mul _ _).trans ((Nat.add_le_add_left (deg_form f) _).trans
-          (by unfold d; omega))⟩)
-      map_add' := by
-        intro x y
-        apply Prod.ext <;> apply Subtype.ext
-        · change -(Q * (x.val + y.val)) = -(Q * x.val) + -(Q * y.val)
-          ring
-        · exact mul_add _ _ _
-      map_smul' := by intro r x; apply Prod.ext <;> apply Subtype.ext <;> simp }
+    (-mulForm Q (by unfold e; omega)).prod (mulForm P (by unfold d; omega))
   let E : V (n + d + e) →ₗ[ℚ] (S → ℚ) :=
     LinearMap.pi fun x => (aeval x.val).toLinearMap.comp (restrictTotalDegree _ ℚ _).subtype
   have hE : Function.Surjective E := by
@@ -291,24 +258,7 @@ theorem affine_intersection {P Q : Plane ℚ} (hP : Irreducible P) (hQ : Q ≠ 0
   unfold V at hu h1 h2
   linarith [dimForms ℚ n, dimForms ℚ (n + e), dimForms ℚ (n + d), dimForms ℚ (n + d + e)]
 
-theorem clear_coeffs (P : Plane ℚ) :
-    ∃ c : ℕ, c ≠ 0 ∧ ∃ F : Plane ℤ, map (Int.castRingHom ℚ) F = C (c : ℚ) * P := by
-  induction P using MvPolynomial.induction_on with
-  | C a =>
-    refine ⟨a.den, by positivity, C a.num, ?_⟩
-    rw [map_C, ← map_mul]
-    exact congrArg C (by simp [mul_comm])
-  | add P Q hp hq =>
-    obtain ⟨a, ha, A, hA⟩ := hp
-    obtain ⟨b, hb, B, hB⟩ := hq
-    refine ⟨a * b, mul_ne_zero ha hb, C (b : ℤ) * A + C (a : ℤ) * B, ?_⟩
-    rw [map_add, map_mul, map_mul, map_C, map_C, hA, hB, Nat.cast_mul, map_mul]
-    simp only [Int.coe_castRingHom, Int.cast_natCast]
-    ring
-  | mul_X P i hp =>
-    obtain ⟨a, ha, A, hA⟩ := hp
-    exact ⟨a, ha, A * X i, by rw [map_mul, hA, map_X, mul_assoc]⟩
-
+attribute [local instance] algebraMvPolynomial in
 theorem integral_model (P : Plane ℚ) (hP : P ≠ 0) (p : ℕ) [hp : Fact p.Prime] :
     ∃ F : Plane ℤ, F.totalDegree ≤ P.totalDegree ∧ map (Int.castRingHom (ZMod p)) F ≠ 0 ∧
       ∀ x : Point ℚ, eval x P = 0 → eval x (map (Int.castRingHom ℚ) F) = 0 := by
@@ -318,8 +268,9 @@ theorem integral_model (P : Plane ℚ) (hP : P ≠ 0) (p : ℕ) [hp : Fact p.Pri
   let Good (n : ℕ) := ∃ (F : Plane ℤ) (c : ℚ), c ≠ 0 ∧
     map (Int.castRingHom ℚ) F = C c * P ∧ (F.coeff i).natAbs = n
   have hex : ∃ n, Good n := by
-    obtain ⟨c, hc, F, hF⟩ := clear_coeffs P
-    exact ⟨_, F, c, by exact_mod_cast hc, hF, rfl⟩
+    obtain ⟨⟨F, _, c, hc, rfl⟩, h⟩ :=
+      IsLocalization.surj (R := Plane ℤ) ((nonZeroDivisors ℤ).map C) P
+    exact ⟨_, F, c, by simpa using hc, by simpa [mul_comm] using h.symm, rfl⟩
   obtain ⟨F, c, hc, hF, hiF⟩ := Nat.find_spec hex
   refine ⟨F, ?_, ?_, fun x hx => by rw [hF, map_mul, hx, mul_zero]⟩
   · have hs : (map (Int.castRingHom ℚ) F).support = F.support :=
@@ -366,17 +317,13 @@ theorem degree_translate (x : Point K) (F : Plane K) :
   exact (Nat.mul_le_mul_left (a i) h).trans (by simp)
 
 theorem translate_injective (x : Point K) (F : Plane K) : translate (-x) (translate x F) = F := by
-  induction F using MvPolynomial.induction_on with
-  | C a => simp [translate, MvPolynomial.algebraMap_eq]
-  | add P Q hp hq => rw [map_add, map_add, hp, hq]
-  | mul_X P i hp => rw [map_mul, map_mul, hp]; simp [translate, MvPolynomial.algebraMap_eq]
+  simp [translate, comp_aeval_apply, aeval_X_left_apply]
 
 theorem eval_translate {R : Type} [CommRing R] (x y : Point R) (F : Plane R) :
     eval y (translate x F) = eval (y + x) F := by
-  induction F using MvPolynomial.induction_on with
-  | C a => simp [translate, MvPolynomial.algebraMap_eq]
-  | add P Q hp hq => rw [map_add, map_add, map_add, hp, hq]
-  | mul_X P i hp => rw [map_mul, map_mul, map_mul, hp]; simp [translate]
+  rw [translate, map_aeval]
+  exact congrArg₂ (fun f g => eval₂Hom f g F) (RingHom.ext fun a => by simp)
+    (funext fun i => by simp)
 
 def ord (F : Plane K) := (F : MvPowerSeries (Fin 2) K).order
 
@@ -407,19 +354,15 @@ theorem ord_translate_pow (x : Point K) (F : Plane K) (h : eval x F = 0) (n : �
 
 theorem ord_sum {ι : Type} (S : Finset ι) (f : ι → Plane K) {m : ℕ} (h : ∀ i ∈ S, ↑m ≤ ord (f i)) :
     ↑m ≤ ord (∑ i ∈ S, f i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [ord]
-  | @insert i S hi ih =>
-    rw [Finset.sum_insert hi, ord, MvPolynomial.coe_add]
-    apply le_trans _ MvPowerSeries.min_order_le_add
-    exact le_min (h i (Finset.mem_insert_self _ _))
-      (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  refine MvPowerSeries.nat_le_order fun a ha => ?_
+  rw [coeff_coe, coeff_sum]
+  exact Finset.sum_eq_zero fun i hi =>
+    MvPowerSeries.coeff_of_lt_order ((Nat.cast_lt.mpr ha).trans_le (h i hi))
 
 theorem separate_jets {ι : Type} [Fintype ι] [DecidableEq ι] {m : ℕ}
     (x : ι → Point K) (L : ι → Plane K) (F G : Plane K) (H : ι → Forms K m)
     (hL : ∀ i j, eval (x j) (L i) = if i = j then 1 else 0)
-    (ho : ∀ i, ¬lowOrder F (x i) m)
+    (ho : ∀ i, m < ord (translate (x i) F))
     (h : F * G + ∑ i, L i ^ (m + 1) * (H i).val = 0) : H = 0 := by
   funext i
   apply Subtype.ext
@@ -433,24 +376,20 @@ theorem separate_jets {ι : Type} [Fintype ι] [DecidableEq ι] {m : ℕ}
     rw [map_mul, ord_mul, ord_translate_zero _ _ (by simp [hL]), zero_add]
     exact (ord_le_deg ht).trans (Nat.cast_le.mpr
       ((degree_translate _ _).trans (deg_form (H i))))
-  have h1 : ↑(m + 1 : ℕ) ≤ ord (translate (x i) F) := by
-    refine MvPowerSeries.nat_le_order fun a ha => ?_
-    change (translate (x i) F).coeff a = 0
-    exact not_not.mp fun hne => ho i ⟨⟨a, Nat.le_of_lt_succ ha⟩, hne⟩
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), add_left_comm] at h
-  have hh := eq_neg_of_add_eq_zero_left h
-  have coeneg (R : Plane K) : ((-R : Plane K) : MvPowerSeries (Fin 2) K) = -R :=
-    map_neg MvPolynomial.coeToMvPowerSeries.ringHom R
-  rw [hh, map_neg, map_add, map_mul, map_sum, ord, coeneg,
-    MvPowerSeries.order_neg, MvPolynomial.coe_add] at hl
+  have hh : L i ^ (m + 1) * (H i).val =
+      F * -G + ∑ j ∈ Finset.univ.erase i, L j ^ (m + 1) * -(H j).val := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h
+    simp only [mul_neg, Finset.sum_neg_distrib]
+    linear_combination h
+  rw [hh, map_add, map_mul, map_sum, ord, MvPolynomial.coe_add] at hl
   have h2 : ↑(m + 1 : ℕ) ≤ ord (∑ j ∈ Finset.univ.erase i,
-      translate (x i) (L j ^ (m + 1) * (H j).val)) := by
+      translate (x i) (L j ^ (m + 1) * -(H j).val)) := by
     refine ord_sum _ _ fun j hj => ?_
     rw [map_mul, ord_mul]
     exact le_add_right (ord_translate_pow _ _ (by simp [hL, (Finset.mem_erase.mp hj).1]) _)
-  have h3 : ↑(m + 1 : ℕ) ≤ ord (translate (x i) F * translate (x i) G) := by
+  have h3 : ↑(m + 1 : ℕ) ≤ ord (translate (x i) F * translate (x i) (-G)) := by
     rw [ord_mul]
-    exact le_add_right h1
+    exact le_add_right (Order.add_one_le_of_lt (ho i))
   have hcontra := (le_min h3 h2).trans (MvPowerSeries.min_order_le_add.trans hl)
   exact (not_le.mpr (Nat.lt_succ_self m)) (Nat.cast_le.mp hcontra)
 
@@ -460,35 +399,23 @@ theorem lowOrder_of_interpolation {K : Type} [Field K] {e m d : ℕ} (he : 1 ≤
     (h : 32 * d ≤ e * (m + 1)) (F : Plane K) (hF : F ≠ 0) (hdeg : F.totalDegree ≤ d)
     (x : Indices e → Point K)
     (hx : ∀ i, ∃ L : Plane K, L.totalDegree ≤ e ∧ ∀ j, eval (x j) L = if i = j then 1 else 0) :
-    ∃ i, lowOrder F (x i) m := by
+    ∃ i, ord (translate (x i) F) ≤ m := by
   classical
   by_contra! ho
   choose L hdegL hL using hx
   let b := e * (m + 1) + m - d
   have hb : b + d = e * (m + 1) + m := Nat.sub_add_cancel (by omega)
   let J : Forms K b × (Indices e → Forms K m) →ₗ[K] Forms K (b + d) :=
-    { toFun := fun z => ⟨F * z.1.val + ∑ i, L i ^ (m + 1) * (z.2 i).val, by
-        rw [mem_restrictTotalDegree]
-        refine (totalDegree_add _ _).trans (max_le ?_ (totalDegree_finsetSum_le fun i _ => ?_))
-        · exact (totalDegree_mul _ _).trans ((Nat.add_le_add hdeg (deg_form _)).trans
-            (by rw [add_comm]))
-        · refine (totalDegree_mul _ _).trans ?_
-          rw [hb, mul_comm e]
-          exact Nat.add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ (hdegL i)))
-            (deg_form _)⟩
-      map_add' := by
-        intro a b
-        apply Subtype.ext
-        simp [mul_add, Finset.sum_add_distrib]
-        ring
-      map_smul' := by
-        intro a b
-        apply Subtype.ext
-        simp [smul_add, Finset.smul_sum] }
+    (mulForm F (by omega)).coprod (LinearMap.lsum K (fun _ => Forms K m) K fun i =>
+      mulForm (L i ^ (m + 1)) (by
+        rw [hb, mul_comm e]
+        exact Nat.add_le_add_right ((totalDegree_pow _ _).trans
+          (Nat.mul_le_mul_left _ (hdegL i))) _))
   have hj : Function.Injective J := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro z hz
-    have hz' : F * z.1.val + ∑ i, L i ^ (m + 1) * (z.2 i).val = 0 := congrArg Subtype.val hz
+    have hz' : F * z.1.val + ∑ i, L i ^ (m + 1) * (z.2 i).val = 0 := by
+      simpa [J, mulForm] using congrArg Subtype.val hz
     have heq := separate_jets x L F z.1.val z.2 hL ho hz'
     rw [heq] at hz'
     exact Prod.ext (by simpa [hF] using hz') heq
@@ -589,8 +516,7 @@ theorem pigeon_arith {d : ℕ} (hd : 3 ≤ d) :
     unfold t pigeonSize
     nlinarith only [Nat.mul_le_mul_left d hml]
   have hc := card_indices (2 * t - m)
-  have hc' := card_indices (d - 1)
-  rw [show d - 1 + 1 = d by omega, show d - 1 + 2 = d + 1 by omega] at hc'
+  have hc' := card_indices_pred (d := d) (by omega)
   have hx : 2 * Fintype.card (Indices (2 * t)) <
       Fintype.card (Indices (d - 1)) + 2 * Fintype.card (Indices (2 * t - m)) := by
     zify [hm] at hc hc' hn hmd hd ht hd' ⊢
@@ -603,7 +529,7 @@ theorem box_inj {B : ℕ} (a b : Fin B) (h : (B : ℤ) ∣ ((a.val : ℤ) - b.va
   have hp := a.isLt
   have hq := b.isLt
   have hl : |(a.val : ℤ) - b.val| < B := by rw [abs_lt]; omega
-  have h0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by omega)
+  have h0 := Int.eq_zero_of_abs_lt_dvd h hl
   exact Fin.ext (by omega)
 
 def boxPoly {n B : ℕ} (c : Indices n → Fin B) : Plane ℤ :=
@@ -656,11 +582,8 @@ def weight (x : Point ℚ) (n : ℕ) : ℤ := ∏ i, ((x i).den : ℤ) ^ (n + 1)
 def entry (x : Point ℚ) {n : ℕ} (a : Indices n) : ℤ :=
   ∏ i, (x i).num ^ a.val i * ((x i).den : ℤ) ^ (n + 1 - a.val i)
 
-theorem exp_le {n : ℕ} (a : Indices n) (j : Fin 2) : a.val j ≤ n := by
-  have h := a.property
-  rw [Finsupp.degree_eq_sum] at h
-  exact (Finset.single_le_sum (f := fun i => a.val i) (fun i _ => Nat.zero_le _)
-    (Finset.mem_univ j)).trans h
+theorem exp_le {n : ℕ} (a : Indices n) (j : Fin 2) : a.val j ≤ n :=
+  (Finsupp.le_degree j a.val).trans a.property
 
 theorem weight_unit {R : Type} [CommRing R] {x : Point ℚ} (n : ℕ)
     (h : ∀ i, IsUnit ((x i).den : R)) : IsUnit (weight x n : R) := by
@@ -711,10 +634,8 @@ theorem ofCoeffs_coeff {R : Type} [CommRing R] {n : ℕ} (F : Plane R) (h : F.to
   intro i
   by_cases hi : i.degree ≤ n
   · exact coeff_ofCoeffs _ ⟨i, hi⟩
-  · have hz (G : Plane R) (hg : G.totalDegree ≤ n) : G.coeff i = 0 := by
-      by_contra hn
-      exact hi ((show i.degree ≤ G.totalDegree from
-        Finset.le_sup (mem_support_iff.mpr hn)).trans hg)
+  · have hz (G : Plane R) (hg : G.totalDegree ≤ n) : G.coeff i = 0 :=
+      coeff_eq_zero_of_totalDegree_lt (hg.trans_lt (not_le.mp hi))
     rw [hz _ (degree_ofCoeffs _), hz _ h]
 
 theorem scaled_eval {R : Type} [CommRing R] {x : Point ℚ} {y : Point R}
@@ -740,12 +661,8 @@ theorem map_eval_zero {R : Type} [CommRing R] {x : Point ℚ} {y : Point R}
 theorem translate_map {R : Type} [CommRing R] (z : Point ℤ) (F : Plane ℤ) :
     map (Int.castRingHom R) (translate z F) =
       translate (fun i => (z i : R)) (map (Int.castRingHom R) F) := by
-  induction F using MvPolynomial.induction_on with
-  | C a => simp [translate]
-  | add P Q hp hq => rw [map_add, map_add, map_add, map_add, hp, hq]
-  | mul_X P i hp =>
-    rw [map_mul, map_mul, map_mul, map_mul, hp]
-    simp [translate]
+  rw [translate, map_aeval, translate, aeval_def, eval₂_map]
+  exact congrArg₂ (fun f g => eval₂Hom f g F) (Subsingleton.elim _ _) (funext fun i => by simp)
 
 theorem jet_eval {s p : ℕ} (F : Plane ℤ)
     (h : ∀ a : Indices s, (p : ℤ) ^ s ∣ F.coeff a.val)
@@ -791,8 +708,7 @@ theorem lift_to_power {s p : ℕ} [hp : Fact p.Prime] (hs : 0 < s)
 
 theorem local_arith {d p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) :
     Fintype.card (Indices (d - 1)) * (d ^ (2 * d) * p ^ pigeonSize d) < p ^ (2 * pigeonSize d) := by
-  have hc := card_indices (d - 1)
-  rw [show d - 1 + 1 = d by omega, show d - 1 + 2 = d + 1 by omega] at hc
+  have hc := card_indices_pred (d := d) (by omega)
   have hn : Fintype.card (Indices (d - 1)) ≤ d ^ 2 := by nlinarith
   have hs : d ≤ p ^ scale d := (Nat.lt_pow_succ_log_self (by decide : 1 < 2) d).le.trans
     (Nat.pow_le_pow_left hp.two_le _)
@@ -827,9 +743,7 @@ theorem small_eval {d p : ℕ} [hp : Fact p.Prime] (hd : 3 ≤ d) (x : Point ℚ
       exact mul_le_mul hb (hc a) (abs_nonneg _) (by positivity)
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       exact_mod_cast local_arith hd hp.out
-  have h0 : A = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hm (by
-    rw [Int.natAbs_natCast, ← Int.ofNat_lt, Int.natCast_natAbs]
-    exact hlt)
+  have h0 : A = 0 := Int.eq_zero_of_abs_lt_dvd hm hlt
   unfold A at h0
   apply mul_left_cancel₀ (weight_ne x (d - 1))
   rw [scaled_eval (x := x) (y := x) (fun i => Rat.mul_den_eq_num (x i)) Q hq, h0,
@@ -874,24 +788,10 @@ theorem primorial_bound (n : ℕ) (hn : 16 ≤ n) : 2 ^ (2 * n ^ 4) < primorial 
 theorem det_bound {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℤ)
     {B : ℕ} (h : ∀ i j, |A i j| ≤ B) :
     A.det.natAbs ≤ Fintype.card ι ^ Fintype.card ι * B ^ Fintype.card ι := by
-  let N := Fintype.card ι
-  have hb : |A.det| ≤ (N.factorial : ℤ) * (B : ℤ) ^ N := by
-    rw [Matrix.det_apply]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    calc
-      _ ≤ ∑ _ : Equiv.Perm ι, (B : ℤ) ^ N := by
-        refine Finset.sum_le_sum fun σ _ => ?_
-        have hu : |(↑(Equiv.Perm.sign σ) : ℤ)| = 1 := by
-          rcases Int.isUnit_iff.mp (Equiv.Perm.sign σ).isUnit with h | h <;> simp [h]
-        rw [Units.smul_def, smul_eq_mul, abs_mul, hu, one_mul, Finset.abs_prod]
-        simpa [N] using (Finset.prod_le_prod₀ (s := Finset.univ)
-          (f := fun i => |A (σ i) i|) (g := fun _ => (B : ℤ))
-          (fun _ _ => abs_nonneg _) fun i _ => h _ i)
-      _ = _ := by simp [Fintype.card_perm, N]
-  have hle : A.det.natAbs ≤ N.factorial * B ^ N := by
-    rw [← Int.ofNat_le, Int.natCast_natAbs, Nat.cast_mul, Nat.cast_pow]
-    exact hb
-  exact hle.trans (Nat.mul_le_mul_right _ (Nat.factorial_le_pow _))
+  have hb := Matrix.det_le (abv := AbsoluteValue.abs) h
+  rw [nsmul_eq_mul, AbsoluteValue.abs_apply, Int.abs_eq_natAbs] at hb
+  exact (by exact_mod_cast hb : A.det.natAbs ≤ _).trans
+    (Nat.mul_le_mul_right _ (Nat.factorial_le_pow _))
 
 theorem prime_for_minor {d e : ℕ} (he : e = smallDeg d) (hd : e < d)
     (A : Matrix (Indices e) (Indices e) ℤ) (ha : A.det ≠ 0)
@@ -935,23 +835,16 @@ theorem select_rows {I J : Type} [Fintype I] [Finite J] [DecidableEq I]
   have hli := Matrix.mulVec_injective_iff.mp h
   have hr := Matrix.vecMul_surjective_iff_rank_eq_card.mp hli.vecMul_surjective
   rw [Matrix.rank_eq_finrank_span_row] at hr
-  obtain ⟨b, hb, hsp, hind⟩ := exists_linearIndependent ℚ (Set.range A.row)
-  have := hind.finite_of_isNoetherian
-  let := Fintype.ofFinite b
-  have he : Fintype.card b = Fintype.card I := by
-    have hv := linearIndependent_iff_card_eq_finrank_span.mp hind
-    rw [Subtype.range_val] at hv
-    exact hv.trans ((congrArg (fun W : Submodule ℚ (I → ℚ) => finrank ℚ W) hsp).trans hr)
-  let e := Fintype.equivOfCardEq he.symm
-  choose f hf using fun i => (show (e i).val ∈ Set.range A.row from hb (e i).property)
-  refine ⟨f, ?_⟩
-  have hmat : LinearIndependent ℚ (Matrix.of fun i j => A (f i) j).row := by
-    have heq : (Matrix.of fun i j => A (f i) j).row = (Subtype.val : b → I → ℚ) ∘ e :=
-      funext fun i => hf i
-    rw [heq]
-    exact hind.comp e e.injective
+  obtain ⟨κ, a, ha, hsp, hind⟩ := exists_linearIndependent' ℚ A.row
+  have := Finite.of_injective a ha
+  let := Fintype.ofFinite κ
+  have he : Fintype.card I = Fintype.card κ := by
+    rw [linearIndependent_iff_card_eq_finrank_span.mp hind, Set.finrank, hsp, hr]
+  let e := Fintype.equivOfCardEq he
+  have hmat : LinearIndependent ℚ (Matrix.of fun i j => A (a (e i)) j).row :=
+    hind.comp e e.injective
   have hu := Matrix.linearIndependent_row_iff_isUnit.mp hmat
-  exact ((Matrix.isUnit_iff_isUnit_det _).mp hu).ne_zero
+  exact ⟨a ∘ e, ((Matrix.isUnit_iff_isUnit_det _).mp hu).ne_zero⟩
 
 theorem select_minor {e : ℕ} (S : Finset (Point ℚ))
     (hS : ∀ Q : Plane ℚ, Q.totalDegree ≤ e → (∀ x ∈ S, eval x Q = 0) → Q = 0) :
@@ -1025,16 +918,14 @@ theorem good_reduction {d : ℕ} (he : smallDeg d < d)
 theorem auxiliary_on_fibre {d : ℕ} (hd : 3 ≤ d) (p : ℕ) [Fact p.Prime] (z : Point (ZMod p))
     (S : Finset (Point ℚ)) (hh : ∀ x ∈ S, ∀ i, RatHeightLE (x i) d)
     (F : Plane ℤ) (hvan : ∀ x ∈ S, eval x (map (Int.castRingHom ℚ) F) = 0)
-    (hord : lowOrder (map (Int.castRingHom (ZMod p)) F) z (cutoff d)) :
+    (hord : ord (translate z (map (Int.castRingHom (ZMod p)) F)) ≤ cutoff d) :
     ∃ Q : Plane ℚ, Q ≠ 0 ∧ Q.totalDegree < d ∧ ∀ x ∈ fibre S p z, eval x Q = 0 := by
   classical
   let Z : Point ℤ := fun i => (z i).val
   have hZ (i : Fin 2) : (Z i : ZMod p) = z i := by simp [Z]
   have ho : ord (map (Int.castRingHom (ZMod p)) (translate Z F)) ≤ cutoff d := by
     rw [translate_map, show (fun i => (Z i : ZMod p)) = z from funext hZ]
-    obtain ⟨i, hi⟩ := hord
-    exact (MvPowerSeries.order_le (f := (translate z (map (Int.castRingHom (ZMod p)) F) :
-      MvPowerSeries (Fin 2) (ZMod p))) (d := i.val) hi).trans (Nat.cast_le.mpr i.property)
+    exact hord
   obtain ⟨a, b, hn, G, hjet⟩ := pigeon_jet hd p (translate Z F) ho Z
   let Q := boxPoly a - boxPoly b
   have hq : Q.totalDegree ≤ d - 1 :=
@@ -1084,10 +975,8 @@ theorem small_fibre_meets {d : ℕ} (hd : 3 ≤ d) (he : smallDeg d < d)
     exact (not_le.mpr hT) (hl.trans (by rw [sq]; gcongr; omega))
   obtain ⟨p, hp, hpb, x, hx, hL⟩ := good_reduction he T (fun y hy => (hS y (ht hy)).2) hi
   obtain ⟨F, hF, hFp, hvan⟩ := integral_model P hP.ne_zero p
-  have hdeg : (map (Int.castRingHom (ZMod p)) F).totalDegree ≤ d := by
-    rw [← hPd]
-    apply le_trans _ hF
-    exact Finset.sup_mono (support_map_subset (Int.castRingHom (ZMod p)) F)
+  have hdeg : (map (Int.castRingHom (ZMod p)) F).totalDegree ≤ d :=
+    (deg_map _ F).trans (hF.trans hPd.le)
   have hcut : 32 * d ≤ smallDeg d * (cutoff d + 1) := by
     have hdiv := Nat.lt_mul_div_succ d (show 0 < 128 * scale d by unfold scale; positivity)
     unfold smallDeg cutoff
@@ -1108,10 +997,7 @@ theorem count_by_small_fibres {d : ℕ} (hd : 3 ≤ d) (he : smallDeg d < d)
     curvePointCount P d ≤ ((primeBound d + 1) ^ 3 + 1) * d ^ 2 := by
   classical
   let S₀ := {x : Point ℚ | eval x P = 0 ∧ ∀ i, RatHeightLE (x i) d}
-  have hf : S₀.Finite := by
-    refine (Set.Finite.pi' fun _ : Fin 2 => (ratHeightLEFinset d).finite_toSet).subset ?_
-    intro x hx i
-    exact mem_ratHeightLEFinset (hx.2 i)
+  have hf : S₀.Finite := (Finset.finite_toSet _).subset (subset_grid P d)
   let S := hf.toFinset
   have hS : ∀ x ∈ S, eval x P = 0 ∧ ∀ i, RatHeightLE (x i) d :=
     fun x hx => hf.mem_toFinset.mp hx
@@ -1151,13 +1037,8 @@ theorem count_by_small_fibres {d : ℕ} (hd : 3 ≤ d) (he : smallDeg d < d)
     exact Finset.mem_biUnion.mpr ⟨z, Finset.mem_univ _, by simpa [A, hz] using hxf⟩
   change S₀.ncard ≤ _
   have hc : S₀.ncard = S.card := Set.ncard_eq_toFinset_card _ hf
-  rw [hc, add_mul, one_mul]
-  have hsub : S ⊆ U ∪ (S \ U) := by
-    intro x hx
-    rw [Finset.mem_union]
-    exact or_iff_not_imp_left.mpr fun hn => Finset.mem_sdiff.mpr ⟨hx, hn⟩
-  exact (Finset.card_le_card hsub).trans
-    ((Finset.card_union_le _ _).trans (Nat.add_le_add hu ht))
+  rw [hc, add_mul, one_mul, add_comm]
+  exact Finset.card_le_card_sdiff_add_card.trans (Nat.add_le_add ht hu)
 
 end
 
