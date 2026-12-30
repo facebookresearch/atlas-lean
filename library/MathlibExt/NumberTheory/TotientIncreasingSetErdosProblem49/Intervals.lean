@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.TotientIncreasingSetErdosProblem49.Cofactors
+import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 import MathlibExt.NumberTheory.PrimeCounting.BrunTitchmarshShortInterval
 
 /-!
@@ -88,8 +89,7 @@ private theorem one_cofactor {u U m : ℕ} (hU : 10 ≤ U) (hlog : Real.log u �
     · intro n hn n' hn' he
       rw [← eqn n hn, ← eqn n' hn', he]
   have hb : (Y : ℝ) * m ≤ 2 * (U : ℝ) ^ 5 := by
-    have hu5 : U ≤ U ^ 5 := by simpa using
-      (pow_le_pow_right₀ (by omega : 1 ≤ U) (by decide : 1 ≤ 5))
+    have hu5 : U ≤ U ^ 5 := le_self_pow₀ (by omega) (by decide)
     have hb' : Y * m ≤ 2 * U ^ 5 := by
       unfold Y; rw [Nat.add_mul,one_mul]; have := Nat.div_mul_le_self (U ^ 5) m; omega
     exact_mod_cast hb'
@@ -194,15 +194,6 @@ private theorem cell_gap {u U n k : ℕ} (hU : 10 ≤ U) (hn : u < n) (hk : u < 
   have := Nat.le_of_mul_le_mul_right hh (by omega : 0 < U)
   omega
 
-private theorem root_exists (u : ℕ) : ∃ U : ℕ, U ^ 10 ≤ u ∧ u < (U + 1) ^ 10 := by
-  have h : ∃ a : ℕ, u < a ^ 10 := by
-    refine ⟨u + 1, lt_of_lt_of_le (lt_add_one _) ?_⟩
-    simpa using pow_le_pow_right₀ (show 1 ≤ u + 1 by omega) (by decide : 1 ≤ 10)
-  have hh := Nat.find_spec h
-  have hp : Nat.find h ≠ 0 := by intro he; rw [he] at hh; simp at hh
-  refine ⟨Nat.find h - 1, le_of_not_gt (Nat.find_min h (by omega)), ?_⟩
-  rwa [Nat.sub_add_cancel (by omega : 1 ≤ Nat.find h)]
-
 private theorem card_indices {u U : ℕ} {η : ℝ} (hU : 10 ≤ U) (hu : U ^ 10 ≤ u)
     (hη : 0 < η) (hη1 : η ≤ 1) (hηU : 1 ≤ η * U) {A : Finset ℕ}
     (hA : A ⊆ Ioc u (u + ⌈η * u⌉₊)) :
@@ -222,9 +213,7 @@ private theorem card_indices {u U : ℕ} {η : ℝ} (hU : 10 ≤ U) (hu : U ^ 10
       (Nat.add_le_add (Nat.mul_le_mul_right U (by omega : n-u ≤ H)) (by omega : n.totient ≤ 2*u))))
   have h6 : U ^ 6 ≤ u :=
     (pow_le_pow_right₀ (by omega : 1 ≤ U) (by decide : 6 ≤ 10)).trans hu
-  have huU : U ≤ u := by
-    apply le_trans _ h6
-    simpa using pow_le_pow_right₀ (by omega : 1 ≤ U) (by decide : 1 ≤ 6)
+  have huU : U ≤ u := (le_self_pow₀ (by omega) (by decide)).trans h6
   have hb : (A.image (cellIndex u U)).card * U ^ 6 ≤ H * U + 3 * u := by
     apply (Nat.mul_le_mul_right _ hcard).trans
     rw [Nat.add_mul, one_mul]
@@ -249,7 +238,7 @@ private theorem root_estimates {u U : ℕ} (hU : 10 ≤ U) (hu : U ^ 10 ≤ u)
     rw [← sq]; exact (pow_lt_pow_right₀ h2 (by decide : 2 < 10)).trans_le hu
   refine ⟨h3,h4,?_,?_⟩
   · have h5 : U ^ 5 ≤ U ^ 6 := pow_le_pow_right₀ h1 (by decide)
-    have h6 : U ≤ U ^ 6 := by simpa using pow_le_pow_right₀ h1 (by decide : 1 ≤ 6)
+    have h6 : U ≤ U ^ 6 := le_self_pow₀ h1 (by decide)
     calc (U ^ 6 + U + U ^ 5) * U ^ 2 ≤ (3 * U ^ 6) * U ^ 2 := by gcongr; omega
       _ = 3 * U ^ 8 := by ring
       _ < U ^ 2 * U ^ 8 := Nat.mul_lt_mul_of_pos_right (by nlinarith) (by positivity)
@@ -275,10 +264,10 @@ theorem medium_cofactors (ε : ℝ) (hε : 0 < ε) :
   obtain ⟨M,hM⟩ := small_sum_inv (ε / 400) (by positivity)
   refine ⟨M, fun η hη hη1 => ⟨(max 10 ⌈1 / η⌉₊) ^ 10, ?_⟩⟩
   intro u hu T hT A hA hm hmono
-  obtain ⟨U,huU,hupper⟩ := root_exists u
-  have hroot (x : ℕ) (hx : x ^ 10 ≤ u) : x ≤ U := by
-    by_contra! h
-    exact hupper.not_ge ((Nat.pow_le_pow_left (by omega : U + 1 ≤ x) _).trans hx)
+  let U := Nat.nthRoot 10 u
+  have huU : U ^ 10 ≤ u := Nat.pow_nthRoot_le (Or.inl (by decide))
+  have hupper : u < (U + 1) ^ 10 := Nat.lt_pow_nthRoot_add_one (by decide) u
+  have hroot (x : ℕ) (hx : x ^ 10 ≤ u) : x ≤ U := (Nat.le_nthRoot_iff (by decide)).mpr hx
   have hU : 10 ≤ U := le_of_max_le_left (hroot _ hu)
   have hηU : 1 ≤ η * U := by
     have hh := Nat.ceil_le.mp (le_of_max_le_right (hroot _ hu))

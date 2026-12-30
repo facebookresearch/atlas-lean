@@ -44,10 +44,8 @@ theorem totient_eq_of_div_largestPrimeFactor_lt {n : ℕ} (hn : 2 ≤ n)
   have hp : (largestPrimeFactor n).Prime :=
     Nat.prime_of_mem_primeFactors (largestPrimeFactor_mem hn)
   have hnm := div_largestPrimeFactor_mul hn
-  have hm0 : 0 < n / largestPrimeFactor n := by
-    rcases Nat.eq_zero_or_pos (n / largestPrimeFactor n) with h0 | h0
-    · rw [h0, zero_mul] at hnm; omega
-    · exact h0
+  have hm0 : 0 < n / largestPrimeFactor n :=
+    Nat.pos_of_ne_zero fun h0 => by rw [h0, zero_mul] at hnm; omega
   have hcop : Nat.Coprime (n / largestPrimeFactor n) (largestPrimeFactor n) := by
     rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
     intro hdvd
@@ -108,10 +106,8 @@ theorem totient_div_le_of_totient_lt (M : ℕ) (hM : 1 ≤ M) :
     intro k hk hkM
     have hk2 : 2 ≤ k := by nlinarith
     have hmul := div_largestPrimeFactor_mul hk2
-    have hpos : 1 ≤ k / largestPrimeFactor k := by
-      rcases Nat.eq_zero_or_pos (k / largestPrimeFactor k) with h0 | h0
-      · rw [h0, zero_mul] at hmul; omega
-      · exact h0
+    have hpos : 1 ≤ k / largestPrimeFactor k :=
+      Nat.pos_of_ne_zero fun h0 => by rw [h0, zero_mul] at hmul; omega
     have hlt : k / largestPrimeFactor k < largestPrimeFactor k := by
       by_contra hc
       have hc' : largestPrimeFactor k ≤ M := (not_lt.mp hc).trans hkM
@@ -182,6 +178,17 @@ private theorem inv_prod_le_one {S : Finset ℕ} (hSprime : ∀ p ∈ S, p.Prime
     have : (2 : ℝ) ≤ p := by exact_mod_cast (hSprime p hp).two_le
     exact inv_le_one_of_one_le₀ (by linarith)
 
+/-- For every finite set `S` of natural numbers, the reciprocals of the positive integers whose
+prime factors all lie in `S` sum to the Euler product `∏ (1 - 1 / p)⁻¹` over the primes `p ∈ S`. -/
+private theorem hasSum_inv_factoredNumbers (S : Finset ℕ) :
+    HasSum (fun k : Nat.factoredNumbers S => ((k : ℕ) : ℝ)⁻¹)
+      (∏ p ∈ S with p.Prime, (1 - (p : ℝ)⁻¹)⁻¹) :=
+  (EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_geometric
+    (f := invMonoidHom.comp (Nat.castRingHom ℝ : ℕ →* ℝ)) (fun {p} hp => by
+      change ‖(p : ℝ)⁻¹‖ < 1
+      rw [Real.norm_eq_abs, abs_inv, Nat.abs_cast]
+      exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)) S).2
+
 private theorem sum_inv_le_prod {S F : Finset ℕ} (hSprime : ∀ p ∈ S, p.Prime)
     (hmF : ∀ m ∈ F, 1 ≤ m ∧ m.primeFactors = S) :
     ∑ m ∈ F, (1 : ℝ) / m ≤ ∏ p ∈ S, ((p : ℝ) - 1)⁻¹ := by
@@ -203,58 +210,34 @@ private theorem sum_inv_le_prod {S F : Finset ℕ} (hSprime : ∀ p ∈ S, p.Pri
     intro a ha b hb hab
     simp only at hab
     rw [← Nat.div_mul_cancel (hdvd a ha), ← Nat.div_mul_cancel (hdvd b hb), hab]
-  set f : ℕ →* ℝ := invMonoidHom.comp (Nat.castRingHom ℝ : ℕ →* ℝ) with hfdef
-  have hf : ∀ k : ℕ, f k = (k : ℝ)⁻¹ := fun k => rfl
-  have hprime : ∀ {p : ℕ}, p.Prime → ‖f p‖ < 1 := by
-    intro p hp
-    rw [hf, Real.norm_eq_abs, abs_inv, Nat.abs_cast]
-    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
-  obtain ⟨-, hsum⟩ :=
-    EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_geometric hprime S
   set T := (F.image (fun m => m / R)).subtype (· ∈ Nat.factoredNumbers S)
-  have hT : ∑ k ∈ T, f k = ∑ k ∈ F.image (fun m => m / R), f k :=
-    Finset.sum_subtype_of_mem (fun k => f k) (fun k hk => by
+  have hT : ∑ k ∈ T, ((k : ℕ) : ℝ)⁻¹ = ∑ k ∈ F.image (fun m => m / R), (k : ℝ)⁻¹ :=
+    Finset.sum_subtype_of_mem (fun k : ℕ => (k : ℝ)⁻¹) (fun k hk => by
       obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hk; exact hfac m hm)
-  have hle : ∑ k ∈ T, f k ≤ ∏ p ∈ S with p.Prime, (1 - f p)⁻¹ :=
-    sum_le_hasSum T (fun k _ => by rw [hf]; positivity) hsum
-  have hsumF : ∑ m ∈ F, (1 : ℝ) / m = (1 / (R : ℝ)) * ∑ k ∈ F.image (fun m => m / R), f k := by
+  have hle : ∑ k ∈ T, ((k : ℕ) : ℝ)⁻¹ ≤ ∏ p ∈ S with p.Prime, (1 - (p : ℝ)⁻¹)⁻¹ :=
+    sum_le_hasSum T (fun k _ => by positivity) (hasSum_inv_factoredNumbers S)
+  have hsumF : ∑ m ∈ F, (1 : ℝ) / m =
+      (1 / (R : ℝ)) * ∑ k ∈ F.image (fun m => m / R), (k : ℝ)⁻¹ := by
     rw [Finset.sum_image hinj, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
-    rw [hf]
     have hmR : ((m / R : ℕ) : ℝ) * R = m := by exact_mod_cast Nat.div_mul_cancel (hdvd m hm)
     have hm0 : (0 : ℝ) < m := by exact_mod_cast (hmF m hm).1
     rw [← hmR]
     field_simp
-  have hprod : (1 / (R : ℝ)) * ∏ p ∈ S with p.Prime, (1 - f p)⁻¹ =
+  have hprod : (1 / (R : ℝ)) * ∏ p ∈ S with p.Prime, (1 - (p : ℝ)⁻¹)⁻¹ =
       ∏ p ∈ S, ((p : ℝ) - 1)⁻¹ := by
     rw [Finset.filter_true_of_mem hSprime, hR, Nat.cast_prod, one_div,
       ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun p hp => ?_
-    rw [hf]
     have hp1 : (1 : ℝ) < p := by exact_mod_cast (hSprime p hp).one_lt
     have hp0 : (p : ℝ) ≠ 0 := by positivity
     have hp1' : (p : ℝ) - 1 ≠ 0 := by linarith
     field_simp
-  calc ∑ m ∈ F, (1 : ℝ) / m = (1 / (R : ℝ)) * ∑ k ∈ F.image (fun m => m / R), f k := hsumF
-    _ = (1 / (R : ℝ)) * ∑ k ∈ T, f k := by rw [hT]
-    _ ≤ (1 / (R : ℝ)) * ∏ p ∈ S with p.Prime, (1 - f p)⁻¹ :=
+  calc ∑ m ∈ F, (1 : ℝ) / m = (1 / (R : ℝ)) * ∑ k ∈ F.image (fun m => m / R), (k : ℝ)⁻¹ := hsumF
+    _ = (1 / (R : ℝ)) * ∑ k ∈ T, ((k : ℕ) : ℝ)⁻¹ := by rw [hT]
+    _ ≤ (1 / (R : ℝ)) * ∏ p ∈ S with p.Prime, (1 - (p : ℝ)⁻¹)⁻¹ :=
         mul_le_mul_of_nonneg_left hle (by positivity)
     _ = ∏ p ∈ S, ((p : ℝ) - 1)⁻¹ := hprod
-
-/-- For a finite set `S`, the sum of `1 / m` over `1 ≤ m ≤ M` whose set of prime factors is `S`
-is at most `1`. -/
-private theorem sum_inv_le_one_of_primeFactors_eq (S : Finset ℕ) (M : ℕ) :
-    ∑ m ∈ (Finset.Icc 1 M).filter (fun m => m.primeFactors = S), (1 : ℝ) / m ≤ 1 := by
-  classical
-  set F := (Finset.Icc 1 M).filter (fun m => m.primeFactors = S) with hFdef
-  rcases F.eq_empty_or_nonempty with hF | ⟨m₀, hm₀⟩
-  · rw [hF, Finset.sum_empty]; norm_num
-  have hm₀S : m₀.primeFactors = S := (Finset.mem_filter.mp hm₀).2
-  have hSprime : ∀ p ∈ S, p.Prime := fun p hp => by
-    rw [← hm₀S] at hp; exact Nat.prime_of_mem_primeFactors hp
-  apply le_trans _ (inv_prod_le_one hSprime)
-  exact sum_inv_le_prod hSprime fun m hm =>
-    ⟨(Finset.mem_Icc.mp (Finset.mem_filter.mp hm).1).1, (Finset.mem_filter.mp hm).2⟩
 
 /-- Uniformly over all common prime supports, the sum of the reciprocal cofactors above
 `M` tends to zero. -/
@@ -264,15 +247,8 @@ theorem small_sum_inv (δ : ℝ) (hδ : 0 < δ) : ∃ M : ℕ, ∀ F : Finset �
   classical
   obtain ⟨K, hK⟩ := exists_nat_gt (1 / δ + 1)
   let P := Finset.range K
-  let f : ℕ →* ℝ := invMonoidHom.comp (Nat.castRingHom ℝ : ℕ →* ℝ)
-  have hf : ∀ k : ℕ, f k = (k : ℝ)⁻¹ := fun _ => rfl
-  have hprime : ∀ {p : ℕ}, p.Prime → ‖f p‖ < 1 := by
-    intro p hp
-    rw [hf, Real.norm_eq_abs, abs_inv, Nat.abs_cast]
-    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
-  obtain ⟨-, hsum⟩ :=
-    EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_geometric hprime P
-  obtain ⟨E,hE⟩ := summable_iff_vanishing.mp hsum.summable (Set.Iio δ) (gt_mem_nhds hδ)
+  obtain ⟨E,hE⟩ := summable_iff_vanishing.mp (hasSum_inv_factoredNumbers P).summable
+    (Set.Iio δ) (gt_mem_nhds hδ)
   refine ⟨E.sup Subtype.val, fun F hF hsame => ?_⟩
   rcases F.eq_empty_or_nonempty with rfl | ⟨m,hm⟩
   · simpa using hδ.le
@@ -290,10 +266,9 @@ theorem small_sum_inv (δ : ℝ) (hδ : 0 < δ) : ∃ M : ℕ, ∀ F : Finset �
       intro k hk he
       have h1 := hF k.val (Finset.mem_subtype.mp hk)
       exact h1.not_ge (Finset.le_sup (f := Subtype.val) he)
-    have hl : ∑ k ∈ T, f k < δ := hE T hd
-    have ht : ∑ k ∈ T, f k = ∑ k ∈ F, f k := Finset.sum_subtype_of_mem (fun k => f k) hmem
-    rw [ht] at hl
-    simpa only [one_div, hf] using hl.le
+    have hl : ∑ k ∈ T, ((k : ℕ) : ℝ)⁻¹ < δ := hE T hd
+    rw [Finset.sum_subtype_of_mem (fun k : ℕ => (k : ℝ)⁻¹) hmem] at hl
+    simpa only [one_div] using hl.le
   obtain ⟨p,hp,hKp⟩ := Finset.not_subset.mp hsub
   have hpK : (K : ℝ) ≤ p := by exact_mod_cast not_lt.mp (mt mem_range.mpr hKp)
   have hp1 : (1 : ℝ) < p := by linarith [one_div_pos.mpr hδ]
@@ -328,34 +303,16 @@ private theorem prod_sub_one_mul_ne {S S' : Finset ℕ} (hS : ∀ p ∈ S, p.Pri
   have hprime_val : ∀ U : Finset ℕ, (∀ p ∈ U, p.Prime) →
       ∑ p ∈ U, p.factorization P = if P ∈ U then 1 else 0 := by
     intro U hU
-    by_cases hPU : P ∈ U
-    · rw [ite_eq_left hPU, Finset.sum_eq_single P (fun q hq hqP => by
-        rw [(hU q hq).factorization, Finsupp.single_apply, ite_eq_right hqP])
-          (fun h => absurd hPU h)]
-      exact hP.factorization_self
-    · rw [ite_eq_right hPU]
-      apply Finset.sum_eq_zero
-      intro q hq
-      have hqP : q ≠ P := fun h => hPU (h ▸ hq)
-      rw [(hU q hq).factorization, Finsupp.single_apply, ite_eq_right hqP]
+    rw [Finset.sum_congr rfl fun q hq => by rw [(hU q hq).factorization, Finsupp.single_apply],
+      Finset.sum_ite_eq']
   have hsub_val : ∀ U : Finset ℕ,
-      ∑ p ∈ U, (p - 1).factorization P = ∑ p ∈ U with P < p, (p - 1).factorization P := by
-    intro U
-    rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    split_ifs with h
-    · rfl
-    · rcases Nat.eq_zero_or_pos (q - 1) with h0 | h0
-      · rw [h0, Nat.factorization_zero, Finsupp.zero_apply]
-      · apply Nat.factorization_eq_zero_of_not_dvd
-        intro hdvd
-        have := Nat.le_of_dvd h0 hdvd
-        omega
-  have hfilt : (S.filter (fun p => P < p)) = (S'.filter (fun p => P < p)) := by
-    ext q; simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨hq, hlt⟩; exact ⟨(hmax q hlt).mp hq, hlt⟩
-    · rintro ⟨hq, hlt⟩; exact ⟨(hmax q hlt).mpr hq, hlt⟩
+      ∑ p ∈ U, (p - 1).factorization P = ∑ p ∈ U with P < p, (p - 1).factorization P := fun U =>
+    (Finset.sum_filter_of_ne fun q _ h => by
+      have := Nat.le_of_mem_primeFactors (Finsupp.mem_support_iff.mpr h)
+      have := hP.pos
+      omega).symm
+  have hfilt : S.filter (P < ·) = S'.filter (P < ·) := by
+    ext q; simpa only [Finset.mem_filter] using and_congr_left (hmax q)
   intro heq
   have h1 := congrArg (fun n => n.factorization P) heq
   rw [hval S S' hS hS', hval S' S hS' hS, hprime_val S' hS', hprime_val S hS, ite_eq_right hPS',
@@ -411,17 +368,10 @@ theorem sum_inv_le_one_of_totient_div_eq (M : ℕ) (c : ℝ) :
   rcases ((Finset.Icc 1 M).filter (fun m : ℕ => (m.totient : ℝ) / m = c)).eq_empty_or_nonempty with
     h | ⟨m₀, hm₀⟩
   · rw [h, Finset.sum_empty]; norm_num
-  have hm₀' := Finset.mem_filter.mp hm₀
-  have hsub : (Finset.Icc 1 M).filter (fun m : ℕ => (m.totient : ℝ) / m = c) ⊆
-      (Finset.Icc 1 M).filter (fun m : ℕ => m.primeFactors = m₀.primeFactors) := by
-    intro m hm
-    have hm' := Finset.mem_filter.mp hm
-    refine Finset.mem_filter.mpr ⟨hm'.1, ?_⟩
-    have h1 : 1 ≤ m := (Finset.mem_Icc.mp hm'.1).1
-    have h2 : 1 ≤ m₀ := (Finset.mem_Icc.mp hm₀'.1).1
-    exact primeFactors_eq_of_totient_div_eq (by omega) (by omega) (hm'.2.trans hm₀'.2.symm)
-  calc _ ≤ ∑ m ∈ (Finset.Icc 1 M).filter (fun m : ℕ => m.primeFactors = m₀.primeFactors),
-        (1 : ℝ) / m := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
-    _ ≤ 1 := sum_inv_le_one_of_primeFactors_eq _ M
+  simp only [Finset.mem_filter, Finset.mem_Icc] at hm₀
+  have hS : ∀ p ∈ m₀.primeFactors, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors hp
+  refine (sum_inv_le_prod hS fun m hm => ?_).trans (inv_prod_le_one hS)
+  simp only [Finset.mem_filter, Finset.mem_Icc] at hm
+  exact ⟨hm.1.1, primeFactors_eq_of_totient_div_eq (by omega) (by omega) (hm.2.trans hm₀.2.symm)⟩
 
 end MathlibExt.NumberTheory.TotientChains
