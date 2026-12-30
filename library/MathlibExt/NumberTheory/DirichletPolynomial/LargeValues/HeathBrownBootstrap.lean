@@ -88,17 +88,69 @@ private lemma BootHyp.mv_case (h : BootHyp A R T Y κ) {L : ℕ} (hL : 1 ≤ L)
     _ ≤ κ * R * (3 * L) := mul_le_mul_of_nonneg_left (by linarith) hκR
     _ = 3 * κ * R * L := by ring
 
-private lemma floor_facts {x : ℝ} (hx : 1 ≤ x) :
-    1 ≤ ⌊x⌋₊ ∧ (⌊x⌋₊ : ℝ) ≤ x ∧ x ≤ 2 * ⌊x⌋₊ := by
-  have h1 : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast hx)
-  have h2 : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
-  have h3 := Nat.lt_floor_add_one x
-  have h4 : (1 : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast h1
-  exact ⟨h1, h2, by linarith⟩
+/-- Under `BootHyp`, if `1 ≤ L` and `T < 5L/4`, the mean value estimate gives the
+large-range bound `A L ≤ 144κ⁶(RL + R²)`. -/
+private lemma BootHyp.mv_large (h : BootHyp A R T Y κ) {L : ℕ} (hL : 1 ≤ L)
+    (hc : T < 5 * (L : ℝ) / 4) : A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2) := by
+  have hR := h.one_le_R
+  have hκ := h.one_le_κ
+  have hκ6 : κ ≤ κ ^ 6 := le_self_pow₀ hκ (by norm_num)
+  have hRL : 0 ≤ R * L := by positivity
+  linarith only [h.mv_case hL hc, mul_le_mul_of_nonneg_right hκ6 hRL,
+    show 0 ≤ κ ^ 6 * (R * L) by positivity, show 0 ≤ κ ^ 6 * R ^ 2 by positivity]
 
--- From `a ^ 2 ≤ b ^ 2` with `0 ≤ a` and `0 ≤ b`.
-private lemma le_of_sq_le_sq' {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ^ 2 ≤ b ^ 2) : a ≤ b :=
-  (pow_le_pow_iff_left₀ ha hb two_ne_zero).mp h
+/-- Under `BootHyp`, take `2 ≤ L` with `5L/4 ≤ T` and `(Y/L)² ≤ X ≤ 16Y³`. Suppose
+`A m ≤ 144κ⁶(Rm + R²)` for every `m ≥ ⌊2X⌋₊`. If `RL ≤ B` and `R²(RX + R²) ≤ B²`,
+reflection and squaring give `A L ≤ 144κ⁶B`. -/
+private lemma BootHyp.reflect_of_large (h : BootHyp A R T Y κ) {L : ℕ} {X B : ℝ}
+    (hL : 2 ≤ L) (hc : 5 * (L : ℝ) / 4 ≤ T) (hX : X ∈ Set.Icc ((Y / L) ^ 2) (16 * Y ^ 3))
+    (hlarge : ∀ m : ℕ, ⌊2 * X⌋₊ ≤ m → A m ≤ 144 * κ ^ 6 * (R * m + R ^ 2))
+    (hB : R * L ≤ B) (hsq : R ^ 2 * (R * X + R ^ 2) ≤ B ^ 2) :
+    A L ≤ 144 * κ ^ 6 * B := by
+  have hR := h.one_le_R
+  have hκ := h.one_le_κ
+  have hY := h.one_le_T.trans h.T_le_Y
+  have hX0 := (sq_nonneg _).trans hX.1
+  have hB0 : 0 ≤ B := le_trans (by positivity) hB
+  have hLr : (2 : ℝ) ≤ L := by exact_mod_cast hL
+  -- Lift both squared lengths to the same interval, where the large-range bound applies.
+  set N := ⌊2 * X⌋₊
+  have hN : (N : ℝ) ≤ 2 * X := Nat.floor_le (by positivity)
+  have hNY : ((2 * N : ℕ) : ℝ) ≤ 64 * Y ^ 3 := by push_cast; linarith [hX.2]
+  have lift_bound (P : ℕ) (hP : 1 ≤ P) (hPN : P ≤ N) :
+      A P ≤ 16 * κ * (144 * κ ^ 6) * (R * X + R ^ 2) := by
+    have hlift := h.lift hP (show P ≤ 2 * N by omega) hNY
+      (B := 144 * κ ^ 6 * (R * (8 * X) + R ^ 2)) (fun m hm₁ hm₂ => by
+        have hm : (m : ℝ) ≤ 4 * N := by exact_mod_cast (show m ≤ 4 * N by omega)
+        refine (hlarge m (by omega)).trans ?_
+        gcongr
+        linarith)
+    linarith only [hlift, show 0 ≤ κ * κ ^ 6 * R ^ 2 by positivity]
+  refine le_trans (h.reflect L hL hc (68 * κ ^ 4 * B) ?_) ?_
+  · intro K hK hKY
+    have hKY' : (K : ℝ) ≤ 2 * Y := by
+      have := div_le_self (show 0 ≤ Y by linarith) (show (1 : ℝ) ≤ L by linarith)
+      linarith
+    have hKN : 2 * (K * K) ≤ N := by
+      apply Nat.le_floor
+      push_cast
+      rw [← sq]
+      exact mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (Nat.cast_nonneg _) hKY 2).trans hX.1)
+        (by norm_num)
+    have hKK := Nat.mul_pos hK hK
+    have e₁ := lift_bound (K * K) hKK (by omega)
+    have e₂ := lift_bound (2 * (K * K)) (by omega) hKN
+    apply (sq_le_sq₀ (h.nonneg K hK) (by positivity)).mp
+    calc A K ^ 2 ≤ κ * R ^ 2 * (A (K * K) + A (2 * (K * K))) := h.square K hK hKY'
+      _ ≤ κ * R ^ 2 * (2 * (16 * κ * (144 * κ ^ 6) * (R * X + R ^ 2))) :=
+          mul_le_mul_of_nonneg_left ((add_le_add e₁ e₂).trans_eq (two_mul _).symm) (by positivity)
+      _ = 4608 * κ ^ 8 * (R ^ 2 * (R * X + R ^ 2)) := by ring
+      _ ≤ 4608 * κ ^ 8 * B ^ 2 := by gcongr
+      _ ≤ (68 * κ ^ 4 * B) ^ 2 := by linarith only [show 0 ≤ κ ^ 8 * B ^ 2 by positivity]
+  · have h₁ := mul_le_mul_of_nonneg_right (le_self_pow₀ hκ (by decide : 6 ≠ 0)) hB0
+    have h₂ := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hκ (by decide : 5 ≤ 6)) hB0
+    linarith only [h₁, h₂, mul_le_mul_of_nonneg_left hB (show 0 ≤ κ by positivity),
+      show 0 ≤ κ ^ 6 * B by positivity]
 
 /-! ### Step 1: the large range -/
 
@@ -108,113 +160,29 @@ private lemma BootHyp.step6_refl (h : BootHyp A R T Y κ) {L0 L : ℕ}
     (ih : ∀ m : ℕ, L < m → A m ≤ 144 * κ ^ 6 * (R * m + R ^ 2)) :
     A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2) := by
   have hR := h.one_le_R
-  have hT := h.one_le_T
-  have hTY := h.T_le_Y
-  have hκ := h.one_le_κ
+  have hY := h.one_le_T.trans h.T_le_Y
   have hLr : (2 : ℝ) ≤ L := by exact_mod_cast hL2
-  have hRL : 0 ≤ R * L + R ^ 2 := by positivity
   have hL3 : 4 * Y ^ 2 ≤ (L : ℝ) ^ 3 :=
     hL0.trans (pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hL) 3)
-  have hκ5 : (0 : ℝ) ≤ κ ^ 5 := by positivity
-  have hκ6 : κ ≤ κ ^ 6 := le_self_pow₀ hκ (by norm_num)
-  refine le_trans (h.reflect L hL2 hc (136 * κ ^ 5 * (R * L + R ^ 2)) ?_) ?_
-  · intro K hK hKY
-    have hYL : 1 ≤ Y / L := le_trans (by exact_mod_cast hK) hKY
-    obtain ⟨hM1, hMY, hM2⟩ := floor_facts hYL
-    set M := ⌊Y / L⌋₊ with hM
-    have hKM : K ≤ M := Nat.le_floor hKY
-    have hYLY : Y / L ≤ Y := div_le_self (by linarith) (by linarith)
-    have hY1 : 1 ≤ Y := by linarith
-    have hYY : Y ≤ Y ^ 3 := by simpa using pow_le_pow_right₀ hY1 (show 1 ≤ 3 by norm_num)
-    have hY3 : Y ≤ 64 * Y ^ 3 := by linarith
-    have hMY' : (M : ℝ) ≤ 64 * Y ^ 3 := by linarith
-    have hML : (M : ℝ) * L ≤ Y := by
-      rw [le_div_iff₀ (by linarith)] at hMY
-      exact hMY
-    obtain ⟨L'', h1, h2, h3⟩ := h.mono K M hK hKM hMY'
-    have hQ : ∀ Q : ℕ, M ≤ 2 * Q → Q ≤ 2 * M → A Q ≤ 68 * κ ^ 4 * (R * L + R ^ 2) := by
-      intro Q hQ1 hQ2
-      have hQ1' : 1 ≤ Q := by omega
-      have hQr : (Q : ℝ) ≤ 2 * M := by exact_mod_cast hQ2
-      have hQY : (Q : ℝ) ≤ 2 * Y := by linarith
-      have hsq := h.square Q hQ1' hQY
-      have hP : ∀ P : ℕ, 1 ≤ P → P ≤ 2 * (Q * Q) →
-          A P ≤ 16 * κ * (144 * κ ^ 6) * (R * L + R ^ 2) := by
-        intro P hP1 hP2
-        have hPr : (P : ℝ) ≤ 2 * ((Q : ℝ) * Q) := by exact_mod_cast hP2
-        have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-        have hQ0 : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
-        have hQQ : (Q : ℝ) * Q ≤ (2 * M) * (2 * M) := mul_le_mul hQr hQr hQ0 (by positivity)
-        have hP8 : (P : ℝ) ≤ 8 * (M : ℝ) ^ 2 := by linarith
-        have hML2 : ((M : ℝ) * L) ^ 2 ≤ Y ^ 2 :=
-          pow_le_pow_left₀ (by positivity) hML 2
-        have h8 : 8 * (M : ℝ) ^ 2 * (L : ℝ) ^ 2 ≤ 2 * L * (L : ℝ) ^ 2 := by linarith
-        have h8' : 8 * (M : ℝ) ^ 2 ≤ 2 * L :=
-          le_of_mul_le_mul_right h8 (by positivity)
-        have hP2L : P ≤ 2 * L := by
-          have : (P : ℝ) ≤ 2 * L := by linarith
-          exact_mod_cast this
-        have h4L : ((4 * L : ℕ) : ℝ) ≤ 64 * Y ^ 3 := by push_cast; linarith
-        have hlift := h.lift hP1 (show P ≤ 4 * L by omega) h4L
-          (B := 144 * κ ^ 6 * (R * (8 * L) + R ^ 2)) (fun m hm1 hm2 => by
-            have := ih m (by omega)
-            have hm : (m : ℝ) ≤ 8 * L := by exact_mod_cast (show m ≤ 8 * L by omega)
-            refine this.trans ?_
-            gcongr)
-        calc A P ≤ 2 * κ * (144 * κ ^ 6 * (R * (8 * L) + R ^ 2)) := hlift
-          _ ≤ 16 * κ * (144 * κ ^ 6) * (R * L + R ^ 2) := by
-              have : 0 ≤ κ * κ ^ 6 * R ^ 2 := by positivity
-              linarith
-      have e1 := hP (Q * Q) (Nat.one_le_iff_ne_zero.mpr (by positivity)) (by omega)
-      have e2 := hP (2 * (Q * Q)) (Nat.one_le_iff_ne_zero.mpr (by positivity)) le_rfl
-      have hX : A Q ^ 2 ≤ (68 * κ ^ 4 * (R * L + R ^ 2)) ^ 2 := by
-        have hR2 : R ^ 2 ≤ R * L + R ^ 2 := by nlinarith
-        have hκ8 : 0 ≤ κ ^ 8 := by positivity
-        calc A Q ^ 2 ≤ κ * R ^ 2 * (A (Q * Q) + A (2 * (Q * Q))) := hsq
-          _ ≤ κ * R ^ 2 * (2 * (16 * κ * (144 * κ ^ 6) * (R * L + R ^ 2))) := by
-              gcongr
-              linarith
-          _ = 4608 * κ ^ 8 * (R ^ 2 * (R * L + R ^ 2)) := by ring
-          _ ≤ 4608 * κ ^ 8 * ((R * L + R ^ 2) * (R * L + R ^ 2)) := by gcongr
-          _ ≤ (68 * κ ^ 4 * (R * L + R ^ 2)) ^ 2 := by
-              have : 0 ≤ κ ^ 8 * ((R * L + R ^ 2) * (R * L + R ^ 2)) := by positivity
-              linarith
-      exact le_of_sq_le_sq' (h.nonneg Q hQ1') (by positivity) hX
-    have e1 := hQ L'' (by omega) (by omega)
-    have e2 := hQ (2 * L'') (by omega) (by omega)
-    calc A K ≤ κ * (A L'' + A (2 * L'')) := h3
-      _ ≤ κ * (68 * κ ^ 4 * (R * L + R ^ 2) + 68 * κ ^ 4 * (R * L + R ^ 2)) := by gcongr
-      _ = 136 * κ ^ 5 * (R * L + R ^ 2) := by ring
-  · have hRL0 : 0 ≤ R * L := by positivity
-    have hκ60 : 0 ≤ κ ^ 6 := by positivity
-    have : κ * (R * L) ≤ κ ^ 6 * (R * L + R ^ 2) :=
-      mul_le_mul hκ6 (by nlinarith) hRL0 hκ60
-    have : 0 ≤ κ ^ 6 * (R * L + R ^ 2) := by positivity
-    linarith
+  refine h.reflect_of_large (X := L) hL2 hc ⟨?_, ?_⟩ ?_ (le_add_of_nonneg_right (sq_nonneg R)) ?_
+  · rw [div_pow, div_le_iff₀ (by positivity)]
+    linarith [sq_nonneg Y]
+  · linarith [h.T_le_Y, le_self_pow₀ hY (by decide : 3 ≠ 0)]
+  · intro m hm
+    have h2L : 2 * L ≤ ⌊2 * (L : ℝ)⌋₊ := Nat.le_floor (by push_cast; exact le_rfl)
+    exact ih m (by omega)
+  · rw [sq (R * L + R ^ 2)]
+    exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (by positivity)) (by positivity)
 
 -- The large range: lengths `L` with `L ^ 3 ≥ 4 Y ^ 2`.
 private lemma BootHyp.step6 (h : BootHyp A R T Y κ) {L0 : ℕ} (hL0 : 4 * Y ^ 2 ≤ (L0 : ℝ) ^ 3) :
     ∀ L : ℕ, L0 ≤ L → A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2) := by
-  have hR := h.one_le_R
-  have hT := h.one_le_T
-  have hTY := h.T_le_Y
-  have hκ := h.one_le_κ
-  have hκ6 : κ ≤ κ ^ 6 := le_self_pow₀ hκ (by norm_num)
   have hL02 : 2 ≤ L0 := by
     by_contra hc
     push Not at hc
     have h1 : (L0 : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.mp hc
     have h2 : (L0 : ℝ) ^ 3 ≤ 1 := pow_le_one₀ (Nat.cast_nonneg _) h1
-    have h3 : 1 ≤ Y ^ 2 := one_le_pow₀ (by linarith)
-    linarith
-  have hmv : ∀ L : ℕ, 1 ≤ L → T < 5 * (L : ℝ) / 4 →
-      A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2) := by
-    intro L hL hc
-    have h1 := h.mv_case hL hc
-    have hRL : 0 ≤ R * L := by positivity
-    have h2 : κ * (R * L) ≤ κ ^ 6 * (R * L) := mul_le_mul_of_nonneg_right hκ6 hRL
-    have h3 : 0 ≤ κ ^ 6 * (R * L) := by positivity
-    have h4 : 0 ≤ κ ^ 6 * R ^ 2 := by positivity
+    have h3 : 1 ≤ Y ^ 2 := one_le_pow₀ (h.one_le_T.trans h.T_le_Y)
     linarith
   have key : ∀ n : ℕ, ∀ L : ℕ, L0 ≤ L → ⌊T⌋₊ < L + n →
       A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2) := by
@@ -222,151 +190,55 @@ private lemma BootHyp.step6 (h : BootHyp A R T Y κ) {L0 : ℕ} (hL0 : 4 * Y ^ 2
     induction n with
     | zero =>
       intro L hL hlt
-      refine hmv L (by omega) ?_
-      have h1 := Nat.lt_floor_add_one T
-      have h2 : (⌊T⌋₊ : ℝ) + 1 ≤ L := by exact_mod_cast hlt
-      have h3 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-      linarith
+      refine h.mv_large (by omega) ?_
+      have hTL : T < L := Nat.lt_of_floor_lt hlt
+      linarith [Nat.cast_nonneg (α := ℝ) L]
     | succ n ih =>
       intro L hL hlt
       by_cases hc : 5 * (L : ℝ) / 4 ≤ T
       · exact h.step6_refl hL0 hL (by omega) hc fun m hm => ih m (by omega) (by omega)
-      · exact hmv L (by omega) (not_le.mp hc)
+      · exact h.mv_large (by omega) (not_le.mp hc)
   exact fun L hL => key (⌊T⌋₊ + 1) L hL (by omega)
 
 /-! ### Step 2: all lengths -/
 
--- The inductive step of the small range.
+-- For small lengths, choose `X = 16 (Y/L)²` so that `⌊2X⌋₊` reaches the large range.
 private lemma BootHyp.step7_refl (h : BootHyp A R T Y κ) {L0 L : ℕ}
     (hL0 : 4 * Y ^ 2 ≤ (L0 : ℝ) ^ 3) (hL0' : (L0 : ℝ) ^ 3 ≤ 32 * Y ^ 2) (hL : L < L0)
     (hL2 : 2 ≤ L) (hc : 5 * (L : ℝ) / 4 ≤ T) :
     A L ≤ 2000 * κ ^ 6 * (R * L + R ^ 2 + R * Real.sqrt R * (Y / L)) := by
   have hR := h.one_le_R
-  have hT := h.one_le_T
-  have hTY := h.T_le_Y
   have hκ := h.one_le_κ
-  have hY1 : 1 ≤ Y := by linarith
+  have hY := h.one_le_T.trans h.T_le_Y
   have hLr : (2 : ℝ) ≤ L := by exact_mod_cast hL2
-  have hsR := Real.sqrt_nonneg R
-  have hsR2 : Real.sqrt R ^ 2 = R := Real.sq_sqrt (by linarith)
-  have h6 := h.step6 hL0
-  have hL0pos : (0 : ℝ) < L0 := by
-    have : 0 < L0 := by omega
-    exact_mod_cast this
-  have hLL0 : (L : ℝ) ≤ L0 := by exact_mod_cast hL.le
-  refine le_trans (h.reflect L hL2 hc (1088 * κ ^ 5 * (R * Real.sqrt R * (Y / L) + R ^ 2)) ?_) ?_
-  · intro K hK hKY
-    have hYL : 1 ≤ Y / L := le_trans (by exact_mod_cast hK) hKY
-    obtain ⟨hM1, hMY, hM2⟩ := floor_facts hYL
-    set M := ⌊Y / L⌋₊ with hM
-    have hKM : K ≤ M := Nat.le_floor hKY
-    have hYLY : Y / L ≤ Y := div_le_self (by linarith) (by linarith)
-    have hYY : Y ≤ Y ^ 3 := by simpa using pow_le_pow_right₀ hY1 (show 1 ≤ 3 by norm_num)
-    have hY3 : Y ≤ 64 * Y ^ 3 := by linarith
-    have hMY' : (M : ℝ) ≤ 64 * Y ^ 3 := by linarith
-    have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-    have hM1r : (1 : ℝ) ≤ M := by exact_mod_cast hM1
-    -- `L0 ≤ 128 M ^ 2`
-    have hYM : Y ≤ 2 * M * L := by
-      have := hM2
-      rw [div_le_iff₀ (by linarith)] at this
-      linarith
-    have hL0M : (L0 : ℝ) ≤ 128 * (M : ℝ) ^ 2 := by
-      have e1 : (L0 : ℝ) ^ 3 ≤ 32 * (2 * M * L) ^ 2 :=
-        hL0'.trans (by gcongr)
-      have e2 : (L0 : ℝ) ^ 3 ≤ 128 * (M : ℝ) ^ 2 * (L0 : ℝ) ^ 2 := by
-        have : (L : ℝ) ^ 2 ≤ (L0 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) hLL0 2
-        have : (M : ℝ) ^ 2 * (L : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 * (L0 : ℝ) ^ 2 :=
-          mul_le_mul_of_nonneg_left this (by positivity)
-        linarith
-      have e3 : (L0 : ℝ) * (L0 : ℝ) ^ 2 ≤ 128 * (M : ℝ) ^ 2 * (L0 : ℝ) ^ 2 := by
-        linarith
-      exact le_of_mul_le_mul_right e3 (by positivity)
-    obtain ⟨L'', h1, h2, h3⟩ := h.mono K M hK hKM hMY'
-    have hQ : ∀ Q : ℕ, M ≤ 2 * Q → Q ≤ 2 * M →
-        A Q ≤ 544 * κ ^ 4 * (R * Real.sqrt R * M + R ^ 2) := by
-      intro Q hQ1 hQ2
-      have hQ1' : 1 ≤ Q := by omega
-      have hQr : (Q : ℝ) ≤ 2 * M := by exact_mod_cast hQ2
-      have hQY : (Q : ℝ) ≤ 2 * Y := by linarith
-      have hsq := h.square Q hQ1' hQY
-      have hP : ∀ P : ℕ, 1 ≤ P → P ≤ 2 * (Q * Q) →
-          A P ≤ 1024 * κ * (144 * κ ^ 6) * (R * (M : ℝ) ^ 2 + R ^ 2) := by
-        intro P hP1 hP2
-        have hPr : (P : ℝ) ≤ 2 * ((Q : ℝ) * Q) := by exact_mod_cast hP2
-        have hQ0 : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
-        have hQQ : (Q : ℝ) * Q ≤ (2 * M) * (2 * M) := mul_le_mul hQr hQr hQ0 (by positivity)
-        have hP8 : (P : ℝ) ≤ 8 * (M : ℝ) ^ 2 := by linarith
-        have hRM : 0 ≤ R * (M : ℝ) ^ 2 + R ^ 2 := by positivity
-        have hκ7 : 0 ≤ κ * κ ^ 6 := by positivity
-        by_cases hPL : L0 ≤ P
-        · have := h6 P hPL
-          calc A P ≤ 144 * κ ^ 6 * (R * P + R ^ 2) := this
-            _ ≤ 144 * κ ^ 6 * (R * (8 * (M : ℝ) ^ 2) + R ^ 2) := by gcongr
-            _ ≤ 1024 * κ * (144 * κ ^ 6) * (R * (M : ℝ) ^ 2 + R ^ 2) := by
-                have : κ ^ 6 ≤ κ * κ ^ 6 := le_mul_of_one_le_left (by positivity) hκ
-                have e1 : κ ^ 6 * (R * (M : ℝ) ^ 2 + R ^ 2) ≤
-                    κ * κ ^ 6 * (R * (M : ℝ) ^ 2 + R ^ 2) := mul_le_mul_of_nonneg_right this hRM
-                have e2 : 0 ≤ κ ^ 6 * R ^ 2 := by positivity
-                have e3 : 0 ≤ κ * κ ^ 6 * (R * (M : ℝ) ^ 2 + R ^ 2) := by positivity
-                linarith
-        · push Not at hPL
-          have h2L0 : ((2 * L0 : ℕ) : ℝ) ≤ 64 * Y ^ 3 := by
-            push_cast
-            have : (L0 : ℝ) ≤ (L0 : ℝ) ^ 3 := by
-              have : (1 : ℝ) ≤ L0 := by exact_mod_cast (show 1 ≤ L0 by omega)
-              simpa using pow_le_pow_right₀ this (show 1 ≤ 3 by norm_num)
-            have : Y ^ 2 ≤ Y ^ 3 := pow_le_pow_right₀ hY1 (by norm_num)
-            linarith
-          have hlift := h.lift hP1 (show P ≤ 2 * L0 by omega) h2L0
-            (B := 144 * κ ^ 6 * (R * (4 * L0) + R ^ 2)) (fun m hm1 hm2 => by
-              have := h6 m (by omega)
-              have hm : (m : ℝ) ≤ 4 * L0 := by exact_mod_cast (show m ≤ 4 * L0 by omega)
-              refine this.trans ?_
-              gcongr)
-          calc A P ≤ 2 * κ * (144 * κ ^ 6 * (R * (4 * L0) + R ^ 2)) := hlift
-            _ ≤ 2 * κ * (144 * κ ^ 6 * (R * (4 * (128 * (M : ℝ) ^ 2)) + R ^ 2)) := by gcongr
-            _ ≤ 1024 * κ * (144 * κ ^ 6) * (R * (M : ℝ) ^ 2 + R ^ 2) := by
-                have : 0 ≤ κ * κ ^ 6 * R ^ 2 := by positivity
-                linarith
-      have e1 := hP (Q * Q) (Nat.one_le_iff_ne_zero.mpr (by positivity)) (by omega)
-      have e2 := hP (2 * (Q * Q)) (Nat.one_le_iff_ne_zero.mpr (by positivity)) le_rfl
-      have hX : A Q ^ 2 ≤ (544 * κ ^ 4 * (R * Real.sqrt R * M + R ^ 2)) ^ 2 := by
-        have hκ8 : 0 ≤ κ ^ 8 := by positivity
-        have hsq2 : R ^ 2 * (R * (M : ℝ) ^ 2 + R ^ 2) ≤ (R * Real.sqrt R * M + R ^ 2) ^ 2 := by
-          have : 0 ≤ R * Real.sqrt R * M * R ^ 2 := by positivity
-          have e : (R * Real.sqrt R * M + R ^ 2) ^ 2 = R ^ 2 * Real.sqrt R ^ 2 * (M : ℝ) ^ 2 +
-              2 * (R * Real.sqrt R * M * R ^ 2) + R ^ 4 := by ring
-          rw [e, hsR2]
-          linarith
-        calc A Q ^ 2 ≤ κ * R ^ 2 * (A (Q * Q) + A (2 * (Q * Q))) := hsq
-          _ ≤ κ * R ^ 2 * (2 * (1024 * κ * (144 * κ ^ 6) * (R * (M : ℝ) ^ 2 + R ^ 2))) := by
-              gcongr
-              linarith
-          _ = 294912 * κ ^ 8 * (R ^ 2 * (R * (M : ℝ) ^ 2 + R ^ 2)) := by ring
-          _ ≤ 294912 * κ ^ 8 * (R * Real.sqrt R * M + R ^ 2) ^ 2 := by gcongr
-          _ ≤ (544 * κ ^ 4 * (R * Real.sqrt R * M + R ^ 2)) ^ 2 := by
-              have : 0 ≤ κ ^ 8 * (R * Real.sqrt R * M + R ^ 2) ^ 2 := by positivity
-              linarith
-      exact le_of_sq_le_sq' (h.nonneg Q hQ1') (by positivity) hX
-    have e1 := hQ L'' (by omega) (by omega)
-    have e2 := hQ (2 * L'') (by omega) (by omega)
-    have hRs : 0 ≤ R * Real.sqrt R := by positivity
-    calc A K ≤ κ * (A L'' + A (2 * L'')) := h3
-      _ ≤ κ * (544 * κ ^ 4 * (R * Real.sqrt R * M + R ^ 2) +
-          544 * κ ^ 4 * (R * Real.sqrt R * M + R ^ 2)) := by gcongr
-      _ = 1088 * κ ^ 5 * (R * Real.sqrt R * M + R ^ 2) := by ring
-      _ ≤ 1088 * κ ^ 5 * (R * Real.sqrt R * (Y / L) + R ^ 2) := by gcongr
-  · have hRL0 : 0 ≤ R * L := by positivity
-    have hYL0 : 0 ≤ R * Real.sqrt R * (Y / L) := by
-      have : 0 ≤ Y / L := div_nonneg (by linarith) (by linarith)
-      positivity
-    have hκ6 : κ ≤ κ ^ 6 := le_self_pow₀ hκ (by norm_num)
-    have : κ * (R * L) ≤ κ ^ 6 * (R * L) := mul_le_mul_of_nonneg_right hκ6 hRL0
-    have : 0 ≤ κ ^ 6 * (R * L) := by positivity
-    have : 0 ≤ κ ^ 6 * R ^ 2 := by positivity
-    have : 0 ≤ κ ^ 6 * (R * Real.sqrt R * (Y / L)) := by positivity
-    linarith
+  have hYL : 0 ≤ Y / L := by positivity
+  have hL0X : (L0 : ℝ) ≤ 2 * (16 * (Y / L) ^ 2) := by
+    rw [div_pow, ← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ (by positivity)]
+    have hLL0 : (L : ℝ) ≤ L0 := by exact_mod_cast hL.le
+    calc (L0 : ℝ) * (L : ℝ) ^ 2 ≤ (L0 : ℝ) * (L0 : ℝ) ^ 2 := by gcongr
+      _ ≤ 2 * (16 * Y ^ 2) := by linarith
+  have hX : 16 * (Y / L) ^ 2 ≤ 16 * Y ^ 3 := by
+    have hdiv : Y / L ≤ Y := div_le_self (by positivity) (by linarith)
+    exact mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ hYL hdiv 2).trans
+      (pow_le_pow_right₀ hY (by decide : 2 ≤ 3))) (by norm_num)
+  have hsq : R ^ 2 * (R * (16 * (Y / L) ^ 2) + R ^ 2) ≤
+      (R * L + R ^ 2 + 4 * (R * Real.sqrt R * (Y / L))) ^ 2 := by
+    calc R ^ 2 * (R * (16 * (Y / L) ^ 2) + R ^ 2) =
+          (R ^ 2) ^ 2 + (4 * (R * Real.sqrt R * (Y / L))) ^ 2 := by
+            rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
+            ring
+      _ ≤ (R ^ 2 + 4 * (R * Real.sqrt R * (Y / L))) ^ 2 := by
+          rw [add_sq]
+          gcongr
+          exact le_add_of_nonneg_right (by positivity)
+      _ ≤ (R * L + R ^ 2 + 4 * (R * Real.sqrt R * (Y / L))) ^ 2 := by
+          gcongr
+          exact le_add_of_nonneg_left (by positivity)
+  have hA := h.reflect_of_large hL2 hc ⟨by linarith [sq_nonneg (Y / L)], hX⟩
+    (fun m hm => h.step6 hL0 m ((Nat.le_floor hL0X).trans hm))
+    (by linarith [sq_nonneg R, show 0 ≤ R * Real.sqrt R * (Y / L) by positivity]) hsq
+  linarith only [hA, show 0 ≤ κ ^ 6 * (R * L + R ^ 2) by positivity,
+    show 0 ≤ κ ^ 6 * (R * Real.sqrt R * (Y / L)) by positivity]
 
 -- All lengths: `A L ≲ R L + R ^ 2 + R ^ {3/2} Y / L`.
 private lemma BootHyp.step7 (h : BootHyp A R T Y κ) {L0 : ℕ}
@@ -378,15 +250,13 @@ private lemma BootHyp.step7 (h : BootHyp A R T Y κ) {L0 : ℕ}
   have hTY := h.T_le_Y
   have hκ := h.one_le_κ
   have hκ6 : κ ≤ κ ^ 6 := le_self_pow₀ hκ (by norm_num)
-  have hRL0 : 0 ≤ R * L := by positivity
-  have hYL0 : 0 ≤ R * Real.sqrt R * (Y / L) := by
-    have : 0 ≤ Y / L := div_nonneg (by linarith) (Nat.cast_nonneg _)
-    positivity
+  have extend (hA : A L ≤ 144 * κ ^ 6 * (R * L + R ^ 2)) :
+      A L ≤ 2000 * κ ^ 6 * (R * L + R ^ 2 + R * Real.sqrt R * (Y / L)) := by
+    have hY : 0 ≤ Y := by linarith
+    linarith only [hA, show 0 ≤ κ ^ 6 * (R * L + R ^ 2) by positivity,
+      show 0 ≤ κ ^ 6 * (R * Real.sqrt R * (Y / L)) by positivity]
   by_cases hL0L : L0 ≤ L
-  · have := h.step6 hL0 L hL0L
-    have : 0 ≤ κ ^ 6 * (R * L + R ^ 2) := by positivity
-    have : 0 ≤ κ ^ 6 * (R * Real.sqrt R * (Y / L)) := by positivity
-    linarith
+  · exact extend (h.step6 hL0 L hL0L)
   push Not at hL0L
   by_cases hc : 5 * (L : ℝ) / 4 ≤ T
   · by_cases hL1 : L = 1
@@ -400,12 +270,7 @@ private lemma BootHyp.step7 (h : BootHyp A R T Y κ) {L0 : ℕ}
       simp only [Nat.cast_one, mul_one, div_one]
       linarith
     · exact h.step7_refl hL0 hL0' hL0L (by omega) hc
-  · have h1 := h.mv_case hL (not_le.mp hc)
-    have : κ * (R * L) ≤ κ ^ 6 * (R * L) := mul_le_mul_of_nonneg_right hκ6 hRL0
-    have : 0 ≤ κ ^ 6 * (R * L) := by positivity
-    have : 0 ≤ κ ^ 6 * R ^ 2 := by positivity
-    have : 0 ≤ κ ^ 6 * (R * Real.sqrt R * (Y / L)) := by positivity
-    linarith
+  · exact extend (h.mv_large hL (not_le.mp hc))
 
 /-! ### Step 3: optimizing the length -/
 
