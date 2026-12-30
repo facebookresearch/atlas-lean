@@ -4,6 +4,7 @@
 
 - [Hasse coefficient of a Weierstrass curve](hasse-invariant.md)
 - [Legendre curve](legendre-curve.md)
+- [Legendre parameters with a given j-invariant](legendre-parameters-with-a-given-j-invariant.md)
 
 ## Modular Curve
 

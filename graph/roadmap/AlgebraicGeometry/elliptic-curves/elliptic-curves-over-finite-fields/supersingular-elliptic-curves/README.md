@@ -35,3 +35,4 @@ Theorem 26.4.2 (not read; unverified).
 - [Conjugation exchanges the left and right ideal classes of a quaternion order](conjugation-swaps-left-and-right-class-sets.md)
 - [The Deuring correspondence for left ideal classes](deuring-correspondence-for-ideal-classes.md)
 - [Eichler's mass formula for maximal orders over the rationals](eichler-mass-formula-for-maximal-orders.md)
+- [Supersingularity of the curves with j-invariant 0 and 1728](supersingularity-at-j-zero-and-1728.md)
