@@ -44,7 +44,7 @@ associativity and commutativity of the AC function symbols (Kapur and Narendran,
 Section 1)?
 
 The symbols, the terms, their token-list encoding and `=_AC` (`ACEquiv`) are those of
-`ACMatchingWanted`; here both terms may contain variables. A substitution maps each variable of
+`ACMatchingDefs`; here both terms may contain variables. A substitution maps each variable of
 `V` to a term over the countably many variables `ℕ` (`Term.subst`), so the range of `σ` may
 contain variables.
 
