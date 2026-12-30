@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.ComplexAnalytification
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 
-import MathlibExt.AlgebraicGeometry.AnalyticSkyscraper
+import MathlibExt.AlgebraicGeometry.ComplexPointUltralimits
 import Mathlib.AlgebraicGeometry.ValuativeCriterion
 import Mathlib.Order.Filter.FilterProduct
 import Mathlib.RingTheory.Valuation.ValuationSubring
@@ -159,18 +159,11 @@ section Affine
 
 variable {R : CommRingCat.{0}} {U : Y.Opens} (hU : IsAffineOpen U)
 
-private theorem specMap_comp_fromSpec (f : Spec R ⟶ Y) (e : ⊤ ≤ f ⁻¹ᵁ U) :
-    Spec.map (f.appLE U ⊤ e ≫ (Scheme.ΓSpecIso R).hom) ≫ hU.fromSpec = f := by
-  have h := hU.SpecMap_appLE_fromSpec f (isAffineOpen_top (Spec R)) e
-  rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv] at h
-  rw [Spec.map_comp, Category.assoc, h, ← Category.assoc, ← Spec.map_comp, Iso.inv_hom_id,
-    Spec.map_id, Category.id_comp]
-
 private theorem appLE_eq_of_eq (f : Spec R ⟶ Y) (e : ⊤ ≤ f ⁻¹ᵁ U) (φ : Γ(Y, U) ⟶ R)
     (h : Spec.map φ ≫ hU.fromSpec = f) :
     f.appLE U ⊤ e ≫ (Scheme.ΓSpecIso R).hom = φ := by
   refine Spec.map_injective ?_
-  rw [← cancel_mono hU.fromSpec, specMap_comp_fromSpec, h]
+  rw [← cancel_mono hU.fromSpec, ComplexPoints.specMap_evaluation, h]
 
 /-- The structure morphism of an affine open is given by the constant functions. -/
 private theorem fromSpec_comp : hU.fromSpec ≫ y =
@@ -188,68 +181,19 @@ section Points
 
 open ComplexPoints
 
-/-- The value of a regular function at a complex point, or zero outside its domain. -/
-private noncomputable def value {U : Y.Opens} (g : Γ(Y, U)) (q : ComplexPoints y) : ℂ :=
-  open scoped Classical in if h : q.Mem U then eval g q h else 0
-
-private theorem value_of_mem {U : Y.Opens} (g : Γ(Y, U)) {q : ComplexPoints y} (h : q.Mem U) :
-    value g q = eval g q h := by
-  rw [value, dite_eq_left h]
-
 variable (𝒰 : Ultrafilter (ComplexPoints y))
 
 /-- An ultrafilter contains the complex points of an open subscheme. -/
 private abbrev EvMem (U : Y.Opens) : Prop :=
   ∀ᶠ q : ComplexPoints y in (𝒰 : Filter (ComplexPoints y)), q.Mem U
 
-/-- The germ of a regular function along an ultrafilter that contains its domain. -/
-private noncomputable def germHom {U : Y.Opens} (hU : EvMem 𝒰 U) :
-    Γ(Y, U) →+* Germs 𝒰 where
-  toFun g := ((value g : ComplexPoints y → ℂ) : Germs 𝒰)
-  map_one' := Germ.coe_eq.2 (hU.mono fun q hq ↦ by
-    rw [value_of_mem _ hq]
-    exact eval_one q hq)
-  map_mul' g h := Germ.coe_eq.2 (hU.mono fun q hq ↦ by
-    change value (g * h) q = value g q * value h q
-    rw [value_of_mem _ hq, value_of_mem _ hq, value_of_mem _ hq]
-    exact eval_mul q hq g h)
-  map_zero' := Germ.coe_eq.2 (hU.mono fun q hq ↦ by
-    rw [value_of_mem _ hq]
-    exact eval_zero q hq)
-  map_add' g h := Germ.coe_eq.2 (hU.mono fun q hq ↦ by
-    change value (g + h) q = value g q + value h q
-    rw [value_of_mem _ hq, value_of_mem _ hq, value_of_mem _ hq]
-    exact eval_add q hq g h)
-
-private theorem germHom_map {U V : Y.Opens} (h : V ≤ U) (hV : EvMem 𝒰 V)
-    (hU : EvMem 𝒰 U) (g : Γ(Y, U)) :
-    germHom 𝒰 hV (Y.presheaf.map (homOfLE h).op g) = germHom 𝒰 hU g :=
-  Germ.coe_eq.2 (hV.mono fun q hq ↦ by
-    rw [value_of_mem _ hq, value_of_mem _ (hq.mono h)]
-    exact eval_map h g q hq)
-
-/-- The point of an affine open attached to an ultrafilter that contains the open. -/
-private noncomputable def genericPoint {U : Y.Opens} (hU : IsAffineOpen U)
-    (h : EvMem 𝒰 U) : Spec (.of (Germs 𝒰)) ⟶ Y :=
-  Spec.map (CommRingCat.ofHom (germHom 𝒰 h)) ≫ hU.fromSpec
-
-private theorem genericPoint_eq_of_le {U V : Y.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
-    (h : V ≤ U) (h₁ : EvMem 𝒰 U) (h₂ : EvMem 𝒰 V) :
-    genericPoint 𝒰 hV h₂ = genericPoint 𝒰 hU h₁ := by
-  rw [genericPoint, genericPoint, ← hU.map_fromSpec hV (homOfLE h).op, ← Category.assoc,
-    ← Spec.map_comp]
-  congr 2
-  ext g
-  exact germHom_map 𝒰 h h₂ h₁ g
-
-private theorem genericPoint_comp {U : Y.Opens} (hU : IsAffineOpen U) (h : EvMem 𝒰 U) :
-    genericPoint 𝒰 hU h ≫ y = Spec.map (CommRingCat.ofHom (constGerm 𝒰)) := by
-  rw [genericPoint, Category.assoc, fromSpec_comp, ← Spec.map_comp]
+private theorem germPoint_comp {U : Y.Opens} (hU : IsAffineOpen U) (h : EvMem 𝒰 U) :
+    germPoint id hU h ≫ y = Spec.map (CommRingCat.ofHom (constGerm 𝒰)) := by
+  rw [germPoint, Category.assoc, fromSpec_comp, ← Spec.map_comp]
   congr 1
   ext c
-  exact Germ.coe_eq.2 (h.mono fun q hq ↦ by
-    rw [value_of_mem _ hq]
-    exact eval_constHom c q hq)
+  exact Germ.coe_eq.2 (h.mono fun q hq ↦
+    (evalOrZero_of_mem _ _ hq).trans (eval_constHom c q hq))
 
 /-- The complex point attached to a morphism from the spectrum of the ring of bounded germs. -/
 private noncomputable def limitPoint (l : Spec (.of (boundedGerms 𝒰)) ⟶ Y)
@@ -270,8 +214,8 @@ private theorem tendsto_value {U : Y.Opens} {hU : IsAffineOpen U} {h : EvMem �
     {l : Spec (.of (boundedGerms 𝒰)) ⟶ Y}
     (hl : l ≫ y = Spec.map (CommRingCat.ofHom (constBounded 𝒰)))
     (hgen : Spec.map (CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰))) ≫ l =
-      genericPoint 𝒰 hU h) {V : Y.Opens} (hV : IsAffineOpen V) (hp : (limitPoint 𝒰 l hl).Mem V) :
-    EvMem 𝒰 V ∧ ∀ g : Γ(Y, V), Tendsto (value (y := y) g) 𝒰
+      germPoint id hU h) {V : Y.Opens} (hV : IsAffineOpen V) (hp : (limitPoint 𝒰 l hl).Mem V) :
+    EvMem 𝒰 V ∧ ∀ g : Γ(Y, V), Tendsto (evalOrZero (y := y) g) 𝒰
       (𝓝 (eval g (limitPoint 𝒰 l hl) hp)) := by
   -- The whole spectrum maps to `V`.
   have hclosed : l (IsLocalRing.closedPoint (boundedGerms 𝒰)) ∈ V := by
@@ -283,47 +227,25 @@ private theorem tendsto_value {U : Y.Opens} {hU : IsAffineOpen U} {h : EvMem �
     exact h₁
   have hlV : l ⁻¹ᵁ V = ⊤ := IsLocalRing.closed_point_mem_iff.1 hclosed
   let φ : Γ(Y, V) ⟶ .of (boundedGerms 𝒰) := l.appLE V ⊤ hlV.ge ≫ (Scheme.ΓSpecIso _).hom
-  have hφ : Spec.map φ ≫ hV.fromSpec = l := specMap_comp_fromSpec hV l hlV.ge
-  -- The generic point lies in a basic open of `U` that is contained in `V`.
+  have hφ : Spec.map φ ≫ hV.fromSpec = l := specMap_evaluation hV l hlV.ge
+  -- The generic point lies in `V`.
   let pt : Spec (.of (Germs 𝒰)) := IsLocalRing.closedPoint (Germs 𝒰)
-  have hx₀V : genericPoint 𝒰 hU h pt ∈ V := by
+  have hx₀V : germPoint id hU h pt ∈ V := by
     rw [← hgen]
     have h₁ : Spec.map (CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰))) pt ∈
         l ⁻¹ᵁ V := by
       rw [hlV]
       trivial
     exact h₁
-  have hx₀U : genericPoint 𝒰 hU h pt ∈ U := by
-    have h₁ : genericPoint 𝒰 hU h pt ∈ Set.range hU.fromSpec := ⟨_, rfl⟩
-    rwa [hU.range_fromSpec] at h₁
-  obtain ⟨f, hf, hxf⟩ := hU.exists_basicOpen_le ⟨_, hx₀V⟩ hx₀U
-  have hf₀ : germHom 𝒰 h f ≠ 0 := by
-    intro h₀
-    have h₁ : Spec.map (CommRingCat.ofHom (germHom 𝒰 h)) pt ∈
-        hU.fromSpec ⁻¹ᵁ Y.basicOpen f := hxf
-    rw [hU.fromSpec_preimage_basicOpen] at h₁
-    refine h₁ ?_
-    change germHom 𝒰 h f ∈ pt.asIdeal
-    rw [h₀]
-    exact pt.asIdeal.zero_mem
-  have hD : EvMem 𝒰 (Y.basicOpen f) := by
-    have h₁ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ¬ value f q = 0 := by
-      refine Ultrafilter.eventually_not.2 fun h₁ ↦ hf₀ ?_
-      exact Germ.coe_eq.2 h₁
-    filter_upwards [h, h₁] with q hq hq'
-    rw [value_of_mem _ hq] at hq'
-    exact (AnalyticSkyscraper.eval_ne_zero_iff f q hq).1 hq'
-  have hEV : EvMem 𝒰 V := hD.mono fun q hq ↦ hq.mono hf
+  obtain ⟨hEV, hchart⟩ := germPoint_change_chart id hU h hV pt hx₀V
   refine ⟨hEV, fun g ↦ ?_⟩
   -- The germs of regular functions on `V` are bounded.
-  have h₁ : CommRingCat.ofHom (germHom 𝒰 hEV) =
+  have h₁ : germEval id hEV =
       φ ≫ CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰)) := by
     refine Spec.map_injective ?_
     rw [← cancel_mono hV.fromSpec, Spec.map_comp, Category.assoc, hφ, hgen]
-    change genericPoint 𝒰 hV hEV = _
-    rw [← genericPoint_eq_of_le 𝒰 hV (hU.basicOpen f) hf hEV hD,
-      genericPoint_eq_of_le 𝒰 hU (hU.basicOpen f) (Y.basicOpen_le f) h hD]
-  have h₂ : germHom 𝒰 hEV g = (φ g : Germs 𝒰) := congr($h₁ g)
+    exact hchart.symm
+  have h₂ : (germEval id hEV).hom g = (φ g : Germs 𝒰) := congr($h₁ g)
   have h₃ : eval g (limitPoint 𝒰 l hl) hp = standardPart 𝒰 (φ g) := by
     have h₄ := appLE_eq_of_eq hV (limitPoint 𝒰 l hl).hom hp.ge
       (φ ≫ CommRingCat.ofHom (standardPart 𝒰)) (by
@@ -340,19 +262,19 @@ private theorem le_nhds_limitPoint {U : Y.Opens} {hU : IsAffineOpen U} {h : EvMe
     {l : Spec (.of (boundedGerms 𝒰)) ⟶ Y}
     (hl : l ≫ y = Spec.map (CommRingCat.ofHom (constBounded 𝒰)))
     (hgen : Spec.map (CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰))) ≫ l =
-      genericPoint 𝒰 hU h) : (𝒰 : Filter (ComplexPoints y)) ≤ 𝓝 (limitPoint 𝒰 l hl) := by
+      germPoint id hU h) : (𝒰 : Filter (ComplexPoints y)) ≤ 𝓝 (limitPoint 𝒰 l hl) := by
   refine tendsto_id'.1 (TopologicalSpace.tendsto_nhds_generateFrom_iff.2 ?_)
   rintro _ ⟨V, g, O, hO, rfl⟩ ⟨hp, hpO⟩
   obtain ⟨V', hV', hpV', hVV'⟩ := exists_isAffineOpen_mem_and_subset
     ((schemePoint_mem_iff _ _).2 hp)
   have hp' : (limitPoint 𝒰 l hl).Mem V' := (schemePoint_mem_iff _ _).1 hpV'
   obtain ⟨h₁, h₂⟩ := tendsto_value hl hgen hV' hp'
-  have h₃ : Tendsto (value (y := y) (Y.presheaf.map (homOfLE hVV').op g)) 𝒰
+  have h₃ : Tendsto (evalOrZero (y := y) (Y.presheaf.map (homOfLE hVV').op g)) 𝒰
       (𝓝 (eval g (limitPoint 𝒰 l hl) hp)) :=
     (h₂ _).mono_right (le_of_eq (congrArg 𝓝 (eval_map hVV' g _ hp')))
   filter_upwards [h₁, h₃.eventually (hO.mem_nhds hpO)] with q hq hq'
-  have hq₁ : value (Y.presheaf.map (homOfLE hVV').op g) q = eval g q (hq.mono hVV') :=
-    (value_of_mem _ hq).trans (eval_map hVV' g q hq)
+  have hq₁ : evalOrZero (Y.presheaf.map (homOfLE hVV').op g) q = eval g q (hq.mono hVV') :=
+    (evalOrZero_of_mem _ _ hq).trans (eval_map hVV' g q hq)
   rw [hq₁] at hq'
   exact ⟨hq.mono hVV', hq'⟩
 
@@ -361,10 +283,10 @@ private noncomputable def square {U : Y.Opens} (hU : IsAffineOpen U) (h : EvMem 
     ValuativeCommSq y where
   R := boundedGerms 𝒰
   K := Germs 𝒰
-  i₁ := genericPoint 𝒰 hU h
+  i₁ := germPoint id hU h
   i₂ := Spec.map (CommRingCat.ofHom (constBounded 𝒰))
   commSq := ⟨by
-    rw [genericPoint_comp, ← Spec.map_comp]
+    rw [germPoint_comp, ← Spec.map_comp]
     rfl⟩
 
 private theorem valuativeCriterion [IsProper y] : ValuativeCriterion y := by
@@ -387,11 +309,10 @@ theorem compactSpace_complexPoints [IsProper y] : CompactSpace (ComplexPoints y)
   obtain ⟨⟨⟨l⟩, -⟩⟩ := valuativeCriterion (y := y) (square 𝒰 hU h)
   exact ⟨limitPoint 𝒰 l.l l.fac_right, trivial, le_nhds_limitPoint 𝒰 l.fac_right l.fac_left⟩
 
-private theorem germHom_constHom {U : Y.Opens} (h : EvMem 𝒰 U) (c : ℂ) :
-    germHom 𝒰 h (constHom (y := y) U c) = constGerm 𝒰 c :=
-  Germ.coe_eq.2 (h.mono fun q hq ↦ by
-    rw [value_of_mem _ hq]
-    exact eval_constHom c q hq)
+private theorem germEval_constHom {U : Y.Opens} (h : EvMem 𝒰 U) (c : ℂ) :
+    (germEval id h).hom (constHom (y := y) U c) = constGerm 𝒰 c :=
+  Germ.coe_eq.2 (h.mono fun q hq ↦
+    (evalOrZero_of_mem _ _ hq).trans (eval_constHom c q hq))
 
 variable {𝒰} in
 /-- If an ultrafilter converges to a complex point, its generic point extends to the ring of bounded
@@ -401,30 +322,30 @@ private theorem exists_lift_of_le_nhds {p : ComplexPoints y}
     (hp : p.Mem V) : ∃ (hE : EvMem 𝒰 V) (l : Spec (.of (boundedGerms 𝒰)) ⟶ Y),
       l ≫ y = Spec.map (CommRingCat.ofHom (constBounded 𝒰)) ∧
       Spec.map (CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰))) ≫ l =
-        genericPoint 𝒰 hV hE ∧ Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l = p.hom := by
+        germPoint id hV hE ∧ Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l = p.hom := by
   have hE : EvMem 𝒰 V := h ((isOpen_setOf_mem V).mem_nhds hp)
-  have hlim (g : Γ(Y, V)) : Tendsto (value (y := y) g) 𝒰 (𝓝 (eval g p hp)) := by
+  have hlim (g : Γ(Y, V)) : Tendsto (evalOrZero (y := y) g) 𝒰 (𝓝 (eval g p hp)) := by
     refine (nhds_basis_opens _).tendsto_right_iff.2 fun O hO ↦ ?_
     have h₁ : basicSet V g O ∈ 𝒰 := h ((isOpen_basicSet V g hO.2).mem_nhds ⟨hp, hO.1⟩)
     filter_upwards [h₁] with q hq
     obtain ⟨hq, hq'⟩ := hq
-    rwa [value_of_mem _ hq]
+    rwa [evalOrZero_of_mem _ _ hq]
   let ψ : Γ(Y, V) →+* boundedGerms 𝒰 :=
-    (germHom 𝒰 hE).codRestrict (boundedGerms 𝒰).toSubring fun g ↦
+    (germEval id hE).hom.codRestrict (boundedGerms 𝒰).toSubring fun g ↦
       ⟨‖eval g p hp‖ + 1, by
-        have h₁ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖value g q‖ < ‖eval g p hp‖ + 1 :=
+        have h₁ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖evalOrZero g q‖ < ‖eval g p hp‖ + 1 :=
           (hlim g).norm.eventually_lt_const (lt_add_one _)
-        have h₂ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖value g q‖ ≤ ‖eval g p hp‖ + 1 :=
+        have h₂ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖evalOrZero g q‖ ≤ ‖eval g p hp‖ + 1 :=
           h₁.mono fun q hq ↦ hq.le
         exact h₂⟩
   refine ⟨hE, Spec.map (CommRingCat.ofHom ψ) ≫ hV.fromSpec, ?_, ?_, ?_⟩
   · have h₁ : ψ.comp (constHom (y := y) V) = constBounded 𝒰 :=
-      RingHom.ext fun c ↦ Subtype.ext (germHom_constHom 𝒰 hE c)
+      RingHom.ext fun c ↦ Subtype.ext (germEval_constHom 𝒰 hE c)
     rw [Category.assoc, fromSpec_comp, ← Spec.map_comp]
     exact congrArg (fun f ↦ Spec.map (CommRingCat.ofHom f)) h₁
   · rw [← Category.assoc, ← Spec.map_comp]
     rfl
-  · rw [← Category.assoc, ← Spec.map_comp, ← specMap_comp_fromSpec hV p.hom hp.ge]
+  · rw [← Category.assoc, ← Spec.map_comp, ← specMap_evaluation hV p.hom hp.ge]
     congr 2
     ext g
     exact tendsto_unique 𝒰 (tendsto_standardPart 𝒰 (ψ g)) (hlim g)
@@ -439,21 +360,21 @@ theorem exists_le_nhds_of_bounded {U : Y.Opens} (hU : IsAffineOpen U)
     ∃ p : ComplexPoints y, p.Mem U ∧ (𝒰 : Filter (ComplexPoints y)) ≤ 𝓝 p := by
   have hE : EvMem 𝒰 U := h
   let ψ : Γ(Y, U) →+* boundedGerms 𝒰 :=
-    (germHom 𝒰 hE).codRestrict (boundedGerms 𝒰).toSubring fun g ↦ by
+    (germEval id hE).hom.codRestrict (boundedGerms 𝒰).toSubring fun g ↦ by
       obtain ⟨B, hB⟩ := hb g
-      have h₂ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖value g q‖ ≤ B := by
+      have h₂ : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), ‖evalOrZero g q‖ ≤ B := by
         filter_upwards [h, hB] with q hq hq'
-        rw [value_of_mem _ hq]
+        rw [evalOrZero_of_mem _ _ hq]
         exact hq' hq
       exact ⟨B, h₂⟩
   let l : Spec (.of (boundedGerms 𝒰)) ⟶ Y := Spec.map (CommRingCat.ofHom ψ) ≫ hU.fromSpec
   have hl : l ≫ y = Spec.map (CommRingCat.ofHom (constBounded 𝒰)) := by
     have h₁ : ψ.comp (constHom (y := y) U) = constBounded 𝒰 :=
-      RingHom.ext fun c ↦ Subtype.ext (germHom_constHom 𝒰 hE c)
+      RingHom.ext fun c ↦ Subtype.ext (germEval_constHom 𝒰 hE c)
     rw [Category.assoc, fromSpec_comp, ← Spec.map_comp]
     exact congrArg (fun f ↦ Spec.map (CommRingCat.ofHom f)) h₁
   have hgen : Spec.map (CommRingCat.ofHom (algebraMap (boundedGerms 𝒰) (Germs 𝒰))) ≫ l =
-      genericPoint 𝒰 hU hE := by
+      germPoint id hU hE := by
     rw [← Category.assoc, ← Spec.map_comp]
     rfl
   refine ⟨limitPoint 𝒰 l hl, (mem_iff (IsLocalRing.closedPoint ℂ)).2 ?_,
@@ -479,12 +400,15 @@ theorem t2Space_complexPoints [IsProper y] : T2Space (ComplexPoints y) := by
     filter_upwards [hEU, hEV] with r hr hr'
     exact (schemePoint_mem_iff _ _).1
       ⟨(schemePoint_mem_iff _ _).2 hr, (schemePoint_mem_iff _ _).2 hr'⟩
-  have hgen : genericPoint 𝒰 hV hEV = genericPoint 𝒰 hU hEU :=
-    (genericPoint_eq_of_le 𝒰 hV hUV inf_le_right hEV hEUV).symm.trans
-      (genericPoint_eq_of_le 𝒰 hU hUV inf_le_left hEU hEUV)
+  have hz : germPoint id hUV hEUV (IsLocalRing.closedPoint (Germs 𝒰)) ∈ U ⊓ V := by
+    have h₁ : germPoint id hUV hEUV (IsLocalRing.closedPoint (Germs 𝒰)) ∈
+        Set.range hUV.fromSpec := ⟨_, rfl⟩
+    rwa [hUV.range_fromSpec] at h₁
+  obtain ⟨_, hgenU⟩ := germPoint_change_chart id hUV hEUV hU _ hz.1
+  obtain ⟨_, hgenV⟩ := germPoint_change_chart id hUV hEUV hV _ hz.2
   obtain ⟨u⟩ := valuativeCriterion (y := y) (square 𝒰 hU hEU)
   let L : (square 𝒰 hU hEU).commSq.LiftStruct := ⟨l, hl, hly⟩
-  let L' : (square 𝒰 hU hEU).commSq.LiftStruct := ⟨l', hl'.trans hgen, hly'⟩
+  let L' : (square 𝒰 hU hEU).commSq.LiftStruct := ⟨l', hl'.trans (hgenV.symm.trans hgenU), hly'⟩
   have h₁ : L = L' := (u.eq_default L).trans (u.eq_default L').symm
   have h₂ : l = l' := congrArg (fun L ↦ L.l) h₁
   refine ComplexPoints.ext ?_
