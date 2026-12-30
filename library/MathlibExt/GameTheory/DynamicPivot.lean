@@ -1137,9 +1137,34 @@ private theorem welfare_certificate (K : Kernel (S × A) S) [IsMarkovKernel K]
 
 end Welfare
 
-private theorem dynamicPivot_periodicExPost_pointwise
+-- The public statement fixes a Fintype instance; only finiteness is needed in the proof.
+set_option linter.unusedFintypeInType false in
+set_option linter.unusedVariables false in
+/-- **Dynamic pivot mechanism** (Bergemann and Valimaki, *The Dynamic Pivot Mechanism*,
+Econometrica, 2010; Parkes and Singh, *An MDP-Based Approach to Online Mechanism Design*,
+2003; Parkes, *Online Mechanisms*, in *Algorithmic Game Theory*, 2007).
+
+There are finitely many agents, a finite nonempty set of allocations, a discount factor
+`0 < δ < 1`, and nonempty standard Borel private state spaces. Priors and
+allocation-dependent Markov kernels are fixed, common-knowledge data. The product equations
+express independence. Expected absolute value flows are uniformly
+bounded over periods and policies for the independent prior and for each starting profile;
+the bound may depend on that profile. Valuations need not be uniformly bounded over states.
+Measurability is the usual condition needed to define the stochastic model and its integrals.
+
+Optimal welfare is the supremum of expected discounted welfare over full-information
+behavioral policies. Efficient stationary policies attain it and solve the integral Bellman
+equations.
+
+Payments use reports, while transitions and value flows use actual states. At every history
+and actual current profile, truthfulness against truthful opponents is optimal among all
+measurable behavioral reporting strategies, and its utility is marginal welfare. Permanent
+opt-out runs the efficient policy for the remaining agents and charges no payment. Its own
+value stream need not be zero; participation compares against that stream. -/
+@[nolint unusedArguments] -- `prior` and `hboundedPrior` keep the frozen statement's hypotheses
+theorem dynamicPivot_periodicExPost
     {ι A : Type*} {Θ : ι → Type*} [Fintype ι] [DecidableEq ι]
-    [Finite A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
+    [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
     [∀ i, MeasurableSpace (Θ i)] [∀ i, StandardBorelSpace (Θ i)] [∀ i, Nonempty (Θ i)]
     (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (v : ∀ i, Θ i → A → ℝ) (hv : ∀ i, Measurable (fun x : Θ i × A => v i x.1 x.2))
@@ -1149,6 +1174,9 @@ private theorem dynamicPivot_periodicExPost_pointwise
     (N : ∀ i, Kernel (OthersState Θ i × A) (OthersState Θ i))
     [∀ i, IsMarkovKernel (N i)]
     (hN : ∀ i z a, N i (z, a) = Measure.pi (fun j : {j // j ≠ i} => F j.1 (z j, a)))
+    (prior : ∀ i, ProbabilityMeasure (Θ i))
+    (hboundedPrior : BoundedExpectedFlows K (fun i s a => v i (s i) a)
+      (Measure.pi (fun i => (prior i : Measure (Θ i)))))
     (hbounded : ∀ s, BoundedExpectedFlows K (fun i s a => v i (s i) a) (Measure.dirac s)) :
     let w := fun s a => VCG.welfare (fun i => v i (s i)) a
     let wWithout := fun i (z : OthersState Θ i) a => VCG.welfare (fun j => v j.1 (z j)) a
@@ -1354,86 +1382,5 @@ private theorem dynamicPivot_periodicExPost_pointwise
     unfold qWelfare at hfull hrest
     change _ ≤ W y.1 - Z i (restrictState i y.1)
     linarith only [hsplit, hfull, hrest]
-
--- The public statement fixes a Fintype instance; only finiteness is needed in the proof.
-set_option linter.unusedFintypeInType false in
-set_option linter.unusedVariables false in
-/-- **Dynamic pivot mechanism** (Bergemann and Valimaki, *The Dynamic Pivot Mechanism*,
-Econometrica, 2010; Parkes and Singh, *An MDP-Based Approach to Online Mechanism Design*,
-2003; Parkes, *Online Mechanisms*, in *Algorithmic Game Theory*, 2007).
-
-There are finitely many agents, a finite nonempty set of allocations, a discount factor
-`0 < δ < 1`, and nonempty standard Borel private state spaces. Priors and
-allocation-dependent Markov kernels are fixed, common-knowledge data. The product equations
-express independence. Expected absolute value flows are uniformly
-bounded over periods and policies for the independent prior and for each starting profile;
-the bound may depend on that profile. Valuations need not be uniformly bounded over states.
-Measurability is the usual condition needed to define the stochastic model and its integrals.
-
-Optimal welfare is the supremum of expected discounted welfare over full-information
-behavioral policies. Efficient stationary policies attain it and solve the integral Bellman
-equations.
-
-Payments use reports, while transitions and value flows use actual states. At every history
-and actual current profile, truthfulness against truthful opponents is optimal among all
-measurable behavioral reporting strategies, and its utility is marginal welfare. Permanent
-opt-out runs the efficient policy for the remaining agents and charges no payment. Its own
-value stream need not be zero; participation compares against that stream. -/
-@[nolint unusedArguments] -- `prior` and `hboundedPrior` keep the frozen statement's hypotheses
-theorem dynamicPivot_periodicExPost
-    {ι A : Type*} {Θ : ι → Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
-    [∀ i, MeasurableSpace (Θ i)] [∀ i, StandardBorelSpace (Θ i)] [∀ i, Nonempty (Θ i)]
-    (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (v : ∀ i, Θ i → A → ℝ) (hv : ∀ i, Measurable (fun x : Θ i × A => v i x.1 x.2))
-    (F : ∀ i, Kernel (Θ i × A) (Θ i)) [∀ i, IsMarkovKernel (F i)]
-    (K : Kernel (State Θ × A) (State Θ)) [IsMarkovKernel K]
-    (hK : ∀ s a, K (s, a) = Measure.pi (fun i => F i (s i, a)))
-    (N : ∀ i, Kernel (OthersState Θ i × A) (OthersState Θ i))
-    [∀ i, IsMarkovKernel (N i)]
-    (hN : ∀ i z a, N i (z, a) = Measure.pi (fun j : {j // j ≠ i} => F j.1 (z j, a)))
-    (prior : ∀ i, ProbabilityMeasure (Θ i))
-    (hboundedPrior : BoundedExpectedFlows K (fun i s a => v i (s i) a)
-      (Measure.pi (fun i => (prior i : Measure (Θ i)))))
-    (hbounded : ∀ s, BoundedExpectedFlows K (fun i s a => v i (s i) a) (Measure.dirac s)) :
-    let w := fun s a => VCG.welfare (fun i => v i (s i)) a
-    let wWithout := fun i (z : OthersState Θ i) a => VCG.welfare (fun j => v j.1 (z j)) a
-    let W := optimalWelfare K δ w
-    let WWithout := fun i => optimalWelfare (N i) δ (wWithout i)
-    Measurable W ∧ (∀ i, Measurable (WWithout i)) ∧
-    (∀ s a, Integrable W (K (s, a))) ∧
-    (∀ i z a, Integrable (WWithout i) (N i (z, a))) ∧
-    ∃ (α : State Θ → A) (hα : Measurable α)
-      (αWithout : ∀ i, OthersState Θ i → A) (hαWithout : ∀ i, Measurable (αWithout i)),
-    let p := pivotPayment v N δ α αWithout WWithout
-    let u := fun i s r a => v i (s i) a - p r i
-    let out := fun i s => αWithout i (restrictState i s)
-    let outFlow := fun i s (_ : State Θ) a => v i (s i) a
-    (∀ s, W s = qWelfare K δ w W s (α s) ∧
-      ∀ a, qWelfare K δ w W s a ≤ W s) ∧
-    (∀ i z, WWithout i z = qWelfare (N i) δ (wWithout i) (WWithout i) z (αWithout i z) ∧
-      ∀ a, qWelfare (N i) δ (wWithout i) (WWithout i) z a ≤ WWithout i z) ∧
-    (∀ s, discountedUtility K δ (stationaryPolicy α hα) (fun s _ a => w s a)
-      0 Fin.elim0 s = W s) ∧
-    (∀ i z, discountedUtility (N i) δ (stationaryPolicy (αWithout i) (hαWithout i))
-      (fun z _ a => wWithout i z a) 0 Fin.elim0 z = WWithout i z) ∧
-    (∀ s i, 0 ≤ p s i) ∧
-    (∀ i t h s (σ : ReportingStrategy (A := A) Θ i),
-      (∀ n, Integrable (fun x : State Θ × State Θ × A => u i x.1 x.2.1 x.2.2)
-        (periodLaw K (reportingPolicy α hα i σ) n t (h, s))) ∧
-      Summable (fun n => δ ^ n * expectedFlow K (reportingPolicy α hα i σ)
-        (fun s r a => |u i s r a|) n t h s)) ∧
-    (∀ i t h s, discountedUtility K δ (reportingPolicy α hα i (truthful i)) (u i) t h s =
-      W s - WWithout i (restrictState i s)) ∧
-    (∀ i t h s (σ : ReportingStrategy (A := A) Θ i),
-      discountedUtility K δ (reportingPolicy α hα i σ) (u i) t h s ≤
-        discountedUtility K δ (reportingPolicy α hα i (truthful i)) (u i) t h s) ∧
-    (∀ i t h s, discountedUtility K δ
-      (stationaryPolicy (out i) ((hαWithout i).comp (by
-        apply Measurable.of_eval
-        intro j
-        exact measurable_pi_apply j.1))) (outFlow i) t h s ≤
-      discountedUtility K δ (reportingPolicy α hα i (truthful i)) (u i) t h s) :=
-  dynamicPivot_periodicExPost_pointwise δ hδ0 hδ1 v hv F K hK N hN hbounded
 
 end MathlibExt.GameTheory.DynamicPivotWanted
