@@ -97,13 +97,6 @@ def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
   PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
 
-/-- Induction/shift commutation is the actual native enriched adjunction mate. -/
-def_wanted dg_diagram_induction_shift (k : Type u) [Field k] (A B : DGCat k)
-    (f : A ⟶ B) (T : EnvelopingMap f) (R : RestrictionModel T.functor)
-    (L : ExtensionModel T.functor R) (M : DGDerivedModules k (enveloping A A)) (n : ℤ)
-    (SM : CofibrantShiftModel M n) (SN : CofibrantShiftModel (L.functor.obj M) n)
-    (U : ShiftedInductionUnitModel L M n SM SN) : InductionShiftModel L M n SM SN U
-
 /-- Native lift to a module biproduct is fixed on both projections. -/
 def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
     (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
