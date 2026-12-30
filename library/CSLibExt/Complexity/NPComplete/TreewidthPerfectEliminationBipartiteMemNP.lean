@@ -10,18 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TreewidthPerfectEliminationBipartiteSatDecPolyManyOneRedTreewidthPerfectEliminationBipartite
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Complexity.NPComplete.TreewidthRankedBags
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # TREEWIDTH OF PERFECT ELIMINATION BIPARTITE GRAPHS belongs to NP
@@ -55,7 +49,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.TreewidthPerfectEliminationBipart
 open Treewidth
 open FeedbackVertexSetPerfectEliminationBipartite (IsPerfectEliminationBipartite
   IsPerfectEdgeEliminationOrdering IsBisimplicialIn endpoints)
-open MaximumLeafSpanningTree (ascending ascending_iff)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### The check on decoded certificates -/
 
@@ -113,13 +108,34 @@ private def parentOk (r p : Row) : Bool :=
 private def rowOk (k : ℕ) (R : List Row) (r : Row) : Bool :=
   !decide (k < r.2.2.length) && (r.2.2.isEmpty || R.any (parentOk r))
 
+/-- Read colour `1` if any occurrence of `v` in the edges paired with `C` has that colour,
+and `0` otherwise, including for isolated vertices. -/
+private def colour (E C : List (ℕ × ℕ)) (v : ℕ) : ℕ :=
+  if (E.zip C).any fun p =>
+      (decide (p.1.1 = v) && decide (p.2.1 = 1)) || (decide (p.1.2 = v) && decide (p.2.2 = 1))
+  then 1 else 0
+
+/-- The edges form a simple graph on `n` vertices, and `C` lists exactly the endpoint colours
+of a proper two-colouring, in edge order. -/
+private def coloursOk (n : ℕ) (E C : List (ℕ × ℕ)) : Bool :=
+  decide (E.dedup = E) && decide (C = E.map fun e => (colour E C e.1, colour E C e.2)) &&
+    E.all fun e => decide (e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E ∧
+      colour E C e.1 ≠ colour E C e.2)
+
+/-- The first coordinates increase strictly and are all below `n`. -/
+private def ordered {α : Type} (l : List (ℕ × α)) (n : ℕ) : Bool :=
+  decide ((l.map Prod.fst).Pairwise (· < ·)) && l.all fun a => decide (a.1 < n)
+
 /-- The check of a certificate `(C, Es, R)` against an instance `(n, E, k)`. -/
 private def check (i : TreewidthInstance) (c : Cert) : Bool :=
-  GraphColoring.Verification.ok i.1 2 i.2.1 c.1 &&
-    (c.2.1.isEmpty || ascending Prod.fst c.2.1 (i.1, 0, 0)) &&
-    (c.2.2.isEmpty || ascending Prod.fst c.2.2 (i.1, 0, [])) &&
+  coloursOk i.1 i.2.1 c.1 && ordered c.2.1 i.1 && ordered c.2.2 i.1 &&
     c.2.1.all (entryOk i.2.1 c.2.1 c.2.2) && i.2.1.all (edgeOk c.2.1 c.2.2) &&
     c.2.2.all (rowOk i.2.2 c.2.2)
+
+/-- Run the typed check on the encoded pair, rejecting a failed decode of either component. -/
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := TreewidthInstance × Cert) (delimit q.1 ++ q.2)).elim false
+    fun p => check p.1 p.2
 
 variable {n k : ℕ} {E : List (ℕ × ℕ)}
 
@@ -132,18 +148,10 @@ private theorem adj_iff_joins (u v : Fin n) :
 /-- Keys that increase strictly order the positions. -/
 private theorem lt_iff_of_pairwise {Es : List Entry} (h : (Es.map Prod.fst).Pairwise (· < ·))
     {i j : ℕ} (hi : i < Es.length) (hj : j < Es.length) : Es[j].1 < Es[i].1 ↔ j < i := by
-  have hp : ∀ a b (ha : a < Es.length) (hb : b < Es.length), a < b → Es[a].1 < Es[b].1 := by
-    intro a b ha hb hab
-    have := List.pairwise_iff_getElem.1 h a b (by simpa using ha) (by simpa using hb) hab
-    simpa using this
-  constructor
-  · intro hlt
-    by_contra hge
-    rcases Nat.lt_or_ge i j with h' | h'
-    · exact absurd (hp i j hi hj h') (by omega)
-    · obtain rfl : i = j := by omega
-      omega
-  · exact hp j i hj hi
+  have h' := (List.sortedLT_iff_pairwise.2 h).getElem_lt_getElem_iff
+    (i := j) (j := i) (hi := by simpa using hj) (hj := by simpa using hi)
+  rw [List.getElem_map, List.getElem_map] at h'
+  exact h'
 
 private theorem earlier_iff {Es : List Entry} (h : (Es.map Prod.fst).Pairwise (· < ·)) {i : ℕ}
     (hi : i < Es.length) (x : ℕ) :
@@ -354,20 +362,23 @@ elimination bipartite and has treewidth at most `k`. -/
 private theorem check_sound {c : Cert} (h : check (n, E, k) c = true) :
     PerfectEliminationBipartiteWellFormed (n, E, k) ∧ TreewidthFeasible (n, E, k) := by
   obtain ⟨C, Es, R⟩ := c
-  simp only [check, Bool.and_eq_true, Bool.or_eq_true, List.isEmpty_iff, List.all_eq_true] at h
+  simp only [check, ordered, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨hgc, hEs⟩, hR⟩, hent⟩, hedge⟩, hrow⟩ := h
-  obtain ⟨hwf, hcol⟩ := GraphColoring.Verification.sound hgc
-  have hw : WellFormed (n, E, k) := hwf
-  have ordEs : (Es.map Prod.fst).Pairwise (· < ·) := by
-    rcases hEs with h0 | ha
-    · simp [h0]
-    · exact (ascending_iff.1 ha).2.1
-  have ordR : (R.map Prod.fst).Pairwise (· < ·) ∧ ∀ r ∈ R, r.1 < n := by
-    rcases hR with h0 | ha
-    · simp [h0]
-    · exact (ascending_iff.1 ha).2
-  refine ⟨⟨hw, hcol, peeo_of_entries hw ordEs hent hedge⟩, ?_⟩
-  exact treewidth_of_rows ordR.1 ordR.2 hedge hrow
+  simp only [coloursOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+    List.dedup_eq_self] at hgc
+  obtain ⟨⟨hnd, -⟩, hcol⟩ := hgc
+  have hw : WellFormed (n, E, k) := by
+    refine ⟨hnd, fun e he => ?_⟩
+    obtain ⟨hu, hv, hne, hrev, -⟩ := hcol e he
+    exact ⟨hu, hv, hne, hrev⟩
+  refine ⟨⟨hw, ?_, peeo_of_entries hw hEs.1 hent hedge⟩, treewidth_of_rows hR.1 hR.2 hedge hrow⟩
+  refine ⟨SimpleGraph.Coloring.mk (fun v => ⟨colour E C v, by unfold colour; split <;> decide⟩)
+    (fun {u v} huv => ?_)⟩
+  rw [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj] at huv
+  intro heq
+  rcases huv.2 with h | h
+  · exact (hcol _ h).2.2.2.2 (congrArg Fin.val heq)
+  · exact (hcol _ h).2.2.2.2 (congrArg Fin.val heq.symm)
 
 /-! ### Completeness -/
 
@@ -472,10 +483,12 @@ private theorem toEdges_entriesOf (es : List (Fin n × Fin n))
   intro i h₁ h₂
   simp [toEdges, entriesOf, List.getElem_mapIdx]
 
-/-- The entries of a perfect edge elimination ordering pass the entry checks, against any rows. -/
+/-- For a well-formed instance, the entries of a perfect edge elimination ordering have strictly
+increasing positions below `n`, pass the entry checks against any rows and cover an endpoint of
+each edge. -/
 private theorem entries_ok (hw : WellFormed (n, E, k)) {es : List (Fin n × Fin n)}
     (h : IsPerfectEdgeEliminationOrdering (Graph (n, E, k)) es) (R : List Row) :
-    ((entriesOf es).isEmpty || ascending Prod.fst (entriesOf es) (n, 0, 0)) = true ∧
+    ordered (entriesOf es) n = true ∧
       (∀ s ∈ entriesOf es, entryOk E (entriesOf es) R s = true) ∧
       ∀ e ∈ E, (covered (entriesOf es) e.1 || covered (entriesOf es) e.2) = true := by
   set Es := entriesOf es with hEs
@@ -494,15 +507,10 @@ private theorem entries_ok (hw : WellFormed (n, E, k)) {es : List (Fin n × Fin 
     rw [← mem_endpoints (h := hin), hte]
   obtain ⟨h2n, -⟩ := length_le_of_peeo h
   refine ⟨?_, fun s hs => ?_, fun e he => ?_⟩
-  · by_cases hnil : es = []
-    · simp [hEs, entriesOf, hnil]
-    · simp only [Bool.or_eq_true]
-      right
-      refine ascending_iff.2 ⟨by simpa [hEs, entriesOf] using hnil, hord, fun a ha => ?_⟩
-      have := (lt_of_mem_entriesOf ha).1
-      have : es.length ≠ 0 := fun h0 => hnil (List.length_eq_zero_iff.1 h0)
-      simp only
-      omega
+  · simp only [ordered, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    refine ⟨hord, fun a ha => ?_⟩
+    have := (lt_of_mem_entriesOf ha).1
+    omega
   · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
     have hi' : i < es.length := by simpa [hEs, entriesOf] using hi
     have bp := h.1 i hi'
@@ -594,11 +602,14 @@ private theorem card_onEdge_le : (onEdge n E).card ≤ 2 * E.length := by
     _ ≤ (E.flatMap fun e => [e.1, e.2]).length := List.toFinset_card_le _
     _ = 2 * E.length := length_ends E
 
-/-- Ranked bags give rows that pass the row and edge checks. -/
+/-- In a well-formed instance, suppose each set of earlier vertices has size at most `k`, each
+edge has one end in the other end's set, and each nonempty set is contained in the union of a
+lower-ranked parent's singleton and its set. The resulting rows are ordered below `n`, pass the
+row checks and give both endpoints and the required bag inclusion for each edge. -/
 private theorem rows_ok (hw : WellFormed (n, E, k)) {d : Fin n → ℕ} {B : Fin n → Finset (Fin n)}
     (hB : ∀ u, (B u).card ≤ k) (he : ∀ u v, (Graph (n, E, k)).Adj u v → v ∈ B u ∨ u ∈ B v)
     (hp : ∀ u, B u = ∅ ∨ ∃ p, d p < d u ∧ B u ⊆ insert p (B p)) :
-    ((rowsOf n E d B).isEmpty || ascending Prod.fst (rowsOf n E d B) (n, 0, [])) = true ∧
+    ordered (rowsOf n E d B) n = true ∧
       (∀ e ∈ E, (hasRow (rowsOf n E d B) e.1 && hasRow (rowsOf n E d B) e.2 &&
         (inBag (rowsOf n E d B) e.1 e.2 || inBag (rowsOf n E d B) e.2 e.1)) = true) ∧
       ∀ r ∈ rowsOf n E d B, rowOk k (rowsOf n E d B) r = true := by
@@ -611,16 +622,13 @@ private theorem rows_ok (hw : WellFormed (n, E, k)) {d : Fin n → ℕ} {B : Fin
     simp only [onEdge, Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨e, he, hv⟩
   refine ⟨?_, fun e hE => ?_, fun r hr => ?_⟩
-  · by_cases hnil : R = []
-    · simp [hnil]
-    · simp only [Bool.or_eq_true]
-      right
-      refine ascending_iff.2 ⟨hnil, ?_, fun a ha => ?_⟩
-      · simp only [hR, rowsOf, List.map_map]
-        refine List.Pairwise.map _ (fun a b h => ?_) ((List.pairwise_lt_finRange n).filter _)
-        exact h
-      · obtain ⟨v, -, rfl⟩ := mem_rowsOf.1 ha
-        exact v.isLt
+  · simp only [ordered, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    refine ⟨?_, fun a ha => ?_⟩
+    · simp only [hR, rowsOf, List.map_map]
+      refine List.Pairwise.map _ (fun a b h => ?_) ((List.pairwise_lt_finRange n).filter _)
+      exact h
+    · obtain ⟨v, -, rfl⟩ := mem_rowsOf.1 ha
+      exact v.isLt
   · obtain ⟨h₁, h₂, hne, -⟩ := hw.2 e hE
     have hadj : (Graph (n, E, k)).Adj ⟨e.1, h₁⟩ ⟨e.2, h₂⟩ := by
       rw [adj_iff_joins]
@@ -659,18 +667,68 @@ private theorem rows_ok (hw : WellFormed (n, E, k)) {d : Fin n → ℕ} {B : Fin
         · exact List.mem_cons_self
         · exact List.mem_cons_of_mem _ (List.mem_map.2 ⟨w, Finset.mem_toList.2 hwp, rfl⟩)
 
-/-- **Completeness.** A well-formed instance whose graph has treewidth at most `k` has a passing
-certificate, with the bounds that make it short. -/
+/-- For a well-formed treewidth instance with a bipartite graph, recording the two colours on
+both ends of each edge gives a passing list of colour pairs, one per edge. -/
+private theorem colours_complete (hw : WellFormed (n, E, k)) (hb : (Graph (n, E, k)).IsBipartite) :
+    ∃ C, coloursOk n E C = true ∧ C.length = E.length ∧ ∀ q ∈ C, q.1 < 2 ∧ q.2 < 2 := by
+  obtain ⟨f⟩ := hb
+  let g (x : ℕ) := if h : x < n then (f ⟨x, h⟩).val else 0
+  have hg (x : ℕ) : g x < 2 := by
+    unfold g
+    split
+    · exact (f _).isLt
+    · decide
+  let C := E.map fun e => (g e.1, g e.2)
+  have hz : E.zip C = E.map fun e => (e, g e.1, g e.2) := by
+    apply List.ext_getElem (by simp [C])
+    intro i hi hj
+    simp [C]
+  have read (x : ℕ) (e : ℕ × ℕ) (he : e ∈ E) (hx : e.1 = x ∨ e.2 = x) :
+      colour E C x = g x := by
+    unfold colour
+    split <;> rename_i h <;>
+      simp only [hz, List.any_eq_true, List.mem_map, Bool.or_eq_true, Bool.and_eq_true,
+        decide_eq_true_eq] at h
+    · obtain ⟨_, ⟨a, _, rfl⟩, h⟩ := h
+      rcases h with ⟨rfl, ha⟩ | ⟨rfl, ha⟩ <;> exact ha.symm
+    · have hne : g x ≠ 1 := by
+        intro h1
+        apply h
+        refine ⟨_, ⟨e, he, rfl⟩, ?_⟩
+        rcases hx with rfl | rfl
+        · exact Or.inl ⟨rfl, h1⟩
+        · exact Or.inr ⟨rfl, h1⟩
+      have := hg x
+      omega
+  refine ⟨C, ?_, List.length_map _, ?_⟩
+  · simp only [coloursOk, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self, List.all_eq_true]
+    refine ⟨⟨hw.1, List.map_congr_left fun e he => ?_⟩, fun e he => ?_⟩
+    · rw [read _ e he (.inl rfl), read _ e he (.inr rfl)]
+    · obtain ⟨hu, hv, hne, hrev⟩ := hw.2 e he
+      refine ⟨hu, hv, hne, hrev, ?_⟩
+      rw [read _ e he (.inl rfl), read _ e he (.inr rfl)]
+      simp only [g, hu, hv, ↓reduceDIte]
+      refine Fin.val_ne_of_ne (f.valid ?_)
+      rw [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+      exact ⟨fun h => hne (congrArg Fin.val h), Or.inl he⟩
+  · intro q hq
+    obtain ⟨e, _, rfl⟩ := List.mem_map.1 hq
+    exact ⟨hg _, hg _⟩
+
+/-- **Completeness.** A well-formed perfect elimination bipartite instance of treewidth at most
+`k` has a passing certificate with one pair of colours below `2` per edge, at most `|E|` entries
+and at most `2 |E|` rows. Positions and vertex numbers are below `n`, ranks are at most `n`, and
+each row lists at most `2 |E|` earlier vertices. -/
 private theorem check_complete (hw : PerfectEliminationBipartiteWellFormed (n, E, k))
     (htw : TreewidthFeasible (n, E, k)) :
     ∃ c : Cert, check (n, E, k) c = true ∧
-      (c.1.length = E.length ∧ ∀ q ∈ c.1, q.1 < 2 * E.length ∧ q.2 < 2 * E.length) ∧
+      (c.1.length = E.length ∧ ∀ q ∈ c.1, q.1 < 2 ∧ q.2 < 2) ∧
       (c.2.1.length ≤ E.length ∧ ∀ s ∈ c.2.1, s.1 < n ∧ s.2.1 < n ∧ s.2.2 < n) ∧
       c.2.2.length ≤ 2 * E.length ∧ ∀ r ∈ c.2.2, r.1 < n ∧ r.2.1 ≤ n ∧
         r.2.2.length ≤ 2 * E.length ∧ ∀ a ∈ r.2.2, a < n := by
   classical
   obtain ⟨hwf, hbip, es, hes⟩ := hw
-  obtain ⟨C, hC, hClen, hCcol⟩ := GraphColoring.Verification.complete (n := n) (K := 2) hwf hbip
+  obtain ⟨C, hC, hClen, hCcol⟩ := colours_complete hwf hbip
   obtain ⟨d, B, hd, hB, he, hp⟩ := htw.rankedBags
   obtain ⟨hEs, hent, hcov⟩ := entries_ok hwf hes (rowsOf n E d B)
   obtain ⟨hR, hedge, hrow⟩ := rows_ok hwf hB he hp
@@ -696,510 +754,116 @@ private theorem check_complete (hw : PerfectEliminationBipartiteWellFormed (n, E
     · obtain ⟨w, -, rfl⟩ := List.mem_map.1 ha
       exact w.isLt
 
-/-! ### The check on encodings -/
-
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open BanksWinner (natEqRaw arcRaw)
-open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw)
-open MaximumLeafSpanningTree (keyLtRaw decode_shift)
-
-/-- The encoding `w` without its first `j` frames. -/
-private def dropFrames (j : ℕ) (w : List Bool) : List Bool := Nat.iterate afterFrame j w
-
-@[simp] private theorem dropFrames_zero (w : List Bool) : dropFrames 0 w = w := rfl
-
-@[simp] private theorem dropFrames_delimit (j : ℕ) (p r : List Bool) :
-    dropFrames (j + 1) (delimit p ++ r) = dropFrames j r :=
-  congrArg (dropFrames j) (afterFrame_delimit p r)
-
-/-- The three fields of an encoded triple. -/
-private theorem triple_fields {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {w : List Bool} {a : α} {b : β} {c : γ}
-    (h : bitDecode (α := α × β × γ) w = some (a, b, c)) :
-    bitDecode (α := α) (firstFrame w) = some a ∧
-      bitDecode (α := β) (firstFrame (dropFrames 1 w)) = some b ∧
-      bitDecode (α := γ) (dropFrames 2 w) = some c := by
-  obtain ⟨h₀, h⟩ := decode_pair_fields h
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact ⟨h₀, h₁, h₂⟩
-
-/-- `joins` on a raw edge list and raw numbers. -/
-private def joinsR (E u v : List Bool) : Bool :=
-  !natEqRaw u v && (arcRaw E u v || arcRaw E v u)
-
-private theorem joinsR_eq {Ew : List Bool} (hE : bitDecode Ew = some E) (u v : List Bool) :
-    joinsR Ew u v = joins E (decodeNat u) (decodeNat v) := by
-  rw [joinsR, joins, BanksWinner.arcRaw_eq hE, BanksWinner.arcRaw_eq hE, natEqRaw]
-  by_cases h : decodeNat u = decodeNat v
-  · simp [h]
-  · simp [h, Ne.symm h]
-
-/-- `earlier` on raw entries, read on `delimit t ++ x`. -/
-private def earlierR (Es t x : List Bool) : Bool :=
-  anyF (fun c s => decide (decodeNat (firstFrame s) < decodeNat (firstFrame c)) &&
-      (natEqRaw (dropFrames 1 c) (firstFrame (dropFrames 1 s)) ||
-        natEqRaw (dropFrames 1 c) (dropFrames 2 s)))
-    (delimit t ++ x) Es
-
-private theorem earlierR_eq {Esw : List Bool} {Es : List Entry} (hEs : bitDecode Esw = some Es)
-    (t x : List Bool) : earlierR Esw t x = earlier Es (decodeNat t) (decodeNat x) := by
-  rw [earlierR, earlier, anyF_decode (Q := fun s => decide (s.1 < decodeNat t) &&
-    (decide (s.2.1 = decodeNat x) || decide (s.2.2 = decodeNat x))) hEs]
-  intro w s hs
-  obtain ⟨h₀, h₁, h₂⟩ := triple_fields hs
-  simp only [natEqRaw, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-    Option.some.inj h₀, Option.some.inj h₁, Option.some.inj h₂]
-
-/-- `covered` on raw entries and a raw number. -/
-private def coveredR (Es x : List Bool) : Bool :=
-  anyF (fun c s => natEqRaw c (firstFrame (dropFrames 1 s)) || natEqRaw c (dropFrames 2 s)) x Es
-
-private theorem coveredR_eq {Esw : List Bool} {Es : List Entry} (hEs : bitDecode Esw = some Es)
-    (x : List Bool) : coveredR Esw x = covered Es (decodeNat x) := by
-  rw [coveredR, covered, anyF_decode (Q := fun s =>
-    decide (s.2.1 = decodeNat x) || decide (s.2.2 = decodeNat x)) hEs]
-  intro w s hs
-  obtain ⟨-, h₁, h₂⟩ := triple_fields hs
-  simp only [natEqRaw, Option.some.inj h₁, Option.some.inj h₂]
-
-/-- `pairOk` read on `delimit x ++ (delimit s ++ (delimit E ++ (delimit Es ++ R)))` and a raw
-row: the vertex `x` of an earlier row, the entry `s`, the edges, the entries and the rows. -/
-private def pairR (c r : List Bool) : Bool :=
-  !joinsR (firstFrame (dropFrames 2 c)) (firstFrame (dropFrames 1 (firstFrame (dropFrames 1 c))))
-      (firstFrame c) ||
-    !joinsR (firstFrame (dropFrames 2 c)) (dropFrames 2 (firstFrame (dropFrames 1 c)))
-      (firstFrame r) ||
-    earlierR (firstFrame (dropFrames 3 c)) (firstFrame (firstFrame (dropFrames 1 c)))
-      (firstFrame c) ||
-    earlierR (firstFrame (dropFrames 3 c)) (firstFrame (firstFrame (dropFrames 1 c)))
-      (firstFrame r) ||
-    joinsR (firstFrame (dropFrames 2 c)) (firstFrame c) (firstFrame r)
-
-/-- `entryOk` read on `delimit E ++ (delimit Es ++ R)` and a raw entry. -/
-private def entryR (c s : List Bool) : Bool :=
-  joinsR (firstFrame c) (firstFrame (dropFrames 1 s)) (dropFrames 2 s) &&
-    !earlierR (firstFrame (dropFrames 1 c)) (firstFrame s) (firstFrame (dropFrames 1 s)) &&
-    !earlierR (firstFrame (dropFrames 1 c)) (firstFrame s) (dropFrames 2 s) &&
-    allF (fun c r => allF pairR (delimit (firstFrame r) ++ c) (dropFrames 3 c)) (delimit s ++ c)
-      (dropFrames 2 c)
-
-private theorem entryR_eq {Ew Esw Rw sw : List Bool} {Es : List Entry} {R : List Row} {s : Entry}
-    (hE : bitDecode Ew = some E) (hEs : bitDecode Esw = some Es) (hR : bitDecode Rw = some R)
-    (hs : bitDecode sw = some s) :
-    entryR (delimit Ew ++ (delimit Esw ++ Rw)) sw = entryOk E Es R s := by
-  obtain ⟨s₀, s₁, s₂⟩ := triple_fields hs
-  have hrow : ∀ (rw : List Bool) (r : Row), bitDecode rw = some r →
-      decodeNat (firstFrame rw) = r.1 :=
-    fun rw r h => Option.some.inj (decode_pair_fields h).1
-  have inner (rw : List Bool) (r : Row) (h : bitDecode rw = some r) :
-      allF pairR (delimit (firstFrame rw) ++ (delimit sw ++ (delimit Ew ++ (delimit Esw ++ Rw))))
-        (dropFrames 3 (delimit sw ++ (delimit Ew ++ (delimit Esw ++ Rw)))) =
-        R.all fun r' => pairOk E Es s r.1 r'.1 := by
-    simp only [dropFrames_delimit, dropFrames_zero]
-    refine allF_decode hR fun rw' r' h' => ?_
-    simp only [pairR, pairOk, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-      joinsR_eq hE, earlierR_eq hEs, Option.some.inj s₀, Option.some.inj s₁,
-      Option.some.inj s₂, hrow _ _ h, hrow _ _ h']
-  simp only [entryR, entryOk, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-    joinsR_eq hE, earlierR_eq hEs, Option.some.inj s₀, Option.some.inj s₁, Option.some.inj s₂,
-    allF_decode (P := fun c r => allF pairR (delimit (firstFrame r) ++ c) (dropFrames 3 c))
-      (c := delimit sw ++ (delimit Ew ++ (delimit Esw ++ Rw)))
-      (Q := fun r => R.all fun r' => pairOk E Es s r.1 r'.1) hR inner]
-
-/-- `hasRow` on raw rows and a raw number. -/
-private def hasRowR (R x : List Bool) : Bool := anyF (fun c r => natEqRaw c (firstFrame r)) x R
-
-/-- `inBag` on raw rows, read on `delimit u ++ v`. -/
-private def inBagR (R u v : List Bool) : Bool :=
-  anyF (fun c r => natEqRaw (firstFrame c) (firstFrame r) &&
-    natMemRaw (dropFrames 2 r) (dropFrames 1 c)) (delimit u ++ v) R
-
-/-- `edgeOk` read on `delimit Es ++ R` and a raw edge. -/
-private def edgeR (c e : List Bool) : Bool :=
-  (coveredR (firstFrame c) (firstFrame e) || coveredR (firstFrame c) (dropFrames 1 e)) &&
-    hasRowR (dropFrames 1 c) (firstFrame e) && hasRowR (dropFrames 1 c) (dropFrames 1 e) &&
-    (inBagR (dropFrames 1 c) (firstFrame e) (dropFrames 1 e) ||
-      inBagR (dropFrames 1 c) (dropFrames 1 e) (firstFrame e))
-
-private theorem edgeR_eq {Esw Rw ew : List Bool} {Es : List Entry} {R : List Row}
-    {e : ℕ × ℕ} (hEs : bitDecode Esw = some Es) (hR : bitDecode Rw = some R)
-    (he : bitDecode ew = some e) : edgeR (delimit Esw ++ Rw) ew = edgeOk Es R e := by
-  obtain ⟨e₁, e₂⟩ := decode_pair_fields he
-  have hu : decodeNat (firstFrame ew) = e.1 := Option.some.inj e₁
-  have hv : decodeNat (dropFrames 1 ew) = e.2 := Option.some.inj e₂
-  have hhas (x : List Bool) : hasRowR Rw x = hasRow R (decodeNat x) := by
-    rw [hasRowR, hasRow, anyF_decode (Q := fun r => decide (r.1 = decodeNat x)) hR]
-    intro w r hr
-    simp only [natEqRaw, Option.some.inj (decode_pair_fields hr).1]
-  have hbag (u v : List Bool) : inBagR Rw u v = inBag R (decodeNat u) (decodeNat v) := by
-    rw [inBagR, inBag, anyF_decode (Q := fun r =>
-      decide (r.1 = decodeNat u) && r.2.2.contains (decodeNat v)) hR]
-    intro w r hr
-    obtain ⟨r₀, -, r₂⟩ := triple_fields hr
-    simp only [natEqRaw, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-      natMemRaw_eq r₂, Option.some.inj r₀]
-  simp only [edgeR, edgeOk, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-    coveredR_eq hEs, hhas, hbag, hu, hv]
-
-/-- `parentOk` on two raw rows. -/
-private def parentR (r p : List Bool) : Bool :=
-  decide (decodeNat (firstFrame (dropFrames 1 p)) < decodeNat (firstFrame (dropFrames 1 r))) &&
-    allF (fun p a => natMemRaw (delimit (firstFrame p) ++ dropFrames 2 p) a) p (dropFrames 2 r)
-
-/-- `rowOk` read on `delimit k ++ R` and a raw row. -/
-private def rowR (c r : List Bool) : Bool :=
-  !frameLt (firstFrame c) (dropFrames 2 r) &&
-    ((dropFrames 2 r).isEmpty || anyF parentR r (dropFrames 1 c))
-
-private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {l : List α}
-    (h : bitDecode (α := List α) w = some l) : w.isEmpty = l.isEmpty := by
-  obtain ⟨bs, rfl, hf⟩ := ResourceConstrainedScheduling.blocks_of_decode h
-  cases hf with
-  | nil => rfl
-  | @cons b a bs l hb _ =>
-    have hne : delimit b ++ (bs.map delimit).flatten ≠ [] := by
-      intro h0
-      have := congrArg List.length h0
-      simp [length_delimit] at this
-    rw [List.map_cons, List.flatten_cons, List.isEmpty_cons, Bool.eq_false_iff]
-    exact fun h' => hne (List.isEmpty_iff.1 h')
-
-private theorem rowR_eq {kw Rw rw : List Bool} {R : List Row} {r : Row}
-    (hR : bitDecode Rw = some R) (hr : bitDecode rw = some r) :
-    rowR (delimit kw ++ Rw) rw = rowOk (decodeNat kw) R r := by
-  obtain ⟨-, r₁, r₂⟩ := triple_fields hr
-  have hpar : ∀ (pw : List Bool) (p : Row), bitDecode pw = some p →
-      parentR rw pw = parentOk r p := by
-    intro pw p hp
-    obtain ⟨p₀, p₁, p₂⟩ := triple_fields hp
-    have hcons : bitDecode (α := List ℕ) (delimit (firstFrame pw) ++ dropFrames 2 pw) =
-        some (p.1 :: p.2.2) := by
-      rw [decode_list_delimit, p₀, p₂]
-      rfl
-    rw [parentR, parentOk, Option.some.inj p₁, Option.some.inj r₁,
-      allF_decode (Q := fun a => (p.1 :: p.2.2).contains a) r₂]
-    intro aw a ha
-    rw [natMemRaw_eq hcons, (Option.some.inj ha : decodeNat aw = a)]
-  simp only [rowR, rowOk, firstFrame_delimit, dropFrames_delimit, dropFrames_zero,
-    frameLt_decode r₂, isEmpty_of_decode r₂, anyF_decode (Q := parentOk r) hR hpar]
-
-/-- Keys of a raw list increase strictly up to the key of the raw sentinel `S`, or the list is
-empty. -/
-private def ascR (X S : List Bool) : Bool :=
-  X.isEmpty || all2 keyLtRaw [] X (afterFrame X ++ delimit S)
-
-private theorem ascR_eq {α : Type} [BitstringEncoding α] {X S : List Bool} {l : List (ℕ × α)}
-    {s : ℕ × α}
-    (hX : bitDecode (α := List (ℕ × α)) X = some l) (hS : bitDecode (α := ℕ × α) S = some s) :
-    ascR X S = (l.isEmpty || ascending Prod.fst l s) := by
-  rw [ascR, isEmpty_of_decode hX, ascending,
-    all2_decode (P := keyLtRaw) (c := []) (Q := fun a b : ℕ × α => decide (a.1 < b.1)) hX
-      (decode_shift hX hS) fun ρ σ a b hρ hσ => by
-        simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
-          Option.some.inj (decode_pair_fields hσ).1]]
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkR (x w : List Bool) : Bool :=
-  GraphColoring.Verification.gcCheck
-      (delimit (firstFrame x) ++ (delimit (firstFrame (dropFrames 1 x)) ++ encodeNat 2))
-      (firstFrame w) &&
-    ascR (firstFrame (dropFrames 1 w)) (delimit (firstFrame x) ++ delimit []) &&
-    ascR (dropFrames 2 w) (delimit (firstFrame x) ++ delimit []) &&
-    allF entryR (delimit (firstFrame (dropFrames 1 x)) ++
-      (delimit (firstFrame (dropFrames 1 w)) ++ dropFrames 2 w)) (firstFrame (dropFrames 1 w)) &&
-    allF edgeR (delimit (firstFrame (dropFrames 1 w)) ++ dropFrames 2 w)
-      (firstFrame (dropFrames 1 x)) &&
-    allF rowR (delimit (dropFrames 2 x) ++ dropFrames 2 w) (dropFrames 2 w)
-
-private theorem checkR_eq {x w : List Bool} {i : TreewidthInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkR x w = check i c := by
-  obtain ⟨n, E, k⟩ := i
-  obtain ⟨C, Es, R⟩ := c
-  obtain ⟨hn, hE, hk⟩ := triple_fields hx
-  obtain ⟨hC, hEs, hR⟩ := triple_fields hw
-  have hn' : decodeNat (firstFrame x) = n := Option.some.inj hn
-  have hk' : decodeNat (dropFrames 2 x) = k := Option.some.inj hk
-  have hgc : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (firstFrame (dropFrames 1 x)) ++ encodeNat 2)) =
-        some (n, E, 2) := by
-    rw [GraphColoring.Verification.Top.decode_delimit_append, hn, Option.bind_some,
-      GraphColoring.Verification.Top.decode_delimit_append, hE, Option.bind_some]
-    simp [GraphColoring.Verification.Top.decode_nat, Computability.decode_encodeNat]
-  have hSE : bitDecode (α := Entry) (delimit (firstFrame x) ++ delimit []) = some (n, 0, 0) := by
-    rw [GraphColoring.Verification.Top.decode_delimit_append, hn, Option.bind_some,
-      ← List.append_nil (delimit []), GraphColoring.Verification.Top.decode_delimit_append]
-    rfl
-  have hSR : bitDecode (α := Row) (delimit (firstFrame x) ++ delimit []) = some (n, 0, []) := by
-    rw [GraphColoring.Verification.Top.decode_delimit_append, hn, Option.bind_some,
-      ← List.append_nil (delimit []), GraphColoring.Verification.Top.decode_delimit_append]
-    rfl
-  rw [checkR, check, GraphColoring.Verification.gcCheck, hgc, hC, ascR_eq hEs hSE, ascR_eq hR hSR,
-    allF_decode (Q := entryOk E Es R) hEs fun sw s hs => entryR_eq hE hEs hR hs,
-    allF_decode (Q := edgeOk Es R) hE fun ew e he => edgeR_eq hEs hR he,
-    allF_decode (Q := rowOk k R) hR fun rw r hr => by rw [rowR_eq hR hr, hk']]
-
-/-- The verifier: the check on encodings, for an instance and a certificate that decode. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  checkR q.1 q.2 && (bitDecode (α := TreewidthInstance × Cert) (delimit q.1 ++ q.2)).isSome
-
-/-! ### Running time -/
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-section Poly
-
-variable {a b c : List Bool → List Bool}
-
-private theorem polyDropFrames : ∀ (j : ℕ) {a : List Bool → List Bool}, IsPolyTime a →
-    IsPolyTime fun s => dropFrames j (a s)
-  | 0, _, ha => ha
-  | j + 1, _, ha => polyDropFrames j (ha.comp polyAfterFrame)
-
-private theorem polyField (j : ℕ) (ha : IsPolyTime a) :
-    IsPolyTime fun s => firstFrame (dropFrames j (a s)) :=
-  (polyDropFrames j ha).comp polyFirstFrame
-
-private theorem polyJoinsR (ha : IsPolyTime a) (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => joinsR (a s) (b s) (c s) :=
-  combine Bool.and (polyNotB (polyNatEq hc hb))
-    (combine Bool.or (BanksWinner.polyArcRaw ha hb hc) (BanksWinner.polyArcRaw ha hc hb))
-
-private theorem polyEarlierR (ha : IsPolyTime a) (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => earlierR (a s) (b s) (c s) := by
-  have hq : IsPolyTime fun s => (decide (decodeNat (firstFrame (afterFrame s)) <
-      decodeNat (firstFrame (firstFrame s))) &&
-      (natEqRaw (dropFrames 1 (firstFrame s)) (firstFrame (dropFrames 1 (afterFrame s))) ||
-        natEqRaw (dropFrames 1 (firstFrame s)) (dropFrames 2 (afterFrame s)))) := by
-    have hS := polyAfterFrame
-    have hC := polyFirstFrame
-    exact combine Bool.and (polyNatLt (hS.comp polyFirstFrame) (hC.comp polyFirstFrame))
-      (combine Bool.or (polyNatEq (polyField 1 hS) (polyDropFrames 1 hC))
-        (polyNatEq (polyDropFrames 2 hS) (polyDropFrames 1 hC)))
-  exact polyAnyF hq (polyPack hb hc) ha
-
-private theorem polyPairR : IsPolyTime fun s => pairR (firstFrame s) (afterFrame s) := by
-  have hC := polyFirstFrame
-  have hR := polyAfterFrame
-  have x := hC.comp polyFirstFrame
-  have sE := polyField 1 hC
-  have E := polyField 2 hC
-  have Es := polyField 3 hC
-  have y := hR.comp polyFirstFrame
-  exact combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or
-    (polyNotB (polyJoinsR E (polyField 1 sE) x)) (polyNotB (polyJoinsR E (polyDropFrames 2 sE) y)))
-      (polyEarlierR Es (sE.comp polyFirstFrame) x)) (polyEarlierR Es (sE.comp polyFirstFrame) y))
-    (polyJoinsR E x y)
-
-private theorem polyEntryR : IsPolyTime fun s => entryR (firstFrame s) (afterFrame s) := by
-  have hC := polyFirstFrame
-  have hS := polyAfterFrame
-  have inner : IsPolyTime fun s =>
-      allF pairR (delimit (firstFrame (afterFrame s)) ++ firstFrame s)
-        (dropFrames 3 (firstFrame s)) :=
-    polyAllF polyPairR (polyPack (hS.comp polyFirstFrame) hC) (polyDropFrames 3 hC)
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (polyJoinsR (hC.comp polyFirstFrame) (polyField 1 hS) (polyDropFrames 2 hS))
-    (polyNotB (polyEarlierR (polyField 1 hC) (hS.comp polyFirstFrame) (polyField 1 hS))))
-    (polyNotB (polyEarlierR (polyField 1 hC) (hS.comp polyFirstFrame) (polyDropFrames 2 hS))))
-    (polyAllF inner (polyPack hS hC) (polyDropFrames 2 hC))
-
-private theorem polyInBagR (ha : IsPolyTime a) (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => inBagR (a s) (b s) (c s) := by
-  have row := polyAfterFrame
-  have ctx := polyFirstFrame
-  have hit := combine Bool.and (polyNatEq (row.comp polyFirstFrame) (ctx.comp polyFirstFrame))
-    (polyNatMemRaw (polyDropFrames 2 row) (polyDropFrames 1 ctx))
-  exact polyAnyF hit (polyPack hb hc) ha
-
-private theorem polyEdgeR : IsPolyTime fun s => edgeR (firstFrame s) (afterFrame s) := by
-  have hC := polyFirstFrame
-  have hE := polyAfterFrame
-  have Es := hC.comp polyFirstFrame
-  have R := polyDropFrames 1 hC
-  have u := hE.comp polyFirstFrame
-  have v := polyDropFrames 1 hE
-  have cov : ∀ {x : List Bool → List Bool}, IsPolyTime x →
-      IsPolyTime fun s => coveredR (firstFrame (firstFrame s)) (x s) := fun hx =>
-    polyAnyF (combine Bool.or (polyNatEq (polyField 1 polyAfterFrame) polyFirstFrame)
-      (polyNatEq (polyDropFrames 2 polyAfterFrame) polyFirstFrame)) hx Es
-  have has : ∀ {x : List Bool → List Bool}, IsPolyTime x →
-      IsPolyTime fun s => hasRowR (dropFrames 1 (firstFrame s)) (x s) := fun hx =>
-    polyAnyF (polyNatEq (polyAfterFrame.comp polyFirstFrame) polyFirstFrame) hx R
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.or (cov u) (cov v)) (has u)) (has v))
-    (combine Bool.or (polyInBagR R u v) (polyInBagR R v u))
-
-private theorem polyParentR : IsPolyTime fun s => parentR (firstFrame s) (afterFrame s) := by
-  have hR := polyFirstFrame
-  have hP := polyAfterFrame
-  have mem : IsPolyTime fun s => natMemRaw (delimit (firstFrame (firstFrame s)) ++
-      dropFrames 2 (firstFrame s)) (afterFrame s) :=
-    polyNatMemRaw (polyPack (hR.comp polyFirstFrame) (polyDropFrames 2 hR)) hP
-  exact combine Bool.and (polyNatLt (polyField 1 hP) (polyField 1 hR))
-    (polyAllF mem hP (polyDropFrames 2 hR))
-
-private theorem polyRowR : IsPolyTime fun s => rowR (firstFrame s) (afterFrame s) := by
-  have hC := polyFirstFrame
-  have hR := polyAfterFrame
-  exact combine Bool.and (polyNotB (polyFrameLt (hC.comp polyFirstFrame) (polyDropFrames 2 hR)))
-    (combine Bool.or ((polyDropFrames 2 hR).comp polyIsEmpty)
-      (polyAnyF polyParentR hR (polyDropFrames 1 hC)))
-
-private theorem polyAscR (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => ascR (a s) (b s) := by
-  have hkey : IsPolyTime fun s =>
-      keyLtRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyNatLt ((polyAfterFrame.comp polyFirstFrame).comp polyFirstFrame)
-      ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  exact combine Bool.or (ha.comp polyIsEmpty) (polyAll2 hkey (polyConst [])
-    ha (StreamScan.polyAppend (ha.comp polyAfterFrame) (hb.comp StreamScan.polyDelimit)))
-
-private theorem polyCheckR (hx : IsPolyTime a) (hw : IsPolyTime b) :
-    IsPolyTime fun s => checkR (a s) (b s) := by
-  have n := hx.comp polyFirstFrame
-  have E := polyField 1 hx
-  have k := polyDropFrames 2 hx
-  have C := hw.comp polyFirstFrame
-  have Es := polyField 1 hw
-  have R := polyDropFrames 2 hw
-  have S := polyPack n (polyConst (delimit []))
-  have hgc := (StreamScan.polyPair (polyPack n (polyPack E (polyConst (encodeNat 2)))) C).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    hgc (polyAscR Es S)) (polyAscR R S))
-      (polyAllF polyEntryR (polyPack E (polyPack Es R)) Es))
-      (polyAllF polyEdgeR (polyPack Es R) E))
-    (polyAllF polyRowR (polyPack k R) R)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have n := polyDecodable_nat
-  have e := polyDecodable_list (polyDecodable_prod n n)
-  have both : PolyDecodable (TreewidthInstance × Cert) :=
-    polyDecodable_prod (polyDecodable_prod n (polyDecodable_prod e n))
-      (polyDecodable_prod e (polyDecodable_prod
-        (polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n n)))
-        (polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n (polyDecodable_list n))))))
-  have bits : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  refine polyFromRaw
-    (combine Bool.and (polyCheckR (polyFirstFrame.comp bits) (polyAfterFrame.comp bits))
-      (both _ (polyPack (polyFirstFrame.comp bits) (polyAfterFrame.comp bits)))) fun ⟨p, q⟩ => ?_
-  rw [show bitEncode (p, q) = delimit (bitEncode p) ++ bitEncode q from rfl]
-  simp [StreamScan.unframeBits_encode, verify]
-
-end Poly
-
 /-! ### The size of the certificate -/
 
-/-- An encoded triple: its first two fields delimited, then the third. -/
-private theorem length_encode_triple {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] (a : α) (b : β) (c : γ) :
-    (bitEncode (a, b, c)).length =
-      2 * (bitEncode a).length + 2 * (bitEncode b).length + 2 + (bitEncode c).length := by
-  change (delimit (bitEncode a) ++ (delimit (bitEncode b) ++ bitEncode c)).length = _
-  simp only [List.length_append, length_delimit]
-  omega
+open Cslib.Complexity.PolyTimeKit
 
-private theorem length_field_le (j : ℕ) (w : List Bool) :
-    (firstFrame (dropFrames j w)).length ≤ w.length := by
-  have hd : ∀ i (v : List Bool), (dropFrames i v).length ≤ v.length := by
-    intro i
-    induction i with
-    | zero => exact fun v => le_rfl
-    | succ i ih => exact fun v => (ih (afterFrame v)).trans (length_afterFrame_le v)
-  have := length_frames (dropFrames j w)
-  have := hd j w
-  omega
-
-/-- A well-formed instance with a decomposition of width at most `k` has a passing certificate of
-at most `200 (|x| + 1)³` bits. -/
-private theorem exists_short_cert {x : List Bool}
-    (hx : bitDecode (α := TreewidthInstance) x = some (n, E, k))
-    (hw : PerfectEliminationBipartiteWellFormed (n, E, k)) (htw : TreewidthFeasible (n, E, k)) :
-    ∃ c : Cert, check (n, E, k) c = true ∧ (bitEncode c).length ≤ 200 * (x.length + 1) ^ 3 := by
+/-- A well-formed perfect elimination bipartite instance with a decomposition of width at most
+`k` has a passing certificate of at most `200 (L + 1)³` bits, where `L` is the length of the
+instance's canonical encoding. -/
+private theorem exists_short_cert (hw : PerfectEliminationBipartiteWellFormed (n, E, k))
+    (htw : TreewidthFeasible (n, E, k)) :
+    ∃ c : Cert, check (n, E, k) c = true ∧
+      (bitEncode c).length ≤ 200 * ((bitEncode (n, E, k)).length + 1) ^ 3 := by
   obtain ⟨⟨C, Es, R⟩, hc, ⟨hClen, hCcol⟩, ⟨hEslen, hEsb⟩, hRlen, hRb⟩ := check_complete hw htw
   refine ⟨(C, Es, R), hc, ?_⟩
   simp only at hClen hCcol hEslen hEsb hRlen hRb
-  obtain ⟨hn, hE, -⟩ := triple_fields hx
-  have hEL : E.length ≤ x.length := (decoded_list_length_le hE).trans (length_field_le 1 x)
-  have hnL : n.size ≤ x.length + 1 := by
-    rw [← (Option.some.inj hn : decodeNat _ = n)]
-    exact (MinimumEquivalentDigraph.size_decodeNat_le _).trans
-      (by have := length_field_le 0 x; simp only [dropFrames_zero] at this; omega)
-  generalize x.length = L at hEL hnL ⊢
-  obtain ⟨D, hD⟩ : ∃ D, D = 2 * L + 2 := ⟨_, rfl⟩
-  have size_le : ∀ {v m : ℕ}, v ≤ m → v.size ≤ m := fun h =>
-    Nat.size_le.2 (h.trans_lt Nat.lt_two_pow_self)
-  have hlt : ∀ v, v < n → v.size ≤ D := fun v hv => (Nat.size_le_size hv.le).trans (by omega)
-  have hle : ∀ v, v ≤ n → v.size ≤ D := fun v hv => (Nat.size_le_size hv).trans (by omega)
-  have hC : (bitEncode C).length ≤ C.length * (6 * D + 3) :=
-    ResourceConstrainedScheduling.length_encode_loads_le C D fun q hq =>
-      ⟨size_le (by have := (hCcol q hq).1; omega), size_le (by have := (hCcol q hq).2; omega)⟩
-  have hEs : (bitEncode Es).length ≤ Es.length * (2 * (5 * D + 2) + 1) :=
-    MinimumEquivalentDigraph.length_encode_list_le Es _ fun s hs => by
-      obtain ⟨t, a, b⟩ := s
-      obtain ⟨h₀, h₁, h₂⟩ := hEsb _ hs
-      rw [length_encode_triple]
-      simp only [BinaryNatEncoding.length_bitEncode]
-      have := hlt t h₀
-      have := hlt a h₁
-      have := hlt b h₂
-      omega
-  have hR : (bitEncode R).length ≤ R.length * (2 * (4 * D + 2 + 2 * L * (2 * D + 1)) + 1) :=
-    MinimumEquivalentDigraph.length_encode_list_le R _ fun r hr => by
-      obtain ⟨u, d, B⟩ := r
-      obtain ⟨h₀, h₁, h₂, h₃⟩ := hRb _ hr
-      rw [length_encode_triple]
-      simp only [BinaryNatEncoding.length_bitEncode]
-      have hB := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le B D
-        fun a ha => hlt a (h₃ a ha)
-      have hBL : B.length * (2 * D + 1) ≤ 2 * L * (2 * D + 1) :=
-        Nat.mul_le_mul_right _ (by simp only at h₂; omega)
-      have := hlt u h₀
-      have := hle d h₁
-      omega
-  rw [length_encode_triple]
-  have hC' : C.length * (6 * D + 3) ≤ L * (6 * D + 3) := Nat.mul_le_mul_right _ (by omega)
-  have hEs' : Es.length * (2 * (5 * D + 2) + 1) ≤ L * (2 * (5 * D + 2) + 1) :=
+  have hlen : E.length ≤ (bitEncode (n, E, k)).length ∧ n.size ≤ (bitEncode (n, E, k)).length := by
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := length_le_length_bitEncode E
+    omega
+  generalize (bitEncode (n, E, k)).length = L at hlen ⊢
+  have hlt : ∀ v, v < n → v.size ≤ L := fun _ hv => (Nat.size_le_size hv.le).trans hlen.2
+  have hC : (bitEncode C).length ≤ C.length * (2 * 4 + 1) := by
+    apply length_bitEncode_list_le
+    intro q hq
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    obtain ⟨h₁, h₂⟩ := hCcol q hq
+    have := size_le_self q.1
+    have := size_le_self q.2
+    omega
+  have hEs : (bitEncode Es).length ≤ Es.length * (2 * (5 * L + 2) + 1) := by
+    apply length_bitEncode_list_le
+    intro s hs
+    obtain ⟨h₀, h₁, h₂⟩ := hEsb s hs
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := hlt _ h₀
+    have := hlt _ h₁
+    have := hlt _ h₂
+    omega
+  have hR : (bitEncode R).length ≤ R.length * (2 * (4 * L + 2 + 2 * L * (2 * L + 1)) + 1) := by
+    apply length_bitEncode_list_le
+    intro r hr
+    obtain ⟨h₀, h₁, h₂, h₃⟩ := hRb r hr
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have hB := list_nat_encode_length_le r.2.2 L fun a ha => hlt a (h₃ a ha)
+    have hBL : r.2.2.length * (2 * L + 1) ≤ 2 * L * (2 * L + 1) :=
+      Nat.mul_le_mul_right _ (by omega)
+    have := hlt _ h₀
+    have := (Nat.size_le_size h₁).trans hlen.2
+    omega
+  simp only [length_bitEncode_prod]
+  have hEs' : Es.length * (2 * (5 * L + 2) + 1) ≤ L * (2 * (5 * L + 2) + 1) :=
     Nat.mul_le_mul_right _ (by omega)
-  have hR' : R.length * (2 * (4 * D + 2 + 2 * L * (2 * D + 1)) + 1) ≤
-      2 * L * (2 * (4 * D + 2 + 2 * L * (2 * D + 1)) + 1) := Nat.mul_le_mul_right _ (by omega)
-  have hpoly : 2 * (L * (6 * D + 3)) + 2 * (L * (2 * (5 * D + 2) + 1)) + 2 +
-      2 * L * (2 * (4 * D + 2 + 2 * L * (2 * D + 1)) + 1) ≤ 200 * (L + 1) ^ 3 := by
-    subst hD
+  have hR' : R.length * (2 * (4 * L + 2 + 2 * L * (2 * L + 1)) + 1) ≤
+      2 * L * (2 * (4 * L + 2 + 2 * L * (2 * L + 1)) + 1) := Nat.mul_le_mul_right _ (by omega)
+  have hpoly : 2 * (L * 9) + 2 * (L * (2 * (5 * L + 2) + 1)) + 2 +
+      2 * L * (2 * (4 * L + 2 + 2 * L * (2 * L + 1)) + 1) ≤ 200 * (L + 1) ^ 3 := by
     ring_nf
     nlinarith [sq_nonneg L]
   omega
+
+/-! ### Running time -/
+
+/-- With bitstring encodings of the input and payload types, a raw polynomial-time list of
+key-value pairs and a raw polynomial-time bound admit a raw polynomial-time test for strictly
+increasing keys below that bound. -/
+@[local fun_prop]
+private theorem polyOrdered {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {l : α → List (ℕ × β)} {b : α → ℕ} (hl : PolyRaw l) (hb : PolyRaw b) :
+    PolyRaw (fun a => ordered (l a) (b a)) := by
+  unfold ordered
+  refine PolyRaw.and_comp ?_ (by fun_prop)
+  refine (PolyRaw.listPairwise (h := fun a => (l a).map Prod.fst)
+    (R := fun _ x y => decide (x < y)) (by fun_prop) (by fun_prop)).congr fun a => ?_
+  simp
+
+attribute [local fun_prop] PolyRaw.zip in
+/-- The decoded instance and certificate check is raw polynomial-time. -/
+private theorem polyCheck : PolyRaw fun z : TreewidthInstance × Cert => check z.1 z.2 := by
+  unfold check coloursOk colour entryOk pairOk edgeOk covered hasRow inBag
+    rowOk parentOk earlier joins
+  simp only [List.contains_eq_mem, ne_eq, decide_not, Bool.decide_and]
+  fun_prop
 
 /-- **TREEWIDTH OF PERFECT ELIMINATION BIPARTITE GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem treewidthPerfectEliminationBipartite_mem_NP :
     treewidthPerfectEliminationBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
-  have hboth (p r : List Bool) :
-      (bitDecode (α := TreewidthInstance × Cert) (delimit p ++ r)).isSome =
-        ((bitDecode (α := TreewidthInstance) p).isSome && (bitDecode (α := Cert) r).isSome) := by
-    rw [GraphColoring.Verification.Top.decode_delimit_append]
-    cases bitDecode (α := TreewidthInstance) p <;> cases bitDecode (α := Cert) r <;> rfl
-  open Polynomial in
-    refine ⟨C 200 * (X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := TreewidthInstance) x with
-  | none => simp [treewidthPerfectEliminationBipartiteDec, hx, verify, hboth]
-  | some i =>
-    obtain ⟨n, E, k⟩ := i
-    simp only [treewidthPerfectEliminationBipartiteDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hsize⟩ := exists_short_cert hx hw hf
-      refine ⟨bitEncode c, by simpa using hsize, ?_⟩
-      simp [verify, hboth, hx, checkR_eq hx (bitDecode_bitEncode c), hc]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hboth, hw] at hv
-      | some c =>
-        have hc : check (n, E, k) c = true := by
-          simpa [verify, hboth, hx, hw, checkR_eq hx hw] using hv
-        exact check_sound hc
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  have ci : PolyCanonical TreewidthInstance :=
+    polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn)
+  have di : PolyDecodable TreewidthInstance :=
+    polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn)
+  have cc : PolyCanonical Cert :=
+    polyCanonical_prod (polyCanonical_list cp) (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_prod cn cp))
+      (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_list cn)))))
+  have dc : PolyDecodable Cert :=
+    polyDecodable_prod (polyDecodable_list dp) (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod dn dp))
+      (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_list dn)))))
+  refine mem_NP_of_polyRaw
+    (P := fun i => PerfectEliminationBipartiteWellFormed i ∧ TreewidthFeasible i) ci di cc dc
+    (fun x => ?_) polyCheck (fun _ _ => check_sound) (Polynomial.C 200 * (Polynomial.X + 1) ^ 3) ?_
+  · unfold treewidthPerfectEliminationBipartiteDec
+    cases bitDecode (α := TreewidthInstance) x <;> simp
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hc, hsize⟩ := exists_short_cert hw hf
+    exact ⟨c, hc, by simpa using hsize⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthPerfectEliminationBipartite
