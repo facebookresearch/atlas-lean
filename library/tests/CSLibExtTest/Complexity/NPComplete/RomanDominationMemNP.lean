@@ -8,15 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.NPComplete.RomanDominationMemNP
+import all CSLibExt.Complexity.NPComplete.RomanDominationMemNP
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # ROMAN DOMINATION NP membership tests
 
 The tests decide the path on three vertices with bound `2`, which has a Roman dominating function
-of weight `2`, and an edge beside an isolated vertex with bound `2`, which has none, and they
-extract the verifier that NP membership provides.
+of weight `2`, and an edge beside an isolated vertex with bound `2`, which has none. They run the
+decoded check on certificates for both instances, and they extract the verifier that NP membership
+provides.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.RomanDominationMemNP
@@ -66,6 +67,21 @@ private theorem edgeAndPoint_rejected : romanDominationDec (bitEncode edgeAndPoi
     · exact hu2
     · simp at h'
   omega
+
+-- The check on certificates for the path: both ends beside the middle vertex pass. The check
+-- fails when the bound is `1`, when the list gives a vertex label `0` twice, when it pairs two
+-- vertices that no edge joins, and when a vertex of label `0` is also a neighbor of label `2`.
+example : check path [(0, 1), (2, 1)] = true := by decide
+example : check (3, [(0, 1), (1, 2)], 1) [(0, 1), (2, 1)] = false := by decide
+example : check path [(0, 1), (0, 1)] = false := by decide
+example : check path [(0, 2), (1, 2)] = false := by decide
+example : check path [(0, 1), (1, 2)] = false := by decide
+
+-- One pair saves no weight, so on the edge beside the isolated vertex it fails with bound `2` and
+-- passes with bound `3`. A repeated edge makes the instance ill formed.
+example : check edgeAndPoint [(0, 1)] = false := by decide
+example : check (3, [(0, 1)], 3) [(0, 1)] = true := by decide
+example : check (3, [(0, 1), (0, 1)], 3) [(0, 1)] = false := by decide
 
 -- The verifier that NP membership provides accepts some short certificate for the path and
 -- rejects every short certificate for the edge beside the isolated vertex. Adapted from the last
