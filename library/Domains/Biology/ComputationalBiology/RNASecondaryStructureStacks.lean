@@ -1308,7 +1308,7 @@ private theorem yS_equiv (m : ℕ) {ρ : ℝ} (hαρ : alpha m < ρ)
   have hne := left_ne_zero_of_mul_eq_one (aVal_mul_aiVal m hαρ hρ)
   have := bender_product_coefficient_asymptotic_general (fun k => coeff k (aS m))
     (fun k => coeff k (dS m)) _ ⟨alpha m, hα⟩ rfl (lt_radius hα hαρ hA)
-    (Eventually.of_forall fun n => coeff_dS_ne m n) (dS_ratio m) hne
+    (fun _ => Eventually.of_forall fun n => coeff_dS_ne m n) (dS_ratio m) hne
   rwa [mk_coeff', mk_coeff', aS_mul_dS] at this
 
 -- `q` and `(1 - X²)((1 - X) q - 2X²)` as polynomials.
@@ -1393,7 +1393,7 @@ private theorem gS_equiv (m : ℕ) {ρ : ℝ} (hαρ : alpha m < ρ)
   have hg : Good ρ (gS m) := good_mul hρ0 (good_of_polynomial ρ _) (good_aiS m hρ0 hρ)
   have := bender_product_coefficient_asymptotic_general (fun k => coeff k (gS m))
     (fun k => coeff k (cS m)) _ ⟨alpha m, hα⟩ rfl (lt_radius hα hαρ hg)
-    (Eventually.of_forall fun n => coeff_cS_ne m n) (cS_ratio m) hG
+    (fun _ => Eventually.of_forall fun n => coeff_cS_ne m n) (cS_ratio m) hG
   rwa [mk_coeff', mk_coeff'] at this
 
 end Domains.Biology.ComputationalBiology.RNASecondaryStructureStacks

@@ -679,12 +679,14 @@ private lemma tendsto_log_solution (hm : 0 ≤ m) (hT : 0 < T)
         _ ≤ (β * lam ^ (n + 1)) • w := hs2
   rw [← log_floquet_div hT]
   constructor
-  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t) tendsto_id
+  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t)
+      (tendsto_abs_atTop_atTop.comp tendsto_id)
       ((eventually_ge_atTop 0).mono (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw1
         (g := fun t => (x t).1) (fun t ht => ?_) (fun t ht => ?_)))
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).1
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).2).1
-  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t) tendsto_id
+  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t)
+      (tendsto_abs_atTop_atTop.comp tendsto_id)
       ((eventually_ge_atTop 0).mono (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw2
         (g := fun t => (x t).2) (fun t ht => ?_) (fun t ht => ?_)))
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).2
