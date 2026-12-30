@@ -15,10 +15,7 @@ For a finitely presented group, one can decide from generators and relators whet
 
 - [Abelianization of a presentation by exponent sums](../../finite-generation-and-presentation/generators-relations-and-presentations-of-groups/finitely-presented-groups/one-relator-groups/abelianization-coordinates.md): the abelianization as a quotient of $\mathbb Z^X$ by the exponent-sum vectors of the relators.
 - [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](../../../../Algebra/modules/structure-theorem-invariant-factor-form.md)
-
-## Expansion
-
-This node is still to be broken down. A good expansion adds a page for an algorithm computing the [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md) of an integer matrix by elementary row and column operations, and links it here.
+- [Computing the Smith normal form of an integer matrix](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/computing-the-smith-normal-form-of-an-integer-matrix.md), for the algorithm
 
 ## Sources
 
