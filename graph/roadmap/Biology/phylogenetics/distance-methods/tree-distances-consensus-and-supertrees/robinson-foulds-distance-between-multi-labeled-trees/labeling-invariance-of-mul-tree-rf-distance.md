@@ -8,14 +8,6 @@ A *full differentiation* of a mul-tree $(T, \varphi)$ is a singly labeled tree $
 
 **Theorem.** For a mul-tree $\mathcal T$ and the extension $\mathcal S^*$ of a species tree, every pair of consistent full differentiations $(T_1, S_1)$ and $(T_2, S_2)$ of $\mathcal T$ and $\mathcal S^*$ satisfies $\mathrm{RF}(T_1, S_1) = \mathrm{RF}(T_2, S_2)$. Hence $\mathrm{RF}(\mathcal P, \mathcal S)$ is computed in polynomial time by differentiating copies arbitrarily (for instance $a \mapsto a_1, \dots, a_c$ in both trees).
 
-## Depends on
-
-- [NP-completeness of the Robinson–Foulds distance between mul-trees](np-completeness-of-the-robinson-foulds-distance-between-mul-trees.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Chaudhary, J. G. Burleigh and D. Fernández-Baca, "Inferring species trees from incongruent multi-copy gene trees using the Robinson-Foulds distance", *Algorithms for Molecular Biology* 8 (2013) 28, section 'Preliminaries' (definitions), section 'The MulRF Problem' (the remark after Problem 1), Theorem 3. <https://doi.org/10.1186/1748-7188-8-28> (PMC3874668)
