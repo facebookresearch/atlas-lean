@@ -45,6 +45,7 @@ public import MathlibExt.Analysis.Ramanujan.Part1Ch9Entry21Piseries2
 public import MathlibExt.Analysis.Ramanujan.Part1Ch9Entry32Lambertdivisor
 import MathlibExt.Analysis.Calculus.ArcsinDivSinIntegral
 import MathlibExt.Analysis.Ramanujan.SinSinc
+import MathlibExt.Analysis.SpecialFunctions.Trigonometric.TanBounds
 
 @[expose] public section
 
@@ -83,42 +84,6 @@ private lemma entry17_cos_ne_zero (x : ℝ) (hx : |x| ≤ Real.pi / 4) : Real.co
       have h2 : x ≤ Real.pi / 4 := le_of_abs_le hx
       linarith
   exact ne_of_gt (Real.cos_pos_of_mem_Ioo hxmem)
-
-private lemma entry17_tan_abs_le_one (x : ℝ) (hx : |x| ≤ Real.pi / 4) : |Real.tan x| ≤ 1 := by
-  have hmem : ∀ y : ℝ, |y| ≤ Real.pi / 4 → y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    intro y hy
-    have h1 := neg_le_of_abs_le hy
-    have h2 := le_of_abs_le hy
-    constructor <;> linarith [Real.pi_pos]
-  have hmono := Real.strictMonoOn_tan
-  have hxmem := hmem x hx
-  have h0mem : (0 : ℝ) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith [Real.pi_pos]
-  have h4mem : (Real.pi / 4) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith [Real.pi_pos]
-  have hn4mem : (-(Real.pi / 4)) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith [Real.pi_pos]
-  rcases le_total 0 x with hx0 | hx0
-  · have hx4 : x ≤ Real.pi / 4 := le_of_abs_le hx
-    have h1 : (0 : ℝ) ≤ Real.tan x := by
-      have h := hmono.monotoneOn h0mem hxmem hx0
-      rwa [Real.tan_zero] at h
-    have h2 : Real.tan x ≤ 1 := by
-      have h := hmono.monotoneOn hxmem h4mem hx4
-      rwa [Real.tan_pi_div_four] at h
-    rw [abs_of_nonneg h1]
-    exact h2
-  · have hx4 : -(Real.pi / 4) ≤ x := neg_le_of_abs_le hx
-    have h1 : (-1 : ℝ) ≤ Real.tan x := by
-      have h := hmono.monotoneOn hn4mem hxmem hx4
-      have htan4 : Real.tan (-(Real.pi / 4)) = -1 := by
-        rw [Real.tan_neg, Real.tan_pi_div_four]
-      rwa [htan4] at h
-    have h2 : Real.tan x ≤ (0 : ℝ) := by
-      have h := hmono.monotoneOn hxmem h0mem hx0
-      rwa [Real.tan_zero] at h
-    rw [abs_of_nonpos h2]
-    linarith
 
 private def entry17Ti2 (t : ℝ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ k * t ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)
@@ -348,7 +313,7 @@ private lemma entry17_L_continuousOn :
   have habs : |y| ≤ Real.pi / 4 := by
     rw [abs_of_nonneg hy.1]
     exact hy.2
-  have htan := entry17_tan_abs_le_one y habs
+  have htan := Real.abs_tan_le_one_of_abs_le_pi_div_four habs
   rw [Set.mem_Icc]
   exact abs_le.mp htan
 
