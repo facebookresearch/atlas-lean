@@ -31,14 +31,17 @@ noncomputable section
 
 universe uX uY uA uB uC
 
-/-- Let `Y` be topological spaces with compact `Y`. Let `B` be a possibly nonunital complex
-C*-algebra.
+/-- Let `Y` be a compact topological space. Let `B` be a topological semiring that is a complex
+module in which multiplication by each fixed complex scalar is continuous, with a continuous star
+operation that is an additive involution; a possibly nonunital complex C*-algebra is the special
+case used by the function-space flip.
 
 On a compact domain, ordinary continuous maps and continuous maps vanishing at infinity are
 canonically star-algebra equivalent. -/
 noncomputable def compactContinuousMapStarAlgEquiv
     (Y : Type uY) [TopologicalSpace Y] [CompactSpace Y]
-    (B : Type uB) [NonUnitalCStarAlgebra B] :
+    (B : Type uB) [NonUnitalNonAssocSemiring B] [TopologicalSpace B] [IsTopologicalSemiring B]
+    [Module ℂ B] [ContinuousConstSMul ℂ B] [StarAddMonoid B] [ContinuousStar B] :
     C(Y, B) ≃⋆ₐ[ℂ] C₀(Y, B) :=
   StarAlgEquiv.ofNonUnitalStarAlgHom
     { toFun := fun f => ContinuousMap.liftZeroAtInfty f
@@ -59,7 +62,8 @@ noncomputable def compactContinuousMapStarAlgEquiv
 @[simp]
 theorem compactContinuousMapStarAlgEquiv_apply
     (Y : Type uY) [TopologicalSpace Y] [CompactSpace Y]
-    (B : Type uB) [NonUnitalCStarAlgebra B]
+    (B : Type uB) [NonUnitalNonAssocSemiring B] [TopologicalSpace B] [IsTopologicalSemiring B]
+    [Module ℂ B] [ContinuousConstSMul ℂ B] [StarAddMonoid B] [ContinuousStar B]
     (f : C(Y, B)) (y : Y) :
     compactContinuousMapStarAlgEquiv Y B f y = f y :=
   rfl
@@ -67,7 +71,8 @@ theorem compactContinuousMapStarAlgEquiv_apply
 @[simp]
 theorem compactContinuousMapStarAlgEquiv_symm_apply
     (Y : Type uY) [TopologicalSpace Y] [CompactSpace Y]
-    (B : Type uB) [NonUnitalCStarAlgebra B]
+    (B : Type uB) [NonUnitalNonAssocSemiring B] [TopologicalSpace B] [IsTopologicalSemiring B]
+    [Module ℂ B] [ContinuousConstSMul ℂ B] [StarAddMonoid B] [ContinuousStar B]
     (f : C₀(Y, B)) (y : Y) :
     (compactContinuousMapStarAlgEquiv Y B).symm f y = f y :=
   rfl
@@ -154,14 +159,14 @@ theorem postcompStarAlgEquiv_trans
   ext x
   rfl
 
-/-- Let `X` be a locally compact T₁ space, let `Y` be a compact T₁ space, and let `B` be a possibly
-nonunital complex C*-algebra. Both iterated function spaces use their supremum norms.
+/-- Let `X` be a T₁ space, let `Y` be a compact T₁ space, and let `B` be a possibly nonunital
+complex C*-algebra. Both iterated function spaces use their supremum norms.
 
 Flip a vanishing-at-infinity variable and a compact continuous variable. The forward map sends
 `G` to `fun y x => G x y`. -/
 noncomputable def continuousMapFlipStarAlgEquiv
     {X : Type uX} {Y : Type uY} {B : Type uB}
-    [TopologicalSpace X] [T1Space X] [LocallyCompactSpace X]
+    [TopologicalSpace X] [T1Space X]
     [TopologicalSpace Y] [T1Space Y] [CompactSpace Y]
     [NonUnitalCStarAlgebra B] :
     C₀(X, C(Y, B)) ≃⋆ₐ[ℂ] C(Y, C₀(X, B)) :=
@@ -171,14 +176,14 @@ noncomputable def continuousMapFlipStarAlgEquiv
       (uncurryStarAlgEquiv (X := Y) (Y := X) (A := B)).symm |>.trans
       (compactContinuousMapStarAlgEquiv Y C₀(X, B)).symm
 
-/-- Let `X` be a locally compact T₁ space, let `Y` be a compact T₁ space, and let `B` be a possibly
-nonunital complex C*-algebra. Both iterated function spaces use their supremum norms.
+/-- Let `X` be a T₁ space, let `Y` be a compact T₁ space, and let `B` be a possibly nonunital
+complex C*-algebra. Both iterated function spaces use their supremum norms.
 
 Exact pointwise action of the function-space flip. -/
 @[simp]
 theorem continuousMapFlipStarAlgEquiv_apply
     {X : Type uX} {Y : Type uY} {B : Type uB}
-    [TopologicalSpace X] [T1Space X] [LocallyCompactSpace X]
+    [TopologicalSpace X] [T1Space X]
     [TopologicalSpace Y] [T1Space Y] [CompactSpace Y]
     [NonUnitalCStarAlgebra B]
     (G : C₀(X, C(Y, B))) (y : Y) (x : X) :
