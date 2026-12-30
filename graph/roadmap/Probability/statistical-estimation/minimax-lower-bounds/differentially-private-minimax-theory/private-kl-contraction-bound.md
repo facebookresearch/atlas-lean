@@ -20,13 +20,15 @@ where $M_j^n$ is the law of the private transcript $Z_{1:n}$ when $X_{1:n} \sim 
 
 ## Depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Law of the private transcript](private-transcript-law.md)
 - [Strong data-processing inequality for KL divergence](../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/kl-div-comp-le-dobrushin-coeff-mul.md)
 - [Pinsker's inequality](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)
 
 ## Proof depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Law of the private transcript](private-transcript-law.md)
 - [Strong data-processing inequality for KL divergence](../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/kl-div-comp-le-dobrushin-coeff-mul.md)
 
 ## Sources

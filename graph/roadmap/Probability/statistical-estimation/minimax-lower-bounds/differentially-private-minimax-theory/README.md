@@ -2,7 +2,12 @@
 
 Statistical minimax theory under local and central differential privacy: Duchi–Jordan–Wainwright KL and mutual-information contractions, locally private Le Cam, Assouad, and Fano bounds, central and local mean estimation, private linear and logistic regression trade-offs, and differentially private survival estimation.
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Non-interactive channels](non-interactive-channel.md)
+- [Law of the private transcript](private-transcript-law.md)
+- [Locally private minimax risk](locally-private-minimax-risk.md)
+- [Non-interactive locally private minimax risk](non-interactive-locally-private-minimax-risk.md)
+- [Central differentially private minimax risk](central-private-minimax-risk.md)
 - [Duchi–Jordan–Wainwright KL contraction bound under local differential privacy](private-kl-contraction-bound.md)
 - [Locally private mutual-information contraction for mixture families](private-chi-square-contraction-for-mixtures.md)
 - [Locally differentially private Le Cam two-point lower bound](private-le-cam-minimax-lower-bound.md)

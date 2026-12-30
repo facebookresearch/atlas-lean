@@ -34,7 +34,9 @@ For $\varepsilon \in (0, 1]$, this scales as $\Omega(\min(d, d^2 / (n \varepsilo
 - [Central differential privacy minimax risk for low-dimensional mean estimation](central-dp-score-attack-and-minimax-mean-bounds.md)
 - [Population least-squares characterization](../../../linear-models-multivariate/ordinary-least-squares/is-min-on-population-least-squares-iff.md)
 - [Private stochastic convex optimization has the non-private rate in the common regime](../../../../ComputerScience/cryptography/privacy-accounting-lower-bounds-and-private-learning/private-convex-optimization-and-noisy-sgd/dp-sco-optimal-rate.md)
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Locally private minimax risk](locally-private-minimax-risk.md)
+- [Central differentially private minimax risk](central-private-minimax-risk.md)
 - [Clipped split-sample noisy gradient descent for linear regression](split-sample-noisy-regression-update.md)
 
 ## Proof depends on

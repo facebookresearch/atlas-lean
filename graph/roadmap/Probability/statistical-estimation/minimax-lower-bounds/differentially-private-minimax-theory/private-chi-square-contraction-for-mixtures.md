@@ -20,7 +20,9 @@ Duchi, Jordan, and Wainwright (2018, Section 4.1) explicitly restrict the sharpe
 
 ## Depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Non-interactive channels](non-interactive-channel.md)
+- [Law of the private transcript](private-transcript-law.md)
 - [Duchi–Jordan–Wainwright KL contraction bound under local differential privacy](private-kl-contraction-bound.md)
 - [Chi-square divergence](../../../../InformationTheory/information-inequalities/renyi-chi-square-and-hockey-stick-divergences/chi-square-divergence.md)
 - [Tensorization of KL divergence and product Pinsker bounds](../../../../InformationTheory/information-inequalities/kl-tensorization-and-product-conditioning/kl-tensorization-for-products.md)
