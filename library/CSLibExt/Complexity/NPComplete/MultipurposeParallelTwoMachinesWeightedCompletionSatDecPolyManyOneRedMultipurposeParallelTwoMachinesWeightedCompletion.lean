@@ -12,12 +12,9 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesWeightedCompletionDefs
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import MathlibExt.Computability.TuringMachine.Iteration
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import MathlibExt.Data.List.SublistSum
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
@@ -39,12 +36,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesWe
 
 open MultiPurposeJobShopThreeJobs (Operation opLength eligible IsMPMJobShopSchedule)
 open Finset
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode length_normalizeNat_le)
-open FrameLoop StreamScan
-open Cslib.Complexity (isPolyTime_id isPolyTime_const)
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
+open BinaryNatGcd (add2 mul2)
 
 private def prefixLoad {J : Type*} [LinearOrder J] (p : J → ℕ) (s : Finset J) (j : J) : ℕ :=
   ∑ k ∈ s.filter (· < j), p k
@@ -132,23 +126,15 @@ private theorem serial_lower_bound {J : Type*} (p σ : J → ℕ) (s : Finset J)
 private theorem partition_iff_finset (xs : List ℕ) :
     Partition.PartitionFeasible xs ↔
       ∃ s : Finset (Fin xs.length), 2 * (∑ j ∈ s, xs.get j) = xs.sum := by
-  classical
+  have h := List.exists_sublist_map_sum_eq_iff _ (List.nodup_finRange xs.length) xs.get
+  simp only [List.map_get_finRange, List.mem_finRange, implies_true, true_and] at h
   constructor
   · rintro ⟨ys, hys, hy⟩
-    have hmap : ys.Sublist ((List.finRange xs.length).map xs.get) := by
-      simpa only [List.map_get_finRange] using hys
-    obtain ⟨js, hjs, rfl⟩ := List.sublist_map_iff.mp hmap
-    refine ⟨js.toFinset, ?_⟩
-    rw [List.sum_toFinset _ ((List.nodup_finRange _).sublist hjs)]
-    exact (Nat.mul_comm 2 _).trans hy
+    obtain ⟨s, hs⟩ := (h _).mp ⟨ys, hys, rfl⟩
+    exact ⟨s, by omega⟩
   · rintro ⟨s, hs⟩
-    let js := (List.finRange xs.length).filter (· ∈ s)
-    have hjs : js.Sublist (List.finRange xs.length) := List.filter_sublist
-    have hset : js.toFinset = s := by ext j; simp [js]
-    refine ⟨js.map xs.get, ?_, ?_⟩
-    · simpa only [List.map_get_finRange] using hjs.map xs.get
-    · rw [← List.sum_toFinset _ ((List.nodup_finRange _).sublist hjs), hset]
-      exact (Nat.mul_comm _ 2).trans hs
+    obtain ⟨ys, hys, hy⟩ := (h _).mpr ⟨s, rfl⟩
+    exact ⟨ys, hys, by omega⟩
 
 private def threshold (xs : List ℕ) : ℕ := xs.sum ^ 2 + 2 * (xs.map (· ^ 2)).sum
 
@@ -360,151 +346,21 @@ private theorem target_correct (xs : List ℕ) :
       unfold threshold
       omega
 
-open Computability (decodeNat encodeNat decode_encodeNat)
-open MetaMathlibExt.BinaryNatEncoding (length_encodeNat bitEncode_nat)
-
--- The nested frames reserve space for each output chunk as its input frame is consumed.
-private def mapState (pending out : List Bool) : List Bool :=
-  delimit (delimit (delimit pending)) ++ out
-
-private def unread (s : List Bool) : List Bool := firstFrame (firstFrame (firstFrame s))
-
-private def mapStep (chunk : List Bool → List Bool) (s : List Bool) : List Bool :=
-  if (unread s).isEmpty then s else
-    mapState (afterFrame (unread s)) (afterFrame s ++ chunk (firstFrame (unread s)))
-
-private theorem polyMapState {f g : List Bool → List Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime (fun x => mapState (f x) (g x)) :=
-  polyPack ((hf.comp polyDelimit).comp polyDelimit) hg
-
-private theorem polyMapNat {α : Type} [BitstringEncoding α] (f : ℕ → α)
-    (chunk : List Bool → List Bool) (hp : IsPolyTime chunk) (C : ℕ)
-    (hsize : ∀ b, (chunk b).length ≤ 16 * b.length + C)
-    (hchunk : ∀ a, chunk (encodeNat a) = delimit (bitEncode (f a))) :
-    ∃ g : List Bool → List Bool, IsPolyTime g ∧
-      ∀ xs : List ℕ, g (bitEncode xs) = bitEncode (xs.map f) := by
-  have hu : IsPolyTime unread := polyFirstFrame.comp (polyFirstFrame.comp polyFirstFrame)
-  have hs : IsPolyTime (mapStep chunk) :=
-    polyIte (hu.comp polyIsEmpty) isPolyTime_id
-      (polyMapState (hu.comp polyAfterFrame)
-        (polyAppend polyAfterFrame ((hu.comp polyFirstFrame).comp hp)))
-  have hstep : ∀ s, (bitEncode (mapStep chunk s)).length ≤ (bitEncode s).length + 3 * (C + 7) := by
-    intro s
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold mapStep
-    split
-    · omega
-    · have h₁ := length_frames s
-      have h₂ := length_frames (firstFrame s)
-      have h₃ := length_frames (firstFrame (firstFrame s))
-      have h₄ := length_frames (unread s)
-      have h₅ := hsize (firstFrame (unread s))
-      simp only [mapState, List.length_append, length_delimit]
-      unfold unread at *
-      omega
-  have hi := hs.iterate (3 * (C + 7)) hstep
-  refine ⟨_, ((polyMapState isPolyTime_id (isPolyTime_const [])).comp hi).comp polyAfterFrame, ?_⟩
-  have first (b : List Bool) : firstFrame (delimit b) = b := by
-    simpa only [List.append_nil] using firstFrame_delimit b []
-  have un (b o : List Bool) : unread (mapState b o) = b := by
-    simp only [unread, mapState, firstFrame_delimit, first]
-  have run (xs : List ℕ) (o : List Bool) (n : ℕ) (hn : (bitEncode xs).length ≤ n) :
-      afterFrame ((mapStep chunk)^[n] (mapState (bitEncode xs) o)) =
-        o ++ bitEncode (xs.map f) := by
-    induction xs generalizing o n with
-    | nil =>
-      have hfix : mapStep chunk (mapState (bitEncode ([] : List ℕ)) o) =
-          mapState (bitEncode ([] : List ℕ)) o := by
-        rw [mapStep, un]
-        rfl
-      rw [Function.iterate_fixed hfix]
-      change afterFrame (mapState [] o) = o ++ []
-      rw [mapState, afterFrame_delimit, List.append_nil]
-    | cons a xs ih =>
-      have hn' : (bitEncode xs).length < (bitEncode (a :: xs)).length := by
-        rw [bitEncode_cons, List.length_append, length_delimit]
-        omega
-      cases n with
-      | zero => omega
-      | succ n =>
-        have hnonempty : (delimit (encodeNat a) ++ bitEncode xs).isEmpty = false := by
-          cases encodeNat a <;> rfl
-        have hnext : mapStep chunk (mapState (bitEncode (a :: xs)) o) =
-            mapState (bitEncode xs) (o ++ delimit (bitEncode (f a))) := by
-          rw [mapStep, un, bitEncode_cons, bitEncode_nat]
-          simp only [hnonempty, Bool.false_eq_true, ↓reduceIte, afterFrame_delimit,
-            firstFrame_delimit, mapState, hchunk]
-        rw [Function.iterate_succ_apply, hnext, ih _ _ (by omega),
-          List.map_cons, bitEncode_cons, List.append_assoc]
-  intro xs
-  apply run
-  simp only [length_bitEncode_bits, mapState, List.length_append, length_delimit, id_eq,
-    List.length_nil]
-  omega
-
-private theorem arithmeticLengths (b : List Bool) :
-    (encodeNat (decodeNat b + decodeNat b)).length ≤ b.length + 2 ∧
-      (encodeNat (decodeNat b * decodeNat b)).length ≤ 2 * b.length + 2 := by
-  have hn := length_normalizeNat_le b
-  rw [normalizeNat_eq_encode_decode, length_encodeNat, Nat.size_le] at hn
-  simp only [length_encodeNat, Nat.size_le]
-  constructor
-  · change decodeNat b + decodeNat b < 2 ^ ((b.length + 1) + 1)
-    rw [pow_succ]
-    omega
-  · have h : 2 * b.length + 2 = (b.length + 1) + (b.length + 1) := by omega
-    rw [h, pow_add]
-    exact Nat.mul_self_lt_mul_self hn
-
-private theorem polyTarget :
-    ∃ f : List Bool → List Bool, IsPolyTime f ∧
-      ∀ xs : List ℕ, f (bitEncode xs) = bitEncode (target xs) := by
-  have pairCode {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (x : α) (y : β) :
-      bitEncode (x, y) = delimit (bitEncode x) ++ bitEncode y := rfl
-  let dbl (p : List Bool) := encodeNat (decodeNat p + decodeNat p)
-  let sq (p : List Bool) := encodeNat (decodeNat p * decodeNat p)
-  let job (p : List Bool) := delimit (delimit (delimit (dbl p) ++ bitEncode ([1, 2] : List ℕ)))
-  have hd : IsPolyTime dbl := polyEncodeAdd isPolyTime_id isPolyTime_id
-  have hj : IsPolyTime job :=
-    ((polyPack hd (isPolyTime_const _)).comp polyDelimit).comp polyDelimit
-  obtain ⟨jobs, hjobs, ejobs⟩ := polyMapNat toJob job hj 64 (fun b => by
-    have h := (arithmeticLengths b).1
-    simp only [job, List.length_append, length_delimit]
-    change (dbl b).length ≤ _ at h
-    have he : (bitEncode ([1, 2] : List ℕ)).length = 8 := rfl
-    rw [he]
-    omega) (fun a => by
-      simp only [job, dbl, decode_encodeNat, toJob, bitEncode_cons, pairCode, bitEncode_nat]
-      change _ = delimit (_ ++ [])
-      rw [List.append_nil])
-  obtain ⟨weights, hw, ew⟩ := polyMapNat (fun a => a + a) (delimit ∘ dbl)
-    (hd.comp polyDelimit) 5 (fun b => by
-      have h := (arithmeticLengths b).1
-      simp only [Function.comp_apply, length_delimit, dbl]
-      omega) (fun a => by simp [dbl, decode_encodeNat])
-  have hsq : IsPolyTime sq := polyEncodeMul isPolyTime_id isPolyTime_id
-  obtain ⟨squares, hsq', esq⟩ := polyMapNat (fun a => a ^ 2) (delimit ∘ sq)
-    (hsq.comp polyDelimit) 5 (fun b => by
-      have h := (arithmeticLengths b).2
-      simp only [Function.comp_apply, length_delimit, sq]
-      omega) (fun a => by simp [sq, decode_encodeNat, pow_two])
-  let sumField := firstFrame ∘ Partition.reduceToSubsetSum
-  have hsum : IsPolyTime sumField :=
-    Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
-  have esum (xs : List ℕ) : sumField (bitEncode xs) = encodeNat xs.sum := by
-    simp [sumField, Partition.reduceToSubsetSum, Cslib.Complexity.Karp.encodeSS]
-  have hA := hsum.comp hsq
-  have hB := hsq'.comp hsum
-  have hK := polyEncodeAdd hA (polyEncodeAdd hB hB)
-  refine ⟨_, polyPack (polyPack (isPolyTime_const (encodeNat 2)) (polyPack hjobs hK)) hw, ?_⟩
-  intro xs
-  change delimit (delimit (encodeNat 2) ++ (delimit (jobs (bitEncode xs)) ++
-    encodeNat (decodeNat (sq (sumField (bitEncode xs))) +
-      decodeNat (encodeNat (decodeNat (sumField (squares (bitEncode xs))) +
-                            decodeNat (sumField (squares (bitEncode xs)))))))) ++
-    weights (bitEncode xs) = _
-  rw [ejobs, ew, esq, esum, esum]
-  simp only [target, pairCode, threshold, two_mul, sq, decode_encodeNat, bitEncode_nat, pow_two]
+private theorem polyTarget : PolyRaw target := by
+  -- The map from PARTITION to SUBSET-SUM writes the sum of the entries in the first frame.
+  have sum : PolyRaw fun xs : List ℕ => xs.sum :=
+    ⟨_, Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp FrameLoop.polyFirstFrame,
+      fun xs => by simp [Partition.reduceToSubsetSum, Cslib.Complexity.Karp.encodeSS]⟩
+  have sq : PolyRaw fun n : ℕ => n ^ 2 := (mul2 .id .id).congr fun n => (Nat.pow_two n).symm
+  have dbl : PolyRaw fun p : List ℕ × ℕ => p.2 + p.2 := add2 .snd .snd
+  have jobs : PolyRaw fun xs : List ℕ => xs.map toJob :=
+    .listMap (f := fun _ => toJob) .id (dbl.pair (.const [1, 2])).singleton
+  have squares : PolyRaw fun xs : List ℕ => xs.map (· ^ 2) :=
+    .listMap (f := fun _ => (· ^ 2)) .id (.comp .snd sq)
+  have bound : PolyRaw threshold := add2 (sum.comp sq) (mul2 (.const 2) (squares.comp sum))
+  have weights : PolyRaw fun xs : List ℕ => xs.map fun x => x + x :=
+    .listMap (f := fun _ x => x + x) .id dbl
+  exact ((PolyRaw.const 2).pair (jobs.pair bound)).pair weights
 
 /-- **SAT reduces to `PMPM2||Σw_iC_i`.** The reduction is polynomial-time and preserves the
 decision on every bit string.
