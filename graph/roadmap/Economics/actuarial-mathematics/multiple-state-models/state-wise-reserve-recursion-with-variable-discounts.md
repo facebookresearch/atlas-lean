@@ -28,10 +28,9 @@ For $n=0$ only the terminal formula applies. When all factors equal $v=1/(1+i)$ 
 
 ## Proof depends on
 
-- [Sum over a finite Cartesian product](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-prod-type.md)
-- [Splitting a product at an interval endpoint](../../../Algebra/big-operators/splitting-a-product-at-an-interval-endpoint/statement.md), for the path weights
-- [Multiplying a finite sum by a constant](../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
-- `Fin.consEquiv` and `Equiv.sum_comp`
+- [First-step split of discounted path payments](first-step-split-of-discounted-path-payments.md), for the terminal value and the split of the loss on each path
+- [First-step decomposition of path sums of a time-inhomogeneous chain](../../../Probability/markov-chains/chapman-kolmogorov-equations/first-step-decomposition-of-path-sums.md), for the total weight $1$ and for the recursion, transitions of probability $0$ included
+- [Discounted path loss with a constant discount factor](path-loss-with-a-constant-discount-factor.md), for the agreement with the flat-rate reserve
 
 ## Related topics
 
@@ -39,7 +38,7 @@ For $n=0$ only the terminal formula applies. When all factors equal $v=1/(1+i)$ 
 
 ## Expansion
 
-Missing results: normalization of the path weights for each starting state and date, the terminal value, the reserve recursion including zero-probability transitions, and agreement with the flat-rate model.
+The normalization of the path weights, the recursion for sums over paths and the comparison with the flat-rate model have pages, listed above. It remains to look for a published form of the recursion with discount factors that depend on the state and the date, and to compare the conventions with it.
 
 ## Sources
 
