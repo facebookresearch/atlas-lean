@@ -84,10 +84,7 @@ private theorem gcd_S_dvd {x : ℕ} (hx : 1 ≤ x) (a b : ℕ) : Nat.gcd (S x a)
   have hX : 1 ≤ x ^ a := Nat.one_le_pow _ _ hx
   have hdX : Nat.gcd (S x a) (S (x ^ a) b) ∣ x ^ a - 1 :=
     (Nat.gcd_dvd_left _ _).trans ⟨x - 1, (geom_sum_mul_of_one_le hx a).symm⟩
-  have hmod := (S_modEq hX b).of_dvd hdX
-  have h0 : S (x ^ a) b ≡ 0 [MOD Nat.gcd (S x a) (S (x ^ a) b)] :=
-    Nat.modEq_zero_iff_dvd.mpr (Nat.gcd_dvd_right _ _)
-  exact Nat.modEq_zero_iff_dvd.mp (hmod.symm.trans h0)
+  exact (((S_modEq hX b).of_dvd hdX).dvd_iff dvd_rfl).mp (Nat.gcd_dvd_right _ _)
 
 private theorem odd_S {x m : ℕ} (hm : Odd m) : Odd (S x m) := by
   obtain ⟨k, rfl⟩ := hm
@@ -106,6 +103,12 @@ private theorem odd_S {x m : ℕ} (hm : Odd m) : Odd (S x m) := by
 private theorem one_add_le_S (x : ℕ) {n : ℕ} (hn : 2 ≤ n) : 1 + x ≤ S x n := by
   rw [← S_two]
   exact Finset.sum_le_sum_of_subset (Finset.range_mono hn)
+
+/-- If the geometric sum `S x n` equals `y ^ q`, then `(x - 1) y ^ q = x ^ n - 1` in `ℤ`. -/
+private theorem sub_one_mul_pow_eq {x y n q : ℕ} (h : S x n = y ^ q) :
+    ((x : ℤ) - 1) * (y : ℤ) ^ q = (x : ℤ) ^ n - 1 := by
+  rw [← mul_geom_sum, ← Nat.cast_pow, ← h, Nat.cast_sum]
+  simp only [Nat.cast_pow]
 
 /-! ### Splitting a power into coprime factors -/
 
@@ -174,6 +177,19 @@ private theorem not_nine_dvd_one_add_add_sq (X : ℕ) : ¬ 3 ^ 2 ∣ 1 + X + X ^
   generalize (X : ZMod 9) = Z at h'
   revert Z; decide
 
+/-- If `1 + X + X ^ 2 = 3 V`, then `X = 3 t + 1` with `3 t ^ 2 + 3 t + 1 = V`. -/
+private theorem eq_of_one_add_add_sq_eq_three_mul {X V : ℕ} (h : 1 + X + X ^ 2 = 3 * V) :
+    ∃ t, X = 3 * t + 1 ∧ 3 * t ^ 2 + 3 * t + 1 = V := by
+  have hmod : X % 3 = 1 := by
+    have h' : (1 + X + X ^ 2) % 3 = 0 := by rw [h]; exact Nat.mul_mod_right 3 V
+    by_contra hne
+    rcases (show X % 3 = 0 ∨ X % 3 = 2 by omega) with hX | hX <;>
+      simp [Nat.add_mod, Nat.pow_mod, hX] at h'
+  obtain ⟨t, rfl⟩ : ∃ t, X = 3 * t + 1 := ⟨X / 3, by omega⟩
+  refine ⟨t, rfl, ?_⟩
+  have : 3 * (3 * t ^ 2 + 3 * t + 1) = 3 * V := by rw [← h]; ring
+  omega
+
 /-- For odd `m`, the factors `S x m` and `1 + x ^ m` of `S x (2 m)` are coprime. -/
 private theorem coprime_S_one_add_pow {x m : ℕ} (hx : 1 ≤ x) (hm : Odd m) :
     Nat.Coprime (S x m) (1 + x ^ m) := by
@@ -187,45 +203,38 @@ private theorem coprime_S_one_add_pow {x m : ℕ} (hx : 1 ≤ x) (hm : Odd m) :
 
 /-! ### Small perfect powers -/
 
-private theorem eq_of_pow_eq_seven {y r : ℕ} (h : y ^ r = 7) : y = 7 ∧ r = 1 :=
-  (Nat.Prime.pow_eq_iff (p := 7) (by norm_num)).mp h
-
 /-- A perfect power `y ^ r = c` with `2 ≤ r` has `y ^ 2 ≤ c` and `r < c`. -/
 private theorem pow_bounds {y r c : ℕ} (h : y ^ r = c) (hr : 2 ≤ r) (hc : 2 ≤ c) :
     2 ≤ y ∧ y ^ 2 ≤ c ∧ r < c := by
-  have hy : 2 ≤ y := by
-    rcases Nat.lt_or_ge y 2 with hy | hy
-    · interval_cases y <;> simp [zero_pow (show r ≠ 0 by omega)] at h <;> omega
-    · exact hy
+  have hy : 2 ≤ y := (Nat.one_lt_pow_iff (by omega : r ≠ 0)).mp (by omega)
   refine ⟨hy, h ▸ Nat.pow_le_pow_right (by omega) hr, ?_⟩
   calc r < 2 ^ r := Nat.lt_two_pow_self
     _ ≤ y ^ r := Nat.pow_le_pow_left hy r
     _ = c := h
 
-private theorem eq_of_pow_eq_eighteen {y r : ℕ} (h : y ^ r = 18) : y = 18 ∧ r = 1 := by
+/-- If `y ^ r = c` with `c = 18` or `c = 20`, then `y = c` and `r = 1`. -/
+private theorem eq_of_pow_eq_eighteen_or_twenty {y r c : ℕ} (hc : c = 18 ∨ c = 20)
+    (h : y ^ r = c) : y = c ∧ r = 1 := by
   rcases Nat.lt_or_ge r 2 with hr | hr
-  · interval_cases r <;> simp_all
-  · obtain ⟨hy, hy2, hr'⟩ := pow_bounds h hr (by norm_num)
-    have : y ≤ 4 := by nlinarith
-    interval_cases y <;> interval_cases r <;> simp_all
-
-private theorem eq_of_pow_eq_twenty {y r : ℕ} (h : y ^ r = 20) : y = 20 ∧ r = 1 := by
-  rcases Nat.lt_or_ge r 2 with hr | hr
-  · interval_cases r <;> simp_all
-  · obtain ⟨hy, hy2, hr'⟩ := pow_bounds h hr (by norm_num)
-    have : y ≤ 4 := by nlinarith
-    interval_cases y <;> interval_cases r <;> simp_all
+  · interval_cases r <;> simp at h <;> omega
+  · obtain ⟨hy, hy2, hr'⟩ := pow_bounds h hr (by omega)
+    have : y ≤ 4 := by rcases hc with rfl | rfl <;> nlinarith
+    rcases hc with rfl | rfl <;> interval_cases y <;> interval_cases r <;> simp_all
 
 /-! ### Quartic equations -/
 
+/-- If two coprime integers multiply to a square and the first is nonnegative, then the first is
+a square. -/
+private theorem eq_sq_of_isCoprime_of_mul_eq_sq {m n v : ℤ} (hc : IsCoprime m n)
+    (h : m * n = v ^ 2) (hm : 0 ≤ m) : ∃ a, m = a ^ 2 := by
+  obtain ⟨a, ha | ha⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc) h
+  · exact ⟨a, ha⟩
+  · exact ⟨0, by linarith [sq_nonneg a]⟩
+
 /-- `a ^ 4 - 2 b ^ 2 = 1` forces `b = 0`. -/
 private theorem quartic_sub_two_sq {a b : ℤ} (h : a ^ 4 - 2 * b ^ 2 = 1) : b = 0 := by
-  obtain ⟨t, rfl⟩ : Odd a := by
-    rcases Int.even_or_odd a with ⟨k, rfl⟩ | ho
-    · exfalso
-      have : (2 : ℤ) ∣ 1 := ⟨8 * k ^ 4 - b ^ 2, by linear_combination -h⟩
-      norm_num at this
-    · exact ho
+  obtain ⟨t, rfl⟩ : Odd a :=
+    (Int.odd_pow' four_ne_zero).mp ⟨b ^ 2, by linear_combination h⟩
   have hb : b ^ 2 = 4 * (t * (t + 1) * (2 * t ^ 2 + 2 * t + 1)) :=
     mul_left_cancel₀ (two_ne_zero (α := ℤ)) (by linear_combination -h)
   obtain ⟨c, rfl⟩ : Even b := by
@@ -236,13 +245,12 @@ private theorem quartic_sub_two_sq {a b : ℤ} (h : a ^ 4 - 2 * b ^ 2 = 1) : b =
     linarith
   have hcop : IsCoprime (t * (t + 1)) (2 * t ^ 2 + 2 * t + 1) := ⟨-2, 1, by ring⟩
   have htt : t * (t + 1) = 0 := by
-    obtain ⟨d, hd | hd⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hcop) hc
-    · have hmul : (2 * t + 1 - 2 * d) * (2 * t + 1 + 2 * d) = 1 := by linear_combination 4 * hd
-      have hd0 : d = 0 := by
-        rcases Int.eq_one_or_neg_one_of_mul_eq_one' hmul with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
-      rw [hd, hd0]; ring
-    · have h0 : 0 ≤ t * (t + 1) := by rcases le_or_gt 0 t with ht | ht <;> nlinarith
-      nlinarith [sq_nonneg d]
+    obtain ⟨d, hd⟩ := eq_sq_of_isCoprime_of_mul_eq_sq hcop hc
+      (by rcases le_or_gt 0 t with ht | ht <;> nlinarith)
+    have hmul : (2 * t + 1 - 2 * d) * (2 * t + 1 + 2 * d) = 1 := by linear_combination 4 * hd
+    have hd0 : d = 0 := by
+      rcases Int.eq_one_or_neg_one_of_mul_eq_one' hmul with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+    rw [hd, hd0]; ring
   have hc0 : c ^ 2 = 0 := by rw [← hc, htt]; ring
   have : c = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp hc0
   omega
@@ -274,12 +282,7 @@ private theorem quartic_add_one {a b : ℤ} (h : a ^ 4 + 1 = 2 * b ^ 2) : a ^ 2 
 
 /-- `Z ^ 2 = 8 a ^ 4 + 1` in natural numbers forces `a ≤ 1`. -/
 private theorem eight_quartic {Z a : ℕ} (h : Z ^ 2 = 8 * a ^ 4 + 1) : a = 0 ∨ a = 1 := by
-  obtain ⟨w, rfl⟩ : Odd Z := by
-    rcases Nat.even_or_odd Z with ⟨k, rfl⟩ | ho
-    · exfalso
-      have : (k + k) ^ 2 = 2 * (2 * k ^ 2) := by ring
-      omega
-    · exact ho
+  obtain ⟨w, rfl⟩ : Odd Z := (Nat.odd_pow_iff two_ne_zero).mp ⟨4 * a ^ 4, by rw [h]; ring⟩
   have hw : w * (w + 1) = 2 * a ^ 4 := by
     have : 4 * (w * (w + 1)) = 4 * (2 * a ^ 4) := by
       have : (2 * w + 1) ^ 2 = 4 * (w * (w + 1)) + 1 := by ring
@@ -369,14 +372,8 @@ private theorem pell_pair_even {v s : ℤ} (hv : 1 ≤ v) (hs0 : 0 < s)
       have : 2 * (m₁ * n) = 2 * v ^ 2 := by linear_combination -hmn2
       exact mul_left_cancel₀ two_ne_zero this
     have hc₁ : IsCoprime m₁ n := hmn'.of_mul_left_right
-    obtain ⟨a, ha | ha⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc₁) hV'
-    swap
-    · linarith [sq_nonneg a]
-    obtain ⟨b, hb | hb⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc₁.symm)
-      (by rw [mul_comm]; exact hV')
-    swap
-    · linarith [sq_nonneg b]
-    subst ha hb
+    obtain ⟨a, rfl⟩ := eq_sq_of_isCoprime_of_mul_eq_sq hc₁ hV' (by omega)
+    obtain ⟨b, rfl⟩ := eq_sq_of_isCoprime_of_mul_eq_sq hc₁.symm (by rwa [mul_comm]) hn_pos.le
     have hZ : (b ^ 2 + 2 * a ^ 2) ^ 2 = 8 * a ^ 4 + 1 := by linear_combination hm1 + 4 * hV'
     rcases eight_quartic_int (by positivity) hZ with ha0 | ha1
     · rw [ha0] at hm_pos; linarith
@@ -392,14 +389,8 @@ private theorem pell_pair_even {v s : ℤ} (hv : 1 ≤ v) (hs0 : 0 < s)
       have : 2 * (m * n₁) = 2 * v ^ 2 := by linear_combination -hmn2
       exact mul_left_cancel₀ two_ne_zero this
     have hc₁ : IsCoprime m n₁ := hmn'.of_mul_right_right
-    obtain ⟨b, hb | hb⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc₁) hV'
-    swap
-    · linarith [sq_nonneg b]
-    obtain ⟨a, ha | ha⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc₁.symm)
-      (by rw [mul_comm]; exact hV')
-    swap
-    · linarith [sq_nonneg a]
-    subst ha hb
+    obtain ⟨b, rfl⟩ := eq_sq_of_isCoprime_of_mul_eq_sq hc₁ hV' hm_pos.le
+    obtain ⟨a, rfl⟩ := eq_sq_of_isCoprime_of_mul_eq_sq hc₁.symm (by rwa [mul_comm]) (by omega)
     exact (not_sq_add_one_eq_eight_mul (c := b ^ 2 - 2 * a ^ 2) (a := a)
       (by linear_combination -hm1 - 4 * hV')).elim
 
@@ -431,11 +422,7 @@ private theorem pell_pair_odd {U s : ℤ} (hs0 : 0 < s) (hodd : U % 2 = 1)
 private theorem pell_pair {X u s : ℕ} (hu : X + 1 = 2 * u ^ 2) (hs : X ^ 2 + 1 = 2 * s ^ 2) :
     X = 1 ∨ X = 7 := by
   have hs0 : (0 : ℤ) < s := by
-    have : 0 < s := by
-      rcases Nat.eq_zero_or_pos s with rfl | h
-      · simp at hs
-      · exact h
-    exact_mod_cast this
+    exact_mod_cast Nat.pos_of_ne_zero (by rintro rfl; simp at hs)
   have hU : (u : ℤ) ^ 2 * (u : ℤ) ^ 2 + ((u : ℤ) ^ 2 - 1) * ((u : ℤ) ^ 2 - 1) = (s : ℤ) * s := by
     have hu' : (X : ℤ) + 1 = 2 * (u : ℤ) ^ 2 := by exact_mod_cast hu
     have hs' : (X : ℤ) ^ 2 + 1 = 2 * (s : ℤ) ^ 2 := by exact_mod_cast hs
@@ -732,10 +719,7 @@ private theorem coord_five_mod_six {t : ℤ} (ht : t ≠ 0) (ht1 : t ≠ 1) (k :
     exact mul_ne_zero (mul_ne_zero two_ne_zero ht) hr0 (by rw [← eq, h]; ring)
 
 private theorem prime_mod_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : p % 6 = 1 ∨ p % 6 = 5 := by
-  have h2 : p % 2 = 1 := by
-    by_contra h
-    have := hp.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero (by omega))
-    omega
+  have h2 : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
   have h3 : p % 3 ≠ 0 := by
     intro h0
     rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h | h <;> omega
@@ -749,8 +733,7 @@ private theorem extract_pow {a b : ℤ} {W p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
   have hp6 : p * p % 6 = 1 := by
     rcases prime_mod_six hp hp5 with h | h <;> simp [Nat.mul_mod, h]
   have hε : ((ε : E) ^ p) ^ p = ε := by
-    rw [← pow_mul, ← Nat.mod_add_div (p * p) 6, pow_add, hp6, pow_one, pow_mul, unit_pow_six,
-      one_pow, mul_one]
+    rw [← pow_mul, pow_eq_pow_mod _ (unit_pow_six ε), hp6, pow_one]
   obtain ⟨c, d, hβ⟩ := exists_pair (z * (ε : E) ^ p)
   have hβp : pair c d ^ p = pair a b := by rw [← hβ, mul_pow, hε, hz]
   refine ⟨c, d, hβp, ?_⟩
@@ -866,15 +849,9 @@ private theorem no_prime_pow {X W p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   · have ht1 : t ≠ 1 := by
       rintro rfl
       have hw : W = 3 := by norm_num at htW; omega
-      rw [hw] at h
-      have hmod := (ZMod.natCast_eq_zero_iff (1 + X + X ^ 2) 3).mpr
-        (h ▸ dvd_pow_self _ hp.ne_zero)
-      push_cast at hmod
-      have hX' : (X : ZMod 3) ≠ 1 := by
-        intro h1
-        exact h3 (by simpa using (ZMod.natCast_eq_natCast_iff' X 1 3).mp (by simp [h1]))
-      generalize (X : ZMod 3) = x at hmod hX'
-      revert x; decide
+      obtain ⟨t, hX', -⟩ := eq_of_one_add_add_sq_eq_three_mul (V := 3 ^ (p - 1))
+        (by rw [h, hw, mul_pow_sub_one hp.ne_zero])
+      omega
     obtain ⟨k, rfl⟩ : ∃ k, p = 6 * k + 5 := ⟨p / 6, by omega⟩
     exact coord_five_mod_six ht0 ht1 k ht
 
@@ -907,11 +884,7 @@ private theorem three_sq_add_three_add_one_ne_pow {t W p : ℕ} (hp : p.Prime) (
   -- the trace of `pair c d ^ p` is `1`
   have hV : lucasV (2 * c - d) m p = 1 := by
     rw [hmdef, ← (trace_coord c d p).1, hA, hB]; ring
-  have hp2 : p % 2 = 1 := by
-    by_contra h
-    have := hp.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero (by omega))
-    omega
-  obtain ⟨j, hj⟩ : ∃ j, p = 2 * j + 1 := ⟨p / 2, by omega⟩
+  obtain ⟨j, hj⟩ := hp.odd_of_ne_two (by omega)
   have hS1 : 2 * c - d = 1 ∨ 2 * c - d = -1 := by
     have hdvd : (2 * c - d) ∣ 1 := hV ▸ hj ▸ lucasV_dvd (2 * c - d) m j
     exact Int.isUnit_iff.mp (isUnit_of_dvd_one hdvd)
@@ -930,21 +903,9 @@ private theorem three_sq_add_three_add_one_ne_pow {t W p : ℕ} (hp : p.Prime) (
   push_cast [show 3 ≤ p by omega] at hR
   -- `W` is odd and at least two
   have hWodd : Odd W := by
-    rcases Nat.even_or_odd W with he | ho
-    · exfalso
-      have h1 : Even (W ^ p) := (Nat.even_pow.mpr ⟨he, hp.ne_zero⟩)
-      rw [← hW] at h1
-      have h2 : Even (3 * t ^ 2 + 3 * t) := by
-        rw [show 3 * t ^ 2 + 3 * t = 3 * (t * (t + 1)) by ring]
-        exact (Nat.even_mul_succ_self t).mul_left 3
-      exact (Nat.not_even_iff_odd.mpr (h2.add_one)) h1
-    · exact ho
-  have hW2 : 2 ≤ W := by
-    rcases Nat.lt_or_ge W 2 with h | h
-    · interval_cases W
-      · rw [zero_pow hp.ne_zero] at hW; omega
-      · rw [one_pow] at hW; nlinarith
-    · exact h
+    rw [← Nat.odd_pow_iff hp.ne_zero, ← hW, show 3 * t ^ 2 + 3 * t = 3 * (t * (t + 1)) by ring]
+    exact ((Nat.even_mul_succ_self t).mul_left 3).add_one
+  have hW2 : 2 ≤ W := (Nat.one_lt_pow_iff hp.ne_zero).mp (by omega)
   have hmcop : IsCoprime m 2 := by
     obtain ⟨k, hk⟩ := hWodd
     exact ⟨1, -k, by rw [hmW', hk]; push_cast; ring⟩
@@ -986,12 +947,7 @@ private theorem sq_add_one_ne_pow {X W p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     1 + X ^ 2 ≠ W ^ p := by
   intro h
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hW : 2 ≤ W := by
-    rcases Nat.lt_or_ge W 2 with hW | hW
-    · interval_cases W
-      · rw [zero_pow hp.ne_zero] at h; omega
-      · rw [one_pow] at h; nlinarith
-    · exact hW
+  have hW : 2 ≤ W := (Nat.one_lt_pow_iff hp.ne_zero).mp (by rw [← h]; nlinarith)
   rcases Nat.even_or_odd W with ⟨c, rfl⟩ | hWo
   · -- an even `W` makes `1 + X ^ 2` divisible by `8`
     have h8 : 8 ∣ 1 + X ^ 2 := by
@@ -1068,17 +1024,23 @@ private theorem divides_diff (g : GaussianInt) (k : ℕ) :
     exact ⟨dvd_sub (ih.1.mul_right _) (dvd_mul_of_dvd_right ((dvd_mul_left _ _).mul_right _) _),
       dvd_sub (ih.2.mul_right _) (dvd_mul_of_dvd_right (dvd_mul_left _ _) _)⟩
 
+/-- Let `p` be odd and let `diff (g ^ p)` be a unit. Then either `p = 4 k + 1` for some `k` and
+`g.re - g.im` is a unit, or `p = 4 k + 3` for some `k` and `g.re + g.im` is a unit. -/
+private theorem isUnit_sub_or_add {p : ℕ} (hp : Odd p) {g : GaussianInt}
+    (h : IsUnit (diff (g ^ p))) : (∃ k, p = 4 * k + 1 ∧ IsUnit (g.re - g.im)) ∨
+      ∃ k, p = 4 * k + 3 ∧ IsUnit (g.re + g.im) := by
+  obtain ⟨k, rfl | rfl⟩ : ∃ k, p = 4 * k + 1 ∨ p = 4 * k + 3 := by
+    obtain ⟨m, rfl⟩ := hp; exact ⟨(2 * m + 1) / 4, by omega⟩
+  · exact Or.inl ⟨k, rfl, isUnit_of_dvd_unit (divides_diff g k).1 h⟩
+  · exact Or.inr ⟨k, rfl, isUnit_of_dvd_unit (divides_diff g k).2 h⟩
+
 private theorem normalise {p : ℕ} (hp : Odd p) (g : GaussianInt) (h : IsUnit (diff (g ^ p))) :
     ∃ a t : ℤ, g.norm = a ^ 2 + (2 * t) ^ 2 ∧
       IsUnit (diff ((⟨a, 2 * t⟩ : GaussianInt) ^ p)) := by
-  have hd : IsUnit (g.re - g.im) ∨ IsUnit (g.re + g.im) := by
-    obtain ⟨k, hk⟩ : ∃ k, p = 4 * k + 1 ∨ p = 4 * k + 3 := by
-      obtain ⟨m, rfl⟩ := hp; exact ⟨(2 * m + 1) / 4, by omega⟩
-    rcases hk with rfl | rfl
-    · exact Or.inl (isUnit_of_dvd_unit (divides_diff g k).1 h)
-    · exact Or.inr (isUnit_of_dvd_unit (divides_diff g k).2 h)
-  rw [Int.isUnit_iff, Int.isUnit_iff] at hd
-  have he : Even g.im ∨ Even g.re := by rw [Int.even_iff, Int.even_iff]; omega
+  have he : Even g.im ∨ Even g.re := by
+    rw [Int.even_iff, Int.even_iff]
+    rcases isUnit_sub_or_add hp h with ⟨_, _, hd⟩ | ⟨_, _, hd⟩ <;>
+      rw [Int.isUnit_iff] at hd <;> omega
   rcases he with ⟨t, ht⟩ | ⟨t, ht⟩
   · refine ⟨g.re, t, ?_, ?_⟩
     · change g.re * g.re - -1 * g.im * g.im = _; rw [ht]; ring
@@ -1105,26 +1067,20 @@ private theorem norm_eq_one {p : ℕ} (hp : Odd p) (hp3 : 3 ≤ p) (g : Gaussian
     rw [show (⟨-a, 2 * -t⟩ : GaussianInt) = -(⟨a, 2 * t⟩ : GaussianInt) by
       ext <;> simp, hp.neg_pow, map_neg]
     exact hpow.neg
-  obtain ⟨k, hk⟩ : ∃ k, p = 4 * k + 1 ∨ p = 4 * k + 3 := by
-    obtain ⟨m, rfl⟩ := hp; exact ⟨(2 * m + 1) / 4, by omega⟩
-  have hunit : IsUnit (a - 2 * t) ∨ IsUnit (a + 2 * t) := by
-    rcases hk with rfl | rfl
-    · exact Or.inl (isUnit_of_dvd_unit (divides_diff ⟨a, 2 * t⟩ k).1 hpow)
-    · exact Or.inr (isUnit_of_dvd_unit (divides_diff ⟨a, 2 * t⟩ k).2 hpow)
+  have hunit := isUnit_sub_or_add hp hpow
   by_cases ht : t = 0
-  · simp only [ht, mul_zero, sub_zero, add_zero, or_self, Int.isUnit_iff] at hunit
-    rcases hunit with rfl | rfl <;> norm_num [hn, ht]
+  · rcases hunit with ⟨_, _, hu⟩ | ⟨_, _, hu⟩ <;>
+      simp only [ht, mul_zero, sub_zero, add_zero, Int.isUnit_iff] at hu <;>
+      rcases hu with rfl | rfl <;> norm_num [hn, ht]
   exfalso
-  rcases hk with rfl | rfl
-  · have hu := isUnit_of_dvd_unit (divides_diff ⟨a, 2 * t⟩ k).1 hpow
-    change IsUnit (a - 2 * t) at hu
+  rcases hunit with ⟨k, rfl, hu⟩ | ⟨k, rfl, hu⟩
+  · change IsUnit (a - 2 * t) at hu
     rcases Int.isUnit_iff.mp hu with h1 | h1
     · rw [show a = 1 + 2 * t by omega] at hpow
       exact one_mod_four ht (by omega) hpow
     · rw [show -a = 1 + 2 * -t by omega] at hneg
       exact one_mod_four (neg_ne_zero.mpr ht) (by omega) hneg
-  · have hu := isUnit_of_dvd_unit (divides_diff ⟨a, 2 * t⟩ k).2 hpow
-    change IsUnit (a + 2 * t) at hu
+  · change IsUnit (a + 2 * t) at hu
     rcases Int.isUnit_iff.mp hu with h1 | h1
     · rw [show a = 1 - 2 * t by omega] at hpow
       exact three_mod_four ht k hpow
@@ -1157,8 +1113,7 @@ private theorem eq_one {X W p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [Nat.mul_mod]
     rcases (show (2 * a + 1) % 4 = 1 ∨ (2 * a + 1) % 4 = 3 by omega) with ha | ha <;> rw [ha]
   have hpow : ((e : GaussianInt) ^ p) ^ p = e := by
-    rw [← pow_mul, ← Nat.mod_add_div (p * p) 4, pow_add, hpp, pow_mul, he4, one_pow,
-      mul_one, pow_one]
+    rw [← pow_mul, pow_eq_pow_mod _ he4, hpp, pow_one]
   have hroot : (g * (e : GaussianInt) ^ p) ^ p = u := by rw [mul_pow, hpow, he]
   have h1 := norm_eq_one ho (by have := hp.two_le; omega) (g * (e : GaussianInt) ^ p)
     (by rw [hroot]; simp [diff_def, u])
@@ -1169,23 +1124,6 @@ private theorem eq_one {X W p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   nlinarith
 
 end Gaussian
-
-/-- If `1 + X + X ^ 2 = 3 V`, then `X = 3 t + 1` with `3 t ^ 2 + 3 t + 1 = V`. -/
-private theorem eq_of_one_add_add_sq_eq_three_mul {X V : ℕ} (h : 1 + X + X ^ 2 = 3 * V) :
-    ∃ t, X = 3 * t + 1 ∧ 3 * t ^ 2 + 3 * t + 1 = V := by
-  have h3 : (X : ZMod 3) = 1 := by
-    have h' := congrArg (fun z : ℕ => (z : ZMod 3)) h
-    push_cast at h'
-    rw [show (3 : ZMod 3) = 0 from rfl, zero_mul] at h'
-    generalize (X : ZMod 3) = Z at h' ⊢
-    revert Z; decide
-  have hmod : X % 3 = 1 := by
-    have := (ZMod.natCast_eq_natCast_iff' X 1 3).mp (by rw [h3]; simp)
-    simpa using this
-  obtain ⟨t, rfl⟩ : ∃ t, X = 3 * t + 1 := ⟨X / 3, by omega⟩
-  refine ⟨t, rfl, ?_⟩
-  have : 3 * (3 * t ^ 2 + 3 * t + 1) = 3 * V := by rw [← h]; ring
-  omega
 
 /-! ### The cyclic cubic form -/
 
@@ -2343,32 +2281,19 @@ private theorem divides (x : ℤ) (j k : ℕ) : P x j ∣ P x (j + (2 * j + 1) *
   rw [pow_add, pow_mul, Zsqrtd.re_mul, Zsqrtd.im_mul, ha]
   unfold Q; ring
 
-private theorem first_order (x : ℤ) (j : ℕ) :
-    ∃ r : ℤ, 3 * (-1) ^ j * P x j = (2 * j + 1) * (3 - 2 * j * (j + 1) * x) + x ^ 2 * r := by
+/-- Modulo `x ^ 2`, `(-1) ^ j * P x j` is `2 j + 1 - c x`, where `3 c = 2 j (j + 1) (2 j + 1)`. -/
+private theorem expansion (x : ℤ) (j : ℕ) : ∃ c r : ℤ, 3 * c = 2 * j * (j + 1) * (2 * j + 1) ∧
+    (-1) ^ j * P x j = 2 * j + 1 - c * x + x ^ 2 * r := by
   induction j using Nat.twoStepInduction with
-  | zero => exact ⟨0, by simp [P]⟩
-  | one => exact ⟨0, by simp [P, w]; ring⟩
+  | zero => exact ⟨0, 0, by simp, by simp [P]⟩
+  | one => exact ⟨4, 0, by norm_num, by simp [P, w]; ring⟩
   | more j h0 h1 =>
-    obtain ⟨r, hr⟩ := h0
-    obtain ⟨s, hs⟩ := h1
-    refine ⟨(2 - 4 * x) * s - r + 8 * (2 * (j + 1) + 1) * (j + 1) * (j + 2), ?_⟩
-    push_cast at hs ⊢
-    rw [recP, pow_succ, pow_succ]
-    rw [pow_succ] at hs
-    linear_combination (2 - 4 * x) * hs - hr
-
-
-private theorem constant_term (x : ℤ) (j : ℕ) : x ∣ (-1) ^ j * P x j - (2 * j + 1) := by
-  induction j using Nat.twoStepInduction with
-  | zero => simp [P]
-  | one => exact ⟨-4, by simp [P, w]; ring⟩
-  | more j h0 h1 =>
-    obtain ⟨r, hr⟩ := h0
-    obtain ⟨s, hs⟩ := h1
-    refine ⟨(2 - 4 * x) * s - r - 4 * (2 * (j + 1) + 1), ?_⟩
-    push_cast at hs ⊢
-    rw [recP, pow_succ, pow_succ]
-    rw [pow_succ] at hs
+    obtain ⟨c, r, hc, hr⟩ := h0
+    obtain ⟨d, s, hd, hs⟩ := h1
+    push_cast at hd hs ⊢
+    refine ⟨2 * d + 4 * (2 * j + 3) - c, 4 * d + (2 - 4 * x) * s - r,
+      by linear_combination 2 * hd - hc, ?_⟩
+    rw [recP]
     linear_combination (2 - 4 * x) * hs - hr
 
 private theorem big_divisor {x d : ℤ} {p k : ℕ} (hp : p.Prime) (hd : (p : ℤ) < d)
@@ -2405,22 +2330,22 @@ private theorem prime_three {x : ℤ} {j k p : ℕ} (hx : 2 ≤ x) (he : P x j =
   obtain ⟨i, rfl⟩ := hp.odd_of_ne_two hp2
   have hix : P x i ∣ x ^ k := he ▸ divides_index x hpj
   have hpi : ((2 * i + 1 : ℕ) : ℤ) < P x i := by have := (pos x hx i).1; have := hp.two_le; omega
+  obtain ⟨c, r, hc, hr⟩ := expansion x i
   obtain ⟨hpx, hpd⟩ := big_divisor hp hpi hix (by
     intro q hq hqx
-    push_cast
-    have hd := hqx.trans (constant_term x i)
-    exact (dvd_sub_right (dvd_mul_of_dvd_right hq _)).mp hd)
-  obtain ⟨r, hr⟩ := first_order x i
+    rw [show ((2 * i + 1 : ℕ) : ℤ) = (-1) ^ i * P x i + x * (c - x * r) by
+      push_cast; linear_combination -hr]
+    exact dvd_add (hq.mul_left _) (hqx.mul_right _))
   generalize hn : 2 * i + 1 = p at hp hpx hpd ⊢
-  rw [show (2 * (i : ℤ) + 1) = (p : ℤ) by omega] at hr
+  rw [show (2 * (i : ℤ) + 1) = (p : ℤ) by omega] at hc hr
   obtain ⟨d, hd⟩ := hpd
   obtain ⟨w, hw⟩ := hpx
   rw [hd, hw] at hr
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hp3 : (p : ℤ) ∣ 3 := by
-    refine ⟨3 * (-1) ^ i * d + 2 * i * (i + 1) * w - w ^ 2 * r, ?_⟩
+    refine ⟨3 * (-1) ^ i * d + 2 * i * (i + 1) * w - 3 * w ^ 2 * r, ?_⟩
     apply mul_left_cancel₀ hp0
-    linear_combination -hr
+    linear_combination -3 * hr + p * w * hc
   exact ((Nat.dvd_prime Nat.prime_three).mp (by exact_mod_cast hp3 : p ∣ 3)).resolve_left hp.ne_one
 
 private theorem no_nine {x : ℤ} {j k : ℕ} (hx : 2 ≤ x) (he : P x j = x ^ k)
@@ -2466,10 +2391,8 @@ end OddPell
 private theorem sq_ne_of_odd_of_seven_le {x y n : ℕ} (hx : 2 ≤ x) (hn : 7 ≤ n) (hodd : Odd n)
     (h : S x n = y ^ 2) : False := by
   obtain ⟨k, rfl⟩ := hodd
-  have h' : ((S x (2 * k + 1) : ℕ) : ℤ) = ((y ^ 2 : ℕ) : ℤ) := by rw [h]
-  push_cast [S] at h'
   have he : (x : ℤ) * ((x : ℤ) ^ k) ^ 2 - (x - 1 : ℤ) * (y : ℤ) ^ 2 = 1 := by
-    rw [← h', mul_comm ((x : ℤ) - 1), geom_sum_mul]; ring
+    linear_combination -(sub_one_mul_pow_eq h)
   have hx' : (2 : ℤ) ≤ x := by exact_mod_cast hx
   have hu : (1 : ℤ) ≤ (x : ℤ) ^ k := one_le_pow₀ (by omega)
   have hy : (1 : ℤ) ≤ y := by
@@ -2614,9 +2537,10 @@ private theorem three_dvd_solutions {x y n q : ℕ} (hx : 2 ≤ x) (hn : 0 < n) 
       obtain ⟨u, v, hf, huv⟩ := Eisenstein.thue_reduce hmod hW
       have := Thue.cyclic hf
       have hX : x ^ k = 18 := by omega
-      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_eighteen hX
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_eighteen_or_twenty (.inl rfl) hX
       have h7 : (y ^ r) ^ 3 = 7 ^ 3 := by rw [← h]; norm_num [S]
-      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_seven (Nat.pow_left_injective (by norm_num) h7)
+      obtain ⟨rfl, rfl⟩ := (Nat.Prime.pow_eq_iff (p := 7) (by norm_num)).mp
+        (Nat.pow_left_injective (by norm_num) h7)
       exact ⟨rfl, rfl, rfl, rfl⟩
     · exact absurd hW (Eisenstein.no_prime_pow hp (five_le_of_prime hp hp2 hp3) (by omega) hmod)
   · have := sq_add_self_add_one_eq_three_mul_pow hp hp2 hW
@@ -2633,7 +2557,8 @@ private theorem four_dvd_solutions {x y n q : ℕ} (hx : 2 ≤ x) (hn : 0 < n) (
   · subst hp2
     obtain ⟨rfl, rfl⟩ := sq_four_dvd hx hn h4 h
     have h20 : (y ^ r) ^ 2 = 20 ^ 2 := by rw [← h]; norm_num [S, Finset.sum_range_succ]
-    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_twenty (Nat.pow_left_injective two_ne_zero h20)
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_eighteen_or_twenty (.inr rfl)
+      (Nat.pow_left_injective two_ne_zero h20)
     exact ⟨rfl, rfl, rfl, rfl⟩
   exfalso
   obtain ⟨k, rfl⟩ := h4
@@ -2849,10 +2774,7 @@ private theorem cube_one_mod_six {x y n : ℕ} (hx : 2 ≤ x) (hn : 7 ≤ n) (h6
   obtain ⟨k, rfl⟩ : ∃ k, n = 6 * k + 1 := ⟨n / 6, by omega⟩
   let U := (x : ℤ) ^ (2 * k)
   have hEq : (x : ℤ) * U ^ 3 - (x - 1 : ℤ) * (y : ℤ) ^ 3 = 1 := by
-    have h' : ((S x (6 * k + 1) : ℕ) : ℤ) = ((y ^ 3 : ℕ) : ℤ) := by rw [h]
-    push_cast [S] at h'
-    rw [← h', mul_comm ((x : ℤ) - 1), geom_sum_mul]
-    unfold U; ring
+    unfold U; linear_combination -(sub_one_mul_pow_eq h)
   have hy : ((y : ℤ) : ZMod 3) = 1 := by
     by_cases h1 : x % 3 = 1
     · have hd : 3 ∣ x - 1 := by omega
@@ -2894,10 +2816,7 @@ private theorem cube_one_mod_six {x y n : ℕ} (hx : 2 ≤ x) (hn : 7 ≤ n) (h6
 private theorem cube_solutions_one_mod_six' {x y n : ℕ} (hx : 2 ≤ x) (hy : 2 ≤ y)
     (hn : 7 ≤ n) (h6 : n % 6 = 1) (h : S x n = y ^ 3) : False := by
   by_cases h9 : x % 9 = 2 ∨ x % 9 = 3 ∨ x % 9 = 5 ∨ x % 9 = 6
-  · refine nagell_ljunggren_cube_no_solution n (by omega) x y (by omega) ?_
-    have h' : ((S x n : ℕ) : ℤ) = ((y ^ 3 : ℕ) : ℤ) := by rw [h]
-    push_cast [S] at h'
-    rw [← h', mul_comm, geom_sum_mul]
+  · exact nagell_ljunggren_cube_no_solution n (by omega) x y (by omega) (sub_one_mul_pow_eq h).symm
   by_cases h5 : 5 ∣ n
   · exact nagell_ljunggren_cube_of_five_dvd x y n hx hy (by omega) h5
       (by rw [← h, S, Nat.geomSum_eq hx])
@@ -2929,23 +2848,14 @@ private theorem cube_solutions {x y n : ℕ} (hx : 2 ≤ x) (hy : 2 ≤ y) (hn :
       rintro rfl; exact (Nat.not_even_iff_odd.mpr hmodd) ⟨s, by omega⟩
     have hℓ3 : ℓ ≠ 3 := by rintro rfl; exact hm3 ⟨s, hs⟩
     have hxm : 0 < x ^ m := by positivity
-    have hW1 : 1 ≤ W := by
-      rcases Nat.eq_zero_or_pos W with rfl | hW0
-      · simp at hW
-      · exact hW0
+    have hW1 : 1 ≤ W := Nat.pos_of_ne_zero (by rintro rfl; simp at hW)
     have hprod : (W - 1) * (1 + W + W ^ 2) = (x ^ s) ^ ℓ := by
-      rw [← pow_mul, mul_comm s ℓ, ← hs]
-      obtain ⟨V, rfl⟩ : ∃ V, W = V + 1 := ⟨W - 1, by omega⟩
-      have : V * (1 + (V + 1) + (V + 1) ^ 2) + 1 = (V + 1) ^ 3 := by ring
-      simp only [Nat.add_sub_cancel]
-      omega
+      rw [← pow_mul, mul_comm s ℓ, ← hs, mul_comm, ← S_three, geom_sum_mul_of_one_le hW1, ← hW,
+        Nat.add_sub_cancel_left]
     have hg : Nat.gcd (W - 1) (1 + W + W ^ 2) ∣ 3 := by
-      have he : 1 + W + W ^ 2 = (W - 1) * (W + 2) + 3 := by
-        obtain ⟨V, rfl⟩ : ∃ V, W = V + 1 := ⟨W - 1, by omega⟩
-        simp only [Nat.add_sub_cancel]; ring
-      have h2 : Nat.gcd (W - 1) (1 + W + W ^ 2) ∣ (W - 1) * (W + 2) + 3 := by
-        rw [← he]; exact Nat.gcd_dvd_right _ _
-      exact (Nat.dvd_add_right ((Nat.gcd_dvd_left _ _).mul_right _)).mp h2
+      rw [← S_three]
+      exact (((S_modEq hW1 3).of_dvd (Nat.gcd_dvd_left _ _)).dvd_iff dvd_rfl).mp
+        (Nat.gcd_dvd_right _ _)
     rcases pow_or_prime_mul_pow Nat.prime_three hg (not_nine_dvd_one_add_add_sq W) hprod with
       ⟨V, hV⟩ | ⟨V, hV⟩
     · exact Eisenstein.no_prime_pow hℓ (five_le_of_prime hℓ hℓ2 hℓ3) hW1
