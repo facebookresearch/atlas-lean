@@ -16,4 +16,7 @@ A sequence of signed remainders can start from any two polynomials over a field.
 
 ## Cauchy index on an interval
 
+- [Cauchy index of a rational function on an interval](cauchy-index-of-a-rational-function-on-an-interval.md)
+- [The Cauchy index under scaling and after adding a polynomial](cauchy-index-under-scaling-and-adding-a-polynomial.md)
+- [Inversion formula for the Cauchy index](inversion-formula-for-the-cauchy-index.md)
 - [The Cauchy index from endpoint signs of a Sturm chain](cauchy-index-from-endpoint-signs-of-a-sturm-chain.md)

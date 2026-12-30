@@ -24,16 +24,13 @@ Neither endpoint is required to avoid the common roots of $P$ and $Q$. For $Q=0$
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over the real closed field $R$.
 - [Degree gives Euclidean division over a field](../../polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md), for polynomial division with remainder.
 - [The signed remainder sequence of two polynomials](signed-remainder-sequences/two-input-signed-remainders.md), for the terminating chain with the two specified inputs.
-- Perrucci–Roy, Definitions 1, 2 and 5 (v2, pp. 2–4), for the one-sided indices, their interval sum and the sign after cancellation; only roots of the nonzero denominator contribute, so the interval sum has finite support (see [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)).
+- [Real closed field](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/real-closed-field.md), for $R$.
+- [Cauchy index of a rational function on an interval](cauchy-index-of-a-rational-function-on-an-interval.md), for the sign after cancellation, the half-indices and the index: Perrucci–Roy, Definitions 1, 2 and 5 (v2, pp. 2–4).
 
 ## Proof depends on
 
-- Perrucci–Roy, Lemmas 24–25 and Proposition 26 (v2, pp. 13–14): scaling, invariance under removal of the polynomial part, and inversion supply the index identities used for the chain.
-- Definition 27 and Corollary 31 (v2, pp. 14–16): for $Q\ne0$, the two signs in each signed-remainder recurrence are positive in the special-chain convention, and the final entry divides its predecessor. These are the hypotheses used in the proof of Theorem 6 on p. 16.
-
-## Expansion
-
-Formalize Theorem 6 with the half-indices at $a,b$ and the signs of the rational quotients, including at removable singularities.
+- [Inversion formula for the Cauchy index](inversion-formula-for-the-cauchy-index.md), for each quotient $S_{i+1}/S_i$.
+- [The Cauchy index under scaling and after adding a polynomial](cauchy-index-under-scaling-and-adding-a-polynomial.md): as $S_{i-1}+S_{i+1}$ is a multiple of $S_i$, the indices of $S_{i-1}/S_i$ and $S_{i+1}/S_i$ are opposite, and the sum telescopes.
 
 ## Sources
 
