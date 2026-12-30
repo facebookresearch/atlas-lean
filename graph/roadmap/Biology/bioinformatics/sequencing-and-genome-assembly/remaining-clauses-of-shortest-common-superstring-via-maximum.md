@@ -48,7 +48,7 @@ A source stating the characterization in this form or a Lean proof is needed.
 ## Related topics
 
 - [Greedy merging with arbitrary tie-breaking](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/greedy-reaches.md)
-- [Approximation ratio of the greedy superstring algorithm](../../../ComputerScience/approximation-algorithms/approximation-ratio-of-the-greedy-superstring-algorithm.md)
+- [Approximation ratio of the greedy superstring algorithm](../../../ComputerScience/approximation-algorithms/greedy-superstring-ratio/greedy-superstring-approximation-ratio.md)
 
 ## Sources
 
