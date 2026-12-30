@@ -86,26 +86,14 @@ private theorem subtypeCongr_zpow {α : Type*} {P : α → Prop} [DecidablePred 
 private theorem sameCycle_glue_left {α : Type*} {P : α → Prop} [DecidablePred P]
     (τ : Perm {a // P a}) (ρ : Perm {a // ¬ P a}) {a b : α} (ha : P a) (hb : P b) :
     (τ.subtypeCongr ρ).SameCycle a b ↔ τ.SameCycle ⟨a, ha⟩ ⟨b, hb⟩ := by
-  constructor
-  · rintro ⟨k, hk⟩
-    refine ⟨k, Subtype.ext ?_⟩
-    rw [subtypeCongr_zpow, Perm.subtypeCongr.left_apply _ _ ha] at hk
-    exact hk
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    rw [subtypeCongr_zpow, Perm.subtypeCongr.left_apply _ _ ha, hk]
+  refine exists_congr fun k => ?_
+  rw [subtypeCongr_zpow, Perm.subtypeCongr.left_apply _ _ ha, Subtype.ext_iff]
 
 private theorem sameCycle_glue_right {α : Type*} {P : α → Prop} [DecidablePred P]
     (τ : Perm {a // P a}) (ρ : Perm {a // ¬ P a}) {a b : α} (ha : ¬ P a) (hb : ¬ P b) :
     (τ.subtypeCongr ρ).SameCycle a b ↔ ρ.SameCycle ⟨a, ha⟩ ⟨b, hb⟩ := by
-  constructor
-  · rintro ⟨k, hk⟩
-    refine ⟨k, Subtype.ext ?_⟩
-    rw [subtypeCongr_zpow, Perm.subtypeCongr.right_apply _ _ ha] at hk
-    exact hk
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    rw [subtypeCongr_zpow, Perm.subtypeCongr.right_apply _ _ ha, hk]
+  refine exists_congr fun k => ?_
+  rw [subtypeCongr_zpow, Perm.subtypeCongr.right_apply _ _ ha, Subtype.ext_iff]
 
 private theorem not_sameCycle_glue {α : Type*} {P : α → Prop} [DecidablePred P]
     (τ : Perm {a // P a}) (ρ : Perm {a // ¬ P a}) {a b : α} (ha : P a) (hb : ¬ P b) :
@@ -310,9 +298,7 @@ private theorem sum_split {α : Type*} [Fintype α] [DecidableEq α] {M : Type*}
     (g := fun σ => (univ.filter fun a => σ.SameCycle d a).erase d)
     (fun σ _ => Finset.mem_powerset.2 (Finset.erase_subset_erase d (Finset.subset_univ _)))]
   refine Finset.sum_congr rfl (fun T hT => ?_)
-  have hdT : d ∉ T := fun h => by
-    have := Finset.mem_powerset.1 hT h
-    simp at this
+  have hdT := Finset.notMem_of_mem_powerset_of_notMem hT (Finset.notMem_erase d _)
   rw [← Fintype.sum_prod_type' (fun τ ρ => if cycleQuotientCount τ = 1 then
     Φ (Perm.subtypeCongr τ ρ) else 0), ← Finset.sum_filter]
   symm
@@ -382,15 +368,9 @@ private theorem good_glue {α : Type*} [LinearOrder α] (p : α → Prop) {d : �
       · rw [Perm.subtypeCongr.right_apply _ _ haZ] at ha
         exact h1 ⟨a, haZ⟩ (Subtype.ext ha)
     · by_cases haZ : a ∈ insert d T <;> by_cases hbZ : b ∈ insert d T
-      · have had : a = d := by
-          rcases Finset.mem_insert.1 haZ with h | h
-          · exact h
-          · exact absurd ha (hT a h)
-        have hbd : b = d := by
-          rcases Finset.mem_insert.1 hbZ with h | h
-          · exact h
-          · exact absurd hb (hT b h)
-        rw [had, hbd]
+      · have eq_d : ∀ t ∈ insert d T, p t → t = d := fun t ht hpt =>
+          (Finset.mem_insert.1 ht).resolve_right (fun htT => hT t htT hpt)
+        exact (eq_d a haZ ha).trans (eq_d b hbZ hb).symm
       · exact absurd hab (not_sameCycle_glue τ ρ haZ hbZ)
       · exact absurd hab.symm (not_sameCycle_glue τ ρ hbZ haZ)
       · exact congrArg Subtype.val (h2 ⟨a, haZ⟩ ⟨b, hbZ⟩ ha hb
@@ -429,6 +409,36 @@ private theorem good_glue_zero {α : Type*} [LinearOrder α] (p : α → Prop)
     · rw [Perm.subtypeCongr.right_apply _ _ haZ] at ha
       exact h1 ⟨a, haZ⟩ (Subtype.ext ha)
 
+/-- Let `d` belong to a finite linear order `α`, with decidable predicates `p` on `α` and
+`C` on its finsets. Suppose that for `d ∉ T`, gluing any single cycle on `insert d T` to a
+permutation of the complement gives a `Good p` permutation exactly when `C T` holds and the
+complement permutation is good for the restriction of `p`. For weights `x, q` in a commutative
+ring `R`, split `W p x q` by the other points `T` of the cycle containing `d`. -/
+private theorem W_split_of_good_glue {R : Type*} [CommRing R] {α : Type*} [Fintype α]
+    [LinearOrder α] (p : α → Prop) [DecidablePred p] (d : α) (C : Finset α → Prop)
+    [DecidablePred C] (hglue : ∀ {T : Finset α}, d ∉ T →
+      ∀ (τ : Perm {a // a ∈ insert d T}) (ρ : Perm {a // a ∉ insert d T}),
+        cycleQuotientCount τ = 1 → (Good p (τ.subtypeCongr ρ) ↔
+          C T ∧ Good (fun b : {a // a ∉ insert d T} => p b) ρ)) (x q : R) :
+    W p x q = ∑ T ∈ (univ.erase d).powerset, if C T then
+      q * cyc {a // a ∈ insert d T} x * W (fun b : {a // a ∉ insert d T} => p b) x q
+      else 0 := by
+  unfold W
+  rw [sum_split d]
+  refine Finset.sum_congr rfl (fun T hT => ?_)
+  have hdT := Finset.notMem_of_mem_powerset_of_notMem hT (Finset.notMem_erase d _)
+  unfold cyc
+  rw [mul_assoc, Finset.sum_mul_sum, Finset.mul_sum, Finset.ite_sum_zero]
+  refine sum_univ_congr fun τ => ?_
+  rw [Finset.mul_sum, Finset.ite_sum_zero]
+  refine sum_univ_congr fun ρ => ?_
+  by_cases hτ : cycleQuotientCount τ = 1
+  · simp only [hτ, ite_true, hglue hdT τ ρ hτ, ite_and, mul_ite, mul_zero,
+      exc_subtypeCongr, cqc_subtypeCongr, pow_add, pow_one]
+    congr 2
+    ac_rfl
+  · simp only [hτ, ite_false, zero_mul, mul_zero, ite_self]
+
 private theorem W_split {R : Type*} [CommRing R] {α : Type*} [Fintype α] [LinearOrder α]
     (p : α → Prop) [DecidablePred p] {d : α} (hpd : p d) (x q : R) :
     W p x q = ∑ T ∈ (univ.filter fun a => ¬ p a).powerset,
@@ -436,83 +446,19 @@ private theorem W_split {R : Type*} [CommRing R] {α : Type*} [Fintype α] [Line
   have hfilt : ((univ.erase d).powerset).filter (fun T => ∀ t ∈ T, ¬ p t) =
       (univ.filter fun a => ¬ p a).powerset := by
     ext T
-    simp only [Finset.mem_filter, Finset.mem_powerset]
-    constructor
-    · rintro ⟨-, h⟩ t ht
-      simpa using h t ht
-    · intro h
-      refine ⟨fun t ht => ?_, fun t ht => ?_⟩
-      · have ht' := (Finset.mem_filter.1 (h ht)).2
-        exact Finset.mem_erase.2 ⟨fun htd => ht' (htd ▸ hpd), Finset.mem_univ _⟩
-      · exact (Finset.mem_filter.1 (h ht)).2
+    simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_erase, Finset.subset_univ,
+      true_and]
+    simp only [Finset.subset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨And.right, fun h => ⟨fun hd => h d hd hpd, h⟩⟩
   rw [← hfilt, Finset.sum_filter]
-  unfold W
-  rw [sum_split d]
-  refine Finset.sum_congr rfl (fun T hT => ?_)
-  have hdT : d ∉ T := fun h => by
-    have := Finset.mem_powerset.1 hT h
-    simp at this
-  unfold cyc
-  by_cases hC : ∀ t ∈ T, ¬ p t
-  · rw [ite_eq_left hC, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
-    refine sum_univ_congr (fun τ => ?_)
-    rw [Finset.mul_sum]
-    refine sum_univ_congr (fun ρ => ?_)
-    by_cases hτ : cycleQuotientCount τ = 1
-    · rw [ite_eq_left hτ, ite_eq_left hτ]
-      by_cases hg : Good (fun b : {a // a ∉ insert d T} => p b) ρ
-      · have hG : Good p (τ.subtypeCongr ρ) := (good_glue p hpd hdT τ ρ hτ).2 ⟨hC, hg⟩
-        simp only [hG, hg, ite_true, exc_subtypeCongr, cqc_subtypeCongr, hτ, pow_add,
-          pow_one]
-        ring
-      · have hG : ¬ Good p (τ.subtypeCongr ρ) := fun h =>
-          hg ((good_glue p hpd hdT τ ρ hτ).1 h).2
-        simp only [hG, hg, ite_false, mul_zero]
-    · simp only [hτ, ite_false, zero_mul, mul_zero]
-  · rw [ite_eq_right hC]
-    refine Finset.sum_eq_zero (fun τ _ => Finset.sum_eq_zero (fun ρ _ => ?_))
-    by_cases hτ : cycleQuotientCount τ = 1
-    · have hG : ¬ Good p (τ.subtypeCongr ρ) := fun h =>
-        hC ((good_glue p hpd hdT τ ρ hτ).1 h).1
-      simp only [hτ, hG, ite_true, ite_false]
-    · simp only [hτ, ite_false]
+  exact W_split_of_good_glue p d (fun T => ∀ t ∈ T, ¬ p t) (good_glue p hpd) x q
 
 private theorem W_split_zero {R : Type*} [CommRing R] {α : Type*} [Fintype α] [LinearOrder α]
     (p : α → Prop) [DecidablePred p] (hp : ∀ a, ¬ p a) (d : α) (x q : R) :
     W p x q = ∑ T ∈ (univ.erase d).powerset, if T.Nonempty then
       q * cyc {a // a ∈ insert d T} x * W (fun b : {a // a ∉ insert d T} => p b) x q
-      else 0 := by
-  unfold W
-  rw [sum_split d]
-  refine Finset.sum_congr rfl (fun T hT => ?_)
-  have hdT : d ∉ T := fun h => by
-    have := Finset.mem_powerset.1 hT h
-    simp at this
-  unfold cyc
-  by_cases hC : T.Nonempty
-  · rw [ite_eq_left hC, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
-    refine sum_univ_congr (fun τ => ?_)
-    rw [Finset.mul_sum]
-    refine sum_univ_congr (fun ρ => ?_)
-    by_cases hτ : cycleQuotientCount τ = 1
-    · rw [ite_eq_left hτ, ite_eq_left hτ]
-      by_cases hg : Good (fun b : {a // a ∉ insert d T} => p b) ρ
-      · have hG : Good p (τ.subtypeCongr ρ) :=
-          (good_glue_zero p hp hdT τ ρ hτ).2 ⟨hC, hg⟩
-        simp only [hG, hg, ite_true, exc_subtypeCongr, cqc_subtypeCongr, hτ, pow_add,
-          pow_one]
-        ring
-      · have hG : ¬ Good p (τ.subtypeCongr ρ) := fun h =>
-          hg ((good_glue_zero p hp hdT τ ρ hτ).1 h).2
-        simp only [hG, hg, ite_false, mul_zero]
-    · simp only [hτ, ite_false, zero_mul, mul_zero]
-  · rw [ite_eq_right hC]
-    refine Finset.sum_eq_zero (fun τ _ => Finset.sum_eq_zero (fun ρ _ => ?_))
-    by_cases hτ : cycleQuotientCount τ = 1
-    · have hG : ¬ Good p (τ.subtypeCongr ρ) := fun h =>
-        hC ((good_glue_zero p hp hdT τ ρ hτ).1 h).1
-      simp only [hτ, hG, ite_true, ite_false]
-    · simp only [hτ, ite_false]
+      else 0 :=
+  W_split_of_good_glue p d Finset.Nonempty (good_glue_zero p hp) x q
 
 private theorem card_insert_type {α : Type*} [DecidableEq α] {d : α}
     {T : Finset α} [Fintype {a // a ∈ insert d T}] (hdT : d ∉ T) :
@@ -597,9 +543,7 @@ private theorem W_zero_succ {R : Type*} [CommRing R] (x q : R) (n : ℕ) :
       (if T.card = 0 then 0 else
         q * cyc (Fin (T.card + 1)) x * W (fun i : Fin (n - T.card) => (i : ℕ) < 0) x q) := by
     intro T hT
-    have hdT : d ∉ T := fun h => by
-      have := Finset.mem_powerset.1 hT h
-      simp at this
+    have hdT := Finset.notMem_of_mem_powerset_of_notMem hT (Finset.notMem_erase d _)
     by_cases hne : T.Nonempty
     · rw [ite_eq_left hne, ite_eq_right (Finset.card_ne_zero.2 hne)]
       rw [cyc_norm (card_insert_type hdT)]
