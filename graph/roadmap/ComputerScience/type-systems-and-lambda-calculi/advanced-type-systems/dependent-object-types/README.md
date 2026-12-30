@@ -2,7 +2,12 @@
 
 The calculus $D_{<:}$, a syntactic subset of the dependent object types (DOT) calculus behind Scala 3, and the undecidability of its typing and subtyping.
 
+- [Types of D<:](types-of-d-sub.md)
+- [Terms of D<:](terms-of-d-sub.md)
+- [Values of D<:](values-of-d-sub.md)
+- [Contexts of D<:](contexts-of-d-sub.md)
 - [The calculus D<:](the-calculus-d-sub.md)
+- [Subtyping in D<:](subtyping-in-d-sub.md)
 - [The calculus F<: without function types](the-calculus-f-sub-without-function-types.md)
 - [The translation of F<: without function types into D<:](translation-of-f-sub-without-function-types-into-d-sub.md)
 - [The translation into D<: preserves subtyping](translation-into-d-sub-preserves-subtyping.md)
