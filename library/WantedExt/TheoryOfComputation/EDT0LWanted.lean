@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Languages.EDT0L
+public import CSLibExt.TheoryOfComputation.EDT0LCopySystemNotIsContextFree
 public import Mathlib.Computability.ContextFreeGrammar
 
 /-!
@@ -17,8 +18,10 @@ public import Mathlib.Computability.ContextFreeGrammar
 
 `CSLibExt.Computability.Languages.EDT0L` defines `IsEDT0L` and its monoid variants.
 There `mem_copySystem_language_iff` identifies the output of the copy system and
-`isEDT0L_copy` establishes that the binary copy language is EDT0L. The targets here
-concern non-context-freeness and the inclusion of rational subsets in the monoid variant.
+`isEDT0L_copy` establishes that the binary copy language is EDT0L.
+`CSLibExt.TheoryOfComputation.EDT0LCopySystemNotIsContextFree` proves that this language is not
+context-free (`copySystem_not_isContextFree`). The target here concerns the inclusion of rational
+subsets in the monoid variant.
 
 ## References
 
@@ -29,14 +32,6 @@ concern non-context-freeness and the inclusion of rational subsets in the monoid
 public section
 
 namespace Cslib.Language.EDT0L
-
-/-- **Target: the binary copy language is not context-free.** No context-free grammar generates
-exactly the outputs of the copy system, namely the words $vv$ where $v$ ranges over all
-binary words, including the empty word. There is no separator between the copies.
-
-Source: [L. Ciobanu, V. Diekert and M. Elder, *Solution sets for equations over free groups
-are EDT0L languages* (§1.3, Example 1, p. 5)][ciobanu2015edt0l]. -/
-public theorem_wanted copySystem_not_isContextFree : ¬ copySystem.language.IsContextFree
 
 /-- **Target: rational subsets are EDT0L.** Let $A$ be a finite generating subset of a monoid $M$,
 so that evaluation of words over $A$ maps onto $M$. Suppose $L$ consists of the products of
