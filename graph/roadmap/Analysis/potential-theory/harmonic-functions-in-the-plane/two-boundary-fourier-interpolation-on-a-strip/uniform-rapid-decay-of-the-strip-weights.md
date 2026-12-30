@@ -17,13 +17,10 @@ Neither limit asserts decay on the line carrying the corresponding datum.
 ## Proof depends on
 
 - The exponential formula for real hyperbolic sine and monotonicity of the exponential (`Real.sinh_eq` and `Real.exp_le_exp`).
-- Decay of a real power times an exponential with negative rate (`tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero`).
+- [Real hyperbolic sine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/real-hyperbolic-sine.md)
+- [Exponential decay against real powers](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/smooth-point-asymptotics/exponential-decay-against-real-powers.md) (`tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero`).
 - [Real power with a natural exponent](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md)
 - [Uniform convergence as convergence of the supremum errors](../../../sequences-and-series/convergence/uniform-convergence/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md): the frequency tends to infinity through positive real values.
-
-## Expansion
-
-Supply the comparison of a hyperbolic sine quotient with a decaying exponential using a common lower bound on the distance to the line carrying its datum. Treat both height ranges and keep the comparison independent of the height. Ivrii states the decay without giving this comparison.
 
 ## Sources
 
