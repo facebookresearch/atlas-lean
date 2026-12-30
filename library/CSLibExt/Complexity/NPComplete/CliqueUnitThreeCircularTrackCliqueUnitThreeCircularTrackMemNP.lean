@@ -11,15 +11,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CliqueUnitThreeCircularTrackDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.InducedPathMemNP
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Tactic.FinCases
-import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -413,9 +409,8 @@ private theorem discretize {ι : Type*} [Fintype ι] (o : ι) (x : ι → ℝ)
     rw [← hy' a b c d]
     omega
 
-open MetaMathlibExt BitstringEncoding Computability
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
 
 private abbrev Triple (α : Type) := α × α × α
@@ -427,20 +422,8 @@ private abbrev Input := CliqueUnitThreeTrackInstance × Certificate
 private def edgeOK (n : ℕ) (es : List (ℕ × ℕ)) :=
   es.Nodup ∧ ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ e.swap ∉ es
 
-private theorem checkEdgeOK : Checks (fun q : Input => edgeOK q.1.1 q.1.2.1) := by
-  have h (n : ℕ) (es : List (ℕ × ℕ)) :
-      GraphColoring.Verification.ok n n es es = true ↔ edgeOK n es :=
-    ⟨fun h => (GraphColoring.Verification.sound h).1, InducedPath.ok_self (K := n)⟩
-  have i := (Reads.self (α := Input)).fst
-  simpa only [h] using Checks.colour i.fst i.snd.fst i.snd.fst
-
 private def adj (es : List (ℕ × ℕ)) (u v : ℕ) : Prop :=
   (u, v) ∈ es ∨ (v, u) ∈ es
-
-private theorem checkAdj {α : Type} [BitstringEncoding α] {es : α → List (ℕ × ℕ)}
-    {u v : α → ℕ} (he : Reads es) (hu : Reads u) (hv : Reads v) :
-    Checks (fun a => adj (es a) (u a) (v a)) :=
-  (Checks.edge he hu hv).or (Checks.edge he hv hu)
 
 private def tripleAt {α : Type} (t : Triple α) (j : Fin 3) : α :=
   match j with
@@ -453,13 +436,6 @@ private def tripleOf {α : Type} (f : Fin 3 → α) : Triple α := (f 0, f 1, f 
 @[simp] private theorem tripleAt_of {α : Type} (f : Fin 3 → α) (j : Fin 3) :
     tripleAt (tripleOf f) j = f j := by fin_cases j <;> rfl
 
-private theorem readTrack {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {t : α → Triple β} (ht : Reads t) (j : Fin 3) : Reads (fun a => tripleAt (t a) j) := by
-  fin_cases j
-  · exact ht.fst
-  · exact ht.snd.fst
-  · exact ht.snd.snd
-
 private def coordsOK (t : Tracks) (rs : List Row) (dense : Prop) (es : List (ℕ × ℕ)) :=
   (∀ j, 0 < (tripleAt t j).1 ∧ 0 < (tripleAt t j).2) ∧
   (∀ r ∈ rs, ∀ j, tripleAt r.2 j < (tripleAt t j).1 ∧
@@ -468,106 +444,29 @@ private def coordsOK (t : Tracks) (rs : List Row) (dense : Prop) (es : List (ℕ
     (adj es r.1 s.1 ↔ ∃ j, near (tripleAt t j).1 (tripleAt t j).2
       (tripleAt r.2 j) (tripleAt s.2 j))
 
-private theorem checkTracks {α : Type} [BitstringEncoding α] {p : α → Fin 3 → Prop}
-    (h : ∀ j, Checks (fun a => p a j)) : Checks (fun a => ∀ j, p a j) := by
-  simpa [Fin.forall_fin_succ] using (h 0).and ((h 1).and (h 2))
-
-private theorem checkSomeTrack {α : Type} [BitstringEncoding α] {p : α → Fin 3 → Prop}
-    (h : ∀ j, Checks (fun a => p a j)) : Checks (fun a => ∃ j, p a j) := by
-  simpa [Fin.exists_fin_succ] using (h 0).or ((h 1).or (h 2))
-
-private theorem checkNear {α : Type} [BitstringEncoding α] {c ℓ a b : α → ℕ}
-    (hc : Reads c) (hℓ : Reads ℓ) (ha : Reads a) (hb : Reads b) :
-    Checks (fun q => near (c q) (ℓ q) (a q) (b q)) := by
-  have a' := Decoded.Readable.add ha hℓ
-  have b' := Decoded.Readable.add hb hℓ
-  exact Checks.or (Checks.and (Decoded.Test.le ha b') (Decoded.Test.le hb a'))
-    (Checks.or (Decoded.Test.le (Decoded.Readable.add hc ha) b')
-      (Decoded.Test.le (Decoded.Readable.add hc hb) a'))
-
-private theorem checkCoords : Checks (fun q : Input =>
-    coordsOK q.2.1 q.2.2.1 (q.1.1 = q.2.2.1.length) q.1.2.1) := by
-  have q := Reads.self (α := Input)
-  have ht := q.snd.fst
-  have hr := q.snd.snd.fst
-  unfold coordsOK
-  apply Checks.and
-  · apply checkTracks
-    intro j
-    exact (Checks.lt (Reads.const 0) (readTrack ht j).fst).and
-      (Checks.lt (Reads.const 0) (readTrack ht j).snd)
-  apply Checks.and
-  · apply Checks.all hr
-    apply checkTracks
-    intro j
-    have t := readTrack (ht.lift (γ := Row)) j
-    have a := readTrack (Reads.self (α := Input × Row)).snd.snd j
-    apply Checks.and (Checks.lt a t.fst)
-    apply Checks.or
-    · simpa only [eq_comm] using Checks.lengthEq (hr.lift (γ := Row)) q.fst.fst.lift
-    · exact Checks.lt (Decoded.Readable.add a t.snd) t.fst
-  apply Checks.all hr
-  apply Checks.all hr.lift
-  have r := (Reads.self (α := (Input × Row) × Row)).fst.snd
-  have s := (Reads.self (α := (Input × Row) × Row)).snd
-  apply Checks.imp (Checks.eq r.fst s.fst).not
-  have ha := checkAdj q.fst.snd.fst.lift.lift r.fst s.fst
-  have hb : Checks (fun z : (Input × Row) × Row => ∃ j,
-      near (tripleAt z.1.1.2.1 j).1 (tripleAt z.1.1.2.1 j).2
-        (tripleAt z.1.2.2 j) (tripleAt z.2.2 j)) := by
-    apply checkSomeTrack
-    intro j
-    have t := (readTrack ht j).lift (γ := Row)
-    exact checkNear t.fst.lift t.snd.lift (readTrack r.snd j) (readTrack s.snd j)
-  simpa only [iff_iff_implies_and_implies] using (ha.imp hb).and (hb.imp ha)
-
 private def cliqueWitness (n k : ℕ) (edges : List (ℕ × ℕ)) (vs : List ℕ) : Prop :=
-  (vs.Pairwise (· < ·) ∧ ∀ v ∈ vs, v < n) ∧ k ≤ vs.length ∧
+  (vs.Nodup ∧ ∀ v ∈ vs, v < n) ∧ k ≤ vs.length ∧
     ∀ u ∈ vs, ∀ v ∈ vs, u ≠ v → adj edges u v
 
 private def certifies (i : CliqueUnitThreeTrackInstance) (w : Certificate) : Prop :=
   let (n, es, k) := i
   let (t, rs, cs) := w
   edgeOK n es ∧ (0 < k ∧ k ≤ n) ∧
-  (rs.Pairwise (fun a b => a.1 < b.1) ∧ ∀ r ∈ rs, r.1 < n) ∧
+  ((rs.map Prod.fst).Nodup ∧ ∀ r ∈ rs, r.1 < n) ∧
   cliqueWitness n k es cs ∧
   (∀ e ∈ es, e.1 ∈ rs.map Prod.fst ∧ e.2 ∈ rs.map Prod.fst) ∧
   coordsOK t rs (n = rs.length) es
 
-private theorem checkCertificate : Checks (fun q : Input => certifies q.1 q.2) := by
-  have q := Reads.self (α := Input)
-  have hn := q.fst.fst
-  have he := q.fst.snd.fst
-  have hk := q.fst.snd.snd
-  have hr := q.snd.snd.fst
-  have hc := q.snd.snd.snd
-  unfold certifies cliqueWitness
-  apply Checks.and checkEdgeOK
-  apply Checks.and ((Checks.lt (Reads.const 0) hk).and (Decoded.Test.le hk hn))
-  apply Checks.and
-  · apply Checks.and
-    · exact MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := fun r s : Row => r.1 < s.1)
-        hr (Checks.lt Reads.self.fst.fst Reads.self.snd.fst)
-    apply Checks.all hr
-    exact Checks.lt Reads.self.snd.fst hn.lift
-  apply Checks.and
-  · apply Checks.and
-    · apply Checks.and
-      · exact MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := (· < ·)) hc
-          (Checks.lt Reads.self.fst Reads.self.snd)
-      apply Checks.all hc
-      exact Checks.lt Reads.self.snd hn.lift
-    apply Checks.and (Decoded.Test.le hk (Decoded.Readable.len hc))
-    apply Checks.all hc
-    apply Checks.all hc.lift
-    exact (Checks.eq Reads.self.fst.snd Reads.self.snd).not.imp
-      (checkAdj he.lift.lift Reads.self.fst.snd Reads.self.snd)
-  apply Checks.and _ checkCoords
-  apply Checks.all he
-  simp only [List.mem_map]
-  apply Checks.and <;> apply Checks.any hr.lift
-  · exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst
-  · exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd
+attribute [local fun_prop] PolyRaw.le
+
+open Classical in
+private theorem checkCertificate : PolyRaw (fun q : Input => decide (certifies q.1 q.2)) := by
+  simp only [certifies, edgeOK, cliqueWitness, coordsOK, adj, near, Prod.swap, ← List.dedup_eq_self,
+    Fin.forall_fin_succ, Fin.exists_fin_succ, Fin.forall_fin_zero, Fin.exists_fin_zero,
+    and_true, or_false, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, tripleAt,
+    ne_eq, ← or_iff_not_imp_left, Bool.decide_and, Bool.decide_or, decide_not,
+    List.decide_forall_mem, Bool.decide_iff_dist, Bool.beq_eq_decide_eq]
+  fun_prop
 
 private theorem in_graph {i : CliqueUnitThreeTrackInstance} {u v : Fin i.1} :
     (Graph i).Adj u v ↔ u ≠ v ∧ adj i.2.1 u.val v.val := Iff.rfl
@@ -576,12 +475,6 @@ private theorem cast_near (c l a b : ℕ) :
     near (c : ℝ) (l : ℝ) (a : ℝ) (b : ℝ) ↔ near c l a b := by
   unfold near
   norm_cast
-
-private theorem card_map_of_order {α : Type} (f : α → ℕ) {xs : List α}
-    (hx : xs.Pairwise (fun a b => f a < f b)) : (xs.map f).toFinset.card = xs.length := by
-  have hn : (xs.map f).Nodup :=
-    (hx.map f (fun a b hab => hab)).imp (fun h => h.ne)
-  rw [List.toFinset_card_of_nodup hn, List.length_map]
 
 private def vertices {n : ℕ} (us : List ℕ) : Finset (Fin n) :=
   Finset.univ.filter (fun v => v.val ∈ us)
@@ -622,7 +515,8 @@ private theorem certificate_sound {i : CliqueUnitThreeTrackInstance} {w : Certif
         apply s.card_eq_iff_eq_univ.mp
         rw [vertices_card (fun v hv => by
           obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
-          exact hr.2 _ ha), card_map_of_order Prod.fst hr.1, ← hEq, Fintype.card_fin]
+          exact hr.2 _ ha), List.toFinset_card_of_nodup hr.1, List.length_map, ← hEq,
+          Fintype.card_fin]
       exact_mod_cast ((hcoord _ (hrmem u) j).2.resolve_left hh)
     · intro u v huv
       have hn : (u.val : Fin i.1) ≠ v.val := fun h => huv (Subtype.ext h)
@@ -631,9 +525,7 @@ private theorem certificate_sound {i : CliqueUnitThreeTrackInstance} {w : Certif
         exact fun h => hn (Fin.ext h)
       rw [in_graph, and_iff_right hn]
       simpa only [hrkey, ← cast_near] using hnear _ (hrmem u) _ (hrmem v) hkey
-  · have hc : cs.toFinset.card = cs.length := by
-      simpa only [List.map_id] using card_map_of_order id hs.1
-    rwa [vertices_card hs.2, hc]
+  · rwa [vertices_card hs.2, List.toFinset_card_of_nodup hs.1]
   · intro u hu v hv huv
     exact in_graph.mpr ⟨huv, hcl _ ((mem_vertices _ _).mp hu) _ ((mem_vertices _ _).mp hv)
       (fun h => huv (Fin.ext h))⟩
@@ -687,18 +579,18 @@ private def bitBudget {R : Type*} [Semiring R] (m : R) : R := coordinateBound (3
 private def certificateBound {R : Type*} [Semiring R] (m : R) : R :=
   200 * (m + 1) * (bitBudget m + 1)
 
-private theorem strictly_sorted (s : Finset ℕ) :
-    (s.sort (· ≤ ·)).Pairwise (· < ·) := by
-  exact ((s.pairwise_sort (· ≤ ·)).and (s.sort_nodup (· ≤ ·))).imp (fun h => lt_of_le_of_ne h.1 h.2)
-
 open scoped Classical in
-private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : CliqueUnitThreeTrackFeasible i) :
+private theorem certificate_complete {i : CliqueUnitThreeTrackInstance}
+    (hw : WellFormed i) (hf : CliqueUnitThreeTrackFeasible i) :
     ∃ w : Certificate, certifies i w ∧
-      (bitEncode w).length ≤ certificateBound x.length := by
-  let m := x.length
+      (bitEncode w).length ≤ certificateBound (bitEncode i).length := by
+  let m := (bitEncode i).length
   let B := bitBudget m
   let es := i.2.1
+  have hinput : i.1.size ≤ m ∧ es.length ≤ m := by
+    have := PolyRaw.length_le_encode_list i.2.1
+    simp only [m, es, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
   let us := es.flatMap fun e => [e.1, e.2]
   let s : Finset (Fin i.1) := vertices us
   have hus : ∀ u ∈ us, u < i.1 := by
@@ -720,19 +612,9 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
     have eq : us.length = 2 * es.length := by
       simp [us, List.length_flatMap, Nat.mul_comm]
     rw [eq]
-    exact Nat.mul_le_mul_left _ (decoded_middle_list_length_le hx)
-  have hnat : i.1.size ≤ m + 1 := by
-    obtain ⟨p, r, he, hp, _⟩ := decoded_pair_parts hx
-    have hsize := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    have hn : decodeNat p = i.1 := Option.some.inj hp
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, hn] at hsize
-    change i.1.size ≤ x.length + 1
-    rw [he, List.length_append, length_delimit]
-    omega
-  have hvSize (v : Fin i.1) : v.val.size ≤ B := by
-    have b := Nat.size_le.mp hnat
-    exact (Nat.size_le.mpr (v.isLt.trans b)).trans (by unfold B bitBudget; omega)
+    exact Nat.mul_le_mul_left _ hinput.2
+  have hvSize (v : Fin i.1) : v.val.size ≤ B :=
+    ((Nat.size_le_size v.isLt.le).trans hinput.1).trans (by unfold B bitBudget; omega)
   obtain ⟨c, a, hc, ha, hgap, hcir⟩ := sparse_coordinates s hacts hw.2.1
   have hsmall (j : Fin 3) := one_track (ι := s) (hc j) (fun u => ha u j)
   choose c' l' a' hpos hlen' har hiff hperiodSize hls has using hsmall
@@ -743,28 +625,11 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
       gcongr
     exact h.trans (by unfold B bitBudget; omega)
   let t := tripleOf fun j => (c' j, l' j)
-  let sN := s.map Fin.valEmbedding
-  let vs := sN.sort (· ≤ ·)
-  have hvs (u : ℕ) : u ∈ vs ↔ u ∈ sN := Finset.mem_sort _
-  let makeRow (v : ℕ) : Row :=
-    if h : ∃ u : s, (u.val : ℕ) = v then (v, tripleOf fun j => a' j h.choose) else (v, 0, 0, 0)
-  have rowKey (v : ℕ) : (makeRow v).1 = v := by
-    unfold makeRow
-    split <;> rfl
-  have rowCoord (u : s) (j : Fin 3) : tripleAt (makeRow u.val.val).2 j = a' j u := by
-    have h : ∃ v : s, (v.val : ℕ) = u.val.val := ⟨u, rfl⟩
-    have he : h.choose = u := Subtype.ext (Fin.ext h.choose_spec)
-    simp only [makeRow, dite_eq_left h, tripleAt_of, he]
-  let rs := vs.map makeRow
-  have hrs (r : Row) : r ∈ rs ↔ ∃ u : s, makeRow u.val.val = r := by
-    rw [List.mem_map]
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ((hvs _).mp hv)
-      exact ⟨⟨u, hu⟩, rfl⟩
-    · rintro ⟨u, rfl⟩
-      exact ⟨_, (hvs _).mpr (Finset.mem_map.mpr ⟨u.val, u.property, rfl⟩), rfl⟩
-  have hrslen : rs.length = s.card := by simp [rs, vs, sN, Finset.length_sort]
+  let makeRow (u : s) : Row := (u.val.val, tripleOf fun j => a' j u)
+  let rs := s.attach.toList.map makeRow
+  have hrs (r : Row) : r ∈ rs ↔ ∃ u : s, makeRow u = r := by
+    simp [rs, List.mem_map]
+  have hrslen : rs.length = s.card := by simp [rs]
   obtain ⟨S, hS, hcl⟩ := hf
   have hSlen : S.card ≤ 2 * m + 1 := by
     by_cases h : S.card ≤ 1
@@ -779,17 +644,17 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
         omega
       obtain ⟨v, hv, hn⟩ := hex
       exact (hacts _ _ (hcl hu hv hn)).1
-  let cs := (S.map Fin.valEmbedding).sort (· ≤ ·)
-  have hcs (v : ℕ) : v ∈ cs ↔ ∃ u ∈ S, (u : ℕ) = v := by
-    simp [cs, Finset.mem_sort]
-  have hcslen : cs.length = S.card := by simp [cs, Finset.length_sort]
+  let cs := (S.map Fin.valEmbedding).toList
+  have hcs (v : ℕ) : v ∈ cs ↔ ∃ u ∈ S, (u : ℕ) = v := by simp [cs]
+  have hcslen : cs.length = S.card := by simp [cs]
   refine ⟨(t, rs, cs), ?_, ?_⟩
-  · refine ⟨hw.1, hw.2.2, ⟨?_, ?_⟩, ⟨⟨strictly_sorted _, ?_⟩, hcslen.symm ▸ hS, ?_⟩,
+  · refine ⟨hw.1, hw.2.2, ⟨?_, ?_⟩, ⟨⟨Finset.nodup_toList _, ?_⟩, hcslen.symm ▸ hS, ?_⟩,
       ?_, ?_⟩
-    · exact (strictly_sorted sN).map makeRow (fun a b h => by simpa [rowKey] using h)
+    · simp only [rs, List.map_map]
+      exact s.attach.nodup_toList.map (Fin.val_injective.comp Subtype.val_injective)
     · intro r hr
       obtain ⟨u, rfl⟩ := (hrs _).mp hr
-      simpa only [rowKey] using u.val.isLt
+      exact u.val.isLt
     · intro v hv
       obtain ⟨u, -, rfl⟩ := (hcs _).mp hv
       exact u.isLt
@@ -800,12 +665,12 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
     · intro e he
       have help (v : ℕ) (hv : v ∈ us) : v ∈ rs.map Prod.fst := by
         let u : s := ⟨⟨v, hus v hv⟩, (mem_vertices _ _).mpr hv⟩
-        exact List.mem_map.mpr ⟨makeRow v, (hrs _).mpr ⟨u, rfl⟩, rowKey _⟩
+        exact List.mem_map.mpr ⟨makeRow u, (hrs _).mpr ⟨u, rfl⟩, rfl⟩
       exact (hends e he).imp (help _) (help _)
     · refine ⟨fun j => by simpa [t] using And.intro (hpos j) (hlen' j), ?_, ?_⟩
       · intro r hr j
         obtain ⟨u, rfl⟩ := (hrs _).mp hr
-        simp only [t, tripleAt_of, rowCoord]
+        simp only [t, makeRow, tripleAt_of]
         refine ⟨(har j u).1, ?_⟩
         by_cases hd : s = Finset.univ
         · exact Or.inl (by rw [hrslen, hd, Finset.card_univ, Fintype.card_fin])
@@ -813,9 +678,8 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
       · intro r hr v hv hne
         obtain ⟨u, rfl⟩ := (hrs _).mp hr
         obtain ⟨v, rfl⟩ := (hrs _).mp hv
-        simp only [rowKey] at hne
         have hn : (u.val : Fin i.1) ≠ v.val := fun h => hne (congrArg Fin.val h)
-        simp only [rowKey, t, tripleAt_of, rowCoord]
+        simp only [t, makeRow, tripleAt_of]
         exact ((in_graph.trans (and_iff_right hn)).symm.trans (hcir u v (fun h => hn
           (congrArg Subtype.val h)))).trans (exists_congr fun j => (hiff j u v).symm)
   · have ht (j : Fin 3) : (bitEncode (c' j, l' j)).length ≤ 3 * B + 1 := by
@@ -834,12 +698,7 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
       omega
     have hrow (r : Row) (hr : r ∈ rs) : (bitEncode r).length ≤ 7 * B + 3 := by
       obtain ⟨u, rfl⟩ := (hrs _).mp hr
-      have he : makeRow u.val.val = (u.val.val, tripleOf fun j => a' j u) := by
-        have hh : ∃ v : s, (v.val : ℕ) = u.val.val := ⟨u, rfl⟩
-        have hchoose : hh.choose = u := Subtype.ext (Fin.ext hh.choose_spec)
-        dsimp only [makeRow]
-        rw [dite_eq_left hh, hchoose]
-      simp only [he, tripleOf, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      simp only [makeRow, tripleOf, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       have := hvSize u.val
       have := (has 0 u).trans hsz
       have := (has 1 u).trans hsz
@@ -847,9 +706,10 @@ private theorem certificate_complete {x : List Bool} {i : CliqueUnitThreeTrackIn
       omega
     have hrl := (length_bitEncode_list_le hrow).trans
       (Nat.mul_le_mul_right _ (hrslen.symm ▸ hlen))
-    have hcl' := (list_nat_encode_length_le cs B (fun v hv => by
+    have hcl' := (length_bitEncode_list_le (l := cs) (m := B) (fun v hv => by
       obtain ⟨u, -, rfl⟩ := (hcs _).mp hv
-      exact hvSize u)).trans (Nat.mul_le_mul_right _ (hcslen.symm ▸ hSlen))
+      simpa only [BinaryNatEncoding.length_bitEncode] using hvSize u)).trans
+      (Nat.mul_le_mul_right _ (hcslen.symm ▸ hSlen))
     rw [length_bitEncode_prod, length_bitEncode_prod (rs, cs)]
     change 2 * (bitEncode t).length + 1 + (2 * (bitEncode rs).length + 1 +
       (bitEncode cs).length) ≤ 200 * (m + 1) * (B + 1)
@@ -860,22 +720,27 @@ bounded certificate checkable in polynomial time. -/
 public theorem cliqueUnitThreeCircularTrack_mem_NP :
     cliqueUnitThreeCircularTrackDec ∈ Cslib.Complexity.NP := by
   classical
-  have hx : PolyDecodable CliqueUnitThreeTrackInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat)) polyDecodable_nat)
-  have htr : ∀ {α : Type} [BitstringEncoding α], PolyDecodable α → PolyDecodable (Triple α) :=
-    fun h => polyDecodable_prod h (polyDecodable_prod h h)
-  have hw : PolyDecodable Certificate :=
-    polyDecodable_prod (htr (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        (htr polyDecodable_nat))) (polyDecodable_list polyDecodable_nat))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CliqueUnitThreeTrackFeasible i)
-    (check := certifies) hx hw (certificateBound Polynomial.X) (fun x => ?_) checkCertificate
-    (fun _ _ h => certificate_sound h) (fun x i hi h => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have ct {α : Type} [BitstringEncoding α] (h : PolyCanonical α) : PolyCanonical (Triple α) :=
+    polyCanonical_prod h (polyCanonical_prod h h)
+  have dt {α : Type} [BitstringEncoding α] (h : PolyDecodable α) : PolyDecodable (Triple α) :=
+    polyDecodable_prod h (polyDecodable_prod h h)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (ct (polyCanonical_prod cn cn))
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn (ct cn)))
+        (polyCanonical_list cn)))
+    (polyDecodable_prod (dt (polyDecodable_prod dn dn))
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (dt dn)))
+        (polyDecodable_list dn)))
+    (P := fun i => WellFormed i ∧ CliqueUnitThreeTrackFeasible i) (fun x => ?_) checkCertificate
+    (fun _ _ h => certificate_sound (of_decide_eq_true h)) (certificateBound Polynomial.X)
+    (fun i h => ?_)
   · cases hi : bitDecode (α := CliqueUnitThreeTrackInstance) x <;>
       simp [cliqueUnitThreeCircularTrackDec, hi]
-  · obtain ⟨w, hc, hb⟩ := certificate_complete hi h.1 h.2
-    exact ⟨w, hc, by simpa [certificateBound, bitBudget, coordinateBound] using hb⟩
+  · obtain ⟨w, hc, hb⟩ := certificate_complete h.1 h.2
+    exact ⟨w, decide_eq_true hc, by simpa [certificateBound, bitBudget, coordinateBound] using hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueUnitThreeCircularTrack
