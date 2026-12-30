@@ -23,49 +23,24 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- Pointwise splitting identity behind the left-hand recurrence. Writing
-`Nat.choose (n + 1)` at `k` and `k + 1` through `Nat.choose_mul_succ_eq` and
-`Nat.choose_succ_right_eq` exhibits both children as multiples of
-`Nat.choose n k`; since the two cofactors `(n + 1 - k)` and `(k + 1)` add up
-to `n + 2`, clearing denominators gives the stated reciprocal identity. -/
+/-- For natural numbers $k \le n$, the reciprocal of $\binom{n}{k}$ is $\frac{n+1}{n+2}$
+times the sum of the reciprocals of the entries at $k$ and $k+1$ in row $n+1$. -/
 private theorem recip_choose_split (n k : ℕ) (hk : k ≤ n) :
     ((Nat.choose n k : Rat))⁻¹
       = (((n : Rat) + 1) / ((n : Rat) + 2))
         * (((Nat.choose (n + 1) k : Rat))⁻¹
             + ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹) := by
-  have hE1 : (Nat.choose n k : Rat) * ((n : Rat) + 1)
-      = (Nat.choose (n + 1) k : Rat) * ((n + 1 - k : ℕ) : Rat) := by
-    have hR := congrArg (Nat.cast : ℕ → Rat) (Nat.choose_mul_succ_eq n k)
-    simpa using hR
-  have hE2 : (Nat.choose (n + 1) (k + 1) : Rat) * ((k : Rat) + 1)
-      = ((n : Rat) + 1) * (Nat.choose n k : Rat) := by
-    have h : Nat.choose (n + 1) (k + 1) * (k + 1)
-        = (n + 1) * Nat.choose n k :=
-      calc Nat.choose (n + 1) (k + 1) * (k + 1)
-          = Nat.choose (n + 1) k * (n + 1 - k) :=
-            Nat.choose_succ_right_eq (n + 1) k
-        _ = Nat.choose n k * (n + 1) := (Nat.choose_mul_succ_eq n k).symm
-        _ = (n + 1) * Nat.choose n k := Nat.mul_comm _ _
-    have hR := congrArg (Nat.cast : ℕ → Rat) h
-    simpa using hR
-  have hUV : ((n + 1 - k : ℕ) : Rat) + ((k : Rat) + 1) = (n : Rat) + 2 := by
-    have h : (n + 1 - k) + (k + 1) = n + 2 := by omega
-    have hR := congrArg (Nat.cast : ℕ → Rat) h
-    simpa using hR
-  have : (Nat.choose n k : Rat) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos hk).ne'
-  have : (Nat.choose (n + 1) k : Rat) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.le_succ_of_le hk)).ne'
-  have : (Nat.choose (n + 1) (k + 1) : Rat) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.succ_le_succ hk)).ne'
-  have : ((n : Rat) + 2) ≠ 0 := by
-    have h : ((n + 2 : ℕ) : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simpa using h
+  have h₁ := congrArg (Nat.cast : ℕ → Rat) (Nat.choose_mul_succ_eq n k)
+  have h₂ := congrArg (Nat.cast : ℕ → Rat) (Nat.add_one_mul_choose_eq n k)
+  push_cast [Nat.cast_sub (Nat.le_succ_of_le hk)] at h₁ h₂
+  have : (n.choose k : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_ne_zero hk)
+  have : ((n + 1).choose k : Rat) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.choose_ne_zero (Nat.le_succ_of_le hk))
+  have : ((n + 1).choose (k + 1) : Rat) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.choose_ne_zero (Nat.succ_le_succ hk))
+  have : (n : Rat) + 2 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
   field_simp
-  linear_combination (-((Nat.choose (n + 1) (k + 1) : Rat))) * hE1
-    + ((Nat.choose (n + 1) k : Rat)) * hE2
-    - (((Nat.choose (n + 1) k : Rat))
-        * ((Nat.choose (n + 1) (k + 1) : Rat))) * hUV
+  linear_combination -((n + 1).choose (k + 1) : Rat) * h₁ - ((n + 1).choose k : Rat) * h₂
 
 /-- Left-hand recurrence: summing `recip_choose_split` over `k` expresses the
 `n`-sum through two shifted copies of the `(n + 1)`-sum, each equal to that
@@ -75,69 +50,18 @@ private theorem lhs_recurrence (n : ℕ) :
     (Finset.range (n + 1 + 1)).sum (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
       = 1 + ((((n : Rat) + 2) / (2 * ((n : Rat) + 1)))
         * ((Finset.range (n + 1)).sum (fun k => ((Nat.choose n k : Rat))⁻¹))) := by
-  have hsum : (Finset.range (n + 1)).sum (fun k => ((Nat.choose n k : Rat))⁻¹)
-      = (((n : Rat) + 1) / ((n : Rat) + 2))
-        * ((Finset.range (n + 1)).sum
-            (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹
-              + ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : k ≤ n := by
-      have := Finset.mem_range.mp hk
-      omega
-    exact recip_choose_split n k hkn
-  have hfirst : (Finset.range (n + 1)).sum
-        (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
-      = (Finset.range (n + 1 + 1)).sum
-          (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹) - 1 := by
-    have hsucc : (Finset.range (n + 1 + 1)).sum
-          (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
-        = (Finset.range (n + 1)).sum (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
-          + ((Nat.choose (n + 1) (n + 1) : Rat))⁻¹ :=
-      Finset.sum_range_succ (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹) (n + 1)
-    have hlast : ((Nat.choose (n + 1) (n + 1) : Rat))⁻¹ = 1 := by
-      rw [Nat.choose_self]
-      simp
-    rw [hlast] at hsucc
-    linear_combination -1 * hsucc
-  have hsecond : (Finset.range (n + 1)).sum
-        (fun k => ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹)
-      = (Finset.range (n + 1 + 1)).sum
-          (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹) - 1 := by
-    have hsucc : (Finset.range (n + 1 + 1)).sum
-          (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
-        = (Finset.range (n + 1)).sum
-            (fun k => ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹)
-          + ((Nat.choose (n + 1) 0 : Rat))⁻¹ :=
-      Finset.sum_range_succ' (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹) (n + 1)
-    have hfirst0 : ((Nat.choose (n + 1) 0 : Rat))⁻¹ = 1 := by
-      rw [Nat.choose_zero_right]
-      simp
-    rw [hfirst0] at hsucc
-    linear_combination -1 * hsucc
-  have hsplit : (Finset.range (n + 1)).sum
-        (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹
-          + ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹)
-      = (Finset.range (n + 1)).sum (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)
-        + (Finset.range (n + 1)).sum
-          (fun k => ((Nat.choose (n + 1) (k + 1) : Rat))⁻¹) :=
-    Finset.sum_add_distrib
-  have : ((n : Rat) + 1) ≠ 0 := by
-    have h : ((n + 1 : ℕ) : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simpa using h
-  have : ((n : Rat) + 2) ≠ 0 := by
-    have h : ((n + 2 : ℕ) : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simpa using h
-  have : (2 : Rat) ≠ 0 := by decide
-  have heq : (Finset.range (n + 1)).sum (fun k => ((Nat.choose n k : Rat))⁻¹)
-      = (((n : Rat) + 1) / ((n : Rat) + 2))
-        * (2 * ((Finset.range (n + 1 + 1)).sum
-            (fun k => ((Nat.choose (n + 1) k : Rat))⁻¹)) - 2) := by
-    rw [hsum, hsplit, hfirst, hsecond]
-    ring
-  field_simp at heq ⊢
-  linear_combination -1 * heq
+  let f (k : ℕ) := ((n + 1).choose k : Rat)⁻¹
+  have hlast := Finset.sum_range_succ f (n + 1)
+  have hfirst := Finset.sum_range_succ' f (n + 1)
+  simp [f] at hlast hfirst
+  have hsum := Finset.sum_congr (s₁ := Finset.range (n + 1)) rfl
+    fun k hk => recip_choose_split n k (Finset.mem_range_succ_iff.mp hk)
+  rw [← Finset.mul_sum, Finset.sum_add_distrib] at hsum
+  rw [hsum, eq_sub_of_add_eq hlast.symm, eq_sub_of_add_eq hfirst.symm]
+  have : (n : Rat) + 1 ≠ 0 := Nat.cast_add_one_ne_zero n
+  have : (n : Rat) + 2 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
+  field_simp
+  ring
 
 /-- Right-hand recurrence: peeling the top term off the `Icc` sum writes the
 `(n + 1)`-side through the `n`-side, and the new top term cancels the leading
@@ -149,26 +73,9 @@ private theorem rhs_recurrence (n : ℕ) :
         * ((((n : Rat) + 1) / (2 : Rat) ^ (n + 1))
           * ((Finset.Icc 1 (n + 1)).sum
             (fun k => (2 : Rat) ^ k / (k : Rat))))) := by
-  have hU : (Finset.Icc 1 (n + 1 + 1)).sum (fun k => (2 : Rat) ^ k / (k : Rat))
-      = (Finset.Icc 1 (n + 1)).sum (fun k => (2 : Rat) ^ k / (k : Rat))
-        + (2 : Rat) ^ (n + 1 + 1) / ((((n + 1 + 1 : ℕ))) : Rat) :=
-    Finset.sum_Icc_succ_top (by omega) (fun k => (2 : Rat) ^ k / (k : Rat))
-  have hcast : ((((n + 1 + 1 : ℕ))) : Rat) = (n : Rat) + 2 := by
-    have h : (n + 1 + 1) = n + 2 := by omega
-    have hR := congrArg (Nat.cast : ℕ → Rat) h
-    simpa using hR
-  have hpow_eq : (2 : Rat) ^ (n + 1 + 1) = 2 * (2 : Rat) ^ (n + 1) := by
-    rw [pow_succ]
-    ring
-  have : ((n : Rat) + 1) ≠ 0 := by
-    have h : ((((n + 1 : ℕ))) : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simpa using h
-  have : ((n : Rat) + 2) ≠ 0 := by
-    have h : ((((n + 2 : ℕ))) : Rat) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simpa using h
-  have : (2 : Rat) ≠ 0 := by decide
-  have : (2 : Rat) ^ (n + 1) ≠ 0 := pow_ne_zero _ (by decide)
-  rw [hU, hcast, hpow_eq]
+  have : (n : Rat) + 1 ≠ 0 := Nat.cast_add_one_ne_zero n
+  have : (n : Rat) + 2 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
+  rw [Finset.sum_Icc_succ_top (by omega), Nat.cast_add n 2, Nat.cast_ofNat, pow_succ _ (n + 1)]
   field_simp
   ring
 
