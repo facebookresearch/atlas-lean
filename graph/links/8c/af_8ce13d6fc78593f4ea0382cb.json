@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/bibliometrics/corpus-h-index.md"}], "id": "af_8ce13d6fc78593f4ea0382cb", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/bibliometrics/corpus-h-index.md"}], "id": "af_8ce13d6fc78593f4ea0382cb", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.Bibliometrics.corpusHIndex"}}]}
