@@ -221,11 +221,6 @@ private theorem kfold_star_dotProduct_rest (x : List Bool) (j : ℕ) :
 
 /-! ### Layout -/
 
-/-- The register is `k` copies of `n + m + a` qubits and `n + (k + 2)` further qubits. -/
-private theorem kfold_width (k n m a : ℕ) :
-    n + k * m + kfoldAncilla k n a = k * (n + m + a) + (n + (k + 2)) := by
-  simp only [kfoldAncilla]
-  ring
 /-- Rest positions lie in the register. -/
 private theorem kfoldRestPos_lt {k n m a r : ℕ} (hr : r < n + (k + 2)) :
     kfoldRestPos k n m a r < n + k * m + kfoldAncilla k n a := by

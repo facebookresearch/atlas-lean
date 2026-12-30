@@ -250,12 +250,6 @@ private theorem prod_indicator [DecidableEq ι] [DecidableEq S] (θ : ι → S) 
   (Finset.prod_ite_eq' Finset.univ i (fun k => if θ k = c then (1 : ℝ) else 0)).trans
     (by simp)
 
-/-- A likelihood row against one signal's indicator. -/
-private theorem sum_lik_indicator [DecidableEq S] (ω : Ω) (c : S) :
-    ∑ x, M.lik ω x * (if x = c then (1 : ℝ) else 0) = M.lik ω c := by
-  simp only [mul_ite, mul_one, mul_zero]
-  simp
-
 /-- The profile law is a probability distribution on signal profiles. -/
 theorem sum_profileLaw [DecidableEq ι] : ∑ θ : ι → S, M.profileLaw θ = 1 := by
   have h := M.sum_profileLaw_mul_prod (ι := ι) (fun _ _ => 1)

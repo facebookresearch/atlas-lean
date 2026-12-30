@@ -275,20 +275,6 @@ private def TBset (B : ℕ) : Set (ℕ × ℕ) :=
 
 private theorem iterate3_eq {α : Type*} (f : α → α) (x : α) : f^[3] x = f (f (f x)) := rfl
 
-/-- S = T when d1 = d2 or d1 + d2 = B. -/
-private theorem ST_eq_of {B d1 d2 S T : ℕ} (hB : Odd B)
-    (hS : S = if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1)
-    (hT : T = if 2 * d2 ≥ B then 2 * d2 - B else B - 2 * d2)
-    (h : d1 = d2 ∨ d1 + d2 = B) : S = T := by
-  obtain ⟨k, hk⟩ := hB
-  rcases h with rfl | hsum
-  · rw [hS, hT]
-  · by_cases hA : 2 * d1 ≥ B <;> by_cases hC : 2 * d2 ≥ B
-    · simp only [hS, hT, hA, hC, ite_true]; omega
-    · simp only [hS, hT, hA, hC, ite_true, ite_false]; omega
-    · simp only [hS, hT, hA, hC, ite_false, ite_true]; omega
-    · simp only [hS, hT, hA, hC, ite_false]; omega
-
 /-- Good lemma (S ≠ T form): K d lands in T. -/
 private theorem kap_mem_T_of_STne {B d1 d2 S T : ℕ} (hB : Odd B)
     (hS : S = if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1)
