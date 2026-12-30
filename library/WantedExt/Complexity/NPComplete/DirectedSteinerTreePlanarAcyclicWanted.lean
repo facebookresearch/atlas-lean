@@ -20,6 +20,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND12] STEINER TREE IN GRAPHS.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclicDirectedSteinerTreePlanarAcyclicMemNP
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclicDefs
@@ -63,10 +64,5 @@ membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
 `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
 `CSLibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclicHardness`.
 -/
-
-/-- **DIRECTED STEINER TREE in planar acyclic graphs with equal weights belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted directedSteinerTreePlanarAcyclic_mem_NP :
-    directedSteinerTreePlanarAcyclicDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclic
