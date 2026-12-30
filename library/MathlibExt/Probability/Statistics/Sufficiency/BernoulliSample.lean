@@ -53,69 +53,11 @@ open MeasureTheory Filter Topology
 
 open scoped BigOperators ENNReal NNReal
 
-private theorem filter_false_eq_filter_not_true (n : ℕ) (ω : Fin n → Bool) :
-    Finset.univ.filter (fun i => ω i = false) =
-      Finset.univ.filter (fun i => ¬ω i = true) := by
-  apply Finset.filter_congr
-  intro i _
-  constructor
-  · intro h1 h2
-    have hcon : (false : Bool) = true := h1.symm.trans h2
-    exact Bool.false_ne_true hcon
-  · intro h1
-    exact Bool.eq_false_of_not_eq_true h1
-
-private theorem card_true_add_card_false (n : ℕ) (ω : Fin n → Bool) :
-    (Finset.univ.filter (fun i => ω i = true)).card +
-      (Finset.univ.filter (fun i => ω i = false)).card = n := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i : Fin n => ω i = true)
-  have hfil : Finset.univ.filter (fun i : Fin n => ¬ω i = true) =
-      Finset.univ.filter (fun i => ω i = false) :=
-    (filter_false_eq_filter_not_true n ω).symm
-  rw [hfil] at h
-  rwa [Finset.card_univ, Fintype.card_fin] at h
-
-private theorem card_false_eq_sub (n : ℕ) (ω : Fin n → Bool) :
-    (Finset.univ.filter (fun i => ω i = false)).card =
-      n - (Finset.univ.filter (fun i => ω i = true)).card := by
-  have h := card_true_add_card_false n ω
-  omega
-
 private theorem prod_ite_eq_pow_mul_pow (n : ℕ) (ω : Fin n → Bool) (a b : ℝ≥0∞) :
     (∏ i, (if ω i then a else b)) =
       a ^ (Finset.univ.filter fun i => ω i = true).card *
         b ^ (Finset.univ.filter fun i => ω i = false).card := by
-  have hsplit := Finset.prod_filter_mul_prod_filter_not Finset.univ
-    (fun i : Fin n => ω i = true) (fun i => if ω i then a else b)
-  have htrue : (∏ x ∈ Finset.univ with ω x = true, (if ω x then a else b)) =
-      a ^ (Finset.univ.filter fun i => ω i = true).card := by
-    have hfun : ∀ x ∈ Finset.univ.filter (fun i : Fin n => ω i = true),
-        (if ω x then a else b) = a := by
-      intro x hx
-      have hmem : ω x = true := (Finset.mem_filter.mp hx).2
-      simp [hmem]
-    have hcongr : (Finset.univ.filter fun i : Fin n => ω i = true).prod
-        (fun x => if ω x then a else b) =
-        (Finset.univ.filter fun i : Fin n => ω i = true).prod (fun _ => a) :=
-      Finset.prod_congr rfl hfun
-    rw [hcongr, Finset.prod_const]
-  have hfalse_not : (∏ x ∈ Finset.univ with ¬ω x = true, (if ω x then a else b)) =
-      b ^ (Finset.univ.filter fun i : Fin n => ¬ω i = true).card := by
-    have hfun : ∀ x ∈ Finset.univ.filter (fun i : Fin n => ¬ω i = true),
-        (if ω x then a else b) = b := by
-      intro x hx
-      have hmem : ¬ω x = true := (Finset.mem_filter.mp hx).2
-      simp [hmem]
-    have hcongr : (Finset.univ.filter fun i : Fin n => ¬ω i = true).prod
-        (fun x => if ω x then a else b) =
-        (Finset.univ.filter fun i : Fin n => ¬ω i = true).prod (fun _ => b) :=
-      Finset.prod_congr rfl hfun
-    rw [hcongr, Finset.prod_const]
-  have hfil : Finset.univ.filter (fun i : Fin n => ¬ω i = true) =
-      Finset.univ.filter (fun i => ω i = false) :=
-    (filter_false_eq_filter_not_true n ω).symm
-  rw [← hsplit, htrue, hfalse_not, hfil]
+  simp only [Finset.prod_ite, Finset.prod_const, Bool.not_eq_true]
 
 private theorem withDensity_count_singleton (n : ℕ)
     (f : (Fin n → Bool) → ℝ≥0∞) (a : Fin n → Bool) :
@@ -225,8 +167,10 @@ theorem bernoulliFamily_count_sufficient (n : ℕ) :
   have hcount : bernoulliCount n ω =
       (Finset.univ.filter fun i => ω i = true).card := rfl
   have hcard : (Finset.univ.filter fun i : Fin n => ω i = false).card =
-      n - (Finset.univ.filter fun i => ω i = true).card :=
-    card_false_eq_sub n ω
+      n - (Finset.univ.filter fun i => ω i = true).card := by
+    have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => ω i = true)
+    simp only [Bool.not_eq_true, Finset.card_univ, Fintype.card_fin] at h
+    omega
   rw [hcount, hcard]
 
 end MathlibExt.Probability.Statistics.Sufficiency
