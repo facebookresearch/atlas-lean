@@ -64,40 +64,8 @@ theorem sequentialLimitPost_toProduct :
 
 private theorem sequentialHomotopyLimitCoefficientMap_f (n : ℤ) :
     (sequentialHomotopyLimitCoefficientMap Φ A).f n =
-      (sequentialHomotopyLimitConeCoefficientMap Φ A).f (n - 1) := by
-  let F : CochainComplex C ℤ ⥤ CochainComplex D ℤ :=
-    Φ.mapHomologicalComplex (ComplexShape.up ℤ)
-  let S : CochainComplex D ℤ ⥤ CochainComplex D ℤ := CochainComplex.shiftFunctor D (-1 : ℤ)
-  let K : CochainComplex C ℤ := sequentialHomotopyLimitCone A
-  let L : CochainComplex D ℤ := sequentialHomotopyLimitCone (A ⋙ F)
-  let t : F.obj K ⟶ L := sequentialHomotopyLimitConeCoefficientMap Φ A
-  let u : F.obj (sequentialHomotopyLimit A) ⟶ S.obj (F.obj K) :=
-    (F.commShiftIso (-1 : ℤ)).hom.app K
-  let X : D := (F.obj K).X (n - 1)
-  let Y : D := L.X (n - 1)
-  let uComp : X ⟶ X := u.f n
-  let tComp : X ⟶ Y := (S.map t).f n
-  let comp : X ⟶ Y := (u ≫ S.map t).f n
-  have hu : uComp = 𝟙 X :=
-    Functor.mapHomologicalComplex_commShiftIso_hom_app_f Φ K (-1 : ℤ) n
-  have ht : tComp = t.f (n - 1) :=
-    CochainComplex.shiftFunctor_map_f' t (-1 : ℤ) n
-  have hcomp : comp = uComp ≫ tComp := HomologicalComplex.comp_f u (S.map t) n
-  have h : uComp ≫ tComp = t.f (n - 1) := by
-    rw [hu, Category.id_comp, ht]
-  change comp = t.f (n - 1)
-  exact hcomp.trans h
-
-private theorem sequentialHomotopyLimit_snd_v
-    (T : ℕᵒᵖ ⥤ CochainComplex C ℤ) (n : ℤ) :
-    (mappingCone.snd (sequentialDifference T)).v (n - 1) (n - 1) (add_zero (n - 1)) =
-      sequentialHomotopyLimitSecond T n := by
-  let K : CochainComplex C ℤ := mappingCone (sequentialDifference T)
-  let L : CochainComplex C ℤ := sequentialProduct T
-  let snd (i : ℤ) : K.X i ⟶ L.X i := homotopyCofiber.sndX (sequentialDifference T) i
-  change (CochainComplex.HomComplex.Cochain.ofHoms (F := K) (G := L) snd).v
-    (n - 1) (n - 1) (add_zero (n - 1)) = snd (n - 1)
-  exact CochainComplex.HomComplex.Cochain.ofHoms_v (F := K) (G := L) snd (n - 1)
+      (sequentialHomotopyLimitConeCoefficientMap Φ A).f (n - 1) :=
+  Category.id_comp _
 
 /-- The actual shifted-cone coefficient map preserves the first native projection. -/
 @[reassoc]
@@ -119,9 +87,8 @@ theorem sequentialHomotopyLimitCoefficientMap_second (n : ℤ) :
       Φ.map (sequentialHomotopyLimitSecond A n) ≫
         (piComparison (Φ.mapHomologicalComplex (ComplexShape.up ℤ))
           (fun k : ℕ => A.obj (op k))).f (n - 1) := by
-  let B : ℕᵒᵖ ⥤ CochainComplex D ℤ := A ⋙ Φ.mapHomologicalComplex (ComplexShape.up ℤ)
   have h := sequentialHomotopyLimitConeCoefficientMap_second Φ A (n - 1)
-  rw [sequentialHomotopyLimit_snd_v B n, sequentialHomotopyLimit_snd_v A n] at h
+  erw [HomComplex.Cochain.ofHoms_v, HomComplex.Cochain.ofHoms_v] at h
   rw [sequentialHomotopyLimitCoefficientMap_f Φ A n]
   exact h
 
@@ -176,7 +143,7 @@ theorem sequentialLimitToHomotopyLimit_coefficient :
       rw [Category.assoc, hc, ← Category.assoc, ha, zero_comp]
     have hright : (post.f n ≫ g.f n) ≫ p = (0 : X ⟶ Z) := by
       rw [Category.assoc, hB, comp_zero]
-    rw [sequentialHomotopyLimit_snd_v B n]
+    erw [HomComplex.Cochain.ofHoms_v]
     change x ≫ p = y ≫ p
     let project (u : X ⟶ Y) : X ⟶ Z := u ≫ p
     exact ((congrArg project hx).trans hleft).trans
