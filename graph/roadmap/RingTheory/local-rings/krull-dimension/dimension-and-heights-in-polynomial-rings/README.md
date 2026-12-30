@@ -13,6 +13,10 @@ For one variable, the lower and upper bounds on dimension apply to every commuta
 - [Extending a maximal ideal to a polynomial ring preserves its height](height-of-an-extended-maximal-ideal.md)
 - [The height of a maximal polynomial ideal exceeds its contraction height by one](height-of-a-maximal-ideal-upstairs.md)
 
+## Adjoining a fraction
+
+- [Adjoining a fraction of two coprime nonunits to a two-dimensional factorial local ring](adjoining-a-fraction-of-two-nonunits.md)
+
 ## Several variables
 
 - [Dimension over a Noetherian base with an arbitrary set of variables](arbitrary-variable-noetherian-formula.md)
