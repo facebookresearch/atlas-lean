@@ -17,11 +17,12 @@ in which each map $\mathcal Y_i\to\mathcal Y_{i-1}$ is the blow-up of a closed p
 
 ## Proof depends on
 
-None.
+- [Domination of the minimal regular model](domination-of-the-minimal-regular-model.md)
+- [Point factorization between regular arithmetic surfaces](point-factorization-between-regular-arithmetic-surfaces.md)
 
 ## Expansion
 
-The mapping property of the minimal regular model and factorization of a proper birational morphism between regular arithmetic surfaces into point blow-ups.
+Check the convention on the generic identification against the source. Minimality gives the unique proper birational morphism. Apply point factorization to that morphism, with the chosen identification on the generic fibre. The intermediate surfaces are regular. An isomorphism identifies the two models and needs no blow-up.
 
 ## Sources
 
