@@ -15,7 +15,7 @@ Here $W(X)$ is the set of words over $X \cup X^{-1}$, a finite presentation $P =
 
 ## Proof depends on
 
-- [No algorithm finds a torsion element of a finitely presented group from one of its torsion orders](no-algorithm-finds-torsion-elements.md) (Lemma 6.5 of the source)
+- [No algorithm finds a torsion element of a finitely presented group from one of its torsion orders](finding-torsion-elements-is-unsolvable.md) (Lemma 6.5 of the source)
 - [Presentation of a cyclic group](../../presentations-of-standard-groups/presentation-of-a-cyclic-group.md) (the group of $\langle t \mid t^n \rangle$ is cyclic of order $n$)
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md) (sending $t$ to an element of order $n$)
 - [The order of the image of an element divides its order](../../../orders-and-spectra/element-orders/order-of-the-image-of-an-element-divides-its-order.md) (the image of $t$ has finite order)
