@@ -24,6 +24,7 @@ public import MathlibExt.RingTheory.CyclicCohomology
 public import MathlibExt.RingTheory.CyclicRowExactness
 public import Mathlib.Algebra.Homology.QuasiIso
 import MathlibExt.Algebra.Homology.CyclicModuleHomology
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 
 /-!
 # The total complex of the cyclic bicomplex
@@ -536,93 +537,28 @@ section Reduction
 variable {R A M : Type*} [CommRing R] [NonUnitalSemiring A] [Module R A]
   [IsScalarTower R A A] [SMulCommClass R A A] [AddCommGroup M] [Module R M]
 
-/-- **Killing one column.** Let `x` be a family of cochains whose total differential vanishes in
-row `k ≤ m`, and let `y` be a total cochain of degree `m` whose total differential agrees with `x`
-in the rows `q < k`. If `k + 1` is invertible, adding a suitable cochain in row `k` to `y` makes
-them agree in the rows `q ≤ k`, by exactness of row `k` away from column zero. -/
-private theorem exists_forall_lt_succ_eq_cyclicTotalDifferentialAux {m k : ℕ} (hk : k ≤ m)
-    (hR : IsUnit ((k : R) + 1)) {x : ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦
-        A) M}
-    (hdx : cyclicTotalDifferentialAux R A M (m + 1) x k = 0)
-    {y : ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦ A) M}
-    (hy : y ∈ cyclicTotalCochains R A M m)
-    (hxy : ∀ q < k, x q = cyclicTotalDifferentialAux R A M m y q) :
-    ∃ y' ∈ cyclicTotalCochains R A M m,
-      ∀ q < k + 1, x q = cyclicTotalDifferentialAux R A M m y' q := by
-  -- the remainder `x - D y` vanishes below row `k` and has the same differential as `x`
-  have hlt : ∀ q < k, (x - cyclicTotalDifferentialAux R A M m y) q = 0 := fun q hq ↦ by
-    rw [Pi.sub_apply, hxy q hq, sub_self]
-  rw [← sub_zero (cyclicTotalDifferentialAux R A M (m + 1) x),
-    ← cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hy, ← map_sub,
-    cyclicTotalDifferentialAux_apply_of_forall_lt _ _ _ hlt,
+/-- **Killing one column.** Let `x` be a family of cochains vanishing below row `k ≤ m` whose total
+differential, with `x` placed in degree `m + 1`, vanishes in row `k`. If `k + 1` is invertible in
+`R`, subtracting the total differential of a suitable cochain in row `k`, placed in degree `m`,
+makes `x` vanish in the rows `q ≤ k`, by exactness of row `k` away from column zero. -/
+private theorem exists_forall_lt_succ_sub_cyclicTotalDifferentialAux_single_eq_zero {m k : ℕ}
+    (hk : k ≤ m) (hR : IsUnit ((k : R) + 1))
+    {x : ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦ A) M}
+    (hlt : ∀ q < k, x q = 0) (hdx : cyclicTotalDifferentialAux R A M (m + 1) x k = 0) :
+    ∃ z : MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦ A) M,
+      ∀ q < k + 1, (x - cyclicTotalDifferentialAux R A M m (Pi.single k z)) q = 0 := by
+  rw [cyclicTotalDifferentialAux_apply_of_forall_lt _ _ _ hlt,
     show m + 1 - k = m - k + 1 by omega] at hdx
   have := hR.invertible
-  obtain ⟨z, hz⟩ : (x - cyclicTotalDifferentialAux R A M m y) k ∈
-      LinearMap.range (cyclicBicomplexHorizontal R A M (m - k) k) := by
+  obtain ⟨z, hz⟩ : x k ∈ LinearMap.range (cyclicBicomplexHorizontal R A M (m - k) k) := by
     rw [range_cyclicBicomplexHorizontal_eq_ker_cyclicBicomplexHorizontal]
     exact hdx
-  refine ⟨y + Pi.single k z, add_mem hy (single_mem_cyclicTotalCochains hk z), fun q hq ↦ ?_⟩
-  rw [map_add, Pi.add_apply]
+  refine ⟨z, fun q hq ↦ ?_⟩
+  rw [Pi.sub_apply]
   rcases Nat.lt_succ_iff_lt_or_eq.1 hq with hq | rfl
-  · rw [cyclicTotalDifferentialAux_single_apply_of_lt m hq, add_zero, hxy q hq]
+  · rw [cyclicTotalDifferentialAux_single_apply_of_lt m hq, hlt q hq, sub_zero]
   · rw [cyclicTotalDifferentialAux_apply_of_forall_lt m q (Pi.single q z)
-      fun q' hq' ↦ Pi.single_eq_of_ne hq'.ne _, Pi.single_eq_same, hz, Pi.sub_apply,
-      add_sub_cancel]
-
-/-- **Killing the columns of a total cochain.** Let `x` be a total cochain of degree `m + 1` whose
-total differential vanishes below row `m + 1`. If `q + 1` is invertible for `q ≤ m`, then `x` is
-the sum of a cochain in column zero and the total differential of a total cochain of degree `m`. -/
-private theorem exists_eq_single_add_cyclicTotalDifferentialAux {m : ℕ}
-    (hR : ∀ q ≤ m, IsUnit ((q : R) + 1))
-    {x : ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦ A) M}
-    (hx : x ∈ cyclicTotalCochains R A M (m + 1))
-    (hdx : ∀ q ≤ m, cyclicTotalDifferentialAux R A M (m + 1) x q = 0) :
-    ∃ y ∈ cyclicTotalCochains R A M m, ∃ φ : MultilinearMap (RingHom.id R) (fun _ : Fin (m + 2) ↦
-        A) M,
-      x = (Pi.single (m + 1) φ : ∀ q : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (q + 1) ↦ A)
-          M) +
-        cyclicTotalDifferentialAux R A M m y := by
-  -- Kill the components in the rows `q < k`, by induction on `k`, using exactness of the rows
-  -- away from column zero.
-  have key (k : ℕ) (hk : k ≤ m + 1) : ∃ y ∈ cyclicTotalCochains R A M m,
-      ∀ q < k, x q = cyclicTotalDifferentialAux R A M m y q := by
-    induction k with
-    | zero => exact ⟨0, zero_mem _, fun q hq ↦ absurd hq (Nat.not_lt_zero q)⟩
-    | succ k ih =>
-      obtain ⟨y, hy, hxy⟩ := ih (by omega)
-      exact exists_forall_lt_succ_eq_cyclicTotalDifferentialAux (by omega) (hR k (by omega))
-        (hdx k (by omega)) hy hxy
-  -- The remainder vanishes below row `m + 1`, so it is concentrated in column zero.
-  obtain ⟨y, hy, hxy⟩ := key (m + 1) le_rfl
-  refine ⟨y, hy, (x - cyclicTotalDifferentialAux R A M m y) (m + 1), ?_⟩
-  rw [← eq_single_of_forall_lt (sub_mem hx (cyclicTotalDifferentialAux_mem hy))
-    fun q hq ↦ by rw [Pi.sub_apply, hxy q hq, sub_self], sub_add_cancel]
-
-/-- If the total differential of a total cochain `y` of degree `m` is a cochain `φ` in column
-zero of row `m + 1`, and `q + 1` is invertible for `q < m`, then `φ` is the Hochschild
-coboundary of a cyclic cochain. -/
-private theorem exists_hochschildCoboundary_eq_of_cyclicTotalDifferentialAux_eq_single {m : ℕ}
-    (hR : ∀ q < m, IsUnit ((q : R) + 1))
-    {y : ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin (k + 1) ↦ A) M}
-    (hy : y ∈ cyclicTotalCochains R A M m) {φ : MultilinearMap (RingHom.id R) (fun _ : Fin (m + 2)
-        ↦ A) M}
-    (hyφ : cyclicTotalDifferentialAux R A M m y = Pi.single (m + 1) φ) :
-    ∃ ψ ∈ cyclicCochains R A M m, hochschildCoboundary R A M m ψ = φ := by
-  -- Replace `y` by a cochain `Pi.single m ψ` in column zero with the same differential.
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : MultilinearMap (RingHom.id R) (fun _ : Fin (m + 1) ↦ A) M,
-      cyclicTotalDifferentialAux R A M m (Pi.single m ψ) = Pi.single (m + 1) φ := by
-    cases m with
-    | zero =>
-      exact ⟨y 0, by rwa [← eq_single_of_forall_lt hy fun q hq ↦ absurd hq (Nat.not_lt_zero q)]⟩
-    | succ m =>
-      obtain ⟨u, hu, ψ, rfl⟩ := exists_eq_single_add_cyclicTotalDifferentialAux
-        (fun q hq ↦ hR q (by omega)) hy fun q hq ↦ by
-          rw [hyφ, Pi.single_eq_of_ne (by omega)]
-      refine ⟨ψ, ?_⟩
-      rwa [map_add, cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hu, add_zero] at hyφ
-  refine ⟨ψ, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_, ?_⟩
-  · rw [hψ, Pi.single_eq_of_ne (Nat.lt_succ_self m).ne]
-  · rw [← (cyclicTotalDifferentialAux_single_self m ψ).2, hψ, Pi.single_eq_same]
+      fun q' hq' ↦ Pi.single_eq_of_ne hq'.ne _, Pi.single_eq_same, hz, sub_self]
 
 end Reduction
 
@@ -676,49 +612,6 @@ theorem cyclicCochainComplexToTotal_f (m : ℕ) :
       (cyclicCochainComplexXIso R A M m).hom ≫ ModuleCat.ofHom (cyclicCochainsToTotal R A M m) := by
   simp [cyclicCochainComplexToTotal]
 
-variable {R A M} in
-/-- A total cocycle of degree zero is a cyclic cochain in column zero. -/
-private theorem exists_cyclicCochainsToTotal_eq_of_zero (x : cyclicTotalCochains R A M 0)
-    (hx : cyclicTotalDifferential R A M 0 x = 0) :
-    ∃ φ, cyclicCochainsToTotal R A M 0 φ = x := by
-  have hx0 := eq_single_of_forall_lt x.2 fun q hq ↦ absurd hq (Nat.not_lt_zero q)
-  refine ⟨⟨x.1 0, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_⟩, Subtype.ext ?_⟩
-  · rw [← hx0, ← coe_cyclicTotalDifferential, hx, Submodule.coe_zero, Pi.zero_apply]
-  · rw [coe_cyclicCochainsToTotal_apply]
-    exact hx0.symm
-
-variable {R A M} in
-/-- A total cocycle of degree `m + 1` is a cyclic cochain in column zero up to a total
-coboundary, when `q + 1` is invertible for `q ≤ m`. -/
-private theorem exists_cyclicCochainsToTotal_add_cyclicTotalDifferential_eq {m : ℕ}
-    (hR : ∀ q ≤ m, IsUnit ((q : R) + 1)) (x : cyclicTotalCochains R A M (m + 1))
-    (hx : cyclicTotalDifferential R A M (m + 1) x = 0) :
-    ∃ φ y, cyclicCochainsToTotal R A M (m + 1) φ + cyclicTotalDifferential R A M m y = x := by
-  have hx' : cyclicTotalDifferentialAux R A M (m + 1) x.1 = 0 := by
-    rw [← coe_cyclicTotalDifferential, hx, Submodule.coe_zero]
-  obtain ⟨y, hy, w, hw⟩ := exists_eq_single_add_cyclicTotalDifferentialAux hR x.2
-    fun q _ ↦ by rw [hx', Pi.zero_apply]
-  refine ⟨⟨w, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_⟩, ⟨y, hy⟩,
-    Subtype.ext ?_⟩
-  · rw [eq_sub_of_add_eq hw.symm, map_sub, hx',
-      cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hy, sub_zero, Pi.zero_apply]
-  · rw [Submodule.coe_add, coe_cyclicCochainsToTotal_apply, coe_cyclicTotalDifferential]
-    exact hw.symm
-
-variable {R A M} in
-/-- A cyclic cochain in column zero which is a total coboundary is the coboundary of a cyclic
-cochain, when `q + 1` is invertible for `q < m`. -/
-private theorem exists_cyclicHochschildCoboundary_eq {m : ℕ}
-    (hR : ∀ q < m, IsUnit ((q : R) + 1)) (φ : cyclicCochains R A M (m + 1))
-    (y : cyclicTotalCochains R A M m)
-    (hy : cyclicTotalDifferential R A M m y = cyclicCochainsToTotal R A M (m + 1) φ) :
-    ∃ ψ, cyclicHochschildCoboundary R A M m ψ = φ := by
-  have hy' := congrArg Subtype.val hy
-  rw [coe_cyclicTotalDifferential, coe_cyclicCochainsToTotal_apply] at hy'
-  obtain ⟨ψ, hψ, hbψ⟩ :=
-    exists_hochschildCoboundary_eq_of_cyclicTotalDifferentialAux_eq_single hR y.2 hy'
-  exact ⟨⟨ψ, hψ⟩, Subtype.ext (by rw [coe_cyclicHochschildCoboundary_apply, hbψ])⟩
-
 /-- The components of the cochain map into the total complex are injective. -/
 private theorem cyclicCochainComplexToTotal_f_injective (n : ℕ) :
     Function.Injective ((cyclicCochainComplexToTotal R A M).f n) := fun φ ψ h ↦
@@ -727,107 +620,75 @@ private theorem cyclicCochainComplexToTotal_f_injective (n : ℕ) :
       rw [← cyclicCochainComplexToTotal_f_apply, ← cyclicCochainComplexToTotal_f_apply, h]
 
 variable {R A M} in
-/-- In degree `m`, a cyclic cochain whose image in the total complex is a total coboundary is a
-cyclic coboundary, when `q + 1` is invertible for `q < m`. Here `p` is the degree preceding
-`m`. -/
-private theorem exists_cyclicCochainComplex_d_eq {m p : ℕ} (hp : (ComplexShape.up ℕ).prev m = p)
-    (hR : ∀ q < m, IsUnit ((q : R) + 1)) (φ : (cyclicCochainComplex R A M).X m)
-    (y : (cyclicTotalComplex R A M).X p)
-    (hy : (cyclicTotalComplex R A M).d p m y = (cyclicCochainComplexToTotal R A M).f m φ) :
-    ∃ ψ, (cyclicCochainComplex R A M).d p m ψ = φ := by
-  cases m with
-  | zero =>
-    -- In degree zero there are no total coboundaries, so `φ = 0`.
-    obtain rfl : p = 0 := hp.symm.trans CochainComplex.prev_nat_zero
-    refine ⟨0, cyclicCochainComplexToTotal_f_injective R A M 0 ?_⟩
-    rw [← hy, (cyclicTotalComplex R A M).shape 0 0 (by simp)]
-    simp
-  | succ m =>
-    obtain rfl : m = p := (CochainComplex.prev_nat_succ m).symm.trans hp
-    have hy' := congrArg (cyclicTotalComplexXIso R A M (m + 1)).hom hy
-    rw [cyclicTotalComplex_d_apply, cyclicCochainComplexToTotal_f_apply] at hy'
-    obtain ⟨ψ, hψ⟩ := exists_cyclicHochschildCoboundary_eq (fun q hq ↦ hR q (by omega)) _ _ hy'
-    refine ⟨(cyclicCochainComplexXIso R A M m).inv ψ,
-      (ModuleCat.mono_iff_injective (cyclicCochainComplexXIso R A M (m + 1)).hom).1
-        inferInstance ?_⟩
-    rw [cyclicCochainComplex_d_apply, Iso.inv_hom_id_apply, hψ]
-
-variable {R A M} in
-/-- In degree `m`, every total cocycle is the image of a cyclic cochain up to a total coboundary,
-when `q + 1` is invertible for `q < m`. Here `p` is the degree preceding `m`. -/
+/-- In degree `m`, a total cochain whose total differential is the image of a cyclic cochain is
+itself the image of a cyclic cochain up to a total coboundary, when `q + 1` is invertible in `R` for
+`q < m`. Here `p` is the degree preceding `m`, with `p = 0` for `m = 0`. -/
 private theorem exists_cyclicCochainComplexToTotal_f_add_cyclicTotalComplex_d_eq {m p : ℕ}
     (hp : (ComplexShape.up ℕ).prev m = p) (hR : ∀ q < m, IsUnit ((q : R) + 1))
-    (x : (cyclicTotalComplex R A M).X m) (hx : (cyclicTotalComplex R A M).d m (m + 1) x = 0) :
-    ∃ φ y, (cyclicCochainComplexToTotal R A M).f m φ + (cyclicTotalComplex R A M).d p m y = x := by
-  have hL (n : ℕ) :=
-    (ModuleCat.mono_iff_injective (cyclicTotalComplexXIso R A M n).hom).1 inferInstance
-  have hx' : cyclicTotalDifferential R A M m ((cyclicTotalComplexXIso R A M m).hom x) = 0 := by
-    rw [← cyclicTotalComplex_d_apply, hx, map_zero]
-  cases m with
-  | zero =>
-    -- In degree zero a total cocycle is a cyclic cocycle in column zero.
-    obtain rfl : p = 0 := hp.symm.trans CochainComplex.prev_nat_zero
-    obtain ⟨φ, hφ⟩ := exists_cyclicCochainsToTotal_eq_of_zero _ hx'
-    refine ⟨(cyclicCochainComplexXIso R A M 0).inv φ, 0, hL 0 ?_⟩
-    rw [map_zero, add_zero, cyclicCochainComplexToTotal_f_apply, Iso.inv_hom_id_apply, hφ]
-  | succ m =>
-    -- In positive degree it is a cyclic cocycle in column zero up to a total coboundary.
-    obtain rfl : m = p := (CochainComplex.prev_nat_succ m).symm.trans hp
-    obtain ⟨φ, y, hφy⟩ := exists_cyclicCochainsToTotal_add_cyclicTotalDifferential_eq
-      (fun q hq ↦ hR q (by omega)) _ hx'
-    refine ⟨(cyclicCochainComplexXIso R A M (m + 1)).inv φ,
-      (cyclicTotalComplexXIso R A M m).inv y, hL (m + 1) ?_⟩
-    rw [map_add, cyclicCochainComplexToTotal_f_apply, cyclicTotalComplex_d_apply,
-      Iso.inv_hom_id_apply, Iso.inv_hom_id_apply, hφy]
-
-/-- In degree `m`, a cyclic cocycle whose image is a total coboundary is a cyclic coboundary. -/
-private theorem injective_homologyMap_cyclicCochainComplexToTotal (m : ℕ)
-    (hR : ∀ q < m, IsUnit ((q : R) + 1)) :
-    Function.Injective (HomologicalComplex.homologyMap (cyclicCochainComplexToTotal R A M) m) := by
-  refine (injective_iff_map_eq_zero _).2 fun c hc ↦ ?_
-  obtain ⟨φ, hφ, rfl⟩ := (cyclicCochainComplex R A M).exists_homologyπ_moduleCatCyclesMk_eq
-    _ (CochainComplex.next ℕ m) c
-  rw [HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk,
-    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff _ rfl] at hc
-  obtain ⟨y, hy⟩ := hc
-  have hy' := congrArg ((cyclicTotalComplex R A M).iCycles m) hy
-  rw [HomologicalComplex.moduleCat_iCycles_toCycles_apply,
-    HomologicalComplex.iCycles_moduleCatCyclesMk] at hy'
-  obtain ⟨ψ, hψ⟩ := exists_cyclicCochainComplex_d_eq rfl hR φ y hy'
-  rw [HomologicalComplex.moduleCat_homologyπ_eq_zero_iff _ rfl]
-  refine ⟨ψ, (cyclicCochainComplex R A M).moduleCat_iCycles_injective m ?_⟩
-  rw [HomologicalComplex.moduleCat_iCycles_toCycles_apply,
-    HomologicalComplex.iCycles_moduleCatCyclesMk, hψ]
-
-/-- In degree `m`, every total cocycle is the image of a cyclic cocycle up to a total coboundary. -/
-private theorem surjective_homologyMap_cyclicCochainComplexToTotal (m : ℕ)
-    (hR : ∀ q < m, IsUnit ((q : R) + 1)) :
-    Function.Surjective (HomologicalComplex.homologyMap (cyclicCochainComplexToTotal R A M) m) := by
-  intro c
-  obtain ⟨x, hx, rfl⟩ := (cyclicTotalComplex R A M).exists_homologyπ_moduleCatCyclesMk_eq
-    _ (CochainComplex.next ℕ m) c
-  obtain ⟨φ, y, hφy⟩ :=
-    exists_cyclicCochainComplexToTotal_f_add_cyclicTotalComplex_d_eq rfl hR x hx
-  -- the cyclic cochain `φ` is a cocycle, since its image `x - d y` is a total cocycle
-  have hφ : (cyclicCochainComplex R A M).d m (m + 1) φ = 0 :=
-    cyclicCochainComplexToTotal_f_injective R A M (m + 1) (by
-      rw [← HomologicalComplex.Hom.comm_apply, eq_sub_of_add_eq hφy, map_sub, hx,
-        HomologicalComplex.d_comp_d_apply, sub_zero, map_zero])
-  refine ⟨(cyclicCochainComplex R A M).homologyπ m
-    ((cyclicCochainComplex R A M).moduleCatCyclesMk φ _ (CochainComplex.next ℕ m) hφ), ?_⟩
-  rw [HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk]
-  refine ((cyclicTotalComplex R A M).moduleCat_homologyπ_eq_of_iCycles_sub_eq_d y ?_).symm
-  rw [HomologicalComplex.iCycles_moduleCatCyclesMk,
-    HomologicalComplex.iCycles_moduleCatCyclesMk, ← hφy, add_sub_cancel_left]
+    (x : (cyclicTotalComplex R A M).X m) (φ : (cyclicCochainComplex R A M).X (m + 1))
+    (hx : (cyclicTotalComplex R A M).d m (m + 1) x =
+      (cyclicCochainComplexToTotal R A M).f (m + 1) φ) :
+    ∃ ψ y, (cyclicCochainComplexToTotal R A M).f m ψ + (cyclicTotalComplex R A M).d p m y = x := by
+  -- Subtracting a total coboundary from `x` keeps the total differential zero in the rows `q ≤ m`.
+  have hd (y : (cyclicTotalComplex R A M).X p) (q : ℕ) (hq : q ≤ m) :
+      cyclicTotalDifferentialAux R A M m ((cyclicTotalComplexXIso R A M m).hom
+        (x - (cyclicTotalComplex R A M).d p m y)).1 q = 0 := by
+    rw [← coe_cyclicTotalDifferential, ← cyclicTotalComplex_d_apply, map_sub,
+      HomologicalComplex.d_comp_d_apply, sub_zero, hx, cyclicCochainComplexToTotal_f_apply,
+      coe_cyclicCochainsToTotal_apply, Pi.single_eq_of_ne (by omega)]
+  -- Kill the components in the rows `q < k`, by induction on `k`.
+  have key (k : ℕ) (hk : k ≤ m) : ∃ y, ∀ q < k, ((cyclicTotalComplexXIso R A M m).hom
+      (x - (cyclicTotalComplex R A M).d p m y)).1 q = 0 := by
+    induction k with
+    | zero => exact ⟨0, fun q hq ↦ absurd hq q.not_lt_zero⟩
+    | succ k ih =>
+      obtain ⟨y, hy⟩ := ih (by omega)
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : m ≠ 0)
+      obtain rfl : m = p := (CochainComplex.prev_nat_succ m).symm.trans hp
+      obtain ⟨z, hz⟩ := exists_forall_lt_succ_sub_cyclicTotalDifferentialAux_single_eq_zero
+        (by omega) (hR k hk) hy (hd y k (by omega))
+      refine ⟨y + (cyclicTotalComplexXIso R A M m).inv
+        ⟨_, single_mem_cyclicTotalCochains (by omega : k ≤ m) z⟩, fun q hq ↦ ?_⟩
+      rw [map_add, ← sub_sub, map_sub, cyclicTotalComplex_d_apply, Iso.inv_hom_id_apply]
+      exact hz q hq
+  -- The remainder is concentrated in column zero, where it is a cyclic cochain.
+  obtain ⟨y, hy⟩ := key m le_rfl
+  have hw := eq_single_of_forall_lt (Subtype.prop _) hy
+  refine ⟨(cyclicCochainComplexXIso R A M m).inv
+    ⟨_, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 (hw ▸ hd y m le_rfl)⟩, y,
+    eq_sub_iff_add_eq.1 <| (ModuleCat.mono_iff_injective (cyclicTotalComplexXIso R A M m).hom).1
+      inferInstance <| Subtype.ext ?_⟩
+  rw [cyclicCochainComplexToTotal_f_apply, Iso.inv_hom_id_apply, coe_cyclicCochainsToTotal_apply]
+  exact hw.symm
 
 /-- **Cyclic cochains compute the cohomology of the cyclic bicomplex.** In degree `m`, the
 inclusion of Connes' cyclic cochain complex into column zero of the total complex of the cyclic
 bicomplex is a quasi-isomorphism, provided `q + 1` is invertible in `R` for every `q < m`. -/
 theorem quasiIsoAt_cyclicCochainComplexToTotal (m : ℕ) (hR : ∀ q < m, IsUnit ((q : R) + 1)) :
     QuasiIsoAt (cyclicCochainComplexToTotal R A M) m := by
-  rw [quasiIsoAt_iff_isIso_homologyMap, ConcreteCategory.isIso_iff_bijective]
-  exact ⟨injective_homologyMap_cyclicCochainComplexToTotal R A M m hR,
-    surjective_homologyMap_cyclicCochainComplexToTotal R A M m hR⟩
+  have hinj := cyclicCochainComplexToTotal_f_injective R A M
+  obtain ⟨p, hp⟩ : ∃ p, (ComplexShape.up ℕ).prev m = p := ⟨_, rfl⟩
+  refine (HomologicalComplex.moduleCat_quasiIsoAt_iff _ p m (m + 1) hp
+    (CochainComplex.next ℕ m)).2 ⟨fun φ _ y hy ↦ ?_, fun x hx ↦ ?_⟩
+  · -- if the image of `φ` is `d y`, then `y` is the image of some `ψ` up to a total coboundary
+    cases m with
+    | zero =>
+      refine ⟨0, hinj 0 ?_⟩
+      rw [← hy, (cyclicTotalComplex R A M).shape _ 0 (by simp)]
+      simp
+    | succ m =>
+      obtain rfl : m = p := (CochainComplex.prev_nat_succ m).symm.trans hp
+      obtain ⟨ψ, u, rfl⟩ := exists_cyclicCochainComplexToTotal_f_add_cyclicTotalComplex_d_eq rfl
+        (fun q hq ↦ hR q (by omega)) y φ hy
+      refine ⟨ψ, hinj (m + 1) ?_⟩
+      rw [← hy, map_add, HomologicalComplex.d_comp_d_apply, add_zero,
+        HomologicalComplex.Hom.comm_apply]
+  · obtain ⟨φ, y, hφy⟩ := exists_cyclicCochainComplexToTotal_f_add_cyclicTotalComplex_d_eq hp hR
+      x 0 (by rw [hx, map_zero])
+    -- the cyclic cochain `φ` is a cocycle, since its image `x - d y` is a total cocycle
+    refine ⟨φ, y, hinj (m + 1) ?_, hφy⟩
+    rw [← HomologicalComplex.Hom.comm_apply, eq_sub_of_add_eq hφy, map_sub, hx,
+      HomologicalComplex.d_comp_d_apply, sub_zero, map_zero]
 
 /-- Over a ring containing `ℚ`, the inclusion of Connes' cyclic cochain complex into the total
 complex of the cyclic bicomplex is a quasi-isomorphism: cyclic cohomology defined by cyclic cochains
