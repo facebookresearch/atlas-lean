@@ -158,11 +158,14 @@ private lemma occupancy_memLp {n : Nat} (i : Fin n) :
   exact (indicator_memLp i).comp_measurePreserving
     (measurePreserving_eval (fun _ : Fin n => μ) j)
 
-private lemma occupancy_mean {n : Nat} (hn : 0 < n) (i : Fin n) :
-    (∫ ω : Fin n → Real,
-      ((Array.ofFn ω).toList.countP (fun x => decide (Nat.floor ((n : Real) * x) = i.val))
-        : Real)
-      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure Real) (Ico 0 1))) = 1 := by
+/-- **Expected occupancy of a bucket in bucket sort.** Let $n \ge 1$ and let
+$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
+$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
+$\lfloor n \omega_j \rfloor = i$. Then $\mathbb{E}[N_i] = 1$. -/
+public theorem bucketSort_occupancy_mean {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    (∫ ω : Fin n → ℝ, ((Array.ofFn ω).toList.countP
+      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ)
+      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) = 1 := by
   let μ : Measure Real := cond (volume : Measure Real) (Ico 0 1)
   let : IsProbabilityMeasure μ := cond_real_probability
   rw [funext (occupancy_sum i)]
@@ -195,12 +198,15 @@ private lemma indicator_variance {n : Nat} (hn : 0 < n) (i : Fin n) :
     by_cases h : Nat.floor ((n : Real) * x) = i.val <;> simp [Set.indicator, h]
   rw [variance_eq_sub (indicator_memLp i), hs, indicator_integral hn i]
 
-private lemma occupancy_variance {n : Nat} (hn : 0 < n) (i : Fin n) :
-    variance (fun ω : Fin n → Real =>
-      ((Array.ofFn ω).toList.countP (fun x => decide (Nat.floor ((n : Real) * x) = i.val))
-        : Real))
-      (Measure.pi (fun _ : Fin n => cond (volume : Measure Real) (Ico 0 1))) =
-      1 - 1 / (n : Real) := by
+/-- **Variance of a bucket's occupancy in bucket sort.** Let $n \ge 1$ and let
+$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
+$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
+$\lfloor n \omega_j \rfloor = i$. Then $\operatorname{Var}(N_i) = 1 - 1/n$. -/
+public theorem bucketSort_occupancy_variance {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    variance (fun ω : Fin n → ℝ => ((Array.ofFn ω).toList.countP
+      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ))
+      (Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) =
+      1 - 1 / (n : ℝ) := by
   let μ : Measure Real := cond (volume : Measure Real) (Ico 0 1)
   let : IsProbabilityMeasure μ := cond_real_probability
   rw [funext (occupancy_sum i)]
@@ -228,16 +234,19 @@ private lemma occupancy_variance {n : Nat} (hn : 0 < n) (i : Fin n) :
   have hn0 : (n : Real) ≠ 0 := by exact_mod_cast hn.ne'
   field_simp
 
-private lemma occupancy_second {n : Nat} (hn : 0 < n) (i : Fin n) :
-    (∫ ω : Fin n → Real,
-      (((Array.ofFn ω).toList.countP (fun x => decide (Nat.floor ((n : Real) * x) = i.val))
-        : Real) ^ 2)
-      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure Real) (Ico 0 1))) =
-      2 - 1 / (n : Real) := by
+/-- **Second moment of a bucket's occupancy in bucket sort.** Let $n \ge 1$ and let
+$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
+$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
+$\lfloor n \omega_j \rfloor = i$. Then $\mathbb{E}[N_i^2] = 2 - 1/n$. -/
+public theorem bucketSort_occupancy_secondMoment {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    (∫ ω : Fin n → ℝ, ((Array.ofFn ω).toList.countP
+      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ) ^ 2
+      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) =
+      2 - 1 / (n : ℝ) := by
   let : IsProbabilityMeasure (cond (volume : Measure Real) (Ico 0 1)) :=
     cond_real_probability
   have h := variance_eq_sub (occupancy_memLp i)
-  rw [occupancy_variance hn i, occupancy_mean hn i] at h
+  rw [bucketSort_occupancy_variance hn i, bucketSort_occupancy_mean hn i] at h
   change 1 - 1 / (n : Real) =
     (∫ ω : Fin n → Real,
       (((Array.ofFn ω).toList.countP (fun x => decide (Nat.floor ((n : Real) * x) = i.val))
@@ -417,7 +426,11 @@ private lemma input_valid_measurable (n : ℕ) :
   simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_ofPred_eq, input_valid_iff]
 
 open Classical in
-private lemma actual_time_measurable (n : ℕ) :
+/-- **The running time of bucket sort is measurable.** For every $n$, the function
+$T : \mathbb{R}^n \to \mathbb{R}$ that maps $\omega = (\omega_0, \dots, \omega_{n-1})$ to the
+number of time steps that bucket sort charges on the array $(\omega_0, \dots, \omega_{n-1})$ if
+every $\omega_j$ lies in $[0, 1)$, and to $0$ otherwise, is measurable. -/
+public theorem bucketSort_time_measurable (n : ℕ) :
     Measurable (fun ω : Fin n → ℝ =>
       if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
         ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0) := by
@@ -531,7 +544,12 @@ private lemma actual_time_le_squares {n : ℕ} (ω : Fin n → ℝ) :
     exact add_nonneg (by positivity) hsq
 
 open Classical in
-private lemma actual_time_integrable (n : ℕ) :
+/-- **The running time of bucket sort is integrable.** For every $n$, let
+$T : \mathbb{R}^n \to \mathbb{R}$ map $\omega = (\omega_0, \dots, \omega_{n-1})$ to the number of
+time steps that bucket sort charges on the array $(\omega_0, \dots, \omega_{n-1})$ if every
+$\omega_j$ lies in $[0, 1)$, and to $0$ otherwise. Then $T$ is integrable with respect to the
+product of $n$ copies of the uniform distribution on $[0, 1)$. -/
+public theorem bucketSort_time_integrable (n : ℕ) :
     Integrable (fun ω : Fin n → ℝ =>
       if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
         ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0)
@@ -544,7 +562,7 @@ private lemma actual_time_integrable (n : ℕ) :
         (Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) :=
       (integrable_const (5 * (n : ℝ))).add
         (integrable_finsetSum Finset.univ (fun i _ => (occupancy_memLp i).integrable_sq))
-    exact hg.mono_nonneg (actual_time_measurable n).aestronglyMeasurable
+    exact hg.mono_nonneg (bucketSort_time_measurable n).aestronglyMeasurable
       (ae_of_all _ actual_time_nonneg) (ae_of_all _ actual_time_le_squares)
   · have hn0 : n = 0 := by omega
     subst n
@@ -583,7 +601,8 @@ private lemma occupancy_difference_integral {n : ℕ} (hn : 0 < n) (i : Fin n) :
       ∂Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) = 1 - 1 / (n : ℝ) := by
   let : IsProbabilityMeasure (cond (volume : Measure ℝ) (Ico 0 1)) := cond_real_probability
   rw [integral_sub (occupancy_memLp i).integrable_sq
-    ((occupancy_memLp i).integrable (by norm_num)), occupancy_second hn i, occupancy_mean hn i]
+    ((occupancy_memLp i).integrable (by norm_num)),
+    bucketSort_occupancy_secondMoment hn i, bucketSort_occupancy_mean hn i]
   ring
 
 private lemma time_bound_integral {n : ℕ} (hn : 0 < n) :
@@ -635,77 +654,14 @@ private lemma actual_time_expected_bounds {n : ℕ} (hn : 0 < n) :
     filter_upwards [valid_array_ae n] with ω hx
     simpa only [dite_eq_left hx] using (actual_time_valid_bounds ω hx).2
   constructor
-  · have h := integral_mono_ae (integrable_const (5 * (n : ℝ))) (actual_time_integrable n) hl
+  · have h := integral_mono_ae (integrable_const (5 * (n : ℝ))) (bucketSort_time_integrable n) hl
     simpa using h
-  · have h := integral_mono_ae ((actual_time_integrable n).const_mul 2)
+  · have h := integral_mono_ae ((bucketSort_time_integrable n).const_mul 2)
       ((integrable_const (10 * (n : ℝ))).add
         (integrable_finsetSum Finset.univ (fun i _ => occupancy_difference_integrable i))) hu
     simp only [Pi.add_apply] at h
     rw [integral_const_mul, time_bound_integral hn] at h
     linarith
-
-open Classical in
-private lemma actual_time_expected_zero :
-    (∫ ω : Fin 0 → ℝ,
-      (if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
-        ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0)
-      ∂Measure.pi (fun _ : Fin 0 => cond (volume : Measure ℝ) (Ico 0 1))) = 0 := by
-  simp_rw [actual_time_zero]
-  exact integral_zero _ _
-
-/-- **Expected occupancy of a bucket in bucket sort.** Let $n \ge 1$ and let
-$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
-$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
-$\lfloor n \omega_j \rfloor = i$. Then $\mathbb{E}[N_i] = 1$. -/
-public theorem bucketSort_occupancy_mean {n : ℕ} (hn : 0 < n) (i : Fin n) :
-    (∫ ω : Fin n → ℝ, ((Array.ofFn ω).toList.countP
-      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ)
-      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) = 1 :=
-  occupancy_mean hn i
-
-/-- **Variance of a bucket's occupancy in bucket sort.** Let $n \ge 1$ and let
-$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
-$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
-$\lfloor n \omega_j \rfloor = i$. Then $\operatorname{Var}(N_i) = 1 - 1/n$. -/
-public theorem bucketSort_occupancy_variance {n : ℕ} (hn : 0 < n) (i : Fin n) :
-    variance (fun ω : Fin n → ℝ => ((Array.ofFn ω).toList.countP
-      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ))
-      (Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) =
-      1 - 1 / (n : ℝ) := occupancy_variance hn i
-
-/-- **Second moment of a bucket's occupancy in bucket sort.** Let $n \ge 1$ and let
-$\omega_0, \dots, \omega_{n-1}$ be independent random variables, each uniformly distributed on
-$[0, 1)$. For $i < n$, let $N_i$ be the number of indices $j < n$ with
-$\lfloor n \omega_j \rfloor = i$. Then $\mathbb{E}[N_i^2] = 2 - 1/n$. -/
-public theorem bucketSort_occupancy_secondMoment {n : ℕ} (hn : 0 < n) (i : Fin n) :
-    (∫ ω : Fin n → ℝ, ((Array.ofFn ω).toList.countP
-      (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ) ^ 2
-      ∂Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) =
-      2 - 1 / (n : ℝ) := occupancy_second hn i
-
-open Classical in
-/-- **The running time of bucket sort is measurable.** For every $n$, the function
-$T : \mathbb{R}^n \to \mathbb{R}$ that maps $\omega = (\omega_0, \dots, \omega_{n-1})$ to the
-number of time steps that bucket sort charges on the array $(\omega_0, \dots, \omega_{n-1})$ if
-every $\omega_j$ lies in $[0, 1)$, and to $0$ otherwise, is measurable. -/
-public theorem bucketSort_time_measurable (n : ℕ) :
-    Measurable (fun ω : Fin n → ℝ =>
-      if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
-        ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0) :=
-  actual_time_measurable n
-
-open Classical in
-/-- **The running time of bucket sort is integrable.** For every $n$, let
-$T : \mathbb{R}^n \to \mathbb{R}$ map $\omega = (\omega_0, \dots, \omega_{n-1})$ to the number of
-time steps that bucket sort charges on the array $(\omega_0, \dots, \omega_{n-1})$ if every
-$\omega_j$ lies in $[0, 1)$, and to $0$ otherwise. Then $T$ is integrable with respect to the
-product of $n$ copies of the uniform distribution on $[0, 1)$. -/
-public theorem bucketSort_time_integrable (n : ℕ) :
-    Integrable (fun ω : Fin n → ℝ =>
-      if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
-        ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0)
-      (Measure.pi (fun _ : Fin n => cond (volume : Measure ℝ) (Ico 0 1))) :=
-  actual_time_integrable n
 
 open Classical in
 /-- **Lower bound on the expected time of bucket sort.** Let $n \ge 1$ and let
@@ -741,8 +697,9 @@ public theorem bucketSort_time_expected_zero :
     (∫ ω : Fin 0 → ℝ,
       (if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
         ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0)
-      ∂Measure.pi (fun _ : Fin 0 => cond (volume : Measure ℝ) (Ico 0 1))) = 0 :=
-  actual_time_expected_zero
+      ∂Measure.pi (fun _ : Fin 0 => cond (volume : Measure ℝ) (Ico 0 1))) = 0 := by
+  simp_rw [actual_time_zero]
+  exact integral_zero _ _
 
 open Classical in
 /-- **Expected time of bucket sort on one input.** Let $\omega_0$ be uniformly distributed on
