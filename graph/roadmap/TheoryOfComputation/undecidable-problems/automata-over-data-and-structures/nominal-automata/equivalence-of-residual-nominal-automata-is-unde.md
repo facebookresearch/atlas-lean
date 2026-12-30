@@ -16,7 +16,7 @@ automata is undecidable as well, and the result shows that residuality does not 
 
 ## Proof depends on
 
-- [Universality of non-guessing nominal automata is undecidable](universality-of-nominal-automata-is-undecidable.md)
+- [Universality of non-guessing two-support nominal automata](universality-of-non-guessing-two-support-nominal-automata.md)
 - [Two residual nominal automata that are equivalent exactly when a given one is universal](residual-nominal-automata-from-a-universality-question.md)
 
 ## Sources
