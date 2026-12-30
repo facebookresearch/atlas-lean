@@ -64,15 +64,23 @@ private theorem tailSum_eq (S : Finset ℤ) (k : ℤ) :
     congr 1
     ring
 
+private theorem tailSum_succ (S : Finset ℤ) (k : ℤ) :
+    tailSum S (k + 1) = -φ * (tailSum S k - if k ∈ S then 1 else 0) := by
+  rw [tailSum_eq S k, add_sub_cancel_left, ← mul_assoc, neg_mul,
+    Real.goldenRatio_mul_goldenConj, neg_neg, one_mul]
+
 /- With the digit `0` at position `0`, `φ y_0 = -y_1`. -/
 private theorem phi_mul_tailSum_zero {S : Finset ℤ} (h0 : (0 : ℤ) ∉ S) :
     φ * tailSum S 0 = -tailSum S 1 := by
-  have e := tailSum_eq S 0
-  simp only [h0, ↓reduceIte, zero_add] at e
-  rw [e, ← mul_assoc, Real.goldenRatio_mul_goldenConj]
-  ring
+  simpa [h0] using congrArg Neg.neg (tailSum_succ S 0).symm
 
 /-! ### Wythoff sequences -/
+
+private theorem fract_mul_phi_mem_Ioo {n : ℕ} (hn : 1 ≤ n) :
+    Int.fract ((n : ℝ) * φ) ∈ Set.Ioo 0 1 := by
+  refine ⟨?_, Int.fract_lt_one _⟩
+  simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
+    (m := (n : ℤ)) (by omega)
 
 /- The lower Wythoff sequence `A(j) = ⌊jφ⌋`: `⌊A(j) φ⌋ = A(j) + j - 1` and
 `{A(j) φ} = 1 - {jφ}(φ - 1)`, for `j ≥ 1`. -/
@@ -101,10 +109,7 @@ private theorem floor_fract_lower {j : ℕ} (hj : 1 ≤ j) :
 private theorem floor_fract_upper {j : ℕ} (hj : 1 ≤ j) :
     ⌊((⌊(j : ℝ) * φ⌋₊ + j : ℕ) : ℝ) * φ⌋ = 2 * ⌊(j : ℝ) * φ⌋ + j ∧
       Int.fract (((⌊(j : ℝ) * φ⌋₊ + j : ℕ) : ℝ) * φ) = Int.fract ((j : ℝ) * φ) * (2 - φ) := by
-  have hf0 : 0 < Int.fract ((j : ℝ) * φ) := by
-    simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-      (m := (j : ℤ)) (by omega)
-  have hf1 := Int.fract_lt_one ((j : ℝ) * φ)
+  obtain ⟨hf0, hf1⟩ := fract_mul_phi_mem_Ioo hj
   have hj0 : (0 : ℝ) ≤ (j : ℝ) * φ := by positivity
   have hx : ((⌊(j : ℝ) * φ⌋₊ : ℕ) : ℝ) = (⌊(j : ℝ) * φ⌋ : ℝ) := by
     exact_mod_cast Int.natCast_floor_eq_floor hj0
@@ -223,10 +228,7 @@ private theorem seqInv_zero_neg : SeqInv 1 2 0 [0] (fun f => -f) (fun y => y < 0
   · have : (0 : ℤ) ≤ ⌊(n : ℝ) * φ⌋ := Int.floor_nonneg.mpr (by positivity)
     simp only [generalizedBeatty]
     omega
-  · have hf0 : 0 < Int.fract ((n : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (n : ℤ)) (by omega)
-    have hf1 := Int.fract_lt_one ((n : ℝ) * φ)
+  · obtain ⟨hf0, hf1⟩ := fract_mul_phi_mem_Ioo hn
     have hF : (0 : ℤ) ≤ ⌊(n : ℝ) * φ⌋ := Int.floor_nonneg.mpr (by positivity)
     have hsum : (((generalizedBeatty 1 2 0 n).toNat : ℕ) : ℤ) = n + ⌊(n : ℝ) * φ⌋ + n := by
       simp only [generalizedBeatty]
@@ -282,10 +284,7 @@ private theorem seqInv_zero_pos : SeqInv 2 (-1) 1 [0] (fun f => φ * f) (fun y =
   · have : (n : ℤ) ≤ ⌊(n : ℝ) * φ⌋ := Int.le_floor.mpr (by push_cast; nlinarith)
     simp only [generalizedBeatty]
     omega
-  · have hf0 : 0 < Int.fract ((n : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (n : ℤ)) (by omega)
-    have hf1 := Int.fract_lt_one ((n : ℝ) * φ)
+  · obtain ⟨hf0, hf1⟩ := fract_mul_phi_mem_Ioo hn
     have hF : (n : ℤ) ≤ ⌊(n : ℝ) * φ⌋ := Int.le_floor.mpr (by push_cast; nlinarith)
     have hsum : (((generalizedBeatty 2 (-1) 1 n).toNat : ℕ) : ℤ) =
         (⌊(n : ℝ) * φ⌋ - n) + n + (⌊(n : ℝ) * φ⌋ - n + 1) := by
@@ -366,27 +365,31 @@ private theorem tailSum_one_ne_zero {N : ℕ} (hN : 1 ≤ N) {S : Finset ℤ}
 
 /-! ### Prepending a digit to the block -/
 
-/- A tail sum below `φ - 1` gives the digit `0`, and then `y_{k+1} = -φ y_k`. -/
-private theorem digit_zero_of_tailSum_lt {S : Finset ℤ} (hS : IsBergmanExpansion S) {k : ℤ}
-    (h : tailSum S k < φ - 1) : k ∉ S ∧ tailSum S (k + 1) = -φ * tailSum S k := by
-  have hk : k ∉ S := fun hk => by linarith [((BasePhiConjugate.sum_zpow_sub_bounds hS k).1 hk).1]
-  refine ⟨hk, ?_⟩
-  have e := tailSum_eq S k
-  simp only [hk, ↓reduceIte, zero_add] at e
-  rw [e]
-  linear_combination (tailSum S (k + 1)) * Real.goldenRatio_mul_goldenConj
+/- In a Bergman expansion with end block `w`, if the tail sum is below `φ - 1` and multiplying
+it by `-φ` gives `y`, then we can prepend `0` and the new tail sum is `y`. -/
+private theorem prepend_zero_of_tailSum_lt {S : Finset ℤ} (hS : IsBergmanExpansion S)
+    {w : List ℕ} (hw : HasDigitBlock S (w.length - 1) w) (h : tailSum S w.length < φ - 1)
+    {y : ℝ} (hy : -φ * tailSum S w.length = y) :
+    HasDigitBlock S ((0 :: w).length - 1) (0 :: w) ∧ tailSum S (0 :: w).length = y := by
+  have hk : (w.length : ℤ) ∉ S := fun hk =>
+    h.not_gt ((BasePhiConjugate.sum_zpow_sub_bounds hS _).1 hk).1
+  rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
+  refine ⟨⟨by simpa using hk, hw⟩, ?_⟩
+  rw [tailSum_succ, ite_eq_right hk, sub_zero, hy]
 
-/- A tail sum above `φ - 1` gives the digit `1`, and then `y_{k+1} = -φ (y_k - 1)`. -/
-private theorem digit_one_of_lt_tailSum {S : Finset ℤ} (hS : IsBergmanExpansion S) {k : ℤ}
-    (h : φ - 1 < tailSum S k) : k ∈ S ∧ tailSum S (k + 1) = -φ * (tailSum S k - 1) := by
-  have hk : k ∈ S := by
+/- In a Bergman expansion with end block `w`, a tail sum `φ - f` with `f < 1` lets us prepend
+`1` and updates the tail sum to `φ f - 1`. -/
+private theorem prepend_one_of_tailSum_eq {S : Finset ℤ} (hS : IsBergmanExpansion S)
+    {w : List ℕ} (hw : HasDigitBlock S (w.length - 1) w) {f : ℝ} (hf : f < 1)
+    (ht : tailSum S w.length = φ - f) :
+    HasDigitBlock S ((1 :: w).length - 1) (1 :: w) ∧ tailSum S (1 :: w).length = φ * f - 1 := by
+  have hk : (w.length : ℤ) ∈ S := by
     by_contra hk
-    linarith [((BasePhiConjugate.sum_zpow_sub_bounds hS k).2 hk).2]
-  refine ⟨hk, ?_⟩
-  have e := tailSum_eq S k
-  simp only [hk, ↓reduceIte] at e
-  rw [e]
-  linear_combination (tailSum S (k + 1)) * Real.goldenRatio_mul_goldenConj
+    linarith [((BasePhiConjugate.sum_zpow_sub_bounds hS _).2 hk).2]
+  rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
+  refine ⟨⟨by simpa using hk, hw⟩, ?_⟩
+  rw [tailSum_succ, ite_eq_left hk, ht]
+  linear_combination (-1 : ℝ) * Real.goldenRatio_sq
 
 /- The digit `0` at `k`: `y_k = ψ y_{k+1}`. -/
 private theorem tailSum_of_not_mem {S : Finset ℤ} {k : ℤ} (hk : k ∉ S) :
@@ -415,16 +418,9 @@ private theorem seqInv_zero_cons_of_low {p q r : ℤ} {w : List ℕ}
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, fun n hn S hS => ?_, fun N hN S hS hw _ => ?_⟩
   · obtain ⟨hw, ht⟩ := h2 n hn S hS
-    have hf0 : 0 < Int.fract ((n : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (n : ℤ)) (by omega)
     have hf1 := Int.fract_lt_one ((n : ℝ) * φ)
-    obtain ⟨hk, ht'⟩ := digit_zero_of_tailSum_lt hS.1 (k := (w.length : ℤ))
-      (by rw [ht]; nlinarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht]
+    refine prepend_zero_of_tailSum_lt hS.1 hw (by rw [ht]; nlinarith) ?_
+    rw [ht]
     ring
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     exact h3 N hN S hS hw.2 trivial
@@ -441,19 +437,9 @@ private theorem seqInv_one_cons {p q r : ℤ} {w : List ℕ}
   · rw [← (generalizedBeatty_wythoff p q r hj).2] at hS
     obtain ⟨hw, ht⟩ := h2 _ (by omega) S hS
     rw [(floor_fract_upper hj).2] at ht
-    have hf0 : 0 < Int.fract ((j : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (j : ℤ)) (by omega)
-    have hf1 := Int.fract_lt_one ((j : ℝ) * φ)
-    have ht2 : tailSum S w.length = φ - Int.fract ((j : ℝ) * φ) := by
-      rw [ht]
-      linear_combination (Int.fract ((j : ℝ) * φ) * (φ - 1)) * hsq
-    obtain ⟨hk, ht'⟩ := digit_one_of_lt_tailSum hS.1 (k := (w.length : ℤ)) (by rw [ht2]; linarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht2]
-    linear_combination (-1 : ℝ) * hsq
+    refine prepend_one_of_tailSum_eq hS.1 hw (Int.fract_lt_one _) ?_
+    rw [ht]
+    linear_combination (Int.fract ((j : ℝ) * φ) * (φ - 1)) * hsq
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     obtain ⟨hk, hw'⟩ := hw
     obtain ⟨n, hn, hNn⟩ := h3 N hN S hS hw' trivial
@@ -476,19 +462,12 @@ private theorem seqInv_zero_cons_of_high {p q r : ℤ} {w : List ℕ}
   · rw [← (generalizedBeatty_wythoff p q r hj).1] at hS
     obtain ⟨hw, ht⟩ := h2 _ (by have := le_floor_mul_goldenRatio j; omega) S hS
     rw [(floor_fract_lower hj).2] at ht
-    have hf0 : 0 < Int.fract ((j : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (j : ℤ)) (by omega)
     have hf1 := Int.fract_lt_one ((j : ℝ) * φ)
     have ht2 : tailSum S w.length = φ * Int.fract ((j : ℝ) * φ) - 1 := by
       rw [ht]
       linear_combination (φ * Int.fract ((j : ℝ) * φ) - 1) * hsq
-    obtain ⟨hk, ht'⟩ := digit_zero_of_tailSum_lt hS.1 (k := (w.length : ℤ))
-      (by rw [ht2]; nlinarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht2]
+    refine prepend_zero_of_tailSum_lt hS.1 hw (by rw [ht2]; nlinarith) ?_
+    rw [ht2]
     ring
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     obtain ⟨hk, hw'⟩ := hw
@@ -513,16 +492,9 @@ private theorem seqInv_neg_of_pos {p q r : ℤ} {w : List ℕ}
   · rw [← (generalizedBeatty_wythoff p q r hj).2] at hS
     obtain ⟨hw, ht⟩ := h2 _ (by omega) S hS
     rw [(floor_fract_upper hj).2] at ht
-    have hf0 : 0 < Int.fract ((j : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (j : ℤ)) (by omega)
     have hf1 := Int.fract_lt_one ((j : ℝ) * φ)
-    obtain ⟨hk, ht'⟩ := digit_zero_of_tailSum_lt hS.1 (k := (w.length : ℤ))
-      (by rw [ht]; nlinarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht]
+    refine prepend_zero_of_tailSum_lt hS.1 hw (by rw [ht]; nlinarith) ?_
+    rw [ht]
     linear_combination (Int.fract ((j : ℝ) * φ) * (φ - 1)) * hsq
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     obtain ⟨hk, hw'⟩ := hw
@@ -548,16 +520,9 @@ private theorem seqInv_pos_of_neg {p q r : ℤ} {w : List ℕ}
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, fun n hn S hS => ?_, fun N hN S hS hw hC => ?_⟩
   · obtain ⟨hw, ht⟩ := h2 n hn S hS
-    have hf0 : 0 < Int.fract ((n : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (n : ℤ)) (by omega)
-    have hf1 := Int.fract_lt_one ((n : ℝ) * φ)
-    obtain ⟨hk, ht'⟩ := digit_zero_of_tailSum_lt hS.1 (k := (w.length : ℤ))
-      (by rw [ht]; linarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht]
+    have hf0 := (fract_mul_phi_mem_Ioo hn).1
+    refine prepend_zero_of_tailSum_lt hS.1 hw (by rw [ht]; linarith) ?_
+    rw [ht]
     ring
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     obtain ⟨hk, hw'⟩ := hw
@@ -581,19 +546,9 @@ private theorem seqInv_one_cons_of_pos {p q r : ℤ} {w : List ℕ}
   · rw [← (generalizedBeatty_wythoff p q r hj).1] at hS
     obtain ⟨hw, ht⟩ := h2 _ (by have := le_floor_mul_goldenRatio j; omega) S hS
     rw [(floor_fract_lower hj).2] at ht
-    have hf0 : 0 < Int.fract ((j : ℝ) * φ) := by
-      simpa using Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational
-        (m := (j : ℤ)) (by omega)
-    have hf1 := Int.fract_lt_one ((j : ℝ) * φ)
-    have ht2 : tailSum S w.length = φ - Int.fract ((j : ℝ) * φ) := by
-      rw [ht]
-      linear_combination (-Int.fract ((j : ℝ) * φ)) * hsq
-    obtain ⟨hk, ht'⟩ := digit_one_of_lt_tailSum hS.1 (k := (w.length : ℤ)) (by rw [ht2]; linarith)
-    refine ⟨?_, ?_⟩
-    · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons]
-      exact ⟨by simpa using hk, hw⟩
-    rw [List.length_cons, Nat.cast_succ, ht', ht2]
-    linear_combination (-1 : ℝ) * hsq
+    refine prepend_one_of_tailSum_eq hS.1 hw (Int.fract_lt_one _) ?_
+    rw [ht]
+    linear_combination (-Int.fract ((j : ℝ) * φ)) * hsq
   · rw [List.length_cons, Nat.cast_succ, add_sub_cancel_right, hasDigitBlock_cons] at hw
     obtain ⟨hk, hw'⟩ := hw
     have hk' : (w.length : ℤ) ∈ S := by simpa using hk
@@ -813,18 +768,12 @@ private theorem disjoint_of_zeros {p q r p' q' r' : ℤ} {w : List ℕ}
     Disjoint (beattySet p q r) (beattySet p' q' r') := by
   rw [Set.disjoint_left]
   rintro x ⟨n, hn, rfl⟩ ⟨n', hn', hx⟩
-  have hpos := hQ.1 n hn
   obtain ⟨S, hS⟩ := exists_isBasePhiExpansion (generalizedBeatty p q r n).toNat
   have ht := (hQ.2.1 n hn S hS).2
   have ht' := (hP.2.1 n' hn' S (by rw [← hx]; exact hS)).2
-  have := Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational (m := (n : ℤ))
-    (by omega)
-  have := Int.fract_intCast_mul_pos_of_irrational Real.goldenRatio_irrational (m := (n' : ℤ))
-    (by omega)
-  push_cast at *
-  have := Real.goldenRatio_pos
-  rw [ht] at ht'
-  nlinarith
+  have hneg := neg_neg_of_pos (fract_mul_phi_mem_Ioo hn).1
+  have hpos := mul_pos Real.goldenRatio_pos (fract_mul_phi_mem_Ioo hn').1
+  exact (hneg.trans hpos).ne (ht.symm.trans ht')
 
 private theorem mem_beattySet₀_zero_iff {p q x : ℤ} :
     x ∈ beattySet₀ p q 0 ↔ x = 0 ∨ x ∈ beattySet p q 0 := by
