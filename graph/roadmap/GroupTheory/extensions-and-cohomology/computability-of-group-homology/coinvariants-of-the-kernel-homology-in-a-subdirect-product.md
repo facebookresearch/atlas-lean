@@ -11,7 +11,8 @@ Take [groups](../../group-basics/group.md) $A$ and $B$ and a subgroup $G \le A \
 
 ## Proof depends on
 
-None.
+- [The kernel of a homomorphism from a group is a normal subgroup](../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
+- [Surjective homomorphisms send normal subgroups to normal subgroups](../../soluble-finite-groups/fitting-and-frattini-subgroups/normal-subgroups-under-surjections.md)
 
 ## Sources
 
