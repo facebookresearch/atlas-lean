@@ -22,16 +22,22 @@ is nonconstant if and only if the identity is the only affine element of $G$. In
 
 ## Proof depends on
 
-- [The orbits of a group action partition the set acted on](../../../GroupTheory/permutation-groups/group-actions/orbits-partition.md)
-- [Natural degree of a product](../../../Algebra/polynomials/univariate-polynomial-arithmetic/natural-degree-of-a-product/statement.md)
-- [The extension degree given by a reduced rational function](extension-degree.md)
-- [Artin's degree formula for a fixed field](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
+- [The orbits of a group action partition the set acted on](../../../GroupTheory/permutation-groups/group-actions/orbits-partition.md): the left cosets of the affine subgroup partition $G$.
+- [Lagrange's theorem](../../../GroupTheory/group-basics/lagrange-theorem.md): the order of a subgroup divides the order of the group; in particular the additive order of an element of a finite additive group divides its order (Mathlib, `addOrderOf_dvd_card`).
+- [Reindexing a finite sum by a bijection](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-nbij.md): left multiplication permutes $G$.
+- A ring homomorphism, in particular a field automorphism, commutes with finite sums (Mathlib, `map_sum`), and a finite sum regroups along the fibres of a map into a finite set (Mathlib, `Finset.sum_fiberwise_of_maps_to'`), for grouping the affine subgroup $H$ by its slope homomorphism $h\mapsto\alpha_h$ (defined on $H$ only; it need not extend to $G$).
+- The fibres over the image of a group homomorphism all have the size of its kernel (Mathlib, `MonoidHom.card_fiber_eq_of_mem_range`).
+- [Natural degree of a product](../../../Algebra/polynomials/univariate-polynomial-arithmetic/natural-degree-of-a-product/statement.md): the degree of the common denominator.
+- [The extension degree given by a reduced rational function](extension-degree.md): for nonconstant $S$, $[K(x):K(S)]$ is the larger degree of the reduced fraction.
+- [Artin's degree formula for a fixed field](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md): $[K(x):K(x)^G]=|G|$.
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- The sum of the elements of a nontrivial finite subgroup of the multiplicative group of a field is $0$ (plain text).
+- Degree bounds for sums, for a sum dominated by one term, and for divisors (Mathlib, `Polynomial.natDegree_sum_le`, `Polynomial.natDegree_add_eq_left_of_natDegree_lt`, `Polynomial.natDegree_le_of_dvd`).
+- An intermediate field of degree one over the base is the base (Mathlib, `IntermediateField.finrank_eq_one_iff`).
 
 ## Expansion
 
-- Constancy of the orbit sum for a nontrivial finite group of affine substitutions.
-- A bound on the maximum of the reduced numerator and denominator degrees when only the identity is affine.
+- Formalize the criterion for a Möbius orbit sum to generate the fixed field.
 
 ## Sources
 
