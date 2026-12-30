@@ -37,7 +37,7 @@ On `ℂ₊` the argument lies in `(0, π)`, so `exp (log w / 2)` has imaginary e
 ## References
 
 * [G. Teschl, *Mathematical Methods in Quantum Mechanics*
-  (§3.4) (not read; unverified)][teschl2014mathematical]
+  (§3.4)][teschl2014mathematical]
 -/
 
 open Complex
@@ -73,8 +73,8 @@ $\operatorname{Im} G(z) > 0$ for every $z \in \mathbb{C}_+$.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics* (§3.4, strict upper-half-plane
 convention on p. 119, standard logarithm and square-root branches in the example on p. 120, and
-the first-quadrant construction in the proof of Corollary 3.29 on p. 127) (not read;
-unverified)][teschl2014mathematical]. The proof is derived here. -/
+the first-quadrant construction in the proof of Corollary 3.29 on p. 127)][teschl2014mathematical].
+The proof is derived here. -/
 theorem isHerglotzNevanlinna_exp_log_div_two {F : ℂ → ℂ} (hF : IsHerglotzNevanlinna F) :
     IsHerglotzNevanlinna (fun z => exp (log (F z) / 2)) ∧
       IsHerglotzNevanlinna (fun z => I * exp (log (F z) / 2)) ∧
