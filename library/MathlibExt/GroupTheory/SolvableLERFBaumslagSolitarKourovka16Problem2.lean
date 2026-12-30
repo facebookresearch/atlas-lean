@@ -287,6 +287,23 @@ theorem BS1.add_eq_iff {n : ℕ} (hn : 1 < n) (x y z : ℕ) :
   suffices ((x + y : ℕ) : ℚ) = z by exact_mod_cast this
   simpa [translation] using congrArg (fun g : Aff r ↦ g.left.toAdd) he
 
+/-- **Strict order encoded by an exponent equation in a Baumslag–Solitar group.**
+Let $q \ge 2$ be an integer and $a$ the base generator in
+$\mathrm{BS}(1,q)=\langle a,t\mid tat^{-1}=a^q\rangle$. For nonnegative integers $x,y$,
+we have $x<y$ if and only if $a^x a^w a(a^{-1})^y=1$ for some nonnegative integer $w$.
+The witness $w=0$ is allowed, in particular when $y=x+1$.
+
+See also M. Ganardi, M. Lohrey and G. Zetzsche, Knapsack and the power word problem in solvable
+Baumslag–Solitar groups, International Journal of Algebra and Computation 33 (2023), no. 3,
+617–639; arXiv:2002.03837v3 (not read; unverified).
+This formalization makes no claim of independence or priority. -/
+theorem BS1.lt_iff_exists_pow_mul_eq_one {q : ℕ} (hq : 2 ≤ q) (x y : ℕ) :
+    let a : BS1 q := PresentedGroup.of 0
+    x < y ↔ ∃ w : ℕ, a ^ x * a ^ w * a * (a⁻¹) ^ y = 1 := by
+  dsimp only
+  simp_rw [mul_assoc _ _ (PresentedGroup.of 0 : BS1 q), ← pow_succ, ← BS1.add_eq_iff hq]
+  exact ⟨fun h => ⟨y - x - 1, by omega⟩, by rintro ⟨w, hw⟩; omega⟩
+
 private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by
   simpa using (BS1.add_eq_iff hn 1 0 0).not
 
