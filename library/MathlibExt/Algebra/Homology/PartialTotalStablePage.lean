@@ -656,88 +656,6 @@ private noncomputable def stablePageZeroOwnerFactorHom (q : ℕ) :
   exact oPage.hom ≫ oLeft.inv ≫ oRight.hom ≫
     oTarget.hom ≫ finalEq.hom
 
-private noncomputable def stablePageZeroAlignedFactorHom (q : ℕ) :
-    ((B.partialTotalSpectralObject.spectralSequence core).page
-      (((0 + q + 2 : ℕ) : ℤ))).X (0, q) ⟶
-      B.partialTotalStableObj q 0 := by
-  let Y := B.partialTotalSpectralObject
-  let rD : ℤ := ((2 + q : ℕ) : ℤ)
-  let rS : ℤ := ((0 + q + 2 : ℕ) : ℤ)
-  have hrS : (1 : ℤ) ≤ rS := by
-    dsimp only [rS]
-    omega
-  let i₀ : EInt := (((0 : ℤ) - rD : ℤ) : EInt)
-  let i₁ : EInt := partialTotalHomologyPreviousIndex 0
-  let i₂ : EInt := ((0 : ℤ) : EInt)
-  let i₃ : EInt := (((0 : ℤ) + rD - 1 : ℤ) : EInt)
-  let n₀ : ℤ := -(0 : ℤ) - (q : ℤ) - 1
-  let n₁ : ℤ := -(0 : ℤ) - (q : ℤ)
-  let n₂ : ℤ := -(0 : ℤ) - (q : ℤ) + 1
-  have hn : n₁ = (core).deg (0, q) := by
-    exact
-      (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_deg
-        (0, q)).symm
-  have hn₁ : n₀ + 1 = n₁ := by
-    dsimp only [n₀, n₁]
-    omega
-  have hn₂ : n₁ + 1 = n₂ := by
-    dsimp only [n₁, n₂]
-  have hi₀ : i₀ = (core).i₀ rS (0, q) hrS := by
-    rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_i₀]
-    dsimp only [i₀, rD, rS]
-    congr 1
-    omega
-  have hi₁ : i₁ = (core).i₁ (0, q) := by
-    change i₁ = (((0 : ℤ) - 1 : ℤ) : EInt)
-    dsimp only [i₁, partialTotalHomologyPreviousIndex]
-    rfl
-  have hi₂ : i₂ = (core).i₂ (0, q) := rfl
-  have hi₃ : i₃ = (core).i₃ rS (0, q) hrS := by
-    rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_i₃]
-    dsimp only [i₃, rD, rS]
-    congr 1
-    omega
-  have hi₀neg : i₀ = ((-rD : ℤ) : EInt) := by
-    dsimp only [i₀]
-    congr 1
-    omega
-  have hi₀₁ : i₀ ≤ i₁ := by
-    dsimp only [i₀, i₁, rD, partialTotalHomologyPreviousIndex]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have hi₁₂ : i₁ ≤ i₂ := partialTotalHomologyPreviousIndex_le 0
-  have hi₂₃ : i₂ ≤ i₃ := by
-    dsimp only [i₂, i₃, rD]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have hiBot₁ : (⊥ : EInt) ≤ i₁ := by simp
-  have hi₃Top : i₃ ≤ (⊤ : EInt) := by simp
-  have hLeft : IsZero ((Y.H n₂).obj
-      (mk₁ (homOfLE (show (⊥ : EInt) ≤ i₀ by simp)))) := by
-    rw [hi₀neg]
-    exact B.isZero_partialTotalSpectralObjectHObj_bot_to_neg
-      n₂ (-rD) (by dsimp only [rD]; omega)
-  let ePage := Y.spectralSequencePageXIso core rS hrS (0, q)
-    i₀ i₁ i₂ i₃ hi₀ hi₁ hi₂ hi₃ n₀ n₁ n₂ hn
-      (hn₁ := hn₁) (hn₂ := hn₂)
-  let eLeft := Y.isoMapFourδ₁Toδ₀'
-    (⊥ : EInt) i₀ i₁ i₂ i₃ (by simp) hi₀₁ hi₁₂ hi₂₃
-      n₀ n₁ n₂ hLeft (hn₁ := hn₁) (hn₂ := hn₂)
-  let rightOuterMap := Y.mapFourδ₄Toδ₃'
-    (⊥ : EInt) i₁ i₂ i₃ ⊤ hiBot₁ hi₁₂ hi₂₃ hi₃Top
-      n₀ n₁ n₂ hn₁ hn₂
-  have hTarget :
-      Y.E (homOfLE hiBot₁) (homOfLE hi₁₂)
-          (homOfLE (hi₂₃.trans hi₃Top)) n₀ n₁ n₂ hn₁ hn₂ =
-        B.partialTotalStableObj q 0 := by
-    dsimp only [partialTotalStableObj, stableIntervalObj,
-      stableIntervalLeft, stableIntervalMiddle, stableIntervalRight,
-      n₀, n₁, n₂]
-    congr 1
-    all_goals omega
-  exact ePage.hom ≫ eLeft.inv ≫ rightOuterMap ≫
-    (eqToIso hTarget).hom
-
 private noncomputable def PPage (q : ℕ) :
     let Y := B.partialTotalSpectralObject
     let on : ℕ := q + 0
@@ -934,260 +852,6 @@ private noncomputable def PRight (q : ℕ) :
       on₀ on₁ on₂ ohn₁ ohn₂
 
 private noncomputable def PTarget (q : ℕ) :
-    let Y := B.partialTotalSpectralObject
-    let on : ℕ := q + 0
-    let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-    let oi₂ : EInt := ((0 : ℤ) : EInt)
-    let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-    let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-    let on₁ : ℤ := -(on : ℤ)
-    let on₂ : ℤ := -(on : ℤ) + 1
-    let ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-    let ohi₂₃ : oi₂ ≤ oi₃ := by
-      dsimp only [oi₂, oi₃]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohiBot₁ : (⊥ : EInt) ≤ oi₁ := by simp
-    let ohi₃Top : oi₃ ≤ (⊤ : EInt) := by simp
-    let ohn₁ : on₀ + 1 = on₁ := by
-      dsimp only [on₀, on₁, on]
-      omega
-    let ohn₂ : on₁ + 1 = on₂ := by
-      dsimp only [on₁, on₂]
-    Y.E (homOfLE ohiBot₁) (homOfLE ohi₁₂)
-        (homOfLE (ohi₂₃.trans ohi₃Top))
-        on₀ on₁ on₂ ohn₁ ohn₂ ⟶
-      B.partialTotalStableObj q 0 := by
-  dsimp only
-  let Y := B.partialTotalSpectralObject
-  let on : ℕ := q + 0
-  let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-  let oi₂ : EInt := ((0 : ℤ) : EInt)
-  let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-  let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-  let on₁ : ℤ := -(on : ℤ)
-  let on₂ : ℤ := -(on : ℤ) + 1
-  have ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-  have ohi₂₃ : oi₂ ≤ oi₃ := by
-    dsimp only [oi₂, oi₃]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have ohiBot₁ : (⊥ : EInt) ≤ oi₁ := by simp
-  have ohi₃Top : oi₃ ≤ (⊤ : EInt) := by simp
-  have ohn₁ : on₀ + 1 = on₁ := by
-    dsimp only [on₀, on₁, on]
-    omega
-  have ohn₂ : on₁ + 1 = on₂ := by
-    dsimp only [on₁, on₂]
-  have ohTarget :
-      Y.E (homOfLE ohiBot₁) (homOfLE ohi₁₂)
-          (homOfLE (ohi₂₃.trans ohi₃Top)) on₀ on₁ on₂ ohn₁ ohn₂ =
-        B.partialTotalStableObj (0 + q) 0 := by
-    dsimp only [partialTotalStableObj, stableIntervalObj,
-      stableIntervalLeft, stableIntervalMiddle, stableIntervalRight,
-      on₀, on₁, on₂, on]
-    congr 1
-    all_goals omega
-  exact (eqToIso ohTarget).hom ≫
-    (eqToIso (congrArg (fun m => B.partialTotalStableObj m 0)
-      (Nat.zero_add q))).hom
-
-private noncomputable def FPage (q : ℕ) :
-    let Y := B.partialTotalSpectralObject
-    let on : ℕ := q + 0
-    let or : ℤ := ((0 + q + 2 : ℕ) : ℤ)
-    let oi₀ : EInt := ((-(q : ℤ) - 2 : ℤ) : EInt)
-    let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-    let oi₂ : EInt := ((0 : ℤ) : EInt)
-    let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-    let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-    let on₁ : ℤ := -(on : ℤ)
-    let on₂ : ℤ := -(on : ℤ) + 1
-    let ohr : (1 : ℤ) ≤ or := by
-      dsimp only [or]
-      omega
-    let ohi₀₁ : oi₀ ≤ oi₁ := by
-      dsimp only [oi₀, oi₁, partialTotalHomologyPreviousIndex]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-    let ohi₂₃ : oi₂ ≤ oi₃ := by
-      dsimp only [oi₂, oi₃]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohn₁ : on₀ + 1 = on₁ := by
-      dsimp only [on₀, on₁, on]
-      omega
-    let ohn₂ : on₁ + 1 = on₂ := by
-      dsimp only [on₁, on₂]
-    ((Y.spectralSequence core).page or ohr).X (0, q) ⟶
-      Y.E (homOfLE ohi₀₁) (homOfLE ohi₁₂) (homOfLE ohi₂₃)
-        on₀ on₁ on₂ ohn₁ ohn₂ := by
-  dsimp only
-  let Y := B.partialTotalSpectralObject
-  let on : ℕ := q + 0
-  let or : ℤ := ((0 + q + 2 : ℕ) : ℤ)
-  let oi₀ : EInt := ((-(q : ℤ) - 2 : ℤ) : EInt)
-  let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-  let oi₂ : EInt := ((0 : ℤ) : EInt)
-  let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-  let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-  let on₁ : ℤ := -(on : ℤ)
-  let on₂ : ℤ := -(on : ℤ) + 1
-  have ohr : (1 : ℤ) ≤ or := by
-    dsimp only [or]
-    omega
-  have ohi₀ : oi₀ = (core).i₀ or (0, q) ohr := by
-    change oi₀ = (((0 : ℤ) - or : ℤ) : EInt)
-    dsimp only [oi₀, or]
-    congr 1
-    omega
-  have ohi₁ : oi₁ = (core).i₁ (0, q) := by
-    change oi₁ = (((0 : ℤ) - 1 : ℤ) : EInt)
-    dsimp only [oi₁, partialTotalHomologyPreviousIndex]
-    rfl
-  have ohi₂ : oi₂ = (core).i₂ (0, q) := rfl
-  have ohi₃ : oi₃ = (core).i₃ or (0, q) ohr := by
-    change oi₃ = (((0 : ℤ) + or - 1 : ℤ) : EInt)
-    dsimp only [oi₃, or]
-    congr 1
-    omega
-  have ohn : on₁ = (core).deg (0, q) := by
-    change on₁ = -(0 : ℤ) - (q : ℤ)
-    dsimp only [on₁, on]
-    omega
-  have ohn₁ : on₀ + 1 = on₁ := by
-    dsimp only [on₀, on₁, on]
-    omega
-  have ohn₂ : on₁ + 1 = on₂ := by
-    dsimp only [on₁, on₂]
-  have ohi₀₁ : oi₀ ≤ oi₁ := by
-    dsimp only [oi₀, oi₁, partialTotalHomologyPreviousIndex]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-  have ohi₂₃ : oi₂ ≤ oi₃ := by
-    dsimp only [oi₂, oi₃]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  exact (Y.spectralSequencePageXIso core or ohr (0, q)
-    oi₀ oi₁ oi₂ oi₃ ohi₀ ohi₁ ohi₂ ohi₃ on₀ on₁ on₂ ohn
-      (hn₁ := ohn₁) (hn₂ := ohn₂)).hom
-
-private noncomputable def FLeft (q : ℕ) :
-    let Y := B.partialTotalSpectralObject
-    let on : ℕ := q + 0
-    let oi₀ : EInt := ((-(q : ℤ) - 2 : ℤ) : EInt)
-    let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-    let oi₂ : EInt := ((0 : ℤ) : EInt)
-    let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-    let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-    let on₁ : ℤ := -(on : ℤ)
-    let on₂ : ℤ := -(on : ℤ) + 1
-    let ohi₀₁ : oi₀ ≤ oi₁ := by
-      dsimp only [oi₀, oi₁, partialTotalHomologyPreviousIndex]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-    let ohi₂₃ : oi₂ ≤ oi₃ := by
-      dsimp only [oi₂, oi₃]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohiBot₁ : (⊥ : EInt) ≤ oi₁ := by simp
-    let ohn₁ : on₀ + 1 = on₁ := by
-      dsimp only [on₀, on₁, on]
-      omega
-    let ohn₂ : on₁ + 1 = on₂ := by
-      dsimp only [on₁, on₂]
-    Y.E (homOfLE ohi₀₁) (homOfLE ohi₁₂) (homOfLE ohi₂₃)
-        on₀ on₁ on₂ ohn₁ ohn₂ ⟶
-      Y.E (homOfLE ohiBot₁) (homOfLE ohi₁₂) (homOfLE ohi₂₃)
-        on₀ on₁ on₂ ohn₁ ohn₂ := by
-  dsimp only
-  let Y := B.partialTotalSpectralObject
-  let on : ℕ := q + 0
-  let oi₀ : EInt := ((-(q : ℤ) - 2 : ℤ) : EInt)
-  let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-  let oi₂ : EInt := ((0 : ℤ) : EInt)
-  let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-  let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-  let on₁ : ℤ := -(on : ℤ)
-  let on₂ : ℤ := -(on : ℤ) + 1
-  have ohi₀₁ : oi₀ ≤ oi₁ := by
-    dsimp only [oi₀, oi₁, partialTotalHomologyPreviousIndex]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-  have ohi₂₃ : oi₂ ≤ oi₃ := by
-    dsimp only [oi₂, oi₃]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have ohiBot₀ : (⊥ : EInt) ≤ oi₀ := by simp
-  have ohn₁ : on₀ + 1 = on₁ := by
-    dsimp only [on₀, on₁, on]
-    omega
-  have ohn₂ : on₁ + 1 = on₂ := by
-    dsimp only [on₁, on₂]
-  have ohLeft : IsZero ((Y.H on₂).obj
-      (mk₁ (homOfLE ohiBot₀))) := by
-    exact B.isZero_partialTotalSpectralObjectHObj_bot_to_neg
-      on₂ (-(q : ℤ) - 2) (by omega)
-  exact (Y.isoMapFourδ₁Toδ₀'
-    (⊥ : EInt) oi₀ oi₁ oi₂ oi₃ ohiBot₀ ohi₀₁ ohi₁₂ ohi₂₃
-      on₀ on₁ on₂ ohLeft (hn₁ := ohn₁) (hn₂ := ohn₂)).inv
-
-private noncomputable def FRight (q : ℕ) :
-    let Y := B.partialTotalSpectralObject
-    let on : ℕ := q + 0
-    let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-    let oi₂ : EInt := ((0 : ℤ) : EInt)
-    let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-    let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-    let on₁ : ℤ := -(on : ℤ)
-    let on₂ : ℤ := -(on : ℤ) + 1
-    let ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-    let ohi₂₃ : oi₂ ≤ oi₃ := by
-      dsimp only [oi₂, oi₃]
-      simp only [WithBotTop.coe_le_coe]
-      omega
-    let ohiBot₁ : (⊥ : EInt) ≤ oi₁ := by simp
-    let ohi₃Top : oi₃ ≤ (⊤ : EInt) := by simp
-    let ohn₁ : on₀ + 1 = on₁ := by
-      dsimp only [on₀, on₁, on]
-      omega
-    let ohn₂ : on₁ + 1 = on₂ := by
-      dsimp only [on₁, on₂]
-    Y.E (homOfLE ohiBot₁) (homOfLE ohi₁₂) (homOfLE ohi₂₃)
-        on₀ on₁ on₂ ohn₁ ohn₂ ⟶
-      Y.E (homOfLE ohiBot₁) (homOfLE ohi₁₂)
-        (homOfLE (ohi₂₃.trans ohi₃Top))
-        on₀ on₁ on₂ ohn₁ ohn₂ := by
-  dsimp only
-  let Y := B.partialTotalSpectralObject
-  let on : ℕ := q + 0
-  let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
-  let oi₂ : EInt := ((0 : ℤ) : EInt)
-  let oi₃ : EInt := (((q + 1 : ℕ) : ℤ) : EInt)
-  let on₀ : ℤ := -((on + 1 : ℕ) : ℤ)
-  let on₁ : ℤ := -(on : ℤ)
-  let on₂ : ℤ := -(on : ℤ) + 1
-  have ohi₁₂ : oi₁ ≤ oi₂ := partialTotalHomologyPreviousIndex_le 0
-  have ohi₂₃ : oi₂ ≤ oi₃ := by
-    dsimp only [oi₂, oi₃]
-    simp only [WithBotTop.coe_le_coe]
-    omega
-  have ohiBot₁ : (⊥ : EInt) ≤ oi₁ := by simp
-  have ohi₃Top : oi₃ ≤ (⊤ : EInt) := by simp
-  have ohn₁ : on₀ + 1 = on₁ := by
-    dsimp only [on₀, on₁, on]
-    omega
-  have ohn₂ : on₁ + 1 = on₂ := by
-    dsimp only [on₁, on₂]
-  exact Y.mapFourδ₄Toδ₃'
-    (⊥ : EInt) oi₁ oi₂ oi₃ ⊤ ohiBot₁ ohi₁₂ ohi₂₃ ohi₃Top
-      on₀ on₁ on₂ ohn₁ ohn₂
-
-private noncomputable def FTarget (q : ℕ) :
     let Y := B.partialTotalSpectralObject
     let on : ℕ := q + 0
     let oi₁ : EInt := partialTotalHomologyPreviousIndex 0
@@ -1471,41 +1135,15 @@ private theorem partialTotalStablePageIso_zero_comp_eq_PFactors (q : ℕ) :
     _ = D.normalizedHom := D.publicHom_eq_normalizedHom
     _ = _ := B.stablePageZeroPublicCutData_normalizedHom_eq_PFactors q
 
-private theorem stablePageZeroOwnerFactorHom_eq_FFactors (q : ℕ) :
+private theorem stablePageZeroOwnerFactorHom_eq_PFactors (q : ℕ) :
     B.stablePageZeroOwnerFactorHom q =
-      B.FPage q ≫ B.FLeft q ≫ B.FRight q ≫ B.FTarget q := by
-  unfold stablePageZeroOwnerFactorHom FPage FLeft FRight FTarget
+      B.PPage q ≫ B.PLeft q ≫ B.PRight q ≫ B.PTarget q := by
+  unfold stablePageZeroOwnerFactorHom PPage PLeft PRight PTarget
   dsimp only
   simp only [Nat.add_zero, partialTotalHomologyPreviousIndex_zero,
     eqToIso.hom,
     CategoryTheory.Abelian.SpectralObject.isoMapFourδ₄Toδ₃'_hom,
     id_eq]
-
-private theorem PPage_eq_FPage (q : ℕ) :
-    B.PPage q = B.FPage q := by
-  unfold PPage FPage
-  rfl
-
-private theorem PLeft_eq_FLeft (q : ℕ) :
-    B.PLeft q = B.FLeft q := by
-  unfold PLeft FLeft
-  rfl
-
-private theorem PRight_eq_FRight (q : ℕ) :
-    B.PRight q = B.FRight q := by
-  unfold PRight FRight
-  rfl
-
-private theorem PTarget_eq_FTarget (q : ℕ) :
-    B.PTarget q = B.FTarget q := by
-  unfold PTarget FTarget
-  rfl
-
-private theorem PFactors_eq_FFactors (q : ℕ) :
-    B.PPage q ≫ B.PLeft q ≫ B.PRight q ≫ B.PTarget q =
-      B.FPage q ≫ B.FLeft q ≫ B.FRight q ≫ B.FTarget q := by
-  rw [B.PPage_eq_FPage q, B.PLeft_eq_FLeft q,
-    B.PRight_eq_FRight q, B.PTarget_eq_FTarget q]
 
 private theorem partialTotalStablePageIso_zero_comp_eq_ownerFactorHom (q : ℕ) :
     (B.partialTotalStablePageIso 0 q).hom ≫ eqToHom
@@ -1514,16 +1152,7 @@ private theorem partialTotalStablePageIso_zero_comp_eq_ownerFactorHom (q : ℕ) 
   calc
     _ = B.PPage q ≫ B.PLeft q ≫ B.PRight q ≫ B.PTarget q :=
       B.partialTotalStablePageIso_zero_comp_eq_PFactors q
-    _ = B.FPage q ≫ B.FLeft q ≫ B.FRight q ≫ B.FTarget q :=
-      B.PFactors_eq_FFactors q
-    _ = _ := (B.stablePageZeroOwnerFactorHom_eq_FFactors q).symm
-
-private theorem partialTotalStablePageZeroColumnHom_eq_alignedFactorHom
-    (q : ℕ) :
-    B.partialTotalStablePageZeroColumnHom q =
-      B.stablePageZeroAlignedFactorHom q := by
-  unfold partialTotalStablePageZeroColumnHom stablePageZeroAlignedFactorHom
-  rfl
+    _ = _ := (B.stablePageZeroOwnerFactorHom_eq_PFactors q).symm
 
 private theorem comparisonData_ownerHom_eq_ownerFactorHom (q : ℕ) :
     (B.stablePageZeroComparisonData q).ownerHom =
@@ -1533,22 +1162,22 @@ private theorem comparisonData_ownerHom_eq_ownerFactorHom (q : ℕ) :
   dsimp only
   rfl
 
-private theorem comparisonData_alignedHom_eq_alignedFactorHom (q : ℕ) :
+private theorem comparisonData_alignedHom_eq_zeroColumnHom (q : ℕ) :
     (B.stablePageZeroComparisonData q).alignedHom =
-      B.stablePageZeroAlignedFactorHom q := by
+      B.partialTotalStablePageZeroColumnHom q := by
   unfold StablePageZeroComparisonData.alignedHom
-    stablePageZeroComparisonData stablePageZeroAlignedFactorHom
+    stablePageZeroComparisonData partialTotalStablePageZeroColumnHom
   dsimp only
   rfl
 
-private theorem stablePageZeroOwnerFactorHom_eq_alignedFactorHom (q : ℕ) :
+private theorem stablePageZeroOwnerFactorHom_eq_zeroColumnHom (q : ℕ) :
     B.stablePageZeroOwnerFactorHom q =
-      B.stablePageZeroAlignedFactorHom q := by
+      B.partialTotalStablePageZeroColumnHom q := by
   let D := B.stablePageZeroComparisonData q
   calc
     _ = D.ownerHom := (B.comparisonData_ownerHom_eq_ownerFactorHom q).symm
     _ = D.alignedHom := D.ownerHom_eq_alignedHom
-    _ = _ := B.comparisonData_alignedHom_eq_alignedFactorHom q
+    _ = _ := B.comparisonData_alignedHom_eq_zeroColumnHom q
 
 /-- Zero-column stable isomorphism agrees with the degree-q coordinate.
 
@@ -1563,9 +1192,7 @@ theorem partialTotalStablePageIso_zero_hom_comp_eqToIso_hom (q : ℕ) :
   calc
     _ = B.stablePageZeroOwnerFactorHom q :=
       B.partialTotalStablePageIso_zero_comp_eq_ownerFactorHom q
-    _ = B.stablePageZeroAlignedFactorHom q :=
-      B.stablePageZeroOwnerFactorHom_eq_alignedFactorHom q
-    _ = _ := (B.partialTotalStablePageZeroColumnHom_eq_alignedFactorHom q).symm
+    _ = _ := B.stablePageZeroOwnerFactorHom_eq_zeroColumnHom q
 
 end HomologicalComplex₂
 
