@@ -723,42 +723,19 @@ private theorem base_tree : base.IsTree := by
   constructor
   · rw [SimpleGraph.connected_iff_exists_forall_reachable]
     refine ⟨0, ?_⟩
-    have h01 : base.Adj 0 1 := by decide
-    have h12 : base.Adj 1 2 := by decide
-    have h23 : base.Adj 2 3 := by decide
-    have h04 : base.Adj 0 4 := by decide
-    have h45 : base.Adj 4 5 := by decide
-    have h56 : base.Adj 5 6 := by decide
-    have h67 : base.Adj 6 7 := by decide
-    have h08 : base.Adj 0 8 := by decide
-    have h89 : base.Adj 8 9 := by decide
-    have h910 : base.Adj 9 10 := by decide
-    have h1011 : base.Adj 10 11 := by decide
-    have h312 : base.Adj 3 12 := by decide
-    have h313 : base.Adj 3 13 := by decide
+    have parent : ∀ v : Fin 14, v = 0 ∨ ∃ u < v, base.Adj u v := by decide +kernel
     intro v
-    fin_cases v
-    · exact SimpleGraph.Reachable.refl 0
-    · exact h01.reachable
-    · exact h01.reachable.trans h12.reachable
-    · exact (h01.reachable.trans h12.reachable).trans h23.reachable
-    · exact h04.reachable
-    · exact h04.reachable.trans h45.reachable
-    · exact (h04.reachable.trans h45.reachable).trans h56.reachable
-    · exact ((h04.reachable.trans h45.reachable).trans h56.reachable).trans h67.reachable
-    · exact h08.reachable
-    · exact h08.reachable.trans h89.reachable
-    · exact (h08.reachable.trans h89.reachable).trans h910.reachable
-    · exact ((h08.reachable.trans h89.reachable).trans h910.reachable).trans h1011.reachable
-    · exact (((h01.reachable.trans h12.reachable).trans h23.reachable).trans h312.reachable)
-    · exact (((h01.reachable.trans h12.reachable).trans h23.reachable).trans h313.reachable)
+    induction v using WellFoundedLT.induction with
+    | ind v ih =>
+      obtain rfl | ⟨u, huv, hadj⟩ := parent v
+      · exact SimpleGraph.Reachable.refl 0
+      · exact (ih u huv).trans hadj.reachable
   · rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
-    decide
+    decide +kernel
 
 private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
-  rw [SimpleGraph.isTree_iff_connected_and_card]
-  constructor
-  · rw [SimpleGraph.connected_iff_exists_forall_reachable]
+  have hconn : (extension m).Connected := by
+    rw [SimpleGraph.connected_iff_exists_forall_reachable]
     refine ⟨Sum.inl 0, ?_⟩
     let f : base →g extension m := ⟨Sum.inl, fun {u v} h => (extension_base_adj m u v).mpr h⟩
     intro x
@@ -768,56 +745,33 @@ private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
       have h : (extension m).Adj (Sum.inr p) (Sum.inl (hub p.2)) :=
         (extension_leaf_adj m p.1 p.2 _).mpr rfl
       exact ((base_tree.connected 0 (hub p.2)).map f).trans h.symm.reachable
-  · let E := base.edgeFinset.image (Sym2.map (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool)))
-    let L := (Finset.univ : Finset (Fin m × Bool)).image (fun p => s(Sum.inl (hub p.2), Sum.inr p))
-    have hedges : (extension m).edgeFinset = E ∪ L := by
-      ext e
-      induction e using Sym2.inductionOn with
-      | hf x y =>
-        simp only [E, L, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-          Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
-        simp only [Sym2.exists, SimpleGraph.mem_edgeSet,
-          Sym2.map_mk, Sym2.eq_iff]
-        cases x with
-        | inl a =>
-          cases y with
-          | inl b =>
-            simp only [extension_base_adj, Sum.inl.injEq, Sum.inr_ne_inl,
-              and_false, or_false, exists_false]
-            constructor
-            · intro h
-              exact ⟨a, b, h, Or.inl ⟨rfl, rfl⟩⟩
-            · rintro ⟨u, v, h, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-              · exact h
-              · exact h.symm
-          | inr p =>
-            rw [(extension m).adj_comm]
-            obtain ⟨i, c⟩ := p
-            simp [extension_leaf_adj, and_comm, eq_comm]
-        | inr p =>
-          obtain ⟨i, c⟩ := p
-          cases y <;> simp [extension_leaf_adj, and_comm, eq_comm]
-    have hdisj : Disjoint E L := by
-      rw [Finset.disjoint_left]
-      intro e he hl
-      obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp he
-      obtain ⟨p, _, hp⟩ := Finset.mem_image.mp hl
-      induction q using Sym2.inductionOn with
-      | hf a b =>
-        have h := Sym2.eq_iff.mp hp
-        rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> cases h
-    have hiL : Function.Injective
-        (fun p : Fin m × Bool => s(Sum.inl (hub p.2), (Sum.inr p : Fin 14 ⊕ (Fin m × Bool)))) := by
-      intro p q hpq
-      rcases Sym2.eq_iff.mp hpq with ⟨_, h⟩ | ⟨h, _⟩
-      · exact Sum.inr.inj h
-      · cases h
-    have hbasecard : base.edgeFinset.card = 13 := by decide
-    rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, hedges,
-      Finset.card_union_of_disjoint hdisj, Nat.card_eq_fintype_card]
-    simp [E, L, Finset.card_image_of_injective _ (Sym2.map.injective Sum.inl_injective),
-      Finset.card_image_of_injective _ hiL, hbasecard]
-    omega
+  refine SimpleGraph.isTree_iff_connected_and_card.mpr
+    ⟨hconn, le_antisymm ?_ hconn.card_vert_le_card_edgeSet_add_one⟩
+  -- Connectivity gives the lower bound, so it suffices to cover the edges.
+  let E := base.edgeFinset.image (Sym2.map (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool)))
+  let L := (Finset.univ : Finset (Fin m × Bool)).image (fun p => s(Sum.inl (hub p.2), Sum.inr p))
+  have hsub : (extension m).edgeFinset ⊆ E ∪ L := by
+    have leaf (p : Fin m × Bool) (x) (h : (extension m).Adj (Sum.inr p) x) :
+        s(x, Sum.inr p) ∈ E ∪ L := by
+      rw [(extension_leaf_adj m p.1 p.2 x).mp h]
+      exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨p, Finset.mem_univ _, rfl⟩)
+    intro e
+    refine Sym2.inductionOn e fun x y he => ?_
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
+    rcases x with a | p
+    · rcases y with b | p
+      · exact Finset.mem_union_left _ (Finset.mem_image.mpr
+          ⟨s(a, b), SimpleGraph.mem_edgeFinset.mpr ((extension_base_adj m a b).mp he), rfl⟩)
+      · exact leaf p _ he.symm
+    · rw [Sym2.eq_swap]
+      exact leaf p _ he
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
+  calc
+    _ ≤ E.card + L.card + 1 :=
+      Nat.add_le_add_right ((Finset.card_le_card hsub).trans (Finset.card_union_le E L)) 1
+    _ ≤ base.edgeFinset.card + (Finset.univ : Finset (Fin m × Bool)).card + 1 :=
+      Nat.add_le_add_right (Nat.add_le_add Finset.card_image_le Finset.card_image_le) 1
+    _ = _ := by rw [Finset.card_univ, add_right_comm, base_tree.card_edgeFinset, Fintype.card_sum]
 
 private theorem snort_iso {V W : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
