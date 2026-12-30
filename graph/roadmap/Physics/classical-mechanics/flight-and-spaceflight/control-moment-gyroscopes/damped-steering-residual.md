@@ -25,13 +25,13 @@ Only positive damping is allowed. When $D_*=0$, no such damping meets both limit
 ## Depends on
 
 - [Single-gimbal torque Jacobian](../spacecraft-attitude-dynamics-and-control/single-gimbal-cmg-dynamics-and-torque-jacobian.md)
-- [Minimum projection deficit](singular-direction-deficit.md)
+- [Projection deficit of a CMG cluster](cmg-projection-deficit.md)
 - [Singular values of a linear map](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values.md)
 - [Damped least-squares inverse with damping parameter $\sqrt\lambda$](../../robot-kinematics/damped-least-squares-inverse-kinematics-near-singularities.md)
 
 ## Proof depends on
 
-- [Minimum projection deficit and least singular value](singular-direction-deficit.md)
+- [Attainable projection deficits of a CMG cluster](attainable-projection-deficits.md)
 - [Real singular value decomposition with nonincreasing singular values](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/exists-orthogonal-group-rectangular-diag.md)
 - [Damped inverse and its uniform norm bound](../../robot-kinematics/damped-least-squares-inverse-kinematics-near-singularities.md)
 

@@ -34,7 +34,8 @@ is globally well-defined and bounded on $\mathbb{T}^m$, trading bounded directio
 ## Proof depends on
 
 - [Single-gimbal control moment gyroscope dynamics and torque Jacobian](single-gimbal-cmg-dynamics-and-torque-jacobian.md)
-- [Singular directions and extremal rotor projections](../control-moment-gyroscopes/singular-direction-deficit.md)
+- [Extremal spin projections of a single-gimbal rotor](../control-moment-gyroscopes/extremal-spin-projections.md)
+- [Zero projection deficit and singular directions of a CMG cluster](../control-moment-gyroscopes/zero-deficit-and-singular-directions.md)
 - [Projected momentum Hessian and second variation along initially null curves](../control-moment-gyroscopes/projected-momentum-increments.md)
 - [Implicit function theorem for real maps](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Morse normal form at a nondegenerate critical point](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)

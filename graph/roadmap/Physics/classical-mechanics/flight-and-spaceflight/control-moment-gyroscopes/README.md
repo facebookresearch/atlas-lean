@@ -2,6 +2,11 @@
 
 These results relate the directions in which a single-gimbal cluster can generate torque to changes in its momentum and to the error of damped steering.
 
-- [Projection deficit and singular directions of a CMG cluster](singular-direction-deficit.md)
+- [Projection deficit of a CMG cluster](cmg-projection-deficit.md)
+- [Deficit in the squared projection of a rotor](squared-projection-deficit-of-a-rotor.md)
+- [Extremal spin projections of a single-gimbal rotor](extremal-spin-projections.md)
+- [Projection deficit and the torque Jacobian](projection-deficit-and-torque-jacobian.md)
+- [Attainable projection deficits of a CMG cluster](attainable-projection-deficits.md)
+- [Zero projection deficit and singular directions of a CMG cluster](zero-deficit-and-singular-directions.md)
 - [Error bound for the projected CMG momentum Hessian](projected-momentum-increments.md)
 - [Torque residual and gimbal-rate limits for damped CMG steering](damped-steering-residual.md)

@@ -26,14 +26,15 @@ The fourth-order bound concerns the straight increment $v$, not an arbitrary cur
 ## Depends on
 
 - [Single-gimbal momentum and torque Jacobian](../spacecraft-attitude-dynamics-and-control/single-gimbal-cmg-dynamics-and-torque-jacobian.md)
-- [Projection deficit of a CMG cluster](singular-direction-deficit.md)
+- [Projection deficit of a CMG cluster](cmg-projection-deficit.md)
 - [Hessian matrix](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 
 ## Proof depends on
 
 - [Single-gimbal rotation formula](../spacecraft-attitude-dynamics-and-control/single-gimbal-cmg-dynamics-and-torque-jacobian.md)
-- [Projection deficit identity and zero directions](singular-direction-deficit.md)
+- [Projection deficit and the torque Jacobian](projection-deficit-and-torque-jacobian.md)
+- [Zero projection deficit and singular directions of a CMG cluster](zero-deficit-and-singular-directions.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 - [Cauchy–Schwarz inequality](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
