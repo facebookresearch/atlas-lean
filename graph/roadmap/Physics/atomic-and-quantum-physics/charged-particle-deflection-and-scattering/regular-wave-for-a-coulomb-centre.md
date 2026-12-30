@@ -16,16 +16,30 @@ Here $\Delta$ is the sum of the three second coordinate derivatives, $\Gamma$ is
 
 ## Depends on
 
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): the radial coordinate $r$.
+- [A derivative vector at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/a-derivative-vector-at-a-point.md): derivatives of the complex wave along real coordinate lines.
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): the extension at the origin.
+- [Complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential.md)
+- [Euler gamma function of a complex variable](../../../Analysis/special-functions/gamma-function/euler-gamma-function/complex-gamma.md)
 - [Generalized hypergeometric function](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-value.md)
 
 ## Proof depends on
 
-- [Kummer equation for the complex hypergeometric series](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/kummer-equation-for-the-complex-hypergeometric-series.md)
+- [Fréchet derivative of a square root](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/geometry-and-regularity-of-first-derivatives/frechet-derivative-of-a-square-root.md): the first derivatives of $r$ away from the origin.
+- [Derivative of an integer power over a normed field](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-an-integer-power.md): the squares of the coordinates and the reciprocal of $r$.
+- [Derivative of a difference](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/derivative-of-a-difference.md): the coordinate $r-z$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the complex functions composed with real coordinate curves.
+- [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Kummer equation for the complex hypergeometric series](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/kummer-equation-for-the-complex-hypergeometric-series.md): the entire solution with value $1$ at argument zero.
+- [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Two branches of Kummer asymptotics on the positive imaginary axis](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/two-branches-of-kummer-asymptotics-on-the-positive-imaginary-axis.md): for the incident normalization at $R=k(r-z)\to+\infty$.
-
-## Expansion
-
-Reduce the equation with the parabolic coordinate $r-z$ and the factor $e^{ikz}$, checking the derivatives also on the positive axis away from the origin. Match the resulting ordinary differential equation to Kummer's equation and check the extension at zero. The large-distance normalization is read from the incident branch.
+- [Principal value of a complex power](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
+- [Combining logarithmic magnitude and phase](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-complex-logarithm/combining-logarithmic-magnitude-and-phase.md): the principal logarithm.
+- [Principal argument on the positive imaginary axis](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/argument-on-the-positive-imaginary-axis.md)
+- [The complex gamma function has no zeros away from its poles](../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md): the gamma denominators of the two branches.
+- [Addition law for the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
 
 ## Sources
 

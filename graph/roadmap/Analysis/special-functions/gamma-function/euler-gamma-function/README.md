@@ -1,5 +1,6 @@
 # Euler gamma function
 
+- [Euler gamma function of a complex variable](complex-gamma.md)
 - [Finite integral approximation to the gamma function](finite-integral-approximation-to-the-gamma-function.md)
 - [Finite product evaluation of the gamma approximants](finite-product-evaluation-of-the-gamma-approximants.md)
 - [Euler’s limit for gamma in the right half-plane](euler-limit-for-gamma-in-the-right-half-plane.md)
