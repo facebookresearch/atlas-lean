@@ -11,6 +11,7 @@ Metric temporal logic, nested metric temporal logic, metric interval temporal lo
 - [Satisfiability of future NMTL over finite timed words is undecidable](satisfiability-of-future-nmtl-over-finite-timed.md)
 - [Deterministic channel machines](deterministic-channel-machines.md)
 - [Halting for deterministic channel machines is undecidable](halting-for-deterministic-channel-machines-is-undecidable.md)
+- [Extending a unit-delay timing without changing earlier times](extending-unit-delay-prefixes.md)
 - [Halting computations of channel machines as runs with unit delays](unit-delay-runs-of-channel-machines.md)
 - [Two one-clock probes test unit delays in the synchronous semantics](unit-delays-tested-by-two-one-clock-probes.md)
 - [Unit-delay timings of the runs of a channel](unit-delay-timings-of-channel-runs.md)

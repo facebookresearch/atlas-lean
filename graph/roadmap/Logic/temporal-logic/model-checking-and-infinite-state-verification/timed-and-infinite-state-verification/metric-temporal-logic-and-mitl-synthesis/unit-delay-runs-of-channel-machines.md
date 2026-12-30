@@ -17,12 +17,13 @@ Then $\mathcal{S}$ has a halting computation if and only if it has a unit-delay 
 
 ## Proof depends on
 
-None.
+- [Extending a unit-delay timing without changing earlier times](extending-unit-delay-prefixes.md)
 
 ## Expansion
 
-A good expansion adds a page for the choice of the times: the events of a computation can be given increasing times such that each message
-stays in the channel for exactly one time unit.
+Check the delay convention against the source. For the converse, identify
+the reads in a unit-delay run with an initial segment of the writes in
+order, allowing messages whose deadlines are later than the last event.
 
 ## Sources
 
