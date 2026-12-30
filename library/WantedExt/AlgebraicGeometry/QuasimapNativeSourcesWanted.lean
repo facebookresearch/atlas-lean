@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.QuasimapConstantDefectFamilies
 public import MathlibExt.AlgebraicGeometry.QuasimapUniversalFamilies
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.QuasimapOffBaseMap
 
 /-!
 # Native quasimap family and regularization construction requests
@@ -57,13 +58,6 @@ variable {G W : Over (Spec (.of ℂ))} [GrpObj G] [ModObj G W]
 def_wanted nativeIndividualDegrees
     (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ))))) :
     Σ D : InducedDegrees G W F.quotient, DegreeFunctional D
-
-/-- Off its base locus a quasimap lands in the stable locus, so its torsor and
-equivariant map descend to an actual map to the stable quotient
-(Ciocan-Fontanine–Kim–Maulik, before Lemma 7.1.2). -/
-def_wanted nativeOffBaseMap {T : Over (Spec (.of ℂ))} (F : Family G W n g T)
-    (B : AssociatedFamily F) (U : AssociatedUnstable L F.quotient B)
-    (Q : StableGITTarget G W L) : OffBaseMap F B U Q
 
 def_wanted nativeIndividualRegularization
     (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ)))))
