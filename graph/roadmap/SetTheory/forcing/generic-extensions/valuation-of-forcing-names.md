@@ -21,13 +21,12 @@ The recursion takes place in the ambient universe. It does not require $G\in M$.
 
 ## Proof depends on
 
-- [Well-founded induction](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
+- [Existence and uniqueness of valuation on a transitive set](valuation-on-a-transitive-set.md)
+- [Transitive closure in ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/transitive-closure-without-foundation.md), for the class interpretation
 
 ## Expansion
 
-- The relation $R$ on names is well founded.
-- For each filter $G$, the valuation equation has a unique solution on $M$.
-- The range of this valuation is a set in the ambient universe.
+Check the ground-model convention and the use of arbitrary sets as names in Definitions 44 and 53. For a transitive set model the range is a set by ambient Replacement. For a definable transitive proper class, use compatible valuations on transitive sets of names to define the interpretation as a class function. No set-sized range is asserted in that case.
 
 ## Sources
 

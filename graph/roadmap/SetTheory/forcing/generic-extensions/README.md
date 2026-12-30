@@ -13,6 +13,8 @@ these pages expand the
 [independence of the continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/independence-of-the-continuum-hypothesis.md).
 
 - [Forcing notions and generic filters](generic-filter.md)
+- [Well-foundedness of the first-coordinate relation on names](first-coordinates-in-a-transitive-set.md)
+- [Existence and uniqueness of valuation on a transitive set](valuation-on-a-transitive-set.md)
 - [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 - [Canonical names in the ground model](canonical-names-in-the-ground-model.md)
 - [Evaluation of canonical names](evaluation-of-canonical-names.md)
