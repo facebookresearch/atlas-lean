@@ -22,10 +22,6 @@ Besides the negative norm, the required conditions are $L_0\psi=\psi$ and $L_n\p
 - [Covariant Fock space of the open bosonic string](covariant-open-string-fock-space.md)
 - [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
 
-## Expansion
-
-Separate the choice of momentum and coefficients from the physical-state and norm assertions for this witness in each dimension $D\ge27$.
-
 ## Sources
 
 - M. B. Green, J. H. Schwarz and E. Witten, *Superstring Theory, Vol. 1: Introduction*, Cambridge University Press, 1987, Chapter 2 (not read; unverified).
