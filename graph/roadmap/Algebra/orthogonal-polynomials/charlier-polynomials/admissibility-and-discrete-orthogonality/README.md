@@ -5,6 +5,8 @@ A finite set of positive integers selects the rows of a determinant of shifted C
 - [Even runs and the sign of a product over a finite set](even-runs-and-the-sign-of-a-shifted-product.md)
 - [Even runs characterize positivity of the shifted Charlier measure](even-runs-and-the-casorati-sign.md)
 - [Charlier determinants are orthogonal for the reciprocal determinant weight](orthogonality-for-the-reciprocal-determinant-weight.md)
+- [A common difference equation for Charlier determinants](a-common-difference-equation-for-charlier-determinants.md)
+- [Signed summation by parts with adjacent denominators](signed-summation-by-parts-with-adjacent-denominators.md)
 
 ## Sources
 
