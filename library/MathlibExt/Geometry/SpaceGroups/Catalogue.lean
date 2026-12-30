@@ -593,101 +593,52 @@ section Group
 
 variable {g : ℕ → IntMat} {L : List IntMat} {T : List (ℕ × ℕ × ℕ)}
 
-/-- In a list that passes `groupOK`, every place `i` other than `0` is the entry `triple t s`, with
-`s < 3`, of the triple `t` of `T` at some place smaller than `i`. -/
-private theorem exists_pred (h : groupOK g L T = true) {i : ℕ} (hi : i < L.length) (h0 : i ≠ 0) :
-    ∃ j < i, ∃ s < 3, ∃ t, T[j]? = some t ∧ triple t s = i := by
+/-- What the check `groupOK` gives for a list `L` of matrices that passes it with generators `g` and
+table `T`: `L` is as long as `T`, starts with the identity matrix and has no repetition, and for `s
+< 3` the `s`-th entry of the triple of `T` at place `j` is the place of `g s` times the matrix of
+`L` at place `j`. -/
+private theorem groupOK_spec (h : groupOK g L T = true) :
+    L.length = T.length ∧ L[0]? = some oneMat ∧ L.Nodup ∧
+      ∀ {j s : ℕ} {a : IntMat} {t : ℕ × ℕ × ℕ}, s < 3 → L[j]? = some a → T[j]? = some t →
+        L[triple t s]? = some (mulMat (g s) a) := by
   simp only [groupOK, Bool.and_eq_true, beq_iff_eq] at h
-  have h1 := List.all_eq_true.mp h.2 i (List.mem_range.mpr (h.1.1.1.1 ▸ hi))
-  simp only [Bool.or_eq_true, beq_iff_eq, h0, false_or, List.any_eq_true] at h1
-  obtain ⟨t, ht, he⟩ := h1
-  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp ht
-  rw [List.getElem?_take] at hj
-  split at hj
-  · next hlt =>
-    refine ⟨j, hlt, ?_⟩
-    rcases he with (he | he) | he
-    · exact ⟨0, by omega, t, hj, he⟩
-    · exact ⟨1, by omega, t, hj, he⟩
-    · exact ⟨2, by omega, t, hj, he⟩
-  · contradiction
+  refine ⟨h.1.1.1.1, h.1.1.1.2, of_decide_eq_true h.1.1.2, fun {j s a t} hs ha ht ↦ ?_⟩
+  have hm := List.mem_of_getElem? (List.getElem?_zip_eq_some (z := (a, t)).mpr ⟨ha, ht⟩)
+  exact beq_iff_eq.mp
+    (List.all_eq_true.mp (List.all_eq_true.mp h.1.2 _ hm) s (List.mem_range.mpr hs))
 
-/-- A natural number less than `3` is `0`, `1` or `2`. -/
-private theorem mem_three {s : ℕ} (hs : s < 3) : s ∈ [0, 1, 2] := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  omega
-
-/-- In a list that passes `groupOK`, for `s < 3` the `s`-th entry of the `j`-th triple is the place
-of `g s` times the `j`-th matrix. -/
-private theorem getElem?_step (h : groupOK g L T = true) {j s : ℕ} (hs : s < 3) {a : IntMat}
-    {t : ℕ × ℕ × ℕ} (ha : L[j]? = some a) (ht : T[j]? = some t) :
-    L[triple t s]? = some (mulMat (g s) a) := by
-  simp only [groupOK, Bool.and_eq_true, beq_iff_eq] at h
-  have hm : (a, t) ∈ L.zip T :=
-    List.mem_iff_getElem?.mpr ⟨j, List.getElem?_zip_eq_some.mpr ⟨ha, ht⟩⟩
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h.1.2 _ hm) s (mem_three hs)
-  exact beq_iff_eq.mp h1
-
-/-- A list that passes `groupOK` starts with the identity matrix. -/
-private theorem getElem?_zero (h : groupOK g L T = true) : L[0]? = some oneMat := by
-  simp only [groupOK, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.1.1.2
-
-/-- In the check `groupOK`, the list of matrices is as long as the table of places. -/
-private theorem length_eq (h : groupOK g L T = true) : L.length = T.length := by
-  simp only [groupOK, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.1.1.1
-
-/-- A list that passes `groupOK` has no repetition. -/
-private theorem nodup_of_ok (h : groupOK g L T = true) : L.Nodup := by
-  simp only [groupOK, Bool.and_eq_true, beq_iff_eq] at h
-  exact of_decide_eq_true h.1.1.2
+/-- **Induction along the table of places.** Let `L` pass `groupOK` with generators `g` and table
+`T`. Suppose that `P` holds for the place `0` and the identity matrix. Suppose also that, whenever
+`s < 3`, `L` has the matrix `a` and `T` the triple `t` at place `j`, and `P` holds for `j` and `a`,
+it holds for the place `triple t s` and the matrix `g s` times `a`. Then `P` holds for every place
+of `L` and the matrix there. -/
+private theorem groupOK_induction (h : groupOK g L T = true) {P : ℕ → IntMat → Prop}
+    (zero : P 0 oneMat) (step : ∀ {j s : ℕ} {a : IntMat} {t : ℕ × ℕ × ℕ}, s < 3 →
+      L[j]? = some a → T[j]? = some t → P j a → P (triple t s) (mulMat (g s) a))
+    (i : ℕ) {a : IntMat} (ha : L[i]? = some a) : P i a := by
+  obtain ⟨hlen, h0, -, hstep⟩ := groupOK_spec h
+  simp only [groupOK, Bool.and_eq_true] at h
+  induction i using Nat.strongRecOn generalizing a with
+  | ind i ih =>
+    obtain ⟨hi, -⟩ := List.getElem?_eq_some_iff.mp ha
+    have h1 := List.all_eq_true.mp h.2 i (List.mem_range.mpr (hlen ▸ hi))
+    simp only [Bool.or_eq_true, beq_iff_eq, List.any_eq_true] at h1
+    obtain rfl | ⟨t, ht, he⟩ := h1
+    · exact Option.some_inj.mp (h0.symm.trans ha) ▸ zero
+    · obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp ht
+      obtain ⟨hji, hjT⟩ := lt_min_iff.mp hj
+      obtain ⟨s, hs, rfl⟩ : ∃ s < 3, triple T[j] s = i := by
+        rcases he with (he | he) | he
+        exacts [⟨0, by omega, he⟩, ⟨1, by omega, he⟩, ⟨2, by omega, he⟩]
+      have hL := List.getElem?_eq_getElem (hji.trans hi)
+      have hT := List.getElem?_eq_getElem hjT
+      exact Option.some_inj.mp ((hstep hs hL hT).symm.trans ha) ▸ step hs hL hT (ih j hji hL)
 
 /-- The product $g_{s_1} g_{s_2} \cdots g_{s_n}$ of integer matrices for a list $s_1, \dots, s_n$ of
 indices; it is the identity matrix for the empty list. -/
 def wordMat (g : ℕ → IntMat) : List ℕ → IntMat
   | [] => oneMat
   | s :: w => mulMat (g s) (wordMat g w)
-
-/-- Every matrix of a list that passes `groupOK` is the product of matrices `g s` with `s < 3`. -/
-private theorem exists_word_getElem? (h : groupOK g L T = true) (i : ℕ) {a : IntMat}
-    (ha : L[i]? = some a) : ∃ w : List ℕ, (∀ s ∈ w, s < 3) ∧ wordMat g w = a := by
-  induction i using Nat.strongRecOn generalizing a with
-  | ind i ih =>
-    by_cases h0 : i = 0
-    · subst h0
-      rw [getElem?_zero h, Option.some_inj] at ha
-      exact ⟨[], by simp, ha⟩
-    · obtain ⟨hi, -⟩ := List.getElem?_eq_some_iff.mp ha
-      obtain ⟨j, hj, s, hs, t, ht, rfl⟩ := exists_pred h hi h0
-      have hL : L[j]? = some L[j] := List.getElem?_eq_getElem (hj.trans hi)
-      rw [getElem?_step h hs hL ht, Option.some_inj] at ha
-      obtain ⟨w, hw3, hw⟩ := ih j hj hL
-      exact ⟨s :: w, List.forall_mem_cons.mpr ⟨hs, hw3⟩, by rw [wordMat, hw, ha]⟩
-
-/-- In a list that passes `groupOK`, a product of matrices `g s` with `s < 3` times a matrix of the
-list lies in the list. -/
-private theorem mulMat_mem (h : groupOK g L T = true) {b : IntMat} (hb : b ∈ L) (w : List ℕ)
-    (hw : ∀ s ∈ w, s < 3) : mulMat (wordMat g w) b ∈ L := by
-  induction w with
-  | nil => rwa [wordMat, oneMat_mulMat]
-  | cons s w ih =>
-    rw [List.forall_mem_cons] at hw
-    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp (ih hw.2)
-    have hlt : j < T.length := length_eq h ▸ (List.getElem?_eq_some_iff.mp hj).1
-    have hT : T[j]? = some T[j] := List.getElem?_eq_getElem hlt
-    rw [wordMat, mulMat_assoc]
-    exact List.mem_iff_getElem?.mpr ⟨_, getElem?_step h hw.1 hj hT⟩
-
-/-- The sum of two integer vectors divisible by $12$ is divisible by $12$. -/
-private theorem TwelveDvd.add {v w : IntVec} (hv : TwelveDvd v) (hw : TwelveDvd w) :
-    TwelveDvd (v + w) :=
-  ⟨dvd_add hv.1 hw.1, dvd_add hv.2.1 hw.2.1, dvd_add hv.2.2 hw.2.2⟩
-
-/-- The difference of two integer vectors divisible by $12$ is divisible by $12$. -/
-private theorem TwelveDvd.sub {v w : IntVec} (hv : TwelveDvd v) (hw : TwelveDvd w) :
-    TwelveDvd (v - w) :=
-  ⟨dvd_sub hv.1 hw.1, dvd_sub hv.2.1 hw.2.1, dvd_sub hv.2.2 hw.2.2⟩
 
 /-- If an integer vector $v$ is divisible by $12$, so is $m v$ for every integer matrix $m$. -/
 theorem TwelveDvd.mulVec {v : IntVec} (m : IntMat) (hv : TwelveDvd v) :
@@ -697,17 +648,25 @@ theorem TwelveDvd.mulVec {v : IntVec} (m : IntMat) (hv : TwelveDvd v) :
       (dvd_mul_of_dvd_right hv.2.2 _)
   exact ⟨h _ _ _, h _ _ _, h _ _ _⟩
 
-/-- Let `x` pass `rowOK`, let `z` and `t` be the vector and the triple at place `j`, and let `s <
-3`. Then `x` has vectors `y` and `u` at the places that `T` gives for `g s` and in the `s`-th entry
-of `t`, and `g s · z + y - u` is divisible by $12$. -/
-private theorem rowOK_step {x : List IntVec} (h : rowOK g T x = true) {j s : ℕ} (hs : s < 3)
-    {z : IntVec} {t : ℕ × ℕ × ℕ} (hz : x[j]? = some z) (ht : T[j]? = some t) :
-    ∃ y u, x[triple (T[0]?.getD (0, 0, 0)) s]? = some y ∧ x[triple t s]? = some u ∧
-      TwelveDvd (mulVec (g s) z + y - u) := by
+/-- If two lists have the same length and the first has an entry at place `i`, so has the second.
+-/
+private theorem exists_getElem? {α β : Type} {l : List α} {m : List β} (h : l.length = m.length)
+    {i : ℕ} {a : α} (ha : l[i]? = some a) : ∃ b, m[i]? = some b :=
+  ⟨_, List.getElem?_eq_getElem (h ▸ (List.getElem?_eq_some_iff.mp ha).1)⟩
+
+/-- What the check `rowOK` gives for a list `x` of integer vectors that passes it with generators
+`g` and table `T`: `x` is as long as `T` and starts with zero; and if `s < 3`, and `z` and `t` are
+the vector and the triple at place `j`, then `x` has vectors `y` and `u` at the places that `T`
+gives for `g s` and in the `s`-th entry of `t`, and `g s · z + y - u` is divisible by $12$. -/
+private theorem rowOK_spec {x : List IntVec} (h : rowOK g T x = true) :
+    x.length = T.length ∧ x[0]? = some 0 ∧
+      ∀ {j s : ℕ} {z : IntVec} {t : ℕ × ℕ × ℕ}, s < 3 → x[j]? = some z → T[j]? = some t →
+        ∃ y u, x[triple (T[0]?.getD (0, 0, 0)) s]? = some y ∧ x[triple t s]? = some u ∧
+          TwelveDvd (mulVec (g s) z + y - u) := by
   simp only [rowOK, Bool.and_eq_true, beq_iff_eq] at h
-  have hm : (z, t) ∈ x.zip T :=
-    List.mem_iff_getElem?.mpr ⟨j, List.getElem?_zip_eq_some.mpr ⟨hz, ht⟩⟩
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h.2 _ hm) s (mem_three hs)
+  refine ⟨h.1.1, h.1.2, fun {j s z t} hs hz ht ↦ ?_⟩
+  have hm := List.mem_of_getElem? (List.getElem?_zip_eq_some (z := (z, t)).mpr ⟨hz, ht⟩)
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h.2 _ hm) s (List.mem_range.mpr hs)
   split at h1
   · next y u hy hu => exact ⟨y, u, hy, hu, of_decide_eq_true h1⟩
   · contradiction
@@ -721,38 +680,27 @@ private theorem exists_product (h : groupOK g L T = true) {x : List IntVec}
     (hz : x[i]? = some z) :
     ∃ (l : ℕ) (u : IntVec), L[l]? = some (mulMat a b) ∧ x[l]? = some u ∧
       TwelveDvd (mulVec a y + z - u) := by
-  have hT := length_eq h
-  have hx' : x.length = T.length ∧ x[0]? = some 0 := by
-    simp only [rowOK, Bool.and_eq_true, beq_iff_eq] at hx
-    exact hx.1
-  induction i using Nat.strongRecOn generalizing a z with
-  | ind i ih =>
-    by_cases h0 : i = 0
-    · subst h0
-      rw [getElem?_zero h, Option.some_inj] at ha
-      rw [hx'.2, Option.some_inj] at hz
-      subst ha hz
-      refine ⟨j, y, by rw [oneMat_mulMat]; exact hb, hy, ?_⟩
-      simp [TwelveDvd, mulVec, oneMat]
-    · obtain ⟨hi, -⟩ := List.getElem?_eq_some_iff.mp ha
-      obtain ⟨k, hk, s, hs, t, ht, rfl⟩ := exists_pred h hi h0
-      have hL : L[k]? = some L[k] := List.getElem?_eq_getElem (hk.trans hi)
-      have hX : x[k]? = some x[k] :=
-        List.getElem?_eq_getElem (by rw [hx'.1, ← hT]; exact hk.trans hi)
-      rw [getElem?_step h hs hL ht, Option.some_inj] at ha
-      obtain ⟨l, u, hl, hu, hd⟩ := ih k hk hL hX
-      obtain ⟨hlT, -⟩ := List.getElem?_eq_some_iff.mp hl
-      have hT' : T[l]? = some T[l] := List.getElem?_eq_getElem (hT ▸ hlT)
-      obtain ⟨y₁, z₁, h1, h2, h3⟩ := rowOK_step hx hs hX ht
-      obtain ⟨y₂, u₂, h4, h5, h6⟩ := rowOK_step hx hs hu hT'
-      rw [h1, Option.some_inj] at h4
-      rw [hz, Option.some_inj] at h2
-      subst h4 h2 ha
-      refine ⟨_, u₂, by rw [getElem?_step h hs hl hT', mulMat_assoc], h5, ?_⟩
-      have := ((hd.mulVec (g s)).sub h3).add h6
-      convert this using 1
-      ext <;> simp only [mulVec, mulMat, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] <;>
-        ring
+  obtain ⟨hT, -, -, hstep⟩ := groupOK_spec h
+  obtain ⟨hxT, hx0, hxstep⟩ := rowOK_spec hx
+  refine groupOK_induction h (P := fun i a ↦ ∀ z, x[i]? = some z → ∃ (l : ℕ) (u : IntVec),
+    L[l]? = some (mulMat a b) ∧ x[l]? = some u ∧ TwelveDvd (mulVec a y + z - u))
+    (fun z hz ↦ ?_) (fun {k s c t} hs hL ht ih z hz ↦ ?_) i ha z hz
+  · obtain rfl := Option.some_inj.mp (hx0.symm.trans hz)
+    exact ⟨j, y, by rwa [oneMat_mulMat], hy, by simp [TwelveDvd, mulVec, oneMat]⟩
+  · obtain ⟨v, hv⟩ := exists_getElem? (hT.trans hxT.symm) hL
+    obtain ⟨l, u, hl, hu, hd⟩ := ih v hv
+    obtain ⟨t', ht'⟩ := exists_getElem? hT hl
+    obtain ⟨y₁, z₁, h1, h2, h3⟩ := hxstep hs hv ht
+    obtain ⟨y₂, u₂, h4, h5, h6⟩ := hxstep hs hu ht'
+    obtain rfl := Option.some_inj.mp (h1.symm.trans h4)
+    obtain rfl := Option.some_inj.mp (hz.symm.trans h2)
+    refine ⟨_, u₂, by rw [hstep hs hl ht', mulMat_assoc], h5, ?_⟩
+    have h7 := hd.mulVec (g s)
+    have : TwelveDvd (_ - _ + _) := ⟨dvd_add (dvd_sub h7.1 h3.1) h6.1,
+      dvd_add (dvd_sub h7.2.1 h3.2.1) h6.2.1, dvd_add (dvd_sub h7.2.2 h3.2.2) h6.2.2⟩
+    convert this using 1
+    ext <;> simp only [mulVec, mulMat, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] <;>
+      ring
 
 end Group
 
@@ -765,18 +713,21 @@ private theorem groupOK_pointGroup {k : ℕ} (hk : k < 73) :
 
 /-- The matrices of an entry of `pointGroupTable` are distinct. -/
 theorem nodup_pointGroup {k : ℕ} (hk : k < 73) : (pointGroup k).Nodup :=
-  nodup_of_ok (groupOK_pointGroup hk)
+  (groupOK_spec (groupOK_pointGroup hk)).2.2.1
 
 /-- Every matrix of the `k`-th entry of `pointGroupTable`, for `k < 73`, is a product of matrices
 `generator k s` with `s < 3`. -/
 theorem exists_wordMat_eq {k : ℕ} (hk : k < 73) {a : IntMat} (ha : a ∈ pointGroup k) :
     ∃ w : List ℕ, (∀ s ∈ w, s < 3) ∧ wordMat (generator k) w = a := by
   obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ha
-  exact exists_word_getElem? (groupOK_pointGroup hk) i hi
+  refine groupOK_induction (groupOK_pointGroup hk) (P := fun _ a ↦ ∃ w : List ℕ,
+    (∀ s ∈ w, s < 3) ∧ wordMat (generator k) w = a) ⟨[], by simp, rfl⟩ ?_ i hi
+  rintro _ s _ _ hs - - ⟨w, hw, rfl⟩
+  exact ⟨s :: w, List.forall_mem_cons.mpr ⟨hs, hw⟩, rfl⟩
 
 /-- Every entry of `pointGroupTable` contains the identity matrix. -/
 theorem oneMat_mem_pointGroup {k : ℕ} (hk : k < 73) : oneMat ∈ pointGroup k :=
-  List.mem_iff_getElem?.mpr ⟨0, getElem?_zero (groupOK_pointGroup hk)⟩
+  List.mem_of_getElem? (groupOK_spec (groupOK_pointGroup hk)).2.1
 
 /-- The matrices `generator k s` belong to the `k`-th entry of `pointGroupTable`, for `k < 73` and
 every `s`. -/
@@ -785,38 +736,34 @@ theorem generator_mem {k : ℕ} (hk : k < 73) (s : ℕ) : generator k s ∈ poin
   split
   · cases h : (pointGroup k)[s + 1]? with
     | none => exact oneMat_mem_pointGroup hk
-    | some a => exact List.mem_iff_getElem?.mpr ⟨_, h⟩
+    | some a => exact List.mem_of_getElem? h
   · exact oneMat_mem_pointGroup hk
 
 /-- The matrices of an entry of `pointGroupTable` are closed under products. -/
 theorem mulMat_mem_pointGroup {k : ℕ} (hk : k < 73) {a b : IntMat} (ha : a ∈ pointGroup k)
     (hb : b ∈ pointGroup k) : mulMat a b ∈ pointGroup k := by
-  obtain ⟨w, hw, rfl⟩ := exists_wordMat_eq hk ha
-  exact mulMat_mem (groupOK_pointGroup hk) hb w hw
+  have h := groupOK_pointGroup hk
+  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ha
+  refine groupOK_induction h (P := fun _ a ↦ mulMat a b ∈ pointGroup k)
+    (by rwa [oneMat_mulMat]) (fun hs _ _ ih ↦ ?_) i hi
+  obtain ⟨hlen, -, -, hstep⟩ := groupOK_spec h
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp ih
+  obtain ⟨t, ht⟩ := exists_getElem? hlen hj
+  exact mulMat_assoc .. ▸ List.mem_of_getElem? (hstep hs hj ht)
 
 /-- If the point group of the row `i < 230` has the matrix `a` at place `j`, and the row has the
 vector `x` at place `j`, then `rowNumerator i a = x`. -/
 private theorem rowNumerator_eq {i j : ℕ} (hi : i < 230) {a : IntMat} {x : IntVec}
     (ha : (rowMatrices i)[j]? = some a) (hx : (rowNumerators i)[j]? = some x) :
     rowNumerator i a = x := by
-  have hm : (a, x) ∈ (rowMatrices i).zip (rowNumerators i) :=
-    List.mem_iff_getElem?.mpr ⟨j, List.getElem?_zip_eq_some.mpr ⟨ha, hx⟩⟩
-  have hnd := nodup_pointGroup (groupIndex_lt hi)
-  change (rowMatrices i).Nodup at hnd
-  unfold rowNumerator
-  cases h : ((rowMatrices i).zip (rowNumerators i)).find? (fun e ↦ e.1 == a) with
-  | none =>
-    have := List.find?_eq_none.mp h _ hm
-    simp at this
-  | some e =>
-    have h1 : e.1 = a := by simpa using List.find?_some h
-    obtain ⟨l, hl⟩ := List.mem_iff_getElem?.mp (List.mem_of_find?_eq_some h)
-    obtain ⟨hl1, hl2⟩ := List.getElem?_zip_eq_some.mp hl
-    obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hl1
-    have : l = j := (hnd.getElem?_inj hlt).mp (by rw [hl1, h1, ha])
-    subst this
-    rw [hl2, Option.some_inj] at hx
-    exact hx
+  have hnd : (rowMatrices i).Nodup := nodup_pointGroup (groupIndex_lt hi)
+  obtain ⟨hj, he⟩ := List.getElem?_eq_some_iff.mp
+    (List.getElem?_zip_eq_some (z := (a, x)).mpr ⟨ha, hx⟩)
+  obtain ⟨hja, rfl⟩ := List.getElem?_eq_some_iff.mp ha
+  have h := List.find?_eq_some_iff_getElem (p := fun e ↦ e.1 == (rowMatrices i)[j]).mpr
+    ⟨by simp, j, hj, he, fun l hl ↦ ?_⟩
+  · rw [rowNumerator, h, Option.elim_some]
+  · simpa [hnd.getElem_inj] using hl.ne
 
 /-- **The translation parts are cocycles.** Let $a$ and $b$ be matrices of the point group of a row
 `i < 230`, and write $x_m$ for the integer vector `rowNumerator i m`. Then $a b$ belongs to the
@@ -826,19 +773,13 @@ theorem rowNumerator_mulMat {i : ℕ} (hi : i < 230) {a b : IntMat} (ha : a ∈ 
       TwelveDvd (mulVec a (rowNumerator i b) + rowNumerator i a - rowNumerator i (mulMat a b)) := by
   have hG := groupOK_pointGroup (groupIndex_lt hi)
   have hR := rowOK_rowNumerators hi
-  have hlen : (rowMatrices i).length = (rowNumerators i).length := by
-    have h := hR
-    simp only [rowOK, Bool.and_eq_true, beq_iff_eq] at h
-    exact (length_eq hG).trans h.1.1.symm
-  have ex (c : IntMat) (hc : c ∈ rowMatrices i) : ∃ j : ℕ, ∃ x : IntVec,
-      (rowMatrices i)[j]? = some c ∧ (rowNumerators i)[j]? = some x := by
-    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hc
-    obtain ⟨h, -⟩ := List.getElem?_eq_some_iff.mp hj
-    exact ⟨j, _, hj, List.getElem?_eq_getElem (hlen ▸ h)⟩
-  obtain ⟨j, x, hj, hx⟩ := ex a ha
-  obtain ⟨l, y, hl, hy⟩ := ex b hb
+  have hlen := (groupOK_spec hG).1.trans (rowOK_spec hR).1.symm
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp ha
+  obtain ⟨l, hl⟩ := List.mem_iff_getElem?.mp hb
+  obtain ⟨x, hx⟩ := exists_getElem? hlen hj
+  obtain ⟨y, hy⟩ := exists_getElem? hlen hl
   obtain ⟨m, u, hm, hu, hd⟩ := exists_product hG hR hl hy j hj hx
-  refine ⟨List.mem_iff_getElem?.mpr ⟨m, hm⟩, ?_⟩
+  refine ⟨List.mem_of_getElem? hm, ?_⟩
   rwa [rowNumerator_eq hi hj hx, rowNumerator_eq hi hl hy, rowNumerator_eq hi hm hu]
 
 /-! ### Determinants -/
@@ -932,11 +873,11 @@ theorem exists_mirror {i : ℕ} (hi : i < 230) : ∃ (m : IntMat) (z : IntVec), 
   generalize balancedMat 3 _ = m, duodecimalVec _ = z at h
   simp only [mirrorOK, Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨m, z, h.1.1, h.1.2, fun s hs ↦ ?_⟩
-  have h1 := List.all_eq_true.mp h.2 s (mem_three hs)
+  have h1 := List.all_eq_true.mp h.2 s (List.mem_range.mpr hs)
   split at h1
   · next b y hb hy =>
     rw [Bool.and_eq_true, beq_iff_eq] at h1
-    refine ⟨b, List.mem_iff_getElem?.mpr ⟨_, hb⟩, h1.1, ?_⟩
+    refine ⟨b, List.mem_of_getElem? hb, h1.1, ?_⟩
     rw [rowNumerator_eq (mirrorRow_lt hi) hb hy]
     exact of_decide_eq_true h1.2
   · contradiction
