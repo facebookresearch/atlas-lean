@@ -8,7 +8,7 @@ $$\frac{dV}{dt} = a\theta U - \zeta V T, \qquad \frac{dW}{dt} = a(1-\theta) U - 
 
 where time is in days, $\theta \in (0,1)$ is the infectious fraction of the burst $a$, $\omega$ is the antigen-driven lymphocyte production rate and $\zeta$ the lymphocyte killing rate of virions.
 
-**Hypotheses.** $\beta, \tau, \omega, \alpha, \zeta > 0$ and $0 < \theta < 1$; $J$ is concave on $[0,\infty)$, $J(0) = 0$, $J'(0) = 1$, $J(x) \to 1$ as $x \to \infty$, and $J$ is bounded on $(-\infty, 0]$ (for example $J = \tanh$). The admissible set is $\mathcal{B} = \{(T,U,V,W) : T > 0,\ U, V, W \ge 0\}$.
+**Hypotheses.** $\beta, \tau, \omega, \alpha, \zeta > 0$, $a \ge 0$, and $0 < \theta < 1$; $J$ is concave on $[0,\infty)$, $J(0) = 0$, $J'(0) = 1$, $J(x) \to 1$ as $x \to \infty$, and $J$ is bounded on $(-\infty, 0]$ (for example $J = \tanh$). The admissible set is $\mathcal{B} = \{(T,U,V,W) : T > 0,\ U, V, W \ge 0\}$.
 
 **Theorem (biological consistency).** The solution with initial condition in $\mathcal{B}$ remains in $\mathcal{B}$; in particular $T(t) > 0$ for as long as the solution is defined.
 
