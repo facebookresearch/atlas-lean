@@ -18,12 +18,15 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Integrable compact-support character Fourier kernels
 
-Let `G` be a group with Borel topology and Haar measure `μ`. For `f∈C_c(G,ℂ)` and continuous
-circle-valued character `χ`, the function `s ↦ conj(χ(s)) f(s)` is integrable against `μ`.
+Let `G` be a topological monoid whose open sets are measurable and `μ` a measure that is finite
+on compact sets. For `f∈C_c(G,ℂ)` and continuous circle-valued character `χ`, the function
+`s ↦ conj(χ(s)) f(s)` is integrable against `μ`. A Haar measure on a group with Borel
+structure is the special case.
 
-This uses unit character modulus and compact support. Commutativity, local compactness,
-continuity of group operations and regularity of the measure are not extra hypotheses of this
-integrability lemma. No Fourier isometry or dual Haar normalization is asserted.
+This uses unit character modulus and compact support. Inverses, commutativity, local
+compactness, continuity of group operations, invariance and regularity of the measure are not
+hypotheses of this integrability lemma. No Fourier isometry or dual Haar normalization is
+asserted.
 -/
 
 @[expose] public section
@@ -40,15 +43,16 @@ namespace PontryaginDual
 
 universe uG
 
-variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
-variable (mu : Measure G) [mu.IsHaarMeasure] [mu.Regular]
+variable {G : Type uG} [Monoid G] [TopologicalSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G]
+variable (mu : Measure G) [IsFiniteMeasureOnCompacts mu]
 
-omit [IsTopologicalGroup G] [LocallyCompactSpace G] [mu.Regular] in
-/-- **Integrability of a compact-support character Fourier kernel.** Let `G` be a group with
-its Borel topological structure and `μ` a Haar measure. For `f∈C_c(G,ℂ)` and continuous
-character `χ∈PontryaginDual G`, `s ↦ conj(χ(s)) f(s)` is integrable. No group-operation
-continuity, local compactness, regularity of `μ` or abelian hypothesis is required. -/
+/-- **Integrability of a compact-support character Fourier kernel.** Let `G` be a monoid with a
+topology whose open sets are measurable and `μ` a measure that is finite on compact sets. For
+`f∈C_c(G,ℂ)` and continuous character `χ∈PontryaginDual G`, `s ↦ conj(χ(s)) f(s)` is
+integrable. A Haar measure on a group with Borel structure is the special case. No inverses,
+group-operation continuity, local compactness, invariance or regularity of `μ`, or abelian
+hypothesis is required. -/
 theorem integrable_haarFourierKernel (f : C_c(G, ℂ)) (chi : PontryaginDual G) :
     Integrable (fun s : G => star (chi s : ℂ) * f s) mu := by
   have hcontinuous : Continuous (fun s : G => star (chi s : ℂ) * f s) :=

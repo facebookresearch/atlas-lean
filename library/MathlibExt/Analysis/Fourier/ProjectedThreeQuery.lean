@@ -35,10 +35,10 @@ open Finset
 open scoped BigOperators
 
 variable {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+variable {K : Type*} [Field K] [CharZero K]
 
 private def sign (K : Type*) [Ring K] (b : Bool) : K := if b then 1 else -1
-private def chi (K : Type*) [Field K] (S : Finset I) (x : I → Bool) := ∏ i ∈ S, sign K (x i)
+private def chi (K : Type*) [CommRing K] (S : Finset I) (x : I → Bool) := ∏ i ∈ S, sign K (x i)
 
 /-- **Odd-fiber image of a Fourier support.**
 A target coordinate belongs to the projected support if it has an odd number of selected
@@ -49,7 +49,7 @@ Source: Arora and Barak, 8 January 2007 draft, definition preceding Lemma 19.16,
 @[expose] def parityImage (h : I → J) (S : Finset I) : Finset J :=
   univ.filter fun j ↦ Odd (S.filter (fun i ↦ h i = j)).card
 
-omit [Fintype I] [DecidableEq I] [LinearOrder K] [IsStrictOrderedRing K] in
+omit [Fintype I] [DecidableEq I] [CharZero K] in
 private theorem copy_char (h : I → J) (S : Finset I) (y : J → Bool) :
     (∏ i ∈ S, sign K (y (h i))) = chi K (parityImage h S) y := by
   unfold chi parityImage
@@ -63,8 +63,9 @@ $S$ under uniform inputs. The coefficient can be evaluated exactly over the rati
 
 Source: Arora and Barak, 8 January 2007 draft, §19.3.1, pp. 388–389 and Lemma 19.16, p. 394,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the uniform normalization used
-for the projected test; the field parameter permits both rational and real values. -/
-def coefficient (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+for the projected test; the field parameter may be any field of characteristic zero, including
+the rational and real fields. -/
+def coefficient (K : Type*) [Field K] [CharZero K]
     (f : (I → Bool) → Bool) (S : Finset I) : K := 𝔼 x, sign K (f x) * chi K S x
 
 /-- **Check three sign replies.**
@@ -131,7 +132,7 @@ private theorem weight_mean (r : K) (h : I → J) (u : I → Bool) (y : J → Bo
   change (∑ v : I → Bool, ∏ i, b i (v i)) / (Fintype.card (I → Bool) : K) = 1
   rw [← Fintype.prod_sum b]; simp only [hb]; simp
 
-omit [DecidableEq I] [LinearOrder K] [IsStrictOrderedRing K] in
+omit [DecidableEq I] [CharZero K] in
 private theorem expand (r : K) (h : I → J) (u : I → Bool) (y : J → Bool) (v : I → Bool) :
     weight r h u y v = ∑ S : Finset I,
       r ^ S.card * chi K S u * chi K (parityImage h S) y * chi K S v := by
@@ -189,23 +190,31 @@ private theorem zero_mean (f : (I → Bool) → Bool) (fold : ∀ x, f (fun i �
     change sign K (f (fun i ↦ !(x i))) = _; rw [fold]; cases f x <;> simp [sign]
   have ht := Fintype.expect_equiv e (fun x ↦ -sign K (f x)) (fun x ↦ sign K (f x))
     (fun x ↦ (hc x).symm)
-  rw [expect_neg_distrib] at ht; simp only [coefficient, chi, prod_empty, mul_one]; linarith
+  rw [expect_neg_distrib] at ht; simp only [coefficient, chi, prod_empty, mul_one]
+  have h2 : (2 : K) * (𝔼 x, sign K (f x)) = 0 := by linear_combination -ht
+  exact (mul_eq_zero.1 h2).resolve_left two_ne_zero
 
 /-- **High acceptance of folded tables forces nonempty projected Fourier correlation.**
 If the acceptance mass is at least $1/2+\delta$ and $f(-u)=-f(u)$, the nonempty support sum is
-at least $2\delta$. Folding just $f$ is enough. The bias $\delta$ may be negative.
+at least $2\delta$. Folding just $f$ is enough. The bias $\delta$ may be negative. The
+inequality only needs a partial order on the characteristic-zero field compatible with addition;
+the source's real (linearly ordered) setting is the special case.
 
 Source: Arora and Barak, 8 January 2007 draft, Lemma 19.16, pp. 394–395,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source assumes bifolded tables; the
 vanishing constant coefficient of the first table suffices to remove the empty term. -/
-theorem folded_bound (ρ δ : K) (h : I → J) (f : (I → Bool) → Bool) (g : (J → Bool) → Bool)
+theorem folded_bound [PartialOrder K] [IsOrderedAddMonoid K] (ρ δ : K) (h : I → J)
+    (f : (I → Bool) → Bool) (g : (J → Bool) → Bool)
     (fold : ∀ x, f (fun i ↦ !(x i)) = !(f x)) (rate : 1 / 2 + δ ≤ acceptance ρ h f g) :
     2 * δ ≤ ∑ S ∈ (univ : Finset (Finset I)).erase ∅,
       (1 - 2 * ρ)^S.card * (coefficient K f S)^2 * coefficient K g (parityImage h S) := by
   have he := bias_eq ρ h f g
   rw [← sum_erase_add _ _ (mem_univ (∅ : Finset I)), zero_mean f fold] at he
   simp only [zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul, add_zero] at he
-  linarith
+  calc 2 * δ = (1 / 2 + δ) + (1 / 2 + δ) - 1 := by ring
+    _ ≤ acceptance ρ h f g + acceptance ρ h f g - 1 := sub_le_sub_right (add_le_add rate rate) 1
+    _ = 2 * acceptance ρ h f g - 1 := by ring
+    _ = _ := he
 
 omit [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] in
 /-- **Matching long codes pass exactly when their selected coordinate is not flipped.**
@@ -229,7 +238,8 @@ For a selected coordinate $b$ of the first table, use the coordinate $h(b)$ of t
 Averaging over uniform query inputs with flip weight $\rho$ and keep weight $1-\rho$ gives
 acceptance $1-\rho$ for every $\rho$.
 Summing out every flip except $b$ proves the equality even for a many-to-one projection.
-The finite-sum identity extends algebraically to every $\rho$ in the ordered field.
+The finite-sum identity extends algebraically to every $\rho$ in any field of characteristic
+zero; no order is needed.
 
 Source: S. Arora and B. Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
@@ -259,8 +269,9 @@ theorem long_code_completeness (ρ : K) (h : I → J) (b : I) :
   simp only [marginal, Fintype.expect_const]
 
 /-- **Fourier expansion and completeness of the projected three-bit test.**
-Let $I,J$ be finite sets, $h:I\to J$ any map and $\rho$ an element of a linearly ordered
-field. For sign tables $A$ on the $J$-cube and $B$ on the $I$-cube, acceptance equals
+Let $I,J$ be finite sets, $h:I\to J$ any map and $\rho$ an element of a field of
+characteristic zero (the source's real probabilities are the special case of an ordered
+field). For sign tables $A$ on the $J$-cube and $B$ on the $I$-cube, acceptance equals
 $1/2+(1/2)\sum_{S\subseteq I}(1-2\rho)^{|S|}\widehat B(S)^2\widehat A(h_2(S))$,
 where $h_2(S)$ contains the coordinates with an odd number of preimages in $S$. For every
 $b\in I$, taking $B(u)=u_b$ and $A(y)=y_{h(b)}$ gives exactly $1-\rho$. Both identities hold
@@ -277,6 +288,6 @@ theorem fourier_expansion_and_completeness (ρ : K) (h : I → J) :
         (1 - 2 * ρ) ^ S.card * (coefficient K B S) ^ 2 * coefficient K A (parityImage h S)) ∧
     (∀ b : I, acceptance ρ h (fun x ↦ x b) (fun x ↦ x (h b)) = 1 - ρ) := by
   refine ⟨fun A B ↦ ?_, long_code_completeness ρ h⟩
-  linarith [bias_eq ρ h B A]
+  linear_combination (1 / 2 : K) * bias_eq ρ h B A
 
 end BooleanAnalysis.ProjectedTest

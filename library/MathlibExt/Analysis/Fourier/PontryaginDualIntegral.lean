@@ -30,9 +30,10 @@ For a monoid `G` with topology and measurable structure and a measure `μ`, defi
 conj(χ(g)) f(g) dμ(g)`. The integral is totalized for arbitrary functions and has bound
 `|F_μ(f)(χ)|≤∫ |f| dμ`.
 
-Almost-everywhere equality and complex scalar multiplication preserve this integral. With Borel
-measurable structure, the kernel is integrable exactly when `f` is integrable, and addition is
-preserved for integrable functions. No group, countability or Haar condition is imposed.
+Almost-everywhere equality and complex scalar multiplication preserve this integral. When open
+sets of `G` are measurable, the kernel is integrable exactly when `f` is integrable, and addition
+is preserved for integrable functions; Borel measurable structure is the special case
+`[BorelSpace G]`. No group, countability or Haar condition is imposed.
 -/
 
 @[expose] public section
@@ -92,12 +93,13 @@ theorem norm_fourierIntegral_le_integral_norm (μ : Measure G) (f : G → ℂ)
   refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
   simp_rw [Circle.norm_smul]
 
-variable [BorelSpace G]
+variable [OpensMeasurableSpace G]
 
 /-- **Integrable domain unchanged by the inverse-character kernel.** Let `G` be a monoid with
 a topology and measurable structure, `μ` any measure and `χ : PontryaginDual G` a
-continuous circle-valued character. assume the measurable structure of `G` is Borel. Then
-`g ↦ χ(g)⁻¹ • f(g)` is integrable exactly when `f` is integrable. -/
+continuous circle-valued character. assume open sets of `G` are measurable (for example, a
+Borel measurable structure). Then `g ↦ χ(g)⁻¹ • f(g)` is integrable exactly when `f` is
+integrable. -/
 theorem fourierIntegral_convergent_iff (μ : Measure G) {f : G → ℂ} (χ : PontryaginDual G) :
     Integrable (fun g => (χ g)⁻¹ • f g) μ ↔ Integrable f μ := by
   have aux {h : G → ℂ} (hh : Integrable h μ) (ψ : PontryaginDual G) :
@@ -112,9 +114,9 @@ theorem fourierIntegral_convergent_iff (μ : Measure G) {f : G → ℂ} (χ : Po
 
 /-- **Additivity of character Fourier integrals on the integrable domain.** Let `G` be a
 monoid with a topology and measurable structure, `μ` any measure and `χ : PontryaginDual
-G` a continuous circle-valued character. assume `G` has Borel measurable structure and
-`f,h` are integrable against `μ`. Then `fourierIntegral μ (f+h)=fourierIntegral μ
-f+fourierIntegral μ h`. -/
+G` a continuous circle-valued character. assume open sets of `G` are measurable (for example,
+a Borel measurable structure) and `f,h` are integrable against `μ`. Then
+`fourierIntegral μ (f+h)=fourierIntegral μ f+fourierIntegral μ h`. -/
 theorem fourierIntegral_add (μ : Measure G) {f h : G → ℂ} (hf : Integrable f μ)
     (hh : Integrable h μ) :
     fourierIntegral μ (f + h) = fourierIntegral μ f + fourierIntegral μ h := by

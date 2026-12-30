@@ -28,11 +28,10 @@ open Real Set MathlibExt.Analysis.Fourier MathlibExt.Analysis.Series.RiemannRear
 
 /-- For every solution, the first sine coefficient is $2/(\pi(2 - \pi^2))$. -/
 example {u : ℝ → ℝ} (hc : ContinuousOn u (Icc 0 1)) (hd : DifferentiableOn ℝ u (Ioo 0 1))
-    (hd2 : DifferentiableOn ℝ (deriv u) (Ioo 0 1))
     (hode : ∀ t ∈ Ioo (0 : ℝ) 1, deriv (deriv u) t + 2 * u t = t) (h0 : u 0 = 0)
     (h1 : u 1 = 0) :
     2 * ∫ t in (0 : ℝ)..1, u t * Real.sin (π * t) = 2 / (π * (2 - π ^ 2)) := by
-  have h := (rampForcing_sineSeries hc hd hd2 hode h0 h1).1 1 le_rfl
+  have h := (rampForcing_sineSeries hc hd hode h0 h1).1 1
   norm_num at h
   exact h
 
@@ -47,7 +46,6 @@ example : OrderedHasSum (fun n : ℕ =>
       Real.sin (2 * π * t) = -1 / (π * (2 - 4 * π ^ 2)) := by
   set u : ℝ → ℝ := fun t => t / 2 - Real.sin (√2 * t) / (2 * Real.sin √2) with hu
   have hyps : ContinuousOn u (Icc 0 1) ∧ DifferentiableOn ℝ u (Ioo 0 1) ∧
-      DifferentiableOn ℝ (deriv u) (Ioo 0 1) ∧
       (∀ t ∈ Ioo (0 : ℝ) 1, deriv (deriv u) t + 2 * u t = t) ∧ u 0 = 0 ∧ u 1 = 0 := by
     have hs : Real.sin √2 ≠ 0 := by
       have h2 : √2 < π := by
@@ -78,7 +76,7 @@ example : OrderedHasSum (fun n : ℕ =>
         Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
       ring
     refine ⟨by fun_prop, fun t _ => (hu1 t).differentiableAt.differentiableWithinAt,
-      fun t _ => (hu2 t).differentiableAt.differentiableWithinAt, fun t _ => ?_, by simp [u], ?_⟩
+      fun t _ => ?_, by simp [u], ?_⟩
     · rw [(hu2 t).deriv]
       simp only [u]
       field_simp
@@ -86,14 +84,14 @@ example : OrderedHasSum (fun n : ℕ =>
     · simp only [u, mul_one]
       field_simp
       ring
-  obtain ⟨hc, hd, hd2, hode, h0, h1⟩ := hyps
+  obtain ⟨hc, hd, hode, h0, h1⟩ := hyps
   refine ⟨?_, ?_⟩
-  · have h := (rampForcing_sineSeries hc hd hd2 hode h0 h1).2 (1 / 2) ⟨by norm_num, by norm_num⟩
+  · have h := (rampForcing_sineSeries hc hd hode h0 h1).2 (1 / 2) ⟨by norm_num, by norm_num⟩
     convert h using 1
     simp only [hu]
     rw [show √2 * (1 / 2) = √2 / 2 by ring]
     norm_num
-  · have h := (rampForcing_sineSeries hc hd hd2 hode h0 h1).1 2 (by norm_num)
+  · have h := (rampForcing_sineSeries hc hd hode h0 h1).1 2
     norm_num at h
     rw [h]
     have : π * (2 - 4 * π ^ 2) ≠ 0 := by
@@ -103,10 +101,9 @@ example : OrderedHasSum (fun n : ℕ =>
 
 /-- For every solution, the third sine coefficient is $2/(3\pi(2 - 9\pi^2))$. -/
 example {u : ℝ → ℝ} (hc : ContinuousOn u (Icc 0 1)) (hd : DifferentiableOn ℝ u (Ioo 0 1))
-    (hd2 : DifferentiableOn ℝ (deriv u) (Ioo 0 1))
     (hode : ∀ t ∈ Ioo (0 : ℝ) 1, deriv (deriv u) t + 2 * u t = t) (h0 : u 0 = 0)
     (h1 : u 1 = 0) :
     2 * ∫ t in (0 : ℝ)..1, u t * Real.sin (3 * π * t) = 2 / (3 * π * (2 - 9 * π ^ 2)) := by
-  have h := (rampForcing_sineSeries hc hd hd2 hode h0 h1).1 3 (by norm_num)
+  have h := (rampForcing_sineSeries hc hd hode h0 h1).1 3
   norm_num at h
   exact h
