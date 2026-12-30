@@ -35,10 +35,12 @@ In particular, for any real $K\in L^1(\mathbb R^n)$ with $a=\int K$ and $K_\vare
 - [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
-
-## Expansion
-
-Attach continuity of translations in the finite-exponent norm and the near-ball and tail estimate for kernels of varying mass (Kinnunen, Theorem 1.61, pp. 30–31, and §3.4, Theorem 3.18 and Remark 3.19, pp. 70–72).
+- [Almost everywhere strong measurability of the convolution integrand on the product](../../../../MeasureTheory/integration/convolution/aestrongly-measurable-convolution-integrand.md)
+- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Haar integral under scalar dilation](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/haar-integral-under-scalar-dilation.md)
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 
