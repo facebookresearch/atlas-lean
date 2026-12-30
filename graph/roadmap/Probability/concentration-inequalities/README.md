@@ -17,6 +17,7 @@ Non-asymptotic tail and moment bounds: Hoeffding, Azuma, McDiarmid, Kim–Vu, Ta
 - [The Paley–Zygmund inequality](paley-zygmund.md)
 - [Talagrand's transport inequality for the Gaussian measure](talagrand-std-gaussian.md)
 - [Transport-cost inequalities](transport-cost-inequalities/README.md)
+- [Haar concentration on the special orthogonal groups](haar-concentration-on-special-orthogonal-groups.md)
 - [Azuma's inequality](azuma-s-inequality/README.md)
 - [Sub-Gaussian random variables and tail bounds](sub-gaussian-random-variables-and-tail-bounds/README.md)
 - [Chernoff Bounds and Bernoulli Comparison](chernoff-and-bernoulli-comparison-bounds/README.md)
