@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.FourierMukai.Internal.BaseChange
 public import MathlibExt.AlgebraicGeometry.FourierMukai.Internal.TensorModels
+import MathlibExt.Algebra.Category.ModuleCat.TensorRestriction
 
 /-!
 # The projection formula on complexes
@@ -103,59 +104,23 @@ section Cancel
 
 variable {A B : CommRingCat.{u}} (φ : A ⟶ B)
 
-/-- The comparison of tensor products over two rings. -/
-private def cancel₀ (N : ModuleCat.{u} A) (M : ModuleCat.{u} B) :
-    N ⊗ (ModuleCat.restrictScalars φ.hom).obj M ⟶
+/-- For a homomorphism `φ : A → B` of commutative rings, an `A`-module `N` and a `B`-module `M`,
+the `A`-linear isomorphism `N ⊗[A] M ≅ (B ⊗[A] N) ⊗[B] M` sending `y ⊗ x` to `(1 ⊗ y) ⊗ x`. -/
+private def cancelIso (N : ModuleCat.{u} A) (M : ModuleCat.{u} B) :
+    N ⊗ (ModuleCat.restrictScalars φ.hom).obj M ≅
       (ModuleCat.restrictScalars φ.hom).obj ((ModuleCat.extendScalars φ.hom).obj N ⊗ M) :=
-  ModuleCat.ofHom (X := N ⊗[A] (ModuleCat.restrictScalars φ.hom).obj M)
-    (Y := (ModuleCat.restrictScalars φ.hom).obj ((ModuleCat.extendScalars φ.hom).obj N ⊗ M))
-    (TensorProduct.lift (LinearMap.mk₂ A
-      (fun (y : N) (x : (ModuleCat.restrictScalars φ.hom).obj M) =>
-        (show ((ModuleCat.extendScalars φ.hom).obj N ⊗ M : ModuleCat.{u} B) from
-          oneT φ N y ⊗ₜ[B] (show M from x)))
-      (fun y y' x => (congrArg (· ⊗ₜ[B] (show M from x))
-        (show oneT φ N (y + y') = oneT φ N y + oneT φ N y' from
-          map_add ((ModuleCat.extendRestrictScalarsAdj φ.hom).unit.app N).hom y y')).trans
-        (TensorProduct.add_tmul _ _ _))
-      (fun a y x => (congrArg (· ⊗ₜ[B] (show M from x))
-        (show oneT φ N (a • y) = φ a • oneT φ N y from
-          map_smul ((ModuleCat.extendRestrictScalarsAdj φ.hom).unit.app N).hom a y)).trans
-        (TensorProduct.smul_tmul' (φ a) (oneT φ N y) (show M from x)).symm)
-      (fun _ _ _ => TensorProduct.tmul_add _ _ _)
-      (fun a y x => TensorProduct.tmul_smul (φ a) (oneT φ N y) (show M from x))))
-
-private lemma isIso_cancel₀ (N : ModuleCat.{u} A) (M : ModuleCat.{u} B) :
-    IsIso (cancel₀ φ N M) := by
-  refine (ConcreteCategory.isIso_iff_bijective _).2 ?_
-  let _ := φ.hom.toAlgebra
-  let _ : Module A M := Module.compHom M φ.hom
-  have : IsScalarTower A B M := ⟨fun r s m => mul_smul (φ r) s m⟩
-  let E₁ := TensorProduct.comm A N M
-  let E₂ := (AlgebraTensorModule.cancelBaseChange A B B M N).symm
-  let E₃ := TensorProduct.comm B M (B ⊗[A] N)
-  let g : N ⊗[A] M → (B ⊗[A] N) ⊗[B] M := cancel₀ φ N M
-  have hg : g = fun z => E₃ (E₂ (E₁ z)) := by
-    funext z
-    induction z using TensorProduct.inductionOn with
-    | add z z' hz hz' =>
-      refine (map_add (cancel₀ φ N M).hom z z').trans ((congrArg₂ (· + ·) hz hz').trans ?_)
-      simp only [map_add]
-      rfl
-    | tmul y x =>
-      have h1 : E₂ (x ⊗ₜ[A] y) = x ⊗ₜ[B] ((1 : B) ⊗ₜ[A] y) := by
-        rw [LinearEquiv.symm_apply_eq, AlgebraTensorModule.cancelBaseChange_tmul, one_smul]
-      have h2 : E₃ (E₂ (E₁ (y ⊗ₜ[A] x))) = ((1 : B) ⊗ₜ[A] y) ⊗ₜ[B] x := by
-        rw [TensorProduct.comm_tmul, h1, TensorProduct.comm_tmul]
-      exact h2.symm
-  change Function.Bijective g
-  rw [hg]
-  exact E₃.bijective.comp (E₂.bijective.comp E₁.bijective)
+  letI := φ.hom.toAlgebra
+  let res := ModuleCat.restrictScalars.{u} φ.hom
+  let ext := ModuleCat.extendScalars.{u} φ.hom
+  let e := (ModuleCat.TensorRestriction.cancellationNatIso.{u, u, u, u} A B M).app N
+  (TensorProduct.comm A N (res.obj M)).toModuleIso ≪≫
+    res.mapIso (e.symm ≪≫ (TensorProduct.comm B M (ext.obj N)).toModuleIso)
 
 private lemma isBiMap_cancel (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (M : CochainComplex (ModuleCat.{u} B) ℤ) : IsBiMap (F₁ := curriedTensor (ModuleCat.{u} A))
       (F₂ := curriedTensor (ModuleCat.{u} B)) (S := ModuleCat.restrictScalars φ.hom) (K₁ := P)
       (L₁ := (resC φ).obj M) (K₂ := (extC φ).obj P) (L₂ := M)
-      (fun p q => cancel₀ φ (P.X p) (M.X q)) where
+      (fun p q => (cancelIso φ (P.X p) (M.X q)).hom) where
   h₁ p q := by
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro y x
@@ -178,7 +143,7 @@ private def cancelT (P : CochainComplex (ModuleCat.{u} A) ℤ)
 
 private instance isIso_cancelT (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (M : CochainComplex (ModuleCat.{u} B) ℤ) : IsIso (cancelT φ P M) :=
-  isIso_tmap (isBiMap_cancel φ P M) fun p q => isIso_cancel₀ φ (P.X p) (M.X q)
+  isIso_tmap (isBiMap_cancel φ P M) fun _ _ => inferInstance
 
 private lemma cancelT_tmulT (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (M : CochainComplex (ModuleCat.{u} B) ℤ) (p q i : ℤ) (h : p + q = i) (y : P.X p) (x : M.X q) :
