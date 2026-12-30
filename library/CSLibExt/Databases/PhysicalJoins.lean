@@ -115,59 +115,16 @@ theorem Tuple.restrict_inter_eq_of_compatible {A D : Type*} [DecidableEq A] {S S
 
 /-! ### Merge join and sort-merge join -/
 
-/-- The head of a list sorted by `key` has the least key. Needs a linear order on `κ`. -/
-private theorem pairwise_head_le {A D κ : Type*} [LinearOrder κ] {key : Tuple A D → κ}
-    {a x : Tuple A D} {l : List (Tuple A D)}
-    (h : (a :: l).Pairwise fun t t' => key t ≤ key t') (hx : x ∈ a :: l) :
-    key a ≤ key x := by
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact le_rfl
-  · exact (List.pairwise_cons.mp h).1 x hx
-
-/-- Every element of the `takeWhile (key · = k)` prefix has key `k`. Needs a linear order on
-the key type `κ`. -/
-private theorem key_eq_of_mem_takeWhile {A D κ : Type*} [LinearOrder κ]
-    {key : Tuple A D → κ} {k : κ} {l : List (Tuple A D)} {x : Tuple A D}
-    (hx : x ∈ l.takeWhile fun y => decide (key y = k)) : key x = k := by
-  induction l with
-  | nil => simp at hx
-  | cons a l' ih =>
-    by_cases hpa : key a = k
-    · have htw : (a :: l').takeWhile (fun y => decide (key y = k)) =
-          a :: l'.takeWhile (fun y => decide (key y = k)) := by simp [hpa]
-      rw [htw] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hpa
-      · exact ih hx
-    · have htw : (a :: l').takeWhile (fun y => decide (key y = k)) = [] := by simp [hpa]
-      rw [htw] at hx
-      simp at hx
-
 /-- In a list sorted by `key` where every key is at least `k`, every element past the
 `takeWhile (key · = k)` prefix has key different from `k`. Needs a linear order on `κ`. -/
 private theorem key_ne_of_mem_dropWhile {A D κ : Type*} [LinearOrder κ]
     {key : Tuple A D → κ} {k : κ} {l : List (Tuple A D)} {x : Tuple A D}
     (hord : l.Pairwise fun t t' => key t ≤ key t') (hge : ∀ y ∈ l, k ≤ key y)
     (hx : x ∈ l.dropWhile fun y => decide (key y = k)) : key x ≠ k := by
-  induction l with
-  | nil => simp at hx
-  | cons a l' ih =>
-    by_cases hpa : key a = k
-    · have htw : (a :: l').dropWhile (fun y => decide (key y = k)) =
-          l'.dropWhile (fun y => decide (key y = k)) := by simp [hpa]
-      rw [htw] at hx
-      exact ih (List.pairwise_cons.mp hord).2
-        (fun y hy => hge y (List.mem_cons_of_mem a hy)) hx
-    · have htw : (a :: l').dropWhile (fun y => decide (key y = k)) = a :: l' := by
-        simp [hpa]
-      rw [htw] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hpa
-      · have hkle : k ≤ key a := hge a (List.mem_cons.mpr (Or.inl rfl))
-        have hklt : k < key a := lt_of_le_of_ne hkle (Ne.symm hpa)
-        have hle : key a ≤ key x := (List.pairwise_cons.mp hord).1 x hx
-        have hlt : k < key x := lt_of_lt_of_le hklt hle
-        exact ne_of_gt hlt
+  have hsub := List.dropWhile_sublist (l := l) fun y => decide (key y = k)
+  have hne := List.head_dropWhile_not (fun y => decide (key y = k)) (List.ne_nil_of_mem hx)
+  have hlt := (hge _ (hsub.subset (List.head_mem _))).lt_of_ne' (of_decide_eq_false hne)
+  exact (hlt.trans_le ((hord.sublist hsub).rel_head_of_rel_head_head hx le_rfl)).ne'
 
 /-- The merge phase of merge join, with `fuel` bounding the number of steps. On inputs sorted
 by `key`, it advances the side whose head has the smaller key; when the head keys are equal
@@ -254,23 +211,25 @@ theorem mergeJoinAux_eq_nestedLoopJoin {A D κ : Type*} [instA : Fintype A]
       refine step (r₁ := [t]) (r₂ := r) (s₁ := []) (s₂ := u :: s) rfl rfl (by simp) ?_ (by simp)
       intro x hx y hy
       rw [List.mem_singleton.mp hx]
-      exact (hlt.trans_le (pairwise_head_le hs hy)).ne
+      exact (hlt.trans_le (hs.rel_head_of_rel_head_head hy le_rfl)).ne
     split
     · rename_i hgt
       refine step (r₁ := []) (r₂ := t :: r) (s₁ := [u]) (s₂ := s) rfl rfl (by simp) (by simp) ?_
       intro x hx y hy
       rw [List.mem_singleton.mp hy]
-      exact (hgt.trans_le (pairwise_head_le hr hx)).ne'
+      exact (hgt.trans_le (hr.rel_head_of_rel_head_head hx le_rfl)).ne'
     · rename_i hlt hgt
       have heq : key t = key u := le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)
       refine step List.takeWhile_append_dropWhile List.takeWhile_append_dropWhile
         (Or.inl (by simp)) ?_ ?_
       · intro x hx y hy hxy
-        have hge : ∀ z ∈ u :: s, key t ≤ key z := fun _ hz => heq.le.trans (pairwise_head_le hs hz)
-        exact key_ne_of_mem_dropWhile hs hge hy (hxy.symm.trans (key_eq_of_mem_takeWhile hx))
+        have hge : ∀ z ∈ u :: s, key t ≤ key z := fun _ hz =>
+          heq.le.trans (hs.rel_head_of_rel_head_head hz le_rfl)
+        exact key_ne_of_mem_dropWhile hs hge hy
+          (hxy.symm.trans (by simpa using List.all_eq_true.mp List.all_takeWhile _ hx))
       · intro x hx y hy hxy
-        exact key_ne_of_mem_dropWhile hr (fun _ hz => pairwise_head_le hr hz) hx
-          (hxy.trans (key_eq_of_mem_takeWhile hy))
+        exact key_ne_of_mem_dropWhile hr (fun _ hz => hr.rel_head_of_rel_head_head hz le_rfl) hx
+          (hxy.trans (by simpa using List.all_eq_true.mp List.all_takeWhile _ hy))
 
 /-- **Merge join refines the natural join (set semantics).** Hypotheses: a linear order on
 the key type `κ`; both inputs sorted by `key` (`hr`, `hs`, as `List.Pairwise` of `≤` on keys,
@@ -292,22 +251,6 @@ def sortMergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOrder κ]
   mergeJoin key (r.mergeSort fun t t' => decide (key t ≤ key t'))
     (s.mergeSort fun u u' => decide (key u ≤ key u'))
 
-/-- Sorting by `key` with `List.mergeSort` produces a list sorted by `key`. Needs a linear
-order on the key type `κ`. -/
-private theorem pairwise_mergeSort_key {A D κ : Type*} [LinearOrder κ]
-    {key : Tuple A D → κ} (r : List (Tuple A D)) :
-    (r.mergeSort fun t t' => decide (key t ≤ key t')).Pairwise fun t t' => key t ≤ key t' := by
-  have htrans : ∀ a b c : Tuple A D, key a ≤ key b → key b ≤ key c → key a ≤ key c :=
-    fun _ _ _ hab hbc => le_trans hab hbc
-  have h := List.pairwise_mergeSort (le := fun t t' => decide (key t ≤ key t'))
-    (fun a b c hab hbc => by
-      have hab' : key a ≤ key b := by simpa using hab
-      have hbc' : key b ≤ key c := by simpa using hbc
-      simpa using htrans a b c hab' hbc')
-    (fun a b => by simpa using le_total (key a) (key b))
-    r
-  exact h.imp fun hab => by simpa using hab
-
 /-- **Sort-merge join refines the natural join (set semantics).** Hypotheses: a linear order
 on the key type `κ`, and `key` is a join key for the inputs (`hkey`): compatible tuples of `r`
 and `s` have equal keys. The inputs need not be sorted. Needs `[Fintype A]` and
@@ -325,14 +268,9 @@ theorem sortMergeJoin_toFinset {A D κ : Type*} [Fintype A] [DecidableEq D] [Lin
       ∀ u ∈ (s.mergeSort fun u u' => decide (key u ≤ key u')),
       Compatible t u → key t = key u :=
     fun t ht u hu h => hkey t (hperm1.mem_iff.mp ht) u (hperm2.mem_iff.mp hu) h
-  rw [mergeJoin_toFinset (pairwise_mergeSort_key r) (pairwise_mergeSort_key s) hkey']
-  congr 1
-  · ext x
-    simp only [List.mem_toFinset]
-    exact hperm1.mem_iff
-  · ext x
-    simp only [List.mem_toFinset]
-    exact hperm2.mem_iff
+  rw [mergeJoin_toFinset (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) r)
+    (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) s) hkey',
+    List.toFinset_eq_of_perm _ _ hperm1, List.toFinset_eq_of_perm _ _ hperm2]
 
 /-- **Sort-merge join of relations on their common attributes.** If `r` lists a relation over
 the schema `S` and `s` a relation over the schema `S'`, then sort-merge join with the key
