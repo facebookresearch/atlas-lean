@@ -34,18 +34,6 @@ Proved targets (`diazKirousisMitschePerezUpperBound_wanted`) are re-exported via
 module header above.
 -/
 
-/-- **Hajiaghayi–Sorkin lower bound for random 3-SAT.** The number $3.52$ is a lower threshold
-cutoff for random 3-SAT: for every real $r < 3.52$, the probability that a uniformly random
-formula with $\lfloor r n \rfloor$ clauses on $n$ variables (no clauses when $r < 0$) is
-satisfiable tends to $1$ as $n \to \infty$.
-
-Source: Hajiaghayi and Sorkin, *The satisfiability threshold of
-random 3-SAT is at least 3.52* (2003), and Kaporis, Kirousis, and Lalas
-(2003), catalogue lower bound `3.52`. Known literature result; its
-proof is not supplied here. -/
-theorem_wanted hajiaghayiSorkinLowerBound_wanted :
-    IsLowerCutoff (352 / 100 : ℝ)
-
 /-- **Satisfiability threshold conjecture for random 3-SAT.** There exists a real number $c$ that
 is simultaneously a lower cutoff (`IsLowerCutoff c`) and an upper cutoff (`IsUpperCutoff c`) in
 the provider's random 3-SAT model (`CSLibExt.Combinatorics.RandomThreeSat.HasConstantThreshold`):
