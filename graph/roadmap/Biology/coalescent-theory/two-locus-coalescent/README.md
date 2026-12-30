@@ -131,7 +131,7 @@
 - [Not eventually sign right](not-eventually-sign-right.md)
 - [Not eventually block sign right](not-eventually-block-sign-right.md)
 
-## Conditional normal limits for spanning IBD segments
+## Normal limits for spanning IBD segments
 
 - [Tendsto standardized spanning](tendsto-standardized-spanning.md)
 - [Tendsto standardized spanning blocks](tendsto-standardized-spanning-blocks.md)
