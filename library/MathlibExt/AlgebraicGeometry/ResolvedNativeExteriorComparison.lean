@@ -22,8 +22,8 @@ algebra functor and `D` an affine de Rham system for `Q`. For a simplicial commu
 derived tensor model with a unit whose underlying module is the regular module,
 a coherence model, a module exterior square and a normalized wedge on the forms of `A`.
 Every resolved exterior form comparison for these data is a quasi-isomorphism. The
-normalization equation and the two splittings restrict the shuffle comparison on
-tensor squares to the exterior comparison.
+normalization up to chain homotopy and the two splittings restrict the shuffle comparison
+on tensor squares to the exterior comparison.
 -/
 
 set_option autoImplicit false
@@ -44,6 +44,7 @@ open MathlibExt.AlgebraicGeometry.DerivedStackFibreModels
 open MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies
 open MathlibExt.AlgebraicGeometry.DerivedQCohEnhancementModels
 open MathlibExt.AlgebraicGeometry.DerivedSquareZeroFamilies
+open MathlibExt.AlgebraicGeometry.DerivedCotangentModels (normalizeModule)
 open MathlibExt.AlgebraicGeometry.DerivedCotangentDifferentials
 open MathlibExt.AlgebraicGeometry.DerivedMonoidalCoherenceModels
 open MathlibExt.AlgebraicGeometry.DerivedSymplecticContractions
@@ -57,6 +58,7 @@ open MathlibExt.AlgebraicGeometry.DerivedNativeFormComparisons
 open MathlibExt.AlgebraicGeometry.DerivedResolvedExteriorDiagrams
 open MathlibExt.AlgebraicGeometry.DerivedCoherentExteriorDiagrams
 open MathlibExt.AlgebraicGeometry.DerivedNormalizedGlobalExteriorComparison
+open MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 
@@ -80,20 +82,26 @@ theorem resolved_native_exterior_form_comparison_quasiIso
     (E : ModuleExteriorSquare (coefficientCategory N (Q.functor.obj A)) PUnit.unit T unit unit_eq B P.module)
     (W : NormalizedFormWedge (D.forms A)) (C : ResolvedExteriorFormComparison N D A P T unit unit_eq B E W) :
     QuasiIso C.map := by
-  refine MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.quasiIso_of_splittings
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Skew.inc E)
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Skew.proj E)
-    _ _ _ C.map
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms.transport_quasiIso P T)
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Skew.sectionHomotopy E)
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms.alternating_project
-      (D.forms A)) ?_
-    (MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms.transport_project C)
-  refine ((MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Skew.projectorHomotopy
-    E).compRight _).trans (Homotopy.ofEq ?_)
-  rw [MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms.project_alternating,
-    Linear.smul_comp, Linear.comp_smul, Preadditive.sub_comp, Preadditive.comp_sub,
-    Category.id_comp, Category.comp_id,
-    MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms.transport_swap]
+  obtain ⟨H⟩ := Forms.transport_project C
+  let w := Moore.map (Forms.project (D.forms A)).val
+  let j := Moore.map (Forms.alternating (D.forms A))
+  have hj : j ≫ w = 𝟙 _ := Forms.alternating_project (D.forms A)
+  let g : _ ⟶ normalizeModule (Forms.family (D.forms A) 2).val := C.map
+  -- `t` is the transport, corrected by a null-homotopic map so that it commutes strictly with `g`.
+  let t := Forms.transport P T + (Skew.proj E ≫ g - Forms.transport P T ≫ w) ≫ j
+  have ht : Homotopy t (Forms.transport P T) :=
+    ((Homotopy.refl _).add ((Homotopy.equivSubZero H).compRight j)).trans (.ofEq (by simp))
+  have hq : QuasiIso t := by
+    have := Forms.transport_quasiIso P T
+    rw [quasiIso_iff]
+    intro i
+    rw [quasiIsoAt_iff_isIso_homologyMap, ht.homologyMap_eq i]
+    infer_instance
+  refine quasiIso_of_splittings (Skew.inc E) (Skew.proj E) j w t g hq
+    (Skew.sectionHomotopy E) hj ?_ (by simp [t, hj])
+  refine (ht.compLeft _).trans (.trans ?_ (ht.symm.compRight _))
+  refine ((Skew.projectorHomotopy E).compRight _).trans (Homotopy.ofEq ?_)
+  rw [Forms.project_alternating, Linear.smul_comp, Linear.comp_smul, Preadditive.sub_comp,
+    Preadditive.comp_sub, Category.id_comp, Category.comp_id, Forms.transport_swap]
 
 end WantedExt.AlgebraicGeometry.DerivedNormalizedGlobalExteriorWanted

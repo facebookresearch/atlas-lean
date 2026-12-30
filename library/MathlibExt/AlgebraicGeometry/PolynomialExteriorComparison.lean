@@ -115,14 +115,11 @@ section Forms
 
 variable {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k} {X : Prestack k}
 
-/-- The whole polynomial diagram has a section of its functorial replacement. -/
+/-- Each algebra of the polynomial diagram has a section of its functorial replacement. -/
 private theorem exists_section (P : PolynomialAlgebraDiagram Q X) (j : Families X) :
     ∃ s : P.algebra.obj j ⟶ Q.functor.obj (P.algebra.obj j),
-      s ≫ Q.augmentation.app (P.algebra.obj j) = 𝟙 _ := by
-  obtain ⟨S, hS⟩ := P.cofibrant (P.algebra ⋙ Q.functor) P.algebra
-    (Functor.whiskerLeft P.algebra Q.augmentation)
-    (fun j => Q.trivialFibration (P.algebra.obj j)) (𝟙 _)
-  exact ⟨S.app j, congrArg (fun a : P.algebra ⟶ P.algebra => a.app j) hS⟩
+      s ≫ Q.augmentation.app (P.algebra.obj j) = 𝟙 _ :=
+  P.cofibrant j _ _ (Q.augmentation.app (P.algebra.obj j)) (Q.trivialFibration _) (𝟙 _)
 
 /-- The map from two-forms of the polynomial algebra to two-forms of the replacement. -/
 private theorem quasiIso_toQA_formMap (D : AffineDRSystem Q) (P : PolynomialAlgebraDiagram Q X)

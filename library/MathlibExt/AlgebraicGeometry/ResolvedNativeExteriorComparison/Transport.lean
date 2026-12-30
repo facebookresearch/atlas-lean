@@ -19,7 +19,7 @@ an affine de Rham system, a simplicial algebra, a resolved cotangent module and 
 derived tensor model on the replacement. The relative shuffle gives a quasi-isomorphism
 on tensor squares. With a regular unit and coherence model it intertwines symmetry and
 swap. Over a ℚ-algebra, given a module exterior square, a normalized wedge and a resolved
-exterior comparison, projection followed by that comparison agrees with transport
+exterior comparison, projection followed by that comparison is chain homotopic to transport
 followed by normalized exterior multiplication.
 -/
 
@@ -104,19 +104,25 @@ variable [Algebra ℚ k] {P T B}
 /-- Over a commutative ℚ-algebra, take a simplicial algebra with replacement, shuffle functor
 and affine de Rham system, a resolved cotangent module, a derived tensor model with regular
 unit and coherence model, a module exterior square and a normalized wedge. For any resolved
-exterior comparison `C`, the evaluated projection followed by `C.map` agrees with transport
-followed by normalized exterior multiplication. -/
+exterior comparison `C`, the evaluated projection followed by `C.map` is chain homotopic to
+transport followed by normalized exterior multiplication. -/
 theorem transport_project
     {E : ModuleExteriorSquare _ PUnit.unit T unit unit_eq B P.module}
     {W : NormalizedFormWedge (D.forms A)}
     (C : ResolvedExteriorFormComparison N D A P T unit unit_eq B E W) :
-    moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
-        ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ C.map =
-      transport P T ≫ Moore.map (project (D.forms A)).val := by
-  apply nativeTransport_comp _ _ _ (coefficients P T).right_linear _
-  intro p q j h x y
-  erw [C.normalized, HomologicalComplex.comp_f, ModuleCat.comp_apply, tensorMap_apply,
-    wedge_eq _ N W]
-  exact (shuffle_lift (pairing (D.forms A)) N h (P.value.hom.f p x) (P.value.hom.f q y)).symm
+    Nonempty (Homotopy
+      (moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
+        ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ C.map)
+      (transport P T ≫ Moore.map (project (D.forms A)).val)) := by
+  obtain ⟨w, hw, ⟨H⟩⟩ := C.normalized
+  let e := (T.value P.module P.module).comparison
+  have he : e.hom ≫ w = transport P T ≫ Moore.map (project (D.forms A)).val := by
+    apply nativeTransport_comp _ _ _ (coefficients P T).right_linear _
+    intro p q j h x y
+    erw [Iso.inv_hom_id_assoc, hw, HomologicalComplex.comp_f, ModuleCat.comp_apply,
+      tensorMap_apply, wedge_eq _ N W]
+    exact (shuffle_lift (pairing (D.forms A)) N h (P.value.hom.f p x) (P.value.hom.f q y)).symm
+  exact ⟨(Homotopy.ofEq (e.hom_inv_id_assoc _).symm).trans
+    ((H.compLeft e.hom).trans (Homotopy.ofEq he))⟩
 
 end MathlibExt.AlgebraicGeometry.ResolvedNativeExteriorComparison.Forms

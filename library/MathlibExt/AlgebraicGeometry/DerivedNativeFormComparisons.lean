@@ -199,7 +199,11 @@ structure ModuleExteriorSquare [Algebra ℚ k] (C : DGCat k) (o : C)
     dgComp k (p := 0) (q := 0) (n := 0) projection inclusion (by omega) -
       moduleSkewProjector C o T unit unit_eq B P
 
-/-- The resolution exterior comparison is fixed on the entire native balanced tensor quotient. -/
+/-- The resolution exterior comparison is fixed, up to chain homotopy, on the entire native
+balanced tensor quotient: `w` is the wedge map on that quotient, and the exterior projection
+followed by `map` is homotopic to `w`. The exterior module splits the skew projector only up to DG
+homotopy, so equality is not required. The homotopy is on the balanced quotient itself, not only
+after the quotient map from the tensor product over `k`. -/
 structure ResolvedExteriorFormComparison [Algebra ℚ k]
     (N : ShuffleAlgebraFunctor k) {Q : AlgebraReplacementFunctor k}
     (D : AffineDRSystem Q) (A : SAlg k) (P : ResolvedCotangentModule N D A)
@@ -211,12 +215,14 @@ structure ResolvedExteriorFormComparison [Algebra ℚ k]
       T unit unit_eq B P.module) (W : NormalizedFormWedge (D.forms A)) where
   map : DerivedCoefficientTensorModels.value (coefficientCategory N (Q.functor.obj A))
     PUnit.unit E.module.obj ⟶ normalizedForms (D.forms A) 2
-  normalized : quotientMap (coefficientCategory N (Q.functor.obj A)) PUnit.unit
-      (T.action P.module.obj) (T.action P.module.obj) ≫
-    (T.value P.module P.module).comparison.inv ≫
-    moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
-      ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ map =
-      (P.value.hom ⊗ₘ P.value.hom) ≫ W.map
+  normalized : ∃ w : balancedTensor (coefficientCategory N (Q.functor.obj A)) PUnit.unit
+      (T.action P.module.obj) (T.action P.module.obj) ⟶ normalizedForms (D.forms A) 2,
+    quotientMap (coefficientCategory N (Q.functor.obj A)) PUnit.unit
+        (T.action P.module.obj) (T.action P.module.obj) ≫ w =
+      (P.value.hom ⊗ₘ P.value.hom) ≫ W.map ∧
+    Nonempty (Homotopy ((T.value P.module P.module).comparison.inv ≫
+      moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
+        ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ map) w)
 
 /-- Unshifting the original QA weight isomorphism computes the affine form comparison. -/
 def affineFormWeightMap {Q : AlgebraReplacementFunctor k} (D : AffineDRSystem Q) (A : SAlg k) :

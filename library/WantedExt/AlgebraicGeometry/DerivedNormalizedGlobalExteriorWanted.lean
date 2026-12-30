@@ -69,7 +69,8 @@ open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 
 universe u
 
-/-- Resolve the complete affine mapping/simplex algebra diagram with its original QQ to QA square. -/
+/-- Resolve the complete affine mapping/simplex algebra diagram by cofibrant polynomial algebras,
+naturally in every family arrow, with its original QQ to QA square. -/
 def_wanted native_whole_polynomial_algebra_diagram (k : Type u) [CommRing k] [Algebra ℚ k]
     (Q : AlgebraReplacementFunctor k) (X : DerivedStack Q) :
     PolynomialAlgebraDiagram Q (affineParameterPrestack Q X.functor)
@@ -93,14 +94,20 @@ def_wanted resolved_native_cotangent_forms (k : Type u) [CommRing k] [Algebra �
     (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
     (D : AffineDRSystem Q) (A : SAlg k) : ResolvedCotangentModule N D A
 
-/-- Split the actual native rational skew projector of the balanced derived module tensor. -/
+/-- Split the actual native rational skew projector of the balanced derived module tensor. The
+tensor symmetry of `P` with itself is assumed to be an involution, as in a symmetric monoidal
+category: the coherence model fixes the symmetry only at the coefficient object, and without this
+hypothesis the skew projector need not be idempotent. -/
 def_wanted native_module_exterior_square (k : Type u) [CommRing k] [Algebra ℚ k]
     (C : DGCat k) (o : C) (hC : IsCommutativeCoefficient C o)
     (T : DerivedTensorModel C o) (unit : DGDerivedModules k C)
     (unit_eq : unit.obj = regularModule C o) (B : CoherenceModel C o T unit unit_eq)
-    (P : DGDerivedModules k C) : ModuleExteriorSquare C o T unit unit_eq B P
+    (P : DGDerivedModules k C)
+    (_involutive : (B.symmetry P P).hom ≫ (B.symmetry P P).hom = 𝟙 _) :
+    ModuleExteriorSquare C o T unit unit_eq B P
 
-/-- Construct the QA exterior comparison fixed on the whole native balanced quotient. -/
+/-- Construct the QA exterior comparison fixed, up to chain homotopy, on the whole native balanced
+quotient. -/
 def_wanted resolved_native_exterior_form_comparison (k : Type u) [CommRing k] [Algebra ℚ k]
     (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k) (D : AffineDRSystem Q)
     (A : SAlg k) (P : ResolvedCotangentModule N D A)
