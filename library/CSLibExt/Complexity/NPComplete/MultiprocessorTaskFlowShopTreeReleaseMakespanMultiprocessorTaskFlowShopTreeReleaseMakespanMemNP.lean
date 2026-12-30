@@ -11,15 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespanDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Order.Fin.Basic
 
 /-!
@@ -46,604 +41,96 @@ open MultiprocessorTaskFlowShopTreeLateness (ImmediatePredecessor IsTreePreceden
 
 namespace TreeReleaseVerifier
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-/-- A polynomial-time projection or lookup that respects decoding. -/
-private structure Field (α β : Type) [BitstringEncoding α] [BitstringEncoding β] where
-  read : α → β
-  raw : List Bool → List Bool
-  poly : IsPolyTime raw
-  correct : ∀ {x a}, bitDecode x = some a → bitDecode (raw x) = some (read a)
-
-/-- A polynomial-time test and its meaning on decoded inputs. -/
-private structure Test (α : Type) [BitstringEncoding α] where
-  spec : α → Prop
-  raw : List Bool → Bool
-  poly : IsPolyTime raw
-  correct : ∀ {x a}, bitDecode x = some a → (raw x = true ↔ spec a)
-
-private theorem poly_identity : IsPolyTime (id : List Bool → List Bool) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private def Field.left : Field (α × β) α :=
-  ⟨Prod.fst, firstFrame, polyFirstFrame, fun h => (decode_pair_fields h).1⟩
-
-private def Field.right : Field (α × β) β :=
-  ⟨Prod.snd, afterFrame, polyAfterFrame, fun h => (decode_pair_fields h).2⟩
-
-private def Field.comp (f : Field α β) (g : Field β γ) : Field α γ :=
-  ⟨g.read ∘ f.read, g.raw ∘ f.raw, f.poly.comp g.poly, fun h => g.correct (f.correct h)⟩
-
-private def Field.up (f : Field α β) : Field (α × γ) β :=
-  Field.left.comp f
-
-private def Field.constant (b : β) : Field α β :=
-  ⟨fun _ => b, fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode _⟩
-
-private theorem decode_pack {x y : List Bool} {a : α} {b : β}
-    (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (delimit x ++ y) = some (a, b) := by
-  have hpair : bitDecode (α := α × β) (delimit x ++ y) =
-      (match undelimit (delimit x ++ y) with
-        | none => none
-        | some (p, q) => match bitDecode (α := α) p, bitDecode (α := β) q with
-          | some c, some d => some (c, d)
-          | _, _ => none) := rfl
-  rw [hpair, undelimit_delimit]
-  simp [hx, hy]
-
-private def Field.pair (f : Field α β) (g : Field α γ) : Field α (β × γ) :=
-  ⟨fun a => (f.read a, g.read a), fun x => delimit (f.raw x) ++ g.raw x,
-    polyPack f.poly g.poly, fun h => decode_pack (f.correct h) (g.correct h)⟩
-
-private def Field.get (xs : Field α (List β)) (j : Field α ℕ) (d : β) : Field α β where
-  read a := (xs.read a).getD (j.read a) d
-  raw x := if frameLt (j.raw x) (xs.raw x) then frameAt (j.raw x) (xs.raw x) else bitEncode d
-  poly := polyIte (polyFrameLt j.poly xs.poly) (polyFrameAt j.poly xs.poly) (polyConst _)
-  correct h := by
-    have hj : decodeNat (j.raw _) = j.read _ := Option.some.inj (j.correct h)
-    rw [frameLt_decode (xs.correct h), hj]
-    split
-    · rename_i hlt
-      simp only [decide_eq_true_eq] at hlt
-      rw [List.getD_eq_getElem _ _ hlt]
-      have he := frameAt_decode (xs.correct h) (j := j.raw _) (hj ▸ hlt)
-      simpa only [hj] using he
-    · rename_i hlt
-      simp only [decide_eq_true_eq] at hlt
-      rw [List.getD_eq_default _ _ (Nat.le_of_not_gt hlt)]
-      exact bitDecode_bitEncode _
-
-private def Field.tail (xs : Field α (List β)) : Field α (List β) where
-  read a := (xs.read a).tail
-  raw := afterFrame ∘ xs.raw
-  poly := xs.poly.comp polyAfterFrame
-  correct h := by
-    have hd := xs.correct h
-    cases he : xs.raw _ with
-    | nil =>
-      rw [he] at hd
-      have h0 : xs.read _ = [] := (Option.some.inj hd).symm
-      rw [Function.comp_apply, he, h0]
-      rfl
-    | cons b bs =>
-      rw [he] at hd
-      cases hu : undelimit (b :: bs) with
-      | none =>
-        rw [decode_list_none_of_undelimit_none (by simp) hu] at hd
-        contradiction
-      | some pr =>
-        obtain ⟨p, r⟩ := pr
-        have hr := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-        rw [hr, decode_list_delimit] at hd
-        rw [Function.comp_apply, he, hr, afterFrame_delimit]
-        cases hp : bitDecode (α := β) p <;> cases ht : bitDecode (α := List β) r <;>
-          simp_all
-        simp [← hd]
-
-private def Field.snoc (xs : Field α (List β)) (b : Field α β) : Field α (List β) where
-  read a := xs.read a ++ [b.read a]
-  raw x := xs.raw x ++ delimit (b.raw x)
-  poly := polyAppend xs.poly (b.poly.comp polyDelimit)
-  correct {x a} h := by
-    have hd := xs.correct h
-    change (undelimitBlocks (xs.raw x)).bind (List.mapM bitDecode) = some (xs.read a) at hd
-    obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp hd
-    change (undelimitBlocks (xs.raw x ++ delimit (b.raw x))).bind
-      (List.mapM bitDecode) = some (xs.read a ++ [b.read a])
-    rw [blocks_decode_sound hps]
-    have he : (ps.map delimit).flatten ++ delimit (b.raw x) =
-        ((ps ++ [b.raw x]).map delimit).flatten := by simp
-    rw [he, undelimitBlocks_flatten_delimit]
-    simp [List.mapM_append, hm, b.correct h]
-
-private def Test.lt (f g : Field α ℕ) : Test α :=
-  ⟨fun a => f.read a < g.read a, fun x => decide (decodeNat (f.raw x) < decodeNat (g.raw x)),
-    polyNatLt f.poly g.poly, fun h => by
-      rw [Option.some.inj (f.correct h : some (decodeNat _) = _),
-        Option.some.inj (g.correct h : some (decodeNat _) = _), decide_eq_true_eq]⟩
-
-private def Test.eq (f g : Field α ℕ) : Test α :=
-  ⟨fun a => f.read a = g.read a, fun x => decide (decodeNat (f.raw x) = decodeNat (g.raw x)),
-    polyNatEq f.poly g.poly, fun h => by
-      rw [Option.some.inj (f.correct h : some (decodeNat _) = _),
-        Option.some.inj (g.correct h : some (decodeNat _) = _), decide_eq_true_eq]⟩
-
-private def Test.bit (f : Field α Bool) : Test α :=
-  ⟨fun a => f.read a = true, fun x => (f.raw x).headD false, polyHead f.poly, fun h => by
-    rw [bool_eq_of_decode (f.correct h)]
-    rfl⟩
-
-private def Test.inBounds (j : Field α ℕ) (xs : Field α (List β)) : Test α :=
-  ⟨fun a => j.read a < (xs.read a).length, fun x => frameLt (j.raw x) (xs.raw x),
-    polyFrameLt j.poly xs.poly, fun h => by
-      rw [frameLt_decode (xs.correct h), Option.some.inj (j.correct h : some (decodeNat _) = _),
-        decide_eq_true_eq]⟩
-
-private def Test.count (xs : Field α (List β)) (n : Field α ℕ) : Test α :=
-  ⟨fun a => (xs.read a).length = n.read a, fun x => frameCountEq (n.raw x) (xs.raw x),
-    polyFrameCountEq n.poly xs.poly, fun h => by
-      rw [frameCountEq_decode (xs.correct h),
-        Option.some.inj (n.correct h : some (decodeNat _) = _), decide_eq_true_eq]⟩
-
-private def Test.and (p q : Test α) : Test α :=
-  ⟨fun a => p.spec a ∧ q.spec a, fun x => p.raw x && q.raw x,
-    combine Bool.and p.poly q.poly, fun h => by rw [Bool.and_eq_true, p.correct h, q.correct h]⟩
-
-private def Test.or (p q : Test α) : Test α :=
-  ⟨fun a => p.spec a ∨ q.spec a, fun x => p.raw x || q.raw x,
-    combine Bool.or p.poly q.poly, fun h => by rw [Bool.or_eq_true, p.correct h, q.correct h]⟩
-
-private def Test.neg (p : Test α) : Test α :=
-  ⟨fun a => ¬ p.spec a, fun x => !p.raw x, polyNotB p.poly, fun h => by
-    rw [Bool.not_eq_true', ← Bool.not_eq_true, p.correct h]⟩
-
-private def Test.imp (p q : Test α) : Test α where
-  spec a := p.spec a → q.spec a
-  raw := (p.neg.or q).raw
-  poly := (p.neg.or q).poly
-  correct {x a} h := by
-    classical
-    have hpq := (p.neg.or q).correct h
-    by_cases hp : p.spec a <;> simpa [Test.or, Test.neg, hp] using hpq
-
-private def Test.all (xs : Field α (List β)) (p : Test (α × β)) : Test α where
-  spec a := ∀ b ∈ xs.read a, p.spec (a, b)
-  raw x := allF (fun c b => p.raw (delimit c ++ b)) x (xs.raw x)
-  poly := polyAllF (by simpa [Function.comp_def] using
-    (polyPack polyFirstFrame polyAfterFrame).comp p.poly) poly_identity xs.poly
-  correct {x a} h := by
-    classical
-    rw [allF_decode (xs.correct h) (Q := fun b => decide (p.spec (a, b)))]
-    · simp only [List.all_eq_true, decide_eq_true_eq]
-    · intro b v hb
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, p.correct (decode_pack h hb)]
-
-private def Test.any (xs : Field α (List β)) (p : Test (α × β)) : Test α where
-  spec a := ∃ b ∈ xs.read a, p.spec (a, b)
-  raw x := anyF (fun c b => p.raw (delimit c ++ b)) x (xs.raw x)
-  poly := polyAnyF (by simpa [Function.comp_def] using
-    (polyPack polyFirstFrame polyAfterFrame).comp p.poly) poly_identity xs.poly
-  correct {x a} h := by
-    classical
-    rw [anyF_decode (xs.correct h) (Q := fun b => decide (p.spec (a, b)))]
-    · simp only [List.any_eq_true, decide_eq_true_eq]
-    · intro b v hb
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, p.correct (decode_pack h hb)]
-
-private def Test.all₂ (xs : Field α (List β)) (ys : Field α (List γ))
-    (p : Test (α × β × γ)) : Test α where
-  spec a := List.Forall₂ (fun b c => p.spec (a, b, c)) (xs.read a) (ys.read a)
-  raw x := all2 (fun c b d => p.raw (delimit c ++ (delimit b ++ d))) x (xs.raw x) (ys.raw x)
-  poly := polyAll2 (by simpa [Function.comp_def] using
-    (polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame)
-      (polyAfterFrame.comp polyAfterFrame))).comp p.poly) poly_identity xs.poly ys.poly
-  correct {x a} h := by
-    classical
-    rw [all2_decode (xs.correct h) (ys.correct h)
-      (Q := fun b c => decide (p.spec (a, b, c)))]
-    · simp [List.forall₂_iff_zip, List.all_eq_true, Prod.forall]
-    · intro br cr b c hb hc
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, p.correct (decode_pack h (decode_pack hb hc))]
+open BitstringEncoding ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev InstanceData := MultiprocessorTaskFlowShopTreeReleaseMakespanInstance
 
-/-- The stage and job enumerations, the start-time matrix, and the reachability matrix. -/
-private abbrev Certificate :=
-  ((ℕ × List ℕ) × (ℕ × List ℕ)) × List (List ℕ) × List (List Bool)
+/-- A matrix of start times, read with one row per job, and a list of pairs of jobs, read as the
+reachability relation. -/
+private abbrev Certificate := List (List ℕ) × List (ℕ × ℕ)
 
-private abbrev Input := InstanceData × Certificate
+/-- The test that `p` is true at every position of `l`. -/
+private def each {β : Type} (l : List β) (p : ℕ → Bool) : Bool := (List.range l.length).all p
 
-private def stages : Field Input (List (List ℕ)) :=
-  Field.left.comp (Field.right.comp Field.left)
+private theorem each_iff {β : Type} {l : List β} {p : ℕ → Bool} :
+    each l p = true ↔ ∀ j : Fin l.length, p j = true := by
+  simp [each, Fin.forall_iff]
 
-private def jobs : Field Input (List (List ℕ × ℕ)) :=
-  Field.left.comp (Field.right.comp (Field.right.comp Field.left))
+/-- The entry of the matrix `S` in row `j` and column `s`, or `0` outside the matrix. -/
+private def start (S : List (List ℕ)) (j s : ℕ) : ℕ := (S.getD j []).getD s 0
 
-private def arcs : Field Input (List (ℕ × ℕ)) :=
-  Field.left.comp (Field.right.comp (Field.right.comp (Field.right.comp Field.left)))
+/-- The test that `a < b` when `flow` is true, and that `a ≠ b` when it is false. -/
+private def stageRel (flow : Bool) (a b : ℕ) : Bool :=
+  if flow then decide (a < b) else !decide (a = b)
 
-private def limit : Field Input ℕ :=
-  Field.left.comp (Field.right.comp (Field.right.comp (Field.right.comp Field.right)))
+/-- The test that there is a stage, that the machine sets of the stages are nonempty, contain only
+machines of the instance and are pairwise different, and that every job has one unit processing
+time per stage. -/
+private def shopCheck (i : InstanceData) : Bool :=
+  !i.2.1.isEmpty && (i.2.1.all fun M => M.all fun p => decide (p < i.1)) &&
+    decide (i.2.1.Pairwise fun M N =>
+      (!((M.all fun p => decide (p ∈ N)) && N.all fun p => decide (p ∈ M))) = true) &&
+    (i.2.1.all fun M => !M.isEmpty) &&
+    i.2.2.1.all fun j => decide (j.1.length = i.2.1.length) && j.1.all fun p => decide (p = 1)
 
-private def stageDomain : Field Input (ℕ × List ℕ) :=
-  Field.right.comp (Field.left.comp Field.left)
+/-- The test that the start times `S` preserve `stageRel flow` within each job, differ for distinct
+operations that share a machine, are smaller at every stage of the first job of an arc than at every
+stage of the second, and meet the release dates and the makespan bound. -/
+private def scheduleCheck (flow : Bool) (i : InstanceData) (S : List (List ℕ)) : Bool :=
+  (each i.2.2.1 fun j => each i.2.1 fun s => each i.2.1 fun t =>
+    !stageRel flow s t || stageRel flow (start S j s) (start S j t)) &&
+  (each i.2.2.1 fun j => each i.2.1 fun s => each i.2.2.1 fun k => each i.2.1 fun t =>
+    decide ((j, s) = (k, t)) || !((i.2.1.getD s []).any fun p => decide (p ∈ i.2.1.getD t [])) ||
+      !decide (start S j s = start S k t)) &&
+  (each i.2.2.1 fun j => each i.2.2.1 fun k => !decide ((j, k) ∈ i.2.2.2.1) ||
+    each i.2.1 fun t => each i.2.1 fun s => decide (start S j s < start S k t)) &&
+  (each i.2.2.1 fun j => each i.2.1 fun s => decide ((i.2.2.1.getD j ([], 0)).2 ≤ start S j s)) &&
+  each i.2.2.1 fun j => each i.2.1 fun s => decide (start S j s < i.2.2.2.2)
 
-private def jobDomain : Field Input (ℕ × List ℕ) :=
-  Field.right.comp (Field.left.comp Field.right)
+/-- The test that every arc names two jobs and is in `T`, and that on the jobs of `i` the relation
+`T` is transitive and each of its pairs `(j, k)` is an arc or is justified by a final arc `(a, k)`
+with `(j, a)` in `T`. -/
+private def closureCheck (i : InstanceData) (T : List (ℕ × ℕ)) : Bool :=
+  (i.2.2.2.1.all fun a => decide (a.1 < i.2.2.1.length) && decide (a.2 < i.2.2.1.length)) &&
+  (i.2.2.2.1.all fun a => decide (a ∈ T)) &&
+  (each i.2.2.1 fun j => each i.2.2.1 fun k => each i.2.2.1 fun a =>
+    !(decide ((j, k) ∈ T) && decide ((k, a) ∈ T)) || decide ((j, a) ∈ T)) &&
+  each i.2.2.1 fun j => each i.2.2.1 fun k => !decide ((j, k) ∈ T) ||
+    (decide ((j, k) ∈ i.2.2.2.1) ||
+      !each i.2.2.1 fun a => !(decide ((j, a) ∈ T) && decide ((a, k) ∈ i.2.2.2.1)))
 
-private def stageIds : Field Input (List ℕ) := stageDomain.comp Field.right
+/-- The test that `T` contains `(j, k)` but no pairs `(j, a)` and `(a, k)` for a job `a` of `i`. -/
+private def cover (i : InstanceData) (T : List (ℕ × ℕ)) (j k : ℕ) : Bool :=
+  decide ((j, k) ∈ T) && each i.2.2.1 fun a => !(decide ((j, a) ∈ T) && decide ((a, k) ∈ T))
 
-private def jobIds : Field Input (List ℕ) := jobDomain.comp Field.right
+/-- The test that `cover i T` relates every job to at most one job, or relates at most one job to
+every job. -/
+private def treeCheck (i : InstanceData) (T : List (ℕ × ℕ)) : Bool :=
+  (each i.2.2.1 fun j => each i.2.2.1 fun a => each i.2.2.1 fun b =>
+    !(cover i T j a && cover i T j b) || decide (a = b)) ||
+  each i.2.2.1 fun j => each i.2.2.1 fun a => each i.2.2.1 fun b =>
+    !(cover i T a j && cover i T b j) || decide (a = b)
 
-private def machineSet (s : Field α ℕ) (e : Field α Input) : Field α (List ℕ) :=
-  (e.comp stages).get s []
+/-- The verifier on a decoded instance and a decoded certificate: all of the tests above. -/
+private def check (flow : Bool) (z : InstanceData × Certificate) : Bool :=
+  shopCheck z.1 && scheduleCheck flow z.1 z.2.1 && closureCheck z.1 z.2.2 && treeCheck z.1 z.2.2
 
-private def time (j s : Field α ℕ) (e : Field α Input) : Field α ℕ :=
-  (((e.comp Field.right).comp (Field.right.comp Field.left)).get j []).get s 0
-
-private def reach (j k : Field α ℕ) (e : Field α Input) : Test α :=
-  Test.bit ((((e.comp Field.right).comp (Field.right.comp Field.right)).get j []).get k false)
-
-private def listed (j k : Field α ℕ) (e : Field α Input) : Test α :=
-  Test.any (e.comp arcs)
-    ((Test.eq j.up (Field.right.comp Field.left)).and
-      (Test.eq k.up (Field.right.comp Field.right)))
-
-private def member (a : Field α ℕ) (xs : Field α (List ℕ)) : Test α :=
-  Test.any xs (Test.eq a.up Field.right)
-
-private def subset (xs ys : Field α (List ℕ)) : Test α :=
-  Test.all xs (member Field.right ys.up)
-
-private def domainCheck (d : Field α (ℕ × List ℕ)) (xs : Field α (List β)) : Test α :=
-  let n := d.comp Field.left
-  let is := d.comp Field.right
-  (Test.count xs n).and ((Test.count is n).and
-    ((Test.eq n (Field.constant 0)).or
-      (Test.all₂ is (is.tail.snoc n)
-        (Test.lt (Field.right.comp Field.left) (Field.right.comp Field.right)))))
-
-private def stageCheck : Test Input :=
-  (Test.inBounds (Field.constant 0) stages).and
-    ((Test.all stages
-      ((Test.inBounds (Field.constant 0) Field.right).and
-        (Test.all Field.right (Test.lt Field.right
-          (Field.left.comp (Field.left.comp (Field.left.comp Field.left))))))).and
-      (Test.all stageIds (Test.all stageIds.up
-        ((Test.eq Field.right.up Field.right).neg.imp
-          ((subset (machineSet Field.right.up Field.left.up)
-            (machineSet Field.right Field.left.up)).and
-            (subset (machineSet Field.right Field.left.up)
-              (machineSet Field.right.up Field.left.up))).neg))))
-
-private def jobsCheck : Test Input :=
-  Test.all jobs
-    ((Test.count (Field.right.comp Field.left) (stageDomain.up.comp Field.left)).and
-      (Test.all (Field.right.comp Field.left) (Test.eq Field.right (Field.constant 1))))
-
-private def arcCheck : Test Input :=
-  Test.all arcs
-    (((Test.inBounds (Field.right.comp Field.left) jobs.up).and
-      (Test.inBounds (Field.right.comp Field.right) jobs.up)).and
-      (reach (Field.right.comp Field.left) (Field.right.comp Field.right) Field.left))
-
-private def closureCheck : Test Input :=
-  Test.all jobIds (Test.all jobIds.up
-    (Test.all jobIds.up.up
-      (((reach Field.right.up.up Field.right.up Field.left.up.up).and
-        (reach Field.right.up Field.right Field.left.up.up)).imp
-        (reach Field.right.up.up Field.right Field.left.up.up))))
-
-private def justificationCheck : Test Input :=
-  Test.all jobIds (Test.all jobIds.up
-    ((reach Field.right.up Field.right Field.left.up).imp
-      ((listed Field.right.up Field.right Field.left.up).or
-        (Test.any jobIds.up.up
-          ((reach Field.right.up.up Field.right Field.left.up.up).and
-            (listed Field.right Field.right.up Field.left.up.up))))))
-
-private def immediate (j k : Field α ℕ) (e : Field α Input) : Test α :=
-  (reach j k e).and ((Test.any (e.comp jobIds)
-    ((reach j.up Field.right e.up).and (reach Field.right k.up e.up))).neg)
-
-private def treeCheck : Test Input :=
-  Test.all jobIds (Test.all jobIds.up (Test.all jobIds.up.up
-      (((immediate Field.right.up.up Field.right.up Field.left.up.up).and
-        (immediate Field.right.up.up Field.right Field.left.up.up)).imp
-        (Test.eq Field.right.up Field.right)))) |>.or
-    (Test.all jobIds (Test.all jobIds.up (Test.all jobIds.up.up
-      (((immediate Field.right.up Field.right.up.up Field.left.up.up).and
-        (immediate Field.right Field.right.up.up Field.left.up.up)).imp
-        (Test.eq Field.right.up Field.right)))))
-
-private def timesCheck : Test Input :=
-  Test.all jobIds (Test.all stageIds.up
-    (((Test.lt (time Field.right.up Field.right Field.left.up)
-      ((jobs.up.up.get Field.right.up ([], 0)).comp Field.right)).neg).and
-      (Test.lt (time Field.right.up Field.right Field.left.up) limit.up.up)))
-
-private def stageRel (flow : Bool) : ℕ → ℕ → Prop :=
-  if flow then (· < ·) else (· ≠ ·)
-
-private def stageCompare (flow : Bool) (f g : Field α ℕ) : Test α :=
-  if flow then Test.lt f g else (Test.eq f g).neg
-
-private theorem stageCompare_spec (flow : Bool) (f g : Field α ℕ) (a : α) :
-    (stageCompare flow f g).spec a ↔ stageRel flow (f.read a) (g.read a) := by
-  cases flow <;> rfl
-
-private def stageOrderCheck (flow : Bool) : Test Input :=
-  Test.all jobIds (Test.all stageIds.up (Test.all stageIds.up.up
-    ((stageCompare flow Field.right.up Field.right).imp
-      (stageCompare flow (time Field.right.up.up Field.right.up Field.left.up.up)
-        (time Field.right.up.up Field.right Field.left.up.up)))))
-
-private def operationsCheck : Test Input :=
-  Test.all jobIds (Test.all stageIds.up (Test.all jobIds.up.up (Test.all stageIds.up.up.up
-    (let j := Field.right.up.up.up
-     let s := Field.right.up.up
-     let k := Field.right.up
-     let t := Field.right
-     let e := Field.left.up.up.up
-     let jt := time j s e
-     let kt := time k t e
-     ((reach j k e).imp (Test.lt jt kt)).and
-       ((((Test.eq j k).and (Test.eq s t)).neg.and
-         (Test.any (machineSet s e) (member Field.right (machineSet t.up e.up)))).imp
-         (Test.eq jt kt).neg)))))
-
-private def check (flow : Bool) : Test Input :=
-  (domainCheck stageDomain stages).and ((domainCheck jobDomain jobs).and
-    (stageCheck.and (jobsCheck.and (arcCheck.and (closureCheck.and
-      (justificationCheck.and (treeCheck.and (timesCheck.and
-        ((stageOrderCheck flow).and operationsCheck)))))))))
-
-private theorem ascending_iff (a n : ℕ) (xs : List ℕ) :
-    List.Forall₂ (· < ·) (a :: xs) (xs ++ [n]) ↔
-      (a :: (xs ++ [n])).Pairwise (· < ·) := by
-  induction xs generalizing a with
-  | nil => simp [List.forall₂_cons]
-  | cons b xs ih =>
-    simp only [List.cons_append, List.forall₂_cons, ih]
-    constructor
-    · rintro ⟨hab, h⟩
-      refine List.pairwise_cons.mpr ⟨?_, h⟩
-      intro y hy
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact hab
-      · exact hab.trans ((List.pairwise_cons.mp h).1 y hy)
-    · intro h
-      obtain ⟨ha, hb⟩ := List.pairwise_cons.mp h
-      exact ⟨ha b (by simp), hb⟩
-
-private theorem pairwise_snoc_iff (xs : List ℕ) (n : ℕ) :
-    (xs ++ [n]).Pairwise (· < ·) ↔ xs.Pairwise (· < ·) ∧ ∀ a ∈ xs, a < n := by
-  simp [List.pairwise_append]
-
-private theorem domain_sound {xs : List ℕ} {n : ℕ}
-    (hl : xs.length = n) (ho : n = 0 ∨ List.Forall₂ (· < ·) xs (xs.tail ++ [n])) :
-    ∀ a, a ∈ xs ↔ a < n := by
-  obtain rfl | hn := ho
-  · have h : xs = [] := List.eq_nil_of_length_eq_zero hl
-    simp [h]
-  cases xs with
-  | nil => simp at hn
-  | cons x xs =>
-    have h := (pairwise_snoc_iff (x :: xs) n).mp ((ascending_iff x n xs).mp hn)
-    have hnd : (x :: xs).Nodup := h.1.imp fun hab => Nat.ne_of_lt hab
-    have hsub : (x :: xs).toFinset ⊆ Finset.range n := by
-      simpa only [Finset.subset_iff, List.mem_toFinset, Finset.mem_range] using h.2
-    have he := Finset.eq_of_subset_of_card_le hsub
-      (by rw [Finset.card_range, List.toFinset_card_of_nodup hnd, hl])
-    intro a
-    simpa using (Finset.ext_iff.mp he a)
-
-private theorem domain_complete (n : ℕ) :
-    n = 0 ∨ List.Forall₂ (· < ·) (List.range n) ((List.range n).tail ++ [n]) := by
-  cases h : List.range n with
-  | nil => exact Or.inl (by simpa using congrArg List.length h)
-  | cons a xs =>
-    right
-    apply (ascending_iff a n xs).mpr
-    rw [← List.cons_append, ← h, pairwise_snoc_iff]
-    exact ⟨List.pairwise_lt_range, fun j hj => List.mem_range.mp hj⟩
-
-private def start (c : Certificate) (j s : ℕ) : ℕ :=
-  (c.2.1.getD j []).getD s 0
-
-private def related (c : Certificate) (j k : ℕ) : Prop :=
-  (c.2.2.getD j []).getD k false = true
-
-private def processors (i : InstanceData) (s : ℕ) : List ℕ :=
-  i.2.1.getD s []
-
-private def release (i : InstanceData) (j : ℕ) : ℕ :=
-  (i.2.2.1.getD j ([], 0)).2
-
-private def cover (i : InstanceData) (c : Certificate) (j k : ℕ) : Prop :=
-  related c j k ∧ ¬ ∃ a < i.2.2.1.length, related c j a ∧ related c a k
-
-/-- Decoded conditions used by the verifier. All index quantifiers are bounded by explicit lists. -/
-private structure Checks (flow : Bool) (i : InstanceData) (c : Certificate) : Prop where
-  stagesNonempty : 0 < i.2.1.length
-  machines : ∀ m ∈ i.2.1, 0 < m.length ∧ ∀ p ∈ m, p < i.1
-  distinct : ∀ s < i.2.1.length, ∀ t < i.2.1.length, s ≠ t →
-    ¬ (processors i s ⊆ processors i t ∧ processors i t ⊆ processors i s)
-  unit : ∀ j ∈ i.2.2.1, j.1.length = i.2.1.length ∧ ∀ p ∈ j.1, p = 1
-  arcsValid : ∀ a ∈ i.2.2.2.1, (a.1 < i.2.2.1.length ∧ a.2 < i.2.2.1.length) ∧ related c a.1 a.2
-  transitive : ∀ j < i.2.2.1.length, ∀ k < i.2.2.1.length, ∀ a < i.2.2.1.length,
-    (related c j k ∧ related c k a) → related c j a
-  justified : ∀ j < i.2.2.1.length, ∀ k < i.2.2.1.length, related c j k →
-    (j, k) ∈ i.2.2.2.1 ∨ ∃ a < i.2.2.1.length, related c j a ∧ (a, k) ∈ i.2.2.2.1
-  tree : (∀ j < i.2.2.1.length, ∀ a < i.2.2.1.length, ∀ b < i.2.2.1.length,
-    (cover i c j a ∧ cover i c j b) → a = b) ∨
-    (∀ j < i.2.2.1.length, ∀ a < i.2.2.1.length, ∀ b < i.2.2.1.length,
-      (cover i c a j ∧ cover i c b j) → a = b)
-  times : ∀ j < i.2.2.1.length, ∀ s < i.2.1.length,
-    ¬ start c j s < release i j ∧ start c j s < i.2.2.2.2
-  stageOrder : ∀ j < i.2.2.1.length, ∀ s < i.2.1.length, ∀ t < i.2.1.length,
-    stageRel flow s t → stageRel flow (start c j s) (start c j t)
-  operations : ∀ j < i.2.2.1.length, ∀ s < i.2.1.length, ∀ k < i.2.2.1.length,
-    ∀ t < i.2.1.length, (related c j k → start c j s < start c k t) ∧
-      (¬ (j = k ∧ s = t) ∧ (∃ p ∈ processors i s, p ∈ processors i t) →
-        start c j s ≠ start c k t)
-
-private theorem pair_mem_iff {l : List (ℕ × ℕ)} {j k : ℕ} :
-    (∃ a ∈ l, j = a.1 ∧ k = a.2) ↔ (j, k) ∈ l := by
-  constructor
-  · rintro ⟨⟨a, b⟩, h, rfl, rfl⟩
-    exact h
-  · exact fun h => ⟨_, h, rfl, rfl⟩
-
-private theorem mem_of_eq_iff {xs : List ℕ} {a : ℕ} :
-    (∃ b ∈ xs, a = b) ↔ a ∈ xs := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact hb
-  · intro h
-    exact ⟨a, h, rfl⟩
-
-set_option maxHeartbeats 1000000 in
--- The verifier specification unfolds into a large conjunction of nested list checks.
-private theorem check_iff (flow : Bool) (i : InstanceData) (c : Certificate) :
-    (check flow).spec (i, c) ↔
-      (i.2.1.length = c.1.1.1 ∧ c.1.1.2.length = c.1.1.1 ∧
-        (c.1.1.1 = 0 ∨ List.Forall₂ (· < ·) c.1.1.2 (c.1.1.2.tail ++ [c.1.1.1]))) ∧
-      (i.2.2.1.length = c.1.2.1 ∧ c.1.2.2.length = c.1.2.1 ∧
-        (c.1.2.1 = 0 ∨ List.Forall₂ (· < ·) c.1.2.2 (c.1.2.2.tail ++ [c.1.2.1]))) ∧
-      Checks flow i c := by
-  have reduce (hs : i.2.1.length = c.1.1.1) (hj : i.2.2.1.length = c.1.2.1)
-      (hsm : ∀ s, s ∈ c.1.1.2 ↔ s < i.2.1.length)
-      (hjm : ∀ j, j ∈ c.1.2.2 ↔ j < i.2.2.1.length) :
-      (stageCheck.and (jobsCheck.and (arcCheck.and (closureCheck.and
-        (justificationCheck.and (treeCheck.and (timesCheck.and
-          ((stageOrderCheck flow).and operationsCheck)))))))).spec (i, c) ↔ Checks flow i c := by
-    dsimp only [stageCheck, jobsCheck, arcCheck, closureCheck, justificationCheck, treeCheck,
-      timesCheck, stageOrderCheck, operationsCheck, Test.and, Test.or, Test.neg, Test.imp,
-      Test.inBounds, Test.all, Test.any, Test.eq, Test.lt, Test.count, Test.bit, listed, immediate,
-      machineSet, subset, member, time, reach, limit, stageIds, jobIds, stageDomain, jobDomain,
-      stages, jobs, arcs, Field.up, Field.comp, Field.left, Field.right, Field.get, Field.constant,
-      Function.comp_apply]
-    simp only [stageCompare_spec, ← hs, hsm, hjm, pair_mem_iff, mem_of_eq_iff]
-    constructor
-    · rintro ⟨⟨h0, hm, hd⟩, hunit, ha, htr, hjus, htree, ht, hst, hop⟩
-      exact ⟨h0, hm, hd, hunit, ha, htr, hjus, htree, ht, hst, hop⟩
-    · rintro ⟨h0, hm, hd, hunit, ha, htr, hjus, htree, ht, hst, hop⟩
-      exact ⟨⟨h0, hm, hd⟩, hunit, ha, htr, hjus, htree, ht, hst, hop⟩
-  dsimp only [check, domainCheck, Test.and, Test.or, Test.count, Test.eq, Test.all₂, Test.lt,
-    Field.comp, Field.left, Field.right, Field.tail, Field.snoc, Field.constant,
-    stageDomain, jobDomain, stages, jobs, Function.comp_apply]
-  apply and_congr_right
-  rintro ⟨hs, hsl, hso⟩
-  apply and_congr_right
-  rintro ⟨hj, hjl, hjo⟩
-  exact reduce hs hj (fun s => hs ▸ domain_sound hsl hso s)
-    (fun j => hj ▸ domain_sound hjl hjo j)
-
-variable {flow : Bool}
-
-private theorem reach_exact {i : InstanceData} {c : Certificate} (h : Checks flow i c)
-    (j k : Fin i.2.2.1.length) :
-    related c j k ↔ Relation.TransGen (Prec i.2.2.2.1) j k := by
-  have harc {a b : Fin i.2.2.1.length} (hab : Prec i.2.2.2.1 a b) : related c a b :=
-    (h.arcsValid _ hab).2
-  constructor
-  · have back (n : ℕ) : ∀ k : Fin i.2.2.1.length, start c k 0 = n →
-        related c j k → Relation.TransGen (Prec i.2.2.2.1) j k := by
-      induction n using Nat.strong_induction_on with
-      | ind n ih =>
-        intro k hk hjk
-        rcases h.justified j j.isLt k k.isLt hjk with ha | ⟨a, ha, hja, hak⟩
-        · exact Relation.TransGen.single ha
-        · have hlt := (h.operations a ha 0 h.stagesNonempty k k.isLt 0 h.stagesNonempty).1
-            (harc (a := ⟨a, ha⟩) (b := k) hak)
-          exact (ih (start c a 0) (hk ▸ hlt) ⟨a, ha⟩ rfl hja).tail hak
-    exact back _ k rfl
-  · intro hjk
-    induction hjk with
-    | single ha => exact harc ha
-    | @tail a b _ hab ih =>
-      exact h.transitive j j.isLt a a.isLt b b.isLt ⟨ih, harc hab⟩
-
-private theorem cover_exact {i : InstanceData} {c : Certificate} (h : Checks flow i c)
-    (j k : Fin i.2.2.1.length) :
-    cover i c j k ↔ ImmediatePredecessor i.2.2.2.1 j k := by
-  unfold cover ImmediatePredecessor
-  rw [reach_exact h j k]
-  apply and_congr_right
-  intro _
-  constructor
-  · intro hc a ha
-    exact hc ⟨a, a.isLt, (reach_exact h j a).mpr ha.1, (reach_exact h a k).mpr ha.2⟩
-  · rintro hc ⟨a, ha, hja, hak⟩
-    exact hc ⟨a, ha⟩ ⟨(reach_exact h j ⟨a, ha⟩).mp hja, (reach_exact h ⟨a, ha⟩ k).mp hak⟩
-
-private theorem tree_sound {i : InstanceData} {c : Certificate} (h : Checks flow i c) :
-    IsTreePrecedence i.2.2.1.length i.2.2.2.1 := by
-  rcases h.tree with ht | ht
-  · exact Or.inl fun j a b ha hb => Fin.ext (ht j j.isLt a a.isLt b b.isLt
-      ⟨(cover_exact h j a).mpr ha, (cover_exact h j b).mpr hb⟩)
-  · exact Or.inr fun j a b ha hb => Fin.ext (ht j j.isLt a a.isLt b b.isLt
-      ⟨(cover_exact h a j).mpr ha, (cover_exact h b j).mpr hb⟩)
-
-private theorem processors_eq_get {i : InstanceData} (j : Fin i.2.1.length) :
-    processors i j = i.2.1.get j :=
-  List.getD_eq_getElem _ _ j.isLt
-
-private theorem release_eq_get {i : InstanceData} (j : Fin i.2.2.1.length) :
-    release i j = releaseDate i j := by
-  unfold release releaseDate
-  rw [List.getD_eq_getElem _ _ j.isLt]
-  rfl
+attribute [local fun_prop] PolyRaw.le PolyRaw.listPairwise in
+private theorem polyRaw_check (flow : Bool) : PolyRaw (check flow) := by
+  unfold check shopCheck scheduleCheck closureCheck treeCheck cover start stageRel each
+  fun_prop
 
 private theorem completion_le_iff {n r : ℕ} (σ : Fin n → Fin r → ℕ) (j : Fin n) (b : ℕ) :
     completionTime (fun _ _ => 1) σ j ≤ b ↔ ∀ s, σ j s < b := by
   simp only [completionTime, Finset.sup_le_iff, Finset.mem_univ, forall_const]
   exact forall_congr' fun _ => by omega
 
-private theorem subset_finset_iff (a b : List ℕ) :
-    (a ⊆ b ∧ b ⊆ a) ↔ a.toFinset = b.toFinset := by
-  constructor
-  · rintro ⟨hab, hba⟩
-    ext p
-    simpa only [List.mem_toFinset] using
-      show p ∈ a ↔ p ∈ b from ⟨fun hp => hab hp, fun hp => hba hp⟩
-  · intro h
-    have hm (p : ℕ) : p ∈ a ↔ p ∈ b := by
-      simpa only [List.mem_toFinset] using
-        show p ∈ a.toFinset ↔ p ∈ b.toFinset by rw [h]
-    exact ⟨fun _ hp => (hm _).mp hp, fun _ hp => (hm _).mpr hp⟩
-
-private theorem wf_sound {i : InstanceData} {c : Certificate} (h : Checks flow i c) :
-    WellFormed i := by
-  refine ⟨⟨List.ne_nil_of_length_pos h.stagesNonempty, fun m hm => (h.machines m hm).2, ?_⟩,
-    fun m hm => List.ne_nil_of_length_pos (h.machines m hm).1, ?_, ⟨?_, ?_⟩, tree_sound h⟩
-  · apply List.nodup_iff_injective_get.mpr
-    intro s t he
-    have hs : s.val < i.2.1.length := by simpa using s.isLt
-    have ht : t.val < i.2.1.length := by simpa using t.isLt
-    apply Fin.ext
-    by_contra hn
-    apply h.distinct s hs t ht hn
-    apply (subset_finset_iff _ _).mpr
-    rw [processors_eq_get ⟨s, hs⟩, processors_eq_get ⟨t, ht⟩]
-    simpa using he
-  · intro j hj
-    obtain ⟨job, hjob, rfl⟩ := List.mem_map.mp hj
-    exact h.unit job hjob
-  · exact fun a ha => (h.arcsValid a ha).1
-  · intro j hj
-    exact (Nat.lt_irrefl _)
-      ((h.operations j j.isLt 0 h.stagesNonempty j j.isLt 0 h.stagesNonempty).1
-        ((reach_exact h j j).mpr hj))
+private theorem shopCheck_iff {i : InstanceData} : shopCheck i = true ↔
+    StagesWellFormed i.1 i.2.1 ∧ (∀ M ∈ i.2.1, M ≠ []) ∧
+      UnitJobs i.2.1.length (i.2.2.1.map Prod.fst) := by
+  simp [shopCheck, StagesWellFormed, UnitJobs, List.Nodup, List.pairwise_map,
+    Finset.Subset.antisymm_iff, Finset.subset_iff, or_iff_not_imp_left, and_assoc]
 
 -- A unit-time schedule in which each job's start times preserve the relation `R` on stage
 -- indices. Distinct operations sharing a processor have different start times, and along each
@@ -655,224 +142,111 @@ def Schedule (R : ℕ → ℕ → Prop) (i : MultiprocessorTaskFlowShopTreeRelea
       σ j s ≠ σ k t) ∧
     ∀ j k, Prec i.2.2.2.1 j k → ∀ t, completionTime (fun _ _ => 1) σ j ≤ σ k t
 
-private abbrev Starts (i : InstanceData) := Fin i.2.2.1.length → Fin i.2.1.length → ℕ
+private theorem scheduleCheck_iff {flow : Bool} {i : InstanceData} {S : List (List ℕ)}
+    {σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ}
+    (hσ : ∀ (j : Fin i.2.2.1.length) (s : Fin i.2.1.length), start S j s = σ j s) :
+    scheduleCheck flow i S = true ↔ Schedule (if flow then (· < ·) else (· ≠ ·)) i σ ∧
+      (∀ j s, releaseDate i j ≤ σ j s) ∧ ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2 := by
+  cases flow <;>
+    simp [scheduleCheck, each_iff, Schedule, completion_le_iff, hσ, stageRel, releaseDate, Prec,
+      Fin.val_inj, and_assoc, imp_iff_not_or, or_assoc]
 
-private theorem schedule_sound {i : InstanceData} {c : Certificate} (h : Checks flow i c) :
-    ∃ σ : Starts i, Schedule (stageRel flow) i σ ∧ (∀ j s, releaseDate i j ≤ σ j s) ∧
-      ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2 := by
-  let σ : Starts i := fun j s => start c j s
-  refine ⟨σ, ⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_⟩
-  · exact fun j s t => h.stageOrder j j.isLt s s.isLt t t.isLt
-  · intro j s k t hne hshare
-    apply (h.operations j j.isLt s s.isLt k k.isLt t t.isLt).2
-    exact ⟨fun ⟨hj, hs⟩ => hne (Prod.ext (Fin.ext hj) (Fin.ext hs)),
-      by simpa only [processors_eq_get s, processors_eq_get t] using hshare⟩
-  · intro j k he t
-    apply (completion_le_iff σ j _).mpr
-    intro s
-    exact (h.operations j j.isLt s s.isLt k k.isLt t t.isLt).1
-      (h.arcsValid (j, k) he).2
-  · intro j s
-    rw [← release_eq_get j]
-    exact Nat.le_of_not_gt (h.times j j.isLt s s.isLt).1
-  · intro j
-    exact (completion_le_iff σ j _).mpr fun s => (h.times j j.isLt s s.isLt).2
-
-open Classical in
-private noncomputable def certificate (i : InstanceData) (σ : Starts i) : Certificate :=
-  (((i.2.1.length, List.range i.2.1.length), (i.2.2.1.length, List.range i.2.2.1.length)),
-    List.ofFn fun j => List.ofFn (σ j),
-    List.ofFn fun (j : Fin i.2.2.1.length) =>
-      List.ofFn fun (k : Fin i.2.2.1.length) => decide (Relation.TransGen (Prec i.2.2.2.1) j k))
-
-private theorem start_certificate {i : InstanceData} (σ : Starts i)
-    (j : Fin i.2.2.1.length) (s : Fin i.2.1.length) :
-    start (certificate i σ) j s = σ j s := by
-  simp [start, certificate, j.isLt, s.isLt]
-
-private theorem related_certificate {i : InstanceData} (σ : Starts i)
+-- If some numbers `f` attached to the jobs increase strictly along the arcs, then a relation that
+-- passes `closureCheck` is reachability along the arcs.
+private theorem closure_exact {i : InstanceData} {T : List (ℕ × ℕ)} {f : Fin i.2.2.1.length → ℕ}
+    (hf : ∀ j k, Prec i.2.2.2.1 j k → f j < f k) (h : closureCheck i T = true)
     (j k : Fin i.2.2.1.length) :
-    related (certificate i σ) j k ↔ Relation.TransGen (Prec i.2.2.2.1) j k := by
-  classical
-  simp [related, certificate, j.isLt, k.isLt]
+    (j.val, k.val) ∈ T ↔ Relation.TransGen (Prec i.2.2.2.1) j k := by
+  simp only [closureCheck, Bool.and_eq_true, List.all_eq_true, each_iff, Bool.or_eq_true,
+    Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq, not_forall, not_not,
+    ← imp_iff_not_or, and_imp] at h
+  obtain ⟨⟨⟨-, ha⟩, ht⟩, hj⟩ := h
+  refine ⟨?_, fun h => ?_⟩
+  · induction hn : f k using Nat.strong_induction_on generalizing k with
+    | ind n ih =>
+      intro hk
+      obtain h | ⟨a, h, hak⟩ := hj j k hk
+      · exact .single h
+      · exact (ih _ (hn ▸ hf a k hak) a rfl h).tail hak
+  · induction h with
+    | single h => exact ha _ h
+    | tail _ h ih => exact ht _ _ _ ih (ha _ h)
 
-private theorem cover_certificate {i : InstanceData} (σ : Starts i)
-    (j k : Fin i.2.2.1.length) :
-    cover i (certificate i σ) j k ↔ ImmediatePredecessor i.2.2.2.1 j k := by
-  unfold cover ImmediatePredecessor
-  rw [related_certificate σ j k]
-  apply and_congr_right
-  intro _
-  constructor
-  · intro hc a ha
-    exact hc ⟨a, a.isLt, (related_certificate σ j a).mpr ha.1,
-      (related_certificate σ a k).mpr ha.2⟩
-  · rintro hc ⟨a, ha, hja, hak⟩
-    exact hc ⟨a, ha⟩ ⟨(related_certificate σ j ⟨a, ha⟩).mp hja,
-      (related_certificate σ ⟨a, ha⟩ k).mp hak⟩
+private theorem treeCheck_iff {i : InstanceData} {T : List (ℕ × ℕ)}
+    (hT : ∀ j k : Fin i.2.2.1.length,
+      (j.val, k.val) ∈ T ↔ Relation.TransGen (Prec i.2.2.2.1) j k) :
+    treeCheck i T = true ↔ IsTreePrecedence i.2.2.1.length i.2.2.2.1 := by
+  have hc (j k : Fin i.2.2.1.length) :
+      cover i T j k = true ↔ ImmediatePredecessor i.2.2.2.1 j k := by
+    simp [cover, each_iff, ImmediatePredecessor, hT, imp_iff_not_or]
+  simp only [treeCheck, Bool.or_eq_true, each_iff, Bool.not_eq_true', ← Bool.not_eq_true, hc,
+    decide_eq_true_eq, Fin.val_inj, Bool.and_eq_true, ← imp_iff_not_or, and_imp, IsTreePrecedence]
 
-private theorem checks_complete {i : InstanceData} (hw : WellFormed i) (σ : Starts i)
-    (hσ : Schedule (stageRel flow) i σ)
-    (hr : ∀ j s, releaseDate i j ≤ σ j s)
+-- A well-formed instance with a schedule `σ` that meets the release dates and the makespan bound
+-- has an accepted certificate, namely the table of `σ` and the list of the reachable pairs of jobs.
+-- Its encoded length is at most `14 * (b + 1) ^ 3` for an instance of encoded length `b`.
+private theorem check_complete {flow : Bool} {i : InstanceData} (hw : WellFormed i)
+    {σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ}
+    (hσ : Schedule (if flow then (· < ·) else (· ≠ ·)) i σ) (hr : ∀ j s, releaseDate i j ≤ σ j s)
     (hb : ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2) :
-    Checks flow i (certificate i σ) := by
-  obtain ⟨⟨hstage, hm, hnd⟩, hne, hunit, hprec, htree⟩ := hw
-  have hpos : 0 < i.2.1.length := List.length_pos_iff_ne_nil.mpr hstage
-  have ordered {j k : Fin i.2.2.1.length} (h : Relation.TransGen (Prec i.2.2.2.1) j k)
-      (s t : Fin i.2.1.length) : σ j s < σ k t := by
-    induction h generalizing t with
-    | single he => exact (completion_le_iff σ _ _).mp (hσ.2 _ _ he t) s
-    | tail _ he ih =>
-      exact (ih ⟨0, hpos⟩).trans
-        ((completion_le_iff σ _ _).mp (hσ.2 _ _ he t) ⟨0, hpos⟩)
-  refine ⟨hpos, fun m hm' => ⟨List.length_pos_iff_ne_nil.mpr (hne m hm'), hm m hm'⟩,
-    ?_, fun j hj => hunit j.1 (List.mem_map_of_mem hj), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro s hs t ht hst hsub
-    have he := (subset_finset_iff _ _).mp hsub
-    rw [processors_eq_get ⟨s, hs⟩, processors_eq_get ⟨t, ht⟩] at he
-    have hf := List.nodup_iff_injective_get.mp hnd
-      (a₁ := ⟨s, by simpa using hs⟩) (a₂ := ⟨t, by simpa using ht⟩) (by simpa using he)
-    exact hst (congrArg Fin.val hf)
-  · intro a ha
-    obtain ⟨hj, hk⟩ := hprec.1 a ha
-    exact ⟨⟨hj, hk⟩, (related_certificate σ ⟨a.1, hj⟩ ⟨a.2, hk⟩).mpr (.single ha)⟩
-  · intro j hj k hk a ha h
-    exact (related_certificate σ ⟨j, hj⟩ ⟨a, ha⟩).mpr
-      (((related_certificate σ ⟨j, hj⟩ ⟨k, hk⟩).mp h.1).trans
-        ((related_certificate σ ⟨k, hk⟩ ⟨a, ha⟩).mp h.2))
-  · intro j hj k hk h
-    have split_path {a b : Fin i.2.2.1.length}
-        (hp : Relation.TransGen (Prec i.2.2.2.1) a b) :
-        Prec i.2.2.2.1 a b ∨ ∃ z, Relation.TransGen (Prec i.2.2.2.1) a z ∧
-          Prec i.2.2.2.1 z b := by
-      cases hp with
-      | single he => exact Or.inl he
-      | tail hpath he => exact Or.inr ⟨_, hpath, he⟩
-    rcases split_path ((related_certificate σ ⟨j, hj⟩ ⟨k, hk⟩).mp h) with
-      hArc | ⟨a, hPath, hArc⟩
-    · exact Or.inl hArc
-    · exact Or.inr ⟨a, a.isLt, (related_certificate σ ⟨j, hj⟩ a).mpr hPath, hArc⟩
-  · rcases htree with ht | ht
-    · left
-      intro j hj a ha b hb' h
-      exact congrArg Fin.val (ht ⟨j, hj⟩ ⟨a, ha⟩ ⟨b, hb'⟩
-        ((cover_certificate σ ⟨j, hj⟩ ⟨a, ha⟩).mp h.1)
-        ((cover_certificate σ ⟨j, hj⟩ ⟨b, hb'⟩).mp h.2))
-    · right
-      intro j hj a ha b hb' h
-      exact congrArg Fin.val (ht ⟨j, hj⟩ ⟨a, ha⟩ ⟨b, hb'⟩
-        ((cover_certificate σ ⟨a, ha⟩ ⟨j, hj⟩).mp h.1)
-        ((cover_certificate σ ⟨b, hb'⟩ ⟨j, hj⟩).mp h.2))
-  · intro j hj s hs
-    rw [start_certificate σ ⟨j, hj⟩ ⟨s, hs⟩, release_eq_get ⟨j, hj⟩]
-    exact ⟨Nat.not_lt_of_ge (hr _ _), (completion_le_iff σ _ _).mp (hb _) _⟩
-  · intro j hj s hs t ht hst
-    rw [start_certificate σ ⟨j, hj⟩ ⟨s, hs⟩, start_certificate σ ⟨j, hj⟩ ⟨t, ht⟩]
-    exact hσ.1.1 ⟨j, hj⟩ ⟨s, hs⟩ ⟨t, ht⟩ hst
-  · intro j hj s hs k hk t ht
-    rw [start_certificate σ ⟨j, hj⟩ ⟨s, hs⟩, start_certificate σ ⟨k, hk⟩ ⟨t, ht⟩]
-    refine ⟨fun h => ordered ((related_certificate σ ⟨j, hj⟩ ⟨k, hk⟩).mp h) _ _, ?_⟩
-    rintro ⟨hne', hshare⟩
-    apply hσ.1.2
-    · intro he
-      exact hne' ⟨congrArg (fun p => p.1.val) he, congrArg (fun p => p.2.val) he⟩
-    · simpa only [processors_eq_get ⟨s, hs⟩, processors_eq_get ⟨t, ht⟩] using hshare
-
-private theorem encode_pair_length (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + (bitEncode b).length + 1 := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem encode_list_length_le (xs : List α) (b : ℕ)
-    (h : ∀ a ∈ xs, (bitEncode a).length ≤ b) :
-    (bitEncode xs).length ≤ xs.length * (2 * b + 1) := by
-  induction xs with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    change (delimit (bitEncode x) ++ bitEncode xs).length ≤ (xs.length + 1) * (2 * b + 1)
-    have hx := h x List.mem_cons_self
-    have ht := ih fun a ha => h a (List.mem_cons_of_mem x ha)
-    simp only [List.length_append, length_delimit, Nat.add_mul, Nat.one_mul]
-    omega
-
-private theorem instance_bounds {x : List Bool} {i : InstanceData} (hx : bitDecode x = some i) :
-    i.2.1.length ≤ x.length ∧ i.2.2.1.length ≤ x.length ∧ i.2.2.2.2.size ≤ x.length + 1 := by
-  obtain ⟨m, μ, jobs, A, K⟩ := i
-  obtain ⟨p, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  obtain ⟨s, t, rfl, hs, ht⟩ := decoded_pair_parts hr
-  obtain ⟨j, u, rfl, hj, hu⟩ := decoded_pair_parts ht
-  obtain ⟨a, k, rfl, -, hk⟩ := decoded_pair_parts hu
-  have hs' := decoded_list_length_le hs
-  have hj' := decoded_list_length_le hj
-  have he : decodeNat k = K := Option.some.inj hk
-  have hK : K.size ≤ k.length + 1 := by
-    rw [← he, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le _
-  simp only [List.length_append, length_delimit]
-  omega
-
-/-- Each domain has one bounded binary number per index. Each matrix has at most one
-entry per pair of indices, and each entry occupies at most the input length plus one bits. -/
-private noncomputable def witnessBound : Polynomial ℕ :=
-  let b := Polynomial.X + 1
-  let row := b * (2 * b + 1)
-  6 * (2 * b + 1 + row) + 3 * (b * (2 * row + 1)) + 4
-
-private theorem certificate_length {x : List Bool} {i : InstanceData} (hx : bitDecode x = some i)
-    (σ : Starts i) (hb : ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2) :
-    (bitEncode (certificate i σ)).length ≤ witnessBound.eval x.length := by
-  obtain ⟨hs, hj, hk⟩ := instance_bounds hx
-  let b := x.length + 1
-  let row := b * (2 * b + 1)
-  have hs' : i.2.1.length ≤ b := by omega
-  have hj' : i.2.2.1.length ≤ b := by omega
-  have domainBound (n : ℕ) (hn : n ≤ b) :
-      (bitEncode (n, List.range n)).length ≤ 2 * b + 1 + row := by
-    have hsize : n.size ≤ b := (Nat.size_le.mpr (Nat.lt_two_pow_self : n < 2 ^ n)).trans hn
-    have hrow : (bitEncode (List.range n)).length ≤ row := by
-      refine (encode_list_length_le _ b (fun a ha => ?_)).trans ?_
-      · rw [BinaryNatEncoding.length_bitEncode]
-        exact (Nat.size_le_size (List.mem_range.mp ha).le).trans hsize
-      · simpa [row] using Nat.mul_le_mul_right (2 * b + 1) hn
-    rw [encode_pair_length, BinaryNatEncoding.length_bitEncode]
-    omega
-  have timeRow (j : Fin i.2.2.1.length) : (bitEncode (List.ofFn (σ j))).length ≤ row := by
-    refine (encode_list_length_le _ b (fun a ha => ?_)).trans ?_
-    · obtain ⟨s, rfl⟩ := List.mem_ofFn.mp ha
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact (Nat.size_le_size ((completion_le_iff σ j _).mp (hb j) s).le).trans hk
-    · simpa [row] using Nat.mul_le_mul_right (2 * b + 1) hs'
-  have boolRow (f : Fin i.2.2.1.length → Bool) :
-      (bitEncode (List.ofFn f)).length ≤ row := by
-    refine (encode_list_length_le _ b (fun a _ => ?_)).trans ?_
-    · change 1 ≤ b
-      omega
-    · simpa [row] using Nat.mul_le_mul_right (2 * b + 1) hj'
-  have matrixBound {δ : Type} [BitstringEncoding δ]
-      (f : Fin i.2.2.1.length → List δ)
-      (hf : ∀ j, (bitEncode (f j)).length ≤ row) :
-      (bitEncode (List.ofFn f)).length ≤ b * (2 * row + 1) := by
-    refine (encode_list_length_le _ row (fun a ha => ?_)).trans ?_
-    · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-      exact hf j
-    · simpa using Nat.mul_le_mul_right (2 * row + 1) hj'
-  have ht := matrixBound (fun j => List.ofFn (σ j)) timeRow
+    ∃ c, check flow (i, c) = true ∧
+      (bitEncode c).length ≤ 14 * ((bitEncode i).length + 1) ^ 3 := by
   classical
-  have hr := matrixBound (fun j =>
-    List.ofFn fun k => decide (Relation.TransGen (Prec i.2.2.2.1) j k)) (fun j => boolRow _)
-  have hsd := domainBound _ hs'
-  have hjd := domainBound _ hj'
-  simp only [certificate, witnessBound, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
-  change _ ≤ 6 * (2 * b + 1 + row) + 3 * (b * (2 * row + 1)) + 4
-  rw [encode_pair_length,
-    encode_pair_length (i.2.1.length, List.range i.2.1.length)
-      (i.2.2.1.length, List.range i.2.2.1.length),
-    encode_pair_length (List.ofFn fun j => List.ofFn (σ j)) (List.ofFn fun j =>
-      List.ofFn fun k => decide (Relation.TransGen (Prec i.2.2.2.1) j k))]
-  omega
+  obtain ⟨hs, hne, hu, hp, ht⟩ := hw
+  let S := List.ofFn fun j => List.ofFn (σ j)
+  let T := ((List.finRange i.2.2.1.length ×ˢ List.finRange i.2.2.1.length).filter fun e =>
+    Relation.TransGen (Prec i.2.2.2.1) e.1 e.2).map fun e => (e.1.val, e.2.val)
+  have hS (j : Fin i.2.2.1.length) (s : Fin i.2.1.length) : start S j s = σ j s := by
+    simp [S, start]
+  have hT (j k : Fin i.2.2.1.length) :
+      (j.val, k.val) ∈ T ↔ Relation.TransGen (Prec i.2.2.2.1) j k := by
+    simp [T, Fin.val_inj]
+  have hc : closureCheck i T = true := by
+    simp only [closureCheck, Bool.and_eq_true, List.all_eq_true, each_iff, Bool.or_eq_true,
+      Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq, not_forall, not_not,
+      ← imp_iff_not_or, and_imp, hT]
+    refine ⟨⟨⟨hp.1, fun a ha => ?_⟩, fun _ _ _ => .trans⟩, fun j k h => ?_⟩
+    · exact (hT ⟨a.1, (hp.1 a ha).1⟩ ⟨a.2, (hp.1 a ha).2⟩).mpr (.single ha)
+    · cases h with
+      | single h => exact .inl h
+      | tail h h' => exact .inr ⟨_, h, h'⟩
+  refine ⟨(S, T), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true]
+    exact ⟨⟨⟨shopCheck_iff.mpr ⟨hs, hne, hu⟩, (scheduleCheck_iff hS).mpr ⟨hσ, hr, hb⟩⟩, hc⟩,
+      (treeCheck_iff hT).mpr ht⟩
+  · set b := (bitEncode i).length with hi
+    have hj := PolyRaw.length_le_encode_list i.2.2.1
+    have hm := PolyRaw.length_le_encode_list i.2.1
+    simp only [PolyRaw.length_encode_prod] at hi
+    replace hj : i.2.2.1.length ≤ b := by omega
+    replace hm : i.2.1.length ≤ b := by omega
+    have hS' : (bitEncode S).length ≤ b * (2 * (b * (2 * b + 1)) + 1) := by
+      refine (PolyRaw.length_encode_list_le S (b * (2 * b + 1)) fun l hl => ?_).trans
+        (Nat.mul_le_mul_right _ (by simpa [S] using hj))
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hl
+      refine (PolyRaw.length_encode_list_le _ b fun t ht => ?_).trans
+        (Nat.mul_le_mul_right _ (by simpa using hm))
+      obtain ⟨s, rfl⟩ := List.mem_ofFn.mp ht
+      have := PolyRaw.length_encode_nat_mono ((completion_le_iff σ j _).mp (hb j) s).le
+      omega
+    have hT' : (bitEncode T).length ≤ b * b * (2 * (3 * b + 1) + 1) := by
+      have hsz (j : Fin i.2.2.1.length) : (bitEncode j.val).length ≤ b := by
+        rw [BinaryNatEncoding.length_bitEncode]
+        exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans (j.isLt.le.trans hj)
+      refine (PolyRaw.length_encode_list_le T (3 * b + 1) fun e he => ?_).trans
+        (Nat.mul_le_mul_right _ (le_trans ?_ (Nat.mul_le_mul hj hj)))
+      · obtain ⟨e, -, rfl⟩ := List.mem_map.mp he
+        have h₁ := hsz e.1
+        have h₂ := hsz e.2
+        rw [PolyRaw.length_encode_prod]
+        dsimp only
+        omega
+      · rw [List.length_map]
+        exact (List.length_filter_le _ _).trans_eq
+          (by rw [List.length_product, List.length_finRange])
+    rw [PolyRaw.length_encode_prod]
+    dsimp only
+    nlinarith
 
 -- A decision problem belongs to NP if it accepts exactly the bitstrings decoding to
 -- well-formed tree-precedence instances with a unit-time schedule meeting the release dates
@@ -885,25 +259,40 @@ theorem mem_NP (flow : Bool) {L : DecisionProblem}
         Schedule (if flow then (· < ·) else (· ≠ ·)) i σ ∧ (∀ j s, releaseDate i j ≤ σ j s) ∧
           ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2) :
     L ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hln := polyDecodable_list hn
-  have hi : PolyDecodable InstanceData :=
-    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hln)
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hln hn))
-        (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn hn)) hn)))
-  have hd := polyDecodable_prod hn hln
-  have hc : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_prod hd hd) (polyDecodable_prod
-      (polyDecodable_list hln) (polyDecodable_list (polyDecodable_list polyDecodable_bool)))
-  refine DecodedInputTests.mem_NP_of_checks (check := fun i c => (check flow).spec (i, c))
-    hi hc witnessBound hL ⟨_, (check flow).poly, (check flow).correct⟩ ?_ ?_
-  · intro i c h
-    have hchecks := ((check_iff flow i c).mp h).2.2
-    exact ⟨wf_sound hchecks, schedule_sound hchecks⟩
-  · rintro x i hx ⟨hw, σ, hσ, hr, hb⟩
-    refine ⟨certificate i σ, (check_iff flow i _).mpr ?_, certificate_length hx σ hb⟩
-    exact ⟨⟨rfl, List.length_range, domain_complete _⟩,
-      ⟨rfl, List.length_range, domain_complete _⟩, checks_complete hw σ hσ hr hb⟩
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dl := polyDecodable_list dn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cl)
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cl cn))
+        (polyCanonical_prod (polyCanonical_list cp) cn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dl)
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dl dn))
+        (polyDecodable_prod (polyDecodable_list dp) dn))))
+    (polyCanonical_prod (polyCanonical_list cl) (polyCanonical_list cp))
+    (polyDecodable_prod (polyDecodable_list dl) (polyDecodable_list dp))
+    hL (polyRaw_check flow) (fun i c h => ?_) (14 * (Polynomial.X + 1) ^ 3)
+    fun i ⟨hw, σ, hσ, hr, hb⟩ => by simpa using check_complete hw hσ hr hb
+  simp only [check, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨hs, hσ⟩, hc⟩, ht⟩ := h
+  obtain ⟨hs, hne, hu⟩ := shopCheck_iff.mp hs
+  replace hσ := (scheduleCheck_iff (σ := fun j s => start c.1 j s) fun _ _ => rfl).mp hσ
+  let s₀ : Fin i.2.1.length := ⟨0, List.length_pos_iff.mpr hs.1⟩
+  have hf (j k : Fin i.2.2.1.length) (h : Prec i.2.2.2.1 j k) : start c.1 j s₀ < start c.1 k s₀ :=
+    (completion_le_iff _ _ _).mp (hσ.1.2 j k h s₀) s₀
+  refine ⟨⟨hs, hne, hu, ⟨?_, fun j h => ?_⟩, (treeCheck_iff (closure_exact hf hc)).mp ht⟩, _, hσ⟩
+  · simp only [closureCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hc
+    exact hc.1.1.1
+  · have hlt (k) (h : Relation.TransGen (Prec i.2.2.2.1) j k) :
+        start c.1 j s₀ < start c.1 k s₀ := by
+      induction h with
+      | single h => exact hf _ _ h
+      | tail _ h ih => exact ih.trans (hf _ _ h)
+    exact (hlt j h).false
+
 
 end TreeReleaseVerifier
 
