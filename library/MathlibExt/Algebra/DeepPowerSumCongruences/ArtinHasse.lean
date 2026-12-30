@@ -67,12 +67,12 @@ public theorem artinHasse_eq_prod_one_sub_pow (p : ℕ) [Fact p.Prime] (N : ℕ)
   change trunc (N + 1) ((exp ℚ).subst F) = trunc (N + 1) (∏ d ∈ s, (exp ℚ).subst (L d))
   have hF : constantCoeff F = 0 := by simp [F]
   have hL (d : ℕ) : constantCoeff (L d) = 0 := by simp [L]
-  rw [← subst_exp_sum L hL s]
+  rw [← subst_exp_sum L (fun d => .of_constantCoeff_zero' (hL d)) s]
   have hsum : constantCoeff (∑ d ∈ s, L d) = 0 := by simp [hL]
   ext n
   by_cases hn : n < N + 1
   · simp only [coeff_trunc, ite_eq_left hn]
-    refine coeff_subst_exp_congr hF hsum fun j hj => ?_
+    refine coeff_subst_exp_congr (.of_constantCoeff_zero' hF) fun j hj => ?_
     by_cases hj₀ : j = 0
     · rw [hj₀, coeff_zero_eq_constantCoeff, hF, hsum]
     -- In degree j, the surviving logarithms are indexed by the divisors of j prime to p.

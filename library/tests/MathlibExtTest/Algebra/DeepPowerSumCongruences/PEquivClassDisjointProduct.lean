@@ -101,14 +101,12 @@ private theorem eval_singleThree : atOnes (pEquivClassSum (Fin 2) 2 {3}) = 2 / 3
 -- Both sides are nonempty. At p = 2, (1,1) and (2) have opposite signs; the
 -- independent class enumeration above gives 2 - 1 = 1 at (x₀, x₁) = (1, 1).
 example : atOnes (pEquivClassSum (Fin 2) 2 ({1, 1} + {3})) = 2 / 3 := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := (pEquivClassSum_add_of_disjoint (Fin 2) (p := 2)
     (s := {1, 1}) (t := {3}) (by decide) (by decide) (by decide)).1
   rw [h, map_mul, eval_doubleOne, eval_singleThree, one_mul]
 
 -- The distinct-part product must keep both copies of 1, not collapse them to one.
 example : atOnes (pEquivClassSum (Fin 2) 2 {1, 1, 3}) = 2 / 3 := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := (pEquivClassSum_add_of_disjoint (Fin 2) (p := 2)
     (s := {1, 1, 3}) (t := 0) (by decide) (by decide) (by decide)).2
   have hsupport : ({1, 1, 3} : Multiset ℕ).toFinset = {1, 3} := by decide
@@ -119,6 +117,5 @@ example : atOnes (pEquivClassSum (Fin 2) 2 {1, 1, 3}) = 2 / 3 := by
 
 -- Empty multisets and even an empty finite variable set are allowed.
 example : pEquivClassSum (Fin 0) 2 0 = 1 := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   simpa using (pEquivClassSum_add_of_disjoint (Fin 0) (p := 2)
     (s := 0) (t := 0) (by simp) (by simp) (by simp)).2
