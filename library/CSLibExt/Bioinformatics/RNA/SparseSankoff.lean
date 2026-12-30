@@ -1091,22 +1091,44 @@ def caseCount : ℕ :=
       ((∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (1 + (EA.endsAt θ₁ i).card)) +
         ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b, (1 + (EB.endsAt θ₁ k).card))
 
-private theorem sum_sum_mul_le {ι κ : Type*} (I : Finset ι) (K : Finset κ) (g : ι → κ → 𝕜)
-    (t c : 𝕜) (h : ∀ i ∈ I, ∀ k ∈ K, g i k * t ≤ c) :
-    (∑ i ∈ I, ∑ k ∈ K, g i k) * t ≤ c * (I.card * K.card) := by
-  rw [sum_mul]
-  calc ∑ i ∈ I, (∑ k ∈ K, g i k) * t ≤ ∑ _i ∈ I, c * K.card := by
-        refine sum_le_sum fun i hi => ?_
-        rw [sum_mul]
-        calc ∑ k ∈ K, g i k * t ≤ ∑ _k ∈ K, c := sum_le_sum fun k hk => h i hi k hk
-          _ = c * K.card := by rw [sum_const, nsmul_eq_mul, mul_comm]
-    _ = c * (I.card * K.card) := by rw [sum_const, nsmul_eq_mul]; ring
+/-- **Weighted counts of one sequence.** For an ensemble of the sequence `sA` and thresholds
+`θ₁`, `θ₂`, `θ₃` in `[0, 1]`, each of these numbers, times `θ₁ min(θ₂, θ₃)`, is at most the length
+of `sA`: that length; the number of candidate pairs; the sum over the candidate pairs `a` of the
+number of positions represented for `a`; the sum over the candidate pairs `a` and the positions `i`
+represented for `a` of the number of candidate pairs ending at `i`; and the sum of the latter number
+over all positions `i` of `sA`. -/
+private theorem counts_mul_le (h₁ : θ₁ ∈ Set.Icc (0 : 𝕜) 1) (h₂ : θ₂ ∈ Set.Icc (0 : 𝕜) 1)
+    (h₃ : θ₃ ∈ Set.Icc (0 : 𝕜) 1) :
+    (sA.length : 𝕜) * (θ₁ * min θ₂ θ₃) ≤ sA.length ∧
+    ((EA.candidates θ₁).card : 𝕜) * (θ₁ * min θ₂ θ₃) ≤ sA.length ∧
+    ((∑ a ∈ EA.candidates θ₁, (EA.representedSet θ₁ θ₂ θ₃ a).card : ℕ) : 𝕜) *
+      (θ₁ * min θ₂ θ₃) ≤ sA.length ∧
+    ((∑ a ∈ EA.candidates θ₁, ∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (EA.endsAt θ₁ i).card : ℕ) : 𝕜) *
+      (θ₁ * min θ₂ θ₃) ≤ sA.length ∧
+    ((∑ i ∈ range sA.length, (EA.endsAt θ₁ i).card : ℕ) : 𝕜) * (θ₁ * min θ₂ θ₃) ≤ sA.length := by
+  have hμ0 : 0 ≤ min θ₂ θ₃ := le_min h₂.1 h₃.1
+  have hends (J : Finset ℕ) : ((∑ i ∈ J, (EA.endsAt θ₁ i).card : ℕ) : 𝕜) * θ₁ ≤ J.card := by
+    rw [Nat.cast_sum, sum_mul]
+    simpa using sum_le_card_nsmul J _ 1 fun i _ => EA.card_endsAt_mul_le_one θ₁ i
+  have hle {x : ℕ} (h : (x : 𝕜) * θ₁ ≤ sA.length) : x * (θ₁ * min θ₂ θ₃) ≤ sA.length := by
+    rw [← mul_assoc]
+    exact (mul_le_of_le_one_right (mul_nonneg x.cast_nonneg h₁.1)
+      ((min_le_left _ _).trans h₂.2)).trans h
+  have hSA := EA.sum_card_representedSet_mul_le θ₁ θ₂ θ₃
+  refine ⟨hle (mul_le_of_le_one_right (Nat.cast_nonneg _) h₁.2),
+    hle (EA.card_candidates_mul_le θ₁), ?_, ?_, hle (by simpa using hends (range sA.length))⟩
+  · rw [mul_left_comm, Nat.cast_sum]
+    exact (mul_le_of_le_one_left (mul_nonneg (sum_nonneg fun _ _ => Nat.cast_nonneg _) hμ0)
+      h₁.2).trans hSA
+  · rw [← mul_assoc, Nat.cast_sum, sum_mul]
+    exact (mul_le_mul_of_nonneg_right (sum_le_sum fun a _ => hends _) hμ0).trans hSA
 
-omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
-private theorem sum_sum_add (PA PB : Finset (ℕ × ℕ)) (f g : ℕ × ℕ → 𝕜) :
-    ∑ a ∈ PA, ∑ b ∈ PB, (f a + g b) =
-      (PB.card : 𝕜) * ∑ a ∈ PA, f a + (PA.card : 𝕜) * ∑ b ∈ PB, g b := by
-  simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_sum]
+/-- **Products of weighted counts.** For natural numbers `x` and `y`, and `r ≥ 0` with `x r ≤ n` and
+`y r ≤ m`, the product `x y r²` is at most `n m`. -/
+private theorem mul_mul_sq_le {x y : ℕ} {r n m : 𝕜} (hr : 0 ≤ r) (hxn : x * r ≤ n)
+    (hym : y * r ≤ m) : x * y * r ^ 2 ≤ n * m := by
+  rw [sq, mul_mul_mul_comm]
+  exact mul_le_mul hxn hym (by positivity) ((by positivity : 0 ≤ x * r).trans hxn)
 
 /-- **Quadratic space.** For thresholds in `[0, 1]`, the number of entries SPARSE stores, times
 `θ₁² min(θ₂, θ₃)²`, is at most `5 n m`; so for thresholds in `(0, 1]` it stores at most
@@ -1119,65 +1141,13 @@ theorem entryCount_mul_le (h₁ : θ₁ ∈ Set.Icc (0 : 𝕜) 1) (h₂ : θ₂ 
     (h₃ : θ₃ ∈ Set.Icc (0 : 𝕜) 1) :
     (entryCount EA EB θ₁ θ₂ θ₃ : 𝕜) * (θ₁ ^ 2 * min θ₂ θ₃ ^ 2) ≤
       5 * ((sA.length : 𝕜) * sB.length) := by
-  have hμ0 : 0 ≤ min θ₂ θ₃ := le_min h₂.1 h₃.1
-  have hμ1 : min θ₂ θ₃ ≤ 1 := (min_le_left _ _).trans h₂.2
-  have hSA := EA.sum_card_representedSet_mul_le θ₁ θ₂ θ₃
-  have hSB := EB.sum_card_representedSet_mul_le θ₁ θ₂ θ₃
-  have hPA := EA.card_candidates_mul_le θ₁
-  have hPB := EB.card_candidates_mul_le θ₁
-  set μ := min θ₂ θ₃
-  set SA : 𝕜 := ∑ a ∈ EA.candidates θ₁, ((EA.representedSet θ₁ θ₂ θ₃ a).card : 𝕜)
-  set SB : 𝕜 := ∑ b ∈ EB.candidates θ₁, ((EB.representedSet θ₁ θ₂ θ₃ b).card : 𝕜)
-  set PA : 𝕜 := ((EA.candidates θ₁).card : 𝕜)
-  set PB : 𝕜 := ((EB.candidates θ₁).card : 𝕜)
-  set n : 𝕜 := (sA.length : 𝕜)
-  set m : 𝕜 := (sB.length : 𝕜)
-  have hcast : (entryCount EA EB θ₁ θ₂ θ₃ : 𝕜) =
-      SA * SB + n * m + PA * PB + (PB * SA + PA * SB) := by
-    simp only [entryCount]
-    push_cast
-    rw [sum_sum_add, sum_mul_sum]
-  have hSA0 : 0 ≤ SA := sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hSB0 : 0 ≤ SB := sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hPA0 : 0 ≤ PA := Nat.cast_nonneg _
-  have hPB0 : 0 ≤ PB := Nat.cast_nonneg _
-  have hn0 : 0 ≤ n := Nat.cast_nonneg _
-  have hm0 : 0 ≤ m := Nat.cast_nonneg _
-  have ht1 : θ₁ ^ 2 * μ ^ 2 ≤ 1 := by
-    have := pow_le_one₀ h₁.1 h₁.2 (n := 2)
-    have := pow_le_one₀ hμ0 hμ1 (n := 2)
-    nlinarith [sq_nonneg θ₁, sq_nonneg μ]
-  have ht0 : 0 ≤ θ₁ ^ 2 * μ ^ 2 := by positivity
-  have e1 : SA * SB * (θ₁ ^ 2 * μ ^ 2) ≤ n * m := by
-    have h := mul_le_mul hSA hSB (mul_nonneg hSB0 hμ0) hn0
-    have h' : SA * μ * (SB * μ) * θ₁ ^ 2 ≤ SA * μ * (SB * μ) :=
-      mul_le_of_le_one_right (by positivity) (pow_le_one₀ h₁.1 h₁.2)
-    nlinarith
-  have e2 : n * m * (θ₁ ^ 2 * μ ^ 2) ≤ n * m := mul_le_of_le_one_right (by positivity) ht1
-  have e3 : PA * PB * (θ₁ ^ 2 * μ ^ 2) ≤ n * m := by
-    have h := mul_le_mul hPA hPB (mul_nonneg hPB0 h₁.1) hn0
-    have h' : PA * θ₁ * (PB * θ₁) * μ ^ 2 ≤ PA * θ₁ * (PB * θ₁) :=
-      mul_le_of_le_one_right (by have := h₁.1; positivity) (pow_le_one₀ hμ0 hμ1)
-    nlinarith
-  have e4 : PB * SA * (θ₁ ^ 2 * μ ^ 2) ≤ n * m := by
-    have h := mul_le_mul hPB hSA (mul_nonneg hSA0 hμ0) hm0
-    have h' : PB * θ₁ * (SA * μ) * (θ₁ * μ) ≤ PB * θ₁ * (SA * μ) :=
-      mul_le_of_le_one_right (by have := h₁.1; positivity)
-        (by nlinarith [mul_le_mul h₁.2 hμ1 hμ0 zero_le_one])
-    nlinarith
-  have e5 : PA * SB * (θ₁ ^ 2 * μ ^ 2) ≤ n * m := by
-    have h := mul_le_mul hPA hSB (mul_nonneg hSB0 hμ0) hn0
-    have h' : PA * θ₁ * (SB * μ) * (θ₁ * μ) ≤ PA * θ₁ * (SB * μ) :=
-      mul_le_of_le_one_right (by have := h₁.1; positivity)
-        (by nlinarith [mul_le_mul h₁.2 hμ1 hμ0 zero_le_one])
-    nlinarith
-  rw [hcast]
-  nlinarith
-
-private theorem sum_mul_le_sum {ι : Type*} (J : Finset ι) (g h : ι → 𝕜) (t : 𝕜)
-    (hgh : ∀ j ∈ J, g j * t ≤ h j) : (∑ j ∈ J, g j) * t ≤ ∑ j ∈ J, h j := by
-  rw [sum_mul]
-  exact sum_le_sum hgh
+  have hr := mul_nonneg h₁.1 (le_min h₂.1 h₃.1)
+  obtain ⟨hn, hPA, hSA, -, -⟩ := counts_mul_le EA θ₁ θ₂ θ₃ h₁ h₂ h₃
+  obtain ⟨hm, hPB, hSB, -, -⟩ := counts_mul_le EB θ₁ θ₂ θ₃ h₁ h₂ h₃
+  simp only [entryCount, sum_add_distrib, sum_const, smul_eq_mul, ← mul_sum, ← sum_mul,
+    Nat.cast_add, Nat.cast_mul, ← mul_pow]
+  linarith [mul_mul_sq_le hr hSA hSB, mul_mul_sq_le hr hn hm, mul_mul_sq_le hr hPA hPB,
+    mul_mul_sq_le hr hSA hPB, mul_mul_sq_le hr hPA hSB]
 
 /-- **Quadratic time.** For thresholds in `[0, 1]`, the number of recursion cases SPARSE evaluates,
 times `θ₁² min(θ₂, θ₃)²`, is at most `15 n m`; so for thresholds in `(0, 1]` it evaluates at most
@@ -1190,135 +1160,14 @@ theorem caseCount_mul_le (h₁ : θ₁ ∈ Set.Icc (0 : 𝕜) 1) (h₂ : θ₂ �
     (h₃ : θ₃ ∈ Set.Icc (0 : 𝕜) 1) :
     (caseCount EA EB θ₁ θ₂ θ₃ : 𝕜) * (θ₁ ^ 2 * min θ₂ θ₃ ^ 2) ≤
       15 * ((sA.length : 𝕜) * sB.length) := by
-  have hμ0 : 0 ≤ min θ₂ θ₃ := le_min h₂.1 h₃.1
-  have hμ1 : min θ₂ θ₃ ≤ 1 := (min_le_left _ _).trans h₂.2
-  have hθ0 := h₁.1
-  have hSA := EA.sum_card_representedSet_mul_le θ₁ θ₂ θ₃
-  have hSB := EB.sum_card_representedSet_mul_le θ₁ θ₂ θ₃
-  have hPA := EA.card_candidates_mul_le θ₁
-  have hPB := EB.card_candidates_mul_le θ₁
-  have heA := EA.card_endsAt_mul_le_one θ₁
-  have heB := EB.card_endsAt_mul_le_one θ₁
-  set μ := min θ₂ θ₃
-  set SA : 𝕜 := ∑ a ∈ EA.candidates θ₁, ((EA.representedSet θ₁ θ₂ θ₃ a).card : 𝕜)
-  set SB : 𝕜 := ∑ b ∈ EB.candidates θ₁, ((EB.representedSet θ₁ θ₂ θ₃ b).card : 𝕜)
-  set PA : 𝕜 := ((EA.candidates θ₁).card : 𝕜)
-  set PB : 𝕜 := ((EB.candidates θ₁).card : 𝕜)
-  set n : 𝕜 := (sA.length : 𝕜)
-  set m : 𝕜 := (sB.length : 𝕜)
-  have hSA0 : 0 ≤ SA := sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hSB0 : 0 ≤ SB := sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hPA0 : 0 ≤ PA := Nat.cast_nonneg _
-  have hPB0 : 0 ≤ PB := Nat.cast_nonneg _
-  have hn0 : 0 ≤ n := Nat.cast_nonneg _
-  have hm0 : 0 ≤ m := Nat.cast_nonneg _
-  have hterm : ∀ i k,
-      (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card) * θ₁ ^ 2 ≤ 4 := by
-    intro i k
-    have hp := mul_le_mul (heA i) (heB k) (mul_nonneg (Nat.cast_nonneg _) hθ0) zero_le_one
-    have hθ2 : θ₁ ^ 2 ≤ 1 := pow_le_one₀ hθ0 h₁.2
-    nlinarith
-  have hterm1 : ∀ i, (1 + ((EA.endsAt θ₁ i).card : 𝕜)) * θ₁ ≤ 2 := fun i => by
-    nlinarith [heA i, h₁.2]
-  have hterm1' : ∀ k, (1 + ((EB.endsAt θ₁ k).card : 𝕜)) * θ₁ ≤ 2 := fun k => by
-    nlinarith [heB k, h₁.2]
-  have hW1 : (∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-      ∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b,
-        (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card)) * θ₁ ^ 2 ≤
-      4 * (SA * SB) := by
-    rw [sum_mul_sum, mul_sum]
-    refine sum_mul_le_sum _ _ _ _ fun a _ => ?_
-    rw [mul_sum]
-    refine sum_mul_le_sum _ _ _ _ fun b _ => ?_
-    exact sum_sum_mul_le _ _ _ _ _ fun i _ k _ => hterm i k
-  have hW2 : (∑ i ∈ range sA.length, ∑ k ∈ range sB.length,
-      (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card)) * θ₁ ^ 2 ≤ 4 * (n * m) := by
-    have := sum_sum_mul_le (range sA.length) (range sB.length) _ _ _ fun i _ k _ => hterm i k
-    simpa [n, m] using this
-  have hW4 : (∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-      ((∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (1 + ((EA.endsAt θ₁ i).card : 𝕜))) +
-        ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b, (1 + ((EB.endsAt θ₁ k).card : 𝕜)))) * θ₁ ≤
-      2 * (PB * SA + PA * SB) := by
-    have hrw : 2 * (PB * SA + PA * SB) = ∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-        (2 * ((EA.representedSet θ₁ θ₂ θ₃ a).card : 𝕜) +
-          2 * ((EB.representedSet θ₁ θ₂ θ₃ b).card : 𝕜)) := by
-      rw [sum_sum_add]
-      simp only [← mul_sum]
-      ring
-    rw [hrw]
-    refine sum_mul_le_sum _ _ _ _ fun a _ => ?_
-    refine sum_mul_le_sum _ _ _ _ fun b _ => ?_
-    rw [add_mul]
-    refine add_le_add ?_ ?_
-    · calc _ ≤ ∑ _i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (2 : 𝕜) :=
-            sum_mul_le_sum _ _ _ _ fun i _ => hterm1 i
-        _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
-    · calc _ ≤ ∑ _k ∈ EB.representedSet θ₁ θ₂ θ₃ b, (2 : 𝕜) :=
-            sum_mul_le_sum _ _ _ _ fun k _ => hterm1' k
-        _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
-  have hcast : (caseCount EA EB θ₁ θ₂ θ₃ : 𝕜) =
-      (∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-        ∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b,
-          (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card)) +
-      (∑ i ∈ range sA.length, ∑ k ∈ range sB.length,
-        (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card)) +
-      3 * (PA * PB) +
-      ∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-        ((∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (1 + ((EA.endsAt θ₁ i).card : 𝕜))) +
-          ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b, (1 + ((EB.endsAt θ₁ k).card : 𝕜))) := by
-    simp only [caseCount]
-    push_cast
-    rfl
-  rw [hcast]
-  set W1 := (∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-        ∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b,
-          (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card))
-  set W2 := (∑ i ∈ range sA.length, ∑ k ∈ range sB.length,
-        (3 + ((EA.endsAt θ₁ i).card : 𝕜) * (EB.endsAt θ₁ k).card))
-  set W4 := ∑ a ∈ EA.candidates θ₁, ∑ b ∈ EB.candidates θ₁,
-        ((∑ i ∈ EA.representedSet θ₁ θ₂ θ₃ a, (1 + ((EA.endsAt θ₁ i).card : 𝕜))) +
-          ∑ k ∈ EB.representedSet θ₁ θ₂ θ₃ b, (1 + ((EB.endsAt θ₁ k).card : 𝕜)))
-  have hμ2 : μ ^ 2 ≤ 1 := pow_le_one₀ hμ0 hμ1
-  have hθ2 : θ₁ ^ 2 ≤ 1 := pow_le_one₀ hθ0 h₁.2
-  have hW10 : 0 ≤ W1 * θ₁ ^ 2 := by
-    have : 0 ≤ W1 := sum_nonneg fun _ _ => sum_nonneg fun _ _ => sum_nonneg fun _ _ =>
-      sum_nonneg fun _ _ => by positivity
-    positivity
-  have hW40 : 0 ≤ W4 := sum_nonneg fun _ _ => sum_nonneg fun _ _ =>
-    add_nonneg (sum_nonneg fun _ _ => by positivity) (sum_nonneg fun _ _ => by positivity)
-  have f1 : W1 * (θ₁ ^ 2 * μ ^ 2) ≤ 4 * (n * m) := by
-    have hp := mul_le_mul hSA hSB (mul_nonneg hSB0 hμ0) hn0
-    calc W1 * (θ₁ ^ 2 * μ ^ 2) = (W1 * θ₁ ^ 2) * μ ^ 2 := by ring
-      _ ≤ 4 * (SA * SB) * μ ^ 2 := mul_le_mul_of_nonneg_right hW1 (by positivity)
-      _ = 4 * ((SA * μ) * (SB * μ)) := by ring
-      _ ≤ 4 * (n * m) := by nlinarith
-  have f2 : W2 * (θ₁ ^ 2 * μ ^ 2) ≤ 4 * (n * m) := by
-    have hW20 : 0 ≤ W2 * θ₁ ^ 2 := by
-      have : 0 ≤ W2 := sum_nonneg fun _ _ => sum_nonneg fun _ _ => by positivity
-      positivity
-    calc W2 * (θ₁ ^ 2 * μ ^ 2) = (W2 * θ₁ ^ 2) * μ ^ 2 := by ring
-      _ ≤ W2 * θ₁ ^ 2 := mul_le_of_le_one_right hW20 hμ2
-      _ ≤ 4 * (n * m) := hW2
-  have f3 : 3 * (PA * PB) * (θ₁ ^ 2 * μ ^ 2) ≤ 3 * (n * m) := by
-    have hp := mul_le_mul hPA hPB (mul_nonneg hPB0 hθ0) hn0
-    have h0 : 0 ≤ PA * θ₁ * (PB * θ₁) := by positivity
-    calc 3 * (PA * PB) * (θ₁ ^ 2 * μ ^ 2) = 3 * ((PA * θ₁ * (PB * θ₁)) * μ ^ 2) := by ring
-      _ ≤ 3 * (PA * θ₁ * (PB * θ₁)) := by nlinarith [mul_le_of_le_one_right h0 hμ2]
-      _ ≤ 3 * (n * m) := by nlinarith
-  have f4 : W4 * (θ₁ ^ 2 * μ ^ 2) ≤ 4 * (n * m) := by
-    have hpB := mul_le_mul hPB hSA (mul_nonneg hSA0 hμ0) hm0
-    have hpA := mul_le_mul hPA hSB (mul_nonneg hSB0 hμ0) hn0
-    have h0B : 0 ≤ PB * θ₁ * (SA * μ) := by positivity
-    have h0A : 0 ≤ PA * θ₁ * (SB * μ) := by positivity
-    calc W4 * (θ₁ ^ 2 * μ ^ 2) = (W4 * θ₁) * (θ₁ * μ ^ 2) := by ring
-      _ ≤ 2 * (PB * SA + PA * SB) * (θ₁ * μ ^ 2) :=
-          mul_le_mul_of_nonneg_right hW4 (by positivity)
-      _ = 2 * ((PB * θ₁ * (SA * μ)) * μ + (PA * θ₁ * (SB * μ)) * μ) := by ring
-      _ ≤ 2 * ((PB * θ₁ * (SA * μ)) + (PA * θ₁ * (SB * μ))) := by
-          nlinarith [mul_le_of_le_one_right h0B hμ1, mul_le_of_le_one_right h0A hμ1]
-      _ ≤ 4 * (n * m) := by nlinarith
-  rw [add_mul, add_mul, add_mul]
-  linarith
+  have hr := mul_nonneg h₁.1 (le_min h₂.1 h₃.1)
+  obtain ⟨hn, hPA, hSA, hQA, hTA⟩ := counts_mul_le EA θ₁ θ₂ θ₃ h₁ h₂ h₃
+  obtain ⟨hm, hPB, hSB, hQB, hTB⟩ := counts_mul_le EB θ₁ θ₂ θ₃ h₁ h₂ h₃
+  simp only [caseCount, sum_add_distrib, sum_const, card_range, smul_eq_mul, mul_one, ← mul_sum,
+    ← sum_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ← mul_pow]
+  linarith [mul_mul_sq_le hr hSA hSB, mul_mul_sq_le hr hQA hQB, mul_mul_sq_le hr hn hm,
+    mul_mul_sq_le hr hTA hTB, mul_mul_sq_le hr hPA hPB, mul_mul_sq_le hr hSA hPB,
+    mul_mul_sq_le hr hQA hPB, mul_mul_sq_le hr hPA hSB, mul_mul_sq_le hr hPA hQB]
 
 end Complexity
 
