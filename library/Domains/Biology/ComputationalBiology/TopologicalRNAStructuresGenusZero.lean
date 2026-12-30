@@ -824,26 +824,21 @@ theorem isInvOn_leftF {a n : ℕ} {f : ℕ → ℕ} (hf : IsInvOn n f) (han : a 
     exact hf.inv i (by omega)
   fix i hi := by simp only [leftF, show ¬ i < a by omega, ite_false]
 
+/-- If an involution on the first `n` indices fixes the rest and preserves the first `a`,
+it sends every index `i` with `a ≤ i < n` back into that same interval. -/
+private theorem IsInvOn.right_bounds {a n i : ℕ} {f : ℕ → ℕ} (hf : IsInvOn n f)
+    (hclosed : ∀ j < a, f j < a) (hi : a ≤ i) (hin : i < n) : a ≤ f i ∧ f i < n := by
+  refine ⟨le_of_not_gt fun h => ?_, hf.lt i hin⟩
+  exact hi.not_gt ((hf.inv i hin).symm.trans_lt (hclosed _ h))
+
 theorem isInvOn_rightF {a b : ℕ} {f : ℕ → ℕ} (hf : IsInvOn (a + b) f)
     (hclosed : ∀ i < a, f i < a) : IsInvOn b (rightF a b f) where
   lt i hi := by
     simp only [rightF, hi, ite_true]
-    have h1 := hf.lt (i + a) (by omega)
-    have h2 : a ≤ f (i + a) := by
-      by_contra hlt
-      push Not at hlt
-      have := hclosed _ hlt
-      rw [hf.inv _ (by omega)] at this
-      omega
+    obtain ⟨h2, h1⟩ := hf.right_bounds hclosed (i := i + a) (by omega) (by omega)
     omega
   inv i hi := by
-    have h1 := hf.lt (i + a) (by omega)
-    have h2 : a ≤ f (i + a) := by
-      by_contra hlt
-      push Not at hlt
-      have := hclosed _ hlt
-      rw [hf.inv _ (by omega)] at this
-      omega
+    obtain ⟨h2, h1⟩ := hf.right_bounds hclosed (i := i + a) (by omega) (by omega)
     simp only [rightF, hi, ite_true]
     rw [ite_eq_left (by omega), Nat.sub_add_cancel h2, hf.inv _ (by omega)]
     omega
@@ -871,12 +866,7 @@ theorem concatF_leftF_rightF {a b : ℕ} {f : ℕ → ℕ} (hf : IsInvOn (a + b)
   by_cases h1 : i < a
   · simp only [h1, ite_true]
   · by_cases h2 : i < a + b
-    · have h3 : a ≤ f i := by
-        by_contra hlt
-        push Not at hlt
-        have := hclosed _ hlt
-        rw [hf.inv _ h2] at this
-        omega
+    · have h3 := (hf.right_bounds hclosed (le_of_not_gt h1) h2).1
       simp only [h1, ite_false, h2, ite_true]
       rw [ite_eq_left (by omega), Nat.sub_add_cancel (show a ≤ i by omega)]
       omega
@@ -1394,14 +1384,8 @@ theorem rightS_eq_rightF {a b : ℕ} {f : ℕ → ℕ} (hf : IsInvOn (a + b) f)
   funext i
   unfold rightS rightF
   by_cases hi : i < b
-  · have h1 := hf.lt (i + a) (by omega)
-    have h2 : a ≤ f (i + a) := by
-      by_contra hlt
-      push Not at hlt
-      have := hclosed _ hlt
-      rw [hf.inv _ (by omega)] at this
-      omega
-    rw [ite_eq_left ⟨hi, h2, h1⟩, ite_eq_left hi]
+  · have hb := hf.right_bounds hclosed (i := i + a) (by omega) (by omega)
+    rw [ite_eq_left ⟨hi, hb⟩, ite_eq_left hi]
   · rw [ite_eq_right (by tauto), ite_eq_right hi]
 
 /-- The inside of `k` nested outer arcs, with vertices paired outside made unpaired. -/
@@ -1556,95 +1540,79 @@ theorem good_wrapF_iff {lam r k m : ℕ} {g : ℕ → ℕ} (hk : 1 ≤ k) (hg : 
   unfold Good
   rw [NC_wrapF hg, MinArc_wrapF lam hk, MinStack_wrapF r hk hg]
 
+/-- For `1 ≤ k ≤ r`, `k ≤ l` and a decidable predicate `P`, removing `k` outer arcs counts
+closed good diagrams with `l` arcs satisfying `P` by a set `s` of inner diagrams, provided
+membership in `s` means having `l - k` arcs and becoming good and satisfying `P` after wrapping. -/
+private theorem card_closed_wrap {lam r m l k : ℕ} (hk : 1 ≤ k) (hkr : k ≤ r) (hl : k ≤ l)
+    (P : (ℕ → ℕ) → Prop) [decP : DecidablePred P] (s : Finset (PartialChordDiagram m))
+    (hs : ∀ τ, τ ∈ s ↔ Good lam r (m + 2 * k) (wrapF k m (phi τ)) ∧
+      AC m (phi τ) = l - k ∧ P (wrapF k m (phi τ))) :
+    #((SC lam r (m + 2 * k) l).filter fun σ => P (phi σ)) = #s := by
+  symm
+  refine card_bij (fun τ _ => ofFun _ (wrapF k m (phi τ)) (isInvOn_wrapF (phi_isInvOn τ)))
+    ?_ ?_ ?_
+  · intro τ hτ
+    obtain ⟨hgood, hac, hp⟩ := (hs τ).mp hτ
+    simp only [SC, mem_filter, mem_univ, true_and, phi_ofFun, AC_wrapF]
+    exact ⟨⟨hgood, by omega, by omega, by rw [wrapF_of_lt hk, Nat.sub_zero]⟩, hp⟩
+  · intro σ _ τ _ heq
+    apply phi_injective
+    have h := congrArg (fun ρ => stripF k m (phi ρ)) heq
+    simpa only [phi_ofFun, stripF_wrapF (phi_isInvOn σ), stripF_wrapF (phi_isInvOn τ)] using h
+  · intro σ hσ
+    simp only [SC, mem_filter, mem_univ, true_and] at hσ
+    obtain ⟨⟨hgood, hac, hc⟩, hp⟩ := hσ
+    have hw : ∀ t < k, phi σ t = m + 2 * k - 1 - t := fun t ht =>
+      (stack_of_closed hgood hc t (ht.trans_le hkr)).2.2
+    have hf := phi_isInvOn σ
+    refine ⟨ofFun m (stripF k m (phi σ)) (isInvOn_stripF hf hw), ?_, ?_⟩
+    · rw [hs, phi_ofFun, wrapF_stripF hf hw]
+      rw [← wrapF_stripF hf hw, AC_wrapF] at hac
+      exact ⟨hgood, by omega, hp⟩
+    · apply phi_injective
+      rw [phi_ofFun, phi_ofFun, wrapF_stripF hf hw]
+
+/-- Wrapping `g` on `m` vertices with `k` arcs shifts the symmetric arc at depth `i` to
+depth `i + k`, in both directions. -/
+private theorem inner_arc_wrapF {m k i : ℕ} {g : ℕ → ℕ} :
+    ArcAt (m + 2 * k) (wrapF k m g) (i + k) (m + 2 * k - 1 - (i + k)) ↔
+      ArcAt m g i (m - 1 - i) := by
+  unfold ArcAt
+  by_cases hi : i < m
+  · rw [wrapF_add hi]
+    omega
+  · omega
+
 open Classical in
 /-- Removing the outermost arc of a stack of more than `r` arcs. -/
 theorem card_closed_long (lam r m l : ℕ) (hr : 1 ≤ r) (hl : 1 ≤ l) :
     #((SC lam r (m + 2 * 1) l).filter fun σ =>
         ArcAt (m + 2 * 1) (phi σ) r (m + 2 * 1 - 1 - r)) = #(SC lam r m (l - 1)) := by
-  refine card_nbij' (fun σ => ofFun m (stripS 1 m (phi σ)) (isInvOn_stripS (phi_isInvOn σ)
-      (by omega)))
-    (fun τ => ofFun (m + 2 * 1) (wrapF 1 m (phi τ)) (isInvOn_wrapF (phi_isInvOn τ))) ?_ ?_ ?_ ?_
-  · intro σ hσ
-    rw [mem_coe] at hσ ⊢
-    simp only [SC, mem_filter, mem_univ, true_and] at hσ
-    obtain ⟨⟨hgood, hac, hc⟩, harc⟩ := hσ
-    have hf := phi_isInvOn σ
-    have hst := stack_of_closed hgood hc
-    have hw : ∀ t < 1, phi σ t = m + 2 * 1 - 1 - t := fun t ht => by
-      obtain rfl : t = 0 := by omega
-      rw [hc.2]; omega
-    have hS := stripS_eq_stripF hf hw
-    have hW := wrapF_stripF hf hw
-    have hg := isInvOn_stripF hf hw
-    rw [← hW, good_wrapF_iff le_rfl hg] at hgood
-    rw [← hW, AC_wrapF] at hac
-    simp only [SC, mem_filter, mem_univ, true_and, phi_ofFun, hS]
-    have harcs : ∀ t < r + 1, ArcAt (m + 2 * 1) (phi σ) t (m + 2 * 1 - 1 - t) := by
-      intro t ht
-      rcases Nat.lt_or_ge t r with h | h
-      · exact hst t h
-      · obtain rfl : t = r := by omega
-        exact harc
-    have hin : ∀ t < r, ArcAt m (stripF 1 m (phi σ)) t (m - 1 - t) := by
-      intro t ht
-      have h1 := harcs (t + 1) (by omega)
-      rw [← hW] at h1
-      have h2 := (ArcAt_wrapF (k := 1) (m := m) (g := stripF 1 m (phi σ)) hg (i := t)
-        (j := m - 1 - t) (by unfold ArcAt at h1; omega)).mp (by
-          rw [show m - 1 - t + 1 = m + 2 * 1 - 1 - (t + 1) by unfold ArcAt at h1; omega]
-          exact h1)
-      exact h2
-    have hm : 2 ≤ m := by
-      have := harc.1
-      omega
-    have hc' : Closed m (stripF 1 m (phi σ)) := by
-      refine ⟨hm, ?_⟩
-      have := (hin 0 (by omega)).2.2
-      simpa using this
-    refine ⟨⟨hgood.1, hgood.2.1.1, (MinStack_iff_MinStack' r).mpr ⟨hgood.2.2.2, fun _ _ => hin⟩⟩,
-      by omega, hc'⟩
-  · intro τ hτ
-    rw [mem_coe] at hτ ⊢
-    simp only [SC, mem_filter, mem_univ, true_and] at hτ
-    obtain ⟨hgood, hac, hc⟩ := hτ
-    have hg := phi_isInvOn τ
-    have hst := stack_of_closed hgood hc
-    have hMS := (MinStack_iff_MinStack' r).mp hgood.2.2
-    obtain ⟨hc1, hc2⟩ := hc
-    simp only [SC, mem_filter, mem_univ, true_and, phi_ofFun]
-    have harc : ∀ t < r + 1, ArcAt (m + 2 * 1) (wrapF 1 m (phi τ)) t (m + 2 * 1 - 1 - t) := by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · unfold ArcAt
-        rw [wrapF_of_lt (by omega)]
-        omega
-      · have h1 := hst (t - 1) (by omega)
-        have := (ArcAt_wrapF (k := 1) (m := m) (g := phi τ) hg (i := t - 1)
-          (j := m - 1 - (t - 1)) (by unfold ArcAt at h1; omega)).mpr h1
-        rwa [show t - 1 + 1 = t by omega,
-          show m - 1 - (t - 1) + 1 = m + 2 * 1 - 1 - t by unfold ArcAt at h1; omega] at this
-    have hlam : lam ≤ m + 1 := by
-      have := hgood.2.1 0 (by omega) (by rw [hc2]; omega)
-      omega
-    refine ⟨⟨(good_wrapF_iff le_rfl hg).mpr ⟨hgood.1, ⟨hgood.2.1, hlam⟩,
-      fun t ht => harc t (by omega), hMS.1⟩, by rw [AC_wrapF, hac]; omega,
-      by omega, by rw [wrapF_of_lt (by omega)]; omega⟩, harc r (by omega)⟩
-  · intro σ hσ
-    rw [mem_coe] at hσ
-    simp only [SC, mem_filter, mem_univ, true_and] at hσ
-    obtain ⟨⟨-, -, hc⟩, -⟩ := hσ
-    have hf := phi_isInvOn σ
-    have hw : ∀ t < 1, phi σ t = m + 2 * 1 - 1 - t := fun t ht => by
-      obtain rfl : t = 0 := by omega
-      rw [hc.2]; omega
-    apply phi_injective
-    simp only [phi_ofFun]
-    rw [stripS_eq_stripF hf hw, wrapF_stripF hf hw]
-  · intro τ _
-    have hg := phi_isInvOn τ
-    apply phi_injective
-    simp only [phi_ofFun]
-    rw [stripS_eq_stripF (isInvOn_wrapF hg) fun t ht => wrapF_of_lt ht, stripF_wrapF hg]
+  apply card_closed_wrap le_rfl hr hl (fun f => ArcAt (m + 2 * 1) f r (m + 2 * 1 - 1 - r))
+  intro τ
+  have hg := phi_isInvOn τ
+  simp only [SC, mem_filter, mem_univ, true_and, good_wrapF_iff le_rfl hg]
+  have hstack : (∀ t < r + 1, ArcAt (m + 2 * 1) (wrapF 1 m (phi τ)) t (m + 2 * 1 - 1 - t)) ↔
+      ∀ t < r, ArcAt m (phi τ) t (m - 1 - t) := by
+    rw [Nat.forall_lt_succ_left]
+    simp only [inner_arc_wrapF]
+    apply and_iff_right
+    unfold ArcAt
+    rw [wrapF_of_lt (by omega)]
+    omega
+  rw [Nat.forall_lt_succ_right] at hstack
+  constructor
+  · rintro ⟨hgood, hac, hc⟩
+    obtain ⟨hst, harc⟩ := hstack.mpr (stack_of_closed hgood hc)
+    obtain ⟨hm, h0⟩ := hc
+    have := hgood.2.1 0 (by omega) (by rw [h0]; omega)
+    exact ⟨⟨hgood.1, ⟨hgood.2.1, by omega⟩, hst, ((MinStack_iff_MinStack' r).mp hgood.2.2).1⟩,
+      hac, harc⟩
+  · rintro ⟨⟨hnc, ⟨hmin, -⟩, hst, hms⟩, hac, harc⟩
+    have hin := hstack.mp ⟨hst, harc⟩
+    have hm := two_mul_le_of_stack hr hin
+    exact ⟨⟨hnc, hmin, (MinStack_iff_MinStack' r).mpr ⟨hms, fun _ _ => hin⟩⟩, hac,
+      by omega, by simpa using (hin 0 hr).2.2⟩
 
 open Classical in
 /-- Removing a stack of exactly `r` arcs. -/
@@ -1652,69 +1620,27 @@ theorem card_closed_short (lam r m l : ℕ) (hr : 1 ≤ r) (hl : r ≤ l) :
     #((SC lam r (m + 2 * r) l).filter fun σ =>
         ¬ ArcAt (m + 2 * r) (phi σ) r (m + 2 * r - 1 - r)) =
       #((SO lam r m (l - r)).filter fun _ => lam ≤ m + 1) := by
-  refine card_nbij' (fun σ => ofFun m (stripS r m (phi σ)) (isInvOn_stripS (phi_isInvOn σ)
-      (by omega)))
-    (fun τ => ofFun (m + 2 * r) (wrapF r m (phi τ)) (isInvOn_wrapF (phi_isInvOn τ))) ?_ ?_ ?_ ?_
-  · intro σ hσ
-    rw [mem_coe] at hσ ⊢
-    simp only [SC, mem_filter, mem_univ, true_and] at hσ
-    obtain ⟨⟨hgood, hac, hc⟩, harc⟩ := hσ
-    have hf := phi_isInvOn σ
-    have hst := stack_of_closed hgood hc
-    have hw : ∀ t < r, phi σ t = m + 2 * r - 1 - t := fun t ht => (hst t ht).2.2
-    have hS := stripS_eq_stripF hf hw
-    have hW := wrapF_stripF hf hw
-    have hg := isInvOn_stripF hf hw
-    rw [← hW, good_wrapF_iff hr hg] at hgood
-    rw [← hW, AC_wrapF] at hac
-    simp only [SO, mem_filter, mem_univ, true_and, phi_ofFun, hS]
-    have hopen : ¬ Closed m (stripF r m (phi σ)) := by
-      rintro ⟨hm, h0⟩
-      apply harc
-      have h1 := wrapF_add (k := r) (m := m) (g := stripF r m (phi σ)) (i := 0) (by omega)
-      rw [zero_add] at h1
-      rw [← hW]
-      unfold ArcAt
-      rw [h1, h0]
-      omega
-    refine ⟨⟨⟨hgood.1, hgood.2.1.1, (MinStack_iff_MinStack' r).mpr ⟨hgood.2.2.2,
-      fun hm h0 => absurd ⟨hm, h0⟩ hopen⟩⟩, by omega, hopen⟩, hgood.2.1.2⟩
-  · intro τ hτ
-    rw [mem_coe] at hτ ⊢
-    simp only [SO, mem_filter, mem_univ, true_and] at hτ
-    obtain ⟨⟨hgood, hac, hopen⟩, hlam⟩ := hτ
-    have hg := phi_isInvOn τ
-    have hMS := (MinStack_iff_MinStack' r).mp hgood.2.2
-    simp only [SC, mem_filter, mem_univ, true_and, phi_ofFun]
-    refine ⟨⟨(good_wrapF_iff hr hg).mpr ⟨hgood.1, ⟨hgood.2.1, hlam⟩, fun t ht => ?_, hMS.1⟩,
-      by rw [AC_wrapF, hac]; omega, by omega, by rw [wrapF_of_lt (by omega)]; omega⟩, ?_⟩
-    · unfold ArcAt
-      rw [wrapF_of_lt ht]
-      omega
-    · unfold ArcAt
-      rintro ⟨h1, h2, h3⟩
-      rcases Nat.eq_zero_or_pos m with hm | hm
-      · omega
-      · have h4 := wrapF_add (k := r) (m := m) (g := phi τ) (i := 0) hm
-        rw [zero_add] at h4
-        rw [h4] at h3
-        apply hopen
-        exact ⟨by omega, by omega⟩
-  · intro σ hσ
-    rw [mem_coe] at hσ
-    simp only [SC, mem_filter, mem_univ, true_and] at hσ
-    obtain ⟨⟨hgood, -, hc⟩, -⟩ := hσ
-    have hf := phi_isInvOn σ
-    have hw : ∀ t < r, phi σ t = m + 2 * r - 1 - t := fun t ht =>
-      (stack_of_closed hgood hc t ht).2.2
-    apply phi_injective
-    simp only [phi_ofFun]
-    rw [stripS_eq_stripF hf hw, wrapF_stripF hf hw]
-  · intro τ _
-    have hg := phi_isInvOn τ
-    apply phi_injective
-    simp only [phi_ofFun]
-    rw [stripS_eq_stripF (isInvOn_wrapF hg) fun t ht => wrapF_of_lt ht, stripF_wrapF hg]
+  apply card_closed_wrap hr le_rfl hl (fun f => ¬ ArcAt (m + 2 * r) f r (m + 2 * r - 1 - r))
+  intro τ
+  have hg := phi_isInvOn τ
+  have hnext : ArcAt (m + 2 * r) (wrapF r m (phi τ)) r (m + 2 * r - 1 - r) ↔ Closed m (phi τ) := by
+    have h := inner_arc_wrapF (m := m) (g := phi τ) (k := r) (i := 0)
+    rw [zero_add, Nat.sub_zero] at h
+    rw [h]
+    unfold ArcAt Closed
+    omega
+  simp only [SO, mem_filter, mem_univ, true_and, good_wrapF_iff hr hg, hnext]
+  constructor
+  · rintro ⟨⟨hgood, hac, hopen⟩, hlam⟩
+    refine ⟨⟨hgood.1, ⟨hgood.2.1, hlam⟩, ?_, ((MinStack_iff_MinStack' r).mp hgood.2.2).1⟩,
+      hac, hopen⟩
+    intro t ht
+    unfold ArcAt
+    rw [wrapF_of_lt ht]
+    omega
+  · rintro ⟨⟨hnc, ⟨hmin, hlam⟩, -, hms⟩, hac, hopen⟩
+    exact ⟨⟨⟨hnc, hmin, (MinStack_iff_MinStack' r).mpr ⟨hms,
+      fun hm h0 => absurd ⟨hm, h0⟩ hopen⟩⟩, hac, hopen⟩, hlam⟩
 
 theorem card_SD_eq (lam r n l : ℕ) : #(SD lam r n l) = #(SC lam r n l) + #(SO lam r n l) := by
   classical
