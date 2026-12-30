@@ -21,7 +21,8 @@ Break into: (1) construction of Dwork-type / Calabi–Yau families of varieties 
 
 - [Taylor–Wiles–Kisin patching and R = T modularity lifting theorem](taylor-wiles-kisin-patching-and-r-equals-t.md), for $R = \mathbb{T}$ automorphy lifting once residual automorphy holds over $F'$
 - [Base change and automorphic induction for GLₙ](../automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for cyclic base change of $\mathrm{GL}_n$ used to descend analytic properties via Brauer induction
-- [Algebraic automorphic representations and Clozel's purity lemma](../automorphic-representations-of-gl-n/algebraic-automorphic-representations-and-clozel-purity.md), for regular algebraic automorphic representations and Clozel purity
+- [Algebraic and regular automorphic representations of GLₙ](../automorphic-representations-of-gl-n/algebraic-and-regular-automorphic-representations-of-gl-n.md), for regular algebraic automorphic representations
+- [Clozel's purity lemma for cuspidal algebraic representations of GLₙ](../automorphic-representations-of-gl-n/clozel-purity-lemma.md), for Clozel purity
 - [Galois representations of polarized cuspidal pairs and local–global compatibility](../../../NumberTheory/algebraic-number-theory/galois-representations/local-global-compatibility-for-polarized-pairs.md), for the Galois representations attached to regular algebraic polarized cuspidal representations
 
 ## Proof depends on
