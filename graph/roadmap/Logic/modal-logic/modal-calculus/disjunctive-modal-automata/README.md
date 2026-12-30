@@ -1,6 +1,12 @@
 # Disjunctive modal automata
 
 - [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Multimodal μ-calculus formulas with the cover constructor](multimodal-mu-formulas.md)
+- [Satisfaction in the multimodal μ-calculus](multimodal-mu-satisfaction.md)
+- [The cover modality in terms of diamonds and a box](cover-modality.md)
+- [Expressing a diamond by a cover](diamond-as-cover.md)
+- [Expressing a box by two covers](box-as-cover.md)
+- [Disjunctive formulas of the multimodal μ-calculus](disjunctive-mu-formulas.md)
 - [Every μ-calculus formula is equivalent to a disjunctive formula](disjunctive-normal-form-theorem-for-the-mu-calculus.md)
 - [Satisfiability of disjunctive μ-calculus formulas reduces to fixpoint-free formulas](satisfiability-of-disjunctive-mu-formulas-is-linear.md)
 - [μ-automata have the expressive power of the modal μ-calculus](mu-automata-are-equivalent-to-the-mu-calculus.md)
