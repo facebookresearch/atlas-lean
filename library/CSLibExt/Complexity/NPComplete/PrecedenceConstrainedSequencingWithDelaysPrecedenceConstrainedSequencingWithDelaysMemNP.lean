@@ -10,11 +10,12 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelaysDefs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Nodup
@@ -60,7 +61,10 @@ private theorem testSchedule : Test fun z : Inst × List ℕ =>
   have ss := z.snd
   have distinct : Test fun z : Inst × List ℕ => z.2.Nodup := by
     obtain ⟨_, hp, h⟩ := ss
-    exact ⟨_, BanksWinner.polyNodupNat hp, fun s x hs => by simp [h s x hs]⟩
+    refine ⟨_, ListChecks.polyDistinctBy (f := Computability.decodeNat)
+      (polyNatEq polyFirstFrame polyAfterFrame) hp, fun s x hs => ?_⟩
+    obtain ⟨ps, hps, he⟩ := Option.map_eq_some_iff.mp ((decode_list_nat _).symm.trans (h s x hs))
+    rw [ListChecks.distinctBy_iff _ hps, he]
   have starts : Test fun z : Inst × List ℕ => ∀ s ∈ z.2, s < z.1.2.2.2 :=
     Test.all ss (Test.lt Readable.input.snd K.lift)
   have lags : Test fun z : Inst × List ℕ => ∀ d ∈ z.1.1, d ≤ z.1.2.2.1 :=
