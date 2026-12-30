@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.BalancingRepdigit
+public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.NumberTheory.Zsqrtd.ToReal
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic.IntervalCases
@@ -47,8 +48,11 @@ section
 
 /-! ### The real numbers `α = 3 + 2√2` and `β = 3 - 2√2` -/
 
-private noncomputable def alp : ℝ := 3 + 2 * Real.sqrt 2
-private noncomputable def bet : ℝ := 3 - 2 * Real.sqrt 2
+/-- The larger root $3 + 2\sqrt{2}$ of the characteristic polynomial $X^2 - 6X + 1$. -/
+@[expose] public noncomputable def alp : ℝ := 3 + 2 * Real.sqrt 2
+
+/-- The smaller root $3 - 2\sqrt{2}$ of the characteristic polynomial $X^2 - 6X + 1$. -/
+@[expose] public noncomputable def bet : ℝ := 3 - 2 * Real.sqrt 2
 
 private theorem sqrt_two_bounds : 1.4142 < Real.sqrt 2 ∧ Real.sqrt 2 < 1.4143 :=
   ⟨(Real.lt_sqrt (by norm_num)).mpr (by norm_num), (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)⟩
@@ -57,7 +61,9 @@ private theorem sqrt_two_sq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqr
 
 private theorem bet_pos : 0 < bet := by unfold bet; linarith [sqrt_two_bounds.2]
 private theorem bet_lt : bet < 0.172 := by unfold bet; linarith [sqrt_two_bounds.1]
-private theorem alp_gt : 5.8284 < alp := by unfold alp; linarith [sqrt_two_bounds.1]
+
+/-- The larger root $3 + 2\sqrt{2}$ exceeds $5.8284$. -/
+public theorem alp_gt : 5.8284 < alp := by unfold alp; linarith [sqrt_two_bounds.1]
 
 private theorem alp_sq : alp ^ 2 = 6 * alp - 1 := by unfold alp; nlinarith [sqrt_two_sq]
 private theorem bet_sq : bet ^ 2 = 6 * bet - 1 := by unfold bet; nlinarith [sqrt_two_sq]
@@ -74,17 +80,20 @@ private theorem balancingNum_binet (n : ℕ) :
     rw [e, pow_add alp n 2, pow_add bet n 2, alp_sq, bet_sq]
     linear_combination 6 * ih₁ - ih₀
 
-/-- `X = (9√2/8) α^k = 9 B_k + t` where `t = (9√2/8) β^k`. -/
-private theorem nine_mul_add (n : ℕ) :
+/-- For every natural number $n$, the difference of $(9\sqrt{2}/8)(3+2\sqrt{2})^n$
+and $(9\sqrt{2}/8)(3-2\sqrt{2})^n$ is $9B_n$. -/
+public theorem nine_mul_add (n : ℕ) :
     9 * Real.sqrt 2 / 8 * alp ^ n = 9 * (balancingNum n : ℝ) + 9 * Real.sqrt 2 / 8 * bet ^ n := by
   have h := balancingNum_binet n
   have : alp ^ n = (balancingNum n : ℝ) * (4 * Real.sqrt 2) + bet ^ n := by linarith
   rw [this]; ring_nf; rw [show Real.sqrt 2 ^ 2 = 2 from Real.sq_sqrt (by norm_num)]; ring
 
-private theorem t_pos (n : ℕ) : 0 < 9 * Real.sqrt 2 / 8 * bet ^ n := by
+/-- The term $(9\sqrt{2}/8)(3-2\sqrt{2})^n$ is positive for all natural numbers $n$. -/
+public theorem t_pos (n : ℕ) : 0 < 9 * Real.sqrt 2 / 8 * bet ^ n := by
   have := bet_pos; have := sqrt_two_bounds.1; positivity
 
-private theorem t_lt (n : ℕ) (hn : 1 ≤ n) : 9 * Real.sqrt 2 / 8 * bet ^ n < 0.3 := by
+/-- For $n \ge 1$, the term $(9\sqrt{2}/8)(3-2\sqrt{2})^n$ is less than $0.3$. -/
+public theorem t_lt (n : ℕ) (hn : 1 ≤ n) : 9 * Real.sqrt 2 / 8 * bet ^ n < 0.3 := by
   have h1 : bet ^ n ≤ bet := by
     calc bet ^ n ≤ bet ^ 1 := pow_le_pow_of_le_one bet_pos.le (by linarith [bet_lt]) hn
       _ = bet := pow_one _
@@ -94,14 +103,16 @@ private theorem t_lt (n : ℕ) (hn : 1 ≤ n) : 9 * Real.sqrt 2 / 8 * bet ^ n < 
 
 /-! ### Growth and the real identity for a concatenation -/
 
-private theorem balancingNum_nonneg (n : ℕ) : 0 ≤ balancingNum n := by
+/-- Every balancing number is nonnegative. -/
+public theorem balancingNum_nonneg (n : ℕ) : 0 ≤ balancingNum n := by
   have h := balancingNum_binet n
   have hb : bet ^ n ≤ alp ^ n := pow_le_pow_left₀ bet_pos.le (by linarith [bet_lt, alp_gt]) n
   have hs : (0 : ℝ) < 4 * Real.sqrt 2 := by have := sqrt_two_bounds.1; positivity
   have : (0 : ℝ) ≤ balancingNum n := by nlinarith
   exact_mod_cast this
 
-private theorem alp_pow_pred_le (n : ℕ) (hn : 1 ≤ n) : alp ^ (n - 1) ≤ balancingNum n := by
+/-- For $n \ge 1$, the balancing number $B_n$ is at least $(3 + 2\sqrt{2})^{n-1}$. -/
+public theorem alp_pow_pred_le (n : ℕ) (hn : 1 ≤ n) : alp ^ (n - 1) ≤ balancingNum n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have h := balancingNum_binet (m + 1)
   simp only [Nat.add_sub_cancel]
@@ -133,7 +144,8 @@ private theorem real_eq_of_concat {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ}
   rw [hn] at hc
   exact hc
 
-private theorem abs_mul_pow_le {u : ℝ} (hu : |u| ≤ 9) (e : ℕ) :
+/-- For real $u$ with $|u| \le 9$ and natural $e$, one has $|u 10^e| \le 9 \cdot 10^e$. -/
+public theorem abs_mul_pow_le {u : ℝ} (hu : |u| ≤ 9) (e : ℕ) :
     |u * (10 : ℝ) ^ e| ≤ 9 * 10 ^ e := by
   rw [abs_mul]
   simpa only [abs_pow, abs_of_pos (show (0 : ℝ) < 10 by norm_num)] using
@@ -575,7 +587,9 @@ private def q0 : ℕ := 40996083654365229123881437643538362289164843225821
 private def p0 : ℤ := 31384608033936033681158242427399883326254064755347
 private def q1 : ℕ := 234623226316364793130070640598694739671955806867513
 private def p1 : ℤ := 179616132498854171777444482362306784341147368087810
-private def M0 : ℕ := 6 * 10 ^ 48
+
+/-- The index bound $6 \cdot 10^{48}$ used in the logarithmic reductions. -/
+@[expose] public def M0 : ℕ := 6 * 10 ^ 48
 
 /-- Coefficients of `log d` in `log 2, log (3/2), log (5/4), log (8/7)`. -/
 private def ld : ℕ → ℚ × ℚ × ℚ × ℚ
@@ -879,8 +893,9 @@ private theorem resid_spec : ∀ d : Fin 10, 1 ≤ d.val →
       resid d.val < 2 ^ 200 ∧ 2 ^ 195 ≤ resid d.val := by
   decide +kernel
 
-/-- A long block of trailing digits forces a contradiction for indices below `2^195`. -/
-private theorem caseA (k d : ℕ) (hd : d ≤ 9) (hk : 1 ≤ k) (hkM : k < 2 ^ 195)
+/-- For $1 \le k < 2^{195}$ and any decimal digit $d$, including zero,
+$2^{200}$ does not divide $9B_k + d$. -/
+public theorem caseA (k d : ℕ) (hd : d ≤ 9) (hk : 1 ≤ k) (hkM : k < 2 ^ 195)
     (h : (2 : ℤ) ^ 200 ∣ 9 * balancingNum k + d) : False := by
   have hg : Int.gcd ((2 : ℤ) ^ 200) 9 = 1 := by decide +kernel
   have key : ∀ r : ℕ, r < 2 ^ 200 → (2 : ℤ) ^ 200 ∣ 9 * balancingNum r + d → k = r := by
@@ -1097,7 +1112,10 @@ open Real
 private theorem q0_pos : 0 < q0 := by unfold q0; norm_num
 private theorem q1_pos : 0 < q1 := by unfold q1; norm_num
 
-private theorem reduce_R1 (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ) (hk : k ≤ M0)
+/-- Let $1 \le d \le 9$, $0 \le k \le 6 \cdot 10^{48}$, $m \ge 2$, and $c \ge 0$ be integers.
+If the relative error of $(9\sqrt{2}/8)(3+2\sqrt{2})^k$ with respect to $d \cdot 10^c$
+is at most $11/10^m$, then $m \le 52$. -/
+public theorem reduce_R1 (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ) (hk : k ≤ M0)
     (hm : 2 ≤ m)
     (hΓ : |9 * Real.sqrt 2 / 8 * alp ^ k / (d1 * 10 ^ c) - 1| ≤ 11 / 10 ^ m) : m ≤ 52 := by
   have hlin := lin_form_small k c d1 m h1 hm hΓ
@@ -1336,23 +1354,26 @@ private theorem index_lt_of_bound {k : ℕ} (hkM : k ≤ M0)
 
 end
 
-/-- The number of maximal runs of equal decimal digits of `n`, read from the last digit on, where
-`e` is the digit read just before (`10` for none) and at most `fuel` digits are read. -/
-private def runsAux : ℕ → ℕ → ℕ → ℕ
+/-- Read at most `fuel` decimal digits of `n` from right to left, stopping at zero quotient.
+Count changes from the preceding digit, starting with `e` (use `10` to count the first digit). -/
+@[expose] public def runsAux : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | fuel + 1, n, e =>
     if n = 0 then 0 else (if n % 10 = e then 0 else 1) + runsAux fuel (n / 10) (n % 10)
 
-/-- The number of maximal runs of equal decimal digits of `n`. -/
-private def runs (n : ℕ) : ℕ := runsAux n n 10
+/-- The number of maximal runs of equal decimal digits of a positive natural number,
+with value zero at zero. -/
+@[expose] public def runs (n : ℕ) : ℕ := runsAux n n 10
 
-/-- The number with `m` decimal digits, all equal to `d` (zero when `m = 0`). -/
-private def rep (d m : ℕ) : ℕ := (fun x => d + 10 * x)^[m] 0
+/-- The sum $d(1 + 10 + \cdots + 10^{m-1})$, taken as zero for $m = 0$.
+For a decimal digit $d$, this gives the value of a block of $m$ copies of $d$. -/
+@[expose] public def rep (d m : ℕ) : ℕ := (fun x => d + 10 * x)^[m] 0
 
 private theorem rep_succ (d m : ℕ) : rep d (m + 1) = d + 10 * rep d m :=
   Function.iterate_succ_apply' _ _ _
 
-private theorem mul_pow_sub_one (d m : ℕ) : d * (10 ^ m - 1) = 9 * rep d m := by
+/-- For all natural numbers $d,m$, multiplying `rep d m` by nine gives $d(10^m - 1)$. -/
+public theorem mul_pow_sub_one (d m : ℕ) : d * (10 ^ m - 1) = 9 * rep d m := by
   induction m with
   | zero => simp [rep]
   | succ m ih =>
@@ -1361,7 +1382,8 @@ private theorem mul_pow_sub_one (d m : ℕ) : d * (10 ^ m - 1) = 9 * rep d m := 
     rw [h2, rep_succ, mul_add, mul_left_comm, ih]
     ring
 
-private theorem le_rep {d : ℕ} (hd : 1 ≤ d) (m : ℕ) : m ≤ rep d m := by
+/-- If $d \ge 1$, then `rep d m` is at least $m$ for every natural number $m$. -/
+public theorem le_rep {d : ℕ} (hd : 1 ≤ d) (m : ℕ) : m ≤ rep d m := by
   have inc : StrictMono (rep d) := by
     apply strictMono_nat_of_lt_succ
     intro i
@@ -1369,7 +1391,8 @@ private theorem le_rep {d : ℕ} (hd : 1 ≤ d) (m : ℕ) : m ≤ rep d m := by
     omega
   exact inc.id_le m
 
-private theorem runsAux_zero (fuel e : ℕ) : runsAux fuel 0 e = 0 := by
+/-- At zero, `runsAux` returns zero for every fuel and preceding digit. -/
+public theorem runsAux_zero (fuel e : ℕ) : runsAux fuel 0 e = 0 := by
   cases fuel <;> simp [runsAux]
 
 /-- Reading a digit `d ≤ 9` in front of a nonzero number, or a nonzero digit, opens one new run
@@ -1396,9 +1419,10 @@ private theorem runsAux_rep_add (d x : ℕ) (hd : d ≤ 9) (h : d ≠ 0 ∨ x �
     rw [key, runsAux_succ d d _ fuel hd hX, ite_eq_left rfl, zero_add,
       runsAux_rep_add d x hd h m fuel (by omega), Nat.add_sub_add_right]
 
-/-- A block of `m ≥ 1` copies of the digit `d ≤ 9` opens one new run unless `d` is the digit
-read just before. -/
-private theorem runsAux_block (d e x : ℕ) (hd : d ≤ 9) (h : d ≠ 0 ∨ x ≠ 0) {m fuel : ℕ}
+/-- With fuel at least $m \ge 1$, reading a suffix of $m$ copies of a decimal digit $d$ from
+`rep d m + 10 ^ m * x` adds one run if $d \ne e$ and zero otherwise. The remaining count
+uses $x$ with preceding digit $d$ and fuel reduced by $m$. This requires $d$ or $x$ nonzero. -/
+public theorem runsAux_block (d e x : ℕ) (hd : d ≤ 9) (h : d ≠ 0 ∨ x ≠ 0) {m fuel : ℕ}
     (hm : 1 ≤ m) (hf : m ≤ fuel) :
     runsAux fuel (rep d m + 10 ^ m * x) e = (if d = e then 0 else 1) + runsAux (fuel - m) x d := by
   obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
@@ -2070,7 +2094,10 @@ private lemma suffix_bound {l k n r : ℕ} {a : ℤ} (hl : 2 ≤ l) (hk : k < 2 
   exact (pow_dvd_pow (2 : ℤ) (show 6442450944 * l ^ 2 * (8 * (n + 1)) ≤ r by linarith)).trans
     ((pow_dvd_pow_of_dvd (by norm_num : (2 : ℤ) ∣ 10) r).trans hd)
 
-private lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 2 * (x + y + z) + 1)
+/-- Let $k,x,y,z$ be natural numbers with $2^{160} \le k \le 2(x+y+z)+1$.
+For integers $a,b,c$ of absolute value at most nine, there is no integer $d$ such that
+$9B_k = d 10^{x+y+z} + a 10^{y+z} + b 10^z + c$. -/
+public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 2 * (x + y + z) + 1)
     (a b c : ℤ) (ha : a.natAbs ≤ 9) (hb : b.natAbs ≤ 9) (hc : c.natAbs ≤ 9)
     (he : ∃ d : ℤ, 9 * balancingNum k = d * (10 : ℤ) ^ (x + y + z)
         + a * 10 ^ (y + z) + b * 10 ^ z + c) :
