@@ -38,7 +38,7 @@ For the stationary solution $(Y_t)_{t \in \mathbb Z}$ with the same coefficients
 - [Least squares and the normal equations](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md): coefficient error and residual sum of squares
 - [Measurability of the inverse in a complete normed ring](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/measurable-ring-inverse.md): inverse extended by zero on singular matrices
 - [Regularity of operator inversion at an isomorphism](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/regularity-of-operator-inversion.md): inverse Gram limit
-- [Slutsky’s theorem for a random matrix times a random vector](../../../convergence-of-measures/slutsky-s-theorem-and-the-delta-method/slutsky-s-theorem-for-a-random-matrix-times-a-random-vector.md): normalized coefficient error
+- [Slutsky’s theorem for a random matrix times a random vector](../../../convergence-of-measures/slutsky-s-theorem-and-the-delta-method/mul-vec-of-tendsto-in-measure-const.md): normalized coefficient error
 - [Linear images of multivariate Gaussians](../../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md): Gaussian projections and limiting covariance
 - [Convergence in distribution through bounded continuous functions](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md): choice of minimizer on singular samples
 

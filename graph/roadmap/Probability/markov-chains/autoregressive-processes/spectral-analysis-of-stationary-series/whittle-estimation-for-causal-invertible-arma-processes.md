@@ -51,7 +51,7 @@ Write $\beta_0$ for the true parameter and $f$ for the corresponding spectral de
 - [Fermat's theorem in normed spaces](../../../../Analysis/calculus-in-normed-spaces/fermat-rule/is-local-extr-has-fderiv-at-eq-zero.md) for the score equation at an interior minimum.
 - [Hadamard's lemma in integral form](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/eq-add-segment-average-fderiv-apply-sub.md) for the Taylor expansion of the vector score.
 - [Cramér–Wold device](../../../convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md) for the joint score limit.
-- [Slutsky's theorem for a random matrix times a random vector](../../../convergence-of-measures/slutsky-s-theorem-and-the-delta-method/slutsky-s-theorem-for-a-random-matrix-times-a-random-vector.md) for the inverse Hessian and the score.
+- [Slutsky's theorem for a random matrix times a random vector](../../../convergence-of-measures/slutsky-s-theorem-and-the-delta-method/mul-vec-of-tendsto-in-measure-const.md) for the inverse Hessian and the score.
 
 ## Sources
 

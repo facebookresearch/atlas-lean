@@ -47,7 +47,7 @@ the [chi-square law of the Gaussian projection statistic](../../../../Probabilit
 - [Closed-form solution of the qpGraph normal equations](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/normal-eq-gls.md)
 - [Solutions of the normal equations maximize the score S1](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/score-s1-le-of-normal-eq.md)
 - [Regularity of operator inversion at an isomorphism](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/regularity-of-operator-inversion.md)
-- [Slutsky's theorem for a random matrix times a random vector](../../../../Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/slutsky-s-theorem-for-a-random-matrix-times-a-random-vector.md)
+- [Slutsky's theorem for a random matrix times a random vector](../../../../Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/mul-vec-of-tendsto-in-measure-const.md)
 - [Continuous mapping theorem on a Polish space](../../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md)
 - [One-edge example where the nonnegativity constraint is active](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/is-constrained-maximizer-one-neg.md)
 - [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
