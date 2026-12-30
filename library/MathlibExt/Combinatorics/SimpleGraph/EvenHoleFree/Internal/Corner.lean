@@ -386,100 +386,68 @@ private theorem no_common_of_adj (hG : G.EvenHoleFree) {x₁ x₂ x₃ a : V} {E
     (im : G.IndList (x₃ :: m ++ [a])) (lW : ∀ v ∈ l, v ∈ W) (mW : ∀ v ∈ m, v ∈ W)
     (l₁ : G.Apart l (E₁ ++ [t₁])) (m₁ : G.Apart m (E₁ ++ [t₁])) (l₃ : G.Apart l (x₃ :: E₃))
     (m₂ : G.Apart m (x₂ :: E₂)) (lm : G.Apart (x₂ :: l) (x₃ :: m)) : False := by
-  obtain ⟨x, E, hxE, zx₁, -⟩ := S.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  obtain ⟨x, E, hxE, zx₂, -⟩ := S.swap.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  obtain ⟨x, E, hxE, zx₃, -⟩ := S.rotate.rotate.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  have h12 := S.apart₁₂
-  have h13 := S.apart₁₃
-  have h23 := S.rotate.apart₁₂
+  obtain ⟨zx₁, zE₁⟩ := PathLink.singleton_iff.1 S.pyr.z₁
   have za : G.Apart [z] [a] := S.apart_z fun v hv ↦ List.mem_singleton.1 hv ▸ haW
-  have x₁P₂ : G.Apart [x₁] (x₂ :: E₂ ++ [t₂]) := h12.1.mono (by simp) (fun _ h ↦ h)
-  have x₁P₃ : G.Apart [x₁] (x₃ :: E₃ ++ [t₃]) := h13.1.mono (by simp) (fun _ h ↦ h)
-  have lt₃ := S.tip' hG (IndList.left (l₂ := [a]) il) lW l₁ l₃
-  have mt₂ := S.swap'.tip' hG (IndList.left (l₂ := [a]) im) mW m₁ m₂
-  have lP₃ : G.Apart (x₂ :: l) (x₃ :: E₃ ++ [t₃]) := by
-    rw [Apart.cons_left]
-    exact ⟨h23.1.mono (by simp) (fun _ h ↦ h), Apart.append_right.2 ⟨l₃, lt₃⟩⟩
-  have mP₂ : G.Apart (x₃ :: m) (x₂ :: E₂ ++ [t₂]) := by
-    rw [Apart.cons_left]
-    exact ⟨S.rotate.swap.apart₁₂.1.mono (by simp) (fun _ h ↦ h), Apart.append_right.2 ⟨m₂, mt₂⟩⟩
-  have zl : G.PathLink [z] (x₂ :: l ++ [a]) := PathLink.singleton_iff.2
-    ⟨zx₂, Apart.append_right.2 ⟨S.apart_z lW, za⟩⟩
-  have zm : G.PathLink [z] (x₃ :: m ++ [a]) := PathLink.singleton_iff.2
-    ⟨zx₃, Apart.append_right.2 ⟨S.apart_z mW, za⟩⟩
+  have arm {x t u : V} {E D L : List V} (T : G.IsPyramidIn W z (x₁ :: E₁) t₁ (x :: E) t D u)
+      (i : G.IndList (x :: L ++ [a])) (hW : ∀ v ∈ L, v ∈ W) (h₁ : G.Apart L (E₁ ++ [t₁]))
+      (hD : G.Apart L D) : G.PathLink [z] (x :: L ++ [a]) ∧ G.Apart (x :: L) (D ++ [u]) ∧
+        G.Apart (x :: L) [t₁] := by
+    refine ⟨PathLink.singleton_iff.2 ?_, Apart.cons_left.2 ?_, Apart.cons_left.2 ?_⟩
+    · exact ⟨(PathLink.singleton_iff.1 T.pyr.z₂).1, Apart.append_right.2 ⟨T.apart_z hW, za⟩⟩
+    · have hu := T.tip' hG (IndList.left (l₂ := [a]) i) hW h₁ hD
+      exact ⟨(Apart.cons_left.1 T.rotate.apart₁₂.1).1, Apart.append_right.2 ⟨hD, hu⟩⟩
+    · exact ⟨(Apart.cons_right.1 T.apart₁₂.2.2).1.symm, (Apart.append_right.1 h₁).2⟩
+  obtain ⟨zl, lP₃, lt₁⟩ := arm S il lW l₁ l₃
+  obtain ⟨zm, mP₂, mt₁⟩ := arm S.swap' im mW m₁ m₂
   have ev := hG.even_legs S.pyr.i₂ S.pyr.i₃ S.pyr.z₂ S.pyr.z₃ S.pyr.l₂₃
   have o₀ := hG.two_arms il im zl zm (by simp) lm
-  have a₂₃ : a ≠ t₂ ∧ a ≠ t₃ := by
-    constructor
-    · rintro rfl; exact (x₁P₂ x₁ (by simp) a (by simp)).2 hax.symm
-    · rintro rfl; exact (x₁P₃ x₁ (by simp) a (by simp)).2 hax.symm
-  have nD₂ : a ∉ x₂ :: E₂ := fun h ↦ (S.swap.apart₁₂.1 a h x₁ (by simp)).2 hax
-  have nD₃ : a ∉ x₃ :: E₃ := fun h ↦ (S.rotate.rotate.apart₁₂.1 a h x₁ (by simp)).2 hax
-  have nP₂ : a ∉ x₂ :: E₂ ++ [t₂] := fun h ↦ (List.mem_append.1 h).elim nD₂ fun h ↦
-    a₂₃.1 (List.mem_singleton.1 h)
-  have nP₃ : a ∉ x₃ :: E₃ ++ [t₃] := fun h ↦ (List.mem_append.1 h).elim nD₃ fun h ↦
-    a₂₃.2 (List.mem_singleton.1 h)
-  have ap : ∀ P : List V, a ∉ P → (¬ ∃ v ∈ P, G.Adj a v) → G.Apart [a] P := by
-    intro P h1 h2 c hc v hv
+  have outside {P : List V} (hx : G.Apart [x₁] P) : a ∉ P :=
+    fun h ↦ (hx x₁ (by simp) a h).2 hax.symm
+  have ap {P : List V} (hx : G.Apart [x₁] P) (hn : ¬ ∃ v ∈ P, G.Adj a v) : G.Apart [a] P := by
+    intro c hc v hv
     obtain rfl := List.mem_singleton.1 hc
-    exact ⟨by rintro rfl; exact h1 hv, fun h ↦ h2 ⟨v, hv, h⟩⟩
-  have iax : G.IndList ([x₁] ++ [a]) := ⟨hax.symm, by simp, trivial⟩
-  have zxa : G.PathLink [z] ([x₁] ++ [a]) := PathLink.singleton_iff.2 ⟨zx₁, za⟩
+    exact ⟨by rintro rfl; exact outside hx hv, fun h ↦ hn ⟨v, hv, h⟩⟩
+  have x₁P₂ := (Apart.cons_left.1 S.apart₁₂.1).1
+  have x₁P₃ := (Apart.cons_left.1 S.apart₁₃.1).1
   by_cases h₂ : ∃ v ∈ x₂ :: E₂ ++ [t₂], G.Adj a v <;>
     by_cases h₃ : ∃ v ∈ x₃ :: E₃ ++ [t₃], G.Adj a v
-  · -- `a` is adjacent to `t₂` and `t₃` only
-    have d₂ : ¬ ∃ v ∈ x₂ :: E₂, G.Adj a v := fun h ↦
-      hG.no_double_contact (z := z) (P₂ := x₃ :: E₃ ++ [t₃]) (T₃ := x₂ :: E₂) (t₃ := t₂) (R := [x₁])
-        (r := a) S.pyr.i₃ S.pyr.i₂ S.pyr.z₃ S.pyr.z₂ (by simpa using S.pyr.l₂₃.reverse) iax zxa
-        (by simp) x₁P₃ (Apart.append_right.1 x₁P₂).1 h₃ h nP₃ nD₂
-    have d₃ : ¬ ∃ v ∈ x₃ :: E₃, G.Adj a v := fun h ↦
-      hG.no_double_contact (z := z) (P₂ := x₂ :: E₂ ++ [t₂]) (T₃ := x₃ :: E₃) (t₃ := t₃) (R := [x₁])
-        (r := a) S.pyr.i₂ S.pyr.i₃ S.pyr.z₂ S.pyr.z₃ S.pyr.l₂₃ iax zxa
-        (by simp) x₁P₂ (Apart.append_right.1 x₁P₃).1 h₂ h nP₂ nD₃
-    have adj : ∀ (D : List V) (t : V), (∃ v ∈ D ++ [t], G.Adj a v) → (¬ ∃ v ∈ D, G.Adj a v) →
-        G.Adj a t := by
-      rintro D t ⟨v, hv, h⟩ h'
+  · -- On each of the other two legs, `a` is adjacent only to the triangle vertex.
+    have iax : G.IndList ([x₁] ++ [a]) := ⟨hax.symm, by simp, trivial⟩
+    have zxa : G.PathLink [z] ([x₁] ++ [a]) := PathLink.singleton_iff.2 ⟨zx₁, za⟩
+    have extend {D E : List V} {t u : V} (T : G.IsPyramidIn W z (x₁ :: E₁) t₁ D t E u)
+        (hd : ∃ v ∈ D ++ [t], G.Adj a v) (he : ∃ v ∈ E ++ [u], G.Adj a v) :
+        G.IndList ((E ++ [u]) ++ [a]) := by
+      have xD := (Apart.cons_left.1 T.apart₁₂.1).1
+      have xE := (Apart.append_right.1 (Apart.cons_left.1 T.apart₁₃.1).1).1
+      have aE := ap xE fun h ↦ hG.no_double_contact T.pyr.i₂ T.pyr.i₃ T.pyr.z₂ T.pyr.z₃
+        T.pyr.l₂₃ iax zxa (by simp) xD xE hd h (outside xD) (outside xE)
+      obtain ⟨v, hv, hav⟩ := he
       rcases List.mem_append.1 hv with hv | hv
-      exacts [absurd ⟨v, hv, h⟩ h', List.mem_singleton.1 hv ▸ h]
-    have at₂ := adj _ _ h₂ d₂
-    have at₃ := adj _ _ h₃ d₃
-    have ext : ∀ (D : List V) (t : V), G.IndList (D ++ [t]) → G.Adj a t → a ∉ D →
-        (¬ ∃ v ∈ D, G.Adj a v) → G.IndList ((D ++ [t]) ++ [a]) := by
-      intro D t i h1 h2 h3
-      exact PathLink.glue ⟨D, t, a, [], rfl, rfl, h1.symm, (ap D h2 h3).symm, by simp⟩ i trivial
-    have o1 :=
-      hG.two_arms il (ext _ _ S.pyr.i₃ at₃ nD₃ d₃) zl (S.pyr.z₃.append_right za) (by simp) lP₃
-    have o2 :=
-      hG.two_arms im (ext _ _ S.pyr.i₂ at₂ nD₂ d₂) zm (S.pyr.z₂.append_right za) (by simp) mP₂
+      · exact ((aE a (by simp) v hv).2 hav).elim
+      obtain rfl := List.mem_singleton.1 hv
+      exact PathLink.glue ⟨E, v, a, [], rfl, rfl, hav.symm, aE.symm, by simp⟩ T.pyr.i₃ trivial
+    have o1 := hG.two_arms il (extend S h₂ h₃) zl (S.pyr.z₃.append_right za) (by simp) lP₃
+    have o2 := hG.two_arms im (extend S.swap' h₃ h₂) zm (S.pyr.z₂.append_right za) (by simp) mP₂
     rw [Nat.odd_iff] at o₀ o1 o2
     rw [Nat.even_iff] at ev
     simp only [List.length_append, List.length_cons, List.length_nil] at o₀ o1 o2 ev
     omega
-  · exact S.no_edge_of_ends hG haW hat hax (ap _ nP₃ h₃) h₂
-  · exact S.swap'.no_edge_of_ends hG haW hat hax (ap _ nP₂ h₂) h₃
-  · have zt₁ : G.Apart [z] [t₁] := by
-      obtain ⟨x, E, h, -, zE, -⟩ := S.leg
-      exact (Apart.append_right.1 zE).2
-    have ext : ∀ (D : List V) (t : V), G.IndList (D ++ [t]) → G.Adj t₁ t → G.Apart [t₁] D →
-        G.Apart [a] (D ++ [t]) → G.IndList ((D ++ [t]) ++ [t₁] ++ [a]) := by
-      intro D t i h1 h2 h3
+  · exact S.no_edge_of_ends hG haW hat hax (ap x₁P₃ h₃) h₂
+  · exact S.swap'.no_edge_of_ends hG haW hat hax (ap x₁P₂ h₂) h₃
+  · have zt₁ := (Apart.append_right.1 zE₁).2
+    have extend {D E : List V} {t u : V} (T : G.IsPyramidIn W z (x₁ :: E₁) t₁ D t E u)
+        (h : G.Apart [a] (E ++ [u])) : G.IndList ((E ++ [u]) ++ [t₁] ++ [a]) := by
+      obtain ⟨-, htu, htE⟩ := T.apart₁₃
       rw [List.append_assoc]
       exact PathLink.glue
-        (PathLink.append_right ⟨D, t, t₁, [], rfl, rfl, h1.symm, h2.symm, by simp⟩ h3.symm) i
-        ⟨hat.symm, by simp, trivial⟩
-    have ext' : ∀ P : List V, G.PathLink [z] P → G.PathLink [z] (P ++ [t₁] ++ [a]) := fun P h ↦
+        (PathLink.append_right ⟨E, u, t₁, [], rfl, rfl, htu.symm, htE.symm, by simp⟩ h.symm)
+        T.pyr.i₃ ⟨hat.symm, by simp, trivial⟩
+    have ext {P : List V} (h : G.PathLink [z] P) : G.PathLink [z] (P ++ [t₁] ++ [a]) :=
       (h.append_right zt₁).append_right za
-    have o1 := hG.two_arms il (ext _ _ S.pyr.i₃ h13.2.1 h13.2.2 (ap _ nP₃ h₃)) zl (ext' _ S.pyr.z₃)
-      (by simp) (Apart.append_right.2 ⟨lP₃, by
-        rw [Apart.cons_left]
-        exact ⟨(h12.2.2.mono (fun _ h ↦ h) (by simp)).symm, (Apart.append_right.1 l₁).2⟩⟩)
-    have o2 := hG.two_arms im (ext _ _ S.pyr.i₂ h12.2.1 h12.2.2 (ap _ nP₂ h₂)) zm (ext' _ S.pyr.z₂)
-      (by simp) (Apart.append_right.2 ⟨mP₂, by
-        rw [Apart.cons_left]
-        exact ⟨(h13.2.2.mono (fun _ h ↦ h) (by simp)).symm, (Apart.append_right.1 m₁).2⟩⟩)
+    have o1 := hG.two_arms il (extend S (ap x₁P₃ h₃)) zl (ext S.pyr.z₃)
+      (by simp) (Apart.append_right.2 ⟨lP₃, lt₁⟩)
+    have o2 := hG.two_arms im (extend S.swap' (ap x₁P₂ h₂)) zm (ext S.pyr.z₂)
+      (by simp) (Apart.append_right.2 ⟨mP₂, mt₁⟩)
     rw [Nat.odd_iff] at o₀ o1 o2
     rw [Nat.even_iff] at ev
     simp only [List.length_append, List.length_cons, List.length_nil] at o₀ o1 o2 ev
@@ -495,18 +463,10 @@ theorem no_common (hG : G.EvenHoleFree) {x₁ x₂ x₃ a : V} {E₁ E₂ E₃ :
     (h31 : ¬ G.LegArrow W (x₃ :: E₃ ++ [t₃]) (x₁ :: E₁ ++ [t₁]) (x₂ :: E₂ ++ [t₂]))
     (hJ : ¬ G.LegsJoined W t₁ (x₂ :: E₂) (x₃ :: E₃)) (haW : a ∈ W) (hat : G.Adj a t₁)
     (s₂ : G.LegSide W t₁ x₂ E₂ a) (s₃ : G.LegSide W t₁ x₃ E₃ a) : False := by
-  obtain ⟨x, E, hxE, zx₁, zE₁, hE₁W, xE₁⟩ := S.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  obtain ⟨x, E, hxE, zx₂, -⟩ := S.swap.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  obtain ⟨x, E, hxE, zx₃, -⟩ := S.rotate.rotate.leg
-  obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  have h12 := S.apart₁₂
-  have h13 := S.apart₁₃
   have hJ' : ¬ G.LegsJoined W t₁ (x₃ :: E₃) (x₂ :: E₂) := by
     rintro ⟨U, h1, h2, h3, h4, h5⟩; exact hJ ⟨U, h1, h2, h3, h5, h4⟩
-  obtain ⟨F, l, c, w, f, n₂, u₂, il, hl, mF, hla⟩ := S.exists_side_path hG h21 hJ haW s₂
-  obtain ⟨F', m, c', w', f', n₃, u₃, im, hm, mF', hma⟩ := S.swap'.exists_side_path hG h31 hJ' haW s₃
+  obtain ⟨F, l, c, w, f, n₂, u₂, il, hl, mF, -⟩ := S.exists_side_path hG h21 hJ haW s₂
+  obtain ⟨F', m, c', w', f', n₃, u₃, im, hm, mF', -⟩ := S.swap'.exists_side_path hG h31 hJ' haW s₃
   have FF : ∀ v ∈ F, ∀ w ∈ F', v ≠ w ∧ ¬ G.Adj v w := by
     intro v hv y hy
     rcases mF with rfl | mF
@@ -519,116 +479,69 @@ theorem no_common (hG : G.EvenHoleFree) {x₁ x₂ x₃ a : V} {E₁ E₂ E₃ :
     by_cases h : v = y
     · subst h; exact c.union_of_mem c' hv hy
     · exact c.union c' hv hy (by by_contra h'; exact hc ⟨h, h'⟩)
-  have za := S.hzW a haW
-  have zA : G.Apart [z] [a] := apart_singleton.2 ⟨za.1.symm, za.2⟩
-  have x₁₂ : G.Apart [x₁] [x₂] := h12.1.mono (by simp) (by simp)
-  have x₁₃ : G.Apart [x₁] [x₃] := h13.1.mono (by simp) (by simp)
-  have x₂₃ : G.Apart [x₂] [x₃] := S.rotate.apart₁₂.1.mono (by simp) (by simp)
+  have avoid {U : Set V} {L D : List V} (hL : ∀ v ∈ L, v ∈ U) (h : ¬ G.MeetsList U D) :
+      G.Apart L D := fun v hv ↦ MeetsList.apart h v (hL v hv) v (by simp)
+  have avoidFirst {U : Set V} {L : List V} (hL : ∀ v ∈ L, v ∈ U) (h : ¬ G.MeetsList U E₁)
+      (ht : ∀ w ∈ U, w ≠ t₁ ∧ ¬ G.Adj t₁ w) : G.Apart L (E₁ ++ [t₁]) := by
+    refine Apart.append_right.2 ⟨avoid hL h, fun v hv y hy ↦ ?_⟩
+    obtain rfl := List.mem_singleton.1 hy
+    exact ⟨(ht v (hL v hv)).1, fun h ↦ (ht v (hL v hv)).2 h.symm⟩
   have lW : ∀ v ∈ l, v ∈ W := fun v hv ↦ w (hl v hv)
   have mW : ∀ v ∈ m, v ∈ W := fun v hv ↦ w' (hm v hv)
-  have lE : G.Apart l (E₁ ++ [t₁]) := by
-    rw [Apart.append_right]
-    refine ⟨fun v hv ↦ MeetsList.apart u₂ v (hl v hv) v (List.mem_singleton.2 rfl), fun v hv y hy ↦
-      ?_⟩
-    obtain rfl := List.mem_singleton.1 hy
-    exact ⟨(f v (hl v hv)).1, fun h ↦ (f v (hl v hv)).2 h.symm⟩
-  have mE : G.Apart m (E₁ ++ [t₁]) := by
-    rw [Apart.append_right]
-    refine ⟨fun v hv ↦ MeetsList.apart u₃ v (hm v hv) v (List.mem_singleton.2 rfl), fun v hv y hy ↦
-      ?_⟩
-    obtain rfl := List.mem_singleton.1 hy
-    exact ⟨(f' v (hm v hv)).1, fun h ↦ (f' v (hm v hv)).2 h.symm⟩
-  have l₃ : G.Apart l (x₃ :: E₃) :=
-    fun v hv ↦ MeetsList.apart n₂ v (hl v hv) v (List.mem_singleton.2 rfl)
-  have m₂ : G.Apart m (x₂ :: E₂) :=
-    fun v hv ↦ MeetsList.apart n₃ v (hm v hv) v (List.mem_singleton.2 rfl)
+  have lE := avoidFirst hl u₂ f
+  have mE := avoidFirst hm u₃ f'
+  have l₃ := avoid hl n₂
+  have m₂ := avoid hm n₃
   have lm : G.Apart l m := fun v hv w hw ↦ FF v (hl v hv) w (hm w hw)
-  have lx₃ : G.Apart l [x₃] := l₃.mono (fun _ h ↦ h) (by simp)
-  have mx₂ : G.Apart m [x₂] := m₂.mono (fun _ h ↦ h) (by simp)
-  have hlm : G.Apart (x₂ :: l) (x₃ :: m) := .cons_cons x₂₃ mx₂.symm lx₃ lm
+  have hlm : G.Apart (x₂ :: l) (x₃ :: m) := .cons_cons
+    (S.rotate.apart₁₂.1.mono (by simp) (by simp)) (Apart.cons_right.1 m₂).1.symm
+    (Apart.cons_right.1 l₃).1 lm
   by_cases ha₁ : G.Adj a x₁
   · exact S.no_common_of_adj hG haW hat ha₁ il im lW mW lE mE l₃ m₂ hlm
-  have nx : ∀ x, G.Adj z x → x ≠ a := by rintro x hx rfl; exact za.2 hx
-  -- the first neighbour of `a` on the rest of the first leg
-  have haE : a ∉ E₁ := by
-    rcases hla with ⟨h, -⟩ | ⟨h, -⟩
-    · rcases hma with ⟨h', -⟩ | ⟨h', -⟩
-      · exact absurd h' (hG.not_adj_two zx₂ zx₃ x₂₃ zA h)
-      · exact h'
-    · exact h
-  have haP : a ∉ E₁ ++ [t₁] := by
-    intro h
-    rcases List.mem_append.1 h with h | h
-    exacts [haE h, hat.ne (List.mem_singleton.1 h)]
-  obtain ⟨A, u, A₂, hA, hau, hA'⟩ := List.exists_first (l := E₁ ++ [t₁]) (p := fun v ↦ G.Adj a v)
-    ⟨t₁, List.mem_append_right _ (List.mem_singleton.2 rfl), hat⟩
-  have hA2 : E₁ ++ [t₁] = (A ++ [u]) ++ A₂ := by rw [hA]; simp
-  have mC : ∀ v ∈ A ++ [u], v ∈ E₁ ++ [t₁] :=
-    fun v hv ↦ by rw [hA2]; exact List.mem_append_left _ hv
-  have iC : G.IndList ((A ++ [u]) ++ [a]) := by
-    have i₁ : G.IndList (E₁ ++ [t₁]) := S.pyr.i₁.tail
-    rw [hA2] at i₁
-    refine PathLink.glue ⟨A, u, a, [], rfl, rfl, hau.symm, fun v hv y hy ↦ ?_,
-      by simp⟩ i₁.left trivial
-    obtain rfl := List.mem_singleton.1 hy
-    exact ⟨by rintro rfl; exact haP (mC v (List.mem_append_left _ hv)), fun h ↦ hA' v hv h.symm⟩
-  have xC : G.PathLink [x₁] ((A ++ [u]) ++ [a]) := by
-    have := xE₁
-    rw [hA2] at this
-    exact (this.left_part (by simp)).1.append_right
-      (apart_singleton.2 ⟨nx x₁ zx₁, fun h ↦ ha₁ h.symm⟩)
-  have zC : G.PathLink [z] (x₁ :: (A ++ [u]) ++ [a]) := PathLink.singleton_iff.2
-    ⟨zx₁, Apart.append_right.2 ⟨zE₁.mono (fun _ h ↦ h) mC, zA⟩⟩
-  have ixC : G.IndList (x₁ :: (A ++ [u]) ++ [a]) := xC.glue trivial iC
-  have zl : G.PathLink [z] (x₂ :: l ++ [a]) := PathLink.singleton_iff.2
-    ⟨zx₂, Apart.append_right.2 ⟨S.apart_z lW, zA⟩⟩
-  have zm : G.PathLink [z] (x₃ :: m ++ [a]) := PathLink.singleton_iff.2
-    ⟨zx₃, Apart.append_right.2 ⟨S.apart_z mW, zA⟩⟩
-  have lC : G.Apart l (A ++ [u]) := lE.mono (fun _ h ↦ h) mC
-  have mC' : G.Apart m (A ++ [u]) := mE.mono (fun _ h ↦ h) mC
-  have x₂C : G.Apart [x₂] (A ++ [u]) := by
-    refine Apart.mono (l₂ := E₁ ++ [t₁]) ?_ (fun _ h ↦ h) mC
-    exact S.swap.apart₁₂.1.mono (by simp) fun _ h ↦ List.mem_cons_of_mem _ h
-  have x₃C : G.Apart [x₃] (A ++ [u]) := by
-    refine Apart.mono (l₂ := E₁ ++ [t₁]) ?_ (fun _ h ↦ h) mC
-    exact S.rotate.rotate.apart₁₂.1.mono (by simp) fun _ h ↦ List.mem_cons_of_mem _ h
-  have x₁l : x₁ ∉ l ++ [a] := by
-    intro h
-    rcases List.mem_append.1 h with h | h
-    exacts [(S.hzW x₁ (lW _ h)).2 zx₁, nx x₁ zx₁ (List.mem_singleton.1 h)]
-  have x₁m : x₁ ∉ m ++ [a] := by
-    intro h
-    rcases List.mem_append.1 h with h | h
-    exacts [(S.hzW x₁ (mW _ h)).2 zx₁, nx x₁ zx₁ (List.mem_singleton.1 h)]
-  have hC0 : A ++ [u] ≠ [] := by simp
-  rcases (il.tail : G.IndList (l ++ [a])).apart_or x₁l ha₁ with hl₁ | ⟨X, N, rfl, hN, iN, xN⟩ <;>
-    rcases (im.tail : G.IndList (m ++ [a])).apart_or x₁m ha₁ with hm₁ | ⟨Y, M, rfl, hM, iM, xM⟩
-  · exact hG.no_three_arms il im ixC zl zm zC (by simp) (by simp) hlm
-      (.cons_cons x₁₂.symm x₂C hl₁.symm lC) (.cons_cons x₁₃.symm x₃C hm₁.symm mC')
-  · have xM' : G.IndList (x₁ :: M ++ [a]) := xM.glue trivial iM
-    have zM : G.PathLink [z] (x₁ :: M ++ [a]) := PathLink.singleton_iff.2 ⟨zx₁, Apart.append_right.2
-      ⟨S.apart_z fun v hv ↦ mW v (List.mem_append_right _ hv), zA⟩⟩
-    have o1 := hG.two_arms il ixC zl zC (by simp) (.cons_cons x₁₂.symm x₂C hl₁.symm lC)
-    have o2 := hG.two_arms il xM' zl zM (by simp)
-      (.cons_cons x₁₂.symm (Apart.append_left.1 mx₂).2.symm hl₁.symm (Apart.append_right.1 lm).2)
-    have o3 := hG.two_arms iM iC xM xC hC0 (Apart.append_left.1 mC').2
-    rw [Nat.odd_iff] at o1 o2 o3
-    simp only [List.length_append, List.length_cons, List.length_nil] at o1 o2 o3
-    omega
-  · have xN' : G.IndList (x₁ :: N ++ [a]) := xN.glue trivial iN
-    have zN : G.PathLink [z] (x₁ :: N ++ [a]) := PathLink.singleton_iff.2 ⟨zx₁, Apart.append_right.2
-      ⟨S.apart_z fun v hv ↦ lW v (List.mem_append_right _ hv), zA⟩⟩
-    have o1 := hG.two_arms im ixC zm zC (by simp) (.cons_cons x₁₃.symm x₃C hm₁.symm mC')
-    have o2 := hG.two_arms im xN' zm zN (by simp)
-      (.cons_cons x₁₃.symm (Apart.append_left.1 lx₃).2.symm hm₁.symm
-        (Apart.append_left.1 lm).2.symm)
-    have o3 := hG.two_arms iN iC xN xC hC0 (Apart.append_left.1 lC).2
-    rw [Nat.odd_iff] at o1 o2 o3
-    simp only [List.length_append, List.length_cons, List.length_nil] at o1 o2 o3
-    omega
-  · exact hG.no_three_arms iN iM iC xN xM xC hM hC0
-      (Apart.append_left.1 (Apart.append_right.1 lm).2).2
-      (Apart.append_left.1 lC).2 (Apart.append_left.1 mC').2
+  -- Join `x₁` to `a` through the connected remainder of the first leg.
+  obtain ⟨zx₁, zE₁⟩ := PathLink.singleton_iff.1 S.pyr.z₁
+  have xa : x₁ ≠ a := by rintro rfl; exact (S.hzW _ haW).2 zx₁
+  have i₁ : G.IndList (x₁ :: (E₁ ++ [t₁])) := S.pyr.i₁
+  have att : G.Attached {v | v ∈ E₁ ++ [t₁]} x₁ := by
+    obtain ⟨v, L, hv⟩ := List.exists_cons_of_ne_nil (l := E₁ ++ [t₁]) (by simp)
+    rw [hv] at i₁ ⊢
+    exact ⟨v, List.mem_cons_self, i₁.1⟩
+  obtain ⟨C, ixC, hC, sub⟩ := exists_indList i₁.tail.connOn xa (fun h ↦ ha₁ h.symm) att
+    ⟨t₁, by simp, hat⟩
+  have xC := PathLink.of_append (A := [x₁]) (B := C ++ [a]) ixC (by simp) (by simp)
+  have zC : G.Apart [z] C := zE₁.mono (fun _ h ↦ h) sub
+  obtain ⟨x₂₁, x₂E⟩ := Apart.cons_right.1 (Apart.cons_left.1 S.swap.apart₁₂.1).1
+  obtain ⟨x₃₁, x₃E⟩ := Apart.cons_right.1 (Apart.cons_left.1 S.rotate.rotate.apart₁₂.1).1
+  have lC : G.Apart (x₂ :: l) C := (Apart.cons_left.2 ⟨x₂E, lE⟩).mono (fun _ h ↦ h) sub
+  have mC : G.Apart (x₃ :: m) C := (Apart.cons_left.2 ⟨x₃E, mE⟩).mono (fun _ h ↦ h) sub
+  have za : G.Apart [z] [a] := S.apart_z fun v hv ↦ List.mem_singleton.1 hv ▸ haW
+  have link {x : V} {L : List V} (zx : G.Adj z x) (zL : G.Apart [z] L) :
+      G.PathLink [z] (x :: L ++ [a]) := PathLink.singleton_iff.2 ⟨zx, Apart.append_right.2 ⟨zL, za⟩⟩
+  have zl := link (PathLink.singleton_iff.1 S.pyr.z₂).1 (S.apart_z lW)
+  have zm := link (PathLink.singleton_iff.1 S.pyr.z₃).1 (S.apart_z mW)
+  -- A side avoiding `x₁` can be reached from `x₁` via `z`; otherwise use its last contact.
+  have side {x : V} {L : List V} (i : G.IndList (x :: L ++ [a])) (zL : G.Apart [z] L)
+      (hx : G.Apart [x] [x₁]) : G.Apart (x :: L) [x₁] ∨ ∃ X N, L = X ++ N ∧ N ≠ [] ∧
+        G.IndList (N ++ [a]) ∧ G.PathLink [x₁] (N ++ [a]) := by
+    have hn : x₁ ∉ L ++ [a] := fun h ↦ (Apart.append_right.2 ⟨zL, za⟩ z (by simp) x₁ h).2 zx₁
+    exact (i.tail.apart_or hn ha₁).imp_left fun h ↦ Apart.cons_left.2 ⟨hx, h.symm⟩
+  have via {B : List V} (h : G.Apart B [x₁]) : G.PathLink [x₁] (z :: B ++ [a]) :=
+    PathLink.singleton_iff.2 ⟨zx₁.symm, Apart.append_right.2
+      ⟨h.symm, apart_singleton.2 ⟨xa, fun h ↦ ha₁ h.symm⟩⟩⟩
+  have suffix {x : V} {P Q D : List V} (h : G.Apart (x :: (P ++ Q)) D) : G.Apart Q D :=
+    (Apart.append_left.1 (Apart.cons_left.1 h).2).2
+  rcases side il (S.apart_z lW) x₂₁ with hl₁ | ⟨X, N, rfl, -, iN, xN⟩ <;>
+    rcases side im (S.apart_z mW) x₃₁ with hm₁ | ⟨Y, M, rfl, hM, iM, xM⟩
+  · exact hG.no_three_arms il im ixC zl zm (link zx₁ zC) (by simp) (by simp) hlm
+      (Apart.cons_right.2 ⟨hl₁, lC⟩) (Apart.cons_right.2 ⟨hm₁, mC⟩)
+  · exact hG.no_three_arms iM (zl.glue trivial il) ixC.tail xM (via hl₁) xC (by simp) hC
+      (Apart.cons_right.2 ⟨(Apart.append_right.1 (S.apart_z mW)).2.symm, suffix hlm.symm⟩)
+      (suffix mC) (Apart.cons_left.2 ⟨zC, lC⟩)
+  · exact hG.no_three_arms iN (zm.glue trivial im) ixC.tail xN (via hm₁) xC (by simp) hC
+      (Apart.cons_right.2 ⟨(Apart.append_right.1 (S.apart_z lW)).2.symm, suffix hlm⟩)
+      (suffix lC) (Apart.cons_left.2 ⟨zC, mC⟩)
+  · exact hG.no_three_arms iN iM ixC.tail xN xM xC hM hC
+      (Apart.append_left.1 (Apart.append_right.1 lm).2).2 (suffix lC) (suffix mC)
 
 /- The leg `x :: E` is joined to `a` or `b` avoiding the closed neighbourhood of `t`, or `x` is
 adjacent to `a` or `b`. -/
