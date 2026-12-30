@@ -11,11 +11,12 @@ For a finite simple graph $\Lambda$, its *right-angled Artin group* $A(\Lambda)$
 
 ## Proof depends on
 
-None.
+- [Some finite subtree of the complement's universal cover gives an embedding of a right-angled Artin group](finite-subtree-of-the-universal-cover-gives-an-embedding.md)
+- [Embeddings in right-angled Artin groups of anti-trees combine over joins](anti-tree-embeddings-combine-over-joins.md)
 
 ## Expansion
 
-A good expansion adds a page for the case in which $\Lambda^c$ is connected, where $T$ is a finite subtree of the universal covering tree of $\Lambda^c$ (Theorem 12, §4, p. 8), and a page for the reduction of the general case to it by joining the trees of the components of $\Lambda^c$ with paths of length two (§4, p. 6).
+A good expansion adds a page showing that every finite connected graph has a universal cover, the tree that the source takes for each connected complement (§4, p. 6).
 
 ## Remarks
 

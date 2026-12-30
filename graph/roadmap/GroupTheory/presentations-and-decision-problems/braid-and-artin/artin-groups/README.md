@@ -34,6 +34,8 @@
 ## Right-angled Artin groups of anti-trees
 
 - [Every right-angled Artin group embeds in the right-angled Artin group of an anti-tree](every-raag-embeds-in-an-anti-tree-raag.md)
+- [Some finite subtree of the complement's universal cover gives an embedding of a right-angled Artin group](finite-subtree-of-the-universal-cover-gives-an-embedding.md)
+- [Embeddings in right-angled Artin groups of anti-trees combine over joins](anti-tree-embeddings-combine-over-joins.md)
 
 ## Artin group of type D4
 
