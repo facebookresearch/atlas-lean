@@ -14,10 +14,11 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 
 /-!
-# A bounded diagonal total is an injective cochain model
+# A bounded-below total with termwise projectives dualizes to a K-injective complex
 
-For a down-indexed bicomplex in the opposite category, the original total
-has projective terms. Its unop therefore has injective terms. A lower bound
+For a down-indexed bicomplex in the opposite category with projective entries
+and an existing total, each total term is projective.
+Its unop therefore has injective terms. A lower bound
 on the first index and vanishing of the negative second index give a lower
 bound on the total, so the native theorem makes its unop K-injective.
 -/

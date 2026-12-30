@@ -124,7 +124,11 @@ universe u
 
 /-- The object property defining the full subcategory of `Rep F G` of representations admissible
 for `B` in dimension form with continuous matrix coefficients. Admissibility here includes finite
-dimension and uses the invariants of the whole group. -/
+dimension and uses the invariants of the whole group.
+
+Source: the dimension form of `Representation.IsAdmissible` for the whole group; for the regular
+period-ring setting see Fontaine and Ouyang, *Theory of p-adic Galois Representations*, §3.1,
+Theorem 3.14 (not read; unverified). The additional coefficient condition is imposed here. -/
 def continuousAdmissible {F G B : Type*} [Field F] [Group G] [CommRing B] [Algebra F B]
     [TopologicalSpace G] [TopologicalSpace F] (act : G →* (B →ₐ[F] B)) :
     ObjectProperty (Rep.{u} F G) := fun X =>

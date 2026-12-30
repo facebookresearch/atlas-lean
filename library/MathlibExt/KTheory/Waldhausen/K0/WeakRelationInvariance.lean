@@ -31,7 +31,9 @@ namespace WaldhausenKTheory
 variable {C : Type u} [Category.{v} C] [HasZeroObject C]
 
 /-- The directed object relation witnessed by an actual weak equivalence. Its
-`Relation.EqvGen` is the relation of finite weak-equivalence zigzags. -/
+`Relation.EqvGen` is the relation of finite weak-equivalence zigzags.
+
+Source: introduced here from the weak-equivalence class of a Waldhausen category without gluing. -/
 def WeakArrowEndpoints (S : WaldhausenCategoryWithoutGluing C) (X Y : C) : Prop :=
   ∃ f : X ⟶ Y, S.weakEquivalences f
 
@@ -78,7 +80,10 @@ private lemma weakZigzagSub_mem (S : WaldhausenCategoryWithoutGluing C)
 
 /-- Enlarging weak equivalences without changing cofibrations leaves the actual
 native `K0Rel` subgroup unchanged when all enlarged weak arrows have endpoints
-connected by zigzags of original weak arrows. -/
+connected by zigzags of original weak arrows.
+
+Source: derived here from `WaldhausenKTheory.K0Rel` by adding endpoint differences along the
+zigzag. -/
 theorem K0Rel_eq_of_weakEquivalence_zigzags
     (W V : WaldhausenCategoryWithoutGluing C)
     (hcof : W.cofibrations = V.cofibrations)

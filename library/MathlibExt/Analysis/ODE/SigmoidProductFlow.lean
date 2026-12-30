@@ -41,17 +41,17 @@ For a real vector `θ = (θ_1, …, θ_m)` let `σ(x) = 1/(1 + e^{-x})` be the l
 probability `p_i = σ(θ_i)` given by its own parameter. The expected all-or-nothing reward, `1` when
 every requirement holds, is `J₁`; the expected sum of one reward per requirement is `J₂`. Both
 rewards approach their upper bounds together, exactly when every `p_i` tends to `1`. With exact
-gradients in continuous time (no sampling, no noise) and every requirement started at `p₀`, the
-all-or-nothing reward follows the first equation, for equal parameters, and the reward per
-requirement the second, which is the first with `m = 1`. So for `0 < p₀ ≤ 1/2` and `m ≥ 1` the time
-to raise each `p_i` from `p₀` to `1/2` is between `(1/p₀^m - 2^m)/m` and four times this number
-with the all-or-nothing reward, and between `1/p₀ - 2` and four times this number with one reward
-per requirement, whatever `m`. For fixed `m`, as `p₀ → 0`, the first time is of the order of
-`p₀^{-m}/m` and the second of the order of `1/p₀`; with `p₀ = 1/10` and `m = 4` they are at least
-`2496` and at most `32`. With `m = 1` the two rewards are the same. Equal parameters at every time
-follow from equal initial parameters by the uniqueness of solutions (not formalized). Requirements
-that conflict or depend on each other, and partial rewards that can be earned without solving the
-task, are not studied.
+gradients in continuous time (no sampling, no noise) and every requirement started at `p₀`: under
+gradient ascent on `J₁` with equal parameters, each `p_i` follows the first equation; under gradient
+ascent on `J₂`, each `p_i` follows the second, which is the first with `m = 1`. So for
+`0 < p₀ ≤ 1/2` and `m ≥ 1` the time to raise each `p_i` from `p₀` to `1/2` is between
+`(1/p₀^m - 2^m)/m` and four times this number with the all-or-nothing reward, and between `1/p₀ - 2`
+and four times this number with one reward per requirement, whatever `m`. For fixed `m`, as
+`p₀ → 0`, the first time is of the order of `p₀^{-m}/m` and the second of the order of `1/p₀`; with
+`p₀ = 1/10` and `m = 4` they are at least `2496` and at most `32`. With `m = 1` the two rewards are
+the same. Equal parameters at every time follow from equal initial parameters by the uniqueness of
+solutions (not formalized). Requirements that conflict or depend on each other, and partial rewards
+that can be earned without solving the task, are not studied.
 
 The function `1/(m p^m)` decreases at the rate `(1 - p)²`, which lies between `1/4` and `1`
 while `0 < p ≤ 1/2`; the solution stays at least `min(p₀, 1/2)`, so it is positive and
