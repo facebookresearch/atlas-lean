@@ -617,287 +617,259 @@ private theorem mem_leafPositions_node {a b : ℝ} {l r : BranchLengthTree Lf} {
     · exact Or.inl ⟨p, hp, rfl⟩
     · exact Or.inr ⟨q, hq, rfl⟩
 
--- The max-diameter greedy, by induction on the tree: its cut set is feasible, its value is the
--- largest distance from the root to a leaf connected to it, no feasible cut set has fewer
--- clusters, and every feasible cut set with as many clusters, some leaf of which is connected to
--- the root, reaches at least as far.
-private theorem greedyMax_spec (α : ℝ) (hα : 0 ≤ α) (T : BranchLengthTree Lf) :
-    IsMaxDiameterFeasible T α (greedyCut α max T).1 ∧
-    (∀ p ∈ leafPositions T, RootConnected (greedyCut α max T).1 p →
-      pathLength T [] p ≤ (greedyCut α max T).2) ∧
-    (∃ p ∈ leafPositions T, RootConnected (greedyCut α max T).1 p ∧
-      pathLength T [] p = (greedyCut α max T).2) ∧
-    (∀ C, IsMaxDiameterFeasible T α C →
-      (clusters T (greedyCut α max T).1).card ≤ (clusters T C).card) ∧
-    (∀ C, IsMaxDiameterFeasible T α C →
-      (clusters T C).card = (clusters T (greedyCut α max T).1).card →
-      (∃ p ∈ leafPositions T, RootConnected C p) →
-      ∃ p ∈ leafPositions T, RootConnected C p ∧ (greedyCut α max T).2 ≤ pathLength T [] p) := by
+-- The value `B` of the greedy at the root, for an arbitrary cut set `C`. It is `0` at a leaf. At a
+-- node it combines the values of the two sides, each increased by the length of its edge, when both
+-- have a leaf connected to the root; when at most one side has such a leaf, it is the increased
+-- value of the left side if that side has one, and of the right side otherwise.
+private noncomputable def reachValue (combine : ℝ → ℝ → ℝ) :
+    BranchLengthTree Lf → Finset (List Bool) → ℝ
+  | .leaf _, _ => 0
+  | .node a l b r, C =>
+    if ∃ p ∈ leafPositions l, RootConnected C (false :: p) then
+      if ∃ q ∈ leafPositions r, RootConnected C (true :: q) then
+        combine (reachValue combine l (below false C) + a) (reachValue combine r (below true C) + b)
+      else reachValue combine l (below false C) + a
+    else reachValue combine r (below true C) + b
+
+private theorem rootConnected_insert_nil {C : Finset (List Bool)} {p : List Bool} :
+    RootConnected (insert [] C) p ↔ RootConnected C p :=
+  ⟨fun h s hs => h s (Finset.mem_insert_of_mem hs),
+    fun h s hs hne => h s (Finset.mem_of_mem_insert_of_ne hs hne) hne⟩
+
+private theorem reachValue_insert_nil (combine : ℝ → ℝ → ℝ) (T : BranchLengthTree Lf)
+    (C : Finset (List Bool)) :
+    reachValue combine T (insert [] C) = reachValue combine T C := by
+  have h (b : Bool) : below b (insert [] C) = below b C := by ext s; simp
+  cases T <;> simp only [reachValue, rootConnected_insert_nil, h]
+
+private theorem exists_below {L C : Finset (List Bool)} {b : Bool}
+    (h : ∃ p ∈ L, RootConnected C (b :: p)) : ∃ p ∈ L, RootConnected (below b C) p :=
+  h.imp fun _ hp => ⟨hp.1, (rootConnected_cons.1 hp.2).2⟩
+
+-- The greedy, by induction on the tree, for a monotone `combine`, a heterogeneity bound `F` and a
+-- condition `ok` on trees that passes from a node to its two sides. Every cut set of a leaf meets
+-- `F`, and the position of the root in a cut set plays no role for `F`. At a node with `ok`, a cut
+-- set meets `F` exactly when both sides do and, if both sides have a leaf connected to the root,
+-- their values, each increased by the length of its edge, add up to at most `α`; and combining a
+-- number with such an increased value of the other side gives at least that number.
+-- Then, for every tree with `ok`, the greedy cut set meets `F` and leaves a leaf connected to the
+-- root, its `reachValue` is the value that the greedy returns, no cut set that meets `F` has fewer
+-- clusters, and every cut set that meets `F`, has as many clusters and leaves a leaf connected to
+-- the root has at least that value.
+private theorem greedy_spec {α : ℝ} {combine : ℝ → ℝ → ℝ} {ok : BranchLengthTree Lf → Prop}
+    {F : BranchLengthTree Lf → Finset (List Bool) → Prop}
+    (hmono : ∀ {x y x' y'}, x ≤ x' → y ≤ y' → combine x y ≤ combine x' y')
+    (hleaf : ∀ x C, F (.leaf x) C) (hnil : ∀ T C, F T (insert [] C) ↔ F T C)
+    (hnode : ∀ {a b l r}, ok (.node a l b r) → ok l ∧ ok r ∧ ∀ C,
+      (F (.node a l b r) C ↔ F l (below false C) ∧ F r (below true C) ∧
+        ((∃ p ∈ leafPositions l, RootConnected C (false :: p)) →
+          (∃ q ∈ leafPositions r, RootConnected C (true :: q)) →
+          reachValue combine l (below false C) + a + (reachValue combine r (below true C) + b) ≤
+            α)) ∧
+      (∀ x, x ≤ combine x (reachValue combine r (below true C) + b)) ∧
+      ∀ y, y ≤ combine (reachValue combine l (below false C) + a) y)
+    (T : BranchLengthTree Lf) (hT : ok T) :
+    F T (greedyCut α combine T).1 ∧
+    (∃ p ∈ leafPositions T, RootConnected (greedyCut α combine T).1 p) ∧
+    reachValue combine T (greedyCut α combine T).1 = (greedyCut α combine T).2 ∧
+    ∀ C, F T C → (clusters T (greedyCut α combine T).1).card ≤ (clusters T C).card ∧
+      ((clusters T C).card = (clusters T (greedyCut α combine T).1).card →
+        (∃ p ∈ leafPositions T, RootConnected C p) →
+        (greedyCut α combine T).2 ≤ reachValue combine T C) := by
   induction T with
   | leaf x =>
-    have hL : leafPositions (.leaf x : BranchLengthTree Lf) = {[]} := rfl
-    have hG : greedyCut α max (.leaf x : BranchLengthTree Lf) = (∅, 0) := rfl
-    have hd : pathLength (.leaf x : BranchLengthTree Lf) [] [] = 0 := pathLength_self _ _
-    have hcard : ∀ C, (clusters (.leaf x : BranchLengthTree Lf) C).card = 1 := by
-      intro C; simp [clusters, hL]
-    rw [hG, hL]
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [isMaxDiameterFeasible_iff, hL]
-      intro p hp q hq _
-      rw [Finset.mem_singleton] at hp hq
-      subst hp hq
-      rw [hd]
-      exact hα
-    · intro p hp _
-      rw [Finset.mem_singleton] at hp
-      subst hp
-      rw [hd]
-    · exact ⟨[], Finset.mem_singleton_self _, fun s hs => absurd hs (Finset.notMem_empty s), hd⟩
-    · intro C _
-      rw [hcard, hcard]
-    · rintro C - - ⟨p, hp, hcp⟩
-      rw [Finset.mem_singleton] at hp
-      subst hp
-      exact ⟨[], Finset.mem_singleton_self _, hcp, by rw [hd]⟩
+    refine ⟨hleaf x _, ⟨[], Finset.mem_singleton_self _, fun s hs => absurd hs
+      (Finset.notMem_empty s)⟩, rfl, fun C _ => ⟨?_, fun _ _ => le_rfl⟩⟩
+    simp [clusters, leafPositions]
   | node a l b r ihl ihr =>
-    obtain ⟨hFl, hBl, ⟨pl, hpl, hcpl, hdpl⟩, hNl, hLl⟩ := ihl
-    obtain ⟨hFr, hBr, ⟨pr, hpr, hcpr, hdpr⟩, hNr, hLr⟩ := ihr
-    set Gl := (greedyCut α max l).1 with hGl
-    set βl := (greedyCut α max l).2 with hβl
-    set Gr := (greedyCut α max r).1 with hGr
-    set βr := (greedyCut α max r).2 with hβr
-    set C0 := Gl.map ⟨List.cons false, List.cons_injective⟩ ∪
-      Gr.map ⟨List.cons true, List.cons_injective⟩ with hC0
-    have hnl : [] ∉ Gl := nil_not_mem_greedyCut α max l
-    have hnr : [] ∉ Gr := nil_not_mem_greedyCut α max r
-    have hbl : below false C0 = Gl := (below_union_map Gl Gr).1
-    have hbr : below true C0 = Gr := (below_union_map Gl Gr).2
-    have hf0 : [false] ∉ C0 := by simp [hC0, hnl]
-    have ht0 : [true] ∉ C0 := by simp [hC0, hnr]
-    have hgreedy : greedyCut α max (.node a l b r) =
-        if βl + a + (βr + b) ≤ α then (C0, max (βl + a) (βr + b))
-        else if βl + a ≤ βr + b then (insert [true] C0, βl + a)
-        else (insert [false] C0, βr + b) := rfl
-    -- Facts about an arbitrary cut set.
-    have hcardC := fun C => card_clusters_node a b l r C
-    have hdl : ∀ p, pathLength (.node a l b r) [] (false :: p) = a + pathLength l [] p := by
-      intro p
-      rw [pathLength_nil_cons]; simp
-    have hdr : ∀ q, pathLength (.node a l b r) [] (true :: q) = b + pathLength r [] q := fun q => by
-      rw [pathLength_nil_cons]; simp
-    rw [hgreedy]
+    obtain ⟨hl, hr, hF⟩ := hnode hT
+    obtain ⟨hFl, ⟨pl, hpl, hcpl⟩, hVl, hOl⟩ := ihl hl
+    obtain ⟨hFr, ⟨pr, hpr, hcpr⟩, hVr, hOr⟩ := ihr hr
+    dsimp only [greedyCut]
+    have hnl := nil_not_mem_greedyCut α combine l
+    have hnr := nil_not_mem_greedyCut α combine r
+    generalize (greedyCut α combine l).1 = Gl at *
+    generalize (greedyCut α combine l).2 = βl at *
+    generalize (greedyCut α combine r).1 = Gr at *
+    generalize (greedyCut α combine r).2 = βr at *
+    obtain ⟨hbl, hbr⟩ := below_union_map Gl Gr
+    have hf0 : [false] ∉ Gl.map ⟨List.cons false, List.cons_injective⟩ ∪
+      Gr.map ⟨List.cons true, List.cons_injective⟩ := by simp [hnl]
+    have ht0 : [true] ∉ Gl.map ⟨List.cons false, List.cons_injective⟩ ∪
+      Gr.map ⟨List.cons true, List.cons_injective⟩ := by simp [hnr]
+    generalize Gl.map ⟨List.cons false, List.cons_injective⟩ ∪
+      Gr.map ⟨List.cons true, List.cons_injective⟩ = C0 at *
+    -- A cut set that agrees on both sides with the greedy cut sets of the sides, up to the position
+    -- of the root of a side, as the three cut sets that the greedy may return do.
+    have hG (G : Finset (List Bool)) (h1 : below false G = Gl ∨ below false G = insert [] Gl)
+        (h2 : below true G = Gr ∨ below true G = insert [] Gr) :
+        ((βl + a + (βr + b) ≤ α ∨ [false] ∈ G ∨ [true] ∈ G) → F (.node a l b r) G) ∧
+        (clusters (.node a l b r) G).card + (if [false] ∉ G ∧ [true] ∉ G then 1 else 0) =
+          (clusters l Gl).card + (clusters r Gr).card ∧
+        reachValue combine (.node a l b r) G = (if [false] ∉ G then
+          if [true] ∉ G then combine (βl + a) (βr + b) else βl + a else βr + b) ∧
+        ([false] ∉ G ∨ [true] ∉ G → ∃ p ∈ leafPositions (.node a l b r), RootConnected G p) := by
+      have hc := card_clusters_node a b l r G
+      obtain ⟨l1, l2, l3, l4⟩ : F l (below false G) ∧ clusters l (below false G) = clusters l Gl ∧
+          reachValue combine l (below false G) = βl ∧ RootConnected (below false G) pl := by
+        rcases h1 with h | h <;> simp only [h, hnil, clusters_insert_nil, reachValue_insert_nil,
+          rootConnected_insert_nil, hFl, hVl, hcpl, and_self]
+      obtain ⟨r1, r2, r3, r4⟩ : F r (below true G) ∧ clusters r (below true G) = clusters r Gr ∧
+          reachValue combine r (below true G) = βr ∧ RootConnected (below true G) pr := by
+        rcases h2 with h | h <;> simp only [h, hnil, clusters_insert_nil, reachValue_insert_nil,
+          rootConnected_insert_nil, hFr, hVr, hcpr, and_self]
+      have e1 : (∃ p ∈ leafPositions l, RootConnected G (false :: p)) ↔ [false] ∉ G :=
+        ⟨fun ⟨_, _, h⟩ => (rootConnected_cons.1 h).1,
+          fun h => ⟨pl, hpl, rootConnected_cons.2 ⟨h, l4⟩⟩⟩
+      have e2 : (∃ q ∈ leafPositions r, RootConnected G (true :: q)) ↔ [true] ∉ G :=
+        ⟨fun ⟨_, _, h⟩ => (rootConnected_cons.1 h).1,
+          fun h => ⟨pr, hpr, rootConnected_cons.2 ⟨h, r4⟩⟩⟩
+      simp only [(hF G).1, reachValue, e1, e2, l2, l3, r2, r3] at hc ⊢
+      refine ⟨fun h => ⟨l1, r1, fun n1 n2 => h.resolve_right (not_or.2 ⟨n1, n2⟩)⟩, hc, trivial, ?_⟩
+      rintro (h | h)
+      · obtain ⟨p, hp, hcp⟩ := e1.2 h
+        exact ⟨_, mem_leafPositions_node.2 (Or.inl ⟨p, hp, rfl⟩), hcp⟩
+      · obtain ⟨q, hq, hcq⟩ := e2.2 h
+        exact ⟨_, mem_leafPositions_node.2 (Or.inr ⟨q, hq, rfl⟩), hcq⟩
+    -- The bounds for an arbitrary cut set that meets `F`: first those used when the greedy merges
+    -- the two sides, then those used when it cuts an edge at the root.
+    have hopt (C : Finset (List Bool)) (hC : F (.node a l b r) C) :
+        ((clusters l Gl).card + (clusters r Gr).card ≤ (clusters (.node a l b r) C).card + 1 ∧
+          ((clusters (.node a l b r) C).card + 1 = (clusters l Gl).card + (clusters r Gr).card →
+            combine (βl + a) (βr + b) ≤ reachValue combine (.node a l b r) C)) ∧
+        (α < βl + a + (βr + b) →
+          (clusters l Gl).card + (clusters r Gr).card ≤ (clusters (.node a l b r) C).card ∧
+          ((clusters (.node a l b r) C).card = (clusters l Gl).card + (clusters r Gr).card →
+            (∃ p ∈ leafPositions (.node a l b r), RootConnected C p) →
+            min (βl + a) (βr + b) ≤ reachValue combine (.node a l b r) C)) := by
+      obtain ⟨hCl, hCr, hClr⟩ := (hF C).1.1 hC
+      obtain ⟨hNl, hLl⟩ := hOl _ hCl
+      obtain ⟨hNr, hLr⟩ := hOr _ hCr
+      have hc := card_clusters_node a b l r C
+      rw [reachValue]
+      by_cases h1 : ∃ p ∈ leafPositions l, RootConnected C (false :: p) <;>
+        by_cases h2 : ∃ q ∈ leafPositions r, RootConnected C (true :: q) <;>
+        simp only [h1, h2, and_true, and_false, ite_true, ite_false] at hc ⊢
+      · refine ⟨⟨by omega, fun e => hmono (by linarith [hLl (by omega) (exists_below h1)])
+          (by linarith [hLr (by omega) (exists_below h2)])⟩, fun hα => ?_⟩
+        have hne : (clusters l (below false C)).card ≠ (clusters l Gl).card ∨
+            (clusters r (below true C)).card ≠ (clusters r Gr).card := by
+          by_contra! h
+          linarith [hLl h.1 (exists_below h1), hLr h.2 (exists_below h2), hClr h1 h2]
+        refine ⟨by omega, fun e _ => ?_⟩
+        by_cases e1 : (clusters l (below false C)).card = (clusters l Gl).card
+        · exact (min_le_left _ _).trans
+            (le_trans (by linarith [hLl e1 (exists_below h1)]) ((hF C).2.1 _))
+        · exact (min_le_right _ _).trans
+            (le_trans (by linarith [hLr (by omega) (exists_below h2)]) ((hF C).2.2 _))
+      · exact ⟨⟨by omega, fun e => by omega⟩, fun _ => ⟨by omega, fun e _ =>
+          (min_le_left _ _).trans (by linarith [hLl (by omega) (exists_below h1)])⟩⟩
+      · exact ⟨⟨by omega, fun e => by omega⟩, fun _ => ⟨by omega, fun e _ =>
+          (min_le_right _ _).trans (by linarith [hLr (by omega) (exists_below h2)])⟩⟩
+      · refine ⟨⟨by omega, fun e => by omega⟩, fun _ => ⟨by omega, fun e ⟨x, hx, hcx⟩ => ?_⟩⟩
+        rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
+        · exact absurd ⟨p, hp, hcx⟩ h1
+        · exact absurd ⟨q, hq, hcx⟩ h2
     split_ifs with h1 h2 <;> dsimp only
-    · -- The two sides merge.
-      have hcl0 : ∀ p, RootConnected C0 (false :: p) ↔ RootConnected Gl p := fun p => by
-        rw [rootConnected_cons, hbl]; simp [hf0]
-      have hcr0 : ∀ q, RootConnected C0 (true :: q) ↔ RootConnected Gr q := fun q => by
-        rw [rootConnected_cons, hbr]; simp [ht0]
-      have hN0 : (clusters (.node a l b r) C0).card + 1 =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have hM0 : (∃ p ∈ leafPositions l, RootConnected C0 (false :: p)) ∧
-            (∃ q ∈ leafPositions r, RootConnected C0 (true :: q)) :=
-          ⟨⟨pl, hpl, (hcl0 pl).2 hcpl⟩, ⟨pr, hpr, (hcr0 pr).2 hcpr⟩⟩
-        have := hcardC C0
-        rw [hbl, hbr] at this
-        simpa only [hM0, and_self, ↓reduceIte] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isMaxDiameterFeasible_node, hbl, hbr]
-        refine ⟨hFl, hFr, fun p hp q hq hcp hcq => ?_⟩
-        have h1' := hBl p hp ((hcl0 p).1 hcp)
-        have h2' := hBr q hq ((hcr0 q).1 hcq)
-        linarith
-      · intro x hx hcx
-        rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-        · rw [hdl]
-          have := hBl p hp ((hcl0 p).1 hcx)
-          exact le_max_of_le_left (by linarith)
-        · rw [hdr]
-          have := hBr q hq ((hcr0 q).1 hcx)
-          exact le_max_of_le_right (by linarith)
-      · rcases le_total (βr + b) (βl + a) with hle | hle
-        · refine ⟨false :: pl, mem_leafPositions_node.2 (Or.inl ⟨pl, hpl, rfl⟩), (hcl0 pl).2 hcpl,
-            ?_⟩
-          rw [hdl, hdpl, max_eq_left hle]
-          ring
-        · refine ⟨true :: pr, mem_leafPositions_node.2 (Or.inr ⟨pr, hpr, rfl⟩), (hcr0 pr).2 hcpr,
-            ?_⟩
-          rw [hdr, hdpr, max_eq_right hle]
-          ring
-      · intro C hC
-        obtain ⟨hCl, hCr, -⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have := hcardC C
-        split_ifs at this <;> omega
-      · intro C hC hNC hconn
-        obtain ⟨hCl, hCr, -⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          rw [rootConnected_cons] at hcp hcq
-          obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcp.2⟩
-          obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcq.2⟩
-          rcases le_total (βr + b) (βl + a) with hle | hle
-          · refine ⟨false :: p', mem_leafPositions_node.2 (Or.inl ⟨p', hp', rfl⟩),
-              rootConnected_cons.2 ⟨hcp.1, hcp'⟩, ?_⟩
-            rw [hdl, max_eq_left hle]
-            linarith
-          · refine ⟨true :: q', mem_leafPositions_node.2 (Or.inr ⟨q', hq', rfl⟩),
-              rootConnected_cons.2 ⟨hcq.1, hcq'⟩, ?_⟩
-            rw [hdr, max_eq_right hle]
-            linarith
-        · omega
-    · -- Cut the right edge.
-      have hGb1 : below false (insert [true] C0) = Gl := by rw [below_insert]; simp [hbl]
-      have hGb2 : below true (insert [true] C0) = insert [] Gr := by rw [below_insert]; simp [hbr]
-      have hcl1 : ∀ p, RootConnected (insert [true] C0) (false :: p) ↔ RootConnected Gl p :=
-        fun p => by rw [rootConnected_cons, hGb1]; simp [hf0]
-      have hcr1 : ∀ q, ¬ RootConnected (insert [true] C0) (true :: q) := fun q h => by
-        rw [rootConnected_cons] at h; exact h.1 (Finset.mem_insert_self _ _)
-      have hN1 : (clusters (.node a l b r) (insert [true] C0)).card =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have := hcardC (insert [true] C0)
-        rw [hGb1, hGb2, clusters_insert_nil] at this
-        have hM : ¬ ((∃ p ∈ leafPositions l, RootConnected (insert [true] C0) (false :: p)) ∧
-            (∃ q ∈ leafPositions r, RootConnected (insert [true] C0) (true :: q))) :=
-          fun ⟨_, ⟨q, _, hq⟩⟩ => hcr1 q hq
-        simpa only [hM, ↓reduceIte, add_zero] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isMaxDiameterFeasible_node, hGb1, hGb2, isMaxDiameterFeasible_insert_nil]
-        exact ⟨hFl, hFr, fun p _ q _ _ hcq => absurd hcq (hcr1 q)⟩
-      · intro x hx hcx
-        rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-        · rw [hdl]
-          have := hBl p hp ((hcl1 p).1 hcx)
-          linarith
-        · exact absurd hcx (hcr1 q)
-      · exact ⟨false :: pl, mem_leafPositions_node.2 (Or.inl ⟨pl, hpl, rfl⟩), (hcl1 pl).2 hcpl,
-          by rw [hdl, hdpl]; ring⟩
-      · intro C hC
-        obtain ⟨hCl, hCr, hClr⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1]
-        split_ifs at hcC with hM
-        · by_contra hlt
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [rootConnected_cons] at hcp hcq
-          obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcp.2⟩
-          obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcq.2⟩
-          have := hClr p' hp' q' hq' (rootConnected_cons.2 ⟨hcp.1, hcp'⟩)
-            (rootConnected_cons.2 ⟨hcq.1, hcq'⟩)
-          exact h1 (by linarith)
-        · omega
-      · intro C hC hNC hconn
-        obtain ⟨hCl, hCr, hClr⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1] at hNC
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [rootConnected_cons] at hcp hcq
-          by_cases hEl : (clusters l (below false C)).card = (clusters l Gl).card
-          · obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcp.2⟩
-            exact ⟨false :: p', mem_leafPositions_node.2 (Or.inl ⟨p', hp', rfl⟩),
-              rootConnected_cons.2 ⟨hcp.1, hcp'⟩, by rw [hdl]; linarith⟩
-          · have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-            obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcq.2⟩
-            exact ⟨true :: q', mem_leafPositions_node.2 (Or.inr ⟨q', hq', rfl⟩),
-              rootConnected_cons.2 ⟨hcq.1, hcq'⟩, by rw [hdr]; linarith⟩
-        · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨x, hx, hcx⟩ := hconn
-          rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-          · rw [rootConnected_cons] at hcx
-            obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcx.2⟩
-            exact ⟨false :: p', mem_leafPositions_node.2 (Or.inl ⟨p', hp', rfl⟩),
-              rootConnected_cons.2 ⟨hcx.1, hcp'⟩, by rw [hdl]; linarith⟩
-          · rw [rootConnected_cons] at hcx
-            obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcx.2⟩
-            exact ⟨true :: q', mem_leafPositions_node.2 (Or.inr ⟨q', hq', rfl⟩),
-              rootConnected_cons.2 ⟨hcx.1, hcq'⟩, by rw [hdr]; linarith⟩
-    · -- Cut the left edge.
-      have hGb1 : below false (insert [false] C0) = insert [] Gl := by
-        rw [below_insert]; simp [hbl]
-      have hGb2 : below true (insert [false] C0) = Gr := by rw [below_insert]; simp [hbr]
-      have hcl1 : ∀ p, ¬ RootConnected (insert [false] C0) (false :: p) := fun p h => by
-        rw [rootConnected_cons] at h; exact h.1 (Finset.mem_insert_self _ _)
-      have hcr1 : ∀ q, RootConnected (insert [false] C0) (true :: q) ↔ RootConnected Gr q :=
-        fun q => by rw [rootConnected_cons, hGb2]; simp [ht0]
-      have hN1 : (clusters (.node a l b r) (insert [false] C0)).card =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have := hcardC (insert [false] C0)
-        rw [hGb1, hGb2, clusters_insert_nil] at this
-        have hM : ¬ ((∃ p ∈ leafPositions l, RootConnected (insert [false] C0) (false :: p)) ∧
-            (∃ q ∈ leafPositions r, RootConnected (insert [false] C0) (true :: q))) :=
-          fun ⟨⟨p, _, hp⟩, _⟩ => hcl1 p hp
-        simpa only [hM, ↓reduceIte, add_zero] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isMaxDiameterFeasible_node, hGb1, hGb2, isMaxDiameterFeasible_insert_nil]
-        exact ⟨hFl, hFr, fun p _ q _ hcp _ => absurd hcp (hcl1 p)⟩
-      · intro x hx hcx
-        rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-        · exact absurd hcx (hcl1 p)
-        · rw [hdr]
-          have := hBr q hq ((hcr1 q).1 hcx)
-          linarith
-      · exact ⟨true :: pr, mem_leafPositions_node.2 (Or.inr ⟨pr, hpr, rfl⟩), (hcr1 pr).2 hcpr,
-          by rw [hdr, hdpr]; ring⟩
-      · intro C hC
-        obtain ⟨hCl, hCr, hClr⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1]
-        split_ifs at hcC with hM
-        · by_contra hlt
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [rootConnected_cons] at hcp hcq
-          obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcp.2⟩
-          obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcq.2⟩
-          have := hClr p' hp' q' hq' (rootConnected_cons.2 ⟨hcp.1, hcp'⟩)
-            (rootConnected_cons.2 ⟨hcq.1, hcq'⟩)
-          exact h1 (by linarith)
-        · omega
-      · intro C hC hNC hconn
-        obtain ⟨hCl, hCr, hClr⟩ := (isMaxDiameterFeasible_node a b l r α C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1] at hNC
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [rootConnected_cons] at hcp hcq
-          by_cases hEr : (clusters r (below true C)).card = (clusters r Gr).card
-          · obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcq.2⟩
-            exact ⟨true :: q', mem_leafPositions_node.2 (Or.inr ⟨q', hq', rfl⟩),
-              rootConnected_cons.2 ⟨hcq.1, hcq'⟩, by rw [hdr]; linarith⟩
-          · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-            obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcp.2⟩
-            exact ⟨false :: p', mem_leafPositions_node.2 (Or.inl ⟨p', hp', rfl⟩),
-              rootConnected_cons.2 ⟨hcp.1, hcp'⟩, by rw [hdl]; push Not at h2; linarith⟩
-        · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨x, hx, hcx⟩ := hconn
-          rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-          · rw [rootConnected_cons] at hcx
-            obtain ⟨p', hp', hcp', hdp'⟩ := hLl _ hCl hEl ⟨p, hp, hcx.2⟩
-            exact ⟨false :: p', mem_leafPositions_node.2 (Or.inl ⟨p', hp', rfl⟩),
-              rootConnected_cons.2 ⟨hcx.1, hcp'⟩, by rw [hdl]; push Not at h2; linarith⟩
-          · rw [rootConnected_cons] at hcx
-            obtain ⟨q', hq', hcq', hdq'⟩ := hLr _ hCr hEr ⟨q, hq, hcx.2⟩
-            exact ⟨true :: q', mem_leafPositions_node.2 (Or.inr ⟨q', hq', rfl⟩),
-              rootConnected_cons.2 ⟨hcx.1, hcq'⟩, by rw [hdr]; linarith⟩
+    · obtain ⟨g1, g2, g3, g4⟩ := hG C0 (Or.inl hbl) (Or.inl hbr)
+      simp only [hf0, ht0, not_false_eq_true, and_self, ite_true] at g2 g3 g4
+      refine ⟨g1 (Or.inl h1), g4 (Or.inl trivial), g3, fun C hC => ?_⟩
+      have := (hopt C hC).1
+      exact ⟨by omega, fun e _ => this.2 (by omega)⟩
+    · obtain ⟨g1, g2, g3, g4⟩ := hG (insert [true] C0) (by simp [below_insert, hbl])
+        (by simp [below_insert, hbr])
+      simp only [Finset.mem_insert, List.cons.injEq, Bool.false_eq_true, and_true, hf0, or_self,
+        true_or, or_true, forall_const, not_false_eq_true, not_true_eq_false, and_false,
+        ↓reduceIte, add_zero, or_false] at g1 g2 g3 g4
+      refine ⟨g1, g4, g3, fun C hC => ?_⟩
+      have := (hopt C hC).2 (not_le.1 h1)
+      rw [min_eq_left h2] at this
+      exact ⟨by omega, fun e => this.2 (by omega)⟩
+    · obtain ⟨g1, g2, g3, g4⟩ := hG (insert [false] C0) (by simp [below_insert, hbl])
+        (by simp [below_insert, hbr])
+      simp only [Finset.mem_insert, true_or, List.cons.injEq, Bool.true_eq_false, and_true, ht0,
+        or_self, or_false, or_true, forall_const, not_true_eq_false, not_false_eq_true,
+        ↓reduceIte, add_zero] at g1 g2 g3 g4
+      refine ⟨g1, g4, g3, fun C hC => ?_⟩
+      have := (hopt C hC).2 (not_le.1 h1)
+      rw [min_eq_right (not_le.1 h2).le] at this
+      exact ⟨by omega, fun e => this.2 (by omega)⟩
+
+-- For the max-diameter problem, if some leaf is connected to the root, the value is the largest
+-- distance from the root to a leaf connected to it.
+private theorem reachValue_max (T : BranchLengthTree Lf) (C : Finset (List Bool))
+    (h : ∃ p ∈ leafPositions T, RootConnected C p) :
+    (∀ p ∈ leafPositions T, RootConnected C p → pathLength T [] p ≤ reachValue max T C) ∧
+      ∃ p ∈ leafPositions T, RootConnected C p ∧ pathLength T [] p = reachValue max T C := by
+  induction T generalizing C with
+  | leaf x =>
+    obtain ⟨p, hp, hc⟩ := h
+    obtain rfl := Finset.mem_singleton.1 hp
+    exact ⟨fun p hp _ => by rw [Finset.mem_singleton.1 hp, pathLength_self]; rfl,
+      [], hp, hc, pathLength_self _ _⟩
+  | node a l b r ihl ihr =>
+    have hL (h : ∃ p ∈ leafPositions l, RootConnected C (false :: p)) :
+        (∀ p ∈ leafPositions l, RootConnected C (false :: p) →
+          pathLength (.node a l b r) [] (false :: p) ≤ reachValue max l (below false C) + a) ∧
+        ∃ p ∈ leafPositions l, RootConnected C (false :: p) ∧
+          pathLength (.node a l b r) [] (false :: p) = reachValue max l (below false C) + a := by
+      obtain ⟨_, _, hc⟩ := id h
+      simpa [pathLength_nil_cons, rootConnected_cons, (rootConnected_cons.1 hc).1, add_comm a]
+        using ihl _ (exists_below h)
+    have hR (h : ∃ q ∈ leafPositions r, RootConnected C (true :: q)) :
+        (∀ q ∈ leafPositions r, RootConnected C (true :: q) →
+          pathLength (.node a l b r) [] (true :: q) ≤ reachValue max r (below true C) + b) ∧
+        ∃ q ∈ leafPositions r, RootConnected C (true :: q) ∧
+          pathLength (.node a l b r) [] (true :: q) = reachValue max r (below true C) + b := by
+      obtain ⟨_, _, hc⟩ := id h
+      simpa [pathLength_nil_cons, rootConnected_cons, (rootConnected_cons.1 hc).1, add_comm b]
+        using ihr _ (exists_below h)
+    have hcases {x : List Bool} (hx : x ∈ leafPositions (.node a l b r)) (hcx : RootConnected C x) :
+        (∃ p, x = false :: p ∧ p ∈ leafPositions l ∧ RootConnected C (false :: p)) ∨
+          ∃ q, x = true :: q ∧ q ∈ leafPositions r ∧ RootConnected C (true :: q) := by
+      rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
+      exacts [Or.inl ⟨p, rfl, hp, hcx⟩, Or.inr ⟨q, rfl, hq, hcx⟩]
+    rw [reachValue]
+    split_ifs with h1 h2
+    · obtain ⟨bl, p, hp, hcp, ep⟩ := hL h1
+      obtain ⟨br, q, hq, hcq, eq⟩ := hR h2
+      refine ⟨fun x hx hcx => ?_, ?_⟩
+      · rcases hcases hx hcx with ⟨p, rfl, hp⟩ | ⟨q, rfl, hq⟩
+        exacts [le_max_of_le_left (bl p hp.1 hp.2), le_max_of_le_right (br q hq.1 hq.2)]
+      · rcases max_choice (reachValue max l (below false C) + a)
+          (reachValue max r (below true C) + b) with e | e <;> rw [e]
+        exacts [⟨_, mem_leafPositions_node.2 (Or.inl ⟨p, hp, rfl⟩), hcp, ep⟩,
+          ⟨_, mem_leafPositions_node.2 (Or.inr ⟨q, hq, rfl⟩), hcq, eq⟩]
+    · obtain ⟨bl, p, hp, hcp, ep⟩ := hL h1
+      refine ⟨fun x hx hcx => ?_, _, mem_leafPositions_node.2 (Or.inl ⟨p, hp, rfl⟩), hcp, ep⟩
+      rcases hcases hx hcx with ⟨p, rfl, hp⟩ | ⟨q, rfl, hq⟩
+      exacts [bl p hp.1 hp.2, absurd ⟨q, hq⟩ h2]
+    · obtain ⟨x, hx, hcx⟩ := h
+      obtain ⟨br, q, hq, hcq, eq⟩ := hR ((hcases hx hcx).elim (fun ⟨p, _, hp⟩ => absurd ⟨p, hp⟩ h1)
+        fun ⟨q, _, hq⟩ => ⟨q, hq⟩)
+      refine ⟨fun x hx hcx => ?_, _, mem_leafPositions_node.2 (Or.inr ⟨q, hq, rfl⟩), hcq, eq⟩
+      rcases hcases hx hcx with ⟨p, rfl, hp⟩ | ⟨q, rfl, hq⟩
+      exacts [absurd ⟨p, hp⟩ h1, br q hq.1 hq.2]
+
+private theorem isMaxDiameterFeasible_node_iff (a b : ℝ) (l r : BranchLengthTree Lf) (α : ℝ)
+    (C : Finset (List Bool)) :
+    IsMaxDiameterFeasible (.node a l b r) α C ↔
+      IsMaxDiameterFeasible l α (below false C) ∧ IsMaxDiameterFeasible r α (below true C) ∧
+        ((∃ p ∈ leafPositions l, RootConnected C (false :: p)) →
+          (∃ q ∈ leafPositions r, RootConnected C (true :: q)) →
+          reachValue max l (below false C) + a + (reachValue max r (below true C) + b) ≤ α) := by
+  rw [isMaxDiameterFeasible_node]
+  refine and_congr_right' (and_congr_right' ⟨fun h h1 h2 => ?_, fun h p hp q hq hcp hcq => ?_⟩)
+  · obtain ⟨-, p, hp, hcp, ep⟩ := reachValue_max l _ (exists_below h1)
+    obtain ⟨-, q, hq, hcq, eq⟩ := reachValue_max r _ (exists_below h2)
+    obtain ⟨_, _, h1⟩ := h1
+    obtain ⟨_, _, h2⟩ := h2
+    linarith [h p hp q hq (rootConnected_cons.2 ⟨(rootConnected_cons.1 h1).1, hcp⟩)
+      (rootConnected_cons.2 ⟨(rootConnected_cons.1 h2).1, hcq⟩)]
+  · have h1 : ∃ p ∈ leafPositions l, RootConnected C (false :: p) := ⟨p, hp, hcp⟩
+    have h2 : ∃ q ∈ leafPositions r, RootConnected C (true :: q) := ⟨q, hq, hcq⟩
+    linarith [h h1 h2, (reachValue_max l _ (exists_below h1)).1 p hp (rootConnected_cons.1 hcp).2,
+      (reachValue_max r _ (exists_below h2)).1 q hq (rootConnected_cons.1 hcq).2]
 
 /-! ### Sum-length -/
 
@@ -1232,10 +1204,6 @@ private theorem isSumLengthFeasible_node (a b : ℝ) (l r : BranchLengthTree Lf)
             exact absurd ⟨hcq, ⟨z, hz, hcz⟩, ⟨q, hq, hcq⟩⟩ hM
           · exact ⟨z, rfl⟩
 
-private theorem reach_nonneg {T : BranchLengthTree Lf} (hw : ∀ s, 0 ≤ edgeWeight T s)
-    (C : Finset (List Bool)) : 0 ≤ reach T C :=
-  Finset.sum_nonneg fun s _ => hw s
-
 private theorem edgeWeight_nonneg_node {a b : ℝ} {l r : BranchLengthTree Lf}
     (hw : ∀ s, 0 ≤ edgeWeight (.node a l b r) s) :
     0 ≤ a ∧ 0 ≤ b ∧ (∀ s, 0 ≤ edgeWeight l s) ∧ (∀ s, 0 ≤ edgeWeight r s) := by
@@ -1253,258 +1221,35 @@ private theorem isSumLengthFeasible_insert_nil (T : BranchLengthTree Lf) (α : �
     IsSumLengthFeasible T α (insert [] C) ↔ IsSumLengthFeasible T α C := by
   rw [IsSumLengthFeasible, IsSumLengthFeasible, clusters_insert_nil]
 
--- The sum-length greedy, by induction on the tree, as for `greedyMax_spec`.
-private theorem greedySum_spec (α : ℝ) (hα : 0 ≤ α) (T : BranchLengthTree Lf)
-    (hw : ∀ s, 0 ≤ edgeWeight T s) :
-    IsSumLengthFeasible T α (greedyCut α (· + ·) T).1 ∧
-    (∃ p ∈ leafPositions T, RootConnected (greedyCut α (· + ·) T).1 p) ∧
-    reach T (greedyCut α (· + ·) T).1 = (greedyCut α (· + ·) T).2 ∧
-    (∀ C, IsSumLengthFeasible T α C →
-      (clusters T (greedyCut α (· + ·) T).1).card ≤ (clusters T C).card) ∧
-    (∀ C, IsSumLengthFeasible T α C →
-      (clusters T C).card = (clusters T (greedyCut α (· + ·) T).1).card →
-      (∃ p ∈ leafPositions T, RootConnected C p) → (greedyCut α (· + ·) T).2 ≤ reach T C) := by
-  induction T with
+-- For the sum-length problem, if some leaf is connected to the root, the value is the total length
+-- of the edges on the paths from the root to the leaves connected to it.
+private theorem reachValue_add (T : BranchLengthTree Lf) (C : Finset (List Bool))
+    (h : ∃ p ∈ leafPositions T, RootConnected C p) : reachValue (· + ·) T C = reach T C := by
+  induction T generalizing C with
   | leaf x =>
-    have hL : leafPositions (.leaf x : BranchLengthTree Lf) = {[]} := rfl
-    have hG : greedyCut α (· + ·) (.leaf x : BranchLengthTree Lf) = (∅, 0) := rfl
-    have hreach : ∀ C, reach (.leaf x : BranchLengthTree Lf) C = 0 := by
-      intro C
-      rw [reach, hL]
-      refine Finset.sum_eq_zero fun s hs => ?_
-      simp [pathEdges] at hs
-    have hcard : ∀ C, (clusters (.leaf x : BranchLengthTree Lf) C).card = 1 := by
-      intro C; simp [clusters, hL]
-    rw [hG]
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [isSumLengthFeasible_iff, hL]
-      intro p hp
-      rw [Finset.mem_singleton] at hp
-      subst hp
-      have : spanEdges ((({[]} : Finset (List Bool))).filter (SameCluster ∅ [])) = ∅ := by
-        refine Finset.eq_empty_of_forall_notMem fun s hs => ?_
-        simp only [spanEdges, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_singleton] at hs
-        obtain ⟨p, ⟨rfl, -⟩, q, ⟨rfl, -⟩, hs⟩ := hs
-        simp [pathEdges] at hs
-      rw [spanLength, this, Finset.sum_empty]
-      exact hα
-    · exact ⟨[], by rw [hL]; exact Finset.mem_singleton_self _,
-        fun s hs => absurd hs (Finset.notMem_empty s)⟩
-    · exact hreach _
-    · intro C _
-      rw [hcard, hcard]
-    · intro C _ _ _
-      rw [hreach]
+    refine (Finset.sum_eq_zero fun s hs => ?_).symm
+    simp [leafPositions, pathEdges] at hs
   | node a l b r ihl ihr =>
-    obtain ⟨ha, hb, hwl, hwr⟩ := edgeWeight_nonneg_node hw
-    obtain ⟨hFl, ⟨pl, hpl, hcpl⟩, hRl, hNl, hLl⟩ := ihl hwl
-    obtain ⟨hFr, ⟨pr, hpr, hcpr⟩, hRr, hNr, hLr⟩ := ihr hwr
-    set Gl := (greedyCut α (· + ·) l).1 with hGl
-    set βl := (greedyCut α (· + ·) l).2 with hβl
-    set Gr := (greedyCut α (· + ·) r).1 with hGr
-    set βr := (greedyCut α (· + ·) r).2 with hβr
-    set C0 := Gl.map ⟨List.cons false, List.cons_injective⟩ ∪
-      Gr.map ⟨List.cons true, List.cons_injective⟩ with hC0
-    have hnl : [] ∉ Gl := nil_not_mem_greedyCut α (· + ·) l
-    have hnr : [] ∉ Gr := nil_not_mem_greedyCut α (· + ·) r
-    have hbl : below false C0 = Gl := (below_union_map Gl Gr).1
-    have hbr : below true C0 = Gr := (below_union_map Gl Gr).2
-    have hf0 : [false] ∉ C0 := by simp [hC0, hnl]
-    have ht0 : [true] ∉ C0 := by simp [hC0, hnr]
-    have hgreedy : greedyCut α (· + ·) (.node a l b r) =
-        if βl + a + (βr + b) ≤ α then (C0, (βl + a) + (βr + b))
-        else if βl + a ≤ βr + b then (insert [true] C0, βl + a)
-        else (insert [false] C0, βr + b) := rfl
-    have hcardC := fun C => card_clusters_node a b l r C
-    have hRnl := reach_nonneg hwl
-    have hRnr := reach_nonneg hwr
-    rw [hgreedy]
-    split_ifs with h1 h2 <;> dsimp only
-    · -- The two sides merge.
-      have hcl0 : ∀ p, RootConnected C0 (false :: p) ↔ RootConnected Gl p := fun p => by
-        rw [rootConnected_cons, hbl]; simp [hf0]
-      have hcr0 : ∀ q, RootConnected C0 (true :: q) ↔ RootConnected Gr q := fun q => by
-        rw [rootConnected_cons, hbr]; simp [ht0]
-      have hM0 : (∃ p ∈ leafPositions l, RootConnected C0 (false :: p)) ∧
-          (∃ q ∈ leafPositions r, RootConnected C0 (true :: q)) :=
-        ⟨⟨pl, hpl, (hcl0 pl).2 hcpl⟩, ⟨pr, hpr, (hcr0 pr).2 hcpr⟩⟩
-      have hN0 : (clusters (.node a l b r) C0).card + 1 =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have := hcardC C0
-        rw [hbl, hbr] at this
-        simpa only [hM0, and_self, ↓reduceIte] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isSumLengthFeasible_node a b l r α hw, hbl, hbr]
-        refine ⟨hFl, hFr, fun _ _ => ?_⟩
-        rw [hRl, hRr]
-        linarith
-      · exact ⟨false :: pl, mem_leafPositions_node.2 (Or.inl ⟨pl, hpl, rfl⟩), (hcl0 pl).2 hcpl⟩
-      · rw [reach_node, ite_eq_left hM0.1, ite_eq_left hM0.2, hbl, hbr, hRl, hRr]
-        ring
-      · intro C hC
-        obtain ⟨hCl, hCr, -⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have := hcardC C
-        split_ifs at this <;> omega
-      · intro C hC hNC _
-        obtain ⟨hCl, hCr, -⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          have h1' := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcp).2⟩
-          have h2' := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcq).2⟩
-          rw [reach_node, ite_eq_left ⟨p, hp, hcp⟩, ite_eq_left ⟨q, hq, hcq⟩]
-          linarith
-        · omega
-    · -- Cut the right edge.
-      have hGb1 : below false (insert [true] C0) = Gl := by rw [below_insert]; simp [hbl]
-      have hGb2 : below true (insert [true] C0) = insert [] Gr := by rw [below_insert]; simp [hbr]
-      have hcl1 : ∀ p, RootConnected (insert [true] C0) (false :: p) ↔ RootConnected Gl p :=
-        fun p => by rw [rootConnected_cons, hGb1]; simp [hf0]
-      have hcr1 : ∀ q, ¬ RootConnected (insert [true] C0) (true :: q) := fun q h => by
-        rw [rootConnected_cons] at h; exact h.1 (Finset.mem_insert_self _ _)
-      have hnoR : ¬ ∃ q ∈ leafPositions r, RootConnected (insert [true] C0) (true :: q) :=
-        fun ⟨q, _, hq⟩ => hcr1 q hq
-      have hN1 : (clusters (.node a l b r) (insert [true] C0)).card =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have := hcardC (insert [true] C0)
-        rw [hGb1, hGb2, clusters_insert_nil] at this
-        have hM : ¬ ((∃ p ∈ leafPositions l, RootConnected (insert [true] C0) (false :: p)) ∧
-            (∃ q ∈ leafPositions r, RootConnected (insert [true] C0) (true :: q))) :=
-          fun ⟨_, h⟩ => hnoR h
-        simpa only [hM, ↓reduceIte, add_zero] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isSumLengthFeasible_node a b l r α hw, hGb1, hGb2]
-        exact ⟨hFl, (isSumLengthFeasible_insert_nil r α Gr).2 hFr, fun _ h => absurd h hnoR⟩
-      · exact ⟨false :: pl, mem_leafPositions_node.2 (Or.inl ⟨pl, hpl, rfl⟩), (hcl1 pl).2 hcpl⟩
-      · rw [reach_node, ite_eq_left ⟨pl, hpl, (hcl1 pl).2 hcpl⟩, ite_eq_right hnoR, hGb1, hRl]
-        ring
-      · intro C hC
-        obtain ⟨hCl, hCr, hClr⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1]
-        split_ifs at hcC with hM
-        · by_contra hlt
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          have h1' := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcp).2⟩
-          have h2' := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcq).2⟩
-          have := hClr ⟨p, hp, hcp⟩ ⟨q, hq, hcq⟩
-          exact h1 (by linarith)
-        · omega
-      · intro C hC hNC hconn
-        obtain ⟨hCl, hCr, hClr⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1] at hNC
-        rw [reach_node]
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [ite_eq_left ⟨p, hp, hcp⟩, ite_eq_left ⟨q, hq, hcq⟩]
-          by_cases hEl : (clusters l (below false C)).card = (clusters l Gl).card
-          · have := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcp).2⟩
-            have := reach_nonneg hwr (below true C)
-            linarith
-          · have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-            have := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcq).2⟩
-            have := reach_nonneg hwl (below false C)
-            linarith
-        · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨x, hx, hcx⟩ := hconn
-          rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-          · have hcL : ∃ p ∈ leafPositions l, RootConnected C (false :: p) := ⟨p, hp, hcx⟩
-            have hcR : ¬ ∃ q ∈ leafPositions r, RootConnected C (true :: q) := fun h => hM ⟨hcL, h⟩
-            rw [ite_eq_left hcL, ite_eq_right hcR]
-            have := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcx).2⟩
-            linarith
-          · have hcR : ∃ q ∈ leafPositions r, RootConnected C (true :: q) := ⟨q, hq, hcx⟩
-            have hcL : ¬ ∃ p ∈ leafPositions l, RootConnected C (false :: p) := fun h => hM ⟨h, hcR⟩
-            rw [ite_eq_right hcL, ite_eq_left hcR]
-            have := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcx).2⟩
-            linarith
-    · -- Cut the left edge.
-      have hGb1 : below false (insert [false] C0) = insert [] Gl := by
-        rw [below_insert]; simp [hbl]
-      have hGb2 : below true (insert [false] C0) = Gr := by rw [below_insert]; simp [hbr]
-      have hcl1 : ∀ p, ¬ RootConnected (insert [false] C0) (false :: p) := fun p h => by
-        rw [rootConnected_cons] at h; exact h.1 (Finset.mem_insert_self _ _)
-      have hcr1 : ∀ q, RootConnected (insert [false] C0) (true :: q) ↔ RootConnected Gr q :=
-        fun q => by rw [rootConnected_cons, hGb2]; simp [ht0]
-      have hnoL : ¬ ∃ p ∈ leafPositions l, RootConnected (insert [false] C0) (false :: p) :=
-        fun ⟨p, _, hp⟩ => hcl1 p hp
-      have hN1 : (clusters (.node a l b r) (insert [false] C0)).card =
-          (clusters l Gl).card + (clusters r Gr).card := by
-        have := hcardC (insert [false] C0)
-        rw [hGb1, hGb2, clusters_insert_nil] at this
-        have hM : ¬ ((∃ p ∈ leafPositions l, RootConnected (insert [false] C0) (false :: p)) ∧
-            (∃ q ∈ leafPositions r, RootConnected (insert [false] C0) (true :: q))) :=
-          fun ⟨h, _⟩ => hnoL h
-        simpa only [hM, ↓reduceIte, add_zero] using this
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [isSumLengthFeasible_node a b l r α hw, hGb1, hGb2]
-        exact ⟨(isSumLengthFeasible_insert_nil l α Gl).2 hFl, hFr, fun h _ => absurd h hnoL⟩
-      · exact ⟨true :: pr, mem_leafPositions_node.2 (Or.inr ⟨pr, hpr, rfl⟩), (hcr1 pr).2 hcpr⟩
-      · rw [reach_node, ite_eq_right hnoL, ite_eq_left ⟨pr, hpr, (hcr1 pr).2 hcpr⟩, hGb2, hRr]
-        ring
-      · intro C hC
-        obtain ⟨hCl, hCr, hClr⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1]
-        split_ifs at hcC with hM
-        · by_contra hlt
-          have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          have h1' := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcp).2⟩
-          have h2' := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcq).2⟩
-          have := hClr ⟨p, hp, hcp⟩ ⟨q, hq, hcq⟩
-          exact h1 (by linarith)
-        · omega
-      · intro C hC hNC hconn
-        obtain ⟨hCl, hCr, hClr⟩ := (isSumLengthFeasible_node a b l r α hw C).1 hC
-        have hle1 := hNl _ hCl
-        have hle2 := hNr _ hCr
-        have hcC := hcardC C
-        rw [hN1] at hNC
-        rw [reach_node]
-        push Not at h2
-        split_ifs at hcC with hM
-        · obtain ⟨⟨p, hp, hcp⟩, ⟨q, hq, hcq⟩⟩ := hM
-          rw [ite_eq_left ⟨p, hp, hcp⟩, ite_eq_left ⟨q, hq, hcq⟩]
-          by_cases hEr : (clusters r (below true C)).card = (clusters r Gr).card
-          · have := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcq).2⟩
-            have := reach_nonneg hwl (below false C)
-            linarith
-          · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-            have := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcp).2⟩
-            have := reach_nonneg hwr (below true C)
-            linarith
-        · have hEl : (clusters l (below false C)).card = (clusters l Gl).card := by omega
-          have hEr : (clusters r (below true C)).card = (clusters r Gr).card := by omega
-          obtain ⟨x, hx, hcx⟩ := hconn
-          rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
-          · have hcL : ∃ p ∈ leafPositions l, RootConnected C (false :: p) := ⟨p, hp, hcx⟩
-            have hcR : ¬ ∃ q ∈ leafPositions r, RootConnected C (true :: q) := fun h => hM ⟨hcL, h⟩
-            rw [ite_eq_left hcL, ite_eq_right hcR]
-            have := hLl _ hCl hEl ⟨p, hp, (rootConnected_cons.1 hcx).2⟩
-            linarith
-          · have hcR : ∃ q ∈ leafPositions r, RootConnected C (true :: q) := ⟨q, hq, hcx⟩
-            have hcL : ¬ ∃ p ∈ leafPositions l, RootConnected C (false :: p) := fun h => hM ⟨h, hcR⟩
-            rw [ite_eq_right hcL, ite_eq_left hcR]
-            have := hLr _ hCr hEr ⟨q, hq, (rootConnected_cons.1 hcx).2⟩
-            linarith
+    rw [reachValue, reach_node]
+    split_ifs with h1 h2 h2
+    · rw [ihl _ (exists_below h1), ihr _ (exists_below h2)]; ring
+    · rw [ihl _ (exists_below h1)]; ring
+    · rw [ihr _ (exists_below h2)]; ring
+    · obtain ⟨x, hx, hcx⟩ := h
+      rcases mem_leafPositions_node.1 hx with ⟨p, hp, rfl⟩ | ⟨q, hq, rfl⟩
+      · exact absurd ⟨p, hp, hcx⟩ h1
+      · exact absurd ⟨q, hq, hcx⟩ h2
+
+private theorem reachValue_add_nonneg {T : BranchLengthTree Lf} (hw : ∀ s, 0 ≤ edgeWeight T s)
+    (C : Finset (List Bool)) : 0 ≤ reachValue (· + ·) T C := by
+  induction T generalizing C with
+  | leaf x => exact le_rfl
+  | node a l b r ihl ihr =>
+    obtain ⟨ha, hb, hl, hr⟩ := edgeWeight_nonneg_node hw
+    have h1 := ihl hl (below false C)
+    have h2 := ihr hr (below true C)
+    rw [reachValue]
+    split_ifs <;> linarith
 
 /-! ### The greedy cut is optimal -/
 
@@ -1541,10 +1286,16 @@ theorem maxDiameter_greedyCut_optimal (T : BranchLengthTree Lf) {α : ℝ} (hα 
       ∃ p ∈ leafPositions T, RootConnected C p ∧
         ∀ q ∈ leafPositions T, RootConnected (greedyCut α max T).1 q →
           pathLength T [] q ≤ pathLength T [] p) := by
-  obtain ⟨hF, hB, ⟨p₀, hp₀, hc₀, -⟩, hN, hL⟩ := greedyMax_spec α hα T
-  refine ⟨hF, hN, ⟨p₀, hp₀, hc₀⟩, fun C hC hNC hconn => ?_⟩
-  obtain ⟨p, hp, hcp, hβ⟩ := hL C hC hNC hconn
-  exact ⟨p, hp, hcp, fun q hq hcq => (hB q hq hcq).trans hβ⟩
+  obtain ⟨hF, hconn, hV, hN⟩ := greedy_spec (α := α) (combine := max) (ok := fun _ => True)
+    (F := fun T => IsMaxDiameterFeasible T α) max_le_max
+    (fun x C => by simp [isMaxDiameterFeasible_iff, leafPositions, pathLength_self, hα])
+    (fun T C => isMaxDiameterFeasible_insert_nil T α C)
+    (fun _ => ⟨trivial, trivial, fun C => ⟨isMaxDiameterFeasible_node_iff _ _ _ _ α C,
+      fun _ => le_max_left _ _, fun _ => le_max_right _ _⟩⟩) T trivial
+  refine ⟨hF, fun C hC => (hN C hC).1, hconn, fun C hC hNC h => ?_⟩
+  obtain ⟨-, p, hp, hcp, e⟩ := reachValue_max T C h
+  exact ⟨p, hp, hcp, fun q hq hcq => ((reachValue_max T _ hconn).1 q hq hcq).trans
+    (hV.trans_le (((hN C hC).2 hNC h).trans_eq e.symm))⟩
 
 /-- **The greedy cut solves the sum-length problem.** Let $T$ be a rooted binary tree with
 nonnegative branch lengths, let $\alpha \ge 0$, and let $C^*$ be the set of edges cut by the greedy
@@ -1563,7 +1314,22 @@ theorem sumLength_greedyCut_optimal (T : BranchLengthTree Lf) {α : ℝ} (hα : 
     IsSumLengthFeasible T α (greedyCut α (· + ·) T).1 ∧
     ∀ C, IsSumLengthFeasible T α C →
       (clusters T (greedyCut α (· + ·) T).1).card ≤ (clusters T C).card := by
-  obtain ⟨hF, -, -, hN, -⟩ := greedySum_spec α hα T hw
-  exact ⟨hF, hN⟩
+  obtain ⟨hF, -, -, hN⟩ := greedy_spec (α := α) (combine := (· + ·))
+    (ok := fun T => ∀ s, 0 ≤ edgeWeight T s) (F := fun T => IsSumLengthFeasible T α) add_le_add
+    (fun x C => by
+      rw [isSumLengthFeasible_iff]
+      refine fun p _ => (Finset.sum_eq_zero fun s hs => ?_).trans_le hα
+      simp [spanEdges, leafPositions, pathEdges] at hs)
+    (fun T C => isSumLengthFeasible_insert_nil T α C)
+    (fun {a b l r} hw => by
+      obtain ⟨ha, hb, hl, hr⟩ := edgeWeight_nonneg_node hw
+      refine ⟨hl, hr, fun C => ⟨?_, fun x => ?_, fun y => ?_⟩⟩
+      · rw [isSumLengthFeasible_node a b l r α hw]
+        refine and_congr_right' (and_congr_right' (forall₂_congr fun h1 h2 => ?_))
+        rw [reachValue_add _ _ (exists_below h1), reachValue_add _ _ (exists_below h2),
+          add_comm a, add_comm b]
+      · linarith [reachValue_add_nonneg hr (below true C)]
+      · linarith [reachValue_add_nonneg hl (below false C)]) T hw
+  exact ⟨hF, fun C hC => (hN C hC).1⟩
 
 end Cslib.Algorithms.TreeClusterPartitioning
