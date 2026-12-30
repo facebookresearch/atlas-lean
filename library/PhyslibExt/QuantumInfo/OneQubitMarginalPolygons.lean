@@ -103,35 +103,20 @@ private lemma smaller_diag (ρ : MState (Fin 2)) (x : ℝ) (hx : x ≤ 1 / 2) (h
 
 private lemma basis (ρ : MState (Fin 2)) : ∃ U : unitaryGroup (Fin 2) ℂ,
     U.val * ρ.m * U.valᴴ = D (smaller ρ) := by
-  let V := ρ.M.H.eigenvectorUnitary
-  have diag : V.valᴴ * ρ.m * V.val = diagonal (fun i ↦ (ρ.M.H.eigenvalues i : ℂ)) :=
-    by
-      have e := ρ.M.H.conjStarAlgAut_star_eigenvectorUnitary
-      rw [Unitary.conjStarAlgAut_star_apply] at e; exact e
-  let u := ρ.M.H.eigenvalues 0; let v := ρ.M.H.eigenvalues 1
-  have sum : u + v = 1 := eigen_sum ρ
-  by_cases hv : v ≤ u
-  · refine ⟨star V, ?_⟩; change V.valᴴ * ρ.m * V.valᴴᴴ = _; rw [conjTranspose_conjTranspose, diag]
-    change diagonal _ = D (min u v); rw [min_eq_right hv]; unfold D; congr 1; funext i; fin_cases i
-    · change (u : ℂ) = 1 - (v : ℂ); exact_mod_cast (show u = 1 - v by linarith)
-    · rfl
-  · let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-    have xx : X ∈ unitaryGroup (Fin 2) ℂ := by
-      rw [mem_unitaryGroup_iff]; ext i j
-      fin_cases i <;> fin_cases j <;>
-        norm_num [X, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
-    refine ⟨(⟨X, xx⟩ : unitaryGroup (Fin 2) ℂ) * star V, ?_⟩
-    change X * V.valᴴ * ρ.m * (X * V.valᴴ)ᴴ = D (min u v)
-    have e : X * V.valᴴ * ρ.m * (X * V.valᴴ)ᴴ = X * (V.valᴴ * ρ.m * V.val) * Xᴴ := by
-      rw [conjTranspose_mul, conjTranspose_conjTranspose]; simp only [Matrix.mul_assoc]
-    have ev : (ρ.M.H.eigenvalues 1 : ℂ) = 1 - (u : ℂ) := by
-      exact_mod_cast (show v = 1 - u by linarith)
-    rw [e, diag, min_eq_left (le_of_not_ge hv)]; ext i j; fin_cases i <;> fin_cases j
-    all_goals first
-      | solve | simp [X, D, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply,
-          vecMul, dotProduct, u]
-      | simpa [X, D, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct]
-          using ev
+  let d := ρ.M.H.eigenvalues
+  obtain ⟨σ, h⟩ : ∃ σ : Equiv.Perm (Fin 2),
+      D (min (d 0) (d 1)) = diagonal fun i ↦ (d (σ i) : ℂ) := by
+    have sum : (d 0 : ℂ) + d 1 = 1 := mod_cast eigen_sum ρ
+    rcases le_total (d 1) (d 0) with hv | hv
+    · exact ⟨1, congrArg diagonal (by ext i; fin_cases i <;> simp [hv, ← sum])⟩
+    · exact ⟨Equiv.swap 0 1, congrArg diagonal (by ext i; fin_cases i <;> simp [hv, ← sum])⟩
+  refine ⟨⟨_, σ.permMatrix_mem_unitaryGroup⟩ * star ρ.M.H.eigenvectorUnitary,
+    (Unitary.conjStarAlgAut_apply (S := ℂ) _ _).symm.trans (.trans ?_ h.symm)⟩
+  rw [Unitary.conjStarAlgAut_mul_apply, show Unitary.conjStarAlgAut ℂ _ _ ρ.m = _ from
+      ρ.M.H.conjStarAlgAut_star_eigenvectorUnitary, Unitary.conjStarAlgAut_apply,
+    star_eq_conjTranspose, conjTranspose_permMatrix, PEquiv.toMatrix_toPEquiv_mul,
+    PEquiv.mul_toMatrix_toPEquiv]
+  exact submatrix_diagonal_equiv _ σ
 
 /-- Tensor product of finite local coordinate changes. -/
 private def tensor (U : ι → unitaryGroup (Fin 2) ℂ) : unitaryGroup (Bits ι) ℂ :=
@@ -156,16 +141,18 @@ private lemma local_cut (U : ι → unitaryGroup (Fin 2) ℂ) (v : Bits ι → �
   simp_rw [term]; simp [cut, tensor, Matrix.mul_apply, mul_comm, mul_assoc]
   simp [Function.swap, mul_add, Finset.sum_add_distrib, mul_left_comm]
 
+private lemma energy {κ : Type*} [Fintype κ] (v : κ → ℂ) :
+    star v ⬝ᵥ v = ((∑ b, ‖v b‖ ^ 2 : ℝ) : ℂ) := by
+  simp [dotProduct, Complex.mul_conj, Complex.normSq_eq_norm_sq, mul_comm]
+
 private lemma rotate (U : ι → unitaryGroup (Fin 2) ℂ) (ψ : Ket (Bits ι)) :
     ∃ φ : Ket (Bits ι), ∀ i, (marginal φ i).m = (U i).val * (marginal ψ i).m * (U i).valᴴ := by
   let W := (tensor U).val; let v := W *ᵥ ψ.vec
   have norm : ∑ b, ‖v b‖ ^ 2 = 1 := by
-    have ip (x : Bits ι → ℂ) : star x ⬝ᵥ x = ((∑ b, ‖x b‖ ^ 2 : ℝ) : ℂ) := by
-      simp [dotProduct, Complex.mul_conj, Complex.normSq_eq_norm_sq, mul_comm]
-    apply Complex.ofReal_injective; rw [← ip]; change star (W *ᵥ ψ.vec) ⬝ᵥ W *ᵥ ψ.vec = _
+    apply Complex.ofReal_injective; rw [← energy]; change star (W *ᵥ ψ.vec) ⬝ᵥ W *ᵥ ψ.vec = _
     rw [star_mulVec, dotProduct_mulVec, vecMul_vecMul,
       show Wᴴ * W = 1 from mem_unitaryGroup_iff'.mp (tensor U).2,
-      vecMul_one, ip, ψ.normalized', Complex.ofReal_one]
+      vecMul_one, energy, ψ.normalized', Complex.ofReal_one]
   refine ⟨⟨v, norm⟩, fun i ↦ ?_⟩; rw [marginal_mat, marginal_mat]
   change cut ((tensor U).val *ᵥ ψ.vec) i * (cut ((tensor U).val *ᵥ ψ.vec) i)ᴴ = _
   let T := (tensor (fun k : {j // j ≠ i} ↦ U k)).valᵀ
@@ -173,10 +160,6 @@ private lemma rotate (U : ι → unitaryGroup (Fin 2) ℂ) (ψ : Ket (Bits ι)) 
   rw [local_cut]; change ((U i).val * cut ψ.vec i * T) * ((U i).val * cut ψ.vec i * T)ᴴ = _
   rw [conjTranspose_mul, conjTranspose_mul]
   simp only [Matrix.mul_assoc, ← Matrix.mul_assoc T Tᴴ _, hT, Matrix.one_mul]
-
-private lemma energy {κ : Type*} [Fintype κ] (v : κ → ℂ) :
-    star v ⬝ᵥ v = ((∑ b, ‖v b‖ ^ 2 : ℝ) : ℂ) := by
-  simp [dotProduct, Complex.mul_conj, Complex.normSq_eq_norm_sq, mul_comm]
 
 -- In a local eigenbasis the chosen column has squared norm bounded by the larger eigenvalue.
 private lemma column_le {κ : Type*} [Fintype κ] (A : Matrix (Fin 2) κ ℂ) (x : ℝ) (hx : x ≤ 1 / 2)
@@ -518,9 +501,6 @@ public theorem exists_pure_marginals_iff [Nonempty ι] (ρ : ι → MState (Fin 
     refine ⟨φ, fun i ↦ MState.ext_m ?_⟩; rw [act, e]
     change (U i).valᴴ * D (smaller (ρ i)) * (U i).valᴴᴴ = _
     rw [← hU i, conjTranspose_conjTranspose]
-    have inv : (U i).valᴴ * (U i).val = 1 := mem_unitaryGroup_iff'.mp (U i).2
-    calc _ = ((U i).valᴴ * (U i).val) * (ρ i).m * ((U i).valᴴ * (U i).val) := by
-               simp only [Matrix.mul_assoc]
-         _ = _ := by rw [inv, one_mul, mul_one]
+    exact (Unitary.conjStarAlgAut ℂ _ (U i)).symm_apply_apply _
 
 end PhyslibExt.QuantumInfo.MarginalPolygons
