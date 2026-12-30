@@ -16,12 +16,6 @@ $$z(g)=\frac1{\bar f(u,v)}\sum_{g_m,g_f\in\mathcal G}u(g_m)v(g_f)f(g_m,g_f)M(g\m
 Here $M(\cdot\mid g_m,g_f)$ is the law of the unordered genotype formed by drawing one gamete
 from each parent independently. A parent of genotype $h$ transmits $A$ with probability $q(h)$.
 
-## Depends on
-
-- [The simplex of type frequencies](../../../coalescent-theory/multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/freq-simplex.md)
-- [Mendel's law of segregation](../../hardy-weinberg-law/transmit.md)
-- [Random union of a female and a male gamete](../bind-map-prod-mk-apply.md)
-
 ## Sources
 
 - K. E. Holsinger, M. W. Feldman and L. Altenberg, *Selection for increased mutation rates
