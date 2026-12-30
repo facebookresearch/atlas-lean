@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import MathlibExt.Combinatorics.SimpleGraph.BondyChvatal
-import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 /-!
 # Hamilton paths with prescribed endpoints
@@ -34,16 +33,6 @@ private def pin (G : SimpleGraph V) (a b : V) : SimpleGraph (Option V) where
   symm.symm x y h := by cases x <;> cases y <;> first | exact h | exact G.symm.symm _ _ h
   loopless.irrefl x := by cases x <;> first | exact id | exact G.loopless.irrefl _
 
-private theorem some_list (l : List (Option V)) (h : none ∉ l) :
-    ∃ t : List V, t.map some = l := by
-  induction l with
-  | nil => exact ⟨[], rfl⟩
-  | cons x xs ih =>
-    obtain ⟨t, ht⟩ := ih (fun hn ↦ h (List.mem_cons_of_mem _ hn))
-    cases x with
-    | none => exact (h (List.mem_cons_self ..)).elim
-    | some x => exact ⟨x :: t, by simp [ht]⟩
-
 private theorem path_of_pin_cycle [Fintype V] [DecidableEq V] (G : SimpleGraph V) {a b : V}
     (hab : a ≠ b) (hc : (pin G a b).IsHamiltonian) : ∃ p : G.Walk a b, p.IsHamiltonian := by
   have hv : Nonempty V := ⟨a⟩
@@ -57,7 +46,9 @@ private theorem path_of_pin_cycle [Fintype V] [DecidableEq V] (G : SimpleGraph V
     have hn := h.isCycle.isPath_tail.support_nodup
     rw [← hsupport, List.nodup_append] at hn
     exact fun hx ↦ hn.2.2 _ hx _ (List.mem_singleton_self none) rfl
-  obtain ⟨l, hl⟩ := some_list q.support hend
+  obtain ⟨l, hl⟩ : q.support ∈ Set.range (List.map some) := by
+    rw [Set.range_list_map]
+    exact fun x hx ↦ Option.ne_none_iff_exists.mp (ne_of_mem_of_not_mem hx hend)
   have hn : l ≠ [] := by rintro rfl; exact q.support_ne_nil hl.symm
   have chain : l.IsChain G.Adj := by
     have hz := q.isChain_adj_support
@@ -101,58 +92,6 @@ private theorem path_of_pin_cycle [Fintype V] [DecidableEq V] (G : SimpleGraph V
   · exact ⟨p.reverse.copy ha' hb, hham.reverse.copy ha' hb⟩
   · exact (hiff (hb.trans hb'.symm)).elim
 
-
-private theorem clique_with_connector {V : Type*} [Fintype V] [DecidableEq V]
-    (C : SimpleGraph (Option V)) {a b : V} (hab : a ≠ b) (ha : C.Adj none (some a))
-    (hb : C.Adj (some b) none)
-    (hcl : ∀ x y : V, x ≠ y → C.Adj (some x) (some y)) : C.IsHamiltonian := by
-  classical
-  let M := ((univ.erase a).erase b).toList
-  let L := (a :: M) ++ [b]
-  have hna : a ∉ M := by simp [M]
-  have hnb : b ∉ M := by simp [M]
-  have hnd : L.Nodup := by
-    apply List.nodup_append.mpr
-    refine ⟨List.nodup_cons.mpr ⟨hna, Finset.nodup_toList _⟩, List.nodup_singleton _, ?_⟩
-    intro x hx y hy hxy
-    have he := List.mem_singleton.mp hy
-    subst y
-    subst x
-    exact (List.mem_cons.mp hx).elim hab.symm hnb
-  have hmem (v : V) : v ∈ L := by by_cases h : v = a <;> by_cases h' : v = b <;> simp [L, M, h, h']
-  let P := L.map some
-  have hp : P.IsChain C.Adj := (List.isChain_map _).mpr (hnd.imp fun {_ _} h ↦ hcl _ _ h).isChain
-  have hpn : P.Nodup := hnd.map (Option.some_injective V)
-  have headP : P.head? = some (some a) := by simp [P, L]
-  have lastP : P.getLast? = some (some b) := by
-    change (((a :: M) ++ [b]).map some).getLast? = _
-    rw [List.map_append]
-    exact List.getLast?_concat
-  have hnP : P ≠ [] := by intro eq; simp [eq] at headP
-  have hnil : (none : Option V) ∉ P := by simp [P]
-  have h₁ : (none :: P).IsChain C.Adj := by simpa only [List.isChain_cons, headP, Option.mem_def,
-    Option.some.injEq, forall_eq', hp, and_true] using ha
-  have h₂ : ((none :: P) ++ [none]).IsChain C.Adj := by
-    apply h₁.append (List.isChain_singleton _)
-    intro x hx y hy
-    have hx' : some b = x := by simpa [List.getLast?_cons_of_ne_nil hnP, lastP] using hx
-    have hy' : none = y := by simpa using hy
-    simpa only [← hx', ← hy'] using hb
-  apply IsHamiltonian.of_cyclic_list C ((none :: P) ++ [none]) (by simp) (by simp) h₂
-  · change (P ++ [none]).Nodup
-    apply List.nodup_append.mpr
-    refine ⟨hpn, List.nodup_singleton _, ?_⟩
-    intro x hx y hy hxy
-    exact hnil ((hxy.trans (List.mem_singleton.mp hy)) ▸ hx)
-  · intro v
-    cases v with
-    | none => simp
-    | some x => simp [P, hmem]
-  · have hl : 2 ≤ P.length := by simp [P, L]
-    simp
-    omega
-
-
 /-- A graph is Hamilton-connected if each core vertex has degree at least `(|V|+1)/2`,
 the core itself has strict majority, and the minimum degree exceeds the number of vertices
 outside the core by at least two. -/
@@ -166,12 +105,11 @@ public theorem exists_hamiltonian_path_of_dense_core [Fintype V] [DecidableEq V]
   let C := H.bondyChvatalClosure
   have hinc : H ≤ C := (bondyChvatalClosure_isLeast H).1.1
   have hclosed : ∀ T, ¬ BondyChvatalStep C T := (bondyChvatalClosure_isLeast H).1.2
-  have close {x y : V} (hne : x ≠ y)
-      (hsum : Fintype.card V + 1 ≤ C.degree (some x) + C.degree (some y)) :
-      C.Adj (some x) (some y) := by
+  have close {x y : Option V} (hne : x ≠ y)
+      (hsum : Fintype.card V + 1 ≤ C.degree x + C.degree y) : C.Adj x y := by
     by_contra hnon
-    apply hclosed (C ⊔ edge (some x) (some y))
-    refine ⟨_, _, (fun h ↦ hne (Option.some.inj h)), hnon, ?_, rfl⟩
+    apply hclosed (C ⊔ edge x y)
+    refine ⟨_, _, hne, hnon, ?_, rfl⟩
     simpa only [Fintype.card_option, C.ncard_neighborSet] using hsum
   have memdeg (D : Finset V) (v : V) (h : ∀ x ∈ D, C.Adj (some v) (some x)) :
       D.card ≤ C.degree (some v) := by
@@ -186,14 +124,14 @@ public theorem exists_hamiltonian_path_of_dense_core [Fintype V] [DecidableEq V]
     intro x hx
     exact hinc (show H.Adj (some v) (some x) from (G.mem_neighborFinset v x).mp hx)
   have hh {v w : V} (hv : v ∈ K) (hw : w ∈ K) (hne : v ≠ w) : C.Adj (some v) (some w) := by
-    apply close hne
+    apply close (mt Option.some.inj hne)
     have hv' := hhigh v hv
     have hw' := hhigh w hw
     have dv := base v
     have dw := base w
     omega
   have large {v : V} (hv : v ∈ K) {w : V} (hne : v ≠ w) : C.Adj (some v) (some w) := by
-    apply close hne
+    apply close (mt Option.some.inj hne)
     have h₁ := memdeg (K.erase v) v (fun x hx ↦ hh hv (mem_erase.mp hx).2 (mem_erase.mp hx).1.symm)
     have hs := card_erase_add_one hv
     have h₂ := (hmin w).trans (base w)
@@ -206,15 +144,30 @@ public theorem exists_hamiltonian_path_of_dense_core [Fintype V] [DecidableEq V]
     · exact large hv hne
     by_cases hw : w ∈ K
     · exact (large hw hne.symm).symm
-    · exact close hne ((by omega : Fintype.card V + 1 ≤ K.card + K.card).trans
+    · exact close (mt Option.some.inj hne) ((by omega : Fintype.card V + 1 ≤ K.card + K.card).trans
         (Nat.add_le_add (low hv) (low hw)))
   have ha : H.Adj none (some a) := Or.inl rfl
-  have hb : H.Adj (some b) none := Or.inr rfl
-  have hC := clique_with_connector C hab (hinc ha) (hinc hb) full
+  have hb : H.Adj none (some b) := Or.inr rfl
+  have two : 2 ≤ C.degree none := by
+    rw [← C.card_neighborFinset_eq_degree, ← card_pair (mt Option.some.inj hab)]
+    exact card_le_card (by simp [insert_subset_iff, hinc ha, hinc hb])
+  have marker (v : V) : C.Adj none (some v) := by
+    apply close (Option.some_ne_none v).symm
+    have h := memdeg (univ.erase v) v (fun x hx ↦ full v x (ne_of_mem_erase hx).symm)
+    rw [card_erase_of_mem (mem_univ v), card_univ] at h
+    omega
+  have top : C = ⊤ := by
+    refine eq_top_iff_forall_ne_adj.mpr fun x y hne ↦ ?_
+    cases x <;> cases y
+    · exact (hne rfl).elim
+    · exact marker _
+    · exact (marker _).symm
+    · exact full _ _ (ne_of_apply_ne some hne)
   have hcard : 1 < Fintype.card V :=
     Fintype.one_lt_card_iff_nontrivial.mpr (nontrivial_of_ne a b hab)
-  exact path_of_pin_cycle G hab ((isHamiltonian_iff_bondyChvatalClosure H
-    (by rw [Fintype.card_option]; omega)).mpr hC)
+  have hthree : 3 ≤ Fintype.card (Option V) := by rw [Fintype.card_option]; omega
+  have hC : C.IsHamiltonian := top ▸ isHamiltonian_top hthree
+  exact path_of_pin_cycle G hab ((isHamiltonian_iff_bondyChvatalClosure H hthree).mpr hC)
 
 /-- A finite graph of order `m ≥ 3` and minimum degree at least `m/2+1` has a Hamilton path
 between any two distinct prescribed vertices.
