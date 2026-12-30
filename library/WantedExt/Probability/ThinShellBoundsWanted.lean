@@ -17,6 +17,7 @@ Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartagLehec2025Varia
 -/
 module
 
+public import MathlibExt.Probability.ThinShellBoundsKlartag2007bWidthBound
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.ThinShellCubeBound
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
@@ -32,17 +33,6 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace MathlibExt.Probability.ThinShell
-
-/-- **Klartag's power-law thin-shell bound.** For every $\varepsilon > 0$ there are a constant
-$C > 0$ and an integer $N \ge 3$ such that for every dimension $n \ge N$ the thin-shell width
-$\sigma_n \in [0, \infty]$ satisfies $\sigma_n \le C n^{2/5 + \varepsilon}$. Here $\sigma_n$ is
-the square root of the supremum of $\mathbb{E}\,(|X| - \sqrt{n})^2$ over isotropic log-concave
-random vectors $X$ in $\mathbb{R}^n$.
-
-Source: Klartag, J. Funct. Anal. 245 (2007), 284--310; catalogue `constants/20a.md`. -/
-public theorem_wanted klartag2007b_width_bound :
-    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (2 / 5 + ε))
 
 -- `fleury2010_width_bound` is proved in `MathlibExt.Probability.Geometry.ThinShellFleury2010`,
 -- which this module imports.
