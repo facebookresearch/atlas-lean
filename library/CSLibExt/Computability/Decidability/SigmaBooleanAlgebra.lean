@@ -167,14 +167,14 @@ theorem cls_compl (a : ℕ) : B.cls (B.compl a) = (B.cls a)ᶜ :=
 
 /-- **Equal classes.** For numbers `x` and `y`, `[x]_≈ = [y]_≈` exactly when `x ≈ y`.
 
-Source: derived here, from the definition of the quotient. -/
+Source: Mathlib's `Quotient.eq`, for the setoid of `≈`. -/
 theorem cls_eq_cls {x y : ℕ} : B.cls x = B.cls y ↔ B.rel x y :=
   Quotient.eq (r := B.setoid)
 
 /-- **Every element of the quotient is a class.** Every element of the quotient of a Σ⁰ₙ-Boolean
 algebra `B` is `[x]_≈` for some number `x`.
 
-Source: derived here, from the definition of the quotient. -/
+Source: Mathlib's `Quotient.mk_surjective`, for the setoid of `≈`. -/
 theorem cls_surjective : Function.Surjective B.cls :=
   Quotient.mk_surjective
 
