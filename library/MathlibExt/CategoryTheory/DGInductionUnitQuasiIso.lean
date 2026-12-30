@@ -10,6 +10,7 @@ module
 public import MathlibExt.CategoryTheory.DGModuleAcyclicHom
 public import MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
 public import MathlibExt.CategoryTheory.EnrichedDGModuleRestriction
+import MathlibExt.CategoryTheory.DGCoinducedModule
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 
 /-!
@@ -39,255 +40,46 @@ open MathlibExt.CategoryTheory.DGScalarExtensionModels
 open MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
 open MathlibExt.CategoryTheory.DGModuleConeShiftModels
 open MathlibExt.CategoryTheory.DGModuleAcyclicHom
+open MathlibExt.CategoryTheory.DGModuleHomogeneousMaps (mapAt mapAt_dgComp)
+open MathlibExt.CategoryTheory.DGCoinducedModule
+open MathlibExt.CategoryTheory.PerfectDGModuleModels (act)
 open CochainComplex CochainComplex.HomComplex
 
 universe u
 variable {k : Type u} [CommRing k]
 
-/-- The right DG module `y ↦ Hom_k(C(z, y), W)`. -/
-def coinduced {C : DGCat k} (z : C) (W : Cochains k) : RightModule k C :=
-  ⟨(EnrichedFunctor.op (V := Cochains k) (cochainCorepresentable z)).comp (Cochains k)
-    (dgRepresentable k W)⟩
+section Evaluation
 
-/-- An element of a value of `coinduced z W`, as a cochain. -/
-abbrev Dual {C : DGCat k} (z : C) (W : Cochains k) (y : C) (i : ℤ) :=
-  Cochain (dgHomComplex k z y) W i
+variable {C : DGCat k} {z : C} {W : Cochains k} {V V' : RightModule k C}
 
-theorem corepresentable_dgMap {C : DGCat k} (z : C) {y y' : C} {p : ℤ} (f : DGHom k p y' y) :
-    (cochainCorepresentable z).dgMap p f = dgPostcomp k (op z) p f :=
-  EnrichedFunctor.dgMap_ofDGMap (C := C) (D := Cochains k) (fun y => dgHomComplex k z y)
-    (fun {a b} n => dgPostcomp k (op z) (X := a) (X' := b) n)
-    (fun _n f => dgPostcomp_dgDifferential k (op z) f)
-    (fun y => dgPostcomp_dgId k (op z) y)
-    (fun a b h => dgPostcomp_dgComp k (op z) a b h) p f
+theorem evalAt_zero {n : ℤ} : evalAt (0 : DGHom k n V (coinduced z W)) = 0 := by
+  simpa using evalAt_sub (0 : DGHom k n V (coinduced z W)) 0
 
-theorem coinduced_dgMap {C : DGCat k} (z : C) (W : Cochains k) {y y' : C} {p : ℤ}
-    (f : DGHom k p y' y) :
-    (coinduced z W).toEnrichedFunctor.dgMap p (X := op y) (Y := op y') f =
-      dgPrecomp (C := Cochains k) k W p (dgPostcomp k (op z) p f) := by
-  refine (EnrichedFunctor.comp_dgMap (EnrichedFunctor.op (V := Cochains k)
-    (cochainCorepresentable z)) (dgRepresentable k W) (X := op y) (Y := op y') f).trans ?_
-  rw [EnrichedFunctor.op_dgMap, corepresentable_dgMap]
-  exact dgRepresentable_dgMap (C := Cochains k) k W _
+theorem evalAt_d {n n' : ℤ} (h : n + 1 = n') (a : DGHom k n V (coinduced z W)) :
+    evalAt (((dgHomComplex k V (coinduced z W)).d n n').hom a) =
+      ((dgHomComplex k (V.toEnrichedFunctor.obj (op z)) W).d n n').hom (evalAt a) := by
+  subst h
+  exact (evalAt_dgDifferential a).trans (dgDifferential_linearHomComplex k n (evalAt a)).symm
 
-theorem coinduced_dgMap_v {C : DGCat k} (z : C) (W : Cochains k) {y y' : C} {p : ℤ}
-    (f : DGHom k p y' y) (i j : ℤ) (h : i + p = j) (ξ : Dual z W y i) (s t : ℤ) (hs : s + j = t)
-    (g : DGHom k s z y') :
-    (((coinduced z W).toEnrichedFunctor.dgMap p (X := op y) (Y := op y') f :
-      Cochain (dgHomComplex k (dgHomComplex k z y) W) (dgHomComplex k (dgHomComplex k z y') W)
-        p).v i j h ξ : Dual z W y' j).v s t hs g =
-      (p * (i + s)).negOnePow • ξ.v (s + p) t (by omega) (dgComp k g f rfl) := by
-  have e₁ : (((coinduced z W).toEnrichedFunctor.dgMap p (X := op y) (Y := op y') f :
-      Cochain (dgHomComplex k (dgHomComplex k z y) W) (dgHomComplex k (dgHomComplex k z y') W)
-        p).v i j h ξ : Dual z W y' j) =
-      dgComp (C := Cochains k) k (dgPostcomp k (op z) p f) ξ (by omega) := by
-    rw [coinduced_dgMap]
-    exact dgPrecomp_v (C := Cochains k) k W _ i j h ξ
-  rw [e₁]
-  refine (congrArg (fun q => ModuleCat.Hom.hom q g)
-    (dgComp_v k _ ξ _ s (s + p) t rfl (by omega))).trans ?_
-  change (p * i).negOnePow • ξ.v (s + p) t (by omega) ((dgPostcomp k (op z) p f :
-    Cochain _ _ p).v s (s + p) rfl g) = _
-  erw [dgPostcomp_v k z f s (s + p) rfl g]
-  rw [map_zsmul_unit, smul_smul, ← Int.negOnePow_add]
-  congr 2
-  ring
-
-section Action
-
-variable {C : DGCat k} (V : RightModule k C)
-
-/-- The action of a right DG module on elements, bilinear in the arrow and the element. -/
-def act {y z : C} {s i j : ℤ} (h : i + s = j) :
-    DGHom k s z y →ₗ[k] (V.toEnrichedFunctor.obj (op y)).X i →ₗ[k]
-      (V.toEnrichedFunctor.obj (op z)).X j where
-  toFun g := ((V.toEnrichedFunctor.dgMap s (X := op y) (Y := op z) g : Cochain _ _ s).v i j h).hom
-  map_add' g g' := by rw [map_add]; rfl
-  map_smul' r g := by rw [map_smul]; rfl
-
-theorem act_apply {y z : C} {s i j : ℤ} (h : i + s = j) (g : DGHom k s z y)
-    (v : (V.toEnrichedFunctor.obj (op y)).X i) : act V h g v =
-      (V.toEnrichedFunctor.dgMap s (X := op y) (Y := op z) g : Cochain _ _ s).v i j h v := rfl
-
-theorem act_dgComp {x y z : C} {p s q i j l : ℤ} (f : DGHom k p y x) (g : DGHom k s z y)
-    (e : s + p = q) (h : i + p = j) (h' : j + s = l) (v : (V.toEnrichedFunctor.obj (op x)).X i) :
-    act V (show i + q = l by omega) (dgComp k g f e) v = act V h' g (act V h f v) :=
-  dgMap_dgComp_v_apply x V.toEnrichedFunctor g f e v j l h (by omega)
-
-theorem act_dgId {y : C} {i : ℤ} (v : (V.toEnrichedFunctor.obj (op y)).X i) :
-    act V (add_zero i) (dgId k y) v = v := by
-  rw [act_apply, ← dgId_op, EnrichedFunctor.dgMap_dgId, dgId_linearHomComplex]
-  rfl
-
-theorem d_act {y z : C} {s i j : ℤ} (h : i + s = j) (g : DGHom k s z y)
-    (v : (V.toEnrichedFunctor.obj (op y)).X i) :
-    (V.toEnrichedFunctor.obj (op z)).d j (j + 1) (act V h g v) =
-      act V (show i + (s + 1) = j + 1 by omega) (dgDifferential k s g) v +
-        s.negOnePow • act V (show i + 1 + s = j + 1 by omega) g
-          ((V.toEnrichedFunctor.obj (op y)).d i (i + 1) v) := by
-  have e : act V (show i + (s + 1) = j + 1 by omega) (dgDifferential k s g) v =
-      (V.toEnrichedFunctor.obj (op z)).d j (j + 1) (act V h g v) +
-        (s + 1).negOnePow • act V (show i + 1 + s = j + 1 by omega) g
-          ((V.toEnrichedFunctor.obj (op y)).d i (i + 1) v) := by
-    have e₀ := V.toEnrichedFunctor.dgMap_dgDifferential (X := op y) (Y := op z) g
-    rw [dgDifferential_op] at e₀
-    rw [act_apply, e₀, dgDifferential_linearHomComplex,
-      δ_v s (s + 1) rfl _ i (j + 1) (by omega) j (i + 1) (by omega) rfl]
-    rfl
-  rw [e, Int.negOnePow_succ, Units.neg_smul, add_assoc, neg_add_cancel, add_zero]
-
-end Action
-
-/-- The cochain `g ↦ (-1)^{|g| i} λ(V(g) v)` on `C(z, y)` for `v ∈ V(y)^i`. -/
-def pairing {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ}
-    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) (y : C) {i j : ℤ} (h : i + n = j) :
-    (V.toEnrichedFunctor.obj (op y)).X i →ₗ[k] Dual z W y j where
-  toFun v := Cochain.mk fun s t hs => ModuleCat.ofHom
-    ((s * i).negOnePow • ((l : Cochain _ _ n).v (i + s) t (by omega)).hom ∘ₗ
-      (act V (rfl : i + s = i + s)).flip v)
-  map_add' v w := by
-    refine Cochain.ext _ _ fun s t hs => ModuleCat.hom_ext (LinearMap.ext fun g => ?_)
-    change (s * i).negOnePow • (l : Cochain _ _ n).v (i + s) t _ (act V _ g (v + w)) =
-      (s * i).negOnePow • (l : Cochain _ _ n).v (i + s) t _ (act V _ g v) +
-      (s * i).negOnePow • (l : Cochain _ _ n).v (i + s) t _ (act V _ g w)
-    rw [map_add, map_add, smul_add]
-  map_smul' r v := by
-    refine Cochain.ext _ _ fun s t hs => ModuleCat.hom_ext (LinearMap.ext fun g => ?_)
-    change (s * i).negOnePow • (l : Cochain _ _ n).v (i + s) t _ (act V _ g (r • v)) =
-      r • (s * i).negOnePow • (l : Cochain _ _ n).v (i + s) t _ (act V _ g v)
-    rw [map_smul, map_smul, smul_comm]
-
-theorem pairing_v {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ}
-    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) (y : C) {i j : ℤ} (h : i + n = j)
-    (v : (V.toEnrichedFunctor.obj (op y)).X i) (s t m : ℤ) (hs : s + j = t) (hm : i + s = m)
-    (g : DGHom k s z y) : (pairing z W V l y h v).v s t hs g =
-      (s * i).negOnePow • (l : Cochain _ _ n).v m t (by omega) (act V hm g v) := by
-  subst hm; rfl
-
-theorem dual_ext {C : DGCat k} {z : C} {W : Cochains k} {y : C} {i : ℤ} {a b : Dual z W y i}
-    (h : ∀ (s t : ℤ) (hs : s + i = t) (g : DGHom k s z y), a.v s t hs g = b.v s t hs g) : a = b :=
-  Cochain.ext _ _ fun s t hs => ModuleCat.hom_ext (LinearMap.ext fun g => h s t hs g)
-
-theorem dual_smul_v {C : DGCat k} {z : C} {W : Cochains k} {y : C} {i : ℤ} (e : ℤˣ)
-    (a : Dual z W y i) (s t : ℤ) (hs : s + i = t) (g : DGHom k s z y) :
-    (e • a).v s t hs g = e • a.v s t hs g := by
-  rw [Cochain.units_smul_v]; rfl
-
-/-- The homogeneous map `V ⟶ coinduced z W` of a homogeneous cochain `V(z) ⟶ W`. -/
-def coinducedHom {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ}
-    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) : DGHom k n V (coinduced z W) :=
-  homMk (fun y => (Cochain.mk fun i j h => ModuleCat.ofHom (pairing z W V l y.unop h) :
-      Cochain (V.toEnrichedFunctor.obj y) (dgHomComplex k (dgHomComplex k z y.unop) W) n)) (by
-    rw [isNatural_iff_v]
-    intro x y p f i j i' j' h h' h₁ h₂
-    refine ModuleCat.hom_ext (LinearMap.ext fun v => dual_ext fun s t hs g => ?_)
-    refine (pairing_v z W V l y.unop h' (act V h f v) s t (i + p + s) hs (by omega) g).trans ?_
-    refine Eq.trans ?_ (dual_smul_v _ _ s t hs g).symm
-    refine Eq.trans ?_ (congrArg ((p * n).negOnePow • ·) (coinduced_dgMap_v z W (y := x.unop)
-      (y' := y.unop) f i' j' h₂ (pairing z W V l x.unop h₁ v) s t hs g)).symm
-    rw [pairing_v z W V l x.unop h₁ v (s + p) t (i + p + s) (by omega) (by omega),
-      act_dgComp V f g rfl h (by omega), smul_smul, smul_smul, ← Int.negOnePow_add,
-      ← Int.negOnePow_add]
-    congr 1
-    rw [Int.negOnePow_eq_iff]
-    subst h h₁
-    refine ⟨-(p * n) - p * i, by ring⟩)
-
-theorem coinducedHom_v {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ}
-    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) (y : Cᵒᵖ) (i j : ℤ) (h : i + n = j) :
-    (DGFunctor.dgApp k n y (coinducedHom z W V l) : Cochain (V.toEnrichedFunctor.obj y)
-      (dgHomComplex k (dgHomComplex k z y.unop) W) n).v i j h =
-        ModuleCat.ofHom (pairing z W V l y.unop h) := by
-  rw [coinducedHom, dgApp_homMk]
-  rfl
-
-theorem dgDifferential_coinducedHom {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C)
-    {n : ℤ} (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) :
-    dgDifferential k n (coinducedHom z W V l) =
-      coinducedHom z W V (dgDifferential k n l) := by
-  refine hom_ext_v fun y i j hij => ?_
-  rw [dgDifferential_v _ y i j (i + n) (i + 1) hij rfl rfl, coinducedHom_v, coinducedHom_v,
-    coinducedHom_v]
-  refine ModuleCat.hom_ext (LinearMap.ext fun v => dual_ext fun s t hs g => ?_)
-  change (δ (i + n) j (pairing z W V l y.unop rfl v) + (n + 1).negOnePow • pairing z W V l y.unop
-      (by omega : i + 1 + n = j) ((V.toEnrichedFunctor.obj y).d i (i + 1) v)).v s t hs g = _
-  subst hij
-  obtain rfl : t = i + s + n + 1 := by omega
-  rw [Cochain.add_v,
-    δ_v (i + n) (i + (n + 1)) (by omega) _ s (i + s + n + 1) hs (i + s + n) (s + 1) (by omega) rfl]
-  change W.d (i + s + n) (i + s + n + 1)
-        ((pairing z W V l y.unop rfl v).v s (i + s + n) (by omega) g) +
-      (i + (n + 1)).negOnePow • (pairing z W V l y.unop rfl v).v (s + 1) (i + s + n + 1)
-        (by omega) (dgDifferential k s g) +
-      ((n + 1).negOnePow • pairing z W V l y.unop (by omega : i + 1 + n = i + (n + 1))
-        ((V.toEnrichedFunctor.obj y).d i (i + 1) v)).v s (i + s + n + 1) hs g =
-    (pairing z W V (dgDifferential k n l) y.unop rfl v).v s (i + s + n + 1) hs g
-  rw [dual_smul_v, pairing_v z W V l y.unop rfl v s _ (i + s) _ rfl g,
-    pairing_v z W V l y.unop rfl v (s + 1) _ (i + s + 1) _ (by omega) _,
-    pairing_v z W V l y.unop _ _ s _ (i + s + 1) _ (by omega) g,
-    pairing_v z W V _ y.unop rfl v s _ (i + s) _ rfl g, dgDifferential_linearHomComplex,
-    δ_v n (n + 1) rfl _ (i + s) _ (by omega) (i + s + n) (i + s + 1) (by omega) rfl]
-  change _ = (s * i).negOnePow • (W.d (i + s + n) (i + s + n + 1)
-    ((l : Cochain _ _ n).v (i + s) (i + s + n) rfl (act V rfl g v)) +
-      (n + 1).negOnePow • (l : Cochain _ _ n).v (i + s + 1) (i + s + n + 1) (by omega)
-        ((V.toEnrichedFunctor.obj (op z)).d (i + s) (i + s + 1) (act V rfl g v)))
-  rw [d_act V rfl g v]
-  simp only [map_add, map_zsmul_unit, smul_add, smul_smul, ← Int.negOnePow_add]
-  refine (add_assoc _ _ _).trans ?_
-  congr 2
-  · congr 1
-    rw [Int.negOnePow_eq_iff]
-    exact ⟨i, by ring⟩
-  · congr 1
-    rw [Int.negOnePow_eq_iff]
-    exact ⟨0, by ring⟩
-
-theorem coinducedHom_zero {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ} :
-    coinducedHom z W V (0 : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) = 0 := by
-  refine hom_ext_v fun y i j h => ModuleCat.hom_ext (LinearMap.ext fun v => dual_ext
-    fun s t hs g => ?_)
-  rw [coinducedHom_v, zero_app_v]
-  refine (pairing_v z W V 0 y.unop h v s t (i + s) hs rfl g).trans ?_
-  exact smul_zero _
-
-/-- Evaluation at the identity, a closed cochain `Hom(C(z, z), W) ⟶ W` of degree zero. -/
-def evalId {C : DGCat k} (z : C) (W : Cochains k) :
-    DGHom k 0 (dgHomComplex k (dgHomComplex k z z) W) W :=
-  (Cochain.mk fun i j h => ModuleCat.ofHom
-    { toFun ξ := (ξ : Dual z W z i).v 0 j (by omega) (dgId k z)
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl } : Cochain (dgHomComplex k (dgHomComplex k z z) W) W 0)
-
-theorem evalId_v {C : DGCat k} (z : C) (W : Cochains k) (i j : ℤ) (h : i + 0 = j)
-    (ξ : Dual z W z i) : (evalId z W : Cochain _ _ 0).v i j h ξ =
-      ξ.v 0 j (by omega) (dgId k z) := rfl
-
-theorem dgDifferential_evalId {C : DGCat k} (z : C) (W : Cochains k) :
-    dgDifferential k 0 (evalId z W) = 0 := by
-  rw [dgDifferential_linearHomComplex]
-  refine Cochain.ext _ _ fun i j hij => ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
-  obtain rfl : j = i + 1 := by omega
-  rw [δ_v 0 (0 + 1) rfl _ i (i + 1) hij i (i + 1) (by omega) rfl]
-  change W.d i (i + 1) ((ξ : Dual z W z i).v 0 i (zero_add i) (dgId k z)) +
-    (0 + 1 : ℤ).negOnePow • (δ i (i + 1) (ξ : Dual z W z i)).v 0 (i + 1) (zero_add _)
-      (dgId k z) = 0
-  have e := δ_v_apply_of_d_eq_zero (ξ : Dual z W z i) (m := i + 1) (zero_add i) (zero_add _)
-    (dgDifferential_dgId k z)
-  refine (congrArg (W.d i (i + 1) ((ξ : Dual z W z i).v 0 i (zero_add i) (dgId k z)) +
-    (0 + 1 : ℤ).negOnePow • ·) e).trans ?_
-  rw [zero_add, Int.negOnePow_one, Units.neg_smul, one_smul]
-  exact add_neg_cancel _
-
-/-- Evaluation of `coinducedHom` at the identity gives back the cochain. -/
-theorem coinducedHom_evalId {C : DGCat k} (z : C) (W : Cochains k) (V : RightModule k C) {n : ℤ}
-    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) :
-    dgComp k (DGFunctor.dgApp k n (op z) (coinducedHom z W V l)) (evalId z W) (add_zero n) = l := by
+theorem evalAt_dgComp {n n' q : ℤ} (a : DGHom k n V V') (b : DGHom k n' V' (coinduced z W))
+    (h : n + n' = q) :
+    evalAt (dgComp k a b h) = dgComp k (DGFunctor.dgApp k n (op z) a) (evalAt b) h := by
   refine Cochain.ext _ _ fun i j hij => ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-  rw [dgComp_v k _ _ (add_zero n) i j j hij (add_zero j), coinducedHom_v, mul_zero,
-    Int.negOnePow_zero, one_smul]
-  change (pairing z W V l z hij v).v 0 j (zero_add j) (dgId k z) = (l : Cochain _ _ n).v i j hij v
-  rw [pairing_v z W V l z hij v 0 j i (zero_add j) (add_zero i), act_dgId, zero_mul,
-    Int.negOnePow_zero, one_smul]
+  rw [evalAt_v, mapAt_dgComp a b h (op z) hij rfl (by omega),
+    dgComp_v k _ _ h i (i + n) j rfl (by omega)]
+  exact congrArg ((n * n').negOnePow • ·) (evalAt_v b (by omega) _).symm
+
+theorem ofCochain_d {n n' : ℤ} (h : n + 1 = n')
+    (l : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) :
+    ((dgHomComplex k V (coinduced z W)).d n n').hom (ofCochain l) =
+      ofCochain (((dgHomComplex k (V.toEnrichedFunctor.obj (op z)) W).d n n').hom l) :=
+  ext_evalAt (by rw [evalAt_d h, evalAt_ofCochain, evalAt_ofCochain])
+
+theorem ofCochain_zero {n : ℤ} :
+    ofCochain (0 : DGHom k n (V.toEnrichedFunctor.obj (op z)) W) = 0 :=
+  ext_evalAt ((evalAt_ofCochain _).trans evalAt_zero.symm)
+
+end Evaluation
 
 section Restriction
 
@@ -312,41 +104,15 @@ theorem precomp_apply {F G : Cochains k} (φ : F ⟶ G) (W : Cochains k) (i : �
   rfl
 
 /-- Precomposition with the Hom maps of a DG functor `f`, as a map from the restriction of
-`coinduced (f z) W` to `coinduced z W`. -/
+`coinduced (f z) W` to `coinduced z W`: the map given by evaluation at the identity of `f z`. -/
 def coinducedRestrictHom : DGHom k 0 (restrictModule f (coinduced (f.obj z) W)) (coinduced z W) :=
-  homMk (fun y => (Cochain.ofHom (linearHomComplexPrecomp k (f.map z y.unop) W) :
-    DGHom k 0 (dgHomComplex k (dgHomComplex k (f.obj z) (f.obj y.unop)) W)
-      (dgHomComplex k (dgHomComplex k z y.unop) W))) (by
-    rw [isNatural_iff_v]
-    intro x y p a i j i' j' h h' h₁ h₂
-    obtain rfl : i' = i := by omega
-    obtain rfl : j' = j := by omega
-    refine ModuleCat.hom_ext (LinearMap.ext fun ξ => dual_ext fun s t hs g => ?_)
-    rw [Cochain.ofHom_v, Cochain.ofHom_v, restrictModule_dgMap, mul_zero, Int.negOnePow_zero,
-      one_smul]
-    refine (precomp_apply (f.map z y.unop) W j' _ s t hs g).trans ?_
-    refine Eq.trans ?_ (coinduced_dgMap_v z W (y := x.unop) (y' := y.unop) a i' j' h
-      ((linearHomComplexPrecomp k (f.map z x.unop) W).f i' ξ) s t hs g).symm
-    rw [precomp_apply, ← EnrichedFunctor.dgMap_apply, ← EnrichedFunctor.dgMap_apply]
-    refine (coinduced_dgMap_v (f.obj z) W (f.dgMap p (X := y.unop) (Y := x.unop) a) i' j' h ξ
-      s t hs (f.dgMap s g)).trans ?_
-    rw [f.dgMap_dgComp])
-
-theorem coinducedRestrictHom_v (y : Cᵒᵖ) (i : ℤ) (ξ : Dual (f.obj z) W (f.obj y.unop) i)
-    (s t : ℤ) (hs : s + i = t) (g : DGHom k s z y.unop) :
-    ((DGFunctor.dgApp k 0 y (coinducedRestrictHom f z W) :
-      Cochain (dgHomComplex k (dgHomComplex k (f.obj z) (f.obj y.unop)) W)
-        (dgHomComplex k (dgHomComplex k z y.unop) W) 0).v i i (add_zero i) ξ :
-          Dual z W y.unop i).v s t hs g = ξ.v s t hs (f.dgMap s g) := by
-  rw [coinducedRestrictHom, dgApp_homMk, Cochain.ofHom_v]
-  exact (precomp_apply (f.map z y.unop) W i ξ s t hs g).trans (by rw [EnrichedFunctor.dgMap_apply])
+  ofCochain (evalAt (dgId k (coinduced (f.obj z) W)) :)
 
 theorem dgDifferential_coinducedRestrictHom :
     dgDifferential k 0 (coinducedRestrictHom f z W) = 0 := by
-  refine DGFunctor.dgHom_ext k fun y => ?_
-  rw [DGFunctor.dgApp_dgDifferential, coinducedRestrictHom, dgApp_homMk, map_zero,
-    dgDifferential_linearHomComplex]
-  exact δ_ofHom _
+  refine (ofCochain_d (zero_add 1) _).trans ((congrArg ofCochain ?_).trans ofCochain_zero)
+  exact (evalAt_d (zero_add 1) _).symm.trans
+    ((congrArg evalAt (dgDifferential_dgId k _)).trans evalAt_zero)
 
 /-- The restriction map of `coinducedRestrictHom`, as a morphism. -/
 def coinducedRestrict : restrictModule f (coinduced (f.obj z) W) ⟶ coinduced z W :=
@@ -355,10 +121,20 @@ def coinducedRestrict : restrictModule f (coinduced (f.obj z) W) ⟶ coinduced z
 theorem moduleComponent_coinducedRestrict (y : Cᵒᵖ) :
     moduleComponent (coinducedRestrict f z W) y =
       linearHomComplexPrecomp k (f.map z y.unop) W := by
-  ext1 i
-  rw [moduleComponent_f_eq, coinducedRestrict, moduleCycle_ofCycle, coinducedRestrictHom,
-    dgApp_homMk]
-  exact Cochain.ofHom_v _ _
+  refine HomologicalComplex.hom_ext _ _ fun i => ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
+  refine Cochain.ext _ _ fun s t hs => ModuleCat.hom_ext (LinearMap.ext fun g => ?_)
+  rw [moduleComponent_f_eq, coinducedRestrict, moduleCycle_ofCycle]
+  refine (mapAt_coinduced_v (coinducedRestrictHom f z W) (add_zero i) hs rfl ξ g).trans ?_
+  rw [coinducedRestrictHom, evalAt_ofCochain]
+  have e : act (restrictModule f (coinduced (f.obj z) W)) (x := y) (y := op z) g rfl ξ =
+      act (coinduced (f.obj z) W) (x := op (f.obj y.unop)) (y := op (f.obj z)) (f.dgMap s g)
+        rfl ξ :=
+    congrArg (fun φ => ModuleCat.Hom.hom (Cochain.v φ i (i + s) rfl) ξ) (restrictModule_dgMap f _ g)
+  rw [e]
+  refine (mapAt_coinduced_v (dgId k (coinduced (f.obj z) W)) (add_zero i) hs rfl ξ
+    (f.dgMap s g)).symm.trans (Eq.trans ?_ (precomp_apply (f.map z y.unop) W i ξ s t hs g).symm)
+  rw [mapAt, DGFunctor.dgApp_dgId, dgId_linearHomComplex, EnrichedFunctor.dgMap_apply]
+  rfl
 
 /-- Restriction of a homogeneous map along `f`, componentwise. -/
 def restrictHom {V V' : RightModule k D} {n : ℤ} (a : DGHom k n V V') :
@@ -368,32 +144,6 @@ def restrictHom {V V' : RightModule k D} {n : ℤ} (a : DGHom k n V V') :
 theorem dgApp_restrictHom {V V' : RightModule k D} {n : ℤ} (a : DGHom k n V V') (x : Cᵒᵖ) :
     DGFunctor.dgApp k n x (restrictHom f a) = DGFunctor.dgApp k n (op (f.obj x.unop)) a :=
   eq_of_heq ((enriched_dg_module_restriction k C D f).component_eq V V' n a x)
-
-/-- The naturality of `coinducedHom` along a closed map `u : M ⟶ f^* L`. -/
-theorem comp_coinducedRestrictHom {M : RightModule k C} {L : RightModule k D}
-    (u : DGHom k 0 M (restrictModule f L)) {n : ℤ}
-    (l : DGHom k n (L.toEnrichedFunctor.obj (op (f.obj z))) W) :
-    dgComp k (dgComp k u (restrictHom f (coinducedHom (f.obj z) W L l)) (zero_add n))
-        (coinducedRestrictHom f z W) (add_zero n) =
-      coinducedHom z W M (dgComp k (DGFunctor.dgApp k 0 (op z) u) l (zero_add n)) := by
-  refine hom_ext_v fun y i j hij => ModuleCat.hom_ext (LinearMap.ext fun v => dual_ext
-    fun s t hs g => ?_)
-  rw [dgComp_app_v _ _ _ y i j j hij (add_zero j), dgComp_app_v _ _ _ y i i j (add_zero i) hij,
-    dgApp_restrictHom, coinducedHom_v, coinducedHom_v]
-  simp only [mul_zero, zero_mul, Int.negOnePow_zero, one_smul]
-  refine (coinducedRestrictHom_v f z W y j (pairing (f.obj z) W L l (f.obj y.unop) hij
-    ((DGFunctor.dgApp k 0 y u : Cochain _ _ 0).v i i (add_zero i) v)) s t hs g).trans ?_
-  rw [pairing_v _ _ _ _ _ _ _ s t (i + s) hs rfl]
-  refine Eq.trans ?_ (pairing_v z W M _ y.unop hij v s t (i + s) hs rfl g).symm
-  rw [dgComp_v k _ _ (zero_add n) (i + s) (i + s) t (add_zero _) (by omega)]
-  simp only [zero_mul, Int.negOnePow_zero, one_smul]
-  congr 1
-  change _ = (l : Cochain _ _ n).v (i + s) t _ ((DGFunctor.dgApp k 0 (op z) u :
-    Cochain _ _ 0).v (i + s) (i + s) (add_zero _) (act M rfl g v))
-  congr 1
-  have e := natural_v u y (op z) s g i (i + s) i (i + s) rfl (add_zero _) (add_zero _) rfl
-  rw [mul_zero, Int.negOnePow_zero, one_smul, restrictModule_dgMap] at e
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom e) v).symm
 
 end Restriction
 
@@ -426,48 +176,14 @@ theorem adj_zero {N : RightModule k D} {n : ℤ} : adj f u (0 : DGHom k n L N) =
 
 variable (z : C) (W : Cochains k)
 
-/-- The cochain `V(z) ⟶ W` of a homogeneous map `V ⟶ coinduced z W`. -/
-def ev {V : RightModule k C} {n : ℤ} : DGHom k n V (coinduced z W) →ₗ[k]
-    DGHom k n (V.toEnrichedFunctor.obj (op z)) W where
-  toFun a := dgComp k (DGFunctor.dgApp k n (op z) a) (evalId z W) (add_zero n)
-  map_add' a b := by rw [map_add]; exact add_dgComp k _ _ _ _
-  map_smul' r a := by rw [map_smul]; exact smul_dgComp k _ _ _ _
-
-theorem ev_apply {V : RightModule k C} {n : ℤ} (a : DGHom k n V (coinduced z W)) :
-    ev z W a = dgComp k (DGFunctor.dgApp k n (op z) a) (evalId z W) (add_zero n) := rfl
-
-theorem ev_d {V : RightModule k C} {n n' : ℤ} (h : n + 1 = n') (a : DGHom k n V (coinduced z W)) :
-    ev z W (((dgHomComplex k V (coinduced z W)).d n n').hom a) =
-      ((dgHomComplex k (V.toEnrichedFunctor.obj (op z)) W).d n n').hom (ev z W a) := by
-  subst h
-  refine Eq.trans ?_ (dgDifferential_dgComp k (DGFunctor.dgApp k n (op z) a) (evalId z W)
-    (add_zero n)).symm
-  refine Eq.trans ?_ (congrArg₂ (· + ·) rfl
-    (congrArg (fun q => n.negOnePow • dgComp k (DGFunctor.dgApp k n (op z) a) q rfl)
-      (dgDifferential_evalId z W)).symm)
-  rw [ev_apply, DGFunctor.dgApp_dgDifferential]
-  refine (add_zero _).symm.trans (congrArg₂ (· + ·) rfl ?_)
-  exact ((congrArg (n.negOnePow • ·) (dgComp_zero k _ _)).trans (smul_zero _)).symm
-
-theorem coinducedRestrictHom_evalId :
-    dgComp k (DGFunctor.dgApp k 0 (op z) (coinducedRestrictHom f z W)) (evalId z W)
-      (add_zero 0) = evalId (f.obj z) W := by
-  refine Cochain.ext _ _ fun i j hij => ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
-  obtain rfl : j = i := by omega
-  rw [dgComp_v k _ _ (add_zero 0) j j j (add_zero j) hij, mul_zero, Int.negOnePow_zero, one_smul]
-  refine (coinducedRestrictHom_v f z W (op z) j ξ 0 j (zero_add j) (dgId k z)).trans ?_
-  rw [f.dgMap_dgId]
-  rfl
-
-theorem ev_adj {n : ℤ} (a : DGHom k n L (coinduced (f.obj z) W)) :
-    dgComp k (DGFunctor.dgApp k 0 (op z) (moduleCycle u)) (ev (f.obj z) W a) (zero_add n) =
-      ev z W (dgComp k (adj f u a) (coinducedRestrictHom f z W) (add_zero n)) := by
-  rw [ev_apply, ev_apply, DGFunctor.dgApp_dgComp]
-  refine Eq.trans ?_ (dgComp_assoc k _ _ _ (add_zero n) (add_zero 0) (by omega)).symm
-  refine Eq.trans ?_ (congrArg₂ (fun p q => dgComp k p q (add_zero n)) rfl
-    (coinducedRestrictHom_evalId f z W).symm)
-  rw [adj, DGFunctor.dgApp_dgComp, dgApp_restrictHom]
-  exact (dgComp_assoc k _ _ _ (zero_add n) (add_zero n) (by omega)).symm
+theorem evalAt_adj {n : ℤ} (a : DGHom k n L (coinduced (f.obj z) W)) :
+    evalAt (dgComp k (adj f u a) (coinducedRestrictHom f z W) (add_zero n)) =
+      dgComp k (DGFunctor.dgApp k 0 (op z) (moduleCycle u)) (evalAt a :) (zero_add n) := by
+  rw [evalAt_dgComp, coinducedRestrictHom, evalAt_ofCochain, adj, DGFunctor.dgApp_dgComp,
+    dgApp_restrictHom]
+  refine (dgComp_assoc k _ _ _ (zero_add n) (add_zero n) (by omega)).trans ?_
+  congr 1
+  exact (evalAt_dgComp a (dgId k _) (add_zero n)).symm.trans (congrArg evalAt (dgComp_dgId k a))
 
 variable [W.IsKInjective] (hM : IsCofibrantModule M)
   (hu : ∀ (N : RightModule k D) (n : ℤ), Function.Bijective (adj (N := N) (n := n) f u))
@@ -491,10 +207,9 @@ theorem exists_extension (l : DGHom k 0 (M.toEnrichedFunctor.obj (op z)) W)
           l + ((dgHomComplex k _ W).d (-1) 0).hom w := by
   let T := coinducedRestrict f z W
   have hT : moduleCycle T = coinducedRestrictHom f z W := moduleCycle_ofCycle _ _
-  let g := coinducedHom z W M l
+  let g : DGHom k 0 M (coinduced z W) := ofCochain l
   have hg : ((dgHomComplex k _ _).d 0 1).hom g = 0 :=
-    (dgDifferential_coinducedHom z W M l).trans
-      ((congrArg (coinducedHom z W M) hl).trans (coinducedHom_zero z W M))
+    (ofCochain_d (zero_add 1) l).trans ((congrArg ofCochain hl).trans ofCochain_zero)
   let c : DGHom k 0 M (coneModule T) := dgComp k g (moduleCycle (coneInclusion T)) (add_zero 0)
   have hi : ((dgHomComplex k _ _).d 0 1).hom (moduleCycle (coneInclusion T)) = 0 :=
     dgDifferential_moduleCycle _
@@ -525,10 +240,10 @@ theorem exists_extension (l : DGHom k 0 (M.toEnrichedFunctor.obj (op z)) W)
   have ha' : ((dgHomComplex k _ _).d 0 1).hom a = 0 := by
     apply (hu _ _).1
     rw [adj_d f u (zero_add 1), ha, adj_zero, map_neg, hx, neg_zero]
-  refine ⟨ev (f.obj z) W a, by rw [← ev_d _ _ (zero_add 1), ha', map_zero], -ev z W y, ?_⟩
-  rw [ev_adj, ha, neg_dgComp, ← hT, eq_sub_of_add_eq' hy.symm, map_neg, map_sub,
-    ev_d z W (neg_add_cancel 1), ev_apply z W g, coinducedHom_evalId, map_neg]
-  abel
+  refine ⟨evalAt a, by rw [← evalAt_d (zero_add 1), ha', evalAt_zero], -evalAt y, ?_⟩
+  rw [← evalAt_adj, ha, neg_dgComp, ← hT, eq_sub_of_add_eq' hy.symm, neg_sub, evalAt_sub,
+    evalAt_d (neg_add_cancel 1), evalAt_ofCochain, map_neg]
+  exact sub_eq_add_neg _ _
 
 theorem exists_primitive (m : DGHom k 0 (L.toEnrichedFunctor.obj (op (f.obj z))) W)
     (hm : ((dgHomComplex k _ W).d 0 1).hom m = 0)
@@ -539,19 +254,16 @@ theorem exists_primitive (m : DGHom k 0 (L.toEnrichedFunctor.obj (op (f.obj z)))
       ((dgHomComplex k _ W).d (-1) 0).hom w' = m := by
   let T := coinducedRestrict f z W
   have hT : moduleCycle T = coinducedRestrictHom f z W := moduleCycle_ofCycle _ _
-  let μ := coinducedHom (f.obj z) W L m
+  let μ : DGHom k 0 L (coinduced (f.obj z) W) := ofCochain m
   have hμ : ((dgHomComplex k _ _).d 0 1).hom μ = 0 :=
-    (dgDifferential_coinducedHom _ W L m).trans
-      ((congrArg (coinducedHom _ W L) hm).trans (coinducedHom_zero _ W L))
+    (ofCochain_d (zero_add 1) m).trans ((congrArg ofCochain hm).trans ofCochain_zero)
   let g := adj f u μ
   have hg : ((dgHomComplex k _ _).d 0 1).hom g = 0 := by
     rw [← adj_d f u (zero_add 1), hμ, adj_zero]
-  let q := coinducedHom z W M w
+  let q : DGHom k (-1) M (coinduced z W) := ofCochain w
   have hq : ((dgHomComplex k _ _).d (-1) 0).hom q = dgComp k g (moduleCycle T) (add_zero 0) := by
-    refine (dgDifferential_coinducedHom z W M w).trans
-      ((congrArg (coinducedHom z W M) hw.symm).trans ?_)
-    rw [hT]
-    exact (comp_coinducedRestrictHom f z W (moduleCycle u) m).symm
+    refine ext_evalAt ?_
+    rw [hT, evalAt_adj, evalAt_ofCochain, hw, evalAt_d (neg_add_cancel 1), evalAt_ofCochain]
   have hi : ((dgHomComplex k _ _).d 0 1).hom (moduleCycle (coneInclusion T)) = 0 :=
     dgDifferential_moduleCycle _
   have hl : ((dgHomComplex k _ _).d (-1) 0).hom (coneInl T) =
@@ -584,8 +296,7 @@ theorem exists_primitive (m : DGHom k 0 (L.toEnrichedFunctor.obj (op (f.obj z)))
   have ha' : ((dgHomComplex k _ _).d (-1) 0).hom a = μ := by
     apply (hu _ _).1
     rw [adj_d f u (neg_add_cancel 1), ha, map_neg, ht, neg_neg]
-  refine ⟨ev (f.obj z) W a, ?_⟩
-  rw [← ev_d _ _ (neg_add_cancel 1), ha', ev_apply, coinducedHom_evalId]
+  exact ⟨evalAt a, by rw [← evalAt_d (neg_add_cancel 1), ha', evalAt_ofCochain]⟩
 
 omit hM hu hz [W.IsKInjective] in
 theorem single_eq_zero (I : ModuleCat.{u} k) {j i : ℤ} (h : i ≠ j)
