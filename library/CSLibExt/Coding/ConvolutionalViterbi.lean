@@ -232,15 +232,6 @@ private theorem likelihood_antitone {ε : ℝ} (h₀ : 0 ≤ ε) (hhalf : ε ≤
   rw [likelihood_eq ε _ _ hz, likelihood_eq ε _ _ hx, hz, hx]
   exact powLikelihood_le h₀ hhalf hd (hz ▸ distance_le zs ys)
 
-/-- Closed form of the bit-product score for the encoder output from a given initial state. -/
-private theorem likelihood_runOut (g : Taps m b) (ε : ℝ) (s : Fin (2 ^ m)) (us : List Bool)
-    (ys : List (Fin b → Bool)) (hlen : us.length = ys.length) :
-    let xs := (machine g).runOut (BitVec.ofFin s) us
-    likelihood ε xs ys = ε ^ distance xs ys * (1 - ε) ^ (b * us.length - distance xs ys) := by
-  dsimp only
-  simpa only [runOut_length] using
-    likelihood_eq ε ((machine g).runOut (BitVec.ofFin s) us) ys ((runOut_length ..).trans hlen)
-
 end Cslib.CodingTheory.Convolutional
 
 namespace Cslib.CodingTheory.Convolutional

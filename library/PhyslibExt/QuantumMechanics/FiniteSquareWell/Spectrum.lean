@@ -486,13 +486,6 @@ private theorem extend_solution {a b r : ℝ} (ha : 0 < a) (hr : 0 < r) {f g : �
       have hd := ((dl x).congr_of_eventuallyEq hv).ofReal_comp
       simpa only [L, leftWave, extend_left hm'.le, Complex.ofReal_mul, Complex.ofReal_pow] using hd
 
-/-- Extension returns the interior wave at the origin for positive half-width.
-
-Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
-https://davidtong.org/teaching/quantum-mechanics/. -/
-private theorem extend_zero {a r : ℝ} (ha : 0 < a) (f : ℝ → ℝ) : extend a r f 0 = f 0 :=
-  extend_core ⟨by linarith, ha.le⟩ f
-
 /-- Extension preserves the value at the right interface.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
