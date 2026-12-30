@@ -32,7 +32,7 @@ example :
     have hi : i = 0 := by omega
     simp [hi, p]
   obtain ⟨hle, hsum⟩ := shortened_chain_duration_bound (· < ·) (· < ·)
-    (fun _ _ h => h) p q (fun _ => 0) hp hs univ univ_nonempty
+    (fun _ _ h => h) p q (fun _ => 0) hp hs univ
     (fun _ _ _ _ h => lt_or_gt_of_ne h)
   refine ⟨hle, hsum.trans (sup'_le _ _ ?_)⟩
   intro i _
@@ -52,6 +52,6 @@ example :
     simp [hi, hj, s]
   simpa only [sum_singleton] using shortened_chain_duration_bound (· < ·) (fun _ _ => False)
     (fun _ _ h => h.elim) (fun _ => 1) (fun _ => 0) s (by simp) hs
-    {1} (singleton_nonempty 1) (by simp)
+    {1} (by simp)
 
 end Cslib.Algorithms.Lean.Parallel

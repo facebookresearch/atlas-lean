@@ -29,6 +29,6 @@ example :
   have hinterval : 19 * (15 : ℝ) / 20 ≤ s ∧ s ≤ 5 * 15 / 4 := by
     rcases hs with rfl | rfl <;> norm_num
   simpa only [zero_add, zero_sub, norm_neg, hμ] using
-    sdpDescent_step_contraction (by decide) 0 μ g s (by simp [hμ])
+    sdpDescent_step_contraction 0 μ g s (by simp [hμ])
       (by simpa [hμ] using hinterval.1) (by simpa [hμ] using hinterval.2)
       hg (by norm_num [hμ, hinner])

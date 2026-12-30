@@ -19,20 +19,19 @@ open scoped RealInnerProductSpace
 
 namespace Cslib.MachineLearning.OneSparseGaussian
 
-/-- **Regression risk for a one-sparse signal.** In dimension $d > 0$, let $Z$ be a centered
-Gaussian vector with diagonal covariance and strictly positive diagonal entries $\lambda_j$.
-For a fixed coordinate $t$ and a fixed real vector $w$, predict the noiseless response
-$Z_t/\sqrt{\lambda_t}$ by $\langle w,Z\rangle$. Write $S=\sqrt{\lambda_t}w_t$ and
-$N=(\sum_{j\ne t}\lambda_j w_j^2)^{1/2}$, with an empty sum equal to zero. The expectation
-over $Z$ alone of the squared error is $(1-S)^2+N^2$. The dimension bound is retained
-explicitly although the choice of $t$ already implies it.
+/-- **Regression risk for a one-sparse signal.** For a fixed coordinate $t \in \operatorname{Fin} d$
+(which implies $d > 0$), let $Z$ be a centered Gaussian vector in $\mathbb{R}^d$ with diagonal
+covariance and strictly positive diagonal entries $\lambda_j$. For a fixed real vector $w$,
+predict the noiseless response $Z_t/\sqrt{\lambda_t}$ by $\langle w,Z\rangle$. Write
+$S=\sqrt{\lambda_t}w_t$ and $N=(\sum_{j\ne t}\lambda_j w_j^2)^{1/2}$, with an empty sum equal to
+zero. The expectation over $Z$ alone of the squared error is $(1-S)^2+N^2$.
 
 Source: V. Muthukumar, A. Narang, V. Subramanian, M. Belkin, D. Hsu, and A. Sahai,
 Classification vs regression in overparameterized regimes: Does the loss function matter?,
 Journal of Machine Learning Research 22(222) (2021), published version
 https://jmlr.org/papers/v22/20-603.html, Section 5.2, Proposition 17, equation (17), with
 notation in equations (14)–(16) (not read; unverified). -/
-public theorem regression_risk {d : ℕ} (_hd : 0 < d) (ev : Fin d → ℝ) (h : ∀ i, 0 < ev i)
+public theorem regression_risk {d : ℕ} (ev : Fin d → ℝ) (h : ∀ i, 0 < ev i)
     (t : Fin d) (w : EuclideanSpace ℝ (Fin d)) :
     let S := √(ev t) * w t
     let N := √(∑ j ∈ univ.erase t, ev j * w j ^ 2)

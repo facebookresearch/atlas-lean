@@ -27,11 +27,10 @@ interruption on $[s(a),s(a)+p(a))$ with nonnegative real start time and duration
 Whenever $a$ precedes $b$ under $r$, task $a$ finishes by the start of $b$. Let $p'$
 be nonnegative real durations with $p'(a)\le p(a)$ for every task.
 
-For any nonempty chain $c$ under $r'$, its total shortened duration is at most its
-original duration, which is at most the latest original finish over all tasks.
-The finite set $c$ counts each task once, so its size lies between one and $|T|$.
-Strictness and nonemptiness specify the chains under consideration. The proof uses
-only pairwise comparability to order the intervals.
+For any chain $c$ under $r'$ (including the empty chain, whose duration sum is $0$), its total
+shortened duration is at most its original duration, which is at most the latest original finish
+over all tasks. The cited paper considers nonempty chains; the proof uses only pairwise
+comparability to order the intervals.
 
 Source: R. L. Graham, *Bounds on Multiprocessing Timing Anomalies*, SIAM Journal on
 Applied Mathematics 17(2), March 1969 journal version, pp. 416–429, §3, proof of Theorem 1,
@@ -40,13 +39,13 @@ theorem shortened_chain_duration_bound {T : Type*} [Fintype T] [Nonempty T]
     (r r' : T → T → Prop) [_hr : IsStrictOrder T r] [_hr' : IsStrictOrder T r']
     (hsub : ∀ a b, r' a b → r a b) (p p' s : T → ℝ≥0) (hp : ∀ a, p' a ≤ p a)
     (hprec : ∀ a b, r a b → s a + p a ≤ s b)
-    (c : Finset T) (_hc : c.Nonempty) (hchain : IsChain r' (c : Set T)) :
+    (c : Finset T) (hchain : IsChain r' (c : Set T)) :
     (∑ a ∈ c, p' a) ≤ ∑ a ∈ c, p a ∧
       (∑ a ∈ c, p a) ≤ univ.sup' univ_nonempty (fun a => s a + p a) := by
   classical
   refine ⟨sum_le_sum (fun a _ => hp a), ?_⟩
   have hc := hchain.mono_rel hsub
-  clear hchain _hc
+  clear hchain
   suffices ∀ t : ℝ≥0, (∀ a ∈ c, s a + p a ≤ t) → (∑ a ∈ c, p a) ≤ t from
     this _ fun a _ => le_sup' (fun b => s b + p b) (mem_univ a)
   -- Order the intervals by twice their midpoint so ties also allow zero durations.

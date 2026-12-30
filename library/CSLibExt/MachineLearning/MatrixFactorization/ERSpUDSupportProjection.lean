@@ -29,25 +29,25 @@ open Finset Matrix
 
 open Classical in
 /-- **Deterministic support-projection bound for the ER-SpUD objective.**
-Let $n,p$ be positive integers, $X$ a real $n$ by $p$ matrix, and $b,z$ real vectors of
-length $n$ with $b^T z=1$. Let $J=\{i\mid b_i\ne0\}$ and let $S$ consist of the
-columns of $X$ with a nonzero entry in some row in $J$. Keep the entries of $z$ on $J$
-and set the others to zero to obtain $z_0$. Put $z_1=z-z_0$. Then
+Let $n,p \in \mathbb{N}$, $X$ a real $n \times p$ matrix, and $b,z \in \mathbb{R}^n$. Let
+$J=\{i\mid b_i\ne0\}$ and let $S$ consist of the columns of $X$ with a nonzero entry in some row
+in $J$. Keep the entries of $z$ on $J$ and set the others to zero to obtain $z_0$. Put
+$z_1=z-z_0$. Then
 
 $$
 \|z^T X\|_1 \ge \|z_0^T X\|_1 + \|z_1^T X\|_1 - 2\|z_1^T X_S\|_1.
 $$
 
-Each norm sums the absolute values of the entries. The last sum runs over the columns
-in $S$ and is zero when $S$ is empty. Positivity of the dimensions and the constraint
-$b^T z=1$ specify the optimization problem. The inequality itself does not need them.
+Each norm sums the absolute values of the entries; the last sum runs over the columns in $S$ and
+is zero when $S$ is empty. The cited optimization setting assumes $n, p > 0$ and $b^T z = 1$;
+the inequality here holds for all $n, p \in \mathbb{N}$ and $b, z \in \mathbb{R}^n$.
 
 Source: D. A. Spielman, H. Wang, and J. Wright, “Exact Recovery of Sparsely-Used Dictionaries,”
 Proceedings of the 25th Annual Conference on Learning Theory (COLT 2012), PMLR 23,
 published proceedings version, Section 7, equation (6), p. 37.9.
 https://proceedings.mlr.press/v23/spielman12.html (not read; unverified). -/
-lemma support_projection_bound {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
-    (X : Matrix (Fin n) (Fin p) ℝ) (b z : Fin n → ℝ) (_hb : b ⬝ᵥ z = 1) :
+lemma support_projection_bound {n p : ℕ}
+    (X : Matrix (Fin n) (Fin p) ℝ) (b z : Fin n → ℝ) :
     let J := Function.support b
     let S := univ.filter fun j => ∃ i ∈ J, X i j ≠ 0
     let z₀ := J.indicator z

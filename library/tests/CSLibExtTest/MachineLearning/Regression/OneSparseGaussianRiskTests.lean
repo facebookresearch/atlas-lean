@@ -25,7 +25,7 @@ example :
     let μ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1)) (diagonal fun _ => 4)
     (∫ z, (z 0 / √4 - ⟪w, z⟫) ^ 2 ∂μ) = 0 := by
   intro w μ
-  have h := regression_risk (d := 1) (by decide) (fun _ => 4) (by norm_num) 0 w
+  have h := regression_risk (d := 1) (fun _ => 4) (by norm_num) 0 w
   have hs : √(4 : ℝ) = 2 := (Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)).mpr (by norm_num)
   norm_num [w, hs, sum_erase_eq_sub (mem_univ _), Fin.sum_univ_succ] at h ⊢
   exact h
@@ -36,7 +36,7 @@ example :
     let μ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) (diagonal fun _ => 1)
     (∫ z, (z 1 - ⟪w, z⟫) ^ 2 ∂μ) = 5 := by
   intro w μ
-  have h := regression_risk (d := 2) (by decide) (fun _ => 1) (by simp) 1 w
+  have h := regression_risk (d := 2) (fun _ => 1) (by simp) 1 w
   norm_num [w, μ, sum_erase_eq_sub (mem_univ _), Fin.sum_univ_succ, Real.sq_sqrt] at h ⊢
   exact h
 

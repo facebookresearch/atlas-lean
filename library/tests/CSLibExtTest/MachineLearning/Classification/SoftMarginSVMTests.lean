@@ -28,13 +28,10 @@ example : svmSlackCost 3 ![2] (svmHinge !![1; 2] ![1, -1] ![2] 1) = 15 := by
 private abbrev X : Matrix (Fin 2) (Fin 1) ℝ := 0
 private noncomputable abbrev y : Fin 2 → ℝ := ![1, -1]
 
-private lemma labels (i : Fin 2) : y i = -1 ∨ y i = 1 := by
-  fin_cases i <;> norm_num [y]
-
 example : HasSVMMargins X y 0 0 ![1, 1] ∧
     ∀ v c ζ, HasSVMMargins X y v c ζ →
       svmSlackCost (d := 1) 1 0 ![1, 1] ≤ svmSlackCost 1 v ζ := by
-  apply (isMin_svmSlackCost_iff X y 1 (by decide) (by decide) labels zero_lt_one 0 0 _).2
+  apply (isMin_svmSlackCost_iff X y 1 (by decide) 0 0 _).2
   constructor
   · intro v c
     norm_num [svmObjective, X, y, Fin.sum_univ_two, dotProduct]
@@ -50,7 +47,7 @@ example : HasSVMMargins X y 0 0 ![1, 2] ∧
     intro i
     fin_cases i <;> norm_num [X, y]
   refine ⟨hf, fun hmin ↦ ?_⟩
-  have h := (isMin_svmSlackCost_iff X y 1 (by decide) (by decide) labels zero_lt_one 0 0 _).1
+  have h := (isMin_svmSlackCost_iff X y 1 (by decide) 0 0 _).1
     ⟨hf, hmin⟩
   have he := congrFun h.2 1
   norm_num [svmHinge, X, y] at he

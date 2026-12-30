@@ -84,21 +84,19 @@ private lemma min_slacks_iff (hm : 0 < m) (lam : ℝ) (w : Fin d → ℝ) (b : �
   · rintro ⟨hmin, rfl⟩
     exact ⟨le_rfl, fun v c ζ hζ ↦ (hmin v c).trans ((hmono v).monotone hζ)⟩
 
-/-- **Slack and hinge formulations of affine soft-margin SVM.** For $m,d \ge 1$, a real
-$m \times d$ design, labels in $\{-1,1\}$ and $\lambda > 0$, a triple $(w,b,\xi)$ minimizes
-$\lambda\|w\|_2^2 + (\sum_i \xi_i)/m$ subject to $\xi_i \ge 0$ and
-$y_i(x_i^\top w+b) \ge 1-\xi_i$
-if and only if $(w,b)$ minimizes $\lambda\|w\|_2^2$ plus the mean hinge loss and every $\xi_i$
-equals its hinge loss. The intercept $b$ is unpenalized.
+/-- **Slack and hinge formulations of affine soft-margin SVM.** For $m \ge 1$, $d \in \mathbb{N}$,
+a real $m \times d$ design, real labels $y \in \mathbb{R}^m$, and $\lambda \in \mathbb{R}$, a
+triple $(w,b,\xi)$ minimizes $\lambda\|w\|_2^2 + (\sum_i \xi_i)/m$ subject to $\xi_i \ge 0$
+and $y_i(x_i^\top w+b) \ge 1-\xi_i$ if and only if $(w,b)$ minimizes $\lambda\|w\|_2^2$ plus
+the mean hinge loss and every $\xi_i$ equals its hinge loss. The intercept $b$ is unpenalized.
 
-The assumptions `_hd`, `_hy` and `_hlam` retain the dimension, label and regularization
-conditions of the SVM program. Eliminating slacks uses only positivity of the sample size.
+The source states the SVM program for $d \ge 1$, $y_i \in \{-1, 1\}$, and $\lambda > 0$;
+eliminating slacks requires only $m > 0$.
 
 Source: [S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory
 to Algorithms* (§15.2, (15.4), (15.5) and Claim 15.5 with its proof,
 p. 207)][shalevshwartz2014understanding] (not read; unverified). -/
-theorem isMin_svmSlackCost_iff (lam : ℝ) (_hd : 0 < d) (hm : 0 < m)
-    (_hy : ∀ i, y i = -1 ∨ y i = 1) (_hlam : 0 < lam)
+theorem isMin_svmSlackCost_iff (lam : ℝ) (hm : 0 < m)
     (w : Fin d → ℝ) (b : ℝ) (ξ : Fin m → ℝ) :
     (HasSVMMargins X y w b ξ ∧ ∀ v c ζ, HasSVMMargins X y v c ζ →
       svmSlackCost lam w ξ ≤ svmSlackCost lam v ζ) ↔
