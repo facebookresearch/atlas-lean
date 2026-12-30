@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/behavior-trees/parallel-compositions/right-child-given-by-its-second-coordinate.md"}], "id": "af_cd596110e2ccfe87b1fbbf22", "object": [{"location": {"declaration": "Cslib.Planning.BehaviorTree.rightChild"}}]}
