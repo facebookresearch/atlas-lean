@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.KLSBoundsKlsLeThinShellVarianceLogSquared
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
@@ -98,18 +99,5 @@ public theorem_wanted catalogue_poincare_lower_bound {n : ℕ} (hn : 0 < n)
     {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
     ENNReal.ofReal (1 / Real.pi) * inverseCheegerConstant μ ^ 2 ≤
       smoothPoincareConstant μ
-
-/-- **Dimensional KLS constant versus thin-shell variance, up to a squared logarithm.** Let
-$\Sigma \in [0, \infty]$ be the thin-shell variance constant: the supremum, over all dimensions
-$m \ge 1$ and all isotropic log-concave probability measures $\mu$ on $\mathbb{R}^m$, of
-$\frac{1}{m} \int (\lVert x \rVert^2 - m)^2 \, d\mu(x)$. There is a real $C > 0$ such that for
-every integer $n \ge 3$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n^2 \le C (\log n)^2 \, \Sigma$.
-
-Source: Jambulapati--Lee--Vempala, arXiv:2208.11644v1, KLS/thin-shell comparison. -/
-public theorem_wanted kls_le_thinShell_variance_log_squared :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 3 ≤ n →
-      dimensionalKlsConstant n ^ 2 ≤
-        ENNReal.ofReal (C * Real.log n ^ 2) * thinShellVarianceConstant
 
 end MathlibExt.Probability.KLS
