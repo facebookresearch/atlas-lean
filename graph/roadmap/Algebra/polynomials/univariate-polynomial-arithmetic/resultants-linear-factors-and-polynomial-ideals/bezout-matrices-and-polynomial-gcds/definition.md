@@ -9,17 +9,17 @@ The expression on the left is the Cayley quotient, a polynomial of degree at mos
 ## Depends on
 
 - [Field](../../../../rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../polynomial-ring.md)
+- [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), here equal to zero.
+- [Polynomials in one variable over a semiring](../../polynomial-ring.md), over $K$ and over the coefficient ring $K[x]$.
 - [Module over a semiring](../../../../modules/module.md)
-- [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Submodule](../../../../modules/submodule.md), for the $K$-subspace of $K[t]$ in which all coefficients of index at least $n$ vanish.
+- [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md), for coordinates in the ordered basis $\Phi$.
+- [A product basis for the tensor product of free modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md), for the coefficient array in the basis $\phi_i(t)\phi_j(x)$.
 
 ## Proof depends on
 
-None; this is a definition.
-
-## Expansion
-
-Local prerequisites still needed are field characteristic, coefficient matrices in a product basis, and division by the difference of the two variables.
+- [The factor theorem for a linear polynomial](../../factor-theorem.md), for divisibility by $t-x$ in $K[x][t]$.
+- [Natural degree of a product](../../natural-degree-of-a-product/statement.md), for the degree bound in each variable when the numerator is nonzero.
 
 ## Sources
 
