@@ -50,6 +50,7 @@ import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.RingTheory.MvPowerSeries.Inverse
+import Mathlib.RingTheory.MvPowerSeries.Rename
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -291,15 +292,7 @@ noncomputable def iota (a : MvPowerSeries τ R) : MvPowerSeries (τ ⊕ κ) R :=
   subst (fun t => (X (Sum.inl t) : MvPowerSeries (τ ⊕ κ) R)) a
 
 theorem hasSubst_Xinl : HasSubst (fun t : τ => (X (Sum.inl t) : MvPowerSeries (τ ⊕ κ) R)) := by
-  classical
-  refine ⟨fun t => by rw [constantCoeff_X]; exact IsNilpotent.zero, fun d => ?_⟩
-  apply Set.Subsingleton.finite
-  intro t₁ h₁ t₂ h₂
-  simp only [Set.mem_ofPred_eq, coeff_X] at h₁ h₂
-  split_ifs at h₁ h₂ with e₁ e₂
-  · have := e₁.symm.trans e₂
-    exact Sum.inl_injective (Finsupp.single_left_injective one_ne_zero this)
-  all_goals simp_all
+  exact HasSubst.X.comp_injective Sum.inl_injective
 
 theorem constantCoeff_iota (a : MvPowerSeries τ R) (ha : constantCoeff a = 0) :
     constantCoeff (iota (κ := κ) a) = 0 :=
@@ -474,15 +467,13 @@ theorem theta0_Gfam (A : σ → MvPowerSeries τ R) (B : σ → κ → MvPowerSe
   rw [map_mul, theta0, substAlgHom_X]
   simp [a0]
 
-omit [Fintype σ] in
-theorem prod_X_pow_eq_monomial (n : τ →₀ ℕ) :
-    (n.prod fun t e => (X t : MvPowerSeries τ D) ^ e) = monomial n 1 :=
-  (MvPowerSeries.monomial_one_eq n).symm
-
 omit [Fintype σ] [Fintype κ] in
-theorem prod_X_pow_eq_monomial' (n : τ →₀ ℕ) :
-    (n.prod fun t e => (X t : MvPowerSeries τ R) ^ e) = monomial n 1 :=
-  (MvPowerSeries.monomial_one_eq n).symm
+/-- Two natural-valued multi-indices on a disjoint sum are equal exactly when their
+components on each summand are equal. -/
+private theorem sumElim_eq_iff {a c : τ →₀ ℕ} {b d : κ →₀ ℕ} :
+    a.sumElim b = c.sumElim d ↔ a = c ∧ b = d := by
+  rw [← Finsupp.sumFinsuppEquivProdFinsupp.injective.eq_iff]
+  simp [Finsupp.sumFinsuppEquivProdFinsupp_apply]
 
 omit [Fintype σ] in
 open Classical in
@@ -491,19 +482,10 @@ theorem coeff_prod_ak (k : κ) (m : τ →₀ ℕ) (n : τ ⊕ κ →₀ ℕ) :
     coeff m (n.prod fun u e => ak (R := R) k u ^ e) =
       if n = m.sumElim 0 then 1 else if n =
           m.sumElim (Finsupp.single k 1) then DualNumber.eps else 0 := by
-  set nτ : τ →₀ ℕ := n.comapDomain Sum.inl Sum.inl_injective.injOn with hnτ
-  set nκ : κ →₀ ℕ := n.comapDomain Sum.inr Sum.inr_injective.injOn with hnκ
-  have hn : n = nτ.sumElim nκ := (Finsupp.comapDomain_sumElim_comapDomain n).symm
-  have hsplit : ∀ (c : κ →₀ ℕ), (nτ.sumElim nκ = m.sumElim c ↔ m = nτ ∧ nκ = c) := by
-    intro c
-    constructor
-    · intro h
-      exact ⟨Eq.symm (by simpa using congrArg (fun c =>
-          Finsupp.comapDomain Sum.inl c Sum.inl_injective.injOn) h),
-        by simpa using congrArg (fun c => Finsupp.comapDomain Sum.inr c Sum.inr_injective.injOn) h⟩
-    · rintro ⟨h₁, h₂⟩; rw [h₁, h₂]
-  rw [hn, Finsupp.prod_sumElim]
-  simp only [Function.comp_def, ak, Sum.elim_inl, Sum.elim_inr, prod_X_pow_eq_monomial]
+  obtain ⟨nτ, nκ, rfl⟩ : ∃ (a : τ →₀ ℕ) (b : κ →₀ ℕ), n = a.sumElim b :=
+    ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain n).symm⟩
+  rw [Finsupp.prod_sumElim]
+  simp only [Function.comp_def, ak, Sum.elim_inl, Sum.elim_inr, ← monomial_one_eq]
   have hY : (nκ.prod fun k' e => ((if k' =
       k then C DualNumber.eps else 0 : MvPowerSeries τ D)) ^ e) =
       if nκ = 0 then 1 else if nκ = Finsupp.single k 1 then C DualNumber.eps else 0 := by
@@ -511,13 +493,7 @@ theorem coeff_prod_ak (k : κ) (m : τ →₀ ℕ) (n : τ ⊕ κ →₀ ℕ) :
     · rw [h0, ite_eq_left rfl, Finsupp.prod_zero_index]
     rw [ite_eq_right h0]
     by_cases hsupp : nκ.support ⊆ {k}
-    · have hj : nκ = Finsupp.single k (nκ k) := by
-        ext k'
-        by_cases hk' : k' = k
-        · subst hk'; rw [Finsupp.single_eq_same]
-        · rw [Finsupp.single_eq_of_ne hk']
-          by_contra hne
-          exact hk' (Finset.mem_singleton.1 (hsupp (Finsupp.mem_support_iff.2 hne)))
+    · have hj := Finsupp.support_subset_singleton.mp hsupp
       have hk0 : nκ k ≠ 0 := fun h => h0 (by rw [hj, h, Finsupp.single_zero])
       rw [hj, Finsupp.prod_single_index (by simp), ite_eq_left rfl]
       obtain ⟨j, hjj⟩ : ∃ j, nκ k = j + 1 := ⟨nκ k - 1, by omega⟩
@@ -541,10 +517,9 @@ theorem coeff_prod_ak (k : κ) (m : τ →₀ ℕ) (n : τ ⊕ κ →₀ ℕ) :
       rw [h, Finsupp.mem_support_iff, Finsupp.single_eq_of_ne hk'] at hk'mem
       exact hk'mem rfl
   rw [hY]
-  simp only [hsplit]
+  simp only [sumElim_eq_iff, eq_comm (a := nτ)]
   have hk1 : (Finsupp.single k 1 : κ →₀ ℕ) ≠ 0 := by simp
-  clear_value nτ nκ
-  clear hY hn hnτ hnκ hsplit
+  clear hY
   split_ifs <;> simp_all [coeff_monomial, coeff_mul_C, eq_comm (a := (0 : κ →₀ ℕ))]
 
 omit [Fintype σ] in
@@ -553,9 +528,7 @@ theorem coeff_theta (k : κ) (g : MvPowerSeries (τ ⊕ κ) R) (m : τ →₀ �
       (coeff (m.sumElim (Finsupp.single k 1)) g) • DualNumber.eps := by
   classical
   have hne : m.sumElim (0 : κ →₀ ℕ) ≠ m.sumElim (Finsupp.single k 1) := by
-    intro h
-    have := congrArg (fun c => c (Sum.inr k)) h
-    simp at this
+    simp [sumElim_eq_iff, eq_comm (a := (0 : κ →₀ ℕ))]
   rw [theta_apply, coeff_subst (hasSubst_ak k),
     finsum_eq_sum_of_support_subset (s := {m.sumElim 0, m.sumElim (Finsupp.single k 1)})]
   · rw [Finset.sum_pair hne, coeff_prod_ak, coeff_prod_ak, ite_eq_left rfl, ite_eq_right hne.symm,
@@ -569,65 +542,14 @@ theorem coeff_theta (k : κ) (g : MvPowerSeries (τ ⊕ κ) R) (m : τ →₀ �
     rw [ite_eq_right h.1, ite_eq_right h.2, smul_zero] at hn
     exact hn rfl
 
-omit [Fintype σ] [Fintype κ] in
-theorem coeff_pderiv (Q : MvPolynomial σ R) (i : σ) (n : σ →₀ ℕ) :
-    (MvPolynomial.pderiv i Q).coeff n = ((n i + 1 : ℕ) : R) * Q.coeff (n + Finsupp.single i 1) := by
-  classical
-  induction Q using MvPolynomial.induction_on' with
-  | monomial s a =>
-    rw [MvPolynomial.pderiv_monomial, MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial]
-    by_cases hs : s = n + Finsupp.single i 1
-    · subst hs
-      rw [ite_eq_left (add_tsub_cancel_right _ _), ite_eq_left rfl, Finsupp.add_apply,
-          Finsupp.single_eq_same, mul_comm]
-    · rw [ite_eq_right hs, mul_zero]
-      split_ifs with h
-      · have hsi : s i = 0 := by
-          by_contra hne
-          apply hs
-          rw [← h]
-          exact (tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2
-              hne))).symm
-        rw [hsi, Nat.cast_zero, mul_zero]
-      · rfl
-  | add p q hp hq =>
-    rw [map_add, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-      Finsupp.add_apply, hp, hq, mul_add]
-
-open Classical in
-noncomputable def lowDeg (σ : Type*) [Fintype σ] (N : ℕ) : Finset (σ →₀ ℕ) :=
-  ((Fintype.piFinset fun _ : σ => Finset.range (N + 1)).image fun f =>
-      Finsupp.equivFunOnFinite.symm f).filter
-    fun n => n.degree ≤ N
-
-omit [Fintype κ] in
-theorem mem_lowDeg {N : ℕ} (n : σ →₀ ℕ) : n ∈ lowDeg σ N ↔ n.degree ≤ N := by
-  classical
-  rw [lowDeg, Finset.mem_filter]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    refine ⟨Finset.mem_image.2 ⟨fun s => n s, Fintype.mem_piFinset.2 fun s => Finset.mem_range.2
-      (Nat.lt_succ_of_le ((Finsupp.le_degree s n).trans h)), ?_⟩, h⟩
-    ext s; simp
-
 noncomputable def truncTot (N : ℕ) (f : MvPowerSeries σ R) : MvPolynomial σ R :=
-  ∑ n ∈ lowDeg σ N, MvPolynomial.monomial n (coeff n f)
-
-omit [Fintype κ] in
-theorem coeff_truncTot (N : ℕ) (f : MvPowerSeries σ R) (n : σ →₀ ℕ) :
-    (truncTot N f).coeff n = if n.degree ≤ N then coeff n f else 0 := by
-  classical
-  rw [truncTot, MvPolynomial.coeff_sum]
-  simp only [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
-  simp only [mem_lowDeg]
+  truncTotal (N + 1) f
 
 omit [Fintype κ] in
 theorem le_order_sub_truncTot (N : ℕ) (f : MvPowerSeries σ R) :
     ((N + 1 : ℕ) : ℕ∞) ≤ (f - (truncTot N f : MvPowerSeries σ R)).order :=
   nat_le_order fun n hn => by
-    rw [map_sub, MvPolynomial.coeff_coe, coeff_truncTot, ite_eq_left (by omega), sub_self]
+    rw [map_sub, MvPolynomial.coeff_coe, truncTot, coeff_truncTotal _ hn, sub_self]
 
 omit [Fintype κ] in
 theorem le_order_Df_sub (f : MvPowerSeries σ R) (Df : σ → MvPowerSeries σ R)
@@ -636,43 +558,30 @@ theorem le_order_Df_sub (f : MvPowerSeries σ R) (Df : σ → MvPowerSeries σ R
     (N : ℕ) (i : σ) :
     (N : ℕ∞) ≤ (Df i - (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R)).order :=
   nat_le_order fun n hn => by
-    rw [map_sub, MvPolynomial.coeff_coe, coeff_pderiv, coeff_truncTot, hDf,
-      ite_eq_left (by rw [map_add, Finsupp.degree_single]; omega), sub_self]
-
-omit [Fintype σ] in
-theorem one_le_iInf_order (A : σ → MvPowerSeries τ R) (hA : ∀ i, constantCoeff (A i) = 0)
-    (B : σ → κ → MvPowerSeries τ R) : (1 : ℕ∞) ≤ ⨅ i, (Gfam A B i).order := by
-  refine le_iInf fun i => nat_le_order fun d hd => ?_
-  have : d = 0 := (Finsupp.degree_eq_zero_iff d).1 (by omega)
-  rw [this, coeff_zero_eq_constantCoeff_apply, constantCoeff_Gfam A hA B]
-
-omit [Fintype σ] [Fintype κ] in
-theorem one_le_iInf_order' (A : σ → MvPowerSeries τ R) (hA : ∀ i, constantCoeff (A i) = 0) :
-    (1 : ℕ∞) ≤ ⨅ i, (A i).order := by
-  refine le_iInf fun i => nat_le_order fun d hd => ?_
-  have : d = 0 := (Finsupp.degree_eq_zero_iff d).1 (by omega)
-  rw [this, coeff_zero_eq_constantCoeff_apply, hA]
+    rw [map_sub, MvPolynomial.coeff_coe, MvPolynomial.coeff_pderiv, truncTot,
+      coeff_truncTotal _ (by rw [map_add, Finsupp.degree_single]; omega), hDf,
+      Nat.cast_succ, mul_comm, sub_self]
 
 omit [Fintype σ] [Fintype κ] in
 theorem degree_sumElim (m : τ →₀ ℕ) (c : κ →₀ ℕ) : (m.sumElim c).degree = m.degree + c.degree := by
   rw [Finsupp.sumElim_eq_add, map_add, Finsupp.degree_mapDomain, Finsupp.degree_mapDomain]
 
-theorem coeff_subst_eq_coeff_aeval (f : MvPowerSeries σ R) (A : σ → MvPowerSeries τ R)
-    (hA : ∀ i, constantCoeff (A i) = 0) (B : σ → κ → MvPowerSeries τ R) (N : ℕ) (e : τ ⊕ κ →₀ ℕ)
-    (he : e.degree ≤ N) :
-    coeff e (subst (Gfam A B) f) = coeff e (MvPolynomial.aeval (Gfam A B) (truncTot N f)) := by
-  have hG := hasSubst_Gfam A hA B
-  have hdec : subst (Gfam A B) f = subst (Gfam A B) (truncTot N f : MvPowerSeries σ R) +
-      subst (Gfam A B) (f - (truncTot N f : MvPowerSeries σ R)) := by
-    rw [← subst_add hG]; congr 1; ring
-  rw [hdec, subst_coe, map_add]
-  convert add_zero _
-  apply coeff_of_lt_order
-  calc ((e.degree : ℕ) : ℕ∞) < (N + 1 : ℕ) := by exact_mod_cast Nat.lt_succ_of_le he
-    _ ≤ (f - (truncTot N f : MvPowerSeries σ R)).order := le_order_sub_truncTot N f
-    _ ≤ (⨅ i, (Gfam A B i).order) * (f - (truncTot N f : MvPowerSeries σ R)).order :=
-        le_mul_of_one_le_left (by simp) (one_le_iInf_order A hA B)
-    _ ≤ _ := le_order_subst hG _
+omit [Fintype σ] [Fintype κ] in
+/-- Over a commutative ring, let a series in finitely many variables differ from a polynomial
+by a series of order at least $N$. After substituting series with zero constant terms and
+multiplying by any series, the coefficients of each monomial of degree below $N$ agree. -/
+private theorem coeff_mul_subst_eq_coeff_mul_aeval [hσ : Finite σ] (A : σ → MvPowerSeries τ R)
+    (hA : ∀ i, constantCoeff (A i) = 0) (b : MvPowerSeries τ R) {f : MvPowerSeries σ R}
+    {P : MvPolynomial σ R} {N : ℕ} (h : (N : ℕ∞) ≤ (f - (P : MvPowerSeries σ R)).order)
+    (m : τ →₀ ℕ) (hm : m.degree < N) :
+    coeff m (b * subst A f) = coeff m (b * MvPolynomial.aeval A P) := by
+  have ha := hasSubst_of_constantCoeff_zero hA
+  apply coeff_eq_of_lt_order_sub
+  rw [← mul_sub, ← subst_coe, ← subst_sub ha]
+  refine lt_of_lt_of_le (by exact_mod_cast hm : (m.degree : ℕ∞) < N) ?_
+  refine h.trans (le_trans ?_ (le_add_self.trans le_order_mul))
+  refine le_trans (le_mul_of_one_le_left (by simp) ?_) (le_order_subst ha _)
+  exact le_iInf fun i => one_le_order_iff_constCoeff_eq_zero.mpr (hA i)
 
 theorem coeff_theta_subst (k : κ) (f : MvPowerSeries σ R) (Df : σ → MvPowerSeries σ R)
     (hDf : ∀ (i : σ) (m : σ →₀ ℕ),
@@ -686,42 +595,15 @@ theorem coeff_theta_subst (k : κ) (f : MvPowerSeries σ R) (Df : σ → MvPower
       coeff m (∑ i,
           B i k * MvPolynomial.aeval A (MvPolynomial.pderiv i (truncTot (m.degree + 1) f))) := by
   set N := m.degree + 1 with hN
-  have hAs : HasSubst A := hasSubst_of_constantCoeff_zero hA
-  refine ⟨coeff_subst_eq_coeff_aeval f A hA B N _ (by rw [degree_sumElim]; omega), ?_, ?_⟩
-  · have hdec : subst A f = subst A (truncTot N f : MvPowerSeries σ R) +
-        subst A (f - (truncTot N f : MvPowerSeries σ R)) := by
-      rw [← subst_add hAs]; congr 1; ring
-    rw [hdec, subst_coe, map_add]
-    convert add_zero _
-    apply coeff_of_lt_order
-    calc ((m.degree : ℕ) : ℕ∞) < (N + 1 : ℕ) := by exact_mod_cast (by omega : m.degree < N + 1)
-      _ ≤ (f - (truncTot N f : MvPowerSeries σ R)).order := le_order_sub_truncTot N f
-      _ ≤ (⨅ i, (A i).order) * (f - (truncTot N f : MvPowerSeries σ R)).order :=
-          le_mul_of_one_le_left (by simp) (one_le_iInf_order' A hA)
-      _ ≤ _ := le_order_subst hAs _
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [one_mul] using coeff_mul_subst_eq_coeff_mul_aeval (Gfam A B)
+      (constantCoeff_Gfam A hA B) 1 (le_order_sub_truncTot N f) (m.sumElim c)
+      (by rw [degree_sumElim]; omega)
+  · simpa only [one_mul] using coeff_mul_subst_eq_coeff_mul_aeval A hA 1
+      (le_order_sub_truncTot N f) m (by omega)
   · rw [map_sum, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hdec : subst A (Df i) =
-        subst A (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R) +
-        subst A (Df i - (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R)) := by
-      rw [← subst_add hAs]; congr 1; ring
-    rw [hdec, subst_coe, mul_add, map_add]
-    convert add_zero _
-    apply coeff_of_lt_order
-    calc ((m.degree : ℕ) : ℕ∞) < N := by exact_mod_cast (by omega : m.degree < N)
-      _ ≤ (Df i -
-          (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R)).order :=
-              le_order_Df_sub f Df hDf N i
-      _ ≤ (⨅ i,
-          (A i).order) * (Df i -
-              (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R)).order :=
-          le_mul_of_one_le_left (by simp) (one_le_iInf_order' A hA)
-      _ ≤ (subst A (Df i -
-          (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R))).order := le_order_subst hAs _
-      _ ≤ (B i k).order + (subst A (Df i -
-          (MvPolynomial.pderiv i (truncTot N f) : MvPowerSeries σ R))).order :=
-          le_add_self
-      _ ≤ _ := le_order_mul
+    exact Finset.sum_congr rfl fun i _ =>
+      coeff_mul_subst_eq_coeff_mul_aeval A hA (B i k) (le_order_Df_sub f Df hDf N i) m (by omega)
 
 theorem main1 (f : MvPowerSeries σ R) (Df : σ → MvPowerSeries σ R)
     (hDf : ∀ (i : σ) (m : σ →₀ ℕ),
@@ -751,18 +633,10 @@ open Classical in
 theorem coeff_prod_a0 (m : τ →₀ ℕ) (n : τ ⊕ κ →₀ ℕ) :
     coeff m (n.prod fun u e => a0 (R := R) (κ := κ) u ^ e) = if n = m.sumElim 0 then 1 else 0 := by
   classical
-  set nτ : τ →₀ ℕ := n.comapDomain Sum.inl Sum.inl_injective.injOn with hnτ
-  set nκ : κ →₀ ℕ := n.comapDomain Sum.inr Sum.inr_injective.injOn with hnκ
-  have hn : n = nτ.sumElim nκ := (Finsupp.comapDomain_sumElim_comapDomain n).symm
-  have hsplit : (nτ.sumElim nκ = m.sumElim 0 ↔ m = nτ ∧ nκ = 0) := by
-    constructor
-    · intro h
-      exact ⟨Eq.symm (by simpa using congrArg (fun c =>
-          Finsupp.comapDomain Sum.inl c Sum.inl_injective.injOn) h),
-        by simpa using congrArg (fun c => Finsupp.comapDomain Sum.inr c Sum.inr_injective.injOn) h⟩
-    · rintro ⟨h₁, h₂⟩; rw [h₁, h₂]
-  rw [hn, Finsupp.prod_sumElim]
-  simp only [Function.comp_def, a0, Sum.elim_inl, Sum.elim_inr, prod_X_pow_eq_monomial']
+  obtain ⟨nτ, nκ, rfl⟩ : ∃ (a : τ →₀ ℕ) (b : κ →₀ ℕ), n = a.sumElim b :=
+    ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain n).symm⟩
+  rw [Finsupp.prod_sumElim]
+  simp only [Function.comp_def, a0, Sum.elim_inl, Sum.elim_inr, ← monomial_one_eq]
   have hY : (nκ.prod fun _ e => ((0 : MvPowerSeries τ R)) ^ e) = if nκ = 0 then 1 else 0 := by
     by_cases h0 : nκ = 0
     · rw [h0, ite_eq_left rfl, Finsupp.prod_zero_index]
@@ -770,9 +644,8 @@ theorem coeff_prod_a0 (m : τ →₀ ℕ) (n : τ ⊕ κ →₀ ℕ) :
       obtain ⟨k', hk'⟩ := Finsupp.support_nonempty_iff.2 h0
       rw [Finsupp.prod, Finset.prod_eq_zero hk' (by rw [zero_pow (Finsupp.mem_support_iff.1 hk')])]
   rw [hY]
-  simp only [hsplit]
-  clear_value nτ nκ
-  clear hY hn hnτ hnκ hsplit
+  simp only [sumElim_eq_iff, eq_comm (a := nτ)]
+  clear hY
   split_ifs <;> simp_all [coeff_monomial]
 
 omit [Fintype σ] in
@@ -862,39 +735,6 @@ theorem sum {ι : Type*} (s : Finset ι) {F G : ι → MvPowerSeries σ S} (h : 
   rw [map_sum, map_sum]
   exact Finset.sum_congr rfl fun i hi => h i hi m hm
 
-theorem mul {f' g' : MvPowerSeries σ S} (h₁ : Cong n f g) (h₂ : Cong n f' g') : Cong n (f *
-    f') (g * g') := by
-  classical
-  intro m hm
-  rw [coeff_mul, coeff_mul]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  have hx' := Finset.HasAntidiagonal.mem_antidiagonal.1 hx
-  have h1 : x.1.degree ≤ n := by
-    have := congrArg Finsupp.degree hx'; rw [map_add] at this; omega
-  have h2 : x.2.degree ≤ n := by
-    have := congrArg Finsupp.degree hx'; rw [map_add] at this; omega
-  rw [h₁ _ h1, h₂ _ h2]
-
-theorem prod {ι : Type*} (s : Finset ι) {F G : ι → MvPowerSeries σ S} (h : ∀ i ∈ s,
-    Cong n (F i) (G i)) :
-    Cong n (∏ i ∈ s, F i) (∏ i ∈ s, G i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; exact refl _
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.prod_insert ha]
-    exact mul (h a (Finset.mem_insert_self a s)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-theorem pow (h₁ : Cong n f g) (k : ℕ) : Cong n (f ^ k) (g ^ k) := by
-  induction k with
-  | zero => simp only [pow_zero]; exact refl _
-  | succ k ih => rw [pow_succ, pow_succ]; exact ih.mul h₁
-
-theorem finsuppProd {ι : Type*} (d : ι →₀ ℕ) {F G : ι → MvPowerSeries σ S} (h : ∀ i,
-    Cong n (F i) (G i)) :
-    Cong n (d.prod fun i e => F i ^ e) (d.prod fun i e => G i ^ e) :=
-  prod _ fun i _ => (h i).pow _
-
 theorem iff_le_order : Cong n f g ↔ ((n + 1 : ℕ) : ℕ∞) ≤ (f - g).order := by
   constructor
   · intro h
@@ -912,72 +752,15 @@ theorem substLeft {τ : Type*} {a : σ → MvPowerSeries τ S} (ha : HasSubst a)
   rw [iff_le_order] at hfg ⊢
   rw [← subst_sub ha]
   refine hfg.trans ((le_mul_of_one_le_left (by simp) ?_).trans (le_order_subst ha _))
-  refine le_iInf fun i => nat_le_order fun d hd => ?_
-  have : d = 0 := (Finsupp.degree_eq_zero_iff d).1 (by omega)
-  rw [this, coeff_zero_eq_constantCoeff_apply, ha0]
+  exact le_iInf fun i => one_le_order_iff_constCoeff_eq_zero.mpr (ha0 i)
 
 theorem substRight {τ : Type*} {a b : τ → MvPowerSeries σ S} (ha : HasSubst a) (hb : HasSubst b)
     (hab : ∀ i, Cong n (a i) (b i)) (F : MvPowerSeries τ S) : Cong n (subst a F) (subst b F) := by
   intro m hm
   rw [coeff_subst ha, coeff_subst hb]
-  exact finsum_congr fun d => by rw [(finsuppProd d hab) m hm]
+  exact finsum_congr fun d => by rw [MvFormalGroup.coeff_finsuppProd_pow_congr hab d hm]
 
 end Cong
-
-theorem card_le_order_prod {ι : Type*} (s : Finset ι) (u : ι → MvPowerSeries σ S)
-    (hu : ∀ i ∈ s, constantCoeff (u i) = 0) : (s.card : ℕ∞) ≤ (∏ i ∈ s, u i).order := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, Nat.cast_add, Nat.cast_one,
-        add_comm]
-    refine le_trans (add_le_add ?_ (ih fun i hi => hu i (Finset.mem_insert_of_mem hi))) le_order_mul
-    refine nat_le_order fun d hd => ?_
-    have : d = 0 := (Finsupp.degree_eq_zero_iff d).1 (by omega)
-    rw [this, coeff_zero_eq_constantCoeff_apply, hu a (Finset.mem_insert_self a s)]
-
-theorem Cong.prod_of_cong_one {ι : Type*} (s : Finset ι) (u v : ι → MvPowerSeries σ S)
-    (hu : ∀ i ∈ s, constantCoeff (u i) = 0) (hv : ∀ i ∈ s, constantCoeff (v i) = 0)
-    (h : ∀ i ∈ s, Cong 1 (u i) (v i)) : Cong s.card (∏ i ∈ s, u i) (∏ i ∈ s, v i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; exact Cong.refl _
-  | insert a s ha ih =>
-    have hu' := fun i hi => hu i (Finset.mem_insert_of_mem hi)
-    have hv' := fun i hi => hv i (Finset.mem_insert_of_mem hi)
-    have ih' := ih hu' hv' fun i hi => h i (Finset.mem_insert_of_mem hi)
-    rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_notMem ha,
-        Cong.iff_le_order,
-      show u a * ∏ i ∈ s, u i - v a * ∏ i ∈ s, v i =
-        (u a - v a) * ∏ i ∈ s, u i + v a * (∏ i ∈ s, u i - ∏ i ∈ s, v i) by ring]
-    refine le_trans ?_ min_order_le_add
-    refine le_min ?_ ?_
-    · have h1 : ((2 : ℕ) : ℕ∞) ≤ (u a - v a).order := by
-        have := (Cong.iff_le_order).1 (h a (Finset.mem_insert_self a s)); exact_mod_cast this
-      have h2 := card_le_order_prod s u hu'
-      calc ((s.card + 1 + 1 : ℕ) : ℕ∞) = (2 : ℕ) + (s.card : ℕ∞) := by push_cast; ring
-        _ ≤ (u a - v a).order + (∏ i ∈ s, u i).order := add_le_add h1 h2
-        _ ≤ _ := le_order_mul
-    · have h1 : ((1 : ℕ) : ℕ∞) ≤ (v a).order := nat_le_order fun d hd => by
-        have : d = 0 := (Finsupp.degree_eq_zero_iff d).1 (by omega)
-        rw [this, coeff_zero_eq_constantCoeff_apply, hv a (Finset.mem_insert_self a s)]
-      have h2 : ((s.card + 1 : ℕ) : ℕ∞) ≤ (∏ i ∈ s, u i - ∏ i ∈ s,
-          v i).order := (Cong.iff_le_order).1 ih'
-      calc ((s.card + 1 + 1 : ℕ) : ℕ∞) = (1 : ℕ) + ((s.card + 1 : ℕ) : ℕ∞) := by push_cast; ring
-        _ ≤ (v a).order + (∏ i ∈ s, u i - ∏ i ∈ s, v i).order := add_le_add h1 h2
-        _ ≤ _ := le_order_mul
-
-theorem finsuppProd_eq_prod_sigma {ι : Type*} (d : ι →₀ ℕ) (F : ι → MvPowerSeries σ S) :
-    (d.prod fun i e => F i ^ e) = ∏ x ∈ d.support.sigma (fun i => Finset.range (d i)), F x.1 := by
-  rw [Finsupp.prod, Finset.prod_sigma]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  simp only [Finset.prod_const, Finset.card_range]
-
-theorem card_sigma_range {ι : Type*} (d : ι →₀ ℕ) : (d.support.sigma fun i =>
-    Finset.range (d i)).card = d.degree := by
-  rw [Finset.card_sigma, Finsupp.degree_apply]
-  exact Finset.sum_congr rfl fun i _ => Finset.card_range _
 
 theorem Cong.aeval_of_isHomogeneous {τ : Type*} {N : ℕ} (P : MvPolynomial τ S) (hP :
     P.IsHomogeneous N)
@@ -992,14 +775,16 @@ theorem Cong.aeval_of_isHomogeneous {τ : Type*} {N : ℕ} (P : MvPolynomial τ 
       have := hP (MvPolynomial.mem_support_iff.1 hd)
       rw [Finsupp.degree_eq_weight_one]
       simpa [Pi.one_def] using this
-    rw [finsuppProd_eq_prod_sigma, finsuppProd_eq_prod_sigma, ← hdeg, ← card_sigma_range d]
-    exact Cong.prod_of_cong_one _ _ _ (fun x _ => ha x.1) (fun x _ => hb x.1) (fun x _ => hab x.1)
+    intro m hm
+    exact MvFormalGroup.coeff_finsuppProd_pow_sub_congr (N := 2) (by omega) ha hb
+      (fun i e he => hab i e (by omega)) (by omega)
   conv_lhs => rw [P.as_sum]
   conv_rhs => rw [P.as_sum]
   rw [map_sum, map_sum]
   refine Cong.sum _ fun d hd => ?_
   rw [MvPolynomial.aeval_monomial, MvPolynomial.aeval_monomial]
-  exact (Cong.refl _).mul (key d hd)
+  intro m hm
+  exact MvFormalGroup.coeff_mul_congr_right (r := 0) (fun _ he => by omega) (key d hd) hm
 
 end Cong
 
@@ -1010,41 +795,19 @@ variable {S : Type*} [CommRing S] {σ : Type*}
 section Fin
 variable [Fintype σ]
 
-open Classical in
-noncomputable def lowDeg (σ : Type*) [Fintype σ] (N : ℕ) : Finset (σ →₀ ℕ) :=
-  ((Fintype.piFinset fun _ : σ => Finset.range (N + 1)).image fun f =>
-      Finsupp.equivFunOnFinite.symm f).filter
-    fun n => n.degree ≤ N
-
-theorem mem_lowDeg {N : ℕ} (n : σ →₀ ℕ) : n ∈ lowDeg σ N ↔ n.degree ≤ N := by
-  classical
-  rw [lowDeg, Finset.mem_filter]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    refine ⟨Finset.mem_image.2 ⟨fun s => n s, Fintype.mem_piFinset.2 fun s => Finset.mem_range.2
-      (Nat.lt_succ_of_le ((Finsupp.le_degree s n).trans h)), ?_⟩, h⟩
-    ext s; simp
-
 noncomputable def homogPart (N : ℕ) (g : MvPowerSeries σ S) : MvPolynomial σ S :=
-  ∑ m ∈ (lowDeg σ N).filter (fun m => m.degree = N), MvPolynomial.monomial m (coeff m g)
+  MvPolynomial.homogeneousComponent N (truncTotal (N + 1) g)
 
 theorem coeff_homogPart (N : ℕ) (g : MvPowerSeries σ S) (m : σ →₀ ℕ) :
     (homogPart N g).coeff m = if m.degree = N then coeff m g else 0 := by
-  classical
-  rw [homogPart, MvPolynomial.coeff_sum]
-  simp only [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
-  simp only [Finset.mem_filter, mem_lowDeg]
-  by_cases h : m.degree = N
-  · rw [ite_eq_left ⟨h.le, h⟩, ite_eq_left h]
-  · rw [ite_eq_right (fun h' => h h'.2), ite_eq_right h]
+  rw [homogPart, MvPolynomial.coeff_homogeneousComponent]
+  split_ifs with h
+  · exact coeff_truncTotal _ (by omega)
+  · rfl
 
 theorem isHomogeneous_homogPart (N : ℕ) (g : MvPowerSeries σ S) : (homogPart N
     g).IsHomogeneous N := by
-  classical
-  refine MvPolynomial.IsHomogeneous.sum _ _ _ fun m hm => ?_
-  exact MvPolynomial.isHomogeneous_monomial _ (Finset.mem_filter.1 hm).2
+  exact MvPolynomial.homogeneousComponent_isHomogeneous _ _
 
 theorem Cong.homogPart {N : ℕ} {g : MvPowerSeries σ S} (hg : Cong N g 0) :
     Cong (N + 1) g (homogPart (N + 1) g : MvPolynomial σ S) := by
@@ -1068,23 +831,9 @@ end Fin
 
 theorem exists_eq_single_of_degree_eq_one {m : σ →₀ ℕ} (hm : m.degree = 1) : ∃ u,
     m = Finsupp.single u 1 := by
-  classical
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  obtain ⟨u, hu⟩ := Finsupp.support_nonempty_iff.2 hm0
-  have hu1 : m u = 1 := by
-    have h1 := Finsupp.le_degree u m
-    have h2 := Finsupp.mem_support_iff.1 hu
-    omega
-  refine ⟨u, ?_⟩
-  have hle : Finsupp.single u 1 ≤ m := Finsupp.single_le_iff.2 hu1.ge
-  have hrest : m - Finsupp.single u 1 = 0 := by
-    apply (Finsupp.degree_eq_zero_iff _).1
-    have := congrArg Finsupp.degree (tsub_add_cancel_of_le hle)
-    rw [map_add, Finsupp.degree_single, hm] at this
-    omega
-  have := tsub_add_cancel_of_le hle
-  rw [hrest, zero_add] at this
-  exact this.symm
+  have h : m ∈ Set.range (fun u : σ => Finsupp.single u 1) := by
+    rw [Finsupp.range_single_one]; exact hm
+  exact h.imp fun _ hu => hu.symm
 
 theorem Cong.one_iff {f g : MvPowerSeries σ S} :
     Cong 1 f g ↔ constantCoeff f = constantCoeff g ∧ ∀ u,
@@ -1105,24 +854,9 @@ theorem coeff_mapDomain_subst_X_comp {τ : Type*} {e : σ →
     τ} (he : Function.Injective e) (g : MvPowerSeries σ S)
     (d : σ →₀ ℕ) : coeff (d.mapDomain e) (subst (fun s =>
         (X (e s) : MvPowerSeries τ S)) g) = coeff d g := by
-  classical
-  have ha : HasSubst (fun s => (X (e s) : MvPowerSeries τ S)) := by
-    refine ⟨fun s => by rw [constantCoeff_X]; exact IsNilpotent.zero, fun d' => ?_⟩
-    apply Set.Subsingleton.finite
-    intro s₁ h₁ s₂ h₂
-    simp only [Set.mem_ofPred_eq, coeff_X] at h₁ h₂
-    split_ifs at h₁ h₂ with e₁ e₂
-    · rw [e₁] at e₂; exact he (Finsupp.single_left_injective one_ne_zero e₂)
-    all_goals simp_all
-  have hmono : ∀ d' : σ →₀ ℕ,
-      (d'.prod fun s k => (X (e s) : MvPowerSeries τ S) ^ k) = monomial (d'.mapDomain e) 1 := by
-    intro d'
-    rw [MvPowerSeries.monomial_one_eq, Finsupp.prod_mapDomain_index_inj he]
-  rw [coeff_subst ha, finsum_eq_single _ d]
-  · rw [hmono, coeff_monomial, ite_eq_left rfl, smul_eq_mul, mul_one]
-  · intro d' hd'
-    rw [hmono, coeff_monomial, ite_eq_right (fun h => hd' (Finsupp.mapDomain_injective he h).symm),
-        smul_zero]
+  let i : σ ↪ τ := ⟨e, he⟩
+  simpa only [Finsupp.embDomain_eq_mapDomain, rename_eq_subst, Function.comp_def] using!
+    coeff_embDomain_rename i g d
 
 end Pieces
 
@@ -1604,29 +1338,16 @@ theorem weight_wY_sumElim (m : σ →₀ ℕ) (c : κ →₀ ℕ) : Finsupp.weig
   simp [wY, Finsupp.degree_apply, Finsupp.sum]
 
 noncomputable def emb (a : MvPowerSeries σ S) : MvPowerSeries (σ ⊕ κ) S :=
-  subst (fun t => (X (Sum.inl t) : MvPowerSeries (σ ⊕ κ) S)) a
-
-theorem hasSubst_X_comp {τ : Type*} {e : σ → τ} (he : Function.Injective e) :
-    HasSubst (fun s => (X (e s) : MvPowerSeries τ S)) := by
-  classical
-  refine ⟨fun s => by rw [constantCoeff_X]; exact IsNilpotent.zero, fun d' => ?_⟩
-  apply Set.Subsingleton.finite
-  intro s₁ h₁ s₂ h₂
-  simp only [Set.mem_ofPred_eq, coeff_X] at h₁ h₂
-  split_ifs at h₁ h₂ with e₁ e₂
-  · rw [e₁] at e₂; exact he (Finsupp.single_left_injective one_ne_zero e₂)
-  all_goals simp_all
+  DualAux.iota a
 
 theorem coeff_subst_X_comp_eq_zero {τ : Type*} {e : σ →
     τ} (he : Function.Injective e) (g : MvPowerSeries σ S)
     (n : τ →₀ ℕ) (hn : ∀ d : σ →₀ ℕ, n ≠ Finsupp.mapDomain e d) :
     coeff n (subst (fun s => (X (e s) : MvPowerSeries τ S)) g) = 0 := by
-  classical
-  rw [coeff_subst (hasSubst_X_comp he), finsum_eq_zero_of_forall_eq_zero]
-  intro d
-  rw [show (d.prod fun s k => (X (e s) : MvPowerSeries τ S) ^ k) = monomial (d.mapDomain e) 1 by
-    rw [MvPowerSeries.monomial_one_eq,
-        Finsupp.prod_mapDomain_index_inj he], coeff_monomial, ite_eq_right (hn d), smul_zero]
+  let i : σ ↪ τ := ⟨e, he⟩
+  have h : n ∉ Set.range (Finsupp.mapDomain i) := by
+    rintro ⟨d, hd⟩; exact hn d hd.symm
+  simpa only [rename_eq_subst, Function.comp_def] using! coeff_rename_eq_zero i g h
 
 theorem mapDomain_inl_eq_sumElim (m : σ →₀ ℕ) : m.mapDomain Sum.inl = m.sumElim (0 : κ →₀ ℕ) := by
   rw [Finsupp.sumElim_eq_add, Finsupp.mapDomain_zero, add_zero]
@@ -1636,7 +1357,7 @@ theorem mapDomain_inr_eq_sumElim (c : κ →₀ ℕ) : c.mapDomain Sum.inr = (0 
 
 theorem coeff_sumElim_zero_emb (a : MvPowerSeries σ S) (m : σ →₀ ℕ) : coeff (m.sumElim (0 : κ →₀
     ℕ)) (emb a) = coeff m a := by
-  rw [emb, ← mapDomain_inl_eq_sumElim, coeff_mapDomain_subst_X_comp Sum.inl_injective]
+  rw [emb, DualAux.iota, ← mapDomain_inl_eq_sumElim, coeff_mapDomain_subst_X_comp Sum.inl_injective]
 
 theorem coeff_sumElim_emb_eq_zero (a : MvPowerSeries σ S) (m : σ →₀ ℕ) {c : κ →₀ ℕ} (hc : c ≠ 0) :
     coeff (m.sumElim c) (emb a) = 0 := by
@@ -1692,11 +1413,6 @@ theorem congW_linY (g : MvPowerSeries (σ ⊕ κ) S) : CongW wY 1 g (linY g) := 
       intro h; have := h k'; simp [hk'] at this
     · intro hk; exact absurd (Finset.mem_univ k) hk
 
-omit [Fintype κ] in
-theorem constantCoeff_emb (a : MvPowerSeries σ S) (ha : constantCoeff a =
-    0) : constantCoeff (emb (κ := κ) a) = 0 :=
-  constantCoeff_subst_eq_zero (hasSubst_X_comp Sum.inl_injective) (fun _ => constantCoeff_X _) ha
-
 end Weighted
 
 section Honda
@@ -1704,62 +1420,10 @@ section Honda
 variable {𝓞 : Type*} [CommRing 𝓞] {K : Type*} [CommRing K] (φ : 𝓞 →+*
     K) {d : ℕ} (F𝓞 : MvFormalGroup d 𝓞)
 
-theorem coeff_subst_elim_X_zero {S : Type*} [CommRing S] {σ κ : Type*} (g : MvPowerSeries (σ ⊕
-    κ) S) (m : σ →₀ ℕ) :
-    coeff m (subst (Sum.elim (fun t => (X t : MvPowerSeries σ S)) (fun _ =>
-        0)) g) = coeff (m.sumElim 0) g := by
-  classical
-  have ha : HasSubst (Sum.elim (fun t => (X t : MvPowerSeries σ S)) (fun _ : κ => 0)) := by
-    refine ⟨?_, fun d => ?_⟩
-    · rintro (t | k')
-      · simp only [Sum.elim_inl, constantCoeff_X]; exact IsNilpotent.zero
-      · simp only [Sum.elim_inr, map_zero]; exact IsNilpotent.zero
-    · apply Set.Subsingleton.finite
-      rintro (t₁ | k₁) h₁ (t₂ | k₂) h₂ <;>
-        simp only [Set.mem_ofPred_eq, Sum.elim_inl, Sum.elim_inr, coeff_X, map_zero, ne_eq,
-            not_true_eq_false] at h₁ h₂
-      split_ifs at h₁ h₂ with e₁ e₂
-      · rw [e₁] at e₂; rw [Finsupp.single_left_injective one_ne_zero e₂]
-      all_goals simp_all
-  have key : ∀ n : σ ⊕ κ →₀ ℕ,
-      coeff m (n.prod fun u e => (Sum.elim (fun t => (X t : MvPowerSeries σ S)) (fun _ =>
-          0) u) ^ e) =
-      if n = m.sumElim 0 then 1 else 0 := by
-    intro n
-    set nτ : σ →₀ ℕ := n.comapDomain Sum.inl Sum.inl_injective.injOn with hnτ
-    set nκ : κ →₀ ℕ := n.comapDomain Sum.inr Sum.inr_injective.injOn with hnκ
-    have hn : n = nτ.sumElim nκ := (Finsupp.comapDomain_sumElim_comapDomain n).symm
-    have hsplit : (nτ.sumElim nκ = m.sumElim 0 ↔ m = nτ ∧ nκ = 0) := by
-      constructor
-      · intro h
-        exact ⟨Eq.symm (by simpa using congrArg (fun c =>
-            Finsupp.comapDomain Sum.inl c Sum.inl_injective.injOn) h),
-          by simpa using congrArg (fun c =>
-              Finsupp.comapDomain Sum.inr c Sum.inr_injective.injOn) h⟩
-      · rintro ⟨h₁, h₂⟩; rw [h₁, h₂]
-    rw [hn, Finsupp.prod_sumElim]
-    simp only [Function.comp_def, Sum.elim_inl, Sum.elim_inr, ← MvPowerSeries.monomial_one_eq]
-    have hY : (nκ.prod fun _ e => ((0 : MvPowerSeries σ S)) ^ e) = if nκ = 0 then 1 else 0 := by
-      by_cases h0 : nκ = 0
-      · rw [h0, ite_eq_left rfl, Finsupp.prod_zero_index]
-      · rw [ite_eq_right h0]
-        obtain ⟨k', hk'⟩ := Finsupp.support_nonempty_iff.2 h0
-        rw [Finsupp.prod,
-            Finset.prod_eq_zero hk' (by rw [zero_pow (Finsupp.mem_support_iff.1 hk')])]
-    rw [hY]
-    simp only [hsplit]
-    clear_value nτ nκ
-    clear hY hn hnτ hnκ hsplit
-    split_ifs <;> simp_all [coeff_monomial]
-  rw [coeff_subst ha, finsum_eq_single _ (m.sumElim 0)]
-  · rw [key, ite_eq_left rfl, smul_eq_mul, mul_one]
-  · intro n hn
-    rw [key, ite_eq_right hn, smul_zero]
-
 theorem coeff_sumElim_zero_law {S : Type*} [CommRing S] (G : MvFormalGroup d S) (j : Fin d) (m :
     Fin d →₀ ℕ) :
     coeff (m.sumElim 0) (G.toPowerSeries j) = coeff m (X j : MvPowerSeries (Fin d) S) := by
-  rw [← coeff_subst_elim_X_zero, MvFormalGroup.subst_elim_X_zero]
+  rw [← DualAux.coeff_theta0, DualAux.theta0_apply, DualAux.a0, MvFormalGroup.subst_elim_X_zero]
 
 noncomputable def Psi {S : Type*} [CommRing S] (G : MvFormalGroup d S) (j k : Fin
     d) : MvPowerSeries (Fin d) S :=
@@ -1805,19 +1469,9 @@ theorem sum_Dlog_mul_Psi (i k : Fin d) : ∑ j,
       coeff (m.sumElim (0 : Fin d →₀ ℕ)) (F.toPowerSeries j) with hA
   have hAX : A = fun j => X j := by funext j; ext m; exact coeff_sumElim_zero_law F j m
   have hA0 : ∀ j, constantCoeff (A j) = 0 := fun j => by rw [hAX]; exact constantCoeff_X j
-  set G : Fin d → MvPowerSeries (Fin d ⊕ Fin d) K := fun j =>
-    subst (fun t => (X (Sum.inl t) : MvPowerSeries (Fin d ⊕ Fin d) K)) (A j) +
-      ∑ k', X (Sum.inr k') * subst (fun t => (X (Sum.inl t) : MvPowerSeries (Fin d ⊕
-          Fin d) K)) (Psi F j k') with hG
+  let G := DualAux.Gfam A (Psi F)
   have hGlin : ∀ j, G j = linY (F.toPowerSeries j) := fun j => rfl
-  have hG0 : ∀ j, constantCoeff (G j) = 0 := fun j => by
-    rw [hG]; dsimp only
-    rw [map_add, map_sum]
-    rw [show subst (fun t => (X (Sum.inl t) : MvPowerSeries (Fin d ⊕ Fin d) K)) (A j) =
-        emb (A j) from rfl,
-      constantCoeff_emb _ (hA0 j), zero_add]
-    exact Finset.sum_eq_zero fun k' _ => by rw [map_mul, constantCoeff_X, zero_mul]
-  have hGs : HasSubst G := hasSubst_of_constantCoeff_zero hG0
+  have hGs : HasSubst G := DualAux.hasSubst_Gfam A hA0 (Psi F)
   have taylor := fun m => MvPowerSeries.coeff_sumElim_single_subst_add_sum_X_mul_eq (f i) (Dlog f i)
     (fun j m => rfl) A hA0 (fun j k' => Psi F j k') m k
   have hFG : ∀ m : Fin d →₀ ℕ,
@@ -2089,21 +1743,21 @@ noncomputable def π : Kˣ := (isUnit_φp (𝓞 := 𝓞) p).unit
 omit hp [IsAdicComplete (Ideal.span {(p : 𝓞)}) 𝓞] in
 theorem π_val : ((π p : Kˣ) : K) = (p : K) := by rw [π, IsUnit.unit_spec, map_natCast]
 
+/-- For a unit $u$ in a monoid, a nonzero natural-valued multi-index of degree $n$ and
+any element $c$, one has $u^{n-1}c = u^{-1}(u^n c)$. -/
+private theorem rescale_coeff_of_ne_zero {M σ : Type*} [inst : Monoid M] (u : Mˣ)
+    {m : σ →₀ ℕ} (hm : m ≠ 0) (c : M) :
+    (u : M) ^ (m.degree - 1) * c = (↑u⁻¹ : M) * ((u : M) ^ m.degree * c) := by
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero ((Finsupp.degree_eq_zero_iff m).not.mpr hm)
+  rw [hn, Nat.succ_sub_one, pow_succ', mul_assoc (u : M), Units.inv_mul_cancel_left]
+
 theorem map_phiSer (i : Fin d) : MvPowerSeries.map φ (phiSer p F i) = ((π p)⁻¹ : Kˣ).val •
     rho p (fK p F i) := by
   ext m
   rw [coeff_map, coeff_phiSer, φ_bcoef, map_smul, coeff_rho, smul_eq_mul, map_natCast, ← π_val]
   by_cases hm : m = 0
   · rw [hm, coeff_zero_eq_constantCoeff_apply, fK_const, mul_zero, mul_zero, mul_zero]
-  · have h1 : 1 ≤ m.degree := Nat.one_le_iff_ne_zero.2 (fun h =>
-        hm ((Finsupp.degree_eq_zero_iff m).1 h))
-    obtain ⟨t, ht⟩ : ∃ t, m.degree = t + 1 := ⟨m.degree - 1, by omega⟩
-    rw [ht, Nat.add_sub_cancel, pow_succ,
-      show (((π p)⁻¹ : Kˣ) : K) * ((((π p) : Kˣ) : K) ^ t * (((π p) : Kˣ) : K) *
-          coeff m (fK p F i)) =
-        (((π p) : Kˣ) : K) ^ t * coeff m (fK p F i) * ((((π p)⁻¹ : Kˣ) : K) *
-            (((π p) : Kˣ) : K)) by ring,
-      Units.inv_mul, mul_one]
+  · exact rescale_coeff_of_ne_zero (π p) hm _
 
 omit hp [IsAdicComplete (Ideal.span {(p : 𝓞)}) 𝓞] [F.IsComm] in
 theorem map_FpSer (i : Fin d) :
@@ -2118,15 +1772,7 @@ theorem map_FpSer (i : Fin d) :
         map_zero]
     simp
   · rw [ite_eq_right hm, map_mul, map_pow, map_natCast, ← π_val]
-    have h1 : 1 ≤ m.degree := Nat.one_le_iff_ne_zero.2 (fun h =>
-        hm ((Finsupp.degree_eq_zero_iff m).1 h))
-    obtain ⟨t, ht⟩ : ∃ t, m.degree = t + 1 := ⟨m.degree - 1, by omega⟩
-    rw [ht, Nat.add_sub_cancel, pow_succ,
-      show (((π p)⁻¹ : Kˣ) : K) * ((((π p) : Kˣ) : K) ^ t * (((π p) : Kˣ) : K) *
-          φ (coeff m (F.toPowerSeries i))) =
-        (((π p) : Kˣ) : K) ^ t * φ (coeff m (F.toPowerSeries i)) * ((((π p)⁻¹ : Kˣ) : K) *
-            (((π p) : Kˣ) : K)) by ring,
-      Units.inv_mul, mul_one]
+    exact rescale_coeff_of_ne_zero (π p) hm _
 
 omit hp [IsAdicComplete (Ideal.span {(p : 𝓞)}) 𝓞] in
 include hpR in
@@ -2226,9 +1872,9 @@ theorem main :
     · rw [ite_eq_right (fun h => hij (Finsupp.single_left_injective one_ne_zero h).symm),
           ite_eq_right hij, map_zero]
   · intro N i
-    refine Filter.eventually_cofinite.2 ((lowDeg (Fin d) (2 * N +
-        1)).finite_toSet.subset fun m hm => ?_)
-    rw [Finset.mem_coe, mem_lowDeg]
+    refine Filter.eventually_cofinite.2 ((Finsupp.finite_of_degree_le (σ := Fin d)
+      (2 * N + 1)).subset fun m hm => ?_)
+    change m.degree ≤ 2 * N + 1
     by_contra h
     exact hm (bcoef_mem p hpR F i m N (by omega))
 
