@@ -24,19 +24,22 @@ open scoped Topology
 namespace MathlibExt.Analysis.ComplexLines
 
 /-- **A scaling-invariant holomorphic function on an open set meeting every complex line.**
-Let $n\ge1$ and let $U\subseteq\mathbb C^n$ be open. For every nonzero $z\in\mathbb C^n$, assume
+Let $n\ge0$ and let $U\subseteq\mathbb C^n$ be open. For every nonzero $z\in\mathbb C^n$, assume
 some $a\in\mathbb C$ has $az\in U$. If $f$ is holomorphic on $U$ and $f(az)=f(z)$ whenever both
 $z$ and $az$ lie in $U$, then $f$ is constant on $U$. No connectedness or scaling invariance of
-$U$ is required. The proof below is derived here.
+$U$ is required, and neither is $n\ge1$: for $n=0$ the space $\mathbb C^0$ is a single point. Lebl's
+exercise, stated for $n\ge1$, is the special case. The proof below is derived here.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables*
 (v4.5, §2.1, Exercise 2.1.12(a), p. 51; posed as an exercise)][lebl2026scv]. -/
-theorem exists_const_on_of_holomorphic_scaling_invariant {n : ℕ} (hn : 0 < n)
+theorem exists_const_on_of_holomorphic_scaling_invariant {n : ℕ}
     {U : Set (Fin n → ℂ)} (hU : IsOpen U) {f : (Fin n → ℂ) → ℂ}
     (hf : DifferentiableOn ℂ f U) (hmeet : ∀ z ≠ 0, ∃ a : ℂ, a • z ∈ U)
     (hscale : ∀ z (a : ℂ), z ∈ U → a • z ∈ U → f (a • z) = f z) :
     ∃ c : ℂ, ∀ z ∈ U, f z = c := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨f 0, fun z _ => by rw [Subsingleton.elim z 0]⟩
   by_cases h0 : (0 : Fin n → ℂ) ∈ U
   · refine ⟨f 0, fun z hz ↦ ?_⟩
     exact (show f 0 = f z by simpa using hscale z 0 hz (by simpa using h0)).symm

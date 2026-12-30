@@ -58,7 +58,7 @@ example {f : (Fin 1 → ℂ) → ℂ} (hf : DifferentiableOn ℂ f reNonzero)
     ∃ c : ℂ, ∀ z ∈ reNonzero, f z = c := by
   have hopen : IsOpen reNonzero :=
     isClosed_singleton.isOpen_compl.preimage (Complex.continuous_re.comp (continuous_apply 0))
-  refine exists_const_on_of_holomorphic_scaling_invariant (by decide) hopen hf ?_ hscale
+  refine exists_const_on_of_holomorphic_scaling_invariant hopen hf ?_ hscale
   intro z hz
   have hz0 : z 0 ≠ 0 := by
     intro h
