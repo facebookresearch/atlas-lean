@@ -20,17 +20,18 @@ stationary and stochastic, and weights `ρ` on the states, write `V(ρ) = ∑ s�
 `V^{πe}(ρ) - V^π(ρ)` exactly with `d^{πe}_ρ` and `Q^π`, and with `d^π_ρ` and `Q^{πe}`, and bounds
 it, for `ρ ≥ 0`, by `sp r * ε / (1 - γ)²` and by `u * ε' / (1 - γ)`, where `ε` and `ε'` average
 the total variation distance `tvDist (πe s) (π s)` under `d^{πe}_ρ` and `d^π_ρ`, and `u` is the
-largest span of `Q^{πe}(s, ·)`, at most `sp r / (1 - γ)`. `tvDist_imitation_le_sqrt` bounds `ε`
-by `√(W K / 2)`, where `W` is the sum of `ρ` and `K` sums, with the weights `d^{πe}_ρ`, the relative
-entropies of `πe` to `π` at the states: the log-loss of behavior cloning summed with these
-weights, minus the entropy of `πe` summed in the same way.
+largest span of `Q^{πe}(s, ·)`, at most `sp r / (1 - γ)`. For nonnegative `ρ` and a learner whose
+support contains the expert's at every state of positive expert occupancy,
+`tvDist_imitation_le_sqrt` bounds `ε` by `√(W K / 2)`, where `W` is the sum of `ρ` and `K` sums,
+with the weights `d^{πe}_ρ`, the relative entropies of `πe` to `π` at the states: the log-loss of
+behavior cloning summed with these weights, minus the entropy of `πe` summed in the same way.
 
 The identities are the performance difference lemma of Agarwal, Jiang, Kakade and Sun (Lemma 1.16).
 The first bound is the inequality in the proof of their Theorem 15.3, with a smaller constant; its
 finite-horizon form is Theorem 2.1 of Ross and Bagnell (2010). The second bound is the discounted
 form of Theorem 2.2 of Ross, Gordon and Bagnell (2011). In the bound with the relative entropy, the
 step from `ε` to the average of the squared distances is in the same proof of Agarwal, Jiang,
-Kakade and Sun; the step at each state is Pinsker's inequality.
+Kakade and Sun; the step at each state of positive expert occupancy is Pinsker's inequality.
 
 ## Implementation notes
 
@@ -303,11 +304,12 @@ $\mathrm{TV}_s = \frac{1}{2} \sum_a |\pi_e(a \mid s) - \pi(a \mid s)|$, is in th
 15.3 of A. Agarwal, N. Jiang, S. M. Kakade, W. Sun, *Reinforcement Learning: Theory and Algorithms*,
 https://rltheorybook.github.io/rltheorybook_AJKS_V3.pdf, p. 156 (not read; unverified); the bound
 $\mathrm{TV}_s^2 \le \frac12 \sum_a \pi_e(a \mid s) \log (\pi_e(a \mid s) / \pi(a \mid s))$ at each
-state is Pinsker's inequality, M. S. Pinsker, Information and Information Stability of Random
-Variables and Processes (1960; English translation 1964), with I. Csiszar, Information-type measures
-of difference of probability distributions and indirect observations, Studia Sci. Math. Hungar. 2
-(1967), 299-318 (not read; unverified). Derived here: the use of Pinsker's inequality at each state,
-which gives $\varepsilon \le \sqrt{W K / 2}$ and the bound on the value gap in terms of $K$. -/
+state of positive expert occupancy is Pinsker's inequality, M. S. Pinsker, Information and
+Information Stability of Random Variables and Processes (1960; English translation 1964), with I.
+Csiszar, Information-type measures of difference of probability distributions and indirect
+observations, Studia Sci. Math. Hungar. 2 (1967), 299-318 (not read; unverified). Derived here: the
+use of Pinsker's inequality at each of these states, which gives $\varepsilon \le \sqrt{W K / 2}$
+and the bound on the value gap in terms of $K$. -/
 theorem tvDist_imitation_le_sqrt (πe π : StochasticPolicy S A) {ρ : S → ℝ}
     (hρ0 : ∀ s, 0 ≤ ρ s)
     (hac : ∀ s, 0 < ∑ s₀, ρ s₀ * occupancy hM hγ0 hγ1 πe s₀ s →

@@ -141,8 +141,9 @@ greedy policy for the optimal value attains it, as in the same works, while no s
 that chooses its actions at random has a larger value: A. Agarwal, N. Jiang, S. M. Kakade and
 W. Sun, *Reinforcement Learning: Theory and Algorithms*, online draft, Theorem 1.7, for stationary
 policies (not read; unverified). Derived here: the uncertainty of the rewards, the model $M^\circ$
-that is worst for every stationary policy (the inequality $V_{M^\circ}^\pi \le V$ of item 2), the
-fact that $V$ is the optimal value of $M^\circ$, and the proofs. -/
+in which every stationary policy has value at most the robust value (the inequality
+$V_{M^\circ}^\pi \le V$ of item 2), the fact that $V$ is the optimal value of $M^\circ$, and the
+proofs. -/
 theorem exists_robust_saddlePoint (U : S → A → Set (ℝ × (S → ℝ)))
     (hUc : ∀ s a, IsCompact (U s a)) (hUne : ∀ s a, (U s a).Nonempty)
     (hUp : ∀ s a, ∀ q ∈ U s a, (∀ s', 0 ≤ q.2 s') ∧ ∑ s', q.2 s' = 1)

@@ -542,7 +542,8 @@ $V^\rho(0) = V^b(0) - \gamma / (2 (1 - \gamma))$.
 The process $\widehat P$ is any process with transition probabilities, not an estimate from data
 collected by $b$: the transitions are deterministic, and such data from the state $0$ visit the
 state that $\widehat P$ changes and would show its transition exactly. The example shows that a
-condition on the known pairs alone does not give a bound on the loss.
+condition on the known pairs alone does not give a loss bound that vanishes with the error on the
+known pairs.
 
 Source: the class of policies and the rule are those of R. Laroche, P. Trichelair and R. Tachet des
 Combes, *Safe Policy Improvement with Baseline Bootstrapping*, International Conference on Machine

@@ -23,9 +23,10 @@ of a transition law is the expected sum of `log (B x y / u x y)` along its path.
 
 * `klControl_finiteHorizon`: over a horizon `T` from a state `s₀`, let `w p` be the product of
   `B` along the path `p` and `Z = ∑ₚ w p > 0`. For every law `Q` on paths that charges only paths
-  of positive weight, `∑ₚ Q p log (w p / Q p) = log Z - KL(Q ‖ P*)`, with `P* = w / Z`. For a
-  Markov law `u`, this sum is the expected objective of `u`; so `log Z` bounds the objective, the
-  bound is reached exactly when the path law of `u` is `P*`, and a Markov law reaches it.
+  of positive weight, `∑ₚ Q p log (w p / Q p) = log Z - KL(Q ‖ P*)`, with `P* = w / Z`. For a Markov
+  law `u` whose path law charges only paths of positive weight, this sum is the expected objective
+  of `u`; so `log Z` bounds the objective, the bound is reached exactly when the path law of `u` is
+  `P*`, and a Markov law reaches it.
 * `klControl_stationary`: if `B v = ρ v` with `v > 0` and `ρ > 0`, then
   `u* x y = B x y v y / (ρ v x)` is a transition matrix, and for every transition matrix `u`
   supported where `B > 0` and every stationary law `π` of `u`, the long-run average objective is

@@ -1443,12 +1443,13 @@ Averaged value iteration sets $s_0 = 0$, $v_0 = 0$, $$s_{k+1}(x, a) = r(x, a) + 
 the non-stationary policy that plays $\pi_K, \pi_{K-1}, \dots, \pi_1$ and then $\pi_0$ for ever.
 Then, with probability at least $1 - \delta$, $V^*(x) - u_K(x) \le \varepsilon$ for every state $x$.
 
-With the least $K$ and $m$ allowed, the total number of samples, $K m |S| |A|$, is of order
-$H^3 |S| |A| \log(H/\varepsilon) \log(K|S||A|/\delta) / \varepsilon^2$: the order of the lower bound
-that the source quotes for algorithms with a generative model, up to logarithms. The algorithm
-stores no model and uses no variance reduction. The hypothesis $\varepsilon \le 1/\sqrt H$ is also
-made in the source. The policy is not stationary; the source also bounds the loss of the last greedy
-policy, for another averaging coefficient and $\varepsilon \le 1/H$, which is not treated here.
+With the least $K$ and $m$ allowed, the total number of samples, $K m |S| |A|$, is, for nonempty
+$S$, of order $H^3 |S| |A| \log(10H/\varepsilon) \log(6K|S||A|/\delta) / \varepsilon^2$: the order
+of the lower bound that the source quotes for algorithms with a generative model, up to logarithms.
+The algorithm stores no model and uses no variance reduction. The hypothesis
+$\varepsilon \le 1/\sqrt H$ is also made in the source. The policy is not stationary; the source
+also bounds the loss of the last greedy policy, for another averaging coefficient and
+$\varepsilon \le 1/H$, which is not treated here.
 
 Source: [T. Kozuno, W. Yang, N. Vieillard, T. Kitamura, Y. Tang, J. Mei, P. Ménard, M. Gheshlaghi
 Azar, M. Valko, R. Munos, O. Pietquin, M. Geist and Cs. Szepesvári, *KL-Entropy-Regularized RL with
