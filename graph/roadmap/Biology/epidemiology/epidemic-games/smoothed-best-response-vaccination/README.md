@@ -26,13 +26,17 @@ above that threshold. Item 7 describes how rationality and vaccination cost affe
 
 ## Remarks
 
-The source gives no sign for $\beta$ or $r$ in its model (Section 2); its Section 4 takes $\beta$ positive (it assumes $k$, $\alpha$, $\phi$ and $\beta$ all positive), and its proof of Theorem 2 takes $S_1^* = (A/d)^q (r+d)/\beta > 0$ and $R_1^* > 0$, which presuppose $\beta > 0$ and $r > 0$; for some $\beta < 0$ or $r < 0$ the source's Theorem 2 fails; see [Negative rates and incidence at the origin](negative-rates-and-incidence-at-the-origin.md).
+The source gives no sign for $\beta$ or $r$ in its model (Section 2); its Section 4 takes $\beta$ positive (it assumes $k$, $\alpha$, $\phi$ and $\beta$ all positive), and its proof of Theorem 2 takes $S_1^* = (A/d)^q (r+d)/\beta > 0$ and $R_1^* > 0$, which presuppose $\beta > 0$ and $r > 0$; for some $\beta < 0$ or $r < 0$ the source's Theorem 2 fails; see [A signed threshold above one without an endemic equilibrium](negative-recovery-without-endemic-equilibrium.md) and [Negative transmission separates the signed threshold from the spectral radius](negative-transmission-and-spectral-radius.md).
 
 For its best-response model, systems (18) and (19), the source notes (Section 4) that $\lim_{k \to \infty} \mathcal{R}_0$ (Eq. (23)) is the basic reproduction number of system (19), which indicates that the epidemic cannot be wiped out entirely when everyone plays the best response, while under the smoothed best response the rate of vaccination stays positive when $0 < \beta I/N^q < \alpha$ and suitable $\phi$ and $k$ let the epidemic die out; and that when $\alpha = 0$ the smoothed best response does worse at controlling the epidemic than the best response (after Eq. (24)).
 
-## Expansion
+## Rate signs and the origin
 
-- [Negative rates and incidence at the origin in the logit SIRV model](negative-rates-and-incidence-at-the-origin.md)
+- [Negative recovery breaks positive invariance in the logit SIRV model](negative-recovery-breaks-invariance.md)
+- [A signed threshold above one without an endemic equilibrium](negative-recovery-without-endemic-equilibrium.md)
+- [Instability of the disease-free state when recovery is below −d](instability-below-negative-death-rate.md)
+- [Negative transmission separates the signed threshold from the spectral radius](negative-transmission-and-spectral-radius.md)
+- [Continuous extension of logit SIRV incidence at the origin](incidence-at-the-origin.md)
 
 ## Sources
 
