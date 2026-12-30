@@ -11,28 +11,12 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanarDefs
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeMemNP
-import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBoundMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import MathlibExt.Combinatorics.SimpleGraph.PlanarDegreeSum
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Data.ZMod.Basic
 import Mathlib.Order.CountableDenseLinearOrder
-import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # HAMILTONIAN CIRCUIT on maximal planar graphs belongs to NP
@@ -40,10 +24,12 @@ import Mathlib.Order.Interval.Finset.Nat
 This module proves
 `HamiltonianCircuitMaximalPlanar.hamiltonianCircuitMaximalPlanar_mem_NP`.
 
-A certificate numbers the vertices along a Hamiltonian tour and assigns each non-adjacent edge
-(including the closing tour edge `(0, n - 1)`) to exactly one of two pages: chords on one page
-do not cross as tour intervals, and every chord of a page (and the closing tour edge) has a
-vertex between its ends joined to both ends by tour sides or chords of the same page.
+The verifier rejects malformed edge lists and graphs with fewer than three vertices. For a simple
+graph on `n ≥ 3` vertices, a certificate numbers the vertices along a Hamiltonian tour. Each edge
+whose endpoints are not consecutive in this linear order (including the closing edge `(0, n - 1)`)
+goes on exactly one of two pages. Chords on the same page do not cross as tour intervals. On each
+page, every chord of that page and the closing edge have an intermediate vertex joined to both ends
+by tour sides or chords of that page.
 
 * A tour with two such pages gives a crossing-free straight-line drawing with the tour position
   as abscissa; the triangles force at least `3n - 6` edges, so by
@@ -52,8 +38,11 @@ vertex between its ends joined to both ends by tour sides or chords of the same 
   chord on the side of the tour polygon given by a crossing parity; maximality forces the
   triangles.
 
-The check of a certificate is built from the polynomial-time tests on decoded inputs of
-`MetaMathlibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14Free`.
+The decision problem accepts exactly the strings decoding to well-formed maximal planar graphs
+with a Hamiltonian tour. Both graph and certificate encodings support polynomial-time decoding and
+canonicalization. The verifier checks the decoded values by bounded list searches. We apply
+`Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` with this polynomial-time check,
+its soundness and completeness proofs, and a polynomial bound on certificate size.
 
 ## Main results
 
@@ -557,12 +546,6 @@ private theorem leaf_meet (h : Book S P) {y : ℕ → ℝ} (hy : Drawn S P y) {a
     obtain ⟨m, e, h₃, h₄⟩ := leaf_ordered h hy hb ha hd hc h₂ h₁ (by omega) (by omega) hq₂ hq₁
     exact ⟨m, e, h₄, h₃⟩
 
-private theorem segment_symm (p q : ℝ × ℝ) : SimpleGraph.Segment p q = SimpleGraph.Segment q p := by
-  have (p q : ℝ × ℝ) : SimpleGraph.Segment p q ⊆ SimpleGraph.Segment q p := by
-    rintro x ⟨t, h₀, h₁, e₁, e₂⟩
-    exact ⟨1 - t, by linarith, by linarith, by rw [e₁]; ring, by rw [e₂]; ring⟩
-  exact Set.Subset.antisymm (this p q) (this q p)
-
 /-- **Books are planar.** If every edge joins consecutive positions or is a chord of one of two
 non-crossing pages, then the graph has a straight-line drawing. -/
 private theorem planar_of_book {n : ℕ} {G : SimpleGraph (Fin n)} (f : Equiv.Perm (Fin n))
@@ -576,8 +559,8 @@ private theorem planar_of_book {n : ℕ} {G : SimpleGraph (Fin n)} (f : Equiv.Pe
     have hne : f.symm v ≠ f.symm w := f.symm.injective.ne hvw.ne
     rcases lt_or_gt_of_ne hne with hlt | hlt
     · exact ⟨_, _, by simp, by simp, hG _ _ hlt (by simpa using hvw), rfl, .inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, _, by simp, by simp, hG _ _ hlt (by simpa using hvw.symm), segment_symm _ _,
-        .inr ⟨rfl, rfl⟩⟩
+    · exact ⟨_, _, by simp, by simp, hG _ _ hlt (by simpa using hvw.symm),
+        FiveColor.segment_swap _ _, .inr ⟨rfl, rfl⟩⟩
   have inj : Function.Injective fun v : Fin n => pt y (f.symm v) := by
     intro v w e
     have : ((f.symm v).val : ℝ) = (f.symm w).val := congrArg Prod.fst e
@@ -656,8 +639,7 @@ private theorem left_mem (s t : Pt) : s ∈ SimpleGraph.Segment s t :=
 
 private theorem segment_swap {s t x : Pt} (h : x ∈ SimpleGraph.Segment s t) :
     x ∈ SimpleGraph.Segment t s := by
-  obtain ⟨r, h₀, h₁, e₁, e₂⟩ := h
-  exact ⟨1 - r, by linarith, by linarith, by rw [e₁]; ring, by rw [e₂]; ring⟩
+  rwa [FiveColor.segment_swap]
 
 private theorem Apart.swap_left {s t p q : Pt} (h : Apart s t p q) : Apart t s p q :=
   fun x h₁ => h x (segment_swap h₁)
@@ -1571,9 +1553,11 @@ private theorem maximal_hamiltonian_iff (hn : 3 ≤ n) :
 
 open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance Graph
   HamiltonianCycleUndirectedFeasible)
-open DominatingSetGirthNineHX85K14Free (Reads Test Link readsId readsConst testSimple)
 
 private abbrev Rows := List (ℕ × ℕ)
+
+private def Link (es : Rows) : ℕ → ℕ → Prop :=
+  (SimpleGraph.fromRel fun u v => (u, v) ∈ es).Adj
 
 /-- The numbered tour and its two pages. -/
 private abbrev Cert := Rows × Rows × Rows
@@ -1604,7 +1588,8 @@ private def Valid (n : ℕ) (es : Rows) (c : Cert) : Prop :=
   PageOk n es c.1 (leaves c false) ∧ PageOk n es c.1 (leaves c true)
 
 private def Check (i : HamiltonianCycleUndirectedInstance) (c : Cert) : Prop :=
-  2 < i.1 ∧ DominatingSet.WellFormed (i.1, i.2, i.1) ∧ Valid i.1 i.2 c
+  2 < i.1 ∧ i.2.Nodup ∧
+    (∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧ Valid i.1 i.2 c
 
 /-- The rows list the graph of `f`. -/
 private def Lists (T : Rows) (f : Equiv.Perm (Fin n)) : Prop :=
@@ -1740,141 +1725,16 @@ private theorem valid_iff {es : Rows} {c : Cert} (hn : 0 < n) (h : Lists c.1 f) 
       obtain ⟨h₇, ha, hc, -⟩ := h₄ true a c' hac
       exact h₃ a (by simpa) (a + 1) (by simp; omega) c' (by simpa) (by omega) (by omega) hac
 
-/-! ### The polynomial-time check -/
-
-section Tests
-
-variable {X : Type} [BitstringEncoding X]
-
-private theorem test_iff {P Q : X → Prop} (h : Test P) (he : ∀ x, P x ↔ Q x) : Test Q := by
-  rwa [← show P = Q from funext fun x => propext (he x)]
-
-private theorem test_imp {P Q : X → Prop} (hp : Test P) (hq : Test Q) :
-    Test (fun x => P x → Q x) :=
-  test_iff (hp.neg.either hq) fun _ => imp_iff_not_or.symm
-
-private theorem succEqT {a b : X → ℕ} (ha : Reads a) (hb : Reads b) :
-    Test (fun x => a x + 1 = b x) :=
-  CodeGenerationUnfixedVariableLocationsFixedBound.Reads.addEq ha (readsConst 1) hb
-
-private theorem memT {l : X → Rows} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
-    (hv : Reads v) : Test (fun x => (u x, v x) ∈ l x) := by
-  have e := (readsId (X := X × (ℕ × ℕ))).snd
-  refine test_iff (hl.someEntry (R := fun x r => r.1 = u x ∧ r.2 = v x)
-    ((e.fst.eq hu.weaken).both (e.snd.eq hv.weaken))) fun x => ⟨?_, fun h => ⟨_, h, rfl, rfl⟩⟩
-  rintro ⟨⟨a, b⟩, h, h₁, h₂⟩
-  simp only at h₁ h₂
-  rwa [← h₁, ← h₂]
-
-private theorem testNumbering {n : X → ℕ} {T : X → Rows} (hn : Reads n) (hT : Reads T) :
-    Test (fun x => Numbering (n x) (T x)) := by
-  have r := (readsId (X := X × (ℕ × ℕ))).snd
-  have r' := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).fst.snd
-  have t := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  have h₁ := hT.someEntry (R := fun _ r => r.1 = 0) (r.fst.eq (readsConst 0))
-  have h₂ := hT.allEntries (R := fun x r => r.1 < n x ∧ r.2 < n x)
-    ((r.fst.lt hn.weaken).both (r.snd.lt hn.weaken))
-  have h₃ := hT.allEntries
-    (R := fun x r => ∀ t ∈ T x, (r.1 = t.1 → r.2 = t.2) ∧ (r.2 = t.2 → r.1 = t.1))
-    (hT.weaken.allEntries
-      (R := fun (y : X × (ℕ × ℕ)) t => (y.2.1 = t.1 → y.2.2 = t.2) ∧ (y.2.2 = t.2 → y.2.1 = t.1))
-      ((test_imp (r'.fst.eq t.fst) (r'.snd.eq t.snd)).both
-        (test_imp (r'.snd.eq t.snd) (r'.fst.eq t.fst))))
-  have h₄ := hT.allEntries (R := fun x r => r.1 + 1 = n x ∨ ∃ t ∈ T x, r.1 + 1 = t.1)
-    ((succEqT r.fst hn.weaken).either
-      (hT.weaken.someEntry (R := fun (y : X × (ℕ × ℕ)) t => y.2.1 + 1 = t.1)
-        (succEqT r'.fst t.fst)))
-  exact h₁.both (h₂.both (h₃.both h₄))
-
-private theorem testPage {n : X → ℕ} {es T M : X → Rows} (hn : Reads n) (he : Reads es)
-    (hT : Reads T) (hM : Reads M) : Test (fun x => PageOk (n x) (es x) (T x) (M x)) := by
-  have a₂ := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).fst.snd
-  have b₂ := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  have a₃ := (readsId (X := ((X × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ))).fst.fst.snd
-  have b₃ := (readsId (X := ((X × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ))).fst.snd
-  have c₃ := (readsId (X := ((X × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  have p₁ := hM.allEntries (R := fun x e => (∃ m ∈ T x, e.1 < m.1 ∧ m.1 < e.2) ∧
-      ∃ r ∈ T x, ∃ t ∈ T x, r.1 = e.1 ∧ t.1 = e.2 ∧ Link (es x) r.2 t.2)
-    ((hT.weaken.someEntry (R := fun (y : X × (ℕ × ℕ)) m => y.2.1 < m.1 ∧ m.1 < y.2.2)
-      ((a₂.fst.lt b₂.fst).both (b₂.fst.lt a₂.snd))).both
-      (hT.weaken.someEntry
-        (R := fun (y : X × (ℕ × ℕ)) r =>
-          ∃ t ∈ T y.1, r.1 = y.2.1 ∧ t.1 = y.2.2 ∧ Link (es y.1) r.2 t.2)
-        (hT.weaken.weaken.someEntry
-          (R := fun (z : (X × (ℕ × ℕ)) × (ℕ × ℕ)) t =>
-            z.2.1 = z.1.2.1 ∧ t.1 = z.1.2.2 ∧ Link (es z.1.1) z.2.2 t.2)
-          ((b₃.fst.eq a₃.fst).both ((c₃.fst.eq a₃.snd).both
-            (he.weaken.weaken.weaken.link b₃.snd c₃.snd))))))
-  have p₂ := hM.allEntries (R := fun x e => ∀ g ∈ M x, ¬(e.1 < g.1 ∧ g.1 < e.2 ∧ e.2 < g.2))
-    (hM.weaken.allEntries
-      (R := fun (y : X × (ℕ × ℕ)) g => ¬(y.2.1 < g.1 ∧ g.1 < y.2.2 ∧ y.2.2 < g.2))
-      ((a₂.fst.lt b₂.fst).both ((b₂.fst.lt a₂.snd).both (a₂.snd.lt b₂.snd))).neg)
-  have p₃ := hT.allEntries (R := fun x r => ∀ t ∈ T x,
-      ((r.1, t.1) ∈ M x ∨ (r.1 = 0 ∧ t.1 + 1 = n x)) →
-        ∃ m ∈ T x, r.1 < m.1 ∧ m.1 < t.1 ∧ (r.1 + 1 = m.1 ∨ (r.1, m.1) ∈ M x) ∧
-          (m.1 + 1 = t.1 ∨ (m.1, t.1) ∈ M x))
-    (hT.weaken.allEntries (R := fun (y : X × (ℕ × ℕ)) t =>
-      ((y.2.1, t.1) ∈ M y.1 ∨ (y.2.1 = 0 ∧ t.1 + 1 = n y.1)) →
-        ∃ m ∈ T y.1, y.2.1 < m.1 ∧ m.1 < t.1 ∧ (y.2.1 + 1 = m.1 ∨ (y.2.1, m.1) ∈ M y.1) ∧
-          (m.1 + 1 = t.1 ∨ (m.1, t.1) ∈ M y.1))
-      (test_imp ((memT hM.weaken.weaken a₂.fst b₂.fst).either
-          ((a₂.fst.eq (readsConst 0)).both (succEqT b₂.fst hn.weaken.weaken)))
-        (hT.weaken.weaken.someEntry (R := fun (z : (X × (ℕ × ℕ)) × (ℕ × ℕ)) m =>
-            z.1.2.1 < m.1 ∧ m.1 < z.2.1 ∧
-            (z.1.2.1 + 1 = m.1 ∨ (z.1.2.1, m.1) ∈ M z.1.1) ∧
-              (m.1 + 1 = z.2.1 ∨ (m.1, z.2.1) ∈ M z.1.1))
-          ((a₃.fst.lt c₃.fst).both ((c₃.fst.lt b₃.fst).both
-            (((succEqT a₃.fst c₃.fst).either (memT hM.weaken.weaken.weaken a₃.fst c₃.fst)).both
-              ((succEqT c₃.fst b₃.fst).either (memT hM.weaken.weaken.weaken c₃.fst b₃.fst))))))))
-  exact p₁.both (p₂.both p₃)
-
-private theorem testValid {n : X → ℕ} {es : X → Rows} {c : X → Cert} (hn : Reads n)
-    (he : Reads es) (hc : Reads c) : Test (fun x => Valid (n x) (es x) (c x)) := by
-  have hT := hc.fst
-  have hU : Reads (fun x => leaves (c x) true) := hc.snd.fst
-  have hL : Reads (fun x => leaves (c x) false) := hc.snd.snd
-  have a₁ := (readsId (X := X × (ℕ × ℕ))).snd
-  have a₂ := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).fst.snd
-  have b₂ := (readsId (X := (X × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  have v₂ := hT.allEntries (R := fun x r => ∀ t ∈ (c x).1,
-      (r.1 + 1 = t.1 ∨ (r.1 + 1 = n x ∧ t.1 = 0)) → Link (es x) r.2 t.2)
-    (hT.weaken.allEntries (R := fun (y : X × (ℕ × ℕ)) t =>
-      (y.2.1 + 1 = t.1 ∨ (y.2.1 + 1 = n y.1 ∧ t.1 = 0)) → Link (es y.1) y.2.2 t.2)
-      (test_imp ((succEqT a₂.fst b₂.fst).either
-          ((succEqT a₂.fst hn.weaken.weaken).both (b₂.fst.eq (readsConst 0))))
-        (he.weaken.weaken.link a₂.snd b₂.snd)))
-  have v₃ := hT.allEntries (R := fun x r => ∀ t ∈ (c x).1, r.1 < t.1 →
-      Link (es x) r.2 t.2 → r.1 + 1 = t.1 ∨
-        ((r.1, t.1) ∈ leaves (c x) false ∨ (r.1, t.1) ∈ leaves (c x) true))
-    (hT.weaken.allEntries (R := fun (y : X × (ℕ × ℕ)) t => y.2.1 < t.1 → Link (es y.1) y.2.2 t.2 →
-      y.2.1 + 1 = t.1 ∨
-        ((y.2.1, t.1) ∈ leaves (c y.1) false ∨ (y.2.1, t.1) ∈ leaves (c y.1) true))
-      (test_imp (a₂.fst.lt b₂.fst) (test_imp (he.weaken.weaken.link a₂.snd b₂.snd)
-        ((succEqT a₂.fst b₂.fst).either ((memT hL.weaken.weaken a₂.fst b₂.fst).either
-          (memT hU.weaken.weaken a₂.fst b₂.fst))))))
-  have v₄ := hU.allEntries (R := fun x e => ¬(e.1, e.2) ∈ leaves (c x) false)
-    (memT hL.weaken a₁.fst a₁.snd).neg
-  exact (testNumbering hn hT).both (v₂.both (v₃.both (v₄.both
-    ((testPage hn he hT hL).both (testPage hn he hT hU)))))
-
-end Tests
-
-private theorem testCheck :
-    Test (fun p : HamiltonianCycleUndirectedInstance × Cert => Check p.1 p.2) := by
-  have hn := (readsId (X := HamiltonianCycleUndirectedInstance × Cert)).fst.fst
-  have he := (readsId (X := HamiltonianCycleUndirectedInstance × Cert)).fst.snd
-  exact ((readsConst 2).lt hn).both ((testSimple hn he).both (testValid hn he readsId.snd))
-
 /-! ### Soundness and completeness of the check -/
 
 private theorem check_sound {i : HamiltonianCycleUndirectedInstance} {c : Cert}
     (h : Check i c) : WellFormed i ∧ HamiltonianCycleUndirectedFeasible i := by
   obtain ⟨n, es⟩ := i
-  obtain ⟨hn, hw, hv⟩ := h
+  obtain ⟨hn, hnd, he, hv⟩ := h
   obtain ⟨f, hf⟩ := Numbering.exists_perm hv.1
   obtain ⟨ht, hp, ha⟩ := (valid_iff (by omega) hf).mp hv
   have key := (maximal_hamiltonian_iff (G := Graph (n, es)) (by omega)).mpr ⟨f, _, ht, hp, ha⟩
-  exact ⟨⟨⟨by omega, hw.1, hw.2⟩, key.1⟩, by omega, key.2⟩
+  exact ⟨⟨⟨by omega, hnd, he⟩, key.1⟩, by omega, key.2⟩
 
 /-! ### Certificates of polynomial size -/
 
@@ -1908,6 +1768,7 @@ private theorem le_of_tour {n : ℕ} {es : Rows} {f : Equiv.Perm (Fin n)}
     _ ≤ (es.flatMap fun e => [e.1, e.2]).length := List.toFinset_card_le _
     _ = 2 * es.length := by simp [List.length_flatMap, mul_comm]
 
+open BitstringEncoding Cslib.Complexity.PolyTimeKit in
 private theorem check_complete {i : HamiltonianCycleUndirectedInstance} (hw : WellFormed i)
     (hf : HamiltonianCycleUndirectedFeasible i) :
     ∃ c : Cert, Check i c ∧
@@ -1926,7 +1787,7 @@ private theorem check_complete {i : HamiltonianCycleUndirectedInstance} (hw : We
     cases s <;> exact this
   have hP' : (fun s i j => (i, j) ∈ leaves c s) = P :=
     funext fun s => funext fun a => funext fun b => propext (hP s a b)
-  refine ⟨c, ⟨by omega, ⟨hw.1.2.1, hw.1.2.2⟩, (valid_iff (by omega) hl).mpr ⟨ht, ?_⟩⟩, ?_⟩
+  refine ⟨c, ⟨by omega, hw.1.2.1, hw.1.2.2, (valid_iff (by omega) hl).mpr ⟨ht, ?_⟩⟩, ?_⟩
   · rw [hP']
     exact ⟨hp, ha⟩
   · have e₁ : ∀ r ∈ T, r.1 < n ∧ r.2 < n := by
@@ -1936,62 +1797,61 @@ private theorem check_complete {i : HamiltonianCycleUndirectedInstance} (hw : We
     have e₂ : ∀ s, ∀ r ∈ pageRows n P s, r.1 < n ∧ r.2 < n := by
       rintro s ⟨a, b⟩ hr
       exact ⟨(mem_pageRows.mp hr).1, (mem_pageRows.mp hr).2.1⟩
-    have l₁ := GraphColoring.Verification.witness_length_le _ n e₁
-    have l₂ := GraphColoring.Verification.witness_length_le _ n (e₂ true)
-    have l₃ := GraphColoring.Verification.witness_length_le _ n (e₂ false)
-    have k₁ : T.length = n := by simp [T]
-    have m₁ : T.length * (6 * n + 3) ≤ n * n * (6 * n + 3) :=
-      Nat.mul_le_mul_right _ (by rw [k₁]; nlinarith)
-    have m₂ : (pageRows n P true).length * (6 * n + 3) ≤ n * n * (6 * n + 3) :=
-      Nat.mul_le_mul_right _ (length_pageRows n P true)
-    have m₃ : (pageRows n P false).length * (6 * n + 3) ≤ n * n * (6 * n + 3) :=
-      Nat.mul_le_mul_right _ (length_pageRows n P false)
-    change (BitstringEncoding.delimit (BitstringEncoding.bitEncode T) ++
-      (BitstringEncoding.delimit (BitstringEncoding.bitEncode (pageRows n P true)) ++
-        BitstringEncoding.bitEncode (pageRows n P false))).length ≤ _
-    simp only [List.length_append, BitstringEncoding.length_delimit]
-    linarith
+    have bound {rs : Rows} (he : ∀ r ∈ rs, r.1 < n ∧ r.2 < n) (hl : rs.length ≤ n * n) :
+        (bitEncode rs).length ≤ n * n * (6 * n + 3) := by
+      refine (length_bitEncode_list_le (m := 3 * n + 1) ?_).trans ?_
+      · intro r hr
+        simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+        have h₁ := (size_le_self r.1).trans_lt (he r hr).1
+        have h₂ := (size_le_self r.2).trans_lt (he r hr).2
+        omega
+      · exact Nat.mul_le_mul hl (by omega)
+    have hT := bound e₁ (by simp [T]; nlinarith)
+    have hM (s : Bool) := bound (e₂ s) (length_pageRows n P s)
+    simp only [c, length_bitEncode_prod]
+    linarith [hM true, hM false]
 
 /-! ### Membership in NP -/
 
-open BitstringEncoding Computability ComplexityTheory in
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit in
 open Cslib.Complexity.PolynomialEncoding.FrameLoop in
-open Cslib.Complexity.PolynomialEncoding (decoded_snd_list_length_le) in
-open DirectedTwoDisjointConnectingPaths (mem_NP_of_check) in
 /-- **HAMILTONIAN CIRCUIT on maximal planar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitMaximalPlanar_mem_NP :
     hamiltonianCircuitMaximalPlanarDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨F, hF, hd⟩ := testCheck
-  have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hinst : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat rows
-  have hcert : PolyDecodable Cert := polyDecodable_prod rows (polyDecodable_prod rows rows)
-  refine mem_NP_of_check (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-    (check := fun i c => decide (Check i c)) (R := fun x w => F (delimit x ++ w))
-    (fun x => ?_) (fun {x w i c} hx hw => ?_) hinst hcert (fun hX hW => (polyPack hX hW).comp hF)
-    (Polynomial.C 400 * (Polynomial.X + 1) ^ 3) (fun _ _ h => check_sound (of_decide_eq_true h)) ?_
+  have hV : PolyRaw fun z : HamiltonianCycleUndirectedInstance × Cert =>
+      decide (Check z.1 z.2) := by
+    unfold Check Valid Numbering PageOk Link
+    simp only [leaves, ite_true, Bool.false_eq_true, ite_false, SimpleGraph.fromRel_adj,
+      ← List.dedup_eq_self]
+    -- Turn bounded quantifiers into list searches before rewriting implications.
+    simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, ↓Bool.decide_and,
+      ↓Bool.decide_or, imp_iff_not_or, decide_not, ne_eq]
+    fun_prop
+  have hR := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hD := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod polyCanonical_nat hR) (polyDecodable_prod polyDecodable_nat hD)
+    (polyCanonical_prod hR (polyCanonical_prod hR hR))
+    (polyDecodable_prod hD (polyDecodable_prod hD hD))
+    (fun x => ?_) hV (fun _ _ h => check_sound (of_decide_eq_true h))
+    (Polynomial.C 400 * (Polynomial.X + 1) ^ 3) ?_
   · cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
       simp [hamiltonianCircuitMaximalPlanarDec, hx]
-  · have h := hd (delimit x ++ w) (i, c) (by
-      rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-      simp [hx, hw])
-    exact Bool.eq_iff_iff.mpr (h.trans decide_eq_true_iff.symm)
-  · rintro x ⟨n, es⟩ hx ⟨hw, hf⟩
+  · rintro ⟨n, es⟩ ⟨hw, hf⟩
     obtain ⟨c, hc, hlen⟩ := check_complete hw hf
     obtain ⟨f, ht⟩ := (exists_tour hf.1).mp hf.2
-    have h₁ := le_of_tour ht
-    have h₂ := decoded_snd_list_length_le hx
     refine ⟨c, decide_eq_true hc, hlen.trans ?_⟩
+    set m := (bitEncode (n, es)).length with hm
+    have h₁ := le_of_tour ht
+    have h₂ : es.length ≤ m := by
+      rw [hm, length_bitEncode_prod]
+      exact (length_le_length_bitEncode es).trans (Nat.le_add_left _ _)
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
       Polynomial.eval_X, Polynomial.eval_one]
-    have hn : n ≤ 2 * (x.length + 1) := by omega
-    have h₃ : n * n ≤ 2 * (x.length + 1) * (2 * (x.length + 1)) := Nat.mul_le_mul hn hn
-    have h₄ : 6 * n + 3 ≤ 15 * (x.length + 1) := by omega
     calc 5 * (n * n) * (6 * n + 3) + 2
-        ≤ 5 * (2 * (x.length + 1) * (2 * (x.length + 1))) * (15 * (x.length + 1)) + 2 := by
-          gcongr
-      _ ≤ 400 * (x.length + 1) ^ 3 := by nlinarith [pow_pos (Nat.succ_pos x.length) 3]
+        ≤ 5 * (2 * (m + 1) * (2 * (m + 1))) * (15 * (m + 1)) + 2 := by gcongr <;> omega
+      _ ≤ 400 * (m + 1) ^ 3 := by nlinarith [pow_pos (Nat.succ_pos m) 3]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanar
