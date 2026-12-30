@@ -31,7 +31,7 @@ open scoped ENNReal
 
 example {Y : Type*} [DecidableEq Y] (a y : Y) :
     freq (fun _ : Fin 1 ↦ a) y = if a = y then 1 else 0 := by
-  simp [freq]
+  by_cases h : a = y <;> simp [MathlibExt.InformationTheory.LossPerToken.empiricalLaw, h]
 
 /-! ### A process with `α = 1` -/
 
@@ -73,7 +73,8 @@ private theorem Zc_eq (t : ℕ) (ω : Fin 2) : Zc t ω = fun _ ↦ ω := rfl
 
 private theorem selfTrain_succ_eq (t : ℕ) (ω y : Fin 2) :
     selfTrain x₀ 1 0 Zc (t + 1) ω y = if ω = y then 1 else 0 := by
-  by_cases h : ω = y <;> simp [selfTrain_succ, freq, Zc, h]
+  by_cases h : ω = y <;>
+    simp [selfTrain_succ, MathlibExt.InformationTheory.LossPerToken.empiricalLaw, Zc, h]
 
 private theorem integral_coin (f : Fin 2 → ℝ) : ∫ ω, f ω ∂coin = (f 0 + f 1) / 2 := by
   rw [coin, integral_add_measure, integral_smul_measure, integral_smul_measure, integral_dirac,

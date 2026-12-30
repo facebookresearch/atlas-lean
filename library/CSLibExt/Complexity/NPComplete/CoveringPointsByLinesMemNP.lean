@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CoveringPointsByLinesDefs
+public import CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -54,8 +55,8 @@ private def Covers (i : CoveringPointsByLinesInstance) (c : Cert) : Prop :=
   c.length ≤ i.2 ∧ ∀ q ∈ i.1, ∃ l ∈ c, incident (point q) (point l.1) (point l.2)
 
 /-- The real point obtained by casting the two signed integer coordinates of `a`. -/
-@[expose] public def realPt (a : (ℕ × ℕ) × (ℕ × ℕ)) : ℝ × ℝ :=
-  (point a).map Int.cast Int.cast
+public abbrev realPt (a : (ℕ × ℕ) × (ℕ × ℕ)) : ℝ × ℝ :=
+  TwoDirRecognition.toPoint a
 
 /-- Equality of the real points is equivalent to equality of the represented integer points,
 not necessarily of their positive and negative parts. -/
@@ -88,7 +89,8 @@ private theorem incident_iff {q a b : Pt} (hne : point a ≠ point b) :
     incident (point q) (point a) (point b) ↔ realPt q ∈ line[ℝ, realPt a, realPt b] := by
   rw [on_line (mt realPt_eq.mp hne)]
   simp only [incident, hne, decide_false, Bool.not_false, Bool.true_and, Bool.or_eq_true,
-    decide_eq_true_eq, realPt, Prod.map_fst, Prod.map_snd]
+    decide_eq_true_eq, realPt, TwoDirRecognition.toPoint, Function.comp_apply, Prod.map_fst,
+    Prod.map_snd]
   norm_cast
   exact or_iff_right_of_imp fun e => by simp [e]
 

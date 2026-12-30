@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.InformationTheory.LossPerToken
 public import Mathlib.Probability.Martingale.Convergence
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -68,10 +69,18 @@ namespace Cslib.MachineLearning.VerifiableRewards.SelfTraining
 variable {Y : Type*} [Fintype Y] [DecidableEq Y] {N : ℕ}
 
 /-- **Empirical frequency of an answer.** For a finite set $Y$ of answers, answers $z_1, \dots, z_N$
-and an answer $y$, $\hat c(y) = \#\{i : z_i = y\}/N$, read as $0$ when $N = 0$.
+and an answer $y$, $\hat c(y) = \#\{i : z_i = y\}/N$, read as $0$ when $N = 0$. It is another name
+for `MathlibExt.InformationTheory.LossPerToken.empiricalLaw`.
 
 Source: introduced here as notation. -/
-noncomputable def freq (z : Fin N → Y) (y : Y) : ℝ := (∑ i, if z i = y then (1 : ℝ) else 0) / N
+noncomputable abbrev freq (z : Fin N → Y) (y : Y) : ℝ :=
+  MathlibExt.InformationTheory.LossPerToken.empiricalLaw z y
+
+omit [Fintype Y] in
+-- The frequency as a sum of indicators.
+private theorem freq_eq (z : Fin N → Y) (y : Y) :
+    freq z y = (∑ i, if z i = y then (1 : ℝ) else 0) / N := by
+  rw [freq, MathlibExt.InformationTheory.LossPerToken.empiricalLaw, sum_boole]
 
 /-- **Diversity of a law on finitely many answers.** For a real function $x$ on a finite set $Y$,
 $D(x) = 1 - \sum_y x(y)^2$.
@@ -124,10 +133,10 @@ section Moments
 
 omit [Fintype Y] in
 private theorem freq_nonneg (z : Fin N → Y) (y : Y) : 0 ≤ freq z y :=
-  div_nonneg (sum_nonneg fun _ _ ↦ by split_ifs <;> norm_num) (Nat.cast_nonneg N)
+  div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg N)
 
 private theorem sum_freq (hN : N ≠ 0) (z : Fin N → Y) : ∑ y, freq z y = 1 := by
-  simp only [freq, ← sum_div]
+  simp only [freq_eq, ← sum_div]
   rw [sum_comm]
   simp only [sum_ite_eq, mem_univ, ↓reduceIte, sum_const, card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_one]
@@ -136,7 +145,7 @@ private theorem sum_freq (hN : N ≠ 0) (z : Fin N → Y) : ∑ y, freq z y = 1 
 omit [Fintype Y] in
 private theorem freq_le_one (hN : N ≠ 0) (z : Fin N → Y) (y : Y) : freq z y ≤ 1 := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  rw [freq, div_le_one hN']
+  rw [freq_eq, div_le_one hN']
   calc ∑ i, (if z i = y then (1 : ℝ) else 0) ≤ ∑ _i : Fin N, (1 : ℝ) :=
         sum_le_sum fun i _ ↦ by split_ifs <;> norm_num
     _ = N := by simp
@@ -208,7 +217,7 @@ private theorem sum_ite_mul_ite_mul_prod (x : Y → ℝ) (hx : ∑ a, x a = 1) {
 private theorem sum_freq_mul_prod (hN : N ≠ 0) (x : Y → ℝ) (hx : ∑ a, x a = 1) (y : Y) :
     ∑ z : Fin N → Y, freq z y * ∏ j, x (z j) = x y := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN
-  simp only [freq, div_mul_eq_mul_div, ← sum_div, sum_mul]
+  simp only [freq_eq, div_mul_eq_mul_div, ← sum_div, sum_mul]
   rw [sum_comm]
   simp only [sum_ite_mul_prod x hx, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
@@ -225,7 +234,7 @@ private theorem sum_freq_sq_mul_prod (hN : N ≠ 0) (x : Y → ℝ) (hx : ∑ a,
         (if z i = y then (1 : ℝ) else 0) * (if z j = y then (1 : ℝ) else 0) * ∏ k, x (z k) := by
       rw [sq, sum_mul_sum, sum_mul]
       exact sum_congr rfl fun i _ ↦ by rw [sum_mul]
-    rw [freq, div_pow, div_mul_eq_mul_div, h]
+    rw [freq_eq, div_pow, div_mul_eq_mul_div, h]
   rw [sum_congr rfl fun z _ ↦ e z, ← sum_div, sum_comm]
   have h1 : ∀ i : Fin N, ∑ z : Fin N → Y, ∑ j, (if z i = y then (1 : ℝ) else 0) *
       (if z j = y then (1 : ℝ) else 0) * ∏ k, x (z k) = x y + (N - 1) * x y ^ 2 := by

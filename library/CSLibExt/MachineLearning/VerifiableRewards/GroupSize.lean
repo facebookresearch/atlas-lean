@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.InformationTheory.ChernoffInformation
 public import MathlibExt.Probability.FiniteProbability
 
 /-!
@@ -26,7 +27,8 @@ kind; this has the probability $S_G = 1 - \sum_a p_a^G$, and for right and wrong
 probability $p$, $S_G = 1 - p^G - (1 - p)^G$.
 
 * `informativeProb`: the number $S_G = 1 - \sum_a p_a^G$.
-* `twoKinds`: the numbers $p$ and $1 - p$ of right and wrong answers.
+* `twoKinds`: the numbers $p$ and $1 - p$ of right and wrong answers, another name for the Bernoulli
+  mass vector `bernoulliMass` that the statements use.
 * `informative_groups`: for $G \ge 1$, a group is informative with probability $S_G$, and $m$
   independent groups contain on average $m\, S_G$ informative groups.
 * `informative_per_answer`: for probabilities $p_a \ge 0$, per answer, groups of two are never worse
@@ -66,6 +68,7 @@ of a question, dependence between answers, or the speed of learning.
 namespace Cslib.MachineLearning.GroupSize
 
 open Finset MathlibExt.Probability.FiniteProbability
+open MathlibExt.InformationTheory (bernoulliMass)
 
 /-- **The probability that a group of answers is informative.** For real numbers $p_a$ indexed by a
 finite set of kinds $a$ and a natural number $G$, let $S_G = 1 - \sum_a p_a^G$, with $p^0 = 1$. When
@@ -80,10 +83,10 @@ noncomputable def informativeProb {α : Type*} [Fintype α] (p : α → ℝ) (G 
 
 /-- **Right and wrong answers.** For a real number $p$, the two kinds of answers, right and wrong,
 get the numbers $p$ and $1 - p$. For $0 \le p \le 1$ these are the probabilities that an answer is
-right and that it is wrong.
+right and that it is wrong. It is another name for `MathlibExt.InformationTheory.bernoulliMass`.
 
 Source: introduced here. -/
-def twoKinds (p : ℝ) : Bool → ℝ := fun b => if b then p else 1 - p
+noncomputable abbrev twoKinds (p : ℝ) : Bool → ℝ := bernoulliMass p
 
 -- The groups of `G ≥ 1` answers that are all of one kind are the constant groups, one for each
 -- kind.
@@ -380,30 +383,31 @@ even $N$ and groups of three for $N$ divisible by $3$.
 
 Source: derived here. -/
 theorem two_kinds_group_sizes {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    (∀ G, informativeProb (twoKinds p) G = 1 - p ^ G - (1 - p) ^ G) ∧
-    informativeProb (twoKinds p) 2 / 2 = p * (1 - p) ∧
-    informativeProb (twoKinds p) 3 / 3 = p * (1 - p) ∧
-    (∀ G : ℕ, 2 ≤ G → informativeProb (twoKinds p) G / G ≤ p * (1 - p)) ∧
-    (0 < p → p < 1 → ∀ G : ℕ, 4 ≤ G → informativeProb (twoKinds p) G / G < p * (1 - p)) ∧
-    (∀ N G : ℕ, 2 ≤ G → (N / G : ℝ) * informativeProb (twoKinds p) G ≤ N * (p * (1 - p))) := by
-  have hform : ∀ G, informativeProb (twoKinds p) G = 1 - p ^ G - (1 - p) ^ G := fun G => by
-    simp only [informativeProb, twoKinds, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
+    (∀ G, informativeProb (bernoulliMass p) G = 1 - p ^ G - (1 - p) ^ G) ∧
+    informativeProb (bernoulliMass p) 2 / 2 = p * (1 - p) ∧
+    informativeProb (bernoulliMass p) 3 / 3 = p * (1 - p) ∧
+    (∀ G : ℕ, 2 ≤ G → informativeProb (bernoulliMass p) G / G ≤ p * (1 - p)) ∧
+    (0 < p → p < 1 → ∀ G : ℕ, 4 ≤ G → informativeProb (bernoulliMass p) G / G < p * (1 - p)) ∧
+    (∀ N G : ℕ, 2 ≤ G → (N / G : ℝ) * informativeProb (bernoulliMass p) G ≤ N * (p * (1 - p))) := by
+  have hform : ∀ G, informativeProb (bernoulliMass p) G = 1 - p ^ G - (1 - p) ^ G := fun G => by
+    simp only [informativeProb, bernoulliMass, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
     ring
-  have h0 : ∀ b, 0 ≤ twoKinds p b := fun b => by
-    cases b <;> simp [twoKinds] <;> linarith
-  have h1 : ∑ b, twoKinds p b = 1 := by simp [twoKinds]
+  have h0 : ∀ b, 0 ≤ bernoulliMass p b := fun b => by
+    cases b <;> simp [bernoulliMass] <;> linarith
+  have h1 : ∑ b, bernoulliMass p b = 1 := by simp [bernoulliMass]
   obtain ⟨-, hmono, -, hstrict⟩ := informative_per_answer h0 h1
-  have h2 : informativeProb (twoKinds p) 2 / 2 = p * (1 - p) := by rw [hform]; ring
-  have h3 : informativeProb (twoKinds p) 3 / 3 = p * (1 - p) := by rw [hform]; ring
+  have h2 : informativeProb (bernoulliMass p) 2 / 2 = p * (1 - p) := by rw [hform]; ring
+  have h3 : informativeProb (bernoulliMass p) 3 / 3 = p * (1 - p) := by rw [hform]; ring
   -- By induction, `a_G / G ≤ a_2 / 2` for `G ≥ 2`.
-  have hle : ∀ G : ℕ, 2 ≤ G → informativeProb (twoKinds p) G / G ≤ p * (1 - p) := by
+  have hle : ∀ G : ℕ, 2 ≤ G → informativeProb (bernoulliMass p) G / G ≤ p * (1 - p) := by
     intro G hG
     induction G, hG using Nat.le_induction with
     | base => rw [← h2]; norm_num
     | succ G hG ih => exact (hmono G hG).trans ih
   refine ⟨hform, h2, h3, hle, fun hp0' hp1' G hG => ?_, fun N G hG => ?_⟩
-  · have hex : ∃ b, 0 < twoKinds p b ∧ twoKinds p b < 1 := ⟨true, by simp [twoKinds, hp0', hp1']⟩
-    have hlt : ∀ G : ℕ, 4 ≤ G → informativeProb (twoKinds p) G / G < p * (1 - p) := by
+  · have hex : ∃ b, 0 < bernoulliMass p b ∧ bernoulliMass p b < 1 :=
+      ⟨true, by simp [bernoulliMass, hp0', hp1']⟩
+    have hlt : ∀ G : ℕ, 4 ≤ G → informativeProb (bernoulliMass p) G / G < p * (1 - p) := by
       intro G hG
       induction G, hG using Nat.le_induction with
       | base =>
@@ -415,8 +419,8 @@ theorem two_kinds_group_sizes {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     exact hlt G hG
   · have hG0 : (0 : ℝ) < G := by exact_mod_cast (show 0 < G by omega)
     have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-    calc (N / G : ℝ) * informativeProb (twoKinds p) G =
-          N * (informativeProb (twoKinds p) G / G) := by ring
+    calc (N / G : ℝ) * informativeProb (bernoulliMass p) G =
+          N * (informativeProb (bernoulliMass p) G / G) := by ring
       _ ≤ N * (p * (1 - p)) := mul_le_mul_of_nonneg_left (hle G hG) hN
 
 /-- **For a group of $G \ge 2$ independent answers whose rewards have the variance $\sigma^2$, the
@@ -449,7 +453,7 @@ theorem squared_signal {α : Type*} [Fintype α] {p : α → ℝ} (hp : ∑ a, p
     {G : ℕ} (hG : 2 ≤ G) (r : α → ℝ) :
     expectation (fun ω : Fin G → α => ∏ i, p (ω i))
         (fun ω => ∑ i, (r (ω i) - sampleMean fun j => r (ω j)) ^ 2) = (G - 1) * variance p r ∧
-    (∀ q : ℝ, variance (twoKinds q) (fun b => if b then 1 else 0) = q * (1 - q)) ∧
+    (∀ q : ℝ, variance (bernoulliMass q) (fun b => if b then 1 else 0) = q * (1 - q)) ∧
     (0 < variance p r → ∀ H : ℕ, 1 ≤ H →
       ((H : ℝ) - 1) / H * variance p r < (((H + 1 : ℕ) : ℝ) - 1) / ((H + 1 : ℕ) : ℝ) *
         variance p r) := by
@@ -466,7 +470,8 @@ theorem squared_signal {α : Type*} [Fintype α] {p : α → ℝ} (hp : ∑ a, p
       rw [sampleVarUnbiased_eq_sum_div, mul_div_cancel₀ _ hG1]
     rw [hsum, expectation_const_mul, h]
     simp
-  · simp only [variance, expectation, twoKinds, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
+  · simp only [variance, expectation, bernoulliMass, Fintype.sum_bool, ↓reduceIte,
+      Bool.false_eq_true]
     ring
   · have hH0 : (0 : ℝ) < H := by exact_mod_cast hH
     push_cast

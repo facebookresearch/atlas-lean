@@ -15,6 +15,8 @@ import Mathlib.Tactic
 /-!
 # Plurality-vote rewards: tests
 
+The votes are independent draws; the convergence examples use `N ≥ 1` and `η > 0`.
+
 * One vote (`N = 1`): every answer is rewarded with its own probability, `w_1(y; x) = x(y)`.
 * Two answers and three votes: the favourite with probability `p` wins with probability
   `p³ + 3p²(1 - p)`.
@@ -77,7 +79,7 @@ variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 
 example (x : Y → ℝ) (y : Y) : winProb 1 x y = x y := by
   have hv : ∀ v : Fin 1 → Y, ∀ a, votes v a = if v 0 = a then 1 else 0 := fun v a ↦ by
-    unfold votes
+    unfold votes Cslib.MachineLearning.Bandit.OffPolicyEvaluation.count
     split_ifs with h
     · rw [Finset.filter_true_of_mem fun i _ ↦ by rw [Fin.fin_one_eq_zero i]; exact h, card_univ,
         Fintype.card_fin]

@@ -473,7 +473,8 @@ private theorem charge_list {N : List Row} (ha : ∀ s ∈ N.map edge, Axis s.1 
   | cons a N ih =>
     refine .cons ⟨ha (edge a) List.mem_cons_self, ?_⟩
       (ih fun s hs => ha s (List.mem_cons_of_mem _ hs))
-    simp [l1Dist, site_apply, val, lengthOf, gap]
+    simp only [l1Dist, site_apply]
+    simp [val, lengthOf, gap]
 
 private theorem bound_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {a : α} {b : β} {m n : ℕ} (ha : (bitEncode a).length ≤ m) (hb : (bitEncode b).length ≤ n) :
@@ -731,7 +732,8 @@ private def verify (p : Bits × Bits) : Bool :=
 
 private theorem passes_iff (i : Inst) (c : Cert) : passes i c ↔ Valid i c := by
   have d (e : Row) : l1Dist (site e.1) (site e.2) = (lengthOf e : ℝ) := by
-    simp [l1Dist, site_apply, val, lengthOf, gap]
+    simp only [l1Dist, site_apply]
+    simp [val, lengthOf, gap]
   have v (z : Coord) : val z = (toInt z : ℝ) := rfl
   have eq (p q : Vertex) : site p = site q ↔ point p = point q := CoveringPointsByLines.realPt_eq
   have box (a b r : Vertex) : Box (site a) (site b) (site r) ↔ inBox a b r := by

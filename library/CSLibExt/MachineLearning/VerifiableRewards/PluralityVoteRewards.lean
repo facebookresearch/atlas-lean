@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.Bandit.OffPolicyEvaluation
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -63,10 +64,10 @@ variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 
 /-- **Number of votes for an answer.** Let $Y$ be a set of answers and $v = (v_1, \dots, v_N)$ a
 sequence of $N$ votes in $Y$. The number of votes for an answer $y$ is the number of indices $i$
-with $v_i = y$.
+with $v_i = y$. It is another name for `Cslib.MachineLearning.Bandit.OffPolicyEvaluation.count`.
 
 Source: introduced here as notation. -/
-def votes {N : ℕ} (v : Fin N → Y) (y : Y) : ℕ := #{i | v i = y}
+abbrev votes {N : ℕ} (v : Fin N → Y) (y : Y) : ℕ := Bandit.OffPolicyEvaluation.count v y
 
 /-- **Strict winner of a vote.** Let $Y$ be a finite set of answers and $v = (v_1, \dots, v_N)$ a
 sequence of votes in $Y$. An answer $y$ is the strict winner of $v$ when every other answer has
@@ -115,7 +116,7 @@ variable {N : ℕ}
 omit [Fintype Y] in
 private theorem votes_swap_comp (y z : Y) (v : Fin N → Y) (a : Y) :
     votes (Equiv.swap y z ∘ v) a = votes v (Equiv.swap y z a) := by
-  unfold votes
+  unfold votes Bandit.OffPolicyEvaluation.count
   congr 1
   ext i
   simp only [mem_filter, mem_univ, true_and, Function.comp_apply]
@@ -228,7 +229,7 @@ private theorem winProb_lt_winProb (hN : 1 ≤ N) {x : Y → ℝ} (hx : ∀ a, 0
     · exact le_rfl
   have hwin : IsStrictWinner (fun _ : Fin N ↦ z) z := by
     intro a ha
-    unfold votes
+    unfold votes Bandit.OffPolicyEvaluation.count
     rw [Finset.filter_false_of_mem fun i _ ↦ fun h ↦ ha h.symm, Finset.filter_true_of_mem
       fun i _ ↦ rfl, Finset.card_empty, Finset.card_univ, Fintype.card_fin]
     omega

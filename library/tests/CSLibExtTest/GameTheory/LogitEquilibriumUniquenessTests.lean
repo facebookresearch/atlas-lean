@@ -192,28 +192,27 @@ theorem two_by_three :
   convert this using 2
   norm_num
 
-/-- The uniform law on two answers. -/
-noncomputable def uniformTwo : PMF (Fin 2) :=
-  PMF.ofFintype (fun _ => 2⁻¹) (by rw [Fin.sum_univ_two, ENNReal.inv_two_add_inv_two])
-
 /-- **The symmetric zero-sum case and the regularized preference game.** For the preference
 $P = \tfrac12$ on two answers, the reference policy uniform and $\tau = 1$, the regularized
 preference game has exactly one Nash equilibrium, and the zero-sum game with payoffs
 $A = P$ and $B = -P$ at the temperatures $1$ has exactly one logit equilibrium. -/
 theorem preference_game_case :
+    let μ : PMF (Fin 2) :=
+      PMF.ofFintype (fun _ => 2⁻¹) (by rw [Fin.sum_univ_two, ENNReal.inv_two_add_inv_two])
     (∃ ρstar : PMF (Fin 2),
       (∀ ρ ρ' : PMF (Fin 2),
         (IsMaxOn (fun σ => Cslib.MachineLearning.PreferenceGame.regularizedPreference
-            (fun _ _ => (1 / 2 : ℝ)) uniformTwo 1 σ ρ') Set.univ ρ ∧
+            (fun _ _ => (1 / 2 : ℝ)) μ 1 σ ρ') Set.univ ρ ∧
           IsMinOn (fun σ => Cslib.MachineLearning.PreferenceGame.regularizedPreference
-            (fun _ _ => (1 / 2 : ℝ)) uniformTwo 1 ρ σ) Set.univ ρ') ↔
+            (fun _ _ => (1 / 2 : ℝ)) μ 1 ρ σ) Set.univ ρ') ↔
           ρ = ρstar ∧ ρ' = ρstar)) ∧
     ∃! s : (Fin 2 → ℝ) × (Fin 2 → ℝ), IsLogitEquilibrium (fun _ _ => (1 / 2 : ℝ))
       (fun _ _ => -(1 / 2 : ℝ)) 1 1 s.1 s.2 := by
+  intro μ
   refine ⟨?_, ?_⟩
   · obtain ⟨ρs, h, -⟩ := Cslib.MachineLearning.PreferenceGame.exists_nashEquilibrium
       (P := fun _ _ => (1 / 2 : ℝ)) (fun _ _ => by norm_num)
-      (μ := uniformTwo) (fun y => by simp [uniformTwo]) one_pos
+      (μ := μ) (fun y => by simp [μ]) one_pos
     exact ⟨ρs, h⟩
   · refine zero_sum_game ?_ one_pos one_pos
     refine le_antisymm (Real.iSup_le (fun i => ?_) le_rfl) (Real.iSup_nonneg fun _ => abs_nonneg _)
@@ -233,8 +232,8 @@ theorem logitResponse_eq_choice {X Y : Type*} [Fintype X] [Nonempty X] [Fintype 
 /-- **Matching pennies cycles above the threshold.** For $c > 2\beta > 0$, there is $a \ne 0$ with
 $a = \tanh(ca/(2\beta))$, and simultaneous logit updates in matching pennies from
 $((1 + a)/2, (1 - a)/2)$ for the first player and $(\tfrac12, \tfrac12)$ for the second repeat
-every $4$ steps and stay at total variation distance $|a|/2 > 0$, summed over the two players,
-from $(\tfrac12, \tfrac12)$, the only logit equilibrium. -/
+every $4$ steps. The constant total variation distance $|a|/2$ from $(\tfrac12, \tfrac12)$, summed
+over the two players, and the uniqueness of that equilibrium are in `matching_pennies`. -/
 theorem matching_pennies_cycles {c β : ℝ} (hβ : 0 < β) (hc : 2 * β < c) :
     ∃ a : ℝ, a ≠ 0 ∧ 0 < |a| / 2 ∧
       (fun s : (Fin 2 → ℝ) × (Fin 2 → ℝ) =>
