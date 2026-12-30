@@ -10,15 +10,17 @@
 
 $$\mathrm{AND\text{-}Quant}(G,\{E_k\})=[\,U-r,\ U-l\,].$$
 
-The filtering and the construction of all $B_i$ take $O(|V|+|E|)$ time.
-
 ## Depends on
 
 - [Max-flow bounds on good flow over all decompositions (OR-Quant)](or-quant-eq-max-flow-interval.md)
 
 ## Expansion
 
-By the lemma, a path is bad for AND-Quant exactly when it uses an edge outside $G_B$. The bad flow is therefore an OR-Quant instance on the complement, and good flow is $U$ minus it. The "only if" direction of the lemma is immediate. For "if", the well-ordering property gives that for each $i$ every vertex of $G_B$ either reaches $U_i$ or is reached from $V_i$, but not both. Hence $E_i$ is an $S$–$T$ cut of $G_B$, and every path in $G_B$ meets every $E_i$. For the linear-time construction, a forward pass in topological order computes $s(v)$, the largest $i$ such that $v$ is reached through edges of $E_1,\dots,E_i$ in order, and a backward pass computes the analogous $t(v)$. An edge $(u,v)\in E_i$ is kept iff $s(u)=i-1$ and $t(v)=i+1$, and any other edge goes to $B_{t(v)}$ iff $s(u)+1=t(v)$.
+By the lemma, a path is bad for AND-Quant exactly when it uses an edge outside $G_B$. The bad flow is therefore an OR-Quant instance on the complement, and good flow is $U$ minus it. The "only if" direction of the lemma is immediate. For "if", the well-ordering property gives that for each $i$ every vertex of $G_B$ either reaches $U_i$ or is reached from $V_i$, but not both. Hence $E_i$ is an $S$–$T$ cut of $G_B$, and every path in $G_B$ meets every $E_i$.
+
+## Related results
+
+- [Linear-time construction of the block graph](linear-time-construction-of-the-block-graph.md)
 
 ## Sources
 
