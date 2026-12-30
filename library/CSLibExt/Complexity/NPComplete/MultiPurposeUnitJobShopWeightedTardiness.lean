@@ -14,10 +14,9 @@ public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopWeightedTard
 public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopWeightedTardinessMemNP
 
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Linarith
@@ -570,8 +569,7 @@ private lemma padded_eq_exactFourBin (p B : ℕ) (ws : List ℕ) (len : ws.lengt
 
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding
 open PolyRaw (const comp fst snd pair listMap listFlatMap length)
-open PolyRaw (natAdd natSub natMul natDiv)
-open BinaryNatArith (natMod_raw)
+open PolyRaw (natAdd natSub natMul natDiv ite_comp decide_lt decide_eq)
 
 private abbrev UnaryPacking := List Bool × List Bool × List (List Bool)
 
@@ -602,20 +600,16 @@ private lemma raw_unaryPacking : PolyRaw fromUnary := by
   have clockRaw : PolyRaw clock := by
     apply listMap (PolyRaw.range ph _ bh)
     have d := natDiv (snd : PolyRaw (Prod.snd : UnaryPacking × ℕ → ℕ)) (comp fst pB)
-    have r := comp (pair d (const 2)) (natMod_raw : PolyRaw (fun p : ℕ × ℕ => p.1 % p.2))
-    refine pair (const 1) (PolyRaw.singleton
-      ((PolyRaw.ite (comp (pair r (const 0)) PolyRaw.natEq) (const 1) (const 2)).congr ?_))
-    intro x
-    simp [slotMachine, B]
+    have r := BinaryNatGcd.mod2 d (const 2)
+    exact pair (const 1) (PolyRaw.singleton
+      (ite_comp (decide_eq r (const 0)) (const 1) (const 2)))
   have itemRaw : PolyRaw makeItem := by
     have cap := natMul (const 2) (length : PolyRaw (@List.length Bool))
     apply listMap (PolyRaw.range cap (2 * Polynomial.X) fun u => by
       simpa only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
         using Nat.mul_le_mul_left 2 (PolyRaw.length_le_encode_list u))
-    refine pair (const 1) (PolyRaw.singleton ((PolyRaw.ite
-      (comp (pair snd (comp fst length)) PolyRaw.natLt) (const 2) (const 1)).congr ?_))
-    intro x
-    simp [itemMachine]
+    exact pair (const 1) (PolyRaw.singleton
+      (ite_comp (decide_lt snd (comp fst length)) (const 2) (const 1)))
   have jobsRaw : PolyRaw jobs := PolyRaw.cons clockRaw
     (listMap (comp snd snd) (comp snd itemRaw))
   have dueDates := listMap (f := fun x _ => (h x, (1 : ℕ)))
@@ -910,47 +904,9 @@ private lemma color_data (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n)
     rw [ite_eq_left (show i < q from hi)] at h
     exact h
 
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.Karp
 open MetaMathlibExt.ComplexityTheory
-
-private lemma raw_mod {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun x => f x % g x) :=
-  comp (pair hf hg) (natMod_raw : PolyRaw (fun p : ℕ × ℕ => p.1 % p.2))
-
-private lemma raw_if_lt {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {a b : α → ℕ} {f g : α → β}
-    (ha : PolyRaw a) (hb : PolyRaw b) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => if a x < b x then f x else g x) :=
-  (PolyRaw.ite (comp (pair ha hb) PolyRaw.natLt) hf hg).congr fun x => by simp
-
-private lemma raw_if_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {a b : α → ℕ} {f g : α → β}
-    (ha : PolyRaw a) (hb : PolyRaw b) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => if a x = b x then f x else g x) :=
-  (PolyRaw.ite (comp (pair ha hb) PolyRaw.natEq) hf hg).congr fun x => by simp
-
-private lemma raw_nth {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → List β} {k : α → ℕ} (hf : PolyRaw f) (hk : PolyRaw k) (d : β) :
-    PolyRaw (fun x => (f x).getD (k x) d) := by
-  have hd : PolyRaw (fun l : List β => l.headD d) := by
-    let get (s : List Bool) := if s.isEmpty then bitEncode d else firstFrame s
-    have hget : IsPolyTime get :=
-      polyIte polyIsEmpty (polyConst _) polyFirstFrame
-    refine ⟨get, hget, ?_⟩
-    rintro (_ | ⟨b, bs⟩)
-    · rfl
-    · rw [PolyRaw.encode_cons]
-      unfold get
-      rw [firstFrame_delimit]
-      change (if (delimit (bitEncode b) ++ bitEncode bs).isEmpty then bitEncode d
-        else bitEncode b) = bitEncode b
-      cases bitEncode b <;> rfl
-  refine (comp (comp (pair hf hk) PolyRaw.dropTakeOne) hd).congr fun x => ?_
-  rw [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getD_eq_getElem?_getD]
-  simp [List.getElem?_drop]
 
 private abbrev RawGraph := List Bool × List (List Bool × List Bool)
 private abbrev Graph := List Bool × List (ℕ × ℕ)
@@ -1052,13 +1008,9 @@ private lemma width_bounded (x : Graph) : blockWidth x ≤ widthBound.eval (bitE
     Polynomial.eval_ofNat, Polynomial.eval_X, Polynomial.eval_one]
   gcongr <;> first | exact vertices_bounded x | exact edges_bounded x
 
-private lemma raw_nVerts : PolyRaw nVerts := by
-  unfold nVerts
-  exact comp fst length
+private lemma raw_nVerts : PolyRaw nVerts := PolyRaw.length_comp fst
 
-private lemma raw_nEdges : PolyRaw nEdges := by
-  unfold nEdges
-  exact comp snd length
+private lemma raw_nEdges : PolyRaw nEdges := PolyRaw.length_comp snd
 
 private lemma raw_width : PolyRaw blockWidth :=
   natMul (natAdd (natMul (const 4) raw_nVerts) (const 1)) raw_nEdges
@@ -1066,40 +1018,34 @@ private lemma raw_width : PolyRaw blockWidth :=
 private lemma raw_lower : PolyRaw lowerWidth :=
   natMul (natMul (const 3) raw_nVerts) raw_nEdges
 
-private lemma vertices_range : PolyRaw (fun x : Graph => List.range (nVerts x)) :=
-  PolyRaw.range raw_nVerts Polynomial.X (by simpa using vertices_bounded)
-
-private lemma edges_range : PolyRaw (fun x : Graph => List.range (nEdges x)) :=
-  PolyRaw.range raw_nEdges Polynomial.X (by simpa using edges_bounded)
-
 -- The inner map receives the graph, a vertex and an edge index.
 private abbrev GridPoint := (Graph × ℕ) × ℕ
 
 private lemma raw_ports (c : ℕ) :
     PolyRaw (fun x : Graph => portTriples (nVerts x) x.2 c) := by
   unfold portTriples
-  apply listFlatMap vertices_range
-  apply listMap (comp fst edges_range)
+  apply listFlatMap fst.range_length_comp
+  apply listMap (comp fst snd.range_length_comp)
   have n : PolyRaw (fun z : GridPoint => nVerts z.1.1) := comp (comp fst fst) raw_nVerts
   have v : PolyRaw (fun z : GridPoint => z.1.2) := comp fst snd
   have e : PolyRaw (fun z : GridPoint => z.2) := snd
   have edge : PolyRaw (fun z : GridPoint => z.1.1.2.getD z.2 (0, 0)) :=
-    raw_nth (comp (comp fst fst) snd) e (0, 0)
+    PolyRaw.getD_comp (comp (comp fst fst) snd) e (0, 0)
   have u₁ := comp edge fst
   have u₂ := comp edge snd
-  have rank := natSub (natSub v (raw_if_lt u₁ v (const 1) (const 0)))
-    (raw_if_lt u₂ v (const 1) (const 0))
+  have rank := natSub (natSub v (ite_comp (decide_lt u₁ v) (const 1) (const 0)))
+    (ite_comp (decide_lt u₂ v) (const 1) (const 0))
   have base := natAdd (comp (comp fst fst) raw_lower) (natMul e (natAdd n (const 1)))
   have last := natAdd (natMul (const 3) (natAdd (natMul e n) v)) (const c)
   have dummy := natAdd (natAdd base (const 3)) rank
   have tail := pair (natAdd base (const c)) last
-  exact raw_if_eq v u₁ (pair base tail) (raw_if_eq v u₂
+  exact ite_comp (decide_eq v u₁) (pair base tail) (ite_comp (decide_eq v u₂)
     (pair (natAdd base (const 1)) tail) (pair dummy (pair dummy last)))
 
 private lemma raw_3DM : PolyRaw (fun x : Graph => colorTriples (nVerts x) x.2) := by
   have free (c : ℕ) : PolyRaw (fun x : Graph => freeTriples (nVerts x) (nEdges x) c) := by
     unfold freeTriples
-    apply listMap edges_range
+    apply listMap snd.range_length_comp
     have n : PolyRaw (fun z : Graph × ℕ => nVerts z.1) := comp fst raw_nVerts
     have base := natAdd (comp fst raw_lower) (natMul snd (natAdd n (const 1)))
     exact pair (natAdd base (const 2)) (pair (natAdd base (const c)) (natAdd base n))
@@ -1109,15 +1055,15 @@ private lemma raw_3DM : PolyRaw (fun x : Graph => colorTriples (nVerts x) x.2) :
   have index (c : ℕ) := natAdd (natMul (const 3) (natAdd (natMul e n) v)) (const c)
   have pass (c : ℕ) : PolyRaw (fun x : Graph => passTriples (nVerts x) (nEdges x) c) := by
     unfold passTriples
-    apply listFlatMap vertices_range
-    apply listMap (comp fst edges_range)
+    apply listFlatMap fst.range_length_comp
+    apply listMap (comp fst snd.range_length_comp)
     have base := natAdd (comp (comp fst fst) raw_lower) (natMul e (natAdd n (const 1)))
     exact pair (index c) (pair (index c) (natAdd base v))
   have absorb (c : ℕ) : PolyRaw (fun x : Graph => absorbTriples (nVerts x) (nEdges x) c) := by
     unfold absorbTriples
-    apply listFlatMap vertices_range
-    apply listMap (comp fst edges_range)
-    have next := raw_mod (natAdd e (const 1)) (comp (comp fst fst) raw_nEdges)
+    apply listFlatMap fst.range_length_comp
+    apply listMap (comp fst snd.range_length_comp)
+    have next := BinaryNatGcd.mod2 (natAdd e (const 1)) (comp (comp fst fst) raw_nEdges)
     have shifted := natAdd (natMul (const 3) (natAdd (natMul next n) v)) (const c)
     exact pair (index c) (pair shifted (index c))
   exact PolyRaw.append (PolyRaw.append (PolyRaw.append
@@ -1148,7 +1094,7 @@ private lemma raw_colorItems : PolyRaw (fun x : Graph => colorItems (nVerts x) x
   have group {r d : Graph × ℕ → ℕ} (hr : PolyRaw r) (hd : PolyRaw d) :
       PolyRaw (fun z : Graph × ℕ =>
         if z.2 < lowerWidth z.1 then [r z, d z] else [r z, d z, d z]) :=
-    raw_if_lt snd (comp fst raw_lower) (PolyRaw.cons hr (PolyRaw.singleton hd))
+    ite_comp (decide_lt snd (comp fst raw_lower)) (PolyRaw.cons hr (PolyRaw.singleton hd))
       (PolyRaw.cons hr (PolyRaw.cons hd (PolyRaw.singleton hd)))
   have X : PolyRaw (fun x : Graph => xItems (blockWidth x) (lowerWidth x)) := by
     unfold xItems
@@ -1186,14 +1132,8 @@ private def fromNumber {α : Type} [BitstringEncoding α] (q : Polynomial ℕ)
   List.replicate (min (f x) (q.eval (bitEncode x).length)) true
 
 private lemma raw_fromNumber {α : Type} [BitstringEncoding α] {f : α → ℕ}
-    (q : Polynomial ℕ) (hf : PolyRaw f) : PolyRaw (fromNumber q f) := by
-  have cap : PolyRaw (fun x : α => q.eval (bitEncode x).length) := by
-    simpa only [List.length_replicate] using comp (PolyRaw.replicateLength q) length
-  have clipped : PolyRaw (fun x : α => min (f x) (q.eval (bitEncode x).length)) :=
-    (raw_if_lt hf cap hf cap).congr (fun x => by split <;> omega)
-  refine (listMap (f := fun _ _ => true)
-    (PolyRaw.range clipped q fun _ => min_le_right _ _) (const true)).congr fun x => ?_
-  rw [List.map_const', List.length_range, fromNumber]
+    (q : Polynomial ℕ) (hf : PolyRaw f) : PolyRaw (fromNumber q f) :=
+  (PolyRaw.take_comp (PolyRaw.replicateLength q) hf).congr fun _ => List.take_replicate
 
 private noncomputable def binsBound : Polynomial ℕ := (9 * Polynomial.X + 3) * Polynomial.X
 
