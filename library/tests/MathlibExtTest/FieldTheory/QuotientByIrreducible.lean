@@ -29,7 +29,7 @@ open Polynomial
 example {F : Type*} [Field F] (a : F) :
     IsField (F[X] ⧸ Ideal.span {X - C a}) ∧
       Module.finrank F (F[X] ⧸ Ideal.span {X - C a}) = 1 := by
-  have h := isField_quotient_span_and_finrank_eq_natDegree (monic_X_sub_C a)
+  have h := isField_quotient_span_and_finrank_eq_natDegree
     (irreducible_of_degree_eq_one (degree_X_sub_C a))
   rwa [natDegree_X_sub_C] at h
 
@@ -45,5 +45,5 @@ example :
     refine Multiset.eq_zero_of_forall_notMem fun x hx => ?_
     rw [mem_roots hm.ne_zero, IsRoot, eval_add, eval_pow, eval_X, eval_one] at hx
     nlinarith [sq_nonneg x]
-  have h := isField_quotient_span_and_finrank_eq_natDegree hm hirr
+  have h := isField_quotient_span_and_finrank_eq_natDegree hirr
   rwa [hdeg] at h

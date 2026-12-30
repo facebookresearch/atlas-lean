@@ -545,21 +545,19 @@ private theorem coeff_euler_cube_eq_zero {p N : ℕ}
 
 end initialRepetitionsC3_prime_mul_add_even
 
--- The proof uses the two nonsquare hypotheses for any modulus.
-set_option linter.unusedVariables false in
-/-- **Parity of $c_3$ on residue classes modulo a prime.** Let $c_3$ be the initial-repetitions
-partition function of Nyirenda and Mugwangwavari. Let $p \ge 5$ be a prime and let $r$ be an
-integer with $1 \le r \le p - 1$ such that neither $12r + 1$ nor $8r + 1$ is a square modulo $p$.
-Then $c_3(pn + r)$ is even for every integer $n \ge 0$.
+/-- **Parity of $c_3$ on residue classes modulo $p$.** Let $c_3$ be the initial-repetitions
+partition function of Nyirenda and Mugwangwavari. Let $p$ and $r$ be natural numbers such that
+neither $12r + 1$ nor $8r + 1$ is a square in $\mathbb{Z}/p\mathbb{Z}$. Then $c_3(pn + r)$ is
+even for every natural number $n$.
 
-Here $x$ is a square modulo $p$ when $x \equiv y^2 \pmod{p}$ for some integer $y$, so multiples
-of $p$ count as squares.
+Here $x$ is a square in $\mathbb{Z}/p\mathbb{Z}$ when $x = y^2$ for some
+$y \in \mathbb{Z}/p\mathbb{Z}$, so multiples of $p$ count as squares.
 
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 7 (`integers-2025-A32-thm-7`). -/
-public theorem initialRepetitionsC3_prime_mul_add_even (p r n : ℕ) (hp : p.Prime)
-    (hp5 : 5 ≤ p) (hr : r ∈ Finset.Icc 1 (p - 1))
+Source: derived here for arbitrary natural $p$ and $r$; the case where $p \ge 5$ is prime and
+$1 \le r \le p - 1$ is John Greene and James A. Sellers, *Extending Recent Parity Results of
+Nyirenda and Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025),
+Article A32, Theorem 7 (`integers-2025-A32-thm-7`). -/
+public theorem initialRepetitionsC3_prime_mul_add_even (p r n : ℕ)
     (h12 : ¬ IsSquare ((12 * r + 1 : ℕ) : ZMod p)) (h8 : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) :
     Even (initialRepetitionsC3 (p * n + r)) := by
   open initialRepetitionsC3_prime_mul_add_even PowerSeries in

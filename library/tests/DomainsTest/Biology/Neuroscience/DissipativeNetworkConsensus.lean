@@ -73,7 +73,7 @@ theorem twoNode_dissipative (y : Fin 1 → ℝ) (hy : y ≠ 0) : y ⬝ᵥ (twoNo
 theorem twoNode_synchronizes (x : ℝ → Fin 2 → ℝ)
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (twoNode *ᵥ x t) t) :
     Tendsto (fun t => x t 0 - x t 1) atTop (𝓝 0) :=
-  tendsto_sub_of_dissipative twoNode twoNode_kernel twoNodeHat twoNode_reduction
+  tendsto_sub_of_dissipative twoNode twoNodeHat twoNode_reduction
     twoNode_dissipative x hx 0 1
 
 /-- Dissipativity of the two-node network gives a factorization. -/

@@ -11,7 +11,7 @@ module
 public import Mathlib.RingTheory.AdjoinRoot
 
 /-!
-# The quotient by a monic irreducible polynomial
+# The quotient by a irreducible polynomial
 
 For a field `F` and a monic irreducible polynomial `f : F[X]`, the quotient ring `F[X] ⧸ (f)` is a
 field, and its dimension as an `F`-vector space is the degree of `f`.
@@ -29,11 +29,11 @@ Let `F` be a field and let `f : F[X]` be a monic irreducible polynomial. Then th
 extension, is `f.natDegree`.
 
 This is a corollary of `AdjoinRoot.isField_iff_irreducible` and
-`finrank_quotient_span_eq_natDegree`. The proof does not use that `f` is monic.
+`finrank_quotient_span_eq_natDegree`.
 
-Source: [J. S. Milne, *Fields and Galois Theory* (Chapter 1, "Construction of some extensions",
-1.25, p. 17)][milne2022fields]. -/
-theorem isField_quotient_span_and_finrank_eq_natDegree {f : F[X]} (_hm : f.Monic)
+Source: derived here for arbitrary irreducible `f`; the monic case is [J. S. Milne, *Fields and
+Galois Theory* (Chapter 1, "Construction of some extensions", 1.25, p. 17)][milne2022fields]. -/
+theorem isField_quotient_span_and_finrank_eq_natDegree {f : F[X]}
     (hf : Irreducible f) :
     IsField (F[X] ⧸ Ideal.span {f}) ∧
       Module.finrank F (F[X] ⧸ Ideal.span {f}) = f.natDegree :=

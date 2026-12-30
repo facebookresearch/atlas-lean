@@ -113,15 +113,16 @@ private theorem firstDifference_mulVec {N : ℕ} (x : Fin (N + 1) → ℝ) (k : 
     Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- **Consensus in a dissipative network.** Let $\mathbf{D}$ be a real
-$(N + 1) \times (N + 1)$ matrix whose kernel is spanned by the vector of ones, and let
+$(N + 1) \times (N + 1)$ matrix, and let
 $\mathbf{S}$ be the first-difference matrix, $(\mathbf{S} x)_i = x_{i+1} - x_i$. Suppose
 that $\mathbf{D}$ is dissipative: there is a real $N \times N$ matrix $\hat{\mathbf{D}}$
 with $\mathbf{S}\mathbf{D} = \hat{\mathbf{D}}\mathbf{S}$ and $y^T \hat{\mathbf{D}} y < 0$ for
 all $y \ne 0$. Then the linear system $\dot x = \mathbf{D} x$ synchronizes from every initial
 condition: for every map $x \colon \mathbb{R} \to \mathbb{R}^{N+1}$ with derivative
 $\mathbf{D} x(t)$ at each $t \ge 0$ and all indices $i$ and $j$, $x_i(t) - x_j(t) \to 0$ as
-$t \to \infty$. The proof does not use the kernel assumption; it is kept because the page states
-both results under it.
+$t \to \infty$. The source states the consensus result under the assumption that the kernel of
+$\mathbf{D}$ is spanned by the all-ones vector; the extension without that assumption is derived
+here.
 
 Source: as stated on the repository page *Synchronization of coupled limit cycles under separable
 dissipative coupling*
@@ -132,8 +133,6 @@ Lemma 2.3, Definitions 2.4, 2.5 and 2.7, Assumption 2.9, Theorem 2.10, Corollary
 Theorems 3.3 and 3.4 (Section 3, discussion and examples); proof in
 Section 4)][medvedev2011synchronization] (not read; unverified). -/
 theorem tendsto_sub_of_dissipative {N : ℕ} (D : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
-    (_hKernel : LinearMap.ker (Matrix.toLin' D) =
-      Submodule.span ℝ {fun _ : Fin (N + 1) => (1 : ℝ)})
     (Dhat : Matrix (Fin N) (Fin N) ℝ)
     (hReduction : firstDifference N * D = Dhat * firstDifference N)
     (hDissipative : ∀ y : Fin N → ℝ, y ≠ 0 → y ⬝ᵥ (Dhat *ᵥ y) < 0)

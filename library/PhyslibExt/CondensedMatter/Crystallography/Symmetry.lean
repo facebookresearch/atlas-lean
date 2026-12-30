@@ -505,10 +505,11 @@ private lemma order_two_core (R : Matrix (Fin 2) (Fin 2) ℝ)
     rw [hn1]
     decide
 
-/-- Two-dimensional rotation trace formula: an orthogonal `2 × 2` matrix of
-determinant one has trace `2 cos θ` for some angle `θ ∈ [0, π]`. -/
+/-- Two-dimensional orthogonal trace formula: every orthogonal `2 × 2` real matrix has trace
+`2 cos θ` for some angle `θ ∈ [0, π]` (for rotations `det R = 1` this is the rotation angle; for
+reflections `det R = -1`, `tr R = 0 = 2 cos (π / 2)`). -/
 lemma exists_angle_of_trace_two (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (horth : Rᵀ * R = 1) (_hdet : R.det = 1) :
+    (horth : Rᵀ * R = 1) :
     ∃ θ : ℝ, 0 ≤ θ ∧ θ ≤ Real.pi ∧ R.trace = 2 * Real.cos θ := by
   have hbound := abs_trace_two_of_orthogonal R horth
   have h1 : -1 ≤ R.trace / 2 := by
