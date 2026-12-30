@@ -9,11 +9,10 @@ module
 
 public import MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 public import MathlibExt.AlgebraicGeometry.Modules.Internal.FrameLocus
-import MathlibExt.AlgebraicGeometry.CoherentEuler.Cohomology
+import MathlibExt.AlgebraicGeometry.CoherentEuler.Coherent
 import MathlibExt.AlgebraicGeometry.CurveCohomologyCalculus
 import MathlibExt.AlgebraicGeometry.Modules.CechCohomologyOne
 import MathlibExt.AlgebraicGeometry.ProperCurveTwoCharts
-import MathlibExt.AlgebraicGeometry.SchemeModulesEpi
 
 /-!
 # Line bundles of degree one on curves of genus zero
@@ -39,6 +38,8 @@ All in the namespace `MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries`.
 @[expose] public section
 
 open MathlibExt.AlgebraicGeometry.LineSectionScalars (fromTop)
+open MathlibExt.AlgebraicGeometry.ModulesCohomology
+  (IsQC exists_app_eq_of_exact isQC_structureModule)
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 open _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme.Modules
 
@@ -46,166 +47,7 @@ universe u
 
 namespace MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 
-section LocallyFramed
-
-variable {Y : Scheme.{u}} {M : Y.Modules}
-
-/-- A module is locally framed when it is locally free of rank one. -/
-private def LocFramed (M : Y.Modules) : Prop :=
-  ∀ y : Y, ∃ (V : Y.Opens) (_ : y ∈ V) (e : Γ(M, V)), ∀ (W : Y.Opens) (h : W ≤ V),
-    Function.Bijective fun a : Γ(Y, W) => a • restr M h e
-
-/-- functions on `D ⊓ D(g)` extend to the affine open `D` after multiplication by a power of `g` -/
-private theorem fun_extend {O D : Y.Opens} (hD : IsAffineOpen D) (hDO : D ≤ O) (g : Γ(Y, O))
-    (x : Γ(Y, D ⊓ Y.basicOpen g)) : ∃ (n : ℕ) (y : Γ(Y, D)),
-      resO inf_le_left y = resO (inf_le_left.trans hDO) g ^ n * x := by
-  have hDg : D ⊓ Y.basicOpen g = Y.basicOpen (resO hDO g) := (Scheme.basicOpen_res _ _ _).symm
-  let _ := (Y.presheaf.map (homOfLE (inf_le_left : D ⊓ Y.basicOpen g ≤ D)).op).hom.toAlgebra
-  have := hD.isLocalization_of_eq_basicOpen (resO hDO g) (homOfLE inf_le_left) hDg
-  obtain ⟨⟨r, ⟨_, n, rfl⟩⟩, hx⟩ := IsLocalization.surj (Submonoid.powers (resO hDO g)) x
-  refine ⟨n, r, ?_⟩
-  have hx' : x * resO inf_le_left (resO hDO g ^ n) = resO inf_le_left r := hx
-  rw [← hx', map_pow, resO_resO, mul_comm]
-
-private theorem fun_kill {O D : Y.Opens} (hD : IsAffineOpen D) (hDO : D ≤ O) (g : Γ(Y, O))
-    (y : Γ(Y, D)) (h : resO (inf_le_left : D ⊓ Y.basicOpen g ≤ D) y = 0) :
-    ∃ n : ℕ, resO hDO g ^ n * y = 0 := by
-  have hDg : D ⊓ Y.basicOpen g = Y.basicOpen (resO hDO g) := (Scheme.basicOpen_res _ _ _).symm
-  let _ := (Y.presheaf.map (homOfLE (inf_le_left : D ⊓ Y.basicOpen g ≤ D)).op).hom.toAlgebra
-  have := hD.isLocalization_of_eq_basicOpen (resO hDO g) (homOfLE inf_le_left) hDg
-  have h' : algebraMap Γ(Y, D) Γ(Y, D ⊓ Y.basicOpen g) y =
-      algebraMap Γ(Y, D) Γ(Y, D ⊓ Y.basicOpen g) 0 := h.trans (map_zero _).symm
-  obtain ⟨⟨_, n, rfl⟩, hn⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers (resO hDO g)) _).1 h'
-  exact ⟨n, by simpa using hn⟩
-
-/-- a finite affine cover by framed opens -/
-private theorem LocFramed.exists_cover (hM : LocFramed M) {D : Y.Opens}
-    (hD : IsCompact (D : Set Y)) :
-    ∃ (ι : Type u) (_ : Fintype ι) (V : ι → Y.Opens), (∀ p, IsAffineOpen (V p)) ∧ (∀ p, V p ≤ D) ∧
-      (D ≤ ⨆ p, V p) ∧ ∀ p, ∃ e : Γ(M, V p), ∀ (W : Y.Opens) (h : W ≤ V p),
-        Function.Bijective fun a : Γ(Y, W) => a • restr M h e := by
-  have h1 : ∀ p : (D : Set Y), ∃ V : Y.Opens, IsAffineOpen V ∧ p.1 ∈ V ∧ V ≤ D ∧ ∃ e : Γ(M, V),
-      ∀ (W : Y.Opens) (h : W ≤ V), Function.Bijective fun a : Γ(Y, W) => a • restr M h e := by
-    intro p
-    obtain ⟨V, hpV, e, he⟩ := hM p.1
-    obtain ⟨V', hV', hpV', hV'D⟩ := exists_isAffineOpen_mem_and_subset (U := V ⊓ D) (x := p.1)
-      ⟨hpV, p.2⟩
-    refine ⟨V', hV', hpV', fun x hx => (hV'D hx).2, restr M (fun x hx => (hV'D hx).1) e, ?_⟩
-    intro W h
-    have := he W (h.trans fun x hx => (hV'D hx).1)
-    simpa only [restr_restr] using this
-  choose V hV hpV hVD he using h1
-  obtain ⟨T, hT⟩ := hD.elim_finite_subcover (fun p : (D : Set Y) => (V p : Set Y))
-    (fun p => (V p).2)
-    (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hpV ⟨x, hx⟩⟩)
-  refine ⟨T, inferInstance, fun p => V p.1, fun p => hV p.1, fun p => hVD p.1, fun x hx => ?_,
-    fun p => he p.1⟩
-  obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.1 (hT hx)
-  exact Opens.mem_iSup.2 ⟨⟨p, hp⟩, hxp⟩
-
-private theorem LocFramed.kill (hM : LocFramed M) {O D : Y.Opens} (hD : IsCompact (D : Set Y))
-    (hDO : D ≤ O)
-    (g : Γ(Y, O)) (y : Γ(M, D)) (h : restr M (inf_le_left : D ⊓ Y.basicOpen g ≤ D) y = 0) :
-    ∃ n : ℕ, resO hDO g ^ n • y = 0 := by
-  obtain ⟨ι, _, V, hV, hVD, hcov, he⟩ := hM.exists_cover hD
-  choose e he using he
-  have h1 : ∀ p : ι, ∃ n : ℕ, ∀ m ≥ n, resO ((hVD p).trans hDO) g ^ m • restr M (hVD p) y = 0 := by
-    intro p
-    obtain ⟨a, ha⟩ := (he p (V p) le_rfl).2 (restr M (hVD p) y)
-    have ha' : a • e p = restr M (hVD p) y := by simpa only [restr_self] using ha
-    obtain ⟨n, hn⟩ := fun_kill (hV p) ((hVD p).trans hDO) g a (by
-      apply (he p (V p ⊓ Y.basicOpen g) inf_le_left).1
-      change resO _ a • restr M _ (e p) = (0 : Γ(Y, _)) • _
-      rw [← restr_smul, ha', restr_restr, zero_smul]
-      have := congrArg (restr M
-        (inf_le_inf_right _ (hVD p) : V p ⊓ Y.basicOpen g ≤ D ⊓ Y.basicOpen g)) h
-      rwa [restr_restr, map_zero] at this)
-    refine ⟨n, fun m hm => ?_⟩
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
-    rw [← ha', smul_smul, pow_add, mul_right_comm, hn, zero_mul, zero_smul]
-  choose n hn using h1
-  refine ⟨Finset.univ.sup n, ?_⟩
-  refine M.eq_of_restr_eq V hcov hVD fun p => ?_
-  rw [restr_smul, map_pow, resO_resO, map_zero]
-  exact hn p _ (Finset.le_sup (Finset.mem_univ p))
-
-private theorem LocFramed.extend [Y.IsSeparated] (hM : LocFramed M) {O D : Y.Opens}
-    (hD : IsCompact (D : Set Y)) (hDO : D ≤ O) (g : Γ(Y, O)) (x : Γ(M, D ⊓ Y.basicOpen g)) :
-    ∃ (n : ℕ) (y : Γ(M, D)), restr M (inf_le_left : D ⊓ Y.basicOpen g ≤ D) y =
-      resO ((inf_le_left : D ⊓ Y.basicOpen g ≤ D).trans hDO) g ^ n • x := by
-  obtain ⟨ι, _, V, hV, hVD, hcov, he⟩ := hM.exists_cover hD
-  choose e he using he
-  have hVg : ∀ p, V p ⊓ Y.basicOpen g ≤ D ⊓ Y.basicOpen g := fun p => inf_le_inf_right _ (hVD p)
-  have hVO : ∀ p, V p ⊓ Y.basicOpen g ≤ O := fun p => inf_le_left.trans ((hVD p).trans hDO)
-  -- local extensions
-  have h1 : ∀ p : ι, ∃ n : ℕ, ∀ m ≥ n, ∃ y : Γ(M, V p),
-      restr M (inf_le_left : V p ⊓ Y.basicOpen g ≤ V p) y =
-        resO (hVO p) g ^ m • restr M (hVg p) x := by
-    intro p
-    obtain ⟨a, ha⟩ := (he p (V p ⊓ Y.basicOpen g) inf_le_left).2 (restr M (hVg p) x)
-    obtain ⟨n, b, hb⟩ := fun_extend (hV p) ((hVD p).trans hDO) g a
-    refine ⟨n, fun m hm => ?_⟩
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
-    refine ⟨(resO ((hVD p).trans hDO) g ^ j * b) • e p, ?_⟩
-    rw [restr_smul, map_mul, map_pow, resO_resO, hb, ← ha, smul_smul, pow_add]
-    congr 1
-    ring
-  choose n hn using h1
-  let n₁ := Finset.univ.sup n
-  choose y hy using fun p : ι => hn p n₁ (Finset.le_sup (Finset.mem_univ p))
-  -- the local extensions agree after multiplication by a further power
-  have hVVO : ∀ p q, V p ⊓ V q ≤ O := fun p q => inf_le_left.trans ((hVD p).trans hDO)
-  have h2 : ∀ p q : ι, ∃ k : ℕ, ∀ m ≥ k, resO (hVVO p q) g ^ m •
-      (restr M (inf_le_left : V p ⊓ V q ≤ V p) (y p) -
-        restr M (inf_le_right : V p ⊓ V q ≤ V q) (y q)) = 0 := by
-    intro p q
-    have hpq : IsAffineOpen (V p ⊓ V q) := (hV p).inf (hV q)
-    obtain ⟨k, hk⟩ := hM.kill hpq.isCompact (hVVO p q) g
-      (restr M (inf_le_left : V p ⊓ V q ≤ V p) (y p) -
-        restr M (inf_le_right : V p ⊓ V q ≤ V q) (y q))
-          (by
-        rw [map_sub, sub_eq_zero, restr_restr, restr_restr]
-        have e1 := congrArg (restr M (le_inf (inf_le_left.trans inf_le_left) inf_le_right :
-          (V p ⊓ V q) ⊓ Y.basicOpen g ≤ V p ⊓ Y.basicOpen g)) (hy p)
-        have e2 := congrArg (restr M (le_inf (inf_le_left.trans inf_le_right) inf_le_right :
-          (V p ⊓ V q) ⊓ Y.basicOpen g ≤ V q ⊓ Y.basicOpen g)) (hy q)
-        rw [restr_restr, restr_smul, map_pow, resO_resO, restr_restr] at e1 e2
-        exact e1.trans e2.symm)
-    refine ⟨k, fun m hm => ?_⟩
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
-    rw [pow_add, mul_comm, mul_smul, hk, smul_zero]
-  choose k hk using h2
-  let k₁ := (Finset.univ : Finset (ι × ι)).sup fun pq => k pq.1 pq.2
-  obtain ⟨t, ht⟩ := M.exists_restr_eq V hVD hcov
-    (fun p => resO ((hVD p).trans hDO) g ^ k₁ • y p) (fun p q => by
-      have e1 := hk p q k₁ (Finset.le_sup (f := fun pq : ι × ι => k pq.1 pq.2)
-        (Finset.mem_univ (p, q)))
-      rw [smul_sub, sub_eq_zero] at e1
-      rw [restr_smul, restr_smul, map_pow, map_pow, resO_resO, resO_resO]
-      exact e1)
-  refine ⟨k₁ + n₁, t, ?_⟩
-  refine M.eq_of_restr_eq (fun p : ι => V p ⊓ Y.basicOpen g) ?_ hVg fun p => ?_
-  · intro z hz
-    obtain ⟨p, hp⟩ := Opens.mem_iSup.1 (hcov hz.1)
-    exact Opens.mem_iSup.2 ⟨p, hp, hz.2⟩
-  · rw [restr_restr, restr_smul, map_pow, resO_resO, pow_add, mul_smul, ← hy p,
-      ← restr_restr _ inf_le_left (hVD p), ht, restr_smul, map_pow, resO_resO]
-
-/-- The ideal trick: an ideal of functions on an affine open which contains, for each point, a
-function not vanishing there, is everything. -/
-private theorem one_mem_of_forall {O : Y.Opens} (hO : IsAffineOpen O) (J : Ideal Γ(Y, O))
-    (h : ∀ y ∈ O, ∃ g ∈ J, y ∈ Y.basicOpen g) : (1 : Γ(Y, O)) ∈ J := by
-  have h1 : Ideal.span (J : Set Γ(Y, O)) = ⊤ := by
-    rw [← hO.self_le_iSup_basicOpen_iff]
-    intro y hy
-    obtain ⟨g, hg, hyg⟩ := h y hy
-    exact Opens.mem_iSup.2 ⟨⟨g, hg⟩, hyg⟩
-  rw [Ideal.span_eq] at h1
-  rw [h1]; trivial
-
-end LocallyFramed
-
-section AffineLifting
+section Gluing
 
 variable {Y : Scheme.{u}}
 
@@ -237,138 +79,11 @@ private theorem ext₂ (M : Y.Modules) {U A B : Y.Opens} (hA : A ≤ U) (hB : B 
     (h2 : restr M hB a = restr M hB b) : a = b :=
   TopCat.Sheaf.eq_of_locally_eq₂ ⟨_, M.isSheaf⟩ (homOfLE hA) (homOfLE hB) hcov a b h1 h2
 
-private theorem ext_bot (M : Y.Modules) {U : Y.Opens} (hU : U ≤ ⊥) (a b : Γ(M, U)) : a = b :=
-  M.eq_of_restr_eq (ι := PEmpty.{u + 1}) (fun i => i.elim) (hU.trans bot_le)
-    (fun i => i.elim) (fun i => i.elim)
-
-/-- **Lifting over an affine open.** For a left exact sequence `F → I₀ → I₁` of sheaves on a
-separated scheme with `F` locally free of rank one, a section of `I₁` over an affine open which
-locally lifts to `I₀` lifts to `I₀` over the whole affine open. -/
-private theorem lift_affine [Y.IsSeparated] {F I₀ I₁ : Y.Modules} (hF : LocFramed F) (j : F ⟶ I₀)
-    (d : I₀ ⟶ I₁) (hjd : ∀ (O : Y.Opens) (a : Γ(F, O)), d.app O (j.app O a) = 0)
-    (hex : ∀ (O : Y.Opens) (x : Γ(I₀, O)), d.app O x = 0 → ∃ a, j.app O a = x)
-    {O : Y.Opens} (hO : IsAffineOpen O) (z : Γ(I₁, O))
-    (hz : ∀ y ∈ O, ∃ (V : Y.Opens) (h : V ≤ O), y ∈ V ∧ ∃ t : Γ(I₀, V), d.app V t = restr I₁ h z) :
-    ∃ t : Γ(I₀, O), d.app O t = z := by
-  let J : Ideal Γ(Y, O) :=
-    { carrier := {g | ∃ t : Γ(I₀, O ⊓ Y.basicOpen g), d.app _ t = restr I₁ inf_le_left z}
-      zero_mem' := ⟨0, ext_bot _ (by rw [Scheme.basicOpen_zero]; exact inf_le_right) _ _⟩
-      smul_mem' := by
-        rintro a g ⟨t, ht⟩
-        have h1 : O ⊓ Y.basicOpen (a • g) ≤ O ⊓ Y.basicOpen g := by
-          refine inf_le_inf_left _ ?_
-          rw [smul_eq_mul, Scheme.basicOpen_mul]
-          exact inf_le_right
-        exact ⟨restr I₀ h1 t, by rw [app_restr, ht, restr_restr]⟩
-      add_mem' := by
-        rintro g₁ g₂ ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩
-        let X := O ⊓ Y.basicOpen (g₁ + g₂)
-        have hXO : X ≤ O := inf_le_left
-        have hXaff : IsAffineOpen X := by
-          have : X = Y.basicOpen (g₁ + g₂) := inf_eq_right.2 (Y.basicOpen_le _)
-          rw [this]; exact hO.basicOpen _
-        have hcov : X ≤ (X ⊓ Y.basicOpen g₁) ⊔ (X ⊓ Y.basicOpen g₂) := by
-          rw [← inf_sup_left]
-          exact le_inf le_rfl (inf_le_right.trans (Scheme.basicOpen_add_le _ _ _))
-        let X₁ := X ⊓ Y.basicOpen g₁
-        let X₂ := X ⊓ Y.basicOpen g₂
-        have hX₁ : X₁ ≤ O ⊓ Y.basicOpen g₁ := inf_le_inf_right _ hXO
-        have hX₂ : X₂ ≤ O ⊓ Y.basicOpen g₂ := inf_le_inf_right _ hXO
-        have hX₁aff : IsAffineOpen X₁ := by
-          have : X₁ = Y.basicOpen (resO hXO g₁) := (Scheme.basicOpen_res _ _ _).symm
-          rw [this]; exact hXaff.basicOpen _
-        have hX₂aff : IsAffineOpen X₂ := by
-          have : X₂ = Y.basicOpen (resO hXO g₂) := (Scheme.basicOpen_res _ _ _).symm
-          rw [this]; exact hXaff.basicOpen _
-        -- the difference of the two lifts
-        obtain ⟨c, hc⟩ := hex (X₁ ⊓ X₂) (restr I₀ (inf_le_right.trans hX₂) t₂ -
-          restr I₀ (inf_le_left.trans hX₁) t₁) (by
-            rw [map_sub, app_restr, app_restr, ht₁, ht₂, restr_restr, restr_restr, sub_self])
-        have h21 : X₂ ⊓ Y.basicOpen g₁ ≤ X₁ ⊓ X₂ :=
-          le_inf (le_inf (inf_le_left.trans inf_le_left) inf_le_right) inf_le_left
-        have h12 : X₁ ⊓ Y.basicOpen g₂ ≤ X₁ ⊓ X₂ :=
-          le_inf inf_le_left (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
-        have h21' : X₁ ⊓ X₂ ≤ X₂ ⊓ Y.basicOpen g₁ :=
-          le_inf inf_le_right (inf_le_left.trans inf_le_right)
-        have h12' : X₁ ⊓ X₂ ≤ X₁ ⊓ Y.basicOpen g₂ :=
-          le_inf inf_le_left (inf_le_right.trans inf_le_right)
-        obtain ⟨n₁, v₂, hv₂⟩ :=
-          hF.extend hX₂aff.isCompact (inf_le_left.trans hXO) g₁ (restr F h21 c)
-        obtain ⟨n₂, v₁, hv₁⟩ :=
-          hF.extend hX₁aff.isCompact (inf_le_left.trans hXO) g₂ (restr F h12 c)
-        have hX12O : X₁ ⊓ X₂ ≤ O := (inf_le_left.trans inf_le_left).trans hXO
-        have hv₂' : restr F (inf_le_right : X₁ ⊓ X₂ ≤ X₂) v₂ =
-            resO hX12O g₁ ^ n₁ • c := by
-          have := congrArg (restr F h21') hv₂
-          rwa [restr_restr, restr_smul, map_pow, resO_resO, restr_restr, restr_self] at this
-        have hv₁' : restr F (inf_le_left : X₁ ⊓ X₂ ≤ X₁) v₁ =
-            resO hX12O g₂ ^ n₂ • c := by
-          have := congrArg (restr F h12') hv₁
-          rwa [restr_restr, restr_smul, map_pow, resO_resO, restr_restr, restr_self] at this
-        -- a partition of unity
-        have hunit : IsUnit (resO hXO (g₁ + g₂)) := by
-          have h1 := (RingedSpace.isUnit_res_basicOpen _ (g₁ + g₂)).map
-            (resO (inf_le_right : X ≤ Y.basicOpen (g₁ + g₂)))
-          have h2 : resO (inf_le_right : X ≤ Y.basicOpen (g₁ + g₂))
-              (resO (Y.basicOpen_le (g₁ + g₂)) (g₁ + g₂)) = resO hXO (g₁ + g₂) := resO_resO _ _ _
-          rw [← h2]; exact h1
-        obtain ⟨b, hb⟩ := hunit.exists_left_inv
-        have hcop : IsCoprime (resO hXO g₁) (resO hXO g₂) :=
-          ⟨b, b, by rw [← mul_add, ← map_add, hb]⟩
-        obtain ⟨a₁, a₂, ha⟩ := hcop.pow (m := n₁) (n := n₂)
-        have hX12 : X₁ ⊓ X₂ ≤ X := inf_le_left.trans inf_le_left
-        have ha' := congrArg (resO hX12) ha
-        rw [map_add, map_mul, map_mul, map_pow, map_pow, resO_resO, resO_resO, map_one] at ha'
-        obtain ⟨t, htA, htB⟩ := glue₂ I₀ (inf_le_left : X₁ ≤ X) (inf_le_left : X₂ ≤ X) hcov
-          (restr I₀ hX₁ t₁ + j.app _ (resO inf_le_left a₂ • v₁))
-          (restr I₀ hX₂ t₂ - j.app _ (resO inf_le_left a₁ • v₂)) (by
-            rw [map_add, map_sub, restr_restr, restr_restr, ← app_restr, ← app_restr,
-              restr_smul, restr_smul, resO_resO, resO_resO,
-              hv₁', hv₂', smul_smul, smul_smul]
-            have e1 : c = (resO hX12 a₁ * resO hX12O g₁ ^ n₁) • c +
-                (resO hX12 a₂ * resO hX12O g₂ ^ n₂) • c := by
-              rw [← add_smul, ha', one_smul]
-            have e2 := congrArg (j.app (X₁ ⊓ X₂)) e1
-            rw [hc, map_add] at e2
-            rw [sub_eq_iff_eq_add] at e2
-            rw [e2]
-            abel)
-        refine ⟨t, ext₂ I₁ (inf_le_left : X₁ ≤ X) (inf_le_left : X₂ ≤ X) hcov ?_ ?_⟩
-        · rw [← app_restr, htA, map_add, hjd, add_zero, app_restr, ht₁, restr_restr, restr_restr]
-        · rw [← app_restr, htB, map_sub, hjd, sub_zero, app_restr, ht₂, restr_restr, restr_restr] }
-  have h1 : (1 : Γ(Y, O)) ∈ J := by
-    refine one_mem_of_forall hO J fun y hy => ?_
-    obtain ⟨V, hVO, hyV, t, ht⟩ := hz y hy
-    obtain ⟨g, hgV, hyg⟩ := hO.exists_basicOpen_le (V := V) ⟨y, hyV⟩ hy
-    exact ⟨g, ⟨restr I₀ (inf_le_right.trans hgV) t, by rw [app_restr, ht, restr_restr]⟩, hyg⟩
-  obtain ⟨t, ht⟩ := h1
-  have h2 : O ≤ O ⊓ Y.basicOpen (1 : Γ(Y, O)) :=
-    le_inf le_rfl (by rw [Scheme.basicOpen_of_isUnit _ isUnit_one])
-  exact ⟨restr I₀ h2 t, by rw [app_restr, ht, restr_restr, restr_self]⟩
-
-end AffineLifting
+end Gluing
 
 section Resolutions
 
 variable {Y : Scheme.{u}}
-
-private theorem locally_exact {S : ShortComplex Y.Modules} (hS : S.Exact) (O : Y.Opens)
-    (z : Γ(S.X₂, O))
-    (hz : S.g.app O z = 0) : ∀ y ∈ O, ∃ (V : Y.Opens) (h : V ≤ O), y ∈ V ∧
-      ∃ t : Γ(S.X₁, V), S.f.app V t = restr S.X₂ h z := by
-  intro y hy
-  let K : ShortComplex Y.Modules := ShortComplex.mk (kernel.ι S.g) S.g (kernel.condition _)
-  have hK : K.Exact := ShortComplex.exact_kernel S.g
-  obtain ⟨w, hw⟩ := ModulesCohomology.exists_app_eq_of_exact hK O z hz
-  have hepi : Epi (kernel.lift S.g S.f S.zero) := hS.epi_kernelLift
-  obtain ⟨V, hV, hyV, t, ht⟩ := (Scheme.Modules.Hom.epi_iff_locallySurjective _).1 hepi O w y hy
-  refine ⟨V, hV, hyV, t, ?_⟩
-  have h1 : S.f = kernel.lift S.g S.f S.zero ≫ kernel.ι S.g := (kernel.lift_ι _ _ _).symm
-  have h2 : S.f.app V t = (kernel.ι S.g).app V ((kernel.lift S.g S.f S.zero).app V t) := by
-    conv_lhs => rw [h1]
-    rfl
-  rw [h2, ht, ← hw]
-  exact app_restr _ _ _
 
 section Resolution
 
@@ -385,16 +100,67 @@ private theorem d₀_exact (O : Y.Opens) (x : Γ(I₀ I, O)) (hx : (d₀ I).app 
     ∃ a, (j I).app O a = x := by
   have : Mono (ShortComplex.mk (I.ι.f 0) (I.cocomplex.d 0 1) I.ι_f_zero_comp_complex_d).f :=
     inferInstanceAs (Mono (I.ι.f 0))
-  exact ModulesCohomology.exists_app_eq_of_exact I.exact₀ O x hx
+  exact exists_app_eq_of_exact I.exact₀ O x hx
 
 private theorem d₀_j (O : Y.Opens) (a : Γ(F, O)) : (d₀ I).app O ((j I).app O a) = 0 := by
   have h : j I ≫ d₀ I = 0 := I.ι_f_zero_comp_complex_d
   have h2 := congrArg (fun φ : F ⟶ I₁ I => φ.app O a) h
   exact h2
 
-private theorem d₁_exact (O : Y.Opens) (z : Γ(I₁ I, O)) (hz : (d₁ I).app O z = 0) :
-    ∀ y ∈ O, ∃ (V : Y.Opens) (h : V ≤ O), y ∈ V ∧ ∃ t : Γ(I₀ I, V), (d₀ I).app V t = restr _ h z :=
-  locally_exact (I.exact_succ 0) O z hz
+/-- Let `I` be an injective resolution of a sheaf of modules `F` that satisfies the condition `IsQC`
+on its sections over affine opens. A section of `I₁` over an affine open that is killed by `d₁`
+lifts to `I₀` over this open. -/
+private theorem exists_d₀_eq (hF : IsQC F) {O : Y.Opens} (hO : IsAffineOpen O) (z : Γ(I₁ I, O))
+    (hz : (d₁ I).app O z = 0) : ∃ t : Γ(I₀ I, O), (d₀ I).app O t = z := by
+  let S : ShortComplex Y.Modules := ShortComplex.mk (j I)
+    (kernel.lift (d₁ I) (d₀ I) (I.cocomplex.d_comp_d 0 1 2)) (by
+      rw [← cancel_mono (kernel.ι _), Category.assoc, kernel.lift_ι, zero_comp]
+      exact I.ι_f_zero_comp_complex_d)
+  let φ : S ⟶ ShortComplex.mk _ _ I.ι_f_zero_comp_complex_d :=
+    { τ₁ := 𝟙 _, τ₂ := 𝟙 _, τ₃ := kernel.ι (d₁ I) }
+  have : Epi φ.τ₁ := inferInstanceAs (Epi (𝟙 F))
+  have : IsIso φ.τ₂ := inferInstanceAs (IsIso (𝟙 (I₀ I)))
+  have : Mono φ.τ₃ := inferInstanceAs (Mono (kernel.ι (d₁ I)))
+  have hS : S.ShortExact :=
+    { exact := (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).2 I.exact₀
+      mono_f := inferInstanceAs (Mono (I.ι.f 0))
+      epi_g := (I.exact_succ 0).epi_kernelLift }
+  obtain ⟨w, rfl⟩ := exists_app_eq_of_exact (ShortComplex.exact_kernel (d₁ I)) O z hz
+  obtain ⟨t, rfl⟩ := IsQC.app_surjective hS hF hO w
+  exact ⟨t, congrArg (fun ψ : I₀ I ⟶ I₁ I => ψ.app O t) (kernel.lift_ι (d₁ I) (d₀ I) _).symm⟩
+
+/-- Let `I` be an injective resolution of a sheaf of modules `F` that satisfies the condition `IsQC`
+on its sections over affine opens, let `U` and `W` be affine opens whose intersection need not be
+affine, and `z` a global section of `I₁` killed by `d₁`. Then `z` lifts to `I₀` over `U` and over
+`W`, and the difference of the two lifts over `W ⊓ U` comes from a section of `F`. -/
+private theorem exists_chart_lifts (hF : IsQC F) {U W : Y.Opens} (hU : IsAffineOpen U)
+    (hW : IsAffineOpen W) (z : Γ(I₁ I, ⊤)) (hz : (d₁ I).app ⊤ z = 0) :
+    ∃ (tU : Γ(I₀ I, U)) (tW : Γ(I₀ I, W)) (c : Γ(F, W ⊓ U)),
+      (d₀ I).app U tU = restr _ le_top z ∧ (d₀ I).app W tW = restr _ le_top z ∧
+        (j I).app _ c = restr _ inf_le_left tW - restr _ inf_le_right tU := by
+  obtain ⟨tU, htU⟩ := exists_d₀_eq I hF hU (restr _ le_top z) (by rw [app_restr, hz, map_zero])
+  obtain ⟨tW, htW⟩ := exists_d₀_eq I hF hW (restr _ le_top z) (by rw [app_restr, hz, map_zero])
+  obtain ⟨c, hc⟩ := d₀_exact I (W ⊓ U) (restr _ inf_le_left tW - restr _ inf_le_right tU) (by
+    rw [map_sub, app_restr, app_restr, htU, htW, restr_restr, restr_restr, sub_self])
+  exact ⟨tU, tW, c, htU, htW, hc⟩
+
+/-- Let `I` be an injective resolution of a sheaf of modules `F` and `U`, `W` opens with union `Y`.
+Suppose that a global section `z` of `I₁` lifts to `tU` over `U` and to `tW` over `W`, and that over
+`W ⊓ U` the difference `tW - tU` is the image of `w - u` for sections `w` of `F` over `W` and `u` of
+`F` over `U`. Then `z` lifts to a global section of `I₀`. -/
+private theorem exists_global_lift {U W : Y.Opens} (hUW : U ⊔ W = ⊤) {z : Γ(I₁ I, ⊤)}
+    {tU : Γ(I₀ I, U)} {tW : Γ(I₀ I, W)} (htU : (d₀ I).app U tU = restr _ le_top z)
+    (htW : (d₀ I).app W tW = restr _ le_top z) (w : Γ(F, W)) (u : Γ(F, U))
+    (h : (j I).app (W ⊓ U) (restr F inf_le_left w - restr F inf_le_right u) =
+      restr _ inf_le_left tW - restr _ inf_le_right tU) :
+    ∃ t : Γ(I₀ I, ⊤), (d₀ I).app ⊤ t = z := by
+  have hcov : (⊤ : Y.Opens) ≤ W ⊔ U := by rw [sup_comm, hUW]
+  obtain ⟨t, ht1, ht2⟩ := glue₂ (I₀ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov
+    (tW - (j I).app W w) (tU - (j I).app U u) (by
+      rw [map_sub, map_sub, ← app_restr, ← app_restr, sub_eq_sub_iff_sub_eq_sub, ← h, map_sub])
+  refine ⟨t, ext₂ (I₁ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov ?_ ?_⟩
+  · rw [← app_restr, ht1, map_sub, d₀_j, sub_zero, htW]
+  · rw [← app_restr, ht2, map_sub, d₀_j, sub_zero, htU]
 
 end Resolution
 
@@ -477,9 +243,6 @@ private theorem finite_of_relation {k C H E : Type*} [Field k] [AddCommGroup C] 
   obtain ⟨z, v, hzv, hz⟩ := h1 h
   exact ⟨Submodule.Quotient.mk ⟨(z, v), hzv⟩, hz⟩
 
-private theorem locFramed_structureModule : LocFramed (structureModule Y) := fun _ =>
-  ⟨⊤, trivial, (1 : Γ(Y, ⊤)), isFrameOn_iff.mp (isFrameOn_one ⊤)⟩
-
 variable {k : Type u} [Field k] (f : Y ⟶ Spec (.of k))
 
 /-- the scalars as functions on an open -/
@@ -495,7 +258,6 @@ space over `k`. -/
 theorem finite_cohomology_one_structureModule [IsProper f] [Nonempty Y]
     (hdim : topologicalKrullDim Y ≤ 1) :
     Module.Finite k (cohomology f (structureModule Y) 1) := by
-  have : Y.IsSeparated := ⟨by rw [← terminal.comp_from f]; infer_instance⟩
   obtain ⟨U, W, hU, hW, hUW, n, q, hq', hq0⟩ := exists_two_affine_charts f hdim
   have hq : ∀ (a : k) (c : Γ(Y, W ⊓ U)), q (scalar f _ a * c) = a • q c := hq'
   let I := injectiveResolution (structureModule Y)
@@ -531,39 +293,18 @@ theorem finite_cohomology_one_structureModule [IsProper f] [Nonempty Y]
     refine finite_of_relation V (Submodule.mkQ _) ?_ ?_
     · intro h
       obtain ⟨⟨z, hz⟩, rfl⟩ := Submodule.mkQ_surjective _ h
-      have hz' : (d₁ I).app ⊤ (show Γ(I₁ I, ⊤) from z) = 0 := hz
-      have hlift : ∀ (O : Y.Opens) (hO : IsAffineOpen O), ∃ t : Γ(I₀ I, O),
-          (d₀ I).app O t = restr _ le_top (show Γ(I₁ I, ⊤) from z) := by
-        intro O hO
-        refine lift_affine locFramed_structureModule (j I) (d₀ I) (d₀_j I) (d₀_exact I) hO _ ?_
-        exact d₁_exact I O _ (by rw [app_restr, hz', map_zero])
-      obtain ⟨tU, htU⟩ := hlift U hU
-      obtain ⟨tW, htW⟩ := hlift W hW
-      obtain ⟨c, hc⟩ := d₀_exact I (W ⊓ U) (restr _ inf_le_left tW - restr _ inf_le_right tU) (by
-        rw [map_sub, app_restr, app_restr, htU, htW, restr_restr, restr_restr, sub_self])
+      obtain ⟨tU, tW, c, htU, htW, hc⟩ :=
+        exists_chart_lifts I isQC_structureModule hU hW (show Γ(I₁ I, ⊤) from z) hz
       exact ⟨⟨z, hz⟩, q c, ⟨tU, tW, c, htU, htW, hc, rfl⟩, rfl⟩
     · rintro ⟨z, hz⟩ ⟨tU, tW, c, h1, h2, h3, h4⟩
       obtain ⟨w, u, hwu⟩ := hq0 c h4.symm
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      have hcov : (⊤ : Y.Opens) ≤ W ⊔ U := by rw [sup_comm, hUW]
-      have hwu' : c = resO inf_le_left w + resO inf_le_right u := hwu
-      have hd : ∀ (O : Y.Opens) (a : Γ(Y, O)), (d₀ I).app O (appO (j I) O a) = 0 := d₀_j I
-      obtain ⟨t, ht1, ht2⟩ := glue₂ (I₀ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov
-        (tW - appO (j I) W w) (tU + appO (j I) U u) (by
-          have h5 : appO (j I) _ c = restr _ inf_le_left (appO (j I) W w) +
-              restr _ inf_le_right (appO (j I) U u) := by
-            rw [← appO_resO, ← appO_resO, ← map_add, ← hwu']
-          rw [map_sub, map_add]
-          rw [h5] at h3
-          rw [sub_eq_iff_eq_add]
-          have h6 := eq_add_of_sub_eq h3.symm
-          rw [h6]; abel)
-      refine ⟨t, Subtype.ext ?_⟩
-      refine ext₂ (I₁ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov ?_ ?_
-      · change restr _ _ ((d₀ I).app ⊤ t) = restr _ _ _
-        rw [← app_restr, ht1, map_sub, hd, sub_zero, h2]
-      · change restr _ _ ((d₀ I).app ⊤ t) = restr _ _ _
-        rw [← app_restr, ht2, map_add, hd, add_zero, h1]
+      have hc : restr (structureModule Y) inf_le_left w -
+          restr (structureModule Y) inf_le_right (-u) = c := by
+        rw [hwu]
+        exact (congrArg _ (map_neg _ _)).trans (sub_neg_eq_add _ _)
+      obtain ⟨t, ht⟩ := exists_global_lift I hUW h1 h2 w (-u) ((congrArg _ hc).trans h3)
+      exact ⟨t, Subtype.ext ht⟩
   have e1 : (cohomology f (structureModule Y) 1) ≃ₗ[k]
       (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) :=
     (cohIso f I ≪≫ S.moduleCatHomologyIso).toLinearEquiv
@@ -575,53 +316,52 @@ section Vanishing
 
 variable {Y : Scheme.{u}}
 
-private theorem locFramed_of_isFrameCover {M : Y.Modules} {ι : Type*} {s : ι → Γ(M, ⊤)}
-    (hs : IsFrameCover s) : LocFramed M := by
-  intro y
-  obtain ⟨i, hi⟩ := hs y
-  refine ⟨frameLocus (s i), hi, restr M le_top (s i), fun W hW => ?_⟩
-  have := (isFrameOn_frameLocus (s i)).bijective_smul_res hW
-  simpa only [restr_restr] using this
+/-- A sheaf of modules with a frame cover, that is, a family of global sections of which one is a
+frame near each point, satisfies the condition `IsQC` on its sections over affine opens. -/
+private theorem isQC_of_isFrameCover {M : Y.Modules} {ι : Type*} {s : ι → Γ(M, ⊤)}
+    (hs : IsFrameCover s) : IsQC M := by
+  refine .of_local fun x => ?_
+  obtain ⟨i, hi⟩ := hs x
+  have hf := isFrameOn_frameLocus (s i)
+  refine ⟨frameLocus (s i), hi, fun W hW hWV => ⟨fun g y hy => ?_, fun g y => ?_⟩⟩
+  · obtain ⟨a, rfl⟩ := hf.exists_smul_res_eq hWV y
+    change restr M (Y.basicOpen_le g) _ = 0 at hy
+    obtain ⟨n, hn⟩ := isQC_structureModule.tors' hW g a
+      (hf.eq_of_smul_res_eq ((Y.basicOpen_le g).trans hWV) (by
+        rw [restr_smul, restr_restr] at hy
+        exact hy.trans (zero_smul _ _).symm))
+    exact ⟨n, by rw [smul_smul, show g ^ n * a = 0 from hn, zero_smul]⟩
+  · obtain ⟨a, rfl⟩ := hf.exists_smul_res_eq ((Y.basicOpen_le g).trans hWV) y
+    obtain ⟨n, b, hb⟩ := isQC_structureModule.ext' hW g a
+    refine ⟨n, (show Γ(Y, W) from b) • restr M le_top (s i), ?_⟩
+    change restr M (Y.basicOpen_le g) _ = _
+    rw [restr_smul, restr_restr, smul_smul]
+    exact congrArg (· • restr M le_top (s i)) hb
 
-private theorem gen_affine [Y.IsSeparated] {M : Y.Modules} {ι : Type*} [Fintype ι] {s : ι → Γ(M, ⊤)}
+private theorem gen_affine {M : Y.Modules} {ι : Type*} [Fintype ι] {s : ι → Γ(M, ⊤)}
     (hs : IsFrameCover s) {O : Y.Opens} (hO : IsAffineOpen O) (c : Γ(M, O)) :
     ∃ a : ι → Γ(Y, O), c = ∑ i, a i • restr M le_top (s i) := by
-  classical
-  let J : Ideal Γ(Y, O) :=
-    { carrier := {g | ∃ a : ι → Γ(Y, O), g • c = ∑ i, a i • restr M le_top (s i)}
-      zero_mem' := ⟨0, by simp⟩
-      add_mem' := by
-        rintro g g' ⟨a, ha⟩ ⟨a', ha'⟩
-        refine ⟨a + a', ?_⟩
-        rw [add_smul, ha, ha', ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun i _ => (add_smul _ _ _).symm
-      smul_mem' := by
-        rintro b g ⟨a, ha⟩
-        refine ⟨fun i => b * a i, ?_⟩
-        rw [smul_eq_mul, mul_smul, ha, Finset.smul_sum]
-        exact Finset.sum_congr rfl fun i _ => (mul_smul _ _ _).symm }
-  have h1 : (1 : Γ(Y, O)) ∈ J := by
-    refine one_mem_of_forall hO J fun y hy => ?_
-    obtain ⟨i, hyV⟩ := hs y
-    obtain ⟨g, hgV, hyg⟩ := hO.exists_basicOpen_le (V := frameLocus (s i)) ⟨y, hyV⟩ hy
-    have hle : O ⊓ Y.basicOpen g ≤ frameLocus (s i) := inf_le_right.trans hgV
-    obtain ⟨h, hh'⟩ := (isFrameOn_frameLocus (s i)).exists_smul_res_eq hle (restr M inf_le_left c)
-    obtain ⟨n, b, hb⟩ := fun_extend hO le_rfl g h
-    obtain ⟨m, hm⟩ := (locFramed_of_isFrameCover hs).kill hO.isCompact le_rfl g
-      (g ^ n • c - b • restr M le_top (s i)) (by
-        rw [map_sub, restr_smul, restr_smul, hb, map_pow, restr_restr, mul_smul, hh', sub_self])
-    rw [resO_self] at hm
-    refine ⟨g ^ (m + n + 1), ⟨fun l => if l = i then g * (g ^ m * b) else 0, ?_⟩, ?_⟩
-    · rw [Finset.sum_eq_single i (fun l _ hl => by simp [hl])
-        (fun h => absurd (Finset.mem_univ i) h)]
-      simp only [↓reduceIte]
-      rw [smul_sub, sub_eq_zero, smul_smul, smul_smul] at hm
-      rw [mul_smul, ← hm, smul_smul]
-      congr 1
-      ring
-    · rw [Scheme.basicOpen_pow _ _ (Nat.succ_pos _)]; exact hyg
-  obtain ⟨a, ha⟩ := h1
-  exact ⟨a, by rw [← ha, one_smul]⟩
+  have hc : c ∈ Submodule.span Γ(Y, O) (Set.range fun i => restr M le_top (s i)) := by
+    refine Submodule.mem_of_span_eq_top_of_smul_pow_mem _
+      {g | ∃ i, Y.basicOpen g ≤ frameLocus (s i)}
+      (hO.self_le_iSup_basicOpen_iff.1 fun y hy => ?_) c ?_
+    · obtain ⟨i, hi⟩ := hs y
+      obtain ⟨g, hg, hyg⟩ := hO.exists_basicOpen_le ⟨y, hi⟩ hy
+      exact Opens.mem_iSup.2 ⟨⟨g, i, hg⟩, hyg⟩
+    · rintro ⟨g, i, hg⟩
+      obtain ⟨h, hh⟩ := (isFrameOn_frameLocus (s i)).exists_smul_res_eq hg
+        (restr M (Y.basicOpen_le g) c)
+      obtain ⟨n, b, hb⟩ := isQC_structureModule.ext' hO g h
+      replace hb : resO (Y.basicOpen_le g) b = resO (Y.basicOpen_le g) g ^ n * h := hb
+      obtain ⟨m, hm⟩ := (isQC_of_isFrameCover hs).tors' hO g
+        (g ^ n • c - (show Γ(Y, O) from b) • restr M le_top (s i)) (by
+          change restr M (Y.basicOpen_le g) _ = 0
+          rw [map_sub, restr_smul, restr_smul, hb, map_pow, restr_restr, mul_smul, hh, sub_self])
+      rw [smul_sub, sub_eq_zero, smul_smul, ← pow_add] at hm
+      exact ⟨m + n, hm ▸ Submodule.smul_mem _ _
+        (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))⟩
+  obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hc
+  exact ⟨a, ha.symm⟩
 
 variable {k : Type u} [Field k] (f : Y ⟶ Spec (.of k))
 
@@ -639,15 +379,7 @@ private theorem cech₂ (h : Subsingleton (cohomology f (structureModule Y) 1)) 
     rw [eq_top_iff, ← hUW]
     exact sup_le (le_iSup V false) (le_iSup V true)
   obtain ⟨t, ht⟩ := exists_sub_eq_of_cocycle f h V hV c' (by
-    rintro (_ | _) (_ | _) (_ | _)
-    · simp [c']
-    · simp [c']
-    · simp only [c', map_zero, sub_zero, restr_restr, map_neg]; exact neg_add_cancel _
-    · simp only [c', map_zero, zero_sub, restr_restr]; exact neg_add_cancel _
-    · simp only [c', map_zero, zero_sub, map_neg, neg_neg]; exact add_neg_cancel _
-    · simp only [c', map_zero, sub_zero, restr_restr, map_neg]; exact add_neg_cancel _
-    · simp [c']
-    · simp [c'])
+    rintro (_ | _) (_ | _) (_ | _) <;> simp [c'])
   refine ⟨t true, t false, ?_⟩
   have h1 : -cc = restr (structureModule Y) inf_le_right (t false) -
       restr (structureModule Y) inf_le_left (t true) := ht true false
@@ -668,34 +400,14 @@ theorem subsingleton_cohomology_one_of_isFrameCover [IsProper f] [Nonempty Y]
   obtain ⟨U, W, hU, hW, hUW, -⟩ := exists_two_affine_charts f hdim
   let I := injectiveResolution L
   refine subsingleton_of_exact f I fun z hz => ?_
-  have hlift : ∀ (O : Y.Opens) (hO : IsAffineOpen O), ∃ t : Γ(I₀ I, O),
-      (d₀ I).app O t = restr _ le_top z := by
-    intro O hO
-    refine lift_affine (locFramed_of_isFrameCover hs) (j I) (d₀ I) (d₀_j I) (d₀_exact I) hO _ ?_
-    exact d₁_exact I O _ (by rw [app_restr, hz, map_zero])
-  obtain ⟨tU, htU⟩ := hlift U hU
-  obtain ⟨tW, htW⟩ := hlift W hW
-  obtain ⟨c, hc⟩ := d₀_exact I (W ⊓ U) (restr _ inf_le_left tW - restr _ inf_le_right tU) (by
-    rw [map_sub, app_restr, app_restr, htU, htW, restr_restr, restr_restr, sub_self])
+  obtain ⟨tU, tW, c, htU, htW, hc⟩ := exists_chart_lifts I (isQC_of_isFrameCover hs) hU hW z hz
   obtain ⟨a, ha⟩ := gen_affine hs (hW.inf hU) c
   choose w u hwu using fun i => cech₂ f h hUW (a i)
-  have hcov : (⊤ : Y.Opens) ≤ W ⊔ U := by rw [sup_comm, hUW]
-  obtain ⟨t, ht1, ht2⟩ := glue₂ (I₀ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov
-    (tW - (j I).app W (∑ i, w i • restr L le_top (s i)))
-    (tU - (j I).app U (∑ i, u i • restr L le_top (s i))) (by
-      have h5 : c = restr L inf_le_left (∑ i, w i • restr L le_top (s i)) -
-          restr L inf_le_right (∑ i, u i • restr L le_top (s i)) := by
-        rw [ha, map_sum, map_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [restr_smul, restr_smul, restr_restr, restr_restr, ← sub_smul, ← hwu]
-      rw [map_sub, map_sub, ← app_restr, ← app_restr]
-      have h6 := congrArg ((j I).app _) h5
-      rw [hc, map_sub] at h6
-      rw [sub_eq_sub_iff_sub_eq_sub]
-      exact h6)
-  refine ⟨t, ext₂ (I₁ I) (le_top : W ≤ ⊤) (le_top : U ≤ ⊤) hcov ?_ ?_⟩
-  · rw [← app_restr, ht1, map_sub, d₀_j, sub_zero, htW]
-  · rw [← app_restr, ht2, map_sub, d₀_j, sub_zero, htU]
+  refine exists_global_lift I hUW htU htW (∑ i, w i • restr L le_top (s i))
+    (∑ i, u i • restr L le_top (s i)) ?_
+  rw [← hc, ha, map_sum, map_sum, ← Finset.sum_sub_distrib]
+  refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
+  rw [restr_smul, restr_smul, restr_restr, restr_restr, ← sub_smul, ← hwu]
 
 end Vanishing
 
