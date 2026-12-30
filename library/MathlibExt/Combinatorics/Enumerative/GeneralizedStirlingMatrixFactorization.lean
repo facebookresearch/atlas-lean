@@ -199,69 +199,10 @@ theorem generalized_stirling_matrix_factorization
               (∑ j ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (j + 1),
                 S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') *
               ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-            have inner : ∀ j ∈ Finset.range (n + 1),
-                (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l *
-                  (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β))) =
-                (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) := by
-              intro j _
-              have step : ∀ l ∈ Finset.range (j + 1),
-                  S 0 0 γ j l * (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                  ∑ k' ∈ Finset.range (n + 1), (S 0 0 γ j l * S 0 β 0 l k') *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-                intro l _
-                rw [Finset.mul_sum]
-                apply Finset.sum_congr rfl
-                intro k' _
-                ring
-              rw [Finset.sum_congr rfl step]
-              rw [Finset.sum_comm]
-              apply Finset.sum_congr rfl
-              intro k' _
-              rw [Finset.sum_mul]
-            have step_outer : (∑ j ∈ Finset.range (n + 1), S α 0 0 n j *
-                (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l *
-                  (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)))) =
-                (∑ j ∈ Finset.range (n + 1), S α 0 0 n j *
-                (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β))) := by
-              apply Finset.sum_congr rfl
-              intro j hj
-              rw [inner j hj]
-            rw [step_outer]
-            have step1 : ∀ j ∈ Finset.range (n + 1),
-                S α 0 0 n j * (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                ∑ k' ∈ Finset.range (n + 1), S α 0 0 n j *
-                  ((∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) := by
-              intro j _
-              rw [Finset.mul_sum]
-            rw [Finset.sum_congr rfl (fun j hj => step1 j hj)]
-            rw [Finset.sum_comm]
-            apply Finset.sum_congr rfl
-            intro k' _
-            rw [Finset.sum_mul]
-            apply Finset.sum_congr rfl
-            intro j _
-            have e1 : S α 0 0 n j *
-                ((∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                (S α 0 0 n j * (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k')) *
-                ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by ring
-            have e2 : S α 0 0 n j * (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') =
-                (∑ l ∈ Finset.range (j + 1), S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') := by
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro l _
-              ring
-            rw [e1, e2]
+            simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+            -- Move the independent k' sum past j and then l, whose range depends on j.
+            conv_rhs => rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
     have heq : (∑ k' ∈ Finset.range (n + 1),
           Polynomial.C (S α β γ n k') *
             (∏ i ∈ Finset.range k',
