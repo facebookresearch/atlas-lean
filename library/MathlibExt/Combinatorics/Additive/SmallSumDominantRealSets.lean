@@ -57,85 +57,32 @@ private theorem sum_fiber_sq_eq_collision_card {α β : Type*} [DecidableEq β]
     (p : Finset α) (f : α → β) :
     ∑ x ∈ p.image f, (fiber p f x).card ^ 2 =
       ((p ×ˢ p).filter fun a ↦ f a.1 = f a.2).card := by
-  classical
   let q := (p ×ˢ p).filter fun a ↦ f a.1 = f a.2
-  let g (a : α × α) := f a.1
-  have hmap : ∀ a ∈ q, g a ∈ p.image f := by
-    intro a ha
-    exact Finset.mem_image_of_mem f (Finset.mem_product.mp (Finset.mem_filter.mp ha).1).1
-  have hf := Finset.sum_card_fiberwise_eq_card_filter q (p.image f) g
-  rw [Finset.filter_eq_self.mpr hmap] at hf
-  change (∑ x ∈ p.image f, (fiber p f x).card ^ 2) = q.card
-  rw [← hf]
+  have hmap : Set.MapsTo (fun a : α × α ↦ f a.1) q (p.image f) := fun _ ha ↦
+    Finset.mem_image_of_mem f (Finset.mem_product.mp (Finset.mem_filter.mp ha).1).1
+  rw [Finset.card_eq_sum_card_fiberwise hmap]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  have h : (q.filter fun a ↦ g a = x) = fiber p f x ×ˢ fiber p f x := by
-    ext a
-    simp only [q, g, fiber, Finset.mem_filter, Finset.mem_product]
-    constructor
-    · rintro ⟨⟨⟨ha, hb⟩, he⟩, hx⟩
-      exact ⟨⟨ha, hx⟩, hb, he.symm.trans hx⟩
-    · rintro ⟨⟨ha, hax⟩, hb, hbx⟩
-      exact ⟨⟨⟨ha, hb⟩, hax.trans hbx.symm⟩, hax⟩
-  rw [h, Finset.card_product, pow_two]
+  rw [pow_two, ← Finset.card_product, fiber, ← Finset.filter_product, Finset.filter_filter]
+  exact congrArg Finset.card (Finset.filter_congr fun _ _ ↦ by grind)
 
 private theorem sum_sq_eq_diff_sq (A : Finset ℝ) :
     let P := A ×ˢ A
     ∑ x ∈ P.image pairSum, (fiber P pairSum x).card ^ 2 =
       ∑ d ∈ P.image pairDiff, (fiber P pairDiff d).card ^ 2 := by
-  classical
   intro P
   rw [sum_fiber_sq_eq_collision_card, sum_fiber_sq_eq_collision_card]
-  refine Finset.card_bij'
-    (fun p _ ↦ ((p.1.1, p.2.1), (p.2.2, p.1.2)))
-    (fun p _ ↦ ((p.1.1, p.2.2), (p.1.2, p.2.1))) ?_ ?_ ?_ ?_
-  · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hp
-    obtain ⟨hm, he⟩ := Finset.mem_filter.mp hp
-    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hm
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp h₁
-    obtain ⟨hc, hd⟩ := Finset.mem_product.mp h₂
-    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-      ⟨Finset.mem_product.mpr ⟨ha, hc⟩, Finset.mem_product.mpr ⟨hd, hb⟩⟩, ?_⟩
-    change a + b = c + d at he
-    change a - c = d - b
-    linarith only [he]
-  · rintro ⟨⟨a, c⟩, ⟨d, b⟩⟩ hp
-    obtain ⟨hm, he⟩ := Finset.mem_filter.mp hp
-    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hm
-    obtain ⟨ha, hc⟩ := Finset.mem_product.mp h₁
-    obtain ⟨hd, hb⟩ := Finset.mem_product.mp h₂
-    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-      ⟨Finset.mem_product.mpr ⟨ha, hb⟩, Finset.mem_product.mpr ⟨hc, hd⟩⟩, ?_⟩
-    change a - c = d - b at he
-    change a + b = c + d
-    linarith only [he]
-  · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ _
-    rfl
-  · rintro ⟨⟨a, c⟩, ⟨d, b⟩⟩ _
-    rfl
+  -- Send a + b = c + d to a - c = d - b.
+  refine Finset.card_equiv ((Equiv.prodProdProdComm _ _ _ _).trans
+    (.prodCongr (.refl _) (.prodComm _ _))) ?_
+  rintro ⟨⟨a, b⟩, c, d⟩
+  rw [Finset.mem_filter, Finset.mem_filter]
+  simp [P, pairSum, pairDiff, sub_eq_sub_iff_add_eq_add, add_comm, and_and_and_comm, and_comm]
 
-private theorem image_pairSum (A : Finset ℝ) : (A ×ˢ A).image pairSum = A + A := by
-  classical
-  ext z
-  constructor
-  · intro h
-    obtain ⟨⟨a, b⟩, hab, rfl⟩ := Finset.mem_image.mp h
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    exact Finset.mem_add.mpr ⟨a, ha, b, hb, rfl⟩
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp h
-    exact Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩
+private theorem image_pairSum (A : Finset ℝ) : (A ×ˢ A).image pairSum = A + A :=
+  Finset.image_add_product
 
-private theorem image_pairDiff (A : Finset ℝ) : (A ×ˢ A).image pairDiff = A - A := by
-  classical
-  ext z
-  constructor
-  · intro h
-    obtain ⟨⟨a, b⟩, hab, rfl⟩ := Finset.mem_image.mp h
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    exact Finset.mem_sub.mpr ⟨a, ha, b, hb, rfl⟩
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp h
-    exact Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩
+private theorem image_pairDiff (A : Finset ℝ) : (A ×ˢ A).image pairDiff = A - A :=
+  Finset.image_sub_product
 
 private theorem card_sum_eq_diff_of_reflection {A : Finset ℝ} (c : ℝ)
     (hc : ∀ a ∈ A, c - a ∈ A) : (A + A).card = (A - A).card := by
@@ -382,11 +329,8 @@ open scoped Pointwise
 
 private theorem sum_fiber_card_of_mapsTo {α β : Type*} [DecidableEq β]
     (p : Finset α) (s : Finset β) (f : α → β) (h : ∀ x ∈ p, f x ∈ s) :
-    ∑ y ∈ s, (fiber p f y).card = p.card := by
-  classical
-  have hg := Finset.sum_card_fiberwise_eq_card_filter p s f
-  rw [Finset.filter_eq_self.mpr h] at hg
-  exact hg
+    ∑ y ∈ s, (fiber p f y).card = p.card :=
+  (Finset.card_eq_sum_card_fiberwise (f := f) h).symm
 
 private def sumEnergy (A : Finset ℝ) :=
   ∑ s ∈ A + A, (fiber (A ×ˢ A) pairSum s).card ^ 2
