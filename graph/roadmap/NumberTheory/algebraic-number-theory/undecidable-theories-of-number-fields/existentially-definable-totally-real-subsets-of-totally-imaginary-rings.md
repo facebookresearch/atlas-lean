@@ -12,10 +12,6 @@ $$
 
 The source's claims beyond the statement above. Springer notes that the formula defining $X$ does not depend on the choice of $K_0$, $K_1$, $K$ or $L$ (Remark 3.4).
 
-## Expansion
-
-A good expansion states, as their own pages, the steps of Springer's proof: that $R_{2,L}$, the set of elements of $\mathcal O_L$ congruent to a rational integer modulo $2\mathcal O_L$, forms a subring of $\mathcal O_L$ that is existentially definable (Lemma 2.2); that the square of every unit of $R_{2,L}$ is a unit of $R_{2,K}$ (Corollary 2.7(a), which rests on Theorems 2.3 and 2.5 and Proposition 2.4); and the identities of Lemmas 3.1 and 3.2, which write $2(2d+1)$ as $u+1/u$ and $32d$ as $u^2+1/u^2-v^2-1/v^2$ with units $u,v$ of $R_{2,K_1}$ under the conditions stated there.
-
 ## Depends on
 
 - [The JR-number of a set of totally real algebraic numbers](jr-number-of-a-set-of-totally-real-numbers.md)
@@ -24,7 +20,9 @@ A good expansion states, as their own pages, the steps of Springer's proof: that
 
 ## Proof depends on
 
-None.
+- [$R_{m,L}$ is a subring of the ring of integers with a positive existential definition](non-maximal-orders-and-their-units/r-m-l-is-an-existentially-definable-subring.md)
+- [Squares of units of $R_{2,L}$ lie in $R_{2,K}$](non-maximal-orders-and-their-units/squares-of-units-of-r-2-l-lie-in-r-2-k.md)
+- [$32d$ as a signed sum of squares of units and their inverses in $R_{2,K_1}$](thirty-two-d-from-squares-of-units-of-r-2-k-1.md)
 
 ## Sources
 
