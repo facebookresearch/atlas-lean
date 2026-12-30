@@ -269,19 +269,30 @@ theorem exists_opened_cycle [Finite V] (hσ : ∀ x, σ x ≠ x) (y : V) :
       rw [← h2.1]
       exact .inr ⟨s, t, by simp⟩
 
-/-- Under the endpoint, activity and designation hypotheses, adjoining another cycle strictly
-increases both the path length and the number of designated vertices on the path. -/
-theorem CyclePath.append [Finite V] (hσ : ∀ x, σ x ≠ x)
-    (hDs : ∀ v, ∃ x ∈ Ds, σ.SameCycle v x) {P : List V}
-    (h : CyclePath σ Q Qc A U Ds P) {p y : V} (hp : P.getLast? = some p) (hpy : Q p y ∨ Q y p)
-    (hy : y ∈ A) (hσy : σ y ∈ A) (hyU : y ∈ U ∨ y ∈ Ds) (hyP : y ∉ P) :
+/-- The appending step shared by `CyclePath.append` and `CyclePath.open_append`. Let `σ` be a
+permutation of a finite type without fixed points (`hσ`), each of whose cycles meets `Ds` (`hDs`).
+Let `P` be a duplicate-free list (`hP`) that is a chain for `UsePair` (`hch`), whose head, if any,
+is in `A` (`hhead`), which is invariant under `σ` (`hinv`), which has `x` and `σ x` consecutive for
+each `x` on it with `x, σ x ∉ U` and `x ∉ Ds` (`hkeep`), and which has at most as many consecutive
+pairs that are not free as vertices in `Ds` (`hcount`; a `CyclePath` has fewer). Suppose that the
+last vertex `p` of `P` (`hp`) is in `A` (`hpA`), that `Q` relates `p` and `y` in some order (`hpy`),
+that `y` and `σ y` are in `A` (`hy`, `hσy`), that `y` is in `U` or in `Ds` (`hyU`), and that `y` is
+not on `P` (`hyP`). Then some `CyclePath` is longer than `P` and has more vertices in `Ds`. -/
+private theorem exists_cyclePath_append [Finite V] (hσ : ∀ x, σ x ≠ x)
+    (hDs : ∀ v, ∃ x ∈ Ds, σ.SameCycle v x) {P : List V} (hP : P.Nodup)
+    (hch : P.IsChain (UsePair σ Q Qc A)) (hhead : ∀ a, P.head? = some a → a ∈ A)
+    (hinv : ∀ v, v ∈ P ↔ σ v ∈ P)
+    (hkeep : ∀ x ∈ P, x ∉ U → σ x ∉ U → x ∉ Ds → Consec P x (σ x))
+    (hcount : badCount (FreePair σ Q A) P ≤ #{x ∈ Ds | x ∈ P}) {p y : V}
+    (hp : P.getLast? = some p) (hpA : p ∈ A) (hpy : Q p y ∨ Q y p) (hy : y ∈ A) (hσy : σ y ∈ A)
+    (hyU : y ∈ U ∨ y ∈ Ds) (hyP : y ∉ P) :
     ∃ P', CyclePath σ Q Qc A U Ds P' ∧ P.length < P'.length ∧
       #{x ∈ Ds | x ∈ P} < #{x ∈ Ds | x ∈ P'} := by
   obtain ⟨K, k1, hK, k2, k3, k4, k5, k6, k7⟩ := exists_opened_cycle hσ y
   have hdisj : ∀ v ∈ P, ∀ w ∈ K, v ≠ w := by
     rintro v hv w hw rfl
-    exact hyP ((mem_of_sameCycle h.inv ((k6 v).mp hw)).mpr hv)
-  have hfree : FreePair σ Q A p y := .inr (.inr ⟨h.last _ hp, hy, hpy⟩)
+    exact hyP ((mem_of_sameCycle hinv ((k6 v).mp hw)).mpr hv)
+  have hfree : FreePair σ Q A p y := .inr (.inr ⟨hpA, hy, hpy⟩)
   have hmore : #{x ∈ Ds | x ∈ P} + 1 ≤ #{x ∈ Ds | x ∈ P ++ K} := by
     obtain ⟨x, hx, hxy⟩ := hDs y
     have hxK := (k6 x).mpr hxy
@@ -292,56 +303,45 @@ theorem CyclePath.append [Finite V] (hσ : ∀ x, σ x ≠ x)
       · exact mem_filter.mpr ⟨(mem_filter.mp hz).1, List.mem_append_left _ (mem_filter.mp hz).2⟩
     exact (card_insert_of_notMem fun h => hdisj x (mem_filter.mp h).2 x hxK rfl).symm.le.trans
       (card_le_card h2)
-  refine ⟨P ++ K, ⟨?_, by simp [hK], ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, hmore⟩
-  · rw [List.nodup_append]
-    exact ⟨h.nodup, k1, hdisj⟩
+  have h0 : badCount (FreePair σ Q A) K = 0 :=
+    badCount_eq_zero (k2.imp fun a b hab => .inr (.inl hab))
+  obtain ⟨l, rfl⟩ := List.getLast?_eq_some_iff.mp hp
+  obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.mp k3
+  refine ⟨l ++ [p] ++ y :: t, ⟨List.nodup_append.mpr ⟨hP, k1, hdisj⟩, by simp, ?_, ?_, ?_, ?_, ?_,
+    ?_⟩, by simp, hmore⟩
   · rw [List.isChain_append]
-    refine ⟨h.chain, k2.imp fun a b hab => .inl (.inr (.inl hab)), ?_⟩
-    intro a ha b hb
-    rw [hp] at ha
-    rw [k3] at hb
-    obtain rfl := Option.some.inj ha
+    refine ⟨hch, k2.imp fun a b hab => .inl (.inr (.inl hab)), fun a ha b hb => ?_⟩
+    obtain rfl := Option.some.inj (hp.symm.trans ha)
     obtain rfl := Option.some.inj hb
     exact .inl hfree
   · intro a ha
-    rw [List.head?_append_of_ne_nil _ h.ne] at ha
-    exact h.head a ha
+    rw [List.head?_append_of_ne_nil _ (by simp)] at ha
+    exact hhead a ha
   · intro b hb
     rw [List.getLast?_append_of_ne_nil _ hK, k4] at hb
-    obtain rfl := Option.some.inj hb
-    exact hσy
+    exact Option.some.inj hb ▸ hσy
   · intro v
-    rw [List.mem_append, List.mem_append, ← h.inv v, ← k5 v]
+    rw [List.mem_append, List.mem_append (s := l ++ [p]), ← hinv v, ← k5 v]
   · intro x hx h1 h2 h3
     rcases List.mem_append.mp hx with hx | hx
-    · exact (h.keep x hx h1 h2 h3).of_infix ⟨[], K, by simp⟩
-    · refine (k7 x hx ?_).of_infix ⟨P, [], by simp⟩
+    · exact (hkeep x hx h1 h2 h3).of_infix ⟨[], y :: t, by simp⟩
+    · refine (k7 x hx ?_).of_infix ⟨l ++ [p], [], by simp⟩
       rintro rfl
       exact hyU.elim h1 h3
-  · have h1 : badCount (FreePair σ Q A) (P ++ K) = badCount (FreePair σ Q A) P := by
-      classical
-      have h2 : badCount (FreePair σ Q A) K = 0 :=
-        badCount_eq_zero (k2.imp fun a b hab => .inr (.inl hab))
-      obtain ⟨l, rfl⟩ : ∃ l, P = l ++ [p] := by
-        rcases List.eq_nil_or_concat P with h3 | ⟨l, z, rfl⟩
-        · exact absurd h3 h.ne
-        · rw [List.concat_eq_append] at hp ⊢
-          rw [List.getLast?_append] at hp
-          simp only [List.getLast?_singleton, Option.some_or, Option.some.injEq] at hp
-          exact ⟨l, by rw [hp]⟩
-      obtain ⟨t, rfl⟩ : ∃ t, K = y :: t := by
-        cases K with
-        | nil => exact absurd rfl hK
-        | cons z t =>
-          simp only [List.head?_cons, Option.some.injEq] at k3
-          exact ⟨t, by rw [k3]⟩
-      have h4 : l ++ [p] ++ y :: t = l ++ p :: y :: t := by simp
-      rw [h4, badCount_append, ite_eq_left hfree, h2, add_zero, add_zero]
-    have := h.count
+  · rw [List.append_assoc, List.singleton_append, badCount_append, ite_eq_left hfree, h0]
+    rw [List.append_assoc, List.singleton_append] at hmore
     omega
-  · rw [List.length_append]
-    have := List.length_pos_of_ne_nil hK
-    omega
+
+/-- Under the endpoint, activity and designation hypotheses, adjoining another cycle strictly
+increases both the path length and the number of designated vertices on the path. -/
+theorem CyclePath.append [Finite V] (hσ : ∀ x, σ x ≠ x)
+    (hDs : ∀ v, ∃ x ∈ Ds, σ.SameCycle v x) {P : List V}
+    (h : CyclePath σ Q Qc A U Ds P) {p y : V} (hp : P.getLast? = some p) (hpy : Q p y ∨ Q y p)
+    (hy : y ∈ A) (hσy : σ y ∈ A) (hyU : y ∈ U ∨ y ∈ Ds) (hyP : y ∉ P) :
+    ∃ P', CyclePath σ Q Qc A U Ds P' ∧ P.length < P'.length ∧
+      #{x ∈ Ds | x ∈ P} < #{x ∈ Ds | x ∈ P'} :=
+  exists_cyclePath_append hσ hDs h.nodup h.chain h.head h.inv h.keep (Nat.le_of_succ_le h.count) hp
+    (h.last p hp) hpy hy hσy hyU hyP
 
 /-- Under the pivot, activity and designation hypotheses, a closed cycle path extends to a longer
 cycle path containing more designated vertices. -/
@@ -358,11 +358,9 @@ theorem CyclePath.open_append [Finite V] (hσ : ∀ x, σ x ≠ x) (hDs : ∀ v,
     · rw [h1]; exact hpσ
     · exact h1.1
     · exact h1.1
-  obtain ⟨K, k1, hK, k2, k3, k4, k5, k6, k7⟩ := exists_opened_cycle hσ y
   obtain ⟨l, l', rfl⟩ := List.append_of_mem hpC
   have hC := h.chain
   rw [List.isChain_append] at hC
-  have hperm : (p :: l' ++ l).Perm (l ++ p :: l') := List.perm_append_comm
   have hclose : ∀ a b, (l ++ p :: l').head? = some a → (l ++ p :: l').getLast? = some b →
       UsePair σ Q Qc A b a := fun a b ha hb =>
     .inr ⟨h.last b hb, h.head a ha, .inr (hcl a b ha hb)⟩
@@ -382,86 +380,29 @@ theorem CyclePath.open_append [Finite V] (hσ : ∀ x, σ x ≠ x) (hDs : ∀ v,
       have h2 : some c = some b := h1.symm.trans hb
       obtain rfl := Option.some.inj h2
       exact hC.2.2 c (by simp) p rfl
-  have hdisj : ∀ v ∈ (l ++ p :: l'), ∀ w ∈ K, v ≠ w := by
-    rintro v hv w hw rfl
-    exact hyC ((mem_of_sameCycle h.inv ((k6 v).mp hw)).mpr hv)
-  have hfree : FreePair σ Q A p y := .inr (.inr ⟨hpA, hy, .inr hpy⟩)
-  -- the reversed opened cycle, followed by the new cycle
-  have hRl : (p :: l' ++ l).reverse = l.reverse ++ (l'.reverse ++ [p]) := by simp
-  have hmore : #{x ∈ Ds | x ∈ l ++ p :: l'} + 1 ≤ #{x ∈ Ds | x ∈ (p :: l' ++ l).reverse ++ K} := by
-    obtain ⟨x, hx, hxy⟩ := hDs y
-    have hxK := (k6 x).mpr hxy
-    have h2 : insert x ({x ∈ Ds | x ∈ l ++ p :: l'} : Finset V) ⊆
-        {x ∈ Ds | x ∈ (p :: l' ++ l).reverse ++ K} := by
-      intro z hz
-      rcases mem_insert.mp hz with rfl | hz
-      · exact mem_filter.mpr ⟨hx, List.mem_append_right _ hxK⟩
-      · refine mem_filter.mpr ⟨(mem_filter.mp hz).1, List.mem_append_left _ ?_⟩
-        exact List.mem_reverse.mpr (hperm.mem_iff.mpr (mem_filter.mp hz).2)
-    exact (card_insert_of_notMem fun h => hdisj x (mem_filter.mp h).2 x hxK rfl).symm.le.trans
-      (card_le_card h2)
-  refine ⟨(p :: l' ++ l).reverse ++ K, ⟨?_, by simp, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, hmore⟩
-  · rw [List.nodup_append]
-    refine ⟨List.nodup_reverse.mpr (hperm.nodup_iff.mpr h.nodup), k1, fun v hv w hw => ?_⟩
-    exact hdisj v (hperm.mem_iff.mp (List.mem_reverse.mp hv)) w hw
-  · rw [List.isChain_append]
-    refine ⟨by rw [List.isChain_reverse]; exact hch.imp fun _ _ h => h.symm,
-      k2.imp fun a b hab => .inl (.inr (.inl hab)), ?_⟩
-    intro a ha b hb
-    rw [List.getLast?_reverse] at ha
-    rw [k3] at hb
-    obtain rfl : p = a := Option.some.inj ha
-    obtain rfl := Option.some.inj hb
-    exact .inl hfree
-  · intro a ha
-    rw [List.head?_append_of_ne_nil _ (by simp), List.head?_reverse] at ha
-    exact hlast a ha
-  · intro b hb
-    rw [List.getLast?_append_of_ne_nil _ hK, k4] at hb
-    obtain rfl := Option.some.inj hb
-    exact hσy
-  · intro v
-    rw [List.mem_append, List.mem_append, List.mem_reverse, List.mem_reverse, hperm.mem_iff,
-      hperm.mem_iff, ← h.inv v, ← k5 v]
-  · intro x hx h1 h2 h3
-    rcases List.mem_append.mp hx with hx | hx
-    · have hx' := hperm.mem_iff.mp (List.mem_reverse.mp hx)
-      have h4 := h.keep x hx' h1 h2 h3
-      have h5 : Consec (p :: l' ++ l) x (σ x) := by
-        have key : ∀ x y : V, x ∉ U → y ∉ U → [x, y] <:+: l ++ p :: l' →
-            [x, y] <:+: p :: l' ++ l := by
-          intro x y hx hy h
-          rcases infix_pair_of_append h (fun h => hx (h ▸ hpU)) (fun h => hy (h ▸ hpU)) with h | h
-          · exact h.trans ⟨p :: l', [], by simp⟩
-          · exact h.trans ⟨[p], l, by simp⟩
-        exact h4.imp (key _ _ h1 h2) (key _ _ h2 h1)
-      exact h5.reverse.of_infix ⟨[], K, by simp⟩
-    · refine (k7 x hx ?_).of_infix ⟨(p :: l' ++ l).reverse, [], by simp⟩
-      rintro rfl
-      exact hyU.elim h1 h3
-  · have h1 : badCount (FreePair σ Q A) ((p :: l' ++ l).reverse ++ K) ≤
-        badCount (FreePair σ Q A) (l ++ p :: l') + 1 := by
-      classical
-      have h2 : badCount (FreePair σ Q A) K = 0 :=
-        badCount_eq_zero (k2.imp fun a b hab => .inr (.inl hab))
-      obtain ⟨t, rfl⟩ : ∃ t, K = y :: t := by
-        cases K with
-        | nil => exact absurd rfl hK
-        | cons z t =>
-          simp only [List.head?_cons, Option.some.injEq] at k3
-          exact ⟨t, by rw [k3]⟩
-      have h4 : (p :: l' ++ l).reverse ++ y :: t = (l.reverse ++ l'.reverse) ++ p :: y :: t := by
-        simp
-      have h5 : (l.reverse ++ l'.reverse) ++ [p] = (p :: l' ++ l).reverse := by simp
-      rw [h4, badCount_append, ite_eq_left hfree, h2, h5, badCount_reverse fun _ _ h => h.symm]
-      have h6 := (badCount_append_le (FreePair σ Q A) (p :: l') l).1
-      have h7 := (badCount_append_le (FreePair σ Q A) l (p :: l')).2
-      omega
-    have := h.count
-    omega
-  · have h8 := List.length_pos_of_ne_nil hK
-    have h9 := hperm.length_eq
-    simp only [List.length_append, List.length_reverse, List.length_cons] at h9 ⊢
+  -- the reversed opened cycle, to which the new cycle is appended
+  have hperm : (p :: l' ++ l).reverse.Perm (l ++ p :: l') :=
+    (List.reverse_perm _).trans List.perm_append_comm
+  have hcard : #{x ∈ Ds | x ∈ (p :: l' ++ l).reverse} = #{x ∈ Ds | x ∈ l ++ p :: l'} := by
+    simp only [hperm.mem_iff]
+  rw [← hcard, ← hperm.length_eq]
+  refine exists_cyclePath_append hσ hDs (hperm.nodup_iff.mpr h.nodup)
+    (List.isChain_reverse.mpr (hch.imp fun _ _ h => h.symm))
+    (fun a ha => hlast a (List.head?_reverse.symm.trans ha))
+    (fun v => by rw [hperm.mem_iff, hperm.mem_iff]; exact h.inv v) (fun x hx h1 h2 h3 => ?_) ?_
+    (p := p) (by simp) hpA (.inr hpy) hy hσy hyU (mt hperm.mem_iff.mp hyC)
+  · have key : ∀ x y : V, x ∉ U → y ∉ U → [x, y] <:+: l ++ p :: l' →
+        [x, y] <:+: p :: l' ++ l := by
+      intro x y hx hy h
+      rcases infix_pair_of_append h (fun h => hx (h ▸ hpU)) (fun h => hy (h ▸ hpU)) with h | h
+      · exact h.trans ⟨p :: l', [], by simp⟩
+      · exact h.trans ⟨[p], l, by simp⟩
+    exact Consec.reverse
+      ((h.keep x (hperm.mem_iff.mp hx) h1 h2 h3).imp (key _ _ h1 h2) (key _ _ h2 h1))
+  · rw [badCount_reverse fun _ _ h => h.symm, hcard]
+    have h4 := (badCount_append_le (FreePair σ Q A) (p :: l') l).1
+    have h5 := (badCount_append_le (FreePair σ Q A) l (p :: l')).2
+    have h6 := h.count
     omega
 
 /- There is such a path with the largest number of vertices. -/
