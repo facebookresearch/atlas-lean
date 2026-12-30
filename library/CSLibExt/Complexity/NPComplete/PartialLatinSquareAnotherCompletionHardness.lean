@@ -13,7 +13,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsSatDecPolyManyOneRedExactCoverBy3Sets
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.List.Perm.Subperm
@@ -1023,100 +1023,14 @@ private theorem image_iff (g : Input) : Yes (image g) ↔
 
 /-! ### Polynomial time on the canonical encodings -/
 
-open MetaMathlibExt ComplexityTheory
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (comp)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open MetaMathlibExt ComplexityTheory FrameLoop
 
-section
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem pLt {i j : α → ℕ} {x y : α → β} (hi : PolyRaw i) (hj : PolyRaw j)
-    (hx : PolyRaw x) (hy : PolyRaw y) : PolyRaw (fun a => if i a < j a then x a else y a) :=
-  (PolyRaw.ite ((hi.pair hj).comp PolyRaw.natLt) hx hy).congr fun _ => by simp
-
-private theorem pEq {i j : α → ℕ} {x y : α → β} (hi : PolyRaw i) (hj : PolyRaw j)
-    (hx : PolyRaw x) (hy : PolyRaw y) : PolyRaw (fun a => if i a = j a then x a else y a) :=
-  (PolyRaw.ite ((hi.pair hj).comp PolyRaw.natEq) hx hy).congr fun _ => by simp
-
--- Adapt the private head, lookup and fold arguments of SerializabilityOfDatabaseHistoriesMemNP.
-private theorem pHead : PolyRaw (fun p : List β × β => p.1.headD p.2) := by
-  refine ⟨fun s => if (firstFrame s).isEmpty then afterFrame s else firstFrame (firstFrame s),
-    polyIte (polyFirstFrame.comp polyIsEmpty) polyAfterFrame
-      (polyFirstFrame.comp polyFirstFrame), ?_⟩
-  rintro ⟨_ | ⟨b, l⟩, d⟩
-  · simp [PolyRaw.encode_pair, PolyRaw.encode_nil]
-  · have h : delimit (bitEncode b) ≠ [] := by
-      intro he
-      simpa [length_delimit] using congrArg List.length he
-    simp [PolyRaw.encode_pair, PolyRaw.encode_cons, h]
-
-private theorem pGet (d : β) {l : α → List β} {i : α → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) :
-    PolyRaw (fun x => (l x).getD (i x) d) :=
-  ((((hl.pair hi).comp PolyRaw.dropTakeOne).pair (PolyRaw.const d)).comp pHead).congr fun _ => by
-    simp [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getElem?_drop,
-      List.getD_eq_getElem?_getD]
-
-private theorem pAll {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun p : α × β => f p.1 p.2)) : PolyRaw (fun x => (l x).all (f x)) := by
-  have fold := PolyRaw.foldl (PolyRaw.boolOp Bool.and PolyRaw.fst PolyRaw.snd) 1
-    (by intro c l; simp [PolyRaw.encode_bool])
-  have aux (L : List Bool) (b : Bool) : L.foldl (· && ·) b = (b && L.all id) := by
-    induction L generalizing b with
-    | nil => simp
-    | cons x L ih => simp [ih, Bool.and_assoc]
-  exact (((PolyRaw.const true).pair (PolyRaw.listMap hl hf)).comp fold).congr fun a => by
-    simp [aux, List.all_map]
-
-private theorem pStep {n j : α → ℕ} (hn : PolyRaw n) (hj : PolyRaw j) :
-    PolyRaw (fun x => step (n x) (j x)) :=
-  pLt (hj.comp PolyRaw.succ) hn (hj.comp PolyRaw.succ) (PolyRaw.const 0)
-
-private theorem pLookup {l : α → List Mark} {f i j : α → ℕ}
-    (hl : PolyRaw l) (hf : PolyRaw f) (hi : PolyRaw i) (hj : PolyRaw j) :
-    PolyRaw (fun x => lookup (l x) (fun _ _ => f x) (i x) (j x)) := by
-  unfold lookup
-  refine (PolyRaw.pair (PolyRaw.listFlatMap hl ?_) hf).comp pHead
-  exact pEq PolyRaw.snd_fst (PolyRaw.fst.comp hi)
-    (pEq (PolyRaw.snd_snd.comp PolyRaw.fst) (PolyRaw.fst.comp hj)
-      (PolyRaw.snd_snd.comp PolyRaw.snd).singleton PolyRaw.nil) PolyRaw.nil
-
-private theorem pDiff {m i j : α → ℕ} (hm : PolyRaw m) (hi : PolyRaw i) (hj : PolyRaw j) :
-    PolyRaw (fun x => diff (m x) (i x) (j x)) :=
-  pLt hi hj ((hm.natAdd hi).natSub hj) (hi.natSub hj)
-
-private theorem pCyclic {m i j : α → ℕ} (hm : PolyRaw m) (hi : PolyRaw i) (hj : PolyRaw j) :
-    PolyRaw (fun x => cyclic (m x) (i x) (j x)) :=
-  pLt hi hm (pLt hj hm (pDiff hm hi hj) (hm.natAdd (pDiff hm hi (hj.natSub hm))))
-    (pLt hj hm (hm.natAdd (pDiff hm hj (hi.natSub hm)))
-      (pDiff hm (hj.natSub hm) (hi.natSub hm)))
-
-private theorem pExchange {m : α → ℕ} {a : α → Mark} (hm : PolyRaw m) (ha : PolyRaw a) :
-    PolyRaw (fun x => exchange (m x) (a x)) := by
-  have i := ha.comp PolyRaw.fst
-  have j := ha.comp PolyRaw.snd_fst
-  have z := ha.comp PolyRaw.snd_snd
-  have r := hm.natAdd (j.natSub z)
-  have c := hm.natAdd (i.natSub z)
-  have k := hm.natAdd z
-  have d := i.natSub j
-  exact (i.pair (j.pair k)).cons ((i.pair (c.pair d)).cons ((r.pair (j.pair d)).cons
-    (r.pair (c.pair k)).singleton))
-
-private theorem pInstall {m i j : α → ℕ} {l : α → List Mark} (hm : PolyRaw m)
-    (hl : PolyRaw l) (hi : PolyRaw i) (hj : PolyRaw j) :
-    PolyRaw (fun x => install (m x) (l x) (i x) (j x)) := by
-  have he := PolyRaw.listFlatMap (f := fun x => exchange (m x)) hl
-    (pExchange (PolyRaw.fst.comp hm) PolyRaw.snd)
-  exact pLookup he (pCyclic hm hi hj) hi hj
-
-private theorem pSpace {w : α → ℕ} {l : α → List Mark} (hw : PolyRaw w) (hl : PolyRaw l) :
-    PolyRaw (fun x => (l x).map (space (w x))) := by
-  refine PolyRaw.listMap hl ?_
-  have w' : PolyRaw (fun p : α × Mark => w p.1) := PolyRaw.fst.comp hw
-  exact ((PolyRaw.snd_fst.natAdd (PolyRaw.const 2)).natMul w').pair
-    ((w'.natAdd (PolyRaw.snd_snd.comp PolyRaw.fst)).pair (PolyRaw.snd_snd.comp PolyRaw.snd))
-
-end
+-- The head rule, whose default may depend on the input, and the lookup argument below follow the
+-- private ones of SerializabilityOfDatabaseHistoriesMemNP.
+@[local fun_prop]
+private theorem pHead {α : Type} [BitstringEncoding α] {l : α → List ℕ} {d : α → ℕ}
+    (hl : PolyRaw l) (hd : PolyRaw d) : PolyRaw (fun x => (l x).headD (d x)) :=
+  (PolyRaw.headD_comp (hl.append hd.singleton) 0).congr fun x => by cases l x <;> rfl
 
 private theorem pTable {α : Type} [BitstringEncoding α] {n : α → ℕ} {f : α → Grid}
     (hr : PolyRaw (fun x => List.range (n x)))
@@ -1128,65 +1042,37 @@ private theorem pTable {α : Type} [BitstringEncoding α] {n : α → ℕ} {f : 
 private theorem pPuzzle {m : Input → ℕ} {l : Input → List Mark} (hm : PolyRaw m) (hl : PolyRaw l)
     (hr : PolyRaw (fun g => List.range (2 * m g))) :
     PolyRaw (fun g => puzzle (m g) (l g)) := by
-  have proj : PolyRaw (fun p : (Input × ℕ) × ℕ => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have i : PolyRaw (fun p : (Input × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have base := (pInstall (proj.comp hm) (proj.comp hl) i PolyRaw.snd).comp PolyRaw.succ
-  have blanks : PolyRaw (fun g => (l g).map fun a => (a.1, a.2.1, 0)) :=
-    PolyRaw.listMap hl (PolyRaw.snd_fst.pair ((PolyRaw.snd_snd.comp PolyRaw.fst).pair
-      (PolyRaw.const 0)))
+  have base : PolyRaw (fun p : (Input × ℕ) × ℕ =>
+      install (m p.1.1) (l p.1.1) p.1.2 p.2 + 1) := by
+    unfold install lookup cyclic diff exchange
+    fun_prop
   unfold puzzle board
-  refine PolyRaw.pair (PolyRaw.pair ((PolyRaw.const 2).natMul hm) (pTable hr ?_)) (pTable hr base)
-  exact pLookup (proj.comp blanks) base i PolyRaw.snd
-
-private theorem pMarks {α : Type} [BitstringEncoding α] {m n t j x : α → ℕ}
-    (hm : PolyRaw m) (hn : PolyRaw n) (ht : PolyRaw t) (hj : PolyRaw j) (hx : PolyRaw x) :
-    PolyRaw (fun a => marks (m a) (n a) (t a) (j a) (x a)) := by
-  have zero : PolyRaw (fun _ : α => (0 : ℕ)) := PolyRaw.const _
-  have three : PolyRaw (fun _ : α => (3 : ℕ)) := PolyRaw.const _
-  have k := (three.natMul ht).natAdd hj
-  have e := (hm.comp PolyRaw.succ).natAdd hx
-  have l := ((hm.comp PolyRaw.succ).natAdd hn).natAdd k
-  have d := (((hm.comp PolyRaw.succ).natAdd hn).natAdd (three.natMul hm)).natAdd k
-  have u := ht.comp PolyRaw.succ
-  have z := hn.natAdd k
-  have a := hn.natAdd ((three.natMul ht).natAdd (pStep three hj))
-  exact (u.pair (e.pair z)).cons ((e.pair (u.pair z)).cons ((u.pair (l.pair hx)).cons
-    ((l.pair (u.pair hx)).cons ((zero.pair (d.pair z)).cons ((d.pair (zero.pair z)).cons
-      ((l.pair (l.pair a)).cons (d.pair (d.pair (pStep hn hx))).singleton))))))
+  refine PolyRaw.pair (PolyRaw.pair (by fun_prop) (pTable hr ?_)) (pTable hr base)
+  unfold lookup
+  fun_prop
 
 private theorem input_le (g : Input) : g.2.length ≤ (bitEncode g).length := by
   rw [PolyRaw.encode_prod, List.length_append]
   exact (PolyRaw.length_le_encode_list g.2).trans (Nat.le_add_left _ _)
 
-private theorem pSize : PolyRaw size :=
-  pLt (PolyRaw.snd.comp PolyRaw.length) PolyRaw.fst (PolyRaw.const 0)
-    ((PolyRaw.const 3).natMul PolyRaw.fst)
+private theorem pSize : PolyRaw size := by
+  unfold size
+  fun_prop
 
 private theorem pHoles : PolyRaw (fun g : Input => holes (size g) g.2) := by
   have range := PolyRaw.range pSize (Polynomial.C 3 * Polynomial.X) fun g => by
     have := input_le g
     simp [size]
     split <;> omega
-  unfold holes
-  refine PolyRaw.append (PolyRaw.listFlatMap range ?_)
-    (PolyRaw.listFlatMap (PolyRaw.snd.comp PolyRaw.rangeLength) ?_)
-  · have e : PolyRaw (fun p : Input × ℕ => p.1.2.length + 1 + p.2) :=
-      (((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.length).comp PolyRaw.succ).natAdd PolyRaw.snd
-    exact ((PolyRaw.const 0).pair (e.pair PolyRaw.snd)).cons
-      (e.pair ((PolyRaw.const 0).pair PolyRaw.snd)).singleton
-  · refine PolyRaw.listFlatMap (PolyRaw.const (List.range 3)) ?_
-    have g : PolyRaw (fun p : (Input × ℕ) × ℕ => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-    have t : PolyRaw (fun p : (Input × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-    have l := g.comp PolyRaw.snd
-    exact pMarks (l.comp PolyRaw.length) (g.comp pSize) t PolyRaw.snd
-      (pGet 0 (pGet [] l t) PolyRaw.snd)
+  have := pSize
+  unfold holes roots marks step
+  fun_prop
 
 private theorem pBuild : PolyRaw (fun g : Input => build (size g) g.2) := by
-  have w : PolyRaw (fun g : Input => width g.2.length) :=
-    ((PolyRaw.const 10).natMul (PolyRaw.snd.comp PolyRaw.length)).comp PolyRaw.succ
-  have h : PolyRaw (fun g : Input => height (width g.2.length)) :=
-    ((w.natAdd (PolyRaw.const 2)).natMul w).comp PolyRaw.succ
-  apply pPuzzle h (pSpace w pHoles)
+  have h : PolyRaw (fun g : Input => height (width g.2.length)) := by
+    unfold height width
+    fun_prop
+  apply pPuzzle h (PolyRaw.listMap pHoles (by unfold space width; fun_prop))
   let W : Polynomial ℕ := Polynomial.C 10 * Polynomial.X + 1
   apply PolyRaw.range ((PolyRaw.const 2).natMul h)
     (Polynomial.C 2 * ((W + Polynomial.C 2) * W + 1))
@@ -1199,26 +1085,10 @@ private theorem pBuild : PolyRaw (fun g : Input => build (size g) g.2) := by
   exact Nat.mul_le_mul_left _
     (Nat.add_le_add_right (Nat.mul_le_mul (Nat.add_le_add_right le 2) le) 1)
 
-private theorem pValid : PolyRaw valid := by
-  unfold valid
-  refine pAll PolyRaw.snd ?_
-  have n : PolyRaw (fun p : Input × List ℕ => 3 * p.1.1) :=
-    (PolyRaw.const 3).natMul (PolyRaw.fst.comp PolyRaw.fst)
-  have e (j) : PolyRaw (fun p : Input × List ℕ => p.2.getD j 0) :=
-    pGet 0 PolyRaw.snd (PolyRaw.const _)
-  have lt (j) := ((e j).pair n).comp PolyRaw.natLt
-  have ne (j k) := PolyRaw.boolOp (fun b _ => !b) (((e j).pair (e k)).comp PolyRaw.natEq)
-    (PolyRaw.const true)
-  have len : PolyRaw (fun p : Input × List ℕ => decide (p.2.length = 3)) :=
-    ((PolyRaw.snd.comp PolyRaw.length).pair (PolyRaw.const 3)).comp PolyRaw.natEq
-  exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and len (lt 0))
-      (lt 1)) (lt 2)) (ne 0 1)) (ne 0 2)) (ne 1 2)
-
-private theorem pImage : PolyRaw image :=
-  PolyRaw.ite pValid (pEq PolyRaw.fst (PolyRaw.const 0) (PolyRaw.const accept)
-    (pLt (PolyRaw.snd.comp PolyRaw.length) PolyRaw.fst (PolyRaw.const reject) pBuild))
-    (PolyRaw.const reject)
+private theorem pImage : PolyRaw image := by
+  have := pBuild
+  unfold image valid validRow
+  fun_prop
 
 private def reduce (x : List Bool) := bitEncode ((bitDecode (α := Input) x).elim reject image)
 
