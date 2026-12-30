@@ -17,6 +17,8 @@
 
 ## Proof depends on
 
+- [Eigenvalues of the positive feedback loop of a cone-preserving linear system](eigenvalues-of-a-cone-preserving-linear-feedback-loop.md), which is item 1
+- [The spectral abscissa of a matrix whose exponentials preserve a cone is an eigenvalue](spectral-abscissa-of-a-cone-preserving-exponential.md), for the stability of the linearization at the equilibrium of the open loop
 - [Multiplicative matrix determinant lemma for invertible matrices](../../../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/matrix-determinant-lemma/det-add-vec-mul-vec-of-is-unit-det.md)
 - [Differentiability in the initial point](../../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions-initial.md)
 - [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
@@ -26,7 +28,7 @@
 
 ## Expansion
 
-First compare the statement with the criterion in the paper of D. Angeli, J. E. Ferrell and E. D. Sontag, *Proc. Natl. Acad. Sci. USA* 101 (2004), 1822–1827, and find its place there. A good expansion gives a page of its own to the first item, which reads the eigenvalues of $M$ off the transfer function $c(z-A)^{-1}b$, and one to the fact that the largest real part of the eigenvalues of a matrix with $e^{tA}K\subseteq K$ is itself an eigenvalue.
+First compare the statement with the criterion in the paper of D. Angeli, J. E. Ferrell and E. D. Sontag, *Proc. Natl. Acad. Sci. USA* 101 (2004), 1822–1827, and find its place there. The first item, which reads the eigenvalues of $M$ off the transfer function $c(z-A)^{-1}b$, and the fact that the largest real part of the eigenvalues of a matrix with $e^{tA}K\subseteq K$ is itself an eigenvalue have pages of their own, listed first under Proof depends on.
 
 ## Related topics
 
