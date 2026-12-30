@@ -10,6 +10,11 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 - [Variable factors and one-point Newton polygons](variable-factors-and-point-polygons.md)
 - [An indecomposable Newton polygon certifies absolute irreducibility](planar-absolute-irreducibility.md)
 
+## Edge vectors of summands
+
+- [Splitting lattice edges by supporting lines](splitting-lattice-edges-by-supporting-lines.md)
+- [Realizing a closed list of lattice steps](realizing-a-closed-list-of-lattice-steps.md)
+
 ## Testing a lattice shape
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
