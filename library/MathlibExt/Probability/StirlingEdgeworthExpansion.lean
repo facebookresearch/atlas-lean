@@ -1459,6 +1459,7 @@ $x_n(k; \theta) = (k - \theta \log n) / \sqrt{\theta \log n}$. Then there are fu
 $H_0, H_1, \dots : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ such that for every
 $\varepsilon > 0$ there is an $N \ge 2$ with the following property: for all $n \ge N$, all
 $\theta \in L$ and all integers $1 \le k \le n$, writing $x = x_n(k; \theta)$,
+
 $$(\log n)^{(r+1)/2} \left| p_n(k; \theta) - \frac{e^{-x^2/2}}{\sqrt{2 \pi \theta \log n}}
 \sum_{j=0}^{r} \frac{H_j(x, \theta)}{(\theta \log n)^{j/2}} \right| < \varepsilon.$$
 

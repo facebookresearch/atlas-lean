@@ -45,7 +45,9 @@ open scoped BigOperators
 /-- **Numerical polynomial with values in an abelian group.** Fix an abelian group $B$, written
 additively. We call a function $f$ from the integers to $B$ a numerical polynomial when some
 nonnegative integer $r$, elements $b_0, \ldots, b_r$ of $B$ and an integer $N$ satisfy
+
 $$f(n) = \sum_{i=0}^{r} \binom{n}{i} b_i \quad \text{for every integer } n \ge N,$$
+
 where $\binom{n}{i} = n(n-1)\cdots(n-i+1)/i!$ is the binomial coefficient of the integer $n$ and an
 integer times an element of $B$ is taken in the additive group $B$. Only the values of $f$ from
 some integer on matter, so a function defined only for large enough integers is covered by
