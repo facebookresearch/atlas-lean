@@ -10,7 +10,13 @@ provide Hilbert-module constructions used in operator K-theory.
 
 - [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
-- [Stable idempotents and relative K0](stable-idempotents-and-relative-k0.md).
+- [Stable idempotent classes](stable-idempotent-classes.md).
+- [Block addition of stable idempotent classes](block-addition-of-stable-idempotent-classes.md).
+- [The map on stable idempotent classes](map-on-stable-idempotent-classes.md).
+- [The Grothendieck group of stable idempotent classes](idempotent-grothendieck-group.md).
+- [Relative operator K0](relative-operator-k-zero.md).
+- [The induced map on relative operator K0](map-on-relative-operator-k-zero.md).
+- [Comparing stable idempotents and projections](comparison-of-stable-idempotents-and-projections.md).
 - [Stable invertible matrices and finite-stage paths](stable-path-relation-on-invertible-matrices.md)
 - [Stable path classes of invertible matrices form a commutative group](stable-components-of-invertible-matrices-form-a-commutative-group.md)
 - [Invertible matrices over a C-star algebra deform to unitary matrices](unitary-picture-of-stable-invertible-matrices.md)
