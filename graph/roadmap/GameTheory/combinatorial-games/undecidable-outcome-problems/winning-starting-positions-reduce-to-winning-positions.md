@@ -17,13 +17,15 @@ The page assumes the encodings of machines, games and automata.
 
 ## Proof depends on
 
+- [The renamed game and automaton of a Turing machine are computable](renamed-game-and-automaton-of-a-turing-machine.md)
+- [Renaming the alphabet of a rewrite game](renaming-the-alphabet-of-a-rewrite-game.md)
 - [The rewrite game of a Turing machine is strongly terminating and its starting language is star-free](rewrite-game-of-a-turing-machine-is-strongly-terminating.md)
 - [Many-one reduction by precomposition with a computable map](../../../TheoryOfComputation/degrees-and-hierarchies/many-one-reducible-mk.md)
 - [Is P iff](is-p-iff.md)
 
 ## Expansion
 
-A good expansion adds a page for the computability of the map from a machine to its renamed game and automaton, and a page for the invariance of strong termination, star-freeness and N-positions under an injective renaming of the alphabet.
+The computability of the map from a machine to its renamed game and automaton, and the invariance of strong termination, star-freeness and N-positions under a renaming of the alphabet, have pages of their own, listed first under Proof depends on. No further steps need pages.
 
 ## Sources
 

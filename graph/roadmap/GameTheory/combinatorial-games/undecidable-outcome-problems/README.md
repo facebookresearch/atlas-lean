@@ -13,6 +13,8 @@ Questions about the outcomes of infinite families of impartial games, such as re
 - [A winning starting position of the game of a Turing machine makes the machine halt](a-winning-starting-position-makes-the-machine-halt.md)
 - [A Turing machine with a non-halting initial state that halts on the empty word has a winning starting position](a-halting-machine-has-a-winning-starting-position.md)
 - [Simulating a halting run](simulating-a-halting-run/README.md)
+- [Renaming the alphabet of a rewrite game](renaming-the-alphabet-of-a-rewrite-game.md)
+- [The renamed game and automaton of a Turing machine are computable](renamed-game-and-automaton-of-a-turing-machine.md)
 - [Winning starting positions of the game of a Turing machine reduce to winning positions in a star-free language](winning-starting-positions-reduce-to-winning-positions.md)
 - [Winning positions of rewrite games in a regular language are undecidable](winning-positions-of-rewrite-games-in-a-regular-language.md)
 - [Length Decreasing](length-decreasing.md)
