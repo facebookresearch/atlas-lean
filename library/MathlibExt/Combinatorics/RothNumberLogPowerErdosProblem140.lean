@@ -726,45 +726,6 @@ open Finset  Real
 namespace RothNumberEstimate
 noncomputable section
 
-theorem wordPeriods {G : Type} [AddCommGroup G] (n : ℕ)
-    (P Y : Finset G) (W Z : Finset (Fin n → G)) (hz : Z.Nonempty)
-    (hcover : ∀ w ∈ W, ∀ t ∈ P, (fun i => w i - t) ∈ Z)
-    (u : G → ℝ) (v : (Fin n → G) → G → ℝ) (δ : ℝ)
-    (heq : ∀ w y t, v (fun i => w i + t) (y + t) = v w y)
-    (h : ∀ w ∈ W, ∀ t ∈ P, ∑ y ∈ Y, |u (y + t) - v w (y + t)| ≤ δ) :
-    ∃ T ⊆ P, W.card * P.card ≤ Z.card * T.card ∧
-      ∀ a ∈ T, ∀ b ∈ T, ∑ y ∈ Y, |u (y+a)-u (y+b)| ≤ 2*δ := by
-  classical
-  let f := fun p : (Fin n → G) × G => fun i => p.1 i - p.2
-  obtain ⟨z,_,hc⟩ := largeFibre (W ×ˢ P) Z hz f (by
-    intro p hp
-    obtain ⟨hw,ht⟩ := mem_product.mp hp
-    exact hcover _ hw _ ht)
-  let A := (W ×ˢ P).filter fun p => f p = z
-  let T := A.image Prod.snd
-  have rep (p : (Fin n → G) × G) (hp : p ∈ A) : p.1 = fun i => z i + p.2 := by
-    have e := (mem_filter.mp hp).2
-    funext i
-    rw [← e]
-    exact (sub_add_cancel _ _).symm
-  have inj : Set.InjOn Prod.snd (↑A : Set ((Fin n → G) × G)) := by
-    intro p hp q hq e
-    exact Prod.ext (by rw [rep p hp,rep q hq,e]) e
-  have info (t : G) (ht : t ∈ T) :
-      t ∈ P ∧ ∑ y ∈ Y, |u (y+t)-v z y| ≤ δ := by
-    obtain ⟨p,hp,rfl⟩ := mem_image.mp ht
-    obtain ⟨hw,ht⟩ := mem_product.mp (mem_filter.mp hp).1
-    have he := h p.1 hw p.2 ht
-    rw [rep p hp] at he
-    simp_rw [heq] at he
-    exact ⟨ht,he⟩
-  refine ⟨T,fun t ht => (info t ht).1,?_,fun a ha b hb =>
-    glueProfiles Y _ _ _ δ (info a ha).2 (info b hb).2⟩
-  rw [card_product] at hc
-  unfold T
-  rw [card_image_of_injOn inj]
-  exact hc
-
 theorem smoothBudget {α : Type} (C : Finset α) (a t b : α → ℝ) (k : ℕ) (η : ℝ)
     (hη : 0 ≤ η) (ha : ∀ x ∈ C, 0 ≤ a x)
     (ht : ∀ x ∈ C, 0 ≤ t x ∧ t x ≤ 1) (hb : ∀ x ∈ C, |1 - b x| ≤ 2)
@@ -1291,14 +1252,6 @@ lemma thinBudget {S : Finset ℕ} {L ε : ℝ} (hl : 0 ≤ L) (hep : ε = exp (-
   rw [thin,hep,le_div_iff₀ (by positivity),le_div_iff₀ (by positivity)]
   linarith
 
-lemma thinLogBudget {S : Finset ℕ} {L ε : ℝ} (hl : 0 ≤ L) (hep : ε = exp (-L) / 10 ^ 6)
-    (hs : (S.card : ℝ) ≤ 10 ^ 26 * (1 + L) ^ 7) :
-    log (1/thin S ε) ≤ 90*(1+L) := by
-  have hh := log_le_log (exp_pos _) (thinBudget hl hep hs)
-  rw [log_exp] at hh
-  rw [one_div,log_inv]
-  linarith
-
 lemma shrinkBudget {S : Finset ℕ} {L ε : ℝ} (hl : 0 ≤ L) (hep : ε = exp (-L) / 10 ^ 6)
     (hs : (S.card : ℝ) ≤ 10 ^ 26 * (1 + L) ^ 7) {D : ℕ} (hd : D = 1 ∨ D = steps L ∨ D = depth L) :
     exp (-160*(1+L)) * (200*D) ≤ thin S ε := by
@@ -1337,17 +1290,6 @@ lemma volumeFactorBudget {j : ℕ} {L w : ℝ} {S : Finset ℕ}
   refine le_trans ?_ (pow_le_pow_left₀ (exp_pos _).le hw' S.card)
   rw [← exp_nat_mul,exp_le_exp]
   linarith [mul_le_mul hs he (by positivity) (by positivity)]
-
-lemma volumeLogBudget {j : ℕ} {L w M B : ℝ} {S : Finset ℕ}
-    (hl : 0 ≤ L) (hj : (j : ℝ) ≤ 200 * L) (hs : (S.card : ℝ) ≤ 10 ^ 26 * (1 + L) ^ 7)
-    (hw : exp (-((j : ℝ) + 1) * 1000 * (1 + L)) ≤ w) (hm : 0 < M)
-    (hvol : M * (w / 2) ^ S.card ≤ B) :
-    log (M/B) ≤ 10^32*(1+L)^9 := by
-  have h := (mul_le_mul_of_nonneg_left (volumeFactorBudget hl hj hs hw) hm.le).trans hvol
-  have hb : 0 < B := lt_of_lt_of_le (by positivity) h
-  rw [neg_mul,exp_neg,← div_eq_mul_inv,div_le_iff₀ (exp_pos _)] at h
-  rw [log_le_iff_le_exp (by positivity),div_le_iff₀ hb,mul_comm (exp _)]
-  exact h
 
 lemma massBudget {N j : ℕ} {L w β B : ℝ} {S : Finset ℕ} (hn : 2 ≤ N)
     (hl : 0 ≤ L) (hj : (j : ℝ) ≤ 200 * L) (hs : (S.card : ℝ) ≤ 10 ^ 26 * (1 + L) ^ 7)
