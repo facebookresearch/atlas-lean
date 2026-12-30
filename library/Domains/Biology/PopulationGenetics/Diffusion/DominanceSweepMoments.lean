@@ -14,7 +14,9 @@ import Domains.Biology.PopulationGenetics.Diffusion.SpeedDensity
 import MathlibExt.Probability.Process.ContinuousOptionalStopping
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Topology.ContinuousMap.Weierstrass
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -50,9 +52,11 @@ local notation "I" => Icc (0 : ℝ) 1
 
 /-! ### Scale coordinates -/
 
+private theorem hasDerivAt_scale (x : ℝ) : HasDerivAt S (D x) x :=
+  ((continuous_sweepScaleDensity α h).integral_hasStrictDerivAt 0 x).hasDerivAt
+
 private theorem smooth_scale : ContDiff ℝ 2 S ∧ deriv S = D := by
-  have hd : ∀ x, HasDerivAt S (D x) x := fun x =>
-    ((continuous_sweepScaleDensity α h).integral_hasStrictDerivAt 0 x).hasDerivAt
+  have hd := hasDerivAt_scale α h
   have he : deriv S = D := funext fun x => (hd x).deriv
   refine ⟨(contDiff_succ_iff_deriv (n := 1)).2 ⟨fun x => (hd x).differentiableAt, by simp, ?_⟩,
     he⟩
@@ -154,24 +158,15 @@ private theorem green_le {x y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
   field_simp
   nlinarith [mul_le_mul_of_nonneg_left (sweepScale_mono α h (le_of_not_ge hxy)) hs1.le]
 
-private theorem continuous_green_right (x : ℝ) : ContinuousOn (G x) (Ioo 0 1) := by
+private theorem continuous_green : ContinuousOn (Function.uncurry G) (univ ×ˢ Ioo 0 1) := by
   have hs := (smooth_scale α h).1.continuous
   have hd := continuous_sweepScaleDensity α h
-  refine ContinuousOn.congr (f := fun y => 2 * (S 1 - S (max x y)) * S y ^ 2 /
-    (S 1 * (y * (1 - y)) * D y * S (max x y))) ?_ (fun y hy => green_max α h hy.1)
-  refine ContinuousOn.div (by fun_prop) (by fun_prop) fun y hy => ?_
+  refine ContinuousOn.congr (f := fun p : ℝ × ℝ => 2 * (S 1 - S (max p.1 p.2)) * S p.2 ^ 2 /
+    (S 1 * (p.2 * (1 - p.2)) * D p.2 * S (max p.1 p.2))) ?_ (fun p hp => green_max α h hp.2.1)
+  refine ContinuousOn.div (by fun_prop) (by fun_prop) fun p hp => ?_
   exact (mul_pos (mul_pos (mul_pos (sweepScale_pos α h one_pos)
-    (mul_pos hy.1 (sub_pos.mpr hy.2))) (exp_pos _))
-      (sweepScale_pos α h (lt_max_of_lt_right hy.1))).ne'
-
-private theorem continuous_green_left {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    Continuous fun x => G x y := by
-  have hs := (smooth_scale α h).1.continuous
-  simp_rw [green_max α h hy.1]
-  refine Continuous.div (by fun_prop) (by fun_prop) fun x => ?_
-  exact (mul_pos (mul_pos (mul_pos (sweepScale_pos α h one_pos)
-    (mul_pos hy.1 (sub_pos.mpr hy.2))) (exp_pos _))
-      (sweepScale_pos α h (lt_max_of_lt_right hy.1))).ne'
+    (mul_pos hp.2.1 (sub_pos.mpr hp.2.2))) (exp_pos _))
+      (sweepScale_pos α h (lt_max_of_lt_right hp.2.1))).ne'
 
 private def entrance (y : ℝ) := 2 * dslope S 1 y * dslope S 0 y / (S 1 * D y)
 
@@ -202,7 +197,7 @@ private theorem green_mul_integrable {g : ℝ → ℝ} (hg : ContinuousOn g I) {
     IntegrableOn (fun y => G x y * g y) (Ioo 0 1) := by
   obtain ⟨B, hB⟩ := green_bound α h
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
-  refine Integrable.of_bound (((continuous_green_right α h x).mul
+  refine Integrable.of_bound ((((continuous_green α h).uncurry_left x (mem_univ x)).mul
     (hg.mono Ioo_subset_Icc_self)).aestronglyMeasurable measurableSet_Ioo) (B * C) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
   rw [norm_mul]
@@ -232,7 +227,8 @@ private theorem potential_limit {ι : Type} {l : Filter ι} [l.IsCountablyGenera
     exact mul_le_mul (hB _ hi y hy) (hC i y (Ioo_subset_Icc_self hy)) (norm_nonneg _)
       ((norm_nonneg _).trans (hB _ hi y hy))
   · filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
-    exact (((continuous_green_left α h hy).tendsto x).comp hux).mul (hlim y hy)
+    exact (((continuousOn_univ.mp ((continuous_green α h).uncurry_right y hy)).tendsto x).comp
+      hux).mul (hlim y hy)
 
 private theorem continuous_potential {g : ℝ → ℝ} (hg : ContinuousOn g I) :
     ContinuousOn (P g) I := by
@@ -269,36 +265,25 @@ private theorem potential_bound {g : ℝ → ℝ} {C : ℝ} (hC : ∀ y ∈ I, �
 private theorem polynomial_test (p : Polynomial ℝ) :
     ∃ F : ℝ → ℝ, ContDiff ℝ 2 F ∧
       ∀ z, p.eval z = deriv F z + z / 2 * deriv (deriv F) z := by
+  suffices hq : ∃ q : Polynomial ℝ, p = q.derivative + .C (1 / 2) * .X * q.derivative.derivative by
+    obtain ⟨q, rfl⟩ := hq
+    have hd (r : Polynomial ℝ) : deriv (fun x => r.eval x) = fun x => r.derivative.eval x :=
+      funext fun _ => Polynomial.deriv r
+    refine ⟨fun x => q.eval x, by simpa using q.contDiff_aeval (𝕜 := ℝ) 2, fun z => ?_⟩
+    simp only [hd, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
+    ring
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-    obtain ⟨f, hf, he⟩ := hp
-    obtain ⟨g, hg, hg'⟩ := hq
-    have hdf := hf.differentiable (by decide)
-    have hdg := hg.differentiable (by decide)
-    have hd : deriv (f + g) = deriv f + deriv g :=
-      funext fun z => deriv_add (hdf z) (hdg z)
-    refine ⟨f + g, hf.add hg, fun z => ?_⟩
-    rw [Polynomial.eval_add, he, hg', hd, deriv_add
-      ((hf.deriv' (n := 1)).differentiable (by decide) z)
-      ((hg.deriv' (n := 1)).differentiable (by decide) z), Pi.add_apply]
-    ring
+    obtain ⟨⟨f, rfl⟩, g, rfl⟩ := And.intro hp hq
+    exact ⟨f + g, by simp only [Polynomial.derivative_add]; ring⟩
   | monomial n a =>
-    let c := 2 * a / (n + 2 : ℝ)
-    let f := fun z : ℝ => c / (n + 1 : ℝ) * z ^ (n + 1)
-    have hd : deriv f = fun z => c * z ^ n := by
-      funext z
-      rw [((hasDerivAt_pow (n + 1) z).const_mul (c / (n + 1 : ℝ))).deriv]
-      push_cast
-      field_simp
-    refine ⟨f, by unfold f; fun_prop, fun z => ?_⟩
-    rw [Polynomial.eval_monomial, hd, ((hasDerivAt_pow n z).const_mul c).deriv]
-    dsimp [c]
-    cases n with
-    | zero => simp
-    | succ n =>
-      simp only [Nat.succ_sub_one, Nat.cast_succ, pow_succ]
-      field_simp
-      ring
+    refine ⟨.monomial (n + 1) (2 * a / ((n + 1) * (n + 2))), ?_⟩
+    rw [Polynomial.derivative_monomial, Polynomial.derivative_monomial, mul_assoc,
+      Polynomial.X_mul_monomial, Polynomial.C_mul_monomial]
+    cases n <;> simp [← map_add]
+    congr 1
+    field_simp
+    ring
 
 private def rate (p : Polynomial ℝ) (x : ℝ) := W x * p.eval (S x)
 
@@ -347,9 +332,7 @@ private theorem potential_test {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {p : Po
     P (rate α h p) x = F (S 1) - F (S x) := by
   have hs := (smooth_scale α h).1.continuous
   have hj := hF.continuous_deriv (by decide)
-  have hds (z : ℝ) : HasDerivAt S (D z) z := by
-    rw [← (smooth_scale α h).2]
-    exact ((smooth_scale α h).1.differentiable (by decide) z).hasDerivAt
+  have hds := hasDerivAt_scale α h
   have hdj (z : ℝ) := (((hF.deriv' (n := 1)).differentiable (by decide)
     (S z)).hasDerivAt.comp z (hds z))
   let A := fun y => (S 1 - S x) / (S 1 * S x) * S y ^ 2 * deriv F (S y)
@@ -434,10 +417,10 @@ private theorem approx_rate (hα : 0 < α) (hh : h ∈ I) {g : ℝ → ℝ} (hg 
   · intro n x hx
     have hw := (weight_mem α h hα hh hx).1
     have hr : ‖W x * f n x‖ ≤ M := by
-      rw [show W x * f n x = W x / (W x + ε n) * g x by unfold f; ring,
-        norm_mul, Real.norm_of_nonneg (div_nonneg hw (add_nonneg hw (hε n).le))]
-      exact (mul_le_of_le_one_left (norm_nonneg _) ((div_le_one
-        (add_pos_of_nonneg_of_pos hw (hε n))).2 (le_add_of_nonneg_right (hε n).le))).trans (hM x hx)
+      have h0 := add_nonneg hw (hε n).le
+      rw [mul_div_left_comm, norm_mul, Real.norm_of_nonneg (div_nonneg hw h0)]
+      exact (mul_le_of_le_one_right (norm_nonneg _)
+        (div_le_one_of_le₀ (le_add_of_nonneg_right (hε n).le) h0)).trans (hM x hx)
     have hε1 : ε n ≤ 1 := by
       rw [show ε n = 1 / (n + 1 : ℝ) from rfl, div_le_one (by positivity)]
       simp
@@ -480,6 +463,22 @@ private theorem clock_before {t s : ℝ≥0} {ω : Ω} (hlt : s < clock X t ω) 
   rw [clock, ite_eq_left (show ∃ r, X r ω = 1 from ⟨s, he⟩)] at hlt
   exact (not_le_of_gt hlt) ((min_le_right _ _).trans (csInf_le' (s := {r | X r ω = 1}) he))
 
+-- Up to time t the clock grows at unit speed until it reaches its value at t.
+private theorem clock_eq_min {s t : ℝ≥0} (hst : s ≤ t) (ω : Ω) :
+    clock X s ω = min s (clock X t ω) := by
+  unfold clock
+  split
+  · rw [← min_assoc, min_eq_left hst]
+  · exact (min_eq_left hst).symm
+
+-- On a continuous path, a clock that stops before t stops at a visit to one.
+private theorem clock_visit (hc : ∀ ω, Continuous fun t => X t ω) {t : ℝ≥0} {ω : Ω}
+    (hlt : clock X t ω < t) : X (clock X t ω) ω = 1 := by
+  unfold clock at hlt ⊢
+  split_ifs at hlt ⊢ with he
+  · rw [min_eq_right (min_lt_iff.mp hlt |>.resolve_left (lt_irrefl _)).le, clock_hit hc he]
+  · exact absurd hlt (lt_irrefl _)
+
 variable {α h}
 
 private theorem clock_stopping (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X)
@@ -499,21 +498,14 @@ private theorem clock_stopping (hX : IsWrightFisherDriftSolution (conditionedSwe
     simp only [mem_ofPred_eq, WithTop.coe_le_coe, iSup_apply]
     constructor
     · intro hw
-      have he : ∃ s, X s ω = 1 := by
-        by_contra hn
-        rw [clock, ite_eq_right hn] at hw
-        exact htu hw
-      rw [clock, ite_eq_left he, min_le_iff] at hw
-      refine le_iSup_of_le (⟨fixationTime X ω, zero_le, hw.resolve_left htu⟩ : Icc (0 : ℝ≥0) u) ?_
-      simp [Y, clock_hit hX.2.1 he]
+      refine le_iSup_of_le (⟨clock X t ω, zero_le, hw⟩ : Icc (0 : ℝ≥0) u) ?_
+      simp [Y, clock_visit hX.2.1 (hw.trans_lt (not_le.mp htu))]
     · intro hw
       obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn
         (nonempty_Icc.mpr (show (0 : ℝ≥0) ≤ u from zero_le)) (hX.2.1 ω).continuousOn
-      have hv : (1 : ℝ≥0∞) ≤ ENNReal.ofReal (X s ω) :=
-        hw.trans (iSup_le fun i => ENNReal.ofReal_le_ofReal (hmax i.2))
-      have hs1 : X s ω = 1 := le_antisymm (hX.1 s ω).2
-        ((ENNReal.ofReal_le_ofReal_iff (hX.1 s ω).1).mp (by simpa using hv))
-      exact le_trans (le_of_not_gt fun hl => clock_before hl hs1) hs.2
+      have hv : 1 ≤ X s ω := ENNReal.one_le_ofReal.mp
+        (hw.trans (iSup_le fun i => ENNReal.ofReal_le_ofReal (hmax i.2)))
+      exact le_trans (le_of_not_gt fun hl => clock_before hl ((hX.1 s ω).2.antisymm hv)) hs.2
   rw [hset]
   exact measurableSet_le measurable_const hm
 
@@ -653,8 +645,8 @@ local notation "V" => P U
 private theorem clock_power_integrable
     (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X)
     (t : ℝ≥0) (k : ℕ) : Integrable (fun ω => (clock X t ω : ℝ) ^ k) μ := by
-  have hm := NNReal.continuous_coe.measurable.comp (clock_measurable hX t)
-  refine Integrable.of_bound ((hm.pow_const k).aestronglyMeasurable) ((t : ℝ) ^ k) ?_
+  refine Integrable.of_bound ((clock_measurable hX t).coe_nnreal_real.pow_const k
+    |>.aestronglyMeasurable) ((t : ℝ) ^ k) ?_
   refine ae_of_all _ fun ω => ?_
   simp only [Real.norm_of_nonneg (pow_nonneg (NNReal.coe_nonneg _) _)]
   exact pow_le_pow_left₀ (NNReal.coe_nonneg _) (NNReal.coe_le_coe.mpr (clock_le X t ω)) _
@@ -696,14 +688,9 @@ private theorem path_integral
         ((hX.2.1 ω).comp continuous_real_toNNReal) (fun _ => hX.1 _ _)
     trans ∫ s in (0 : ℝ)..(r : ℝ), s + U (X s.toNNReal ω)
     · refine intervalIntegral.integral_congr_Ioo_of_le (NNReal.coe_nonneg _) fun s hs => ?_
-      have hsr : s.toNNReal ≤ r := NNReal.coe_le_coe.mp (by
-        rw [Real.coe_toNNReal _ hs.1.le]; exact hs.2.le)
       have he : clock X s.toNNReal ω = s.toNNReal := by
-        unfold r clock at hsr
-        unfold clock
-        split_ifs at hsr ⊢ with he
-        · exact min_eq_left (hsr.trans (min_le_right _ _))
-        · rfl
+        rw [clock_eq_min (Real.toNNReal_le_iff_le_coe.mpr (hs.2.le.trans hr)),
+          min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hs.2.le)]
       simp only [f, elapsedPlusRemaining, he, Real.coe_toNNReal _ hs.1.le]
     · rw [intervalIntegral.integral_add (f := fun s : ℝ => s) (continuous_id.intervalIntegrable _ _)
         (hc.intervalIntegrable _ _), integral_id]
@@ -711,18 +698,10 @@ private theorem path_integral
   have hright : ∫ s in (r : ℝ)..(t : ℝ), f s = ((t : ℝ) - r) * r := by
     trans ∫ _ in (r : ℝ)..(t : ℝ), (r : ℝ)
     · refine intervalIntegral.integral_congr_Ioo_of_le hr fun s hs => ?_
-      have hrt : r < t := NNReal.coe_lt_coe.mp (hs.1.trans hs.2)
-      have he : ∃ u, X u ω = 1 := by
-        by_contra hn
-        simp [r, clock, hn] at hrt
-      have hrT : r = fixationTime X ω := by
-        unfold r clock at hrt ⊢
-        rw [ite_eq_left he, min_lt_iff] at hrt
-        rw [ite_eq_left he, min_eq_right (hrt.resolve_left (lt_irrefl _)).le]
-      have hsr : r ≤ s.toNNReal := NNReal.coe_le_coe.mp (hs.1.le.trans (Real.le_coe_toNNReal _))
-      rw [hrT] at hsr
-      simp only [f, elapsedPlusRemaining, clock, ite_eq_left he, min_eq_right hsr,
-        clock_hit hX.2.1 he, potential_one, add_zero, hrT]
+      have he : clock X s.toNNReal ω = r := (clock_eq_min (Real.toNNReal_le_iff_le_coe.mpr hs.2.le)
+        ω).trans (min_eq_right (NNReal.coe_le_coe.mp (hs.1.le.trans (Real.le_coe_toNNReal _))))
+      simp only [f, elapsedPlusRemaining, he, r, potential_one, add_zero,
+        clock_visit hX.2.1 (NNReal.coe_lt_coe.mp (hs.1.trans hs.2))]
     · simp
   have he := intervalIntegral.integral_add_adjacent_intervals
     (hf.intervalIntegrable (μ := volume) (0 : ℝ) r) (hf.intervalIntegrable r t)
@@ -740,8 +719,7 @@ private theorem integrated_mean (hα : 0 < α) (hh : h ∈ I)
   have hu : ContinuousOn U I := continuous_potential α h continuousOn_const
   have hm : Measurable (Function.uncurry f) :=
     measurable_uncurry_of_continuous_of_measurable (continuous_elapsed hX) fun s =>
-      (NNReal.continuous_coe.measurable.comp (clock_measurable hX s.toNNReal)).add
-        (at_clock_measurable hX hu _)
+      (clock_measurable hX s.toNNReal).coe_nnreal_real.add (at_clock_measurable hX hu _)
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hu
   have hi : Integrable (Function.uncurry f) ((volume.restrict (Ioc (0 : ℝ) (t : ℝ))).prod μ) := by
     refine Integrable.of_bound hm.aestronglyMeasurable ((t : ℝ) + B) ?_
@@ -793,6 +771,11 @@ private theorem clock_eventually {ω : Ω} (he : ∃ s, X s ω = 1) :
   filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (fixationTime X ω)] with n hn
   rw [clock, ite_eq_left he, min_eq_right hn]
 
+private theorem clock_limit {β : Type} [TopologicalSpace β] (φ : ℝ≥0 → β) {ω : Ω}
+    (he : ∃ s, X s ω = 1) :
+    Tendsto (fun n : ℕ => φ (clock X n ω)) atTop (𝓝 (φ (fixationTime X ω))) :=
+  tendsto_const_nhds.congr' ((clock_eventually he).mono fun n hn => by simp only [hn])
+
 -- A uniform second moment rules out paths on which the clock keeps running forever.
 private theorem hit_and_memLp (hα : 0 < α) (hh : h ∈ I)
     (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X)
@@ -800,21 +783,11 @@ private theorem hit_and_memLp (hα : 0 < α) (hh : h ∈ I)
     (∀ᵐ ω ∂μ, ∃ s, X s ω = 1) ∧ MemLp (fun ω => (fixationTime X ω : ℝ)) 2 μ := by
   let f (n : ℕ) (ω : Ω) := ENNReal.ofReal ((clock X n ω : ℝ) ^ 2)
   have hf (n : ℕ) : Measurable (f n) :=
-    ((NNReal.continuous_coe.measurable.comp (clock_measurable hX n)).pow_const 2).ennreal_ofReal
-  have hmono : Monotone f := by
-    intro n m hnm ω
-    apply ENNReal.ofReal_le_ofReal
-    apply pow_le_pow_left₀ (NNReal.coe_nonneg _)
-    rw [NNReal.coe_le_coe]
-    have hnm' : (n : ℝ≥0) ≤ m := by exact_mod_cast hnm
-    unfold clock
-    split
-    · exact min_le_min_right _ hnm'
-    · exact hnm'
+    ((clock_measurable hX n).coe_nnreal_real.pow_const 2).ennreal_ofReal
   have hU : ∀ x ∈ I, 0 ≤ U x := fun _ hx => potential_nonneg (fun _ _ => zero_le_one) hx
-  have hfin : (∫⁻ ω, ⨆ n, f n ω ∂μ) ≠ ∞ := by
-    rw [lintegral_iSup hf hmono]
-    refine (lt_of_le_of_lt (iSup_le fun n => ?_) (ENNReal.ofReal_lt_top (r := 2 * V 0))).ne
+  have hfin : (∫⁻ ω, liminf (f · ω) atTop ∂μ) ≠ ∞ := by
+    refine ((lintegral_liminf_le hf).trans (liminf_le_of_frequently_le'
+      (Frequently.of_forall fun n => ?_))).trans_lt (ENNReal.ofReal_lt_top (r := 2 * V 0)) |>.ne
     unfold f
     rw [← ofReal_integral_eq_lintegral_ofReal (clock_power_integrable hX n 2)
       (ae_of_all _ fun _ => sq_nonneg _), clock_second hα hh hX hX0]
@@ -822,30 +795,22 @@ private theorem hit_and_memLp (hα : 0 < α) (hh : h ∈ I)
       ((sub_le_self _ (mul_nonneg (NNReal.coe_nonneg _) (integral_nonneg fun ω =>
         hU _ (hX.1 _ ω)))).trans (sub_le_self _ (integral_nonneg fun ω =>
           potential_nonneg hU (hX.1 _ ω)))) zero_le_two)
-  have hm : Measurable fun ω => ⨆ n, f n ω := Measurable.iSup hf
-  have hgood := ae_lt_top hm hfin
+  have hm : Measurable fun ω => liminf (f · ω) atTop := Measurable.liminf hf
   have hhit : ∀ᵐ ω ∂μ, ∃ s, X s ω = 1 := by
-    filter_upwards [hgood] with ω hω
+    filter_upwards [ae_lt_top hm hfin] with ω hω
     by_contra hn
-    obtain ⟨n, hn'⟩ := exists_nat_gt ((⨆ k, f k ω).toReal + 1)
-    have hle := (ENNReal.ofReal_le_iff_le_toReal hω.ne).mp
-      (show f n ω ≤ ⨆ k, f k ω from le_iSup (fun k => f k ω) n)
-    rw [clock, ite_eq_right hn, NNReal.coe_natCast] at hle
-    nlinarith [ENNReal.toReal_nonneg (a := ⨆ k, f k ω)]
-  have ht : ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => (clock X n ω : ℝ)) atTop
-      (𝓝 (fixationTime X ω : ℝ)) := by
-    filter_upwards [hhit] with ω he
-    exact tendsto_const_nhds.congr' ((clock_eventually he).mono fun n hn => by simp only [hn])
+    refine hω.ne (Tendsto.liminf_eq ?_)
+    simp only [f, clock, ite_eq_right hn, NNReal.coe_natCast]
+    exact ENNReal.tendsto_ofReal_atTop.comp
+      ((tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop)
   have hmeas : AEStronglyMeasurable (fun ω => (fixationTime X ω : ℝ)) μ :=
-    aestronglyMeasurable_of_tendsto_ae atTop (fun n : ℕ =>
-      (NNReal.continuous_coe.measurable.comp (clock_measurable hX n)).aestronglyMeasurable) ht
-  refine ⟨hhit, (memLp_two_iff_integrable_sq hmeas).2 ?_⟩
-  refine (integrable_toReal_of_lintegral_ne_top hm.aemeasurable hfin).mono'
-    (hmeas.pow 2) ?_
-  filter_upwards [hgood, hhit] with ω hω he
-  obtain ⟨n, hn⟩ := (clock_eventually he).exists
-  rw [Real.norm_of_nonneg (sq_nonneg _), ← hn]
-  exact (ENNReal.ofReal_le_iff_le_toReal hω.ne).mp (le_iSup (fun k => f k ω) n)
+    aestronglyMeasurable_of_tendsto_ae atTop (fun n : ℕ => (clock_measurable hX
+      n).coe_nnreal_real.aestronglyMeasurable) (hhit.mono fun _ => clock_limit _)
+  refine ⟨hhit, (memLp_two_iff_integrable_sq hmeas).2
+    ((integrable_toReal_of_lintegral_ne_top hm.aemeasurable hfin).congr ?_)⟩
+  filter_upwards [hhit] with ω he
+  rw [(clock_limit (fun s => ENNReal.ofReal ((s : ℝ) ^ 2)) he).liminf_eq,
+    ENNReal.toReal_ofReal (sq_nonneg _)]
 
 private theorem remaining_limit
     (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X)
@@ -893,8 +858,7 @@ private theorem moments (hα : 0 < α) (hh : h ∈ I)
       filter_upwards [hhit] with ω hw
       rw [Real.norm_of_nonneg (pow_nonneg (NNReal.coe_nonneg _) _), clock, ite_eq_left hw]
       exact pow_le_pow_left₀ (NNReal.coe_nonneg _) (NNReal.coe_le_coe.mpr (min_le_right _ _)) _
-    · filter_upwards [hhit] with ω hw
-      exact tendsto_const_nhds.congr' ((clock_eventually hw).mono fun n hn => by simp only [hn])
+    · exact hhit.mono fun _ => clock_limit fun s => (s : ℝ) ^ k
   have hlin := hlim 1 (by simpa using hT)
   have hs := hlim 2 h2.integrable_sq
   simp only [pow_one, clock_mean hα hh hX hX0] at hlin
@@ -921,11 +885,8 @@ private theorem triangle : 2 * V 0 - U 0 ^ 2 = sweepTimeVariance α h := by
   let e := entrance α h
   let T (x : ℝ) := ∫ y in x..1, e y
   have hc : Continuous e := continuous_entrance α h
-  have hd (x : ℝ) : HasDerivAt T (-e x) x := by
-    have he : T = fun z => -(∫ y in (1 : ℝ)..z, e y) :=
-      funext fun z => intervalIntegral.integral_symm _ _
-    rw [he]
-    exact (hc.integral_hasStrictDerivAt 1 x).hasDerivAt.neg
+  have hd (x : ℝ) : HasDerivAt T (-e x) x := intervalIntegral.integral_hasDerivAt_left
+    (hc.intervalIntegrable _ _) (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
   have ht : Continuous T := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
   have hu : ContinuousOn U I := continuous_potential α h continuousOn_const
   have hT : T 0 = U 0 := by
