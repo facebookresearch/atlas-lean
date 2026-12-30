@@ -530,63 +530,15 @@ theorem natAbs_disp_le {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) :
 theorem fiber_fst_card {n : ℕ} (π : Equiv.Perm (Fin n)) (b : Fin n) :
     ((Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
       (fun p => p.1 = b)).card = rightCount π b := by
-  have himg : Finset.image Prod.snd
-      ((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
-        (fun p => p.1 = b)) =
-      Finset.univ.filter (fun k => b < k ∧ π k < π b) := by
-    ext k
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨p, ⟨⟨⟨hlt1, hlt2⟩, heq⟩, hsnd⟩⟩
-      rw [heq, hsnd] at hlt1 hlt2
-      exact ⟨hlt1, hlt2⟩
-    · rintro ⟨hlt1, hlt2⟩
-      exact ⟨(b, k), ⟨⟨⟨hlt1, hlt2⟩, rfl⟩, rfl⟩⟩
-  have hinj : Set.InjOn Prod.snd
-      ((↑((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
-        (fun p => p.1 = b)) : Set (Fin n × Fin n))) := by
-    intro p hp q hq h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    obtain ⟨-, heqp⟩ := hp
-    obtain ⟨-, heqq⟩ := hq
-    exact Prod.ext (heqp.trans heqq.symm) h
-  have h := Finset.card_image_of_injOn hinj
-  rw [himg] at h
-  unfold rightCount
-  exact h.symm
+  apply Finset.card_nbij' Prod.snd (fun k => (b, k)) <;>
+    grind [rightCount, Set.MapsTo, Set.LeftInvOn]
 
 /-- Fibers of the inversion set over the second coordinate count `L`. -/
 theorem fiber_snd_card {n : ℕ} (π : Equiv.Perm (Fin n)) (b : Fin n) :
     ((Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
       (fun p => p.2 = b)).card = leftCount π b := by
-  have himg : Finset.image Prod.fst
-      ((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
-        (fun p => p.2 = b)) =
-      Finset.univ.filter (fun k => k < b ∧ π b < π k) := by
-    ext k
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨p, ⟨⟨⟨hlt1, hlt2⟩, heq⟩, hfst⟩⟩
-      rw [heq, hfst] at hlt1 hlt2
-      exact ⟨hlt1, hlt2⟩
-    · rintro ⟨hlt1, hlt2⟩
-      exact ⟨(k, b), ⟨⟨⟨hlt1, hlt2⟩, rfl⟩, rfl⟩⟩
-  have hinj : Set.InjOn Prod.fst
-      ((↑((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)).filter
-        (fun p => p.2 = b)) : Set (Fin n × Fin n))) := by
-    intro p hp q hq h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    obtain ⟨-, heqp⟩ := hp
-    obtain ⟨-, heqq⟩ := hq
-    exact Prod.ext h (heqp.trans heqq.symm)
-  have h := Finset.card_image_of_injOn hinj
-  rw [himg] at h
-  unfold leftCount
-  exact h.symm
+  apply Finset.card_nbij' Prod.fst (fun k => (k, b)) <;>
+    grind [leftCount, Set.MapsTo, Set.LeftInvOn]
 
 /-- Summing `R` over all positions gives the inversion count. -/
 theorem sum_rightCount_eq {n : ℕ} (π : Equiv.Perm (Fin n)) :
@@ -642,32 +594,8 @@ theorem fiberA_card {n : ℕ} (π : Equiv.Perm (Fin n)) (b : Fin n) :
     ((Finset.univ.filter
       (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)).filter
       (fun p => p.2 = b)).card ≤ b.val - (π b).val := by
-  have himg : Finset.image (fun p : Fin n × Fin n => (p.1).val)
-      ((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)).filter
-        (fun p => p.2 = b)) ⊆ Finset.Ico (π b).val (b.val) := by
-    intro m hm
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_Ico] at hm ⊢
-    obtain ⟨p, hmem, rfl⟩ := hm
-    obtain ⟨hA, heq⟩ := hmem
-    obtain ⟨hlt1, hlt2, hlt3⟩ := hA
-    rw [heq] at hlt1 hlt3
-    exact ⟨le_of_lt hlt3, hlt1⟩
-  have hinj : Set.InjOn (fun p : Fin n × Fin n => (p.1).val)
-      ((↑((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)).filter
-        (fun p => p.2 = b)) : Set (Fin n × Fin n))) := by
-    intro p hp q hq h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    obtain ⟨-, heqp⟩ := hp
-    obtain ⟨-, heqq⟩ := hq
-    have h1 : p.1 = q.1 := Fin.val_injective h
-    exact Prod.ext h1 (heqp.trans heqq.symm)
-  have hcard := Finset.card_image_of_injOn hinj
-  have hle := Finset.card_le_card himg
-  rw [Nat.card_Ico] at hle
-  omega
+  rw [← Nat.card_Ico]
+  apply Finset.card_le_card_of_injOn (fun p => p.1.val) <;> grind [Set.MapsTo, Set.InjOn]
 
 /-- Type-`B` fibers over the first coordinate fit in the upward gap:
 inversions `(a, j)` with `a ≤ π j` are counted by `(π a).val - a.val`. -/
@@ -675,32 +603,9 @@ theorem fiberB_card {n : ℕ} (π : Equiv.Perm (Fin n)) (a : Fin n) :
     ((Finset.univ.filter
       (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)).filter
       (fun p => p.1 = a)).card ≤ (π a).val - a.val := by
-  have himg : Finset.image (fun p : Fin n × Fin n => (π p.2).val)
-      ((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)).filter
-        (fun p => p.1 = a)) ⊆ Finset.Ico (a.val) ((π a).val) := by
-    intro m hm
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_Ico] at hm ⊢
-    obtain ⟨p, hmem, rfl⟩ := hm
-    obtain ⟨hB, heq⟩ := hmem
-    obtain ⟨hlt1, hlt2, hle3⟩ := hB
-    rw [heq] at hlt2 hle3
-    exact ⟨hle3, hlt2⟩
-  have hinj : Set.InjOn (fun p : Fin n × Fin n => (π p.2).val)
-      ((↑((Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)).filter
-        (fun p => p.1 = a)) : Set (Fin n × Fin n))) := by
-    intro p hp q hq h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    obtain ⟨-, heqp⟩ := hp
-    obtain ⟨-, heqq⟩ := hq
-    have h2 : p.2 = q.2 := π.injective (Fin.val_injective h)
-    exact Prod.ext (heqp.trans heqq.symm) h2
-  have hcard := Finset.card_image_of_injOn hinj
-  have hle := Finset.card_le_card himg
-  rw [Nat.card_Ico] at hle
-  omega
+  rw [← Nat.card_Ico]
+  apply Finset.card_le_card_of_injOn (fun p => (π p.2).val) <;>
+    grind [Set.MapsTo, Set.InjOn, Equiv.apply_eq_iff_eq]
 
 /-- Diaconis-Graham lower bound against the identity: split inversions
 by whether `π j < i` or `i ≤ π j` and charge each side to the matching
