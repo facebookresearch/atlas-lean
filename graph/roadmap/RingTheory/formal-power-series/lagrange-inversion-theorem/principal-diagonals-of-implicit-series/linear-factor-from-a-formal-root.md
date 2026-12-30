@@ -16,7 +16,7 @@ No condition on a partial derivative of $Q$ is imposed.
 
 ## Proof depends on
 
-- [Formal Taylor expansion along a series in arbitrary characteristic](formal-taylor-expansion-along-a-series.md)
+- [Binomial Taylor identity along a zero-constant series](binomial-taylor-identity-along-a-zero-constant-series.md)
 - [Only finitely many source monomials contribute to a given coefficient](../coefficientwise-substitution-of-power-series/finite-contributions.md), for coefficientwise finiteness of the series after removing one factor.
 
 ## Sources
