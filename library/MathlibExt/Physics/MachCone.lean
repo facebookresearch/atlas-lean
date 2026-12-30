@@ -35,108 +35,50 @@ open Set
 
 private lemma rho_continuous :
     Continuous (fun p : EuclideanSpace ℝ (Fin 3) => Real.sqrt (p 1 ^ 2 + p 2 ^ 2)) := by
-  apply Real.continuous_sqrt.comp
-  apply Continuous.add
-  · exact ((EuclideanSpace.proj 1).continuous.pow 2)
-  · exact ((EuclideanSpace.proj 2).continuous.pow 2)
+  fun_prop
+
+private lemma dist_sq_centre (p : EuclideanSpace ℝ (Fin 3)) (v s : ℝ) :
+    dist p (WithLp.toLp 2 ![-v * s, 0, 0]) ^ 2 =
+      (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) := by
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
+  simp [dist_eq_norm, Real.norm_eq_abs, sq_abs, sub_eq_add_neg, add_assoc]
 
 private lemma sphere_eq (p : EuclideanSpace ℝ (Fin 3)) (c v s : ℝ) (hcs : 0 ≤ c * s) :
     p ∈ Metric.sphere (WithLp.toLp 2 ![-v * s, 0, 0]) (c * s) ↔
     (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) = (c * s) ^ 2 := by
-  rw [Metric.mem_sphere]
-  have h1 : dist p (WithLp.toLp 2 ![-v * s, 0, 0]) ^ 2
-      = (p 0 - (-v * s)) ^ 2 + (p 1 - 0) ^ 2 + (p 2 - 0) ^ 2 := by
-    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
-    simp [dist_eq_norm, Real.norm_eq_abs, sq_abs, sub_eq_add_neg]
-  have hdist : 0 ≤ dist p (WithLp.toLp 2 ![-v * s, 0, 0]) := dist_nonneg
-  constructor
-  · intro h
-    have h2 : dist p (WithLp.toLp 2 ![-v * s, 0, 0]) ^ 2 = (c * s) ^ 2 := by rw [h]
-    rw [h1] at h2
-    have h3 : (p 0 - (-v * s)) ^ 2 + (p 1 - 0) ^ 2 + (p 2 - 0) ^ 2
-        = (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) := by ring
-    rw [h3] at h2
-    exact h2
-  · intro h
-    have h3 : (p 0 - (-v * s)) ^ 2 + (p 1 - 0) ^ 2 + (p 2 - 0) ^ 2
-        = (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) := by ring
-    have h2 : dist p (WithLp.toLp 2 ![-v * s, 0, 0]) ^ 2 = (c * s) ^ 2 := by
-      rw [h1, h3]
-      exact h
-    exact (pow_left_inj₀ hdist hcs two_ne_zero).mp h2
+  rw [Metric.mem_sphere, ← pow_left_inj₀ dist_nonneg hcs two_ne_zero, dist_sq_centre]
 
 private lemma dist_centres (v s' s : ℝ) (hv : 0 < v) (hle : s' ≤ s) :
     dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
       (WithLp.toLp 2 ![-v * s, 0, 0]) = v * (s - s') := by
-  have h1 : dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) ^ 2 = (v * (s - s')) ^ 2 := by
-    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
-    simp [dist_eq_norm, Real.norm_eq_abs, sq_abs]
-    ring
-  have hdist : 0 ≤ dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) := dist_nonneg
-  have hr : 0 ≤ v * (s - s') := mul_nonneg hv.le (sub_nonneg.mpr hle)
-  exact (pow_left_inj₀ hdist hr two_ne_zero).mp h1
+  have hr := mul_nonneg hv.le (sub_nonneg.mpr hle)
+  rw [← pow_left_inj₀ dist_nonneg hr two_ne_zero, dist_sq_centre]
+  simp [sub_eq_neg_add, mul_add]
 
 private lemma eq_zero_of_rho (p : EuclideanSpace ℝ (Fin 3)) (h0 : p 0 = 0)
     (hρ : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = 0) : p = 0 := by
-  have hnn : 0 ≤ p 1 ^ 2 + p 2 ^ 2 := by positivity
-  have hsum : p 1 ^ 2 + p 2 ^ 2 = 0 := by
-    have hsq := Real.sq_sqrt hnn
-    rw [hρ] at hsq
-    simpa using hsq.symm
-  obtain ⟨h1, h2⟩ := sq_add_sq_eq_zero.mp hsum
+  rw [Real.sqrt_eq_zero (by positivity), sq_add_sq_eq_zero] at hρ
   ext i
-  fin_cases i
-  · simpa using h0
-  · simpa using h1
-  · simpa using h2
+  fin_cases i <;> simp [h0, hρ.1, hρ.2]
 
-private lemma tan_vals (α c v : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
+private lemma tan_vals (α c v : ℝ) (hv : 0 < v) (hvc : 0 < v ^ 2 - c ^ 2)
     (hα : α ∈ Ioo 0 (Real.pi / 2)) (hsin : Real.sin α = c / v) :
-    0 < Real.cos α ∧ 0 < Real.tan α ∧
-    Real.tan α = c / Real.sqrt (v ^ 2 - c ^ 2) ∧
-    Real.tan α ^ 2 = c ^ 2 / (v ^ 2 - c ^ 2) := by
-  have hcos : 0 < Real.cos α :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [hα.1, Real.pi_pos], hα.2⟩
-  have htan_pos : 0 < Real.tan α :=
-    Real.tan_pos_of_pos_of_lt_pi_div_two hα.1 hα.2
-  have hsc : Real.sin α ^ 2 + Real.cos α ^ 2 = 1 := Real.sin_sq_add_cos_sq α
-  rw [hsin] at hsc
-  have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-  have hcos2 : Real.cos α ^ 2 = (v ^ 2 - c ^ 2) / v ^ 2 := by
-    field_simp at hsc ⊢
-    nlinarith [hsc]
-  have hcos_eq : Real.cos α = Real.sqrt (v ^ 2 - c ^ 2) / v := by
-    have h1 : Real.cos α ^ 2 = (Real.sqrt (v ^ 2 - c ^ 2) / v) ^ 2 := by
-      rw [hcos2, div_pow, Real.sq_sqrt hvc.le]
-    have h2 : 0 ≤ Real.cos α := hcos.le
-    have h3 : 0 ≤ Real.sqrt (v ^ 2 - c ^ 2) / v := by positivity
-    exact (pow_left_inj₀ h2 h3 two_ne_zero).mp h1
-  have htan_eq : Real.tan α = c / Real.sqrt (v ^ 2 - c ^ 2) := by
-    rw [Real.tan_eq_sin_div_cos, hsin, hcos_eq]
-    field_simp
-  refine ⟨hcos, htan_pos, htan_eq, ?_⟩
-  rw [htan_eq, div_pow, Real.sq_sqrt hvc.le]
+    0 < Real.tan α ∧ Real.tan α = c / Real.sqrt (v ^ 2 - c ^ 2) ∧
+    Real.tan α ^ 2 * (v ^ 2 - c ^ 2) = c ^ 2 := by
+  have hlo : -(Real.pi / 2) ≤ α := (neg_nonpos.mpr (half_pos Real.pi_pos).le).trans hα.1.le
+  have htan : Real.tan α = c / Real.sqrt (v ^ 2 - c ^ 2) := by
+    rw [Real.tan_eq_sin_div_cos, Real.cos_eq_sqrt_one_sub_sin_sq hlo hα.2.le, hsin,
+      div_pow, one_sub_div (pow_ne_zero 2 hv.ne'), Real.sqrt_div hvc.le, Real.sqrt_sq hv.le,
+      div_div_div_cancel_right₀ hv.ne']
+  refine ⟨Real.tan_pos_of_pos_of_lt_pi_div_two hα.1 hα.2, htan, ?_⟩
+  rw [htan, div_pow, Real.sq_sqrt hvc.le, div_mul_cancel₀ _ hvc.ne']
 
 private lemma isClosed_cone (t : ℝ) :
     IsClosed {p : EuclideanSpace ℝ (Fin 3) |
       p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} := by
-  have h1 : IsClosed {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0} :=
-    isClosed_le (EuclideanSpace.proj 0).continuous continuous_const
-  have h2 : IsClosed {p : EuclideanSpace ℝ (Fin 3) |
-      Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} := by
-    apply isClosed_le rho_continuous
-    apply Continuous.mul
-    · exact ((EuclideanSpace.proj 0).continuous.neg)
-    · exact continuous_const
-  have heq : {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t}
-      = {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0} ∩
-        {p : EuclideanSpace ℝ (Fin 3) | Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} := by
-    ext p
-    simp only [mem_ofPred_eq, mem_inter_iff]
-  rw [heq]
-  exact h1.inter h2
+  rw [ofPred_and]
+  exact (isClosed_le (by fun_prop) continuous_const).inter
+    (isClosed_le rho_continuous (by fun_prop))
 
 private lemma exists_outside_of_cone (p : EuclideanSpace ℝ (Fin 3)) (t : ℝ) (ht : 0 < t)
     (hρ : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * t) (ε : ℝ) (hε : 0 < ε) :
@@ -153,211 +95,73 @@ private lemma exists_outside_of_cone (p : EuclideanSpace ℝ (Fin 3)) (t : ℝ) 
 private lemma frontier_cone (t : ℝ) (ht : 0 < t) :
     frontier {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t}
     = {p | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * t} := by
-  have hClosed := isClosed_cone t
-  have h0c : Continuous (fun p : EuclideanSpace ℝ (Fin 3) => p 0) :=
-    (EuclideanSpace.proj 0).continuous
-  have hUopen : IsOpen {p : EuclideanSpace ℝ (Fin 3) |
-      p 0 < 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t} := by
-    have e1 : {p : EuclideanSpace ℝ (Fin 3) | p 0 < 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t}
-        = {p : EuclideanSpace ℝ (Fin 3) | p 0 < 0} ∩
-          {p : EuclideanSpace ℝ (Fin 3) | Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t} := by
-      ext p
-      simp only [mem_ofPred_eq, mem_inter_iff]
-    rw [e1]
-    apply IsOpen.inter
-    · exact isOpen_lt h0c continuous_const
-    · apply isOpen_lt rho_continuous
-      apply Continuous.mul
-      · exact h0c.neg
-      · exact continuous_const
-  have hUsub : {p : EuclideanSpace ℝ (Fin 3) | p 0 < 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t}
-      ⊆ {p : EuclideanSpace ℝ (Fin 3) | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} := by
-    intro p hp
-    exact ⟨le_of_lt hp.1, le_of_lt hp.2⟩
-  have hUint : {p : EuclideanSpace ℝ (Fin 3) | p 0 < 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t}
-      ⊆ interior {p : EuclideanSpace ℝ (Fin 3) |
-        p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} :=
-    interior_maximal hUsub hUopen
-  rw [hClosed.frontier_eq]
-  ext p
+  -- For positive slope the radial bound already implies `p 0 ≤ 0`.
+  have hside : {p : EuclideanSpace ℝ (Fin 3) | Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t}
+      ⊆ {p | p 0 ≤ 0} := fun p hp =>
+    neg_nonneg.mp (nonneg_of_mul_nonneg_left ((Real.sqrt_nonneg _).trans hp) ht)
+  rw [ofPred_and, inter_eq_self_of_subset_right hside, ofPred_and,
+    inter_eq_self_of_subset_right (fun p hp => hside (le_of_eq hp))]
+  refine Subset.antisymm (frontier_le_subset_eq rho_continuous (by fun_prop)) ?_
+  intro p hp
+  rw [frontier_eq_closure_inter_closure]
+  refine ⟨subset_closure (le_of_eq hp), Metric.mem_closure_iff.mpr ?_⟩
+  intro ε hε
+  obtain ⟨q, hqlt, hqdist⟩ := exists_outside_of_cone p t ht hp ε hε
+  exact ⟨q, hqlt.not_ge, (dist_comm p q).trans_lt hqdist⟩
+
+-- On the wavefront, completing the square shows that the gap between the squared radii
+-- is nonnegative and vanishes precisely in the contact plane.
+private lemma sphere_eq_gap {x rSq c v s t : ℝ} (hvc : 0 < v ^ 2 - c ^ 2)
+    (ht : t ^ 2 * (v ^ 2 - c ^ 2) = c ^ 2) :
+    (x + v * s) ^ 2 + rSq = (c * s) ^ 2 ↔
+      ((-x * t) ^ 2 - rSq) * (v ^ 2 - c ^ 2) = (x * v + s * (v ^ 2 - c ^ 2)) ^ 2 := by
   constructor
-  · intro hp
-    obtain ⟨hpK, hpNint⟩ := hp
-    obtain ⟨hp0le, hpρle⟩ := hpK
-    refine ⟨hp0le, ?_⟩
-    apply le_antisymm hpρle
-    apply le_of_not_gt
-    intro hlt
-    have hρnn : 0 ≤ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) := Real.sqrt_nonneg _
-    by_cases hx0 : p 0 = 0
-    · rw [hx0, neg_zero, zero_mul] at hlt
-      linarith [hρnn, hlt]
-    · have hlt0 : p 0 < 0 := lt_of_le_of_ne hp0le hx0
-      have hUmem : p ∈ {p : EuclideanSpace ℝ (Fin 3) |
-          p 0 < 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) < -p 0 * t} := ⟨hlt0, hlt⟩
-      exact hpNint (hUint hUmem)
-  · intro hp
-    obtain ⟨hp0le, hpρeq⟩ := hp
-    rw [← hClosed.frontier_eq, frontier_eq_closure_inter_closure, hClosed.closure_eq]
-    constructor
-    · exact ⟨hp0le, le_of_eq hpρeq⟩
-    · rw [Metric.mem_closure_iff]
-      intro ε hε
-      obtain ⟨q, hqlt, hqdist⟩ := exists_outside_of_cone p t ht hpρeq ε hε
-      exact ⟨q, fun hq => hqlt.not_ge hq.2, (dist_comm p q).trans_lt hqdist⟩
+  · intro h
+    linear_combination x ^ 2 * ht - (v ^ 2 - c ^ 2) * h
+  · intro h
+    apply mul_right_cancel₀ hvc.ne'
+    linear_combination x ^ 2 * ht - h
 
-private lemma sphere_subset_cone (c v s t : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
-    (hs : 0 < s) (ht : 0 < t) (ht2 : t ^ 2 = c ^ 2 / (v ^ 2 - c ^ 2))
-    (p : EuclideanSpace ℝ (Fin 3))
-    (hp : p ∈ Metric.sphere (WithLp.toLp 2 ![-v * s, 0, 0]) (c * s)) :
-    p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t := by
-  have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-  have hcs : 0 ≤ c * s := by positivity
-  have hsph : (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) = (c * s) ^ 2 :=
-    (sphere_eq p c v s hcs).mp hp
-  have hρ2 : 0 ≤ p 1 ^ 2 + p 2 ^ 2 := by positivity
-  have hcsq : (p 0 + v * s) ^ 2 ≤ (c * s) ^ 2 := by nlinarith [hsph, hρ2]
-  have habs : |p 0 + v * s| ≤ c * s := abs_le_of_sq_le_sq hcsq (by positivity)
-  have hp0 : p 0 ≤ 0 := by
-    have h1 : p 0 + v * s ≤ c * s := le_trans (le_abs_self _) habs
-    nlinarith [h1, hc, hv, hcv, hs]
-  refine ⟨hp0, ?_⟩
-  have hsq : 0 ≤ (p 0 * v + s * (v ^ 2 - c ^ 2)) ^ 2 := sq_nonneg _
-  have ht2' : t ^ 2 * (v ^ 2 - c ^ 2) = c ^ 2 := by
-    rw [ht2]
-    field_simp
-  have hle : p 1 ^ 2 + p 2 ^ 2 ≤ (-p 0 * t) ^ 2 := by
-    nlinarith [hsph, hsq, ht2', hvc, hvc.ne', hc, hv, hs, sq_nonneg (p 0), sq_nonneg t,
-      sq_nonneg s]
-  have hnn : 0 ≤ -p 0 * t := mul_nonneg (by linarith) ht.le
-  exact (Real.sqrt_le_left hnn).mpr hle
+private lemma sphere_subset_cone {c v s t : ℝ} (hcs : 0 ≤ c * s) (hlen : c * s ≤ v * s)
+    (hvc : 0 < v ^ 2 - c ^ 2) (ht : 0 < t) (ht2 : t ^ 2 * (v ^ 2 - c ^ 2) = c ^ 2) :
+    Metric.sphere (WithLp.toLp 2 ![-v * s, 0, 0] : EuclideanSpace ℝ (Fin 3)) (c * s) ⊆
+      {p | p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ≤ -p 0 * t} := by
+  intro p hp
+  have hsph := (sphere_eq p c v s hcs).mp hp
+  have hsq : (p 0 + v * s) ^ 2 ≤ (c * s) ^ 2 :=
+    (le_add_of_nonneg_right (by positivity)).trans_eq hsph
+  have hx := (le_abs_self _).trans (abs_le_of_sq_le_sq hsq hcs)
+  have hp0 := nonpos_of_add_le_left (hx.trans hlen)
+  refine ⟨hp0, (Real.sqrt_le_left (mul_nonneg (neg_nonneg.mpr hp0) ht.le)).mpr ?_⟩
+  have hgap := (sphere_eq_gap hvc ht2).mp hsph
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_left ((sq_nonneg _).trans_eq hgap.symm) hvc)
 
-private lemma cone_circle_eq (c v s t : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
-    (hs : 0 < s) (ht_eq : t = c / Real.sqrt (v ^ 2 - c ^ 2)) :
-    -(-(v ^ 2 - c ^ 2) * s / v) * t = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := by
-  have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-  have hsq_eq : Real.sqrt (v ^ 2 - c ^ 2) ^ 2 = v ^ 2 - c ^ 2 := Real.sq_sqrt hvc.le
-  have hsqrt_ne : Real.sqrt (v ^ 2 - c ^ 2) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hvc)
-  have hv_ne : v ≠ 0 := ne_of_gt hv
-  rw [ht_eq]
-  field_simp
-  nlinarith [hsq_eq, hsqrt_ne, hv_ne, hc, hv, hs, hvc]
-
-private lemma contact_forward (p0 ρ c v s t : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
-    (hs : 0 < s) (ht_eq : t = c / Real.sqrt (v ^ 2 - c ^ 2))
-    (hsph : (p0 + v * s) ^ 2 + ρ ^ 2 = (c * s) ^ 2)
-    (hfront : ρ = -p0 * t) :
-    p0 = -(v ^ 2 - c ^ 2) * s / v ∧ ρ = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := by
-  have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-  rw [hfront] at hsph
-  have ht2 : t ^ 2 = c ^ 2 / (v ^ 2 - c ^ 2) := by
-    rw [ht_eq, div_pow, Real.sq_sqrt hvc.le]
-  have ht2' : t ^ 2 * (v ^ 2 - c ^ 2) = c ^ 2 := by
-    rw [ht2]
-    field_simp
-  have hkey : (p0 * v + s * (v ^ 2 - c ^ 2)) ^ 2 = 0 := by
-    nlinarith [hsph, ht2', hvc, hvc.ne', hc, hv, hs, sq_nonneg p0, sq_nonneg t, sq_nonneg s,
-      sq_nonneg (p0 * v + s * (v ^ 2 - c ^ 2))]
-  have hlin : p0 * v + s * (v ^ 2 - c ^ 2) = 0 := sq_eq_zero_iff.mp hkey
-  have hp0 : p0 = -(v ^ 2 - c ^ 2) * s / v := by
-    field_simp
-    linarith [hlin]
-  refine ⟨hp0, ?_⟩
-  rw [hfront, hp0]
-  exact cone_circle_eq c v s t hc hv hcv hs ht_eq
-
-private lemma contact_backward_sphere (p0 ρ c v s : ℝ) (hc : 0 < c) (hv : 0 < v) (hcv : c < v)
-    (hs : 0 < s) (hp0 : p0 = -(v ^ 2 - c ^ 2) * s / v)
-    (hρ : ρ = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v) :
-    (p0 + v * s) ^ 2 + ρ ^ 2 = (c * s) ^ 2 := by
-  have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-  have hsq_eq : Real.sqrt (v ^ 2 - c ^ 2) ^ 2 = v ^ 2 - c ^ 2 := Real.sq_sqrt hvc.le
-  have hv_ne : v ≠ 0 := ne_of_gt hv
-  rw [hp0, hρ]
-  field_simp
-  nlinarith [hsq_eq, hc, hv, hs, hvc, sq_nonneg (Real.sqrt (v ^ 2 - c ^ 2)), sq_nonneg c,
-    sq_nonneg v, sq_nonneg s]
-
-private lemma nested_closed (c v s' s : ℝ) (hv : 0 < v) (hvc : v ≤ c)
-    (hss : s' < s) (p : EuclideanSpace ℝ (Fin 3))
-    (hp : p ∈ Metric.sphere (WithLp.toLp 2 ![-v * s', 0, 0]) (c * s')) :
-    p ∈ Metric.closedBall (WithLp.toLp 2 ![-v * s, 0, 0]) (c * s) := by
-  have hdist : dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) = v * (s - s') :=
-    dist_centres v s' s hv (le_of_lt hss)
-  have hle : c * s' + dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) ≤ c * s := by
-    rw [hdist]
-    have hnn : 0 ≤ (c - v) * (s - s') := mul_nonneg (by linarith) (by linarith)
-    nlinarith [hnn]
-  exact Metric.closedBall_subset_closedBall' hle (Metric.sphere_subset_closedBall hp)
-
-private lemma nested_open (c v s' s : ℝ) (hv : 0 < v) (hvc : v < c)
-    (hss : s' < s) (p : EuclideanSpace ℝ (Fin 3))
-    (hp : p ∈ Metric.sphere (WithLp.toLp 2 ![-v * s', 0, 0]) (c * s')) :
-    p ∈ Metric.ball (WithLp.toLp 2 ![-v * s, 0, 0]) (c * s) := by
-  have hdist : dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) = v * (s - s') :=
-    dist_centres v s' s hv (le_of_lt hss)
-  have hlt : c * s' + dist (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3))
-      (WithLp.toLp 2 ![-v * s, 0, 0]) < c * s := by
-    rw [hdist]
-    have hpos : 0 < (c - v) * (s - s') := mul_pos (by linarith) (by linarith)
-    nlinarith [hpos]
-  exact Metric.closedBall_subset_ball' hlt (Metric.sphere_subset_closedBall hp)
+private lemma cone_circle_eq {x c v s t : ℝ} (hx : x = -(v ^ 2 - c ^ 2) * s / v)
+    (ht : t = c / Real.sqrt (v ^ 2 - c ^ 2)) :
+    -x * t = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := by
+  rw [hx, ht]
+  calc
+    _ = c * s * ((v ^ 2 - c ^ 2) / Real.sqrt (v ^ 2 - c ^ 2)) / v := by ring
+    _ = _ := by rw [Real.div_sqrt]
 
 private lemma sonic_inter (c v s' s : ℝ) (hc : 0 < c)
     (hs' : 0 < s') (hss : s' < s) (hv_eq : v = c) :
     Metric.sphere (WithLp.toLp 2 ![-v * s', 0, 0] : EuclideanSpace ℝ (Fin 3)) (c * s') ∩
       Metric.sphere (WithLp.toLp 2 ![-v * s, 0, 0]) (c * s) = ({0} : Set _) := by
-  have hs : 0 < s := lt_trans hs' hss
-  have hcs1 : 0 ≤ c * s' := by positivity
-  have hcs2 : 0 ≤ c * s := by positivity
+  subst v
   ext p
+  rw [mem_inter_iff, sphere_eq p c c s' (mul_pos hc hs').le,
+    sphere_eq p c c s (mul_pos hc (hs'.trans hss)).le, mem_singleton_iff]
   constructor
-  · intro hp
-    rw [mem_inter_iff] at hp
-    obtain ⟨hp1, hp2⟩ := hp
-    have h1 : (p 0 + v * s') ^ 2 + (p 1 ^ 2 + p 2 ^ 2) = (c * s') ^ 2 :=
-      (sphere_eq p c v s' hcs1).mp hp1
-    have h2 : (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) = (c * s) ^ 2 :=
-      (sphere_eq p c v s hcs2).mp hp2
-    rw [hv_eq] at h1 h2
-    have hsub : (p 0 + c * s) ^ 2 - (p 0 + c * s') ^ 2 = (c * s) ^ 2 - (c * s') ^ 2 := by
-      linarith [h1, h2]
-    have hlin : p 0 * (2 * c * (s - s')) = 0 := by linear_combination hsub
-    have hne : 2 * c * (s - s') ≠ 0 := by
-      apply mul_ne_zero
-      · apply mul_ne_zero (by norm_num) (ne_of_gt hc)
-      · exact ne_of_gt (sub_pos.mpr hss)
-    have hp0 : p 0 = 0 := by
-      rcases mul_eq_zero.mp hlin with h | h
-      · exact h
-      · exact absurd h hne
-    have hX : p 1 ^ 2 + p 2 ^ 2 = 0 := by
-      rw [hp0] at h1
-      linear_combination h1
-    have hρ0 : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = 0 := by
-      rw [hX, Real.sqrt_zero]
-    have hpz : p = 0 := eq_zero_of_rho p hp0 hρ0
-    rw [mem_singleton_iff]
-    exact hpz
-  · intro hp
-    rw [mem_singleton_iff] at hp
-    rw [hp, mem_inter_iff]
-    constructor
-    · apply (sphere_eq 0 c v s' hcs1).mpr
-      simp only [show (0 : EuclideanSpace ℝ (Fin 3)) 0 = 0 from rfl,
-        show (0 : EuclideanSpace ℝ (Fin 3)) 1 = 0 from rfl,
-        show (0 : EuclideanSpace ℝ (Fin 3)) 2 = 0 from rfl]
-      rw [hv_eq]
-      ring
-    · apply (sphere_eq 0 c v s hcs2).mpr
-      simp only [show (0 : EuclideanSpace ℝ (Fin 3)) 0 = 0 from rfl,
-        show (0 : EuclideanSpace ℝ (Fin 3)) 1 = 0 from rfl,
-        show (0 : EuclideanSpace ℝ (Fin 3)) 2 = 0 from rfl]
-      rw [hv_eq]
-      ring
+  · rintro ⟨h₁, h₂⟩
+    have hlin : p 0 * (2 * c * (s - s')) = 0 := by linear_combination h₂ - h₁
+    have hp0 := (mul_eq_zero.mp hlin).resolve_right
+      (mul_pos (mul_pos zero_lt_two hc) (sub_pos.mpr hss)).ne'
+    apply eq_zero_of_rho p hp0
+    rw [Real.sqrt_eq_zero (by positivity)]
+    simpa [hp0] using h₁
+  · rintro rfl
+    simp
 
 namespace MathlibExt.Physics
 
@@ -406,137 +210,61 @@ public theorem machCone_of_pointSource {c v : ℝ} (hc : 0 < c) (hv : 0 < v) :
   intro centre S ρ
   constructor
   · intro hcv α hα hsin K R C
-    obtain ⟨-, htan_pos, htan_eq, htan_sq⟩ := tan_vals α c v hc hv hcv hα hsin
-    have hvc : 0 < v ^ 2 - c ^ 2 := by nlinarith [hc, hv, hcv, sq_nonneg c, sq_nonneg v]
-    have hfront : frontier K = {p : EuclideanSpace ℝ (Fin 3) |
-        p 0 ≤ 0 ∧ Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * Real.tan α} :=
+    have hvc := sub_pos.mpr ((sq_lt_sq₀ hc.le hv.le).mpr hcv)
+    obtain ⟨htan_pos, htan_eq, htan_sq⟩ := tan_vals α c v hv hvc hα hsin
+    have hfront : frontier K = {p | p 0 ≤ 0 ∧ ρ p = -p 0 * Real.tan α} :=
       frontier_cone (Real.tan α) htan_pos
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · exact isClosed_cone (Real.tan α)
-    · exact hfront
+    have circle_subset (s : ℝ) (hs : 0 < s) : C s ⊆ frontier K \ {0} := by
+      rw [hfront]
+      rintro p ⟨hp0, hpρ⟩
+      have hx : p 0 < 0 := by
+        rw [hp0]
+        exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hvc) hs) hv
+      refine ⟨⟨hx.le, hpρ.trans (cone_circle_eq hp0 htan_eq).symm⟩, ?_⟩
+      rintro rfl
+      exact hx.ne rfl
+    refine ⟨isClosed_cone _, hfront, ?_, ?_⟩
     · intro s hs
-      have hRpos : 0 < R s := by
-        have hsqrt : 0 < Real.sqrt (v ^ 2 - c ^ 2) := Real.sqrt_pos.mpr hvc
-        have heq : R s = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := rfl
-        rw [heq]
-        exact div_pos (mul_pos (mul_pos hc hs) hsqrt) hv
-      refine ⟨?_, hRpos, ?_⟩
-      · intro p hp
-        exact sphere_subset_cone c v s (Real.tan α) hc hv hcv hs htan_pos htan_sq p hp
-      · ext p
-        constructor
-        · intro hp
-          rw [mem_inter_iff] at hp
-          obtain ⟨hpS, hpF⟩ := hp
-          rw [hfront] at hpF
-          obtain ⟨hp0le, hpρeq⟩ := hpF
-          have hcs : 0 ≤ c * s := by positivity
-          have hsph : (p 0 + v * s) ^ 2 + (p 1 ^ 2 + p 2 ^ 2) = (c * s) ^ 2 :=
-            (sphere_eq p c v s hcs).mp hpS
-          have hρ2 : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ^ 2 = p 1 ^ 2 + p 2 ^ 2 :=
-            Real.sq_sqrt (by positivity)
-          have hsphρ : (p 0 + v * s) ^ 2 + Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ^ 2
-              = (c * s) ^ 2 := by rw [hρ2]; exact hsph
-          obtain ⟨hp0eq, hpρR⟩ := contact_forward (p 0) (Real.sqrt (p 1 ^ 2 + p 2 ^ 2))
-            c v s (Real.tan α) hc hv hcv hs htan_eq hsphρ hpρeq
-          exact ⟨hp0eq, hpρR⟩
-        · intro hp
-          obtain ⟨hp0eq, hpρR⟩ := hp
-          have hρeq : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = R s := hpρR
-          have heqR : R s = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := rfl
-          rw [heqR] at hρeq
-          have hp0le : p 0 ≤ 0 := by
-            rw [hp0eq]
-            apply div_nonpos_of_nonpos_of_nonneg _ hv.le
-            apply mul_nonpos_of_nonpos_of_nonneg _ hs.le
-            linarith [hvc]
-          have hρfront : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * Real.tan α := by
-            rw [hρeq, hp0eq]
-            have hcc := cone_circle_eq c v s (Real.tan α) hc hv hcv hs htan_eq
-            exact hcc.symm
-          have hcs : 0 ≤ c * s := by positivity
-          have hsphρ : (p 0 + v * s) ^ 2 + Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ^ 2
-              = (c * s) ^ 2 :=
-            contact_backward_sphere (p 0) (Real.sqrt (p 1 ^ 2 + p 2 ^ 2)) c v s hc hv hcv hs
-              hp0eq hρeq
-          have hρ2 : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) ^ 2 = p 1 ^ 2 + p 2 ^ 2 :=
-            Real.sq_sqrt (by positivity)
-          rw [hρ2] at hsphρ
-          have hpS : p ∈ S s := (sphere_eq p c v s hcs).mpr hsphρ
-          have hpF : p ∈ frontier K := by
-            rw [hfront]
-            exact ⟨hp0le, hρfront⟩
-          exact ⟨hpS, hpF⟩
-    · ext p
-      constructor
-      · intro hp
-        rw [mem_sdiff, mem_singleton_iff] at hp
-        obtain ⟨hpF, hpne⟩ := hp
+      have hcs := mul_pos hc hs
+      refine ⟨sphere_subset_cone hcs.le (mul_le_mul_of_nonneg_right hcv.le hs.le) hvc
+        htan_pos htan_sq, div_pos (mul_pos hcs (Real.sqrt_pos.mpr hvc)) hv, ?_⟩
+      ext p
+      have contact_iff (hpF : p ∈ frontier K) : p ∈ S s ↔ p 0 = -(v ^ 2 - c ^ 2) * s / v := by
         rw [hfront] at hpF
-        obtain ⟨hp0le, hpρeq⟩ := hpF
-        have hlt0 : p 0 < 0 := by
-          by_contra hcon
-          have hge : 0 ≤ p 0 := le_of_not_gt hcon
-          have heq0 : p 0 = 0 := le_antisymm hp0le hge
-          have hρ0 : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = 0 := by
-            rw [hpρeq, heq0, neg_zero, zero_mul]
-          have hpz : p = 0 := eq_zero_of_rho p heq0 hρ0
-          exact hpne hpz
-        set s := -p 0 * v / (v ^ 2 - c ^ 2) with hsdef
-        have hspos : 0 < s := by
-          rw [hsdef]
-          apply div_pos _ hvc
-          apply mul_pos (by linarith) hv
-        have hp0eq : p 0 = -(v ^ 2 - c ^ 2) * s / v := by
-          rw [hsdef]
-          field_simp
-        have hρR : Real.sqrt (p 1 ^ 2 + p 2 ^ 2)
-            = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := by
-          rw [hpρeq, hp0eq]
-          exact cone_circle_eq c v s (Real.tan α) hc hv hcv hspos htan_eq
-        have hmem : p ∈ C s := ⟨hp0eq, hρR⟩
-        exact mem_iUnion.mpr ⟨s, mem_iUnion.mpr ⟨hspos, hmem⟩⟩
+        have hρ : ρ p ^ 2 = p 1 ^ 2 + p 2 ^ 2 := Real.sq_sqrt (by positivity)
+        rw [sphere_eq p c v s hcs.le, ← hρ, sphere_eq_gap hvc htan_sq, hpF.2,
+          sub_self, zero_mul, eq_comm, sq_eq_zero_iff, add_eq_zero_iff_eq_neg,
+          eq_div_iff hv.ne', neg_mul, mul_comm s]
+      constructor
+      · rintro ⟨hpS, hpF⟩
+        have hp0 := (contact_iff hpF).mp hpS
+        rw [hfront] at hpF
+        exact ⟨hp0, hpF.2.trans (cone_circle_eq hp0 htan_eq)⟩
       · intro hp
-        rw [mem_iUnion] at hp
-        obtain ⟨s, hs_mem⟩ := hp
-        rw [mem_iUnion] at hs_mem
-        obtain ⟨hspos, hpmem⟩ := hs_mem
-        obtain ⟨hp0eq, hpρR⟩ := hpmem
-        have heqR : R s = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v := rfl
-        have hρeq : Real.sqrt (p 1 ^ 2 + p 2 ^ 2)
-            = c * s * Real.sqrt (v ^ 2 - c ^ 2) / v :=
-          hpρR.trans heqR
-        have hp0le : p 0 ≤ 0 := by
-          rw [hp0eq]
-          apply div_nonpos_of_nonpos_of_nonneg _ hv.le
-          apply mul_nonpos_of_nonpos_of_nonneg _ hspos.le
-          linarith [hvc]
-        have hρfront : Real.sqrt (p 1 ^ 2 + p 2 ^ 2) = -p 0 * Real.tan α := by
-          rw [hρeq, hp0eq]
-          have hcc := cone_circle_eq c v s (Real.tan α) hc hv hcv hspos htan_eq
-          exact hcc.symm
-        have hpF : p ∈ frontier K := by
-          rw [hfront]
-          exact ⟨hp0le, hρfront⟩
-        have hpne : p ≠ 0 := by
-          have hp0ne : p 0 ≠ 0 := by
-            rw [hp0eq]
-            apply div_ne_zero _ (ne_of_gt hv)
-            apply mul_ne_zero _ (ne_of_gt hspos)
-            linarith [hvc]
-          intro hcon
-          apply hp0ne
-          rw [hcon]
-          rfl
-        rw [mem_sdiff, mem_singleton_iff]
-        exact ⟨hpF, hpne⟩
+        have hpF := (circle_subset s hs hp).1
+        exact ⟨(contact_iff hpF).mpr hp.1, hpF⟩
+    · refine Subset.antisymm ?_ (iUnion₂_subset circle_subset)
+      rintro p ⟨hpF, hpne⟩
+      rw [hfront] at hpF
+      obtain ⟨hp0, hpρ⟩ := hpF
+      have hx : p 0 < 0 := by
+        refine lt_of_le_of_ne hp0 fun heq => hpne (eq_zero_of_rho p heq ?_)
+        simpa [heq] using hpρ
+      let s := -p 0 * v / (v ^ 2 - c ^ 2)
+      have hs : 0 < s := div_pos (mul_pos (neg_pos.mpr hx) hv) hvc
+      have hp0eq : p 0 = -(v ^ 2 - c ^ 2) * s / v := by
+        dsimp only [s]
+        field_simp
+      exact mem_iUnion₂.mpr ⟨s, hs, hp0eq, hpρ.trans (cone_circle_eq hp0eq htan_eq)⟩
   · intro hvc s' s hs' hss
-    refine ⟨?_, ?_, ?_⟩
-    · intro p hp
-      exact nested_closed c v s' s hv hvc hss p hp
-    · intro hlt p hp
-      exact nested_open c v s' s hv hlt hss p hp
-    · intro heq
-      exact sonic_inter c v s' s hc hs' hss heq
+    have hdist : dist (centre s') (centre s) = v * (s - s') := dist_centres v s' s hv hss.le
+    refine ⟨?_, ?_, sonic_inter c v s' s hc hs' hss⟩
+    · refine Metric.sphere_subset_closedBall.trans (Metric.closedBall_subset_closedBall' ?_)
+      rw [hdist, ← le_sub_iff_add_le', ← mul_sub]
+      exact mul_le_mul_of_nonneg_right hvc (sub_nonneg.mpr hss.le)
+    · intro hlt
+      refine Metric.sphere_subset_closedBall.trans (Metric.closedBall_subset_ball' ?_)
+      rw [hdist, ← lt_sub_iff_add_lt', ← mul_sub]
+      exact mul_lt_mul_of_pos_right hlt (sub_pos.mpr hss)
 
 end MathlibExt.Physics
