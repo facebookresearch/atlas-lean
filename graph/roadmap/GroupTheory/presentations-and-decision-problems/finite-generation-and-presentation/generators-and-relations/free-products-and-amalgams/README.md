@@ -11,6 +11,7 @@ For the universal properties, see [Free product of monoids and groups](../../../
 - [Finite subgroups of an amalgamated product](finite-subgroups-of-an-amalgamated-product.md)
 - [The free product of two nontrivial groups has trivial center](center-of-a-binary-free-product.md)
 - [Finite-order elements in a free product of two nontrivial groups](finite-order-elements-of-a-binary-free-product.md)
+- [Elements of finite order in an amalgamated product](finite-order-elements-of-an-amalgamated-product.md)
 
 ## Examples
 
