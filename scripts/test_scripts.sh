@@ -1046,7 +1046,7 @@ grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {'
 grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
 
-unset ATLAS_DECLARATION_COLLISIONS
+unset ATLAS_DECLARATION_COLLISIONS SUMMARY
 
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
 # longer than the collision check. By default every check runs and every failure is
@@ -1056,14 +1056,14 @@ ORDER="$TMP_ROOT/build-order"
 rm -rf "$ORDER" && mkdir -p "$ORDER/scripts/checks"
 cp "$REPO_ROOT/scripts/check.sh" "$ORDER/scripts/"
 for check in check_diagnostics check_declaration_collisions check_axioms; do
-  printf '#!/usr/bin/env bash\necho %s >>"$CHECK_LOG"\nexit "${FAIL_%s:-0}"\n' "$check" "$check" \
+  printf '#!/usr/bin/env bash\necho %s | tee -a "$CHECK_LOG" >&2\nexit "${FAIL_%s:-0}"\n' "$check" "$check" \
     >"$ORDER/scripts/checks/$check.sh"
   chmod +x "$ORDER/scripts/checks/$check.sh"
 done
 run_build_checks() {
   : >"$TMP_ROOT/check-calls"
   env -u ATLAS_CHECK_FAIL_FAST -u FAIL_check_diagnostics -u FAIL_check_declaration_collisions \
-    -u FAIL_check_axioms CHECK_LOG="$TMP_ROOT/check-calls" "$@" "$ORDER/scripts/check.sh" build \
+    -u FAIL_check_axioms CHECK_LOG="$TMP_ROOT/check-calls" "$@" "$ORDER/scripts/check.sh" ${SUMMARY:+--summary} build \
     >"$TMP_ROOT/output.log" 2>&1
 }
 expect_calls() {
@@ -1099,6 +1099,15 @@ for value in true ""; do
   [[ "$fail_fast_status" -eq 2 && ! -s "$TMP_ROOT/check-calls" ]] ||
     fail "build checks accepted ATLAS_CHECK_FAIL_FAST='$value'"
 done
+if SUMMARY=1 run_build_checks TMPDIR="$TMP_ROOT" FAIL_check_declaration_collisions=1; then
+  fail "build checks with --summary passed when the collision check failed"
+fi
+[[ "$(sed -E '1d; s/ [0-9]+s / Ns /' "$TMP_ROOT/output.log")" == "passed Ns compiler diagnostics
+failed Ns declaration collisions
+passed Ns compiled environment policy" ]] ||
+  { cat "$TMP_ROOT/output.log" >&2; fail "check.sh --summary printed the wrong lines"; }
+grep -qx check_declaration_collisions "$(sed -n '1s/^Full output: //p' "$TMP_ROOT/output.log")" ||
+  fail "check.sh --summary left a check's output out of its log"
 # CI stops a merge group's build checks at the first failure: the step that runs them sets
 # ATLAS_CHECK_FAIL_FAST in its own env, to exactly this expression. The step is read by its
 # layout, from its `- name:` line to the next line at or left of its dash, so its other keys

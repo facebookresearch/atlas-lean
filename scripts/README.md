@@ -19,6 +19,7 @@ module at once.
 
 By default, every check runs and every failure is reported. To change a run:
 
+- `--summary`, given first, prints one line per check and saves the full output to a log.
 - `ATLAS_CHECK_FAIL_FAST=1` stops at the first failing check, as CI does for merge
   groups.
 - `ATLAS_AUDIT_WORKERS=N` audits N batches of modules at once. By default, as many
