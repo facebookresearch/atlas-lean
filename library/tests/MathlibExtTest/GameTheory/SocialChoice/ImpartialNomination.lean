@@ -18,6 +18,9 @@ import Mathlib.Data.Fin.VecNotation
   monotone, and it excludes agent `0`.
 * With two agents, no nomination rule is positively unanimous: at the only profile, both agents
   have score `1 = n - 1`.
+* Impartial rules with anonymous ballots are constant: with three agents, such a rule has the same
+  winner at any two profiles, and the rule "the nominee of agent `0` wins", impartial but not
+  constant, does not have anonymous ballots.
 * The randomized rule of a nomination rule puts probability `1` on the winner, and it is impartial
   when the nomination rule is.
 * The symmetrization of a randomized nomination rule is symmetric.
@@ -35,7 +38,7 @@ example : NominationRule.HasAnonymousBallots constZero := fun _ _ _ => rfl
 
 private def nomineeOfZero : NominationRule (Fin 3) := fun x => x.1 0
 
-example : NominationRule.IsImpartial nomineeOfZero := by
+private theorem isImpartial_nomineeOfZero : NominationRule.IsImpartial nomineeOfZero := by
   intro x i y h
   rcases eq_or_ne i 0 with rfl | hi
   · simp only [nomineeOfZero, NominationProfile.update_apply_self]
@@ -83,5 +86,23 @@ example (φ : RandomizedRule (Fin 3)) :
   congr 1
   exact Fintype.sum_equiv (Equiv.mulRight τ) _ _ fun σ => by
     simp [NominationProfile.rename_mul]
+
+-- With three agents, an impartial rule with anonymous ballots has the same winner at any two
+-- profiles.
+example (φ : NominationRule (Fin 3)) (hI : φ.IsImpartial) (hA : φ.HasAnonymousBallots)
+    (x y : NominationProfile (Fin 3)) : φ x = φ y := by
+  obtain ⟨i, hi⟩ :=
+    (NominationRule.isImpartial_and_hasAnonymousBallots_iff (by simp) φ).mp ⟨hI, hA⟩
+  rw [hi x, hi y]
+
+-- The rule "the nominee of agent `0` wins" is impartial and takes the values `1` and `2`, so it
+-- does not have anonymous ballots.
+example : ¬NominationRule.HasAnonymousBallots nomineeOfZero := fun hA => by
+  obtain ⟨i, hi⟩ := (NominationRule.isImpartial_and_hasAnonymousBallots_iff (by simp)
+    nomineeOfZero).mp ⟨isImpartial_nomineeOfZero, hA⟩
+  have h1 := hi ⟨![1, 0, 0], by decide⟩
+  have h2 := hi ⟨![2, 0, 0], by decide⟩
+  simp only [nomineeOfZero, Matrix.cons_val_zero] at h1 h2
+  exact absurd (h1.trans h2.symm) (by decide)
 
 end MathlibExtTest.GameTheory.SocialChoice.ImpartialNomination
