@@ -1,5 +1,6 @@
 # One-dimensional diffusions
 
+- [Occupation identity for shifted paths up to a stopping time](occupation-identity-for-shifted-paths.md)
 - [Moment recursion for additive path functionals](kac-maruyama-kimura-moment-recursion.md)
 - [Transition density of a diffusion conditioned on fixation](transition-density-conditioned-on-fixation.md)
 - [Generator of a diffusion conditioned on fixation](generator-conditioned-on-fixation.md)
