@@ -21,4 +21,5 @@
 - [Finite intersections of a rational section with zero, one and infinity](three-horizontal-sections.md)
 - [Finite contribution on the resolved Belyi model](finite-contribution-on-the-belyi-model.md)
 - [Archimedean estimate in the Belyi height argument](archimedean-estimate-in-the-belyi-height-argument.md)
+- [Normalized Arakelov pairing from a rational section](section-pairing-by-a-rational-section.md)
 - [Height bound for points of a Belyi curve above small rational numbers](belyi-fibre-height-bound.md)

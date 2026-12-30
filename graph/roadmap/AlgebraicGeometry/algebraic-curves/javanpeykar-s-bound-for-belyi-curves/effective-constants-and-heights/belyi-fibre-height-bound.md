@@ -17,13 +17,14 @@ $$
 
 - [Models of covers of the projective line with small vertical branch locus](../belyi-covers-and-their-models/wild-models-of-covers.md)
 - [Point height on a regular model of the same curve](point-height-on-a-regular-model.md)
+- [Normalized Arakelov pairing from a rational section](section-pairing-by-a-rational-section.md), applied to $d\pi_K$ on the resolved model. The affine coordinate pulled back along $\pi_K$ is a local coordinate after subtracting $a$, since $a$ is finite and outside the branch locus.
 - [Finite contribution on the resolved Belyi model](finite-contribution-on-the-belyi-model.md)
 - [Archimedean estimate in the Belyi height argument](archimedean-estimate-in-the-belyi-height-argument.md)
 - [`g ≤ deg π` for a map ramified above three points](../belyi-covers-and-their-models/genus-le-degree-of-riemann-hurwitz.md)
 
 ## Expansion
 
-The decomposition of the normalized section pairing into its finite and archimedean contributions, the full-range estimate missing for the archimedean term, and the Riemann–Hurwitz hypotheses for the three marked fibres.
+The archimedean estimate still needs a proof over the full range $0<a\le 2/3$. Check the hypotheses of Riemann–Hurwitz for the three marked fibres and compare the resulting bounds with Theorem 4.5.1 of the cited source.
 
 ## Sources
 
