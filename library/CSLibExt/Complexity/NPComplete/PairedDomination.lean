@@ -12,10 +12,9 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PairedDominationDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import Mathlib.Data.Finset.Preimage
@@ -129,34 +128,6 @@ private theorem vertex_count_le {i : PairedDominationInstance}
 open MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
 
-private theorem rawAll {α β : Type} [MetaMathlibExt.BitstringEncoding α]
-    [MetaMathlibExt.BitstringEncoding β] {l : α → List β} {f : α → β → Bool}
-    (hl : PolyRaw l) (hf : PolyRaw fun p : α × β => f p.1 p.2) :
-    PolyRaw fun a => (l a).all (f a) := by
-  have hfold := PolyRaw.foldl (PolyRaw.boolOp Bool.and PolyRaw.fst PolyRaw.snd)
-    (Polynomial.C 1) (fun b l => by simp [PolyRaw.encode_bool])
-  have he (bs : List Bool) (b : Bool) : bs.foldl Bool.and b = (b && bs.all id) := by
-    induction bs generalizing b with
-    | nil => simp
-    | cons x xs ih => simp [ih, Bool.and_assoc]
-  apply ((PolyRaw.const true).pair (hl.listMap hf) |>.comp hfold).congr
-  intro a
-  simp [he]
-
-private theorem rawAny {α β : Type} [MetaMathlibExt.BitstringEncoding α]
-    [MetaMathlibExt.BitstringEncoding β] {l : α → List β} {f : α → β → Bool}
-    (hl : PolyRaw l) (hf : PolyRaw fun p : α × β => f p.1 p.2) :
-    PolyRaw fun a => (l a).any (f a) := by
-  have hfold := PolyRaw.foldl (PolyRaw.boolOp Bool.or PolyRaw.fst PolyRaw.snd)
-    (Polynomial.C 1) (fun b l => by simp [PolyRaw.encode_bool])
-  have he (bs : List Bool) (b : Bool) : bs.foldl Bool.or b = (b || bs.any id) := by
-    induction bs generalizing b with
-    | nil => simp
-    | cons x xs ih => simp [ih, Bool.or_assoc]
-  apply ((PolyRaw.const false).pair (hl.listMap hf) |>.comp hfold).congr
-  intro a
-  simp [he]
-
 private abbrev Pairs := List (ℕ × ℕ)
 
 private def occurs (es : Pairs) (p : ℕ × ℕ) : Bool :=
@@ -165,12 +136,8 @@ private def occurs (es : Pairs) (p : ℕ × ℕ) : Bool :=
 private theorem rawOccurs {α : Type} [MetaMathlibExt.BitstringEncoding α]
     {es : α → Pairs} {p : α → ℕ × ℕ} (he : PolyRaw es) (hp : PolyRaw p) :
     PolyRaw fun a => occurs (es a) (p a) := by
-  apply rawAny he
-  exact PolyRaw.boolOp Bool.and
-    (((PolyRaw.fst.comp hp).comp PolyRaw.fst).pair (PolyRaw.snd.comp PolyRaw.fst)
-      |>.comp PolyRaw.natEq)
-    (((PolyRaw.fst.comp hp).comp PolyRaw.snd).pair (PolyRaw.snd.comp PolyRaw.snd)
-      |>.comp PolyRaw.natEq)
+  unfold occurs
+  fun_prop
 
 private theorem occurs_iff (es : Pairs) (p : ℕ × ℕ) : occurs es p = true ↔ p ∈ es := by
   simp only [occurs, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
@@ -206,7 +173,7 @@ private theorem rawRecord {α : Type} [MetaMathlibExt.BitstringEncoding α]
       (PolyRaw.boolOp Bool.and (ha.pair hn |>.comp PolyRaw.natLt)
         (hb.pair hn |>.comp PolyRaw.natLt)) (rawArc he ha hb))
       (rawOccurs hs (hb.pair ha)))
-  apply rawAll hs
+  apply PolyRaw.all_comp hs
   exact PolyRaw.boolOp Bool.or
     (PolyRaw.boolOp (fun b _ => !b)
       ((PolyRaw.fst.comp ha).pair (PolyRaw.snd.comp PolyRaw.fst) |>.comp PolyRaw.natEq)
@@ -221,11 +188,11 @@ private theorem rawDomination {α : Type} [MetaMathlibExt.BitstringEncoding α]
     {n : α → ℕ} {es ps : α → Pairs}
     (hn : PolyRaw n) (he : PolyRaw es) (hs : PolyRaw ps) :
     PolyRaw fun a => dominationCheck (n a) (es a) (ps a) := by
-  apply rawAll ((he.append he).comp PolyRaw.rangeLength)
+  apply PolyRaw.all_comp ((he.append he).comp PolyRaw.rangeLength)
   apply PolyRaw.boolOp Bool.or
     (PolyRaw.boolOp (fun b _ => !b)
       (PolyRaw.snd.pair (PolyRaw.fst.comp hn) |>.comp PolyRaw.natLt) (PolyRaw.const false))
-  apply rawAny (PolyRaw.fst.comp hs)
+  apply PolyRaw.any_comp (PolyRaw.fst.comp hs)
   exact rawArc (PolyRaw.fst.comp (PolyRaw.fst.comp he))
     (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp PolyRaw.snd)
 
@@ -274,7 +241,7 @@ private theorem rawCheck : PolyRaw check := by
   have hpos := (PolyRaw.const 0 |>.pair hk).comp PolyRaw.natLt
   have hsize := hnot (((he.append he).comp PolyRaw.length).pair hn |>.comp PolyRaw.natLt)
   have hbudget := hnot (hk.pair (hs.comp PolyRaw.length) |>.comp PolyRaw.natLt)
-  have hrecords := rawAll (f := fun q p => recordCheck q.1.1 q.1.2.1 q.2.2 p)
+  have hrecords := PolyRaw.all_comp (p := fun q p => recordCheck q.1.1 q.1.2.1 q.2.2 p)
     hs (rawRecord (PolyRaw.fst.comp hn) (PolyRaw.fst.comp he)
       (PolyRaw.fst.comp hs) PolyRaw.snd)
   exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
