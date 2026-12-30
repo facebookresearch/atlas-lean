@@ -50,9 +50,8 @@ example : AttainsRelaxedSingletonBound ({fun _ _ => 0} : Finset (Fin 2 → Fin 1
 example (L : Set.Icc 1 1) : (L : ℕ) = 1 :=
   le_antisymm L.2.2 L.2.1
 
-/-- At rate zero the relaxed radius for folding parameter one and list size one is one half, so
-words of length two are decoded from one error, and two words at distance one fall in a single
-ball. -/
+/-- At rate zero the relaxed radius for folding parameter one and list size one is one half, so the
+test uses radius one for length two, and two words at distance one fall in a single ball. -/
 example : ¬AttainsRelaxedSingletonBound
     ({fun _ _ => 0, fun i _ => if i = 0 then 0 else 1} : Finset (Fin 2 → Fin 1 → ZMod 2)) 0
     ⟨1, le_rfl, le_rfl⟩ := by

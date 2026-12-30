@@ -30,9 +30,10 @@ Fortin operators.
 
 The bilinear form is `b : V →L[ℝ] Q →L[ℝ] ℝ`, with operator norm `‖b‖`. Each inf-sup condition is
 stated as $\beta \|q\| \le \|b(\cdot, q)\|$ for every $q$, where $\|b(\cdot, q)\|$ is the norm of
-the functional $v \mapsto b(v, q)$ on $V$, respectively on $V_h$. For $q \ne 0$ that norm is the
-supremum of $b(v, q) / \|v\|$ over $v \ne 0$, since $v$ and $-v$ give opposite values, so this is
-the page's condition, and it needs no convention for an empty supremum or infimum. A Fortin
+the functional $v \mapsto b(v, q)$ on $V$, respectively on $V_h$. On a nontrivial space that norm is
+the supremum of $b(v, q) / \|v\|$ over $v \ne 0$, since $v$ and $-v$ give opposite values. The
+displayed inf-sup expressions apply for nontrivial spaces; in all cases the condition means
+$\beta \|q\| \le \|b(\cdot, q)\|$ for every $q$, and analogously for the restriction. A Fortin
 operator is a bounded linear map `V →L[ℝ] V_h` into the subspace.
 
 ## References
@@ -64,6 +65,9 @@ $$\inf_{q_h \in Q_h \setminus \{0\}} \sup_{v_h \in V_h \setminus \{0\}}
 and the existence of a bounded linear Fortin operator $\Pi_h : V \to V_h$ satisfying
 $b(\Pi_h v, q_h) = b(v, q_h)$ for all $v \in V, q_h \in Q_h$ with
 $\|\Pi_h\|_{\mathcal{L}(V, V_h)} \le C_F$.
+
+The displayed inf-sup expressions apply for nontrivial spaces; in all cases the condition means
+$\beta \|q\| \le \|b(\cdot, q)\|$ for every $q$, and analogously for the restriction.
 
 M. Fortin, *An analysis of the convergence of mixed finite element methods*
 (No. 4, Lemma 4.1 and Proposition 4.1, pp. 346–349) (not read; unverified) states the sufficiency

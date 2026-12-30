@@ -123,9 +123,9 @@ example : 9 / 10 ≤ ruleRight (indepLaw fun _ : Fin 2 => (3 / 4 : ℝ)) (9 / 10
 
 /-! ### An expensive judge that is worse on the disagreements -/
 
--- If the expensive judge is right with probability `9/10` overall but only `8/10` on the questions
--- where three cheap judges at `7/10` disagree, the rule is right with probability `847/1000`, less
--- than `9/10`.
+-- For three independent cheap judges at `7/10` and an expensive judge right with probability `8/10`
+-- on their disagreements, the rule is right with probability `847/1000`, below a separate benchmark
+-- of `9/10`.
 example : ruleRight (indepLaw ![7 / 10, 7 / 10, 7 / 10]) (8 / 10) = 847 / 1000 := by
   obtain ⟨h1, -, -, h4⟩ := ruleRight_eq (by norm_num) (indepLaw ![7 / 10, 7 / 10, 7 / 10])
     (8 / 10)
@@ -137,8 +137,8 @@ example : ruleRight (indepLaw ![7 / 10, 7 / 10, 7 / 10]) (8 / 10) = 847 / 1000 :
 
 /-! ### An expensive judge no better than chance -/
 
--- An expensive judge right with probability `1/2` is matched by any number `k ≥ 1` of cheap judges
--- right with probability `3/4`.
+-- An expensive judge right with probability `1/2` is met or exceeded by any number `k ≥ 1` of cheap
+-- judges right with probability `3/4`.
 example {k : ℕ} (hk : 1 ≤ k) :
     1 / 2 ≤ ruleRight (indepLaw fun _ : Fin k => (3 / 4 : ℝ)) (1 / 2) := by
   refine ((equal_judges_needed hk).1 (by norm_num) (by norm_num) (by norm_num)

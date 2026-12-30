@@ -123,16 +123,16 @@ theorem relaxedSingletonRadius_def (s : ℕ) (L : Set.Icc 1 s) (R : ℝ) :
   rfl
 
 /-- **Relaxed generalized Singleton bound.** Let $F$ be an alphabet, such as a finite field
-$\mathbb{F}_q$, and let $C$ be a code of length $n$ over the alphabet $F^s$, built from polynomials
-of degree less than $k$, so that its rate $R$ satisfies $k = Rsn$. For a list size $L$ with
+$\mathbb{F}_q$, and let $C$ be a code of length $n$ over the alphabet $F^s$, with nominal parameter
+$R = k/(sn)$ for $sn > 0$. For a list size $L$ with
 $1 \le L \le s$, the code attains the relaxed generalized Singleton bound for $L$ if $C$ is
 $(\rho, L)$-list decodable for $\rho = \frac{L}{L+1}\left(1 - \frac{sR}{s - L + 1}\right)$: every
 Hamming ball of radius $\rho n$ contains at most $L$ codewords.
 
 This reading is introduced here: the degree bound $k$ is a parameter, and the definition does
-not check that $C$ is built from polynomials of degree less than $k$; the rate is $R = k/(sn)$,
-with $R = 0$ when $sn = 0$; and the radius $\rho n$ is the whole number $\lfloor \rho n \rfloor$,
-which is $0$ when $\rho n < 0$.
+not check that $C$ is built from polynomials of degree less than $k$; the nominal parameter is
+$R = k/(sn)$, with $R = 0$ when $sn = 0$; and the radius $\rho n$ is the natural floor
+$\max(0, \lfloor \rho n \rfloor)$.
 
 Source: as defined on the repository page [List recovery and relaxed generalized Singleton
 bounds](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/folded-reed-solomon-and-multiplicity-codes/list-recovery-of-folded-codes.md),
@@ -146,9 +146,9 @@ def AttainsRelaxedSingletonBound {F : Type*} [DecidableEq F] {s : ℕ}
 /-- **Relaxed generalized Singleton bound, unfolded.** Let $F$ be an alphabet, $C$ a code of
 length $n$ over the alphabet $F^s$, $k$ a degree bound and $L$ a list size with
 $1 \le L \le s$, and let $\rho$ be the relaxed generalized Singleton radius for $s$, $L$ and the
-rate $R = k/(sn)$, with $R = 0$ when $sn = 0$. Then $C$ attains the relaxed generalized Singleton
-bound for $L$ exactly when every Hamming ball of radius $\lfloor \rho n \rfloor$ (which is $0$
-when $\rho n < 0$) contains at most $L$ codewords of $C$.
+nominal parameter $R = k/(sn)$, with $R = 0$ when $sn = 0$. Then $C$ attains the relaxed
+generalized Singleton bound for $L$ exactly when every Hamming ball of radius the natural floor
+$\max(0, \lfloor \rho n \rfloor)$ contains at most $L$ codewords of $C$.
 
 Source: derived here. -/
 theorem attainsRelaxedSingletonBound_iff {F : Type*} [DecidableEq F] {s : ℕ}

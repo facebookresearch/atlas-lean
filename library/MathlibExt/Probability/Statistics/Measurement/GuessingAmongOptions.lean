@@ -289,10 +289,11 @@ theorem corrected_estimate {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure 
 times $p(1 - p)/n$ when $p \ne 0$, it is $p(1 - p)/m$ with $m = np/(p + 1/(k - 1))$ when $p > 0$,
 and $m < n$ when $p \ge 0$; for every natural number $k$ and all real $p_1$ and $p_2$, the
 difference of the two expressions $p_i + (1 - p_i)/k$ is $(1 - 1/k)(p_1 - p_2)$, and
-$0 < 1 - 1/k < 1$ when $k \ge 2$.** Let $k \in \mathbb N$ and $n, p \in \mathbb R$. When $n \ge 1$
-is an integer, $k \ge 2$ and $0 \le p \le 1$, $V$ is the variance of the corrected estimate from $n$
-questions with $k$ options, and $p(1 - p)/n$ is the variance of the share of right answers to $n$
-independent open questions, each right with probability $p$. Then:
+$0 < 1 - 1/k < 1$ when $k \ge 2$.** Let $k \in \mathbb N$ and $n, p \in \mathbb R$. Let $k \ge 2$,
+$0 \le p \le 1$ and $n \ge 1$ an integer. For $n$ independent right-answer indicators, each with
+probability $p + (1 - p)/k$, $V$ is the variance of the corrected estimate, and $p(1 - p)/n$ is the
+variance of the share of right answers to $n$ independent open questions, each right with
+probability $p$. Then:
 
 1. if $k \ge 2$, $n > 0$ and $p \ne 0$, then
    $(1 - p)(p + 1/(k - 1))/n = (1 + 1/((k - 1)p)) \cdot p(1 - p)/n$;
@@ -304,11 +305,11 @@ independent open questions, each right with probability $p$. Then:
 5. if $k \ge 2$, then $0 < 1 - 1/k < 1$.
 
 For $0 < p < 1$ and an integer $n \ge 1$, the number $m$ of item 2 is an effective number of open
-questions: the $n$ questions with $k$ options are worth $m$ open questions in the sense of the
-variance. When $m$ is not an integer, it is not the size of an actual set of independent questions,
-and equal variances do not mean equal laws. When $k \ge 1$ and $p_1, p_2 \in [0, 1]$, the two
-expressions of item 4 are probabilities of a right answer; for $k \ge 2$ they are in the same order
-as $p_1$ and $p_2$, with a smaller gap when $p_1 \ne p_2$.
+questions: with the independent indicators above, the $n$ questions with $k$ options are worth $m$
+open questions in the sense of the variance. When $m$ is not an integer, it is not the size of an
+actual set of independent questions, and equal variances do not mean equal laws. When $k \ge 1$ and
+$p_1, p_2 \in [0, 1]$, the two expressions of item 4 are probabilities of a right answer; for
+$k \ge 2$ they are in the same order as $p_1$ and $p_2$, with a smaller gap when $p_1 \ne p_2$.
 
 Source: derived here. -/
 theorem guessing_cost (k : ℕ) (n p : ℝ) :

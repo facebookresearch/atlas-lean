@@ -89,7 +89,13 @@ its coordinates are `w i / M`.
 There exists a two-patch landscape with positive competition strengths, positive definite
 noise covariance and a strategy with positive stochastic growth in which a patch of
 negative intrinsic growth has zero ideal free weight at this abundance and positive
-weight in an evolutionarily stable strategy under noise. -/
+weight in an evolutionarily stable strategy under noise.
+
+Source: ATLAS, *Evolutionarily stable patch-selection strategies under environmental noise*,
+deterministic comparison. The sink example is
+`NoisyPatchSelection.exists_isESS_pos_weight_on_sink_patch`. Derived here: the weight
+characterization at total carrying capacity and its application to that
+example. -/
 public theorem idealFree_weights_and_noise_comparison :
     (∀ {ι : Type} [Fintype ι] (L : NoisyPatchModel ι), (∀ i, 0 < L.κ i) →
       (∃ i, 0 < L.μ i) →

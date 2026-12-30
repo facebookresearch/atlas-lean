@@ -26,10 +26,12 @@ loop rewards have mean `ρ` and the exit reward has mean `τ`, so that the value
 `V = ρ p / (1 - p) + τ`. Counting visits from `0`, the return after visit `i` is the sum of the
 loop rewards of the returns `i + 1, …, k - 1` and of the exit reward.
 
-From `n` episodes, the first-visit estimate averages the returns after the first visits, and the
-every-visit estimate averages the returns after all visits. The first is unbiased; the second has
-expectation `V - ρ p / ((n + 1)(1 - p))`. Both converge almost surely to `V` when the episodes are
-independent and identically distributed.
+Assume `n ≥ 1` independent and identically distributed episodes, each potential loop reward and
+exit reward independent of its visit count, with the weighted absolute summability of the
+convergence theorem. From `n` episodes, the first-visit estimate averages the returns after the
+first visits, and the every-visit estimate averages the returns after all visits. The first is
+unbiased; the second has expectation `V - ρ p / ((n + 1)(1 - p))`. Both converge almost surely to
+`V` when the episodes are independent and identically distributed.
 
 ## Main statements
 
@@ -537,13 +539,13 @@ private lemma sumReturns_spec (hp0 : 0 ≤ p) (hp1 : p < 1) {k : Ω → ℕ} (hk
 probability space, let $n \ge 1$ episodes be observed from one state $s$ of an undiscounted
 episodic process, and let $0 \le p < 1$. Episode $j$ visits $s$ a random number $k_j$ of times,
 with $P(k_j = i + 1) = p^i (1 - p)$ for every integer $i \ge 0$, and $k_1, \dots, k_n$ are
-independent. For $m \ge 0$, the return to $s$ after visit $m + 1$ of episode $j$, when it happens,
-earns the loop reward $R_{j,m}$, and leaving $s$ after the last visit earns the exit reward $T_j$.
-Each $R_{j,m}$ is integrable with mean $\rho$, each $T_j$ is integrable with mean $\tau$, each of
-them is independent of the vector $(k_1, \dots, k_n)$, and $\sum_m p^m \mathbb E|R_{j,m}|$ is
-finite for every $j$, where $\mathbb E$ denotes expectation (for instance when the
-$\mathbb E|R_{j,m}|$ are bounded). Counting visits from $0$, the return after visit $i$ of
-episode $j$ is
+independent. For $m \ge 0$, the transition from visit $m$ to visit $m + 1$ of episode $j$, when it
+happens, earns the loop reward $R_{j,m}$, and leaving $s$ after the last visit earns the exit reward
+$T_j$. Each $R_{j,m}$ is integrable with mean $\rho$, each $T_j$ is integrable with mean $\tau$,
+each of them is independent of the vector $(k_1, \dots, k_n)$, and $\sum_m p^m \mathbb E|R_{j,m}|$
+is finite for every $j$, where $\mathbb E$ denotes expectation (for instance when the
+$\mathbb E|R_{j,m}|$ are bounded). Counting visits from $0$, the return after visit $i$ of episode
+$j$ is
 $$G_{j,i} = \sum_{m=i}^{k_j - 2} R_{j,m} + T_j .$$
 Let $V = \rho p / (1 - p) + \tau$, let $F_n = \frac1n \sum_j G_{j,0}$ be the first-visit estimate,
 and let $E_n = \sum_j \sum_{i=0}^{k_j - 1} G_{j,i} \big/ \sum_j k_j$ be the every-visit estimate.
@@ -685,16 +687,15 @@ theorem integral_firstVisit_everyVisit {n : ℕ} (hn : 0 < n) (hp0 : 0 ≤ p) (h
 /-- **Both Monte Carlo estimates converge almost surely.** On a probability space, let $0 \le
 p < 1$ and consider a sequence of episodes $j = 0, 1, 2, \dots$ observed from one state $s$ of an
 undiscounted episodic process. Episode $j$ visits $s$ a random number $k_j$ of times; for
-$m \ge 0$, the return to $s$ after visit $m + 1$, when it happens, earns the loop reward
+$m \ge 0$, the transition from visit $m$ to visit $m + 1$, when it happens, earns the loop reward
 $R_{j,m}$, and leaving $s$ after the last visit earns the exit reward $T_j$. Suppose that the
 episodes, as random elements $(k_j, (R_{j,m})_{m \ge 0}, T_j)$, are pairwise independent and
-identically distributed; that $P(k_0 = i + 1) = p^i (1 - p)$ for every integer $i \ge 0$; that
-each $R_{0,m}$ is integrable with mean $\rho$ and independent of $k_0$, with
+identically distributed; that $P(k_0 = i + 1) = p^i (1 - p)$ for every integer $i \ge 0$; that each
+$R_{0,m}$ is integrable with mean $\rho$ and independent of $k_0$, with
 $\sum_m (m + 1) p^m \mathbb E|R_{0,m}|$ finite, where $\mathbb E$ denotes expectation; and that
 $T_0$ is integrable with mean $\tau$ and independent of $k_0$. Let
-$G_{j,i} = \sum_{m=i}^{k_j - 2} R_{j,m} + T_j$ be the return after visit $i$ of episode $j$
-(visits counted from $0$) and $V = \rho p / (1 - p) + \tau$. Then, almost surely, as
-$N \to \infty$,
+$G_{j,i} = \sum_{m=i}^{k_j - 2} R_{j,m} + T_j$ be the return after visit $i$ of episode $j$ (visits
+counted from $0$) and $V = \rho p / (1 - p) + \tau$. Then, almost surely, as $N \to \infty$,
 $$\frac1N \sum_{j < N} G_{j,0} \to V \qquad\text{and}\qquad
 \frac{\sum_{j < N} \sum_{i < k_j} G_{j,i}}{\sum_{j < N} k_j} \to V .$$
 
