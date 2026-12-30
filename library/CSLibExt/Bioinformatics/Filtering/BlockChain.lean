@@ -224,45 +224,21 @@ private theorem alignmentScore_unit [BEq α] (A : Alignment α) :
       · simp [alignmentScore, columnScore, mismatches, isMismatch, gapColumns, h]
         omega
 
--- The lengths of the two rows of an alignment.
-private theorem length_fst_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
-    s.length = (A.countP fun c => c.1.isSome && c.2.isSome) + gapsSecond A := by
-  obtain ⟨hnn, rfl, -⟩ := h
-  induction A with
-  | nil => rfl
-  | cons c A ih =>
-    have := ih (fun c hc => hnn c (by simp [hc]))
-    rcases c with ⟨_ | a, _ | b⟩
-    · exact absurd rfl (hnn _ (by simp))
-    · simp [gapsSecond] at this ⊢
-      omega
-    · simp [gapsSecond] at this ⊢
-      omega
-    · simp [gapsSecond] at this ⊢
-      omega
-
-private theorem length_snd_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
-    t.length = (A.countP fun c => c.1.isSome && c.2.isSome) + gapsFirst A := by
-  obtain ⟨hnn, -, rfl⟩ := h
-  induction A with
-  | nil => rfl
-  | cons c A ih =>
-    have := ih (fun c hc => hnn c (by simp [hc]))
-    rcases c with ⟨_ | a, _ | b⟩
-    · exact absurd rfl (hnn _ (by simp))
-    · simp [gapsFirst] at this ⊢
-      omega
-    · simp [gapsFirst] at this ⊢
-      omega
-    · simp [gapsFirst] at this ⊢
-      omega
+-- Counting gaps, the two rows of an alignment have the same length.
+private theorem length_add_gaps_eq_of_isAlignment {A : Alignment α} {s t : List α}
+    (h : IsAlignment A s t) : s.length + gapsFirst A = t.length + gapsSecond A := by
+  rw [← h.2.1, ← h.2.2, List.length_filterMap_eq_countP, List.length_filterMap_eq_countP,
+    List.countP_eq_countP_filter_add A (fun c => c.1.isSome) (fun c => c.2.isSome),
+    List.countP_eq_countP_filter_add A (fun c => c.2.isSome) (fun c => c.1.isSome)]
+  simp only [List.countP_filter, Option.not_isSome, gapsFirst, gapsSecond, Bool.and_comm,
+    add_right_comm]
 
 -- An alignment of strings of equal length has as many gaps in each of them.
 private theorem gapsFirst_eq_gapsSecond {A : Alignment α} {s t : List α}
     (h : IsAlignment A s t) (hst : s.length = t.length) : gapsFirst A = gapsSecond A := by
-  have h1 := length_fst_of_isAlignment h
-  have h2 := length_snd_of_isAlignment h
-  omega
+  have hlen := length_add_gaps_eq_of_isAlignment h
+  rw [hst] at hlen
+  exact Nat.add_left_cancel hlen
 
 -- An alignment without mismatch or gap columns aligns a string with itself.
 private theorem eq_of_isAlignment_of_mismatches_add_gapColumns_eq_zero [BEq α] [LawfulBEq α]
@@ -291,54 +267,10 @@ private theorem eq_of_isAlignment_of_mismatches_add_gapColumns_eq_zero [BEq α] 
 private theorem exists_split_of_isAlignment {A : Alignment α} {x y t : List α}
     (h : IsAlignment A (x ++ y) t) :
     ∃ A₁ A₂ u v, A = A₁ ++ A₂ ∧ t = u ++ v ∧ IsAlignment A₁ x u ∧ IsAlignment A₂ y v := by
-  induction A generalizing x t with
-  | nil =>
-    obtain ⟨-, h1, h2⟩ := h
-    have hx : x = [] := by
-      have := congrArg List.length h1
-      simp at this
-      exact List.eq_nil_of_length_eq_zero (by omega)
-    have hy : y = [] := by
-      have := congrArg List.length h1
-      simp at this
-      exact List.eq_nil_of_length_eq_zero (by omega)
-    subst hx hy
-    exact ⟨[], [], [], [], rfl, by simpa using h2.symm, ⟨by simp, rfl, rfl⟩, ⟨by simp, rfl, rfl⟩⟩
-  | cons c A ih =>
-    obtain ⟨hnn, h1, h2⟩ := h
-    have hnnA : ∀ c ∈ A, c ≠ (none, none) := fun c hc => hnn c (by simp [hc])
-    cases x with
-    | nil =>
-      exact ⟨[], c :: A, [], t, rfl, rfl, ⟨by simp, rfl, rfl⟩, ⟨hnn, by simpa using h1, h2⟩⟩
-    | cons a x =>
-      rcases c with ⟨_ | a', c2⟩
-      · rcases c2 with _ | b'
-        · exact absurd rfl (hnn _ (by simp))
-        · simp only [List.filterMap_cons] at h1 h2
-          obtain ⟨A₁, A₂, u, v, rfl, huv, ⟨hnn₁, h₁, h₁'⟩, h₂⟩ :=
-            ih (x := a :: x) (t := A.filterMap Prod.snd) ⟨hnnA, h1, rfl⟩
-          refine ⟨(none, some b') :: A₁, A₂, b' :: u, v, rfl, ?_, ⟨?_, ?_, ?_⟩, h₂⟩
-          · rw [← h2, huv]
-            rfl
-          · intro c hc
-            rcases List.mem_cons.mp hc with rfl | hc
-            · simp
-            · exact hnn₁ c hc
-          · simpa using h₁
-          · simp [h₁']
-      · simp only [List.filterMap_cons, List.cons_append, List.cons.injEq] at h1
-        obtain ⟨rfl, h1⟩ := h1
-        obtain ⟨A₁, A₂, u, v, rfl, huv, ⟨hnn₁, h₁, h₁'⟩, h₂⟩ :=
-          ih (x := x) (t := A.filterMap Prod.snd) ⟨hnnA, h1, rfl⟩
-        refine ⟨(some a', c2) :: A₁, A₂, c2.toList ++ u, v, rfl, ?_, ⟨?_, ?_, ?_⟩, h₂⟩
-        · subst h2
-          rcases c2 with _ | b' <;> simp [huv]
-        · intro c hc
-          rcases List.mem_cons.mp hc with rfl | hc
-          · simp
-          · exact hnn₁ c hc
-        · simp [h₁]
-        · rcases c2 with _ | b' <;> simp [h₁']
+  obtain ⟨hnn, hxy, rfl⟩ := h
+  obtain ⟨A₁, A₂, rfl, hx, hy⟩ := List.filterMap_eq_append_iff.mp hxy
+  obtain ⟨h₁, h₂⟩ := List.forall_mem_append.mp hnn
+  exact ⟨A₁, A₂, _, _, rfl, List.filterMap_append, ⟨h₁, hx, rfl⟩, ⟨h₂, hy, rfl⟩⟩
 
 -- Cut an alignment of `s` with `t` into one alignment for each block of `s`, of that block with
 -- a piece of `t`, the pieces making up `t` in order.
@@ -442,9 +374,8 @@ theorem exists_pattern_of_isAlignment [BEq α] [LawfulBEq α] {b d : ℕ} (w : F
   · -- the offset of a block is the number of gaps in `s` minus that in `t` before it
     have hlen : ∀ j, ((pieces j).length : ℤ) - w j = gapsFirst (As j) - gapsSecond (As j) := by
       intro j
-      have h1 := length_fst_of_isAlignment (hAs j)
-      have h2 := length_snd_of_isAlignment (hAs j)
-      rw [length_blockOf w hs] at h1
+      have h := length_add_gaps_eq_of_isAlignment (hAs j)
+      rw [length_blockOf w hs] at h
       omega
     have hoff : (P (y m) : ℤ) - blockStart w (y m) =
         ∑ j with j.val < (y m).val, ((gapsFirst (As j) : ℤ) - gapsSecond (As j)) := by
@@ -452,25 +383,15 @@ theorem exists_pattern_of_isAlignment [BEq α] [LawfulBEq α] {b d : ℕ} (w : F
       push_cast
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => hlen j
-    have hF : ∑ j with j.val < (y m).val, (gapsFirst (As j) : ℤ) ≤
-        (gapsFirst (List.ofFn As).flatten : ℤ) := by
-      rw [gapsFirst, countP_flatten_ofFn]
-      push_cast
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-        fun _ _ _ => by positivity
-    have hS : ∑ j with j.val < (y m).val, (gapsSecond (As j) : ℤ) ≤
-        (gapsSecond (List.ofFn As).flatten : ℤ) := by
-      rw [gapsSecond, countP_flatten_ofFn]
-      push_cast
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-        fun _ _ _ => by positivity
-    have hF0 : 0 ≤ ∑ j with j.val < (y m).val, (gapsFirst (As j) : ℤ) :=
-      Finset.sum_nonneg fun _ _ => by positivity
-    have hS0 : 0 ≤ ∑ j with j.val < (y m).val, (gapsSecond (As j) : ℤ) :=
-      Finset.sum_nonneg fun _ _ => by positivity
+    have hcount (q : Option α × Option α → Bool) :
+        (∑ j with j.val < (y m).val, ((As j).countP q : ℤ)) ≤
+          ((List.ofFn As).flatten.countP q : ℤ) := by
+      rw [← Nat.cast_sum, countP_flatten_ofFn]
+      exact Nat.cast_le.mpr (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _))
     change _ ≤ (P (y m) : ℤ) - blockStart w (y m) ∧ (P (y m) : ℤ) - blockStart w (y m) ≤ _
-    rw [hoff, Finset.sum_sub_distrib]
-    constructor <;> linarith
+    rw [hoff, Finset.sum_sub_distrib, neg_le, neg_sub]
+    constructor <;>
+      exact (sub_le_self _ (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)).trans (hcount _)
   · -- the block sits in `t` at the end of the pieces before it
     have hpiece := hgood _ (hyG m)
     have h := take_drop_flatten (List.ofFn pieces) (y m) (by simp)
@@ -1035,83 +956,41 @@ private theorem canonicalScan_ret [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : 
     by_cases hm : m < k
     · simp only [hm, ↓reduceDIte, TimeM.ret_bind, TimeM.ret_pure, Bool.and_eq_true,
         checkBlock_ret]
-      by_cases hit : y ⟨m, hm⟩ = ⟨n, hn⟩
-      · -- block `n` is the block `y m` of the match: the pointer moves on
-        have hinv' : ∀ i : Fin k, (i : ℕ) < m + 1 ↔ (y i : ℕ) < n + 1 := by
-          intro i
-          constructor
-          · intro hi
-            have h1 : y i ≤ y ⟨m, hm⟩ := hy.monotone (show i ≤ ⟨m, hm⟩ from Nat.lt_succ_iff.mp hi)
-            rw [hit] at h1
-            exact Nat.lt_succ_of_le h1
-          · intro hi
-            have h1 : y i ≤ y ⟨m, hm⟩ := by
-              rw [hit]
-              exact Nat.lt_succ_iff.mp hi
-            exact Nat.lt_succ_of_le (hy.le_iff_le.mp h1)
-        rw [ite_eq_left hit, canonicalScan_ret w d s t hy p j (n + 1) (m + 1) (by omega) hinv']
-        have hcand : ∀ r : ℤ, (!decide (y ⟨m, hm⟩ = ⟨n, hn⟩) || decide (r < p ⟨m, hm⟩)) = true ↔
-            r < p ⟨m, hm⟩ := fun r => by simp [hit]
-        simp only [hcand]
-        constructor
-        · rintro ⟨hok, hrest⟩ z hz r hr hc
-          rcases Nat.lt_or_ge (n : ℕ) z with hz' | hz'
-          · exact hrest z hz' r hr hc
-          · have hzn : z = ⟨n, hn⟩ := Fin.ext (by simp only; omega)
-            subst hzn
-            rcases hc with ⟨hz1, -⟩ | ⟨i, hi, hr'⟩
-            · exact absurd hit (hz1 ⟨m, hm⟩)
-            · have him : i = ⟨m, hm⟩ := hy.injective (hi.trans hit.symm)
-              subst him
-              exact hok r hr hr'
-        · intro h
-          exact ⟨fun r hr hr' => h ⟨n, hn⟩ le_rfl r hr (Or.inr ⟨⟨m, hm⟩, hit, hr'⟩),
-            fun z hz r hr hc => h z (by omega) r hr hc⟩
-      · -- block `n` is skipped below the block `y m` of the match: the pointer stays
-        have hgt : n < (y ⟨m, hm⟩ : ℕ) := by
-          have h1 : ¬ (y ⟨m, hm⟩ : ℕ) < n := fun h => lt_irrefl m ((hinv ⟨m, hm⟩).mpr h)
-          have h2 : (y ⟨m, hm⟩ : ℕ) ≠ n := fun h => hit (Fin.ext h)
+      let a : Fin k := ⟨m, hm⟩
+      let z : Fin b := ⟨n, hn⟩
+      -- The next matched block is at least `z`, so only the pointer can match `z`.
+      have hle : z ≤ y a := le_of_not_gt fun h => lt_irrefl m ((hinv a).mpr h)
+      have hskip (miss : y a ≠ z) : ∀ i, y i ≠ z := by
+        intro i hi
+        have hai : a ≤ i := le_of_not_gt fun h => (show y i < z from (hinv i).mp h).ne hi
+        exact miss (le_antisymm ((hy.monotone hai).trans_eq hi) hle)
+      have hinv' : ∀ i : Fin k, (i : ℕ) < (if y a = z then m + 1 else m) ↔
+          (y i : ℕ) < n + 1 := by
+        intro i
+        by_cases hit : y a = z
+        · rw [ite_eq_left hit, Nat.lt_succ_iff, Nat.lt_succ_iff]
+          change i ≤ a ↔ y i ≤ z
+          rw [← hit, hy.le_iff_le]
+        · have hne : (y i : ℕ) ≠ n := fun h => hskip hit i (Fin.ext h)
+          rw [ite_eq_right hit, hinv i]
           omega
-        have hinv' : ∀ i : Fin k, (i : ℕ) < m ↔ (y i : ℕ) < n + 1 := by
-          intro i
-          rw [hinv i]
-          constructor
-          · intro h
-            exact Nat.lt_succ_of_lt h
-          · intro h
-            rcases Nat.lt_or_ge (y i : ℕ) n with h' | h'
-            · exact h'
-            · have him : ¬ (i : ℕ) < m := fun hi => by
-                have := (hinv i).mp hi
-                omega
-              have h3 : y ⟨m, hm⟩ ≤ y i := hy.monotone (show (⟨m, hm⟩ : Fin k) ≤ i from
-                Nat.le_of_not_lt him)
-              have h4 : (y ⟨m, hm⟩ : ℕ) ≤ y i := h3
-              omega
-        have hskip : (∀ i, y i ≠ ⟨n, hn⟩) ∧ ∃ i, (⟨n, hn⟩ : Fin b) < y i := by
-          refine ⟨fun i hi => ?_, ⟨m, hm⟩, hgt⟩
-          rcases Nat.lt_or_ge (i : ℕ) m with him | him
-          · have h1 := (hinv i).mp him
-            rw [hi] at h1
-            exact lt_irrefl _ h1
-          · have h1 : y ⟨m, hm⟩ ≤ y i := hy.monotone (show (⟨m, hm⟩ : Fin k) ≤ i from him)
-            rw [hi] at h1
-            exact absurd hgt (not_lt.mpr h1)
-        rw [ite_eq_right hit, canonicalScan_ret w d s t hy p j (n + 1) m (by omega) hinv']
-        have hcand : ∀ r : ℤ,
-            (!decide (y ⟨m, hm⟩ = ⟨n, hn⟩) || decide (r < p ⟨m, hm⟩)) = true := fun r => by
-          simp [hit]
-        simp only [hcand, true_implies]
-        constructor
-        · rintro ⟨hok, hrest⟩ z hz r hr hc
-          rcases Nat.lt_or_ge (n : ℕ) z with hz' | hz'
-          · exact hrest z hz' r hr hc
-          · have hzn : z = ⟨n, hn⟩ := Fin.ext (by simp only; omega)
-            subst hzn
-            exact hok r hr
-        · intro h
-          exact ⟨fun r hr => h ⟨n, hn⟩ le_rfl r hr (Or.inl hskip),
-            fun z hz r hr hc => h z (by omega) r hr hc⟩
+      have hcand (r : ℤ) : (!decide (y a = z) || decide (r < p a)) = true ↔
+          (((∀ i, y i ≠ z) ∧ ∃ i, z < y i) ∨ ∃ i, y i = z ∧ r < p i) := by
+        by_cases hit : y a = z
+        · rw [← hit]
+          simp [hy.injective.eq_iff]
+        · exact iff_of_true (by simp [hit]) (Or.inl ⟨hskip hit, a, hle.lt_of_ne (Ne.symm hit)⟩)
+      rw [canonicalScan_ret w d s t hy p j (n + 1) _ (by omega) hinv']
+      constructor
+      · rintro ⟨hok, hrest⟩ u hu r hr hc
+        rcases hu.eq_or_lt with h | h
+        · have huz : u = z := Fin.ext h.symm
+          subst u
+          exact hok r hr ((hcand r).mpr hc)
+        · exact hrest u h r hr hc
+      · intro h
+        exact ⟨fun r hr hc => h z le_rfl r hr ((hcand r).mp hc),
+          fun u hu => h u (by omega)⟩
     · -- every block of the match lies below `n`: no candidate is left
       simp only [hm, ↓reduceDIte, TimeM.ret_bind, TimeM.ret_pure, true_iff]
       intro z hz r _ hcand
