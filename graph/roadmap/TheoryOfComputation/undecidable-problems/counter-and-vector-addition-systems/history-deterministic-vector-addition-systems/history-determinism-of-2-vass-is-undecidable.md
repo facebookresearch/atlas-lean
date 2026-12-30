@@ -19,7 +19,8 @@ All four hold for $\varepsilon$-free systems and for systems that may have silen
 
 ## Proof depends on
 
-- [Inclusion between history-deterministic 2-VASS encodes the halting of a two-counter machine](inclusion-of-hd-two-vass-encodes-halting.md)
+- [Inclusion between history-deterministic 2-VASS encodes halting in the coverability semantics](hd-two-vass-inclusion-encodes-halting-coverability.md)
+- [Inclusion between history-deterministic 2-VASS encodes halting in the reachability semantics](hd-two-vass-inclusion-encodes-halting-reachability.md)
 - [A choice function resolves a VASS exactly when its choices are language-maximal](resolvers-make-language-maximal-choices.md)
 - [Whether a VASS language is HD-VASS recognizable is undecidable in the coverability semantics](language-history-determinism-coverability.md)
 - [Whether a VASS language is HD-VASS recognizable is undecidable in the reachability semantics](language-history-determinism-reachability.md)
