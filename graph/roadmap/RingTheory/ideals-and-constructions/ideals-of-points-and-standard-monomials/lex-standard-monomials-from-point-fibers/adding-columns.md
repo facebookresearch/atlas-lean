@@ -9,7 +9,7 @@ This is again a finite staircase. The operation is commutative and associative, 
 ## Depends on
 
 - [Column heights of a finite staircase](columns.md)
-- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
+- [Finite exponent staircases](finite-exponent-staircases.md)
 
 ## Proof depends on
 
@@ -17,7 +17,7 @@ This is again a finite staircase. The operation is commutative and associative, 
 
 ## Expansion
 
-Verify coordinatewise closure and the column-height laws for the addition of Lederer, §3, Proposition 1, p. 8.
+The predecessor condition for staircases, the initial intervals of their columns and the comparison of heights at adjacent tails.
 
 ## Sources
 

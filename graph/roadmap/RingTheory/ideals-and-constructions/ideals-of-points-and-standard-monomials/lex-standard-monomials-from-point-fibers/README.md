@@ -1,10 +1,13 @@
 # Lexicographic standard monomials from point fibers
 
-The vanishing ideal of a finite set of distinct rational points over a field need not come from a rectangular grid. With lexicographic order $X_1<X_2<\cdots<X_n$, group the points by their first coordinate. A monomial in the remaining variables contributes one position to a column for each fiber in which it is standard. The height of that column specifies exactly which powers of $X_1$ occur in the quotient basis.
+For a finite set of distinct rational points over a field and lexicographic order $X_1<X_2<\cdots<X_n$, the height of each staircase column counts the first-coordinate fibers in which its tail monomial is standard. The points need not form a rectangular grid.
 
 ## Finite staircases
 
-- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
+- [Finite exponent staircases](finite-exponent-staircases.md)
+- [Outside corners of a finite staircase](outside-corners.md)
+- [Outside corners are exactly the minimal outside exponents](minimal-outside-exponents.md)
+- [Finite exponent staircases and their outside corners](staircases-and-corners.md) describes the complement as a union of translates.
 - [Column heights of a finite staircase](columns.md)
 - [Adding staircases by summing column heights](adding-columns.md)
 

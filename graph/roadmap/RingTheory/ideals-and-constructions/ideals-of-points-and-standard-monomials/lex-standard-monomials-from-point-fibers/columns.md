@@ -8,16 +8,16 @@ The column consists of the first $h_D(\gamma)$ nonnegative integers: $(j,\gamma)
 
 ## Depends on
 
-- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
+- [Finite exponent staircases](finite-exponent-staircases.md)
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Proof depends on
 
-- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Expansion
 
-Formalize the first-coordinate interval and the predecessor comparison for its height in Lederer, §3, Lemmas 1–3, p. 7.
+The predecessor condition for staircases and induction on the first coordinate.
 
 ## Sources
 
