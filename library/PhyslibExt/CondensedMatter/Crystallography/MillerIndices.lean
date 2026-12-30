@@ -277,15 +277,6 @@ lemma reciprocalVector_injective (Λ : BravaisLattice) :
   simp only [inner_reciprocalVector_primitiveVector] at e
   exact_mod_cast e
 
-/-- A nonzero index triple gives a nonzero reciprocal vector. -/
-private lemma reciprocalVector_ne_zero (Λ : BravaisLattice) (h : Fin 3 → ℤ)
-    (h0 : h ≠ 0) : reciprocalVector Λ h ≠ 0 := by
-  intro hcon
-  apply h0
-  have h0' : reciprocalVector Λ h = reciprocalVector Λ 0 := by
-    rw [hcon, reciprocalVector_zero]
-  exact reciprocalVector_injective Λ h0'
-
 /-- Scaling the indices scales the reciprocal vector: `G_(n h) = n • G_h`. Unreduced indices
 such as `(200)` give a multiple of the reduced `(100)` vector. -/
 lemma reciprocalVector_smul (Λ : BravaisLattice) (n : ℤ) (h : Fin 3 → ℤ) :
@@ -332,7 +323,8 @@ noncomputable def interplanarSpacing (Λ : BravaisLattice) (h : Fin 3 → ℤ) :
 lemma interplanarSpacing_pos (Λ : BravaisLattice) (h : Fin 3 → ℤ) (h0 : h ≠ 0) :
     0 < interplanarSpacing Λ h := by
   simp only [interplanarSpacing]
-  exact div_pos one_pos (norm_pos_iff.mpr (reciprocalVector_ne_zero Λ h h0))
+  refine div_pos one_pos (norm_pos_iff.mpr ?_)
+  simpa only [reciprocalVector_zero] using (reciprocalVector_injective Λ).ne h0
 
 /-- **Interplanar spacing from the inverse metric**:
 `1 / d² = ∑ i j, h i * G⁻¹ i j * h j`. -/
@@ -381,72 +373,22 @@ lemma metricTensor_inv_simpleCubic_apply (a : ℝ) (ha : 0 < a) (i j : Fin 3) :
   rw [metricTensor_inv_simpleCubic a ha]
   simp [Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, mul_ite, mul_one, mul_zero]
 
-/-- Quadratic form of a scalar matrix: `∑ i j, f i * (c δᵢⱼ) * f j = c * ∑ i, f i * f i`. -/
-private lemma quadraticForm_diag (f : Fin 3 → ℝ) (c : ℝ) :
-    (∑ i, ∑ j, f i * (if i = j then c else 0) * f j) = c * ∑ i, f i * f i := by
-  have h1 : ∀ i, (∑ j, f i * (if i = j then c else 0) * f j) = (f i * c) * f i := by
-    intro i
-    simp [mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_ite_eq]
-  simp_rw [h1]
-  have h2 : (∑ i, (f i * c) * f i) = ∑ i, c * (f i * f i) :=
-    Finset.sum_congr rfl fun i _ => by ring
-  rw [h2, ← Finset.mul_sum]
-
-/-- A nonzero index triple has positive sum of squares. -/
-private lemma sumSq_pos_of_ne_zero (h : Fin 3 → ℤ) (h0 : h ≠ 0) :
-    0 < ((h 0 : ℝ)) ^ 2 + ((h 1 : ℝ)) ^ 2 + ((h 2 : ℝ)) ^ 2 := by
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp h0
-  fin_cases i
-  · have hi0 : h 0 ≠ 0 := hi
-    have hne0 : ((h 0 : ℝ)) ≠ 0 := by exact_mod_cast hi0
-    have p : 0 < ((h 0 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_pos.mpr hne0
-    have n1 : 0 ≤ ((h 1 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    have n2 : 0 ≤ ((h 2 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    linarith
-  · have hi1 : h 1 ≠ 0 := hi
-    have hne1 : ((h 1 : ℝ)) ≠ 0 := by exact_mod_cast hi1
-    have p : 0 < ((h 1 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_pos.mpr hne1
-    have n0 : 0 ≤ ((h 0 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    have n2 : 0 ≤ ((h 2 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    linarith
-  · have hi2 : h 2 ≠ 0 := hi
-    have hne2 : ((h 2 : ℝ)) ≠ 0 := by exact_mod_cast hi2
-    have p : 0 < ((h 2 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_pos.mpr hne2
-    have n0 : 0 ≤ ((h 0 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    have n1 : 0 ≤ ((h 1 : ℝ)) ^ 2 := by
-      rw [pow_two]
-      exact mul_self_nonneg _
-    linarith
-
 /-- **Cubic interplanar spacing**: `d = a / √(h² + k² + l²)` for the simple cubic lattice of
 side `a`. -/
 theorem spacing_simpleCubic (a : ℝ) (ha : 0 < a) (h : Fin 3 → ℤ) (h0 : h ≠ 0) :
     interplanarSpacing (simpleCubic a ha) h
       = a / Real.sqrt (((h 0 : ℝ)) ^ 2 + ((h 1 : ℝ)) ^ 2 + ((h 2 : ℝ)) ^ 2) := by
-  have hS : 0 < ((h 0 : ℝ)) ^ 2 + ((h 1 : ℝ)) ^ 2 + ((h 2 : ℝ)) ^ 2 :=
-    sumSq_pos_of_ne_zero h h0
+  have hS : 0 < ((h 0 : ℝ)) ^ 2 + ((h 1 : ℝ)) ^ 2 + ((h 2 : ℝ)) ^ 2 := by
+    have hdot : 0 < h ⬝ᵥ h :=
+      (Fintype.sum_nonneg fun i => mul_self_nonneg (h i)).lt_of_ne'
+        (mt dotProduct_self_eq_zero.mp h0)
+    simp only [Matrix.vec3_dotProduct, ← pow_two] at hdot
+    exact_mod_cast hdot
   have hQF : (∑ i, ∑ j, (h i : ℝ) * ((metricTensor (simpleCubic a ha))⁻¹ i j)
         * (h j : ℝ))
       = (a ^ 2)⁻¹ * (((h 0 : ℝ)) ^ 2 + ((h 1 : ℝ)) ^ 2 + ((h 2 : ℝ)) ^ 2) := by
-    simp_rw [metricTensor_inv_simpleCubic_apply]
-    rw [quadraticForm_diag]
-    congr 1
+    simp only [metricTensor_inv_simpleCubic_apply, mul_ite, mul_zero, ite_mul, zero_mul,
+      Fintype.sum_ite_eq]
     rw [Fin.sum_univ_three]
     ring
   have hInv := invSq_interplanarSpacing (simpleCubic a ha) h h0
@@ -568,11 +510,6 @@ lemma dotProduct_zoneAxis_right (h h' : Fin 3 → ℤ) : h' ⬝ᵥ zoneAxis h h'
   simp [zoneAxis, dotProduct, Fin.sum_univ_three, cross_apply]
   ring
 
-/-- The Weiss sum is the index dot product. -/
-private lemma weissSum_eq_dotProduct (h u : Fin 3 → ℤ) :
-    h 0 * u 0 + h 1 * u 1 + h 2 * u 2 = h ⬝ᵥ u := by
-  simp [dotProduct, Fin.sum_univ_three]
-
 namespace BravaisLattice
 
 /-- The lattice direction `[u v w]`: the lattice vector with cell index `u`. For `u = 0` it is
@@ -637,8 +574,8 @@ theorem zoneAxis_mem (Λ : BravaisLattice) (h h' : Fin 3 → ℤ) :
     ⟪reciprocalVector Λ h, latticeDirection Λ (zoneAxis h h')⟫ = 0
       ∧ ⟪reciprocalVector Λ h', latticeDirection Λ (zoneAxis h h')⟫ = 0 := by
   constructor
-  · rw [weissZoneLaw, weissSum_eq_dotProduct, dotProduct_zoneAxis_left]
-  · rw [weissZoneLaw, weissSum_eq_dotProduct, dotProduct_zoneAxis_right]
+  · rw [weissZoneLaw, ← Matrix.vec3_dotProduct, dotProduct_zoneAxis_left]
+  · rw [weissZoneLaw, ← Matrix.vec3_dotProduct, dotProduct_zoneAxis_right]
 
 /-- **Zone axis of two non-parallel plane families.** If `h ⨯₃ h' ≠ 0`, i.e. the families
 `(h k l)` and `(h' k' l')` are not parallel (over `ℚ`, `h ⨯₃ h' ≠ 0` exactly when `h` and `h'`
