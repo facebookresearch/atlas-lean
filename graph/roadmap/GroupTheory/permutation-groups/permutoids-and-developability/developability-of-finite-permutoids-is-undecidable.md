@@ -19,10 +19,10 @@ The source's claims beyond the statement above. Finite permutoids can be listed 
 
 - [A finitely presented group has a non-trivial finite quotient exactly when a non-trivial quotient of its Cameron permutoid is developable](non-trivial-finite-quotients-through-cameron-permutoids.md), for the reduction from finite quotients
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](../../profinite-and-topological-groups/triviality-problem-for-profinite-completions/proper-finite-index-subgroup-undecidable.md), for its case of biautomatic groups
-
-## Expansion
-
-A good expansion adds a page stating that the word problem is uniformly solvable for finite presentations of biautomatic groups (Section 4, p. 5, citing Epstein et al., pp. 32 and 112), and a page for the algorithm that, given a finite presentation $P$ from a class of finite presentations with a uniformly [solvable word problem](../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md) and an integer $\rho \ge 1$, computes the [Cameron permutoid](cameron-permutoid.md) $B_\rho(P)$ and lists its non-trivial quotient permutoids up to isomorphism (Remark 3.3, p. 4; proof of Proposition 4.3, p. 6).
+- [The word problem is uniformly solvable for finite presentations of automatic groups](uniform-word-problem-for-automatic-groups.md), for those biautomatic groups, which are automatic
+- [Cameron permutoids and their quotients can be computed when the word problem is uniformly solvable](computing-cameron-permutoids-and-their-quotients.md), for building the finitely many permutoids to test
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md), for passing between algorithms and multi-stack machines
+- [Searching a computable list with a computable test is computable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md), for testing the listed permutoids one after another
 
 ## Sources
 
