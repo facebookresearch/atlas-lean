@@ -137,6 +137,8 @@ def StronglyWellPosed {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (t T : 
 
 /-- Integrability of the horizon supremum of the absolute stock to the given
 power, used to dominate stopped payoffs and candidate values in verification.
+The supremum is the real `sSup`, which is `0` on a path along which that power
+is unbounded on `[t,T]`; no path continuous on `[t,T]` is of that kind.
 
 Derived here as a precise moment bound for removing the localization.
 
