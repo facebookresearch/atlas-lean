@@ -74,40 +74,12 @@ lemma PeriodicGraph.freeBufferedMeasure_fkg_cylinder
           (P.bufferedCylinder N B) <=
       (P.freeBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N (A ∩ B)) := by
-  let A' := P.bufferedRestrictLE hNm ⁻¹' A
-  let B' := P.bufferedRestrictLE hNm ⁻¹' B
-  have hA' : IsIncreasing A' := fun _ _ hab ha =>
-    hA (P.monotone_bufferedRestrictLE hNm hab) ha
-  have hB' : IsIncreasing B' := fun _ _ hab hb =>
-    hB (P.monotone_bufferedRestrictLE hNm hab) hb
-  rw [P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) A,
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) B,
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) (A ∩ B)]
-  have hfkg := fkProb_positively_associated_events
-    (P.bufferedGraph m) hp hp1 hq hA' hB'
-  change
-    (∑ omega, A'.indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega) *
-      (∑ omega, B'.indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega) <=
-      ∑ omega, (A' ∩ B').indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega
-  calc
-    _ = (∑ omega, fkProb (P.bufferedGraph m) p q omega *
-          A'.indicator (fun _ => (1 : Real)) omega) *
-        (∑ omega, fkProb (P.bufferedGraph m) p q omega *
-          B'.indicator (fun _ => (1 : Real)) omega) := by
-      congr 1 <;> apply Finset.sum_congr rfl <;> intro omega homega <;>
-        exact mul_comm _ _
-    _ <= ∑ omega, fkProb (P.bufferedGraph m) p q omega *
-        (A' ∩ B').indicator (fun _ => (1 : Real)) omega := hfkg
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro omega homega
-      exact mul_comm _ _
+  simp only [P.freeBufferedMeasure_real_cylinder hNm hp hp1 (zero_lt_one.trans_le hq),
+    Set.preimage_inter]
+  simpa only [mul_comm (fkProb (P.bufferedGraph m) p q _)] using
+    fkProb_positively_associated_events (P.bufferedGraph m)
+      hp hp1 hq (hA.preimage (P.monotone_bufferedRestrictLE hNm))
+      (hB.preimage (P.monotone_bufferedRestrictLE hNm))
 
 lemma PeriodicGraph.wiredBufferedMeasure_fkg_cylinder
     (P : PeriodicGraph V) (N m : Nat) (hNm : N <= m)
@@ -120,43 +92,12 @@ lemma PeriodicGraph.wiredBufferedMeasure_fkg_cylinder
           (P.bufferedCylinder N B) <=
       (P.wiredBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N (A ∩ B)) := by
-  let A' := P.bufferedRestrictLE hNm ⁻¹' A
-  let B' := P.bufferedRestrictLE hNm ⁻¹' B
-  have hA' : IsIncreasing A' := fun _ _ hab ha =>
-    hA (P.monotone_bufferedRestrictLE hNm hab) ha
-  have hB' : IsIncreasing B' := fun _ _ hab hb =>
-    hB (P.monotone_bufferedRestrictLE hNm hab) hb
-  rw [P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) A,
-    P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) B,
-    P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) (A ∩ B)]
-  have hfkg := wiredFkProb_positively_associated_events
-    (P.bufferedGraph m) (P.bufferedBoundary m) hp hp1 hq hA' hB'
-  change
-    (∑ omega, A'.indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega) *
-      (∑ omega, B'.indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega) <=
-      ∑ omega, (A' ∩ B').indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega
-  calc
-    _ = (∑ omega,
-          wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-            A'.indicator (fun _ => (1 : Real)) omega) *
-        (∑ omega,
-          wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-            B'.indicator (fun _ => (1 : Real)) omega) := by
-      congr 1 <;> apply Finset.sum_congr rfl <;> intro omega homega <;>
-        exact mul_comm _ _
-    _ <= ∑ omega,
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-          (A' ∩ B').indicator (fun _ => (1 : Real)) omega := hfkg
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro omega homega
-      exact mul_comm _ _
+  simp only [P.wiredBufferedMeasure_real_cylinder hNm hp hp1 (zero_lt_one.trans_le hq),
+    Set.preimage_inter]
+  simpa only [mul_comm (wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q _)] using
+    wiredFkProb_positively_associated_events (P.bufferedGraph m) (P.bufferedBoundary m)
+      hp hp1 hq (hA.preimage (P.monotone_bufferedRestrictLE hNm))
+      (hB.preimage (P.monotone_bufferedRestrictLE hNm))
 
 /-! ## B. Infinite-volume FKG on cylinders and clopen events -/
 
