@@ -1,6 +1,10 @@
 # Network Contagion and Influence
 
-- [Networked coordination game and contagion threshold](networked-coordination-game-and-contagion-threshold.md)
+- [Networked coordination game on a locally finite graph](networked-coordination-game.md)
+- [Best-response step of the networked coordination game](best-response-step.md)
+- [Progressive best-response step](progressive-best-response-step.md)
+- [Contagious sets under progressive updates](contagious-sets.md)
+- [Contagion threshold of a locally finite graph](contagion-threshold.md)
 - [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
 - [Progressive and nonprogressive contagion are equivalent](progressive-and-nonprogressive-contagion-are-equivalent.md)
 - [Influence in the independent cascade and linear threshold models is submodular](influence-in-the-independent-cascade-and-linear-threshold-models-is-submodular.md)
