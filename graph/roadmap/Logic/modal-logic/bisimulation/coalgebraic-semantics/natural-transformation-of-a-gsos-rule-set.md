@@ -22,10 +22,6 @@ premises as in the definition, and for all functions $h$ from the variables of t
 Then these sets are finite, so $[\![R]\!]_X$ is well defined, and the functions $[\![R]\!]_X$ form a natural
 transformation $[\![R]\!] \colon \Sigma(\mathrm{Id} \times B) \Rightarrow BT$.
 
-## Expansion
-
-A good expansion links a page for image-finite labelled transition systems as coalgebras of $B$.
-
 ## Depends on
 
 - [GSOS rule](gsos-rule.md)
@@ -39,7 +35,7 @@ None.
 
 ## Sources
 
-- The result is derived here from the linked definitions. The definition of $[\![R]\!]$ is that of D. Turi and
-  G. Plotkin, "Towards a mathematical operational semantics", LICS 1997, 280–291,
-  [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), Section 1, display (4) with
-  Condition 1.1 (not read; unverified).
+- D. Turi and G. Plotkin, "Towards a mathematical operational semantics", LICS 1997, 280–291,
+  [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), read in G. Plotkin's copy on
+  30 December 2026: Section 1, display (4) with Condition 1.1 (the definition of $[\![R]\!]$, with finite sets of
+  terms as values), and Theorem 1.1 with its proof (naturality).
