@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 /-
 # Largeness of the Maillet / Kronecker / de Polignac sets — wishlist
-This file records four largeness theorems for the prime-difference sets as
+This file records three largeness theorems for the prime-difference sets as
 `theorem_wanted` declarations.
 -/
 module
@@ -44,46 +44,12 @@ def IsKroneckerNumber (n : ℕ) : Prop :=
   Even n ∧ Set.Infinite
     {x : ℕ × ℕ | Nat.Prime x.1 ∧ Nat.Prime x.2 ∧ n + x.2 = x.1}
 
-/-- A de Polignac number: a number `m` such that `p_{n+1} - p_n = m` for
-infinitely many `n`, where `p_n` is the `n`-th prime. -/
-def IsDePolignacNumber (m : ℕ) : Prop :=
-  Set.Infinite {n : ℕ |
-    Nat.nth Nat.Prime (n + 1) = Nat.nth Nat.Prime n + m}
-
-/-- An IP set: the set of all nonzero finite sums of distinct elements of
-some infinite set `M` of positive naturals. Since every element of `M` is
-positive, sums over nonempty finite subsets are automatically nonzero.
-
-This is Banks' definition (arXiv:2403.10637, abstract): "For an infinite set
-M of natural numbers, let FS(M) be the set of all nonzero finite sums of
-distinct numbers in M. An IP set is any set of the form FS(M)." Requiring
-`0 < m` loses nothing: removing `0` from `M` leaves `FS(M)` unchanged and `M`
-infinite. Some authors call a set IP when it merely contains some `FS(M)`;
-`banks_de_polignac_ip` says the same under that reading, because its
-conclusion only grows with `A`, and if every element of `A ⊇ FS(M)` is even,
-then so is every element of the IP set `FS(M)`. -/
-def IsIPSet (A : Set ℕ) : Prop :=
-  ∃ M : Set ℕ, Set.Infinite M ∧ (∀ m ∈ M, 0 < m) ∧
-    A = {s | ∃ F : Finset ℕ, (∀ i ∈ F, i ∈ M) ∧ F.Nonempty ∧ s = ∑ i ∈ F, i}
-
 /-- A `Δ*_r` set (Huang–Wu, Definition 1.5): a set `A` of naturals that meets
 the positive difference set `Δ(S) = {b - a : a ∈ S, b ∈ S, b > a}` of every
 `r`-element set `S` of naturals. Allowing `0 ∈ S` changes nothing, since
 shifting `S` by one leaves `Δ(S)` unchanged. -/
 def IsDeltaStar (r : ℕ) (A : Set ℕ) : Prop :=
   ∀ S : Finset ℕ, S.card = r → ∃ a ∈ S, ∃ b ∈ S, a < b ∧ b - a ∈ A
-
-/--
-Banks' theorem: every IP set of even natural numbers contains infinitely
-many de Polignac numbers. In particular the de Polignac numbers meet every
-IP set, i.e. they form an IP* set.
-
-Source: William D. Banks, Consecutive primes and IP sets,
-arXiv:2403.10637 (2024), abstract.
--/
-public theorem_wanted banks_de_polignac_ip :
-    ∀ A : Set ℕ, IsIPSet A → (∀ a ∈ A, Even a) →
-      Set.Infinite {m | m ∈ A ∧ IsDePolignacNumber m}
 
 /--
 Huang–Wu theorem: the Kronecker numbers form a `Δ*_r` set for every
