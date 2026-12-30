@@ -10,21 +10,21 @@ Let $M$ be a two-counter machine and $\sigma_M$, the views and the conditions 1 
 
 So the conditions reduce halting to finite satisfiability, and not to satisfiability over arbitrary structures.
 
-## Expansion
-
-A good expansion first compares the statement with the proof of Theorem 5.1 in the paper cited below. It then states separately:
-
-- the run that starts at an element of $\mathit{zero}$ and follows $\mathit{succ}$, and why it cannot repeat an element;
-- the finite structure given by a halting run;
-- the infinite structure given by a run that does not halt, with a separate element for condition 6.
-
 ## Depends on
 
 - [The unary views encoding a counter-machine run](counter-machine-conditions-in-unary-views.md)
+- [Interpreting a first-order language](../../../../Logic/model-theory/first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md)
+- [One step of a counter machine](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/counter-step.md): use two registers and identify all halted instruction positions with a single halt label.
 
 ## Proof depends on
 
-None.
+- [Distinct times on a run from zero](distinct-times-on-a-run-from-zero.md)
+- [A finite chain model of a halting run](a-finite-chain-model-of-a-halting-run.md)
+- [An isolated halt beside an infinite run](an-isolated-halt-beside-an-infinite-run.md)
+
+## Expansion
+
+Check the nine conditions against the proof of Theorem 5.1, especially the scope of the predecessor requirement and the absence of a reachability test on the halting witness. Use a halt label even when no computation from zero reaches it. The finite argument uses distinct times, not distinct machine configurations.
 
 ## Sources
 
