@@ -12,11 +12,14 @@ The product runs over positive integer divisors, including $n$ itself. These are
 
 ## Proof depends on
 
-- Nowicki recalls the existence theorem at §1, Theorem 1.2 (p. 3), without reproducing its proof; a formalization needs the step showing that the divisor factors belong to the domain, not merely its fraction field. The introduction (p. 2) identifies uniqueness by multiplicative Möbius inversion in that field.
+- [Extending a factorization from proper divisors](extending-a-factorization-from-proper-divisors.md): at step $n$ restrict the previously constructed factors to the proper divisors of $n$.
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../rings-and-fields/domain.md): two candidate sequences agreeing at every smaller index agree at $n$ by cancellation.
 
 ## Expansion
 
 Formalize the exact divisor-factor sequence in Theorem 1.2 as recalled by Nowicki (p. 3).
+Compare the exact equality convention with the cited statement. The recursion
+uses divisibility in the domain itself, without choosing a fraction-field representative.
 
 ## Related results
 
