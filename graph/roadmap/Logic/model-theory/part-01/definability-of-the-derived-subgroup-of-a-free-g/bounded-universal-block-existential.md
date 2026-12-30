@@ -1,0 +1,3 @@
+# Formulas with at most k universal quantifiers in front of an existential formula
+
+An existential formula of the first-order language of groups is a quantifier-free formula preceded by existential quantifiers. For a natural number $k$, the formulas with at most $k$ universal quantifiers in front of an existential formula are the formulas $\forall y_1\, \cdots\, \forall y_j\, \psi$ with $j \le k$ and $\psi$ existential. Equivalently, they form the smallest classes, one for each $k$, such that every existential formula belongs to the class of every $k$, and $\forall y\, \phi$ belongs to the class of $k + 1$ whenever $\phi$ belongs to the class of $k$.
