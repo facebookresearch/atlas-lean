@@ -13,14 +13,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis
 import MathlibExt.NumberTheory.PrimeInterval.ConsecutivePowers.ZetaBasics
-import Mathlib.Analysis.Complex.AbsMax
+import MathlibExt.NumberTheory.ShiftedZetaMoments.DiskDerivative
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
-import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -47,28 +43,35 @@ The module also proves, for the Riemann xi function `ξ`:
 
 namespace MetaMathlibExt
 
-open RiemannXi
+open RiemannXi MathlibExt.NumberTheory.ShiftedZetaMoments
+
+/-- For `re s > 0` and `s ≠ 1`, `ξ(s) = s (s - 1) / 2 · Γ_ℝ(s) · ζ(s)`, where
+`Γ_ℝ(s) = π ^ (-s / 2) Γ(s / 2)`. -/
+private lemma riemannXi_eq_mul_riemannZeta {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
+    riemannXi s = s * (s - 1) / 2 * Complex.Gammaℝ s * riemannZeta s := by
+  have hs0 : s ≠ 0 := by rintro rfl; simp at hs
+  have hG := Complex.Gammaℝ_ne_zero_of_re_pos hs
+  rw [riemannXi_eq_mul_completedRiemannZeta hs0 hs1, riemannZeta_def_of_ne_zero hs0]
+  field_simp
 
 open Real in
 private lemma xi_factor {s : ℂ} (hs : 1 < s.re) :
     riemannXi s = (s - 1) * (π : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2 + 1) * riemannZeta s := by
   have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs
   have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
-  have hg := Complex.Gamma_ne_zero_of_re_pos (s := s / 2) (by simp; linarith)
-  have hp : (π : ℂ) ^ (-s / 2) ≠ 0 :=
-    Complex.cpow_ne_zero_iff.mpr (.inl (by exact_mod_cast pi_ne_zero))
-  rw [riemannXi_eq_mul_completedRiemannZeta hs0 hs1, riemannZeta_def_of_ne_zero hs0,
-    Complex.Gammaℝ_def, Complex.Gamma_add_one _ (by simp [hs0])]
-  field_simp
+  rw [riemannXi_eq_mul_riemannZeta (by linarith) hs1, Complex.Gammaℝ_def,
+    Complex.Gamma_add_one _ (by simp [hs0])]
+  ring
 
-open Real in
-private lemma xi_log_deriv {s : ℂ} (hs : 1 < s.re) :
-    deriv riemannXi s / riemannXi s = deriv riemannZeta s / riemannZeta s + 1 / (s - 1) +
-      (Complex.digamma (s / 2 + 1) - (log π : ℂ)) / 2 := by
+/-- For `re s > 1`, the logarithmic derivative of `ξ` at `s` is
+`ζ'(s)/ζ(s) + 1/(s - 1) + (ψ(s/2 + 1) - log π)/2`, where `ψ` is the digamma function. -/
+public theorem logDeriv_riemannXi_eq {s : ℂ} (hs : 1 < s.re) :
+    logDeriv riemannXi s = deriv riemannZeta s / riemannZeta s + 1 / (s - 1) +
+      (Complex.digamma (s / 2 + 1) - (Real.log Real.pi : ℂ)) / 2 := by
   have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
   have hs' := sub_ne_zero.mpr hs1
-  have hp : (π : ℂ) ≠ 0 := by exact_mod_cast pi_ne_zero
-  have hpow : (π : ℂ) ^ (-s / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hp)
+  have hp : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hpow : (Real.pi : ℂ) ^ (-s / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hp)
   have hg := Complex.Gamma_ne_zero_of_re_pos (s := s / 2 + 1) (by simp; linarith)
   have hz := riemannZeta_ne_zero_of_one_le_re hs.le
   have hd := ((hasDerivAt_id' s).neg.div_const 2).const_cpow (Or.inl hp)
@@ -82,37 +85,22 @@ private lemma xi_log_deriv {s : ℂ} (hs : 1 < s.re) :
   have h := ((((hasDerivAt_id' s).sub_const 1).mul hd).mul hΓ).mul
     (differentiableAt_riemannZeta hs1).hasDerivAt
   have he : riemannXi =ᶠ[nhds s] fun z : ℂ =>
-      (z - 1) * (π : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2 + 1) * riemannZeta z := by
+      (z - 1) * (Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2 + 1) * riemannZeta z := by
     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with z hz'
     exact xi_factor hz'
-  rw [(h.congr_of_eventuallyEq he).deriv, xi_factor hs, Complex.digamma_def, logDeriv_apply,
-    Complex.ofReal_log pi_pos.le]
+  rw [logDeriv_apply, (h.congr_of_eventuallyEq he).deriv, xi_factor hs, Complex.digamma_def,
+    logDeriv_apply, Complex.ofReal_log Real.pi_pos.le]
   simp only [Function.comp_apply, Pi.mul_apply, Pi.neg_apply]
   generalize Complex.Gamma (s / 2 + 1) = g at hg ⊢
   field_simp [hg]
   ring
 
-/-- For `re s > 1`, the logarithmic derivative of `ξ` at `s` is
-`ζ'(s)/ζ(s) + 1/(s - 1) + (ψ(s/2 + 1) - log π)/2`, where `ψ` is the digamma function. -/
-public theorem logDeriv_riemannXi_eq {s : ℂ} (hs : 1 < s.re) :
-    logDeriv riemannXi s = deriv riemannZeta s / riemannZeta s + 1 / (s - 1) +
-      (Complex.digamma (s / 2 + 1) - (Real.log Real.pi : ℂ)) / 2 := by
-  rw [logDeriv_apply]
-  exact xi_log_deriv hs
-
 /-- The functional equation `ξ(1 - s) = ξ(s)` gives `ξ'/ξ (1 - s) = -ξ'/ξ (s)`. -/
 public theorem logDeriv_riemannXi_one_sub (s : ℂ) :
     logDeriv riemannXi (1 - s) = -logDeriv riemannXi s := by
-  have hd : HasDerivAt (fun w => riemannXi (1 - w)) (-deriv riemannXi (1 - s)) s := by
-    have h1 := (differentiable_riemannXi (1 - s)).hasDerivAt
-    have h2 : HasDerivAt (fun w : ℂ => 1 - w) (-1) s := by
-      simpa using (hasDerivAt_id s).const_sub 1
-    have h3 := h1.comp s h2
-    rw [mul_neg_one] at h3
-    exact h3
-  have hfun : (fun w => riemannXi (1 - w)) = riemannXi := funext riemannXi_one_sub
-  rw [hfun] at hd
-  rw [logDeriv_apply, logDeriv_apply, hd.deriv, riemannXi_one_sub]
+  have hd := deriv_comp_const_sub riemannXi 1 s
+  simp only [riemannXi_one_sub] at hd
+  rw [logDeriv_apply, logDeriv_apply, riemannXi_one_sub, hd]
   ring
 
 /-- A zero `z` of `ζ` with `re z > 0` is a zero of `ξ`, of the same order. -/
@@ -121,42 +109,18 @@ public theorem riemannXi_eq_zero_and_order_eq {z : ℂ} (hz : riemannZeta z = 0)
     riemannXi z = 0 ∧ analyticOrderNatAt riemannXi z = analyticOrderNatAt riemannZeta z := by
   have hz1 : z ≠ 1 := fun h => riemannZeta_one_ne_zero (h ▸ hz)
   have hz0 : z ≠ 0 := by rintro rfl; simp at hre
-  have hopen : IsOpen {w : ℂ | 0 < w.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hev : ∀ᶠ w in nhds z, w ≠ 0 ∧ w ≠ 1 ∧ w ∈ {w : ℂ | 0 < w.re} :=
-    (eventually_ne_nhds hz0).and ((eventually_ne_nhds hz1).and (hopen.eventually_mem hre))
   have hloc : riemannXi =ᶠ[nhds z]
       (fun w => w * (w - 1) / 2 * Complex.Gammaℝ w) * riemannZeta := by
-    filter_upwards [hev] with w hw
-    have hG := Complex.Gammaℝ_ne_zero_of_re_pos hw.2.2
-    rw [riemannXi_eq_mul_completedRiemannZeta hw.1 hw.2.1, Pi.mul_apply,
-      riemannZeta_def_of_ne_zero hw.1]
-    field_simp
-  have hdiff : DifferentiableOn ℂ (fun w => w * (w - 1) / 2 * Complex.Gammaℝ w)
-      {w : ℂ | 0 < w.re} := by
-    intro w hw
-    apply DifferentiableAt.differentiableWithinAt
-    have hw' : 0 < w.re := hw
-    have hgam : DifferentiableAt ℂ Complex.Gamma (w / 2) := by
-      apply Complex.differentiableAt_Gamma
-      intro m hm
-      have h := congrArg Complex.re hm
-      simp at h
-      have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      linarith
-    have hG : DifferentiableAt ℂ Complex.Gammaℝ w := by
-      have he : Complex.Gammaℝ = fun s => (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2) :=
-        funext Complex.Gammaℝ_def
-      rw [he]
-      have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
-      exact ((differentiableAt_id.neg.div_const 2).const_cpow (Or.inl hpi)).mul
-        (hgam.comp w (differentiableAt_id.div_const 2))
-    exact ((differentiableAt_id.mul (differentiableAt_id.sub_const 1)).div_const 2).mul hG
-  have hg : AnalyticAt ℂ (fun w => w * (w - 1) / 2 * Complex.Gammaℝ w) z :=
-    hdiff.analyticAt (hopen.mem_nhds hre)
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hre,
+      isOpen_ne.mem_nhds hz1] with w hw hw1 using riemannXi_eq_mul_riemannZeta hw hw1
+  have hG := Complex.Gammaℝ_ne_zero_of_re_pos hre
+  have hg : AnalyticAt ℂ (fun w => w * (w - 1) / 2 * Complex.Gammaℝ w) z := by
+    have h := (Complex.differentiable_Gammaℝ_inv.analyticAt z).fun_inv (inv_ne_zero hG)
+    simp only [inv_inv] at h
+    fun_prop
   have hζ : AnalyticAt ℂ riemannZeta z := analyticOn_riemannZeta z hz1
   have hg0 : (fun w => w * (w - 1) / 2 * Complex.Gammaℝ w) z ≠ 0 :=
-    mul_ne_zero (div_ne_zero (mul_ne_zero hz0 (sub_ne_zero.mpr hz1)) two_ne_zero)
-      (Complex.Gammaℝ_ne_zero_of_re_pos hre)
+    mul_ne_zero (div_ne_zero (mul_ne_zero hz0 (sub_ne_zero.mpr hz1)) two_ne_zero) hG
   refine ⟨?_, ?_⟩
   · rw [hloc.eq_of_nhds, Pi.mul_apply, hz, mul_zero]
   · unfold analyticOrderNatAt
@@ -186,12 +150,8 @@ private theorem riemannXi_zeros_finite (c : ℂ) (R : ℝ) :
     obtain ⟨h0, h1⟩ := riemannXi_mem_strip hxi
     have hz0 : z ≠ 0 := by rintro rfl; simp at h0
     have hz1 : z ≠ 1 := by rintro rfl; simp at h1
-    rw [riemannXi_eq_mul_completedRiemannZeta hz0 hz1] at hxi
-    have hc : completedRiemannZeta z = 0 := by
-      rcases mul_eq_zero.mp hxi with h | h
-      · exact absurd h (div_ne_zero (mul_ne_zero hz0 (sub_ne_zero.mpr hz1)) two_ne_zero)
-      · exact h
-    rw [riemannZeta_def_of_ne_zero hz0, hc, zero_div]
+    simpa [riemannXi_eq_mul_riemannZeta h0 hz1, hz0, sub_ne_zero.mpr hz1,
+      Complex.Gammaℝ_ne_zero_of_re_pos h0] using hxi
   exact (isCompact_closedBall c R).inter_riemannZetaZeros_finite.subset hsub
 
 /-- For `1/4 ≤ σ ≤ n`, `Γ(σ) ≤ 4 (n + 1)!`. -/
@@ -214,12 +174,6 @@ private theorem Gamma_le_four_mul_factorial {σ : ℝ} {n : ℕ} (hσ : 1 / 4 �
   have hF : (0 : ℝ) ≤ ((n + 1).factorial : ℝ) := Nat.cast_nonneg _
   linarith [mul_le_mul_of_nonneg_right h516 hG.le]
 
-section ZetaBound
-
-open Real MeasureTheory MathlibExt.Analysis.Ramanujan.Part1Ch7.Entry1Powersum
-
-end ZetaBound
-
 /-- On `re z ≥ 1/2`, with `re z / 2 ≤ n`, `|ξ(z)| ≤ (|z| / 2) · 4 (n + 1)! · (|z| + 66)⁵`. -/
 private theorem riemannXi_norm_le_right {z : ℂ} (hz : 1 / 2 ≤ z.re) {n : ℕ} (hn : z.re / 2 ≤ n) :
     ‖riemannXi z‖ ≤ ‖z‖ / 2 * (4 * ((n + 1).factorial : ℝ)) * (‖z‖ + 66) ^ 5 := by
@@ -231,10 +185,6 @@ private theorem riemannXi_norm_le_right {z : ℂ} (hz : 1 / 2 ≤ z.re) {n : ℕ
     rw [h1]
     norm_num
     nlinarith
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    simp at hz
-    linarith
   have hB : (64 : ℝ) ≤ ‖z‖ + 66 := by linarith [norm_nonneg z]
   have hζ := norm_riemannZeta₁_le_pow_five hB (by linarith : -1 ≤ z.re)
     (by linarith : ‖z‖ + 2 ≤ ‖z‖ + 66)
@@ -249,13 +199,9 @@ private theorem riemannXi_norm_le_right {z : ℂ} (hz : 1 / 2 ≤ z.re) {n : ℕ
     have : (-z / 2).re = -(z.re / 2) := by simp; ring
     rw [this]
     linarith
-  have hG := Complex.Gammaℝ_ne_zero_of_re_pos (by linarith : 0 < z.re)
-  have hΛ : completedRiemannZeta z = Complex.Gammaℝ z * riemannZeta z := by
-    rw [riemannZeta_def_of_ne_zero hz0]
-    field_simp
   have hxi : riemannXi z =
       z / 2 * ((Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2)) * riemannZeta₁ z := by
-    rw [riemannXi_eq_mul_completedRiemannZeta hz0 hz1, riemannZeta₁_eq_sub_one_mul hz1, hΛ,
+    rw [riemannXi_eq_mul_riemannZeta (by linarith) hz1, riemannZeta₁_eq_sub_one_mul hz1,
       Complex.Gammaℝ_def]
     ring
   have hzn : ‖z / 2‖ = ‖z‖ / 2 := by rw [norm_div, Complex.norm_two]
@@ -344,400 +290,84 @@ public theorem riemannXi_growth : ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 2 ≤ R �
         Real.exp (5 * (2 * R + 69)) := by gcongr
     _ ≤ _ := hE
 
-/-- An entire function with finite order `n` at `a` is `(z - a) ^ n` times an entire function
-that does not vanish at `a`. -/
-private theorem exists_pow_mul_of_order {f : ℂ → ℂ} (hf : Differentiable ℂ f) (a : ℂ)
-    (ha : analyticOrderAt f a ≠ ⊤) :
-    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ g a ≠ 0 ∧
-      ∀ z, f z = (z - a) ^ analyticOrderNatAt f a * g z := by
-  have hfa : AnalyticAt ℂ f a := hf.analyticAt a
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, n = analyticOrderNatAt f a := ⟨_, rfl⟩
-  rw [← hn]
-  have hord : analyticOrderAt f a = n := by rw [hn]; exact (ENat.natCast_toNat ha).symm
-  obtain ⟨g0, hg0a, hg0ne, hfg⟩ := hfa.analyticOrderAt_eq_natCast.mp hord
-  let G : ℂ → ℂ := Function.update (fun z => f z / (z - a) ^ n) a (g0 a)
-  have hGa : G a = g0 a := by simp [G]
-  have hGz : ∀ z, z ≠ a → G z = f z / (z - a) ^ n := fun z hz => by simp [G, hz]
-  have hfa0 : f a = (a - a) ^ n * g0 a := by
-    have h := hfg.self_of_nhds
-    rwa [smul_eq_mul] at h
-  refine ⟨G, ?_, by rw [hGa]; exact hg0ne, fun z => ?_⟩
-  · intro z
-    by_cases hz : z = a
-    · rw [hz]
-      have hev : G =ᶠ[nhds a] g0 := by
-        filter_upwards [hfg] with w hw
-        by_cases hw' : w = a
-        · rw [hw']; exact hGa
-        · rw [hGz w hw', hw, smul_eq_mul,
-            mul_div_cancel_left₀ _ (pow_ne_zero n (sub_ne_zero.mpr hw'))]
-      exact hg0a.differentiableAt.congr_of_eventuallyEq hev
-    · have hev : G =ᶠ[nhds z] fun w => f w / (w - a) ^ n := by
-        filter_upwards [isOpen_ne.mem_nhds hz] with w hw
-        exact hGz w hw
-      have hd : DifferentiableAt ℂ (fun w => f w / (w - a) ^ n) z :=
-        (hf z).div (by fun_prop) (pow_ne_zero n (sub_ne_zero.mpr hz))
-      exact hd.congr_of_eventuallyEq hev
-  · by_cases hz : z = a
-    · rw [hz, hGa]; exact hfa0
-    · rw [hGz z hz]
-      have hp : (z - a) ^ n ≠ 0 := pow_ne_zero n (sub_ne_zero.mpr hz)
-      field_simp
-
-/-- An entire function divided by `∏_{ρ ∈ Z} (z - ρ) ^ m(ρ)`, where `m(ρ)` is its order at `ρ`
-(finite at every `ρ ∈ Z`), is again entire and does not vanish on `Z`. -/
-private theorem exists_factor_of_order {f : ℂ → ℂ} (hf : Differentiable ℂ f) (Z : Finset ℂ)
-    (hfin : ∀ ρ ∈ Z, analyticOrderAt f ρ ≠ ⊤) :
-    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ (∀ ρ ∈ Z, g ρ ≠ 0) ∧
-      ∀ z, f z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt f ρ) * g z := by
-  classical
-  induction Z using Finset.induction_on with
-  | empty => exact ⟨f, hf, fun ρ hρ => by simp at hρ, fun z => by simp⟩
-  | @insert a Z ha ih =>
-    have hfinZ : ∀ ρ ∈ Z, analyticOrderAt f ρ ≠ ⊤ :=
-      fun ρ hρ => hfin ρ (Finset.mem_insert_of_mem hρ)
-    obtain ⟨g1, hg1, hg1Z, hfac1⟩ := ih hfinZ
-    have hPa : (∏ ρ ∈ Z, (a - ρ) ^ analyticOrderNatAt f ρ) ≠ 0 := by
-      rw [Finset.prod_ne_zero_iff]
-      intro ρ hρ
-      exact pow_ne_zero _ (sub_ne_zero.mpr (fun h => ha (by rw [h]; exact hρ)))
-    have hP_an : AnalyticAt ℂ (fun z => ∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt f ρ) a := by
-      fun_prop
-    have hfeq : f = (fun z => ∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt f ρ) * g1 := funext hfac1
-    have hord1 : analyticOrderAt g1 a = analyticOrderAt f a := by
-      rw [hfeq, analyticOrderAt_mul hP_an (hg1.analyticAt a),
-        hP_an.analyticOrderAt_eq_zero.mpr hPa, zero_add]
-    have hfin1 : analyticOrderAt g1 a ≠ ⊤ := by
-      rw [hord1]; exact hfin a (Finset.mem_insert_self a Z)
-    have hnat : analyticOrderNatAt g1 a = analyticOrderNatAt f a := by
-      unfold analyticOrderNatAt; rw [hord1]
-    obtain ⟨g2, hg2, hg2a, hfac2⟩ := exists_pow_mul_of_order hg1 a hfin1
-    refine ⟨g2, hg2, ?_, fun z => ?_⟩
-    · intro ρ hρ
-      rcases Finset.mem_insert.mp hρ with h | h
-      · rw [h]; exact hg2a
-      · intro h0
-        apply hg1Z ρ h
-        rw [hfac2 ρ, h0, mul_zero]
-    · rw [Finset.prod_insert ha, hfac1 z, hfac2 z, hnat]
-      ring
-
 /-- Dividing `ξ` by its zeros in the closed disc of radius `R` around `2`, each repeated
 according to its order, leaves an entire function without zeros in that disc. -/
 private theorem riemannXi_factor (R : ℝ) (Z : Finset ℂ)
     (hZ : ∀ z, z ∈ Z ↔ z ∈ Metric.closedBall (2 : ℂ) R ∧ riemannXi z = 0) :
-    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) ∧
+    ∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g Set.univ ∧ (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) ∧
       ∀ z, riemannXi z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g z := by
   have han : AnalyticOnNhd ℂ riemannXi Set.univ := fun z _ => differentiable_riemannXi.analyticAt z
   have h2 : analyticOrderAt riemannXi 2 ≠ ⊤ := by
     rw [(han 2 trivial).analyticOrderAt_eq_zero.mpr
       (riemannXi_ne_zero_of_one_le_re (by norm_num))]
     exact ENat.zero_ne_top
-  have hfin : ∀ ρ ∈ Z, analyticOrderAt riemannXi ρ ≠ ⊤ := fun ρ _ =>
+  obtain ⟨g, hg, hgZ, hfac⟩ := exists_remove_zeros (Z := Z) han fun ρ _ => ⟨trivial,
     han.analyticOrderAt_ne_top_of_isPreconnected isPreconnected_univ (Set.mem_univ 2)
-      (Set.mem_univ ρ) h2
-  obtain ⟨g, hg, hgZ, hfac⟩ := exists_factor_of_order differentiable_riemannXi Z hfin
-  refine ⟨g, hg, fun z hz => ?_, hfac⟩
-  by_cases hxz : riemannXi z = 0
-  · exact hgZ z ((hZ z).mpr ⟨hz, hxz⟩)
-  · intro hg0
-    apply hxz
-    rw [hfac z, hg0, mul_zero]
+      (Set.mem_univ ρ) h2⟩
+  refine ⟨g, hg, fun z hz hg0 => hgZ z ((hZ z).mpr ⟨hz, ?_⟩) hg0, hfac⟩
+  rw [hfac z, hg0, mul_zero]
 
-/-- If `ξ = (∏_{ρ ∈ Z} (z - ρ) ^ m(ρ)) g` with `g` entire, then at every `w` with `ξ w ≠ 0` the
-logarithmic derivative of `ξ` is `∑_{ρ ∈ Z} m(ρ) / (w - ρ)` plus that of `g`. -/
-private theorem logDeriv_riemannXi_factor {Z : Finset ℂ} {g : ℂ → ℂ} (hg : Differentiable ℂ g)
-    (hfac : ∀ z, riemannXi z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g z)
-    {w : ℂ} (hw : riemannXi w ≠ 0) :
-    logDeriv riemannXi w =
-      ∑ ρ ∈ Z, (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (w - ρ)) + logDeriv g w := by
-  have hL : logDeriv riemannXi w =
-      logDeriv ((fun z => ∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g) w := by
-    congr 1
-    funext z
-    rw [Pi.mul_apply, hfac z]
-  rw [hfac w] at hw
-  obtain ⟨hP, hgw⟩ := mul_ne_zero_iff.mp hw
-  have hne : ∀ ρ ∈ Z, (fun z : ℂ => (z - ρ) ^ analyticOrderNatAt riemannXi ρ) w ≠ 0 :=
-    fun ρ hρ => Finset.prod_ne_zero_iff.mp hP ρ hρ
-  have hdiff : ∀ ρ ∈ Z,
-      DifferentiableAt ℂ (fun z : ℂ => (z - ρ) ^ analyticOrderNatAt riemannXi ρ) w :=
-    fun ρ _ => by fun_prop
-  have hlogP : logDeriv (fun z => ∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) w =
-      ∑ ρ ∈ Z, logDeriv (fun z : ℂ => (z - ρ) ^ analyticOrderNatAt riemannXi ρ) w := by
-    rw [← logDeriv_prod hne hdiff]
-    congr 1
-    funext z
-    simp only [Finset.prod_apply]
-  have hterm : ∀ ρ ∈ Z, logDeriv (fun z : ℂ => (z - ρ) ^ analyticOrderNatAt riemannXi ρ) w =
-      (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (w - ρ)) := by
-    intro ρ _
-    rw [logDeriv_fun_pow (by fun_prop) _, logDeriv_apply, deriv_sub_const, deriv_id'']
-  rw [hL, logDeriv_mul w hP hgw (by fun_prop) (hg w), hlogP, Finset.sum_congr rfl hterm]
-
-/-- Cauchy's estimate one order higher: a function bounded by `M` and holomorphic on the open
-disc of radius `r` around `c` has second derivative at most `25 M / r²` on the closed disc of
-radius `r / 2`. -/
-private theorem norm_deriv_deriv_le {f : ℂ → ℂ} {c : ℂ} {r M : ℝ} (hr : 0 < r)
-    (hf : DifferentiableOn ℂ f (Metric.ball c r)) (hM : ∀ z ∈ Metric.ball c r, ‖f z‖ ≤ M)
-    {z : ℂ} (hz : ‖z - c‖ ≤ r / 2) : ‖deriv (deriv f) z‖ ≤ 25 * M / r ^ 2 := by
-  have hρ : 0 < r / 5 := by positivity
-  have hsub : ∀ w : ℂ, ‖w - c‖ ≤ 7 * r / 10 → Metric.closedBall w (r / 5) ⊆ Metric.ball c r := by
-    intro w hw y hy
-    rw [Metric.mem_closedBall, dist_eq_norm] at hy
-    rw [Metric.mem_ball, dist_eq_norm]
-    calc ‖y - c‖ = ‖(y - w) + (w - c)‖ := by rw [sub_add_sub_cancel]
-      _ ≤ ‖y - w‖ + ‖w - c‖ := norm_add_le _ _
-      _ < r := by linarith
-  have h1 : ∀ w : ℂ, ‖w - c‖ ≤ 7 * r / 10 → ‖deriv f w‖ ≤ M / (r / 5) := by
-    intro w hw
-    apply Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hρ (hf.diffContOnCl_ball (hsub w hw))
-    intro y hy
-    exact hM y (hsub w hw (Metric.sphere_subset_closedBall hy))
-  have h2 : ‖deriv (deriv f) z‖ ≤ M / (r / 5) / (r / 5) := by
-    apply Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hρ
-      ((hf.deriv Metric.isOpen_ball).diffContOnCl_ball (hsub z (by linarith)))
-    intro y hy
-    apply h1
-    rw [Metric.mem_sphere, dist_eq_norm] at hy
-    calc ‖y - c‖ = ‖(y - z) + (z - c)‖ := by rw [sub_add_sub_cancel]
-      _ ≤ ‖y - z‖ + ‖z - c‖ := norm_add_le _ _
-      _ ≤ 7 * r / 10 := by linarith
-  have hr0 : r ≠ 0 := hr.ne'
-  calc ‖deriv (deriv f) z‖ ≤ M / (r / 5) / (r / 5) := h2
-    _ = 25 * M / r ^ 2 := by field_simp; ring
-
-/-- The quotient `g` of the factorization grows at most like `exp (C R log R)` relative to its
-value at `2` on the closed disc of radius `R` around `2`. -/
-private theorem log_norm_factor_le : ∃ C : ℝ, ∀ R : ℝ, 2 ≤ R → ∀ (Z : Finset ℂ) (g : ℂ → ℂ),
-    (∀ z, z ∈ Z ↔ z ∈ Metric.closedBall (2 : ℂ) R ∧ riemannXi z = 0) →
-    Differentiable ℂ g → (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) →
-    (∀ z, riemannXi z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g z) →
-    ∀ z ∈ Metric.closedBall (2 : ℂ) R, Real.log ‖g z‖ ≤ Real.log ‖g 2‖ + C * R * Real.log R := by
-  obtain ⟨C0, _, hgrowth⟩ := riemannXi_growth
-  have hxi2 : riemannXi 2 ≠ 0 := riemannXi_ne_zero_of_one_le_re (by norm_num)
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨C0 + |Real.log ‖riemannXi 2‖| / (2 * Real.log 2), ?_⟩
-  intro R hR Z g hZ hg hg0 hfac z hz
-  have hRpos : 0 < R := by linarith
-  have hlogR : Real.log 2 ≤ Real.log R := Real.log_le_log (by norm_num) hR
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ∑ ρ ∈ Z, analyticOrderNatAt riemannXi ρ := ⟨_, rfl⟩
-  have hRN : 0 < R ^ N := pow_pos hRpos N
-  have hρ2 : ∀ ρ ∈ Z, ‖ρ - 2‖ ≤ R := by
-    intro ρ hρ
-    have h := ((hZ ρ).mp hρ).1
-    rwa [Metric.mem_closedBall, dist_eq_norm] at h
-  have hPlow : ∀ w : ℂ, ‖w - 2‖ = 2 * R →
-      R ^ N ≤ ‖∏ ρ ∈ Z, (w - ρ) ^ analyticOrderNatAt riemannXi ρ‖ := by
-    intro w hw
-    rw [norm_prod, hN, ← Finset.prod_pow_eq_pow_sum]
-    refine Finset.prod_le_prod₀ (fun ρ _ => pow_nonneg hRpos.le _) (fun ρ hρ => ?_)
-    rw [norm_pow]
-    apply pow_le_pow_left₀ hRpos.le
-    have h1 := norm_sub_norm_le (w - 2) (ρ - 2)
-    rw [sub_sub_sub_cancel_right] at h1
-    linarith [hρ2 ρ hρ]
-  have hPhigh : ‖∏ ρ ∈ Z, ((2 : ℂ) - ρ) ^ analyticOrderNatAt riemannXi ρ‖ ≤ R ^ N := by
-    rw [norm_prod, hN, ← Finset.prod_pow_eq_pow_sum]
-    refine Finset.prod_le_prod₀ (fun ρ _ => norm_nonneg _) (fun ρ hρ => ?_)
-    rw [norm_pow]
-    apply pow_le_pow_left₀ (norm_nonneg _)
-    rw [norm_sub_rev]
-    exact hρ2 ρ hρ
-  have hgcirc : ∀ w ∈ frontier (Metric.ball (2 : ℂ) (2 * R)),
-      ‖g w‖ ≤ Real.exp (C0 * R * Real.log R) / R ^ N := by
-    intro w hw
-    rw [frontier_ball (2 : ℂ) (by linarith : (2 * R) ≠ 0), Metric.mem_sphere,
-      dist_eq_norm] at hw
-    have hxi := hgrowth R hR w hw.le
-    rw [hfac w, norm_mul] at hxi
-    rw [le_div_iff₀ hRN]
-    calc ‖g w‖ * R ^ N
-        ≤ ‖g w‖ * ‖∏ ρ ∈ Z, (w - ρ) ^ analyticOrderNatAt riemannXi ρ‖ :=
-          mul_le_mul_of_nonneg_left (hPlow w hw) (norm_nonneg _)
-      _ = ‖∏ ρ ∈ Z, (w - ρ) ^ analyticOrderNatAt riemannXi ρ‖ * ‖g w‖ := mul_comm _ _
-      _ ≤ _ := hxi
-  have hz2 : z ∈ closure (Metric.ball (2 : ℂ) (2 * R)) := by
-    rw [closure_ball (2 : ℂ) (by linarith : (2 * R) ≠ 0)]
-    exact Metric.closedBall_subset_closedBall (by linarith) hz
-  have hgz := Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball
-    hg.diffContOnCl hgcirc hz2
-  have hgz0 : 0 < ‖g z‖ := norm_pos_iff.mpr (hg0 z hz)
-  have hE : Real.log ‖g z‖ ≤ C0 * R * Real.log R - N * Real.log R := by
-    have h := Real.log_le_log hgz0 hgz
-    rwa [Real.log_div (Real.exp_pos _).ne' hRN.ne', Real.log_exp, Real.log_pow] at h
-  have hg2 : ‖riemannXi 2‖ / R ^ N ≤ ‖g 2‖ := by
-    rw [div_le_iff₀ hRN]
-    calc ‖riemannXi 2‖
-        = ‖∏ ρ ∈ Z, ((2 : ℂ) - ρ) ^ analyticOrderNatAt riemannXi ρ‖ * ‖g 2‖ := by
-          rw [hfac 2, norm_mul]
-      _ ≤ R ^ N * ‖g 2‖ := mul_le_mul_of_nonneg_right hPhigh (norm_nonneg _)
-      _ = ‖g 2‖ * R ^ N := mul_comm _ _
-  have hxi2pos : 0 < ‖riemannXi 2‖ := norm_pos_iff.mpr hxi2
-  have h2low : Real.log ‖riemannXi 2‖ - N * Real.log R ≤ Real.log ‖g 2‖ := by
-    have h := Real.log_le_log (div_pos hxi2pos hRN) hg2
-    rwa [Real.log_div hxi2pos.ne' hRN.ne', Real.log_pow] at h
-  have hRlog : 2 * Real.log 2 ≤ R * Real.log R := by nlinarith
-  have habs : -Real.log ‖riemannXi 2‖ ≤
-      |Real.log ‖riemannXi 2‖| / (2 * Real.log 2) * (R * Real.log R) := by
-    have h1 : -Real.log ‖riemannXi 2‖ ≤ |Real.log ‖riemannXi 2‖| := neg_le_abs _
-    have h2 : |Real.log ‖riemannXi 2‖| ≤
-        |Real.log ‖riemannXi 2‖| / (2 * Real.log 2) * (R * Real.log R) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      exact mul_le_mul_of_nonneg_left hRlog (abs_nonneg _)
-    linarith
-  have hexp : (C0 + |Real.log ‖riemannXi 2‖| / (2 * Real.log 2)) * R * Real.log R =
-      C0 * R * Real.log R + |Real.log ‖riemannXi 2‖| / (2 * Real.log 2) * (R * Real.log R) := by
-    ring
-  rw [hexp]
-  linarith
-
-/-- Quantitative form of the analytic core: on the closed disc of radius `R / 4` around `2`, the
-logarithmic derivative of the quotient `g` is Lipschitz with constant `K log R / R`. -/
-private theorem logDeriv_factor_diff_le : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 2 ≤ R →
-    ∀ (Z : Finset ℂ) (g : ℂ → ℂ),
-    (∀ z, z ∈ Z ↔ z ∈ Metric.closedBall (2 : ℂ) R ∧ riemannXi z = 0) →
-    Differentiable ℂ g → (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) →
-    (∀ z, riemannXi z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g z) →
-    ∀ a b : ℂ, ‖a - 2‖ ≤ R / 4 → ‖b - 2‖ ≤ R / 4 →
-      ‖logDeriv g a - logDeriv g b‖ ≤ K * Real.log R / R * ‖a - b‖ := by
-  obtain ⟨C, hC⟩ := log_norm_factor_le
-  refine ⟨200 * max C 1, by positivity, ?_⟩
-  intro R hR Z g hZ hg hg0 hfac a b ha hb
-  have hRpos : 0 < R := by linarith
-  have hR0 : R ≠ 0 := hRpos.ne'
-  have hlogR : 0 < Real.log R := Real.log_pos (by linarith)
-  have hC1 : (1 : ℝ) ≤ max C 1 := le_max_right _ _
-  obtain ⟨M, hMdef⟩ : ∃ M : ℝ, M = max C 1 * R * Real.log R := ⟨_, rfl⟩
-  have hMpos : 0 < M := by
-    rw [hMdef]; exact mul_pos (mul_pos (lt_of_lt_of_le one_pos hC1) hRpos) hlogR
-  obtain ⟨h, hh, -, hexp⟩ := MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball 2 R g
-    hg.differentiableOn (fun z hz => hg0 z (Metric.ball_subset_closedBall hz))
-    (Complex.log (g 2)) (Complex.exp_log (hg0 2 (Metric.mem_closedBall_self hRpos.le)))
-    (Metric.mem_ball_self hRpos)
-  have hre : ∀ z ∈ Metric.ball (2 : ℂ) R, (h z).re = Real.log ‖g z‖ := by
-    intro z hz
-    rw [← hexp z hz, Complex.norm_exp, Real.log_exp]
-  have hderiv : ∀ z ∈ Metric.ball (2 : ℂ) R, deriv h z = logDeriv g z := by
-    intro z hz
-    have hhz : HasDerivAt h (deriv h z) z :=
-      (hh.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
-    have hev : (fun w => Complex.exp (h w)) =ᶠ[nhds z] g := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds hz] with w hw using hexp w hw
-    have hgd : deriv g z = Complex.exp (h z) * deriv h z := by
-      rw [← hev.deriv_eq, hhz.cexp.deriv]
-    rw [logDeriv_apply, hgd, ← hexp z hz]
-    field_simp
-  obtain ⟨f, hfdef⟩ : ∃ f : ℂ → ℂ, f = fun w => h (w + 2) - h 2 := ⟨_, rfl⟩
-  have hmaps : Set.MapsTo (fun w : ℂ => w + 2) (Metric.ball (0 : ℂ) R)
-      (Metric.ball (2 : ℂ) R) := by
-    intro w hw
-    rw [Metric.mem_ball, dist_eq_norm] at hw ⊢
-    simpa using hw
-  have hfd : DifferentiableOn ℂ f (Metric.ball (0 : ℂ) R) := by
-    rw [hfdef]
-    exact (hh.comp (differentiableOn_id.add_const 2) hmaps).sub_const _
-  have hf0 : f 0 = 0 := by rw [hfdef]; simp
-  have hfre : Set.MapsTo f (Metric.ball (0 : ℂ) R) {z | z.re ≤ M} := by
-    intro w hw
-    have hw2 : w + 2 ∈ Metric.ball (2 : ℂ) R := hmaps hw
-    have h2 : (2 : ℂ) ∈ Metric.ball (2 : ℂ) R := Metric.mem_ball_self hRpos
-    change (f w).re ≤ M
-    rw [hfdef]
-    simp only [Complex.sub_re]
-    rw [hre _ hw2, hre _ h2]
-    have hb := hC R hR Z g hZ hg hg0 hfac (w + 2) (Metric.ball_subset_closedBall hw2)
-    have hRl : 0 ≤ R * Real.log R := mul_nonneg hRpos.le hlogR.le
-    have hmono : C * R * Real.log R ≤ max C 1 * R * Real.log R := by
-      rw [mul_assoc, mul_assoc]; exact mul_le_mul_of_nonneg_right (le_max_left _ _) hRl
-    rw [hMdef]; linarith
-  have hBC : ∀ w ∈ Metric.ball (0 : ℂ) (R / 2), ‖f w‖ ≤ 2 * M := by
-    intro w hw
-    have hw' : w ∈ Metric.ball (0 : ℂ) R := Metric.ball_subset_ball (by linarith) hw
-    have hbc := Complex.borelCaratheodory hMpos hfd hfre hRpos hw'
-    rw [hf0, norm_zero, zero_mul, zero_div, add_zero] at hbc
-    have hwn : ‖w‖ < R / 2 := by simpa using hw
-    have hden : 0 < R - ‖w‖ := by linarith
-    refine hbc.trans ?_
-    rw [div_le_iff₀ hden]
-    nlinarith [mul_pos hMpos (by linarith : (0 : ℝ) < R - 2 * ‖w‖)]
-  have hfd2 : DifferentiableOn ℂ f (Metric.ball (0 : ℂ) (R / 2)) :=
-    hfd.mono (Metric.ball_subset_ball (by linarith))
-  have hcauchy : ∀ w : ℂ, ‖w‖ ≤ R / 4 → ‖deriv (deriv f) w‖ ≤ 25 * (2 * M) / (R / 2) ^ 2 := by
-    intro w hw
-    exact norm_deriv_deriv_le (by linarith) hfd2 hBC (by rw [sub_zero]; linarith)
-  have hdf : ∀ w ∈ Metric.ball (0 : ℂ) R, deriv f w = logDeriv g (w + 2) := by
-    intro w hw
-    have hw2 := hmaps hw
-    have hhd : HasDerivAt h (deriv h (w + 2)) (w + 2) :=
-      (hh.differentiableAt (Metric.isOpen_ball.mem_nhds hw2)).hasDerivAt
-    have hfw : HasDerivAt f (deriv h (w + 2)) w := by
-      rw [hfdef]
-      exact (hhd.comp_add_const w 2).sub_const (h 2)
-    rw [hfw.deriv, hderiv _ hw2]
-  have hdd : DifferentiableOn ℂ (deriv f) (Metric.ball (0 : ℂ) R) :=
-    hfd.deriv Metric.isOpen_ball
-  have ha' : a - 2 ∈ Metric.closedBall (0 : ℂ) (R / 4) := by
-    rw [Metric.mem_closedBall, dist_zero_right]; exact ha
-  have hb' : b - 2 ∈ Metric.closedBall (0 : ℂ) (R / 4) := by
-    rw [Metric.mem_closedBall, dist_zero_right]; exact hb
-  have hsubR : Metric.closedBall (0 : ℂ) (R / 4) ⊆ Metric.ball (0 : ℂ) R :=
-    Metric.closedBall_subset_ball (by linarith)
-  have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (f := deriv f)
-    (C := 25 * (2 * M) / (R / 2) ^ 2)
-    (fun x hx => hdd.differentiableAt (Metric.isOpen_ball.mem_nhds (hsubR hx)))
-    (fun x hx => hcauchy x (by rw [Metric.mem_closedBall, dist_zero_right] at hx; exact hx))
-    (convex_closedBall 0 (R / 4)) hb' ha'
-  rw [hdf _ (hsubR ha'), hdf _ (hsubR hb'), sub_add_cancel, sub_add_cancel,
-    show a - 2 - (b - 2) = a - b by ring] at hmvt
-  refine hmvt.trans (le_of_eq ?_)
-  rw [hMdef]
+/-- If `g` is analytic and nonzero on the open disc of radius `r > 0` around `c`, and
+`‖g z‖ ≤ exp M ‖g c‖` there with `M > 0`, then on the closed disc of radius `r / 4` around `c`
+the logarithmic derivative of `g` is Lipschitz with constant `512 M / r²`. -/
+private theorem norm_logDeriv_sub_le_of_growth {g : ℂ → ℂ} {c a b : ℂ} {r M : ℝ} (hr : 0 < r)
+    (hM : 0 < M) (hg : AnalyticOnNhd ℂ g (Metric.ball c r)) (hne : ∀ z ∈ Metric.ball c r, g z ≠ 0)
+    (hb : ∀ z ∈ Metric.ball c r, ‖g z‖ ≤ Real.exp M * ‖g c‖)
+    (ha : a ∈ Metric.closedBall c (r / 4)) (hb' : b ∈ Metric.closedBall c (r / 4)) :
+    ‖logDeriv g a - logDeriv g b‖ ≤ 512 * M / r ^ 2 * ‖a - b‖ := by
+  have hd : DifferentiableOn ℂ (logDeriv g) (Metric.ball c r) := fun z hz =>
+    ((hg z hz).deriv.div (hg z hz) (hne z hz)).differentiableAt.differentiableWithinAt
+  refine (convex_closedBall c (r / 4)).norm_image_sub_le_of_norm_deriv_le (𝕜 := ℂ)
+    (fun x hx => hd.differentiableAt (Metric.isOpen_ball.mem_nhds
+      (Metric.closedBall_subset_ball (by linarith) hx))) (fun x hx => ?_) hb' ha
+  have hsub : Metric.closedBall x (r / 4) ⊆ Metric.closedBall c (r - 2 * (r / 8)) :=
+    Metric.closedBall_subset_closedBall' (by linarith [Metric.mem_closedBall.mp hx])
+  refine (Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity : 0 < r / 4)
+    (hd.diffContOnCl_ball (hsub.trans (Metric.closedBall_subset_ball (by linarith)))) fun y hy =>
+      norm_logDeriv_le_of_growth hr hM (by positivity : 0 < r / 8) hg.differentiableOn hne hb
+        (hsub (Metric.sphere_subset_closedBall hy))).trans_eq ?_
   field_simp
-  ring
+  norm_num
 
-/-- The analytic core: once the disc is large, the logarithmic derivative of the quotient `g`
-takes values within `ε` of each other at `s` and `1 - s`. -/
+/-- The analytic core. Let `ε > 0`. For all large `R`, if `Z` is the set of zeros of `ξ` in the
+closed disc of radius `R` around `2`, and `ξ = (∏_{ρ ∈ Z} (z - ρ) ^ m(ρ)) g` with `m(ρ)` the order
+of `ξ` at `ρ` and `g` entire and nonzero in that disc, then the logarithmic derivative of `g` takes
+values within `ε` of each other at `s` and `1 - s`. -/
 private theorem logDeriv_factor_diff_small (s : ℂ) {ε : ℝ} (hε : 0 < ε) :
     ∃ R₀ : ℝ, ∀ R ≥ R₀, ∀ (Z : Finset ℂ) (g : ℂ → ℂ),
       (∀ z, z ∈ Z ↔ z ∈ Metric.closedBall (2 : ℂ) R ∧ riemannXi z = 0) →
-      Differentiable ℂ g → (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) →
+      AnalyticOnNhd ℂ g Set.univ → (∀ z ∈ Metric.closedBall (2 : ℂ) R, g z ≠ 0) →
       (∀ z, riemannXi z = (∏ ρ ∈ Z, (z - ρ) ^ analyticOrderNatAt riemannXi ρ) * g z) →
       ‖logDeriv g s - logDeriv g (1 - s)‖ ≤ ε := by
-  obtain ⟨K, hK, hKb⟩ := logDeriv_factor_diff_le
-  refine ⟨max (max 2 (4 * (‖s - 2‖ + ‖1 - s - 2‖)))
-    ((2 * K * ‖s - (1 - s)‖ / ε) ^ 2 + 1), ?_⟩
-  intro R hR Z g hZ hg hg0 hfac
-  have hR2 : 2 ≤ R := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hR
-  have hRs : 4 * (‖s - 2‖ + ‖1 - s - 2‖) ≤ R :=
-    le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hR
-  have hRe : (2 * K * ‖s - (1 - s)‖ / ε) ^ 2 + 1 ≤ R := le_trans (le_max_right _ _) hR
-  have ha : ‖s - 2‖ ≤ R / 4 := by have := norm_nonneg (1 - s - 2); linarith
-  have hb : ‖1 - s - 2‖ ≤ R / 4 := by have := norm_nonneg (s - 2); linarith
-  refine (hKb R hR2 Z g hZ hg hg0 hfac s (1 - s) ha hb).trans ?_
+  obtain ⟨C, hC, hgrowth⟩ := riemannXi_growth
+  have hxi2 : riemannXi 2 ≠ 0 := riemannXi_ne_zero_of_one_le_re (by norm_num)
+  have ht := (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.const_mul (512 * (C + 1))).mul_const
+    ‖s - (1 - s)‖
+  rw [mul_zero, zero_mul] at ht
+  apply Filter.eventually_atTop.mp
+  filter_upwards [ht.eventually_le_const hε, Filter.eventually_ge_atTop 3,
+    Filter.eventually_ge_atTop |Real.log ‖riemannXi 2‖|, Filter.eventually_ge_atTop (4 * ‖s - 2‖),
+    Filter.eventually_ge_atTop (4 * ‖1 - s - 2‖)] with R hRε hR hRξ ha hb Z g hZ hg hg0 hfac
   have hRpos : 0 < R := by linarith
-  have hD := norm_nonneg (s - (1 - s))
-  have hlog : Real.log R ≤ 2 * Real.sqrt R := by
-    have h1 := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hRpos)
-    rw [Real.log_sqrt hRpos.le] at h1
-    linarith
-  have hsq : Real.sqrt R * Real.sqrt R = R := Real.mul_self_sqrt hRpos.le
-  have hsqpos : 0 < Real.sqrt R := Real.sqrt_pos.mpr hRpos
-  have hq : 0 ≤ 2 * K * ‖s - (1 - s)‖ / ε :=
-    div_nonneg (mul_nonneg (mul_nonneg zero_le_two hK.le) hD) hε.le
-  have hbig : 2 * K * ‖s - (1 - s)‖ / ε ≤ Real.sqrt R := by
-    rw [← Real.sqrt_sq hq]
-    exact Real.sqrt_le_sqrt (by linarith)
-  have h2 : 2 * K * ‖s - (1 - s)‖ ≤ Real.sqrt R * ε := by
-    rw [div_le_iff₀ hε] at hbig
-    linarith
-  have hnum : K * Real.log R * ‖s - (1 - s)‖ ≤ R * ε := by
-    calc K * Real.log R * ‖s - (1 - s)‖ ≤ K * (2 * Real.sqrt R) * ‖s - (1 - s)‖ :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hlog hK.le) hD
-      _ = Real.sqrt R * (2 * K * ‖s - (1 - s)‖) := by ring
-      _ ≤ Real.sqrt R * (Real.sqrt R * ε) := mul_le_mul_of_nonneg_left h2 hsqpos.le
-      _ = R * ε := by rw [← mul_assoc, hsq]
-  rw [div_mul_eq_mul_div, div_le_iff₀ hRpos, mul_comm ε R]
-  exact hnum
+  have hlog : 1 ≤ Real.log R := by
+    rw [Real.le_log_iff_exp_le hRpos]
+    linarith [Real.exp_one_lt_d9]
+  have hM : 0 < (C + 1) * R * Real.log R := by positivity
+  refine (norm_logDeriv_sub_le_of_growth hRpos hM (hg.mono (Set.subset_univ _))
+    (fun z hz => hg0 z (Metric.ball_subset_closedBall hz)) (fun z hz => ?_)
+    (a := s) (b := 1 - s) ?_ ?_).trans ((le_of_eq ?_).trans hRε)
+  · have h := norm_quotient_le_of_factors hRpos (by linarith : R < 2 * R) hxi2
+      (fun w hw => hgrowth R (by linarith) w (mem_sphere_iff_norm.mp hw).le)
+      (fun a ha => ((hZ a).mp ha).1) (hg.mono (Set.subset_univ _)) hfac
+      (Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall (by linarith)) hz)
+    rw [show R / (2 * R - R) = 1 by field_simp; ring, one_pow, mul_one] at h
+    refine h.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [← Real.exp_log (norm_pos_iff.mpr hxi2), ← Real.exp_sub, Real.exp_le_exp]
+    nlinarith [neg_abs_le (Real.log ‖riemannXi 2‖)]
+  · rw [mem_closedBall_iff_norm]; linarith
+  · rw [mem_closedBall_iff_norm]; linarith
+  · simp only [id]
+    field_simp
 
 /-- For `re s > 1`, every finite set `S` of zeros of `ξ` lies in a finite set `Z` of zeros of
 `ξ` whose sum of `m(z) (1 / (s - z) - 1 / (1 - s - z))`, with `m(z)` the order of the zero,
@@ -764,16 +394,10 @@ public theorem riemannXi_zero_sum_approx {s : ℂ} (hs : 1 < s.re) (S : Finset �
   have hs0 : riemannXi s ≠ 0 := riemannXi_ne_zero_of_one_le_re hs.le
   have hs1 : riemannXi (1 - s) ≠ 0 := by rw [riemannXi_one_sub]; exact hs0
   refine ⟨Z, fun z hz => (hZ z).mpr ⟨hSR z hz, hS z hz⟩, fun z hz => ((hZ z).mp hz).2, ?_⟩
-  rw [logDeriv_riemannXi_factor hg hfac hs0, logDeriv_riemannXi_factor hg hfac hs1]
-  have hsum : ∑ z ∈ Z, (analyticOrderNatAt riemannXi z : ℂ) * (1 / (s - z) - 1 / (1 - s - z)) =
-      ∑ z ∈ Z, (analyticOrderNatAt riemannXi z : ℂ) * (1 / (s - z)) -
-        ∑ z ∈ Z, (analyticOrderNatAt riemannXi z : ℂ) * (1 / (1 - s - z)) := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    ring
-  rw [hsum]
-  have h := hR₀ R hR1 Z g hZ hg hg0 hfac
-  convert h using 2
+  rw [logDeriv_remove_zeros hfac (hg s trivial).differentiableAt hs0,
+    logDeriv_remove_zeros hfac (hg (1 - s) trivial).differentiableAt hs1]
+  convert hR₀ R hR1 Z g hZ hg hg0 hfac using 2
+  simp only [mul_sub, mul_one_div, Finset.sum_sub_distrib]
   ring
 
 /-- **One-sided partial fractions for `ζ`.** For `re s > 1` and a finite set `S` of zeros of
