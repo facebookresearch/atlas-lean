@@ -289,297 +289,6 @@ private theorem minimal_convex {s : Finset Plane} {n : ℕ}
     mem_filter.mpr ⟨hps hx, subset_convexHull ℝ _ hx⟩)
   exact hut (InPosition.forced hc hup hx (mem_filter.mp hxu).2)
 
-private theorem triangle_mem {t : Set Plane} {a b c z : Plane} (ha : a ∈ t) (hb : b ∈ t)
-    (hc : c ∈ t) (hu : 0 < turn z b c) (hv : 0 < turn z c a) (hw : 0 < turn z a b) :
-    z ∈ convexHull ℝ t := by
-  let d := turn z b c + turn z c a + turn z a b
-  have hd : 0 < d := by unfold d; positivity
-  let w : Fin 3 → ℝ := ![turn z b c / d, turn z c a / d, turn z a b / d]
-  let p : Fin 3 → Plane := ![a, b, c]
-  have he : ∑ i, w i • p i = z := by
-    rw [Fin.sum_univ_three]
-    ext i
-    simp only [p, w, Matrix.cons_val, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    fin_cases i <;> simp <;> field_simp <;> unfold d turn <;> ring
-  rw [← he]
-  refine (convex_convexHull ℝ t).sum_mem ?_ ?_ ?_
-  · intro i _
-    fin_cases i
-    · exact (div_pos hu hd).le
-    · exact (div_pos hv hd).le
-    · exact (div_pos hw hd).le
-  · simp [w, Fin.sum_univ_three, ← add_div, d, hd.ne']
-  · intro i _
-    apply subset_convexHull ℝ _
-    fin_cases i
-    · exact ha
-    · exact hb
-    · exact hc
-
-private theorem turn_ends {t : Finset Plane} {z : Plane}
-    (hnt : NonTrilinear (↑(insert z t) : Set Plane)) (hne : t.Nonempty)
-    (hz : z ∉ convexHull ℝ (t : Set Plane)) :
-    (∃ b ∈ t, ∀ a ∈ t, a ≠ b → 0 < turn z a b) ∧
-      (∃ a ∈ t, ∀ b ∈ t, b ≠ a → 0 < turn z a b) := by
-  classical
-  have hzt (a : Plane) (ha : a ∈ t) : z ≠ a := fun he => hz (he ▸ subset_convexHull ℝ _ ha)
-  have hnn {a b : Plane} (ha : a ∈ t) (hb : b ∈ t) (hne : a ≠ b) : turn z a b ≠ 0 :=
-    turn_ne_zero (hzt _ ha) (hnt (mem_insert_self _ _) (mem_insert_of_mem ha)
-      (mem_insert_of_mem hb) (hzt _ ha) hne (hzt _ hb))
-  let prev (a : Plane) := t.filter fun b => 0 < turn z b a
-  have hlt {a b : Plane} (ha : a ∈ t) (hb : b ∈ t) (hab : a ≠ b)
-      (h : turn z a b ≤ 0) : (prev b).card < (prev a).card := by
-    have hba : 0 < turn z b a := by
-      rw [turn_rotate, turn_swap, ← turn_rotate]
-      exact neg_pos.mpr (lt_of_le_of_ne h (hnn ha hb hab))
-    apply card_lt_card
-    constructor
-    · intro x hx
-      obtain ⟨hxt, hxb⟩ := mem_filter.mp hx
-      refine mem_filter.mpr ⟨hxt, ?_⟩
-      have hxa : x ≠ a := by
-        rintro rfl
-        exact h.not_gt hxb
-      apply lt_of_not_ge
-      intro hax
-      have hax' : 0 < turn z a x := by
-        rw [turn_rotate, turn_swap, ← turn_rotate]
-        exact neg_pos.mpr (lt_of_le_of_ne hax (hnn hxt ha hxa))
-      exact hz (triangle_mem hxt hb ha hba hax' hxb)
-    · intro he
-      have hbb : b ∈ prev b := he (mem_filter.mpr ⟨hb, hba⟩)
-      have hzero : turn z b b = 0 := by unfold turn; ring
-      exact (mem_filter.mp hbb).2.ne hzero.symm
-  obtain ⟨b, hb, hmax⟩ := t.exists_max_image (fun a => (prev a).card) hne
-  obtain ⟨a, ha, hmin⟩ := t.exists_min_image (fun a => (prev a).card) hne
-  exact ⟨⟨b, hb, fun x hx hxb => lt_of_not_ge fun h => (hlt hx hb hxb h).not_ge (hmax x hx)⟩,
-    ⟨a, ha, fun x hx hxa => lt_of_not_ge fun h => (hlt ha hx hxa.symm h).not_ge (hmin x hx)⟩⟩
-
-private theorem Clean.six {s p : Finset Plane} (h : Clean s p) (hn : 6 ≤ p.card) :
-    ∃ u : Finset Plane, u.card = 6 ∧ Clean s u := by
-  obtain ⟨u, hu, hc⟩ := exists_subset_card_eq hn
-  have hup := coe_subset.mpr hu
-  refine ⟨u, hc, hu.trans h.1, h.2.1.mono hup, ?_⟩
-  intro x hx hm
-  exact convexIndependent_set_iff_inter_convexHull_subset.mp h.2.1 _ hup
-    ⟨h.2.2 x hx (convexHull_mono hup hm), hm⟩
-
-private theorem turn_nonneg {a b : Plane} {t : Set Plane} {x : Plane}
-    (h : ∀ y ∈ t, 0 ≤ turn a b y) (hx : x ∈ convexHull ℝ t) : 0 ≤ turn a b x := by
-  have hc : Convex ℝ {y | 0 ≤ turn a b y} := by
-    intro u hu v hv r d hr hd hrd
-    rw [Set.mem_ofPred_eq]
-    rw [turn_affine _ _ _ _ hrd]
-    exact add_nonneg (mul_nonneg hr hu) (mul_nonneg hd hv)
-  exact convexHull_min (fun y hy => h y hy) hc hx
-
-private theorem turn_pos {a b : Plane} {t : Set Plane} {x : Plane}
-    (h : ∀ y ∈ t, 0 < turn a b y) (hx : x ∈ convexHull ℝ t) : 0 < turn a b x := by
-  have hc : Convex ℝ {y | 0 < turn a b y} := by
-    rw [convex_iff_forall_pos]
-    intro u hu v hv r d hr hd hrd
-    rw [Set.mem_ofPred_eq]
-    rw [turn_affine _ _ _ _ hrd]
-    exact add_pos (mul_pos hr hu) (mul_pos hd hv)
-  exact convexHull_min (fun y hy => h y hy) hc hx
-
-/-- `a, b` are consecutive in `q`: all its other points are strictly on the right of `a b`. -/
-private def Edge (q : Finset Plane) (a b : Plane) : Prop :=
-  a ∈ q ∧ b ∈ q ∧ a ≠ b ∧ ∀ y ∈ q, y ≠ a → y ≠ b → turn a b y < 0
-
-/-- The points of `p` strictly on the left of `a b`. -/
-private noncomputable def cap (p : Finset Plane) (a b : Plane) :=
-  p.filter fun x => 0 < turn a b x
-
-private theorem Edge.clean {s p : Finset Plane} {a b : Plane} (hp : p ⊆ s)
-    (hc : InPosition p) (he : Edge (inside s p \ p) a b) :
-    Clean s (insert a (insert b (cap p a b))) := by
-  classical
-  obtain ⟨ha, hb, hab, hside⟩ := he
-  let u := insert a (insert b (cap p a b))
-  have hleft : turn a b a = 0 := by simp [turn]
-  have hright : turn a b b = 0 := by unfold turn; ring
-  have hu : u ⊆ inside s p := by
-    intro y hy
-    rcases mem_insert.mp hy with rfl | hy
-    · exact (mem_sdiff.mp ha).1
-    rcases mem_insert.mp hy with rfl | hy
-    · exact (mem_sdiff.mp hb).1
-    have hyp := (mem_filter.mp hy).1
-    exact mem_filter.mpr ⟨hp hyp, subset_convexHull ℝ _ hyp⟩
-  have hub : (u : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
-    (coe_subset.mpr hu).trans inside_sub
-  have hpositive (y : Plane) (hy : y ∈ u) (hya : y ≠ a) (hyb : y ≠ b) : 0 < turn a b y :=
-    (mem_filter.mp ((mem_insert.mp ((mem_insert.mp hy).resolve_left hya)).resolve_left hyb)).2
-  refine ⟨hu.trans (filter_subset _ _),
-    convexIndependent_set_iff_notMem_convexHull_sdiff.mpr ?_, ?_⟩
-  · intro x hx
-    by_cases hxa : x = a
-    · subst x
-      exact supported_not_mem (r := 1) hleft hright hab (fun y hy hyb =>
-        by simpa only [one_mul] using hpositive y hy.1 hy.2 hyb)
-    by_cases hxb : x = b
-    · subst x
-      exact supported_not_mem (r := 1) hright hleft hab.symm (fun y hy hya =>
-        by simpa only [one_mul] using hpositive y hy.1 hya hy.2)
-    have hxp : x ∈ p := (mem_filter.mp ((mem_insert.mp
-      ((mem_insert.mp hx).resolve_left hxa)).resolve_left hxb)).1
-    rw [← coe_erase]
-    intro hm
-    exact notMem_erase _ _ (hc.forced ((coe_subset.mpr (erase_subset _ u)).trans hub) hxp hm)
-  · intro x hx hm
-    by_cases hxp : x ∈ p
-    · exact hc.forced hub hxp hm
-    have hxi : x ∈ inside s p \ p := mem_sdiff.mpr
-      ⟨mem_filter.mpr ⟨hx, convexHull_min hub (convex_convexHull ℝ _) hm⟩, hxp⟩
-    by_contra hxu
-    have hn := hside x hxi (fun e => hxu (e ▸ mem_insert_self _ _))
-      (fun e => hxu (e ▸ mem_insert_of_mem (mem_insert_self _ _)))
-    refine hn.not_ge (turn_nonneg ?_ hm)
-    intro y hy
-    by_cases hya : y = a
-    · rw [hya, hleft]
-    by_cases hyb : y = b
-    · rw [hyb, hright]
-    exact (hpositive y hy hya hyb).le
-
-private theorem layer_exists (r : Finset Plane) :
-    ∃ q ⊆ r, InPosition q ∧ (r : Set Plane) ⊆ convexHull ℝ (q : Set Plane) := by
-  classical
-  have hfin := r.finite_toSet.subset (extremePoints_convexHull_subset (𝕜 := ℝ))
-  refine ⟨hfin.toFinset, coe_subset.mp ?_, ?_, ?_⟩
-  · rw [Set.Finite.coe_toFinset]
-    exact extremePoints_convexHull_subset
-  · exact (convex_convexHull ℝ (r : Set Plane)).convexIndependent_extremePoints.mono
-      (by rw [Set.Finite.coe_toFinset])
-  · rw [Set.Finite.coe_toFinset, hull_vertices]
-    exact subset_convexHull ℝ _
-
-private theorem exists_edge {s q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hq : q ⊆ s) (hc : InPosition q) (hn : 1 < q.card) {b : Plane} (hb : b ∈ q) :
-    ∃ a, Edge q a b := by
-  have hnt : NonTrilinear (↑(insert b (q.erase b)) : Set Plane) := by
-    rw [insert_erase hb]
-    exact NonTrilinear.subset (coe_subset.mpr hq) hs
-  have hne : (q.erase b).Nonempty := card_pos.mp (by rw [card_erase_of_mem hb]; omega)
-  have hb' : b ∉ convexHull ℝ (↑(q.erase b) : Set Plane) := by
-    rw [coe_erase]
-    exact convexIndependent_set_iff_notMem_convexHull_sdiff.mp hc _ hb
-  obtain ⟨a, ha, hat⟩ := (turn_ends hnt hne hb').2
-  obtain ⟨hab, haq⟩ := mem_erase.mp ha
-  refine ⟨a, haq, hb, hab, ?_⟩
-  intro y hy hya hyb
-  rw [turn_swap, neg_lt_zero]
-  exact hat _ (mem_erase.mpr ⟨hyb, hy⟩) hya
-
-private theorem Edge.lift {s q r : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hr : r ⊆ s) (hq : q ⊆ r) (hcover : (r : Set Plane) ⊆ convexHull ℝ (q : Set Plane))
-    {a b : Plane} (he : Edge q a b) : Edge r a b := by
-  obtain ⟨ha, hb, hab, hside⟩ := he
-  refine ⟨hq ha, hq hb, hab, ?_⟩
-  intro y hy hya hyb
-  have hnonzero := turn_ne_zero hab (hs (hr (hq ha)) (hr (hq hb)) (hr hy) hab hyb.symm hya.symm)
-  apply lt_of_le_of_ne _ hnonzero
-  rw [turn_swap, neg_nonpos]
-  refine turn_nonneg ?_ (hcover hy)
-  intro z hz
-  rw [turn_swap, neg_nonneg]
-  by_cases hza : z = a
-  · simp [hza, turn]
-  by_cases hzb : z = b
-  · rw [hzb]
-    exact le_of_eq (by unfold turn; ring)
-  exact (hside z hz hza hzb).le
-
-private theorem cap_bound {s p q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hp : p ⊆ s) (hc : InPosition p) (hq : q ⊆ inside s p \ p) (hqc : InPosition q)
-    (hcover : (↑(inside s p \ p) : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) (hn : 1 < q.card)
-    (hno : ¬ ∃ u : Finset Plane, u.card = 6 ∧ Clean s u) : p.card ≤ 3 * q.card := by
-  classical
-  have hr : inside s p \ p ⊆ s := sdiff_subset.trans (filter_subset _ _)
-  have hqs := hq.trans hr
-  have hpc : (q : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
-    (coe_subset.mpr (hq.trans sdiff_subset)).trans inside_sub
-  have he (b : Plane) (hb : b ∈ q) := exists_edge hs hqs hqc hn hb
-  choose! a ha using he
-  let C (b : Plane) := cap p (a b) b
-  have hcov : p ⊆ q.biUnion C := by
-    intro x hx
-    have hnq : x ∉ convexHull ℝ (q : Set Plane) := by
-      intro hm
-      exact (mem_sdiff.mp (hq (hc.forced hpc hx hm))).2 hx
-    have hnt := NonTrilinear.subset (coe_subset.mpr (insert_subset (hp hx) hqs)) hs
-    obtain ⟨b, hb, hbt⟩ := (turn_ends hnt (card_pos.mp (by omega)) hnq).1
-    refine mem_biUnion.mpr ⟨b, hb, mem_filter.mpr ⟨hx, ?_⟩⟩
-    rw [← turn_rotate]
-    exact hbt _ (ha b hb).1 (ha b hb).2.2.1
-  rw [mul_comm]
-  refine (card_le_card hcov).trans (card_biUnion_le_card_mul q C 3 ?_)
-  intro b hb
-  have hedge := (ha b hb).lift hs hr hq hcover
-  have hclean := hedge.clean hp hc
-  have hbs : b ∉ C b := fun h => (mem_sdiff.mp hedge.2.1).2 (mem_filter.mp h).1
-  have has : a b ∉ insert b (C b) := fun h =>
-    (mem_sdiff.mp hedge.1).2 (mem_filter.mp ((mem_insert.mp h).resolve_left hedge.2.2.1)).1
-  by_contra! hcount
-  apply hno
-  apply hclean.six
-  change 6 ≤ (insert (a b) (insert b (C b))).card
-  rw [card_insert_of_notMem has, card_insert_of_notMem hbs]
-  omega
-
-private theorem six_of_small {s p q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hp : p ⊆ s) (hn : 34 ≤ p.card) (hc : InPosition p) (hq : q ⊆ inside s p \ p)
-    (hcover : (↑(inside s p \ p) : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) (hnq : q.card ≤ 1) :
-    ∃ u : Finset Plane, u.card = 6 ∧ Clean s u := by
-  classical
-  rcases Nat.eq_zero_or_pos q.card with h0 | hpos
-  · have hclean : Clean s p := by
-      refine ⟨hp, hc, ?_⟩
-      intro x hx hm
-      by_contra hxp
-      have he := hcover (mem_sdiff.mpr ⟨mem_filter.mpr ⟨hx, hm⟩, hxp⟩)
-      simp [card_eq_zero.mp h0] at he
-    exact hclean.six (by omega)
-  obtain ⟨a, rfl⟩ := card_eq_one.mp (show q.card = 1 by omega)
-  have ha := mem_sdiff.mp (hq (mem_singleton_self a))
-  have has := (mem_filter.mp ha.1).1
-  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < p.card by omega)
-  have hab : a ≠ b := fun e => ha.2 (e.symm ▸ hb)
-  have hz (x : Plane) (hx : x ∈ p.erase b) : turn a b x ≠ 0 := by
-    obtain ⟨hxb, hxp⟩ := mem_erase.mp hx
-    exact turn_ne_zero hab (hs has (hp hb) (hp hxp) hab hxb.symm (fun e => ha.2 (e ▸ hxp)))
-  have hsix (u : Finset Plane) (hu : u ⊆ p) (hu6 : 6 ≤ u.card)
-      (h : a ∉ convexHull ℝ (u : Set Plane)) : ∃ w : Finset Plane, w.card = 6 ∧ Clean s w := by
-    have hup := coe_subset.mpr hu
-    apply Clean.six (p := u) _ hu6
-    refine ⟨hu.trans hp, hc.mono hup, ?_⟩
-    intro x hx hm
-    by_cases hxp : x ∈ p
-    · exact convexIndependent_set_iff_inter_convexHull_subset.mp hc _ hup ⟨hxp, hm⟩
-    have he := hcover (mem_sdiff.mpr
-      ⟨mem_filter.mpr ⟨hx, convexHull_mono hup hm⟩, hxp⟩)
-    simp only [coe_singleton, convexHull_singleton, Set.mem_singleton_iff] at he
-    exact (h (he ▸ hm)).elim
-  let pos (x : Plane) := 0 < turn a b x
-  have hsum := card_filter_add_card_filter_not (s := p.erase b) pos
-  rw [card_erase_of_mem hb] at hsum
-  by_cases hu : 6 ≤ ((p.erase b).filter pos).card
-  · apply hsix _ ((filter_subset _ _).trans (erase_subset _ p)) hu
-    intro hm
-    have hv := turn_pos (a := a) (b := b) (fun x hx => (mem_filter.mp hx).2) hm
-    simp [turn] at hv
-  · apply hsix ((p.erase b).filter fun x => ¬pos x)
-      ((filter_subset _ _).trans (erase_subset _ p)) (by omega)
-    intro hm
-    have hv : 0 < turn b a a := by
-      refine turn_pos ?_ hm
-      intro x hx
-      rw [turn_swap, neg_pos]
-      exact lt_of_le_of_ne (not_lt.mp (mem_filter.mp hx).2) (hz x (mem_filter.mp hx).1)
-    have he : turn b a a = 0 := by unfold turn; ring
-    exact hv.ne he.symm
-
 private theorem turn_flip (x y z : Plane) : turn x y z = -turn x z y := by
   rw [turn_rotate, turn_swap, ← turn_rotate]
 
@@ -587,277 +296,6 @@ private theorem gp_turn {s : Finset Plane} (hs : NonTrilinear (s : Set Plane))
     {x y z : Plane} (hx : x ∈ s) (hy : y ∈ s) (hz : z ∈ s)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) : turn x y z ≠ 0 :=
   turn_ne_zero hxy (hs hx hy hz hxy hyz hxz)
-
-/-- `x` is on the left of `a b`, in the sector between `a` and `b` seen from `z`. -/
-private def Wedge (a b z x : Plane) : Prop :=
-  0 < turn a b x ∧ 0 < turn z b x ∧ 0 < turn z x a
-
-private theorem radial_sector {s p q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hp : p ⊆ s) (hc : InPosition p) (hq : q ⊆ inside s p \ p)
-    (hcover : (↑(inside s p \ p) : Set Plane) ⊆ convexHull ℝ (q : Set Plane))
-    {z : Plane} (hz : z ∈ inside s p \ p) (hzq : z ∉ q)
-    {f : Plane → Plane} (hf : ∀ b ∈ q, Edge q (f b) b)
-    {x : Plane} (hx : x ∈ p) : ∃ b ∈ q, Wedge (f b) b z x := by
-  classical
-  have hrs : inside s p \ p ⊆ s := sdiff_subset.trans (filter_subset _ _)
-  have hqs := hq.trans hrs
-  have hzs := hrs hz
-  have hzx : z ≠ x := fun e => (mem_sdiff.mp hz).2 (e ▸ hx)
-  have hzj {j} (hj : j ∈ q) : z ≠ j := fun e => hzq (e ▸ hj)
-  have hxj {j} (hj : j ∈ q) : x ≠ j := fun e => (mem_sdiff.mp (hq hj)).2 (e ▸ hx)
-  let t := q.filter fun y => 0 < turn z y x
-  have hne : t.Nonempty := by
-    by_contra hempty
-    have hpos : 0 < turn z x z := by
-      refine turn_pos ?_ (hcover hz)
-      intro y hy
-      have hnon := gp_turn hs hzs (hqs hy) (hp hx) (hzj hy) hzx (hxj hy).symm
-      rw [turn_flip, neg_pos]
-      exact lt_of_le_of_ne (not_lt.mp (fun h => hempty ⟨y, mem_filter.mpr ⟨hy, h⟩⟩)) hnon
-    simp [turn] at hpos
-  have hzt : z ∉ convexHull ℝ (t : Set Plane) := by
-    intro hm
-    have hneg : 0 < turn x z z := by
-      refine turn_pos ?_ hm
-      intro y hy
-      rw [turn_rotate]
-      exact (mem_filter.mp hy).2
-    exact hneg.ne (by unfold turn; ring)
-  have hnt := NonTrilinear.subset (coe_subset.mpr
-    (insert_subset hzs (show t ⊆ s from (filter_subset _ _).trans hqs))) hs
-  obtain ⟨b, hb, hlast⟩ := (turn_ends hnt hne hzt).1
-  obtain ⟨hbq, hbx⟩ := mem_filter.mp hb
-  let a := f b
-  have he : Edge q a b := hf b hbq
-  have haz : turn a b z < 0 := (he.lift hs hrs hq hcover).2.2.2 z hz (hzj he.1) (hzj hbq)
-  have hxa : 0 < turn z x a := by
-    by_contra! h
-    have ht : a ∈ t := by
-      refine mem_filter.mpr ⟨he.1, ?_⟩
-      rw [turn_flip, neg_pos]
-      exact lt_of_le_of_ne h (gp_turn hs hzs (hp hx) (hqs he.1) hzx (hzj he.1) (hxj he.1))
-    rw [← turn_rotate] at haz
-    exact haz.not_ge (hlast _ ht he.2.2.1).le
-  refine ⟨b, hbq, ?_, hbx, hxa⟩
-  by_contra! h
-  have hba : 0 < turn x b a := by
-    rw [turn_rotate, turn_swap, neg_pos]
-    exact lt_of_le_of_ne h (gp_turn hs (hqs he.1) (hqs hbq) (hp hx)
-      he.2.2.1 (hxj he.1).symm (hxj hbq).symm)
-  have hxb : 0 < turn x z b := by rwa [turn_rotate]
-  have hax : 0 < turn x a z := by rwa [← turn_rotate]
-  let r := inside s p \ p
-  have hmem : x ∈ convexHull ℝ (r : Set Plane) :=
-    triangle_mem hz (hq hbq) (hq he.1) hba hax hxb
-  exact (mem_sdiff.mp (hc.forced ((coe_subset.mpr sdiff_subset).trans inside_sub) hx hmem)).2 hx
-
-private theorem Wedge.mono {a b z x y : Plane} (h : Wedge a b z x)
-    (hz : 0 < turn b a z) (hy : 0 < turn b a y)
-    (hu : 0 < turn z b y) (hv : 0 < turn z y a) : Wedge a b y x := by
-  obtain ⟨hx, hx₁, hx₂⟩ := h
-  refine ⟨hx, pos_of_mul_pos_right ?_ hz.le, pos_of_mul_pos_right ?_ hz.le⟩
-  · have he : turn b a z * turn y b x =
-        turn b a y * turn z b x + turn z b y * turn a b x := by
-      unfold turn
-      ring
-    rw [he]
-    exact add_pos (mul_pos hy hx₁) (mul_pos hu hx)
-  · have he : turn b a z * turn y x a =
-        turn b a y * turn z x a + turn z y a * turn a b x := by
-      unfold turn
-      ring
-    rw [he]
-    exact add_pos (mul_pos hy hx₂) (mul_pos hv hx)
-
-private theorem wedge_apex {r t : Finset Plane} {a b z : Plane} (he : Edge r a b)
-    (hz : z ∈ r) (haz : z ≠ a) (hbz : z ≠ b) (ht : ∀ x ∈ t, Wedge a b z x) :
-    ∃ w ∈ r, 0 < turn b a w ∧ (∀ x ∈ t, Wedge a b w x) ∧
-      ∀ y ∈ r, 0 < turn b a y → 0 < turn w b y → 0 < turn w y a → False := by
-  classical
-  let choices := r.filter fun w => 0 < turn b a w ∧ ∀ x ∈ t, Wedge a b w x
-  have hpos : 0 < turn b a z := by
-    rw [turn_swap, neg_pos]
-    exact he.2.2.2 z hz haz hbz
-  obtain ⟨w, hw, hmin⟩ := choices.exists_min_image (turn b a) ⟨z, mem_filter.mpr ⟨hz, hpos, ht⟩⟩
-  obtain ⟨hwr, hwpos, hwt⟩ := mem_filter.mp hw
-  refine ⟨w, hwr, hwpos, hwt, ?_⟩
-  intro y hy hpy hu hv
-  have hyv : y ∈ choices := mem_filter.mpr ⟨hy, hpy,
-    fun x hx => (hwt x hx).mono hwpos hpy hu hv⟩
-  have heq : turn b a w = turn b a y + turn w b y + turn w y a := by
-    unfold turn
-    ring
-  linarith only [hmin y hyv, heq, hu, hv]
-
-private theorem clean_sector {s p t : Finset Plane} {a b z : Plane}
-    (hs : NonTrilinear (s : Set Plane)) (hp : p ⊆ s) (hc : InPosition p)
-    (he : Edge (inside s p \ p) a b) (hz : z ∈ inside s p \ p) (haz : z ≠ a) (hbz : z ≠ b)
-    (htp : t ⊆ p) (ht : ∀ x ∈ t, Wedge a b z x) :
-    ∃ w ∈ inside s p \ p, 0 < turn b a w ∧ (∀ x ∈ t, Wedge a b w x) ∧
-      Clean s (insert w (insert a (insert b t))) ∧
-      (insert w (insert a (insert b t))).card = t.card + 3 := by
-  classical
-  obtain ⟨w, hw, hwpos, hwt, hem⟩ := wedge_apex he hz haz hbz ht
-  obtain ⟨ha, hb, hab, hside⟩ := he
-  have hwa : w ≠ a := by
-    rintro rfl
-    exact hwpos.ne (by unfold turn; ring)
-  have hwb : w ≠ b := by
-    rintro rfl
-    simp [turn] at hwpos
-  have hna : a ∉ t := fun h => (mem_sdiff.mp ha).2 (htp h)
-  have hnb : b ∉ t := fun h => (mem_sdiff.mp hb).2 (htp h)
-  have hnw : w ∉ t := fun h => (mem_sdiff.mp hw).2 (htp h)
-  refine ⟨w, hw, hwpos, hwt, ?_, ?_⟩
-  case refine_2 => simp [hwa, hwb, hab, hna, hnb, hnw]
-  let u := insert w (insert a (insert b t))
-  have hu : u ⊆ inside s p := by
-    refine insert_subset (mem_sdiff.mp hw).1 (insert_subset (mem_sdiff.mp ha).1
-      (insert_subset (mem_sdiff.mp hb).1 ?_))
-    exact fun x hx => mem_filter.mpr ⟨hp (htp hx), subset_convexHull ℝ _ (htp hx)⟩
-  have hus : u ⊆ s := hu.trans (filter_subset _ _)
-  have hup := (coe_subset.mpr hu).trans inside_sub
-  have h₁ (x : Plane) (hx : x ∈ u) (hxw : x ≠ w) (hxb : x ≠ b) : 0 < turn w b x := by
-    rcases mem_insert.mp ((mem_insert.mp hx).resolve_left hxw) with rfl | hx
-    · rwa [turn_rotate]
-    exact (hwt x ((mem_insert.mp hx).resolve_left hxb)).2.1
-  have h₂ (x : Plane) (hx : x ∈ u) (hxw : x ≠ w) (hxa : x ≠ a) : 0 < turn a w x := by
-    rw [turn_rotate]
-    rcases mem_insert.mp ((mem_insert.mp ((mem_insert.mp hx).resolve_left hxw)).resolve_left hxa)
-      with rfl | hx
-    · rwa [turn_rotate]
-    exact (hwt x hx).2.2
-  refine ⟨hus, convexIndependent_set_iff_notMem_convexHull_sdiff.mpr ?_, ?_⟩
-  · intro x hx
-    by_cases hxw : x = w
-    · subst x
-      apply supported_not_mem (a := w) (b := b) (y := b) (r := 1)
-        (by simp [turn]) (by unfold turn; ring) hwb
-      intro y hy hyb
-      rw [one_mul]
-      exact h₁ y hy.1 hy.2 hyb
-    by_cases hxa : x = a
-    · subst x
-      apply supported_not_mem (a := a) (b := w) (y := w) (r := 1)
-        (by simp [turn]) (by unfold turn; ring) hwa.symm
-      intro y hy hyw
-      rw [one_mul]
-      exact h₂ y hy.1 hyw hy.2
-    by_cases hxb : x = b
-    · subst x
-      apply supported_not_mem (a := w) (b := b) (y := w) (r := 1)
-        (by unfold turn; ring) (by simp [turn]) hwb.symm
-      intro y hy hyw
-      rw [one_mul]
-      exact h₁ y hy.1 hyw hy.2
-    have hxt := (mem_insert.mp ((mem_insert.mp ((mem_insert.mp hx).resolve_left hxw)).resolve_left
-      hxa)).resolve_left hxb
-    rw [← coe_erase]
-    intro hm
-    exact notMem_erase _ _ (hc.forced ((coe_subset.mpr (erase_subset _ u)).trans hup) (htp hxt) hm)
-  · intro x hx hm
-    by_cases hxp : x ∈ p
-    · exact hc.forced hup hxp hm
-    have hxr : x ∈ inside s p \ p := mem_sdiff.mpr
-      ⟨mem_filter.mpr ⟨hx, convexHull_min hup (convex_convexHull ℝ _) hm⟩, hxp⟩
-    by_contra hxu
-    have hxw : x ≠ w := fun e => hxu (e ▸ mem_insert_self _ _)
-    have hxa : x ≠ a := fun e => hxu (e ▸ mem_insert_of_mem (mem_insert_self _ _))
-    have hxb : x ≠ b := fun e =>
-      hxu (e ▸ mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _)))
-    have hws := hus (mem_insert_self _ _)
-    have has := hus (mem_insert_of_mem (mem_insert_self _ _))
-    have hbs := hus (mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _)))
-    apply hem x hxr
-    · rw [turn_swap, neg_pos]
-      exact hside x hxr hxa hxb
-    · apply lt_of_le_of_ne _ (gp_turn hs hws hbs hx hwb hxw.symm hxb.symm).symm
-      refine turn_nonneg ?_ hm
-      intro y hy
-      by_cases hyw : y = w
-      · simp [hyw, turn]
-      by_cases hyb : y = b
-      · rw [hyb]; exact le_of_eq (by unfold turn; ring)
-      exact (h₁ y hy hyw hyb).le
-    · rw [← turn_rotate]
-      apply lt_of_le_of_ne _ (gp_turn hs has hws hx hwa.symm hxa.symm hxw.symm).symm
-      refine turn_nonneg ?_ hm
-      intro y hy
-      by_cases hya : y = a
-      · simp [hya, turn]
-      by_cases hyw : y = w
-      · rw [hyw]; exact le_of_eq (by unfold turn; ring)
-      exact (h₂ y hy hyw hya).le
-
-private theorem Clean.extend {s u : Finset Plane} (h : Clean s u) {x : Plane}
-    (hx : x ∈ s) (hxu : x ∉ u) (hi : InPosition (insert x u)) :
-    ∃ v : Finset Plane, v.card = u.card + 1 ∧ Clean s v := by
-  classical
-  let choices := inside s (insert x u) \ u
-  have he : choices.Nonempty := ⟨x, mem_sdiff.mpr
-    ⟨mem_filter.mpr ⟨hx, subset_convexHull ℝ _ (mem_insert_self _ _)⟩, hxu⟩⟩
-  obtain ⟨w, hw, hmin⟩ := choices.exists_min_image (fun z => (inside s (insert z u)).card) he
-  obtain ⟨hwi, hwu⟩ := mem_sdiff.mp hw
-  obtain ⟨hws, hwx⟩ := mem_filter.mp hwi
-  have hsub {a b : Plane} (ha : a ∈ convexHull ℝ (↑(insert b u) : Set Plane)) :
-      (↑(insert a u) : Set Plane) ⊆ convexHull ℝ (↑(insert b u) : Set Plane) := by
-    intro y hy
-    rcases mem_insert.mp hy with rfl | hy
-    · exact ha
-    exact subset_convexHull ℝ _ (mem_insert_of_mem hy)
-  have hiw : InPosition (insert w u) := by
-    apply convexIndependent_set_iff_notMem_convexHull_sdiff.mpr
-    intro z hz
-    rw [← coe_erase]
-    rcases mem_insert.mp hz with rfl | hzu
-    · rw [erase_insert hwu]
-      exact fun hm => hwu (h.2.2 _ hws hm)
-    · intro hm
-      exact notMem_erase _ _ (hi.forced
-        ((coe_subset.mpr (erase_subset _ _)).trans (hsub hwx)) (mem_insert_of_mem hzu) hm)
-  refine ⟨insert w u, card_insert_of_notMem hwu, insert_subset hws h.1, hiw, ?_⟩
-  intro y hy hym
-  by_cases hyu : y ∈ u
-  · exact mem_insert_of_mem hyu
-  have hyc : y ∈ choices := mem_sdiff.mpr ⟨mem_filter.mpr
-    ⟨hy, convexHull_min (hsub hwx) (convex_convexHull ℝ _) hym⟩, hyu⟩
-  have hle : inside s (insert y u) ⊆ inside s (insert w u) := by
-    intro z hz
-    obtain ⟨hzs, hzm⟩ := mem_filter.mp hz
-    exact mem_filter.mpr ⟨hzs, convexHull_min (hsub hym) (convex_convexHull ℝ _) hzm⟩
-  have heq := eq_of_subset_of_card_le hle (hmin y hyc)
-  have hw' : w ∈ inside s (insert y u) := by
-    rw [heq]
-    exact mem_filter.mpr ⟨hws, subset_convexHull ℝ _ (mem_insert_self _ _)⟩
-  have hwy := hiw.forced (hsub hym) (mem_insert_self _ _) (mem_filter.mp hw').2
-  exact mem_insert.mpr (Or.inl ((mem_insert.mp hwy).resolve_right hwu).symm)
-
-private theorem exposed_pair {a b : Plane} {u : Finset Plane} (hab : a ≠ b)
-    (h : ∀ x ∈ u, x ≠ a → x ≠ b → 0 < turn a b x) {x : Plane} (hx : x = a ∨ x = b) :
-    x ∉ convexHull ℝ ((u : Set Plane) \ {x}) := by
-  rcases hx with rfl | rfl
-  · apply supported_not_mem (a := x) (b := b) (y := b) (r := 1)
-      (by simp [turn]) (by unfold turn; ring) hab
-    intro y hy hyb
-    rw [one_mul]
-    exact h y hy.1 hy.2 hyb
-  · apply supported_not_mem (a := a) (b := x) (y := a) (r := 1)
-      (by unfold turn; ring) (by simp [turn]) hab.symm
-    intro y hy hya
-    rw [one_mul]
-    exact h y hy.1 hya hy.2
-
-/-- `expose c d`: in an explicit finite set, all points but `c, d` are left of `c d`,
-as the hypotheses in context say. -/
-local macro "expose " c:term:max d:term:max : tactic => `(tactic| (
-  refine ⟨$c, $d, by simp, by first | assumption | exact Ne.symm ‹_›, ?_⟩
-  intro y hy h₁ h₂
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-  (repeat' refine Or.elim hy (fun hy => ?_) (fun hy => ?_)) <;> subst hy <;>
-    first
-    | exact absurd rfl h₁
-    | exact absurd rfl h₂
-    | assumption))
 
 section
 
@@ -948,20 +386,15 @@ private theorem L.total {s : Finset Plane} (hs : NonTrilinear (s : Set Plane)) (
 
 end
 
-section
-
-/-- `a, b` are consecutive in `t`, all other points of `t` being on the right (for `σ = 1`). -/
-private def E (σ : ℝ) (t : Finset Plane) (a b : Plane) : Prop :=
-  a ∈ t ∧ b ∈ t ∧ a ≠ b ∧ ∀ y ∈ t, y ≠ a → y ≠ b → L σ b a y
-
-private theorem E.neg {σ : ℝ} {t : Finset Plane} {a b : Plane} (h : E σ t a b) : E (-σ) t b a :=
-  ⟨h.2.1, h.1, h.2.2.1.symm, fun y hy hb ha => L.neg.mpr (h.2.2.2 y hy ha hb)⟩
-
-private theorem edge_iff {t : Finset Plane} {a b : Plane} : E 1 t a b ↔ Edge t a b := by
-  unfold E Edge L
-  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ?_
-  refine forall₂_congr fun y _ => forall₂_congr fun _ _ => ?_
-  rw [one_mul, turn_swap a b y, neg_lt_zero]
+/-- If `p` is in convex position and `u` is contained in the convex hull of `p`, then a point `x` of
+`p` is not in the convex hull of the points of `u` other than `x`. -/
+private theorem InPosition.exposed {p u : Finset Plane} (hp : InPosition p)
+    (hu : (u : Set Plane) ⊆ convexHull ℝ (p : Set Plane)) {x : Plane} (hx : x ∈ p) :
+    x ∉ convexHull ℝ ((u : Set Plane) \ {x}) := by
+  classical
+  rw [← coe_erase]
+  exact fun hm => notMem_erase _ _
+    (hp.forced ((coe_subset.mpr (erase_subset _ u)).trans hu) hx hm)
 
 /-- Points of `s` inside the hull of `p`, other than `p`. -/
 private noncomputable def low (s p : Finset Plane) : Finset Plane := by
@@ -986,6 +419,385 @@ private theorem ne_p {s p : Finset Plane} {x y : Plane} (hx : x ∈ low s p) (hy
     := by
   rintro rfl
   exact low_p hx hy
+
+/-- If `p` is in convex position and `u` is contained in the convex hull of `p`, then a point of `s`
+in the convex hull of `u` is in `u` or in `low s p`. -/
+private theorem InPosition.mem_or_low {s p u : Finset Plane} (hp : InPosition p)
+    (hu : (u : Set Plane) ⊆ convexHull ℝ (p : Set Plane)) {x : Plane} (hx : x ∈ s)
+    (hm : x ∈ convexHull ℝ (u : Set Plane)) : x ∈ u ∨ x ∈ low s p := by
+  classical
+  by_cases hxp : x ∈ p
+  · exact Or.inl (hp.forced hu hxp hm)
+  · exact Or.inr (mem_sdiff.mpr
+      ⟨mem_filter.mpr ⟨hx, convexHull_min hu (convex_convexHull ℝ _) hm⟩, hxp⟩)
+
+/-- If `p` is in convex position, `q ⊆ low s p` and `low s p` is contained in the convex hull of
+`q`, then a point is in `low s q` exactly when it is in `low s p` and not in `q`. -/
+private theorem inner_iff {s p q : Finset Plane} (hc : InPosition p) (hq : q ⊆ low s p)
+    (hcov : (low s p : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) {y : Plane} :
+    y ∈ low s q ↔ y ∈ low s p ∧ y ∉ q := by
+  classical
+  refine ⟨fun h => ⟨(hc.mem_or_low (fun x hx => inside_sub (low_in (hq hx))) (low_s h)
+    (inside_sub (low_in h))).resolve_left (low_p h), low_p h⟩, fun h => ?_⟩
+  exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨low_s h.1, hcov h.1⟩, h.2⟩
+
+/-- A point `z` for which `z, b, c`, `z, c, a` and `z, a, b` all have orientation `σ` is in the
+convex hull of every set `t` containing `a`, `b` and `c`. -/
+private theorem triangle_mem {σ : ℝ} {t : Set Plane} {a b c z : Plane} (ha : a ∈ t) (hb : b ∈ t)
+    (hc : c ∈ t) (hu : L σ z b c) (hv : L σ z c a) (hw : L σ z a b) :
+    z ∈ convexHull ℝ t := by
+  unfold L at hu hv hw
+  let d := σ * turn z b c + σ * turn z c a + σ * turn z a b
+  have hd : 0 < d := by unfold d; positivity
+  let w : Fin 3 → ℝ := ![σ * turn z b c / d, σ * turn z c a / d, σ * turn z a b / d]
+  let p : Fin 3 → Plane := ![a, b, c]
+  have he : ∑ i, w i • p i = z := by
+    rw [Fin.sum_univ_three]
+    ext i
+    simp only [p, w, Matrix.cons_val, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    fin_cases i <;> simp <;> field_simp <;> unfold d turn <;> ring
+  rw [← he]
+  refine (convex_convexHull ℝ t).sum_mem ?_ ?_ ?_
+  · intro i _
+    fin_cases i
+    · exact (div_pos hu hd).le
+    · exact (div_pos hv hd).le
+    · exact (div_pos hw hd).le
+  · simp [w, Fin.sum_univ_three, ← add_div, d, hd.ne']
+  · intro i _
+    apply subset_convexHull ℝ _
+    fin_cases i
+    · exact ha
+    · exact hb
+    · exact hc
+
+/-- Let `σ = 1` or `σ = -1`, and let `t` be a nonempty finite set and `z` a point outside its convex
+hull such that no three points of `z` and `t` are collinear. Then `t` has a point `b` which is
+beyond `z a` for all other `a` in `t`, and a point `a` such that all other `b` in `t` are beyond
+`z a`. -/
+private theorem turn_ends {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {t : Finset Plane} {z : Plane}
+    (hnt : NonTrilinear (↑(insert z t) : Set Plane)) (hne : t.Nonempty)
+    (hz : z ∉ convexHull ℝ (t : Set Plane)) :
+    (∃ b ∈ t, ∀ a ∈ t, a ≠ b → L σ z a b) ∧ ∃ a ∈ t, ∀ b ∈ t, b ≠ a → L σ z a b := by
+  classical
+  have hzt (a : Plane) (ha : a ∈ t) : z ≠ a := fun he => hz (he ▸ subset_convexHull ℝ _ ha)
+  have htot {a b : Plane} (ha : a ∈ t) (hb : b ∈ t) (hab : a ≠ b) : L σ z a b ∨ L σ z b a :=
+    (L.total hnt hσ (mem_insert_self _ _) (mem_insert_of_mem ha) (mem_insert_of_mem hb) (hzt _ ha)
+      (hzt _ hb) hab).imp_right L.rot
+  let prev (a : Plane) := t.filter fun b => L σ z b a
+  have hlt {a b : Plane} (ha : a ∈ t) (hb : b ∈ t) (hab : a ≠ b)
+      (h : ¬ L σ z a b) : (prev b).card < (prev a).card := by
+    have hba := (htot ha hb hab).resolve_left h
+    apply card_lt_card
+    constructor
+    · intro x hx
+      obtain ⟨hxt, hxb⟩ := mem_filter.mp hx
+      refine mem_filter.mpr ⟨hxt, (htot hxt ha ?_).resolve_right fun hax =>
+        hz (triangle_mem hxt hb ha hba hax hxb)⟩
+      rintro rfl
+      exact h hxb
+    · intro he
+      exact (mem_filter.mp (he (mem_filter.mpr ⟨hb, hba⟩))).2.rot.ne₁ rfl
+  obtain ⟨b, hb, hmax⟩ := t.exists_max_image (fun a => (prev a).card) hne
+  obtain ⟨a, ha, hmin⟩ := t.exists_min_image (fun a => (prev a).card) hne
+  exact ⟨⟨b, hb, fun x hx hxb => by_contra fun h => (hlt hx hb hxb h).not_ge (hmax x hx)⟩,
+    ⟨a, ha, fun x hx hxa => by_contra fun h => (hlt ha hx hxa.symm h).not_ge (hmin x hx)⟩⟩
+
+private theorem Clean.sub {s u v : Finset Plane} (h : Clean s u) (hv : v ⊆ u) : Clean s v := by
+  have hvu := coe_subset.mpr hv
+  refine ⟨hv.trans h.1, h.2.1.mono hvu, fun x hx hm => ?_⟩
+  exact convexIndependent_set_iff_inter_convexHull_subset.mp h.2.1 _ hvu
+    ⟨h.2.2 x hx (convexHull_mono hvu hm), hm⟩
+
+private theorem Clean.six {s p : Finset Plane} (h : Clean s p) (hn : 6 ≤ p.card) :
+    ∃ u : Finset Plane, u.card = 6 ∧ Clean s u := by
+  obtain ⟨u, hu, hc⟩ := exists_subset_card_eq hn
+  exact ⟨u, hc, h.sub hu⟩
+
+/-- If all points of `t` are beyond `c d` then so is every point `y` of the convex hull of `t`. -/
+private theorem hull_side {σ : ℝ} {t : Set Plane} {c d y : Plane}
+    (h : ∀ v ∈ t, L σ c d v) (hy : y ∈ convexHull ℝ t) : L σ c d y := by
+  have hc : Convex ℝ {v | L σ c d v} := by
+    rw [convex_iff_forall_pos]
+    intro u hu v hv r x hr hx hrx
+    have := add_pos (mul_pos hr hu) (mul_pos hx hv)
+    rw [Set.mem_ofPred_eq, L, turn_affine _ _ _ _ hrx]
+    linarith
+  exact convexHull_min (fun v hv => h v hv) hc hy
+
+/-- If all points of `u` other than `c` and `d` are beyond `c d`, then a point `y` beyond `d c` is
+not in the convex hull of `u`. -/
+private theorem not_mem_hull {σ : ℝ} {u : Finset Plane} {c d y : Plane}
+    (h : ∀ v ∈ u, v ≠ c → v ≠ d → L σ c d v) (hy : L σ d c y) :
+    y ∉ convexHull ℝ (u : Set Plane) := by
+  have hc : Convex ℝ {v | ¬ L σ d c v} := by
+    intro v hv w hw r x hr hx hrx
+    have := add_nonpos (mul_nonpos_of_nonneg_of_nonpos hr (not_lt.mp hv))
+      (mul_nonpos_of_nonneg_of_nonpos hx (not_lt.mp hw))
+    rw [Set.mem_ofPred_eq, L, turn_affine _ _ _ _ hrx]
+    linarith
+  refine fun hm => (convexHull_min (t := {v | ¬ L σ d c v}) (fun v hv => ?_) hc hm) hy
+  rw [Set.mem_ofPred_eq]
+  intro hn
+  by_cases hvc : v = c
+  · exact hn.rot.ne₁ hvc.symm
+  by_cases hvd : v = d
+  · exact hn.rot'.ne₁ hvd
+  exact (h v hv hvc hvd).asymm hn
+
+/-- If all points of `u` other than `a ≠ b` are beyond `a b`, then for `x = a` and for `x = b` the
+point `x` is not in the convex hull of the other points of `u`. -/
+private theorem exposed_pair {σ : ℝ} {a b : Plane} {u : Finset Plane} (hab : a ≠ b)
+    (h : ∀ x ∈ u, x ≠ a → x ≠ b → L σ a b x) {x : Plane} (hx : x = a ∨ x = b) :
+    x ∉ convexHull ℝ ((u : Set Plane) \ {x}) := by
+  rcases hx with rfl | rfl
+  · exact supported_not_mem (a := x) (b := b) (y := b) (r := σ) (by simp [turn])
+      (by unfold turn; ring) hab fun y hy hyb => h y hy.1 hy.2 hyb
+  · exact supported_not_mem (a := a) (b := x) (y := a) (r := σ) (by unfold turn; ring)
+      (by simp [turn]) hab.symm fun y hy hya => h y hy.1 hya hy.2
+
+/-- `a, b` are consecutive in `t`, all other points of `t` being on the right (for `σ = 1`). -/
+private def E (σ : ℝ) (t : Finset Plane) (a b : Plane) : Prop :=
+  a ∈ t ∧ b ∈ t ∧ a ≠ b ∧ ∀ y ∈ t, y ≠ a → y ≠ b → L σ b a y
+
+private theorem E.neg {σ : ℝ} {t : Finset Plane} {a b : Plane} (h : E σ t a b) : E (-σ) t b a :=
+  ⟨h.2.1, h.1, h.2.2.1.symm, fun y hy hb ha => L.neg.mpr (h.2.2.2 y hy ha hb)⟩
+
+open Classical in
+/-- The points of `p` beyond the line from `a` to `b`. -/
+private noncomputable def V (σ : ℝ) (p : Finset Plane) (a b : Plane) : Finset Plane := p.filter
+    (L σ a b)
+
+private theorem mem_V {σ : ℝ} {p : Finset Plane} {a b x : Plane} : x ∈ V σ p a b ↔ x ∈ p ∧ L σ a b x
+    := by
+  classical
+  simp [V]
+
+/-- For `p ⊆ s` in convex position, the points of `p` beyond an edge `a b` of `low s p` form a clean
+polygon with that edge. -/
+private theorem E.clean {σ : ℝ} {s p : Finset Plane} {a b : Plane} (hp : p ⊆ s)
+    (hc : InPosition p) (he : E σ (low s p) a b) :
+    Clean s (insert a (insert b (V σ p a b))) := by
+  classical
+  obtain ⟨ha, hb, hab, hside⟩ := he
+  let u := insert a (insert b (V σ p a b))
+  have hu : u ⊆ inside s p := insert_subset (low_in ha) (insert_subset (low_in hb) fun y hy =>
+    mem_filter.mpr ⟨hp (mem_V.mp hy).1, subset_convexHull ℝ _ (mem_V.mp hy).1⟩)
+  have hub : (u : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
+    (coe_subset.mpr hu).trans inside_sub
+  have hV (y : Plane) (hy : y ∈ u) (hya : y ≠ a) (hyb : y ≠ b) : y ∈ p ∧ L σ a b y :=
+    mem_V.mp ((mem_insert.mp ((mem_insert.mp hy).resolve_left hya)).resolve_left hyb)
+  refine ⟨hu.trans (filter_subset _ _),
+    convexIndependent_set_iff_notMem_convexHull_sdiff.mpr fun x hx => ?_, fun x hx hm => ?_⟩
+  · by_cases hxab : x = a ∨ x = b
+    · exact exposed_pair hab (fun y hy hya hyb => (hV y hy hya hyb).2) hxab
+    · exact hc.exposed hub (hV x hx (fun h => hxab (Or.inl h)) fun h => hxab (Or.inr h)).1
+  · refine (hc.mem_or_low hub hx hm).elim id fun hxl => by_contra fun hxu => ?_
+    exact not_mem_hull (fun y hy hya hyb => (hV y hy hya hyb).2) (hside x hxl
+      (fun e => hxu (e ▸ mem_insert_self _ _))
+      fun e => hxu (e ▸ mem_insert_of_mem (mem_insert_self _ _))) hm
+
+/-- For `p ⊆ s` in convex position, if `s` contains no clean hexagon then at most three points of
+`p` are beyond an edge `a b` of `low s p`. -/
+private theorem E.card_V_le {σ : ℝ} {s p : Finset Plane} {a b : Plane} (hp : p ⊆ s)
+    (hc : InPosition p) (hno : ¬ ∃ u : Finset Plane, u.card = 6 ∧ Clean s u)
+    (he : E σ (low s p) a b) : (V σ p a b).card ≤ 3 := by
+  classical
+  have hb : b ∉ V σ p a b := fun h => low_p he.2.1 (mem_V.mp h).1
+  have ha : a ∉ insert b (V σ p a b) := fun h =>
+    low_p he.1 (mem_V.mp ((mem_insert.mp h).resolve_left he.2.2.1)).1
+  by_contra! hcount
+  apply hno
+  apply (he.clean hp hc).six
+  rw [card_insert_of_notMem ha, card_insert_of_notMem hb]
+  omega
+
+private theorem layer_exists (r : Finset Plane) :
+    ∃ q ⊆ r, InPosition q ∧ (r : Set Plane) ⊆ convexHull ℝ (q : Set Plane) := by
+  classical
+  have hfin := r.finite_toSet.subset (extremePoints_convexHull_subset (𝕜 := ℝ))
+  refine ⟨hfin.toFinset, coe_subset.mp ?_, ?_, ?_⟩
+  · rw [Set.Finite.coe_toFinset]
+    exact extremePoints_convexHull_subset
+  · exact (convex_convexHull ℝ (r : Set Plane)).convexIndependent_extremePoints.mono
+      (by rw [Set.Finite.coe_toFinset])
+  · rw [Set.Finite.coe_toFinset, hull_vertices]
+    exact subset_convexHull ℝ _
+
+/-- Let `σ = 1` or `σ = -1`, let no three points of `s` be collinear and let `q ⊆ s` be in convex
+position with more than one point. Then each point `a` of `q` is the start of an edge of `q` and the
+end of an edge of `q`. -/
+private theorem E.exists_adj {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {s q : Finset Plane}
+    (hs : NonTrilinear (s : Set Plane)) (hq : q ⊆ s) (hc : InPosition q) (hn : 1 < q.card)
+    {a : Plane} (ha : a ∈ q) : (∃ b, E σ q a b) ∧ ∃ b, E σ q b a := by
+  have hnt : NonTrilinear (↑(insert a (q.erase a)) : Set Plane) := by
+    rw [insert_erase ha]
+    exact NonTrilinear.subset (coe_subset.mpr hq) hs
+  have hne : (q.erase a).Nonempty := card_pos.mp (by rw [card_erase_of_mem ha]; omega)
+  have ha' : a ∉ convexHull ℝ (↑(q.erase a) : Set Plane) := by
+    rw [coe_erase]
+    exact convexIndependent_set_iff_notMem_convexHull_sdiff.mp hc _ ha
+  obtain ⟨⟨b, hb, hbt⟩, c, hc, hct⟩ := turn_ends hσ hnt hne ha'
+  obtain ⟨hba, hbq⟩ := mem_erase.mp hb
+  obtain ⟨hca, hcq⟩ := mem_erase.mp hc
+  exact ⟨⟨b, ha, hbq, hba.symm, fun y hy hya hyb => (hbt y (mem_erase.mpr ⟨hya, hy⟩) hyb).rot'⟩,
+    c, hcq, ha, hca, fun y hy hyc hya => hct y (mem_erase.mpr ⟨hya, hy⟩) hyc⟩
+
+/-- For `σ = 1` or `σ = -1` and `s` without three collinear points, an edge `a b` of `q` is also an
+edge of every set `r` with `q ⊆ r ⊆ s` contained in the convex hull of `q`. -/
+private theorem E.lift {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {s q r : Finset Plane}
+    (hs : NonTrilinear (s : Set Plane)) (hr : r ⊆ s) (hq : q ⊆ r)
+    (hcover : (r : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) {a b : Plane} (he : E σ q a b) :
+    E σ r a b := by
+  obtain ⟨ha, hb, hab, hside⟩ := he
+  refine ⟨hq ha, hq hb, hab, fun y hy hya hyb => ?_⟩
+  refine (L.total hs hσ (hr (hq ha)) (hr (hq hb)) (hr hy) hab hya.symm hyb.symm).resolve_left
+    fun h => ?_
+  exact not_mem_hull (fun z hz hzb hza => hside z hz hza hzb) h (hcover hy)
+
+private theorem cap_bound {s p q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
+    (hp : p ⊆ s) (hc : InPosition p) (hq : q ⊆ low s p) (hqc : InPosition q)
+    (hcover : (low s p : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) (hn : 1 < q.card)
+    (hno : ¬ ∃ u : Finset Plane, u.card = 6 ∧ Clean s u) : p.card ≤ 3 * q.card := by
+  classical
+  have h1 : (1 : ℝ) = 1 ∨ (1 : ℝ) = -1 := Or.inl rfl
+  have hr : low s p ⊆ s := fun _ hx => low_s hx
+  have hqs := hq.trans hr
+  have hpc : (q : Set Plane) ⊆ convexHull ℝ (p : Set Plane) := fun _ hx =>
+    inside_sub (low_in (hq hx))
+  have he (b : Plane) (hb : b ∈ q) := (E.exists_adj h1 hs hqs hqc hn hb).2
+  choose! a ha using he
+  have hcov : p ⊆ q.biUnion fun b => V 1 p (a b) b := by
+    intro x hx
+    have hnq : x ∉ convexHull ℝ (q : Set Plane) := fun hm => low_p (hq (hc.forced hpc hx hm)) hx
+    have hnt := NonTrilinear.subset (coe_subset.mpr (insert_subset (hp hx) hqs)) hs
+    obtain ⟨b, hb, hbt⟩ := (turn_ends h1 hnt (card_pos.mp (by omega)) hnq).1
+    exact mem_biUnion.mpr
+      ⟨b, hb, mem_V.mpr ⟨hx, (hbt _ (ha b hb).1 (ha b hb).2.2.1).rot⟩⟩
+  rw [mul_comm]
+  exact (card_le_card hcov).trans (card_biUnion_le_card_mul q _ 3 fun b hb =>
+    ((ha b hb).lift h1 hs hr hq hcover).card_V_le hp hc hno)
+
+private theorem six_of_small {s p q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
+    (hp : p ⊆ s) (hn : 34 ≤ p.card) (hc : InPosition p) (hq : q ⊆ low s p)
+    (hcover : (low s p : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) (hnq : q.card ≤ 1) :
+    ∃ u : Finset Plane, u.card = 6 ∧ Clean s u := by
+  classical
+  have hsix (u : Finset Plane) (hu : u ⊆ p) (hu6 : 6 ≤ u.card)
+      (h : ∀ x ∈ low s p, x ∉ convexHull ℝ (u : Set Plane)) :
+      ∃ w : Finset Plane, w.card = 6 ∧ Clean s w := by
+    have hup := coe_subset.mpr hu
+    refine Clean.six (p := u) ⟨hu.trans hp, hc.mono hup, fun x hx hm => ?_⟩ hu6
+    exact (hc.mem_or_low (hup.trans (subset_convexHull ℝ _)) hx hm).resolve_right
+      fun hl => h x hl hm
+  rcases Nat.eq_zero_or_pos q.card with h0 | hpos
+  · refine hsix p Subset.rfl (by omega) fun x hx _ => ?_
+    simpa [card_eq_zero.mp h0] using hcover hx
+  obtain ⟨a, rfl⟩ := card_eq_one.mp (show q.card = 1 by omega)
+  have ha := hq (mem_singleton_self a)
+  have hla (x : Plane) (hx : x ∈ low s p) : x = a := by simpa using hcover hx
+  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < p.card by omega)
+  have hsum := card_filter_add_card_filter_not (s := p.erase b) (L 1 a b)
+  rw [card_erase_of_mem hb] at hsum
+  by_cases hu : 6 ≤ ((p.erase b).filter (L 1 a b)).card
+  · refine hsix _ ((filter_subset _ _).trans (erase_subset _ p)) hu fun x hx hm => ?_
+    rw [hla x hx] at hm
+    exact (hull_side (fun y hy => (mem_filter.mp hy).2) hm).rot'.ne₁ rfl
+  · refine hsix ((p.erase b).filter fun x => ¬ L 1 a b x)
+      ((filter_subset _ _).trans (erase_subset _ p)) (by omega) fun x hx hm => ?_
+    rw [hla x hx] at hm
+    refine (hull_side (σ := 1) (c := b) (d := a) (fun y hy => ?_) hm).rot.ne₁ rfl
+    obtain ⟨hy, hn⟩ := mem_filter.mp hy
+    obtain ⟨hyb, hyp⟩ := mem_erase.mp hy
+    exact (L.total hs (Or.inl rfl) (low_s ha) (hp hb) (hp hyp) (ne_p ha hb) (ne_p ha hyp)
+      hyb.symm).resolve_left hn
+
+/-- `x` is on the left of `a b`, in the sector between `a` and `b` seen from `z` (for `σ = 1`). -/
+private def Wedge (σ : ℝ) (a b z x : Plane) : Prop :=
+  L σ a b x ∧ L σ a z x ∧ L σ z b x
+
+/-- If `z` and `y` are beyond `b a` and `y` is beyond `z b` and `a z`, then a point `x` in the wedge
+over `a b` seen from `z` is also in the one seen from `y`. -/
+private theorem Wedge.mono {σ : ℝ} {a b z x y : Plane} (h : Wedge σ a b z x)
+    (hz : L σ b a z) (hy : L σ b a y) (hu : L σ z b y) (hv : L σ a z y) : Wedge σ a b y x := by
+  obtain ⟨hx, hx₁, hx₂⟩ := h
+  exact ⟨hx, gp_aux (v := turn b a z) (by unfold turn; ring) (mul_pos hy hx₁) (mul_pos hv hx) hz,
+    gp_aux (v := turn b a z) (by unfold turn; ring) (mul_pos hy hx₂) (mul_pos hu hx) hz⟩
+
+/-- Let `a b` be an edge of `r` and `z` a point of `r` other than `a` and `b` such that all points
+of `t` are in the wedge over `a b` seen from `z`. Then they are in the wedge over `a b` seen from
+some `w` in `r` beyond `b a` such that no point of `r` is beyond `b a`, `w b` and `a w`. -/
+private theorem wedge_apex {σ : ℝ} {r t : Finset Plane} {a b z : Plane} (he : E σ r a b)
+    (hz : z ∈ r) (haz : z ≠ a) (hbz : z ≠ b) (ht : ∀ x ∈ t, Wedge σ a b z x) :
+    ∃ w ∈ r, L σ b a w ∧ (∀ x ∈ t, Wedge σ a b w x) ∧
+      ∀ y ∈ r, L σ b a y → L σ w b y → L σ a w y → False := by
+  classical
+  let choices := r.filter fun w => L σ b a w ∧ ∀ x ∈ t, Wedge σ a b w x
+  obtain ⟨w, hw, hmin⟩ := choices.exists_min_image (fun w => σ * turn b a w)
+    ⟨z, mem_filter.mpr ⟨hz, he.2.2.2 z hz haz hbz, ht⟩⟩
+  obtain ⟨hwr, hwpos, hwt⟩ := mem_filter.mp hw
+  refine ⟨w, hwr, hwpos, hwt, ?_⟩
+  intro y hy hpy hu hv
+  have hyv : y ∈ choices := mem_filter.mpr ⟨hy, hpy,
+    fun x hx => (hwt x hx).mono hwpos hpy hu hv⟩
+  have heq : σ * turn b a w = σ * turn b a y + σ * turn w b y + σ * turn a w y := by
+    unfold turn
+    ring
+  unfold L at hu hv
+  linarith only [hmin y hyv, heq, hu, hv]
+
+private theorem Clean.extend {s u : Finset Plane} (h : Clean s u) {x : Plane}
+    (hx : x ∈ s) (hxu : x ∉ u) (hi : InPosition (insert x u)) :
+    ∃ v : Finset Plane, v.card = u.card + 1 ∧ Clean s v := by
+  classical
+  let choices := inside s (insert x u) \ u
+  have he : choices.Nonempty := ⟨x, mem_sdiff.mpr
+    ⟨mem_filter.mpr ⟨hx, subset_convexHull ℝ _ (mem_insert_self _ _)⟩, hxu⟩⟩
+  obtain ⟨w, hw, hmin⟩ := choices.exists_min_image (fun z => (inside s (insert z u)).card) he
+  obtain ⟨hwi, hwu⟩ := mem_sdiff.mp hw
+  obtain ⟨hws, hwx⟩ := mem_filter.mp hwi
+  have hsub {a b : Plane} (ha : a ∈ convexHull ℝ (↑(insert b u) : Set Plane)) :
+      (↑(insert a u) : Set Plane) ⊆ convexHull ℝ (↑(insert b u) : Set Plane) := by
+    intro y hy
+    rcases mem_insert.mp hy with rfl | hy
+    · exact ha
+    exact subset_convexHull ℝ _ (mem_insert_of_mem hy)
+  have hiw : InPosition (insert w u) := by
+    refine convexIndependent_set_iff_notMem_convexHull_sdiff.mpr fun z hz => ?_
+    rcases mem_insert.mp hz with rfl | hzu
+    · rw [← coe_erase, erase_insert hwu]
+      exact fun hm => hwu (h.2.2 _ hws hm)
+    · exact hi.exposed (hsub hwx) (mem_insert_of_mem hzu)
+  refine ⟨insert w u, card_insert_of_notMem hwu, insert_subset hws h.1, hiw, ?_⟩
+  intro y hy hym
+  by_cases hyu : y ∈ u
+  · exact mem_insert_of_mem hyu
+  have hyc : y ∈ choices := mem_sdiff.mpr ⟨mem_filter.mpr
+    ⟨hy, convexHull_min (hsub hwx) (convex_convexHull ℝ _) hym⟩, hyu⟩
+  have hle : inside s (insert y u) ⊆ inside s (insert w u) := by
+    intro z hz
+    obtain ⟨hzs, hzm⟩ := mem_filter.mp hz
+    exact mem_filter.mpr ⟨hzs, convexHull_min (hsub hym) (convex_convexHull ℝ _) hzm⟩
+  have heq := eq_of_subset_of_card_le hle (hmin y hyc)
+  have hw' : w ∈ inside s (insert y u) := by
+    rw [heq]
+    exact mem_filter.mpr ⟨hws, subset_convexHull ℝ _ (mem_insert_self _ _)⟩
+  have hwy := hiw.forced (hsub hym) (mem_insert_self _ _) (mem_filter.mp hw').2
+  exact mem_insert.mpr (Or.inl ((mem_insert.mp hwy).resolve_right hwu).symm)
+
+/-- `expose c d`: in an explicit finite set, all points but `c, d` are left of `c d`,
+as the hypotheses in context say. -/
+local macro "expose " c:term:max d:term:max : tactic => `(tactic| (
+  refine ⟨$c, $d, by simp, by first | assumption | exact Ne.symm ‹_›, ?_⟩
+  intro y hy h₁ h₂
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+  (repeat' refine Or.elim hy (fun hy => ?_) (fun hy => ?_)) <;> subst hy <;>
+    first
+    | exact absurd rfl h₁
+    | exact absurd rfl h₂
+    | assumption))
+
+section
 
 /-- A minimal convex polygon `p` in `s`, the next two hull layers `q` and `j` inside it, each with
 at least five points, and no empty hexagon. The sign `σ` is `1` or `-1`: both values describe the
@@ -1020,55 +832,31 @@ private theorem qs {x : Plane} (hx : x ∈ q) : x ∈ s := low_s (N.qr hx)
 private theorem tot {a b c : Plane} (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) : L σ a b c ∨ L σ b a c := L.total N.gp N.sgn ha hb hc hab hac hbc
 
+/-- For the layers `p`, `q`, `j` of a `Nest`, an edge `i k` of `q` is an edge of `low s p`. -/
+private theorem lift_q {i k : Plane} (h : E σ q i k) : E σ (low s p) i k :=
+  h.lift N.sgn N.gp (fun _ hx => low_s hx) N.qr N.qcov
+
 private theorem edge_low {i k y : Plane} (h : E σ q i k) (hy : y ∈ low s p) (hi : y ≠ i)
     (hk : y ≠ k) :
-    L σ k i y := by
-  classical
-  have hr : low s p ⊆ s := fun x hx => low_s hx
-  rcases N.sgn with rfl | rfl
-  · exact (edge_iff.mpr ((edge_iff.mp h).lift N.gp hr N.qr N.qcov)).2.2.2 y hy hi hk
-  · have h' := h.neg
-    rw [neg_neg] at h'
-    have := (edge_iff.mpr ((edge_iff.mp h').lift N.gp hr N.qr N.qcov)).2.2.2 y hy hk hi
-    exact L.neg.mpr this
+    L σ k i y := (N.lift_q h).2.2.2 y hy hi hk
 
 private theorem edge_deep {a b y : Plane} (h : E σ j a b) (hy : y ∈ low s p) (hq : y ∉ q)
     (ha : y ≠ a) (hb : y ≠ b) : L σ b a y := by
   classical
-  let r := (low s p).filter (· ∉ q)
-  have hr : r ⊆ s := fun x hx => low_s (mem_filter.mp hx).1
-  have hj : j ⊆ r := fun x hx => mem_filter.mpr (N.jr x hx)
-  have hc : (r : Set Plane) ⊆ convexHull ℝ (j : Set Plane) := fun x hx =>
-    N.jcov x (mem_filter.mp hx).1 (mem_filter.mp hx).2
-  have hyr : y ∈ r := mem_filter.mpr ⟨hy, hq⟩
-  rcases N.sgn with rfl | rfl
-  · exact (edge_iff.mpr ((edge_iff.mp h).lift N.gp hr hj hc)).2.2.2 y hyr ha hb
-  · have h' := h.neg
-    rw [neg_neg] at h'
-    have := (edge_iff.mpr ((edge_iff.mp h').lift N.gp hr hj hc)).2.2.2 y hyr hb ha
-    exact L.neg.mpr this
+  exact (h.lift N.sgn N.gp (r := (low s p).filter (· ∉ q)) (fun x hx => low_s (mem_filter.mp hx).1)
+    (fun x hx => mem_filter.mpr (N.jr x hx)) fun x hx =>
+      N.jcov x (mem_filter.mp hx).1 (mem_filter.mp hx).2).2.2.2 y (mem_filter.mpr ⟨hy, hq⟩) ha hb
 
 /-- Convex position for a set in the hull of `p`: only its points not in `p` need a supporting
 line. -/
 private theorem position {u : Finset Plane} (hu : u ⊆ inside s p)
     (h : ∀ c ∈ u, c ∉ p → ∃ a b, (c = a ∨ c = b) ∧ a ≠ b ∧ ∀ y ∈ u, y ≠ a → y ≠ b → L σ a b y) :
     InPosition u := by
-  classical
-  apply convexIndependent_set_iff_notMem_convexHull_sdiff.mpr
-  intro c hc
+  refine convexIndependent_set_iff_notMem_convexHull_sdiff.mpr fun c hc => ?_
   by_cases hcp : c ∈ p
-  · rw [← coe_erase]
-    intro hm
-    exact notMem_erase _ _ (N.pc.forced ((coe_subset.mpr ((erase_subset _ u).trans hu)).trans
-      inside_sub) hcp hm)
+  · exact N.pc.exposed ((coe_subset.mpr hu).trans inside_sub) hcp
   obtain ⟨a, b, hcab, hab, hy⟩ := h c hc hcp
-  rcases N.sgn with rfl | rfl
-  · refine exposed_pair hab (fun y h₁ h₂ h₃ => ?_) hcab
-    simpa [L] using hy y h₁ h₂ h₃
-  · refine exposed_pair hab.symm (fun y h₁ h₂ h₃ => ?_) hcab.symm
-    have := hy y h₁ h₃ h₂
-    rw [L.neg, L, one_mul] at this
-    exact this
+  exact exposed_pair hab hy hcab
 
 /-- A clean pentagon cannot be extended. -/
 private theorem no_extend {u : Finset Plane} (hu : Clean s u) (h5 : u.card = 5) {x : Plane}
@@ -1081,42 +869,37 @@ private theorem no_six {u : Finset Plane} (hu : Clean s u) : u.card ≤ 5 := by
   by_contra! h
   exact N.no (hu.six h)
 
+private theorem p_in {x : Plane} (hx : x ∈ p) : x ∈ inside s p := by
+  classical exact mem_filter.mpr ⟨N.ps hx, subset_convexHull ℝ _ hx⟩
+
+private theorem jl {a : Plane} (ha : a ∈ j) : a ∈ low s p := (N.jr a ha).1
+private theorem jq {a : Plane} (ha : a ∈ j) : a ∉ q := (N.jr a ha).2
+
+private theorem q_sub : (q : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
+  fun _ hx => inside_sub (low_in (N.qr hx))
+
+private theorem jne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
+
+private theorem ej {i k z : Plane} (e : E σ q i k) (hz : z ∈ j) : L σ k i z :=
+  N.edge_low e (N.jl hz) (N.jne hz e.1) (N.jne hz e.2.1)
+
+/-- For the layers `p`, `q`, `j` of a `Nest` and two distinct points `y, z` of `low s p`, a point
+`x` of `p` is beyond `y z` or beyond `z y`. -/
+private theorem tot_p {x y z : Plane} (hy : y ∈ low s p) (hz : z ∈ low s p) (hyz : y ≠ z)
+    (hx : x ∈ p) : L σ y z x ∨ L σ z y x :=
+  N.tot (low_s hy) (low_s hz) (N.ps hx) hyz (ne_p hy hx) (ne_p hz hx)
+
+private theorem p_tri {x a b c : Plane} (hx : x ∈ p) (ha : a ∈ low s p) (hb : b ∈ low s p)
+    (hc : c ∈ low s p) (hu : L σ x b c) (hv : L σ x c a) (hw : L σ x a b) : False := by
+  have h := triangle_mem (t := (low s p : Set Plane)) ha hb hc hu hv hw
+  have hq := convexHull_min N.qcov (convex_convexHull ℝ _) h
+  exact low_p (N.qr (N.pc.forced N.q_sub hx hq)) hx
+
 end Nest
 
 end
 
 section
-
-private theorem next_edge {s q : Finset Plane} (hs : NonTrilinear (s : Set Plane))
-    (hq : q ⊆ s) (hc : InPosition q) (hn : 1 < q.card) {a : Plane} (ha : a ∈ q) :
-    ∃ b, Edge q a b := by
-  have hnt : NonTrilinear (↑(insert a (q.erase a)) : Set Plane) := by
-    rw [insert_erase ha]
-    exact NonTrilinear.subset (coe_subset.mpr hq) hs
-  have hne : (q.erase a).Nonempty := card_pos.mp (by rw [card_erase_of_mem ha]; omega)
-  have ha' : a ∉ convexHull ℝ (↑(q.erase a) : Set Plane) := by
-    rw [coe_erase]
-    exact convexIndependent_set_iff_notMem_convexHull_sdiff.mp hc _ ha
-  obtain ⟨b, hb, hbt⟩ := (turn_ends hnt hne ha').1
-  obtain ⟨hba, hbq⟩ := mem_erase.mp hb
-  refine ⟨b, ha, hbq, hba.symm, fun y hy hya hyb => ?_⟩
-  rw [turn_flip, neg_lt_zero]
-  exact hbt _ (mem_erase.mpr ⟨hya, hy⟩) hyb
-
-private theorem E.exists_next {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {s q : Finset Plane}
-    (hs : NonTrilinear (s : Set Plane)) (hq : q ⊆ s) (hc : InPosition q) (hn : 1 < q.card)
-    {a : Plane} (ha : a ∈ q) : ∃ b, E σ q a b := by
-  rcases hσ with rfl | rfl
-  · exact (next_edge hs hq hc hn ha).imp fun b hb => edge_iff.mpr hb
-  · exact (exists_edge hs hq hc hn ha).imp fun b hb => (edge_iff.mpr hb).neg
-
-private theorem E.exists_prev {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {s q : Finset Plane}
-    (hs : NonTrilinear (s : Set Plane)) (hq : q ⊆ s) (hc : InPosition q) (hn : 1 < q.card)
-    {a : Plane} (ha : a ∈ q) : ∃ b, E σ q b a := by
-  obtain ⟨b, hb⟩ := E.exists_next (σ := -σ) (by rcases hσ with h | h <;> simp [h]) hs hq hc hn ha
-  have := hb.neg
-  rw [neg_neg] at this
-  exact ⟨b, this⟩
 
 private theorem E.next_unique {σ : ℝ} {q : Finset Plane} {a b c : Plane} (h : E σ q a b)
     (h' : E σ q a c) :
@@ -1129,16 +912,6 @@ private theorem E.next_unique {σ : ℝ} {q : Finset Plane} {a b c : Plane} (h :
 private theorem E.prev_unique {σ : ℝ} {q : Finset Plane} {a b c : Plane} (h : E σ q b a)
     (h' : E σ q c a) :
     b = c := h.neg.next_unique h'.neg
-
-open Classical in
-/-- The points of `p` beyond the line from `a` to `b`. -/
-private noncomputable def V (σ : ℝ) (p : Finset Plane) (a b : Plane) : Finset Plane := p.filter
-    (L σ a b)
-
-private theorem mem_V {σ : ℝ} {p : Finset Plane} {a b x : Plane} : x ∈ V σ p a b ↔ x ∈ p ∧ L σ a b x
-    := by
-  classical
-  simp [V]
 
 namespace Nest
 variable {σ : ℝ} {s p q j : Finset Plane} (N : Nest σ s p q j)
@@ -1153,10 +926,8 @@ private theorem exchange {C D : Finset Plane} (hC : C ⊆ low s p) (hne : C.None
   have hdisj : Disjoint C (p \ D) := disjoint_left.mpr fun x hx hx' =>
     low_p (hC hx) (mem_sdiff.mp hx').1
   let T := C ∪ (p \ D)
-  have hT : T ⊆ inside s p := by
-    refine union_subset (fun x hx => low_in (hC hx)) fun x hx => ?_
-    have := (mem_sdiff.mp hx).1
-    exact mem_filter.mpr ⟨N.ps this, subset_convexHull ℝ _ this⟩
+  have hT : T ⊆ inside s p :=
+    union_subset (fun x hx => low_in (hC hx)) fun x hx => N.p_in (mem_sdiff.mp hx).1
   have hpos : InPosition T := by
     refine N.position hT fun c hc hcp => ?_
     have hcC : c ∈ C := (mem_union.mp hc).resolve_right fun h' => hcp (mem_sdiff.mp h').1
@@ -1182,74 +953,90 @@ private theorem exchange {C D : Finset Plane} (hC : C ⊆ low s p) (hne : C.None
   omega
 
 private theorem next_q {a : Plane} (ha : a ∈ q) : ∃ b, E σ q a b :=
-  E.exists_next N.sgn N.gp (fun _ => N.qs) N.qc (by have := N.q5; omega) ha
+  (E.exists_adj N.sgn N.gp (fun _ => N.qs) N.qc (by have := N.q5; omega) ha).1
 
 private theorem prev_q {a : Plane} (ha : a ∈ q) : ∃ b, E σ q b a :=
-  E.exists_prev N.sgn N.gp (fun _ => N.qs) N.qc (by have := N.q5; omega) ha
+  (E.exists_adj N.sgn N.gp (fun _ => N.qs) N.qc (by have := N.q5; omega) ha).2
 
 private theorem next_j {a : Plane} (ha : a ∈ j) : ∃ b, E σ j a b :=
-  E.exists_next N.sgn N.gp (fun _ h => low_s (N.jr _ h).1) N.jc (by have := N.j5; omega) ha
+  (E.exists_adj N.sgn N.gp (fun _ h => low_s (N.jr _ h).1) N.jc (by have := N.j5; omega) ha).1
 
 private theorem prev_j {a : Plane} (ha : a ∈ j) : ∃ b, E σ j b a :=
-  E.exists_prev N.sgn N.gp (fun _ h => low_s (N.jr _ h).1) N.jc (by have := N.j5; omega) ha
+  (E.exists_adj N.sgn N.gp (fun _ h => low_s (N.jr _ h).1) N.jc (by have := N.j5; omega) ha).2
 
 /-- At most two points of `p` lie in the sector of an edge of `q` seen from a deep point. -/
 private theorem sector {i k z : Plane} (h : E σ q i k) (hz : z ∈ low s p) (hzq : z ∉ q)
     {t : Finset Plane}
     (ht : t ⊆ p) (hw : ∀ x ∈ t, L σ i k x ∧ L σ i z x ∧ L σ z k x) : t.card ≤ 2 := by
   classical
-  have hr : low s p ⊆ s := fun x hx => low_s hx
-  have hzi : z ≠ i := fun e => hzq (e ▸ h.1)
-  have hzk : z ≠ k := fun e => hzq (e ▸ h.2.1)
-  have key {a b : Plane} (he : Edge q a b) (haz : z ≠ a) (hbz : z ≠ b)
-      (hw : ∀ x ∈ t, Wedge a b z x) : t.card ≤ 2 := by
-    obtain ⟨w, _, _, _, hc, hn⟩ := clean_sector N.gp N.ps N.pc
-      (he.lift N.gp hr N.qr N.qcov) hz haz hbz ht hw
-    have := N.no_six hc
-    omega
-  rcases N.sgn with rfl | rfl
-  · refine key (edge_iff.mp h) hzi hzk fun x hx => ?_
-    obtain ⟨h₁, h₂, h₃⟩ := hw x hx
-    have h₂ := h₂.rot
-    unfold L at h₁ h₂ h₃
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · have h' := h.neg
-    rw [neg_neg] at h'
-    refine key (edge_iff.mp h') hzk hzi fun x hx => ?_
-    obtain ⟨h₁, h₂, h₃⟩ := hw x hx
-    have h₁ := L.neg.mp h₁
-    have h₂ := L.neg.mp h₂
-    have h₃ := (L.neg.mp h₃).rot
-    unfold L at h₁ h₂ h₃
-    refine ⟨by linarith, by linarith, ?_⟩
-    linarith
+  obtain ⟨w, hw, hwpos, hwt, hem⟩ := wedge_apex (N.lift_q h) hz (fun e => hzq (e ▸ h.1))
+    (fun e => hzq (e ▸ h.2.1)) hw
+  obtain ⟨hi, hk, hik, hside⟩ := N.lift_q h
+  have hwi : w ≠ i := by
+    rintro rfl
+    exact hwpos.rot.ne₁ rfl
+  have hwk : w ≠ k := by
+    rintro rfl
+    exact hwpos.rot'.ne₁ rfl
+  let u := insert w (insert i (insert k t))
+  have hu : u ⊆ inside s p := insert_subset (low_in hw) (insert_subset (low_in hi)
+    (insert_subset (low_in hk) fun x hx => N.p_in (ht hx)))
+  have h₁ (x : Plane) (hx : x ∈ u) (hxw : x ≠ w) (hxk : x ≠ k) : L σ w k x := by
+    rcases mem_insert.mp ((mem_insert.mp hx).resolve_left hxw) with rfl | hx
+    · exact hwpos.rot'
+    exact (hwt x ((mem_insert.mp hx).resolve_left hxk)).2.2
+  have h₂ (x : Plane) (hx : x ∈ u) (hxi : x ≠ i) (hxw : x ≠ w) : L σ i w x := by
+    rcases mem_insert.mp ((mem_insert.mp ((mem_insert.mp hx).resolve_left hxw)).resolve_left hxi)
+      with rfl | hx
+    · exact hwpos.rot
+    exact (hwt x hx).2.1
+  have hc : Clean s u := by
+    refine ⟨hu.trans (filter_subset _ _), N.position hu fun c hc hcp => ?_, fun x hx hm => ?_⟩
+    · simp only [u, mem_insert] at hc
+      rcases hc with rfl | rfl | rfl | hc
+      · exact ⟨c, k, Or.inl rfl, hwk, h₁⟩
+      · exact ⟨c, w, Or.inl rfl, hwi.symm, h₂⟩
+      · exact ⟨w, c, Or.inr rfl, hwk, h₁⟩
+      · exact absurd (ht hc) hcp
+    · refine (N.pc.mem_or_low ((coe_subset.mpr hu).trans inside_sub) hx hm).elim id fun hxl =>
+        by_contra fun hxu => ?_
+      simp only [u, mem_insert, not_or, ← ne_eq] at hxu
+      obtain ⟨hxw, hxi, hxk, _⟩ := hxu
+      exact hem x hxl (hside x hxl hxi hxk)
+        ((N.tot (low_s hw) (low_s hk) hx hwk hxw.symm hxk.symm).resolve_right
+          fun h => not_mem_hull h₁ h hm)
+        ((N.tot (low_s hi) (low_s hw) hx hwi.symm hxi.symm hxw.symm).resolve_right
+          fun h => not_mem_hull h₂ h hm)
+  have hn : u.card = t.card + 3 := by
+    have hni : i ∉ t := fun h => low_p hi (ht h)
+    have hnk : k ∉ t := fun h => low_p hk (ht h)
+    have hnw : w ∉ t := fun h => low_p hw (ht h)
+    simp [u, hwi, hwk, hik, hni, hnk, hnw]
+  have := N.no_six hc
+  omega
 
 private theorem radial {z x : Plane} (hz : z ∈ low s p) (hzq : z ∉ q) (hx : x ∈ p) :
     ∃ i k, E σ q i k ∧ L σ i k x ∧ L σ i z x ∧ L σ z k x := by
   classical
-  rcases N.sgn with rfl | rfl
-  · choose! f hf using fun b hb => N.prev_q (a := b) hb
-    obtain ⟨b, hb, h₁, h₂, h₃⟩ := radial_sector N.gp N.ps N.pc N.qr N.qcov hz hzq
-      (fun b hb => edge_iff.mp (hf b hb)) hx
-    refine ⟨f b, b, hf b hb, ?_, ?_, ?_⟩
-    · simpa [L] using h₁
-    · apply L.rot'
-      simpa [L] using h₃
-    · simpa [L] using h₂
-  · choose! f hf using fun b hb => N.next_q (a := b) hb
-    have hf' : ∀ b ∈ q, Edge q (f b) b := fun b hb => by
-      have := (hf b hb).neg
-      rw [neg_neg] at this
-      exact edge_iff.mp this
-    obtain ⟨b, hb, h₁, h₂, h₃⟩ := radial_sector N.gp N.ps N.pc N.qr N.qcov hz hzq hf' hx
-    refine ⟨b, f b, hf b hb, ?_, ?_, ?_⟩
-    · apply L.neg.mpr
-      simpa [L] using h₁
-    · apply L.neg.mpr
-      simpa [L] using h₂
-    · apply L.neg.mpr
-      apply L.rot'
-      simpa [L] using h₃
+  have hzj {y : Plane} (hy : y ∈ q) : z ≠ y := fun e => hzq (e ▸ hy)
+  let t := q.filter fun y => L σ z y x
+  have hne : t.Nonempty := by
+    by_contra hempty
+    refine (hull_side (σ := σ) (c := z) (d := x) (fun y hy => ?_) (N.qcov hz)).rot'.ne₁ rfl
+    exact ((N.tot_p hz (N.qr hy) (hzj hy) hx).resolve_left
+      fun h => hempty ⟨y, mem_filter.mpr ⟨hy, h⟩⟩).rot
+  have hzt : z ∉ convexHull ℝ (t : Set Plane) := fun hm =>
+    (hull_side (c := x) (d := z) (fun y hy => (mem_filter.mp hy).2.rot') hm).rot.ne₁ rfl
+  have hnt := NonTrilinear.subset (coe_subset.mpr
+    (insert_subset (low_s hz) (show t ⊆ s from fun y hy => N.qs (mem_filter.mp hy).1))) N.gp
+  obtain ⟨k, hk, hlast⟩ := (turn_ends N.sgn hnt hne hzt).1
+  obtain ⟨hkq, hkx⟩ := mem_filter.mp hk
+  obtain ⟨i, he⟩ := N.prev_q hkq
+  have hix : L σ i z x := (N.tot_p (N.qr he.1) hz (hzj he.1).symm hx).resolve_right fun h =>
+    (hlast i (mem_filter.mpr ⟨he.1, h⟩) he.2.2.1).rot.asymm
+      (N.edge_low he hz (hzj he.1) (hzj hkq))
+  exact ⟨i, k, he, (N.tot_p (N.qr he.1) (N.qr hkq) he.2.2.1 hx).resolve_right fun h =>
+    N.p_tri hx hz (N.qr hkq) (N.qr he.1) h.rot' hix.rot' hkx.rot', hix, hkx⟩
 
 end Nest
 
@@ -1258,20 +1045,6 @@ end
 section
 
 variable {σ : ℝ}
-
-private theorem mem_tri (hσ : σ = 1 ∨ σ = -1) {t : Set Plane} {a b c z : Plane} (ha : a ∈ t)
-    (hb : b ∈ t)
-    (hc : c ∈ t) (hu : L σ z b c) (hv : L σ z c a) (hw : L σ z a b) : z ∈ convexHull ℝ t := by
-  rcases hσ with rfl | rfl
-  · simp only [L, one_mul] at hu hv hw
-    exact triangle_mem ha hb hc hu hv hw
-  · have hu := L.neg.mp hu
-    have hv := L.neg.mp hv
-    have hw := L.neg.mp hw
-    refine triangle_mem hb ha hc ?_ ?_ ?_
-    · simpa [L] using hv.rot
-    · simpa [L] using hu.rot
-    · simpa [L] using hw.rot
 
 namespace Nest
 variable {s p q j : Finset Plane} (N : Nest σ s p q j)
@@ -1287,7 +1060,7 @@ private theorem q_tri {a b c y : Plane} (hy : y ∈ q) (ha : a ∈ low s p) (hb 
     intro x hx
     simp only [t, coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl <;> apply N.qcov <;> assumption
-  have := N.qc.forced ht hy (mem_tri N.sgn (t := (t : Set Plane)) (by simp [t]) (by simp [t])
+  have := N.qc.forced ht hy (triangle_mem (t := (t : Set Plane)) (by simp [t]) (by simp [t])
     (by simp [t]) hu hv hw)
   simp only [t, mem_insert, mem_singleton] at this
   tauto
@@ -1334,67 +1107,38 @@ private theorem left_mono' {h i a b x : Plane} (e : E σ q h i) (ha : a ∈ low 
 
 private theorem card_V {i k : Plane} (e : E σ q i k) : (V σ p i k).card = 3 := by
   classical
-  apply le_antisymm
-  · have key {a b : Plane} (he : Edge q a b) : (cap p a b).card ≤ 3 := by
-      have hc := Edge.clean N.ps N.pc (he.lift N.gp (fun x hx => low_s hx) N.qr N.qcov)
-      have h5 := N.no_six hc
-      have hb : b ∉ cap p a b := fun h => low_p (N.qr he.2.1) (mem_filter.mp h).1
-      have ha : a ∉ insert b (cap p a b) := fun h => low_p (N.qr he.1)
-        (mem_filter.mp ((mem_insert.mp h).resolve_left he.2.2.1)).1
-      rw [card_insert_of_notMem ha, card_insert_of_notMem hb] at h5
-      omega
-    rcases N.sgn with rfl | rfl
-    · refine (card_le_card fun x hx => ?_).trans (key (edge_iff.mp e))
-      obtain ⟨hx, h⟩ := mem_V.mp hx
-      exact mem_filter.mpr ⟨hx, by simpa [L] using h⟩
-    · have e' := e.neg
-      rw [neg_neg] at e'
-      refine (card_le_card fun x hx => ?_).trans (key (edge_iff.mp e'))
-      obtain ⟨hx, h⟩ := mem_V.mp hx
-      exact mem_filter.mpr ⟨hx, by simpa [L] using L.neg.mp h⟩
-  · have := N.exchange (C := {i, k}) (D := V σ p i k) (by
-      intro x hx
-      rcases mem_insert.mp hx with rfl | hx
-      · exact N.qr e.1
-      · rw [mem_singleton.mp hx]; exact N.qr e.2.1) ⟨i, by simp⟩ (filter_subset _ _) (by
+  apply le_antisymm ((N.lift_q e).card_V_le N.ps N.pc N.no)
+  have := N.exchange (C := {i, k}) (D := V σ p i k) (insert_subset (N.qr e.1)
+    (singleton_subset_iff.mpr (N.qr e.2.1))) ⟨i, by simp⟩ (filter_subset _ _) (by
       intro c hc
       refine ⟨i, k, by simpa using hc, by simp, by simp, e.2.2.1, ?_,
         fun x hx h => mem_V.mpr ⟨hx, h⟩⟩
       intro y hy h₁ h₂
       simp only [mem_insert, mem_singleton] at hy
       tauto)
-    rw [card_pair e.2.2.1] at this
-    exact this
+  rwa [card_pair e.2.2.1] at this
 
 private theorem card_VV {h i k : Plane} (e₁ : E σ q h i) (e₂ : E σ q i k) (hhk : h ≠ k) :
     4 ≤ (V σ p h i ∪ V σ p i k).card := by
   classical
-  have := N.exchange (C := {h, i, k}) (D := V σ p h i ∪ V σ p i k) (by
-      intro x hx
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact N.qr e₁.1
-      · exact N.qr e₂.1
-      · exact N.qr e₂.2.1) ⟨i, by simp⟩ (union_subset (filter_subset _ _) (filter_subset _ _)) (by
+  have := N.exchange (C := {h, i, k}) (D := V σ p h i ∪ V σ p i k) (insert_subset (N.qr e₁.1)
+    (insert_subset (N.qr e₂.1) (singleton_subset_iff.mpr (N.qr e₂.2.1)))) ⟨i, by simp⟩
+    (union_subset (filter_subset _ _) (filter_subset _ _)) (by
       intro c hc
       simp only [mem_insert, mem_singleton] at hc
-      have key₁ : ∃ a b, (c = a ∨ c = b) ∧ a ∈ ({h, i, k} : Finset Plane) ∧
-          b ∈ ({h, i, k} : Finset Plane) ∧ a ≠ b ∧ (∀ y ∈ ({h, i, k} : Finset Plane), y ≠ a →
-          y ≠ b → L σ b a y) ∧ ∀ x ∈ p, L σ a b x → x ∈ V σ p h i ∪ V σ p i k := by
-        by_cases hck : c = k
-        · refine ⟨i, k, Or.inr hck, by simp, by simp, e₂.2.2.1, ?_, fun x hx h =>
-            mem_union_right _ (mem_V.mpr ⟨hx, h⟩)⟩
-          intro y hy h₁ h₂
-          simp only [mem_insert, mem_singleton] at hy
-          obtain rfl : y = h := by tauto
-          exact e₂.2.2.2 _ e₁.1 e₁.2.2.1 hhk
-        · refine ⟨h, i, by tauto, by simp, by simp, e₁.2.2.1, ?_, fun x hx h =>
-            mem_union_left _ (mem_V.mpr ⟨hx, h⟩)⟩
-          intro y hy h₁ h₂
-          simp only [mem_insert, mem_singleton] at hy
-          obtain rfl : y = k := by tauto
-          exact e₁.2.2.2 _ e₂.2.1 hhk.symm e₂.2.2.1.symm
-      exact key₁)
+      by_cases hck : c = k
+      · refine ⟨i, k, Or.inr hck, by simp, by simp, e₂.2.2.1, ?_, fun x hx h =>
+          mem_union_right _ (mem_V.mpr ⟨hx, h⟩)⟩
+        intro y hy h₁ h₂
+        simp only [mem_insert, mem_singleton] at hy
+        obtain rfl : y = h := by tauto
+        exact e₂.2.2.2 _ e₁.1 e₁.2.2.1 hhk
+      · refine ⟨h, i, by tauto, by simp, by simp, e₁.2.2.1, ?_, fun x hx h =>
+          mem_union_left _ (mem_V.mpr ⟨hx, h⟩)⟩
+        intro y hy h₁ h₂
+        simp only [mem_insert, mem_singleton] at hy
+        obtain rfl : y = k := by tauto
+        exact e₁.2.2.2 _ e₂.2.1 hhk.symm e₂.2.2.1.symm)
   rwa [card_insert_of_notMem (by simp [e₁.2.2.1, hhk]), card_pair e₂.2.2.1] at this
 
 end Nest
@@ -1405,88 +1149,22 @@ section
 
 variable {σ : ℝ}
 
-private theorem Clean.sub {s u v : Finset Plane} (h : Clean s u) (hv : v ⊆ u) : Clean s v := by
-  have hvu := coe_subset.mpr hv
-  refine ⟨hv.trans h.1, h.2.1.mono hvu, fun x hx hm => ?_⟩
-  exact convexIndependent_set_iff_inter_convexHull_subset.mp h.2.1 _ hvu
-    ⟨h.2.2 x hx (convexHull_mono hvu hm), hm⟩
-
-private theorem not_mem_hull (hσ : σ = 1 ∨ σ = -1) {u : Finset Plane} {c d y : Plane}
-    (h : ∀ v ∈ u, v = c ∨ v = d ∨ L σ c d v) (hy : L σ d c y) :
-    y ∉ convexHull ℝ (u : Set Plane) := by
-  have key {c d : Plane} (h : ∀ v ∈ u, v = c ∨ v = d ∨ 0 < turn c d v) (hy : turn c d y < 0) :
-      y ∉ convexHull ℝ (u : Set Plane) := by
-    intro hm
-    refine hy.not_ge (turn_nonneg (fun v hv => ?_) hm)
-    rcases h v hv with rfl | rfl | h
-    · simp [turn]
-    · exact le_of_eq (by unfold turn; ring)
-    · exact h.le
-  rcases hσ with rfl | rfl
-  · refine key (c := c) (d := d) (fun v hv => by simpa [L] using h v hv) ?_
-    rw [turn_swap, neg_lt_zero]
-    simpa [L] using hy
-  · refine key (c := d) (d := c) (fun v hv => ?_) ?_
-    · rcases h v hv with h | h | h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inl h
-      · exact Or.inr (Or.inr (by simpa [L] using L.neg.mp h))
-    · rw [turn_swap, neg_lt_zero]
-      simpa [L] using L.neg.mp hy
-
 namespace Nest
 variable {s p q j : Finset Plane} (N : Nest σ s p q j)
 include N
 
-private theorem jl {a : Plane} (ha : a ∈ j) : a ∈ low s p := (N.jr a ha).1
-private theorem jq {a : Plane} (ha : a ∈ j) : a ∉ q := (N.jr a ha).2
-
-private theorem q_sub : (q : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
-  fun _ hx => inside_sub (low_in (N.qr hx))
+/-- For the layers `p`, `q`, `j` of a `Nest`, an edge `a b` of `j` is an edge of `low s q`. -/
+private theorem lift_j {a b : Plane} (e : E σ j a b) : E σ (low s q) a b := by
+  have hiff {y : Plane} : y ∈ low s q ↔ y ∈ low s p ∧ y ∉ q := inner_iff N.pc N.qr N.qcov
+  exact ⟨hiff.mpr (N.jr a e.1), hiff.mpr (N.jr b e.2.1), e.2.2.1, fun y hy h₁ h₂ =>
+    N.edge_deep e (hiff.mp hy).1 (hiff.mp hy).2 h₁ h₂⟩
 
 /-- The points of `q` beyond an edge of `j` form a clean polygon with that edge. -/
 private theorem vis_clean {a b : Plane} (e : E σ j a b) :
-    Clean s (insert a (insert b (V σ q a b))) := by
-  classical
-  have deep {y : Plane} : y ∈ inside s q \ q ↔ y ∈ low s p ∧ y ∉ q := by
-    constructor
-    · intro h
-      obtain ⟨h₁, h₂⟩ := mem_sdiff.mp h
-      obtain ⟨hs, hc⟩ := mem_filter.mp h₁
-      have hy : y ∈ inside s p :=
-        mem_filter.mpr ⟨hs, convexHull_min N.q_sub (convex_convexHull ℝ _) hc⟩
-      exact ⟨mem_sdiff.mpr ⟨hy, fun hyp => h₂ (N.pc.forced N.q_sub hyp hc)⟩, h₂⟩
-    · rintro ⟨h₁, h₂⟩
-      exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨low_s h₁, N.qcov h₁⟩, h₂⟩
-  have key {τ : ℝ} (M : Nest τ s p q j) {a b : Plane} (e : E τ j a b) :
-      E τ (inside s q \ q) a b := by
-    refine ⟨deep.mpr (M.jr a e.1), deep.mpr (M.jr b e.2.1), e.2.2.1, fun y hy h₁ h₂ => ?_⟩
-    exact M.edge_deep e (deep.mp hy).1 (deep.mp hy).2 h₁ h₂
-  have hq : q ⊆ s := fun _ => N.qs
-  rcases N.sgn with rfl | rfl
-  · have := Edge.clean hq N.qc (edge_iff.mp (key N e))
-    refine this.sub ?_
-    refine insert_subset_insert _ (insert_subset_insert _ fun x hx => ?_)
-    obtain ⟨h₁, h₂⟩ := mem_V.mp hx
-    exact mem_filter.mpr ⟨h₁, by simpa [L] using h₂⟩
-  · have e' := e.neg
-    have M := N.mirror
-    rw [neg_neg] at e' M
-    have := Edge.clean hq N.qc (edge_iff.mp (key M e'))
-    refine this.sub ?_
-    rw [insert_comm]
-    refine insert_subset_insert _ (insert_subset_insert _ fun x hx => ?_)
-    obtain ⟨h₁, h₂⟩ := mem_V.mp hx
-    exact mem_filter.mpr ⟨h₁, by simpa [L] using L.neg.mp h₂⟩
+    Clean s (insert a (insert b (V σ q a b))) := (N.lift_j e).clean (fun _ => N.qs) N.qc
 
-private theorem vis_card {a b : Plane} (e : E σ j a b) : (V σ q a b).card ≤ 3 := by
-  classical
-  have h := N.no_six (N.vis_clean e)
-  have hb : b ∉ V σ q a b := fun h => N.jq e.2.1 (mem_V.mp h).1
-  have ha : a ∉ insert b (V σ q a b) := fun h => N.jq e.1
-    (mem_V.mp ((mem_insert.mp h).resolve_left e.2.2.1)).1
-  rw [card_insert_of_notMem ha, card_insert_of_notMem hb] at h
-  omega
+private theorem vis_card {a b : Plane} (e : E σ j a b) : (V σ q a b).card ≤ 3 :=
+  (N.lift_j e).card_V_le (fun _ => N.qs) N.qc N.no
 
 /-- A convex polygon with an edge of `j` whose other vertices lie beyond that edge is clean once
 it contains no further point of `q`. -/
@@ -1498,25 +1176,15 @@ private theorem clean_above {a b : Plane} (e : E σ j a b) {S : Finset Plane}
   classical
   have hin : insert a (insert b S) ⊆ inside s p := by
     refine insert_subset (low_in (N.jl e.1)) (insert_subset (low_in (N.jl e.2.1)) fun x hx => ?_)
-    rcases (hS x hx).1 with h | h
-    · exact low_in (N.qr h)
-    · exact mem_filter.mpr ⟨N.ps h, subset_convexHull ℝ _ h⟩
+    exact (hS x hx).1.elim (fun h => low_in (N.qr h)) N.p_in
   have hsub := (coe_subset.mpr hin).trans inside_sub
   refine ⟨hin.trans (filter_subset _ _), hpos, fun x hx hm => ?_⟩
-  by_cases hxp : x ∈ p
-  · exact N.pc.forced hsub hxp hm
-  have hxl : x ∈ low s p := mem_sdiff.mpr
-    ⟨mem_filter.mpr ⟨hx, convexHull_min hsub (convex_convexHull ℝ _) hm⟩, hxp⟩
-  by_contra hxu
+  refine (N.pc.mem_or_low hsub hx hm).elim id fun hxl => by_contra fun hxu => ?_
   have hxa : x ≠ a := fun h => hxu (h ▸ mem_insert_self _ _)
   have hxb : x ≠ b := fun h => hxu (h ▸ mem_insert_of_mem (mem_insert_self _ _))
   have hxS : x ∉ S := fun h => hxu (mem_insert_of_mem (mem_insert_of_mem h))
-  have below : L σ b a x → False := fun h => not_mem_hull N.sgn (c := a) (d := b) (fun v hv => by
-    rcases mem_insert.mp hv with h | h
-    · exact Or.inl h
-    rcases mem_insert.mp h with h | h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr (hS v h).2)) h hm
+  have below : L σ b a x → False := fun h => not_mem_hull (c := a) (d := b) (fun v hv h₁ h₂ =>
+    (hS v ((mem_insert.mp ((mem_insert.mp hv).resolve_left h₁)).resolve_left h₂)).2) h hm
   by_cases hxq : x ∈ q
   · rcases N.tot (low_s (N.jl e.1)) (low_s (N.jl e.2.1)) hx e.2.2.1 hxa.symm hxb.symm with h | h
     · exact hno x hxq hxS h hm
@@ -1535,44 +1203,34 @@ namespace Nest
 variable {s p q j : Finset Plane} (N : Nest σ s p q j)
 include N
 
-private theorem p_in {x : Plane} (hx : x ∈ p) : x ∈ inside s p := by
-  classical exact mem_filter.mpr ⟨N.ps hx, subset_convexHull ℝ _ hx⟩
-
 /-- A point beyond `i k` and between the rays `a i` and `b k` is beyond `a b`. -/
 private theorem strip_above {a b i k x : Plane} (e : E σ j a b) (e' : E σ q i k) (hi : L σ a b i)
     (hk : L σ a b k) (hx : L σ i k x) (hl : L σ i a x) (hr : L σ b k x) : L σ a b x := by
-  have ne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
-  have ha := N.edge_low e' (N.jl e.1) (ne e.1 e'.1) (ne e.1 e'.2.1)
-  have hb := N.edge_low e' (N.jl e.2.1) (ne e.2.1 e'.1) (ne e.2.1 e'.2.1)
+  have ha := N.ej e' e.1
+  have hb := N.ej e' e.2.1
   have g1 : L σ k x a := gp₁ hx.rot hk.rot' hr.rot ha hb
   exact gp₁ hk hl.rot hi g1.rot' ha.rot'
 
 /-- The clean pentagon `a, b, k, x, i`. -/
 private theorem clean_strip {a b i k x : Plane} (e : E σ j a b) (e' : E σ q i k) (hi : L σ a b i)
     (hk : L σ a b k) (hxp : x ∈ p) (hx : L σ i k x) (hl : L σ i a x) (hr : L σ b k x) :
+    ({a, b, k, x, i} : Finset Plane) ⊆ inside s p ∧
     Clean s {a, b, k, x, i} ∧ ({a, b, k, x, i} : Finset Plane).card = 5 := by
   classical
-  have ne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
-  have ha := N.edge_low e' (N.jl e.1) (ne e.1 e'.1) (ne e.1 e'.2.1)
-  have hb := N.edge_low e' (N.jl e.2.1) (ne e.2.1 e'.1) (ne e.2.1 e'.2.1)
+  have ha := N.ej e' e.1
+  have hb := N.ej e' e.2.1
   have hx2 := N.strip_above e e' hi hk hx hl hr
   have hab := e.2.2.1
-  have hai := ne e.1 e'.1
-  have hbk := ne e.2.1 e'.2.1
+  have hai := N.jne e.1 e'.1
+  have hbk := N.jne e.2.1 e'.2.1
   have hxa := ne_p (N.jl e.1) hxp
   have hxb := ne_p (N.jl e.2.1) hxp
   have hxi := ne_p (N.qr e'.1) hxp
   have hxk := ne_p (N.qr e'.2.1) hxp
-  have hin : ({a, b, k, x, i} : Finset Plane) ⊆ inside s p := by
-    intro y hy
-    simp only [mem_insert, mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl | rfl | rfl
-    · exact low_in (N.jl e.1)
-    · exact low_in (N.jl e.2.1)
-    · exact low_in (N.qr e'.2.1)
-    · exact N.p_in hxp
-    · exact low_in (N.qr e'.1)
-  constructor
+  have hin : ({a, b, k, x, i} : Finset Plane) ⊆ inside s p := insert_subset (low_in (N.jl e.1))
+    (insert_subset (low_in (N.jl e.2.1)) (insert_subset (low_in (N.qr e'.2.1))
+      (insert_subset (N.p_in hxp) (singleton_subset_iff.mpr (low_in (N.qr e'.1))))))
+  refine ⟨hin, ?_, ?_⟩
   · refine N.clean_above e (S := {k, x, i}) ?_ (N.position hin ?_) ?_
     · intro y hy
       simp only [mem_insert, mem_singleton] at hy
@@ -1595,15 +1253,15 @@ private theorem clean_strip {a b i k x : Plane} (e : E σ j a b) (e' : E σ q i 
     · intro y hyq hyS hy
       simp only [mem_insert, mem_singleton, not_or] at hyS
       obtain ⟨hyk, _, hyi⟩ := hyS
-      have hya := (ne e.1 hyq).symm
-      have hyb := (ne e.2.1 hyq).symm
+      have hya := (N.jne e.1 hyq).symm
+      have hyb := (N.jne e.2.1 hyq).symm
       have hyl := N.qr hyq
       have key : L σ k b y ∨ L σ a i y := by
         rcases N.tot (low_s (N.jl e.2.1)) (N.qs e'.2.1) (N.qs hyq) hbk hyb.symm
           (Ne.symm hyk) with h | h
         · right
           have h' : L σ b i y := by
-            rcases N.tot (low_s (N.jl e.2.1)) (N.qs e'.1) (N.qs hyq) (ne e.2.1 e'.1) hyb.symm
+            rcases N.tot (low_s (N.jl e.2.1)) (N.qs e'.1) (N.qs hyq) (N.jne e.2.1 e'.1) hyb.symm
               (Ne.symm hyi) with h' | h'
             · exact h'
             · exact (N.no_between e' (N.jl e.2.1) (N.jq e.2.1) hyq h' h).elim
@@ -1614,19 +1272,19 @@ private theorem clean_strip {a b i k x : Plane} (e : E σ j a b) (e' : E σ q i 
               hy.rot').elim
         · exact Or.inl h
       rcases key with h | h
-      · refine not_mem_hull N.sgn (c := b) (d := k) (fun v hv => ?_) h
+      · refine not_mem_hull (c := b) (d := k) (fun v hv _ _ => ?_) h
         have h3 := hk.rot
         have h4 := hb.rot'
         simp only [mem_insert, mem_singleton] at hv
         rcases hv with rfl | rfl | rfl | rfl | rfl <;> tauto
-      · refine not_mem_hull N.sgn (c := i) (d := a) (fun v hv => ?_) h
+      · refine not_mem_hull (c := i) (d := a) (fun v hv _ _ => ?_) h
         have h1 := hi.rot'
         have h2 := ha.rot
         simp only [mem_insert, mem_singleton] at hv
         rcases hv with rfl | rfl | rfl | rfl | rfl <;> tauto
   · have := e'.2.2.1
-    have h1 := ne e.1 e'.2.1
-    have h2 := ne e.2.1 e'.1
+    have h1 := N.jne e.1 e'.2.1
+    have h2 := N.jne e.2.1 e'.1
     rw [card_insert_of_notMem, card_insert_of_notMem, card_insert_of_notMem, card_pair hxi.symm]
     all_goals simp_all [eq_comm]
 
@@ -1635,31 +1293,22 @@ private theorem strip_empty {a b i k x w : Plane} (e : E σ j a b) (e' : E σ q 
     (hk : L σ a b k) (hw : w ∈ low s p) (hwq : w ∉ q) (h1 : L σ a w i) (h2 : L σ w b k)
     (hxp : x ∈ p) (hx : L σ i k x) (hl : L σ i a x) (hr : L σ b k x) : False := by
   classical
-  obtain ⟨hc, h5⟩ := N.clean_strip e e' hi hk hxp hx hl hr
-  have ne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
-  have ha := N.edge_low e' (N.jl e.1) (ne e.1 e'.1) (ne e.1 e'.2.1)
-  have hb := N.edge_low e' (N.jl e.2.1) (ne e.2.1 e'.1) (ne e.2.1 e'.2.1)
+  obtain ⟨hin, hc, h5⟩ := N.clean_strip e e' hi hk hxp hx hl hr
+  have ha := N.ej e' e.1
+  have hb := N.ej e' e.2.1
   have hx2 := N.strip_above e e' hi hk hx hl hr
   have hwa : w ≠ a := h1.ne₁.symm
   have hwb : w ≠ b := h2.ne₁
   have hbw := N.edge_deep e hw hwq hwa hwb
   have hab := e.2.2.1
-  have hai := ne e.1 e'.1
-  have hbk := ne e.2.1 e'.2.1
+  have hai := N.jne e.1 e'.1
+  have hbk := N.jne e.2.1 e'.2.1
   have hwi : w ≠ i := fun h => hwq (h ▸ e'.1)
   have hwk : w ≠ k := fun h => hwq (h ▸ e'.2.1)
   have hwx := ne_p hw hxp
-  refine N.no_extend hc h5 (x := w) (low_s hw) ?_ (N.position ?_ ?_)
+  refine N.no_extend hc h5 (x := w) (low_s hw) ?_ (N.position (insert_subset (low_in hw) hin) ?_)
   · simp only [mem_insert, mem_singleton, not_or]
     exact ⟨hwa, hwb, hwk, hwx, hwi⟩
-  · refine insert_subset (low_in hw) fun y hy => ?_
-    simp only [mem_insert, mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl | rfl | rfl
-    · exact low_in (N.jl e.1)
-    · exact low_in (N.jl e.2.1)
-    · exact low_in (N.qr e'.2.1)
-    · exact N.p_in hxp
-    · exact low_in (N.qr e'.1)
   · have a1 := hbw.rot
     have a2 : L σ a w k := gp₁ hbw.rot ha.rot' h1 hk hi
     have a3 : L σ a w x := gp₁ hbw.rot hl.rot h1 hx2 hi
@@ -1688,27 +1337,18 @@ private theorem strip_one {a b i k x y : Plane} (e : E σ j a b) (e' : E σ q i 
     (hyp : y ∈ p) (hy : L σ i k y) (hl' : L σ i a y) (hr' : L σ b k y) : x = y := by
   classical
   by_contra hxy
-  obtain ⟨hc, h5⟩ := N.clean_strip e e' hi hk hxp hx hl hr
-  have ne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
-  have ha := N.edge_low e' (N.jl e.1) (ne e.1 e'.1) (ne e.1 e'.2.1)
-  have hb := N.edge_low e' (N.jl e.2.1) (ne e.2.1 e'.1) (ne e.2.1 e'.2.1)
+  obtain ⟨hin, hc, h5⟩ := N.clean_strip e e' hi hk hxp hx hl hr
+  have ha := N.ej e' e.1
+  have hb := N.ej e' e.2.1
   have hx2 := N.strip_above e e' hi hk hx hl hr
   have hy2 := N.strip_above e e' hi hk hy hl' hr'
   have hab := e.2.2.1
-  have hai := ne e.1 e'.1
-  have hbk := ne e.2.1 e'.2.1
-  refine N.no_extend hc h5 (x := y) (N.ps hyp) ?_ (N.position ?_ ?_)
+  have hai := N.jne e.1 e'.1
+  have hbk := N.jne e.2.1 e'.2.1
+  refine N.no_extend hc h5 (x := y) (N.ps hyp) ?_ (N.position (insert_subset (N.p_in hyp) hin) ?_)
   · simp only [mem_insert, mem_singleton, not_or]
     exact ⟨(ne_p (N.jl e.1) hyp).symm, (ne_p (N.jl e.2.1) hyp).symm,
       (ne_p (N.qr e'.2.1) hyp).symm, Ne.symm hxy, (ne_p (N.qr e'.1) hyp).symm⟩
-  · refine insert_subset (N.p_in hyp) fun y hy => ?_
-    simp only [mem_insert, mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl | rfl | rfl
-    · exact low_in (N.jl e.1)
-    · exact low_in (N.jl e.2.1)
-    · exact low_in (N.qr e'.2.1)
-    · exact N.p_in hxp
-    · exact low_in (N.qr e'.1)
   · have c1 := hi.rot'
     have c2 := ha.rot
     have d1 := hk.rot
@@ -1734,8 +1374,6 @@ variable {σ : ℝ}
 namespace Nest
 variable {s p q j : Finset Plane} (N : Nest σ s p q j)
 include N
-
-private theorem jne {z y : Plane} (hz : z ∈ j) (hy : y ∈ q) : z ≠ y := fun h => N.jq hz (h ▸ hy)
 
 /-- Three consecutive points of `q` beyond an edge of `j` give a clean pentagon. -/
 private theorem tri_clean {a b i k l : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q k l)
@@ -1766,15 +1404,9 @@ private theorem tri_clean {a b i k l : Plane} (e : E σ j a b) (e₁ : E σ q i 
     all_goals simp [*]
 
 private theorem tri_in {a b i k l : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q k l) :
-    ({a, b, i, k, l} : Finset Plane) ⊆ inside s p := by
-  intro y hy
-  simp only [mem_insert, mem_singleton] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl
-  · exact low_in (N.jl e.1)
-  · exact low_in (N.jl e.2.1)
-  · exact low_in (N.qr e₁.1)
-  · exact low_in (N.qr e₂.1)
-  · exact low_in (N.qr e₂.2.1)
+    ({a, b, i, k, l} : Finset Plane) ⊆ low s p :=
+  insert_subset (N.jl e.1) (insert_subset (N.jl e.2.1) (insert_subset (N.qr e₁.1)
+    (insert_subset (N.qr e₂.1) (singleton_subset_iff.mpr (N.qr e₂.2.1)))))
 
 /-- No deep point below `a b` sees both `i` and `l`. -/
 private theorem tri_none {a b i k l w : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q k l)
@@ -1796,7 +1428,7 @@ private theorem tri_none {a b i k l w : Plane} (e : E σ j a b) (e₁ : E σ q i
   have hbl := N.jne e.2.1 e₂.2.1
   have hkl := e₂.2.2.1
   refine N.no_extend hc h5 (x := w) (low_s hw) ?_ (N.position
-    (insert_subset (low_in hw) (N.tri_in e e₁ e₂)) ?_)
+    (insert_subset (low_in hw) fun y hy => low_in (N.tri_in e e₁ e₂ hy)) ?_)
   · simp only [mem_insert, mem_singleton, not_or]
     exact ⟨hwa, hwb, fun h => hwq (h ▸ e₁.1), fun h => hwq (h ▸ e₂.1), fun h => hwq (h ▸ e₂.2.1)⟩
   · have g1 : L σ a l i := gp₂ hl ha.rot' ha'.rot' hi hk
@@ -1832,8 +1464,7 @@ private theorem tri_left {a b i k l x : Plane} (e : E σ j a b) (e₁ : E σ q i
     (hil : i ≠ l) (hi : L σ a b i) (hk : L σ a b k) (hl : L σ a b l) (hxp : x ∈ p)
     (hx : L σ i k x) (hn : L σ l k x) : L σ a i x := by
   classical
-  refine (N.tot (low_s (N.jl e.1)) (N.qs e₁.1) (N.ps hxp) (N.jne e.1 e₁.1)
-    (ne_p (N.jl e.1) hxp) (ne_p (N.qr e₁.1) hxp)).resolve_right fun hr => ?_
+  refine (N.tot_p (N.jl e.1) (N.qr e₁.1) (N.jne e.1 e₁.1) hxp).resolve_right fun hr => ?_
   obtain ⟨hc, h5⟩ := N.tri_clean e e₁ e₂ hil hi hk hl
   have ha := N.edge_low e₁ (N.jl e.1) (N.jne e.1 e₁.1) (N.jne e.1 e₁.2.1)
   have hb := N.edge_low e₁ (N.jl e.2.1) (N.jne e.2.1 e₁.1) (N.jne e.2.1 e₁.2.1)
@@ -1845,10 +1476,8 @@ private theorem tri_left {a b i k l x : Plane} (e : E σ j a b) (e₁ : E σ q i
   have hbl := N.jne e.2.1 e₂.2.1
   have hkl := e₂.2.2.1
   refine N.no_extend hc h5 (x := x) (N.ps hxp) ?_ (N.position
-    (insert_subset (N.p_in hxp) (N.tri_in e e₁ e₂)) ?_)
-  · simp only [mem_insert, mem_singleton, not_or]
-    exact ⟨(ne_p (N.jl e.1) hxp).symm, (ne_p (N.jl e.2.1) hxp).symm,
-      (ne_p (N.qr e₁.1) hxp).symm, (ne_p (N.qr e₂.1) hxp).symm, (ne_p (N.qr e₂.2.1) hxp).symm⟩
+    (insert_subset (N.p_in hxp) fun y hy => low_in (N.tri_in e e₁ e₂ hy)) ?_)
+  · exact fun h => low_p (N.tri_in e e₁ e₂ h) hxp
   · have g1 : L σ k x a := gp₁ hx.rot ha'.rot hn.rot ha hli.rot
     have a1 : L σ a b x := gp₁ hk hr.rot hi g1.rot' ha.rot'
     have g2 : L σ i b x := gp₂ hi.rot' hx hb.rot hr ha.rot
@@ -1885,30 +1514,6 @@ section
 
 variable {σ : ℝ}
 
-private theorem hull_side (hσ : σ = 1 ∨ σ = -1) {t : Set Plane} {c d y : Plane}
-    (h : ∀ v ∈ t, L σ c d v) (hy : y ∈ convexHull ℝ t) : L σ c d y := by
-  rcases hσ with rfl | rfl
-  · have := turn_pos (a := c) (b := d) (fun v hv => by simpa [L] using h v hv) hy
-    simpa [L] using this
-  · have := turn_pos (a := d) (b := c) (fun v hv => by simpa [L] using L.neg.mp (h v hv)) hy
-    exact L.neg.mpr (by simpa [L] using this)
-
-private theorem tangent (hσ : σ = 1 ∨ σ = -1) {s t : Finset Plane}
-    (hs : NonTrilinear (s : Set Plane)) (ht : t ⊆ s) (hne : t.Nonempty) {z : Plane} (hz : z ∈ s)
-    (hzt : z ∉ convexHull ℝ (t : Set Plane)) : ∃ i ∈ t, ∀ y ∈ t, y ≠ i → L σ z i y := by
-  classical
-  have h := turn_ends (hs.subset (coe_subset.mpr (insert_subset hz ht))) hne hzt
-  rcases hσ with rfl | rfl
-  · obtain ⟨i, hi, h⟩ := h.2
-    exact ⟨i, hi, fun y hy hyi => by simpa [L] using h y hy hyi⟩
-  · obtain ⟨i, hi, h⟩ := h.1
-    refine ⟨i, hi, fun y hy hyi => L.neg.mpr ?_⟩
-    have := h y hy hyi
-    unfold L
-    rw [one_mul]
-    rw [turn_rotate]
-    exact this
-
 namespace Nest
 variable {s p q j : Finset Plane} (N : Nest σ s p q j)
 include N
@@ -1916,31 +1521,32 @@ include N
 private theorem j_sub : (j : Set Plane) ⊆ convexHull ℝ (q : Set Plane) := fun _ hx => N.qcov
     (N.jl hx)
 
-private theorem tan_q {x : Plane} (hx : x ∈ p) :
-    ∃ h i k, E σ q h i ∧ E σ q i k ∧ L σ i k x ∧ ¬ L σ h i x := by
-  have hxq : x ∉ convexHull ℝ (q : Set Plane) := fun h =>
-    low_p (N.qr (N.pc.forced N.q_sub hx h)) hx
-  obtain ⟨i, hi, ht⟩ := tangent N.sgn N.gp (fun _ => N.qs) (card_pos.mp (by have := N.q5; omega))
-    (N.ps hx) hxq
-  obtain ⟨k, hk⟩ := N.next_q hi
-  obtain ⟨h, hh⟩ := N.prev_q hi
+/-- For the set `s` of a `Nest` and `r ⊆ s` in convex position with more than one point, a point `x`
+of `s` outside the convex hull of `r` is beyond some edge `i k` of `r` but not beyond the previous
+edge `h i`. -/
+private theorem tangent {r : Finset Plane} (hr : r ⊆ s) (hc : InPosition r) (hn : 1 < r.card)
+    {x : Plane} (hx : x ∈ s) (hxr : x ∉ convexHull ℝ (r : Set Plane)) :
+    ∃ h i k, E σ r h i ∧ E σ r i k ∧ L σ i k x ∧ ¬ L σ h i x := by
+  classical
+  obtain ⟨i, hi, ht⟩ := (turn_ends N.sgn (N.gp.subset (coe_subset.mpr (insert_subset hx hr)))
+    (card_pos.mp (by omega)) hxr).2
+  obtain ⟨⟨k, hk⟩, h, hh⟩ := E.exists_adj N.sgn N.gp hr hc hn hi
   exact ⟨h, i, k, hh, hk, (ht k hk.2.1 hk.2.2.1.symm).rot, fun h' =>
     (ht h hh.1 hh.2.2.1).rot.asymm h'⟩
 
+private theorem tan_q {x : Plane} (hx : x ∈ p) :
+    ∃ h i k, E σ q h i ∧ E σ q i k ∧ L σ i k x ∧ ¬ L σ h i x :=
+  N.tangent (fun _ => N.qs) N.qc (by have := N.q5; omega) (N.ps hx) fun h =>
+    low_p (N.qr (N.pc.forced N.q_sub hx h)) hx
+
 private theorem tan_j {y : Plane} (hy : y ∈ q) :
-    ∃ a b c, E σ j a b ∧ E σ j b c ∧ L σ b c y ∧ ¬ L σ a b y := by
-  have hyj : y ∉ convexHull ℝ (j : Set Plane) := fun h =>
+    ∃ a b c, E σ j a b ∧ E σ j b c ∧ L σ b c y ∧ ¬ L σ a b y :=
+  N.tangent (fun _ h => low_s (N.jl h)) N.jc (by have := N.j5; omega) (N.qs hy) fun h =>
     N.jq (N.qc.forced N.j_sub hy h) hy
-  obtain ⟨b, hb, ht⟩ := tangent N.sgn N.gp (fun _ h => low_s (N.jl h))
-    (card_pos.mp (by have := N.j5; omega)) (N.qs hy) hyj
-  obtain ⟨c, hc⟩ := N.next_j hb
-  obtain ⟨a, ha⟩ := N.prev_j hb
-  exact ⟨a, b, c, ha, hc, (ht c hc.2.1 hc.2.2.1.symm).rot, fun h' =>
-    (ht a ha.1 ha.2.2.1).rot.asymm h'⟩
 
 private theorem vis_pos {a b : Plane} (e : E σ j a b) : ∃ i ∈ q, L σ a b i := by
   by_contra! h
-  have := hull_side N.sgn (t := (q : Set Plane)) (c := b) (d := a) (fun v hv =>
+  have := hull_side (σ := σ) (t := (q : Set Plane)) (c := b) (d := a) (fun v hv =>
     (N.tot (low_s (N.jl e.1)) (low_s (N.jl e.2.1)) (N.qs hv) e.2.2.1 (N.jne e.1 hv)
       (N.jne e.2.1 hv)).resolve_left (h v hv)) (N.j_sub e.1)
   exact this.rot.ne₁ rfl
@@ -1971,9 +1577,6 @@ private theorem q_ne3 {h i k l : Plane} (e₁ : E σ q h i) (e₂ : E σ q i k) 
 private theorem below {a b y : Plane} (e : E σ j a b) (hy : y ∈ q) (h : ¬ L σ a b y) : L σ b a y :=
   (N.tot (low_s (N.jl e.1)) (low_s (N.jl e.2.1)) (N.qs hy) e.2.2.1 (N.jne e.1 hy)
     (N.jne e.2.1 hy)).resolve_left h
-
-private theorem ej {i k z : Plane} (e : E σ q i k) (hz : z ∈ j) : L σ k i z :=
-  N.edge_low e (N.jl hz) (N.jne hz e.1) (N.jne hz e.2.1)
 
 /-- The line of an edge of `j` leaves `q` through one edge only. -/
 private theorem descent {a b i k I K : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q I K)
@@ -2097,12 +1700,6 @@ private theorem beyond {a b z x : Plane} (e : E σ j a b) (hz : z = a ∨ z = b)
   refine ⟨i, k, e', h1, h2, h3, sector_on (N.ej e' hzj) h1 h2 h3 (le_of_eq ?_) hx⟩
   rcases hz with rfl | rfl <;> unfold turn <;> ring
 
-private theorem p_tri {x a b c : Plane} (hx : x ∈ p) (ha : a ∈ low s p) (hb : b ∈ low s p)
-    (hc : c ∈ low s p) (hu : L σ x b c) (hv : L σ x c a) (hw : L σ x a b) : False := by
-  have h := mem_tri N.sgn (t := (low s p : Set Plane)) ha hb hc hu hv hw
-  have hq := convexHull_min N.qcov (convex_convexHull ℝ _) h
-  exact low_p (N.qr (N.pc.forced N.q_sub hx hq)) hx
-
 /-- With three points of `q` beyond `a b`, the next points of `p` are not beyond `a b`. -/
 private theorem tri_over {a b i k l m x : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q k l)
     (e₃ : E σ q l m) (hi : L σ a b i) (hk : L σ a b k) (hl : L σ a b l) (hxp : x ∈ p)
@@ -2127,10 +1724,8 @@ private theorem tri_over {a b i k l m x : Plane} (e : E σ j a b) (e₁ : E σ q
   have hik := e₁.2.2.1
   have hlx := ne_p (N.qr e₂.2.1) hxp
   refine N.no_extend hc h5 (x := x) (N.ps hxp) ?_ (N.position
-    (insert_subset (N.p_in hxp) (N.tri_in e e₁ e₂)) ?_)
-  · simp only [mem_insert, mem_singleton, not_or]
-    exact ⟨(ne_p (N.jl e.1) hxp).symm, (ne_p (N.jl e.2.1) hxp).symm,
-      (ne_p (N.qr e₁.1) hxp).symm, (ne_p (N.qr e₂.1) hxp).symm, (ne_p (N.qr e₂.2.1) hxp).symm⟩
+    (insert_subset (N.p_in hxp) fun y hy => low_in (N.tri_in e e₁ e₂ hy)) ?_)
+  · exact fun h => low_p (N.tri_in e e₁ e₂ h) hxp
   · have g1 : L σ l b x := gp₂ b2 hx q0b.rot hn q0p.rot
     have g2 : L σ b l i := gp₁ b2.rot' hi.rot hl.rot b1.rot' hk.rot
     have g3 : L σ b x i := gp₁ g1.rot hi.rot xb.rot g2 hl.rot
@@ -2170,12 +1765,9 @@ private theorem end_left {a b u i x : Plane} (e : E σ j a b) (e' : E σ q u i) 
 private theorem end_cone {a b u i x : Plane} (e : E σ j a b) (e' : E σ q u i) (hi : L σ a b i)
     (hu : ¬ L σ a b u) (hxp : x ∈ p) (hx : L σ u a x) (hn : ¬ L σ a b x) :
     L σ u i x ∧ L σ a i x := by
-  have hn := (N.tot (low_s (N.jl e.1)) (low_s (N.jl e.2.1)) (N.ps hxp) e.2.2.1
-    (ne_p (N.jl e.1) hxp) (ne_p (N.jl e.2.1) hxp)).resolve_left hn
+  have hn := (N.tot_p (N.jl e.1) (N.jl e.2.1) e.2.2.1 hxp).resolve_left hn
   have h := N.end_left e e' hi hu hx hn
-  refine ⟨?_, h⟩
-  refine (N.tot (N.qs e'.1) (N.qs e'.2.1) (N.ps hxp) e'.2.2.1 (ne_p (N.qr e'.1) hxp)
-    (ne_p (N.qr e'.2.1) hxp)).resolve_right fun h' => ?_
+  refine ⟨(N.tot_p (N.qr e'.1) (N.qr e'.2.1) e'.2.2.1 hxp).resolve_right fun h' => ?_, h⟩
   exact N.p_tri hxp (N.jl e.1) (N.qr e'.2.1) (N.qr e'.1) h'.rot' hx.rot' h.rot'
 
 private theorem end_q {a b u i y : Plane} (e : E σ j a b) (e' : E σ q u i) (hi : L σ a b i)
@@ -2457,11 +2049,9 @@ private theorem split {i k z z' : Plane} (e : E σ q i k) (hz : z ∈ j) (hz' : 
     ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _))
   obtain ⟨hxp, hx⟩ := mem_V.mp hx
   simp only [mem_union, mem_A, mem_W, mem_R]
-  rcases N.tot (low_s (N.jl hz)) (N.qs e.1) (N.ps hxp) (N.jne hz e.1) (ne_p (N.jl hz) hxp)
-    (ne_p (N.qr e.1) hxp) with h | h
+  rcases N.tot_p (N.jl hz) (N.qr e.1) (N.jne hz e.1) hxp with h | h
   · tauto
-  rcases N.tot (low_s (N.jl hz')) (N.qs e.2.1) (N.ps hxp) (N.jne hz' e.2.1)
-    (ne_p (N.jl hz') hxp) (ne_p (N.qr e.2.1) hxp) with h' | h' <;> tauto
+  rcases N.tot_p (N.jl hz') (N.qr e.2.1) (N.jne hz' e.2.1) hxp with h' | h' <;> tauto
 
 private theorem comp {i k l z : Plane} (e₁ : E σ q i k) (e₂ : E σ q k l) (hz : z ∈ j) :
     (A σ p z k l).card + (R σ p z i k).card + nu σ p i k l ≤ 3 := by
@@ -2499,16 +2089,16 @@ private theorem tri_A {a b i k l : Plane} (e : E σ j a b) (e₁ : E σ q i k) (
     (hn : x ∉ V σ p k l) : L σ a i x := by
   obtain ⟨x0, x1⟩ := mem_V.mp hx
   refine N.tri_left e e₁ e₂ (N.q_ne2 e₁ e₂) hi hk hl x0 x1 ?_
-  exact (N.tot (N.qs e₂.1) (N.qs e₂.2.1) (N.ps x0) e₂.2.2.1 (ne_p (N.qr e₂.1) x0)
-    (ne_p (N.qr e₂.2.1) x0)).resolve_left fun h => hn (mem_V.mpr ⟨x0, h⟩)
+  exact (N.tot_p (N.qr e₂.1) (N.qr e₂.2.1) e₂.2.2.1 x0).resolve_left fun h =>
+    hn (mem_V.mpr ⟨x0, h⟩)
 
 private theorem tri_R {a b i k l : Plane} (e : E σ j a b) (e₁ : E σ q i k) (e₂ : E σ q k l)
     (hi : L σ a b i) (hk : L σ a b k) (hl : L σ a b l) {x : Plane} (hx : x ∈ V σ p k l)
     (hn : x ∉ V σ p i k) : L σ l b x := by
   obtain ⟨x0, x1⟩ := mem_V.mp hx
   refine N.tri_right e e₁ e₂ (N.q_ne2 e₁ e₂) hi hk hl x0 x1 ?_
-  exact (N.tot (N.qs e₁.1) (N.qs e₁.2.1) (N.ps x0) e₁.2.2.1 (ne_p (N.qr e₁.1) x0)
-    (ne_p (N.qr e₁.2.1) x0)).resolve_left fun h => hn (mem_V.mpr ⟨x0, h⟩)
+  exact (N.tot_p (N.qr e₁.1) (N.qr e₁.2.1) e₁.2.2.1 x0).resolve_left fun h =>
+    hn (mem_V.mpr ⟨x0, h⟩)
 
 /-- The counting step when `b c` has two new points `k, l` of `q` beyond it. -/
 private theorem step_two {b c i k l m : Plane} (g : E σ j b c) (e₁ : E σ q i k) (e₂ : E σ q k l)
@@ -2906,8 +2496,7 @@ private theorem arm_two (f : E σ j a b) (e₁ : E σ q h i) (e₂ : E σ q i k)
       exact Or.inr (Or.inl (mem_W.mpr ⟨hxp, x1, x2, x3⟩))
     · obtain rfl := key e'.2.1 hv
       obtain rfl := e'.prev_unique e₂
-      rcases N.tot (low_s (N.jl f.1)) (N.qs e'.1) (N.ps hxp) (N.jne f.1 e'.1)
-        (ne_p (N.jl f.1) hxp) (ne_p (N.qr e'.1) hxp) with h1 | h1
+      rcases N.tot_p (N.jl f.1) (N.qr e'.1) (N.jne f.1 e'.1) hxp with h1 | h1
       · exact Or.inr (Or.inr ⟨_, e', x1, x2, h1⟩)
       · exact Or.inl (mem_W.mpr ⟨hxp, x1, h1, x3⟩)
 
@@ -2932,8 +2521,7 @@ private theorem arm_three (f : E σ j a b) (e₁ : E σ q h i) (e₂ : E σ q i 
     have c1 : L σ h i x → L σ h b x → L σ b i x →
         x ∈ M σ p a h i k b ∨ x ∈ W σ p b k b l ∨
           ∃ T, E σ q h T ∧ L σ h T x ∧ L σ h b x ∧ L σ a h x := fun x1 x2 x3 => by
-      rcases N.tot (low_s (N.jl f.1)) (N.qs e₁.1) (N.ps hxp) (N.jne f.1 e₁.1)
-        (ne_p (N.jl f.1) hxp) (ne_p (N.qr e₁.1) hxp) with h1 | h1
+      rcases N.tot_p (N.jl f.1) (N.qr e₁.1) (N.jne f.1 e₁.1) hxp with h1 | h1
       · exact Or.inr (Or.inr ⟨i, e₁, x1, x2, h1⟩)
       have h2 : L σ i k x := by
         by_contra hn
@@ -2947,8 +2535,7 @@ private theorem arm_three (f : E σ j a b) (e₁ : E σ q h i) (e₂ : E σ q i 
         by_contra hn
         exact (N.tri_R f e₁ e₂ hh hi hk (mem_V.mpr ⟨hxp, x1⟩)
           fun h => hn (mem_V.mp h).2).asymm x3
-      rcases N.tot (low_s (N.jl f.1)) (N.qs e₁.1) (N.ps hxp) (N.jne f.1 e₁.1)
-        (ne_p (N.jl f.1) hxp) (ne_p (N.qr e₁.1) hxp) with h1 | h1
+      rcases N.tot_p (N.jl f.1) (N.qr e₁.1) (N.jne f.1 e₁.1) hxp with h1 | h1
       · have g1 : L σ b x h := L.tri h2.rot b1.rot' x2.rot
         exact Or.inr (Or.inr ⟨i, e₁, h2, g1.rot', h1⟩)
       · exact Or.inl (mem_M.mpr ⟨hxp, h2, x1, h1, x3⟩)
@@ -3090,12 +2677,7 @@ private theorem nearest (f : E σ j a b) (e : E σ q i k) (hi : L σ a b i) (hk 
   obtain ⟨hSl, hS5, hpos⟩ := N.pent f e hk V
   have hclean : Clean s ({a, b, v, i, k} : Finset Plane) := by
     refine ⟨fun y hy => low_s (hSl hy), hpos, fun y hy hm => ?_⟩
-    have hsub : (({a, b, v, i, k} : Finset Plane) : Set Plane) ⊆ convexHull ℝ (p : Set Plane) :=
-      fun y hy => inside_sub (low_in (hSl hy))
-    by_cases hyp : y ∈ p
-    · exact N.pc.forced hsub hyp hm
-    have hyl : y ∈ low s p := mem_sdiff.mpr
-      ⟨mem_filter.mpr ⟨hy, convexHull_min hsub (convex_convexHull ℝ _) hm⟩, hyp⟩
+    refine (N.pc.mem_or_low (fun y hy => inside_sub (low_in (hSl hy))) hy hm).elim id fun hyl => ?_
     by_cases hyq : y ∈ q
     · exact N.qc.forced ((coe_subset.mpr hSl).trans N.qcov) hyq hm
     by_contra hyS
@@ -3104,18 +2686,16 @@ private theorem nearest (f : E σ j a b) (e : E σ q i k) (hi : L σ a b i) (hk 
     refine hno (hT.mpr ⟨hyl, hyq, n1, n2⟩) ?_ ?_
     · refine (N.tot (low_s (N.jl f.1)) (low_s hvl) hy hva.symm (Ne.symm n1)
         (Ne.symm n3)).resolve_right fun h => ?_
-      refine not_mem_hull N.sgn (c := a) (d := v) (fun u hu => ?_) h hm
+      refine not_mem_hull (c := a) (d := v) (fun u hu h₁ h₂ => ?_) h hm
       simp only [mem_insert, mem_singleton] at hu
       rcases hu with rfl | rfl | rfl | rfl | rfl
-      exacts [Or.inl rfl, Or.inr (Or.inr V.bav.rot), Or.inr (Or.inl rfl), Or.inr (Or.inr V.avi),
-        Or.inr (Or.inr V.avk)]
+      exacts [absurd rfl h₁, V.bav.rot, absurd rfl h₂, V.avi, V.avk]
     · refine (N.tot (low_s hvl) (low_s (N.jl f.2.1)) hy hvb (Ne.symm n3)
         (Ne.symm n2)).resolve_right fun h => ?_
-      refine not_mem_hull N.sgn (c := v) (d := b) (fun u hu => ?_) h hm
+      refine not_mem_hull (c := v) (d := b) (fun u hu h₁ h₂ => ?_) h hm
       simp only [mem_insert, mem_singleton] at hu
       rcases hu with rfl | rfl | rfl | rfl | rfl
-      exacts [Or.inr (Or.inr V.bav.rot'), Or.inr (Or.inl rfl), Or.inl rfl, Or.inr (Or.inr V.vbi),
-        Or.inr (Or.inr V.vbk)]
+      exacts [V.bav.rot', absurd rfl h₂, absurd rfl h₁, V.vbi, V.vbk]
   refine ⟨v, hvl, hvq, hva, hvb, fun z hzl hzq hza hzb hzv => ?_⟩
   have Z := N.sees f e hi hk hzl hzq hza hzb (h1 z hzl hzq hza hzb) (h2 z hzl hzq hza hzb)
   have hzS : z ∉ ({a, b, v, i, k} : Finset Plane) := by
@@ -3156,8 +2736,7 @@ private theorem over_three (f : E σ j a b) (e₀ : E σ q u h) (e₁ : E σ q h
     L σ h i x ∨ L σ i k x := by
   by_contra! hn
   have side {y z : Plane} (e : E σ q y z) (h : ¬ L σ y z x) : L σ z y x :=
-    (N.tot (N.qs e.1) (N.qs e.2.1) (N.ps hxp) e.2.2.1 (ne_p (N.qr e.1) hxp)
-      (ne_p (N.qr e.2.1) hxp)).resolve_left h
+    (N.tot_p (N.qr e.1) (N.qr e.2.1) e.2.2.1 hxp).resolve_left h
   obtain ⟨i', k', e', x1, x2, x3, hv⟩ := N.beyond f (Or.inl rfl) hxp hx
   have hr : E σ q k k' → L σ k k' x → False := fun e x1 =>
     N.tri_over f e₁ e₂ e hh hi hk hxp x1 (side e₂ hn.2) hx
@@ -3235,11 +2814,10 @@ private theorem arm_short (g : E σ j d a) (f : E σ j a b) (hdb : d ≠ b) (e�
       omega
   have hMa {x : Plane} (hx : x ∈ M σ p a h i k b) : L σ a i x := by
     obtain ⟨h0, h1, h2, h3, h4⟩ := mem_M.mp hx
-    exact (N.tot (low_s la) (N.qs e₂.1) (N.ps h0) (N.jne f.1 e₂.1) (ne_p la h0)
-      (ne_p (N.qr e₂.1) h0)).resolve_right fun h => hW x (mem_W.mpr ⟨h0, h2, h, h4⟩)
+    exact (N.tot_p la (N.qr e₂.1) (N.jne f.1 e₂.1) h0).resolve_right fun h =>
+      hW x (mem_W.mpr ⟨h0, h2, h, h4⟩)
   have dh {x : Plane} (hx : x ∈ p) (h' : ¬ L σ h d x) : L σ d h x :=
-    (N.tot (low_s ld) (N.qs e₁.1) (N.ps hx) (N.jne g.1 e₁.1) (ne_p ld hx)
-      (ne_p (N.qr e₁.1) hx)).resolve_right h'
+    (N.tot_p ld (N.qr e₁.1) (N.jne g.1 e₁.1) hx).resolve_right h'
   obtain ⟨y, hy, hyd⟩ : ∃ y ∈ M σ p a h i k b, ¬ L σ h d y := by
     by_contra! hc
     have := card_le_card (show M σ p a h i k b ⊆ W σ p d h a i from fun x hx => by
@@ -3371,8 +2949,7 @@ private theorem arm_short (g : E σ j d a) (f : E σ j a b) (hdb : d ≠ b) (e�
           exacts [bu, t3.rot'.rot'.rot'.rot', absurd rfl h₁, absurd rfl h₂]
         · by_cases h4 : L σ h i x
           · by_cases h3 : L σ u h x
-            · refine in1 hx h3 ((N.tot (low_s ld) (N.qs e₀.1) (N.ps hx) hud.symm
-                (ne_p ld hx) (ne_p (N.qr e₀.1) hx)).resolve_left fun x3 => ?_)
+            · refine in1 hx h3 ((N.tot_p ld (N.qr e₀.1) hud.symm hx).resolve_left fun x3 => ?_)
               have g1 : L σ u x a := gp₃ x3.rot e2.rot h3 du.rot' e1.rot
               have g2 : L σ a x h := gp₄ g1.rot' hh h1 e2.rot' bu.rot
               have g3 : L σ a h x := L.tri h3 g1.rot' e2.rot'
@@ -3729,37 +3306,19 @@ end
 
 section
 
-/-- A point lies in a layer below `q` when it lies below `p` and is not in `q`. -/
-private theorem inner_iff {s p q : Finset Plane} (hc : InPosition p) (hq : q ⊆ low s p)
-    (hcov : (low s p : Set Plane) ⊆ convexHull ℝ (q : Set Plane)) {y : Plane} :
-    y ∈ low s q ↔ y ∈ low s p ∧ y ∉ q := by
-  classical
-  have hs : (q : Set Plane) ⊆ convexHull ℝ (p : Set Plane) := fun x hx =>
-    inside_sub (mem_sdiff.mp (hq hx)).1
-  constructor
-  · intro h
-    obtain ⟨h₁, h₂⟩ := mem_sdiff.mp h
-    obtain ⟨hs', hc'⟩ := mem_filter.mp h₁
-    have hy : y ∈ inside s p :=
-      mem_filter.mpr ⟨hs', convexHull_min hs (convex_convexHull ℝ _) hc'⟩
-    exact ⟨mem_sdiff.mpr ⟨hy, fun hyp => h₂ (hc.forced hs hyp hc')⟩, h₂⟩
-  · rintro ⟨h₁, h₂⟩
-    exact mem_sdiff.mpr ⟨mem_filter.mpr
-      ⟨(mem_filter.mp (mem_sdiff.mp h₁).1).1, hcov h₁⟩, h₂⟩
-
 private theorem six_of_minimal {s p : Finset Plane} (hs : NonTrilinear (s : Set Plane))
     (hp : p ⊆ s) (hn : p.card = 100) (hc : InPosition p)
     (hmin : ∀ t ⊆ inside s p, InPosition t → 100 ≤ t.card → p ⊆ t) :
     ∃ u : Finset Plane, u.card = 6 ∧ Clean s u := by
   classical
   by_contra hno
-  obtain ⟨q, hq, hqc, hcover⟩ := layer_exists (inside s p \ p)
+  obtain ⟨q, hq, hqc, hcover⟩ := layer_exists (low s p)
   have hq1 : 1 < q.card := by
     by_contra! h
     exact hno (six_of_small hs hp (by omega) hc hq hcover h)
   have hcap := cap_bound hs hp hc hq hqc hcover hq1 hno
-  have hqs : q ⊆ s := hq.trans (sdiff_subset.trans (filter_subset _ _))
-  obtain ⟨j, hj, hjc, hjcover⟩ := layer_exists (inside s q \ q)
+  have hqs : q ⊆ s := fun _ hx => low_s (hq hx)
+  obtain ⟨j, hj, hjc, hjcover⟩ := layer_exists (low s q)
   have hq34 : 34 ≤ q.card := by omega
   have hj1 : 1 < j.card := by
     by_contra! h
@@ -3783,7 +3342,7 @@ private theorem six_of_minimal {s p : Finset Plane} (hs : NonTrilinear (s : Set 
     j5 := by omega }
   have hle := N.card_le
   obtain ⟨x, hx⟩ := card_pos.mp (show 0 < p.card by omega)
-  exact (mem_sdiff.mp (hq (hmin q (hq.trans sdiff_subset) hqc (by omega) hx))).2 hx
+  exact low_p (hq (hmin q (fun _ hy => low_in (hq hy)) hqc (by omega) hx)) hx
 
 end
 
