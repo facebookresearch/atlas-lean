@@ -12,18 +12,17 @@ Take the square-zero extension of a field $K$ by a vector space $E$ of dimension
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
-- [When the residue-field idealization is arithmetical](arithmetical-test.md)
+- [When the residue-field idealization is arithmetical](arithmetical-test.md), which also defines arithmetical rings
 
 ## Proof depends on
 
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
+- [A commutative semiring with a unique maximal ideal is local](../unique-maximal-ideal-implies-locality.md)
+- [Residue field of a local ring](../residue-field-local-ring.md)
 - [Every nonzerodivisor in the residue-field idealization is a unit](total-ring.md)
+- [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md), for the case of a field
+- [Gaussianity and locally principal content](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/locally-principal.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
-- [When the residue-field idealization is arithmetical](arithmetical-test.md)
-
-## Expansion
-
-The input on the coefficient side is Gaussianity of a field; the dimension bound rules out the one-dimensional case.
 
 ## Sources
 
