@@ -13,7 +13,7 @@ The value of $\operatorname{sgn}(0)$ does not matter, since $\int_0^t\mathbf 1_{
 ## Proof depends on
 
 - [Itô's formula for Itô processes with locally integrable coefficients](ito-formula-for-ito-processes-time-dependent-loc.md)
-- [Zero time at a fixed level for a process with Gaussian increments from time zero](zero-time-at-a-fixed-level.md)
+- [Expected occupation of thin bands and simultaneous finite time horizons](expected-occupation-of-thin-bands-and-simultaneous-finite-time-horizons.md) for zero time at the fixed level
 - [Difference isometry](../it-integral/ito-integral-isometry-sub.md)
 - [Continuous modification of the Itô integral](../it-integral/ito-integral-continuous-modification.md)
 
