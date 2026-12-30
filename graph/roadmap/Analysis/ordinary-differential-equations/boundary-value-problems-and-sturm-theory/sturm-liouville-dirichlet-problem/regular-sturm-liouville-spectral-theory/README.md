@@ -23,6 +23,8 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Thermal contacts from one total cooling curve](thermal-contacts-from-one-total-cooling-curve.md)
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
 - [Detecting imperfect contacts in a layered conducting disk](detecting-imperfect-contacts-in-a-layered-conducting-disk.md)
+- [The operator domain lies in the form domain](operator-domain-inside-the-form-domain.md)
+- [Hermitian symmetry on the form domain](hermitian-symmetry-on-the-form-domain.md)
 - [The quadratic form of a regular Sturm–Liouville operator on its domain](form-identity-on-the-operator-domain.md)
 - [Endpoint values on the form domain of a regular Sturm–Liouville operator](endpoint-estimate-on-the-form-domain.md)
 - [Rayleigh–Ritz minimum for a regular Sturm–Liouville problem](lowest-eigenvalue-minimum.md)
