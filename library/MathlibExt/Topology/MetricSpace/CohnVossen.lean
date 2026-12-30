@@ -11,6 +11,7 @@ module
 public import MathlibExt.Topology.MetricSpace.GeodesicSpace
 public import MathlibExt.Topology.MetricSpace.LengthSpace
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 # Shortest paths and compact balls in length spaces
@@ -168,20 +169,7 @@ theorem exists_isGeodesicSegment (hX : IsLengthSpace X) {x y : X} {R : ℝ}
     (hR : dist x y < R) (hK : IsCompact (closedBall x R)) : ∃ γ, IsGeodesicSegment γ x y := by
   set D := dist x y with hD
   have hD0 : 0 ≤ D := dist_nonneg
-  let r : ℕ → ℝ := fun n ↦ D + (R - D) / (n + 1)
-  have hr : ∀ n, D < r n := fun n ↦ by
-    have : 0 < (R - D) / (n + 1) := div_pos (sub_pos.2 hR) (by positivity)
-    simp only [r]
-    linarith
-  have hrR : ∀ n, r n ≤ R := fun n ↦ by
-    have : (R - D) / (n + 1) ≤ R - D := div_le_self (sub_pos.2 hR).le (by simp)
-    simp only [r]
-    linarith
-  have hr' : ∀ n, r (n + 1) ≤ r n := fun n ↦ by
-    simp only [r]
-    have := (sub_pos.2 hR).le
-    gcongr
-    norm_num
+  obtain ⟨r, hr', hr, hlim⟩ := exists_seq_strictAnti_tendsto' hR
   -- the `r n`-Lipschitz paths from `x` to `y`, as a compact set of functions
   let A : ℕ → Set (unitInterval → X) := fun n ↦
     (univ.pi fun _ ↦ closedBall x R) ∩ ({f | f 0 = x} ∩ {f | f 1 = y} ∩
@@ -193,7 +181,7 @@ theorem exists_isGeodesicSegment (hX : IsLengthSpace X) {x y : X} {R : ℝ}
     exact isClosed_iInter fun u ↦ isClosed_iInter fun v ↦ isClosed_le (by fun_prop) (by fun_prop)
   have hne : ∀ n, (A n).Nonempty := by
     intro n
-    obtain ⟨f, f0, f1, hf⟩ := hX.exists_path (hr n)
+    obtain ⟨f, f0, f1, hf⟩ := hX.exists_path (hr n).1
     refine ⟨fun u ↦ f u, fun u _ ↦ ?_, ⟨by simpa using f0, by simpa using f1⟩,
       mem_iInter₂.2 fun u v ↦ hf u u.2 v v.2⟩
     rw [mem_closedBall, dist_comm]
@@ -201,27 +189,20 @@ theorem exists_isGeodesicSegment (hX : IsLengthSpace X) {x y : X} {R : ℝ}
     rw [f0, zero_sub, abs_neg, abs_of_nonneg u.2.1] at this
     refine this.trans ?_
     calc r n * u ≤ r n * 1 := by
-          have := hD0.trans (hr n).le
+          have := hD0.trans (hr n).1.le
           gcongr
           exact u.2.2
-      _ ≤ R := by rw [mul_one]; exact hrR n
+      _ ≤ R := by rw [mul_one]; exact (hr n).2.le
   obtain ⟨f, hf⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed A
     (fun n ↦ inter_subset_inter_right _ (inter_subset_inter_right _
-      (iInter₂_mono fun u v f (hf : dist (f u) (f v) ≤ _) ↦ hf.trans (by gcongr; exact hr' n))))
+      (iInter₂_mono fun u v f (hf : dist (f u) (f v) ≤ _) ↦
+        hf.trans (by gcongr; exact hr'.antitone n.le_succ))))
     hne ((isCompact_univ_pi fun _ ↦ hK).of_isClosed_subset (hcl 0) inter_subset_left) hcl
   have hf' := mem_iInter.1 hf
   have f0 : f 0 = x := (hf' 0).2.1.1
   have f1 : f 1 = y := (hf' 0).2.1.2
-  have hfd : ∀ u v : unitInterval, dist (f u) (f v) ≤ D * |(u : ℝ) - v| := by
-    intro u v
-    have lim : Tendsto (fun n : ℕ ↦ r n * |(u : ℝ) - v|) atTop
-        (𝓝 ((D + 0) * |(u : ℝ) - v|)) := by
-      refine Tendsto.mul_const _ (tendsto_const_nhds.add ?_)
-      refine ((tendsto_const_div_atTop_nhds_zero_nat (R - D)).comp
-        (tendsto_add_atTop_nat 1)).congr fun n ↦ ?_
-      simp
-    rw [add_zero] at lim
-    exact ge_of_tendsto' lim fun n ↦ mem_iInter₂.1 (hf' n).2.2 u v
+  have hfd : ∀ u v : unitInterval, dist (f u) (f v) ≤ D * |(u : ℝ) - v| := fun u v ↦
+    ge_of_tendsto' (hlim.mul_const _) fun n ↦ mem_iInter₂.1 (hf' n).2.2 u v
   rcases hD0.eq_or_lt with h0 | hpos
   · have hxy : x = y := dist_eq_zero.1 (hD ▸ h0.symm)
     refine ⟨fun _ ↦ x, rfl, hxy, fun s hs t ht ↦ ?_⟩
@@ -260,32 +241,20 @@ theorem exists_isGeodesicSegment (hX : IsLengthSpace X) {x y : X} {R : ℝ}
   · rw [abs_of_nonneg (by linarith), dist_comm]
     linarith [key t ht s hs hst]
 
-/-- Points of a closed ball of positive radius are limits of points of the open ball. -/
+/-- Let `X` be a metric space which is a length space. If `0 < R`, `0 < δ` and `dist p y < R + δ`,
+then there is a point `z` with `dist p z < R` and `dist y z < δ`. -/
 private theorem exists_dist_lt_dist_lt (hX : IsLengthSpace X) {p y : X} {R δ : ℝ} (hR : 0 < R)
-    (hδ : 0 < δ) (hy : dist p y ≤ R) : ∃ z, dist p z < R ∧ dist y z < δ := by
-  set δ₀ := min δ R with hδ₀
-  have h0 : 0 < δ₀ := lt_min hδ hR
-  have h1 : δ₀ ≤ δ := min_le_left _ _
-  have h2 : δ₀ ≤ R := min_le_right _ _
-  obtain ⟨f, f0, f1, hf⟩ := hX.exists_path (x := p) (y := y) (r := R + δ₀ / 2) (by linarith)
-  have hr : 0 < R + δ₀ / 2 := by linarith
-  set u := 1 - 3 * δ₀ / 4 / (R + δ₀ / 2) with hu
-  have e : (R + δ₀ / 2) * u = R - δ₀ / 4 := by
-    rw [hu]
-    field_simp
-    ring
-  have hu0 : 0 ≤ u := by
-    by_contra hneg
-    have := mul_neg_of_pos_of_neg hr (not_le.1 hneg)
-    linarith
-  have hu1 : u ≤ 1 := by
-    have : 0 ≤ 3 * δ₀ / 4 / (R + δ₀ / 2) := by positivity
-    linarith
-  have d₁ := hf 0 ⟨le_rfl, zero_le_one⟩ u ⟨hu0, hu1⟩
-  have d₂ := hf 1 ⟨zero_le_one, le_rfl⟩ u ⟨hu0, hu1⟩
-  rw [f0, zero_sub, abs_neg, abs_of_nonneg hu0, e] at d₁
-  rw [f1, abs_of_nonneg (by linarith), mul_sub, e, mul_one] at d₂
-  exact ⟨f u, by linarith, by linarith⟩
+    (hδ : 0 < δ) (hy : dist p y < R + δ) : ∃ z, dist p z < R ∧ dist y z < δ := by
+  obtain ⟨r, hr, hrR⟩ := exists_between hy
+  obtain ⟨f, f0, f1, hf⟩ := hX.exists_path hr
+  have e : 1 - R / (R + δ) = δ / (R + δ) := by field_simp; ring
+  have hu : R / (R + δ) ∈ Icc (0 : ℝ) 1 := ⟨by positivity, sub_nonneg.1 (e ▸ by positivity)⟩
+  have d₁ := hf 0 ⟨le_rfl, zero_le_one⟩ _ hu
+  have d₂ := hf 1 ⟨zero_le_one, le_rfl⟩ _ hu
+  rw [f0, zero_sub, abs_neg, abs_of_nonneg hu.1, ← mul_div_assoc] at d₁
+  rw [f1, e, abs_of_nonneg (by positivity), ← mul_div_assoc] at d₂
+  exact ⟨_, d₁.trans_lt ((div_lt_iff₀ (by positivity)).2 (by nlinarith)),
+    d₂.trans_lt ((div_lt_iff₀ (by positivity)).2 (by nlinarith))⟩
 
 /-- If the closed balls of radius `r < R` around `p` are compact and the unit-speed shortest paths
 issuing from `p` and defined on `[0, R)` have a limit at `R`, then the closed ball of radius `R`
@@ -298,7 +267,8 @@ private theorem isCompact_closedBall_of_forall_lt (hX : IsLengthSpace X) {p : X}
   apply IsSeqCompact.isCompact
   intro y hy
   have hy' : ∀ n : ℕ, ∃ z, dist p z < R ∧ dist (y n) z < 1 / ((n : ℝ) + 1) := fun n ↦
-    hX.exists_dist_lt_dist_lt hR (by positivity) (by rw [dist_comm]; exact hy n)
+    hX.exists_dist_lt_dist_lt hR (by positivity)
+      (lt_add_of_le_of_pos (mem_closedBall'.1 (hy n)) (by positivity))
   choose z hzR hyz using hy'
   have hgeo : ∀ n, ∃ γ, IsGeodesicSegment γ p (z n) := fun n ↦
     hX.exists_isGeodesicSegment (R := (dist p (z n) + R) / 2) (by linarith [hzR n])
@@ -385,39 +355,19 @@ private theorem isCompact_closedBall_of_forall_lt (hX : IsLengthSpace X) {p : X}
   obtain ⟨φ, hφ, hφlim⟩ := hcl.tendsto_subseq
   exact ⟨q, isClosed_closedBall.mem_of_tendsto hyq (univ_mem' hy), φ, hφ, hφlim⟩
 
-/-- If every point has a compact closed ball of positive radius, then a compact closed ball around
-`p` is contained in a larger compact closed ball around `p`. -/
+/-- Let `X` be a metric space which is a length space, and suppose that every point of `X` is the
+center of a compact closed ball of positive radius. If `0 < R` and the closed ball of radius `R`
+around `p` is compact, then so is the closed ball of radius `R + δ` around `p` for some `δ > 0`. -/
 private theorem exists_isCompact_closedBall_add (hX : IsLengthSpace X)
-    (hloc : ∀ y : X, ∃ r, 0 < r ∧ IsCompact (closedBall y r)) (p : X) {R : ℝ} (hR : 0 ≤ R)
+    (hloc : ∀ y : X, ∃ r, 0 < r ∧ IsCompact (closedBall y r)) (p : X) {R : ℝ} (hR : 0 < R)
     (hK : IsCompact (closedBall p R)) : ∃ δ, 0 < δ ∧ IsCompact (closedBall p (R + δ)) := by
-  choose ρ hρ hρK using hloc
-  obtain ⟨t, -, hcover⟩ := hK.elim_nhds_subcover (fun y ↦ ball y (ρ y / 2))
-    fun y _ ↦ ball_mem_nhds y (half_pos (hρ y))
-  have hne : t.Nonempty := by
-    obtain ⟨y, hy, -⟩ := mem_iUnion₂.1 (hcover (mem_closedBall_self hR))
-    exact ⟨y, hy⟩
-  set δ := t.inf' hne fun y ↦ ρ y / 2
-  have hδ : 0 < δ := (Finset.lt_inf'_iff hne).2 fun y _ ↦ half_pos (hρ y)
-  refine ⟨δ / 2, half_pos hδ, (t.isCompact_biUnion fun y _ ↦ hρK y).of_isClosed_subset
-    isClosed_closedBall fun z hz ↦ ?_⟩
-  rw [mem_closedBall, dist_comm] at hz
-  -- a point of the ball of radius `R` within `δ` of `z`
-  obtain ⟨w, hw, hzw⟩ : ∃ w ∈ closedBall p R, dist z w ≤ δ := by
-    have hr : 0 < R + δ := by linarith
-    obtain ⟨f, f0, f1, hf⟩ := hX.exists_path (x := p) (y := z) (r := R + δ) (by linarith)
-    have hu : R / (R + δ) ∈ Icc (0 : ℝ) 1 :=
-      ⟨by positivity, by rw [div_le_one hr]; linarith⟩
-    have d₁ := hf 0 ⟨le_rfl, zero_le_one⟩ _ hu
-    have d₂ := hf 1 ⟨zero_le_one, le_rfl⟩ _ hu
-    rw [f0, zero_sub, abs_neg, abs_of_nonneg hu.1, mul_div_cancel₀ _ hr.ne'] at d₁
-    rw [f1, abs_of_nonneg (by linarith [hu.2]), mul_sub, mul_one, mul_div_cancel₀ _ hr.ne'] at d₂
-    exact ⟨_, by rw [mem_closedBall, dist_comm]; exact d₁, by linarith⟩
-  obtain ⟨y, hy, hwy⟩ := mem_iUnion₂.1 (hcover hw)
-  refine mem_iUnion₂.2 ⟨y, hy, ?_⟩
-  rw [mem_ball] at hwy
-  rw [mem_closedBall]
-  have hδy : δ ≤ ρ y / 2 := Finset.inf'_le _ hy
-  linarith [dist_triangle z w y]
+  have : WeaklyLocallyCompactSpace X :=
+    ⟨fun y ↦ (hloc y).elim fun _ h ↦ ⟨_, h.2, closedBall_mem_nhds y h.1⟩⟩
+  obtain ⟨δ, hδ, hδK⟩ := hK.exists_isCompact_cthickening
+  refine ⟨δ / 2, half_pos hδ, hδK.of_isClosed_subset isClosed_closedBall fun z hz ↦ ?_⟩
+  obtain ⟨w, hw, hzw⟩ := hX.exists_dist_lt_dist_lt hR hδ
+    ((mem_closedBall'.1 hz).trans_lt (by linarith))
+  exact mem_cthickening_of_dist_le z w δ _ (mem_closedBall'.2 hw.le) hzw.le
 
 /-- **Compact balls from the extension of shortest paths.** Let $X$ be a metric space which is a
 length space, and suppose that every point of $X$ is the center of a compact closed ball of positive
@@ -444,7 +394,7 @@ theorem isCompact_closedBall (hX : IsLengthSpace X)
     have hlt (s : ℝ) (hsR : s < R) : IsCompact (closedBall p s) := by
       obtain ⟨s', hs', hss'⟩ := exists_lt_of_lt_csSup hS hsR
       exact hs'.of_isClosed_subset isClosed_closedBall (closedBall_subset_closedBall hss'.le)
-    obtain ⟨δ, hδ, hδK⟩ := hX.exists_isCompact_closedBall_add hloc p hR.le
+    obtain ⟨δ, hδ, hδK⟩ := hX.exists_isCompact_closedBall_add hloc p hR
       (hX.isCompact_closedBall_of_forall_lt hR hlt (hext R hR))
     have := le_csSup hbdd hδK
     linarith
