@@ -250,89 +250,19 @@ private lemma U_rec_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
 private lemma odd_sum_aux (n : ℕ) (hn : 1 ≤ n) :
     ∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k
       = 2 ^ (2 * n - 1) := by
-  have h2n : 0 < 2 * n := by omega
-  have htotal : ∑ m ∈ Finset.range (2 * n + 1), (2 * n).choose m = 2 ^ (2 * n) := by
-    have h := Nat.sum_range_choose (2 * n)
-    have heq : (2 * n) + 1 = 2 * n + 1 := by omega
-    rwa [heq] at h
-  have halt : ∑ m ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ m * (((2 * n).choose m : ℕ) : ℤ) = 0 := by
-    have hbp := add_pow (-1 : ℤ) (1 : ℤ) (2 * n)
-    have h01 : (-1 : ℤ) + 1 = 0 := by norm_num
-    have hlhs : ((-1 : ℤ) + 1) ^ (2 * n) = 0 := by
-      rw [h01]
-      exact zero_pow (by omega : 2 * n ≠ 0)
-    rw [hlhs] at hbp
-    have hrw : ∀ m ∈ Finset.range (2 * n + 1),
-        (-1 : ℤ) ^ m * (1 : ℤ) ^ (2 * n - m) * (((2 * n).choose m : ℕ) : ℤ)
-          = (-1 : ℤ) ^ m * (((2 * n).choose m : ℕ) : ℤ) := by
-      intro m _
-      simp
-    rw [Finset.sum_congr rfl hrw] at hbp
-    linarith
-  have hsplitN : ∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k
-      + ∑ k ∈ Finset.filter Even (Finset.range (2 * n + 1)), (2 * n).choose k
-      = 2 ^ (2 * n) := by
-    have h := Finset.sum_filter_add_sum_filter_not
-      (Finset.range (2 * n + 1)) (fun k => Odd k) (fun k => (2 * n).choose k)
-    have heq : Finset.filter (fun k => ¬ Odd k) (Finset.range (2 * n + 1))
-        = Finset.filter Even (Finset.range (2 * n + 1)) := by
-      apply Finset.filter_congr
-      intro k _
-      rw [Nat.not_odd_iff_even]
-    rw [heq] at h
-    linarith [h, htotal]
-  have hsplitZ : ((∑ k ∈ Finset.filter Even (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ)
-      - ((∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ) = 0 := by
-    have h := Finset.sum_filter_add_sum_filter_not
-      (Finset.range (2 * n + 1)) (fun k => Odd k)
-      (fun k => (-1 : ℤ) ^ k * (((2 * n).choose k : ℕ) : ℤ))
-    have heq : (∑ x ∈ Finset.filter (fun k => ¬ Odd k) (Finset.range (2 * n + 1)),
-          (-1 : ℤ) ^ x * (((2 * n).choose x : ℕ) : ℤ))
-        = ((∑ k ∈ Finset.filter Even (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ) := by
-      have hcongr : Finset.filter (fun k => ¬ Odd k) (Finset.range (2 * n + 1))
-          = Finset.filter Even (Finset.range (2 * n + 1)) := by
-        apply Finset.filter_congr
-        intro k _
-        rw [Nat.not_odd_iff_even]
-      rw [hcongr]
-      rw [Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [Finset.mem_filter] at hk
-      obtain ⟨_, hke⟩ := hk
-      rw [hke.neg_one_pow]
-      simp
-    have heq2 : (∑ x ∈ Finset.filter (fun k => Odd k) (Finset.range (2 * n + 1)),
-          (-1 : ℤ) ^ x * (((2 * n).choose x : ℕ) : ℤ))
-        = - ((∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ) := by
-      rw [Nat.cast_sum, ← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [Finset.mem_filter] at hk
-      obtain ⟨_, hko⟩ := hk
-      rw [hko.neg_one_pow]
-      simp
-    rw [heq, heq2] at h
-    linarith [h, halt]
-  have hcast : ((∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ)
-      + ((∑ k ∈ Finset.filter Even (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) : ℤ)
-      = ((2 ^ (2 * n) : ℕ) : ℤ) := by
-    exact_mod_cast hsplitN
-  have h2 : (2 : ℤ) * ((∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k : ℕ) :
-      ℤ)
-      = (2 : ℤ) * ((2 ^ (2 * n - 1) : ℕ) : ℤ) := by
-    have hpow : (2 : ℤ) ^ (2 * n) = 2 * ((2 ^ (2 * n - 1) : ℕ) : ℤ) := by
-      have e : 2 * n - 1 + 1 = 2 * n := by omega
-      conv_lhs => rw [← e, pow_succ]
-      simp [mul_comm]
-    have hcast2 : ((2 ^ (2 * n) : ℕ) : ℤ) = (2 : ℤ) ^ (2 * n) := by
-      exact_mod_cast rfl
-    linarith [hcast, hsplitZ, hpow, hcast2]
-  have hnat : 2 * (∑ k ∈ Finset.filter Odd (Finset.range (2 * n + 1)), (2 * n).choose k)
-      = 2 * (2 ^ (2 * n - 1)) := by
-    exact_mod_cast h2
-  have := Nat.mul_left_cancel (by norm_num : 0 < 2) hnat
-  exact this
+  have hne : 2 * n ≠ 0 := by omega
+  apply Nat.mul_left_cancel (by decide : 0 < 2)
+  rw [mul_pow_sub_one hne, ← Nat.sum_range_choose]
+  apply Nat.cast_injective (R := ℤ)
+  push_cast
+  -- Subtracting the alternating sum cancels the even terms and doubles the odd ones.
+  rw [← sub_zero (∑ k ∈ Finset.range (2 * n + 1), ((2 * n).choose k : ℤ)),
+    ← Int.alternating_sum_range_choose_of_ne hne, ← Finset.sum_sub_distrib,
+    Finset.sum_filter, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  by_cases hk : Odd k
+  · rw [ite_eq_left hk, hk.neg_one_pow, neg_one_mul, sub_neg_eq_add, two_mul]
+  · rw [ite_eq_right hk, (Nat.not_odd_iff_even.mp hk).neg_one_pow, one_mul, sub_self, mul_zero]
 
 private lemma T_three_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
     (hT_succ : ∀ m : ℕ, T (m + 1) =
