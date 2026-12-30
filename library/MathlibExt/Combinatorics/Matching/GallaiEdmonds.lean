@@ -15,6 +15,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Combinatorics.SimpleGraph.Tutte
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Subgraph
@@ -211,61 +212,14 @@ theorem matching_verts_ncard_eq [Finite V] (G : SimpleGraph V)
     M.verts.ncard = 2 * M.edgeSet.ncard := by
   classical
   have := Fintype.ofFinite V
-  have : Finite (Sym2 V) := Quot.finite _
-  have := Fintype.ofFinite (Sym2 V)
-  set C := M.edgeSet.toFinset.biUnion Sym2.toFinset with hCdef
-  have hCeq : (↑C : Set V) = M.verts := by
-    ext v
-    rw [hCdef]
-    simp only [Finset.mem_coe, Finset.mem_biUnion, Sym2.mem_toFinset]
-    constructor
-    · rintro ⟨e, he, hve⟩
-      rw [Set.mem_toFinset] at he
-      exact M.mem_verts_of_mem_edge he hve
-    · intro hv
-      obtain ⟨w, hvw, -⟩ := hM hv
-      refine ⟨s(v, w), ?_, Sym2.mem_mk_left v w⟩
-      rw [Set.mem_toFinset]
-      exact SimpleGraph.Subgraph.mem_edgeSet.mpr hvw
-  have hdisj :
-      (↑M.edgeSet.toFinset : Set (Sym2 V)).PairwiseDisjoint Sym2.toFinset := by
-    intro e₁ he₁ e₂ he₂ hne
-    obtain ⟨x, y⟩ := e₁
-    obtain ⟨p, q⟩ := e₂
-    rw [Finset.mem_coe, Set.mem_toFinset] at he₁ he₂
-    rw [SimpleGraph.Subgraph.mem_edgeSet] at he₁ he₂
-    refine Finset.disjoint_left.mpr fun a ha1 ha2 => ?_
-    rw [Sym2.mem_toFinset] at ha1 ha2
-    rcases Sym2.mem_iff.mp ha1 with rfl | rfl
-    · rcases Sym2.mem_iff.mp ha2 with h | h
-      · subst h
-        have hbd : y = q := hM.eq_of_adj_left he₁ he₂
-        subst hbd
-        exact hne rfl
-      · subst h
-        have hbc : y = p := hM.eq_of_adj_left he₁ (M.adj_symm he₂)
-        subst hbc
-        exact hne Sym2.eq_swap
-    · rcases Sym2.mem_iff.mp ha2 with h | h
-      · subst h
-        have hac : x = q := hM.eq_of_adj_left (M.adj_symm he₁) he₂
-        subst hac
-        exact hne Sym2.eq_swap
-      · subst h
-        have hac : x = p :=
-          hM.eq_of_adj_left (M.adj_symm he₁) (M.adj_symm he₂)
-        subst hac
-        exact hne rfl
-  have h2 : ∀ e ∈ M.edgeSet.toFinset, (Sym2.toFinset e).card = 2 := by
-    intro e he
-    rw [Set.mem_toFinset] at he
-    exact Sym2.card_toFinset_of_not_isDiag e
-      (G.not_isDiag_of_mem_edgeSet (M.edgeSet_subset he))
-  have hcard : C.card = 2 * M.edgeSet.toFinset.card := by
-    rw [hCdef, Finset.card_biUnion hdisj]
-    rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul]
-    exact mul_comm _ _
-  rw [← hCeq, Set.ncard_coe_finset, hcard, Set.ncard_eq_toFinset_card']
+  have hdeg (v : V) : M.spanningCoe.degree v = if v ∈ M.verts then 1 else 0 := by
+    split_ifs with hv
+    · exact SimpleGraph.degree_eq_one_iff_existsUnique_adj.mpr (hM hv)
+    · exact (SimpleGraph.degree_eq_zero_iff_notMem_support _ _).mpr
+        fun ⟨_, hw⟩ => hv (M.edge_vert hw)
+  rw [← M.edgeSet_spanningCoe, ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+    ← M.spanningCoe.sum_degrees_eq_twice_card_edges, Set.ncard_eq_toFinset_card']
+  simp [hdeg, Set.toFinset]
 
 /-- Exposed vertices plus twice the matching size equals the order of the
 graph. -/
