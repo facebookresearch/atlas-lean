@@ -17,6 +17,7 @@ public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.Interval.Finset.Nat
 
@@ -2246,92 +2247,18 @@ private theorem srpt_flow_gap_flow_of_sum {J : Type u} [Fintype J]
   simp only [totalFlowTime]
   omega
 
-private theorem srpt_trunc_gap_step {J : Type u}
-    (C : J → Nat) (T : Nat) (s : Finset J) :
-    ∑ x ∈ s, min (C x) (T + 1) =
-      (∑ x ∈ s, min (C x) T) + (s.filter (fun j => T < C j)).card := by
-  classical
-  have hpt : ∀ c : Nat,
-      min c (T + 1) = min c T + (if T < c then 1 else 0) := by
-    intro c
-    by_cases h : T < c
-    · rw [ite_eq_left h]
-      omega
-    · rw [ite_eq_right h]
-      omega
-  induction s using Finset.induction with
-  | empty =>
-      simp [Finset.sum_empty, Finset.filter_empty, Finset.card_empty]
-  | insert a s' hnot ih =>
-      have e1 : ∑ x ∈ insert a s', min (C x) (T + 1) =
-          min (C a) (T + 1) + ∑ x ∈ s', min (C x) (T + 1) :=
-        Finset.sum_insert hnot
-      have e2 : ∑ x ∈ insert a s', min (C x) T =
-          min (C a) T + ∑ x ∈ s', min (C x) T :=
-        Finset.sum_insert hnot
-      rw [e1, e2, Finset.filter_insert]
-      by_cases h : T < C a
-      · rw [ite_eq_left h]
-        have hnot' : a ∉ s'.filter (fun j => T < C j) :=
-          fun hmem => hnot (Finset.mem_filter.mp hmem).1
-        have ec := Finset.card_insert_of_notMem hnot'
-        have e := hpt (C a)
-        rw [ite_eq_left h] at e
-        omega
-      · rw [ite_eq_right h]
-        have e := hpt (C a)
-        rw [ite_eq_right h] at e
-        omega
-
-private theorem srpt_soc_gap_trunc {J : Type u} [Fintype J]
-    (C : J → Nat) (T : Nat) :
-    Finset.sum Finset.univ (fun j => min (C j) T) =
-      Finset.sum (Finset.range T)
-        (fun t => (Finset.univ.filter (fun j => t < C j)).card) := by
-  classical
-  induction T with
-  | zero =>
-      have h0 : ∀ j : J, min (C j) 0 = 0 := fun j => by omega
-      have hL : Finset.sum Finset.univ (fun j => min (C j) 0) = 0 :=
-        Finset.sum_eq_zero (fun j _ => h0 j)
-      have hR : Finset.sum (Finset.range 0)
-          (fun t => (Finset.univ.filter (fun j => t < C j)).card) = 0 := by
-        simp [Finset.range_zero, Finset.sum_empty]
-      rw [hL, hR]
-  | succ T ih =>
-      have hmem : T ∉ Finset.range T := Finset.notMem_range_self
-      have hL := srpt_trunc_gap_step C T Finset.univ
-      have hR : ∑ x ∈ insert T (Finset.range T),
-          (Finset.univ.filter (fun j => x < C j)).card =
-          (Finset.univ.filter (fun j => T < C j)).card +
-            ∑ x ∈ Finset.range T,
-              (Finset.univ.filter (fun j => x < C j)).card :=
-        Finset.sum_insert hmem
-      simp only [Finset.range_add_one]
-      rw [hR, hL, ih]
-      exact Nat.add_comm _ _
-
-private theorem srpt_soc_compl {J : Type u} [Fintype J]
-    (C : J → Nat) (t : Nat) :
-    (Finset.univ.filter (fun j => t < C j)).card =
-      (Finset.univ : Finset J).card -
-        (Finset.univ.filter (fun j => C j ≤ t)).card := by
-  have hadd := Finset.card_filter_add_card_filter_not
-    (s := Finset.univ) (p := fun j => C j ≤ t)
-  have hadd' : (Finset.univ.filter (fun j => C j ≤ t)).card +
-      (Finset.univ.filter (fun j => ¬ C j ≤ t)).card =
-      (Finset.univ : Finset J).card := hadd
-  have hcongr : Finset.univ.filter (fun j => t < C j) =
-      Finset.univ.filter (fun j => ¬ C j ≤ t) := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro hlt hle
-      omega
-    · intro h
-      omega
-  rw [hcongr]
-  omega
+/-- For a finite job type `J` and a time `T` with `C j ≤ T` for every job `j`, the `C j` and the
+numbers of jobs with `C j ≤ t` over the times `t < T` sum to `T` per job, as job `j` is counted at
+`T - C j` times. Equivalently, the numbers with `t < C j` over these times sum to the `C j`. -/
+private theorem srpt_sum_add_sum_count {J : Type u} [Fintype J]
+    (C : J → Nat) (T : Nat) (hT : ∀ j, C j ≤ T) :
+    ∑ j, C j + ∑ t ∈ Finset.range T, (Finset.univ.filter (fun j => C j ≤ t)).card =
+      Fintype.card J * T := by
+  simp_rw [Finset.card_filter]
+  rw [Finset.sum_comm, ← Finset.sum_add_distrib]
+  refine Finset.sum_const_nat fun j _ => ?_
+  have hIco : (Finset.range T).filter (C j ≤ ·) = Finset.Ico (C j) T := by grind
+  rw [← Finset.card_filter, hIco, Nat.card_Ico, Nat.add_sub_cancel' (hT j)]
 
 private theorem srpt_flow_gap_sum_of_count {J : Type u} [Fintype J]
     [LinearOrder J] [DecidableEq J] (jobs : J → Job)
@@ -2342,82 +2269,13 @@ private theorem srpt_flow_gap_sum_of_count {J : Type u} [Fintype J]
       completionTime jobs (srptSchedule jobs) j) ≤
       Finset.sum Finset.univ
         (fun j => completionTime jobs sched j) := by
-  set S1 := Finset.univ.sup
-    (fun j => completionTime jobs (srptSchedule jobs) j)
-  set S2 := Finset.univ.sup (fun j => completionTime jobs sched j)
-  set T := S1 + S2 with hTdef
-  have hle1 : ∀ j : J, completionTime jobs (srptSchedule jobs) j ≤ T := by
-    intro j
-    have hsup : completionTime jobs (srptSchedule jobs) j ≤ S1 :=
-      Finset.le_sup (f := fun j => completionTime jobs (srptSchedule jobs) j)
-        (Finset.mem_univ j)
-    have hS1T : S1 ≤ T := by
-      rw [hTdef]
-      omega
-    exact le_trans hsup hS1T
-  have hle2 : ∀ j : J, completionTime jobs sched j ≤ T := by
-    intro j
-    have hsup : completionTime jobs sched j ≤ S2 :=
-      Finset.le_sup (f := fun j => completionTime jobs sched j)
-        (Finset.mem_univ j)
-    have hS2T : S2 ≤ T := by
-      rw [hTdef]
-      omega
-    exact le_trans hsup hS2T
-  have hmin1 : ∀ j : J, min (completionTime jobs (srptSchedule jobs) j) T =
-      completionTime jobs (srptSchedule jobs) j := by
-    intro j
-    have hle := hle1 j
-    omega
-  have hmin2 : ∀ j : J, min (completionTime jobs sched j) T =
-      completionTime jobs sched j := by
-    intro j
-    have hle := hle2 j
-    omega
-  have g1 := srpt_soc_gap_trunc (J := J)
-    (fun j => completionTime jobs (srptSchedule jobs) j) T
-  have g2 := srpt_soc_gap_trunc (J := J)
-    (fun j => completionTime jobs sched j) T
-  simp only [hmin1] at g1
-  simp only [hmin2] at g2
-  have hcompl1 : ∀ t : Nat,
-      (Finset.univ.filter
-        (fun j => t < completionTime jobs (srptSchedule jobs) j)).card =
-        (Finset.univ : Finset J).card -
-          srpt_opt_completedCount jobs (srptSchedule jobs) t := by
-    intro t
-    have hc := srpt_soc_compl (J := J)
-      (fun j => completionTime jobs (srptSchedule jobs) j) t
-    unfold srpt_opt_completedCount
-    exact hc
-  have hcompl2 : ∀ t : Nat,
-      (Finset.univ.filter
-        (fun j => t < completionTime jobs sched j)).card =
-        (Finset.univ : Finset J).card -
-          srpt_opt_completedCount jobs sched t := by
-    intro t
-    have hc := srpt_soc_compl (J := J)
-      (fun j => completionTime jobs sched j) t
-    unfold srpt_opt_completedCount
-    exact hc
-  have hterm : ∀ t ∈ Finset.range T,
-      (Finset.univ.filter
-        (fun j => t < completionTime jobs (srptSchedule jobs) j)).card ≤
-        (Finset.univ.filter
-          (fun j => t < completionTime jobs sched j)).card := by
-    intro t _
-    rw [hcompl1 t, hcompl2 t]
-    have hct := hcount t
-    omega
-  have hmono : Finset.sum (Finset.range T)
-      (fun t => (Finset.univ.filter
-        (fun j => t < completionTime jobs (srptSchedule jobs) j)).card) ≤
-      Finset.sum (Finset.range T)
-      (fun t => (Finset.univ.filter
-        (fun j => t < completionTime jobs sched j)).card) :=
-    Finset.sum_le_sum hterm
-  rw [g1, g2]
-  exact hmono
+  let f := fun j => max (completionTime jobs (srptSchedule jobs) j) (completionTime jobs sched j)
+  have hf : ∀ j, f j ≤ Finset.univ.sup f := fun j => Finset.le_sup (Finset.mem_univ j)
+  have h1 := srpt_sum_add_sum_count _ _ fun j => (le_max_left _ _).trans (hf j)
+  have h2 := srpt_sum_add_sum_count _ _ fun j => (le_max_right _ _).trans (hf j)
+  have hmono := Finset.sum_le_sum fun t (_ : t ∈ Finset.range (Finset.univ.sup f)) => hcount t
+  unfold srpt_opt_completedCount at hmono
+  omega
 
 private theorem srpt_opt_gap_flow {J : Type u} [Fintype J] [LinearOrder J]
     [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J)
