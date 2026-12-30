@@ -6,6 +6,8 @@ Watching an orbit only when it visits a chosen set changes its clock. In a finit
 - [Which part of a system can wander?](wandering-and-conservative-parts.md)
 - [Recovering the original clock from a tower](reconstructing-time-by-towers.md)
 - [Summing an observable over one excursion](induced-function.md)
+- [The excursions partition an orbit segment of the induced map](excursions-partition-the-orbit-segment.md)
+- [The measure of a set recovered from the excursions from a section](measure-of-a-set-from-the-excursions.md)
 - [Induced sums and the occupation identity](induced-sums-and-occupation.md)
 - [Comparing orbit sums by counting excursions](excursion-sums-and-ratio-limits.md)
 - [Wandering sets](wandering-set.md)
