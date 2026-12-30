@@ -184,36 +184,6 @@ private lemma abs_bond_gauge_add_le {L : ℕ} [NeZero L] (σ : IsingSite L → B
   simp only [gauge, Equiv.coe_fn_mk]
   cases σ p <;> cases σ q <;> cases checker p <;> cases checker q <;> norm_num [spinValue]
 
-private lemma checker_rightNeighbour {L : ℕ} [NeZero L] (p : IsingSite L)
-    (hp : p.1.val ≠ L - 1) : checker (rightNeighbour p) = !checker p := by
-  have hlt := ZMod.val_lt p.1
-  have hL1 : L ≠ 1 := by intro h; apply hp; omega
-  have h1 : (1 : ZMod L).val = 1 := ZMod.val_one'' hL1
-  have hval : (p.1 + 1).val = p.1.val + 1 := by
-    rw [ZMod.val_add_of_lt (by rw [h1]; omega), h1]
-  unfold checker rightNeighbour
-  simp only [hval]
-  by_cases h : (p.1.val + p.2.val) % 2 = 1
-  · have h' : ¬ (p.1.val + 1 + p.2.val) % 2 = 1 := by omega
-    simp [h, h']
-  · have h' : (p.1.val + 1 + p.2.val) % 2 = 1 := by omega
-    simp [h, h']
-
-private lemma checker_upNeighbour {L : ℕ} [NeZero L] (p : IsingSite L)
-    (hp : p.2.val ≠ L - 1) : checker (upNeighbour p) = !checker p := by
-  have hlt := ZMod.val_lt p.2
-  have hL1 : L ≠ 1 := by intro h; apply hp; omega
-  have h1 : (1 : ZMod L).val = 1 := ZMod.val_one'' hL1
-  have hval : (p.2 + 1).val = p.2.val + 1 := by
-    rw [ZMod.val_add_of_lt (by rw [h1]; omega), h1]
-  unfold checker upNeighbour
-  simp only [hval]
-  by_cases h : (p.1.val + p.2.val) % 2 = 1
-  · have h' : ¬ (p.1.val + (p.2.val + 1)) % 2 = 1 := by omega
-    simp [h, h']
-  · have h' : (p.1.val + (p.2.val + 1)) % 2 = 1 := by omega
-    simp [h, h']
-
 private lemma abs_rightBond_gauge_add_le {L : ℕ} [NeZero L] (σ : IsingSite L → Bool)
     (p : IsingSite L) :
     |spinValue (gauge L σ p) * spinValue (gauge L σ (rightNeighbour p)) +
@@ -222,7 +192,10 @@ private lemma abs_rightBond_gauge_add_le {L : ℕ} [NeZero L] (σ : IsingSite L 
   refine (abs_bond_gauge_add_le σ p _).trans ?_
   by_cases hp : p.1.val = L - 1
   · split_ifs <;> norm_num
-  · simp [hp, checker_rightNeighbour p hp]
+  · have hl := p.1.val_lt
+    simp only [hp, ↓reduceIte, checker, rightNeighbour, ZMod.val_add,
+      ZMod.val_one'' (n := L) (by omega), Nat.mod_eq_of_lt (show p.1.val + 1 < L by omega)]
+    exact (ite_eq_left (by grind)).le
 
 private lemma abs_upBond_gauge_add_le {L : ℕ} [NeZero L] (σ : IsingSite L → Bool)
     (p : IsingSite L) :
@@ -232,29 +205,10 @@ private lemma abs_upBond_gauge_add_le {L : ℕ} [NeZero L] (σ : IsingSite L →
   refine (abs_bond_gauge_add_le σ p _).trans ?_
   by_cases hp : p.2.val = L - 1
   · split_ifs <;> norm_num
-  · simp [hp, checker_upNeighbour p hp]
-
-private lemma val_eq_sub_one_iff {L : ℕ} [NeZero L] (i : ZMod L) :
-    i.val = L - 1 ↔ i = ((L - 1 : ℕ) : ZMod L) := by
-  have hL := NeZero.pos L
-  constructor
-  · intro h
-    apply ZMod.val_injective L
-    rw [h, ZMod.val_cast_of_lt (by omega)]
-  · intro h
-    rw [h, ZMod.val_cast_of_lt (by omega)]
-
-private lemma sum_ite_fst_val_eq (L : ℕ) [NeZero L] :
-    ∑ p : IsingSite L, (if p.1.val = L - 1 then (2 : ℝ) else 0) = 2 * L := by
-  simp only [val_eq_sub_one_iff]
-  rw [Fintype.sum_prod_type_right]
-  simp [mul_comm]
-
-private lemma sum_ite_snd_val_eq (L : ℕ) [NeZero L] :
-    ∑ p : IsingSite L, (if p.2.val = L - 1 then (2 : ℝ) else 0) = 2 * L := by
-  simp only [val_eq_sub_one_iff]
-  rw [Fintype.sum_prod_type]
-  simp [mul_comm]
+  · have hl := p.2.val_lt
+    simp only [hp, ↓reduceIte, checker, upNeighbour, ZMod.val_add,
+      ZMod.val_one'' (n := L) (by omega), Nat.mod_eq_of_lt (show p.2.val + 1 < L by omega)]
+    exact (ite_eq_left (by grind)).le
 
 /-- The checkerboard gauge reverses the energy up to the `2L` wrap-around bonds. -/
 private lemma abs_isingEnergy_gauge_add_le (L : ℕ) [NeZero L] (σ : IsingSite L → Bool) :
@@ -272,7 +226,12 @@ private lemma abs_isingEnergy_gauge_add_le (L : ℕ) [NeZero L] (σ : IsingSite 
     (add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)).trans <|
     (add_le_add (Finset.sum_le_sum fun p _ => abs_rightBond_gauge_add_le σ p)
       (Finset.sum_le_sum fun p _ => abs_upBond_gauge_add_le σ p)).trans ?_
-  rw [sum_ite_fst_val_eq, sum_ite_snd_val_eq]
+  have hi (i : ZMod L) : i.val = L - 1 ↔ i = ((L - 1 : ℕ) : ZMod L) := by
+    rw [← (ZMod.val_injective L).eq_iff, ZMod.val_cast_of_lt (Nat.sub_lt (NeZero.pos L) one_pos)]
+  simp only [hi]
+  rw [Fintype.sum_prod_type_right, Fintype.sum_prod_type]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const, Finset.card_univ,
+    ZMod.card, nsmul_eq_mul]
   linarith
 
 private lemma isingPartitionFunction_pos (L : ℕ) [NeZero L] (β : ℝ) :
