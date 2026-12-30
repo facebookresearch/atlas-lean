@@ -25,7 +25,7 @@ Thus at real $s$ in the domain of the transformed equation, the one-sided Laplac
 
 ## Proof depends on
 
-- [The transformed equation of an undamped oscillator driven from rest](transformed-equation-of-an-undamped-oscillator.md)
+- [Laplace identity throughout the open convergence half plane](laplace-identity-throughout-the-open-convergence-half-plane.md)
 
 ## Sources
 

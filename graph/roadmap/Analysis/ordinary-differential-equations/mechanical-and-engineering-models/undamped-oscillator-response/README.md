@@ -3,7 +3,8 @@
 The transfer function describes the oscillator in the Laplace variable; with the transform pairs and the linearity listed here, the step and pulse responses give its displacement in time.
 
 - [Transfer function of a scalar constant-coefficient ODE](transfer-function-of-a-scalar-ode.md)
-- [The transformed equation of an undamped oscillator driven from rest](transformed-equation-of-an-undamped-oscillator.md)
+- [Sine response and exponential bound for a driven oscillator](sine-response-and-exponential-bound-for-a-driven-oscillator.md)
+- [Laplace identity throughout the open convergence half plane](laplace-identity-throughout-the-open-convergence-half-plane.md)
 - [Transfer function of an undamped oscillator](transfer-function-of-an-undamped-oscillator.md)
 - [Laplace transforms of a constant and of a cosine](laplace-transforms-of-a-constant-and-a-cosine.md)
 - [Linearity of the one-sided Laplace transform](linearity-of-the-laplace-transform.md)
