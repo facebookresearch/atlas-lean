@@ -37,8 +37,9 @@ when $u_- < u_+$.
 
 ## Main statements
 
-* `MathlibExt.Analysis.PDE.ScalarConservationLaw.laxEntropyCondition_iff_lt`: for a strictly
-  convex $C^2$ flux, the Lax entropy condition holds exactly when $u_+ < u_-$.
+* `MathlibExt.Analysis.PDE.ScalarConservationLaw.laxEntropyCondition_iff_lt`: for a $C^2$ flux
+  with everywhere-positive second derivative, the Lax entropy condition holds exactly when
+  $u_+ < u_-$.
 * `MathlibExt.Analysis.PDE.ScalarConservationLaw.oleinikECondition_iff_le_chord` and
   `MathlibExt.Analysis.PDE.ScalarConservationLaw.oleinikECondition_iff_chord_le`: the E-condition
   says that the graph of $f$ lies on or below the chord when $u_+ < u_-$, and on or above it when
@@ -89,6 +90,7 @@ def LaxEntropyCondition (f : ℝ → ℝ) (uMinus uPlus : ℝ) : Prop :=
 and the left and right values $u_-$ and $u_+$ of a jump, let
 $s = (f(u_+) - f(u_-))/(u_+ - u_-)$. The jump satisfies the oriented Oleinik E-condition if, for
 every real $u$ strictly between $u_-$ and $u_+$,
+
 $$\frac{f(u) - f(u_-)}{u - u_-} \ge s \ge \frac{f(u) - f(u_+)}{u - u_+}.$$
 
 When $u_- = u_+$ no real lies strictly between them, so the condition holds; this case is outside
