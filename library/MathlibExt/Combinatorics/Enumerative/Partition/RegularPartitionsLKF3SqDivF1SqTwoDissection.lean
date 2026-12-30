@@ -96,42 +96,16 @@ private lemma normalize_products {F : Type*} [Field F]
     a * b = A * (1 - z) ∧ sa * sb = A * (1 + z) ∧ (a * b) * (sa * sb) = C ∧
       a ^ 4 * D * (1 + t) = 1 ∧ b ^ 4 * D₃ * (1 + z * u) = 1 ∧
       sa ^ 4 * D * (1 - t) = 1 ∧ sb ^ 4 * D₃ * (1 - z * u) = 1 := by
-  have hp : a * b = A * (1 - z) := by
-    rw [hzdef]
-    rw [hA]
-    field_simp [hc0, hd0, he0, hv0, hg0, hh0]
-    linear_combination (norm := ring) hP
   have hps : sa * sb = A * (1 + z) := by
-    rw [hzdef]
-    rw [hA]
-    field_simp [hc0, hd0, he0, hv0, hg0, hh0]
+    rw [hzdef, hA]
+    field_simp
     linear_combination (norm := ring) hPs
-  have hprod : (a * b) * (sa * sb) = C := by
-    rw [hps, hzdef]
-    rw [hA, hC]
-    field_simp [hc0, hd0, he0, hv0, hg0, hh0]
-    linear_combination (norm := ring) -hQ
-  have h₁ : a ^ 4 * D * (1 + t) = 1 := by
-    rw [htdef]
-    rw [hD]
-    field_simp [hc0, hd0, hv0]
-    linear_combination (norm := ring) -hR
-  have h₃ : b ^ 4 * D₃ * (1 + z * u) = 1 := by
-    rw [hzdef, hudef]
-    rw [hD₃]
-    field_simp [hc0, hd0, he0, hv0, hg0, hh0]
-    linear_combination (norm := ring) -hR3
-  have h₁s : sa ^ 4 * D * (1 - t) = 1 := by
-    rw [htdef]
-    rw [hD]
-    field_simp [hc0, hd0, hv0]
-    linear_combination (norm := ring) -hRs
-  have h₃s : sb ^ 4 * D₃ * (1 - z * u) = 1 := by
-    rw [hzdef, hudef]
-    rw [hD₃]
-    field_simp [hc0, hd0, he0, hv0, hg0, hh0]
-    linear_combination (norm := ring) -hR3s
-  exact ⟨hp, hps, hprod, h₁, h₃, h₁s, h₃s⟩
+  subst hzdef htdef hudef hA hD hD₃ hC
+  refine ⟨?_, hps, by rw [hps]; field_simp; linear_combination (norm := ring) -hQ,
+    ?_, ?_, ?_, ?_⟩ <;> field_simp
+  exacts [by linear_combination (norm := ring) hP, by linear_combination (norm := ring) -hR,
+    by linear_combination (norm := ring) -hR3, by linear_combination (norm := ring) -hRs,
+    by linear_combination (norm := ring) -hR3s]
 
 private lemma theta_norm {F : Type*} [Field F]
     (a c d e v g h sa z t A D C L H : F)
@@ -270,36 +244,10 @@ private lemma map_normalizations {F : Type*} [Field F]
       φ Θ = d ^ 6 * g ^ 6 * v / (c ^ 7 * e ^ 3 * h ^ 3) ∧
       φ U = d ^ 4 * e * g ^ 2 / (c ^ 5 * v * h) ∧
       φ V = 2 * d * e ^ 2 * v * h / (c ^ 4 * g) := by
-  have hzdef : φ Z = x * d ^ 6 * e ^ 2 * h ^ 4 / (c ^ 2 * v ^ 4 * g ^ 6) := by
-    simp only [hZ, map_mul, map_pow, hJ 2 (by decide), hJ 8 (by decide), hJ 12 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh, hx]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp (disch := decide) only [hZ, hT, hW, hΛ, hΘ, hU, hV, map_mul, map_pow, map_ofNat, hJ,
+      hc, hd, he, hv, hg, hh, hx] <;>
     field_simp
-  have htdef : φ T = 4 * x * c ^ 4 * v ^ 8 / d ^ 12 := by
-    simp only [hT, map_mul, map_pow, map_ofNat, hJ 4 (by decide)]
-    simp only [hc, hd, hv, hx]
-    field_simp
-  have hudef : φ W = 4 * x ^ 2 * c ^ 2 * e ^ 2 * v ^ 4 * h ^ 4 / (d ^ 6 * g ^ 6) := by
-    simp only [hW, map_mul, map_pow, map_ofNat, hJ 4 (by decide), hJ 12 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh, hx]
-    field_simp
-  have hLdef : φ Λ = d ^ 6 * g ^ 6 / (c ^ 4 * e ^ 4 * v ^ 2 * h ^ 2) := by
-    simp only [hΛ, map_mul, map_pow, hJ 2 (by decide), hJ 6 (by decide),
-      hJ 8 (by decide), hJ 24 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh]
-    field_simp
-  have hHdef : φ Θ = d ^ 6 * g ^ 6 * v / (c ^ 7 * e ^ 3 * h ^ 3) := by
-    simp only [hΘ, map_mul, map_pow, hJ 2 (by decide), hJ 6 (by decide), hJ 24 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh]
-    field_simp
-  have hUdef : φ U = d ^ 4 * e * g ^ 2 / (c ^ 5 * v * h) := by
-    simp only [hU, map_mul, map_pow, hJ 2 (by decide), hJ 8 (by decide), hJ 24 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh]
-    field_simp
-  have hVdef : φ V = 2 * d * e ^ 2 * v * h / (c ^ 4 * g) := by
-    simp only [hV, map_mul, map_pow, map_ofNat, hJ 2 (by decide), hJ 12 (by decide)]
-    simp only [hc, hd, he, hv, hg, hh]
-    field_simp
-  exact ⟨hzdef, htdef, hudef, hLdef, hHdef, hUdef, hVdef⟩
 
 @[expose] public section
 
