@@ -15,7 +15,8 @@ For a one-column alignment ($m=1$) every replicate equals $M$, so $\widehat s_B(
 ## Proof depends on
 
 - [The Monte Carlo estimator is consistent](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/tendsto-mc-estimate.md)
-- [Uniform Monte Carlo convergence over bootstrap events for fixed data](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/uniform-monte-carlo-law-for-bootstrap-events.md)
+- [Exact bootstrap event probabilities and unbiased Monte Carlo frequencies](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-event-probability-and-unbiased-frequency.md)
+- [Uniform almost sure convergence of bootstrap event frequencies for fixed data](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/uniform-convergence-of-bootstrap-event-frequencies.md)
 
 ## Expansion
 
