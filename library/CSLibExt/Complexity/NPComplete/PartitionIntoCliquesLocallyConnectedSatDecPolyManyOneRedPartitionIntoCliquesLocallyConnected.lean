@@ -14,7 +14,7 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesLocallyConnecte
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -35,7 +35,7 @@ in every neighborhood containing it.
 section Helpers
 
 open BitstringEncoding ComplexityTheory Computability Function
-open Cslib.Complexity Cslib.Complexity.Karp
+open Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
@@ -200,52 +200,6 @@ private theorem polyId : IsPolyTime (id : Bits → Bits) := by
   rw [← h]
   exact polyScan _ _ _
 
-open Turing TM2Iteration TM2Composition Polynomial in
-/-- Reuse the iteration machine with a polynomial bound on its intermediate encodings. -/
-private theorem polyIterate {f : Bits → Bits} (hf : IsPolyTime f) (q : Polynomial ℕ)
-    (hq : ∀ x i, i ≤ (bitEncode x).length + 1 →
-      (bitEncode (f^[i] x)).length ≤ q.eval (bitEncode x).length) :
-    IsPolyTime (fun x => f^[(bitEncode x).length + 1] x) := by
-  obtain ⟨h⟩ := hf
-  let φ := glue h h
-  refine ⟨{
-    tm := iterTM h.tm φ
-    inputAlphabet := h.inputAlphabet
-    outputAlphabet := h.outputAlphabet
-    time := C 4 * Polynomial.X + C 2 + (Polynomial.X + 1) *
-      (h.time.comp q + C 4 * q + C 3)
-    outputsFun := fun x => Classical.choice ?_ }⟩
-  let n := (bitEncode x).length
-  have hn : (inp h x).length = n := List.length_map _
-  have h₁ := cnt_loop φ (inp h x) h.tm.initialState none (initList h.tm (inp h x)).stk [] []
-    (initList_stk_self _)
-  rw [update_initList_stk] at h₁
-  have h₂ := rst_loop φ ((inp h x).reverse ++ []) h.tm.initialState none (fun _ => [])
-    ((inp h x).reverse ++ [])
-  have hrestore : ((inp h x).reverse ++ []).reverse ++
-      (fun _ => ([] : List (TM2Composition.X h.tm))) h.tm.k₀ = inp h x := by simp
-  rw [hrestore, update_nil_eq_initList] at h₂
-  obtain ⟨t, ht, h₃⟩ := run_loop h (q.eval n) n x ((inp h x).reverse ++ [])
-    (by simp [hn]) (hq x)
-  refine ⟨⟨⟨t + (2 * ((inp h x).reverse ++ []).length + 1) + (2 * (inp h x).length + 1), ?_⟩,
-    ?_⟩⟩
-  · change (flip bind (iterTM h.tm φ).step)^[_]
-        (some (initList (iterTM h.tm φ) (inp h x))) =
-      some (haltList (iterTM h.tm φ) (out h (f^[n + 1] x)))
-    erw [initList_iterTM, haltList_iterTM]
-    change (flip bind (TM2.step (TM2Iteration.prog h.tm φ)))^[_] _ = _
-    erw [iterate_add_apply (flip bind (TM2.step (TM2Iteration.prog h.tm φ))),
-      iterate_add_apply (flip bind (TM2.step (TM2Iteration.prog h.tm φ)))]
-    erw [h₁, h₂]
-    exact h₃
-  · have htime : t + (2 * ((inp h x).reverse ++ []).length + 1) + (2 * (inp h x).length + 1) ≤
-        (C 4 * Polynomial.X + C 2 + (Polynomial.X + 1) *
-          (h.time.comp q + C 4 * q + C 3)).eval n := by
-      simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, hn,
-        eval_add, eval_mul, eval_C, eval_X, eval_one, eval_comp]
-      omega
-    exact htime
-
 -- Each step consumes a frame and prepends its output to the accumulator.
 private def collectStep (f : Bits → Bits → Bits) (s : Bits) : Bits :=
   let c := firstFrame s
@@ -312,7 +266,7 @@ private theorem polyCollect {f : Bits → Bits → Bits}
         omega
   let q := Polynomial.C 3 * (Polynomial.X + (Polynomial.X + 1) *
     (p.comp (Polynomial.C 3 * Polynomial.X + 1) + Polynomial.C 2))
-  have hiter := polyIterate hstep q (fun s i hi => by
+  have hiter := hstep.iterate_of_length_bound q (fun s i hi => by
     simp only [length_bitEncode_bits] at hi ⊢
     have hs := (hlen s i).2.2
     have hB : B s.length ≤ B (3 * s.length) := by
@@ -374,22 +328,6 @@ private theorem collect_elements (f : Bits → Bits → Bits) (c : Bits) (xs : L
   | cons x xs ih =>
     simp [collectChunks, frames_cons, pack, ih]
 
-private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (encodeNat x.length)) := by
-  let c := PolynomialEncoding.UnaryNat.component true
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-  intro x
-  let S := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨U, hr, ho, _⟩ := PolynomialEncoding.UnaryNat.run_framed x.length [] false S
-    (by simp [S, TM2Program.cnt]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨false, U, by simpa [c, S, PolynomialEncoding.UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
-
-private theorem polyLengthBits : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  convert polyFramedLength.comp polyFirstFrame using 2 with x
-  exact (first_pack (encodeNat x.length) []).symm.trans (by simp [pack])
-
 private def indices (xs : Bits) : Bits :=
   collect (fun _ r => delimit (encodeNat r.tail.length)) []
     (scan (fun (_ : Unit) _ => ((), [false])) (fun _ => []) () xs)
@@ -419,7 +357,7 @@ private theorem index_frames (xs : Bits) :
     simp [frames]
 
 private theorem polyIndices : IsPolyTime indices :=
-  polyCollect ((polyAfterFrame.comp polyTail).comp polyFramedLength)
+  polyCollect ((polyAfterFrame.comp polyTail).comp (polyLength.comp polyDelimit))
     (polyConst []) (polyScan _ _ _)
 
 private def unaryStep (left before b : Bool) : Bool × Bits :=
@@ -499,8 +437,8 @@ private theorem polyMatchesEdge :
     IsPolyTime fun s => matchesEdge (firstFrame s) (afterFrame s) := by
   have ha := polyFirstFrame.comp polyFirstFrame
   have hb := polyFirstFrame.comp polyAfterFrame
-  have hu := (polyAfterFrame.comp polyFirstFrame).comp polyLengthBits
-  have hv := (polyAfterFrame.comp polyAfterFrame).comp polyLengthBits
+  have hu := (polyAfterFrame.comp polyFirstFrame).comp polyLength
+  have hv := (polyAfterFrame.comp polyAfterFrame).comp polyLength
   simpa only [matchesEdge, comp_def, decode_encodeNat] using
     ((polyNatEq ha hu).combine Bool.and (polyNatEq hb hv)).combine Bool.or
       ((polyNatEq ha hv).combine Bool.and (polyNatEq hb hu))
@@ -596,7 +534,7 @@ private theorem polyTransform : IsPolyTime transform := by
   have hr : IsPolyTime fun s => emitRow (firstFrame s) (firstFrame (afterFrame s)) := by
     simpa [comp_def] using
       (polyPack polyFirstFrame (polyAfterFrame.comp polyFirstFrame)).comp polyEmitRow
-  exact polyPack (hv.comp polyLengthBits)
+  exact polyPack (hv.comp polyLength)
     (polyPack (polyCollect hr (polyPack he hi) hi) (polyConst (encodeNat 3)))
 
 private theorem transform_encode (n : ℕ) (es : List (ℕ × ℕ)) :

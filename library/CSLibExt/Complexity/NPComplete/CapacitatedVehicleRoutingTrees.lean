@@ -304,48 +304,12 @@ private lemma emitIter_bound (s : Bits) (k : ℕ) (hk : k ≤ (bitEncode s).leng
     _ ≤ 3 * (N + N * (23 * N)) := by omega
     _ ≤ 100 * N ^ 2 := by nlinarith only [hN]
 
--- The loop reuses the iteration machine. Its running-time polynomial uses the quadratic
--- bound on intermediate strings, since each emitted edge contains a binary vertex number.
-open Turing TM2Iteration TM2Composition Function Polynomial in
+-- The bound on intermediate strings is quadratic, since each emitted edge contains a binary
+-- vertex number.
 private lemma poly_emitIter :
-    IsPolyTime (fun s : Bits => emitStep^[(bitEncode s).length + 1] s) := by
-  obtain ⟨h⟩ : Nonempty (TM2ComputableInPolyTime
-      (bitEncode (α := Bits)) (bitEncode (α := Bits)) emitStep) := poly_emitStep
-  let B : Polynomial ℕ := C 100 * (Polynomial.X + 1) ^ 2
-  refine ⟨{
-    tm := iterTM h.tm (glue h h)
-    inputAlphabet := h.inputAlphabet
-    outputAlphabet := h.outputAlphabet
-    time := C 4 * Polynomial.X + C 2 + (Polynomial.X + 1) * (h.time.comp B + C 4 * B + C 3)
-    outputsFun := fun s => Classical.choice ?_
-  }⟩
-  let xs := inp h s
-  let n := (bitEncode s).length
-  have hn : xs.length = n := by simp [xs, inp, n]
-  have hlen : ∀ k ≤ n + 1, (bitEncode (emitStep^[k] s)).length ≤ B.eval n := by
-    intro k hk
-    simpa [B, n] using emitIter_bound s k hk
-  obtain ⟨t, ht, hrun⟩ := run_loop h (B.eval n) n s xs.reverse (by simp [hn]) hlen
-  have hcount := cnt_loop (glue h h) xs h.tm.initialState none (initList h.tm xs).stk
-    [] [] (initList_stk_self xs)
-  have hreset := rst_loop (glue h h) xs.reverse h.tm.initialState none (fun _ => [])
-    xs.reverse
-  rw [List.append_nil, update_initList_stk] at hcount
-  rw [List.reverse_reverse, List.append_nil, update_nil_eq_initList] at hreset
-  refine ⟨⟨⟨t + ((2 * xs.reverse.length + 1) + (2 * xs.length + 1)), ?_⟩, ?_⟩⟩
-  · change (flip bind (iterTM h.tm (glue h h)).step)^[_]
-        (some (initList (iterTM h.tm (glue h h)) xs)) =
-        some (haltList (iterTM h.tm (glue h h)) (out h (emitStep^[n + 1] s)))
-    erw [initList_iterTM, haltList_iterTM]
-    let F := flip bind (TM2.step (prog h.tm (glue h h)))
-    change F^[_] _ = _
-    erw [Function.iterate_add_apply F t,
-      Function.iterate_add_apply F (2 * xs.reverse.length + 1), hcount, hreset]
-    exact hrun
-  · change _ ≤ (C 4 * Polynomial.X + C 2 +
-      (Polynomial.X + 1) * (h.time.comp B + C 4 * B + C 3)).eval n
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_comp, List.length_reverse, hn]
-    omega
+    IsPolyTime (fun s : Bits => emitStep^[(bitEncode s).length + 1] s) :=
+  poly_emitStep.iterate_of_length_bound (Polynomial.C 100 * (Polynomial.X + 1) ^ 2)
+    fun s k hk => by simpa using emitIter_bound s k hk
 
 private lemma emitIter_frames (ps : List Bits) (j : ℕ) (acc : Bits) (k : ℕ)
     (hk : ps.length ≤ k) :

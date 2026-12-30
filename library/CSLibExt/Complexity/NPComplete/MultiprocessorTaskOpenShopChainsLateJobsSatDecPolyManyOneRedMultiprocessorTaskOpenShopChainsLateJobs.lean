@@ -5,11 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-The iteration proof adapts MathlibExt.Computability.TuringMachine.Iteration.
-Copyright 2026 Joshua Tan. Licensed under the Apache License, Version 2.0.
-Authors: Joshua Tan, Adam Kiezun.
--/
 
 module
 
@@ -21,7 +16,7 @@ import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import MathlibExt.Computability.TuringMachine.Iteration
 import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -704,53 +699,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 private abbrev Word := List Bool
 
-open Turing Function TM2Composition TM2Iteration
-
--- Iterate with a polynomial bound on intermediate words, allowing a whole
--- row of the output to be written in a single iteration.
-private theorem polyLoop {f : Word → Word} (hf : IsPolyTime f) (p : Polynomial ℕ)
-    (hp : ∀ b i, i ≤ (bitEncode b).length + 1 →
-      (bitEncode (f^[i] b)).length ≤ p.eval (bitEncode b).length) :
-    IsPolyTime (fun b => f^[(bitEncode b).length + 1] b) := by
-  obtain ⟨h⟩ := hf
-  let time := Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
-    (h.time.comp p + Polynomial.C 4 * p + Polynomial.C 3)
-  refine ⟨{ tm := iterTM h.tm (glue h h)
-            inputAlphabet := h.inputAlphabet
-            outputAlphabet := h.outputAlphabet
-            time := time
-            outputsFun := ?_ }⟩
-  intro b
-  apply Classical.choice
-  let N := (bitEncode b).length
-  let φ := glue h h
-  have hN : (inp h b).length = N := by simp [inp, N, bitEncode]
-  have P₁ := cnt_loop φ (inp h b) h.tm.initialState none (initList h.tm (inp h b)).stk [] []
-    (initList_stk_self _)
-  rw [update_initList_stk] at P₁
-  have P₂ := rst_loop φ ((inp h b).reverse ++ []) h.tm.initialState none (fun _ => [])
-    ((inp h b).reverse ++ [])
-  have ht : ((inp h b).reverse ++ []).reverse ++ (fun _ => ([] : List (X h.tm))) h.tm.k₀ =
-      inp h b := by simp
-  rw [ht, update_nil_eq_initList] at P₂
-  obtain ⟨s', hs', P₃⟩ := run_loop h (p.eval N) N b ((inp h b).reverse ++ [])
-    (by simp [hN]) (hp b)
-  refine ⟨⟨⟨s' + (2 * ((inp h b).reverse ++ []).length + 1) +
-    (2 * (inp h b).length + 1), ?_⟩, ?_⟩⟩
-  · change (flip bind (iterTM h.tm φ).step)^[_]
-      (some (initList (iterTM h.tm φ) (inp h b))) =
-      some (haltList (iterTM h.tm φ) (out h (f^[N + 1] b)))
-    rw [initList_iterTM, haltList_iterTM]
-    change (flip bind (TM2.step (prog h.tm φ)))^[_] _ = _
-    erw [iterate_add_apply (flip bind (TM2.step (prog h.tm φ))),
-      iterate_add_apply (flip bind (TM2.step (prog h.tm φ)))]
-    erw [P₁, P₂]
-    exact P₃
-  · change _ ≤ time.eval N
-    simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, hN,
-      time, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-      Polynomial.eval_one, Polynomial.eval_comp]
-    omega
+open Function TM2Composition
 
 private theorem polySelf : IsPolyTime (id : Word → Word) := by
   have h := polyScan (fun (_ : Unit) b => ((), [b])) (fun _ => []) ()
@@ -782,7 +731,7 @@ private theorem polyRun {g : Word → Word} (hg : IsPolyTime g) :
     IsPolyTime (fun b => (step g)^[(bitEncode b).length + 1] b) := by
   obtain ⟨q, hq⟩ := hg.length_bound
   open Polynomial in
-    refine polyLoop (polyStep hg)
+    refine (polyStep hg).iterate_of_length_bound
       (C 3 * (Polynomial.X + (Polynomial.X + 1) * (q.comp (Polynomial.X + 1) + C 2))) ?_
   intro b i hi
   let n := (bitEncode b).length
@@ -901,27 +850,13 @@ private theorem NumP.loop {n : A → ℕ} (hn : NumP e n) {f : A × ℕ → Word
   rw [run_eq _ _ _ _ (by simp [length_bitEncode_bits, unary]; omega)]
   simp [hh]
 
-open Computability TM2Program Cslib.Complexity in
-private theorem polyBinary : IsPolyTime (fun x : Word => encodeNat x.length) := by
-  apply Host.isPolyTime_reduction (c := PolynomialEncoding.UnaryNat.component false)
-    (cX := EmitSS.K.A) (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U)
-    (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro x
-  let S := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨v, U, hr, ho, _⟩ := PolynomialEncoding.UnaryNat.run_raw x.length [] false S
-    (by simp [S, TM2Program.cnt]) (by simp [S]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨v, U, by simpa [S, PolynomialEncoding.UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
-
-
 open Computability
 
 variable {m n : A → ℕ}
 
 private theorem NumP.bin (h : NumP e n) :
     WordMap e (fun x => encodeNat (n x)) := by
-  simpa [unary] using WordMap.map h polyBinary
+  simpa [unary] using WordMap.map h polyLength
 
 private theorem NumP.lt (h : NumP e n) (k : NumP e m) :
     WordMap e (fun x => decide (n x < m x)) := by
