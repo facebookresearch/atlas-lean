@@ -48,7 +48,6 @@ solvable.
 ## References
 
 * [J. Lebl, *Tasty Bits of Several Complex Variables* (§4.6, Definition 4.6.7, p. 154)][lebl2026scv]
-  (not read; unverified)
 -/
 
 @[expose] public section
@@ -67,7 +66,7 @@ $h_{ij}$ to have no zero on $U_i \cap U_j$; this is not stated as a clause becau
 from $h_{ij} h_{ji} = 1$, so the cited definition is equivalent to this one.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§4.6, Definition 4.6.7,
-p. 154)][lebl2026scv] (not read; unverified). -/
+p. 154)][lebl2026scv]. -/
 def IsMultiplicativeCousinData (U : Set (Fin n → ℂ)) (V : ι → Set (Fin n → ℂ))
     (h : ι → ι → (Fin n → ℂ) → ℂ) : Prop :=
   (∀ i, IsOpen (V i)) ∧ (⋃ i, V i) = U ∧
@@ -82,7 +81,7 @@ open, as for Cousin data), has no zero on $U_i$, and $h_{ij} = a_i / a_j$ on $U_
 values of $a_i$ off $U_i$ are not used.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§4.6, Definition 4.6.7,
-p. 154)][lebl2026scv] (not read; unverified). -/
+p. 154)][lebl2026scv]. -/
 def IsHolomorphicSplitting (V : ι → Set (Fin n → ℂ)) (h : ι → ι → (Fin n → ℂ) → ℂ)
     (a : ι → (Fin n → ℂ) → ℂ) : Prop :=
   (∀ i, DifferentiableOn ℂ (a i) (V i)) ∧ (∀ i, ∀ z ∈ V i, a i z ≠ 0) ∧
@@ -94,7 +93,7 @@ indexed by a type, every multiplicative Cousin data $h_{ij}$ on the cover admit 
 splitting. A set that is not open is not solvable.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§4.6, Definition 4.6.7,
-p. 154)][lebl2026scv] (not read; unverified). -/
+p. 154)][lebl2026scv]. -/
 def MultiplicativeCousinSolvable (U : Set (Fin n → ℂ)) : Prop :=
   IsOpen U ∧ ∀ (ι : Type) (V : ι → Set (Fin n → ℂ)) (h : ι → ι → (Fin n → ℂ) → ℂ),
     IsMultiplicativeCousinData U V h → ∃ a, IsHolomorphicSplitting V h a
