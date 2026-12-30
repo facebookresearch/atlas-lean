@@ -12,6 +12,7 @@ public import CSLibExt.Foundations.Nominal.EqualityAtoms
 public import Mathlib.Data.Finset.Powerset
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Group.Pointwise.Set.Lattice
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 
@@ -177,15 +178,6 @@ def splitOrbitBound (l d : ℕ) : ℕ :=
 variable [Infinite Atom] [MulAction (Equiv.Perm Atom) X] [PermNominalSet Atom X]
 
 omit [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom X] in
-/-- Distributing pointwise set action over a bounded union. -/
-private theorem smul_set_biUnion {ι : Type*} (π : Equiv.Perm Atom) (s : Finset ι)
-    (f : ι → Set X) :
-    π • (⋃ i ∈ s, f i) = ⋃ i ∈ s, π • f i := by
-  ext x
-  rw [Set.mem_smul_set_iff_inv_smul_mem]
-  simp only [Set.mem_iUnion, exists_prop, Set.mem_smul_set_iff_inv_smul_mem]
-
-omit [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom X] in
 /-- If `U` and `V` partition `Set.univ`, then `V = Uᶜ`. -/
 theorem eq_compl_of_partition {U V : Set X} (hUV : U ∪ V = Set.univ)
     (hdisj : Disjoint U V) : V = Uᶜ := by
@@ -214,7 +206,7 @@ theorem isSplit_smul {ℱ : Set (FSSet Atom X)}
       obtain ⟨F', hF', rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hH)
       obtain ⟨F, hF, rfl⟩ := hsub hF'
       exact ⟨π • F, hℱinv π hF, rfl⟩
-    · rw [← heq, smul_set_biUnion]
+    · rw [← heq, Set.smul_set_iUnion₂]
       ext x
       simp only [Set.mem_iUnion, Finset.mem_image, exists_prop]
       exact ⟨fun ⟨_, ⟨F, hF, rfl⟩, hx⟩ => ⟨F, hF, hx⟩, fun ⟨F, hF, hx⟩ => ⟨π • F, ⟨F, hF, rfl⟩, hx⟩⟩
@@ -222,34 +214,6 @@ theorem isSplit_smul {ℱ : Set (FSSet Atom X)}
   exact ⟨by rw [← Set.smul_set_union, hUV, Set.smul_set_univ],
     Set.disjoint_image_of_injective (MulAction.injective π) hdisj,
     hfin 𝒰 h𝒰sub h𝒰eq, hfin 𝒱 h𝒱sub h𝒱eq⟩
-
-omit [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom X] in
-/-- If `U` and `V` partition a `FixingPerm Atom C`-invariant set `D`, then any `FixingPerm Atom C`-
-support of `U` also supports `V`. -/
-private theorem supports_compl_of_partition {C S : Finset Atom} {D U V : Set X}
-    (hD : ∀ π : FixingPerm Atom C, π.1 • D = D)
-    (hUV : U ∪ V = D) (hdisj : Disjoint U V)
-    (hU : MulAction.Supports (FixingPerm Atom C) (S : Set Atom) U) :
-    MulAction.Supports (FixingPerm Atom C) (S : Set Atom) V := by
-  intro π hπ
-  have hπU : π.1 • U = U := hU π hπ
-  have hπD : π.1 • D = D := hD π
-  have hmemV : ∀ x, x ∈ V ↔ x ∈ D ∧ x ∉ U := by
-    intro x
-    constructor
-    · intro hxV
-      exact ⟨hUV ▸ Or.inr hxV, fun hxU => Set.disjoint_left.mp hdisj hxU hxV⟩
-    · rintro ⟨hxD, hxU⟩
-      rw [← hUV] at hxD
-      exact hxD.resolve_left hxU
-  ext x
-  change x ∈ π.1 • V ↔ x ∈ V
-  rw [Set.mem_smul_set_iff_inv_smul_mem, hmemV, hmemV]
-  have h1 : π.1⁻¹ • x ∈ D ↔ x ∈ D := by
-    rw [← Set.mem_smul_set_iff_inv_smul_mem, hπD]
-  have h2 : π.1⁻¹ • x ∈ U ↔ x ∈ U := by
-    rw [← Set.mem_smul_set_iff_inv_smul_mem, hπU]
-  rw [h1, h2]
 
 /-- The set `F♯` from Section 6.2 of Klin, Lasota, and Toruńczyk (2021): the `FixingPerm Atom C`-
 closure of all elements of `F` whose relative least support over `C` is disjoint from that of `F`.
@@ -497,7 +461,9 @@ theorem exists_support_of_isSplitOn :
     have hsupU : MulAction.Supports (FixingPerm Atom C) ((∅ : Finset Atom) : Set Atom) U := by
       rw [← hU]
       exact supports_empty_biUnion hzero
-    exact ⟨∅, le_rfl, hsupU, supports_compl_of_partition hD hUV hdisj hsupU⟩
+    refine ⟨∅, le_rfl, hsupU, fun π hπ => ?_⟩
+    rw [← Set.union_sdiff_cancel_left hdisj.le_bot, hUV, Set.smul_set_sdiff, hsupU π hπ]
+    exact congrArg (· \ U) (hD π)
   | succ k ih =>
     intro C D ℱ l d U V 𝒰 𝒱 hD hℱinv hℱsub hℱorb hℱdim hUV hdisj h𝒰sub hU h𝒱sub hV hdim
     -- First prove the special case `D = freshOrbit C F₀` for some `F₀ ∈ 𝒰' ∪ 𝒱'` (where empty
@@ -553,9 +519,8 @@ theorem exists_support_of_isSplitOn :
               MulAction.Supports (FixingPerm Atom C) ((∅ : Finset Atom) : Set Atom) V' := by
             intro π _
             rw [hV'empty, Set.smul_set_empty]
-          have hsupU' := supports_compl_of_partition hD' (Set.union_comm _ _ ▸ hUV')
-            hdisj'.symm hsupV'
-          exact ⟨∅, Nat.zero_le _, hsupU', hsupV'⟩
+          have hU'D' : U' = D' := by rw [← hUV', hV'empty, Set.union_empty]
+          exact ⟨∅, Nat.zero_le _, fun π _ => hU'D' ▸ hD' π, hsupV'⟩
         · have hclaim3 : ∀ G ∈ 𝒱ne,
               ¬Disjoint (suppOver (Atom := Atom) C F₀) (suppOver (Atom := Atom) C G) := by
             intro G hG
@@ -749,12 +714,16 @@ theorem exists_support_of_isSplitOn :
           _ = U ∩ ⋃ r ∈ hit.attach, freshOrbit C (repF r.1 r.2) := by rw [hcoverD]
           _ = ⋃ r ∈ hit.attach, U ∩ freshOrbit C (repF r.1 r.2) := Set.inter_iUnion₂ _ _
       change π.1 • U = U
-      rw [hUeq, smul_set_biUnion]
+      rw [hUeq, Set.smul_set_iUnion₂]
       refine Set.iUnion₂_congr fun r _ => ?_
       apply hSFsup r.1 r.2 π
       intro a ha
       exact hπ (Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨r, Finset.mem_attach _ _, ha⟩))
-    refine ⟨S, ?_, hsupU, supports_compl_of_partition hD hUV hdisj hsupU⟩
+    have hsupV : MulAction.Supports (FixingPerm Atom C) (S : Set Atom) V := by
+      intro π hπ
+      rw [← Set.union_sdiff_cancel_left hdisj.le_bot, hUV, Set.smul_set_sdiff, hsupU π hπ]
+      exact congrArg (· \ U) (hD π)
+    refine ⟨S, ?_, hsupU, hsupV⟩
     calc S.card ≤ ∑ r ∈ hit.attach, (SF r.1 r.2).card := Finset.card_biUnion_le
       _ ≤ ∑ _r ∈ hit.attach, (d + splitSupportBound k (l * (d + 1) ^ d) d) :=
           Finset.sum_le_sum fun r _ => hSFcard r.1 r.2
