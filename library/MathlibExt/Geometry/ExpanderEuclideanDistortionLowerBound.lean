@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Data.Nat.Log
+import MathlibExt.Combinatorics.SimpleGraph.SpectralExpanderLaplacian
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -112,53 +113,16 @@ private lemma distortion_ge_one {V : Type*} [Fintype V] (G : SimpleGraph V)
       ((G.dist u v : ℝ) / ‖f u - f v‖) = 1 := by field_simp
   rwa [heq] at h
 
-private lemma spectral_quadratic_le {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (lam : ℝ)
-    (hG : IsSpectralExpander G d lam) (x : V → ℝ) (hx : ∑ u, x u = 0) :
-    x ⬝ᵥ (G.adjMatrix ℝ *ᵥ x) ≤ (d * lam) * (x ⬝ᵥ x) := by
-  have hS : 0 ≤ x ⬝ᵥ x := by
-    exact Finset.sum_nonneg fun u _ => mul_self_nonneg (x u)
-  have hcs : (x ⬝ᵥ (G.adjMatrix ℝ *ᵥ x)) ^ 2 ≤
-      (x ⬝ᵥ x) * ((G.adjMatrix ℝ *ᵥ x) ⬝ᵥ (G.adjMatrix ℝ *ᵥ x)) := by
-    simpa [dotProduct, sq] using
-      Finset.sum_mul_sq_le_sq_mul_sq Finset.univ x (G.adjMatrix ℝ *ᵥ x)
-  have hsp := hG.2.2 x hx
-  have hle := mul_le_mul_of_nonneg_left hsp hS
-  have hc : 0 ≤ (d : ℝ) * lam := mul_nonneg (Nat.cast_nonneg d) hG.2.1
-  have hbound : (x ⬝ᵥ (G.adjMatrix ℝ *ᵥ x)) ^ 2 ≤
-      ((d * lam) * (x ⬝ᵥ x)) ^ 2 := by nlinarith
-  exact (abs_le_of_sq_le_sq' hbound (mul_nonneg hc hS)).2
-
-private lemma regular_adjMatrix_row_sum {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (hG : G.IsRegularOfDegree d)
-    (u : V) : ∑ v, G.adjMatrix ℝ u v = (d : ℝ) := by
-  simpa [Matrix.mulVec, dotProduct] using
-    (G.adjMatrix_mulVec_const_apply_of_regular (a := (1 : ℝ)) hG (v := u))
-
-private lemma energy_identity {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (hG : G.IsRegularOfDegree d)
-    (x : V → ℝ) :
-    ∑ u, ∑ v, G.adjMatrix ℝ u v * (x u - x v) ^ 2 =
-      2 * d * (x ⬝ᵥ x) - 2 * (x ⬝ᵥ (G.adjMatrix ℝ *ᵥ x)) := by
-  classical
-  have hdeg : x ⬝ᵥ (G.degMatrix ℝ *ᵥ x) = (d : ℝ) * (x ⬝ᵥ x) := by
-    rw [SimpleGraph.dotProduct_mulVec_degMatrix]
-    simp only [hG.degree_eq, dotProduct, Finset.mul_sum, mul_assoc]
-  have hlap : (d : ℝ) * (x ⬝ᵥ x) - x ⬝ᵥ (G.adjMatrix ℝ *ᵥ x) =
-      (∑ u, ∑ v, G.adjMatrix ℝ u v * (x u - x v) ^ 2) / 2 := by
-    simpa only [Matrix.toLinearMap₂'_apply', SimpleGraph.lapMatrix, Matrix.sub_mulVec,
-      dotProduct_sub, hdeg, SimpleGraph.adjMatrix_apply, ite_mul, one_mul, zero_mul] using
-      G.lapMatrix_toLinearMap₂' ℝ x
-  linarith
-
 private lemma scalar_poincare_zero {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (lam : ℝ)
     (hG : IsSpectralExpander G d lam) (x : V → ℝ) (hx : ∑ u, x u = 0) :
     2 * d * (1 - lam) * (x ⬝ᵥ x) ≤
       ∑ u, ∑ v, G.adjMatrix ℝ u v * (x u - x v) ^ 2 := by
-  rw [energy_identity G d hG.1 x]
-  have h := spectral_quadratic_le G d lam hG x hx
-  nlinarith
+  classical
+  have h := mul_dotProduct_le_lapMatrix hG x (by rwa [dotProduct_one])
+  rw [← Matrix.toLinearMap₂'_apply', G.lapMatrix_toLinearMap₂' ℝ] at h
+  simp only [SimpleGraph.adjMatrix_apply, ite_mul, one_mul, zero_mul]
+  linarith
 
 private lemma pair_variance_zero {V : Type*} [Fintype V] (x : V → ℝ)
     (hx : ∑ u, x u = 0) :
@@ -339,8 +303,8 @@ private lemma distortion_energy {V : Type*} [Fintype V]
         (sq_le_sq₀ (norm_nonneg _) he.le).mpr h
     · simp [SimpleGraph.adjMatrix_apply, huv]
   have hcol (v : V) : ∑ u, G.adjMatrix ℝ u v = (d : ℝ) := by
-    simpa only [(G.isSymm_adjMatrix (α := ℝ)).apply] using
-      regular_adjMatrix_row_sum G d hexp.1 v
+    simpa [mulVec, dotProduct, G.adj_comm] using
+      G.adjMatrix_mulVec_const_apply_of_regular (a := (1 : ℝ)) hexp.1 (v := v)
   have henergy : (∑ u, ∑ v, G.adjMatrix ℝ u v * ‖f u - f v‖ ^ 2) ≤
       Fintype.card V * d * (expansion G f) ^ 2 := by
     rw [Finset.sum_comm]
