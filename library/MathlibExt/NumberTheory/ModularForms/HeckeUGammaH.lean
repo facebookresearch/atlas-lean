@@ -43,6 +43,7 @@ public import MathlibExt.NumberTheory.ModularForms.OldForms
 public import MathlibExt.NumberTheory.ModularForms.CoeffHecke
 public import MathlibExt.NumberTheory.ModularForms.TwoCuspReductionSpan
 public import MathlibExt.NumberTheory.ModularForms.HeckeOperator
+import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # The Hecke operators `U_q` on cusp forms for `GammaH M H`
@@ -433,27 +434,6 @@ private theorem one_mem_strictPeriods_GammaH (M : ℕ) (H : Subgroup (ZMod M)ˣ)
   rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hT]
   exact AddSubgroup.mem_zmultiples 1
 
-private theorem eq_of_forall_qCoeff_eq (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {k : ℤ}
-    (F G : CuspForm (CongruenceSubgroup.GammaH M H) k)
-    (h : ∀ n : ℕ, ModularFormClass.qCoeff F n = ModularFormClass.qCoeff G n) :
-    F = G := by
-  have hΓ := one_mem_strictPeriods_GammaH M H
-  have : Fact (IsCusp OnePoint.infty
-      ((CongruenceSubgroup.GammaH M H : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))) :=
-    ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have h1 : UpperHalfPlane.qExpansion 1 (⇑(F - G)) = 0 := by
-    rw [FunLike.coe_sub, ModularForm.qExpansion_sub one_pos hΓ F G]
-    ext n
-    have hh := h n
-    simp only [ModularFormClass.qCoeff] at hh
-    simp [hh]
-  have h2 : (⇑(F - G) : UpperHalfPlane → ℂ) = 0 :=
-    (UpperHalfPlane.qExpansion_eq_zero_iff one_pos
-      (SlashInvariantFormClass.periodic_comp_ofComplex (F - G) hΓ)
-      (ModularFormClass.holo (F - G)) (ModularFormClass.bdd_at_infty (F - G))).mp h1
-  have h3 : F - G = 0 := DFunLike.ext' (by rw [h2]; rfl)
-  exact sub_eq_zero.mp h3
-
 /-- For `M ≠ 0` and a prime `q` dividing `M`, the `n`-th `q`-expansion coefficient
 (`ModularFormClass.qCoeff`, in powers of `exp (2 * π * I * τ)`) of `heckeULinH k q f` is the
 `(n * q)`-th coefficient of the cusp form `f` of weight `k` for `GammaH M H`. -/
@@ -476,7 +456,7 @@ public theorem heckeULinH_comm
     {q q' : ℕ} (hq : q.Prime) (hqM : q ∣ M) (hq' : q'.Prime) (hq'M : q' ∣ M)
     (f : CuspForm (CongruenceSubgroup.GammaH M H) k) :
     heckeULinH k q (heckeULinH k q' f) = heckeULinH k q' (heckeULinH k q f) := by
-  apply eq_of_forall_qCoeff_eq M H
+  apply ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_GammaH M H)
   intro n
   rw [qCoeff_heckeULinH M H k hq hqM, qCoeff_heckeULinH M H k hq' hq'M,
     qCoeff_heckeULinH M H k hq' hq'M, qCoeff_heckeULinH M H k hq hqM, mul_right_comm]

@@ -41,8 +41,8 @@ Changes:
   to be a cusp form with `ModularForm.isCuspForm_iff_forall_valueAtInfty_slash_eq_zero`.
 * The coefficients of the Eisenstein forms are those of
   `EisensteinSeries.qCoeff_eisensteinTwoCharacter` and
-  `EisensteinSeries.qCoeff_eisensteinTwoTrivial`, and a form with nebentypus whose coefficients of
-  positive index vanish is shown to be zero directly, with the matrix `[[1, 0], [N, 1]]`.
+  `EisensteinSeries.qCoeff_eisensteinTwoTrivial`, and a form whose coefficients of positive index
+  vanish is zero by the merged `MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero`.
 * Independence uses the merged `EisensteinSeries.linearIndependent_expand_sigmaChar` and
   `EisensteinSeries.eq_zero_of_qExpansion_mem_span` instead of the source's own independence
   argument, which is not adapted.
@@ -57,9 +57,10 @@ public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
 public import MathlibExt.NumberTheory.ModularForms.EisensteinWeightTwoCharacters
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import MathlibExt.NumberTheory.ModularForms.EisensteinBasis
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.SLTwoZModSurjective
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionSpanning
 import MathlibExt.NumberTheory.ModularForms.HeckeTypeStable
-import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # The weight-two Eisenstein basis
@@ -97,8 +98,9 @@ primitive characters by Möbius inversion writes this sequence as a combination 
 `n ↦ σ₁^{ψ,φ}(n / t)` (read as `0` unless `t ∣ n`) and, for `χ = 1`, `n ↦ σ₁(n) - t σ₁(n / t)`.
 These are the coefficients of the Eisenstein forms (`EisensteinSeries.qCoeff_eisensteinTwoCharacter`
 and `EisensteinSeries.qCoeff_eisensteinTwoTrivial`). So the combination minus the matching
-combination of Eisenstein forms has nebentypus `χ` and a constant `q`-expansion, and it is zero:
-the matrix `[[1, 0], [N, 1]]` of `Γ₀(N)` multiplies a nonzero constant by `(N i + 1)² ≠ 1` at `i`.
+combination of Eisenstein forms has a constant `q`-expansion, and it is zero
+(`MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero`): the matrix `[[1, 0], [N, 1]]` of
+`Γ₁(N)` multiplies a nonzero constant by `(N i + 1)² ≠ 1` at `i`.
 
 The independence follows from the `q`-expansions of the Eisenstein forms, from
 `EisensteinSeries.eq_zero_of_qExpansion_mem_span` and from
@@ -221,46 +223,6 @@ private lemma gamma_le_gamma1 : CongruenceSubgroup.Gamma N ≤ Gamma1 N := fun �
   obtain ⟨h00, -, h10, h11⟩ := Gamma_mem.mp hγ
   exact (Gamma1_mem N γ).mpr ⟨h00, h11, h10⟩
 
-/-- For `N ≥ 1`, every `b ∈ SL(2, ℤ / N ℤ)` with `b₁₀ = 0` is the reduction of a matrix of
-`Γ₀(N)`. -/
-private lemma exists_mem_gamma0_map_eq (b : SL(2, ZMod N)) (hb : b 1 0 = 0) :
-    ∃ β ∈ Gamma0 N, SpecialLinearGroup.map (Int.castRingHom (ZMod N)) β = b := by
-  have hdet : b 0 0 * b 1 1 = 1 := by
-    have := b.2
-    rwa [Matrix.det_fin_two, hb, mul_zero, sub_zero] at this
-  have hcop : Nat.Coprime (b 0 0).val N := (ZMod.isUnit_iff_coprime _ _).mp (by
-    rw [ZMod.natCast_zmod_val]
-    exact isUnit_iff_exists_inv.mpr ⟨_, hdet⟩)
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-  set a : ℤ := ((b 0 0).val : ℤ) with ha
-  set m : ℤ := (((b 0 1 + (v : ZMod N)) * b 1 1).val : ℤ) with hm
-  have hdetβ : Matrix.det !![a, a * m - v; (N : ℤ), N * m + u] = 1 := by
-    rw [Matrix.det_fin_two_of]
-    linear_combination huv
-  have hac : ((a : ℤ) : ZMod N) = b 0 0 := by simp [ha]
-  have hmc : ((m : ℤ) : ZMod N) = (b 0 1 + (v : ZMod N)) * b 1 1 := by simp [hm]
-  have hu : ((u : ℤ) : ZMod N) = b 1 1 := by
-    have h1 := congrArg (Int.cast : ℤ → ZMod N) huv
-    simp only [Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
-      add_zero, Int.cast_one, hac] at h1
-    linear_combination (b 1 1) * h1 - (u : ZMod N) * hdet
-  let β : SL(2, ℤ) := ⟨!![a, a * m - v; (N : ℤ), N * m + u], hdetβ⟩
-  have h00 : (β : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = a := rfl
-  have h01 : (β : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = a * m - v := rfl
-  have h10 : (β : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = N := rfl
-  have h11 : (β : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = N * m + u := rfl
-  refine ⟨β, by simp [Gamma0_mem, h10], ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simpa [h00] using hac
-  · simp only [Fin.zero_eta, Fin.mk_one, SpecialLinearGroup.map_apply_coe, Matrix.map_apply, h01,
-      map_sub, map_mul, eq_intCast, hac, hmc]
-    linear_combination (b 0 1 + (v : ZMod N)) * hdet
-  · simp [h10, hb]
-  · simp only [Fin.mk_one, SpecialLinearGroup.map_apply_coe, Matrix.map_apply, h11, map_add,
-      map_mul, eq_intCast, Int.cast_natCast, ZMod.natCast_self, zero_mul, zero_add]
-    exact hu
-
 /-- The upper triangular matrices modulo `N`. -/
 private abbrev BSub (N : ℕ) : Type := {b : SL(2, ZMod N) // b 1 0 = 0}
 
@@ -339,14 +301,17 @@ private lemma avgW_zero (χ : DirichletCharacter ℂ N) {W : (Fin 2 → ZMod N) 
   simp [avgW_apply, hW0]
 
 /-- A choice of a matrix of `Γ₀(N)` reducing to `b`. -/
-private def liftB (b : BSub N) : SL(2, ℤ) := (exists_mem_gamma0_map_eq b.1 b.2).choose
-
-private lemma liftB_mem (b : BSub N) : liftB b ∈ Gamma0 N :=
-  (exists_mem_gamma0_map_eq b.1 b.2).choose_spec.1
+private def liftB (b : BSub N) : SL(2, ℤ) :=
+  (SpecialLinearGroup.map_intCastRingHom_zmod_surjective N b.1).choose
 
 private lemma map_liftB (b : BSub N) :
     SpecialLinearGroup.map (Int.castRingHom (ZMod N)) (liftB b) = b.1 :=
-  (exists_mem_gamma0_map_eq b.1 b.2).choose_spec.2
+  (SpecialLinearGroup.map_intCastRingHom_zmod_surjective N b.1).choose_spec
+
+private lemma liftB_mem (b : BSub N) : liftB b ∈ Gamma0 N := by
+  rw [Gamma0_mem]
+  change SpecialLinearGroup.map (Int.castRingHom (ZMod N)) (liftB b) 1 0 = 0
+  rw [map_liftB, b.2]
 
 private lemma liftB_lower_right (b : BSub N) : (((liftB b) 1 1 : ℤ) : ZMod N) = b.1 1 1 := by
   rw [← map_liftB b, SpecialLinearGroup.map_apply_coe]
@@ -1646,46 +1611,6 @@ private def qExpansionₗ (N : ℕ) [NeZero N] : ModularForm (Gamma1 N) 2 →ₗ
     rw [FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_gamma1 c f,
       RingHom.id_apply]
 
-/-- For `N ≥ 1`, a modular form `H` of weight two for `Γ₁(N)` with nebentypus `χ` whose
-`q`-coefficients of positive index vanish is zero. -/
-private lemma eq_zero_of_qCoeff_eq_zero {χ : DirichletCharacter ℂ N}
-    {H : ModularForm (Gamma1 N) 2} (hH : HasNebentypus χ H)
-    (h : ∀ n, n ≠ 0 → ModularFormClass.qCoeff H n = 0) : H = 0 := by
-  have hΓ := one_mem_strictPeriods_gamma1 (N := N)
-  have hconst : ∀ τ : ℍ, H τ = ModularFormClass.qCoeff H 0 := fun τ ↦ by
-    have hs := UpperHalfPlane.hasSum_qExpansion one_pos
-      (SlashInvariantFormClass.periodic_comp_ofComplex H hΓ) H.holo'
-      (ModularFormClass.bdd_at_infty H) τ
-    refine hs.unique ?_
-    convert hasSum_single (f := fun m ↦ PowerSeries.coeff m (qExpansion 1 H) •
-      Function.Periodic.qParam 1 (τ : ℂ) ^ m) 0 (fun m hm ↦ ?_) using 1
-    · simp [ModularFormClass.qCoeff_eq]
-    · rw [← ModularFormClass.qCoeff_eq, h m hm, zero_smul]
-  let γ : SL(2, ℤ) := ⟨!![1, 0; (N : ℤ), 1], by simp [Matrix.det_fin_two_of]⟩
-  have hz : ((N : ℂ) * Complex.I + 1) ^ 2 ≠ 1 := fun h3 ↦ by
-    have h4 : ((N : ℂ) * Complex.I) * ((N : ℂ) * Complex.I + 2) = 0 := by
-      linear_combination h3
-    rcases mul_eq_zero.mp h4 with h5 | h5
-    · exact mul_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne N)) Complex.I_ne_zero h5
-    · simpa using congrArg Complex.re h5
-  have hc0 : ModularFormClass.qCoeff H 0 = 0 := by
-    have h10 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = N := rfl
-    have h11 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = 1 := rfl
-    have h2 := hH γ (Gamma0_mem.mpr (by rw [h10]; simp)) UpperHalfPlane.I
-    rw [hconst, hconst, h10, h11] at h2
-    generalize ModularFormClass.qCoeff (⇑H) 0 = c at h2 ⊢
-    simp only [Int.cast_one, map_one, one_mul, Int.cast_natCast, UpperHalfPlane.coe_I] at h2
-    have h6 : (((N : ℂ) * Complex.I + 1) ^ 2 - 1) * c = 0 := by
-      rw [zpow_two, ← sq] at h2
-      linear_combination -h2
-    exact (mul_eq_zero.mp h6).resolve_left (sub_ne_zero.mpr hz)
-  refine ModularFormClass.eq_of_forall_qCoeff_eq hΓ fun n ↦ ?_
-  rw [show ModularFormClass.qCoeff ⇑(0 : ModularForm (Gamma1 N) 2) n = 0 by
-    simp [ModularFormClass.qCoeff_eq, qExpansion_zero]]
-  rcases eq_or_ne n 0 with rfl | hn
-  · exact hc0
-  · exact h n hn
-
 /-- For `N ≥ 1`, an even `χ` and a weight `W` with `W 0 = 0` changing by `χ`, the form
 `∑_{w ≠ 0} W(w) ℘_w` lies in the span of the Eisenstein family. -/
 private lemma combGamma1_mem {χ : DirichletCharacter ℂ N} (hχ : χ (-1) = 1)
@@ -1698,19 +1623,11 @@ private lemma combGamma1_mem {χ : DirichletCharacter ℂ N} (hχ : χ (-1) = 1)
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (phiSeq_sub_mem hW)
   obtain ⟨c, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hy
   obtain ⟨d, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hz
-  have htriv : ∀ t : {t : ℕ // 1 < t ∧ t ∣ N ∧ χ = 1},
-      HasNebentypus χ (eisensteinTwoTrivial N t.2.2.1) := fun ⟨t, _, ht, hχ1⟩ ↦ by
-    change HasNebentypus χ (eisensteinTwoTrivial N ht)
-    rw [hχ1]
-    exact hasNebentypus_eisensteinTwoTrivial N ht
   let G : ModularForm (Gamma1 N) 2 := (2 : ℂ) • ((∑ T ∈ c.support, c T •
     eisensteinTwoCharacter T.1) + ∑ t ∈ d.support, d t • eisensteinTwoTrivial N t.2.2.1)
   have hG : combGamma1 χ W hW - G = 0 := by
-    refine eq_zero_of_qCoeff_eq_zero (χ := χ) (Submodule.sub_mem (typeSubmodule N 2 χ)
-      (hasNebentypus_combGamma1 χ W hW) (Submodule.smul_mem _ _ (Submodule.add_mem _
-        (Submodule.sum_mem _ fun T _ ↦ Submodule.smul_mem _ _
-          (hasNebentypus_eisensteinTwoCharacter T.1))
-        (Submodule.sum_mem _ fun t _ ↦ Submodule.smul_mem _ _ (htriv t))))) fun n hn ↦ ?_
+    refine DFunLike.ext' (MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero two_ne_zero _
+      fun n hn ↦ ?_)
     have hn' := congrFun hyz n
     simp only [Finsupp.sum, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
       degen] at hn'
