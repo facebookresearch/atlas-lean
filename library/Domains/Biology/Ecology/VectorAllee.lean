@@ -616,18 +616,14 @@ private theorem quad_ne_zero_of_lt (Γ Δ l x A : ℝ) (hΓ : 0 < Γ) (hΔ : 0 <
     (l * x + 1) * A ^ 2 + (Γ + Δ - x) * A + Γ * Δ ≠ 0 := by
   intro hq
   have hd := disc_eq Γ Δ l x hΓ hΔ hl
-  have hsq : (Γ + Δ - x) ^ 2 - 4 * (l * x + 1) * (Γ * Δ) =
-      (2 * (l * x + 1) * A + (Γ + Δ - x)) ^ 2 := by linear_combination (-4 * (l * x + 1)) * hq
+  rw [sq] at hq
+  have hD := sq_nonneg (2 * (l * x + 1) * A + (Γ + Δ - x))
+  rw [← discrim_eq_sq_of_quadratic_eq_zero hq, discrim, hd] at hD
+  have h2 := nonpos_of_mul_nonneg_right hD (sub_neg.mpr h)
   have hs : l * Γ * Δ < Real.sqrt (Γ * Δ + l * (Γ + Δ) * Γ * Δ + l ^ 2 * Γ ^ 2 * Δ ^ 2) := by
     rw [Real.lt_sqrt (by positivity)]
     nlinarith [mul_pos hΓ hΔ, mul_pos (mul_pos hl (add_pos hΓ hΔ)) (mul_pos hΓ hΔ)]
-  have hD : 0 ≤ (x - (Γ + Δ + 2 * l * Γ * Δ + 2 * Real.sqrt (Γ * Δ + l * (Γ + Δ) * Γ * Δ +
-        l ^ 2 * Γ ^ 2 * Δ ^ 2))) * (x - (Γ + Δ + 2 * l * Γ * Δ - 2 * Real.sqrt (Γ * Δ +
-        l * (Γ + Δ) * Γ * Δ + l ^ 2 * Γ ^ 2 * Δ ^ 2))) := by
-    rw [← hd, hsq]; positivity
-  have h2 : x - (Γ + Δ + 2 * l * Γ * Δ - 2 * Real.sqrt (Γ * Δ + l * (Γ + Δ) * Γ * Δ +
-      l ^ 2 * Γ ^ 2 * Δ ^ 2)) ≤ 0 := by nlinarith
-  have hxl : x < Γ + Δ := by linarith
+  have hxl : x < Γ + Δ := by linarith only [hs, h2]
   nlinarith [mul_pos (mul_pos hl hx) (pow_pos hA 2), mul_pos hΓ hΔ, mul_pos (sub_pos.2 hxl) hA,
     pow_pos hA 2]
 
@@ -662,6 +658,12 @@ private theorem equilibrium_mono (P : Params) (hR : P.R < 1) {A A' : ℝ} (hA : 
     equilibrium, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
     refine ⟨by positivity, ?_⟩ <;> gcongr
 
+private theorem Nstar_gt (P : Params) : P.Gamma + P.Delta < P.Nstar := by
+  have hl : 0 < 1 / P.LP := by have := P.LP_pos; positivity
+  have := Real.sqrt_nonneg (P.Gamma * P.Delta + 1 / P.LP * (P.Gamma + P.Delta) * P.Gamma *
+    P.Delta + (1 / P.LP) ^ 2 * P.Gamma ^ 2 * P.Delta ^ 2)
+  unfold Params.Nstar; nlinarith [mul_pos (mul_pos hl P.Gamma_pos) P.Delta_pos]
+
 -- At the threshold the quadratic has the double root `A₁₂`; above it, two roots `A₁ < A₂`.
 private theorem roots_at (P : Params) (hR : P.R < 1) :
     let Q := fun A : ℝ => (1 / P.LP * P.rhoD hR + 1) * A ^ 2 +
@@ -674,87 +676,42 @@ private theorem roots_at (P : Params) (hR : P.R < 1) :
   have hl : 0 < 1 / P.LP := by positivity
   have hx := P.rhoD_pos hR
   have ha : 0 < 1 / P.LP * P.rhoD hR + 1 := by positivity
-  have hs0 := Real.sqrt_nonneg (P.Gamma * P.Delta + 1 / P.LP * (P.Gamma + P.Delta) * P.Gamma *
-    P.Delta + (1 / P.LP) ^ 2 * P.Gamma ^ 2 * P.Delta ^ 2)
-  have hNgt : P.Gamma + P.Delta < P.Nstar := by
-    unfold Params.Nstar; nlinarith [mul_pos (mul_pos hl hΓ) hΔ]
+  let a := 1 / P.LP * P.rhoD hR + 1
+  let b := P.Gamma + P.Delta - P.rhoD hR
+  let D := discrim a b (P.Gamma * P.Delta)
   have hd := disc_eq P.Gamma P.Delta (1 / P.LP) (P.rhoD hR) hΓ hΔ hl
+  have hb : P.Nstar ≤ P.rhoD hR → 0 < -b := fun h =>
+    neg_pos.mpr (sub_neg.mpr ((Nstar_gt P).trans_le h))
+  have hden : 0 < 2 * a := mul_pos zero_lt_two ha
   have hroot : ∀ A, 0 < A → Q A = 0 → A < P.LP := fun A hA hq => by
-    have := root_lt P.Gamma P.Delta (1 / P.LP) (P.rhoD hR) A hΓ hΔ hl hx hA hq
-    simpa using this
+    simpa using root_lt P.Gamma P.Delta (1 / P.LP) (P.rhoD hR) A hΓ hΔ hl hx hA hq
   constructor
   · intro h
-    have hD : (P.Gamma + P.Delta - P.rhoD hR) ^ 2 -
-        4 * (1 / P.LP * P.rhoD hR + 1) * (P.Gamma * P.Delta) = 0 := by
-      rw [hd, h]; unfold Params.Nstar; ring
-    have hb : 0 < P.rhoD hR - P.Gamma - P.Delta := by linarith
-    have hw : 2 * (1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) = 1 := by
-      field_simp
-    have key : ∀ A, Q A = (1 / P.LP * P.rhoD hR + 1) *
-        (A - (P.rhoD hR - P.Gamma - P.Delta) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1)))) ^ 2 :=
-      fun A => by
-        simp only [Q]
-        linear_combination ((P.rhoD hR - P.Gamma - P.Delta) * A - P.Gamma * P.Delta *
-          (2 * (1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) + 1)) * hw -
-          ((1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) ^ 2) * hD
-    refine ⟨(P.rhoD hR - P.Gamma - P.Delta) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))),
-      by positivity, ?_, fun A => ?_⟩
-    · apply hroot _ (by positivity)
-      rw [key]; ring
-    · rw [key]
-      constructor
-      · intro h0
-        have := (mul_eq_zero.1 h0).resolve_left ha.ne'
-        linarith [pow_eq_zero_iff (n := 2) two_ne_zero |>.1 this]
-      · intro h0; rw [h0]; ring
+    have hD : D = 0 := by
+      unfold D discrim a b
+      rw [hd, h, Params.Nstar, sub_self, zero_mul]
+    have roots : ∀ A, Q A = 0 ↔ A = -b / (2 * a) := fun A => by
+      simpa only [Q, sq] using quadratic_eq_zero_iff_of_discrim_eq_zero ha.ne' hD A
+    have hpos := div_pos (hb h.ge) hden
+    exact ⟨_, hpos, hroot _ hpos ((roots _).2 rfl), roots⟩
   · intro h
-    have hN' : P.Gamma + P.Delta + 2 * (1 / P.LP) * P.Gamma * P.Delta - 2 * Real.sqrt
-        (P.Gamma * P.Delta + 1 / P.LP * (P.Gamma + P.Delta) * P.Gamma * P.Delta +
-          (1 / P.LP) ^ 2 * P.Gamma ^ 2 * P.Delta ^ 2) ≤ P.Nstar := by
-      unfold Params.Nstar; linarith
-    have hDpos : 0 < (P.Gamma + P.Delta - P.rhoD hR) ^ 2 -
-        4 * (1 / P.LP * P.rhoD hR + 1) * (P.Gamma * P.Delta) := by
+    have hD : 0 < D := by
+      unfold D discrim a b
       rw [hd]
-      apply mul_pos
-      · unfold Params.Nstar at h; linarith
-      · linarith
-    set D := (P.Gamma + P.Delta - P.rhoD hR) ^ 2 -
-        4 * (1 / P.LP * P.rhoD hR + 1) * (P.Gamma * P.Delta) with hDdef
-    have hsD := Real.sq_sqrt hDpos.le
-    have hspos := Real.sqrt_pos.2 hDpos
-    have hb : 0 < P.rhoD hR - P.Gamma - P.Delta := by linarith
-    have hslt : Real.sqrt D < P.rhoD hR - P.Gamma - P.Delta := by
-      by_contra hc
-      push Not at hc
-      nlinarith [mul_pos (mul_pos ha hΓ) hΔ]
-    have hw : 2 * (1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) = 1 := by
-      field_simp
-    have key : ∀ A, Q A = (1 / P.LP * P.rhoD hR + 1) *
-        (A - (P.rhoD hR - P.Gamma - P.Delta - Real.sqrt D) *
-          (1 / (2 * (1 / P.LP * P.rhoD hR + 1)))) *
-        (A - (P.rhoD hR - P.Gamma - P.Delta + Real.sqrt D) *
-          (1 / (2 * (1 / P.LP * P.rhoD hR + 1)))) :=
-      fun A => by
-        simp only [Q]
-        linear_combination ((P.rhoD hR - P.Gamma - P.Delta) * A - P.Gamma * P.Delta *
-          (2 * (1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) + 1)) * hw +
-          ((1 / P.LP * P.rhoD hR + 1) * (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) ^ 2) * hsD
-    have hw0 : 0 < 1 / (2 * (1 / P.LP * P.rhoD hR + 1)) := by positivity
-    have h1 : 0 < (P.rhoD hR - P.Gamma - P.Delta - Real.sqrt D) *
-        (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) := mul_pos (by linarith) hw0
-    have h12 : (P.rhoD hR - P.Gamma - P.Delta - Real.sqrt D) *
-        (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) < (P.rhoD hR - P.Gamma - P.Delta + Real.sqrt D) *
-        (1 / (2 * (1 / P.LP * P.rhoD hR + 1))) := mul_lt_mul_of_pos_right (by linarith) hw0
-    refine ⟨_, _, h1, h12, ?_, fun A => ?_⟩
-    · apply hroot _ (h1.trans h12)
-      rw [key]; ring
-    · rw [key]
-      constructor
-      · intro h0
-        rcases mul_eq_zero.1 h0 with h0 | h0
-        · left; linarith [(mul_eq_zero.1 h0).resolve_left ha.ne']
-        · right; linarith
-      · rintro (h0 | h0) <;> rw [h0] <;> ring
+      refine mul_pos (sub_pos.mpr h) (sub_pos.mpr (lt_of_le_of_lt ?_ h))
+      unfold Params.Nstar
+      exact (sub_le_self _ (by positivity)).trans (le_add_of_nonneg_right (by positivity))
+    have hs : Real.sqrt D < -b := by
+      rw [Real.sqrt_lt hD.le (hb h.le).le, neg_sq]
+      exact sub_lt_self _ (mul_pos (mul_pos zero_lt_four ha) (mul_pos hΓ hΔ))
+    have h1 := div_pos (sub_pos.mpr hs) hden
+    have h12 : (-b - Real.sqrt D) / (2 * a) < (-b + Real.sqrt D) / (2 * a) := by
+      exact div_lt_div_of_pos_right (by linarith only [Real.sqrt_pos.mpr hD]) hden
+    have roots : ∀ A, Q A = 0 ↔ A = (-b - Real.sqrt D) / (2 * a) ∨
+        A = (-b + Real.sqrt D) / (2 * a) := fun A => by
+      simpa only [Q, sq] using
+        (quadratic_eq_zero_iff ha.ne' (Real.mul_self_sqrt hD.le).symm A).trans or_comm
+    exact ⟨_, _, h1, h12, hroot _ (h1.trans h12) ((roots _).2 (Or.inr rfl)), roots⟩
 
 /-- **Number of equilibria.** For the parameters of the mosquito model with $\mathcal R < 1$, let
 $\rho \mathcal D$ be the recruitment threshold parameter, $N^*$ the Allee threshold and
@@ -815,12 +772,6 @@ theorem equilibria_count (P : Params) (hR : P.R < 1) :
       · exact (equilibrium_root P hR A₁ h₁ (h12.trans hAL) ((hQ A₁).2 (Or.inl rfl))).2
       · exact (equilibrium_root P hR A₂ (h₁.trans h12) hAL ((hQ A₂).2 (Or.inr rfl))).2
 
-private theorem Nstar_gt (P : Params) : P.Gamma + P.Delta < P.Nstar := by
-  have hl : 0 < 1 / P.LP := by have := P.LP_pos; positivity
-  have := Real.sqrt_nonneg (P.Gamma * P.Delta + 1 / P.LP * (P.Gamma + P.Delta) * P.Gamma *
-    P.Delta + (1 / P.LP) ^ 2 * P.Gamma ^ 2 * P.Delta ^ 2)
-  unfold Params.Nstar; nlinarith [mul_pos (mul_pos hl P.Gamma_pos) P.Delta_pos]
-
 -- Roots of a factorized quadratic at `x ≥ N*` lie in `(0, L_P)`.
 private theorem factor_roots (P : Params) {x A₁ A₂ : ℝ} (hx : P.Nstar ≤ x) (h12 : A₁ ≤ A₂)
     (hf : ∀ t, (1 / P.LP * x + 1) * t ^ 2 + (P.Gamma + P.Delta - x) * t + P.Gamma * P.Delta =
@@ -879,29 +830,19 @@ private theorem roots_limit (P : Params) (ε : ℝ) (hε : 0 < ε) :
     field_simp at hq; linarith
   have hB₂0 : 0 < B₂ := hB₁.trans_le hB
   have hK : 0 < (P.Gamma + P.LP) * (P.LP + P.Delta) := by positivity
-  have hxB : 0 < x * B₁ := mul_pos hx0 hB₁
-  have h1 : x * B₁ * B₂ ≤ P.LP * (P.Gamma * P.Delta) := by
-    have := mul_pos (mul_pos hLP hB₁) hB₂0; linarith
-  have h2 : x * B₁ * (P.LP / 8) ≤ x * B₁ * B₂ := mul_le_mul_of_nonneg_left hB2 hxB.le
-  have h3 : x * B₁ ≤ 8 * (P.Gamma * P.Delta) := by
-    by_contra hc; push Not at hc
-    have := mul_lt_mul_of_pos_left hc (show 0 < P.LP / 8 by positivity); linarith
-  have hL : 0 < P.LP - B₂ := sub_pos.2 hB₂
-  have h4 : (P.Gamma + B₂) * (B₂ + P.Delta) ≤ (P.Gamma + P.LP) * (P.LP + P.Delta) :=
-    mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
-  have h5 : x * (P.LP / 8) * (P.LP - B₂) ≤ x * B₂ * (P.LP - B₂) :=
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hB2 hx0.le) hL.le
-  have h7 : x * (P.LP / 8) * (P.LP - B₂) ≤ P.LP * ((P.Gamma + P.LP) * (P.LP + P.Delta)) := by
-    have := mul_le_mul_of_nonneg_left h4 hLP.le; linarith
-  have h6 : x * (P.LP - B₂) ≤ 8 * ((P.Gamma + P.LP) * (P.LP + P.Delta)) := by
-    by_contra hc; push Not at hc
-    have := mul_lt_mul_of_pos_left hc (show 0 < P.LP / 8 by positivity); linarith
-  have hΓΔ := mul_pos hΓ hΔ
+  have gap_lt (d K : ℝ) (hd : 0 < d) (hsmall : 8 * K < ε * x)
+      (hbound : x * d * B₂ ≤ P.LP * K) : d < ε := by
+    have hlower := mul_le_mul_of_nonneg_left hB2 (mul_pos hx0 hd).le
+    refine lt_of_mul_lt_mul_left ?_ (mul_pos hx0 hLP).le
+    linarith only [hlower, hbound, mul_lt_mul_of_pos_left hsmall hLP]
   constructor
-  · have : x * B₁ < x * ε := by linarith
-    exact lt_of_mul_lt_mul_left this hx0.le
-  · have : x * (P.LP - B₂) < x * ε := by linarith
-    linarith [lt_of_mul_lt_mul_left this hx0.le]
+  · apply gap_lt B₁ (P.Gamma * P.Delta) hB₁ (by linarith only [hεx, hK])
+    linarith only [hp', mul_pos (mul_pos hLP hB₁) hB₂0]
+  · rw [sub_lt_comm]
+    apply gap_lt (P.LP - B₂) ((P.Gamma + P.LP) * (P.LP + P.Delta)) (sub_pos.mpr hB₂)
+      (by linarith only [hεx, mul_pos hΓ hΔ])
+    rw [mul_right_comm, hq']
+    gcongr
 
 /-- **Dependence of the positive equilibria on $\rho \mathcal D$.** For the parameters of the
 mosquito model, let $\Gamma$ and $\Delta$ be the scaled aquatic and female losses, $l = 1 / L_P$,
@@ -928,34 +869,25 @@ theorem roots_monotone (P : Params) :
       (∀ t, (1 / P.LP * x + 1) * t ^ 2 + (P.Gamma + P.Delta - x) * t + P.Gamma * P.Delta =
         (1 / P.LP * x + 1) * (t - B₁) * (t - B₂)) →
       B₁ < ε ∧ P.LP - ε < B₂ := by
-  have hΓ := P.Gamma_pos; have hΔ := P.Delta_pos; have hLP := P.LP_pos
-  have hN := Nstar_gt P
   constructor
   · intro x y A₁ A₂ B₁ B₂ hx hxy hA hB hfA hfB
     obtain ⟨hA₁, hA₂, hx0, -, -⟩ := factor_roots P hx hA hfA
-    obtain ⟨hB₁, hB₂, -, -, -⟩ := factor_roots P (hx.trans hxy.le) hB hfB
-    have hay : 0 < 1 / P.LP * y + 1 := by
-      have := mul_pos (one_div_pos.2 hLP) (show 0 < y by linarith); linarith
-    have hlA : ∀ t, 0 < t → t < P.LP → 0 < t * (1 - t / P.LP) := fun t ht htl => by
-      have : 0 < 1 - t / P.LP := by rw [sub_pos, div_lt_one hLP]; exact htl
-      positivity
-    have key : ∀ t, (1 / P.LP * y + 1) * (t - B₁) * (t - B₂) =
-        (1 / P.LP * x + 1) * (t - A₁) * (t - A₂) - (y - x) * (t * (1 - t / P.LP)) := by
-      intro t; rw [← hfA, ← hfB]; field_simp; ring
-    have k1 := key A₁; have k2 := key A₂
-    have p1 := hlA A₁ hA₁ (by linarith); have p2 := hlA A₂ (by linarith) hA₂
-    have hyx : 0 < y - x := by linarith
-    have n1 : (1 / P.LP * y + 1) * ((A₁ - B₁) * (A₁ - B₂)) < 0 := by
-      have := mul_pos hyx p1; nlinarith
-    have n2 : (1 / P.LP * y + 1) * ((A₂ - B₁) * (A₂ - B₂)) < 0 := by
-      have := mul_pos hyx p2; nlinarith
-    have m1 : (A₁ - B₁) * (A₁ - B₂) < 0 := by
-      by_contra h; push Not at h; nlinarith
-    have m2 : (A₂ - B₁) * (A₂ - B₂) < 0 := by
-      by_contra h; push Not at h; nlinarith
-    constructor
-    · by_contra h; push Not at h; nlinarith
-    · by_contra h; push Not at h; nlinarith
+    have hLP := P.LP_pos
+    have hy := hx0.trans hxy
+    have hay : 0 < 1 / P.LP * y + 1 := by positivity
+    have between (t : ℝ) (ht : 0 < t) (htL : t < P.LP) (hr : (t - A₁) * (t - A₂) = 0) :
+        B₁ < t ∧ t < B₂ := by
+      have key : (1 / P.LP * y + 1) * ((t - B₁) * (t - B₂)) =
+          (1 / P.LP * x + 1) * ((t - A₁) * (t - A₂)) - (y - x) * (t * (1 - t / P.LP)) := by
+        rw [← mul_assoc, ← hfB, ← mul_assoc _ (t - A₁), ← hfA]; field_simp; ring
+      rw [hr, mul_zero, zero_sub] at key
+      have hp := mul_pos (sub_pos.mpr hxy) (mul_pos ht (sub_pos.mpr ((div_lt_one hLP).mpr htL)))
+      have hn := neg_of_mul_neg_right (key.trans_lt (neg_neg_of_pos hp)) hay.le
+      rcases mul_neg_iff.mp hn with h | h
+      · exact ⟨sub_pos.mp h.1, sub_neg.mp h.2⟩
+      · exact False.elim ((sub_neg.mp h.1).not_ge (hB.trans (sub_pos.mp h.2).le))
+    exact ⟨(between A₁ hA₁ (hA.trans_lt hA₂) (by simp)).1,
+      (between A₂ (hA₁.trans_le hA) hA₂ (by simp)).2⟩
   · exact fun ε hε => roots_limit P ε hε
 
 end Domains.Biology.Ecology.VectorAllee
