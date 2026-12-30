@@ -12,15 +12,17 @@ A **smooth projective Châtelet surface** for these data is a smooth projective 
 surface $X$ over $K$ birational over $K$ to this hypersurface. That is, a dense open
 subscheme of $X$ is isomorphic over $K$ to a dense open subscheme of the hypersurface.
 
-## Expansion
-
-- The affine scheme attached to the coordinate ring $K[t,y,z]/(y^2-az^2-P(t))$.
-- The notion of a smooth projective model over $K$ of an integral affine surface.
-
 ## Depends on
 
 - [Coprimality of a polynomial with its derivative](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-polynomials-over-a-commutative-semirin/coprimality-of-a-polynomial-with-its-derivative.md)
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) and [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md): the coordinate ring $K[t,y,z]/(y^2-az^2-P(t))$ of the affine surface.
+- [Schemes and their affine charts](../../../../AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/schemes-and-their-affine-charts/statement.md): the affine surface is the spectrum of its coordinate ring.
+- [Morphisms between affine schemes](../../../../AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/morphisms-between-affine-schemes/statement.md): its map to $\operatorname{Spec}K$ is given by the $K$-algebra structure of the coordinate ring.
+- [Integral variety over a field](../../../../AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/birational-maps-and-the-cremona-group/variety.md): both the affine surface and $X$ are of this kind.
+- [Smooth morphisms of schemes](../../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md): for $X\to\operatorname{Spec}K$.
 - [Projectivity over a field](../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/is-projective.md)
+- [Birational map of a partial isomorphism](../../../../AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/birational-maps-and-the-cremona-group/to-birational-map.md): an isomorphism between dense open subschemes of $X$ and of the affine surface.
+- [Birational maps over a base](../../../../AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/birational-maps-and-the-cremona-group/is-over.md): here over $\operatorname{Spec}K$.
 
 ## Proof depends on
 
