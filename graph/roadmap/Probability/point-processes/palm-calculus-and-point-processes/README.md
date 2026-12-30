@@ -11,6 +11,7 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Kallenberg's convergence criterion for point processes](kallenberg-point-process-convergence-criterion.md)
 - [Palm inversion formula and Neveu's exchange formula](palm-inversion-and-exchange-formulas.md)
 - [Poincare inequality for Poisson functionals](poisson-poincare-inequality.md)
+- [Mean contribution of a stationary stream of origins](mean-contribution-of-a-stationary-stream-of-origins.md)
 - [Point processes and the count σ-algebra](point-process.md)
 - [Locally finite point processes](locally-finite-point-process.md)
 - [Simple point processes](simple-point-process.md)
