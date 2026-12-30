@@ -59,44 +59,18 @@ private theorem domain_mem_Icc_of_isClosed {H : Automaton Q n} {tr : Trajectory 
     (hlt : (tr.time.interval i).start < b) :
     ∀ t ∈ Icc (tr.time.interval i).start b, tr.state i t ∈ H.domain (tr.mode i t) := by
   have htimes := (tr.time.interval i).times_eq_Icc hc hb
-  have hmode : ∀ t ∈ Icc (tr.time.interval i).start b,
-      tr.mode i t = tr.mode i (tr.time.interval i).start := fun t ht =>
-    hex.mode_eq i t (htimes ▸ ht)
-  have hsub : tr.state i '' Ico (tr.time.interval i).start b ⊆
-      H.domain (tr.mode i (tr.time.interval i).start) := by
-    rintro _ ⟨t, ht, rfl⟩
-    have h := hex.domain_mem i t ht.1 (by rw [hb]; exact_mod_cast ht.2)
-    rwa [hmode t (Ico_subset_Icc_self ht)] at h
-  have hbIcc : b ∈ Icc (tr.time.interval i).start b := right_mem_Icc.2 hlt.le
-  have hbmem : tr.state i b ∈ H.domain (tr.mode i (tr.time.interval i).start) := by
-    have hcont : ContinuousWithinAt (tr.state i) (Icc (tr.time.interval i).start b) b := by
-      have := (hex.flow i b (htimes ▸ hbIcc)).continuousWithinAt
-      rwa [htimes] at this
-    have hcl : b ∈ closure (Ico (tr.time.interval i).start b) := by
-      rw [closure_Ico hlt.ne]
-      exact hbIcc
-    exact hclosed.closure_subset_iff.2 hsub
-      ((hcont.mono Ico_subset_Icc_self).mem_closure_image hcl)
+  have hmap : MapsTo (tr.state i) (Ico (tr.time.interval i).start b)
+      (H.domain (tr.mode i (tr.time.interval i).start)) := by
+    intro t ht
+    rw [← hex.mode_eq i t (htimes ▸ Ico_subset_Icc_self ht)]
+    exact hex.domain_mem i t ht.1 (by rw [hb]; exact WithTop.coe_lt_coe.mpr ht.2)
+  have hcont : ContinuousOn (tr.state i) (tr.time.interval i).times :=
+    fun t ht => (hex.flow i t ht).continuousWithinAt
+  have hcc := hmap.closure_of_continuousOn (by rwa [closure_Ico hlt.ne, ← htimes])
+  rw [closure_Ico hlt.ne, hclosed.closure_eq] at hcc
   intro t ht
-  rw [hmode t ht]
-  rcases eq_or_lt_of_le ht.2 with h | h
-  · rw [h]
-    exact hbmem
-  · exact hsub ⟨t, ⟨ht.1, h⟩, rfl⟩
-
-/- The point `a` of the real line as a point of `EuclideanSpace ℝ (Fin 1)` moves with unit speed. -/
-private theorem hasDerivWithinAt_single_sub (c : ℝ) (s : Set ℝ) (t : ℝ) :
-    HasDerivWithinAt (fun t : ℝ => EuclideanSpace.single (0 : Fin 1) (t - c))
-      (EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) s t := by
-  have h : (fun t : ℝ => EuclideanSpace.single (0 : Fin 1) (t - c)) =
-      fun t => (t - c) • EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by
-    funext t
-    ext j
-    fin_cases j
-    simp
-  rw [h]
-  simpa using (HasDerivAt.smul_const (HasDerivAt.sub_const c (hasDerivAt_id t))
-    (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))).hasDerivWithinAt
+  rw [hex.mode_eq i t (htimes ▸ ht)]
+  exact hcc ht
 
 /-- **With closed domains, an execution stays in its domain at each switching time.** Let
 $(\tau, q, x)$ be an execution of a hybrid automaton $H$, so that each continuous segment satisfies
@@ -159,19 +133,31 @@ theorem execution_domain_at_switching_times :
         ((tr.time.interval i).start : WithTop ℝ) < (tr.time.interval i).stop) →
       ∀ (i : {i : ℕ // (i : WithTop ℕ) ≤ N}), ∀ t ∈ (tr.time.interval i).times,
         tr.state i t ∈ H.domain (tr.mode i t)) := by
-  refine ⟨fun H tr hex i b hclosed hc hb hlt => ?_, fun tr i t heq ⟨h1, h2⟩ => ?_, ?_, ?_, ?_⟩
+  refine ⟨fun H tr hex i b hclosed hc hb hlt => ?_, fun tr i t heq ⟨h1, h2⟩ => ?_, ?_⟩
   · -- the closed segment of positive length
     have h := domain_mem_Icc_of_isClosed hex i hclosed hc hb hlt
     exact ⟨h b (right_mem_Icc.2 hlt.le), h⟩
   · -- the half-open condition on a zero-length segment
     rw [← heq] at h2
     exact absurd (WithTop.coe_lt_coe.1 h2) (not_lt.2 h1)
+  -- Both examples use [0, 1] and [1, 2), with a singleton between them when last = 2.
+  let I (last k : ℕ) : TimeInterval :=
+    if k = 0 then
+      ⟨0, (1 : ℝ), True, WithTop.coe_le_coe.2 zero_le_one, fun _ => WithTop.coe_ne_top⟩
+    else if k < last then ⟨1, (1 : ℝ), True, le_rfl, fun _ => WithTop.coe_ne_top⟩
+    else ⟨1, (2 : ℝ), False, WithTop.coe_le_coe.2 one_le_two, fun h => h.elim⟩
+  let slots (last : ℕ) : TimeSet ↑last :=
+    { interval := fun i => I last i.val
+      joins := by
+        intro i hi
+        have hlt : i.val < last := WithTop.coe_le_coe.mp hi
+        simp only [I, ite_eq_left hlt, ite_eq_right (Nat.succ_ne_zero _)]
+        split_ifs <;> exact ⟨trivial, rfl⟩ }
+  have start_mem (last k : ℕ) : (I last k).start ∈ (I last k).times := by
+    unfold I
+    split_ifs <;> simp [TimeInterval.mem_times_iff]
+  refine ⟨?_, ?_, ?_⟩
   · -- a closed domain left for an instant
-    let I : ℕ → TimeInterval := fun k =>
-      if k = 0 then
-        ⟨0, (1 : ℝ), True, WithTop.coe_le_coe.2 zero_le_one, fun _ => WithTop.coe_ne_top⟩
-      else if k = 1 then ⟨1, (1 : ℝ), True, le_rfl, fun _ => WithTop.coe_ne_top⟩
-      else ⟨1, (2 : ℝ), False, WithTop.coe_le_coe.2 one_le_two, fun h => h.elim⟩
     refine ⟨{ field := fun _ _ => 0
               locallyLipschitz := fun _ => (LipschitzWith.const 0).locallyLipschitz
               init := {((), 0)}
@@ -179,95 +165,53 @@ theorem execution_domain_at_switching_times :
               edges := univ
               guard := fun _ => univ
               reset := fun _ _ => univ },
-      { time := { interval := fun i => I i.val
-                  joins := ?_ }
+      { time := slots 2
         mode := fun _ _ => ()
         state := fun i _ => if i.val = 1 then EuclideanSpace.single 0 1 else 0 },
-      fun _ => isClosed_singleton, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨1, by norm_num⟩, by norm_num, ?_⟩
-    · rintro ⟨k, hk⟩ hi
-      have hk' : k ≤ 1 := by
-        have : k + 1 ≤ 2 := by exact_mod_cast hi
-        omega
-      interval_cases k <;> simp [I]
-    · rintro ⟨k, hk⟩
-      have hk' : k ≤ 2 := by exact_mod_cast hk
-      interval_cases k <;> simp [I, TimeInterval.mem_times_iff]
+      fun _ => isClosed_singleton,
+      ⟨fun i => start_mem 2 i.val, ?_, ?_, fun _ _ _ => rfl,
+        fun _ _ _ => hasDerivWithinAt_const _ _ _, ?_⟩,
+      ⟨1, by norm_num⟩, by norm_num, ?_⟩
     · simp
-    · intro i hi
-      exact ⟨Set.mem_univ _, Set.mem_univ _, Set.mem_univ _⟩
-    · intro i t ht
-      rfl
-    · intro i t ht
-      exact hasDerivWithinAt_const _ _ _
+    · exact fun _ _ => ⟨mem_univ _, mem_univ _, mem_univ _⟩
     · rintro ⟨k, hk⟩ t h1 h2
-      have hk' : k ≤ 2 := by exact_mod_cast hk
-      interval_cases k
-      · simp
-      · have h1' : (1 : ℝ) ≤ t := h1
-        have h2' : (t : WithTop ℝ) < ((1 : ℝ) : WithTop ℝ) := h2
-        exact absurd (WithTop.coe_lt_coe.1 h2') (not_lt.2 h1')
-      · simp
-    · simp [I]
+      have h : k ≠ 1 := by
+        rintro rfl
+        exact not_lt_of_ge (WithTop.coe_le_coe.mpr h1) h2
+      simp [h]
+    · simp [slots, I]
   · -- the open-domain example
     intro H' hf hd hed hg hr hinit
-    let I : ℕ → TimeInterval := fun k =>
-      if k = 0 then
-        ⟨0, (1 : ℝ), True, WithTop.coe_le_coe.2 zero_le_one, fun _ => WithTop.coe_ne_top⟩
-      else ⟨1, (2 : ℝ), False, WithTop.coe_le_coe.2 one_le_two, fun h => h.elim⟩
     let tr' : Trajectory Unit 1 1 :=
-      { time := { interval := fun i => I i.val
-                  joins := by
-                    rintro ⟨k, hk⟩ hi
-                    have hk' : k ≤ 0 := by
-                      have : k + 1 ≤ 1 := by exact_mod_cast hi
-                      omega
-                    interval_cases k
-                    simp [I] }
+      { time := slots 1
         mode := fun _ _ => ()
-        state := fun i t => EuclideanSpace.single 0 (t - (i.val : ℝ)) }
+        state := fun i t => (t - (i.val : ℝ)) • EuclideanSpace.single 0 (1 : ℝ) }
     have hex' : H'.IsExecution tr' := by
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rintro ⟨k, hk⟩
-        have hk' : k ≤ 1 := by exact_mod_cast hk
-        interval_cases k <;> simp [tr', I, TimeInterval.mem_times_iff]
-      · rw [hinit]
-        simp [tr', I]
+      refine ⟨fun i => start_mem 1 i.val, ?_, ?_, fun _ _ _ => rfl, ?_, ?_⟩
+      · simp [hinit, tr', slots, I]
       · rintro ⟨k, hk⟩ hi
-        have hk' : k ≤ 0 := by
-          have : k + 1 ≤ 1 := by exact_mod_cast hi
-          omega
-        interval_cases k
-        have he : (((), ()) : Unit × Unit) ∈ H'.edges := by
-          rw [hed]
-          rfl
+        obtain rfl : k = 0 := Nat.lt_one_iff.mp (WithTop.coe_le_coe.mp hi)
+        have he : ((), ()) ∈ H'.edges := by simp [hed]
         refine ⟨he, ?_, ?_⟩
-        · rw [hg]
-          simp [tr', I]
-        · rw [hr]
-          simp [tr', I]
-      · intro i t ht
-        rfl
+        · simp [hg, tr', slots, I]
+        · simp [hr, tr', slots, I]
       · intro i t ht
         rw [hf]
-        exact hasDerivWithinAt_single_sub _ _ _
-      · rintro ⟨k, hk⟩ t h1 h2
+        simpa [tr'] using (((hasDerivAt_id t).sub_const (i.val : ℝ)).smul_const
+          (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))).hasDerivWithinAt
+      · rintro ⟨k, hk⟩ t _ ht
         have hk' : k ≤ 1 := by exact_mod_cast hk
         rw [hd]
-        interval_cases k
-        · have h2' : (t : WithTop ℝ) < ((1 : ℝ) : WithTop ℝ) := h2
-          have h2'' := WithTop.coe_lt_coe.1 h2'
-          simpa [tr'] using h2''
-        · have h2' : (t : WithTop ℝ) < ((2 : ℝ) : WithTop ℝ) := h2
-          have h2'' := WithTop.coe_lt_coe.1 h2'
-          simp [tr']
-          linarith
-    refine ⟨fun hcl => ?_, tr', hex', by simp [tr', I], by simp [tr', I], by simp [tr', I],
-      fun t _ => by simp [tr'], ?_⟩
-    · have h := domain_mem_Icc_of_isClosed hex' ⟨0, zero_le⟩ (b := 1) hcl (by simp [tr', I])
-        (by simp [tr', I]) (by simp [tr', I]) 1 (by simp [tr', I])
-      rw [hd] at h
-      simp [tr'] at h
-    · rw [hd]
+        interval_cases k <;> norm_num [tr', slots, I, sub_lt_iff_lt_add] at ht ⊢
+        · exact ht
+        · exact WithTop.coe_lt_coe.mp ht
+    have hout : tr'.state ⟨0, zero_le⟩ 1 ∉ H'.domain () := by simp [hd, tr']
+    refine ⟨fun hcl => hout ?_, tr', hex', rfl, rfl, trivial, ?_, hout⟩
+    · exact domain_mem_Icc_of_isClosed hex' ⟨0, zero_le⟩ (b := 1) hcl trivial rfl zero_lt_one
+        1 (right_mem_Icc.mpr zero_le_one)
+    · intro t _
+      ext j
+      fin_cases j
       simp [tr']
   · -- closed domains and segments of positive length
     intro Q n N H tr hex hall hpos i t ht
