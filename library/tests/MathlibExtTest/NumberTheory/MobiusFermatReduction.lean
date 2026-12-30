@@ -22,3 +22,28 @@ example : ∃ μ : ArithmeticFunction ℤ, μ * fermatUnitFunction = 1 ∧ μ 14
     (by simp) {5, 7} (by decide) (by simp)
   norm_num [Finset.prod_insert, Nat.factorial] at h
   exact h
+
+-- Exercise the `MetaMathlibExt.FermatSemigroup` exponent-vector API through a normal import.
+section FermatSemigroupAPI
+
+open MetaMathlibExt.FermatSemigroup
+
+example : value (Finsupp.single two 2 + Finsupp.single three 1) = 63 := by
+  rw [value_add, value_single, value_single]
+  rfl
+
+example : value (base 2 1) = 63 := by
+  rw [value_base]
+  norm_num
+
+example : (base 2 1 - Finsupp.single two 1).degree + 1 = (base 2 1).degree := by
+  refine degree_sub_single ?_
+  have hne : base 2 1 two ≠ 0 := by
+    simp [base]
+  exact Finsupp.mem_support_iff.mpr hne
+
+example : Real.log (value (base 2 1) : ℕ) =
+    ∑ i ∈ (base 2 1).support, ((base 2 1) i : ℝ) * Real.log (mersenne i) :=
+  log_value (base 2 1)
+
+end FermatSemigroupAPI
