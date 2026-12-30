@@ -12,6 +12,7 @@ Cayley trees of free groups, free actions on graphs, the characterization of fre
 - [Invariance of the subtree spanned by a vertex orbit](invariance-of-the-orbit-subtree.md)
 - [All automorphisms of a finite tree preserve its centre](automorphisms-preserve-the-centre-of-a-finite-tree.md)
 - [A finite group acting on a tree fixes a vertex or an edge](finite-group-actions-on-trees-have-a-fixed-point.md)
+- [A group acting on a tree with a bounded orbit fixes a vertex or an edge](group-actions-on-trees-with-a-bounded-orbit.md)
 - [Nielsen–Schreier theorem](nielsen-schreier-theorem.md)
 - [Schreier's lemma: finite-index subgroups of finitely generated groups are finitely generated](schreier-lemma.md)
 - [A free group on at least two generators contains free subgroups with arbitrarily large finite bases](free-groups-contain-free-subgroups-of-large-finite-rank.md)
