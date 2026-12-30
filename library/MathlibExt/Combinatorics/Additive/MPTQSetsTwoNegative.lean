@@ -57,22 +57,16 @@ private theorem card_mirror (h : ℝ) (C : Finset ℝ) : (mirror h C).card = C.c
   intro x y hxy
   linarith
 
-private theorem card_cross_ge_four {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd : 0 < d) :
-    4 ≤ (cross a s d).card := by
+/-- A list without duplicates whose members all lie in `F` has length at most `F.card`. -/
+private theorem length_le_card_of_nodup {α : Type*} {L : List α} {F : Finset α} (hL : L.Nodup)
+    (hsub : ∀ x ∈ L, x ∈ F) : L.length ≤ F.card := by
   classical
-  let V : Finset ℝ := {0, a, s, -d}
-  have hV : V.card = 4 := by
-    have h0a : (0 : ℝ) ≠ a := by linarith
-    have h0s : (0 : ℝ) ≠ s := by linarith
-    have h0d : (0 : ℝ) ≠ -d := by linarith
-    have has' : a ≠ s := by linarith
-    have had : a ≠ -d := by linarith
-    have hsd : s ≠ -d := by linarith
-    simp [V, Finset.card_insert_of_notMem, h0a, h0s, h0d, has', had, hsd]
-  rw [← hV]
-  apply Finset.card_le_card
-  simp only [V, cross, Finset.insert_subset_iff, Finset.singleton_subset_iff]
-  simp
+  rw [← List.toFinset_card_of_nodup hL]
+  exact Finset.card_le_card fun x hx => hsub x (List.mem_toFinset.mp hx)
+
+private theorem card_cross_ge_four {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd : 0 < d) :
+    4 ≤ (cross a s d).card :=
+  length_le_card_of_nodup (L := [0, a, s, -d]) (by simp; grind) (by simp [cross])
 
 private theorem bounds_cross {a s d x : ℝ} (ha : 0 < a) (has : a < s) (hd : 0 < d)
     (hx : x ∈ cross a s d) : -d ≤ x ∧ x ≤ s := by
@@ -134,14 +128,6 @@ private theorem center_of_mirror_subset {a s d h : ℝ} (ha : 0 < a) (has : a < 
   have hmax := (bounds_cross ha has hd (hsub (Finset.mem_image_of_mem (h - ·) hb))).2
   linarith
 
-private theorem card_new_ge_two {C F : Finset ℝ} {x y : ℝ}
-    (hx : x ∈ F) (hy : y ∈ F) (hxc : x ∉ C) (hyc : y ∉ C) (hne : x ≠ y) :
-    2 ≤ (F \ C).card := by
-  classical
-  have hh : ({x, y} : Finset ℝ) ⊆ F \ C := by
-    simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, hx, hy, hxc, hyc]
-  simpa [Finset.card_pair hne] using Finset.card_le_card hh
-
 private theorem ap_mirror_centers {a d h : ℝ} (ha : 0 < a) (hd : d = a ∨ d = 2 * a)
     (hle : (mirror h (cross a (2 * a) d) \ cross a (2 * a) d).card ≤ 1) :
     h = 2 * a - d ∨ h = 2 * a - d - a ∨ h = 2 * a - d + a := by
@@ -151,7 +137,15 @@ private theorem ap_mirror_centers {a d h : ℝ} (ha : 0 < a) (hd : d = a ∨ d =
   change (F \ C).card ≤ 1 at hle
   have hd0 : 0 < d := by rcases hd with h | h <;> linarith
   have ha2 : a < 2 * a := by linarith
-  have hm {x : ℝ} (hx : x ∈ C) : h - x ∈ F := Finset.mem_image_of_mem _ hx
+  have two_new {x y : ℝ} (hx : x ∈ C) (hy : y ∈ C) (hxc : h - x ∉ C) (hyc : h - y ∉ C)
+      (hne : h - x ≠ h - y) : False :=
+    (Finset.one_lt_card.mpr
+      ⟨h - x, Finset.mem_sdiff.mpr ⟨Finset.mem_image_of_mem _ hx, hxc⟩,
+        h - y, Finset.mem_sdiff.mpr ⟨Finset.mem_image_of_mem _ hy, hyc⟩, hne⟩).not_ge hle
+  have below {x : ℝ} (hx : x < -d) : x ∉ C := fun ht =>
+    hx.not_ge (bounds_cross ha ha2 hd0 ht).1
+  have above {x : ℝ} (hx : 2 * a < x) : x ∉ C := fun ht =>
+    hx.not_ge (bounds_cross ha ha2 hd0 ht).2
   have hs : 2 * a ∈ C := by simp [C, cross]
   have hA : a ∈ C := by simp [C, cross]
   have hb : -d ∈ C := by simp [C, cross]
@@ -167,39 +161,17 @@ private theorem ap_mirror_centers {a d h : ℝ} (ha : 0 < a) (hd : d = a ∨ d =
   rcases lt_trichotomy h (2 * a - d) with hl | he | hr
   · right; left
     rcases lt_trichotomy h (2 * a - d - a) with hl' | he | hr'
-    · have hn₁ (ht : h - 2 * a ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).1
-        linarith
-      have hn₂ (ht : h - a ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).1
-        linarith
-      have hk := card_new_ge_two (hm hs) (hm hA) hn₁ hn₂ (by linarith : h - 2 * a ≠ h - a)
-      omega
+    · exact (two_new hs hA (below (by linarith)) (below (by linarith)) (by linarith)).elim
     · exact he
-    · have hn₁ (ht : h - 2 * a ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).1
-        linarith
-      have hn₂ : h - a ∉ C := nearBottom (by linarith) (by linarith)
-      have hk := card_new_ge_two (hm hs) (hm hA) hn₁ hn₂ (by linarith : h - 2 * a ≠ h - a)
-      omega
+    · exact (two_new hs hA (below (by linarith)) (nearBottom (by linarith) (by linarith))
+        (by linarith)).elim
   · exact Or.inl he
   · right; right
     rcases lt_trichotomy h (2 * a - d + a) with hl' | he | hr'
-    · have hn₁ (ht : h - -d ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).2
-        linarith
-      have hn₂ : h - (a - d) ∉ C := nearTop (by linarith) (by linarith)
-      have hk := card_new_ge_two (hm hb) (hm hB) hn₁ hn₂ (by linarith : h - -d ≠ h - (a - d))
-      omega
+    · exact (two_new hb hB (above (by linarith)) (nearTop (by linarith) (by linarith))
+        (by linarith)).elim
     · exact he
-    · have hn₁ (ht : h - -d ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).2
-        linarith
-      have hn₂ (ht : h - (a - d) ∈ C) : False := by
-        have := (bounds_cross ha ha2 hd0 ht).2
-        linarith
-      have hk := card_new_ge_two (hm hb) (hm hB) hn₁ hn₂ (by linarith : h - -d ≠ h - (a - d))
-      omega
+    · exact (two_new hb hB (above (by linarith)) (above (by linarith)) (by linarith)).elim
 
 private theorem card_sums_ap_le (a : ℝ) : (positiveSums a (2 * a)).card ≤ 5 := by
   classical
@@ -215,58 +187,23 @@ private theorem card_extra_sums {h d : ℝ} (hd : 0 < d) : (negativeSums h d).ca
   have h₃ : h + d ≠ h + 2 * d := by linarith
   simp [negativeSums, Finset.card_insert_of_notMem, h₁, h₂, h₃]
 
-/-- A list without duplicates whose members all lie in `F` has length at most `F.card`. -/
-private theorem length_le_card_of_nodup {α : Type*} {L : List α} {F : Finset α} (hL : L.Nodup)
-    (hsub : ∀ x ∈ L, x ∈ F) : L.length ≤ F.card := by
-  classical
-  rw [← List.toFinset_card_of_nodup hL]
-  exact Finset.card_le_card fun x hx => hsub x (List.mem_toFinset.mp hx)
-
 private theorem card_diffs_ge_five {a s d : ℝ} (ha : 0 < a) (has : a < s) :
-    5 ≤ (positiveDiffs a s d).card := by
-  classical
-  let L : List ℝ := [0, a, -a, s, -s]
-  have hL : L.Nodup := by
-    simp only [L, List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil,
-      or_false, not_or, and_true, not_false_eq_true]
-    repeat' constructor
-    all_goals linarith
-  exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
+    5 ≤ (positiveDiffs a s d).card :=
+  length_le_card_of_nodup (L := [0, a, -a, s, -s]) (by simp; grind) (by simp [positiveDiffs])
 
 private theorem card_diffs_ge_seven {a s d : ℝ} (ha : 0 < a) (has : a < s)
-    (hn : s ≠ 2 * a) : 7 ≤ (positiveDiffs a s d).card := by
-  classical
-  let L : List ℝ := [0, a, -a, s, -s, s - a, a - s]
-  have hL : L.Nodup := by
-    simp only [L, List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil,
-      or_false, not_or, and_true, not_false_eq_true]
-    repeat' constructor
-    all_goals first | linarith | (intro he; apply hn; linarith)
-  exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
+    (hn : s ≠ 2 * a) : 7 ≤ (positiveDiffs a s d).card :=
+  length_le_card_of_nodup (L := [0, a, -a, s, -s, s - a, a - s]) (by simp; grind (splits := 40))
+    (by simp [positiveDiffs])
 
 private theorem diffs_outside_gaps {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd : 0 < d)
     (h₁ : d ≠ a) (h₂ : d ≠ s) (h₃ : d ≠ s - a) :
     (if s = 2 * a then 7 else 9) ≤ (positiveDiffs a s d).card := by
-  classical
-  by_cases hs : s = 2 * a
-  · let L : List ℝ := [0, a, -a, s, -s, d, -d]
-    have hL : L.Nodup := by
-      simp only [L, List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil,
-        or_false, not_or, and_true, not_false_eq_true]
-      repeat' constructor
-      all_goals first | linarith | (intro he; first | (apply h₁; linarith) | (apply h₂; linarith))
-    simp only [ite_eq_left hs]
-    exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
-  · let L : List ℝ := [0, a, -a, s, -s, s - a, a - s, d, -d]
-    have hL : L.Nodup := by
-      simp only [L, List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil,
-        or_false, not_or, and_true, not_false_eq_true]
-      repeat' constructor
-      all_goals first | linarith | (intro he; first
-        | (apply hs; linarith) | (apply h₁; linarith) | (apply h₂; linarith)
-        | (apply h₃; linarith))
-    simp only [ite_eq_right hs]
-    exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
+  split_ifs with hs
+  · exact length_le_card_of_nodup (L := [0, a, -a, s, -s, d, -d])
+      (by simp; grind (splits := 40)) (by simp [positiveDiffs])
+  · exact length_le_card_of_nodup (L := [0, a, -a, s, -s, s - a, a - s, d, -d])
+      (by simp; grind (splits := 40)) (by simp [positiveDiffs])
 
 private theorem ap_center_overlap {a d : ℝ} (ha : 0 < a) (hd : d = a ∨ d = 2 * a) :
     (positiveSums a (2 * a) ∩ negativeSums (2 * a - d) d).card = 3 := by
@@ -281,58 +218,23 @@ private theorem ap_center_overlap {a d : ℝ} (ha : 0 < a) (hd : d = a ∨ d = 2
 private theorem ap_near_center_overlap {a d h : ℝ} (ha : 0 < a) (hd : d = a ∨ d = 2 * a)
     (hh : h = 2 * a - d - a ∨ h = 2 * a - d + a) :
     2 ≤ (positiveSums a (2 * a) ∩ negativeSums h d).card := by
-  classical
-  let S := positiveSums a (2 * a) ∩ negativeSums h d
-  have ha1 : 0 ≠ a := by linarith
-  have ha2 : a ≠ 2 * a := by linarith
-  have ha3 : a ≠ 3 * a := by linarith
-  have ha4 : 2 * a ≠ 3 * a := by linarith
+  refine Finset.one_lt_card.mpr ?_
+  simp only [positiveSums, negativeSums, Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
   rcases hd with hd | hd <;> rcases hh with hh | hh
-  · have hsub : ({0, a} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair ha1] using Finset.card_le_card hsub
-  · have hsub : ({2 * a, 3 * a} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair ha4] using Finset.card_le_card hsub
-  · have hsub : ({a, 3 * a} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair ha3] using Finset.card_le_card hsub
-  · have hsub : ({a, 3 * a} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair ha3] using Finset.card_le_card hsub
+  · exact ⟨0, by grind, a, by grind⟩
+  · exact ⟨2 * a, by grind, 3 * a, by grind⟩
+  · exact ⟨a, by grind, 3 * a, by grind⟩
+  · exact ⟨a, by grind, 3 * a, by grind⟩
 
 private theorem center_overlap_ge_two {a s d : ℝ} (ha : 0 < a) (has : a < s)
     (hd : d = a ∨ d = s ∨ d = s - a) :
     2 ≤ (positiveSums a s ∩ negativeSums (s - d) d).card := by
-  classical
-  let S := positiveSums a s ∩ negativeSums (s - d) d
+  refine Finset.one_lt_card.mpr ?_
+  simp only [positiveSums, negativeSums, Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
   rcases hd with h | h | h
-  · have hne : s ≠ a + s := by linarith
-    have hh : ({s, a + s} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair hne] using Finset.card_le_card hh
-  · have hne : (0 : ℝ) ≠ s := by linarith
-    have hh : ({0, s} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair hne] using Finset.card_le_card hh
-  · have hne : a ≠ s := by linarith
-    have hh : ({a, s} : Finset ℝ) ⊆ S := by
-      simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_inter,
-        negativeSums, positiveSums, Finset.mem_insert, Finset.mem_singleton]
-      grind
-    simpa [Finset.card_pair hne] using Finset.card_le_card hh
+  · exact ⟨s, by grind, a + s, by grind⟩
+  · exact ⟨0, by grind, s, by grind⟩
+  · exact ⟨a, by grind, s, by grind⟩
 
 -- The loss from the naive positive-sum bound is the number of common sums;
 -- the gain in negative differences is the number added by reflection.
@@ -398,7 +300,7 @@ private theorem additive_count_bound {a s d h : ℝ} (ha : 0 < a) (has : a < s) 
           · have hk' : (mirror h (cross a (2 * a) d) \ cross a (2 * a) d).card ≤ 1 := by
               have : k ≤ 1 := by omega
               simpa [k, C, F, ha'] using this
-            rcases ap_mirror_centers ha hd' hk' with hc | hl | hr
+            rcases ap_mirror_centers ha hd' hk' with hc | hh
             · have hj : j = 3 := by
                 change (positiveSums a s ∩ negativeSums h d).card = 3
                 rw [ha', hc, ap_center_overlap ha hd']
@@ -406,22 +308,9 @@ private theorem additive_count_bound {a s d h : ℝ} (ha : 0 < a) (has : a < s) 
             · have hj : 2 ≤ j := by
                 change 2 ≤ (positiveSums a s ∩ negativeSums h d).card
                 rw [ha']
-                exact ap_near_center_overlap ha hd' (Or.inl hl)
-              have hk0 : k ≠ 0 := by
-                intro he
-                have hh := center he
-                linarith
-              have hkpos := Nat.pos_of_ne_zero hk0
-              omega
-            · have hj : 2 ≤ j := by
-                change 2 ≤ (positiveSums a s ∩ negativeSums h d).card
-                rw [ha']
-                exact ap_near_center_overlap ha hd' (Or.inr hr)
-              have hk0 : k ≠ 0 := by
-                intro he
-                have hh := center he
-                linarith
-              have hkpos := Nat.pos_of_ne_zero hk0
+                exact ap_near_center_overlap ha hd' hh
+              have hkpos := Nat.pos_of_ne_zero fun he : k = 0 => by
+                rcases hh with hh | hh <;> linarith [center he]
               omega
         omega
       · have h₁ : d ≠ a := fun he => hd' (Or.inl he)
