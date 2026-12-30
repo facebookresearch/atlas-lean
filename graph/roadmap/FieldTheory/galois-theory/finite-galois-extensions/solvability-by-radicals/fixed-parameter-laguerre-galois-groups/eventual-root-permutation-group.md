@@ -41,6 +41,10 @@ The parameter is held fixed as the degree varies; the threshold may depend on th
 - The prime-in-progression argument on pp. 523–524 and the [Valuation of a finite product](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/padic-val-rat-finset-prod.md) give, for large $n$, a prime $n/2<p<n-2$ with $v_p(c_0)=1$, $v_p(c_j)\ge1$ for $1\le j\le n-p$, and $v_p(c_p)=0$.
 - Lemma 3.1 (p. 523) uses these valuations in the binomial expansion of the irreducible $f$ to obtain a Newton polygon edge of slope $-1/p$, so $p$ divides the Newton index (the least common multiple of the reduced slope denominators over nonarchimedean places and linear changes of variable).
 - Theorem 2.2 (p. 522) gives $A_n\subseteq G_n$ from this prime divisor of the Newton index, and the square class of the discriminant then decides whether the root action contains an odd permutation.
+- [Isolating one prime in the fixed-parameter Laguerre coefficients](isolating-one-prime-in-the-laguerre-coefficients.md)
+- [A long prime cycle from valuations in a binomial expansion](a-long-prime-cycle-from-binomial-coefficients.md)
+- A transitive action of degree $n$ with a $p$-cycle for $p>n/2$ is [primitive](../../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/primitive-action.md). Jordan's prime-cycle theorem gives containment of $A_n$ for a primitive subgroup with a $p$-cycle and $p\le n-3$.
+- Irreducibility over $\mathbb Q$ gives transitivity on the roots. In the splitting field the product of the pairwise root differences transforms by the permutation sign, and the elements fixed by the full Galois group are rational.
 
 ## Related results
 
@@ -49,7 +53,7 @@ The parameter is held fixed as the degree varies; the threshold may depend on th
 
 ## Expansion
 
-Formalize the eventual classification of the root action, keeping the degree threshold inside the quantifier over the rational parameter.
+Check the source for the normalization and the range of the prime. With $\alpha$ fixed, take the larger of the thresholds for irreducibility and for the coefficient valuations. Use the long cycle to obtain primitivity before applying Jordan's theorem, then test whether the product of the root differences is rational.
 
 ## Sources
 
