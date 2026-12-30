@@ -36,7 +36,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ErdosProblem1048
-public import MathlibExt.Analysis.ErdosProblem1048.SmallDiameter
+public import MathlibExt.Analysis.ErdosProblem1048.PositiveLeOne
 
 @[expose] public section
 
@@ -46,45 +46,10 @@ namespace MathlibExt.Analysis.ErdosProblem1048Wanted
 
 /-! Source record `FC-ErdosProblem1048`, ported from FormalConjectures
 `ErdosProblems/1048.lean` (`theorem erdos_1048` and its six variants)
-and checked against erdosproblems.com/1048. `levelSet` (cf. Erdos1043,
-same repository) is inlined. Erdős Problems, Problem #1048, records that
-"Pommerenke [Po61] proved the answer is no for $r>1$" and, for $0<r\leq 1$,
-that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
-positive large-diameter claim is preserved as `conjecture`; its negation is
-the unregistered companion `disprovedConjecture`. The examples and bounds that
-source attributes to Pommerenke are the targets below. `smallDiameter_holds` is
-proved in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter`, which this module imports.
-`componentCount_holds` is proved in `MathlibExt.Analysis.ErdosProblem1048`, which this module
-imports. -/
-
-/-- The strict sublevel set `{z : |f(z)| < 1}`. -/
-def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
-  {z : ℂ | ‖f.eval z‖ < 1}
-
-/-- The historical large-diameter component claim. -/
-def conjecture : Prop :=
-  ∀ (r : ℝ) (f : ℂ[X]), 0 < r → r < 2 → f.Monic → f.degree ≥ 1 →
-    (∀ z ∈ f.roots, ‖z‖ ≤ r) →
-    ∃ z ∈ openLevelSet f, ENNReal.ofReal (2 - r) <
-      Metric.ediam (connectedComponentIn (openLevelSet f) z)
-
-/-- Its disproof (companion). -/
-def disprovedConjecture : Prop := ¬ conjecture
-
-/-- **Large sublevel component when all roots lie in a disc of radius at most 1.**
-The statement that, for every real $r$ with $0 < r \le 1$ and every monic polynomial
-$f \in \mathbb{C}[X]$ of degree at least $1$ all of whose roots $z$ satisfy $|z| \le r$, some
-connected component of the strict sublevel set $\{ z \in \mathbb{C} : |f(z)| < 1 \}$ has diameter
-strictly greater than $2 - r$. Diameters are taken in $[0, \infty]$.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, when $0 < r \le 1$, the set
-$\{ z : |f(z)| < 1 \}$ has a connected component of diameter greater than $2 - r$. -/
-def positiveLeOne : Prop :=
-  ∀ (r : ℝ) (_hr₀ : 0 < r) (_hr₁ : r ≤ 1) (f : ℂ[X])
-    (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
-    ∃ z ∈ openLevelSet f, ENNReal.ofReal (2 - r) <
-      Metric.ediam (connectedComponentIn (openLevelSet f) z)
+and checked against erdosproblems.com/1048. The refutation for the full range is proved in
+`MathlibExt.Analysis.ErdosProblem1048.Refutation`. The positive result for the strict sublevel set is
+proved in `MathlibExt.Analysis.ErdosProblem1048.PositiveLeOne`. The remaining three targets concern
+closed sublevel sets. -/
 
 /-- The statement that for `0 ≤ r ≤ 1 / 2`, every monic polynomial of positive degree whose roots
 `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
@@ -111,27 +76,6 @@ def positiveMidUpper : Prop :=
     (_hr₁ : r ≤ 1) (f : ℂ[X]) (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1)
     (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ENNReal.ofReal (2 - r ^ 2) < Metric.ediam (connectedComponentIn (levelSet f) 0)
-
-/--
-**Negative form of Erdős problem #1048.** This is the statement that for some real `r` with
-`0 < r < 2` some monic polynomial `f` of positive degree whose roots `z` all satisfy `‖z‖ ≤ r` has
-every connected component of its strict unit sublevel set `{z : ‖f z‖ < 1}` of diameter at most
-`2 - r`. Erdős Problems, Problem #1048, records the problem as disproved. Source: Pommerenke [Po61],
-per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
-public theorem_wanted conjecture_refuted : ¬ conjecture
-
-/-- **Some sublevel component has diameter above 2 - r when r ≤ 1.**
-For every real $r$ with $0 < r \le 1$ and every monic polynomial $f \in \mathbb{C}[X]$ of degree at
-least $1$ all of whose roots $z$ satisfy $|z| \le r$, some connected component of the strict
-sublevel set $\{ z \in \mathbb{C} : |f(z)| < 1 \}$ has diameter strictly greater than $2 - r$.
-Diameters are taken in $[0, \infty]$.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, when $0 < r \le 1$, the set
-$\{ z : |f(z)| < 1 \}$ has a connected component of diameter greater than $2 - r$. -/
-public theorem_wanted positiveLeOne_holds : positiveLeOne
 
 /--
 **The diameter-`2` bound for `0 ≤ r ≤ 1 / 2`.** This is the statement that for `0 ≤ r ≤ 1 / 2`,
