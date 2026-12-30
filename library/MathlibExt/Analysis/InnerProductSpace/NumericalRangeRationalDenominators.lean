@@ -45,7 +45,9 @@ $\{\langle x,Ax\rangle:\|x\|=1\}$, then for every entry $(i,j)$ the polynomial e
 $\operatorname{denom}(R_{ij})(A)$ is invertible.
 The premise is on the whole matrix and the conclusion is for its indicated entry.
 
-Source: OpenAI, [Hilbert-space Crouzeix support statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HilbertCrouzeix.lean#L131-L135). -/
+Source: OpenAI, [Hilbert-space Crouzeix support statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HilbertCrouzeix.lean#L131-L135).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 theorem isUnit_aeval_ratFunc_denom_of_no_poles_on_numericalRange
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H]
     (A : H →L[ℂ] H) {m : ℕ} (R : Matrix (Fin m) (Fin m) (RatFunc ℂ))

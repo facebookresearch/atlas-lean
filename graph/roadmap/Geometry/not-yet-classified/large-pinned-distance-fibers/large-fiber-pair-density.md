@@ -14,3 +14,4 @@ convention $a / 0 = 0$ makes $F_n(s) = 0$.
 ## Sources
 
 - OpenAI, "The weak pinned planar distance theorem", preprint, 23 September 2026, Section 1, for $n \ge 2$ and $s > 0$; an unrefereed preprint.
+- The only source given for this statement is OpenAI's published material (OpenAI, "The weak pinned planar distance theorem", 23 September 2026), which we have not read; we have not checked the statement against a source.

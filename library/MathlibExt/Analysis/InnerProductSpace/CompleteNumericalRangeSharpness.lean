@@ -79,7 +79,9 @@ $\langle x,Ax\rangle$ for unit vectors $x$, with the inner product linear in its
 argument. Then $2\le c$. The bound from below is independent of the upper-bound theorem.
 
 Source: OpenAI, *A direct proof of the complete Crouzeix inequality*, [sharpness
-statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectCrouzeix.lean#L27-L39). -/
+statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectCrouzeix.lean#L27-L39).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 theorem two_le_of_uniform_complete_numericalRange_bound (c : ℝ)
     (hc : ∀ (n m d : ℕ), 0 < n → 0 < m →
       ∀ (A : Matrix (Fin n) (Fin n) ℂ) (B : Fin (d + 1) → Matrix (Fin m) (Fin m) ℂ),

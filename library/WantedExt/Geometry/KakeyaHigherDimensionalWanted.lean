@@ -75,7 +75,8 @@ Theorem 1.1), https://doi.org/10.1112/mtk.70138 (arXiv:2601.14411v2); H. Wang an
 estimates for unions of convex sets, and the Kakeya set conjecture in three dimensions,
 arXiv:2502.17655v1 (24 February 2025), unrefereed; OpenAI, Local smoothing for the Euclidean wave
 equation (manuscript, 25 October 2026), §1.1 and Corollary 9.1.
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Geometry.KakeyaHigherDimensionalWanted

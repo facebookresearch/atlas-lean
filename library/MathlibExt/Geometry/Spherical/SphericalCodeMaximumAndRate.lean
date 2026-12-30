@@ -63,7 +63,9 @@ The empty set is allowed, and neither the dimension nor the cutoff is restricted
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
 an unrefereed preprint (not read; unverified).
-https://cdn.openai.com/pdf/ten-proofs-oai.pdf -/
+https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*), which we have not read; we have not checked the statement against a source. -/
 def IsSphericalCode (s : ℝ) (C : Finset (EuclideanSpace ℝ (Fin n))) : Prop :=
   (C : Set (EuclideanSpace ℝ (Fin n))) ⊆ Metric.sphere 0 1 ∧
     (C : Set (EuclideanSpace ℝ (Fin n))).Pairwise (fun x y ↦ ⟪x, y⟫_ℝ ≤ s)
@@ -112,7 +114,9 @@ configuration in dimension $n$.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
 an unrefereed preprint (not read; unverified).
-https://cdn.openai.com/pdf/ten-proofs-oai.pdf -/
+https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*), which we have not read; we have not checked the statement against a source. -/
 noncomputable def sphericalCodeMaximum (n : ℕ) (s : ℝ) : ℕ∞ :=
   ⨆ C : {C : Finset (EuclideanSpace ℝ (Fin n)) // IsSphericalCode s C}, (C.val.card : ℕ∞)
 

@@ -19,3 +19,4 @@ word-hyperbolic group whose group algebra over every field of characteristic `p`
 ## Sources
 
 - G. Gardam, A counterexample to the unit conjecture for group rings, Ann. of Math. (2) 194(3) (2021), 967–979, https://doi.org/10.4007/annals.2021.194.3.9 (quoted from arXiv:2102.11818v4, §1); OpenAI, A Torsion-Free Group Algebra with Zero Divisors (preprint, 23 September 2026), Theorem 1.1; N. Mghirbi and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic, arXiv:2611.04599 (2026), https://arxiv.org/abs/2611.04599.
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.

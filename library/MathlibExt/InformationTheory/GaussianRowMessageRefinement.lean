@@ -42,7 +42,8 @@ Gaussian rows. The actual rows need not have a Gaussian marginal or be independe
 The equality is in the extended nonnegative reals and does not assert finiteness.
 
 Source: [GaussianReplacement.lean, actualRowRefinement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianReplacement.lean#L457-L466).
--/
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 theorem gaussianRowKL_messageRefinement {d m : ℕ} {W E : Type*}
     [MeasurableSpace W] [MeasurableSpace E] [Countable W] [MeasurableSingletonClass W]
     [Countable E] [MeasurableSingletonClass E]

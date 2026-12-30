@@ -12,3 +12,4 @@ fibers asks whether it holds.
 ## Sources
 
 - introduced here, in the terms of the definitions of OpenAI, "The weak pinned planar distance theorem", preprint, 23 September 2026, Section 1 (an unrefereed preprint).
+- The only source given for this statement is OpenAI's published material (OpenAI, "The weak pinned planar distance theorem", 23 September 2026), which we have not read; we have not checked the statement against a source.

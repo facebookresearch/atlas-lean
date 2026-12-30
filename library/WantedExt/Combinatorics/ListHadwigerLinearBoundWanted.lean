@@ -76,7 +76,8 @@ commit 231fff3d84,
 https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-linear-list-coloring-bound-in-terms-of-the-Hadwiger-number-September-23-2026/paper.pdf,
 abstract; Y. Gu and R. Xu, A shorter proof of the linear list Hadwiger conjecture,
 arXiv:2610.01946v2 (2026), abstract.
--/
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 231fff3d), which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Combinatorics.ListHadwigerLinearBoundWanted

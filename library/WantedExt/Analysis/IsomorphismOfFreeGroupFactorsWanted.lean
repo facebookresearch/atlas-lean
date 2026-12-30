@@ -205,7 +205,8 @@ problem affirmatively by proving that `L(F₂)` and `L(F₃)` are isomorphic as 
 algebras."
 
 Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/An-isomorphism-of-the-free-group-factors-September-23-2026>.
--/
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 231fff3d), which we have not read; we have not checked the statement against a source. -/
 theorem_wanted statement_holds : statement
 
 end MathlibExt.Analysis.IsomorphismOfFreeGroupFactorsWanted

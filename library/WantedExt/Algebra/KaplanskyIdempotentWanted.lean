@@ -50,7 +50,8 @@ N. Mghirbi and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbo
 positive characteristic, arXiv:2611.04599 (2026), https://arxiv.org/abs/2611.04599; OpenAI, The Bass
 trace conjecture and the characteristic-zero Kaplansky idempotent conjecture (preprint, 24 September
 2026), Corollary 1.2(ii).
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 end MathlibExt.Algebra.KaplanskyIdempotentWanted

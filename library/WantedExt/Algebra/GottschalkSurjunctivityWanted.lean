@@ -72,7 +72,8 @@ Direct-Finiteness Conjecture in Characteristic Two (preprint, 23 September 2026)
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026/paper.pdf;
 N. Mghirbi and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbolic groups in
 positive characteristic, arXiv:2611.04599 (2026), https://arxiv.org/abs/2611.04599.
--/
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 end MathlibExt.Algebra.GottschalkSurjunctivityWanted

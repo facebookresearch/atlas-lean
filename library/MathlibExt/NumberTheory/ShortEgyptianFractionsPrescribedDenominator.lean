@@ -141,7 +141,9 @@ private theorem exists_denominatorFinset (m : ℕ) (hm : 2 ≤ m) :
 For every integer $m\ge2$, some finite strictly increasing tuple of positive integer
 denominators has reciprocal sum $1$ and contains $m$.
 
-Source: [*Short Egyptian fractions*, occurrence of an exact denominator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L85-L88). -/
+Source: [*Short Egyptian fractions*, occurrence of an exact denominator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L85-L88).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem exists_expansion_one_with_denominator (m : ℕ) (hm : 2 ≤ m) :
     ∃ k : ℕ, ∃ n : Fin k → ℕ, (∀ i, 1 ≤ n i) ∧ StrictMono n ∧
       (∑ i : Fin k, (1 : ℚ) / n i) = 1 ∧ ∃ i, n i = m := by

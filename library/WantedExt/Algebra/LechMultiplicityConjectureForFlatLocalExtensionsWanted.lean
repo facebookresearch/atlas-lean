@@ -85,7 +85,8 @@ multiplicity conjecture (preprint, 23 September 2026), Theorem 1.1,
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Lechs-multiplicity-conjecture-September-23-2026/paper.pdf;
 L. Ma, Lech's conjecture in all characteristics (undated note), Theorem 1.1,
 https://lquanma1019.github.io/Lech.pdf.
--/
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it. -/
 theorem_wanted statement_holds : statement
 
 end MathlibExt.Algebra.LechMultiplicityConjectureForFlatLocalExtensionsWanted

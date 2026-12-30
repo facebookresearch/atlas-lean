@@ -39,7 +39,9 @@ that the selected matching contains it. Parallel edges have separate coordinates
 
 Source: OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (23 September 2026),
 [§1, equation (1), p. 1](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=1).
-The paper assumes a finite loopless multigraph; degree-one matchings here cannot select loops. -/
+The paper assumes a finite loopless multigraph; degree-one matchings here cannot select loops.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 @[expose] public noncomputable def matchingEdgeMarginals (a b : E → V) (p : PMF Ω(a,b)) : E → ℝ :=
   fun e => ∑ M, (p M).toReal * labelledEdgeIndicator M.val e
 
@@ -51,7 +53,9 @@ marginals $x$, the value is $0$ by convention; it is not the entropy of a feasib
 
 Source: OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (23 September 2026),
 [§1, equation (1), p. 1](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=1),
-uses a maximum on the feasible polytope of a finite loopless multigraph. -/
+uses a maximum on the feasible polytope of a finite loopless multigraph.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 @[expose] public noncomputable def maxMatchingEntropy (a b : E → V) (x : E → ℝ) : ℝ :=
   sSup (shannonEntropyNats '' {p | matchingEdgeMarginals a b p = x})
 
@@ -147,7 +151,9 @@ Source: OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (2
 §3, Lemma 3.1, p. 10 (not read; unverified),
 attainment clause. OpenAI assumes a finite loopless multigraph; the statement without a separate
 looplessness hypothesis is derived here, since only finiteness of the matching family is needed for
-the compactness argument. -/
+the compactness argument.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 public theorem exists_matchingLaw_entropy_eq_max [_finite : Finite V] (a b : E → V)
     {x : E → ℝ} (hx : x ∈ labelledPerfectMatchingPolytope a b) :
     ∃ p : PMF Ω(a,b), matchingEdgeMarginals a b p = x ∧
@@ -310,7 +316,9 @@ boundary of the polytope.
 Source: OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (23 September 2026),
 [Lemma 3.1 and its lower semicontinuity argument, pp. 10–11](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=10).
 Even order and looplessness specify the graph class; the continuity statement also holds for the
-indicator family without those restrictions. -/
+indicator family without those restrictions.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 public theorem lowerSemicontinuousOn_maxMatchingEntropy [Fintype V] (a b : E → V)
     (_loopless : ∀ e, a e ≠ b e) (_even : Even (Fintype.card V)) :
     LowerSemicontinuousOn (maxMatchingEntropy a b) (labelledPerfectMatchingPolytope a b) :=
