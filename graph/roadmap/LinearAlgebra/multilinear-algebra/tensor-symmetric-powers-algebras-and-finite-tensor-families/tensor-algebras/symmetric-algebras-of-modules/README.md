@@ -7,6 +7,7 @@ The defining relations make pairs of module generators commute. This topic start
 - [The symmetric algebra of a semimodule](symmetric-algebra.md)
 - [The canonical linear map into the symmetric algebra](canonical-generator-map.md)
 - [Extending a linear map out of the generators](universal-property.md)
+- [The symmetric algebra is graded by degree](grading-by-degree.md)
 - [A basis identifies the symmetric algebra with a polynomial algebra](polynomial-presentation.md)
 - [A basis of a module gives a monomial basis of its symmetric algebra](monomial-basis.md)
 

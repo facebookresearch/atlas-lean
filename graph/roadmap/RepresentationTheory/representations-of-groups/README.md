@@ -17,6 +17,8 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [The p-torsion of an integral representation is its reduction modulo p when the group order is prime to p](torsion-mod-p/README.md)
 
 - [Bundled linear representations of a monoid](bundled-linear-representations-of-a-monoid/README.md)
+- [The dual of a representation](dual-of-a-representation.md)
+- [The action of a group on the symmetric algebra of a representation](action-on-the-symmetric-algebra.md)
 - [Intertwining maps of representations](intertwining-maps-of-representations/README.md)
 - [Coinvariants of a representation](coinvariants-of-a-representation/README.md)
 - [Invariant vectors of a representation](invariant-vectors-of-a-representation/README.md)
