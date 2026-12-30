@@ -11,7 +11,7 @@ The strict inequalities make the statement applicable to open sublevel sets. The
 
 ## Expansion
 
-A good expansion states 1 and 2 for a function that is only continuous, with a bound on its upper right derivative.
+The page on one-sided derivatives, listed below, states 1 and 2 for a function that is only continuous, with a bound on a left derivative. With a bound on a right derivative only the version with $\le$ in place of $<$ holds. It remains to compare the statement with a textbook account of finite entry into a sublevel set.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ None.
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Entry and trapping below a level with one-sided derivatives](entry-and-trapping-with-one-sided-derivatives.md), item 1
 
 ## Sources
 
