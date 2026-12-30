@@ -14,24 +14,16 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Logic.Equiv.Basic
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.Perm.Subperm
 import Mathlib.GroupTheory.Perm.Sign
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 
@@ -39,10 +31,12 @@ import Mathlib.Tactic.Linarith
 # NP membership for the shortest sliding-puzzle problem
 
 `MetaMathlibExt.Complexity.NPComplete.NPuzzleShortestSolution.nPuzzleShortestSolution_mem_NP`
-uses a certificate that records the hole, the neighboring tile and the resulting board for each
-slide. The verifier checks each move and both endpoints. To bound certificate length for a binary
-move budget, the proof decomposes an even permutation fixing a corner into three-cycles. Tracking
-the hole and three marked cells bounds the walk needed to realize each cycle.
+uses a certificate that lists the boards of a run of moves, both endpoints included. The verifier
+checks the shape and labels of the two given boards, both endpoints of the run, each move and the
+move budget. The move budget is written in binary, so the proof shows that a yes-instance has a
+run within the budget whose number of moves is polynomial in the side of the board. To get one, it
+decomposes an even permutation fixing a corner into three-cycles. Tracking the hole and three
+marked cells bounds the walk needed to realize each cycle.
 -/
 
 @[expose] public section
@@ -90,536 +84,226 @@ noncomputable def nPuzzleShortestSolutionDec :
   | some i => decide (WellFormed i ∧ NPuzzleShortestSolutionFeasible i)
   | none => false
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.FramedCNF (normalizeNat)
 
-private theorem decoded_empty {s : Bits} {α : Type} [BitstringEncoding α]
-    (h : bitDecode (α := List α) s = some []) : s = [] := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hl := length_eq_of_mapM_eq_some bitDecode hm
-  have he : bs = [] := List.length_eq_zero_iff.mp (by simpa using hl.symm)
-  rw [blocks_decode_sound hb, he]
+/-! ### The verifier on decoded values -/
+
+/-- A cell given by its natural-number coordinates. -/
+private def coords {n : ℕ} (x : Fin n × Fin n) : ℕ × ℕ := (x.1, x.2)
+
+private theorem coords_injective {n : ℕ} : Function.Injective (coords (n := n)) := fun _ _ h =>
+  Prod.ext (Fin.ext (congrArg Prod.fst h)) (Fin.ext (congrArg Prod.snd h))
+
+/-- The label of a board, given row by row, at a cell; `0` outside the board. -/
+private def label (a : List (List ℕ)) (z : ℕ × ℕ) : ℕ := (a.getD z.1 []).getD z.2 0
+
+/-- All pairs of indices below the number of rows. -/
+private def cells (a : List (List ℕ)) : List (ℕ × ℕ) :=
+  (List.range a.length).flatMap fun r => (List.range a.length).map fun c => (r, c)
+
+private theorem mem_cells {n : ℕ} {a : List (List ℕ)} (h : a.length = n) (z : ℕ × ℕ) :
+    z ∈ cells a ↔ ∃ x : Fin n × Fin n, coords x = z := by
+  subst h
+  simp only [cells, List.mem_flatMap, List.mem_map, List.mem_range]
+  exact ⟨fun ⟨r, hr, c, hc, e⟩ => ⟨(⟨r, hr⟩, ⟨c, hc⟩), e⟩,
+    fun ⟨x, e⟩ => ⟨x.1, x.1.isLt, x.2, x.2.isLt, e⟩⟩
+
+/-- Two cells share a side: one coordinate agrees and the other differs by one. -/
+private def adjacent (x y : ℕ × ℕ) : Bool :=
+  (decide (x.1 = y.1) && (decide (x.2 + 1 = y.2) || decide (y.2 + 1 = x.2))) ||
+    (decide (x.2 = y.2) && (decide (x.1 + 1 = y.1) || decide (y.1 + 1 = x.1)))
+
+/-- At every cell of `cs`, the board `b` has the label that `a` has once the labels at `x` and `y`
+are exchanged. For `x = y` this compares `a` with `b`. -/
+private def swapped (cs : List (ℕ × ℕ)) (a b : List (List ℕ)) (x y : ℕ × ℕ) : Bool :=
+  cs.all fun z => decide (label b z = label a (if z = x then y else if z = y then x else z))
+
+/-- For some cell of `cs` labelled `0` in `a` and some adjacent cell of `cs`, exchanging their two
+labels in `a` gives the labels of `b` at every cell of `cs`. -/
+private def slide (cs : List (ℕ × ℕ)) (a b : List (List ℕ)) : Bool :=
+  cs.any fun x => cs.any fun y => adjacent x y && decide (label a x = 0) && swapped cs a b x y
+
+/-- The board `a` has `n` rows of length `n` that list each number below `n * n` exactly once
+and no other number. -/
+private def boardOK (n : ℕ) (a : List (List ℕ)) : Bool :=
+  decide (a.length = n) && a.all (fun row => decide (row.length = n)) &&
+    decide (a.flatten.dedup = a.flatten) && a.flatten.all (fun v => decide (v < n * n)) &&
+    (List.range (cells a).length).all fun v => decide (v ∈ a.flatten)
+
+/-- The check on an instance and a list of boards. The side is positive and both boards of the
+instance pass `boardOK`. The first and last board of the list have the labels of the start and of
+the target at every cell, where an empty list is read as starting and ending with a board without
+rows. Every board of the list but the first results from the one before by a `slide`, and the
+number of these slides is at most the move bound. -/
+private def check (z : NPuzzleShortestSolutionInstance × List (List (List ℕ))) : Bool :=
+  decide (0 < z.1.1) && boardOK z.1.1 z.1.2.1 && boardOK z.1.1 z.1.2.2.1 &&
+    decide ((z.2.drop 1).length ≤ z.1.2.2.2) &&
+    swapped (cells z.1.2.1) z.1.2.1 (z.2.getD 0 []) (0, 0) (0, 0) &&
+    swapped (cells z.1.2.1) z.1.2.2.1 (z.2.getD (z.2.drop 1).length []) (0, 0) (0, 0) &&
+    (List.range (z.2.drop 1).length).all fun j =>
+      slide (cells z.1.2.1) (z.2.getD j []) (z.2.getD (j + 1) [])
+
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check boardOK slide swapped adjacent label cells
+  fun_prop
+
+private theorem boardOK_iff {n : ℕ} {a : List (List ℕ)} :
+    boardOK n a = true ↔ a.length = n ∧ (∀ row ∈ a, row.length = n) ∧
+      a.flatten.Perm (List.range (n * n)) := by
+  simp only [boardOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.dedup_eq_self,
+    List.mem_range, and_assoc]
+  refine and_congr_right fun hl => and_congr_right fun _ => ?_
+  have hc : (cells a).length = n * n := by simp [cells, hl]
+  rw [hc]
+  constructor
+  · rintro ⟨hd, hlt, hm⟩
+    exact (List.perm_ext_iff_of_nodup hd List.nodup_range).mpr fun v =>
+      ⟨fun h => List.mem_range.mpr (hlt v h), fun h => hm v (List.mem_range.mp h)⟩
+  · intro h
+    exact ⟨h.nodup_iff.mpr List.nodup_range, fun v hv => List.mem_range.mp (h.mem_iff.mp hv),
+      fun v hv => h.mem_iff.mpr (List.mem_range.mpr hv)⟩
+
+private theorem swapped_iff {n : ℕ} {s a b : List (List ℕ)} (h : s.length = n)
+    (x y : Fin n × Fin n) :
+    swapped (cells s) a b (coords x) (coords y) = true ↔
+      config n b = config n a ∘ Equiv.swap x y := by
+  simp only [swapped, List.all_eq_true, mem_cells h, forall_exists_index,
+    forall_apply_eq_imp_iff, decide_eq_true_eq, funext_iff, Function.comp_apply]
+  refine forall_congr' fun z => ?_
+  rw [← Equiv.swap_apply_def, ← coords_injective.map_swap]
   rfl
 
-private theorem decoded_cons {s : Bits} {α : Type} [BitstringEncoding α] {a : α} {as : List α}
-    (h : bitDecode s = some (a :: as)) :
-    ∃ p r, s = delimit p ++ r ∧ bitDecode p = some a ∧ bitDecode r = some as := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  cases bs with
-  | nil => simp at hm
-  | cons p ps =>
-    let r := (ps.map delimit).flatten
-    have hs : s = delimit p ++ r := blocks_decode_sound hb
-    rw [hs, decode_list_delimit] at h
-    obtain ⟨b, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨bs, ht, he⟩ := Option.map_eq_some_iff.mp hm
-    obtain ⟨rfl, rfl⟩ := List.cons.inj he
-    exact ⟨p, r, hs, hb, ht⟩
-
-private theorem decode_concat {α : Type} [BitstringEncoding α]
-    {p q : Bits} {a b : List α} (hp : bitDecode p = some a) (hq : bitDecode q = some b) :
-    bitDecode (p ++ q) = some (a ++ b) := by
-  induction a generalizing p with
-  | nil => simpa [decoded_empty hp] using hq
-  | cons x xs ih =>
-    obtain ⟨r, t, rfl, hr, ht⟩ := decoded_cons hp
-    simp [List.append_assoc, decode_list_delimit, hr, ih ht]
-
-/-- Removing the row frames concatenates the encodings of the rows. -/
-private theorem decode_flat {b : Bits} {rows : List (List ℕ)} (h : bitDecode b = some rows) :
-    bitDecode (unframeBits b) = some rows.flatten := by
-  induction rows generalizing b with
-  | nil =>
-    rw [decoded_empty h, unframeBits, blocks_nil]
-    rfl
-  | cons row rows ih =>
-    obtain ⟨p, r, rfl, hp, hr⟩ := decoded_cons h
-    have hid : p.flatMap (fun b => [b]) = p := by
-      induction p <;> simp_all
-    unfold unframeBits
-    rw [blocks_frame]
-    simpa only [unframeBits, List.nil_append, List.append_nil, hid, List.flatten_cons] using
-      decode_concat hp (ih hr)
-
-/-- Normalize each binary label before testing for duplicate labels. -/
-private def normalizeLabels :=
-  FrameMap.frameMap (fun (_ b : Bool) => (b, [b])) (fun last => if last then [] else [true]) true
-
-private theorem normalizeLabels_decode {s : Bits} {xs : List ℕ}
-    (h : bitDecode s = some xs) : normalizeLabels s = bitEncode xs := by
-  rw [decode_list_nat] at h
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp h
-  rw [blocks_decode_sound hp, normalizeLabels, FrameMap.frameMap_frames, encode_decoded_nat_blocks]
-  let step (_ b : Bool) := (b, [b])
-  let finish (b : Bool) := if b then [] else [true]
-  have nonempty (b : Bool) (p : Bits) (last : Bool) :
-      scan step finish last (b :: p) = normalizeNat (b :: p) := by
-    induction p generalizing b last with
-    | nil => cases b <;> rfl
-    | cons c rest ih =>
-      change b :: scan step finish b (c :: rest) = _
-      rw [ih]
-      unfold normalizeNat
-      rw [List.getLast?_cons_cons]
-      split <;> rfl
-  apply congrArg List.flatten
-  apply List.map_congr_left
-  intro p _
-  apply congrArg delimit
-  cases p with
-  | nil => rfl
-  | cons b p => exact nonempty b p true
-
-private theorem distinctLabels_iff {s : Bits} {xs : List ℕ}
-    (h : bitDecode s = some xs) :
-    FrameCount.countCheck false (normalizeLabels s) [true, true] = true ↔ xs.Nodup := by
-  rw [normalizeLabels_decode h]
-  change FrameCount.countCheck false ((xs.map bitEncode).map delimit).flatten [true, true] =
-    true ↔ xs.Nodup
-  rw [FrameCount.countCheck, undelimitBlocks_flatten_delimit]
-  have hinj : Function.Injective (bitEncode : ℕ → Bits) :=
-    (BitstringEncoding.toEncoding (α := ℕ)).encode_injective
-  rw [← List.nodup_map_iff hinj]
-  simp only [List.all_eq_true, beq_iff_eq, List.length_cons, List.length_nil,
-    decide_eq_false_iff_not, List.nodup_iff_count_le_one]
-  constructor
-  · intro hc a
-    by_cases ha : a ∈ xs.map bitEncode
-    · have := hc a ha
-      omega
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro hc a _
-    have := hc a
-    omega
-
-/-- Shape and a duplicate-free list of labels in range certify a board. -/
-private def boardOK (side board : Bits) : Bool :=
-  let flat := unframeBits board
-  frameCountEq side board &&
-    allF frameCountEq side board &&
-    allF (fun limit item => decide (decodeNat item < decodeNat limit))
-      (encodeNat (decodeNat side * decodeNat side)) flat &&
-    FrameCount.countCheck false (normalizeLabels flat) [true, true]
-
-private theorem boardOK_iff {side board : Bits} {rows : List (List ℕ)}
-    (h : bitDecode board = some rows) :
-    boardOK side board = true ↔
-      rows.length = decodeNat side ∧ (∀ row ∈ rows, row.length = decodeNat side) ∧
-        rows.flatten.Perm (List.range (decodeNat side * decodeNat side)) := by
-  have hf := decode_flat h
-  have hrows : allF frameCountEq side board = rows.all
-      (fun row => decide (row.length = decodeNat side)) :=
-    allF_decode h fun _ _ hr => frameCountEq_decode hr _
-  have hlabels : allF (fun limit item => decide (decodeNat item < decodeNat limit))
-      (encodeNat (decodeNat side * decodeNat side)) (unframeBits board) =
-      rows.flatten.all (fun a => decide (a < decodeNat side * decodeNat side)) := by
-    apply allF_decode hf
-    intro p a hp
-    have : decodeNat p = a := Option.some.inj hp
-    simp [this, decode_encodeNat]
-  simp only [boardOK, Bool.and_eq_true, frameCountEq_decode h, hrows, hlabels,
-    distinctLabels_iff hf, decide_eq_true_eq, List.all_eq_true]
-  constructor
-  · rintro ⟨⟨⟨hlen, hrow⟩, hbound⟩, hnd⟩
-    refine ⟨hlen, hrow, ?_⟩
-    have hs : List.Subperm rows.flatten (List.range (decodeNat side * decodeNat side)) :=
-      List.subperm_of_subset hnd (fun a ha => List.mem_range.mpr (hbound a ha))
-    have hflat : rows.flatten.length = rows.length * decodeNat side := by
-      clear hlen hbound hnd hs h hrows hlabels hf
-      induction rows with
-      | nil => simp
-      | cons row rs ih =>
-        simp only [List.mem_cons, forall_eq_or_imp] at hrow
-        simp [hrow.1, ih hrow.2, Nat.add_mul, Nat.add_comm]
-    exact hs.perm_of_length_le (by simp [hflat, hlen])
-  · rintro ⟨hlen, hrow, hp⟩
-    exact ⟨⟨⟨hlen, hrow⟩, fun a ha => List.mem_range.mp (hp.mem_iff.mp ha)⟩,
-      hp.nodup_iff.mpr List.nodup_range⟩
-
-private theorem polyBoardOK {side board : Bits → Bits} (hs : IsPolyTime side)
-    (hb : IsPolyTime board) : IsPolyTime (fun s => boardOK (side s) (board s)) := by
-  have hf : IsPolyTime (unframeBits ∘ board) := hb.comp (polyBlocks _ _ _)
-  have hr : IsPolyTime (fun s => frameCountEq (firstFrame s) (afterFrame s)) :=
-    polyFrameCountEq polyFirstFrame polyAfterFrame
-  have hl : IsPolyTime (fun s => decide (decodeNat (afterFrame s) < decodeNat (firstFrame s))) :=
-    polyNatLt polyAfterFrame polyFirstFrame
-  have hn : IsPolyTime normalizeLabels := FrameMap.polyFrameMap _ _ _
-  have hd := (polyPair (hf.comp hn) (polyConst [true, true])).comp
-    (FrameCount.isPolyTime_countCheck false)
-  exact combine Bool.and
-    (combine Bool.and (combine Bool.and (polyFrameCountEq hs hb) (polyAllF hr hs hb))
-      (polyAllF hl (polyEncodeMul hs hs) hf)) hd
-
-/-- The row-major index of a board cell. -/
-private abbrev cellIndex {n : ℕ} : Fin n × Fin n ≃ Fin (n * n) := finProdFinEquiv
-
-/-- Read a flattened board in row-major order. -/
-private def flatConfig (n : ℕ) (a : List ℕ) : Fin n × Fin n → ℕ :=
-  fun x => a.getD (cellIndex x).val 0
-
-private theorem flatConfig_eq_config {n : ℕ} {rows : List (List ℕ)}
-    (hlen : rows.length = n) (hrow : ∀ row ∈ rows, row.length = n) :
-    rows.flatten.length = n * n ∧ flatConfig n rows.flatten = config n rows := by
-  have hrows : rows = List.ofFn (fun i : Fin n =>
-      List.ofFn (fun j : Fin n => config n rows (i, j))) := by
-    apply List.ext_getElem
-    · simp [hlen]
-    · intro i hi hj
-      have hi' : i < n := hlen ▸ hi
-      have hl := hrow rows[i] (List.getElem_mem hi)
-      simp only [List.getElem_ofFn]
-      apply List.ext_getElem
-      · simp [hl]
-      · intro j hj₁ hj₂
-        simp only [List.getElem_ofFn, config, List.getD_eq_getElem _ _ hi,
-          List.getD_eq_getElem _ _ hj₁]
-  have he : rows.flatten = List.ofFn (fun k => config n rows (cellIndex.symm k)) := by
-    rw [List.ofFn_mul (m := n) (n := n)]
-    conv_lhs => rw [hrows]
-    apply congrArg List.flatten
-    apply congrArg List.ofFn
-    funext i
-    apply congrArg List.ofFn
-    funext j
-    apply congrArg (config n rows)
-    apply cellIndex.injective
-    rw [Equiv.apply_symm_apply]
-    apply Fin.ext
-    change j.val + n * i.val = i.val * n + j.val
-    ac_rfl
-  constructor
-  · simp [he]
-  · funext x
-    have hx : (cellIndex x).val < rows.flatten.length := by
-      rw [he, List.length_ofFn]
-      exact (cellIndex x).isLt
-    unfold flatConfig
-    rw [List.getD_eq_getElem _ _ hx]
-    simp only [he, List.getElem_ofFn]
-    exact congrArg (config n rows) (cellIndex.symm_apply_apply x)
-
-private abbrev Record := ((ℕ × ℕ) × (ℕ × ℕ)) × List ℕ
-
-/-- A step along one axis changes the coordinate by exactly one. -/
-private def consecutive (u v : ℕ) : Bool := decide (u + 1 = v) || decide (v + 1 = u)
-
-private def adjacent (x y : Bits) : Bool :=
-  let row := decodeNat ∘ firstFrame
-  let col := decodeNat ∘ afterFrame
-  (decide (row x = row y) && consecutive (col x) (col y)) ||
-    (decide (col x = col y) && consecutive (row x) (row y))
-
-private theorem polyAdjacent {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => adjacent (x s) (y s) := by
-  have succEq {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-      IsPolyTime fun s => decide (decodeNat (a s) + 1 = decodeNat (b s)) := by
-    simpa only [decode_encodeNat, show decodeNat [true] = 1 by decide] using
-      polyNatEq (polyEncodeAdd ha (polyConst [true])) hb
-  have axis {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-      IsPolyTime fun s => consecutive (decodeNat (a s)) (decodeNat (b s)) :=
-    combine Bool.or (succEq ha hb) (succEq hb ha)
-  have xr := hx.comp polyFirstFrame
-  have yr := hy.comp polyFirstFrame
-  have xc := hx.comp polyAfterFrame
-  have yc := hy.comp polyAfterFrame
-  exact combine Bool.or (combine Bool.and (polyNatEq xr yr) (axis xc yc))
-    (combine Bool.and (polyNatEq xc yc) (axis xr yr))
-
-/-- Check both coordinates against the side length. -/
-private def inBoard (n x : Bits) : Bool :=
-  decide (decodeNat (firstFrame x) < decodeNat n) &&
-    decide (decodeNat (afterFrame x) < decodeNat n)
-
-private theorem polyInBoard {n x : Bits → Bits} (hn : IsPolyTime n) (hx : IsPolyTime x) :
-    IsPolyTime fun s => inBoard (n s) (x s) :=
-  combine Bool.and (polyNatLt (hx.comp polyFirstFrame) hn) (polyNatLt (hx.comp polyAfterFrame) hn)
-
-/-- Compute the position of an encoded cell within a flattened board. -/
-private def rawIndex (n x : Bits) : Bits :=
-  encodeNat (decodeNat (afterFrame x) + decodeNat n * decodeNat (firstFrame x))
-
-private theorem polyRawIndex {n x : Bits → Bits} (hn : IsPolyTime n) (hx : IsPolyTime x) :
-    IsPolyTime fun s => rawIndex (n s) (x s) := by
-  have hm := polyEncodeMul hn (hx.comp polyFirstFrame)
-  simpa only [rawIndex, decode_encodeNat, Function.comp_apply] using
-    polyEncodeAdd (hx.comp polyAfterFrame) hm
-
-private def sameBoard (a b : Bits) : Bool :=
-  all2 (fun _ x y => decide (decodeNat x = decodeNat y)) [] a b
-
-private theorem polySameBoard {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => sameBoard (a s) (b s) :=
-  polyAll2 (polyNatEq (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame))
-    (polyConst []) ha hb
-
-private theorem all2_map_iff {c p q : Bits} {xs ys : List ℕ}
-    {test : Bits → Bits → Bits → Bool} {f : ℕ → ℕ}
-    (hp : bitDecode p = some xs) (hq : bitDecode q = some ys)
-    (ht : ∀ x y a b, bitDecode x = some a → bitDecode y = some b →
-      test c x y = decide (f a = b)) :
-    all2 test c p q = true ↔ ys = xs.map f := by
-  rw [all2_decode hp hq ht]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  have he : List.Forall₂ (fun a b => f a = b) xs ys ↔ ys = xs.map f := by
-    rw [← List.forall₂_map_left_iff (R := Eq), List.forall₂_eq_eq_eq, eq_comm]
-  rw [← he]
-  constructor
-  · rintro ⟨hlen, h⟩
-    exact List.forall₂_iff_zip.mpr ⟨hlen, fun hm => h _ hm⟩
-  · intro h
-    exact ⟨h.length_eq, fun p hp => by
-      obtain ⟨x, y⟩ := p
-      exact List.forall₂_zip h hp⟩
-
-private theorem sameBoard_iff {p q : Bits} {a b : List ℕ}
-    (ha : bitDecode p = some a) (hb : bitDecode q = some b) :
-    sameBoard p q = true ↔ a = b := by
-  have h := all2_map_iff (c := []) (test := fun _ x y => decide (decodeNat x = decodeNat y))
-    (f := id) ha hb (by
-      intro x y u v hu hv
-      have hx : decodeNat x = u := Option.some.inj hu
-      have hy : decodeNat y = v := Option.some.inj hv
-      simp [hx, hy])
-  simpa only [sameBoard, List.map_id, eq_comm] using h
-
-/-- A board update swaps the zero label and the label read at the neighboring cell. -/
-private def replaceLabel (v a b : Bits) : Bool :=
-  if decide (decodeNat a = 0) then decide (decodeNat b = decodeNat v)
-  else if decide (decodeNat a = decodeNat v) then decide (decodeNat b = 0)
-  else decide (decodeNat a = decodeNat b)
-
-private theorem polyReplaceLabel :
-    IsPolyTime fun s => replaceLabel (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-  let hf := polyFirstFrame
-  let ha := polyAfterFrame.comp polyFirstFrame
-  let hb := polyAfterFrame.comp polyAfterFrame
-  exact polyIteB (polyNatEq ha (polyConst [])) (polyNatEq hb hf)
-    (polyIteB (polyNatEq ha hf) (polyNatEq hb (polyConst [])) (polyNatEq ha hb))
-
-private theorem replaceLabel_eq {v a b : Bits} {x y : ℕ}
-    (hx : bitDecode a = some x) (hy : bitDecode b = some y) :
-    replaceLabel v a b = decide (Equiv.swap 0 (decodeNat v) x = y) := by
-  have ha : decodeNat a = x := Option.some.inj hx
-  have hb : decodeNat b = y := Option.some.inj hy
-  simp only [replaceLabel, ha, hb, Equiv.swap_apply_def]
-  change (if decide (x = 0) then decide (y = decodeNat v) else
-    if decide (x = decodeNat v) then decide (y = 0) else decide (x = y)) = _
-  split_ifs <;> simp_all [eq_comm]
-
-/-- Check the coordinates, the old hole and the pointwise update for one record. -/
-private def stepOK (side old record : Bits) : Bool :=
-  let coords := firstFrame record
-  let x := firstFrame coords
-  let y := afterFrame coords
-  let v := frameAt (rawIndex side y) old
-  inBoard side x && inBoard side y && adjacent x y &&
-    decide (decodeNat (frameAt (rawIndex side x) old) = 0) &&
-    all2 replaceLabel v old (afterFrame record)
-
-private theorem polyStepOK {n a r : Bits → Bits} (hn : IsPolyTime n) (ha : IsPolyTime a)
-    (hr : IsPolyTime r) : IsPolyTime fun s => stepOK (n s) (a s) (r s) := by
-  have hcoords := hr.comp polyFirstFrame
-  have hx := hcoords.comp polyFirstFrame
-  have hy := hcoords.comp polyAfterFrame
-  have hv := polyFrameAt (polyRawIndex hn hy) ha
-  exact combine Bool.and
-    (combine Bool.and
-      (combine Bool.and (combine Bool.and (polyInBoard hn hx) (polyInBoard hn hy))
-        (polyAdjacent hx hy))
-      (polyNatEq (polyFrameAt (polyRawIndex hn hx) ha) (polyConst [])))
-    (polyAll2 polyReplaceLabel hv ha (hr.comp polyAfterFrame))
-
-/-- Pair every move record with its predecessor, and finish with the target check. -/
-private def traceOK (n target previous records : Bits) : Bool :=
-  all2 (fun c a b =>
-    if b.isEmpty then sameBoard (afterFrame a) (afterFrame c)
-    else stepOK (firstFrame c) (afterFrame a) b)
-    (delimit n ++ target) (delimit previous ++ records) (records ++ [false])
-
-private theorem polyTraceOK {n t p w : Bits → Bits} (hn : IsPolyTime n) (ht : IsPolyTime t)
-    (hp : IsPolyTime p) (hw : IsPolyTime w) :
-    IsPolyTime fun s => traceOK (n s) (t s) (p s) (w s) := by
-  have hc := polyFirstFrame
-  have ha := polyAfterFrame.comp polyFirstFrame
-  have hb := polyAfterFrame.comp polyAfterFrame
-  have h := polyIteB (hb.comp polyIsEmpty)
-    (polySameBoard (ha.comp polyAfterFrame) (hc.comp polyAfterFrame))
-    (polyStepOK (hc.comp polyFirstFrame) (ha.comp polyAfterFrame) hb)
-  exact polyAll2 h (polyPack hn ht) (polyPack hp hw) (polyAppend hw (polyConst [false]))
-
-/-- Check the board fields of the instance and replay the witness within the move budget. -/
-private def checkFields (instanceBits records : Bits) : Bool :=
-  let side := firstFrame instanceBits
-  let boards := afterFrame instanceBits
-  let start := firstFrame boards
-  let rest := afterFrame boards
-  let target := firstFrame rest
-  (decide (0 < decodeNat side) && boardOK side start && boardOK side target &&
-    !frameLt (afterFrame rest) records) &&
-    traceOK side (unframeBits target) (delimit [] ++ unframeBits start) records
-
-private def verify (q : Bits × Bits) : Bool :=
-  ((bitDecode (α := NPuzzleShortestSolutionInstance) q.1).isSome &&
-    (bitDecode (α := List Record) q.2).isSome) && checkFields q.1 q.2
-
-private theorem polyCheckFields {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun z => checkFields (x z) (w z) := by
-  have side := hx.comp polyFirstFrame
-  have boards := hx.comp polyAfterFrame
-  have start := boards.comp polyFirstFrame
-  have rest := boards.comp polyAfterFrame
-  have target := rest.comp polyFirstFrame
-  have flat : IsPolyTime unframeBits := polyBlocks _ _ _
-  have valid := combine Bool.and
-    (combine Bool.and (polyNatLt (polyConst []) side) (polyBoardOK side start))
-    (polyBoardOK side target)
-  have budget := polyNotB (polyFrameLt (rest.comp polyAfterFrame) hw)
-  exact combine Bool.and (combine Bool.and valid budget)
-    (polyTraceOK side (target.comp flat) (polyPack (polyConst []) (start.comp flat)) hw)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have flat : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp flat
-  have w := polyAfterFrame.comp flat
-  have labels := polyDecodable_list polyDecodable_nat
-  have rows := polyDecodable_list labels
-  have cell := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have records : PolyDecodable (List Record) :=
-    polyDecodable_list (polyDecodable_prod (polyDecodable_prod cell cell) labels)
-  have input : PolyDecodable NPuzzleShortestSolutionInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod rows
-      (polyDecodable_prod rows polyDecodable_nat))
-  apply polyFromRaw (combine Bool.and (combine Bool.and (input _ x) (records _ w))
-    (polyCheckFields x w))
-  rintro ⟨a, b⟩
-  simp [verify, show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl,
-    firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-
-private def coordinates {n : ℕ} (x : Fin n × Fin n) : ℕ × ℕ := (x.1.val, x.2.val)
-
-private theorem stepOK_iff {n : ℕ} {s p q : Bits} {a : List ℕ} {r : Record}
-    (hn : decodeNat s = n) (ha : bitDecode p = some a) (hr : bitDecode q = some r)
-    (hlen : a.length = n * n) :
-    stepOK s p q = true ↔ ∃ x y : Fin n × Fin n,
-      coordinates x = r.1.1 ∧ coordinates y = r.1.2 ∧
-        (SimpleGraph.pathGraph n □ SimpleGraph.pathGraph n).Adj x y ∧
-        flatConfig n a x = 0 ∧ r.2 = a.map (Equiv.swap 0 (flatConfig n a y)) := by
-  obtain ⟨hcoords, hnew⟩ := decode_pair_fields hr
-  obtain ⟨hx, hy⟩ := decode_pair_fields hcoords
-  obtain ⟨hxr, hxc⟩ := decode_pair_fields hx
-  obtain ⟨hyr, hyc⟩ := decode_pair_fields hy
-  have xr : decodeNat (firstFrame (firstFrame (firstFrame q))) = r.1.1.1 :=
-    Option.some.inj hxr
-  have xc : decodeNat (afterFrame (firstFrame (firstFrame q))) = r.1.1.2 :=
-    Option.some.inj hxc
-  have yr : decodeNat (firstFrame (afterFrame (firstFrame q))) = r.1.2.1 :=
-    Option.some.inj hyr
-  have yc : decodeNat (afterFrame (afterFrame (firstFrame q))) = r.1.2.2 :=
-    Option.some.inj hyc
-  have readCell (u : Bits) (z : Fin n × Fin n)
-      (hrow : decodeNat (firstFrame u) = z.1.val)
-      (hcol : decodeNat (afterFrame u) = z.2.val) :
-      decodeNat (frameAt (rawIndex s u) p) = flatConfig n a z := by
-    have hi : decodeNat (rawIndex s u) = (cellIndex z).val := by
-      simp [rawIndex, decode_encodeNat, hn, hrow, hcol, cellIndex, finProdFinEquiv]
-    have hl : decodeNat (rawIndex s u) < a.length := by
-      rw [hi, hlen]
-      exact (cellIndex z).isLt
-    have hd : decodeNat (frameAt (rawIndex s u) p) = a[decodeNat (rawIndex s u)] :=
-      Option.some.inj (frameAt_decode ha hl)
-    rw [flatConfig, ← hi, List.getD_eq_getElem _ _ hl]
-    exact hd
-  have update (v : Bits) :
-      all2 replaceLabel v p (afterFrame q) = true ↔
-        r.2 = a.map (Equiv.swap 0 (decodeNat v)) := by
-    exact all2_map_iff ha hnew (fun _ _ _ _ => replaceLabel_eq)
-  have adjacency (x y : Fin n × Fin n) :
-      (SimpleGraph.pathGraph n □ SimpleGraph.pathGraph n).Adj x y ↔
-        (x.1.val = y.1.val ∧ (x.2.val + 1 = y.2.val ∨ y.2.val + 1 = x.2.val)) ∨
-        (x.2.val = y.2.val ∧ (x.1.val + 1 = y.1.val ∨ y.1.val + 1 = x.1.val)) := by
-    simp only [SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, Fin.ext_iff]
+private theorem slide_iff {n : ℕ} {s a b : List (List ℕ)} (h : s.length = n) :
+    slide (cells s) a b = true ↔ Move n (config n a) (config n b) := by
+  simp only [slide, List.any_eq_true, mem_cells h, Bool.and_eq_true, decide_eq_true_eq]
+  have adj (x y : Fin n × Fin n) : adjacent (coords x) (coords y) = true ↔
+      (SimpleGraph.pathGraph n □ SimpleGraph.pathGraph n).Adj x y := by
+    simp only [adjacent, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, Fin.ext_iff]
+    dsimp only [coords]
     tauto
-  simp only [stepOK, Bool.and_eq_true, inBoard, adjacent, decide_eq_true_eq,
-    Bool.or_eq_true, Function.comp_apply, consecutive, hn, xr, xc, yr, yc, update]
   constructor
-  · rintro ⟨⟨⟨⟨⟨hxr, hxc⟩, ⟨hyr, hyc⟩⟩, hadj⟩, hzero⟩, hup⟩
-    let x : Fin n × Fin n := (⟨r.1.1.1, hxr⟩, ⟨r.1.1.2, hxc⟩)
-    let y : Fin n × Fin n := (⟨r.1.2.1, hyr⟩, ⟨r.1.2.2, hyc⟩)
-    rw [readCell _ x xr xc] at hzero
-    rw [readCell _ y yr yc] at hup
-    exact ⟨x, y, Prod.eta _, Prod.eta _, (adjacency x y).mpr hadj, hzero, hup⟩
-  · rintro ⟨x, y, hx, hy, hadj, hzero, hup⟩
-    have hxr := congrArg Prod.fst hx
-    have hxc := congrArg Prod.snd hx
-    have hyr := congrArg Prod.fst hy
-    have hyc := congrArg Prod.snd hy
-    change x.1.val = r.1.1.1 at hxr
-    change x.2.val = r.1.1.2 at hxc
-    change y.1.val = r.1.2.1 at hyr
-    change y.2.val = r.1.2.2 at hyc
-    have hreadx := readCell _ x (xr.trans hxr.symm) (xc.trans hxc.symm)
-    have hready := readCell _ y (yr.trans hyr.symm) (yc.trans hyc.symm)
-    rw [← hreadx] at hzero
-    rw [← hready] at hup
-    refine ⟨⟨⟨⟨⟨hxr ▸ x.1.isLt, hxc ▸ x.2.isLt⟩, ⟨hyr ▸ y.1.isLt, hyc ▸ y.2.isLt⟩⟩,
-      ?_⟩, hzero⟩, hup⟩
-    simpa only [hxr, hxc, hyr, hyc, coordinates] using (adjacency x y).mp hadj
+  · rintro ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, ⟨hadj, hz⟩, hs⟩
+    exact ⟨x, y, (adj x y).mp hadj, hz, (swapped_iff h x y).mp hs⟩
+  · rintro ⟨x, y, hadj, hz, hs⟩
+    exact ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, ⟨(adj x y).mpr hadj, hz⟩, (swapped_iff h x y).mpr hs⟩
 
-/-- The relation checked by a decoded move record. -/
-private def RecordStep (n : ℕ) (a : List ℕ) (r : Record) : Prop :=
-  ∃ x y : Fin n × Fin n, coordinates x = r.1.1 ∧ coordinates y = r.1.2 ∧
-    (SimpleGraph.pathGraph n □ SimpleGraph.pathGraph n).Adj x y ∧
-    flatConfig n a x = 0 ∧ r.2 = a.map (Equiv.swap 0 (flatConfig n a y))
+private theorem check_iff {i : NPuzzleShortestSolutionInstance} {w : List (List (List ℕ))} :
+    check (i, w) = true ↔ WellFormed i ∧ w.length - 1 ≤ i.2.2.2 ∧
+      config i.1 (w.getD 0 []) = config i.1 i.2.1 ∧
+      config i.1 (w.getD (w.length - 1) []) = config i.1 i.2.2.1 ∧
+      ∀ j < w.length - 1, Move i.1 (config i.1 (w.getD j [])) (config i.1 (w.getD (j + 1) [])) := by
+  have h (hw : WellFormed i) (a b : List (List ℕ)) :
+      swapped (cells i.2.1) a b (0, 0) (0, 0) = true ↔ config i.1 b = config i.1 a := by
+    let x : Fin i.1 × Fin i.1 := (⟨0, hw.1⟩, ⟨0, hw.1⟩)
+    have h := swapped_iff (a := a) (b := b) hw.2.1 x x
+    rw [Equiv.swap_self] at h
+    exact h
+  have hwf : ((0 < i.1 ∧ boardOK i.1 i.2.1 = true) ∧ boardOK i.1 i.2.2.1 = true) ↔
+      WellFormed i := by
+    simp only [boardOK_iff, WellFormed, and_assoc, Nat.succ_le_iff]
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, hwf, List.length_drop, and_assoc]
+  refine and_congr_right fun hw => ?_
+  simp only [h hw, List.all_eq_true, List.mem_range, slide_iff hw.2.1]
 
-/-- Check the decoded trace against its current board, finishing at the target. -/
-private def Trace (n : ℕ) (target : List ℕ) (a : List ℕ) : List Record → Prop
-  | [] => a = target
-  | r :: rs => RecordStep n a r ∧ Trace n target r.2 rs
+private theorem check_sound {i : NPuzzleShortestSolutionInstance} {w : List (List (List ℕ))}
+    (h : check (i, w) = true) : WellFormed i ∧ NPuzzleShortestSolutionFeasible i := by
+  obtain ⟨hw, hk, h₀, h₁, hm⟩ := check_iff.mp h
+  exact ⟨hw, w.length - 1, hk, fun j => config i.1 (w.getD j []), h₀, h₁, hm⟩
 
-private theorem traceOK_cons {n t p q w : Bits} {rs : List Record}
-    (hq : q ≠ []) (hw : bitDecode w = some rs) :
-    traceOK n t p (delimit q ++ w) =
-      (stepOK n (afterFrame p) q && traceOK n t q w) := by
-  obtain ⟨bs, hb, _⟩ := Option.bind_eq_some_iff.mp hw
-  have hend : undelimitBlocks (w ++ [false]) = some (bs ++ [[]]) := by
-    rw [blocks_decode_sound hb]
-    have he : (bs.map delimit).flatten ++ [false] = ((bs ++ [[]]).map delimit).flatten := by
-      simp [delimit]
-    rw [he, undelimitBlocks_flatten_delimit]
-  simp [traceOK, all2, List.append_assoc, blocks_delimit, hb, hend, hq]
+/-- The rows of a configuration. -/
+private def rowsOf {n : ℕ} (a : Fin n × Fin n → ℕ) : List (List ℕ) :=
+  List.ofFn fun r => List.ofFn fun c => a (r, c)
 
-private theorem traceOK_iff {n : ℕ} {s t p w : Bits} {a b : List ℕ} {rs : List Record}
-    (hn : decodeNat s = n) (ha : bitDecode (afterFrame p) = some a)
-    (hb : bitDecode t = some b) (hw : bitDecode w = some rs) (hlen : a.length = n * n) :
-    traceOK s t p w = true ↔ Trace n b a rs := by
-  induction rs generalizing p w a with
-  | nil =>
-    obtain rfl := decoded_empty hw
-    have hp : undelimitBlocks (delimit p) = some [p] := by
-      simpa using (undelimitBlocks_flatten_delimit [p])
-    have he : undelimitBlocks [false] = some [[]] := rfl
-    simpa [traceOK, all2, hp, he, Trace] using sameBoard_iff ha hb
-  | cons r rs ih =>
-    obtain ⟨q, w', rfl, hq, hw'⟩ := decoded_cons hw
-    obtain ⟨c, d, hne, _, hd⟩ := decoded_pair_parts hq
-    have hqne : q ≠ [] := by
-      rw [hne]
-      cases c <;> simp [delimit]
-    have hnxt : bitDecode (afterFrame q) = some r.2 := (decode_pair_fields hq).2
-    rw [traceOK_cons hqne hw', Bool.and_eq_true]
-    change (_ ∧ _) ↔ RecordStep n a r ∧ Trace n b r.2 rs
-    have hstep : stepOK s (afterFrame p) q = true ↔ RecordStep n a r :=
-      stepOK_iff hn ha hq hlen
-    rw [hstep]
-    refine and_congr_right fun h => ?_
-    obtain ⟨x, y, _, _, _, _, he⟩ := h
-    exact ih hnxt hw' (by simp [he, hlen])
+private theorem config_rowsOf {n : ℕ} (a : Fin n × Fin n → ℕ) : config n (rowsOf a) = a := by
+  funext x
+  simp [config, rowsOf, List.getD]
+
+/-- In a board with `n` rows of length `n`, every label of the configuration is an entry of some
+row. -/
+private theorem config_mem {n : ℕ} {a : List (List ℕ)} (hl : a.length = n)
+    (hr : ∀ row ∈ a, row.length = n) (x : Fin n × Fin n) :
+    ∃ row ∈ a, config n a x ∈ row := by
+  have h₁ : x.1.val < a.length := hl ▸ x.1.isLt
+  have h₂ : x.2.val < a[x.1.val].length := by
+    rw [hr _ (List.getElem_mem h₁)]
+    exact x.2.isLt
+  refine ⟨a[x.1.val], List.getElem_mem h₁, ?_⟩
+  rw [config, List.getD_eq_getElem _ _ h₁, List.getD_eq_getElem _ _ h₂]
+  exact List.getElem_mem h₂
+
+private theorem start_length_le (i : NPuzzleShortestSolutionInstance) :
+    (bitEncode i.2.1).length ≤ (bitEncode i).length :=
+  (PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i)
+
+private theorem side_le {i : NPuzzleShortestSolutionInstance} (hw : WellFormed i) :
+    i.1 ≤ (bitEncode i).length :=
+  hw.2.1.symm.le.trans ((PolyRaw.length_le_encode_list i.2.1).trans (start_length_le i))
+
+/-- For a well-formed instance, let `m` moves lead from its start to its target, with `m` at most
+its move bound. Then some list of boards passes `check` and has an encoding of length at most the
+stated polynomial in `m` and the length of the encoded instance. -/
+private theorem check_complete {i : NPuzzleShortestSolutionInstance} (hw : WellFormed i) {m : ℕ}
+    (hm : m ≤ i.2.2.2) {f : ℕ → Fin i.1 × Fin i.1 → ℕ} (h₀ : f 0 = config i.1 i.2.1)
+    (h₁ : f m = config i.1 i.2.2.1) (hf : ∀ j < m, Move i.1 (f j) (f (j + 1))) :
+    ∃ w, check (i, w) = true ∧ (bitEncode w).length ≤ (m + 1) *
+      (2 * ((bitEncode i).length *
+        (2 * ((bitEncode i).length * (2 * (bitEncode i).length + 1)) + 1)) + 1) := by
+  let w := (List.range (m + 1)).map fun j => rowsOf (f j)
+  have hlen : w.length - 1 = m := by simp [w]
+  have hget (j : ℕ) (hj : j ≤ m) : config i.1 (w.getD j []) = f j := by
+    have : w.getD j [] = rowsOf (f j) := by
+      simp [w, List.getD, List.getElem?_range (Nat.lt_succ_of_le hj)]
+    rw [this, config_rowsOf]
+  have hval (j : ℕ) (hj : j ≤ m) (x) : ∃ y, f j x = config i.1 i.2.1 y := by
+    induction j generalizing x with
+    | zero => exact ⟨x, congrFun h₀ x⟩
+    | succ j ih =>
+      obtain ⟨u, v, -, -, h⟩ := hf j hj
+      rw [h]
+      exact ih (Nat.le_of_succ_le hj) _
+  have hs := start_length_le i
+  have hn := side_le hw
+  refine ⟨w, check_iff.mpr ⟨hw, ?_⟩, ?_⟩
+  · rw [hlen]
+    exact ⟨hm, (hget 0 m.zero_le).trans h₀, (hget m le_rfl).trans h₁, fun j hj => by
+      rw [hget j hj.le, hget (j + 1) hj]
+      exact hf j hj⟩
+  · refine (PolyRaw.length_encode_list_le w _ fun b hb => ?_).trans
+      (Nat.mul_le_mul_right _ (by simp [w]))
+    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hb
+    refine (PolyRaw.length_encode_list_le _ _ fun row hrow => ?_).trans
+      (Nat.mul_le_mul_right _ (by simpa [rowsOf] using hn))
+    obtain ⟨r, rfl⟩ := List.mem_ofFn.mp hrow
+    refine (PolyRaw.length_encode_list_le _ _ fun v hv => ?_).trans
+      (Nat.mul_le_mul_right _ (by simpa using hn))
+    obtain ⟨c, rfl⟩ := List.mem_ofFn.mp hv
+    obtain ⟨y, hy⟩ := hval j (Nat.lt_succ_iff.mp (List.mem_range.mp hj)) (r, c)
+    obtain ⟨row, hr, hmem⟩ := config_mem hw.2.1 hw.2.2.1 y
+    rw [hy]
+    exact (PolyRaw.length_encode_mem_le hmem).trans ((PolyRaw.length_encode_mem_le hr).trans hs)
+
+/-- In a well-formed instance, distinct cells of the start have distinct labels, and some cell of
+the start has label `0`. -/
+private theorem start_labels {i : NPuzzleShortestSolutionInstance} (hw : WellFormed i) :
+    Function.Injective (config i.1 i.2.1) ∧ ∃ x, config i.1 i.2.1 x = 0 := by
+  obtain ⟨hn, hl, hr, hp, -⟩ := hw
+  have hs (v : ℕ) (hv : v < i.1 * i.1) : ∃ x, config i.1 i.2.1 x = v := by
+    obtain ⟨row, hrow, hv⟩ := List.mem_flatten.mp (hp.mem_iff.mpr (List.mem_range.mpr hv))
+    obtain ⟨r, hr', rfl⟩ := List.getElem_of_mem hrow
+    obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hv
+    refine ⟨(⟨r, hl ▸ hr'⟩, ⟨c, hr _ hrow ▸ hc⟩), ?_⟩
+    rw [config, List.getD_eq_getElem _ _ hr', List.getD_eq_getElem _ _ hc]
+  refine ⟨?_, hs 0 (Nat.mul_pos hn hn)⟩
+  have hinj := Finset.injOn_of_surjOn_of_card_le (s := Finset.univ)
+    (t := Finset.range (i.1 * i.1)) (config i.1 i.2.1) (fun x _ => ?_) (fun v hv => ?_) (by simp)
+  · simpa using hinj
+  · obtain ⟨row, hrow, hx⟩ := config_mem hl hr x
+    simpa using hp.mem_iff.mp (List.mem_flatten.mpr ⟨row, hrow, hx⟩)
+  · obtain ⟨x, hx⟩ := hs v (by simpa using hv)
+    exact ⟨x, by simp, hx⟩
 
 /-- An exact move count, with induction exposing the first move. -/
 private inductive Steps (n : ℕ) : ℕ → (Fin n × Fin n → ℕ) → (Fin n × Fin n → ℕ) → Prop
@@ -652,211 +336,6 @@ private theorem steps_iff {n m : ℕ} {a b : Fin n × Fin n → ℕ} :
       have hfirst : Move n a (f 1) := h₀ ▸ hmove 0 (Nat.zero_lt_succ _)
       exact .cons hfirst (ih ⟨fun j => f (j + 1), rfl, hm,
         fun j hj => hmove (j + 1) (Nat.succ_lt_succ hj)⟩)
-
-/-- Encode a configuration in row-major order without row delimiters. -/
-private def boardList {n : ℕ} (a : Fin n × Fin n → ℕ) : List ℕ := List.ofFn (a ∘ cellIndex.symm)
-
-private theorem flatConfig_boardList {n : ℕ} (a : Fin n × Fin n → ℕ) :
-    flatConfig n (boardList a) = a := by
-  funext x
-  have hx : (cellIndex x).val < (boardList a).length := by
-    simpa [boardList] using (cellIndex x).isLt
-  unfold flatConfig
-  rw [List.getD_eq_getElem _ _ hx]
-  simp only [boardList, List.getElem_ofFn, Function.comp_apply]
-  exact congrArg a (cellIndex.symm_apply_apply x)
-
-private theorem boardList_flatConfig {n : ℕ} {a : List ℕ} (h : a.length = n * n) :
-    boardList (flatConfig n a) = a := by
-  apply List.ext_getElem
-  · simp [boardList, h]
-  · intro j _ hj
-    simp only [boardList, List.getElem_ofFn]
-    simp only [Function.comp_apply, flatConfig, Equiv.apply_symm_apply]
-    exact List.getD_eq_getElem _ _ hj
-
-private theorem flatConfig_map {n : ℕ} {a : List ℕ} (ha : a.length = n * n)
-    (g : ℕ → ℕ) : flatConfig n (a.map g) = g ∘ flatConfig n a := by
-  funext x
-  have hx : (cellIndex x).val < a.length := by rw [ha]; exact (cellIndex x).isLt
-  have hm : (cellIndex x).val < (a.map g).length := by simpa only [List.length_map] using hx
-  change (a.map g).getD (cellIndex x).val 0 = g (a.getD (cellIndex x).val 0)
-  rw [List.getD_eq_getElem _ _ hm, List.getD_eq_getElem _ _ hx, List.getElem_map]
-
-private theorem swap_labels {n : ℕ} {a : Fin n × Fin n → ℕ} (ha : Function.Injective a)
-    {x y : Fin n × Fin n} (hz : a x = 0) :
-    Equiv.swap 0 (a y) ∘ a = a ∘ Equiv.swap x y := by
-  rw [← hz]
-  exact ha.swap_comp x y
-
-private theorem trace_sound {n : ℕ} {a b : List ℕ} {rs : List Record}
-    (hlen : a.length = n * n) (ha : a.Nodup) (h : Trace n b a rs) :
-    Steps n rs.length (flatConfig n a) (flatConfig n b) := by
-  induction rs generalizing a with
-  | nil =>
-    obtain rfl : a = b := h
-    exact .nil _
-  | cons r rs ih =>
-    obtain ⟨⟨x, y, _, _, hadj, hz, hr⟩, ht⟩ := h
-    have hi : Function.Injective (flatConfig n a) := by
-      rw [← boardList_flatConfig hlen, boardList, List.nodup_ofFn] at ha
-      exact ha.of_comp_right cellIndex.symm.surjective
-    refine .cons ⟨x, y, hadj, hz, ?_⟩ (ih (by simp [hr, hlen]) ?_ ht)
-    · rw [hr, flatConfig_map hlen, swap_labels hi hz]
-    · rw [hr]
-      exact ha.map (Equiv.swap _ _).injective
-
-private theorem trace_complete {n m : ℕ} {a b : Fin n × Fin n → ℕ} (h : Steps n m a b)
-    (ha : Function.Injective a) (hb : ∀ x, a x < n * n) :
-    ∃ rs : List Record, rs.length = m ∧ Trace n (boardList b) (boardList a) rs ∧
-      ∀ r ∈ rs, (∀ v ∈ r.2, v < n * n) ∧ r.2.length = n * n ∧
-        r.1.1.1 < n ∧ r.1.1.2 < n ∧ r.1.2.1 < n ∧ r.1.2.2 < n := by
-  induction h with
-  | nil a => exact ⟨[], rfl, rfl, by simp⟩
-  | @cons m a b c hab hbc ih =>
-    obtain ⟨x, y, hadj, hz, he⟩ := hab
-    have hi : Function.Injective b := he ▸ ha.comp (Equiv.swap x y).injective
-    have hbound : ∀ z, b z < n * n := fun z => he ▸ hb (Equiv.swap x y z)
-    obtain ⟨rs, hlen, htrace, hsize⟩ := ih hi hbound
-    let r : Record := ((coordinates x, coordinates y), boardList b)
-    refine ⟨r :: rs, by simp [hlen], ⟨⟨x, y, rfl, rfl, hadj, ?_, ?_⟩, htrace⟩, ?_⟩
-    · rw [flatConfig_boardList]
-      exact hz
-    · rw [flatConfig_boardList]
-      have hmap : flatConfig n ((boardList a).map (Equiv.swap 0 (a y))) = b := by
-        rw [flatConfig_map (by simp [boardList]), flatConfig_boardList, swap_labels ha hz, he]
-      change boardList b = _
-      rw [← hmap, boardList_flatConfig (by simp [boardList])]
-    · intro q hq
-      rcases List.mem_cons.mp hq with rfl | hq
-      · refine ⟨?_, by simp [r, boardList], x.1.isLt, x.2.isLt, y.1.isLt, y.2.isLt⟩
-        intro v hv
-        obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hv
-        exact hbound (cellIndex.symm j)
-      · exact hsize q hq
-
-private theorem verify_iff {x w : Bits} {i : NPuzzleShortestSolutionInstance} {rs : List Record}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
-    verify (x, w) = true ↔ WellFormed i ∧ rs.length ≤ i.2.2.2 ∧
-      Trace i.1 i.2.2.1.flatten i.2.1.flatten rs := by
-  obtain ⟨n, start, target, k⟩ := i
-  obtain ⟨hn, hst⟩ := decode_pair_fields hx
-  obtain ⟨hs, htk⟩ := decode_pair_fields hst
-  obtain ⟨ht, hk⟩ := decode_pair_fields htk
-  have he : decodeNat (firstFrame x) = n := Option.some.inj hn
-  have hek : decodeNat (afterFrame (afterFrame (afterFrame x))) = k := Option.some.inj hk
-  have hT := decode_flat ht
-  have hS : bitDecode (afterFrame (delimit [] ++ unframeBits (firstFrame (afterFrame x)))) =
-      some start.flatten := by
-    simpa only [afterFrame_delimit] using decode_flat hs
-  simp only [verify, checkFields, hx, hw, Option.isSome_some, Bool.true_and, he, Bool.and_eq_true,
-    decide_eq_true_eq, boardOK_iff hs, boardOK_iff ht, frameLt_decode hw, hek,
-    Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
-  constructor
-  · rintro ⟨⟨⟨⟨hpos, hstart⟩, htarget⟩, hm⟩, htrace⟩
-    have hlen := (flatConfig_eq_config hstart.1 hstart.2.1).1
-    exact ⟨⟨hpos, hstart.1, hstart.2.1, hstart.2.2,
-      htarget.1, htarget.2.1, htarget.2.2⟩, hm, (traceOK_iff he hS hT hw hlen).mp htrace⟩
-  · rintro ⟨⟨hpos, hsl, hsr, hsp, htl, htr, htp⟩, hm, htrace⟩
-    have hlen := (flatConfig_eq_config hsl hsr).1
-    exact ⟨⟨⟨⟨hpos, hsl, hsr, hsp⟩, htl, htr, htp⟩, hm⟩,
-      (traceOK_iff he hS hT hw hlen).mpr htrace⟩
-
-private theorem start_properties {n : ℕ} {a : List ℕ}
-    (hlen : a.length = n * n) (hp : a.Perm (List.range (n * n))) :
-    Function.Injective (flatConfig n a) ∧ ∀ x, flatConfig n a x < n * n := by
-  have hnd := hp.nodup_iff.mpr List.nodup_range
-  constructor
-  · rw [← boardList_flatConfig hlen, boardList, List.nodup_ofFn] at hnd
-    exact hnd.of_comp_right cellIndex.symm.surjective
-  · intro x
-    have hx : (cellIndex x).val < a.length := by rw [hlen]; exact (cellIndex x).isLt
-    rw [flatConfig, List.getD_eq_getElem _ _ hx]
-    exact List.mem_range.mp (hp.mem_iff.mp (List.getElem_mem hx))
-
-private theorem verifier_sound {x w : Bits} (h : verify (x, w) = true) :
-    nPuzzleShortestSolutionDec x = true := by
-  have hd : (bitDecode (α := NPuzzleShortestSolutionInstance) x).isSome ∧
-      (bitDecode (α := List Record) w).isSome := by
-    simp only [verify, Bool.and_eq_true] at h
-    exact h.1
-  obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hd.1
-  obtain ⟨rs, hrs⟩ := Option.isSome_iff_exists.mp hd.2
-  obtain ⟨hWF, hk, ht⟩ := (verify_iff hi hrs).mp h
-  obtain ⟨hlen, hstart⟩ := flatConfig_eq_config hWF.2.1 hWF.2.2.1
-  have htarget := (flatConfig_eq_config hWF.2.2.2.2.1 hWF.2.2.2.2.2.1).2
-  have hstep := trace_sound hlen (hWF.2.2.2.1.nodup_iff.mpr List.nodup_range) ht
-  rw [hstart, htarget] at hstep
-  simpa only [nPuzzleShortestSolutionDec, hi, decide_eq_true_eq] using
-    And.intro hWF (show NPuzzleShortestSolutionFeasible i from
-      ⟨rs.length, hk, steps_iff.mp hstep⟩)
-
-private theorem record_bound {n : ℕ} {r : Record}
-    (hl : r.2.length = n * n) (hvals : ∀ v ∈ r.2, v < n * n)
-    (hcoords : r.1.1.1 < n ∧ r.1.1.2 < n ∧ r.1.2.1 < n ∧ r.1.2.2 < n) :
-    (delimit (bitEncode r)).length ≤ 61 * (n * n + n + 1) ^ 2 := by
-  let u := n * n + n + 1
-  have hsize (v : ℕ) (hv : v ≤ u) : v.size ≤ u :=
-    Nat.size_le.mpr (hv.trans_lt Nat.lt_two_pow_self)
-  have hp (x : ℕ × ℕ) (h₁ : x.1 < n) (h₂ : x.2 < n) :
-      (bitEncode x).length ≤ 4 * u := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have hu : n ≤ u := by dsimp [u]; omega
-    have := hsize x.1 (h₁.le.trans hu)
-    have := hsize x.2 (h₂.le.trans hu)
-    have : 1 ≤ u := by dsimp [u]; omega
-    omega
-  have ha := hp r.1.1 hcoords.1 hcoords.2.1
-  have hb := hp r.1.2 hcoords.2.2.1 hcoords.2.2.2
-  have hboard : (bitEncode r.2).length ≤ n * n * (2 * u + 1) := by
-    rw [← hl]
-    refine list_nat_encode_length_le _ _ (fun v hv => hsize v ((hvals v hv).le.trans ?_))
-    dsimp [u]
-    omega
-  change (delimit (delimit (delimit (bitEncode r.1.1) ++ bitEncode r.1.2) ++
-    bitEncode r.2)).length ≤ 61 * u ^ 2
-  simp only [length_delimit, List.length_append]
-  have hnu : n * n ≤ u := by dsimp [u]; omega
-  have hmul := Nat.mul_le_mul_right (2 * u + 1) hnu
-  have h₁ : 1 ≤ u := by dsimp [u]; omega
-  have h₂ := Nat.mul_le_mul_left u h₁
-  nlinarith
-
-private theorem certificate_bound {n : ℕ} {rs : List Record}
-    (h : ∀ r ∈ rs, (∀ v ∈ r.2, v < n * n) ∧ r.2.length = n * n ∧
-        r.1.1.1 < n ∧ r.1.1.2 < n ∧ r.1.2.1 < n ∧ r.1.2.2 < n) :
-    (bitEncode rs).length ≤ rs.length * (61 * (n * n + n + 1) ^ 2) := by
-  induction rs with
-  | nil => simp; rfl
-  | cons r rs ih =>
-    obtain ⟨hv, hl, hcoord⟩ := h r (by simp)
-    have hr := record_bound hl hv hcoord
-    have hs := ih (fun q hq => h q (List.mem_cons_of_mem r hq))
-    change (delimit (bitEncode r) ++ bitEncode rs).length ≤ _
-    rw [List.length_append, List.length_cons, Nat.succ_mul]
-    omega
-
-private theorem verifier_complete {x : Bits} {i : NPuzzleShortestSolutionInstance}
-    {m : ℕ} (hx : bitDecode x = some i) (hw : WellFormed i) (hm : m ≤ i.2.2.2)
-    (hs : Steps i.1 m (config i.1 i.2.1) (config i.1 i.2.2.1)) :
-    ∃ w : Bits, w.length ≤ m * (61 * (x.length * x.length + x.length + 1) ^ 2) ∧
-      verify (x, w) = true := by
-  obtain ⟨hl, hc⟩ := flatConfig_eq_config hw.2.1 hw.2.2.1
-  obtain ⟨hlt, hct⟩ := flatConfig_eq_config hw.2.2.2.2.1 hw.2.2.2.2.2.1
-  obtain ⟨hi, hb⟩ := start_properties hl hw.2.2.2.1
-  rw [hc] at hi hb
-  obtain ⟨rs, hlen, htrace, hsize⟩ := trace_complete hs hi hb
-  refine ⟨bitEncode rs, ?_, (verify_iff hx (bitDecode_bitEncode rs)).mpr
-    ⟨hw, by simpa only [hlen] using hm, ?_⟩⟩
-  · have hn : i.1 ≤ x.length :=
-      hw.2.1 ▸ (decoded_middle_list_length_le hx : i.2.1.length ≤ x.length)
-    have hu : i.1 * i.1 + i.1 + 1 ≤ x.length * x.length + x.length + 1 :=
-      Nat.add_le_add_right (Nat.add_le_add (Nat.mul_le_mul hn hn) hn) 1
-    rw [← hlen]
-    exact (certificate_bound hsize).trans (Nat.mul_le_mul_left _
-      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hu _)))
-  · rw [← hc, ← hct, boardList_flatConfig hl, boardList_flatConfig hlt] at htrace
-    exact htrace
 
 /-! ### Bounded walks of the hole -/
 
@@ -1534,37 +1013,27 @@ private theorem shorten_walk {n : ℕ} (hn : 1 ≤ n) {u v : Fin n × Fin n} (p 
     have hp : p.length = 0 := Walk.length_eq_zero_iff.mpr p.nil_of_subsingleton
     exact ⟨p, by simp [hp], rfl⟩
 
-/-- A feasible well-formed pair has a trace within both the budget and the board-size bound. -/
-private theorem short_steps {i : NPuzzleShortestSolutionInstance} (hw : WellFormed i)
+/-- A feasible well-formed pair has a run of moves within both the budget and the board-size
+bound. -/
+private theorem short_run {i : NPuzzleShortestSolutionInstance} (hw : WellFormed i)
     (hf : NPuzzleShortestSolutionFeasible i) :
-    ∃ m ≤ i.2.2.2, m ≤ moveBound i.1 ∧
-      Steps i.1 m (config i.1 i.2.1) (config i.1 i.2.2.1) := by
+    ∃ m ≤ i.2.2.2, m ≤ moveBound i.1 ∧ ∃ f : ℕ → Fin i.1 × Fin i.1 → ℕ,
+      f 0 = config i.1 i.2.1 ∧ f m = config i.1 i.2.2.1 ∧ ∀ j < m, Move i.1 (f j) (f (j + 1)) := by
   obtain ⟨m, hk, hf⟩ := hf
-  have hs := steps_iff.mpr hf
   by_cases h : m ≤ moveBound i.1
-  · exact ⟨m, hk, h, hs⟩
-  obtain ⟨hlen, hc⟩ := flatConfig_eq_config hw.2.1 hw.2.2.1
-  have hi := (start_properties hlen hw.2.2.2.1).1
-  rw [hc] at hi
-  have hpos : 0 < i.1 * i.1 := Nat.mul_pos hw.1 hw.1
-  have hz : 0 ∈ i.2.1.flatten := hw.2.2.2.1.mem_iff.mpr (List.mem_range.mpr hpos)
-  rw [← boardList_flatConfig hlen, hc] at hz
-  obtain ⟨j, hj⟩ := List.mem_ofFn.mp hz
-  have hzero : config i.1 i.2.1 (cellIndex.symm j) = 0 := hj
-  obtain ⟨v, p, hp, hperm⟩ := walk_of_steps hs hi hzero
+  · exact ⟨m, hk, h, hf⟩
+  obtain ⟨hi, x, hzero⟩ := start_labels hw
+  obtain ⟨v, p, hp, hperm⟩ := walk_of_steps (steps_iff.mpr hf) hi hzero
   obtain ⟨q, hqlen, hqperm⟩ := shorten_walk hw.1 p
   have hsteps := steps_of_walk q hzero
   rw [hqperm, ← hperm] at hsteps
-  exact ⟨q.length, (hqlen.trans (Nat.le_of_lt (Nat.lt_of_not_ge h))).trans hk, hqlen, hsteps⟩
+  exact ⟨q.length, (hqlen.trans (Nat.le_of_lt (Nat.lt_of_not_ge h))).trans hk, hqlen,
+    steps_iff.mp hsteps⟩
 
 private theorem moveBound_mono : Monotone moveBound := by
   intro a b h
   unfold moveBound rotationBound
   gcongr
-
-private theorem side_le_input {x : Bits} {i : NPuzzleShortestSolutionInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) : i.1 ≤ x.length :=
-  hw.2.1 ▸ (decoded_middle_list_length_le hx : i.2.1.length ≤ x.length)
 
 /-- **(n²−1)-PUZZLE SHORTEST SOLUTION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
@@ -1572,26 +1041,25 @@ public theorem nPuzzleShortestSolution_mem_NP :
     nPuzzleShortestSolutionDec ∈ Cslib.Complexity.NP
     := by
   let X : Polynomial ℕ := Polynomial.X
-  let p : Polynomial ℕ :=
-    (X * X * (2 * X ^ 8 + (4 * X + 4)) + 4 * X) * (61 * (X * X + X + 1) ^ 2)
-  refine ⟨p, verify, polyVerify, fun x => ?_⟩
-  constructor
-  · intro h
-    cases hx : bitDecode (α := NPuzzleShortestSolutionInstance) x with
-    | none => simp [nPuzzleShortestSolutionDec, hx] at h
-    | some i =>
-      have hy : WellFormed i ∧ NPuzzleShortestSolutionFeasible i := by
-        simpa only [nPuzzleShortestSolutionDec, hx, decide_eq_true_eq] using h
-      obtain ⟨m, hk, hshort, hs⟩ := short_steps hy.1 hy.2
-      obtain ⟨w, hlen, hv⟩ := verifier_complete hx hy.1 hk hs
-      refine ⟨w, ?_, hv⟩
-      have hm := hshort.trans (moveBound_mono (side_le_input hx hy.1))
-      have heval : p.eval x.length =
-          moveBound x.length * (61 * (x.length * x.length + x.length + 1) ^ 2) := by
-        simp [p, X, moveBound, rotationBound]
-      rw [heval]
-      exact hlen.trans (Nat.mul_le_mul_right _ hm)
-  · rintro ⟨w, _, hw⟩
-    exact verifier_sound hw
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cb := polyCanonical_list (polyCanonical_list cn)
+  have db := polyDecodable_list (polyDecodable_list dn)
+  let X : Polynomial ℕ := Polynomial.X
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod cb (polyCanonical_prod cb cn)))
+    (polyDecodable_prod dn (polyDecodable_prod db (polyDecodable_prod db dn)))
+    (polyCanonical_list cb) (polyDecodable_list db)
+    (P := fun i => WellFormed i ∧ NPuzzleShortestSolutionFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => check_sound)
+    ((X * X * (2 * X ^ 8 + (4 * X + 4)) + 4 * X + 1) *
+      (2 * (X * (2 * (X * (2 * X + 1)) + 1)) + 1)) fun i ⟨hw, hf⟩ => ?_
+  · unfold nPuzzleShortestSolutionDec
+    cases bitDecode (α := NPuzzleShortestSolutionInstance) x <;> simp
+  · obtain ⟨m, hk, hm, f, h₀, h₁, hmove⟩ := short_run hw hf
+    obtain ⟨w, hc, hlen⟩ := check_complete hw hk h₀ h₁ hmove
+    have hb := Nat.succ_le_succ (hm.trans (moveBound_mono (side_le hw)))
+    exact ⟨w, hc, (hlen.trans (Nat.mul_le_mul_right _ hb)).trans
+      (by simp [X, moveBound, rotationBound])⟩
 
 end MetaMathlibExt.Complexity.NPComplete.NPuzzleShortestSolution
