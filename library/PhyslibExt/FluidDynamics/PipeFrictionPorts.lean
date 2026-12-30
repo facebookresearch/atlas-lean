@@ -129,15 +129,23 @@ inductive FrictionConvention where
   | fanning
   deriving DecidableEq
 
-/-- The duct shape a friction correlation was calibrated for: a circular tube, whose hydraulic
-diameter is its diameter, or a noncircular duct described by its hydraulic diameter. The wall
-roughness is a separate request field; `CorrelationDomains.FlowConfiguration` is not reused here
-because its tube constructor fixes a smooth wall. -/
+/-- The cross-section for a noncircular friction correlation can be a square, a pair of
+parallel plates or a custom geometry. Custom geometries are compared by exact equality of
+nonempty identifiers. Callers must include any relevant parameters such as aspect ratio. -/
+inductive NoncircularGeometry where
+  | square
+  | parallelPlates
+  | other (geometryId : {s : String // s ≠ ""})
+  deriving DecidableEq
+
+/-- The duct shape for a friction correlation is a circular tube or a noncircular duct with
+a specified cross-section. Hydraulic diameter sets the length scale for the Reynolds number.
+Wall roughness remains a separate request field. -/
 inductive DuctShape where
   /-- A circular tube. -/
   | circularTube
-  /-- A noncircular duct, described by its hydraulic diameter. -/
-  | noncircularDuct
+  /-- A noncircular duct with an explicit cross-section for calibration matching. -/
+  | noncircularDuct (geometry : NoncircularGeometry)
   deriving DecidableEq
 
 /-- A friction-factor request: the Reynolds number `Re = ρ |V| D / μ` on the hydraulic diameter
@@ -203,6 +211,16 @@ lemma FrictionCorrelation.not_darcyApplies {C : FrictionCorrelation} {r : Fricti
     exact absurd h (by decide)
   · exact h hε
   · exact h hv
+
+/-- A correlation for another duct shape cannot supply a Darcy factor. -/
+lemma FrictionCorrelation.not_darcyApplies_of_shape_ne {C : FrictionCorrelation}
+    {r : FrictionRequest} (h : r.ductShape ≠ C.ductShape) : ¬ C.DarcyApplies r :=
+  fun hA => h hA.2.1
+
+/-- The Reynolds number is positive wherever the correlation applies. -/
+lemma FrictionCorrelation.reynolds_pos_of_darcyApplies {C : FrictionCorrelation}
+    {r : FrictionRequest} (h : C.DarcyApplies r) : 0 < r.reynolds :=
+  C.validity_pos _ h.2.2.2.2
 
 /-- **Roughness-domain evidence.** A request that a correlation applies to has the correlation's
 relative roughness, so it is nonnegative. -/
