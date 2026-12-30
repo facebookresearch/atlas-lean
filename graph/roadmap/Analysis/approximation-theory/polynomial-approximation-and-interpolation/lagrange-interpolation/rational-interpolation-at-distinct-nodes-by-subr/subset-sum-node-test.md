@@ -23,7 +23,7 @@ $$
 Q(x)\ne0\ \text{and}\ P(x)=y_xQ(x)\quad(x\in X).
 $$
 
-D’Andrea, Krick and Szanto state in Theorem 3.1 that $\deg B_d\le b$ even when $d<a$, and that an interpolant exists if and only if $B_d(x)\ne0$ for every $x\in X$. In that case they give $A_d/B_d$ as a representation of the [unique interpolant](uniqueness-at-distinct-nodes.md).
+D’Andrea, Krick and Szanto state in Theorem 3.1 that $\deg B_d\le b$ even when $d < a$, and that an interpolant exists if and only if $B_d(x)\ne0$ for every $x\in X$. In that case they give $A_d/B_d$ as a representation of the [unique interpolant](uniqueness-at-distinct-nodes.md).
 
 ## Depends on
 
@@ -37,7 +37,7 @@ D’Andrea, Krick and Szanto state in Theorem 3.1 that $\deg B_d\le b$ even when
 ## Proof depends on
 
 - [Sylvester’s single sum for the interpolation subresultant](subresultant-single-sum.md)
-- [Sylvester’s single sum for the interpolation cofactor](cofactor-single-sum.md)
+- [Sylvester’s single sum for the interpolation cofactor at every order](cofactor-identity-at-every-order.md)
 - [Reconstructing a rational interpolant from a subresultant](subresultant-reconstruction.md)
 - [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md)
 

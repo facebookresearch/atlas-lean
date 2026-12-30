@@ -7,7 +7,11 @@ Given values at distinct elements of a field, a bound on the numerator and denom
 - [Polynomial equality from agreement at distinct nodes](polynomial-equality-at-distinct-nodes.md)
 - [Reconstructing a rational interpolant from a subresultant](subresultant-reconstruction.md)
 - [Sylvester’s single sum for the interpolation subresultant](subresultant-single-sum.md)
-- [Sylvester’s single sum for the interpolation cofactor](cofactor-single-sum.md)
+- [The interpolation cofactor determinant](interpolation-cofactor-determinant.md)
+- [The denominator sum over node subsets](interpolation-denominator-sum.md)
+- [Lagrange columns for the interpolation cofactor](lagrange-columns-for-the-interpolation-cofactor.md)
+- [The cofactor for data supported on one subset](cofactor-for-data-supported-on-one-subset.md)
+- [Sylvester’s single sum for the interpolation cofactor at every order](cofactor-identity-at-every-order.md)
 - [A node test for rational interpolation by subset sums](subset-sum-node-test.md)
 
 ## Related results
