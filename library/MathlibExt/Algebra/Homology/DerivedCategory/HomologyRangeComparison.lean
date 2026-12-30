@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
+import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
 # Homology reads morphisms between separated cohomological ranges
@@ -30,53 +31,9 @@ namespace DerivedCategory
 
 section
 
-open CategoryTheory Category Limits Pretriangulated Triangulated
-
-variable {D : Type*} [Category D]
-
-/-- Postcomposition with an isomorphism is bijective on morphisms: this is
-`CategoryTheory.Iso.homToEquiv`. -/
-private lemma bijective_comp_right {X Y Y' : D} (β : Y ⟶ Y') [IsIso β] :
-    Function.Bijective (fun f : X ⟶ Y ↦ f ≫ β) :=
-  (Iso.homToEquiv (asIso β)).bijective
-
-/-- Pre- and postcomposition with isomorphisms is bijective on morphisms: this is
-`CategoryTheory.Iso.homCongr`. -/
-private lemma bijective_comp_comp {X X' Y Y' : D} (α : X ⟶ X') [IsIso α] (β : Y ⟶ Y')
-    [IsIso β] : Function.Bijective (fun f : X' ⟶ Y ↦ α ≫ f ≫ β) :=
-  ((asIso α).symm.homCongr (asIso β)).bijective
-
-end
-
-section
-
 open CategoryTheory Category Limits Pretriangulated Triangulated TStructure
 
 variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
-
-/-- If the first vertex of a distinguished triangle has vanishing homology in degrees `a`
-and `a + 1`, then the second morphism of the triangle induces an isomorphism on `H^a`. -/
-private lemma isIso_homologyFunctor_map_mor₂ (T : Triangle (DerivedCategory C))
-    (hT : T ∈ distTriang _) (a : ℤ) (h₀ : IsZero ((homologyFunctor C a).obj T.obj₁))
-    (h₁ : IsZero ((homologyFunctor C (a + 1)).obj T.obj₁)) :
-    IsIso ((homologyFunctor C a).map T.mor₂) := by
-  have : Mono ((homologyFunctor C a).map T.mor₂) :=
-    (HomologySequence.mono_homologyMap_mor₂_iff T hT a).2 (h₀.eq_of_src _ _)
-  have : Epi ((homologyFunctor C a).map T.mor₂) :=
-    (HomologySequence.epi_homologyMap_mor₂_iff T hT a (a + 1) rfl).2 (h₁.eq_of_tgt _ _)
-  apply isIso_of_mono_of_epi
-
-/-- If the third vertex of a distinguished triangle has vanishing homology in degrees `a - 1`
-and `a`, then the first morphism of the triangle induces an isomorphism on `H^a`. -/
-private lemma isIso_homologyFunctor_map_mor₁ (T : Triangle (DerivedCategory C))
-    (hT : T ∈ distTriang _) (a : ℤ) (h₀ : IsZero ((homologyFunctor C a).obj T.obj₃))
-    (h₁ : IsZero ((homologyFunctor C (a - 1)).obj T.obj₃)) :
-    IsIso ((homologyFunctor C a).map T.mor₁) := by
-  have : Epi ((homologyFunctor C a).map T.mor₁) :=
-    (HomologySequence.epi_homologyMap_mor₁_iff T hT a).2 (h₀.eq_of_tgt _ _)
-  have : Mono ((homologyFunctor C a).map T.mor₁) :=
-    (HomologySequence.mono_homologyMap_mor₁_iff T hT (a - 1) a (by omega)).2 (h₁.eq_of_src _ _)
-  apply isIso_of_mono_of_epi
 
 /-- Let `X`, `Z` be objects of `D(𝒜)` with `X` in degrees `≤ a` and `Z` in degrees `≥ a`.
 Then taking homology in degree `a` is a bijection
@@ -91,16 +48,8 @@ public theorem bijective_homologyFunctor_map_of_isLE_of_isGE (X Z : DerivedCateg
   have hVge : t.IsGE ((t.truncLT (a + 1)).obj Z) a :=
     t.isGE_of_iso ((t.truncLEIsoTruncLT a (a + 1) rfl).app Z) a
   -- the two comparison maps induce isomorphisms on `H^a`
-  have hp : IsIso ((homologyFunctor C a).map ((t.truncGEπ a).app X)) := by
-    refine isIso_homologyFunctor_map_mor₂ ((t.triangleLTGE a).obj X)
-      (t.triangleLTGE_distinguished a X) a ?_ ?_
-    · exact isZero_of_isLE _ (a - 1) a (by omega)
-    · exact isZero_of_isLE _ (a - 1) (a + 1) (by omega)
-  have hi : IsIso ((homologyFunctor C a).map ((t.truncLTι (a + 1)).app Z)) := by
-    refine isIso_homologyFunctor_map_mor₁ ((t.triangleLTGE (a + 1)).obj Z)
-      (t.triangleLTGE_distinguished (a + 1) Z) a ?_ ?_
-    · exact isZero_of_isGE _ (a + 1) a (by omega)
-    · exact isZero_of_isGE _ (a + 1) (a - 1) (by omega)
+  have hp := isIso_homologyMap_truncGEπ_app a a le_rfl X
+  have hi := isIso_homologyMap_truncLTι_app (a + 1) a (by omega) Z
   -- `Hom(τ_{≥a}X, τ_{<a+1}Z) ≅ Hom(X, Z)`
   have hα : Function.Bijective
       (fun h : (t.truncGE a).obj X ⟶ (t.truncLT (a + 1)).obj Z ↦
@@ -124,7 +73,8 @@ public theorem bijective_homologyFunctor_map_of_isLE_of_isGE (X Z : DerivedCateg
     funext g
     simp
   rw [key]
-  exact (bijective_comp_comp _ _).comp
+  exact ((asIso ((homologyFunctor C a).map ((t.truncGEπ a).app X))).symm.homCongr
+    (asIso ((homologyFunctor C a).map ((t.truncLTι (a + 1)).app Z)))).bijective.comp
     (bijective_homologyFunctor_map a _ _ inferInstance inferInstance inferInstance inferInstance)
 
 /-- Let `𝒜` be an abelian category and let `X`, `Y` be objects of `D(𝒜)` such that
@@ -152,7 +102,7 @@ public theorem bijective_homologyFunctor_shiftMap_of_isLE_of_isGE
         k ≫ ((homologyFunctor C 0).shiftIso n a a' ha').hom.app Y) ∘
         (fun f : X ⟶ Y⟦n⟧ ↦ (homologyFunctor C a).map f) := rfl
   rw [key]
-  exact (bijective_comp_right (((homologyFunctor C 0).shiftIso n a a' ha').hom.app Y)).comp
+  exact (Iso.homToEquiv (((homologyFunctor C 0).shiftIso n a a' ha').app Y)).bijective.comp
     (bijective_homologyFunctor_map_of_isLE_of_isGE X (Y⟦n⟧) a)
 
 end
