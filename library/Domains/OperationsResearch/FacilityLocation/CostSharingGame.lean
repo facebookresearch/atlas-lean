@@ -38,9 +38,10 @@ coalition $0$. Its worths are read as costs, as in the approximate cores of
 
 ## References
 
-* The repository page [Cooperative facility location game](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GameTheory/cooperative-games/approximate-cores/cooperative-facility-location-game.md),
-  which credits Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory,
-  Cambridge University Press, 2007 (not read; unverified).
+* The repository page `cooperative-facility-location-game.md` under
+  `graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
+  Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
+  (not read; unverified).
 -/
 
 public section
@@ -57,9 +58,10 @@ costs $f_i$, agents $j$, and connection costs $d(i, j)$, all real numbers.
 
 The definition does not need the costs to be nonnegative. The Lean form is introduced here.
 
-Source: as defined on the repository page [Cooperative facility location game](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GameTheory/cooperative-games/approximate-cores/cooperative-facility-location-game.md),
-which credits Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge
-University Press, 2007 (not read; unverified). -/
+Source: as defined on the repository page `cooperative-facility-location-game.md` under
+`graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
+Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
+(not read; unverified). -/
 structure FacilityLocationInstance (I J : Type*) where
   /-- The opening cost $f_i$ of facility $i$. -/
   openingCost : I → ℝ
@@ -79,9 +81,10 @@ with $\rho(i, j) = d(i, j)$ for every facility $i$ and every agent $j$.
 A facility and an agent at the same place are distinct points at distance $0$, so the extension is
 a pseudometric rather than a metric. The Lean form is introduced here.
 
-Source: as defined on the repository page [Cooperative facility location game](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GameTheory/cooperative-games/approximate-cores/cooperative-facility-location-game.md),
-which credits Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge
-University Press, 2007 (not read; unverified). -/
+Source: as defined on the repository page `cooperative-facility-location-game.md` under
+`graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
+Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
+(not read; unverified). -/
 def IsMetric : Prop :=
   ∃ ρ : PseudoMetric (I ⊕ J) ℝ, ∀ i j, ρ (.inl i) (.inr j) = P.connectionCost i j
 
@@ -110,9 +113,10 @@ agent, so for a nonempty coalition only nonempty sets $F$ count.
 The definition does not need the costs to be nonnegative. The game is a cooperative game whose
 worths are read as costs. The Lean form is introduced here.
 
-Source: as defined on the repository page [Cooperative facility location game](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GameTheory/cooperative-games/approximate-cores/cooperative-facility-location-game.md),
-which credits Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge
-University Press, 2007 (not read; unverified). -/
+Source: as defined on the repository page `cooperative-facility-location-game.md` under
+`graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
+Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
+(not read; unverified). -/
 noncomputable def costGame [Fintype I] [Nonempty I] [Fintype J] : CoopGame J where
   charFun S := by
     classical
@@ -188,9 +192,10 @@ $\sum_{i \in F} f_i + \sum_{j \in S} \min_{i \in F} d(i, j)$ over the nonempty s
 facilities. Then $c(S \cup T) \le c(S) + c(T)$ for any two coalitions $S$ and $T$; they need not
 be disjoint, and the instance need not be metric.
 
-Source: Derived here from the [Cooperative facility location game](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GameTheory/cooperative-games/approximate-cores/cooperative-facility-location-game.md),
-which credits Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge
-University Press, 2007 (not read; unverified). -/
+Source: Derived here from the repository page `cooperative-facility-location-game.md` under
+`graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
+Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
+(not read; unverified). -/
 theorem costGame_charFun_union_le [Fintype I] [Nonempty I] [Fintype J]
     (hf : ∀ i, 0 ≤ P.openingCost i) (hd : ∀ i j, 0 ≤ P.connectionCost i j) (S T : Set J) :
     P.costGame.charFun (S ∪ T) ≤ P.costGame.charFun S + P.costGame.charFun T := by
