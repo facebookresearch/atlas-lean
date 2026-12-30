@@ -27,11 +27,13 @@ public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
@@ -692,6 +694,11 @@ private lemma orient {z : ℂ} (hz : 0 < ‖z‖) : ∃ u : ℂ, ‖u‖ = 1 ∧
   · rw [div_mul_eq_mul_div, mul_comm _ z, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       ← Complex.ofReal_div, Complex.ofReal_re, sq, mul_div_cancel_right₀ _ hz.ne']
 
+private lemma orient_all (z : ℂ) : ∃ u : ℂ, ‖u‖ = 1 ∧ (u * z).re = ‖z‖ := by
+  by_cases hz : z = 0
+  · exact ⟨1, norm_one, by simp [hz]⟩
+  exact orient (norm_pos_iff.mpr hz)
+
 private lemma pair_close {a b c d : ℂ} {η : ℝ} (ha : ‖a‖ ≤ 1) (hd : ‖d‖ ≤ 1)
     (hac : ‖a - c‖ ≤ η) (hbd : ‖b - d‖ ≤ η) :
     ‖a * starRingEnd ℂ b - c * starRingEnd ℂ d‖ ≤ η + η := by
@@ -1128,6 +1135,22 @@ private lemma cross_bound {a : ℕ → ℂ} (ha : ∀ n, ‖a n‖ ≤ 1) (X H p
       show gap p q = gap q p by unfold gap; omega]
     exact h q p h₂ hq
 
+private lemma sum_sq_le_correlations {ι : Type*} (T : Finset ℕ) (S : Finset ι) (u : ℕ → ι → ℂ) :
+    (∑ n ∈ T, ‖∑ j ∈ S, u n j‖ ^ 2) ≤
+      ∑ j ∈ S, ∑ k ∈ S, ‖∑ n ∈ T, u n j * starRingEnd ℂ (u n k)‖ := by
+  have he (n : ℕ) : ‖∑ j ∈ S, u n j‖ ^ 2 =
+      ∑ j ∈ S, ∑ k ∈ S, (u n j * starRingEnd ℂ (u n k)).re := by
+    rw [← Complex.normSq_eq_norm_sq, ← Complex.ofReal_re (Complex.normSq _),
+      ← Complex.mul_conj, map_sum, sum_mul_sum]
+    simp only [Complex.re_sum]
+  simp only [he]
+  rw [sum_comm]
+  refine sum_le_sum fun j _ => ?_
+  rw [sum_comm]
+  refine sum_le_sum fun k _ => ?_
+  rw [← Complex.re_sum]
+  exact Complex.re_le_norm _
+
 section Oscillation
 
 private def wave (x : ℝ) := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (x : ℂ))
@@ -1279,16 +1302,9 @@ private lemma offset_energy {g : ℕ → ℂ} (hg : ∀ n, ‖g n‖ ≤ 1) {J d
     (∑ n ∈ range m, ‖∑ j ∈ range J, g (n + d * j)‖ ^ 2) ≤
       3 * η * J ^ 2 * N := by
   let u n j := g (n + d * j)
-  have he (n : ℕ) : ‖∑ j ∈ range J, u n j‖ ^ 2 =
-      ∑ j ∈ range J, ∑ k ∈ range J, (u n j * starRingEnd ℂ (u n k)).re := by
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.ofReal_re (Complex.normSq _),
-      ← Complex.mul_conj, map_sum, sum_mul_sum]
-    simp only [Complex.re_sum]
   have h (j : ℕ) (hj : j ∈ range J) (k : ℕ) (hk : k ∈ range J) :
-      (∑ n ∈ range m, (u n j * starRingEnd ℂ (u n k)).re) ≤
+      ‖∑ n ∈ range m, u n j * starRingEnd ℂ (u n k)‖ ≤
         (if j = k then (N : ℝ) else 0) + 2 * η * N := by
-    rw [← Complex.re_sum]
-    refine (Complex.re_le_norm _).trans ?_
     by_cases heq : j = k
     · rw [ite_eq_left heq]
       refine le_trans (sum_norm_unit (a := fun n => u n j * starRingEnd ℂ (u n k)) ?_ m)
@@ -1310,11 +1326,8 @@ private lemma offset_energy {g : ℕ → ℂ} (hg : ∀ n, ‖g n‖ ≤ 1) {J d
       rw [ite_eq_right heq, zero_add]
       refine (cross_bound hg m (d * J) (d * j) (d * k) hj' hk').trans ?_
       linarith only [hc _ hgap, hN]
-  change (∑ n ∈ range m, ‖∑ j ∈ range J, u n j‖ ^ 2) ≤ _
-  simp only [he]
-  rw [sum_comm]
-  have hu (j : ℕ) (hj : j ∈ range J) := sum_le_sum (s := range J) (h j hj)
-  refine le_trans (le_of_eq (sum_congr rfl fun _ _ => sum_comm)) ((sum_le_sum hu).trans ?_)
+  refine (sum_sq_le_correlations (range m) (range J) u).trans
+    ((sum_le_sum fun j hj => sum_le_sum (h j hj)).trans ?_)
   simp only [sum_add_distrib, sum_ite_eq, sum_const, card_range, nsmul_eq_mul]
   have hdiag : (∑ j ∈ range J, if j ∈ range J then (N : ℝ) else 0) = (J : ℝ) * N := by
     rw [sum_congr rfl (fun j hj => ite_eq_left hj), sum_const, card_range, nsmul_eq_mul]
@@ -1330,8 +1343,8 @@ private lemma offset_estimate {g : ℕ → ℂ} (hg : ∀ n, ‖g n‖ ≤ 1) {J
   let B n := ∑ j ∈ range J, g (n + d * j)
   have hE := offset_energy hg hm hd (by positivity) hJ hN hc
   have hs : ‖∑ n ∈ range m, B n‖ ≤ J * (ε / 2 * N) := by
-    have h := sum_mul_sq_le_sq_mul_sq (range m) (fun _ => (1 : ℝ)) (fun n => ‖B n‖)
-    simp only [one_pow, one_mul, sum_const, card_range, nsmul_eq_mul, mul_one] at h
+    have h := sq_sum_le_card_mul_sum_sq (s := range m) (f := fun n => ‖B n‖)
+    rw [card_range] at h
     refine (norm_sum_le _ _).trans (le_of_sq_le_sq (h.trans ?_) (by positivity))
     refine (mul_le_mul (Nat.cast_le.mpr hm) hE (sum_nonneg fun _ _ => sq_nonneg _)
       (Nat.cast_nonneg _)).trans ?_
@@ -1769,22 +1782,11 @@ private lemma relative_zeta {σ ε t : ℝ} (hσ : 1 < σ) (hσ' : σ ≤ 2) (h�
 private lemma choose_cutoff {r X M : ℕ} (hr : 0 < r) (hX : 0 < X) (hM : M ^ r ≤ X) :
     ∃ N : ℕ, 0 < N ∧ M ≤ N ∧ X ≤ N ^ r ∧
       Real.log N ≤ Real.log 2 + Real.log X / r := by
-  have he : ∃ n : ℕ, X < n ^ r := ⟨X + 1, Nat.lt_of_succ_le (Nat.le_self_pow hr.ne' _)⟩
-  have hx := Nat.find_spec he
-  have h : Nat.find he ≠ 0 := by
-    intro h₀
-    rw [h₀, zero_pow hr.ne'] at hx
-    omega
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero h
-  rw [hk] at hx
-  have h₁ : 1 ≤ k := by
-    by_contra! h₀
-    rw [show k.succ = 1 by omega, one_pow] at hx
-    omega
-  have hl : k ^ r ≤ X := not_lt.mp (Nat.find_min he (show k < Nat.find he by omega))
-  refine ⟨k + 1, by omega, ?_, hx.le, ?_⟩
-  · by_contra! hlt
-    exact hx.not_ge ((Nat.pow_le_pow_left hlt.le _).trans hM)
+  let k := Nat.nthRoot r X
+  have h₁ : 1 ≤ k := (Nat.le_nthRoot_iff hr.ne').mpr (by rwa [one_pow])
+  have hl : k ^ r ≤ X := Nat.pow_nthRoot_le_iff.mpr (Or.inl hr.ne')
+  have hM' : M ≤ k := (Nat.le_nthRoot_iff hr.ne').mpr hM
+  refine ⟨k + 1, by omega, Nat.le_succ_of_le hM', (Nat.lt_pow_nthRoot_add_one hr.ne' X).le, ?_⟩
   have hpos : (0 : ℝ) < k := by exact_mod_cast h₁
   have hlog := Real.log_le_log (pow_pos hpos r) (by exact_mod_cast hl : (k : ℝ) ^ r ≤ X)
   rw [Real.log_pow] at hlog
@@ -1951,19 +1953,8 @@ private lemma weighted_energy (a : ℕ → ℂ) (u : Nat.Primes → ℂ) (hu : �
     (∑ n ∈ range X, ‖∑ p ∈ S, u p * starRingEnd ℂ (a (n + p))‖ ^ 2) ≤
       ∑ p ∈ S, ∑ q ∈ S, ‖∑ n ∈ range X, a (n + q) * starRingEnd ℂ (a (n + p))‖ := by
   let b (n : ℕ) (p : Nat.Primes) := u p * starRingEnd ℂ (a (n + p))
-  have he (n : ℕ) : ‖∑ p ∈ S, b n p‖ ^ 2 =
-      ∑ p ∈ S, ∑ q ∈ S, (b n p * starRingEnd ℂ (b n q)).re := by
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.ofReal_re (Complex.normSq _),
-      ← Complex.mul_conj, map_sum, sum_mul_sum]
-    simp only [Complex.re_sum]
-  change (∑ n ∈ range X, ‖∑ p ∈ S, b n p‖ ^ 2) ≤ _
-  simp only [he]
-  rw [sum_comm]
-  refine sum_le_sum fun p _ => ?_
-  rw [sum_comm]
-  refine sum_le_sum fun q _ => ?_
-  rw [← Complex.re_sum]
-  refine (Complex.re_le_norm _).trans ?_
+  refine (sum_sq_le_correlations (range X) S b).trans ?_
+  refine sum_le_sum fun p _ => sum_le_sum fun q _ => ?_
   have hprod (n : ℕ) : b n p * starRingEnd ℂ (b n q) =
       (u p * starRingEnd ℂ (u q)) * (a (n + q) * starRingEnd ℂ (a (n + p))) := by
     simp only [b, map_mul, starRingEnd_self_apply]
@@ -1975,24 +1966,19 @@ private lemma shift_bessel (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (X H 
     (∑ p ∈ initialPrimes H, shiftMass a X p) ^ 2 ≤
       X * ((∑ p ∈ initialPrimes H, ∑ q ∈ initialPrimes H, shiftMass a X (gap q p)) +
         (initialPrimes H).card ^ 2 * (2 * (H : ℝ))) := by
-  have h (p : Nat.Primes) : ∃ u : ℂ, ‖u‖ = 1 ∧
-      (u * ∑ n ∈ range X, pair a p n).re = shiftMass a X p := by
-    by_cases hz : (∑ n ∈ range X, pair a p n) = 0
-    · exact ⟨1, norm_one, by simp [shiftMass, hz]⟩
-    exact orient (norm_pos_iff.mpr hz)
-  choose u hu hdir using h
+  choose u hu hdir using fun p : Nat.Primes => orient_all (∑ n ∈ range X, pair a p n)
   let S := initialPrimes H
   let b n := ∑ p ∈ S, u p * starRingEnd ℂ (a (n + p))
   have h₁ : (∑ p ∈ S, shiftMass a X p) ≤ ∑ n ∈ range X, ‖b n‖ := by
     calc
       _ = ∑ n ∈ range X, (a n * b n).re := by
-        simp only [← hdir, b, mul_sum, Complex.re_sum]
+        simp only [shiftMass, ← hdir, b, mul_sum, Complex.re_sum]
         rw [sum_comm]
         exact sum_congr rfl fun n _ => sum_congr rfl fun p _ => by rw [pair, mul_left_comm]
       _ ≤ _ := sum_le_sum fun n _ => (Complex.re_le_norm _).trans (by
         rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (ha _))
-  have h₂ := sum_mul_sq_le_sq_mul_sq (range X) (fun _ => (1 : ℝ)) (fun n => ‖b n‖)
-  simp only [one_mul, one_pow, sum_const, card_range, nsmul_eq_mul, mul_one] at h₂
+  have h₂ := sq_sum_le_card_mul_sum_sq (s := range X) (f := fun n => ‖b n‖)
+  rw [card_range] at h₂
   have hn : 0 ≤ ∑ p ∈ S, shiftMass a X p := sum_nonneg fun _ _ => norm_nonneg _
   refine (pow_le_pow_left₀ hn h₁ 2).trans (h₂.trans (mul_le_mul_of_nonneg_left
     ((weighted_energy a u hu X S).trans ?_) (Nat.cast_nonneg X)))
@@ -2919,21 +2905,10 @@ private lemma prime_count_lower (H : ℕ) (hH : 4 ≤ H) :
 
 private lemma choose_sieve_parameter (H : ℕ) (hH : 4 ≤ H) :
     ∃ Y : ℕ, 1 ≤ Y ∧ Y ^ 48 ≤ H ∧ H < (Y + 1) ^ 48 := by
-  have he : ∃ n : ℕ, H < n ^ 48 :=
-    ⟨H + 1, Nat.lt_of_succ_le (Nat.le_self_pow (by decide) _)⟩
-  have h := Nat.find_spec he
-  have h' : Nat.find he ≠ 0 := by
-    intro heq
-    rw [heq, zero_pow (by decide)] at h
-    omega
-  obtain ⟨Y, hY⟩ := Nat.exists_eq_succ_of_ne_zero h'
-  rw [hY] at h
-  have hp : 1 ≤ Y := by
-    by_contra! hzero
-    rw [show Y = 0 by omega] at h
-    norm_num at h
-    omega
-  exact ⟨Y, hp, not_lt.mp (Nat.find_min he (show Y < Nat.find he by omega)), h⟩
+  refine ⟨Nat.nthRoot 48 H, (Nat.le_nthRoot_iff (by decide : 48 ≠ 0)).mpr ?_,
+    Nat.pow_nthRoot_le_iff.mpr (Or.inl (by decide)), Nat.lt_pow_nthRoot_add_one (by decide) H⟩
+  rw [one_pow]
+  omega
 
 private lemma log_scale (H Y : ℕ) (hH : 4 ≤ H) (hY : H < (Y + 1) ^ 48) :
     (H : ℝ) ≤ 288 * (initialPrimes H).card * Real.log (Y + 1 : ℝ) := by
@@ -3173,12 +3148,7 @@ private lemma average_from_linear (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1
     (h : ∀ z : ℂ, ‖z‖ = 1 → (∑ n ∈ range X, ‖shortSum a (2 * H) n z‖ ^ 2) ≤
       (η / 4) ^ 2 * ((2 * H : ℕ) : ℝ) ^ 2 * X) :
     ∑ j ∈ range H, shiftMass a X j ≤ η * H * X := by
-  have hd (p : ℕ) : ∃ u : ℂ, ‖u‖ = 1 ∧
-      (u * ∑ n ∈ range X, pair a p n).re = shiftMass a X p := by
-    by_cases hz : (∑ n ∈ range X, pair a p n) = 0
-    · exact ⟨1, norm_one, by simp [shiftMass, hz]⟩
-    exact orient (norm_pos_iff.mpr hz)
-  choose u hu hdir using hd
+  choose u hu hdir using fun p : ℕ => orient_all (∑ n ∈ range X, pair a p n)
   have hb := local_lower a u ha hu H X hdir
   let : NeZero (2 * H) := ⟨by omega⟩
   have ht := grid_estimate a u ha (fun i => (hu i).le) H X le_rfl
@@ -3344,45 +3314,57 @@ private lemma omega_first (s : Finset Nat.Primes) (X : ℕ) :
   refine sum_le_sum fun p _ => ?_
   rw [hits_total p.property.pos, ← mul_div_assoc, mul_one, sub_le_iff_le_add,
     div_le_iff₀ (by exact_mod_cast p.property.pos : 0 < (p : ℝ))]
-  have h : X ≤ (X / p + 1) * (p : ℕ) := by
-    rw [Nat.add_mul, one_mul, mul_comm]
-    have heq := Nat.mod_add_div X p
-    have hlt := Nat.mod_lt X p.property.pos
-    omega
-  exact_mod_cast h
+  rw [mul_comm]
+  exact_mod_cast (Nat.lt_mul_div_succ X p.property.pos).le
+
+private lemma hits_pow (p q : Nat.Primes) (k X : ℕ) :
+    (∑ n ∈ Icc 1 X, hit ((p : ℕ) ^ k) n * hit ((q : ℕ) ^ k) n) ≤
+      X * (1 / (p : ℝ) ^ k) * (1 / (q : ℝ) ^ k) +
+        (if p = q then X * (1 / (p : ℝ) ^ k) else 0) := by
+  have hp := pow_pos p.property.pos k
+  by_cases h : p = q
+  · subst q
+    have he (n : ℕ) : hit ((p : ℕ) ^ k) n * hit ((p : ℕ) ^ k) n = hit ((p : ℕ) ^ k) n := by
+      unfold hit
+      split <;> simp
+    simp only [he, ite_true]
+    refine (hits_upper hp X).trans ?_
+    rw [Nat.cast_pow, mul_one_div (X : ℝ)]
+    exact le_add_of_nonneg_left (by positivity)
+  have hc := (Nat.coprime_primes p.property q.property).mpr (fun e => h (Subtype.ext e))
+  have he (n : ℕ) : hit ((p : ℕ) ^ k) n * hit ((q : ℕ) ^ k) n =
+      hit ((p : ℕ) ^ k * (q : ℕ) ^ k) n := by
+    rw [← ((hc.pow_left k).pow_right k).lcm_eq_mul]
+    simp only [hit, Nat.lcm_dvd_iff]
+    split_ifs <;> simp_all
+  simp only [he, ite_eq_right h, add_zero]
+  refine (hits_upper (Nat.mul_pos hp (pow_pos q.property.pos k)) X).trans ?_
+  rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow]
+  exact le_of_eq (by ring)
 
 private lemma hits_two (p q : Nat.Primes) (X : ℕ) :
     (∑ n ∈ Icc 1 X, hit p n * hit q n) ≤
       X * (1 / (p : ℝ)) * (1 / (q : ℝ)) + (if p = q then X * (1 / (p : ℝ)) else 0) := by
-  by_cases h : p = q
-  · subst q
-    have he (n : ℕ) : hit p n * hit p n = hit p n := by unfold hit; split <;> simp
-    simp only [he, ite_true]
-    refine (hits_upper p.property.pos X).trans ?_
-    rw [show (X : ℝ) * (1 / (p : ℝ)) = (X : ℝ) / p by ring]
-    exact le_add_of_nonneg_left (by positivity)
-  have hc := (Nat.coprime_primes p.property q.property).mpr (fun he => h (Subtype.ext he))
-  have he (n : ℕ) : hit p n * hit q n = hit ((p : ℕ) * q) n := by
-    have hd : (p : ℕ) * q ∣ n ↔ (p : ℕ) ∣ n ∧ (q : ℕ) ∣ n :=
-      ⟨fun h => ⟨dvd_of_mul_right_dvd h, dvd_of_mul_left_dvd h⟩,
-        fun h => hc.mul_dvd_of_dvd_of_dvd h.1 h.2⟩
-    simp only [hit, hd]
-    split_ifs <;> simp_all
-  simp only [he, ite_eq_right h, add_zero]
-  refine (hits_upper (Nat.mul_pos p.property.pos q.property.pos) X).trans ?_
-  rw [Nat.cast_mul, div_mul_eq_div_div, ← mul_div_assoc, mul_one, ← mul_div_assoc, mul_one]
+  simpa only [pow_one] using hits_pow p q 1 X
+
+private lemma hit_second_moment (s : Finset Nat.Primes) (X : ℕ) (d : Nat.Primes → ℕ)
+    (w : Nat.Primes → ℝ) (h : ∀ p q, (∑ n ∈ Icc 1 X, hit (d p) n * hit (d q) n) ≤
+      X * w p * w q + (if p = q then X * w p else 0)) :
+    (∑ n ∈ Icc 1 X, (∑ p ∈ s, hit (d p) n) ^ 2) ≤
+      X * (∑ p ∈ s, w p) ^ 2 + X * ∑ p ∈ s, w p := by
+  simp only [sq, sum_mul_sum]
+  rw [sum_comm]
+  have he := sum_le_sum (s := s) fun p _ => sum_le_sum (s := s) fun q _ => h p q
+  refine le_trans (le_of_eq (sum_congr rfl fun _ _ => sum_comm)) (he.trans ?_)
+  simp only [sum_add_distrib, ← mul_sum, ← sum_mul, sum_ite_eq]
+  rw [sum_congr (s₁ := s) (s₂ := s) (f := fun p => if p ∈ s then X * w p else 0)
+    (g := fun p => X * w p) rfl (fun p hp => ite_eq_left hp)]
+  rw [← mul_sum]
+  exact le_of_eq (by ring)
 
 private lemma omega_second (s : Finset Nat.Primes) (X : ℕ) :
     (∑ n ∈ Icc 1 X, omegaAt s n ^ 2) ≤ X * (harmonicMass s) ^ 2 + X * harmonicMass s := by
-  simp only [omegaAt, sq, sum_mul_sum]
-  rw [sum_comm]
-  have he := sum_le_sum (s := s) fun p _ => sum_le_sum (s := s) fun q _ => hits_two p q X
-  refine le_trans (le_of_eq (sum_congr rfl fun _ _ => sum_comm)) (he.trans ?_)
-  simp only [sum_add_distrib, ← mul_sum, ← sum_mul, sum_ite_eq, harmonicMass]
-  rw [sum_congr (s₁ := s) (s₂ := s) (f := fun p => if p ∈ s then X * (1 / (p : ℝ)) else 0)
-    (g := fun p => X * (1 / (p : ℝ))) rfl (fun p hp => ite_eq_left hp)]
-  rw [← mul_sum]
-  exact le_of_eq (by ring)
+  exact hit_second_moment s X (fun p => p) (fun p => 1 / (p : ℝ)) (fun p q => hits_two p q X)
 
 private lemma omega_variance (s : Finset Nat.Primes) (X : ℕ) (hX : s.card ≤ X) :
     (∑ n ∈ Icc 1 X, (omegaAt s n - harmonicMass s) ^ 2) ≤ 3 * X * harmonicMass s := by
@@ -3407,10 +3389,9 @@ private lemma weighted_omega_error (s : Finset Nat.Primes) {X L : ℕ} (hX : s.c
   simp only [he]
   rw [sum_comm (s := s), mul_sum, ← sum_sub_distrib]
   have h₁ : (∑ n ∈ Icc 1 X, |omegaAt s n - harmonicMass s|) ≤ D * X := by
-    have ht := sum_mul_sq_le_sq_mul_sq (Icc 1 X) (fun _ => (1 : ℝ))
-      (fun n => |omegaAt s n - harmonicMass s|)
-    simp only [one_mul, one_pow, sq_abs, sum_const, Nat.card_Icc, Nat.add_sub_cancel,
-      nsmul_eq_mul, mul_one] at ht
+    have ht := sq_sum_le_card_mul_sum_sq (s := Icc 1 X)
+      (f := fun n => |omegaAt s n - harmonicMass s|)
+    simp only [sq_abs, Nat.card_Icc, Nat.add_sub_cancel] at ht
     refine le_of_sq_le_sq (ht.trans ?_) (by positivity)
     refine (mul_le_mul_of_nonneg_left (omega_variance s X hX) (Nat.cast_nonneg _)).trans ?_
     linarith only [mul_le_mul_of_nonneg_right hs (sq_nonneg (X : ℝ))]
@@ -3486,12 +3467,7 @@ private lemma dual_window (f : ℕ → ℂ) (hb : ∀ n, ‖f n‖ ≤ 1) {z : �
   have hF (m : ℕ) : ‖F m‖ ≤ 1 := by simpa [F, norm_mul, hz] using hb m
   have h (n : ℕ) : ∃ u : ℂ, ‖u‖ ≤ 1 ∧
       (∑ i ∈ range L, F (n + i) * u).re = ‖shortSum f L n z‖ := by
-    by_cases h₀ : (∑ i ∈ range L, F (n + i)) = 0
-    · have hh : ‖∑ i ∈ range L, F (n + i)‖ = ‖shortSum f L n z‖ := by
-        unfold F
-        rw [phase_sum, norm_mul, norm_pow, hz, one_pow, one_mul]
-      exact ⟨0, by simp, by rw [← hh, h₀]; simp⟩
-    obtain ⟨u, hu, he⟩ := orient (norm_pos_iff.mpr h₀)
+    obtain ⟨u, hu, he⟩ := orient_all (∑ i ∈ range L, F (n + i))
     refine ⟨u, hu.le, ?_⟩
     rw [← sum_mul, mul_comm, he]
     unfold F
@@ -3659,15 +3635,8 @@ private lemma dilate_energy {f : ArithmeticFunction ℂ} (hb : ∀ n, ‖f n‖ 
     (∑ m ∈ Icc 1 X, ‖∑ p ∈ s, dilate f a z X p m‖ ^ 2) ≤
       (harmonicMass s + 1) * X * L ^ 2 := by
   let b (p : Nat.Primes) := dilate f a z X p
-  have he (m : ℕ) : ‖∑ p ∈ s, b p m‖ ^ 2 =
-      ∑ p ∈ s, ∑ q ∈ s, (b p m * starRingEnd ℂ (b q m)).re := by
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.ofReal_re (Complex.normSq _),
-      ← Complex.mul_conj, map_sum, sum_mul_sum]
-    simp only [Complex.re_sum]
-  have hu (p q : Nat.Primes) : (∑ m ∈ Icc 1 X, (b p m * starRingEnd ℂ (b q m)).re) ≤
+  have hu (p q : Nat.Primes) : ‖∑ m ∈ Icc 1 X, b p m * starRingEnd ℂ (b q m)‖ ≤
       (if p = q then (1 / (p : ℝ)) * X * L ^ 2 else 0) + crossCost z p q * L * X := by
-    rw [← Complex.re_sum]
-    refine (Complex.re_le_norm _).trans ?_
     by_cases h : p = q
     · subst q
       rw [ite_eq_left rfl]
@@ -3675,11 +3644,8 @@ private lemma dilate_energy {f : ArithmeticFunction ℂ} (hb : ∀ n, ‖f n‖ 
         (mul_nonneg (mul_nonneg (crossCost_nonneg _ _ _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)))
     · rw [ite_eq_right h, zero_add]
       exact cross_dilate hb ha hX hz p q (fun e => h (Nat.Primes.coe_nat_injective (hinj e)))
-  change (∑ m ∈ Icc 1 X, ‖∑ p ∈ s, b p m‖ ^ 2) ≤ _
-  simp only [he]
-  rw [sum_comm]
-  have hu' := sum_le_sum (s := s) fun p _ => sum_le_sum (s := s) fun q _ => hu p q
-  refine le_trans (le_of_eq (sum_congr rfl fun _ _ => sum_comm)) (hu'.trans ?_)
+  refine (sum_sq_le_correlations (Icc 1 X) s (fun m p => b p m)).trans
+    ((sum_le_sum fun p _ => sum_le_sum fun q _ => hu p q).trans ?_)
   simp only [sum_add_distrib, sum_ite_eq, ← sum_mul]
   have hd : (∑ p ∈ s, if p ∈ s then (1 / (p : ℝ)) * X * L ^ 2 else 0) =
       harmonicMass s * X * L ^ 2 := by
@@ -3707,9 +3673,8 @@ private lemma dilate_cauchy {f : ArithmeticFunction ℂ} (hb : ∀ n, ‖f n‖ 
   have h (m : ℕ) : ‖f m * b m‖ ≤ ‖b m‖ := by
     rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hb _)
   refine (norm_sum_le_of_le (Icc 1 X) (fun m _ => h m)).trans (le_of_sq_le_sq ?_ (by positivity))
-  have hc := sum_mul_sq_le_sq_mul_sq (Icc 1 X) (fun _ => (1 : ℝ)) (fun m => ‖b m‖)
-  simp only [one_mul, one_pow, sum_const, Nat.card_Icc, Nat.add_sub_cancel,
-    nsmul_eq_mul, mul_one] at hc
+  have hc := sq_sum_le_card_mul_sum_sq (s := Icc 1 X) (f := fun m => ‖b m‖)
+  rw [Nat.card_Icc, Nat.add_sub_cancel] at hc
   refine hc.trans ((mul_le_mul_of_nonneg_left (dilate_energy hb ha hX hz hinj s hL)
     (Nat.cast_nonneg X)).trans ?_)
   linarith only [mul_le_mul_of_nonneg_right hs (by positivity :
@@ -4260,39 +4225,49 @@ private lemma tent_first_moment {z : ℂ} (hz : ‖z‖ = 1) :
   exact (mul_le_mul h₁ (tent_moment hz) (sum_nonneg fun _ _ =>
     mul_nonneg (sq_nonneg _) (sq_nonneg _)) (by positivity)).trans (le_of_eq (by ring))
 
+-- Transpose the quadratic bound by testing it on the conjugate output.
+private lemma dual_sum_bound {ι κ : Type*} (S : Finset ι) (E : Finset κ) (K : κ → ι → ℂ)
+    {B : ℝ} (hB : 0 ≤ B) (h : ∀ b : κ → ℂ, (∑ n ∈ S, ‖∑ i ∈ E, b i * K i n‖ ^ 2) ≤
+      B * ∑ i ∈ E, ‖b i‖ ^ 2) (g : ι → ℂ) :
+    (∑ i ∈ E, ‖∑ n ∈ S, g n * K i n‖ ^ 2) ≤ B * ∑ n ∈ S, ‖g n‖ ^ 2 := by
+  let F i := ∑ n ∈ S, g n * K i n
+  let b i := starRingEnd ℂ (F i)
+  let V n := ∑ i ∈ E, b i * K i n
+  let T := ∑ i ∈ E, ‖F i‖ ^ 2
+  have ht : 0 ≤ T := sum_nonneg fun _ _ => sq_nonneg _
+  have he : (T : ℂ) = ∑ n ∈ S, g n * V n := by
+    unfold T
+    simp only [Complex.ofReal_sum, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, V, mul_sum]
+    rw [sum_comm (s := S)]
+    refine sum_congr rfl fun i _ => ?_
+    change F i * b i = _
+    unfold F
+    rw [sum_mul]
+    exact sum_congr rfl fun n _ => by ring
+  have hd : T ≤ ∑ n ∈ S, ‖g n‖ * ‖V n‖ := by
+    rw [← Real.norm_of_nonneg ht, ← Complex.norm_real, he]
+    simpa only [norm_mul] using norm_sum_le S (fun n => g n * V n)
+  have hcs := (pow_le_pow_left₀ ht hd 2).trans (sum_mul_sq_le_sq_mul_sq _ _ _)
+  have hv : (∑ n ∈ S, ‖V n‖ ^ 2) ≤ B * T := by
+    simpa only [b, Complex.norm_conj] using h b
+  change T ≤ _
+  rcases ht.eq_or_lt with h₀ | h₀
+  · rw [← h₀]; positivity
+  apply le_of_mul_le_mul_right _ h₀
+  rw [← sq, mul_comm B, mul_assoc]
+  exact hcs.trans (mul_le_mul_of_nonneg_left hv (sum_nonneg fun _ _ => sq_nonneg _))
+
 private lemma grid_dual (b : ZMod M → ℂ) {L : ℝ} (hb : ∀ k, ‖b k‖ ≤ L) :
     (∑ i ∈ range M, ‖∑ k : ZMod M, b k * stdAddChar k ^ i‖ ^ 2) ≤ ((M : ℝ) * L) ^ 2 := by
-  let c (i : ℕ) := ∑ k, b k * stdAddChar k ^ i
-  let a (i : ℕ) := starRingEnd ℂ (c i)
-  let T := ∑ i ∈ range M, ‖c i‖ ^ 2
-  have ht : 0 ≤ T := sum_nonneg fun i _ => sq_nonneg _
-  have he : (T : ℂ) = ∑ k : ZMod M, b k * shortSum a M 0 (stdAddChar k) := by
-    unfold T
-    simp only [Complex.ofReal_sum, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]
-    simp only [shortSum, mul_sum, zero_add]
-    rw [sum_comm (s := univ)]
-    refine sum_congr rfl fun i _ => ?_
-    change c i * a i = _
-    unfold c
-    rw [sum_mul]
-    exact sum_congr rfl fun k _ => by ring
-  have hc : (∑ k : ZMod M, ‖shortSum a M 0 (stdAddChar k)‖ ^ 2) = M * T := by
-    rw [grid_parseval a M 0 le_rfl]
-    simp only [a, zero_add, Complex.norm_conj, T]
-  have hd : T ≤ ∑ k, ‖b k‖ * ‖shortSum a M 0 (stdAddChar k)‖ := by
-    rw [← Real.norm_of_nonneg ht, ← Complex.norm_real, he]
-    simpa only [norm_mul] using norm_sum_le univ (fun k => b k * shortSum a M 0 (stdAddChar k))
-  have hcs := (pow_le_pow_left₀ ht hd 2).trans (sum_mul_sq_le_sq_mul_sq _ _ _)
+  have h (a : ℕ → ℂ) : (∑ k : ZMod M, ‖∑ i ∈ range M, a i * stdAddChar k ^ i‖ ^ 2) ≤
+      M * ∑ i ∈ range M, ‖a i‖ ^ 2 := by
+    simpa only [shortSum, zero_add] using (grid_parseval a M 0 le_rfl (M := M)).le
   have hu : (∑ k : ZMod M, ‖b k‖ ^ 2) ≤ M * L ^ 2 := by
     simpa only [sum_const, card_univ, ZMod.card, nsmul_eq_mul] using
       sum_le_sum (s := univ) fun k _ => pow_le_pow_left₀ (norm_nonneg _) (hb k) 2
-  rw [hc] at hcs
-  change T ≤ _
-  rcases ht.eq_or_lt with h | h
-  · rw [← h]; exact sq_nonneg _
-  apply le_of_mul_le_mul_right _ h
-  exact (sq T).symm.le.trans (hcs.trans ((mul_le_mul_of_nonneg_right hu (by positivity)).trans
-    (le_of_eq (by ring))))
+  refine (dual_sum_bound univ (range M) (fun i k => stdAddChar k ^ i)
+    (Nat.cast_nonneg M) h b).trans ?_
+  exact (mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg _)).trans (le_of_eq (by ring))
 
 private def chord (z : ℂ) (i j : ℕ) := z ^ i * starRingEnd ℂ (z ^ j)
 
@@ -4658,34 +4633,8 @@ private lemma log_dual {A X : ℕ} (hA : 1 < A) (hX : 0 < X) (N : ℕ) (b : ℕ 
 private lemma log_primal {A X : ℕ} (hA : 1 < A) (hX : 0 < X) (N : ℕ) (g : ℕ → ℂ) :
     (∑ i ∈ range N, ‖dirichletValue (Ioc (X / A) X) g ((i : ℝ) / A)‖ ^ 2) ≤
       (N + 12 * (A : ℝ) * X) * ∑ n ∈ Ioc (X / A) X, ‖g n‖ ^ 2 := by
-  let s := Ioc (X / A) X
-  let F i := dirichletValue s g ((i : ℝ) / A)
-  let b (i : ℕ) := starRingEnd ℂ (F i)
-  let V (n : ℕ) := ∑ i ∈ range N, b i * powerPhase ((i : ℝ) / A) n
-  let E := ∑ i ∈ range N, ‖F i‖ ^ 2
-  have h₀ : 0 ≤ E := sum_nonneg fun _ _ => sq_nonneg _
-  have he : (E : ℂ) = ∑ n ∈ s, g n * V n := by
-    unfold E
-    simp only [Complex.ofReal_sum, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, V, mul_sum]
-    rw [sum_comm (s := s)]
-    refine sum_congr rfl fun i _ => ?_
-    change F i * b i = _
-    unfold F dirichletValue
-    rw [sum_mul]
-    exact sum_congr rfl fun n _ => by ring
-  have h₁ : E ≤ ∑ n ∈ s, ‖g n‖ * ‖V n‖ := by
-    rw [← Real.norm_of_nonneg h₀, ← Complex.norm_real, he]
-    simpa only [norm_mul] using norm_sum_le s (fun n => g n * V n)
-  have h₂ := (pow_le_pow_left₀ h₀ h₁ 2).trans (sum_mul_sq_le_sq_mul_sq _ _ _)
-  have h₃ : (∑ n ∈ s, ‖V n‖ ^ 2) ≤ (N + 12 * (A : ℝ) * X) * E := by
-    simpa only [b, Complex.norm_conj] using log_dual hA hX N b
-  change E ≤ _
-  rcases h₀.eq_or_lt with h | h
-  · rw [← h]; positivity
-  apply le_of_mul_le_mul_right _ h
-  rw [← sq]
-  exact h₂.trans ((mul_le_mul_of_nonneg_left h₃ (sum_nonneg fun _ _ => sq_nonneg _)).trans
-    (le_of_eq (by unfold s; ring)))
+  exact dual_sum_bound (Ioc (X / A) X) (range N) (fun i n => powerPhase ((i : ℝ) / A) n)
+    (by positivity) (log_dual hA hX N) g
 
 private lemma band_sieve {A X : ℕ} (hA : 1 < A) (hX : 0 < X) (D : ℕ) (g : ℕ → ℂ) :
     bandMass g X A D ≤ (2 * D + 1 + 12 * (A : ℝ) * X) * ∑ n ∈ Ioc (X / A) X, ‖g n‖ ^ 2 := by
@@ -4725,41 +4674,13 @@ private lemma hit_square (p q : Nat.Primes) (X : ℕ) :
     (∑ n ∈ Icc 1 X, hit ((p : ℕ) ^ 2) n * hit ((q : ℕ) ^ 2) n) ≤
       X * (1 / (p : ℝ) ^ 2) * (1 / (q : ℝ) ^ 2) +
         (if p = q then X * (1 / (p : ℝ) ^ 2) else 0) := by
-  by_cases h : p = q
-  · subst q
-    have he (n : ℕ) : hit ((p : ℕ) ^ 2) n * hit ((p : ℕ) ^ 2) n = hit ((p : ℕ) ^ 2) n := by
-      unfold hit
-      split <;> simp
-    simp only [he, ite_true]
-    refine (hits_upper (pow_pos p.property.pos 2) X).trans ?_
-    rw [Nat.cast_pow, show (X : ℝ) * (1 / (p : ℝ) ^ 2) = (X : ℝ) / p ^ 2 by ring]
-    exact le_add_of_nonneg_left (by positivity)
-  have hc := (((Nat.coprime_primes p.property q.property).mpr
-    (fun he => h (Subtype.ext he))).pow_left 2).pow_right 2
-  have he (n : ℕ) : hit ((p : ℕ) ^ 2) n * hit ((q : ℕ) ^ 2) n =
-      hit ((p : ℕ) ^ 2 * (q : ℕ) ^ 2) n := by
-    have hd : (p : ℕ) ^ 2 * (q : ℕ) ^ 2 ∣ n ↔ (p : ℕ) ^ 2 ∣ n ∧ (q : ℕ) ^ 2 ∣ n :=
-      ⟨fun h => ⟨dvd_of_mul_right_dvd h, dvd_of_mul_left_dvd h⟩,
-        fun h => hc.mul_dvd_of_dvd_of_dvd h.1 h.2⟩
-    simp only [hit, hd]
-    split_ifs <;> simp_all
-  simp only [he, ite_eq_right h, add_zero]
-  refine (hits_upper (Nat.mul_pos (pow_pos p.property.pos 2) (pow_pos q.property.pos 2)) X).trans ?_
-  rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow]
-  exact le_of_eq (by ring)
+  exact hits_pow p q 2 X
 
 private lemma repeated_second (s : Finset Nat.Primes) (X : ℕ) :
     (∑ n ∈ Icc 1 X, repeatedAt s n ^ 2) ≤ X * (squareMass s ^ 2 + squareMass s) := by
-  simp only [sq (repeatedAt s _)]
-  simp only [repeatedAt, sum_mul_sum]
-  rw [sum_comm]
-  have he := sum_le_sum (s := s) fun p _ => sum_le_sum (s := s) fun q _ => hit_square p q X
-  refine le_trans (le_of_eq (sum_congr rfl fun _ _ => sum_comm)) (he.trans ?_)
-  simp only [sum_add_distrib, ← mul_sum, ← sum_mul, sum_ite_eq, squareMass]
-  have hh : (∑ p ∈ s, if p ∈ s then (X : ℝ) * (1 / (p : ℝ) ^ 2) else 0) =
-      ∑ p ∈ s, (X : ℝ) * (1 / (p : ℝ) ^ 2) := sum_congr rfl fun p hp => ite_eq_left hp
-  rw [hh, ← mul_sum]
-  exact le_of_eq (by ring)
+  rw [mul_add]
+  exact hit_second_moment s X (fun p => (p : ℕ) ^ 2) (fun p => 1 / (p : ℝ) ^ 2)
+    (fun p q => hit_square p q X)
 
 -- A rectangle has a prime coordinate and an interval of allowed cofactors. The
 -- parameter W measures the number of integers lost at the two ends of the window.
@@ -4983,6 +4904,15 @@ private lemma bucket_twice {B : ℕ} (hB : 0 < B) {p q : Nat.Primes}
 
 private def bucketSet (s : Finset Nat.Primes) (B j : ℕ) := s.filter fun p => bucket B p = j
 
+private lemma bucket_representative (s : Finset Nat.Primes) {B : ℕ} (hB : 0 < B)
+    (j : ℕ) (hj : j ∈ s.image (bucket B)) :
+    ∃ p ∈ bucketSet s B j, ∀ q ∈ bucketSet s B j,
+      (p : ℕ) ≤ 2 * (q : ℕ) ∧ (q : ℕ) ≤ 2 * (p : ℕ) := by
+  obtain ⟨p, hp⟩ := fiber_nonempty_iff_mem_image.mpr hj
+  refine ⟨p, hp, fun q hq => ?_⟩
+  have e := (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
+  exact ⟨bucket_twice hB e, bucket_twice hB e.symm⟩
+
 private def bucketTail (s : Finset Nat.Primes) (X A B j : ℕ) :=
   (Icc 1 X).filter fun m => ∀ p ∈ bucketSet s B j, (p : ℕ) * m ∈ Ioc (X / A) X
 
@@ -5000,11 +4930,7 @@ private lemma between_edges {X A B n : ℕ} (hB : 0 < B) (hn : n ∈ Ioc (X / A)
     (mem_union_left _ (mem_Ioc.mpr ⟨(mem_Ioc.mp hn).1, h⟩))
   have hr : n ≤ X - (X / B + 1) := le_of_not_gt fun h => he
     (mem_union_right _ (mem_Ioc.mpr ⟨h, (mem_Ioc.mp hn).2⟩))
-  have h₁ : X < B * (X / B + 1) := by
-    rw [Nat.mul_succ]
-    have := Nat.mod_add_div X B
-    have := Nat.mod_lt X hB
-    omega
+  have h₁ := Nat.lt_mul_div_succ X hB
   have h₂ : X ≤ (B + 1) * (X / B + 1) := h₁.le.trans (Nat.mul_le_mul_right _ (Nat.le_succ _))
   have h₃ : X / A + (X / B + 1) ≤ n := by omega
   have h₄ := Nat.mul_le_mul_left B h₃
@@ -5156,9 +5082,8 @@ private lemma big_rectangle {s : Finset Nat.Primes} {X A W D : ℕ} {g : Arithme
     dirichletValue (R.tail j) g (k / (A : ℝ))
   have hcs (k : ℤ) : ‖boxValue g R (k / (A : ℝ))‖ ^ 2 ≤
       R.blocks.card * ∑ j ∈ R.blocks, ‖F j k‖ ^ 2 := by
-    have hc := sum_mul_sq_le_sq_mul_sq R.blocks (fun _ => (1 : ℝ)) (fun j => ‖F j k‖)
-    simp only [one_pow, one_mul, sum_const, nsmul_eq_mul, mul_one] at hc
-    exact (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le R.blocks fun j => F j k) 2).trans hc
+    exact (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le R.blocks fun j => F j k) 2).trans
+      sq_sum_le_card_mul_sum_sq
   have hsum := sum_le_sum (s := E) fun k _ => hcs k
   rw [← mul_sum, sum_comm (s := E) (t := R.blocks)] at hsum
   refine hsum.trans ?_
@@ -5444,10 +5369,7 @@ private lemma restricted_geometry {X A B k r D : ℕ} {C : ℝ} (hc : 0 < C)
     (g : ℕ → ℂ) (hb : ∀ n, ‖g n‖ ≤ 1) :
     restrictedBox g (geometricCover s X A B hB) E ((1 / stepWidth B + 1) * C ^ 2) := by
   let R := geometricCover s X A B hB
-  have hex (j : ℕ) (hj : j ∈ R.blocks) : ∃ p : Nat.Primes, p ∈ R.box j := by
-    obtain ⟨p,hp,he⟩ := mem_image.mp hj
-    exact ⟨p, mem_filter.mpr ⟨hp, he⟩⟩
-  choose! p hp using hex
+  choose! p hp hcomp using bucket_representative s hB
   let Y (j : ℕ) := ((p j : Nat.Primes) : ℕ)
   have hy (j : ℕ) : (0 : ℝ) < Y j := by exact_mod_cast (p j).property.pos
   have hl := zero_lt_one.trans_le hX
@@ -5475,11 +5397,7 @@ private lemma restricted_geometry {X A B k r D : ℕ} {C : ℝ} (hc : 0 < C)
     have hmem : p j ∈ bucketSet s B j := hp j hj
     obtain ⟨hu,hv⟩ := h D hD E hE he (Y j) (p j).property.pos
       (hband _ (mem_filter.mp hmem).1).1 (hband _ (mem_filter.mp hmem).1).2 g hb
-    refine ⟨by positivity, by positivity, hu _ ?_, hv _ (tail_range _ _ _ _ _ hmem)⟩
-    intro q hq
-    have hq' : q ∈ bucketSet s B j := hq
-    have e := (mem_filter.mp hmem).2.trans (mem_filter.mp hq').2.symm
-    exact ⟨bucket_twice hB e, bucket_twice hB e.symm⟩
+    exact ⟨by positivity, by positivity, hu _ (hcomp j hj), hv _ (tail_range _ _ _ _ _ hmem)⟩
 
 private lemma sparse_boxes_of_estimates (A : ℕ) (hA : 1 < A) {ε : ℝ} (hε : 0 < ε)
     (h : ∀ k : ℕ, 0 < k → ∃ (r : ℕ) (C : ℝ), 0 < r ∧ 0 < C ∧
@@ -5523,35 +5441,10 @@ private def dualBound (A : ℕ) (S : Finset ℕ) (E : Finset ℤ) (B : ℝ) : Pr
 private lemma restriction_of_dual {A : ℕ} {S : Finset ℕ} {E : Finset ℤ} {B : ℝ} (hB : 0 ≤ B)
     (h : dualBound A S E B) (g : ℕ → ℂ) (hg : ∀ n, ‖g n‖ ≤ 1) :
     (∑ t ∈ E, ‖dirichletValue S g (t / (A : ℝ))‖ ^ 2) ≤ S.card * B := by
-  let F (t : ℤ) := dirichletValue S g (t / (A : ℝ))
-  let b (t : ℤ) := starRingEnd ℂ (F t)
-  let T := ∑ t ∈ E, ‖F t‖ ^ 2
-  have h₀ : 0 ≤ T := sum_nonneg fun _ _ => sq_nonneg _
-  have he : (T : ℂ) = ∑ n ∈ S, g n * synth A E b n := by
-    unfold T
-    simp only [Complex.ofReal_sum, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, synth, mul_sum]
-    rw [sum_comm (s := S)]
-    refine sum_congr rfl fun i _ => ?_
-    change F i * b i = _
-    unfold F dirichletValue
-    rw [sum_mul]
-    exact sum_congr rfl fun n _ => by ring
-  have ht : T ≤ ∑ n ∈ S, ‖synth A E b n‖ := by
-    rw [← Real.norm_of_nonneg h₀, ← Complex.norm_real, he]
-    exact norm_sum_le_of_le _ fun n _ => by
-      rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hg _)
-  have h₁ := h b
-  have h₂ : (∑ n ∈ S, ‖synth A E b n‖ ^ 2) ≤ B * T := by
-    simpa only [b, T, Complex.norm_conj] using h₁
-  have hcs := sum_mul_sq_le_sq_mul_sq S (fun _ => (1 : ℝ)) (fun n => ‖synth A E b n‖)
-  simp only [one_mul, one_pow, sum_const, nsmul_eq_mul, mul_one] at hcs
-  change T ≤ _
-  rcases h₀.eq_or_lt with h' | h'
-  · rw [← h']; positivity
-  apply le_of_mul_le_mul_right _ h'
-  rw [← sq, mul_assoc]
-  exact (pow_le_pow_left₀ h₀ ht 2).trans
-    (hcs.trans (mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg _)))
+  refine (dual_sum_bound S E (fun t n => powerPhase (t / (A : ℝ)) n) hB h g).trans ?_
+  rw [mul_comm B]
+  refine mul_le_mul_of_nonneg_right ?_ hB
+  simpa using sum_le_sum (s := S) fun n _ => pow_le_pow_left₀ (norm_nonneg _) (hg n) 2
 
 private lemma phase_add (t u : ℝ) (n : ℕ) :
     powerPhase t n * powerPhase u n = powerPhase (t + u) n := by
@@ -5629,8 +5522,7 @@ private lemma gram_comparison (S : Finset ℕ) (w : ℕ → ℝ) (A : ℕ) (E : 
   rw [gram_expand]
   refine (sum_le_sum fun t ht => sum_le_sum (hu t ht)).trans ?_
   simp only [← mul_sum, ← sum_mul]
-  have hc := sum_mul_sq_le_sq_mul_sq E (fun _ => (1 : ℝ)) (fun t => ‖b t‖)
-  simp only [one_pow, one_mul, sum_const, nsmul_eq_mul, mul_one] at hc
+  have hc := sq_sum_le_card_mul_sum_sq (s := E) (f := fun t => ‖b t‖)
   linarith only [mul_le_mul_of_nonneg_left hc hC]
 
 private lemma cluster_labels (E : Finset ℤ) (H : ℕ) :
@@ -5707,8 +5599,7 @@ private lemma gram_far_control (S : Finset ℕ) (A : ℕ) (E : Finset ℤ) (b : 
   rw [h₂]
   refine (sum_le_sum fun t ht => sum_le_sum (h₁ t ht)).trans ?_
   simp only [← sum_filter, sum_add_distrib, ← mul_sum, ← sum_mul]
-  have hc := sum_mul_sq_le_sq_mul_sq E (fun _ => (1 : ℝ)) (fun t => ‖b t‖)
-  simp only [one_pow, one_mul, sum_const, nsmul_eq_mul, mul_one] at hc
+  have hc := sq_sum_le_card_mul_sum_sq (s := E) (f := fun t => ‖b t‖)
   linarith only [mul_le_mul_of_nonneg_left hc hC]
 
 private lemma sparse_dual {A X H : ℕ} (hA : 1 < A) (hX : 0 < X) (E : Finset ℤ)
@@ -6177,16 +6068,8 @@ private lemma sparse_sifted (A r : ℕ) (ha : 1 < A) : ∀ᶠ Z : ℕ in atTop,
 
 private lemma small_root (X r : ℕ) (hr : 0 < r) :
     ∃ Z : ℕ, Z ^ r ≤ X ∧ X < (Z + 1) ^ r := by
-  have he : ∃ Z : ℕ, X < Z ^ r := ⟨X + 1, lt_of_lt_of_le (Nat.lt_succ_self X)
-    (Nat.le_self_pow hr.ne' _)⟩
-  have h := Nat.find_spec he
-  have hp : Nat.find he ≠ 0 := by
-    intro hh
-    rw [hh, zero_pow hr.ne'] at h
-    omega
-  obtain ⟨z,hz⟩ := Nat.exists_eq_succ_of_ne_zero hp
-  rw [hz] at h
-  exact ⟨z, not_lt.mp (Nat.find_min he (by omega)), h⟩
+  exact ⟨Nat.nthRoot r X, Nat.pow_nthRoot_le_iff.mpr (Or.inl hr.ne'),
+    Nat.lt_pow_nthRoot_add_one hr.ne' X⟩
 
 private lemma root_log {X Z r : ℕ} (hx : 1 < X) (hu : X < (Z + 1) ^ r) :
     Real.log X ≤ r * Real.log (Z + 1 : ℝ) := by
@@ -7083,18 +6966,11 @@ private lemma advance_stage {n r A X D : ℕ} {K : ℝ} (hr : 0 < r) (ha : 1 < A
   have hn := h.pos
   let R := geometricCover (stagePrimes n) X A (n ^ 2) (pow_pos hn _)
   have hcard : R.blocks.card ≤ overhead n := stage_bucket_count _ _ _ hn
-  have hex (j : ℕ) (hj : j ∈ R.blocks) : ∃ p : Nat.Primes, p ∈ R.box j := by
-    obtain ⟨p,hp,he⟩ := mem_image.mp hj
-    exact ⟨p, mem_filter.mpr ⟨hp, he⟩⟩
-  choose! p hp using hex
+  choose! p hp hP' using bucket_representative (stagePrimes n) (pow_pos hn 2)
   let P (j : ℕ) := ((p j : Nat.Primes) : ℕ)
   have hP (j : ℕ) (hj : j ∈ R.blocks) : bottom n ≤ P j ∧ P j ≤ topPrime n := by
     obtain ⟨hl,hu⟩ := mem_band.mp (mem_filter.mp (hp j hj)).1
     exact ⟨hl.le,hu⟩
-  have hP' (j : ℕ) (hj : j ∈ R.blocks) (q : Nat.Primes) (hq : q ∈ R.box j) :
-      P j ≤ 2 * (q : ℕ) ∧ (q : ℕ) ≤ 2 * P j := by
-    have he := (mem_filter.mp (hp j hj)).2.trans (mem_filter.mp hq).2.symm
-    exact ⟨bucket_twice (pow_pos hn _) he, bucket_twice (pow_pos hn _) he.symm⟩
   refine ⟨survivors g R r n P E, ⟨filter_subset _ _, _, _, R, h.covers X D (by omega) hx, ?_⟩,
     propagate_control hr ha h hg he R hd hcard P hP hP'⟩
   intro j hj
@@ -8155,9 +8031,7 @@ private lemma boundary_count {Y : ℕ} (hY : 0 < Y) (p q : Nat.Primes) {w : ℝ}
     exact_mod_cast Nat.mul_div_le Y ((p : ℕ) * q)
   have h₂ : (Y : ℝ) ≤ (p : ℝ) * q * (↑(Y / p / q : ℕ) + 1 : ℝ) := by
     rw [Nat.div_div_eq_div_mul]
-    have hmod := Nat.mod_lt Y hd
-    have he := Nat.mod_add_div Y ((p : ℕ) * q)
-    exact_mod_cast (by rw [mul_add, mul_one]; omega : Y ≤ ((p : ℕ) * q) * (Y / (p * q) + 1))
+    exact_mod_cast (Nat.lt_mul_div_succ Y hd).le
   have h₃ := (at_boundary hY p q w).mp le_rfl
   have h₄ := (at_boundary hY p q w).mpr
     (h₁.trans (le_mul_of_one_le_right (Nat.cast_nonneg _) (Real.one_le_exp_iff.mpr hw.le)))
