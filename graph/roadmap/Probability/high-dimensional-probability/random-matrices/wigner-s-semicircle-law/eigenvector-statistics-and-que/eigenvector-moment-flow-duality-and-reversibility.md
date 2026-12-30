@@ -22,7 +22,7 @@ Fix $N \ge 2$, $\beta \in \{1, 2\}$, a deterministic real unit vector $\mathbf{q
     \sum_{\boldsymbol{\eta} \in \Omega_n} \pi(\boldsymbol{\eta})\, g(\boldsymbol{\eta}) (\mathcal{B}(t) h)(\boldsymbol{\eta}) = -\frac{1}{2} \sum_{\boldsymbol{\eta} \in \Omega_n} \sum_{i \ne j} \pi(\boldsymbol{\eta})\, r_{ij}(\boldsymbol{\eta}, t)\, \bigl(g(\boldsymbol{\eta}^{ij}) - g(\boldsymbol{\eta})\bigr)\bigl(h(\boldsymbol{\eta}^{ij}) - h(\boldsymbol{\eta})\bigr),
     $$
 
-    where $r_{ij}(\boldsymbol{\eta}, t) = c_{ij}(t) \cdot 2\eta_i(1 + 2\eta_j)$ for $\beta = 1$ (and $c_{ij}(t) \cdot \eta_i(1 + \eta_j)$ for $\beta = 2$), with the convention that summands with $\eta_i = 0$ vanish identically.
+    where $r_{ij}(\boldsymbol{\eta}, t) = c_{ij}(t) \cdot \eta_i(1 + 2\eta_j)$ for $\beta = 1$ (and $c_{ij}(t) \cdot \eta_i(1 + \eta_j)$ for $\beta = 2$), with the convention that summands with $\eta_i = 0$ vanish identically.
 
 ## Depends on
 
@@ -35,4 +35,4 @@ Fix $N \ge 2$, $\beta \in \{1, 2\}$, a deterministic real unit vector $\mathbf{q
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6), Section 3, Theorem 3.1 and Proposition 3.2.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6), Section 3, Theorem 3.1 and Proposition 3.2; for $\beta = 1$ the rate printed in Theorem 3.1 is twice the one used here, as explained on the page of the flow.
