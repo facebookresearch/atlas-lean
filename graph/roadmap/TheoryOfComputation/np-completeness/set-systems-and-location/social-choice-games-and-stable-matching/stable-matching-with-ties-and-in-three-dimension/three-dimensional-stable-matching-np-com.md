@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [THREE-DIMENSIONAL STABLE MATCHING belongs to NP](three-dimensional-stable-matching-mem-np.md), and [SAT reduces to THREE-DIMENSIONAL STABLE MATCHING](sat-dec-poly-many-one-red-three-dimensio.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The THREE-DIMENSIONAL STABLE MATCHING decision problem](three-dimensional-stable-matching-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [THREE-DIMENSIONAL STABLE MATCHING belongs to NP](three-dimensional-stable-matching-mem-np.md)
-- [SAT reduces to THREE-DIMENSIONAL STABLE MATCHING](sat-dec-poly-many-one-red-three-dimensio.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - C. Ng and D. S. Hirschberg, "Three-dimensional stable matching problems", SIAM Journal on Discrete Mathematics 4 (1991), 245-252, doi:10.1137/0404023.
