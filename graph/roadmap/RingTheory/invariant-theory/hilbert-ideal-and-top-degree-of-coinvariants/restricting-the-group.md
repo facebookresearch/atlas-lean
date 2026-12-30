@@ -9,6 +9,7 @@ Indeed, the quotient map between the coinvariant algebras goes from $C_G(V)$ ont
 ## Depends on
 
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Restriction of a group representation to a subgroup](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/restriction-to-a-subgroup.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [Top degree of the coinvariant algebra](top-degree.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
@@ -17,13 +18,13 @@ Indeed, the quotient map between the coinvariant algebras goes from $C_G(V)$ ont
 
 ## Proof depends on
 
+- [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md)
 - [The Hilbert ideal of a finite group representation](hilbert-ideal.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-
-## Expansion
-
-For $S=F[V]$, the required quotient map is the graded surjection $S/I_G(V)\to S/I_H(V)$ induced by $I_G(V)\subseteq I_H(V)$ (Kohls–Sezer, Lemma 4).
+- [The map of quotient rings induced by a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/induced-map-of-quotient-rings.md), for the map $C_G(V)\to C_H(V)$.
+- [Graded Algebra](../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md), for the homogeneous parts of the two quotients.
+- [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md), for the comparison of dimensions.
 
 ## Sources
 
