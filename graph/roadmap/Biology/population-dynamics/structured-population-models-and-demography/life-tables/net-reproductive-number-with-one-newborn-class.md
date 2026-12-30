@@ -23,10 +23,12 @@ If all $p_j$ are $0$, then $F + T$ is the [Leslie matrix](../leslie-matrix-model
 ## Proof depends on
 
 - [A nonnegative inverse of I − B forces ρ(B) < 1](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md), for the nonnegative entries of $N$
+- [Spectral radius of a rank-one matrix](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-radius-eigenvalue-location-and-spectral-variation/spectral-radius-vec-mul-vec.md), for $\rho(FN)$: only the first row of $FN$ can be different from $0$
+- [First column of the fundamental matrix of a stage model](first-column-of-the-fundamental-matrix-of-a-stage-model.md), for the second formula
 
 ## Expansion
 
-A good expansion reads off the eigenvalues of a matrix with one nonzero row, and computes the first column of $N$ by a recursion.
+The spectral radius of $FN$ and the first column of $N$ for the stage model have pages of their own. It remains to compare the two formulas with a published account of matrix population models.
 
 ## Related topics
 
