@@ -737,6 +737,28 @@ noncomputable def horseshoeMiddleXIso (n : ℕ) :
     unopBiprodIso ≪≫
     biprod.braiding' (I₃.cocomplex.X n) (I₁.cocomplex.X n)
 
+/-- Let `C` be an abelian category, `A`, `B`, `M` objects of `Cᵒᵖ` and `e : M ≅ A ⊞ B`.
+Taking `unop` of `e` and swapping the two factors gives `M.unop ≅ B.unop ⊞ A.unop`.
+If `p : M ⟶ B` satisfies `e.inv ≫ p = biprod.snd`, then `p.unop` followed by this
+isomorphism is `biprod.inl`. -/
+private lemma unop_comp_unopCoords_hom {M A B : Cᵒᵖ} (e : M ≅ A ⊞ B) {p : M ⟶ B}
+    (h : e.inv ≫ p = biprod.snd) :
+    p.unop ≫ (e.unop.symm ≪≫ unopBiprodIso ≪≫ biprod.braiding' A.unop B.unop).hom =
+      biprod.inl := by
+  rw [← Iso.eq_comp_inv, e.inv_comp_eq.1 h]
+  simp [unopBiprodIso, biprod.braiding']
+
+/-- Let `C` be an abelian category, `A`, `B`, `M` objects of `Cᵒᵖ` and `e : M ≅ A ⊞ B`.
+Taking `unop` of `e` and swapping the two factors gives `M.unop ≅ B.unop ⊞ A.unop`.
+If `i : A ⟶ M` satisfies `i ≫ e.hom = biprod.inl`, then the inverse of this isomorphism
+followed by `i.unop` is `biprod.snd`. -/
+private lemma unopCoords_inv_comp_unop {M A B : Cᵒᵖ} (e : M ≅ A ⊞ B) {i : A ⟶ M}
+    (h : i ≫ e.hom = biprod.inl) :
+    (e.unop.symm ≪≫ unopBiprodIso ≪≫ biprod.braiding' A.unop B.unop).inv ≫ i.unop =
+      biprod.snd := by
+  rw [Iso.inv_comp_eq, e.eq_comp_inv.2 h]
+  simp [unopBiprodIso, biprod.braiding'_eq_braiding]
+
 /-- For the injective horseshoe of a short exact sequence `S` in an abelian
 category `C`, with endpoint resolutions `I₁`, `I₃`, its degree-`n` inclusion
 followed by `horseshoeMiddleXIso n` is the left biproduct inclusion
@@ -744,124 +766,10 @@ $I_1^n \to I_1^n \oplus I_3^n$. -/
 @[simp]
 theorem horseshoe_i_f (n : ℕ) :
     (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).i.f n ≫
-      (horseshoeMiddleXIso (hS := hS) (I₁ := I₁) (I₃ := I₃) n).hom = biprod.inl := by
-    have hIf : (horseshoe (hS := hS) (I₁ := I₁)
-          (I₃ := I₃)).i.f n =
-        𝟙 _ ≫ ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-          (opProjRight I₁)).p.f n).unop := rfl
-    have hM : (horseshoeMiddleXIso (hS := hS) (I₁ := I₁)
-          (I₃ := I₃) n).hom =
-        (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).inv.unop ≫
-          (biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-              (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-              (biprod.inr : (opProjRight I₁).complex.X n ⟶
-              (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop ≫
-            (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).hom) := rfl
-    have hLift : (biprod.snd : (opProjLeft I₃).complex.X n ⊞
-            (opProjRight I₁).complex.X n ⟶
-            (opProjRight I₁).complex.X n).unop ≫
-          biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-              (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-              (biprod.inr : (opProjRight I₁).complex.X n ⟶
-              (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop =
-          (biprod.inr : ((opProjRight I₁).complex.X n).unop ⟶
-            ((opProjLeft I₃).complex.X n).unop ⊞
-              ((opProjRight I₁).complex.X n).unop) := by
-      apply biprod.hom_ext
-      · rw [Category.assoc, biprod.lift_fst, ← unop_comp, biprod.inl_snd,
-          unop_zero, biprod.inr_fst]
-      · rw [Category.assoc, biprod.lift_snd, ← unop_comp, biprod.inr_snd,
-          unop_id, biprod.inr_snd]
-    have hpf := ProjectiveResolution.horseshoe_p_f hS.op (opProjLeft I₃)
-      (opProjRight I₁) n
-    rw [hIf, hM]
-    -- Have-chain (not `calc`): the final join crosses a default-only defeq
-    -- (`((opProjRight I₁).complex.X n).unop ≡ I₁.cocomplex.X n`), which
-    -- `calc`'s `Trans` cannot see.
-    have c1 : (𝟙 _ ≫ ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-              (opProjRight I₁)).p.f n).unop) ≫
-            ((ProjectiveResolution.horseshoe_middle_X_iso hS.op
-                (opProjLeft I₃) (opProjRight I₁) n).inv.unop ≫
-              (biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                  (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop ≫
-              (biprod.braiding' (I₃.cocomplex.X n)
-                (I₁.cocomplex.X n)).hom))
-          = ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-              (opProjRight I₁)).p.f n).unop ≫
-            ((ProjectiveResolution.horseshoe_middle_X_iso hS.op
-                (opProjLeft I₃) (opProjRight I₁) n).inv.unop ≫
-              (biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                  (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop ≫
-              (biprod.braiding' (I₃.cocomplex.X n)
-                (I₁.cocomplex.X n)).hom)) := by
-      simp only [Category.id_comp]
-    have c2 : (((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-              (opProjRight I₁)).p.f n).unop ≫
-            ((ProjectiveResolution.horseshoe_middle_X_iso hS.op
-                (opProjLeft I₃) (opProjRight I₁) n).inv.unop ≫
-              (biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                  (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                  (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop ≫
-              (biprod.braiding' (I₃.cocomplex.X n)
-                (I₁.cocomplex.X n)).hom)))
-          = ((((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-              (opProjRight I₁)).p.f n).unop ≫
-            (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).inv.unop) ≫
-            biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-            (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).hom :=
-      (Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm
-    have c3 : ((((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-              (opProjRight I₁)).p.f n).unop ≫
-            (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).inv.unop) ≫
-            biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-            (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).hom
-          = ((biprod.snd : (opProjLeft I₃).complex.X n ⊞
-              (opProjRight I₁).complex.X n ⟶
-              (opProjRight I₁).complex.X n).unop ≫
-            biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-            (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).hom := by
-      rw [← unop_comp, hpf]
-    have c4 : (((biprod.snd : (opProjLeft I₃).complex.X n ⊞
-              (opProjRight I₁).complex.X n ⟶
-              (opProjRight I₁).complex.X n).unop ≫
-            biprod.lift (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop
-                (biprod.inr : (opProjRight I₁).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-            (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).hom) = biprod.inl := by
-      rw [hLift]
-      -- Normalize across the defeq boundary (`inr` is `rfl`-defeq on
-      -- defeq objects, so `inr_desc` matches syntactically after this).
-      change (biprod.inr : I₁.cocomplex.X n ⟶
-          I₃.cocomplex.X n ⊞ I₁.cocomplex.X n) ≫
-        biprod.desc (biprod.inr : I₃.cocomplex.X n ⟶
-          I₁.cocomplex.X n ⊞ I₃.cocomplex.X n)
-          (biprod.inl : I₁.cocomplex.X n ⟶
-            I₁.cocomplex.X n ⊞ I₃.cocomplex.X n) = biprod.inl
-      rw [biprod.inr_desc]
-    exact c1.trans (c2.trans (c3.trans c4))
+      (horseshoeMiddleXIso (hS := hS) (I₁ := I₁) (I₃ := I₃) n).hom = biprod.inl :=
+  -- `i.f n` is `𝟙 _ ≫ (p.f n).unop` for the projection `p` of the opposite horseshoe.
+  (congrArg (· ≫ _) (Category.id_comp _)).trans
+    (unop_comp_unopCoords_hom _ (ProjectiveResolution.horseshoe_p_f hS.op _ _ n))
 
 /-- For the injective horseshoe of a short exact sequence `S` in an abelian
 category `C`, with endpoint resolutions `I₁`, `I₃`, the inverse of
@@ -870,173 +778,10 @@ biproduct projection $I_1^n \oplus I_3^n \to I_3^n$. -/
 @[simp]
 theorem horseshoe_p_f (n : ℕ) :
     (horseshoeMiddleXIso (hS := hS) (I₁ := I₁) (I₃ := I₃) n).inv ≫
-      (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).p.f n = biprod.snd := by
-    have hPf : (horseshoe (hS := hS) (I₁ := I₁)
-          (I₃ := I₃)).p.f n =
-        ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-          (opProjRight I₁)).i.f n).unop ≫ 𝟙 _ := rfl
-    have hMInv : (horseshoeMiddleXIso (hS := hS) (I₁ := I₁)
-          (I₃ := I₃) n).inv =
-        ((biprod.braiding' (I₃.cocomplex.X n)
-            (I₁.cocomplex.X n)).inv ≫
-          (biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-              (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-              (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-              (opProjRight I₁).complex.X n).unop :
-              ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-              ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop)) ≫
-          (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-            (opProjLeft I₃) (opProjRight I₁) n).hom.unop := rfl
-    have hDesc : (biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-        (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-        (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-        (opProjRight I₁).complex.X n).unop :
-        ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-        ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-        (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-          (opProjLeft I₃).complex.X n ⊞
-          (opProjRight I₁).complex.X n).unop =
-        (biprod.fst : ((opProjLeft I₃).complex.X n).unop ⊞
-          ((opProjRight I₁).complex.X n).unop ⟶
-          ((opProjLeft I₃).complex.X n).unop) := by
-      apply biprod.hom_ext'
-      · rw [← Category.assoc, biprod.inl_desc, ← unop_comp, biprod.inl_fst,
-          unop_id, biprod.inl_fst]
-      · rw [← Category.assoc, biprod.inr_desc, ← unop_comp, biprod.inl_snd,
-          unop_zero, biprod.inr_fst]
-    have hif := ProjectiveResolution.horseshoe_i_f hS.op (opProjLeft I₃)
-      (opProjRight I₁) n
-    rw [hPf, hMInv]
-    have d1 : (((biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            (biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop)) ≫
-            (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).hom.unop) ≫
-          (((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-            (opProjRight I₁)).i.f n).unop ≫ 𝟙 _)
-          = (((biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            (biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop)) ≫
-            (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).hom.unop) ≫
-          ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-            (opProjRight I₁)).i.f n).unop := by
-      simp only [Category.comp_id]
-    have d2 : (((biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            (biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop)) ≫
-            (ProjectiveResolution.horseshoe_middle_X_iso hS.op
-              (opProjLeft I₃) (opProjRight I₁) n).hom.unop) ≫
-          ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-            (opProjRight I₁)).i.f n).unop
-          = (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            ((biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-              ((ProjectiveResolution.horseshoe_middle_X_iso hS.op
-                (opProjLeft I₃) (opProjRight I₁) n).hom.unop ≫
-                ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-                  (opProjRight I₁)).i.f n).unop)) :=
-      (Category.assoc _ _ _).trans (Category.assoc _ _ _)
-    have d3 : ((biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            ((biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-              ((ProjectiveResolution.horseshoe_middle_X_iso hS.op
-                (opProjLeft I₃) (opProjRight I₁) n).hom.unop ≫
-                ((ProjectiveResolution.horseshoe hS.op (opProjLeft I₃)
-                  (opProjRight I₁)).i.f n).unop)))
-          = (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            ((biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-              (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n).unop) := by
-      rw [← unop_comp, hif]
-    -- The swap step, kept in defeq-clean normal form (term-mode bridge
-    -- below avoids rewriting across the defeq boundary).
-    have hSwapStep : (biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-          (biprod.fst : ((opProjLeft I₃).complex.X n).unop ⊞
-            ((opProjRight I₁).complex.X n).unop ⟶
-            ((opProjLeft I₃).complex.X n).unop) = biprod.snd := by
-      -- Normalize across the defeq boundary (`fst` is `rfl`-defeq on
-      -- defeq objects, so the biproduct lemmas match syntactically).
-      change (biprod.braiding' (I₃.cocomplex.X n)
-          (I₁.cocomplex.X n)).inv ≫
-        (biprod.fst : I₃.cocomplex.X n ⊞ I₁.cocomplex.X n ⟶
-          I₃.cocomplex.X n) = biprod.snd
-      have h1 : (biprod.inl : I₁.cocomplex.X n ⟶
-            I₁.cocomplex.X n ⊞ I₃.cocomplex.X n) ≫
-          (biprod.braiding' (I₃.cocomplex.X n)
-            (I₁.cocomplex.X n)).inv =
-          (biprod.inr : I₁.cocomplex.X n ⟶
-            I₃.cocomplex.X n ⊞ I₁.cocomplex.X n) := by
-        change (biprod.inl : I₁.cocomplex.X n ⟶
-            I₁.cocomplex.X n ⊞ I₃.cocomplex.X n) ≫
-          biprod.desc (biprod.inr : I₁.cocomplex.X n ⟶
-            I₃.cocomplex.X n ⊞ I₁.cocomplex.X n)
-            (biprod.inl : I₃.cocomplex.X n ⟶
-              I₃.cocomplex.X n ⊞ I₁.cocomplex.X n) = _
-        rw [biprod.inl_desc]
-      have h2 : (biprod.inr : I₃.cocomplex.X n ⟶
-            I₁.cocomplex.X n ⊞ I₃.cocomplex.X n) ≫
-          (biprod.braiding' (I₃.cocomplex.X n)
-            (I₁.cocomplex.X n)).inv =
-          (biprod.inl : I₃.cocomplex.X n ⟶
-            I₃.cocomplex.X n ⊞ I₁.cocomplex.X n) := by
-        change (biprod.inr : I₃.cocomplex.X n ⟶
-            I₁.cocomplex.X n ⊞ I₃.cocomplex.X n) ≫
-          biprod.desc (biprod.inr : I₁.cocomplex.X n ⟶
-            I₃.cocomplex.X n ⊞ I₁.cocomplex.X n)
-            (biprod.inl : I₃.cocomplex.X n ⟶
-              I₃.cocomplex.X n ⊞ I₁.cocomplex.X n) = _
-        rw [biprod.inr_desc]
-      apply biprod.hom_ext'
-      · rw [← Category.assoc, h1, biprod.inr_fst, biprod.inl_snd]
-      · rw [← Category.assoc, h2, biprod.inl_fst, biprod.inr_snd]
-    have d4 : ((biprod.braiding' (I₃.cocomplex.X n)
-              (I₁.cocomplex.X n)).inv ≫
-            ((biprod.desc (biprod.fst : (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n ⟶ (opProjLeft I₃).complex.X n).unop
-                (biprod.snd : (opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n ⟶
-                (opProjRight I₁).complex.X n).unop :
-                ((opProjLeft I₃).complex.X n).unop ⊞ ((opProjRight I₁).complex.X n).unop ⟶
-                ((opProjLeft I₃).complex.X n ⊞ (opProjRight I₁).complex.X n).unop) ≫
-              (biprod.inl : (opProjLeft I₃).complex.X n ⟶
-                (opProjLeft I₃).complex.X n ⊞
-                (opProjRight I₁).complex.X n).unop)) = biprod.snd :=
-      (congrArg ((biprod.braiding' (I₃.cocomplex.X n)
-        (I₁.cocomplex.X n)).inv ≫ ·) hDesc).trans hSwapStep
-    exact d1.trans (d2.trans (d3.trans d4))
+      (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).p.f n = biprod.snd :=
+  -- `p.f n` is `(i.f n).unop ≫ 𝟙 _` for the inclusion `i` of the opposite horseshoe.
+  (congrArg (_ ≫ ·) (Category.comp_id _)).trans
+    (unopCoords_inv_comp_unop _ (ProjectiveResolution.horseshoe_i_f hS.op _ _ n))
 
 /-- For a short exact sequence `S` in an abelian category `C` and endpoint
 injective resolutions `I₁`, `I₃`, the constructed injective horseshoe has
