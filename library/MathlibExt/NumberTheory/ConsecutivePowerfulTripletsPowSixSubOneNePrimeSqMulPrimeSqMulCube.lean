@@ -17,6 +17,8 @@ public import MathlibExt.NumberTheory.CubeSubMulCube
 public import MathlibExt.NumberTheory.CubeSubTwoMulCube
 public import MathlibExt.NumberTheory.PrimeGCDCubeSplit
 public import MathlibExt.NumberTheory.SqAddAddOneEqThreeMulCube
+import MathlibExt.Algebra.QuadraticAlgebra.SmallDiscriminant
+import MathlibExt.NumberTheory.RationalCubesSumTwo
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.EuclideanDomain.Int
 import Mathlib.Data.ZMod.Basic
@@ -34,8 +36,9 @@ import Mathlib.Tactic.Ring
 
 A parity split shows that each of `x ^ 3 - 1` and `x ^ 3 + 1` would be a prime square
 times a cube scaled by 1, 2, or 4. Splitting each side into a linear and a quadratic
-factor reduces the proof to comparisons of cubes and an infinite descent over the
-Eisenstein integers for three cubes in arithmetic progression.
+factor reduces the proof to comparisons of cubes, cube factorizations in the Eisenstein
+integers, and the fact that three integer cubes in arithmetic progression with nonzero
+middle term are equal.
 
 ## References
 
@@ -48,9 +51,6 @@ namespace MetaMathlibExt
 private theorem cube_lt {a b : ℤ} : a ^ 3 < b ^ 3 ↔ a < b :=
   (by decide : Odd 3).pow_lt_pow
 
-private theorem cube_inj {a b : ℤ} : a ^ 3 = b ^ 3 → a = b :=
-  fun h => (by decide : Odd 3).pow_injective h
-
 private theorem prime_power_dvd_factor {p r s : ℤ} (hp : Prime p) (hg : IsCoprime r s)
     (n : ℕ) (h : p ^ n ∣ r * s) : p ^ n ∣ r ∨ p ^ n ∣ s := by
   by_cases hr : p ∣ r
@@ -60,14 +60,10 @@ private theorem prime_power_dvd_factor {p r s : ℤ} (hp : Prime p) (hg : IsCopr
 
 private theorem coprime_of_prime_bound {r s p : ℤ} (hp : Prime p)
     (h : ∀ d : ℤ, d ∣ r → d ∣ s → d ∣ p) (hr : ¬ p ∣ r) : IsCoprime r s := by
-  rw [Int.isCoprime_iff_gcd_eq_one]
-  have hd := h (Int.gcd r s) (Int.gcd_dvd_left ..) (Int.gcd_dvd_right ..)
-  obtain ⟨t, ht⟩ := hd
-  rcases hp.irreducible.isUnit_or_isUnit ht with hu | hu
-  · have ha := Int.isUnit_iff.mp hu
-    omega
-  · have hpt : p ∣ (Int.gcd r s : ℤ) * t := ⟨1, by rw [mul_one, ← ht]⟩
-    exact (hr (dvd_trans (hu.dvd_mul_right.mp hpt) (Int.gcd_dvd_left ..))).elim
+  refine IsRelPrime.isCoprime fun d hdr hds => ?_
+  obtain ⟨t, ht⟩ := h d hdr hds
+  exact (hp.irreducible.isUnit_or_isUnit ht).resolve_right fun hu =>
+    hr ((hu.dvd_mul_right.mp (ht ▸ dvd_refl p)).trans hdr)
 
 private theorem prime_int {p : ℕ} (hp : p.Prime) : Prime (p : ℤ) :=
   Nat.prime_iff_prime_int.mp hp
@@ -96,70 +92,8 @@ private theorem eisenstein_norm_nonneg (z : Eisenstein) : 0 ≤ z.norm := by
   rw [eisenstein_norm]
   nlinarith [sq_nonneg z.re, sq_nonneg z.im, sq_nonneg (z.re - z.im)]
 
-private theorem eisenstein_norm_pos {z : Eisenstein} (hz : z ≠ 0) : 0 < z.norm := by
-  by_contra! hn
-  rw [eisenstein_norm] at hn
-  apply hz
-  apply QuadraticAlgebra.ext
-  · change z.re = 0
-    nlinarith [sq_nonneg z.re, sq_nonneg z.im, sq_nonneg (z.re - z.im)]
-  · change z.im = 0
-    nlinarith [sq_nonneg z.re, sq_nonneg z.im, sq_nonneg (z.re - z.im)]
-
--- Round each coordinate of the quotient to an integer to obtain a Euclidean division.
-private def eisensteinQuot (z w : Eisenstein) : Eisenstein :=
-  let v := z * star w
-  ⟨(2 * v.re + w.norm) / (2 * w.norm), (2 * v.im + w.norm) / (2 * w.norm)⟩
-
-private theorem round_div_bounds {n t : ℤ} (hn : 0 < n) :
-    -(n : ℤ) ≤ 2 * (t - n * ((2 * t + n) / (2 * n))) ∧
-      2 * (t - n * ((2 * t + n) / (2 * n))) ≤ n := by
-  have h₁ := Int.emod_nonneg (2 * t + n) (by omega : 2 * n ≠ 0)
-  have h₂ := Int.emod_lt_of_pos (2 * t + n) (by omega : 0 < 2 * n)
-  have h₃ := Int.emod_add_mul_ediv (2 * t + n) (2 * n)
-  rw [mul_assoc] at h₃
-  omega
-
-open QuadraticAlgebra in
-private theorem eisenstein_remainder_lt (z : Eisenstein) {w : Eisenstein} (hw : w ≠ 0) :
-    (z - w * eisensteinQuot z w).norm < w.norm := by
-  let q := eisensteinQuot z w
-  let v := z * star w
-  let n := w.norm
-  have hn : 0 < n := eisenstein_norm_pos hw
-  let u := v.re - n * q.re
-  let t := v.im - n * q.im
-  have hu : -n ≤ 2 * u ∧ 2 * u ≤ n := round_div_bounds hn
-  have ht : -n ≤ 2 * t ∧ 2 * t ≤ n := round_div_bounds hn
-  have hmul : (z - w * q) * star w = (⟨u, t⟩ : Eisenstein) := by
-    rw [sub_mul, mul_right_comm w q, ← algebraMap_norm_eq_mul_star]
-    ext <;> simp [v, u, t, n, re_mul, im_mul]
-  have hnorm := congrArg (fun s : Eisenstein => s.norm) hmul
-  rw [map_mul, norm_star, eisenstein_norm (⟨u, t⟩ : Eisenstein)] at hnorm
-  change (z - w * q).norm * n = u ^ 2 - u * t + t ^ 2 at hnorm
-  have hu₂ := mul_nonneg (sub_nonneg.mpr hu.2) (by linarith [hu.1] : 0 ≤ n + 2 * u)
-  have ht₂ := mul_nonneg (sub_nonneg.mpr ht.2) (by linarith [ht.1] : 0 ≤ n + 2 * t)
-  have hbound : u ^ 2 - u * t + t ^ 2 < n ^ 2 := by
-    nlinarith [hu₂, ht₂, sq_nonneg (u + t), sq_pos_of_pos hn]
-  change (z - w * q).norm < n
-  exact lt_of_mul_lt_mul_right (by simpa [hnorm, pow_two] using hbound) hn.le
-
-private instance instEisensteinEuclidean : EuclideanDomain Eisenstein where
-  quotient := eisensteinQuot
-  quotient_zero z := by
-    ext <;> simp [eisensteinQuot, QuadraticAlgebra.norm_zero]
-  remainder z w := z - w * eisensteinQuot z w
-  quotient_mul_add_remainder_eq z w := by abel
-  r := (measure (fun z : Eisenstein => z.norm.toNat)).rel
-  r_wellFounded := (measure (fun z : Eisenstein => z.norm.toNat)).wf
-  remainder_lt z w hw :=
-    (Int.toNat_lt_toNat (eisenstein_norm_pos hw)).mpr (eisenstein_remainder_lt z hw)
-  mul_left_not_lt z w hw := by
-    have hn := eisenstein_norm_nonneg z
-    have hmul : z.norm ≤ (z * w).norm := by
-      rw [map_mul]
-      exact le_mul_of_one_le_right hn (by have := eisenstein_norm_pos hw; omega)
-    exact not_lt_of_ge (Int.toNat_le_toNat hmul)
+private noncomputable instance instEisensteinEuclidean : EuclideanDomain Eisenstein :=
+  QuadraticAlgebra.SmallDiscriminant.euclideanDomain (by decide) (by decide)
 
 -- If neither factor is a cube, the two prime squares must go to opposite sides.
 private theorem split_two_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {r s a : ℤ}
@@ -309,7 +243,7 @@ private theorem scaled_sides_of_sixth_power {p q : ℕ} (hp : p.Prime) (hq : q.P
     · exact ⟨2, 4, -v, -u, by decide, by simp, Or.inl
         ⟨by linear_combination -hh.2, by linear_combination -hh.1⟩⟩
 
-section EisensteinDescent
+section EisensteinCubes
 
 open QuadraticAlgebra
 
@@ -361,21 +295,10 @@ private theorem eisenstein_common_dvd {z d : Eisenstein} (hcop : IsCoprime z.re 
 private theorem eisenstein_coprime_of_dvd {z w : Eisenstein}
     (hcop : IsCoprime z.re z.im) (hw : w ∣ z) (hs : star w ∣ star z)
     (hn : ¬ ramifier ∣ w) : IsCoprime w (star w) := by
-  let d := EuclideanDomain.gcd w (star w)
-  have hd₁ : d ∣ w := EuclideanDomain.gcd_dvd_left ..
-  have hd₂ : d ∣ star w := EuclideanDomain.gcd_dvd_right ..
+  refine IsRelPrime.isCoprime fun d hd₁ hd₂ => ?_
   obtain ⟨t, ht⟩ := eisenstein_common_dvd hcop (hd₁.trans hw) (hd₂.trans hs)
-  rcases ramifier_prime.irreducible.isUnit_or_isUnit ht with hu | hu
-  · obtain ⟨v, hv⟩ := hu
-    have h : (v : Eisenstein) = w * EuclideanDomain.gcdA w (star w) +
-        star w * EuclideanDomain.gcdB w (star w) :=
-      hv.trans (EuclideanDomain.gcd_eq_gcd_ab ..)
-    have hh := congrArg (fun s : Eisenstein => s * (↑v⁻¹ : Eisenstein)) h
-    simp only [Units.mul_inv, add_mul] at hh
-    exact ⟨EuclideanDomain.gcdA w (star w) * ↑v⁻¹,
-      EuclideanDomain.gcdB w (star w) * ↑v⁻¹, by
-        simpa [mul_comm, mul_left_comm, mul_assoc] using hh.symm⟩
-  · exact (hn ((hu.dvd_mul_right.mp (ht ▸ dvd_refl ramifier)).trans hd₁)).elim
+  exact (ramifier_prime.irreducible.isUnit_or_isUnit ht).resolve_right fun hu =>
+    hn ((hu.dvd_mul_right.mp (ht ▸ dvd_refl ramifier)).trans hd₁)
 
 private theorem eisenstein_units {z : Eisenstein} (h : IsUnit z) :
     z = 1 ∨ z = -1 ∨ z = ⟨0, 1⟩ ∨ z = ⟨0, -1⟩ ∨ z = ⟨1, 1⟩ ∨ z = ⟨-1, -1⟩ := by
@@ -431,38 +354,7 @@ private theorem eisenstein_cube_of_im {z : Eisenstein} {c : ℤ}
     norm_num at hd
     exact (hRe (by omega)).elim
 
-private theorem eisenstein_ramified_cube {z : Eisenstein} {c : ℤ}
-    (hcop : IsCoprime z.re z.im) (hn : z.norm = 3 * c ^ 3) (hc : ¬ (3 : ℤ) ∣ c)
-    (hd : (9 : ℤ) ∣ 2 * z.re - z.im) :
-    ∃ w : Eisenstein, z = ramifier * w ^ 3 := by
-  obtain ⟨z', hz'⟩ : ramifier ∣ z := (ramifier_dvd_iff _).mpr (by omega)
-  have hn' : z'.norm = c ^ 3 := by
-    rw [hz', map_mul, ramifier_norm] at hn
-    linarith only [hn]
-  have hr : ¬ ramifier ∣ z' := by
-    rintro ⟨k, hk⟩
-    apply hc
-    apply prime_three.dvd_of_dvd_pow (n := 3)
-    exact ⟨k.norm, by rw [← hn', hk, map_mul, ramifier_norm]⟩
-  have hg' := eisenstein_coprime_of_dvd hcop ⟨ramifier, by rw [hz', mul_comm]⟩
-    (by rw [hz', star_mul]; exact dvd_mul_right _ _) hr
-  obtain ⟨w, u, hu, he⟩ := eisenstein_cube_up_to_unit hg' hn'
-  have hIm : (3 : ℤ) ∣ (w ^ 3).im :=
-    ⟨w.re * w.im * (w.re - w.im), by rw [(eisenstein_cube_coords w).2]; ring⟩
-  have hRe : ¬ (3 : ℤ) ∣ (w ^ 3).re := by
-    intro hh
-    have hh' := (ramifier_dvd_iff _).mpr (dvd_add hh hIm)
-    exact hr (he ▸ dvd_mul_of_dvd_left hh' _)
-  rw [hz', he] at hd ⊢
-  rcases eisenstein_units hu with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨w, by simp⟩
-  · exact ⟨-w, by rw [(by decide : Odd 3).neg_pow]; simp⟩
-  all_goals
-    simp only [ramifier, re_mul, im_mul] at hd
-    norm_num at hd
-    exact (hRe (by omega)).elim
-
-end EisensteinDescent
+end EisensteinCubes
 
 private theorem coprime_sub_mul {r s : ℤ} (h : IsCoprime r s) (k : ℤ) :
     IsCoprime r (s - k * r) := by
@@ -513,352 +405,19 @@ private theorem cube_mod_three (x : ℤ) : x ^ 3 % 3 = x % 3 := by
 open QuadraticAlgebra in
 private theorem primitive_eisenstein_cube_root {z w k : Eisenstein}
     (h : IsCoprime z.re z.im) (he : z = k * w ^ 3) : IsCoprime w.re w.im := by
-  rw [Int.isCoprime_iff_gcd_eq_one]
-  let d := Int.gcd w.re w.im
-  obtain ⟨a, ha⟩ := Int.gcd_dvd_left w.re w.im
-  obtain ⟨b, hb⟩ := Int.gcd_dvd_right w.re w.im
-  have hw : w = (d : Eisenstein) * (⟨a, b⟩ : Eisenstein) := by
-    apply QuadraticAlgebra.ext
-    · simpa only [re_mul, re_natCast, im_natCast, zero_mul, mul_zero, add_zero] using ha
-    · simpa only [im_mul, re_natCast, im_natCast, zero_mul, mul_zero, add_zero] using hb
-  have hd : ∃ t : Eisenstein, z = (d : Eisenstein) * t := by
-    refine ⟨k * ((d : Eisenstein) ^ 2 * (⟨a, b⟩ : Eisenstein) ^ 3), ?_⟩
-    rw [he, hw, mul_pow, pow_succ (d : Eisenstein)]
-    ring
-  obtain ⟨t, ht⟩ := hd
-  have h₁ : (d : ℤ) ∣ z.re := ⟨t.re, by simp [ht, re_mul]⟩
-  have h₂ : (d : ℤ) ∣ z.im := ⟨t.im, by simp [ht, im_mul]⟩
-  have hu := Int.isUnit_iff.mp (h.isUnit_of_dvd' h₁ h₂)
-  change d = 1
-  omega
+  refine IsRelPrime.isCoprime fun d ha hb => ?_
+  have hd : algebraMap ℤ Eisenstein d ∣ z :=
+    he ▸ dvd_mul_of_dvd_right (dvd_pow (algebraMap_dvd_iff.mpr ⟨ha, hb⟩) (by decide)) k
+  exact h.isUnit_of_dvd' (algebraMap_dvd_iff.mp hd).1 (algebraMap_dvd_iff.mp hd).2
 
-private theorem dvd_scaled_cube_factors {l m n c : ℤ}
-    (hlm : IsCoprime l m) (hln : IsCoprime l n) (hmn : IsCoprime m n)
-    (h : l * m * n = 2 * c ^ 3) :
-    ∃ u v w : ℤ,
-      (l = 2 * u ^ 3 ∧ m = v ^ 3 ∧ n = w ^ 3) ∨
-      (l = u ^ 3 ∧ m = 2 * v ^ 3 ∧ n = w ^ 3) ∨
-      (l = u ^ 3 ∧ m = v ^ 3 ∧ n = 2 * w ^ 3) := by
-  have split {r s t : ℤ} (hrs : IsCoprime r s) (hrt : IsCoprime r t) (hst : IsCoprime s t)
-      (hh : r * s * t = 2 * c ^ 3) (hd : (2 : ℤ) ∣ r) :
-      ∃ a b e : ℤ, r = 2 * a ^ 3 ∧ s = b ^ 3 ∧ t = e ^ 3 := by
-    obtain ⟨r', hr⟩ := hd
-    rw [hr] at hrs hrt hh
-    have he : r' * s * t = c ^ 3 := by
-      apply mul_left_cancel₀ (a := (2 : ℤ)) (by decide)
-      linear_combination hh
-    have hc : IsCoprime (r' * s) t := hrt.of_mul_left_right.mul_left hst
-    obtain ⟨⟨u, hu⟩, ⟨e, he'⟩⟩ := Int.eq_pow_of_mul_eq_pow_odd hc (by decide : Odd 3) he
-    obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ :=
-      Int.eq_pow_of_mul_eq_pow_odd hrs.of_mul_left_right (by decide : Odd 3) hu
-    exact ⟨a, b, e, by rw [hr, ha], hb, he'⟩
-  have hd : (2 : ℤ) ∣ l * m * n := ⟨_, h⟩
-  rcases prime_two.dvd_or_dvd hd with hd | hn
-  · rcases prime_two.dvd_or_dvd hd with hl | hm
-    · obtain ⟨u, v, w, hh⟩ := split hlm hln hmn h hl
-      exact ⟨u, v, w, Or.inl hh⟩
-    · obtain ⟨v, u, w, hh⟩ := split hlm.symm hmn hln (by linear_combination h) hm
-      exact ⟨u, v, w, Or.inr (Or.inl ⟨hh.2.1, hh.1, hh.2.2⟩)⟩
-  · obtain ⟨w, u, v, hh⟩ := split hln.symm hmn.symm hlm (by linear_combination h) hn
-    exact ⟨u, v, w, Or.inr (Or.inr ⟨hh.2.1, hh.2.2, hh.1⟩)⟩
-
-private theorem coprime_cube_roots {a b : ℤ} (h : IsCoprime (a ^ 3) (b ^ 3)) :
-    IsCoprime a b :=
-  (h.of_isCoprime_of_dvd_left (dvd_pow_self _ (by decide : 3 ≠ 0))).of_isCoprime_of_dvd_right
-    (dvd_pow_self _ (by decide : 3 ≠ 0))
-
-private theorem ap_step_of_factors {l m n c : ℤ} (hadd : l + n = m)
-    (hlm : IsCoprime l m) (hln : IsCoprime l n) (hmn : IsCoprime m n)
-    (h : l * m * n = 2 * c ^ 3) (hc : c ≠ 0)
-    (hne₁ : m ≠ -n) (hne₂ : l ≠ n) (hne₃ : m ≠ -l) :
-    ∃ a b e : ℤ, IsCoprime a b ∧ a ≠ b ∧ e ≠ 0 ∧ a ^ 3 + b ^ 3 = 2 * e ^ 3 ∧
-      (2 * e ^ 3 = l ∨ 2 * e ^ 3 = m ∨ 2 * e ^ 3 = n) := by
-  obtain ⟨u, v, w, hh | hh | hh⟩ := dvd_scaled_cube_factors hlm hln hmn h
-  · obtain ⟨hl, hm, hn⟩ := hh
-    have hc' : IsCoprime v (-w) := by
-      rw [IsCoprime.neg_right_iff]
-      rw [hm, hn] at hmn
-      exact (coprime_cube_roots hmn)
-    refine ⟨v, -w, u, hc', ?_, ?_, by linear_combination -hadd + hl - hm + hn, Or.inl hl.symm⟩
-    · intro he
-      apply hne₁
-      rw [hm, hn, he]
-      ring
-    · rintro rfl
-      exact hc (by simpa [hl] using h)
-  · obtain ⟨hl, hm, hn⟩ := hh
-    have hc' : IsCoprime u w := by
-      rw [hl, hn] at hln
-      exact (coprime_cube_roots hln)
-    refine ⟨u, w, v, hc', ?_, ?_, by linear_combination hadd - hl + hm - hn,
-      Or.inr (Or.inl hm.symm)⟩
-    · intro he
-      exact hne₂ (by rw [hl, hn, he])
-    · rintro rfl
-      exact hc (by simpa [hm] using h)
-  · obtain ⟨hl, hm, hn⟩ := hh
-    have hc' : IsCoprime v (-u) := by
-      rw [IsCoprime.neg_right_iff]
-      rw [hm, hl] at hlm
-      exact (coprime_cube_roots hlm.symm)
-    refine ⟨v, -u, w, hc', ?_, ?_, by linear_combination -hadd + hl - hm + hn,
-      Or.inr (Or.inr hn.symm)⟩
-    · intro he
-      apply hne₃
-      rw [hm, hl, he]
-      ring
-    · rintro rfl
-      exact hc (by simpa [hn] using h)
-
-private theorem cube_pair {t n d c : ℤ} (hcop : IsCoprime t n) (hd : IsCoprime d n)
-    (hd0 : d ≠ 0) (h : t * n = d * c ^ 3) :
-    ∃ u v : ℤ, t = d * u ^ 3 ∧ n = v ^ 3 ∧ c = u * v := by
-  obtain ⟨k, hk⟩ : d ∣ t := hd.dvd_of_dvd_mul_right ⟨_, h⟩
-  rw [hk] at hcop h
-  have h' : k * n = c ^ 3 := by
-    apply mul_left_cancel₀ hd0
-    linear_combination h
-  obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ :=
-    Int.eq_pow_of_mul_eq_pow_odd hcop.of_mul_left_right (by decide : Odd 3) h'
-  exact ⟨u, v, by rw [hk, hu], hv, cube_inj (by rw [mul_pow, ← hu, ← hv, h'])⟩
-
-private theorem odd_norm_of_coprime {a b : ℤ} (h : IsCoprime a b) :
-    ¬ (2 : ℤ) ∣ a ^ 2 - a * b + b ^ 2 := by
-  intro hd
-  have ht : ∀ x y : ZMod 2, x ^ 2 - x * y + y ^ 2 = 0 → x = 0 ∧ y = 0 := by decide
-  have hcast := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mpr hd
-  push_cast at hcast
-  obtain ⟨ha, hb⟩ := ht a b hcast
-  exact prime_two.not_isUnit (h.isUnit_of_dvd'
-    ((ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp ha)
-    ((ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp hb))
-
-private theorem ap_integer_factors {a b c : ℤ} (hg : IsCoprime a b)
-    (he : a ^ 3 + b ^ 3 = 2 * c ^ 3) :
-    ∃ d u v : ℤ, (d = 1 ∨ d = 3) ∧ a + b = 2 * d ^ 2 * u ^ 3 ∧
-      a ^ 2 - a * b + b ^ 2 = d * v ^ 3 ∧ c = d * u * v ∧
-      (d = 3 → ¬ (3 : ℤ) ∣ v) ∧ (d = 1 → ¬ (3 : ℤ) ∣ a + b) := by
-  let t := a + b
-  let n := a ^ 2 - a * b + b ^ 2
-  have hEq : t * n = 2 * c ^ 3 := by dsimp [t, n]; linear_combination he
-  have ⟨i, j, hij⟩ := hg
-  have hta : IsCoprime t a := ⟨j, i - j, by dsimp [t]; linear_combination hij⟩
-  have htb : IsCoprime t b := ⟨i, j - i, by dsimp [t]; linear_combination hij⟩
-  have hs := hta.mul_right htb
-  have h2 : ¬ (2 : ℤ) ∣ n := odd_norm_of_coprime hg
-  by_cases ht : (3 : ℤ) ∣ t
-  · obtain ⟨k, hk⟩ := ht
-    let m := k * t - a * b
-    have hn : n = 3 * m := by dsimp [n, m]; linear_combination (a + b) * hk
-    have hm : IsCoprime t m := by
-      have h' : m = -(a * b) - (-k) * t := by dsimp [m]; ring
-      rw [h']
-      exact coprime_sub_mul ((IsCoprime.neg_right_iff ..).mpr hs) (-k)
-    have hm3 : ¬ (3 : ℤ) ∣ m := fun h => prime_three.not_isUnit (hm.isUnit_of_dvd' ⟨k, hk⟩ h)
-    have hm2 : ¬ (2 : ℤ) ∣ m := fun h => h2 (hn ▸ dvd_mul_of_dvd_right h 3)
-    have hc3 : (3 : ℤ) ∣ c := by
-      apply prime_three.dvd_of_dvd_pow (n := 3)
-      exact ((prime_three.dvd_or_dvd (hEq ▸ ⟨t * m, by rw [hn]; ring⟩)).resolve_left
-        (by decide : ¬ (3 : ℤ) ∣ 2))
-    obtain ⟨c', hc'⟩ := hc3
-    have h' : t * m = 18 * c' ^ 3 := by
-      rw [hn, hc'] at hEq
-      apply mul_left_cancel₀ (a := (3 : ℤ)) (by decide)
-      linear_combination hEq
-    have h18 : IsCoprime 18 m := by
-      have h3 : IsCoprime (3 ^ 2 : ℤ) m :=
-        (prime_three.coprime_iff_not_dvd.mpr hm3).pow_left
-      simpa using (prime_two.coprime_iff_not_dvd.mpr hm2).mul_left h3
-    obtain ⟨u, v, hu, hv, huv⟩ := cube_pair hm h18 (by decide) h'
-    refine ⟨3, u, v, Or.inr rfl, by norm_num; exact hu, ?_, ?_, ?_, by simp⟩
-    · change n = _
-      rw [hn, hv]
-    · rw [hc', huv]; ring
-    · intro _ h
-      exact hm3 (hv ▸ dvd_pow h (by decide : 3 ≠ 0))
-  · have hct := (prime_three.coprime_iff_not_dvd.mpr ht).symm.mul_right hs
-    have hc : IsCoprime t n := by
-      have hnt : n = -(3 * (a * b) - t * t) := by dsimp [n, t]; ring
-      rw [hnt, IsCoprime.neg_right_iff]
-      exact coprime_sub_mul hct t
-    obtain ⟨u, v, hu, hv, huv⟩ :=
-      cube_pair hc (prime_two.coprime_iff_not_dvd.mpr h2) (by decide) hEq
-    exact ⟨1, u, v, Or.inl rfl, by simpa using hu, by simpa using hv,
-      by simpa using huv, by simp, fun _ => ht⟩
-
--- The trace factors of an Eisenstein cube give a solution with smaller middle cube root.
-open QuadraticAlgebra in
-private theorem cubes_ap_descent {a b c : ℤ} (hg : IsCoprime a b) (hne : a ≠ b)
-    (hc : c ≠ 0) (he : a ^ 3 + b ^ 3 = 2 * c ^ 3) :
-    ∃ x y z : ℤ, IsCoprime x y ∧ x ≠ y ∧ z ≠ 0 ∧
-      x ^ 3 + y ^ 3 = 2 * z ^ 3 ∧ z.natAbs < c.natAbs := by
-  have habs : 1 < |c| := by
-    by_contra! h
-    have h' : c = 1 ∨ c = -1 := by
-      have := abs_le.mp h
-      omega
-    rcases h' with rfl | rfl
-    · have hh := (cube_sub_cube_eq_two_or_one_iff a (-b)).1.mp (by linear_combination he)
-      simp only [Prod.mk.injEq] at hh
-      omega
-    · have hh := (cube_sub_cube_eq_two_or_one_iff (-a) b).1.mp (by linear_combination -he)
-      simp only [Prod.mk.injEq] at hh
-      omega
-  obtain ⟨d, u, v, hd, htrace, hnorm, hcenter, hv3, hUnram⟩ := ap_integer_factors hg he
-  let α : Eisenstein := ⟨b, b - a⟩
-  have hα : IsCoprime α.re α.im := by
-    obtain ⟨m, n, h⟩ := hg
-    exact ⟨m + n, -m, by dsimp [α]; linear_combination h⟩
-  have hn : α.norm = d * v ^ 3 := by rw [eisenstein_norm]; dsimp [α]; linear_combination hnorm
-  have hT : 2 * α.re - α.im = 2 * d ^ 2 * u ^ 3 := by dsimp [α]; linarith only [htrace]
-  have hdpos : 0 < d := by rcases hd with rfl | rfl <;> decide
-  have hu : u ≠ 0 := by
-    intro hh
-    exact hc (by simpa [hh] using hcenter)
-  have hv : 0 < v := by
-    apply (cube_lt (a := 0)).mp
-    norm_num
-    have hα0 : α ≠ 0 := by
-      intro h
-      have h₁ := congrArg QuadraticAlgebra.re h
-      have h₂ := congrArg QuadraticAlgebra.im h
-      exact hne (by dsimp [α] at h₁ h₂; omega)
-    exact pos_of_mul_pos_right (hn ▸ eisenstein_norm_pos hα0) hdpos.le
-  have hvle : v ≤ |c| := by
-    rw [hcenter, abs_mul, abs_mul, abs_of_pos hdpos, abs_of_pos hv]
-    apply le_mul_of_one_le_left hv.le
-    have h₁ : 1 ≤ |u| := by
-      have h₁ := abs_pos.mpr hu
-      omega
-    have := mul_le_mul_of_nonneg_left h₁ hdpos.le
-    nlinarith only [this, hdpos]
-  have finish {l m n E : ℤ} (hadd : l + n = m)
-      (hlm : IsCoprime l m) (hln : IsCoprime l n) (hmn : IsCoprime m n)
-      (hprod : l * m * n = 2 * E ^ 3) (hE : E ≠ 0)
-      (hne₁ : m ≠ -n) (hne₂ : l ≠ n) (hne₃ : m ≠ -l)
-      (hl : l ^ 2 ≤ 4 * v) (hm : m ^ 2 ≤ 4 * v) (hn : n ^ 2 ≤ 4 * v) :
-      ∃ x y z : ℤ, IsCoprime x y ∧ x ≠ y ∧ z ≠ 0 ∧
-        x ^ 3 + y ^ 3 = 2 * z ^ 3 ∧ z.natAbs < c.natAbs := by
-    obtain ⟨x, y, z, hxy, hneq, hz, he', heven⟩ :=
-      ap_step_of_factors hadd hlm hln hmn hprod hE hne₁ hne₂ hne₃
-    refine ⟨x, y, z, hxy, hneq, hz, he', ?_⟩
-    rw [← Nat.cast_lt (α := ℤ), Int.natCast_natAbs, Int.natCast_natAbs]
-    by_contra! hc'
-    have hz2 : |z| ^ 2 ≤ |z| ^ 6 := by
-      have hz' : 1 ≤ |z| := by omega
-      exact pow_le_pow_right₀ hz' (by decide)
-    have hvc : v < |z| ^ 2 := by
-      nlinarith [mul_nonneg (by omega : 0 ≤ |z| - 2) (abs_nonneg z)]
-    have hbound : (2 * z ^ 3) ^ 2 ≤ 4 * v := by
-      rcases heven with hh | hh | hh <;> rw [hh] <;> assumption
-    have h₆ : |z| ^ 6 = (z ^ 3) ^ 2 := by
-      rw [← pow_mul]
-      change |z| ^ 6 = z ^ 6
-      rcases le_or_gt 0 z with h | h
-      · rw [abs_of_nonneg h]
-      · rw [abs_of_neg h, (by decide : Even 6).neg_pow]
-    rw [h₆] at hz2
-    nlinarith only [hz2, hvc, hbound]
-  rcases hd with rfl | rfl
-  · have h3 : ¬ ramifier ∣ α := by
-      rw [ramifier_dvd_iff]
-      intro h
-      exact hUnram rfl (by dsimp [α] at h; omega)
-    have him : (3 : ℤ) ∣ α.im := by
-      have h₁ := cube_mod_three a
-      have h₂ := cube_mod_three b
-      have h₃ := cube_mod_three c
-      have hc' := cube_mod_nine c
-      have ha' := cube_mod_nine a
-      have hb' := cube_mod_nine b
-      have hn' : ¬ (3 : ℤ) ∣ a + b := by
-        intro hh
-        exact h3 ((ramifier_dvd_iff _).mpr (by dsimp [α]; omega))
-      dsimp [α]
-      omega
-    obtain ⟨w, hw⟩ := eisenstein_cube_of_im hα (by simpa using hn) him h3
-    have hg' := primitive_eisenstein_cube_root hα (by simpa using hw : α = 1 * w ^ 3)
-    let A := w.re
-    let B := w.im
-    have hwv : w.norm = v := cube_inj (by rw [hw, map_pow, one_mul] at hn; exact hn)
-    have hN : A ^ 2 - A * B + B ^ 2 = v := by simpa [A, B, eisenstein_norm] using hwv
-    have hb3 : ¬ (3 : ℤ) ∣ A + B := by
-      intro h
-      exact h3 (hw ▸ dvd_pow ((ramifier_dvd_iff _).mpr h) (by decide : 3 ≠ 0))
-    obtain ⟨h₁, h₂, h₃⟩ := trace_coprime hg' hb3
-    have htr : (A + B) * (2 * A - B) * (A - 2 * B) = 2 * u ^ 3 := by
-      rw [hw, (eisenstein_cube_coords w).1, (eisenstein_cube_coords w).2] at hT
-      dsimp [A, B]
-      linear_combination hT
-    have hB : 3 * A * B * (A - B) ≠ 0 := by
-      rw [← (eisenstein_cube_coords w).2, ← hw]
-      exact sub_ne_zero.mpr hne.symm
-    refine finish (l := A + B) (m := 2 * A - B) (n := A - 2 * B) (E := u)
-      (by ring) h₁ h₂ h₃ htr hu ?_ ?_ ?_ ?_ ?_ ?_
-    · intro h
-      apply hB
-      have hh : A - B = 0 := by omega
-      rw [hh, mul_zero]
-    · intro h
-      apply hB
-      have hh : B = 0 := by omega
-      rw [hh]; ring
-    · intro h
-      apply hB
-      have hh : A = 0 := by omega
-      rw [hh]; ring
-    · rw [← hN]; nlinarith only [sq_nonneg (A - B)]
-    · rw [← hN]; nlinarith only [sq_nonneg B]
-    · rw [← hN]; nlinarith only [sq_nonneg A]
-  · have h9 : (9 : ℤ) ∣ 2 * α.re - α.im := ⟨2 * u ^ 3, by linear_combination hT⟩
-    obtain ⟨w, hw⟩ := eisenstein_ramified_cube hα hn (hv3 rfl) h9
-    have hg' := primitive_eisenstein_cube_root hα hw
-    let A := w.re
-    let B := w.im
-    have hwv : w.norm = v := by
-      rw [hw, map_mul, ramifier_norm, map_pow] at hn
-      exact cube_inj (by linarith only [hn])
-    have hN : A ^ 2 - A * B + B ^ 2 = v := by simpa [A, B, eisenstein_norm] using hwv
-    have hRam (y : Eisenstein) : 2 * (ramifier * y).re - (ramifier * y).im = -3 * y.im := by
-      simp only [ramifier, re_mul, im_mul]
-      ring
-    have htr : B * A * (A - B) = 2 * (-u) ^ 3 := by
-      rw [hw, hRam, (eisenstein_cube_coords w).2] at hT
-      dsimp [A, B]
-      apply mul_left_cancel₀ (a := (9 : ℤ)) (by decide)
-      linear_combination -hT
-    have hbA : IsCoprime B A := hg'.symm
-    have hbDiff : IsCoprime B (A - B) := by simpa using coprime_sub_mul hbA 1
-    have haDiff : IsCoprime A (A - B) := by
-      obtain ⟨i, j, hij⟩ : IsCoprime A B := hg'
-      exact ⟨i + j, -j, by linear_combination hij⟩
-    have hnv : ¬ (3 : ℤ) ∣ v := hv3 rfl
-    refine finish (l := B) (m := A) (n := A - B) (E := -u)
-      (by ring) hbA hbDiff haDiff htr (neg_ne_zero.mpr hu) ?_ ?_ ?_ ?_ ?_ ?_
-    · intro h
-      refine hnv ⟨A ^ 2, ?_⟩
-      have hh : B = 2 * A := by omega
-      rw [← hN, hh]
-      ring
-    · intro h
-      refine hnv ⟨B ^ 2, ?_⟩
-      have hh : A = 2 * B := by omega
-      rw [← hN, hh]
-      ring
-    · intro h
-      exact hnv ⟨B ^ 2, by rw [← hN, h]; ring⟩
-    · rw [← hN]; nlinarith only [sq_nonneg A, sq_nonneg B, sq_nonneg (A - B)]
-    · rw [← hN]; nlinarith only [sq_nonneg A, sq_nonneg B, sq_nonneg (A - B)]
-    · rw [← hN]; nlinarith only [sq_nonneg A, sq_nonneg B, sq_nonneg (A - B)]
-
-private theorem primitive_cubes_ap {a b c : ℤ} (hg : IsCoprime a b) (hc : c ≠ 0)
+/-- If integers `a`, `b` and `c` satisfy `a ^ 3 + b ^ 3 = 2 * c ^ 3` and `c ≠ 0`, then `a = b`. -/
+private theorem eq_of_cube_add_cube_eq_two_mul_cube {a b c : ℤ} (hc : c ≠ 0)
     (he : a ^ 3 + b ^ 3 = 2 * c ^ 3) : a = b := by
-  by_contra hne
-  generalize hm : c.natAbs = n
-  induction n using Nat.strong_induction_on generalizing a b c with
-  | ind n ih =>
-    obtain ⟨x, y, z, hxy, hneq, hz, he', hlt⟩ := cubes_ap_descent hg hne hc he
-    exact ih z.natAbs (hm ▸ hlt) hxy hz he' hneq rfl
+  have hc' : (c : ℚ) ≠ 0 := by exact_mod_cast hc
+  have he' : (a : ℚ) ^ 3 + (b : ℚ) ^ 3 = 2 * (c : ℚ) ^ 3 := by exact_mod_cast he
+  obtain ⟨ha, hb⟩ := (rat_cube_add_cube_eq_two_iff (a / c) (b / c)).mp (by
+    rw [div_pow, div_pow, ← add_div, he', mul_div_cancel_right₀ _ (pow_ne_zero 3 hc')])
+  exact_mod_cast ((div_eq_one_iff_eq hc').mp ha).trans ((div_eq_one_iff_eq hc').mp hb).symm
 
 private theorem scale_coprime {e n : ℤ} (he : e = 1 ∨ e = 2 ∨ e = 4)
     (hn : ¬ (2 : ℤ) ∣ n) : IsCoprime e n := by
@@ -1241,24 +800,16 @@ private theorem not_ramified_quadratic_cube {p : ℕ} (hp : p.Prime) {x e f u v 
     by_cases hpL : (p : ℤ) ∣ L
     · obtain ⟨n, hn⟩ := traceCube (hLN.symm.mul_right hMN.symm) hN2
         (no_both hLN hpL) (by linear_combination htr)
-      have hh : IsCoprime A N := by
-        refine coprime_linear (d := 2) hAB ⟨2, 0, by ring⟩ ⟨1, -1, by dsimp [N]; ring⟩
-          (prime_two.coprime_iff_not_dvd.mpr hA2)
       change N = n ^ 3 at hn
-      rw [ha, hn] at hh
       have hdn : d ≠ 0 := fun he => hD0 (by simp [hd, he])
-      have eq := primitive_cubes_ap (coprime_cube_roots hh) hdn
+      have eq := eq_of_cube_add_cube_eq_two_mul_cube (a := a) (b := n) hdn
         (by dsimp [D, N] at hd hn; linear_combination hd * 2 - ha - hn)
       exact hB0 (by rw [eq] at ha; dsimp [N] at hn; omega)
     · obtain ⟨l, hl'⟩ := traceCube (hLM.mul_right hLN) hL2 hpL (by linear_combination htr)
-      have hh : IsCoprime L D := by
-        exact coprime_linear (d := 2) hAB ⟨1, 1, by dsimp [L, D]; ring⟩
-          ⟨1, -1, by dsimp [L, D]; ring⟩ (prime_two.coprime_iff_not_dvd.mpr hL2)
       change L = l ^ 3 at hl'
       change D = d ^ 3 at hd
-      rw [hl', hd] at hh
       have han : a ≠ 0 := fun he => hA0 (by simp [ha, he])
-      have eq := primitive_cubes_ap (coprime_cube_roots hh) han
+      have eq := eq_of_cube_add_cube_eq_two_mul_cube (a := l) (b := d) han
         (by dsimp [D, L] at hd hl'; linear_combination ha * 2 - hd - hl')
       exact hB0 (by rw [eq] at hl'; dsimp [L, D] at hl' hd; omega)
   -- Otherwise exactly one of the outer trace factors is even. The congruences modulo
@@ -1267,7 +818,7 @@ private theorem not_ramified_quadratic_cube {p : ℕ} (hp : p.Prime) {x e f u v 
   have process {R S E O : ℤ}
       (hR : R ≠ 0) (hS2 : ¬ (2 : ℤ) ∣ S) (hO2 : ¬ (2 : ℤ) ∣ O)
       (hO1 : O % 3 = 1) (hEm : E % 9 = O % 9) (hMm : M % 9 = (2 * O) % 9)
-      (hSR : IsCoprime S R) (hSM : IsCoprime S M)
+      (hSR : IsCoprime S R)
       (hME : IsCoprime M E) (hMO : IsCoprime M O) (hEO : IsCoprime E O)
       (hSum : M = R + S) (hO : M = -S → O = -5 * S)
       (hPR : R * (S * B) = 3 * e * u ^ 3) (hS3 : ¬ (3 : ℤ) ∣ S)
@@ -1312,12 +863,9 @@ private theorem not_ramified_quadratic_cube {p : ℕ} (hp : p.Prime) {x e f u v 
       exact ⟨r, by rw [hr', hr, he2]⟩
     obtain ⟨s, hsc⟩ := coeffCube (hSR.mul_right hSB) hS2 hS3 (by linear_combination hPR)
     obtain ⟨r, hrc⟩ := hRcube
-    have cop : IsCoprime m (-s) := by
-      rw [IsCoprime.neg_right_iff]
-      rw [hsc, hm] at hSM
-      exact (coprime_cube_roots hSM.symm)
     have hr0 : r ≠ 0 := fun he => hR (by simp [hrc, he])
-    have heq := primitive_cubes_ap cop hr0 (by linear_combination hSum - hm + hsc + hrc)
+    have heq := eq_of_cube_add_cube_eq_two_mul_cube (a := m) (b := -s) hr0
+      (by linear_combination hSum - hm + hsc + hrc)
     have hEq : M = -S := by rw [hm, hsc, heq]; ring
     have hU := Int.isUnit_iff.mp (hSR.isUnit_of_dvd' (dvd_refl S)
       ⟨-2, by omega⟩)
@@ -1336,21 +884,13 @@ private theorem not_ramified_quadratic_cube {p : ℕ} (hp : p.Prime) {x e f u v 
   by_cases hA2 : (2 : ℤ) ∣ A
   · apply process (R := A) (S := D) (E := N) (O := L)
       hA0 (by dsimp [D]; omega) (by dsimp [L]; omega) hL1 hmod.1.symm hmod.2
-      hAD.symm (by
-        convert coprime_sub_mul hAD.symm (-1) using 1
-        dsimp [D, M]
-        ring)
-      hMN hLM.symm hLN.symm (by dsimp [D, M]; ring)
+      hAD.symm hMN hLM.symm hLN.symm (by dsimp [D, M]; ring)
       (by dsimp [D, M, L]; omega) (by linear_combination hABD) hD3 hA3 hDB hAB
       (by linear_combination htr)
   · apply process (R := D) (S := A) (E := L) (O := N)
       hD0 hA2 (by dsimp [N]; omega) hN1 hmod.1
       (hmod.2.trans (Int.ModEq.mul_left 2 hmod.1))
-      hAD (by
-        convert coprime_sub_mul hAD (-1) using 1
-        dsimp [D, M]
-        ring)
-      hLM.symm hMN hLN (by dsimp [D, M]; ring)
+      hAD hLM.symm hMN hLN (by dsimp [D, M]; ring)
       (by dsimp [D, M, N]; omega) (by linear_combination hABD) hA3 hD3 hAB hDB
       (by linear_combination htr)
 
