@@ -444,12 +444,19 @@ private lemma integral_mul_of_disjoint {x : Fin 2 → ℕ → Ω → ℝ} (hx : 
     ((hΦ.mono (sig_le hx A) le_rfl).aestronglyMeasurable)
     ((hΨ.mono (sig_le hx B) le_rfl).aestronglyMeasurable)
 
--- A bounded measurable function is integrable.
-private lemma integrable_of_bound [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : Measurable f)
+-- A bounded measurable real function is integrable against a finite measure.
+private lemma integrable_of_bound [IsFiniteMeasure P] {f : Ω → ℝ} (hf : Measurable f)
     (C : ℝ) (h : ∀ ω, |f ω| ≤ C) : Integrable f P :=
   Integrable.of_bound hf.aestronglyMeasurable C (ae_of_all _ fun ω => by
     rw [Real.norm_eq_abs]
     exact h ω)
+
+-- Every natural power of a bounded measurable real function is integrable against a finite measure.
+private lemma integrable_pow_of_bound [IsFiniteMeasure P] {f : Ω → ℝ} (hf : Measurable f)
+    {C : ℝ} (h : ∀ ω, |f ω| ≤ C) (q : ℕ) : Integrable (fun ω => f ω ^ q) P :=
+  integrable_of_bound (hf.pow_const q) (C ^ q) fun ω => by
+    rw [abs_pow]
+    exact pow_le_pow_left₀ (abs_nonneg _) (h ω) q
 
 /-! ### Moments of sums of independent centred samples -/
 
@@ -469,10 +476,8 @@ private lemma moments_sum {k : Fin 2} {Z : ℕ → Ω → ℝ}
     ∫ ω, (∑ i ∈ range m, Z i ω) ^ 2 ∂P = ∑ i ∈ range m, ∫ ω, Z i ω ^ 2 ∂P ∧
     ∫ ω, (∑ i ∈ range m, Z i ω) ^ 4 ∂P ≤ 3 * m ^ 2 := by
   have hZm : ∀ i, Measurable (Z i) := fun i => (hZ i).mono (sig_le hx _) le_rfl
-  have hZint : ∀ i (q : ℕ), Integrable (fun ω => Z i ω ^ q) P := fun i q =>
-    integrable_of_bound ((hZm i).pow_const q) 1 fun ω => by
-      rw [abs_pow]
-      exact pow_le_one₀ (abs_nonneg _) (hZ1 i ω)
+  have hZint : ∀ i (q : ℕ), Integrable (fun ω => Z i ω ^ q) P := fun i =>
+    integrable_pow_of_bound (hZm i) (hZ1 i)
   induction m with
   | zero => simp
   | succ m ih =>
@@ -483,10 +488,8 @@ private lemma moments_sum {k : Fin 2} {Z : ℕ → Ω → ℝ}
       refine (abs_sum_le_sum_abs _ _).trans ?_
       calc ∑ i ∈ range m, |Z i ω| ≤ ∑ _i ∈ range m, (1 : ℝ) := sum_le_sum fun i _ => hZ1 i ω
         _ = m := by simp
-    have hSint : ∀ q : ℕ, Integrable (fun ω => S ω ^ q) P := fun q =>
-      integrable_of_bound (hSmeas.pow_const q) ((m : ℝ) ^ q) fun ω => by
-        rw [abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hSb ω) q
+    have hSint : ∀ q : ℕ, Integrable (fun ω => S ω ^ q) P :=
+      integrable_pow_of_bound hSmeas hSb
     have hdisj : Disjoint {p : Fin 2 × ℕ | p.1 = k ∧ p.2 < m} {(k, m)} := by
       rw [Set.disjoint_singleton_right]
       simp
@@ -513,12 +516,10 @@ private lemma moments_sum {k : Fin 2} {Z : ℕ → Ω → ℝ}
       simp only [hsplit]
       exact h1.add h2
     have hI : ∀ a b : ℕ, Integrable (fun ω => S ω ^ a * Z m ω ^ b) P := fun a b =>
-      integrable_of_bound ((hSmeas.pow_const a).mul ((hZm m).pow_const b)) ((m : ℝ) ^ a)
-        fun ω => by
-          rw [abs_mul, abs_pow, abs_pow]
-          exact mul_le_of_le_one_right (by positivity)
-            (pow_le_one₀ (abs_nonneg _) (hZ1 m ω)) |>.trans
-            (pow_le_pow_left₀ (abs_nonneg _) (hSb ω) a)
+      (hSint a).mul_bdd (c := 1) ((hZm m).pow_const b).aestronglyMeasurable
+        (ae_of_all _ fun ω => by
+          rw [Real.norm_eq_abs, abs_pow]
+          exact pow_le_one₀ (abs_nonneg _) (hZ1 m ω))
     have hS1 : ∫ ω, S ω ^ 1 ∂P = 0 := by simpa using hS0
     have hpow0 : ∀ a : ℕ, ∫ ω, S ω ^ a * Z m ω ^ 0 ∂P = ∫ ω, S ω ^ a ∂P := fun a => by
       simp
@@ -668,9 +669,7 @@ private lemma stage_moments (k : Fin 2) (m : ℕ) :
       by nlinarith [sq_nonneg (x k i ω - μ k)]⟩
   have hY0 : ∀ i, ∫ ω, ((x k i ω - μ k) ^ 2 - σ2 k) ∂P = 0 := fun i => by
     have hint : Integrable (fun ω => (x k i ω - μ k) ^ 2) P :=
-      integrable_of_bound (((hx k i).sub_const _).pow_const 2) 1 fun ω => by
-        rw [abs_pow]
-        exact pow_le_one₀ (abs_nonneg _) (hb i ω)
+      integrable_pow_of_bound ((hx k i).sub_const _) (hb i) 2
     rw [integral_sub hint (integrable_const _), hZ2, integral_const]
     simp
   obtain ⟨hSm, hS0, hS2, hS4⟩ := moments_sum hx hind hZ hb hZ0 m
@@ -743,10 +742,7 @@ private lemma var_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
   have hYint : Integrable (fun ω => ∑ i ∈ range m, ((x k i ω - μ k) ^ 2 - σ2 k)) P :=
     integrable_of_bound hYmeas m hYb
   have hS2int : Integrable (fun ω => cS x μ m k ω ^ 2 / m) P :=
-    integrable_of_bound ((hSmeas.pow_const 2).div_const _) m fun ω => by
-      rw [abs_div, abs_of_pos hm0, div_le_iff₀ hm0, abs_pow]
-      have := hSb ω
-      nlinarith [abs_nonneg (cS x μ m k ω)]
+    (integrable_pow_of_bound hSmeas hSb 2).div_const _
   have hVint : Integrable (cV x m k) P := integrable_of_bound hVmeas 2 fun ω => by
     rw [abs_of_nonneg (hVb ω).1]
     exact (hVb ω).2
@@ -785,20 +781,14 @@ private lemma var_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
         _ = cS x μ m k ω ^ 4 := by rw [pow_abs, abs_of_nonneg (by positivity)]
     rw [show σ2 k - cS x μ m k ω ^ 2 / m = σ2 k + -(cS x μ m k ω ^ 2 / m) by ring] at h1 ⊢
     nlinarith
+  have hVerr : ∀ ω, |cV x m k ω - σ2 k| ≤ 2 := fun ω =>
+    abs_le.2 ⟨by linarith [(hVb ω).1], by linarith [(hVb ω).2]⟩
   have hV4int : Integrable (fun ω => (cV x m k ω - σ2 k) ^ 4) P :=
-    integrable_of_bound ((hVmeas.sub_const _).pow_const 4) 16 fun ω => by
-      rw [abs_pow]
-      have : |cV x m k ω - σ2 k| ≤ 2 := abs_le.2 ⟨by linarith [(hVb ω).1], by linarith [(hVb ω).2]⟩
-      calc |cV x m k ω - σ2 k| ^ 4 ≤ 2 ^ 4 := pow_le_pow_left₀ (abs_nonneg _) this 4
-        _ = 16 := by norm_num
+    integrable_pow_of_bound (hVmeas.sub_const _) hVerr 4
   have hS4int : Integrable (fun ω => cS x μ m k ω ^ 4) P :=
-    integrable_of_bound (hSmeas.pow_const 4) ((m : ℝ) ^ 4) fun ω => by
-      rw [abs_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 4
+    integrable_pow_of_bound hSmeas hSb 4
   have hY4int : Integrable (fun ω => (∑ i ∈ range m, ((x k i ω - μ k) ^ 2 - σ2 k)) ^ 4) P :=
-    integrable_of_bound (hYmeas.pow_const 4) ((m : ℝ) ^ 4) fun ω => by
-      rw [abs_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hYb ω) 4
+    integrable_pow_of_bound hYmeas hYb 4
   have h4 : ((m : ℝ) - 1) ^ 4 * ∫ ω, (cV x m k ω - σ2 k) ^ 4 ∂P ≤ 216 * m ^ 2 + 64 := by
     have i1 : Integrable (fun ω => 8 * (∑ i ∈ range m, ((x k i ω - μ k) ^ 2 - σ2 k)) ^ 4) P :=
       hY4int.const_mul 8
@@ -828,11 +818,7 @@ private lemma var_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
   refine ⟨hVm, hVb, hid, hmean, hV4, ?_⟩
   -- The second moment, by `z² ≤ (m z⁴ + 1 / m) / 2`.
   have hV2int : Integrable (fun ω => (cV x m k ω - σ2 k) ^ 2) P :=
-    integrable_of_bound ((hVmeas.sub_const _).pow_const 2) 4 fun ω => by
-      rw [abs_pow]
-      have : |cV x m k ω - σ2 k| ≤ 2 := abs_le.2 ⟨by linarith [(hVb ω).1], by linarith [(hVb ω).2]⟩
-      calc |cV x m k ω - σ2 k| ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) this 2
-        _ = 4 := by norm_num
+    integrable_pow_of_bound (hVmeas.sub_const _) hVerr 2
   have hpt2 : ∀ ω, (cV x m k ω - σ2 k) ^ 2 ≤
       (m * (cV x m k ω - σ2 k) ^ 4 + 1 / m) / 2 := fun ω => by
     have h := sq_nonneg ((m : ℝ) * (cV x m k ω - σ2 k) ^ 2 - 1)
@@ -885,12 +871,8 @@ private lemma cov_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
     have h2 : (m : ℝ) * σ2 k ≤ m := mul_le_of_le_one_right hm0.le hs1
     have h3 : 0 ≤ (m : ℝ) * σ2 k := mul_nonneg hm0.le hs0
     exact abs_le.2 ⟨by nlinarith [sq_nonneg (S ω)], by linarith⟩
-  have hS2int : Integrable (fun ω => S ω ^ 2) P :=
-    integrable_of_bound (hSmeas.pow_const 2) ((m : ℝ) ^ 2) fun ω => by
-      rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 2
-  have hS4int : Integrable (fun ω => S ω ^ 4) P :=
-    integrable_of_bound (hSmeas.pow_const 4) ((m : ℝ) ^ 4) fun ω => by
-      rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 4
+  have hS2int : Integrable (fun ω => S ω ^ 2) P := integrable_pow_of_bound hSmeas hSb 2
+  have hS4int : Integrable (fun ω => S ω ^ 4) P := integrable_pow_of_bound hSmeas hSb 4
   have hQ0 : ∫ ω, Q ω ∂P = 0 := by
     rw [hQdef, integral_sub hS2int (integrable_const _), hS2, integral_const]
     simp
@@ -924,8 +906,7 @@ private lemma cov_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
     have hYint : ∀ i, Integrable (fun ω => (x k i ω - μ k) ^ 2 - σ2 k) P := fun i =>
       integrable_of_bound ((((hx k i).sub_const _).pow_const 2).sub_const _) 1 (hYbd i)
     have hY0 : ∀ i, ∫ ω, ((x k i ω - μ k) ^ 2 - σ2 k) ∂P = 0 := fun i => by
-      rw [integral_sub (integrable_of_bound (((hx k i).sub_const _).pow_const 2) 1
-        fun ω => by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg _) (hb i ω))
+      rw [integral_sub (integrable_pow_of_bound ((hx k i).sub_const _) (hb i) 2)
         (integrable_const _), hσ, integral_const]
       simp
     -- `E [Q Y_i] = E [Z_i² Y_i]`, at most `1`.
@@ -1005,16 +986,13 @@ private lemma cov_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
         rw [abs_mul, abs_pow]
         exact mul_le_one_of (pow_le_one₀ (abs_nonneg _) (hb i ω)) (abs_nonneg _) (hYbd i ω)
       simpa using this
+    have hQTop : MemLp Q ⊤ P := memLp_top_of_bound hQmeas.aestronglyMeasurable _ (ae_of_all _ hQb)
+    have iQS : Integrable (fun ω => Q ω * S ω ^ 2) P := hS2int.mul_of_top_right hQTop
     -- `E [Q S²]` is at most `4 m²` in absolute value.
     have hQS : |∫ ω, Q ω * S ω ^ 2 ∂P| ≤ 4 * m ^ 2 := by
-      have i1 : Integrable (fun ω => Q ω * S ω ^ 2) P :=
-        integrable_of_bound (hQmeas.mul (hSmeas.pow_const 2)) ((m ^ 2 + m) * m ^ 2) fun ω => by
-          rw [abs_mul, abs_pow]
-          exact mul_le_mul (hQb ω) (pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 2) (by positivity)
-            (by positivity)
       have i2 : Integrable (fun ω => S ω ^ 4 + m * S ω ^ 2) P := hS4int.add (hS2int.const_mul _)
       refine (abs_integral_le_integral_abs).trans ?_
-      have h := integral_mono i1.abs i2 fun ω => by
+      have h := integral_mono iQS.abs i2 fun ω => by
         change |Q ω * S ω ^ 2| ≤ S ω ^ 4 + m * S ω ^ 2
         rw [hQdef]
         simp only
@@ -1026,36 +1004,14 @@ private lemma cov_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
       nlinarith [mul_le_of_le_one_right hm0.le hs1]
     -- Putting the pieces together.
     have hYsint : Integrable (fun ω => Q ω * ∑ i ∈ range m, ((x k i ω - μ k) ^ 2 - σ2 k)) P :=
-      integrable_of_bound (hQmeas.mul (Finset.measurable_sum _ fun i _ =>
-        (((hx k i).sub_const _).pow_const 2).sub_const _)) ((m ^ 2 + m) * m) fun ω => by
-        rw [abs_mul]
-        refine mul_le_mul (hQb ω) ((abs_sum_le_sum_abs _ _).trans ?_) (abs_nonneg _)
-          (by positivity)
-        calc ∑ i ∈ range m, |(x k i ω - μ k) ^ 2 - σ2 k| ≤ ∑ _i ∈ range m, (1 : ℝ) :=
-              sum_le_sum fun i _ => hYbd i ω
-          _ = m := by simp
-    have hcint : Integrable (fun ω => Q ω * (σ2 k - S ω ^ 2 / m)) P := by
-      have : (fun ω => Q ω * (σ2 k - S ω ^ 2 / m)) =
-          fun ω => σ2 k * Q ω - (Q ω * S ω ^ 2) / m := by
-        funext ω; field_simp
-      rw [this]
-      refine ((integrable_of_bound hQmeas _ hQb).const_mul _).sub
-        (Integrable.div_const ?_ _)
-      exact integrable_of_bound (hQmeas.mul (hSmeas.pow_const 2)) ((m ^ 2 + m) * m ^ 2)
-        fun ω => by
-          rw [abs_mul, abs_pow]
-          exact mul_le_mul (hQb ω) (pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 2) (by positivity)
-            (by positivity)
+      (integrable_finsetSum _ fun i _ => hYint i).mul_of_top_right hQTop
+    have hcint : Integrable (fun ω => Q ω * (σ2 k - S ω ^ 2 / m)) P :=
+      ((integrable_const _).sub (hS2int.div_const _)).mul_of_top_right hQTop
     have hc : ∫ ω, Q ω * (σ2 k - S ω ^ 2 / m) ∂P = -(∫ ω, Q ω * S ω ^ 2 ∂P) / m := by
       have e : (fun ω => Q ω * (σ2 k - S ω ^ 2 / m)) =
           fun ω => σ2 k * Q ω - (Q ω * S ω ^ 2) / m := by
         funext ω; field_simp
-      have iQ : Integrable Q P := integrable_of_bound hQmeas _ hQb
-      have iQS : Integrable (fun ω => Q ω * S ω ^ 2) P :=
-        integrable_of_bound (hQmeas.mul (hSmeas.pow_const 2)) ((m ^ 2 + m) * m ^ 2) fun ω => by
-          rw [abs_mul, abs_pow]
-          exact mul_le_mul (hQb ω) (pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 2) (by positivity)
-            (by positivity)
+      have iQ : Integrable Q P := hQTop.integrable le_top
       rw [e, integral_sub (iQ.const_mul _) (iQS.div_const _), integral_const_mul, integral_div,
         hQ0]
       ring
@@ -1076,10 +1032,7 @@ private lemma cov_moments (k : Fin 2) {m : ℕ} (hm : 2 ≤ m) :
         calc ∑ i ∈ range m, |∫ ω, Q ω * ((x k i ω - μ k) ^ 2 - σ2 k) ∂P|
             ≤ ∑ _i ∈ range m, (1 : ℝ) := sum_le_sum hQY
           _ = m := by simp
-      · exact integrable_of_bound (hQmeas.mul ((((hx k i).sub_const _).pow_const 2).sub_const
-          _)) (m ^ 2 + m) fun ω => by
-          rw [abs_mul]
-          exact mul_le_of_le_one_right (abs_nonneg _) (hYbd i ω) |>.trans (hQb ω)
+      · exact (hYint i).mul_of_top_right hQTop
     have h5 : ((m : ℝ) - 1) * |∫ ω, Q ω * (cV x m k ω - σ2 k) ∂P| ≤ 5 * m := by
       rw [← abs_of_pos (by linarith : (0 : ℝ) < m - 1), ← abs_mul, hmain, hc]
       refine (abs_add_le _ _).trans ?_
@@ -1176,26 +1129,19 @@ private lemma second_stage (k : Fin 2) {m n : ℕ} (hm : 1 ≤ m) {T : Ω → �
       exact sum_congr rfl fun l _ => by ring
     rw [e1, e2, e3]
   -- Integrability.
-  have hgb : ∀ ω, |g ω| ≤ 1 := hinv
+  have hgTop : MemLp g ⊤ P := memLp_top_of_bound hgmeas.aestronglyMeasurable 1 (ae_of_all _ hinv)
+  have haTop : ∀ j, MemLp (a j) ⊤ P := fun j =>
+    memLp_top_of_bound (hameas j).aestronglyMeasurable 1 (ae_of_all _ (hab j))
+  have hXTop : ∀ j, MemLp (X j) ⊤ P := fun j =>
+    memLp_top_of_bound (hXmeas j).aestronglyMeasurable 1 (ae_of_all _ (hXb j))
   have i1 : Integrable (fun ω => S ω ^ 2 * g ω) P :=
-    integrable_of_bound ((hSmeas.pow_const 2).mul hgmeas) ((m : ℝ) ^ 2) fun ω => by
-      rw [abs_mul, abs_pow]
-      exact mul_le_of_le_one_right (by positivity) (hgb ω) |>.trans
-        (pow_le_pow_left₀ (abs_nonneg _) (hSb ω) 2)
+    (integrable_pow_of_bound hSmeas hSb 2).mul_of_top_left hgTop
   have i2 : ∀ j, Integrable (fun ω => S ω * a j ω * g ω * X j ω) P := fun j =>
-    integrable_of_bound (((hSmeas.mul (hameas j)).mul hgmeas).mul (hXmeas j)) m fun ω => by
-      rw [abs_mul, abs_mul, abs_mul]
-      have h1 : |a j ω| * |g ω| * |X j ω| ≤ 1 :=
-        mul_le_one_of (mul_le_one_of (hab j ω) (abs_nonneg _) (hgb ω)) (abs_nonneg _) (hXb j ω)
-      calc |S ω| * |a j ω| * |g ω| * |X j ω| = |S ω| * (|a j ω| * |g ω| * |X j ω|) := by ring
-        _ ≤ |S ω| * 1 := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
-        _ ≤ m := by rw [mul_one]; exact hSb ω
+    (integrable_of_bound hSmeas _ hSb).mul_of_top_left (haTop j) |>.mul_of_top_left hgTop
+      |>.mul_of_top_left (hXTop j)
   have i3 : ∀ j l, Integrable (fun ω => a j ω * a l ω * g ω * X l ω * X j ω) P := fun j l =>
-    integrable_of_bound (((((hameas j).mul (hameas l)).mul hgmeas).mul (hXmeas l)).mul
-      (hXmeas j)) 1 fun ω => by
-      rw [abs_mul, abs_mul, abs_mul, abs_mul]
-      exact mul_le_one_of (mul_le_one_of (mul_le_one_of (mul_le_one_of (hab j ω) (abs_nonneg _)
-        (hab l ω)) (abs_nonneg _) (hgb ω)) (abs_nonneg _) (hXb l ω)) (abs_nonneg _) (hXb j ω)
+    ((haTop j).integrable le_top).mul_of_top_left (haTop l) |>.mul_of_top_left hgTop
+      |>.mul_of_top_left (hXTop l) |>.mul_of_top_left (hXTop j)
   -- The cross terms vanish.
   have h2 : ∀ j ∈ Ico m n, ∫ ω, S ω * a j ω * g ω * X j ω ∂P = 0 := fun j hj => by
     rw [integral_mul_of_disjoint hx hind (hdisjF j (mem_Ico.1 hj).1)
@@ -1232,9 +1178,7 @@ private lemma second_stage (k : Fin 2) {m n : ℕ} (hm : 1 ≤ m) {T : Ω → �
     rw [sum_ite, sum_const_zero, add_zero, sum_const, nsmul_eq_mul, mul_one, Ico_filter_lt,
       min_eq_right (hTn ω), Nat.card_Ico, Nat.cast_sub (hTm ω)]
   have i4 : ∀ j, Integrable (fun ω => a j ω * g ω) P := fun j =>
-    integrable_of_bound ((hameas j).mul hgmeas) 1 fun ω => by
-      rw [abs_mul]
-      exact mul_le_one_of (hab j ω) (abs_nonneg _) (hgb ω)
+    ((haTop j).integrable le_top).mul_of_top_left hgTop
   have hfinal : ∫ ω, ((∑ i ∈ range (T ω), (x k i ω - μ k)) / T ω) ^ 2 ∂P =
       ∫ ω, S ω ^ 2 * g ω ∂P + σ2 k * ∫ ω, ((T ω : ℝ) - m) * g ω ∂P := by
     simp only [hpt]
@@ -1260,7 +1204,7 @@ private lemma second_stage (k : Fin 2) {m n : ℕ} (hm : 1 ≤ m) {T : Ω → �
     integrable_of_bound (measurable_const.div hτmeas) 1 fun ω => by
       rw [abs_of_pos (one_div_pos.2 (hτ0 ω)), div_le_one (hτ0 ω)]
       exact hτ1 ω
-  have ig : Integrable g P := integrable_of_bound hgmeas 1 hgb
+  have ig : Integrable g P := hgTop.integrable le_top
   have e1 : ∫ ω, ((T ω : ℝ) - m) * g ω ∂P = ∫ ω, 1 / (T ω : ℝ) ∂P - m * ∫ ω, g ω ∂P := by
     rw [← integral_const_mul, ← integral_sub iT (ig.const_mul _)]
     refine integral_congr_ae (ae_of_all _ fun ω => ?_)
@@ -1316,11 +1260,9 @@ private lemma expansion [IsProbabilityMeasure P] {T Q : Ω → ℝ} {m n Ts σ B
       rw [abs_div, abs_of_pos (hT0 ω), div_le_iff₀ (hT0 ω), abs_pow]
       have h1 := pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2
       nlinarith [hTm ω, sq_nonneg n]
-  have iQ : Integrable Q P := integrable_of_bound hQ B hQb
-  have i4 : Integrable h₄ P := integrable_of_bound (hQ.mul (hT.sub_const _)) (B * n) fun ω => by
-    simp only [hh₄]
-    rw [abs_mul]
-    exact mul_le_mul (hQb ω) (hDb ω) (abs_nonneg _) hB0
+  have hQTop : MemLp Q ⊤ P := memLp_top_of_bound hQ.aestronglyMeasurable _ (ae_of_all _ hQb)
+  have iQ : Integrable Q P := hQTop.integrable le_top
+  have i4 : Integrable h₄ P := i1.mul_of_top_right hQTop
   have i5 : Integrable h₅ P := integrable_of_bound
     (((hQ.mul ((hT.sub_const _).pow_const 2)).mul ((hT.const_mul 2).add_const _)).div
       (hT.pow_const 2)) (B * n ^ 2 * (3 * n)) fun ω => by
@@ -1372,21 +1314,17 @@ private lemma expansion [IsProbabilityMeasure P] {T Q : Ω → ℝ} {m n Ts σ B
     ring
   rw [hint]
   -- Bounding the four terms.
+  have iD2 : Integrable (fun ω => (T ω - Ts) ^ 2) P :=
+    integrable_pow_of_bound (hT.sub_const _) hDb 2
   have b2 : 0 ≤ ∫ ω, h₂ ω ∂P ∧ ∫ ω, h₂ ω ∂P ≤ (∫ ω, (T ω - Ts) ^ 2 ∂P) / m := by
     refine ⟨integral_nonneg fun ω => div_nonneg (sq_nonneg _) (hT0 ω).le, ?_⟩
     rw [← integral_div]
-    refine integral_mono i2 ((integrable_of_bound ((hT.sub_const _).pow_const 2) (n ^ 2)
-      fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2).div_const _)
-      fun ω => ?_
+    refine integral_mono i2 (iD2.div_const _) fun ω => ?_
     exact div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (hTm ω)
   have b5 : |∫ ω, h₅ ω ∂P| ≤ 3 * n * (∫ ω, |Q ω| * (T ω - Ts) ^ 2 ∂P) / m ^ 2 := by
     refine (abs_integral_le_integral_abs).trans ?_
     have iQD : Integrable (fun ω => |Q ω| * (T ω - Ts) ^ 2) P :=
-      integrable_of_bound ((continuous_abs.measurable.comp hQ).mul
-        ((hT.sub_const _).pow_const 2)) (B * n ^ 2) fun ω => by
-        rw [abs_mul, abs_abs, abs_pow]
-        exact mul_le_mul (hQb ω) (pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2) (by positivity) hB0
+      iD2.mul_of_top_right hQTop.norm
     rw [mul_div_assoc, ← integral_div, ← integral_const_mul]
     refine integral_mono i5.abs (iQD.div_const _ |>.const_mul _) fun ω => ?_
     simp only [hh₅]
@@ -1483,7 +1421,7 @@ variable [IsProbabilityMeasure P] {x : Fin 2 → ℕ → Ω → ℝ} {μ σ2 : F
 include hx hind hx01 hμ hσ in
 -- The facts behind the moments of the deviation of the allocation: the deterministic bounds
 -- on `D`, `E w² ≤ 8004 / m`, `E U = 0`, `E |Q_k| ≤ 2 m`, `E [|Q_k| w²] ≤ 32002`,
--- `|E [Q_k U]| ≤ 10`, measurability and bounds.
+-- `|E [Q_k U]| ≤ 10`, and the integrability facts used with these bounds.
 private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 < κ)
     (hSS0 : 0 < σ2 0 + σ2 1) (hβ : 1 ≤ β * (σ2 0 + σ2 1))
     (hl₀ : θ + κ ≤ σ2 0 / (σ2 0 + σ2 1)) (hl₁ : θ + κ ≤ σ2 1 / (σ2 0 + σ2 1))
@@ -1495,10 +1433,9 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
     (∀ k, ∫ ω, |cQ x μ σ2 m k ω| ∂P ≤ 2 * m) ∧
     (∀ k, ∫ ω, |cQ x μ σ2 m k ω| * cW x σ2 m ω ^ 2 ∂P ≤ 32002) ∧
     (∀ k, |∫ ω, cQ x μ σ2 m k ω * cU x σ2 m ω ∂P| ≤ 10) ∧
-    Measurable (cD x σ2 n m) ∧ Measurable (cU x σ2 m) ∧ Measurable (cW x σ2 m) ∧
-    (∀ k, Measurable (cQ x μ σ2 m k)) ∧ (∀ ω, |cD x σ2 n m ω| ≤ n) ∧
-    (∀ ω, |cU x σ2 m ω| ≤ 4) ∧ (∀ ω, 0 ≤ cW x σ2 m ω ∧ cW x σ2 m ω ≤ 4) ∧
-    (∀ k ω, |cQ x μ σ2 m k ω| ≤ m ^ 2 + m) := by
+    Integrable (cD x σ2 n m) P ∧ Integrable (fun ω => cD x σ2 n m ω ^ 2) P ∧
+    Integrable (cU x σ2 m) P ∧ Integrable (fun ω => cW x σ2 m ω ^ 2) P ∧
+    (∀ k, MemLp (cQ x μ σ2 m k) ⊤ P) := by
   set SS := σ2 0 + σ2 1 with hSS
   set K₃ := cK3 β κ with hK₃
   set K₄ := cK4 β κ with hK₄
@@ -1539,7 +1476,6 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
     have h0 : Measurable (fun ω => |Z 0 ω|) := continuous_abs.measurable.comp (hZmeas 0)
     have h1 : Measurable (fun ω => |Z 1 ω|) := continuous_abs.measurable.comp (hZmeas 1)
     exact h0.add h1
-  have hUmeas : Measurable U := ((hZmeas 0).const_mul _).sub ((hZmeas 1).const_mul _)
   have hTmeas : Measurable T :=
     (measurable_from_nat (f := fun t : ℕ => (t : ℝ))).comp
       (measurable_alloc n m (hVmeas 0) (hVmeas 1))
@@ -1549,8 +1485,9 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
   -- Bounds.
   have hZb : ∀ k ω, |Z k ω| ≤ 2 := fun k ω => abs_le.2
     ⟨by linarith [((hV k).2.1 ω).1, (hσm k).2], by linarith [((hV k).2.1 ω).2, (hσm k).1]⟩
-  have hw0 : ∀ ω, 0 ≤ w ω := fun ω => by positivity
-  have hwb : ∀ ω, w ω ≤ 4 := fun ω => by linarith [hZb 0 ω, hZb 1 ω]
+  have hwb : ∀ ω, |w ω| ≤ 4 := fun ω => by
+    rw [abs_of_nonneg (show 0 ≤ w ω by positivity)]
+    linarith [hZb 0 ω, hZb 1 ω]
   have hQb : ∀ k ω, |Q k ω| ≤ m ^ 2 + m := fun k ω => by
     have h1 : cS x μ m k ω ^ 2 ≤ m ^ 2 := by
       have := (hS k).2.1 ω
@@ -1582,32 +1519,15 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
     exact h
   -- Integrability.
   have iZ2 : ∀ k, Integrable (fun ω => Z k ω ^ 2) P := fun k =>
-    integrable_of_bound ((hZmeas k).pow_const 2) 4 fun ω => by
-      rw [abs_pow]
-      calc |Z k ω| ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (hZb k ω) 2
-        _ = 4 := by norm_num
+    integrable_pow_of_bound (hZmeas k) (hZb k) 2
   have iZ4 : ∀ k, Integrable (fun ω => Z k ω ^ 4) P := fun k =>
-    integrable_of_bound ((hZmeas k).pow_const 4) 16 fun ω => by
-      rw [abs_pow]
-      calc |Z k ω| ^ 4 ≤ 2 ^ 4 := pow_le_pow_left₀ (abs_nonneg _) (hZb k ω) 4
-        _ = 16 := by norm_num
-  have iw2 : Integrable (fun ω => w ω ^ 2) P :=
-    integrable_of_bound (hwmeas.pow_const 2) 16 fun ω => by
-      rw [abs_pow, abs_of_nonneg (hw0 ω)]
-      calc w ω ^ 2 ≤ 4 ^ 2 := pow_le_pow_left₀ (hw0 ω) (hwb ω) 2
-        _ = 16 := by norm_num
+    integrable_pow_of_bound (hZmeas k) (hZb k) 4
+  have iw2 : Integrable (fun ω => w ω ^ 2) P := integrable_pow_of_bound hwmeas hwb 2
+  have iw4 : Integrable (fun ω => w ω ^ 4) P := integrable_pow_of_bound hwmeas hwb 4
+  have hQTop : ∀ k, MemLp (Q k) ⊤ P := fun k =>
+    memLp_top_of_bound (hQmeas k).aestronglyMeasurable _ (ae_of_all _ (hQb k))
   have iQ2 : ∀ k, Integrable (fun ω => Q k ω ^ 2) P := fun k =>
-    integrable_of_bound ((hQmeas k).pow_const 2) ((m ^ 2 + m) ^ 2) fun ω => by
-      rw [abs_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hQb k ω) 2
-  have iQa : ∀ k, Integrable (fun ω => |Q k ω|) P := fun k =>
-    integrable_of_bound (continuous_abs.measurable.comp (hQmeas k)) (m ^ 2 + m) fun ω => by
-      rw [abs_abs]; exact hQb k ω
-  have iQw : ∀ k, Integrable (fun ω => |Q k ω| * w ω ^ 2) P := fun k =>
-    integrable_of_bound ((continuous_abs.measurable.comp (hQmeas k)).mul (hwmeas.pow_const 2))
-      ((m ^ 2 + m) * 16) fun ω => by
-      rw [abs_mul, abs_abs, abs_pow, abs_of_nonneg (hw0 ω)]
-      exact mul_le_mul (hQb k ω) (by nlinarith [hwb ω, hw0 ω]) (by positivity) (by positivity)
+    integrable_pow_of_bound (hQmeas k) (hQb k) 2
   -- Moments of `w`.
   have hw2 : ∫ ω, w ω ^ 2 ∂P ≤ 8004 / m := by
     have j : Integrable (fun ω => 2 * Z 0 ω ^ 2 + 2 * Z 1 ω ^ 2) P :=
@@ -1622,11 +1542,6 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
     have e : (8004 : ℝ) / m = 2 * (2001 / m) + 2 * (2001 / m) := by ring
     linarith
   have hw4 : ∫ ω, w ω ^ 4 ∂P ≤ 64000 / m ^ 2 := by
-    have iw4 : Integrable (fun ω => w ω ^ 4) P :=
-      integrable_of_bound (hwmeas.pow_const 4) 256 fun ω => by
-        rw [abs_pow, abs_of_nonneg (hw0 ω)]
-        calc w ω ^ 4 ≤ 4 ^ 4 := pow_le_pow_left₀ (hw0 ω) (hwb ω) 4
-          _ = 256 := by norm_num
     have j : Integrable (fun ω => 8 * (Z 0 ω ^ 4 + Z 1 ω ^ 4)) P :=
       ((iZ4 0).add (iZ4 1)).const_mul 8
     have h := integral_mono iw4 j fun ω => by
@@ -1651,7 +1566,7 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
   have hQa : ∀ k, ∫ ω, |Q k ω| ∂P ≤ 2 * m := fun k => by
     have j : Integrable (fun ω => (Q k ω ^ 2 / m + m) / 2) P :=
       (((iQ2 k).div_const _).add (integrable_const _)).div_const _
-    have h := integral_mono (iQa k) j fun ω => by
+    have h := integral_mono ((hQTop k).integrable le_top).abs j fun ω => by
       change |Q k ω| ≤ (Q k ω ^ 2 / m + m) / 2
       rw [le_div_iff₀ two_pos, div_add' _ _ _ hm0.ne', le_div_iff₀ hm0]
       nlinarith [sq_nonneg (|Q k ω| - m), sq_abs (Q k ω)]
@@ -1663,14 +1578,10 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
       rw [div_le_iff₀ hm0]; nlinarith
     linarith
   have hQw : ∀ k, ∫ ω, |Q k ω| * w ω ^ 2 ∂P ≤ 32002 := fun k => by
-    have iw4 : Integrable (fun ω => w ω ^ 4) P :=
-      integrable_of_bound (hwmeas.pow_const 4) 256 fun ω => by
-        rw [abs_pow, abs_of_nonneg (hw0 ω)]
-        calc w ω ^ 4 ≤ 4 ^ 4 := pow_le_pow_left₀ (hw0 ω) (hwb ω) 4
-          _ = 256 := by norm_num
     have j : Integrable (fun ω => (Q k ω ^ 2 / m ^ 2 + m ^ 2 * w ω ^ 4) / 2) P :=
       (((iQ2 k).div_const _).add (iw4.const_mul _)).div_const _
-    have h := integral_mono (iQw k) j fun ω => by
+    have iQw : Integrable (fun ω => |Q k ω| * w ω ^ 2) P := iw2.mul_of_top_right (hQTop k).norm
+    have h := integral_mono iQw j fun ω => by
       change |Q k ω| * w ω ^ 2 ≤ (Q k ω ^ 2 / m ^ 2 + m ^ 2 * w ω ^ 4) / 2
       have hm2' : (0 : ℝ) < m ^ 2 := by positivity
       have e : (Q k ω ^ 2 / m ^ 2 + m ^ 2 * w ω ^ 4) / 2 =
@@ -1691,19 +1602,8 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
       rwa [mul_div_cancel₀ _ (by positivity)] at this
     linarith
   -- `|E [Q_k U]| ≤ 10`.
-  have hUb : ∀ ω, |U ω| ≤ 4 := fun ω => by
-    have h0 := hZb 0 ω
-    have h1 := hZb 1 ω
-    calc |U ω| ≤ |σ2 1 * Z 0 ω| + |σ2 0 * Z 1 ω| := abs_sub _ _
-      _ = σ2 1 * |Z 0 ω| + σ2 0 * |Z 1 ω| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg (hσm 1).1, abs_of_nonneg (hσm 0).1]
-      _ ≤ 1 * 2 + 1 * 2 := add_le_add (mul_le_mul (hσm 1).2 h0 (abs_nonneg _) zero_le_one)
-          (mul_le_mul (hσm 0).2 h1 (abs_nonneg _) zero_le_one)
-      _ = 4 := by norm_num
   have iQZ : ∀ k k', Integrable (fun ω => Q k ω * Z k' ω) P := fun k k' =>
-    integrable_of_bound ((hQmeas k).mul (hZmeas k')) ((m ^ 2 + m) * 2) fun ω => by
-      rw [abs_mul]
-      exact mul_le_mul (hQb k ω) (hZb k' ω) (abs_nonneg _) (by positivity)
+    (iZ k').mul_of_top_right (hQTop k)
   have hcross : ∀ k k', k ≠ k' → ∫ ω, Q k ω * Z k' ω ∂P = 0 := fun k k' hkk => by
     have hdisj : Disjoint {p : Fin 2 × ℕ | p.1 = k ∧ p.2 < m} {p | p.1 = k' ∧ p.2 < m} := by
       rw [Set.disjoint_left]
@@ -1741,8 +1641,9 @@ private lemma alloc_prelim {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0 
     rw [integral_sub ((iZ 0).const_mul _) ((iZ 1).const_mul _), integral_const_mul,
       integral_const_mul, hZ0, hZ0]
     ring
-  exact ⟨hDB, hw2, hU0, hQa, hQw, hQU, hDmeas, hUmeas, hwmeas, hQmeas, hDb, hUb,
-    fun ω => ⟨hw0 ω, hwb ω⟩, hQb⟩
+  have iU : Integrable U P := ((iZ 0).const_mul _).sub ((iZ 1).const_mul _)
+  exact ⟨hDB, hw2, hU0, hQa, hQw, hQU, integrable_of_bound hDmeas _ hDb,
+    integrable_pow_of_bound hDmeas hDb 2, iU, iw2, hQTop⟩
 
 include hx hind hx01 hμ hσ in
 -- The moments of the deviation `D = T - n λ` of the allocation of the first arm, with
@@ -1756,7 +1657,7 @@ private lemma alloc_moments {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0
     ∫ ω, cD x σ2 n m ω ^ 2 ∂P ≤ (1 / 2 + 32016 * cK4 β κ ^ 2 / θ) * n ∧
     ∀ k, |∫ ω, cQ x μ σ2 m k ω * cD x σ2 n m ω ∂P| ≤ (10 * β ^ 2 + 1 + 32002 * cK3 β κ) * n ∧
       ∫ ω, |cQ x μ σ2 m k ω| * cD x σ2 n m ω ^ 2 ∂P ≤ (1 + 64004 * cK4 β κ ^ 2) * n ^ 2 := by
-  obtain ⟨hDB, hw2, hU0, hQa, hQw, hQU, hDmeas, hUmeas, hwmeas, hQmeas, hDb, hUb, hwb', hQb⟩ :=
+  obtain ⟨hDB, hw2, hU0, hQa, hQw, hQU, iD, iD2, iU, iw2, hQTop⟩ :=
     alloc_prelim (P := P) hx hind hx01 hμ hσ hθ hκ hSS0 hβ hl₀ hl₁ hm hmθ hmθ' hmn
   set SS := σ2 0 + σ2 1 with hSS
   set K₃ := cK3 β κ with hK₃
@@ -1779,28 +1680,14 @@ private lemma alloc_moments {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0
     linarith
   have hK₃0 : 0 ≤ K₃ := by rw [hK₃, cK3]; positivity
   have hK₄0 : 0 ≤ K₄ := by rw [hK₄, cK4]; positivity
-  have hw0 : ∀ ω, 0 ≤ w ω := fun ω => (hwb' ω).1
-  have hwb : ∀ ω, w ω ≤ 4 := fun ω => (hwb' ω).2
-  have iw2 : Integrable (fun ω => w ω ^ 2) P :=
-    integrable_of_bound (hwmeas.pow_const 2) 16 fun ω => by
-      rw [abs_pow, abs_of_nonneg (hw0 ω)]
-      calc w ω ^ 2 ≤ 4 ^ 2 := pow_le_pow_left₀ (hw0 ω) (hwb ω) 2
-        _ = 16 := by norm_num
-  have iQa : ∀ k, Integrable (fun ω => |Q k ω|) P := fun k =>
-    integrable_of_bound (continuous_abs.measurable.comp (hQmeas k)) (m ^ 2 + m) fun ω => by
-      rw [abs_abs]; exact hQb k ω
+  have iQa : ∀ k, Integrable (fun ω => |Q k ω|) P := fun k => ((hQTop k).integrable le_top).abs
   have iQw : ∀ k, Integrable (fun ω => |Q k ω| * w ω ^ 2) P := fun k =>
-    integrable_of_bound ((continuous_abs.measurable.comp (hQmeas k)).mul (hwmeas.pow_const 2))
-      ((m ^ 2 + m) * 16) fun ω => by
-      rw [abs_mul, abs_abs, abs_pow, abs_of_nonneg (hw0 ω)]
-      exact mul_le_mul (hQb k ω) (by nlinarith [hwb ω, hw0 ω]) (by positivity) (by positivity)
+    iw2.mul_of_top_right (hQTop k).norm
   -- The four moments.
   have hSS2 : 0 < SS ^ 2 := pow_pos hSS0 2
   have hiSS : 1 / SS ^ 2 ≤ β ^ 2 := by
     rw [div_le_iff₀ hSS2, ← mul_pow]
     exact one_le_pow₀ hβ
-  have iD : Integrable D P := integrable_of_bound hDmeas n hDb
-  have iU : Integrable U P := integrable_of_bound hUmeas 4 hUb
   have iE : Integrable (fun ω => D ω - n * U ω / SS ^ 2) P := iD.sub ((iU.const_mul _).div_const _)
   have hnm8 : (n : ℝ) * (8004 / m) ≤ 16008 / θ := by
     have : (n : ℝ) * (8004 / m) = 8004 * (n / m) := by ring
@@ -1834,9 +1721,6 @@ private lemma alloc_moments {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0
     have := hKw K₃ hK₃0
     linarith [show K₃ * (16008 / θ) = 16008 * K₃ / θ by ring]
   · -- `E D²`.
-    have iD2 : Integrable (fun ω => D ω ^ 2) P :=
-      integrable_of_bound (hDmeas.pow_const 2) (n ^ 2) fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2
     have h := integral_mono iD2 (j1 (2 * K₄ ^ 2 * n)) fun ω => by
       change D ω ^ 2 ≤ 1 / 2 + 2 * K₄ ^ 2 * n * n * w ω ^ 2
       have h1 := (hDB ω).2
@@ -1856,18 +1740,8 @@ private lemma alloc_moments {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0
     linarith
   · -- `|E [Q D]|`.
     have iQE : Integrable (fun ω => Q k ω * (D ω - n * U ω / SS ^ 2)) P :=
-      integrable_of_bound ((hQmeas k).mul (hDmeas.sub ((hUmeas.const_mul _).div_const _)))
-        ((m ^ 2 + m) * (n + n * 4 / SS ^ 2)) fun ω => by
-        rw [abs_mul]
-        refine mul_le_mul (hQb k ω) ((abs_sub _ _).trans (add_le_add (hDb ω) ?_))
-          (abs_nonneg _) (by positivity)
-        rw [abs_div, abs_mul, abs_of_nonneg (Nat.cast_nonneg n), abs_of_pos hSS2]
-        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hUb ω) (by positivity))
-          hSS2.le
-    have iQU : Integrable (fun ω => Q k ω * U ω) P :=
-      integrable_of_bound ((hQmeas k).mul hUmeas) ((m ^ 2 + m) * 4) fun ω => by
-        rw [abs_mul]
-        exact mul_le_mul (hQb k ω) (hUb ω) (abs_nonneg _) (by positivity)
+      iE.mul_of_top_right (hQTop k)
+    have iQU : Integrable (fun ω => Q k ω * U ω) P := iU.mul_of_top_right (hQTop k)
     have e : ∫ ω, Q k ω * D ω ∂P =
         ∫ ω, Q k ω * (D ω - n * U ω / SS ^ 2) ∂P + n / SS ^ 2 * ∫ ω, Q k ω * U ω ∂P := by
       rw [← integral_const_mul, ← integral_add iQE (iQU.const_mul _)]
@@ -1909,11 +1783,7 @@ private lemma alloc_moments {θ κ β : ℝ} {m n : ℕ} (hθ : 0 < θ) (hκ : 0
           linarith
   · -- `E [|Q| D²]`.
     have iQD : Integrable (fun ω => |Q k ω| * D ω ^ 2) P :=
-      integrable_of_bound ((continuous_abs.measurable.comp (hQmeas k)).mul (hDmeas.pow_const 2))
-        ((m ^ 2 + m) * n ^ 2) fun ω => by
-        rw [abs_mul, abs_abs, abs_pow]
-        exact mul_le_mul (hQb k ω) (pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2) (by positivity)
-          (by positivity)
+      iD2.mul_of_top_right (hQTop k).norm
     have j : Integrable (fun ω => 1 / 2 * |Q k ω| + 2 * K₄ ^ 2 * n ^ 2 * (|Q k ω| * w ω ^ 2)) P :=
       ((iQa k).const_mul _).add ((iQw k).const_mul _)
     have h := integral_mono iQD j fun ω => by
