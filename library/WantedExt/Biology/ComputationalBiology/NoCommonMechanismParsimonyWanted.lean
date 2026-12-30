@@ -34,6 +34,9 @@ These modules define `RootedPhyloTree` and `UnrootedPhyloTree`, respectively. Th
 also defines the single-character model used by both. The root-state comparison is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates`.
 
+The general Markov model uses the same `UnrootedPhyloTree` defined in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted`.
+
 The joint maximum `isGreatest_ncmLikelihoods` is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyJointLikelihood`.
 
