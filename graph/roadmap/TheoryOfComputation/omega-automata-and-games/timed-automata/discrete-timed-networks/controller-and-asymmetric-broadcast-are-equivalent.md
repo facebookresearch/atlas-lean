@@ -14,11 +14,11 @@ Here $P_C \cup P^\infty$ is the [RB-system with a controller](controllers-and-as
 
 ## Proof depends on
 
-None.
+- [Electing a controller by an asymmetric broadcast](electing-a-controller-by-an-asymmetric-broadcast.md), for item 1
 
 ## Expansion
 
-A good expansion adds pages for the two constructions, the election of a controller by an initial asymmetric broadcast and the simulation of an asymmetric broadcast by rendezvous with the controller followed by a symmetric broadcast, and for the identities they satisfy, item 1 on nonempty executions.
+The first construction, the election of a controller by an initial asymmetric broadcast, has a page of its own with the identities of item 1 on nonempty executions, listed under Proof depends on. A good expansion adds a page for the second one, the simulation of an asymmetric broadcast by rendezvous with the controller followed by a symmetric broadcast, and for the identity of item 2.
 
 ## Remarks
 

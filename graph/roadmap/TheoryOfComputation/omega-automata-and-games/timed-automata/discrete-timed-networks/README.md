@@ -5,6 +5,7 @@ Discrete timed networks run arbitrarily many identical finite-state processes, e
 - [Rendezvous–broadcast systems](rb-systems.md)
 - [The parameterized model-checking problem for rendezvous–broadcast systems](parameterized-model-checking-problem.md)
 - [Rendezvous–broadcast systems with a controller process, and asymmetric-broadcast systems](controllers-and-asymmetric-broadcast.md)
+- [Electing a controller by an asymmetric broadcast](electing-a-controller-by-an-asymmetric-broadcast.md)
 - [A controller and asymmetric broadcast are equally powerful](controller-and-asymmetric-broadcast-are-equivalent.md)
 - [Parameterized model checking of asymmetric-broadcast systems](asymmetric-broadcast-model-checking.md)
 - [Parameterized model checking of rendezvous–broadcast systems with a controller](controller-model-checking.md)
