@@ -10,672 +10,183 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesTotalCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.List.Nodup
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Two-processor MPT open shop with total completion time belongs to NP
 
-A certificate gives start and finish times, a completion bound per job and the prefix sums of
-those bounds. The verifier compares pairs of operations, treating empty intervals separately.
-The total completion bound already bounds each operation's finish, and hence its start.
-As in `ResourceConstrainedSchedulingMemNP`, a two-element SUBSET-SUM test checks addition.
-It never loops up to a time: even the prefix sums need only as many bits as the input bound.
+A certificate for an instance `i` lists a completion bound for every job and the start times of
+the operations, one row for each job. The check `check i w` asks that `i` is well formed, that the
+completion bounds of the jobs of `i` add up to at most the bound of `i`, that every operation
+finishes by the completion bound of its job, and that any two different operations of one job, or
+of stages with a common processor, occupy disjoint time intervals. An entry that `w` leaves out
+counts as `0`, so the check asks nothing about the shape of `w`.
 
-To address the rows and columns by number, the certificate also lists indices. `everyIndex`
-checks coverage by requiring zero and a successor for every index below the relevant length.
-The other certificate fields are just lookup tables: even on malformed tables `frameAt` gives
-a definite value, so soundness needs no shape assumptions on them.
+* `check_iff`: the check passes exactly when `i` is well formed, the completion bounds of its jobs
+  add up to at most its bound, every operation finishes by the completion bound of its job, and
+  the start times form a schedule.
+* `check_complete`: a well-formed instance `i` with a schedule within the bound has a passing
+  certificate, the completion times and the start times of the schedule, whose encoding has at
+  most `(2 |e(i)| + 1) ^ 3` bits, where `e(i)` is the encoding of `i`.
+* `multiprocessorTaskOpenShopTwoMachinesTotalCompletion_mem_NP`: the problem belongs to NP, by
+  `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesTotalCompletion
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open MultipurposeFlowShopThreeJobs (MultipurposeFlowShopThreeJobsInstance Job Stage processingTime)
 open MultipurposeFlowShopPrecedenceMakespan (StagesWellFormed completionTime)
 open MultiprocessorTaskOpenShopPrecedenceMakespan (IsMPTOpenShopSchedule)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
-open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw)
-open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
-open Cslib.Complexity.FramedCNF
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
-private abbrev Bits := List Bool
 private abbrev Input := MultipurposeFlowShopThreeJobsInstance
-private abbrev Certificate := List ℕ × List ℕ × List ℕ × List (List (ℕ × ℕ))
-private abbrev pack (a b : Bits) := delimit a ++ b
-private abbrev fst := firstFrame
-private abbrev snd := afterFrame
 
-/-! ### Polynomial-time loops over positions of a decoded list -/
+/-- The completion bounds of the jobs, and for each job the list of its start times by stage. -/
+private abbrev Certificate := List ℕ × List (List ℕ)
 
-private def nextOk (P : Bits → Bits → Bits → Bool) (c k : Bits) :=
-  decide (decodeNat (snd c) + decodeNat [true] = decodeNat k) &&
-    P (fst c) (normalizeNat (snd c)) (normalizeNat k)
+/-- The entry of the table `T` in row `j` and column `s`, or `0` when there is none. -/
+private def entry (T : List (List ℕ)) (j s : ℕ) : ℕ := (T.getD j []).getD s 0
 
-private def visit (P : Bits → Bits → Bits → Bool) (c j : Bits) :=
-  !frameLt j (snd (snd c)) || anyF (nextOk P) (pack (fst c) j) (fst (snd c))
+/-- The test that two lists have the same elements. -/
+private def sameSet (a b : List ℕ) : Bool :=
+  a.all (fun k => decide (k ∈ b)) && b.all fun k => decide (k ∈ a)
 
-/-- Visit each position and its successor, passing the context `c` unchanged. -/
-private def everyIndex (P : Bits → Bits → Bits → Bool) (c ids xs : Bits) :=
-  natMemRaw ids [] && allF (visit P) (pack c (pack ids xs)) ids
+/-- The test that an instance is well formed. -/
+private def shape (i : Input) : Bool :=
+  decide (i.1 = 2) && !i.2.1.isEmpty && i.2.1.all (fun M => M.all fun k => decide (k < i.1)) &&
+    decide (i.2.1.Pairwise fun a b => (!sameSet a b) = true) &&
+    i.2.2.1.all (fun l => decide (l.length = i.2.1.length)) && decide (0 < i.2.2.1.length)
 
-private def Covers (I : List ℕ) (n : ℕ) := ∀ j ≤ n, j ∈ I
+/-- The test that the time intervals `[a, a + p)` and `[b, b + q)` are disjoint. -/
+private def apart (a p b q : ℕ) : Bool :=
+  decide (p = 0) || decide (q = 0) || decide (a + p ≤ b) || decide (b + q ≤ a)
 
-private theorem everyIndex_iff {α : Type} [BitstringEncoding α] {ids xs : Bits} {I : List ℕ}
-    {l : List α} (hi : bitDecode ids = some I) (hx : bitDecode xs = some l)
-    (P : Bits → Bits → Bits → Bool) (c : Bits) :
-    everyIndex P c ids xs = true ↔ Covers I l.length ∧
-      ∀ j : Fin l.length, P c (encodeNat j) (encodeNat (j.val + 1)) = true := by
-  let Q (j : ℕ) := !decide (j < l.length) || I.any fun k =>
-    decide (j + 1 = k) && P c (encodeNat j) (encodeNat k)
-  have hv (b : Bits) (j : ℕ) (hb : bitDecode b = some j) :
-      visit P (pack c (pack ids xs)) b = Q j := by
-    have eb : decodeNat b = j := Option.some.inj hb
-    simp only [visit, pack, fst, snd, firstFrame_delimit, afterFrame_delimit, frameLt_decode hx, eb]
-    unfold Q
-    congr 1
-    refine anyF_decode hi fun d k hd => ?_
-    have ed : decodeNat d = k := Option.some.inj hd
-    simp only [nextOk, fst, snd, afterFrame_delimit, firstFrame_delimit,
-      normalizeNat_eq_encode_decode, eb, ed, show decodeNat [true] = 1 by rfl]
-  rw [everyIndex, Bool.and_eq_true, natMemRaw_eq hi, List.contains_iff_mem,
-    allF_decode hi hv, List.all_eq_true]
-  have hQ (j : ℕ) : Q j = true ↔ (j < l.length →
-      j + 1 ∈ I ∧ P c (encodeNat j) (encodeNat (j + 1)) = true) := by
-    by_cases hj : j < l.length <;> simp [Q, hj]
-  simp only [hQ, show decodeNat [] = 0 by rfl]
-  simpa only [Decoded.Every, Covers, Fin.forall_iff] using
-    (Decoded.every_iff I l.length (fun j => P c (encodeNat j) (encodeNat (j + 1)) = true)).symm
+/-- The check of completion bounds `w.1` and start times `w.2` against a decoded instance `i`. It
+asks that `i` is well formed, that the bounds of its jobs add up to at most the bound of `i`, that
+every operation finishes by the bound of its job, and that any two different operations of one job,
+or of stages with a common processor, occupy disjoint time intervals. -/
+private def check (i : Input) (w : Certificate) : Bool :=
+  shape i && decide (((List.range i.2.2.1.length).map fun j => w.1.getD j 0).sum ≤ i.2.2.2) &&
+    (List.range i.2.2.1.length).all fun j => (List.range i.2.1.length).all fun s =>
+      decide (entry w.2 j s + entry i.2.2.1 j s ≤ w.1.getD j 0) &&
+        (List.range i.2.2.1.length).all fun k => (List.range i.2.1.length).all fun t =>
+          decide (j = k ∧ s = t) ||
+            !(decide (j = k) || (i.2.1.getD s []).any fun m => decide (m ∈ i.2.1.getD t [])) ||
+            apart (entry w.2 j s) (entry i.2.2.1 j s) (entry w.2 k t) (entry i.2.2.1 k t)
 
-private theorem polyEveryIndex {P : Bits → Bits → Bits → Bool}
-    (hp : ∀ {c j k : Bits → Bits}, IsPolyTime c → IsPolyTime j → IsPolyTime k →
-      IsPolyTime fun s => P (c s) (j s) (k s))
-    {c ids xs : Bits → Bits} (hc : IsPolyTime c) (hi : IsPolyTime ids) (hx : IsPolyTime xs) :
-    IsPolyTime fun s => everyIndex P (c s) (ids s) (xs s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have n := NormalizeMachine.isPolyTime_normalizeNat
-  have hn : IsPolyTime fun s => nextOk P (fst s) (snd s) :=
-    combine Bool.and (polyNatAdd (f.comp g) (polyConst [true]) g)
-      (hp (f.comp f) ((f.comp g).comp n) (g.comp n))
-  have hv : IsPolyTime fun s => visit P (fst s) (snd s) :=
-    combine Bool.or (polyNotB (polyFrameLt g ((f.comp g).comp g)))
-      (polyAnyF (P := nextOk P) hn (polyPack (f.comp f) g) ((f.comp g).comp f))
-  exact combine Bool.and (polyNatMemRaw hi (polyConst []))
-    (polyAllF (P := visit P) hv (polyPack hc (polyPack hi hx)) hi)
+private theorem shape_iff {i : Input} : shape i = true ↔ WellFormed i := by
+  have h (a b : List ℕ) : sameSet a b = true ↔ a.toFinset = b.toFinset := by
+    simp [sameSet, Finset.Subset.antisymm_iff, Finset.subset_iff]
+  simp [shape, WellFormed, StagesWellFormed, List.Nodup, List.pairwise_map, ← h, and_assoc]
 
-/-! ### Reading the shop -/
-
-private abbrev stages (x : Bits) := fst (snd x)
-private abbrev jobs (x : Bits) := fst (snd (snd x))
-private abbrev budget (x : Bits) := snd (snd (snd x))
-
-private def included (a b : Bits) := allF natMemRaw b a
-private def share (a b : Bits) := anyF natMemRaw b a
-
-private theorem included_iff {a b : Bits} {A B : List ℕ} (ha : bitDecode a = some A)
-    (hb : bitDecode b = some B) : included a b = true ↔ A.toFinset ⊆ B.toFinset := by
-  unfold included
-  rw [allF_decode (Q := fun n => decide (n ∈ B)) ha (by
-    intro p n h
-    rw [Bool.eq_iff_iff, natMemRaw_eq hb, List.contains_iff_mem, decide_eq_true_eq,
-      show decodeNat p = n from Option.some.inj h])]
-  simp [Finset.subset_iff]
-
-private theorem share_iff {a b : Bits} {A B : List ℕ} (ha : bitDecode a = some A)
-    (hb : bitDecode b = some B) : share a b = true ↔ ∃ k, k ∈ A ∧ k ∈ B := by
-  unfold share
-  rw [anyF_decode (Q := fun n => decide (n ∈ B)) ha (by
-    intro p n h
-    rw [Bool.eq_iff_iff, natMemRaw_eq hb, List.contains_iff_mem, decide_eq_true_eq,
-      show decodeNat p = n from Option.some.inj h])]
-  simp
-
-private theorem getFrame {α : Type} [BitstringEncoding α] {x : Bits} {l : List α}
-    (h : bitDecode x = some l) (j : Fin l.length) :
-    bitDecode (frameAt (encodeNat j) x) = some (l.get j) := by
-  simpa only [decode_encodeNat, List.get_eq_getElem] using
-    frameAt_decode h (j := encodeNat j) (by simp)
-
-private def different (c t _ : Bits) :=
-  let a := frameAt (fst c) (snd c)
-  let b := frameAt t (snd c)
-  decide (decodeNat (fst c) = decodeNat t) || !(included a b && included b a)
-
-private def stageOk (c s _ : Bits) :=
-  allF (fun _ k => decide (decodeNat k < decodeNat (encodeNat 2))) [] (frameAt s (snd c)) &&
-    everyIndex different (pack s (snd c)) (fst c) (snd c)
-
-private def widths (a b : Bits) := all2 (fun _ _ _ => true) [] a b
-
-private theorem widths_iff {a b : Bits} {A : List ℕ} {B : List (List ℕ)}
-    (ha : bitDecode a = some A) (hb : bitDecode b = some B) :
-    widths a b = true ↔ A.length = B.length := by
-  unfold widths
-  rw [all2_decode (Q := fun _ _ => true) ha hb (by intros; rfl)]
-  simp
-
-private def shape (x ids : Bits) :=
-  decide (decodeNat (fst x) = decodeNat (encodeNat 2)) && frameLt [] (stages x) &&
-    frameLt [] (jobs x) && everyIndex stageOk (pack ids (stages x)) ids (stages x) &&
-    everyIndex (fun a j _ => widths (frameAt j (jobs a)) (stages a)) x ids (jobs x)
-
-private theorem nodup_sets (μ : List (List ℕ)) : (μ.map List.toFinset).Nodup ↔
-    ∀ s t : Fin μ.length, s = t ∨ ¬ ((μ.get s).toFinset ⊆ (μ.get t).toFinset ∧
-      (μ.get t).toFinset ⊆ (μ.get s).toFinset) := by
-  rw [List.nodup_iff_injective_getElem]
-  simp only [List.getElem_map]
-  have len : (μ.map List.toFinset).length = μ.length := List.length_map _
-  constructor
-  · intro h s t
-    apply or_iff_not_imp_left.mpr
-    intro hne hsub
-    have eq := h (a₁ := s.cast len.symm) (a₂ := t.cast len.symm)
-      (Finset.Subset.antisymm hsub.1 hsub.2)
-    exact hne (Fin.cast_injective _ eq)
-  · intro h i j he
-    rcases h (i.cast len) (j.cast len) with e | ne
-    · exact Fin.cast_injective _ e
-    · exact (ne ⟨he.le, he.ge⟩).elim
-
-private theorem shape_iff {x ids : Bits} {i : Input} {I : List ℕ} (hx : bitDecode x = some i)
-    (hi : bitDecode ids = some I) : shape x ids = true ↔
-      WellFormed i ∧ Covers I i.2.1.length ∧ Covers I i.2.2.1.length := by
-  obtain ⟨hm, hr⟩ := decode_pair_fields hx
-  obtain ⟨hs, hr'⟩ := decode_pair_fields hr
-  have hj := (decode_pair_fields hr').1
-  have hstage (s : Stage i) : stageOk (pack ids (stages x)) (encodeNat s)
-      (encodeNat (s.val + 1)) = true ↔
-      (∀ k ∈ i.2.1.get s, k < 2) ∧ Covers I i.2.1.length ∧
-        ∀ t : Stage i, s = t ∨ ¬ ((i.2.1.get s).toFinset ⊆ (i.2.1.get t).toFinset ∧
-          (i.2.1.get t).toFinset ⊆ (i.2.1.get s).toFinset) := by
-    simp only [stageOk, fst, snd, pack, firstFrame_delimit, afterFrame_delimit, stages,
-      Bool.and_eq_true, everyIndex_iff hi hs]
-    rw [allF_decode (Q := fun n => decide (n < 2)) (getFrame hs s) (by
-      intro b n hb
-      rw [show decodeNat b = n from Option.some.inj hb, decode_encodeNat])]
-    simp only [List.all_eq_true, decide_eq_true_eq, and_congr_right_iff]
-    intro _ _
-    refine forall_congr' fun t => ?_
-    simp only [different, fst, snd, firstFrame_delimit, afterFrame_delimit, decode_encodeNat,
-      Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', ← Bool.not_eq_true,
-      Bool.and_eq_true, included_iff (getFrame hs s) (getFrame hs t),
-      included_iff (getFrame hs t) (getFrame hs s), Fin.ext_iff]
-  have hw (j : Job i) := widths_iff (getFrame hj j) hs
-  have hmem {α : Type} (l : List α) (P : α → Prop) :
-      (∀ a ∈ l, P a) ↔ ∀ j : Fin l.length, P (l.get j) := by
-    constructor
-    · exact fun h j => h _ (List.get_mem _ _)
-    · intro h a ha
-      obtain ⟨j, rfl⟩ := List.mem_iff_get.mp ha
-      exact h j
-  have hne : i.2.1 ≠ [] ↔ 0 < i.2.1.length := List.length_pos_iff.symm
-  simp only [shape, Bool.and_eq_true, decide_eq_true_eq, show decodeNat (fst x) = i.1 from
-    Option.some.inj hm, decode_encodeNat, stages, jobs, fst, snd, frameLt_decode hs,
-    frameLt_decode hj, show decodeNat [] = 0 by rfl, everyIndex_iff hi hs, everyIndex_iff hi hj,
-    hstage, hw, WellFormed, StagesWellFormed, hne, nodup_sets,
-    hmem i.2.1 (fun a => ∀ k ∈ a, k < i.1), hmem i.2.2.1 (fun a => a.length = i.2.1.length)]
-  by_cases he : i.1 = 2
-  · simp only [he, true_and, forall_and]
-    tauto
-  · simp [he]
-
-private theorem polyShape {x ids : Bits → Bits} (hx : IsPolyTime x) (hi : IsPolyTime ids) :
-    IsPolyTime fun s => shape (x s) (ids s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have two := polyConst (encodeNat 2)
-  have nil := polyConst []
-  have hs := (hx.comp g).comp f
-  have hj := ((hx.comp g).comp g).comp f
-  have hinc {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-      IsPolyTime fun s => included (a s) (b s) :=
-    polyAllF (P := natMemRaw) (polyNatMemRaw f g) hb ha
-  have hd {c t u : Bits → Bits} (hc : IsPolyTime c) (ht : IsPolyTime t) (_ : IsPolyTime u) :
-      IsPolyTime fun s => different (c s) (t s) (u s) := by
-    have a := polyFrameAt (hc.comp f) (hc.comp g)
-    have b := polyFrameAt ht (hc.comp g)
-    exact combine Bool.or (polyNatEq (hc.comp f) ht)
-      (polyNotB (combine Bool.and (hinc a b) (hinc b a)))
-  have ht {c j k : Bits → Bits} (hc : IsPolyTime c) (hj : IsPolyTime j) (_ : IsPolyTime k) :
-      IsPolyTime fun s => stageOk (c s) (j s) (k s) :=
-    combine Bool.and (polyAllF (P := fun _ b => decide (decodeNat b < decodeNat (encodeNat 2)))
-      (polyNatLt g two) nil (polyFrameAt hj (hc.comp g)))
-      (polyEveryIndex (P := different) hd (polyPack hj (hc.comp g)) (hc.comp f) (hc.comp g))
-  refine combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (polyNatEq (hx.comp f) two) (polyFrameLt nil hs)) (polyFrameLt nil hj))
-    (polyEveryIndex (P := stageOk) ht (polyPack hi hs) hi hs))
-    (polyEveryIndex (P := fun a j _ => widths (frameAt j (jobs a)) (stages a)) ?_ hx hi hj)
-  intro a j k ha hidx _
-  exact polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true])) nil
-    (polyFrameAt hidx (((ha.comp g).comp g).comp f)) ((ha.comp g).comp f)
-
-/-! ### The schedule and its cost -/
-
--- `z` packs the input followed by the certificate `(indices, prefix sums, bounds, table)`.
-private abbrev indices (z : Bits) := fst (snd z)
-private abbrev sums (z : Bits) := fst (snd (snd z))
-private abbrev limits (z : Bits) := fst (snd (snd (snd z)))
-private abbrev table (z : Bits) := snd (snd (snd (snd z)))
-private abbrev cell (z j s : Bits) := frameAt s (frameAt j (table z))
-
-private def eachOp (P : Bits → Bits → Bits → Bits → Bool) (z d : Bits) :=
-  everyIndex (fun c j _ =>
-    everyIndex (fun a s _ => P (fst (snd a)) (snd (snd a)) (fst a) s)
-      (pack j c) (indices (fst c)) (stages (fst (fst c))))
-    (pack z d) (indices z) (jobs (fst z))
-
-private theorem eachOp_iff {x w : Bits} {i : Input} {I : List ℕ} (hx : bitDecode x = some i)
-    (hi : bitDecode (fst w) = some I) (hs : Covers I i.2.1.length) (hj : Covers I i.2.2.1.length)
-    (P : Bits → Bits → Bits → Bits → Bool) (d : Bits) :
-    eachOp P (pack x w) d = true ↔ ∀ (j : Job i) (s : Stage i),
-      P (pack x w) d (encodeNat j) (encodeNat s) = true := by
-  have hr := (decode_pair_fields hx).2
-  have hμ := (decode_pair_fields hr).1
-  have hrows := (decode_pair_fields (decode_pair_fields hr).2).1
-  simp only [eachOp, pack, indices, stages, jobs, fst, snd, firstFrame_delimit, afterFrame_delimit,
-    everyIndex_iff hi hrows, everyIndex_iff hi hμ, hs, hj, true_and]
-
-private def costOk (z j k : Bits) :=
-  decide (decodeNat (frameAt j (sums z)) + decodeNat (frameAt j (limits z)) =
-    decodeNat (frameAt k (sums z))) &&
-    !decide (decodeNat (budget (fst z)) < decodeNat (frameAt k (sums z)))
-
-private def timing (z _ j s : Bits) :=
-  decide (decodeNat (fst (cell z j s)) + decodeNat (frameAt s (frameAt j (jobs (fst z)))) =
-    decodeNat (snd (cell z j s))) &&
-    !decide (decodeNat (frameAt j (limits z)) < decodeNat (snd (cell z j s)))
-
-private def apart (a b : Bits) :=
-  !decide (decodeNat (fst a) < decodeNat (snd a)) ||
-    !decide (decodeNat (fst b) < decodeNat (snd b)) ||
-    !decide (decodeNat (fst a) < decodeNat (snd b)) ||
-    !decide (decodeNat (fst b) < decodeNat (snd a))
-
-private def compatible (z u j s : Bits) :=
-  let same := decide (decodeNat (fst u) = decodeNat j)
-  (same && decide (decodeNat (snd u) = decodeNat s)) ||
-    !(same || share (frameAt (snd u) (stages (fst z))) (frameAt s (stages (fst z)))) ||
-    apart (cell z (fst u) (snd u)) (cell z j s)
-
-private def pairwiseOk (z _ j s : Bits) := eachOp compatible z (pack j s)
-
-private def check (z : Bits) :=
-  everyIndex costOk z (indices z) (jobs (fst z)) && eachOp timing z [] && eachOp pairwiseOk z []
-
-private theorem apart_iff (a b : Bits) : apart a b = true ↔
-    Disjoint (Finset.Ico (decodeNat (fst a)) (decodeNat (snd a)))
-      (Finset.Ico (decodeNat (fst b)) (decodeNat (snd b))) := by
-  simp only [apart, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    Finset.disjoint_left, Finset.mem_Ico]
+private theorem apart_iff {a p b q : ℕ} : apart a p b q = true ↔
+    Disjoint (Finset.Ico a (a + p)) (Finset.Ico b (b + q)) := by
+  simp only [apart, Bool.or_eq_true, decide_eq_true_eq, Finset.disjoint_left, Finset.mem_Ico]
   constructor
   · intro h x hx hy
     omega
   · intro h
-    have h' := @h (max (decodeNat (fst a)) (decodeNat (fst b)))
+    have := @h (max a b)
     omega
 
-private def start (i : Input) (z : Bits) (j : Job i) (s : Stage i) :=
-  decodeNat (fst (cell z (encodeNat j) (encodeNat s)))
-
-private def finish (i : Input) (z : Bits) (j : Job i) (s : Stage i) :=
-  decodeNat (snd (cell z (encodeNat j) (encodeNat s)))
-
-private def subtotal (z : Bits) (n : ℕ) := decodeNat (frameAt (encodeNat n) (sums z))
-private def bound (z : Bits) (n : ℕ) := decodeNat (frameAt (encodeNat n) (limits z))
-
-private theorem pairwise_iff {x w : Bits} {i : Input} {I : List ℕ} (hx : bitDecode x = some i)
-    (hi : bitDecode (fst w) = some I) (hs : Covers I i.2.1.length) (hj : Covers I i.2.2.1.length)
-    (ht : ∀ j s, start i (pack x w) j s + processingTime i j s = finish i (pack x w) j s) :
-    eachOp pairwiseOk (pack x w) [] = true ↔
-      IsMPTOpenShopSchedule i.2.1 (processingTime i) (start i (pack x w)) := by
-  have hμ := (decode_pair_fields (decode_pair_fields hx).2).1
-  let z := pack x w
-  have he (j k : Job i) (s t : Stage i) :
-      compatible z (pack (encodeNat j) (encodeNat s)) (encodeNat k) (encodeNat t) = true ↔
-      (j = k ∧ s = t) ∨ ¬ (j = k ∨ ∃ m, m ∈ i.2.1.get s ∧ m ∈ i.2.1.get t) ∨
-        Disjoint (Finset.Ico (start i z j s) (start i z j s + processingTime i j s))
-          (Finset.Ico (start i z k t) (start i z k t + processingTime i k t)) := by
-    rw [ht j s, ht k t]
-    simp only [compatible, pack, z, stages, fst, snd, firstFrame_delimit, afterFrame_delimit,
-      decode_encodeNat, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      ← Bool.not_eq_true, share_iff (getFrame hμ s) (getFrame hμ t), apart_iff, Fin.ext_iff,
-      start, finish, or_assoc]
-  dsimp only [z] at he
-  simp only [eachOp_iff hx hi hs hj, pairwiseOk, he, IsMPTOpenShopSchedule]
+private theorem schedule_iff {n : ℕ} {μ : List (List ℕ)} {p σ : Fin n → Fin μ.length → ℕ} :
+    IsMPTOpenShopSchedule μ p σ ↔ ∀ j s k t, (j = k ∧ s = t) ∨
+      ¬ (j = k ∨ ∃ m ∈ μ.get s, m ∈ μ.get t) ∨
+        Disjoint (Finset.Ico (σ j s) (σ j s + p j s)) (Finset.Ico (σ k t) (σ k t + p k t)) := by
   constructor
-  · intro h
-    constructor
-    · intro j s t hne
-      simpa [hne] using h j s j t
-    · intro j s k t hne hm
-      exact (h j s k t).resolve_left (fun h => hne (Prod.ext h.1 h.2)) |>.resolve_left
-        (fun hn => hn (Or.inr hm))
   · rintro ⟨h₁, h₂⟩ j s k t
-    by_cases ej : j = k
-    · subst k
-      by_cases es : s = t
-      · exact Or.inl ⟨rfl, es⟩
-      · exact Or.inr (Or.inr (h₁ j s t es))
-    · right
-      apply or_iff_not_imp_left.mpr
-      intro h
-      exact h₂ j s k t (fun e => ej (congrArg Prod.fst e)) ((not_not.mp h).resolve_left ej)
+    by_cases hj : j = k
+    · subst hj
+      by_cases hs : s = t
+      · exact .inl ⟨rfl, hs⟩
+      · exact .inr (.inr (h₁ j s t hs))
+    · by_cases hm : ∃ m ∈ μ.get s, m ∈ μ.get t
+      · exact .inr (.inr (h₂ j s k t (by simp [hj]) hm))
+      · exact .inr (.inl (not_or.2 ⟨hj, hm⟩))
+  · intro h
+    refine ⟨fun j s t hs => ?_, fun j s k t hne hm => ?_⟩
+    · simpa [hs] using h j s j t
+    · exact ((h j s k t).resolve_left fun e => hne (Prod.ext e.1 e.2)).resolve_left
+        fun hn => hn (.inr hm)
 
-private def Valid (i : Input) (z : Bits) : Prop :=
-  (∀ j : Job i, subtotal z j + bound z j = subtotal z (j.val + 1) ∧
-    subtotal z (j.val + 1) ≤ i.2.2.2) ∧
-  (∀ j s, start i z j s + processingTime i j s = finish i z j s ∧ finish i z j s ≤ bound z j) ∧
-  IsMPTOpenShopSchedule i.2.1 (processingTime i) (start i z)
+private theorem check_iff {i : Input} {w : Certificate} : check i w = true ↔ WellFormed i ∧
+    ∑ j : Job i, w.1.getD j 0 ≤ i.2.2.2 ∧
+      (∀ (j : Job i) (s : Stage i), entry w.2 j s + processingTime i j s ≤ w.1.getD j 0) ∧
+      IsMPTOpenShopSchedule i.2.1 (processingTime i) fun j s => entry w.2 j s := by
+  have hp (j : Job i) (s : Stage i) : processingTime i j s = entry i.2.2.1 j s := by
+    simp [processingTime, entry]
+  have hμ (s : Stage i) : i.2.1.get s = i.2.1.getD s [] := by simp
+  have hs : ((List.range i.2.2.1.length).map fun j => w.1.getD j 0).sum =
+      ∑ j : Job i, w.1.getD j 0 := (Fin.sum_univ_eq_sum_range (fun j => w.1.getD j 0) _).symm
+  simp only [check, hs, schedule_iff, hp, hμ, apart_iff, shape_iff, Fin.ext_iff, Fin.forall_iff,
+    Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, List.all_eq_true,
+    List.any_eq_true, List.mem_range, decide_eq_true_eq, forall_and, and_assoc, or_assoc]
 
-private theorem check_iff {x w : Bits} {i : Input} {I : List ℕ} (hx : bitDecode x = some i)
-    (hi : bitDecode (fst w) = some I) (hw : WellFormed i)
-    (hs : Covers I i.2.1.length) (hj : Covers I i.2.2.1.length) :
-    check (pack x w) = true ↔ Valid i (pack x w) := by
-  have hr := (decode_pair_fields (decode_pair_fields hx).2).2
-  obtain ⟨hrows, hK⟩ := decode_pair_fields hr
-  have hval : decodeNat (budget x) = i.2.2.2 := Option.some.inj hK
+/-- **Completeness.** A well-formed instance `i` with a schedule within the bound has a passing
+certificate, the completion times and the start times of the schedule, whose encoding has at most
+`(2 |e(i)| + 1) ^ 3` bits, where `e(i)` is the encoding of `i`. -/
+private theorem check_complete {i : Input} (hw : WellFormed i)
+    (hf : MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible i) :
+    ∃ w : Certificate, check i w = true ∧
+      (bitEncode w).length ≤ (2 * (bitEncode i).length + 1) ^ 3 := by
+  obtain ⟨σ, hs, hK⟩ := hf
+  have hc (j : Job i) : completionTime (processingTime i) σ j ≤ i.2.2.2 :=
+    (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans hK
   have ht (j : Job i) (s : Stage i) :
-      decodeNat (frameAt (encodeNat s) (frameAt (encodeNat j) (jobs x))) =
-        processingTime i j s := by
-    have hlen := hw.2.2.1 _ (List.get_mem i.2.2.1 j)
-    have hlt : s.val < (i.2.2.1.get j).length := by rw [hlen]; exact s.isLt
-    rw [processingTime, List.getD_eq_getElem _ _ hlt]
-    exact Option.some.inj (getFrame (getFrame hrows j) ⟨s, hlt⟩)
-  have hc : everyIndex costOk (pack x w) (indices (pack x w)) (jobs (fst (pack x w))) = true ↔
-      ∀ j : Job i, subtotal (pack x w) j + bound (pack x w) j = subtotal (pack x w) (j.val + 1) ∧
-        subtotal (pack x w) (j.val + 1) ≤ i.2.2.2 := by
-    rw [show indices (pack x w) = fst w by simp [indices, fst, snd, pack],
-      show fst (pack x w) = x by simp [fst, pack], everyIndex_iff hi hrows, and_iff_right hj]
-    simp only [costOk, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      decide_eq_false_iff_not, not_lt, show fst (pack x w) = x by simp [fst, pack],
-      hval, subtotal, bound]
-  rw [check, Bool.and_eq_true, Bool.and_eq_true, hc, eachOp_iff hx hi hs hj, and_assoc, Valid]
-  simp only [timing, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-    decide_eq_false_iff_not, not_lt, show fst (pack x w) = x by simp [fst, pack], ht]
-  apply and_congr_right
-  intro _
-  apply and_congr_right
-  intro h
-  exact pairwise_iff hx hi hs hj (fun j s => (h j s).1)
-
-private theorem sound {i : Input} {z : Bits} (h : Valid i z) :
-    MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible i := by
-  obtain ⟨hc, ht, hs⟩ := h
-  refine ⟨start i z, hs, ?_⟩
-  have hsum (k : ℕ) (hk : k ≤ i.2.2.1.length) :
-      ∑ j ∈ Finset.range k, bound z j ≤ subtotal z k ∧
-      ∑ j ∈ Finset.range k, bound z j ≤ i.2.2.2 := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have he := hc ⟨k, hk⟩
-      have hl := (ih (by omega)).1
-      simp only [Finset.sum_range_succ]
-      dsimp only at he
-      omega
-  calc
-    _ ≤ ∑ j : Job i, bound z j := by
-      refine Finset.sum_le_sum fun j _ => Finset.sup_le fun s _ => ?_
-      exact (ht j s).1.trans_le (ht j s).2
-    _ = ∑ j ∈ Finset.range i.2.2.1.length, bound z j := Fin.sum_univ_eq_sum_range (bound z) _
-    _ ≤ i.2.2.2 := (hsum _ le_rfl).2
-
-/-! ### Running time on arbitrary bit strings -/
-
-private theorem polyEachOp {P : Bits → Bits → Bits → Bits → Bool}
-    (hp : ∀ {z d j s : Bits → Bits}, IsPolyTime z → IsPolyTime d → IsPolyTime j →
-      IsPolyTime s → IsPolyTime fun b => P (z b) (d b) (j b) (s b))
-    {z d : Bits → Bits} (hz : IsPolyTime z) (hd : IsPolyTime d) :
-    IsPolyTime fun b => eachOp P (z b) (d b) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  unfold eachOp
-  refine polyEveryIndex ?_ (polyPack hz hd) ((hz.comp g).comp f)
-    ((((hz.comp f).comp g).comp g).comp f)
-  intro c j k hc hj _
-  refine polyEveryIndex ?_ (polyPack hj hc) (((hc.comp f).comp g).comp f)
-    ((((hc.comp f).comp f).comp g).comp f)
-  intro a s t ha hs _
-  exact hp ((ha.comp g).comp f) ((ha.comp g).comp g) (ha.comp f) hs
-
-private theorem polyCell {z j s : Bits → Bits} (hz : IsPolyTime z) (hj : IsPolyTime j)
-    (hs : IsPolyTime s) : IsPolyTime fun b => cell (z b) (j b) (s b) := by
-  have g := polyAfterFrame
-  exact polyFrameAt hs (polyFrameAt hj ((((hz.comp g).comp g).comp g).comp g))
-
-private theorem polyCheck {z : Bits → Bits} (hz : IsPolyTime z) :
-    IsPolyTime fun b => check (z b) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hcost {a j k : Bits → Bits} (ha : IsPolyTime a) (hj : IsPolyTime j) (hk : IsPolyTime k) :
-      IsPolyTime fun b => costOk (a b) (j b) (k b) := by
-    have hsum := ((ha.comp g).comp g).comp f
-    have hlim := (((ha.comp g).comp g).comp g).comp f
-    have hbud := (((ha.comp f).comp g).comp g).comp g
-    exact combine Bool.and (polyNatAdd (polyFrameAt hj hsum) (polyFrameAt hj hlim)
-      (polyFrameAt hk hsum)) (polyNotB (polyNatLt hbud (polyFrameAt hk hsum)))
-  have htime {a d j s : Bits → Bits} (ha : IsPolyTime a) (_ : IsPolyTime d) (hj : IsPolyTime j)
-      (hs : IsPolyTime s) : IsPolyTime fun b => timing (a b) (d b) (j b) (s b) := by
-    have hr := (((ha.comp f).comp g).comp g).comp f
-    have hlim := (((ha.comp g).comp g).comp g).comp f
-    have h := polyCell ha hj hs
-    exact combine Bool.and (polyNatAdd (h.comp f) (polyFrameAt hs (polyFrameAt hj hr)) (h.comp g))
-      (polyNotB (polyNatLt (polyFrameAt hj hlim) (h.comp g)))
-  have hp {a u j s : Bits → Bits} (ha : IsPolyTime a) (hu : IsPolyTime u) (hj : IsPolyTime j)
-      (hs : IsPolyTime s) : IsPolyTime fun b => compatible (a b) (u b) (j b) (s b) := by
-    have hμ := ((ha.comp f).comp g).comp f
-    have hm := polyAnyF (P := natMemRaw) (polyNatMemRaw f g) (polyFrameAt hs hμ)
-      (polyFrameAt (hu.comp g) hμ)
-    have h := polyNatEq (hu.comp f) hj
-    have A := polyCell ha (hu.comp f) (hu.comp g)
-    have B := polyCell ha hj hs
-    exact combine Bool.or (combine Bool.or (combine Bool.and h (polyNatEq (hu.comp g) hs))
-      (polyNotB (combine Bool.or h hm))) (combine Bool.or (combine Bool.or (combine Bool.or
-        (polyNotB (polyNatLt (A.comp f) (A.comp g))) (polyNotB (polyNatLt (B.comp f) (B.comp g))))
-        (polyNotB (polyNatLt (A.comp f) (B.comp g)))) (polyNotB (polyNatLt (B.comp f) (A.comp g))))
-  refine combine Bool.and (combine Bool.and (polyEveryIndex (P := costOk) hcost hz
-    ((hz.comp g).comp f) ((((hz.comp f).comp g).comp g).comp f))
-    (polyEachOp (P := timing) htime hz (polyConst [])))
-    (polyEachOp (P := pairwiseOk) ?_ hz (polyConst []))
-  intro a d j s ha _ hj hs
-  exact polyEachOp (P := compatible) hp ha (polyPack hj hs)
-
--- The scheduling checks on encoded pairs. `mem_NP_of_checks` checks decodability first.
-private def verify (q : Bits × Bits) :=
-  shape q.1 (fst q.2) && check (pack q.1 q.2)
-
-/-! ### Short witnesses -/
-
-private def costs (i : Input) (σ : Job i → Stage i → ℕ) (n : ℕ) :=
-  if h : n < i.2.2.1.length then completionTime (processingTime i) σ ⟨n, h⟩ else 0
-
-private def running (i : Input) (σ : Job i → Stage i → ℕ) (n : ℕ) :=
-  ∑ j ∈ Finset.range n, costs i σ j
-
-private def operations (i : Input) (σ : Job i → Stage i → ℕ) (j : Job i) (s : Stage i) :=
-  (σ j s, σ j s + processingTime i j s)
-
-private def certificate (i : Input) (σ : Job i → Stage i → ℕ) (N : ℕ) : Certificate :=
-  (List.range (N + 1), List.ofFn fun k : Fin (i.2.2.1.length + 1) => running i σ k,
-    List.ofFn fun k : Job i => costs i σ k, List.ofFn fun j => List.ofFn (operations i σ j))
-
-private theorem readFn {α : Type} [BitstringEncoding α] {n : ℕ} (f : Fin n → α)
-    {x : Bits} (h : bitDecode x = some (List.ofFn f)) (j : Fin n) :
-    bitDecode (frameAt (encodeNat j) x) = some (f j) := by
-  simpa using getFrame h (j.cast List.length_ofFn.symm)
-
-private theorem readCell {i : Input} (σ : Job i → Stage i → ℕ) (x : Bits) (N : ℕ)
-    (j : Job i) (s : Stage i) :
-    bitDecode (cell (pack x (bitEncode (certificate i σ N))) (encodeNat j) (encodeNat s)) =
-      some (operations i σ j s) := by
-  simp only [cell, table, certificate, PolyRaw.encode_pair, snd, pack, afterFrame_delimit]
-  exact readFn _ (readFn _ (bitDecode_bitEncode _) j) s
-
-private theorem running_le {i : Input} {σ : Job i → Stage i → ℕ}
-    (hc : (∑ j, completionTime (processingTime i) σ j) ≤ i.2.2.2)
-    (n : ℕ) (hn : n ≤ i.2.2.1.length) : running i σ n ≤ i.2.2.2 := by
-  have h : running i σ i.2.2.1.length ≤ i.2.2.2 := by
-    rw [running, ← Fin.sum_univ_eq_sum_range]
-    simpa [costs] using hc
-  exact le_trans (Finset.sum_le_sum_of_subset (Finset.range_mono hn)) h
-
-private theorem complete {i : Input} {σ : Job i → Stage i → ℕ}
-    (hs : IsMPTOpenShopSchedule i.2.1 (processingTime i) σ)
-    (hc : (∑ j, completionTime (processingTime i) σ j) ≤ i.2.2.2) (x : Bits) (N : ℕ) :
-    Valid i (pack x (bitEncode (certificate i σ N))) := by
-  let z := pack x (bitEncode (certificate i σ N))
-  have hstart : start i z = σ := by
-    funext j s
-    exact Option.some.inj (decode_pair_fields (readCell σ x N j s)).1
-  have hend (j s) : finish i z j s = σ j s + processingTime i j s :=
-    Option.some.inj (decode_pair_fields (readCell σ x N j s)).2
-  have hsum (n : ℕ) (hn : n ≤ i.2.2.1.length) : subtotal z n = running i σ n := by
-    simp only [subtotal, z, sums, pack, certificate, PolyRaw.encode_pair, fst, snd,
-      afterFrame_delimit, firstFrame_delimit]
-    exact Option.some.inj (readFn (fun k : Fin (i.2.2.1.length + 1) => running i σ k)
-      (bitDecode_bitEncode _) ⟨n, by omega⟩)
-  have hbound (j : Job i) : bound z j = costs i σ j := by
-    simp only [bound, z, limits, pack, certificate, PolyRaw.encode_pair, fst, snd,
-      afterFrame_delimit, firstFrame_delimit]
-    exact Option.some.inj (readFn (fun k : Job i => costs i σ k) (bitDecode_bitEncode _) j)
-  change Valid i z
-  unfold Valid
-  rw [hstart]
-  refine ⟨fun j => ?_, fun j s => ?_, hs⟩
-  · rw [hsum j j.isLt.le, hsum _ j.isLt, hbound]
-    exact ⟨(Finset.sum_range_succ _ _).symm, running_le hc _ j.isLt⟩
-  · rw [hend, hbound, costs, dite_eq_left j.isLt]
-    exact ⟨rfl, Finset.le_sup (f := fun t => σ j t + processingTime i j t) (Finset.mem_univ s)⟩
-
-private theorem input_bounds {x : Bits} {i : Input} (hx : bitDecode x = some i) :
-    i.2.1.length ≤ x.length ∧ i.2.2.1.length ≤ x.length ∧ i.2.2.2.size ≤ x.length + 1 := by
-  obtain ⟨m, r, rfl, _, hr⟩ := decoded_pair_parts hx
-  obtain ⟨a, t, rfl, ha, ht⟩ := decoded_pair_parts hr
-  obtain ⟨b, k, rfl, hb, hk⟩ := decoded_pair_parts ht
-  have hs := decoded_list_length_le ha
-  have hj := decoded_list_length_le hb
-  have h := size_decodeNat_le k
-  rw [show decodeNat k = i.2.2.2 from Option.some.inj hk] at h
-  simp only [List.length_append, length_delimit]
-  refine ⟨hs.trans ?_, hj.trans ?_, h.trans ?_⟩ <;> omega
-
-private theorem short {x : Bits} {i : Input} {σ : Job i → Stage i → ℕ} (hx : bitDecode x = some i)
-    (hc : (∑ j, completionTime (processingTime i) σ j) ≤ i.2.2.2) :
-    (bitEncode (certificate i σ x.length)).length ≤ 40 * (x.length + 1) ^ 3 := by
-  obtain ⟨hs, hj, hk⟩ := input_bounds hx
-  let N := x.length + 1
-  have hids := bounded_nat_list_encode_length_le (List.range N) N (by simp)
-    (fun _ h => List.mem_range.mp h)
-  have hsum := Decoded.list_bound (m := N) (a := N)
-    (l := List.ofFn fun k : Fin (i.2.2.1.length + 1) => running i σ k)
-    (by rw [List.length_ofFn]; unfold N; omega) (by
-      intro r hr
-      obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hr
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact (Nat.size_le_size (running_le hc _ (Nat.le_of_lt_succ k.isLt))).trans hk)
-  have hcost (j : Job i) : completionTime (processingTime i) σ j ≤ i.2.2.2 :=
-    (Finset.single_le_sum (f := completionTime (processingTime i) σ)
-      (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans hc
-  have hlim := Decoded.list_bound (m := N) (a := N) (l := List.ofFn fun j : Job i => costs i σ j)
-    (by rw [List.length_ofFn]; unfold N; omega) (by
-      intro r hr
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-      rw [BinaryNatEncoding.length_bitEncode, costs, dite_eq_left j.isLt]
-      exact (Nat.size_le_size (hcost j)).trans hk)
-  have ht := Decoded.list_bound (m := N) (a := N * (2 * (2 * N + N + 1) + 1))
-    (l := List.ofFn fun j => List.ofFn (operations i σ j))
-    (by rw [List.length_ofFn]; unfold N; omega) (by
-      intro row hr
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-      refine Decoded.list_bound (m := N) (a := 2 * N + N + 1) ?_ ?_
-      · rw [List.length_ofFn]; unfold N; omega
-      intro op ho
-      obtain ⟨s, rfl⟩ := List.mem_ofFn.mp ho
-      have he : σ j s + processingTime i j s ≤ i.2.2.2 :=
-        (Finset.le_sup (f := fun t => σ j t + processingTime i j t) (Finset.mem_univ s)).trans
-          (hcost j)
-      have he' := (Nat.size_le_size he).trans hk
-      have ha := (Nat.size_le_size ((Nat.le_add_right _ _).trans he)).trans hk
-      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      simp only [operations, N]
-      omega)
-  simp only [certificate, length_bitEncode_prod]
-  unfold Decoded.listSize at hsum hlim ht
-  have hp : 6 * (N * (2 * N + 1)) + 3 + N * (2 * (N * (2 * (2 * N + N + 1) + 1)) + 1) ≤
-      40 * N ^ 3 := by
-    have h₁ : N ≤ N * N := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    have h₂ : N * N ≤ N * N * N := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    have h₀ : 1 ≤ N := Nat.succ_pos _
+      σ j s + processingTime i j s ≤ completionTime (processingTime i) σ j :=
+    Finset.le_sup (f := fun s => σ j s + processingTime i j s) (Finset.mem_univ s)
+  have hj := (PolyRaw.length_le_encode_list i.2.2.1).trans ((PolyRaw.length_encode_fst_le _).trans
+    ((PolyRaw.length_encode_snd_le _).trans (PolyRaw.length_encode_snd_le i)))
+  have hr := (PolyRaw.length_le_encode_list i.2.1).trans ((PolyRaw.length_encode_fst_le _).trans
+    (PolyRaw.length_encode_snd_le i))
+  have hn {a : ℕ} (h : a ≤ i.2.2.2) : (bitEncode a).length ≤ (bitEncode i).length :=
+    (PolyRaw.length_encode_nat_mono h).trans ((PolyRaw.length_encode_snd_le _).trans
+      ((PolyRaw.length_encode_snd_le _).trans (PolyRaw.length_encode_snd_le i)))
+  have hl {α : Type} [BitstringEncoding α] {n B : ℕ} (f : Fin n → α)
+      (h : n ≤ (bitEncode i).length) (hf : ∀ j, (bitEncode (f j)).length ≤ B) :
+      (bitEncode (List.ofFn f)).length ≤ (bitEncode i).length * (2 * B + 1) :=
+    (PolyRaw.length_encode_list_le _ B (by simpa using hf)).trans
+      (Nat.mul_le_mul_right _ (by simpa using h))
+  refine ⟨(List.ofFn (completionTime (processingTime i) σ), List.ofFn fun j => List.ofFn (σ j)),
+    check_iff.2 ⟨hw, ?_⟩, ?_⟩
+  · simpa [entry] using ⟨hK, ht, hs⟩
+  · have h₁ := hl _ hj fun j => hn (hc j)
+    have h₂ := hl _ hj fun j => hl (σ j) hr fun s =>
+      hn ((Nat.le_add_right _ _).trans ((ht j s).trans (hc j)))
+    rw [PolyRaw.length_encode_prod]
     nlinarith
-  refine le_trans (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hids) _)
-    (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hsum) _)
-      (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hlim) _) ht))) ?_
-  apply le_trans _ hp
-  omega
+
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyRaw_check : PolyRaw fun z : Input × Certificate => check z.1 z.2 := by
+  have h : PolyRaw fun z : Input × Certificate =>
+      decide (z.1.2.1.Pairwise fun a b => (!sameSet a b) = true) :=
+    PolyRaw.listPairwise (by fun_prop) (by unfold sameSet; fun_prop)
+  unfold check shape apart entry
+  fun_prop
 
 /-- **`OMPT2||ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem multiprocessorTaskOpenShopTwoMachinesTotalCompletion_mem_NP :
     multiprocessorTaskOpenShopTwoMachinesTotalCompletionDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have hm := polyDecodable_list hl
-  have hi : PolyDecodable Input := polyDecodable_prod hn
-    (polyDecodable_prod hm (polyDecodable_prod hm hn))
-  have ht := polyDecodable_list (polyDecodable_list (polyDecodable_prod hn hn))
-  have hc : PolyDecodable Certificate := polyDecodable_prod hl
-    (polyDecodable_prod hl (polyDecodable_prod hl ht))
-  have hidx (c : Certificate) : bitDecode (fst (bitEncode c)) = some c.1 :=
-    (decode_pair_fields (bitDecode_bitEncode c)).1
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible i)
-    (check := fun i c => verify (bitEncode i, bitEncode c) = true)
-    hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 3) (fun x => ?_) ?_ ?_ ?_
+  have cn := polyCanonical_nat
+  have cm := polyCanonical_list (polyCanonical_list cn)
+  have dn := polyDecodable_nat
+  have dm := polyDecodable_list (polyDecodable_list dn)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod cm (polyCanonical_prod cm cn)))
+    (polyDecodable_prod dn (polyDecodable_prod dm (polyDecodable_prod dm dn)))
+    (polyCanonical_prod (polyCanonical_list cn) cm) (polyDecodable_prod (polyDecodable_list dn) dm)
+    (P := fun i => WellFormed i ∧ MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible i)
+    (fun x => ?_) polyRaw_check (fun i w h => ?_) ((2 * Polynomial.X + 1) ^ 3)
+    fun i hi => by simpa using check_complete hi.1 hi.2
   · cases hx : bitDecode (α := Input) x <;>
       simp [multiprocessorTaskOpenShopTwoMachinesTotalCompletionDec, hx]
-  · have n := polyCanonical_nat
-    have l := polyCanonical_list n
-    have m := polyCanonical_list l
-    have t := polyCanonical_list (polyCanonical_list (polyCanonical_prod n n))
-    have canon : PolyCanonical (Input × Certificate) := polyCanonical_prod
-      (polyCanonical_prod n (polyCanonical_prod m (polyCanonical_prod m n)))
-      (polyCanonical_prod l (polyCanonical_prod l (polyCanonical_prod l t)))
-    obtain ⟨C, hC, he⟩ := canon
-    refine ⟨_, combine Bool.and (polyShape (hC.comp polyFirstFrame)
-      ((hC.comp polyAfterFrame).comp polyFirstFrame)) (polyCheck hC), ?_⟩
-    rintro s ⟨i, c⟩ h
-    simp only [Function.comp_apply, he _ _ h, verify, PolyRaw.encode_pair,
-      firstFrame_delimit, afterFrame_delimit, fst, pack]
-  · intro i c h
-    obtain ⟨hshape, hcheck⟩ := Bool.and_eq_true_iff.mp h
-    have hx := bitDecode_bitEncode i
-    obtain ⟨hw, hs, hj⟩ := (shape_iff hx (hidx c)).mp hshape
-    exact ⟨hw, sound ((check_iff hx (hidx c) hw hs hj).mp hcheck)⟩
-  · rintro x i hx ⟨hw, σ, hs, hc⟩
-    let c := certificate i σ x.length
-    obtain ⟨ha, hb, -⟩ := input_bounds hx
-    have cover (n : ℕ) (hn : n ≤ x.length) : Covers c.1 n :=
-      fun j hj => List.mem_range.mpr (by omega)
-    refine ⟨c, Bool.and_eq_true_iff.mpr ?_, by simpa using short hx hc⟩
-    have hi := bitDecode_bitEncode i
-    exact ⟨(shape_iff hi (hidx c)).mpr ⟨hw, cover _ ha, cover _ hb⟩,
-      (check_iff hi (hidx c) hw (cover _ ha) (cover _ hb)).mpr (complete hs hc _ _)⟩
+  · obtain ⟨hw, hK, ht, hs⟩ := check_iff.1 h
+    exact ⟨hw, _, hs, (Finset.sum_le_sum fun j _ => Finset.sup_le fun s _ => ht j s).trans hK⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesTotalCompletion
