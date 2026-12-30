@@ -11,10 +11,6 @@ module
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.CharP.Defs
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -28,13 +24,11 @@ namespace MetaMathlibExt
 private theorem catalan_succ_mul_ratio (j : ℕ) :
     ((j : ℝ) + 1 + 1) * (catalan (j + 1) : ℝ)
       = 2 * (2 * (j : ℝ) + 1) * (catalan j : ℝ) := by
-  have e3r : ((j : ℝ) + 1) * (Nat.centralBinom (j + 1) : ℝ)
-      = 2 * (2 * (j : ℝ) + 1) * (Nat.centralBinom j : ℝ) := by
-    exact_mod_cast Nat.succ_mul_centralBinom_succ j
-  simp only [catalan_eq_centralBinom_div, Nat.cast_div_charZero, Nat.succ_dvd_centralBinom,
-    Nat.cast_add, Nat.cast_one]
-  field_simp
-  linear_combination e3r
+  have h := Nat.succ_mul_centralBinom_succ j
+  rw [← succ_mul_catalan_eq_centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
+  replace h := congrArg (Nat.cast (R := ℝ)) h
+  push_cast at h
+  exact mul_left_cancel₀ (Nat.cast_add_one_ne_zero j) (by linear_combination h)
 
 private theorem Fterm_rec (n k : ℕ) (hn : 2 ≤ n) (hk : 1 ≤ k) (hkn : k ≤ n / 2) :
     (-1 / 4 : ℝ) ^ k * (Nat.choose n (2 * k) : ℝ) * (catalan k : ℝ)
@@ -43,79 +37,20 @@ private theorem Fterm_rec (n k : ℕ) (hn : 2 ≤ n) (hk : 1 ≤ k) (hkn : k ≤
       + ((2 * (k : ℝ) - (n : ℝ) - 1) / ((n : ℝ) + 2)) *
         ((-1 / 4 : ℝ) ^ (k - 1) * (Nat.choose (n - 1) (2 * (k - 1)) : ℝ) *
           (catalan (k - 1) : ℝ)) := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have ejs : j.succ = j + 1 := by omega
-  have ems : m.succ = m + 1 := by omega
-  rw [ejs, ems]
-  have e2k : 2 * (j + 1) = 2 * j + 2 := by ring
-  rw [Nat.add_sub_cancel, Nat.add_sub_cancel, e2k, pow_succ]
-  have h2k : 2 * (j + 1) ≤ m + 1 := by omega
-  have hratio := catalan_succ_mul_ratio j
-  by_cases hbound : 2 * (j + 1) = m + 1
-  · -- boundary case: 2 * k = n, so A = choose (n-1) (2k) = 0, C = 1
-    have hme : m + 1 = 2 * j + 2 := by omega
-    have hA0 : Nat.choose m (2 * j + 2) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    have hC1 : Nat.choose (m + 1) (2 * j + 2) = 1 := by
-      rw [hme]
-      exact Nat.choose_self _
-    rw [hA0, hC1]
-    simp only [Nat.cast_zero, Nat.cast_one, mul_one, mul_zero, zero_mul]
-    rw [hme]
-    have hB2 : (Nat.choose m (2 * j) : ℝ) = 2 * (j : ℝ) + 1 := by
-      have hBle : 2 * j ≤ m := by omega
-      have hB := Nat.cast_choose ℝ hBle
-      have hmj : m - 2 * j = 1 := by omega
-      have hmf : (m.factorial : ℝ) = (2 * (j : ℝ) + 1) * ((2 * j).factorial : ℝ) := by
-        have hme : m = 2 * j + 1 := by omega
-        have hfs := Nat.factorial_succ (2 * j)
-        rw [hme]
-        exact_mod_cast hfs
-      rw [hB, hmj, Nat.factorial_one, Nat.cast_one, mul_one, hmf]
-      field_simp
-    have key : (-1 / 4 : ℝ) * (catalan (j + 1) : ℝ)
-        = ((2 * ((j + 1 : ℕ) : ℝ) - ((2 * j + 2 : ℕ) : ℝ) - 1) / (((2 * j + 2 : ℕ) : ℝ) + 2))
-          * ((Nat.choose m (2 * j) : ℝ) * (catalan j : ℝ)) := by
-      rw [hB2]
-      have hden : ((((2 * j + 2 : ℕ))) : ℝ) + 2 ≠ 0 := by positivity
-      push_cast
-      push_cast at hden
-      conv_rhs => rw [div_mul_eq_mul_div]
-      rw [eq_div_iff hden]
-      linear_combination 2 * (-1 / 4 : ℝ) * hratio
-    push_cast at key
-    push_cast
-    linear_combination ((-1 / 4 : ℝ) ^ j) * key
-  · -- interior case: all factorial forms valid
-    have hint : 2 * (j + 1) ≤ m := by omega
-    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show 2 * j + 2 ≤ m by omega)
-    have hC := Nat.cast_choose ℝ (a := 2 * j + 2) (b := ((2 * j + 2) + r) + 1) (by omega)
-    have hA := Nat.cast_choose ℝ (a := 2 * j + 2) (b := (2 * j + 2) + r) (by omega)
-    have hB := Nat.cast_choose ℝ (a := 2 * j) (b := (2 * j + 2) + r) (by omega)
-    have hcb1 := Nat.centralBinom_eq_two_mul_choose (j + 1)
-    rw [e2k] at hcb1
-    have hCb1 : (Nat.centralBinom (j + 1) : ℝ)
-        = ((2 * j + 2).factorial : ℝ)
-          / (((j + 1).factorial : ℝ) * (((2 * j + 2) - (j + 1)).factorial : ℝ)) := by
-      rw [hcb1]
-      exact Nat.cast_choose ℝ (by omega)
-    have hcb0 := Nat.centralBinom_eq_two_mul_choose j
-    have hCb0 : (Nat.centralBinom j : ℝ)
-        = ((2 * j).factorial : ℝ)
-          / (((j).factorial : ℝ) * (((2 * j) - j).factorial : ℝ)) := by
-      rw [hcb0]
-      exact Nat.cast_choose ℝ (by omega)
-    have gC : (((2 * j + 2) + r) + 1) - (2 * j + 2) = r + 1 := by omega
-    have gB : ((2 * j + 2) + r) - 2 * j = (r + 1) + 1 := by omega
-    have gD : (2 * j + 2) - (j + 1) = j + 1 := by omega
-    have gE : (2 * j) - j = j := by omega
-    simp only [catalan_eq_centralBinom_div, Nat.cast_div_charZero, Nat.succ_dvd_centralBinom,
-      Nat.cast_add, Nat.cast_one]
-    rw [hC, hA, hB, hCb1, hCb0, gC, gB, gD, gE, Nat.add_sub_cancel_left]
-    push_cast [Nat.factorial_succ]
-    field_simp
-    ring
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 * j + 2 ≤ n by omega)
+  have hodd := congrArg (Nat.cast (R := ℝ)) (Nat.choose_succ_right_eq (r + 2 * j + 1) (2 * j))
+  have heven := congrArg (Nat.cast (R := ℝ))
+    (Nat.choose_succ_right_eq (r + 2 * j + 1) (2 * j + 1))
+  rw [show r + 2 * j + 1 - 2 * j = r + 1 by omega] at hodd
+  rw [show r + 2 * j + 1 - (2 * j + 1) = r by omega] at heven
+  rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring, show r + (2 * j + 2) = r + 2 * j + 1 + 1 by ring,
+    Nat.choose_succ_succ', Nat.add_sub_cancel, Nat.add_sub_cancel]
+  push_cast at hodd heven ⊢
+  field_simp
+  linear_combination (-1 / 4 : ℝ) ^ j *
+    (catalan (j + 1) / 4 * heven - catalan j * hodd
+      - (r + 2 * j + 1).choose (2 * j + 1) / 2 * catalan_succ_mul_ratio j)
 
 private theorem Fterm_zero (n : ℕ) :
     (-1 / 4 : ℝ) ^ (0 : ℕ) * (Nat.choose n (2 * 0) : ℝ) * (catalan 0 : ℝ) = 1 := by
