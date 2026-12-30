@@ -206,29 +206,8 @@ private theorem hasDerivAt_slopePolynomial' {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ :
 
 private theorem slopePolynomial_gap {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5) {z : ℝ}
     (hz : 0 ≤ z) : 0 ≤ slopePolynomial' k z ^ 2 - slopePolynomial k z * slopePolynomial'' k z := by
-  interval_cases k
-  · calc
-      0 ≤ 60 + 20 * z + 2 * z ^ 2 := by positivity
-      _ = _ := by
-        simp only [slopePolynomial, slopePolynomial', slopePolynomial'']
-        ring
-  · calc
-      0 ≤ 450 + 360 * z + 225 * z ^ 2 / 2 + 15 * z ^ 3 + 3 * z ^ 4 / 4 := by positivity
-      _ = _ := by
-        simp only [slopePolynomial, slopePolynomial', slopePolynomial'']
-        ring
-  · calc
-      0 ≤ 800 + 1200 * z + 760 * z ^ 2 + 240 * z ^ 3 + 40 * z ^ 4 +
-          10 * z ^ 5 / 3 + z ^ 6 / 9 := by positivity
-      _ = _ := by
-        simp only [slopePolynomial, slopePolynomial', slopePolynomial'']
-        ring
-  · calc
-      0 ≤ 375 + 1000 * z + 2375 * z ^ 2 / 2 + 725 * z ^ 3 + 250 * z ^ 4 + 50 * z ^ 5 +
-          275 * z ^ 6 / 48 + 25 * z ^ 7 / 72 + 5 * z ^ 8 / 576 := by positivity
-      _ = _ := by
-        simp only [slopePolynomial, slopePolynomial', slopePolynomial'']
-        ring
+  interval_cases k <;> simp only [slopePolynomial, slopePolynomial', slopePolynomial''] <;>
+    ring_nf <;> positivity
 
 private theorem hasDerivAt_logSlope {r : ℝ} (hr : 0 ≤ r) {k : ℕ}
     (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
@@ -335,31 +314,24 @@ private theorem limitingStep_fixed_ends (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k
   · exact (limitingStep_eq r k (0 : I)).trans (step_at_zero _ (by omega))
   · exact (limitingStep_eq r k (1 : I)).trans (step_at_one _ hk₅)
 
+/-- For thresholds `2 ≤ k ≤ 5`, the limiting map lies below the diagonal just above `0`. -/
 private theorem limitingStep_near_zero (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5) :
-    ∃ δ > (0 : ℝ), ∀ x ∈ Ioo 0 δ, limitingStep r k x < x := by
-  have hnear : ∀ᶠ x in 𝓝 (0 : ℝ), limitingSlope r k x < 1 :=
-    (continuous_limitingSlope r hk₂ hk₅).continuousAt.eventually_lt continuousAt_const
-      (by simp [limitingSlope_zero r hk₂])
-  obtain ⟨δ, hδ, hb⟩ := Metric.eventually_nhds_iff.mp hnear
-  refine ⟨δ, hδ, fun x hx => ?_⟩
-  obtain ⟨z, hz, hs⟩ := limitingStep_mvt (r : ℝ) hk₂ hk₅ hx.1
-  have h := hb (y := z) (by simpa [Real.dist_eq, abs_of_pos hz.1] using hz.2.trans hx.2)
-  rw [hs, (limitingStep_fixed_ends r hk₂ hk₅).1, sub_zero, sub_zero,
-    div_lt_iff₀ hx.1, one_mul] at h
-  exact h
+    ∀ᶠ x in 𝓝[>] (0 : ℝ), limitingStep r k x < x := by
+  have h := ((hasDerivAt_limitingStep r hk₂ hk₅ 0).tendsto_slope.mono_left
+    (nhdsGT_le_nhdsNE 0)).eventually_lt_const (limitingSlope_zero r hk₂ ▸ zero_lt_one)
+  filter_upwards [h, self_mem_nhdsWithin] with x hx hx₀
+  rwa [slope_def_field, (limitingStep_fixed_ends r hk₂ hk₅).1, sub_zero, sub_zero,
+    div_lt_one hx₀] at hx
 
+/-- For thresholds `2 ≤ k ≤ 5` with slope below one at `1`, the limiting map lies above the
+diagonal just below `1`. -/
 private theorem limitingStep_near_one (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5)
-    (h₁ : limitingSlope r k 1 < 1) :
-    ∃ δ > (0 : ℝ), ∀ x ∈ Ioo (1 - δ) 1, x < limitingStep r k x := by
-  have hnear : ∀ᶠ x in 𝓝 (1 : ℝ), limitingSlope r k x < 1 :=
-    (continuous_limitingSlope r hk₂ hk₅).continuousAt.eventually_lt continuousAt_const h₁
-  obtain ⟨δ, hδ, hb⟩ := Metric.eventually_nhds_iff.mp hnear
-  refine ⟨δ, hδ, fun x hx => ?_⟩
-  obtain ⟨z, hz, hs⟩ := limitingStep_mvt (r : ℝ) hk₂ hk₅ hx.2
-  have h := hb (y := z) (by
-    rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hz.2)]
-    linarith [hx.1, hz.1])
-  rw [hs, (limitingStep_fixed_ends r hk₂ hk₅).2, div_lt_iff₀ (sub_pos.mpr hx.2), one_mul] at h
+    (h₁ : limitingSlope r k 1 < 1) : ∀ᶠ x in 𝓝[<] (1 : ℝ), x < limitingStep r k x := by
+  have h := ((hasDerivAt_limitingStep r hk₂ hk₅ 1).tendsto_slope.mono_left
+    (nhdsLT_le_nhdsNE 1)).eventually_lt_const h₁
+  filter_upwards [h, self_mem_nhdsWithin] with x hx hx₁
+  rw [slope_def_field, (limitingStep_fixed_ends r hk₂ hk₅).2,
+    div_lt_one_of_neg (sub_neg.mpr hx₁)] at hx
   linarith
 
 private theorem limitingStep_eq_between {r : ℝ} {k : ℕ} {a b : ℝ} (hab : a < b)
@@ -373,16 +345,46 @@ private theorem limitingStep_eq_between {r : ℝ} {k : ℕ} {a b : ℝ} (hab : a
   exact ⟨x, ⟨hx.1.lt_of_ne (by rintro rfl; linarith), hx.2.lt_of_ne (by rintro rfl; linarith)⟩,
     sub_eq_zero.mp heq⟩
 
+/-- For thresholds `2 ≤ k ≤ 5`, if `x > 0` and the limiting map sends `x` to a value at least `x`,
+then it has a fixed point in `(0, x]`. -/
+private theorem exists_fixed_le (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5) {x : ℝ}
+    (hx : 0 < x) (h : x ≤ limitingStep r k x) : ∃ z ∈ Ioc 0 x, limitingStep r k z = z := by
+  rcases h.eq_or_lt with heq | hlt
+  · exact ⟨x, ⟨hx, le_rfl⟩, heq.symm⟩
+  obtain ⟨a, ha, ha₀, hax⟩ :=
+    ((limitingStep_near_zero r hk₂ hk₅).and (Ioo_mem_nhdsGT hx)).exists
+  obtain ⟨z, hz, hfz⟩ := limitingStep_eq_between hax ha hlt
+  exact ⟨z, ⟨ha₀.trans hz.1, hz.2.le⟩, hfz⟩
+
+/-- For thresholds `2 ≤ k ≤ 5` with slope below one at `1`, if `x < 1` and the limiting map sends
+`x` to a value at most `x`, then it has a fixed point in `[x, 1)`. -/
+private theorem exists_fixed_ge (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5)
+    (h₁ : limitingSlope r k 1 < 1) {x : ℝ} (hx : x < 1) (h : limitingStep r k x ≤ x) :
+    ∃ z ∈ Ico x 1, limitingStep r k z = z := by
+  rcases h.eq_or_lt with heq | hlt
+  · exact ⟨x, ⟨le_rfl, hx⟩, heq⟩
+  obtain ⟨b, hb, hxb, hb₁⟩ :=
+    ((limitingStep_near_one r hk₂ hk₅ h₁).and (Ioo_mem_nhdsLT hx)).exists
+  obtain ⟨z, hz, hfz⟩ := limitingStep_eq_between hxb hlt hb
+  exact ⟨z, ⟨hz.1.le, hz.2.trans hb₁⟩, hfz⟩
+
+/-- For thresholds `2 ≤ k ≤ 5`, the limiting map has slope one somewhere strictly between two
+fixed points `a < b`. -/
+private theorem exists_slope_eq_one (r : ℝ) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5) {a b : ℝ}
+    (hab : a < b) (ha : limitingStep r k a = a) (hb : limitingStep r k b = b) :
+    ∃ z ∈ Ioo a b, limitingSlope r k z = 1 := by
+  simpa only [ha, hb, div_self (sub_ne_zero.mpr hab.ne')] using limitingStep_mvt r hk₂ hk₅ hab
+
 private theorem limitingStep_fixed_unique (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k) (hk₅ : k ≤ 5)
-    {x y : ℝ} (hx : x ∈ Ioo 0 1) (hy : y ∈ Ioo 0 1) (hxy : x < y)
-    (hfx : limitingStep r k x = x) (hfy : limitingStep r k y = y) : False := by
+    {x y : ℝ} (hx : x ∈ Ioo 0 1) (hy : y ∈ Ioo 0 1)
+    (hfx : limitingStep r k x = x) (hfy : limitingStep r k y = y) : x = y := by
+  by_contra! hne
+  wlog hxy : x < y generalizing x y
+  · exact this hy hx hfy hfx hne.symm (hne.symm.lt_of_le (not_lt.mp hxy))
   have h := limitingStep_fixed_ends r hk₂ hk₅
-  obtain ⟨a, ha, ha'⟩ := limitingStep_mvt (r : ℝ) hk₂ hk₅ hx.1
-  obtain ⟨b, hb, hb'⟩ := limitingStep_mvt (r : ℝ) hk₂ hk₅ hxy
-  obtain ⟨d, hd, hd'⟩ := limitingStep_mvt (r : ℝ) hk₂ hk₅ hy.2
-  rw [h.1, hfx, div_self (sub_ne_zero.mpr hx.1.ne')] at ha'
-  rw [hfx, hfy, div_self (sub_ne_zero.mpr hxy.ne')] at hb'
-  rw [h.2, hfy, div_self (sub_ne_zero.mpr hy.2.ne')] at hd'
+  obtain ⟨a, ha, ha'⟩ := exists_slope_eq_one r hk₂ hk₅ hx.1 h.1 hfx
+  obtain ⟨b, hb, hb'⟩ := exists_slope_eq_one r hk₂ hk₅ hxy hfx hfy
+  obtain ⟨d, hd, hd'⟩ := exists_slope_eq_one r hk₂ hk₅ hy.2 hfy h.2
   have had := ha.2.trans (hxy.trans hd.1)
   have hc := limitingSlope_logConcave r hk₂ hk₅ (convex_Ioo (0 : ℝ) 1) Ioo_subset_Ioc_self
     (fun _ hz => limitingSlope_pos r.coe_nonneg hk₂ hk₅ hz)
@@ -393,10 +395,8 @@ private theorem limitingStep_fixed_unique (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤
 private theorem limitingStep_no_fixed (r : ℝ≥0) (hr : 1 ≤ limitingSlope r 5 1)
     {x : ℝ} (hx : x ∈ Ioo 0 1) (hfx : limitingStep r 5 x = x) : False := by
   have h := limitingStep_fixed_ends r (k := 5) (by decide) (by decide)
-  obtain ⟨a, ha, ha'⟩ := limitingStep_mvt (r : ℝ) (k := 5) (by decide) (by decide) hx.1
-  obtain ⟨b, hb, hb'⟩ := limitingStep_mvt (r : ℝ) (k := 5) (by decide) (by decide) hx.2
-  rw [h.1, hfx, div_self (sub_ne_zero.mpr hx.1.ne')] at ha'
-  rw [h.2, hfx, div_self (sub_ne_zero.mpr hx.2.ne')] at hb'
+  obtain ⟨a, ha, ha'⟩ := exists_slope_eq_one r (by decide) (by decide) hx.1 h.1 hfx
+  obtain ⟨b, hb, hb'⟩ := exists_slope_eq_one r (by decide) (by decide) hx.2 hfx h.2
   have hc := limitingSlope_logConcave r (k := 5) (by decide) (by decide)
     (convex_Ioc (0 : ℝ) 1) (fun _ h => h) fun y hy => by
       rcases hy.2.lt_or_eq with hlt | rfl
@@ -413,63 +413,23 @@ private theorem limitingStep_threshold (r : ℝ≥0) {k : ℕ} (hk₂ : 2 ≤ k)
     ∃ p ∈ Ioo (0 : ℝ) 1, limitingStep r k p = p ∧
       (∀ x ∈ Ioo 0 p, limitingStep r k x < x) ∧
       (∀ x ∈ Ioo p 1, x < limitingStep r k x) := by
-  obtain ⟨δ₀, hδ₀, h₀⟩ := limitingStep_near_zero r hk₂ hk₅
-  obtain ⟨δ₁, hδ₁, hu⟩ := limitingStep_near_one r hk₂ hk₅ h₁
-  let a := min (1 / 4 : ℝ) (δ₀ / 2)
-  let b := 1 - min (1 / 4 : ℝ) (δ₁ / 2)
-  have ha₀ : 0 < a := by dsimp [a]; positivity
-  have hb₁ : b < 1 := sub_lt_self _ (lt_min (by norm_num) (half_pos hδ₁))
-  have ha : limitingStep r k a < a := h₀ a ⟨ha₀, (min_le_right _ _).trans_lt (by linarith)⟩
-  have hb : b < limitingStep r k b := hu b ⟨by
-    dsimp [b]
-    linarith [min_le_right (1 / 4 : ℝ) (δ₁ / 2)], hb₁⟩
-  have hab : a < b := by
-    dsimp [a, b]
-    linarith [min_le_left (1 / 4 : ℝ) (δ₀ / 2), min_le_left (1 / 4 : ℝ) (δ₁ / 2)]
-  obtain ⟨p, hp, hfp⟩ := limitingStep_eq_between hab ha hb
-  have hp' : p ∈ Ioo (0 : ℝ) 1 := ⟨ha₀.trans hp.1, hp.2.trans hb₁⟩
-  refine ⟨p, hp', hfp, ?_, ?_⟩
-  · intro x hx
-    by_contra! hx'
-    have hx₁ : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans hp'.2⟩
-    rcases hx'.lt_or_eq with hlt | heq
-    · let t := min (x / 2) (δ₀ / 2)
-      have ht₀ : 0 < t := lt_min (half_pos hx.1) (half_pos hδ₀)
-      have htx : t < x := (min_le_left _ _).trans_lt (by linarith [hx.1])
-      have ht := h₀ t ⟨ht₀, (min_le_right _ _).trans_lt (by linarith)⟩
-      obtain ⟨z, hz, hze⟩ := limitingStep_eq_between htx ht hlt
-      exact limitingStep_fixed_unique r hk₂ hk₅
-        ⟨ht₀.trans hz.1, hz.2.trans hx₁.2⟩ hp' (hz.2.trans hx.2) hze hfp
-    · exact limitingStep_fixed_unique r hk₂ hk₅ hx₁ hp' hx.2 heq.symm hfp
-  · intro x hx
-    by_contra! hx'
-    have hx₀ : x ∈ Ioo (0 : ℝ) 1 := ⟨hp'.1.trans hx.1, hx.2⟩
-    rcases hx'.lt_or_eq with hlt | heq
-    · let t := 1 - min ((1 - x) / 2) (δ₁ / 2)
-      have ht₁ : t < 1 := sub_lt_self _ (lt_min (half_pos (sub_pos.mpr hx.2)) (half_pos hδ₁))
-      have hxt : x < t := by
-        dsimp [t]
-        linarith [min_le_left ((1 - x) / 2) (δ₁ / 2), hx.2]
-      have ht := hu t ⟨by
-        dsimp [t]
-        linarith [min_le_right ((1 - x) / 2) (δ₁ / 2)], ht₁⟩
-      obtain ⟨z, hz, hze⟩ := limitingStep_eq_between hxt hlt ht
-      exact limitingStep_fixed_unique r hk₂ hk₅ hp'
-        ⟨hx₀.1.trans hz.1, hz.2.trans ht₁⟩ (hx.1.trans hz.1) hfp hze
-    · exact limitingStep_fixed_unique r hk₂ hk₅ hp' hx₀ hx.1 hfp heq
+  obtain ⟨b, hb, hb₀, hb₁⟩ :=
+    ((limitingStep_near_one r hk₂ hk₅ h₁).and (Ioo_mem_nhdsLT zero_lt_one)).exists
+  obtain ⟨p, hp, hfp⟩ := exists_fixed_le r hk₂ hk₅ hb₀ hb.le
+  have hp' : p ∈ Ioo (0 : ℝ) 1 := ⟨hp.1, hp.2.trans_lt hb₁⟩
+  refine ⟨p, hp', hfp, fun x hx => ?_, fun x hx => ?_⟩ <;> by_contra! hx'
+  · obtain ⟨z, hz, hfz⟩ := exists_fixed_le r hk₂ hk₅ hx.1 hx'
+    have hzp := hz.2.trans_lt hx.2
+    exact hzp.ne (limitingStep_fixed_unique r hk₂ hk₅ ⟨hz.1, hzp.trans hp'.2⟩ hp' hfz hfp)
+  · obtain ⟨z, hz, hfz⟩ := exists_fixed_ge r hk₂ hk₅ h₁ hx.2 hx'
+    have hpz := hx.1.trans_le hz.1
+    exact hpz.ne (limitingStep_fixed_unique r hk₂ hk₅ hp' ⟨hp'.1.trans hpz, hz.2⟩ hfp hfz)
 
 private theorem limitingStep_subcritical (r : ℝ≥0) (hr : 1 ≤ limitingSlope r 5 1)
     {x : ℝ} (hx : x ∈ Ioo 0 1) : limitingStep r 5 x < x := by
   by_contra! h
-  rcases h.lt_or_eq with hlt | heq
-  · obtain ⟨δ, hδ, h₀⟩ := limitingStep_near_zero r (k := 5) (by decide) (by decide)
-    let a := min (x / 2) (δ / 2)
-    have ha₀ : 0 < a := lt_min (half_pos hx.1) (half_pos hδ)
-    have hax : a < x := (min_le_left _ _).trans_lt (by linarith [hx.1])
-    have ha := h₀ a ⟨ha₀, (min_le_right _ _).trans_lt (by linarith)⟩
-    obtain ⟨z, hz, he⟩ := limitingStep_eq_between hax ha hlt
-    exact limitingStep_no_fixed r hr ⟨ha₀.trans hz.1, hz.2.trans hx.2⟩ he
-  · exact limitingStep_no_fixed r hr hx heq.symm
+  obtain ⟨z, hz, hfz⟩ := exists_fixed_le r (by decide) (by decide) hx.1 h
+  exact limitingStep_no_fixed r hr ⟨hz.1, hz.2.trans_lt hx.2⟩ hfz
 
 -- Mean long-edge degree on the torus
 
@@ -527,9 +487,7 @@ private theorem harmonicReal_succ (n : ℕ) :
 
 private theorem harmonicReal_range (n : ℕ) :
     harmonicReal n = ∑ i ∈ range n, ((i : ℝ) + 1)⁻¹ := by
-  induction n with
-  | zero => simp [harmonicReal]
-  | succ n ih => rw [harmonicReal_succ, ih, sum_range_succ]
+  simp [harmonicReal, harmonic]
 
 private noncomputable def reciprocalSquare (m : ℕ) : ℝ :=
   ∑ i ∈ range m, ∑ j ∈ range m, ((i : ℝ) + j + 2)⁻¹
@@ -620,10 +578,7 @@ private theorem tendsto_harmonicReal_div :
   have he : Tendsto (fun n : ℕ => harmonicReal n - Real.log (n : ℝ)) atTop
       (𝓝 Real.eulerMascheroniConstant) := Real.tendsto_harmonic_sub_log
   have hinv := tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hlog : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
-    have hn : ∀ᶠ x : ℝ in atTop, id x = 0 → Real.log x = 0 :=
-      Eventually.of_forall (fun x h => (congrArg Real.log h).trans Real.log_zero)
-    exact (Asymptotics.isLittleO_iff_tendsto' hn).mp Real.isLittleO_log_id_atTop
+  have hlog := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
   have h := (he.mul hinv).add (hlog.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
   simp only [mul_zero, zero_add] at h
   refine h.congr fun n => ?_
@@ -645,6 +600,16 @@ private theorem tendsto_harmonicReal_dyadic :
     (harmonicReal n - Real.log (n : ℝ)) + Real.log 2 = _
   rw [Nat.cast_mul, Nat.cast_ofNat, Real.log_mul (by norm_num) (by exact_mod_cast hn.ne')]
   ring
+
+/-- If `m n → ∞` and eventually `m n ≤ n`, then the harmonic number of `m n` is `o(n)`. -/
+private theorem tendsto_harmonicReal_comp_div {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
+    (hle : ∀ᶠ n in atTop, m n ≤ n) :
+    Tendsto (fun n => harmonicReal (m n) / (n : ℝ)) atTop (𝓝 0) := by
+  have h₀ (n : ℕ) : 0 ≤ harmonicReal n := by rw [harmonicReal_range]; positivity
+  refine squeeze_zero' (.of_forall fun n => div_nonneg (h₀ _) n.cast_nonneg) ?_
+    (tendsto_harmonicReal_div.comp hm)
+  filter_upwards [hm.eventually_gt_atTop 0, hle] with n hpos hn
+  exact div_le_div_of_nonneg_left (h₀ _) (by exact_mod_cast hpos) (by exact_mod_cast hn)
 
 private theorem tendsto_reciprocalSquare_div (m : ℕ → ℕ)
     (hm : ∀ᶠ n in atTop, 2 * m n ≤ n ∧ n ≤ 2 * m n + 2) :
@@ -671,20 +636,7 @@ private theorem tendsto_reciprocalSquare_div (m : ℕ → ℕ)
       nth_rw 2 [← div_self hp.ne']
       rw [← one_div, ← add_div, div_le_div_iff_of_pos_right hp]
       linarith
-  have hmRatio : Tendsto (fun n => (m n : ℝ) / (n : ℝ)) atTop (𝓝 (1 / 2)) := by
-    have h := (hr.sub hinv).div_const 2
-    simp only [sub_zero] at h
-    refine h.congr fun n => ?_
-    simp only [div_eq_mul_inv]
-    ring
-  have hh : Tendsto (fun n => harmonicReal (m n) / (n : ℝ)) atTop (𝓝 0) := by
-    have h := (tendsto_harmonicReal_div.comp hmTop).mul hmRatio
-    simp only [zero_mul] at h
-    refine h.congr' ?_
-    filter_upwards [hmTop.eventually_gt_atTop (0 : ℕ)] with n hn
-    have hp : (m n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-    simp only [Function.comp_apply]
-    field_simp
+  have hh := tendsto_harmonicReal_comp_div hmTop (hm.mono fun n hn => by omega)
   have h := (hr.mul (tendsto_harmonicReal_dyadic.comp hmTop)).sub hh
   simp only [one_mul, sub_zero] at h
   refine h.congr fun n => ?_
@@ -700,19 +652,8 @@ private theorem tendsto_reciprocalTorus :
     omega)
   have hhigh := tendsto_reciprocalSquare_div (fun n => n / 2)
     (Eventually.of_forall fun n => by omega)
-  have hh : Tendsto (fun n : ℕ => harmonicReal (n / 2) / (n : ℝ)) atTop (𝓝 0) := by
-    have ht : Tendsto (fun n : ℕ => n / 2) atTop atTop := by
-      refine tendsto_atTop.2 fun a => ?_
-      filter_upwards [eventually_ge_atTop (2 * a)] with n hn
-      omega
-    have h := tendsto_harmonicReal_div.comp ht
-    apply squeeze_zero' (Eventually.of_forall fun n => div_nonneg (by
-      rw [harmonicReal_range]
-      positivity) (Nat.cast_nonneg _)) _ h
-    filter_upwards [ht.eventually_gt_atTop (0 : ℕ)] with n hpos
-    have hn : (n / 2 : ℕ) ≤ n := by omega
-    exact div_le_div_of_nonneg_left (by rw [harmonicReal_range]; positivity)
-      (by exact_mod_cast hpos) (by exact_mod_cast hn)
+  have hh := tendsto_harmonicReal_comp_div (Nat.tendsto_div_const_atTop two_ne_zero)
+    (.of_forall fun n => Nat.div_le_self n 2)
   apply (hlow.const_mul 4).squeeze' (by simpa using (hhigh.const_mul 4).add (hh.const_mul 4))
   · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
     rw [← mul_div_assoc]
@@ -989,19 +930,10 @@ private theorem tendsto_longPMF {β : Type*} {l : Filter β} {N : β → ℕ} {x
       (Nat.lt_succ_self j))).trans ?_
     exact (sum_range_abs_poissonBinomialPMF_sub_poisson_le (longParameters_mem c n p)
       (j + 1)).trans (mul_le_mul_of_nonneg_left (sq_longParameters_bound c hn p) (by norm_num))
-  have hminus := hP.sub (hB.comp hN)
-  have hplus := hP.add (hB.comp hN)
-  rw [sub_zero] at hminus
-  rw [add_zero] at hplus
-  apply hminus.squeeze' hplus
-  · filter_upwards [hN.eventually_gt_atTop (0 : ℕ)] with b hb
-    have h := (abs_le.mp (herror (N b) (x b) hb)).1
-    dsimp [P]
-    linarith
-  · filter_upwards [hN.eventually_gt_atTop (0 : ℕ)] with b hb
-    have h := (abs_le.mp (herror (N b) (x b) hb)).2
-    dsimp [P]
-    linarith
+  refine hP.congr_dist (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ (hB.comp hN))
+  filter_upwards [hN.eventually_gt_atTop (0 : ℕ)] with b hb
+  rw [dist_comm]
+  exact herror (N b) (x b) hb
 
 private theorem tendsto_finiteStep {β : Type*} {l : Filter β} {N : β → ℕ} {x : β → I}
     (hN : Tendsto N l atTop) {a : I} (hx : Tendsto x l (𝓝 a)) (c r : ℝ≥0)
@@ -1036,15 +968,14 @@ private theorem sum_addLocalTrials {n : ℕ} (q : Fin n → ℝ) (x : ℝ) (l : 
   induction l with
   | zero => simp [addLocalTrials]
   | succ l ih =>
-    have he : (∑ i : Fin (n + l + 1), Fin.cons x (addLocalTrials q x l) i) =
-        x + ∑ i : Fin (n + l), addLocalTrials q x l i := by
-      simpa only [Fin.cons_zero, Fin.cons_succ] using Fin.sum_univ_succ
-        (fun i : Fin (n + l + 1) => Fin.cons x (addLocalTrials q x l) i)
     calc
-      _ = x + ∑ i : Fin (n + l), addLocalTrials q x l i := he
-      _ = _ := by
-        rw [ih, Nat.cast_succ]
-        ring
+      _ = x + ∑ i, addLocalTrials q x l i := Fin.sum_cons _ _
+      _ = _ := by rw [ih, Nat.cast_succ]; ring
+
+/-- The upper tail of a Poisson binomial law with all parameters in `[0, 1]` is nonnegative. -/
+private theorem poissonBinomialTail_nonneg {n : ℕ} {p : Fin n → ℝ}
+    (hp : ∀ i, p i ∈ Icc 0 1) (k : ℕ) : 0 ≤ poissonBinomialTail p k :=
+  Finset.sum_nonneg fun j _ => poissonBinomialPMF_nonneg hp j
 
 private theorem poissonBinomialTail_antitone {n : ℕ} {p : Fin n → ℝ}
     (hp : ∀ i, p i ∈ Icc 0 1) : Antitone (poissonBinomialTail p) := by
@@ -1052,64 +983,43 @@ private theorem poissonBinomialTail_antitone {n : ℕ} {p : Fin n → ℝ}
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_left hab)
     (fun j _ _ => poissonBinomialPMF_nonneg hp j)
 
-private theorem poissonBinomialTail_small {n : ℕ} {q : Fin n → ℝ}
-    (hq : ∀ i, q i ∈ Icc 0 1) :
-    poissonBinomialTail q 1 ≤ ∑ i, q i ∧ poissonBinomialTail q 2 ≤ (∑ i, q i) ^ 2 := by
-  induction n with
-  | zero => simp [poissonBinomialTail]
-  | succ n ih =>
-    let q' : Fin n → ℝ := fun i => q i.succ
-    have hp' : ∀ i, q' i ∈ Icc 0 1 := fun i => hq i.succ
-    have he : Fin.cons (q 0) q' = q := by
-      funext i
-      exact Fin.cases rfl (fun _ => rfl) i
-    rw [← he, Fin.sum_univ_succ]
-    simp only [Fin.cons_zero, Fin.cons_succ]
-    have h₀ := lowerTail_add_upper q' 0
-    rw [lowerTail_zero, zero_add, poissonBinomialTail_eq_add] at h₀
-    have h₁ := poissonBinomialPMF_nonneg hp' 1
-    have h₂ : poissonBinomialPMF q' 1 ≤ poissonBinomialTail q' 1 := by
-      rw [poissonBinomialTail_eq_add]
-      apply le_add_of_nonneg_right
-      exact Finset.sum_nonneg fun j _ => poissonBinomialPMF_nonneg hp' j
-    have h₃ : 0 ≤ ∑ i, q' i := Finset.sum_nonneg fun i _ => (hp' i).1
-    have hq₀ := (hq 0).1
-    obtain ⟨h₄, h₅⟩ := ih hp'
-    constructor
-    · rw [poissonBinomialTail_cons_succ _ _ 0]
-      have hq₀' : poissonBinomialPMF q' 0 ≤ 1 := by
-        have ht : 0 ≤ poissonBinomialTail q' 1 :=
-          Finset.sum_nonneg fun j _ => poissonBinomialPMF_nonneg hp' j
-        linarith
-      nlinarith [mul_le_mul_of_nonneg_left hq₀' hq₀]
-    · rw [poissonBinomialTail_cons_succ _ _ 1]
-      nlinarith [mul_le_mul_of_nonneg_left (h₂.trans h₄) hq₀, mul_nonneg hq₀ h₃,
-        sq_nonneg (q 0)]
-
 private theorem lowerTail_mem {n : ℕ} {q : Fin n → ℝ}
     (hq : ∀ i, q i ∈ Icc 0 1) (k : ℕ) :
     lowerTail q k ∈ Icc (0 : ℝ) 1 := by
   constructor
   · exact Finset.sum_nonneg fun j _ => poissonBinomialPMF_nonneg hq j
-  · have h : 0 ≤ poissonBinomialTail q k :=
-      Finset.sum_nonneg fun j _ => poissonBinomialPMF_nonneg hq j
-    linarith [lowerTail_add_upper q k]
+  · linarith [lowerTail_add_upper q k, poissonBinomialTail_nonneg hq k]
+
+private theorem poissonBinomialTail_small {n : ℕ} {q : Fin n → ℝ}
+    (hq : ∀ i, q i ∈ Icc 0 1) :
+    poissonBinomialTail q 1 ≤ ∑ i, q i ∧ poissonBinomialTail q 2 ≤ (∑ i, q i) ^ 2 := by
+  induction q using Fin.consInduction with
+  | elim0 => simp [poissonBinomialTail]
+  | cons a q ih =>
+    simp only [Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ] at hq
+    obtain ⟨ha, hq⟩ := hq
+    obtain ⟨h₁, h₂⟩ := ih hq
+    have hS : 0 ≤ ∑ i, q i := Finset.sum_nonneg fun i _ => (hq i).1
+    have hp₀ : poissonBinomialPMF q 0 ≤ 1 := by
+      simpa [lowerTail] using (lowerTail_mem hq 1).2
+    have hp₁ : poissonBinomialPMF q 1 ≤ ∑ i, q i := by
+      rw [poissonBinomialTail_eq_add] at h₁
+      exact (le_add_of_nonneg_right (poissonBinomialTail_nonneg hq 2)).trans h₁
+    rw [Fin.sum_cons, poissonBinomialTail_cons_succ _ _ 0, poissonBinomialTail_cons_succ _ _ 1]
+    constructor <;> norm_num only
+    · nlinarith [mul_le_mul_of_nonneg_left hp₀ ha.1]
+    · nlinarith [mul_le_mul_of_nonneg_left hp₁ ha.1, mul_nonneg ha.1 hS, sq_nonneg a]
 
 private theorem poissonBinomialPMF_zero_bound {n : ℕ} {q : Fin n → ℝ}
     (hq : ∀ i, q i ∈ Icc 0 1) :
     poissonBinomialPMF q 0 ≤ Real.exp (-∑ i, q i) := by
-  induction n with
-  | zero => simp [poissonBinomialPMF]
-  | succ n ih =>
-    let q' : Fin n → ℝ := fun i => q i.succ
-    have hp' : ∀ i, q' i ∈ Icc 0 1 := fun i => hq i.succ
-    have he : Fin.cons (q 0) q' = q := by
-      funext i
-      exact Fin.cases rfl (fun _ => rfl) i
-    rw [← he, poissonBinomialPMF_cons_zero, Fin.sum_univ_succ]
-    simp only [Fin.cons_zero, Fin.cons_succ, neg_add, Real.exp_add]
-    exact mul_le_mul (by linarith [Real.add_one_le_exp (-(q 0))]) (ih hp')
-      (poissonBinomialPMF_nonneg hp' 0) (Real.exp_nonneg _)
+  induction q using Fin.consInduction with
+  | elim0 => simp [poissonBinomialPMF]
+  | cons a q ih =>
+    simp only [Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ] at hq
+    rw [poissonBinomialPMF_cons_zero, Fin.sum_cons, neg_add, Real.exp_add]
+    exact mul_le_mul (by linarith [Real.add_one_le_exp (-a)]) (ih hq.2)
+      (poissonBinomialPMF_nonneg hq.2 0) (Real.exp_nonneg _)
 
 private theorem finiteStep_near_zero_bound (c : ℝ≥0) (N : ℕ) {k : ℕ}
     (hk : 2 ≤ k) (x : I) :
@@ -1194,6 +1104,13 @@ private theorem integrable_finite_state {S : Type*} [Finite S] [MeasurableSpace 
   exact Integrable.of_bound (measurable_of_countable f).aestronglyMeasurable M
     (Eventually.of_forall fun s => hM (mem_range_self s))
 
+/-- On paths over a finite discrete state space, a function of the state at time `t` is integrable
+for every finite measure. -/
+private theorem integrable_path_coordinate {S : Type*} [Finite S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] {μ : Measure (ℕ → S)} [IsFiniteMeasure μ] (f : S → ℝ) (t : ℕ) :
+    Integrable (fun ω => f (ω t)) μ :=
+  (integrable_finite_state f).comp_measurable (measurable_pi_apply t)
+
 private theorem integral_path_step {S : Type*} [Finite S] [MeasurableSpace S]
     [MeasurableSingletonClass S] (κ : Kernel S S) [IsMarkovKernel κ] (μ : Measure S)
     [IsProbabilityMeasure μ] (f : S → S → ℝ) (t : ℕ) :
@@ -1245,28 +1162,16 @@ private theorem countTransition_eq_map (c : ℝ≥0) (N k : ℕ) (i : Fin (N ^ 2
   simp only [stateDensity, Nat.cast_pow]
 
 private theorem binomial_mean (a : ℕ) (p : I) : (∫ j : ℕ, (j : ℝ) ∂binomial a p) = a * (p : ℝ) := by
-  have h : HasLaw (fun j : ℕ => (j : ℝ))
-      (Measure.map (fun j : ℕ => (j : ℝ)) (binomial a p)) (binomial a p) :=
-    ⟨(measurable_of_countable _).aemeasurable, rfl⟩
-  rw [integral_of_hasLaw_binomial h, mul_comm]
+  rw [integral_of_hasLaw_binomial ⟨(measurable_of_countable _).aemeasurable, rfl⟩, mul_comm]
 
-private theorem binomial_centered_sq (a : ℕ) (p : I) :
-    (∫ j : ℕ, ((j : ℝ) - a * (p : ℝ)) ^ 2 ∂binomial a p) = a * (p : ℝ) * (1 - (p : ℝ)) := by
-  have hl : HasLaw (fun j : ℕ => (j : ℝ))
-      (Measure.map (fun j : ℕ => (j : ℝ)) (binomial a p)) (binomial a p) :=
-    ⟨(measurable_of_countable _).aemeasurable, rfl⟩
-  have he : (fun j : ℕ => ((j : ℝ) - a * (p : ℝ)) ^ 2) =
-      fun j : ℕ => (j : ℝ) ^ 2 - (2 * (a * (p : ℝ))) * (j : ℝ) + (a * (p : ℝ)) ^ 2 := by
-    funext j
-    ring
-  rw [he, integral_add (integrable_binomial _) (integrable_const _),
-    integral_sub (integrable_binomial _) (integrable_binomial _),
-    integral_const_mul, binomial_mean, integral_const]
-  change (∫ j : ℕ, (j : ℝ) ^ 2 ∂binomial a p) - _ + _ = _
-  have hs := integral_sq_of_hasLaw_binomial hl
-  change (∫ j : ℕ, (j : ℝ) ^ 2 ∂binomial a p) = _ at hs
-  simp only [hs, probReal_univ, smul_eq_mul, one_mul]
-  ring
+/-- The variance of a binomial count with `a` trials is at most `a`. -/
+private theorem binomial_centered_sq_le (a : ℕ) (p : I) :
+    (∫ j : ℕ, ((j : ℝ) - a * (p : ℝ)) ^ 2 ∂binomial a p) ≤ a := by
+  have hm : AEMeasurable (fun j : ℕ => (j : ℝ)) (binomial a p) :=
+    (measurable_of_countable _).aemeasurable
+  have h := variance_of_hasLaw_binomial (n := a) (p := p) ⟨hm, rfl⟩
+  rw [variance_eq_integral hm, binomial_mean, mul_assoc] at h
+  exact h.trans_le (mul_le_of_le_one_right a.cast_nonneg (by nlinarith [sq_nonneg (p : ℝ), p.2.2]))
 
 private theorem binomialPair_density (n a : ℕ) (ha : a ≤ n) (pa pb : I)
     (f : ℝ → ℝ) :
@@ -1351,32 +1256,16 @@ private theorem countTransition_centered (c : ℝ≥0) (N k : ℕ) (hN : 0 < N)
   dsimp only [A, B, ν, ma, mb]
   rw [integral_fun_fst (fun j : ℕ => ((j : ℝ) - (i.val : ℝ) * (pa : ℝ)) ^ 2),
     integral_fun_snd (fun j : ℕ => ((j : ℝ) - ((n - i.val : ℕ) : ℝ) * (pb : ℝ)) ^ 2)]
-  simp only [probReal_univ, one_smul, binomial_centered_sq]
-  have hpa : (pa : ℝ) * (1 - (pa : ℝ)) ≤ 1 := by nlinarith [pa.2.2, sq_nonneg (pa : ℝ)]
-  have hpb : (pb : ℝ) * (1 - (pb : ℝ)) ≤ 1 := by nlinarith [pb.2.2, sq_nonneg (pb : ℝ)]
-  have hs := add_le_add (mul_le_mul_of_nonneg_left hpa (Nat.cast_nonneg i.val))
-    (mul_le_mul_of_nonneg_left hpb (Nat.cast_nonneg (n - i.val)))
-  have hsum :
-      (i.val : ℝ) * (pa : ℝ) * (1 - (pa : ℝ)) +
-        ((n - i.val : ℕ) : ℝ) * (pb : ℝ) * (1 - (pb : ℝ)) ≤ n := by
-    rw [Nat.cast_sub ha] at hs ⊢
-    linarith only [hs]
-  have hn' : (n : ℝ) = (N : ℝ) ^ 2 := by norm_num [n]
-  rw [← hn', div_le_div_iff₀ (pow_pos hn 2) hn]
-  nlinarith only [mul_le_mul_of_nonneg_left hsum hn.le]
+  simp only [probReal_univ, one_smul]
+  have hs := add_le_add (binomial_centered_sq_le i.val pa) (binomial_centered_sq_le (n - i.val) pb)
+  rw [← Nat.cast_add, Nat.add_sub_cancel' ha] at hs
+  rw [(by norm_num [n] : (N : ℝ) ^ 2 = n), div_le_div_iff₀ (pow_pos hn 2) hn]
+  nlinarith only [mul_le_mul_of_nonneg_left hs hn.le]
 
 private theorem finiteStep_mem (c : ℝ≥0) (N k : ℕ) (x : I) :
-    finiteStep c N k x ∈ Icc (0 : ℝ) 1 := by
-  have h₀ := x.2.1
-  have h₁ := sub_nonneg.mpr x.2.2
-  constructor
-  · exact add_nonneg (mul_nonneg h₀ (activationProbability c N k true x).2.1)
-      (mul_nonneg h₁ (activationProbability c N k false x).2.1)
-  · calc
-      _ ≤ (x : ℝ) * 1 + (1 - (x : ℝ)) * 1 :=
-        add_le_add (mul_le_mul_of_nonneg_left (activationProbability c N k true x).2.2 h₀)
-          (mul_le_mul_of_nonneg_left (activationProbability c N k false x).2.2 h₁)
-      _ = 1 := by ring
+    finiteStep c N k x ∈ Icc (0 : ℝ) 1 :=
+  convex_Icc (0 : ℝ) 1 (activationProbability c N k true x).2
+    (activationProbability c N k false x).2 x.2.1 (sub_nonneg.mpr x.2.2) (by ring)
 
 private noncomputable def iterateDensity (r : ℝ≥0) (k : ℕ) (p : I) : ℕ → I
   | 0 => p
@@ -1408,11 +1297,10 @@ private theorem init_density_square (c : ℝ≥0) (N k : ℕ) (p : I) (hN : 0 < 
     have hsub : (j : ℝ) / n - (p : ℝ) = ((j : ℝ) - (n : ℝ) * (p : ℝ)) / n := by
       field_simp
     rw [stateDensity_ofNat hj', hsub, div_pow]
-  rw [hh, integral_div, binomial_centered_sq]
-  have hn' : (n : ℝ) = (N : ℝ) ^ 2 := by norm_num [n]
-  rw [← hn', div_le_div_iff₀ (pow_pos hn 2) hn]
-  have hp : (p : ℝ) * (1 - (p : ℝ)) ≤ 1 := by nlinarith [p.2.2, sq_nonneg (p : ℝ)]
-  nlinarith [mul_nonneg (sq_nonneg (n : ℝ)) (sub_nonneg.mpr hp)]
+  rw [hh, integral_div]
+  refine (div_le_div_of_nonneg_right (binomial_centered_sq_le n p) (sq_nonneg _)).trans_eq ?_
+  rw [(by norm_num [n] : (N : ℝ) ^ 2 = n)]
+  field_simp
 
 private theorem finiteStep_pointwise_error (c r : ℝ≥0)
     (hr : (r : ℝ) = 4 * (c : ℝ) * Real.log 2) {k : ℕ} (hk : k ≤ 5)
@@ -1432,16 +1320,11 @@ private theorem finiteStep_pointwise_error (c r : ℝ≥0)
   intro x
   by_cases hx : dist x a < δ
   · exact (hp hN (hδnear hx)).le.trans (le_add_of_nonneg_right (by positivity))
-  · have hdist : δ ≤ |(x : ℝ) - (a : ℝ)| := by
-      simpa only [Subtype.dist_eq, Real.dist_eq, not_lt] using hx
-    have hsq : δ ^ 2 ≤ ((x : ℝ) - (a : ℝ)) ^ 2 := by
-      simpa only [sq_abs] using pow_le_pow_left₀ hδ.le hdist 2
-    have hbound := finiteStep_mem c N k x
-    have ha' := step_mem r k a
-    have hgap : |finiteStep c N k x - step r k a| ≤ 1 := abs_le.mpr
-      ⟨by linarith [hbound.1, ha'.2], by linarith [hbound.2, ha'.1]⟩
-    have hsq' : (finiteStep c N k x - step r k a) ^ 2 ≤ 1 := by
-      simpa only [one_pow, sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hgap 2
+  · have hsq : δ ^ 2 ≤ ((x : ℝ) - (a : ℝ)) ^ 2 := by
+      simpa only [Subtype.dist_eq, Real.dist_eq, sq_abs] using
+        pow_le_pow_left₀ hδ.le (not_lt.mp hx) 2
+    have hsq' : (finiteStep c N k x - step r k a) ^ 2 ≤ 1 := (sq_le_one_iff_abs_le_one _).mpr
+      (Real.dist_le_of_mem_Icc_01 (finiteStep_mem c N k x) (step_mem r k a))
     exact hsq'.trans ((one_le_div (pow_pos hδ 2)).mpr hsq |>.trans
       (le_add_of_nonneg_left hε.le))
 
@@ -1490,9 +1373,8 @@ private theorem tendsto_density_square (c r : ℝ≥0)
           change (m i - b) ^ 2 ≤ ε / 4 + (y i - (a : ℝ)) ^ 2 / δ ^ 2 at hf
           simp only [div_eq_mul_inv] at hctr hf ⊢
           linarith
-    have hm (f : Fin (N ^ 2 + 1) → ℝ) : Integrable (fun ω => f (ω t)) P := by
-      have hf : Measurable (fun ω : ℕ → Fin (N ^ 2 + 1) => ω t) := measurable_pi_apply t
-      exact (integrable_finite_state (μ := P.map _) f).comp_measurable hf
+    have hm (f : Fin (N ^ 2 + 1) → ℝ) : Integrable (fun ω => f (ω t)) P :=
+      integrable_path_coordinate f t
     have hp := integral_path_step κ ((binomial (N ^ 2) p).map (Fin.ofNat (N ^ 2 + 1)))
       (fun _ j => (y j - b) ^ 2) t
     change (∫ ω, (y (ω (t + 1)) - b) ^ 2 ∂P) = _ at hp
@@ -1536,9 +1418,7 @@ private theorem absorption_bound {S : Type*} [Finite S] [MeasurableSpace S]
   let W := fun t => ∫ ω, w (ω t) ∂P
   let b := (1 - q) * ζ
   have hb : 0 < b := mul_pos (sub_pos.mpr hq) hζ
-  have hInt (f : S → ℝ) (t : ℕ) : Integrable (fun ω => f (ω t)) P := by
-    have he : Measurable (fun ω : ℕ → S => ω t) := measurable_pi_apply t
-    exact (integrable_finite_state (μ := P.map _) f).comp_measurable he
+  have hInt (f : S → ℝ) (t : ℕ) : Integrable (fun ω => f (ω t)) P := integrable_path_coordinate f t
   have hInt₂ (f : S × S → ℝ) (t : ℕ) : Integrable (fun ω => f (ω t, ω (t + 1))) P :=
     (integrable_finite_state f).comp_measurable
       ((measurable_pi_apply t).prodMk (measurable_pi_apply (t + 1)))
@@ -1606,13 +1486,9 @@ private theorem absorption_bound {S : Type*} [Finite S] [MeasurableSpace S]
   have hall : ∀ᵐ ω ∂P, ∀ t : ℕ, d (ω t) = 0 → d (ω (t + 1)) = 0 :=
     ae_all_iff.mpr hzero
   have hA : MeasurableSet A := by
-    have hm (s : ℕ) : MeasurableSet {ω : ℕ → S | d (ω s) = 0} :=
+    simp only [A, ofPred_exists, ofPred_forall]
+    exact .iUnion fun t => .iInter fun s => .iInter fun _ =>
       ((measurable_of_countable d).comp (measurable_pi_apply s)) (measurableSet_singleton 0)
-    have he : A = ⋃ t : ℕ, ⋂ s : {s : ℕ // t ≤ s}, {ω : ℕ → S | d (ω s) = 0} := by
-      ext ω
-      simp [A]
-    rw [he]
-    exact MeasurableSet.iUnion fun t => MeasurableSet.iInter fun s => hm s
   have hfail (t : ℕ) : P.real Aᶜ ≤ E t / δ + W t := by
     rw [← integral_indicator_one hA.compl, ← integral_div, ← integral_add
       ((hInt h t).div_const δ) (hInt w t)]
@@ -1747,29 +1623,23 @@ private theorem defect_approaches_zero (r : ℝ≥0) (k : ℕ) (p : I) (upper : 
       endpointDefect upper (step r k x) < endpointDefect upper x) :
     Tendsto (fun t => endpointDefect upper (iterateDensity r k p t)) atTop (𝓝 0) := by
   let y := fun t => endpointDefect upper (iterateDensity r k p t)
-  have hb (t : ℕ) : y t < B ∧ y (t + 1) ≤ y t := by
+  have hstep (t : ℕ) (h : y t < B) : y (t + 1) ≤ y t := by
+    let x := iterateDensity r k p t
+    change endpointDefect upper (step r k x) ≤ endpointDefect upper x
+    rcases (endpointDefect_nonneg upper x).eq_or_lt with he | he
+    · rw [hfixed x he.symm, ← he]
+    · exact (hdefect x he h).le
+  have hb (t : ℕ) : y t < B := by
     induction t with
-    | zero =>
-      refine ⟨hp, ?_⟩
-      rcases (endpointDefect_nonneg upper p).eq_or_lt with he | he
-      · change endpointDefect upper (step r k p) ≤ endpointDefect upper p
-        rw [hfixed p he.symm, ← he]
-      · exact (hdefect p he hp).le
-    | succ t ih =>
-      have h := ih.2.trans_lt ih.1
-      refine ⟨h, ?_⟩
-      let x := iterateDensity r k p (t + 1)
-      rcases (endpointDefect_nonneg upper x).eq_or_lt with he | he
-      · change endpointDefect upper (step r k x) ≤ endpointDefect upper x
-        rw [hfixed x he.symm, ← he]
-      · exact (hdefect x he h).le
-  have hy := antitone_nat_of_succ_le fun t => (hb t).2
+    | zero => exact hp
+    | succ t ih => exact (hstep t ih).trans_lt ih
+  have hy := antitone_nat_of_succ_le fun t => hstep t (hb t)
   have hy₀ : ∀ t, 0 ≤ y t := fun t => endpointDefect_nonneg upper _
   let a := ⨅ t, y t
   have hyb : BddBelow (Set.range y) := ⟨0, by rintro _ ⟨t, rfl⟩; exact hy₀ t⟩
   have h := tendsto_atTop_ciInf hy hyb
   have ha₀ : 0 ≤ a := ge_of_tendsto h (Eventually.of_forall hy₀)
-  have haB : a < B := (ciInf_le hyb 0).trans_lt (hb 0).1
+  have haB : a < B := (ciInf_le hyb 0).trans_lt (hb 0)
   have haI : endpointDefect upper a ∈ Icc (0 : ℝ) 1 := by
     have ha₁ : a ≤ 1 :=
       (ciInf_le hyb 0).trans (by
@@ -1823,9 +1693,8 @@ private theorem eventuallyAt_tendsto (c r : ℝ≥0) (k : ℕ)
   let d := fun i : Fin (n + 1) => endpointDefect upper (stateDensity n i)
   let ζ := (n : ℝ)⁻¹
   have hn : 0 < (n : ℝ) := by exact_mod_cast (pow_pos hN 2)
-  have hInt (f : Fin (n + 1) → ℝ) : Integrable (fun ω => f (ω t)) P := by
-    have he : Measurable (fun ω : ℕ → Fin (n + 1) => ω t) := measurable_pi_apply t
-    exact (integrable_finite_state (μ := P.map _) f).comp_measurable he
+  have hInt (f : Fin (n + 1) → ℝ) : Integrable (fun ω => f (ω t)) P :=
+    integrable_path_coordinate f t
   have hd (i : Fin (n + 1)) :
       d i = (if upper then (n : ℝ) - (i.val : ℝ) else (i.val : ℝ)) / n := by
     cases upper
@@ -1935,12 +1804,7 @@ private theorem step_gt_of_le_one (r : ℝ≥0) {k : ℕ} (hk : k ≤ 1)
     have h₁ : 1 - x < 1 := by linarith [hx.1]
     have he : Real.exp (-((r : ℝ) * x)) ≤ 1 := Real.exp_le_one_iff.mpr
       (neg_nonpos.mpr (mul_nonneg r.coe_nonneg hx.1.le))
-    have hpow : (1 - x) ^ 5 < 1 - x := by
-      have hp : (1 - x) ^ 4 < 1 := pow_lt_one₀ h₀.le h₁ (by decide)
-      calc
-        _ = (1 - x) ^ 4 * (1 - x) := by ring
-        _ < 1 * (1 - x) := mul_lt_mul_of_pos_right hp h₀
-        _ = _ := one_mul _
+    have hpow : (1 - x) ^ 5 < 1 - x := pow_lt_self_of_lt_one₀ h₀ h₁ (by decide)
     have h := (mul_le_of_le_one_right (pow_nonneg h₀.le 5) he).trans_lt hpow
     change x < step r 1 y
     rw [step_one]
@@ -2001,11 +1865,8 @@ public theorem exists_criticalProbability (c r : ℝ≥0) (k : ℕ)
       exact Real.exp_le_exp.mpr hrate
     refine ⟨1, ?_, inactivity_below c r 5 hr hk hk₂ ?_, by omega, ?_, fun _ _ => rfl⟩
     · exact fun p hp => (not_lt_of_ge p.2.2 hp).elim
-    · intro x hx
-      let y : I := ⟨x, hx.1.le, hx.2.le⟩
-      have h := limitingStep_subcritical r hslope hx
-      rw [limitingStep_eq r 5 y] at h
-      exact h
+    · exact fun x hx => (limitingStep_eq r 5 ⟨x, hx.1.le, hx.2.le⟩).symm.trans_lt
+        (limitingStep_subcritical r hslope hx)
     · rintro (h | h | h | ⟨_, h⟩)
       · omega
       · omega
@@ -2025,23 +1886,12 @@ public theorem exists_criticalProbability (c r : ℝ≥0) (k : ℕ)
   let pc : I := ⟨p, hp.1.le, hp.2.le⟩
   refine ⟨pc, activation_above c r k hr hk hupper ?_, inactivity_below c r k hr hk hk₂ ?_,
     by omega, ?_, fun h hh => (hlow ⟨h, hh⟩).elim⟩
-  · intro x hx
-    let y : I := ⟨x, (hp.1.trans hx.1).le, hx.2.le⟩
-    have h := hup x hx
-    rw [limitingStep_eq r k y] at h
-    exact h
-  · intro x hx
-    let y : I := ⟨x, hx.1.le, (hx.2.trans hp.2).le⟩
-    have h := hdown x hx
-    rw [limitingStep_eq r k y] at h
-    exact h
-  · intro _
-    refine ⟨hp, (limitingStep_eq r k pc).symm.trans hfp, fun x hx hfx => ?_⟩
-    let y : I := ⟨x, hx.1.le, hx.2.le⟩
-    have he : limitingStep r k x = x := (limitingStep_eq r k y).trans hfx
-    rcases lt_trichotomy x p with h | h | h
-    · exact (limitingStep_fixed_unique r hk₂ hk hx hp h he hfp).elim
-    · exact h
-    · exact (limitingStep_fixed_unique r hk₂ hk hp hx h hfp he).elim
+  · exact fun x hx => (hup x hx).trans_eq
+      (limitingStep_eq r k ⟨x, (hp.1.trans hx.1).le, hx.2.le⟩)
+  · exact fun x hx => (limitingStep_eq r k ⟨x, hx.1.le, (hx.2.trans hp.2).le⟩).symm.trans_lt
+      (hdown x hx)
+  · exact fun _ => ⟨hp, (limitingStep_eq r k pc).symm.trans hfp, fun x hx hfx =>
+      limitingStep_fixed_unique r hk₂ hk hx hp
+        ((limitingStep_eq r k ⟨x, hx.1.le, hx.2.le⟩).trans hfx) hfp⟩
 
 end WantedExt.Biology.NeuropercolationPhaseTransitionWanted
