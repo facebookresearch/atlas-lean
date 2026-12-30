@@ -12,17 +12,19 @@ where $\operatorname{erf}(z)=2\pi^{-1/2}\int_0^z e^{-v^2}\,dv$. Each of these pr
 
 ## Proof depends on
 
+- [The real solutions on the whole line of the zero-constant viscous Burgers profile equation $2\phi'=-\xi\phi+\phi^2$ are zero and the error-function profiles $\phi_D$ with $|D|\ge1$](global-solutions-of-the-zero-constant-burgers-profile-equation.md), for the global solutions of the profile equation.
+- [An error-function profile $\phi_D$ with $|D|\ge1$ tends to zero at both ends of the line exactly when $|D|>1$](decay-of-error-function-profiles-at-both-ends.md), for the decay condition $|D|>1$.
+- [A $C^2$ solution of the zero-constant profile equation gives a classical viscous Burgers solution $t^{-1/2}\phi(x/\sqrt t)$ at positive times](zero-constant-profiles-give-classical-burgers-solutions.md), for the classical solutions at positive times.
+- [Profile equation for a viscous Burgers dilation](profile-equation-for-a-viscous-burgers-dilation.md), for the reduction of the equation to the profile equation, with an arbitrary integration constant; this page assumes it is zero.
+- [Complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc.md), for the error function $\operatorname{erf}=1-\operatorname{erfc}$.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md), for uniqueness of the zero solution of a linear equation $w'=hw$ with $h$ continuous.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
 
 ## Expansion
 
-A good expansion links:
-
-- the reduction of the viscous Burgers equation to the profile equation with zero integration constant (main has it as "Profile equation for a viscous Burgers dilation" in this folder)
-- the error function and its limits $\pm1$ at $\pm\infty$ (the [complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc.md) page covers $1-\operatorname{erf}$)
-- uniqueness for $w'=hw$ with $h$ continuous: a solution that vanishes at one point vanishes everywhere
+- Settle the three lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
 
 ## Sources
 
