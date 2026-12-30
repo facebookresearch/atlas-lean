@@ -26,7 +26,8 @@ Write $\mathrm{BES}^y(3)$ for the [three-dimensional Bessel process](three-dimen
 
 - [Williams's path decomposition at the minimum of a regular diffusion](williams-path-decomposition-at-the-minimum-of-a-regular-diffusion.md)
 - [Three-dimensional Bessel process](three-dimensional-bessel-process.md)
-- [The three-dimensional Bessel process as a strong Markov diffusion](three-dimensional-bessel-process-as-a-diffusion.md)
+- [Strong Markov property of the three-dimensional Bessel process](strong-markov-property-of-the-three-dimensional-bessel-process.md)
+- [The three-dimensional Bessel diffusion with entrance at zero](three-dimensional-bessel-diffusion-with-entrance-at-zero.md)
 
 ## Sources
 
