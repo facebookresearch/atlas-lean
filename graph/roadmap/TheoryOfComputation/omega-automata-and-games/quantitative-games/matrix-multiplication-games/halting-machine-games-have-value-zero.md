@@ -14,16 +14,18 @@ is [determined with value](../determined-with-value.md) $0$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Adam Strategy](../adam-strategy.md) and [Play](../play.md): Adam chooses each matrix from the earlier complete rounds, and each round is Adam's matrix followed by Eve's.
+- [Play Prefix succ](../play-prefix-succ.md): the history before round $n+1$ is the history before round $n$ followed by round $n$.
+- [Eve Strategy](../eve-strategy.md): the constant strategy playing one legal matrix.
+- Rows of a product and the action of a product on row vectors (Mathlib, `Matrix.mul_apply`, `Matrix.vecMul_vecMul`).
+- [Product](../product.md): the product after $n$ rounds is $A_1E_1A_2E_2\cdots A_nE_n$.
+- [Root Value](../root-value.md) and [Payoff](../payoff.md): the payoff is the limsup of the roots of the entrywise one-norms of the products.
+- [Adam Ensures](../adam-ensures.md) and [Eve Ensures](../eve-ensures.md): the two bounds in the value.
+- Zero to a nonzero real power is zero (Mathlib, `Real.zero_rpow`), the extended real of $0$ is $0$ (Mathlib, `ENNReal.ofReal_zero`), and the limsup of an eventually zero sequence is zero (Mathlib, `Filter.limsup_congr`, `Filter.limsup_const`).
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links three steps: under the
-hypothesis, every move of Eve that does not follow the run of $M$ from $q_0$ with zero registers
-leaves a negative label or counter coordinate in the image of the row vector with $1$ at $q_0$,
-$\mathrm{One}$ and $\mathrm{E}$; after such a move, Adam's sequence $F_c$, then $A$ until
-$\mathrm{Neg}=-1$, then $P$ and $\mathrm{Init}$ makes the product of the play the zero matrix; and
-payoffs are never negative.
+- Formalize that a halting two-counter machine without self-loops gives a matrix game of value $0$.
 
 ## Sources
 
