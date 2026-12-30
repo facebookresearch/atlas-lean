@@ -25,4 +25,6 @@
 - [Reexpansion of the xi-derivative prime coefficients](xi-derivative-prime-coefficient-reexpansion.md)
 - [Entrywise explicit formula for xi-derivative windows](xi-derivative-window-explicit-formula.md)
 - [Xi-derivative coefficient moments and Gram transfer](xi-derivative-window-moments-and-transfer.md)
+- [The density series for windows on the zeros of the xi derivative](density-series-for-xi-derivative-windows.md)
+- [The window functional for the xi derivative and its value for the flat window](window-functional-for-the-xi-derivative.md)
 - [Fixed-window xi-derivative count bounds and strict decimal margins](xi-derivative-fixed-window-bounds-and-margin.md)
