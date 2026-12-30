@@ -30,5 +30,8 @@ Quantified intuitionistic logic over a relational language, the Mints hierarchy 
 - [Two-variable fragments of the predicate logic of linear frames](two-variable-qlc/README.md)
 - [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
 - [Halting reduces to tiling with an eventually constant left column](halting-reduces-to-tiling-with-an-eventually-constant-left-column.md)
+- [The tile set of a Turing machine with an end marker is computable from the machine](tile-set-of-a-turing-machine-is-computable.md)
+- [Folding a two-way infinite tape onto a tape with an end marker](folding-a-two-way-tape-onto-a-tape-with-an-end-marker.md)
+- [Halting on the blank tape is $\Sigma^0_1$-hard for Turing machines with an end marker](blank-tape-halting-with-an-end-marker-is-sigma-0-1-hard.md)
 - [Tiling with an eventually constant left column is $\Sigma^0_1$-hard](tiling-with-an-eventually-constant-left-column-is-sigma-0-1-hard.md)
 - [The superintuitionistic predicate logic of ω is not recursively enumerable](predicate-logic-of-omega-is-not-recursively.md)
