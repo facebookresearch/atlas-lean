@@ -39,32 +39,6 @@ public import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 universe u
 
 open IsLocalRing
-open scoped Pointwise
-
-private theorem annihilator_self_eq_bot {R : Type*} [CommRing R] :
-    Module.annihilator R R = ⊥ := by
-  rw [eq_bot_iff]
-  intro r hr
-  simpa using Module.mem_annihilator.mp hr 1
-
-private theorem ringKrullDim_quotient_span_singleton_add_one_of_forall_minimalPrimes_notMem
-    {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] {x : R}
-    (hx : x ∈ maximalIdeal R) (hxmin : ∀ p ∈ minimalPrimes R, x ∉ p) :
-    ringKrullDim (R ⧸ Ideal.span {x}) + 1 = ringKrullDim R := by
-  have hkey : ringKrullDim (QuotSMulTop x R) + 1 = ringKrullDim R := by
-    have h1 : ringKrullDim (QuotSMulTop x R) = Module.supportDim R (QuotSMulTop x R) :=
-      (Module.supportDim_quotient_eq_ringKrullDim (x • (⊤ : Submodule R R))).symm
-    rw [h1, ← Module.supportDim_self_eq_ringKrullDim]
-    refine Module.supportDim_quotSMulTop_succ_eq_of_notMem_minimalPrimes_of_mem_maximalIdeal
-      ?_ hx
-    intro p hp
-    refine hxmin p ?_
-    rwa [annihilator_self_eq_bot] at hp
-  have hspan : Ideal.span {x} = x • (⊤ : Submodule R R) := by
-    rw [← Submodule.ideal_span_singleton_smul, Ideal.smul_top_eq_map]
-    simp
-  rw [ringKrullDim_eq_of_ringEquiv (Ideal.quotientEquivAlgOfEq R hspan).toRingEquiv]
-  exact hkey
 
 namespace Ideal
 
@@ -115,8 +89,12 @@ public theorem height_map_quotientMk_span_singleton_add_one
       have h' : r ∈ Ideal.under R (q'.map (algebraMap R Rp)) := hr'
       rwa [IsLocalization.under_map_of_isPrime_disjoint p.primeCompl Rp hq' hdisj] at h'
     exact hxmin q hqmin hqp hxQ
-  have hdim := ringKrullDim_quotient_span_singleton_add_one_of_forall_minimalPrimes_notMem
-    hxm hxmin'
+  have hdim : ringKrullDim (Rp ⧸ Ideal.span {algebraMap R Rp x}) + 1 = ringKrullDim Rp := by
+    rw [← Submodule.set_smul_top_eq_span, Submodule.singleton_set_smul]
+    simpa only [QuotSMulTop, Module.supportDim_quotient_eq_ringKrullDim,
+      Module.supportDim_self_eq_ringKrullDim] using
+      Module.supportDim_quotSMulTop_succ_eq_of_notMem_minimalPrimes_of_mem_maximalIdeal
+        (M := Rp) (by rwa [Module.annihilator_eq_bot.mpr inferInstance]) hxm
   have h1 : ringKrullDim Rp = p.height := IsLocalization.AtPrime.ringKrullDim_eq_height p Rp
   have hmapJ : J.map (algebraMap R Rp) = Ideal.span {algebraMap R Rp x} := by
     rw [hJ, Ideal.map_span, Set.image_singleton]

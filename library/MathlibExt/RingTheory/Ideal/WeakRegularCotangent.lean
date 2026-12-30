@@ -99,26 +99,6 @@ private theorem familyFunctional_map_ideal_top :
   change I • I = I ^ 2
   rw [smul_eq_mul, pow_two]
 
-private theorem ideal_top_iff_coordinates (v : V) :
-    v ∈ I • (⊤ : Submodule R V) ↔ ∀ i : Fin r, v i ∈ I := by
-  constructor
-  · intro hv
-    refine Submodule.smul_induction_on hv ?_ ?_
-    · intro a ha w _ i
-      change a * w i ∈ I
-      exact (I).mul_mem_right (w i) ha
-    · intro x y hx hy i
-      exact (I).add_mem (hx i) (hy i)
-  · intro hv
-    rw [← Finset.univ_sum_single v]
-    apply Submodule.sum_mem
-    intro i _
-    have hs : Pi.single i (v i) = (v i) • Pi.single i (1 : R) := by
-      funext j
-      by_cases hji : j = i <;> simp [hji, smul_eq_mul]
-    rw [hs]
-    exact Submodule.smul_mem_smul (hv i) Submodule.mem_top
-
 /-- Degree-one Koszul exactness proves the actual conormal kernel formula.
 This statement uses the original functional and the original ideal multiple. -/
 theorem weakRegularFamilyIdealMap_cotangent_eq_zero_iff
@@ -177,9 +157,10 @@ theorem weakRegularFamilyCotangentMap_injective
     (weakRegularFamilyCotangentMap_quotientCoordinates R c v).symm.trans
       ((congrArg (weakRegularFamilyCotangentMap R c) hcoords).trans hx)
   have hmem := (weakRegularFamilyIdealMap_cotangent_eq_zero_iff R c hc v).mp hz
-  have hcoordinate := (ideal_top_iff_coordinates R c v).mp hmem
   funext i
-  exact (hv i).symm.trans (Ideal.Quotient.eq_zero_iff_mem.mpr (hcoordinate i))
+  have hi := Submodule.smul_top_le_comap_smul_top I (LinearMap.proj i : V →ₗ[R] R) hmem
+  rw [Submodule.mem_comap, smul_eq_mul, Ideal.mul_top] at hi
+  exact (hv i).symm.trans (Ideal.Quotient.eq_zero_iff_mem.mpr hi)
 
 /-- The actual conormal coordinate map is an equivalence, earned from the Koszul boundaries. -/
 def weakRegularFamilyCotangentEquiv
