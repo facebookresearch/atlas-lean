@@ -14,6 +14,7 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Order.CompletePartialOrder
+import Mathlib.Order.Disjointed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
@@ -154,78 +155,28 @@ theorem brouwer_cantor_space_characterization
     have hVprop : ∀ i : Fin t.card, IsClopen (Vf i) ∧ Vf i ⊆ P ∧
         ∃ c, c ∈ P ∧ Vf i ⊆ Metric.ball c (B * (2⁻¹ : ℝ) ^ (n + 1) / 2) :=
       fun i => ((t.equivFin.symm i).1).2
-    set Df : Fin t.card → Set X := fun i =>
-      Vf i \ ⋃ j ∈ Finset.univ.filter (fun j => j.val < i.val), Vf j with hDf
-    have hDcl : ∀ i, IsClopen (Df i) := by
-      intro i
-      apply IsClopen.diff (hVprop i).1
-      apply Set.Finite.isClopen_biUnion (Finset.finite_toSet _)
-      intro j _
-      exact (hVprop j).1
+    set Df := disjointed Vf with hDf
+    have hDcl : ∀ i, IsClopen (Df i) := fun i =>
+      disjointedRec (f := Vf) (p := IsClopen) (fun _ j hs => hs.diff (hVprop j).1) (hVprop i).1
     have hDsub : ∀ i, Df i ⊆ P :=
-      fun i => Set.sdiff_subset.trans (hVprop i).2.1
+      fun i => (disjointed_subset Vf i).trans (hVprop i).2.1
     have hDmesh : ∀ (i : Fin t.card) (x : X), x ∈ Df i → ∀ (y : X), y ∈ Df i →
         dist x y ≤ B * (2⁻¹ : ℝ) ^ (n + 1) := by
       intro i x hx y hy
       obtain ⟨c, -, hcb⟩ := (hVprop i).2.2
-      exact hball (Vf i) c hcb x hx.1 y hy.1
-    have hDdisj : ∀ (i j : Fin t.card), i.val < j.val → Disjoint (Df i) (Df j) := by
-      intro i j hij
-      apply Set.disjoint_left.mpr
-      intro a hai haj
-      have h2 := haj.2
-      have hmem : a ∈ ⋃ jj ∈ Finset.univ.filter (fun jj => jj.val < j.val), Vf jj :=
-        Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hij⟩))
-          hai.1
-      exact h2 hmem
+      exact hball (Vf i) c hcb x (disjointed_subset Vf i hx) y (disjointed_subset Vf i hy)
     have hDcover : (⋃ i, Df i) = P := by
-      apply Set.Subset.antisymm (Set.iUnion_subset (fun i => hDsub i))
+      rw [hDf, iUnion_disjointed]
+      apply Set.Subset.antisymm (Set.iUnion_subset fun i => (hVprop i).2.1)
       intro x hx
-      obtain ⟨V, hV⟩ := Set.mem_iUnion.mp (ht hx)
-      obtain ⟨hVt, hxV⟩ := Set.mem_iUnion.mp hV
-      set i₀ : Fin t.card := t.equivFin ⟨V, hVt⟩ with hi₀
-      have e₀ : t.equivFin.symm i₀ = ⟨V, hVt⟩ :=
-        Equiv.symm_apply_apply t.equivFin ⟨V, hVt⟩
-      have hVi₀ : Vf i₀ = (V : Set X) :=
-        congrArg (fun v : ↥t => (((v.1 : {V : Set X //
-          IsClopen V ∧ V ⊆ P ∧ ∃ c, c ∈ P ∧ V ⊆ Metric.ball c (B * (2⁻¹ : ℝ) ^ (n + 1) / 2)}) :
-          Set X))) e₀
-      have hxVf : x ∈ Vf i₀ := by rw [hVi₀]; exact hxV
-      have hSne : (Finset.univ.filter (fun j => x ∈ Vf j)).Nonempty :=
-        ⟨i₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxVf⟩⟩
-      set j₀ := (Finset.univ.filter (fun j => x ∈ Vf j)).min' hSne with hj₀
-      have hj₀mem : j₀ ∈ Finset.univ.filter (fun j => x ∈ Vf j) :=
-        Finset.min'_mem _ _
-      have hj₀le : ∀ j ∈ Finset.univ.filter (fun j => x ∈ Vf j), j₀ ≤ j :=
-        fun j hj => Finset.min'_le _ _ hj
-      have hxD : x ∈ Df j₀ := by
-        have h1 : x ∈ Vf j₀ := (Finset.mem_filter.mp hj₀mem).2
-        have h2 : x ∉ ⋃ jj ∈ Finset.univ.filter (fun jj => jj.val < j₀.val), Vf jj := by
-          intro hcon
-          obtain ⟨jj, hcon2⟩ := Set.mem_iUnion.mp hcon
-          obtain ⟨hjf, hxjj⟩ := Set.mem_iUnion.mp hcon2
-          have hjf' := Finset.mem_filter.mp (Finset.mem_coe.mp hjf)
-          have hSmem : jj ∈ Finset.univ.filter (fun j => x ∈ Vf j) :=
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxjj⟩
-          have hle : j₀.val ≤ jj.val := hj₀le jj hSmem
-          exact absurd hjf'.2 (not_lt_of_ge hle)
-        exact ⟨h1, h2⟩
-      exact Set.mem_iUnion.mpr ⟨j₀, hxD⟩
+      obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht hx)
+      refine Set.mem_iUnion.mpr ⟨t.equivFin ⟨V, hVt⟩, ?_⟩
+      simpa only [hVf, Equiv.symm_apply_apply] using hxV
     set L0 : List (Set X) :=
       ((Finset.univ.filter (fun i => (Df i).Nonempty)).toList).map Df with hL0
     have hL0mem : ∀ Cc : Set X, Cc ∈ L0 ↔ ∃ i, (Df i).Nonempty ∧ Df i = Cc := by
       intro Cc
-      constructor
-      · intro hmem
-        rw [hL0, List.mem_map] at hmem
-        obtain ⟨i, hi, rfl⟩ := hmem
-        rw [Finset.mem_toList, Finset.mem_filter] at hi
-        exact ⟨i, hi.2, rfl⟩
-      · rintro ⟨i, hne, rfl⟩
-        rw [hL0, List.mem_map]
-        refine ⟨i, ?_, rfl⟩
-        rw [Finset.mem_toList, Finset.mem_filter]
-        exact ⟨Finset.mem_univ _, hne⟩
+      simp [hL0]
     have hL0cl : ∀ Cc ∈ L0, IsClopen Cc := by
       intro Cc hCc
       obtain ⟨i, -, rfl⟩ := (hL0mem Cc).mp hCc
@@ -242,50 +193,19 @@ theorem brouwer_cantor_space_characterization
       intro Cc hCc x hx y hy
       obtain ⟨i, -, rfl⟩ := (hL0mem Cc).mp hCc
       exact hDmesh i x hx y hy
-    have hL0disj : ∀ a ∈ L0, ∀ b ∈ L0, a ≠ b → Disjoint a b := by
-      intro a ha b hb hab
-      obtain ⟨i, -, rfl⟩ := (hL0mem a).mp ha
-      obtain ⟨j, -, rfl⟩ := (hL0mem b).mp hb
-      have hij : i ≠ j := by
-        intro hcon
-        apply hab
-        rw [hcon]
-      rcases lt_trichotomy i.val j.val with h | h | h
-      · exact hDdisj i j h
-      · exact absurd (Fin.ext h) hij
-      · exact Disjoint.symm (hDdisj j i h)
-    have hL0nodup : L0.Nodup := by
-      apply List.Nodup.map_on _ (Finset.nodup_toList _)
-      intro i hi j hj heq
-      have hi' : (Df i).Nonempty :=
-        (Finset.mem_filter.mp (Finset.mem_toList.mp hi)).2
-      have hj' : (Df j).Nonempty := by rw [← heq]; exact hi'
-      by_contra hne
-      rcases lt_trichotomy i.val j.val with h | h | h
-      · have hdis := hDdisj i j h
-        rw [heq] at hdis
-        obtain ⟨x, hx⟩ := hj'
-        exact (Set.disjoint_left.mp hdis hx) hx
-      · exact hne (Fin.ext h)
-      · have hdis := hDdisj j i h
-        rw [← heq] at hdis
-        obtain ⟨x, hx⟩ := hi'
-        exact (Set.disjoint_left.mp hdis hx) hx
+    have hL0disj : L0.Pairwise Disjoint := by
+      rw [hL0, List.pairwise_map]
+      exact List.Pairwise.imp (R := Ne) (fun hij => disjoint_disjointed Vf hij)
+        (Finset.nodup_toList _)
     have hL0union : (⋃ Cc ∈ L0, Cc) = P := by
-      apply Set.Subset.antisymm
-      · intro x hx
-        obtain ⟨Cc, hCc⟩ := Set.mem_iUnion.mp hx
-        obtain ⟨hmem, hxCc⟩ := Set.mem_iUnion.mp hCc
-        obtain ⟨i, -, rfl⟩ := (hL0mem _).mp hmem
-        exact hDsub i hxCc
-      · intro x hx
-        rw [← hDcover] at hx
-        obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx
-        have hmem : Df i ∈ L0 := (hL0mem _).mpr ⟨i, ⟨x, hxi⟩, rfl⟩
-        exact Set.mem_iUnion.mpr ⟨Df i, Set.mem_iUnion.mpr ⟨hmem, hxi⟩⟩
+      apply Set.Subset.antisymm (Set.iUnion₂_subset hL0sub)
+      intro x hx
+      rw [← hDcover] at hx
+      obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx
+      have hmem : Df i ∈ L0 := (hL0mem _).mpr ⟨i, ⟨x, hxi⟩, rfl⟩
+      exact Set.mem_iUnion₂.mpr ⟨Df i, hmem, hxi⟩
     by_cases hlen : 2 ≤ L0.length
-    · exact ⟨L0, hlen, hL0cl, hL0ne', hL0sub, hL0mesh,
-        hL0nodup.pairwise_of_forall_ne hL0disj, hL0union⟩
+    · exact ⟨L0, hlen, hL0cl, hL0ne', hL0sub, hL0mesh, hL0disj, hL0union⟩
     · push Not at hlen
       have hL0ne : L0 ≠ [] := by
         intro hcon
@@ -311,7 +231,7 @@ theorem brouwer_cantor_space_characterization
         splitClopen hAcl hAne
       have hA1A : A1 ⊆ A := by rw [← hunion12]; exact Set.subset_union_left
       have hA2A : A2 ⊆ A := by rw [← hunion12]; exact Set.subset_union_right
-      have hAVf : A ⊆ Vf i₀ := by rw [← hi₀eq]; exact Set.sdiff_subset
+      have hAVf : A ⊆ Vf i₀ := by rw [← hi₀eq]; exact disjointed_subset Vf i₀
       have hsub1 : A1 ⊆ Vf i₀ := hA1A.trans hAVf
       have hsub2 : A2 ⊆ Vf i₀ := hA2A.trans hAVf
       obtain ⟨c, -, hcb⟩ := (hVprop i₀).2.2
@@ -883,44 +803,10 @@ theorem brouwer_cantor_space_characterization
   have hInter : ∀ σ : ℕ → Bool,
       (⋂ n, brouwerPiece kids (brouwerPref σ n)).Nonempty := by
     intro σ
-    by_contra hcon
-    have hempty : ⋂ n, brouwerPiece kids (brouwerPref σ n) = ∅ :=
-      Set.not_nonempty_iff_eq_empty.mp hcon
-    have hK0 : IsCompact (brouwerPiece kids (brouwerPref σ 0)) :=
-      (hEclopen _).isClosed.isCompact
-    have hcov : brouwerPiece kids (brouwerPref σ 0) ⊆
-        ⋃ n, (brouwerPiece kids (brouwerPref σ 0) \ brouwerPiece kids (brouwerPref σ n)) := by
-      intro x hx
-      by_contra hmem
-      have hmem' : ∀ n, x ∈ brouwerPiece kids (brouwerPref σ n) := by
-        intro n
-        by_contra hn
-        exact hmem (Set.mem_iUnion.mpr ⟨n, hx, hn⟩)
-      have hxI : x ∈ ⋂ n, brouwerPiece kids (brouwerPref σ n) :=
-        Set.mem_iInter.mpr hmem'
-      rw [hempty] at hxI
-      exact Set.notMem_empty x hxI
-    obtain ⟨t, ht⟩ := hK0.elim_finite_subcover
-      (fun n => brouwerPiece kids (brouwerPref σ 0) \ brouwerPiece kids (brouwerPref σ n))
-      (fun n => (hEclopen _).isOpen.sdiff (hEclopen _).isClosed) hcov
-    set N : ℕ := t.sup id with hN
-    have hNbound : ∀ n ∈ t, n ≤ N := by
-      intro n hn
-      have h1 : id n ≤ t.sup id := Finset.le_sup hn
-      rw [hN]
-      exact h1
-    have hKNsub : brouwerPiece kids (brouwerPref σ N) ⊆ ∅ := by
-      intro x hxN
-      have hx0 : x ∈ brouwerPiece kids (brouwerPref σ 0) :=
-        hPrefMono σ 0 N (Nat.zero_le _) hxN
-      have hxU := ht hx0
-      obtain ⟨n, hnU⟩ := Set.mem_iUnion.mp hxU
-      obtain ⟨hnt, hmem⟩ := Set.mem_iUnion.mp hnU
-      have hxNn : x ∉ brouwerPiece kids (brouwerPref σ n) := hmem.2
-      have hsub := hPrefMono σ n N (hNbound n (Finset.mem_coe.mp hnt)) hxN
-      exact hxNn hsub
-    obtain ⟨x, hx⟩ := hEne (brouwerPref σ N)
-    exact Set.notMem_empty x (hKNsub hx)
+    exact IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+      (fun n => brouwerPiece kids (brouwerPref σ n))
+      (fun n => hPrefMono σ n (n + 1) (Nat.le_succ n)) (fun _ => hEne _)
+      (hEclopen _).isClosed.isCompact (fun _ => (hEclopen _).isClosed)
   -- Along every branch `σ`, some prefix piece has diameter at most `B * 2⁻¹ ^ k`.
   have hSmallPiece : ∀ (σ : ℕ → Bool) (k : ℕ), ∃ M,
       ∀ a ∈ brouwerPiece kids (brouwerPref σ M), ∀ b ∈ brouwerPiece kids (brouwerPref σ M),
@@ -996,67 +882,20 @@ theorem brouwer_cantor_space_characterization
   have hinj : Function.Injective f := by
     intro σ τ hst
     by_contra hne
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
-    have hexNE : ∃ n, σ n ≠ τ n := ⟨i, hi⟩
-    obtain ⟨i₀, hi₀, hmin⟩ : ∃ i₀, σ i₀ ≠ τ i₀ ∧ ∀ j < i₀, σ j = τ j := by
-      refine ⟨Nat.find hexNE, Nat.find_spec hexNE, fun j hj => ?_⟩
-      by_contra hcon
-      exact Nat.find_min hexNE hj hcon
-    have hpeq : brouwerPref σ i₀ = brouwerPref τ i₀ := hpref_congr σ τ i₀ hmin
-    have eσ : brouwerPref σ (i₀ + 1) = brouwerPref σ i₀ ++ [σ i₀] := hpref_succ σ i₀
-    have eτ : brouwerPref τ (i₀ + 1) = brouwerPref τ i₀ ++ [τ i₀] := hpref_succ τ i₀
-    have hdisj := (hChild (brouwerPref σ i₀)).2
-    cases hb : σ i₀ with
-    | false =>
-      have hτt : τ i₀ = true := by
-        by_cases hτ : τ i₀ = true
-        · exact hτ
-        · cases h2 : τ i₀ with
-          | false =>
-            rw [h2] at hi₀
-            rw [hb] at hi₀
-            exact absurd rfl hi₀
-          | true => exact absurd h2 hτ
-      have d1 : brouwerPiece kids (brouwerPref σ (i₀ + 1)) =
-          brouwerPiece kids (brouwerPref σ i₀ ++ [false]) := by
-        rw [eσ, hb]
-      have d2 : brouwerPiece kids (brouwerPref τ (i₀ + 1)) =
-          brouwerPiece kids (brouwerPref σ i₀ ++ [true]) := by
-        rw [eτ, hτt, hpeq]
-      have hmσ : f σ ∈ brouwerPiece kids (brouwerPref σ i₀ ++ [false]) := by
-        rw [← d1]
-        exact hf_mem σ (i₀ + 1)
-      have hmτ : f τ ∈ brouwerPiece kids (brouwerPref σ i₀ ++ [true]) := by
-        rw [← d2]
-        exact hf_mem τ (i₀ + 1)
-      have hcon := Set.disjoint_left.mp hdisj hmσ
-      rw [hst] at hcon
-      exact hcon hmτ
-    | true =>
-      have hτf : τ i₀ = false := by
-        by_cases hτ : τ i₀ = false
-        · exact hτ
-        · cases h2 : τ i₀ with
-          | false => exact absurd h2 hτ
-          | true =>
-            rw [h2] at hi₀
-            rw [hb] at hi₀
-            exact absurd rfl hi₀
-      have d1 : brouwerPiece kids (brouwerPref σ (i₀ + 1)) =
-          brouwerPiece kids (brouwerPref σ i₀ ++ [true]) := by
-        rw [eσ, hb]
-      have d2 : brouwerPiece kids (brouwerPref τ (i₀ + 1)) =
-          brouwerPiece kids (brouwerPref σ i₀ ++ [false]) := by
-        rw [eτ, hτf, hpeq]
-      have hmσ : f σ ∈ brouwerPiece kids (brouwerPref σ i₀ ++ [true]) := by
-        rw [← d1]
-        exact hf_mem σ (i₀ + 1)
-      have hmτ : f τ ∈ brouwerPiece kids (brouwerPref σ i₀ ++ [false]) := by
-        rw [← d2]
-        exact hf_mem τ (i₀ + 1)
-      have hcon := Set.disjoint_left.mp hdisj hmτ
-      rw [← hst] at hcon
-      exact hcon hmσ
+    have hexNE := Function.ne_iff.mp hne
+    let i := Nat.find hexNE
+    have hi : σ i ≠ τ i := Nat.find_spec hexNE
+    have hpeq := hpref_congr σ τ i fun j hj => not_ne_iff.mp (Nat.find_min hexNE hj)
+    have hmσ := hf_mem σ (i + 1)
+    have hmτ := hf_mem τ (i + 1)
+    rw [hpref_succ, hpeq, hst] at hmσ
+    rw [hpref_succ] at hmτ
+    have hdisj := (hChild (brouwerPref τ i)).2
+    cases hσ : σ i <;> cases hτ : τ i <;> rw [hσ] at hmσ <;> rw [hτ] at hmτ
+    · exact hi (hσ.trans hτ.symm)
+    · exact Set.disjoint_left.mp hdisj hmσ hmτ
+    · exact Set.disjoint_left.mp hdisj hmτ hmσ
+    · exact hi (hσ.trans hτ.symm)
   have hsurj : Function.Surjective f := by
     intro x
     have hbit' : ∀ t : List Bool, ∃ b : Bool,
