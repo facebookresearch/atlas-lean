@@ -4,7 +4,7 @@ Consider [credit default swaps in a hazard process model](credit-default-swaps-i
 
 **Theorem.**
 
-1. For $t \in [0, T)$,
+1. Let $V_u$ be the total variation of $A$ on $[0, u]$, and assume that $E_{Q^*} \int_{(0, T]} B_u^{-1} \mathbf{1}_{\{u < \tau\}} \, dV_u < \infty$, as in the definition of $S_t$. For $t \in [0, T)$,
 
     $$
     S_t = \mathbf{1}_{\{t < \tau\}} \frac{B_t}{G_t} E_{Q^*}\Big( B_T^{-1} G_T X + \int_t^T B_u^{-1} G_u (Z_u \lambda_u \, du + dA_u) \;\Big|\; \mathcal{F}_t \Big).
