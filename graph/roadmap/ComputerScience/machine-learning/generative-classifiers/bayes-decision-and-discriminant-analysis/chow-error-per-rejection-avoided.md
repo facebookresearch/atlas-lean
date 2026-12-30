@@ -24,7 +24,7 @@ Formalize the bounds for the newly accepted interval $(a,b]$, allowing atoms at 
 
 ## Proof depends on
 
-- [Recovering Chow's error probability from the rejection curve](chow-error-from-rejection.md)
+- [Recovering Chow's error from the rejection curve by Stieltjes integration](chow-error-stieltjes-integral.md)
 - [Additivity of the integral when one function is measurable](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md)
 - [Monotonicity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 - [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
