@@ -671,12 +671,23 @@ private theorem marked_pgf_meas {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     · intro j
       simpa using iterate_pgf_mem_Icc p 1 (hs j)
 
+/-- If the offspring counts `ξ` have law `p`, the immigration counts `I` have law `b`, all these
+counts are jointly independent, `P` and `p` are probability measures, and every `s j` lies in
+`[0, 1]`, then the mean of the product of `s` over the arrival dates of the generation-`n`
+population is the product over `j ≤ n` of the immigration generating function at the
+`(n - j)`-th offspring iterate of `s j`. -/
 private theorem marked_pgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (p b : Measure ℕ) [IsProbabilityMeasure p] (X : J → Ω → ℕ)
-    (hX : ∀ i, HasLaw (X i) (Sum.elim (fun _ => b) (fun _ => p) i) P)
-    (hi : iIndepFun X P) (n : ℕ) (s : ℕ → ℝ) (hs : ∀ j, s j ∈ Icc (0 : ℝ) 1) :
-    (∫ x, weight s (pop X n x) ∂P) = ∏ j ∈ Finset.range (n + 1),
+    [IsProbabilityMeasure P] (p b : Measure ℕ) [IsProbabilityMeasure p]
+    (ξ : ℕ → Individual → Ω → ℕ) (I : ℕ → Ω → ℕ)
+    (hξ : ∀ n a, HasLaw (ξ n a) p P) (hI : ∀ n, HasLaw (I n) b P)
+    (hi : iIndepFun (countInputs ξ I) P) (n : ℕ) (s : ℕ → ℝ) (hs : ∀ j, s j ∈ Icc (0 : ℝ) 1) :
+    (∫ x, weight s (population ξ I n x) ∂P) = ∏ j ∈ Finset.range (n + 1),
       pgf id b ((pgf id p)^[n - j] (s j)) := by
+  let X : J → Ω → ℕ := countInputs ξ I
+  have hX (i : J) : HasLaw (X i) (Sum.elim (fun _ => b) (fun _ => p) i) P := by
+    rcases i with i | ⟨i, a⟩
+    · exact hI i
+    · exact hξ i a
   let Y (i : J) := (hX i).aemeasurable.mk (X i)
   have he (i : J) : X i =ᵐ[P] Y i := (hX i).aemeasurable.ae_eq_mk
   have hpop : pop X n =ᵐ[P] pop Y n := (ae_all_iff.mpr he).mono fun x hx =>
@@ -685,23 +696,30 @@ private theorem marked_pgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (fun i => (hX i).congr (he i).symm) (fun i => (hX i).aemeasurable.measurable_mk)
     (hi.congr he) n s hs
 
-private theorem ae_pop {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (X : J → Ω → ℕ)
-    (hm : ∀ i, AEMeasurable (X i) P) (n : ℕ) : AEMeasurable (pop X n) P := by
-  let Y (i : J) := (hm i).mk (X i)
-  refine ⟨pop Y n, measurable_pop Y (fun i => (hm i).measurable_mk) n, ?_⟩
-  exact (ae_all_iff.mpr (fun i => (hm i).ae_eq_mk)).mono fun x hx =>
-    pop_congr n x x (fun i _ => hx i)
-
 /-- The labeled populations are almost everywhere measurable as soon as the count variables are.
 Only countably many labels must be replaced by measurable versions. -/
 public theorem aemeasurable_population {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (ξ : ℕ → Individual → Ω → ℕ) (I : ℕ → Ω → ℕ) (hξ : ∀ n a, AEMeasurable (ξ n a) P)
     (hI : ∀ n, AEMeasurable (I n) P) (n : ℕ) : AEMeasurable (population ξ I n) P := by
-  let X : J → Ω → ℕ := fun j => match j with | .inl i => I i | .inr (i, a) => ξ i a
-  apply ae_pop X _ n
-  rintro (i | ⟨i, a⟩)
-  · exact hI i
-  · exact hξ i a
+  let X : J → Ω → ℕ := countInputs ξ I
+  have hm (i : J) : AEMeasurable (X i) P := by
+    rcases i with i | ⟨i, a⟩
+    · exact hI i
+    · exact hξ i a
+  let Y (i : J) := (hm i).mk (X i)
+  refine ⟨pop Y n, measurable_pop Y (fun i => (hm i).measurable_mk) n, ?_⟩
+  exact (ae_all_iff.mpr (fun i => (hm i).ae_eq_mk)).mono fun x hx =>
+    pop_congr n x x (fun i _ => hx i)
+
+/-- If the offspring counts `ξ` all have law `p` and the immigration counts `I` all have law `b`
+under `P`, then every function `f` of the generation-`n` population, with values in any measurable
+space, is almost everywhere measurable. -/
+private theorem aemeasurable_comp_population {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β]
+    {P : Measure Ω} {p b : Measure ℕ} {ξ : ℕ → Individual → Ω → ℕ} {I : ℕ → Ω → ℕ}
+    (hξ : ∀ n a, HasLaw (ξ n a) p P) (hI : ∀ n, HasLaw (I n) b P)
+    (f : Finset Individual → β) (n : ℕ) : AEMeasurable (fun x => f (population ξ I n x)) P :=
+  (measurable_of_countable f).comp_aemeasurable (aemeasurable_population ξ I
+    (fun j a => (hξ j a).aemeasurable) (fun j => (hI j).aemeasurable) n)
 
 /-- The probability that no member of generation `n` descends from any immigrant arriving on
 one of the dates in `A`. Dates not in `A` contribute no factor. -/
@@ -715,11 +733,6 @@ public theorem prob_no_arrivals {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
     P.real {η | ∀ a ∈ population ξ I n η, a.arrival ∉ A} =
       ∏ j ∈ (Finset.range (n + 1)).filter (· ∈ A), pgf id b ((law p (n - j)).real {0}) := by
   classical
-  let X : J → Ω → ℕ := fun j => match j with | .inl i => I i | .inr (i, a) => ξ i a
-  have hX (i : J) : HasLaw (X i) (Sum.elim (fun _ => b) (fun _ => p) i) P := by
-    rcases i with i | ⟨i, a⟩
-    · exact hI i
-    · exact hξ i a
   let s (j : ℕ) : ℝ := if j ∈ A then 0 else 1
   have hs (j : ℕ) : s j ∈ Icc (0 : ℝ) 1 := by by_cases h : j ∈ A <;> simp [s, h]
   let S : Set (Finset Individual) := {G | ∀ a ∈ G, a.arrival ∉ A}
@@ -733,10 +746,10 @@ public theorem prob_no_arrivals {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
       push Not at h
       obtain ⟨a, ha, hi⟩ := h
       exact Finset.prod_eq_zero ha (ite_eq_left hi)
-  have hpop := ae_pop X (fun i => (hX i).aemeasurable) n
+  have hpop : AEMeasurable (population ξ I n) P := aemeasurable_comp_population hξ hI id n
   have hS : MeasurableSet S := (Set.to_countable S).measurableSet
-  have h := marked_pgf p b X hX hind n s hs
-  change P.real ((pop X n) ⁻¹' S) = _
+  have h := marked_pgf p b ξ I hξ hI hind n s hs
+  change P.real ((population ξ I n) ⁻¹' S) = _
   rw [← map_measureReal_apply_of_aemeasurable hpop hS, ← integral_indicator_one hS, ← hw,
     integral_map hpop (measurable_of_countable _).aestronglyMeasurable, h, Finset.prod_filter]
   apply Finset.prod_congr rfl
@@ -758,12 +771,7 @@ public theorem population_generating_function {Ω : Type*} [MeasurableSpace Ω] 
     (n : ℕ) {z : ℝ} (hz : z ∈ Icc 0 1) :
     (∫ η, z ^ (population ξ I n η).card ∂P) =
       ∏ j ∈ Finset.range (n + 1), pgf id b ((pgf id p)^[j] z) := by
-  let X : J → Ω → ℕ := fun j => match j with | .inl i => I i | .inr (i, a) => ξ i a
-  have hX (i : J) : HasLaw (X i) (Sum.elim (fun _ => b) (fun _ => p) i) P := by
-    rcases i with i | ⟨i, a⟩
-    · exact hI i
-    · exact hξ i a
-  have h := marked_pgf p b X hX hind n (fun _ => z) (fun _ => hz)
+  have h := marked_pgf p b ξ I hξ hI hind n (fun _ => z) (fun _ => hz)
   simp only [weight, Finset.prod_const] at h
   refine h.trans ?_
   simpa only [Nat.add_sub_cancel] using
@@ -1017,8 +1025,7 @@ public theorem hasLaw_cut_inputs {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
   have H := population_indep_future X hX hi k g hg
   let split (y : (Fin m ⊕ (Σ _ : CutLabel k, List ℕ)) → ℕ) :=
     ((fun i : Fin m => y (.inl i)), fun (c : CutLabel k) (q : List ℕ) => y (.inr ⟨c, q⟩))
-  have hG : HasLaw G (P.map G) P := ⟨aemeasurable_population ξ I
-    (fun n a => (hξ n a).aemeasurable) (fun n => (hI n).aemeasurable) k, rfl⟩
+  have hG : HasLaw G (P.map G) P := ⟨aemeasurable_comp_population hξ hI id k, rfl⟩
   exact IndepFun.hasLaw_prod hG (IndepFun.hasLaw_prod hV hT hVT) (H.comp measurable_id
     (show Measurable split by dsimp [split]; fun_prop))
 
@@ -1029,11 +1036,6 @@ section Roster
 /-! ## Finite rosters and their generation weights -/
 
 open Finset
-
-private theorem birth_imm {j i : ℕ} {c : Individual}
-    (hc : c ∈ immigrants j i) : birthGeneration c = j := by
-  obtain ⟨a, _, rfl⟩ := mem_image.mp hc
-  rfl
 
 private theorem immigrant_card (j i : ℕ) : (immigrants j i).card = i := by
   rw [immigrants, card_image_of_injective _ (fun x y h => congrArg Individual.immigrant h),
@@ -1055,12 +1057,12 @@ public theorem cutRoster_prod {M : Type*} [CommMonoid M] (w : ℕ → M) (G : Fi
       apply disjoint_left.mpr
       intro c hc hi
       have hb := (cutRoster_valid hG hc).2.2
-      have hbirth := birth_imm hi
+      have hbirth := (immigrant_birth hi).1
       omega
     rw [cutRoster, prod_union hd, ih, prod_range_succ, mul_assoc]
     congr 2
-    exact (prod_congr rfl fun a ha => congrArg w (birth_imm ha)).trans (by rw [prod_const,
-      immigrant_card])
+    exact (prod_congr rfl fun a ha => congrArg w (immigrant_birth ha).1).trans
+      (by rw [prod_const, immigrant_card])
 
 /-- Immigration counts supplied as the finite tuple of dates after `k`. Values outside the
 selected dates are immaterial to the roster. -/
@@ -1226,8 +1228,7 @@ theorem cut_tilt_conditioned {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   let G := population ξ I k
   let C := Measure.pi fun _ : Fin m => b
   let M := infinitePi fun _ : CutLabel k => treeLaw p
-  have hG := aemeasurable_population ξ I (fun n a => (hξ n a).aemeasurable)
-    (fun n => (hI n).aemeasurable) k
+  have hG : AEMeasurable G P := aemeasurable_comp_population hξ hI id k
   have hPG : IsProbabilityMeasure (P.map G) := (isProbabilityMeasure_map_iff hG).2 inferInstance
   have H := hasLaw_cut_inputs P p b ξ I hξ hI hi k m
   have H' := ((measurePreserving_prodAssoc (P.map G) C M).symm).hasLaw.comp H
@@ -1294,8 +1295,7 @@ public theorem finite_cohort_tilt {Ω : Type*} [MeasurableSpace Ω] (P : Measure
   let H' (G' : Finset Individual) := q m ^ G'.card * (G'.card : ℝ) * w m
   have hq (i) := founderFactor_pos p hd ht.le i
   have hq1 (i) := founderFactor_lt_one p hc hv hd ht i
-  have hG := aemeasurable_population ξ I (fun n a => (hξ n a).aemeasurable)
-    (fun n => (hI n).aemeasurable) k
+  have hG : AEMeasurable G P := aemeasurable_comp_population hξ hI id k
   have hB : IsProbabilityMeasure B := (isProbabilityMeasure_map_iff hG).2 inferInstance
   have hbirth : ∀ᵐ G' ∂B, ∀ c ∈ G', birthGeneration c = k :=
     (ae_map_iff hG (Set.to_countable _).measurableSet).2 <| ae_of_all _ fun x c hx =>
@@ -1385,6 +1385,17 @@ public theorem tendsto_population_laplace {Ω : Type*} [MeasurableSpace Ω] (P :
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ht.le) (Nat.cast_nonneg _))⟩
   simp_rw [he, population_generating_function P p b ξ I hξ hI hind n hmem]
 
+/-- For positive `r`, `γ` and `c`, the map `t ↦ ((r + t / c) / r) ^ (-γ)` tends to one as `t`
+decreases to zero, and to zero as `t` tends to infinity. -/
+private theorem gammaTransform_limits {r γ c : ℝ} (hr : 0 < r) (hγ : 0 < γ) (hc : 0 < c) :
+    Tendsto (fun t : ℝ => ((r + t / c) / r) ^ (-γ)) (𝓝[>] 0) (𝓝 1) ∧
+      Tendsto (fun t : ℝ => ((r + t / c) / r) ^ (-γ)) atTop (𝓝 0) := by
+  refine ⟨?_, (tendsto_rpow_neg_atTop hγ).comp ((tendsto_atTop_add_const_left _ r
+    (tendsto_id.atTop_div_const hc)).atTop_div_const hr)⟩
+  have h : ContinuousAt (fun t : ℝ => ((r + t / c) / r) ^ (-γ)) 0 := by
+    fun_prop (disch := simp [hr.ne'])
+  simpa [hr.ne'] using h.tendsto.mono_left nhdsWithin_le_nhds
+
 /-- The expected reciprocal of the population size vanishes, with reciprocal zero at an
 empty population. This controls the error of sampling with rather than without replacement. -/
 public theorem tendsto_inv_population_card {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1399,13 +1410,11 @@ public theorem tendsto_inv_population_card {Ω : Type*} [MeasurableSpace Ω] (P 
   let r := 2 / Var[fun i : ℕ => (i : ℝ); p]
   have hr : 0 < r := div_pos (by norm_num) hv
   let Z (n : ℕ) (x : Ω) : ℝ := (population ξ I n x).card
-  have hZ (n : ℕ) : AEMeasurable (Z n) P := (measurable_of_countable
-    (fun G : Finset Individual => (G.card : ℝ))).comp_aemeasurable (aemeasurable_population ξ I
-      (fun j a => (hξ j a).aemeasurable) (fun j => (hI j).aemeasurable) n)
+  have hZ (n : ℕ) : AEMeasurable (Z n) P :=
+    aemeasurable_comp_population hξ hI (fun G => (G.card : ℝ)) n
   have htail : Tendsto (fun t : ℝ => ((r + t) / r) ^ (-(r * (∫ i : ℕ,
     (i : ℝ) ∂b)))) atTop (𝓝 0) := by
-    apply (tendsto_rpow_neg_atTop (mul_pos hr hβ)).comp
-    exact (tendsto_atTop_add_const_left _ _ tendsto_id).atTop_div_const hr
+    simpa only [div_one] using (gammaTransform_limits hr (mul_pos hr hβ) one_pos).2
   apply Metric.tendsto_nhds.2
   intro ε hε
   obtain ⟨t, ht, hsmall⟩ := ((eventually_gt_atTop (0 : ℝ)).and
@@ -1501,14 +1510,21 @@ public theorem tendsto_oldest_immigration {u : ℝ} (hu : u < 1) {k : ℕ → �
 
 variable (hb0 : b.real {0} < 1)
 
+omit [IsProbabilityMeasure b] in
+include hc h2 in
+/-- For a probability law `p` with mean one and finite second moment, and any measure `b`, the
+immigration ratio is `2` divided by the variance of `p`, times the raw integral `∫ j, j ∂b`. -/
+private theorem immigrationRatio_eq : immigrationRatio p b = 2 / Var[fun j : ℕ => (j : ℝ); p] *
+    ∫ j : ℕ, (j : ℝ) ∂b := by
+  rw [variance_eq_sub ((memLp_two_iff_integrable_sq
+    measurable_from_nat.aestronglyMeasurable).2 h2), hc, one_pow]
+  exact mul_div_right_comm ..
+
 include h01 hc h2 hm hb0 in
 /-- Positive immigration mean and offspring variance give a positive immigration ratio. -/
 public theorem ratio_pos : 0 < immigrationRatio p b := by
-  have h2' := (memLp_two_iff_integrable_sq measurable_from_nat.aestronglyMeasurable).2 h2
-  have hv := critical_offspring_variance_pos p hc h2 h01
-  rw [variance_eq_sub h2', hc, one_pow] at hv
-  have hβ : 0 < immigrationMean b := by
-    unfold immigrationMean
+  rw [immigrationRatio_eq p b hc h2]
+  have hβ : 0 < ∫ j : ℕ, (j : ℝ) ∂b := by
     rw [integral_pos_iff_support_of_nonneg (fun j : ℕ => Nat.cast_nonneg j) hm]
     have he : Function.support (fun j : ℕ => (j : ℝ)) = ({0} : Set ℕ)ᶜ := by ext j; simp
     rw [he]
@@ -1517,7 +1533,7 @@ public theorem ratio_pos : 0 < immigrationRatio p b := by
     have hh := probReal_compl_eq_one_sub (μ := b) (measurableSet_singleton (0 : ℕ))
     rw [measureReal_def, hz, ENNReal.toReal_zero] at hh
     linarith
-  exact div_pos (mul_pos (by norm_num) hβ) hv
+  exact mul_pos (div_pos (by norm_num) (critical_offspring_variance_pos p hc h2 h01)) hβ
 
 private abbrev singleDate (n : ℕ) := {η | ∀ a ∈ population ξ I n η, ∀ b ∈ population ξ I n η,
   a.arrival = b.arrival}
@@ -1537,24 +1553,14 @@ private theorem tendsto_singleDate : Tendsto (fun n => P.real (singleDate ξ I n
     linarith
   let u := 1 - c
   let k (n : ℕ) := ⌊u * n⌋₊
-  have hu : 0 ≤ u := sub_nonneg.mpr hc1.le
+  have hu : 0 < u := sub_pos.mpr hc1
   have hu1 : u < 1 := by dsimp [u]; linarith
   have hk : Tendsto (fun n : ℕ => (k n : ℝ) / n) atTop (𝓝 u) :=
-    (tendsto_nat_floor_mul_div_atTop hu).comp tendsto_natCast_atTop_atTop
+    (tendsto_nat_floor_mul_div_atTop hu.le).comp tendsto_natCast_atTop_atTop
   have hkn (n : ℕ) : k n ≤ n := Nat.floor_le_of_le <| by
     simpa using mul_le_mul_of_nonneg_right hu1.le (Nat.cast_nonneg (α := ℝ) n)
   let m (n : ℕ) := n - k n - 1
-  have hgap : Tendsto (fun n => n - k n) atTop atTop := by
-    have hratio : Tendsto (fun n : ℕ => ((n - k n : ℕ) : ℝ) / n) atTop (𝓝 c) := by
-      have h' := hk.const_sub 1
-      rw [show 1 - u = c by dsimp [u]; ring] at h'
-      apply h'.congr'
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      rw [Nat.cast_sub (hkn n), sub_div, div_self (Nat.cast_ne_zero.mpr hn.ne')]
-    apply (tendsto_natCast_atTop_iff (R := ℝ)).mp
-    apply (hratio.pos_mul_atTop hcpos tendsto_natCast_atTop_atTop).congr'
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    exact div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hn.ne')
+  obtain ⟨_, _, hgap, _⟩ := cut_scales hu hu1 hk
   have hmt : Tendsto m atTop atTop := (tendsto_sub_atTop_nat 1).comp hgap
   let H (n : ℕ) := ∏ j ∈ Finset.Icc (n - k n) n, pgf id b ((law p j).real {0})
   have hH : Tendsto H atTop (𝓝 (c ^ γ)) := by
@@ -1604,8 +1610,7 @@ public theorem tendsto_prob_population_gt {d : ℕ} (hd : d ≤ 1) :
   rw [sub_zero] at hlim
   apply hlim.congr
   intro n
-  have hpop := aemeasurable_population ξ I (fun j a => (hξ j a).aemeasurable)
-    (fun j => (hI j).aemeasurable) n
+  have hpop : AEMeasurable (population ξ I n) P := aemeasurable_comp_population hξ hI id n
   have hm0 : NullMeasurableSet {η | (population ξ I n η).card ≤ d} P :=
     hpop.nullMeasurableSet_preimage
       ((Set.to_countable {G : Finset Individual | G.card ≤ d}).measurableSet)
@@ -1689,21 +1694,18 @@ public theorem pairProbability_of_tilted {k : ℕ → ℕ} (hk : ∀ᶠ n in atT
   let G := population ξ I
   let A n x := familySquares (G n x) (k n) (d n)
   let S n x := (G n x).card / d n
-  have hm (n) : AEMeasurable (G n) P := aemeasurable_population ξ I
-    (fun j a => (hξ j a).aemeasurable) (fun j => (hI j).aemeasurable) n
-  have hmA (n) : AEMeasurable (A n) P := (measurable_of_countable
-    (fun g : Finset Individual => familySquares g (k n) (d n))).comp_aemeasurable (hm n)
-  have hmS (n) : AEMeasurable (S n) P := (measurable_of_countable
-    (fun g : Finset Individual => (g.card : ℝ) / d n)).comp_aemeasurable (hm n)
+  have hmA (n) : AEMeasurable (A n) P :=
+    aemeasurable_comp_population hξ hI (fun g => familySquares g (k n) (d n)) n
+  have hmS (n) : AEMeasurable (S n) P :=
+    aemeasurable_comp_population hξ hI (fun g => (g.card : ℝ) / d n) n
   have hAS (n x) : 0 ≤ A n x ∧ A n x ≤ (S n x) ^ 2 := frac_aux _ _ (hd n)
   have hS (n x) : 0 ≤ S n x := div_nonneg (Nat.cast_nonneg _) (hd n)
   have H := tendsto_ratio_of_tilted P hmA hmS (fun n x => (hAS n x).1) hS (fun n x => (hAS n x).2)
     hF hL h0 hTop (fun t ht => by simpa only [mul_comm] using hT t ht)
   let e n (z : ℕ∞) := (k n : ℕ∞) ≤ z ∧ z < (n : ℕ∞)
   let V n x := pairFraction (G n x) (e n)
-  have hV (n) : Integrable (V n) P := Integrable.of_bound ((measurable_of_countable
-    (fun g : Finset Individual => pairFraction g (e n))).comp_aemeasurable
-      (hm n)).aestronglyMeasurable
+  have hV (n) : Integrable (V n) P := Integrable.of_bound
+    (aemeasurable_comp_population hξ hI (pairFraction · (e n)) n).aestronglyMeasurable
     1 (ae_of_all _ fun x => (Real.norm_of_nonneg (pairFraction_bounds (G n x) _).1).trans_le
       (pairFraction_bounds (G n x) _).2)
   have hq (n) : Integrable (fun x => A n x / (S n x) ^ 2) P :=
@@ -1711,12 +1713,10 @@ public theorem pairProbability_of_tilted {k : ℕ → ℕ} (hk : ∀ᶠ n in atT
       (ae_of_all _ fun x => (Real.norm_of_nonneg (div_nonneg (hAS n x).1 (sq_nonneg _))).trans_le
         (div_le_one_of_le₀ (hAS n x).2 (sq_nonneg _)))
   have hInv (n) : Integrable (fun x => 1 / ((G n x).card : ℝ)) P := Integrable.of_bound
-    ((measurable_of_countable (fun g : Finset Individual => 1 / (g.card : ℝ))).comp_aemeasurable
-      (hm n)).aestronglyMeasurable 1 (ae_of_all _ fun x => by
-        rw [Real.norm_of_nonneg (by positivity)]
-        rcases Nat.eq_zero_or_pos (G n x).card with hh | hh
-        · simp [hh]
-        · exact (div_le_one (Nat.cast_pos.mpr hh)).2 (by exact_mod_cast hh))
+    (aemeasurable_comp_population hξ hI (fun g => 1 / (g.card : ℝ)) n).aestronglyMeasurable 1
+    (ae_of_all _ fun x => by
+      rw [Real.norm_of_nonneg (by positivity), one_div]
+      exact Nat.cast_inv_le_one _)
   have hv := critical_offspring_variance_pos p hc h2 hupp
   have hcmp := tendsto_inv_population_card P p b ξ I hξ hI hind hc hv hb hβ
   have herr : Tendsto (fun n => (∫ x, V n x ∂P) - ∫ x, A n x / (S n x) ^ 2 ∂P) atTop (𝓝 0) := by
@@ -1747,10 +1747,7 @@ public theorem tendsto_finite_pair_explicit :
   have hv := critical_offspring_variance_pos p hc h2 hupp
   have hr : 0 < r := div_pos (by norm_num) hv
   have hγ : 0 < γ := mul_pos hr hβ
-  have hγeq : immigrationRatio p b = γ := by
-    have hLp := (memLp_two_iff_integrable_sq measurable_from_nat.aestronglyMeasurable).2 h2
-    dsimp [γ, r, β, immigrationRatio, offspringVariance, immigrationMean]
-    rw [variance_eq_sub hLp, hc, one_pow]; simp only [Pi.pow_apply]; ring
+  have hγeq : immigrationRatio p b = γ := immigrationRatio_eq p b hc h2
   let L (t : ℝ) := ((r + t) / r) ^ (-γ)
   let F (t : ℝ) := t * (L t * (γ / (r + t) ^ 2))
   have he : (∫ t in Ioi 0, F t) = 1 / (γ + 1) := by
@@ -1759,57 +1756,29 @@ public theorem tendsto_finite_pair_explicit :
   have hF : IntegrableOn F (Ioi 0) := by
     by_contra hn; exact (one_div_pos.mpr (by linarith : 0 < γ + 1)).ne' (he.symm.trans
       (integral_undef hn))
-  have h0 : Tendsto L (𝓝[>] 0) (𝓝 1) := by
-    have hbase : Tendsto (fun t : ℝ => (r + t) / r) (𝓝[>] 0) (𝓝 1) := by
-      have hId : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
-        tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-      simpa only [add_zero, div_self hr.ne'] using (hId.const_add r).div_const r
-    simpa only [L, Function.comp_def, one_rpow] using
-      (continuousAt_rpow_const (1 : ℝ) (-γ) (.inl one_ne_zero)).tendsto.comp hbase
-  have htop : Tendsto L atTop (𝓝 0) := (tendsto_rpow_neg_atTop hγ).comp
-    ((tendsto_atTop_add_const_left _ r tendsto_id).atTop_div_const hr)
+  have hlims := gammaTransform_limits hr hγ one_pos
+  simp only [div_one] at hlims
   have hT (t : ℝ) (ht : 0 < t) : Tendsto (fun n : ℕ => t * ∫ x,
       exp (-(t * ((population ξ I n x).card / (n : ℝ)))) *
         familySquares (population ξ I n x) 0 n ∂P) atTop (𝓝 (F t)) := by
     let q (n : ℕ) := founderFactor p n t n
-    have h1 : Tendsto (fun n : ℕ => (n : ℝ) / n) atTop (𝓝 1) := tendsto_const_nhds.congr'
-      ((eventually_gt_atTop 0).mono fun n hn => (div_self (Nat.cast_ne_zero.mpr hn.ne')).symm)
-    obtain ⟨hD, hSq⟩ := tendsto_founder_laplace_factors p hc hv zero_lt_one ht (m := id) h1
-    simp only [id_eq] at hD hSq
-    have hq0 (n : ℕ) : 1 - q n = ∫ i : ℕ,
-      (1 - exp (-(t * (i / (n : ℝ))))) ∂MathlibExt.Probability.GaltonWatson.law p n := by
-      let μ := MathlibExt.Probability.GaltonWatson.law p n
-      have hh : Integrable (fun i : ℕ => exp (-(t * (i / (n : ℝ))))) μ :=
-        Integrable.of_bound measurable_from_nat.aestronglyMeasurable 1 (ae_of_all _ fun i =>
-          (Real.norm_of_nonneg (exp_pos _).le).trans_le (exp_le_one_iff.mpr
-            (neg_nonpos.mpr (mul_nonneg ht.le (div_nonneg (Nat.cast_nonneg i)
-            (Nat.cast_nonneg n))))))
-      rw [integral_sub (integrable_const _) hh, integral_const, probReal_univ, one_smul]; rfl
-    have hq : Tendsto q atTop (𝓝 1) := by
-      have hh := (hD.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))).const_sub 1
-      rw [sub_zero] at hh
-      apply hh.congr'
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      rw [mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn.ne'), ← hq0, sub_sub_cancel]
+    obtain ⟨hq, _, hSq⟩ := diagonal_factors p hc hv ht
     have hqmem (n : ℕ) : q n ∈ Icc (0 : ℝ) 1 := by
       cases n with
       | zero => simp [q, founderFactor]
       | succ n => exact ⟨(founderFactor_pos p (by positivity) ht.le _).le,
           (founderFactor_lt_one p hc hv (by positivity) ht _).le⟩
     obtain ⟨hP, hC⟩ := count_limits b hb hqmem hq
-    have hsQ : Tendsto (fun n : ℕ => founderSquare p n t n) atTop (𝓝 0) := by
+    have hsQ : Tendsto (fun n : ℕ => founderSquare p n t n / q n) atTop (𝓝 0) := by
       apply (hSq.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))).congr'
       filter_upwards [eventually_gt_atTop 0] with n hn
-      exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn.ne')
+      rw [mul_div_assoc, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn.ne')]
     have hSum := tendsto_immigrant_squared_sum p b hc hv hb ht
     have hProd := tendsto_cohort_laplace_product p b hc hv hb ht
-    have hlim := (hProd.mul ((hC.mul (hsQ.div hq one_ne_zero)).add (hP.mul hSum))).const_mul t
-    simp only [zero_div, mul_zero, one_mul, zero_add] at hlim
+    have hlim := (hProd.mul ((hC.mul hsQ).add (hP.mul hSum))).const_mul t
+    simp only [mul_zero, one_mul, zero_add] at hlim
     have hz : P.map (fun x => (population ξ I 0 x).card) = b := by
-      have heq (x : Ω) : (population ξ I 0 x).card = I 0 x := by
-        rw [population, immigrants, Finset.card_image_of_injective _ (fun i j h =>
-          congrArg Individual.immigrant h), card_range]
-      simp_rw [heq]; exact (hI 0).map_eq
+      simp only [population, immigrant_card]; exact (hI 0).map_eq
     rw [show F t = t * (L t * (β * (r / (r + t) ^ 2))) by dsimp [F, γ]; ring]
     apply hlim.congr'
     filter_upwards [eventually_gt_atTop 0] with n hn
@@ -1818,7 +1787,7 @@ public theorem tendsto_finite_pair_explicit :
     simpa only [Nat.zero_add, hz, q, Pi.div_apply] using hform.symm
   have hlim := pairProbability_of_tilted P p b ξ I hξ hI hind hupp hc h2 hb hb0 hβ
     (k := fun _ => 0) (.of_forall Nat.zero_le) (d := fun n => (n : ℝ)) (fun n => Nat.cast_nonneg n)
-    ((eventually_gt_atTop 0).mono fun n hn => Nat.cast_ne_zero.mpr hn.ne') hF h0 htop
+    ((eventually_gt_atTop 0).mono fun n hn => Nat.cast_ne_zero.mpr hn.ne') hF hlims.1 hlims.2
     (fun _ ht => tendsto_population_laplace P p b ξ I hξ hI hind hc hv hb ht) hT
   rw [he, ← hγeq] at hlim
   apply hlim.congr
@@ -1862,9 +1831,7 @@ public theorem cut_count_transforms {k m : ℕ → ℕ} {v t : ℝ} (hv' : 0 < v
   have hr : 0 < r := div_pos (by norm_num) hv
   let S n x := ((population ξ I (k n) x).card : ℝ) / k n
   let Z n x := (population ξ I (k n) x).card
-  have hZ (n) : AEMeasurable (Z n) P := (measurable_of_countable Finset.card).comp_aemeasurable
-    (aemeasurable_population ξ I (fun a i => (hξ a i).aemeasurable) (fun i =>
-      (hI i).aemeasurable) _)
+  have hZ (n) : AEMeasurable (Z n) P := aemeasurable_comp_population hξ hI Finset.card _
   have hS (n) : AEMeasurable (S n) P := (measurable_from_nat (f :=
     fun i : ℕ => (i : ℝ) / k n)).comp_aemeasurable (hZ n)
   let s n := -((k n : ℝ) * log (q n))
@@ -1934,32 +1901,18 @@ public theorem tendsto_cut_pair_explicit {Ω : Type*} [MeasurableSpace Ω] (P : 
   have hv := critical_offspring_variance_pos p hc h2 hupp
   have hr : 0 < r := div_pos (by norm_num) hv
   have hγ : 0 < γ := mul_pos hr hβ
-  have hγeq : immigrationRatio p b = γ := by
-    have hLp := (memLp_two_iff_integrable_sq measurable_from_nat.aestronglyMeasurable).2 h2
-    dsimp [γ, r, β, immigrationRatio, offspringVariance, immigrationMean]
-    rw [variance_eq_sub hLp, hc, one_pow]; simp only [Pi.pow_apply]; ring
+  have hγeq : immigrationRatio p b = γ := immigrationRatio_eq p b hc h2
   let m (n : ℕ) := n - k n
   let v := u / (1 - u)
   have hv' : 0 < v := div_pos hu (sub_pos.mpr hu1)
   obtain ⟨hle, hkt, hmt, hmn, hvr⟩ := cut_scales hu hu1 hk
   let L (t : ℝ) := ((r + t / (1 - u)) / r) ^ (-γ)
   obtain ⟨hF, hval⟩ := cutKernel_integral hr hγ hu hu1
-  have h0 : Tendsto L (𝓝[>] 0) (𝓝 1) := by
-    have hId : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-    have hbase := (((hId.div_const (1 - u)).const_add r).div_const r)
-    simp only [zero_div, add_zero, div_self hr.ne'] at hbase
-    simpa only [L, Function.comp_def, one_rpow] using
-      (continuousAt_rpow_const 1 (-γ) (.inl one_ne_zero)).tendsto.comp hbase
-  have htop : Tendsto L atTop (𝓝 0) := (tendsto_rpow_neg_atTop hγ).comp
-    ((tendsto_atTop_add_const_left _ r (tendsto_id.atTop_div_const
-      (sub_pos.mpr hu1))).atTop_div_const hr)
+  obtain ⟨h0, htop⟩ := gammaTransform_limits hr hγ (sub_pos.mpr hu1)
   let Z (n : ℕ) (x : Ω) := (population ξ I n x).card
   let S (n : ℕ) (x : Ω) := (Z n x : ℝ) / n
-  have hS (n : ℕ) : AEMeasurable (S n) P := (measurable_of_countable
-    (fun g : Finset Individual => (g.card : ℝ) / n)).comp_aemeasurable
-    (aemeasurable_population ξ I (fun j a => (hξ j a).aemeasurable) (fun j =>
-      (hI j).aemeasurable) n)
+  have hS (n : ℕ) : AEMeasurable (S n) P :=
+    aemeasurable_comp_population hξ hI (fun g => (g.card : ℝ) / n) n
   have hbase (t : ℝ) (ht : 0 < t) := tendsto_population_laplace P p b ξ I hξ hI hind hc hv hb ht
   have hL (t : ℝ) (ht : 0 < t) : Tendsto (fun n => ∫ x,
     exp (-(t * (Z n x / (m n : ℝ)))) ∂P) atTop (𝓝 (L t)) := by
