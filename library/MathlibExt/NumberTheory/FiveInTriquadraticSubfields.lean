@@ -35,52 +35,55 @@ public def Profile (K : Type*) [Field K] [NumberField K] (g e f : ℕ) : Prop :=
   let V := (Ideal.span {(5:ℤ)}).primesOver (𝓞 K)
   Nat.card V = g ∧ ∀ q : V, q.val.ramificationIdx ℤ = e ∧ q.val.inertiaDeg ℤ = f
 
+private lemma quad_relation (R : Type*) [ringR : CommRing R] {A : Type*} [ringA : Ring A]
+    [alg : Algebra R A] {x : A} {m : ℕ} (hx : x ^ 2 = m) :
+    (X ^ 2 - C (m : R)).Monic ∧ aeval x (X ^ 2 - C (m : R)) = 0 :=
+  ⟨monic_X_pow_sub_C _ (by decide : 2≠0), by simp [hx]⟩
+
 private lemma low (x : K) (m : ℕ) (hx : x ^ 2 = m) : finrank ℚ ℚ⟮x⟯ ≤ 2 := by
-  let f := X^2-C (m:ℚ)
-  have mon : f.Monic := monic_X_pow_sub_C _ (by decide : 2≠0)
-  have h : aeval x f=0 := by simp [f,hx]
-  rw [adjoin.finrank ⟨f,mon,h⟩]; exact (natDegree_le_of_dvd (minpoly.dvd ℚ x h) mon.ne_zero).trans
-    (by dsimp [f]; compute_degree!)
+  obtain ⟨mon, ev⟩ := quad_relation ℚ hx
+  rw [adjoin.finrank ⟨_, mon, ev⟩]
+  exact (natDegree_le_of_dvd (minpoly.dvd ℚ x ev) mon.ne_zero).trans_eq (natDegree_X_pow_sub_C _)
+
+private lemma quad_finrank (x : K) (m : ℕ) (hx : x ^ 2 = m) (hm : ¬IsSquare m) :
+    finrank ℚ ℚ⟮x⟯ = 2 := by
+  obtain ⟨mon, ev⟩ := quad_relation ℚ hx
+  have ir := irreducible_X_pow_sub_C_of_prime Nat.prime_two (a := (m : ℚ)) (by
+    intro b eq
+    exact hm (Rat.isSquare_natCast_iff.mp ⟨b, by linear_combination -eq⟩))
+  rw [adjoin.finrank ⟨_, mon, ev⟩, ← minpoly.eq_of_irreducible_of_monic ir ev mon,
+    natDegree_X_pow_sub_C]
+
+private lemma int_mem (Q : Pr K) (n : ℤ) : (n:𝓞 K) ∈ Q.val ↔ (5:ℤ)∣n :=
+  (Q.val.mem_of_liesOver p n).symm.trans Ideal.mem_span_singleton
 
 private lemma mem5 (q : Pr K) : (5:𝓞 K) ∈ q.val := by
-  have over5 := q.2.2
-  rw [←map_ofNat (algebraMap ℤ (𝓞 K)) 5,← Ideal.mem_comap]; change (5:ℤ) ∈ q.val.under ℤ
-  rw [←q.val.over_def p]; exact subset_span (by simp)
+  simpa using (int_mem q 5).mpr (dvd_refl _)
 
 private def integralRoot (x : K) (m : ℕ) (hx : x ^ 2 = m) : 𝓞 K :=
-  ⟨x,⟨X^2-C (m:ℤ),monic_X_pow_sub_C _ (by decide : 2≠0),by simp [hx]⟩⟩
+  ⟨x, ⟨_, quad_relation ℤ hx⟩⟩
 
 private lemma ram (q : Pr K) {x : K} (r : ℕ) (hx : x ^ 2 = 5 * r) (h : Nat.Coprime r 5) :
     2 ≤ q.val.ramificationIdx ℤ := by
   let P := q.val
-  have primeQ := q.2.1; have overQ := q.2.2
   let y := integralRoot x (5*r) (by simpa using hx)
   have hy : y^2=(5:𝓞 K)*r := Subtype.ext hx
   have hm : (5:𝓞 K)∈P := mem5 q
-  have hp : y ∈ P := primeQ.mem_of_pow_mem 2 (hy ▸ P.mul_mem_right _ hm)
-  have h1 := Ideal.pow_mem_pow hp 2; rw [hy] at h1
-  have h2 := Ideal.pow_mem_pow hm 2
-  have hbez := Nat.gcd_eq_gcd_ab r 5
-  rw [h.gcd_eq_one] at hbez
-  have H := congrArg (fun n : ℤ => (n:𝓞 K)) hbez
-  push_cast at H
-  have hfin : (5:𝓞 K)∈P^2 := by
-    convert (P^2).add_mem ((P^2).mul_mem_left (r.gcdA 5 : ℤ) h1)
-      ((P^2).mul_mem_left (r.gcdB 5 : ℤ) h2) using 1
-    linear_combination 5*H
-  have neq : p.map (algebraMap ℤ (𝓞 K)) ≠ ⊥ := by simp [p,Ideal.map_span]
-  change 2≤P.ramificationIdx ℤ; rw [IsDedekindDomain.ramificationIdx_eq_multiplicity p P neq]
-  have pn : P ≠ ⊥ := by intro eq; simp [eq] at hm
-  apply ((Ideal.prime_of_isPrime pn primeQ).finiteMultiplicity_iff_ne_zero.mpr neq)
-    |>.le_multiplicity_of_pow_dvd
-  apply Ideal.dvd_iff_le.mpr
-  simpa [p,Ideal.map_span] using (Ideal.span_singleton_le_iff_mem _).mpr hfin
+  have hp : y ∈ P := q.2.1.mem_of_pow_mem 2 (hy ▸ P.mul_mem_right _ hm)
+  have h1 := Ideal.pow_mem_pow hp 2
+  rw [hy, mul_comm] at h1
+  have hc : IsCoprime (5 : 𝓞 K) r := by simpa using h.symm.cast (R := 𝓞 K)
+  have hfin := (Ideal.IsPrime.mul_mem_pow P h1).resolve_left
+    (Ideal.IsPrime.notMem_of_isCoprime_of_mem hc hm)
+  apply Nat.one_lt_iff_ne_zero_and_ne_one.mpr
+  refine ⟨(P.ramificationIdx_pos ℤ).ne', ?_⟩
+  rw [← Ideal.ramificationIdx'_eq_ramificationIdx p P (by simp [p]),
+    Ideal.ramificationIdx'_ne_one_iff (Ideal.map_le_of_le_comap (P.over_def p).le)]
+  simpa [p, Ideal.map_span] using (Ideal.span_singleton_le_iff_mem _).mpr hfin
 
 private lemma inert (q : Pr K) {x : K} (m : ℕ) (hx : x ^ 2 = m) (hm : m = 2 ∨ m = 3) :
     2 ≤ q.val.inertiaDeg ℤ := by
   let P := q.val
-  have primeQ := q.2.1; have overQ := q.2.2
-  have maxQ := Ideal.IsMaximal.of_liesOver_isMaximal P p
   let residueField := Ideal.Quotient.field P
   let infO : Infinite (𝓞 K) := Infinite.of_injective _ (FaithfulSMul.algebraMap_injective ℤ (𝓞 K))
   by_contra! bad
@@ -113,23 +116,16 @@ private lemma split6 {x : K} (hx : x ^ 2 = 6) : 2 ≤ Nat.card (Pr K) := by
   let L := ℚ⟮x⟯
   let y : L := ⟨x, mem_adjoin_simple_self ℚ x⟩
   have hy : y^2=6 := Subtype.ext hx
-  have fmon : (X^2-C (6:ℚ)).Monic := monic_X_pow_sub_C _ (by decide : 2≠0)
-  have hir : Irreducible (X^2-C (6:ℚ)) := irreducible_X_pow_sub_C_of_prime Nat.prime_two (by
-    intro b eq; have : IsSquare (6:ℚ) := ⟨b,by linear_combination -eq⟩
-    exact (by decide +kernel : ¬IsSquare (6:ℕ)) (Rat.isSquare_ofNat_iff.mp this))
-  have mp := minpoly.eq_of_irreducible_of_monic hir (show aeval x (X^2-C (6:ℚ))=0 by simp [hx]) fmon
-  have dim : finrank ℚ L=2 := by rw [adjoin.finrank ⟨_,fmon,by simp [hx]⟩,←mp]; compute_degree!
+  have dim : finrank ℚ L = 2 :=
+    quad_finrank x 6 (by simpa using hx) (by decide +kernel : ¬IsSquare (6:ℕ))
   have disc : discr L=24 := by
     simpa using discr_eq_of_sq_eq dim (m:=6) (by simpa using hy) sf6 (by decide)
   obtain ⟨I,J,hne,hI,hJ,eq,_,_,_⟩ :=
     (primeDecomposition_kroneckerSym_discr dim (by decide : Nat.Prime 5)).2.1
       (by rw [disc]; decide +kernel)
   have pri (T : Ideal (𝓞 L)) (hT : T.IsPrime) (hf : (5:𝓞 L)∈T) : T.LiesOver p := by
-    have le : p ≤ T.under ℤ := by
-      rw [Ideal.span_singleton_le_iff_mem]
-      change algebraMap ℤ (𝓞 L) 5 ∈ T; simpa using hf
-    have hpT : (T.under ℤ).IsPrime := Ideal.comap_isPrime _ T
-    exact ⟨fiveMax.eq_of_le hpT.ne_top le⟩
+    apply (Ideal.liesOver_span_iff hT.ne_top (Int.prime_ofNat_iff.mpr fivePrime.out)).mpr
+    simpa using hf
   have fm : (5:𝓞 L)∈I*J := eq ▸ Ideal.mem_span_singleton_self _
   have overI := pri I hI ((Ideal.mul_le_left : I*J≤I) fm)
   have overJ := pri J hJ ((Ideal.mul_le_right : I*J≤J) fm)
@@ -170,10 +166,8 @@ private lemma force_shape (e f g : ℕ) (he : 0 < e) (hf : 0 < f)
   exact ⟨by nlinarith [Nat.mul_le_mul_right (q.val.ramificationIdx ℤ) hi],
     by nlinarith [Nat.mul_le_mul_right (q.val.inertiaDeg ℤ) lo]⟩
 
-private lemma pos_e (q : Pr K) : 1 ≤ q.val.ramificationIdx ℤ := by
-  have pr := q.2.1; have ov := q.2.2; exact Ideal.ramificationIdx_pos _ _
-private lemma pos_f (q : Pr K) : 1 ≤ q.val.inertiaDeg ℤ := by
-  have pr := q.2.1; exact Ideal.inertiaDeg_pos _ _
+private lemma pos_e (q : Pr K) : 1 ≤ q.val.ramificationIdx ℤ := q.val.ramificationIdx_pos ℤ
+private lemma pos_f (q : Pr K) : 1 ≤ q.val.inertiaDeg ℤ := q.val.inertiaDeg_pos ℤ
 private lemma pos_g : 1 ≤ Nat.card (Pr K) := by
   have fin := Algebra.QuasiFinite.finite_primesOver (S:=𝓞 K) p
   exact Nat.card_pos
@@ -259,13 +253,7 @@ private lemma sign_one (x : K) (m : ℕ) (hx : x ^ 2 = m) (hn : x ≠ 0) (σ : G
   by_cases h : σ x=x <;> simp [sign,h,not_one]
 
 private lemma quad_normal (x : K) (m : ℕ) (hx : x ^ 2 = m) (hm : ¬IsSquare m) : Normal ℚ ℚ⟮x⟯ := by
-  have mon : (X^2-C (m:ℚ)).Monic := monic_X_pow_sub_C _ (by decide : 2≠0)
-  have ir := irreducible_X_pow_sub_C_of_prime Nat.prime_two (a:=(m:ℚ)) (by
-    intro b eq; apply hm; apply Rat.isSquare_natCast_iff.mp; exact ⟨b,by linear_combination -eq⟩)
-  have ev : aeval x (X^2-C (m:ℚ))=0 := by simp [hx]
-  have mp := minpoly.eq_of_irreducible_of_monic ir ev mon
-  have q : Algebra.IsQuadraticExtension ℚ ℚ⟮x⟯ := ⟨by
-    rw [adjoin.finrank ⟨_,mon,ev⟩,←mp]; compute_degree!⟩
+  have q : Algebra.IsQuadraticExtension ℚ ℚ⟮x⟯ := ⟨quad_finrank x m hx hm⟩
   infer_instance
 
 private lemma global_shape (x y z : K)
@@ -289,6 +277,11 @@ private lemma galois (x y z : K)
   have nK : Normal ℚ K := Normal.of_algEquiv (topEquiv : (⊤ : IntermediateField ℚ K) ≃ₐ[ℚ] K)
   exact ⟨⟩
 
+private lemma fixed_simple (x : K) (σ : G K) : σ ∈ ℚ⟮x⟯.fixingSubgroup ↔ σ x=x := by
+  rw [IntermediateField.mem_fixingSubgroup_iff]
+  simpa only [AlgEquiv.smul_def, Set.forall_mem_singleton] using
+    forall_mem_adjoin_smul_eq_self_iff ℚ (S := {x}) σ
+
 private lemma signs (x y z : K)
     (hx : x ^ 2 = 2) (hy : y ^ 2 = 3) (hz : z ^ 2 = 5)
     (ht : ℚ⟮x⟯ ⊔ ℚ⟮y⟯ ⊔ ℚ⟮z⟯ = ⊤) : ∃ E : G K ≃* V, ∀ σ,
@@ -299,20 +292,10 @@ private lemma signs (x y z : K)
   let s := (sign x 2 (by simpa using hx) nx).prod
     ((sign y 3 (by simpa using hy) ny).prod (sign z 5 (by simpa using hz) nz))
   have inj : Function.Injective s := by
-    apply (MonoidHom.ker_eq_bot_iff s).mp
-    apply eq_bot_iff.mpr
-    intro σ h; change σ=1
-    change s σ=1 at h
-    have a := (sign_one x 2 _ nx σ).mp (congrArg Prod.fst h)
-    have b := (sign_one y 3 _ ny σ).mp (congrArg (fun v : V => v.2.1) h)
-    have c := (sign_one z 5 _ nz σ).mp (congrArg (fun v : V => v.2.2) h)
-    let L : IntermediateField ℚ K := {
-      toSubalgebra := AlgHom.equalizer σ.toAlgHom (AlgHom.id ℚ K)
-      inv_mem' := fun {v} hv => by change σ v⁻¹=v⁻¹; change σ v=v at hv; simp [hv] }
-    have H : (⊤ : IntermediateField ℚ K) ≤ L := ht ▸
-      sup_le (sup_le (adjoin_simple_le_iff.mpr a) (adjoin_simple_le_iff.mpr b))
-        (adjoin_simple_le_iff.mpr c)
-    ext v; exact H (show v ∈ (⊤ : IntermediateField ℚ K) from trivial)
+    rw [← MonoidHom.ker_eq_bot_iff, ← fixingSubgroup_top, ← ht]
+    ext σ
+    simp only [s, MonoidHom.ker_prod, fixingSubgroup_sup, Subgroup.mem_inf,
+      MonoidHom.mem_ker, sign_one, fixed_simple, and_assoc]
   have Hg := galois x y z hx hy hz ht
   have cG := (IsGalois.card_aut_eq_finrank ℚ K).trans (global_shape x y z hx hy hz ht).2
   have cV : Nat.card V=8 := by rw [Nat.card_eq_fintype_card]; decide
@@ -332,11 +315,6 @@ public def LocalSigns (K : Type*) [Field K] [NumberField K] (x y z : K) : Prop :
       (∀ σ, σ ∈ MulAction.stabilizer (K ≃ₐ[ℚ] K) Q.val ↔ (E σ).1=(E σ).2.1) ∧
       (∀ σ, σ ∈ Q.val.inertia (K ≃ₐ[ℚ] K) ↔ (E σ).1=1 ∧ (E σ).2.1=1) ∧
       ∃ σ : K ≃ₐ[ℚ] K, (∀ b : 𝓞 K, σ • b-b^5 ∈ Q.val) ∧ σ x = -x ∧ σ y = -y
-
-private lemma int_mem (Q : Pr K) (n : ℤ) : (n:𝓞 K) ∈ Q.val ↔ (5:ℤ)∣n := by
-  have overQ := Q.2.2
-  change n ∈ Q.val.under ℤ ↔ _
-  rw [←Q.val.over_def p,Ideal.mem_span_singleton]
 
 private lemma fill {S U : Type*} [Finite S] [Finite U] (T : S → Prop) (W : U → Prop)
     (E : S ≃ U) (h : ∀ x, T x → W (E x)) (c : Nat.card {x // T x} = Nat.card {u // W u}) :
@@ -358,8 +336,6 @@ private lemma local_proof (x y z : K)
   obtain ⟨E,hE⟩ := signs x y z hx hy hz ht
   refine ⟨E,hE,fun Q => ?_⟩
   let P := Q.val
-  have pr := Q.2.1; have ov := Q.2.2
-  have mx := Ideal.IsMaximal.of_liesOver_isMaximal P p
   have qcard : Nat.card (ℤ ⧸ P.under ℤ)=5 := by
     rw [←P.over_def p]
     exact (Nat.card_congr (Int.quotientSpanNatEquivZMod 5).toEquiv).trans
@@ -395,7 +371,7 @@ private lemma local_proof (x y z : K)
       have H : (b-1)*(b+1)∈P := by rw [show (b-1)*(b+1)=5 by linear_combination hb]; exact mem5 Q
       have no : (2:𝓞 K)∉P := by simpa only [Int.cast_ofNat] using intn 2 (by decide)
       exfalso; apply no
-      rcases pr.mem_or_mem H with hv|hv
+      rcases Q.2.1.mem_or_mem H with hv|hv
       · have hs := stab hv; rw [smul_sub,neg,smul_one] at hs
         convert P.neg_mem (P.add_mem hs hv) using 1; ring
       · have hs := stab hv; rw [smul_add,neg,smul_one] at hs
@@ -483,14 +459,6 @@ private noncomputable def scalarBit : B →* K := by
       have bits : ∀ t : B, t=1 ∨ t=minus := by decide
       rcases bits a with rfl|rfl <;> rcases bits b with rfl|rfl <;> simp [mm,not_one] }
 
-private lemma fixed_simple (x : K) (σ : G K) : σ ∈ ℚ⟮x⟯.fixingSubgroup ↔ σ x=x := by
-  rw [IntermediateField.mem_fixingSubgroup_iff]
-  refine ⟨fun h => h x (mem_adjoin_simple_self ℚ x),fun h => ?_⟩
-  let L : IntermediateField ℚ K := {
-    toSubalgebra := AlgHom.equalizer σ.toAlgHom (AlgHom.id ℚ K)
-    inv_mem' := fun {v} hv => by change σ v⁻¹=v⁻¹; change σ v=v at hv; simp [hv] }
-  exact fun v hv => (adjoin_simple_le_iff.mpr (show x∈L from h)) hv
-
 private noncomputable def roster (x y z : K) (i : Fin 16) : IntermediateField ℚ K :=
   let w := words x y z; let a := keys i
   ℚ⟮w a.1⟯ ⊔ ℚ⟮w a.2.1⟯ ⊔ ℚ⟮w a.2.2⟯
@@ -544,13 +512,11 @@ private lemma exhaustive (x y z : K)
     have mem (v : V) : v ∈ S ↔ v ∈ H := Set.mem_toFinset
     obtain ⟨i,hi⟩ := planes S ((mem _).mpr H.one_mem)
       (fun a ha b hb => (mem _).mpr (H.mul_mem ((mem _).mp ha) ((mem _).mp hb)))
-    refine ⟨i,?_⟩
-    have eh : (roster x y z i).fixingSubgroup=L.fixingSubgroup := by
-      ext σ; rw [row,←hi,mem]
-      change (∃ a ∈ L.fixingSubgroup, E a=E σ) ↔ _
-      simp only [E.injective.eq_iff,exists_eq_right]
-    exact (IsGalois.fixedField_fixingSubgroup _).symm.trans
-      ((congrArg IntermediateField.fixedField eh).trans (IsGalois.fixedField_fixingSubgroup _))
+    refine ⟨i, IsGalois.intermediateFieldEquivSubgroup.injective ?_⟩
+    change (roster x y z i).fixingSubgroup = L.fixingSubgroup
+    ext σ
+    rw [row, ← hi, mem]
+    exact Subgroup.mem_map_iff_mem (f := E.toMonoidHom) E.injective
 
 /-- For $x^2=2$, $y^2=3$, $z^2=5$ with $x,y,z$ generating $K$ over $\mathbb Q$, this lists
 $\mathbb Q$, seven quadratic and seven biquadratic subfields, and $K$. Otherwise it is just
@@ -562,8 +528,7 @@ the indicated tuple of joins. -/
 
 private lemma explicit_fields (x y z : K) (ht : ℚ⟮x⟯ ⊔ ℚ⟮y⟯ ⊔ ℚ⟮z⟯ = ⊤) :
     roster x y z = fields x y z := by
-  have one : ℚ⟮(1:K)⟯=⊥ := eq_bot_iff.mpr (adjoin_simple_le_iff.mpr (IntermediateField.one_mem _))
-  funext i; fin_cases i <;> simp [roster,fields,keys,words,one,ht]
+  funext i; fin_cases i <;> simp [roster,fields,keys,words,ht]
 
 private lemma top_profile (x y z : K)
     (hx : x ^ 2 = 2) (hy : y ^ 2 = 3) (hz : z ^ 2 = 5)
