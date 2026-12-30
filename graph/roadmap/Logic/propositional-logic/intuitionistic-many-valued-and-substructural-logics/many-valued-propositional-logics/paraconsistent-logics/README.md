@@ -11,5 +11,8 @@ Logics in which some contradictory theories are not trivial: paraconsistency and
 - [The basic logic of (in)consistency bC](the-basic-logic-of-inconsistency-bc.md)
 - [Each formula A ∧ (¬A ∧ ∘A) is a bottom particle of bC](bottom-particle-of-bc.md)
 - [Derivability adjustment: classical consequence in bC under consistency assumptions](classical-consequence-in-bc-under-consistency-assumptions.md)
+- [Proof by cases in Cmin](proof-by-cases-in-cmin.md)
+- [Removing implications out of the goal in Cmin](removing-implications-out-of-the-goal.md)
+- [Uniform substitution from Cmin to bC](substitution-from-cmin-to-bc.md)
 - [Reducing bC consequence to Cmin with one premise per consistency subformula](reducing-bc-consequence-to-cmin.md)
 - [Negated theorems, conservativity over Cmin and failed classical rules in bC](negated-theorems-conservativity-and-failed-rules-in-bc.md)

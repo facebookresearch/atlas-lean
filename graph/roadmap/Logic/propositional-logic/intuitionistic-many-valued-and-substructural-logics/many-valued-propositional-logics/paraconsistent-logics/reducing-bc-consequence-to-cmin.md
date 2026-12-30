@@ -25,9 +25,14 @@ When $S$ is empty there are no extra premises.
 - [The Hilbert calculus Cmin](the-hilbert-calculus-cmin.md)
 - [The basic logic of (in)consistency bC](the-basic-logic-of-inconsistency-bc.md)
 
+## Proof depends on
+
+- [Removing implications out of the goal in Cmin](removing-implications-out-of-the-goal.md)
+- [Uniform substitution from Cmin to bC](substitution-from-cmin-to-bc.md)
+
 ## Expansion
 
-The missing prerequisites are the deduction metatheorem and proof by cases in Cmin, and the substitution principle that sends Cmin derivations to bC derivations when variables are replaced uniformly by bC formulas.
+Check the translation of an instance of (bc1) whose consistency formula occurs only in a derivation, not in the premises or the conclusion. Keep the extra implications used in that derivation distinct from the stated premises.
 
 ## Sources
 
