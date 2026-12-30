@@ -11,14 +11,14 @@ public import MathlibExt.AlgebraicGeometry.DerivedTwoTermObstructionModels
 import MathlibExt.Algebra.Category.CommAlgCat.Cotangent
 import MathlibExt.Algebra.Category.CommAlgCat.Free
 import MathlibExt.Algebra.Category.CommAlgCat.RestrictScalars
-import MathlibExt.Algebra.Homology.CyclicModuleHomology
+import MathlibExt.Algebra.Category.ModuleCat.Sheaf.FlasqueModules
 import MathlibExt.Algebra.Homology.Embedding.TruncGETransition
 import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 import MathlibExt.AlgebraicGeometry.SchemeModulesEpi
 import MathlibExt.AlgebraicTopology.SimplicialObject.LeftDecalageOperators
 import MathlibExt.CategoryTheory.Monad.AdjunctionBarResolution
 import MathlibExt.HomologicalAlgebra.InjectiveSingleHom
-import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 import Mathlib.AlgebraicTopology.DoldKan.Equivalence
 import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 import Mathlib.RingTheory.SimpleModule.InjectiveProjective
@@ -1994,47 +1994,15 @@ private theorem quasiIsoAt_iff_elements {P Q : HomologicalComplex (ModuleCat.{v}
     (i : ι) : QuasiIsoAt f i ↔
       (∀ x : P.X i, IsCocycle P x → IsBoundary Q (f.f i x) → IsBoundary P x) ∧
       (∀ y : Q.X i, IsCocycle Q y → ∃ x : P.X i, IsCocycle P x ∧ IsBoundary Q (f.f i x - y)) := by
-  have hcyc : ∀ (K : HomologicalComplex (ModuleCat.{v} R) c) (z : K.cycles i),
-      IsCocycle K (K.iCycles i z) := fun K z k => K.moduleCat_d_iCycles_apply i k z
-  have hlift : ∀ (K : HomologicalComplex (ModuleCat.{v} R) c) (x : K.X i), IsCocycle K x →
-      ∃ z : K.cycles i, K.iCycles i z = x := fun K x hx =>
-    ⟨K.moduleCatCyclesMk x _ rfl (hx _), K.iCycles_moduleCatCyclesMk _ x _ rfl (hx _)⟩
-  have hbdy : ∀ (K : HomologicalComplex (ModuleCat.{v} R) c) (z : K.cycles i),
-      IsBoundary K (K.iCycles i z) ↔ K.homologyπ i z = 0 := fun K z => by
-    rw [isBoundary_iff, K.moduleCat_homologyπ_eq_zero_iff rfl]
-    refine exists_congr fun y => ?_
-    rw [← (K.moduleCat_iCycles_injective i).eq_iff, K.moduleCat_iCycles_toCycles_apply]
-  have hmap : ∀ z : P.cycles i, HomologicalComplex.homologyMap f i (P.homologyπ i z) =
-      Q.homologyπ i (HomologicalComplex.cyclesMap f i z) := fun z =>
-    ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality f i) z
-  rw [quasiIsoAt_iff_isIso_homologyMap, ConcreteCategory.isIso_iff_bijective]
+  rw [HomologicalComplex.moduleCat_quasiIsoAt_iff f (c.prev i) i (c.next i) rfl rfl]
+  simp only [isCocycle_iff, isBoundary_iff, forall_exists_index, exists_and_left]
+  refine and_congr Iff.rfl (forall_congr' fun y => imp_congr_right fun _ => ?_)
+  refine exists_congr fun x => and_congr Iff.rfl ?_
   constructor
-  · rintro ⟨hi, hs⟩
-    refine ⟨fun x hx hy => ?_, fun y hy => ?_⟩
-    · obtain ⟨z, rfl⟩ := hlift P x hx
-      rw [← P.moduleCat_iCycles_cyclesMap_apply, hbdy] at hy
-      rw [hbdy]
-      apply hi
-      rw [hmap, hy, map_zero]
-    · obtain ⟨z', rfl⟩ := hlift Q y hy
-      obtain ⟨h, hh⟩ := hs (Q.homologyπ i z')
-      obtain ⟨z, rfl⟩ := P.moduleCat_homologyπ_surjective i h
-      refine ⟨P.iCycles i z, hcyc P z, ?_⟩
-      rw [← P.moduleCat_iCycles_cyclesMap_apply, ← map_sub, hbdy, map_sub, ← hmap, hh, sub_self]
-  · rintro ⟨h1, h2⟩
-    constructor
-    · rw [injective_iff_map_eq_zero]
-      intro h hh
-      obtain ⟨z, rfl⟩ := P.moduleCat_homologyπ_surjective i h
-      rw [hmap, ← hbdy, P.moduleCat_iCycles_cyclesMap_apply] at hh
-      exact (hbdy P z).1 (h1 _ (hcyc P z) hh)
-    · intro h'
-      obtain ⟨z', rfl⟩ := Q.moduleCat_homologyπ_surjective i h'
-      obtain ⟨x, hx, hb⟩ := h2 _ (hcyc Q z')
-      obtain ⟨z, rfl⟩ := hlift P x hx
-      refine ⟨P.homologyπ i z, ?_⟩
-      rw [← P.moduleCat_iCycles_cyclesMap_apply, ← map_sub, hbdy, map_sub, sub_eq_zero] at hb
-      rw [hmap, hb]
+  · rintro ⟨z, rfl⟩
+    exact ⟨-z, by rw [map_neg, sub_add_eq_sub_sub, sub_self, zero_sub]⟩
+  · rintro ⟨z, hz⟩
+    exact ⟨-z, by rw [map_neg, hz, ← sub_eq_add_neg, sub_sub_self]⟩
 
 private theorem IsBoundary.zero (P : HomologicalComplex (ModuleCat.{v} R) c) (i : ι) :
     IsBoundary P (0 : P.X i) :=
@@ -3265,85 +3233,17 @@ end SheafSections
 
 section InjectiveSheaves
 
-open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+open CategoryTheory
 open _root_.AlgebraicGeometry
-
-section Injective
-
-universe u
-
-variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-/-- Sections of an injective sheaf of modules extend along monomorphisms of the site. -/
-private theorem map_surjective_of_injective (M : SheafOfModules.{u} R) [Injective M] {V U : C}
-    (f : V ⟶ U)
-    [Mono f] : Function.Surjective (M.val.map f.op) := by
-  intro s
-  let F := PresheafOfModules.free.{u} R.obj
-  let g : F.obj (yoneda.obj V) ⟶ F.obj (yoneda.obj U) := F.map (yoneda.map f)
-  have hg : Mono g := by
-    apply PresheafOfModules.mono_of_injective
-    intro W
-    have h1 : Function.Injective ((yoneda.map f).app W) := by
-      intro a b hab
-      exact (cancel_mono f).1 hab
-    exact Finsupp.mapDomain_injective h1
-  let a := PresheafOfModules.sheafification.{u} (𝟙 R.obj)
-  let adj := PresheafOfModules.sheafificationAdjunction.{u} (𝟙 R.obj)
-  let G := SheafOfModules.forget.{u} R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj)
-  have hag : Mono (a.map g) := inferInstance
-  let s' : (G.obj M).obj (op V) := s
-  let σ : F.obj (yoneda.obj V) ⟶ G.obj M := PresheafOfModules.freeYonedaEquiv.symm s'
-  let σ' : a.obj (F.obj (yoneda.obj V)) ⟶ M := (adj.homEquiv _ _).symm σ
-  let τ' : a.obj (F.obj (yoneda.obj U)) ⟶ M := Injective.factorThru σ' (a.map g)
-  have hτ' : a.map g ≫ τ' = σ' := Injective.comp_factorThru _ _
-  let τ : F.obj (yoneda.obj U) ⟶ G.obj M := adj.homEquiv _ _ τ'
-  have hτ : g ≫ τ = σ := by
-    have h1 : adj.homEquiv _ _ (a.map g ≫ τ') = g ≫ τ := adj.homEquiv_naturality_left _ _
-    rw [← h1, hτ']
-    exact (adj.homEquiv _ _).apply_symm_apply σ
-  refine ⟨τ.app (op U) (ModuleCat.freeMk (𝟙 U)), ?_⟩
-  have h2 := ConcreteCategory.congr_hom (τ.naturality f.op) (ModuleCat.freeMk (𝟙 U))
-  have h3 : σ.app (op V) (ModuleCat.freeMk (𝟙 V)) = s' :=
-    PresheafOfModules.freeYonedaEquiv_symm_app (G.obj M) V s'
-  have h4 : (F.obj (yoneda.obj U)).map f.op (ModuleCat.freeMk (𝟙 U)) =
-      ModuleCat.freeMk (R := R.obj.obj (op V)) (X := V ⟶ U) f := by
-    have h5 : (F.obj (yoneda.obj U)).map f.op (ModuleCat.freeMk (𝟙 U)) =
-        ModuleCat.freeMk (R := R.obj.obj (op V)) (X := V ⟶ U) (f ≫ 𝟙 U) := by
-      exact ModuleCat.freeDesc_apply (X := U ⟶ U) _ _
-    rw [h5, Category.comp_id]
-  have h6 : g.app (op V) (ModuleCat.freeMk (𝟙 V)) =
-      ModuleCat.freeMk (R := R.obj.obj (op V)) (X := V ⟶ U) f := by
-    have h7 : g.app (op V) (ModuleCat.freeMk (𝟙 V)) =
-        ModuleCat.freeMk (R := R.obj.obj (op V)) (X := V ⟶ U) (𝟙 V ≫ f) := by
-      exact ModuleCat.free_map_apply _ _
-    rw [h7, Category.id_comp]
-  have h8 : τ.app (op V) (g.app (op V) (ModuleCat.freeMk (𝟙 V))) = s' := by
-    rw [← h3, ← hτ]
-    rfl
-  have h9 : τ.app (op V) ((F.obj (yoneda.obj U)).map f.op (ModuleCat.freeMk (𝟙 U))) =
-      (G.obj M).map f.op (τ.app (op U) (ModuleCat.freeMk (𝟙 U))) := h2
-  rw [h6] at h8
-  rw [h4, h8] at h9
-  exact h9.symm
-
-end Injective
-
-section Flasque
+open MathlibExt.Algebra.Category.ModuleCat.FlasqueModules (isFlasque_of_injective)
 
 variable {X : Scheme.{0}}
 
 /-- Sections of an injective module sheaf on a scheme extend to larger opens. -/
 private theorem rs_surjective (M : X.Modules) [hM : Injective M] {U V : X.Opens} (h : V ≤ U) :
     Function.Surjective (rs M h) := by
-  have hM' : @Injective (SheafOfModules.{0} X.ringCatSheaf) _ M :=
-    ⟨fun g f hf => by
-      have hf' : @Mono X.Modules _ _ _ f := ⟨fun a b hab => (cancel_mono f).1 hab⟩
-      exact hM.factors g f⟩
-  exact map_surjective_of_injective (R := X.ringCatSheaf) M (homOfLE h)
-
-end Flasque
+  have hF := @isFlasque_of_injective _ X.ringCatSheaf M hM
+  exact (AddCommGrpCat.epi_iff_surjective _).1 (hF.epi (homOfLE h).op)
 
 end InjectiveSheaves
 
