@@ -18,6 +18,7 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.ShortComplex.ConcreteCategory
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.CategoryTheory.Functor.OfSequence
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 
 /-!
 # Locally semifree resolutions of unbounded cochain complexes
@@ -269,41 +270,6 @@ section Matching
 
 variable {R : Type} [CommRing R]
 
-private lemma quasiIso_short_of_lifts {S T : ShortComplex (ModuleCat.{0} R)}
-    (g : S ⟶ T) (hs : ∀ k : T.X₂, T.g k = 0 → ∃ s : S.X₂, S.g s = 0 ∧ g.τ₂ s = k)
-    (hi : ∀ s : S.X₂, S.g s = 0 → ∀ k : T.X₁, T.f k = g.τ₂ s → ∃ v, S.f v = s) :
-    ShortComplex.QuasiIso g := by
-  rw [ShortComplex.quasiIso_iff]
-  have monoH : Mono (ShortComplex.homologyMap g) := by
-    rw [ModuleCat.mono_iff_injective]
-    apply (injective_iff_map_eq_zero (ShortComplex.homologyMap g).hom).mpr
-    intro y hy
-    obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective S.homologyπ).mp inferInstance y
-    have hz : T.pOpcycles (g.τ₂ (S.iCycles z)) = 0 := by
-      change ShortComplex.homologyMap g (S.homologyπ z) = 0 at hy
-      have e := ConcreteCategory.congr_hom (ShortComplex.π_homologyMap_ι g) z
-      simp only [ModuleCat.comp_apply, hy] at e
-      exact e.symm.trans (map_zero T.homologyι.hom)
-    obtain ⟨k, hk⟩ := (T.moduleCat_pOpcycles_eq_zero_iff _).mp hz
-    obtain ⟨v, hv⟩ := hi (S.iCycles z) (ConcreteCategory.congr_hom S.iCycles_g z) k hk
-    apply (ModuleCat.mono_iff_injective S.homologyι).mp inferInstance
-    rw [← ModuleCat.comp_apply, S.homology_π_ι, ModuleCat.comp_apply]
-    exact ((S.moduleCat_pOpcycles_eq_zero_iff _).mpr ⟨v, hv⟩).trans
-      (map_zero S.homologyι.hom).symm
-  have epiH : Epi (ShortComplex.homologyMap g) := by
-    rw [ModuleCat.epi_iff_surjective]
-    intro y
-    obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective T.homologyπ).mp inferInstance y
-    obtain ⟨s, h, h'⟩ := hs (T.iCycles z) (ConcreteCategory.congr_hom T.iCycles_g z)
-    let c : S.cycles := S.cyclesMk s h
-    have hc : S.iCycles c = s := S.i_cyclesMk s h
-    refine ⟨S.homologyπ c, ?_⟩
-    apply (ModuleCat.mono_iff_injective T.homologyι).mp inferInstance
-    have e := ConcreteCategory.congr_hom (ShortComplex.π_homologyMap_ι g) c
-    simp only [ModuleCat.comp_apply, hc, h'] at e
-    exact e.trans (ConcreteCategory.congr_hom T.homology_π_ι z).symm
-  exact Balanced.isIso_of_mono_of_epi _
-
 /-- A map of integer cochain complexes of modules that lifts every matching pair is a
 quasi-isomorphism. Lifting `(0, k)` lifts a cycle, while a lift of `(s, k)` exhibits a
 boundary whenever the cycle `s` maps to the boundary of `k`. -/
@@ -313,10 +279,8 @@ theorem quasiIso_of_matching {L M : CochainComplex (ModuleCat.{0} R) ℤ} (g : L
     QuasiIso g := by
   rw [quasiIso_iff]
   intro n
-  rw [quasiIsoAt_iff' g (n - 1) n (n + 1) (by simp) (by simp)]
-  apply quasiIso_short_of_lifts
-  · intro k hk
-    exact h n 0 k (map_zero (L.d _ _).hom) (hk.trans (map_zero (g.f _).hom).symm)
+  rw [moduleCat_quasiIsoAt_iff g (n - 1) n (n + 1) (by simp) (by simp)]
+  constructor
   · change ∀ s : L.X n, L.d n (n + 1) s = 0 → ∀ k : M.X (n - 1),
       M.d (n - 1) n k = g.f n s → ∃ v, L.d (n - 1) n v = s
     generalize e : n - 1 = i
@@ -324,6 +288,9 @@ theorem quasiIso_of_matching {L M : CochainComplex (ModuleCat.{0} R) ℤ} (g : L
     intro s hs k hk
     obtain ⟨v, hv, _⟩ := h i s k hs hk
     exact ⟨v, hv⟩
+  · intro k hk
+    obtain ⟨s, hs, he⟩ := h n 0 k (map_zero (L.d _ _).hom) (hk.trans (map_zero (g.f _).hom).symm)
+    exact ⟨s, 0, hs, by rw [he, map_zero, add_zero]⟩
 
 variable {K} (F : C ⥤ ModuleCat.{0} R) [F.Additive] [PreservesFiniteLimits F]
 
