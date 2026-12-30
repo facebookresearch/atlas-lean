@@ -13,10 +13,16 @@ In the source's proof, for every deterministic Turing machine $M$ the constructe
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Halting of Turing machines with a left-end marker from the empty tape is undecidable](../../interval-temporal-logics/halting-from-the-empty-tape-is-undecidable.md)
+- [Halting signals in the first column](halting-signals-in-the-first-column.md)
+- [Selecting tile columns by the first inputs](selecting-tile-columns-by-first-inputs.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
+
+The column reduction uses the left-end marker model. A halting computation gives a tiling constant beyond fixed bounds in each direction, hence finite-state strategies. Even unrestricted strategies would give a target hit and thus a halt. This proves undecidability without identifying the column formulas with the formulas of Lemma 5.1.
+
+Check the original construction below against Lemma 5.1, in particular the start convention and the encoding on one bit per output. Its account of the specific formulas $\psi_M$ and $\varphi_M$ is separate from the column reduction.
 
 In Finkbeiner and Schewe (Section 5, proof of Lemma 5.1), for a deterministic Turing machine $M$ one constructs a specification $\psi_M = \psi_{p_2} \wedge \psi_{p_3}$ expressible in both CTL and LTL: after the environment sends start commands on $a$ and $b$, each of $p_2$ and $p_3$ outputs the first two configurations of $M$ on the empty tape followed by a sequence of legal configurations, and whenever $p_2$ and $p_3$ concurrently output configurations $C$ and $C'$ standing in the successor relation $C \vdash C'$, their next configurations must stand in the successor relation as well. An induction on the configuration index shows that $\psi_M$ has only the canonical (not necessarily finite-state) implementation in which both processes output the run of $M$. Conjoining the requirement that $p_2$ and $p_3$ always eventually output the terminal state $\bot$ yields $\varphi_M$, which is finite-state realizable, and equivalently unrestrictedly realizable, if and only if $M$ halts on the empty input tape.
 
@@ -35,4 +41,4 @@ The source's claims beyond the statement above. Finkbeiner and Schewe fix some d
 
 ## Sources
 
-- B. Finkbeiner and S. Schewe, "Uniform Distributed Synthesis", in *Proceedings of the 20th Annual IEEE Symposium on Logic in Computer Science (LICS 2005)*, IEEE, 2005, pp. 321–330, doi:10.1109/LICS.2005.53; read in the authors' PDF (<https://cgi.csc.liv.ac.uk/~sven/lics05.pdf>): Section 1, Figure 1(a), Section 4 (Theorem 4.12), and Section 5 (paragraph before Lemma 5.1, Lemma 5.1 with its proof, Lemma 5.2, Theorem 5.3 and Corollary 5.4).
+- B. Finkbeiner and S. Schewe, "Uniform Distributed Synthesis", in *Proceedings of the 20th Annual IEEE Symposium on Logic in Computer Science (LICS 2005)*, IEEE, 2005, pp. 321–330, doi:10.1109/LICS.2005.53, Sections 1, 2, 4 and 5, especially Lemma 5.1 and its proof.

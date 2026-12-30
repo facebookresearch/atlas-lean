@@ -3,6 +3,9 @@
 Hardness results for decision problems of HyperLTL and HyperCTL*, and the problems they are reduced from.
 
 - [Distributed architectures and uniform distributed synthesis](distributed-architectures-and-synthesis.md)
+- [Quadrant tilings with a first-column target](quadrant-tilings-with-a-first-column-target.md)
+- [Halting signals in the first column](halting-signals-in-the-first-column.md)
+- [Selecting tile columns by the first inputs](selecting-tile-columns-by-first-inputs.md)
 - [Distributed synthesis for CTL and LTL specifications is undecidable for architecture A₀](distributed-synthesis-for-a0-is-undecidable.md)
 - [Finite-state HyperCTL* satisfiability is Σ⁰₁-hard](finite-state-hyperctl-star-satisfiability-is-sigma-0-1-hard.md)
 - [General HyperCTL* satisfiability is Σ¹₁-hard](general-hyperctl-star-satisfiability-is-sigma-1-1-hard.md)
