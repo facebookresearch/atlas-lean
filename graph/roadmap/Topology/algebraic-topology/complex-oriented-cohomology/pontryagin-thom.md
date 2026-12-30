@@ -18,7 +18,7 @@ corresponds to the multiplication of $MU$.
 
 ## Expansion
 
-The linked page on tubular neighbourhoods gives the collapse class of a closed submanifold, its independence of the tubular neighbourhood, and its behaviour under stabilization and products. The next pieces are:
+The linked pages on collapse classes give the collapse class of a closed submanifold, its independence of the tubular neighbourhood, and its behaviour under stabilization and products. The next pieces are:
 
 - embeddings and tubular neighbourhoods of a bordism in $\mathbb R^{d+2r}\times[0,1]$ relative to its ends, so that the class in $\pi_d(MU)$ does not depend on the embedding or on the choice within a bordism class;
 - an inverse, by making a representative transverse to the zero section of the universal bundle over a finite Grassmannian and taking its inverse image;
@@ -34,7 +34,8 @@ The linked page on tubular neighbourhoods gives the collapse class of a closed s
 
 ## Proof depends on
 
-- [Tubular neighbourhoods and the collapse class of a closed submanifold](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/tubular-neighbourhoods-and-collapse-class-of-a-closed-submanifold.md)
+- [Collapse class of a closed submanifold of Euclidean space](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-closed-submanifold.md)
+- [Collapse class of a product of submanifolds](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-product-of-submanifolds.md)
 - [Collapse maps of products and of families of open embeddings](../stable-homotopy-theory/spectra-and-framed-bordism/collapse-maps-of-products-and-families.md)
 
 ## Sources

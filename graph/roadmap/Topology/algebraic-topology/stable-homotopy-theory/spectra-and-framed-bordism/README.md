@@ -19,6 +19,7 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [The one-point compactification of a real vector space as a sphere](one-point-vector-space-sphere.md)
 - [Properness of projection along a compact factor](proper-compact-projection.md)
 - [Collapse maps of products and of families of open embeddings](collapse-maps-of-products-and-families.md)
+- [Thom space of a real vector bundle over a compact base](thom-space-of-a-real-vector-bundle-over-a-compact-base.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
 - [Additivity of the homotopy category of spectra](additivity-homotopy-category-spectra.md) — finite biproducts and the canonical group law on maps.
 - [Distinguished triangles of spectra](distinguished-triangles-of-spectra.md) — the cofiber diagram and its connecting map.
