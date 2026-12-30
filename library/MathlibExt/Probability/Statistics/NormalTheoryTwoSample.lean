@@ -223,22 +223,6 @@ theorem hasLaw_twoSampleTStatistic {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hm
 No atoms, symmetry and exact quantiles come from `NormalTheory.lean`. The lemmas below have no
 public counterpart there. -/
 
-/-- A law without atoms has a continuous cdf, so the generalized inverse is exact on `(0, 1)`. -/
-private lemma cdf_cdfQuantile_of_noAtom {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (h0 : ∀ x, ν {x} = 0) {u : ℝ} (hu : u ∈ Set.Ioo (0 : ℝ) 1) :
-    cdf ν (cdfQuantile ν u) = u := by
-  have hν : Continuous (cdf ν) := continuous_iff_continuousAt.mpr fun x =>
-    (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero
-      ν x).mpr (h0 x)
-  refine le_antisymm ?_ (cdfQuantile_mem ν hu)
-  set q := cdfQuantile ν u
-  have hlt : ∀ x < q, cdf ν x ≤ u := fun x hx => by
-    by_contra h
-    exact (not_le.mpr hx) ((cdfQuantile_le_iff ν hu).mpr (not_le.mp h).le)
-  have ht : Filter.Tendsto (cdf ν) (nhdsWithin q (Set.Iio q)) (nhds (cdf ν q)) :=
-    hν.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  exact le_of_tendsto ht (by filter_upwards [self_mem_nhdsWithin] with x hx using hlt x hx)
-
 /-- For a law without atoms, the mass of `[a, b]` is the cdf increment. -/
 private lemma measureReal_Icc_of_noAtom {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (h0 : ∀ x, ν {x} = 0) {a b : ℝ} (hab : a ≤ b) :
