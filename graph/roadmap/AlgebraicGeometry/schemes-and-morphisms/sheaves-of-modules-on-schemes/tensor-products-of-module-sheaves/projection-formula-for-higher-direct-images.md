@@ -11,15 +11,19 @@ The finite rank is needed. For $f : \coprod_{j \in \mathbb N} \operatorname{Spec
 ## Depends on
 
 - [The direct image functor on sheaves](../../../../Topology/sheaves-on-spaces/direct-and-inverse-images-of-sheaves/the-direct-image-functor-on-sheaves.md)
+- [Tensor product and inverse image of sheaves of modules on ringed spaces](tensor-product-and-inverse-image-on-ringed-spaces.md)
+- [Higher direct images of sheaves of modules on ringed spaces](higher-direct-images-of-sheaves-of-modules.md)
 
 ## Proof depends on
 
-- [Inverse image is left adjoint to direct image](../../../../Topology/sheaves-on-spaces/direct-and-inverse-images-of-sheaves/inverse-image-is-left-adjoint-to-direct-image.md)
-- [Tensoring with a flat module preserves exactness](../../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Projection formula for the direct image and a finite locally free sheaf](projection-formula-for-the-direct-image.md), which is the case $q = 0$
+- [Tensoring with a finite locally free sheaf is exact and preserves injective sheaves of modules](tensoring-with-a-finite-locally-free-sheaf.md)
+- [An exact functor may be pulled out of a right derived functor](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/right-derived-functors/right-derived-comparison/right-derived-comp-iso.md), for $- \otimes \mathcal E$ after $f_*$
+- [Precomposing with an exact functor which preserves injective objects](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/right-derived-functors/right-derived-comparison/right-derived-comp-iso-of-preserves-inje.md), for $- \otimes f^* \mathcal E$ before $f_*$
 
 ## Expansion
 
-A good expansion tensors an injective resolution of $\mathcal F$ with $f^* \mathcal E$.
+The proof composes the four pages under Proof depends on: it computes the derived functors of $f_*(-) \otimes \mathcal E \cong f_*(- \otimes f^* \mathcal E)$ in two ways. What is left is the comparison with the tag cited below.
 
 ## Related topics
 
