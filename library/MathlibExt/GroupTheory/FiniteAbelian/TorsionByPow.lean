@@ -143,28 +143,6 @@ private lemma card_nsmul_eq_zero_prod (A B : Type*) [AddCommGroup A] [AddCommGro
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
--- `ZMod n` has exactly `m` elements killed by a divisor `m` of `n`.
-private lemma card_zmod_nsmul_eq_zero {n : ℕ} (hn : n ≠ 0) {m : ℕ} (hm : 0 < m)
-    (hmn : m ∣ n) : Nat.card {k : ZMod n // m • k = 0} = m := by
-  classical
-  have : NeZero n := ⟨hn⟩
-  apply le_antisymm
-  · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact IsAddCyclic.card_nsmul_eq_zero_le hm
-  · set a : ZMod n := ((n / m : ℕ) : ZMod n) with hadef
-    have ha : addOrderOf a = m := by
-      rw [hadef, ZMod.addOrderOf_coe _ hn, Nat.gcd_eq_right (Nat.div_dvd_of_dvd hmn),
-        Nat.div_div_self hmn hn]
-    have hsub : ∀ k ∈ AddSubgroup.zmultiples a, m • k = 0 := by
-      rintro _ ⟨j, rfl⟩
-      rw [← natCast_zsmul, smul_smul, mul_comm, ← smul_smul, natCast_zsmul, ← ha,
-        addOrderOf_nsmul_eq_zero, smul_zero]
-    calc m = Nat.card (AddSubgroup.zmultiples a) := by rw [Nat.card_zmultiples, ha]
-      _ ≤ _ := Nat.card_le_card_of_injective (fun k => ⟨k.1, hsub k.1 k.2⟩)
-          (fun k l h => by
-            simp only [Subtype.mk.injEq] at h
-            exact Subtype.ext h)
-
 -- The statement for a finite abelian group killed by `n`, by induction on `r`.
 private lemma nonempty_pi_zmod_addEquiv_of_card_nsmul_eq_zero {n : ℕ} (hn : n ≠ 0) :
     ∀ (r : ℕ) (K : Type*) [AddCommGroup K] [Finite K], (∀ y : K, n • y = 0) →
@@ -197,8 +175,10 @@ private lemma nonempty_pi_zmod_addEquiv_of_card_nsmul_eq_zero {n : ℕ} (hn : n 
     have hD : ∀ m : ℕ, 0 < m → m ∣ n → Nat.card {y : D // m • y = 0} = m ^ r := by
       intro m hm hmn
       have h := hcard m hm hmn
-      rw [← card_nsmul_eq_zero_congr φ, card_nsmul_eq_zero_prod,
-        card_zmod_nsmul_eq_zero hn hm hmn] at h
+      rw [← card_nsmul_eq_zero_congr φ, card_nsmul_eq_zero_prod] at h
+      have : NeZero n := ⟨hn⟩
+      change Nat.card (nsmulAddMonoidHom (α := ZMod n) m).ker * _ = _ at h
+      rw [IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod, Nat.gcd_eq_right hmn] at h
       exact Nat.eq_of_mul_eq_mul_left hm (h.trans (pow_succ' m r))
     obtain ⟨ψ⟩ := ih D (fun y => Subtype.ext (by simp [hK])) hD
     exact ⟨((Fin.consLinearEquiv ℤ fun _ : Fin (r + 1) => ZMod n).symm.toAddEquiv.trans
