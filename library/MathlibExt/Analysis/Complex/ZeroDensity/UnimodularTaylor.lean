@@ -14,7 +14,6 @@ public import MathlibExt.Data.Set.Density
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Complex.BorelCaratheodory
-import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -28,6 +27,7 @@ import Mathlib.Tactic.ENatToNat
 import Mathlib.Tactic.Monotonicity.Lemmas
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Data.Set.DensityLiminf
 
 /-!
@@ -192,37 +192,6 @@ private theorem finite_zero_bound {F : ℂ → ℂ} {r R M : ℝ}
         _ = M * (2 * r / (R - r)) ^ (insert c s).card := by
           rw [Finset.card_insert_of_notMem hcs, pow_succ]
           ring
-
-private theorem logarithm_on_ball {f : ℂ → ℂ} {R : ℝ} (hR : 0 < R)
-    (hf : DifferentiableOn ℂ f (Metric.ball 0 R))
-    (hn : ∀ z ∈ Metric.ball (0 : ℂ) R, f z ≠ 0) :
-    ∃ g : ℂ → ℂ, g 0 = 0 ∧ DifferentiableOn ℂ g (Metric.ball 0 R) ∧
-      ∀ z ∈ Metric.ball (0 : ℂ) R, f z = f 0 * Complex.exp (g z) := by
-  classical
-  have hq : DifferentiableOn ℂ (fun z => deriv f z / f z) (Metric.ball 0 R) :=
-    (hf.deriv Metric.isOpen_ball).div hf hn
-  obtain ⟨g, hg0, hg⟩ := hq.isExactOn_ball.with_val_at 0 0
-  have hgD : DifferentiableOn ℂ g (Metric.ball 0 R) :=
-    fun z hz => (hg z hz).differentiableAt.differentiableWithinAt
-  refine ⟨g, hg0, hgD, ?_⟩
-  have hprod : ∀ z ∈ Metric.ball (0 : ℂ) R,
-      HasDerivAt (fun z => f z * Complex.exp (-g z)) 0 z := by
-    intro z hz
-    convert ((hf.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt.mul
-      (hg z hz).neg.cexp) using 1
-    field_simp [hn z hz]
-    ring
-  have heq : ∀ z ∈ Metric.ball (0 : ℂ) R,
-      f z * Complex.exp (-g z) = f 0 := by
-    intro z hz
-    have H := Metric.isOpen_ball.is_const_of_deriv_eq_zero
-      (convex_ball (0 : ℂ) R).isPreconnected
-      (fun z hz => (hprod z hz).differentiableAt.differentiableWithinAt)
-      (fun z hz => (hprod z hz).deriv) hz (Metric.mem_ball_self hR)
-    simpa [hg0] using H
-  intro z hz
-  have H := congrArg (fun w : ℂ => w * Complex.exp (g z)) (heq z hz)
-  simpa [mul_assoc, ← Complex.exp_add] using H
 
 private theorem analytic_linear_remainder {g : ℂ → ℂ} {R M : ℝ} (hR : 0 < R)
     (hg : DifferentiableOn ℂ g (Metric.closedBall 0 R)) (hg0 : g 0 = 0)
@@ -778,8 +747,13 @@ private theorem local_exponential_factor {F : ℂ → ℂ} {K C T S t : ℝ}
     intro z hz
     have hz' : ‖z‖ = 2 * T := by simpa using hz
     simpa only [hz'] using hB z
-  obtain ⟨g, hg0, hg, hGg⟩ := logarithm_on_ball hT0 hG.differentiableOn
-    (fun z hz => hGn z (Metric.ball_subset_closedBall hz))
+  obtain ⟨g, hg, hg0, hExp⟩ :=
+    MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball 0 T (fun z => G z / G 0)
+      (hG.differentiableOn.div_const _)
+      (fun z hz => div_ne_zero (hGn z (Metric.ball_subset_closedBall hz)) hG0)
+      0 (by simp [div_self hG0]) (Metric.mem_ball_self hT0)
+  have hGg (z : ℂ) (hz : z ∈ Metric.ball (0 : ℂ) T) : G z = G 0 * Complex.exp (g z) := by
+    rw [hExp z hz, mul_div_cancel₀ _ hG0]
   have hreg : ∀ z ∈ Metric.ball (0 : ℂ) T, (g z).re ≤ 3 * K * T := by
     intro z hz
     have hgz := hGb' z (Metric.closedBall_subset_closedBall (by linarith)
@@ -1940,8 +1914,14 @@ private theorem small_logarithmic_remainder {g : ℂ → ℂ} {R L : ℝ}
         g z = g 0 * Complex.exp (a * z + r z)) ∧
       ∀ z ∈ Metric.closedBall (0 : ℂ) (R / 2), ‖r z‖ ≤ 16 * L * ‖z‖ ^ 2 / R ^ 2 := by
   classical
-  obtain ⟨f, hf0, hf, hgf⟩ := logarithm_on_ball hR hg.differentiableOn hn
-  have hg0 : 0 < ‖g 0‖ := norm_pos_iff.mpr (hn 0 (Metric.mem_ball_self hR))
+  have hn0 := hn 0 (Metric.mem_ball_self hR)
+  obtain ⟨f, hf, hf0, hExp⟩ :=
+    MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball 0 R (fun z => g z / g 0)
+      (hg.differentiableOn.div_const _) (fun z hz => div_ne_zero (hn z hz) hn0)
+      0 (by simp [div_self hn0]) (Metric.mem_ball_self hR)
+  have hgf (z : ℂ) (hz : z ∈ Metric.ball (0 : ℂ) R) : g z = g 0 * Complex.exp (f z) := by
+    rw [hExp z hz, mul_div_cancel₀ _ hn0]
+  have hg0 : 0 < ‖g 0‖ := norm_pos_iff.mpr hn0
   have hfRe : ∀ z ∈ Metric.ball (0 : ℂ) R, (f z).re ≤ L := by
     intro z hz
     have H := hB z hz
