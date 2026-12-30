@@ -12,6 +12,7 @@ public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Nat.Find
 public import Mathlib.Data.Set.Basic
 public import MathlibExt.Order.StrictTotalOrder
+import Mathlib.Order.Prod.Lex.Basic
 
 /-! # Rationalization by multiple rationales -/
 
@@ -51,34 +52,15 @@ def Rationalizes {X : Type*} {D : Set (Menu X)} (c : ChoiceOn D) {K : ℕ}
 private theorem exists_order_with_top {X : Type*} [Finite X] (top : X) :
     ∃ order : StrictTotalOrder X, ∀ x ≠ top, order.lt x top := by
   classical
-  let _ := Fintype.ofFinite X
-  let e := Fintype.equivFin X
-  let rank (x : X) : ℕ := if x = top then Fintype.card X else (e x).val
-  have rank_top : rank top = Fintype.card X := by simp [rank]
-  have rank_other (x : X) (hx : x ≠ top) : rank x = (e x).val := by simp [rank, hx]
-  have rank_lt (x : X) (hx : x ≠ top) : rank x < Fintype.card X := by
-    rw [rank_other x hx]
-    exact (e x).isLt
-  have rank_inj : Function.Injective rank := by
-    intro x y h
-    by_cases hx : x = top
-    · subst x
-      by_contra hy
-      exact (ne_of_gt (rank_lt y (Ne.symm hy))) (rank_top.symm.trans h)
-    · by_cases hy : y = top
-      · subst y
-        exact False.elim ((ne_of_lt (rank_lt x hx)) (h.trans rank_top))
-      · apply e.injective
-        exact Fin.ext ((rank_other x hx).symm.trans (h.trans (rank_other y hy)))
-  let order : StrictTotalOrder X :=
-    { lt := fun x y => rank x < rank y
-      irrefl := fun _ => lt_irrefl _
-      trans := fun h₁ h₂ => lt_trans h₁ h₂
-      total := fun h => lt_or_gt_of_ne (fun he => h (rank_inj he)) }
-  refine ⟨order, fun x hx => ?_⟩
-  change rank x < rank top
-  rw [rank_top]
-  exact rank_lt x hx
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin X
+  let rank (x : X) : Bool ×ₗ Fin n := toLex (decide (x = top), e x)
+  have rank_inj : Function.Injective rank := fun x y h =>
+    e.injective (congrArg (fun p => (ofLex p).2) h)
+  exact ⟨{ lt := fun x y => rank x < rank y
+           irrefl := fun _ => lt_irrefl _
+           trans := lt_trans
+           total := fun h => lt_or_gt_of_ne (rank_inj.ne h) },
+    fun x hx => Prod.Lex.toLex_lt_toLex.2 (.inl (by simp [hx]))⟩
 
 /-- Every single-valued choice on a family of nonempty menus of `X` is rationalized by
 `Fintype.card X` orders. Source: Kalai, Rubinstein and Spiegler, *Rationalizing choice functions

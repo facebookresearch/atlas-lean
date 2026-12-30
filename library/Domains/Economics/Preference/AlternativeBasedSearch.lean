@@ -119,20 +119,9 @@ section Utility
 
 variable {X : Type*} {P I : X → X → Prop}
 
--- A function that does not increase along each step of a chain does not increase from the head
--- of the chain to its last element.
-private theorem getLast_le_head_of_isChain (f : X → ℝ) {R : X → X → Prop}
-    (hR : ∀ a b, R a b → f b ≤ f a) :
-    ∀ (a : X) (l : List X), List.IsChain R (a :: l) →
-      f ((a :: l).getLast (List.cons_ne_nil a l)) ≤ f a
-  | _, [], _ => le_rfl
-  | a, b :: l, h => by
-    rw [List.isChain_cons_cons] at h
-    rw [List.getLast_cons_cons]
-    exact (getLast_le_head_of_isChain f hR b l h.2).trans (hR a b h.1)
-
--- If, moreover, the function decreases along each `P`-step and some step of the chain is a
--- `P`-step, then it decreases from the head of the chain to its last element.
+-- If a function decreases along each `P`-step and is constant along each `I`-step of a chain, and
+-- some step of the chain is a `P`-step, then it decreases from the head of the chain to its last
+-- element.
 private theorem getLast_lt_head_of_isChain (f : X → ℝ) (hP : ∀ a b, P a b → f b < f a)
     (hI : ∀ a b, I a b → f a = f b) :
     ∀ (a : X) (l : List X), List.IsChain (fun a b => P a b ∨ I a b) (a :: l) →
@@ -145,7 +134,8 @@ private theorem getLast_lt_head_of_isChain (f : X → ℝ) (hP : ∀ a b, P a b 
     rw [List.isChain_cons_cons] at h hn
     rw [List.getLast_cons_cons]
     by_cases hab : P a b
-    · exact (getLast_le_head_of_isChain f hR b l h.2).trans_lt (hP a b hab)
+    · exact (List.IsChain.backwards_cons_induction_head (fun x => f _ ≤ f x) l h.2 rfl
+        (fun x y hxy hy => hy.trans (hR x y hxy)) le_rfl).trans_lt (hP a b hab)
     · exact (getLast_lt_head_of_isChain f hP hI b l h.2 (fun h' => hn ⟨hab, h'⟩)).trans_le
         (hR a b h.1)
 
