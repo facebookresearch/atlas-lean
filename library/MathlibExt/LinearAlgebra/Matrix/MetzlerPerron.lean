@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Algebra.Monoid
-import MathlibExt.Analysis.ExponentialStability
+import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 
 /-!
 # The Perron root of an irreducible Metzler matrix and the linear system it drives
@@ -510,11 +510,14 @@ theorem IsSupportIrreducible.tendsto_exp_neg_mul_smul [Nonempty ι]
       simp only [y, Matrix.mulVec_sub, Matrix.mulVec_smul, hWr, smul_zero, sub_zero]
     rw [hzy, Matrix.sub_mulVec _ _ (y t), Matrix.smul_mulVec, Matrix.vecMulVec_mulVec,
       op_smul_eq_smul, huy t ht, zero_smul, smul_zero, sub_zero]
-  obtain ⟨hdecay, hsol, -⟩ :=
-    MathlibExt.Analysis.ExponentialStabilityWanted.isHurwitz_iff_exponential_stability M
-      (normSeminorm ℝ (ι → ℝ)) (fun _ h => norm_eq_zero.mp h)
-  have hy0 := (hdecay.trans hsol).mp (hirr.isHurwitz_sub hW hu hv hWv huW) y
-    fun t ht => (hy t ht).hasDerivWithinAt
+  obtain ⟨C, α, -, hα, hdecay⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.linear_globalSolution_decay
+      (hirr.isHurwitz_sub hW hu hv hWv huW)
+  have hexp : Tendsto (fun t => C * Real.exp (-(α * t)) * ‖y 0‖) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hα)).const_mul C).mul_const ‖y 0‖
+  have hy0 : Tendsto y atTop (𝓝 0) :=
+    squeeze_zero_norm' ((eventually_ge_atTop 0).mono (hdecay y hy)) hexp
   have := hy0.add_const (κ • v)
   simpa [y] using this
 
