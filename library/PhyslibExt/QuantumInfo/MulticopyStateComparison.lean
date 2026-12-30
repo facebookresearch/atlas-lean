@@ -10,6 +10,7 @@ module
 
 public import PhyslibExt.QuantumInfo.Channels
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import MathlibExt.LinearAlgebra.Matrix.GlynnPermanent
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 import Mathlib.Tactic.Linarith
 /-!
@@ -150,24 +151,6 @@ private lemma P_h : (P S H).IsHermitian := by
   congr 1
   exact Equiv.sum_comp (Equiv.inv (Perm S)) _
 
-omit [Fintype H] in
-private lemma pPos [Finite H] : (P S H).PosSemidef := by
-  let := Fintype.ofFinite H
-  simpa only [show (P S H)ᴴ = P S H from P_h, P_sq] using
-    Matrix.posSemidef_conjTranspose_mul_self (P S H)
-
-private lemma qSq : ((1:Mat S H)-P S H)* (1-P S H)=1-P S H := by
-  simp only [sub_mul, mul_sub, one_mul, mul_one, P_sq]; abel
-
-omit [Fintype H] in
-private lemma qH : ((1:Mat S H)-P S H)ᴴ = 1-P S H := by simp [P_h.eq]
-
-omit [Fintype H] in
-private lemma qPos [Finite H] : ((1:Mat S H)-P S H).PosSemidef := by
-  let := Fintype.ofFinite H
-  simpa only [qH, qSq] using
-    Matrix.posSemidef_conjTranspose_mul_self ((1:Mat S H)-P S H)
-
 private lemma inv_pow (u : H → ℂ) : P S H *ᵥ powV S u = powV S u := by
   rw [act]
   funext x
@@ -181,71 +164,6 @@ private lemma dot_tens (u v : S → H → ℂ) : star (tens u) ⬝ᵥ tens v = �
   exact (Fintype.prod_sum (fun i (a : H) ↦ star (u i a)*v i a)).symm
 
 /-! ## B. Tensor powers span the invariant subspace -/
-
--- A Boolean mask specifies a subset of slots. Its sign is (−1) to the number of omitted slots.
-
-/-- Inclusion–exclusion sign: one factor of $-1$ for each slot omitted by the Boolean mask. -/
-private def signMask (b : S → Bool) : ℂ := ∏ i, if b i then 1 else -1
-
-/-- Single-slot mask factor for a choice function: a retained slot contributes one; an omitted
-slot contributes zero if it is hit and minus one otherwise. -/
-private def coeff (f : S → S) (b : S → Bool) (j : S) : ℂ := by
-  classical exact if b j then 1 else if ∃ i, f i = j then 0 else -1
-
-private lemma mask_coeff (f : S → S) (b : S → Bool) :
-    (if ∀ i, b (f i) = true then signMask b else 0) = ∏ j, coeff f b j := by
-  classical
-  by_cases h : ∀ i, b (f i) = true
-  · simp only [ite_eq_left h, signMask]
-    apply Finset.prod_congr rfl
-    intro j _
-    cases hj : b j with
-    | true => simp [coeff, hj]
-    | false => have hn : ¬ ∃ i, f i = j := by rintro ⟨i, rfl⟩; simp [h i] at hj
-               simp [coeff, hj, hn]
-  · simp only [ite_eq_right h]; push Not at h; obtain ⟨i, hi⟩ := h; symm
-    exact Finset.prod_eq_zero (Finset.mem_univ (f i)) (by simp [coeff, hi, show ∃ j,
-      f j = f i from ⟨i, rfl⟩])
--- For a fixed choice function, sum over masks before summing over choices.
-
-private lemma masks (f : S → S) :
-    (∑ b : S → Bool, if ∀ i, b (f i) = true then signMask b else 0) =
-      if Function.Surjective f then 1 else 0 := by
-  classical
-  simp_rw [mask_coeff]
-  let F (j : S) (v : Bool) : ℂ := if v then 1 else if ∃ t, f t = j then 0 else -1
-  change (∑ b : S → Bool, ∏ i, F i (b i)) = _
-  rw [← Fintype.prod_sum F]; dsimp only [F]
-  by_cases h : Function.Surjective f
-  · simp [h, show ∀ j, ∃ i, f i = j from h]
-  · rw [ite_eq_right h]; simp only [Function.Surjective] at h; push Not at h; obtain ⟨j, hj⟩ := h
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [show ¬ ∃ t,
-      f t = j from by simpa using hj])
--- Only surjective choices survive the signed sum. On a finite set these are permutations.
-
-omit [Fintype H] [DecidableEq H] in
-private lemma polarization (v : S → H → ℂ) :
-    ∑ b : S → Bool, signMask b • powV S (fun a ↦ ∑ j, if b j then v j a else 0) =
-      ∑ g : Perm S, tens (fun i ↦ v (g i)) := by
-  classical
-  ext x
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, powV, tens, Fintype.prod_sum,
-    Finset.mul_sum]
-  rw [Finset.sum_comm]; let F (f:S → S) := ∏ i, v (f i) (x i)
-  have hc (f : S → S) (b : S → Bool) :
-      signMask b * (∏ i, if b (f i) then v (f i) (x i) else 0) =
-        (if ∀ i, b (f i)=true then signMask b else 0) * F f := by
-    by_cases h : ∀ i, b (f i)=true
-    · simp [h, F]
-    · rw [ite_eq_right h, zero_mul]; push Not at h; obtain ⟨i, hi⟩ := h
-      rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi]), mul_zero]
-  simp_rw [hc, ← Finset.sum_mul, masks, ite_mul, one_mul, zero_mul, Finite.surjective_iff_bijective]
-  rw [← Finset.sum_filter]; calc
-    _ = ∑ f : {f : S → S // Function.Bijective f},
-      F f.val := by
-        simpa only [Finset.subtype_univ] using
-          (Finset.sum_subtype_eq_sum_filter (s := Finset.univ) F (p := Function.Bijective)).symm
-    _ = _ := (Equiv.sum_comp (Equiv.bijectiveEquiv (α:=S) (β:=S)) (fun g : Perm S ↦ F g))
 
 /-- Complex span of the identical tensor powers of single-system unit kets. -/
 private def sp (S H : Type*) [Fintype S] [Fintype H] :=
@@ -273,20 +191,26 @@ private lemma raw_pow_mem [Nonempty S] (u : H → ℂ) : powV S u ∈ sp S H := 
   · push Not at h; have hz : powV S u = 0 := by ext x; simp [powV, tens, h]
     rw [hz]; exact Submodule.zero_mem _
 
+-- Polarization: at each joint basis assignment, the sum over slot permutations is a permanent.
+-- Glynn's sign formula turns it into a signed sum of tensor powers.
 private lemma ps_tens [Nonempty S] (v : S → H → ℂ) : P S H *ᵥ tens v ∈ sp S H := by
-  have hv (g : Perm S) :
-      (fun x ↦ tens v (x ∘ g)) = tens (fun i ↦ v (g.symm i)) := by
-    funext x
-    unfold tens
-    exact (Equiv.prod_comp g (fun i ↦ v (g.symm i) (x i))).symm ▸ (by simp)
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := S))
+  let e := (Fintype.equivFinOfCardEq hn).symm
+  let δ (b : Fin n → Bool) : Fin (n + 1) → ℂ := Fin.cons 1 fun i ↦ if b i then -1 else 1
+  have h : (2:ℂ)^n • ∑ g : Perm S, (fun x ↦ tens v (x ∘ g)) =
+      ∑ b, (∏ i, δ b i) • powV S fun a ↦ ∑ i, δ b i * v (e i) a := by
+    ext x
+    let A : Matrix S S ℂ := .of fun i j ↦ v i (x j)
+    have hA : Aᵀ.permanent = (A.submatrix e e).permanent := by
+      rw [permanent_transpose]
+      exact (Fintype.sum_equiv e.permCongr _ _ fun σ ↦ Fintype.prod_equiv e _ _ (by simp)).symm
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    change _ * Aᵀ.permanent = _
+    rw [hA, permanent_glynn_sign_formula]
+    exact Finset.sum_congr rfl fun b _ ↦ congrArg _ (e.prod_comp fun s ↦ ∑ i, δ b i * v (e i) (x s))
   rw [act]
-  simp_rw [hv]
-  have he : (∑ g : Perm S, tens (fun i ↦ v (g.symm i))) =
-      ∑ g : Perm S, tens (fun i ↦ v (g i)) :=
-    Equiv.sum_comp (Equiv.inv (Perm S)) (fun g : Perm S ↦ tens (fun i ↦ v (g i)))
-  rw [he, ← polarization]
-  apply Submodule.smul_mem
-  exact Submodule.sum_mem _ (fun _ _ ↦ Submodule.smul_mem _ _ (raw_pow_mem _))
+  refine Submodule.smul_mem _ _ ((Submodule.smul_mem_iff _ (pow_ne_zero n (two_ne_zero' ℂ))).mp ?_)
+  exact h ▸ Submodule.sum_mem _ fun _ _ ↦ Submodule.smul_mem _ _ (raw_pow_mem _)
 
 private lemma col_mem [Nonempty S] (z : S → H) : P S H *ᵥ (Pi.single z 1) ∈ sp S H := by
   let v (i : S) (a : H) : ℂ := if z i = a then 1 else 0
@@ -376,12 +300,14 @@ private lemma dom [Nonempty S] {E : Mat S H} (h : admiss E) : ((1-P S H)-E).PosS
       Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose hEP
   have hc := hq.mul_mul_conjTranspose_same (1-P S H)
   convert hc using 1
-  rw [qH]
+  rw [(isHermitian_one.sub P_h).eq]
   simp only [sub_mul, mul_sub, one_mul, mul_one, P_sq, hPE, hEP, zero_mul]
   abel
 
+open scoped MatrixOrder in
 private lemma test_admiss : admiss ((1:Mat S H)-P S H) := by
-  refine ⟨qPos, by simpa using pPos (S:=S) (H:=H), fun ψ ↦ ?_⟩
+  have h : IsStarProjection (P S H) := ⟨P_sq, P_h⟩
+  refine ⟨h.one_sub_nonneg.posSemidef, by simpa using h.nonneg.posSemidef, fun ψ ↦ ?_⟩
   simp [born, Matrix.sub_mulVec, inv_pow]
 
 /-- **Greatest unambiguous state-comparison effect.** For a nonempty finite set of slots,
@@ -488,76 +414,30 @@ private lemma dot_w (s t : Finset S) (p q : Ket H) (ht : s.card = t.card) :
   rw [Finset.prod_mul_distrib, prod_pow, prod_pow, ← Finset.card_sdiff_comm ht, ←mul_pow,
     RCLike.star_def, Complex.mul_conj]
 
-/-- Pairs of equally large subsets of the two batches, indexed by their common size. -/
-private abbrev Cuts (s : Finset S) :=
-  Σ j : Fin (min s.card sᶜ.card+1), ↑(s.powersetCard j) × ↑(sᶜ.powersetCard j)
-
-private lemma pair_heq (s : Finset S) {j k : ℕ} (h : j = k)
-    (u : ↑(s.powersetCard j) × ↑(sᶜ.powersetCard j))
-    (v : ↑(s.powersetCard k) × ↑(sᶜ.powersetCard k))
-    (h1 : u.1.val = v.1.val) (h2 : u.2.val = v.2.val) : HEq u v := by
-  subst k; exact heq_of_eq (Prod.ext (Subtype.ext h1) (Subtype.ext h2))
--- A target subset is recorded by the slots deleted from s and the slots added from its
--- complement. Both lists have the same size, bounded by the smaller copy count.
-
-/-- Bijection from a placement to its deleted and added slots. The inverse removes the selected
-deletions from the original placement and inserts the additions. -/
-private def cuts (s : Finset S) : Comb S s.card ≃ Cuts s where
-  toFun t := by
-    let A := s\t.val; let B := t.val\s
-    have ha : A ⊆ s := Finset.sdiff_subset
-    have hb : B ⊆ sᶜ := by intro x hx; exact Finset.mem_compl.mpr (Finset.mem_sdiff.mp hx).2
-    have he : A.card = B.card := Finset.card_sdiff_comm t.prop.symm
-    have hj := le_min (Finset.card_le_card ha) (he ▸ Finset.card_le_card hb)
-    exact ⟨⟨A.card, Nat.lt_succ_of_le hj⟩, ⟨A, Finset.mem_powersetCard.mpr ⟨ha, rfl⟩⟩,
-      ⟨B, Finset.mem_powersetCard.mpr ⟨hb, he.symm⟩⟩⟩
-  invFun
-    | ⟨_, ⟨A, hA⟩, ⟨B, hB⟩⟩ => by
-      obtain ⟨ha, ha'⟩ := Finset.mem_powersetCard.mp hA
-      obtain ⟨hb, hb'⟩ := Finset.mem_powersetCard.mp hB
-      refine ⟨(s\A) ∪ B, ?_⟩
-      have hd : Disjoint (s\A) B := Finset.disjoint_left.mpr
-        fun x hx hy ↦ Finset.mem_compl.mp (hb hy) (Finset.mem_sdiff.mp hx).1
-      change ((s\A) ∪ B).card = s.card
-      rw [Finset.card_union_of_disjoint hd, hb', ← ha']
-      exact Finset.card_sdiff_add_card_eq_card ha
-  left_inv t := by
-    apply Subtype.ext
-    change (s\(s\t.val)) ∪ (t.val\s) = t.val
-    ext i
-    simp only [Finset.mem_sdiff, Finset.mem_union]
-    tauto
-  right_inv := by
-    rintro ⟨j, ⟨A, hA⟩, ⟨B, hB⟩⟩
-    obtain ⟨ha, ha'⟩ := Finset.mem_powersetCard.mp hA
-    obtain ⟨hb, hb'⟩ := Finset.mem_powersetCard.mp hB
-    have h1 : s\((s\A)∪B)=A := by
-      ext i
-      simp only [Finset.mem_sdiff, Finset.mem_union]
-      have := @ha i
-      have := @hb i
-      simp only [Finset.mem_compl] at *
-      tauto
-    have h2 : ((s\A)∪B)\s = B := by
-      ext i
-      simp only [Finset.mem_sdiff, Finset.mem_union]
-      have := @hb i
-      simp only [Finset.mem_compl] at *
-      tauto
-    apply Sigma.ext
-    · exact Fin.ext (by change (s \ ((s \ A) ∪ B)).card = j.val; rw [h1, ha'])
-    · exact pair_heq s (j := (s \ ((s \ A) ∪ B)).card) (k := j.val) (by rw [h1, ha']) _ _ h1 h2
-
+-- Record a target subset by the slots deleted from s and the slots added from its complement.
+-- Both sets have the same size, bounded by the smaller copy count.
 private lemma count (s : Finset S) (z : ℂ) :
     (∑ t : Comb S s.card, z^(s\t.val).card) =
       ∑ j : Fin (min s.card sᶜ.card+1),
         (s.card.choose j : ℂ)*(sᶜ.card.choose j : ℂ)*z^(j:ℕ) := by
   calc
-    _ = ∑ a : Cuts s, z^(a.1:ℕ) := Equiv.sum_comp (cuts s) (fun a ↦ z^(a.1:ℕ))
-    _ = _ := by
-      rw [Fintype.sum_sigma]
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_coe,
-        Finset.card_powersetCard, nsmul_eq_mul, Nat.cast_mul]
+    _ = ∑ t ∈ univ.powersetCard s.card, z^(s\t).card :=
+      (Finset.sum_subtype _ (by simp [Set.powersetCard]) _).symm
+    _ = ∑ a ∈ (range (min s.card sᶜ.card+1)).sigma fun j ↦ s.powersetCard j ×ˢ sᶜ.powersetCard j,
+        z^a.1 := by
+      refine Finset.sum_nbij' (fun t ↦ ⟨(s\t).card, s\t, t\s⟩) (fun a ↦ s\a.2.1 ∪ a.2.2)
+        ?_ ?_ ?_ ?_ (fun _ _ ↦ rfl)
+      · intro t ht
+        have h1 := Finset.card_sdiff_comm (mem_powersetCard.mp ht).2.symm
+        have h2 : t\s ⊆ sᶜ := by grind [mem_compl]
+        grind [card_le_card h2]
+      · grind [mem_compl, card_union_of_disjoint, disjoint_left]
+      · grind
+      · rintro ⟨j, A, B⟩ h
+        have h1 : s\(s\A ∪ B) = A := by grind [mem_compl]
+        have h2 : (s\A ∪ B)\s = B := by grind [mem_compl]
+        grind
+    _ = _ := by simp [Finset.sum_sigma, Finset.sum_range]
 
 omit [DecidableEq H] in
 private lemma w_norm (s : Finset S) (p q : Ket H) : star (w s p q) ⬝ᵥ w s p q = 1 := by
