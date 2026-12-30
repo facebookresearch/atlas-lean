@@ -13,18 +13,18 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.GCongr
-import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Fold
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial verification of the planar kernel certificate
 
 Bounded quantifiers become list scans. Pairwise and orientation
-comparisons need only natural-number arithmetic. The verifier decodes
-both inputs, using a loop when the instance fails to decode and an
-empty certificate when the witness fails to decode. For every yes-instance
-there is a certificate whose row count and row lengths are polynomially
-bounded in the size of the canonical input encoding.
+comparisons need only natural-number arithmetic. The drawing tests alone
+certify planarity of the underlying graph of a well-formed arc list.
+Both verifiers use `mem_NP_of_polyRaw` with the same polynomial bounds
+on the number of rows and the lengths of their entries.
 -/
 
 @[expose] public section
@@ -298,54 +298,13 @@ theorem poly_accepts : Test fun x : KernelInstance × Certificate => Accepts x.1
 
 end Checker
 
-private theorem canon : PolyCanonical KernelInstance :=
-  polyCanonical_prod polyCanonical_nat
-    (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
-
-private def input (x : List Bool) : KernelInstance :=
-  (bitDecode x).elim (1, [(0, 0)]) id
-
-private def records (w : List Bool) : Certificate :=
-  (bitDecode w).elim [] id
-
-private noncomputable def verifier (p : List Bool × List Bool) : Bool :=
-  @decide (Accepts (input p.1) (records p.2)) (Classical.propDecidable _)
-
-private theorem poly_verifier : IsPolyTime verifier := by
-  have h : PolyRaw input :=
-    PolyRaw.of_bits (PolyRaw.decodeElim canon
-      (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat (FrameLoop.polyDecodable_list
-        (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat FrameLoop.polyDecodable_nat)))
-      (show PolyRaw (fun a : KernelInstance => a) from PolyRaw.id) (1, [(0, 0)]))
-  have k : PolyRaw records :=
-    PolyRaw.of_bits (PolyRaw.decodeElim
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-        (polyCanonical_prod polyCanonical_nat
-          (polyCanonical_prod polyCanonical_nat polyCanonical_bool))))
-      (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-        (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat (FrameLoop.polyDecodable_prod
-          FrameLoop.polyDecodable_nat FrameLoop.polyDecodable_bool))))
-      (show PolyRaw (fun a : Certificate => a) from PolyRaw.id) [])
-  exact (((PolyRaw.fst.comp h).pair (PolyRaw.snd.comp k)).comp poly_accepts).isPolyTime
-
-private theorem list_bound (w : Certificate) (m : ℕ)
-    (h : ∀ a ∈ w, (bitEncode a).length ≤ m) :
-    (bitEncode w).length ≤ w.length * (2*m + 1) := by
-  induction w with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons a w ih =>
-    rw [PolyRaw.encode_cons, List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    have he := ih (fun b hb => h b (List.mem_cons_of_mem a hb))
-    have ha := h a List.mem_cons_self
-    omega
-
 open SimpleGraph.PlanarGrid
 
-private theorem size_bound {i : KernelInstance} (h : WellFormed i) (k : KernelFeasible i)
+private theorem size_bound {i : KernelInstance} {w : Certificate} (hl : w.length ≤ 2 * i.2.length)
+    (he : ∀ a ∈ w, a.1 < i.1 ∧ a.2.1.size ≤ bitBound (Fintype.card (Active i.2)) ∧
+      a.2.2.1.size ≤ bitBound (Fintype.card (Active i.2)))
     (m : ℕ) (hm : (bitEncode i).length ≤ m) :
-    ∃ w, Accepts i w ∧ (bitEncode w).length ≤
-      2*m * (2*(2*m + 4 * bitBound (2*m) + 4) + 1) := by
-  obtain ⟨w, hw, hl, he⟩ := certificate_of_kernel h k
+    (bitEncode w).length ≤ 2*m * (2*(2*m + 4 * bitBound (2*m) + 4) + 1) := by
   have hu := PolyRaw.length_le_encode_list i.2
   rw [PolyRaw.encode_prod, List.length_append, length_delimit,
     BinaryNatEncoding.length_bitEncode] at hm
@@ -353,8 +312,8 @@ private theorem size_bound {i : KernelInstance} (h : WellFormed i) (k : KernelFe
   have hb' : bitBound (Fintype.card (Active i.2)) ≤ bitBound (2*m) := by
     unfold bitBound
     gcongr
-  refine ⟨w, hw, (list_bound w (2*m + 4 * bitBound (2*m) + 4) ?_).trans
-    (Nat.mul_le_mul_right _ (by omega))⟩
+  refine (length_encode_list_le w (2*m + 4 * bitBound (2*m) + 4) ?_).trans
+    (Nat.mul_le_mul_right _ (by omega))
   intro a ha
   obtain ⟨hn, hx, hy⟩ := he a ha
   have h₁ := Nat.size_le_size hn.le
@@ -363,32 +322,68 @@ private theorem size_bound {i : KernelInstance} (h : WellFormed i) (k : KernelFe
     List.length_nil, BinaryNatEncoding.length_bitEncode]
   omega
 
-open Polynomial
+open Polynomial FrameLoop
+
+private theorem mem_np_of_certificate (P : KernelInstance → Prop) [DecidablePred P]
+    {check : KernelInstance → Certificate → Prop}
+    (ht : Test fun x : KernelInstance × Certificate => check x.1 x.2)
+    (sound : ∀ {i w}, check i w → P i)
+    (complete : ∀ {i}, P i → ∃ w, check i w ∧ w.length ≤ 2 * i.2.length ∧
+      ∀ a ∈ w, a.1 < i.1 ∧ a.2.1.size ≤ bitBound (Fintype.card (Active i.2)) ∧
+        a.2.2.1.size ≤ bitBound (Fintype.card (Active i.2))) :
+    (fun x => match bitDecode x with
+      | some i => decide (P i)
+      | none => false) ∈ NP := by
+  classical
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have hi : PolyCanonical KernelInstance :=
+    polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn hn))
+  have di : PolyDecodable KernelInstance :=
+    polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn))
+  have hc : PolyCanonical Certificate := polyCanonical_list (polyCanonical_prod hn
+    (polyCanonical_prod hn (polyCanonical_prod hn polyCanonical_bool)))
+  have dc : PolyDecodable Certificate := polyDecodable_list (polyDecodable_prod dn
+    (polyDecodable_prod dn (polyDecodable_prod dn polyDecodable_bool)))
+  let n : Polynomial ℕ := 2 * X
+  let b : Polynomial ℕ := 6 * (n + 3) ^ 2 + 2
+  unfold Test at ht
+  refine mem_NP_of_polyRaw hi di hc dc (P := P) (fun x => ?_) ht
+    (fun _ _ h => sound (of_decide_eq_true h)) (n * (2 * (n + 4 * b + 4) + 1)) fun i h => ?_
+  · cases bitDecode (α := KernelInstance) x <;> simp
+  obtain ⟨w, hw, hl, hb⟩ := complete h
+  refine ⟨w, decide_eq_true hw, ?_⟩
+  simpa [n, b, bitBound] using size_bound (i := i) hl hb (bitEncode i).length le_rfl
 
 /-- The language of well-formed planar digraphs satisfying the three
 degree bounds and admitting a kernel belongs to NP. -/
 theorem mem_np : planarKernelDegreeBoundedDec ∈ NP := by
   classical
-  obtain ⟨f, hf, he⟩ := canon
-  obtain ⟨p, hp⟩ := IsPolyTime.length_bound hf
-  let n : Polynomial ℕ := 2*p
-  let b : Polynomial ℕ := 6*(n+3)^2 + 2
-  refine ⟨n * (2*(n + 4*b + 4) + 1), verifier, poly_verifier, fun x => ?_⟩
-  have hv (w) : verifier (x,w) = true ↔ Accepts (input x) (records w) := by
-    unfold verifier; exact decide_eq_true_iff
-  simp only [hv, input, planarKernelDegreeBoundedDec]
-  cases h : bitDecode (α := KernelInstance) x with
-  | none =>
-    simp [Accepts, Kernel.WellFormed]
-  | some i =>
-    simp only [Option.elim_some, id_eq, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hk⟩
-      obtain ⟨w, hw, hs⟩ := size_bound hi hk (p.eval x.length) (by rw [← he x i h]; exact hp x)
-      refine ⟨bitEncode w, ?_, ?_⟩
-      · simpa [n, b, bitBound] using hs
-      simpa [records, bitDecode_bitEncode] using hw
-    rintro ⟨w, _, ha⟩
-    exact ha.sound
+  exact mem_np_of_certificate (fun i => WellFormed i ∧ KernelFeasible i) (check := Accepts)
+    poly_accepts Accepts.sound (fun h => certificate_of_kernel h.1 h.2)
+
+open Classical in
+/-- Accept exactly the bitstrings decoding to a loopless arc list with no repeated arcs,
+endpoints below the vertex count, and planar underlying undirected graph. -/
+noncomputable def planarDec : DecisionProblem := fun x =>
+  match bitDecode (α := KernelInstance) x with
+  | some i => decide (Kernel.WellFormed i ∧ (SimpleGraph.fromRel (Graph i).Adj).IsPlanar)
+  | none => false
+
+/-- Recognition of well-formed arc lists with planar underlying undirected graph belongs to NP,
+without restrictions on degrees or on the number of isolated vertices. -/
+theorem planar_mem_np : planarDec ∈ NP := by
+  classical
+  apply mem_np_of_certificate
+    (fun i => Kernel.WellFormed i ∧ (SimpleGraph.fromRel (Graph i).Adj).IsPlanar)
+    (check := fun i w => Kernel.WellFormed i ∧ Covers i.2 w ∧ Position w ∧ Apart i.2 w)
+  · have hw := (second_raw (PolyRaw.fst (α := KernelInstance) (β := Certificate))).pair PolyRaw.snd
+    exact (poly_input.pre PolyRaw.fst).conj ((poly_cover.pre hw).conj
+      ((poly_position.pre PolyRaw.snd).conj (poly_apart.pre hw)))
+  · rintro i w ⟨hi, hv, hp, hs⟩
+    exact ⟨hi, hv.planar hi hp hs⟩
+  · rintro i ⟨hi, hp⟩
+    obtain ⟨w, hw, hb⟩ := certificate_of_planar hi hp
+    exact ⟨w, ⟨hi, hw⟩, hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarKernelDegreeBounded

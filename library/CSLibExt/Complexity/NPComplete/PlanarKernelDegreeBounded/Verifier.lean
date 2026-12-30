@@ -212,14 +212,21 @@ private theorem eqns_iff (h : Records l w r) (s : ℕ → Bool)
 
 end Records
 
+/-- A list covering the active labels in general position with separated independent edges
+certifies planarity of the underlying graph of a well-formed arc list, without degree bounds. -/
+theorem Covers.planar (hv : Covers i.2 w) (hi : Kernel.WellFormed i) (hp : Position w)
+    (hs : Apart i.2 w) : (fromRel (Graph i).Adj).IsPlanar := by
+  obtain ⟨r, h⟩ := records_of_covers hv
+  have hg := h.pos_iff.mp hp
+  exact extend_planar hi (point ∘ r) hg.inj ((h.apart_iff hg).mp hs |>.clear hg)
+    (fun v => Nat.cast_nonneg _)
+
 /-- An accepting certificate gives a well-formed degree-bounded planar
 instance and a kernel on the full vertex set. -/
 theorem Accepts.sound (ha : Accepts i w) : WellFormed i ∧ KernelFeasible i := by
   obtain ⟨hi, hc, hv, he, hp, hs⟩ := ha
+  refine ⟨⟨hi, hv.planar hi hp hs, (caps_iff hi).mpr hc⟩, (kernel_iff hi).mpr ?_⟩
   obtain ⟨r, h⟩ := records_of_covers hv
-  have hg := h.pos_iff.mp hp
-  refine ⟨⟨hi, extend_planar hi (point ∘ r) hg.inj ((h.apart_iff hg).mp hs |>.clear hg)
-    (fun v => Nat.cast_nonneg _), (caps_iff hi).mpr hc⟩, (kernel_iff hi).mpr ?_⟩
   let s (x : ℕ) := if hx : x ∈ (labels i.2).toFinset then (r ⟨x, hx⟩).2.2.2 else true
   refine ⟨s, (h.eqns_iff s ?_ ?_).mp he⟩
   · intro v
@@ -227,17 +234,13 @@ theorem Accepts.sound (ha : Accepts i w) : WellFormed i ∧ KernelFeasible i := 
   intro a h
   simp [s, h]
 
-/-- A well-formed planar instance with the degree bounds and a kernel
-has an accepting certificate of at most twice as many rows as arcs, with
-labels in range and both coordinate lengths bounded by `bitBound` at the
-number of distinct active labels. -/
-theorem certificate_of_kernel (hi : WellFormed i) (hs : KernelFeasible i) :
-    ∃ w, Accepts i w ∧ w.length ≤ 2 * i.2.length ∧
+private theorem certificate_with_bits (h : Kernel.WellFormed i)
+    (hp : (fromRel (Graph i).Adj).IsPlanar) (s : ℕ → Bool) :
+    ∃ w, (Covers i.2 w ∧ Position w ∧ Apart i.2 w) ∧ (Solves i.2 s → Equations i.2 w) ∧
+      w.length ≤ 2 * i.2.length ∧
       ∀ a ∈ w, a.1 < i.1 ∧ a.2.1.size ≤ bitBound (Fintype.card (Active i.2)) ∧
         a.2.2.1.size ≤ bitBound (Fintype.card (Active i.2)) := by
   classical
-  obtain ⟨h, hp, hc⟩ := hi
-  obtain ⟨s, hsol⟩ := (kernel_iff h).mp hs
   obtain ⟨x, y, hb, hg, hj⟩ := small_drawing (active_planar h hp)
   let r (v : Active i.2) : Row := (v.val, x v, y v, s v.val)
   let w := (Finset.univ : Finset (Active i.2)).toList.map r
@@ -256,13 +259,36 @@ theorem certificate_of_kernel (hi : WellFormed i) (hs : KernelFeasible i) :
       exact List.mem_toFinset.mp v.property
     intro a ha
     exact ⟨_, hr.rows ⟨a, List.mem_toFinset.mpr ha⟩, rfl⟩
-  refine ⟨w, ⟨h, (caps_iff h).mp hc, cover,
-    (hr.eqns_iff s (fun _ => rfl) ?_).mpr hsol, hr.pos_iff.mpr hg,
-    (hr.apart_iff hg).mpr (hj.separate hg.inj)⟩, ?_, ?_⟩
+  refine ⟨w, ⟨cover, hr.pos_iff.mpr hg, (hr.apart_iff hg).mpr (hj.separate hg.inj)⟩,
+    fun hsol => (hr.eqns_iff s (fun _ => rfl) ?_).mpr hsol, ?_, ?_⟩
   · exact fun a ha => (hsol a).mpr fun ⟨_, e, _⟩ => ha (tail_mem e)
   · simpa [w] using card_active i.2
   intro a ha
   obtain ⟨v, rfl⟩ := hr.onto a ha
   exact ⟨label_lt h (List.mem_toFinset.mp v.property), hb v⟩
+
+/-- A well-formed arc list with planar underlying graph has a drawing certificate covering
+exactly the active labels, in general position with separated independent edges. It has at most
+two rows per arc, labels in range, and coordinate lengths bounded by `bitBound` at the number
+of distinct active labels. -/
+theorem certificate_of_planar (h : Kernel.WellFormed i) (hp : (fromRel (Graph i).Adj).IsPlanar) :
+    ∃ w, (Covers i.2 w ∧ Position w ∧ Apart i.2 w) ∧ w.length ≤ 2 * i.2.length ∧
+      ∀ a ∈ w, a.1 < i.1 ∧ a.2.1.size ≤ bitBound (Fintype.card (Active i.2)) ∧
+        a.2.2.1.size ≤ bitBound (Fintype.card (Active i.2)) := by
+  obtain ⟨w, hw, -, hb⟩ := certificate_with_bits h hp (fun _ => false)
+  exact ⟨w, hw, hb⟩
+
+/-- A well-formed planar instance with the degree bounds and a kernel
+has an accepting certificate of at most twice as many rows as arcs, with
+labels in range and both coordinate lengths bounded by `bitBound` at the
+number of distinct active labels. -/
+theorem certificate_of_kernel (hi : WellFormed i) (hs : KernelFeasible i) :
+    ∃ w, Accepts i w ∧ w.length ≤ 2 * i.2.length ∧
+      ∀ a ∈ w, a.1 < i.1 ∧ a.2.1.size ≤ bitBound (Fintype.card (Active i.2)) ∧
+        a.2.2.1.size ≤ bitBound (Fintype.card (Active i.2)) := by
+  obtain ⟨h, hp, hc⟩ := hi
+  obtain ⟨s, hsol⟩ := (kernel_iff h).mp hs
+  obtain ⟨w, ⟨hv, hg, hj⟩, he, hb⟩ := certificate_with_bits h hp s
+  exact ⟨w, ⟨h, (caps_iff h).mp hc, hv, he hsol, hg, hj⟩, hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarKernelDegreeBounded
