@@ -28,10 +28,8 @@ example (x : R2) (hx : ‖x‖ = 2) : x ∈ Omega1 ∧ x ∉ Omega2 ∧ phi x = 
 -- At p = 1 the constant function has zero gradient and gives a volume comparison.
 example : ∃ C : ℝ, 0 < C ∧ volume Omega1 ≤ ENNReal.ofReal C * volume Omega2 := by
   obtain ⟨C, hC, H⟩ := exists_eLpNorm_le_weighted_grad_add_outer_annulus 1 le_rfl
-  have hfin : volume Omega2 < ⊤ :=
-    (measure_mono (show Omega2 ⊆ B 3 from Set.sdiff_subset)).trans_lt measure_ball_lt_top
   have hnorm (s : Set R2) :
       eLpNorm (fun _ : R2 ↦ (1 : ℝ)) 1 (volume.restrict s) = volume s := by
     simp [eLpNorm_const' _ one_ne_zero ENNReal.one_ne_top]
-  have h := H (fun _ ↦ 1) contDiffOn_const (by simp) (by simpa [hnorm] using hfin.ne)
+  have h := H (fun _ ↦ 1) contDiffOn_const
   exact ⟨C, hC, by simpa [hnorm] using h⟩
