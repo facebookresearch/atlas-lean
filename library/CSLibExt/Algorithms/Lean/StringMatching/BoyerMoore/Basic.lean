@@ -237,147 +237,58 @@ private theorem mismatch_shift_le {σ m n : Nat} (p : Vector (Fin σ) m)
 
 private theorem compareRight_spec {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (s : Nat) (hs : s + m ≤ n) (r : Nat) (hr : r ≤ m) :
-    let q := (compareRight p t s hs r hr).ret
-    (q.mismatch = none → ∀ i : Fin m, i.val < r → p[i.val] = t[s + i.val]) ∧
-      ∀ i, q.mismatch = some i → i.val < r ∧ p[i.val] ≠ t[s + i.val] ∧
+    let q := compareRight p t s hs r hr
+    q.time = q.ret.comparisons ∧ q.ret.comparisons ≤ r ∧
+      (q.ret.mismatch = none → q.ret.comparisons = r ∧
+        ∀ i : Fin m, i.val < r → p[i.val] = t[s + i.val]) ∧
+      ∀ i, q.ret.mismatch = some i → i.val < r ∧ p[i.val] ≠ t[s + i.val] ∧
         ∀ j : Fin m, i.val < j.val → j.val < r → p[j.val] = t[s + j.val] := by
   induction r with
   | zero => simp [compareRight]
   | succ r ih =>
-    have ih := ih (by omega)
+    obtain ⟨htime, hle, hnone, hsome⟩ := ih (by omega)
     by_cases heq : p[r] = t[s + r]
-    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure]
-      constructor
-      · intro hnone i hi
-        by_cases hir : i.val < r
-        · exact ih.1 hnone i hir
-        · have hieq : i.val = r := by omega
-          simpa only [hieq] using heq
-      · intro i hsome
-        rcases ih.2 i hsome with ⟨hir, hneq, hafter⟩
-        refine ⟨by omega, hneq, ?_⟩
-        intro j hij hjr
-        by_cases hj : j.val < r
-        · exact hafter j hij hj
-        · have hjeq : j.val = r := by omega
-          simpa only [hjeq] using heq
-    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure]
-      constructor
-      · intro hnone
-        contradiction
-      · intro i hsome
-        have hi : i = ⟨r, by omega⟩ := Option.some.inj hsome.symm
-        subst i
-        refine ⟨by simp, heq, ?_⟩
-        intro j hij hjr
-        change r < j.val at hij
-        omega
-
-private theorem compareRight_cost {σ m n : Nat} (p : Vector (Fin σ) m)
-    (t : Vector (Fin σ) n) (s : Nat) (hs : s + m ≤ n) (r : Nat) (hr : r ≤ m) :
-    let q := compareRight p t s hs r hr
-    q.time = q.ret.comparisons ∧ q.ret.comparisons ≤ r ∧
-      (q.ret.mismatch = none → q.ret.comparisons = r) ∧
-      ∀ i, q.ret.mismatch = some i → q.ret.comparisons = r - i.val := by
-  induction r with
-  | zero => simp [compareRight]
-  | succ r ih =>
-    have ih := ih (by omega)
-    by_cases heq : p[r] = t[s + r]
-    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure,
-        time_bind, time_tick, time_pure]
-      refine ⟨by omega, by omega, ?_, ?_⟩
-      · intro hnone
-        have := ih.2.2.1 hnone
-        omega
-      · intro i hsome
-        have := ih.2.2.2 i hsome
-        have := (compareRight_spec p t s hs r (by omega)).2 i hsome
-        omega
-    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure,
-        time_bind, time_tick, time_pure]
-      refine ⟨by omega, by omega, ?_, ?_⟩
-      · intro hnone
-        contradiction
-      · intro i hsome
-        have hi : i = ⟨r, by omega⟩ := Option.some.inj hsome.symm
-        subst i
-        simp
+    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure, time_bind, time_tick,
+        time_pure]
+      refine ⟨by omega, by omega, fun h => ?_, fun i h => ?_⟩
+      · obtain ⟨hcount, hmatch⟩ := hnone h
+        exact ⟨by omega, by grind⟩
+      · obtain ⟨hir, hneq, hafter⟩ := hsome i h
+        refine ⟨by omega, hneq, fun j hij hj => ?_⟩
+        have := hafter j hij
+        grind
+    · simp only [compareRight, heq, ↓reduceIte, ret_bind, ret_pure, time_bind, time_tick,
+        time_pure]
+      grind
 
 private theorem search_mem {σ m n : Nat} (p : Vector (Fin σ) m)
-    (t : Vector (Fin σ) n) (hm : 0 < m) (s : Nat) (acc : List Nat) (k : Nat) :
-    let prepared := preprocess p
-    let hgs : ∀ i : Fin m, 0 < prepared.ret.2[i.val] := fun i =>
-      (preprocess_goodSuffix p i).1
-    k ∈ (search p t hm prepared.ret.1 prepared.ret.2 hgs s acc).ret.reverseMatches ↔
+    (t : Vector (Fin σ) n) (hm : 0 < m) (hgs : ∀ i : Fin m, 0 < (preprocess p).ret.2[i.val])
+    (s : Nat) (acc : List Nat) (k : Nat) :
+    k ∈ (search p t hm (preprocess p).ret.1 (preprocess p).ret.2 hgs s acc).ret.reverseMatches ↔
       k ∈ acc ∨ s ≤ k ∧ vectorMatch p t k := by
-  by_cases hs : s + m ≤ n
-  · have hcompare := compareRight_spec p t s hs m (by omega)
-    cases hcmp : (compareRight p t s hs m (by omega)).ret.mismatch with
-    | none =>
-      have hcurrent : vectorMatch p t s := ⟨hs, fun i => hcompare.1 hcmp i i.isLt⟩
-      have ih := search_mem p t hm (s + (preprocess p).ret.2[0]) (s :: acc) k
-      dsimp only at ih
-      dsimp only
-      rw [search]
-      simp only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp]
-      rw [ih]
-      simp only [List.mem_cons]
-      constructor
-      · rintro ((rfl | hmem) | ⟨hnext, hmatch⟩)
-        · exact Or.inr ⟨by omega, hcurrent⟩
-        · exact Or.inl hmem
-        · exact Or.inr ⟨by omega, hmatch⟩
-      · rintro (hmem | ⟨hk, hmatch⟩)
-        · exact Or.inl (Or.inr hmem)
-        · by_cases hks : k = s
-          · exact Or.inl (Or.inl hks)
-          · have he : 0 < k - s := by omega
-            have hfuture : vectorMatch p t (s + (k - s)) := by rwa [Nat.add_sub_of_le hk]
-            have hd := full_shift_le p t s (k - s) hm he hcurrent hfuture
-            exact Or.inr ⟨by omega, hmatch⟩
-    | some i =>
-      rcases hcompare.2 i hcmp with ⟨_, hneq, hsuffix⟩
-      have hsuffix' : ∀ j : Fin m, i.val < j.val → p[j.val] = t[s + j.val] :=
+  have hsplit (s : Nat) : s ≤ k ↔ k = s ∨ 0 < k - s ∧ s + (k - s) = k := by omega
+  fun_induction search p t hm (preprocess p).ret.1 (preprocess p).ret.2 hgs s acc with
+  | case1 s acc hs ih1 ih2 =>
+    obtain ⟨-, -, hnone, hsome⟩ := compareRight_spec p t s hs m (by omega)
+    simp only [ret_bind]
+    split
+    · rename_i hcmp
+      have hcurrent : vectorMatch p t s := ⟨hs, fun i => (hnone hcmp).2 i i.isLt⟩
+      have hd (he : 0 < k - s) := full_shift_le p t s (k - s) hm he hcurrent
+      have hpos := hgs ⟨0, hm⟩
+      simp only [ret_bind, ret_pure, ih1]
+      grind
+    · rename_i i hcmp
+      obtain ⟨-, hneq, hsuffix⟩ := hsome i hcmp
+      have hd (he : 0 < k - s) := mismatch_shift_le p t s (k - s) hs he i hneq
         fun j hij => hsuffix j hij j.isLt
-      let d := mismatchShift (preprocess p).ret.1 (preprocess p).ret.2 i t[s + i.val]
-      have ih := search_mem p t hm (s + d) acc k
-      dsimp only at ih
-      dsimp only
-      rw [search]
-      simp only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp]
-      rw [ih]
-      constructor
-      · rintro (hmem | ⟨hnext, hmatch⟩)
-        · exact Or.inl hmem
-        · exact Or.inr ⟨by omega, hmatch⟩
-      · rintro (hmem | ⟨hk, hmatch⟩)
-        · exact Or.inl hmem
-        · have hks : k ≠ s := by
-            intro hks
-            subst k
-            exact hneq (hmatch.choose_spec i)
-          have he : 0 < k - s := by omega
-          have hfuture : vectorMatch p t (s + (k - s)) := by rwa [Nat.add_sub_of_le hk]
-          have hd := mismatch_shift_le p t s (k - s) hs he i hneq hsuffix' hfuture
-          exact Or.inr ⟨by omega, hmatch⟩
-  · dsimp only
-    rw [search]
-    simp only [hs, ↓reduceDIte, ret_pure]
-    constructor
-    · exact fun h => Or.inl h
-    · rintro (hmem | ⟨hk, hmatch⟩)
-      · exact hmem
-      · have := hmatch.choose
-        omega
-termination_by n + 1 - (s + m)
-decreasing_by
-  · have hpos : 0 < (preprocess p).ret.2[0] :=
-      (preprocess_fullMatch p hm).1
-    omega
-  · have hpos := mismatchShift_pos (preprocess p).ret.1 (preprocess p).ret.2 i
-      t[s + i.val] (preprocess_goodSuffix p i).1
-    omega
+      have hks : ¬vectorMatch p t s := fun h => hneq (h.choose_spec i)
+      have hpos := mismatchShift_pos (preprocess p).ret.1 _ i t[s + i.val] (hgs i)
+      simp only [ret_bind, ret_pure, ih2]
+      grind
+  | case2 s acc hs =>
+    simp only [ret_pure]
+    exact ⟨Or.inl, fun h => h.resolve_right fun ⟨_, h, _⟩ => by omega⟩
 
 private theorem search_cost {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (hm : 0 < m) (bc : Vector Nat σ) (gs : Vector Nat m)
@@ -387,77 +298,35 @@ private theorem search_cost {σ m n : Nat} (p : Vector (Fin σ) m)
       q.ret.attempts ≤ n + 1 - (s + m) ∧ q.ret.comparisons ≤ m * q.ret.attempts ∧
       q.ret.outputs ≤ q.ret.attempts ∧
       q.ret.reverseMatches.length = acc.length + q.ret.outputs := by
-  dsimp only
-  by_cases hs : s + m ≤ n
-  · have hcompare := compareRight_cost p t s hs m (by omega)
-    cases hcmp : (compareRight p t s hs m (by omega)).ret.mismatch with
-    | none =>
-      have ih := search_cost p t hm bc gs hgs (s + gs[0]) (s :: acc)
-      dsimp only at ih
-      unfold search
-      simp only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp,
-        time_bind, time_tick, time_pure]
-      have hpos : 0 < gs[0] := hgs ⟨0, hm⟩
-      refine ⟨by omega, by omega, ?_, by omega, ?_⟩
-      · nlinarith [hcompare.2.1, ih.2.2.1]
-      · have hlength := ih.2.2.2.2
-        simp only [List.length_cons] at hlength
-        omega
-    | some i =>
-      let d := mismatchShift bc gs i t[s + i.val]
-      have ih := search_cost p t hm bc gs hgs (s + d) acc
-      dsimp only [d] at ih
-      unfold search
-      simp only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp,
-        time_bind, time_tick, time_pure]
-      have hpos := mismatchShift_pos bc gs i t[s + i.val] (hgs i)
-      refine ⟨by omega, by omega, ?_, by omega, ih.2.2.2.2⟩
-      nlinarith [hcompare.2.1, ih.2.2.1]
-  · unfold search
-    simp only [hs, ↓reduceDIte, ret_pure, time_pure]
-    simp
-termination_by n + 1 - (s + m)
-decreasing_by
-  · have hpos : 0 < gs[0] := hgs ⟨0, hm⟩
-    omega
-  · have hpos := mismatchShift_pos bc gs i t[s + i.val] (hgs i)
-    omega
+  fun_induction search p t hm bc gs hgs s acc with
+  | case1 s acc hs ih1 ih2 =>
+    obtain ⟨htime, hle, -⟩ := compareRight_spec p t s hs m (by omega)
+    simp only [ret_bind, time_bind, time_tick]
+    split <;> simp only [ret_bind, ret_pure, time_bind, time_tick, time_pure, Nat.mul_add]
+    · have : 0 < gs[0] := hgs ⟨0, hm⟩
+      simp only [List.length_cons] at ih1
+      omega
+    · rename_i i _
+      have := mismatchShift_pos bc gs i t[s + i.val] (hgs i)
+      have := ih2 i
+      omega
+  | case2 s acc hs => simp
 
 private theorem search_pairwise {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (hm : 0 < m) (bc : Vector Nat σ) (gs : Vector Nat m)
     (hgs : ∀ i : Fin m, 0 < gs[i.val]) (s : Nat) (acc : List Nat)
     (hacc : acc.Pairwise (fun x y => y < x)) (hbound : ∀ k ∈ acc, k < s) :
     (search p t hm bc gs hgs s acc).ret.reverseMatches.Pairwise (fun x y => y < x) := by
-  by_cases hs : s + m ≤ n
-  · cases hcmp : (compareRight p t s hs m (by omega)).ret.mismatch with
-    | none =>
-      have hpos : 0 < gs[0] := hgs ⟨0, hm⟩
-      have hcons : (s :: acc).Pairwise (fun x y => y < x) :=
-        List.pairwise_cons.mpr ⟨hbound, hacc⟩
-      have hnext : ∀ k ∈ s :: acc, k < s + gs[0] := by
-        intro k hk
-        rcases List.mem_cons.mp hk with rfl | hk
-        · omega
-        · have := hbound k hk
-          omega
-      have ih := search_pairwise p t hm bc gs hgs (s + gs[0]) (s :: acc) hcons hnext
-      rw [search]
-      simpa only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp] using ih
-    | some i =>
-      let d := mismatchShift bc gs i t[s + i.val]
-      have hpos : 0 < d := mismatchShift_pos bc gs i t[s + i.val] (hgs i)
-      have hnext : ∀ k ∈ acc, k < s + d := by
-        intro k hk
-        have := hbound k hk
-        omega
-      have ih := search_pairwise p t hm bc gs hgs (s + d) acc hacc hnext
-      rw [search]
-      simpa only [hs, ↓reduceDIte, ret_bind, ret_pure, hcmp] using ih
-  · rw [search]
-    simpa only [hs, ↓reduceDIte, ret_pure] using hacc
-termination_by n + 1 - (s + m)
-decreasing_by
-  all_goals omega
+  fun_induction search p t hm bc gs hgs s acc with
+  | case1 s acc hs ih1 ih2 =>
+    simp only [ret_bind]
+    split <;> simp only [ret_bind, ret_pure]
+    · have := hgs ⟨0, hm⟩
+      exact ih1 (List.pairwise_cons.2 ⟨hbound, hacc⟩) (by grind)
+    · rename_i i _
+      have := mismatchShift_pos bc gs i t[s + i.val] (hgs i)
+      exact ih2 i hacc fun k hk => by have := hbound k hk; omega
+  | case2 s acc hs => exact hacc
 
 /-- **Boyer–Moore with the empty pattern.** For every text $t$ of length $n$ over the alphabet
 $\{0, \dots, \sigma - 1\}$, the Boyer–Moore matcher with the empty pattern and text $t$ returns
@@ -517,9 +386,8 @@ public theorem mem_boyerMooreMatches_iff {σ : Nat} (pattern text : List (Fin σ
       have hlength := hprefix.length_le
       simp only [List.length_drop] at hlength
       omega
-    · obtain ⟨p, t, hp, ht, _, heq⟩ := boyerMooreMatches_eq_search pattern text hm hn
-      have hmem := search_mem p t (by omega) 0 [] offset
-      dsimp only at hmem
+    · obtain ⟨p, t, hp, ht, hgs, heq⟩ := boyerMooreMatches_eq_search pattern text hm hn
+      have hmem := search_mem p t (by omega) hgs 0 [] offset
       rw [heq, List.mem_reverse]
       have hcanonical : vectorMatch p t offset ↔ StringMatching.MatchAt pattern text offset := by
         rw [vectorMatch_iff, hp, ht]
