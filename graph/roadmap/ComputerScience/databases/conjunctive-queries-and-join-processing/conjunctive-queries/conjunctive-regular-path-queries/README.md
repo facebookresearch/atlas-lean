@@ -3,6 +3,7 @@
 Conjunctive regular path queries over graph databases under standard and injective (simple-path) semantics, and the decidability of their containment.
 
 - [Conjunctive regular path queries under injective semantics](crpqs-under-injective-semantics.md)
+- [Ordinary expansions of a CRPQ](ordinary-expansions-of-a-crpq.md)
 - [Expansions and atom-injective expansions of a CRPQ](expansions-of-a-crpq.md)
 - [Atom-injective answers from path expansions](atom-injective-answers-from-path-expansions.md)
 - [Injective maps from quotients of path expansions](injective-maps-from-quotients-of-path-expansions.md)
