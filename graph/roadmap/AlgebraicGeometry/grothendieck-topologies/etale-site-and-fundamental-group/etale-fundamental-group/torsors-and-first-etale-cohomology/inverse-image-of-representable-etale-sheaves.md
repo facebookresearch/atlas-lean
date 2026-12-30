@@ -9,10 +9,6 @@ $$g^{-1}h_V \cong h_{V\times_X Y}.$$
 Its adjoint $h_V\to g_*h_{V\times_X Y}$ sends an $X$-morphism $U\to V$ to its base change
 $U\times_X Y\to V\times_X Y$.
 
-## Expansion
-
-- The Yoneda bijection for sheaves on a subcanonical site.
-
 ## Depends on
 
 - [The small étale site is subcanonical](../../the-tale-topologies-are-subcanonical/small-etale-site-subcanonical.md)
@@ -21,6 +17,8 @@ $U\times_X Y\to V\times_X Y$.
 ## Proof depends on
 
 - [Sheafified left Kan extension is left adjoint to restriction](sheafified-left-kan-extension-adjunction.md)
+- [Yoneda lemma, covariant form](../../../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md), applied to the opposite of each small site: sheaves form a full subcategory of presheaves and the representables are sheaves.
+- [Uniqueness of representing objects](../../../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/uniqueness-of-representing-objects.md), applied in the opposite of the category of sheaves on $Y_{\mathrm{et}}$ to evaluation at $V\times_X Y$.
 
 ## Sources
 
