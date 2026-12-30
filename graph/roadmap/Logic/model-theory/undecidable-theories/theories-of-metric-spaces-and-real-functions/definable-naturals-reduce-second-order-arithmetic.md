@@ -1,6 +1,10 @@
 # Defining the natural numbers over the real field reduces second-order arithmetic
 
-Let $\mathcal L$ be a many-sorted first-order language with a sort $R$ carrying constants $0$, $1$ and functions $+$, $\times$, and let $\mathcal C$ be a class of $\mathcal L$-structures in each of which $R$ with these symbols is the field of real numbers. Let $T$ be the theory of $\mathcal C$, the set of $\mathcal L$-sentences true in every member of $\mathcal C$. Suppose that some formula $\nu(x)$ of $\mathcal L$, whose only free variable $x$ has sort $R$, picks out exactly the natural numbers among the scalars of at least one structure of $\mathcal C$. Then some primitive recursive function $\varphi \mapsto \varphi'$ from sentences of [second-order arithmetic](../../../../TheoryOfComputation/computability/kleene-hyperarithmetical-sets/second-order-arithmetic-standard-model.md) to $\mathcal L$-sentences has the property that $\varphi$ is true in the standard model exactly when $\varphi' \in T$.
+Let $\mathcal L$ be a many-sorted first-order language with a sort $R$ carrying constants $0$, $1$ and functions $+$, $\times$, and let $\mathcal C$ be a class of $\mathcal L$-structures in each of which $R$ with these symbols is the field of real numbers. Write $T$ for the theory of $\mathcal C$, the set of $\mathcal L$-sentences true in every member of $\mathcal C$. Suppose that some formula $\nu(x)$ of $\mathcal L$, whose only free variable $x$ has sort $R$, picks out exactly the natural numbers among the scalars of at least one structure of $\mathcal C$. Then some primitive recursive function $\varphi \mapsto \varphi'$ from sentences of [second-order arithmetic](../../../../TheoryOfComputation/computability/kleene-hyperarithmetical-sets/second-order-arithmetic-standard-model.md) to $\mathcal L$-sentences has the property that $\varphi$ is true in the standard model exactly when $\varphi' \in T$.
+
+## Remarks
+
+The source's claims beyond the statement above. The conclusion survives when $\nu$ may carry further free variables as parameters, provided that $\nu$ picks out the natural numbers for one choice of values of the parameters in one structure of $\mathcal C$ (§3.3, p. 29; stated without proof).
 
 ## Depends on
 
@@ -10,16 +14,9 @@ Let $\mathcal L$ be a many-sorted first-order language with a sort $R$ carrying 
 
 ## Proof depends on
 
-- [Computable relations are definable in the standard model of arithmetic](../../../proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/computable-relations-are-definable-in-the-standard-model.md)
-
-## Expansion
-
-A good expansion adds pages for:
-
-- the sentence Peano built from $\nu$, which holds in a structure whose scalars form the real field exactly when $\nu$ defines $\mathbb N$ there (§3.1, p. 23);
-- the injective coding of sets of natural numbers by real numbers through ternary expansions, with a formula that defines its digit relation from $\nu$ and a formula that picks one code for each set (§3.2, pp. 24–26);
-- the translation of sentences of second-order arithmetic into $\mathcal L$ and its correctness in every structure of $\mathcal C$ satisfying Peano (pp. 26–27).
+- [A sentence saying that a formula defines the natural numbers among the reals](sentence-saying-a-formula-defines-the-naturals-among-the-reals.md)
+- [Translating second-order arithmetic into a language for the real numbers](translating-second-order-arithmetic-into-a-language-of-the-reals.md)
 
 ## Sources
 
-- R. M. Solovay, R. D. Arthan and J. Harrison, *Some new results on decidability for elementary algebra and geometry*, Annals of Pure and Applied Logic 163(12) (2012) 1765–1802, doi:10.1016/j.apal.2012.04.003. Version read: arXiv:0904.3482v3, §3.1, p. 23 (the sentence Peano), §3.2, pp. 24–27 (the coding of sets of natural numbers, Theorem 2 and its proof). <https://arxiv.org/abs/0904.3482v3>
+- R. M. Solovay, R. D. Arthan and J. Harrison, *Some new results on decidability for elementary algebra and geometry*, Annals of Pure and Applied Logic 163(12) (2012) 1765–1802, doi:10.1016/j.apal.2012.04.003 (not read; unverified); read in arXiv:0904.3482v3: §3.2, Theorem 2 and its proof, p. 27. <https://arxiv.org/abs/0904.3482v3>
