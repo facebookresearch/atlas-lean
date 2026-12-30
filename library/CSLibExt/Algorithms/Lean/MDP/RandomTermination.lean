@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Distributions.NegativeBinomialTrials
 public import MathlibExt.Probability.FiniteProbability
+public import MathlibExt.Probability.Statistics.Sequential.LeadThatCannotBeLost
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Nat.Choose.Cast
 
@@ -53,14 +54,15 @@ The first identity comes from `∑_{n ≤ N} P(T = n) S_n = ∑_{t < N} γ^t x_t
 @[expose] public section
 
 open Finset Filter Topology ProbabilityTheory MathlibExt.Probability.FiniteProbability
+open MathlibExt.Probability.Statistics.LeadStop (walk)
 
 namespace Cslib.Algorithms.Lean.MarkovDecision.RandomTermination
 
 /-! ### The sums -/
 
--- The undiscounted sum `S_n = ∑_{t < n} x_t` of the first `n` rewards.
+-- The undiscounted sum `S_n = ∑_{t < n} x_t` of the first `n` rewards, another name for `walk`.
 @[nolint docBlame]
-def partialSum (x : ℕ → ℝ) (n : ℕ) : ℝ := ∑ t ∈ range n, x t
+abbrev partialSum (x : ℕ → ℝ) (n : ℕ) : ℝ := walk x n
 
 -- The discounted sum `D = ∑_t γ^t x_t`.
 @[nolint docBlame]
@@ -92,7 +94,7 @@ private theorem weight_nonneg {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (n : 
 -- One more reward.
 private theorem partialSum_succ (x : ℕ → ℝ) (n : ℕ) :
     partialSum x (n + 1) = partialSum x n + x n := by
-  simp [partialSum, sum_range_succ]
+  simp [walk, sum_range_succ]
 
 -- The sum of `n` rewards bounded by `B` is bounded by `n B`.
 private theorem abs_partialSum_le {x : ℕ → ℝ} {B : ℝ} (hx : ∀ t, |x t| ≤ B) (n : ℕ) :
@@ -139,7 +141,7 @@ private theorem sum_weight_partialSum (γ : ℝ) (x : ℕ → ℝ) (N : ℕ) :
     ∑ n ∈ range (N + 1), geometricTrialsPMF (1 - γ) n * partialSum x n =
       ∑ t ∈ range N, γ ^ t * x t - γ ^ N * partialSum x N := by
   induction N with
-  | zero => simp [weight_zero, partialSum]
+  | zero => simp [weight_zero, walk]
   | succ N ih =>
     rw [sum_range_succ, ih, weight_succ, partialSum_succ, sum_range_succ, pow_succ]
     ring
@@ -227,7 +229,7 @@ theorem hasSum_geometric_partialSum {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
       | zero => omega
       | succ n ih =>
         rcases Nat.eq_zero_or_pos n with h | h
-        · subst h; simp [partialSum]
+        · subst h; simp [walk]
         · rw [partialSum_succ, ih h, hzero n h, add_zero]
     have hD : D = x 0 := by
       simp only [D, discountedSum]
@@ -324,7 +326,7 @@ theorem constant_rewards {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
   have hD : discountedSum γ (fun _ ↦ 1) = 1 / (1 - γ) := by
     simp only [discountedSum, mul_one]
     rw [tsum_geometric_of_lt_one hγ0 hγ1, one_div]
-  have hS : ∀ n, partialSum (fun _ ↦ (1 : ℝ)) n = n := fun n ↦ by simp [partialSum]
+  have hS : ∀ n, partialSum (fun _ ↦ (1 : ℝ)) n = n := fun n ↦ by simp [walk]
   -- The second moment of the end: `∑_n P(T = n) n² = (1 + γ) / (1 - γ)²`.
   have hr : ‖γ‖ < 1 := by rw [Real.norm_eq_abs, abs_of_nonneg hγ0]; exact hγ1
   have h2 := hasSum_choose_mul_geometric_of_norm_lt_one 2 hr

@@ -11,8 +11,8 @@ module
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import MathlibExt.Analysis.SpecialFunctions.SigmoidLogOdds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import MathlibExt.Analysis.SpecialFunctions.SigmoidLogOdds
 import MathlibExt.Analysis.SpecialFunctions.SigmoidRatio
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -211,14 +211,14 @@ theorem average_sigmoid_shift (Δ b : ℝ) :
 
 /-- **Log-odds of a number.** For a real number $p$, the log-odds is $\log(p / (1 - p))$, with $\log
 0 = 0$, $\log x = \log |x|$ for $x < 0$, and $p / 0 = 0$; for $p \in (0, 1)$ it is the usual
-log-odds of a probability.
+log-odds of a probability. It is another name for `Real.logOdds`.
 
 Source: introduced here as notation. -/
-noncomputable def logOdds (p : ℝ) : ℝ := log (p / (1 - p))
+noncomputable abbrev logOdds (p : ℝ) : ℝ := Real.logOdds p
 
 -- The logistic function of the log-odds of a probability in `(0, 1)` is that probability.
 private theorem sigmoid_logOdds {p : ℝ} (h0 : 0 < p) (h1 : p < 1) : sigmoid (logOdds p) = p := by
-  rw [logOdds, log_div h0.ne' (by linarith), sigmoid_log_sub_log h0 (by linarith)]
+  rw [logOdds, Real.logOdds, log_div h0.ne' (by linarith), sigmoid_log_sub_log h0 (by linarith)]
   ring_nf
 
 /-- **The mean of the log-odds of $\sigma(\Delta + b)$ and $\sigma(\Delta - b)$ is $\Delta$, half
@@ -250,7 +250,7 @@ theorem logOdds_sigmoid_shift :
       ∃! z : ℝ × ℝ, sigmoid (z.1 + z.2) = p ∧ sigmoid (z.1 - z.2) = q := by
   have hlog : ∀ x, logOdds (sigmoid x) = x := by
     intro x
-    rw [logOdds, ← sigmoid_neg, sigmoid_div_sigmoid_neg, log_exp]
+    rw [logOdds, Real.logOdds, ← sigmoid_neg, sigmoid_div_sigmoid_neg, log_exp]
   refine ⟨hlog, fun Δ b => ⟨by rw [hlog, hlog]; ring, by rw [hlog, hlog]; ring⟩,
     fun p q hp0 hp1 hq0 hq1 => ?_⟩
   refine ⟨((logOdds p + logOdds q) / 2, (logOdds p - logOdds q) / 2), ⟨?_, ?_⟩, ?_⟩
@@ -324,9 +324,11 @@ theorem averagedLogOdds_shrinks (Δ b : ℝ) :
       rw [show -Δ + b = -(Δ - b) by ring, show -Δ - b = -(Δ + b) by ring, sigmoid_neg,
         sigmoid_neg]
       ring
-    rw [averagedLogOdds, averagedLogOdds, e, logOdds, logOdds, sub_sub_cancel, ← log_inv, inv_div]
+    rw [averagedLogOdds, averagedLogOdds, e, logOdds, logOdds, Real.logOdds, Real.logOdds,
+      sub_sub_cancel, ← log_inv, inv_div]
   · rw [averagedLogOdds, add_zero, sub_zero, add_self_div_two, logOdds_sigmoid_shift.1]
-  · rw [averagedLogOdds, zero_add, zero_sub, sigmoid_neg, add_sub_cancel, logOdds]
+  · rw [averagedLogOdds, zero_add, zero_sub, sigmoid_neg, add_sub_cancel, logOdds,
+      Real.logOdds]
     norm_num
 
 /-! ### Log-odds of averages are not differences of scores -/
@@ -343,10 +345,10 @@ private theorem averagedLogOdds_examples :
     norm_num
   constructor
   · rw [averagedLogOdds, e2, sigmoid_log_sub_log (by norm_num) (by norm_num),
-      sigmoid_log_sub_log (by norm_num) (by norm_num), logOdds]
+      sigmoid_log_sub_log (by norm_num) (by norm_num), logOdds, Real.logOdds]
     norm_num
   · rw [averagedLogOdds, e4, sigmoid_log_sub_log (by norm_num) (by norm_num),
-      sigmoid_log_sub_log (by norm_num) (by norm_num), logOdds]
+      sigmoid_log_sub_log (by norm_num) (by norm_num), logOdds, Real.logOdds]
     norm_num
 
 /-- **Log-odds of averages need not be differences of scores: with the scores $\log 4, \log 2, 0$

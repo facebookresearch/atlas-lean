@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
+public import MathlibExt.Analysis.SpecialFunctions.SigmoidLogOdds
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import MathlibExt.Analysis.SpecialFunctions.SoftmaxEntropy
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -143,10 +144,10 @@ theorem hasDerivAt_softmax_policyGradient_replicator (y : ℝ → A → ℝ) (y'
 
 /-- **Log-odds of a probability.** For a real number $p$, $\log (p / (1 - p))$. It is the usual
 log-odds for $0 < p < 1$; elsewhere it is given by the conventions $\log 0 = 0$, $\log (-x) = \log
-x$ and that a division by $0$ is $0$.
+x$ and that a division by $0$ is $0$. It is another name for `Real.logOdds`.
 
 Source: introduced here as notation. -/
-noncomputable def logOdds (p : ℝ) : ℝ := log (p / (1 - p))
+noncomputable abbrev logOdds (p : ℝ) : ℝ := Real.logOdds p
 
 /-- **Clock of the policy-gradient dynamics with two actions.** For a real number $p$, $$2 \log
 \frac{p}{1 - p} + \frac{p}{1 - p} - \frac{1 - p}{p},$$ with a division by $0$ read as $0$ and the
@@ -214,7 +215,7 @@ theorem softmax_two_actions_adaptation_time (y : ℝ → Fin 2 → ℝ) (q : Fin
   set z : ℝ → ℝ := fun t => y t 0 - y t 1 with hzdef
   have hz : ∀ t, softmax (y t) 0 = sigmoid (z t) := fun t => softmax_two (y t)
   have hlogit : ∀ w, logOdds (sigmoid w) = w := fun w => by
-    rw [logOdds, sigmoid_odds, log_exp]
+    rw [logOdds, Real.logOdds, sigmoid_odds, log_exp]
   refine ⟨fun ⟨c, hc⟩ => ?_, fun hpg => ?_⟩
   · have hzd : ∀ t, HasDerivAt z (q 0 - q 1) t := fun t =>
       ((hc t 0).fun_sub (hc t 1)).congr_deriv (by ring)

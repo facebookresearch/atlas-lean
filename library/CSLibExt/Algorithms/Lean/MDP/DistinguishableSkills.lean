@@ -97,7 +97,9 @@ skills needed in a given process.
 namespace Cslib.Algorithms.Lean.MarkovDecision.DistinguishableSkills
 
 open Finset MeasureTheory InformationTheory InformationTheory.BlahutArimoto
+open MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange (expectation)
 open MathlibExt.Probability.FiniteProbability (sum_toReal_eq_one)
+open MetaMathlibExt (pmfReal)
 open scoped ENNReal
 
 section Laws
@@ -113,7 +115,7 @@ private theorem mass_le_one {Z : Type*} (p : PMF Z) (z : Z) : mass p z ≤ 1 := 
 
 -- A mass is zero exactly when the law gives the point no weight.
 private theorem mass_eq_zero_iff {Z : Type*} (p : PMF Z) (z : Z) : mass p z = 0 ↔ p z = 0 := by
-  simp [mass, ENNReal.toReal_eq_zero_iff, p.apply_ne_top z]
+  simp [mass, pmfReal, ENNReal.toReal_eq_zero_iff, p.apply_ne_top z]
 
 -- Two laws with the same masses are equal.
 private theorem ext_mass {Z : Type*} {p q : PMF Z} (h : ∀ z, mass p z = mass q z) : p = q :=
@@ -128,7 +130,7 @@ private noncomputable def ofWeights {Z : Type*} [Fintype Z] (w : Z → ℝ) (h0 
 -- The masses of the law with given weights.
 private theorem mass_ofWeights {Z : Type*} [Fintype Z] (w : Z → ℝ) (h0 : ∀ z, 0 ≤ w z)
     (h1 : ∑ z, w z = 1) (z : Z) : mass (ofWeights w h0 h1) z = w z := by
-  simp [mass, ofWeights, ENNReal.toReal_ofReal (h0 z)]
+  simp [mass, pmfReal, ofWeights, ENNReal.toReal_ofReal (h0 z)]
 
 -- The entropy of a law, in nats.
 private noncomputable def ent {Z : Type*} [Fintype Z] (r : PMF Z) : ℝ :=
@@ -140,13 +142,13 @@ private theorem ent_nonneg {Z : Type*} [Fintype Z] (r : PMF Z) : 0 ≤ ent r :=
 
 -- The entropy is minus the cross term of a law with itself.
 private theorem ent_eq_neg_cross {Z : Type*} [Fintype Z] (r : PMF Z) : ent r = -cross r r := by
-  simp only [ent, cross, avg, Real.negMulLog, neg_mul, sum_neg_distrib]
+  simp only [ent, cross, avg, expectation, Real.negMulLog, neg_mul, sum_neg_distrib]
 
 -- The information as the entropy of the mixture minus the mean entropy of the laws, from
 -- `information_eq` in the notation of this module.
 private theorem information_eq_ent (W : X → PMF S) (p : PMF X) :
     information W p = ent (p.bind W) - ∑ x, mass p x * ent (W x) := by
-  simp only [information_eq, avg, ent_eq_neg_cross]
+  simp only [information_eq, avg, expectation, ent_eq_neg_cross]
   simp only [mul_neg, sum_neg_distrib]
   ring
 
@@ -563,10 +565,10 @@ theorem optimal_weights [MeasurableSpace S] [MeasurableSingletonClass S] (W : X 
     have hterm : ∀ x, mass p x * (klDiv (W x).toMeasure q.toMeasure).toReal =
         mass p x * (-ent (W x) - ∑ y, mass (W x) y * Real.log (mass q y)) := fun x => by
       by_cases hx : p x = 0
-      · simp [mass, hx]
+      · simp [mass, pmfReal, hx]
       · rw [toReal_klDiv_eq (W x) q (bind_ne_zero W p hx)]
     have hc := avg_bind p W fun y => Real.log (mass q y)
-    simp only [avg] at hc
+    simp only [avg, expectation] at hc
     rw [sum_congr rfl fun x _ => hterm x, information_eq_ent]
     simp only [mul_sub, sum_sub_distrib, mul_neg, sum_neg_distrib, hc]
     simp only [ent, Real.negMulLog, neg_mul, sum_neg_distrib]
@@ -601,7 +603,7 @@ theorem optimal_weights [MeasurableSpace S] [MeasurableSingletonClass S] (W : X 
           linarith [gibbs (u.bind W) q hacu]
       _ = ∑ x, mass u x * (-ent (W x) - ∑ y, mass (W x) y * Real.log (mass q y)) := by
           have hc := avg_bind u W fun y => Real.log (mass q y)
-          simp only [avg] at hc
+          simp only [avg, expectation] at hc
           simp only [mul_sub, sum_sub_distrib, mul_neg, sum_neg_distrib, hc]
           ring
       _ ≤ ∑ x, mass u x * information W p :=
@@ -668,7 +670,7 @@ private theorem mass_visitLaw (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ <
     (π : S → A → ℝ) (hπ : IsRowStochastic π) (t : S) :
     mass (visitLaw M γ hM hγ0 hγ1 μ π hπ) t = chainOccupancy (stateKernel M π)
       (isRowStochastic_stateKernel hM hπ) γ hγ0 hγ1 (fun s => (μ s).toReal) t := by
-  simp [mass, visitLaw, ENNReal.toReal_ofReal
+  simp [mass, pmfReal, visitLaw, ENNReal.toReal_ofReal
     (chainOccupancy_nonneg _ hγ0 hγ1 (fun s => ENNReal.toReal_nonneg) t)]
 
 omit [DecidableEq S] [DecidableEq A] in
@@ -975,7 +977,8 @@ theorem best_skills [MeasurableSpace S] [MeasurableSingletonClass S] (hM : M.Sto
       rfl
     have hinfo : information W' (p.map some) = information Wd p := by
       rw [information_eq_ent, information_eq_ent, hbind, Fintype.sum_option]
-      simp only [mass, map_some_none, map_some_apply, ENNReal.toReal_zero, zero_mul, zero_add]
+      simp only [mass, pmfReal, map_some_none, map_some_apply, ENNReal.toReal_zero, zero_mul,
+        zero_add]
       rfl
     -- every law of the larger family is a mixture of deterministic stationary occupancies
     obtain ⟨lam, hlam0, hlam1, hlamc⟩ := exists_weights_of_mem_hull (occupancy_mem_hull hM hγ0
@@ -1145,7 +1148,7 @@ theorem exists_needing_card_skills {n : ℕ} (hn : 2 ≤ n) {γ : ℝ} (hγ : 1 
           rw [hq]
           have hterm : ∀ σ, mass p σ * mass (Wd σ) z = mass p σ * (1 - γ) := fun σ => by
             by_cases hpσ : p σ = 0
-            · simp [mass, hpσ]
+            · simp [mass, pmfReal, hpσ]
             · have hσ : σ z ≠ z := ha ▸ hno σ hpσ
               rw [hmass σ z]
               simp [hσ]
@@ -1189,7 +1192,7 @@ theorem exists_needing_card_skills {n : ℕ} (hn : 2 ≤ n) {γ : ℝ} (hγ : 1 
           rw [hq]
           refine sum_eq_zero fun σ _ => ?_
           by_cases hpσ : p σ = 0
-          · simp [mass, hpσ]
+          · simp [mass, pmfReal, hpσ]
           · rw [hmass σ a]
             have h1 := hno σ hpσ
             simp [h1, Ne.symm ha]

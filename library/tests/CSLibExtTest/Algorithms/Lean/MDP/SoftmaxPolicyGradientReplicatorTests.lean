@@ -16,7 +16,7 @@ import CSLibExt.Algorithms.Lean.MDP.SoftmaxPolicyGradientReplicator
   action reaches `1/2` at time `log 9` under the replicator equation, checked on the explicit run
   with logits `(t - log 9, 0)`, whose log-odds are `t - log 9`, and at time `log 9 + 40/9` under
   the policy gradient, for every run of it.
-* With zero logits and equal payoffs, the policy-gradient run is constant.
+* The softmax of constant zero logits has derivative zero.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.MDP.SoftmaxPolicyGradientReplicator
@@ -47,7 +47,7 @@ example (t : ℝ) : logOdds (softmax (yRep t) 0) = t - log 9 := by
   have h := ((softmax_two_actions_adaptation_time yRep q2 (by norm_num [q2])).1
     ⟨fun _ => 0, hasDerivAt_yRep⟩).1 t
   rw [h, softmax_yRep_zero]
-  norm_num [logOdds, q2, log_one_div_nine]
+  norm_num [logOdds, Real.logOdds, q2, log_one_div_nine]
   ring
 
 example (t : ℝ) : 1 / 2 ≤ softmax (yRep t) 0 ↔ log 9 ≤ t := by
@@ -55,7 +55,7 @@ example (t : ℝ) : 1 / 2 ≤ softmax (yRep t) 0 ↔ log 9 ≤ t := by
     ⟨fun _ => 0, hasDerivAt_yRep⟩).2 (1 / 2) ⟨by norm_num, by norm_num⟩ t
   rw [softmax_yRep_zero] at h
   rw [h]
-  norm_num [logOdds, q2]
+  norm_num [logOdds, Real.logOdds, q2]
   rw [log_one_div_nine, neg_neg]
 
 example (y : ℝ → Fin 2 → ℝ)
@@ -67,7 +67,7 @@ example (y : ℝ → Fin 2 → ℝ)
     ⟨by norm_num, by norm_num⟩ t
   rw [h0] at h
   rw [h]
-  norm_num [pgClock, logOdds, q2]
+  norm_num [pgClock, logOdds, Real.logOdds, q2]
   constructor <;> intro h <;> linarith [log_one_div_nine]
 
 example (t : ℝ) (a : Fin 2) :
