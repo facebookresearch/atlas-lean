@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.Process.BSDEBsdeFeynmanKacOfClassical
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BSDE
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -49,36 +50,5 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability.BSDE
 open scoped NNReal ENNReal
 
 namespace MathlibExt.Probability.BSDEWanted
-
-/-- **Nonlinear Feynman–Kac formula, classical case** (Peng 1991; Pardoux–Peng 1992). Let
-`b, σ, φ : ℝ → ℝ` be Lipschitz, `f(x, y, z)` Lipschitz on `ℝ³`, and let `X` solve the SDE
-`X_t = x + ∫_0^t σ(X_s) dB_s + ∫_0^t b(X_s) ds` (in the solution class of
-`MathlibExt.Probability.LipschitzSDEWanted.sde_lipschitz_existsUnique`). Suppose that
-`u(t, x)` is `C²` with bounded `∂ₓu` and linear growth, and solves the quasilinear parabolic PDE
-`∂ₜu + b ∂ₓu + ½ σ² ∂ₓ²u + f(x, u, σ ∂ₓu) = 0` on `[0, T] × ℝ` with `u(T, ·) = φ`. Then every
-solution `(Y, Z)` of the Markovian BSDE with generator `f(X_t, y, z)` and terminal value
-`φ(X_T)` satisfies `Y_t = u(t, X_t)` almost surely for each `t ∈ [0, T]`; in particular
-`Y_0 = u(0, x)`. S. Peng, Proc. ICM 2010, Vol. I, Theorem 1.3 (stated there for the viscosity
-solution) and the paragraph after it, which records Peng's (1991) proof when the PDE (1.11) has a
-classical solution. -/
-theorem_wanted bsde_feynmanKac_of_classical {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsBrownianReal B P) (hBcont : ∀ ω, Continuous fun t ↦ B t ω)
-    (hF : IsAugmentedBrownianFiltration P F B) {b σ φ : ℝ → ℝ} {K : ℝ≥0}
-    (hb : LipschitzWith K b) (hσ : LipschitzWith K σ) (hφ : LipschitzWith K φ)
-    {f : ℝ → ℝ → ℝ → ℝ} {μ : ℝ}
-    (hf : ∀ x x' y y' z z', |f x y z - f x' y' z'| ≤ μ * (|x - x'| + |y - y'| + |z - z'|))
-    {T : ℝ≥0} {x : ℝ} {X : ℝ≥0 → Ω → ℝ} (hXF : Adapted F X)
-    (hXcont : ∀ ω, Continuous fun t ↦ X t ω)
-    (hX2 : ∀ t : ℝ≥0, ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t, ‖X u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞)
-    (hX : ∀ t : ℝ≥0, ∀ᵐ ω ∂P, X t ω = x + itoIntegral P F B (fun u ω ↦ σ (X u ω)) t ω +
-      ∫ u in (0 : ℝ)..t, b (X u.toNNReal ω))
-    {u : ℝ → ℝ → ℝ} (hu : ContDiff ℝ 2 fun p : ℝ × ℝ ↦ u p.1 p.2)
-    (hux : ∃ C : ℝ, ∀ t y, |deriv (u t) y| ≤ C) (hgrowth : ∃ C : ℝ, ∀ t y, |u t y| ≤ C * (1 + |y|))
-    (hpde : ∀ t ∈ Set.Icc (0 : ℝ) T, ∀ y, deriv (fun s ↦ u s y) t + b y * deriv (u t) y +
-      σ y ^ 2 / 2 * deriv (deriv (u t)) y + f y (u t y) (σ y * deriv (u t) y) = 0)
-    (hterm : ∀ y, u T y = φ y) {Y Z : ℝ≥0 → Ω → ℝ}
-    (hYZ : IsBSDESolution P F B T (fun t ω y z ↦ f (X t ω) y z) (fun ω ↦ φ (X T ω)) Y Z) :
-    ∀ t ≤ T, ∀ᵐ ω ∂P, Y t ω = u t (X t ω)
 
 end MathlibExt.Probability.BSDEWanted
