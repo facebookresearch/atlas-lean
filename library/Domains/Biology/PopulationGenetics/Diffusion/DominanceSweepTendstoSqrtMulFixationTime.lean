@@ -441,6 +441,11 @@ private theorem truncateTime_le (τ : Ω → WithTop ℝ≥0) (t : ℝ≥0) (ω 
     truncateTime τ t ω ≤ t := by
   exact WithTop.coe_le_coe.mp ((coe_truncateTime τ t ω).le.trans (min_le_right _ _))
 
+private theorem toNNReal_le_of_le_truncateTime {t : ℝ≥0} {ω : Ω} {s : ℝ}
+    (hs : s ≤ (truncateTime τ t ω : ℝ)) : (s.toNNReal : WithTop ℝ≥0) ≤ τ ω :=
+  (WithTop.coe_le_coe.2 (Real.toNNReal_le_iff_le_coe.2 hs)).trans
+    ((coe_truncateTime τ t ω).le.trans (min_le_left _ _))
+
 private theorem continuous_truncateTime (τ : Ω → WithTop ℝ≥0) (ω : Ω) :
     Continuous fun t : ℝ≥0 => truncateTime τ t ω := by
   rcases eq_or_ne (τ ω) ⊤ with h | h
@@ -472,6 +477,18 @@ private theorem integral_truncated_martingale_eq_zero {M : ℝ≥0 → Ω → �
     (integral_condExp (isStoppingTime_const ℱ (0 : ℝ≥0)).measurableSpace_le)
   exact ⟨hI, by simpa [stoppedValue, hM0, truncateTime, ρ, WithTop.untopA] using heq.symm⟩
 
+private theorem integral_increment_of_centered {U V A M : Ω → ℝ} {v : ℝ}
+    (hU : Integrable U P) (hV : V =ᵐ[P] fun _ => v)
+    (hM : Integrable M P ∧ (∫ ω, M ω ∂P) = 0)
+    (heq : ∀ ω, M ω = U ω - V ω - A ω) :
+    Integrable A P ∧ (∫ ω, U ω ∂P) - v = ∫ ω, A ω ∂P := by
+  have hV' := (integrable_const v).congr hV.symm
+  have hA : A = (U - V) - M := funext fun ω => by simp only [Pi.sub_apply, heq, sub_sub_cancel]
+  rw [hA]
+  refine ⟨(hU.sub hV').sub hM.1, ?_⟩
+  rw [integral_sub' (hU.sub hV') hM.1, integral_sub' hU hV', hM.2, sub_zero,
+    integral_congr_ae hV, integral_const, probReal_univ, one_smul]
+
 private theorem stopped_dynkin {V A : ℝ≥0 → Ω → ℝ}
     (hV : StronglyAdapted ℱ V) (hVc : ∀ ω, Continuous fun t => V t ω)
     (hAc : ∀ ω, Continuous fun t => A t ω) (hA0 : ∀ ω, A 0 ω = 0)
@@ -490,24 +507,9 @@ private theorem stopped_dynkin {V A : ℝ≥0 → Ω → ℝ}
       ((measurable_stoppedValue (hV.isStronglyProgressive_of_continuous hVc) (hτ.min_const t)).mono
         (hτ.min_const t).measurableSpace_le le_rfl).aestronglyMeasurable C
       (by simpa only [Real.norm_eq_abs] using hbound)
-  have h0 : Integrable (V 0) P :=
-    (integrable_const v).congr (show V 0 =ᵐ[P] (fun _ : Ω => v) from hV0).symm
-  have ha : Integrable (fun ω => A (truncateTime τ t ω) ω) P := by
-    convert (hv.sub h0).sub hm.1 using 1
-    funext ω
-    simp
-  refine ⟨hv, ha, ?_⟩
-  have hm' := hm.2
-  change (∫ ω, ((fun ω => V (truncateTime τ t ω) ω) - V 0) ω -
-    A (truncateTime τ t ω) ω ∂P) = 0 at hm'
-  rw [integral_sub (hv.sub h0) ha] at hm'
-  have hv0 : (∫ ω, ((fun ω => V (truncateTime τ t ω) ω) - V 0) ω ∂P) =
-      (∫ ω, V (truncateTime τ t ω) ω ∂P) - v := by
-    simp only [Pi.sub_apply]
-    simpa only [integral_congr_ae hV0, integral_const, probReal_univ, smul_eq_mul, one_mul]
-      using (integral_sub hv h0)
-  rw [hv0] at hm'
-  linarith
+  obtain ⟨ha, heq⟩ := integral_increment_of_centered (A := fun ω => A (truncateTime τ t ω) ω)
+    hv (V := V 0) (v := v) hV0 hm (fun _ => rfl)
+  exact ⟨hv, ha, sub_eq_iff_eq_add'.mp heq⟩
 
 private theorem tendsto_truncateTime (τ : Ω → WithTop ℝ≥0) (ω : Ω)
     (hω : τ ω ≠ ⊤) : ∀ᶠ n : ℕ in atTop, truncateTime τ (n : ℝ≥0) ω = (τ ω).untopA := by
@@ -810,6 +812,16 @@ private theorem discounted_dynkin_bound {V D : ℝ≥0 → Ω → ℝ}
     rw [hd_eq]
     dsimp only [M]
     linear_combination hp
+  have hVmeas (n : ℕ) : AEStronglyMeasurable
+      (fun ω => e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω) P := by
+    have hVjoint := measurable_uncurry_of_continuous_of_measurable hVc fun t =>
+      (hVa.stronglyMeasurable (i := t)).measurable
+    exact ((hEc.measurable.comp (measurable_truncateTime hτ n).coe_nnreal_real).mul
+      (hVjoint.comp ((measurable_truncateTime hτ n).prodMk measurable_id))).aestronglyMeasurable
+  have hVbound (n : ℕ) : ∀ᵐ ω ∂P, ‖e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω‖ ≤ B :=
+    ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hE _ (NNReal.coe_nonneg _)).1]
+      exact (mul_le_of_le_one_left (abs_nonneg _) (hE _ (NNReal.coe_nonneg _)).2).trans (hB _ _).1
   have hfin (n : ℕ) : |(∫ ω, e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω ∂P) - v| ≤
       ε / q := by
     let u := truncateTime τ (n : ℝ≥0)
@@ -817,37 +829,15 @@ private theorem discounted_dynkin_bound {V D : ℝ≥0 → Ω → ℝ}
       e s * (D (Real.toNNReal s) ω - q * V (Real.toNNReal s) ω)
     have h := integral_discounted_truncated_martingale_eq_zero (M := M) hM hMc hM0 hτ (n : ℝ≥0) hq
       (fun s hs ω => hMb n s hs ω)
-    have heq (ω : Ω) := hpoint ω (u ω)
-    have hVm : Measurable (fun ω => V (u ω) ω) := by
-      have hA' : Measurable (Function.uncurry V) :=
-        measurable_uncurry_of_continuous_of_measurable hVc fun t =>
-          (hVa.stronglyMeasurable (i := t)).measurable
-      exact hA'.comp ((measurable_truncateTime hτ n).prodMk measurable_id)
-    have hI : Integrable (fun ω => e (u ω : ℝ) * V (u ω) ω) P :=
-      Integrable.of_bound ((hEc.measurable.comp
-        (measurable_truncateTime hτ n).coe_nnreal_real).mul hVm).aestronglyMeasurable B
-        (ae_of_all _ fun ω => by
-          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hE _ (NNReal.coe_nonneg _)).1]
-          exact (mul_le_of_le_one_left (abs_nonneg _) (hE _ (NNReal.coe_nonneg _)).2).trans
-            (hB _ _).1)
-    have h0 : Integrable (V 0) P :=
-      (integrable_const v).congr (show V 0 =ᵐ[P] (fun _ : Ω => v) from hV0).symm
-    have hJ : Integrable J P := by
-      convert (hI.sub h0).sub h.1 using 1
-      funext ω
-      change J ω = e (u ω : ℝ) * V (u ω) ω - V 0 ω -
-        (e (u ω : ℝ) * M (u ω) ω + ∫ s in (0 : ℝ)..(u ω : ℝ),
-          q * e s * M (Real.toNNReal s) ω)
-      dsimp only [J]
-      linarith [heq ω]
+    have hI := Integrable.of_bound (hVmeas n) B (hVbound n)
+    obtain ⟨hJ, hEq⟩ := integral_increment_of_centered (A := J) (V := V 0) (v := v)
+      hI hV0 h (fun ω => hpoint ω (u ω))
     have hJb : ∀ᵐ ω ∂P, |J ω| ≤ ε / q := by
       filter_upwards [hres] with ω hω
       have hu : ∀ s ∈ Ioc 0 (u ω : ℝ),
           |e s * (D (Real.toNNReal s) ω - q * V (Real.toNNReal s) ω)| ≤ e s * ε := by
         intro s hs
-        have hs' := Real.toNNReal_le_iff_le_coe.2 hs.2
-        have hb := (WithTop.coe_le_coe.2 hs').trans
-          ((coe_truncateTime τ n ω).le.trans (min_le_left _ _))
+        have hb := toNNReal_le_of_le_truncateTime (τ := τ) (t := n) (ω := ω) hs.2
         rw [abs_mul, abs_of_nonneg (hE _ hs.1.le).1]
         exact mul_le_mul_of_nonneg_left (hω _ hb) (hE _ hs.1.le).1
       have hEb : ∫ s in (0 : ℝ)..(u ω : ℝ), e s * ε ≤ ε / q := by
@@ -869,31 +859,13 @@ private theorem discounted_dynkin_bound {V D : ℝ≥0 → Ω → ℝ}
           simpa only [Real.norm_eq_abs] using hu s hs) hi
       rw [Real.norm_eq_abs] at hmono
       exact hmono.trans hEb
-    have hEq : (∫ ω, e (u ω : ℝ) * V (u ω) ω ∂P) - v = ∫ ω, J ω ∂P := by
-      have h' := (integral_congr_ae (ae_of_all _ fun ω => heq ω)).symm.trans h.2
-      change (∫ ω, ((fun ω => e (u ω : ℝ) * V (u ω) ω) - V 0) ω - J ω ∂P) = 0 at h'
-      rw [integral_sub (hI.sub h0) hJ] at h'
-      simp only [Pi.sub_apply] at h'
-      rw [integral_sub hI h0, integral_congr_ae hV0, integral_const, probReal_univ,
-        smul_eq_mul, one_mul] at h'
-      linarith
     rw [hEq]
     exact abs_integral_le_integral_abs.trans (by
       simpa only [integral_const, probReal_univ, smul_eq_mul, one_mul] using
         integral_mono_ae hJ.abs (integrable_const _) hJb)
-  have hVmeas : ∀ n : ℕ, AEStronglyMeasurable
-      (fun ω => e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω) P := by
-    intro n
-    have hVjoint := measurable_uncurry_of_continuous_of_measurable hVc fun t =>
-      (hVa.stronglyMeasurable (i := t)).measurable
-    exact ((hEc.measurable.comp (measurable_truncateTime hτ n).coe_nnreal_real).mul
-      (hVjoint.comp ((measurable_truncateTime hτ n).prodMk measurable_id))).aestronglyMeasurable
   have hlim := tendsto_integral_of_dominated_convergence (fun _ => B)
     (F := fun (n : ℕ) ω => e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω)
-    (f := fun ω => e ((τ ω).untopA : ℝ) * w) hVmeas (integrable_const B)
-    (fun n => ae_of_all _ fun ω => by
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hE _ (NNReal.coe_nonneg _)).1]
-      exact (mul_le_of_le_one_left (abs_nonneg _) (hE _ (NNReal.coe_nonneg _)).2).trans (hB _ _).1)
+    (f := fun ω => e ((τ ω).untopA : ℝ) * w) hVmeas (integrable_const B) hVbound
     (hVτ.mono fun ω hω => tendsto_const_nhds.congr'
       ((tendsto_truncateTime τ ω hω.1).mono fun n hn => by
         change _ = e (truncateTime τ n ω : ℝ) * V (truncateTime τ n ω) ω
@@ -909,6 +881,15 @@ private theorem continuous_diffusionGenerator {b a f : ℝ → ℝ}
     Continuous (diffusionGenerator b a f) :=
   ((ha.div_const _).mul ((hf.deriv' (n := 1)).continuous_deriv_one)).add
     (hb.mul (hf.continuous_deriv (by norm_num)))
+
+private theorem continuous_recessive_generator {α : ℝ} (hα : 0 < α) {f : ℝ → ℝ}
+    (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
+    Continuous (diffusionGenerator (conditionedSweepDrift α 0) (fun x => x * (1 - x))
+      (fun x => f (√α * x))) := by
+  rw [funext (recessive_generator_rescale hα f)]
+  have h := continuous_diffusionGenerator contDiff_explosionDrift.continuous continuous_id
+    (hf.of_le (by simp))
+  fun_prop
 
 private theorem compactSupport_diffusionGenerator {b a f : ℝ → ℝ} (hf : HasCompactSupport f) :
     HasCompactSupport (diffusionGenerator b a f) :=
@@ -985,16 +966,10 @@ private theorem isStoppingTime_hittingENNReal {Y : ℝ≥0 → Ω → ℝ≥0∞
     funext ω
     have h (t : ℝ≥0) : Z t ω ∈ ({(e b : ℝ)} : Set ℝ) ↔ Y t ω ∈ ({b} : Set ℝ≥0∞) := by
       simpa only [mem_singleton_iff] using hinj.eq_iff (a := Y t ω) (b := b)
-    have hs : {t : ℝ≥0 | 0 ≤ t ∧ Z t ω ∈ ({(e b : ℝ)} : Set ℝ)} =
-        {t : ℝ≥0 | 0 ≤ t ∧ Y t ω ∈ ({b} : Set ℝ≥0∞)} := by
-      ext t
-      simp only [mem_ofPred_eq, h]
     have hExists : (∃ t : ℝ≥0, 0 ≤ t ∧ Z t ω ∈ ({(e b : ℝ)} : Set ℝ)) ↔
-        ∃ t : ℝ≥0, 0 ≤ t ∧ Y t ω ∈ ({b} : Set ℝ≥0∞) := by
-      constructor <;> rintro ⟨t, ht, hb⟩
-      · exact ⟨t, ht, (h t).1 hb⟩
-      · exact ⟨t, ht, (h t).2 hb⟩
-    rw [hittingAfter, hittingAfter, hExists, hs]
+        ∃ t : ℝ≥0, 0 ≤ t ∧ Y t ω ∈ ({b} : Set ℝ≥0∞) := by simp only [h]
+    rw [hittingAfter, hittingAfter, hExists]
+    simp only [h]
   rw [← heq]
   exact isStoppingTime_hittingAfter_of_isClosed
     (fun t => (hc.comp_stronglyMeasurable (hYa t)).measurable)
@@ -1023,6 +998,29 @@ private theorem integral_eq_mul_time {ω : Ω} {τ : Ω → WithTop ℝ≥0} {t 
       intervalIntegral.integral_congr (by rwa [uIcc_of_le (NNReal.coe_nonneg _)])
     _ = _ := by simp [mul_comm]
 
+omit [IsProbabilityMeasure P] in
+private theorem scaled_sweep_stopping {b : ℝ → ℝ} (hX : IsWrightFisherDriftSolution b ℱ P X)
+    (r : ℝ) :
+    let Z t ω := r * X t ω
+    (∀ ω, Continuous fun t => Z t ω) ∧ StronglyAdapted ℱ Z ∧
+      ∀ R, IsStoppingTime ℱ (hittingAfter Z {R} 0) := by
+  have hc ω : Continuous fun t => r * X t ω := continuous_const.mul (hX.2.1 ω)
+  have ha : StronglyAdapted ℱ (fun t ω => r * X t ω) := fun t =>
+    (continuous_const.mul continuous_id).comp_stronglyMeasurable (hX.2.2.1 t)
+  exact ⟨hc, ha, fun _ =>
+    isStoppingTime_hittingAfter_of_isClosed ha.adapted hc isClosed_singleton 0⟩
+
+omit [IsProbabilityMeasure P] in
+private theorem sweep_before_hitting {α R : ℝ} (hR : 0 ≤ R)
+    (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α 0) ℱ P X)
+    (hX0 : ∀ᵐ ω ∂P, X 0 ω = 0) :
+    let Z t ω := √α * X t ω
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ hittingAfter Z {R} 0 ω → Z t ω ∈ Icc 0 R := by
+  filter_upwards [hX0] with ω hω t ht
+  exact ⟨mul_nonneg (sqrt_nonneg α) (hX.1 t ω).1,
+    le_before_hitting (Z := fun t ω => √α * X t ω) (continuous_const.mul (hX.2.1 ω))
+      (by rw [hω, mul_zero]; exact hR) ht⟩
+
 private theorem mean_sweep_level {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
     (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α 0) ℱ P X)
     (hX0 : ∀ᵐ ω ∂P, X 0 ω = 0) {f : ℝ → ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f)
@@ -1033,25 +1031,13 @@ private theorem mean_sweep_level {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
   let Z (t : ℝ≥0) (ω : Ω) := √α * X t ω
   let τ := hittingAfter Z {R} 0
   change (∀ᵐ ω ∂P, τ ω ≠ ⊤) ∧ Integrable (fun ω => ((τ ω).untopA : ℝ)) P ∧ _
-  have hZc ω : Continuous fun t => Z t ω := continuous_const.mul (hX.2.1 ω)
-  have hZa : StronglyAdapted ℱ Z := fun t =>
-    (show Continuous fun x : ℝ => √α * x by fun_prop).comp_stronglyMeasurable (hX.2.2.1 t)
-  have hτ : IsStoppingTime ℱ τ :=
-    isStoppingTime_hittingAfter_of_isClosed hZa.adapted hZc isClosed_singleton 0
+  obtain ⟨hZc, hZa, hstop⟩ := scaled_sweep_stopping hX √α
+  have hτ : IsStoppingTime ℱ τ := hstop R
   let V (t : ℝ≥0) (ω : Ω) := f (Z t ω)
   let L : ℝ → ℝ := diffusionGenerator (conditionedSweepDrift α 0) (fun x => x * (1 - x))
     (fun x => f (√α * x))
   let A (t : ℝ≥0) (ω : Ω) := ∫ s in (0 : ℝ)..(t : ℝ), L (X (Real.toNNReal s) ω)
-  have hLc : Continuous L := by
-    unfold L
-    have h := continuous_diffusionGenerator contDiff_explosionDrift.continuous continuous_id
-      (hf.of_le (by simp))
-    have hEq : (diffusionGenerator (conditionedSweepDrift α 0) (fun x => x * (1 - x))
-        (fun x => f (√α * x))) =
-        fun x => √α * ((1 - x) * diffusionGenerator explosionDrift id f (√α * x)) :=
-      funext (recessive_generator_rescale hα f)
-    rw [hEq]
-    fun_prop
+  have hLc : Continuous L := continuous_recessive_generator hα hf
   have hA ω : Continuous fun t : ℝ≥0 => A t ω :=
     (intervalIntegral.continuous_primitive (fun a b =>
       (hLc.comp ((hX.2.1 ω).comp continuous_real_toNNReal)).intervalIntegrable a b) 0).comp
@@ -1059,11 +1045,7 @@ private theorem mean_sweep_level {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
   have hV : StronglyAdapted ℱ V := fun t => hf.continuous.comp_stronglyMeasurable (hZa t)
   have hM : Martingale (fun t ω => V t ω - V 0 ω - A t ω) ℱ P :=
     hX.2.2.2 (fun x => f (√α * x)) ((hf.of_le (by simp)).comp (by fun_prop))
-  have hpre : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ ω → Z t ω ∈ Icc 0 R := by
-    filter_upwards [hX0] with ω hω
-    intro t ht
-    exact ⟨mul_nonneg (sqrt_nonneg α) (hX.1 t ω).1,
-      le_before_hitting (hZc ω) (by simp [Z, hω, hR.le]) ht⟩
+  have hpre := sweep_before_hitting hR.le hX hX0
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hf.continuous.continuousOn
     (s := Icc (0 : ℝ) R))
   apply mean_hittingTime_of_dynkin hV (fun ω => hf.continuous.comp (hZc ω)) hA
@@ -1077,17 +1059,21 @@ private theorem mean_sweep_level {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
       exact hC _ (hω _ ((coe_truncateTime τ n ω).le.trans (min_le_left _ _)))
   · intro n
     refine hpre.mono fun ω hω => integral_eq_mul_time fun s hs => ?_
-    have hs' : Real.toNNReal s ≤ truncateTime τ n ω := Real.toNNReal_le_iff_le_coe.2 hs.2
-    have hm := hω (Real.toNNReal s) ((WithTop.coe_le_coe.2 hs').trans
-      ((coe_truncateTime τ n ω).le.trans (min_le_left _ _)))
+    have hm := hω _ (toNNReal_le_of_le_truncateTime hs.2)
     unfold L
     rw [recessive_generator_rescale hα]
-    change √α * ((1 - X (Real.toNNReal s) ω) *
-      diffusionGenerator explosionDrift id f (Z (Real.toNNReal s) ω)) = √α
-    have hscale : Z (Real.toNNReal s) ω / √α = X (Real.toNNReal s) ω := by
-      dsimp [Z]
-      rw [mul_comm, mul_div_cancel_right₀ _ (sqrt_pos.2 hα).ne']
-    simpa only [hscale, mul_one] using congrArg (√α * ·) (hL _ hm)
+    simpa only [mul_div_cancel_left₀ _ (sqrt_pos.2 hα).ne', mul_one] using
+      congrArg (√α * ·) (hL _ hm)
+
+omit [IsProbabilityMeasure P] in
+private theorem explosion_before_hitting {R : ℝ} (hR : 0 ≤ R)
+    (hc : ∀ ω, Continuous fun t => Y t ω) (hY0 : ∀ᵐ ω ∂P, Y 0 ω = 0) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ hittingAfter Y {ENNReal.ofReal R} 0 ω →
+      Y t ω ≠ ⊤ ∧ (Y t ω).toReal ∈ Icc 0 R := by
+  filter_upwards [hY0] with ω hω t ht
+  have hy := le_before_hitting (hc ω) (hω.symm ▸ zero_le) ht
+  refine ⟨(hy.trans_lt ENNReal.ofReal_lt_top).ne, ENNReal.toReal_nonneg, ?_⟩
+  simpa only [ENNReal.toReal_ofReal hR] using ENNReal.toReal_mono ENNReal.ofReal_ne_top hy
 
 private theorem mean_explosion_level {R : ℝ} (hR : 0 < R)
     (hY : IsExplodingSolution ℱ P Y) (hY0 : ∀ᵐ ω ∂P, Y 0 ω = 0) :
@@ -1118,15 +1104,7 @@ private theorem mean_explosion_level {R : ℝ} (hR : 0 < R)
     hY.2.2.2 u (hu.of_le (by simp)) huK
   have hτ : IsStoppingTime ℱ τ :=
     isStoppingTime_hittingENNReal hY.2.1 hY.1 b
-  have hb (y : ℝ≥0∞) (hy : y ≤ b) : y ≠ ⊤ ∧ y.toReal ∈ Icc 0 R := by
-    have hn : y ≠ ⊤ := (hy.trans_lt ENNReal.ofReal_lt_top).ne
-    exact ⟨hn, ENNReal.toReal_nonneg, by
-      simpa only [b, ENNReal.toReal_ofReal hR.le] using
-        ENNReal.toReal_mono ENNReal.ofReal_ne_top hy⟩
-  have hpre : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ ω →
-      Y t ω ≠ ⊤ ∧ (Y t ω).toReal ∈ Icc 0 R := by
-    filter_upwards [hY0] with ω hω
-    exact fun t ht => hb _ (le_before_hitting (hY.1 ω) (hω.symm ▸ zero_le) ht)
+  have hpre := explosion_before_hitting hR.le hY.1 hY0
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hf.continuous.continuousOn
     (s := Icc (0 : ℝ) R))
   have hu0 : u 0 = 0 := by
@@ -1146,9 +1124,7 @@ private theorem mean_explosion_level {R : ℝ} (hR : 0 < R)
       simp only [V, extendTest, hyt, ↓reduceIte, (hu_eq _ hmem).eq_of_nhds, ← Real.norm_eq_abs]
       exact hC _ hmem)
     (fun n => hpre.mono fun ω hω => integral_eq_mul_time fun s hs => by
-      have hs' : Real.toNNReal s ≤ truncateTime τ n ω := Real.toNNReal_le_iff_le_coe.2 hs.2
-      obtain ⟨hyt, hmem⟩ := hω (Real.toNNReal s) ((WithTop.coe_le_coe.2 hs').trans
-        ((coe_truncateTime τ n ω).le.trans (min_le_left _ _)))
+      obtain ⟨hyt, hmem⟩ := hω _ (toNNReal_le_of_le_truncateTime hs.2)
       simp only [extendTest, hyt, ↓reduceIte, L]
       rw [diffusionGenerator_congr (hu_eq _ hmem)]
       exact explosion_generator_poissonPrimitive contDiff_const _)
@@ -1183,6 +1159,14 @@ private theorem exists_reciprocalTest {r b : ℝ} (hb : 0 < b) (hr : b < r) :
     change 1 / (1 - y * χ y / r) = _
     rw [χ.one_of_mem_closedBall hmem, mul_one]
 
+private theorem reciprocal_generator_eq_one {r R : ℝ} (hR : R < r) {f : ℝ → ℝ}
+    (hf : ContDiff ℝ (⊤ : ℕ∞) f) (heq : ∀ y ∈ Icc 0 R, f y = 1 / (1 - y / r))
+    (y : ℝ) (hy : y ∈ Icc 0 R) :
+    (1 - y / r) * diffusionGenerator explosionDrift id (poissonPrimitive f) y = 1 := by
+  rw [explosion_generator_poissonPrimitive hf, heq y hy, mul_one_div_cancel]
+  have hyr := hy.2.trans_lt hR
+  exact (sub_pos.2 ((div_lt_one (hy.1.trans_lt hyr)).2 hyr)).ne'
+
 private theorem sweep_level_discount_bound {α R q ε : ℝ} (hα : 0 < α) (hR : 0 < R)
     (hRα : R < √α) (hq : 0 < q) (hε : 0 ≤ ε)
     (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α 0) ℱ P X)
@@ -1196,28 +1180,17 @@ private theorem sweep_level_discount_bound {α R q ε : ℝ} (hα : 0 < α) (hR 
   let Z (t : ℝ≥0) (ω : Ω) := r * X t ω
   let τ := hittingAfter Z {R} 0
   change |f R * (∫ ω, exp (-(q * (r * ((τ ω).untopA : ℝ)))) ∂P) - f 0| ≤ ε / q
-  have hZc ω : Continuous fun t => Z t ω := continuous_const.mul (hX.2.1 ω)
-  have hZa : StronglyAdapted ℱ Z := fun t =>
-    (show Continuous fun x : ℝ => r * x by fun_prop).comp_stronglyMeasurable (hX.2.2.1 t)
-  have hτ : IsStoppingTime ℱ τ :=
-    isStoppingTime_hittingAfter_of_isClosed hZa.adapted hZc isClosed_singleton 0
+  obtain ⟨hZc, -, hstop⟩ := scaled_sweep_stopping hX r
+  have hτ : IsStoppingTime ℱ τ := hstop R
   obtain ⟨p, hp, hp_eq⟩ := exists_reciprocalTest hR hRα
   have hfinite := (mean_sweep_level hα hR hX hX0 (contDiff_poissonPrimitive hp)
-    (fun y hy => by
-      rw [explosion_generator_poissonPrimitive hp, hp_eq y hy, mul_one_div_cancel]
-      exact (sub_pos.mpr ((div_lt_one hr).2 (hy.2.trans_lt hRα))).ne')).1
+    (reciprocal_generator_eq_one hRα hp hp_eq)).1
   let u : ℝ → ℝ := fun x => f (r * x)
   let L : ℝ → ℝ := diffusionGenerator (conditionedSweepDrift α 0) (fun x => x * (1 - x)) u
   let V (t : ℝ≥0) (ω : Ω) := u (X t ω)
   let D (t : ℝ≥0) (ω : Ω) := L (X t ω)
   have hu : ContDiff ℝ 2 u := (hf.of_le (by simp)).comp (by fun_prop)
-  have hLc : Continuous L := by
-    have h := continuous_diffusionGenerator contDiff_explosionDrift.continuous continuous_id
-      (hf.of_le (by simp))
-    have hEq : L = fun x => r * ((1 - x) * diffusionGenerator explosionDrift id f (r * x)) :=
-      funext (recessive_generator_rescale hα f)
-    rw [hEq]
-    fun_prop
+  have hLc : Continuous L := continuous_recessive_generator hα hf
   obtain ⟨B₁, hB₁⟩ := isCompact_Icc.exists_bound_of_continuousOn (hu.continuous.continuousOn
     (s := Icc (0 : ℝ) 1))
   obtain ⟨B₂, hB₂⟩ := isCompact_Icc.exists_bound_of_continuousOn (hLc.continuousOn
@@ -1233,14 +1206,9 @@ private theorem sweep_level_discount_bound {α R q ε : ℝ} (hα : 0 < α) (hR 
         (hB₁ _ (hX.1 t ω)).trans (le_max_left _ _),
       by simpa only [Real.norm_eq_abs] using (hB₂ _ (hX.1 t ω)).trans (le_max_right _ _)⟩)
     (by
-      filter_upwards [hX0] with ω hω t ht
-      have hx : Z t ω ∈ Icc 0 R := ⟨mul_nonneg hr.le (hX.1 t ω).1,
-        le_before_hitting (hZc ω) (by simp [Z, hω, hR.le]) ht⟩
-      have he : Z t ω / r = X t ω := by
-        dsimp [Z]
-        rw [mul_comm, mul_div_cancel_right₀ _ hr.ne']
-      have h := hres _ hx
-      rw [he] at h
+      filter_upwards [sweep_before_hitting hR.le hX hX0] with ω hω t ht
+      have h := hres _ (hω t ht)
+      rw [mul_div_cancel_left₀ _ hr.ne'] at h
       change |L (X t ω) - r * q * f (Z t ω)| ≤ r * ε
       rw [show L (X t ω) = r * ((1 - X t ω) *
         diffusionGenerator explosionDrift id f (Z t ω)) from recessive_generator_rescale hα f _]
@@ -1283,12 +1251,8 @@ private theorem explosion_level_discount_bound {R q ε : ℝ} (hR : 0 < R) (hq :
     refine ⟨?_, ?_⟩
     · simpa only [Real.norm_eq_abs] using (hB₁ (Y t ω) (mem_univ _)).trans (le_max_left _ _)
     · simpa only [Real.norm_eq_abs] using (hB₂ (Y t ω) (mem_univ _)).trans (le_max_right _ _)
-  · filter_upwards [hY0] with ω hω t ht
-    have hyt : Y t ω ≤ b := le_before_hitting (hY.1 ω) (hω.symm ▸ zero_le) ht
-    have hn : Y t ω ≠ ⊤ := (hyt.trans_lt ENNReal.ofReal_lt_top).ne
-    have hm : (Y t ω).toReal ∈ Icc 0 R := ⟨ENNReal.toReal_nonneg, by
-      simpa only [b, ENNReal.toReal_ofReal hR.le] using
-        ENNReal.toReal_mono ENNReal.ofReal_ne_top hyt⟩
+  · filter_upwards [explosion_before_hitting hR.le hY.1 hY0] with ω hω t ht
+    obtain ⟨hn, hm⟩ := hω t ht
     simp only [D, V, extendTest, hn, ↓reduceIte, L, (hu_eq _ hm).eq_of_nhds,
       diffusionGenerator_congr (hu_eq _ hm)]
     exact hres _ hm
@@ -1865,6 +1829,12 @@ private theorem sInf_hit_eq_untopA {E : Type*} [TopologicalSpace E] [T1Space E]
   rw [hittingAfter, ite_eq_left he]
   simp only [zero_le, true_and, mem_singleton_iff, WithTop.untopA, WithTop.untopD_coe]
 
+private theorem fixationTime_eq_scaled_hit {r : ℝ} (hr : r ≠ 0) {ω : Ω}
+    (h : hittingAfter (fun t ω => r * X t ω) {r} 0 ω ≠ ⊤) :
+    fixationTime X ω = (hittingAfter (fun t ω => r * X t ω) {r} 0 ω).untopA := by
+  rw [← sInf_hit_eq_untopA h, fixationTime]
+  simp only [mul_eq_left₀ hr]
+
 private theorem baseMean_nonneg : 0 ≤ baseMean := by
   have h : 0 ≤ poissonPrimitive (fun _ => 1) 1 :=
     (poissonPrimitive_bounds (f := fun _ => 1) contDiff_const (n := 0)
@@ -1883,12 +1853,8 @@ private theorem sweep_level_integral_bounds {α R : ℝ} (hα : 0 < α) (hR : 0 
       √α * (∫ ω, ((τ ω).untopA : ℝ) ∂P) ≤ baseMean + edgeError √α := by
   obtain ⟨f, hf, hfe⟩ := exists_reciprocalTest hR hRr
   have hr := sqrt_pos.2 hα
-  have hL (y : ℝ) (hy : y ∈ Icc 0 R) :
-      (1 - y / √α) * diffusionGenerator explosionDrift id (poissonPrimitive f) y = 1 := by
-    rw [explosion_generator_poissonPrimitive hf, hfe y hy, mul_one_div_cancel]
-    exact (sub_pos.2 ((div_lt_one hr).2 (hy.2.trans_lt hRr))).ne'
-  obtain ⟨hfin, hint, hI⟩ :=
-    mean_sweep_level hα hR hX hX0 (contDiff_poissonPrimitive hf) hL
+  obtain ⟨hfin, hint, hI⟩ := mean_sweep_level hα hR hX hX0 (contDiff_poissonPrimitive hf)
+    (reciprocal_generator_eq_one hRr hf hfe)
   refine ⟨hfin, hint, ?_⟩
   rw [hI, show poissonPrimitive f 0 = 0 by simp [poissonPrimitive], sub_zero,
     mul_div_cancel₀ _ hr.ne']
@@ -1904,47 +1870,18 @@ private theorem sweep_terminal_bound {α : ℝ} (hα : 0 < α)
   let r := √α
   have hr : 0 < r := sqrt_pos.2 hα
   let Z (t : ℝ≥0) (ω : Ω) := r * X t ω
-  let a (n : ℕ) := r * (1 - 1 / ((n : ℝ) + 2))
-  have hap (n : ℕ) : 0 < a n := by
-    have hd : 0 < (n : ℝ) + 2 := by positivity
-    have hlt : (1 : ℝ) < (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
-    exact mul_pos hr (sub_pos.2 ((div_lt_one hd).2 hlt))
-  have har (n : ℕ) : a n < r :=
-    mul_lt_of_lt_one_right hr (sub_lt_self _ (by positivity))
-  have hamo : Monotone a := by
-    intro i j hij
-    apply mul_le_mul_of_nonneg_left _ hr.le
-    exact sub_le_sub_left (one_div_le_one_div_of_le (by positivity)
-      (add_le_add_left (Nat.cast_le.2 hij : (i : ℝ) ≤ (j : ℝ)) 2)) _
-  have ht : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-    simpa [Function.comp_def, Nat.cast_add, add_assoc, ← one_add_one_eq_two] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
-        ((tendsto_add_atTop_iff_nat 1).2 tendsto_id)
-  have hat : Tendsto a atTop (𝓝 r) := by
-    have h := (tendsto_const_nhds (x := (1 : ℝ))).sub ht
-    simpa [a] using h.const_mul r
-  have hpath (ω : Ω) : Continuous fun t => Z t ω := continuous_const.mul (hX.2.1 ω)
-  have hτ (b : ℝ) : IsStoppingTime ℱ (hittingAfter Z {b} 0) :=
-    isStoppingTime_hittingAfter_of_isClosed
-      (fun t => (continuous_const.mul continuous_id).comp_stronglyMeasurable (hX.2.2.1 t)
-        |>.measurable) hpath isClosed_singleton 0
-  have hlev (n : ℕ) := sweep_level_integral_bounds hα (hap n) (har n) hX hX0
+  obtain ⟨a, ha, hmem, hat⟩ := exists_seq_strictMono_tendsto' hr
+  obtain ⟨hpath, -, hτ⟩ := scaled_sweep_stopping hX r
+  have hlev (n : ℕ) := sweep_level_integral_bounds hα (hmem n).1 (hmem n).2 hX hX0
   obtain ⟨hf, hi, hI⟩ := terminal_hitting_bound hpath
-    (hX0.mono fun ω hω => by change r * X 0 ω ≤ a 0; rw [hω, mul_zero]; exact (hap 0).le)
-    hamo (fun n => (har n).le) hat (fun n => hτ (a n)) (hτ r)
+    (hX0.mono fun ω hω => by rw [hω, mul_zero]; exact (hmem 0).1.le)
+    ha.monotone (fun n => (hmem n).2.le) hat (fun n => hτ (a n)) (hτ r)
     (div_nonneg (add_nonneg baseMean_nonneg (edgeError_nonneg _ hr.le)) hr.le)
     (fun n => (hlev n).1) (fun n => (hlev n).2.1)
     (fun n => (le_div_iff₀ hr).2 (mul_comm _ r ▸ (hlev n).2.2.2))
   have hEq : (fun ω => ((hittingAfter Z {r} 0 ω).untopA : ℝ)) =ᵐ[P]
-      fun ω => (fixationTime X ω : ℝ) := by
-    filter_upwards [hf] with ω hw
-    rw [← sInf_hit_eq_untopA hw, fixationTime]
-    congr 2
-    ext t
-    change r * X t ω = r ↔ X t ω = 1
-    calc
-      r * X t ω = r ↔ r * X t ω = r * 1 := by rw [mul_one]
-      _ ↔ _ := mul_right_inj' hr.ne'
+      fun ω => (fixationTime X ω : ℝ) :=
+    hf.mono fun ω hw => congrArg ((↑) : ℝ≥0 → ℝ) (fixationTime_eq_scaled_hit hr.ne' hw).symm
   exact ⟨hf, hi.congr hEq, by
     rw [← integral_congr_ae hEq, mul_comm]
     exact (le_div_iff₀ hr).1 hI⟩
@@ -1985,15 +1922,7 @@ private theorem sweep_level_le_fixation {α R : ℝ} (hα : 0 < α) (hR : 0 < R)
   let Z (t : ℝ≥0) (ω : Ω) := r * X t ω
   filter_upwards [hX0, (sweep_level_integral_bounds hα hR hRr hX hX0).1,
     (sweep_terminal_bound hα hX hX0).1] with ω hw hfin hterm
-  have hEq : fixationTime X ω = (hittingAfter Z {r} 0 ω).untopA := by
-    rw [← sInf_hit_eq_untopA hterm, fixationTime]
-    congr 1
-    ext t
-    change X t ω = 1 ↔ r * X t ω = r
-    calc
-      X t ω = 1 ↔ r * X t ω = r * 1 := (mul_right_inj' (sqrt_pos.2 hα).ne').symm
-      _ ↔ _ := by rw [mul_one]
-  rw [hEq]
+  rw [fixationTime_eq_scaled_hit (sqrt_pos.2 hα).ne' hterm]
   exact untopA_mono_of_finite hfin hterm
     (hitting_mono_level (Z := Z) (continuous_const.mul (hX.2.1 ω))
       (by change r * X 0 ω ≤ R; rw [hw, mul_zero]; exact hR.le) hRr.le)
