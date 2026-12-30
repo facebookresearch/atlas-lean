@@ -12,18 +12,18 @@ Here $0\in\mathbb N$, and $\infty$ is greater than every integer and absorbs add
 
 ## Depends on
 
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Primeness of the generic determinantal ideal](determinantal-ideal-prime.md)
 - [Localization at a prime ideal](../../localization-of-rings-and-modules/localization-at-a-prime-ideal/localization-at-a-prime-ideal.md)
 - [Multiplicative valuations on a ring](../../../valuation-rings/valuations-and-value-groups/valuations-on-rings-and-their-support/multiplicative-valuation.md), in additive notation with the order reversed.
 - [The support ideal of a multiplicative valuation](../../../valuation-rings/valuations-and-value-groups/valuations-on-rings-and-their-support/support-ideal.md), here required to be zero.
+- [Natural numbers with a greatest element adjoined](../../../../SetTheory/number-systems/extended-natural-numbers/natural-numbers-with-a-greatest-element-adjoined.md): the values.
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-The specific conditions on the additive valuation are the value monoid $\mathbb N\cup\{\infty\}$ and the support $\{0\}$.
 
 ## Related results
 
