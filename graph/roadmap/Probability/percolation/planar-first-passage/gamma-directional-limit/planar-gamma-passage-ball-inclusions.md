@@ -26,4 +26,4 @@ A scalar multiple of a set here consists of the multiples of all its points by t
 
 ## Sources
 
-- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017); [authors’ copy dated 8 November 2015](https://sites.math.northwestern.edu/~auffing/FPPSurvey.pdf), §1.1, (1.1) and the definition of $B(s)$ (p. 4); §2.3, Theorem 2.16 and (2.6)–(2.8) (p. 15), with the proof on pp. 17–19 identifying the shape by the time-constant norm.
+- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017), authors’ copy dated 8 November 2015, §1.1, (1.1) and the definition of $B(s)$ (p. 4); §2.3, Theorem 2.16 and (2.6)–(2.8) (p. 15), with the proof on pp. 17–19 identifying the shape by the time-constant norm.

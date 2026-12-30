@@ -31,4 +31,4 @@ almost surely and in $L^1$ as $n$ tends to infinity through the positive integer
 
 ## Sources
 
-- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017); [authors’ copy dated 8 November 2015](https://sites.math.northwestern.edu/~auffing/FPPSurvey.pdf), §2.1, Theorems 2.1–2.2 (pp. 8–9), the extension in (2.4) and Theorems 2.5–2.6 (p. 11). The independent Gamma law has finite mean and no atom at zero, so the moment and positivity hypotheses apply.
+- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017), authors’ copy dated 8 November 2015, §2.1, Theorems 2.1–2.2 (pp. 8–9), the extension in (2.4) and Theorems 2.5–2.6 (p. 11). The independent Gamma law has finite mean and no atom at zero, so the moment and positivity hypotheses apply.
