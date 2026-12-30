@@ -361,6 +361,12 @@ theorem one_lt_amorosoShape {μ σ δ : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (h�
   rw [amorosoShape]
   linarith
 
+/-- For positive `μ` and nonzero `σ` and `δ`, the Gamma factor in the Amoroso denominator
+is positive. -/
+private lemma amoroso_gamma_pos {μ σ δ : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hδ : δ ≠ 0) :
+    0 < Gamma (amorosoShape μ σ δ / |δ|) :=
+  Gamma_pos_of_pos (div_pos (one_pos.trans (one_lt_amorosoShape hμ hσ hδ)) (abs_pos.mpr hδ))
+
 /-- **Power moments of the Amoroso equilibrium.** For `μ > 0`, `σ ≠ 0`, `x_L > 0`, `δ < 0` and a
 real `n < k`, the Amoroso equilibrium `f^∞` with shape `k` and scale `θ` has
 `∫_{(0, ∞)} x ^ n f^∞(x) dx = θ ^ n Γ((k - n) / |δ|) / Γ(k / |δ|)`.
@@ -376,8 +382,7 @@ theorem integral_rpow_mul_amorosoEquilibrium {μ σ xL δ n : ℝ} (hμ : 0 < μ
   set θ := amorosoScale μ σ xL δ with hθdef
   have hθ : 0 < θ := amorosoScale_pos hμ hσ hxL hδ.ne
   have ha : 0 < |δ| := abs_pos.mpr hδ.ne
-  have hk0 : 0 < k := lt_trans one_pos (one_lt_amorosoShape hμ hσ hδ.ne)
-  have hG : 0 < Gamma (k / |δ|) := Gamma_pos_of_pos (div_pos hk0 ha)
+  have hG : 0 < Gamma (k / |δ|) := amoroso_gamma_pos hμ hσ hδ.ne
   have hcongr : ∀ x ∈ Ioi (0 : ℝ), x ^ n * amorosoEquilibrium μ σ xL δ x =
       |δ| / Gamma (k / |δ|) * θ ^ k * (x ^ (-((k - n) + 1)) * exp (-(θ / x) ^ |δ|)) := by
     intro x hx
@@ -403,10 +408,8 @@ theorem integral_amorosoEquilibrium {μ σ xL δ : ℝ} (hμ : 0 < μ) (hσ : σ
     (hδ : δ < 0) : ∫ x in Ioi 0, amorosoEquilibrium μ σ xL δ x = 1 := by
   have hk0 : 0 < amorosoShape μ σ δ := lt_trans one_pos (one_lt_amorosoShape hμ hσ hδ.ne)
   have h := integral_rpow_mul_amorosoEquilibrium (n := 0) hμ hσ hxL hδ hk0
-  have hG : 0 < Gamma (amorosoShape μ σ δ / |δ|) :=
-    Gamma_pos_of_pos (div_pos hk0 (abs_pos.mpr hδ.ne))
   simp only [rpow_zero, one_mul, sub_zero] at h
-  rw [h, div_self hG.ne']
+  rw [h, div_self (amoroso_gamma_pos hμ hσ hδ.ne).ne']
 
 /-- **The Amoroso equilibrium is nonnegative.** For `μ > 0`, `σ ≠ 0`, `x_L > 0` and `δ < 0`,
 `f^∞(x) ≥ 0` for every real `x`.
@@ -415,9 +418,7 @@ Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the Amoroso density a
 -/
 theorem amorosoEquilibrium_nonneg {μ σ xL δ : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL)
     (hδ : δ < 0) (x : ℝ) : 0 ≤ amorosoEquilibrium μ σ xL δ x := by
-  have hk0 : 0 < amorosoShape μ σ δ := lt_trans one_pos (one_lt_amorosoShape hμ hσ hδ.ne)
-  have hG : 0 < Gamma (amorosoShape μ σ δ / |δ|) :=
-    Gamma_pos_of_pos (div_pos hk0 (abs_pos.mpr hδ.ne))
+  have hG := amoroso_gamma_pos hμ hσ hδ.ne
   have hθ := amorosoScale_pos hμ hσ hxL hδ.ne
   unfold amorosoEquilibrium
   split_ifs with hx
@@ -454,10 +455,9 @@ private lemma integrableOn_rpow_mul_amoroso_of_lt {μ σ xL δ n : ℝ} (hμ : 0
   refine Integrable.of_integral_ne_zero ?_
   rw [integral_rpow_mul_amorosoEquilibrium hμ hσ hxL hδ hn]
   have ha : 0 < |δ| := abs_pos.mpr hδ.ne
-  have hk0 : 0 < amorosoShape μ σ δ := lt_trans one_pos (one_lt_amorosoShape hμ hσ hδ.ne)
   have := amorosoScale_pos hμ hσ hxL hδ.ne
   have := Gamma_pos_of_pos (div_pos (sub_pos.mpr hn) ha)
-  have := Gamma_pos_of_pos (div_pos hk0 ha)
+  have := amoroso_gamma_pos hμ hσ hδ.ne
   positivity
 
 /-- **Fat tails of the Amoroso equilibrium.** For `μ > 0`, `σ ≠ 0`, `x_L > 0` and `δ < 0`, and a
@@ -477,8 +477,7 @@ theorem integrableOn_rpow_mul_amorosoEquilibrium_iff {μ σ xL δ : ℝ} (n : �
   set θ := amorosoScale μ σ xL δ with hθdef
   have hθ : 0 < θ := amorosoScale_pos hμ hσ hxL hδ.ne
   have ha : 0 < |δ| := abs_pos.mpr hδ.ne
-  have hk0 : 0 < k := lt_trans one_pos (one_lt_amorosoShape hμ hσ hδ.ne)
-  have hG : 0 < Gamma (k / |δ|) := Gamma_pos_of_pos (div_pos hk0 ha)
+  have hG : 0 < Gamma (k / |δ|) := amoroso_gamma_pos hμ hσ hδ.ne
   set C := |δ| / Gamma (k / |δ|) * θ ^ k * exp (-1) with hC
   have hCpos : 0 < C := by have := rpow_pos_of_pos hθ k; positivity
   have hint : IntegrableOn (fun x : ℝ => x ^ (n - k - 1)) (Ioi θ) := by
@@ -537,6 +536,20 @@ theorem tendsto_rpow_mul_amorosoEquilibrium_atTop {μ σ xL δ : ℝ} (hδ : δ 
   have : x ^ (k + 1) ≠ 0 := (rpow_pos_of_pos hx _).ne'
   field_simp
 
+/-- On `(0, ∞)`, if `f` has integral one, first moment `m` and integrable first and second
+moment integrands, its centered second moment is the second moment minus `m²`. -/
+private lemma integral_centered_sq_mul {f : ℝ → ℝ} {m : ℝ} (h0 : ∫ x in Ioi 0, f x = 1)
+    (h1 : ∫ x in Ioi 0, x * f x = m) (i1 : IntegrableOn (fun x => x ^ (1 : ℝ) * f x) (Ioi 0))
+    (i2 : IntegrableOn (fun x => x ^ (2 : ℝ) * f x) (Ioi 0)) :
+    ∫ x in Ioi 0, (x - m) ^ 2 * f x = (∫ x in Ioi 0, x ^ (2 : ℝ) * f x) - m ^ 2 := by
+  have i0 : IntegrableOn f (Ioi 0) := Integrable.of_integral_ne_zero (h0.trans_ne one_ne_zero)
+  simp only [rpow_one, rpow_two] at i1 i2 ⊢
+  have e : (fun x => (x - m) ^ 2 * f x) = fun x =>
+      x ^ 2 * f x - 2 * m * (x * f x) + m ^ 2 * f x := by funext x; ring
+  rw [e, integral_add (i2.fun_sub (i1.const_mul (2 * m))) (i0.const_mul (m ^ 2)),
+    integral_sub i2 (i1.const_mul (2 * m)), integral_const_mul, integral_const_mul, h1, h0]
+  ring
+
 /-- **Variance of the Amoroso equilibrium.** For `μ > 0`, `σ ≠ 0`, `x_L > 0`, `δ < 0` and
 `σ² |δ| < μ` (that is, `k > 2`), with mean `m = θ Γ(μ / (σ² δ²)) / Γ(k / |δ|)`,
 `∫_{(0, ∞)} (x - m)² f^∞(x) dx = θ² (a - b²)`, where `a = Γ((k - 2) / |δ|) / Γ(k / |δ|)` and
@@ -552,8 +565,6 @@ theorem variance_amorosoEquilibrium {μ σ xL δ : ℝ} (hμ : 0 < μ) (hσ : σ
         (Gamma ((amorosoShape μ σ δ - 2) / |δ|) / Gamma (amorosoShape μ σ δ / |δ|) -
           (Gamma (μ / (σ ^ 2 * δ ^ 2)) / Gamma (amorosoShape μ σ δ / |δ|)) ^ 2) := by
   set k := amorosoShape μ σ δ with hk
-  set θ := amorosoScale μ σ xL δ with hθdef
-  set m := θ * Gamma (μ / (σ ^ 2 * δ ^ 2)) / Gamma (k / |δ|) with hm
   have ha : 0 < |δ| := abs_pos.mpr hδ.ne
   have hk2 : 2 < k := by
     have hγa : σ ^ 2 / μ * |δ| < 1 := by
@@ -562,32 +573,11 @@ theorem variance_amorosoEquilibrium {μ σ xL δ : ℝ} (hμ : 0 < μ) (hσ : σ
                                           positivity
     have : 1 < 1 / (σ ^ 2 / μ * |δ|) := by rw [lt_div_iff₀ hγa0]; linarith
     rw [hk, amorosoShape]; linarith
-  have hk1 : (1 : ℝ) < k := by linarith
-  have hk0 : (0 : ℝ) < k := by linarith
-  have i0 := integrableOn_rpow_mul_amoroso_of_lt (n := 0) hμ hσ hxL hδ hk0
-  have i1 := integrableOn_rpow_mul_amoroso_of_lt (n := 1) hμ hσ hxL hδ hk1
-  have i2 := integrableOn_rpow_mul_amoroso_of_lt (n := 2) hμ hσ hxL hδ hk2
-  simp only [rpow_zero, one_mul, rpow_one] at i0 i1
-  have i2' : IntegrableOn (fun x => x ^ 2 * amorosoEquilibrium μ σ xL δ x) (Ioi 0) := by
-    refine i2.congr_fun (fun x _ => ?_) measurableSet_Ioi
-    simp only
-    norm_cast
-  have h2 := integral_rpow_mul_amorosoEquilibrium (n := 2) hμ hσ hxL hδ hk2
-  rw [show (fun x : ℝ => x ^ (2 : ℝ) * amorosoEquilibrium μ σ xL δ x) =
-    fun x => x ^ 2 * amorosoEquilibrium μ σ xL δ x by funext x; norm_cast] at h2
-  have e : (fun x => (x - m) ^ 2 * amorosoEquilibrium μ σ xL δ x) = fun x =>
-      (x ^ 2 * amorosoEquilibrium μ σ xL δ x - 2 * m * (x * amorosoEquilibrium μ σ xL δ x)) +
-        m ^ 2 * amorosoEquilibrium μ σ xL δ x := by
-    funext x; ring
-  rw [e, integral_add (f := fun x => x ^ 2 * amorosoEquilibrium μ σ xL δ x -
-      2 * m * (x * amorosoEquilibrium μ σ xL δ x)) (g := fun x => m ^ 2 *
-      amorosoEquilibrium μ σ xL δ x) (i2'.fun_sub (i1.const_mul _)) (i0.const_mul _),
-    integral_sub (f := fun x => x ^ 2 * amorosoEquilibrium μ σ xL δ x)
-      (g := fun x => 2 * m * (x * amorosoEquilibrium μ σ xL δ x)) i2' (i1.const_mul _),
-    integral_const_mul, integral_const_mul, h2,
-    integral_mul_amorosoEquilibrium_eq_mean hμ hσ hxL hδ,
-    integral_amorosoEquilibrium hμ hσ hxL hδ]
-  rw [show θ ^ (2 : ℝ) = θ ^ 2 by norm_cast, hm]
+  rw [integral_centered_sq_mul (integral_amorosoEquilibrium hμ hσ hxL hδ)
+    (integral_mul_amorosoEquilibrium_eq_mean hμ hσ hxL hδ)
+    (integrableOn_rpow_mul_amoroso_of_lt hμ hσ hxL hδ (one_lt_amorosoShape hμ hσ hδ.ne))
+    (integrableOn_rpow_mul_amoroso_of_lt hμ hσ hxL hδ hk2),
+    integral_rpow_mul_amorosoEquilibrium hμ hσ hxL hδ hk2, rpow_two]
   ring
 
 private lemma measurableEmbedding_exp' : MeasurableEmbedding Real.exp :=
@@ -700,35 +690,11 @@ Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the lognormal density
 theorem variance_lognormalEquilibrium {μ σ xL : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL) :
     ∫ x in Ioi 0, (x - xL * exp (-(σ ^ 2 / μ) / 2)) ^ 2 * lognormalEquilibrium μ σ xL x =
       xL ^ 2 * exp (-(σ ^ 2 / μ)) * (exp (σ ^ 2 / μ) - 1) := by
-  set m := xL * exp (-(σ ^ 2 / μ) / 2) with hm
-  have i0 := integrableOn_rpow_mul_lognormalEquilibrium xL 0 hμ hσ
-  have i1 := integrableOn_rpow_mul_lognormalEquilibrium xL 1 hμ hσ
-  have i2 := integrableOn_rpow_mul_lognormalEquilibrium xL 2 hμ hσ
-  simp only [rpow_zero, one_mul, rpow_one] at i0 i1
-  have i2' : IntegrableOn (fun x => x ^ 2 * lognormalEquilibrium μ σ xL x) (Ioi 0) := by
-    refine i2.congr_fun (fun x _ => ?_) measurableSet_Ioi
-    simp only
-    norm_cast
-  have hsplit : ∫ x in Ioi 0, (x - m) ^ 2 * lognormalEquilibrium μ σ xL x =
-      (∫ x in Ioi 0, x ^ 2 * lognormalEquilibrium μ σ xL x) -
-        2 * m * (∫ x in Ioi 0, x * lognormalEquilibrium μ σ xL x) +
-          m ^ 2 * ∫ x in Ioi 0, lognormalEquilibrium μ σ xL x := by
-    have e : (fun x => (x - m) ^ 2 * lognormalEquilibrium μ σ xL x) = fun x =>
-        (x ^ 2 * lognormalEquilibrium μ σ xL x - 2 * m * (x * lognormalEquilibrium μ σ xL x)) +
-          m ^ 2 * lognormalEquilibrium μ σ xL x := by
-      funext x; ring
-    rw [e, integral_add (f := fun x => x ^ 2 * lognormalEquilibrium μ σ xL x -
-        2 * m * (x * lognormalEquilibrium μ σ xL x)) (g := fun x => m ^ 2 *
-        lognormalEquilibrium μ σ xL x) (i2'.fun_sub (i1.const_mul _)) (i0.const_mul _),
-      integral_sub (f := fun x => x ^ 2 * lognormalEquilibrium μ σ xL x)
-        (g := fun x => 2 * m * (x * lognormalEquilibrium μ σ xL x)) i2' (i1.const_mul _),
-      integral_const_mul, integral_const_mul]
-  rw [hsplit, integral_mul_lognormalEquilibrium_eq_mean hμ hσ hxL,
-    integral_lognormalEquilibrium xL hμ hσ]
-  have h2 := integral_rpow_mul_lognormalEquilibrium xL 2 hμ hσ
-  rw [show (fun x : ℝ => x ^ (2 : ℝ) * lognormalEquilibrium μ σ xL x) =
-    fun x => x ^ 2 * lognormalEquilibrium μ σ xL x by funext x; norm_cast] at h2
-  rw [h2, hm]
+  rw [integral_centered_sq_mul (integral_lognormalEquilibrium xL hμ hσ)
+    (integral_mul_lognormalEquilibrium_eq_mean hμ hσ hxL)
+    (integrableOn_rpow_mul_lognormalEquilibrium xL 1 hμ hσ)
+    (integrableOn_rpow_mul_lognormalEquilibrium xL 2 hμ hσ),
+    integral_rpow_mul_lognormalEquilibrium xL 2 hμ hσ]
   have e1 : exp (2 * (log xL - σ ^ 2 / μ) + σ ^ 2 / μ * 2 ^ 2 / 2) = xL ^ 2 := by
     rw [show 2 * (log xL - σ ^ 2 / μ) + σ ^ 2 / μ * 2 ^ 2 / 2 = 2 * log xL by ring,
       show (2 : ℝ) * log xL = ((2 : ℕ) : ℝ) * log xL by norm_num, exp_nat_mul, exp_log hxL]
@@ -784,6 +750,15 @@ private lemma stationary_of_flux_eq_zero {μ σ xL δ : ℝ} {f : ℝ → ℝ} (
     ring
   · rw [fokkerPlanck, hfl.deriv_eq, deriv_const]
 
+/-- For `σ ≠ 0`, `xL > 0` and `x > 0`, a function equal to a constant multiple of `prof`
+on the positive half-line has zero flux at `x`. -/
+private lemma flux_eq_zero_of_eq_mul_prof {μ σ xL δ c x : ℝ} {f : ℝ → ℝ} (hσ : σ ≠ 0)
+    (hxL : 0 < xL) (hf : ∀ y, 0 < y → f y = c * prof μ σ xL δ y) (hx : 0 < x) :
+    flux μ σ xL δ f x = 0 := by
+  have hev : f =ᶠ[𝓝 x] fun y => c * prof μ σ xL δ y := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy using hf y hy
+  rw [flux_congr μ σ xL δ hev, flux_prof μ δ hσ hxL hx, mul_zero]
+
 private lemma isNoFluxEquilibrium_of_eq_mul_prof {μ σ xL δ c : ℝ} {f : ℝ → ℝ} (hσ : σ ≠ 0)
     (hxL : 0 < xL) (hf : ∀ x, 0 < x → f x = c * prof μ σ xL δ x)
     (hnn : ∀ x, 0 < x → 0 ≤ f x) (hint : ∫ x in Ioi 0, f x = 1) :
@@ -794,8 +769,8 @@ private lemma isNoFluxEquilibrium_of_eq_mul_prof {μ σ xL δ c : ℝ} {f : ℝ 
     filter_upwards [Ioi_mem_nhds hx] with y hy using hf y hy
   have hdiff : ∀ x, 0 < x → DifferentiableAt ℝ f x := fun x hx =>
     ((differentiableAt_prof μ σ δ hxL hx).const_mul c).congr_of_eventuallyEq (hev x hx)
-  have hflux : ∀ x, 0 < x → flux μ σ xL δ f x = 0 := fun x hx => by
-    rw [flux_congr μ σ xL δ (hev x hx), flux_prof μ δ hσ hxL hx, mul_zero]
+  have hflux : ∀ x, 0 < x → flux μ σ xL δ f x = 0 := fun _ hx =>
+    flux_eq_zero_of_eq_mul_prof hσ hxL hf hx
   have hfl : ∀ x, 0 < x → flux μ σ xL δ f =ᶠ[𝓝 x] fun _ => 0 := fun x hx => by
     filter_upwards [Ioi_mem_nhds hx] with y hy using hflux y hy
   have hA : ∀ x, 0 < x →
@@ -858,21 +833,26 @@ private lemma eq_mul_prof_of_isNoFluxEquilibrium {μ σ xL δ : ℝ} {f : ℝ �
   rw [← h]
   field_simp
 
+private lemma eq_prof_div_of_eq_mul_prof {μ σ xL δ c : ℝ} {f : ℝ → ℝ}
+    (hf : ∀ x, 0 < x → f x = c * prof μ σ xL δ x) (hint : ∫ x in Ioi 0, f x = 1) :
+    (∫ x in Ioi 0, prof μ σ xL δ x) ≠ 0 ∧
+      ∀ x, 0 < x → f x = prof μ σ xL δ x / ∫ y in Ioi 0, prof μ σ xL δ y := by
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => hf x (mem_Ioi.mp hx)),
+    integral_const_mul] at hint
+  have hZ : (∫ x in Ioi 0, prof μ σ xL δ x) ≠ 0 := by
+    intro h; rw [h, mul_zero] at hint; exact zero_ne_one hint
+  refine ⟨hZ, fun x hx => ?_⟩
+  rw [hf x hx, eq_div_iff hZ]
+  linear_combination prof μ σ xL δ x * hint
+
 private lemma eqOn_of_isNoFluxEquilibrium {μ σ xL δ c : ℝ} {f g : ℝ → ℝ} (hσ : σ ≠ 0)
     (hxL : 0 < xL) (hf : IsNoFluxEquilibrium μ σ xL δ f)
     (hg : ∀ x, 0 < x → g x = c * prof μ σ xL δ x) (hgint : ∫ x in Ioi 0, g x = 1) :
     EqOn f g (Ioi 0) := by
   obtain ⟨C, hC⟩ := eq_mul_prof_of_isNoFluxEquilibrium hσ hxL hf
-  have h1 := hf.integral_eq_one
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => hC x (mem_Ioi.mp hx)),
-    integral_const_mul] at h1
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => hg x (mem_Ioi.mp hx)),
-    integral_const_mul] at hgint
-  have hZ : ∫ x in Ioi 0, prof μ σ xL δ x ≠ 0 := by
-    intro h; rw [h, mul_zero] at hgint; exact zero_ne_one hgint
-  have hCc : C = c := mul_right_cancel₀ hZ (h1.trans hgint.symm)
   intro x hx
-  rw [hC x (mem_Ioi.mp hx), hg x (mem_Ioi.mp hx), hCc]
+  exact ((eq_prof_div_of_eq_mul_prof hC hf.integral_eq_one).2 x hx).trans
+    ((eq_prof_div_of_eq_mul_prof hg hgint).2 x hx).symm
 
 /-- **The lognormal law is a no-flux equilibrium of Gompertz growth.** For `μ > 0`, `σ ≠ 0` and
 `x_L > 0`, the lognormal equilibrium is a stationary probability density of the Fokker–Planck
@@ -907,10 +887,7 @@ Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the equilibrium equat
 (12). -/
 theorem flux_lognormalEquilibrium {μ σ xL x : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL)
     (hx : 0 < x) : flux μ σ xL 0 (lognormalEquilibrium μ σ xL) x = 0 := by
-  have hev : lognormalEquilibrium μ σ xL =ᶠ[𝓝 x] fun y =>
-      xL * exp (-(σ ^ 2 / μ) / 2) / √(2 * π * (σ ^ 2 / μ)) * prof μ σ xL 0 y := by
-    filter_upwards [Ioi_mem_nhds hx] with y hy using lognormal_eq_mul_prof hμ hσ hxL hy
-  rw [flux_congr μ σ xL 0 hev, flux_prof μ 0 hσ hxL hx, mul_zero]
+  exact flux_eq_zero_of_eq_mul_prof hσ hxL (fun _ hy => lognormal_eq_mul_prof hμ hσ hxL hy) hx
 
 /-- **Uniqueness of the Gompertz equilibrium.** For `μ > 0`, `σ ≠ 0` and `x_L > 0`, every
 no-flux equilibrium `f` of the Fokker–Planck equation with `δ = 0` (`IsNoFluxEquilibrium`)
@@ -961,11 +938,7 @@ Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the equilibrium equat
 (12). -/
 theorem flux_amorosoEquilibrium {μ σ xL δ x : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL)
     (hδ : δ < 0) (hx : 0 < x) : flux μ σ xL δ (amorosoEquilibrium μ σ xL δ) x = 0 := by
-  have hev : amorosoEquilibrium μ σ xL δ =ᶠ[𝓝 x] fun y =>
-      |δ| / Gamma (amorosoShape μ σ δ / |δ|) * amorosoScale μ σ xL δ ^ amorosoShape μ σ δ *
-        exp (log xL / (σ ^ 2 / μ * δ) - 1 / (σ ^ 2 / μ * δ ^ 2)) * prof μ σ xL δ y := by
-    filter_upwards [Ioi_mem_nhds hx] with y hy using amoroso_eq_mul_prof hμ hσ hxL hδ hy
-  rw [flux_congr μ σ xL δ hev, flux_prof μ δ hσ hxL hx, mul_zero]
+  exact flux_eq_zero_of_eq_mul_prof hσ hxL (fun _ hy => amoroso_eq_mul_prof hμ hσ hxL hδ hy) hx
 
 /-- **Uniqueness of the von Bertalanffy equilibrium.** For `μ > 0`, `σ ≠ 0`, `x_L > 0` and
 `δ < 0`, every no-flux equilibrium `f` of the Fokker–Planck equation (`IsNoFluxEquilibrium`)
@@ -1081,15 +1054,8 @@ private lemma sq_half_le_gpot {δ y : ℝ} (hδ : δ < 0) (hy : y ≤ 0) : y ^ 2
 
 private lemma integrableOn_prof_zero {μ σ xL : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL) :
     IntegrableOn (prof μ σ xL 0) (Ioi 0) := by
-  have hL := integrableOn_rpow_mul_lognormalEquilibrium xL 0 hμ hσ
-  simp only [rpow_zero, one_mul] at hL
-  set c := xL * exp (-(σ ^ 2 / μ) / 2) / √(2 * π * (σ ^ 2 / μ)) with hc
-  have hγ : 0 < σ ^ 2 / μ := by positivity
-  have hcpos : 0 < c :=
-    div_pos (mul_pos hxL (exp_pos _)) (sqrt_pos.mpr (show 0 < 2 * π * (σ ^ 2 / μ) by positivity))
-  refine IntegrableOn.congr_fun (hL.const_mul c⁻¹) (fun x hx => ?_) measurableSet_Ioi
-  rw [lognormal_eq_mul_prof hμ hσ hxL hx, ← hc]
-  field_simp
+  exact Integrable.of_integral_ne_zero (eq_prof_div_of_eq_mul_prof
+    (fun _ hy => lognormal_eq_mul_prof hμ hσ hxL hy) (integral_lognormalEquilibrium xL hμ hσ)).1
 
 private lemma tendsto_integral_prof {μ σ xL : ℝ} (hμ : 0 < μ) (hσ : σ ≠ 0) (hxL : 0 < xL) :
     Tendsto (fun δ => ∫ x in Ioi 0, prof μ σ xL δ x) (𝓝[<] 0)
@@ -1142,18 +1108,6 @@ private lemma tendsto_integral_prof {μ σ xL : ℝ} (hμ : 0 < μ) (hσ : σ �
     exact (hr'.integrable_indicator measurableSet_Ioi).restrict
   · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun x _ => ?_)
     exact (tendsto_prof_zero μ σ xL x).mono_left nhdsWithin_le_nhds
-
-private lemma eq_prof_div_of_eq_mul_prof {μ σ xL δ c : ℝ} {f : ℝ → ℝ}
-    (hf : ∀ x, 0 < x → f x = c * prof μ σ xL δ x) (hint : ∫ x in Ioi 0, f x = 1) :
-    (∫ x in Ioi 0, prof μ σ xL δ x) ≠ 0 ∧
-      ∀ x, 0 < x → f x = prof μ σ xL δ x / ∫ y in Ioi 0, prof μ σ xL δ y := by
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => hf x (mem_Ioi.mp hx)),
-    integral_const_mul] at hint
-  have hZ : (∫ x in Ioi 0, prof μ σ xL δ x) ≠ 0 := by
-    intro h; rw [h, mul_zero] at hint; exact zero_ne_one hint
-  refine ⟨hZ, fun x hx => ?_⟩
-  rw [hf x hx, eq_div_iff hZ]
-  linear_combination prof μ σ xL δ x * hint
 
 /-- **Gompertz limit of the von Bertalanffy equilibria.** For `μ > 0`, `σ ≠ 0`, `x_L > 0` and
 `x > 0`, the Amoroso equilibrium at `x` tends to the lognormal equilibrium at `x` as `δ → 0⁻`.
@@ -1368,15 +1322,6 @@ private lemma abs_taylor_two_le {φ : ℝ → ℝ} {K : NNReal} (hφ : Different
   calc _ ≤ K * |h| ^ 2 * |h| := hb
     _ = K * |h| ^ 3 := by ring
 
-private lemma abs_le_one_add_abs_pow_three (η : ℝ) : |η| ≤ 1 + |η| ^ 3 := by
-  have ha := abs_nonneg η
-  nlinarith [mul_nonneg (sq_nonneg (|η| - 1)) (by linarith : 0 ≤ |η| + 2)]
-
-private lemma sq_le_one_add_abs_pow_three (η : ℝ) : η ^ 2 ≤ 1 + |η| ^ 3 := by
-  have ha := abs_nonneg η
-  rw [← sq_abs]
-  nlinarith [mul_nonneg (sq_nonneg (|η| - 1)) (by linarith : 0 ≤ |η| + 1)]
-
 private lemma abs_add_pow_three_le (a b : ℝ) : |a + b| ^ 3 ≤ 4 * (|a| ^ 3 + |b| ^ 3) := by
   have ha := abs_nonneg a
   have hb := abs_nonneg b
@@ -1400,15 +1345,14 @@ private lemma collisionIncrement_eq {Φε : ℝ → ℝ} {ν : Measure ℝ} [IsP
     have := hφ.continuous
     simp only [hRf]
     fun_prop
-  have i1 : Integrable (fun η : ℝ => η) ν :=
-    Integrable.mono' ((integrable_const 1).add h3) continuous_id.aestronglyMeasurable
-      (ae_of_all _ fun η => by
-        simp only [Real.norm_eq_abs, Pi.add_apply]; exact abs_le_one_add_abs_pow_three η)
-  have i2 : Integrable (fun η : ℝ => η ^ 2) ν :=
-    Integrable.mono' ((integrable_const 1).add h3) (continuous_pow 2).aestronglyMeasurable
-      (ae_of_all _ fun η => by
-        simp only [Real.norm_eq_abs, Pi.add_apply, abs_pow, sq_abs]
-        exact sq_le_one_add_abs_pow_three η)
+  have imom (n : ℕ) (hn : n ≤ 3) : Integrable (fun η : ℝ => ‖η‖ ^ n) ν :=
+    integrable_norm_pow_of_le (f := fun η : ℝ => η) continuous_id.aestronglyMeasurable hn
+      (by simpa only [Real.norm_eq_abs] using h3)
+  have i1 : Integrable (fun η : ℝ => η) ν := by
+    rw [← integrable_norm_iff (f := fun η : ℝ => η) continuous_id.aestronglyMeasurable]
+    simpa only [pow_one] using imom 1 (by decide)
+  have i2 : Integrable (fun η : ℝ => η ^ 2) ν := by
+    simpa only [Real.norm_eq_abs, sq_abs] using imom 2 (by decide)
   have hbound : ∀ η, |Rf η| ≤ 4 * K * |x| ^ 3 * (|c| ^ 3 + |η| ^ 3) := fun η => by
     have ht := abs_taylor_two_le hφ hφ' hK x (x * (c + η))
     rw [show x + x * (c + η) = x + c * x + x * η by ring] at ht
@@ -1578,20 +1522,13 @@ theorem tendsto_integral_collisionIncrement_div {μ σ xL δ M₁ M₂ : ℝ} {�
     have hfx := hf0 x hx
     have hxa : |x| = x := abs_of_pos hx
     rw [hEq, hvar ε hε, Real.norm_eq_abs, abs_mul, abs_of_nonneg hfx]
-    have hc3 : |c| ^ 3 ≤ ε * g x ^ 3 := by
-      calc |c| ^ 3 ≤ (ε * g x) ^ 3 := by gcongr
-        _ = ε ^ 3 * g x ^ 3 := by ring
-        _ ≤ ε * g x ^ 3 := by
-          gcongr
-          calc ε ^ 3 = ε * ε ^ 2 := by ring
-            _ ≤ ε * 1 := by gcongr; nlinarith
-            _ = ε := mul_one ε
-    have hc2 : c ^ 2 ≤ ε * g x ^ 2 := by
-      rw [← sq_abs]
-      calc |c| ^ 2 ≤ (ε * g x) ^ 2 := by gcongr
-        _ = ε * (ε * g x ^ 2) := by ring
-        _ ≤ ε * (1 * g x ^ 2) := by gcongr
-        _ = ε * g x ^ 2 := by ring
+    have hcpow (n : ℕ) (hn : n ≠ 0) : |c| ^ n ≤ ε * g x ^ n := by
+      calc |c| ^ n ≤ (ε * g x) ^ n := pow_le_pow_left₀ (abs_nonneg c) hcb n
+        _ = ε ^ n * g x ^ n := mul_pow _ _ _
+        _ ≤ ε * g x ^ n := mul_le_mul_of_nonneg_right (pow_le_of_le_one hε.le h2 hn)
+          (pow_nonneg hgx n)
+    have hc3 := hcpow 3 (by decide)
+    have hc2 : c ^ 2 ≤ ε * g x ^ 2 := by simpa only [sq_abs] using hcpow 2 two_ne_zero
     have hR' : |R| ≤ ε * (4 * K * x ^ 3 * (g x ^ 3 + 1)) := by
       have h3' : (∫ η, |η| ^ 3 ∂(ν ε)) ≤ ε := by rwa [div_le_iff₀ hε, one_mul] at h1
       calc |R| ≤ 4 * K * |x| ^ 3 * (|c| ^ 3 + ∫ η, |η| ^ 3 ∂(ν ε)) := hR
