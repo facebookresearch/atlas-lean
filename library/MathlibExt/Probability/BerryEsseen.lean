@@ -1140,13 +1140,12 @@ private lemma sq_integral_abs_le_integral_sq {Ω : Type*}
         pow_le_pow_left₀ hnn h 2
     _ = P[fun ω => Y ω ^ 2] := Real.sq_sqrt hnn2
 
-/-- Cauchy–Schwarz step: `(∫ξ²)² ≤ (∫|ξ|³)(∫|ξ|)`, via Hölder with `p = q = 2`
-applied to `|ξ|√|ξ|` and `√|ξ|`. -/
-private lemma sq_integral_sq_le_mul {Ω : Type*}
-    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+/-- Cauchy–Schwarz applied to `|ξ|√|ξ|` and `√|ξ|`. -/
+private lemma integral_sq_le_sqrt_mul_sqrt {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
     {ξ : Ω → ℝ} (hξ : MemLp ξ 3 P) :
-    (P[fun ω => ξ ω ^ 2]) ^ 2
-      ≤ P[fun ω => |ξ ω| ^ 3] * P[fun ω => |ξ ω|] := by
+    P[fun ω => ξ ω ^ 2]
+      ≤ Real.sqrt (P[fun ω => |ξ ω| ^ 3]) * Real.sqrt (P[fun ω => |ξ ω|]) := by
   have hξm : AEStronglyMeasurable ξ P := hξ.aestronglyMeasurable
   have hcontf : Continuous (fun x : ℝ => |x| * Real.sqrt |x|) :=
     continuous_abs.mul (Real.continuous_sqrt.comp continuous_abs)
@@ -1156,33 +1155,17 @@ private lemma sq_integral_sq_le_mul {Ω : Type*}
     hcontf.comp_aestronglyMeasurable hξm
   have hgm : AEStronglyMeasurable (fun ω => Real.sqrt |ξ ω|) P :=
     hcontg.comp_aestronglyMeasurable hξm
-  have h3 : Integrable (fun ω => |ξ ω| ^ 3) P := by
-    have h := hξ.integrable_norm_rpow (by norm_num) (by norm_num)
-    simpa using h
-  have hξ1 : MemLp ξ 1 P := hξ.mono_exponent (by norm_num)
-  have h1 : Integrable (fun ω => |ξ ω|) P := by
-    have h := hξ1.norm
-    rw [memLp_one_iff_integrable] at h
-    simpa [Real.norm_eq_abs] using h
-  have hf2 : Integrable (fun ω => (|ξ ω| * Real.sqrt |ξ ω|) ^ 2) P := by
-    have heq : (fun ω => (|ξ ω| * Real.sqrt |ξ ω|) ^ 2)
-        = (fun ω => |ξ ω| ^ 3) := by
-      funext ω
-      rw [mul_pow, Real.sq_sqrt (abs_nonneg _)]
-      ring
-    rw [heq]
-    exact h3
-  have hMf : MemLp (fun ω => |ξ ω| * Real.sqrt |ξ ω|) 2 P :=
-    (memLp_two_iff_integrable_sq hfm).mpr hf2
-  have hg2 : Integrable (fun ω => (Real.sqrt |ξ ω|) ^ 2) P := by
-    have heq : (fun ω => (Real.sqrt |ξ ω|) ^ 2)
-        = (fun ω => |ξ ω|) := by
-      funext ω
-      exact Real.sq_sqrt (abs_nonneg _)
-    rw [heq]
-    exact h1
-  have hMg : MemLp (fun ω => Real.sqrt |ξ ω|) 2 P :=
-    (memLp_two_iff_integrable_sq hgm).mpr hg2
+  have hg2 (ω : Ω) : (Real.sqrt |ξ ω|) ^ 2 = |ξ ω| := Real.sq_sqrt (abs_nonneg _)
+  have hf2 (ω : Ω) : (|ξ ω| * Real.sqrt |ξ ω|) ^ 2 = |ξ ω| ^ 3 := by
+    rw [mul_pow, hg2, pow_succ _ 2]
+  have hMf : MemLp (fun ω => |ξ ω| * Real.sqrt |ξ ω|) 2 P := by
+    rw [memLp_two_iff_integrable_sq hfm]
+    simp_rw [hf2]
+    exact hξ.integrable_norm_pow' (p := 3)
+  have hMg : MemLp (fun ω => Real.sqrt |ξ ω|) 2 P := by
+    rw [memLp_two_iff_integrable_sq hgm]
+    simp_rw [hg2]
+    exact (hξ.integrable (by norm_num)).abs
   have hMf' : MemLp (fun ω => |ξ ω| * Real.sqrt |ξ ω|)
       (ENNReal.ofReal 2) P := by
     simpa using hMf
@@ -1197,57 +1180,9 @@ private lemma sq_integral_sq_le_mul {Ω : Type*}
       (fun ω => mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)))
     (Filter.Eventually.of_forall
       (fun ω => Real.sqrt_nonneg _)) hMf' hMg'
-  have hLHS : (∫ a, (fun ω => |ξ ω| * Real.sqrt |ξ ω|) a
-        * (fun ω => Real.sqrt |ξ ω|) a ∂P)
-      = P[fun ω => ξ ω ^ 2] := by
-    apply integral_congr_ae
-    filter_upwards with ω
-    show (|ξ ω| * Real.sqrt |ξ ω|) * Real.sqrt |ξ ω| = ξ ω ^ 2
-    have hsq : Real.sqrt |ξ ω| * Real.sqrt |ξ ω| = |ξ ω| :=
-      Real.mul_self_sqrt (abs_nonneg _)
-    calc (|ξ ω| * Real.sqrt |ξ ω|) * Real.sqrt |ξ ω|
-        = |ξ ω| * (Real.sqrt |ξ ω| * Real.sqrt |ξ ω|) := by ring
-      _ = |ξ ω| * |ξ ω| := by rw [hsq]
-      _ = ξ ω ^ 2 := by rw [← pow_two, sq_abs]
-  have hR1 : (∫ a, ((fun ω => |ξ ω| * Real.sqrt |ξ ω|) a) ^ (2 : ℝ) ∂P)
-      = P[fun ω => |ξ ω| ^ 3] := by
-    apply integral_congr_ae
-    filter_upwards with ω
-    show (|ξ ω| * Real.sqrt |ξ ω|) ^ (2 : ℝ) = |ξ ω| ^ 3
-    rw [Real.rpow_two, mul_pow, Real.sq_sqrt (abs_nonneg _)]
-    ring
-  have hR2 : (∫ a, ((fun ω => Real.sqrt |ξ ω|) a) ^ (2 : ℝ) ∂P)
-      = P[fun ω => |ξ ω|] := by
-    apply integral_congr_ae
-    filter_upwards with ω
-    show (Real.sqrt |ξ ω|) ^ (2 : ℝ) = |ξ ω|
-    rw [Real.rpow_two, Real.sq_sqrt (abs_nonneg _)]
-  rw [hLHS, hR1, hR2] at hH
-  have hS2 : 0 ≤ P[fun ω => ξ ω ^ 2] :=
-    integral_nonneg (fun ω => sq_nonneg _)
-  have hS3 : 0 ≤ P[fun ω => |ξ ω| ^ 3] :=
-    integral_nonneg (fun ω => pow_nonneg (abs_nonneg _) _)
-  have hS1 : 0 ≤ P[fun ω => |ξ ω|] :=
-    integral_nonneg (fun ω => abs_nonneg _)
-  have hsq : ((P[fun ω => |ξ ω| ^ 3]) ^ ((1 : ℝ) / 2)
-      * (P[fun ω => |ξ ω|]) ^ ((1 : ℝ) / 2)) ^ 2
-      = P[fun ω => |ξ ω| ^ 3] * P[fun ω => |ξ ω|] := by
-    rw [mul_pow]
-    have h12 : (1 : ℝ) / 2 * ((2 : ℕ) : ℝ) = 1 := by norm_num
-    have e1 : ((P[fun ω => |ξ ω| ^ 3]) ^ ((1 : ℝ) / 2)) ^ 2
-        = P[fun ω => |ξ ω| ^ 3] := by
-      rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hS3, h12,
-        Real.rpow_one]
-    have e2 : ((P[fun ω => |ξ ω|]) ^ ((1 : ℝ) / 2)) ^ 2
-        = P[fun ω => |ξ ω|] := by
-      rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hS1, h12,
-        Real.rpow_one]
-    rw [e1, e2]
-  calc (P[fun ω => ξ ω ^ 2]) ^ 2
-      ≤ ((P[fun ω => |ξ ω| ^ 3]) ^ ((1 : ℝ) / 2)
-        * (P[fun ω => |ξ ω|]) ^ ((1 : ℝ) / 2)) ^ 2 :=
-        pow_le_pow_left₀ hS2 hH 2
-    _ = P[fun ω => |ξ ω| ^ 3] * P[fun ω => |ξ ω|] := hsq
+  have hfg (ω : Ω) : |ξ ω| * Real.sqrt |ξ ω| * Real.sqrt |ξ ω| = ξ ω ^ 2 := by
+    rw [mul_assoc, ← sq, hg2, ← sq, sq_abs]
+  simpa only [Real.rpow_two, hfg, hf2, hg2, ← Real.sqrt_eq_rpow] using hH
 
 /-- N6(a): Lyapunov inequality `(∫ξ²)(∫|ξ|) ≤ ∫|ξ|³` on a probability space. -/
 private lemma integral_sq_mul_integral_abs_le {Ω : Type*}
@@ -1257,13 +1192,14 @@ private lemma integral_sq_mul_integral_abs_le {Ω : Type*}
       ≤ P[fun ω => |ξ ω| ^ 3] := by
   have hξ2 : MemLp ξ 2 P := hξ.mono_exponent (by norm_num)
   have hA := sq_integral_abs_le_integral_sq hξ2
-  have hB := sq_integral_sq_le_mul hξ
   have hS2 : 0 ≤ P[fun ω => ξ ω ^ 2] :=
     integral_nonneg (fun ω => sq_nonneg _)
   have hS3 : 0 ≤ P[fun ω => |ξ ω| ^ 3] :=
     integral_nonneg (fun ω => pow_nonneg (abs_nonneg _) _)
   have hS1 : 0 ≤ P[fun ω => |ξ ω|] :=
     integral_nonneg (fun ω => abs_nonneg _)
+  have hB := pow_le_pow_left₀ hS2 (integral_sq_le_sqrt_mul_sqrt hξ) 2
+  rw [mul_pow, Real.sq_sqrt hS3, Real.sq_sqrt hS1] at hB
   have hC : (P[fun ω => ξ ω ^ 2] * P[fun ω => |ξ ω|]) ^ 2
       ≤ P[fun ω => |ξ ω| ^ 3]
         * (P[fun ω => ξ ω ^ 2] * P[fun ω => |ξ ω|]) := by
@@ -1342,6 +1278,23 @@ private lemma integral_sq_finsetSum_of_iIndepFun {Ω : Type*}
   rw [← hsub, hvar]
   exact Finset.sum_congr rfl heach
 
+private lemma integral_abs_finsetSum_le_one {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ξ : ℕ → Ω → ℝ}
+    (hindep : iIndepFun ξ P) {t : Finset ℕ} (hmem : ∀ j ∈ t, MemLp (ξ j) 3 P)
+    (hmean : ∀ j ∈ t, P[ξ j] = 0) (hvar : ∑ j ∈ t, P[fun ω => (ξ j ω) ^ 2] ≤ 1) :
+    P[fun ω => |∑ j ∈ t, ξ j ω|] ≤ 1 := by
+  have hmem2 : ∀ j ∈ t, MemLp (ξ j) 2 P :=
+    fun j hj => (hmem j hj).mono_exponent (by norm_num)
+  have h := integral_abs_le_sqrt_integral_sq (memLp_finsetSum t hmem2)
+  rw [integral_sq_finsetSum_of_iIndepFun hindep hmem2 hmean] at h
+  exact h.trans (Real.sqrt_le_one.mpr hvar)
+
+private lemma integrable_mul_comp_of_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X Y : Ω → ℝ} (hX : Integrable X P) (hY : Measurable Y)
+    {f : ℝ → ℝ} (hf : Measurable f) {M : ℝ} (hbdd : ∀ x, ‖f x‖ ≤ M) :
+    Integrable (fun ω => X ω * f (Y ω)) P :=
+  hX.mul_bdd (hf.comp hY).aestronglyMeasurable (Filter.Eventually.of_forall fun ω => hbdd (Y ω))
+
 /-- N8: Stein expansion by independence. -/
 private lemma integral_sum_mul_eq_sum_leaveOneOut {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω}
@@ -1357,33 +1310,16 @@ private lemma integral_sum_mul_eq_sum_leaveOneOut {Ω : Type*}
           - f ((∑ j ∈ s.erase i, ξ j) ω)) ∂P := by
   have hWmeas : Measurable (fun ω => ∑ j ∈ s, ξ j ω) :=
     Finset.measurable_sum s (fun j _ => hmeas j)
-  have hfW : AEStronglyMeasurable (fun ω => f (∑ j ∈ s, ξ j ω)) P :=
-    (hfmeas.comp hWmeas).aestronglyMeasurable
-  have hbddW : ∀ᵐ ω ∂P, ‖(fun ω => f (∑ j ∈ s, ξ j ω)) ω‖ ≤ M :=
-    Filter.Eventually.of_forall (fun ω => hbdd _)
   have htermW : ∀ i ∈ s,
-      Integrable (fun ω => ξ i ω * f (∑ j ∈ s, ξ j ω)) P := by
-    intro i hi
-    exact (hint i hi).mul_bdd hfW hbddW
+      Integrable (fun ω => ξ i ω * f (∑ j ∈ s, ξ j ω)) P :=
+    fun i hi => integrable_mul_comp_of_bound (hint i hi) hWmeas hfmeas hbdd
   have hVmeas_fun : ∀ i ∈ s, Measurable (∑ j ∈ s.erase i, ξ j) := by
-    intro i hi
-    have hpt : Measurable (fun ω => ∑ j ∈ s.erase i, ξ j ω) :=
-      Finset.measurable_sum _ (fun j _ => hmeas j)
-    have heq : (∑ j ∈ s.erase i, ξ j)
-        = (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
-      funext ω
-      exact Finset.sum_apply _ _ _
-    rwa [heq]
+    intro i _
+    rw [Finset.sum_fn]
+    exact Finset.measurable_sum _ (fun j _ => hmeas j)
   have htermV : ∀ i ∈ s,
-      Integrable (fun ω => ξ i ω * f ((∑ j ∈ s.erase i, ξ j) ω)) P := by
-    intro i hi
-    have hfV : AEStronglyMeasurable
-        (fun ω => f ((∑ j ∈ s.erase i, ξ j) ω)) P :=
-      (hfmeas.comp (hVmeas_fun i hi)).aestronglyMeasurable
-    have hbddV : ∀ᵐ ω ∂P,
-        ‖(fun ω => f ((∑ j ∈ s.erase i, ξ j) ω)) ω‖ ≤ M :=
-      Filter.Eventually.of_forall (fun ω => hbdd _)
-    exact (hint i hi).mul_bdd hfV hbddV
+      Integrable (fun ω => ξ i ω * f ((∑ j ∈ s.erase i, ξ j) ω)) P :=
+    fun i hi => integrable_mul_comp_of_bound (hint i hi) (hVmeas_fun i hi) hfmeas hbdd
   have hzero : ∀ i ∈ s,
       (∫ ω, ξ i ω * f ((∑ j ∈ s.erase i, ξ j) ω) ∂P) = 0 := by
     intro i hi
@@ -1440,6 +1376,18 @@ private lemma integral_sum_mul_eq_sum_leaveOneOut {Ω : Type*}
   rw [hsplit]
   exact Finset.sum_congr rfl (fun i hi => (hdiff i hi).symm)
 
+private lemma integrable_mul_steinWindow {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {ξ V f : Ω → ℝ} (hξ : Measurable ξ) (hV : Measurable V) (z : ℝ) (hf : Integrable f P) :
+    Integrable (fun ω => f ω * steinWindow (V ω) (ξ ω) z) P := by
+  have hS : MeasurableSet {ω | |V ω - z| ≤ |ξ ω|} :=
+    measurableSet_le (continuous_abs.measurable.comp (hV.sub_const z))
+      (continuous_abs.measurable.comp hξ)
+  have heq : (fun ω => f ω * steinWindow (V ω) (ξ ω) z) = {ω | |V ω - z| ≤ |ξ ω|}.indicator f := by
+    funext ω
+    by_cases h : |V ω - z| ≤ |ξ ω| <;> simp [steinWindow, Set.indicator, h]
+  rw [heq]
+  exact hf.indicator hS
+
 /-- N9: independence factorization for window events. -/
 private lemma integral_pow_mul_window_le {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1488,21 +1436,8 @@ private lemma integral_pow_mul_window_le {Ω : Type*}
       hξ.aemeasurable hV.aemeasurable).mp hindep
   have hintLHS : Integrable
       (fun ω => |ξ ω| ^ k
-        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P := by
-    have hS : MeasurableSet {ω | |V ω - z| ≤ |ξ ω|} :=
-      hWmeas.preimage hjvmeas
-    have hind : AEStronglyMeasurable
-        (fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P := by
-      have h : Measurable ({ω | |V ω - z| ≤ |ξ ω|}.indicator
-          (fun _ : Ω => (1 : ℝ))) :=
-        Measurable.indicator measurable_const hS
-      exact h.aestronglyMeasurable
-    have hbdd : ∀ᵐ ω ∂P,
-        ‖(fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) ω‖
-          ≤ 1 := by
-      filter_upwards with ω
-      by_cases h : |V ω - z| ≤ |ξ ω| <;> simp [h]
-    exact hk.mul_bdd hind hbdd
+        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P :=
+    integrable_mul_steinWindow hξ hV z hk
   have hnnLHS : 0 ≤ᵐ[P] (fun ω => |ξ ω| ^ k
       * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) := by
     filter_upwards with ω
@@ -1814,6 +1749,18 @@ private lemma concH_lower {δ x : ℝ} (hδ : 0 < δ) :
   · rw [min_eq_left h]
     exact concH_aux_lower hδ
 
+private lemma memLp_concH_comp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {ξ : Ω → ℝ} (hmem : MemLp ξ 3 P) {γ : ℝ} (hγ : 0 ≤ γ) :
+    MemLp (fun ω => concH γ (ξ ω)) 2 P := by
+  have hae : AEStronglyMeasurable (fun ω => concH γ (ξ ω)) P :=
+    (continuous_concH γ).comp_aestronglyMeasurable hmem.aestronglyMeasurable
+  have hint_cube : Integrable (fun ω => |ξ ω| ^ 3) P :=
+    hmem.integrable_norm_pow (p := 3) (by norm_num)
+  apply (memLp_two_iff_integrable_sq hae).mpr
+  exact (hint_cube.const_mul γ).mono_nonneg ((continuous_pow 2).comp_aestronglyMeasurable hae)
+    (Filter.Eventually.of_forall fun ω => sq_nonneg _)
+    (Filter.Eventually.of_forall fun ω => concH_sq_le γ hγ (ξ ω))
+
 /-- N10b(i): the averaged clamp increment is at least `1/4`. -/
 private lemma integral_concH_ge_quarter {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1827,36 +1774,10 @@ private lemma integral_concH_ge_quarter {Ω : Type*}
     fun j hj => (hmem j hj).mono_exponent (by norm_num)
   have hint_sq : ∀ j ∈ t, Integrable (fun ω => (ξ j ω) ^ 2) P :=
     fun j hj => (hmem2 j hj).integrable_sq
-  have hint_cube : ∀ j ∈ t, Integrable (fun ω => |ξ j ω| ^ 3) P := by
-    intro j hj
-    have h := (hmem j hj).integrable_norm_rpow (by norm_num)
-      (by norm_num)
-    simpa using h
-  have hint_abs : ∀ j ∈ t, Integrable (fun ω => |ξ j ω|) P := by
-    intro j hj
-    have h1 : MemLp (ξ j) 1 P :=
-      (hmem j hj).mono_exponent (by norm_num)
-    have h := h1.norm
-    rw [memLp_one_iff_integrable] at h
-    simpa [Real.norm_eq_abs] using h
-  have hae : ∀ j ∈ t, AEStronglyMeasurable
-      (fun ω => concH γ (ξ j ω)) P := by
-    intro j hj
-    exact (continuous_concH γ).comp_aestronglyMeasurable
-      (hmem j hj).aestronglyMeasurable
-  have hint_h : ∀ j ∈ t,
-      Integrable (fun ω => concH γ (ξ j ω)) P := by
-    intro j hj
-    have hle : ∀ ω, concH γ (ξ j ω) ≤ γ * |ξ j ω| := by
-      intro ω
-      unfold concH
-      exact mul_le_mul_of_nonneg_right (min_le_left _ _)
-        (abs_nonneg _)
-    exact Integrable.mono_nonneg ((hint_abs j hj).const_mul γ)
-      (hae j hj)
-      (Filter.Eventually.of_forall
-        (fun ω => concH_nonneg γ hγ.le (ξ j ω)))
-      (Filter.Eventually.of_forall hle)
+  have hint_cube : ∀ j ∈ t, Integrable (fun ω => |ξ j ω| ^ 3) P :=
+    fun j hj => (hmem j hj).integrable_norm_pow' (p := 3)
+  have hint_h : ∀ j ∈ t, Integrable (fun ω => concH γ (ξ j ω)) P :=
+    fun j hj => (memLp_concH_comp (hmem j hj) hγ.le).integrable (by norm_num)
   have hdiv_int : ∀ j ∈ t,
       Integrable (fun ω => |ξ j ω| ^ 3 / (4 * γ)) P := by
     intro j hj
@@ -2006,27 +1927,8 @@ private lemma integral_abs_concH_sub_le {Ω : Type*}
     (hγ3 : ∑ j ∈ t, P[fun ω => |ξ j ω| ^ 3] ≤ γ) :
     P[fun ω => |(∑ j ∈ t, concH γ (ξ j ω))
       - P[fun ω => ∑ j ∈ t, concH γ (ξ j ω)]|] ≤ γ := by
-  have hmemY : ∀ j ∈ t, MemLp (fun ω => concH γ (ξ j ω)) 2 P := by
-    intro j hj
-    have hae : AEStronglyMeasurable (fun ω => concH γ (ξ j ω)) P :=
-      (continuous_concH γ).comp_aestronglyMeasurable
-        (hmem j hj).aestronglyMeasurable
-    have hint_cube : Integrable (fun ω => |ξ j ω| ^ 3) P := by
-      have h := (hmem j hj).integrable_norm_rpow (by norm_num)
-        (by norm_num)
-      simpa using h
-    have hsq_int : Integrable
-        (fun ω => (concH γ (ξ j ω)) ^ 2) P := by
-      have hae2 : AEStronglyMeasurable
-          (fun ω => (concH γ (ξ j ω)) ^ 2) P :=
-        (continuous_pow 2).comp_aestronglyMeasurable hae
-      have hle : ∀ᵐ ω ∂P, ‖(concH γ (ξ j ω)) ^ 2‖
-          ≤ γ * |ξ j ω| ^ 3 := by
-        filter_upwards with ω
-        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-        exact concH_sq_le γ hγ.le (ξ j ω)
-      exact Integrable.mono' ((hint_cube.const_mul γ)) hae2 hle
-    exact (memLp_two_iff_integrable_sq hae).mpr hsq_int
+  have hmemY : ∀ j ∈ t, MemLp (fun ω => concH γ (ξ j ω)) 2 P :=
+    fun j hj => memLp_concH_comp (hmem j hj) hγ.le
   have hindepY : iIndepFun (fun j => concH γ ∘ ξ j) P :=
     hindep.comp _ (fun _ => (continuous_concH γ).measurable)
   have hmemY' : ∀ j ∈ t, MemLp ((concH γ ∘ ξ j)) 2 P := by
@@ -2047,34 +1949,10 @@ private lemma integral_abs_concH_sub_le {Ω : Type*}
       have hper : ∀ j ∈ t, P[fun ω => ((concH γ ∘ ξ j) ω) ^ 2]
           ≤ γ * P[fun ω => |ξ j ω| ^ 3] := by
         intro j hj
-        have hint_cube : Integrable (fun ω => |ξ j ω| ^ 3) P := by
-          have h := (hmem j hj).integrable_norm_rpow (by norm_num)
-            (by norm_num)
-          simpa using h
-        have hsq_int : Integrable
-            (fun ω => ((concH γ ∘ ξ j) ω) ^ 2) P := by
-          have hae : AEStronglyMeasurable
-              (fun ω => concH γ (ξ j ω)) P :=
-            (continuous_concH γ).comp_aestronglyMeasurable
-              (hmem j hj).aestronglyMeasurable
-          have hae2 : AEStronglyMeasurable
-              (fun ω => ((concH γ ∘ ξ j) ω) ^ 2) P :=
-            (continuous_pow 2).comp_aestronglyMeasurable
-              (by simpa [Function.comp_def] using hae)
-          have hle : ∀ᵐ ω ∂P,
-              ‖((concH γ ∘ ξ j) ω) ^ 2‖ ≤ γ * |ξ j ω| ^ 3 := by
-            filter_upwards with ω
-            rw [Function.comp_def, Real.norm_eq_abs,
-              abs_of_nonneg (sq_nonneg _)]
-            exact concH_sq_le γ hγ.le (ξ j ω)
-          exact Integrable.mono' (hint_cube.const_mul γ) hae2 hle
-        have hle2 : (fun ω => ((concH γ ∘ ξ j) ω) ^ 2)
-            ≤ (fun ω => γ * |ξ j ω| ^ 3) := by
-          intro ω
-          change ((concH γ ∘ ξ j) ω) ^ 2 ≤ _
-          rw [Function.comp_def]
-          exact concH_sq_le γ hγ.le (ξ j ω)
-        have h := integral_mono hsq_int (hint_cube.const_mul γ) hle2
+        have hint_cube : Integrable (fun ω => |ξ j ω| ^ 3) P :=
+          (hmem j hj).integrable_norm_pow' (p := 3)
+        have h := integral_mono (hmemY j hj).integrable_sq (hint_cube.const_mul γ)
+          (fun ω => concH_sq_le γ hγ.le (ξ j ω))
         rwa [integral_const_mul] at h
       have hsum2 := Finset.sum_le_sum hper
       have hmul : ∑ j ∈ t, γ * P[fun ω => |ξ j ω| ^ 3]
@@ -2090,26 +1968,6 @@ private lemma integral_abs_concH_sub_le {Ω : Type*}
         ≤ Real.sqrt (γ ^ 2) := Real.sqrt_le_sqrt hsum
       _ = γ := Real.sqrt_sq hγ.le
   exact le_trans hdev hRHS
-
-private lemma integrable_concH_comp {Ω : Type*}
-    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {ξ : Ω → ℝ} (hmem : MemLp ξ 3 P) {γ : ℝ} (hγ : 0 < γ) :
-    Integrable (fun ω => concH γ (ξ ω)) P := by
-  have h1 : MemLp ξ 1 P := hmem.mono_exponent (by norm_num)
-  have hint_abs : Integrable (fun ω => |ξ ω|) P := by
-    have h := h1.norm
-    rw [memLp_one_iff_integrable] at h
-    simpa [Real.norm_eq_abs] using h
-  have hae : AEStronglyMeasurable (fun ω => concH γ (ξ ω)) P :=
-    (continuous_concH γ).comp_aestronglyMeasurable
-      hmem.aestronglyMeasurable
-  exact Integrable.mono_nonneg (hint_abs.const_mul γ) hae
-    (Filter.Eventually.of_forall
-      (fun ω => concH_nonneg γ hγ.le (ξ ω)))
-    (Filter.Eventually.of_forall (fun ω => by
-      unfold concH
-      exact mul_le_mul_of_nonneg_right (min_le_left _ _)
-        (abs_nonneg _)))
 
 /-- N10: concentration inequality for independent sums. -/
 private lemma measureReal_Icc_finsetSum_le {Ω : Type*}
@@ -2142,7 +2000,7 @@ private lemma measureReal_Icc_finsetSum_le {Ω : Type*}
     exact memLp_one_iff_integrable.mp h1
   have hint_h : ∀ j ∈ t,
       Integrable (fun ω => concH γ (ξ j ω)) P :=
-    fun j hj => integrable_concH_comp (hmem j hj) hγ
+    fun j hj => (memLp_concH_comp (hmem j hj) hγ.le).integrable (by norm_num)
   have hHint : Integrable (fun ω => ∑ j ∈ t, concH γ (ξ j ω)) P :=
     integrable_finsetSum t hint_h
   have hVint : Integrable (fun ω => ∑ j ∈ t, ξ j ω) P :=
@@ -2172,37 +2030,15 @@ private lemma measureReal_Icc_finsetSum_le {Ω : Type*}
       (({ω : Ω | a ≤ ∑ j ∈ t, ξ j ω ∧ ∑ j ∈ t, ξ j ω ≤ b}.indicator
         (1 : Ω → ℝ))) P :=
     Integrable.of_bound hae1E 1 hbdd1E
-  have hfWae : AEStronglyMeasurable
-      (fun ω => clampFun a b γ (∑ j ∈ t, ξ j ω)) P :=
-    ((clampFun_measurable a b γ).comp hVmeas).aestronglyMeasurable
-  have hfWbdd : ∀ᵐ ω ∂P,
-      ‖(fun ω => clampFun a b γ (∑ j ∈ t, ξ j ω)) ω‖
-        ≤ (b - a) / 2 + γ :=
-    Filter.Eventually.of_forall (fun ω => hbdd _)
   have htermW : ∀ i ∈ t, Integrable
       (fun ω => ξ i ω * clampFun a b γ (∑ j ∈ t, ξ j ω)) P :=
-    fun i hi => (hint i hi).mul_bdd hfWae hfWbdd
-  have hVmeas_fun : ∀ i ∈ t, Measurable (∑ j ∈ t.erase i, ξ j) := by
-    intro i _
-    have hpt : Measurable (fun ω => ∑ j ∈ t.erase i, ξ j ω) :=
-      Finset.measurable_sum _ (fun j _ => hmeas j)
-    have heq : (∑ j ∈ t.erase i, ξ j)
-        = (fun ω => ∑ j ∈ t.erase i, ξ j ω) := by
-      funext ω
-      exact Finset.sum_apply _ _ _
-    rwa [heq]
+    fun i hi => integrable_mul_comp_of_bound (hint i hi) hVmeas (clampFun_measurable a b γ) hbdd
   have htermV : ∀ i ∈ t, Integrable (fun ω => ξ i ω
       * clampFun a b γ ((∑ j ∈ t.erase i, ξ j) ω)) P := by
     intro i hi
-    have hfV : AEStronglyMeasurable
-        (fun ω => clampFun a b γ ((∑ j ∈ t.erase i, ξ j) ω)) P :=
-      ((clampFun_measurable a b γ).comp
-        (hVmeas_fun i hi)).aestronglyMeasurable
-    have hbddV : ∀ᵐ ω ∂P,
-        ‖(fun ω => clampFun a b γ
-          ((∑ j ∈ t.erase i, ξ j) ω)) ω‖ ≤ (b - a) / 2 + γ :=
-      Filter.Eventually.of_forall (fun ω => hbdd _)
-    exact (hint i hi).mul_bdd hfV hbddV
+    simp_rw [Finset.sum_apply]
+    exact integrable_mul_comp_of_bound (hint i hi)
+      (Finset.measurable_sum _ (fun j _ => hmeas j)) (clampFun_measurable a b γ) hbdd
   have hterm1E : ∀ i ∈ t, Integrable (fun ω =>
       ({ω : Ω | a ≤ ∑ j ∈ t, ξ j ω ∧ ∑ j ∈ t, ξ j ω ≤ b}.indicator
         (1 : Ω → ℝ)) ω * concH γ (ξ i ω)) P := by
@@ -2360,24 +2196,8 @@ private lemma measureReal_Icc_finsetSum_le {Ω : Type*}
   have hquarter := integral_concH_ge_quarter hmem hvar_lo hγ hγ3
   have hconc := integral_abs_concH_sub_le hindep hmem hγ hγ3
   -- upper bound
-  have hmem2V : MemLp (fun ω => ∑ j ∈ t, ξ j ω) 2 P :=
-    memLp_finsetSum t
-      (fun j hj => (hmem j hj).mono_exponent (by norm_num))
-  have hVabs1 : P[fun ω => |∑ j ∈ t, ξ j ω|] ≤ 1 := by
-    have h1 := integral_abs_le_sqrt_integral_sq hmem2V
-    have hN7 := integral_sq_finsetSum_of_iIndepFun hindep
-      (fun j hj => (hmem j hj).mono_exponent (by norm_num)) hmean
-    rw [hN7] at h1
-    have h3 : Real.sqrt (∑ j ∈ t, P[fun ω => (ξ j ω) ^ 2]) ≤ 1 := by
-      rw [← Real.sqrt_one]
-      exact Real.sqrt_le_sqrt hvar_hi
-    exact le_trans h1 h3
-  have hintAbsV : Integrable (fun ω => |∑ j ∈ t, ξ j ω|) P := by
-    have h1 : MemLp (fun ω => ∑ j ∈ t, ξ j ω) 1 P :=
-      hmem2V.mono_exponent (by norm_num)
-    have h := h1.norm
-    rw [memLp_one_iff_integrable] at h
-    simpa [Real.norm_eq_abs] using h
+  have hVabs1 := integral_abs_finsetSum_le_one hindep hmem hmean hvar_hi
+  have hintAbsV : Integrable (fun ω => |∑ i ∈ t, ξ i ω|) P := hVint.abs
   have hMnn : (0:ℝ) ≤ (b - a) / 2 + γ := by linarith [hab, hγ.le]
   have hupper : P[fun ω => (∑ i ∈ t, ξ i ω)
       * clampFun a b γ (∑ i ∈ t, ξ i ω)]
@@ -2396,15 +2216,8 @@ private lemma measureReal_Icc_finsetSum_le {Ω : Type*}
             (abs_clampFun_le a b γ hab hγ.le _) (abs_nonneg _)
         _ = ((b - a) / 2 + γ) * |∑ i ∈ t, ξ i ω| := by ring
     have hintVf : Integrable (fun ω => (∑ i ∈ t, ξ i ω)
-        * clampFun a b γ (∑ i ∈ t, ξ i ω)) P := by
-      have hfW : AEStronglyMeasurable
-          (fun ω => clampFun a b γ (∑ i ∈ t, ξ i ω)) P :=
-        ((clampFun_measurable a b γ).comp hVmeas).aestronglyMeasurable
-      have hbddW : ∀ᵐ ω ∂P,
-          ‖(fun ω => clampFun a b γ (∑ i ∈ t, ξ i ω)) ω‖
-            ≤ (b - a) / 2 + γ :=
-        Filter.Eventually.of_forall (fun ω => hbdd _)
-      exact hVint.mul_bdd hfW hbddW
+        * clampFun a b γ (∑ i ∈ t, ξ i ω)) P :=
+      integrable_mul_comp_of_bound hVint hVmeas (clampFun_measurable a b γ) hbdd
     have hintMV : Integrable
         (fun ω => ((b - a) / 2 + γ) * |∑ i ∈ t, ξ i ω|) P :=
       hintAbsV.const_mul _
@@ -2502,6 +2315,12 @@ private lemma steinSolutionDeriv_norm_le (z : ℝ) :
   rw [Real.norm_eq_abs]
   exact abs_steinSolutionDeriv_le_one z x
 
+private lemma integrable_steinSolutionDeriv_comp {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → ℝ} (hX : Measurable X) (z : ℝ) :
+    Integrable (fun ω => steinSolutionDeriv z (X ω)) P :=
+  Integrable.of_bound ((measurable_steinSolutionDeriv z).comp hX).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall fun ω => steinSolutionDeriv_norm_le z (X ω))
+
 /-- Stein identity: the CDF error equals the Stein discrepancy. -/
 private lemma stein_identity {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]
@@ -2514,17 +2333,14 @@ private lemma stein_identity {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hWmeas : Measurable (fun ω => ∑ j ∈ t, ξ j ω) :=
     Finset.measurable_sum t (fun j _ => hmeas j)
   have hD : Integrable (fun ω => steinSolutionDeriv z (∑ j ∈ t, ξ j ω)) P :=
-    Integrable.of_bound
-      ((measurable_steinSolutionDeriv z).comp hWmeas).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall (fun ω => steinSolutionDeriv_norm_le z _))
+    integrable_steinSolutionDeriv_comp hWmeas z
   have hWint : Integrable (fun ω => ∑ j ∈ t, ξ j ω) P :=
     integrable_finsetSum t (fun j hj => by
       have h1 : MemLp (ξ j) 1 P := (hmem j hj).mono_exponent (by norm_num)
       exact memLp_one_iff_integrable.mp h1)
   have hWf : Integrable (fun ω => (∑ j ∈ t, ξ j ω)
       * steinSolution z (∑ j ∈ t, ξ j ω)) P :=
-    hWint.mul_bdd ((measurable_steinSolution z).comp hWmeas).aestronglyMeasurable
-      (Filter.Eventually.of_forall (fun ω => steinSolution_norm_le z _))
+    integrable_mul_comp_of_bound hWint hWmeas (measurable_steinSolution z) (steinSolution_norm_le z)
   have hE : MeasurableSet {ω : Ω | ∑ j ∈ t, ξ j ω ≤ z} := by
     have hEq : {ω : Ω | ∑ j ∈ t, ξ j ω ≤ z}
         = (fun ω => ∑ j ∈ t, ξ j ω) ⁻¹' (Set.Iic z) := by
@@ -2563,6 +2379,15 @@ private lemma stein_identity {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     one_smul] at hDsub
   exact hDsub
 
+/-- The derivative increment and weighted Taylor remainder for one summand `ξ` and the
+sum `V` of the remaining summands. -/
+private noncomputable def steinTerm {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (ξ V : Ω → ℝ) (z : ℝ) : ℝ :=
+  P[fun ω => (ξ ω) ^ 2] * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
+    - P[fun ω => steinSolutionDeriv z (V ω)])
+  - P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω) - steinSolution z (V ω)
+    - ξ ω * steinSolutionDeriv z (V ω))]
+
 /-- N11: single-term Stein bound. -/
 private lemma stein_term_bound {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ξ V : Ω → ℝ}
@@ -2573,395 +2398,78 @@ private lemma stein_term_bound {Ω : Type*} [MeasurableSpace Ω]
     {z γ : ℝ} (hγ : 0 ≤ γ)
     (hwin : ∀ r : ℝ, 0 ≤ r →
       P.real {ω | |V ω - z| ≤ r} ≤ 4 * r + 8 * γ) :
-    |P[fun ω => (ξ ω) ^ 2]
-          * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)])
-        - P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-            - steinSolution z (V ω)
-            - ξ ω * steinSolutionDeriv z (V ω))]|
-      ≤ 18 * P[fun ω => |ξ ω| ^ 3]
-        + 24 * γ * P[fun ω => (ξ ω) ^ 2] := by
-  have hξmem1 : MemLp ξ 1 P := hξmem.mono_exponent (by norm_num)
-  have hξmem2 : MemLp ξ 2 P := hξmem.mono_exponent (by norm_num)
-  have hξint1 : Integrable (fun ω => |ξ ω|) P := by
-    have h := hξmem1.norm
-    rw [memLp_one_iff_integrable] at h
-    simpa [Real.norm_eq_abs] using h
-  have hξint2 : Integrable (fun ω => (ξ ω) ^ 2) P := hξmem2.integrable_sq
-  have hξint3 : Integrable (fun ω => |ξ ω| ^ 3) P := by
-    have h3 := hξmem.integrable_norm_rpow (by norm_num) (by norm_num)
-    simpa using h3
-  have hVabsint : Integrable (fun ω => |V ω|) P := by
-    simpa [Real.norm_eq_abs] using hVint.norm
-  have hm1nn : 0 ≤ P[fun ω => |ξ ω|] :=
-    integral_nonneg (fun ω => abs_nonneg _)
-  have hm2nn : 0 ≤ P[fun ω => (ξ ω) ^ 2] :=
-    integral_nonneg (fun ω => sq_nonneg _)
-  have hm3nn : 0 ≤ P[fun ω => |ξ ω| ^ 3] :=
-    integral_nonneg (fun ω => pow_nonneg (abs_nonneg _) _)
-  have hLyap : P[fun ω => (ξ ω) ^ 2] * P[fun ω => |ξ ω|]
-      ≤ P[fun ω => |ξ ω| ^ 3] :=
-    integral_sq_mul_integral_abs_le hξmem
-  have hVξmeas : Measurable (fun ω => V ω + ξ ω) := hVmeas.add hξmeas
-  have hgW : Integrable (fun ω => steinSolutionDeriv z (V ω + ξ ω)) P :=
-    Integrable.of_bound
-      ((measurable_steinSolutionDeriv z).comp hVξmeas).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall (fun ω => steinSolutionDeriv_norm_le z _))
-  have hgV : Integrable (fun ω => steinSolutionDeriv z (V ω)) P :=
-    Integrable.of_bound
-      ((measurable_steinSolutionDeriv z).comp hVmeas).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall (fun ω => steinSolutionDeriv_norm_le z _))
-  have hfade : Measurable (fun ω => |V ω - z|) :=
-    continuous_abs.measurable.comp (hVmeas.sub_const z)
-  have hgade : Measurable (fun ω => |ξ ω|) :=
-    continuous_abs.measurable.comp hξmeas
-  have hS : MeasurableSet {ω | |V ω - z| ≤ |ξ ω|} :=
-    measurableSet_le hfade hgade
-  have hind : AEStronglyMeasurable
-      (fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P := by
-    have h : Measurable ({ω | |V ω - z| ≤ |ξ ω|}.indicator
-        (fun _ : Ω => (1 : ℝ))) :=
-      Measurable.indicator measurable_const hS
-    exact h.aestronglyMeasurable
-  have hbddI : ∀ᵐ ω ∂P,
-      ‖(fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) ω‖ ≤ 1 := by
-    filter_upwards with ω
-    by_cases h : |V ω - z| ≤ |ξ ω| <;> simp [h]
-  have hWind : Integrable
-      (fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P :=
-    Integrable.of_bound hind 1 hbddI
-  have hprod_int : ∀ k : ℕ, Integrable (fun ω => |ξ ω| ^ k) P →
-      Integrable (fun ω => |V ω| * |ξ ω| ^ k) P := fun k hk => by
-    have hφ : Measurable (fun x : ℝ => |x| ^ k) :=
-      continuous_abs.measurable.pow_const k
-    have hψ : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
-    have hcomp := (hindep.comp hφ hψ).symm
-    have hX : Integrable ((fun x : ℝ => |x|) ∘ V) P := hVabsint
-    have hY : Integrable ((fun x : ℝ => |x| ^ k) ∘ ξ) P := hk
-    exact hcomp.integrable_mul hX hY
-  have hprod_eq : ∀ k : ℕ, P[fun ω => |V ω| * |ξ ω| ^ k]
-      = P[fun ω => |V ω|] * P[fun ω => |ξ ω| ^ k] := fun k => by
-    have hφ : Measurable (fun x : ℝ => |x| ^ k) :=
-      continuous_abs.measurable.pow_const k
-    have hψ : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
-    have hcomp := (hindep.comp hφ hψ).symm
-    have hX : AEStronglyMeasurable (fun ω => |V ω|) P :=
-      (hψ.comp hVmeas).aestronglyMeasurable
-    have hY : AEStronglyMeasurable (fun ω => |ξ ω| ^ k) P :=
-      (hφ.comp hξmeas).aestronglyMeasurable
-    exact hcomp.integral_fun_mul_eq_mul_integral hX hY
-  have hVξ1_int : Integrable (fun ω => |V ω| * |ξ ω|) P := by
-    have hk1 : Integrable (fun ω => |ξ ω| ^ 1) P := by
-      simpa using hξint1
-    have h := hprod_int 1 hk1
-    simpa using h
-  have hVξ1_eq : P[fun ω => |V ω| * |ξ ω|]
-      = P[fun ω => |V ω|] * P[fun ω => |ξ ω|] := by
-    have h := hprod_eq 1
-    simpa using h
-  have hVξ3_int : Integrable (fun ω => |V ω| * |ξ ω| ^ 3) P :=
-    hprod_int 3 hξint3
-  have hVξ3_eq : P[fun ω => |V ω| * |ξ ω| ^ 3]
-      = P[fun ω => |V ω|] * P[fun ω => |ξ ω| ^ 3] := hprod_eq 3
-  have hk0 : Integrable (fun ω => |ξ ω| ^ 0) P := by
-    simp
-  have hk1 : Integrable (fun ω => |ξ ω| ^ (0 + 1)) P := by
-    simpa using hξint1
-  have hk2 : Integrable (fun ω => |ξ ω| ^ 2) P := by
-    simpa using hξint2
-  have hk3 : Integrable (fun ω => |ξ ω| ^ (2 + 1)) P := by
-    simpa using hξint3
-  have hBnn : 0 ≤ 8 * γ := mul_nonneg (by norm_num) hγ
-  have hW0raw := integral_pow_mul_window_le (ξ := ξ) (V := V)
-    (z := z) (A := 4) (B := 8 * γ) (k := 0) hξmeas hVmeas hindep
-    (by norm_num) hBnn hwin hk0 hk1
-  have hW2raw := integral_pow_mul_window_le (ξ := ξ) (V := V)
-    (z := z) (A := 4) (B := 8 * γ) (k := 2) hξmeas hVmeas hindep
-    (by norm_num) hBnn hwin hk2 hk3
-  have hPow0 : P[fun ω => |ξ ω| ^ 0] = 1 := by
-    have e : (fun ω => |ξ ω| ^ 0) = (fun _ => (1 : ℝ)) := by
-      funext ω
-      simp
-    rw [e, integral_const, probReal_univ, one_smul]
-  have hW0 : P[fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)]
-      ≤ 4 * P[fun ω => |ξ ω|] + 8 * γ := by
-    have eL : (fun ω => |ξ ω| ^ 0
-          * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))
-        = (fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) := by
-      funext ω
-      simp
-    have eR1 : (fun ω => |ξ ω| ^ (0 + 1)) = (fun ω => |ξ ω|) := by
-      funext ω
-      simp
-    rw [eL, eR1, hPow0, mul_one] at hW0raw
-    exact hW0raw
-  have hW2 : P[fun ω => |ξ ω| ^ 2
-        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)]
-      ≤ 4 * P[fun ω => |ξ ω| ^ 3]
-        + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by
-    have eR1 : (fun ω => |ξ ω| ^ (2 + 1)) = (fun ω => |ξ ω| ^ 3) := rfl
-    have eR2 : (fun ω => |ξ ω| ^ 2) = (fun ω => (ξ ω) ^ 2) := by
-      funext ω
-      exact sq_abs _
-    rw [eR1, eR2] at hW2raw
-    exact hW2raw
-  have hpt1 : ∀ ω, |steinSolutionDeriv z (V ω + ξ ω)
-        - steinSolutionDeriv z (V ω)|
-      ≤ (|V ω| + 2) * |ξ ω| + steinWindow (V ω) (ξ ω) z :=
-    fun ω => steinSolutionDeriv_sub_le z (V ω) (ξ ω)
-  have heb1 : (fun ω => (|V ω| + 2) * |ξ ω| + steinWindow (V ω) (ξ ω) z)
-      = (fun ω => (|V ω| * |ξ ω| + 2 * |ξ ω|)
-        + (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) := by
-    funext ω
-    unfold steinWindow
+    |steinTerm P ξ V z| ≤ 18 * P[fun ω => |ξ ω| ^ 3] + 24 * γ * P[fun ω => (ξ ω) ^ 2] := by
+  -- The derivative increment (k = 0) and weighted Taylor remainder (k = 2)
+  -- both have a product term controlled by independence and a window term.
+  have hbound {k : ℕ} {c : ℝ} (hc : 0 ≤ c)
+      (hk : Integrable (fun ω => |ξ ω| ^ k) P)
+      (hk1 : Integrable (fun ω => |ξ ω| ^ (k + 1)) P)
+      {F : Ω → ℝ} (hF : ∀ ω, |F ω| ≤ (|V ω| + 2) * |ξ ω| ^ (k + 1)
+        + c * (|ξ ω| ^ k * steinWindow (V ω) (ξ ω) z)) :
+      |P[F]| ≤ (3 + 4 * c) * P[fun ω => |ξ ω| ^ (k + 1)]
+        + c * (8 * γ) * P[fun ω => |ξ ω| ^ k] := by
+    have hprod : (fun ω => |V ω| + 2) ⟂ᵢ[P] (fun ω => |ξ ω| ^ (k + 1)) :=
+      hindep.symm.comp (continuous_abs.measurable.add_const 2)
+        (continuous_abs.measurable.pow_const (k + 1))
+    have hV2 : Integrable (fun ω => |V ω| + 2) P := hVint.abs.add (integrable_const _)
+    have hp := hprod.integrable_mul hV2 hk1
+    have hw := (integrable_mul_steinWindow hξmeas hVmeas z hk).const_mul c
+    have h := norm_integral_le_of_norm_le (f := F) (hp.fun_add hw)
+      (Filter.Eventually.of_forall fun ω => by rw [Real.norm_eq_abs]; exact hF ω)
+    rw [Real.norm_eq_abs, integral_add hp hw,
+      hprod.integral_mul_eq_mul_integral hV2.aestronglyMeasurable hk1.aestronglyMeasurable,
+      integral_add hVint.abs (integrable_const _), integral_const, probReal_univ, one_smul,
+      integral_const_mul] at h
+    have h3 : P[fun ω => |V ω|] + 2 ≤ 3 := by linarith only [hVabs]
+    have hnn : 0 ≤ P[fun ω => |ξ ω| ^ (k + 1)] :=
+      integral_nonneg fun ω => pow_nonneg (abs_nonneg _) _
+    have hW := integral_pow_mul_window_le hξmeas hVmeas hindep (by norm_num)
+      (mul_nonneg (by norm_num) hγ) hwin hk hk1
+    refine h.trans ((add_le_add (mul_le_mul_of_nonneg_right h3 hnn)
+      (mul_le_mul_of_nonneg_left hW hc)).trans_eq ?_)
     ring
-  have h12 : Integrable (fun ω => |V ω| * |ξ ω| + 2 * |ξ ω|) P :=
-    hVξ1_int.add (hξint1.const_mul 2)
-  have hbound1_int : Integrable (fun ω => (|V ω| + 2) * |ξ ω|
-      + steinWindow (V ω) (ξ ω) z) P := by
-    rw [heb1]
-    exact h12.add hWind
-  have hdiff_int : Integrable (fun ω => steinSolutionDeriv z (V ω + ξ ω)
-      - steinSolutionDeriv z (V ω)) P := hgW.sub hgV
-  have hdiff_abs_int : Integrable (fun ω => |steinSolutionDeriv z (V ω + ξ ω)
-      - steinSolutionDeriv z (V ω)|) P := by
-    simpa [Real.norm_eq_abs] using hdiff_int.norm
-  have h1mono : P[fun ω => |steinSolutionDeriv z (V ω + ξ ω)
-        - steinSolutionDeriv z (V ω)|]
-      ≤ P[fun ω => (|V ω| + 2) * |ξ ω| + steinWindow (V ω) (ξ ω) z] :=
-    integral_mono hdiff_abs_int hbound1_int hpt1
-  have hbound1_eq : P[fun ω => (|V ω| + 2) * |ξ ω|
-        + steinWindow (V ω) (ξ ω) z]
-      = P[fun ω => |V ω| * |ξ ω|] + 2 * P[fun ω => |ξ ω|]
-        + P[fun ω => (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)] := by
-    rw [heb1, integral_add h12 hWind,
-      integral_add hVξ1_int (hξint1.const_mul 2), integral_const_mul]
-  have hVξ1_le : P[fun ω => |V ω| * |ξ ω|]
-      ≤ P[fun ω => |ξ ω|] := by
-    rw [hVξ1_eq]
-    have h := mul_le_mul_of_nonneg_right hVabs hm1nn
-    rwa [one_mul] at h
-  have hsub_eq : P[fun ω => steinSolutionDeriv z (V ω + ξ ω)
-        - steinSolutionDeriv z (V ω)]
-      = P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-        - P[fun ω => steinSolutionDeriv z (V ω)] :=
-    integral_sub hgW hgV
-  have h1abs : |P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-        - P[fun ω => steinSolutionDeriv z (V ω)]|
-      ≤ P[fun ω => |steinSolutionDeriv z (V ω + ξ ω)
-        - steinSolutionDeriv z (V ω)|] := by
-    rw [← hsub_eq]
-    have h := norm_integral_le_integral_norm
-      (fun ω => steinSolutionDeriv z (V ω + ξ ω)
-        - steinSolutionDeriv z (V ω)) (μ := P)
-    simpa [Real.norm_eq_abs] using h
-  have h1main : |P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-        - P[fun ω => steinSolutionDeriv z (V ω)]|
-      ≤ 7 * P[fun ω => |ξ ω|] + 8 * γ := by
-    have h1 := h1abs
-    have h2 := h1mono
-    have h3 := hbound1_eq
-    have h4 := hVξ1_le
-    have h5 := hW0
-    linarith
-  have hA : |P[fun ω => (ξ ω) ^ 2]
-        * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-          - P[fun ω => steinSolutionDeriv z (V ω)])|
-      ≤ 7 * P[fun ω => |ξ ω| ^ 3]
-        + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by
-    have e : |P[fun ω => (ξ ω) ^ 2]
-          * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)])|
-        = P[fun ω => (ξ ω) ^ 2]
-          * |P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)]| := by
-      rw [abs_mul, abs_of_nonneg hm2nn]
-    rw [e]
-    have hle : P[fun ω => (ξ ω) ^ 2]
-          * |P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)]|
-        ≤ P[fun ω => (ξ ω) ^ 2] * (7 * P[fun ω => |ξ ω|] + 8 * γ) :=
-      mul_le_mul_of_nonneg_left h1main hm2nn
-    have hLy : P[fun ω => (ξ ω) ^ 2] * (7 * P[fun ω => |ξ ω|] + 8 * γ)
-        ≤ 7 * P[fun ω => |ξ ω| ^ 3]
-          + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by
-      calc P[fun ω => (ξ ω) ^ 2] * (7 * P[fun ω => |ξ ω|] + 8 * γ)
-          = 7 * (P[fun ω => (ξ ω) ^ 2] * P[fun ω => |ξ ω|])
-            + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by ring
-        _ ≤ 7 * P[fun ω => |ξ ω| ^ 3]
-            + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by
-            exact add_le_add
-              (mul_le_mul_of_nonneg_left hLyap (by norm_num)) (le_refl _)
-    exact le_trans hle hLy
-  have hξ2W_int : Integrable (fun ω => |ξ ω| ^ 2
-      * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) P :=
-    hk2.mul_bdd hind hbddI
-  have hpt2 : ∀ ω, |ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))|
-      ≤ |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3
-        + 2 * (|ξ ω| ^ 2
-          * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) := fun ω => by
-    have hT := steinSolution_taylor_le z (V ω) (ξ ω)
-    have eW : steinWindow (V ω) (ξ ω) z
-        = (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0) := rfl
-    rw [abs_mul]
-    have hle : |ξ ω|
-          * |steinSolution z (V ω + ξ ω) - steinSolution z (V ω)
-            - ξ ω * steinSolutionDeriv z (V ω)|
-          ≤ |ξ ω| * (((|V ω| + 2) * (ξ ω) ^ 2
-            + 2 * |ξ ω| * steinWindow (V ω) (ξ ω) z)) :=
-      mul_le_mul_of_nonneg_left hT (abs_nonneg _)
-    rw [eW] at hle
-    have hsq : (ξ ω) ^ 2 = |ξ ω| ^ 2 := (sq_abs _).symm
-    have eEq : |ξ ω| * (((|V ω| + 2) * (ξ ω) ^ 2
-          + 2 * |ξ ω| * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)))
-        = |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3
-          + 2 * (|ξ ω| ^ 2
-            * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)) := by
-      rw [hsq]
-      ring
-    rw [eEq] at hle
-    exact hle
-  have hbound2_int : Integrable (fun ω => |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3
-      + 2 * (|ξ ω| ^ 2
-        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))) P := by
-    have h1 : Integrable
-        (fun ω => |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3) P :=
-      hVξ3_int.add (hξint3.const_mul 2)
-    have h2 : Integrable (fun ω => 2 * (|ξ ω| ^ 2
-        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))) P :=
-      hξ2W_int.const_mul 2
-    exact h1.add h2
-  have hξD_meas : Measurable (fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-      - steinSolution z (V ω) - ξ ω * steinSolutionDeriv z (V ω))) := by
-    have hfW : Measurable (fun ω => steinSolution z (V ω + ξ ω)) :=
-      (measurable_steinSolution z).comp hVξmeas
-    have hfV : Measurable (fun ω => steinSolution z (V ω)) :=
-      (measurable_steinSolution z).comp hVmeas
-    have hgV : Measurable (fun ω => steinSolutionDeriv z (V ω)) :=
-      (measurable_steinSolutionDeriv z).comp hVmeas
-    have hξg : Measurable
-        (fun ω => ξ ω * steinSolutionDeriv z (V ω)) :=
-      hξmeas.mul hgV
-    have hD : Measurable (fun ω => steinSolution z (V ω + ξ ω)
-        - steinSolution z (V ω) - ξ ω * steinSolutionDeriv z (V ω)) :=
-      (hfW.sub hfV).sub hξg
-    exact hξmeas.mul hD
-  have hξD_abs_aesm : AEStronglyMeasurable (fun ω => |ξ ω *
-      (steinSolution z (V ω + ξ ω) - steinSolution z (V ω)
-        - ξ ω * steinSolutionDeriv z (V ω))|) P :=
-    (continuous_abs.measurable.comp hξD_meas).aestronglyMeasurable
-  have hξD_abs_int : Integrable (fun ω => |ξ ω *
-      (steinSolution z (V ω + ξ ω) - steinSolution z (V ω)
-        - ξ ω * steinSolutionDeriv z (V ω))|) P :=
-    hbound2_int.mono_nonneg hξD_abs_aesm
-      (Filter.Eventually.of_forall (fun ω => abs_nonneg _))
-      (Filter.Eventually.of_forall (fun ω => hpt2 ω))
-  have h2mono : P[fun ω => |ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))|]
-      ≤ P[fun ω => |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3
-        + 2 * (|ξ ω| ^ 2
-          * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))] :=
-    integral_mono hξD_abs_int hbound2_int hpt2
-  have hbound2_eq : P[fun ω => |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3
-        + 2 * (|ξ ω| ^ 2
-          * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))]
-      = P[fun ω => |V ω| * |ξ ω| ^ 3] + 2 * P[fun ω => |ξ ω| ^ 3]
-        + 2 * P[fun ω => |ξ ω| ^ 2
-          * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0)] := by
-    have h1 : Integrable
-        (fun ω => |V ω| * |ξ ω| ^ 3 + 2 * |ξ ω| ^ 3) P :=
-      hVξ3_int.add (hξint3.const_mul 2)
-    have h2 : Integrable (fun ω => 2 * (|ξ ω| ^ 2
-        * (if |V ω - z| ≤ |ξ ω| then (1 : ℝ) else 0))) P :=
-      hξ2W_int.const_mul 2
-    rw [integral_add h1 h2,
-      integral_add hVξ3_int (hξint3.const_mul 2),
-      integral_const_mul, integral_const_mul]
-  have hVξ3_le : P[fun ω => |V ω| * |ξ ω| ^ 3]
-      ≤ P[fun ω => |ξ ω| ^ 3] := by
-    rw [hVξ3_eq]
-    have h := mul_le_mul_of_nonneg_right hVabs hm3nn
-    rwa [one_mul] at h
-  have h2abs : |P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]|
-      ≤ P[fun ω => |ξ ω * (steinSolution z (V ω + ξ ω)
-        - steinSolution z (V ω)
-        - ξ ω * steinSolutionDeriv z (V ω))|] := by
-    have h := norm_integral_le_integral_norm
-      (fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-        - steinSolution z (V ω)
-        - ξ ω * steinSolutionDeriv z (V ω))) (μ := P)
-    simpa [Real.norm_eq_abs] using h
+  have hm2nn : 0 ≤ P[fun ω => (ξ ω) ^ 2] := integral_nonneg fun ω => sq_nonneg _
+  have hA : |P[fun ω => (ξ ω) ^ 2] * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
+        - P[fun ω => steinSolutionDeriv z (V ω)])|
+      ≤ 7 * P[fun ω => |ξ ω| ^ 3] + 8 * γ * P[fun ω => (ξ ω) ^ 2] := by
+    have hgW : Integrable (fun ω => steinSolutionDeriv z (V ω + ξ ω)) P :=
+      integrable_steinSolutionDeriv_comp (hVmeas.add hξmeas) z
+    have hgV := integrable_steinSolutionDeriv_comp (P := P) hVmeas z
+    rw [abs_mul, abs_of_nonneg hm2nn, ← integral_sub hgW hgV]
+    have hk1 : Integrable (fun ω => |ξ ω| ^ (0 + 1)) P := by
+      simpa using (hξmem.integrable (by norm_num)).abs
+    have h := hbound (k := 0) (c := 1) (by norm_num) (by simp) hk1
+      (F := fun ω => steinSolutionDeriv z (V ω + ξ ω) - steinSolutionDeriv z (V ω))
+      (fun ω => by simpa using steinSolutionDeriv_sub_le z (V ω) (ξ ω))
+    norm_num [integral_const, probReal_univ] at h
+    refine (mul_le_mul_of_nonneg_left h hm2nn).trans ?_
+    linarith only [integral_sq_mul_integral_abs_le hξmem]
   have hB : |P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]|
-      ≤ 11 * P[fun ω => |ξ ω| ^ 3]
-        + 16 * γ * P[fun ω => (ξ ω) ^ 2] := by
-    have h1 := h2abs
-    have h2 := h2mono
-    have h3 := hbound2_eq
-    have h4 := hVξ3_le
-    have h5 := hW2
-    linarith
-  have htri : |P[fun ω => (ξ ω) ^ 2]
-        * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-          - P[fun ω => steinSolutionDeriv z (V ω)])
-        - P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]|
-      ≤ |P[fun ω => (ξ ω) ^ 2]
-          * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)])|
-        + |P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]| := by
-    have h := abs_add_le
-      (P[fun ω => (ξ ω) ^ 2]
-        * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-          - P[fun ω => steinSolutionDeriv z (V ω)]))
-      (-P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-        - steinSolution z (V ω) - ξ ω * steinSolutionDeriv z (V ω))])
-    rwa [← sub_eq_add_neg, abs_neg] at h
-  calc |P[fun ω => (ξ ω) ^ 2]
-        * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-          - P[fun ω => steinSolutionDeriv z (V ω)])
-        - P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]|
-      ≤ |P[fun ω => (ξ ω) ^ 2]
-          * (P[fun ω => steinSolutionDeriv z (V ω + ξ ω)]
-            - P[fun ω => steinSolutionDeriv z (V ω)])|
-        + |P[fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
-          - steinSolution z (V ω)
-          - ξ ω * steinSolutionDeriv z (V ω))]| := htri
-    _ ≤ (7 * P[fun ω => |ξ ω| ^ 3] + 8 * γ * P[fun ω => (ξ ω) ^ 2])
-        + (11 * P[fun ω => |ξ ω| ^ 3]
-          + 16 * γ * P[fun ω => (ξ ω) ^ 2]) :=
-        add_le_add hA hB
-    _ = 18 * P[fun ω => |ξ ω| ^ 3]
-        + 24 * γ * P[fun ω => (ξ ω) ^ 2] := by ring
+          - steinSolution z (V ω) - ξ ω * steinSolutionDeriv z (V ω))]|
+      ≤ 11 * P[fun ω => |ξ ω| ^ 3] + 16 * γ * P[fun ω => (ξ ω) ^ 2] := by
+    have hξmem2 : MemLp ξ 2 P := hξmem.mono_exponent (by norm_num)
+    have h := hbound (k := 2) (c := 2) (by norm_num) (hξmem2.integrable_norm_pow' (p := 2))
+      (hξmem.integrable_norm_pow' (p := 3))
+      (F := fun ω => ξ ω * (steinSolution z (V ω + ξ ω)
+        - steinSolution z (V ω) - ξ ω * steinSolutionDeriv z (V ω))) (fun ω => by
+        rw [abs_mul]
+        refine (mul_le_mul_of_nonneg_left (steinSolution_taylor_le z (V ω) (ξ ω))
+          (abs_nonneg _)).trans_eq ?_
+        rw [← sq_abs (ξ ω)]
+        ring)
+    norm_num [← mul_assoc] at h
+    exact h
+  unfold steinTerm
+  exact (abs_sub _ _).trans ((add_le_add hA hB).trans_eq (by ring))
 
 /-- Single-term Stein identity for leave-one-out. -/
 private lemma stein_leaveOneOut_term_eq {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {ξ : ℕ → Ω → ℝ} (hmeas : ∀ j, Measurable (ξ j))
-    (hindep : iIndepFun ξ P) {s : Finset ℕ}
-    (hmem : ∀ j ∈ s, MemLp (ξ j) 3 P)
-    {i : ℕ} (hi : i ∈ s) (z : ℝ) :
-    P[fun ω => (ξ i ω) ^ 2]
-        * (P[fun ω => steinSolutionDeriv z
-          ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)]
-          - P[fun ω => steinSolutionDeriv z
-            (∑ j ∈ s.erase i, ξ j ω)])
-        - P[fun ω => ξ i ω * (steinSolution z
-          ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)
-          - steinSolution z (∑ j ∈ s.erase i, ξ j ω)
-          - ξ i ω * steinSolutionDeriv z
-            (∑ j ∈ s.erase i, ξ j ω))]
+    {s : Finset ℕ} {i : ℕ} (hi : i ∈ s)
+    (hindep : ξ i ⟂ᵢ[P] (fun ω => ∑ j ∈ s.erase i, ξ j ω))
+    (hmem : MemLp (ξ i) 3 P) (z : ℝ) :
+    steinTerm P (ξ i) (fun ω => ∑ j ∈ s.erase i, ξ j ω) z
       = P[fun ω => (ξ i ω) ^ 2]
         * P[fun ω => steinSolutionDeriv z (∑ j ∈ s, ξ j ω)]
         - P[fun ω => ξ i ω * (steinSolution z (∑ j ∈ s, ξ j ω)
@@ -2971,147 +2479,30 @@ private lemma stein_leaveOneOut_term_eq {Ω : Type*}
   have hVmeas : Measurable
       (fun ω => ∑ j ∈ s.erase i, ξ j ω) :=
     Finset.measurable_sum _ (fun j _ => hmeas j)
-  have hW : ∀ ω, (∑ j ∈ s.erase i, ξ j ω) + ξ i ω
-      = ∑ j ∈ s, ξ j ω := by
-    intro ω
-    have h := Finset.add_sum_erase s (fun j => ξ j ω) hi
-    calc (∑ j ∈ s.erase i, ξ j ω) + ξ i ω
-        = ξ i ω + (∑ j ∈ s.erase i, ξ j ω) := by ring
-      _ = ∑ j ∈ s, ξ j ω := h
-  have hξmem1 : MemLp (ξ i) 1 P :=
-    (hmem i hi).mono_exponent (by norm_num)
-  have hξint : Integrable (ξ i) P :=
-    memLp_one_iff_integrable.mp hξmem1
-  have hfWae : AEStronglyMeasurable
-      (fun ω => steinSolution z (∑ j ∈ s, ξ j ω)) P :=
-    ((measurable_steinSolution z).comp hWmeas).aestronglyMeasurable
-  have hfWbd : ∀ᵐ ω ∂P,
-      ‖(fun ω => steinSolution z (∑ j ∈ s, ξ j ω)) ω‖ ≤ 2 :=
-    Filter.Eventually.of_forall
-      (fun ω => steinSolution_norm_le z _)
-  have hξfW : Integrable
-      (fun ω => ξ i ω * steinSolution z (∑ j ∈ s, ξ j ω)) P :=
-    hξint.mul_bdd hfWae hfWbd
-  have hfVae : AEStronglyMeasurable
-      (fun ω => steinSolution z
-        (∑ j ∈ s.erase i, ξ j ω)) P :=
-    ((measurable_steinSolution z).comp hVmeas).aestronglyMeasurable
-  have hfVbd : ∀ᵐ ω ∂P,
-      ‖(fun ω => steinSolution z
-        (∑ j ∈ s.erase i, ξ j ω)) ω‖ ≤ 2 :=
-    Filter.Eventually.of_forall
-      (fun ω => steinSolution_norm_le z _)
-  have hξfV : Integrable
-      (fun ω => ξ i ω * steinSolution z
-        (∑ j ∈ s.erase i, ξ j ω)) P :=
-    hξint.mul_bdd hfVae hfVbd
-  have hA : Integrable (fun ω => ξ i ω * (steinSolution z
-      (∑ j ∈ s, ξ j ω)
+  have hW : ∀ ω, (∑ j ∈ s.erase i, ξ j ω) + ξ i ω = ∑ j ∈ s, ξ j ω :=
+    fun ω => Finset.sum_erase_add _ _ hi
+  have hξint := hmem.integrable (by norm_num)
+  have hξfW := integrable_mul_comp_of_bound hξint hWmeas
+    (measurable_steinSolution z) (steinSolution_norm_le z)
+  have hξfV := integrable_mul_comp_of_bound hξint hVmeas
+    (measurable_steinSolution z) (steinSolution_norm_le z)
+  have hA : Integrable (fun ω => ξ i ω * (steinSolution z (∑ j ∈ s, ξ j ω)
       - steinSolution z (∑ j ∈ s.erase i, ξ j ω))) P := by
-    have e : (fun ω => ξ i ω * (steinSolution z (∑ j ∈ s, ξ j ω)
-        - steinSolution z (∑ j ∈ s.erase i, ξ j ω)))
-        = (fun ω => ξ i ω * steinSolution z (∑ j ∈ s, ξ j ω)
-          - ξ i ω * steinSolution z
-            (∑ j ∈ s.erase i, ξ j ω)) := by
-      funext ω
-      rw [mul_sub]
-    rw [e]
+    simp_rw [mul_sub]
     exact hξfW.sub hξfV
-  have hξmem2 : MemLp (ξ i) 2 P :=
-    (hmem i hi).mono_exponent (by norm_num)
-  have hξsq : Integrable (fun ω => (ξ i ω) ^ 2) P :=
-    hξmem2.integrable_sq
-  have hgVae : AEStronglyMeasurable
-      (fun ω => steinSolutionDeriv z
-        (∑ j ∈ s.erase i, ξ j ω)) P :=
-    ((measurable_steinSolutionDeriv z).comp
-      hVmeas).aestronglyMeasurable
-  have hgVbd : ∀ᵐ ω ∂P,
-      ‖(fun ω => steinSolutionDeriv z
-        (∑ j ∈ s.erase i, ξ j ω)) ω‖ ≤ 1 :=
-    Filter.Eventually.of_forall
-      (fun ω => steinSolutionDeriv_norm_le z _)
-  have hB : Integrable (fun ω => (ξ i ω) ^ 2
-      * steinSolutionDeriv z (∑ j ∈ s.erase i, ξ j ω)) P :=
-    hξsq.mul_bdd hgVae hgVbd
-  have hindep_fun : (∑ j ∈ s.erase i, ξ j) ⟂ᵢ[P] (ξ i) :=
-    hindep.indepFun_finsetSum_of_notMem hmeas
-      (Finset.notMem_erase i s)
-  have heq_fun : (∑ j ∈ s.erase i, ξ j)
-      = (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
-    funext ω
-    exact Finset.sum_apply _ _ _
-  have hindep_iV : (ξ i) ⟂ᵢ[P]
-      (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
-    have h := hindep_fun.symm
-    rwa [heq_fun] at h
-  have hφ : Measurable (fun x : ℝ => x ^ 2) :=
-    measurable_id.pow_const 2
-  have hψ : Measurable (steinSolutionDeriv z) :=
-    measurable_steinSolutionDeriv z
-  have hcomp := hindep_iV.comp hφ hψ
-  have hX : AEStronglyMeasurable
-      ((fun x : ℝ => x ^ 2) ∘ ξ i) P :=
-    (hφ.comp (hmeas i)).aestronglyMeasurable
-  have hY : AEStronglyMeasurable
-      (steinSolutionDeriv z ∘
-        (fun ω => ∑ j ∈ s.erase i, ξ j ω)) P :=
-    (hψ.comp hVmeas).aestronglyMeasurable
-  have hfact := IndepFun.integral_fun_mul_eq_mul_integral
-    hcomp hX hY
-  have hBeq : P[fun ω => (ξ i ω) ^ 2
-      * steinSolutionDeriv z (∑ j ∈ s.erase i, ξ j ω)]
-      = P[fun ω => (ξ i ω) ^ 2]
-        * P[fun ω => steinSolutionDeriv z
-          (∑ j ∈ s.erase i, ξ j ω)] := by
-    have e1 : (fun ω => ((fun x : ℝ => x ^ 2) ∘ ξ i) ω
-        * (steinSolutionDeriv z ∘
-          (fun ω => ∑ j ∈ s.erase i, ξ j ω)) ω)
-        = (fun ω => (ξ i ω) ^ 2
-          * steinSolutionDeriv z
-            (∑ j ∈ s.erase i, ξ j ω)) := by
-      funext ω
-      simp only [Function.comp_def]
-    have e2 : ((fun x : ℝ => x ^ 2) ∘ ξ i)
-        = (fun ω => (ξ i ω) ^ 2) := by
-      funext ω
-      simp only [Function.comp_def]
-    have e3 : (steinSolutionDeriv z ∘
-        (fun ω => ∑ j ∈ s.erase i, ξ j ω))
-        = (fun ω => steinSolutionDeriv z
-          (∑ j ∈ s.erase i, ξ j ω)) := rfl
-    rw [e1, e2, e3] at hfact
-    exact hfact
-  have hCeq : P[fun ω => ξ i ω * (steinSolution z
-      ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)
-      - steinSolution z (∑ j ∈ s.erase i, ξ j ω)
-      - ξ i ω * steinSolutionDeriv z
-        (∑ j ∈ s.erase i, ξ j ω))]
-      = P[fun ω => ξ i ω * (steinSolution z (∑ j ∈ s, ξ j ω)
-        - steinSolution z (∑ j ∈ s.erase i, ξ j ω))]
-        - P[fun ω => (ξ i ω) ^ 2
-          * steinSolutionDeriv z
-            (∑ j ∈ s.erase i, ξ j ω)] := by
-    have eC : (fun ω => ξ i ω * (steinSolution z
-        ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)
-        - steinSolution z (∑ j ∈ s.erase i, ξ j ω)
-        - ξ i ω * steinSolutionDeriv z
-          (∑ j ∈ s.erase i, ξ j ω)))
-        = (fun ω => (ξ i ω * (steinSolution z (∑ j ∈ s, ξ j ω)
-          - steinSolution z (∑ j ∈ s.erase i, ξ j ω)))
-          - ((ξ i ω) ^ 2 * steinSolutionDeriv z
-            (∑ j ∈ s.erase i, ξ j ω))) := by
-      funext ω
-      rw [hW ω]
-      ring
-    rw [eC, integral_sub hA hB]
-  have eDf : (fun ω => steinSolutionDeriv z
-      ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω))
-      = (fun ω => steinSolutionDeriv z
-        (∑ j ∈ s, ξ j ω)) := by
-    funext ω
-    rw [hW ω]
-  rw [eDf, hCeq, hBeq]
+  have hξmem2 : MemLp (ξ i) 2 P := hmem.mono_exponent (by norm_num)
+  have hB := integrable_mul_comp_of_bound hξmem2.integrable_sq hVmeas
+    (measurable_steinSolutionDeriv z) (steinSolutionDeriv_norm_le z)
+  have hφ : Measurable (fun x : ℝ => x ^ 2) := measurable_id.pow_const 2
+  have hBeq : P[fun ω => (ξ i ω) ^ 2 * steinSolutionDeriv z (∑ j ∈ s.erase i, ξ j ω)]
+      = P[fun ω => (ξ i ω) ^ 2] * P[fun ω => steinSolutionDeriv z (∑ j ∈ s.erase i, ξ j ω)] :=
+    (hindep.comp hφ (measurable_steinSolutionDeriv z)).integral_fun_mul_eq_mul_integral
+      hξmem2.integrable_sq.aestronglyMeasurable
+      ((measurable_steinSolutionDeriv z).comp hVmeas).aestronglyMeasurable
+  have hmul (x a b : ℝ) : x * (a - x * b) = x * a - x ^ 2 * b := by ring
+  unfold steinTerm
+  simp_rw [hW, hmul]
+  rw [integral_sub hA hB, hBeq]
   ring
 
 /-- Inner Berry–Esseen bound for `0 < γ ≤ 1/8`. -/
@@ -3127,16 +2518,10 @@ private lemma berry_esseen_finsetSum_pos {Ω : Type*}
     (z : ℝ) :
     |P.real {ω | ∑ j ∈ s, ξ j ω ≤ z} - stdNormalCDF z|
       ≤ 42 * γ := by
-  set T : ℕ → ℝ := fun i => P[fun ω => (ξ i ω) ^ 2]
-    * (P[fun ω => steinSolutionDeriv z
-      ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)]
-      - P[fun ω => steinSolutionDeriv z
-        (∑ j ∈ s.erase i, ξ j ω)])
-    - P[fun ω => ξ i ω * (steinSolution z
-      ((∑ j ∈ s.erase i, ξ j ω) + ξ i ω)
-      - steinSolution z (∑ j ∈ s.erase i, ξ j ω)
-      - ξ i ω * steinSolutionDeriv z
-        (∑ j ∈ s.erase i, ξ j ω))]
+  let T (i : ℕ) := steinTerm P (ξ i) (fun ω => ∑ j ∈ s.erase i, ξ j ω) z
+  have hindep_iV (i : ℕ) : ξ i ⟂ᵢ[P] (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
+    rw [← Finset.sum_fn]
+    exact (hindep.indepFun_finsetSum_of_notMem hmeas (Finset.notMem_erase i s)).symm
   have hTi : ∀ i ∈ s, |T i|
       ≤ 18 * P[fun ω => |ξ i ω| ^ 3]
         + 24 * γ * P[fun ω => (ξ i ω) ^ 2] := by
@@ -3198,65 +2583,16 @@ private lemma berry_esseen_finsetSum_pos {Ω : Type*}
       fun r hr => measureReal_window_finsetSum_le hmeas
         hindep hmem_erase hmean_erase hvar_lo hvar_hi
         hγpos hγ3_erase z r hr
-    have hmem2_erase : ∀ j ∈ s.erase i,
-        MemLp (ξ j) 2 P := by
-      intro j hj
-      exact (hmem j (Finset.mem_of_mem_erase hj)).mono_exponent
-        (by norm_num)
-    have hVmem2 : MemLp
-        (fun ω => ∑ j ∈ s.erase i, ξ j ω) 2 P :=
-      memLp_finsetSum _ hmem2_erase
-    have hVabs1 : P[fun ω => |∑ j ∈ s.erase i, ξ j ω|]
-        ≤ Real.sqrt
-          (P[fun ω => (∑ j ∈ s.erase i, ξ j ω) ^ 2]) :=
-      integral_abs_le_sqrt_integral_sq hVmem2
-    have hN7 : P[fun ω => (∑ j ∈ s.erase i, ξ j ω) ^ 2]
-        = ∑ j ∈ s.erase i, P[fun ω => (ξ j ω) ^ 2] :=
-      integral_sq_finsetSum_of_iIndepFun hindep
-        hmem2_erase hmean_erase
-    have hVsq_le : P[fun ω =>
-        (∑ j ∈ s.erase i, ξ j ω) ^ 2] ≤ 1 := by
-      rw [hN7]
-      exact hvar_hi
-    have hVabs : P[fun ω =>
-        |∑ j ∈ s.erase i, ξ j ω|] ≤ 1 := by
-      have hsqrt : Real.sqrt
-          (P[fun ω => (∑ j ∈ s.erase i, ξ j ω) ^ 2])
-          ≤ 1 :=
-        Real.sqrt_le_one.mpr hVsq_le
-      exact le_trans hVabs1 hsqrt
+    have hVabs := integral_abs_finsetSum_le_one hindep hmem_erase hmean_erase hvar_hi
     have hVmeas : Measurable
         (fun ω => ∑ j ∈ s.erase i, ξ j ω) :=
       Finset.measurable_sum _ (fun j _ => hmeas j)
-    have hint1 : ∀ j ∈ s.erase i,
-        Integrable (ξ j) P := by
-      intro j hj
-      have h1 : MemLp (ξ j) 1 P :=
-        (hmem j (Finset.mem_of_mem_erase hj)).mono_exponent
-          (by norm_num)
-      exact memLp_one_iff_integrable.mp h1
-    have hVint : Integrable
-        (fun ω => ∑ j ∈ s.erase i, ξ j ω) P :=
-      integrable_finsetSum _ hint1
-    have hindep_fun : (∑ j ∈ s.erase i, ξ j) ⟂ᵢ[P]
-        (ξ i) :=
-      hindep.indepFun_finsetSum_of_notMem hmeas
-        (Finset.notMem_erase i s)
-    have heq_fun : (∑ j ∈ s.erase i, ξ j)
-        = (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
-      funext ω
-      exact Finset.sum_apply _ _ _
-    have hindep_iV : (ξ i) ⟂ᵢ[P]
-        (fun ω => ∑ j ∈ s.erase i, ξ j ω) := by
-      have h := hindep_fun.symm
-      rwa [heq_fun] at h
-    exact stein_term_bound (hmeas i) hVmeas hindep_iV
+    have hVint : Integrable (fun ω => ∑ j ∈ s.erase i, ξ j ω) P :=
+      integrable_finsetSum _ (fun j hj => (hmem_erase j hj).integrable (by norm_num))
+    exact stein_term_bound (hmeas i) hVmeas (hindep_iV i)
       (hmem i hi) hVint hVabs hγpos.le hwin
-  have hint : ∀ i ∈ s, Integrable (ξ i) P := by
-    intro i hi
-    have h1 : MemLp (ξ i) 1 P :=
-      (hmem i hi).mono_exponent (by norm_num)
-    exact memLp_one_iff_integrable.mp h1
+  have hint : ∀ i ∈ s, Integrable (ξ i) P :=
+    fun i hi => (hmem i hi).integrable (by norm_num)
   have hN8 := integral_sum_mul_eq_sum_leaveOneOut hmeas
     hindep hint hmean (measurable_steinSolution z)
     (steinSolution_norm_le z)
@@ -3272,16 +2608,7 @@ private lemma berry_esseen_finsetSum_pos {Ω : Type*}
       = ∑ i ∈ s, P[fun ω => (ξ i ω) ^ 2]
         * P[fun ω => steinSolutionDeriv z
           (∑ j ∈ s, ξ j ω)] := by
-    calc (P[fun ω => steinSolutionDeriv z
-        (∑ j ∈ s, ξ j ω)] : ℝ)
-        = 1 * P[fun ω => steinSolutionDeriv z
-          (∑ j ∈ s, ξ j ω)] := by rw [one_mul]
-      _ = (∑ i ∈ s, P[fun ω => (ξ i ω) ^ 2])
-          * P[fun ω => steinSolutionDeriv z
-            (∑ j ∈ s, ξ j ω)] := by rw [hvar]
-      _ = ∑ i ∈ s, P[fun ω => (ξ i ω) ^ 2]
-          * P[fun ω => steinSolutionDeriv z
-            (∑ j ∈ s, ξ j ω)] := by rw [Finset.sum_mul]
+    rw [← Finset.sum_mul, hvar, one_mul]
   have hdecomp : P.real {ω | ∑ j ∈ s, ξ j ω ≤ z}
       - stdNormalCDF z
       = ∑ i ∈ s, T i := by
@@ -3294,18 +2621,9 @@ private lemma berry_esseen_finsetSum_pos {Ω : Type*}
             (∑ j ∈ s, ξ j ω)
             - steinSolution z
               (∑ j ∈ s.erase i, ξ j ω))]) := by
-      have hcongr : ∀ i ∈ s, T i
-          = P[fun ω => (ξ i ω) ^ 2]
-            * P[fun ω => steinSolutionDeriv z
-              (∑ j ∈ s, ξ j ω)]
-            - P[fun ω => ξ i ω * (steinSolution z
-              (∑ j ∈ s, ξ j ω)
-              - steinSolution z
-                (∑ j ∈ s.erase i, ξ j ω))] :=
-        fun i hi => stein_leaveOneOut_term_eq hmeas
-          hindep hmem hi z
       rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl hcongr
+      exact Finset.sum_congr rfl fun i hi =>
+        stein_leaveOneOut_term_eq hmeas hi (hindep_iV i) (hmem i hi) z
     rw [hsum, ← hED, ← hN8pt]
     exact hstein
   calc |P.real {ω | ∑ j ∈ s, ξ j ω ≤ z} - stdNormalCDF z|
