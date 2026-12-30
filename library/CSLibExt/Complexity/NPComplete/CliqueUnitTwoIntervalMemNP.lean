@@ -10,12 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CliqueUnitTwoIntervalDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -30,19 +26,15 @@ This module proves `cliqueUnitTwoInterval_mem_NP`: CLIQUE on unit 2-interval gra
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueUnitTwoInterval
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open UnitTwoIntervalGraphRecognition (IsUnitTwoIntervalGraph)
-open GraphColoring.Verification (ok)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
--- A certificate for an instance `(n, E, K)` is a tuple `(C, Q, D, L)`: colors for the endpoints
--- of every edge of `E` (the GRAPH COLORING certificate `GraphColoring.Verification.ok` with `n`
--- colors, which certifies that `E` is a simple edge list), a list `Q` of the `K` vertices of a
--- clique, a scale `D > 0`, and rows `(v, (a₀, b₀), (a₁, b₁))` giving each edge endpoint `v` the
--- two closed intervals `[a₀ / D, b₀ / D]` and `[a₁ / D, b₁ / D]`, with `aⱼ + D = bⱼ`. Vertices
--- that are no edge endpoint get no row.
+-- A certificate for an instance `(n, E, K)` is a triple `(Q, D, L)`: a list `Q` of the `K`
+-- vertices of a clique, a scale `D > 0`, and rows `(v, (a₀, b₀), (a₁, b₁))` giving each edge
+-- endpoint `v` the two closed intervals `[a₀ / D, b₀ / D]` and `[a₁ / D, b₁ / D]`, with
+-- `aⱼ + D = bⱼ`. Vertices that are no edge endpoint get no row.
 
 -- Unfolding the definitions of `CliqueUnitTwoIntervalDefs` and of
 -- `UnitTwoIntervalGraphRecognitionDefs`.
@@ -86,8 +78,8 @@ private abbrev Iv := ℕ × ℕ
 -- A vertex and its two intervals.
 private abbrev Row := ℕ × Iv × Iv
 
--- Edge colors, clique vertices, scale, rows.
-private abbrev Cert := List Edge × List ℕ × ℕ × List Row
+-- Clique vertices, scale, rows.
+private abbrev Cert := List ℕ × ℕ × List Row
 
 /-! ### The decoded check -/
 
@@ -107,20 +99,28 @@ private def rowOk (D : ℕ) (E : List Edge) (L : List Row) (x : Row) : Bool :=
 private def covered (L : List Row) (e : Edge) : Bool :=
   L.any (fun x => decide (x.1 = e.1)) && L.any (fun x => decide (x.1 = e.2))
 
-private def check (n K : ℕ) (E C : List Edge) (Q : List ℕ) (D : ℕ) (L : List Row) : Bool :=
-  ok n n E C && !decide (K = 0) && !decide (n < K) && decide Q.Nodup &&
+private def check (n K : ℕ) (E : List Edge) (Q : List ℕ) (D : ℕ) (L : List Row) : Bool :=
+  decide E.Nodup && E.all (fun e => decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) &&
+    !decide ((e.2, e.1) ∈ E)) && !decide (K = 0) && !decide (n < K) && decide Q.Nodup &&
     Q.all (fun q => decide (q < n)) && decide (Q.length = K) &&
     Q.all (fun p => Q.all fun q => decide (p = q) || E.any (joinsEdge p q)) &&
     !decide (D = 0) && E.all (covered L) && L.all (rowOk D E L)
 
-private theorem check_iff (n K : ℕ) (E C : List Edge) (Q : List ℕ) (D : ℕ) (L : List Row) :
-    check n K E C Q D L = true ↔ ok n n E C = true ∧ 0 < K ∧ K ≤ n ∧ Q.Nodup ∧
+private theorem check_iff (n K : ℕ) (E : List Edge) (Q : List ℕ) (D : ℕ) (L : List Row) :
+    check n K E Q D L = true ↔ E.Nodup ∧
+      (∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E) ∧ 0 < K ∧ K ≤ n ∧ Q.Nodup ∧
       (∀ q ∈ Q, q < n) ∧ Q.length = K ∧
       (∀ p ∈ Q, ∀ q ∈ Q, p = q ∨ E.any (joinsEdge p q) = true) ∧ 0 < D ∧
       (∀ e ∈ E, covered L e = true) ∧ ∀ x ∈ L, rowOk D E L x = true := by
   simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
     decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true, not_lt, and_assoc,
-    Nat.pos_iff_ne_zero]
+    Nat.pos_iff_ne_zero, ne_eq]
+
+private theorem polyRaw_check : PolyRaw fun z : CliqueUnitTwoIntervalInstance × Cert =>
+    check z.1.1 z.1.2.2 z.1.2.1 z.2.1 z.2.2.1 z.2.2.2 := by
+  unfold check covered rowOk cross meet joinsEdge
+  simp only [← List.dedup_eq_self, Bool.beq_eq_decide_eq]
+  fun_prop
 
 private theorem any_joinsEdge (E : List Edge) (u v : ℕ) :
     E.any (joinsEdge u v) = true ↔ (u, v) ∈ E ∨ (v, u) ∈ E := by
@@ -299,11 +299,10 @@ private theorem model_of_rows {n D : ℕ} {E : List Edge} {L : List Row} (hD : 0
     simp only [real_near hD]
     exact (hpair u v hne).symm
 
-private theorem sound {n K D : ℕ} {E C : List Edge} {Q : List ℕ} {L : List Row}
-    (h : check n K E C Q D L = true) :
+private theorem sound {n K D : ℕ} {E : List Edge} {Q : List ℕ} {L : List Row}
+    (h : check n K E Q D L = true) :
     WellFormed (n, E, K) ∧ CliqueUnitTwoIntervalFeasible (n, E, K) := by
-  obtain ⟨hok, hK, hKn, hnd, hlt, hKQ, hpairs, hD, hc, hr⟩ := (check_iff n K E C Q D L).1 h
-  obtain ⟨hE₁, hE₂⟩ := (GraphColoring.Verification.sound hok).1
+  obtain ⟨hE₁, hE₂, hK, hKn, hnd, hlt, hKQ, hpairs, hD, hc, hr⟩ := (check_iff n K E Q D L).1 h
   refine ⟨(wellFormed_def _).2 ⟨⟨hE₁, hE₂⟩, hK, hKn, ?_⟩,
     (cliqueUnitTwoIntervalFeasible_def _).2 ?_⟩
   · rw [graph_def]
@@ -364,184 +363,53 @@ private theorem scaled_le_iff {D a b r s : ℕ} (hr : r < D) (hs : s < D) :
     rw [Nat.mul_add] at this
     exact iff_of_false (by omega) (by omega)
 
--- Integer parts, with every gap of two or more between consecutive values shrunk to two.
-private def squeeze (T : Finset ℤ) (t : ℤ) : ℕ :=
-  2 * (T.filter (· < t)).card - (T.filter fun s => s < t ∧ s + 1 ∈ T).card
+-- The number of elements of `S` below `a`.
+private def rank {α : Type} [LinearOrder α] (S : Finset α) (a : α) : ℕ := (S.filter (· < a)).card
 
-private theorem squeeze_step {T : Finset ℤ} {s t : ℤ} (hst : s ≤ t) :
-    ∃ a b, (T.filter (· < t)).card = (T.filter (· < s)).card + a ∧
-      (T.filter fun r => r < t ∧ r + 1 ∈ T).card =
-        (T.filter fun r => r < s ∧ r + 1 ∈ T).card + b ∧
-      b ≤ a ∧ a = (T.filter fun r => s ≤ r ∧ r < t).card ∧
-      b = (T.filter fun r => s ≤ r ∧ r < t ∧ r + 1 ∈ T).card := by
-  refine ⟨_, _, ?_, ?_, ?_, rfl, rfl⟩
-  · rw [← Finset.card_union_of_disjoint]
-    · congr 1
-      ext r
-      simp only [Finset.mem_filter, Finset.mem_union]
-      constructor
-      · rintro ⟨hr, hrt⟩
-        by_cases h : r < s
-        · exact Or.inl ⟨hr, h⟩
-        · exact Or.inr ⟨hr, not_lt.mp h, hrt⟩
-      · rintro (⟨hr, h⟩ | ⟨hr, -, h⟩)
-        · exact ⟨hr, lt_of_lt_of_le h hst⟩
-        · exact ⟨hr, h⟩
-    · rw [Finset.disjoint_filter]
-      intro r _ h₁ h₂
-      exact absurd h₂.1 (not_le.mpr h₁)
-  · rw [← Finset.card_union_of_disjoint]
-    · congr 1
-      ext r
-      simp only [Finset.mem_filter, Finset.mem_union]
-      constructor
-      · rintro ⟨hr, hrt, hr1⟩
-        by_cases h : r < s
-        · exact Or.inl ⟨hr, h, hr1⟩
-        · exact Or.inr ⟨hr, not_lt.mp h, hrt, hr1⟩
-      · rintro (⟨hr, h, hr1⟩ | ⟨hr, -, h, hr1⟩)
-        · exact ⟨hr, lt_of_lt_of_le h hst, hr1⟩
-        · exact ⟨hr, h, hr1⟩
-    · rw [Finset.disjoint_filter]
-      intro r _ h₁ h₂
-      exact absurd h₂.1 (not_le.mpr h₁.1)
-  · exact Finset.card_le_card fun r hr => by
-      simp only [Finset.mem_filter] at hr ⊢
-      exact ⟨hr.1, hr.2.1, hr.2.2.1⟩
+private theorem rank_lt {α : Type} [LinearOrder α] (S : Finset α) (a : α) :
+    rank S a < S.card + 1 :=
+  Nat.lt_succ_of_le (Finset.card_filter_le _ _)
 
-private theorem squeeze_le (T : Finset ℤ) (t : ℤ) :
-    (T.filter fun s => s < t ∧ s + 1 ∈ T).card ≤ (T.filter (· < t)).card :=
-  Finset.card_le_card fun r hr => by
-    simp only [Finset.mem_filter] at hr ⊢
-    exact ⟨hr.1, hr.2.1⟩
+private theorem rank_le_iff {α : Type} [LinearOrder α] {S : Finset α} {a b : α} (hb : b ∈ S) :
+    rank S a ≤ rank S b ↔ a ≤ b := by
+  refine ⟨fun h => not_lt.1 fun hba => h.not_gt (Finset.card_lt_card ?_), fun h =>
+    Finset.card_le_card fun c hc => ?_⟩
+  · refine Finset.ssubset_iff_of_subset (fun c hc => ?_) |>.2 ⟨b, by simp [hb, hba], by simp⟩
+    simp only [Finset.mem_filter] at hc ⊢
+    exact ⟨hc.1, hc.2.trans hba⟩
+  · simp only [Finset.mem_filter] at hc ⊢
+    exact ⟨hc.1, hc.2.trans_le h⟩
 
-private theorem squeeze_mono {T : Finset ℤ} {s t : ℤ} (hst : s ≤ t) :
-    squeeze T s ≤ squeeze T t := by
-  obtain ⟨a, b, ha, hb, hab, -, -⟩ := squeeze_step (T := T) hst
-  have := squeeze_le T s
-  unfold squeeze
-  omega
-
-private theorem squeeze_succ {T : Finset ℤ} {s : ℤ} (hs : s ∈ T) (hs' : s + 1 ∈ T) :
-    squeeze T (s + 1) = squeeze T s + 1 := by
-  obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ := squeeze_step (T := T) (show s ≤ s + 1 by omega)
-  have h₁ : (T.filter fun r => s ≤ r ∧ r < s + 1) = {s} := by
+private theorem rank_add_one {U : Finset ℤ} {t : ℤ} (ht : t ∈ U) :
+    rank U (t + 1) = rank U t + 1 := by
+  have h : U.filter (· < t + 1) = insert t (U.filter (· < t)) := by
     ext r
-    simp only [Finset.mem_filter, Finset.mem_singleton]
+    simp only [Finset.mem_filter, Finset.mem_insert]
     constructor
-    · rintro ⟨-, h₁, h₂⟩
-      omega
-    · rintro rfl
-      exact ⟨hs, le_rfl, by omega⟩
-  have h₂ : (T.filter fun r => s ≤ r ∧ r < s + 1 ∧ r + 1 ∈ T) = {s} := by
-    ext r
-    simp only [Finset.mem_filter, Finset.mem_singleton]
-    constructor
-    · rintro ⟨-, h₁, h₂, -⟩
-      omega
-    · rintro rfl
-      exact ⟨hs, le_rfl, by omega, hs'⟩
-  rw [h₁, Finset.card_singleton] at ha
-  rw [h₂, Finset.card_singleton] at hb
-  have := squeeze_le T s
-  unfold squeeze
-  omega
+    · rintro ⟨hr, h⟩
+      exact (show r = t ∨ r < t by omega).imp_right fun h => ⟨hr, h⟩
+    · rintro (rfl | ⟨hr, h⟩)
+      exacts [⟨ht, by omega⟩, ⟨hr, by omega⟩]
+  rw [rank, h, Finset.card_insert_of_notMem (by simp), rank]
 
-private theorem squeeze_gap {T : Finset ℤ} {s t : ℤ} (hs : s ∈ T) (hst : s + 2 ≤ t) :
-    squeeze T s + 2 ≤ squeeze T t := by
-  obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ := squeeze_step (T := T) (show s ≤ t by omega)
-  have hsA : s ∈ T.filter fun r => s ≤ r ∧ r < t :=
-    Finset.mem_filter.mpr ⟨hs, le_rfl, by omega⟩
-  have := squeeze_le T s
-  by_cases h1 : s + 1 ∈ T
-  · -- Two values in the window.
-    have h2 : 2 ≤ (T.filter fun r => s ≤ r ∧ r < t).card := by
-      have hsub : ({s, s + 1} : Finset ℤ) ⊆ T.filter fun r => s ≤ r ∧ r < t := by
-        intro r hr
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hr
-        rcases hr with rfl | rfl
-        · exact hsA
-        · exact Finset.mem_filter.mpr ⟨h1, by omega, by omega⟩
-      have := Finset.card_le_card hsub
-      rwa [Finset.card_pair (by omega)] at this
-    unfold squeeze
-    omega
-  · -- The window value `s` is not followed by a value.
-    have h2 : (T.filter fun r => s ≤ r ∧ r < t ∧ r + 1 ∈ T).card + 1 ≤
-        (T.filter fun r => s ≤ r ∧ r < t).card := by
-      have hsub : insert s (T.filter fun r => s ≤ r ∧ r < t ∧ r + 1 ∈ T) ⊆
-          T.filter fun r => s ≤ r ∧ r < t := by
-        intro r hr
-        rcases Finset.mem_insert.mp hr with rfl | hr
-        · exact hsA
-        · simp only [Finset.mem_filter] at hr ⊢
-          exact ⟨hr.1, hr.2.1, hr.2.2.1⟩
-      have := Finset.card_le_card hsub
-      rwa [Finset.card_insert_of_notMem (by simp [h1])] at this
-    have h3 := Finset.card_pos.mpr ⟨s, hsA⟩
-    unfold squeeze
-    omega
-
-private theorem squeeze_lt_iff {T : Finset ℤ} {s t : ℤ} (hs : s ∈ T) (ht : t ∈ T) :
-    squeeze T s < squeeze T t + 1 ↔ s < t + 1 := by
-  constructor
-  · intro h
-    by_contra h'
-    rcases (show s = t + 1 ∨ t + 2 ≤ s by omega) with rfl | h''
-    · have := squeeze_succ ht hs
-      omega
-    · have := squeeze_gap ht h''
-      omega
-  · intro h
-    have := squeeze_mono (T := T) (show s ≤ t by omega)
-    omega
-
-private theorem squeeze_eq_iff {T : Finset ℤ} {s t : ℤ} (hs : s ∈ T) (ht : t ∈ T) :
-    squeeze T s = squeeze T t + 1 ↔ s = t + 1 := by
-  constructor
-  · intro h
-    by_contra h'
-    rcases (show s ≤ t ∨ t + 2 ≤ s by omega) with h'' | h''
-    · have := squeeze_mono (T := T) h''
-      omega
-    · have := squeeze_gap ht h''
-      omega
-  · rintro rfl
-    exact squeeze_succ ht hs
-
-private theorem squeeze_le_card (T : Finset ℤ) (t : ℤ) : squeeze T t ≤ 2 * T.card := by
-  have := Finset.card_filter_le T (· < t)
-  unfold squeeze
-  omega
-
--- The position of a fractional part among all of them.
-private noncomputable def fracRank (F : Finset ℝ) (f : ℝ) : ℕ :=
-  if h : f ∈ F then ((F.orderIsoOfFin rfl).symm ⟨f, h⟩ : ℕ) else 0
-
-private theorem fracRank_le_iff {F : Finset ℝ} {f g : ℝ} (hf : f ∈ F) (hg : g ∈ F) :
-    fracRank F f ≤ fracRank F g ↔ f ≤ g := by
-  simp only [fracRank, hf, hg, dite_true]
-  rw [← Fin.le_iff_val_le_val, OrderIso.le_iff_le, Subtype.mk_le_mk]
-
-private theorem fracRank_lt (F : Finset ℝ) (f : ℝ) : fracRank F f < F.card + 1 := by
-  by_cases h : f ∈ F
-  · simp only [fracRank, h, dite_true]
-    exact Nat.lt_succ_of_lt (Fin.isLt _)
-  · simp [fracRank, h]
-
--- The rounded position of a real number, in units of `1 / (|F| + 1)`.
+-- The rounded position of a real number, in units of `1 / (|F| + 1)`. Its integer part counts the
+-- elements of `T` and their successors below `⌊x⌋`, which shrinks long gaps in `T`.
 private noncomputable def place (T : Finset ℤ) (F : Finset ℝ) (x : ℝ) : ℕ :=
-  (F.card + 1) * squeeze T ⌊x⌋ + fracRank F (Int.fract x)
+  (F.card + 1) * rank (T ∪ T.image (· + 1)) ⌊x⌋ + rank F (Int.fract x)
 
 private theorem place_le_iff {X : Finset ℝ} {x y : ℝ} (hx : x ∈ X) (hy : y ∈ X) :
     place (X.image Int.floor) (X.image Int.fract) x ≤
         place (X.image Int.floor) (X.image Int.fract) y + ((X.image Int.fract).card + 1) ↔
       x ≤ y + 1 := by
+  have hx' := Finset.mem_image_of_mem Int.floor hx
+  have hy' := Finset.mem_image_of_mem Int.floor hy
+  have hU := Finset.mem_union_left ((X.image Int.floor).image (· + 1)) hy'
   unfold place
-  rw [scaled_le_iff (fracRank_lt _ _) (fracRank_lt _ _), le_add_one_iff,
-    squeeze_lt_iff (Finset.mem_image_of_mem _ hx) (Finset.mem_image_of_mem _ hy),
-    squeeze_eq_iff (Finset.mem_image_of_mem _ hx) (Finset.mem_image_of_mem _ hy),
-    fracRank_le_iff (Finset.mem_image_of_mem _ hx) (Finset.mem_image_of_mem _ hy)]
+  rw [scaled_le_iff (rank_lt _ _) (rank_lt _ _), le_add_one_iff,
+    rank_le_iff (Finset.mem_image_of_mem _ hy), Nat.lt_succ_iff, Int.lt_add_one_iff,
+    rank_le_iff hU, ← rank_add_one hU, le_antisymm_iff (a := rank _ _),
+    rank_le_iff (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hy')),
+    rank_le_iff (Finset.mem_union_left _ hx'), ← le_antisymm_iff]
 
 -- Both endpoints of every edge, in order.
 private def touched (E : List Edge) : List ℕ := E.flatMap fun e => [e.1, e.2]
@@ -554,16 +422,10 @@ private theorem touched_length (E : List Edge) : (touched E).length = 2 * E.leng
       List.length_nil] at ih ⊢
     omega
 
-private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E, K))
+private theorem complete {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E, K))
     (hf : CliqueUnitTwoIntervalFeasible (n, E, K)) :
-    ∃ (C : List Edge) (Q : List ℕ) (D : ℕ) (L : List Row), check n K E C Q D L = true ∧
-      C.length = E.length ∧ (∀ c ∈ C, c.1 < 2 * E.length ∧ c.2 < 2 * E.length) ∧
-      Q.length ≤ 2 * E.length + 1 ∧ (∀ q ∈ Q, q < n) ∧ D ≤ 4 * E.length + 1 ∧
-      L.length = 2 * E.length ∧ ∀ z ∈ L, z.1 < n ∧
-        z.2.1.1 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.1.2 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.2.1 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.2.2 < (4 * E.length + 1) * (8 * E.length + 2) := by
+    ∃ w : Cert, check n K E w.1 w.2.1 w.2.2 = true ∧ (bitEncode w).length ≤
+      4096 * ((bitEncode ((n, E, K) : CliqueUnitTwoIntervalInstance)).length + 1) ^ 3 := by
   classical
   obtain ⟨⟨hnd, hE⟩, hK, hKn, hU⟩ := (wellFormed_def _).1 hw
   dsimp only at hnd hE hK hKn
@@ -572,11 +434,6 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
   obtain ⟨S, hKS, hS⟩ := (cliqueUnitTwoIntervalFeasible_def _).1 hf
   rw [graph_def] at hS
   dsimp only at hKS hS hadj hdisj
-  -- Edge colors with `n` colors.
-  obtain ⟨C, hok, hClen, hCb⟩ := GraphColoring.Verification.complete (n := n) (K := n) (es := E)
-    ⟨hnd, hE⟩ (by
-      unfold GraphColoring.GraphColoringFeasible
-      simpa using (GraphColoring.Graph (n, E, n)).colorable_of_fintype)
   -- The vertices that are edge endpoints.
   let vs : List ℕ := touched E
   have hvs_lt {u : ℕ} (hu : u ∈ vs) : u < n := by
@@ -631,13 +488,15 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
     change (X.image Int.fract).card + 1 ≤ _
     omega
   have hposb (x : ℝ) : pos x + D < (4 * E.length + 1) * (8 * E.length + 2) := by
-    have h₁ := squeeze_le_card (X.image Int.floor) ⌊x⌋
-    have h₂ := Finset.card_image_le (s := X) (f := Int.floor)
-    have h₃ : fracRank (X.image Int.fract) (Int.fract x) < D := fracRank_lt _ _
-    have h₄ : squeeze (X.image Int.floor) ⌊x⌋ ≤ 8 * E.length := by omega
-    have h₅ := Nat.mul_le_mul_left D h₄
-    have h₆ := Nat.mul_le_mul_right (8 * E.length + 2) hD
-    change D * squeeze (X.image Int.floor) ⌊x⌋ + fracRank (X.image Int.fract) (Int.fract x) + D < _
+    let U := X.image Int.floor ∪ (X.image Int.floor).image (· + 1)
+    have h₁ := rank_lt U ⌊x⌋
+    have h₂ : U.card ≤ _ := Finset.card_union_le _ _
+    have h₃ := Finset.card_image_le (s := X.image Int.floor) (f := (· + 1))
+    have h₄ := Finset.card_image_le (s := X) (f := Int.floor)
+    have h₅ : rank (X.image Int.fract) (Int.fract x) < D := rank_lt _ _
+    have h₆ := Nat.mul_le_mul_left D (show rank U ⌊x⌋ ≤ 8 * E.length by omega)
+    have h₇ := Nat.mul_le_mul_right (8 * E.length + 2) hD
+    change D * rank U ⌊x⌋ + rank (X.image Int.fract) (Int.fract x) + D < _
     nlinarith
   let row : ℕ → Row := fun u =>
     (u, (pos (lv u 0), pos (lv u 0) + D), (pos (lv u 1), pos (lv u 1) + D))
@@ -645,9 +504,10 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
       (if j = 0 then (row u).2.1.1 else (row u).2.2.1) = pos (lv u j) := by
     fin_cases j <;> rfl
   let L : List Row := vs.map row
-  refine ⟨C, Q, D, L, ?_, hClen, hCb, hQbound, fun q hq => ?_, hD, ?_, ?_⟩
+  refine ⟨(Q, D, L), ?_, ?_⟩
   · rw [check_iff]
-    refine ⟨hok, hK, hKn, Finset.nodup_toList _, fun q hq => ?_, hQlen, ?_, by omega, ?_, ?_⟩
+    refine ⟨hnd, hE, hK, hKn, Finset.nodup_toList _, fun q hq => ?_, hQlen, ?_, Nat.succ_pos _,
+      ?_, ?_⟩
     · obtain ⟨v, -, rfl⟩ := hQ.mp hq
       exact v.isLt
     · intro p hp q hq
@@ -689,171 +549,58 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
       refine exists_congr fun j => exists_congr fun k => ?_
       rw [hstart, hstart, near, hpos hu hv, hpos hv hu]
       simp only [lv, hun, hvn, dite_true]
-  · obtain ⟨v, -, rfl⟩ := hQ.mp hq
-    exact v.isLt
-  · simp only [L, List.length_map]
-    exact touched_length E
-  · intro z hz
-    simp only [L, List.mem_map] at hz
-    obtain ⟨u, hu, rfl⟩ := hz
-    have h₀ := hposb (lv u 0)
-    have h₁ := hposb (lv u 1)
-    have hD1 : 0 < D := Nat.succ_pos _
-    exact ⟨hvs_lt hu, by simp only [row]; omega, by simp only [row]; omega,
-      by simp only [row]; omega, by simp only [row]; omega⟩
-
-/-! ### Polynomial-time checks -/
-
-private def accepts (i : CliqueUnitTwoIntervalInstance) (w : Cert) : Bool :=
-  check i.1 i.2.2 i.2.1 w.1 w.2.1 w.2.2.1 w.2.2.2
-
--- Executable form of the decoded check for the bit-string examples.
-private def verify (q : List Bool × List Bool) : Bool :=
-  match bitDecode q.1, bitDecode q.2 with
-  | some i, some w => accepts i w
-  | _, _ => false
-
-private theorem crossPoly {α : Type} [enc : BitstringEncoding α] {x y : α → Row}
-    (hx : Reads x) (hy : Reads y) : Checks (fun z => cross (x z) (y z) = true) := by
-  have meets {p q : α → Iv} (hp : Reads p) (hq : Reads q) :
-      Checks (fun z => meet (p z) (q z) = true) := by
-    simp only [meet, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
-    exact (Checks.lt hp.snd hq.fst).not.and (Checks.lt hq.snd hp.fst).not
-  simp only [cross, Bool.or_eq_true]
-  exact (((meets hx.snd.fst hy.snd.fst).or (meets hx.snd.fst hy.snd.snd)).or
-    (meets hx.snd.snd hy.snd.fst)).or (meets hx.snd.snd hy.snd.snd)
-
-private theorem rowsPoly {α : Type} [enc : BitstringEncoding α] {D : α → ℕ} {E : α → List Edge}
-    {L : α → List Row} (hd : Reads D) (he : Reads E) (hl : Reads L) :
-    Checks (fun z => ∀ x ∈ L z, rowOk (D z) (E z) (L z) x = true) := by
-  apply Checks.all hl
-  have hx : Reads (fun z : α × Row => z.2) := Reads.self.snd
-  have hp := hx.snd.fst
-  have hq := hx.snd.snd
-  simp only [rowOk, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    beq_iff_eq, and_assoc]
-  apply Checks.and (Checks.eq (Decoded.Reads.add hp.fst hd.lift) hp.snd)
-  apply Checks.and (Checks.eq (Decoded.Reads.add hq.fst hd.lift) hq.snd)
-  apply Checks.and ((Checks.lt hp.snd hq.fst).or (Checks.lt hq.snd hp.fst))
-  apply Checks.all hl.lift
-  have hy : Reads (fun z : (α × Row) × Row => z.2) := Reads.self.snd
-  apply Checks.or (Checks.eq hx.lift.fst hy.fst)
-  have ht := crossPoly hx.lift hy
-  have ha := (Checks.edge he.lift.lift hx.lift.fst hy.fst).or
-    (Checks.edge he.lift.lift hy.fst hx.lift.fst)
-  simpa only [← any_joinsEdge, ← iff_iff_implies_and_implies, ← Bool.eq_iff_iff] using
-    (ht.imp ha).and (ha.imp ht)
-
-private theorem checkPoly :
-    Checks (fun z : CliqueUnitTwoIntervalInstance × Cert => accepts z.1 z.2 = true) := by
-  have h : Reads (fun z : CliqueUnitTwoIntervalInstance × Cert => z) := Reads.self
-  have hn := h.fst.fst
-  have he := h.fst.snd.fst
-  have hk := h.fst.snd.snd
-  have hq := h.snd.snd.fst
-  have hd := h.snd.snd.snd.fst
-  have hl := h.snd.snd.snd.snd
-  simp only [accepts, check_iff]
-  apply Checks.and (Checks.colour hn he h.snd.fst)
-  apply Checks.and (Checks.lt (Reads.const 0) hk)
-  apply Checks.and (Decoded.Reads.le hk hn)
-  apply Checks.and
-  · -- Compare canonical frames, since distinct bit strings can decode to the same vertex.
-    obtain ⟨_, hp, ep⟩ := hq
-    obtain ⟨_, hc, ec⟩ := Decodable.canon (α := List ℕ)
-    refine ⟨_, polyDistinctFrames (hp.comp hc), fun hz => ?_⟩
-    simp only [Function.comp_apply, ec _ _ (ep hz), distinctFrames, FrameRows.countCheck_bitEncode,
-      decide_eq_true_eq]
-  apply Checks.and
-  · apply Checks.all hq
-    exact Checks.lt Reads.self.snd hn.lift
-  apply Checks.and (Checks.lengthEq hq hk)
-  apply Checks.and
-  · apply Checks.all hq
-    apply Checks.all hq.lift
-    simp only [any_joinsEdge]
-    apply Checks.or (Checks.eq Reads.self.fst.snd Reads.self.snd)
-    exact (Checks.edge he.lift.lift Reads.self.fst.snd Reads.self.snd).or
-      (Checks.edge he.lift.lift Reads.self.snd Reads.self.fst.snd)
-  apply Checks.and (Checks.lt (Reads.const 0) hd)
-  apply Checks.and
-  · apply Checks.all he
-    simp only [covered, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq]
-    apply Checks.and
-    · apply Checks.any hl.lift
-      exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst
-    · apply Checks.any hl.lift
-      exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd
-  exact rowsPoly hd he hl
-
-/-! ### The certificate is short -/
-
-private theorem short {x : List Bool} {n K D : ℕ} {E : List Edge}
-    (hx : bitDecode x = some (n, E, K)) {C : List Edge} {Q : List ℕ} {L : List Row}
-    (hC : C.length = E.length) (hC' : ∀ c ∈ C, c.1 < 2 * E.length ∧ c.2 < 2 * E.length)
-    (hQ : Q.length ≤ 2 * E.length + 1) (hQ' : ∀ q ∈ Q, q < n) (hD : D ≤ 4 * E.length + 1)
-    (hL : L.length = 2 * E.length)
-    (hL' : ∀ z ∈ L, z.1 < n ∧ z.2.1.1 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.1.2 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.2.1 < (4 * E.length + 1) * (8 * E.length + 2) ∧
-        z.2.2.2 < (4 * E.length + 1) * (8 * E.length + 2)) :
-    (bitEncode (C, Q, D, L)).length ≤ 4096 * (x.length + 1) ^ 3 := by
-  have hm := decoded_middle_list_length_le hx
-  -- The binary vertex count is a frame of the input.
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨u, v, rfl, hu, -⟩ := decoded_pair_parts hx
-    have hlen := Cslib.Complexity.FramedCNF.length_normalizeNat_le u
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, show decodeNat u = n from Option.some.inj hu] at hlen
-    simp only [List.length_append, length_delimit]
-    omega
-  set B := (4 * E.length + 1) * (8 * E.length + 2) with hBdef
-  have hB : B ≤ 32 * (x.length + 1) ^ 2 := by
-    rw [hBdef]
-    nlinarith
-  have eC := GraphColoring.Verification.witness_length_le C _ hC'
-  have eQ := list_nat_encode_length_le Q (x.length + 1) fun q hq =>
-    (Nat.size_le_size (hQ' q hq).le).trans hn
-  have eD : (bitEncode D).length ≤ 4 * E.length + 1 := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (size_le_self D).trans hD
-  have eL := length_bitEncode_list_le (l := L) (m := 2 * (x.length + 1) + 9 * B + 7) fun z hz => by
-    obtain ⟨hv, h₁, h₂, h₃, h₄⟩ := hL' z hz
-    have := (Nat.size_le_size hv.le).trans hn
-    have := size_le_self z.2.1.1
-    have := size_le_self z.2.1.2
-    have := size_le_self z.2.2.1
-    have := size_le_self z.2.2.2
+  · -- The length of this certificate, in terms of the encoding length `N` of the instance.
+    set N := (bitEncode ((n, E, K) : CliqueUnitTwoIntervalInstance)).length with hN
+    have hE' := PolyRaw.length_le_encode_list E
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hN
+    set B := (4 * E.length + 1) * (8 * E.length + 2) with hBdef
+    have hB : B ≤ 32 * (N + 1) ^ 2 := by
+      have : E.length ≤ N := by omega
+      rw [hBdef]
+      nlinarith
+    have eQ := length_bitEncode_list_le (l := Q) (m := N) fun q hq => by
+      obtain ⟨v, -, rfl⟩ := hQ.mp hq
+      have := Nat.size_le_size v.isLt.le
+      rw [BinaryNatEncoding.length_bitEncode]
+      omega
+    have eL := length_bitEncode_list_le (l := L) (m := 2 * N + 9 * B + 7) fun z hz => by
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hz
+      have := Nat.size_le_size (hvs_lt hu).le
+      have h₀ := hposb (lv u 0)
+      have h₁ := hposb (lv u 1)
+      have := size_le_self (pos (lv u 0))
+      have := size_le_self (pos (lv u 0) + D)
+      have := size_le_self (pos (lv u 1))
+      have := size_le_self (pos (lv u 1) + D)
+      simp only [row, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    have hL : L.length = 2 * E.length := (List.length_map _).trans (touched_length E)
+    have := size_le_self D
     simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    omega
-  simp only [length_bitEncode_prod]
-  rw [hC] at eC
-  rw [hL] at eL
-  have f₁ : (bitEncode C).length ≤ x.length * (12 * x.length + 3) :=
-    eC.trans (Nat.mul_le_mul hm (by omega))
-  have f₂ : (bitEncode Q).length ≤ (2 * x.length + 1) * (2 * x.length + 3) :=
-    eQ.trans (Nat.mul_le_mul (by omega) (by omega))
-  have f₃ : (bitEncode L).length ≤ 2 * x.length * (2 * (2 * (x.length + 1) +
-      9 * (32 * (x.length + 1) ^ 2) + 7) + 1) :=
-    eL.trans (Nat.mul_le_mul (by omega) (by omega))
-  nlinarith [Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 2)]
+    have f₁ : (bitEncode Q).length ≤ (2 * N + 1) * (2 * N + 1) :=
+      eQ.trans (Nat.mul_le_mul_right _ (by omega))
+    have f₂ : (bitEncode L).length ≤ 2 * N * (2 * (2 * N + 9 * (32 * (N + 1) ^ 2) + 7) + 1) :=
+      eL.trans (Nat.mul_le_mul (by omega) (by omega))
+    nlinarith
 
 /-- **CLIQUE on unit 2-interval graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem cliqueUnitTwoInterval_mem_NP :
     cliqueUnitTwoIntervalDec ∈ Cslib.Complexity.NP := by
-  classical
-  have dInst : PolyDecodable CliqueUnitTwoIntervalInstance := fun _ h => h.comp Decodable.isSome
-  have dCert : PolyDecodable Cert := fun _ h => h.comp Decodable.isSome
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CliqueUnitTwoIntervalFeasible i)
-    (check := fun i w => accepts i w = true) dInst dCert
-    (Polynomial.C 4096 * (Polynomial.X + 1) ^ 3) (fun x => ?_) checkPoly
-    (fun i w hw => ?_) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := CliqueUnitTwoIntervalInstance) x <;>
-      simp [cliqueUnitTwoIntervalDec_def, hx]
-  · exact sound hw
-  · obtain ⟨n, E, K⟩ := i
-    obtain ⟨C, Q, D, L, hok, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := complete_math hg.1 hg.2
-    exact ⟨(C, Q, D, L), hok, by simpa using short hx h₁ h₂ h₃ h₄ h₅ h₆ h₇⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CliqueUnitTwoIntervalFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_prod cn (polyCanonical_list
+      (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_prod cn cn)
+        (polyCanonical_prod cn cn))))))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_prod dn (polyDecodable_list
+      (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_prod dn dn)
+        (polyDecodable_prod dn dn))))))
+    (fun x => ?_) polyRaw_check (fun _ _ => sound)
+    (Polynomial.C 4096 * (Polynomial.X + 1) ^ 3) fun _ h => by simpa using complete h.1 h.2
+  cases hx : bitDecode (α := CliqueUnitTwoIntervalInstance) x <;>
+    simp [cliqueUnitTwoIntervalDec_def, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueUnitTwoInterval
