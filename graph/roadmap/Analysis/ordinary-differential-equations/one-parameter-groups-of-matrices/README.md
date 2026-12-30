@@ -25,6 +25,8 @@
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
 - [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
 - [The exponential of a two-by-two generator](the-exponential-of-a-two-by-two-generator.md)
+- [Decaying solutions of a constant linear system](decaying-solutions-of-a-constant-linear-system.md)
+- [Bounded solutions of a constant linear system](bounded-solutions-of-a-constant-linear-system.md)
 
 ## Unit-time spectral data
 

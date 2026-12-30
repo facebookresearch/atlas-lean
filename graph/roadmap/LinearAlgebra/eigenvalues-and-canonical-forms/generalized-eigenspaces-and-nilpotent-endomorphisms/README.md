@@ -8,3 +8,4 @@ Generalized eigenvectors and locally finite vectors, nilpotent and unipotent end
 - [Nilpotence detected by eigenvalues](is-nilpotent-of-splits-of-forall-eigenva.md)
 - [Locally finite vectors and generalized eigenspaces](locally-finite/README.md)
 - [Nilpotent Polynomial Rank](rank-aeval-eq-rank-pow-of-is-nilpotent.md)
+- [Dimension of a maximal generalized eigenspace](dimension-of-a-maximal-generalized-eigenspace.md)
