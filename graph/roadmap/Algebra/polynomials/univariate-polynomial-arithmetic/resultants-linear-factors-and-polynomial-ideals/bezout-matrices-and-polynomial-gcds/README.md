@@ -16,6 +16,7 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 - [How a column dependence propagates in a monomial Bézout stack](monomial-column-shift.md)
 - [The trailing monomial-basis columns span the stacked Bézout matrix](basis-from-the-last-columns.md)
 - [Recovering the monic gcd from trailing-column relations](gcd-from-columns.md)
+- [Reversing a change of basis gives a right inverse](change-of-basis-right-inverse.md)
 - [The monic gcd coefficients give a relation on a Bézout kernel basis](gcd-from-kernel.md)
 
 ## Sources
