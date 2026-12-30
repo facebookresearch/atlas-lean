@@ -491,109 +491,108 @@ private theorem card_add_card_diag {X : Type*} [DecidableEq X] (f : X → X → 
       rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> intro h' <;> exact h (by simp_all)
     simp [this]
 
+private theorem card_filter_diag {X : Type*} [DecidableEq X] {D : Finset (X × X)}
+    {F : Finset X} {P : Prop} [Decidable P] (h : ∀ x, (x, x) ∈ D ↔ P ∧ x ∈ F) :
+    (D.filter fun p => p.1 = p.2).card = if P then F.card else 0 := by
+  have he : D.filter (fun p => p.1 = p.2) = (if P then F else ∅).diag := by
+    ext ⟨x, y⟩
+    simp only [Finset.mem_filter, Finset.mem_diag]
+    refine and_congr_left fun hxy => ?_
+    subst y
+    by_cases hp : P <;> simp [h, hp]
+  rw [he, Finset.diag_card]
+  split <;> rfl
+
+-- Split the total sample size s between two trees with positive leaf labels,
+-- imposing q on the left tree and r on the right.
+open scoped Classical in
+private noncomputable def sizePairs (s : ℕ) (q r : NonPlaneTree ℕ → Prop) :
+    Finset (NonPlaneTree ℕ × NonPlaneTree ℕ) :=
+  (Finset.antidiagonal s).biUnion fun p => sizeFin p.1 q ×ˢ sizeFin p.2 r
+
+private theorem mem_sizePairs {s : ℕ} {q r : NonPlaneTree ℕ → Prop} {L R : NonPlaneTree ℕ} :
+    (L, R) ∈ sizePairs s q r ↔ Pos L ∧ Pos R ∧ L.leaves.sum + R.leaves.sum = s ∧ q L ∧ r R := by
+  simp only [sizePairs, Finset.mem_biUnion, Finset.mem_antidiagonal, Finset.mem_product,
+    mem_sizeFin]
+  constructor
+  · rintro ⟨p, hp, ⟨hL, hLs, hq⟩, hR, hRs, hr⟩
+    exact ⟨hL, hR, by rw [hLs, hRs, hp], hq, hr⟩
+  · rintro ⟨hL, hR, hs, hq, hr⟩
+    exact ⟨(L.leaves.sum, R.leaves.sum), hs, ⟨hL, rfl, hq⟩, hR, rfl, hr⟩
+
+private theorem card_sizePairs (s : ℕ) (q r : NonPlaneTree ℕ → Prop) :
+    (sizePairs s q r).card =
+      ∑ p ∈ Finset.antidiagonal s, (sizeFin p.1 q).card * (sizeFin p.2 r).card := by
+  classical
+  rw [sizePairs, Finset.card_biUnion]
+  · simp only [Finset.card_product]
+  · intro p _ p' _ hne
+    refine Finset.disjoint_left.2 ?_
+    rintro ⟨L, R⟩ h h'
+    simp only [Finset.mem_product, mem_sizeFin] at h h'
+    obtain ⟨⟨-, hL, -⟩, -, hR, -⟩ := h
+    obtain ⟨⟨-, hL', -⟩, -, hR', -⟩ := h'
+    exact hne (Prod.ext (hL.symm.trans hL') (hR.symm.trans hR'))
+
 /-! ### A fixed number of leaves -/
 
-private theorem two_mul_count (s n : ℕ) (hn : 2 ≤ n) :
-    2 * count s n = (∑ j ∈ Finset.range (n + 1), ∑ p ∈ Finset.antidiagonal s,
+private theorem two_mul_count_Icc (s n : ℕ) (hn : 2 ≤ n) :
+    2 * count s n = (∑ j ∈ Finset.Icc 1 (n - 1), ∑ p ∈ Finset.antidiagonal s,
       count p.1 (n - j) * count p.2 j) + if Even s ∧ Even n then count (s / 2) (n / 2) else 0 := by
   classical
-  let F : ℕ → ℕ → Finset (NonPlaneTree ℕ) := fun a k => sizeFin a fun t => t.leaves.card = k
-  have hF : ∀ {a k t}, t ∈ F a k ↔ Pos t ∧ t.leaves.sum = a ∧ t.leaves.card = k :=
-    fun {_ _ _} => mem_sizeFin
-  let D : Finset (NonPlaneTree ℕ × NonPlaneTree ℕ) :=
-    (Finset.range (n + 1)).biUnion fun j =>
-      (Finset.antidiagonal s).biUnion fun p => F p.1 (n - j) ×ˢ F p.2 j
+  let D := (Finset.Icc 1 (n - 1)).biUnion fun j =>
+    sizePairs s (fun t => t.leaves.card = n - j) (fun t => t.leaves.card = j)
   have hD : ∀ {L R : NonPlaneTree ℕ}, (L, R) ∈ D ↔ Pos L ∧ Pos R ∧
       L.leaves.sum + R.leaves.sum = s ∧ L.leaves.card + R.leaves.card = n := by
     intro L R
-    simp only [D, Finset.mem_biUnion, Finset.mem_range, Finset.mem_antidiagonal,
-      Finset.mem_product, hF]
+    simp only [D, Finset.mem_biUnion, Finset.mem_Icc, mem_sizePairs]
     constructor
-    · rintro ⟨j, hj, p, hp, ⟨hL, hLs, hLc⟩, ⟨hR, hRs, hRc⟩⟩
-      exact ⟨hL, hR, by omega, by omega⟩
+    · rintro ⟨j, hj, hL, hR, hs, hLc, hRc⟩
+      exact ⟨hL, hR, hs, by omega⟩
     · rintro ⟨hL, hR, hs, hc⟩
-      exact ⟨R.leaves.card, by omega, (L.leaves.sum, R.leaves.sum), hs, ⟨hL, rfl, by omega⟩,
-        ⟨hR, rfl, rfl⟩⟩
+      have := one_le_card L
+      exact ⟨R.leaves.card, ⟨one_le_card R, by omega⟩, hL, hR, hs, by omega, rfl⟩
   have hswap : ∀ p ∈ D, p.swap ∈ D := by
     rintro ⟨L, R⟩ h
-    rw [hD] at h
-    rw [Prod.swap_prod_mk, hD]
-    exact ⟨h.2.1, h.1, by omega, by omega⟩
-  have himage : D.image (fun p => node p.1 p.2) = F s n := by
+    obtain ⟨hL, hR, hs, hc⟩ := hD.1 h
+    exact hD.2 ⟨hR, hL, (add_comm _ _).trans hs, (add_comm _ _).trans hc⟩
+  have himage : D.image (fun p => node p.1 p.2) = sizeFin s fun t => t.leaves.card = n := by
     ext t
-    simp only [Finset.mem_image, Prod.exists, hF]
+    simp only [Finset.mem_image, Prod.exists, hD, mem_sizeFin]
     constructor
-    · rintro ⟨L, R, h, rfl⟩
-      rw [hD] at h
+    · rintro ⟨L, R, ⟨hL, hR, hs, hc⟩, rfl⟩
       simp only [pos_node, leaves_node, Multiset.sum_add, Multiset.card_add]
-      exact ⟨⟨h.1, h.2.1⟩, h.2.2.1, h.2.2.2⟩
+      exact ⟨⟨hL, hR⟩, hs, hc⟩
     · rintro ⟨hpos, hsum, hcard⟩
       rcases eq_leaf_or_eq_node t with ⟨a, rfl⟩ | ⟨L, R, rfl⟩
       · simp only [leaves_leaf, Multiset.card_singleton] at hcard
         omega
-      · refine ⟨L, R, ?_, rfl⟩
-        rw [hD]
-        simp only [pos_node, leaves_node, Multiset.sum_add, Multiset.card_add] at hpos hsum hcard
-        exact ⟨hpos.1, hpos.2, hsum, hcard⟩
-  have hdiag : (D.filter fun p => p.1 = p.2).card =
-      if Even s ∧ Even n then count (s / 2) (n / 2) else 0 := by
-    split_ifs with h
-    · obtain ⟨⟨a, rfl⟩, ⟨k, rfl⟩⟩ := h
-      rw [count_eq_card]
-      have : D.filter (fun p => p.1 = p.2) = (F ((a + a) / 2) ((k + k) / 2)).map
-          ⟨fun t => (t, t), fun x y h => (Prod.mk.inj h).1⟩ := by
-        ext ⟨L, R⟩
-        simp only [Finset.mem_filter, hD, Finset.mem_map, hF]
-        constructor
-        · rintro ⟨⟨hL, -, hs, hc⟩, rfl⟩
-          exact ⟨L, ⟨hL, by omega, by omega⟩, rfl⟩
-        · rintro ⟨t, ⟨ht, hts, htc⟩, h⟩
-          obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact ⟨⟨ht, ht, by omega, by omega⟩, rfl⟩
-      rw [this, Finset.card_map]
-    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      rintro ⟨L, R⟩ hLR (rfl : L = R)
-      rw [hD] at hLR
-      exact h ⟨⟨L.leaves.sum, by omega⟩, ⟨L.leaves.card, by omega⟩⟩
-  have hcardD : D.card = ∑ j ∈ Finset.range (n + 1), ∑ p ∈ Finset.antidiagonal s,
+      · simp only [pos_node, leaves_node, Multiset.sum_add, Multiset.card_add] at hpos hsum hcard
+        exact ⟨L, R, ⟨hpos.1, hpos.2, hsum, hcard⟩, rfl⟩
+  have hcardD : D.card = ∑ j ∈ Finset.Icc 1 (n - 1), ∑ p ∈ Finset.antidiagonal s,
       count p.1 (n - j) * count p.2 j := by
     rw [Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.card_biUnion]
-      · refine Finset.sum_congr rfl fun p _ => ?_
-        rw [Finset.card_product, count_eq_card, count_eq_card]
-      · intro p hp p' hp' hpp'
-        simp only [Function.onFun]
-        rw [Finset.disjoint_left]
-        rintro ⟨L, R⟩ h1 h2
-        simp only [Finset.mem_product, hF] at h1 h2
-        simp only [Finset.mem_coe, Finset.mem_antidiagonal] at hp hp'
-        exact hpp' (Prod.ext (by omega) (by omega))
+    · simp only [card_sizePairs, count_eq_card]
     · intro j _ j' _ hjj'
-      simp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      refine Finset.disjoint_left.2 ?_
       rintro ⟨L, R⟩ h1 h2
-      simp only [Finset.mem_biUnion, Finset.mem_product, hF] at h1 h2
-      obtain ⟨p, -, -, -, -, hc⟩ := h1
-      obtain ⟨p', -, -, -, -, hc'⟩ := h2
+      obtain ⟨-, -, -, -, hc⟩ := mem_sizePairs.1 h1
+      obtain ⟨-, -, -, -, hc'⟩ := mem_sizePairs.1 h2
       exact hjj' (hc.symm.trans hc')
+  rw [count_eq_card, ← himage, ← hcardD,
+    ← card_add_card_diag node (fun {_ _ _ _} => node_eq_node_iff) D hswap]
+  congr 1
   rw [count_eq_card]
-  change 2 * (F s n).card = _
-  rw [← himage, ← hcardD, ← hdiag]
-  exact (card_add_card_diag node (fun {_ _ _ _} => node_eq_node_iff) D hswap).symm
+  apply card_filter_diag
+  intro t
+  simp only [hD, mem_sizeFin, Nat.even_iff]
+  grind
 
 private theorem count_eq_zero_of_lt {s n : ℕ} (h : s < n) : count s n = 0 := by
   rw [count_eq_card, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
   intro t ht
   rw [mem_sizeFin] at ht
   have := card_le_sum ht.1
-  omega
-
-private theorem count_zero_right (s : ℕ) : count s 0 = 0 := by
-  rw [count_eq_card, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  intro t ht
-  rw [mem_sizeFin] at ht
-  have := one_le_card t
   omega
 
 private theorem count_one_eq (s : ℕ) : count s 1 = if 1 ≤ s then 1 else 0 := by
@@ -625,48 +624,22 @@ private theorem count_one_eq (s : ℕ) : count s 1 = if 1 ≤ s then 1 else 0 :=
 theorem count_one (s : ℕ) (hs : 1 ≤ s) : count s 1 = 1 := by
   rw [count_one_eq, ite_eq_left hs]
 
-private theorem two_mul_count_Icc (s n : ℕ) (hn : 2 ≤ n) :
-    2 * count s n = (∑ j ∈ Finset.Icc 1 (n - 1), ∑ p ∈ Finset.antidiagonal s,
-      count p.1 (n - j) * count p.2 j) + if Even s ∧ Even n then count (s / 2) (n / 2) else 0 := by
-  rw [two_mul_count s n hn]
-  congr 1
-  symm
-  apply Finset.sum_subset
-  · intro j hj
-    simp only [Finset.mem_Icc] at hj
-    simp only [Finset.mem_range]
-    omega
-  · intro j hj hj'
-    simp only [Finset.mem_range] at hj
-    simp only [Finset.mem_Icc, not_and_or, not_le] at hj'
-    apply Finset.sum_eq_zero
-    intro p _
-    rcases hj' with h | h
-    · obtain rfl : j = 0 := by omega
-      rw [count_zero_right, mul_zero]
-    · obtain rfl : j = n := by omega
-      rw [Nat.sub_self, count_zero_right, zero_mul]
+private theorem sum_range_eq_sum_Icc {f : ℕ → ℕ} {n a b : ℕ}
+    (hsub : ∀ i, a ≤ i → i ≤ b → i < n) (hz : ∀ i, i < n → i < a ∨ b < i → f i = 0) :
+    ∑ i ∈ Finset.range n, f i = ∑ i ∈ Finset.Icc a b, f i := by
+  refine (Finset.sum_subset ?_ ?_).symm
+  · simpa only [Finset.subset_iff, Finset.mem_Icc, Finset.mem_range, and_imp] using hsub
+  · simpa only [Finset.mem_range, Finset.mem_Icc, not_and_or, not_le] using hz
 
 private theorem sum_antidiagonal_count_eq (s n j : ℕ) (hj : j < n) (hn : n ≤ s) :
     ∑ p ∈ Finset.antidiagonal s, count p.1 (n - j) * count p.2 j =
       ∑ i ∈ Finset.Icc j (s - n + j), count (s - i) (n - j) * count i j := by
-  have h1 : ∑ p ∈ Finset.antidiagonal s, count p.1 (n - j) * count p.2 j =
-      ∑ k ∈ Finset.range (s + 1), count (s - k) (n - j) * count k j := by
-    rw [← Finset.Nat.sum_antidiagonal_swap]
-    exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => count c (n - j) * count a j) s
-  rw [h1]
-  symm
-  apply Finset.sum_subset
-  · intro i hi
-    simp only [Finset.mem_Icc] at hi
-    simp only [Finset.mem_range]
-    omega
-  · intro i hi hi'
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_Icc, not_and_or, not_le] at hi'
-    rcases hi' with h | h
-    · rw [count_eq_zero_of_lt h, mul_zero]
-    · rw [count_eq_zero_of_lt (by omega : s - i < n - j), zero_mul]
+  rw [← Finset.Nat.sum_antidiagonal_swap, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [Prod.fst_swap, Prod.snd_swap]
+  refine sum_range_eq_sum_Icc (by intros; omega) ?_
+  rintro i _ (h | h)
+  · rw [count_eq_zero_of_lt h, mul_zero]
+  · rw [count_eq_zero_of_lt (by omega : s - i < n - j), zero_mul]
 
 -- The second statement of `counts_with_fixed_leafCount_or_shape`.
 theorem count_eq_sum (s n : ℕ) (hn : 2 ≤ n) (hns : n ≤ s) :
@@ -973,11 +946,16 @@ private theorem shapeCount_leaf_eq_count (s : ℕ) : shapeCount s Horton.leaf = 
   ext t
   simp only [mem_sizeFin, shape_eq_leaf_iff]
 
-private theorem mem_shape_fork {s : ℕ} {Tl Tr : Horton.Shape} {t : NonPlaneTree ℕ} :
-    (Pos t ∧ t.leaves.sum = s ∧ t.shape = Horton.fork Tl Tr) ↔
-      ∃ L R, t = node L R ∧ Pos L ∧ Pos R ∧ L.leaves.sum + R.leaves.sum = s ∧
-        L.shape = Tl ∧ R.shape = Tr := by
+open scoped Classical in
+private theorem image_sizePairs_shape (s : ℕ) (Tl Tr : Horton.Shape) :
+    (sizePairs s (fun t => t.shape = Tl) (fun t => t.shape = Tr)).image (fun p => node p.1 p.2) =
+      sizeFin s fun t => t.shape = Horton.fork Tl Tr := by
+  ext t
+  simp only [Finset.mem_image, Prod.exists, mem_sizePairs, mem_sizeFin]
   constructor
+  · rintro ⟨L, R, ⟨hL, hR, hsum, h1, h2⟩, rfl⟩
+    simp only [pos_node, leaves_node, Multiset.sum_add, shape_node]
+    exact ⟨⟨hL, hR⟩, hsum, by rw [h1, h2]⟩
   · rintro ⟨hpos, hsum, hshape⟩
     rcases eq_leaf_or_eq_node t with ⟨a, rfl⟩ | ⟨L, R, rfl⟩
     · exact absurd hshape (Horton.leaf_ne_fork _ _)
@@ -985,63 +963,17 @@ private theorem mem_shape_fork {s : ℕ} {Tl Tr : Horton.Shape} {t : NonPlaneTre
       simp only [leaves_node, Multiset.sum_add] at hsum
       rw [shape_node, Horton.fork_eq_fork_iff] at hshape
       rcases hshape with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact ⟨L, R, rfl, hpos.1, hpos.2, hsum, h1, h2⟩
-      · exact ⟨R, L, node_comm _ _, hpos.2, hpos.1, by omega, h2, h1⟩
-  · rintro ⟨L, R, rfl, hL, hR, hsum, h1, h2⟩
-    simp only [pos_node, leaves_node, Multiset.sum_add, shape_node]
-    exact ⟨⟨hL, hR⟩, hsum, by rw [h1, h2]⟩
-
-private theorem shape_pairs (s : ℕ) (Tl Tr : Horton.Shape) :
-    ∃ D : Finset (NonPlaneTree ℕ × NonPlaneTree ℕ),
-      (∀ L R, (L, R) ∈ D ↔ Pos L ∧ Pos R ∧ L.leaves.sum + R.leaves.sum = s ∧
-        L.shape = Tl ∧ R.shape = Tr) ∧
-      D.card = ∑ p ∈ Finset.antidiagonal s, shapeCount p.1 Tl * shapeCount p.2 Tr ∧
-      ∀ t, (t ∈ sizeFin s fun t => t.shape = Horton.fork Tl Tr) ↔ ∃ p ∈ D, node p.1 p.2 = t := by
-  classical
-  let G : ℕ → Horton.Shape → Finset (NonPlaneTree ℕ) := fun a T => sizeFin a fun t => t.shape = T
-  have hG : ∀ {a T t}, t ∈ G a T ↔ Pos t ∧ t.leaves.sum = a ∧ t.shape = T :=
-    fun {_ _ _} => mem_sizeFin
-  refine ⟨(Finset.antidiagonal s).biUnion fun p => G p.1 Tl ×ˢ G p.2 Tr, ?_, ?_, ?_⟩
-  · intro L R
-    simp only [Finset.mem_biUnion, Finset.mem_antidiagonal, Finset.mem_product, hG]
-    constructor
-    · rintro ⟨p, hp, ⟨hL, hLs, hLt⟩, ⟨hR, hRs, hRt⟩⟩
-      exact ⟨hL, hR, by omega, hLt, hRt⟩
-    · rintro ⟨hL, hR, hs, hLt, hRt⟩
-      exact ⟨(L.leaves.sum, R.leaves.sum), hs, ⟨hL, rfl, hLt⟩, ⟨hR, rfl, hRt⟩⟩
-  · rw [Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun p _ => ?_
-      rw [Finset.card_product, shapeCount_eq_card, shapeCount_eq_card]
-    · intro p hp p' hp' hpp'
-      simp only [Function.onFun]
-      rw [Finset.disjoint_left]
-      rintro ⟨L, R⟩ h1 h2
-      simp only [Finset.mem_product, hG] at h1 h2
-      simp only [Finset.mem_coe, Finset.mem_antidiagonal] at hp hp'
-      exact hpp' (Prod.ext (by omega) (by omega))
-  · intro t
-    rw [mem_sizeFin, mem_shape_fork]
-    simp only [Finset.mem_biUnion, Finset.mem_antidiagonal, Finset.mem_product,
-      hG, Prod.exists]
-    constructor
-    · rintro ⟨L, R, rfl, hL, hR, hs, hLt, hRt⟩
-      exact ⟨L, R, ⟨L.leaves.sum, R.leaves.sum, hs, ⟨hL, rfl, hLt⟩, hR, rfl, hRt⟩, rfl⟩
-    · rintro ⟨L, R, ⟨a, b, hab, ⟨hL, hLs, hLt⟩, hR, hRs, hRt⟩, rfl⟩
-      exact ⟨L, R, rfl, hL, hR, by omega, hLt, hRt⟩
+      · exact ⟨L, R, ⟨hpos.1, hpos.2, hsum, h1, h2⟩, rfl⟩
+      · exact ⟨R, L, ⟨hpos.2, hpos.1, (add_comm _ _).trans hsum, h2, h1⟩, node_comm _ _⟩
 
 private theorem shapeCount_fork_of_ne_antidiagonal (s : ℕ) {Tl Tr : Horton.Shape} (h : Tl ≠ Tr) :
     shapeCount s (Horton.fork Tl Tr) =
       ∑ p ∈ Finset.antidiagonal s, shapeCount p.1 Tl * shapeCount p.2 Tr := by
   classical
-  obtain ⟨D, hD, hcard, hmem⟩ := shape_pairs s Tl Tr
-  have himage :
-      D.image (fun p => node p.1 p.2) = sizeFin s fun t => t.shape = Horton.fork Tl Tr := by
-    ext t
-    rw [hmem, Finset.mem_image]
-  rw [shapeCount_eq_card, ← himage, ← hcard]
+  simp only [shapeCount_eq_card, ← image_sizePairs_shape, ← card_sizePairs]
   refine Finset.card_image_of_injOn ?_
   rintro ⟨L, R⟩ h1 ⟨L', R'⟩ h2 heq
-  rw [Finset.mem_coe, hD] at h1 h2
+  rw [Finset.mem_coe, mem_sizePairs] at h1 h2
   simp only at heq
   rcases node_eq_node_iff.1 heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rfl
@@ -1052,54 +984,28 @@ private theorem two_mul_shapeCount_fork_self (s : ℕ) (T : Horton.Shape) :
       (∑ p ∈ Finset.antidiagonal s, shapeCount p.1 T * shapeCount p.2 T) +
         if Even s then shapeCount (s / 2) T else 0 := by
   classical
-  obtain ⟨D, hD, hcard, hmem⟩ := shape_pairs s T T
-  have himage : D.image (fun p => node p.1 p.2) = sizeFin s fun t => t.shape = Horton.fork T T := by
-    ext t
-    rw [hmem, Finset.mem_image]
+  let D := sizePairs s (fun t => t.shape = T) (fun t => t.shape = T)
   have hswap : ∀ p ∈ D, p.swap ∈ D := by
     rintro ⟨L, R⟩ h
-    rw [hD] at h
-    rw [Prod.swap_prod_mk, hD]
-    exact ⟨h.2.1, h.1, by omega, h.2.2.2.2, h.2.2.2.1⟩
-  have hdiag : (D.filter fun p => p.1 = p.2).card = if Even s then shapeCount (s / 2) T else 0 := by
-    split_ifs with h
-    · obtain ⟨a, rfl⟩ := h
-      rw [shapeCount_eq_card]
-      have : D.filter (fun p => p.1 = p.2) = (sizeFin ((a + a) / 2) fun t => t.shape = T).map
-          ⟨fun t => (t, t), fun x y h => (Prod.mk.inj h).1⟩ := by
-        ext ⟨L, R⟩
-        simp only [Finset.mem_filter, hD, Finset.mem_map, mem_sizeFin]
-        constructor
-        · rintro ⟨⟨hL, -, hs, hc, -⟩, rfl⟩
-          exact ⟨L, ⟨hL, by omega, hc⟩, rfl⟩
-        · rintro ⟨t, ⟨ht, hts, htc⟩, h⟩
-          obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact ⟨⟨ht, ht, by omega, htc, htc⟩, rfl⟩
-      rw [this, Finset.card_map]
-    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      rintro ⟨L, R⟩ hLR (rfl : L = R)
-      rw [hD] at hLR
-      exact h ⟨L.leaves.sum, by omega⟩
-  rw [shapeCount_eq_card, ← himage, ← hcard, ← hdiag]
-  exact (card_add_card_diag node (fun {_ _ _ _} => node_eq_node_iff) D hswap).symm
+    obtain ⟨hL, hR, hs, h1, h2⟩ := mem_sizePairs.1 h
+    exact mem_sizePairs.2 ⟨hR, hL, (add_comm _ _).trans hs, h2, h1⟩
+  simp only [shapeCount_eq_card, ← image_sizePairs_shape, ← card_sizePairs]
+  rw [← card_add_card_diag node (fun {_ _ _ _} => node_eq_node_iff) D hswap]
+  congr 1
+  apply card_filter_diag
+  intro t
+  simp only [D, mem_sizePairs, mem_sizeFin, Nat.even_iff]
+  grind
 
 private theorem sum_antidiagonal_shapeCount_eq (s : ℕ) (Tl Tr : Horton.Shape) :
     ∑ p ∈ Finset.antidiagonal s, shapeCount p.1 Tl * shapeCount p.2 Tr =
       ∑ i ∈ Finset.Icc (Horton.leafCount Tl) (s - Horton.leafCount Tr),
         shapeCount i Tl * shapeCount (s - i) Tr := by
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => shapeCount a Tl * shapeCount c Tr)]
-  symm
-  apply Finset.sum_subset
-  · intro i hi
-    simp only [Finset.mem_Icc] at hi
-    simp only [Finset.mem_range]
-    omega
-  · intro i hi hi'
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_Icc, not_and_or, not_le] at hi'
-    rcases hi' with h | h
-    · rw [shapeCount_eq_zero_of_lt h, zero_mul]
-    · rw [shapeCount_eq_zero_of_lt (by omega : s - i < Horton.leafCount Tr), mul_zero]
+  refine sum_range_eq_sum_Icc (by intros; omega) ?_
+  rintro i _ (h | h)
+  · rw [shapeCount_eq_zero_of_lt h, zero_mul]
+  · rw [shapeCount_eq_zero_of_lt (by omega : s - i < Horton.leafCount Tr), mul_zero]
 
 -- The ninth statement of `counts_with_fixed_leafCount_or_shape`.
 theorem shapeCount_of_leafCount_eq_one (s : ℕ) (T : Horton.Shape) (hT : Horton.leafCount T = 1)
@@ -1166,19 +1072,11 @@ theorem caterpillarCount_eq_sum (s n : ℕ) (hn : 3 ≤ n) :
     caterpillarCount s n = ∑ i ∈ Finset.Icc (n - 1) (s - 1), caterpillarCount i (n - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [caterpillarCount_succ_eq_sum_range s m (by omega), Nat.add_sub_cancel]
-  symm
-  apply Finset.sum_subset
-  · intro i hi
-    simp only [Finset.mem_Icc] at hi
-    simp only [Finset.mem_range]
-    omega
-  · intro i hi hi'
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_Icc, not_and_or, not_le] at hi'
-    rcases hi' with h | h
-    · rw [caterpillarCount,
-        shapeCount_eq_zero_of_lt (by rw [Horton.leafCount_caterpillar m (by omega)]; exact h)]
-    · omega
+  refine sum_range_eq_sum_Icc (by intros; omega) ?_
+  rintro i hi (h | h)
+  · rw [caterpillarCount,
+      shapeCount_eq_zero_of_lt (by rw [Horton.leafCount_caterpillar m (by omega)]; exact h)]
+  · omega
 
 private theorem caterpillarSeries_two_mul :
     caterpillarSeries 2 * ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X)) =
