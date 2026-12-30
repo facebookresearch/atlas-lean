@@ -10,9 +10,12 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.Graphon
 public import MathlibExt.Combinatorics.FinitelyForcibleGraphons
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Probability.Independence.InfinitePi
 
 /-!
 # Every graphon is a graph limit
@@ -62,32 +65,9 @@ private lemma measurePreserving_comp {ι κ : Type*} [Fintype ι] [Fintype κ] {
     (hj : Function.Injective j) :
     MeasurePreserving (fun ω : ι → ℝ => ω ∘ j) (Measure.pi fun _ : ι => sampleMeasure)
       (Measure.pi fun _ : κ => sampleMeasure) := by
-  classical
-  have hm : Measurable fun ω : ι → ℝ => ω ∘ j :=
-    Measurable.of_eval fun c => measurable_pi_apply (j c)
-  refine ⟨hm, (Measure.pi_eq fun s hs => ?_).symm⟩
-  rw [Measure.map_apply hm (MeasurableSet.univ_pi hs)]
-  set t : ι → Set ℝ := Function.extend j s fun _ => univ with ht
-  have pre : (fun ω : ι → ℝ => ω ∘ j) ⁻¹' univ.pi s = univ.pi t := by
-    ext ω
-    simp only [mem_preimage, mem_univ_pi, Function.comp_apply]
-    constructor
-    · intro h i
-      by_cases hi : ∃ c, j c = i
-      · obtain ⟨c, rfl⟩ := hi
-        rw [ht, hj.extend_apply]
-        exact h c
-      · rw [ht, Function.extend_apply' _ _ _ hi]
-        exact mem_univ _
-    · intro h c
-      have := h (j c)
-      rwa [ht, hj.extend_apply] at this
-  rw [pre, Measure.pi_pi]
-  symm
-  refine Fintype.prod_of_injective j hj _ _ (fun i hi => ?_) (fun c => ?_)
-  · rw [ht, Function.extend_apply' _ _ _ (by simpa using hi)]
-    simp
-  · rw [ht, hj.extend_apply]
+  refine ⟨Measurable.of_eval fun c => measurable_pi_apply (j c), ?_⟩
+  simpa only [Measure.infinitePi_eq_pi, Function.comp_def] using
+    Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ι => sampleMeasure) hj
 
 /-- The `W`-random graph on `V` driven by `ω`: the vertex `i` has type `ω (inl i)`, and `ij` is
 an edge when the uniform variable `ω (inr s(i, j))` falls below `W` at the types of `i` and `j`. -/
@@ -218,12 +198,9 @@ private lemma integral_homWeight_sampleGraph {k : ℕ} (F : SimpleGraph (Fin k))
     · simp
   have hint : Integrable (fun p => Y (e.symm p))
       ((Measure.pi fun _ : Fin k => sampleMeasure).prod
-        (Measure.pi fun _ : Sym2 (Fin k) => sampleMeasure)) := by
-    refine Integrable.of_bound (hYm.comp e.symm.measurable).aestronglyMeasurable 1
-      (ae_of_all _ fun p => ?_)
-    have := homWeight_mem_Icc F (sampleGraph W (e.symm p)) id
-    rw [Real.norm_eq_abs, abs_le]
-    exact ⟨by linarith [this.1], this.2⟩
+        (Measure.pi fun _ : Sym2 (Fin k) => sampleMeasure)) :=
+    .of_mem_Icc 0 1 (hYm.comp e.symm.measurable).aemeasurable
+      (ae_of_all _ fun p => homWeight_mem_Icc F (sampleGraph W (e.symm p)) id)
   rw [← (measurePreserving_sumPiEquivProdPi_symm
     (fun _ : Fin k ⊕ Sym2 (Fin k) => sampleMeasure)).integral_comp' Y, integral_prod _ hint]
   simp_rw [hinner]
@@ -233,25 +210,13 @@ private lemma integral_homWeight_sampleGraph {k : ℕ} (F : SimpleGraph (Fin k))
   rw [prod_edgeFinset_eq_prod_lt_adj]
   rfl
 
-private lemma integrable_of_mem_Icc {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ℝ} (hf : Measurable f)
-    {a b : ℝ} (hab : ∀ x, f x ∈ Icc a b) :
-    Integrable f (Measure.pi fun _ : ι => sampleMeasure) :=
-  Integrable.of_bound hf.aestronglyMeasurable (max |a| |b|) (ae_of_all _ fun x => by
-    rw [Real.norm_eq_abs, abs_le]
-    constructor
-    · linarith [(hab x).1, neg_abs_le a, le_max_left |a| |b|]
-    · linarith [(hab x).2, le_abs_self b, le_max_right |a| |b|])
-
 private lemma graphonHomDensity_mem_Icc {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
     {W : ℝ → ℝ → ℝ} (hW : IsGraphon W) : graphonHomDensity F W ∈ Icc (0 : ℝ) 1 := by
-  have hint := integrable_of_mem_Icc (ι := Fin k ⊕ Sym2 (Fin k))
-    (measurable_homWeight_sampleGraph F hW.1 id) fun v => homWeight_mem_Icc F (sampleGraph W v) id
   rw [← integral_homWeight_sampleGraph F hW]
-  constructor
-  · exact integral_nonneg fun v => (homWeight_mem_Icc F _ id).1
-  · calc _ ≤ ∫ _v, (1 : ℝ) ∂(Measure.pi fun _ : Fin k ⊕ Sym2 (Fin k) => sampleMeasure) :=
-          integral_mono hint (integrable_const 1) fun v => (homWeight_mem_Icc F _ id).2
-      _ = 1 := by simp
+  have h := ae_of_all (Measure.pi fun _ : Fin k ⊕ Sym2 (Fin k) => sampleMeasure) fun v =>
+    homWeight_mem_Icc F (sampleGraph W v) id
+  exact (convex_Icc 0 1).integral_mem isClosed_Icc h
+    (.of_mem_Icc 0 1 (measurable_homWeight_sampleGraph F hW.1 id).aemeasurable h)
 
 /-- Two injective maps with disjoint images read disjoint sets of coordinates of the sample, so
 their centred weights are uncorrelated. -/
@@ -266,7 +231,7 @@ private lemma integral_centred_mul_eq_zero {n k : ℕ} (F : SimpleGraph (Fin k))
   set Y : (Fin k ⊕ Sym2 (Fin k) → ℝ) → ℝ := fun v => homWeight F (adjWeight (sampleGraph W v)) id
   have hYm : Measurable Y := measurable_homWeight_sampleGraph F hW.1 id
   have hYint : Integrable Y (Measure.pi fun _ : Fin k ⊕ Sym2 (Fin k) => sampleMeasure) :=
-    integrable_of_mem_Icc hYm fun v => homWeight_mem_Icc F (sampleGraph W v) id
+    .of_mem_Icc 0 1 hYm.aemeasurable (ae_of_all _ fun v => homWeight_mem_Icc F (sampleGraph W v) id)
   have hYτ : ∫ v, (Y v - τ) ∂(Measure.pi fun _ : Fin k ⊕ Sym2 (Fin k) => sampleMeasure) = 0 := by
     rw [integral_sub hYint (integrable_const τ), integral_homWeight_sampleGraph F hW]
     simp [hτ]
@@ -306,51 +271,27 @@ private lemma integral_centred_mul_eq_zero {n k : ℕ} (F : SimpleGraph (Fin k))
   simp_rw [hfactor]
   rw [integral_prod_mul (fun a => Y a - τ) (fun b => Y b - τ), hYτ, zero_mul]
 
-/-- At most a `|β|² / n` fraction of the maps `β → Fin n` are not injective: two given points
-`a ≠ b` have the same image under exactly `n ^ (|β| - 1)` maps. -/
+/-- For a finite type `β` with decidable equality and any `n`, the number of maps `β → Fin n` that
+are not injective, times `n`, is at most `|β|² * n ^ |β|`: the injective maps are counted by the
+descending factorial of `n`, whose defect from `n ^ |β|` is bounded by induction. -/
 private lemma sum_not_injective_mul_le {β : Type*} [Fintype β] [DecidableEq β] (n : ℕ) :
     (∑ f : β → Fin n, if Function.Injective f then (0 : ℝ) else 1) * n ≤
       (Fintype.card β : ℝ) ^ 2 * (n : ℝ) ^ Fintype.card β := by
-  set c : (β → Fin n) → β → β → ℝ := fun f a b => if a ≠ b ∧ f a = f b then 1 else 0 with hc
-  have hc0 (f : β → Fin n) (a b : β) : 0 ≤ c f a b := by
-    simp only [hc]
-    split_ifs <;> norm_num
-  have h1 (f : β → Fin n) : (if Function.Injective f then (0 : ℝ) else 1) ≤ ∑ a, ∑ b, c f a b := by
-    split_ifs with hf
-    · exact Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => hc0 f a b
-    · obtain ⟨a, b, hab, hne⟩ : ∃ a b, f a = f b ∧ a ≠ b := by
-        simpa [Function.Injective] using hf
-      calc (1 : ℝ) = c f a b := by simp [hc, hab, hne]
-        _ ≤ ∑ b', c f a b' := Finset.single_le_sum (fun b' _ => hc0 f a b') (Finset.mem_univ b)
-        _ ≤ ∑ a', ∑ b', c f a' b' :=
-          Finset.single_le_sum (f := fun a' => ∑ b', c f a' b')
-            (fun a' _ => Finset.sum_nonneg fun b' _ => hc0 f a' b') (Finset.mem_univ a)
-  have h2 (a b : β) : (∑ f : β → Fin n, c f a b) * n ≤ (n : ℝ) ^ Fintype.card β := by
-    by_cases hab : a = b
-    · simp [hc, hab]
-    · have key := sum_sum_update (V := Fin n)
-        (fun f : β → Fin n => if f a = f b then (1 : ℝ) else 0) b
-      have hupd (f : β → Fin n) : ∑ y : Fin n,
-          (if Function.update f b y a = Function.update f b y b then (1 : ℝ) else 0) = 1 := by
-        simp [Function.update_of_ne hab]
-      simp only [hupd, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-        nsmul_eq_mul, mul_one] at key
-      have hcab : (∑ f : β → Fin n, c f a b) = ∑ f : β → Fin n, if f a = f b then (1 : ℝ) else 0 :=
-        Finset.sum_congr rfl fun f _ => by simp [hc, hab]
-      rw [hcab, mul_comm]
-      exact_mod_cast key.symm.le
-  calc (∑ f : β → Fin n, if Function.Injective f then (0 : ℝ) else 1) * n
-      ≤ (∑ f : β → Fin n, ∑ a, ∑ b, c f a b) * n :=
-        mul_le_mul_of_nonneg_right (Finset.sum_le_sum fun f _ => h1 f) (Nat.cast_nonneg n)
-    _ = ∑ a, ∑ b, (∑ f : β → Fin n, c f a b) * n := by
-        rw [Finset.sum_comm, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun a _ => ?_
-        rw [Finset.sum_comm, Finset.sum_mul]
-    _ ≤ ∑ _a : β, ∑ _b : β, (n : ℝ) ^ Fintype.card β :=
-        Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => h2 a b
-    _ = (Fintype.card β : ℝ) ^ 2 * (n : ℝ) ^ Fintype.card β := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        ring
+  have hdesc (k : ℕ) : n ^ k * n ≤ n.descFactorial k * n + k ^ 2 * n ^ k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.descFactorial_succ, pow_succ]
+      linarith [Nat.mul_le_mul_right n ih, Nat.mul_le_mul_right (k * n) (n.descFactorial_le_pow k),
+        Nat.mul_le_mul_left (n.descFactorial k * n) (le_tsub_add : n ≤ n - k + k),
+        Nat.zero_le ((k + 1) * (n ^ k * n))]
+  have hcard := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    fun f : β → Fin n => Function.Injective f
+  rw [← Fintype.card_subtype, Fintype.card_congr (Equiv.subtypeInjectiveEquivEmbedding _ _),
+    Fintype.card_embedding_eq, Finset.card_univ, Fintype.card_fun, Fintype.card_fin] at hcard
+  simp only [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_one]
+  norm_cast
+  linarith [hdesc (Fintype.card β), congrArg (· * n) hcard]
 
 private lemma measurable_homDensity_sampleGraph {α V : Type*} [Fintype α] [DecidableEq α]
     [Fintype V] (F : SimpleGraph α) [DecidableRel F.Adj] {W : ℝ → ℝ → ℝ}
@@ -390,11 +331,9 @@ private lemma integral_sq_sub_le {n k : ℕ} (hn : 0 < n) (F : SimpleGraph (Fin 
   have hprod (φ ψ : Fin k → Fin n) (ω) : |(X φ ω - τ) * (X ψ ω - τ)| ≤ 1 := by
     rw [abs_mul]
     simpa using mul_le_mul (hcentred φ ω) (hcentred ψ ω) (abs_nonneg _) zero_le_one
-  have hint (φ ψ : Fin k → Fin n) : Integrable (fun ω => (X φ ω - τ) * (X ψ ω - τ)) μ := by
-    refine integrable_of_mem_Icc (((hXm φ).sub measurable_const).mul
-      ((hXm ψ).sub measurable_const)) (a := -1) (b := 1) fun ω => ?_
-    rw [mem_Icc, ← abs_le]
-    exact hprod φ ψ ω
+  have hint (φ ψ : Fin k → Fin n) : Integrable (fun ω => (X φ ω - τ) * (X ψ ω - τ)) μ :=
+    .of_mem_Icc (-1) 1 (((hXm φ).sub measurable_const).mul
+      ((hXm ψ).sub measurable_const)).aemeasurable (ae_of_all _ fun ω => abs_le.mp (hprod φ ψ ω))
   -- a pair contributes at most `1`, and nothing when it is injective
   have hpair (φ ψ : Fin k → Fin n) : ∫ ω, (X φ ω - τ) * (X ψ ω - τ) ∂μ ≤
       if Function.Injective (Sum.elim φ ψ) then 0 else 1 := by
@@ -447,9 +386,9 @@ private lemma exists_sample_close {W : ℝ → ℝ → ℝ} (hW : IsGraphon W) (
     with herr
   have hint (k : ℕ) (F : SimpleGraph (Fin k)) : Integrable (err k F) μ := by
     let _ := Classical.decRel F.Adj
-    refine integrable_of_mem_Icc
-      (((measurable_homDensity_sampleGraph F hW.1).sub measurable_const).pow_const 2)
-      (a := 0) (b := 1) fun ω => ⟨sq_nonneg _, ?_⟩
+    refine .of_mem_Icc 0 1
+      (((measurable_homDensity_sampleGraph F hW.1).sub measurable_const).pow_const 2).aemeasurable
+      (ae_of_all _ fun ω => ⟨sq_nonneg _, ?_⟩)
     have h1 := homDensity_nonneg F (w := adjWeight (sampleGraph W ω))
       fun z => (adjWeight_mem_unitInterval _ z).1
     have h2 := homDensity_le_one F (w := adjWeight (sampleGraph W ω))
