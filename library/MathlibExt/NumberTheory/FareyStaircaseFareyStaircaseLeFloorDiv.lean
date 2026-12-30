@@ -23,6 +23,7 @@ import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Logic.Equiv.Defs
+import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Order.Interval.Finset.Basic
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Order.Monotone.Monovary
@@ -257,31 +258,6 @@ private theorem fgap_le_of_int_mul {n m : ℕ} {x : ℝ} (hm1 : 1 ≤ m) (hmn : 
       ≤ ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k := ih
   linarith
 
-private theorem fract_natCast_div_natCast {a d : ℕ} (hd0 : 0 < d) :
-    Int.fract ((a : ℝ) / d) = ((a % d : ℕ) : ℝ) / d := by
-  have hd0' : (d : ℝ) ≠ 0 := by
-    have : d ≠ 0 := by omega
-    exact_mod_cast this
-  have hdiv : a = d * (a / d) + a % d := (Nat.div_add_mod a d).symm
-  have hmod_lt : a % d < d := Nat.mod_lt _ hd0
-  have h1 : (a : ℝ) = (d : ℝ) * ((a / d : ℕ) : ℝ) + ((a % d : ℕ) : ℝ) := by
-    conv_lhs => rw [hdiv]
-    push_cast
-    ring
-  have h_eq : (a : ℝ) / d = ((a / d : ℕ) : ℝ) + ((a % d : ℕ) : ℝ) / d := by
-    rw [h1]
-    field_simp
-  have hfrac0 : (0 : ℝ) ≤ ((a % d : ℕ) : ℝ) / d := by positivity
-  have hfrac1 : ((a % d : ℕ) : ℝ) / d < 1 := by
-    rw [div_lt_one (by positivity)]
-    have : ((a % d : ℕ) : ℝ) < (d : ℝ) := by exact_mod_cast hmod_lt
-    exact this
-  rw [h_eq]
-  have h_nat_int : ((a / d : ℕ) : ℝ) = ((((a / d : ℕ) : ℤ)) : ℝ) := by
-    rw [Int.cast_natCast]
-  rw [h_nat_int, Int.fract_intCast_add]
-  exact Int.fract_eq_iff.mpr ⟨hfrac0, hfrac1, 0, by simp⟩
-
 private theorem fgap_eq_sum_fract_of_int_mul {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d)
     (hint : (d : ℝ) * x = (⌊(d : ℝ) * x⌋ : ℝ)) :
     fgap d x = ∑ k ∈ Finset.Icc (1 : ℕ) d, Int.fract ((k : ℝ) * x) / k := by
@@ -310,80 +286,6 @@ private theorem fgap_eq_sum_fract_of_int_mul {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d)
     simp [mul_comm]
   rw [hsum_eq, ← hint]
   ring
-
-private theorem sum_Icc_eq_sum_Fin {d : ℕ} (F : ℕ → ℝ) :
-    ∑ k ∈ Finset.Icc (1 : ℕ) d, F k = ∑ i : Fin d, F (i.val + 1) := by
-  have h_eq : Finset.Icc (1 : ℕ) d = Finset.image (fun i : Fin d => i.val + 1) Finset.univ := by
-    ext k
-    simp only [Finset.mem_Icc, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · intro hk
-      exact ⟨⟨k - 1, by omega⟩, Nat.sub_add_cancel hk.1⟩
-    · rintro ⟨i, rfl⟩
-      have hi := i.isLt
-      omega
-  rw [h_eq]
-  rw [Finset.sum_image]
-  intro a _ b _ hab
-  simp only at hab
-  have : a.val = b.val := by omega
-  exact Fin.ext this
-
-private theorem eq_of_mem_Icc_mod_eq {d A B : ℕ}
-    (hA : A ∈ Finset.Icc (1 : ℕ) d) (hB : B ∈ Finset.Icc (1 : ℕ) d)
-    (hmod : A % d = B % d) : A = B := by
-  rw [Finset.mem_Icc] at hA hB
-  by_cases hAd : A = d
-  · by_cases hBd : B = d
-    · rw [hAd, hBd]
-    · have hAmod : A % d = 0 := by rw [hAd, Nat.mod_self]
-      have hBmod : B % d = B := Nat.mod_eq_of_lt (by omega)
-      omega
-  · by_cases hBd : B = d
-    · have hAmod : A % d = A := Nat.mod_eq_of_lt (by omega)
-      have hBmod : B % d = 0 := by rw [hBd, Nat.mod_self]
-      omega
-    · have hAmod : A % d = A := Nat.mod_eq_of_lt (by omega)
-      have hBmod : B % d = B := Nat.mod_eq_of_lt (by omega)
-      omega
-
-private theorem H_nat_injective {d p : ℕ} (hcop : Nat.Coprime p d) :
-    Function.Injective (fun i : Fin d => ((i.val + 1) * p % d)) := by
-  intro a b hab
-  simp only at hab
-  have ha_mem : a.val + 1 ∈ Finset.Icc (1 : ℕ) d := by
-    rw [Finset.mem_Icc]
-    constructor
-    · omega
-    · have ha_lt := a.isLt
-      omega
-  have hb_mem : b.val + 1 ∈ Finset.Icc (1 : ℕ) d := by
-    rw [Finset.mem_Icc]
-    constructor
-    · omega
-    · have hb_lt := b.isLt
-      omega
-  have hmod_eq : (a.val + 1) * p % d = (b.val + 1) * p % d := hab
-  have hModeq : (a.val + 1) * p ≡ (b.val + 1) * p [MOD d] := hmod_eq
-  have hgcd : Nat.gcd d p = 1 := by
-    rw [Nat.gcd_comm]
-    exact hcop
-  have hcancel : (a.val + 1) ≡ (b.val + 1) [MOD d] :=
-    Nat.ModEq.cancel_right_of_coprime hgcd hModeq
-  have hmod_eq2 : (a.val + 1) % d = (b.val + 1) % d := hcancel
-  have hAB : a.val + 1 = b.val + 1 :=
-    eq_of_mem_Icc_mod_eq ha_mem hb_mem hmod_eq2
-  have : a.val = b.val := by omega
-  exact Fin.ext this
-
-private theorem G_nat_injective {d : ℕ} :
-    Function.Injective (fun i : Fin d => d - 1 - i.val) := by
-  intro a b hab
-  simp only at hab
-  have ha_lt := a.isLt
-  have hb_lt := b.isLt
-  have : a.val = b.val := by omega
-  exact Fin.ext this
 
 private theorem monovary_one_div_succ_sub {d : ℕ} (hd1 : 1 ≤ d) :
     Monovary (fun i : Fin d => (1 : ℝ) / (i.val + 1))
@@ -464,112 +366,38 @@ private theorem fgap_le_of_coprime {d p : ℕ} (hd1 : 1 ≤ d)
     have hfloor : ⌊((p : ℕ) : ℝ)⌋ = ((p : ℕ) : ℤ) := by
       rw [← Int.cast_natCast, Int.floor_intCast]
     rw [hfloor, Int.cast_natCast]
-  have hfgap_eq : fgap d x' = ∑ k ∈ Finset.Icc (1 : ℕ) d, Int.fract ((k : ℝ) * x') / k :=
-    fgap_eq_sum_fract_of_int_mul hd1 hint
-  have hfract_eq : ∀ k ∈ Finset.Icc (1 : ℕ) d,
-      Int.fract ((k : ℝ) * x') = (((k * p % d : ℕ)) : ℝ) / d := by
-    intro k hk
-    have hkx : (k : ℝ) * x' = ((k * p : ℕ) : ℝ) / d := by
-      rw [hx'_def]
-      have h1 : (k : ℝ) * ((p : ℝ) / d) = ((k * p : ℕ) : ℝ) / d := by
-        rw [Nat.cast_mul]
-        field_simp
-      exact h1
-    rw [hkx]
-    exact fract_natCast_div_natCast hd0
-  rw [hfgap_eq]
-  have hsum_eq : ∑ k ∈ Finset.Icc (1 : ℕ) d, Int.fract ((k : ℝ) * x') / k
-      = ∑ k ∈ Finset.Icc (1 : ℕ) d, ((1 : ℝ) / k) * ((((k * p % d : ℕ)) : ℝ) / d) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [hfract_eq k hk]
-    ring
-  rw [hsum_eq]
-  have hFin_eq : ∑ k ∈ Finset.Icc (1 : ℕ) d, ((1 : ℝ) / k) * ((((k * p % d : ℕ)) : ℝ) / d)
-      = ∑ i : Fin d, ((1 : ℝ) / (i.val + 1)) * ((((i.val + 1) * p % d : ℕ) : ℝ) / d) := by
-    have := sum_Icc_eq_sum_Fin (d := d)
-      (F := fun k => ((1 : ℝ) / k) * ((((k * p % d : ℕ)) : ℝ) / d))
-    simpa using this
-  rw [hFin_eq]
-  have hG_mem : ∀ i : Fin d, d - 1 - i.val < d := by
-    intro i
-    have hi := i.isLt
-    omega
-  have hH_mem : ∀ i : Fin d, (i.val + 1) * p % d < d := by
-    intro i
-    exact Nat.mod_lt _ hd0
-  set G : Fin d → Fin d := fun i => ⟨d - 1 - i.val, hG_mem i⟩ with hG_def
-  set H : Fin d → Fin d := fun i => ⟨(i.val + 1) * p % d, hH_mem i⟩ with hH_def
-  have hG_inj : Function.Injective G := by
-    intro a b hab
-    have hval : d - 1 - a.val = d - 1 - b.val := by
-      have := congrArg Fin.val hab
-      simpa [hG_def] using this
-    exact G_nat_injective hval
+  have hshift (F : ℕ → ℝ) : ∑ k ∈ Finset.Icc 1 d, F k = ∑ i : Fin d, F (i.val + 1) := by
+    rw [Fin.sum_univ_eq_sum_range (fun i => F (i + 1)) d, Finset.range_eq_Ico,
+      Finset.sum_Ico_add' F 0 d 1, Finset.Ico_add_one_right_eq_Icc]
+  let H : Fin d → Fin d := fun i => ⟨(i.val + 1) * p % d, Nat.mod_lt _ hd0⟩
   have hH_inj : Function.Injective H := by
     intro a b hab
-    have hval : (a.val + 1) * p % d = (b.val + 1) * p % d := by
-      have := congrArg Fin.val hab
-      simpa [hH_def] using this
-    exact H_nat_injective hcop hval
-  have hG_bij : Function.Bijective G := (Finite.injective_iff_bijective).mp hG_inj
-  have hH_bij : Function.Bijective H := (Finite.injective_iff_bijective).mp hH_inj
-  set eG : Equiv.Perm (Fin d) := Equiv.ofBijective G hG_bij with heG_def
-  set eH : Equiv.Perm (Fin d) := Equiv.ofBijective H hH_bij with heH_def
-  set σ : Equiv.Perm (Fin d) := eH.trans eG.symm with hσ_def
-  set f : Fin d → ℝ := fun i => (1 : ℝ) / (i.val + 1) with hf_def
-  set g : Fin d → ℝ := fun i => ((d - 1 - i.val : ℕ) : ℝ) / d with hg_def
-  set h : Fin d → ℝ := fun i => ((((i.val + 1) * p % d : ℕ)) : ℝ) / d with hh_def
-  have hmono : Monovary f g := monovary_one_div_succ_sub hd1
-  have hGH : ∀ i : Fin d, G (σ i) = H i := by
-    intro i
-    have h1 : σ i = eG.symm (H i) := by
-      rw [hσ_def]
-      simp [heH_def, heG_def]
-    rw [h1]
-    have h2 : eG.symm (H i) = (Equiv.ofBijective G hG_bij).symm (H i) := by rw [heG_def]
-    rw [h2]
-    exact Equiv.ofBijective_apply_symm_apply G hG_bij (H i)
-  have h_eq : ∀ i : Fin d, h i = g (σ i) := by
-    intro i
-    have hval : (G (σ i)).val = (H i).val := congrArg Fin.val (hGH i)
-    simp only [hh_def, hg_def, hG_def, hH_def] at hval ⊢
-    rw [hval]
-  have hrearr : ∑ i : Fin d, f i * h i ≤ ∑ i : Fin d, f i * g i := by
-    have h1 : ∑ i : Fin d, f i * h i = ∑ i : Fin d, f i * g (σ i) := by
+    have hval : (a.val + 1) * p ≡ (b.val + 1) * p [MOD d] := congrArg Fin.val hab
+    have hmod := Nat.ModEq.add_right_cancel' 1 (hval.cancel_right_of_coprime hcop.symm)
+    exact Fin.ext (hmod.eq_of_lt_of_lt a.isLt b.isLt)
+  let f : Fin d → ℝ := fun i => 1 / (i.val + 1)
+  let g : Fin d → ℝ := fun i => (i.rev.val : ℝ) / d
+  -- In the decreasing list g, the fraction (H i)/d occurs at the reverse index of H i.
+  let σ := (Equiv.ofBijective H (Finite.injective_iff_bijective.mp hH_inj)).trans Fin.revPerm
+  have hmono : Monovary f g := by
+    simpa only [f, g, Fin.val_rev, Nat.sub_sub, Nat.add_comm 1] using
+      monovary_one_div_succ_sub hd1
+  rw [fgap_eq_sum_fract_of_int_mul hd1 hint, hshift]
+  calc
+    _ = ∑ i : Fin d, f i * g (σ i) := by
       apply Fintype.sum_congr
       intro i
-      rw [h_eq i]
-    rw [h1]
-    exact Monovary.sum_mul_comp_perm_le_sum_mul hmono
-  have hgoal_eq : ∑ i : Fin d, f i * h i
-      = ∑ i : Fin d, ((1 : ℝ) / (i.val + 1)) * ((((i.val + 1) * p % d : ℕ) : ℝ) / d) := rfl
-  have hmax_eq : ∑ i : Fin d, f i * g i = ∑ k ∈ Finset.Icc (2 : ℕ) d, (1 : ℝ) / k := by
-    have h1 : ∀ i : Fin d, f i * g i
-        = (fun k : ℕ => (((d - k : ℕ) : ℝ) / d / k)) (i.val + 1) := by
-      intro i
-      have hi := i.isLt
-      have hsub : d - (i.val + 1) = d - 1 - i.val := by omega
-      have hcast : (((i.val + 1 : ℕ)) : ℝ) = (i.val : ℝ) + 1 := by push_cast; ring
-      simp only [hf_def, hg_def]
-      rw [← hcast, hsub]
+      have hrev : (σ i).rev = H i := Fin.rev_rev _
+      rw [hx'_def, ← mul_div_assoc, ← Nat.cast_mul, Int.fract_div_natCast_eq_div_natCast_mod]
+      simp only [f, g, hrev, H, Nat.cast_add, Nat.cast_one]
       ring
-    have h2 : ∑ i : Fin d, f i * g i
-        = ∑ k ∈ Finset.Icc (1 : ℕ) d, (((d - k : ℕ) : ℝ) / d / k) := by
-      have h3 : ∑ i : Fin d, f i * g i
-          = ∑ i : Fin d, (fun k : ℕ => (((d - k : ℕ) : ℝ) / d / k)) (i.val + 1) := by
-        apply Fintype.sum_congr
-        intro i
-        exact h1 i
-      rw [h3]
-      have h4 := sum_Icc_eq_sum_Fin (d := d)
-        (F := fun k : ℕ => (((d - k : ℕ) : ℝ) / d / k))
-      rw [h4]
-    rw [h2]
-    exact sum_sub_div_eq_harmonic hd1
-  rw [← hgoal_eq] at hrearr ⊢
-  rw [hmax_eq] at hrearr
-  exact hrearr
+    _ ≤ ∑ i : Fin d, f i * g i := hmono.sum_mul_comp_perm_le_sum_mul
+    _ = _ := by
+      rw [← sum_sub_div_eq_harmonic hd1, hshift]
+      apply Fintype.sum_congr
+      intro i
+      simp only [f, g, Fin.val_rev, Nat.cast_add, Nat.cast_one]
+      ring
 
 private theorem sum_floor_div_le_floor (n : ℕ) (x : ℝ) :
     ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(n : ℝ) * x⌋ : ℝ) := by
@@ -628,39 +456,6 @@ private theorem sum_floor_div_le_floor (n : ℕ) (x : ℝ) :
             exact Int.le_floor_add _ _
           exact_mod_cast h2
         linarith
-
-private theorem harmonic_Icc_le_log (n : ℕ) (hn : 1 ≤ n) :
-    ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k ≤ Real.log n := by
-  induction n, hn using Nat.le_induction with
-  | base => simp
-  | succ n hn ih =>
-    have h2le : (2 : ℕ) ≤ n + 1 := by omega
-    have hsplit : ∑ k ∈ Finset.Icc (2 : ℕ) (n + 1), (1 : ℝ) / k
-        = ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k + (1 : ℝ) / ((n : ℝ) + 1) := by
-      rw [Finset.sum_Icc_succ_top h2le]
-      congr 1
-      congr 1
-      norm_cast
-    rw [hsplit]
-    have h1 : (1 : ℝ) / ((n : ℝ) + 1) ≤ Real.log ((n : ℝ) + 1) - Real.log n := by
-      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-      have hpos : (0 : ℝ) < ((n : ℝ)) / ((n : ℝ) + 1) := by positivity
-      have hlog : Real.log (((n : ℝ)) / ((n : ℝ) + 1)) ≤ (((n : ℝ) / ((n : ℝ) + 1)) - 1) :=
-        Real.log_le_sub_one_of_pos hpos
-      have hdiv : ((n : ℝ) / ((n : ℝ) + 1)) - 1 = - ((1 : ℝ) / ((n : ℝ) + 1)) := by
-        field_simp
-        ring
-      rw [hdiv] at hlog
-      have hlog2 : Real.log (((n : ℝ)) / ((n : ℝ) + 1))
-          = Real.log n - Real.log ((n : ℝ) + 1) := by
-        rw [Real.log_div (by positivity) (by positivity)]
-      rw [hlog2] at hlog
-      linarith
-    have hlog_cast : Real.log ((n + 1 : ℕ) : ℝ) = Real.log ((n : ℝ) + 1) := by
-      congr 1
-      norm_cast
-    rw [hlog_cast]
-    linarith
 
 private theorem fgap_le_harmonic_of_mem_Ico (n : ℕ) :
     ∀ x : ℝ, 0 ≤ x → x < 1 → fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
@@ -778,7 +573,10 @@ private theorem fgap_le_harmonic (n : ℕ) (x : ℝ) :
 private theorem fgap_le_log {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     fgap n x ≤ Real.log n := by
   calc fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := fgap_le_harmonic n x
-    _ ≤ Real.log n := harmonic_Icc_le_log n hn
+    _ ≤ Real.log n := by
+      have h := harmonic_le_one_add_log n
+      rw [harmonic_eq_sum_Icc, sum_Icc_split _ (by decide) hn] at h
+      simpa [one_div] using h
 
 /-- **Bounds comparing the Farey staircase with $\lfloor nx \rfloor / n$.** For every natural
 number $n \ge 1$ and every real number $x$, the Farey staircase $A_n$ of order $n$ satisfies
