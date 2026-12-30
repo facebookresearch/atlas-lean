@@ -51,7 +51,7 @@ one of two independent Galton–Watson processes with the same offspring law
 
 Other pages state these related results. The [Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
 treats the normalisation $m^n$, and
-[Seneta–Heyde constants compared with the mean](seneta-heyde-constants-compared-with-the-mean.md)
+[Seneta–Heyde constants compared with the mean](limit-of-the-seneta-heyde-constants-relative-to-the-mean.md)
 records how $c_n$ compares with $m^n$.
 
 ## Sources

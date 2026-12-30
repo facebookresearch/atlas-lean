@@ -22,5 +22,7 @@ Growth laws for supercritical branching systems: norming of Galton-Watson proces
 - [Generating-function martingales of a Galton–Watson process](generating-function-martingale-of-a-galton-watson-process.md)
 - [Inherited properties of Galton–Watson trees](inherited-properties-of-galton-watson-trees.md)
 - [Logarithmic ratio of the offspring generating function near 1](logarithmic-ratio-of-the-offspring-generating-function.md)
-- [Seneta–Heyde constants compared with the mean](seneta-heyde-constants-compared-with-the-mean.md)
+- [Two limits for Galton–Watson generation sizes on survival](two-normalizations-on-galton-watson-survival.md)
+- [Ratio of two normalizations on an event of positive probability](ratio-of-normalizations-on-a-positive-probability-event.md)
+- [Seneta–Heyde constants compared with the mean](limit-of-the-seneta-heyde-constants-relative-to-the-mean.md)
 - [The Seneta–Heyde theorem](seneta-heyde-theorem.md)
