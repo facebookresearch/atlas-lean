@@ -4,7 +4,7 @@ Let $K \ge 2$ and let $X$ be the continuous coordinate process on $\Delta_{K-1}$
 
 $$\varphi(X_t) - \varphi(X_0) - \int_0^t L\varphi(X_s)\, ds$$
 
-is a martingale with respect to the natural filtration, so $X$ solves the [$K$-allele martingale problem](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md) for $C^2$ test functions. The proof uses the [Markov property of the continuous canonical process](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/markov-property-of-a-continuous-modification.md) to obtain the martingale identity for polynomials, and then [polynomial approximation of $C^2$ functions on the simplex together with their first and second derivatives](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md) to pass to $C^2$ test functions.
+is a martingale with respect to the natural filtration, so $X$ solves the [$K$-allele martingale problem](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md) for $C^2$ test functions. The proof uses the [Markov property of the continuous canonical process](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md) to obtain the martingale identity for polynomials, and then [polynomial approximation of $C^2$ functions on the simplex together with their first and second derivatives](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md) to pass to $C^2$ test functions.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ is a martingale with respect to the natural filtration, so $X$ solves the [$K$-a
 
 ## Proof depends on
 
-- [Markov property of the continuous canonical process of a Chapman-Kolmogorov family](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/markov-property-of-a-continuous-modification.md)
+- [The zero-lag kernel on a continuous modification](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md)
 - [Neutral K-allele semigroup on the simplex via multinomial duality](../wright-fisher-semigroup-and-moment-duality/neutral-k-allele-semigroup-on-the-simplex-via-mu.md)
 - [Martingale identity on the generator domain of a Feller process](../../../../../Probability/markov-chains/martingale-problems/feller-markov-processes-solve-their-martingale-p.md)
 - [C² polynomial approximation on the simplex](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md)

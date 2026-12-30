@@ -1,6 +1,6 @@
 # The mutation realization solves the mutation martingale problem
 
-Let $\theta_1, \theta_2 \ge 0$, let $P^\theta_x$ be the [canonical path measure of the Wright–Fisher diffusion with mutation](../construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md) started at $x \in [0, 1]$, and let $X$ be its [continuous modification](../construction-of-the-neutral-wright-fisher-diffus/fourth-moment-increment-bound-and-continuous-mod.md), which is [Markov for the kernels $K^\theta_t$](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/markov-property-of-a-continuous-modification.md). Then $X$ solves the [two-way mutation Wright–Fisher martingale problem](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md) without selection: for every $f \in C^2[0, 1]$,
+Let $\theta_1, \theta_2 \ge 0$, let $P^\theta_x$ be the [canonical path measure of the Wright–Fisher diffusion with mutation](../construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md) started at $x \in [0, 1]$, and let $X$ be its [continuous modification](../construction-of-the-neutral-wright-fisher-diffus/fourth-moment-increment-bound-and-continuous-mod.md), which is [Markov for the kernels $K^\theta_t$](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md). Then $X$ solves the [two-way mutation Wright–Fisher martingale problem](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md) without selection: for every $f \in C^2[0, 1]$,
 
 $$f(X_t) - f(X_0) - \int_0^t L_{0,\theta} f(X_s)\, ds, \qquad L_{0,\theta} f(x) = \tfrac12 x(1-x) f''(x) + \tfrac12\bigl(\theta_1(1-x) - \theta_2 x\bigr) f'(x),$$
 
@@ -9,7 +9,7 @@ is a martingale. Here $\theta$ denotes the mutation parameters $\theta_1,\theta_
 ## Depends on
 
 - [Fourth-moment increment bound and continuous modification for the mutation diffusion](../construction-of-the-neutral-wright-fisher-diffus/fourth-moment-increment-bound-and-continuous-mod.md)
-- [Markov property of the continuous canonical process of a Chapman-Kolmogorov family](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/markov-property-of-a-continuous-modification.md)
+- [The zero-lag kernel on a continuous modification](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md)
 - [Two-way mutation (and selection) Wright-Fisher martingale problem](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
 - [Mutation Wright–Fisher transition kernel and canonical path measure](../construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md)
 
