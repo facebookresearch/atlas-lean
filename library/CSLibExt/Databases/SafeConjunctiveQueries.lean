@@ -93,18 +93,6 @@ def Query.varOrder (Q : Query) : List ℕ :=
 theorem Query.nodup_headOrder (Q : Query) : Q.headOrder.Nodup := by
   exact List.nodup_dedup _
 
-/-- On a listed variable, `idxOf?` returns the position `idxOf` computes. -/
-private theorem idxOf?_eq_some_idxOf_of_mem {xs : List ℕ} {v : ℕ} (hv : v ∈ xs) :
-    xs.idxOf? v = some (xs.idxOf v) := by
-  match hj : xs.idxOf? v with
-  | none =>
-    rw [List.idxOf?_eq_none_iff] at hj
-    exact absurd hv hj
-  | some j =>
-    have h := List.idxOf_eq_getD_idxOf? v xs
-    rw [hj, Option.getD_some] at h
-    rw [h]
-
 /-- The total assignment extending values `vals` for the variables `xs` by the chosen default
 `d`: the variable at position `i` of `xs` takes the value at position `i` of `vals`, and every
 other variable, or one whose position is past the end of `vals`, takes `d`. A variable repeated
@@ -119,7 +107,8 @@ and with no condition on `xs`. -/
 theorem extend_map_apply (xs : List ℕ) (σ : Assign) (d : ℕ) {v : ℕ} (hv : v ∈ xs) :
     extend xs (xs.map σ) d v = σ v := by
   have hlt := List.idxOf_lt_length_of_mem hv
-  have hi := idxOf?_eq_some_idxOf_of_mem hv
+  have hi : xs.idxOf? v = some (xs.idxOf v) := by
+    rw [List.idxOf_eq_getD_idxOf?, Option.getD_of_ne_none (by simpa using hv)]
   simp [extend, hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
     List.getElem_idxOf hlt]
 
@@ -132,7 +121,8 @@ theorem map_extend {xs vals : List ℕ} (d : ℕ) (hxs : xs.Nodup) (hlen : vals.
   · intro i h1 h2
     have h1' : i < xs.length := by simpa using h1
     have hidx : xs.idxOf? (xs[i]'h1') = some i := by
-      rw [idxOf?_eq_some_idxOf_of_mem (List.getElem_mem h1'), hxs.idxOf_getElem i h1']
+      refine Eq.trans ?_ (congrArg some (hxs.idxOf_getElem i h1'))
+      rw [List.idxOf_eq_getD_idxOf?, Option.getD_of_ne_none (by simp)]
     have hget : vals.getD i d = vals[i]'h2 := by
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
     simp only [List.getElem_map, extend, hidx]
@@ -204,15 +194,6 @@ theorem apply_mem_activeDomain_of_mem_bodyVars {D : DB} {Q : Query} {σ : Assign
     simp only [Term.vars, List.mem_singleton] at hvt
     subst hvt
     exact Or.inl ⟨a, ha, _, hσ a ha, List.mem_map.2 ⟨_, ht, rfl⟩⟩
-
-/-- Every variable of the head order lies in the variable order. -/
-private theorem mem_varOrder_of_mem_headOrder {Q : Query} {v : ℕ} (hv : v ∈ Q.headOrder) :
-    v ∈ Q.varOrder := by
-  have h1 : v ∈ Q.headVars := by
-    simp only [Query.headOrder, List.mem_dedup] at hv
-    exact hv
-  simp only [Query.varOrder, List.mem_dedup]
-  exact List.mem_append_left _ h1
 
 /-- **Safe answers lie in the active domain.** For a safe query `Q`, every value of every
 answer of `Q` on `D` (assignments ranging over all of `ℕ`) is a value of a fact of a relation
@@ -306,13 +287,15 @@ theorem mem_activeDomain_of_mem_headVals {D : DB} {Q : Query} {vals : List ℕ}
   obtain ⟨⟨hwlen, hwadom⟩, -⟩ := hw
   simp only [List.mem_map] at hx
   obtain ⟨v, hvhead, hx⟩ := hx
-  have hvar : v ∈ Q.varOrder := mem_varOrder_of_mem_headOrder hvhead
+  have hvar : v ∈ Q.varOrder :=
+    List.mem_dedup.mpr (List.mem_append_left _ (List.mem_dedup.mp hvhead))
   have hlt : Q.varOrder.idxOf v < w.length := by
     rw [hwlen]
     exact List.idxOf_lt_length_of_mem hvar
   subst hx
   have hEq : extend Q.varOrder w 0 v = w[Q.varOrder.idxOf v]'hlt := by
-    have hi := idxOf?_eq_some_idxOf_of_mem hvar
+    have hi : Q.varOrder.idxOf? v = some (Q.varOrder.idxOf v) := by
+      rw [List.idxOf_eq_getD_idxOf?, Option.getD_of_ne_none (by simpa using hvar)]
     simp only [extend, hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
       Option.getD_some]
   rw [hEq]
@@ -382,7 +365,7 @@ theorem coe_answersFin {Q : Query} (hQ : Q.Safe) (D : DB) :
     refine ⟨Q.varOrder.map σ, hwitness, ?_⟩
     apply List.map_congr_left
     intro v hv
-    exact hagree v (mem_varOrder_of_mem_headOrder hv)
+    exact hagree v (List.mem_dedup.mpr (List.mem_append_left _ (List.mem_dedup.mp hv)))
 
 /-- For a safe query `Q`, a tuple is an answer exactly when it is the head reconstruction of a
 head valuation over the active domain. -/

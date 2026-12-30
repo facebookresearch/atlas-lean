@@ -115,45 +115,28 @@ structure OntoOccurrences (Q' Q : CQ) (h : ℕ → ℕ) where
   onto : Function.Surjective position
   atom_eq : ∀ i, Q.body.get (position i) = ((Q'.body.get i).1, (Q'.body.get i).2.map h)
 
-private theorem mem_bodyVars_iff {q : CQ} {x : ℕ} :
-    x ∈ bodyVars q ↔ ∃ i : Fin q.body.length, x ∈ (q.body.get i).2 := by
-  unfold bodyVars
-  rw [List.mem_toFinset, List.mem_flatMap]
-  constructor
-  · rintro ⟨a, ha, hx⟩
-    obtain ⟨i, hi⟩ := List.mem_iff_get.mp ha
-    refine ⟨i, ?_⟩
-    rwa [hi]
-  · rintro ⟨i, hi⟩
-    exact ⟨q.body.get i, List.get_mem _ _, hi⟩
-
 private def pullVar {Q Q' : CQ} {h : ℕ → ℕ} (m : OntoOccurrences Q' Q h)
     (x : ↥(bodyVars Q')) : ↥(bodyVars Q) :=
   ⟨h x.val, by
-    obtain ⟨i, hi⟩ := mem_bodyVars_iff.mp x.property
-    refine mem_bodyVars_iff.mpr ⟨m.position i, ?_⟩
+    obtain ⟨i, hi⟩ := List.exists_mem_iff_get.mp
+      (List.mem_flatMap.mp (List.mem_toFinset.mp x.property))
+    refine List.mem_toFinset.mpr (List.mem_flatMap.mpr ⟨_, List.get_mem _ (m.position i), ?_⟩)
     rw [m.atom_eq i]
     exact List.mem_map.mpr ⟨x.val, hi, rfl⟩⟩
 
 private theorem pullVar_surjective {Q Q' : CQ} {h : ℕ → ℕ} (m : OntoOccurrences Q' Q h) :
     Function.Surjective (pullVar m) := by
   intro y
-  obtain ⟨j, hj⟩ := mem_bodyVars_iff.mp y.property
+  obtain ⟨j, hj⟩ := List.exists_mem_iff_get.mp
+    (List.mem_flatMap.mp (List.mem_toFinset.mp y.property))
   obtain ⟨i, hi⟩ := m.onto j
   rw [← hi, m.atom_eq i] at hj
   obtain ⟨x, hx, hxy⟩ := List.mem_map.mp hj
-  exact ⟨⟨x, mem_bodyVars_iff.mpr ⟨i, hx⟩⟩, Subtype.ext hxy⟩
+  exact ⟨⟨x, List.mem_toFinset.mpr (List.mem_flatMap.mpr ⟨_, List.get_mem _ i, hx⟩)⟩,
+    Subtype.ext hxy⟩
 
 private def pull {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ} (m : OntoOccurrences Q' Q h)
     (σ : Valuation n Q) : Valuation n Q' := σ ∘ pullVar m
-
-private theorem pull_injective {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ} (m : OntoOccurrences Q' Q h) :
-    Function.Injective (pull (n := n) m) := by
-  intro σ τ he
-  funext y
-  obtain ⟨x, hx⟩ := pullVar_surjective m y
-  rw [← hx]
-  exact congrFun he x
 
 private theorem extend_pull {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ} (m : OntoOccurrences Q' Q h)
     (σ : Valuation n Q) (x : ℕ) (hx : x ∈ bodyVars Q') :
@@ -176,7 +159,8 @@ private theorem atomWeight_pull {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ}
   have hargs : (Q'.body.get i).2.map (pull m σ).extend =
       ((Q'.body.get i).2.map h).map σ.extend := by
     rw [List.map_map]
-    exact List.map_congr_left fun x hx => extend_pull m σ x (mem_bodyVars_iff.mpr ⟨i, hx⟩)
+    exact List.map_congr_left fun x hx => extend_pull m σ x
+      (List.mem_toFinset.mpr (List.mem_flatMap.mpr ⟨_, List.get_mem _ i, hx⟩))
   unfold atomWeight
   rw [m.atom_eq i]
   exact congrArg (fun l => D ((Q'.body.get i).1, l)) hargs
@@ -227,7 +211,8 @@ theorem answerMultiplicity_le_of_onto {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ}
   classical
   unfold answerMultiplicity
   rw [ite_eq_left hs, ite_eq_left hs']
-  apply Finset.sum_le_sum_of_injOn (pull m) (pull_injective m).injOn (Finset.subset_univ _)
+  apply Finset.sum_le_sum_of_injOn (pull m)
+    ((pullVar_surjective m).injective_comp_right (γ := Fin (n + 1))).injOn (Finset.subset_univ _)
   · intro σ _
     rw [head_pull m hs' σ]
     by_cases ht : Q.head.map σ.extend = t
