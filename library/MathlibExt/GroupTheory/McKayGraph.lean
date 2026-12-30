@@ -41,24 +41,42 @@ open MathlibExt.GroupTheory.UniqueIrreducibleRepresentationsSU2Kourovka16Problem
 
 @[expose] public section
 
--- The data of a McKay graph: a finite quiver, and for each vertex a dimension, a matrix
--- representation of that dimension, its action on column vectors, and an edge count to every
--- vertex.
-@[nolint docBlame]
+/-- **Data of a McKay graph.** For a finite group $G$ and a finite-dimensional complex
+representation $V$ of $G$, the data of a McKay graph of $(G, V)$: a finite quiver; for each vertex
+$v$ a dimension $d_v$, a homomorphism $G \to \mathrm{GL}_{d_v}(\mathbb C)$ and an action of $G$
+on the column vectors $\mathbb C^{d_v}$; and a number of edges between any two vertices.
+
+The Lean form is introduced here.
+
+Source: as packaged for the McKay graph defined on the repository page `mckay-graph.md` in the
+folder `finite-subgroups-and-mckay-graphs` under
+`graph/roadmap/GroupTheory/linear-groups/the-special-unitary-group-su-2`, which credits
+[A. Aizenbud and I. Entova-Aizenbud, *McKay trees* (§2.3, Definition 2.9, p. 518; see also §1.1,
+p. 513)][aizenbud2023mckay] (not read; unverified). -/
 structure McKayData (G : Type*) [Group G] [Fintype G] (W : Type*)
     [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
     (ρV : Representation ℂ G W) where
+  /-- The finite quiver of the graph. -/
   quiver : FiniteQuiver
+  /-- The dimension $d_v$ of the representation at the vertex $v$. -/
   dim : quiver.Vertex → ℕ
+  /-- The homomorphism $G \to \mathrm{GL}_{d_v}(\mathbb C)$ at the vertex $v$. -/
   mrep : (v : quiver.Vertex) → (G →* Matrix.GeneralLinearGroup (Fin (dim v)) ℂ)
+  /-- The action of $G$ on the column vectors $\mathbb C^{d_v}$ at the vertex $v$. -/
   lrep : (v : quiver.Vertex) → Representation ℂ G (Fin (dim v) → ℂ)
+  /-- The number of edges between two vertices. -/
   edge : quiver.Vertex → quiver.Vertex → ℕ
 
-attribute [nolint docBlame] McKayData.quiver McKayData.dim McKayData.mrep McKayData.lrep
-  McKayData.edge
+/-- **Number of arrows of McKay data.** For data $D$ of a McKay graph and vertices $u, w$ of its
+quiver, the number of arrows of the quiver from $u$ to $w$.
 
--- The number of arrows from `u` to `w` in the quiver of McKay data.
-@[nolint docBlame]
+The Lean form is introduced here.
+
+Source: for the arrows of the McKay graph defined on the repository page `mckay-graph.md` in the
+folder `finite-subgroups-and-mckay-graphs` under
+`graph/roadmap/GroupTheory/linear-groups/the-special-unitary-group-su-2`, which credits
+[A. Aizenbud and I. Entova-Aizenbud, *McKay trees* (§2.3, Definition 2.9, p. 518; see also §1.1,
+p. 513)][aizenbud2023mckay] (not read; unverified). -/
 def arrowCount {G : Type*} [Group G] [Fintype G] {W : Type*}
     [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
     {ρV : Representation ℂ G W} (D : McKayData G W ρV)

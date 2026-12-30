@@ -30,3 +30,11 @@ example (G : Type*) [Group G] [Fintype G] (W : Type*) [AddCommGroup W] [Module �
     Nonempty (mckayGraph G W ρV).1.quiver.Vertex := by
   obtain ⟨v, -⟩ := (mckayGraph G W ρV).2.2.2.2.1 1 1 (trivial_isIrreducibleRep G)
   exact ⟨v⟩
+
+-- The number of arrows of McKay data counts the arrows of its quiver from `u` to `w`.
+example (G : Type*) [Group G] [Fintype G] (W : Type*) [AddCommGroup W] [Module ℂ W]
+    [FiniteDimensional ℂ W] {ρV : Representation ℂ G W} (D : McKayData G W ρV)
+    (u w : D.quiver.Vertex) :
+    arrowCount D u w =
+      Fintype.card {a : D.quiver.Arrow // D.quiver.source a = u ∧ D.quiver.target a = w} :=
+  rfl
