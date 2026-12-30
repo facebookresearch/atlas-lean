@@ -15,7 +15,7 @@ where $s_n$ is the positive square root for large $n$. Then, for every real $t$,
 
 ## Proof depends on
 
-- [Quadratic expansion of the centred exponent for generalised quasi-powers](../analytic-estimates-for-quasi-powers/centred-exponent.md)
+- [Quadratic expansion of the centred exponent for generalised quasi-powers](../analytic-estimates-for-quasi-powers/uniform-quadratic-expansion.md)
 - [Affine transformation of a characteristic function](../../../../../Probability/central-limit-theorems/de-moivre-laplace-theorem/char-fun-map-affine.md)
 - [The generating function at $s = 1$](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf-one.md)
 - [Natural powers of the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/natural-powers-of-the-complex-exponential.md)
