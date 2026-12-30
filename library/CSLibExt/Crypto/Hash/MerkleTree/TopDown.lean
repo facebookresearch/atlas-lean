@@ -63,21 +63,37 @@ private theorem level_append_even {A : Type*} (h : A → A → A) : ∀ (xs ys :
       omega
     simp only [List.cons_append, level, level_append_even h xs ys hxs]
 
-private theorem iterate_level_append {A : Type*} (h : A → A → A) (t : Nat) :
-    ∀ (j : Nat) (xs ys : List A),
-    xs.length = 2 ^ j → t ≤ j →
-    (level h)^[t] (xs ++ ys) = (level h)^[t] xs ++ (level h)^[t] ys := by
-  induction t with
-  | zero => intros; rfl
+/-- For any hash, if `xs` has length `2 ^ j` and `t ≤ j`, the first `t` levels of `xs ++ ys`
+are computed separately on the two lists. The siblings through those levels agree with those
+in `xs` for `i < 2 ^ j`, and with those at `i` in `ys` for every shifted index `2 ^ j + i`. -/
+private theorem aligned_append {A : Type*} (h : A → A → A) (t j : Nat) (xs ys : List A)
+    (hx : xs.length = 2 ^ j) (ht : t ≤ j) :
+    (level h)^[t] (xs ++ ys) = (level h)^[t] xs ++ (level h)^[t] ys ∧
+      (∀ i, i < 2 ^ j → authPathAux h t (xs ++ ys) i = authPathAux h t xs i) ∧
+      ∀ i, authPathAux h t (xs ++ ys) (2 ^ j + i) = authPathAux h t ys i := by
+  induction t generalizing j xs ys with
+  | zero => exact ⟨rfl, fun _ _ => rfl, fun _ => rfl⟩
   | succ t ih =>
-    intro j xs ys hx ht
-    obtain ⟨j, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-    simp only [Function.iterate_succ_apply]
-    rw [level_append_even h xs ys (by rw [hx, Nat.pow_succ]; omega)]
-    apply ih j
-    · rw [length_level, hx, Nat.pow_succ]
-      omega
-    · omega
+    cases j with
+    | zero => omega
+    | succ j =>
+      rw [Nat.pow_succ] at hx ⊢
+      have hlen : (level h xs).length = 2 ^ j := by rw [length_level]; omega
+      obtain ⟨hlev, hleft, hright⟩ :=
+        ih j (level h xs) (level h ys) hlen (Nat.le_of_succ_le_succ ht)
+      simp only [Function.iterate_succ_apply, authPathAux, level_append_even h xs ys (by omega)]
+      refine ⟨hlev, ?_, ?_⟩
+      · intro i hi
+        rw [hleft (i / 2) (by omega)]
+        split <;> rw [List.getElem?_append_left (by omega)]
+      · intro i
+        rw [show (2 ^ j * 2 + i) / 2 = 2 ^ j + i / 2 by omega, hright,
+          show (2 ^ j * 2 + i) % 2 = i % 2 by omega]
+        split
+        · rw [List.getElem?_append_right (by omega),
+            show 2 ^ j * 2 + i + 1 - xs.length = i + 1 by omega]
+        · rw [List.getElem?_append_right (by omega),
+            show 2 ^ j * 2 + i - 1 - xs.length = i - 1 by omega]
 
 private theorem iterate_level_length_pos {A : Type*} (h : A → A → A) (k : Nat)
     {l : List A} (hl : 0 < l.length) :
@@ -137,7 +153,7 @@ private theorem iterate_level_split {A : Type*} (h : A → A → A) (l : List A)
     (level h)^[j] l = (level h)^[j] (xs ++ ys) := by
       rw [show xs ++ ys = l from List.take_append_drop _ _]
     _ = [a, b] := by
-      rw [iterate_level_append h j j xs ys hx le_rfl, ha, hb]
+      rw [(aligned_append h j j xs ys hx le_rfl).1, ha, hb]
       rfl
 
 /-- The root of a tree with at least two leaves hashes the two roots at the split point. -/
@@ -179,68 +195,6 @@ private theorem authPathAux_eq_authPath {A : Type*} (h : A → A → A) (k : Nat
     List.append_nil]
   rfl
 
-private theorem authPathAux_left {A : Type*} (h : A → A → A) (t : Nat) :
-    ∀ (j i : Nat) (xs ys : List A),
-    xs.length = 2 ^ j → t ≤ j → i < 2 ^ j →
-    authPathAux h t (xs ++ ys) i = authPathAux h t xs i := by
-  induction t with
-  | zero => intros; rfl
-  | succ t ih =>
-    intro j i xs ys hx ht hi
-    obtain ⟨j, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-    simp only [authPathAux]
-    congr 1
-    · by_cases he : i % 2 = 0
-      · have hi' : i + 1 < xs.length := by
-          rw [hx, Nat.pow_succ]
-          rw [Nat.pow_succ] at hi
-          omega
-        simp only [he, ite_true, List.getElem?_append_left hi']
-      · have hi' : i - 1 < xs.length := by omega
-        simp only [he, ite_false, List.getElem?_append_left hi']
-    · rw [level_append_even h xs ys (by rw [hx, Nat.pow_succ]; omega)]
-      apply ih j
-      · rw [length_level, hx, Nat.pow_succ]
-        omega
-      · omega
-      · rw [Nat.pow_succ] at hi
-        omega
-
-private theorem authPathAux_right {A : Type*} (h : A → A → A) (t : Nat) :
-    ∀ (j i : Nat) (xs ys : List A),
-    xs.length = 2 ^ j → t ≤ j → i < ys.length → ys.length ≤ 2 ^ j →
-    authPathAux h t (xs ++ ys) (2 ^ j + i) = authPathAux h t ys i := by
-  induction t with
-  | zero => intros; rfl
-  | succ t ih =>
-    intro j i xs ys hx ht hi hy
-    obtain ⟨j, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-    have hp : (2 ^ (j + 1) + i) % 2 = i % 2 := by
-      rw [Nat.pow_succ]
-      omega
-    simp only [authPathAux, hp]
-    congr 1
-    · by_cases he : i % 2 = 0
-      · simp only [he, ite_true]
-        rw [show 2 ^ (j + 1) + i + 1 = xs.length + (i + 1) by omega,
-          List.getElem?_append_right (by omega)]
-        simp
-      · simp only [he, ite_false]
-        rw [show 2 ^ (j + 1) + i - 1 = xs.length + (i - 1) by omega,
-          List.getElem?_append_right (by omega)]
-        simp
-    · rw [level_append_even h xs ys (by rw [hx, Nat.pow_succ]; omega),
-        show (2 ^ (j + 1) + i) / 2 = 2 ^ j + i / 2 by rw [Nat.pow_succ]; omega]
-      apply ih j
-      · rw [length_level, hx, Nat.pow_succ]
-        omega
-      · omega
-      · rw [length_level]
-        omega
-      · rw [length_level]
-        rw [Nat.pow_succ] at hy
-        omega
-
 /-- A leaf in the left subtree keeps its index and appends the right subtree's root to its
 authentication path. -/
 public theorem authPath_split_left {A : Type*} (h : A → A → A) (l : List A) (i : Nat)
@@ -256,7 +210,7 @@ public theorem authPath_split_left {A : Type*} (h : A → A → A) (l : List A) 
   have hpath : authPathAux h j l i = authPath h xs i := by
     calc
       _ = authPathAux h j (xs ++ ys) i := by rw [hcat]
-      _ = authPathAux h j xs i := authPathAux_left h j j i xs ys hx le_rfl hi
+      _ = authPathAux h j xs i := (aligned_append h j j xs ys hx le_rfl).2.1 i hi
       _ = authPath h xs i := authPathAux_eq_authPath h j (hx.symm ▸ hi) hx.le
   have hd : i / 2 ^ j = 0 := Nat.div_eq_of_lt hi
   rw [authPath, clog_split hl, authPathAux_add, hab, hd, hpath, hb]
@@ -283,7 +237,7 @@ public theorem authPath_split_right {A : Type*} (h : A → A → A) (l : List A)
   have hpath : authPathAux h j l i = authPath h ys r := by
     calc
       _ = authPathAux h j (xs ++ ys) (2 ^ j + r) := by rw [hcat, hidx]
-      _ = authPathAux h j ys r := authPathAux_right h j j r xs ys hx le_rfl hr hy
+      _ = authPathAux h j ys r := (aligned_append h j j xs ys hx le_rfl).2.2 r
       _ = authPath h ys r := authPathAux_eq_authPath h j hr hy
   have hd : i / 2 ^ j = 1 := by
     have hn := le_two_mul_splitPoint l.length hl
