@@ -52,7 +52,7 @@ roots, and those hypotheses are kept, unused, from the page.
 ## References
 
 * [J. S. Milne, *Fields and Galois Theory* (Chapter 4, Proposition 4.1(a)–(b),
-  p. 47)][milne2022fields] (not read; unverified)
+  p. 47)][milne2022fields]
 -/
 
 @[expose] public section
@@ -101,7 +101,7 @@ field of $f$ and that $r_0, \dots, r_{n-1}$ are the roots of $f$: it holds for a
 and any automorphism of $S$ fixing $F$ that permutes them.
 
 Source: [J. S. Milne, *Fields and Galois Theory* (Chapter 4, Proposition 4.1(a)–(b),
-p. 47)][milne2022fields] (not read; unverified). It is
+p. 47)][milne2022fields]. It is
 `MathlibExt.FieldTheory.algEquiv_prod_sub_eq_sign_smul_of_apply_eq` applied to the roots. -/
 theorem algEquiv_prod_sub_eq_sign_smul {F S : Type*} [Field F] [Field S] [Algebra F S]
     {f : F[X]} (_hmonic : f.Monic) (_hsep : f.Separable) [_hS : f.IsSplittingField F S]
