@@ -17,9 +17,9 @@ $P\times F$ and take its orbit space.
 
 ## Expansion
 
-Separate the equivariant charts, morphisms over a fixed base and quotient
-by isomorphism. Construct pullback on classes and the local charts for
-associated bundles.
+The facts behind these definitions have pages of their own, listed under Related results. It remains to
+compare the conventions with the cited notes, in particular the side of the action and the topology of
+the pullback.
 
 ## Depends on
 
@@ -32,6 +32,13 @@ associated bundles.
 ## Proof depends on
 
 None.
+
+## Related results
+
+- [Charts of a principal bundle correspond to sections](charts-and-sections-of-a-principal-bundle.md)
+- [Pullback of principal bundles and of their classes](pullback-of-principal-bundle-classes.md)
+- [Morphisms of principal bundles are isomorphisms](principal-bundle-morphism.md)
+- [Local charts of associated bundles](local-charts-of-associated-bundles.md)
 
 ## Sources
 
