@@ -16,4 +16,4 @@ The remaining proof prerequisite is a signing of any subset of a finite linear o
 
 ## Sources
 
-- Berge, via F. Bouchez, A. Darte and F. Rastello, "On the complexity of spill everywhere under SSA form", *Proceedings of the 2007 ACM SIGPLAN/SIGBED Conference on Languages, Compilers, and Tools for Embedded Systems (LCTES 2007)*, ACM, 2007, pp. 103–112, doi:10.1145/1254766.1254782, Section 3, proof of Theorem 2 (not read; unverified).
+- C. Berge, *Graphs and Hypergraphs*, North-Holland, 1973, as cited in F. Bouchez, A. Darte and F. Rastello, "On the complexity of spill everywhere under SSA form", *Proceedings of the 2007 ACM SIGPLAN/SIGBED Conference on Languages, Compilers, and Tools for Embedded Systems (LCTES 2007)*, ACM, 2007, pp. 103–112, doi:10.1145/1254766.1254782, Section 3, proof of Theorem 2 (not read; unverified).

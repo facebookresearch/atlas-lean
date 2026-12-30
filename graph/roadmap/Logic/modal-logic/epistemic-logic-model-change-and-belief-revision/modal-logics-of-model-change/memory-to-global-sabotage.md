@@ -23,4 +23,4 @@ A good expansion proves by induction on subformulas that, after the deletion of 
 
 ## Sources
 
-- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation* 28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>, §4.2.1, “Global Sabotage,” Definition 26, Proposition 28 and Lemma 29 (not read; unverified), for the corresponding statement about formulas in proper normal form. The statement is derived here.
+- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation* 28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>. Numbering and pages of the version read, the 2018 copy on an author's website, not the version of record: §4.2.1, “Global Sabotage,” p. 18, Definition 26 and Propositions 27 and 28, p. 19, and Lemma 29 with its proof, pp. 19–20, for the corresponding statement about formulas in proper normal form. The statement is derived here.

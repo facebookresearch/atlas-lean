@@ -23,6 +23,6 @@ A good expansion proves the two directions from the clause for the deletion of a
 
 ## Sources
 
-- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1>, §4, “Global Sabotage,” Proposition 3, p. 9 (not read; unverified), for the direction from the formula to a unique successor.
-- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation* 28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>, §4.2.1, “Global Sabotage,” Definition 26, Proposition 28 and Lemma 29 (not read; unverified), for the use of a unique marking successor.
+- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1>, §4, “Global Sabotage,” Proposition 3, p. 9, for the direction from the formula to a unique successor.
+- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation* 28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>. Numbering and pages of the version read, the 2018 copy on an author's website, not the version of record: §4.2.1, “Global Sabotage,” Proposition 28, p. 19, and its use in the proof of Lemma 29, pp. 19–20, for the use of a unique marking successor.
 - The converse direction and the uniqueness of the deleted edge are derived here.
