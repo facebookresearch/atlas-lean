@@ -207,104 +207,21 @@ public theorem affineMinimumMeanSquareError {Ω : Type*} [MeasurableSpace Ω]
 
 private lemma integrable_pow_mul_exp_neg_sq_div_two (k : ℕ) :
     Integrable (fun y : ℝ => y ^ k * Real.exp (-(y ^ 2 / 2))) := by
-  have hk_gt : (-1 : ℝ) < (k : ℝ) := by
-    have : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-    linarith
-  have hpos : IntegrableOn (fun y : ℝ => y ^ k * Real.exp (-(y ^ 2 / 2))) (Set.Ioi 0) := by
-    have hbase : IntegrableOn (fun y : ℝ => y ^ (k : ℝ) * Real.exp (-(1 / 2 : ℝ) * y ^ 2))
-        (Set.Ioi 0) :=
-      (integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) hk_gt).integrableOn
-    refine hbase.congr_fun (fun y _ => ?_) measurableSet_Ioi
-    dsimp only
-    rw [Real.rpow_natCast]
-    congr 2; ring
-  have hneg : IntegrableOn (fun y : ℝ => y ^ k * Real.exp (-(y ^ 2 / 2))) (Set.Iic 0) := by
-    have h1 := hpos.comp_neg
-    have himg : -(Set.Ioi (0 : ℝ)) = Set.Iio (0 : ℝ) := by
-      ext y; simp
-    rw [himg] at h1
-    have h2 : IntegrableOn (fun y : ℝ => (-y) ^ k * Real.exp (-((-y) ^ 2 / 2))) (Set.Iic 0) := by
-      have hIic : Set.Iic (0 : ℝ) = Set.Iio 0 ∪ {0} := by
-        ext y; simp [le_iff_lt_or_eq]
-      rw [hIic]
-      exact h1.union (integrableOn_singleton (x := (0 : ℝ)) (hx := by simp))
-    have h3 : IntegrableOn (fun y : ℝ => (-1 : ℝ) ^ k * ((-y) ^ k * Real.exp (-((-y) ^ 2 / 2))))
-        (Set.Iic 0) := h2.const_mul ((-1 : ℝ) ^ k)
-    refine h3.congr_fun (fun y _ => ?_) measurableSet_Iic
-    dsimp only
-    rw [neg_sq, neg_eq_neg_one_mul, mul_pow]
-    have hsign : (-1 : ℝ) ^ k * (-1 : ℝ) ^ k = 1 := by rw [← mul_pow]; norm_num
-    linear_combination (y ^ k * Real.exp (-(y ^ 2 / 2))) * hsign
-  have hunion : Set.Iic (0 : ℝ) ∪ Set.Ioi 0 = Set.univ := Set.Iic_union_Ioi
-  rw [← integrableOn_univ, ← hunion]
-  exact hneg.union hpos
+  have hk : (-1 : ℝ) < k := neg_one_lt_zero.trans_le (Nat.cast_nonneg k)
+  simpa only [Real.rpow_natCast, neg_mul, one_div, inv_mul_eq_div] using
+    integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) hk
 
 private lemma integral_gaussianReal_zero_one_pow (k : ℕ) :
-    Integrable (fun y : ℝ => y ^ k) (gaussianReal 0 1) := by
-  rw [gaussianReal_of_var_ne_zero 0 one_ne_zero,
-    integrable_withDensity_iff (measurable_gaussianPDF 0 1)
-      (ae_of_all _ fun y => gaussianPDF_lt_top)]
-  have h := (integrable_pow_mul_exp_neg_sq_div_two k).const_mul ((Real.sqrt (2 * Real.pi))⁻¹)
-  refine h.congr (ae_of_all _ fun y => ?_)
-  dsimp only
-  rw [gaussianPDF, ENNReal.toReal_ofReal (gaussianPDFReal_nonneg 0 1 y), gaussianPDFReal_def]
-  simp only [sub_zero, NNReal.coe_one, mul_one]
-  have harg : -(y ^ 2 / 2) = -y ^ 2 / 2 := by ring
-  rw [harg]; ring
+    Integrable (fun y : ℝ => y ^ k) (gaussianReal 0 1) :=
+  integrable_pow_of_mem_interior_integrableExpSet (X := id) (by simp) k
 
 private lemma integral_gaussianReal_zero_one_cube :
     ∫ y, y ^ 3 ∂gaussianReal 0 1 = 0 := by
-  rw [gaussianReal_of_var_ne_zero 0 one_ne_zero,
-    integral_withDensity_eq_integral_toReal_smul (measurable_gaussianPDF 0 1)
-      (ae_of_all _ fun y => gaussianPDF_lt_top)]
-  have hrew : (fun y : ℝ => (gaussianPDF 0 1 y).toReal • y ^ 3) =
-      fun y => (Real.sqrt (2 * Real.pi))⁻¹ * (y ^ 3 * Real.exp (-(y ^ 2 / 2))) := by
-    ext y
-    rw [gaussianPDF, ENNReal.toReal_ofReal (gaussianPDFReal_nonneg 0 1 y), gaussianPDFReal_def]
-    simp only [sub_zero, NNReal.coe_one, mul_one, smul_eq_mul]
-    have harg : -(y ^ 2 / 2) = -y ^ 2 / 2 := by ring
-    rw [harg]; ring
-  rw [hrew, integral_const_mul]
-  have hderiv : ∀ y : ℝ, HasDerivAt (fun t : ℝ => -(t ^ 2 + 2) * Real.exp (-(t ^ 2 / 2)))
-      (y ^ 3 * Real.exp (-(y ^ 2 / 2))) y := by
-    intro y
-    have h1 : HasDerivAt (fun t : ℝ => -(t ^ 2 + 2)) (-2 * y) y := by
-      have ha : HasDerivAt (fun t : ℝ => t ^ 2) (2 * y) y := by
-        simpa using hasDerivAt_pow 2 y
-      convert (ha.add_const 2).neg using 1
-      ring
-    have h2 : HasDerivAt (fun t : ℝ => -(t ^ 2 / 2)) (-y) y := by
-      have ha : HasDerivAt (fun t : ℝ => t ^ 2) (2 * y) y := by
-        simpa using hasDerivAt_pow 2 y
-      convert (ha.div_const 2).neg using 1
-      ring
-    convert h1.mul h2.exp using 1
-    ring
-  have htop : Tendsto (fun y : ℝ => -(y ^ 2 + 2) * Real.exp (-(y ^ 2 / 2))) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun t : ℝ => (2 * t + 2) * Real.exp (-t)) atTop (𝓝 0) := by
-      have ha : Tendsto (fun t : ℝ => 2 * (t ^ 1 * Real.exp (-t))) atTop (𝓝 (2 * 0)) :=
-        (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).const_mul 2
-      have hb : Tendsto (fun t : ℝ => 2 * Real.exp (-t)) atTop (𝓝 (2 * 0)) :=
-        (Real.tendsto_exp_neg_atTop_nhds_zero).const_mul 2
-      have hab := ha.add hb
-      simp only [mul_zero, add_zero] at hab
-      refine hab.congr fun t => by ring
-    have h2 : Tendsto (fun y : ℝ => (y ^ 2 / 2 : ℝ)) atTop atTop :=
-      ((tendsto_pow_atTop (by norm_num : 2 ≠ 0)).atTop_div_const (by norm_num : (0 : ℝ) < 2))
-    have h3 := (h1.comp h2).neg
-    simp only [neg_zero] at h3
-    refine h3.congr fun y => ?_
-    dsimp only [Function.comp_apply]
-    ring
-  have hbot : Tendsto (fun y : ℝ => -(y ^ 2 + 2) * Real.exp (-(y ^ 2 / 2))) atBot (𝓝 0) := by
-    have h := htop.comp tendsto_neg_atBot_atTop
-    refine h.congr fun y => ?_
-    dsimp only [Function.comp_apply]
-    rw [neg_sq]
-  have hftc : ∫ y : ℝ, y ^ 3 * Real.exp (-(y ^ 2 / 2)) = 0 := by
-    simpa using integral_of_hasDerivAt_of_tendsto hderiv
-      (integrable_pow_mul_exp_neg_sq_div_two 3) hbot htop
-  rw [hftc, mul_zero]
+  have h := integral_map (μ := gaussianReal 0 1) (φ := fun x : ℝ => -x)
+    (f := fun y : ℝ => y ^ 3) (by fun_prop) (by fun_prop)
+  have hodd : Odd 3 := ⟨1, rfl⟩
+  simpa only [gaussianReal_map_neg, neg_zero, hodd.neg_pow, integral_neg,
+    CharZero.eq_neg_self_iff] using h
 
 private lemma integral_gaussianReal_zero_one_sq :
     ∫ y, y ^ 2 ∂gaussianReal 0 1 = 1 := by
