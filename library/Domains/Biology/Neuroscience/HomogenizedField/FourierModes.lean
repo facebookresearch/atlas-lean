@@ -203,13 +203,10 @@ private theorem Projection.nonneg_weight (k : Projection) (a : Bool) (z : Site) 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private theorem Projection.integrable_weight_smul (k : Projection) (a : Bool) (V : Site →ᵇ E)
-    (z : Site) : Integrable (fun w => k.weight a w • V (z - w)) := by
-  refine ((k.integrable_weight a).mul_const ‖V‖).mono' ?_ ?_
-  · exact (k.integrable_weight a).aestronglyMeasurable.smul
-      (V.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-  · filter_upwards with w
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (k.nonneg_weight a w)]
-    exact mul_le_mul_of_nonneg_left (V.norm_coe_le_norm _) (k.nonneg_weight a w)
+    (z : Site) : Integrable (fun w => k.weight a w • V (z - w)) :=
+  (k.integrable_weight a).smul_bdd ‖V‖
+    (V.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+    (ae_of_all _ fun w => V.norm_coe_le_norm (z - w))
 
 private theorem Projection.norm_integral_weight_smul_le (k : Projection) (a : Bool)
     (V : Site →ᵇ E) (z : Site) : ‖∫ w, k.weight a w • V (z - w)‖ ≤ ‖V‖ := by
@@ -312,13 +309,10 @@ theorem Projection.symbol_def (k : Projection) (a : Bool) (n : ℤ) (κ : ℝ) :
   rw [Projection.symbol]
 
 private theorem Projection.integrable_symbol (k : Projection) (a : Bool) (n : ℤ) (κ : ℝ) :
-    Integrable fun w : Site => (k.weight a w : ℂ) * planeWave κ n (-w) := by
-  refine (k.integrable_weight a).mono' ?_ ?_
-  · exact (k.integrable_weight a).ofReal.aestronglyMeasurable.mul
-      ((planeWave κ n).continuous.comp continuous_neg).aestronglyMeasurable
-  · filter_upwards with w
-    rw [norm_mul, norm_planeWave_apply, mul_one, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (k.nonneg_weight a w)]
+    Integrable fun w : Site => (k.weight a w : ℂ) * planeWave κ n (-w) :=
+  (k.integrable_weight a).ofReal.mul_bdd
+    ((planeWave κ n).continuous.comp continuous_neg).aestronglyMeasurable
+    (ae_of_all _ fun w => (norm_planeWave_apply κ n (-w)).le)
 
 /-- Convolution multiplies each plane wave by the kernel's double Fourier coefficient at the
 wave's wave number $\kappa$ and microscopic mode $n$.
@@ -340,6 +334,21 @@ private theorem integral_haarAddCircle_unit (g : UnitAddCircle → ℂ) :
     ∫ t, g t ∂AddCircle.haarAddCircle = ∫ t, g t := by
   rw [AddCircle.integral_haarAddCircle, inv_one, one_smul]
 
+/-- For either weight, the symbol is the circle coefficient of its line transforms. -/
+private theorem Projection.symbol_eq_fourierCoeff (k : Projection) (a : Bool) (n : ℤ) (κ : ℝ) :
+    k.symbol a n κ = fourierCoeff (fun y : UnitAddCircle =>
+      𝓕 (fun x : ℝ => (k.weight a (x, y) : ℂ)) κ) n := by
+  rw [Projection.symbol, Measure.volume_eq_prod, integral_prod_symm _ (k.integrable_symbol a n κ),
+    fourierCoeff, integral_haarAddCircle_unit]
+  congr 1
+  ext y
+  rw [Real.fourier_real_eq, ← integral_smul]
+  congr 1
+  ext x
+  simp only [planeWave_apply, Prod.fst_neg, Prod.snd_neg, fourier_apply, smul_neg, neg_smul,
+    Circle.smul_def, smul_eq_mul, mul_neg, mul_comm κ x]
+  ring
+
 /-- For the scaled kernel the double Fourier coefficient is the microscopic Fourier coefficient
 $\hat\omega^{(n)}(\kappa)$.
 
@@ -349,18 +358,9 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.symbol_false (k : Projection) (n : ℤ) (κ : ℝ) :
     k.symbol false n κ = k.mode n κ := by
-  have hint := k.integrable_symbol false n κ
-  rw [Projection.symbol, Measure.volume_eq_prod, integral_prod_symm _ hint, Projection.mode,
-    fourierCoeff, integral_haarAddCircle_unit]
-  congr 1
-  ext y
-  rw [← k.sliceTransform_eq, Projection.sliceTransform, Real.fourier_real_eq, ← integral_smul]
-  congr 1
-  ext x
-  simp only [Projection.weight, Bool.false_eq_true, ↓reduceIte, planeWave_apply, Prod.fst_neg,
-    Prod.snd_neg, fourier_apply, smul_neg, Circle.smul_def, smul_eq_mul]
-  rw [neg_smul, show κ * -x = -(x * κ) by ring]
-  ring
+  rw [k.symbol_eq_fourierCoeff, Projection.mode]
+  simp_rw [← k.sliceTransform_eq]
+  rfl
 
 /-- For the lifted line representative the double Fourier coefficient is the line Fourier
 transform at $\kappa$ of the phase-averaged kernel when $n = 0$, and $0$ for every other
@@ -369,29 +369,8 @@ microscopic mode $n$.
 Source: derived here. -/
 theorem Projection.symbol_true (k : Projection) (n : ℤ) (κ : ℝ) :
     k.symbol true n κ = if n = 0 then 𝓕 (fun x : ℝ => (k.mean x : ℂ)) κ else 0 := by
-  have h : (fun w : Site => (k.weight true w : ℂ) * planeWave κ n (-w)) =
-      fun w => ((k.mean w.1 : ℂ) * 𝐞 (-(w.1 * κ))) * (fourier (-n) w.2 : ℂ) := by
-    ext w
-    simp only [Projection.weight, ↓reduceIte, planeWave_apply, Prod.fst_neg, Prod.snd_neg,
-      fourier_apply, smul_neg, neg_smul]
-    rw [show κ * -w.1 = -(w.1 * κ) by ring]
-    ring
-  have h1 : ∫ y : UnitAddCircle, (fourier (-n) y : ℂ) = if n = 0 then 1 else 0 := by
-    have := congr_fun (fourierCoeff_const (T := 1) (1 : ℂ)) n
-    rw [fourierCoeff, integral_haarAddCircle_unit] at this
-    simpa [Pi.single_apply] using this
-  have hprod := integral_prod_mul (μ := (volume : Measure ℝ))
-    (ν := (volume : Measure UnitAddCircle))
-    (fun x : ℝ => (k.mean x : ℂ) * 𝐞 (-(x * κ))) (fun y => (fourier (-n) y : ℂ))
-  rw [Projection.symbol, h, Measure.volume_eq_prod]
-  refine hprod.trans ?_
-  simp only [h1, Real.fourier_real_eq, Circle.smul_def, smul_eq_mul]
-  split_ifs
-  · rw [mul_one]
-    congr 1
-    funext x
-    ring_nf
-  · rw [mul_zero]
+  rw [k.symbol_eq_fourierCoeff]
+  simp only [Projection.weight, ↓reduceIte, fourierCoeff_const, Pi.single_apply]
 
 /-- **The zeroth microscopic mode sees the averaged kernel.** The coefficient
 $\hat\omega^{(0)}(\kappa)$ is the line Fourier transform at $\kappa$ of the phase average
@@ -554,9 +533,7 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.mode_wave_zero (k : Projection) (n : ℤ) :
     k.mode n 0 = if n = 0 then 1 else 0 := by
-  have h := congr_fun (fourierCoeff_const (T := 1) (1 : ℂ)) n
-  simp only [Projection.mode, zero_mul, k.shapeTransform_zero]
-  rw [h, Pi.single_apply]
+  simp only [Projection.mode, zero_mul, k.shapeTransform_zero, fourierCoeff_const, Pi.single_apply]
 
 /-- At wave number $0$ the zeroth mode matrix is
 
@@ -979,6 +956,27 @@ theorem Projection.continuous_mode (k : Projection) (n : ℤ) : Continuous (k.mo
   rw [hmode]
   simpa only [Measure.restrict_univ] using h
 
+/-- For any positive tolerance, the line transform at `κ * s` is small for large `|κ|`,
+uniformly in the phase `y` and all scales `s` sufficiently close to `k.scale y`. -/
+private theorem Projection.exists_shapeTransform_cutoff (k : Projection) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∃ K ≥ 0, ∀ κ : ℝ, K ≤ |κ| → ∀ y s, |s - k.scale y| ≤ δ →
+      ‖k.shapeTransform (κ * s)‖ ≤ ε := by
+  obtain ⟨y₀, -, hy₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty
+    k.scale.continuous.continuousOn
+  have hm := half_pos (k.pos y₀)
+  have hRL := (Real.zero_at_infty_fourier (fun x : ℝ => (k.shape x : ℂ))).eventually
+    (Metric.closedBall_mem_nhds 0 hε)
+  rw [← Metric.cobounded_eq_cocompact, Filter.hasBasis_cobounded_norm.eventually_iff] at hRL
+  obtain ⟨R, -, hR⟩ := hRL
+  refine ⟨_, hm, max R 0 / (k.scale y₀ / 2), by positivity, fun κ hκ y s hs => ?_⟩
+  have hσ : k.scale y₀ / 2 ≤ s := by
+    linarith [(abs_le.mp hs).1, show k.scale y₀ ≤ k.scale y from hy₀ (mem_univ y)]
+  have hbound : R ≤ ‖κ * s‖ := by
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hm.trans_le hσ)]
+    exact (le_max_left _ _).trans (((div_le_iff₀ hm).mp hκ).trans
+      (mul_le_mul_of_nonneg_left hσ (abs_nonneg κ)))
+  simpa [Projection.shapeTransform] using hR hbound
+
 /-- **Riemann–Lebesgue, uniformly in the microscopic mode.** For every $\varepsilon > 0$ there is
 $K$ with $|\hat\omega^{(n)}(\kappa)| \le \varepsilon$ for every mode $n$ and every $|\kappa| \ge K$.
 
@@ -988,23 +986,11 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.exists_norm_mode_le (k : Projection) {ε : ℝ} (hε : 0 < ε) :
     ∃ K, ∀ n κ, K ≤ |κ| → ‖k.mode n κ‖ ≤ ε := by
-  obtain ⟨y₀, -, hy₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty
-    k.scale.continuous.continuousOn
-  have hm := k.pos y₀
-  have hRL := (Real.zero_at_infty_fourier (fun x : ℝ => (k.shape x : ℂ))).eventually
-    (Metric.closedBall_mem_nhds 0 hε)
-  rw [← Metric.cobounded_eq_cocompact, Filter.hasBasis_cobounded_norm.eventually_iff] at hRL
-  obtain ⟨R, -, hR⟩ := hRL
-  refine ⟨R / k.scale y₀, fun n κ hκ => ?_⟩
+  obtain ⟨δ, hδ, K, -, hK⟩ := k.exists_shapeTransform_cutoff hε
+  refine ⟨K, fun n κ hκ => ?_⟩
   have hbound (y : UnitAddCircle) : ‖fourier (-n) y • k.shapeTransform (κ * k.scale y)‖ ≤ ε := by
     rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
-    have hy := hy₀ (mem_univ y)
-    have hσ := k.pos y
-    have hR' : R ≤ ‖κ * k.scale y‖ := by
-      rw [Real.norm_eq_abs, abs_mul, abs_of_pos hσ]
-      rw [div_le_iff₀ hm] at hκ
-      exact hκ.trans (mul_le_mul_of_nonneg_left hy (abs_nonneg κ))
-    simpa [Projection.shapeTransform] using hR hR'
+    exact hK κ hκ y _ (by simpa using hδ.le)
   have h := norm_integral_le_of_norm_le_const (μ := AddCircle.haarAddCircle)
     (Filter.Eventually.of_forall hbound)
   simpa [Projection.mode, fourierCoeff] using h
@@ -1115,10 +1101,7 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.mode_eq_zero_of_scale_eq (k : Projection) {s : ℝ} (hs : ∀ y, k.scale y = s)
     {n : ℤ} (hn : n ≠ 0) (κ : ℝ) : k.mode n κ = 0 := by
-  have h := congr_fun (fourierCoeff_const (T := 1) (k.shapeTransform (κ * s))) n
-  simp only [Projection.mode, hs]
-  rw [h, Pi.single_apply]
-  simp [hn]
+  simp only [Projection.mode, hs, fourierCoeff_const, Pi.single_eq_of_ne hn]
 
 /-- **Translation-invariant limit.** If every footprint is constant, every mode matrix with
 $n \ne 0$ is $A_n(\kappa) = \mathrm{diag}(-1, -1/\tau)$, at every wave number.
@@ -1151,15 +1134,6 @@ private theorem Projection.continuous_input (k : Projection) (a : Bool) (f : Fir
 private theorem Projection.input_eq (k : Projection) (a : Bool) (f : FiringLaw) (u : Site →ᵇ ℝ)
     (z : Site) : k.input a f u z = ∫ w, k.weight a w * f.rate (u (z - w)) := rfl
 
-private theorem Projection.integrable_weight_mul (k : Projection) (a : Bool) {g : Site → ℝ}
-    (hg : Continuous g) {C : ℝ} (hC : ∀ w, |g w| ≤ C) :
-    Integrable fun w => k.weight a w * g w := by
-  refine ((k.integrable_weight a).mul_const C).mono'
-    ((k.integrable_weight a).aestronglyMeasurable.mul hg.aestronglyMeasurable) ?_
-  filter_upwards with w
-  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (k.nonneg_weight a w)]
-  exact mul_le_mul_of_nonneg_left (hC w) (k.nonneg_weight a w)
-
 /-- Right-hand side of the homogenized field on pairs of real bounded continuous fields, $F(u)_p =
 r_p\big(-u_p + \omega_{ep} \otimes\otimes P_e(u_e) - \omega_{ip} \otimes\otimes P_i(u_i)\big)$ with
 rates $r_e = 1$ and $r_i = 1/\tau$, for the scaled kernels (`a = false`) or their lifted line
@@ -1186,10 +1160,13 @@ private theorem Projection.input_remainder (k : Projection) (a : Bool) (f : Firi
     (z : Site) :
     |k.input a f (BoundedContinuousFunction.const Site v₀ + V) z -
       k.input a f (BoundedContinuousFunction.const Site v₀) z - P * k.convolve a V z| ≤ B := by
-  have hA : Integrable fun w => k.weight a w * f.rate (v₀ + V (z - w)) :=
-    k.integrable_weight_mul a (f.lipschitz.continuous.comp (continuous_const.add
-      (V.continuous.comp (continuous_const.sub continuous_id)))) fun w => by
-        rw [abs_of_nonneg (f.range _).1]; exact (f.range _).2
+  have hA : Integrable fun w => k.weight a w * f.rate (v₀ + V (z - w)) := by
+    refine (k.integrable_weight a).mul_bdd (c := 1) ?_ ?_
+    · exact (f.lipschitz.continuous.comp (continuous_const.add
+        (V.continuous.comp (continuous_const.sub continuous_id)))).aestronglyMeasurable
+    · filter_upwards with w
+      rw [Real.norm_of_nonneg (f.range _).1]
+      exact (f.range _).2
   have hB : Integrable fun w => k.weight a w * f.rate v₀ := (k.integrable_weight a).mul_const _
   have hC : Integrable fun w => k.weight a w * V (z - w) := k.integrable_weight_smul a V z
   rw [k.input_eq, k.input_eq, k.convolve_apply]
@@ -1296,48 +1273,19 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 theorem Projection.exists_forall_norm_mode_sub_le (k₀ : Projection) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ k : Projection, k.shape = k₀.shape → (∀ y, |k.scale y - k₀.scale y| ≤ δ) →
       ∀ n κ, ‖k.mode n κ - k₀.mode n κ‖ ≤ ε := by
-  obtain ⟨y₀, -, hy₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty
-    k₀.scale.continuous.continuousOn
-  have hm : 0 < k₀.scale y₀ := k₀.pos y₀
-  have hRL := Real.zero_at_infty_fourier (fun x : ℝ => (k₀.shape x : ℂ))
-  have hRL' := hRL.eventually (Metric.closedBall_mem_nhds 0 (half_pos hε))
-  rw [← Metric.cobounded_eq_cocompact, Filter.hasBasis_cobounded_norm.eventually_iff] at hRL'
-  obtain ⟨R₀, -, hR⟩ := hRL'
+  obtain ⟨δ, hδpos, K, hK0, hK⟩ := k₀.exists_shapeTransform_cutoff (half_pos hε)
   have huc : UniformContinuous k₀.shapeTransform :=
-    k₀.continuous_shapeTransform.uniformContinuous_of_tendsto_cocompact hRL
+    k₀.continuous_shapeTransform.uniformContinuous_of_tendsto_cocompact
+      (Real.zero_at_infty_fourier (fun x : ℝ => (k₀.shape x : ℂ)))
   obtain ⟨η, hη, hηc⟩ := Metric.uniformContinuous_iff.1 huc ε hε
-  set K := 2 * max R₀ 0 / k₀.scale y₀ with hK
-  have hK0 : 0 ≤ K := by positivity
-  refine ⟨min (k₀.scale y₀ / 2) (η / (K + 1)), by positivity, fun k hshape hclose n κ => ?_⟩
+  refine ⟨min δ (η / (K + 1)), by positivity, fun k hshape hclose n κ => ?_⟩
   have hpt (y : UnitAddCircle) :
       ‖k₀.shapeTransform (κ * k.scale y) - k₀.shapeTransform (κ * k₀.scale y)‖ ≤ ε := by
     have hδ := hclose y
-    have hσ0 : k₀.scale y₀ ≤ k₀.scale y := hy₀ (mem_univ y)
-    have hσ : k₀.scale y₀ / 2 ≤ k.scale y := by
-      have h1 := (abs_le.1 hδ).1
-      have h2 := min_le_left (k₀.scale y₀ / 2) (η / (K + 1))
-      linarith
     by_cases hκ : K ≤ |κ|
-    · have hKR : max R₀ 0 ≤ |κ| * (k₀.scale y₀ / 2) := by
-        have := mul_le_mul_of_nonneg_right hκ (by positivity : 0 ≤ k₀.scale y₀ / 2)
-        rw [hK] at this
-        field_simp at this ⊢
-        linarith
-      have h1 : R₀ ≤ ‖κ * k.scale y‖ := by
-        rw [Real.norm_eq_abs, abs_mul, abs_of_pos (k.pos y)]
-        exact (le_max_left _ _).trans (hKR.trans (mul_le_mul_of_nonneg_left hσ (abs_nonneg κ)))
-      have h2 : R₀ ≤ ‖κ * k₀.scale y‖ := by
-        rw [Real.norm_eq_abs, abs_mul, abs_of_pos (k₀.pos y)]
-        exact (le_max_left _ _).trans (hKR.trans (mul_le_mul_of_nonneg_left (by linarith)
-          (abs_nonneg κ)))
-      have e1 := hR h1
-      have e2 := hR h2
-      rw [dist_zero_right] at e1 e2
-      calc _ ≤ ‖k₀.shapeTransform (κ * k.scale y)‖ + ‖k₀.shapeTransform (κ * k₀.scale y)‖ :=
-            norm_sub_le _ _
-        _ ≤ ε / 2 + ε / 2 := add_le_add (by simpa [Projection.shapeTransform] using e1)
-            (by simpa [Projection.shapeTransform] using e2)
-        _ = ε := by ring
+    · have h₁ := hK κ hκ y (k.scale y) (hδ.trans (min_le_left _ _))
+      have h₂ := hK κ hκ y (k₀.scale y) (by simpa using hδpos.le)
+      exact (norm_sub_le _ _).trans ((add_le_add h₁ h₂).trans_eq (add_halves ε))
     · push Not at hκ
       have hd : dist (κ * k.scale y) (κ * k₀.scale y) < η := by
         rw [Real.dist_eq, ← mul_sub, abs_mul]
