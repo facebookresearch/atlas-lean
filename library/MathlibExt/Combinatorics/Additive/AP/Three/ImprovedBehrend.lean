@@ -62,12 +62,16 @@ private lemma block_bounds {e : ℝ} (he : 0 < e) {p : ℝ × ℝ} (hp : Block e
   rcases hp with ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ | ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ | ⟨h₁, h₂, h₃, h₄, h₅, h₆, -⟩
   all_goals exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
-private lemma block_not_low {e : ℝ} {p : ℝ × ℝ} (hp : Block e p) :
-    1 / 2 ≤ p.1 ∨ 1 / 2 ≤ p.2 := by
+private lemma block_fst_or_upper {e : ℝ} {p : ℝ × ℝ} (hp : Block e p) :
+    1 / 2 ≤ p.1 ∨ 1 / 2 ≤ p.2 ∧ 7 / 6 + e ≤ p.1 + p.2 := by
   rcases hp with h | h | h
   · exact Or.inl h.1
   · exact Or.inl h.1
-  · exact Or.inr h.2.2.1
+  · exact Or.inr ⟨h.2.2.1, h.2.2.2.2.1⟩
+
+private lemma block_not_low {e : ℝ} {p : ℝ × ℝ} (hp : Block e p) :
+    1 / 2 ≤ p.1 ∨ 1 / 2 ≤ p.2 :=
+  (block_fst_or_upper hp).imp_right And.left
 
 private lemma block_high {e : ℝ} {p : ℝ × ℝ} (hp : Block e p)
     (h₁ : 1 / 2 ≤ p.1) (h₂ : 1 / 2 ≤ p.2) : p.1 + p.2 ≤ 7 / 6 := by
@@ -81,16 +85,8 @@ private lemma block_pair_sum {e : ℝ} (he : 0 < e) {p r : ℝ × ℝ}
     11 / 6 < p.1 + p.2 + (r.1 + r.2) := by
   have hp' := (block_bounds he hp).2.2.2.2.1
   have hr' := (block_bounds he hr).2.2.2.2.1
-  rcases hp with hp | hp | hp
-  · rcases hr with hr | hr | hr
-    · linarith [hp.1, hr.1]
-    · linarith [hp.1, hr.1]
-    · linarith [hr.2.2.2.2.1]
-  · rcases hr with hr | hr | hr
-    · linarith [hp.1, hr.1]
-    · linarith [hp.1, hr.1]
-    · linarith [hr.2.2.2.2.1]
-  · linarith [hp.2.2.2.2.1]
+  rcases block_fst_or_upper hp with hp₁ | ⟨-, hp₁⟩ <;>
+    rcases block_fst_or_upper hr with hr₁ | ⟨-, hr₁⟩ <;> linarith
 
 private lemma corr_bounds {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
     0 ≤ corr t ∧ corr t ≤ 1 / 4 := by
@@ -341,30 +337,13 @@ private lemma piece_measurable (e : ℝ) (i : Fin 7) : MeasurableSet (piece e i)
 private lemma piece_mem {e : ℝ} (he : 0 < e) (i : Fin 7) {p : ℝ × ℝ}
     (hp : p ∈ piece e i) : Block e p := by
   fin_cases i
-  all_goals simp only [piece, strip,
-    regionBetween, Set.mem_Ioo, neg_mul, one_mul, zero_mul, zero_add] at hp
-  · left; exact ⟨by linarith [hp.1.1], by linarith [hp.1.2], by linarith [hp.2.1, hp.1.2],
-      by linarith [hp.2.2, hp.1.1], by linarith [hp.2.1], by linarith [hp.2.2]⟩
-  · left; exact ⟨by linarith [hp.1.1], hp.1.2, hp.2.1.le,
-      by linarith [hp.2.2, hp.1.1], by linarith [hp.1.1, hp.2.1], by linarith [hp.2.2]⟩
-  · right; left
-    exact ⟨by linarith [hp.1.1], by linarith [hp.1.2], by linarith [hp.2.1, hp.1.2],
-      hp.2.2, by linarith [hp.2.1], by linarith [hp.2.2, hp.1.2]⟩
-  · right; left
-    exact ⟨by linarith [hp.1.1], hp.1.2, by linarith [hp.2.1, hp.1.2],
-      by linarith [hp.2.2, hp.1.1], by linarith [hp.2.1], by linarith [hp.2.2]⟩
-  · right; right
-    exact ⟨by linarith [hp.1.1], by linarith [hp.1.2], by linarith [hp.2.1, hp.1.2],
-      hp.2.2, by linarith [hp.2.1, hp.1.2], by linarith [hp.2.2, hp.1.2],
-      by linarith [hp.2.1]⟩
-  · right; right
-    exact ⟨by linarith [hp.1.1], by linarith [hp.1.2], by linarith [hp.2.1, hp.1.2],
-      hp.2.2, by linarith [hp.2.1], by linarith [hp.2.2, hp.1.2],
-      by linarith [hp.2.1, hp.1.1]⟩
-  · right; right
-    exact ⟨by linarith [hp.1.1], hp.1.2, by linarith [hp.2.1, hp.1.2],
-      by linarith [hp.2.2, hp.1.1], by linarith [hp.2.1], by linarith [hp.2.2],
-      by linarith [hp.2.1, hp.1.1]⟩
+  all_goals
+    simp only [piece, strip, regionBetween, Set.mem_Ioo, neg_mul, one_mul, zero_mul, zero_add] at hp
+    obtain ⟨⟨ha, hb⟩, hc, hd⟩ := hp
+    first
+    | left; and_intros <;> linarith
+    | right; left; and_intros <;> linarith
+    | right; right; and_intros <;> linarith
 
 private lemma piece_disjoint (e : ℝ) (he : 0 < e) :
     Pairwise (fun i j => Disjoint (piece e i) (piece e j)) := by
@@ -391,45 +370,27 @@ private lemma block_finite {e : ℝ} (he : 0 < e) : volume {p | Block e p} ≠ �
   have h := block_bounds he hp
   exact ⟨⟨h.1, h.2.2.1⟩, ⟨h.2.1.le, h.2.2.2.1.le⟩⟩
 
+private lemma piece_finite {e : ℝ} (he : 0 < e) (i : Fin 7) : volume (piece e i) ≠ ∞ :=
+  measure_ne_top_of_subset (fun _ hp => piece_mem he i hp) (block_finite he)
+
 private noncomputable def pieceArea (e : ℝ) (i : Fin 7) : ℝ :=
   ![1 / 12, 1 / 9, 1 / 32 - e / 4, 1 / 48 - e / 12,
     1 / 144 - e / 12, 5 / 288 - e / 12, 1 / 48 - e / 12] i
 
 private lemma piece_area (e : ℝ) (he : 0 < e) (i : Fin 7) :
     pieceArea e i ≤ volume.real (piece e i) := by
-  have hf : volume (piece e i) ≠ ∞ :=
-    measure_ne_top_of_subset (fun _ hp => piece_mem he i hp) (block_finite he)
-  apply ENNReal.ofReal_le_iff_le_toReal hf |>.mp
+  apply (ENNReal.ofReal_le_iff_le_toReal (piece_finite he i)).mp
   fin_cases i
-  all_goals dsimp [pieceArea, piece]
-  · convert strip_volume_lower (1 / 2) (2 / 3) (-1) (2 / 3) (-1) (7 / 6) (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (2 / 3) 1 0 0 (-1) (7 / 6) (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (2 / 3) (11 / 12) (-1) (7 / 6 + e) 0 (1 / 2) (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (11 / 12) 1 (-1) (7 / 6 + e) (-1) (17 / 12) (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (1 / 4) (1 / 3) (-2) (3 / 2 + e) 0 1 (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (1 / 3) (5 / 12) (-1) (7 / 6 + e) 0 1 (by norm_num) using 1
-    congr 1
-    ring
-  · convert strip_volume_lower (5 / 12) (1 / 2) (-1) (7 / 6 + e) (-1) (17 / 12) (by norm_num) using 1
-    congr 1
-    ring
+  all_goals
+    dsimp [pieceArea, piece]
+    refine le_trans ?_ (strip_volume_lower _ _ _ _ _ _ (by norm_num))
+    exact le_of_eq (congrArg ENNReal.ofReal (by ring))
 
 private lemma block_area {e : ℝ} (he : 0 < e) :
     7 / 24 - e ≤ volume.real {p | Block e p} := by
   have hh : (∑ i : Fin 7, volume.real (piece e i)) =
       volume.real (⋃ i : Fin 7, piece e i) :=
-    (measureReal_iUnion_fintype (piece_disjoint e he) (piece_measurable e)
-      (fun i => measure_ne_top_of_subset (fun _ hp => piece_mem he i hp) (block_finite he))).symm
+    (measureReal_iUnion_fintype (piece_disjoint e he) (piece_measurable e) (piece_finite he)).symm
   have hm : volume.real (⋃ i : Fin 7, piece e i) ≤ volume.real {p | Block e p} := by
     apply measureReal_mono _ (block_finite he)
     intro p hp
@@ -540,12 +501,8 @@ private lemma translate_average (d N : ℕ) (u : ℕ → Torus d) {e : ℝ}
 
 private lemma circle_integer {s t : ℝ} (h : (s : UnitAddCircle) = (t : UnitAddCircle)) :
     ∃ k : ℤ, s = t + k := by
-  have hh : ((s - t : ℝ) : UnitAddCircle) = 0 := by
-    rw [AddCircle.coe_sub, h, sub_self]
-  obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hh
-  refine ⟨k, ?_⟩
-  simp only [zsmul_eq_mul, mul_one] at hk
-  linarith
+  rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff] at h
+  simpa only [zsmul_eq_mul, mul_one, ← sub_eq_iff_eq_add', eq_comm] using h
 
 private lemma repr_mid {x y z : UnitAddCircle} (h : x + z = y + y) :
     ∃ k : ℤ, 2 * repr y = repr x + repr z + k := by
@@ -698,6 +655,14 @@ private lemma separated_square {m : ℕ} (hm : 0 < m) {u : ℝ} (hu : (1 : ℝ) 
   have hh' := sq_le_sq₀ (by norm_num : (0 : ℝ) ≤ 1) (by positivity : 0 ≤ (m : ℝ) * |u|) |>.mpr hh
   simpa [mul_pow, sq_abs] using hh'
 
+private lemma separated_sum_sq {m : ℕ} (hm : 0 < m) {u v : ℝ}
+    (h : 1 / (m : ℝ) ≤ |u| ∨ 1 / (m : ℝ) ≤ |v|) :
+    1 ≤ (m : ℝ) ^ 2 * (u ^ 2 + v ^ 2) := by
+  rw [mul_add]
+  rcases h with hu | hv
+  · exact le_add_of_le_of_nonneg (separated_square hm hu) (by positivity)
+  · exact le_add_of_nonneg_of_le (by positivity) (separated_square hm hv)
+
 private lemma slice_free {d m N : ℕ} (hm : 2 ≤ m) (hN : N ≤ m ^ (2 * d))
     {w e : ℝ} (he : 0 < e) (he' : e ≤ 1) (hw : 24 ≤ w) (hwe : 24 ≤ w * e ^ 2)
     (a : Torus d) (j : ℕ) (A : Finset ℕ)
@@ -707,7 +672,6 @@ private lemma slice_free {d m N : ℕ} (hm : 2 ≤ m) (hN : N ≤ m ^ (2 * d))
   rw [threeAPFree_iff_eq_right]
   intro x hx y hy z hz hxyz
   have hm₀ : 0 < m := by omega
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm₀
   have hw₀ : 0 ≤ w := by linarith
   have hx' := hA x hx
   have hy' := hA y hy
@@ -716,10 +680,7 @@ private lemma slice_free {d m N : ℕ} (hm : 2 ≤ m) (hN : N ≤ m ^ (2 * d))
       (j : ℝ) ≤ 2 * (m : ℝ) ^ 2 * totalEnergy d w (a + embedding d m t) ∧
       2 * (m : ℝ) ^ 2 * totalEnergy d w (a + embedding d m t) < j + 1 := by
     have he₀ := (totalEnergy_bounds he hw₀ (hA t ht).2.1).1
-    have hf₀ := Nat.floor_le (show 0 ≤ 2 * (m : ℝ) ^ 2 * totalEnergy d w (a + embedding d m t) by positivity)
-    have hf₁ := Nat.lt_floor_add_one (2 * (m : ℝ) ^ 2 * totalEnergy d w (a + embedding d m t))
-    rw [(hA t ht).2.2] at hf₀ hf₁
-    exact ⟨hf₀, hf₁⟩
+    exact (Nat.floor_eq_iff (by positivity)).mp (hA t ht).2.2
   have hfx := hf x hx
   have hfy := hf y hy
   have hfz := hf z hz
@@ -731,27 +692,12 @@ private lemma slice_free {d m N : ℕ} (hm : 2 ≤ m) (hN : N ≤ m ^ (2 * d))
     have hg' := mul_le_mul_of_nonneg_left hg (show 0 ≤ 2 * (m : ℝ) ^ 2 by positivity)
     nlinarith only [hg', hfx.2, hfy.1, hfz.2]
   rcases lt_trichotomy z x with hlt | heq | hgt
-  · obtain ⟨i, hi | hi⟩ := embedding_separated hm hN a hx'.1 hlt
-    · have hh := separated_square hm₀ hi
-      have hs := mul_nonneg (sq_nonneg (m : ℝ))
-        (sq_nonneg (repr ((a + embedding d m x) i).2 - repr ((a + embedding d m z) i).2))
-      nlinarith only [hsep i, hh, hs]
-    · have hh := separated_square hm₀ hi
-      have hs := mul_nonneg (sq_nonneg (m : ℝ))
-        (sq_nonneg (repr ((a + embedding d m x) i).1 - repr ((a + embedding d m z) i).1))
-      nlinarith only [hsep i, hh, hs]
+  · obtain ⟨i, hi⟩ := embedding_separated hm hN a hx'.1 hlt
+    exact ((hsep i).not_ge (separated_sum_sq hm₀ hi)).elim
   · exact heq.symm
-  · obtain ⟨i, hi | hi⟩ := embedding_separated hm hN a hz'.1 hgt
-    · rw [abs_sub_comm] at hi
-      have hh := separated_square hm₀ hi
-      have hs := mul_nonneg (sq_nonneg (m : ℝ))
-        (sq_nonneg (repr ((a + embedding d m x) i).2 - repr ((a + embedding d m z) i).2))
-      nlinarith only [hsep i, hh, hs]
-    · rw [abs_sub_comm] at hi
-      have hh := separated_square hm₀ hi
-      have hs := mul_nonneg (sq_nonneg (m : ℝ))
-        (sq_nonneg (repr ((a + embedding d m x) i).1 - repr ((a + embedding d m z) i).1))
-      nlinarith only [hsep i, hh, hs]
+  · obtain ⟨i, hi⟩ := embedding_separated hm hN a hz'.1 hgt
+    refine ((hsep i).not_ge (separated_sum_sq hm₀ ?_)).elim
+    simpa only [abs_sub_comm] using hi
 
 private lemma finite_bound {d m N B : ℕ} (hm : 2 ≤ m) (hN : N ≤ m ^ (2 * d))
     {w e : ℝ} (he : 0 < e) (he' : e ≤ 7 / 24) (hw : 24 ≤ w) (hwe : 24 ≤ w * e ^ 2)
