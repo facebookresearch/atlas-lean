@@ -21,7 +21,9 @@ the estimator here targets an odds ratio, not an exact risk ratio.
 - [Moments of the stratified cross-product contrast](contrast-moments.md)
 - [Chi-square limit of the corrected Mantel–Haenszel test](corrected-test-limit.md)
 - [Strong consistency with many bounded strata](bounded-strata.md)
-- [Consistency with a fixed number of growing strata](large-strata.md)
+- [Interior margins and the cross-product contrast](interior-margins-and-the-cross-product-contrast.md)
+- [Finite-sample error of the Mantel–Haenszel summary odds ratio](finite-sample-error-of-the-summary-odds-ratio.md)
+- [Consistency with a fixed number of growing strata](consistency-for-growing-strata.md)
 
 ## Sources
 
