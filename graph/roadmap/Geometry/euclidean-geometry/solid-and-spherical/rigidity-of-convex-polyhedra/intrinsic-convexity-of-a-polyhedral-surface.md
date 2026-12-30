@@ -14,23 +14,15 @@ A vertex with $\omega(v)\ne 0$ is a *cone point*. The surface is *intrinsically 
 
 ## Depends on
 
-- [Convex polygons](../../../discrete-geometry/part-01/convex-and-general-position-of-point-sets/is-convex-polygon.md): the cyclic vertex lists of the faces.
+- [A polyhedral surface from paired polygon sides](paired-side-quotient.md)
+- [Vertex classes of polygon corners](corner-classes-of-a-polyhedral-surface.md)
+- [Polygonal chain distance on a glued surface](polygonal-chain-distance-on-a-glued-surface.md)
 - [The angle of three points](../../angles/euclidean-affine-spaces/unoriented-angles/angles-at-a-point/the-angle-of-three-points.md): the interior angle at a corner.
-- [Isometry](../../../../Topology/metric-spaces/isometries-of-extended-pseudometric-spaces/exact-preservation-of-extended-distances.md): the distance-preserving side identifications.
-- [Quotient topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
-- [Topological manifold](../../../../Topology/manifolds-geometric-topology/topological-manifold.md): dimension two.
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
-
-## Proof depends on
-
-None for the angle condition on a given surface.
 
 ## Expansion
 
-The paired-side quotient, its vertex classes and the construction of its intrinsic metric still need separate definitions.
+Check the source for the curvature convention at flat vertices and the path class used for the intrinsic metric. Count each corner occurrence in the fiber, including straight subdivision corners.
 
 ## Sources
 
-§37.1:
-
-- I. Pak, *Lectures on Discrete and Polyhedral Geometry*, Theorem 37.1 (Alexandrov existence theorem) with the definition of intrinsically convex surfaces in §37.1, proved there from the mapping lemma (Theorem 41.8) and Theorem 27.7.
+- I. Pak, *Lectures on Discrete and Polyhedral Geometry*.
