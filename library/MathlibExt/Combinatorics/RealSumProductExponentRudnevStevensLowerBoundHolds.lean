@@ -660,66 +660,6 @@ private lemma popularDifference_lower (A R D : Finset ℝ) (hR : R ⊆ popularPa
   change _ ≤ 4 * differenceEnergy A A 3 * (E.card : ℝ)
   nlinarith only [pow_le_pow_left₀ (by positivity) hF' 2, hcs]
 
-private lemma sum_mul_sixth_le {α : Type*} (S : Finset α) (f g : α → ℝ)
-    (hf : ∀ a ∈ S, 0 ≤ f a) (hg : ∀ a ∈ S, 0 ≤ g a) :
-    (∑ a ∈ S, f a * g a) ^ 6 ≤
-      (∑ a ∈ S, f a) ^ 3 * (∑ a ∈ S, f a ^ 3) * (∑ a ∈ S, g a ^ 3) ^ 2 := by
-  let X := ∑ a ∈ S, f a * g a ^ 2
-  let Y := ∑ a ∈ S, f a ^ 2 * g a
-  let F := ∑ a ∈ S, f a ^ 3
-  let G := ∑ a ∈ S, g a ^ 3
-  have hX : 0 ≤ X := sum_nonneg fun a ha => mul_nonneg (hf a ha) (sq_nonneg _)
-  have hY : 0 ≤ Y := sum_nonneg fun a ha => mul_nonneg (sq_nonneg _) (hg a ha)
-  have hF : 0 ≤ F := sum_nonneg fun a ha => pow_nonneg (hf a ha) _
-  have hG : 0 ≤ G := sum_nonneg fun a ha => pow_nonneg (hg a ha) _
-  have h₁ : (∑ a ∈ S, f a * g a) ^ 2 ≤ (∑ a ∈ S, f a) * X := by
-    have h := sum_mul_sq_le_sq_mul_sq S (fun a => Real.sqrt (f a))
-      (fun a => Real.sqrt (f a) * g a)
-    have hab (a) (ha : a ∈ S) :
-        Real.sqrt (f a) * (Real.sqrt (f a) * g a) = f a * g a := by
-      rw [← mul_assoc, ← sq, Real.sq_sqrt (hf a ha)]
-    have hright (a) (ha : a ∈ S) : (Real.sqrt (f a) * g a) ^ 2 = f a * g a ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (hf a ha)]
-    rw [sum_congr rfl hab, sum_congr rfl (fun a ha => Real.sq_sqrt (hf a ha)),
-      sum_congr rfl hright] at h
-    exact h
-  have haux (u v : α → ℝ) (hv : ∀ a ∈ S, 0 ≤ v a) :
-      (∑ a ∈ S, u a * v a ^ 2) ^ 2 ≤
-        (∑ a ∈ S, u a ^ 2 * v a) * (∑ a ∈ S, v a ^ 3) := by
-    have h := sum_mul_sq_le_sq_mul_sq S (fun a => u a * Real.sqrt (v a))
-      (fun a => v a * Real.sqrt (v a))
-    have hab (a) (ha : a ∈ S) : u a * Real.sqrt (v a) * (v a * Real.sqrt (v a)) =
-        u a * v a ^ 2 := by
-      rw [show u a * Real.sqrt (v a) * (v a * Real.sqrt (v a)) =
-        u a * v a * (Real.sqrt (v a)) ^ 2 by ring, Real.sq_sqrt (hv a ha)]
-      ring
-    have hleft (a) (ha : a ∈ S) : (u a * Real.sqrt (v a)) ^ 2 = u a ^ 2 * v a := by
-      rw [mul_pow, Real.sq_sqrt (hv a ha)]
-    have hright (a) (ha : a ∈ S) : (v a * Real.sqrt (v a)) ^ 2 = v a ^ 3 := by
-      rw [mul_pow, Real.sq_sqrt (hv a ha), ← pow_succ]
-    rwa [sum_congr rfl hab, sum_congr rfl hleft, sum_congr rfl hright] at h
-  have h₂ : X ^ 2 ≤ Y * G := haux f g hg
-  have h₃ : Y ^ 2 ≤ X * F := by
-    simpa only [X, Y, F, mul_comm] using haux g f hf
-  have h₄ : X ^ 3 ≤ F * G ^ 2 := by
-    rcases hX.eq_or_lt with hzero | hpos
-    · rw [← hzero, zero_pow (by decide : 3 ≠ 0)]
-      exact mul_nonneg hF (sq_nonneg _)
-    apply (mul_le_mul_iff_left₀ hpos).mp
-    calc
-      X ^ 3 * X = (X ^ 2) ^ 2 := by ring
-      _ ≤ (Y * G) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h₂ _
-      _ ≤ (X * F) * G ^ 2 := by
-        rw [mul_pow]
-        exact mul_le_mul_of_nonneg_right h₃ (sq_nonneg _)
-      _ = _ := by ring
-  calc
-    _ = ((∑ a ∈ S, f a * g a) ^ 2) ^ 3 := by ring
-    _ ≤ ((∑ a ∈ S, f a) * X) ^ 3 := pow_le_pow_left₀ (sq_nonneg _) h₁ _
-    _ ≤ _ := by
-      rw [mul_pow, mul_assoc]
-      exact mul_le_mul_of_nonneg_left h₄ (pow_nonneg (sum_nonneg hf) _)
-
 private lemma differenceEnergy_comm (A B : Finset ℝ) (k : ℕ) :
     differenceEnergy A B k = differenceEnergy B A k := by
   classical
@@ -812,12 +752,32 @@ private lemma popularDifference_upper (A D : Finset ℝ) {d : ℝ} (hd : 0 ≤ d
         (fun _ _ _ => pow_nonneg (Nat.cast_nonneg _) _)
   have h₀ : 0 ≤ q * (E.card : ℝ) := by dsimp [q]; positivity
   have hcast : (F.card : ℝ) ≤ U.card := by exact_mod_cast hmap
+  have hr : ∀ t ∈ A - D, 0 ≤ r t := fun _ _ => Nat.cast_nonneg _
+  have hrs : ∀ t ∈ A - D, 0 ≤ r t * s t ^ 2 := fun t ht => mul_nonneg (hr t ht) (sq_nonneg _)
   calc
     _ ≤ (∑ t ∈ A - D, r t * s t) ^ 6 :=
       pow_le_pow_left₀ h₀ (hlow.trans (hcast.trans_eq hU)) _
+    _ = ((∑ t ∈ A - D, r t * s t) ^ 2) ^ 3 := by rw [← pow_mul]
+    _ ≤ ((∑ t ∈ A - D, r t) * ∑ t ∈ A - D, r t * s t ^ 2) ^ 3 := by
+      apply pow_le_pow_left₀ (sq_nonneg _)
+      exact sum_sq_le_sum_mul_sum_of_sq_le_mul _ hr hrs
+        (fun t _ => by rw [mul_pow, sq (r t), mul_assoc])
     _ ≤ (∑ t ∈ A - D, r t) ^ 3 * (∑ t ∈ A - D, r t ^ 3) *
-        (∑ t ∈ A - D, s t ^ 3) ^ 2 :=
-      sum_mul_sixth_le _ _ _ (fun _ _ => Nat.cast_nonneg _) (fun _ _ => Nat.cast_nonneg _)
+        (∑ t ∈ A - D, s t ^ 3) ^ 2 := by
+      rw [mul_pow, mul_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (sum_nonneg hr) _)
+      have hpq : Real.HolderConjugate 3 (3 / 2) := by norm_num [Real.holderConjugate_iff]
+      have hh := Real.inner_le_Lp_mul_Lq_of_nonneg (A - D) (g := fun t => s t ^ 2) hpq hr
+        (fun _ _ => sq_nonneg _)
+      have hs (t : ℝ) : 0 ≤ s t := Nat.cast_nonneg _
+      have hpow (t : ℝ) : (s t ^ 2) ^ (3 / 2 : ℝ) = s t ^ 3 := by
+        rw [← Real.rpow_natCast_mul (hs t)]
+        norm_num
+      simp only [hpow, Real.rpow_ofNat] at hh
+      refine (pow_le_pow_left₀ (sum_nonneg hrs) hh 3).trans_eq ?_
+      rw [mul_pow, ← Real.rpow_mul_natCast (sum_nonneg fun t ht => pow_nonneg (hr t ht) 3),
+        ← Real.rpow_mul_natCast (sum_nonneg fun t _ => pow_nonneg (hs t) 3)]
+      norm_num
     _ ≤ ((A.card : ℝ) * D.card) ^ 3 * (d * (D.card : ℝ) ^ 2) *
         (d * (S.card : ℝ) ^ 2) ^ 2 := by
       rw [hr₁]
