@@ -15,9 +15,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 /-!
 # PLANAR 4-REGULAR GRAPH 3-COLORABILITY: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PlanarFourRegularThreeColorabilityWanted` use, moved here so that
-their proofs can import them.
+The theorem `planarFourRegularThreeColorability_npComplete` in
+`CSLibExt.Complexity.NPComplete.PlanarFourRegularThreeColorabilityNPComplete` uses these
+definitions.
 
 An instance is a planar graph `G = (V, E)` in which every vertex has degree exactly 4. The
 question is whether `G` is 3-colorable. This is the restriction of PLANAR GRAPH 3-COLORABILITY
