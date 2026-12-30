@@ -183,18 +183,10 @@ private theorem state_three (a₀ : ℝ) (x : ℝ³) :
     hydrogenN2State a₀ 3 x = ((1 / Real.sqrt (a₀ ^ 3) * (1 / (2 * Real.sqrt 6)) *
       Real.sqrt (3 / (8 * π)) / a₀ * Real.exp (-(‖x‖ / a₀) / 2) : ℝ) : ℂ) *
         ((x 0 : ℂ) - x 1 * Complex.I) := by
-  have h := norm_mul_sin_arccos x
-  have hw := congrArg (starRingEnd ℂ)
-    (Complex.norm_mul_exp_arg_mul_I ((x 0 : ℂ) + x 1 * Complex.I))
-  rw [Complex.norm_add_mul_I (x 0) (x 1), ← h] at hw
-  simp only [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_add, Complex.conj_I] at hw
-  simp only [hydrogenN2State, hydrogenRadial21, sphericalHarmonic1m1]
-  generalize Real.arccos (x 2 / ‖x‖) = θ at hw ⊢
-  generalize Complex.arg ((x 0 : ℂ) + x 1 * Complex.I) = φ at hw ⊢
-  have hsub : (x 0 : ℂ) - x 1 * Complex.I = x 0 + x 1 * -Complex.I := by ring
-  rw [hsub, ← hw]
-  push_cast
-  ring_nf
+  simpa only [hydrogenN2State, sphericalHarmonic11, sphericalHarmonic1m1, map_mul, map_add,
+    map_neg, Complex.conj_ofReal, ← Complex.exp_conj, Complex.conj_I, Complex.ofReal_neg,
+    mul_neg, neg_mul, neg_neg, sub_eq_add_neg] using
+    congrArg (fun z : ℂ ↦ -starRingEnd ℂ z) (state_two a₀ x)
 
 /-- The rotation by `π` about the `z`-axis. -/
 private def rotPi : ℝ³ ≃ₗᵢ[ℝ] ℝ³ :=
@@ -217,21 +209,13 @@ private def parityRot : Fin 4 → ℂ := ![1, 1, -1, -1]
 
 private theorem state_neg (a₀ : ℝ) (i : Fin 4) (x : ℝ³) :
     hydrogenN2State a₀ i (-x) = parityNeg i * hydrogenN2State a₀ i x := by
-  fin_cases i
-  · simp [state_zero, parityNeg]
-  · simp [state_one, parityNeg]
-  · simp [state_two, parityNeg]; ring
-  · simp [state_three, parityNeg]; ring
+  fin_cases i <;> simp [state_zero, state_one, state_two, state_three, parityNeg] <;> ring
 
 private theorem state_rot (a₀ : ℝ) (i : Fin 4) (x : ℝ³) :
     hydrogenN2State a₀ i (rotPi x) = parityRot i * hydrogenN2State a₀ i x := by
   obtain ⟨h0, h1, h2⟩ := rotPi_apply x
-  have hn : ‖rotPi x‖ = ‖x‖ := rotPi.norm_map x
-  fin_cases i
-  · simp [state_zero, parityRot, hn]
-  · simp [state_one, parityRot, hn, h2]
-  · simp [state_two, parityRot, hn, h0, h1]; ring
-  · simp [state_three, parityRot, hn, h0, h1]; ring
+  fin_cases i <;>
+    simp [state_zero, state_one, state_two, state_three, parityRot, h0, h1, h2] <;> ring
 
 private theorem zMatrixElement_eq_zero (a₀ : ℝ) {i j : Fin 4}
     (hij : ¬ ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0))) :
@@ -257,59 +241,51 @@ private theorem zMatrixElement_eq_zero (a₀ : ℝ) {i j : Fin 4}
 /-- The radial profile `(2 - r/a) e^{-r/a}`. -/
 private def g (a r : ℝ) : ℝ := (2 - r / a) * Real.exp (-r / a)
 
+/-- For `a > 0` and natural `n`, `tⁿ exp(-t/a)` is integrable on the positive half-line. -/
+private lemma integrableOn_pow_mul_exp_neg_div {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    IntegrableOn (fun t : ℝ ↦ t ^ n * Real.exp (-t / a)) (Ioi 0) := by
+  simpa [Real.rpow_natCast, neg_div, div_eq_inv_mul] using
+    integrableOn_rpow_mul_exp_neg_mul_rpow (neg_one_lt_zero.trans_le (Nat.cast_nonneg n))
+      one_pos (inv_pos.mpr ha)
+
+/-- For `a > 0` and natural `n`, the integral of `tⁿ exp(-t/a)` over `t > 0` is `a^(n+1) n!`. -/
+private lemma integral_pow_mul_exp_neg_div {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    ∫ t in Ioi (0 : ℝ), t ^ n * Real.exp (-t / a) = a ^ (n + 1) * n.factorial := by
+  simpa [Real.rpow_add_one ha.ne', Real.rpow_natCast, Real.Gamma_nat_eq_factorial, pow_succ,
+    neg_div, div_eq_inv_mul] using
+    Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (n : ℝ) + 1) (by positivity) (inv_pos.mpr ha)
+
+/-- For `a > 0` and natural `n`, `‖x‖ⁿ exp(-‖x‖/a)` is integrable on `ℝ³`. -/
+private theorem integrable_norm_pow_mul_exp {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    Integrable (fun x : ℝ³ ↦ ‖x‖ ^ n * Real.exp (-‖x‖ / a)) := by
+  refine (integrable_fun_norm_addHaar (volume : Measure ℝ³)
+    (f := fun r ↦ r ^ n * Real.exp (-r / a))).2 ?_
+  rw [finrank_euclideanSpace_fin]
+  simpa only [pow_add, mul_assoc, smul_eq_mul] using integrableOn_pow_mul_exp_neg_div ha (2 + n)
+
 private theorem integrable_g_mul_norm_sq {a : ℝ} (ha : 0 < a) :
     Integrable (fun x : ℝ³ ↦ g a ‖x‖ * ‖x‖ ^ 2) := by
-  have := (integrable_fun_norm_addHaar (volume : Measure ℝ³) (f := fun r ↦ g a r * r ^ 2)).2
-  refine this ?_
-  rw [finrank_euclideanSpace_fin]
-  have hI : ∀ n : ℕ, IntegrableOn (fun t : ℝ ↦ t ^ n * Real.exp (-t / a)) (Ioi 0) := fun n ↦ by
-    simpa [Real.rpow_natCast, neg_div, div_eq_inv_mul] using
-      integrableOn_rpow_mul_exp_neg_mul_rpow (s := (n : ℝ)) (p := 1) (b := a⁻¹)
-        (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) one_pos (by positivity)
-  have h4 := hI 4
-  have h5 := hI 5
-  have h45 : IntegrableOn (fun t : ℝ ↦ 2 * (t ^ 4 * Real.exp (-t / a)) -
-      1 / a * (t ^ 5 * Real.exp (-t / a))) (Ioi 0) := (h4.const_mul 2).sub (h5.const_mul (1 / a))
-  refine h45.congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
-  simp only [g, smul_eq_mul]
+  have h2 := (integrable_norm_pow_mul_exp ha 2).const_mul 2
+  have h3 := (integrable_norm_pow_mul_exp ha 3).const_mul (1 / a)
+  refine (h2.sub h3).congr (Filter.Eventually.of_forall fun x ↦ ?_)
+  simp only [Pi.sub_apply, g]
   ring
 
 private theorem integral_g_mul_norm_sq {a : ℝ} (ha : 0 < a) :
     ∫ x : ℝ³, g a ‖x‖ * ‖x‖ ^ 2 = -288 * π * a ^ 5 := by
-  have h := integral_fun_norm_addHaar (volume : Measure ℝ³) (fun r ↦ g a r * r ^ 2)
-  rw [h, finrank_euclideanSpace_fin]
   have hball : (volume : Measure ℝ³).real (ball 0 1) = π * 4 / 3 := by
     rw [Measure.real, EuclideanSpace.volume_ball_fin_three]
     simp [ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ π * 4 / 3)]
-  rw [hball]
-  have hI : ∀ n : ℕ, IntegrableOn (fun t : ℝ ↦ t ^ n * Real.exp (-t / a)) (Ioi 0) := fun n ↦ by
-    simpa [Real.rpow_natCast, neg_div, div_eq_inv_mul] using
-      integrableOn_rpow_mul_exp_neg_mul_rpow (s := (n : ℝ)) (p := 1) (b := a⁻¹)
-        (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) one_pos (by positivity)
-  have h4 := hI 4
-  have h5 := hI 5
-  have hint : ∫ y in Ioi (0 : ℝ), y ^ (3 - 1) • (g a y * y ^ 2) =
-      2 * (∫ y in Ioi (0 : ℝ), y ^ 4 * Real.exp (-y / a)) -
-        (1 / a) * (∫ y in Ioi (0 : ℝ), y ^ 5 * Real.exp (-y / a)) := by
-    rw [← integral_const_mul, ← integral_const_mul, ← integral_sub (h4.const_mul 2)
-      (h5.const_mul (1 / a))]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
+  have hrad (t : ℝ) : t ^ (3 - 1) • (g a t * t ^ 2) =
+      2 * (t ^ 4 * Real.exp (-t / a)) - 1 / a * (t ^ 5 * Real.exp (-t / a)) := by
     simp only [g, smul_eq_mul]
     ring
-  have hG : ∀ n : ℕ, ∫ t in Ioi (0 : ℝ), t ^ n * Real.exp (-t / a) =
-      n.factorial * a ^ (n + 1) := fun n ↦ by
-    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (n : ℝ) + 1) (r := 1 / a)
-      (by positivity) (by positivity)
-    have h1 : ((n : ℝ) + 1 - 1) = (n : ℝ) := by ring
-    simp only [h1, Real.rpow_natCast, one_div_one_div] at h
-    rw [show ((n : ℝ) + 1) = ((n + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast,
-      Nat.cast_succ, Real.Gamma_nat_eq_factorial] at h
-    rw [mul_comm, ← h]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
-    congr 2
-    field_simp
-  rw [hint, hG 4, hG 5]
-  simp [Nat.factorial]
+  rw [integral_fun_norm_addHaar (volume : Measure ℝ³) (fun r ↦ g a r * r ^ 2),
+    finrank_euclideanSpace_fin, hball]
+  simp_rw [hrad]
+  rw [integral_sub ((integrableOn_pow_mul_exp_neg_div ha 4).const_mul 2)
+    ((integrableOn_pow_mul_exp_neg_div ha 5).const_mul (1 / a))]
+  simp [integral_const_mul, integral_pow_mul_exp_neg_div ha, Nat.factorial]
   field_simp
   ring
 
@@ -342,19 +318,9 @@ private theorem integral_g_mul_sq_coord_eq {a : ℝ} (k : Fin 3) :
 
 private theorem integral_g_mul_sq_coord_two {a : ℝ} (ha : 0 < a) :
     ∫ x : ℝ³, g a ‖x‖ * x 2 ^ 2 = -96 * π * a ^ 5 := by
-  have hsum : ∫ x : ℝ³, g a ‖x‖ * ‖x‖ ^ 2 =
-      ∫ x : ℝ³, (g a ‖x‖ * x 0 ^ 2 + g a ‖x‖ * x 1 ^ 2 + g a ‖x‖ * x 2 ^ 2) := by
-    congr 1
-    funext x
-    have hx : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
-      simpa [Fin.sum_univ_three] using EuclideanSpace.real_norm_sq_eq x
-    rw [hx]
-    ring
-  have h01 : Integrable (fun x : ℝ³ ↦ g a ‖x‖ * x 0 ^ 2 + g a ‖x‖ * x 1 ^ 2) :=
-    (integrable_g_mul_sq_coord ha 0).add (integrable_g_mul_sq_coord ha 1)
-  rw [integral_add h01 (integrable_g_mul_sq_coord ha 2),
-    integral_add (integrable_g_mul_sq_coord ha 0) (integrable_g_mul_sq_coord ha 1),
-    integral_g_mul_norm_sq ha, integral_g_mul_sq_coord_eq 0, integral_g_mul_sq_coord_eq 1] at hsum
+  have hsum := integral_finsetSum Finset.univ (fun k _ ↦ integrable_g_mul_sq_coord ha k)
+  simp_rw [← Finset.mul_sum, ← EuclideanSpace.real_norm_sq_eq, integral_g_mul_norm_sq ha,
+    integral_g_mul_sq_coord_eq, Fin.sum_univ_three] at hsum
   linarith
 
 
@@ -398,12 +364,17 @@ private theorem zMatrixElement_zero_one {a₀ : ℝ} (ha₀ : 0 < a₀) :
   rw [integral_complex_ofReal, integral_const_mul, integral_g_mul_sq_coord_two ha₀,
     key_const ha₀]
 
-private theorem zMatrixElement_one_zero {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    zMatrixElement a₀ 1 0 = ((-3 * a₀ : ℝ) : ℂ) := by
-  rw [← zMatrixElement_zero_one ha₀]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+/-- For any real `a₀` and `x ∈ ℝ³`, the real-valued states `0` and `1` give the same
+`z`-matrix integrand in either order. -/
+private lemma integrand_one_zero (a₀ : ℝ) (x : ℝ³) :
+    star (hydrogenN2State a₀ 1 x) * (x 2 : ℂ) * hydrogenN2State a₀ 0 x =
+      star (hydrogenN2State a₀ 0 x) * (x 2 : ℂ) * hydrogenN2State a₀ 1 x := by
   simp only [state_zero, state_one, Complex.star_def, Complex.conj_ofReal]
   ring
+
+private theorem zMatrixElement_one_zero {a₀ : ℝ} (ha₀ : 0 < a₀) :
+    zMatrixElement a₀ 1 0 = ((-3 * a₀ : ℝ) : ℂ) := by
+  simpa only [zMatrixElement, integrand_one_zero] using zMatrixElement_zero_one ha₀
 
 private theorem zMatrixElement_eq {a₀ : ℝ} (ha₀ : 0 < a₀) (i j : Fin 4) :
     zMatrixElement a₀ i j =
@@ -455,19 +426,6 @@ private theorem state_flip {k : Fin 3} (hk : k ≠ 2) (a₀ : ℝ) {i : Fin 4} (
   · simp [state_zero, hn]
   · simp [state_one, hn, h2]
 
-private theorem integrable_norm_pow_mul_exp {a : ℝ} (ha : 0 < a) (n : ℕ) :
-    Integrable (fun x : ℝ³ ↦ ‖x‖ ^ n * Real.exp (-‖x‖ / a)) := by
-  refine (integrable_fun_norm_addHaar (volume : Measure ℝ³)
-    (f := fun r ↦ r ^ n * Real.exp (-r / a))).2 ?_
-  rw [finrank_euclideanSpace_fin]
-  have hI : ∀ m : ℕ, IntegrableOn (fun t : ℝ ↦ t ^ m * Real.exp (-t / a)) (Ioi 0) := fun m ↦ by
-    simpa [Real.rpow_natCast, neg_div, div_eq_inv_mul] using
-      integrableOn_rpow_mul_exp_neg_mul_rpow (s := (m : ℝ)) (p := 1) (b := a⁻¹)
-        (by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]) one_pos (by positivity)
-  refine (hI (n + 2)).congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
-  simp only [smul_eq_mul]
-  ring
-
 private theorem integrand_zero_zero (a₀ : ℝ) (x : ℝ³) :
     star (hydrogenN2State a₀ 0 x) * (x 2 : ℂ) * hydrogenN2State a₀ 0 x =
       ((((1 / Real.sqrt (a₀ ^ 3) * (1 / (2 * Real.sqrt 2)) * (1 / Real.sqrt (4 * π))) ^ 2) *
@@ -518,20 +476,11 @@ private theorem integrable_integrand {a₀ : ℝ} (ha₀ : 0 < a₀) {i j : Fin 
       (Real.exp_pos _).le
   have h01 := integrable_g_mul_sq_coord ha₀ 2
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
-  · simp only [integrand_zero_zero]
-    exact (h00.const_mul _).ofReal
-  · simp only [integrand_zero_one]
-    exact (h01.const_mul _).ofReal
-  · have : (fun x : ℝ³ ↦ star (hydrogenN2State a₀ 1 x) * (x 2 : ℂ) * hydrogenN2State a₀ 0 x) =
-        fun x ↦ star (hydrogenN2State a₀ 0 x) * (x 2 : ℂ) * hydrogenN2State a₀ 1 x := by
-      funext x
-      simp only [state_zero, state_one, Complex.star_def, Complex.conj_ofReal]
-      ring
-    rw [this]
-    simp only [integrand_zero_one]
-    exact (h01.const_mul _).ofReal
-  · simp only [integrand_one_one]
-    exact (h11.const_mul _).ofReal
+  all_goals
+    simp only [integrand_one_zero, integrand_zero_zero, integrand_zero_one, integrand_one_one]
+    apply Integrable.ofReal
+    apply Integrable.const_mul
+    assumption
 
 /-- The `k`-th dipole component (`k = 0, 1`) of `(ψ₂₀₀ + s ψ₂₁₀)/√2` vanishes. -/
 private theorem dipole_xy {a₀ : ℝ} (e s : ℝ) {k : Fin 3} (hk : k ≠ 2) :
@@ -544,6 +493,12 @@ private theorem dipole_xy {a₀ : ℝ} (e s : ℝ) {k : Fin 3} (hk : k ≠ 2) :
   push_cast
   ring
 
+/-- For complex amplitudes `z` and `w`, dividing each by `√2` halves their product. -/
+private lemma div_sqrt_two_mul_div_sqrt_two (z w : ℂ) :
+    z / Real.sqrt 2 * (w / Real.sqrt 2) = z * w / 2 := by
+  rw [div_mul_div_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+  norm_num
+
 /-- The `z` dipole component of `(ψ₂₀₀ + s ψ₂₁₀)/√2` is `3 e s a₀`. -/
 private theorem dipole_z {a₀ : ℝ} (ha₀ : 0 < a₀) (e s : ℝ) :
     ∫ x : ℝ³, star ((hydrogenN2State a₀ 0 x + s * hydrogenN2State a₀ 1 x) / Real.sqrt 2) *
@@ -551,11 +506,6 @@ private theorem dipole_z {a₀ : ℝ} (ha₀ : 0 < a₀) (e s : ℝ) :
         Real.sqrt 2) = ((3 * e * s * a₀ : ℝ) : ℂ) := by
   set F : Fin 4 → Fin 4 → ℝ³ → ℂ := fun i j x ↦
     star (hydrogenN2State a₀ i x) * (x 2 : ℂ) * hydrogenN2State a₀ j x with hF
-  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  have h2ne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne'
   have hpt : ∀ x : ℝ³,
       star ((hydrogenN2State a₀ 0 x + s * hydrogenN2State a₀ 1 x) / Real.sqrt 2) *
         ((-e * x 2 : ℝ) : ℂ) * ((hydrogenN2State a₀ 0 x + s * hydrogenN2State a₀ 1 x) /
@@ -564,8 +514,7 @@ private theorem dipole_z {a₀ : ℝ} (ha₀ : 0 < a₀) (e s : ℝ) :
         (s : ℂ) ^ 2 * F 1 1 x) := by
     intro x
     simp only [hF, star_div₀, star_add, star_mul', Complex.star_def, Complex.conj_ofReal]
-    field_simp
-    rw [h2]
+    rw [mul_right_comm, div_sqrt_two_mul_div_sqrt_two]
     push_cast
     ring
   simp_rw [hpt]
@@ -593,15 +542,9 @@ private theorem eigenbasis_unitary :
         ![-(1 / Real.sqrt 2 : ℂ), 1 / Real.sqrt 2, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]]) *
       Matrix.of ![![(1 / Real.sqrt 2 : ℂ), 1 / Real.sqrt 2, 0, 0],
         ![-(1 / Real.sqrt 2 : ℂ), 1 / Real.sqrt 2, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]] = 1 := by
-  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  have h2ne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne'
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_four] <;>
-    field_simp <;> rw [h2] <;> norm_num
+    simp [Matrix.mul_apply, Fin.sum_univ_four, -one_div, div_sqrt_two_mul_div_sqrt_two]
 
 /-- The dipole moment components of `(ψ₂₀₀ + s ψ₂₁₀)/√2`. -/
 private theorem dipole {a₀ : ℝ} (ha₀ : 0 < a₀) (e s : ℝ) (k : Fin 3) :
