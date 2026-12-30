@@ -318,9 +318,16 @@ private lemma crossValid_nil (d : ℤ) : crossValid d [] [] := by
   simp only [List.length_nil] at *
   omega
 
+/-- If `crossValid d p q` holds (`h`), then so does `crossValid (-d) q p`: the condition is
+symmetric in the two lists up to the sign of the shift. -/
+private lemma crossValid_swap {d : ℤ} {p q : List ℤ} (h : crossValid d p q) :
+    crossValid (-d) q p :=
+  fun l hl k hk hz => (h k hk l hl (by omega)).symm
+
 private lemma crossValid_append_left (d a : ℤ) (p q : List ℤ)
     (hq : ∀ x ∈ q, 0 < x) (hc : crossValid d p q)
-    (ht : d + p.sum - q.sum ≠ 0) (hs : 0 ≤ d + (p.sum + a) - q.sum) :
+    (ht : d + p.sum - q.sum ≠ 0)
+    (hs : 0 ≤ d + (p.sum + a) - q.sum ∨ q = []) :
     crossValid d (p ++ [a]) q := by
   intro k hk l hl hz
   have hkp : k ≤ p.length + 1 := by simpa using hk
@@ -333,9 +340,11 @@ private lemma crossValid_append_left (d a : ℤ) (p q : List ℤ)
     subst k
     simp only [List.take_length, List.sum_append, List.sum_singleton] at hz
     have hl' : l = q.length := by
-      by_contra hne
-      have hlt := positive_take_sum_lt q hq (lt_of_le_of_ne hl hne)
-      omega
+      rcases hs with hs | rfl
+      · by_contra hne
+        have hlt := positive_take_sum_lt q hq (lt_of_le_of_ne hl hne)
+        omega
+      · simpa using hl
     exact ⟨rfl, hl'⟩
 
 private lemma crossValid_append_right (d a : ℤ) (p q : List ℤ)
@@ -343,23 +352,9 @@ private lemma crossValid_append_right (d a : ℤ) (p q : List ℤ)
     (ht : d + p.sum - q.sum ≠ 0)
     (hs : d + p.sum - (q.sum + a) < 0 ∨ p = []) :
     crossValid d p (q ++ [a]) := by
-  intro k hk l hl hz
-  have hlq : l ≤ q.length + 1 := by simpa using hl
-  by_cases h : l ≤ q.length
-  · rw [List.take_append_of_le_length h] at hz
-    obtain ⟨rfl, rfl⟩ := hc k hk l h hz
-    simp only [List.take_length] at hz
-    exact (ht hz).elim
-  · have hl' : l = (q ++ [a]).length := by simp; omega
-    subst l
-    simp only [List.take_length, List.sum_append, List.sum_singleton] at hz
-    have hk' : k = p.length := by
-      rcases hs with hs | rfl
-      · by_contra hne
-        have hlt := positive_take_sum_lt p hp (lt_of_le_of_ne hk hne)
-        omega
-      · simpa using hk
-    exact ⟨hk', rfl⟩
+  have h := crossValid_append_left (-d) a q p hp (crossValid_swap hc) (by omega)
+    (hs.imp_left (by omega))
+  exact neg_neg d ▸ crossValid_swap h
 
 private lemma positive_finset_sum_nonneg (P : Finset ℤ) (hP : ∀ x ∈ P, 0 < x) :
     0 ≤ P.sum id := Finset.sum_nonneg (fun x hx => (hP x hx).le)
@@ -513,42 +508,37 @@ private lemma ordered_positive_ends (P Q : Finset ℤ) (d : ℤ)
   generalize hsize : P.card + Q.card = n
   induction n using Nat.strong_induction_on generalizing P Q with
   | ind n ih =>
-    by_cases hPn : P.Nonempty
-    · by_cases htotal : 0 ≤ d + P.sum id - Q.sum id
-      · let C := P.erase (d + P.sum id - Q.sum id)
-        have hCn : C.Nonempty := left_allowable_nonempty P Q d hPn (hdSum hPn)
-        obtain ⟨a, ha, haw⟩ := choose_removal P C SP wP L M hP hCn
-          (Finset.erase_subset _ _) (by
-            have : P.card - 1 ≤ C.card := Finset.pred_card_le_card_erase
-            omega) hL hM hwP hsP
-        have haP : a ∈ P := Finset.mem_of_mem_erase ha
-        have hsmall : (P.erase a).card + Q.card < n := by
-          have := Finset.card_erase_lt_of_mem haP
-          omega
-        obtain ⟨p, q, hpn, hp, hqn, hq, hcross, hpc, hqc⟩ :=
-          ih ((P.erase a).card + Q.card) hsmall (P.erase a) Q
-            (fun x hx => hP x (Finset.mem_of_mem_erase hx)) hQ hdQ
-            (fun _ => hdSum hPn) rfl
-        have hpsum : p.sum = (P.erase a).sum id := list_sum_of_toFinset hpn hp
-        have hqsum : q.sum = Q.sum id := list_sum_of_toFinset hqn hq
-        have he : (P.erase a).sum id = P.sum id - a := Finset.sum_erase_eq_sub haP
-        have htotal' : d + p.sum - q.sum ≠ 0 := by
-          have hne := (Finset.mem_erase.mp ha).1
-          rw [hpsum, hqsum, he]
-          omega
-        have ho := append_singleton_ordering P a haP p hpn hp
-        refine ⟨p ++ [a], q, ho.1, ho.2, hqn, hq,
-          crossValid_append_left d a p q (list_pos_of_toFinset hq hQ) hcross htotal'
-            (by rw [hpsum, hqsum, he]; omega), ?_, hqc⟩
-        rw [prefixCost_append_singleton, hpsum]
-        exact budget_combine _ _ _ _ _ _ _ _ hpc haw
-      · have hQn : Q.Nonempty := by
-          by_contra h
-          have hQe := Finset.not_nonempty_iff_eq_empty.mp h
-          have hps := positive_finset_sum_nonneg P hP
-          simp only [hQe, Finset.sum_empty, sub_zero] at htotal
-          omega
-        let C := Q \ {Q.sum id - d, Q.sum id - d - P.sum id}
+    by_cases hleft : P.Nonempty ∧ 0 ≤ d + P.sum id - Q.sum id
+    · obtain ⟨hPn, htotal⟩ := hleft
+      let C := P.erase (d + P.sum id - Q.sum id)
+      have hCn : C.Nonempty := left_allowable_nonempty P Q d hPn (hdSum hPn)
+      obtain ⟨a, ha, haw⟩ := choose_removal P C SP wP L M hP hCn
+        (Finset.erase_subset _ _) (by
+          have : P.card - 1 ≤ C.card := Finset.pred_card_le_card_erase
+          omega) hL hM hwP hsP
+      have haP : a ∈ P := Finset.mem_of_mem_erase ha
+      have hsmall : (P.erase a).card + Q.card < n := by
+        have := Finset.card_erase_lt_of_mem haP
+        omega
+      obtain ⟨p, q, hpn, hp, hqn, hq, hcross, hpc, hqc⟩ :=
+        ih ((P.erase a).card + Q.card) hsmall (P.erase a) Q
+          (fun x hx => hP x (Finset.mem_of_mem_erase hx)) hQ hdQ
+          (fun _ => hdSum hPn) rfl
+      have hpsum : p.sum = (P.erase a).sum id := list_sum_of_toFinset hpn hp
+      have hqsum : q.sum = Q.sum id := list_sum_of_toFinset hqn hq
+      have he : (P.erase a).sum id = P.sum id - a := Finset.sum_erase_eq_sub haP
+      have htotal' : d + p.sum - q.sum ≠ 0 := by
+        have hne := (Finset.mem_erase.mp ha).1
+        rw [hpsum, hqsum, he]
+        omega
+      have ho := append_singleton_ordering P a haP p hpn hp
+      refine ⟨p ++ [a], q, ho.1, ho.2, hqn, hq,
+        crossValid_append_left d a p q (list_pos_of_toFinset hq hQ) hcross htotal'
+          (Or.inl (by rw [hpsum, hqsum, he]; omega)), ?_, hqc⟩
+      rw [prefixCost_append_singleton, hpsum]
+      exact budget_combine _ _ _ _ _ _ _ _ hpc haw
+    · by_cases hQn : Q.Nonempty
+      · let C := Q \ {Q.sum id - d, Q.sum id - d - P.sum id}
         have hCn : C.Nonempty := right_allowable_nonempty P Q d hP hQn hd hdQ
         have hcard : Q.card ≤ C.card + 2 := by
           have hc : Q.card ≤ C.card +
@@ -576,50 +566,22 @@ private lemma ordered_positive_ends (P Q : Finset ℤ) (d : ℤ)
         have hqsum : q.sum = (Q.erase a).sum id := list_sum_of_toFinset hqn hq
         have htotal' : d + p.sum - q.sum ≠ 0 := by rw [hpsum, hqsum, he]; omega
         have ho := append_singleton_ordering Q a haQ q hqn hq
+        have hs : d + p.sum - (q.sum + a) < 0 ∨ p = [] := by
+          rcases P.eq_empty_or_nonempty with hPe | hPn
+          · exact Or.inr (by simpa [hPe] using hp)
+          · have htotal := not_and.mp hleft hPn
+            exact Or.inl (by rw [hpsum, hqsum, he]; omega)
         refine ⟨p, q ++ [a], hpn, hp, ho.1, ho.2,
-          crossValid_append_right d a p q (list_pos_of_toFinset hp hP) hcross htotal'
-            (Or.inl (by rw [hpsum, hqsum, he]; omega)), hpc, ?_⟩
-        rw [prefixCost_append_singleton, hqsum]
-        exact budget_combine _ _ _ _ _ _ _ _ hqc haw
-    · have hPe : P = ∅ := Finset.not_nonempty_iff_eq_empty.mp hPn
-      subst P
-      by_cases hQn : Q.Nonempty
-      · let C := Q \ {Q.sum id - d, Q.sum id - d - (∅ : Finset ℤ).sum id}
-        have hCn : C.Nonempty := right_allowable_nonempty ∅ Q d hP hQn hd hdQ
-        have hcard : Q.card ≤ C.card + 2 := by
-          have hc : Q.card ≤ C.card +
-              ({Q.sum id - d, Q.sum id - d - (∅ : Finset ℤ).sum id} : Finset ℤ).card :=
-            Finset.card_le_card_sdiff_add_card
-          have hc' : ({Q.sum id - d, Q.sum id - d - (∅ : Finset ℤ).sum id} : Finset ℤ).card ≤ 2 :=
-            Finset.card_le_two
-          omega
-        obtain ⟨a, ha, haw⟩ := choose_removal Q C SQ wQ L M hQ hCn
-          Finset.sdiff_subset hcard hL hM hwQ hsQ
-        have haQ : a ∈ Q := (Finset.mem_sdiff.mp ha).1
-        have haN : a ≠ Q.sum id - d := by
-          simpa using (Finset.mem_sdiff.mp ha).2
-        have he : (Q.erase a).sum id = Q.sum id - a := Finset.sum_erase_eq_sub haQ
-        have hsmall : (∅ : Finset ℤ).card + (Q.erase a).card < n := by
-          have := Finset.card_erase_lt_of_mem haQ
-          omega
-        obtain ⟨p, q, hpn, hp, hqn, hq, hcross, hpc, hqc⟩ :=
-          ih ((∅ : Finset ℤ).card + (Q.erase a).card) hsmall ∅ (Q.erase a) hP
-            (fun x hx => hQ x (Finset.mem_of_mem_erase hx))
-            (fun hx => hdQ (Finset.mem_of_mem_erase hx))
-            (by simp) rfl
-        have hpnil : p = [] := by simpa using hp
-        have hqsum : q.sum = (Q.erase a).sum id := list_sum_of_toFinset hqn hq
-        have htotal' : d + p.sum - q.sum ≠ 0 := by
-          rw [hpnil, List.sum_nil, hqsum, he]
-          omega
-        have ho := append_singleton_ordering Q a haQ q hqn hq
-        refine ⟨p, q ++ [a], hpn, hp, ho.1, ho.2,
-          crossValid_append_right d a p q (by simp [hpnil]) hcross htotal' (Or.inr hpnil),
-          hpc, ?_⟩
+          crossValid_append_right d a p q (list_pos_of_toFinset hp hP) hcross htotal' hs, hpc, ?_⟩
         rw [prefixCost_append_singleton, hqsum]
         exact budget_combine _ _ _ _ _ _ _ _ hqc haw
       · have hQe : Q = ∅ := Finset.not_nonempty_iff_eq_empty.mp hQn
         subst Q
+        have hPe : P = ∅ := by
+          by_contra h
+          have hps := positive_finset_sum_nonneg P hP
+          exact hleft ⟨Finset.nonempty_iff_ne_empty.mpr h, by rw [Finset.sum_empty]; omega⟩
+        subst P
         refine ⟨[], [], by simp, by simp, by simp, by simp, crossValid_nil d, ?_, ?_⟩
         · simp only [prefixCost_nil, Finset.sum_empty, Finset.card_empty, skipBudget_zero,
             zero_mul, add_zero]
@@ -3087,7 +3049,15 @@ private def edgeForbidden {G : Type*} [AddCommGroup G] [DecidableEq G]
     (X Y : Finset G) (delta : G) (right : Bool) : Finset G :=
   if right then Y ∪ X.image (fun x => delta - x) else X ∪ Y.image (fun y => delta - y)
 
-private lemma core_prefix_nonmedium_avoid {n s K : ℕ} {G : Type*} [AddCommGroup G] [DecidableEq G]
+/-- Let `S` be an initial segment of the positions, or a final one if `right` is true (`hS`),
+that is neither empty (`hne`) nor everything (`hne'`) and is not medium (`hm`): no color has at
+least `K` positions in `S` and at least `K` outside. The labels `L` are monotone (`hL`) and below
+`2 * s` (`hbound`), color `b` consists of the labels `b` and `b + s` (`hc`), there are at least two
+colors (`hs`), every label occurs at least `K` times (`hpieces`), and the values `f` sum to `delta`
+(`hdelta`). If `endEvent` for the sets `edgeForbidden X Y delta` fails at both ends for the
+permutations `e` (`hend`), then the sum of the permuted values over `S` is not in `X`, or not in `Y`
+if `right` is true. -/
+private lemma core_end_nonmedium_avoid {n s K : ℕ} {G : Type*} [AddCommGroup G] [DecidableEq G]
     (L : Fin n → ℕ) (C : Fin n → Fin s) (f : Fin n ↪ G) (X Y : Finset G) (delta : G)
     (hL : Monotone L) (hbound : ∀ i, L i < 2 * s)
     (hc : ∀ i b, C i = b ↔ L i = b.val ∨ L i = b.val + s)
@@ -3095,87 +3065,37 @@ private lemma core_prefix_nonmedium_avoid {n s K : ℕ} {G : Type*} [AddCommGrou
     (hdelta : (∑ i, f i) = delta)
     (e : ∀ b : Fin s, Equiv.Perm {i : Fin n // C i = b})
     (hend : ∀ right : Bool, ¬ endEvent (K := K) L C f (edgeForbidden X Y delta) right e)
-    (k : ℕ) (hk : 0 < k) (hkn : k < n) (hm : ¬ mediumMask C K (slotPrefix k)) :
-    (∑ i ∈ slotPrefix k, f (blockPermute C e i)) ∉ X := by
-  have hconv : convexMask (slotPrefix (n := n) k) := by
+    (right : Bool) (S : Finset (Fin n))
+    (hS : if right then upperIn Finset.univ S else lowerIn Finset.univ S)
+    (hne : S.Nonempty) (hne' : (Finset.univ \ S).Nonempty) (hm : ¬ mediumMask C K S) :
+    (∑ i ∈ S, f (blockPermute C e i)) ∉ if right then Y else X := by
+  have hconv : convexMask S := by
     intro x hx y hy z hxz hzy
-    exact (mem_slotPrefix z).mpr ((show z.val ≤ y.val from hzy).trans_lt ((mem_slotPrefix y).mp hy))
-  rcases nonmedium_dichotomy L C hL hc hpieces (slotPrefix k) hconv hm with hsmall | hnear
-  · have hp := prefix_small_first_piece L C hL hc (by omega) (hpieces _ (by omega))
-      (slotPrefix k) slotPrefix_lower hsmall
-    have hcard : (slotPrefix (n := n) k).card = k := card_slotPrefix hkn.le
-    intro hz
-    apply hend false
-    refine ⟨k, Finset.mem_Icc.mpr ⟨hk, by omega⟩, ?_⟩
-    change (∑ i ∈ initialPart (pieceSet L 0) k, f (blockPermute C e i)) ∈
-      X ∪ Y.image (fun y => delta - y)
-    rw [hcard] at hp
-    rw [← hp.1]
-    exact Finset.mem_union_left _ hz
-  · let S := Finset.univ \ slotPrefix (n := n) k
-    have hup : upperIn Finset.univ S := complement_lower_upper _ slotPrefix_lower
-    have hsml : ∀ b, (S ∩ originalSet C b).card < K := complement_nearfull_is_small C _ hnear
-    have hp := suffix_small_last_piece L C hL hbound hc (by omega)
-      (hpieces _ (by omega)) S hup hsml
-    have hSc : S.card = n - k := by
-      rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
-        Fintype.card_fin, card_slotPrefix hkn.le]
-    have hsum : (∑ i ∈ S, f (blockPermute C e i)) =
-        delta - (∑ i ∈ slotPrefix k, f (blockPermute C e i)) := by
-      rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _), sum_reindex_permutation f, hdelta]
-    intro hz
-    apply hend true
-    refine ⟨n - k, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
-    change (∑ i ∈ terminalPart (pieceSet L (2 * s - 1)) (n - k), f (blockPermute C e i)) ∈
-      Y ∪ X.image (fun x => delta - x)
-    rw [hSc] at hp
-    rw [← hp.1, hsum]
-    exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, hz, rfl⟩)
-
-private lemma core_suffix_nonmedium_avoid {n s K : ℕ} {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (L : Fin n → ℕ) (C : Fin n → Fin s) (f : Fin n ↪ G) (X Y : Finset G) (delta : G)
-    (hL : Monotone L) (hbound : ∀ i, L i < 2 * s)
-    (hc : ∀ i b, C i = b ↔ L i = b.val ∨ L i = b.val + s)
-    (hs : 2 ≤ s) (hpieces : ∀ t < 2 * s, K ≤ (pieceSet L t).card)
-    (hdelta : (∑ i, f i) = delta)
-    (e : ∀ b : Fin s, Equiv.Perm {i : Fin n // C i = b})
-    (hend : ∀ right : Bool, ¬ endEvent (K := K) L C f (edgeForbidden X Y delta) right e)
-    (k : ℕ) (hk : 0 < k) (hkn : k < n) (hm : ¬ mediumMask C K (intervalMask n k n)) :
-    (∑ i ∈ intervalMask n k n, f (blockPermute C e i)) ∉ Y := by
-  rcases nonmedium_dichotomy L C hL hc hpieces (intervalMask n k n) (intervalMask_convex n k n) hm with
-    hsmall | hnear
-  · have hp := suffix_small_last_piece L C hL hbound hc (by omega) (hpieces _ (by omega))
-      (intervalMask n k n) interval_end_upper hsmall
-    have hcard : (intervalMask n k n).card = n - k := by
-      rw [intervalMask, Finset.card_sdiff_of_subset (slotPrefix_mono hkn.le),
-        card_slotPrefix le_rfl, card_slotPrefix hkn.le]
-    intro hz
-    apply hend true
-    refine ⟨n - k, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
-    change (∑ i ∈ terminalPart (pieceSet L (2 * s - 1)) (n - k), f (blockPermute C e i)) ∈
-      Y ∪ X.image (fun x => delta - x)
-    rw [hcard] at hp
-    rw [← hp.1]
-    exact Finset.mem_union_left _ hz
-  · let S := Finset.univ \ intervalMask n k n
-    have hlo : lowerIn Finset.univ S := complement_upper_lower _ interval_end_upper
-    have hsml : ∀ b, (S ∩ originalSet C b).card < K := complement_nearfull_is_small C _ hnear
-    have hp := prefix_small_first_piece L C hL hc (by omega) (hpieces _ (by omega)) S hlo hsml
-    have hSe : S = slotPrefix k := by
-      ext i
-      simp [S, intervalMask, slotPrefix]
-    have hSc : S.card = k := by rw [hSe, card_slotPrefix hkn.le]
-    have hsum : (∑ i ∈ S, f (blockPermute C e i)) =
-        delta - (∑ i ∈ intervalMask n k n, f (blockPermute C e i)) := by
-      rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _), sum_reindex_permutation f, hdelta]
-    intro hz
-    apply hend false
-    refine ⟨k, Finset.mem_Icc.mpr ⟨hk, by omega⟩, ?_⟩
-    change (∑ i ∈ initialPart (pieceSet L 0) k, f (blockPermute C e i)) ∈
-      X ∪ Y.image (fun y => delta - y)
-    rw [hSc] at hp
-    rw [← hp.1, hsum]
-    exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, hz, rfl⟩)
+    cases right
+    · exact hS.2 y hy z (Finset.mem_univ _) hzy
+    · exact hS.2 x hx z (Finset.mem_univ _) hxz
+  have havoid : ∀ (b : Bool) (T : Finset (Fin n)),
+      (if b then upperIn Finset.univ T else lowerIn Finset.univ T) → T.Nonempty →
+      (∀ c, (T ∩ originalSet C c).card < K) →
+      (∑ i ∈ T, f (blockPermute C e i)) ∉ edgeForbidden X Y delta b := by
+    intro b T hT hTne hsmall hz
+    have hp : T = endMask (s := s) L b T.card ∧ T.card < K := by
+      cases b
+      · exact prefix_small_first_piece L C hL hc (by omega) (hpieces _ (by omega)) T hT hsmall
+      · exact suffix_small_last_piece L C hL hbound hc (by omega) (hpieces _ (by omega)) T hT hsmall
+    exact hend b ⟨T.card, Finset.mem_Icc.mpr ⟨hTne.card_pos, hp.2.le⟩, hp.1 ▸ hz⟩
+  intro hz
+  rcases nonmedium_dichotomy L C hL hc hpieces S hconv hm with hsmall | hnear
+  · apply havoid right S hS hne hsmall
+    cases right <;> exact Finset.mem_union_left _ hz
+  · have hS' : if !right then upperIn Finset.univ (Finset.univ \ S)
+        else lowerIn Finset.univ (Finset.univ \ S) := by
+      cases right
+      · exact complement_lower_upper _ hS
+      · exact complement_upper_lower _ hS
+    apply havoid (!right) _ hS' hne' (complement_nearfull_is_small C _ hnear)
+    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _), sum_reindex_permutation f, hdelta]
+    cases right <;> exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hz)
 
 private lemma core_complete_ordering {n s K R : ℕ} {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
     (L : Fin n → ℕ) (C : Fin n → Fin s) (f : Fin n ↪ G) (X Y : Finset G) (delta : G)
@@ -3235,11 +3155,15 @@ private lemma core_complete_ordering {n s K R : ℕ} {G : Type*} [AddCommGroup G
   · intro k hk hkn hx
     by_cases hm : mediumMask C K (slotPrefix k)
     · exact hmedium (.inr (.inl (⟨k, by omega⟩, ⟨_, hx⟩))) hm rfl
-    · exact core_prefix_nonmedium_avoid L C f X Y delta hL hbound hc hs hpieces hdelta e heT k hk hkn hm hx
+    · exact core_end_nonmedium_avoid L C f X Y delta hL hbound hc hs hpieces hdelta e heT false
+        (slotPrefix k) slotPrefix_lower ⟨⟨0, by omega⟩, by simpa only [mem_slotPrefix] using hk⟩
+        ⟨⟨k, hkn⟩, by simp [mem_slotPrefix]⟩ hm hx
   · intro k hk hkn hx
     by_cases hm : mediumMask C K (intervalMask n k n)
     · exact hmedium (.inr (.inr (⟨k, by omega⟩, ⟨_, hx⟩))) hm rfl
-    · exact core_suffix_nonmedium_avoid L C f X Y delta hL hbound hc hs hpieces hdelta e heT k hk hkn hm hx
+    · exact core_end_nonmedium_avoid L C f X Y delta hL hbound hc hs hpieces hdelta e heT true
+        (intervalMask n k n) interval_end_upper ⟨⟨k, hkn⟩, by simp [intervalMask_mem, hkn]⟩
+        ⟨⟨0, by omega⟩, by simp [intervalMask_mem, hk.ne']⟩ hm hx
 
 private lemma integer_cast_nonzero_of_abs_lt (p : ℕ) (z : ℤ) (hz : |z| < p) (hne : z ≠ 0) :
     (z : ZMod p) ≠ 0 := by
@@ -3741,72 +3665,36 @@ private lemma layoutEnum_piece_card {s : ℕ} {G : Type*} (D : Fin s → Finset 
       (pieceSet (fun i => (ofLex (layoutKey D (layoutEnum D i))).1) (b.val + s)).card =
         (D b).card - (D b).card / 2 := by
   classical
-  let e := layoutEnum D
-  let L := fun i => (ofLex (layoutKey D (e i))).1
-  let g : Fin (D b).card ↪ Fin (Fintype.card (Σ c : Fin s, Fin (D c).card)) :=
-    ⟨fun k => e.symm ⟨b, k⟩, fun a a' h => by
-      have hh := congrArg e h
-      simp only [Equiv.apply_symm_apply, Sigma.mk.injEq, heq_eq_eq] at hh
-      exact hh.2⟩
-  have hfirst : pieceSet L b.val = (slotPrefix ((D b).card / 2)).map g := by
+  let L := fun i => (ofLex (layoutKey D (layoutEnum D i))).1
+  let g := layoutFiberEquiv (fun c => (D c).card) (layoutEnum D) b
+  have hkey (k : Fin (D b).card) : L (g k) = b.val ↔ k ∈ slotPrefix ((D b).card / 2) := by
+    change (ofLex (layoutKey D (layoutEnum D ((layoutEnum D).symm ⟨b, k⟩)))).1 = b.val ↔ _
+    rw [Equiv.apply_symm_apply, mem_slotPrefix]
+    have := b.isLt
+    dsimp [layoutKey]
+    split_ifs with h
+    · simp [h]
+    · exact iff_of_false (by omega) h
+  have hfirst : pieceSet L b.val = (slotPrefix ((D b).card / 2)).map
+      (g.toEmbedding.trans (Function.Embedding.subtype _)) := by
     ext i
     constructor
     · intro hi
       have hil : L i = b.val := (Finset.mem_filter.mp hi).2
-      have hic : (e i).1 = b := (layoutEnum_label D i b).mpr (Or.inl hil)
-      dsimp only [L] at hil
-      generalize hei : e i = a at hic hil
-      obtain ⟨c, k⟩ := a
-      dsimp at hic
-      subst c
-      have hik : k.val < (D b).card / 2 := by
-        change (ofLex (layoutKey D ⟨b, k⟩)).1 = b.val at hil
-        dsimp [layoutKey] at hil
-        split_ifs at hil with h
-        · exact h
-        · have := b.isLt; omega
-      refine Finset.mem_map.mpr ⟨k, (mem_slotPrefix k).mpr hik, ?_⟩
-      exact e.symm_apply_eq.mpr hei.symm
-    · rintro hi
-      obtain ⟨k, hk, rfl⟩ := Finset.mem_map.mp hi
-      have hk' := (mem_slotPrefix k).mp hk
-      apply Finset.mem_filter.mpr
-      refine ⟨Finset.mem_univ _, ?_⟩
-      change (ofLex (layoutKey D (e (e.symm ⟨b, k⟩)))).1 = b.val
-      rw [Equiv.apply_symm_apply]
-      simp [layoutKey, hk']
-  have hsecond : pieceSet L (b.val + s) = (Finset.univ \ slotPrefix ((D b).card / 2)).map g := by
-    ext i
-    constructor
+      obtain ⟨k, hk⟩ := g.surjective ⟨i, (layoutEnum_label D i b).mpr (Or.inl hil)⟩
+      obtain rfl : (g k).val = i := congrArg Subtype.val hk
+      exact Finset.mem_map.mpr ⟨k, (hkey k).mp hil, rfl⟩
     · intro hi
-      have hil : L i = b.val + s := (Finset.mem_filter.mp hi).2
-      have hic : (e i).1 = b := (layoutEnum_label D i b).mpr (Or.inr hil)
-      dsimp only [L] at hil
-      generalize hei : e i = a at hic hil
-      obtain ⟨c, k⟩ := a
-      dsimp at hic
-      subst c
-      have hik : ¬ k.val < (D b).card / 2 := by
-        change (ofLex (layoutKey D ⟨b, k⟩)).1 = b.val + s at hil
-        dsimp [layoutKey] at hil
-        split_ifs at hil with h
-        · have := b.isLt; omega
-        · exact h
-      refine Finset.mem_map.mpr ⟨k, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
-      · simpa only [mem_slotPrefix] using hik
-      · exact e.symm_apply_eq.mpr hei.symm
-    · rintro hi
       obtain ⟨k, hk, rfl⟩ := Finset.mem_map.mp hi
-      have hk' : ¬ k.val < (D b).card / 2 := by simpa only [mem_slotPrefix] using (Finset.mem_sdiff.mp hk).2
-      apply Finset.mem_filter.mpr
-      refine ⟨Finset.mem_univ _, ?_⟩
-      change (ofLex (layoutKey D (e (e.symm ⟨b, k⟩)))).1 = b.val + s
-      rw [Equiv.apply_symm_apply]
-      simp [layoutKey, hk']
-  constructor
-  · rw [hfirst, Finset.card_map, card_slotPrefix (Nat.div_le_self _ _)]
-  · rw [hsecond, Finset.card_map, Finset.card_sdiff_of_subset (Finset.subset_univ _),
-      Finset.card_univ, Fintype.card_fin, card_slotPrefix (Nat.div_le_self _ _)]
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hkey k).mpr hk⟩
+  have hcard : (pieceSet L b.val).card = (D b).card / 2 := by
+    rw [hfirst, Finset.card_map, card_slotPrefix (Nat.div_le_self _ _)]
+  have hsum : (pieceSet L b.val).card + (pieceSet L (b.val + s)).card = (D b).card := by
+    rw [← layoutEnum_fiber_card D b, Fintype.card_subtype, pieceSet, pieceSet,
+      ← Finset.card_union_of_disjoint, ← Finset.filter_or]
+    · simp only [L, layoutEnum_label]
+    · exact Finset.disjoint_filter.mpr fun i _ h h' => by have := b.isLt; omega
+  exact ⟨hcard, by change (pieceSet L (b.val + s)).card = _; omega⟩
 
 private lemma layoutEnum_fiber_image {s : ℕ} {G : Type*}
     (D : Fin s → Finset G) (b : Fin s) :
