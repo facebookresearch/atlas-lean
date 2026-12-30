@@ -18,11 +18,15 @@ So the following are equivalent: $M$ has a recurring computation; $\chi_M$ has a
 
 ## Proof depends on
 
-None.
+- [The eventually operator of LTL](../../linear-temporal-logic/eventually.md) and [the always operator of LTL](../../linear-temporal-logic/always.md), for $\mathbf F$ and $\mathbf G$ in the sentence.
+- [Eventually periodic sequences](../../../../Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-eventually-periodic.md), for the traces $t_m(K)$, constant from some time on.
+- Over a nonempty set of traces, the prenex sentence is equivalent to the conjunction of its separately quantified parts: the universal variables $\pi,\pi'$ are shared by the universal parts, the existential witnesses $\pi'',\pi'''$ occur only in their own clauses, and for a fixed $\pi$ the witnesses can be recovered by choosing any $\pi'$ (plain text).
+- Induction on the time $m$, for one trace at every time, and, in $\mathbb N$, a set of times that is unbounded is infinite, for recurrence (plain text).
+- An explicit finite syntactic construction from the instruction list of $M$ is computable (plain text).
 
 ## Expansion
 
-A good expansion expresses by quantifiers over pairs of traces that there is one trace for each time, that consecutive traces satisfy the step relation of $M$, and that instruction $1$ occurs again after each time.
+- Formalize the statement.
 
 ## Related topics
 
