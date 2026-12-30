@@ -356,10 +356,22 @@ theorem historyRecommendation_detRun [NeZero k] (n : ℕ) (X : ℕ → Fin k →
   unfold historyRecommendation uniformRecommendation
   simp_rw [UCB.rewardSum_detRun, pullCount_uniformRun, UCB.empMean]
 
-private abbrev cycleAction [NeZero k] (t : ℕ) (_ : History k t) : Fin k :=
+/-- **The cyclic rule for $k \ge 1$ arms.** For $k \ge 1$ arms, the arm chosen after any history
+of $t$ rounds is $t \bmod k$; the cyclic exploration policy is the point mass at this arm.
+
+Source: derived here. -/
+abbrev cycleAction [NeZero k] (t : ℕ) (_ : History k t) : Fin k :=
   ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩
 
-private theorem canonical_uniform_eq_map [NeZero k] (ν : StochasticBandit k) (n : ℕ) :
+/-- **For a stochastic bandit with $k \ge 1$ arms and every $n$, the law of the first $n$ rounds of
+cyclic exploration is the image of the law of the reward stacks under the cyclic run.** For a
+stochastic bandit $\nu$ with $k \ge 1$ arms and every $n$, the law of the history of the first $n$
+rounds of the cyclic exploration policy is the image of the law of the reward stacks under the run
+of the cyclic rule, which plays arm $t \bmod k$ in round $t + 1$ and reads its reward off the next
+unused entry of the stack of that arm.
+
+Source: derived here. -/
+theorem canonical_uniform_eq_map [NeZero k] (ν : StochasticBandit k) (n : ℕ) :
     canonicalLaw ν uniformPolicy n = (UCB.stackLaw ν).map (fun X ↦ detRun cycleAction X n) := by
   have hm : Measurable (fun X : ℕ → Fin k → ℝ ↦ (X, detRun cycleAction X n)) :=
     measurable_id.prodMk (measurable_detRun (fun _ ↦ measurable_const) _)
