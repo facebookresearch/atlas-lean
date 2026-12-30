@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
+public import MathlibExt.AlgebraicGeometry.OrderedAffineCover.Cech
 import Mathlib.AlgebraicGeometry.ValuativeCriterion
 import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import Mathlib.RingTheory.NoetherNormalization
@@ -16,7 +17,6 @@ import MathlibExt.AlgebraicGeometry.LineBundlePullback
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import MathlibExt.AlgebraicGeometry.Modules.LocallyFreeOfRank
 import MathlibExt.AlgebraicGeometry.Morphisms.FlatDedekind
-import MathlibExt.AlgebraicGeometry.OrderedAffineCover.Cech
 import MathlibExt.AlgebraicGeometry.RationalFunctionModules
 import MathlibExt.AlgebraicGeometry.SchemeModulesEpi
 import MathlibExt.AlgebraicGeometry.TwoChartCech
@@ -556,7 +556,7 @@ one, proper over a field `k`. Then `X` is the union of two affine opens `U` and 
 * the principal open of `t` and the principal open of `s` are both `U ∩ V`,
 * `t s = 1` on `U ∩ V`,
 * `Γ(X, U)` is a finite `k[t]`-module and `Γ(X, V)` is a finite `k[s]`-module. -/
-private theorem exists_affineCharts {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X]
+public theorem exists_affineCharts {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X]
     (π : X ⟶ Spec (.of k)) [IsProper π] (hX : topologicalKrullDim X = 1) :
     ∃ (U V : X.Opens) (t : Γ(X, U)) (s : Γ(X, V)),
       IsAffineOpen U ∧ IsAffineOpen V ∧ U ⊔ V = ⊤ ∧
@@ -785,7 +785,7 @@ private theorem localizes_of_isVectorBundle {E : X.Modules} {r : ℕ} (hE : IsVe
   exact IsLocalizedModule.of_linearEquiv_right _ l b.repr
 
 /-- The sections of a vector bundle over an affine open are a finite module. -/
-private theorem finite_sections_of_isVectorBundle {E : X.Modules} {r : ℕ}
+public theorem finite_sections_of_isVectorBundle {E : X.Modules} {r : ℕ}
     (hE : IsVectorBundle E r) {U : X.Opens} (hU : IsAffineOpen U) :
     Module.Finite Γ(X, U) Γ(E, U) := by
   let t : Set Γ(X, U) := {f | Module.Finite Γ(X, X.basicOpen f) Γ(E, X.basicOpen f)}
@@ -1261,7 +1261,7 @@ end Cech
 /-- **Finiteness of the cohomology of vector bundles on integral proper curves.** Let `k` be a
 field, `f : X ⟶ Spec k` an integral proper curve and `E` a vector bundle on `X`. Then `H⁰(X, E)` and
 `H¹(X, E)` are finite-dimensional over `k`. -/
-private theorem finiteDimensional_cohomology {k : Type u} [Field k] {X : Scheme.{u}}
+public theorem finiteDimensional_cohomology {k : Type u} [Field k] {X : Scheme.{u}}
     [IsIntegral X] (f : X ⟶ Spec (.of k)) [IsProperCurve f] {E : X.Modules} {r : ℕ}
     (hE : IsVectorBundle E r) {i : ℕ} (hi : i ≤ 1) : FiniteDimensional k (cohomology f E i) := by
   obtain ⟨U, V, t, s, hU, hV, hUV, hDt, hDs, hts, htfin, hsfin⟩ :=
