@@ -5,7 +5,7 @@ Let $X$ run over finitely many populations. At the sites $i = 0, 1, \dots$ let $
 1. (Unbiasedness.) $\mathbb E[\hat F_i \mid p_i] = F(p_i)$, so $\mathbb E \bar F_L = \frac1L \sum_{i < L} \mathbb E F(p_i)$. No assumption on the dependence between different sites is needed.
 2. (Consistency for summable dependence.) If $(\hat F_i)$ is second-order stationary and the autocovariances of each coordinate are summable, then $\bar F_L \to \mathbb E F(p_0)$ in mean square.
 3. (Independent blocks.) If the sites form blocks of a fixed length $\ell$ whose block means $z_1, z_2, \dots$ of the $\hat F_i$ are independent and identically distributed, then for $L = B \ell$ and $B \to \infty$ almost surely $\bar F_L \to \mathbb E z_1$. The [delete-one jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/jack-cov.md) $V$ of the $B$ block means satisfies $L V \to \ell \operatorname{Cov}(z_1) = L \operatorname{Cov}(\bar F_L)$ almost surely.
-4. (Linked loci.) Suppose that $(\hat F_i)$ is second-order stationary and that sites at a distance of more than $M$ are independent, in the sense of [$M$-dependence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/block-jackknife-for-averages-of-m-dependent-sequences.md). Then $L \operatorname{Cov}(\bar F_L) \to \Gamma = \sum_{|h| \le M} \Gamma(h)$, where $\Gamma(h)$ is the covariance of $\hat F_0$ and $\hat F_h$ for $h \ge 0$ and $\Gamma(-h) = \Gamma(h)^{\mathsf T}$. If the number of the blocks and their length both tend to infinity, then $L V \to \Gamma$ in mean square, so the jackknife gives the correct standard errors. If the length $\ell$ of the blocks is fixed, the limit of $L V$ is $\sum_{|h| < \ell} (1 - |h| / \ell) \Gamma(h)$, which is in general different from $\Gamma$.
+4. (Linked loci.) Suppose that $(\hat F_i)$ is second-order stationary and that sites at a distance of more than $M$ are independent, in the sense of [$M$-dependence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/m-dependent-sequence.md). Then $L \operatorname{Cov}(\bar F_L) \to \Gamma = \sum_{|h| \le M} \Gamma(h)$, where $\Gamma(h)$ is the covariance of $\hat F_0$ and $\hat F_h$ for $h \ge 0$ and $\Gamma(-h) = \Gamma(h)^{\mathsf T}$. If the number of the blocks and their length both tend to infinity, then $L V \to \Gamma$ in mean square, so the jackknife gives the correct standard errors. If the length $\ell$ of the blocks is fixed, the limit of $L V$ is $\sum_{|h| < \ell} (1 - |h| / \ell) \Gamma(h)$, which is in general different from $\Gamma$.
 
 The statements 2 and 4 do not follow from an arbitrary mixing condition. All blocks have the same length here; the weighted jackknife for blocks of different lengths is not covered.
 
@@ -17,7 +17,7 @@ The statements 2 and 4 do not follow from an arbitrary mixing condition. All blo
 - [f2 statistic](../patterson-s-f-statistics/f2.md), [f3 statistic](../patterson-s-f-statistics/f3.md) and [f4 statistic](../patterson-s-f-statistics/f4.md), here at given frequencies
 - [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 - [Delete-one jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/jack-cov.md)
-- [The block jackknife for averages of M-dependent sequences](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/block-jackknife-for-averages-of-m-dependent-sequences.md), for $M$-dependence
+- [M-dependent sequence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/m-dependent-sequence.md)
 
 ## Proof depends on
 
@@ -27,7 +27,8 @@ The statements 2 and 4 do not follow from an arbitrary mixing condition. All blo
 - [Averages with summable autocovariances converge in mean square](consistency-of-mean-genetic-summaries-under-summ.md)
 - [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md), for the block means
 - [Strong consistency of the scaled block jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/ae-tendsto-card-smul-jack-cov.md)
-- [The block jackknife for averages of M-dependent sequences](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/block-jackknife-for-averages-of-m-dependent-sequences.md)
+- [Covariance of averages of a stationary M-dependent sequence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/covariance-of-averages-of-m-dependent-stationary-sequences.md)
+- [Limits of the block jackknife for M-dependent sequences](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/limits-of-the-block-jackknife-for-m-dependent-sequences.md)
 
 ## Expansion
 
