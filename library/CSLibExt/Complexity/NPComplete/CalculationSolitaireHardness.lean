@@ -11,10 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.CalculationSolitaireDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import Mathlib.NumberTheory.Bertrand
 
 /-!
@@ -1681,48 +1680,12 @@ private theorem deal_correct {es : List (ℕ × ℕ)} (hne : ∀ e ∈ es, e.1 �
 
 section Poly
 
-open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open PolyRaw (pair fst snd natAdd natMul natDiv natSub const singleton append listMap listFlatMap)
+open MetaMathlibExt Cslib.Complexity.PolynomialEncoding
+open BinaryNatGcd (le2 mod2)
+open PolyRaw (pair fst snd natAdd natMul natDiv natSub const singleton append listMap listFlatMap
+  ite_comp decide_eq decide_lt headD_comp)
 
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem polyIf {p : α → Prop} [DecidablePred p] {f g : α → β}
-    (hp : PolyRaw fun a => decide (p a)) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => if p a then f a else g a :=
-  (PolyRaw.ite hp hf hg).congr fun a => by simp
-
-private theorem polyAnd {p q : α → Prop} [DecidablePred p] [DecidablePred q]
-    (hp : PolyRaw fun a => decide (p a)) (hq : PolyRaw fun a => decide (q a)) :
-    PolyRaw fun a => decide (p a ∧ q a) :=
-  (PolyRaw.boolOp and hp hq).congr fun a => by simp
-
-private theorem polyOr {p q : α → Prop} [DecidablePred p] [DecidablePred q]
-    (hp : PolyRaw fun a => decide (p a)) (hq : PolyRaw fun a => decide (q a)) :
-    PolyRaw fun a => decide (p a ∨ q a) :=
-  (PolyRaw.boolOp or hp hq).congr fun a => by simp
-
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (pair hf hg).comp PolyRaw.natEq
-
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (pair hf hg).comp PolyRaw.natLt
-
-private theorem polyMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a % g a := (pair hf hg).comp BinaryNatArith.natMod_raw
-
-private theorem polyHeadD {f : α → List β} (hf : PolyRaw f) (d : β) :
-    PolyRaw fun a => (f a).headD d := by
-  refine hf.comp (g := fun l : List β => l.headD d) ⟨fun s => if s.isEmpty then bitEncode d else
-    firstFrame s, polyIte polyIsEmpty
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst _) polyFirstFrame, fun l => ?_⟩
-  cases l with
-  | nil => rfl
-  | cons x l =>
-    have hne : (delimit (bitEncode x) ++ bitEncode l).isEmpty = false := by
-      cases bitEncode x <;> rfl
-    simp only [PolyRaw.encode_cons, hne, Bool.false_eq_true, ↓reduceIte, firstFrame_delimit,
-      List.headD_cons]
+variable {α : Type} [BitstringEncoding α]
 
 private theorem polyBase {f : α → ℕ} (hf : PolyRaw f) : PolyRaw fun a => base (f a) :=
   natAdd (natMul (const 31) hf) (const 1)
@@ -1731,15 +1694,16 @@ private theorem polyMissing {P m d : α → ℕ} (hP : PolyRaw P) (hm : PolyRaw 
     PolyRaw fun a => missing (P a) (m a) (d a) := by
   have h (c r : ℕ) {t : α → ℕ} (ht : PolyRaw t) :
       PolyRaw fun a => decide (d a % c = r ∧ d a / c < t a) :=
-    polyAnd (p := fun a => d a % c = r) (q := fun a => d a / c < t a)
-      (polyEq (polyMod hd (const c)) (const r)) (polyLt (natDiv hd (const c)) ht)
-  exact polyIf (h 31 1 hm) (const 3) (polyIf (h 62 2 hm) (const 2) (polyIf (h 186 6 hP) (const 6)
-    (polyIf (h 310 10 hP) (const 4) (polyIf (h 465 15 hP) (const 3) (const 0)))))
+    PolyRaw.decide_and (p := fun a => d a % c = r) (q := fun a => d a / c < t a)
+      (decide_eq (mod2 hd (const c)) (const r)) (decide_lt (natDiv hd (const c)) ht)
+  exact ite_comp (h 31 1 hm) (const 3) (ite_comp (h 62 2 hm) (const 2)
+    (ite_comp (h 186 6 hP) (const 6) (ite_comp (h 310 10 hP) (const 4)
+      (ite_comp (h 465 15 hP) (const 3) (const 0)))))
 
 private theorem polyOwn : PolyRaw own := by
   have hr (r : ℕ) : PolyRaw fun a : ℕ => decide (a % 3 = r) :=
-    polyEq (polyMod PolyRaw.id (const 3)) (const r)
-  have hf : PolyRaw coef := polyIf (hr 0) (const 6) (polyIf (hr 1) (const 10) (const 15))
+    decide_eq (mod2 PolyRaw.id (const 3)) (const r)
+  have hf : PolyRaw coef := ite_comp (hr 0) (const 6) (ite_comp (hr 1) (const 10) (const 15))
   have hs : PolyRaw stepOf := natMul hf (polyBase (natDiv PolyRaw.id (const 3)))
   have hc : PolyRaw missOf := natAdd (natDiv (const 30) hf) (const 1)
   refine listMap (h := fun a => List.range (missOf a - 2))
@@ -1751,24 +1715,8 @@ private theorem polyOwn : PolyRaw own := by
   · exact natMul (fst.comp hs) (natSub (natSub (fst.comp hc) (const 2)) snd)
 
 private theorem polyTokens : PolyRaw fun z : List (ℕ × ℕ) × ℕ => tokens z.1 z.2 := by
-  have h₁ : PolyRaw fun y : (List (ℕ × ℕ) × ℕ) × ((ℕ × ℕ) × ℕ) => y.1.2 := fst.comp snd
-  have h₂ : PolyRaw fun y : (List (ℕ × ℕ) × ℕ) × ((ℕ × ℕ) × ℕ) => y.2.1.1 :=
-    (snd.comp fst).comp fst
-  have h₃ : PolyRaw fun y : (List (ℕ × ℕ) × ℕ) × ((ℕ × ℕ) × ℕ) => y.2.1.2 :=
-    (snd.comp fst).comp snd
-  have h₄ : PolyRaw fun y : (List (ℕ × ℕ) × ℕ) × ((ℕ × ℕ) × ℕ) => y.2.2 := snd.comp snd
-  refine (listFlatMap (h := fun z : List (ℕ × ℕ) × ℕ => z.1.zipIdx)
-    (f := fun z x => if x.1.1 = z.2 ∨ x.1.2 = z.2 then [2 * base x.2] else [])
-    (fst.comp PolyRaw.zipIdx) (polyIf
-      (p := fun y : (List (ℕ × ℕ) × ℕ) × ((ℕ × ℕ) × ℕ) => y.2.1.1 = y.1.2 ∨ y.2.1.2 = y.1.2)
-      (polyOr (polyEq h₂ h₁) (polyEq h₃ h₁)) (singleton (natMul (const 2) (polyBase h₄)))
-      PolyRaw.nil)).congr fun z => ?_
-  rw [tokens]
-  induction z.1.zipIdx with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.flatMap_cons, ih, List.filter_cons]
-    by_cases h : x.1.1 = z.2 ∨ x.1.2 = z.2 <;> simp [h]
+  simp only [tokens, base, Bool.decide_or]
+  fun_prop
 
 private theorem polyPile :
     PolyRaw fun z : (List ℕ × List (ℕ × ℕ)) × ℕ => pile z.1.1.length z.1.2 z.2 := by
@@ -1793,8 +1741,8 @@ private theorem polyPile :
   have h₃ : PolyRaw fun z : (List ℕ × List (ℕ × ℕ)) × ℕ =>
       own (z.2 - 3) ++ tokens z.1.2 (z.2 - 3) :=
     append ((natSub hj (const 3)).comp polyOwn) ((pair hQ (natSub hj (const 3))).comp polyTokens)
-  exact polyIf (polyEq hj (const 0)) h₀ (polyIf (polyEq hj (const 1)) h₁
-    (polyIf (polyEq hj (const 2)) h₂ (polyIf (polyLt hj
+  exact ite_comp (decide_eq hj (const 0)) h₀ (ite_comp (decide_eq hj (const 1)) h₁
+    (ite_comp (decide_eq hj (const 2)) h₂ (ite_comp (decide_lt hj
       (natAdd (natMul (const 3) (hV.comp PolyRaw.length)) (const 3))) h₃ PolyRaw.nil)))
 
 private theorem polyRanks : PolyRaw ranks := by
@@ -1805,21 +1753,21 @@ private theorem polyRanks : PolyRaw ranks := by
     have h₂ : PolyRaw fun y : (List Bool × ℕ) × ℕ => y.1.2 := fst.comp snd
     refine listFlatMap (h := fun z : List Bool × ℕ => List.range z.1.length)
       (f := fun z d => if 2 ≤ d ∧ d < z.2 ∧ z.2 % d = 0 then [d] else [])
-      (fst.comp PolyRaw.rangeLength) (polyIf
+      (fst.comp PolyRaw.rangeLength) (ite_comp
         (p := fun y : (List Bool × ℕ) × ℕ => 2 ≤ y.2 ∧ y.2 < y.1.2 ∧ y.1.2 % y.2 = 0)
-        (polyAnd (p := fun y : (List Bool × ℕ) × ℕ => 2 ≤ y.2) ((polyLt (const 1) h₁).congr
-          fun y => rfl) (polyAnd (polyLt h₁ h₂) (polyEq (polyMod h₂ h₁) (const 0))))
+        (PolyRaw.decide_and (le2 (const 2) h₁)
+          (PolyRaw.decide_and (decide_lt h₁ h₂) (decide_eq (mod2 h₂ h₁) (const 0))))
         (singleton h₁) PolyRaw.nil)
   have h₁ : PolyRaw fun y : List Bool × ℕ => y.2 := snd
   have h₂ : PolyRaw fun y : List Bool × ℕ => y.1.length := fst.comp PolyRaw.length
   have h₃ : PolyRaw fun y : List Bool × ℕ => (divisors (y.1 ++ y.1 ++ [true]) y.2).length :=
     ((pair (fst.comp hw) snd).comp hd).comp PolyRaw.length
-  exact polyHeadD (listFlatMap (h := fun u : List Bool => List.range (u ++ u ++ [true]).length)
+  exact headD_comp (listFlatMap (h := fun u : List Bool => List.range (u ++ u ++ [true]).length)
     (f := fun u v => if u.length < v ∧ (divisors (u ++ u ++ [true]) v).length = 0 then [v] else [])
-    (hw.comp PolyRaw.rangeLength) (polyIf
+    (hw.comp PolyRaw.rangeLength) (ite_comp
       (p := fun y : List Bool × ℕ =>
         y.1.length < y.2 ∧ (divisors (y.1 ++ y.1 ++ [true]) y.2).length = 0)
-      (polyAnd (polyLt h₂ h₁) (polyEq h₃ (const 0))) (singleton h₁) PolyRaw.nil)) 0
+      (PolyRaw.decide_and (decide_lt h₂ h₁) (decide_eq h₃ (const 0))) (singleton h₁) PolyRaw.nil)) 0
 
 private theorem polyDeal : PolyRaw fun x : List ℕ × List (ℕ × ℕ) => deal x.1 x.2 := by
   have hu : PolyRaw fun x : List ℕ × List (ℕ × ℕ) => pad x.1 x.2 :=
@@ -1851,10 +1799,10 @@ private theorem polyEnds : PolyRaw ends :=
     (PolyRaw.cons (snd.comp fst) (singleton (snd.comp snd)))
 
 private theorem polyRep : PolyRaw fun z : List (ℕ × ℕ) × ℕ => rep z.1 z.2 :=
-  polyHeadD (listFlatMap (h := fun z : List (ℕ × ℕ) × ℕ => (ends z.1).zipIdx)
+  headD_comp (listFlatMap (h := fun z : List (ℕ × ℕ) × ℕ => (ends z.1).zipIdx)
     (f := fun z x => if x.1 = z.2 then [x.2] else []) ((fst.comp polyEnds).comp PolyRaw.zipIdx)
-    (polyIf (p := fun y : (List (ℕ × ℕ) × ℕ) × (ℕ × ℕ) => y.2.1 = y.1.2)
-      (polyEq (snd.comp fst) (fst.comp snd)) (singleton (snd.comp snd)) PolyRaw.nil)) 0
+    (ite_comp (p := fun y : (List (ℕ × ℕ) × ℕ) × (ℕ × ℕ) => y.2.1 = y.1.2)
+      (decide_eq (snd.comp fst) (fst.comp snd)) (singleton (snd.comp snd)) PolyRaw.nil)) 0
 
 private theorem polyPairs : PolyRaw pairs := by
   refine listFlatMap (h := fun es : List (ℕ × ℕ) => es) (f := fun es e => (List.range 3).map
