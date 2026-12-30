@@ -124,6 +124,7 @@ variable (M : Model)
 
 /-- **Steady-state growth function.** In the growth model with copying from leaders, for a growth
 factor $x > 0$ with $C(x) < 1$,
+
 $$\Psi(x) = \Bigl[\frac1\rho\, x^{(1 + \beta)(\gamma - 1)} - 1\Bigr]\, \frac{x\, C'(x)}{1 - C(x)}.$$
 
 Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", American Economic
@@ -136,6 +137,7 @@ def growthFunction (x : ℝ) : ℝ :=
 model with copying from leaders, a steady-state equilibrium consists of scalars $x > 1 - \delta$
 with $C(x) < 1$, $z_m \in [0, 1]$ and $\varepsilon \in [0, 1)$ and a density $h$ on $[0, 1]$ such
 that $1 - \varepsilon = \Psi(x)$,
+
 $$h(z) = \frac{\varepsilon\, z^{-1 - \varepsilon/\beta}}{\beta\, \alpha(z)} \quad
 (z_m \le z \le 1), \qquad h(z) = 0 \quad (0 \le z < z_m), \qquad \int_{z_m}^1 h(z)\, dz = 1.$$
 

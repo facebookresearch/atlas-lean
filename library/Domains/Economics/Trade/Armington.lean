@@ -60,8 +60,10 @@ shipping $\tau_{ij} \ge 1$ units (iceberg cost). With competitive pricing, its p
 $w_i \tau_{ij}$. A representative agent in each country $j$ has Dixit–Stiglitz utility over the
 $n$ goods, with elasticity of substitution $\sigma$; the price index of $j$ and the value of $j$'s
 imports from $i$ are
+
 $$P_j = \Bigl[\sum_{i=1}^n (w_i\tau_{ij})^{1-\sigma}\Bigr]^{1/(1-\sigma)}, \qquad
 X_{ij} = \Bigl(\frac{w_i\tau_{ij}}{P_j}\Bigr)^{1-\sigma} Y_j,$$
+
 where $Y_j = \sum_i X_{ij}$ is $j$'s total expenditure. Trade is balanced, $Y_j = w_j L_j$. A
 *state* of the model is a family $(w_i, L_i, \tau_{ij}, Y_j, P_j, X_{ij})$ with these properties.
 
@@ -161,7 +163,9 @@ theorem realIncome_eq (j : ι) :
 elasticity of substitution $\sigma > 1$, consider two states with the same labor endowment $L_j$ and
 the same domestic trade cost $\tau_{jj}$ of country $j$, and write $\hat v = v'/v$ for the change in
 a variable $v$ from the first state to the second. Then
+
 $$\hat W_j = \hat\lambda_{jj}^{1/(1-\sigma)}:$$
+
 the change in real income is determined by the change in the domestic expenditure share, with
 exponent $1/\varepsilon$ for the trade elasticity $\varepsilon = 1 - \sigma$.
 

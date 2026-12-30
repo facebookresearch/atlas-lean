@@ -198,8 +198,8 @@ $$\lambda(x) = \frac{1}{\tau_C - \tau_D} \log \frac{U_C(x)}{U_D(x)}$$
 
 be the growth rate, and let
 
-$$F(x) = \frac{1}{\tau_C - \tau_D} \log \frac{U_C(x)}{U_D(x)} + 1
-  - \frac{U_D(x)^{\tau_C / (\tau_C - \tau_D)}}{U_C(x)^{\tau_D / (\tau_C - \tau_D)}}$$
+$$F(x) = \frac{1}{\tau_C - \tau_D} \log \frac{U_C(x)}{U_D(x)} + 1 -
+  \frac{U_D(x)^{\tau_C / (\tau_C - \tau_D)}}{U_C(x)^{\tau_D / (\tau_C - \tau_D)}}$$
 
 be the stationary-state function. A frequency $\bar x$ is stationary when some solution of the
 dynamics has frequency $\bar x$ at every time $t \ge 0$. Then $0 < x^* < 1$, and:

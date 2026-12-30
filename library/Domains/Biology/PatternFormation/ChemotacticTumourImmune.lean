@@ -27,8 +27,8 @@ with diffusivities $d_1, d_2, d_3$, a chemotactic sensitivity $\xi$, rates
 $\sigma_0, \sigma_1, \delta, \beta, \alpha, \gamma, \ell$ and the Laplacian $\Delta$:
 
 $$u_t = d_1\Delta u + u(1 - u - v), \qquad
-  v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v
-    - \beta u v, \qquad
+  v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v -
+    \beta u v, \qquad
   w_t = d_3\Delta w + \alpha u + \gamma u v - \ell w.$$
 
 Its tumour-free equilibrium is $E_0 = (0, \sigma_0/\delta, 0)$. On a mode with eigenvalue $\mu$ of
@@ -132,8 +132,9 @@ $E_0 = (0, \sigma_0/\delta, 0)$, the tumour-free equilibrium. Then:
 - $R : \mathbb R^3 \to \mathbb R^3$ is differentiable at $E_0$, and its Jacobian matrix there, in
   the order $(u, v, w)$, is
 
-$$J = \begin{pmatrix} 1 - \sigma_0/\delta & 0 & 0 \\ -\beta\sigma_0/\delta & -\delta & \sigma_1 \\
-  \alpha + \gamma\sigma_0/\delta & 0 & -\ell \end{pmatrix}.$$
+    $$J = \begin{pmatrix} 1 - \sigma_0/\delta & 0 & 0 \\
+    -\beta\sigma_0/\delta & -\delta & \sigma_1 \\
+    \alpha + \gamma\sigma_0/\delta & 0 & -\ell \end{pmatrix}.$$
 
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
@@ -248,8 +249,8 @@ the matrix, in the order $(u, v, w)$, of the linearization at the tumour-free eq
 $E_0 = (0, \sigma_0/\delta, 0)$ of the chemotactic tumour–immune model
 
 $$u_t = d_1\Delta u + u(1 - u - v), \qquad
-  v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v
-    - \beta u v, \qquad
+  v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v -
+    \beta u v, \qquad
   w_t = d_3\Delta w + \alpha u + \gamma u v - \ell w$$
 
 for a tumour density $u$, an immune effector density $v$ and a chemokine concentration $w$, on a
