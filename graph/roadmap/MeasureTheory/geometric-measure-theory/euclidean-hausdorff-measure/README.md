@@ -17,3 +17,4 @@
 
 - [Area formula for locally Lipschitz maps](area-formula-for-locally-lipschitz-maps.md)
 - [Hausdorff measure on an embedded C¹ submanifold](hausdorff-measure-on-an-embedded-c1-submanifold.md)
+- [Surface measure on the graph of a C¹ function](surface-measure-on-the-graph-of-a-c1-function.md)

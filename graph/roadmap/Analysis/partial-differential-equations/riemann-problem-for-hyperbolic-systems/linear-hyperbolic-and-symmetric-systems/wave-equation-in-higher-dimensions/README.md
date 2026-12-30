@@ -6,6 +6,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Planar obstruction to a radial travelling-profile formula](planar-obstruction-to-a-radial-travelling-profile-formula.md)
 - [Tension balance for a small-slope membrane](tension-balance-for-a-small-slope-membrane.md)
 - [Spherical mean](spherical-mean.md)
+- [Spherical means far from the support as plane integrals](spherical-means-far-from-the-support-as-plane-integrals.md)
 - [Wave speed and initial velocity from a spherical patch](wave-speed-and-initial-velocity-from-a-spherical-patch.md)
 - [Spherical means of plane waves in three dimensions](spherical-means-of-plane-waves-in-three-dimensions.md)
 - [Spherical means centred on a plane vanish exactly for odd Schwartz functions](spherical-means-centred-on-a-plane-vanish-exactly-for-odd-functions.md)

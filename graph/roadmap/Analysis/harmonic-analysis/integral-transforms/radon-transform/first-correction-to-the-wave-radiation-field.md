@@ -27,15 +27,14 @@ Here time is the first argument of $u$ and the norm controls the supremum of the
 - [Kirchhoff’s formula for the three-dimensional wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/kirchhoff-formula.md)
 - [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 - [Spherical mean](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md)
+- [Finite speed of propagation and domain of dependence for the wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md), for the uniqueness of the classical solution
+- [Spherical means far from the support as plane integrals](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-means-far-from-the-support-as-plane-integrals.md), for the solution as an integral over a disc in $\omega^\perp$
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for $\partial_pH$ and $\partial_pJ$
+- [Smoothness of the one-sided exponential](../../../calculus-in-normed-spaces/smooth-maps/smoothness-of-the-one-sided-exponential.md), for data with a zero leading profile and a nonzero correction
 
 ## Expansion
 
-A good expansion links:
-
-- [Finite speed of propagation and domain of dependence for the wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md), for uniqueness of the classical solution.
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the offset derivatives of the two plane transforms.
-- A page for the surface measure of the graph of a $C^1$ function over an open disk (area element $\sqrt{1+|\nabla\varphi|^2}$), applied to a hemisphere of the unit sphere.
-- A page for the smoothness on $\mathbb R$ of the function equal to $e^{-1/x}$ for $x>0$ and to $0$ for $x\le0$.
+The prerequisites have pages, listed above. The proof expands the plane integral in powers of $1/R$ through order $1/R$, with a remainder of order $R^{-2}$. It remains to compare the correction $B$ with the second profile in the article of Lindblad and Schlue cited below, for these Cauchy data, and to look for a published form of the remainder estimate.
 
 ## Sources
 
