@@ -10,12 +10,12 @@ module
 
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
 import Mathlib.Analysis.Complex.BorelCaratheodory
-import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.RectilinearCycle
 import MathlibExt.NumberTheory.LSeries.InvRiemannZetaGrowth
 import MathlibExt.NumberTheory.PrimeCounting.AxlerEffectivePrimeEstimates
@@ -41,27 +41,20 @@ namespace MetaMathlibExt
 open Filter MeasureTheory Real Set
 open scoped Topology
 
-private lemma hasDerivAt_div_log_sq {x : ℝ} (hx : 1 < x) :
-    HasDerivAt (fun t : ℝ ↦ t / log t ^ 2) (1 / log x ^ 2 - 2 / log x ^ 3) x := by
+/-- For `n : ℕ` and `x > 1`, the derivative of `t / log t ^ n` at `x` is
+`1 / log x ^ n - n / log x ^ (n + 1)`. -/
+private lemma hasDerivAt_div_log_pow (n : ℕ) {x : ℝ} (hx : 1 < x) :
+    HasDerivAt (fun t : ℝ ↦ t / log t ^ n)
+      (1 / log x ^ n - (n : ℝ) * (1 / log x ^ (n + 1))) x := by
   have hx₀ : 0 < x := zero_lt_one.trans hx
   have hl := log_pos hx
-  have h := (hasDerivAt_id x).div ((hasDerivAt_log hx₀.ne').pow 2) (pow_ne_zero _ hl.ne')
-  convert h using 1
+  convert (hasDerivAt_id x).div ((hasDerivAt_log hx₀.ne').pow n) (pow_ne_zero _ hl.ne') using 1
   · rfl
-  · simp only [Pi.pow_apply, id_eq]
-    norm_num
-    field_simp
-
-private lemma hasDerivAt_div_log_cube {x : ℝ} (hx : 1 < x) :
-    HasDerivAt (fun t : ℝ ↦ t / log t ^ 3) (1 / log x ^ 3 - 3 / log x ^ 4) x := by
-  have hx₀ : 0 < x := zero_lt_one.trans hx
-  have hl := log_pos hx
-  have h := (hasDerivAt_id x).div ((hasDerivAt_log hx₀.ne').pow 3) (pow_ne_zero _ hl.ne')
-  convert h using 1
-  · rfl
-  · simp only [Pi.pow_apply, id_eq]
-    norm_num
-    field_simp
+  · cases n
+    · simp
+    · simp only [Pi.pow_apply, id_eq, Nat.add_sub_cancel]
+      field_simp
+      ring
 
 private lemma primeCounting_two_terms
     (htheta : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℝ in atTop,
@@ -106,24 +99,21 @@ private lemma primeCounting_two_terms
   have he : IntervalIntegrable e volume a x := by
     simpa only [e, mul_one_div] using
       ((hcont 4).intervalIntegrable_of_Icc hx (μ := volume)).const_mul (C + 1)
-  have hFTC (n : ℕ) (hderiv : ∀ t ∈ Icc a x,
-      HasDerivAt (fun t : ℝ ↦ t / log t ^ n)
-        (1 / log t ^ n - (n : ℝ) * (1 / log t ^ (n + 1))) t) :
+  have hFTC (n : ℕ) :
       (∫ t in a..x, (1 / log t ^ n - (n : ℝ) * (1 / log t ^ (n + 1)))) =
         x / log x ^ n - a / log a ^ n := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · simpa [uIcc_of_le hx] using hderiv
+    · intro t ht
+      exact hasDerivAt_div_log_pow n (ha.trans_le (uIcc_of_le hx ▸ ht).1)
     · exact ((hcont n).sub (continuousOn_const.mul (hcont (n + 1)))).intervalIntegrable_of_Icc hx
   have hmain : (∫ t in a..x, j t) =
       x / log x ^ 2 - a / log a ^ 2 + 2 * ∫ t in a..x, g t := by
-    have h := hFTC 2 fun t ht ↦ by
-      convert hasDerivAt_div_log_sq (ha.trans_le ht.1) using 1; norm_num; ring
+    have h := hFTC 2
     change (∫ t in a..x, j t - 2 * g t) = _ at h
     rw [intervalIntegral.integral_sub hj (hg.const_mul 2), intervalIntegral.integral_const_mul] at h
     linarith only [h]
   have htail : (∫ t in a..x, g t) ≤ 2 * (x / log x ^ 3) := by
-    have h := hFTC 3 fun t ht ↦ by
-      convert hasDerivAt_div_log_cube (ha.trans_le ht.1) using 1; norm_num; ring
+    have h := hFTC 3
     have hle := intervalIntegral.integral_mono_on hx (hg.const_mul (1 / 2))
       (((hcont 3).sub (continuousOn_const.mul (hcont 4))).intervalIntegrable_of_Icc hx)
       (fun t ht ↦ by
@@ -222,6 +212,13 @@ private lemma prime_ratio_bounds {p k D : ℝ} (hp : 0 < p) (hk : 0 < k) (hD : 0
       linarith [show 0 ≤ 1 / u by positivity]
     _ = 2 * (1 + D) / u := by field_simp
 
+/-- If `x`, `y` and `c` are positive and `x ≤ c * y`, then `log x ≤ log y + (c - 1)`. -/
+private lemma log_le_log_add_of_le_mul {x y c : ℝ} (hx : 0 < x) (hy : 0 < y) (hc : 0 < c)
+    (h : x ≤ c * y) : log x ≤ log y + (c - 1) := by
+  have hlog := log_le_log hx h
+  rw [log_mul hc.ne' hy.ne'] at hlog
+  linarith [log_le_sub_one_of_pos hc]
+
 private lemma invert_prime_ratio {k p A : ℝ} (hk : 0 < k) (hkp : k ≤ p) (hA : 0 < A)
     (hL : max (4 * A + 4) 4 ≤ log k) (hLL : 2 * A + 4 ≤ log (log k))
     (hsmall : log (log k) ≤ log k / 4)
@@ -245,10 +242,8 @@ private lemma invert_prime_ratio {k p A : ℝ} (hk : 0 < k) (hkp : k ≤ p) (hA 
   change -(A / L) ≤ r - (log p - 1) at hl
   change r - (log p - 1) ≤ A / L at hu
   have hr₀ : L / 2 ≤ r := by linarith
-  have hloglow : log L - 1 ≤ log r := by
-    have hm := log_le_log (show 0 < L / 2 by positivity) hr₀
-    rw [log_div hL₀.ne' (by norm_num)] at hm
-    linarith [log_le_sub_one_of_pos (by norm_num : 0 < (2 : ℝ))]
+  have hloglow : log L ≤ log r + (2 - 1) :=
+    log_le_log_add_of_le_mul hL₀ hr two_pos (by linarith)
   have hrA : L + 2 * A ≤ r := by linarith
   have hinv : (r / L)⁻¹ ≤ (L + 2 * A)⁻¹ * L := by
     rw [inv_div, mul_comm _ L, ← div_eq_mul_inv]
@@ -262,20 +257,11 @@ private lemma invert_prime_ratio {k p A : ℝ} (hk : 0 < k) (hkp : k ≤ p) (hA 
       apply (div_le_div_iff₀ hL₀ hpos).mpr
       nlinarith only [mul_le_mul_of_nonneg_left (show 2 * A ≤ L by linarith) hA.le]
     linarith
-  have hrhalf : log r ≤ r / 2 := by
-    have hh := log_le_sub_one_of_pos (div_pos hr (by norm_num : (0 : ℝ) < 2))
-    rw [log_div hr.ne' (by norm_num)] at hh
-    linarith [log_le_sub_one_of_pos (by norm_num : 0 < (2 : ℝ))]
-  have hr₂ : r ≤ 2 * L := by linarith
-  have hrlog : log r ≤ log L + 1 := by
-    have hh := log_le_log hr hr₂
-    rw [mul_comm, log_mul hL₀.ne' (by norm_num)] at hh
-    linarith [log_le_sub_one_of_pos (by norm_num : 0 < (2 : ℝ))]
+  have hrhalf := log_le_log_add_of_le_mul hr (half_pos hr) two_pos (by linarith)
+  have hr₂ : r ≤ 2 * L := by linarith [log_le_sub_one_of_pos (half_pos hr)]
+  have hrlog := log_le_log_add_of_le_mul hr hL₀ two_pos hr₂
   have hr₃ : r ≤ (3 / 2) * L := by linarith
-  have hrlog' : log r ≤ log L + 1 / 2 := by
-    have hh := log_le_log hr hr₃
-    rw [mul_comm, log_mul hL₀.ne' (by norm_num)] at hh
-    linarith [log_le_sub_one_of_pos (by norm_num : 0 < (3 : ℝ) / 2)]
+  have hrlog' := log_le_log_add_of_le_mul hr hL₀ (by norm_num) hr₃
   constructor
   · rw [mul_comm, ← le_div_iff₀ hk]
     change L + log L - 1 ≤ r
@@ -333,41 +319,18 @@ private lemma norm_logDeriv_le_in_ball {f : ℂ → ℂ} (hf : Differentiable �
     (hnz : ∀ w ∈ ball 0 (4 * d), f (c + w) ≠ 0)
     (hb : ∀ w ∈ ball 0 (4 * d), ‖f (c + w)‖ ≤ Real.exp M * ‖f c‖) :
     ‖deriv f z / f z‖ ≤ 56 * M / d := by
-  let g := fun w : ℂ ↦ f (c + w)
-  have hg (w : ℂ) : HasDerivAt g (deriv f (c + w)) w := by
-    exact HasDerivAt.comp_const_add c w (hf (c + w)).hasDerivAt
   let U := ball (0 : ℂ) (4 * d)
   have hzero : (0 : ℂ) ∈ U := mem_ball_self (by positivity)
-  have hq : DifferentiableOn ℂ (fun w ↦ deriv f (c + w) / g w) U :=
-    (hf.deriv.comp ((differentiable_const c).add differentiable_id)).differentiableOn.div
-      (fun w _ ↦ (hg w).differentiableAt.differentiableWithinAt) hnz
-  obtain ⟨P, hP⟩ := hq.isExactOn_ball
-  let L := fun w : ℂ ↦ P w - P 0
-  have hL (w : ℂ) (hw : w ∈ U) :
-      HasDerivAt L (deriv f (c + w) / g w) w := (hP w hw).sub_const _
-  have hL0 : L 0 = 0 := sub_self _
-  have hconst (w : ℂ) (hw : w ∈ U) :
-      g w * Complex.exp (-L w) = f c := by
-    let F := fun v ↦ g v * Complex.exp (-L v)
-    have hF (v : ℂ) (hv : v ∈ U) : HasDerivAt F 0 v := by
-      convert (hg v).mul ((hL v hv).neg.cexp) using 1
-      have hgv : g v ≠ 0 := hnz v hv
-      field_simp
-      ring
-    have hh := isOpen_ball.is_const_of_deriv_eq_zero (convex_ball _ _).isPreconnected
-      (fun v hv ↦ (hF v hv).differentiableAt.differentiableWithinAt)
-      (fun v hv ↦ (hF v hv).deriv) hw hzero
-    simpa [F, g, hL0] using hh
+  have hc : f c ≠ 0 := by simpa using hnz 0 hzero
+  have hg : Differentiable ℂ (fun w ↦ f (c + w) / f c) :=
+    (hf.comp ((differentiable_const c).add differentiable_id)).div_const _
+  obtain ⟨L, hdiff, hL0, hexp⟩ := MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball
+    0 (4 * d) _ hg.differentiableOn (fun w hw ↦ div_ne_zero (hnz w hw) hc) 0 (by simp [hc]) hzero
   have hLre : MapsTo L U {w | w.re ≤ M} := by
     intro w hw
-    have hval : g w = f c * Complex.exp (L w) := by
-      have hh := hconst w hw
-      rw [Complex.exp_neg, ← div_eq_mul_inv] at hh
-      exact (div_eq_iff (Complex.exp_ne_zero _)).mp hh
-    have hc : 0 < ‖f c‖ := norm_pos_iff.mpr (by simpa using hnz 0 hzero)
-    have hg' : ‖g w‖ ≤ Real.exp M * ‖f c‖ := hb w hw
-    rw [hval, norm_mul, Complex.norm_exp, mul_comm (Real.exp M)] at hg'
-    exact Real.exp_le_exp.mp (le_of_mul_le_mul_left hg' hc)
+    have hh := (div_le_iff₀ (norm_pos_iff.mpr hc)).mpr (hb w hw)
+    rw [← norm_div, ← hexp w hw, Complex.norm_exp] at hh
+    exact Real.exp_le_exp.mp hh
   let v := z - c
   have hv : ‖v‖ ≤ 3 * d := hz
   have hnear : closedBall v (d / 2) ⊆ U := by
@@ -375,8 +338,6 @@ private lemma norm_logDeriv_le_in_ball {f : ℂ → ℂ} (hf : Differentiable �
     rw [mem_closedBall, dist_eq_norm] at hw
     apply mem_ball_zero_iff.mpr
     linarith [norm_le_norm_sub_add w v]
-  have hdiff : DifferentiableOn ℂ L U :=
-    fun w hw ↦ (hL w hw).differentiableAt.differentiableWithinAt
   have hcl : DiffContOnCl ℂ L (ball v (d / 2)) := by
     apply DifferentiableOn.diffContOnCl
     rw [closure_ball _ (by positivity)]
@@ -394,10 +355,17 @@ private lemma norm_logDeriv_le_in_ball {f : ℂ → ℂ} (hf : Differentiable �
     exact hh.trans hh'
   have hcauchy := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity) hcl hnorm
   have hvU := hnear (mem_closedBall_self (by positivity))
-  rw [(hL v hvU).deriv] at hcauchy
-  have heq : c + v = z := by dsimp [v]; ring
-  dsimp only [g] at hcauchy
-  rw [heq] at hcauchy
+  have hvz : c + v = z := add_sub_cancel c z
+  have hderiv : deriv L v = deriv f z / f z := by
+    have hUv := isOpen_ball.mem_nhds hvU
+    have hh := (hdiff.differentiableAt hUv).hasDerivAt.cexp.unique
+      ((((hf (c + v)).hasDerivAt.comp_const_add c v).div_const (f c)).congr_of_eventuallyEq
+        (Filter.eventually_of_mem hUv hexp))
+    have hfz : f z ≠ 0 := hvz ▸ hnz v hvU
+    rw [hexp v hvU, hvz] at hh
+    field_simp at hh ⊢
+    exact hh
+  rw [hderiv] at hcauchy
   exact hcauchy.trans (by
     rw [div_div_eq_mul_div, mul_assoc]
     exact div_le_div_of_nonneg_right (by linarith) hd.le)
@@ -593,25 +561,18 @@ private lemma gaussian_line_integral (a b q : ℝ) :
     (∫ y : ℝ, Complex.exp
       ((q * a : ℝ) * ((b : ℂ) + y * Complex.I) + ((b : ℂ) + y * Complex.I) ^ 2)) =
       (√Real.pi : ℂ) * (Real.exp (-(q * a) ^ 2 / 4) : ℂ) := by
-  let w := q * a + 2 * b
-  have hexp (y : ℝ) :
-      (q * a : ℝ) * ((b : ℂ) + y * Complex.I) + ((b : ℂ) + y * Complex.I) ^ 2 =
-        Complex.I * (w : ℂ) * y + (-(1 : ℂ) * (y : ℂ) ^ 2) + (q * a * b + b ^ 2 : ℝ) := by
-    dsimp [w]
-    push_cast
-    ring_nf
-    simp only [Complex.I_sq]
-    ring
-  simp_rw [hexp, Complex.exp_add, integral_mul_const]
-  rw [fourierIntegral_gaussian (b := 1) (by simp)]
+  have h := integral_cexp_quadratic (b := -1) (by simp) (I * (q * a + 2 * b)) (q * a * b + b ^ 2)
   have hpi : (↑Real.pi : ℂ) ^ ((1 : ℂ) / 2) = (√Real.pi : ℂ) := by
     rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
     norm_num
-  rw [div_one, hpi, mul_assoc, ← Complex.exp_add, Complex.ofReal_exp]
-  congr 2
-  dsimp [w]
+  rw [neg_neg, div_one, hpi] at h
   push_cast
-  ring
+  convert h using 4
+  · ring_nf
+    simp only [Complex.I_sq]
+    ring
+  · rw [mul_pow I, Complex.I_sq]
+    ring
 
 open Complex Chebyshev in
 private lemma theta_gaussian_identity {s c q : ℝ} (hc : 0 < c) (hq : 0 < q) :
@@ -699,19 +660,16 @@ private lemma theta_gaussian_contour {c d q Y M s : ℝ}
   have hay : -Y ≤ Y := by linarith
   let Φ := fun w : ℂ ↦ normalizedThetaErrorContinuation ((q : ℂ) * w) *
     Complex.exp ((q * s : ℝ) * w + w ^ 2)
+  have hre (x y : ℝ) : ((q : ℂ) * ((x : ℂ) + y * I)).re = q * x := by simp [Complex.mul_re]
+  have hqb (y : ℝ) : ((q : ℂ) * ((b : ℂ) + y * I)).re = c :=
+    (hre b y).trans (mul_div_cancel₀ c hq.ne')
   have hw (x y : ℝ) (hx : x ∈ Icc a b) (hy : y ∈ Icc (-Y) Y) :
       AnalyticAt ℂ normalizedThetaErrorContinuation ((q : ℂ) * ((x : ℂ) + y * I)) ∧
         ‖normalizedThetaErrorContinuation ((q : ℂ) * ((x : ℂ) + y * I))‖ ≤ M := by
     refine hF _ ?_ ?_
-    · have hcoord : ((q : ℂ) * ((x : ℂ) + y * I)).re = q * x := by simp [Complex.mul_re]
-      rw [hcoord]
-      have hlow : -d ≤ q * x := by
-        have hh := (div_le_iff₀ hq).mp hx.1
-        linarith
-      have hupp : q * x ≤ d := by
-        have hh := (le_div_iff₀ hq).mp hx.2
-        linarith
-      exact abs_le.mpr ⟨hlow, hupp⟩
+    · rw [hre]
+      exact abs_le.mpr ⟨by linarith [(div_le_iff₀ hq).mp hx.1],
+        by linarith [(le_div_iff₀ hq).mp hx.2]⟩
     · simpa [Complex.mul_re, Complex.mul_im, abs_mul, abs_of_pos hq] using
         mul_le_mul_of_nonneg_left (abs_le.mpr hy) hq.le
   have hrect := RectilinearRectangle.boundaryIntegral_eq_zero
@@ -741,10 +699,10 @@ private lemma theta_gaussian_contour {c d q Y M s : ℝ}
     congr 2
     simp [pow_two, Complex.mul_re, Complex.mul_im]
     ring
-  have hx₁ (x : ℝ) (hx : x ∈ Icc a b) : |x| ≤ 1 := by
+  have hx₁ (x : ℝ) (hx : x ∈ Icc a b) : x ^ 2 ≤ 1 := by
     have ha : -1 ≤ a := (le_div_iff₀ hq).mpr (by linarith)
     have hb : b ≤ 1 := (div_le_one₀ hq).mpr (hcd.trans hdq)
-    exact abs_le.mpr ⟨ha.trans hx.1, hx.2.trans hb⟩
+    exact (sq_le_one_iff_abs_le_one x).mpr (abs_le.mpr ⟨ha.trans hx.1, hx.2.trans hb⟩)
   have hx₂ (x : ℝ) (hx : x ∈ Icc a b) : q * s * x ≤ 2 := by
     have hq' : q * x ≤ c := by
       have h := (le_div_iff₀ hq).mp hx.2
@@ -760,11 +718,9 @@ private lemma theta_gaussian_contour {c d q Y M s : ℝ}
         have hx' : x ∈ Icc a b := ⟨hx.1.le, hx.2⟩
         rw [hnorm]
         apply mul_le_mul (hw x y hx' hy').2 _ (Real.exp_pos _).le hM
-        have hsq := mul_self_le_mul_self (abs_nonneg x) (hx₁ x hx')
-        rw [← sq, sq_abs] at hsq
         apply Real.exp_le_exp.mpr
         rw [← hy, sq_abs]
-        linarith [hx₂ x hx'])
+        linarith [hx₁ x hx', hx₂ x hx'])
     rw [abs_of_nonneg (sub_nonneg.mpr hab)] at h
     have hwidth : b - a ≤ 2 := by
       dsimp [a, b]
@@ -781,10 +737,8 @@ private lemma theta_gaussian_contour {c d q Y M s : ℝ}
         have ha : a ∈ Icc a b := ⟨le_rfl, hab⟩
         rw [hnorm]
         apply mul_le_mul (hw a y ha ⟨hy.1.le, hy.2⟩).2 _ (Real.exp_pos _).le hM
-        have hsq := mul_self_le_mul_self (abs_nonneg a) (hx₁ a ha)
-        rw [← sq, sq_abs] at hsq
         have heq : q * s * a = -d * s := by dsimp [a]; field_simp
-        exact Real.exp_le_exp.mpr (by linarith [sq_nonneg y]))
+        exact Real.exp_le_exp.mpr (by linarith [hx₁ a ha, sq_nonneg y]))
     rw [abs_of_nonneg (sub_nonneg.mpr hay)] at h
     convert h using 1
     ring
@@ -806,28 +760,20 @@ private lemma theta_gaussian_contour {c d q Y M s : ℝ}
         linarith only [hv, hh Y (abs_of_pos hY), hh (-Y) (by simp [hY.le])]
   have hglobal (y : ℝ) :
       ‖Φ ((b : ℂ) + y * I)‖ ≤ ((Real.log 4 + 1) / c) * Real.exp 3 * Real.exp (-y ^ 2) := by
-    have hz : ((q : ℂ) * ((b : ℂ) + y * I)).re = c := by
-      simp [b, Complex.mul_re]
-      field_simp
     rw [hnorm, mul_assoc ((Real.log 4 + 1) / c), ← Real.exp_add]
     apply mul_le_mul _ _ (Real.exp_pos _).le (by positivity)
     · have ht := laplace_theta_norm_le (z := (q : ℂ) * ((b : ℂ) + (y : ℂ) * I))
-        (by rw [hz]; exact hc)
-      rw [hz] at ht
+        (by rw [hqb]; exact hc)
+      rw [hqb] at ht
       exact ht
     · apply Real.exp_le_exp.mpr
       have hb : b ∈ Icc a b := ⟨hab, le_rfl⟩
-      have hsq := mul_self_le_mul_self (abs_nonneg b) (hx₁ b hb)
-      rw [← sq, sq_abs] at hsq
-      linarith [hx₂ b hb]
+      linarith [hx₁ b hb, hx₂ b hb]
   have hint : Integrable (fun y : ℝ ↦ Φ ((b : ℂ) + y * I)) := by
     have hcont : Continuous (fun y : ℝ ↦ Φ ((b : ℂ) + y * I)) := by
       apply continuous_iff_continuousAt.mpr
       intro y
-      have hz : ((q : ℂ) * ((b : ℂ) + y * I)).re = c := by
-        simp [b, Complex.mul_re]
-        field_simp
-      have h₁ := normalizedThetaErrorContinuation_analyticOn _ (hz.symm ▸ hc.le)
+      have h₁ := normalizedThetaErrorContinuation_analyticOn _ ((hqb y).symm ▸ hc.le)
       change ContinuousAt (fun y : ℝ ↦ normalizedThetaErrorContinuation
         ((q : ℂ) * (b + y * I)) * Complex.exp ((q * s : ℝ) * (b + y * I) + (b + y * I) ^ 2)) y
       apply ContinuousAt.mul _ (by fun_prop)
@@ -1115,69 +1061,35 @@ private lemma theta_error_on_square_scale :
     rw [heq] at hm
     exact hm.trans (mul_le_mul_of_nonneg_right
       (le_add_of_nonneg_left (div_nonneg hlog4 hq.le)) (abs_nonneg w))
-  have habs (w : ℝ) : |q⁻¹ * w| = |w| / q := by
-    rw [abs_mul, abs_of_pos (inv_pos.mpr hq), div_eq_inv_mul]
   have hnear (w : ℝ) : Real.log 4 * (ε + |w| / q) ≤ Real.log 4 * ε + D * |w| := by
     dsimp [D]
     have hh := mul_nonneg (show 0 ≤ 2 * B / (ε * q) by positivity) (abs_nonneg w)
-    rw [div_eq_inv_mul |w|]
-    rw [div_eq_mul_inv (Real.log 4)]
+    rw [div_eq_inv_mul |w|, div_eq_mul_inv (Real.log 4)]
     linarith only [hh]
+  have hHT {t : ℝ} (ht : 0 < t) : H t = normalizedThetaError t := by simp [H, ht]
+  -- If `t - s ≤ ε + |w| / q`, then `H` drops by at most this much from `s` to `t` when
+  -- `0 < s ≤ t`, or when `|w|` is so large that the bound `|H| ≤ B` suffices.
+  have hcompare {w s t : ℝ} (hst : (0 < s ∧ s ≤ t) ∨ ε * q ≤ |w|) (hts : t - s ≤ ε + |w| / q) :
+      H s ≤ H t + (Real.log 4 * ε + D * |w|) := by
+    rcases hst with ⟨hs, hst⟩ | hw
+    · rw [hHT hs, hHT (hs.trans_le hst)]
+      exact (theta_error_one_sided hst).trans (add_le_add_right
+        ((mul_le_mul_of_nonneg_left hts hlog4).trans (hnear w)) _)
+    · linarith [hfar w hw, (abs_le.mp (hHb s)).2, (abs_le.mp (hHb t)).1, mul_nonneg hlog4 he.le]
+  have hshift (w : ℝ) : (-(|w| / q) ≤ q⁻¹ * w ∧ q⁻¹ * w ≤ |w| / q) ∧
+      (|w| / q < ε ∨ ε * q ≤ |w|) := by
+    refine ⟨abs_le.mp ?_, (lt_or_ge _ _).imp_right (le_div_iff₀ hq).mp⟩
+    rw [abs_mul, abs_of_pos (inv_pos.mpr hq), div_eq_inv_mul]
   have hright (w : ℝ) : normalizedThetaError T ≤ H (T + ε + q⁻¹ * w) +
       (Real.log 4 * ε + D * |w|) := by
-    let t := T + ε + q⁻¹ * w
-    by_cases ht : T ≤ t
-    · have ht₀ : t ∈ Ioi (0 : ℝ) := by exact lt_of_lt_of_le (by positivity : 0 < T) ht
-      change normalizedThetaError T ≤ H t + _
-      rw [show H t = normalizedThetaError t by simp [H, ht₀]]
-      have hdif : t - T ≤ ε + |w| / q := by
-        have := le_abs_self (q⁻¹ * w)
-        rw [habs] at this
-        dsimp [t]
-        linarith
-      exact (theta_error_one_sided ht).trans (add_le_add_right
-        ((mul_le_mul_of_nonneg_left hdif hlog4).trans (hnear w)) _)
-    · have hw : ε * q ≤ |w| := by
-        have hh := neg_abs_le (q⁻¹ * w)
-        rw [habs] at hh
-        dsimp [t] at ht
-        apply (le_div_iff₀ hq).mp
-        linarith
-      have hh := hfar w hw
-      have habs₁ := (abs_le.mp (abs_normalizedThetaError_le T)).2
-      have habs₂ := (abs_le.mp (hHb t)).1
-      change normalizedThetaError T ≤ H t + _
-      linarith [mul_nonneg hlog4 he.le]
+    obtain ⟨⟨hl, hu⟩, hw⟩ := hshift w
+    rw [← hHT (by positivity : 0 < T)]
+    exact hcompare (hw.imp_left fun hw ↦ ⟨by positivity, by linarith⟩) (by linarith)
   have hleft (w : ℝ) : H (T - ε + q⁻¹ * w) ≤ normalizedThetaError T +
       (Real.log 4 * ε + D * |w|) := by
-    let t := T - ε + q⁻¹ * w
-    by_cases ht : 0 < t ∧ t ≤ T
-    · change H t ≤ normalizedThetaError T + _
-      rw [show H t = normalizedThetaError t by simp [H, ht.1]]
-      have hdif : T - t ≤ ε + |w| / q := by
-        have := neg_abs_le (q⁻¹ * w)
-        rw [habs] at this
-        dsimp [t]
-        linarith
-      exact (theta_error_one_sided ht.2).trans (add_le_add_right
-        ((mul_le_mul_of_nonneg_left hdif hlog4).trans (hnear w)) _)
-    · have hw : ε * q ≤ |w| := by
-        apply (le_div_iff₀ hq).mp
-        simp only [not_and_or, not_lt, not_le] at ht
-        rcases ht with ht | ht
-        · have hh := neg_abs_le (q⁻¹ * w)
-          rw [habs] at hh
-          dsimp [t] at ht
-          linarith
-        · have hh := le_abs_self (q⁻¹ * w)
-          rw [habs] at hh
-          dsimp [t] at ht
-          linarith
-      have hh := hfar w hw
-      have habs₁ := (abs_le.mp (abs_normalizedThetaError_le T)).1
-      have habs₂ := (abs_le.mp (hHb t)).2
-      change H t ≤ normalizedThetaError T + _
-      linarith [mul_nonneg hlog4 he.le]
+    obtain ⟨⟨hl, hu⟩, hw⟩ := hshift w
+    rw [← hHT (by positivity : 0 < T)]
+    exact hcompare (hw.imp_left fun hw ↦ ⟨by linarith, by linarith⟩) (by linarith)
   let W := fun w ↦ (Real.log 4 * ε) * g w + D * (|w| * g w)
   have hW : Integrable W := (hg.const_mul _).add (hQint.const_mul D)
   have hWi : (∫ w, W w) ≤ (Real.log 4 * P + (Real.log 4 + 2 * B) * Q) * ε := by
