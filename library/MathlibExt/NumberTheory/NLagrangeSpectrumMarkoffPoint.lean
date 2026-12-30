@@ -65,18 +65,6 @@ private theorem left (h : MarkoffEdge i j k a b c d) {e f : ℤ}
   · linear_combination a * h.eq - i * he + j * he'
   · linear_combination b * h.eq - i * hf + j * hf'
 
-private theorem right (h : MarkoffEdge i j k a b c d) {e f : ℤ}
-    (he : i * a + j * c = k * e) (hf : i * b + j * d = k * f) : MarkoffEdge j k i e f c d := by
-  have hk := h.k_pos.ne'
-  obtain ⟨e', he'⟩ := h.num'
-  obtain ⟨f', hf'⟩ := h.den'
-  refine ⟨h.j_pos, h.k_pos, h.i_pos, by linear_combination h.eq, h.jk, h.ki, h.ij, ?_,
-    ⟨3 * j * c - e', ?_⟩, ⟨3 * j * d - f', ?_⟩, ⟨-a, by linear_combination he⟩,
-    ⟨-b, by linear_combination hf⟩⟩ <;> apply mul_left_cancel₀ hk
-  · linear_combination -c * hf + d * he + i * h.det
-  · linear_combination c * h.eq - j * he - i * he'
-  · linear_combination d * h.eq - j * hf - i * hf'
-
 private theorem mirror (h : MarkoffEdge i j k a b c d) : MarkoffEdge j i k (-c) d (-a) b := by
   obtain ⟨e, he⟩ := h.num
   obtain ⟨f, hf⟩ := h.den
@@ -85,6 +73,11 @@ private theorem mirror (h : MarkoffEdge i j k a b c d) : MarkoffEdge j i k (-c) 
   exact ⟨h.j_pos, h.i_pos, h.k_pos, by linear_combination h.eq, h.ij.symm, h.ki.symm, h.jk.symm,
     by linear_combination h.det, ⟨-e, by linear_combination -he⟩, ⟨f, by linear_combination hf⟩,
     ⟨e', by linear_combination he'⟩, ⟨-f', by linear_combination -hf'⟩⟩
+
+private theorem right (h : MarkoffEdge i j k a b c d) {e f : ℤ}
+    (he : i * a + j * c = k * e) (hf : i * b + j * d = k * f) : MarkoffEdge j k i e f c d := by
+  simpa using (h.mirror.left (e := -e) (f := f) (by linear_combination -he)
+    (by linear_combination hf)).mirror
 
 -- The Markoff mutation at `j` keeps the edges of type `k`.
 private theorem flip (h : MarkoffEdge i j k a b c d) (hj : 0 < 3 * i * k - j) :
@@ -364,6 +357,11 @@ private theorem LeftTurn.abs_form_le (h : LeftTurn α β ξ i j k a b c d) {n : 
       gcongr
     _ = _ := by ring
 
+private theorem tendsto_div_succ_sq (C : ℝ) :
+    Tendsto (fun n : ℕ => C / ((n : ℝ) + 1) ^ 2) atTop (𝓝 0) :=
+  tendsto_const_nhds.div_atTop ((tendsto_pow_atTop two_ne_zero).comp
+    (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop))
+
 -- Unless the form vanishes at `ξ`, one of the other two outcomes occurs further along the path.
 private theorem LeftTurn.exists_break (h : LeftTurn α β ξ i j k a b c d) (hξ : Irrational ξ)
     (hj : j ≤ i) (hk : k ≤ i) :
@@ -372,11 +370,8 @@ private theorem LeftTurn.exists_break (h : LeftTurn α β ξ i j k a b c d) (hξ
     ∃ a' b' c' d' : ℤ, LeftTurn (-β) (-α) (-ξ) (3 * i * j - k) i j a' b' c' d' := by
   by_contra! hno
   obtain ⟨hG, hA, hB⟩ := hno
-  have hlim : Tendsto (fun n : ℕ => (2 * i + |3 * (i : ℝ) * k - 2 * j|) * k ^ 2 /
-      ((n : ℝ) + 1) ^ 2) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop ((tendsto_pow_atTop two_ne_zero).comp
-      (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop))
-  refine hG (abs_nonpos_iff.mp (ge_of_tendsto' hlim fun n => ?_))
+  refine hG (abs_nonpos_iff.mp (ge_of_tendsto'
+    (tendsto_div_succ_sq ((2 * i + |3 * (i : ℝ) * k - 2 * j|) * k ^ 2)) fun n => ?_))
   obtain ⟨a', b', c', d', h', hb', hd', hG'⟩ := h.exists_deep hξ hj hk
     (fun a' b' c' d' _ _ => ⟨hA a' b' c' d', fun ⟨_, _, _, _, hB'⟩ => hB _ _ _ _ hB'⟩) (n + 1)
   rw [← hG']
@@ -513,6 +508,9 @@ private theorem irrational_of_eq_or_eq_neg {η : ℝ} (hξ : Irrational ξ) (hη
   · exact ⟨hξ, rfl⟩
   · exact ⟨hξ.neg, by simpa using lagrange_value_unimodular hξ (-1) 0 0 1 (by norm_num)⟩
 
+private theorem neg_eq_or_eq_neg {η : ℝ} (hη : η = ξ ∨ η = -ξ) : -η = ξ ∨ -η = -ξ := by
+  rcases hη with rfl | rfl <;> simp
+
 -- Repeated mutation makes the largest entry `i` exceed any bound unless a periodic point occurs.
 private theorem exists_periodic_or_frequent (hξ : Irrational ξ) (n : ℕ) :
     (∃ η i j k, (η = ξ ∨ η = -ξ) ∧ j ≤ i ∧ k ≤ i ∧ Periodic η i j k) ∨
@@ -528,9 +526,6 @@ private theorem exists_periodic_or_frequent (hξ : Irrational ξ) (n : ℕ) :
     by_cases hper : Periodic η i j k
     · exact Or.inl ⟨η, i, j, k, hη, hj, hk, hper⟩
     have hηi := (irrational_of_eq_or_eq_neg hξ hη).1
-    have hη' : -η = ξ ∨ -η = -ξ := by
-      rcases hη with rfl | rfl
-      exacts [Or.inr rfl, Or.inl (neg_neg _)]
     obtain ⟨a, b, c, d, h0⟩ := h (η - 1) (η + 1) (by linarith) (by linarith)
     have hi0 := h0.edge.i_pos
     have hik : i ≤ i * k := le_mul_of_one_le_right hi0.le h0.edge.k_pos
@@ -540,7 +535,8 @@ private theorem exists_periodic_or_frequent (hξ : Irrational ξ) (n : ℕ) :
       obtain ⟨a, b, c, d, H⟩ := h α β hα hβ
       exact (H.exists_break hηi hj hk).resolve_left fun h1 => hper ⟨α, β, a, b, c, d, H, h1⟩
     · exact Or.inr ⟨η, _, _, _, hη, by linarith, by linarith, by push_cast; linarith, h'⟩
-    · exact Or.inr ⟨-η, _, _, _, hη', by linarith, by linarith, by push_cast; linarith, h'⟩
+    · exact Or.inr ⟨-η, _, _, _, neg_eq_or_eq_neg hη, by linarith, by linarith,
+        by push_cast; linarith, h'⟩
 
 private theorem exists_periodic_of_lt_three (hξ : Irrational ξ)
     (h : nLagrangeApproximability 1 ξ < ((3 : ℝ) : EReal)) :
@@ -551,8 +547,7 @@ private theorem exists_periodic_of_lt_three (hξ : Irrational ξ)
       (𝓝 ((3 : ℝ) : EReal)) := by
     refine EReal.tendsto_coe.mpr ?_
     have h1 : Tendsto (fun n : ℕ => 9 - 4 / ((n : ℝ) + 1) ^ 2) atTop (𝓝 (9 - 0)) :=
-      tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop ((tendsto_pow_atTop two_ne_zero).comp
-        (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)))
+      tendsto_const_nhds.sub (tendsto_div_succ_sq 4)
     have h2 := (Real.continuous_sqrt.tendsto _).comp h1
     rw [show Real.sqrt (9 - 0) = 3 by
       rw [show (9 : ℝ) - 0 = 3 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)] at h2
@@ -633,14 +628,30 @@ private theorem MarkoffEdge.coprime_left (h : MarkoffEdge i j k a b c d) : IsCop
   exact ⟨-(r * f + s * d), r * e + s * c, by
     linear_combination hrs + r * (h.left he hf).det + s * h.det⟩
 
-private theorem MarkoffEdge.coprime_right (h : MarkoffEdge i j k a b c d) : IsCoprime c d := by
-  obtain ⟨r, s, hrs⟩ := h.mirror.coprime_left
-  exact ⟨-r, s, by linear_combination hrs⟩
+-- An integer point `(s, t)` on the ray through the end `(a, b)` of an edge has `n` at least `k`.
+private theorem MarkoffEdge.le_of_ray (h : MarkoffEdge i j k a b c d) {s t n : ℤ}
+    (hm : s * b - t * a = 0) (hn : c * t - s * d = n) (hn0 : 0 < n) : k ≤ n := by
+  obtain ⟨x, y, hxy⟩ := h.coprime_left
+  exact Int.le_of_dvd hn0 ⟨x * s + y * t, by
+    linear_combination -n * hxy + (x * s + y * t) * h.det - (x * a + y * b) * hn -
+      (x * c + y * d) * hm⟩
 
-private theorem le_of_isCoprime {k n a b s t : ℤ} (h : IsCoprime a b) (hn : 0 < n)
-    (h1 : k * s = n * a) (h2 : k * t = n * b) : k ≤ n := by
-  obtain ⟨x, y, hxy⟩ := h
-  exact Int.le_of_dvd hn ⟨x * s + y * t, by linear_combination -n * hxy - x * h1 - y * h2⟩
+-- When `i * m ≤ j * n`, the integer point `(s, t)` in the cone over an edge also lies in the cone
+-- over the edge from `(a, b)` to the next vertex, where the product of the measures is smaller.
+private theorem MarkoffEdge.descend (h : MarkoffEdge i j k a b c d) {s t m n : ℤ}
+    (hm : s * b - t * a = m) (hn : c * t - s * d = n) (hm0 : 0 < m) (hn0 : 0 < n)
+    (hle : i * m ≤ j * n) :
+    ∃ e f n' : ℤ, MarkoffEdge k i j a b e f ∧ e * t - s * f = n' ∧ 0 ≤ n' ∧
+      j * n = k * n' + i * m ∧ (k * i * m * n').toNat < (i * j * m * n).toNat := by
+  obtain ⟨e, he⟩ := h.num
+  obtain ⟨f, hf⟩ := h.den
+  have hi := h.i_pos
+  have hj := h.j_pos
+  have hrel : j * n = k * (e * t - s * f) + i * m := by
+    subst hm hn; linear_combination t * he - s * hf
+  refine ⟨e, f, _, h.left he hf, rfl, nonneg_of_mul_nonneg_right (by linarith) h.k_pos, hrel,
+    (Int.toNat_lt_toNat (by positivity)).mpr ?_⟩
+  linarith [congrArg (i * m * ·) hrel, (by positivity : 0 < i ^ 2 * m ^ 2)]
 
 -- Integer points `(s, t)` in the cone over an edge, measured against the two ends of the edge.
 private theorem outer_bound (N : ℕ) : ∀ {i j k a b c d : ℤ}, MarkoffEdge i j k a b c d →
@@ -649,50 +660,27 @@ private theorem outer_bound (N : ℕ) : ∀ {i j k a b c d : ℤ}, MarkoffEdge i
   induction N using Nat.strong_induction_on with
   | _ N ih =>
   intro i j k a b c d h s t m n hm hn hm0 hn0 hmn hN
+  wlog hle : i * m ≤ j * n generalizing i j a b c d s m n
+  · linarith [this h.mirror (show -s * d - t * -c = n by linear_combination hn)
+      (show -a * t - -s * b = m by linear_combination hm) hn0 hm0 (by omega) (by linarith)
+      (le_of_not_ge hle)]
   have hi := h.i_pos
   have hj := h.j_pos
   have hk := h.k_pos
-  have hs : k * s = n * a + m * c := by subst hm hn; linear_combination -s * h.det
-  have ht : k * t = n * b + m * d := by subst hm hn; linear_combination -t * h.det
-  rcases hm0.eq_or_lt with rfl | hm1
-  · nlinarith [le_of_isCoprime (n := n) h.coprime_left (by omega) (hs.trans (by ring))
-      (ht.trans (by ring))]
   rcases hn0.eq_or_lt with rfl | hn1
-  · nlinarith [le_of_isCoprime h.coprime_right hm1 (hs.trans (by ring)) (ht.trans (by ring))]
-  obtain ⟨e, he⟩ := h.num
-  obtain ⟨f, hf⟩ := h.den
-  have hl : k * (s * f - t * e) = i * m - j * n := by
-    subst hm hn; linear_combination t * he - s * hf
-  have hN0 : 0 < i * j * m * n := by positivity
-  rcases le_or_gt (s * f - t * e) 0 with hle | hgt
-  · have hrel : j * n = k * (e * t - s * f) + i * m := by linear_combination hl
-    have hn' : 0 ≤ e * t - s * f := by linarith
-    have h1 := ih (i * j * m * n - 1).toNat (by omega) (h.left he hf) hm rfl hm0 hn' (by omega) (by
-        rw [show k * i * m * (e * t - s * f) = i * j * m * n - i ^ 2 * m ^ 2 by
-          linear_combination -i * m * hrel, Int.toNat_of_nonneg (by omega)]
-        linarith [(by positivity : 0 < i ^ 2 * m ^ 2)])
-    generalize e * t - s * f = n' at *
-    refine le_of_mul_le_mul_left ?_ (by positivity : 0 < j ^ 2)
-    calc j ^ 2 * k ^ 2 ≤ k ^ 2 * (m ^ 2 + n' ^ 2 + 3 * j * m * n') + 2 * (i ^ 2 + j ^ 2) * m ^ 2 +
-          2 * i * k * m * n' := by
-          have : 0 ≤ 2 * (i ^ 2 + j ^ 2) * m ^ 2 + 2 * i * k * m * n' := by positivity
-          linarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg k)]
-      _ = j ^ 2 * (m ^ 2 + n ^ 2 + 3 * k * m * n) := by
-          linear_combination m ^ 2 * h.eq - (j * n + k * n' + i * m + 3 * j * k * m) * hrel
-  · have hrel : i * m = k * (s * f - t * e) + j * n := by linear_combination -hl
-    have h1 := ih (i * j * m * n - 1).toNat (by omega) (h.right he hf) rfl hn hgt.le hn0
-      (by omega) (by
-        rw [show j * k * (s * f - t * e) * n = i * j * m * n - j ^ 2 * n ^ 2 by
-          linear_combination -j * n * hrel, Int.toNat_of_nonneg (by omega)]
-        linarith [(by positivity : 0 < j ^ 2 * n ^ 2)])
-    generalize s * f - t * e = m' at *
-    refine le_of_mul_le_mul_left ?_ (by positivity : 0 < i ^ 2)
-    calc i ^ 2 * k ^ 2 ≤ k ^ 2 * (m' ^ 2 + n ^ 2 + 3 * i * m' * n) + 2 * (i ^ 2 + j ^ 2) * n ^ 2 +
-          2 * j * k * m' * n := by
-          have : 0 ≤ 2 * (i ^ 2 + j ^ 2) * n ^ 2 + 2 * j * k * m' * n := by positivity
-          linarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg k)]
-      _ = i ^ 2 * (m ^ 2 + n ^ 2 + 3 * k * m * n) := by
-          linear_combination n ^ 2 * h.eq - (i * m + k * m' + j * n + 3 * i * k * n) * hrel
+  · nlinarith [mul_pos hi (by omega : 0 < m)]
+  rcases hm0.eq_or_lt with rfl | hm1
+  · nlinarith [h.le_of_ray hm hn hn1]
+  obtain ⟨e, f, n', hl, hn', hn0', hrel, hlt⟩ := h.descend hm hn hm1 hn1 hle
+  have h1 := ih (k * i * m * n').toNat (by omega) hl hm hn' hm0 hn0' (by omega)
+    (Int.self_le_toNat _)
+  refine le_of_mul_le_mul_left ?_ (by positivity : 0 < j ^ 2)
+  calc j ^ 2 * k ^ 2 ≤ k ^ 2 * (m ^ 2 + n' ^ 2 + 3 * j * m * n') + 2 * (i ^ 2 + j ^ 2) * m ^ 2 +
+        2 * i * k * m * n' := by
+        have : 0 ≤ 2 * (i ^ 2 + j ^ 2) * m ^ 2 + 2 * i * k * m * n' := by positivity
+        linarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg k)]
+    _ = j ^ 2 * (m ^ 2 + n ^ 2 + 3 * k * m * n) := by
+        linear_combination m ^ 2 * h.eq - (j * n + k * n' + i * m + 3 * j * k * m) * hrel
 
 -- The absolute value of the Markoff form is at least `i` on these points.
 private theorem inner_bound (N : ℕ) : ∀ {i j k a b c d : ℤ}, MarkoffEdge i j k a b c d →
@@ -704,34 +692,23 @@ private theorem inner_bound (N : ℕ) : ∀ {i j k a b c d : ℤ}, MarkoffEdge i
   have hi := h.i_pos
   have hj := h.j_pos
   have hk := h.k_pos
-  have hs : k * s = n * a + m * c := by subst hm hn; linear_combination -s * h.det
-  have ht : k * t = n * b + m * d := by subst hm hn; linear_combination -t * h.det
+  have hm' : -a * t - -s * b = m := by linear_combination hm
+  have hn' : -s * d - t * -c = n := by linear_combination hn
   rcases hm0.eq_or_lt with rfl | hm1
-  · have := le_of_isCoprime (n := n) h.coprime_left (by omega) (hs.trans (by ring))
-      (ht.trans (by ring))
+  · have := h.le_of_ray hm hn (by omega)
     rw [show i * n ^ 2 - (3 * i * k - 2 * j) * 0 * n - i * 0 ^ 2 = i * n ^ 2 by ring,
       abs_of_nonneg (by positivity)]
     gcongr
   rcases hn0.eq_or_lt with rfl | hn1
-  · have := le_of_isCoprime h.coprime_right hm1 (hs.trans (by ring)) (ht.trans (by ring))
+  · have := h.mirror.le_of_ray hn' hm' hm1
     rw [show i * 0 ^ 2 - (3 * i * k - 2 * j) * m * 0 - i * m ^ 2 = -(i * m ^ 2) by ring,
       abs_neg, abs_of_nonneg (by positivity)]
     gcongr
-  obtain ⟨e, he⟩ := h.num
-  obtain ⟨f, hf⟩ := h.den
-  have hl : k * (s * f - t * e) = i * m - j * n := by
-    subst hm hn; linear_combination t * he - s * hf
-  have hN0 : 0 < i * j * m * n := by positivity
-  rcases le_or_gt (s * f - t * e) 0 with hle | hgt
-  · have hrel : j * n = k * (e * t - s * f) + i * m := by linear_combination hl
-    have hn' : 0 ≤ e * t - s * f := by linarith
-    have h1 := ih (i * j * m * n - 1).toNat (by omega) (h.left he hf).mirror
-      (show -s * f - t * -e = e * t - s * f by ring)
-      (show -a * t - -s * b = m by linear_combination hm) hn' hm0 (by omega) (by
-        rw [show i * k * (e * t - s * f) * m = i * j * m * n - i ^ 2 * m ^ 2 by
-          linear_combination -i * m * hrel, Int.toNat_of_nonneg (by omega)]
-        linarith [(by positivity : 0 < i ^ 2 * m ^ 2)])
-    generalize e * t - s * f = n' at *
+  rcases le_total (i * m) (j * n) with hle | hle
+  · obtain ⟨e, f, n', hl, he, hn0', hrel, hlt⟩ := h.descend hm hn hm1 hn1 hle
+    have h1 := ih (k * i * m * n').toNat (by omega) hl.mirror
+      (show -s * f - t * -e = n' by linear_combination he) hm' hn0' hm0 (by omega)
+      (by linarith [Int.self_le_toNat (k * i * m * n')])
     have h2 : j ^ 2 * (i * n ^ 2 - (3 * i * k - 2 * j) * m * n - i * m ^ 2) =
         -(k ^ 2 * (i * m ^ 2 - (3 * i * j - 2 * k) * n' * m - i * n' ^ 2)) := by
       linear_combination (i * (j * n + k * n' + i * m) - (3 * i * k - 2 * j) * j * m) * hrel +
@@ -742,16 +719,15 @@ private theorem inner_bound (N : ℕ) : ∀ {i j k a b c d : ℤ}, MarkoffEdge i
       _ = _ := by
         rw [← abs_of_pos (by positivity : 0 < j ^ 2), ← abs_mul, h2, abs_neg, abs_mul,
           abs_of_pos (by positivity : 0 < k ^ 2)]
-  · have hrel : i * m = k * (s * f - t * e) + j * n := by linear_combination -hl
-    have h1 := outer_bound _ (h.right he hf) rfl hn hgt.le hn0 (by omega) (Int.self_le_toNat _)
-    generalize s * f - t * e = m' at *
+  · obtain ⟨e, f, m', hr, he, hm0', hrel, -⟩ := h.mirror.descend hn' hm' hn1 hm1 hle
+    have h1 := outer_bound _ hr hn' he hn1.le hm0' (by omega) (Int.self_le_toNat _)
     have h2 : i ^ 2 * (i * n ^ 2 - (3 * i * k - 2 * j) * m * n - i * m ^ 2) =
-        -(k ^ 2 * (i * (m' ^ 2 + n ^ 2 + 3 * i * m' * n))) := by
+        -(k ^ 2 * (i * (n ^ 2 + m' ^ 2 + 3 * i * n * m'))) := by
       linear_combination (-i * (i * m + k * m' + j * n) - (3 * i * k - 2 * j) * i * n) * hrel +
         i * n ^ 2 * h.eq
     refine le_of_mul_le_mul_left ?_ (by positivity : 0 < i ^ 2)
     calc i ^ 2 * (i * k ^ 2) = k ^ 2 * (i * i ^ 2) := by ring
-      _ ≤ k ^ 2 * (i * (m' ^ 2 + n ^ 2 + 3 * i * m' * n)) := by gcongr
+      _ ≤ k ^ 2 * (i * (n ^ 2 + m' ^ 2 + 3 * i * n * m')) := by gcongr
       _ = _ := by
         rw [← abs_of_pos (by positivity : 0 < i ^ 2), ← abs_mul, h2, abs_neg,
           abs_of_nonneg (by positivity)]
@@ -852,48 +828,27 @@ section Forms
 
 variable {i j k a b c d : ℤ}
 
-private theorem MarkoffEdge.exists_sq_quotients (h : MarkoffEdge i j k a b c d) :
-    ∃ A B C : ℤ, k * A = b ^ 2 + d ^ 2 ∧ k * B = a * b + c * d ∧ k * C = a ^ 2 + c ^ 2 := by
-  obtain ⟨e, he⟩ := h.num
-  obtain ⟨f, hf⟩ := h.den
-  obtain ⟨e', he'⟩ := h.num'
-  obtain ⟨f', hf'⟩ := h.den'
-  obtain ⟨A, hA⟩ : k ∣ b ^ 2 + d ^ 2 :=
-    h.ki.dvd_of_dvd_mul_left ⟨b * f + d * f', by linear_combination b * hf + d * hf'⟩
-  obtain ⟨B, hB⟩ : k ∣ a * b + c * d :=
-    h.ki.dvd_of_dvd_mul_left ⟨a * f + c * f' + j, by
-      linear_combination a * hf + c * hf' + j * h.det⟩
-  obtain ⟨C, hC⟩ : k ∣ a ^ 2 + c ^ 2 :=
-    h.ki.dvd_of_dvd_mul_left ⟨a * e + c * e', by linear_combination a * he + c * he'⟩
-  exact ⟨A, B, C, hA.symm, hB.symm, hC.symm⟩
+-- `k ^ 2` divides a bilinear form on the vectors `(x, x')` with `k ∣ i * x' - j * x` whose diagonal
+-- values are those of the Markoff form.
+private theorem MarkoffEdge.sq_dvd_form (h : MarkoffEdge i j k a b c d) {x x' y y' : ℤ}
+    (hx : k ∣ i * x' - j * x) (hy : k ∣ i * y' - j * y) :
+    k ^ 2 ∣ i * x' * y' + (3 * i * k - j) * x * y' - j * x' * y - i * x * y := by
+  obtain ⟨r, hr⟩ := hx
+  obtain ⟨s, hs⟩ := hy
+  refine h.ki.pow_left.dvd_of_dvd_mul_left ⟨r * s + 3 * i * x * s + x * y, ?_⟩
+  linear_combination (i * y' - j * y) * hr + k * r * hs + 3 * i * k * x * hs - x * y * h.eq
 
 -- The coefficients of `markoffForm` as a polynomial in `ξ` are divisible by `k ^ 2`.
 private theorem MarkoffEdge.exists_form (h : MarkoffEdge i j k a b c d) :
     ∃ g₀ g₁ g₂ : ℤ, k ^ 2 * g₀ = i * d ^ 2 + (3 * i * k - 2 * j) * b * d - i * b ^ 2 ∧
       k ^ 2 * g₁ = 2 * i * a * b - 2 * i * c * d - (3 * i * k - 2 * j) * (b * c + a * d) ∧
       k ^ 2 * g₂ = i * c ^ 2 + (3 * i * k - 2 * j) * a * c - i * a ^ 2 := by
-  obtain ⟨e, he⟩ := h.num
-  obtain ⟨f, hf⟩ := h.den
-  obtain ⟨A₀, B₀, C₀, hA₀, hB₀, hC₀⟩ := h.exists_sq_quotients
-  obtain ⟨A₁, B₁, C₁, hA₁, hB₁, hC₁⟩ := (h.left he hf).exists_sq_quotients
-  have hA₁' : j * (k ^ 2 * A₁) = k ^ 2 * b ^ 2 + (i * b + j * d) ^ 2 := by
-    rw [hf]; linear_combination k ^ 2 * hA₁
-  have hB₁' : j * (k ^ 2 * B₁) = k ^ 2 * (a * b) + (i * a + j * c) * (i * b + j * d) := by
-    rw [he, hf]; linear_combination k ^ 2 * hB₁
-  have hC₁' : j * (k ^ 2 * C₁) = k ^ 2 * a ^ 2 + (i * a + j * c) ^ 2 := by
-    rw [he]; linear_combination k ^ 2 * hC₁
-  refine ⟨A₁ * B₀ - A₀ * B₁, A₀ * C₁ - A₁ * C₀, B₁ * C₀ - B₀ * C₁, ?_, ?_, ?_⟩ <;>
-    apply mul_left_cancel₀ (mul_ne_zero h.j_pos.ne' h.k_pos.ne')
-  · linear_combination k * B₀ * hA₁' + (k ^ 2 * b ^ 2 + (i * b + j * d) ^ 2) * hB₀ -
-      k * A₀ * hB₁' - (k ^ 2 * (a * b) + (i * a + j * c) * (i * b + j * d)) * hA₀ +
-      (k ^ 2 * b * d + (i * b + j * d) * (i * d - j * b)) * h.det + k * b * d * h.eq
-  · linear_combination k * A₀ * hC₁' + (k ^ 2 * a ^ 2 + (i * a + j * c) ^ 2) * hA₀ -
-      k * C₀ * hA₁' - (k ^ 2 * b ^ 2 + (i * b + j * d) ^ 2) * hC₀ +
-      ((j ^ 2 - k ^ 2 - i ^ 2) * (b * c + a * d) + 2 * i * j * (a * b - c * d)) * h.det -
-      k * (b * c + a * d) * h.eq
-  · linear_combination k * C₀ * hB₁' + (k ^ 2 * (a * b) + (i * a + j * c) * (i * b + j * d)) * hC₀ -
-      k * B₀ * hC₁' - (k ^ 2 * a ^ 2 + (i * a + j * c) ^ 2) * hB₀ +
-      (k ^ 2 * a * c + (i * a + j * c) * (i * c - j * a)) * h.det + k * a * c * h.eq
+  obtain ⟨g₀, hg₀⟩ := h.sq_dvd_form h.den' h.den'
+  obtain ⟨g₂, hg₂⟩ := h.sq_dvd_form h.num' h.num'
+  obtain ⟨m, hm⟩ := h.sq_dvd_form h.den' h.num'
+  obtain ⟨n, hn⟩ := h.sq_dvd_form h.num' h.den'
+  exact ⟨g₀, -(m + n), g₂, by linear_combination -hg₀, by linear_combination hm + hn,
+    by linear_combination -hg₂⟩
 
 -- The discriminant of the quadratic order attached to the Markoff number `i`.
 private def orderDisc (i : ℤ) : ℤ := if i % 2 = 1 then 9 * i ^ 2 - 4 else (9 * i ^ 2 - 4) / 4
@@ -1080,9 +1035,7 @@ private theorem exists_sorted_of_lt_three (hξ : Irrational ξ)
       nLagrangeApproximability 1 ξ = ((markoffValue z : ℝ) : EReal) := by
   obtain ⟨η, i, j, k, hη, hj, hk, hper⟩ := exists_periodic_of_lt_three hξ h
   wlog hjk : j ≤ k generalizing η j k
-  · refine this (-η) k j ?_ hk hj hper.swap (le_of_not_ge hjk)
-    rcases hη with rfl | rfl
-    exacts [Or.inr rfl, Or.inl (neg_neg _)]
+  · exact this (-η) k j (neg_eq_or_eq_neg hη) hk hj hper.swap (le_of_not_ge hjk)
   obtain ⟨hηi, hval⟩ := irrational_of_eq_or_eq_neg hξ hη
   obtain ⟨hi0, hj0, hk0, heq⟩ := hper.markoff
   lift i to ℕ using hi0.le
@@ -1116,17 +1069,19 @@ private theorem quadratic_proportional (hξ : Irrational ξ) {a b c a' b' c' : �
     exact_mod_cast this
   constructor <;> linarith
 
-private theorem exists_quarter (h₀ h₁ h₂ : ℤ) :
-    ∃ m : ℤ, (h₁ ^ 2 - 4 * h₀ * h₂) ^ 2 - (h₁ ^ 2 - 4 * h₀ * h₂) = 4 * m := by
-  obtain ⟨l, hl | hl⟩ := Int.even_or_odd' h₁
-  · exact ⟨(l ^ 2 - h₀ * h₂) * (4 * (l ^ 2 - h₀ * h₂) - 1), by rw [hl]; ring⟩
-  · exact ⟨(4 * (l ^ 2 + l - h₀ * h₂) + 1) * (l ^ 2 + l - h₀ * h₂), by rw [hl]; ring⟩
-
-private theorem exists_half (h₀ h₁ h₂ : ℤ) :
-    ∃ e : ℤ, h₁ ^ 2 - 4 * h₀ * h₂ + h₁ = 2 * e := by
-  obtain ⟨l, hl | hl⟩ := Int.even_or_odd' h₁
-  · exact ⟨2 * l ^ 2 - 2 * h₀ * h₂ + l, by rw [hl]; ring⟩
-  · exact ⟨2 * l ^ 2 + 2 * l - 2 * h₀ * h₂ + l + 1, by rw [hl]; ring⟩
+-- An integral shift of `u` turns the norm form of the order into a form without the division.
+private theorem exists_order_norm (h₀ h₁ h₂ : ℤ) :
+    ∃ e : ℤ, ∀ u v : ℤ, u ^ 2 + (h₁ ^ 2 - 4 * h₀ * h₂) * u * v +
+      ((h₁ ^ 2 - 4 * h₀ * h₂) ^ 2 - (h₁ ^ 2 - 4 * h₀ * h₂)) / 4 * v ^ 2 =
+        (u + v * e) ^ 2 - h₁ * v * (u + v * e) + h₀ * h₂ * v ^ 2 := by
+  obtain ⟨r, hr⟩ := Int.even_mul_succ_self h₁
+  obtain ⟨e, he⟩ : ∃ e, h₁ ^ 2 - 4 * h₀ * h₂ = 2 * e - h₁ :=
+    ⟨r - 2 * h₀ * h₂, by linear_combination hr⟩
+  refine ⟨e, fun u v => ?_⟩
+  rw [show (h₁ ^ 2 - 4 * h₀ * h₂) ^ 2 - (h₁ ^ 2 - 4 * h₀ * h₂) = 4 * (e ^ 2 - h₁ * e + h₀ * h₂) by
+    linear_combination (h₁ ^ 2 - 4 * h₀ * h₂ + 2 * e - h₁) * he,
+    Int.mul_ediv_cancel_left _ (by norm_num)]
+  linear_combination u * v * he
 
 private theorem lead_ne_zero (hξ : Irrational ξ) {h₀ h₁ h₂ : ℤ}
     (hh : (h₀ : ℝ) * ξ ^ 2 + h₁ * ξ + h₂ = 0) (hdisc : h₁ ^ 2 - 4 * h₀ * h₂ ≠ 0) : h₀ ≠ 0 := by
@@ -1153,13 +1108,10 @@ private theorem exists_norm_of_equiv (hξ : Irrational ξ) {p : ℤ} {h₀ h₁ 
     apply mul_left_cancel₀ hh0; linear_combination h₁ * hV0 - h1
   have hV2 : V * h₂ = -B := by
     apply mul_left_cancel₀ hh0; linear_combination h₂ * hV0 - h2
-  obtain ⟨m, hm⟩ := exists_quarter h₀ h₁ h₂
-  obtain ⟨e, he⟩ := exists_half h₀ h₁ h₂
+  obtain ⟨e, he⟩ := exists_order_norm h₀ h₁ h₂
   refine ⟨p * E - V * e, V, ?_⟩
-  rw [hm, Int.mul_ediv_cancel_left _ (by norm_num : (4 : ℤ) ≠ 0)]
-  apply mul_left_cancel₀ (by norm_num : (4 : ℤ) ≠ 0)
-  linear_combination -V ^ 2 * hm + (V * (4 * p * E - V * (2 * e + (h₁ ^ 2 - 4 * h₀ * h₂) + h₁)) +
-    2 * (h₁ ^ 2 - 4 * h₀ * h₂) * V ^ 2) * he - 4 * p * E * hV1 + 4 * V * h₂ * hV0 + 4 * p * C * hV2
+  rw [he]
+  linear_combination -p * E * hV1 + V * h₂ * hV0 + p * C * hV2
 
 private theorem den_ne_zero (hξ : Irrational ξ) {a b c d : ℤ} (h : a * d - b * c ≠ 0) :
     (c : ℝ) * ξ + d ≠ 0 := by
@@ -1177,18 +1129,14 @@ private theorem exists_scaled_of_norm (hξ : Irrational ξ) {p : ℕ} (hp : p.Pr
       ((h₁ ^ 2 - 4 * h₀ * h₂) ^ 2 - (h₁ ^ 2 - 4 * h₀ * h₂)) / 4 * v ^ 2| = (p : ℤ)) :
     ∃ ζ : ℝ, Irrational ζ ∧ nLagrangeApproximability 1 ζ = nLagrangeApproximability 1 ξ ∧
       nLagrangeApproximability 1 (p * ζ) = nLagrangeApproximability 1 ξ := by
-  obtain ⟨m, hm⟩ := exists_quarter h₀ h₁ h₂
-  obtain ⟨e, he⟩ := exists_half h₀ h₁ h₂
-  rw [hm, Int.mul_ediv_cancel_left _ (by norm_num : (4 : ℤ) ≠ 0)] at huv
+  obtain ⟨e, he⟩ := exists_order_norm h₀ h₁ h₂
+  rw [he] at huv
   obtain ⟨a, ha⟩ : ∃ a, a = u + v * e - v * h₁ := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = -(v * h₂) := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ c, c = v * h₀ := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d, d = u + v * e := ⟨_, rfl⟩
-  have hdet : a * d - b * c = u ^ 2 + (h₁ ^ 2 - 4 * h₀ * h₂) * u * v + m * v ^ 2 := by
-    apply mul_left_cancel₀ (by norm_num : (4 : ℤ) ≠ 0)
-    rw [ha, hb, hc, hd]
-    linear_combination v ^ 2 * hm - (v * (4 * u + v * (2 * e + (h₁ ^ 2 - 4 * h₀ * h₂) + h₁)) -
-      2 * v ^ 2 * h₁) * he
+  have hdet : a * d - b * c = (u + v * e) ^ 2 - h₁ * v * (u + v * e) + h₀ * h₂ * v ^ 2 := by
+    rw [ha, hb, hc, hd]; ring
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   obtain ⟨σ, hσ, hdet'⟩ : ∃ σ : ℤ, |σ| = 1 ∧ a * d - b * c = σ * p := by
     rw [hdet]
@@ -1274,21 +1222,16 @@ private theorem markoff_descent (hi : 0 < i) (hj : 0 < j) (hk : 0 < k) (hji : j 
     rw [hprod]; positivity
   have h3 := h2 hpos
   have hjk : j = 1 ∧ k = 1 := by
-    rcases le_total k j with hkj | hjk
-    · have h4 : 0 ≤ (i - j) * (3 * j * k - i - j) := mul_nonneg (by omega) (by omega)
-      have hk1 : k = 1 := by
-        by_contra hk1
-        have : 2 ≤ k := by omega
-        nlinarith [mul_pos hj hj]
-      subst hk1
-      exact ⟨by nlinarith, rfl⟩
-    · have h4 : 0 ≤ (i - k) * (3 * j * k - i - k) := mul_nonneg (by omega) (by omega)
-      have hj1 : j = 1 := by
-        by_contra hj1
-        have : 2 ≤ j := by omega
-        nlinarith [mul_pos hk hk]
-      subst hj1
-      exact ⟨rfl, by nlinarith⟩
+    clear h1 h2 h
+    wlog hkj : k ≤ j generalizing j k
+    · exact (this hk hj hki hji (by linear_combination hprod) (by linarith) (by linarith)
+        (by omega)).symm
+    have h4 : 0 ≤ (i - j) * (3 * j * k - i - j) := mul_nonneg (by omega) (by omega)
+    obtain rfl : k = 1 := by
+      by_contra hk1
+      have : 2 ≤ k := by omega
+      nlinarith [mul_pos hj hj]
+    exact ⟨by nlinarith, rfl⟩
   obtain ⟨rfl, rfl⟩ := hjk
   have : i = 1 := by omega
   exact h1 this rfl rfl
